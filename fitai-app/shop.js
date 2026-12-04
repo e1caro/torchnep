@@ -91,25 +91,27 @@ function preview(i) {
 }
 // a mini card drawn in that panel style
 const themeNote = () => ''; // no note needed: the "Basic" theme's name says it keeps each interface's own colours
-const skinPrev = i => `<div class="skp" data-sk="${i.key}">${i.emo}</div>`;
+const skinPrev = i => `<div class="skp" data-sk="${i.key}">${skinMark(i.key)}</div>`;
 const panelPrev = k => `<div class="pnp" data-pn="${k}"><i></i><b></b><b></b></div>`;
 function tile(i) {
   const own = has(i);
   const sellB = i.cost ? `<button class="btn sm ghost sellb" onclick="sell('${i.id}')">Sell · ${gi('coin', 'cn')} ${sellPrice(i)}</button>` : '';
   const act = own ? (equipped(i) && !TRY[i.type] ? `<b class="eq">Equipped</b>${sellB}` : `<button class="btn sm ghost" onclick="equip('${i.id}')">Equip</button>${sellB}`)
-    : !shopOpen(i.type) ? `<span class="btn sm ghost lockb">${gi('lock')} Level ${SHOP_LV[i.type]}</span>`
+    : !shopOpen(i.type) ? `<span class="swlock">${gi('lock')} ${T('Level {0}', SHOP_LV[i.type])}</span>`
     : `<button class="btn sm ${G.coins >= priceOf(i) ? 'gold' : 'ghost'}" onclick="buy('${i.id}')">${gi('coin', 'cn')} ${priceOf(i)}${isDeal(i) ? ` <s>${i.cost}</s>` : ''}</button>`;
   const trying = TRY[i.type]?.key === i.key;
-  const tryb = own ? '' : trying ? `<button class="btn sm ghost on" onclick="endTry('${i.type}')">Trying · end</button>` : `<button class="btn sm ghost tryb" onclick="tryLook('${i.id}')">Try</button>`;
   const [, rk, rn] = rarityOf(i);
-  return `<div class="card sw r-${rk}${own ? ' own' : ''}"><span class="rar">${rn}</span>${preview(i)}<b>${esc(i.name)}</b><div class="swact">${tryb}${act}</div></div>`;
+  const face = `<span class="rar">${trying ? tr('Trying') : rn}</span>${preview(i)}<b>${esc(i.name)}</b>`;
+  const top = own ? `<div class="swface">${face}</div>`
+    : `<button class="swface" onclick="${trying ? `endTry('${i.type}')` : `tryLook('${i.id}')`}" aria-label="${esc(trying ? tr('Stop trying') : T('Try {0}', i.name))}">${face}</button>`;
+  return `<div class="card sw r-${rk}${own ? ' own' : ''}${trying ? ' trying' : ''}">${top}<div class="swact">${act}</div></div>`;
 }
 // The shop: today's three deals, then one kind of item at a time (tabs), shown as cards with a rarity by price.
 let SHOP_TAB = (() => { try { return JSON.parse(localStorage.getItem('fc.shoptab')) || 'avatar'; } catch { return 'avatar'; } })();
 window.shopTab = t => { SHOP_TAB = t; try { localStorage.setItem('fc.shoptab', JSON.stringify(t)); } catch { /* storage blocked */ } route(); };
 const RARITY = [[900, 'legendary', 'Legendary'], [400, 'epic', 'Epic'], [150, 'rare', 'Rare'], [0, 'common', 'Common']];
 const rarityOf = i => RARITY.find(([min]) => i.cost >= min);
-const SHOP_TABS = [['avatar', 'user'], ['frame', 'frame'], ['banner', 'banner'], ['theme', 'palette'], ['panel', 'frame'], ['boost', 'upgrade']]; // interfaces are free now (Hero > Interface), so the shop has no tab for them
+const SHOP_TABS = [['avatar', 'user'], ['frame', 'frame'], ['banner', 'banner'], ['theme', 'palette'], ['boost', 'upgrade']]; // interfaces are free now (Hero > Interface), so the shop has no tab for them
 function shopView() {
   const by = t => ITEMS.filter(i => i.type === t && i.cost > 0).sort((a, b) => a.cost - b.cost);
   const hrs = Math.ceil(((G.boostUntil || 0) - Date.now()) / 36e5), left = new Date().setHours(24, 0, 0, 0) - Date.now();
@@ -120,9 +122,10 @@ function shopView() {
   const body = tab === 'boost'
     ? BOOSTS.map(b => `<div class="card row boostrow"><div class="dgi">${gi(b.ico)}</div><div class="grow"><b>${b.name}</b><div class="mut">${b.desc}${b.id === 'x-boost' && boostOn() ? ` · active, ${hrs} h left` : ''}${b.id === 'x-spin' && G.extraSpins ? ` · you have ${G.extraSpins}` : ''}</div></div>
       <button class="btn sm ${G.coins >= b.cost ? 'gold' : 'ghost'}" onclick="buyBoost('${b.id}')">${gi('coin', 'cn')} ${b.cost}</button></div>`).join('')
-    : `${shopOpen(tab) ? (tab === 'theme' ? themeNote() : '') : `<div class="card lockcard">${gi('lock', 'hero')}<div><b>Opens at level ${SHOP_LV[tab]}</b><div class="mut">Try any of them for a minute meanwhile.</div></div></div>`}
+    : `${shopOpen(tab) ? (tab === 'theme' ? themeNote() : '') : `<div class="card lockcard">${gi('lock', 'hero')}<div><b>Opens at level ${SHOP_LV[tab]}</b><div class="mut">${tr('Tap a picture to try it for a minute.')}</div></div></div>`}
       <div class="shopgrid ${['skin', 'banner', 'panel'].includes(tab) ? 'wide' : ''}">${by(tab).map(tile).join('')}</div>`;
-  return `<div class="shophead"><div><h1>Shop</h1></div>${coinTag()}</div>
+  return `<button class="btn sm ghost back" onclick="history.length > 1 ? history.back() : (location.hash = '#/me')">${ic('back', 18)} ${tr('Back')}</button>
+  <div class="shophead"><div><h1>Shop</h1></div>${coinTag()}</div>
   ${ds.length ? `<div class="dealhead"><h2 class="sec">Today's deals</h2><span class="mut">${gi('stopwatch')} ${Math.floor(left / 36e5)}h ${Math.floor(left / 6e4) % 60}m</span></div><div class="deals">${ds.map(deal).join('')}</div>` : ''}
   <div class="shoptabs" data-noswipe>${SHOP_TABS.map(([t, ico]) => `<button class="stab ${t === tab ? 'on' : ''}" onclick="shopTab('${t}')">${gi(ico)}<span>${t === 'boost' ? 'Boosts' : SHOP_NAME[t]}</span>${t !== 'boost' && !shopOpen(t) ? `<i class="lk">${gi('lock')}</i>` : ''}</button>`).join('')}</div>
   ${body}`;
@@ -148,8 +151,7 @@ const COS = [
   ['avatar', 'Profile picture', '', i => gi(i.key, 'hero')],
   ['frame', 'Ring', '', i => `<div class="av fr-${i.key}" style="--p:.6;width:40px;height:40px"><span></span></div>`], // just the ring (the shop shows it with your picture)
   ['banner', 'Banner', 'wide', i => `<span class="bnp bn-${i.key}"></span>`],
-  ['skin', 'Interface', 'wide', i => skinPrev(i)],
-  ['panel', 'Panel style', 'wide', i => panelPrev(i.key)],
+  ['skin', 'Style', 'wide', i => skinPrev(i)],
   ['theme', 'Theme', '', i => `<span class="swc round" style="background:linear-gradient(135deg,${i.sw[0]},${i.sw[1]})"></span>`],
 ];
 function looksView(t) {

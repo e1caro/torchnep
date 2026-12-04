@@ -82,6 +82,7 @@ const ICONS = {
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
   users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M17.5 14.7c2.4.5 4 2.3 4 5.3',
   bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+  next: 'M9 5l7 7-7 7', award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 21l5-3 5 3-1.5-7',
   gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C11 3.5 7 3.5 7 6.5M12 7c1-3.5 5-3.5 5-.5',
 };
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
@@ -499,10 +500,10 @@ function planView() {
   // each day folds to one line; the next workout starts open
   view.innerHTML = `<h1>Your plan</h1><div class="mut">${GOALS[p.goal][0]} · ${p.days} days a week · ${cap(p.level)}</div>` +
     S.plan.days.map((d0, di) => { const d = dayFor(di), nx = di === nextDayIdx(); return `<details class="card day" ${nx ? 'open' : ''}><summary><div class="grow"><h3>${esc(d.name)}</h3>
-    <div class="mut">${nx ? 'Next · ' : ''}${d.items.length} exercises · ~${planMinutes(d)} min</div></div><button class="icon" aria-label="Remove from plan" onclick="event.preventDefault();planDrop(${di})">${ic('close', 16)}</button><button class="btn sm" onclick="event.preventDefault();startWorkout(${di})">Start</button></summary>
+    <div class="mut">${nx ? 'Next · ' : ''}${d.items.length} exercises · ~${planMinutes(d)} min</div></div><button class="btn sm" onclick="event.preventDefault();startWorkout(${di})">Start</button></summary>
     ${nx && !d.routine ? timeChips(di) : ''}
     ${d.items.map((it, ii) => { const e = BY[it.id]; return e ? `<div class="item"><a class="row grow" href="#/exercise/${e.id}">${thumb(e)}<div class="grow"><div>${esc(e.n)}</div><div class="mut">${it.sets} × ${it.reps}</div></div>${typeof wgBadge === 'function' ? wgBadge(e.id) : ''}</a>
-    ${d.routine ? '' : `<button class="icon" aria-label="Swap exercise" onclick="swapEx(${di},${ii})">${ic('swap', 18)}</button>`}</div>` : ''; }).join('')}${d.routine ? `<button class="btn ghost sm" onclick="location.hash='#/routine/${d.routine}'">${ic('edit', 16)} Edit routine</button>` : ''}</details>`; }).join('') +
+    ${d.routine ? '' : `<button class="icon" aria-label="Swap exercise" onclick="swapEx(${di},${ii})">${ic('swap', 18)}</button>`}</div>` : ''; }).join('')}<div class="row dayfoot">${d.routine ? `<button class="btn ghost sm" onclick="location.hash='#/routine/${d.routine}'">${ic('edit', 16)} Edit routine</button>` : ''}<button class="btn ghost sm" onclick="planDrop(${di})">${ic('close', 16)} ${tr('Remove from plan')}</button></div></details>`; }).join('') +
     (S.plan.removed?.length ? `<button class="btn ghost" onclick="planRestore()">${ic('plus', 18)} Bring back the coach's workouts (${S.plan.removed.length})</button>` : '') +
     `<div id="rtslot"></div><h2 class="sec">Adjust</h2>${optionsCard(p)}${cardioCard(p)}
     <div class="row"><button class="btn ghost" onclick="location.hash='#/library'">Exercise library</button><button class="btn ghost" onclick="regen()">Shuffle exercises</button></div>`;
@@ -647,14 +648,14 @@ function workoutView() {
   ${typeof wgAll === 'function' && !timed && !bw ? wgAll(x.id).map(g => `<div class="wgchip${g.daily ? ' day' : ''}">${ic('target', 16)} ${g.daily ? 'Daily challenge:' : 'Weight goal:'} <b>${wgLoad(g)}</b></div>`).join('') : ''}
   ${run ? `<div class="card wtimer"><div class="mut">Set ${run.set + 1}</div><div class="t" id="wt">--:--</div><button class="btn ghost sm" onclick="stopTimer()">Stop</button></div>` : ''}
   <table class="sets"><tr class="mut"><th>Set</th>${timed ? '<th></th>' : bw ? '<th>Reps</th>' : `<th>${isBody(e) ? '+kg' : 'kg'}</th><th>Reps</th>`}<th></th></tr>
-  ${x.sets.map((s, i) => `<tr class="${s.done ? 'done' : ''}"><td>${i + 1}</td>
+  ${x.sets.map((s, i) => `<tr class="${s.done ? 'done' : i === x.sets.findIndex(t => !t.done) ? 'cur' : ''}"><td>${i + 1}</td>
   ${timed ? `<td>${ts && !s.done && !run ? `<button class="btn sm" onclick="startTimer(${i})">${ic('play', 14)} ${fmtSecs(ts)}</button>` : ''}</td>` : `${bw ? '' : `<td><input type="number" inputmode="decimal" data-k="w" value="${s.w}" aria-label="Weight set ${i + 1}" onchange="setVal(${i},'w',this.value)"></td>`}
   <td><input type="number" inputmode="numeric" data-k="r" value="${s.r}" placeholder="${esc(x.reps)}" aria-label="Reps set ${i + 1}" onchange="setVal(${i},'r',this.value)"></td>`}
   <td><button class="ck ${s.done ? 'on' : ''}" aria-label="Complete set ${i + 1}" onclick="doneSet(${i})">${s.done ? ic('check', 20) : ''}</button></td></tr>`).join('')}</table>
   ${timed ? '' : `<div class="row xwrow"><button class="btn sm ghost" onclick="addSet()">${ic('plus', 16)} Add set</button>${isBody(e) ? `<button class="btn sm ghost xwb" onclick="xwInfo('${x.id}')">${XW[x.id] ? 'Remove extra weight' : '+ Extra weight'}</button>` : ''}</div>`}
-  <div class="row" style="margin-top:16px"><button class="btn ghost" ${session.cur ? '' : 'disabled'} onclick="nav(-1)">Previous</button>
-  ${session.cur < n - 1 ? '<button class="btn" onclick="nav(1)">Next</button>' : '<button class="btn gold" onclick="finish()">Finish</button>'}</div>
   <details class="card"><summary>Instructions</summary><ol class="how">${e.i.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
+  <div class="row wnav"><button class="btn ghost" ${session.cur ? '' : 'disabled'} onclick="nav(-1)">Previous</button>
+  ${session.cur < n - 1 ? '<button class="btn" onclick="nav(1)">Next</button>' : '<button class="btn gold" onclick="finish()">Finish</button>'}</div>
   <button class="btn ghost sm" onclick="quitWorkout()">Discard workout</button>`;
   startLoops();
   if (run) tickTimer();
@@ -793,7 +794,7 @@ function progress() {
 // ---------- me ----------
 function me() {
   if (needProfile()) return;
-  view.innerHTML = firstStepCard() + heroCard();
+  view.innerHTML = heroCard();
 }
 
 // Settings: everything that is set once and rarely changed, out of the way of the game screens.
@@ -865,7 +866,7 @@ function route() {
   timers.forEach(clearInterval); timers = [];
   const [, name = 'home', arg] = (location.hash || '#/home').split('/');
   if (name !== 'start') wiz = null;
-  const tab = name === 'rewards' ? (arg === 'shop' ? 'shop' : 'progress') : { dungeons: 'plan', dungeon: 'plan', crypt: 'plan', friend: 'friends', account: 'me', profile: 'me', settings: 'me', exercise: 'plan', library: 'plan', meals: 'plan', recipe: 'plan', shop: 'plan', routine: 'plan', sport: 'home', earn: 'home', bets: 'home', workout: 'home', victory: 'home', start: 'me' }[name] || name;
+  const tab = name === 'rewards' ? (arg === 'shop' ? 'me' : 'progress') : { dungeons: 'plan', dungeon: 'plan', crypt: 'plan', friend: 'friends', account: 'me', profile: 'me', settings: 'me', exercise: 'plan', library: 'plan', meals: 'plan', recipe: 'plan', shop: 'plan', routine: 'plan', sport: 'home', earn: 'home', bets: 'home', workout: 'home', victory: 'home', start: 'me' }[name] || name;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
   document.body.classList.toggle('focus', ['workout', 'start', 'victory'].includes(name));
   document.body.classList.toggle('fitpage', name === 'home'); // Today fits the screen: no scrolling

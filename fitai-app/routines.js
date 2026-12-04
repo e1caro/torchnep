@@ -159,7 +159,7 @@ function routinesSection() {
   ${RT.length ? RT.map(r => `<section class="card"><div class="row between"><div class="grow"><h3>${esc(r.name)}</h3><div class="mut">${r.items.length} exercises · ${r.items.reduce((a, it) => a + (+it.sets || 0), 0)} sets</div></div>
     <button class="icon" aria-label="Edit routine" onclick="location.hash='#/routine/${r.id}'">${ic('edit', 18)}</button><button class="btn sm" onclick="startRoutine('${r.id}')">Start</button></div>
     <button class="btn ${inPlan(r.id) ? 'ghost' : ''} sm rtplan" onclick="planAddRoutine('${r.id}')">${inPlan(r.id) ? `${ic('check', 16)} In your plan` : `${ic('plus', 16)} Add to my plan`}</button></section>`).join('')
-    : '<div class="mut">Make your own plan: create routines, add them to your plan and remove the coach\'s days with ✕.</div>'}
+    : '<div class="mut">Make your own plan: create routines and add them to your plan. Open a coach\'s day to remove it.</div>'}
   ${RT.some(r => inPlan(r.id)) && S.plan.days.some(d => !d.routine) ? `<button class="btn ghost" onclick="planOnlyMine()">Keep only my routines in the plan</button>` : ''}
   <button class="btn ghost" onclick="newRoutine()">${ic('plus', 18)} Create a routine</button>`;
 }
@@ -200,7 +200,7 @@ if (typeof i18nAdd === 'function') {
     'Add to my plan': 'Añadir a mi plan', 'In your plan': 'En tu plan', 'Added to your plan': 'Añadida a tu plan', 'Taken out of your plan': 'Quitada de tu plan',
     'Remove from plan': 'Quitar del plan', 'Your plan needs at least one workout.': 'Tu plan necesita al menos un entrenamiento.', 'Keep only my routines in the plan': 'Dejar solo mis rutinas en el plan',
     "Bring back the coach's workouts ({n})": 'Recuperar los entrenamientos del entrenador ({n})',
-    "Make your own plan: create routines, add them to your plan and remove the coach's days with ✕.": 'Hazte tu propio plan: crea rutinas, añádelas a tu plan y quita los días del entrenador con ✕.',
+    "Make your own plan: create routines and add them to your plan. Open a coach's day to remove it.":'Hazte tu propio plan: crea rutinas y añádelas a tu plan. Abre un día del entrenador para quitarlo.',
     'Complete routine': 'Completar rutina', 'Add Abs & complete': 'Añadir abdominales y completar',
     'Routine completed with core & balanced exercises': 'Rutina completada con abdominales y ejercicios equilibrados',
     'Your routine already covers all main muscle groups.': 'Tu rutina ya cubre todos los grupos musculares principales.',

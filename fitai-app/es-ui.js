@@ -3,7 +3,7 @@
 
 // ---------- navigation, setup, plan, library ----------
 i18nAdd({
-  'Today': 'Hoy', 'Plan': 'Plan', 'Dungeons': 'Mazmorras', 'Rewards': 'Premios', 'Stats': 'Progreso', 'Hero': 'Héroe',
+  'Today': 'Hoy', 'Plan': 'Plan', 'Dungeons': 'Mazmorras', 'Rewards': 'Premios', 'Stats': 'Progreso', 'Hero': 'Héroe', 'Profile': 'Perfil', 'Remove from plan': 'Quitar del plan', Style: 'Estilo', 'Trying': 'Probando', 'Stop trying': 'Dejar de probar', 'Try {0}': 'Probar {0}', 'Level {0}': 'Nivel {0}', 'Tap a picture to try it for a minute.': 'Toca uno para probarlo durante un minuto.', '{0} coins · pictures, rings, banners, themes': '{0} monedas · fotos, anillos, banners, temas', '{0} of {1} earned': '{0} de {1} conseguidas', 'Name, body and plan, account, language': 'Nombre, cuerpo y plan, cuenta, idioma',
   'Language': 'Idioma', 'Step {n} of {n}': 'Paso {n} de {n}', 'About you': 'Sobre ti', 'What should we call you?': '¿Cómo te llamamos?', 'Your name': 'Tu nombre',
   'Gender': 'Género', 'Male': 'Hombre', 'Female': 'Mujer', 'Other': 'Otro', 'Age': 'Edad', 'yrs': 'años', 'years': 'años', 'Height': 'Altura', 'Weight': 'Peso',
   'Profile picture': 'Foto de perfil', 'Continue': 'Continuar', 'Back': 'Atrás', 'Go back': 'Atrás',

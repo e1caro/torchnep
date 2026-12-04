@@ -126,7 +126,6 @@ const ITEMS = [
   ...FRAMES.map(([k, name, cost]) => ({ id: 'f-' + k, type: 'frame', key: k, name, cost, shop: true })),
   ...BANNERS.map(([k, name, cost]) => ({ id: 'b-' + k, type: 'banner', key: k, name: name + ' banner', cost, shop: true })),
   ...LV_LOOKS.map(([type, key, name, lv, sw]) => ({ id: 'lv-' + type + '-' + key, type, key, name, cost: 0, shop: false, lv, excl: true, ...(sw ? { sw } : {}) })),
-  ...PANELS.map(([k, name, cost]) => ({ id: 'pn-' + k, type: 'panel', key: k, name: name + ' panels', cost, shop: true })),
   ...SKINS.map(([k, name, cost, emo]) => ({ id: 'sk-' + k, type: 'skin', key: k, name, cost, emo, shop: true })),
   ...Object.entries(DUNGEONS).map(([id, d]) => ({ id, type: 'dungeon', name: d.name, lv: d.lv })),
   ...PERKS.map(([k, lv, name, desc, ico]) => ({ id: 'p-' + k, type: 'perk', key: k, name, lv, desc, ico })),
@@ -144,7 +143,7 @@ const perk = k => has(item('p-' + k));
 const xpPerk = () => perk('xp4') ? .20 : perk('xp3') ? .15 : perk('xp2') ? .10 : perk('xp1') ? .05 : 0;
 const coinPerk = () => perk('coin3') ? .30 : perk('coin2') ? .20 : perk('coin1') ? .10 : 0;
 const boostOn = () => Date.now() < (G.boostUntil || 0);
-const KIND = { theme: 'Theme', avatar: 'Profile picture', frame: 'Ring', banner: 'Banner', panel: 'Panel style', skin: 'Interface', dungeon: 'Workout', perk: 'Perk' };
+const KIND = { theme: 'Theme', avatar: 'Profile picture', frame: 'Ring', banner: 'Banner', panel: 'Panel style', skin: 'Style', dungeon: 'Workout', perk: 'Perk' };
 const ICO0 = i => i.type === 'dungeon' ? gi(DUNGEONS[i.id].ico, 'hero') : i.type === 'avatar' ? gi(i.key, 'hero') : i.type === 'perk' ? gi(i.ico, 'hero') : i.type === 'frame' ? gi('frame', 'hero') : i.type === 'banner' ? gi('banner', 'hero') : i.type === 'panel' ? gi('frame', 'hero') : i.type === 'skin' ? skinMark(i.key) : gi('palette', 'hero');
 
 // ---------- daily quests ----------
@@ -624,10 +623,16 @@ function victory() {
   $('#col').onclick = () => { LAST = null; flushLevelUp(() => { location.hash = '#/home'; }); if (!G.pend && location.hash === '#/victory') location.hash = '#/home'; };
 }
 
-function heroCard() { // stats live in Progress
-  return `${hud()}${typeof profileShow === 'function' ? profileShow(profileSummary()) : ''}
+// Profile: who you are and how you look. Numbers live in Progress, so nothing here repeats them.
+function heroCard() {
+  const row = (href, ico, title, sub) => `<a class="card prow" href="${href}"><span class="prow-i">${ic(ico, 20)}</span><span class="grow"><b>${title}</b><small>${sub}</small></span>${ic('next', 18)}</a>`;
+  return `${hud()}
   ${looksBlock()}
-  <button class="btn ghost" onclick="location.hash='#/settings'">${ic('gear', 18)} Settings</button>`;
+  <div class="plist">
+    ${row('#/rewards/shop', 'bag', tr('Shop'), T('{0} coins · pictures, rings, banners, themes', G.coins))}
+    ${row('#/rewards/badges', 'award', tr('Badges'), T('{0} of {1} earned', G.ach.filter(id => ACH.some(a => a.id === id)).length, ACH.length))}
+    ${row('#/settings', 'gear', tr('Settings'), tr('Name, body and plan, account, language'))}
+  </div>`;
 }
 
 function initGame() {
@@ -652,6 +657,10 @@ function initGame() {
   { const mine = G.owned.filter(id => /^(ev-)?sk-/.test(id) && id.replace(/^(ev-)?sk-/, '') in OLD_SKINS);
     if (mine.length) { G.coins += mine.reduce((a, id) => a + OLD_SKINS[id.replace(/^(ev-)?sk-/, '')], 0); G.owned = G.owned.filter(id => !mine.includes(id)); }
     if (!SKINS_NOW.includes(G.skin)) G.skin = 'clean'; }
+  // panel styles only shaped the old Sci-fi HUD: they are gone, and whoever bought one gets the coins back
+  { const pn = G.owned.filter(id => /^pn-/.test(id)), cost = id => (PANELS.find(p => 'pn-' + p[0] === id) || [])[2] || 0;
+    if (pn.length) { G.coins += pn.reduce((a, id) => a + cost(id), 0); G.owned = G.owned.filter(id => !pn.includes(id)); }
+    G.panel = 'chamfer'; }
   // level rewards are now a silver chest every level and a golden one too every 5th: players who levelled up before get
   // the chests they missed, to collect from Loot (before, levels 5, 15, 25... gave a silver chest and 10, 20, 30... a golden one)
   if (!G.lvGift) {
