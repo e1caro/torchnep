@@ -1,7 +1,7 @@
 'use strict';
 // Making money (the design and its reasons are in MONETIZATION.md): FitQuest Pro, a subscription (monthly, yearly
-// with a 7-day free trial, or lifetime), and gems, a premium currency for looks and shortcuts that never buys bets,
-// spins or chests. Only switched on in FitQuest Developer for now, where every purchase is free and money is endless;
+// with a 7-day free trial, or lifetime), and gems, a premium currency for looks and shortcuts that never buys chests.
+// Only switched on in FitQuest Developer for now, where every purchase is free and money is endless;
 // Google Play Billing replaces payTest() before it goes to the public app.
 
 const MONEY_ON = APP_DEV;
@@ -22,7 +22,7 @@ const GEM_PACKS = [
 const FREE = { routines: 3, myex: 5, photos: 1, hist: 4, calWeeks: 6 };
 const PRO_ROWS = () => [
   ['Training plan, logging, dungeons, quests and friends', '✓', '✓'], ['Your own routines', `${FREE.routines}`, '∞'], ['Your own exercises', `${FREE.myex}`, '∞'],
-  ['Meal photo ratings a day', `${FREE.photos}`, '5'], ['Progress per exercise', `${tr('last')} ${FREE.hist}`, 'all'], ['Training calendar', `${FREE.calWeeks} ${tr('weeks')}`, `18 ${tr('weeks')}`],
+  ['Progress per exercise', `${tr('last')} ${FREE.hist}`, 'all'], ['Training calendar', `${FREE.calWeeks} ${tr('weeks')}`, `18 ${tr('weeks')}`],
   ['Monthly chest: 1,000 coins', '—', '✓'], ['Crown profile picture and Pro badge', '—', '✓'],
 ];
 const money = n => n.toLocaleString(LANG === 'es' ? 'es-ES' : 'en-GB', { style: 'currency', currency: 'EUR' });
@@ -48,7 +48,7 @@ function spendGems(n, fn) {
   if (!PAY.infGems) PAY.gems -= n;
   paySave(); fn(); commit(); sfx('claim'); route();
 }
-// what gems buy: coins, a 24-hour XP boost, or a look straight away (never bets, spins or chests)
+// what gems buy: coins, a 24-hour XP boost, or a look straight away (never chests)
 const gemPrice = i => Math.max(20, Math.ceil(i.cost / 5 / 10) * 10);
 window.gemCoins = (g, c) => spendGems(g, () => { G.coins += c; toast(T('+{0} coins', fmtN(c))); });
 window.gemBoost = () => spendGems(60, () => { G.boostUntil = Math.max(Date.now(), G.boostUntil || 0) + 864e5; toast(tr('XP boost on for 24 hours')); });
@@ -91,7 +91,7 @@ function gemsView() {
     <div class="card row"><div class="dgi">${gi('coin')}</div><div class="grow"><b>3,500 coins</b><div class="mut">${T('Save {0}%', 15)}</div></div><button class="btn sm" onclick="gemCoins(500,3500)">💎 500</button></div>
     <div class="card row"><div class="dgi">${gi('sparkles')}</div><div class="grow"><b>XP boost</b><div class="mut">Double XP for 24 hours</div></div><button class="btn sm" onclick="gemBoost()">💎 60</button></div>
     ${looks.length ? `<div class="lbl">Unlock now</div><div class="shopgrid">${looks.map(i => `<button class="card gemlook" onclick="gemLook('${i.id}')"><div class="dpv">${typeof preview === 'function' ? preview(i) : ''}</div><b>${esc(tr(i.name))}</b><span>💎 ${gemPrice(i)}</span></button>`).join('')}</div>` : ''}
-    <div class="mut profine">Gems never buy bets, spins or chests: everything you get with them is shown before you pay.</div>`;
+    <div class="mut profine">Gems never buy chests: everything you get with them is shown before you pay.</div>`;
 }
 Object.assign(routes, { pro: proView, gems: gemsView });
 
@@ -162,7 +162,7 @@ if (typeof i18nAdd === 'function') i18nAdd({
   'Test purchase': 'Compra de prueba', 'FitQuest Developer: nothing is charged. In the public app this opens Google Play to pay': 'FitQuest Developer: no se cobra nada. En la app pública aquí se abriría Google Play para pagar',
   Gems: 'Gemas', 'Get gems': 'Conseguir gemas', 'Spend gems': 'Usar gemas', 'Once only': 'Solo una vez', '+ Crown profile picture': '+ foto de perfil Corona', '600 coins': '600 monedas', '3,500 coins': '3.500 monedas',
   'XP boost': 'Potenciador de XP', 'Double XP for 24 hours': 'XP doble durante 24 horas', 'XP boost on for 24 hours': 'Potenciador de XP activo 24 horas', 'Unlock now': 'Desbloquear ya',
-  'Gems never buy bets, spins or chests: everything you get with them is shown before you pay.': 'Las gemas nunca compran apuestas, ruletas ni cofres: todo lo que consigues con ellas se ve antes de pagar.',
+  'Gems never buy chests: everything you get with them is shown before you pay.': 'Las gemas nunca compran cofres: todo lo que consigues con ellas se ve antes de pagar.',
   'Not enough gems': 'No tienes gemas suficientes', 'You need {0} gems.': 'Necesitas {0} gemas.', '+{0} gems': '+{0} gemas', '+{0} coins': '+{0} monedas', 'Unlocked {0}': 'Desbloqueado: {0}',
   'Unlimited routines': 'Rutinas ilimitadas', 'Unlimited exercises': 'Ejercicios ilimitados', 'More meal ratings': 'Más valoraciones de comidas',
   [`Free accounts can keep ${FREE.routines} routines. With Pro, as many as you like.`]: `La versión gratuita permite ${FREE.routines} rutinas. Con Pro, todas las que quieras.`,

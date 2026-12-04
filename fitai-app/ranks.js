@@ -107,7 +107,7 @@ workoutView = function () {
   const id = session.ex[session.cur].id, info = rkInfo(BY[id]); if (!info || !S.profile) return;
   const r = rkOf(id, sessionSets(id)), std = rkStd(info);
   const nx = r ? (r.tier < RANKS.length - 1 ? r.tier + 1 : null) : 0;
-  view.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="rkline">${r ? rkChip(r.tier) : '<span class="mut">Unranked</span>'}${nx !== null ? `<span class="mut">Next rank</span><b>${RANKS[nx][0]} · ${rkTarget(info, std, nx)}</b>` : ''}</div>`);
+  if (r) view.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="rkline">${r ? rkChip(r.tier) : '<span class="mut">Unranked</span>'}${nx !== null ? `<span class="mut">Next rank</span><b>${RANKS[nx][0]} · ${rkTarget(info, std, nx)}</b>` : ''}</div>`);
 };
 const _rkDone = window.doneSet;
 window.doneSet = i => {

@@ -30,9 +30,9 @@ function weekStats(ws, upto = WEEK) {
   prs.forEach(r => { const o = pr[r.id]; pr[r.id] = o ? { ...r, before: Math.min(o.before, r.before), w: Math.max(o.w, r.w) } : r; });
   prs.splice(0, prs.length, ...Object.values(pr).sort((a, b) => (b.w - b.before) - (a.w - a.before)));
   const top = hs.reduce((a, h) => (!a || volume(h) > volume(a) ? h : a), null);
-  const xs = typeof BT === 'object' && BT.xpLog ? Object.keys(BT.xpLog).map(Number).sort((a, b) => a - b) : [];
+  const xs = Object.keys(G.xpLog || {}).map(Number).sort((a, b) => a - b);
   const xa = xs.find(t => t >= ws && t < we), xb = xs.find(t => t >= we);
-  const xp = xa === undefined ? null : (xb === undefined ? G.xp : BT.xpLog[xb]) - BT.xpLog[xa];
+  const xp = xa === undefined ? null : (xb === undefined ? G.xp : G.xpLog[xb]) - G.xpLog[xa];
   return { ws, n: hs.length, min: hs.reduce((a, h) => a + (h.dur || 0), 0), kg: hs.reduce((a, h) => a + volume(h), 0), sets, reps, days, run: best, mus, prs, top, xp,
     dungeons: hs.filter(h => h.dungeon).length };
 }
@@ -128,18 +128,6 @@ function coachLines() {
   if (ready.length) out.push({ p: 2, h: `${S_('A quest reward is ready to claim:')} ${B(ready[0].t)}` });
   else if (left.length) out.push({ p: 4, h: `${S_(left.length > 1 ? 'Daily quests left:' : 'One daily quest left:')} ${left.map(q => B(q.t)).join(', ')}` });
   else out.push({ p: 6, h: S_('Every daily quest done today. Legend.') });
-  // open bets
-  if (typeof BT === 'object') {
-    // one pick per bet, chosen at random among the ones still to do (a combined bet would fill the coach otherwise);
-    // the choice stays the same until the app is opened again
-    BT.open.forEach(b => {
-      const left = b.legs.filter(l => !l.st && l.from <= now); if (!left.length) return;
-      const l = left.find(x => x.id === COACH_PICK[b.id]) || left[Math.floor(Math.random() * left.length)], pay = Math.round(b.stake * b.odds), days = Math.ceil((l.to - now) / 864e5);
-      COACH_PICK[b.id] = l.id;
-      if (l.to <= end) out.push({ p: 3, h: `${S_('Your bet')} ${B(legTitle(l))} ${S_('ends tonight.')} ${S_(`It pays ${pay} coins.`)}` });
-      else out.push({ p: 5, h: `${S_('Your bet')} ${B(legTitle(l))} ${S_('is still alive.')} ${S_(`${days} day${days > 1 ? 's' : ''} left to win ${pay} coins.`)}` });
-    });
-  }
   // streak and boss
   const st = streak(), goal = S.profile?.days || 3, hits = Math.min(weekCount(), goal);
   if (trainedToday) out.push({ p: 7, h: S_('Workout done today. Your future self says thanks.') });
@@ -174,13 +162,17 @@ window.coachNext = () => {
   sfx('tick');
 };
 
+// XP at the start of each day the app was opened (kept 70 days), so a week's summary can say how much XP it brought
+const logXp = () => { const L = (G.xpLog = G.xpLog || {}), d = new Date(); d.setHours(0, 0, 0, 0); const k = d.getTime();
+  if (L[k] === undefined) { L[k] = G.xp; for (const t in L) if (+t < Date.now() - 70 * 864e5) delete L[t]; commit(); } };
+logXp(); addEventListener('hashchange', logXp);
+
 // ---------- hooks ----------
 const _rcHome = home;
 home = function () {
   _rcHome();
   const hud = view.querySelector(':scope > .hud');
   if (!hud) return;
-  if (!COACH_DONE) { hud.insertAdjacentHTML('afterend', coachCard()); if (G.coachDay !== dayId()) { G.coachDay = dayId(); commit(); } }
   if (typeof layoutOrbs === 'function') layoutOrbs(); // the circles share the screen with the coach line
   // the first visit of a new week shows last week's summary
   if (G.recapSeen !== weekId() && weekStats(weekStart() - WEEK).n && !document.querySelector('#modal:not([hidden])')) {

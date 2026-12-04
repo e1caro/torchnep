@@ -1374,3 +1374,40 @@ body.focus.hf{padding-bottom:calc(100px + env(safe-area-inset-bottom))}body.hf #
 body.hf .xpchip{white-space:nowrap}
 .xwrow{gap:8px;align-items:center;flex-wrap:wrap}.xwrow .xwb{margin-left:auto;opacity:.75}
 .xwl{margin:8px 0;padding-left:0;list-style:none;display:grid;gap:8px;text-align:left}.xwl li{line-height:1.35}
+
+/* Today, training first: the next workout as a card, the other parts as a grid of circles under it */
+.tnow{display:grid;gap:14px;margin:0 0 4px}
+.tnow h2{margin:2px 0 0}
+.tnow .btn{margin:0}
+.tnow .btn.sm{flex:none;align-self:flex-start}
+.orbs.flat{display:flex;flex-wrap:wrap;justify-content:center;align-content:space-evenly;gap:0 3%;min-height:0;margin:0}
+.orbs.flat .bub{position:static;transform:none;width:31%;padding:6px 0 0}
+
+/* Today: the next workout, the week day by day and two rows */
+.tweek h3{margin:0}
+.tw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 2px}
+.tw-days span{display:grid;justify-items:center;gap:7px}
+.tw-days i{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;background:var(--card2,rgba(128,128,128,.2));box-sizing:border-box}
+.tw-days .on i{background:var(--acc)}
+.tw-days .now i{box-shadow:inset 0 0 0 2px var(--acc2,var(--acc))}
+.tw-days b{font:400 12px/1 var(--body);color:var(--mut)}
+.tw-days .now b{color:var(--fg);font-weight:600}
+.tweek .btn{width:100%;margin-top:14px}
+.card.tlist{padding-top:2px;padding-bottom:2px}
+.trow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;cursor:pointer;font:400 17px/1.2 var(--body);color:var(--fg);-webkit-tap-highlight-color:transparent}
+.trow+.trow{border-top:1px solid var(--line,rgba(128,128,128,.2))}
+.trow .qi{flex:none}
+.trow .chev{color:var(--mut);font-size:22px;line-height:1}
+.trow .tdot{width:8px;height:8px;border-radius:50%;background:var(--acc2,var(--acc))}
+.trow:focus-visible{outline:2px solid var(--acc2,var(--acc));outline-offset:2px}
+
+/* the workout screen: one calm header line, line icons, and a picture that leaves the sets in view */
+.wname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hft{display:grid;place-items:center;font-size:0;color:var(--fg)}
+.hft.on{color:var(--acc2,var(--acc))}
+.evnote svg,.wgchip svg{vertical-align:-2px}
+.exhead + .demo{aspect-ratio:auto;height:min(27vh,220px)}
+.exhead{flex-wrap:wrap}
+html .exhead h1{flex:1;min-width:0;margin:0;font-size:28px;line-height:1.14;overflow-wrap:anywhere}
+.exhead .rkline{order:3;flex:0 0 100%;margin:0}
+.wgbadge{display:inline-grid;color:var(--acc2,var(--acc));filter:none}

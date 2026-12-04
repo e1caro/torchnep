@@ -40,7 +40,7 @@ function profileShow(p, own = true) {
   ${typeof liftedCard === 'function' && wk.kg > 0 ? liftedCard(wk.kg, true) : ''}
   ${(dg => dg.length ? `<h2 class="sec">Dungeons · ${dg.length}</h2><div class="pdg">${dg.map(([id, n]) => `<span class="pdgi" title="${esc(tr(DUNGEONS[id].name))}">${gi(DUNGEONS[id].ico)}<b>${esc(tr(DUNGEONS[id].name))}</b><small>×${n}</small>${p.dgG?.[id] ? `<b class="grade sm g${p.dgG[id]}">${p.dgG[id]}</b>` : ''}</span>`).join('')}</div>` : '')(Object.entries(p.dg || {}).filter(([id]) => DUNGEONS[id]).sort((a, b) => b[1] - a[1]))}
   <h2 class="sec">Badges · ${got.length}/${ACH.length}</h2>
-  ${got.length ? `<div class="pbadges">${got.slice().reverse().map(a => `<div class="pbadge" title="${esc(a.d)}">${gi(a.i, 'hero')}<span>${a.n}</span></div>`).join('')}</div>` : '<div class="mut">No badges yet.</div>'}`;
+  ${got.length ? `<div class="pbadges">${got.slice().reverse().map(a => `<div class="pbadge" title="${esc(a.d)}">${gi(a.i, 'hero')}<span>${a.n}</span></div>`).join('')}</div>` : `<div class="mut">${own ? 'Your first badge comes with your first workout.' : 'No badges yet.'}</div>`}`;
 }
 
 if (typeof i18nAdd === 'function') {

@@ -51,7 +51,7 @@ workoutView = function () {
   _hfWo();
   if (!session) return;
   const x = session.ex[session.cur], n = session.ex.length, i = hfOpen(x), ts = timedSecs(x.reps), run = session.timer && session.timer.ex === session.cur;
-  view.querySelector('.xpchip')?.insertAdjacentHTML('beforebegin', `<div class="hfopts"><button class="hft ${HF.voice ? 'on' : ''}" aria-label="${esc(tr('Voice coach'))}" onclick="hfToggle('voice')">${HF.voice ? '🔊' : '🔇'}</button><button class="hft ${HF.awake ? 'on' : ''}" aria-label="${esc(tr('Keep the screen on'))}" onclick="hfToggle('awake')">${HF.awake ? '☀️' : '🌙'}</button></div>`);
+  view.querySelector('.xpchip')?.insertAdjacentHTML('beforebegin', `<div class="hfopts"><button class="hft ${HF.voice ? 'on' : ''}" aria-label="${esc(tr('Voice coach'))}" onclick="hfToggle('voice')">${ic(HF.voice ? 'vol' : 'mute', 18)}</button><button class="hft ${HF.awake ? 'on' : ''}" aria-label="${esc(tr('Keep the screen on'))}" onclick="hfToggle('awake')">${ic('sun', 18)}</button></div>`);
   let btn = '';
   if (i >= 0 && evTimed(x)) btn = ts && !run ? `<button class="btn hfgo" onclick="startTimer(${i})">${ic('play', 20)} ${T('Start set {0}', i + 1)} · ${fmtSecs(ts)}</button>` : '';
   else if (i >= 0) { const s = x.sets[i]; btn = `<button class="btn hfgo" onclick="hfDone()">${ic('check', 22)} <span>${T('Set {0} done', i + 1)}<small>${hfSmall(x, s)}</small></span></button>`; }
