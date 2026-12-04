@@ -12,7 +12,9 @@ import time
 from . import results
 
 A4 = (8.27, 11.69)
-NAVY, INK, MUTED, STRIPE, TEAL, GREY = "#14213d", "#1c2333", "#6b7385", "#eef1f6", "#1fa187", "#8d99ae"
+# Page colours follow the Apple design guide: near-black band and cover, parchment stripes, grey for what is secondary.
+NAVY, INK, MUTED, STRIPE, TEAL, GREY = "#1d1d1f", "#1d1d1f", "#6e6e73", "#f5f5f7", "#1fa187", "#8e8e93"
+SOFT, FAINT, EDGE = "#d2d2d7", "#a1a1a6", "#d2d2d7"
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#c98500", "#d55181"]
 
 
@@ -34,7 +36,7 @@ def _page(plt, title, subtitle=""):
     for side in band.spines.values():
         side.set_visible(False)
     band.text(0.045, 0.5, title, color="white", fontsize=18, fontweight="bold", va="center", family="sans-serif")
-    band.text(0.955, 0.5, subtitle, color="#b9c2d6", fontsize=10, va="center", ha="right", family="sans-serif")
+    band.text(0.955, 0.5, subtitle, color=FAINT, fontsize=10, va="center", ha="right", family="sans-serif")
     return fig
 
 
@@ -47,8 +49,8 @@ def _cover(plt, name, what, lines, footer):
     back.text(0.08, 0.66, name, color="white", fontsize=40, fontweight="bold", family="sans-serif", wrap=True)
     back.text(0.08, 0.60, what, color="white", fontsize=18, family="sans-serif")
     for i, line in enumerate(lines):
-        back.text(0.08, 0.53 - 0.03 * i, line, color="#d5dbea", fontsize=13, family="sans-serif")
-    back.text(0.08, 0.08, footer, color="#b9c2d6", fontsize=10, family="sans-serif")
+        back.text(0.08, 0.53 - 0.03 * i, line, color=SOFT, fontsize=13, family="sans-serif")
+    back.text(0.08, 0.08, footer, color=FAINT, fontsize=10, family="sans-serif")
     return fig
 
 
@@ -106,20 +108,40 @@ def _safe(name):
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", name).strip("_") or "report"
 
 
+ROWS = 26
+MARKS = ("o", "s", "^", "D", "v")
+
+
+def _pieces(rows, size=ROWS):
+    return [rows[i:i + size] for i in range(0, len(rows), size)]
+
+
+def _name_width(names, per=0.0105):
+    return min(0.62, max(0.30, per * max([len(n) for n in names] or [0]) + 0.02))
+
+
 def kappa_report(runs, reference, out_dir, which="conv"):
-    """Compare ShengBTE runs: kappa against temperature and the difference to the reference with the same fit."""
+    """Compare ShengBTE runs: kappa against temperature and the difference to the reference run with the same fit and the
+    same q grid. Runs on different q grids get their own pages, the finest grid first, and are never compared with each other."""
     plt = _plt()
     from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.lines import Line2D
     runs = [r for r in runs if r.get(which)]
     if not runs:
         raise ValueError("none of the runs has a thermal-conductivity file for this solution")
-    refs = {r["method"]: r for r in runs if r["source"] == reference}
-    if not refs:
+    if not any(r["source"] == reference for r in runs):
         raise ValueError(f"there is no run with forces from {reference}")
-    others = [r for r in runs if r["source"] != reference]
-    sources = sorted({r["source"] for r in others})
+    grids = sorted({r.get("grid") or "" for r in runs}, key=results.grid_points, reverse=True)
+    sources = sorted({r["source"] for r in runs if r["source"] != reference})
+
+    def words(grid):
+        return results.grid_words(grid) or "not known"
+
     def color(r):
         return INK if r["source"] == reference else SERIES[sources.index(r["source"]) % len(SERIES)]
+
+    def mark(r):
+        return "o" if r["source"] == reference else MARKS[sources.index(r["source"]) // len(SERIES) % len(MARKS)]
 
     def label(r):
         return r["source"] + (", " + results.FIT[r["method"]] if r["method"] else "")
@@ -127,78 +149,122 @@ def kappa_report(runs, reference, out_dir, which="conv"):
     def style(r):
         return "--" if r["method"] == "rfe" else "-"
     temps = sorted({p["T"] for r in runs for p in r[which]})
+    shown = temps if len(temps) <= 7 else temps[::max(1, len(temps) // 7)]
+    name_w = _name_width([label(r) for r in runs])
+    widths = [name_w] + [(1 - name_w) / len(shown)] * len(shown)
     solution = "iterative solution" if which == "conv" else "relaxation-time approximation"
     group = runs[0].get("group", "")
     path = os.path.join(out_dir, f"kappa_{_safe(group)}_{time.strftime('%Y%m%d_%H%M')}.pdf")
     os.makedirs(out_dir, exist_ok=True)
-    diffs, unfair = {}, []
-    for r in others:
-        ref = refs.get(r["method"])
-        if not ref:
-            unfair.append(f"{label(r)}: there is no {reference} run with the same fit, so it has no difference.")
-            continue
-        diffs[r["id"]] = results.difference(r, ref, which)
-        why = [x for x in results.comparable(r, ref) if "fit method" not in x]
-        if why:
-            unfair.append(f"{label(r)} is not a fair comparison with {label(ref)}: {'; '.join(why)}.")
+    count = {g: sum(1 for r in runs if (r.get("grid") or "") == g) for g in grids}
     with PdfPages(path) as pdf:
         pdf.savefig(_cover(plt, "Thermal conductivity", f"{len(runs)} ShengBTE runs compared with {reference}",
-                           [f"Forces from: {', '.join([reference] + sources)}", f"ShengBTE, {solution}, {int(temps[0])} to {int(temps[-1])} K",
+                           [f"Forces from: {', '.join([reference] + sources)}" if len(sources) <= 3 else f"Forces from: {reference} and {len(sources)} potentials",
+                            f"ShengBTE, {solution}, {int(temps[0])} to {int(temps[-1])} K" if temps[0] != temps[-1] else f"ShengBTE, {solution}, {int(temps[0])} K",
+                            f"q grid {words(grids[0])}" if len(grids) == 1 else "q grids, each on its own pages: " + ", ".join(f"{words(g)} ({count[g]} runs)" for g in grids),
                             "Every value is read from BTE.KappaTensorVsT; the mean of xx, yy and zz is shown."],
                            f"Command Room  -  {group}  -  {time.strftime('%Y-%m-%d')}"))
-        fig = _page(plt, "Conductivity against temperature", "(a) values, (b) difference to " + reference)
-        a = fig.add_axes([0.10, 0.60, 0.36, 0.27])
-        b = fig.add_axes([0.57, 0.60, 0.36, 0.27])
-        for r in runs:
-            a.plot([p["T"] for p in r[which]], [p["k"] for p in r[which]], style(r), color=color(r), marker="o", ms=3, lw=1.4, label=label(r))
-        a.set_yscale("log")
-        every = [p["k"] for r in runs for p in r[which]]
-        a.set_ylim(min(every) / 1.45, max(every) * (1.9 + 0.22 * len(runs)))
-        a.set_xlabel("T (K)")
-        a.set_ylabel(r"$\kappa$ (W m$^{-1}$ K$^{-1}$)")
-        a.legend(loc="upper left", fontsize=6.5, frameon=True, edgecolor="#cccccc", bbox_to_anchor=(0.02, 0.98))
-        _letter(a, "a")
-        for r in others:
-            if r["id"] in diffs:
-                b.plot([p["T"] for p in diffs[r["id"]]], [p["pct"] for p in diffs[r["id"]]], style(r), color=color(r), marker="o", ms=3, lw=1.4, label=label(r))
-        b.axhline(0, color=GREY, lw=0.8)
-        spread = [p["pct"] for d in diffs.values() for p in d] + [0.0]
-        span = (max(spread) - min(spread)) or 1.0
-        b.set_ylim(min(spread) - 0.22 * span, max(spread) + (0.25 + 0.12 * len(diffs)) * span)
-        b.set_xlabel("T (K)")
-        b.set_ylabel(r"$\kappa$ difference to " + reference + ", same fit (%)")
-        if diffs:
-            b.legend(loc="upper left", fontsize=6.5, frameon=True, edgecolor="#cccccc", bbox_to_anchor=(0.02, 0.98))
-        _letter(b, "b")
-        notes = ["Colour is the source of the forces; a solid line is a least-squares fit and a dashed line an RFE fit.",
-                 f"Panel (b) compares every run with the {reference} run that used the same fit method, so only the forces change."]
-        flat = [(p["pct"], p["T"]) for d in diffs.values() for p in d]
-        if flat:
-            first = [p["pct"] for d in diffs.values() for p in d if p["T"] == temps[0]]
-            last = [p["pct"] for d in diffs.values() for p in d if p["T"] == temps[-1]]
-            if first and last:
-                notes.append(f"At {int(temps[0])} K the runs are between {min(first):+.1f} % and {max(first):+.1f} % of {reference}; at {int(temps[-1])} K between {min(last):+.1f} % and {max(last):+.1f} %.")
-        _notes(fig, notes + unfair, 0.52)
-        pdf.savefig(fig)
-        shown = temps if len(temps) <= 7 else temps[::max(1, len(temps) // 7)]
-        fig = _page(plt, "Values", "thermal conductivity in W/(m K)")
-        y = _table(fig, 0.88, ["Run"] + [f"{int(t)} K" for t in shown],
-                   [[label(r)] + [_num(next((p["k"] for p in r[which] if p["T"] == t), None)) for t in shown] for r in runs],
-                   widths=[0.30] + [0.70 / len(shown)] * len(shown))
-        if diffs:
-            fig.text(0.07, y, f"Difference to {reference} with the same fit, in %", fontsize=11, fontweight="bold", color=INK, family="sans-serif")
-            y = _table(fig, y - 0.015, ["Run"] + [f"{int(t)} K" for t in shown],
-                       [[label(r)] + [(f"{v:+.1f}" if v is not None else "") for v in [next((p["pct"] for p in diffs[r["id"]] if p["T"] == t), None) for t in shown]]
-                        for r in others if r["id"] in diffs], widths=[0.30] + [0.70 / len(shown)] * len(shown))
-        _notes(fig, ["Force errors of a potential tend to lower the conductivity: read a negative difference with that in mind."], y)
-        pdf.savefig(fig)
-        fig = _page(plt, "Settings and what is not included", "read from CONTROL")
-        y = _table(fig, 0.88, ["Run", "Forces from", "Fit", "q-mesh", "Supercell", "scalebroad"],
-                   [[r["name"], r["source"], results.FIT[r["method"]], r["control"].get("ngrid", ""), r["control"].get("scell", ""), r["control"].get("scalebroad", "")] for r in runs],
-                   widths=[0.30, 0.22, 0.16, 0.12, 0.10, 0.10])
-        _notes(fig, ["Not checked in this report: the quality of the force-constant fits (training against validation error), the phonon dispersion, the scattering rates, and the convergence with the q-mesh.",
-                     "Not included: whether the runs used the same displaced structures and the same cutoffs. A comparison is only fair when just the source of the forces changes.",
-                     "Glossary. Thermal conductivity: how well the lattice carries heat, in W/(m K). Iterative solution: the full solution of the phonon Boltzmann equation; the relaxation-time approximation is its first step. RFE and least squares: the two ways of fitting the force constants."], y)
+        for grid in grids:
+            mine = [r for r in runs if (r.get("grid") or "") == grid]
+            others = [r for r in mine if r["source"] != reference]
+            tag = f", q grid {words(grid)}" if len(grids) > 1 else ""
+            diffs, unfair, lone = {}, [], {}
+            for r in others:
+                ref = results.reference_of(r, mine, reference)
+                if not ref:
+                    lone[r["method"]] = lone.get(r["method"], 0) + 1
+                    continue
+                diffs[r["id"]] = results.difference(r, ref, which)
+                why = results.comparable(r, ref)
+                if why:
+                    unfair.append(f"{label(r)} is not a fair comparison with {label(ref)}: {'; '.join(why)}.")
+            if others and len(others) == len(mine):
+                unfair = [f"There is no {reference} run on the q grid {words(grid)}, so no difference is drawn for these {len(others)} runs. "
+                          f"A run is never compared with {reference} on another q grid, because the conductivity itself changes with the grid."]
+            else:
+                unfair = [f"{n} run{'s' if n != 1 else ''} {'fitted with ' + results.FIT[m] if m else 'whose name does not say the fit'} {'have' if n != 1 else 'has'} no difference: "
+                          f"there is no {reference} run with the same fit on this q grid." for m, n in lone.items()] + unfair[:6] + (
+                              [f"and {len(unfair) - 6} more runs that are not a fair comparison."] if len(unfair) > 6 else [])
+            crowded = len(mine) > 14 or max(len(label(r)) for r in mine) > 44
+            fig = _page(plt, "Conductivity" + tag if tag else "Conductivity against temperature", "(a) values, (b) difference to " + reference)
+            a = fig.add_axes([0.10, 0.60, 0.36, 0.27])
+            b = fig.add_axes([0.57, 0.60, 0.36, 0.27])
+            for r in mine:
+                a.plot([p["T"] for p in r[which]], [p["k"] for p in r[which]], style(r), color=color(r), marker=mark(r), ms=3, lw=1.4, label=label(r))
+            a.set_yscale("log")
+            every = [p["k"] for r in mine for p in r[which]]
+            a.set_ylim(min(every) / 1.45, max(every) * (1.9 + (0 if crowded else 0.22 * len(mine))))
+            a.set_xlabel("T (K)")
+            a.set_ylabel(r"$\kappa$ (W m$^{-1}$ K$^{-1}$)")
+            for r in others:
+                if r["id"] in diffs:
+                    b.plot([p["T"] for p in diffs[r["id"]]], [p["pct"] for p in diffs[r["id"]]], style(r), color=color(r), marker=mark(r), ms=3, lw=1.4, label=label(r))
+            b.axhline(0, color=GREY, lw=0.8)
+            spread = [p["pct"] for d in diffs.values() for p in d] + [0.0]
+            span = (max(spread) - min(spread)) or 1.0
+            b.set_ylim(min(spread) - 0.22 * span, max(spread) + (0.25 + (0 if crowded else 0.12 * len(diffs))) * span)
+            b.set_xlabel("T (K)")
+            b.set_ylabel(r"$\kappa$ difference to " + reference + ", same fit and q grid (%)")
+            if not diffs:
+                b.text(0.5, 0.55, f"no {reference} run on this q grid", transform=b.transAxes, ha="center", va="center", fontsize=9, color=MUTED)
+            top = 0.52
+            if crowded:
+                first = {}
+                for r in mine:
+                    first.setdefault(r["source"], r)
+                names = sorted(first, key=lambda s: (s != reference, s))
+                fig.legend([Line2D([], [], color=color(first[s]), marker=mark(first[s]), ms=3, lw=1.4) for s in names], names, loc="upper left",
+                           bbox_to_anchor=(0.07, 0.555), ncol=2, fontsize=6.5, frameon=True, edgecolor=EDGE)
+                top = 0.555 - 0.0125 * (-(-len(names) // 2)) - 0.045
+            else:
+                a.legend(loc="upper left", fontsize=6.5, frameon=True, edgecolor=EDGE, bbox_to_anchor=(0.02, 0.98))
+                if diffs:
+                    b.legend(loc="upper left", fontsize=6.5, frameon=True, edgecolor=EDGE, bbox_to_anchor=(0.02, 0.98))
+            _letter(a, "a")
+            _letter(b, "b")
+            notes = [("Colour and marker are the source of the forces, listed under the panels" if crowded else "Colour is the source of the forces")
+                     + "; a solid line is a least-squares fit and a dashed line an RFE fit.",
+                     f"Panel (b) compares every run with the {reference} run that used the same fit method and the same q grid, so only the forces change."]
+            here = sorted({p["T"] for r in mine for p in r[which]})
+            low = [p["pct"] for d in diffs.values() for p in d if p["T"] == here[0]]
+            high = [p["pct"] for d in diffs.values() for p in d if p["T"] == here[-1]]
+            if low and high:
+                notes.append(f"At {int(here[0])} K the runs are between {min(low):+.1f} % and {max(low):+.1f} % of {reference}"
+                             + (f"; at {int(here[-1])} K between {min(high):+.1f} % and {max(high):+.1f} %." if here[-1] != here[0] else "."))
+            _notes(fig, notes + unfair, top)
+            pdf.savefig(fig)
+            head = ["Run"] + [f"{int(t)} K" for t in shown]
+            blocks = [("", piece) for piece in _pieces([[label(r)] + [_num(next((p["k"] for p in r[which] if p["T"] == t), None)) for t in shown] for r in mine])]
+            blocks += [(f"Difference to {reference} with the same fit and q grid, in %", piece) for piece in _pieces(
+                [[label(r)] + [(f"{v:+.1f}" if v is not None else "") for v in [next((p["pct"] for p in diffs[r["id"]] if p["T"] == t), None) for t in shown]] for r in others if r["id"] in diffs])]
+            fig, y = None, 0.0
+            for title, rows in blocks:
+                if fig is None or y - 0.027 * (len(rows) + 1) - (0.045 if title else 0) < 0.07:
+                    if fig is not None:
+                        pdf.savefig(fig)
+                    fig, y = _page(plt, "Values" + tag, "thermal conductivity in W/(m K)"), 0.88
+                if title:
+                    fig.text(0.07, y, title, fontsize=11, fontweight="bold", color=INK, family="sans-serif")
+                    y -= 0.015
+                y = _table(fig, y, head, rows, widths=widths)
+            if y > 0.13:
+                _notes(fig, ["Force errors of a potential tend to lower the conductivity: read a negative difference with that in mind."], y)
+            pdf.savefig(fig)
+        ordered = [r for g in grids for r in runs if (r.get("grid") or "") == g]
+        name_w = _name_width([r["name"] for r in ordered], 0.0110)
+        fig, y = None, 0.0
+        for rows in _pieces([[r["name"], results.FIT.get(r["method"], ""), words(r.get("grid")), r["control"].get("scell", ""), r["control"].get("scalebroad", "")] for r in ordered]):
+            if fig is not None:
+                pdf.savefig(fig)
+            fig = _page(plt, "Settings and what is not included", "read from CONTROL")
+            y = _table(fig, 0.88, ["Run", "Fit", "q grid", "Supercell", "scalebroad"], rows, widths=[name_w] + [(1 - name_w) * part for part in (0.27, 0.29, 0.21, 0.23)])
+        if y < 0.42:
+            pdf.savefig(fig)
+            fig, y = _page(plt, "Settings and what is not included", "how to read this report"), 0.88
+        _notes(fig, (["Runs on different q grids are on separate pages and are never compared with each other: the conductivity itself changes with the grid."] if len(grids) > 1 else []) +
+               ["Not checked in this report: the quality of the force-constant fits (training against validation error), the phonon dispersion, the scattering rates, and the convergence with the q grid.",
+                "Not included: whether the runs used the same displaced structures and the same cutoffs. A comparison is only fair when just the source of the forces changes.",
+                "Glossary. Thermal conductivity: how well the lattice carries heat, in W/(m K). Iterative solution: the full solution of the phonon Boltzmann equation; the relaxation-time approximation is its first step. RFE and least squares: the two ways of fitting the force constants. q grid: the N × N × N points on which ShengBTE samples the phonons; a run folder that ends in _g18 used 18 × 18 × 18."], y)
         pdf.savefig(fig)
         plt.close("all")
     return path
@@ -232,7 +298,7 @@ def potential_report(run, summary, out_dir):
         ax.set_xticks(range(len(sets)))
         ax.set_xticklabels(sets)
         ax.set_ylabel("force error (% of the DFT force RMS)")
-        ax.legend(loc="upper left", fontsize=8, frameon=True, edgecolor="#cccccc")
+        ax.legend(loc="upper left", fontsize=8, frameon=True, edgecolor=EDGE)
         _letter(ax, "a")
         y = _table(fig, 0.53, ["Data set", "Training (%)", "Held-out (%)", "Structures"],
                    [[s, _num(mean("train", s)), _num(mean("test", s)), sum(1 for r in rows if r["set"] == s)] for s in sets])
@@ -247,7 +313,7 @@ def potential_report(run, summary, out_dir):
             ax.set_yscale("log")
             ax.set_xlabel("training step")
             ax.set_ylabel("force error (meV/Å)")
-            ax.legend(loc="upper left", fontsize=8, frameon=True, edgecolor="#cccccc")
+            ax.legend(loc="upper left", fontsize=8, frameon=True, edgecolor=EDGE)
             _letter(ax, "a")
             y = 0.53
         else:

@@ -44,6 +44,7 @@ class App:
         self.opener = open_path
         self.auto_started = {}
         self.gone = {}
+        self.seen = {}
         self.tracked = (0.0, [])
         self.read_cache = {}
 
@@ -141,6 +142,10 @@ class App:
             path = os.path.dirname(self.settings.data["board"]["data"] or "") or None
         elif what == "runs":
             path = self.settings.runs_dir
+        elif what in ("study", "studyfolder"):
+            path = results.study_file(cfg.get("studies"), key, "pdf" if what == "study" else "folder")
+        elif what in ("compare", "comparefolder"):
+            path = results.compare_file(cfg.get("studies"), key, "pdf" if what == "compare" else "folder")
         if not path or not os.path.exists(path):
             raise pipeline.PipelineError("that file or folder is not on this computer")
         self.opener(path)
@@ -150,7 +155,8 @@ class App:
         return pipeline.load(self.settings.pipeline_path)
 
     def result_of(self, ref):
-        """What a tracked step is waiting for, when it is on this computer: kappa:NAME, potential:NAME or vasp:NAME."""
+        """What a tracked step is waiting for, when it is on this computer: kappa:NAME, potential:NAME, vasp:NAME or study:NAME
+        (a study of the potential NAME against DFT; it opens like the potential, whose page shows the study)."""
         kind, _, name = (ref or "").partition(":")
         cfg = self.settings.data["results"]
         if not re.fullmatch(r"[A-Za-z0-9_.+-]+", name or ""):
@@ -161,8 +167,10 @@ class App:
                 if os.path.isfile(path) and os.path.getsize(path):
                     rows = results.parse_kappa(results._text(path))
                     near = min(rows, key=lambda r: abs(r["T"] - 300)) if rows else None
-                    return {"kind": "kappa", "key": f"{os.path.basename(os.path.normpath(root))}/{name}", "name": name,
-                            "text": f"\u03ba at {near['T']:g} K = {near['k']:.0f} W/(m K)" if near else "", "short": f"{near['k']:.0f}" if near else ""}
+                    grid = results.grid_key(results.parse_control(results._text(os.path.join(root, name, "CONTROL"))), results.split_name(name)[2])
+                    return {"kind": "kappa", "key": f"{os.path.basename(os.path.normpath(root))}/{name}", "name": name, "grid": grid,
+                            "text": (f"\u03ba at {near['T']:g} K = {near['k']:.0f} W/(m K)" + (f", q grid {results.grid_words(grid)}" if grid else "")) if near else "",
+                            "short": f"{near['k']:.0f}" if near else ""}
         elif kind == "potential":
             for root in cfg["runs"]:
                 path = os.path.join(root, name + ".json")
@@ -175,6 +183,19 @@ class App:
                     test = [v.get("rel_pct") for v in ((data or {}).get("test") or {}).values() if isinstance(v, dict) and v.get("rel_pct") is not None] if isinstance(data, dict) else []
                     hit = self.read_cache[path] = (stamp, f"{sum(test) / len(test):.2f} % force error on held-out structures" if test else "trained",
                                                    f"{sum(test) / len(test):.2f} %" if test else "")
+                return {"kind": "potential", "key": name, "name": name, "text": hit[1], "short": hit[2]}
+        elif kind == "study":
+            d = results.study_dir(cfg.get("studies"), name)
+            path = os.path.join(d, "study.json") if d else None
+            stamp = self._mtime(path) if path else None
+            if stamp is not None:
+                hit = self.read_cache.get(path)
+                if not hit or hit[0] != stamp:
+                    data = read_json(path)
+                    held = ((data.get("variability") or {}).get("held") or {}).get("all") if isinstance(data, dict) else None
+                    rel = (held or {}).get("rel") or {}
+                    short = f"{rel['mean']:.2f} ± {rel['std']:.2f} %" if isinstance(rel.get("mean"), (int, float)) and isinstance(rel.get("std"), (int, float)) else ""
+                    hit = self.read_cache[path] = (stamp, f"studied against DFT: {short} force error on held-out structures" if short else "studied against DFT", short or "studied")
                 return {"kind": "potential", "key": name, "name": name, "text": hit[1], "short": hit[2]}
         elif kind == "vasp":
             found = vasp.find(cfg.get("vasp"), name)
@@ -191,7 +212,7 @@ class App:
             rows = []
             if own:
                 fetched = {cid: e["at"] for cid, e in self.fetches.items() if e.get("at") and not e.get("error")}
-                rows = tracks.build(self.runs.metas(), own, self.queues, self.runs.text, self.result_of, self.gone, fetched)
+                rows = tracks.build(self.runs.metas(), own, self.queues, self.runs.text, self.result_of, self.gone, fetched, self.seen)
             self.tracked = (time.time(), rows)
             return rows
 
@@ -412,7 +433,7 @@ class App:
             with self.lock:
                 self.tracked = (0.0, self.tracked[1])
             shown = bool(tracks.spec(self.launcher(plan["launcher"])))
-            result = {"ok": True, "output": "Started on this computer. Its output is in Jobs." + (" It has its own rows in the pipeline (Overview)." if shown else ""),
+            result = {"ok": True, "output": "Started on this computer. Its output is in Jobs." + (" It has its own rows in the pipeline (Now)." if shown else ""),
                       "plan": plan, "run": run["id"], "tracked": shown}
             if plan["sends"] and plan["step"]:
                 try:
@@ -484,13 +505,37 @@ def make_handler(app, port):
                     return self.send_json(200, app.launch_options(unquote(params.get("step", ""))))
                 if path == "/api/results":
                     cfg = app.settings.data["results"]
-                    return self.send_json(200, {"kappa": results.kappa_runs(cfg["kappa"], cfg.get("names")), "potentials": results.potential_runs(cfg["runs"], cfg.get("elements"), cfg.get("names")),
+                    pots, studied = results.potential_runs(cfg["runs"], cfg.get("elements"), cfg.get("names")), results.study_names(cfg.get("studies"))
+                    for r in pots:
+                        r["study"] = r["name"] in studied
+                    return self.send_json(200, {"kappa": results.kappa_runs(cfg["kappa"], cfg.get("names")), "potentials": pots,
                                                 "names": results.name_legend(cfg.get("names")), "launched": app.launched(),
+                                                "compare": results.study_compares(cfg.get("studies")),
                                                 "vasp": vasp.sets(cfg.get("vasp"), app.settings.beside("vasp_cache.local.json"))})
                 if path == "/api/results/run":
                     from urllib.parse import unquote
                     run = results.potential_run(app.settings.data["results"]["runs"], unquote(params.get("name", "")))
+                    if run:
+                        run["study"] = results.study_of(app.settings.data["results"].get("studies"), run["name"])
                     return self.send_json(200 if run else 404, run or {"error": "that run was not found"})
+                if path in ("/api/study/figure", "/api/study/comparefigure"):
+                    from urllib.parse import unquote
+                    studies = app.settings.data["results"].get("studies")
+                    if path == "/api/study/comparefigure":
+                        full = results.compare_file(studies, unquote(params.get("id", "")), unquote(params.get("fig", "")))
+                    else:
+                        full = results.study_file(studies, unquote(params.get("name", "")), unquote(params.get("fig", "")))
+                    if not full or not full.endswith(".png"):
+                        return self.send_json(404, {"error": "that figure does not exist"})
+                    with open(full, "rb") as f:
+                        body = f.read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Cache-Control", "no-cache")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 if path == "/api/reports":
                     return self.send_json(200, {"reports": reports.listing(app.reports_dir)})
                 if path.startswith("/reports/"):

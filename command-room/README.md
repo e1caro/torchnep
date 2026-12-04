@@ -20,9 +20,9 @@ running, a second start only opens a window on it.
 
 | Area | What it does |
 |---|---|
-| Overview | The pipeline: every material and variant as a line through the processes, read again every 3 seconds. Add, move and remove processes, rows and steps; set the state of a step; settings of each row. |
-| Launch | Choose the kind of work (send jobs, follow them, collect results, fit, ShengBTE, train, compare, report), then the launcher: one of your own scripts with its fields. Every start is a plan: the exact command, where it runs, a dry run when there is one, and only then your click. |
-| Jobs | The queues of the clusters (only while their switch is on), the automatic fetch of finished results, and this computer: jobs that report progress and everything started from Command Room, with its output and a Stop button. |
+| Now | The first screen. One sentence says whether anything is waiting for you; next to it, what needs you and what is running. Under them the pipeline, read again every 3 seconds: one line per material with one pill per process, and a material opens to its variants and launched rows. Click a pill or a row for its details; Edit adds, moves and removes processes, rows and steps. |
+| Launch ("Start something", reached from Now) | Choose the kind of work (send jobs, follow them, collect results, fit, ShengBTE, train, compare, report), then the launcher: one of your own scripts with its fields. Every start is a plan: the exact command, where it runs, a dry run when there is one, and only then your click. |
+| Jobs (reached from the places in the side rail) | The queues of the clusters (only while their switch is on), the automatic fetch of finished results, and this computer: jobs that report progress and everything started from Command Room, with its output and a Stop button. |
 | Results | Thermal conductivity of ShengBTE runs against temperature and against a reference; training runs of the potentials, one section per element, with their curve and the error of every structure; collected VASP calculations, one group per set, with energy, forces and time of each. Each potential is shown against the reference conductivity, and results that came from a launch say so. |
 | Reports | PDF reports of a conductivity comparison (one material) or of a training run. Old reports can be removed from the list. |
 | Library | The rules the program applies and the explanations behind them, each with its source. |
@@ -98,7 +98,10 @@ material, in a group named after the kind of work, with one step per process.
 `{field|material}` (X from a path with `X_data` or `DATA/X`) and `{field|or=Si}`. A step or part is read, never
 set by hand: `local` follows the command on this computer; `jobs` is searched in what the command printed
 (group `id` is the queue job, an optional group `part` makes one part per job) and then followed in the queue;
-`result` is what must be on this computer when it is done (`kappa:NAME`, `potential:NAME`, `vasp:NAME`);
+`result` is what must be on this computer when it is done (`kappa:NAME`, `potential:NAME`, `vasp:NAME`, `study:NAME` for the
+study of a potential against DFT, which opens the page of that potential);
+`newer` names results that take the place of `result` once they are here, for work run again under a new name
+(`"result": "kappa:POT_{row}_ls", "newer": "kappa:POT_{row}_ls_g18"` opens the run on the finer q grid when it has arrived);
 `"awaits": true` marks a part that only waits for its result, such as a collect. A job that left the queue
 without its result, after the results were fetched again, is shown as failed. A launch you ran by hand is
 tracked too: it stays "sent by you" until its result is here. Results that came from a launch say so, and the
@@ -120,6 +123,7 @@ file named `*.local.*`. Without it the program starts and says what is missing.
   "results": {"kappa": ["folders whose subfolders hold BTE.KappaTensorVsT files, * allowed"],
               "fetch_to": "where a fetched run of a new material goes, with {material}", "runs": ["folders with the run files of the trainings"],
               "vasp": ["folders that hold one folder per collected VASP calculation, * allowed"],
+              "studies": ["folders with one folder per studied potential (RUN/study.json, figures, RUN_study.pdf), * allowed; shown as 'Study against DFT' on the page of that run; a _compare/compare.json there (mgo_compare.py) is shown as 'Studies against DFT, side by side' in the potentials of that element"],
               "elements": {"Si": {"splits": ["split names"], "names": ["run name patterns, * allowed"], "sets": ["data set names"]}}},
   "clusters": [
     {"id": "torque", "label": "name shown in the window", "scheduler": "torque", "enabled": false,
@@ -135,6 +139,12 @@ from an `element` field of the run file if there is one, then from the `elements
 then run name, then data set), then from a data set whose name is a chemical formula (`C`, `MgO`). Runs that
 say nothing get a section of their own. ShengBTE runs are split the same way by the material in their CONTROL
 file (the `elements` and `types` lines).
+
+A ShengBTE result folder is named `SOURCE_FIT` or `SOURCE_FIT_gN`: where the forces came from (`DFT`, or a
+potential), the fit (`ls` or `rfe`) and, when given, the q grid (`_g18` = 18 × 18 × 18 q points). The grid of a
+run is the one in its CONTROL file; the name is used only when there is no CONTROL. A run is compared only with
+the reference run of the same material, the same fit and the same q grid. A material with runs on several q grids
+shows one grid at a time, the finest first, and its PDF report gives each grid its own pages.
 
 Results reads the result folders again whenever a file appears or changes. A result for an element or
 material that was not there before gets its own section at once, marked as new, and the window says so.

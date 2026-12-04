@@ -17,7 +17,7 @@ DEFAULTS = {
     "python": "",
     "board": {"data": "", "tool": ""},
     "hub": {"jobs": ""},
-    "results": {"kappa": [], "runs": [], "elements": {}, "names": [], "fetch_to": "", "vasp": []},
+    "results": {"kappa": [], "runs": [], "elements": {}, "names": [], "fetch_to": "", "vasp": [], "studies": []},
     "pipeline": "",
     "launchers": "",
     "guide": "",

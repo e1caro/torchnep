@@ -67,6 +67,50 @@ class TracksCase(unittest.TestCase):
         self.assertEqual(step(late[0], "shengbte")["parts"][1]["state"], "failed")
         self.assertEqual(step(late[0], "shengbte")["state"], "failed")
 
+    def test_a_job_missing_from_a_later_queue_read_has_left_even_while_the_launch_runs(self):
+        seen, gone = {}, {}
+        have = {"kappa:POT_A_1_ls": {"kind": "kappa", "key": "POT_A_1_ls", "text": "here", "short": "42"}}.get
+
+        def go(read):
+            return tracks.build([run()], [BTE, SEND], {"north": {"read": read, "jobs": []}}, lambda _id: LOG, have, gone, {}, seen)[0]
+        a = go(1500.0)
+        self.assertEqual(step(a, "training")["parts"][0]["brief"], "sent")
+        self.assertIn("north:11", seen)
+        a = go(time.time() + 60)
+        self.assertEqual(step(a, "training")["state"], "done")
+        ls, rfe = step(a, "shengbte")["parts"]
+        self.assertEqual((ls["state"], rfe["state"]), ("done", "sent"))
+        self.assertIn("north:13", gone)
+
+    def test_a_part_opens_the_first_of_its_wanted_results_that_is_here(self):
+        finer = dict(BTE, track=dict(BTE["track"], steps=[
+            {"stage": "shengbte", "label": "ShengBTE", "parts": [
+                {"label": "least squares", "jobs": "^\\s*{row} ls (?P<id>\\d+)", "result": "kappa:POT_{row}_ls", "newer": "kappa:POT_{row}_ls_g18"},
+                {"label": "RFE", "jobs": "^\\s*{row} rfe (?P<id>\\d+)", "result": "kappa:POT_{row}_rfe", "newer": ["kappa:POT_{row}_rfe_g18"]}]}]))
+        gone, queue = {}, {"read": 3000.0, "jobs": []}
+        old = build([run("done")], queue, results=["kappa:POT_A_1_ls", "kappa:POT_A_1_rfe"], gone=gone, known=(finer,))
+        ls, rfe = step(old[0], "shengbte")["parts"]
+        self.assertEqual((ls["state"], ls["result"]["key"], ls["wants"]), ("done", "POT_A_1_ls", "kappa:POT_A_1_ls"))
+        self.assertEqual(rfe["result"]["key"], "POT_A_1_rfe")
+        new = build([run("done")], queue, results=["kappa:POT_A_1_ls", "kappa:POT_A_1_ls_g18", "kappa:POT_A_1_rfe"], gone=gone, known=(finer,))
+        ls, rfe = step(new[0], "shengbte")["parts"]
+        self.assertEqual((ls["state"], ls["result"]["key"], ls["wants"]), ("done", "POT_A_1_ls_g18", "kappa:POT_A_1_ls_g18"))
+        self.assertEqual(rfe["result"]["key"], "POT_A_1_rfe")
+        none = build([run("done")], queue, gone={}, known=(finer,))
+        self.assertEqual([(p["state"], p["result"], p["wants"]) for p in step(none[0], "shengbte")["parts"]],
+                         [("sent", None, "kappa:POT_A_1_ls_g18"), ("sent", None, "kappa:POT_A_1_rfe_g18")])
+
+    def test_an_older_result_does_not_count_while_the_job_is_in_the_queue(self):
+        finer = dict(BTE, track=dict(BTE["track"], steps=[
+            {"stage": "shengbte", "label": "ShengBTE", "parts": [
+                {"label": "least squares", "jobs": "^\\s*{row} ls (?P<id>\\d+)", "result": "kappa:POT_{row}_ls", "newer": "kappa:POT_{row}_ls_g18"}]}]))
+        queue = {"read": 1500.0, "jobs": [{"id": "12", "state": "running", "elapsed": "00:10"}]}
+        rows = build([run()], queue, results=["kappa:POT_A_1_ls"], known=(finer,))
+        part = step(rows[0], "shengbte")["parts"][0]
+        self.assertEqual((part["state"], part["brief"], part["result"]), ("sent", "running", None))
+        rows = build([run()], queue, results=["kappa:POT_A_1_ls_g18"], known=(finer,))
+        self.assertEqual(step(rows[0], "shengbte")["parts"][0]["state"], "done")
+
     def test_a_queue_read_before_the_launch_ended_says_nothing(self):
         rows = build([run("done")], {"read": 1500.0, "jobs": []})
         self.assertEqual(step(rows[0], "training")["parts"][0]["brief"], "sent")

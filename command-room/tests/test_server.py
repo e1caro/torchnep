@@ -52,6 +52,33 @@ class ServerCase(unittest.TestCase):
         self.assertEqual([(c["label"], c["enabled"], c["jobs"]) for c in s["clusters"]], [("North", False, None)])
         self.assertNotIn("host", json.dumps(s["settings"]))
 
+    def test_a_study_result_opens_its_potential_and_says_its_spread(self):
+        d = os.path.join(self.tmp.name, "Mg_data", "study", "MgX_ref")
+        os.makedirs(d)
+        with open(os.path.join(d, "study.json"), "w") as f:
+            json.dump({"variability": {"held": {"all": {"rel": {"mean": 0.642, "std": 0.097}}}}}, f)
+        self.app.settings.data["results"]["studies"] = [os.path.join(self.tmp.name, "*_data", "study")]
+        r = self.app.result_of("study:MgX_ref")
+        self.assertEqual((r["kind"], r["key"], r["short"]), ("potential", "MgX_ref", "0.64 ± 0.10 %"))
+        self.assertIn("studied against DFT", r["text"])
+        self.assertIsNone(self.app.result_of("study:Other"))
+        self.assertIsNone(self.app.result_of("study:../MgX_ref"))
+
+    def test_a_conductivity_result_says_its_q_grid(self):
+        root = os.path.join(self.tmp.name, "Ge_data", "results")
+        line = "  300.0   0.42000E+02   0.0   0.0   0.0   0.42000E+02   0.0   0.0   0.0   0.42000E+02    15\n"
+        for name, control in (("POT_a_ls_g18", " ngrid(:)=18 18 18\n"), ("POT_a_ls", " ngrid(:)=10 10 10\n"), ("POT_b_ls_g12", "")):
+            os.makedirs(os.path.join(root, name))
+            for file, text in (("BTE.KappaTensorVsT_CONV", line), ("CONTROL", control)):
+                with open(os.path.join(root, name, file), "w") as f:
+                    f.write(text)
+        self.app.settings.data["results"]["kappa"] = [root]
+        fine, coarse, named = (self.app.result_of("kappa:" + n) for n in ("POT_a_ls_g18", "POT_a_ls", "POT_b_ls_g12"))
+        self.assertEqual((fine["key"], fine["grid"], fine["short"]), ("results/POT_a_ls_g18", "18", "42"))
+        self.assertEqual(fine["text"], "κ at 300 K = 42 W/(m K), q grid 18 × 18 × 18")
+        self.assertEqual((coarse["grid"], named["grid"]), ("10", "12"))
+        self.assertIsNone(self.app.result_of("kappa:POT_a_rfe_g18"))
+
     def test_reports_can_be_removed_and_nothing_else(self):
         folder = self.app.reports_dir
         os.makedirs(folder)

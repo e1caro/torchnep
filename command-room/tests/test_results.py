@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from commandroom import results  # noqa: E402
+from commandroom import reports, results  # noqa: E402
 
 KAPPA_A = ("  300.0   0.10000E+03   0.1E-17  -0.7E-17   0.5E-17   0.20000E+03  -0.5E-18  -0.1E-16  -0.7E-18   0.30000E+03    15\n"
            "  400.0   0.50000E+02   0.1E-17  -0.7E-17   0.5E-17   0.50000E+02  -0.5E-18  -0.1E-16  -0.7E-18   0.50000E+02    13\n")
@@ -51,8 +51,8 @@ class Kappa(unittest.TestCase):
 
     def test_runs_are_found_and_named(self):
         runs = results.kappa_runs([self.root])
-        self.assertEqual([(r["name"], r["source"], r["method"]) for r in runs],
-                         [("DFT_rfe", "DFT", "rfe"), ("TORCH_x_ls", "TORCH_x", "ls"), ("TORCH_x_rfe", "TORCH_x", "rfe")])
+        self.assertEqual([(r["name"], r["source"], r["method"], r["grid"]) for r in runs],
+                         [("DFT_rfe", "DFT", "rfe", "22"), ("TORCH_x_ls", "TORCH_x", "ls", "8"), ("TORCH_x_rfe", "TORCH_x", "rfe", "22")])
         self.assertEqual(results.kappa_runs([os.path.join(self.tmp.name, "nothing")]), [])
 
     def test_difference_to_reference(self):
@@ -65,8 +65,93 @@ class Kappa(unittest.TestCase):
         runs = {r["name"]: r for r in results.kappa_runs([self.root])}
         self.assertEqual(results.comparable(runs["TORCH_x_rfe"], runs["DFT_rfe"]), [])
         reasons = results.comparable(runs["TORCH_x_ls"], runs["DFT_rfe"])
-        self.assertTrue(any("q-mesh" in r for r in reasons))
+        self.assertIn("q grid differs (8 × 8 × 8 against 22 × 22 × 22)", reasons)
         self.assertTrue(any("fit method" in r for r in reasons))
+
+
+class Grids(unittest.TestCase):
+    """Run folders whose name ends in _g<N>: ShengBTE on an N x N x N q grid. The values are invented."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.join(self.tmp.name, "material", "results")
+        coarse, fine = CONTROL.replace("22 22 22", "10 10 10"), CONTROL.replace("22 22 22", "18 18 18")
+        for name, text, control in (("DFT_ls", KAPPA_A, coarse), ("TORCH_x_ls", KAPPA_B, coarse), ("TORCH_x_rfe", KAPPA_B, coarse),
+                                    ("DFT_ls_g18", KAPPA_A.replace("0.20000E+03", "0.26000E+03"), fine), ("TORCH_x_ls_g18", KAPPA_B, fine), ("TORCH_x_rfe_g18", KAPPA_B, fine),
+                                    ("TORCH_y_ls_g18", KAPPA_B, coarse), ("TORCH_z_ls_g12", KAPPA_B, "")):
+            os.makedirs(os.path.join(self.root, name))
+            with open(os.path.join(self.root, name, "BTE.KappaTensorVsT_CONV"), "w") as f:
+                f.write(text)
+            if control:
+                with open(os.path.join(self.root, name, "CONTROL"), "w") as f:
+                    f.write(control)
+        self.runs = {r["name"]: r for r in results.kappa_runs([self.root], [{"part": "g([0-9]+)$", "means": "q grid {1}"}])}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_name_is_split_into_source_fit_and_grid(self):
+        self.assertEqual(results.split_name("TORCH_x_ls_g18"), ("TORCH_x", "ls", "18"))
+        self.assertEqual(results.split_name("DFT_ls_g18"), ("DFT", "ls", "18"))
+        self.assertEqual(results.split_name("DFT_rfe"), ("DFT", "rfe", ""))
+        self.assertEqual(results.split_name("DFT_ls_no3rd"), ("DFT_ls_no3rd", "", ""))
+        self.assertEqual(results.split_name("plain_g7"), ("plain", "", "7"))
+
+    def test_the_grid_is_the_one_of_control_and_the_name_only_without_it(self):
+        self.assertEqual((results.grid_key({"ngrid": "18 18 18"}), results.grid_key({"ngrid": "8 8 4"}), results.grid_key({}, "12"), results.grid_key({})), ("18", "8 8 4", "12", ""))
+        self.assertEqual((results.grid_words("18"), results.grid_words("8 8 4"), results.grid_words("")), ("18 × 18 × 18", "8 × 8 × 4", ""))
+        self.assertEqual(sorted(["10", "", "18", "8 8 4"], key=results.grid_points, reverse=True), ["18", "10", "8 8 4", ""])
+        self.assertEqual({n: (r["source"], r["method"], r["grid"]) for n, r in self.runs.items()},
+                         {"DFT_ls": ("DFT", "ls", "10"), "TORCH_x_ls": ("TORCH_x", "ls", "10"), "TORCH_x_rfe": ("TORCH_x", "rfe", "10"),
+                          "DFT_ls_g18": ("DFT", "ls", "18"), "TORCH_x_ls_g18": ("TORCH_x", "ls", "18"), "TORCH_x_rfe_g18": ("TORCH_x", "rfe", "18"),
+                          "TORCH_y_ls_g18": ("TORCH_y", "ls", "10"), "TORCH_z_ls_g12": ("TORCH_z", "ls", "12")})
+        self.assertIn("q grid of 18 × 18 × 18 points", {a["label"]: a["text"] for a in self.runs["DFT_ls_g18"]["about"]}["ShengBTE"])
+        self.assertIn("from the name", {a["label"]: a["text"] for a in self.runs["TORCH_z_ls_g12"]["about"]}["ShengBTE"])
+
+    def test_a_name_that_disagrees_with_control_is_warned_about(self):
+        wrong = self.runs["TORCH_y_ls_g18"]
+        self.assertIn("The name says a q grid of 18 × 18 × 18 but its CONTROL file has 10 × 10 × 10", {a["label"]: a["text"] for a in wrong["about"]}["Warning"])
+        self.assertEqual(len(wrong["decoded"]["warn"]), 1)
+        self.assertNotIn("Warning", {a["label"] for a in self.runs["TORCH_x_ls_g18"]["about"]})
+        self.assertEqual(self.runs["TORCH_x_ls_g18"]["decoded"]["warn"], [])
+
+    def test_a_run_is_measured_only_against_the_reference_of_its_fit_and_grid(self):
+        runs = list(self.runs.values())
+        self.assertEqual(results.reference_of(self.runs["TORCH_x_ls_g18"], runs)["name"], "DFT_ls_g18")
+        self.assertEqual(results.reference_of(self.runs["TORCH_x_ls"], runs)["name"], "DFT_ls")
+        self.assertEqual(results.reference_of(self.runs["TORCH_y_ls_g18"], runs)["name"], "DFT_ls")
+        self.assertIsNone(results.reference_of(self.runs["TORCH_x_rfe_g18"], runs))
+        self.assertIsNone(results.reference_of(self.runs["TORCH_z_ls_g12"], runs))
+        self.assertIsNone(results.reference_of(self.runs["TORCH_x_ls_g18"], [r for r in runs if r["name"] != "DFT_ls_g18"]))
+        other = dict(self.runs["DFT_ls_g18"], material="Other")
+        self.assertIsNone(results.reference_of(self.runs["TORCH_x_ls_g18"], [other]))
+        fine = results.difference(self.runs["TORCH_x_ls_g18"], results.reference_of(self.runs["TORCH_x_ls_g18"], runs))
+        coarse = results.difference(self.runs["TORCH_x_ls"], results.reference_of(self.runs["TORCH_x_ls"], runs))
+        self.assertAlmostEqual(fine[0]["pct"], -13.636363636)
+        self.assertAlmostEqual(coarse[0]["pct"], -5.0)
+        self.assertEqual(results.comparable(self.runs["TORCH_x_ls_g18"], self.runs["DFT_ls_g18"]), [])
+        self.assertEqual(results.comparable(self.runs["TORCH_x_ls_g18"], self.runs["DFT_ls"]), ["q grid differs (18 × 18 × 18 against 10 × 10 × 10)"])
+
+    def test_the_report_keeps_each_grid_on_its_own_pages(self):
+        try:
+            import matplotlib  # noqa: F401
+        except ImportError:
+            self.skipTest("matplotlib is not installed")
+        seen = []
+        real = results.difference
+
+        def spy(run, reference, which="conv"):
+            seen.append((run["name"], reference["name"]))
+            return real(run, reference, which)
+        results.difference = spy
+        try:
+            path = reports.kappa_report(list(self.runs.values()), "DFT", os.path.join(self.tmp.name, "reports"))
+        finally:
+            results.difference = real
+        self.assertTrue(os.path.getsize(path) > 2000)
+        self.assertEqual(sorted(seen), [("TORCH_x_ls", "DFT_ls"), ("TORCH_x_ls_g18", "DFT_ls_g18"), ("TORCH_y_ls_g18", "DFT_ls")])
+        with self.assertRaises(ValueError):
+            reports.kappa_report([self.runs["TORCH_x_ls"]], "DFT", os.path.join(self.tmp.name, "reports"))
 
 
 class Potentials(unittest.TestCase):
@@ -145,7 +230,7 @@ class Potentials(unittest.TestCase):
         about = {line["label"]: line["text"] for line in results.describe_kappa(run)}
         self.assertEqual(about["Forces"], "The forces come from the potential TORCH_x instead of VASP.")
         self.assertIn("RFE", about["Fit"])
-        self.assertEqual(about["ShengBTE"], "Solved on a 22 22 22 q-mesh, with force constants from a 4 4 4 supercell. It has the iterative solution.")
+        self.assertEqual(about["ShengBTE"], "ShengBTE used a q grid of 22 × 22 × 22 points and force constants from a 4 × 4 × 4 supercell. It has the iterative solution.")
         self.assertIn("VASP (DFT)", results.describe_kappa({"source": "DFT", "method": "", "control": {}})[0]["text"])
 
     def test_names_in_formulas(self):
@@ -219,6 +304,54 @@ class HeldCase(unittest.TestCase):
             self.assertEqual((r["stress"], r["common_test"], r["sets"]["B"]), (0.4, True, 5.0))
             self.assertAlmostEqual(r["test_wo"], 2.5)
             self.assertEqual(r["hardest"]["structure"], "B 3")
+
+
+class StudyCase(unittest.TestCase):
+    def test_a_comparison_is_found_by_its_data_folder_and_its_files_stay_inside(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, "Mg_data", "study", "_compare")
+            os.makedirs(d)
+            with open(os.path.join(d, "compare.json"), "w") as f:
+                json.dump({"material": "MgX", "made": "2026-11-18 09:00", "models": [{"name": "MgX_ref"}, {"name": "MgX2_ref"}],
+                           "conclusions": {"best_short": "Best all-round: MgX_ref"}}, f)
+            for name in ("kappa.png", "MgX_compare.pdf"):
+                open(os.path.join(d, name), "w").close()
+            pat = [os.path.join(tmp, "*_data", "study")]
+            c = results.study_compares(pat)
+            self.assertEqual([x["id"] for x in c], ["Mg_data"])
+            self.assertEqual(c[0]["figures"], ["kappa"])
+            self.assertTrue(c[0]["pdf"])
+            self.assertEqual(results.study_names(pat), {})
+            self.assertTrue(results.compare_file(pat, "Mg_data", "pdf").endswith("MgX_compare.pdf"))
+            self.assertTrue(results.compare_file(pat, "Mg_data", "kappa").endswith("kappa.png"))
+            self.assertIsNone(results.compare_file(pat, "Mg_data", "eos"))
+            self.assertIsNone(results.compare_file(pat, "Mg_data", "../../secret"))
+            self.assertIsNone(results.compare_file(pat, "../Mg_data", "pdf"))
+            self.assertIsNone(results.compare_file(pat, "Other", "folder"))
+
+    def test_a_study_is_found_by_model_name_and_its_files_stay_inside_its_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, "Mg_data", "study", "MgX_ref")
+            os.makedirs(d)
+            study = {"made": "2026-11-17 15:19", "trained_on": ["MDNPT"], "held_out_fifth": {"MDNPT": {"n": 48, "F_meV_A": 4.7, "rel_pct": 0.63}, "all": None},
+                     "elastic": {"structures": 144, "reference_a_A": 4.2573, "dft": {"C11": 280.3, "C12": 89.8, "P0": -0.2}, "model": {"C11": 284.3, "C12": 90.8, "P0": -0.6},
+                                 "dft_err": {"C11": 0.1}, "model_err": {"C11": 0.2}},
+                     "eos": {"dft": {"B0_GPa": 150.0}, "model": {"B0_GPa": 150.6}, "dft_E": {"a0_A": 4.2628}, "pulay_GPa": 0.39, "V": [1.0]}}
+            with open(os.path.join(d, "study.json"), "w") as f:
+                json.dump(study, f)
+            for name in ("parity.png", "MgX_ref_study.pdf"):
+                open(os.path.join(d, name), "wb").close()
+            pat = [os.path.join(tmp, "*_data", "study")]
+            self.assertEqual(list(results.study_names(pat)), ["MgX_ref"])
+            s = results.study_of(pat, "MgX_ref")
+            self.assertEqual(([c["name"] for c in s["elastic"]], s["p0"], s["figures"], s["pdf"], list(s["held"])), (["C11", "C12"], [-0.2, -0.6], ["parity"], True, ["MDNPT"]))
+            self.assertEqual(s["elastic"][0]["model_err"], 0.2)
+            self.assertEqual((sorted(s["eos"]), s["pulay"]), (["dft", "dft_E", "model"], 0.39))
+            self.assertTrue(results.study_file(pat, "MgX_ref", "parity").endswith("parity.png"))
+            self.assertIsNone(results.study_file(pat, "MgX_ref", "eos"))
+            self.assertIsNone(results.study_file(pat, "MgX_ref", "../../secret"))
+            self.assertIsNone(results.study_of(pat, "../MgX_ref"))
+            self.assertIsNone(results.study_of(pat, "Other"))
 
 
 class WhenCase(unittest.TestCase):

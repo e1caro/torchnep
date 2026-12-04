@@ -24,7 +24,13 @@ A launch the user ran by hand (a cluster Command Room never logs in to) is track
 "sent by you" until their result is on this computer. "jobs" is searched in what the run printed; its
 group "id" is the job number and an optional group "part" names the part, so that one line per job makes one
 part per job. "result" names what must be on this computer when the part is done: kappa:NAME (a ShengBTE
-result folder), potential:NAME (a training run) or vasp:NAME (a folder of collected calculations).
+result folder), potential:NAME (a training run), vasp:NAME (a folder of collected calculations) or study:NAME
+(the study of the potential NAME against DFT, NAME/study.json in a study folder of the local settings).
+"newer" names results that take the place of "result" when they are on this computer (one name or a list, the wanted
+one first). It is for work that was run again with new settings under a new name, for example ShengBTE on a finer q
+grid: "result": "kappa:POT_{row}_ls" with "newer": "kappa:POT_{row}_ls_g18" opens the run on the 18 x 18 x 18 grid once
+it is here and the older run until then. While the job of a part is still in the queue, only the first of these names
+counts as its result.
 
 Nothing in this module runs or connects to anything.
 """
@@ -34,6 +40,22 @@ import time
 
 STAGE_WORD = {"todo": "not started", "sent": "under way", "done": "done", "failed": "failed"}
 WAIT_FETCH_S = 20
+
+
+def _wanted(value):
+    """Result names as a list: one name or a list of names."""
+    return [str(x) for x in (value if isinstance(value, list) else [value]) if x]
+
+
+def _found(templates, values, result_of):
+    """(the first wanted result that is on this computer or None, its name or the name of the first choice, True when it is
+    the first choice)."""
+    names = [fill(t, values) for t in templates]
+    for i, name in enumerate(names):
+        hit = result_of(name)
+        if hit:
+            return hit, name, i == 0
+    return None, names[0] if names else "", True
 
 
 def spec(launcher):
@@ -48,7 +70,7 @@ def spec(launcher):
         parts = [p for p in s.get("parts") or [] if isinstance(p, dict)] or [s]
         steps.append({"stage": str(s["stage"]), "label": str(s.get("label") or ""),
                       "parts": [{"label": str(p.get("label") or ""), "local": bool(p.get("local")), "until": str(p.get("until") or ""),
-                                 "jobs": str(p.get("jobs") or ""), "result": str(p.get("result") or ""), "awaits": bool(p.get("awaits")),
+                                 "jobs": str(p.get("jobs") or ""), "result": _wanted(p.get("newer")) + _wanted(p.get("result")), "awaits": bool(p.get("awaits")),
                                  "starts": str(p.get("starts") or "")} for p in parts]})
     if not steps:
         return None
@@ -107,8 +129,10 @@ def _search(pattern, text):
         return []
 
 
-def _job(job_id, cluster, queues, after, gone):
-    """(state, queue job): queued, held, running, gone, or unknown when the queue cannot tell yet."""
+def _job(job_id, cluster, queues, after, gone, seen=None):
+    """(state, queue job): queued, held, running, gone, or unknown when the queue cannot tell yet. "seen" keeps when each
+    job number was first seen here: a job missing from a queue read made after that has left the queue, even while its
+    launch still runs (a chain of trainings can print a job and run for days after it)."""
     q = queues.get(cluster) or {}
     key = f"{cluster}:{job_id}"
     if q.get("jobs") is None:
@@ -118,18 +142,20 @@ def _job(job_id, cluster, queues, after, gone):
         gone.pop(key, None)
         return found["state"], found
     if not found and (after is None or (q.get("read") or 0) < after):
-        return "unknown", None
+        first = seen.setdefault(key, time.time()) if seen is not None else None
+        if first is None or (q.get("read") or 0) <= first:
+            return "unknown", None
     gone.setdefault(key, q.get("read") or time.time())
     return "gone", found
 
 
-def _part(p, values, meta, log, cluster, queues, gone, fetched_at, result_of):
+def _part(p, values, meta, log, cluster, queues, gone, fetched_at, result_of, seen=None):
     """One part of a step as the interface shows it: state, a word for it, its job and its result."""
     run = meta.get("state")
     ended = run != "running"
     hand = run == "byhand"
-    result = result_of(fill(p["result"], values)) if p["result"] else None
-    out = {"label": p["label"], "job": None, "cluster": None, "state": "todo", "word": "", "elapsed": "", "result": result, "wants": fill(p["result"], values)}
+    result, wants, top = _found(p["result"], values, result_of)
+    out = {"label": p["label"], "job": None, "cluster": None, "state": "todo", "word": "", "elapsed": "", "result": result, "wants": wants}
     if p["awaits"]:
         out.update(state="done" if result else "todo", word="on this computer" if result else "not on this computer yet")
         return [out]
@@ -154,11 +180,12 @@ def _part(p, values, meta, log, cluster, queues, gone, fetched_at, result_of):
             job_id = (groups.get("id") or (m.group(1) if m.groups() else "")).split(".")[0]
             if not job_id:
                 continue
-            one = dict(out, job=job_id, cluster=cluster, label=groups.get("part") or p["label"])
+            one, first = dict(out, job=job_id, cluster=cluster, label=groups.get("part") or p["label"]), top
             if groups.get("part") and p["result"]:
-                one["wants"] = fill(p["result"], dict(values, part=groups["part"]))
-                one["result"] = result_of(one["wants"])
-            state, job = _job(job_id, cluster, queues, meta.get("ended") if ended else None, gone)
+                one["result"], one["wants"], first = _found(p["result"], dict(values, part=groups["part"]), result_of)
+            state, job = _job(job_id, cluster, queues, meta.get("ended") if ended else None, gone, seen)
+            if not first and state in ("queued", "held", "running"):
+                one["result"] = None
             if one["result"]:
                 one.update(state="done", word="done, the result is on this computer")
             elif state in ("queued", "held", "running"):
@@ -220,7 +247,7 @@ def _sentence(label, parts):
     return "; ".join(said) + "." if said else ""
 
 
-def build(runs, launchers, queues, read_log, result_of, gone, fetched_at=None):
+def build(runs, launchers, queues, read_log, result_of, gone, fetched_at=None, first_seen=None):
     """The tracked rows, newest launch first. A piece of work launched twice is shown once, from its newest launch."""
     by_id = {x["id"]: x for x in launchers}
     by_label = {x["label"]: x for x in launchers}
@@ -246,7 +273,7 @@ def build(runs, launchers, queues, read_log, result_of, gone, fetched_at=None):
             seen.add(key)
             steps = []
             for s in track["steps"]:
-                parts = [q for p in s["parts"] for q in _part(p, ctx, meta, log, launcher.get("contacts") or "", queues, gone, fetched_at or {}, result_of)]
+                parts = [q for p in s["parts"] for q in _part(p, ctx, meta, log, launcher.get("contacts") or "", queues, gone, fetched_at or {}, result_of, first_seen)]
                 label = fill(s["label"], ctx)
                 for part in parts:
                     part["brief"] = _brief(part)
