@@ -14,7 +14,7 @@ const HW_PRIZES = [
   { id: 'ev-f-halloween', type: 'frame', key: 'halloween', name: 'Witching Hour ring', via: 'quests' },
   { id: 'ev-sk-halloween', type: 'skin', key: 'halloween', name: 'Halloween Night', emo: '🎃', via: 'crypt' },
 ];
-HW_PRIZES.forEach(p => ITEMS.push({ ...p, cost: 0, shop: false, lv: Infinity, event: 'halloween' }));
+HW_PRIZES.filter(p => p.type !== 'skin').forEach(p => ITEMS.push({ ...p, cost: 0, shop: false, lv: Infinity, event: 'halloween' }));
 // the moon banner was a prize for a day: whoever got it keeps it
 ITEMS.push({ id: 'ev-b-halloween', type: 'banner', key: 'halloween', name: 'Halloween banner', cost: 0, shop: false, lv: Infinity, event: 'halloween' });
 PFX.add('halloween'); // the ring's witch and cauldron bubbles ride on the particle layers

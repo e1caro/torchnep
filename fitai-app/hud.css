@@ -204,7 +204,7 @@ nav a.on::after{content:"";position:absolute;left:28%;right:28%;bottom:2px;heigh
 
 /* ---- modal, toasts, rest timer ---- */
 #modal{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.mbox{border-width:1px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.mbox{border-width:1px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 html .mbox{box-shadow:0 0 0 1px var(--acc) inset,0 0 40px color-mix(in srgb,var(--acc) 25%,transparent) inset}
 .toast{border-radius:0;font-family:var(--body);background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid var(--line2);border-left:3px solid var(--acc);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 #rest{background:color-mix(in srgb,var(--bg) 95%,transparent)}
@@ -293,9 +293,9 @@ details.info p.mut{margin:0}
 
 /* ---- bottom bar: bigger icons, clear active section ---- */
 nav#tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}
-nav a{gap:3px;padding:7px 0 6px;margin:0 2px;opacity:.62;color:var(--fg)}
+nav a{gap:3px;padding:7px 0 6px;margin:0 2px;color:var(--mut)}
 nav a svg{width:25px;height:25px}
-nav a span{font-weight:700;font-size:10.5px}
+nav a span{font-weight:700;font-size:11px}
 nav a.on{opacity:1;color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent);box-shadow:inset 0 0 0 1px var(--line2);
   clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 nav a.on::after{left:30%;right:30%;bottom:auto;top:0}
@@ -345,7 +345,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .orb{--bsh:inset 0 0 0 1px var(--line2),inset 0 -10px 24px #0008,0 0 22px color-mix(in srgb,var(--acc) 22%,transparent);
   position:relative;width:var(--d);height:var(--d);border-radius:50%;display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;
   background:radial-gradient(circle at 35% 28%,var(--card2),var(--card) 70%);box-shadow:var(--bsh);
-  animation:bpop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i) * 70ms)}
+  animation:bpop .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
 .orb::before{content:"";position:absolute;inset:-14%;pointer-events:none;background:var(--bring) center/100% 100% no-repeat}
 .orb::after{content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
   background:conic-gradient(var(--acc2) calc(var(--bp) * 360deg),color-mix(in srgb,var(--fg) 12%,transparent) 0);
@@ -363,7 +363,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .big .bl{font:800 15px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .bdg{position:absolute;z-index:2;top:-2px;right:-2px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--body);font-style:normal;
   background:var(--acc2);color:var(--on,#021016);text-shadow:none;box-shadow:0 0 0 2px var(--bg),0 0 12px var(--acc2)}
-.bub.hot .orb{animation:bpop .6s cubic-bezier(.3,1.5,.5,1) both,bhot 1.8s ease-out 1s infinite;animation-delay:calc(var(--i) * 70ms),1s}
+.bub.hot .orb{animation:bpop .6s cubic-bezier(.2,.8,.2,1) both,bhot 1.8s ease-out 1s infinite;animation-delay:calc(var(--i) * 70ms),1s}
 .bub:active .orb,.bub.tap .orb{animation:btap .35s ease-out both}
 .bub:focus-visible .orb{outline:2px solid var(--acc);outline-offset:6px}
 /* the open panel: a circle that grows from the bubble */
@@ -382,8 +382,8 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .bxh h2{margin:0;font:800 19px/1.15 var(--disp);letter-spacing:.06em}
 .bxi{position:relative;width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 28%,var(--card2),var(--card));box-shadow:inset 0 0 0 1px var(--line2)}
 .bxi::before{content:"";position:absolute;inset:-14%;background:var(--bring) center/100% 100% no-repeat}
-html[data-skin=hud] .bxi::before,html[data-tint] .bxi::before{background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-mask:var(--bring) center/100% 100% no-repeat;mask:var(--bring) center/100% 100% no-repeat}
-html[data-tint][data-skin=pirate] .bxi::before{background:var(--bring) center/100% 100% no-repeat;-webkit-mask:none;mask:none}
+html[data-tint] .bxi::before{background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-mask:var(--bring) center/100% 100% no-repeat;mask:var(--bring) center/100% 100% no-repeat}
+
 .bxi .gi{background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .bxv{font:800 16px var(--disp);color:var(--acc2)}
 .bxc{all:unset;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:700 18px var(--body);color:var(--fg);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
@@ -405,7 +405,7 @@ html :is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat):not(.pcard)::after{content:"";
   animation:sheen 8s ease-in-out infinite;opacity:.75}
 html :is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat):nth-child(3n)::after{animation-delay:-2.7s}
 html :is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat):nth-child(3n+1)::after{animation-delay:-5.3s}
-html[data-skin=arcade] :is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat)::after{display:none}
+
 /* the avatar rings that stood still now move too */
 @keyframes rglow{0%,100%{filter:drop-shadow(0 0 4px var(--acc))}50%{filter:drop-shadow(0 0 12px var(--acc))}}
 .fr-none::after{animation:spin 30s linear infinite}
@@ -417,8 +417,7 @@ html[data-skin=arcade] :is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat)::after{displ
 /* the Cyber HUD lettering (Orbitron) on the circles and the tab bar */
 .bl,.on2{font-family:var(--disp)}
 .bl{font-size:12px;letter-spacing:.06em}
-html[data-skin=hud] nav a span{font:700 9px var(--disp);letter-spacing:.02em}
-@media(max-width:360px){html[data-skin=hud] nav a span{font-size:8px;letter-spacing:0}}
+
 .orbs .bub{gap:calc(var(--d) * .14 + 2px)}
 /* all circles float together, so the gaps between them never shrink */
 .orbs .bub{animation-delay:0s}
@@ -448,17 +447,16 @@ html,body,main{overflow-x:clip;max-width:100%}
 .recapcard{gap:12px;align-items:center;cursor:pointer}
 
 /* ===================== weekly summary story ===================== */
-@keyframes rblob{from{transform:translate(-10%,-6%) scale(1)}to{transform:translate(12%,10%) scale(1.25)}}
 @keyframes rin{from{opacity:0;transform:translateY(24px) scale(.97)}}
 @keyframes rfill{from{width:0}to{width:100%}}
 @keyframes rgrow{from{width:0}}
 @keyframes rpop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.15) rotate(4deg)}100%{transform:none;opacity:1}}
 #recap{position:fixed;inset:0;z-index:28;color:var(--fg);background:inherit;background-color:var(--bg);overflow:hidden;font-family:var(--body);text-shadow:0 2px 10px color-mix(in srgb,var(--bg) 80%,#000)}
 .rbg{position:absolute;inset:-20%;filter:blur(40px);transform:rotate(var(--hue,0deg)) scale(1.1);transition:transform 1.2s cubic-bezier(.2,.8,.2,1);opacity:.85}
-.rbg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;animation:rblob 9s ease-in-out infinite alternate}
+.rbg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%}
 .rbg i:nth-child(1){left:-30vmax;top:-20vmax;background:radial-gradient(circle,var(--acc),#0000 65%)}
-.rbg i:nth-child(2){right:-30vmax;bottom:-25vmax;background:radial-gradient(circle,var(--acc2),#0000 65%);animation-duration:11s}
-.rbg i:nth-child(3){left:10vmax;top:40vh;width:40vmax;height:40vmax;background:radial-gradient(circle,var(--glow,var(--acc)),#0000 65%);animation-duration:7s}
+.rbg i:nth-child(2){right:-30vmax;bottom:-25vmax;background:radial-gradient(circle,var(--acc2),#0000 65%)}
+.rbg i:nth-child(3){left:10vmax;top:40vh;width:40vmax;height:40vmax;background:radial-gradient(circle,var(--glow,var(--acc)),#0000 65%)}
 .rtop{position:absolute;z-index:3;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;gap:10px}
 .rprog{flex:1;display:flex;gap:4px}
 .rprog i{flex:1;height:3px;border-radius:3px;background:#ffffff40;overflow:hidden}
@@ -494,7 +492,7 @@ html,body,main{overflow-x:clip;max-width:100%}
 .rdays i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff40}
 .rdays .on i{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05070c;box-shadow:0 0 14px var(--acc);animation:rpop .5s both}
 .rdays span:nth-child(2) i{animation-delay:.08s}.rdays span:nth-child(3) i{animation-delay:.16s}.rdays span:nth-child(4) i{animation-delay:.24s}.rdays span:nth-child(5) i{animation-delay:.32s}.rdays span:nth-child(6) i{animation-delay:.4s}.rdays span:nth-child(7) i{animation-delay:.48s}
-.rgrade{font:900 120px/1 var(--disp);text-shadow:none;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px var(--acc));animation:rpop .8s both}
+.rgrade{font:900 120px/1 var(--disp);text-shadow:none;color:var(--acc);animation:rpop .8s both}
 .rs .btn{width:100%;max-width:320px;position:relative;z-index:3}
 .rnav{position:absolute;inset:60px 0 0;z-index:2;display:grid;grid-template-columns:1fr 2fr}
 .rnav button{all:unset;cursor:pointer}
@@ -502,7 +500,7 @@ html,body,main{overflow-x:clip;max-width:100%}
 @media(prefers-reduced-motion:reduce){#recap *,.coach{animation:none!important}}
 /* this week, on Progress */
 .wkcard h3{display:flex;align-items:center;gap:8px}
-.wkgrade{font:900 26px var(--disp);text-shadow:none;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--acc) 50%,transparent));background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wkgrade{font:900 26px var(--disp);text-shadow:none;color:var(--acc)}
 .wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
 .wkdays span{display:grid;justify-items:center;gap:4px}
 .wkdays i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
@@ -520,26 +518,25 @@ html[data-skin]:not([data-skin=hud]) .rbg{opacity:.55}
 .rframe{position:absolute;z-index:1;pointer-events:none;inset:calc(52px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
   background:var(--deco);background-repeat:var(--rep,no-repeat);box-shadow:var(--pshadow,none);clip-path:var(--clip,none)}
 html[data-tint][data-skin] .rframe{background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-mask:var(--deco);mask:var(--deco);-webkit-mask-repeat:var(--rep,no-repeat);mask-repeat:var(--rep,no-repeat)}
-html[data-tint][data-skin=pirate] .rframe{background:var(--deco);-webkit-mask:none;mask:none}
-html[data-skin=arcade] .rframe{box-shadow:inset 0 0 0 3px var(--acc),inset 0 0 0 6px transparent,inset 0 0 0 7px var(--line)}
+
+
 .rkick::after{content:"";display:block;height:var(--orn-h,0);width:min(240px,70vw);margin:10px auto 0;background:var(--orn,none) center/100% 100% no-repeat}
 html[data-tint][data-skin] .rkick::after{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-mask:var(--orn) center/100% 100% no-repeat;mask:var(--orn) center/100% 100% no-repeat}
-html[data-skin=hud] .rkick::after{height:2px;width:120px;background:linear-gradient(90deg,#0000,var(--acc),#0000);box-shadow:0 0 10px var(--acc)}
+
 .rpr{background:color-mix(in srgb,var(--card) 85%,transparent);box-shadow:inset 0 0 0 1px var(--line2);border-radius:var(--r,14px)}
 .rdelta{background:color-mix(in srgb,var(--card) 80%,transparent)}
 .rdays i{background:color-mix(in srgb,var(--card2) 85%,transparent);box-shadow:inset 0 0 0 1px var(--line2)}
 .rdays .on i{color:var(--on,#05070c)}
 .rprog i{background:color-mix(in srgb,var(--fg) 25%,transparent)}.rprog i b{background:var(--acc)}
 .rx{background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--fg)}
-html[data-skin=arcade] #recap .rbig{font-size:38px}html[data-skin=arcade] #recap .rgrid .rbig{font-size:26px}html[data-skin=arcade] #recap .rkick{font-size:15px;line-height:1.5}
-html[data-skin=arcade] #recap .rgrade{font-size:80px}html[data-skin=arcade] #recap .rnote{font-size:20px}html[data-skin=arcade] #recap .rlbl{font-size:9px}
-html[data-skin=arcade] #recap :is(.rbar,.rpr){font-size:18px}
+
+
+
 /* S grade: an exceptional week shines gold */
 @keyframes sshine{to{background-position:200% 0}}
-:is(.rgrade,.wkgrade).s{background:linear-gradient(110deg,#b8860b 0%,#ffe27a 25%,#fff8d6 35%,#ffd23a 50%,#b8860b 70%,#ffe27a 100%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 18px #ffcc33aa);animation:sshine 2.4s linear infinite}
+:is(.rgrade,.wkgrade).s{color:#ffd23a}
 .rgrade.s{animation:rpop .8s both,sshine 2.4s .8s linear infinite;font-size:150px}
-html[data-skin=arcade] #recap .rgrade.s{font-size:100px}
+
 
 /* ===================== off-plan food judge ===================== */
 .foodlog h3{display:flex;align-items:center;gap:8px}
@@ -788,25 +785,24 @@ html[data-theme=olympus]{--bg:#070c16;--glow:#1d2c48;--acc:#f5e6b8;--acc2:#7fd4f
 .ri .trychip{margin-left:6px;white-space:nowrap}
 .ri .icoav{margin:0}
 
-/* each interface has its own money and money icon (tools/currency_icons.py; names in i18n.js) */
-html[data-skin=hud] .gi.cn{--m:url(icons/gi/cur-hud.svg)!important}
-html[data-skin=chinese] .gi.cn{--m:url(icons/gi/cur-chinese.svg)!important}
-html[data-skin=japanese] .gi.cn{--m:url(icons/gi/cur-japanese.svg)!important}
-html[data-skin=fairy] .gi.cn{--m:url(icons/gi/cur-fairy.svg)!important}
-html[data-skin=medieval] .gi.cn{--m:url(icons/gi/cur-medieval.svg)!important}
-html[data-skin=steampunk] .gi.cn{--m:url(icons/gi/cur-steampunk.svg)!important}
-html[data-skin=greek] .gi.cn{--m:url(icons/gi/cur-greek.svg)!important}
-html[data-skin=egypt] .gi.cn{--m:url(icons/gi/cur-egypt.svg)!important}
-html[data-skin=viking] .gi.cn{--m:url(icons/gi/cur-viking.svg)!important}
-html[data-skin=pirate] .gi.cn{--m:url(icons/gi/cur-pirate.svg)!important}
-html[data-skin=outrun] .gi.cn{--m:url(icons/gi/cur-outrun.svg)!important}
-html[data-skin=arcade] .gi.cn{--m:url(icons/gi/cur-arcade.svg)!important}
-html[data-skin=classical] .gi.cn{--m:url(icons/gi/cur-classical.svg)!important}
-html[data-skin=artdeco] .gi.cn{--m:url(icons/gi/cur-artdeco.svg)!important}
-html[data-skin=gothic] .gi.cn{--m:url(icons/gi/cur-gothic.svg)!important}
-html[data-skin=baroque] .gi.cn{--m:url(icons/gi/cur-baroque.svg)!important}
-html[data-skin=mythical] .gi.cn{--m:url(icons/gi/cur-mythical.svg)!important}
-html[data-skin=cosmic] .gi.cn{--m:url(icons/gi/cur-cosmic.svg)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* hero: one tile per kind of look */
 .lookgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
@@ -917,7 +913,7 @@ body.fitpage .orbs{min-height:0}
 .pod.p1::before{content:var(--podorn,"👑");font-size:22px;line-height:1;margin-bottom:-2px}
 .pod.empty{cursor:default;opacity:.45}
 .pod.me .pn{color:var(--acc)}
-.pod.up{animation:podup .9s cubic-bezier(.3,1.6,.5,1) both}
+.pod.up{animation:podup .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes podup{0%{transform:translateY(24px);opacity:.4}100%{transform:none;opacity:1}}
 /* podium: light, metal rings, sparkles and an entrance */
 .podium{position:relative;padding-top:8px;isolation:isolate}
@@ -925,7 +921,7 @@ body.fitpage .orbs{min-height:0}
   background:radial-gradient(ellipse 50% 60% at 50% 30%,color-mix(in srgb,var(--pod1,#e8c45a) 30%,transparent),#0000 70%);animation:podlight 4s ease-in-out infinite alternate}
 .podium::after{content:"";position:absolute;left:4%;right:4%;bottom:-8px;height:16px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#000a,#0000)}
 @keyframes podlight{from{opacity:.55}to{opacity:1}}
-.pod{position:relative;animation:podrise .7s cubic-bezier(.2,1.3,.4,1) both}
+.pod{position:relative;animation:podrise .7s cubic-bezier(.2,.8,.2,1) both}
 .pod.p2{animation-delay:.12s}.pod.p1{animation-delay:.3s}.pod.p3{animation-delay:0s}
 @keyframes podrise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .pod .blk{box-shadow:inset 0 1px 0 #ffffff33,0 10px 18px -8px #000c}
@@ -948,7 +944,7 @@ body.fitpage .orbs{min-height:0}
 @keyframes podspk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 .pod.empty .shine,.pod.empty .pav{animation:none}
 @media(prefers-reduced-motion:reduce){.pod,.pod *,.podium::before{animation:none!important}}
-html:is([data-skin=japanese],[data-skin=greek]) .pod .blk .shine{display:none} /* open shapes: the sweep would cross empty air */
+ /* open shapes: the sweep would cross empty air */
 /* shop: deals, tabs and item cards with rarity */
 .shophead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dealhead{display:flex;align-items:center;justify-content:space-between}
@@ -1027,7 +1023,7 @@ nav#tabs .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;h
 .minechip{margin:8px 0 0}
 /* after a workout: the kilos lifted as a thing from your interface's world */
 .lifted{display:flex;align-items:center;gap:14px}
-.lifted .lfe{font-size:40px;line-height:1;filter:drop-shadow(0 4px 10px #0007);animation:lfpop .6s .3s cubic-bezier(.2,1.6,.4,1) both}
+.lifted .lfe{font-size:40px;line-height:1;filter:drop-shadow(0 4px 10px #0007);animation:lfpop .6s .3s cubic-bezier(.2,.8,.2,1) both}
 .lifted b{display:block;font-size:16px;line-height:1.25}
 @keyframes lfpop{0%{transform:translateY(14px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.lifted .lfe{animation:none}}
@@ -1153,7 +1149,7 @@ html[data-skin] .btn.hwgo .gi{background:#1a0d03}
 /* dungeon grades */
 .grade{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;font:900 18px/1 var(--disp);color:#111;background:#8b92a3}
 .grade.sm{min-width:20px;height:20px;font-size:12px;border-radius:6px;margin-left:2px}
-.grade.big{min-width:76px;height:76px;font-size:48px;border-radius:18px;box-shadow:0 0 30px -4px currentColor;animation:gradepop .7s cubic-bezier(.2,1.6,.4,1) both}
+.grade.big{min-width:76px;height:76px;font-size:48px;border-radius:18px;box-shadow:0 0 30px -4px currentColor;animation:gradepop .7s cubic-bezier(.2,.8,.2,1) both}
 .grade.gS{background:linear-gradient(135deg,#fff1a8,#ffb020);color:#3a2400}.grade.gA{background:linear-gradient(135deg,#b6f5c9,#3fcf7a);color:#062a14}
 .grade.gB{background:linear-gradient(135deg,#bfe0ff,#4da3ff);color:#04203d}.grade.gC{background:linear-gradient(135deg,#ffd9b0,#ff9a3c);color:#3a1a00}.grade.gD{background:linear-gradient(135deg,#ffc2c9,#ff4d6d);color:#3a0010}
 .dgvic{display:grid;justify-items:center;gap:6px;margin:6px 0 12px}
@@ -1272,7 +1268,7 @@ html[data-skin] .btn.hwgo .gi{background:#1a0d03}
 .xmonths{position:relative;height:16px;margin-top:8px;font-size:11px;color:var(--mut)}.xmonths span{position:absolute;left:calc(var(--w) * 100% / var(--n,18))}
 .xleg{gap:4px;align-items:center;justify-content:flex-end;font-size:11px;margin-top:8px}.xleg i{width:11px;height:11px;flex:none}
 /* FitQuest Pro and gems (FitQuest Developer for now) */
-.prohero{text-align:center;padding:18px 8px 6px}.prohero h1{margin:6px 0 4px;background:linear-gradient(90deg,#ffd34d,#ff9f43);-webkit-background-clip:text;color:transparent}
+.prohero{text-align:center;padding:18px 8px 6px}.prohero h1{margin:6px 0 4px;color:#ffd34d}
 .prohero.on{border:1px solid #ffd34d66}
 .procrown{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#ffd34d33,transparent 70%);color:#ffd34d}
 .procrown .gi{width:56px;height:56px;background:#ffd34d}.procrown.sm{width:44px;height:44px;flex:none}.procrown.sm .gi{width:30px;height:30px}
@@ -1299,7 +1295,7 @@ html[data-skin] .btn.hwgo .gi{background:#1a0d03}
 .orb{
   background:
     radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--acc2) 20%,var(--card2)),var(--card2) 38%,var(--card) 76%);
-  transition:transform .18s cubic-bezier(.2,1.3,.4,1),box-shadow .2s ease;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease;
 }
 .bub:hover .orb{
   transform:translateY(-2px) scale(1.03);
