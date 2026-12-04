@@ -15,6 +15,7 @@ from .library import SYMBOLS
 from .settings import read_json
 
 FIT = {"ls": "least squares", "rfe": "RFE"}
+GRID_END = re.compile(r"_g(\d+)$", re.I)
 ELEMENT_KEYS = ("element", "elements", "species", "material")
 
 
@@ -73,11 +74,35 @@ def control_material(text):
 
 
 def split_name(name):
-    """'DFT_rfe' -> ('DFT', 'rfe'); a name without a known ending keeps an empty method."""
+    """'DFT_rfe' -> ('DFT', 'rfe', ''); 'TORCH_x_ls_g18' -> ('TORCH_x', 'ls', '18'): where the forces came from, the fit and
+    the q grid. A name may end in _g<N> (ShengBTE on N x N x N q points); a piece the name does not have stays empty."""
+    m = GRID_END.search(name)
+    base, grid = (name[:m.start()], m.group(1)) if m else (name, "")
     for tag in FIT:
-        if name.lower().endswith("_" + tag):
-            return name[:-len(tag) - 1], tag
-    return name, ""
+        if base.lower().endswith("_" + tag):
+            return base[:-len(tag) - 1], tag, grid
+    return base, "", grid
+
+
+def grid_key(control, named=""):
+    """The q grid of a run as a short key: '18' for 18 x 18 x 18, '8 8 4' when the three numbers differ, '' when not known.
+    The CONTROL file decides, because it is what ShengBTE read; the name (_g18) is used only when there is no CONTROL."""
+    n = str((control or {}).get("ngrid") or "").split()
+    if len(n) == 3:
+        return n[0] if len(set(n)) == 1 else " ".join(n)
+    return str(named or "")
+
+
+def grid_points(grid):
+    """How many q points a grid key stands for (5832 for '18'), to put the finest grid first; 0 when not known."""
+    n = [int(x) for x in str(grid or "").split() if x.isdigit()]
+    return n[0] ** 3 if len(n) == 1 else math.prod(n) if n else 0
+
+
+def grid_words(grid):
+    """'18' -> '18 × 18 × 18'; '8 8 4' -> '8 × 8 × 4'; '' -> ''."""
+    n = str(grid or "").split()
+    return " × ".join(n * 3 if len(n) == 1 else n)
 
 
 def _text(path, limit=400000):
@@ -108,16 +133,29 @@ def kappa_runs(folders, names=None):
             if not conv and not rta:
                 continue
             name = os.path.basename(os.path.normpath(folder))
-            source, method = split_name(name)
+            source, method, named = split_name(name)
             runs.append({"id": f"{os.path.basename(os.path.normpath(root))}/{name}", "group": os.path.basename(os.path.normpath(os.path.dirname(os.path.normpath(root)))) or root,
                          "name": name, "source": source, "method": method, "conv": conv, "rta": rta, "folder": os.path.normpath(folder).replace(os.sep, "/"),
                          "control": parse_control(_text(os.path.join(folder, "CONTROL")))})
             runs[-1]["material"] = runs[-1]["control"].pop("material")
+            runs[-1]["grid"] = grid_key(runs[-1]["control"], named)
             runs[-1]["about"] = describe_kappa(runs[-1])
             runs[-1]["decoded"] = decode_name(name, names)
             if runs[-1]["decoded"] and runs[-1]["decoded"]["says"]:
                 runs[-1]["about"].insert(0, {"label": "Name", "text": runs[-1]["decoded"]["says"] + "."})
+            if named and named != runs[-1]["grid"]:
+                wrong = f"the name says a q grid of {grid_words(named)} but its CONTROL file has {grid_words(runs[-1]['grid'])}; the CONTROL file is what was run"
+                runs[-1]["about"].append({"label": "Warning", "text": wrong[0].upper() + wrong[1:] + "."})
+                if runs[-1]["decoded"]:
+                    runs[-1]["decoded"]["warn"].append(wrong)
     return runs
+
+
+def reference_of(run, runs, source="DFT"):
+    """The run a run is measured against: forces from the reference source, the same material, the same fit and the same
+    q grid. None when there is none: two q grids are never compared, because the conductivity itself changes with the grid."""
+    return next((r for r in runs if r["source"] == source and r["method"] == run["method"] and (r.get("grid") or "") == (run.get("grid") or "")
+                 and (r.get("material") or "") == (run.get("material") or "")), None)
 
 
 def difference(run, reference, which="conv"):
@@ -129,7 +167,10 @@ def difference(run, reference, which="conv"):
 def comparable(run, reference):
     """Reasons why two ShengBTE runs cannot be compared fairly; empty when the settings match."""
     reasons = []
-    for key, label in (("ngrid", "q-mesh"), ("scell", "supercell"), ("scalebroad", "scalebroad")):
+    a, b = run.get("grid") or "", reference.get("grid") or ""
+    if a != b:
+        reasons.append(f"q grid differs ({grid_words(a) or 'not known'} against {grid_words(b) or 'not known'})")
+    for key, label in (("scell", "supercell"), ("scalebroad", "scalebroad")):
         a, b = run["control"].get(key), reference["control"].get(key)
         if a and b and a != b:
             reasons.append(f"{label} differs ({a} against {b})")
@@ -300,15 +341,16 @@ def describe_kappa(run):
     """What a ShengBTE run is, in plain sentences: where its forces came from, the fit and the settings."""
     control, out = run.get("control") or {}, []
     if run["source"].upper() == "DFT":
-        out.append({"label": "Forces", "text": "The forces of the displaced supercells come from VASP (DFT). This is the run the others are measured against."})
+        out.append({"label": "Forces", "text": "The forces of the displaced supercells come from VASP (DFT). The runs with the same fit and the same q grid are measured against this one."})
     else:
         out.append({"label": "Forces", "text": f"The forces come from the potential {run['source']} instead of VASP."})
     out.append({"label": "Fit", "text": {"ls": "The force constants were fitted with least squares, which keeps every parameter.",
                                          "rfe": "The force constants were fitted with RFE, which removes the parameters that do not matter."}
                 .get(run["method"], "The folder name does not say which fit was used.")})
-    text = []
-    if control.get("ngrid"):
-        text.append(f"Solved on a {control['ngrid']} q-mesh" + (f", with force constants from a {control['scell']} supercell" if control.get("scell") else "") + ".")
+    text, grid = [], run.get("grid") or grid_key(control)
+    if grid:
+        text.append(f"ShengBTE used a q grid of {grid_words(grid)} points" + ("" if control.get("ngrid") else " (from the name; its CONTROL file is not here)")
+                    + (f" and force constants from a {grid_words(control['scell'])} supercell" if control.get("scell") else "") + ".")
     if control.get("nonanalytic"):
         text.append("The non-analytic correction for polar materials is on.")
     solved = [label for key, label in (("conv", "iterative"), ("rta", "relaxation time")) if run.get(key)]
@@ -424,6 +466,92 @@ def potential_runs(folders, rules=None, names=None):
                                              + (" Warning: " + "; ".join(decoded["warn"]) + "." if decoded["warn"] else "")})
     runs.sort(key=lambda r: (r["test"] is None, r["test"] if r["test"] is not None else 0))
     return runs
+
+
+STUDY_FIGS = ("parity", "variability", "elastic_2nd", "elastic_3rd", "eos")
+STUDY_CONSTANTS = ("C11", "C12", "C44", "B", "G_V", "C111", "C112", "C123", "C144", "C155", "C456")
+
+
+def study_names(patterns):
+    """The potentials that have a study: NAME/study.json under one of the study folders (glob patterns)."""
+    out = {}
+    for pat in patterns or []:
+        for path in sorted(glob.glob(os.path.join(pat, "*", "study.json"))):
+            out.setdefault(os.path.basename(os.path.dirname(path)), os.path.dirname(path))
+    return out
+
+
+def study_dir(patterns, name):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name or ""):
+        return None
+    return study_names(patterns).get(name)
+
+
+def study_of(patterns, name):
+    """What the study of one potential found, next to DFT: errors on the held-out fifth of every source, elastic
+    constants, pressure at the reference cell, equation of state; and which figures and PDF it has."""
+    d = study_dir(patterns, name)
+    data = read_json(os.path.join(d, "study.json")) if d else None
+    if not isinstance(data, dict):
+        return None
+    el, eos = data.get("elastic") or {}, data.get("eos") or {}
+    dft, mod, de, me = (el.get(k) or {} for k in ("dft", "model", "dft_err", "model_err"))
+    held = {k: v for k, v in (data.get("held_out_fifth") or {}).items() if isinstance(v, dict)}
+    return {"made": data.get("made"), "trained_on": data.get("trained_on") or [], "held": held,
+            "elastic": [{"name": k, "dft": dft[k], "model": mod.get(k), "dft_err": de.get(k), "model_err": me.get(k)} for k in STUDY_CONSTANTS if k in dft],
+            "structures": el.get("structures"), "reference_a": el.get("reference_a_A"), "p0": [dft.get("P0"), mod.get("P0")],
+            "eos": {k: eos[k] for k in ("dft", "model", "dft_E", "model_E") if isinstance(eos.get(k), dict)}, "pulay": eos.get("pulay_GPa"),
+            "variability": data.get("variability") if isinstance(data.get("variability"), dict) else None,
+            "figures": [f for f in STUDY_FIGS if os.path.isfile(os.path.join(d, f + ".png"))],
+            "pdf": os.path.isfile(os.path.join(d, name + "_study.pdf"))}
+
+
+def study_file(patterns, name, what):
+    """The PDF ("pdf"), a figure (one of STUDY_FIGS) or the folder ("folder") of a study; never a path from outside."""
+    d = study_dir(patterns, name)
+    if not d:
+        return None
+    path = d if what == "folder" else os.path.join(d, name + "_study.pdf") if what == "pdf" else os.path.join(d, what + ".png") if what in STUDY_FIGS else None
+    return path if path and os.path.exists(path) else None
+
+
+COMPARE_FIGS = ("accuracy", "variability", "growth", "elastic", "eos", "kappa", "modes", "checks", "md", "jobs", "timing")
+
+
+def _compare_dirs(patterns):
+    out = {}
+    for pat in patterns or []:
+        for path in sorted(glob.glob(os.path.join(pat, "_compare", "compare.json"))):
+            d = os.path.dirname(path)
+            out.setdefault(os.path.basename(os.path.dirname(os.path.dirname(d))), d)
+    return out
+
+
+def study_compares(patterns):
+    """The comparisons of studied potentials: _compare/compare.json in a study folder (written by mgo_compare.py), with the figures
+    and PDF that exist. The id is the folder above the study folder, for example MgO_data."""
+    out = []
+    for cid, d in _compare_dirs(patterns).items():
+        data = read_json(os.path.join(d, "compare.json"))
+        if not isinstance(data, dict) or not isinstance(data.get("models"), list):
+            continue
+        out.append({"id": cid, "material": data.get("material"), "made": data.get("made"), "models": data["models"], "dft": data.get("dft") or {},
+                    "ranking": data.get("ranking") or {}, "conclusions": data.get("conclusions") or {}, "pending": data.get("pending") or [],
+                    "figures": [f for f in COMPARE_FIGS if os.path.isfile(os.path.join(d, f + ".png"))],
+                    "pdf": bool(glob.glob(os.path.join(d, "*_compare.pdf")))})
+    return out
+
+
+def compare_file(patterns, cid, what):
+    """The PDF ("pdf"), a figure (one of COMPARE_FIGS) or the folder ("folder") of one comparison; never a path from outside."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", cid or ""):
+        return None
+    d = _compare_dirs(patterns).get(cid)
+    if not d:
+        return None
+    pdfs = sorted(glob.glob(os.path.join(d, "*_compare.pdf")))
+    path = d if what == "folder" else (pdfs[0] if pdfs else None) if what == "pdf" else os.path.join(d, what + ".png") if what in COMPARE_FIGS else None
+    return path if path and os.path.exists(path) else None
 
 
 def potential_run(folders, name):
