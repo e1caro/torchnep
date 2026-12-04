@@ -1059,7 +1059,69 @@ def looks_css(css):
     return ''.join(''.join(r.replace('data-skin=clean', f'data-skin={k}') for r in rules) + own for k, own in LOOKS.items())
 
 
-CSS = (HERE / 'skins_base.css').read_text(encoding='utf-8') + ANIM + ''.join(SKINS) + TINT + BUB + PREVIEW + PREST + POD + BBG
-NOTE = chr(10) + '/* Paper, Carbon and Clay: Minimal with other colours, type and corners */' + chr(10)
+KEEP = {'clean', 'paper', 'carbon', 'clay'}
+
+
+def _split(text, sep):
+    """text cut at sep wherever it is not inside brackets."""
+    out, depth, cur = [], 0, ''
+    for ch in text:
+        depth += ch in '([' or -(ch in ')]')
+        if ch == sep and depth == 0:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    return out + [cur]
+
+
+def _gone(sel):
+    """True when a selector is written for an interface that no longer exists."""
+    while True:
+        cut = re.sub(r':not\([^()]*\)', '', sel)
+        if cut == sel:
+            break
+        sel = cut
+    return any(k not in KEEP for k in re.findall(r'data-sk(?:in)?=["\']?(\w+)', sel))
+
+
+def only_looks(css):
+    """css without the rules (or the selectors of a shared rule) of the interfaces that are gone."""
+    out, i, n = [], 0, len(css)
+    while i < n:
+        j = css.find('{', i)
+        if j < 0:
+            out.append(css[i:])
+            break
+        depth, k = 1, j + 1
+        while k < n and depth:
+            depth += (css[k] == '{') - (css[k] == '}')
+            k += 1
+        head, body = css[i:j], css[j + 1:k - 1]
+        name = re.sub(r'/\*.*?\*/', '', head, flags=re.S).strip()
+        if name.startswith(('@media', '@supports', '@container', '@layer')):
+            inner = only_looks(body)
+            if inner.strip():
+                out.append(head + '{' + inner + '}')
+        elif name.startswith('@'):
+            out.append(css[i:k])
+        else:
+            lead = head[:len(head) - len(head.lstrip())]
+            keep = [x for x in _split(head.strip(), ',') if not _gone(x)]
+            if keep:
+                out.append(lead + ','.join(keep) + '{' + body + '}')
+            elif lead:
+                out.append(lead if '\n' in lead else '')
+        i = k
+    return ''.join(out)
+
+
+CSS = only_looks((HERE / 'skins_base.css').read_text(encoding='utf-8') + ANIM + ''.join(SKINS) + TINT + BUB + PREVIEW + PREST + POD + BBG)
+NOTE = chr(10) + '/* Paper, Carbon and Clay: Ink with other colours, type and corners */' + chr(10)
 OUT.write_text(CSS + NOTE + looks_css(CSS), encoding='utf-8')
-print('wrote', OUT, OUT.stat().st_size, 'bytes,', len(SKINS), 'skins')
+print(f'wrote {OUT} {OUT.stat().st_size} bytes, looks: clean, ' + ', '.join(LOOKS))
+if '--strip' in sys.argv:  # the hand-written files: the same cut, once
+    for f in ('hud.css', 'style.css'):
+        q = HERE.parent / f
+        q.write_text(only_looks(q.read_text(encoding='utf-8')), encoding='utf-8')
+        print('stripped', f, q.stat().st_size)

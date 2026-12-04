@@ -33,7 +33,7 @@ body.four-color { --diamond: #2a64c0; --club: #2a8753; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; color: var(--bone);
-  background: radial-gradient(1100px 520px at 50% -140px, #1b4a5a 0%, rgba(27, 74, 90, 0) 70%) no-repeat, var(--night);
+  background: linear-gradient(180deg, #14323d 0, var(--night) 380px) no-repeat, var(--night);
   font: 400 16px/1.55 Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   min-height: 100vh; min-height: 100dvh;
 }
@@ -188,7 +188,7 @@ body.four-color .sg.c { color: #6fcf98; }
 .hero-fan.animate .card:last-child { animation: fanR 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
 @keyframes fanL { from { opacity: 0; transform: translate(-30px, -24px) rotate(-40deg); } }
 @keyframes fanR { from { opacity: 0; transform: translate(-30px, -24px) rotate(30deg); } }
-.next { margin: 28px 0 10px; padding: 20px; border-radius: var(--r); background: var(--deep); border-left: 4px solid var(--raise); }
+.next { margin: 28px 0 10px; padding: 20px; border-radius: var(--r); background: var(--deep); border: 1px solid var(--raise); }
 .next h2 { margin: 0.2em 0 0.3em; font-size: 1.6rem; font-weight: 800; }
 .next p { color: var(--muted); }
 .next-k { color: var(--muted); font-size: 0.88rem; margin: 0; }
@@ -213,7 +213,7 @@ body.four-color .sg.c { color: #6fcf98; }
 .lesson .cardrow { margin: 6px 0 4px; }
 .lesson .cardrow .card { font-size: 20px; }
 .cap { color: var(--muted); font-size: 0.92rem; }
-.formula { font-weight: 700; font-stretch: 112%; font-size: 1.15rem; padding: 10px 14px; border-left: 3px solid var(--call); background: var(--deep); border-radius: 0 10px 10px 0; }
+.formula { font-weight: 700; font-stretch: 112%; font-size: 1.15rem; padding: 10px 14px; border: 1px solid var(--line); background: var(--deep); border-radius: 10px; }
 .ladder { list-style: none; padding: 0; margin: 14px 0; counter-reset: none; }
 .ladder li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .ladder .lname { display: flex; justify-content: space-between; gap: 10px; }
@@ -274,7 +274,7 @@ table.mini td.aim { color: var(--muted); font-size: 0.84rem; }
 .dfeed { margin-top: 16px; min-height: 2em; }
 .vrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .verdict { font-weight: 800; font-stretch: var(--wide); font-size: 1.3rem; margin-bottom: 6px; }
-.verdict.good { color: var(--call); animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.verdict.good { color: var(--call); animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .verdict.bad { color: var(--raise); animation: shake 0.35s ease-in-out both; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -353,9 +353,9 @@ body[data-view="play"] #app { padding-bottom: calc(var(--nav-h) + 8px + env(safe
 .plate .style { display: block; font-size: 0.64rem; color: var(--muted); font-stretch: var(--cond); white-space: nowrap; }
 .plate .stk { display: block; white-space: nowrap; font-size: 0.8rem; font-variant-numeric: tabular-nums; font-weight: 700; color: #ffe9b0; }
 .plate .pos { position: absolute; top: -9px; left: -6px; padding: 1px 5px; border-radius: 6px; background: var(--deep-2); font-size: 0.6rem; font-weight: 700; color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
-.seat.acting .plate { box-shadow: 0 0 0 2px var(--bone), 0 0 22px rgba(242, 235, 220, 0.35); }
+.seat.acting .plate { box-shadow: 0 0 0 2px var(--bone), 0 6px 14px rgba(0, 0, 0, 0.35); }
 .seat.out .plate { opacity: 0.5; }
-.seat.won .plate { box-shadow: 0 0 0 2px var(--call), 0 0 28px rgba(63, 174, 122, 0.6); animation: win 1.2s ease-out 0.5s both; }
+.seat.won .plate { box-shadow: 0 0 0 3px var(--call), 0 6px 14px rgba(0, 0, 0, 0.35); animation: win 1.2s ease-out 0.5s both; }
 @keyframes win { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 100% { transform: scale(1); } }
 .seat .hole { display: flex; gap: 2px; margin-top: -2px; min-height: 0; }
 .seat .hole .card { font-size: 9px; }

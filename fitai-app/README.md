@@ -30,7 +30,7 @@ Free, offline-first workout app (PWA). Nothing to pay for, no accounts, no ads; 
 - **More ways to earn:** water and sleep logging, a daily spin (a real prize wheel with a drum roll, cymbal and fanfare made with Web Audio, and a jackpot slice), weekly quests, a check-in streak, perfect-nutrition-day bonus and more, listed on the Ways to earn screen.
 - **Progress:** body-weight chart against your target, volume per workout, personal records, history.
 - **The first minute:** a new player sees a welcome screen (what the game is, language, Start), then **Choose your look** (four free looks, tap to try), then the four setup steps. `onboardIntro()` in `app.js`.
-- **Four looks, all free:** Ink (`clean`, black with one blue, after the Apple guide), Paper (the same on light surfaces), Carbon (black and white, condensed capitals) and Clay (warm dark, serif headlines). `SKINS_NOW` in `game.js`; Paper, Carbon and Clay are Ink's rules with other colours, type and corners (`LOOKS` in `tools/build_skins.py`). The 18 older themed interfaces are retired: not sold, not in chests or deals, and only players who own one still see it in Hero.
+- **Four looks, all free:** Ink (`clean`, black with one blue, after the Apple guide), Paper (the same on light surfaces), Carbon (black and white, condensed capitals) and Clay (warm dark, serif headlines). `SKINS_NOW` in `game.js`; Paper, Carbon and Clay are Ink's rules with other colours, type and corners (`LOOKS` in `tools/build_skins.py`). The 18 older themed interfaces are gone; whoever had bought one gets the coins back (see "Looks and cosmetics").
 - **Today is about training:** the level strip, the next workout one tap from starting, the week day by day (with "Share my week" once you have trained) and two rows, Quests and Rewards. `bubbleHome()` in `bubbles.js`. Tabs: Today, Train, Stats, Shop, Friends, Hero.
 - **Taken out (4 Dec 2026):** bets (`bets.js` deleted; open stakes are refunded once), the daily spin with its perks, badges and the extra spin of the shop (refunded once), the Earn screen's water and sleep trackers, and the water, sleep and meal quests and badges. Nutrition (meal plan, recipes, food diary, meal photos) and the Sports Academy left the app too: their files are in `fitai-archive/` at the top of the repository, which neither the Android build nor the web copy includes. Sections below that describe these parts are history.
 
@@ -107,35 +107,18 @@ Each strength exercise is timed at about 50 s per set plus its rest and 2.5 minu
 ## Meal portions
 Every recipe is one serving for one person: mains are capped at about 600 kcal, breakfasts at 500 and snacks at 280. The planner only makes a serving 15% lighter or heartier, and on each recipe you can pick how hungry you are (×0.75 to ×1.5, or −/+ in 10% steps); your choice changes kcal, macros, ingredients and the shopping list, and the planner keeps it. Bigger calorie targets are met with more meals a day, and the plan suggests adding a meal when one serving per meal falls short.
 
-## HUD look and cosmetics
+## Looks and cosmetics
 The app icon matches the HUD: a glowing hexagon with a weightlifter, a tick ring and corner brackets. Long explanations gather in one "How it works" dropdown at the end of each screen (on Today they stay in each panel), and the bottom bar uses bigger icons with a highlighted active section.
 
-The interface is a sci-fi heads-up display (`hud.css`, layered over `style.css`):
-- a dark grid background, glowing lines, panels with cut corners and corner brackets
-- segmented progress bars, tick-ring gauges, angled buttons and a HUD bottom dock
-- type in Orbitron, Exo 2 and Share Tech Mono (SIL Open Font License)
+The app has four looks, all free (see "Four looks" above). `skins.css` is built by `tools/build_skins.py`; with `--strip` the script also removes from `hud.css` and `style.css` every rule written for a look that no longer exists.
 
-It is plain CSS inspired by open sci-fi UI projects such as [Arwes](https://github.com/arwes/arwes) (MIT) and augmented-ui; no images or libraries are added. Every theme recolours the same HUD.
+The 18 themed interfaces of earlier versions (Sci-fi HUD, Imperial China, Zen Japan, Viking Saga and the rest) were removed in December 2026. The first time the app opens after that, it gives back the coins of every interface the player had bought (`OLD_SKINS` in `game.js`) and switches to Ink.
 
-Cosmetics in Rewards → Shop:
-- **Themes:** 18, including the free default Basic (each interface's own colours), plus Hologram, Stealth Ops, Red Alert, Synthwave and Night City.
+Cosmetics in the Shop:
+- **Themes:** 18, including the free default Basic (each look's own colours), plus Hologram, Stealth Ops, Red Alert, Synthwave and Night City.
 - **Rings:** 14, including Segment, Gauge, Reticle, Gear, Hex, Orbit, Radar and Glitch.
 - **Banners:** 14, including Scanlines, Lattice, Circuit board, Radar sweep, Data stream and Hazard.
-- **Interfaces (free Minimal, others 1000 to 1750 coins):** each is a whole new look, changing the palette, fonts, frames, buttons, bars, background scenery, ambient animation and the Today circle rings (`skins.css`, built by `tools/build_skins.py`). There are 18: Minimal (free: a calm, ordinary look with soft greys, one blue accent, rounded cards and the Inter font, no ornaments or animations), Sci-fi HUD (1000 coins; players from before keep it), Imperial China, Zen Japan, Fairy Tale Forest, Medieval Castle, Steampunk Works, Olympus, Ancient Egypt, Viking Saga, Pirate Seas, Outrun 80s, Arcade 8-bit, Classical Elegance, Art Deco, Gothic Cathedral, Baroque Palace, Mythical Realm and Cosmic Voyage. Each interface also has its own money, with its own name and icon wherever coins show: plain coins in Minimal, credits in the Sci-fi HUD, yuan in China, yen in Japan, acorns in the fairy forest, crowns in the castle, cogs in the steampunk works, drachmas on Olympus, scarabs in Egypt, runes for the Vikings, doubloons for the pirates, chips in Outrun, points in the arcade, florins, dollars, souls, ducats, gems and stars (names in `i18n.js`, swapped into the text as it reaches the screen; icons in `icons/gi/cur-*.svg`, made by `tools/currency_icons.py`). It is the same money: only its name and icon change. Each interface also has its own sounds (`sounds.js`, made live with Web Audio): its own instrument and scale for taps, rewards and level-ups, from a koto and a gong to an organ chord, a Viking horn with drums or an 8-bit chiptune. The profile shows only what you wear (profile picture, ring, banner, interface, panel style and theme), each with a Change button that opens a page with every look of that kind you own: tap one to use it. Its "more in the Shop" button opens the shop on just that kind of look (the other sections stay folded and can still be opened). Skin fonts only download when the skin is in use. With an app theme other than Cyber HUD, each interface gets a palette made for that pair (worked out in OKLCH): the theme's two colours lead, the interface's own second colour turns to the theme's hue as a detail colour (so a gold-and-red interface keeps a pair of related colours), the complement of the main colour marks small details, and light and dark shades make the gradients on frames, buttons, bars, chips and the Today circle rings; the background and glow take the theme's hue at the interface's own darkness. Every purchase asks for confirmation first, and any look you own can be sold back for 80% of its price, even the one you are wearing (you switch back to the free look of that kind); free looks cannot be sold. Every look in the shop can be tried for a minute, even one you can't buy yet, and one of each kind at a time (a picture, a ring, a banner, a panel style, a theme and an interface together); a bar shows each with its countdown, and your own looks are kept. Or get lucky with a chest: golden chests give the best chance.
-  - Imperial China (2000): red lacquer, gold lattice corners and a hanging lantern
-  - Zen Japan (2000): seigaiha waves, Mount Fuji, a red sun and falling cherry petals
-  - Fairy Tale Forest (2500): moonlit pine forest, fireflies and vine-and-flower corners
-  - Medieval Castle (2500): stone walls, iron corner plates, a shield emblem and torch light
-  - Steampunk Works (3000): brass plates, a pressure-gauge title line and a turning gear
-  - Olympus (2500): Greek key borders, laurel, the Parthenon under the stars
-  - Ancient Egypt (2500): pyramids, a winged sun, lotus bands and ankh markers
-  - Viking Saga (2800): northern lights, snowy mountains, knotwork and runes
-  - Pirate Seas (2800): rope frames, brass rings, waves and a turning compass rose
-  - Outrun 80s (3200): a striped sunset sun over a neon perspective grid, chrome titles
-  - Arcade 8-bit (3500): pixel corners, Press Start / VT323 type, pixel hearts and CRT scanlines
-
-  Each interface also has a title ornament and its own ambient touches (a swaying lantern, falling cherry petals, twinkling fireflies, torch light). They are built by `tools/build_skins.py` from small hand-written SVGs into `skins.css`; edit the script and run it again to change them. "Try" previews any interface for one minute across the app.
-- **Panel styles:** a new type that changes the shape of every card in the Sci-fi HUD interface. The styles are Chamfered (free), Classic (free), Brackets, Octagon, Notch, Double line, Circuit and Hologram.
+- **Panel styles:** change the shape of every card. The styles are Chamfered (free), Classic (free), Brackets, Octagon, Notch, Double line, Circuit and Hologram.
 
 ## Exercise media
 876 exercises with instructions and start/end pose photos come from the public-domain [free-exercise-db](https://github.com/yuhonas/free-exercise-db). The "video" is a looping animation of the two photos. 41 extra shoulder exercises (ids starting with `x_`, flag `x: 1`: lateral raise variations, pike push-ups, landmine and Z presses, rear delt and rotator cuff work, band drills) were written for this app; they have no photos, so they show a shoulder icon and their step-by-step instructions (in English and Spanish).

@@ -13,7 +13,7 @@
 <style>
 :root {
   /* The table again: felt ground, brass rules, white cards. Two doors side by side; what the keyboard does above them. */
-  --felt: #10513c; --felt-deep: #0b3d2c; --rail: #072a1e; --ink: #f4efde; --muted: #b9cdbf;
+  --felt: #10513c; --felt-deep: #0b3d2c; --rail: #072a1e; --ink: #f4efde; --muted: #a3dcc0;
   --brass: #e3b955; --line: rgba(227, 185, 85, .34); --card: #fbf9f1; --card-ink: #17201b; --pip-red: #c21f38;
   --display: 'Bodoni Moda', Didot, 'Bodoni MT', Georgia, serif;
   --body: 'Instrument Sans', system-ui, 'Segoe UI', sans-serif;
@@ -24,7 +24,7 @@
 html, body { height: 100%; }
 body {
   margin: 0; color: var(--ink); font: 400 16px/1.55 var(--body); background: var(--felt-deep);
-  background-image: radial-gradient(1200px 800px at 50% -160px, #1a6a50 0%, var(--felt) 45%, rgba(11,61,44,0) 100%);
+  background-image: linear-gradient(180deg, #16604a 0, var(--felt) 300px, var(--felt-deep) 900px);
   background-repeat: no-repeat; display: flex; flex-direction: column;
 }
 .wrap { width: 100%; max-width: 1040px; margin: auto; padding: 28px 24px 36px; display: flex; flex-direction: column; gap: 30px; }

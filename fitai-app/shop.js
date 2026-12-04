@@ -111,7 +111,7 @@ const RARITY = [[900, 'legendary', 'Legendary'], [400, 'epic', 'Epic'], [150, 'r
 const rarityOf = i => RARITY.find(([min]) => i.cost >= min);
 const SHOP_TABS = [['avatar', 'user'], ['frame', 'frame'], ['banner', 'banner'], ['theme', 'palette'], ['panel', 'frame'], ['boost', 'upgrade']]; // interfaces are free now (Hero > Interface), so the shop has no tab for them
 function shopView() {
-  const by = t => ITEMS.filter(i => i.type === t && i.cost > 0 && !i.retired).sort((a, b) => a.cost - b.cost);
+  const by = t => ITEMS.filter(i => i.type === t && i.cost > 0).sort((a, b) => a.cost - b.cost);
   const hrs = Math.ceil(((G.boostUntil || 0) - Date.now()) / 36e5), left = new Date().setHours(24, 0, 0, 0) - Date.now();
   const tab = SHOP_TABS.some(([t]) => t === SHOP_TAB) ? SHOP_TAB : 'avatar';
   const ds = deals();
@@ -154,7 +154,7 @@ const COS = [
 ];
 function looksView(t) {
   const c = COS.find(x => x[0] === t); if (!c) { location.hash = '#/profile'; return; }
-  const [, name, wide, prev] = c, mine = ITEMS.filter(i => i.type === t && has(i)).sort((x, y) => x.cost - y.cost || (x.lv || 0) - (y.lv || 0)), more = ITEMS.filter(i => i.type === t && !has(i) && !i.event && !i.retired).length;
+  const [, name, wide, prev] = c, mine = ITEMS.filter(i => i.type === t && has(i)).sort((x, y) => x.cost - y.cost || (x.lv || 0) - (y.lv || 0)), more = ITEMS.filter(i => i.type === t && !has(i) && !i.event).length;
   view.innerHTML = `<button class="btn sm ghost back" onclick="location.hash='#/profile'">${ic('back', 18)} Back</button><h1>${name}</h1>
   <div class="mut">${mine.length} owned · tap one to use it</div>${t === 'theme' ? themeNote() : ''}
   <div class="pgrid ${wide}">${mine.map(i => `<button class="pick ${equipped(i) ? 'on' : ''}" onclick="equip('${i.id}')" aria-label="${esc(i.name)}">${prev(i)}<small>${esc(i.name.replace(/ panels$| banner$/, ''))}</small></button>`).join('')}</div>

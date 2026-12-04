@@ -94,15 +94,13 @@ const BANNERS = [['plain', 'Plain', 0], ['grid', 'Blueprint', 80], ['stripes', '
   ['scan', 'Scanlines', 90], ['hexgrid', 'Lattice', 140], ['circuit', 'Circuit board', 180], ['radar', 'Radar sweep', 220], ['data', 'Data stream', 260], ['hazard', 'Hazard', 280]];
 // panel styles: the shape of every card in the app
 // whole interfaces: each changes the palette, fonts, frames, buttons and background (fonts load only when in use)
-const SKINS = [['clean', 'Ink', 0, ''], ['paper', 'Paper', 0, ''], ['carbon', 'Carbon', 0, ''], ['clay', 'Clay', 0, ''], ['hud', 'Sci-fi HUD', 1000, '🛰️'], ['chinese', 'Imperial China', 1000, '🏮'], ['japanese', 'Zen Japan', 1000, '⛩️'], ['fairy', 'Fairy Tale Forest', 1250, '🌳'], ['medieval', 'Medieval Castle', 1250, '🏰'], ['steampunk', 'Steampunk Works', 1500, '⚙️'],
-  ['greek', 'Olympus', 1250, '🏛️'], ['egypt', 'Ancient Egypt', 1250, '🏜️'], ['viking', 'Viking Saga', 1400, '🪓'], ['pirate', 'Pirate Seas', 1400, '🏴‍☠️'], ['outrun', 'Outrun 80s', 1600, '🌆'], ['arcade', 'Arcade 8-bit', 1750, '👾'],
-  ['classical', 'Classical Elegance', 1250, '🥂'], ['artdeco', 'Art Deco', 1400, '🎷'], ['gothic', 'Gothic Cathedral', 1500, '🕯️'], ['baroque', 'Baroque Palace', 1600, '👑'],
-  ['mythical', 'Mythical Realm', 1750, '🐉'], ['cosmic', 'Cosmic Voyage', 1750, '🪐']];
-// The interfaces of the app today: four plain, carefully drawn looks, all free. The themed ones after them are retired:
-// no longer sold, dropped by chests or offered in the setup, but whoever owns one keeps it and can wear it.
+const SKINS = [['clean', 'Ink', 0, ''], ['paper', 'Paper', 0, ''], ['carbon', 'Carbon', 0, ''], ['clay', 'Clay', 0, '']];
+// The themed interfaces that existed until December 2026, with what each cost: whoever bought one gets the coins back
+const OLD_SKINS = { hud: 0, chinese: 1000, japanese: 1000, fairy: 1250, medieval: 1250, steampunk: 1500, greek: 1250, egypt: 1250, viking: 1400, pirate: 1400, outrun: 1600, arcade: 1750, classical: 1250, artdeco: 1400, gothic: 1500, baroque: 1600, mythical: 1750, cosmic: 1750, halloween: 0 };
+// The looks of the app: four plain, carefully drawn ones, all free.
 const SKINS_NOW = ['clean', 'paper', 'carbon', 'clay'];
-// an interface is shown by a small drawn swatch of its colours (a retired one by its coin), never by an emoji
-const skinMark = k => SKINS_NOW.includes(k) ? `<span class="lkm lkm-${k}" aria-hidden="true"><i></i><i></i><i></i></span>` : gi('cur-' + k, 'hero');
+// a look is shown by a small drawn swatch of its colours, never by an emoji
+const skinMark = k => `<span class="lkm lkm-${k}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const SKIN_FONTS = { clean: 'Inter:wght@400;600;700', paper: 'Inter:wght@400;600;700', carbon: 'Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700', clay: 'Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600;700', chinese: 'ZCOOL+XiaoWei&family=Lora:wght@400;600;700', japanese: 'Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700',
   fairy: 'IM+Fell+English+SC&family=Lora:wght@400;600;700', medieval: 'MedievalSharp&family=EB+Garamond:wght@400;600;700', steampunk: 'Rye&family=Special+Elite&family=Lora:wght@400;600;700',
   greek: 'Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@500;600;700', egypt: 'Cinzel+Decorative:wght@700;900&family=Lora:wght@400;600;700',
@@ -129,7 +127,7 @@ const ITEMS = [
   ...BANNERS.map(([k, name, cost]) => ({ id: 'b-' + k, type: 'banner', key: k, name: name + ' banner', cost, shop: true })),
   ...LV_LOOKS.map(([type, key, name, lv, sw]) => ({ id: 'lv-' + type + '-' + key, type, key, name, cost: 0, shop: false, lv, excl: true, ...(sw ? { sw } : {}) })),
   ...PANELS.map(([k, name, cost]) => ({ id: 'pn-' + k, type: 'panel', key: k, name: name + ' panels', cost, shop: true })),
-  ...SKINS.map(([k, name, cost, emo]) => ({ id: 'sk-' + k, type: 'skin', key: k, name, cost, emo, shop: true, retired: !SKINS_NOW.includes(k) })),
+  ...SKINS.map(([k, name, cost, emo]) => ({ id: 'sk-' + k, type: 'skin', key: k, name, cost, emo, shop: true })),
   ...Object.entries(DUNGEONS).map(([id, d]) => ({ id, type: 'dungeon', name: d.name, lv: d.lv })),
   ...PERKS.map(([k, lv, name, desc, ico]) => ({ id: 'p-' + k, type: 'perk', key: k, name, lv, desc, ico })),
 ];
@@ -442,7 +440,7 @@ let DEALS_C = null;
 function deals() {
   const key = dayId() + '|' + G.owned.length + '|' + lvl();
   if (DEALS_C?.key === key) return DEALS_C.list;
-  const pool = ITEMS.filter(i => i.shop && i.cost > 0 && !i.retired && !has(i) && shopOpen(i.type)).sort((a, b) => hash(dayId() + a.id) - hash(dayId() + b.id));
+  const pool = ITEMS.filter(i => i.shop && i.cost > 0 && !has(i) && shopOpen(i.type)).sort((a, b) => hash(dayId() + a.id) - hash(dayId() + b.id));
   const out = [];
   for (const i of pool) { if (out.length === 3) break; if (!out.some(o => o.type === i.type)) out.push(i); } // three different kinds
   return out;
@@ -472,7 +470,7 @@ const rand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 // depends on the chest: wooden chests mostly give cheap looks, golden ones give expensive ones a fair chance.
 const CHEST_STEEP = { wood: 2.2, silver: 1.5, gold: .9 };
 const chestWeight = (i, tier) => Math.pow(1 + i.cost / 200, -CHEST_STEEP[tier]);
-const chestPool = () => ITEMS.filter(i => i.shop && i.cost > 0 && !i.retired && !has(i));
+const chestPool = () => ITEMS.filter(i => i.shop && i.cost > 0 && !has(i));
 function pickChestItem(tier) {
   const pool = chestPool(), w = pool.map(i => chestWeight(i, tier)), tot = w.reduce((a, b) => a + b, 0);
   let r = Math.random() * tot;
@@ -521,6 +519,7 @@ window.toggleSound = () => { G.sound = !G.sound; commit(); if (G.sound) sfx('tic
 
 // show an interface (also used by the shop's Try button) and load its fonts
 function setSkin(k) {
+  if (!SKINS_NOW.includes(k)) k = 'clean'; // a save or a friend's profile may still name an interface that is gone
   const was = document.documentElement.dataset.skin;
   document.documentElement.dataset.skin = k;
   if (was !== k) curRefresh(); // each interface has its own money (i18n.js)
@@ -648,7 +647,11 @@ function initGame() {
   if (!G.hudLook2) { G.hudLook2 = 1; G.theme = 'hud'; G.skin = 'hud'; G.panel = 'chamfer'; }
   // Minimal became the free interface and the Sci-fi HUD went to the shop: players from before keep the HUD as theirs,
   // and those wearing it switch to Minimal (the HUD is one tap away in Hero > Interface)
-  if (!G.clean1) { G.clean1 = 1; if (!G.owned.includes('sk-hud')) G.owned.push('sk-hud'); if (G.skin === 'hud') G.skin = 'clean'; }
+  if (!G.clean1) { G.clean1 = 1; if (G.skin === 'hud') G.skin = 'clean'; }
+  // the themed interfaces left the app: their owners get the coins back and wear Ink
+  { const mine = G.owned.filter(id => /^(ev-)?sk-/.test(id) && id.replace(/^(ev-)?sk-/, '') in OLD_SKINS);
+    if (mine.length) { G.coins += mine.reduce((a, id) => a + OLD_SKINS[id.replace(/^(ev-)?sk-/, '')], 0); G.owned = G.owned.filter(id => !mine.includes(id)); }
+    if (!SKINS_NOW.includes(G.skin)) G.skin = 'clean'; }
   // level rewards are now a silver chest every level and a golden one too every 5th: players who levelled up before get
   // the chests they missed, to collect from Loot (before, levels 5, 15, 25... gave a silver chest and 10, 20, 30... a golden one)
   if (!G.lvGift) {
