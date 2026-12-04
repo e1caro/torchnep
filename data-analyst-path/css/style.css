@@ -1167,7 +1167,7 @@ body {
 .fc-act.on {
   background: linear-gradient(135deg, #f43f5e, #fb7185) !important;
   border-color: rgba(255, 255, 255, .4) !important;
-  box-shadow: 0 6px 18px -4px rgba(244, 63, 94, .55);
+  box-shadow: 0 6px 18px -4px rgba(15, 23, 42, .4);
 }
 .fc-code {
   border: 1px solid rgba(255, 255, 255, .14);
