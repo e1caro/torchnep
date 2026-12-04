@@ -1,10 +1,12 @@
 /* Command Room interface. It draws only what the local server reads; what is missing is said, never invented.
-   Each area shows one thing and nothing that another area already shows:
-   Overview = the pipeline and its rows; Launch = sending a step; Jobs = what is running; Results; Reports; Library. */
+   The rail on the left holds the four areas and the places where work runs.
+   Now = what needs you, what is running and the pipeline; from it you reach Launch (sending a step) and Jobs (the queues).
+   Results, Reports and Library are the other three areas. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const AREAS = [["overview", "Overview"], ["launch", "Launch"], ["jobs", "Jobs"], ["results", "Results"], ["reports", "Reports"], ["library", "Library"]];
+  const NAV = [["overview", "Now"], ["results", "Results"], ["reports", "Reports"], ["library", "Library"]];
+  const AREAS = [["overview", "Now"], ["launch", "Start something"], ["jobs", "Jobs"], ["results", "Results"], ["reports", "Reports"], ["library", "Library"]];
   const WORD = { todo: "ready to launch", sent: "sent", done: "done", failed: "failed", attention: "check first", waiting: "waiting" };
   const PLAIN = { todo: "to do", sent: "sent", done: "done", failed: "failed" };
   const GLYPH = {
@@ -18,6 +20,7 @@
     x: '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     left: '<svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     right: '<svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus: '<svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
   let S = null, lastKey = "", area = "overview", selected = null, rowSel = null, seen = {}, dirty = false, editing = false, place = null;
   let L = { step: null, options: null, plan: null, result: null, busy: "" };
@@ -65,20 +68,25 @@
 
   /* ---------- top bar ---------- */
   const root = document.documentElement;
-  const setTheme = (t) => { root.dataset.theme = t; $("theme").textContent = t === "dark" ? "Light" : "Dark"; try { localStorage.setItem("cr-theme", t); } catch (e) { /* private mode */ } };
-  let savedTheme = "dark"; try { savedTheme = localStorage.getItem("cr-theme") || "dark"; } catch (e) { /* private mode */ }
-  setTheme(savedTheme);
-  $("theme").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-  function tabs() { $("tabs").innerHTML = AREAS.map(([id, label]) => `<a href="#${id}" ${id === area ? 'aria-current="page"' : ""}>${label}</a>`).join(""); }
+  const setTheme = (t, keep) => { root.dataset.theme = t; $("theme").textContent = t === "dark" ? "Light theme" : "Dark theme"; if (keep) try { localStorage.setItem("cr-theme", t); } catch (e) { /* private mode */ } };
+  let savedTheme = null; try { savedTheme = localStorage.getItem("cr-theme"); } catch (e) { /* private mode */ }
+  /* until a theme is chosen here, it follows the computer's */
+  setTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"), false);
+  $("theme").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
+  /* the rail: four areas (Launch and Jobs belong to Now), then the places where work runs */
+  function tabs() {
+    const r = S ? running().length + S.clusters.reduce((n, c) => n + active(c), 0) : 0;
+    $("tabs").innerHTML = NAV.map(([id, label]) => `<a href="#${id}" ${id === area || (id === "overview" && (area === "launch" || area === "jobs")) ? 'aria-current="page"' : ""}>${label}${id === "overview" && r ? `<em>${r} running</em>` : ""}</a>`).join("");
+  }
   function chips() {
-    const c = S.clusters.map((x) => { const n = x.jobs ? x.jobs.filter((j) => j.state === "running" || j.state === "queued").length : 0;
-      const man = x.mode === "manual", cls = man ? (x.jobs ? (n ? "busy" : "on") : "") : !x.enabled ? "" : x.error ? "bad" : n ? "busy" : "on";
-      return `<a class="chip ${cls}" href="#jobs" data-place="${esc(x.id)}" title="${esc(clusterLine(x))}"><i></i>${esc(x.label)}${man ? (x.jobs ? " " + n : " by hand") : x.enabled && x.jobs ? " " + n : !x.enabled ? " off" : ""}</a>`; }).join("");
+    const row = (id, cls, label, note, title) => `<a class="wplace ${cls}" href="#jobs" data-place="${esc(id)}" title="${esc(title)}" ${area === "jobs" && place === id ? 'aria-current="true"' : ""}><i></i><span>${esc(label)}</span><small>${esc(note)}</small></a>`;
+    const c = S.clusters.map((x) => { const n = active(x), man = x.mode === "manual", cls = man ? (x.jobs ? (n ? "busy" : "on") : "") : !x.enabled ? "" : x.error ? "bad" : n ? "busy" : "on";
+      return row(x.id, cls, x.label, man && !x.jobs ? "by hand" : !man && !x.enabled ? "off" : !man && x.error ? "not read" : !x.jobs ? "reading" : n ? n + " in the queue" : "queue empty", clusterLine(x)); }).join("");
     const r = running().length;
-    $("chips").innerHTML = c + `<a class="chip ${r ? "busy" : S.local ? "on" : ""}" href="#jobs" data-place="local" title="Jobs on this computer"><i></i>this PC ${S.local || r ? r : "?"}</a>`;
+    $("where").innerHTML = c + row("local", r ? "busy" : S.local ? "on" : "", "This PC", S.local || r ? (r ? r + " running" : "idle") : "not set", "Jobs on this computer");
   }
   function go(to) { area = AREAS.some((a) => a[0] === to) ? to : "overview"; if (location.hash.slice(1) !== area) location.hash = area; tabs(); $("main").scrollTo(0, 0); fresh(); render(true); }
-  document.addEventListener("click", (e) => { const c = e.target.closest("a.chip[data-place]"); if (c) { place = c.dataset.place; if (area === "jobs") jobsArea(); } });
+  document.addEventListener("click", (e) => { const c = e.target.closest("a.wplace[data-place]"); if (c) { place = c.dataset.place; if (area === "jobs") jobsArea(); } });
   window.addEventListener("hashchange", () => { const h = location.hash.slice(1).split("/")[0]; if (h !== area) go(h); });
   document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("cmd").focus(); $("cmd").select(); } });
   $("cmd").addEventListener("keydown", (e) => {
@@ -88,7 +96,7 @@
     e.target.value = ""; e.target.blur();
     if (hit) return go(hit[0]);
     const lane = P().lanes.find((l) => l.name.toLowerCase() === q) || P().lanes.find((l) => l.name.toLowerCase().includes(q));
-    if (lane) { rowSel = lane.name; const first = P().steps.find((s) => s.name === lane.name); selected = first ? first.id : selected; return go("overview"); }
+    if (lane) { rowSel = lane.name; const first = P().steps.find((s) => s.name === lane.name); selected = first ? first.id : selected; inspect = true; openMats.add(matOf(lane.name)); return go("overview"); }
     if (/\?$/.test(q) || q.split(" ").length > 3) return openAsk(q);
     libQuery = q; libPage = null; go("library");
   });
@@ -111,82 +119,103 @@
   $("askclose").addEventListener("click", () => { $("drawer").hidden = true; });
   $("askform").addEventListener("submit", (e) => { e.preventDefault(); const q = e.target.q.value; e.target.q.value = ""; ask(q); });
 
-  /* ---------- overview: the pipeline, the selected step, its row, the board's changes ---------- */
-  function draw() {
-    const svg = $("tracks"); if (!svg || area !== "overview") return;
-    const pos = {}, R = 15; let h = "";
-    $("wall").querySelectorAll(".lamp").forEach((b) => { pos[b.dataset.id] = { x: b.offsetLeft + b.offsetWidth / 2, y: b.offsetTop + b.offsetHeight / 2 }; });
-    for (const s of P().steps) {
-      const b = pos[s.id]; if (!b) continue;
-      if (!s.prev) { const lane = laneOf(s.name);
-        if (lane && lane.potential) { const ox = b.x - 62; h += `<path class="seg lit" d="M${ox + 9} ${b.y}H${b.x - R}"/><path class="origin" d="M${ox} ${b.y - 7}l7 7-7 7-7-7z"/><text class="otext" x="${ox - 12}" y="${b.y + 4}" text-anchor="end">from a potential</text>`; }
-        continue; }
-      const p = stepById(s.prev), a = pos[s.prev]; if (!a || !p) continue;
-      const cls = p.state === "done" && s.state === "done" ? "lit" : p.state === "done" && (s.kind === "ready" || s.kind === "attention" || (s.source === "launch" && s.state === "sent")) ? "next" : "dim";
-      if (Math.abs(a.y - b.y) < 1) h += `<path class="seg ${cls}" d="M${a.x + R} ${a.y}H${b.x - R}"/>`;
-      else { const x1 = a.x + R, x2 = b.x - R, mx = (x1 + x2) / 2; h += `<path class="seg ${cls}" d="M${x1} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${x2} ${b.y}"/>`; }
-    }
-    svg.innerHTML = h;
-  }
+  /* ---------- now: what needs you, what is running, and the pipeline with one line per material ---------- */
+  let openMats = new Set(), inspect = false;
+  try { openMats = new Set(JSON.parse(localStorage.getItem("cr-mats") || "[]")); } catch (e) { openMats = new Set(); }
+  const keepMats = () => { try { localStorage.setItem("cr-mats", JSON.stringify([...openMats])); } catch (e) { /* private mode */ } };
+  const matOf = (name) => { const l = laneOf(name); return l && l.parent && laneOf(l.parent) ? l.parent : name; };
+  const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const put = (el, html) => { if (el && el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } };
+  const wordOf = (it) => (it.source === "launch" ? PLAIN[it.view] : WORD[it.view]) || it.view;
+  /* A pill is one process of one row: its colour and its mark are the state, its words say it too. */
+  const pillOf = (state, extra, label, text, attrs) => { const tag = attrs ? "button" : "span";
+    return `<${tag} class="pill ${state} ${extra}" ${attrs || ""}>${GLYPH[state] ? `<i>${GLYPH[state]}</i>` : ""}${label ? `<b>${esc(label)}</b>` : ""}${text ? `<span>${esc(text)}</span>` : ""}</${tag}>`; };
+  const viewOf = (its) => { const v = its.map((x) => x.view);
+    return v.includes("failed") ? "failed" : v.includes("attention") ? "attention" : v.includes("todo") ? "todo" : v.length && v.every((x) => x === "done") ? "done" : v.includes("sent") || v.includes("done") ? "sent" : v.includes("waiting") ? "waiting" : "none"; };
+  const sumText = (its) => { const n = its.length, f = its.filter((x) => x.view === "failed").length, ok = its.filter((x) => x.view === "done").length;
+    return n === 1 ? wordOf(its[0]) : f ? `${f} of ${n} failed` : `${ok} of ${n} done`; };
+  const lineNote = (its) => { if (!its.length) return "no step yet"; const n = (v) => its.filter((x) => x.view === v).length;
+    return n("failed") ? plural(n("failed"), "step") + " failed" : n("attention") ? "check first" : n("todo") ? "ready to launch" : n("sent") ? plural(n("sent"), "step") + " sent" : n("waiting") ? "waiting" : "all done"; };
   function overview(full) {
     const p = P(), n = p.stages.length, c = p.counts, run = running().length;
     if (full) {
-      $("main").innerHTML = `<div class="hero"><h1 id="status"></h1><div class="stats" id="stats"></div></div>
-        <section class="panel mimic" aria-label="Pipeline">
-        <div class="head"><h2>Pipeline</h2><button class="plain" id="editbtn" data-act="editmode" aria-pressed="false">Edit</button><div class="key">${["done", "sent", "todo", "attention", "waiting", "failed"].map((k) => `<span><i class="lamp ${k}">${GLYPH[k]}</i>${WORD[k]}</span>`).join("")}</div></div>
-        <div class="wallbox"><div class="wallwrap"><svg id="tracks" aria-hidden="true"></svg><div class="wall" id="wall"></div></div></div>
+      $("main").innerHTML = `<div class="now"><header class="nowhead"><h1 id="status"></h1><p class="lead" id="nowlead"></p></header>
+        <div class="duo"><section class="panel" id="needs" aria-label="Needs you"></section><section class="panel" id="runs" aria-label="Running now"></section></div>
+        <section class="pipe" aria-label="Pipeline">
+        <div class="head"><h2>Pipeline</h2><button class="plain" id="editbtn" data-act="editmode" aria-pressed="false">Edit</button></div>
+        <div class="wallbox"><div class="wall" id="wall"></div></div>
         <p class="notice" id="notice" role="status"></p>
         <div class="editbox" id="editbox" hidden><div class="forms">
           <form id="addStage"><label>New process<input name="label" type="text" required maxlength="24" placeholder="Relaxation"></label>
             <label>Place it<select name="after"></select></label><button class="solid">Add process</button></form>
           <form id="addLane"><label>New material or variant<input name="name" type="text" required maxlength="24" placeholder="GaN"></label>
             <label>Variant of<select name="parent"></select></label><button class="solid">Add row</button></form>
-        </div><p class="fine">In the diagram: hover a process or a row to move or remove it, use the + in an empty place to add a step, and click a row's name for its settings.</p></div></section>
-        <div class="under"><section class="panel" id="selected"></section><section class="panel" id="rowbox"></section><section class="panel"><h2>Last changes on the board</h2><ul class="feed" id="feed"></ul></section></div>`;
+        </div><p class="fine">While you edit, each process and each row shows its buttons to move or remove it, an empty place shows a button to add that step, and a row's name opens its settings.</p></div></section>
+        <div class="inspect" id="inspect" hidden><section class="panel" id="selected"></section><section class="panel" id="rowbox"></section></div>
+        <details class="history"><summary>Last changes on the board</summary><ul class="feed" id="feed"></ul></details></div>`;
       $("addStage").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; change("add_stage", { label: f.label.value, after: f.after.value }).then((r) => { if (r) f.label.value = ""; }); });
       $("addLane").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; change("add_lane", { name: f.name.value, parent: f.parent.value }).then((r) => { if (r) f.name.value = ""; }); });
-      new ResizeObserver(draw).observe($("wall"));
     }
-    $("status").textContent = !S.board.available && !p.steps.length ? "The work board could not be read" : c.ready ? `${c.ready} step${c.ready === 1 ? " is" : "s are"} ready to launch` : c.attention ? "Nothing is ready until you check a step" : c.waiting ? "Everything open is waiting" : "Nothing is waiting for you";
-    $("stats").innerHTML = [["ready", c.ready, "ready to launch"], ["check", c.attention, "to check first"], ["waiting", c.waiting, "waiting"], ["running", run, "running on this PC"]]
-      .map(([k, v, t]) => `<button type="button" class="stat ${k} ${v ? "" : "zero"}" data-act="stat" data-id="${k}" title="${k === "running" ? "Open the jobs on this computer" : v ? "Show the first of these steps" : ""}"><b><i></i>${v}</b><span>${t}</span></button>`).join("");
+    /* the sentence, then the two things he looks for first */
+    const queued = S.clusters.filter((x) => active(x)), failed = p.steps.filter((s) => s.view === "failed");
+    $("status").textContent = !S.board.available && !p.steps.length ? "The work board could not be read" : c.ready ? `${c.ready} step${c.ready === 1 ? " is" : "s are"} ready to launch` : c.attention ? "Nothing is ready until you check a step" : c.waiting ? "Everything open is waiting" : failed.length ? `${plural(failed.length, "step")} failed` : "Nothing is waiting for you";
+    $("nowlead").textContent = [run ? `${plural(run, "job")} ${run === 1 ? "is" : "are"} running on this PC.` : S.local ? "Nothing is running on this PC." : "",
+      ...queued.map((x) => `${active(x)} running or queued on ${x.label}.`), c.waiting ? `${plural(c.waiting, "step")} ${c.waiting === 1 ? "waits" : "wait"} for earlier work.` : "",
+      failed.length && (c.ready || c.attention || c.waiting) ? `${plural(failed.length, "step")} failed.` : ""].filter(Boolean).join(" ");
+    const open = p.next.map(stepById).filter(Boolean), byMat = {};
+    failed.forEach((s) => { const k = stageLabel(s.stage) + "|" + matOf(s.name); byMat[k] = (byMat[k] || 0) + 1; });
+    put($("needs"), `<h2>Needs you</h2>` +
+      (open.length ? `<ul class="rows">${open.slice(0, 5).map((s) => `<li><button class="rowbtn" data-act="select" data-id="${esc(s.id)}"><b><span>${esc(stageLabel(s.stage))} of ${esc(s.name)}</span><em>${esc(WORD[s.view] || s.view)}</em></b>${s.rule ? `<small>${esc(s.rule)}</small>` : ""}</button>${s.kind && s.kind !== "waiting" ? `<button class="plain" data-act="tolaunch" data-id="${esc(s.id)}">Launch</button>` : ""}</li>`).join("")}</ul>${open.length > 5 ? `<p class="fine">And ${open.length - 5} more in the pipeline below.</p>` : ""}` : failed.length ? "" : `<p class="quiet">Nothing to launch and nothing to check first.</p>`) +
+      Object.keys(byMat).map((k) => { const [st, m] = k.split("|"); return `<p class="flag">${badge("failed", `${plural(byMat[k], st + " step")} of ${m} failed`)}<button class="link" data-act="showmat" data-id="${esc(m)}">Show</button></p>`; }).join("") +
+      `<div class="acts"><button class="solid big" data-act="golaunch">Start something</button></div>`);
+    const live = S.local ? S.local.live.slice().sort((x, y) => (x.started || 0) - (y.started || 0)) : [], runs = (S.started || []).filter((r) => r.state === "running");
+    put($("runs"), `<h2>Running now</h2>` + (live.length || runs.length || queued.length ? `<ul class="rows">` +
+      live.map((j) => { const pct = j.total ? Math.round(100 * j.step / j.total) : 0;
+        return `<li><button class="rowbtn" data-act="goplace" data-id="local"><b><span>${esc(j.name)}</span><em>${j.state === "running" ? pct + " %" : esc(j.state)}</em></b><small>${esc([j.phase, j.metric].filter(Boolean).join(". "))}</small><span class="prog"><i style="width:${pct}%"></i></span></button></li>`; }).join("") +
+      runs.map((r) => `<li><button class="rowbtn" data-act="goplace" data-id="local"><b><span>${esc(r.label)}</span><em>running</em></b><small>${esc(r.last || "started " + when(r.started))}</small></button></li>`).join("") +
+      queued.map((x) => `<li><button class="rowbtn" data-act="goplace" data-id="${esc(x.id)}"><b><span>${esc(x.label)}</span><em>${active(x)} in the queue</em></b><small>${esc(clusterLine(x))}</small></button></li>`).join("") + `</ul>`
+      : `<p class="quiet">Nothing is running on this computer, and no queue that was read has a job.</p>`) +
+      `<div class="acts"><button class="link" data-act="goplace" data-id="${queued.length && !live.length && !runs.length ? esc(queued[0].id) : "local"}">All jobs</button></div>`);
+    /* the pipeline: a material is one line; its rows open under it */
     const wall = $("wall");
-    wall.style.gridTemplateColumns = `minmax(170px, 210px) repeat(${n}, minmax(120px, 300px))`;
-    let h = '<div class="corner">Material</div>';
-    p.stages.forEach((s, i) => { h += `<div class="stagehead"><b>${esc(s.label)}</b><span class="tools">
+    wall.style.setProperty("--stages", n);
+    const stepPill = (it, s, l, child) => { const changed = seen[it.id] && seen[it.id] !== it.view ? "changed" : "", word = wordOf(it), note = child ? lampNote(it) : "";
+      return pillOf(it.view, changed + (child ? " sm" : ""), child ? "" : s.label, note ? word + ", " + note : word, `data-act="select" data-id="${esc(it.id)}" aria-pressed="false" title="${esc(it.label || s.label)} of ${esc(l.name)}: ${esc(it.rule || word)}"`); };
+    const emptyCell = (l, s) => editing && !l.track ? `<button class="add" data-act="addstep" data-lane="${esc(l.name)}" data-stage="${esc(s.id)}" aria-label="Add ${esc(s.label)} to ${esc(l.name)}">${ICON.plus}<span>${esc(s.label)}</span></button>` : l.parent && laneOf(l.parent) ? "" : pillOf("none", "", "", s.label, "");
+    const dropTool = (l) => `<span class="tools"><button class="icon" data-act="droplane" data-id="${esc(l.name)}" aria-label="${l.track ? "Hide" : "Remove"} the row ${esc(l.name)}">${ICON.x}</button></span>`;
+    let h = "";
+    if (editing) h += '<div class="corner">Material</div>' + p.stages.map((s, i) => `<div class="stagehead"><b>${esc(s.label)}</b><span class="tools">
       <button class="icon" data-act="move" data-dir="left" data-id="${esc(s.id)}" aria-label="Move ${esc(s.label)} left" ${i ? "" : "hidden"}>${ICON.left}</button>
       <button class="icon" data-act="move" data-dir="right" data-id="${esc(s.id)}" aria-label="Move ${esc(s.label)} right" ${i < n - 1 ? "" : "hidden"}>${ICON.right}</button>
-      <button class="icon" data-act="dropstage" data-id="${esc(s.id)}" aria-label="Remove the process ${esc(s.label)}">${ICON.x}</button></span></div>`; });
+      <button class="icon" data-act="dropstage" data-id="${esc(s.id)}" aria-label="Remove the process ${esc(s.label)}">${ICON.x}</button></span></div>`).join("") + '<div class="corner end"></div>';
     let lastGroup = null;
     for (const l of p.lanes) {
+      if (!l.parent || !laneOf(l.parent)) {
+        const kids = p.lanes.filter((x) => x.parent === l.name), isOpen = kids.length > 0 && openMats.has(l.name);
+        const all = p.steps.filter((x) => x.name === l.name || kids.some((k) => k.name === x.name));
+        h += `<div class="lanehead mat">${kids.length ? `<button class="twist" data-act="mat" data-id="${esc(l.name)}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Close" : "Open"} the rows of ${esc(l.name)}">${ICON.right}</button>` : '<span class="twist"></span>'}<button class="lanebtn" data-act="row" data-id="${esc(l.name)}" aria-pressed="false" title="${esc(l.name)}">${esc(l.name)}</button><small>${esc([kids.length ? plural(kids.length, "row") : "", !l.parent && l.polar ? "polar" : "", l.potential ? "from a potential" : ""].filter(Boolean).join(", "))}</small>${dropTool(l)}</div>`;
+        for (const s of p.stages) { const own = at(l.name, s.id), its = (own ? [own] : []).concat(kids.map((k) => at(k.name, s.id)).filter(Boolean));
+          h += `<div class="cell">${isOpen || !its.length || (its.length === 1 && own) ? (own ? stepPill(own, s, l) : emptyCell(l, s)) : pillOf(viewOf(its), "", s.label, sumText(its), `data-act="mat" data-id="${esc(l.name)}" title="${esc(s.label)} of ${esc(l.name)} and its rows: open to see each one"`)}</div>`; }
+        h += `<div class="cell end">${esc(lineNote(all))}</div>`;
+        lastGroup = null; continue;
+      }
+      if (!openMats.has(l.parent)) continue;
       const gk = l.group ? groupKey(l) : null;
       if (gk && gk !== lastGroup) {
         const rows = p.lanes.filter((x) => x.group && groupKey(x) === gk), shut = closedGroups.has(gk), last = Math.max(...rows.map((x) => (x.track || {}).started || 0));
-        const count = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
-        h += `<div class="grouphead"><button class="grouptoggle" data-act="group" data-id="${esc(gk)}" aria-expanded="${!shut}"><i>${shut ? "\u25b8" : "\u25be"}</i><b>${esc(l.group)}</b></button><span>${count}, launched from Command Room, last ${when(last)}</span></div>`;
-        if (shut) { h += `<div class="lanehead variant launched"><button class="lanebtn" data-act="group" data-id="${esc(gk)}">${count}, closed</button></div>`;
-          for (const s of p.stages) { const its = rows.map((x) => at(x.name, s.id)).filter(Boolean), st = together(its.map((x) => x.state)), ok = its.filter((x) => x.state === "done").length;
-            h += `<div class="cell tracked">${its.length ? `<span class="lamp ${st}" title="${esc(s.label)}: ${ok} of ${its.length} done">${GLYPH[st]}</span><small class="lampnote">${ok}/${its.length} done</small>` : ""}</div>`; } }
+        h += `<div class="grouphead"><button class="grouptoggle" data-act="group" data-id="${esc(gk)}" aria-expanded="${!shut}">${ICON.right}<b>${esc(l.group)}</b></button><span>${plural(rows.length, "row")}, launched from Command Room, last ${when(last)}</span></div>`;
+        if (shut) { h += `<div class="lanehead child"><button class="lanebtn" data-act="group" data-id="${esc(gk)}">${plural(rows.length, "row")}, closed</button></div>`;
+          for (const s of p.stages) { const its = rows.map((x) => at(x.name, s.id)).filter(Boolean);
+            h += `<div class="cell child">${its.length ? pillOf(viewOf(its), "sm", "", sumText(its), "") : ""}</div>`; }
+          h += '<div class="cell child end"></div>'; }
       }
       lastGroup = gk;
       if (gk && closedGroups.has(gk)) continue;
-      if (l.track) {
-        h += `<div class="lanehead variant launched"><button class="lanebtn" data-act="row" data-id="${esc(l.name)}" aria-pressed="false">${esc(l.name)}</button><span class="tools"><button class="icon" data-act="droplane" data-id="${esc(l.name)}" aria-label="Hide the row ${esc(l.name)}">${ICON.x}</button></span></div>`;
-        for (const s of p.stages) { const it = at(l.name, s.id);
-          if (!it) { h += `<div class="cell tracked"></div>`; continue; }
-          const changed = seen[it.id] && seen[it.id] !== it.view ? " changed" : "";
-          h += `<div class="cell tracked"><button class="lamp ${it.view}${changed}" data-act="select" data-id="${esc(it.id)}" aria-pressed="false" title="${esc(it.label || s.label)}: ${esc(it.rule)}" aria-label="${esc(it.label || s.label)} of ${esc(l.name)}: ${PLAIN[it.view] || it.view}">${GLYPH[it.view]}</button><small class="lampnote">${esc(lampNote(it))}</small></div>`; }
-        continue;
-      }
-      h += `<div class="lanehead ${l.parent ? "variant" : ""}"><button class="lanebtn" data-act="row" data-id="${esc(l.name)}" aria-pressed="false">${esc(l.name)}</button>${!l.parent && l.polar ? "<small>polar</small>" : ""}<span class="tools"><button class="icon" data-act="droplane" data-id="${esc(l.name)}" aria-label="Remove the row ${esc(l.name)}">${ICON.x}</button></span></div>`;
-      for (const s of p.stages) {
-        const it = at(l.name, s.id);
-        if (!it) { h += `<div class="cell"><button class="add" data-act="addstep" data-lane="${esc(l.name)}" data-stage="${esc(s.id)}" aria-label="Add ${esc(s.label)} to ${esc(l.name)}">+</button></div>`; continue; }
-        const changed = seen[it.id] && seen[it.id] !== it.view ? " changed" : "";
-        h += `<div class="cell"><button class="lamp ${it.view}${changed}" data-act="select" data-id="${esc(it.id)}" aria-pressed="false" title="${esc(s.label)} of ${esc(l.name)}: ${WORD[it.view]}" aria-label="${esc(s.label)} of ${esc(l.name)}: ${WORD[it.view]}">${GLYPH[it.view]}</button></div>`;
-      }
+      h += `<div class="lanehead child"><button class="lanebtn" data-act="row" data-id="${esc(l.name)}" aria-pressed="false" title="${esc(l.name)}">${esc(l.name)}</button>${dropTool(l)}</div>`;
+      for (const s of p.stages) { const it = at(l.name, s.id); h += `<div class="cell child">${it ? stepPill(it, s, l, true) : emptyCell(l, s)}</div>`; }
+      h += '<div class="cell child end"></div>';
     }
-    wall.innerHTML = h;
+    put(wall, h || '<p class="quiet">The pipeline is empty. Press Edit to add a material and a process.</p>');
     seen = Object.fromEntries(p.steps.map((s) => [s.id, s.view]));
     const fill = (el, html) => { if (document.activeElement !== el) { const v = el.value; el.innerHTML = html; if ([...el.options].some((o) => o.value === v)) el.value = v; } };
     fill($("addStage").after, `<option value="__end">at the end</option><option value="__start">at the start</option>` + p.stages.map((s) => `<option value="${esc(s.id)}">after ${esc(s.label)}</option>`).join(""));
@@ -194,15 +223,15 @@
     const hidden = p.hidden.lanes.map((l) => `<button class="link" data-act="showlane" data-id="${esc(l)}">bring back ${esc(l)}</button>`)
       .concat(p.hidden.steps.length ? [`<button class="link" data-act="showsteps">bring back ${p.hidden.steps.length} hidden step${p.hidden.steps.length === 1 ? "" : "s"}</button>`] : [])
       .concat((p.removed || []).map((s) => `<button class="link" data-act="backstage" data-id="${esc(s.label)}">bring back the process ${esc(s.label)}</button>`));
+    /* what was hidden comes back from the edit mode, so the page is quiet the rest of the time */
     $("notice").innerHTML = (S.undo ? '<button class="link" data-act="undo">Undo the last change</button>' : "") +
-      (S.board.available ? "" : "<span>The work board file is not set or could not be read, so its steps are missing.</span>") + hidden.join("");
+      (S.board.available ? "" : "<span>The work board file is not set or could not be read, so its steps are missing.</span>") + (editing ? hidden.join("") : hidden.length ? `<span>${hidden.length === 1 ? "1 row or step is" : hidden.length + " rows or steps are"} hidden. Press Edit to bring one back.</span>` : "");
     $("feed").innerHTML = S.board.available ? (S.board.history.slice().reverse().slice(0, 7).map((x) => `<li><time>${when(x.t)}</time><span>${esc(x.text)}</span></li>`).join("") || "<li><span>No change recorded.</span></li>") : "<li><span>The board could not be read.</span></li>";
     details();
     applyEdit();
-    requestAnimationFrame(draw);
   }
   function applyEdit() {
-    const m = document.querySelector(".mimic"); if (!m) return;
+    const m = document.querySelector(".pipe"); if (!m) return;
     m.classList.toggle("editing", editing); $("editbox").hidden = !editing;
     $("editbtn").setAttribute("aria-pressed", editing); $("editbtn").textContent = editing ? "Done editing" : "Edit";
   }
@@ -211,10 +240,12 @@
     const sel = stepById(selected) || todo[0] || p.steps[0];
     selected = sel ? sel.id : null;
     if (!laneOf(rowSel)) rowSel = sel ? sel.name : (p.lanes[0] || {}).name || null;
-    document.querySelectorAll("#wall .lamp").forEach((t) => t.setAttribute("aria-pressed", t.dataset.id === selected));
-    document.querySelectorAll("#wall .lanebtn").forEach((t) => t.setAttribute("aria-pressed", t.dataset.id === rowSel));
+    $("inspect").hidden = !inspect;
+    document.querySelectorAll('#wall .pill[data-act="select"]').forEach((t) => t.setAttribute("aria-pressed", inspect && t.dataset.id === selected));
+    document.querySelectorAll('#wall .lanebtn[data-act="row"]').forEach((t) => t.setAttribute("aria-pressed", inspect && t.dataset.id === rowSel));
+    const shut = `<button class="icon" data-act="closeinspect" aria-label="Close the step and its row">${ICON.x}</button>`;
     const states = sel && sel.source === "board" ? ["todo", "sent", "done"] : ["todo", "sent", "done", "failed"];
-    $("selected").innerHTML = !sel ? "<h2>Step</h2><p class='fine'>The pipeline is empty. Add a row and a step.</p>" : sel.source === "launch" ? launchStep(sel) : `<h2>Step</h2><h3>${esc(stageLabel(sel.stage))} of ${esc(sel.name)}</h3>
+    $("selected").innerHTML = !sel ? `<div class="head"><h2>No step yet</h2>${shut}</div><p class='fine'>The pipeline is empty. Add a row and a step.</p>` : sel.source === "launch" ? launchStep(sel, shut) : `<div class="head"><h2>${esc(stageLabel(sel.stage))} of ${esc(sel.name)}</h2>${shut}</div>
       <dl><dt>State</dt><dd>${badge(sel.view)}</dd><dt>Comes from</dt><dd>${sel.source === "board" ? "the work board" : "added in Command Room"}</dd>
       <dt>Last change</dt><dd>${when(sel.updated)}</dd>${sel.note ? `<dt>Note</dt><dd>${esc(sel.note)}</dd>` : ""}<dt>Rule</dt><dd>${esc(sel.rule || "Nothing to do here.")}</dd></dl>
       <div class="acts">${states.map((k) => `<button class="plain" data-act="state" data-id="${esc(sel.id)}" data-state="${k}" aria-pressed="${sel.state === k}">${PLAIN[k]}</button>`).join("")}</div>
@@ -225,7 +256,7 @@
     if (box.contains(document.activeElement) && box.dataset.row === rowSel) return;
     box.dataset.row = rowSel || "";
     if (l && l.track) { box.innerHTML = launchRow(l); return; }
-    box.innerHTML = !l ? "<h2>Row</h2><p class='fine'>No row yet.</p>" : `<h2>Row</h2><h3>${esc(l.name)}</h3><form id="laneForm">
+    box.innerHTML = !l ? "<h2>No row yet</h2>" : `<h2>The row ${esc(l.name)}</h2><form id="laneForm">
       <label class="field">Variant of<select name="parent"><option value="">nothing, it is a material</option>${p.lanes.filter((x) => !x.parent && x.name !== l.name).map((x) => `<option ${x.name === l.parent ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
       <label class="check"><input type="checkbox" name="polar" ${l.polar && !l.parent ? "checked" : ""} ${l.parent ? "disabled" : ""}> Polar (needs Born charges and --lr)</label>
       <label class="check"><input type="checkbox" name="potential" ${l.potential ? "checked" : ""}> Forces come from a potential, not VASP</label>
@@ -236,9 +267,9 @@
       change("lane_props", { name: l.name, parent: f.parent.value, polar: f.polar.checked, potential: f.potential.checked, folder: f.folder.value }); });
   }
   /* A step that came from a launch: it is read (the launch, the queue, the results), so it has no state buttons. */
-  function launchStep(sel) {
+  function launchStep(sel, shut) {
     const l = laneOf(sel.name) || {}, t = l.track || {}, parts = sel.parts || [], first = parts.find((x) => x.result);
-    return `<h2>Step</h2><h3>${esc(sel.label || stageLabel(sel.stage))}</h3>
+    return `<div class="head"><h2>${esc(sel.label || stageLabel(sel.stage))}</h2>${shut || ""}</div>
       <dl><dt>Of</dt><dd>${esc(sel.name)} (${esc(l.parent || "")})</dd><dt>State</dt><dd>${badge(sel.view, PLAIN[sel.view])}</dd><dt>Comes from</dt><dd>your launch \u201c${esc(t.launcher || "")}\u201d, ${when(t.started)}</dd></dl>
       <ul class="partlist">${parts.map((x) => `<li><b>${esc(x.label || (parts.length > 1 ? "part" : "all of it"))}</b>${x.job ? `<span class="num">job ${esc(x.job)}</span>` : ""}${badge(x.state, x.result ? "done" : x.word)}${x.elapsed ? `<span class="num">${esc(x.elapsed)}</span>` : ""}
         ${x.result ? `<button class="link" data-act="toresult" data-kind="${esc(x.result.kind)}" data-id="${esc(x.result.key)}">${esc(x.result.text || "See the result")}</button>` : x.wants ? `<span class="fine" style="margin:0">its result (${esc(x.wants.split(":")[1] || "")}) is not on this computer yet</span>` : ""}</li>`).join("")}</ul>
@@ -247,7 +278,7 @@
   }
   function launchRow(l) {
     const t = l.track, steps = P().steps.filter((s) => s.name === l.name);
-    return `<h2>Row</h2><h3>${esc(l.name)}</h3><dl><dt>Under</dt><dd>${esc(l.parent)}, ${esc(l.group)}</dd><dt>Launched</dt><dd>${when(t.started)} with \u201c${esc(t.launcher)}\u201d</dd>
+    return `<h2>The row ${esc(l.name)}</h2><dl><dt>Under</dt><dd>${esc(l.parent)}, ${esc(l.group)}</dd><dt>Launched</dt><dd>${when(t.started)} with \u201c${esc(t.launcher)}\u201d</dd>
       <dt>The launch</dt><dd>${badge(runState[t.run_state] || "todo", runWord[t.run_state] || t.run_state)}</dd></dl><p class="mono cmdline">${esc(t.command)}</p>
       <ul class="partlist">${steps.map((s) => `<li><button class="link" data-act="select" data-id="${esc(s.id)}"><b>${esc(s.label || stageLabel(s.stage))}</b></button>${badge(s.view, PLAIN[s.view])}<span class="fine" style="margin:0;flex-basis:100%">${esc(s.rule)}</span></li>`).join("")}</ul>
       <div class="acts"><button class="plain" data-act="runlog" data-id="${esc(t.run)}">What the launch printed</button><button class="plain" data-act="droplane" data-id="${esc(l.name)}">Hide this row</button></div>
@@ -266,7 +297,7 @@
   }
 
   /* ---------- jobs: everything that runs, in one place ---------- */
-  const jobLine = (j) => `<p class="mono">${esc(j.name)}  ${j.step || 0}/${j.total || "?"}  ${esc(j.phase || "")}  ${esc(j.metric || "")}${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}</p><div class="prog"><i style="width:${j.total ? Math.round(100 * j.step / j.total) : 0}%"></i></div>`;
+  const jobLine = (j) => `<div class="jobrow"><b><span>${esc(j.name)}</span><em>${j.step || 0} of ${j.total || "?"}</em></b>${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}<small>${esc([j.phase, j.metric].filter(Boolean).join(". "))}</small><div class="prog"><i style="width:${j.total ? Math.round(100 * j.step / j.total) : 0}%"></i></div></div>`;
   let SENDER = {};
   const copyBox = (text) => `<div class="copy"><pre class="out">${esc(text)}</pre><button type="button" class="plain" data-act="copy" data-copy="${esc(text)}">Copy</button></div>`;
   const manualPlan = (plan) => `<p class="callout">${esc(plan.where)} is run by you. Copy the command, run it there, and paste what it printed. Command Room never logs in.</p>
@@ -317,20 +348,21 @@
   function localPlace(loc) {
     if (loc === null) return `<div class="head"><h3 class="big">This computer</h3></div><p class="empty">The folder with the job files is not set in the local settings.</p>${startedBox()}`;
     return `<div class="head"><h3 class="big">This computer</h3></div><p class="lead">Jobs that report their progress through the job tracker. A finished job stays here for 5 minutes, then moves to the list below.</p>
-      ${loc.live.length ? loc.live.map((j) => `${jobLine(j)}<p>${badge(j.state === "running" ? "running" : j.state, j.state)} <span class="fine">updated ${when(j.updated)}</span></p>`).join("") : `<p class="empty">No job is reporting progress.</p>`}
+      ${loc.live.length ? loc.live.map((j) => `${jobLine(j)}<p class="jobstate">${badge(j.state === "running" ? "running" : j.state, j.state)} <span class="fine">updated ${when(j.updated)}</span></p>`).join("") : `<p class="empty">No job is reporting progress.</p>`}
       ${startedBox()}
       ${loc.history.length ? `<h3>Finished</h3><table class="grid"><thead><tr><th>Name</th><th>Project</th><th>State</th><th>Last step</th><th>Result</th><th>Ended</th></tr></thead><tbody>${loc.history.map((j) => `<tr><td class="num">${esc(j.name)}${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}</td><td>${esc(j.project || "")}</td><td>${badge(j.state, j.state)}</td><td class="num">${j.step || 0}/${j.total || "?"}</td><td class="num">${esc(j.metric || "")}</td><td class="num">${when(j.updated)}</td></tr>`).join("")}</tbody></table>` : ""}`;
   }
   function jobsArea() {
     const loc = S.local, ids = S.clusters.map((c) => c.id).concat(["local"]), run = running().length;
     if (!ids.includes(place)) place = (S.clusters.find((c) => active(c)) || {}).id || (run ? "local" : ids[0]);
+    chips();
     const tiles = S.clusters.map((c) => { const n = active(c), man = c.mode === "manual", known = !!c.jobs;
       const cls = man ? (known ? (n ? "busy" : "on") : "") : !c.enabled ? "" : c.error ? "bad" : n ? "busy" : "on";
       return `<button class="place ${cls}" data-act="place" data-id="${esc(c.id)}" aria-pressed="${place === c.id}"><b><i></i>${esc(c.label)}<em>${known ? n : "–"}</em></b><span>${man ? (known ? "from what you pasted" : "you run it") : !c.enabled ? "switched off" : c.error ? "could not be read" : known ? "running or queued" : "reading"}</span></button>`; }).join("") +
       `<button class="place ${run ? "busy" : loc ? "on" : ""}" data-act="place" data-id="local" aria-pressed="${place === "local"}"><b><i></i>This computer<em>${loc ? run : "–"}</em></b><span>${loc ? "running now" : "not set"}</span></button>`;
     const c = S.clusters.find((x) => x.id === place);
-    $("main").innerHTML = `<div class="area"><h1>Jobs</h1><p class="lead">Three places where work runs. Choose one to see its queue.</p>
-      <div class="places">${tiles}</div><section class="panel">${place === "local" ? localPlace(loc) : c.mode === "manual" ? manualPlace(c) : sshPlace(c)}</section></div>`;
+    $("main").innerHTML = `<div class="area"><a class="back" href="#overview">${ICON.left}Now</a><h1>Jobs</h1><p class="lead">Three places where work runs. Choose one to see its queue.</p>
+      <div class="places jobplaces">${tiles}</div><section class="panel">${place === "local" ? localPlace(loc) : c.mode === "manual" ? manualPlace(c) : sshPlace(c)}</section></div>`;
     if (RUNOUT) readRun();
   }
 
@@ -358,7 +390,7 @@
   }
   function stepPanel() {
     const o = L.options, plan = L.plan, on = o.clusters.filter((c) => c.enabled);
-    return `<div class="panel"><h2>Step of the pipeline</h2><h3 style="margin-top:0">${esc(o.stage.label)} of ${esc(o.step.name)}</h3><p class="lead">${esc(o.step.rule || "")}</p>
+    return `<div class="panel"><h2>${esc(o.stage.label)} of ${esc(o.step.name)}</h2><p class="lead">${esc(o.step.rule || "")}</p>
         ${!o.actions.length ? `<p class="callout">This process has no command yet. Write the command it runs:</p><form id="cmdForm"><textarea name="command" placeholder="python my_script.py"></textarea><div class="row-actions"><button class="solid">Save the command</button></div></form>` : `
         <form id="planForm">
           <label class="field">Action<select name="action">${o.actions.map((a) => `<option value="${esc(a.id)}">${esc(a.label)}</option>`).join("")}</select></label>
@@ -385,13 +417,13 @@
       if (f.choices.length) return `<label class="field">${esc(f.label)}<select name="${f.name}">${f.required ? "" : `<option value=""></option>`}${f.choices.map((c) => `<option ${c === v ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
       return `<label class="field" title="${esc(f.help || "")}">${esc(f.label)}<input type="text" name="${f.name}" value="${esc(v || "")}" placeholder="${esc(f.help || "")}" spellcheck="false" ${f.required ? "required" : ""}></label>`; };
     const link = x.sends && openSteps().length ? `<label class="field">Mark this step as sent when it starts<select name="__step"><option value="">no step</option>${openSteps().map((s) => `<option value="${esc(s.id)}" ${LP.values.__step === s.id ? "selected" : ""}>${esc(stageLabel(s.stage))} of ${esc(s.name)}</option>`).join("")}</select></label>` : "";
-    return `<div class="panel"><h2>${x.source === "guide" ? "Command of your guide" : "Launcher"}</h2><h3 style="margin-top:0">${esc(x.label)}</h3><p class="lead">${esc(x.what)}</p>
-        <dl><dt>Runs</dt><dd>${hand ? "you run it" + (contact ? ", it needs " + esc(contact.label) : "") : esc(SHELL[x.shell]) + " on this computer" + (contact ? ", and connects to " + esc(contact.label) : "")}</dd>
+    return `<div class="panel"><h2>${esc(x.label)}</h2><p class="lead">${esc(x.what)}</p>
+        <dl><dt>Kind</dt><dd>${x.source === "guide" ? "Command of your guide" : "Launcher"}</dd><dt>Runs</dt><dd>${hand ? "you run it" + (contact ? ", it needs " + esc(contact.label) : "") : esc(SHELL[x.shell]) + " on this computer" + (contact ? ", and connects to " + esc(contact.label) : "")}</dd>
           ${x.cwd ? `<dt>In</dt><dd><span class="mono">${esc(x.cwd)}</span> <button class="link" data-act="open" data-what="launcher" data-id="${esc(x.id)}">Open folder</button></dd>` : ""}
           ${x.runs_on ? `<dt>Your guide says</dt><dd>${esc(x.runs_on)}</dd>` : ""}</dl>
         ${x.usage ? `<p class="fine">How it is used</p><pre class="out">${esc(x.usage)}</pre>` : ""}${x.notes ? `<p class="fine">${esc(x.notes)}</p>` : ""}
         ${contact && !hand && !contact.enabled ? `<p class="callout bad">${esc(contact.label)} is switched off. Allow reading it in Jobs before starting something that connects to it.</p>` : ""}
-        ${x.tracked ? `<p class="callout">What you start here gets its own rows in the pipeline (Overview), under its material, and its results are linked from there.</p>` : ""}
+        ${x.tracked ? `<p class="callout">What you start here gets its own rows in the pipeline (Now), under its material, and its results are linked from there.</p>` : ""}
         <form id="lform">${x.fields.map(field).join("")}${link}<div class="row-actions" style="margin-bottom:0"><button class="solid">Prepare the plan</button></div></form></div>
       ${plan ? `<div class="panel" style="margin-top:14px"><h2>The plan</h2><dl><dt>Where</dt><dd>${esc(plan.where)}</dd>${plan.folder ? `<dt>Folder</dt><dd class="mono">${esc(plan.folder)}</dd>` : ""}</dl>
           ${plan.dry ? `<p class="fine">Dry run</p><pre class="out">${esc(plan.dry)}</pre>` : ""}<p class="fine">Command that really runs</p><pre class="out">${esc(plan.real)}</pre>
@@ -402,7 +434,7 @@
       ${LP.result ? `<div class="panel" style="margin-top:14px"><p class="callout good">${esc(LP.result.output || "Done.")} ${esc(LP.result.board || "")}</p>${LP.result.run ? `<div class="row-actions" style="margin-bottom:0"><button class="plain" data-act="tojobs">See it in Jobs</button>${LP.result.tracked ? `<button class="plain" data-act="tooverview">See it in the pipeline</button>` : ""}</div>` : ""}</div>` : ""}`;
   }
   function launchArea() {
-    if (!CAT) { $("main").innerHTML = `<div class="area"><h1>Launch</h1><p class="lead">Reading your launchers</p></div>`;
+    if (!CAT) { $("main").innerHTML = `<div class="area"><a class="back" href="#overview">${ICON.left}Now</a><h1>Start something</h1><p class="lead">Reading your launchers</p></div>`;
       get("/api/launchers").then((c) => { CAT = c; if (area === "launch") launchArea(); }).catch(() => toast("The launchers could not be read.", true)); return; }
     const procs = CAT.processes.concat(CAT.guide.length ? [{ id: "guide", label: "Any command", what: "Every script of your guide, with one free command line." }] : []);
     const count = (id) => id === "guide" ? CAT.guide.length : CAT.launchers.filter((x) => x.process === id).length + stepsOf(id).length;
@@ -415,10 +447,10 @@
       (mine.length ? `<h2>${LP.process === "guide" ? `${mine.length} command${mine.length === 1 ? "" : "s"}` : "Your launchers"}</h2><ul class="list">${mine.slice(0, 80).map((m) => `<li><button data-act="launcher" data-id="${esc(m.id)}" aria-current="${m.id === LP.launcher}">${esc(m.label)}<span>${byHand(m) ? "you run it" : SHELL[m.shell]}</span></button></li>`).join("")}</ul>` : "") +
       (!steps.length && !mine.length ? `<p class="empty">${LP.process === "guide" ? "No command matches." : "Nothing is described for this process yet."}</p>` : "");
     const right = x ? launcherPanel(x) : L.step && L.options ? stepPanel() : `<div class="panel"><p class="lead" style="margin:0">Choose what to start. It is prepared as a plan: the exact command and where it runs, with a dry run first when the launcher has one. Nothing starts before your click.</p></div>`;
-    $("main").innerHTML = `<div class="area"><h1>Launch</h1><p class="lead">Choose the kind of work, then the way to do it.</p>
+    $("main").innerHTML = `<div class="area"><a class="back" href="#overview">${ICON.left}Now</a><h1>Start something</h1><p class="lead">Choose the kind of work, then the way to do it.</p>
       <div class="ptiles">${procs.map((p) => `<button class="ptile ${count(p.id) ? "" : "none"}" data-act="proc" data-id="${esc(p.id)}" aria-pressed="${p.id === LP.process}" title="${esc(p.what || "")}"><b>${esc(p.label)}</b><em>${count(p.id)}</em></button>`).join("")}</div>
       <div class="split"><div>${left}</div><div>${right}</div></div>
-      <p class="fine">The launchers are your own scripts, described in a file of yours${CAT.file ? "" : " (not written yet)"}. <button class="link" data-act="open" data-what="launchers">Open the launcher file</button> Changes you save there appear here by themselves.</p></div>`;
+      <p class="fine">The launchers are your own scripts, described in a file of yours${CAT.file ? "" : " (not written yet)"}. <button class="link" data-act="open" data-what="launchers">Open the launcher file</button>. Changes you save there appear here by themselves.</p></div>`;
     const gq = $("guideq");
     if (gq) gq.addEventListener("input", (e) => { LP.q = e.target.value; const pos = e.target.selectionStart; launchArea(); const i = $("guideq"); i.focus(); i.setSelectionRange(pos, pos); });
     const lf = $("lform");
@@ -480,14 +512,14 @@
     const page = LIB.find((p) => p.id === libPage) || hits[0];
     $("main").innerHTML = `<div class="area"><h1>Library</h1><p class="lead">The rules and explanations this program uses, each with its source.</p><div class="split"><div><label class="field">Search<input type="text" id="libq" value="${esc(libQuery)}" placeholder="cutoffs, polar, rfe"></label>
       <ul class="list">${hits.map((p) => `<li><button data-act="page" data-id="${p.id}" aria-current="${!!page && p.id === page.id}">${esc(p.title)}</button></li>`).join("") || "<li><button disabled>Nothing found</button></li>"}</ul></div>
-      <div class="panel page">${page ? `<h3 style="margin-top:0;font-size:19px">${esc(page.title)}</h3><div class="tagrow">${page.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>${page.text.map((t) => `<p>${esc(t)}</p>`).join("")}<p class="source">Source: ${esc(page.source)}</p>` : "<p class='lead'>No page matches.</p>"}</div></div></div>`;
+      <div class="panel page">${page ? `<h2>${esc(page.title)}</h2><div class="tagrow">${page.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>${page.text.map((t) => `<p>${esc(t)}</p>`).join("")}<p class="source">Source: ${esc(page.source)}</p>` : "<p class='lead'>No page matches.</p>"}</div></div></div>`;
     $("libq").addEventListener("input", (e) => { libQuery = e.target.value; libPage = null; const pos = e.target.selectionStart; libraryArea().then(() => { const i = $("libq"); i.focus(); i.setSelectionRange(pos, pos); }); });
   }
 
   /* ---------- render and events ---------- */
   function render(full) {
     if (!S) return;
-    chips();
+    tabs(); chips();
     if (!full && typing()) { dirty = true; return; }
     dirty = false;
     if (area === "overview") overview(full || !$("wall"));
@@ -500,9 +532,15 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]"); if (!b || !S) return;
     const id = b.dataset.id, a = b.dataset.act;
-    if (a === "select") { selected = id; const s = stepById(id); if (s) rowSel = s.name; details(); }
-    else if (a === "row") { rowSel = id; $("rowbox").dataset.row = ""; details(); }
-    else if (a === "editmode") { editing = !editing; applyEdit(); }
+    const show = (el) => { if (el) el.scrollIntoView({ block: "nearest" }); };
+    if (a === "select") { selected = id; const s = stepById(id); if (s) { rowSel = s.name; openMats.add(matOf(s.name)); keepMats(); } inspect = true; $("rowbox").dataset.row = ""; overview(false); show($("inspect")); }
+    else if (a === "row") { rowSel = id; const s = P().steps.find((x) => x.name === id); if (s) selected = s.id; inspect = true; $("rowbox").dataset.row = ""; details(); show($("inspect")); }
+    else if (a === "closeinspect") { inspect = false; details(); }
+    else if (a === "mat") { if (openMats.has(id)) openMats.delete(id); else openMats.add(id); keepMats(); overview(false); }
+    else if (a === "showmat") { openMats.add(id); keepMats(); overview(false); show([...document.querySelectorAll("#wall .lanebtn")].find((x) => x.dataset.id === id)); }
+    else if (a === "goplace") { place = id; go("jobs"); }
+    else if (a === "golaunch") go("launch");
+    else if (a === "editmode") { editing = !editing; overview(false); }
     else if (a === "place") { place = id; jobsArea(); }
     else if (a === "proc") { LP = { ...LP, process: id, launcher: null, plan: null, result: null, values: {} }; L = { step: null, options: null, plan: null, result: null, busy: "" }; launchArea(); }
     else if (a === "launcher") { LP = { ...LP, launcher: id, plan: null, result: null, values: {} }; L = { step: null, options: null, plan: null, result: null, busy: "" }; launchArea(); }
@@ -521,8 +559,6 @@
     else if (a === "repask") { repAsk = id; reportsArea(); }
     else if (a === "repkeep") { repAsk = null; reportsArea(); }
     else if (a === "repremove") { repAsk = null; post("/api/reports/remove", id === "*" ? { names: REP.list.map((f) => f.name) } : { name: id }).then((r) => { toast(r.message); reportsArea(true); }).catch((err) => { toast(err.message, true); reportsArea(true); }); }
-    else if (a === "stat") { if (id === "running") { place = "local"; go("jobs"); } else { const want = { ready: "ready", check: "attention", waiting: "waiting" }[id], s = P().steps.find((x) => x.kind === want);
-      if (s) { selected = s.id; rowSel = s.name; details(); const d = $("selected"); if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); } } }
     else if (a === "undo") act(() => post("/api/undo"));
     else if (a === "dropstage") change("remove_stage", { id });
     else if (a === "backstage") change("add_stage", { label: id, after: "__end" });
@@ -556,7 +592,7 @@
   async function load(force) {
     try {
       const s = await get("/api/state"), live = $("live");
-      live.className = "live"; void live.offsetWidth; live.className = "live beat"; live.lastElementChild.textContent = clock(s.generated);
+      live.className = "live"; live.removeAttribute("role"); live.lastElementChild.textContent = clock(s.generated);
       const key = JSON.stringify([s.pipeline, s.local, s.clusters, s.board, s.settings, s.undo, s.started]);
       const cs = JSON.stringify(s.launchers_stamp || null);
       if (catStamp !== null && cs !== catStamp) { CAT = null; if (area === "launch" && !typing()) launchArea(); }
@@ -567,9 +603,9 @@
       if (lastStamp === null) { lastStamp = stamp; window.CRResults.refresh(get).catch(() => {}); }
       else if (stamp !== lastStamp) { lastStamp = stamp; REP = null;
         window.CRResults.refresh(get).then((n) => { if (n.sections.length) toast("New section in Results: " + n.sections.join(", ")); else if (n.runs.length) toast(n.runs.length === 1 ? "New result: " + n.runs[0] : n.runs.length + " new results in Results"); }).catch(() => {}); }
-      if (first) { tabs(); fresh(); render(true); lastKey = key; }
+      if (first) { fresh(); render(true); lastKey = key; }
       else if (key !== lastKey || force) { lastKey = key; render(false); }
-    } catch (e) { $("live").className = "live lost"; $("live").lastElementChild.textContent = "no contact with the local server"; }
+    } catch (e) { $("live").className = "live lost"; $("live").setAttribute("role", "status"); $("live").lastElementChild.textContent = "no contact with the local server"; }
   }
   area = (location.hash.slice(1).split("/")[0]) || "overview"; if (!AREAS.some((a) => a[0] === area)) area = "overview";
   load(); setInterval(load, 3000);

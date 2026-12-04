@@ -1,11 +1,14 @@
 /* Results area: thermal conductivity of ShengBTE runs, the training runs of the potentials and the collected VASP calculations.
    Every number comes from a file the server read; a run without the file is not drawn. */
 window.CRResults = (function () {
+  /* the list of runs to show opens on request, and stays as it was left while the graphs are redrawn */
+  let runsOpen = false;
+  document.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("runsfold")) runsOpen = e.target.open; }, true);
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SERIES = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
   const FIT = { ls: "least squares", rfe: "RFE", "": "" };
   const fmt = (v, d) => v == null || isNaN(v) ? "" : d === 0 ? String(Math.round(v)) : Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(d == null ? 2 : d) : v.toPrecision(2);
-  let LAUNCH = null, DATA = null, tab = "kappa", which = "conv", refSource = null, off = new Set(), runSel = null, RUN = null, showAll = false, host = null, elSel = null, matSel = null, vMat = null, want = null, fresh = new Set(), sel = {}, allModels = false, explain = false, metric = "all";
+  let LAUNCH = null, DATA = null, tab = "kappa", which = "conv", refSource = null, gridSel = null, off = new Set(), runSel = null, RUN = null, showAll = false, host = null, elSel = null, matSel = null, vMat = null, want = null, fresh = new Set(), sel = {}, allModels = false, explain = false, metric = "all";
   try { explain = localStorage.getItem("cr-explain") === "1"; metric = localStorage.getItem("cr-metric") === "wo" ? "wo" : "all"; } catch (e) { explain = false; }
   /* Runs you selected to send somewhere (a launcher with a "models" field), kept between visits. */
   let chosen = new Set();
@@ -17,7 +20,7 @@ window.CRResults = (function () {
     const names = runs.map((r) => r.name).filter((n) => chosen.has(n)), other = [...chosen].filter((n) => !runs.some((r) => r.name === n));
     if (!names.length) return `<p class="fine">Tick runs in the table, or press Add to the selection beside a run you clicked in a graph, to send them on (for example to ShengBTE on the cluster).</p>`;
     const L = modelLaunchers();
-    return `<div class="panel selbar"><h3>${names.length} selected</h3><div class="chips">${names.map((n) => `<span class="chip"><span class="mono">${esc(n)}</span><button class="icon" data-unchoose="${esc(n)}" aria-label="Remove ${esc(n)} from the selection">×</button></span>`).join("")}</div>` +
+    return `<div class="panel selbar"><h3>${names.length} selected</h3><div class="chips">${names.map((n) => `<span class="chip"><span class="mono">${esc(n)}</span><button class="icon" data-unchoose="${esc(n)}" aria-label="Remove ${esc(n)} from the selection"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span>`).join("")}</div>` +
       `<div class="row-actions" style="margin-bottom:0">${L.map((x) => `<button class="solid" data-sendto="${esc(x.id)}" title="${esc(x.what)}">Send to: ${esc(x.label)}</button>`).join("") || `<span class="fine">No launcher takes a list of models yet (a field of kind "models" in your launchers file).</span>`}<button class="plain" data-clearchosen>Clear the selection</button></div>` +
       `<p class="fine">Send opens Launch with these runs filled in; there you prepare the plan, run the dry run and press Send yourself.${other.length ? ` ${other.length} selected run${other.length === 1 ? " is" : "s are"} in another section and not included.` : ""}</p></div>`;
   }
@@ -111,9 +114,10 @@ window.CRResults = (function () {
     kappa: [["Run", "One ShengBTE calculation. Its name is the name of its folder."],
       ["Forces from", "Where the forces behind the force constants came from. DFT means VASP; any other name is a potential that took the place of VASP."],
       ["Fit", "How the force constants were fitted to those forces. Least squares keeps every parameter; RFE removes the ones that do not matter."],
-      ["Reference", "The run the others are compared with, normally DFT. A run is only compared with the reference that used the same fit."],
+      ["Reference", "The run the others are compared with, normally DFT. A run is only compared with the reference that used the same fit and the same q grid."],
       ["Iterative and RTA", "Two ways ShengBTE solves the equation. The iterative one is the converged answer; the relaxation time one is its first step."],
-      ["q-mesh and supercell", "Settings that must be the same in two runs before their conductivities can be compared."]],
+      ["q grid", "The N \u00d7 N \u00d7 N points on which ShengBTE samples the phonons. A finer grid changes the conductivity itself, so runs on different q grids are shown apart and never compared. A run folder that ends in _g18 used 18 \u00d7 18 \u00d7 18; without that ending the grid is the one in its CONTROL file."],
+      ["Supercell", "The size of the cell behind the force constants. It must be the same in two runs before their conductivities can be compared."]],
     potential: [["Run", "One training of a potential. Each run is one model, named as you named it when you started it."],
       ["Held-out error", "The force error on structures the model never saw while training. This is the honest accuracy."],
       ["Training error", "The force error on the structures it trained on. It always looks better; a held-out error far above it means overfitting."],
@@ -144,29 +148,39 @@ window.CRResults = (function () {
   const span = (v) => { const lo = Math.min(...v), hi = Math.max(...v); return Math.abs(hi - lo) < 0.05 ? fmt(lo) : `${fmt(lo)} to ${fmt(hi)}`; };
   const pct = (v) => (v > 0 ? "+" : "") + v.toFixed(1);
 
+  const gridWords = (g) => { const n = String(g || "").split(" ").filter(Boolean); return (n.length === 1 ? [n[0], n[0], n[0]] : n).join(" \u00d7 "); };
+  const gridPts = (g) => { const n = String(g || "").split(" ").filter(Boolean).map(Number); return n.length === 1 ? Math.pow(n[0], 3) : n.length ? n.reduce((a, b) => a * b, 1) : 0; };
+  const gridName = (g) => gridWords(g) || "not known";
+  const sameGrid = (a, b) => (a.grid || "") === (b.grid || "") && (a.material || "") === (b.material || "");
+  const refOf = (r, source) => DATA.kappa.find((x) => x.source === (source || refSource) && x.method === r.method && sameGrid(x, r)) || null;
+  const several = () => kGrids().length > 1;
   function kappaData() {
     const runs = kRuns().filter((r) => !off.has(r.id)), others = [...new Set(kRuns().map((r) => r.source))].filter((x) => x !== refSource);
     const color = (r) => r.source === refSource ? "var(--ink)" : SERIES[others.indexOf(r.source) % SERIES.length], name = (r) => r.source + (r.method ? ", " + FIT[r.method] : "");
     const series = runs.map((r) => ({ key: r.id, name: name(r), color: color(r), dash: r.method === "rfe", points: (r[which] || []).map((p) => ({ x: p.T, y: p.k })) })).filter((x) => x.points.length);
-    const diffs = [], unfair = [];
+    const diffs = [], unfair = [], lone = new Map();
     for (const r of runs.filter((x) => x.source !== refSource)) {
-      const ref = kRuns().find((x) => x.source === refSource && x.method === r.method);
-      if (!ref) { unfair.push(`${name(r)}: there is no ${refSource} run with the same fit, so no difference is drawn.`); continue; }
-      const why = ["ngrid", "scell", "scalebroad"].filter((k) => r.control[k] && ref.control[k] && r.control[k] !== ref.control[k]).map((k) => `${k} ${r.control[k]} against ${ref.control[k]}`);
+      const ref = refOf(r);
+      if (!ref) { lone.set(r.method, (lone.get(r.method) || 0) + 1); continue; }
+      const why = [["scell", "supercell"], ["scalebroad", "scalebroad"]].filter(([k]) => r.control[k] && ref.control[k] && r.control[k] !== ref.control[k]).map(([k, w]) => `${w} ${r.control[k]} against ${ref.control[k]}`);
       if (why.length) unfair.push(`${name(r)}: not a fair comparison, ${why.join(", ")}.`);
       const base = Object.fromEntries((ref[which] || []).map((p) => [p.T, p.k]));
       diffs.push({ key: r.id, name: name(r), color: color(r), dash: r.method === "rfe", points: (r[which] || []).filter((p) => base[p.T]).map((p) => ({ x: p.T, y: 100 * (p.k - base[p.T]) / base[p.T] })) });
     }
     const temps = [...new Set(series.flatMap((x) => x.points.map((p) => p.x)))].sort((a, b) => a - b), T0 = temps[0], T1 = temps[temps.length - 1];
     const at = (list, T) => list.map((x) => (x.points.find((p) => p.x === T) || {}).y).filter((v) => v != null);
-    const sumA = !series.length ? "The chosen runs have no file for this solution." : `${series.length} runs from ${fmt(T0, 0)} to ${fmt(T1, 0)} K. At ${fmt(T0, 0)} K they give ${span(at(series, T0))} W/(m K); at ${fmt(T1, 0)} K, ${span(at(series, T1))}.`;
+    const onGrid = several() ? ` on the q grid ${gridName(gridSel)}` : "", noRef = !kRuns().some((x) => x.source === refSource);
+    const lacks = !lone.size ? [] : noRef ? [`There is no ${refSource} run${onGrid || " here"}, so no difference is drawn.${several() ? ` A run is never compared with ${refSource} on another q grid, because the conductivity itself changes with the grid.` : ""}`]
+      : [...lone].map(([m, n]) => `${n} run${n === 1 ? "" : "s"} ${m ? "fitted with " + FIT[m] : "whose name does not say the fit"} ${n === 1 ? "has" : "have"} no difference: there is no ${refSource} run with the same fit${onGrid}.`);
+    const rng = (d) => Math.max(...d) - Math.min(...d) < 0.05 ? `${pct(Math.min(...d))} %` : `${pct(Math.min(...d))} % to ${pct(Math.max(...d))} %`;
+    const sumA = !series.length ? "The chosen runs have no file for this solution." : `${series.length} run${series.length === 1 ? "" : "s"}${onGrid}${T0 === T1 ? "" : ` from ${fmt(T0, 0)} to ${fmt(T1, 0)} K`}. At ${fmt(T0, 0)} K ${series.length === 1 ? "it gives" : "they give"} ${span(at(series, T0))} W/(m K)${T0 === T1 ? "" : `; at ${fmt(T1, 0)} K, ${span(at(series, T1))}`}.`;
     const d0 = at(diffs, T0), d1 = at(diffs, T1);
-    const sumB = !d0.length ? `No run to compare with ${refSource}.` : `With the same fit, the other runs are ${pct(Math.min(...d0))} % to ${pct(Math.max(...d0))} % from ${refSource} at ${fmt(T0, 0)} K, and ${pct(Math.min(...d1))} % to ${pct(Math.max(...d1))} % at ${fmt(T1, 0)} K.`;
-    const grids = [...new Set(runs.map((r) => r.control.ngrid).filter(Boolean))], cells = [...new Set(runs.map((r) => r.control.scell).filter(Boolean))];
-    const sumC = unfair.length ? `${unfair.length} run${unfair.length === 1 ? " is" : "s are"} not a fair comparison. Open to see why.` : grids.length === 1 && cells.length === 1 ? `Every run uses the q-mesh ${grids[0]} and the supercell ${cells[0]}: the comparison is fair on these settings.` : "The runs do not all share the same q-mesh or supercell.";
-    return { runs, series, diffs, unfair, sumA, sumB, sumC };
+    const sumB = !d0.length ? (noRef ? `There is no ${refSource} run${onGrid || " here"}, so no difference is drawn.` : `No run to compare with ${refSource}.`) : `With the same fit and q grid, the other run${d0.length === 1 ? " is" : "s are"} ${rng(d0)} from ${refSource} at ${fmt(T0, 0)} K${T0 === T1 || !d1.length ? "" : `, and ${rng(d1)} at ${fmt(T1, 0)} K`}.`;
+    const grids = [...new Set(runs.map((r) => r.grid || ""))], cells = [...new Set(runs.map((r) => r.control.scell).filter(Boolean))];
+    const sumC = unfair.length ? `${unfair.length} run${unfair.length === 1 ? " is" : "s are"} not a fair comparison. Open to see why.` : lacks.length ? lacks.join(" ") : grids.length === 1 && grids[0] && cells.length === 1 ? `Every run uses the q grid ${gridWords(grids[0])} and the supercell ${cells[0]}: the comparison is fair on these settings.` : "The runs do not all share the same q grid or supercell.";
+    return { runs, series, diffs, unfair: lacks.concat(unfair), sumA, sumB, sumC };
   }
-  /* One line per source of forces that is not the reference: its conductivity next to the reference with the same fit, and the potential behind it. */
+  /* One line per source of forces that is not the reference: its conductivity next to the reference with the same fit and q grid, and the potential behind it. */
   function linkData() {
     const all = kRuns(), T = [...new Set(all.flatMap((r) => (r[which] || []).map((p) => p.T)))].sort((a, b) => a - b);
     if (!T.length) return null;
@@ -175,7 +189,7 @@ window.CRResults = (function () {
     const others = all.filter((r) => r.source !== refSource), methods = ["ls", "rfe", ""].filter((m) => others.some((r) => r.method === m) && all.some((r) => r.source === refSource && r.method === m));
     const rows = [...new Set(others.map((r) => r.source))].map((src) => {
       const pot = potOf(src), cells = {};
-      for (const m of methods) { const r = all.find((x) => x.source === src && x.method === m), ref = all.find((x) => x.source === refSource && x.method === m);
+      for (const m of methods) { const r = all.find((x) => x.source === src && x.method === m), ref = r ? refOf(r) : null;
         const k0 = kAt(r, T0), b0 = kAt(ref, T0), k1 = kAt(r, T1), b1 = kAt(ref, T1);
         cells[m] = { run: r, k0, d0: k0 != null && b0 ? 100 * (k0 - b0) / b0 : null, d1: k1 != null && b1 ? 100 * (k1 - b1) / b1 : null }; }
       const d = methods.map((m) => cells[m].d0).filter((v) => v != null);
@@ -187,19 +201,22 @@ window.CRResults = (function () {
     const D = linkData();
     if (!D || !D.rows.length) return "";
     const withPot = D.rows.filter((r) => r.pot && val(r.pot) != null), best = D.rows.find((r) => r.worst != null), bestPot = withPot.slice().sort((a, b) => val(a.pot) - val(b.pot))[0];
-    const sum = !best ? `No run can be compared with ${refSource}: there is no ${refSource} run with the same fit.` :
-      `${D.rows.length} source${D.rows.length === 1 ? "" : "s"} of forces against ${refSource} at ${fmt(D.T0, 0)} K. Closest: ${best.pot ? best.pot.name : best.src}, within ${fmt(best.worst)} %.` +
+    const onGrid = several() ? ` on the q grid ${gridName(gridSel)}` : "", twoT = D.T1 !== D.T0;
+    const sum = !best ? `No run can be compared with ${refSource}: there is no ${refSource} run with the same fit${onGrid}.` :
+      `${D.rows.length} source${D.rows.length === 1 ? "" : "s"} of forces against ${refSource} at ${fmt(D.T0, 0)} K${onGrid}. Closest: ${best.pot ? best.pot.name : best.src}, within ${fmt(best.worst)} %.` +
       (bestPot && bestPot !== best && bestPot.worst != null ? ` The potential with the lowest force error, ${bestPot.pot.name}, is within ${fmt(bestPot.worst)} %.` : bestPot && bestPot === best ? " It is also the potential with the lowest force error." : "");
-    const head = D.methods.map((m) => `<th>\u03ba at ${fmt(D.T0, 0)} K, ${esc(FIT[m] || "fit")}<br>W/(m K)</th><th>from ${esc(refSource)}<br>at ${fmt(D.T0, 0)} K (%)</th><th>from ${esc(refSource)}<br>at ${fmt(D.T1, 0)} K (%)</th>`).join("");
+    const head = D.methods.map((m) => `<th>\u03ba at ${fmt(D.T0, 0)} K, ${esc(FIT[m] || "fit")}<br>W/(m K)</th><th>from ${esc(refSource)}<br>at ${fmt(D.T0, 0)} K (%)</th>${twoT ? `<th>from ${esc(refSource)}<br>at ${fmt(D.T1, 0)} K (%)</th>` : ""}`).join("");
     const body = D.rows.map((r) => `<tr><td style="min-width:250px"><b class="tname">${esc(r.pot ? r.pot.name : r.src)}</b>${r.pot ? saysHTML(r.pot) : ""}${launchedBy("kappa", r.run.id) ? `<span class="says">launched from Command Room, ${esc(day(launchedBy("kappa", r.run.id).started))}</span>` : ""}</td>
       ${withPot.length ? `<td class="num">${r.pot && val(r.pot) != null ? fmt(val(r.pot)) : ""}</td>` : ""}
-      ${D.methods.map((m) => { const c = r.cells[m]; return `<td class="num">${c.k0 == null ? "" : fmt(c.k0)}</td><td class="num">${c.d0 == null ? "" : pct(c.d0)}</td><td class="num">${c.d1 == null ? "" : pct(c.d1)}</td>`; }).join("")}
+      ${D.methods.map((m) => { const c = r.cells[m]; return `<td class="num">${c.k0 == null ? "" : fmt(c.k0)}</td><td class="num">${c.d0 == null ? "" : pct(c.d0)}</td>${twoT ? `<td class="num">${c.d1 == null ? "" : pct(c.d1)}</td>` : ""}`; }).join("")}
       <td class="act">${r.run.id ? `<button class="link" data-kshow="${esc(r.run.id)}">Show its line</button>` : ""}${r.pot ? ` <button class="link" data-topot="${esc(r.pot.name)}">Its potential</button>` : ""}</td></tr>`).join("");
     return fold("kl", `Each source of forces against ${refSource}`, sum, `<table class="grid"><thead><tr><th>Forces from</th>${withPot.length ? `<th>Held-out force<br>error (%)</th>` : ""}${head}<th></th></tr></thead><tbody>${body}</tbody></table>
-      <p class="fine">Closest to ${esc(refSource)} first. Each run is compared with the ${esc(refSource)} run that used the same fit. The force error is the one of the Potentials section${metric === "wo" ? ", without the hardest held-out structure" : ""}.</p>`);
+      <p class="fine">Closest to ${esc(refSource)} first. Each run is compared with the ${esc(refSource)} run that used the same fit and the same q grid${several() ? ` (here ${esc(gridName(gridSel))})` : ""}; a run without such a ${esc(refSource)} run has no difference. The force error is the one of the Potentials section${metric === "wo" ? ", without the hardest held-out structure" : ""}.</p>`);
   }
   /* Runs of different materials are never drawn together: one section per material. */
-  const kRuns = () => DATA.kappa.filter((r) => (r.material || "") === matSel);
+  const mRuns = () => DATA.kappa.filter((r) => (r.material || "") === matSel);
+  const kGrids = () => [...new Set(mRuns().map((r) => r.grid || ""))].sort((a, b) => gridPts(b) - gridPts(a));
+  const kRuns = () => mRuns().filter((r) => (r.grid || "") === gridSel);
   const sections = (list, key) => { const m = new Map(); for (const r of list) { const k = r[key] || ""; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
     return [...m].map(([id, runs]) => ({ id, runs })).sort((a, b) => (a.id === "") - (b.id === "") || b.runs.length - a.runs.length); };
   const newTag = (k) => fresh.has(k) ? `<small class="newtag">new</small>` : "";
@@ -207,36 +224,41 @@ window.CRResults = (function () {
     if (!DATA.kappa.length) return `<p class="empty">No ShengBTE result was found on this computer. Give the folders that hold the result folders in the local settings (results, kappa), or collect the results from the cluster first.</p>`;
     const mats = sections(DATA.kappa, "material");
     if (matSel == null || !mats.some((g) => g.id === matSel)) matSel = mats[0].id;
-    const tiles = `<div class="places">${mats.map((g) => { const n = new Set(g.runs.map((r) => r.source)).size;
-      return `<button class="place" data-kmat="${esc(g.id)}" aria-pressed="${g.id === matSel}"><b>${esc(g.id || "Material not known")}${newTag("k:" + g.id)}<em>${g.runs.length}</em></b><span>${g.runs.length === 1 ? "run" : "runs"}, forces from ${n} ${n === 1 ? "source" : "sources"}</span></button>`; }).join("")}</div>
+    const tiles = `<div class="places">${mats.map((g) => { const n = new Set(g.runs.map((r) => r.source)).size, ng = new Set(g.runs.map((r) => r.grid || "")).size;
+      return `<button class="place" data-kmat="${esc(g.id)}" aria-pressed="${g.id === matSel}"><b>${esc(g.id || "Material not known")}${newTag("k:" + g.id)}</b><span>${g.runs.length} ${g.runs.length === 1 ? "run" : "runs"}, forces from ${n} ${n === 1 ? "source" : "sources"}${ng > 1 ? `, ${ng} q grids` : ""}</span></button>`; }).join("")}</div>
       ${matSel === "" ? `<p class="empty">The CONTROL file of these runs has no elements line, so their material is not known.</p>` : ""}`;
+    const grids = kGrids();
+    if (gridSel == null || !grids.includes(gridSel)) gridSel = grids[0];
     const all = kRuns();
     if (!all.length) return `<p class="empty">No ShengBTE result was found on this computer. Give the folders that hold the result folders in the local settings (results, kappa), or collect the results from the cluster first.</p>`;
-    const sources = [...new Set(all.map((r) => r.source))];
+    const sources = [...new Set(mRuns().map((r) => r.source))];
     if (!sources.includes(refSource)) refSource = sources.includes("DFT") ? "DFT" : sources[0];
-    const K = kappaData();
-    return tiles + explainBox("kappa", all.map((r) => ({ ...r, brief: "forces from " + r.source + (r.method ? ", " + FIT[r.method] : "") })), `The ${matSel ? matSel + " " : ""}runs, one by one`) + `<div class="panel controls"><label class="field">Reference<select id="kref">${sources.map((x) => `<option ${x === refSource ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
+    const K = kappaData(), many = grids.length > 1, onGrid = many ? `, q grid ${gridName(gridSel)}` : "";
+    const gridPick = !many ? "" : `<div class="field" role="group" aria-label="q grid of ShengBTE"><span>q grid of ShengBTE</span><div class="seg">${grids.map((g, i) => { const n = mRuns().filter((r) => (r.grid || "") === g).length;
+      return `<button type="button" aria-pressed="${g === gridSel}" data-kgrid="${esc(g)}">${esc(gridName(g))}${i === 0 ? " (finest)" : ""}, ${n} run${n === 1 ? "" : "s"}</button>`; }).join("")}</div></div>`;
+    const gridNote = !many ? "" : `<p class="fine" style="flex-basis:100%;margin:0">One q grid is shown at a time, the finest first. Runs on different q grids are never compared with each other, because the conductivity itself changes with the grid: each run is measured against ${esc(refSource)} on its own grid.</p>`;
+    return tiles + explainBox("kappa", all.map((r) => ({ ...r, brief: "forces from " + r.source + (r.method ? ", " + FIT[r.method] : "") + (r.grid ? ", q grid " + gridWords(r.grid) : "") })), `The ${matSel ? matSel + " " : ""}runs${many ? " on the q grid " + gridName(gridSel) : ""}, one by one`) + `<div class="panel controls">${gridPick}<label class="field">Reference<select id="kref">${sources.map((x) => `<option ${x === refSource ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field">Solution<select id="kwhich"><option value="conv" ${which === "conv" ? "selected" : ""}>iterative (converged)</option><option value="rta" ${which === "rta" ? "selected" : ""}>relaxation time (RTA)</option></select></label>
-        <div class="runs"><span class="fine">Runs</span>${all.map((r) => `<label class="check"><input type="checkbox" data-run="${esc(r.id)}" ${off.has(r.id) ? "" : "checked"}> ${esc(r.name)}${saysHTML(r)}</label>`).join("")}</div></div>
-      ${group("The conductivity", "", linkFold() + fold("ka", "Thermal conductivity against temperature", K.sumA, withSide("ka", "kappa")) +
-        fold("kb", `Difference to ${refSource} with the same fit`, K.sumB, withSide("kb", "kappa")))}
+        <details class="runsfold" ${runsOpen ? "open" : ""}><summary>${all.filter((r) => !off.has(r.id)).length} of ${all.length} runs shown. Choose which</summary><div class="runs">${all.map((r) => `<label class="check"><input type="checkbox" data-run="${esc(r.id)}" ${off.has(r.id) ? "" : "checked"}> ${esc(r.name)}${saysHTML(r)}</label>`).join("")}</div></details>${gridNote}</div>
+      ${group("The conductivity" + onGrid, "", linkFold() + fold("ka", "Thermal conductivity against temperature", K.sumA, withSide("ka", "kappa")) +
+        fold("kb", `Difference to ${refSource} with the same fit and q grid`, K.sumB, withSide("kb", "kappa")))}
       ${group("Is the comparison fair?", "", fold("kc", "Settings of each run", K.sumC, `${K.unfair.map((t) => `<p class="callout">${esc(t)}</p>`).join("")}
-        <table class="grid"><thead><tr><th>Run</th><th>Forces from</th><th>Fit</th><th>q-mesh</th><th>Supercell</th><th>scalebroad</th><th>Non-analytic term</th></tr></thead><tbody>${all.map((r) => `<tr><td class="name">${esc(r.name)}${saysHTML(r)}</td><td>${esc(r.source)}</td><td>${esc(FIT[r.method])}</td><td class="num">${esc(r.control.ngrid || "")}</td><td class="num">${esc(r.control.scell || "")}</td><td class="num">${esc(r.control.scalebroad || "")}</td><td>${r.control.nonanalytic ? "on" : "off"}</td></tr>`).join("")}</tbody></table>`))}`;
+        <table class="grid"><thead><tr><th>Run</th><th>Forces from</th><th>Fit</th><th>q grid</th><th>Supercell</th><th>scalebroad</th><th>Non-analytic term</th></tr></thead><tbody>${all.map((r) => `<tr><td class="name">${esc(r.name)}${saysHTML(r)}</td><td>${esc(r.source)}</td><td>${esc(FIT[r.method])}</td><td class="num">${esc(gridWords(r.grid))}</td><td class="num">${esc(r.control.scell || "")}</td><td class="num">${esc(r.control.scalebroad || "")}</td><td>${r.control.nonanalytic ? "on" : "off"}</td></tr>`).join("")}</tbody></table>`))}`;
   }
   function kappaDraw() {
     if (!host.querySelector("#ka")) return;
     const K = kappaData();
     chart(host.querySelector("#ka"), { label: "Thermal conductivity against temperature", xlabel: "Temperature (K)", xunit: "K", ylabel: "κ in W/(m K), mean of xx, yy and zz, logarithmic axis", unit: "W/(m K)", log: true, empty: "The chosen runs have no file for this solution.", series: K.series, pick: "kappa", picked: sel.kappa });
-    chart(host.querySelector("#kb"), { label: "Difference to the reference", xlabel: "Temperature (K)", xunit: "K", ylabel: "Difference of κ to the reference with the same fit, in %", unit: "%", zero: true, series: K.diffs, empty: "Choose at least one run that is not the reference.", pick: "kappa", picked: sel.kappa });
+    chart(host.querySelector("#kb"), { label: "Difference to the reference", xlabel: "Temperature (K)", xunit: "K", ylabel: "Difference of κ to the reference with the same fit and q grid, in %", unit: "%", zero: true, series: K.diffs, empty: K.runs.some((r) => r.source !== refSource) ? K.unfair.join(" ") || K.sumB : "Choose at least one run that is not the reference.", pick: "kappa", picked: sel.kappa });
     host.querySelectorAll('[data-side="kappa"]').forEach((a) => { a.innerHTML = kappaSide(); });
   }
   function kappaSide() {
     const r = kRuns().find((x) => x.id === sel.kappa);
     if (!r) return `<p class="hint">Click a line, or a name above the graph, to see that run here.</p>`;
-    const pts = r[which] || [], ref = kRuns().find((x) => x.source === refSource && x.method === r.method);
+    const pts = r[which] || [], ref = refOf(r);
     const base = ref && ref !== r ? Object.fromEntries((ref[which] || []).map((p) => [p.T, p.k])) : null;
     const ends = pts.length > 1 ? [pts[0], pts[pts.length - 1]] : pts, by = launchedBy("kappa", r.id), pot = potOf(r.source);
-    return `<h4>${esc(r.name)}</h4>${piecesHTML(r)}<p class="brief">forces from ${esc(r.source)}${r.method ? ", " + esc(FIT[r.method]) : ""}</p>` +
+    return `<h4>${esc(r.name)}</h4>${piecesHTML(r)}<p class="brief">forces from ${esc(r.source)}${r.method ? ", " + esc(FIT[r.method]) : ""}${r.grid ? ", q grid " + esc(gridWords(r.grid)) : ""}</p>` +
       facts(ends.map((p) => [`κ at ${fmt(p.T, 0)} K`, `${fmt(p.k)} W/(m K)` + (base && base[p.T] ? ` (${pct(100 * (p.k - base[p.T]) / base[p.T])} % from ${refSource})` : "")])
         .concat([["Its potential", pot && val(pot) != null ? `${fmt(val(pot))} % held-out force error` : ""], ["Launched", by ? `${day(by.started)}, from Command Room` : ""]])) + aboutHTML(r.about, true) +
       `<p>${pot ? `<button class="plain" data-topot="${esc(pot.name)}">See its potential</button> ` : ""}<button class="link" data-act="open" data-what="kappa" data-id="${esc(r.id)}">Open its folder</button> ${clear("kappa")}</p>`;
@@ -282,7 +304,7 @@ window.CRResults = (function () {
     const groups = elements();
     if (elSel == null || !groups.some((g) => g.el === elSel)) elSel = DATA.potentials.slice().sort((a, b) => (b.modified || 0) - (a.modified || 0))[0].element || "";
     const tiles = `<div class="places">${groups.map((g) => { const b = byVal(g.runs).find((r) => val(r) != null);
-      return `<button class="place" data-pel="${esc(g.el)}" aria-pressed="${g.el === elSel}"><b>${esc(g.el || "Element not known")}${newTag("p:" + g.el)}<em>${g.runs.length}</em></b><span>${g.runs.length === 1 ? "run" : "runs"}${b ? `, best ${fmt(val(b))} % held out${metric === "wo" && b.test_wo != null ? " (without the hardest)" : ""}` : ", none with held-out structures"}</span></button>`; }).join("")}</div>
+      return `<button class="place" data-pel="${esc(g.el)}" aria-pressed="${g.el === elSel}"><b>${esc(g.el || "Element not known")}${newTag("p:" + g.el)}</b><span>${g.runs.length} ${g.runs.length === 1 ? "run" : "runs"}${b ? `, best ${fmt(val(b))} % held out${metric === "wo" && b.test_wo != null ? " (without the hardest)" : ""}` : ", none with held-out structures"}</span></button>`; }).join("")}</div>
       ${elSel === "" ? `<p class="empty">These runs do not say which element they are for. Name it in the local settings (results, elements) by split, run name or data set, or write an "element" field into the run file.</p>` : ""}`;
     const runs = byVal(elRuns()), of = elSel ? elSel + " " : "", wo = metric === "wo" && canWo(runs);
     const held = runs.filter((r) => val(r) != null), best = held[0], shown = showAll ? runs : runs.slice(0, 25);
@@ -302,7 +324,7 @@ window.CRResults = (function () {
       const sumSets = h != null && t != null ? `${fmt(h)} % on held-out structures against ${fmt(t)} % in training: ${h > 1.5 * t ? "a clear gap, the model fits its own data better than new data" : "close together, no sign of overfitting"}.` : t != null ? `${fmt(t)} % in training. No structure was held out, so this is not an honest accuracy.` : "This run kept no table per structure.";
       const sumSize = rows.length ? `Between ${fmt(Math.min(...rows.map((r) => r.pct)))} % and ${fmt(Math.max(...rows.map((r) => r.pct)))} % over ${rows.length} structures. The largest error is on ${worst.set} ${worst.structure}.` : "This run kept no table per structure.";
       const role = (r) => r.role === "test" ? "held out" : r.role === "unseen" ? "never used" : "training";
-      one = fold("pcurve", "Force error during training", sumCurve, `<div class="cbox" id="pcurve"></div>`) +
+      one = studyFold(RUN) + fold("pcurve", "Force error during training", sumCurve, `<div class="cbox" id="pcurve"></div>`) +
         fold("psets", "Error of each data set", sumSets, `<div class="cbox" id="psets"></div>`) +
         fold("psize", "Error against the size of the forces", sumSize, withSide("psize", "struct")) +
         fold("prows", "Every structure, as a table", `${RUN.rows.length} structures with their DFT force, force error and energy error.`, `<table class="grid"><thead><tr><th>Data set</th><th>Structure</th><th>Seen in</th><th>DFT force RMS (meV/Å)</th><th>Force error (meV/Å)</th><th>(%)</th><th>Energy error (meV/atom)</th></tr></thead><tbody>
@@ -310,7 +332,7 @@ window.CRResults = (function () {
     } else if (runSel) one = `<p class="empty">Reading ${esc(runSel)}</p>`;
     const woCols = canWo(runs), stCol = runs.some((r) => r.stress != null);
     return tiles + explainBox("potential", runs, `The ${of}models, one by one`) + `<div id="psel">${selectionBar(runs)}</div>` + group(`Comparing the ${of}runs`, "Force error on structures the model did not see, as % of the DFT force RMS of those structures. Quote this one, not the training error." + switcher,
-        fold("prank", "Which runs are best", sumRank, withSide("prank", "model")) +
+        compareFold(runs) + fold("prank", "Which runs are best", sumRank, withSide("prank", "model")) +
         fold("ptime", "What the accuracy costs in training time", sumTime, withSide("ptime", "model")) +
         fold("pall", "All runs, as a table", `${runs.length} runs, ${held.length} of them with held-out structures.`, `<table class="grid"><thead><tr><th>Select</th><th>Run</th><th>Held-out (%)</th>${woCols ? "<th>Without the hardest (%)</th><th>Hardest held-out structure (%)</th>" : ""}<th>Training (%)</th>${stCol ? "<th>Stress error (GPa)</th>" : ""}<th>Split</th><th>Time (s)</th></tr></thead><tbody>
           ${shown.map((r) => `<tr><td><input type="checkbox" data-choose="${esc(r.name)}" ${chosen.has(r.name) ? "checked" : ""} aria-label="Select ${esc(r.name)}"></td><td><button class="link" data-prun="${esc(r.name)}" aria-current="${r.name === runSel}">${esc(r.name)}</button>${saysHTML(r)}</td><td class="num">${r.test == null ? "none held out" : fmt(r.test)}</td>${woCols ? `<td class="num">${fmt(r.test_wo)}</td><td class="num">${r.hardest ? `${esc(r.hardest.structure)}: ${fmt(r.hardest.pct)}` : ""}</td>` : ""}<td class="num">${fmt(r.train)}</td>${stCol ? `<td class="num">${fmt(r.stress)}</td>` : ""}<td class="num">${esc(r.split || "")}</td><td class="num">${r.seconds == null ? "" : Math.round(r.seconds)}</td></tr>`).join("")}
@@ -343,15 +365,87 @@ window.CRResults = (function () {
   function modelSide() {
     const runs = byVal(elRuns()), r = runs.find((x) => x.name === sel.model);
     if (!r) return `<p class="hint">Click a bar or a point to see that model here.</p>`;
-    const held = runs.filter((x) => val(x) != null), place = held.indexOf(r), kr = DATA.kappa.filter((k) => potOf(k.source) === r);
+    const held = runs.filter((x) => val(x) != null), place = held.indexOf(r), kr = DATA.kappa.filter((k) => potOf(k.source) === r).sort((a, b) => gridPts(b.grid) - gridPts(a.grid) || (a.name < b.name ? -1 : 1));
     const near = (k) => (k.conv || []).reduce((a, b) => !a || Math.abs(b.T - 300) < Math.abs(a.T - 300) ? b : a, null);
-    const kfacts = kr.filter(near).map((k) => [`κ at ${fmt(near(k).T, 0)} K, ${FIT[k.method] || "ShengBTE"}`, `${fmt(near(k).k)} W/(m K)`]);
+    const kfacts = kr.filter(near).map((k) => { const p = near(k), ref = refOf(k, "DFT"), b = ref ? (ref.conv || []).find((q) => q.T === p.T) : null;
+      return [`κ at ${fmt(p.T, 0)} K, ${FIT[k.method] || "ShengBTE"}${k.grid ? ", q grid " + gridWords(k.grid) : ""}`, `${fmt(p.k)} W/(m K)` + (b && b.k ? ` (${pct(100 * (p.k - b.k) / b.k)} % from DFT with the same fit and q grid)` : "")]; });
     return `<h4>${esc(r.name)}</h4>${piecesHTML(r)}${r.brief ? `<p class="brief">${esc(r.brief)}</p>` : ""}` +
       facts([["Held-out error", r.test == null ? "none held out" : fmt(r.test) + " %"], ["Without the hardest", r.test_wo == null ? "" : fmt(r.test_wo) + " %"],
         ["Hardest held-out", r.hardest ? `${r.hardest.structure}, ${fmt(r.hardest.pct)} %` : ""], ["Training error", r.train == null ? "" : fmt(r.train) + " %"],
         ["Stress error", r.stress == null ? "" : fmt(r.stress) + " GPa on the held-out structures"], ["Held-out structures", r.common_test ? "the same for every model of this family" : ""],
         ["Training time", r.seconds == null ? "" : Math.round(r.seconds) + " s"], ["Place", place < 0 ? "" : `${place + 1} of ${held.length}`]].concat(kfacts)) +
-      aboutHTML(r.about, true) + `<p>${kr.length ? `<button class="plain" data-tokappa="${esc(kr[0].id)}">See its conductivity</button> ` : ""}<button class="solid" data-choosebtn="${esc(r.name)}">${chosen.has(r.name) ? "Remove from the selection" : "Add to the selection"}</button> <button class="plain" data-prun="${esc(r.name)}">See the graphs of this run</button> <button class="link" data-act="open" data-what="potential" data-id="${esc(r.name)}">Open its folder</button> ${clear("model")}</p>`;
+      aboutHTML(r.about, true) + `<p>${r.study ? `<button class="plain" data-prun="${esc(r.name)}">See its study</button> ` : ""}${kr.length ? `<button class="plain" data-tokappa="${esc(kr[0].id)}">See its conductivity</button> ` : ""}<button class="solid" data-choosebtn="${esc(r.name)}">${chosen.has(r.name) ? "Remove from the selection" : "Add to the selection"}</button> <button class="plain" data-prun="${esc(r.name)}">See the graphs of this run</button> <button class="link" data-act="open" data-what="potential" data-id="${esc(r.name)}">Open its folder</button> ${clear("model")}</p>`;
+  }
+  const STUDY_SRC = { MDNPT: "MD (NPT)", ELASTIC_2ND: "Elastic 2nd order", ELASTIC_3RD: "Elastic 3rd order", all: "All" };
+  const STUDY_FIG = { parity: "Forces, energies and stress against DFT; force error against MD temperature",
+    variability: "How much the error varies with MD temperature: every snapshot (points), mean and ± standard deviation (line and band) of the force, energy and stress error", elastic_2nd: "Second-order elastic set: stress against strain, DFT (points) and model (lines)",
+    elastic_3rd: "Third-order elastic set: stress against strain", eos: "Equation of state of the hydrostatic set" };
+  const pctDiff = (m, d) => (m == null || d == null || Math.abs(d) < 1) ? "" : (m - d >= 0 ? "+" : "") + fmt(100 * (m - d) / Math.abs(d)) + " %";
+  function studyFold(run) {
+    const st = run.study; if (!st) return "";
+    const by = (k) => st.elastic.find((c) => c.name === k), soec = ["C11", "C12", "C44"].map(by).filter(Boolean);
+    const worst = soec.length ? Math.max(...soec.map((c) => Math.abs(100 * (c.model - c.dft) / c.dft))) : null;
+    const e = st.eos, all = st.held.all;
+    const sum = [all ? `${fmt(all.F_meV_A)} meV/Å (${fmt(all.rel_pct)} %) force error on the held-out fifth of every source.` : "",
+      worst != null ? `C11, C12 and C44 within ${fmt(worst)} % of DFT.` : "",
+      e.dft && e.model ? `Bulk modulus ${fmt(e.model.B0_GPa, 0)} GPa against ${fmt(e.dft.B0_GPa, 0)} GPa, lattice constant ${fmt(e.model.a0_A, 4)} Å` +
+        (e.dft_E ? `; DFT gives ${fmt(e.dft_E.a0_A, 4)} Å from its energies and ${fmt(e.dft.a0_A, 4)} Å from its stresses, which carry a Pulay error of ${fmt(st.pulay)} GPa.` : ` against ${fmt(e.dft.a0_A, 4)} Å.`) : ""].join(" ");
+    const heldT = `<table class="grid"><thead><tr><th>Held-out fifth</th><th>Structures</th><th>Force error (meV/Å)</th><th>(%)</th><th>Energy error (meV/atom)</th><th>Stress error (GPa)</th></tr></thead><tbody>${Object.entries(st.held).map(([k, v]) =>
+      `<tr><td>${esc(STUDY_SRC[k] || k)}${st.trained_on.includes(k) ? "" : k === "all" ? "" : " <span class=\"fine\">(never trained on)</span>"}</td><td class="num">${v.n}</td><td class="num">${fmt(v.F_meV_A)}</td><td class="num">${fmt(v.rel_pct)}</td><td class="num">${fmt(v.E_rmse_meV_atom)}</td><td class="num">${fmt(v.S_GPa)}</td></tr>`).join("")}</tbody></table>`;
+    const pm = (v, err) => v == null ? "" : fmt(v, 1) + (err != null ? ` ± ${fmt(err, 1)}` : "");
+    const elT = st.elastic.length ? `<p class="fine">Fitted the same way to the DFT stresses and to the model stresses of the same ${st.structures} strained structures (reference a = ${fmt(st.reference_a, 4)} Å). Pressure-like offset at the reference cell: DFT ${fmt(st.p0[0])} GPa, model ${fmt(st.p0[1])} GPa.</p>
+      <table class="grid"><thead><tr><th>Constant</th><th>DFT (GPa)</th><th>Model (GPa)</th><th>Difference</th></tr></thead><tbody>${st.elastic.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${pm(c.dft, c.dft_err)}</td><td class="num">${pm(c.model, c.model_err)}</td><td class="num">${pctDiff(c.model, c.dft)}</td></tr>`).join("")}</tbody></table>` : "";
+    const eosT = e.dft && e.model ? `<table class="grid"><thead><tr><th>Equation of state</th><th>a0 (Å)</th><th>B0 (GPa)</th><th>B0'</th></tr></thead><tbody>${[["DFT, from its stresses", e.dft], ["DFT, from its energies", e.dft_E], ["Model", e.model]].filter(([, v]) => v).map(([n, v]) => `<tr><td>${n}</td><td class="num">${fmt(v.a0_A, 4)}</td><td class="num">${fmt(v.B0_GPa, 1)}</td><td class="num">${fmt(v.B0p, 2)}</td></tr>`).join("")}</tbody></table>` : "";
+    const figs = st.figures.map((f) => `<figure style="margin:12px 0"><img src="/api/study/figure?name=${encodeURIComponent(run.name)}&fig=${f}" alt="${esc(STUDY_FIG[f] || f)}" style="max-width:100%;height:auto"><figcaption class="fine">${esc(STUDY_FIG[f] || f)}</figcaption></figure>`).join("");
+    const btns = `<p>${st.pdf ? `<button class="plain" data-act="open" data-what="study" data-id="${esc(run.name)}">Open the PDF</button> ` : ""}<button class="link" data-act="open" data-what="studyfolder" data-id="${esc(run.name)}">Open its folder</button> <span class="fine">Made ${esc(st.made || "")}</span></p>`;
+    const v = st.variability, va = v && v.held && v.held.all, bt = (v && v.by_temp) || [], ms = (b, k, d = 2) => b && b[k] ? `${fmt(b[k].mean, d)} ± ${fmt(b[k].std, d)}` : "";
+    const varSum = va && bt.length ? ` Between held-out structures the force error is ${fmt(va.rel.mean)} ± ${fmt(va.rel.std)} % (worst ${fmt(va.worst.rel)} %); from ${fmt(bt[0].T, 0)} to ${fmt(bt[bt.length - 1].T, 0)} K it goes from ${fmt(v.trend_rel.first)} to ${fmt(v.trend_rel.last)} %.` : "";
+    const varT = va ? `<h4>How much the error varies</h4><table class="grid"><thead><tr><th>Held-out fifth</th><th>Structures</th><th>Force error (%)</th><th>Median (%)</th><th>90 % below (%)</th><th>Worst (%)</th><th>Energy error (meV/atom)</th><th>Stress error (GPa)</th></tr></thead><tbody>${Object.entries(v.held).filter(([, b]) => b).map(([k, b]) =>
+      `<tr><td>${esc(STUDY_SRC[k] || k)}</td><td class="num">${b.rel.n}</td><td class="num">${ms(b, "rel")}</td><td class="num">${fmt(b.rel.p50)}</td><td class="num">${fmt(b.rel.p90)}</td><td class="num">${fmt(b.worst.rel)}</td><td class="num">${ms(b, "dE")}</td><td class="num">${ms(b, "S", 3)}</td></tr>`).join("")}</tbody></table>
+      <table class="grid"><thead><tr><th>MD temperature (K)</th><th>DFT force RMS (meV/Å)</th><th>Force error (meV/Å)</th><th>Force error (%)</th><th>Worst (%)</th><th>Energy error (meV/atom)</th><th>Stress error (GPa)</th></tr></thead><tbody>${bt.map((b) =>
+      `<tr><td class="num">${fmt(b.T, 0)}</td><td class="num">${ms(b, "frms", 0)}</td><td class="num">${ms(b, "F")}</td><td class="num">${ms(b, "rel")}</td><td class="num">${fmt(b.rel.max)}</td><td class="num">${ms(b, "dE")}</td><td class="num">${ms(b, "S", 3)}</td></tr>`).join("")}</tbody></table>
+      <p class="fine">Mean ± standard deviation over the structures; at each temperature all its MD snapshots. Energy error signed (model - DFT).</p>` : "";
+    return fold("pstudy", "Study against DFT", sum + varSum, heldT + varT + elT + eosT + btns + figs);
+  }
+  const CMP_FIG = { accuracy: "Errors on the held-out fifth of every data set: forces, energies, stress",
+    variability: "How much the error varies with MD temperature: mean (line) and ± standard deviation (band) of each potential's force, energy and stress error", elastic: "Elastic constants against DFT: second order (a), third order (b)",
+    eos: "Equation of state: model pressure minus DFT pressure (a), lattice constant and bulk modulus (b)", kappa: "Thermal conductivity at 300 K (a) and phonon frequencies against DFT (b)",
+    modes: "Group velocity (top) and three-phonon scattering rate at 300 K (bottom) of every phonon mode against DFT, like hipipe compare: DFT on x, the potential on y, one panel per potential (full hipipe figures in _compare/vs_dft)",
+    checks: "How sure the ShengBTE thermal conductivity is: κ against the q grid for three values of scalebroad, DFT and the L potential (a); κ from force-constant fits with one structure left out, with the jackknife error (b)",
+    md: "Thermal conductivity at 300 K from MD (GPUMD): Green-Kubo running conductivity (a), NEMD temperature profiles (b) and 1/κ against 1/length (c), with ShengBTE of the same potential and of DFT",
+    jobs: "How many DFT jobs are needed: the same recipe trained on fewer of the 307 jobs, held-out errors (a), elastic constants (b), stress and κ (c) against the number of jobs",
+    growth: "How the error grows: every structure (all 384 VASP jobs) as one point, its largest DFT force, largest stress component and energy against each potential's error on it; filled = trained on, open = never seen in training, ring = largest error never seen (numbers in structures.csv)", timing: "Training time of each potential: cost per structure and hours, as run and with the faster code" };
+  const CMP_SETS = { MDNPT: "MD", ELASTIC_2ND: "elastic 2nd", ELASTIC_3RD: "elastic 3rd" };
+  function compareFold(runs) {
+    const c = (DATA.compare || []).find((x) => x.models.some((m) => runs.some((r) => r.name === m.name))); if (!c) return "";
+    const M = c.models, d = c.dft || {}, k0 = d.kappa && d.kappa.iter, rk = (c.ranking && c.ranking.ranks) || {}, con = c.conclusions || {};
+    const pc = (v) => v == null ? "" : ` <span class="fine">(${v >= 0 ? "+" : ""}${fmt(v)} %)</span>`;
+    const ex = d.experiment, ee = (ex && ex.elastic) || {}, er = (ex && ex.elastic_err) || {};
+    const xv = (k, dig) => ee[k] == null ? "" : fmt(ee[k], dig) + (er[k] != null ? ` ± ${fmt(er[k], 0)}` : "");
+    const el = (k, dig = 1) => [k === "G_V" ? "G, Voigt (GPa)" : k + " (GPa)", fmt(d.elastic && d.elastic[k], dig), xv(k, dig), ...M.map((m) => m.elastic[k] ? fmt(m.elastic[k].model, dig) + pc(m.elastic[k].pct) : "")];
+    const kap = (f) => [`κ at 300 K, ${f === "ls" ? "least squares" : "RFE"} (W/(m K))`, f === "ls" && k0 ? fmt(k0) : "", "", ...M.map((m) => m.kappa[f] ? fmt(m.kappa[f].iter) + pc(m.kappa[f].pct) : "not sent")];
+    const rows = [["Trained on", "", "", ...M.map((m) => m.trained_on.map((s) => CMP_SETS[s] || s).join(" + ") + `, ${m.n_train}` + (m.stress_weight ? `, stress ${m.stress_weight}` : "") + (m.pulay_GPa ? `, Pulay ${m.pulay_GPa} GPa` : ""))],
+      ["Force error, held-out fifth (%)", "", "", ...M.map((m) => fmt(m.held.all.rel_pct))], ["Force error (meV/Å)", "", "", ...M.map((m) => fmt(m.held.all.F_meV_A))],
+      ["Energy error (meV/atom)", "", "", ...M.map((m) => fmt(m.held.all.E_meV_atom))], ["Stress error (GPa)", "", "", ...M.map((m) => fmt(m.held.all.S_GPa, 3))],
+      ["Force error spread between structures, std (%)", "", "", ...M.map((m) => m.var ? fmt(m.var.rel_std) : "")], ["Worst held-out structure (%)", "", "", ...M.map((m) => m.var ? fmt(m.var.worst.rel) : "")],
+      ["Force error, lowest → highest MD temperature (%)", "", "", ...M.map((m) => m.var ? `${fmt(m.var.trend_rel.first)} → ${fmt(m.var.trend_rel.last)}` : "")],
+      ["Energy error drift with temperature (meV/atom)", "", "", ...M.map((m) => m.var ? `${fmt(m.var.trend_dE.first)} → ${fmt(m.var.trend_dE.last)}` : "")],
+      ...["C11", "C12", "C44", "B"].map((k) => el(k)), ...["C111", "C112", "C123", "C144", "C155", "C456"].map((k) => el(k, 0)),
+      ["Third order, mean |difference| (%)", "", "", ...M.map((m) => fmt(m.toec_mean_pct, 0))],
+      ["a0 (Å), DFT from its energies", fmt(d.a0_energy_A, 4), "", ...M.map((m) => fmt(m.eos.a0_A, 4))], ["B0 (GPa), DFT from its energies", fmt(d.B0_energy_GPa, 1), "", ...M.map((m) => fmt(m.eos.B0_GPa, 1))],
+      kap("ls"), kap("rfe"), ["Phonon frequencies, RMS from DFT (THz)", "", "", ...M.map((m) => m.phonons.ls ? fmt(m.phonons.ls.rms_THz, 3) : "")],
+      ["Group velocity against DFT, RMSE (km/s)", "", "", ...M.map((m) => m.vs_dft && m.vs_dft.v ? fmt(m.vs_dft.v.rmse, 3) + ` <span class="fine">(${fmt(m.vs_dft.v.rel_pct, 1)} %)</span>` : "")],
+      ["Scattering rate against DFT, RMSE (1/ps)", "", "", ...M.map((m) => m.vs_dft && m.vs_dft.w ? fmt(m.vs_dft.w.rmse, 3) + ` <span class="fine">(${fmt(m.vs_dft.w.rel_pct, 1)} %)</span>` : "")],
+      ["κ change from rates alone / from velocities alone (%)", "", "", ...M.map((m) => m.vs_dft && m.vs_dft.w ? `${fmt(m.vs_dft.kappa_r_pct, 1)} / ${fmt(m.vs_dft.kappa_v_pct, 1)}` : "")],
+      ["κ from MD at 300 K, Green-Kubo / NEMD with no size limit (W/(m K))", "", "", ...M.map((m) => m.md && m.md.gk ? `${fmt(m.md.gk, 1)}${m.md.gk_se ? " ± " + fmt(m.md.gk_se, 1) : ""} / ${m.md.nemd_inf ? fmt(m.md.nemd_inf, 1) : "-"}` : "")],
+      ["Mean rank (1 = closest to DFT)", "", "", ...M.map((m) => rk[m.name] ? fmt(rk[m.name].mean, 1) : "")]];
+    const cells = (r) => ex ? r.slice(1) : [r[1], ...r.slice(3)], plain = ex ? 2 : 1;
+    const tab = `<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Quantity</th><th>DFT</th>${ex ? `<th>Experiment (${esc(ex.short || "")})</th>` : ""}${M.map((m) => `<th class="mono">${esc(m.name)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td>${cells(r).map((v, i) => `<td class="num">${i < plain || r[0] === "Trained on" ? esc(v) : v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${ex ? `<p class="fine">Experiment: ${esc(ex.source || "")}; ${esc(ex.method || "")}. Percentages compare each potential with DFT.</p>` : ""}`;
+    const said = ["forces", "stress", ...Object.keys(con).filter((x) => x.startsWith("strained_")), "variability", "soec", "toec", "experiment", "eos", "kappa", "phonons", "kappa_note", "vs_v", "vs_w", "vs_kappa", "checks", "checks_fit", "md", "md_note", "jobs", "pending"].filter((x) => con[x]);
+    const figs = c.figures.map((f) => `<figure style="margin:12px 0"><img src="/api/study/comparefigure?id=${encodeURIComponent(c.id)}&fig=${f}" alt="${esc(CMP_FIG[f] || f)}" style="max-width:100%;height:auto"><figcaption class="fine">${esc(CMP_FIG[f] || f)}</figcaption></figure>`).join("");
+    const btns = `<p>${c.pdf ? `<button class="plain" data-act="open" data-what="compare" data-id="${esc(c.id)}">Open the PDF</button> ` : ""}<button class="link" data-act="open" data-what="comparefolder" data-id="${esc(c.id)}">Open its folder</button> <span class="fine">Made ${esc(c.made || "")}</span></p>`;
+    const sum = `${con.best_short || ""}. ${M.length} studied potentials side by side against DFT${k0 ? `; thermal conductivity of DFT ${fmt(k0)} W/(m K)` : ""}.`;
+    return fold("pcompare", "Studies against DFT, side by side", sum, `<ul>${said.map((x) => `<li>${esc(con[x])}</li>`).join("")}</ul>` + tab + btns + figs);
   }
   function structSide() {
     const r = RUN && RUN.rows.find((x) => `${x.set} ${x.structure}` === sel.struct);
@@ -369,7 +463,7 @@ window.CRResults = (function () {
     const mats = sections(all, "material");
     if (vMat == null || !mats.some((g) => g.id === vMat)) vMat = all.slice().sort((a, b) => (b.modified || 0) - (a.modified || 0))[0].material || "";
     const tiles = `<div class="places">${mats.map((g) => { const n = g.runs.reduce((a, x) => a + x.jobs.length, 0);
-      return `<button class="place" data-vmat="${esc(g.id)}" aria-pressed="${g.id === vMat}"><b>${esc(g.id || "Material not known")}${newTag("v:" + g.id)}<em>${g.runs.length}</em></b><span>${g.runs.length === 1 ? "set" : "sets"}, ${n} calculations</span></button>`; }).join("")}</div>`;
+      return `<button class="place" data-vmat="${esc(g.id)}" aria-pressed="${g.id === vMat}"><b>${esc(g.id || "Material not known")}${newTag("v:" + g.id)}</b><span>${g.runs.length} ${g.runs.length === 1 ? "set" : "sets"}, ${n} calculations</span></button>`; }).join("")}</div>`;
     const words = explain ? `<section class="panel explain"><h3>Words used here</h3><dl class="words">${WORDS.vasp.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>` : "";
     return tiles + words + vSets().map((x, i) => {
       const J = vRead(x), e = J.map((j) => j.per_atom).filter((v) => v != null), f = J.filter((j) => j.fmax != null), r = J.map((j) => j.frms).filter((v) => v != null);
@@ -411,7 +505,7 @@ window.CRResults = (function () {
   function applyFocus() {
     if (!want || !DATA) return;
     const { kind, key } = want; want = null;
-    if (kind === "kappa") { tab = "kappa"; const r = DATA.kappa.find((x) => x.id === key); if (r) { matSel = r.material || ""; off.delete(r.id); } sel.kappa = key; open.add("ka"); open.add("kl"); }
+    if (kind === "kappa") { tab = "kappa"; const r = DATA.kappa.find((x) => x.id === key); if (r) { matSel = r.material || ""; gridSel = r.grid || ""; off.delete(r.id); } sel.kappa = key; open.add("ka"); open.add("kl"); }
     else if (kind === "potential") { tab = "potential"; const r = DATA.potentials.find((x) => x.name === key); if (r) elSel = r.element || ""; sel.model = key; open.add("prank"); }
     else if (kind === "vasp") { tab = "vasp"; const x = (DATA.vasp || []).find((v) => v.id === key); if (x) { vMat = x.material || ""; const i = vSets().indexOf(x); open.add("vf" + i); open.add("vt" + i); } }
   }
@@ -445,6 +539,8 @@ window.CRResults = (function () {
         const pk = e.target.closest("[data-pick]"), up = e.target.closest("[data-unpick]");
         const cb = e.target.closest("[data-choosebtn]"), uc = e.target.closest("[data-unchoose]"), st = e.target.closest("[data-sendto]");
         const ks = e.target.closest("[data-kshow]"), tp = e.target.closest("[data-topot]"), tk = e.target.closest("[data-tokappa]"), vm = e.target.closest("[data-vmat]");
+        const kg = e.target.closest("[data-kgrid]");
+        if (kg) { gridSel = kg.dataset.kgrid; sel.kappa = null; paint(); return; }
         if (ks) { sel.kappa = ks.dataset.kshow; off.delete(sel.kappa); open.add("ka"); paint(); const box = host.querySelector("#ka"); if (box) box.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
         if (tp) { focus("potential", tp.dataset.topot); paint(); return; }
         if (tk) { focus("kappa", tk.dataset.tokappa); paint(); return; }
@@ -463,7 +559,7 @@ window.CRResults = (function () {
           sec.classList.toggle("open", on); sec.querySelector(".foldbody").hidden = !on; f.textContent = on ? "Close" : "Open"; f.setAttribute("aria-expanded", on); }
         else if (t) { tab = t.dataset.rtab; paint(); }
         else if (pe) { elSel = pe.dataset.pel; fresh.delete("p:" + elSel); runSel = null; RUN = null; showAll = false; allModels = false; sel.model = null; sel.struct = null; paint(); }
-        else if (km) { matSel = km.dataset.kmat; fresh.delete("k:" + matSel); sel.kappa = null; paint(); }
+        else if (km) { matSel = km.dataset.kmat; gridSel = null; fresh.delete("k:" + matSel); sel.kappa = null; paint(); }
         else if (p) pickRun(p.dataset.prun);
         else if (e.target.id === "pall") { showAll = !showAll; paint(); }
       });
