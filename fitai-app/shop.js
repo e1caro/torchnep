@@ -11,7 +11,6 @@ const coinTag = () => `<span class="coins">${gi('coin', 'cn')} ${G.coins}</span>
 // ---------- coin shop: boosts and chests ----------
 const BOOSTS = [
   { id: 'x-boost', name: 'XP booster', desc: 'Double XP from workouts for 24 hours', cost: 150, ico: 'upgrade', act: () => { G.boostUntil = Math.max(Date.now(), G.boostUntil || 0) + 864e5; } },
-  { id: 'x-spin', name: 'Extra spin', desc: 'One more turn of the daily wheel', cost: 60, ico: 'slot', act: () => { G.extraSpins = (G.extraSpins || 0) + 1; } },
   { id: 'x-wood', name: 'Wooden chest', desc: 'Coins or a small look', cost: 100, ico: 'crate', act: () => G.chests.push('wood') },
   { id: 'x-silver', name: 'Silver chest', desc: 'Better odds of a new look', cost: 250, ico: 'chest-silver', act: () => G.chests.push('silver') },
   { id: 'x-gold', name: 'Golden chest', desc: 'The best odds of a rare look', cost: 600, ico: 'chest-gold', act: () => G.chests.push('gold') },
@@ -110,9 +109,9 @@ let SHOP_TAB = (() => { try { return JSON.parse(localStorage.getItem('fc.shoptab
 window.shopTab = t => { SHOP_TAB = t; try { localStorage.setItem('fc.shoptab', JSON.stringify(t)); } catch { /* storage blocked */ } route(); };
 const RARITY = [[900, 'legendary', 'Legendary'], [400, 'epic', 'Epic'], [150, 'rare', 'Rare'], [0, 'common', 'Common']];
 const rarityOf = i => RARITY.find(([min]) => i.cost >= min);
-const SHOP_TABS = [['avatar', 'user'], ['frame', 'frame'], ['banner', 'banner'], ['theme', 'palette'], ['panel', 'frame'], ['skin', 'temple'], ['boost', 'upgrade']];
+const SHOP_TABS = [['avatar', 'user'], ['frame', 'frame'], ['banner', 'banner'], ['theme', 'palette'], ['panel', 'frame'], ['boost', 'upgrade']]; // interfaces are free now (Hero > Interface), so the shop has no tab for them
 function shopView() {
-  const by = t => ITEMS.filter(i => i.type === t && i.cost > 0).sort((a, b) => a.cost - b.cost);
+  const by = t => ITEMS.filter(i => i.type === t && i.cost > 0 && !i.retired).sort((a, b) => a.cost - b.cost);
   const hrs = Math.ceil(((G.boostUntil || 0) - Date.now()) / 36e5), left = new Date().setHours(24, 0, 0, 0) - Date.now();
   const tab = SHOP_TABS.some(([t]) => t === SHOP_TAB) ? SHOP_TAB : 'avatar';
   const ds = deals();
@@ -131,7 +130,7 @@ function shopView() {
 // ---------- Badges ----------
 function badgesView() {
   return `${rwSeg('badges')}<h2 class="sec">Badges · ${G.ach.length}/${ACH.length}</h2>
-  ${ACH.filter(a => MEALS_ON || a.id !== 'perf' || G.ach.includes(a.id)).map(a => { const got = G.ach.includes(a.id); return `<div class="card row ${got ? '' : 'locked'}"><div class="avbig sm">${got ? gi(a.i, 'hero') : gi('lock')}</div><div class="grow"><b>${a.n}</b><div class="mut">${a.d}${a.t ? ` · title: ${a.t}` : ''}</div></div></div>`; }).join('')}`;
+  ${ACH.map(a => { const got = G.ach.includes(a.id); return `<div class="card row ${got ? '' : 'locked'}"><div class="avbig sm">${got ? gi(a.i, 'hero') : gi('lock')}</div><div class="grow"><b>${a.n}</b><div class="mut">${a.d}${a.t ? ` · title: ${a.t}` : ''}</div></div></div>`; }).join('')}`;
 }
 
 function rewards(sub) {
@@ -155,7 +154,7 @@ const COS = [
 ];
 function looksView(t) {
   const c = COS.find(x => x[0] === t); if (!c) { location.hash = '#/profile'; return; }
-  const [, name, wide, prev] = c, mine = ITEMS.filter(i => i.type === t && has(i)).sort((x, y) => x.cost - y.cost || (x.lv || 0) - (y.lv || 0)), more = ITEMS.filter(i => i.type === t && !has(i) && !i.event).length;
+  const [, name, wide, prev] = c, mine = ITEMS.filter(i => i.type === t && has(i)).sort((x, y) => x.cost - y.cost || (x.lv || 0) - (y.lv || 0)), more = ITEMS.filter(i => i.type === t && !has(i) && !i.event && !i.retired).length;
   view.innerHTML = `<button class="btn sm ghost back" onclick="location.hash='#/profile'">${ic('back', 18)} Back</button><h1>${name}</h1>
   <div class="mut">${mine.length} owned · tap one to use it</div>${t === 'theme' ? themeNote() : ''}
   <div class="pgrid ${wide}">${mine.map(i => `<button class="pick ${equipped(i) ? 'on' : ''}" onclick="equip('${i.id}')" aria-label="${esc(i.name)}">${prev(i)}<small>${esc(i.name.replace(/ panels$| banner$/, ''))}</small></button>`).join('')}</div>

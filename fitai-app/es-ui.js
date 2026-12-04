@@ -367,3 +367,13 @@ i18nAdd({
   'Three heavy lifts, {n} × {n}, three-minute rests. Quadruple-ish XP.': 'Tres levantamientos pesados, {n} × {n}, descansos de tres minutos. Casi el cuádruple de XP.',
   'Five exercises for legs and back, {n} × {n}. The mountain does not move; you do.': 'Cinco ejercicios de pierna y espalda, {n} × {n}. La montaña no se mueve; tú sí.',
   'Eight exercises, every major muscle, {n} × {n}. The last trial. Five times the XP.': 'Ocho ejercicios, todos los músculos principales, {n} × {n}. La última prueba. Cinco veces la XP.' });
+
+// the first minute (welcome, world picker, first workout)
+i18nAdd({ 'Train in real life. Level up here.': 'Entrena en la vida real. Sube de nivel aquí.', 'Every set counts': 'Cada serie cuenta',
+  'Sets, workouts and records give you XP and levels.': 'Las series, los entrenamientos y los récords te dan XP y niveles.',
+  'Something to chase every day': 'Algo que perseguir cada día', 'Daily quests, a weekly boss and chests to open.': 'Misiones diarias, un jefe semanal y cofres por abrir.',
+  'A plan made for you': 'Un plan hecho para ti', 'Built from your body, your goal, your time and your equipment.': 'Hecho con tu cuerpo, tu objetivo, tu tiempo y tu material.',
+  Start: 'Empezar', 'Choose your look': 'Elige tu estilo', 'Tap to try them. You can change it any time.': 'Toca para probarlos. Puedes cambiarlo cuando quieras.',
+  Paper: 'Papel', Carbon: 'Carbono', Clay: 'Arcilla',
+  'Your first workout': 'Tu primer entrenamiento', 'Finish it and this screen starts to fill up.': 'Termínalo y esta pantalla empezará a llenarse.',
+  'Your first badge comes with your first workout.': 'Tu primera insignia llega con tu primer entrenamiento.' });

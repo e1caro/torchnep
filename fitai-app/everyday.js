@@ -49,7 +49,7 @@ workoutView = function () {
     }
   }
   const note = NOTES[x.id];
-  tbl?.insertAdjacentHTML('afterend', `<button class="evnote ${note ? 'has' : ''}" onclick="evNote('${x.id}')">📝 ${note ? esc(note) : tr('Add a note (seat, grip, cues…)')}</button>`);
+  tbl?.insertAdjacentHTML('afterend', `<button class="evnote ${note ? 'has' : ''}" onclick="evNote('${x.id}')">${ic('edit', 15)} ${note ? esc(note) : tr('Add a note (seat, grip, cues…)')}</button>`);
   view.querySelector('button[onclick="quitWorkout()"]')?.insertAdjacentHTML('beforebegin', `<button class="btn ghost sm evadd" onclick="evPick('add')">${ic('plus', 16)} ${tr('Add an exercise')}</button>`);
 };
 routes.workout = workoutView;
@@ -272,7 +272,7 @@ const _evEx = exerciseView;
 exerciseView = function (id) {
   _evEx(id);
   if (!BY[id]) return;
-  view.querySelector('.chips.static')?.insertAdjacentHTML('afterend', `<button class="evnote ${NOTES[id] ? 'has' : ''}" onclick="evNote('${id}')">📝 ${NOTES[id] ? esc(NOTES[id]) : tr('Add a note (seat, grip, cues…)')}</button>`);
+  view.querySelector('.chips.static')?.insertAdjacentHTML('afterend', `<button class="evnote ${NOTES[id] ? 'has' : ''}" onclick="evNote('${id}')">${ic('edit', 15)} ${NOTES[id] ? esc(NOTES[id]) : tr('Add a note (seat, grip, cues…)')}</button>`);
 };
 Object.assign(routes, { exercise: exerciseView, records: recordsView, log: logView });
 

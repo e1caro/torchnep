@@ -17,6 +17,12 @@ const G = Object.assign({
   xp: 0, coins: 0, owned: [], theme: 'hud', panel: 'chamfer', skin: 'clean', avatar: 'glove', banner: 'plain', boostUntil: 0, extraSpins: 0, ver: 0, ach: [], bosses: 0, questsDone: 0,
   sound: true, checkin: '', today: null, quests: null, bossClaimed: '', pend: null, chests: [], chestsOpened: 0, frame: 'none', title: '', ciStreak: 0, spun: '', spins: 0, waterGoalDays: 0, perfectDays: 0, sleepGood: 0, wk: null,
 }, load('game', {}));
+// Bets, the daily spin and the extra spins of the shop are gone: what a player had put into them comes back once
+if (G.bets || G.extraSpins) {
+  G.coins += (G.bets?.open || []).reduce((a, b) => a + (b.stake || 0), 0) + 60 * (G.extraSpins || 0);
+  if (G.bets?.xpLog && !G.xpLog) G.xpLog = G.bets.xpLog;
+  delete G.bets; G.extraSpins = 0;
+}
 let LAST = null; // result of the latest workout, shown on the victory screen
 // Looks being tried on (one per kind, for a minute): G holds the tried look while it lasts so every screen shows it,
 // and saving always writes the look you really wear
@@ -30,7 +36,7 @@ const title = () => {
 
 // ---------- catalog ----------
 // Two separate streams:
-//  - Level rewards unlock automatically: workouts (dungeons), meals (chef recipes) and perks.
+//  - Level rewards unlock automatically: workouts (dungeons) and perks.
 //  - The coin shop sells looks and boosts only: profile pictures, rings, banners, themes, boosters and chests.
 const rep = (g, n) => Array.from({ length: n }, () => g);
 const DUNGEONS = {
@@ -66,11 +72,11 @@ const DUNGEONS = {
 };
 const PERKS = [
   ['xp1', 4, 'XP Boost I', '+5% XP from every workout', 'upgrade'], ['coin1', 6, 'Coin Boost I', '+10% coins from every workout', 'coins'],
-  ['quest4', 8, 'Fourth quest', 'A fourth daily quest every day', 'scroll'], ['spin2', 10, 'Double spin', 'Two free daily spins', 'slot'],
+  ['quest4', 8, 'Fourth quest', 'A fourth daily quest every day', 'scroll'],
   ['shield', 12, 'Rest-day shield', 'Your streak survives one missed day', 'shield'], ['boss', 14, 'Boss hunter', 'The weekly boss drops a golden chest', 'golem'],
   ['xp2', 16, 'XP Boost II', '+10% XP from every workout', 'upgrade'], ['rec', 18, 'Record breaker', 'New personal records are worth 40 XP', 'medal'],
   ['coin2', 20, 'Coin Boost II', '+20% coins from every workout', 'coins'], ['xp3', 24, 'XP Boost III', '+15% XP from every workout', 'upgrade'],
-  ['spin3', 30, 'Triple spin', 'Three free daily spins', 'slot'], ['coin3', 35, 'Coin Boost III', '+30% coins from every workout', 'coins'], ['xp4', 42, 'XP Boost IV', '+20% XP from every workout', 'upgrade'],
+  ['coin3', 35, 'Coin Boost III', '+30% coins from every workout', 'coins'], ['xp4', 42, 'XP Boost IV', '+20% XP from every workout', 'upgrade'],
 ];
 const THEMES = [['hud', 'Basic', 0, '#8b92a3', '#eceef3'], ['ember', 'Ember', 0, '#ff6a3d', '#ffb347'], ['neon', 'Neon City', 120, '#00e5ff', '#ff2bd6'], ['sakura', 'Sakura', 140, '#ff7eb6', '#ffd1e8'], ['frost', 'Frostbite', 160, '#7cc6ff', '#e0f4ff'],
   ['toxic', 'Toxic', 200, '#8dff3a', '#e6ff5a'], ['ocean', 'Deep Ocean', 240, '#2ee6d6', '#3a8dff'], ['royal', 'Royal', 300, '#a66bff', '#ffd166'], ['retro', 'Arcade', 400, '#ff3d7f', '#ffe14d'],
@@ -88,11 +94,16 @@ const BANNERS = [['plain', 'Plain', 0], ['grid', 'Blueprint', 80], ['stripes', '
   ['scan', 'Scanlines', 90], ['hexgrid', 'Lattice', 140], ['circuit', 'Circuit board', 180], ['radar', 'Radar sweep', 220], ['data', 'Data stream', 260], ['hazard', 'Hazard', 280]];
 // panel styles: the shape of every card in the app
 // whole interfaces: each changes the palette, fonts, frames, buttons and background (fonts load only when in use)
-const SKINS = [['clean', 'Minimal', 0, '◽'], ['hud', 'Sci-fi HUD', 1000, '🛰️'], ['chinese', 'Imperial China', 1000, '🏮'], ['japanese', 'Zen Japan', 1000, '⛩️'], ['fairy', 'Fairy Tale Forest', 1250, '🌳'], ['medieval', 'Medieval Castle', 1250, '🏰'], ['steampunk', 'Steampunk Works', 1500, '⚙️'],
+const SKINS = [['clean', 'Ink', 0, ''], ['paper', 'Paper', 0, ''], ['carbon', 'Carbon', 0, ''], ['clay', 'Clay', 0, ''], ['hud', 'Sci-fi HUD', 1000, '🛰️'], ['chinese', 'Imperial China', 1000, '🏮'], ['japanese', 'Zen Japan', 1000, '⛩️'], ['fairy', 'Fairy Tale Forest', 1250, '🌳'], ['medieval', 'Medieval Castle', 1250, '🏰'], ['steampunk', 'Steampunk Works', 1500, '⚙️'],
   ['greek', 'Olympus', 1250, '🏛️'], ['egypt', 'Ancient Egypt', 1250, '🏜️'], ['viking', 'Viking Saga', 1400, '🪓'], ['pirate', 'Pirate Seas', 1400, '🏴‍☠️'], ['outrun', 'Outrun 80s', 1600, '🌆'], ['arcade', 'Arcade 8-bit', 1750, '👾'],
   ['classical', 'Classical Elegance', 1250, '🥂'], ['artdeco', 'Art Deco', 1400, '🎷'], ['gothic', 'Gothic Cathedral', 1500, '🕯️'], ['baroque', 'Baroque Palace', 1600, '👑'],
   ['mythical', 'Mythical Realm', 1750, '🐉'], ['cosmic', 'Cosmic Voyage', 1750, '🪐']];
-const SKIN_FONTS = { clean: 'Inter:wght@400;500;600;700', chinese: 'ZCOOL+XiaoWei&family=Lora:wght@400;600;700', japanese: 'Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700',
+// The interfaces of the app today: four plain, carefully drawn looks, all free. The themed ones after them are retired:
+// no longer sold, dropped by chests or offered in the setup, but whoever owns one keeps it and can wear it.
+const SKINS_NOW = ['clean', 'paper', 'carbon', 'clay'];
+// an interface is shown by a small drawn swatch of its colours (a retired one by its coin), never by an emoji
+const skinMark = k => SKINS_NOW.includes(k) ? `<span class="lkm lkm-${k}" aria-hidden="true"><i></i><i></i><i></i></span>` : gi('cur-' + k, 'hero');
+const SKIN_FONTS = { clean: 'Inter:wght@400;600;700', paper: 'Inter:wght@400;600;700', carbon: 'Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700', clay: 'Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600;700', chinese: 'ZCOOL+XiaoWei&family=Lora:wght@400;600;700', japanese: 'Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700',
   fairy: 'IM+Fell+English+SC&family=Lora:wght@400;600;700', medieval: 'MedievalSharp&family=EB+Garamond:wght@400;600;700', steampunk: 'Rye&family=Special+Elite&family=Lora:wght@400;600;700',
   greek: 'Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@500;600;700', egypt: 'Cinzel+Decorative:wght@700;900&family=Lora:wght@400;600;700',
   viking: 'Metamorphous&family=Alegreya:wght@400;600;700', pirate: 'Pirata+One&family=IM+Fell+English&family=Lora:wght@400;600',
@@ -118,8 +129,7 @@ const ITEMS = [
   ...BANNERS.map(([k, name, cost]) => ({ id: 'b-' + k, type: 'banner', key: k, name: name + ' banner', cost, shop: true })),
   ...LV_LOOKS.map(([type, key, name, lv, sw]) => ({ id: 'lv-' + type + '-' + key, type, key, name, cost: 0, shop: false, lv, excl: true, ...(sw ? { sw } : {}) })),
   ...PANELS.map(([k, name, cost]) => ({ id: 'pn-' + k, type: 'panel', key: k, name: name + ' panels', cost, shop: true })),
-  ...SKINS.map(([k, name, cost, emo]) => ({ id: 'sk-' + k, type: 'skin', key: k, name, cost, emo, shop: true })),
-  ...RECIPES.filter(r => r.chef).map(r => ({ id: 'r-' + r.id, type: 'recipe', name: r.name, lv: r.chef[0], rid: r.id })),
+  ...SKINS.map(([k, name, cost, emo]) => ({ id: 'sk-' + k, type: 'skin', key: k, name, cost, emo, shop: true, retired: !SKINS_NOW.includes(k) })),
   ...Object.entries(DUNGEONS).map(([id, d]) => ({ id, type: 'dungeon', name: d.name, lv: d.lv })),
   ...PERKS.map(([k, lv, name, desc, ico]) => ({ id: 'p-' + k, type: 'perk', key: k, name, lv, desc, ico })),
 ];
@@ -136,8 +146,8 @@ const perk = k => has(item('p-' + k));
 const xpPerk = () => perk('xp4') ? .20 : perk('xp3') ? .15 : perk('xp2') ? .10 : perk('xp1') ? .05 : 0;
 const coinPerk = () => perk('coin3') ? .30 : perk('coin2') ? .20 : perk('coin1') ? .10 : 0;
 const boostOn = () => Date.now() < (G.boostUntil || 0);
-const KIND = { theme: 'Theme', avatar: 'Profile picture', frame: 'Ring', banner: 'Banner', panel: 'Panel style', skin: 'Interface', dungeon: 'Workout', recipe: 'Meal', perk: 'Perk' };
-const ICO0 = i => i.type === 'dungeon' ? gi(DUNGEONS[i.id].ico, 'hero') : i.type === 'avatar' ? gi(i.key, 'hero') : i.type === 'perk' ? gi(i.ico, 'hero') : i.type === 'recipe' ? gi('chef', 'hero') : i.type === 'frame' ? gi('frame', 'hero') : i.type === 'banner' ? gi('banner', 'hero') : i.type === 'panel' ? gi('frame', 'hero') : i.type === 'skin' ? `<span class="emo">${i.emo}</span>` : gi('palette', 'hero');
+const KIND = { theme: 'Theme', avatar: 'Profile picture', frame: 'Ring', banner: 'Banner', panel: 'Panel style', skin: 'Interface', dungeon: 'Workout', perk: 'Perk' };
+const ICO0 = i => i.type === 'dungeon' ? gi(DUNGEONS[i.id].ico, 'hero') : i.type === 'avatar' ? gi(i.key, 'hero') : i.type === 'perk' ? gi(i.ico, 'hero') : i.type === 'frame' ? gi('frame', 'hero') : i.type === 'banner' ? gi('banner', 'hero') : i.type === 'panel' ? gi('frame', 'hero') : i.type === 'skin' ? skinMark(i.key) : gi('palette', 'hero');
 
 // ---------- daily quests ----------
 const QT = [
@@ -148,14 +158,14 @@ const QT = [
   // about two thirds of your usual session (workout minutes are estimated from the exercises you finish)
   { id: 'min', get n() { return Math.max(15, Math.round((S.profile?.minutes || 45) * .65 / 5) * 5); }, get t() { return `Train for ${this.n} minutes`; }, m: 'minutes', xp: 60, ico: 'stopwatch' },
   { id: 'dungeon', t: 'Clear a dungeon', n: 1, m: 'dungeons', xp: 100, ico: 'gate', needLv: 2 },
-  { id: 'water', t: 'Drink 8 glasses of water', n: 8, m: 'water', xp: 40, ico: 'water' },
-  { id: 'sleep', t: 'Sleep 7 hours or more', n: 7, m: 'sleep', xp: 40, ico: 'sleep' },
-  { id: 'meals', t: 'Eat 3 planned meals', n: 3, m: 'meals', xp: 50, ico: 'cutlery', need: () => MEALS_ON && typeof M !== 'undefined' && !!M.set },
 ];
+// the muscle groups the week picture, the weekly summary and the victory screen count sets by
+const MG = { legs: ['quadriceps', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors'], chest: ['chest'], back: ['lats', 'middle back', 'lower back', 'traps'], shoulders: ['shoulders'], arms: ['biceps', 'triceps', 'forearms'], core: ['abdominals'] };
 const metric = m => m === 'guides' ? G.today.guides.length : (G.today[m] || 0);
 
 function ensureDay() {
   const d = dayId();
+  if (G.quests?.list) { const ok = id => QT.some(q => q.id === id); G.quests.list = G.quests.list.filter(ok); G.quests.claimed = G.quests.claimed.filter(ok); } // a saved day may hold a quest that no longer exists
   if (G.today?.day === d && G.quests?.day === d) return;
   G.today = { day: d, sets: 0, workouts: 0, minutes: 0, guides: [], weigh: 0, dungeons: 0, meals: 0, water: 0, sleep: 0 };
   const pool = shuffle(QT.slice(1).filter(q => (!q.needLv || lvl() >= q.needLv) && (!q.need || q.need())), rng(hash(d)));
@@ -244,11 +254,6 @@ const ACH = [
   { id: 'dg10', t: 'Dungeon Lord', n: 'Dungeon Lord', d: 'Clear 10 dungeons', i: 'minotaur', xp: 600, ok: () => S.history.filter(h => h.dungeon).length >= 10 },
   { id: 'lv10', t: 'Double Digits', n: 'Double Digits', d: 'Reach level 10', i: 'upgrade', xp: 300, ok: () => lvl() >= 10 },
   { id: 'ch5', t: 'Treasure Hunter', n: 'Treasure Hunter', d: 'Open 5 chests', i: 'treasure', xp: 250, ok: () => G.chestsOpened >= 5 },
-  { id: 'wat7', n: 'Aqua Hero', d: 'Hit your water goal on 7 days', i: 'water', xp: 150, ok: () => G.waterGoalDays >= 7 },
-  { id: 'spin5', n: 'Lucky Streak', d: 'Use the daily spin 5 times', i: 'dice', xp: 100, ok: () => G.spins >= 5 },
-  { id: 'chef1', n: 'Gourmet', d: 'Unlock your first chef recipe', i: 'chef', xp: 100, ok: () => ITEMS.some(i => i.type === 'recipe' && has(i)) },
-  { id: 'perf', n: 'Perfect Plate', d: 'Eat every planned meal in one day', i: 'pot', xp: 100, ok: () => G.perfectDays >= 1 },
-  { id: 'rest5', n: 'Well Rested', d: 'Log 7+ hours of sleep on 5 days', i: 'sleep', xp: 120, ok: () => G.sleepGood >= 5 },
   { id: 'q10', t: 'Questmaster', n: 'Questmaster', d: 'Claim 10 daily quests', i: 'scroll', xp: 200, ok: () => G.questsDone >= 10 },
   { id: 'w10', n: 'Building Momentum', d: 'Finish 10 workouts', i: 'dumbbell', xp: 200, ok: () => S.history.length >= 10 },
   { id: 'w75', t: 'Centurion in Training', n: 'Relentless Athlete', d: 'Finish 75 workouts', i: 'spartan', xp: 800, ok: () => S.history.length >= 75 },
@@ -268,10 +273,6 @@ const ACH = [
   { id: 'lv30', t: 'Ascended', n: 'Ascended', d: 'Reach level 30', i: 'rocket', xp: 1000, ok: () => lvl() >= 30 },
   { id: 'ch15', n: 'Vault Breaker', d: 'Open 15 chests', i: 'chest-silver', xp: 450, ok: () => G.chestsOpened >= 15 },
   { id: 'ch30', t: 'Hoard Master', n: 'Hoard Master', d: 'Open 30 chests', i: 'chest-gold', xp: 800, ok: () => G.chestsOpened >= 30 },
-  { id: 'wat21', t: 'Hydration Master', n: 'Ocean Spirit', d: 'Hit your water goal on 21 days', i: 'water', xp: 400, ok: () => G.waterGoalDays >= 21 },
-  { id: 'spin20', t: 'High Roller', n: 'High Roller', d: 'Use the daily spin 20 times', i: 'dice', xp: 350, ok: () => G.spins >= 20 },
-  { id: 'perf7', t: 'Clean Eater', n: 'Clean Eater', d: 'Eat every planned meal on 7 days', i: 'chef', xp: 400, ok: () => G.perfectDays >= 7 },
-  { id: 'rest15', t: 'Dream Guardian', n: 'Dream Guardian', d: 'Log 7+ hours of sleep on 15 days', i: 'moon', xp: 350, ok: () => G.sleepGood >= 15 },
   { id: 'q30', t: 'Guild Veteran', n: 'Guild Veteran', d: 'Claim 30 daily quests', i: 'scroll', xp: 500, ok: () => G.questsDone >= 30 },
   { id: 'wt15', n: 'Body Tracker', d: 'Log your weight 15 times', i: 'scale', xp: 250, ok: () => S.weights.length >= 15 },
 ];
@@ -441,7 +442,7 @@ let DEALS_C = null;
 function deals() {
   const key = dayId() + '|' + G.owned.length + '|' + lvl();
   if (DEALS_C?.key === key) return DEALS_C.list;
-  const pool = ITEMS.filter(i => i.shop && i.cost > 0 && !has(i) && shopOpen(i.type)).sort((a, b) => hash(dayId() + a.id) - hash(dayId() + b.id));
+  const pool = ITEMS.filter(i => i.shop && i.cost > 0 && !i.retired && !has(i) && shopOpen(i.type)).sort((a, b) => hash(dayId() + a.id) - hash(dayId() + b.id));
   const out = [];
   for (const i of pool) { if (out.length === 3) break; if (!out.some(o => o.type === i.type)) out.push(i); } // three different kinds
   return out;
@@ -471,7 +472,7 @@ const rand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 // depends on the chest: wooden chests mostly give cheap looks, golden ones give expensive ones a fair chance.
 const CHEST_STEEP = { wood: 2.2, silver: 1.5, gold: .9 };
 const chestWeight = (i, tier) => Math.pow(1 + i.cost / 200, -CHEST_STEEP[tier]);
-const chestPool = () => ITEMS.filter(i => i.shop && i.cost > 0 && !has(i));
+const chestPool = () => ITEMS.filter(i => i.shop && i.cost > 0 && !i.retired && !has(i));
 function pickChestItem(tier) {
   const pool = chestPool(), w = pool.map(i => chestWeight(i, tier)), tot = w.reduce((a, b) => a + b, 0);
   let r = Math.random() * tot;
@@ -509,7 +510,7 @@ window.openChest = () => {
     const x = rand(xr); award(x); html = `<div class="avbig">${gi('sparkles', 'hero')}</div><h2>${x} XP</h2>`;
   } else {
     const i = pickChestItem(tier);
-    G.owned.push(i.id); html = `<div class="avbig">${i.type === 'skin' ? `<i class="emo">${i.emo}</i>` : ICO(i)}</div><div class="lvup">${i.cost >= 1000 ? 'Jackpot! ' : ''}New ${KIND[i.type].toLowerCase()}</div><h2>${esc(i.name)}</h2><div class="mut">Worth ${i.cost} coins</div>`;
+    G.owned.push(i.id); html = `<div class="avbig">${i.type === 'skin' ? skinMark(i.key) : ICO(i)}</div><div class="lvup">${i.cost >= 1000 ? 'Jackpot! ' : ''}New ${KIND[i.type].toLowerCase()}</div><h2>${esc(i.name)}</h2><div class="mut">Worth ${i.cost} coins</div>`;
     if (i.cost >= 1000) setTimeout(() => confetti(), 1500);
   }
   G.chestsOpened++; commit();
@@ -559,7 +560,7 @@ window.pickTrain = i => { PICK_DI = i; sfx('tick'); route(); };
 function home() {
   if (needProfile()) return;
   ensureDay(); flushLevelUp();
-  const p = S.profile, a = analyze({ ...p, weight: curWeight() }), di = pickDi(), d = dayFor(di), first = d.items[0] && BY[d.items[0].id];
+  const p = S.profile, di = pickDi(), d = dayFor(di), first = d.items[0] && BY[d.items[0].id];
   const done = G.quests.claimed.length, hits = Math.min(weekCount(), p.days), bossDone = hits >= p.days, [bn, be] = BOSSES[hash(weekId()) % BOSSES.length];
   view.innerHTML = `${hud()}
   <div class="row between sec2"><h2>Daily quests</h2><span class="mut">${done}/${G.quests.list.length} claimed</span></div>
@@ -584,11 +585,7 @@ function home() {
   <h2 class="sec">Next training</h2>
   ${typeof hwCard === 'function' ? hwCard() : ''}<section class="card next">${ownPlan() ? `<div class="chips pickday">${S.plan.days.map((x, i) => `<button class="chip ${i === di ? 'on' : ''}" onclick="pickTrain(${i})">${esc(dayFor(i).name.split(' · ').pop())}</button>`).join('')}</div>` : ''}
     <div class="mut">${d.items.length} exercises · ~${planMinutes(d)} min</div><h2>${esc(d.name.split(' · ').pop())}</h2>
-    ${d.routine ? '' : timeChips(di)}${first ? demo(first, false) : ''}<button class="btn" onclick="startWorkout(${di})">Start workout</button></section>
-  <h2 class="sec">Fuel</h2>
-  <div class="grid4"><div class="stat"><b>${a.kcal}</b><span>kcal / day</span></div><div class="stat"><b>${a.protein}g</b><span>protein</span></div>
-  <div class="stat"><b>${a.carbs}g</b><span>carbs</span></div><div class="stat"><b>${a.fat}g</b><span>fat</span></div></div>
-  <div class="mut" style="margin-top:8px">Aim for ${a.water} L of water. Calories are an estimate; adjust after 2 weeks based on the scale.</div>`;
+    ${d.routine ? '' : timeChips(di)}${first ? demo(first, false) : ''}<button class="btn" onclick="startWorkout(${di})">Start workout</button></section>`;
   startLoops();
 }
 
@@ -713,3 +710,8 @@ let fxQ = 0;
 new MutationObserver(() => { if (!fxQ) fxQ = requestAnimationFrame(() => { fxQ = 0; addFx(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 // once a workout starts, Train goes back to suggesting the plan's next one
 { const _sw = window.startWorkout; window.startWorkout = di => { PICK_DI = null; _sw(di); }; }
+
+// Train and Dungeons share the Train tab: a switch at the top of both
+const seg = on => `<div class="seg"><a class="${on === 'train' ? 'on' : ''}" href="#/plan">Train</a><a class="${on === 'dun' ? 'on' : ''}" href="#/dungeons">Dungeons</a></div>`;
+const _plan = planView; planView = function () { _plan(); if (view.querySelector('h1')) view.insertAdjacentHTML('afterbegin', seg('train')); };
+routes.plan = planView;

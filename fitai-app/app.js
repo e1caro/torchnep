@@ -50,8 +50,6 @@ const save = (k, v) => {
   try { localStorage.setItem('fc.' + k, JSON.stringify(v)); } catch { /* storage full or blocked */ }
   if (k !== 'cloud' && k !== 'session' && typeof cloudDirty === 'function') cloudDirty(); // the account copy follows (cloud.js)
 };
-// the meal plan, recipes and shopping list (meals.js) are kept but not released yet: false hides them everywhere
-const MEALS_ON = false;
 const GONE_KEYS = ['fc.spotify', 'fc.spPkce'];
 GONE_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch { /* storage blocked */ } });
 const S = { profile: load('profile', null), plan: load('plan', null), history: load('history', []), weights: load('weights', []) };
@@ -79,6 +77,9 @@ const ICONS = {
   dungeon: 'M4 20V8l3 2V5l3 2 2-3 2 3 3-2v5l3-2v12zM10 20v-5h4v5',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
   play: 'M7 5v14l12-7z',
+  vol: 'M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11', mute: 'M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
   users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M17.5 14.7c2.4.5 4 2.3 4 5.3',
   bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
   gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C11 3.5 7 3.5 7 6.5M12 7c1-3.5 5-3.5 5-.5',
@@ -398,8 +399,35 @@ const sldVal = el => JSON.parse(el.dataset.opts)[el.value][0];
 document.addEventListener('input', ev => { const el = ev.target; if (el.matches?.('.sld input')) { el.nextElementSibling.textContent = JSON.parse(el.dataset.opts)[el.value][1]; el.style.setProperty('--p', `${el.value / Math.max(1, el.max) * 100}%`); } });
 const num = (id, label, val, unit, extra = '') => `<label class="fld"><span>${label}</span><div class="inp"><input id="${id}" type="number" inputmode="decimal" value="${val}" ${extra}><em>${unit}</em></div></label>`;
 
+// ---------- the first minute: a welcome, then the look of the app ----------
+function onboardIntro() {
+  if (wiz.intro === 0) {
+    const rows = [['bolt', 'Every set counts', 'Sets, workouts and records give you XP and levels.'], ['scroll', 'Something to chase every day', 'Daily quests, a weekly boss and chests to open.'], ['calendar', 'A plan made for you', 'Built from your body, your goal, your time and your equipment.']];
+    view.innerHTML = `<div class="wiz welcome"><div class="wl-mark">${gi('lifter', 'hero')}</div><h1 translate="no">FitQuest</h1><p class="wl-lead">Train in real life. Level up here.</p>
+      <div class="wl-list">${rows.map(([i, t, d]) => `<div class="wl-row"><span class="qi">${gi(i)}</span><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+      <div class="wl-end"><div class="lbl">Language</div>${langChips()}<button class="btn" id="nx">Start</button>
+      ${typeof SB_ON !== 'undefined' && SB_ON ? `<button type="button" class="btn ghost" onclick="location.hash='#/account'">I already have an account</button>` : ''}</div></div>`;
+    $('#nx').onclick = () => { wiz.intro = 1; onboarding(); window.scrollTo(0, 0); };
+    return;
+  }
+  // the looks of the app (SKINS_NOW in game.js): tapping one shows it on the whole screen at once; all of them are free
+  setSkin(wiz.world);
+  view.innerHTML = `<div class="wiz"><h1>Choose your look</h1><p class="mut">Tap to try them. You can change it any time.</p>
+    <div class="wgrid">${SKINS_NOW.map(k => `<button type="button" class="wtile ${wiz.world === k ? 'on' : ''}" data-w="${k}" aria-pressed="${wiz.world === k}">${skinMark(k)}<b>${SKINS.find(x => x[0] === k)[1]}</b></button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" id="bk">Back</button><button class="btn" id="nx">Continue</button></div></div>`;
+  view.querySelectorAll('[data-w]').forEach(el => el.onclick = () => {
+    wiz.world = el.dataset.w; setSkin(wiz.world);
+    view.querySelectorAll('[data-w]').forEach(x => { x.classList.toggle('on', x === el); x.setAttribute('aria-pressed', x === el); });
+  });
+  $('#bk').onclick = () => { wiz.intro = 0; onboarding(); };
+  $('#nx').onclick = () => { G.skin = wiz.world; commit(); applyTheme(); wiz.intro = 2; onboarding(); window.scrollTo(0, 0); };
+}
+// day one: Hero and Progress point at the first workout instead of only showing rows of zeros
+const firstStepCard = () => S.history.length || !S.plan ? '' : `<section class="card firststep"><div class="grow"><h3>Your first workout</h3><div class="mut">Finish it and this screen starts to fill up.</div></div><button class="btn sm" onclick="startWorkout(${typeof pickDi === 'function' ? pickDi() : nextDayIdx()})">Start</button></section>`;
+
 function onboarding(edit) {
-  if (!wiz) wiz = { step: 0, p: { ...BLANK, ...(edit && S.profile ? S.profile : {}) }, edit: !!edit };
+  if (!wiz) wiz = { step: 0, p: { ...BLANK, ...(edit && S.profile ? S.profile : {}) }, edit: !!edit, intro: edit || S.profile ? 2 : 0, world: G.skin || 'clean' };
+  if (wiz.intro < 2) return onboardIntro();
   const p = wiz.p, s = wiz.step;
   const body = [
     () => `${!wiz.edit && typeof SB_ON !== 'undefined' && SB_ON ? `<button type="button" class="btn ghost" onclick="location.hash='#/account'">I already have an account</button>` : ''}<div class="lbl" style="margin-top:0">Language</div>${langChips()}<label class="fld"><span>What should we call you?</span><div class="inp"><input id="f-name" value="${esc(p.name)}" placeholder="Your name" autocomplete="given-name"></div></label>
@@ -424,7 +452,7 @@ function onboarding(edit) {
   ][s]();
   view.innerHTML = `<div class="wiz"><div class="steps">${STEPS.map((t, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>
     <div class="mut">Step ${s + 1} of ${STEPS.length}</div><h1>${STEPS[s]}</h1>${body}<div id="err" class="err"></div>
-    <div class="row">${s || wiz.edit ? '<button class="btn ghost" id="bk">Back</button>' : ''}<button class="btn" id="nx">${s === STEPS.length - 1 ? 'Build my plan' : 'Continue'}</button></div></div>`;
+    <div class="row"><button class="btn ghost" id="bk">Back</button><button class="btn" id="nx">${s === STEPS.length - 1 ? 'Build my plan' : 'Continue'}</button></div></div>`;
   view.querySelectorAll('.chips,.opts').forEach(box => box.addEventListener('click', ev => {
     const c = ev.target.closest('[data-v]'); if (!c) return;
     const k = box.dataset.k, v = c.dataset.v;
@@ -443,7 +471,7 @@ function onboarding(edit) {
     if (s === 1) p.target = +g('f-target') || '';
   };
   view.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => { G.avatar = b.dataset.pic; commit(); view.querySelectorAll('[data-pic]').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#bk')?.addEventListener('click', () => { read(); if (s) { wiz.step--; onboarding(); } else { wiz = null; location.hash = '#/settings'; } });
+  $('#bk')?.addEventListener('click', () => { read(); if (s) { wiz.step--; onboarding(); } else if (wiz.edit) { wiz = null; location.hash = '#/settings'; } else { wiz.intro = 1; onboarding(); } });
   $('#nx').onclick = () => {
     read();
     const err = m => { $('#err').textContent = m; };
@@ -611,12 +639,12 @@ function workoutView() {
   if (bw && x.sets.some(s => !s.done && s.w !== '')) { x.sets.forEach(s => { if (!s.done) s.w = ''; }); saveSess(); }
   const xpNow = session.ex.reduce((a, q) => a + exXp(q).xp, 0), tier = exXp(x).tier, run = session.timer && session.timer.ex === session.cur ? session.timer : null;
   view.innerHTML = `<div class="row between"><button class="icon" aria-label="Leave the workout for now" onclick="location.hash='#/home'">${ic('back', 20)}</button>
-  <div class="mut">${esc(session.name)}</div><div class="xpchip">+${xpNow} XP</div></div>
+  <div class="mut wname">${esc(session.name)}</div><div class="xpchip">+${xpNow} XP</div></div>
   <div class="row between"><span>${medal(tier)}</span><span class="mut">Exercise ${session.cur + 1} of ${n}</span></div>
   <div class="prog"><i style="width:${(session.cur + 1) / n * 100}%"></i></div>
   <div class="row between exhead"><h1>${esc(e.n)}</h1>${similar(x).length ? `<button class="icon" aria-label="Swap for a similar exercise" onclick="swapPick()">${ic('swap', 20)}</button>` : ''}</div>${demo(e)}
   <div class="mut" style="margin:8px 0">Target ${x.sets.length} × ${x.reps}${x.last && !timed && !bw ? ` · last time ${x.last.w} kg × ${x.last.r}` : ''}</div>
-  ${typeof wgAll === 'function' && !timed && !bw ? wgAll(x.id).map(g => `<div class="wgchip${g.daily ? ' day' : ''}">🎯 ${g.daily ? 'Daily challenge:' : 'Weight goal:'} <b>${wgLoad(g)}</b></div>`).join('') : ''}
+  ${typeof wgAll === 'function' && !timed && !bw ? wgAll(x.id).map(g => `<div class="wgchip${g.daily ? ' day' : ''}">${ic('target', 16)} ${g.daily ? 'Daily challenge:' : 'Weight goal:'} <b>${wgLoad(g)}</b></div>`).join('') : ''}
   ${run ? `<div class="card wtimer"><div class="mut">Set ${run.set + 1}</div><div class="t" id="wt">--:--</div><button class="btn ghost sm" onclick="stopTimer()">Stop</button></div>` : ''}
   <table class="sets"><tr class="mut"><th>Set</th>${timed ? '<th></th>' : bw ? '<th>Reps</th>' : `<th>${isBody(e) ? '+kg' : 'kg'}</th><th>Reps</th>`}<th></th></tr>
   ${x.sets.map((s, i) => `<tr class="${s.done ? 'done' : ''}"><td>${i + 1}</td>
@@ -744,7 +772,7 @@ function progress() {
   const h = S.history, last = h.slice(-7), vols = last.map(volume), max = Math.max(1, ...vols), prs = {};
   h.forEach(w => w.ex.forEach(x => x.sets.forEach(s => { if (s.w > (prs[x.id]?.w || 0)) prs[x.id] = s; })));
   const first = S.weights[0]?.w ?? S.profile.weight, delta = curWeight() - first;
-  view.innerHTML = `<h1>Progress</h1>
+  view.innerHTML = `<h1>Progress</h1>${firstStepCard()}
   <div class="grid3"><div class="stat"><b>${streak()}</b><span>day streak</span></div><div class="stat"><b>${h.length}</b><span>workouts</span></div>
   <div class="stat"><b>${h.reduce((a, w) => a + w.dur, 0)}</b><span>minutes</span></div></div>
   <section class="card"><div class="row between"><h3>Body weight</h3><span class="mut">${delta ? (delta > 0 ? '+' : '') + delta.toFixed(1) + ' kg since start' : ''}</span></div>
@@ -765,7 +793,7 @@ function progress() {
 // ---------- me ----------
 function me() {
   if (needProfile()) return;
-  view.innerHTML = heroCard();
+  view.innerHTML = firstStepCard() + heroCard();
 }
 
 // Settings: everything that is set once and rarely changed, out of the way of the game screens.

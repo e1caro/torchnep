@@ -275,7 +275,6 @@ ACH.push(
   { id: 'win1', n: TT('First Win', 'Primera victoria'), d: TT('Win a weekly match', 'Gana un partido semanal'), i: 'laurel', xp: 120, ok: () => wins() >= 1 },
   { id: 'win5', t: TT('Match Winner', 'Ganador de partidos'), n: TT('Five Wins', 'Cinco victorias'), d: TT('Win 5 weekly matches', 'Gana 5 partidos semanales'), i: 'shield', xp: 350, ok: () => wins() >= 5 },
 );
-QT.push({ id: 'drill', t: TT('Do a sport drill', 'Haz un ejercicio de deporte'), n: 1, m: 'drills', xp: 90, ico: 'sprint', need: () => !!SP.cur });
 
 // ---------- weekly match ----------
 const TEAMS = { a: ['Northgate', 'Red Harbor', 'Ironvale', 'Silver Creek', 'Port Alba', 'Stonebridge', 'Eastfield', 'Blackwater'], b: ['Wolves', 'Hawks', 'Rovers', 'Titans', 'Falcons', 'Giants', 'Storm', 'Kings'] };

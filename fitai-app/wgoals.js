@@ -60,7 +60,7 @@ const wgOf = id => { const d = wgDaily(); if (d && !d.done && d.id === id) retur
 // every open goal on an exercise (the daily challenge and a weekly goal can share one)
 const wgAll = id => { const d = wgDaily(), out = []; if (d && !d.done && d.id === id) out.push({ ...d, daily: true }); const w = wgGoals().find(g => g.id === id && !g.done); if (w) out.push(w); return out; };
 // a small target next to an exercise's name in lists (plan, dungeon summaries)
-const wgBadge = id => (wgAll(id).length ? `<span class="wgbadge" aria-label="${esc(tr('Weight goal'))}">🎯</span>` : '');
+const wgBadge = id => (wgAll(id).length ? `<span class="wgbadge" aria-label="${esc(tr('Weight goal'))}">${ic('target', 16)}</span>` : '');
 // arriving at an exercise with a goal during a workout: a short notice, once per exercise and workout
 function wgArrive(x) {
   const gs = wgAll(x.id); if (!gs.length) return;
@@ -68,7 +68,7 @@ function wgArrive(x) {
   if (session.wgSeen.includes(x.id)) return;
   session.wgSeen.push(x.id);
   sfx('tick'); navigator.vibrate?.(30);
-  toast(`🎯 ${gs.map(g => `${tr(g.daily ? 'Daily challenge:' : 'Weight goal:')} ${wgLoad(g)}`).join(' · ')}`);
+  toast(`${gs.map(g => `${tr(g.daily ? 'Daily challenge:' : 'Weight goal:')} ${wgLoad(g)}`).join(' · ')}`);
 }
 // called when a workout ends: goals reached in it are ticked off and paid
 function wgCheck(h) {

@@ -41,54 +41,72 @@ def skin(key, css):
 P = ':is(.card,.quest,.mkt,.hud,.mbox,.opt,.stat)'  # every panel
 
 # ---------------------------------------------------------------- Minimal (the free interface)
-# A calm, ordinary app look: soft dark greys, one blue accent, rounded cards, Inter, no ornaments or animations.
-MA, MA2 = '#6c8cff', '#9db2ff'
+# The app's own look, after the Apple guide in awesome-design-md: black ground, dark grey cards with no borders or
+# shadows, tight semibold headlines, ONE blue for every action (always a pill), 18px cards, no gradients or glows.
+MA, MA2 = '#0071e3', '#2997ff'
 skin('Minimal', f"""
 html[data-skin=clean]{{
-  --bg:#0e1014;--glow:#161a22;--acc:{MA};--acc2:{MA2};--fg:#eceef3;--mut:#8b92a3;--on:#ffffff;--r:14px;
-  --card:#161920;--card2:#1d212a;--line:#262b35;--line2:#343b48;
-  --disp:'Inter',system-ui,-apple-system,sans-serif;--body:'Inter',system-ui,-apple-system,sans-serif;--mono:'Inter',system-ui,sans-serif;
+  --bg:#000000;--glow:#000000;--acc:{MA};--acc2:{MA2};--fg:#ffffff;--mut:#a1a1a6;--on:#ffffff;--r:18px;
+  --card:#1d1d1f;--card2:#2a2a2c;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.2);--inv:#000000;--trk:rgba(255,255,255,.14);--navbg:rgba(0,0,0,.78);
+  --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--mono:ui-monospace,'SF Mono','Inter',system-ui,sans-serif;
   --clip:none;--pshadow:none;--deco:none;--rep:no-repeat;--orn:none;--orn-h:0}}
-html[data-skin=clean] body{{background:var(--bg);font-weight:400}}
+html[data-skin=clean] body{{background:var(--bg);font-weight:400;letter-spacing:-.2px}}
 html[data-skin=clean] body::before,html[data-skin=clean] body::after{{display:none}}
 html[data-skin=clean] *{{text-shadow:none!important}}
-html[data-skin=clean] :is(h1,h2,h3,.hn,.lbl,.chip,.seg a,.dpill,.btn,.btn.sm,summary,.qt,.xpt,.stat span,.mt){{text-transform:none;letter-spacing:0}}
-html[data-skin=clean] h1{{font-weight:700;font-size:28px;line-height:1.15}}
-html[data-skin=clean] h3{{font-weight:600;font-size:16px}}
-html[data-skin=clean] h2.sec{{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 8px}}
+html[data-skin=clean] :is(h1,h2,h3,.hn,.lbl,.chip,.seg a,.dpill,.btn,.btn.sm,summary,.qt,.xpt,.stat span,.mt){{text-transform:none;letter-spacing:-.2px}}
+/* type: tight semibold headlines, regular body; weights 400, 600 and 700 only */
+html[data-skin=clean] h1{{font:600 34px/1.1 var(--disp);letter-spacing:-.4px;color:var(--fg);background:none}}
+html[data-skin=clean] h2{{font:600 28px/1.14 var(--disp);letter-spacing:-.3px}}
+html[data-skin=clean] h3{{font:600 17px/1.24 var(--body);letter-spacing:-.374px}}
+html[data-skin=clean] h2.sec{{font:600 21px/1.19 var(--disp);letter-spacing:-.2px;color:var(--fg);margin:30px 0 12px}}
 html[data-skin=clean] h2.sec::before{{display:none}}
 html[data-skin=clean] h2.sec::after{{opacity:0}}
-html[data-skin=clean] .lbl{{font-size:13px;font-weight:600;color:var(--mut)}}
-html[data-skin=clean] {P}{{border:1px solid var(--line);box-shadow:none;border-radius:var(--r)}}
+html[data-skin=clean] .lbl{{font-size:14px;font-weight:400;color:var(--mut)}}
+html[data-skin=clean] .opt b{{font:600 17px/1.24 var(--body);letter-spacing:-.374px;text-transform:none}}
+/* panels: no borders, no shadows, no gradients; the change of surface colour is the divider */
+html[data-skin=clean] {P}{{border:1px solid transparent;box-shadow:none;border-radius:var(--r);backdrop-filter:none;-webkit-backdrop-filter:none}}
 html[data-skin=clean] {P}:not([class*=bn-]){{background:var(--card)}}
-html[data-skin=clean] {P}:not([class*=bn-])::before,html[data-skin=clean] {P}:not([class*=bn-])::after{{display:none}}  /* banners keep their art */
+html[data-skin=clean] {P}:not([class*=bn-])::before,html[data-skin=clean] {P}:not([class*=bn-])::after{{display:none}}
 /* the picked option (goal, quest done, chosen bet) still has to show it is picked */
-html[data-skin=clean] :is(.opt.on,.mkt.on,.quest.ok,.slip){{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:color-mix(in srgb,var(--acc) 12%,var(--card))}}
-html[data-skin=clean] .btn{{background:var(--acc);color:var(--on);box-shadow:none;font-weight:600;font-size:15px;border-radius:12px}}
-html[data-skin=clean] .btn.sm{{font-size:13px;border-radius:10px}}
-html[data-skin=clean] .btn.ghost{{background:var(--card2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}}
-html[data-skin=clean] :is(.btn.gold,.btn.chestbtn){{background:#f2c14e;color:#1d1503}}
+html[data-skin=clean] :is(.opt.on,.mkt.on,.quest.ok,.slip){{border-color:var(--acc2);box-shadow:none;background:color-mix(in srgb,var(--acc) 18%,var(--card))}}
+/* one blue for every action, always a pill; rewards use a white pill so no second accent colour is needed */
+html[data-skin=clean] .btn{{background:var(--acc);color:var(--on);border:0;box-shadow:none;font:600 17px/1.18 var(--body);letter-spacing:-.374px;transition:transform .12s ease-out}}
+html[data-skin=clean] .btn:active{{transform:scale(.95)}}
+html[data-skin=clean] .btn.sm{{font-size:14px;letter-spacing:-.224px;padding:8px 16px}}
+html[data-skin=clean] .btn.ghost{{background:transparent;color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}}
+html[data-skin=clean] :is(.btn.gold,.btn.chestbtn){{background:var(--fg);color:var(--inv)}}
 html[data-skin=clean] .btn::before,html[data-skin=clean] .btn::after{{display:none}}
-html[data-skin=clean] .chip{{background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:999px;font-weight:500}}
-html[data-skin=clean] :is(.seg a.on,.dpill.on,.chip.on){{background:var(--acc);color:var(--on);border-color:var(--acc)}}
-html[data-skin=clean] .seg{{background:var(--card2);border:0;border-radius:12px;padding:3px}}
-html[data-skin=clean] .seg a{{font-size:13px;font-weight:600;border-radius:10px}}
-html[data-skin=clean] :is(.xpbar,.qbar,.prog,.hp){{box-shadow:none;height:6px}}
-html[data-skin=clean] .xpbar i,html[data-skin=clean] :is(.qbar,.prog,.rkbar) i{{background:var(--acc)}}
-html[data-skin=clean] .hp i{{background:linear-gradient(90deg,#ff6b6b,#ffb86b)}}
-html[data-skin=clean] nav#tabs{{background:color-mix(in srgb,var(--bg) 95%,transparent);border-top:1px solid var(--line)}}
+html[data-skin=clean] .chip{{background:var(--card2);border:1px solid transparent;color:var(--fg);font-weight:400}}
+html[data-skin=clean] :is(.seg a.on,.dpill.on,.chip.on){{background:var(--fg);color:var(--inv);border-color:var(--fg);box-shadow:none}}
+html[data-skin=clean] .seg{{background:var(--card);border:0;padding:4px}}
+html[data-skin=clean] .seg a{{font-size:14px;font-weight:600}}
+html[data-skin=clean] :is(.xpbar,.qbar,.prog,.hp){{background:var(--trk);box-shadow:none;height:6px}}
+html[data-skin=clean] .xpbar i,html[data-skin=clean] :is(.qbar,.prog,.rkbar) i{{background:var(--acc2);box-shadow:none}}
+html[data-skin=clean] .hp i{{background:var(--red,#ff453a);box-shadow:none}}
+html[data-skin=clean] nav#tabs{{background:var(--navbg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);box-shadow:none}}
 html[data-skin=clean] nav#tabs::before,html[data-skin=clean] nav#tabs::after{{display:none}}
-html[data-skin=clean] nav#tabs a{{font-weight:500;letter-spacing:0;text-transform:none}}
-html[data-skin=clean] nav#tabs a.on{{background:none;box-shadow:none;color:var(--acc)}}
+html[data-skin=clean] nav#tabs a{{font-weight:400;letter-spacing:0;text-transform:none;border-radius:0;color:var(--mut)}}
+html[data-skin=clean] nav#tabs a.on{{background:none;box-shadow:none;color:var(--acc2)}}
 html[data-skin=clean] nav#tabs a.on::before,html[data-skin=clean] nav#tabs a.on::after{{display:none}}
-html[data-skin=clean] :is(.qi,.dgi,.mi){{background:var(--card2);border:0;box-shadow:none;border-radius:12px}}
-html[data-skin=clean] :is(input,select,textarea){{background:var(--card2);border:1px solid var(--line);border-radius:10px;box-shadow:none}}
-html[data-skin=clean] .coins{{background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:999px}}
-html[data-skin=clean] .orb{{background:var(--card);box-shadow:none}}
+html[data-skin=clean] :is(.qi,.dgi,.mi){{background:var(--card2);border:0;box-shadow:none}}
+html[data-skin=clean] :is(input,select,textarea){{background:var(--card2);border:1px solid transparent;box-shadow:none}}
+html[data-skin=clean] .coins{{background:var(--card2);border:0;color:var(--fg);padding:6px 12px}}
+html[data-skin=clean] .orb{{background:var(--card);box-shadow:none;border:1px solid var(--line2)}}
+html[data-skin=clean] .bub.big .orb{{background:var(--card2);border-color:var(--acc2)}}
 html[data-skin=clean] .bub{{animation:none}}
-html[data-skin=clean] .orbit{{display:none}}
-html[data-skin=clean] .oi .gi{{filter:none;background:var(--acc)}}
-html[data-skin=clean] .big .ov{{color:var(--fg)}}
+html[data-skin=clean] .orbit ellipse{{stroke:var(--line2);opacity:.5}}
+html[data-skin=clean] .hud.bn-plain{{background:var(--card)}}
+html[data-skin=clean] .hud.bn-plain::after{{display:none}}
+html[data-skin=clean] .oi .gi{{filter:none;background:var(--fg)}}
+html[data-skin=clean] .big .oi .gi{{background:var(--acc2)}}
+html[data-skin=clean] .ov{{font-weight:600}}
+html[data-skin=clean] .big .ov{{color:var(--fg);font-weight:600}}
+html[data-skin=clean] .bl{{font:400 12px/1.2 var(--body);letter-spacing:-.1px;color:var(--mut);opacity:1}}
+html[data-skin=clean] .big .bl{{font:600 21px/1.19 var(--disp);letter-spacing:-.2px;text-transform:none;color:var(--fg);background:none}}
+/* three shapes only: pills for actions, 11px for fields and small tiles, 18px for cards
+   (these selectors have to beat the shared corner rule in skins_base.css) */
+html[data-skin=clean][data-skin]:not([data-skin=hud]):root :is(.btn,.btn.sm,.chip,.seg,.seg a,.dpill,.coins,.pill,.xpchip,.toast,.xpbar){{border-radius:999px}}
+html[data-skin=clean][data-skin]:not([data-skin=hud]):root :is(input,select,textarea,.qi,.dgi,.mi,.pick,.icon,.thumb){{border-radius:11px}}
 """)
 
 # ---------------------------------------------------------------- Imperial China
@@ -684,7 +702,7 @@ body.focus #trybar{bottom:calc(16px + env(safe-area-inset-bottom))}
 # ---------------------------------------------------------------- themes recolour interfaces
 # With any theme except the default Basic, an interface's accents (frames, ornaments, buttons, tabs, bars, markers)
 # take the theme's two colours; its scenery keeps its own. Theme colours are read from game.js so they stay in sync.
-THEMES = re.findall(r"\['(\w+)', '[^']+', \d+, '(#[0-9a-fA-F]{6})', '(#[0-9a-fA-F]{6})'\]", (HERE.parent / 'game.js').read_text())
+THEMES = re.findall(r"\['(\w+)', '[^']+', \d+, '(#[0-9a-fA-F]{6})', '(#[0-9a-fA-F]{6})'\]", (HERE.parent / 'game.js').read_text(encoding='utf-8'))
 T = 'html[data-tint][data-skin]'
 TINT = "\n/* ==========================================================================\n   Themes recolour the interfaces (html[data-tint])\n   ========================================================================== */\n"
 
@@ -1003,5 +1021,45 @@ PREST = "\n/* prestige crests: each interface's ornament for level-only rings (m
     f"html[data-skin={k}]{{--pcrest:{svg(crest_metal(sh, cu), '0 0 120 120')};--pgem:{svg(chr(60) + 'g fill=' + chr(39) + '#fff' + chr(39) + '>' + gm + '</g>', '0 0 120 120')}}}\n"
     for k, (sh, cu, gm) in crest_build().items())
 
-OUT.write_text((HERE / 'skins_base.css').read_text() + ANIM + ''.join(SKINS) + TINT + BUB + PREVIEW + PREST + POD + BBG)
+# ---------------------------------------------------------------- the other looks of the small set
+# Paper, Carbon and Clay are Minimal's rules (every rule written for data-skin=clean, wherever it is in this file) with
+# their own colours, type and corners. Each follows one guide of awesome-design-md: Paper the same Apple guide on its
+# light surfaces, Carbon the Nike guide (black and white, tall condensed capitals), Clay the Oura guide (warm paper
+# tones, a serif for headlines, one gold).
+LOOKS = {
+    'paper': """
+html[data-skin=paper]{--bg:#f5f5f7;--glow:#f5f5f7;--acc:#0071e3;--acc2:#0066cc;--fg:#1d1d1f;--mut:#6e6e73;--on:#ffffff;
+  --card:#ffffff;--card2:#e8e8ed;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.2);--inv:#ffffff;--trk:rgba(0,0,0,.1);--navbg:rgba(245,245,247,.82);color-scheme:light}
+""",
+    'carbon': """
+html[data-skin=carbon]{--bg:#111111;--glow:#111111;--acc:#ffffff;--acc2:#ffffff;--fg:#ffffff;--mut:#9e9ea0;--on:#111111;--r:24px;
+  --card:#1c1c1e;--card2:#2b2b2e;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.26);--inv:#111111;--navbg:rgba(17,17,17,.82);
+  --hd:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--disp:'Inter',system-ui,-apple-system,sans-serif;--body:'Inter',system-ui,-apple-system,sans-serif}
+html[data-skin=carbon][data-skin]:root h1{font:700 46px/.95 var(--hd);letter-spacing:.01em;text-transform:uppercase}
+html[data-skin=carbon][data-skin]:root h2{font:700 34px/1 var(--hd);letter-spacing:.01em;text-transform:uppercase}
+html[data-skin=carbon][data-skin]:root h2.sec{font:700 24px/1 var(--hd);letter-spacing:.03em;text-transform:uppercase}
+html[data-skin=carbon][data-skin]:root .big .bl{font:700 24px/1 var(--hd);letter-spacing:.03em;text-transform:uppercase}
+html[data-skin=carbon][data-skin]:root :is(.opt.on,.mkt.on,.quest.ok,.slip){background:var(--card2)}
+""",
+    'clay': """
+html[data-skin=clay]{--bg:#1b1815;--glow:#1b1815;--acc:#ddaa61;--acc2:#ddbe78;--fg:#f7f1e8;--mut:#b3aa9c;--on:#1b1815;--r:12px;
+  --card:#27221d;--card2:#352e27;--line:rgba(247,241,232,.09);--line2:rgba(247,241,232,.24);--inv:#1b1815;--trk:rgba(247,241,232,.14);--navbg:rgba(27,24,21,.84);
+  --hd:'Fraunces',Georgia,'Times New Roman',serif;--disp:'Inter',system-ui,-apple-system,sans-serif;--body:'Inter',system-ui,-apple-system,sans-serif}
+html[data-skin=clay][data-skin]:root h1{font:500 36px/1.1 var(--hd);letter-spacing:-.01em}
+html[data-skin=clay][data-skin]:root h2{font:500 29px/1.14 var(--hd);letter-spacing:-.01em}
+html[data-skin=clay][data-skin]:root h2.sec{font:500 22px/1.2 var(--hd);letter-spacing:0}
+html[data-skin=clay][data-skin]:root .big .bl{font:500 22px/1.2 var(--hd);letter-spacing:0}
+""",
+}
+
+
+def looks_css(css):
+    """Every rule of css whose selector names data-skin=clean, once per look, then that look's own rules."""
+    rules = [r for r in re.findall(r'[^{}]+\{[^{}]*\}', css) if 'data-skin=clean' in r.split('{')[0]]
+    return ''.join(''.join(r.replace('data-skin=clean', f'data-skin={k}') for r in rules) + own for k, own in LOOKS.items())
+
+
+CSS = (HERE / 'skins_base.css').read_text(encoding='utf-8') + ANIM + ''.join(SKINS) + TINT + BUB + PREVIEW + PREST + POD + BBG
+NOTE = chr(10) + '/* Paper, Carbon and Clay: Minimal with other colours, type and corners */' + chr(10)
+OUT.write_text(CSS + NOTE + looks_css(CSS), encoding='utf-8')
 print('wrote', OUT, OUT.stat().st_size, 'bytes,', len(SKINS), 'skins')
