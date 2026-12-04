@@ -1407,3 +1407,31 @@ body.hf .xpchip{white-space:nowrap}
 html .exhead h1{flex:1;min-width:0;margin:0;font-size:28px;line-height:1.14;overflow-wrap:anywhere}
 .exhead .rkline{order:3;flex:0 0 100%;margin:0}
 .wgbadge{display:inline-grid;color:var(--acc2,var(--acc));filter:none}
+
+/* Profile: plain rows to the shop, badges and settings */
+.plist{display:flex;flex-direction:column;gap:8px;margin:14px 0 8px}
+.card.prow{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0;color:var(--fg);text-decoration:none}
+.prow-i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);flex:none}
+.prow b{display:block;font-weight:600}
+.prow small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.prow>svg{color:var(--mut);flex:none}
+
+/* Shop tiles: the picture tries the item, the one button below buys or wears it */
+.sw .swface{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.sw .swface .rar{align-self:flex-start}
+.sw.trying{outline:2px solid var(--acc);outline-offset:-2px}
+.sw.trying .rar{color:var(--acc)}
+.sw .swlock{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:7px 0;color:var(--mut);font-size:12px}
+.sw .swlock .gi{width:13px;height:13px}
+
+/* Workout: the set you are on stands out, the circles read as buttons, the extras sit quietly at the end */
+.sets tr.cur td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sets tr.cur td:first-child{border-radius:12px 0 0 12px;color:var(--acc);font-weight:700}
+.sets tr.cur td:last-child{border-radius:0 12px 12px 0}
+.sets .ck:not(.on){background:transparent;border:2px solid color-mix(in srgb,var(--fg) 30%,transparent)}
+.wnav{margin-top:16px}
+.wnav+.evadd,.wnav~button.btn.ghost.sm{display:inline-flex;margin:12px 8px 0 0}
+
+/* Train: removing a day sits inside the open day, away from Start */
+.day .dayfoot{gap:8px;margin-top:10px;flex-wrap:wrap}
+.day .dayfoot .btn{flex:0 0 auto}

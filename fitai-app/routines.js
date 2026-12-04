@@ -200,7 +200,7 @@ if (typeof i18nAdd === 'function') {
     'Add to my plan': 'Añadir a mi plan', 'In your plan': 'En tu plan', 'Added to your plan': 'Añadida a tu plan', 'Taken out of your plan': 'Quitada de tu plan',
     'Remove from plan': 'Quitar del plan', 'Your plan needs at least one workout.': 'Tu plan necesita al menos un entrenamiento.', 'Keep only my routines in the plan': 'Dejar solo mis rutinas en el plan',
     "Bring back the coach's workouts ({n})": 'Recuperar los entrenamientos del entrenador ({n})',
-    "Make your own plan: create routines, add them to your plan and remove the coach's days with ✕.": 'Hazte tu propio plan: crea rutinas, añádelas a tu plan y quita los días del entrenador con ✕.',
+    "Make your own plan: create routines, add them to your plan and remove the coach's days with ✕.": 'Hazte tu propio plan: crea rutinas y añádelas a tu plan. Abre un día del entrenador para quitarlo.',
     'Complete routine': 'Completar rutina', 'Add Abs & complete': 'Añadir abdominales y completar',
     'Routine completed with core & balanced exercises': 'Rutina completada con abdominales y ejercicios equilibrados',
     'Your routine already covers all main muscle groups.': 'Tu rutina ya cubre todos los grupos musculares principales.',
