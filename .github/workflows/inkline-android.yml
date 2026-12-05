@@ -1,0 +1,113 @@
+name: inkline-android
+
+# Builds Inkline as an Android app (Inkline.apk) from the web app in inkline/
+# wrapped by the Capacitor project in inkline-app/.
+# The APK is signed with the release key kept in the repository secrets
+# INKLINE_KEYSTORE_B64, INKLINE_KEYSTORE_PASSWORD and INKLINE_KEY_ALIAS
+# (made once with inkline-app/tools/make_keystore.py). Every build must use the
+# same key, or phones refuse to install it over the last one.
+# On master the APK is put on the "inkline-android" release, so it has a fixed
+# download link.
+
+on:
+  push:
+    branches: [master]
+    paths: ['inkline/**', 'inkline-app/**', '.github/workflows/inkline-android.yml']
+  pull_request:
+    branches: [master]
+    paths: ['inkline/**', 'inkline-app/**', '.github/workflows/inkline-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inkline-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: inkline-app
+    env:
+      HAS_KEY: ${{ secrets.INKLINE_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: inkline-app/package-lock.json
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Copy the web app into the Android project
+        run: npm run sync:android
+
+      - name: Unpack the release key
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.INKLINE_KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/inkline-release.p12"
+          echo "INKLINE_KEYSTORE=$RUNNER_TEMP/inkline-release.p12" >> "$GITHUB_ENV"
+
+      - name: No release key
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::warning::INKLINE_KEYSTORE_B64 is not set, so the APK is unsigned and will not install. See inkline-app/README.md."
+          if [ "$GITHUB_REF" = "refs/heads/master" ]; then exit 1; fi
+
+      - name: Build the APK
+        working-directory: inkline-app/android
+        env:
+          INKLINE_KEYSTORE_PASSWORD: ${{ secrets.INKLINE_KEYSTORE_PASSWORD }}
+          INKLINE_KEY_ALIAS: ${{ secrets.INKLINE_KEY_ALIAS }}
+          INKLINE_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Check and name Inkline.apk
+        run: |
+          out=android/app/build/outputs/apk/release
+          ls "$out"
+          if [ "$HAS_KEY" = "true" ]; then
+            apk="$out/app-release.apk"
+            apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+            "$apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          else
+            apk="$out/app-release-unsigned.apk"
+          fi
+          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt" dump badging "$apk" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
+          cp "$apk" Inkline.apk
+          ls -lh Inkline.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inkline-apk
+          path: inkline-app/Inkline.apk
+          if-no-files-found: error
+
+      - name: Put Inkline.apk on the inkline-android release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view inkline-android >/dev/null 2>&1; then
+            gh release create inkline-android --prerelease --target "$GITHUB_SHA" \
+              --title "Inkline for Android" \
+              --notes "Inkline for Android, rebuilt on every change. Download Inkline.apk on the phone, open it and allow installing from your browser."
+          fi
+          gh release upload inkline-android Inkline.apk --clobber

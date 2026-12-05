@@ -26,3 +26,29 @@ for name in ("splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732
     splash.save(ASSETS / "Splash.imageset" / name)
 
 print("iOS icon and launch images written to", ASSETS)
+
+# Android: replace every launcher icon and launch image the template made, keeping each file's size.
+from PIL import ImageDraw  # noqa: E402
+
+RES = HERE.parent / "android" / "app" / "src" / "main" / "res"
+if RES.exists():
+    for f in RES.glob("mipmap-*/*.png"):
+        n = Image.open(f).size[0]
+        if f.stem == "ic_launcher_foreground":
+            # Adaptive icon layer: the mark inside the middle 61 %, which every launcher mask keeps.
+            im = icon(n, pad=0.2)
+        elif f.stem == "ic_launcher_round":
+            im = icon(n, pad=0.06)
+            mask = Image.new("L", (n * 4, n * 4), 0)
+            ImageDraw.Draw(mask).ellipse([0, 0, n * 4 - 1, n * 4 - 1], fill=255)
+            im.putalpha(mask.resize((n, n), Image.LANCZOS))
+        else:
+            im = icon(n, pad=0.06)
+        im.save(f)
+    for f in RES.glob("drawable*/splash.png"):
+        w, h = Image.open(f).size
+        m = min(w, h) // 4
+        im = Image.new("RGB", (w, h), (255, 255, 255))
+        im.paste(icon(m).convert("RGB"), ((w - m) // 2, (h - m) // 2))
+        im.save(f)
+    print("Android icons and launch images written to", RES)

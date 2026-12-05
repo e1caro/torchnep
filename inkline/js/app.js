@@ -549,6 +549,12 @@
   $('#scrim').addEventListener('click', () => { if (!$('#onboard').classList.contains('open')) closeSheet(); });
   $$('[data-close]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); closeSheet(); }));
   addEventListener('keydown', e => { if (e.key === 'Escape' && openSheet && openSheet.id !== 'onboard') closeSheet(); });
+  /* Android app: the back button closes the open sheet first, then sends the app to the background. */
+  const nativeApp = X.isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (nativeApp) nativeApp.addListener('backButton', () => {
+    if (openSheet) { if (openSheet.id !== 'onboard') closeSheet(); }
+    else nativeApp.minimizeApp();
+  });
   /* Drag a sheet down by its header to dismiss it. */
   $$('.sheet-head').forEach(h => {
     let drag = null;

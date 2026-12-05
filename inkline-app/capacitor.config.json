@@ -7,5 +7,10 @@
     "contentInset": "never",
     "backgroundColor": "#ffffff",
     "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT"
+    }
   }
 }
