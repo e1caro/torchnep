@@ -9,6 +9,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
+  --right: env(safe-area-inset-right, 0px);
 }
 * { box-sizing: border-box; }
 html {
@@ -207,3 +209,19 @@ a.btn-primary { text-decoration: none; }
 .steps .ico { width: 18px; height: 18px; vertical-align: -3px; color: var(--blue); }
 .note.url { user-select: all; -webkit-user-select: all; word-break: break-all; }
 #shareFmt { margin-top: 4px; }
+
+/* Phone held sideways: the tabs become a rail on the left so the page keeps its height, and the style view puts
+ * the preview beside its controls. Insets keep buttons clear of the notch on either side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { flex-direction: row; }
+  .tabs { order: -1; flex-direction: column; justify-content: center; gap: 4px; padding: calc(var(--top) + 8px) 4px calc(var(--bottom) + 8px) calc(var(--left) + 4px); }
+  .tabs button { flex: none; width: 64px; height: 56px; }
+  .bar { padding: calc(var(--top) + 4px) calc(var(--right) + 8px) 4px 8px; }
+  .float-btn.right { right: calc(var(--right) + 14px); }
+  .page-hint { right: calc(var(--right) + 14px); }
+  #styleView { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  #pvWrap { grid-column: 1; grid-row: 1 / 4; min-height: 0; }
+  #pvNote { grid-column: 2; grid-row: 1; padding-right: calc(var(--right) + 16px); }
+  #pageCtl, #selCtl { grid-column: 2; grid-row: 2; padding-right: calc(var(--right) + 20px); }
+  .share-bar { grid-column: 2; grid-row: 3; padding-right: calc(var(--right) + 20px); }
+}

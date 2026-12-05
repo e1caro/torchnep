@@ -1,5 +1,5 @@
 /* Service worker: makes Inkline installable and usable offline. Bump VERSION when any file changes. */
-const VERSION = 'inkline-4';
+const VERSION = 'inkline-5';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/ink.js', 'js/export.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'];
 

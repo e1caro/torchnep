@@ -66,7 +66,8 @@
 
   /* ---------- camera: centre (cx, cy) in page units and scale s (screen px per page unit) ---------- */
   const cam = { cx: 540, cy: 300, s: 1 }, tgt = { cx: 540, cy: 300, s: 1 };
-  const baseXh = () => clamp(vh * 0.13, 52, 120);
+  // Sideways the stage is short and wide: letters take a bigger share of the height, and more of the line shows.
+  const baseXh = () => clamp(vh * (vw > vh * 1.3 ? 0.16 : 0.13), 52, 120);
   const closeScale = L => (baseXh() * S.zoom) / L.xh;
   const pageScale = L => Math.min(vw / L.W, vh / L.H) * 0.94;
   function setTgt(cx, cy, s, L) {
