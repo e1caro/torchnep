@@ -1,12 +1,15 @@
 {
   "name": "inkline-app",
   "private": true,
-  "description": "Inkline as a native iOS app (Capacitor wrapper around ../inkline).",
+  "description": "Inkline as native iOS and Android apps (Capacitor wrapper around ../inkline).",
   "scripts": {
     "web": "node tools/copy-web.mjs",
-    "sync": "npm run web && npx cap sync ios"
+    "sync": "npm run web && npx cap sync ios",
+    "sync:android": "npm run web && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.1.0",
     "@capacitor/filesystem": "9.0.0",
     "@capacitor/ios": "9.1.0",
