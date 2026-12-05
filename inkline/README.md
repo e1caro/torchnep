@@ -18,6 +18,17 @@ Chrome and add it to the Home Screen. It works offline and keeps everything on t
   dry ink) and format (post 4:5, square, story 9:16) can be changed at any time. Share a PNG (transparent paper makes a
   sticker) or a write-on MP4 that replays the strokes, straight to the phone's share sheet (Instagram, Photos...).
 
+## Get it on your phone
+
+Open https://e1caro.github.io/torchnep/inkline/ on the phone.
+
+- **iPhone:** in Safari tap Share, then **Add to Home Screen**, then **Add**. Inkline then opens full screen from its
+  icon and works offline. The app shows these steps itself (Settings > Add to Home Screen, and once on the second
+  visit).
+- **Android:** Chrome offers **Install app**; the same button is in Settings.
+- **To Instagram:** Style > Share. Pick Post, Square or Story, tap **Share to Instagram**, then pick Instagram in the
+  phone's share sheet (Feed, Stories or Messages). **Save Image** in the same sheet puts it in Photos.
+
 ## Files
 
 - `js/ink.js`: page geometry, guide lines, drills and the pen models.
