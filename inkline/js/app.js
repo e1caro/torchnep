@@ -1224,6 +1224,7 @@
     if (r === 'saved') toast(`${what} saved to Downloads.`);
     else if (r === 'busy') toast('One moment, then try again.');
     else if (r === 'host') toast('This app cannot save files. Open Inkline in a browser to save.');
+    else if (r === 'failed') toast('Could not open the share sheet. Try again.');
   }
   $('#shareImg').addEventListener('click', async () => {
     if (!imgFile) return;
@@ -1248,7 +1249,7 @@
    * the sheet shows those steps; Android browsers offer a one-tap install prompt. */
   const APP_URL = 'https://e1caro.github.io/torchnep/inkline/';
   const app = {
-    standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    standalone: X.isNative() || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
     inFrame: (() => { try { return window.top !== window; } catch (e) { return true; } })(),
     isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
     prompt: null,

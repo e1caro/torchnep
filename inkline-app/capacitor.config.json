@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.e1caro.inkline",
+  "appName": "Inkline",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

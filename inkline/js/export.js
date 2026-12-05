@@ -306,8 +306,30 @@
     if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { hostSave = d; }, () => {});
   } catch (e) { /* not inside Claude */ }
 
+  /* In the iPhone app (Capacitor) the file is written to the app's cache and handed to the native share sheet,
+   * which lists Instagram, Save Image / Save Video and Messages. */
+  const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  function toBase64(blob) {
+    return new Promise((ok, fail) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(',')[1]);
+      r.onerror = () => fail(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+  async function nativeSend(file) {
+    const { Filesystem, Share } = window.Capacitor.Plugins;
+    const { uri } = await Filesystem.writeFile({ path: file.name, data: await toBase64(file), directory: 'CACHE' });
+    try { await Share.share({ files: [uri] }); return 'shared'; }
+    catch (e) { if (/cancel/i.test(String(e && e.message))) return 'cancelled'; throw e; }
+  }
+
   /* Opens the phone's share sheet (Instagram, Photos, Messages...) or downloads the file. */
   async function share(file) {
+    if (isNative()) {
+      try { return await nativeSend(file); }
+      catch (e) { return 'failed'; }
+    }
     if (hostSave) {
       try { await hostSave.save({ filename: file.name, data: file }); return 'shared'; }
       catch (e) {
@@ -327,9 +349,9 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     return 'saved';
   }
-  const canShareFiles = () => !!(hostSave || (navigator.canShare && navigator.share));
+  const canShareFiles = () => !!(isNative() || hostSave || (navigator.canShare && navigator.share));
   /* True when the phone's own share sheet opens, which is where Instagram appears. */
-  const nativeShare = () => !hostSave && !!(navigator.canShare && navigator.share);
+  const nativeShare = () => isNative() || (!hostSave && !!(navigator.canShare && navigator.share));
 
-  window.InklineExport = { FORMATS, EFFECTS, render, frame, camOf, setPhoto, hasPhoto, makeImage, makeVideo, videoType, share, canShareFiles, nativeShare, luminance, rgba };
+  window.InklineExport = { FORMATS, EFFECTS, render, frame, camOf, setPhoto, hasPhoto, makeImage, makeVideo, videoType, share, canShareFiles, nativeShare, isNative, luminance, rgba };
 })();

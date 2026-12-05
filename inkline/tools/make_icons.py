@@ -37,10 +37,11 @@ def icon(size, pad=0.0):
     return im.resize((size, size), Image.LANCZOS)
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-icon(512).save(OUT / "icon-512.png")
-icon(192).save(OUT / "icon-192.png")
-icon(512, pad=0.1).save(OUT / "icon-maskable-512.png")
-icon(180).convert("RGB").save(OUT / "apple-touch-icon.png")
-icon(64).save(OUT / "favicon.png")
-print("icons written to", OUT)
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    icon(512).save(OUT / "icon-512.png")
+    icon(192).save(OUT / "icon-192.png")
+    icon(512, pad=0.1).save(OUT / "icon-maskable-512.png")
+    icon(180).convert("RGB").save(OUT / "apple-touch-icon.png")
+    icon(64).save(OUT / "favicon.png")
+    print("icons written to", OUT)
