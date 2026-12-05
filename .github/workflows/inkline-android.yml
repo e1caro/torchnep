@@ -84,13 +84,14 @@ jobs:
           ls "$out"
           if [ "$HAS_KEY" = "true" ]; then
             apk="$out/app-release.apk"
-            apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-            "$apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+            apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+            echo "Using $apksigner"
+            "$apksigner" verify --verbose --print-certs "$apk"
           else
             apk="$out/app-release-unsigned.apk"
           fi
-          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$aapt" dump badging "$apk" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
+          aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$aapt" dump badging "$apk" | head -3
           cp "$apk" Inkline.apk
           ls -lh Inkline.apk
 
