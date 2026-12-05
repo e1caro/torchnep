@@ -1,0 +1,86 @@
+name: inkline-ios
+
+# Builds Inkline as an iPhone app (Inkline.ipa) on a GitHub Mac, from the web app
+# in inkline/ wrapped by the Capacitor project in inkline-app/.
+# The .ipa is unsigned on purpose: Sideloadly signs it with your own Apple ID
+# when it installs it on your phone (steps in inkline-app/README.md).
+# On master the .ipa is also put on the "inkline-ios" release, so it has a
+# fixed download link.
+
+on:
+  push:
+    branches: [master]
+    paths: ['inkline/**', 'inkline-app/**', '.github/workflows/inkline-ios.yml']
+  pull_request:
+    branches: [master]
+    paths: ['inkline/**', 'inkline-app/**', '.github/workflows/inkline-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inkline-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: inkline-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: inkline-app/package-lock.json
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Copy the web app into the iOS project
+        run: npm run sync
+
+      - name: Show the Xcode in use
+        run: xcodebuild -version
+
+      - name: Build the app (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build
+
+      - name: Package Inkline.ipa
+        run: |
+          app=build/Build/Products/Release-iphoneos/App.app
+          test -x "$app/App" || { echo "App binary missing in $app"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' "$app/Info.plist"
+          test -f "$app/public/index.html" || { echo "Web app missing in $app/public"; exit 1; }
+          mkdir -p out/Payload
+          cp -R "$app" out/Payload/
+          (cd out && zip -qry ../Inkline.ipa Payload)
+          ls -lh Inkline.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inkline-ipa
+          path: inkline-app/Inkline.ipa
+          if-no-files-found: error
+
+      - name: Put Inkline.ipa on the inkline-ios release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view inkline-ios >/dev/null 2>&1; then
+            gh release create inkline-ios --prerelease --target "$GITHUB_SHA" \
+              --title "Inkline for iPhone" \
+              --notes "Unsigned iPhone build of Inkline, rebuilt on every change. Install it with Sideloadly: see inkline-app/README.md."
+          fi
+          gh release upload inkline-ios Inkline.ipa --clobber
