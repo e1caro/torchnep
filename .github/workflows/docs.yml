@@ -80,6 +80,11 @@ jobs:
           cp -r poker site/poker
           rm -rf site/poker/tests site/poker/tools
 
+      - name: Add the Inkline calligraphy app (served at /inkline/, without its tools)
+        run: |
+          cp -r inkline site/inkline
+          rm -rf site/inkline/tools
+
       - name: Upload the site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
