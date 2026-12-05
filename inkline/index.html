@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Inkline</title>
+<meta name="description" content="Learn calligraphy with your finger or a stylus. The page zooms in while you write on the guide lines and steps back so you can see the line. Style it and share it to Instagram.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inkline">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <section id="writeView" class="view">
+    <header class="bar">
+      <button id="undo" class="icon-btn" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 14"/></svg></button>
+      <button id="redo" class="icon-btn" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 20 14"/></svg></button>
+      <button class="title-btn"><span id="topTitle">Downstrokes</span><svg viewBox="0 0 24 24" class="chev"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="penBtn" class="pen-btn" aria-label="Pen and guide lines"><svg viewBox="0 0 24 24"><path d="M14 3l7 7-9 9-6 1 1-6zM12 5l7 7"/></svg><span id="penLabel">Broad nib</span></button>
+      <button id="finishBtn" class="finish-btn">Finish</button>
+      <button id="moreBtn" class="icon-btn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    </header>
+    <main id="stage">
+      <canvas id="cv" aria-label="Writing page"></canvas>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="pageHint" class="page-hint" hidden>Tap where you want to write</div>
+      <button id="zoomBtn" class="float-btn left"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5"/></svg><span id="zoomTxt">Page</span></button>
+      <button id="eraserBtn" class="float-btn center" aria-label="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4a1.5 1.5 0 0 1 0 2.1L11 19H6.5l-3-3a1.5 1.5 0 0 1 0-2.1l9.9-9.4a1.5 1.5 0 0 1 2.1 0zM9 9.5l5.5 5.5M11 19h9"/></svg></button>
+      <button id="nextLine" class="float-btn right">Next line<svg viewBox="0 0 24 24"><path d="M20 5v7H6m4-4l-4 4 4 4"/></svg></button>
+    </main>
+  </section>
+
+  <section id="styleView" class="view" hidden>
+    <div id="pvWrap" class="pv-wrap">
+      <canvas id="pv" aria-label="Preview. Tap a word to edit it."></canvas>
+      <div class="pv-tools">
+        <button id="sUndo" class="round-btn" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 14"/></svg></button>
+        <button id="sRedo" class="round-btn" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 20 14"/></svg></button>
+      </div>
+    </div>
+    <p id="pvNote" class="note pv-note"></p>
+    <div id="pageCtl" class="controls">
+      <div class="group"><div class="label">Format</div>
+        <div class="seg" id="fmtSeg"><button data-v="post">Post</button><button data-v="square">Square</button><button data-v="story">Story</button></div></div>
+      <div class="group"><div class="label">Layout</div>
+        <div class="seg" id="layoutSeg"><button data-v="fit">Fit</button><button data-v="page">Page</button><button data-v="free">Custom</button></div></div>
+      <div class="group"><div class="label">Background</div>
+        <div class="photo-row">
+          <label id="photoBtn" class="photo-btn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span id="photoTxt">Use a photo</span><input id="photoIn" type="file" accept="image/*"></label>
+          <button id="photoOff" class="btn-link">Remove photo</button>
+        </div>
+        <label id="shadeRow" class="slider-row"><span>Photo shade <b id="shadeVal">None</b></span><input id="shade" type="range" min="-100" max="100" step="1" value="0"></label>
+        <div class="swatches" id="paperSw"></div></div>
+      <div class="group"><div class="label">Ink</div><div class="swatches" id="inkSw"></div></div>
+      <div class="group"><div class="label">Effect</div><div class="fx-row" id="fxChips"></div></div>
+      <div class="group" id="ink2Group"><div class="label" id="ink2Label">Second color</div><div class="swatches" id="ink2Sw"></div></div>
+      <label id="grainRow" class="toggle-row">Paper grain<input type="checkbox" id="grainSw" class="switch"></label>
+      <label class="toggle-row">Show the guide lines<input type="checkbox" id="exGuidesSw" class="switch"></label>
+      <div class="group" id="gStyleGroup"><div class="fx-row" id="gStyle"></div></div>
+    </div>
+    <div id="selCtl" class="controls" hidden>
+      <div class="sel-head"><b id="selTitle">1 word selected</b><button id="selDone" class="done-pill">Done</button></div>
+      <div class="actions">
+        <button id="selDup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Duplicate</button>
+        <button id="selCenter"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10v8H7z"/></svg>Center</button>
+        <button id="selFront"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M4 14V6a2 2 0 0 1 2-2h8"/></svg>To front</button>
+        <button id="selDel" class="danger"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</button>
+      </div>
+      <label class="slider-row"><span>Size</span><input id="selSize" type="range" min="25" max="300" step="1" value="100"></label>
+      <label class="slider-row"><span>Rotate</span><input id="selRot" type="range" min="-180" max="180" step="1" value="0"></label>
+      <div class="group"><div class="label">Ink</div><div class="swatches" id="selInk"></div></div>
+      <div class="group"><div class="label">Effect</div><div class="fx-row" id="selFx"></div></div>
+      <div class="group"><div class="label">Lines behind it</div><div class="fx-row" id="selLines"></div></div>
+      <div class="group" id="selLnMore">
+        <div class="seg" id="selLnWt"><button data-v="s">Thin</button><button data-v="m">Medium</button><button data-v="b">Bold</button></div>
+        <div class="label">Line color</div><div class="swatches" id="selLnColor"></div></div>
+      <div class="group" id="selInk2Group"><div class="label" id="selInk2Label">Second color</div><div class="swatches" id="selInk2"></div></div>
+      <button id="selReset" class="btn-link">Use the page style again</button>
+    </div>
+    <div class="share-bar"><button id="shareBtn" class="btn-primary">Share</button></div>
+  </section>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="practice"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18M8 4l-2 16"/></svg>Practice</button>
+    <button data-tab="write"><svg viewBox="0 0 24 24"><path d="M14 3l7 7-9 9-6 1 1-6zM12 5l7 7"/></svg>Write</button>
+    <button data-tab="style"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>Style</button>
+  </nav>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+
+<div id="onboard" class="sheet tall" hidden role="dialog" aria-labelledby="obTitle">
+  <div class="sheet-head"><div class="grabber"></div></div>
+  <h1 id="obTitle">Inkline</h1>
+  <p class="lead">Write with your finger or a stylus, held like a pen. The page zooms in on the guide lines while you form each letter, then steps back so you can see the whole line.</p>
+  <p class="label">Where are you starting?</p>
+  <button class="row-item" data-level="new"><span class="ri-title">New to calligraphy</span><span class="ri-sub">Start with downstrokes and get feedback on slant and lines.</span></button>
+  <button class="row-item" data-level="some"><span class="ri-title">I have practised a bit</span><span class="ri-sub">Trace and copy words, with feedback.</span></button>
+  <button class="row-item" data-level="lots"><span class="ri-title">I write often</span><span class="ri-sub">Blank lines, no feedback, no stepping back.</span></button>
+  <button id="fastTrack" class="btn-text">Skip. Just let me write</button>
+</div>
+
+<div id="drillSheet" class="sheet" hidden role="dialog" aria-label="Drills">
+  <div class="sheet-head"><div class="grabber"></div><h2>Practice</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="drillList" class="list"></div>
+  <label id="wordRow" class="field" hidden>Word to trace<input id="wordInput" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+</div>
+
+<div id="penSheet" class="sheet tall" hidden role="dialog" aria-label="Pen">
+  <div class="sheet-head"><div class="grabber"></div><h2>Pen</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <canvas id="penSample" class="pen-sample" aria-hidden="true"></canvas>
+  <div class="seg" id="penSeg"><button data-v="broad">Broad</button><button data-v="pointed">Pointed</button><button data-v="brush">Brush</button><button data-v="mono">Fineliner</button></div>
+  <label id="angleRow" class="slider-row"><span>Nib angle <b id="angleVal">40°</b></span><input id="angle" type="range" min="0" max="90" step="1"></label>
+  <label class="slider-row"><span>Nib width <b id="widthVal">100%</b></span><input id="width" type="range" min="40" max="220" step="5"></label>
+  <p class="label">Script and guide lines</p>
+  <div id="scriptList" class="list"></div>
+  <p class="label">Line size</p>
+  <div class="seg" id="sizeSeg"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div>
+  <label class="toggle-row">Guide lines<input type="checkbox" id="guidesSw" class="switch"></label>
+</div>
+
+<div id="moreSheet" class="sheet" hidden role="dialog" aria-label="Settings">
+  <div class="sheet-head"><div class="grabber"></div><h2>Settings</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="label">Level</p>
+  <div class="seg" id="levelSeg"><button data-v="new">New</button><button data-v="some">Some</button><button data-v="lots">Lots</button></div>
+  <p class="label">Step back to see the page after a pause</p>
+  <div class="seg" id="stepSeg"><button data-v="0">Off</button><button data-v="3">3 s</button><button data-v="6">6 s</button></div>
+  <p class="label">Eraser</p>
+  <div class="seg" id="eraseSeg"><button data-v="part">Rub out what I touch</button><button data-v="whole">Whole strokes</button></div>
+  <label class="toggle-row">Feedback while practising<input type="checkbox" id="feedbackSw" class="switch"></label>
+  <button id="installBtn" class="btn-secondary wide">Add to Home Screen</button>
+  <button id="clearBtn" class="btn-secondary wide">Clear this page</button>
+</div>
+
+<div id="finishSheet" class="sheet" hidden role="dialog" aria-label="Finished">
+  <div class="sheet-head"><div class="grabber"></div><h2 id="finTitle">Nice work</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <canvas id="finPv" class="fin-pv" aria-label="Your page"></canvas>
+  <div id="finStats" class="fin-stats"></div>
+  <p id="finTip" class="note"></p>
+  <button id="finStyle" class="btn-primary wide">Style &amp; share</button>
+  <button id="finNew" class="btn-secondary wide">New page</button>
+  <button class="btn-text" data-close>Keep writing</button>
+</div>
+
+<div id="shareSheet" class="sheet" hidden role="dialog" aria-label="Share">
+  <div class="sheet-head"><div class="grabber"></div><h2>Share</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="seg" id="shareFmt"><button data-v="post">Post</button><button data-v="square">Square</button><button data-v="story">Story</button></div>
+  <p id="shareNote" class="note"></p>
+  <button id="shareImg" class="btn-primary wide">Share to Instagram</button>
+  <p id="igNote" class="note small"></p>
+  <button id="makeVid" class="btn-secondary wide">Make write-on video</button>
+  <p id="vidNote" class="note small"></p>
+  <button id="shareInstall" class="btn-text" hidden>Get Inkline on your Home Screen</button>
+</div>
+
+<div id="installSheet" class="sheet" hidden role="dialog" aria-label="Get the app">
+  <div class="sheet-head"><div class="grabber"></div><h2>Get the app</h2><button class="close-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="note">Add Inkline to your Home Screen. It opens full screen like any app, works offline and shares straight to Instagram.</p>
+  <div id="installFrame" hidden>
+    <p class="note">This is a preview inside Claude. Open Inkline in Safari, then add it from there.</p>
+    <a id="openApp" class="btn-primary wide" target="_blank" rel="noopener">Open Inkline in Safari</a>
+    <p id="appUrl" class="note small url"></p>
+  </div>
+  <ol id="installIos" class="steps" hidden>
+    <li>Tap <b>Share</b> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> in Safari's toolbar.</li>
+    <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+    <li>Tap <b>Add</b>. Open Inkline from your Home Screen from now on.</li>
+  </ol>
+  <button id="installNow" class="btn-primary wide" hidden>Install Inkline</button>
+  <ol id="installOther" class="steps" hidden>
+    <li>Open your browser's menu <b>⋮</b>.</li>
+    <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+  </ol>
+  <p id="installDone" class="note" hidden>Inkline is already on your Home Screen. You are using the app.</p>
+  <button class="btn-text" data-close>Not now</button>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="js/ink.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
