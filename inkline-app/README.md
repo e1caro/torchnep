@@ -70,7 +70,6 @@ Feed, Stories or Messages. **Save Image** in the same sheet puts it in Photos.
 ## Files
 
 - `capacitor.config.json`: app id `io.github.e1caro.inkline`, name, background, dark status bar icons.
-- `ios/App/App/Info.plist`: Photos and camera permission texts, portrait only on iPhone.
+- `ios/App/App/Info.plist`: Photos and camera permission texts; portrait and landscape.
 - `android/app/build.gradle`: release signing from the CI secrets, version code from the CI run number.
-- `android/app/src/main/AndroidManifest.xml`: portrait only.
 - `tools/copy-web.mjs`: copies the web app, without its tools, service worker and README.
