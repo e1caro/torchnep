@@ -63,7 +63,94 @@
   const badge = (state, text) => `<span class="badge ${state}"><i></i>${esc(text || WORD[state] || state)}</span>`;
   const typing = () => { const a = document.activeElement; return a && $("main").contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("drawer").hidden) $("drawer").hidden = true; });
-  const running = () => (S.local ? S.local.live.filter((j) => j.state === "running") : []).concat((S.started || []).filter((r) => r.state === "running"));
+  const healthOf = (j) => j.health || (j.state === "running" ? "running" : j.state);
+  const running = () => (S.local ? S.local.live.filter((j) => healthOf(j) === "running") : []).concat((S.started || []).filter((r) => r.state === "running"));
+
+  /* ---------- work: every job of this computer, every launch and every queue entry, each with one health ---------- */
+  const HEALTH = { running: "running", stalled: "stalled", paused: "paused", queued: "queued", done: "finished", failed: "failed", stopped: "process gone" };
+  const GROUPS = [["running", "Running"], ["stalled", "Stalled: no update for longer than its steps take"], ["paused", "Paused"], ["queued", "Waiting in a queue"], ["end", "Just finished"]];
+  const groupOf = (h) => (["done", "failed", "stopped"].includes(h) ? "end" : h);
+  const LAMP = {
+    stalled: '<svg viewBox="0 0 16 16"><path d="M8 1.6l6.8 12.2H1.2z" fill="currentColor"/><path d="M8 6.3v3.4M8 11.7v.2" stroke="var(--on)" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    paused: '<svg viewBox="0 0 16 16"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>',
+    done: GLYPH.done, failed: GLYPH.failed,
+    stopped: '<svg viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',
+  };
+  const lamp = (h) => `<span class="lamp ${h}" aria-hidden="true">${LAMP[h] || ""}</span>`;
+  const span = (s) => { s = Math.max(0, Math.round(s || 0)); const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : "under a minute"; };
+  const hhmm = (t) => { const d = new Date(t * 1000), hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " " + hm; };
+  const resultOf = (name) => (window.CRResults && window.CRResults.find ? window.CRResults.find(name) : null);
+  function work() {
+    const now = S.generated, out = [];
+    for (const j of S.local ? S.local.live : []) {
+      const h = healthOf(j), eta = h === "running" && j.eta != null ? j.eta : null;
+      const time = h === "running" ? (eta != null ? [span(eta) + " left", "ends " + hhmm(now + eta)] : ["running", j.started ? "for " + span(now - j.started) : ""])
+        : h === "stalled" ? ["no update", "for " + span(j.quiet)] : h === "paused" ? ["paused", j.paused ? "for " + span(now - j.paused) : ""]
+        : [HEALTH[h] || h, span(j.quiet) + " ago"];
+      const sub = h === "paused" ? [j.note, j.phase] : h === "running" ? [j.phase, j.metric] : [j.phase];
+      out.push({ key: "j:" + j.name, health: h, name: j.name, says: j.says, sub: sub.filter(Boolean).join(" · "), pct: j.total ? Math.min(100, (100 * (j.step || 0)) / j.total) : null,
+        steps: j.total ? `${j.step || 0} of ${j.total}` : "", time, eta, where: "This PC", place: "local", result: resultOf(j.name), order: j.started || j.updated || 0 });
+    }
+    for (const r of (S.started || []).filter((x) => x.state === "running"))
+      out.push({ key: "r:" + r.id, health: "running", name: r.label, says: "started from Command Room", sub: r.last || "", pct: null, steps: "", time: ["running", "since " + hhmm(r.started)], eta: null, where: "This PC", place: "local", order: r.started || 0 });
+    for (const c of S.clusters) for (const q of c.jobs || []) {
+      if (!["running", "queued", "held"].includes(q.state)) continue;
+      const h = q.state === "running" ? "running" : q.state === "held" ? "paused" : "queued";
+      out.push({ key: "q:" + c.id + ":" + q.id, health: h, name: q.name, says: q.row ? "row " + q.row : "", sub: `job ${q.id}${q.nodes ? ", " + q.nodes + " nodes" : ""}`, pct: null, steps: "",
+        time: h === "queued" ? ["queued", q.limit ? "limit " + q.limit : ""] : [q.elapsed || HEALTH[h], q.limit ? "of " + q.limit : ""], eta: null, where: c.label, place: c.id, order: Number(q.id) || 0 });
+    }
+    return out;
+  }
+  /* A row is drawn once; while only its progress and its time change, the bar is moved, not drawn again, so it slides. */
+  const rowSig = (it) => JSON.stringify([it.health, it.name, it.says, it.sub, it.where, it.place, it.result, it.pct == null]);
+  const rowInner = (it) => `${lamp(it.health)}<div class="wname"><b title="${esc(it.name)}">${esc(it.name)}</b><small title="${esc([it.says, it.sub].filter(Boolean).join(" · "))}">${esc([it.says, it.sub].filter(Boolean).join(" · "))}</small></div>
+    <div class="wbar">${it.pct == null ? `<span class="wword">${esc(HEALTH[it.health])}${it.where === "This PC" ? "" : " on " + esc(it.where)}</span>` : `<span class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(it.pct)}" aria-label="${esc(it.name)}, ${esc(HEALTH[it.health])}"><i style="transform:scaleX(${(it.pct / 100).toFixed(4)})"></i></span><span class="wpct"><b>${Math.floor(it.pct)} %</b><small>${esc(it.steps)}</small></span>`}</div>
+    <div class="wtime"><b>${esc(it.time[0])}</b><small>${esc(it.time[1] || "")}</small></div>
+    <div class="wwhere"><button class="link wgo" data-act="goplace" data-id="${esc(it.place)}">${esc(it.where)}</button>${it.result ? `<button class="link" data-act="toresult" data-kind="${esc(it.result.kind)}" data-id="${esc(it.result.key)}" title="${esc(it.result.key)} in Results">${esc(it.result.text)}</button>` : ""}</div>`;
+  let workSeen = null;
+  function patchWork(host, items) {
+    for (const [g, label] of GROUPS) {
+      const its = items.filter((x) => groupOf(x.health) === g).sort((a, b) => a.order - b.order);
+      let sec = host.querySelector(`[data-g="${g}"]`);
+      if (!sec) { sec = document.createElement("section"); sec.className = "wgroup " + g; sec.dataset.g = g; sec.innerHTML = '<h3><span></span><em></em></h3><ul class="wlist"></ul>'; host.appendChild(sec); }
+      sec.hidden = !its.length;
+      sec.querySelector("h3 span").textContent = label; sec.querySelector("h3 em").textContent = its.length;
+      const ul = sec.querySelector("ul"), keep = new Set(its.map((x) => x.key));
+      [...ul.children].forEach((li) => { if (!keep.has(li.dataset.key)) li.remove(); });
+      its.forEach((it, i) => {
+        let li = [...ul.children].find((x) => x.dataset.key === it.key);
+        const sig = rowSig(it);
+        if (!li || li.dataset.sig !== sig) {
+          const fresh = !li; if (!li) { li = document.createElement("li"); li.dataset.key = it.key; }
+          li.className = "wrow " + it.health + (fresh && workSeen && !workSeen.has(it.key) ? " in" : ""); li.dataset.sig = sig; li.innerHTML = rowInner(it);
+        } else {
+          const m = li.querySelector(".meter");
+          if (m && it.pct != null) { m.firstElementChild.style.transform = `scaleX(${(it.pct / 100).toFixed(4)})`; m.setAttribute("aria-valuenow", Math.round(it.pct));
+            li.querySelector(".wpct b").textContent = Math.floor(it.pct) + " %"; li.querySelector(".wpct small").textContent = it.steps; }
+          li.querySelector(".wtime b").textContent = it.time[0]; li.querySelector(".wtime small").textContent = it.time[1] || "";
+        }
+        if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+      });
+    }
+    let none = host.querySelector(".wnone");
+    if (!items.length && !none) { none = document.createElement("p"); none.className = "quiet wnone"; none.textContent = "Nothing is running on this computer, and no queue that was read has a job."; host.appendChild(none); }
+    if (items.length && none) none.remove();
+    workSeen = new Set(items.map((x) => x.key));
+  }
+  /* the row of numbers on top: how many jobs are in each health, and what waits for him in the pipeline */
+  function glance(items) {
+    const n = (h) => items.filter((x) => x.health === h).length, p = P(), c = p.counts, failed = p.steps.filter((s) => s.view === "failed").length;
+    const next = items.filter((x) => x.eta != null).sort((a, b) => a.eta - b.eta)[0], ended = items.filter((x) => groupOf(x.health) === "end").length;
+    const needs = c.ready + c.attention + failed;
+    const tile = (h, label, k, note, act, id) => `<button class="tile ${h}${k ? "" : " zero"}" data-act="${act}" data-id="${id}"><span class="tl">${lamp(h)}${esc(label)}</span><b>${k}</b><small>${esc(note)}</small></button>`;
+    return tile("running", "Running", n("running"), next ? `next ends ${hhmm(S.generated + next.eta)}` : n("running") ? "no end time yet" : "nothing now", "jumpg", "running") +
+      tile("stalled", "Stalled", n("stalled"), n("stalled") ? "no update lately" : "every job reports", "jumpg", "stalled") +
+      tile("paused", "Paused", n("paused"), n("paused") ? "waiting to go on" : "none", "jumpg", "paused") +
+      (n("queued") ? tile("queued", "Queued", n("queued"), "on a cluster", "jumpg", "queued") : tile("done", "Just finished", ended, ended ? "in the last 5 min" : "none lately", "jumpg", "end")) +
+      tile(failed ? "failed" : needs ? "attention" : "done", "Needs you", needs, c.ready ? `${c.ready} ready to launch` : c.attention ? "check a step" : failed ? plural(failed, "step") + " failed" : "nothing", "jumpneeds", "");
+  }
   const fresh = () => { const m = $("main"); m.classList.add("fresh"); setTimeout(() => m.classList.remove("fresh"), 320); };
 
   /* ---------- top bar ---------- */
@@ -82,8 +169,9 @@
     const row = (id, cls, label, note, title) => `<a class="wplace ${cls}" href="#jobs" data-place="${esc(id)}" title="${esc(title)}" ${area === "jobs" && place === id ? 'aria-current="true"' : ""}><i></i><span>${esc(label)}</span><small>${esc(note)}</small></a>`;
     const c = S.clusters.map((x) => { const n = active(x), man = x.mode === "manual", cls = man ? (x.jobs ? (n ? "busy" : "on") : "") : !x.enabled ? "" : x.error ? "bad" : n ? "busy" : "on";
       return row(x.id, cls, x.label, man && !x.jobs ? "by hand" : !man && !x.enabled ? "off" : !man && x.error ? "not read" : !x.jobs ? "reading" : n ? n + " in the queue" : "queue empty", clusterLine(x)); }).join("");
-    const r = running().length;
-    $("where").innerHTML = c + row("local", r ? "busy" : S.local ? "on" : "", "This PC", S.local || r ? (r ? r + " running" : "idle") : "not set", "Jobs on this computer");
+    const r = running().length, live = S.local ? S.local.live : [], k = (h) => live.filter((j) => healthOf(j) === h).length;
+    const note = [r ? r + " running" : "", k("stalled") ? k("stalled") + " stalled" : ""].filter(Boolean).join(", ") || (k("paused") ? k("paused") + " paused" : "");
+    $("where").innerHTML = c + row("local", k("stalled") ? "bad" : r ? "busy" : S.local ? "on" : "", "This PC", S.local || r ? note || "idle" : "not set", "Jobs on this computer");
   }
   function go(to) { area = AREAS.some((a) => a[0] === to) ? to : "overview"; if (location.hash.slice(1) !== area) location.hash = area; tabs(); $("main").scrollTo(0, 0); fresh(); render(true); }
   document.addEventListener("click", (e) => { const c = e.target.closest("a.wplace[data-place]"); if (c) { place = c.dataset.place; if (area === "jobs") jobsArea(); } });
@@ -137,12 +225,15 @@
   const lineNote = (its) => { if (!its.length) return "no step yet"; const n = (v) => its.filter((x) => x.view === v).length;
     return n("failed") ? plural(n("failed"), "step") + " failed" : n("attention") ? "check first" : n("todo") ? "ready to launch" : n("sent") ? plural(n("sent"), "step") + " sent" : n("waiting") ? "waiting" : "all done"; };
   function overview(full) {
-    const p = P(), n = p.stages.length, c = p.counts, run = running().length;
+    const p = P(), n = p.stages.length, c = p.counts;
     if (full) {
-      $("main").innerHTML = `<div class="now"><header class="nowhead"><h1 id="status"></h1><p class="lead" id="nowlead"></p></header>
-        <div class="duo"><section class="panel" id="needs" aria-label="Needs you"></section><section class="panel" id="runs" aria-label="Running now"></section></div>
+      workSeen = null;
+      $("main").innerHTML = `<div class="now"><header class="nowhead"><h1 id="status"></h1><p class="lead" id="nowlead" role="status" aria-atomic="true"></p></header>
+        <div class="glance" id="glance" aria-label="At a glance"></div>
+        <div class="duo"><section class="panel board" aria-labelledby="workhead"><div class="head"><h2 id="workhead">Work</h2><button class="link" data-act="goplace" data-id="local">All jobs and queues</button></div><div id="work"></div></section>
+          <section class="panel" id="needs" aria-label="Needs you"></section></div>
         <section class="pipe" aria-label="Pipeline">
-        <div class="head"><h2>Pipeline</h2><button class="plain" id="editbtn" data-act="editmode" aria-pressed="false">Edit</button></div>
+        <div class="head"><h2>Pipeline</h2><div class="pipesum" id="pipesum"></div><button class="plain" id="editbtn" data-act="editmode" aria-pressed="false">Edit</button></div>
         <div class="wallbox"><div class="wall" id="wall"></div></div>
         <p class="notice" id="notice" role="status"></p>
         <div class="editbox" id="editbox" hidden><div class="forms">
@@ -156,26 +247,25 @@
       $("addStage").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; change("add_stage", { label: f.label.value, after: f.after.value }).then((r) => { if (r) f.label.value = ""; }); });
       $("addLane").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; change("add_lane", { name: f.name.value, parent: f.parent.value }).then((r) => { if (r) f.name.value = ""; }); });
     }
-    /* the sentence, then the two things he looks for first */
-    const queued = S.clusters.filter((x) => active(x)), failed = p.steps.filter((s) => s.view === "failed");
-    $("status").textContent = !S.board.available && !p.steps.length ? "The work board could not be read" : c.ready ? `${c.ready} step${c.ready === 1 ? " is" : "s are"} ready to launch` : c.attention ? "Nothing is ready until you check a step" : c.waiting ? "Everything open is waiting" : failed.length ? `${plural(failed.length, "step")} failed` : "Nothing is waiting for you";
-    $("nowlead").textContent = [run ? `${plural(run, "job")} ${run === 1 ? "is" : "are"} running on this PC.` : S.local ? "Nothing is running on this PC." : "",
-      ...queued.map((x) => `${active(x)} running or queued on ${x.label}.`), c.waiting ? `${plural(c.waiting, "step")} ${c.waiting === 1 ? "waits" : "wait"} for earlier work.` : "",
-      failed.length && (c.ready || c.attention || c.waiting) ? `${plural(failed.length, "step")} failed.` : ""].filter(Boolean).join(" ");
+    /* the sentence says how the work stands; the tiles count it; the board lists it, one row per job */
+    const items = work(), cnt = (h) => items.filter((x) => x.health === h).length, failed = p.steps.filter((s) => s.view === "failed");
+    const next = items.filter((x) => x.eta != null).sort((a, b) => a.eta - b.eta)[0];
+    $("status").textContent = cnt("stalled") ? `${plural(cnt("stalled"), "job")} stopped reporting` : next ? `${next.name} ends first, at ${hhmm(S.generated + next.eta)}`
+      : cnt("running") ? `${plural(cnt("running"), "job")} running, none says when it ends` : cnt("paused") ? "Everything on this PC is paused" : "Nothing is running";
+    const pipeSay = !S.board.available && !p.steps.length ? "The work board could not be read." : c.ready ? `${plural(c.ready, "step")} ${c.ready === 1 ? "is" : "are"} ready to launch.`
+      : c.attention ? "A step needs a check before anything is ready." : failed.length ? `${plural(failed.length, "pipeline step")} failed.` : c.waiting ? "Every open step waits for earlier work." : "Nothing in the pipeline waits for you.";
+    $("nowlead").textContent = [cnt("stalled") && next ? `${next.name} ends first, at ${hhmm(S.generated + next.eta)}.` : "", pipeSay].filter(Boolean).join(" ");
+    put($("glance"), glance(items));
+    patchWork($("work"), items);
     const open = p.next.map(stepById).filter(Boolean), byMat = {};
     failed.forEach((s) => { const k = stageLabel(s.stage) + "|" + matOf(s.name); byMat[k] = (byMat[k] || 0) + 1; });
     put($("needs"), `<h2>Needs you</h2>` +
       (open.length ? `<ul class="rows">${open.slice(0, 5).map((s) => `<li><button class="rowbtn" data-act="select" data-id="${esc(s.id)}"><b><span>${esc(stageLabel(s.stage))} of ${esc(s.name)}</span><em>${esc(WORD[s.view] || s.view)}</em></b>${s.rule ? `<small>${esc(s.rule)}</small>` : ""}</button>${s.kind && s.kind !== "waiting" ? `<button class="plain" data-act="tolaunch" data-id="${esc(s.id)}">Launch</button>` : ""}</li>`).join("")}</ul>${open.length > 5 ? `<p class="fine">And ${open.length - 5} more in the pipeline below.</p>` : ""}` : failed.length ? "" : `<p class="quiet">Nothing to launch and nothing to check first.</p>`) +
       Object.keys(byMat).map((k) => { const [st, m] = k.split("|"); return `<p class="flag">${badge("failed", `${plural(byMat[k], st + " step")} of ${m} failed`)}<button class="link" data-act="showmat" data-id="${esc(m)}">Show</button></p>`; }).join("") +
-      `<div class="acts"><button class="solid big" data-act="golaunch">Start something</button></div>`);
-    const live = S.local ? S.local.live.slice().sort((x, y) => (x.started || 0) - (y.started || 0)) : [], runs = (S.started || []).filter((r) => r.state === "running");
-    put($("runs"), `<h2>Running now</h2>` + (live.length || runs.length || queued.length ? `<ul class="rows">` +
-      live.map((j) => { const pct = j.total ? Math.round(100 * j.step / j.total) : 0;
-        return `<li><button class="rowbtn" data-act="goplace" data-id="local"><b><span>${esc(j.name)}</span><em>${j.state === "running" ? pct + " %" : esc(j.state)}</em></b><small>${esc([j.phase, j.metric].filter(Boolean).join(". "))}</small><span class="prog"><i style="width:${pct}%"></i></span></button></li>`; }).join("") +
-      runs.map((r) => `<li><button class="rowbtn" data-act="goplace" data-id="local"><b><span>${esc(r.label)}</span><em>running</em></b><small>${esc(r.last || "started " + when(r.started))}</small></button></li>`).join("") +
-      queued.map((x) => `<li><button class="rowbtn" data-act="goplace" data-id="${esc(x.id)}"><b><span>${esc(x.label)}</span><em>${active(x)} in the queue</em></b><small>${esc(clusterLine(x))}</small></button></li>`).join("") + `</ul>`
-      : `<p class="quiet">Nothing is running on this computer, and no queue that was read has a job.</p>`) +
-      `<div class="acts"><button class="link" data-act="goplace" data-id="${queued.length && !live.length && !runs.length ? esc(queued[0].id) : "local"}">All jobs</button></div>`);
+      `<div class="acts"><button class="solid" data-act="golaunch">Start something</button></div>`);
+    const VIEWS = [["done", "done"], ["sent", "sent"], ["todo", "ready"], ["attention", "check first"], ["waiting", "waiting"], ["failed", "failed"]];
+    const sum = VIEWS.map(([v, w]) => [v, w, p.steps.filter((s) => s.view === v).length]).filter((x) => x[2]);
+    put($("pipesum"), sum.length ? `<span class="segbar" role="img" aria-label="Pipeline steps: ${sum.map((x) => x[2] + " " + x[1]).join(", ")}">${sum.map(([v, , k]) => `<i class="${v}" style="flex-grow:${k}"></i>`).join("")}</span><span class="seglegend">${sum.map(([v, w, k]) => badge(v, k + " " + w)).join("")}</span>` : "");
     /* the pipeline: a material is one line; its rows open under it */
     const wall = $("wall");
     wall.style.setProperty("--stages", n);
@@ -297,7 +387,6 @@
   }
 
   /* ---------- jobs: everything that runs, in one place ---------- */
-  const jobLine = (j) => `<div class="jobrow"><b><span>${esc(j.name)}</span><em>${j.step || 0} of ${j.total || "?"}</em></b>${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}<small>${esc([j.phase, j.metric].filter(Boolean).join(". "))}</small><div class="prog"><i style="width:${j.total ? Math.round(100 * j.step / j.total) : 0}%"></i></div></div>`;
   let SENDER = {};
   const copyBox = (text) => `<div class="copy"><pre class="out">${esc(text)}</pre><button type="button" class="plain" data-act="copy" data-copy="${esc(text)}">Copy</button></div>`;
   const manualPlan = (plan) => `<p class="callout">${esc(plan.where)} is run by you. Copy the command, run it there, and paste what it printed. Command Room never logs in.</p>
@@ -347,10 +436,14 @@
   }
   function localPlace(loc) {
     if (loc === null) return `<div class="head"><h3 class="big">This computer</h3></div><p class="empty">The folder with the job files is not set in the local settings.</p>${startedBox()}`;
-    return `<div class="head"><h3 class="big">This computer</h3></div><p class="lead">Jobs that report their progress through the job tracker. A finished job stays here for 5 minutes, then moves to the list below.</p>
-      ${loc.live.length ? loc.live.map((j) => `${jobLine(j)}<p class="jobstate">${badge(j.state === "running" ? "running" : j.state, j.state)} <span class="fine">updated ${when(j.updated)}</span></p>`).join("") : `<p class="empty">No job is reporting progress.</p>`}
+    const rank = (it) => GROUPS.findIndex((g) => g[0] === groupOf(it.health));
+    const mine = work().filter((x) => x.key.startsWith("j:")).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
+    const ended = { done: ["done", "finished"], failed: ["failed", "failed"], stopped: ["todo", "process gone"], stalled: ["attention", "stopped reporting"] };
+    return `<div class="head"><h3 class="big">This computer</h3></div><p class="lead">Jobs that report their progress through the job tracker. A finished job, or one whose process is gone, stays here for 5 minutes. A job that stops reporting is marked stalled, and after a day without news it moves to the list below. A job paused with <span class="mono">jobtrack.py pause</span> stays until it moves again.</p>
+      ${mine.length ? `<div class="wbox"><ul class="wlist">${mine.map((it) => `<li class="wrow ${it.health}">${rowInner(it)}</li>`).join("")}</ul></div>` : `<p class="empty">No job is reporting progress.</p>`}
       ${startedBox()}
-      ${loc.history.length ? `<h3>Finished</h3><table class="grid"><thead><tr><th>Name</th><th>Project</th><th>State</th><th>Last step</th><th>Result</th><th>Ended</th></tr></thead><tbody>${loc.history.map((j) => `<tr><td class="num">${esc(j.name)}${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}</td><td>${esc(j.project || "")}</td><td>${badge(j.state, j.state)}</td><td class="num">${j.step || 0}/${j.total || "?"}</td><td class="num">${esc(j.metric || "")}</td><td class="num">${when(j.updated)}</td></tr>`).join("")}</tbody></table>` : ""}`;
+      ${loc.history.length ? `<h3>Earlier</h3><table class="grid"><thead><tr><th>Name</th><th>Project</th><th>State</th><th>Last step</th><th>Last report</th><th>Last update</th></tr></thead><tbody>${loc.history.map((j) => { const e = ended[healthOf(j)] || [j.state, j.state];
+        return `<tr><td class="num">${esc(j.name)}${j.says ? `<span class="says">${esc(j.says)}</span>` : ""}</td><td>${esc(j.project || "")}</td><td>${badge(e[0], e[1])}</td><td class="num">${j.step || 0}/${j.total || "?"}</td><td class="num">${esc(j.metric || "")}</td><td class="num">${when(j.updated)}</td></tr>`; }).join("")}</tbody></table>` : ""}`;
   }
   function jobsArea() {
     const loc = S.local, ids = S.clusters.map((c) => c.id).concat(["local"]), run = running().length;
@@ -539,6 +632,8 @@
     else if (a === "mat") { if (openMats.has(id)) openMats.delete(id); else openMats.add(id); keepMats(); overview(false); }
     else if (a === "showmat") { openMats.add(id); keepMats(); overview(false); show([...document.querySelectorAll("#wall .lanebtn")].find((x) => x.dataset.id === id)); }
     else if (a === "goplace") { place = id; go("jobs"); }
+    else if (a === "jumpg" || a === "jumpneeds") { const t = a === "jumpneeds" ? $("needs") : document.querySelector(`#work [data-g="${id}"]:not([hidden])`);
+      if (t) { t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } }
     else if (a === "golaunch") go("launch");
     else if (a === "editmode") { editing = !editing; overview(false); }
     else if (a === "place") { place = id; jobsArea(); }

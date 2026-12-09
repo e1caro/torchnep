@@ -45,7 +45,7 @@ def context(view, clusters, local, step_id):
         "rows": [{"name": lane["name"], "variant_of": lane["parent"], "polar": lane["polar"], "forces_from_a_potential": lane["potential"]} for lane in view["lanes"]],
         "steps": steps, "selected_step": selected, "counts": view["counts"],
         "clusters": [{"name": c["label"], "switched_on": c["enabled"], "jobs": [{"name": j["name"], "state": j["state"]} for j in (c["jobs"] or [])], "problem": c["error"]} for c in clusters],
-        "this_computer": None if local is None else [{"name": j["name"], "state": j["state"], "step": j.get("step"), "total": j.get("total"), "metric": j.get("metric")} for j in local["live"]],
+        "this_computer": None if local is None else [{"name": j["name"], "state": j.get("health") or j["state"], "step": j.get("step"), "total": j.get("total"), "metric": j.get("metric"), "note": j.get("note")} for j in local["live"]],
         "library": [{"title": p["title"], "text": " ".join(p["text"]), "source": p["source"]} for p in library.PAGES],
     }
 

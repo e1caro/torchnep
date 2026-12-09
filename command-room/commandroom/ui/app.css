@@ -54,7 +54,8 @@ button { cursor: pointer; }
 .wplace:hover, .wplace[aria-current] { background: var(--panel-2); }
 .wplace i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .wplace.on i { background: var(--done); } .wplace.busy i { background: var(--sent); } .wplace.bad i { background: var(--attention); border-radius: 1px; }
-.wplace small { margin-left: auto; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.wplace span { white-space: nowrap; }
+.wplace small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
 .railfoot { margin-top: auto; display: grid; gap: 2px; padding-top: 24px; }
 .railbtn { text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; color: var(--accent); font-size: 14px; transition: background .15s; }
 .railbtn:hover { background: var(--panel-2); }
@@ -117,8 +118,6 @@ h3 { margin: 22px 0 8px; font: 600 15px/1.3 var(--sans); letter-spacing: -.01em;
 .rowbtn b em { font-style: normal; white-space: nowrap; }
 .rowbtn:hover b span { color: var(--accent); }
 .rowbtn small { color: var(--muted); font-size: 13px; }
-.rowbtn .prog { display: block; height: 6px; border-radius: 3px; margin: 8px 0 0; background: var(--line-2); }
-.rowbtn .prog i { border-radius: 3px; transition: width .25s ease; }
 
 /* the pipeline: one line per material, one pill per process; a material opens to its rows */
 .pipe { margin-top: 44px; }
@@ -211,7 +210,7 @@ table.grid td.name { font: 600 14px var(--sans); white-space: nowrap; }
 table.grid .num { font-size: 13px; white-space: nowrap; }
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
 .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.badge.done i, .badge.running i { background: var(--done); } .badge.sent i, .badge.queued i { background: var(--sent); }
+.badge.done i { background: var(--done); } .badge.sent i, .badge.running i, .badge.queued i { background: var(--sent); }
 .badge.failed i { background: var(--failed); } .badge.attention i, .badge.held i { background: var(--attention); border-radius: 1px; }
 .badge.todo i, .badge.waiting i { background: none; border: 1.5px solid var(--ink-2); }
 .split { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -408,14 +407,6 @@ dl.pieces dd.wrong { color: var(--failed); }
 .chip .icon { width: 20px; height: 20px; min-width: 20px; padding: 0; font-size: 14px; line-height: 1; }
 
 /* a job that reports its progress, and tables that never push the page sideways */
-.jobrow { display: grid; gap: 2px; margin-top: 16px; max-width: 760px; }
-.jobrow b { display: flex; justify-content: space-between; gap: 16px; font: 600 15px/1.3 var(--sans); }
-.jobrow b span { min-width: 0; overflow-wrap: anywhere; }
-.jobrow b em { font-style: normal; white-space: nowrap; }
-.jobrow small { color: var(--muted); font-size: 13px; }
-.jobrow .prog { height: 6px; border-radius: 3px; margin: 8px 0 0; background: var(--line-2); }
-.jobstate { display: flex; align-items: baseline; gap: 12px; margin: 8px 0 0; }
-.jobstate .fine { margin: 0; }
 .panel { min-width: 0; overflow-x: auto; scrollbar-color: var(--line-2) transparent; }
 table.grid .badge { white-space: normal; }
 table.grid td.num:first-child { white-space: normal; overflow-wrap: anywhere; }
@@ -445,4 +436,84 @@ table.grid td.num:first-child { white-space: normal; overflow-wrap: anywhere; }
   .duo, .inspect, .split { grid-template-columns: minmax(0, 1fr); }
   .panel { padding: 20px 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .pill.changed, main.fresh > * { animation: none; } .twist svg, .grouptoggle svg, .rowbtn .prog i { transition: none; } }
+
+/* the health of a job: one colour per state, always with its own mark and its own words.
+   blue = running, orange = stalled, grey = paused, queued or gone, green = finished, red = failed */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.running { --hc: var(--sent); } .stalled, .attention { --hc: var(--attention); } .paused, .queued, .stopped, .todo, .waiting { --hc: var(--muted); }
+.done { --hc: var(--done); } .failed { --hc: var(--failed); } .sent { --hc: var(--sent); }
+.lamp { position: relative; flex: none; display: grid; place-items: center; width: 16px; height: 16px; color: var(--hc); }
+.lamp svg { width: 14px; height: 14px; }
+.lamp.running::before, .lamp.running::after { content: ""; grid-area: 1 / 1; width: 9px; height: 9px; border-radius: 50%; background: var(--hc); }
+.tile .lamp.running::after { animation: breathe 2.4s var(--ease-out) infinite; }
+.lamp.queued::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid var(--hc); }
+@keyframes breathe { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+
+/* the row of numbers: one tile per health, each a way to its group below */
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-top: 28px; }
+.tile { display: grid; gap: 6px; align-content: start; min-width: 0; text-align: left; background: var(--panel); border: 0; border-radius: 18px; padding: 14px 16px 13px; transition: background-color .15s ease, transform .12s var(--ease-out); }
+.tile:hover { background: var(--panel-2); }
+.tile:active { transform: scale(.97); }
+.tile .tl { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.tile b { font: 600 32px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tile small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile.zero b { color: var(--muted); font-weight: 400; }
+.tile.zero .lamp { color: var(--muted); }
+.tile.zero .lamp.running::after { animation: none; opacity: 0; }
+
+/* the board: one row per job, grouped by health; a bar for its progress, then the time it needs and where it is */
+.duo { grid-template-columns: minmax(0, 2.1fr) minmax(260px, 1fr); align-items: start; margin-top: 20px; }
+.board { container-type: inline-size; }
+.board .head { margin-bottom: 6px; }
+.board .head .link { margin-left: auto; }
+.wgroup h3 { display: flex; align-items: baseline; gap: 8px; margin: 22px 0 0; padding-bottom: 6px; font: 600 12px/1.3 var(--sans); letter-spacing: 0; color: var(--muted); }
+.wgroup:first-child h3, .wgroup[hidden] + .wgroup h3 { margin-top: 10px; }
+.wgroup h3 em { font-style: normal; font-variant-numeric: tabular-nums; }
+.wgroup.flash { animation: glow .9s ease-out 1; border-radius: 12px; }
+@keyframes glow { from { background: color-mix(in srgb, var(--accent) 12%, transparent); } to { background: transparent; } }
+.wlist { list-style: none; margin: 0; padding: 0; }
+.wrow { display: grid; grid-template-columns: 16px minmax(0, 1.45fr) minmax(150px, 1fr) minmax(112px, auto) minmax(88px, auto); align-items: center; gap: 4px 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.wrow.in { animation: rowin .24s var(--ease-out) both; }
+@keyframes rowin { from { opacity: 0; transform: translateY(4px); } }
+.wname { min-width: 0; }
+.wname b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1.35 var(--sans); }
+.wname small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.wbar { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.meter { flex: 1; min-width: 40px; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--hc) 20%, var(--panel-2)); }
+.meter i { display: block; height: 100%; border-radius: 3px; background: var(--hc); transform-origin: left center; transition: transform .3s var(--ease-out), background-color .2s ease; }
+.wpct { flex: none; min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.wpct b { display: block; font: 600 13px/1.3 var(--sans); }
+.wpct small, .wword { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.wtime { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.wtime b { display: block; font: 600 14px/1.35 var(--sans); white-space: nowrap; }
+.wtime small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.wwhere { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; }
+.wwhere .link { font-size: 12px; white-space: nowrap; }
+.wrow.paused .wname b, .wrow.stopped .wname b, .wrow.done .wname b { color: var(--ink-2); font-weight: 400; }
+.wrow.stalled .wtime b { color: var(--hc); }
+.wbox { margin-top: 8px; }
+.wbox .wgo { display: none; }
+@container (max-width: 600px) {
+  .wrow { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  .wbar { grid-column: 2 / 4; grid-row: 2; }
+  .wtime { grid-column: 3; grid-row: 1; }
+  .wwhere { grid-column: 2 / 4; grid-row: 3; flex-direction: row; justify-content: flex-start; gap: 14px; }
+}
+
+/* the pipeline in one line: a bar split by the state of its steps, and the count of each */
+.pipe > .head { flex-wrap: wrap; }
+.pipesum { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 280px; }
+.segbar { display: flex; gap: 2px; flex: 0 1 220px; height: 8px; }
+.segbar i { flex-basis: 0; min-width: 4px; background: var(--hc); }
+.segbar i:first-child { border-radius: 4px 0 0 4px; } .segbar i:last-child { border-radius: 0 4px 4px 0; } .segbar i:only-child { border-radius: 4px; }
+.segbar .todo, .segbar .waiting { background: var(--line-2); }
+.seglegend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); }
+.seglegend .badge { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1200px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .pill.changed, main.fresh > *, .lamp.running::after, .wgroup.flash { animation: none; }
+  .wrow.in { animation: fadein .2s ease both; }
+  .twist svg, .grouptoggle svg, .meter i { transition: none; }
+}
+@keyframes fadein { from { opacity: 0; } }
