@@ -510,6 +510,14 @@ window.CRResults = (function () {
     else if (kind === "vasp") { tab = "vasp"; const x = (DATA.vasp || []).find((v) => v.id === key); if (x) { vMat = x.material || ""; const i = vSets().indexOf(x); open.add("vf" + i); open.add("vt" + i); } }
   }
   function focus(kind, key) { want = { kind, key }; applyFocus(); }
+  /* Where the result of a job is: the potential of the same name, or the potential a job's name is built on. */
+  function find(name) {
+    if (!DATA || !name) return null;
+    const same = DATA.potentials.find((r) => r.name === name);
+    if (same) return { kind: "potential", key: same.name, text: "See the result" };
+    const base = DATA.potentials.filter((r) => r.name && r.name.length > 5 && name.includes(r.name)).sort((a, b) => b.name.length - a.name.length)[0];
+    return base ? { kind: "potential", key: base.name, text: "Its potential" } : null;
+  }
   function paint() {
     host.innerHTML = `<div class="area"><h1>Results</h1><div class="rhead"><div class="seg"><button aria-pressed="${tab === "kappa"}" data-rtab="kappa">Thermal conductivity</button><button aria-pressed="${tab === "potential"}" data-rtab="potential">Potentials</button><button aria-pressed="${tab === "vasp"}" data-rtab="vasp">Calculations</button></div>
       <button class="plain" data-explain aria-pressed="${explain}">${explain ? "Hide the explanations" : "What do these mean?"}</button></div>
@@ -585,5 +593,5 @@ window.CRResults = (function () {
     if (host && host.isConnected && host.querySelector("[data-rtab]")) paint();
     return { sections: added.map((k) => (k.slice(2) || "not known") + (k[0] === "p" ? " potentials" : k[0] === "v" ? " calculations" : " thermal conductivity")), runs };
   }
-  return { render, refresh, focus, reload: () => { DATA = null; } };
+  return { render, refresh, focus, find, reload: () => { DATA = null; } };
 })();

@@ -185,6 +185,26 @@ class BoardAndJobs(Base):
         self.assertEqual(sorted(j["name"] for j in got["history"]), ["bad", "old"])
         self.assertIsNone(jobs.local(os.path.join(self.dir, "none")))
 
+    def test_local_jobs_health(self):
+        folder = os.path.join(self.dir, "jobs")
+        os.makedirs(folder)
+        now = time.time()
+        rows = (("moving", "running", 60, 120, None, {}), ("slow", "running", 7200, 600, None, {}), ("long", "running", 7200, 3600, None, {}),
+                ("silent", "running", 2 * 86400, 600, None, {}), ("held", "paused", 3 * 86400, 600, None, {"note": "wait"}),
+                ("gone", "running", 600, 600, 111, {"os": "win32", "cmd": "C:/x/run.py"}),
+                ("linux", "running", 30, 600, 222, {"os": "linux", "cmd": "/mnt/c/x/run.py"}))
+        for name, state, quiet, per, pid, extra in rows:
+            with open(os.path.join(folder, name + ".json"), "w") as f:
+                json.dump(dict(name=name, state=state, updated=now - quiet, started=now - quiet - 10 * per, step=10, total=20,
+                               pid=pid, host="", **extra), f)
+        got = jobs.local(folder, now, alive=lambda pid, updated: pid != 111)
+        live = {j["name"]: j["health"] for j in got["live"]}
+        self.assertEqual(live, {"moving": "running", "slow": "stalled", "long": "running", "held": "paused", "linux": "running"})
+        self.assertEqual({j["name"]: j["health"] for j in got["history"]}, {"silent": "stalled", "gone": "stopped"})
+        eta = next(j for j in got["live"] if j["name"] == "moving")["eta"]
+        self.assertAlmostEqual(eta, 10 * 120 - 60, delta=5)
+        self.assertEqual(jobs.eta({"total": 10, "step": 4, "updated": now - 600, "metric": "about 1 h 20 min left"}, now), 4200)
+
     def test_parse_qstat(self):
         text = ("\nserver:\n                                                                         Req'd  Req'd   Elap\n"
                 "Job ID               Username Queue    Jobname          SessID NDS   TSK Memory Time  S Time\n"
