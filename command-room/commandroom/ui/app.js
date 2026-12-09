@@ -158,8 +158,9 @@
   /* the window's own title bar takes the colour of the work area, so no light strip sits on top of the program */
   const setTheme = (t, keep) => { root.dataset.theme = t; $("themecolor").content = getComputedStyle(root).getPropertyValue("--bg").trim() || (t === "dark" ? "#000000" : "#ffffff"); $("theme").textContent = t === "dark" ? "Light theme" : "Dark theme"; if (keep) try { localStorage.setItem("cr-theme", t); } catch (e) { /* private mode */ } };
   let savedTheme = null; try { savedTheme = localStorage.getItem("cr-theme"); } catch (e) { /* private mode */ }
-  /* until a theme is chosen here, it follows the computer's */
-  setTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"), false);
+  /* until a theme is chosen here, it follows what the window asks for (?theme=dark), else the computer's */
+  const askedTheme = new URLSearchParams(location.search).get("theme");
+  setTheme(savedTheme || (["dark", "light"].includes(askedTheme) ? askedTheme : window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"), false);
   $("theme").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
   /* the rail: four areas (Launch and Jobs belong to Now), then the places where work runs */
   function tabs() {
