@@ -690,6 +690,7 @@
     try {
       const s = await get("/api/state"), live = $("live");
       live.className = "live"; live.removeAttribute("role"); live.lastElementChild.textContent = clock(s.generated);
+      $("topnote").textContent = "";
       const key = JSON.stringify([s.pipeline, s.local, s.clusters, s.board, s.settings, s.undo, s.started]);
       const cs = JSON.stringify(s.launchers_stamp || null);
       if (catStamp !== null && cs !== catStamp) { CAT = null; if (area === "launch" && !typing()) launchArea(); }
@@ -702,7 +703,7 @@
         window.CRResults.refresh(get).then((n) => { if (n.sections.length) toast("New section in Results: " + n.sections.join(", ")); else if (n.runs.length) toast(n.runs.length === 1 ? "New result: " + n.runs[0] : n.runs.length + " new results in Results"); }).catch(() => {}); }
       if (first) { fresh(); render(true); lastKey = key; }
       else if (key !== lastKey || force) { lastKey = key; render(false); }
-    } catch (e) { $("live").className = "live lost"; $("live").setAttribute("role", "status"); $("live").lastElementChild.textContent = "no contact with the local server"; }
+    } catch (e) { $("live").className = "live lost"; $("live").setAttribute("role", "status"); $("live").lastElementChild.textContent = "no contact with the local server"; $("topnote").textContent = "No contact with the local server. Command Room tries again by itself."; }
   }
   area = (location.hash.slice(1).split("/")[0]) || "overview"; if (!AREAS.some((a) => a[0] === area)) area = "overview";
   load(); setInterval(load, 3000);

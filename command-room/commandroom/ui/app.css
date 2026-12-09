@@ -233,6 +233,14 @@ pre, .out { margin: 8px 0 0; padding: 9px 11px; background: var(--bg); border: 1
 .page .source { color: var(--muted); font-size: 12px; }
 .tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .tag { font: 400 12px var(--sans); color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 8px; }
+.topbar { display: none; }
+html.appwin { --appwin-ink: var(--ink-2); --appwin-hover: var(--panel-2); --appwin-press: var(--line-2); }
+html.appwin .topbar { display: flex; align-items: center; position: fixed; top: 0; left: 0; right: var(--appwin-w); height: var(--appwin-h);
+  z-index: 50; padding: 0 16px 0 calc(248px + 56px); color: var(--ink); font-size: 13px; white-space: nowrap; overflow: hidden; user-select: none; }
+html.appwin .topbar span { overflow: hidden; text-overflow: ellipsis; }
+html.appwin .rail { padding-top: calc(var(--appwin-h) + 8px); }
+html.appwin main { padding-top: calc(var(--appwin-h) + 20px); }
+html.appwin .drawer { top: calc(var(--appwin-h) + 8px); }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 18px; font-size: 13px; z-index: 40; max-width: 80vw; }
 .toast.bad { background: var(--failed); color: #fff; }
 
