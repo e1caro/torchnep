@@ -22,7 +22,7 @@ class PipelineError(Exception):
 
 def default_store():
     return {"stages": copy.deepcopy(BUILTIN), "removed": [], "parents": {}, "polar": [], "potential": [], "lanes": [],
-            "steps": [], "hidden": {"lanes": [], "steps": []}, "folders": {}}
+            "steps": [], "hidden": {"lanes": [], "steps": []}, "hidden_at": {}, "folders": {}}
 
 
 def load(path):
@@ -67,12 +67,19 @@ def _parent(name, names, store):
 
 
 def _add_tracks(lanes, steps, tracks, store):
-    """Put the rows launched from Command Room under their material, group by group, with their steps."""
+    """Put the rows launched from Command Room under their material, group by group, with their steps.
+
+    A material taken off the pipeline stays off with all its launched rows; only a launch started after it was
+    taken off brings it back, with that launch's rows alone."""
     hidden, stage_ids = set(store["hidden"]["lanes"]), [s["id"] for s in store["stages"]]
+    since = store.get("hidden_at") or {}
     taken = {lane["name"] for lane in lanes}
     groups = {}
     for row in tracks:
-        groups.setdefault((row["material"] or "Other", row["group"]), []).append(row)
+        material = row["material"] or "Other"
+        if material in hidden and (row.get("started") or 0) <= since.get(material, float("inf")):
+            continue
+        groups.setdefault((material, row["group"]), []).append(row)
     for (material, group), rows in groups.items():
         if material not in taken:
             lanes.append({"name": material, "parent": None, "polar": material in store["polar"], "potential": False, "folder": store["folders"].get(material, ""), "launched": True})
@@ -213,6 +220,7 @@ def apply(store, op, a):
         name = a.get("name")
         if name not in store["hidden"]["lanes"]:
             store["hidden"]["lanes"].append(name)
+        store.setdefault("hidden_at", {})[name] = time.time()
         store["lanes"] = [x for x in store["lanes"] if x != name]
         return f"Removed the row {name}. The work board is not changed."
     if op == "lane_props":
@@ -227,6 +235,7 @@ def apply(store, op, a):
         return f"Saved the settings of {name}."
     if op == "show_lane":
         store["hidden"]["lanes"] = [x for x in store["hidden"]["lanes"] if x != a.get("name")]
+        store.setdefault("hidden_at", {}).pop(a.get("name"), None)
         return f"Brought back {a.get('name')}."
     if op == "show_steps":
         store["hidden"]["steps"] = []
