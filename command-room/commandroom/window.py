@@ -1,7 +1,8 @@
 """Command Room's own window: the page in a program window, with a bare top bar.
 
 The top bar keeps only the minimise, maximise and close buttons, in the colour of the work area (black in the
-dark theme, white in the light one, following the theme button). It opens dark until the theme button says otherwise. Its name is painted in the bar's own colour and
+dark theme, white in the light one, following the theme button). It opens dark until the theme button is used;
+the choice is kept in the window's own profile. Its name is painted in the bar's own colour and
 its small icon is an empty one; the taskbar keeps the name and the icon. Links that open a new window (a report)
 open in the program Windows uses for them.
 
@@ -12,11 +13,10 @@ usage:
     python -m commandroom.window --help
 """
 import argparse
-import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEnginePermission, QWebEngineProfile, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -79,7 +79,10 @@ class Window(QMainWindow):
         page.settings().setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard, True)
         self.view.setPage(page)
         self.setCentralWidget(self.view)
-        self.view.load(QUrl(url))
+        first = QUrl(url)
+        if not first.hasQuery():
+            first.setQuery("theme=dark")
+        self.view.load(first)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.follow_theme)
         self.timer.start(700)
@@ -129,11 +132,9 @@ def bare_bar(hwnd, theme="dark"):
 
 def run(url):
     own_taskbar_button()
-    os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "") + " --force-dark-mode").strip()
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName(NAME)
     app.setWindowIcon(QIcon(str(ICON)))
-    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     w = Window(url)
     room = app.primaryScreen().availableGeometry()
     w.resize(min(1500, int(room.width() * 0.94)), min(950, int(room.height() * 0.94)))
