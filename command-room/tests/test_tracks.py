@@ -188,6 +188,20 @@ class TracksCase(unittest.TestCase):
         other = pipeline.view({"items": []}, pipeline.default_store(), rows)
         self.assertEqual(other["lanes"][0]["name"], "Ge")
 
+    def test_a_material_taken_off_stays_off_with_its_launched_rows(self):
+        board = {"items": [{"id": "b1", "stage": "vasp", "name": "Ge", "state": "done", "updated": "", "note": ""}]}
+        store = pipeline.default_store()
+        pipeline.apply(store, "remove_lane", {"name": "Ge"})
+        old = build([run()], {"read": 1500.0, "jobs": []})
+        self.assertEqual(pipeline.view(board, store, old)["lanes"], [])
+        store["hidden_at"]["Ge"] = 1500.0
+        new = build([run(), run(id="r2", started=2000.0, values={"models": "C_3"}, command="bash go.sh C_3")], {"read": 2500.0, "jobs": []})
+        self.assertEqual([lane["name"] for lane in pipeline.view(board, store, new)["lanes"]], ["Ge", "C_3"])
+        del store["hidden_at"]["Ge"]
+        self.assertEqual(pipeline.view(board, store, new)["lanes"], [])
+        pipeline.apply(store, "show_lane", {"name": "Ge"})
+        self.assertEqual([lane["name"] for lane in pipeline.view(board, store, old)["lanes"]], ["Ge", "A_1", "B.2"])
+
 
 OUTCAR = """ running on   24 total cores
    VRHFIN =C: s2p2
