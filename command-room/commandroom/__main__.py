@@ -6,8 +6,8 @@ usage:
 arguments:
     --settings  the local settings file (default: settings.local.json next to the commandroom folder)
     --port      port on 127.0.0.1 (default: the one in the settings, else 8791)
-    --open      also open Command Room in its own window (Edge or Chrome in app mode; the normal browser if
-                neither is installed)
+    --open      also open Command Room in its own window: the program window with a bare top bar when PySide6
+                (Qt WebEngine) is installed, else Edge or Chrome in app mode, else the normal browser
 
 notes:
     * It listens only on this computer.
@@ -36,9 +36,31 @@ BROWSERS = (
 )
 
 
-def open_window(port, browsers=BROWSERS, popen=subprocess.Popen):
-    """Open Command Room as its own window; return what was used ("app" or "browser")."""
+def has_qt():
+    import importlib.util
+    try:
+        return importlib.util.find_spec("PySide6.QtWebEngineWidgets") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def window_python():
+    exe = sys.executable or "python"
+    quiet = os.path.join(os.path.dirname(exe), "pythonw.exe")
+    return quiet if os.name == "nt" and os.path.isfile(quiet) else exe
+
+
+def open_window(port, browsers=BROWSERS, popen=subprocess.Popen, own=None):
+    """Open Command Room as its own window; return what was used ("own", "app" or "browser")."""
     url = f"http://localhost:{port}"
+    if own is None:
+        own = has_qt()
+    if own:
+        try:
+            popen([window_python(), "-m", "commandroom.window", url], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            return "own"
+        except OSError:
+            pass
     for exe in browsers:
         if os.path.isfile(exe):
             try:

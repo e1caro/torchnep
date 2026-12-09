@@ -25,12 +25,18 @@ class Start(unittest.TestCase):
             with open(exe, "w") as f:
                 f.write("")
             calls = []
-            self.assertEqual(start.open_window(8791, browsers=(os.path.join(d, "missing.exe"), exe), popen=calls.append), "app")
+            self.assertEqual(start.open_window(8791, browsers=(os.path.join(d, "missing.exe"), exe), popen=calls.append, own=False), "app")
             self.assertEqual(calls, [[exe, "--app=http://localhost:8791", "--window-size=1500,950"]])
+
+    def test_own_window_when_qt_is_installed(self):
+        calls = []
+        self.assertEqual(start.open_window(8791, browsers=(), popen=lambda cmd, cwd: calls.append((cmd, cwd)), own=True), "own")
+        self.assertEqual(calls[0][0][1:], ["-m", "commandroom.window", "http://localhost:8791"])
+        self.assertTrue(os.path.isdir(os.path.join(calls[0][1], "commandroom")))
 
     def test_falls_back_to_the_normal_browser(self):
         with mock.patch("webbrowser.open") as opened:
-            self.assertEqual(start.open_window(8791, browsers=()), "browser")
+            self.assertEqual(start.open_window(8791, browsers=(), own=False), "browser")
             opened.assert_called_once_with("http://localhost:8791")
 
     def test_already_running(self):
