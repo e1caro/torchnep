@@ -155,7 +155,8 @@
 
   /* ---------- top bar ---------- */
   const root = document.documentElement;
-  const setTheme = (t, keep) => { root.dataset.theme = t; $("theme").textContent = t === "dark" ? "Light theme" : "Dark theme"; if (keep) try { localStorage.setItem("cr-theme", t); } catch (e) { /* private mode */ } };
+  /* the window's own title bar takes the colour of the work area, so no light strip sits on top of the program */
+  const setTheme = (t, keep) => { root.dataset.theme = t; $("themecolor").content = getComputedStyle(root).getPropertyValue("--bg").trim() || (t === "dark" ? "#000000" : "#ffffff"); $("theme").textContent = t === "dark" ? "Light theme" : "Dark theme"; if (keep) try { localStorage.setItem("cr-theme", t); } catch (e) { /* private mode */ } };
   let savedTheme = null; try { savedTheme = localStorage.getItem("cr-theme"); } catch (e) { /* private mode */ }
   /* until a theme is chosen here, it follows the computer's */
   setTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"), false);
