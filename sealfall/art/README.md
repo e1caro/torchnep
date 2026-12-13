@@ -1,0 +1,3 @@
+Card illustrations go here, one per card, named after the card id: `ch_vael.png`, `c_fox.jpg`, `t_levi.webp` ...
+Portrait 5:7, face in the upper half, no text or border. The list of ids and a prompt for each card is in
+`../ART_PROMPTS.md`.
