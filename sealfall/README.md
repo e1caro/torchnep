@@ -37,8 +37,12 @@ ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
 drawing and returns the wins, turns and any error. The four starter decks win between 49 % and 51 % of 1,320 such
-duels. Icons are drawn from `icons/icon.svg` by
-`node tools/make-icons.js` (needs Playwright).
+duels. The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
+every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
+
+The look: night lacquer, ivory paper, vermilion seals and gold lines; titles in Shippori Mincho B1, labels and
+numbers in Barlow Condensed. The backdrops in `ui/` (title screen, duel table, one per crew) are paintings made with
+Kinema from `tools/ui-art-prompts.md`; `tools/pick-ui-art.py` copies the chosen try of each one.
 
 The illustrations in `art/` were made on a PC with Kinema's own video model drawing single frames
 (`~/Kinema/scripts/stills.py ART_PROMPTS.md OUT`), then `tools/pick-art.py` copies the chosen try of each card here

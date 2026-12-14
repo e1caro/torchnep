@@ -25,7 +25,7 @@ gradle -p android-sealfall assembleDebug
 ```
 
 Launcher icons (square and round mipmaps, the adaptive layers and the one-colour layer for themed icons) are drawn
-with the web icons by `node sealfall/tools/make-icons.js`.
+with the web icons by `python sealfall/tools/make_icon.py`.
 
 ## Updating
 
