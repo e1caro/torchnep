@@ -17,22 +17,25 @@ like one artist drew it.
 
 ## Style block (put it before every prompt)
 
-> Fantasy trading card game illustration, painterly high fantasy concept art in the style of classic collectible card
-> games, realistic oil painting with rich texture, dramatic cinematic lighting and strong rim light, heroic dynamic
-> pose, the creature or hero fills the upper two thirds of the picture, detailed armour, scales, fur and cloth, simple
-> atmospheric background in the faction colours, vertical 5:7 composition, original design, not anime, no text, no
-> border, no frame, no logo, no watermark, no signature, no artist name.
+> Storybook fantasy illustration in fine pen and ink, delicate intricate linework with dense cross-hatching and
+> stippling like an antique engraving, soft transparent watercolour washes over warm aged parchment paper, art
+> nouveau elegance, graceful flowing shapes, rich ornamental detail in cloth, armour, scales and fur, gentle natural
+> light, the creature or hero fills the upper two thirds of the picture, quiet background of pale washes in the
+> faction colours with bare paper showing, vertical 5:7 composition, original design, hand drawn, not a photo, not
+> 3d, no text, no border, no frame, no logo, no watermark, no signature, no artist name.
 
 ## Rite style block (for the rows that start with "No character portrait:")
 
-> Fantasy trading card game spell illustration, painterly high fantasy concept art, realistic oil painting with rich
-> texture, dramatic cinematic lighting, one bold central subject filling the upper two thirds of the picture, dynamic
-> diagonal composition, simple atmospheric background in the faction colours, vertical 5:7 composition, not anime,
-> no character portrait, no face in the foreground, no text, no border, no frame, no logo, no watermark, no signature, no artist name.
+> Storybook fantasy spell illustration in fine pen and ink, delicate intricate linework with dense cross-hatching
+> and stippling like an antique engraving, soft transparent watercolour washes over warm aged parchment paper, art
+> nouveau elegance, one bold central subject filling the upper two thirds of the picture, quiet background of pale
+> washes in the faction colours with bare paper showing, vertical 5:7 composition, hand drawn, not a photo, not 3d,
+> no character portrait, no face in the foreground, no text, no border, no frame, no logo, no watermark, no
+> signature, no artist name.
 
-Faction backgrounds: **Cinder Vanguard** = forge glow, embers, crimson and orange smoke. **Verdant Circle** = deep
-forest light, drifting leaves, green and gold. **Glass Tide** = moonlit sea, glassy waves and bubbles, blue and cyan. **Umbral Court** = moonless violet night, candle flames
-and drifting moths, purple and magenta mist.
+Faction backgrounds: **Cinder Vanguard** = washes of vermilion and warm orange, drifting embers. **Verdant Circle** = washes of
+moss green and gold, drifting leaves. **Glass Tide** = washes of sea blue and pale teal, bubbles. **Umbral Court** = washes of dusky violet and
+grey, candle flames and moths.
 
 Each card is painted twice: try 1 is the card's picture, try 2 is its alternate art (`art/<id>_alt.jpg`).
 
