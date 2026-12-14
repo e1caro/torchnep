@@ -60,6 +60,11 @@ drawing and returns the wins, turns and any error. The four starter decks win be
 duels on average (runs of about 700 duels each swing by several points). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
+`python tools/balance.py 50 8` plays 12,000 such duels over every crew pairing and both seats (about 6 minutes)
+and prints the win share per crew. On 14 Dec 2026 all six crews were between 48.3 % and 51.5 % (error 0.8), first
+seat 49.9 %. Single pairings spread more: Stone Hold beats Cinder Vanguard 64 to 36, Glass Tide beats Umbral Court
+61 to 39.
+
 The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
 jewels, all drawn by code in the style sheet); titles in Shippori Mincho B1, labels and
 numbers in Barlow Condensed (both under the SIL Open Font License; the Latin part of each weight used is in `fonts/`
