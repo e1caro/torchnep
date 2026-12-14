@@ -41,7 +41,8 @@ duels. The icon (a round seal broken in two with a gold spark, three solid colou
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
 The look: night lacquer, ivory paper, vermilion seals and gold lines; titles in Shippori Mincho B1, labels and
-numbers in Barlow Condensed. The backdrops in `ui/` (title screen, duel table, one per crew) are paintings made with
+numbers in Barlow Condensed (both under the SIL Open Font License; the Latin part of each weight used is in `fonts/`
+with the licence texts, so the app needs no connection). The backdrops in `ui/` (title screen, duel table, one per crew) are paintings made with
 Kinema from `tools/ui-art-prompts.md`; `tools/pick-ui-art.py` copies the chosen try of each one.
 
 The illustrations in `art/` were made on a PC with Kinema's own video model drawing single frames
