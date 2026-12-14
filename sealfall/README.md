@@ -10,7 +10,8 @@ rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your 
 for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
-- Four crews with a 30-card starter deck each: Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and
+- Six crews with a 30-card starter deck each (the last two, Storm Aerie with many quick Volt strikes and Stone Hold
+  with Armored defenders and giants, are won in the campaign). The four you begin with: Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and
   giants), Glass Tide (card draw and bouncing allies back to hand) and Umbral Court (Stalkers, allies that come back
   from the discard pile, making the rival discard). 60 different cards, 15 per crew.
 - **Deck builder** (title screen): build your own 30-card crew, up to 4 copies of a card and up to 6 guest cards from
@@ -23,7 +24,13 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - **Crew skills**, one own keyword per crew: *Blaze* (Cinder Vanguard: once a turn, an ally that defeats an ally in
   battle stands ready again), *Growth* (Verdant Circle: +1 power at the start of each of your turns, up to +2),
   *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
-  more allies lie in your discard pile).
+  more allies lie in your discard pile), *Volt* (Storm Aerie: +1 power for each attack already made this turn, up
+  to +3), *Armored* (Stone Hold: +2 power while the rival attacks it).
+- **Campaign** (title screen): six chapters, one per crew, three duels each (the first against 4 seals, the last
+  against 6). Every win gives boosters and cards of that crew; chapters 5 and 6 give the whole Storm Aerie and Stone
+  Hold decks, which unlocks their Champions. Progress is kept in `sealfall.camp.v1`.
+- **Rarity** follows card strength (cost, power, cover and abilities) and shows as a gem at the foot of every card:
+  grey Common, green Uncommon, gold Rare, rainbow Legend.
 - **Living cards**: the large card you read breathes (the painting drifts, light sweeps across it, embers, leaves,
   bubbles or motes move by crew), leans toward your finger and springs back; cards with alternate art shine in colours.
 - Keywords: *Guardian* (can take a hit aimed at something else), *Dash* (attacks the turn it lands), *Cleave* (breaks
@@ -43,7 +50,7 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 
 Every card is drawn by code (`art` in `index.html`), which is a placeholder quality. Real illustrations replace the
 drawings one by one: put `art/<card id>.png` (or `.jpg`, `.webp`) in this folder. The ids, the framing rules and a
-ready prompt for each of the 64 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
+ready prompt for each of the 96 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 ## Checks
 
@@ -62,6 +69,9 @@ The illustrations in `art/` were made on a PC with Kinema's own video model draw
 (`~/Kinema/scripts/stills.py ART_PROMPTS.md OUT`), then `tools/pick-art.py` copies the chosen try of each card here
 as a JPG, and the next try as the card's alternate art (`art/<card id>_alt.jpg`). The style is detailed storybook
 anime with fine ink lines and watercolour colour: heroes as Champions, monsters and creatures of each crew as allies.
+Every monster prompt starts from a real animal and names its true body parts (a rhinoceros, a salamander, a moose, a
+manta ray...), and the creature style block asks for naturalist, anatomically correct drawing: free descriptions
+such as "a magma giant" gave shapeless figures.
 The Champions and the other human characters have alternate art in a second, softer storybook style
 (`tools/art-prompts-alt.md`, `pick-art.py STILLS --alt-from FOLDER`); the creatures use their second try. The
 earlier anime prompts are kept in `tools/art-prompts-anime-old.md`.

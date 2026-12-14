@@ -29,3 +29,5 @@ then `python tools/pick-ui-art.py OUT` copies the chosen tries into `sealfall/ui
 | `ui_grove` | Verdant Circle | A ring of colossal ancient trees around a sunlit clearing, hanging lanterns, thick moss and roots, washes of moss green and gold. |
 | `ui_tide` | Glass Tide | A calm sea with waves like clear glass, a thin glass lighthouse far away on a rock, washes of sea blue and pale teal. |
 | `ui_dusk` | Umbral Court | A hollow palace hall with tall broken arches open to an evening sky, rows of dim paper lanterns, long shadows, washes of dusky violet and grey. |
+| `ui_storm` | Storm Aerie | A high cloudscape at sunrise seen from a mountain top, towers of golden cloud, a small stone eyrie with banners on a far peak, thin lightning in a distant cloud, gold and pale blue washes. |
+| `ui_stone` | Stone Hold | A great hall carved inside a mountain, tall square stone pillars with bronze runes, a wide stair, warm forge light and cold daylight from a high opening, grey, bronze and snow-white washes. |
