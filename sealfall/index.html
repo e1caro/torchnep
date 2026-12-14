@@ -261,7 +261,68 @@ button{font:inherit;color:inherit;cursor:pointer}
 #coach .tip small{color:var(--muted);font-size:3.3cqw}
 #coach .skip{background:none;border:0;color:var(--muted);font-size:3.3cqw;text-decoration:underline;padding:2cqw 0}
 #coach .btn{margin-right:1.6cqw}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* ---------- living cards ---------- */
+.live{position:absolute;inset:0 0 auto 0;height:calc(var(--u)*10.4);overflow:hidden;pointer-events:none}
+.live i{position:absolute;bottom:-6%;left:calc(var(--x)*1%);width:calc(var(--u)*.22);height:calc(var(--u)*.22);border-radius:50%;background:var(--pc,#ffd27a);opacity:0;animation:rise var(--d) linear var(--dl) infinite;box-shadow:0 0 calc(var(--u)*.3) var(--pc,#ffd27a)}
+.live i:nth-child(1){--x:12;--d:4.2s;--dl:0s}.live i:nth-child(2){--x:30;--d:5.6s;--dl:-2.1s}.live i:nth-child(3){--x:48;--d:4.8s;--dl:-1s}
+.live i:nth-child(4){--x:63;--d:6.2s;--dl:-3.4s}.live i:nth-child(5){--x:79;--d:5s;--dl:-.6s}.live i:nth-child(6){--x:91;--d:5.8s;--dl:-4s}
+@keyframes rise{0%{translate:0 0;opacity:0}12%{opacity:.9}80%{opacity:.7}100%{translate:calc(var(--u)*1.2) calc(var(--u)*-11);opacity:0}}
+@keyframes fall{0%{translate:0 0;rotate:0deg;opacity:0}12%{opacity:.85}50%{translate:calc(var(--u)*-.9) calc(var(--u)*5.5);rotate:160deg}100%{translate:calc(var(--u)*.8) calc(var(--u)*11.5);rotate:340deg;opacity:0}}
+@keyframes waft{0%{translate:0 0;opacity:0}15%{opacity:.8}50%{translate:calc(var(--u)*1.4) calc(var(--u)*-4)}75%{translate:calc(var(--u)*-.8) calc(var(--u)*-7);opacity:.6}100%{translate:calc(var(--u)*.6) calc(var(--u)*-10.5);opacity:0}}
+.f-cinder .live i{--pc:#ffb04a}
+.f-grove .live i{--pc:#a8e86a;border-radius:70% 0 70% 0;width:calc(var(--u)*.34);height:calc(var(--u)*.34);top:-6%;bottom:auto;animation-name:fall;box-shadow:none}
+.f-tide .live i{background:none;border:calc(var(--u)*.05) solid #c9f6ff;box-shadow:none;width:calc(var(--u)*.3);height:calc(var(--u)*.3)}
+.f-dusk .live i{--pc:#d7a6ff;animation-name:waft}
+.live b{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);animation:sheen 5.5s ease-in-out infinite;translate:-70% 0}
+@keyframes sheen{0%,55%{translate:-70% 0}85%,100%{translate:70% 0}}
+.card.big.isalt .live b{background:linear-gradient(105deg,transparent 30%,rgba(255,120,200,.24) 42%,rgba(120,220,255,.28) 50%,rgba(255,230,120,.24) 58%,transparent 70%);animation-duration:3.6s}
+.card.big .art img,.card.big .art svg{animation:drift 9s ease-in-out infinite alternate;transform-origin:50% 30%}
+@keyframes drift{from{scale:1.02}to{scale:1.12;translate:0 -1.5%}}
+#insp .card.big{animation:bob 5.2s ease-in-out .4s infinite;will-change:transform}
+@keyframes bob{50%{translate:0 -.7cqh}}
+#insp .card.big .cost,#insp .card.big .crown,#insp .card.big .pw,#insp .card.big .df{animation:stamp .34s cubic-bezier(.3,1.5,.5,1) .2s backwards}
+#insp .card.big .pw{animation-delay:.28s}#insp .card.big .df{animation-delay:.36s}
+@keyframes stamp{from{scale:1.9;opacity:0}}
+#insp .card.big .tx>div{animation:lineup .3s ease-out .26s backwards}
+#insp .card.big .tx>div:nth-child(2){animation-delay:.34s}#insp .card.big .tx>div:nth-child(n+3){animation-delay:.42s}
+@keyframes lineup{from{translate:0 calc(var(--u)*.5);opacity:0}}
+/* ---------- collection and boosters ---------- */
+.lvlbtn{position:absolute;left:3.5cqw;top:3.5cqw;z-index:2;font:700 3.9cqw/1 var(--num);letter-spacing:.06em;text-transform:uppercase;display:flex;gap:1.6cqw;align-items:center;grid-auto-flow:column}
+.lvlbtn b{background:var(--pop);color:var(--ink);border-radius:50%;min-width:5.2cqw;height:5.2cqw;display:grid;place-items:center;font-size:3.5cqw;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.16}}
+.lvl{display:grid;grid-template-columns:auto 1fr;gap:1cqw 3cqw;align-items:center;width:100%}
+.lvl b{font:800 5.4cqw/1 var(--title);color:var(--pop)}
+.lvl span{height:2.4cqw;background:rgba(244,234,214,.14);border-radius:var(--blade);overflow:hidden}
+.lvl span i{display:block;height:100%;background:var(--pop);border-radius:inherit}
+.lvl small{grid-column:1/-1;font:600 3.3cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card.locked{filter:grayscale(1) brightness(.4)}
+.card .own{position:absolute;right:calc(var(--u)*-.3);top:calc(var(--u)*-.3);background:var(--ink);color:var(--paper);font:700 calc(var(--u)*1.25)/1 var(--num);padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);box-shadow:0 0 0 calc(var(--u)*.1) var(--fc)}
+.card .own:empty{display:none}
+.card .altb{position:absolute;left:calc(var(--u)*-.3);bottom:calc(var(--u)*-.3);background:var(--pop);color:var(--ink);font:700 calc(var(--u)*1.2)/1 var(--num);padding:calc(var(--u)*.22) calc(var(--u)*.4);border-radius:calc(var(--u)*.4)}
+.ownl{display:block;text-align:center;font:600 2.9cqw/1.2 var(--num);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#pack:not([hidden])~#insp{background:rgba(5,7,8,.97)}
+#pack{gap:3cqw;background:radial-gradient(circle at 50% 46%,#1b2a31 0,#0a0f12 46%,#050708 78%)}
+.pkwrap{display:flex;flex-direction:column;align-items:center;gap:3cqw;width:100%}
+.pk{width:44cqw;aspect-ratio:5/8;border-radius:2cqw 6cqw 2cqw 6cqw;background:linear-gradient(135deg,#243740,#0e161a 55%,#2b1a14);box-shadow:0 0 0 .6cqw var(--pop),0 3cqw 8cqw rgba(0,0,0,.7),inset 0 0 0 2.2cqw rgba(233,180,76,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;color:var(--paper);position:relative;overflow:hidden}
+.pk::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);animation:sheen 3.2s ease-in-out infinite}
+.pk img{width:22cqw;height:22cqw;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}
+.pk b{font:800 7cqw/1 var(--title)}
+.pk small{font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--pop)}
+.pkrow{display:flex;gap:2cqw;justify-content:center;min-height:19.6cqw}
+.pkrow .card{--w:14cqw}
+.pkback{width:14cqw;aspect-ratio:5/7;border-radius:1cqw;background:#142026;box-shadow:inset 0 0 0 .4cqw rgba(233,180,76,.3)}
+.pkback.cur{box-shadow:inset 0 0 0 .5cqw var(--pop)}
+.pkfocus{position:relative;display:grid;place-items:center}
+.pkfocus::before{content:'';position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--rc) 0,transparent 62%);opacity:.5;animation:pulse 2.4s ease-in-out infinite}
+.pkfocus .card.big{--w:min(54cqw,28cqh)}
+.r0{--rc:#8fa3a8}.r1{--rc:#86ead9}.r2{--rc:#e9b44c}.r3{--rc:#ef4a2b}
+.pktag{font:700 4cqw/1.2 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--rc,var(--pop));text-align:center;margin:0}
+.pkh{font:800 8cqw/1 var(--title);margin:0}
+.pksum{display:flex;flex-wrap:wrap;gap:3cqw 2.4cqw;justify-content:center;max-width:90cqw}
+.pkc{display:flex;flex-direction:column;align-items:center;gap:1.2cqw}
+.pkc .card{--w:25cqw;box-shadow:0 0 0 .5cqw var(--rc)}
+.pkc small{font:700 3cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.live{display:none}.card.big,.card.big .art img,.card.big .art svg,.pk::after,.pkfocus::before,.lvlbtn b{animation:none!important}}
 </style>
 </head>
 <body>
@@ -279,6 +340,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   <symbol id="i-stalk" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.5 12c4.4-7.4 16.6-7.4 21 0-4.4 7.4-16.6 7.4-21 0zm10.5-4a4 4 0 100 8 4 4 0 000-8z" fill="currentColor"/></symbol>
   <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 1l2.6 6.2L21 5l-2.6 6.2L23 15l-6.6.6L15 22l-3-5.6L9 22l-1.4-6.4L1 15l4.6-3.8L3 5l6.4 2.2z" fill="currentColor"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-blaze" viewBox="0 0 24 24"><path d="M12.5 2c.8 4.2 5.5 6 5.5 11.5a6 6 0 01-12 0c0-2.3 1-3.8 2.3-5 .1 2 .9 3.2 2 3.5C10.4 8 10.3 5 12.5 2z" fill="currentColor"/></symbol>
+  <symbol id="i-grow" viewBox="0 0 24 24"><path d="M12 22v-9M12 13c0-4.5-3-7-8-7 0 4.5 3 7 8 7zM12 10.5c0-4 2.5-6.5 8-6.5 0 4-2.5 6.5-8 6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-echo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/></symbol>
+  <symbol id="i-grave" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 22V10a7 7 0 0114 0v12zM11 7v2.5H8.500v2H11V17h2v-5.5h2.5v-2H13V7z" fill="currentColor"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 19l-1.5-11 5.5 4L12 4l5 8 5.5-4L21 19z" fill="currentColor"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 4.5V15a3.4 3.4 0 1 0 2 3.1V8.6l8-1.9V13a3.4 3.4 0 1 0 2 3.1V2z" fill="currentColor"/></symbol>
 </defs></svg>
@@ -287,6 +352,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="fx"></div>
   <div id="title" class="screen"></div>
   <div id="sheet" class="ov" hidden></div>
+  <div id="pack" class="ov" hidden></div>
   <div id="insp" class="ov" hidden></div>
   <div id="show" hidden></div>
   <div id="modal" class="ov" hidden></div>
@@ -296,10 +362,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 /* ===================== card data ===================== */
 const FACTIONS={
-  cinder:{name:'Cinder Vanguard',short:'Cinder',champ:'ch_vael',blurb:'Fast and fierce. Dash allies strike the turn they land, and fire clears the road ahead.'},
-  grove:{name:'Verdant Circle',short:'Verdant',champ:'ch_oma',blurb:'Patient and hard to break. Guardians hold the line while giants take root.'},
-  tide:{name:'Glass Tide',short:'Tide',champ:'ch_seren',blurb:'Clever and slippery. Draw deep, send threats back to hand, strike when the water clears.'},
-  dusk:{name:'Umbral Court',short:'Umbral',champ:'ch_vesper',blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the rival hand withers.'}
+  cinder:{name:'Cinder Vanguard',short:'Cinder',champ:'ch_vael',blurb:'Fast and fierce. Dash allies strike the turn they land, and Blaze allies strike twice when they win.'},
+  grove:{name:'Verdant Circle',short:'Verdant',champ:'ch_oma',blurb:'Patient and hard to break. Guardians hold the line while Growth makes small allies big.'},
+  tide:{name:'Glass Tide',short:'Tide',champ:'ch_seren',blurb:'Clever and slippery. Draw deep, send threats back to hand, and let Rites power up Echo allies.'},
+  dusk:{name:'Umbral Court',short:'Umbral',champ:'ch_vesper',blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the Gravebound feed on them.'}
 };
 const CARDS={};
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
@@ -309,35 +375,35 @@ def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','During
 def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
 // Cinder Vanguard
 def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0);
-def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['dash']});
+def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['blaze','dash']});
 def('c_tort','cinder','ally','Brom','Slag Shield',2,3,0,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
 def('c_sprite','cinder','ally','Tani','Kiln Dancer',2,3,1);
 def('c_rat','cinder','ally','Fuse','the Sapper',3,4,0,{onPlay:{k:'defeat',max:2},tx:[['On Play','Defeat a rival ally with 2 or less power.']]});
 def('c_ram','cinder','ally','Garran','Anvilhorn',4,6,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
-def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,7,0,{kw:['dash']});
+def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,7,0,{kw:['blaze','dash']});
 def('c_colossus','cinder','ally','Ignar','the Colossus',7,9,0,{kw:['cleave'],onPlay:{k:'defeat',max:5},tx:[['On Play','Defeat a rival ally with 5 or less power.']]});
 def('c_shimmer','cinder','rite','Heat Shimmer','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
 def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:4},burst:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 4 or less power.'],['Seal Burst','Defeat a rival ally with 3 or less power.']]});
 def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Champion gets +3 power this turn.']]});
 // Verdant Circle
-def('g_mite','grove','ally','Nib','Moss Scout',1,2,2);
+def('g_mite','grove','ally','Nib','Moss Scout',1,2,2,{kw:['grow']});
 def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
-def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
-def('g_boar','grove','ally','Dorn','Stonehide',3,5,2);
+def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{kw:['grow'],onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
+def('g_boar','grove','ally','Dorn','Stonehide',3,5,2,{kw:['grow']});
 def('g_stag','grove','ally','Elowen','Lanternhorn',4,5,1,{onPlay:{k:'heal',max:3},tx:[['On Play','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
-def('g_ent','grove','ally','Bael','Rootwall',5,6,1,{kw:['guard']});
+def('g_ent','grove','ally','Bael','Rootwall',5,6,1,{kw:['grow','guard']});
 def('g_elder','grove','ally','Mossback','the Elder',6,8,1,{onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('g_titan','grove','ally','Yggra','Worldroot Titan',8,10,0,{kw:['guard'],onPlay:{k:'spend',n:2,max:99},tx:[['On Play','Spend up to 2 rival allies.']]});
 def('g_bark','grove','rite','Barkskin','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
 def('g_tangle','grove','rite','Entangle','',2,0,0,{main:{k:'spend',n:2,max:4},burst:{k:'spend',n:1,max:4},tx:[['Main','Spend up to 2 rival allies that cost 4 or less.'],['Seal Burst','Spend 1 rival ally that costs 4 or less.']]});
 def('g_surge','grove','rite','Verdant Surge','',2,0,0,{main:{k:'buff',n:2,until:'ownerNext',who:'ally'},tx:[['Main','One of your allies gets +2 power until your next turn starts.']]});
 // Glass Tide
-def('t_minnow','tide','ally','Finn','Drift Diver',1,2,2);
-def('t_seer','tide','ally','Lune','Pool Seer',2,2,2,{onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('t_minnow','tide','ally','Finn','Drift Diver',1,2,2,{kw:['echo']});
+def('t_seer','tide','ally','Lune','Pool Seer',2,2,2,{kw:['echo'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_crab','tide','ally','Carro','Reef Sentinel',2,3,2,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
 def('t_heron','tide','ally','Sable','Glassfeather',3,4,2,{onPlay:{k:'bounce',max:2},tx:[['On Play','Return a rival ally that costs 2 or less to its owner’s hand.']]});
-def('t_newt','tide','ally','Nix','Wavecaller',3,4,2,{onAttack:{k:'drawIfHand',max:3},tx:[['When Attacking','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_eel','tide','ally','Morrow','Undertow',4,6,1,{onPlay:{k:'spend',n:1,max:4},tx:[['On Play','Spend a rival ally that costs 4 or less.']]});
+def('t_newt','tide','ally','Nix','Wavecaller',3,4,2,{kw:['echo'],onAttack:{k:'drawIfHand',max:3},tx:[['When Attacking','Draw 1 card if you hold 3 or fewer cards.']]});
+def('t_eel','tide','ally','Morrow','Undertow',4,7,1,{kw:['echo'],onPlay:{k:'spend',n:1,max:4},tx:[['On Play','Spend a rival ally that costs 4 or less.']]});
 def('t_ray','tide','ally','Kael','Stormray',5,7,2,{onPlay:{k:'bounce',max:4},tx:[['On Play','Return a rival ally that costs 4 or less to its owner’s hand.']]});
 def('t_levi','tide','ally','Levia','Abyss Empress',8,10,0,{kw:['cleave'],onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
@@ -348,21 +414,21 @@ def('c_brand','cinder','ally','Sera','Brandbearer',3,4,0,{onPlay:{k:'buff',n:2,u
 def('c_thrower','cinder','ally','Hask','Emberthrower',6,7,0,{onAttack:{k:'defeat',max:2},tx:[['When Attacking','Defeat a rival ally with 2 or less power.']]});
 def('c_volley','cinder','rite','Flare Volley','',4,0,0,{main:{k:'defeat',max:7},tx:[['Main','Defeat a rival ally with 7 or less power.']]});
 def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
-def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['guard']});
+def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['grow','guard']});
 def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},burst:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.'],['Seal Burst','The top card of your deck becomes a new seal.']]});
 def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
 def('t_turtle','tide','ally','Oro','Tidewall',4,5,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
 // Umbral Court
 def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
-def('d_moth','dusk','ally','Mote','Moth Page',1,2,2);
+def('d_moth','dusk','ally','Mote','Moth Page',1,2,2,{kw:['grave']});
 def('d_wisp','dusk','ally','Lira','Candle Wisp',1,1,1,{onDefeat:{k:'draw',n:1},tx:[['Last Breath','When this ally is defeated, draw 1 card.']]});
-def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['stalk']});
+def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['grave','stalk']});
 def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
 def('d_mourner','dusk','ally','Isolde','Veiled Mourner',3,3,1,{onPlay:{k:'hex',n:1},tx:[['On Play','The rival discards 1 card at random.']]});
-def('d_digger','dusk','ally','Crook','Bone Gardener',3,4,1,{onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
+def('d_digger','dusk','ally','Crook','Bone Gardener',3,4,1,{kw:['grave'],onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
 def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,6,1,{kw:['stalk']});
-def('d_bat','dusk','ally','Vex','Nightwing',5,6,1,{onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
+def('d_bat','dusk','ally','Vex','Nightwing',5,6,1,{kw:['grave'],onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
 def('d_banshee','dusk','ally','Sorrow','the Wailing',6,7,1,{onPlay:{k:'hex',n:1},onDefeat:{k:'draw',n:1},tx:[['On Play','The rival discards 1 card at random.'],['Last Breath','When this ally is defeated, draw 1 card.']]});
 def('d_reaper','dusk','ally','Mordane','the Unburied',8,9,0,{kw:['cleave'],onDefeat:{k:'rebirth'},tx:[['Last Breath','When this ally is defeated, return it to your hand.']]});
 def('d_shroud','dusk','rite','Shroud','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
@@ -375,7 +441,7 @@ const DECKS={
   tide:[['t_minnow',3],['t_gull',2],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
   dusk:[['d_moth',3],['d_wisp',3],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
 const momentum=p=>p.flags.atk?1:0;
 
@@ -692,10 +758,11 @@ function rite(cid,f){
   return s;
 }
 
-const cache={},IMG={};
-const fn=cid=>IMG[cid]?`<img src="${IMG[cid]}" alt="" draggable="false">`:draw(cid);
+const cache={},IMG={},ALT={};
+const fn=(cid,alt)=>{const src=(alt===undefined?COLL.use[cid]&&COLL.alt[cid]:alt)&&ALT[cid]?ALT[cid]:IMG[cid];return src?`<img src="${src}" alt="" draggable="false">`:draw(cid);};
+fn.hasAlt=cid=>!!ALT[cid];
 // Real illustrations: any file named art/<card id>.png, .jpg or .webp next to this page replaces the drawing.
-fn.probe=found=>{for(const cid in CARDS){const next=exts=>{if(!exts.length)return;const im=new Image();im.onload=()=>{IMG[cid]=im.src;found();};im.onerror=()=>next(exts.slice(1));im.src='art/'+cid+'.'+exts[0];};next(['jpg','png','webp']);}};
+fn.probe=found=>{for(const cid in CARDS){const a=new Image();a.onload=()=>{ALT[cid]=a.src;found();};a.src='art/'+cid+'_alt.jpg';const next=exts=>{if(!exts.length)return;const im=new Image();im.onload=()=>{IMG[cid]=im.src;found();};im.onerror=()=>next(exts.slice(1));im.src='art/'+cid+'.'+exts[0];};next(['jpg','png','webp']);}};
 fn.count=()=>Object.keys(IMG).length;
 return fn;
 function draw(cid){
@@ -735,6 +802,7 @@ function pow(p,u){
   if(!u.isChamp){
     if(p.faction==='cinder'&&mine&&awake(p))v+=1;
     if(p.faction==='grove'&&!mine&&c.kw.includes('guard'))v+=1;
+    if(c.kw.includes('grave')&&p.discard.reduce((n,x)=>n+(CARDS[x].type==='ally'?1:0),0)>=3)v+=1;
   }
   return v;
 }
@@ -844,6 +912,7 @@ async function startTurn(){
   p.ae.ready+=p.ae.spent+back;p.ae.spent=0;
   for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='ownerNext');
   p.flags={};
+  for(const u of p.field)if(hasKw(u,'grow')&&(u.grown||0)<2){u.grown=(u.grown||0)+1;u.buffs.push({n:1,until:'perm'});log(`${card(u).name} grows: +1 power.`);}
   let gain=1;if(p.faction==='grove'&&awake(p))gain++;
   p.ae.ready+=Math.min(gain,MAXAE-aeTotal(p));
   if(G.n>1){
@@ -888,7 +957,9 @@ async function playCard(p,idx,ctx={}){
     if(c.onPlay)await resolve(p,c.onPlay,ctx);
   }else{
     p.flags.rite=true;
-    await showcase(p,cid,`${S(p,'play')}`);render();
+    await showcase(p,cid,`${S(p,'play')}`);
+    if(G.turn===p.id)for(const u of p.field)if(hasKw(u,'echo')){u.buffs.push({n:1,until:'turn'});floatAt(u.uid,'Echo +1','good');}
+    render();
     await resolve(p,c.main,ctx);
     p.discard.push(cid);
   }
@@ -927,7 +998,8 @@ async function battle(ap,att,target){
         await breakSeal(dp);
         if(!dp.seals.length)win(ap.id,`${poss(dp)[0].toUpperCase()+poss(dp).slice(1)} last seal breaks.`);
       }
-    }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);}
+    }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);
+      if(hasKw(att,'blaze')&&ap.field.includes(att)&&att.blazed!==G.n){att.blazed=G.n;att.spent=false;log(`Blaze: ${c.name} stands ready again.`);render();floatAt(att.uid,'Blaze','brass');await sleep(350);}}
   }else{
     sfx.block();floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);
     if(onGuard&&t===target&&!att.isChamp&&ap.field.includes(att)&&A<pow(dp,t)){
@@ -1154,7 +1226,11 @@ function onAct(act_,el){
       if(t)await battle(me,f.u,t);});break;}
     case 'menu':openMenu();break;
     case 'rules':openRules();break;
-    case 'gallery':openGallery();break;
+    case 'gallery':openCollection();break;
+    case 'openpack':openPack();break;
+    case 'pktap':packTap();break;
+    case 'pkdone':packEl.hidden=true;PK.cards=null;openCollection();if(!titleEl.hidden)renderTitle();break;
+    case 'altart':{const c=el.dataset.v;if(COLL.alt[c]){if(COLL.use[c])delete COLL.use[c];else COLL.use[c]=1;storeColl();renderInsp();if(G)render();if(!titleEl.hidden)renderTitle();}break;}
     case 'log':openLog();break;
     case 'sound':openSound();break;
     case 'tmusic':SND.music=!SND.music;storeSnd();music.sync();openSound();if(!titleEl.hidden)renderTitle();break;
@@ -1186,14 +1262,16 @@ function rulesHTML(c){
   let h='';
   for(const k of c.kw)h+=`<div><b>${KW[k][0]}.</b> <i>${KW[k][1]}</i></div>`;
   for(const [a,b] of c.tx)h+=`<div><b>${a}.</b> ${b}</div>`;
-  if(c.cover)h+=`<div><b>Cover +${c.cover}.</b> <i>While ready on the field, tilt it to help a defender.</i></div>`;
+  if(c.cover)h+=`<div><b>Cover +${c.cover}.</b> <i>Tilt it while ready to help a defender.</i></div>`;
   if(!h)h='<div><i>No special ability. Solid numbers for the cost.</i></div>';
   return h;
 }
 function cardHTML(cid,o={}){
   const c=CARDS[cid],cls=['card','f-'+c.faction,'t-'+c.type];
-  if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);
-  let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid)}</div>`;
+  const isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid);
+  if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);if(isAlt)cls.push('isalt');
+  let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid,o.alt)}</div>`;
+  if(o.big)h+='<div class="live"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>';
   if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('')+(c.burst?`<i class="k-burst">${icon('burst')}</i>`:'');
@@ -1274,7 +1352,8 @@ function renderInsp(){
   const ref=UI.insp;if(!ref)return;
   let h='',acts='',state='',why='';
   const me=G&&G.players[G.view],myTurn=G&&!G.over&&UI.mode==='idle'&&!UI.busy&&G.turn===me.id;
-  if(ref[0]==='g'){h=cardHTML(ref.slice(2),{big:true});}
+  if(ref[0]==='g'){const cid=ref.slice(2),c=CARDS[cid];h=cardHTML(cid,{big:true});state=RAR[rar(c)]+(c.type==='champ'?'':` · You own ${COLL.own[cid]||0}`)+(COLL.alt[cid]?' · Alternate art found':'');
+    if(COLL.alt[cid]&&art.hasAlt(cid))acts=`<button class="btn ghost" data-act="altart" data-v="${cid}">${COLL.use[cid]?'Show first art':'Show alternate art'}</button>`;}
   else if(ref[0]==='h'){
     const i=+ref.slice(2),cid=me.hand[i];if(!cid)return closeInsp();
     h=cardHTML(cid,{big:true,cost:costOf(me,cid)});
@@ -1370,12 +1449,9 @@ function openRules(){
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
 <li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('burst').replace('<svg','<svg width="14" height="14"')} Seal Burst.</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
+<li><b>Crew skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
+<li><b>Collection.</b> You begin with the four starter decks and 3 boosters. Duels against the computer give experience, each new level gives a booster of 5 cards, and some cards come with alternate art. Title screen > Collection.</li>
 <li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews. Your Champion's abilities stay with the crew you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
-}
-function openGallery(){
-  let h=`<h2>Card gallery</h2><p>Tap a card to read it. ${Object.keys(CARDS).length} cards in ${Object.keys(FACTIONS).length} crews; each deck holds ${DECKSIZE}. ${art.count()} cards use illustration files from the art folder.</p>`;
-  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}</h3>`+cardHTML(FACTIONS[f].champ,{ref:'g:'+FACTIONS[f].champ})+POOL(f).map(c=>cardHTML(c.id,{ref:'g:'+c.id})).join('')+'</div>';}
-  openSheet(h);
 }
 function openLog(){openSheet(`<h2>Battle log</h2><div class="loglist">${G&&G.log.length?G.log.slice(-30).reverse().map(t=>`<div>${t}</div>`).join(''):'<div>Nothing yet.</div>'}</div>`);}
 async function gameOver(){
@@ -1384,8 +1460,10 @@ async function gameOver(){
   const head=G.pvp?`${nm(w)} wins`:(G.winner===0?'Victory':'Defeat');
   await sleep(700);
   music.duck(true);if(G.pvp||G.winner===0)sfx.win();else sfx.lose();
-  await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2 style="font-size:11cqw">${head}</h2><p>${G.reason}</p>${cardHTML(w.champ.cid,{big:true,cls:'awake'}).replace('class="card','style="--w:40cqw" class="card')}<button class="btn" data-m="again">New duel</button></div>`);
-  G=null;showTitle();
+  let xp='';
+  if(!G.pvp){const g=G.winner===0?60:30,up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`;}
+  const m=await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2 style="font-size:11cqw">${head}</h2><p>${G.reason}</p>${xp}${cardHTML(w.champ.cid,{big:true,cls:'awake'}).replace('class="card','style="--w:40cqw" class="card')}<button class="btn" data-m="again">New duel</button>${COLL.packs?`<button class="btn ghost" data-m="pack">Open a booster (${COLL.packs})</button>`:''}</div>`);
+  G=null;showTitle();if(m==='pack')openPack();
 }
 
 /* ===================== sound: synthesised effects and one music loop ===================== */
@@ -1596,7 +1674,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const POOL=f=>Object.values(CARDS).filter(c=>c.faction===f&&c.type!=='champ').sort((a,b)=>(a.type==='rite')-(b.type==='rite')||a.cost-b.cost);
 const deckCount=d=>Object.values(d.cards).reduce((a,b)=>a+b,0);
 const deckGuests=d=>Object.entries(d.cards).reduce((a,[c,k])=>a+(CARDS[c].faction!==d.faction?k:0),0);
-const deckOK=d=>deckCount(d)===DECKSIZE&&deckGuests(d)<=MAXGUEST&&Object.values(d.cards).every(k=>k>=1&&k<=MAXCOPY);
+const deckOK=d=>deckCount(d)===DECKSIZE&&deckGuests(d)<=MAXGUEST&&Object.entries(d.cards).every(([c,k])=>k>=1&&k<=MAXCOPY&&k<=(COLL.own[c]||0));
 const deckList=d=>Object.entries(d.cards).flatMap(([c,k])=>Array(k).fill(c));
 let MYDECKS=[],PREF={};
 const ED={deck:null,tab:null,del:null};
@@ -1606,10 +1684,103 @@ try{
   PREF=JSON.parse(localStorage.getItem('sealfall.pref.v1'))||{};
 }catch(e){MYDECKS=[];PREF={};}
 function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify(MYDECKS));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
+/* ===================== collection: levels, boosters, alternate art ===================== */
+const RAR=['Common','Uncommon','Rare','Legend'];
+const rar=c=>c.type==='champ'||c.cost>=7?3:c.cost>=5?2:c.cost>=3?1:0;
+const xpNeed=l=>60+40*l;
+let COLL=null;
+function freshColl(){
+  const own={};
+  for(const f in DECKS)for(const [c,n] of DECKS[f])own[c]=n;
+  for(const d of MYDECKS)for(const c in d.cards)own[c]=Math.min(MAXCOPY,Math.max(own[c]||0,d.cards[c]));
+  return {own,alt:{},use:{},xp:0,lvl:1,packs:3};
+}
+try{
+  const c=JSON.parse(localStorage.getItem('sealfall.coll.v1'));
+  if(c&&c.own&&typeof c.own==='object'){
+    COLL={own:{},alt:{},use:{},xp:Math.max(0,+c.xp||0),lvl:Math.max(1,+c.lvl||1),packs:Math.max(0,+c.packs||0)};
+    for(const k in c.own)if(CARDS[k]&&c.own[k]>0)COLL.own[k]=Math.min(MAXCOPY,c.own[k]|0);
+    for(const k in c.alt||{})if(CARDS[k])COLL.alt[k]=1;
+    for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
+  }
+}catch(e){}
+if(!COLL)COLL=freshColl();
+function storeColl(){try{localStorage.setItem('sealfall.coll.v1',JSON.stringify(COLL));}catch(e){}}
+function addXP(n){
+  COLL.xp+=n;let up=0;
+  while(COLL.xp>=xpNeed(COLL.lvl)){COLL.xp-=xpNeed(COLL.lvl);COLL.lvl++;COLL.packs++;up++;}
+  storeColl();return up;
+}
+function rollPack(){
+  const pool=Object.values(CARDS).filter(c=>c.type!=='champ'),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const tier=w=>{let x=Math.random()*100;for(let r=0;r<4;r++){x-=w[r];if(x<0)return r;}return 0;};
+  const champs=Object.keys(FACTIONS).map(f=>FACTIONS[f].champ).filter(c=>art.hasAlt(c)&&!COLL.alt[c]);
+  const out=[];
+  [[70,25,5,0],[70,25,5,0],[70,25,5,0],[0,75,21,4],[0,0,85,15]].forEach((w,i)=>{
+    if(i===4&&champs.length&&Math.random()<.08){out.push({cid:pick(champs),alt:true});return;}
+    const r=tier(w),c=pick(pool.filter(x=>rar(x)===r));
+    out.push({cid:c.id,alt:art.hasAlt(c.id)&&!COLL.alt[c.id]&&!out.some(y=>y.cid===c.id&&y.alt)&&Math.random()<.12});
+  });
+  return out;
+}
+function grant(x){
+  const c=CARDS[x.cid];x.isNew=false;x.spare=false;
+  if(c.type!=='champ'){const n=COLL.own[x.cid]||0;if(n>=MAXCOPY)x.spare=true;else{COLL.own[x.cid]=n+1;x.isNew=n===0;}}
+  if(x.alt){COLL.alt[x.cid]=1;COLL.use[x.cid]=1;}
+}
+const packEl=$('#pack');
+const PK={cards:null,i:-1,busy:false,up:0};
+function openPack(){
+  if(COLL.packs<1||PK.busy)return;
+  COLL.packs--;PK.cards=rollPack();PK.cards.forEach(grant);PK.up=addXP(5*PK.cards.filter(x=>x.spare).length);storeColl();
+  PK.i=-1;closeSheet();closeInsp();packEl.hidden=false;
+  packEl.innerHTML=`<div class="pkwrap" data-act="pktap"><div class="pk"><img src="icons/icon.svg" alt=""><b>Sealfall</b><small>Booster · 5 cards</small></div><p class="tag">Tap to open</p></div>`;
+  sfx.card();
+  const pk=packEl.querySelector('.pk'),H=app.clientHeight;
+  if(!still())pk.animate([{translate:`0 ${-H*.7}px`,rotate:'-8deg',easing:'cubic-bezier(.5,0,.75,.6)'},{translate:'0 0',rotate:'3deg',offset:.6,easing:'ease-out'},{translate:`0 ${-H*.025}px`,rotate:'-1.5deg',offset:.8,easing:'ease-in-out'},{translate:'0 0',rotate:'0deg'}],{duration:620});
+}
+async function packTap(){
+  if(PK.busy||!PK.cards||PK.i>=PK.cards.length)return;
+  if(PK.i===PK.cards.length-1){PK.i++;packSummary();return;}
+  PK.busy=true;
+  if(PK.i<0){
+    const pk=packEl.querySelector('.pk');sfx.draw();
+    if(pk&&!still())await pk.animate([{rotate:'0deg',scale:1},{rotate:'-5deg',scale:.97},{rotate:'5deg',scale:.96},{rotate:'-4deg',scale:.94},{rotate:'0deg',scale:.92,offset:.78,easing:'ease-in'},{rotate:'0deg',scale:1.5,opacity:0}],{duration:560,easing:'ease-in-out'}).finished.catch(()=>{});
+    sfx.seal();
+  }
+  PK.i++;packShow();PK.busy=false;
+}
+function packShow(){
+  const x=PK.cards[PK.i],c=CARDS[x.cid],r=rar(c),n=PK.cards.length;
+  const tag=[RAR[r]];if(x.alt)tag.push('Alternate art');if(x.isNew)tag.push('New');if(x.spare)tag.push('Spare copy: +5 experience');
+  packEl.innerHTML=`<div class="pkwrap" data-act="pktap"><div class="pkrow">${PK.cards.map((y,j)=>j<PK.i?cardHTML(y.cid,{alt:!!y.alt}):`<i class="pkback${j===PK.i?' cur':''}"></i>`).join('')}</div><div class="pkfocus r${r}">${cardHTML(x.cid,{big:true,alt:!!x.alt})}</div><p class="pktag r${r}">${tag.join(' · ')}</p><p class="tag">${PK.i<n-1?`Tap for the next card · ${PK.i+1} of ${n}`:'Tap to finish'}</p></div>`;
+  if(r>=2||x.alt)sfx.cast();else sfx.card();
+  const big=packEl.querySelector('.card.big');
+  if(big&&!still())big.animate([{transform:'perspective(900px) rotateY(-100deg) scale(.7)',opacity:0,easing:EASE},{transform:'perspective(900px) rotateY(8deg) scale(1.06)',opacity:1,offset:.7,easing:'ease-out'},{transform:'perspective(900px) rotateY(0deg) scale(1)',opacity:1}],{duration:r>=2?540:380});
+}
+function packSummary(){
+  packEl.innerHTML=`<h2 class="pkh">Your new cards</h2><div class="pksum">${PK.cards.map(y=>{const r=rar(CARDS[y.cid]);return `<div class="pkc r${r}">${cardHTML(y.cid,{alt:!!y.alt,ref:'g:'+y.cid})}<small>${y.alt?'Alternate art':y.isNew?'New':y.spare?'+5 experience':RAR[r]}</small></div>`;}).join('')}</div>${PK.up?`<p class="pktag r2">Level ${COLL.lvl}: a new booster</p>`:''}<div class="acts">${COLL.packs?`<button class="btn" data-act="openpack">Open another (${COLL.packs})</button>`:''}<button class="btn ghost" data-act="pkdone">Done</button></div>`;
+  sfx.ready();
+  if(!still())packEl.querySelectorAll('.pkc').forEach((e,i)=>e.animate([{translate:'0 18px',opacity:0,easing:EASE},{translate:'0 -3px',opacity:1,offset:.75,easing:'ease-out'},{translate:'0 0',opacity:1}],{duration:320,delay:i*70,fill:'backwards'}));
+}
+function openCollection(){
+  const all=Object.values(CARDS).filter(c=>c.type!=='champ'),have=all.filter(c=>COLL.own[c.id]).length,alts=Object.keys(COLL.alt).length,need=xpNeed(COLL.lvl);
+  let h=`<h2>Collection</h2><div class="lvl"><b>Level ${COLL.lvl}</b><span><i style="width:${Math.round(100*COLL.xp/need)}%"></i></span><small>${COLL.xp} of ${need} experience to the next booster</small></div>`;
+  h+=COLL.packs?(G?`<p>${COLL.packs} booster${COLL.packs>1?'s':''} to open after this duel.</p>`:`<div class="col"><button class="btn" data-act="openpack">Open a booster (${COLL.packs})</button></div>`):'<p>No boosters now. Every duel against the computer gives experience (a win gives twice as much), and every new level gives a booster.</p>';
+  h+=`<p>${have} of ${all.length} cards found (${all.reduce((n,c)=>n+(COLL.own[c.id]||0),0)} of ${all.length*MAXCOPY} copies), ${alts} with alternate art. A booster holds 5 cards, one of them Rare or better, and sometimes a card with alternate art. Your decks use the cards you own. Tap a card to read it${alts?' or to change its art':''}.</p>`;
+  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}</h3>`+[CARDS[FACTIONS[f].champ],...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
+  openSheet(h);
+}
+/* living cards: the big card leans toward the finger and springs back */
+{let cur=null;
+  const rest=()=>{if(!cur)return;cur.style.transition='transform .5s cubic-bezier(.3,1.6,.5,1)';cur.style.transform='';cur=null;};
+  const lean=e=>{const c=e.target.closest&&e.target.closest('#insp .card.big,#pack .card.big');if(c!==cur)rest();if(!c||still())return;cur=c;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .09s linear';c.style.transform=`perspective(700px) rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*10).toFixed(1)}deg) scale(1.03)`;};
+  app.addEventListener('pointermove',lean,{passive:true});app.addEventListener('pointerdown',lean,{passive:true});
+  for(const k of ['pointerup','pointercancel','pointerleave'])app.addEventListener(k,rest,{passive:true});}
 const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||null;
 function openDecks(){
   ED.deck=null;
-  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. Choose the deck on the title screen, under your Champion.</p>`;
+  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Champion.</p>`;
   for(const f in FACTIONS){
     const who=CARDS[FACTIONS[f].champ].name;
     h+=`<div class="col f-${f}"><h3 class="dh">${FACTIONS[f].name}</h3>`;
@@ -1629,8 +1800,8 @@ function renderEditor(keep){
   h+=`<div class="dstat"><span class="${n===DECKSIZE?'ok':'no'}">${n}/${DECKSIZE} cards</span><span class="${g<=MAXGUEST?'ok':'no'}">${g}/${MAXGUEST} guests</span></div>`;
   h+=`<div class="deckrow">${Object.keys(FACTIONS).map(f=>`<button class="chip${ED.tab===f?' on':''}" data-act="edtab" data-v="${f}">${FACTIONS[f].short}</button>`).join('')}</div>${ED.tab===d.faction?'':`<p>Guest cards from ${FACTIONS[ED.tab].name}: up to ${MAXGUEST} in the deck.</p>`}<div class="gal ed f-${ED.tab}">`;
   for(const c of POOL(ED.tab)){
-    const k=d.cards[c.id]||0,add=k<MAXCOPY&&n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST);
-    h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:k?'':'zero'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div></div>`;
+    const own=COLL.own[c.id]||0,k=d.cards[c.id]||0,add=k<Math.min(MAXCOPY,own)&&n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST);
+    h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:own?(k?'':'zero'):'locked'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div><small class="ownl">${own?'You own '+own:'Not found yet'}</small></div>`;
   }
   h+=`</div><div class="acts2"><button class="btn" data-act="savedeck">${n===DECKSIZE?'Save deck':'Save unfinished'}</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
   sheetEl.innerHTML=h;showOv(sheetEl);if(keep)sheetEl.firstElementChild.scrollTop=top;
@@ -1647,7 +1818,7 @@ function showTitle(){
 }
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
-  let h=`<button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break all five seals</p></div>`;
+  let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break all five seals</p></div>`;
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks">`;
   for(const f in FACTIONS)h+=`<button class="pick f-${f}${T.sel===f?' on':''}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
@@ -1655,7 +1826,7 @@ function renderTitle(){
   const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
   if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
   h+='</div>';
-  h+=`<div class="col"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2 chooses':'Begin duel'}</button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Card gallery</button></div></div>`;
+  h+=`<div class="col"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2 chooses':'Begin duel'}</button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div></div>`;
   titleEl.innerHTML=h;
   if(T.shown&&T.shown!==T.sel&&!still()){
     const d=app.clientWidth*.03,on=titleEl.querySelector('.pick.on'),off=titleEl.querySelector(`.pick[data-v="${T.shown}"]`);
@@ -1710,7 +1881,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 {let t=0;art.probe(()=>{clearTimeout(t);t=setTimeout(()=>{render();if(!titleEl.hidden)renderTitle();},150);});}
 
 /* the Android shell asks this on Back: true when the page handled it */
-window.SealfallApp={back(){if(!coachEl.hidden){coachNext();return true;}if(!inspEl.hidden){closeInsp();return true;}if(!sheetEl.hidden){if(ED.deck){ED.del=null;openDecks();}else closeSheet();return true;}return false;}};
+window.SealfallApp={back(){if(!coachEl.hidden){coachNext();return true;}if(!inspEl.hidden){closeInsp();return true;}if(!packEl.hidden){packEl.hidden=true;PK.cards=null;PK.busy=false;if(!titleEl.hidden)renderTitle();return true;}if(!sheetEl.hidden){if(ED.deck){ED.del=null;openDecks();}else closeSheet();return true;}return false;}};
 
 /* test hook: computer against computer, no drawing */
 window.__sim=async(n,f0,f1)=>{

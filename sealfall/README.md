@@ -14,11 +14,22 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   giants), Glass Tide (card draw and bouncing allies back to hand) and Umbral Court (Stalkers, allies that come back
   from the discard pile, making the rival discard). 60 different cards, 15 per crew.
 - **Deck builder** (title screen): build your own 30-card crew, up to 4 copies of a card and up to 6 guest cards from
-  other crews; decks are saved on the device and chosen under your Champion before a duel.
+  other crews, from the cards you own; decks are saved on the device and chosen under your Champion before a duel.
+- **Collection** (title screen): you begin with the four starter decks and 3 boosters. A duel against the computer
+  gives experience (60 for a win, 30 for a loss), each new level gives a booster, and a booster holds 5 cards: three
+  mostly Common, one Uncommon or better, one Rare or better (rarity follows the cost). About one card in eight comes
+  with **alternate art**, a second painting of the same card that you can switch on in the card reader; a fifth copy
+  of a card becomes 5 experience. Everything is kept on the device (`sealfall.coll.v1`).
+- **Crew skills**, one own keyword per crew: *Blaze* (Cinder Vanguard: once a turn, an ally that defeats an ally in
+  battle stands ready again), *Growth* (Verdant Circle: +1 power at the start of each of your turns, up to +2),
+  *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
+  more allies lie in your discard pile).
+- **Living cards**: the large card you read breathes (the painting drifts, light sweeps across it, embers, leaves,
+  bubbles or motes move by crew), leans toward your finger and springs back; cards with alternate art shine in colours.
 - Keywords: *Guardian* (can take a hit aimed at something else), *Dash* (attacks the turn it lands), *Cleave* (breaks
   two seals), *Stalker* (Guardians cannot block it), *Last Breath* (does something when defeated), *Cover* (tilt the ready ally to add its bonus to a defence), *Counter* rites, *Awakened* Champions at two seals or fewer.
 - The duel in play is saved on the device and continues when you come back.
-- Rules and the card gallery are on the title screen and in the menu during a duel.
+- Rules and the collection are on the title screen and in the menu during a duel.
 
 ## Run it
 
@@ -37,8 +48,8 @@ ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 ## Checks
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
-drawing and returns the wins, turns and any error. The four starter decks win between 49 % and 52 % of 3,600 such
-duels. The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
+drawing and returns the wins, turns and any error. The four starter decks win between 48 % and 53 % of such
+duels (three runs of 1,080). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
 The look: night lacquer, ivory paper, vermilion seals and gold lines; titles in Shippori Mincho B1, labels and
@@ -48,7 +59,9 @@ Kinema from `tools/ui-art-prompts.md`; `tools/pick-ui-art.py` copies the chosen 
 
 The illustrations in `art/` were made on a PC with Kinema's own video model drawing single frames
 (`~/Kinema/scripts/stills.py ART_PROMPTS.md OUT`), then `tools/pick-art.py` copies the chosen try of each card here
-as a JPG.
+as a JPG, and the next try as the card's alternate art (`art/<card id>_alt.jpg`). The style is painted high
+fantasy: heroes as Champions, monsters and creatures of each crew as allies. The earlier anime prompts are kept in
+`tools/art-prompts-anime-old.md`.
 
 Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
 aether), attacks wind up and land with a hit sound, and one battle music loop plays in the background (`audio/theme.m4a`,
