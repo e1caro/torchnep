@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Sealfall card duel</title>
-<meta name="claude:search" content="Sealfall is an original trading card game for phones with anime-style character cards. Pick one of three crews, play allies and rites with aether, attack the rival champion and break its four seals, against the computer or a second player on the same device. Bold manga look: indigo table, yellow buttons, full-art cards. A leader-and-life card battler in the vein of One Piece Card Game.">
+<meta name="claude:search" content="Sealfall is an original trading card game for phones with anime-style character cards. Pick one of four crews, play allies and rites with aether, attack the rival champion and break its five seals, against the computer or a second player on the same device. Broken seals turn into aether and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
 <meta name="theme-color" content="#15112a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #app>*{--cw:min(17.4cqw,10.3cqh)}
 
 /* ---------- board ---------- */
-.board{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:1.4cqw}
+.board{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:1.4cqw}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:0 3.5cqw;font-size:3.5cqw;color:var(--muted);min-height:8.5cqw}
 .hud b{color:var(--paper);font-weight:700}
 .hud .who{display:flex;align-items:center;gap:1.8cqw;min-width:0}
@@ -58,12 +58,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .back{width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.1);border:calc(var(--w)*.07) solid var(--ink);flex:none;
   background:radial-gradient(circle at 50% 50%,var(--pop) 0 9%,transparent 9.5% 20%,var(--pop) 20.5% 25%,transparent 25.5%),repeating-conic-gradient(from 0deg,#3b2f7a 0 15deg,#2a2156 15deg 30deg);
   box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.5)}
-.mid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3cqw;padding:1.2cqw 3.5cqw;min-height:15cqw;background:var(--ink);border-block:.7cqw solid var(--pop)}
+.mid{position:relative;z-index:7;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3cqw;padding:1.2cqw 3.5cqw;min-height:15cqw;background:var(--ink);border-block:.7cqw solid var(--pop)}
 .mid .m1{font:italic 800 5cqw/1 var(--num);text-transform:uppercase;color:var(--pop);text-wrap:balance}
 .mid .m2{font-size:3.3cqw;color:var(--muted);line-height:1.18;margin-top:.6cqw}
 .mid .m2 b{color:var(--paper);font-weight:700} .mid .m2 .ok{color:var(--good);font-weight:700} .mid .m2 .no{color:var(--bad);font-weight:700}
 .btn{background:var(--pop);color:var(--ink);border:2.5px solid var(--ink);border-radius:1.4cqw;font:700 4.1cqw/1 var(--num);letter-spacing:.03em;text-transform:uppercase;padding:0 4.4cqw;min-height:10.5cqw;
-  box-shadow:.8cqw .8cqw 0 var(--hot);white-space:nowrap;transform:skewX(-8deg)}
+  box-shadow:.8cqw .8cqw 0 var(--hot);white-space:nowrap;transform:skewX(-8deg);transition:transform .09s ease-out,box-shadow .09s ease-out}
 .btn:active{transform:skewX(-8deg) translate(.5cqw,.5cqw);box-shadow:.3cqw .3cqw 0 var(--hot)}
 .btn.ghost{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:none}
 .btn[disabled]{opacity:.4;pointer-events:none}
@@ -106,11 +106,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card.cand{outline:calc(var(--u)*.36) solid var(--pop);outline-offset:calc(var(--u)*.16);animation:pulse 1s ease-in-out infinite;z-index:5;filter:none}
 .card.picked{outline:calc(var(--u)*.4) solid var(--good);outline-offset:calc(var(--u)*.16);transform:translateY(-16%);z-index:6;animation:none}
 .card.atk{outline:calc(var(--u)*.36) solid var(--hot);outline-offset:calc(var(--u)*.14);z-index:6}
-.card.tgt{outline:calc(var(--u)*.36) dashed var(--hot);outline-offset:calc(var(--u)*.14)}
-.card.hit{animation:shake .25s}
+.card.tgt{outline:calc(var(--u)*.36) dashed var(--hot);outline-offset:calc(var(--u)*.14);z-index:6}
+.card.hit{animation:hit .44s cubic-bezier(.3,0,.2,1)}
 .card.dim{filter:brightness(.5) saturate(.7)}
 @keyframes pulse{50%{outline-color:#fff;outline-offset:calc(var(--u)*.36)}}
-@keyframes shake{25%{translate:-5% 0}75%{translate:5% 0}}
+@keyframes hit{0%{scale:1;filter:brightness(3) saturate(0)}18%{scale:.84;translate:0 5%;filter:brightness(2) saturate(.3)}46%{scale:1.06;translate:-4% 0;filter:none}72%{translate:3% 0}100%{scale:1;translate:0 0}}
 /* large reading card */
 .card.big{aspect-ratio:auto;height:calc(var(--u)*18.6);background:var(--ink);box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) var(--fc),0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(0,0,0,.7)}
 .card.big.t-champ{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) #f7b500,0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(0,0,0,.7)}
@@ -214,6 +214,43 @@ button{font:inherit;color:inherit;cursor:pointer}
 .screen .btn{min-width:62cqw;min-height:12.5cqw;font-size:4.6cqw}
 .links{display:flex;gap:6cqw;margin-top:1cqw}
 .links button{background:none;border:0;border-bottom:1.5px solid var(--pop);color:var(--paper);font-size:3.8cqw;padding:1.5cqw 0}
+/* ---------- motion ---------- */
+.board::after{content:'';position:absolute;inset:0;background:rgba(6,4,14,.62);opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}
+.board.fight::after{opacity:1}
+.board.intro>*{animation:rowIn .55s cubic-bezier(.2,.8,.3,1.08) backwards}
+.board.intro>:nth-child(2){animation-delay:.05s}.board.intro>:nth-child(3){animation-delay:.1s}.board.intro>:nth-child(4){animation-delay:.15s}
+.board.intro>:nth-child(5){animation-delay:.2s}.board.intro>:nth-child(6){animation-delay:.25s}.board.intro>:nth-child(7){animation-delay:.3s}
+@keyframes rowIn{from{opacity:0;translate:0 5cqw}}
+.gone{position:absolute;margin:0!important;pointer-events:none;z-index:2}
+.ov:not([hidden]),#show:not([hidden]){animation:ovIn .2s ease-out}
+.ov.still{animation:none}
+.ov.out,#show.out{animation:ovOut .15s ease-in forwards;pointer-events:none}
+.ov:not(.still)>.sheet{animation:sheetIn .34s cubic-bezier(.2,.85,.3,1.12)}
+@keyframes ovIn{from{opacity:0}}
+@keyframes ovOut{to{opacity:0}}
+@keyframes sheetIn{from{opacity:0;translate:0 6cqw;scale:.96}}
+#title.fresh{animation:screenIn .5s cubic-bezier(.2,.8,.3,1)}
+#title.out{animation:screenOut .24s cubic-bezier(.5,0,.9,.5) forwards;pointer-events:none}
+@keyframes screenIn{from{opacity:0;scale:1.05}}
+@keyframes screenOut{to{opacity:0;scale:.95}}
+.banner{position:absolute;left:0;right:0;top:50%;translate:0 -50%;padding:3.4cqw 0;text-align:center;background:var(--ink);border-block:.7cqw solid var(--pop);font:italic 800 9cqw/1 var(--num);text-transform:uppercase;color:var(--pop);box-shadow:0 0 12cqw 6cqw rgba(6,4,14,.7);animation:banner 1.25s cubic-bezier(.3,0,.2,1) forwards}
+.banner small{display:block;font:600 3.7cqw/1.3 var(--body);font-style:normal;text-transform:none;color:var(--paper);margin-top:1.4cqw;padding:0 7cqw;text-wrap:balance}
+@keyframes banner{0%{opacity:0;scale:1 0}12%{opacity:1;scale:1 1.1}20%{scale:1 1}84%{opacity:1;scale:1 1}100%{opacity:0;scale:1 0}}
+.sndbtn{position:absolute;right:3.5cqw;top:3.5cqw;z-index:2}
+.sndbtn.off{color:var(--muted);border-color:var(--muted)}
+.sndbtn.off::after{content:'';position:absolute;left:18%;right:18%;top:50%;height:2.5px;background:var(--bad);rotate:-38deg}
+/* ---------- coach: one lit spot, one short tip ---------- */
+#coach{position:absolute;inset:0;z-index:60;animation:ovIn .25s ease-out}
+#coach[hidden]{display:none}
+#coach .hole{position:absolute;border-radius:2.4cqw;box-shadow:0 0 0 300vmax rgba(6,4,14,.84),0 0 0 .7cqw var(--pop),0 0 7cqw 1.2cqw rgba(255,210,31,.5);pointer-events:none;
+  transition:left .42s cubic-bezier(.5,0,.2,1),top .42s cubic-bezier(.5,0,.2,1),width .42s cubic-bezier(.5,0,.2,1),height .42s cubic-bezier(.5,0,.2,1)}
+#coach .tip{position:absolute;left:5cqw;right:5cqw;background:var(--ink);border:.6cqw solid var(--pop);border-radius:3cqw;padding:4cqw;box-shadow:1.2cqw 1.2cqw 0 var(--hot);display:flex;flex-direction:column;gap:2.4cqw;transition:top .42s cubic-bezier(.5,0,.2,1)}
+#coach .tip h3{margin:0;font:italic 800 5.8cqw/1 var(--num);text-transform:uppercase;color:var(--pop)}
+#coach .tip p{margin:0;font-size:3.9cqw;line-height:1.36;color:var(--paper)}
+#coach .tip .row{display:flex;justify-content:space-between;align-items:center;gap:3cqw}
+#coach .tip small{color:var(--muted);font-size:3.3cqw}
+#coach .skip{background:none;border:0;color:var(--muted);font-size:3.3cqw;text-decoration:underline;padding:2cqw 0}
+#coach .btn{margin-right:1.6cqw}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -233,6 +270,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 1l2.6 6.2L21 5l-2.6 6.2L23 15l-6.6.6L15 22l-3-5.6L9 22l-1.4-6.4L1 15l4.6-3.8L3 5l6.4 2.2z" fill="currentColor"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 19l-1.5-11 5.5 4L12 4l5 8 5.5-4L21 19z" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 4.5V15a3.4 3.4 0 1 0 2 3.1V8.6l8-1.9V13a3.4 3.4 0 1 0 2 3.1V2z" fill="currentColor"/></symbol>
 </defs></svg>
 <div id="app">
   <div id="board" class="board"></div>
@@ -242,6 +280,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="insp" class="ov" hidden></div>
   <div id="show" hidden></div>
   <div id="modal" class="ov" hidden></div>
+  <div id="coach" hidden></div>
 </div>
 <script>
 'use strict';
@@ -327,7 +366,8 @@ const DECKS={
   dusk:[['d_moth',3],['d_wisp',3],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]]
 };
 const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.']};
-const SEALS=4, MAXAE=10, MAXFIELD=5;
+const SEALS=5, MAXAE=10, MAXFIELD=5;
+const momentum=p=>p.flags.atk?1:0;
 
 /* ===================== card art: anime character builder, drawn in code ===================== */
 const art=(()=>{
@@ -674,7 +714,7 @@ const poss=p=>nm(p)==='You'?'your':`${nm(p)}’s`;
 function log(t){G.log.push(t);if(G.log.length>80){G.log.shift();G.seen=G.seen.map(n=>Math.max(0,n-1));}}
 function mkPlayer(id,faction,isAI,list){
   const deck=shuffle(list?list.slice():DECKS[faction].flatMap(([c,n])=>Array(n).fill(c)));
-  return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:0,spent:0},flags:{}};
+  return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0},flags:{}};
 }
 function mkUnit(cid){return {uid:'u'+(G.uid++),cid,spent:false,imb:0,buffs:[],sick:true};}
 function pow(p,u){
@@ -699,7 +739,7 @@ function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=u.imb;
 /* an ally is defeated: Last Breath effects and the Umbral Court's passive happen here */
 async function defeated(p,u){
   const c=card(u),e=c.onDefeat;
-  leaveField(p,u);log(`${c.name} is defeated.`);
+  leaveField(p,u);log(`${c.name} is defeated.`);if(!FAST)KO.add(u.uid);
   if(e&&e.k==='rebirth'){p.hand.push(u.cid);log(`Last Breath: ${c.name} returns to ${poss(p)} hand.`);}
   else p.discard.push(u.cid);
   if(p.faction==='dusk'&&p.grief!==G.n){p.grief=G.n;if(drawN(p,1))log(`${S(p,'draw')} 1 card for the fallen.`);}
@@ -778,6 +818,12 @@ async function setup(){
   }
   G.turn=Math.random()<.5?0:1;
   log(`${S(G.players[G.turn],'take')} the first turn.`);
+  if(!FAST){
+    const f=G.players[G.turn];
+    UI.mode='wait';render();await sleep(1000);
+    sfx.ready();await banner(G.pvp?`${nm(f)} goes first`:f.id===0?'You go first':'Rival goes first','Whoever goes first draws no card and cannot attack on that turn.',2300);
+    await tourStart();
+  }
 }
 async function startTurn(){
   const p=G.players[G.turn];G.n++;
@@ -786,7 +832,7 @@ async function startTurn(){
   p.ae.ready+=p.ae.spent+back;p.ae.spent=0;
   for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='ownerNext');
   p.flags={};
-  let gain=G.n===1?1:2;if(p.faction==='grove'&&awake(p))gain++;
+  let gain=1;if(p.faction==='grove'&&awake(p))gain++;
   p.ae.ready+=Math.min(gain,MAXAE-aeTotal(p));
   if(G.n>1){
     if(!p.deck.length){win(1-p.id,`${nm(p)==='You'?'Your deck is':nm(p)+'’s deck is'} empty.`);return;}
@@ -826,11 +872,11 @@ async function playCard(p,idx,ctx={}){
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
     const u=mkUnit(cid);u.sick=!c.kw.includes('dash');p.field.push(u);
-    render();await showcase(p,cid,`${S(p,'play')}`);
+    await showcase(p,cid,`${S(p,'play')}`);render();if(!FAST&&p.isAI)await sleep(380);
     if(c.onPlay)await resolve(p,c.onPlay,ctx);
   }else{
     p.flags.rite=true;
-    render();await showcase(p,cid,`${S(p,'play')}`);
+    await showcase(p,cid,`${S(p,'play')}`);render();
     await resolve(p,c.main,ctx);
     p.discard.push(cid);
   }
@@ -840,13 +886,14 @@ const atkP=B=>pow(G.players[B.ap],B.att)+B.bonusAtt;
 async function battle(ap,att,target){
   const dp=opp(ap);
   att.spent=true;
-  const B=G.battle={ap:ap.id,att,target,bonusAtt:0,bonusDef:0};
+  const mom=momentum(ap);ap.flags.atk=(ap.flags.atk||0)+1;
+  const B=G.battle={ap:ap.id,att,target,bonusAtt:mom,bonusDef:0};
   if(ap.faction==='cinder'&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=1;}
   const c=card(att);
   if(c.onAttack)await resolve(ap,c.onAttack,{B});
   if(!target.isChamp&&!dp.field.includes(target)){G.battle=null;render();return;}
-  log(`${poss(ap)[0].toUpperCase()+poss(ap).slice(1)} ${c.name} attacks ${target.isChamp?poss(dp)+' Champion':card(target).name} with ${atkP(B)} power.`);
-  render();await sleep(550);
+  log(`${poss(ap)[0].toUpperCase()+poss(ap).slice(1)} ${c.name} attacks ${target.isChamp?poss(dp)+' Champion':card(target).name} with ${atkP(B)} power${mom?` (Momentum +${mom})`:''}.`);
+  render();if(mom)floatAt(att.uid,'Momentum +'+mom,'brass');await sleep(mom?750:550);
   const d=dp.isAI?aiDefend(dp,B):await humanDefend(dp,B);
   if(d.guard){d.guard.spent=true;B.target=d.guard;log(`${card(d.guard).name} blocks.`);floatAt(d.guard.uid,'Block','brass');}
   for(const i of d.cards.slice().sort((a,b)=>b-a)){
@@ -857,34 +904,35 @@ async function battle(ap,att,target){
   }
   if(d.guard||d.cards.length){render();if(B.bonusDef)floatAt(B.target.uid,'+'+B.bonusDef,'good');await sleep(650);}
   const A=atkP(B),Dv=pow(dp,B.target)+B.bonusDef,t=B.target;
-  await lunge(att.uid,t.uid);
+  await lunge(att.uid,t.uid,A);
   if(A>=Dv){
     if(t.isChamp){
       const n=hasKw(att,'cleave')?2:1;
-      for(let i=0;i<n&&!G.over;i++){
-        if(!dp.seals.length){if(i===0){floatAt(t.uid,'Final blow','bad');win(ap.id,`${poss(dp)[0].toUpperCase()+poss(dp).slice(1)} Champion falls.`);}break;}
-        floatAt(t.uid,'Seal broken','bad');
+      for(let i=0;i<n&&!G.over&&dp.seals.length;i++){
+        floatAt(t.uid,dp.seals.length===1?'Last seal':'Seal broken','bad');
         await breakSeal(dp);
+        if(!dp.seals.length)win(ap.id,`${poss(dp)[0].toUpperCase()+poss(dp).slice(1)} last seal breaks.`);
       }
     }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);}
-  }else{floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);}
+  }else{sfx.block();floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);}
   G.battle=null;render();await sleep(500);
 }
 async function breakSeal(dp){
   const cid=dp.seals.pop(),c=CARDS[cid];
   log(`${nm(dp)==='You'?'One of your seals breaks':'One of '+nm(dp)+'’s seals breaks'}.`);
+  if(aeTotal(dp)<MAXAE){dp.ae.spent++;log(`It turns into 1 aether for ${nm(dp)==='You'?'you':nm(dp)}.`);}
   render();await sleep(450);
-  if(c.burst&&effUsable(dp,c.burst)){
+  if(!dp.isAI&&dp.id===0)await coach('sealbroke','[data-a="pips0"]','A seal broke','A broken seal turns into 1 aether for you: the harder you are hit, the bigger the cards you can play. Some seals also show a Seal Burst that you may use at once for free. At 2 seals your Champion awakens and gains a second ability.');
+  if(dp.seals.length&&c.burst&&effUsable(dp,c.burst)){
     const use=dp.isAI?true:await askBurst(dp,cid);
     if(use){
       log(`Seal Burst: ${c.name}.`);
       if(dp.isAI)await showcase(dp,cid,'Seal Burst');
-      if(c.burst.k==='summon'){dp.field.push(mkUnit(cid));}
-      else{await resolve(dp,c.burst);dp.discard.push(cid);}
-      render();return;
+      if(c.burst.k==='summon'){dp.field.push(mkUnit(cid));render();return;}
+      await resolve(dp,c.burst);
     }
   }
-  dp.hand.push(cid);render();
+  dp.discard.push(cid);render();
 }
 
 /* ===================== computer player ===================== */
@@ -919,41 +967,39 @@ function aiBestAttack(p){
   const drums=p.hand.indexOf('c_drums');
   for(const a of [p.champ,...p.field]){
     if(!canAttack(p,a))continue;
-    if(!a.isChamp&&hasKw(a,'guard')&&o.seals.length>1&&o.field.some(u=>!u.spent))continue;
+    if(!a.isChamp&&hasKw(a,'guard')&&o.seals.length>2&&o.field.some(u=>!u.spent))continue;
     const c=card(a);
     for(const t of [o.champ,...o.field.filter(u=>u.spent)]){
       let base=pow(p,a);
       if(p.faction==='cinder'&&!a.isChamp&&!p.flags.first)base+=1;
+      base+=momentum(p);
       if(c.onAttack&&c.onAttack.k==='vsChamp'&&t.isChamp)base+=c.onAttack.n;
       let need=Math.max(0,pow(o,t)-base),ae=p.ae.ready,useDrums=false;
       if(need>=2&&drums>=0&&ae>=1){useDrums=true;ae-=1;need=Math.max(0,need-3);}
-      if(need>ae)continue;
+      if(need>0)continue;
       let s;
-      if(t.isChamp){const seals=o.seals.length;s=4+(SEALS-seals)*1.5+(seals===0?50:0)+(hasKw(a,'cleave')?2:0)-need*1.1-(useDrums?1.5:0);}
+      if(t.isChamp){const seals=o.seals.length;s=4+(SEALS-seals)*1.5+(seals<=(hasKw(a,'cleave')?2:1)?50:0)+(hasKw(a,'cleave')?2:0)-need*1.1-(useDrums?1.5:0);}
       else s=card(t).cost*2.2+1-need*1.1-(useDrums?1.5:0);
       if(!a.isChamp)s-=.3;
       if(!best||s>best.s)best={a,t,need,useDrums,s};
     }
   }
   if(best&&best.s<=0)return null;
-  if(best&&best.t.isChamp){const spare=p.ae.ready-best.need-(best.useDrums?1:0);best.need+=Math.min(2,Math.floor(spare/2));}
   return best;
 }
 async function aiTurn(p){
-  UI.mode='wait';render();await sleep(700);
+  UI.mode='wait';render();banner(`${nm(p)}’s turn`,'',900);await sleep(750);
   for(let i=0;i<20&&!G.over;i++){const m=aiPickPlay(p);if(!m)break;await playCard(p,m.idx);await sleep(350);}
   for(let i=0;i<12&&!G.over;i++){
     const m=aiBestAttack(p);if(!m)break;
     if(m.useDrums){await playCard(p,p.hand.indexOf('c_drums'),{aiTarget:m.a});}
-    const n=Math.min(m.need,p.ae.ready);p.ae.ready-=n;m.a.imb+=n;
-    if(n){render();floatAt(m.a.uid,'+'+n,'brass');await sleep(450);}
     await battle(p,m.a,m.t);
   }
   await sleep(300);
 }
 function aiDefend(dp,B){
   const A=atkP(B),tgt=B.target,res={guard:null,cards:[]};
-  const seals=dp.seals.length,lethal=tgt.isChamp&&seals===0;
+  const seals=dp.seals.length,left=seals-(hasKw(B.att,'cleave')?1:0),lethal=tgt.isChamp&&left<=1;
   const guards=dp.field.filter(u=>canGuard(u,B));
   const strong=guards.filter(g=>pow(dp,g)>A).sort((a,b)=>pow(dp,a)-pow(dp,b))[0];
   if(strong&&(tgt.isChamp||card(tgt).cost>=3)){res.guard=strong;return res;}
@@ -969,11 +1015,10 @@ function aiDefend(dp,B){
     return need<=0&&pick.length<=budget?pick:null;
   };
   if(tgt.isChamp){
-    const cleave=hasKw(B.att,'cleave');
-    const budget=lethal?99:seals<=1?3:seals===2?2:seals===3?1:(cleave?1:0);
+    const budget=lethal?99:left<=2?3:left===3?2:left===4?1:0;
     const pl=budget?plan(tgt,budget):null;
     if(pl&&pl.length){res.cards=pl;return res;}
-    if((lethal||seals<=1)&&guards.length){
+    if((lethal||left<=2)&&guards.length){
       const g=guards.sort((a,b)=>pow(dp,a)-pow(dp,b))[0];res.guard=g;
       const save=plan(g,1);if(save&&save.length&&card(g).cost>=4)res.cards=save;
     }
@@ -987,7 +1032,9 @@ function aiDefend(dp,B){
 function humanTurn(p){
   return (async()=>{
     await ensureView(p);
+    if(!FAST){sfx.ready();await banner(`${G.pvp?nm(p)+'’s':'Your'} turn`,'',900);}
     UI.mode='idle';save();render();
+    if(G.n>1&&[p.champ,...p.field].some(u=>canAttack(p,u)))coach('attack',`[data-ref="u:${p.champ.uid}"]`,'Attack',`Tap ${card(p.champ).name} or a ready ally, then press Attack. Hit the rival Champion to break a seal, or hit any tilted rival ally. Equal or higher power wins. Attacking tilts your card until your next turn, and a tilted ally can be attacked. Momentum: every attack after your first in a turn has +1 power, so open with your strongest card.`);
     await new Promise(r=>UI.endTurn=r);
     UI.mode='wait';UI.endTurn=null;closeInsp();
   })();
@@ -1015,6 +1062,7 @@ async function humanDefend(dp,B){
     UI.mode='defend';UI.def={B,dp:dp.id,guard:null,picks:[]};
     UI.resolve=()=>{const d=UI.def;UI.mode=prev;UI.def=null;UI.resolve=null;res({guard:d.guard,cards:d.picks});};
     render();
+    coach('defend','[data-a="mid"]','Defend','The rival attacks. Glowing cards can help: a Guardian takes the hit, a hand card can be discarded for its Deflect bonus, and a Counter rite costs aether. Tap them, then press Defend. Or press Take it and keep your cards.');
   });
 }
 function defCalc(){
@@ -1048,9 +1096,9 @@ function onTap(ref){
 }
 app.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
-  if(a)return onAct(a.dataset.act,a);
+  if(a){sfx.tap();return onAct(a.dataset.act,a);}
   const m=e.target.closest('[data-m]');
-  if(m&&modalResolve){const r=modalResolve;modalResolve=null;modalEl.hidden=true;modalEl.className='ov';return r(m.dataset.m);}
+  if(m&&modalResolve){sfx.tap();const r=modalResolve;modalResolve=null;modalEl.hidden=true;modalEl.className='ov';return r(m.dataset.m);}
   const c=e.target.closest('[data-ref]');
   if(c)return c.dataset.ref[0]==='g'?openInsp(c.dataset.ref):onTap(c.dataset.ref);
   if(e.target===inspEl)closeInsp();
@@ -1064,7 +1112,6 @@ function onAct(act_,el){
     case 'confirm':if(UI.resolve&&UI.mode==='defend')UI.resolve();break;
     case 'close':closeInsp();break;
     case 'play':{const i=+UI.insp.slice(2);act(()=>playCard(me,i));break;}
-    case 'imbue':{const f=findUnit(UI.insp.slice(2));if(UI.mode==='idle'&&!UI.busy&&f&&me.ae.ready>0){me.ae.ready--;f.u.imb++;save();render();renderInsp();}break;}
     case 'attack':{const f=findUnit(UI.insp.slice(2));if(!f)break;act(async()=>{
       const o=opp(me),t=await choose(me,[o.champ,...o.field.filter(u=>u.spent)],`Choose what ${card(f.u).name} attacks`,'atk',true);
       if(t)await battle(me,f.u,t);});break;}
@@ -1072,6 +1119,10 @@ function onAct(act_,el){
     case 'rules':openRules();break;
     case 'gallery':openGallery();break;
     case 'log':openLog();break;
+    case 'sound':openSound();break;
+    case 'tmusic':SND.music=!SND.music;storeSnd();music.sync();openSound();if(!titleEl.hidden)renderTitle();break;
+    case 'tsfx':SND.sfx=!SND.sfx;storeSnd();openSound();if(!titleEl.hidden)renderTitle();break;
+    case 'guideon':GUIDE.level='new';GUIDE.seen={};storeGuide();openRules();break;
     case 'closesheet':closeSheet();break;
     case 'quit':closeSheet();clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
@@ -1105,7 +1156,7 @@ function rulesHTML(c){
 function cardHTML(cid,o={}){
   const c=CARDS[cid],cls=['card','f-'+c.faction,'t-'+c.type];
   if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);
-  let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}><div class="art">${art(cid)}</div>`;
+  let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid)}</div>`;
   if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('')+(c.burst?`<i class="k-burst">${icon('burst')}</i>`:'');
@@ -1125,15 +1176,15 @@ function unitHTML(p,u){
   if(G.battle){if(G.battle.att===u)cls.push('atk');if(G.battle.target===u)cls.push('tgt');}
   let extra=u.imb?`<div class="imb">+${u.imb}</div>`:'';
   if(!u.isChamp&&u.sick&&!u.spent)extra+='<div class="zz">new</div>';
-  return cardHTML(u.cid,{ref:'u:'+u.uid,power:pow(p,u),cls:cls.join(' '),extra});
+  return cardHTML(u.cid,{ref:'u:'+u.uid,k:`u${p.id}:${u.uid}`,power:pow(p,u),cls:cls.join(' '),extra});
 }
 function fieldRow(p){let h='<div class="field">';for(let i=0;i<MAXFIELD;i++)h+=p.field[i]?unitHTML(p,p.field[i]):'<div class="slot"></div>';return h+'</div>';}
 function champRow(p){
-  let pile='';for(let i=0;i<p.seals.length;i++)pile+='<div class="back"></div>';
+  let pile='';for(let i=0;i<p.seals.length;i++)pile+=`<div class="back" data-k="s${p.id}:${i}"></div>`;
   if(!p.seals.length)pile='<span class="none">No seals</span>';
   let pips='';const imb=aeTotal(p)-p.ae.ready-p.ae.spent;
-  for(let i=0;i<MAXAE;i++)pips+=`<i class="pip ${i<p.ae.ready?'ready':i<p.ae.ready+imb?'imb':i<aeTotal(p)?'spent':''}"></i>`;
-  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile">${pile}</div><div class="lbl"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="pips">${pips}</div><div class="lbl"><b>${p.ae.ready}</b>/${aeTotal(p)} aether<br>deck <b>${p.deck.length}</b> · used <b>${p.discard.length}</b></div></div></div>`;
+  for(let i=0;i<MAXAE;i++)pips+=`<i class="pip ${i<p.ae.ready?'ready':i<p.ae.ready+imb?'imb':i<aeTotal(p)?'spent':''}" data-p="${p.id}:${i}"></i>`;
+  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile" data-a="seals${p.id}">${pile}</div><div class="lbl"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="pips" data-a="pips${p.id}">${pips}</div><div class="lbl" data-a="deck${p.id}"><b>${p.ae.ready}</b>/${aeTotal(p)} aether<br>deck <b>${p.deck.length}</b> · used <b>${p.discard.length}</b></div></div></div>`;
 }
 function midHTML(me){
   const last=G.log[G.log.length-1]||'';let m1,m2=last,btn='';
@@ -1144,29 +1195,39 @@ function midHTML(me){
     m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Champion':'your '+card(c.t).name}`;
     m2=`Attack <b>${c.A}</b> against <b>${c.base}${c.bonus?' +'+c.bonus:''}</b>. ${safe?'<span class="ok">Held.</span>':'<span class="no">It lands.</span>'} ${hasKw(UI.def.B.att,'stalk')?'A Stalker: Guardians cannot block it. Tap hand cards to defend.':'Tap Guardians or hand cards to defend.'}`;
     btn=`<button class="btn" data-act="confirm">${UI.def.guard||UI.def.picks.length?'Defend':'Take it'}</button>`;
-  }else if(cur===me&&UI.mode==='idle'){m1=`${G.pvp?nm(me)+'’s':'Your'} turn`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;}
+  }else if(cur===me&&UI.mode==='idle'){m1=`${G.pvp?nm(me)+'’s':'Your'} turn`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;else if(momentum(me))m2=`<b>Momentum:</b> your next attack has +${momentum(me)}. `+m2;}
   else{m1=cur===me?`${G.pvp?nm(me)+'’s':'Your'} turn`:`${nm(cur)}’s turn`;}
-  return `<div class="mid"><div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${btn}</div>`;
+  return `<div class="mid" data-a="mid"><div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${btn}</div>`;
 }
 function render(){
   if(FAST||!G)return;
-  const me=G.players[G.view],op=G.players[1-G.view];
-  let h=`<div class="hud f-${op.faction}"><div class="who"><span class="dot"></span><span><b>${nm(op)}</b> · ${FACTIONS[op.faction].name} · hand <b>${op.hand.length}</b></span></div><button class="iconbtn" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
+  const me=G.players[G.view],op=G.players[1-G.view],prev=snap(),seen={};
+  let h=`<div class="hud f-${op.faction}"><div class="who" data-a="hand${op.id}"><span class="dot"></span><span><b>${nm(op)}</b> · ${FACTIONS[op.faction].name} · hand <b>${op.hand.length}</b></span></div><button class="iconbtn" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
   h+=champRow(op)+fieldRow(op)+midHTML(me)+fieldRow(me)+champRow(me);
-  h+='<div class="hand">';
+  h+=`<div class="hand" data-a="hand${me.id}">`;
   if(!me.hand.length)h+='<span class="empty">Your hand is empty.</span>';
   me.hand.forEach((cid,i)=>{
     const c=CARDS[cid];let cls='';
     if(UI.mode==='defend'&&G.players[UI.def.dp]===me){if(UI.def.picks.includes(i))cls='picked';else if((c.counter&&c.cost<=me.ae.ready)||(c.type==='ally'&&c.deflect))cls='cand';else cls='dim';}
     else if(UI.mode==='idle'&&G.turn===me.id&&playable(me,cid))cls='dim';
-    h+=cardHTML(cid,{ref:'h:'+i,cls,cost:costOf(me,cid)});
+    seen[cid]=(seen[cid]||0)+1;
+    h+=cardHTML(cid,{ref:'h:'+i,k:`h${me.id}:${cid}#${seen[cid]}`,cls,cost:costOf(me,cid)});
   });
   board.innerHTML=h+'</div>';
   const hand=board.querySelector('.hand'),cs=hand.querySelectorAll('.card');
   if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,cw=cs[0].offsetWidth,gap=Math.min(5,(W-cs.length*cw)/(cs.length-1));cs.forEach((c,i)=>{if(i)c.style.marginLeft=gap+'px';});}
+  board.classList.toggle('fight',!!G.battle);
+  flow(prev);
 }
-function openInsp(ref){UI.insp=ref;renderInsp();}
-function closeInsp(){UI.insp=null;inspEl.hidden=true;}
+function openInsp(ref){
+  const was=!inspEl.hidden&&!inspEl.classList.contains('out'),src=was?null:document.querySelector(`[data-ref="${ref}"]`),r0=src&&src.getBoundingClientRect();
+  UI.insp=ref;renderInsp();
+  const big=inspEl.querySelector('.card.big');
+  if(was||still()||inspEl.hidden||!big||!r0||!r0.width)return;
+  const r=big.getBoundingClientRect();
+  big.animate([{translate:`${r0.left+r0.width/2-r.left-r.width/2}px ${r0.top+r0.height/2-r.top-r.height/2}px`,scale:r0.width/r.width,opacity:.5,easing:EASE},{translate:'0 0',scale:1.03,opacity:1,offset:.76,easing:'ease-out'},{translate:'0 0',scale:1}],{duration:320});
+}
+function closeInsp(){UI.insp=null;hideOv(inspEl);}
 function renderInsp(){
   const ref=UI.insp;if(!ref)return;
   let h='',acts='',state='',why='';
@@ -1184,12 +1245,12 @@ function renderInsp(){
     state=bits.join(' · ');
     if(myTurn&&p===me){
       const can=canAttack(me,u);
-      acts=`<button class="btn" data-act="attack"${can?'':' disabled'}>Attack</button><button class="btn ghost" data-act="imbue"${me.ae.ready?'':' disabled'}>Imbue +1</button>`;
+      acts=`<button class="btn" data-act="attack"${can?'':' disabled'}>Attack${can&&momentum(me)?' +'+momentum(me):''}</button>`;
       if(!can)why=G.n===1?'No attacks on the very first turn.':u.spent?'Already spent this turn.':u.sick?'Arrived this turn. It can attack next turn.':'';
     }
   }
   inspEl.innerHTML=h+(state?`<div class="state">${state}</div>`:'')+(why?`<div class="why">${why}</div>`:'')+`<div class="acts">${acts}<button class="btn ghost" data-act="close">Close</button></div>`;
-  inspEl.hidden=false;
+  showOv(inspEl);
 }
 function q(uid){return board.querySelector(`[data-ref="u:${uid}"]`);}
 function floatAt(uid,text,cls){
@@ -1200,18 +1261,27 @@ function floatAt(uid,text,cls){
   fx.appendChild(d);setTimeout(()=>d.remove(),1300);
 }
 function toast(t){if(FAST)return;const d=document.createElement('div');d.className='float';d.style.cssText='left:50%;top:50%;font-size:5cqw';d.textContent=t;fx.appendChild(d);setTimeout(()=>d.remove(),1300);}
-async function lunge(aUid,tUid){
+async function lunge(aUid,tUid,w){
   if(FAST)return;const a=q(aUid),t=q(tUid);if(!a||!t)return;
+  if(RM.matches){t.classList.add('hit');sfx.hit(w);await sleep(320);return;}
   const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();
   const dx=(rt.left+rt.width/2)-(ra.left+ra.width/2),dy=(rt.top+rt.height/2)-(ra.top+ra.height/2);
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){a.style.zIndex=20;a.style.filter='none';a.style.transition='transform .2s cubic-bezier(.5,0,.9,.5)';a.style.transform=`translate(${dx*.72}px,${dy*.72}px) scale(1.06)`;}
-  await sleep(210);t.classList.add('hit');await sleep(240);
+  const at=k=>`${dx*k}px ${dy*k}px`;
+  a.style.zIndex=20;a.style.filter='none';
+  a.animate([{translate:'0 0',scale:1},{translate:at(-.11),scale:1.12}],{duration:210,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  await sleep(220);
+  a.animate([{translate:at(-.11),scale:1.12},{translate:at(.76),scale:1.04}],{duration:140,easing:'cubic-bezier(.7,0,.95,.4)',fill:'forwards'});
+  await sleep(140);
+  t.classList.add('hit');sfx.hit(w);shake(w);
+  a.animate([{translate:at(.76),scale:1.04},{translate:at(.6),scale:1}],{duration:220,easing:'ease-out',fill:'forwards'});
+  await sleep(300);
 }
 async function showcase(p,cid,cap){
   if(FAST||(!p.isAI&&!G.pvp))return;
   if(!p.isAI&&G.view===p.id)return;
+  showEl.classList.remove('out');
   showEl.innerHTML=`<div class="cap">${cap}</div>`+cardHTML(cid,{big:true});showEl.hidden=false;
-  await sleep(1150);showEl.hidden=true;
+  await sleep(1150);showEl.classList.add('out');await sleep(150);showEl.hidden=true;showEl.classList.remove('out');
 }
 let modalResolve=null;
 function modal(html,opaque){
@@ -1229,33 +1299,35 @@ async function ensureView(p,force){
   G.view=p.id;G.seen[p.id]=G.log.length;render();
 }
 async function askMulligan(p){
-  const r=await modal(`<div class="sheet"><h2>${G.pvp?nm(p)+': opening hand':'Your opening hand'}</h2><p>Keep these five, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
+  const r=await modal(`<div class="sheet"><h2>${G.pvp?nm(p)+': opening hand':'Your opening hand'}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
 async function askBurst(p,cid){
   await ensureView(p);
-  const r=await modal(`<div class="sheet burst" style="align-items:center"><h2>Seal Burst</h2><p>Your broken seal was ${CARDS[cid].name}. Use its burst now for free, or take the card into your hand.</p>${cardHTML(cid,{big:true})}<div class="acts"><button class="btn" data-m="use">Use burst</button><button class="btn ghost" data-m="hand">Take to hand</button></div></div>`);
+  const r=await modal(`<div class="sheet burst" style="align-items:center"><h2>Seal Burst</h2><p>Your broken seal was ${CARDS[cid].name}. It turned into 1 aether for you, and it has a Seal Burst: use it now for free?</p>${cardHTML(cid,{big:true})}<div class="acts"><button class="btn" data-m="use">Use burst</button><button class="btn ghost" data-m="hand">No</button></div></div>`);
   return r==='use';
 }
-function closeSheet(){sheetEl.hidden=true;}
-function openSheet(html){sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;sheetEl.hidden=false;}
+function closeSheet(){hideOv(sheetEl);}
+function openSheet(html){sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
 function openMenu(){
   const canQuit=G&&(G.over||(UI.mode==='idle'&&!UI.busy));
-  openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>Leave duel</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}`);
+  openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="sound">Sound</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>Leave duel</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}`);
 }
 function openRules(){
   openSheet(`<h2>How to play</h2><ul>
-<li><b>Goal.</b> Break all ${SEALS} seals guarding the rival Champion, then land one more hit.</li>
-<li><b>Your turn.</b> Your cards ready, you draw 1 and gain 2 aether (up to ${MAXAE}). Whoever goes first skips the draw, gains 1 aether and cannot attack that turn.</li>
-<li><b>Aether.</b> Pay it to play allies and rites. You can also imbue: attach 1 aether to one of your cards for +1 power until your turn ends.</li>
+<li><b>Goal.</b> Break all ${SEALS} seals guarding the rival Champion. When the last one breaks, you win.</li>
+<li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
+<li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
+<li><b>Aether.</b> Pay it to play allies and rites. Spent aether comes back at the start of your turn.</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or any spent rival ally. Attacking spends your card. Attack power equal to or above the defence wins.</li>
+<li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>
 <li><b>Defend.</b> Block with a ready Guardian, discard hand cards for their Deflect bonus, or pay for a Counter rite.</li>
-<li><b>Seals.</b> A broken seal goes to its owner’s hand. If it shows a Seal Burst, they may use it at once for free.</li>
+<li><b>Seals.</b> A broken seal turns into 1 aether for its owner, so the player who is losing seals can play bigger cards. If the seal shows a Seal Burst, they may also use it at once for free.</li>
 <li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
 <li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('burst').replace('<svg','<svg width="14" height="14"')} Seal Burst.</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
-<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews. Your Champion's abilities stay with the crew you chose.</li></ul>`);
+<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews. Your Champion's abilities stay with the crew you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
 }
 function openGallery(){
   let h=`<h2>Card gallery</h2><p>Tap a card to read it. ${Object.keys(CARDS).length} cards in ${Object.keys(FACTIONS).length} crews; each deck holds ${DECKSIZE}. ${art.count()} cards use illustration files from the art folder.</p>`;
@@ -1268,8 +1340,211 @@ async function gameOver(){
   const w=G.players[G.winner];
   const head=G.pvp?`${nm(w)} wins`:(G.winner===0?'Victory':'Defeat');
   await sleep(700);
+  music.duck(true);if(G.pvp||G.winner===0)sfx.win();else sfx.lose();
   await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2 style="font-size:11cqw">${head}</h2><p>${G.reason}</p>${cardHTML(w.champ.cid,{big:true,cls:'awake'}).replace('class="card','style="--w:40cqw" class="card')}<button class="btn" data-m="again">New duel</button></div>`);
   G=null;showTitle();
+}
+
+/* ===================== sound: synthesised effects and one music loop ===================== */
+let SND={music:true,sfx:true};
+try{Object.assign(SND,JSON.parse(localStorage.getItem('sealfall.sound.v1')||'{}'));}catch(e){}
+const storeSnd=()=>{try{localStorage.setItem('sealfall.sound.v1',JSON.stringify(SND));}catch(e){}};
+const sfx=(()=>{
+  let ac=null,nz=null,out=null;
+  const ctx=()=>{
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
+      const n=ac.sampleRate;nz=ac.createBuffer(1,n,n);const d=nz.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
+    if(ac.state==='suspended')ac.resume();return ac;};
+  const ok=()=>SND.sfx&&!FAST&&!document.hidden&&ctx();
+  function tone(f0,f1,dur,vol,type,at){const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';
+    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.03);}
+  function noise(dur,vol,f0,f1,type,q,at){const t=ac.currentTime+(at||0),s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type=type||'bandpass';f.Q.value=q||1;
+    f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.03);}
+  const mk=fn=>(...a)=>{if(ok())try{fn(...a);}catch(e){}};
+  return {
+    unlock(){if(SND.sfx)ctx();},
+    tap:mk(()=>tone(540,400,.05,.1,'triangle')),
+    tip:mk(()=>{tone(784,784,.1,.09,'triangle');tone(1175,1175,.16,.07,'triangle',.08);}),
+    draw:mk(at=>noise(.1,.14,2400,5200,'bandpass',.9,at)),
+    card:mk(at=>{noise(.16,.16,1100,320,'bandpass',.7,at);tone(150,62,.2,.5,'sine',(at||0)+.02);}),
+    cast:mk(()=>{tone(392,1175,.34,.14,'sine');tone(587,1760,.34,.07,'triangle',.05);noise(.32,.06,2600,7000,'bandpass',2);}),
+    hit:mk(w=>{const v=Math.min(1,.55+.07*(w||4));tone(170,36,.34,.8*v,'sine');tone(90,30,.26,.5*v,'triangle');noise(.16,.5*v,1800,300,'lowpass',.7);noise(.035,.35,4200,0,'highpass',.7);}),
+    block:mk(()=>{tone(830,790,.2,.16,'triangle');tone(1245,1190,.16,.1,'square');noise(.05,.3,3600,0,'highpass',.8);tone(120,70,.14,.3,'sine');}),
+    seal:mk(()=>{noise(.5,.34,5200,2400,'highpass',1.2);tone(2093,1046,.22,.12,'triangle');tone(2794,1397,.26,.09,'triangle',.05);tone(1568,784,.3,.08,'sine',.1);tone(110,45,.3,.55,'sine');}),
+    ko:mk(()=>{tone(233,46,.46,.36,'sawtooth');tone(116,40,.5,.42,'sine');noise(.3,.22,900,160,'lowpass',.7);}),
+    ready:mk(()=>{tone(659,659,.14,.11,'triangle');tone(988,988,.24,.1,'triangle',.1);}),
+    win:mk(()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.42,.16,'triangle',i*.12))),
+    lose:mk(()=>[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.55,.16,'triangle',i*.2)))
+  };
+})();
+const music=(()=>{
+  const VOL=.3;let el=null,want=false,fade=0;
+  function ramp(to,ms,then){clearInterval(fade);const from=el.volume,t0=performance.now();
+    fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{el.volume=from+(to-from)*k*k*(3-2*k);}catch(e){}if(k>=1){clearInterval(fade);if(then)then();}},40);}
+  const on=()=>want&&SND.music&&!FAST&&!document.hidden;
+  return {
+    start(){want=true;this.poke();},
+    poke(){if(!on())return;if(!el){el=new Audio('audio/theme.m4a');el.loop=true;el.volume=0;}
+      if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{});ramp(VOL,1400);}},
+    duck(low){if(el&&!el.paused)ramp(low?VOL*.3:VOL,600);},
+    sync(){if(on())this.poke();else if(el&&!el.paused)ramp(0,350,()=>el.pause());}
+  };
+})();
+document.addEventListener('visibilitychange',()=>music.sync());
+addEventListener('pointerdown',()=>{sfx.unlock();music.start();},{passive:true});
+function openSound(){
+  openSheet(`<h2>Sound</h2><div class="col"><button class="btn${SND.music?'':' ghost'}" data-act="tmusic">Music: ${SND.music?'on':'off'}</button><button class="btn${SND.sfx?'':' ghost'}" data-act="tsfx">Sound effects: ${SND.sfx?'on':'off'}</button></div>`);
+}
+
+/* ===================== motion: cards glide from one state of the board to the next ===================== */
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const EASE='cubic-bezier(.5,0,.2,1)';
+const KO=new Set();
+let FROM=null;
+const still=()=>FAST||RM.matches;
+function showOv(el){const was=!el.hidden&&!el.classList.contains('out');el.classList.remove('out');el.classList.toggle('still',was);el.hidden=false;}
+function hideOv(el){
+  if(el.hidden)return;
+  if(still()){el.hidden=true;return;}
+  el.classList.add('out');
+  setTimeout(()=>{if(el.classList.contains('out')){el.hidden=true;el.classList.remove('out','still');}},150);
+}
+function snap(){
+  const m=new Map();m.pips=new Map();
+  if(still())return m;
+  for(const el of board.querySelectorAll('[data-k]')){const r=el.getBoundingClientRect();if(r.width)m.set(el.dataset.k,{x:r.left+r.width/2,y:r.top+r.height/2,w:el.offsetWidth,rw:r.width,c:el.dataset.c,sp:el.classList.contains('spent'),el});}
+  for(const el of board.querySelectorAll('[data-p]'))m.pips.set(el.dataset.p,el.className);
+  return m;
+}
+function glide(el,dx,dy,s,o={}){
+  return el.animate([{translate:`${dx}px ${dy}px`,scale:s,opacity:o.fade?0:1,easing:EASE},{translate:`${-dx*.04}px ${-dy*.04}px`,scale:o.land?1.06:1,opacity:1,offset:.76,easing:'ease-out'},{translate:'0 0',scale:1,opacity:1}],
+    {duration:o.dur||380,delay:o.delay||0,fill:'backwards'});
+}
+function flow(prev){
+  if(still()){KO.clear();FROM=null;return;}
+  const els=[...board.querySelectorAll('[data-k]')],now=new Set(els.map(e=>e.dataset.k));
+  if(!prev.size){KO.clear();FROM=null;return;}
+  const A=app.getBoundingClientRect(),gone=[...prev].filter(([k])=>!now.has(k)),used=new Set(),once={};
+  const anchor=a=>{const e=board.querySelector(`[data-a="${a}"]`);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,rw:0};};
+  const take=f=>{const g=gone.find(([k,v])=>!used.has(k)&&f(k,v));if(!g)return null;used.add(g[0]);return g[1];};
+  let n=0,j=0;
+  for(const el of els){
+    const k=el.dataset.k,c=el.dataset.c,pid=k[1],r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=prev.get(k),sp=el.classList.contains('spent');
+    if(o){
+      const dx=o.x-x,dy=o.y-y,s=o.sp===sp?o.rw/r.width:1;
+      if(Math.abs(dx)+Math.abs(dy)>1.5||Math.abs(s-1)>.02)glide(el,dx,dy,s,{dur:Math.min(480,280+Math.hypot(dx,dy)*.5)});
+      if(k[0]==='u'&&o.sp!==sp){
+        if(sp)el.animate([{rotate:'-12deg',scale:1.075,filter:'none'},{rotate:'0deg',scale:1,filter:'brightness(.55) saturate(.6)'}],{duration:280,easing:EASE});
+        else el.animate([{rotate:'12deg',scale:.93,filter:'brightness(.55) saturate(.6)'},{rotate:'-2deg',scale:1.04,filter:'none',offset:.7},{rotate:'0deg',scale:1,filter:'none'}],{duration:360,delay:j++*45,easing:EASE,fill:'backwards'});
+      }
+      continue;
+    }
+    let src=null,delay=n*70;
+    if(k[0]==='u'){
+      src=take((g,v)=>g[0]==='h'&&v.c===c)||take(g=>g[0]==='s'&&g[1]===pid)||anchor('hand'+pid);
+      if(src){glide(el,src.x-x,src.y-y,src.rw?src.rw/r.width:.35,{dur:440,delay,fade:!src.rw,land:true});sfx.card(delay/1000+.28);n++;}
+    }else if(k[0]==='h'){
+      src=take((g,v)=>g[0]==='u'&&g[1]===pid&&v.c===c)||take(g=>g[0]==='s'&&g[1]===pid)||(FROM&&anchor(FROM))||anchor('deck'+pid);
+      if(src){glide(el,src.x-x,src.y-y,src.rw?src.rw/r.width:.4,{dur:420,delay,fade:!src.rw});if(n<5)sfx.draw(delay/1000);n++;}
+    }else if(k[0]==='s'){
+      src=anchor('deck'+pid);
+      if(src){glide(el,src.x-x,src.y-y,.5,{dur:400,delay,fade:true});if(n<8)sfx.draw(delay/1000);n++;}
+    }
+  }
+  for(const [k,v] of gone){
+    if(used.has(k))continue;
+    const g=v.el,w=v.w,pid=k[1];let kf,dur=520,snd='';
+    g.removeAttribute('data-ref');g.removeAttribute('data-k');g.removeAttribute('style');
+    g.className=g.className.replace(/\b(cand|picked|atk|tgt|hit|dim)\b/g,'')+' gone';
+    g.style.cssText=`--w:${w}px;left:${v.x-A.left-w/2}px;top:${v.y-A.top-w*.7}px`;
+    if(k[0]==='u'&&KO.has(k.split(':')[1])){
+      kf=[{filter:'brightness(2.6) saturate(0)',scale:1.08},{filter:'brightness(.6) saturate(.2)',scale:1,translate:'0 0',offset:.28,easing:'cubic-bezier(.6,0,.9,.4)'},{filter:'brightness(.4) saturate(0)',translate:`0 ${w*.9}px`,rotate:(Math.random()<.5?-24:24)+'deg',scale:.7,opacity:0}];dur=640;snd='ko';
+    }else if(k[0]==='u'){
+      const a=anchor('hand'+pid)||{x:v.x,y:v.y};
+      kf=[{translate:'0 0',scale:1,opacity:1,easing:EASE},{translate:`${a.x-v.x}px ${a.y-v.y}px`,scale:.35,opacity:0}];dur=420;snd='draw';
+    }else if(k[0]==='h'){
+      const a=anchor('mid')||{x:v.x,y:v.y};
+      kf=[{translate:'0 0',scale:1,opacity:1,easing:EASE},{translate:`${a.x-v.x}px ${a.y-v.y}px`,scale:1.25,opacity:1,offset:.62,easing:'ease-in'},{translate:`${a.x-v.x}px ${a.y-v.y}px`,scale:1.7,opacity:0,filter:'brightness(2)'}];snd='cast';
+    }else{
+      const a=anchor('pips'+pid)||{x:v.x,y:v.y};
+      kf=[{scale:1,opacity:1,translate:'0 0'},{scale:1.6,rotate:'-12deg',filter:'brightness(3)',translate:'0 0',offset:.3,easing:EASE},{scale:.25,rotate:'40deg',filter:'brightness(2) hue-rotate(140deg)',translate:`${a.x-v.x}px ${a.y-v.y}px`,opacity:.2}];dur=680;snd='seal';
+    }
+    fx.appendChild(g);
+    const an=g.animate(kf,{duration:dur,fill:'forwards'});an.onfinish=()=>g.remove();setTimeout(()=>g.remove(),dur+120);
+    if(!once[snd]){once[snd]=1;sfx[snd]();}
+  }
+  for(const el of board.querySelectorAll('[data-p]')){
+    const was=prev.pips.get(el.dataset.p);
+    if(was!==undefined&&was!==el.className&&el.classList.contains('ready'))el.animate([{scale:2.1,filter:'brightness(2)'},{scale:1,filter:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'});
+  }
+  KO.clear();FROM=null;
+}
+function shake(w){
+  if(still())return;const k=Math.min(2.2,.7+(w||4)*.16);
+  board.animate([{translate:'0 0'},{translate:`${-.9*k}% ${.5*k}%`},{translate:`${.7*k}% ${-.4*k}%`},{translate:`${-.35*k}% ${.2*k}%`},{translate:'0 0'}],{duration:300,easing:'ease-out'});
+}
+function banner(t,sub,ms){
+  if(FAST)return Promise.resolve();
+  ms=ms||1250;const d=document.createElement('div');d.className='banner';d.innerHTML=t+(sub?`<small>${sub}</small>`:'');
+  if(RM.matches)d.style.animation='none';else d.style.animationDuration=ms+'ms';
+  fx.appendChild(d);setTimeout(()=>d.remove(),ms+60);
+  return new Promise(r=>setTimeout(r,ms*.82));
+}
+async function leaveTitle(){
+  if(titleEl.hidden)return;
+  if(!still()){titleEl.classList.add('out');await sleep(230);}
+  titleEl.hidden=true;titleEl.classList.remove('out','fresh');
+}
+
+/* ===================== first steps: how much to explain, the guided start, coach tips ===================== */
+let GUIDE={level:null,seen:{}};
+try{Object.assign(GUIDE,JSON.parse(localStorage.getItem('sealfall.guide.v1')||'{}'));}catch(e){}
+const storeGuide=()=>{try{localStorage.setItem('sealfall.guide.v1',JSON.stringify(GUIDE));}catch(e){}};
+const guided=()=>!FAST&&!!G&&!G.pvp&&GUIDE.level==='new';
+const coachEl=$('#coach');
+let coachDone=null;
+function coach(key,sel,title,text,step){
+  if(!guided()||GUIDE.seen[key])return Promise.resolve();
+  GUIDE.seen[key]=1;storeGuide();
+  const t=board.querySelector(sel),A=app.getBoundingClientRect(),pad=A.width*.016;
+  const r=t?t.getBoundingClientRect():{left:A.left+A.width/2,top:A.top+A.height/2,bottom:A.top+A.height/2,width:0,height:0};
+  if(coachEl.hidden){coachEl.innerHTML='<div class="hole"></div><div class="tip"></div>';coachEl.hidden=false;}
+  const hole=coachEl.firstChild,tip=coachEl.lastChild;
+  Object.assign(hole.style,{left:r.left-A.left-pad+'px',top:r.top-A.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  tip.innerHTML=`<h3>${title}</h3><p>${text}</p><div class="row"><button class="skip" data-coach="skip">Stop the guide</button><small>${step||''}</small><button class="btn" data-coach="next">${step&&!step.startsWith('5')?'Next':'Got it'}</button></div>`;
+  const h=tip.offsetHeight,below=r.top-A.top+r.height/2<A.height/2;
+  tip.style.top=Math.max(8,Math.min(A.height-h-8,below?r.top-A.top+r.height+pad*3:r.top-A.top-pad*3-h))+'px';
+  sfx.tip();
+  return new Promise(res=>coachDone=res);
+}
+function coachNext(){const r=coachDone;coachDone=null;if(r)r();setTimeout(()=>{if(!coachDone)coachEl.hidden=true;},0);}
+coachEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-coach]');if(!b)return;
+  if(b.dataset.coach==='skip'){GUIDE.level='skip';storeGuide();}
+  sfx.tap();coachNext();
+});
+async function askLevel(){
+  const r=await modal(`<div class="sheet"><h2>First duel?</h2><p>Say how much I should explain. You can change it later in How to play.</p><div class="col"><button class="btn" data-m="new">Teach me as I play</button><button class="btn ghost" data-m="fast">I know card games</button><button class="btn ghost" data-m="skip">No help</button></div></div>`);
+  GUIDE.level=r;GUIDE.seen={};storeGuide();
+  if(r==='fast')await modal(`<div class="sheet"><h2>Sealfall in 20 seconds</h2><ul>
+<li><b>Win.</b> Break the rival’s ${SEALS} seals. The last one ends the duel.</li>
+<li><b>Start.</b> 5 cards, one free redraw. A coin flip picks who goes first; that player draws no card and cannot attack on that turn.</li>
+<li><b>Each turn.</b> Draw 1, gain 1 aether (you begin with 2, up to ${MAXAE}). Tap a hand card to play it; the diamond is its cost.</li>
+<li><b>Attack.</b> Tap your card, Attack: the rival Champion or any tilted ally. Equal or higher power wins. Attacking tilts your card. Momentum: every attack after your first in a turn has +1.</li>
+<li><b>Defend.</b> A Guardian blocks, a hand card is discarded for its Deflect bonus, a Counter rite costs aether. A broken seal turns into 1 aether for its owner.</li></ul><div class="col"><button class="btn" data-m="go">Start the duel</button></div></div>`);
+}
+async function tourStart(){
+  if(!guided())return;
+  const me=G.players[0],ch=CARDS[me.champ.cid].name,first=G.turn===0;
+  await coach('champ',`[data-ref="u:${me.champ.uid}"]`,'Your Champion',`${ch} leads your crew and fights like any other card. The big number is power. Every hit that lands on ${ch} breaks one of your seals.`,'1 of 5');
+  await coach('seals','[data-a="seals0"]','Your five seals','Five cards from your deck, face down. Each hit on your Champion breaks one, and a broken seal turns into 1 aether for you. The rival has five too: break all of them and you win.','2 of 5');
+  await coach('aether','[data-a="pips0"]','Aether','Aether pays for your cards. You begin with 2 and gain 1 more at the start of every turn, plus 1 for each of your seals that breaks. Spent aether comes back every turn, so you can play bigger cards as the duel goes on.','3 of 5');
+  await coach('hand','[data-a="hand0"]','Your hand','The diamond on a card is its cost in aether. Tap a card to read it, then press Play. Allies stay on the field and can attack from your next turn. Rites happen once and are gone.','4 of 5');
+  await coach('turn','[data-a="mid"]',first?'You go first':'The rival goes first',first?'Going first, you draw no card and nobody attacks yet. You have 3 aether: play a card that costs 3 or less if you have one, then press End turn.':'Watch the rival’s first turn: no attacks yet. Then it is yours: you draw a card and have 3 aether to spend.','5 of 5');
 }
 
 /* ===================== decks: build your own crew ===================== */
@@ -1315,17 +1590,21 @@ function renderEditor(keep){
     h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:k?'':'zero'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div></div>`;
   }
   h+=`</div><div class="acts2"><button class="btn" data-act="savedeck">${n===DECKSIZE?'Save deck':'Save unfinished'}</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
-  sheetEl.innerHTML=h;sheetEl.hidden=false;if(keep)sheetEl.firstElementChild.scrollTop=top;
+  sheetEl.innerHTML=h;showOv(sheetEl);if(keep)sheetEl.firstElementChild.scrollTop=top;
 }
 app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.deck.name=e.target.value;});
 
 /* ===================== title, saving, boot ===================== */
 const T={mode:'ai',step:0,picks:[],sel:'cinder'};
 let SAVED=null;
-function showTitle(){T.step=0;T.picks=[];board.innerHTML='';titleEl.hidden=false;renderTitle();}
+function showTitle(){
+  T.step=0;T.picks=[];board.innerHTML='';board.classList.remove('fight');music.duck(false);
+  titleEl.classList.remove('out');titleEl.classList.add('fresh');setTimeout(()=>titleEl.classList.remove('fresh'),700);
+  titleEl.hidden=false;renderTitle();
+}
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
-  let h=`<div class="col"><h1>Sealfall</h1><p class="tag">Break four seals. Land the last blow.</p></div>`;
+  let h=`<button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col"><h1>Sealfall</h1><p class="tag">Break all five seals.</p></div>`;
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks">`;
   for(const f in FACTIONS)h+=`<button class="pick f-${f}${T.sel===f?' on':''}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
@@ -1335,6 +1614,12 @@ function renderTitle(){
   h+='</div>';
   h+=`<div class="col"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2 chooses':'Begin duel'}</button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Card gallery</button></div></div>`;
   titleEl.innerHTML=h;
+  if(T.shown&&T.shown!==T.sel&&!still()){
+    const d=app.clientWidth*.03,on=titleEl.querySelector('.pick.on'),off=titleEl.querySelector(`.pick[data-v="${T.shown}"]`);
+    if(on)on.animate([{translate:`0 ${d}px`,rotate:'2deg',opacity:.6,easing:EASE},{translate:`0 ${-d*.3}px`,rotate:'-.6deg',opacity:1,offset:.7,easing:'ease-out'},{translate:'0 0',rotate:'0deg',opacity:1}],{duration:320});
+    if(off)off.animate([{translate:`0 ${-d}px`,rotate:'-2deg',opacity:1},{translate:'0 0',rotate:'0deg',opacity:.6}],{duration:260,easing:EASE});
+  }
+  T.shown=T.sel;
 }
 function titleNext(){
   const pick={f:T.sel,l:chosenDeck(T.sel)};
@@ -1342,7 +1627,12 @@ function titleNext(){
   else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel);startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false,pick.l);}
 }
 async function startDuel(f0,f1,pvp,d0,d1){
-  newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));titleEl.hidden=true;UI.mode='wait';UI.busy=false;render();
+  if(T.busy)return;T.busy=true;
+  try{
+    if(!pvp&&!GUIDE.level)await askLevel();
+    newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));await leaveTitle();
+  }finally{T.busy=false;}
+  UI.mode='wait';UI.busy=false;board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);render();
   await setup();
   await runGame();
   await gameOver();
@@ -1359,7 +1649,7 @@ function loadSave(str){
 }
 async function resumeSaved(){
   if(!SAVED||!loadSave(SAVED)){clearSave();renderTitle();return;}
-  titleEl.hidden=true;UI.mode='wait';UI.busy=false;
+  await leaveTitle();UI.mode='wait';UI.busy=false;
   if(G.pvp){G.view=1-G.turn;}
   render();
   await runGame(true);
@@ -1377,7 +1667,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 {let t=0;art.probe(()=>{clearTimeout(t);t=setTimeout(()=>{render();if(!titleEl.hidden)renderTitle();},150);});}
 
 /* the Android shell asks this on Back: true when the page handled it */
-window.SealfallApp={back(){if(!inspEl.hidden){closeInsp();return true;}if(!sheetEl.hidden){if(ED.deck){ED.del=null;openDecks();}else closeSheet();return true;}return false;}};
+window.SealfallApp={back(){if(!coachEl.hidden){coachNext();return true;}if(!inspEl.hidden){closeInsp();return true;}if(!sheetEl.hidden){if(ED.deck){ED.del=null;openDecks();}else closeSheet();return true;}return false;}};
 
 /* test hook: computer against computer, no drawing */
 window.__sim=async(n,f0,f1)=>{
