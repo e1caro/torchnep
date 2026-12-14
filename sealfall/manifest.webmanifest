@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "Sealfall",
   "short_name": "Sealfall",
-  "description": "An original card duel: pick a crew, play allies and rites with aether, and break the rival Champion's five seals. Against the computer or a second player on the same device.",
+  "description": "An original card duel: pick a crew, play allies and rites with aether, and break the rival Champion's five seals. Against the computer, a second player on the same device, or your friends online.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
