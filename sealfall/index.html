@@ -16,7 +16,7 @@
 :root{
   /* Layout: one phone-width column. Rival on top, you at the bottom, hand along the base, one black instruction band across the middle. */
   --bg:#15112a; --bg2:#2a2156; --ink:#120d1c; --paper:#fff8e7; --pop:#ffd21f; --hot:#ff3d6e; --ae:#3ef2ff; --muted:#aaa3cc;
-  --cinder:#ff5a2a; --grove:#3fd16b; --tide:#3aa0ff;
+  --cinder:#ff5a2a; --grove:#3fd16b; --tide:#3aa0ff; --dusk:#b77bff;
   --good:#5dff9a; --bad:#ff5c7a;
   --title:'Dela Gothic One','Arial Black',Impact,sans-serif;
   --num:'Kanit','Arial Narrow',Arial,sans-serif;
@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .f-cinder{--fc:var(--cinder);--fg:linear-gradient(150deg,#ffe08a,#ff5a2a 42%,#8f1239)}
 .f-grove{--fc:var(--grove);--fg:linear-gradient(150deg,#eaff9a,#3fd16b 42%,#0c6b4f)}
 .f-tide{--fc:var(--tide);--fg:linear-gradient(150deg,#b5f6ff,#3aa0ff 42%,#3730a3)}
+.f-dusk{--fc:var(--dusk);--fg:linear-gradient(150deg,#f3d1ff,#a855f7 42%,#3b0764)}
 .card{--w:var(--cw);--u:calc(var(--w)/10);width:var(--w);aspect-ratio:5/7;position:relative;border-radius:calc(var(--u)*.75);background:var(--fg);color:var(--paper);
   box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 calc(var(--u)*.3) calc(var(--u)*.7) rgba(0,0,0,.55);overflow:hidden;flex:none;transition:transform .16s,filter .16s}
 .card.t-champ{--fg:linear-gradient(150deg,#fff6c2,#f7b500 35%,#b4630a 62%,#ffe58a)}
@@ -167,6 +168,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gal h3{grid-column:1/-1;justify-self:start;font:italic 800 5.4cqw/1 var(--num);text-transform:uppercase;margin:2cqw 0 0;color:var(--fc)}
 .burst .card.big{--w:min(44cqw,24cqh)}
 
+/* ---------- deck builder ---------- */
+.deckrow{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqw;max-width:92cqw}
+.chip{background:var(--ink);border:2px solid var(--muted);border-radius:99px;color:var(--paper);font:700 3.3cqw/1 var(--num);text-transform:uppercase;letter-spacing:.03em;padding:2.3cqw 3.4cqw}
+.chip.on{background:var(--pop);border-color:var(--pop);color:var(--ink)}
+.dh{font:italic 800 5.4cqw/1 var(--num);text-transform:uppercase;margin:2cqw 0 0;color:var(--fc)}
+.dk{display:flex;align-items:center;gap:2cqw;border:2px solid var(--fc);border-radius:2cqw;padding:2.2cqw 2.6cqw}
+.dk b{flex:1;min-width:0;font:700 4.1cqw/1.15 var(--num);color:var(--paper);overflow-wrap:anywhere}
+.dk small{display:block;font-weight:400;font-size:3.2cqw;color:var(--muted)}
+.sbtn{background:var(--ink);border:2px solid var(--paper);border-radius:1.4cqw;color:var(--paper);font:700 3.4cqw/1 var(--num);text-transform:uppercase;padding:2.8cqw 3cqw;flex:none}
+.sbtn.new{border-style:dashed;border-color:var(--fc);color:var(--fc)}
+.gal.ed{grid-template-columns:repeat(3,1fr);gap:3cqw 2cqw}
+.gal.ed .card{--w:25cqw}
+.cell{display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
+.cell .card.zero{filter:saturate(.3) brightness(.62)}
+.step{display:flex;align-items:center;gap:1.6cqw;font:700 4.6cqw/1 var(--num);color:var(--muted)}
+.step button{width:9.4cqw;height:9.4cqw;border-radius:50%;border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:700 5.4cqw/1 var(--num);padding:0}
+.step button:disabled{opacity:.28}
+.step b{min-width:4cqw;text-align:center}
+.step b.has{color:var(--pop)}
+.dname{background:var(--ink);border:2px solid var(--paper);border-radius:1.4cqw;color:var(--paper);font:700 4.4cqw/1.2 var(--num);padding:2.4cqw 2.8cqw;width:100%}
+.dstat{display:flex;gap:4cqw;flex-wrap:wrap;font:700 4cqw/1.2 var(--num);position:sticky;top:-5cqw;background:var(--ink);padding:2.4cqw 0;z-index:3;border-bottom:2px solid var(--bg2)}
+.dstat .ok{color:var(--good)}
+.dstat .no{color:var(--bad)}
+.acts2{display:flex;gap:2.4cqw;position:sticky;bottom:-5cqw;background:var(--ink);padding:2.4cqw 0 5cqw;z-index:3}
+.acts2 .btn{flex:1}
 /* ---------- title ---------- */
 .screen{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5cqh 4cqw 4cqh;overflow:auto;gap:2cqh;
   background:repeating-conic-gradient(from 0deg at 50% 22%,rgba(255,255,255,.055) 0 3deg,transparent 3deg 9deg),radial-gradient(90% 55% at 50% 22%,#4a37b0,var(--bg) 78%)}
@@ -175,12 +201,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:flex;background:var(--ink);border:2px solid var(--paper);border-radius:1.6cqw;padding:.8cqw;gap:.8cqw;transform:skewX(-8deg)}
 .seg button{background:transparent;border:0;border-radius:1cqw;font:700 3.6cqw/1 var(--num);letter-spacing:.03em;text-transform:uppercase;padding:2.4cqw 4cqw;color:var(--muted)}
 .seg button.on{background:var(--pop);color:var(--ink)}
-.picks{display:flex;justify-content:center;gap:3cqw;align-items:flex-end}
+.picks{display:flex;justify-content:center;gap:2.2cqw;align-items:flex-end}
 .pick{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2cqw;transition:transform .18s,opacity .18s;opacity:.6}
-.pick .card{--w:min(26cqw,16.5cqh)}
+.pick .card{--w:min(20.5cqw,16.5cqh)}
 .pick.on{transform:translateY(-3cqw) rotate(-2deg);opacity:1}
 .pick.on .card{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.45) var(--pop),calc(var(--u)*.8) calc(var(--u)*.8) 0 var(--hot)}
-.pick span{font:italic 800 4.6cqw/1 var(--num);text-transform:uppercase;color:var(--paper)}
+.pick span{font:italic 800 4.1cqw/1 var(--num);text-transform:uppercase;color:var(--paper)}
 .pick.on span{color:var(--pop)}
 .blurb{font-size:3.9cqw;line-height:1.3;text-align:center;max-width:82cqw;min-height:15cqw;text-wrap:balance;margin:0}
 .blurb b{display:block;font:italic 800 5.4cqw/1.15 var(--num);text-transform:uppercase;color:var(--fc)}
@@ -196,12 +222,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   <linearGradient id="bg-cinder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc94d"/><stop offset=".45" stop-color="#f4511e"/><stop offset="1" stop-color="#6d0f2b"/></linearGradient>
   <linearGradient id="bg-grove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f76e"/><stop offset=".45" stop-color="#2fae5b"/><stop offset="1" stop-color="#0c4a3e"/></linearGradient>
   <linearGradient id="bg-tide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8af3ff"/><stop offset=".45" stop-color="#2f7df0"/><stop offset="1" stop-color="#231a73"/></linearGradient>
+  <linearGradient id="bg-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b8ff"/><stop offset=".45" stop-color="#8b3df0"/><stop offset="1" stop-color="#1d0b45"/></linearGradient>
   <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#a8b3c4"/><stop offset="1" stop-color="#5b6578"/></linearGradient>
   <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f7b500"/><stop offset="1" stop-color="#b4630a"/></linearGradient>
   <linearGradient id="g-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a536b"/><stop offset="1" stop-color="#1d1826"/></linearGradient>
   <symbol id="i-guard" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="currentColor"/></symbol>
   <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-cleave" viewBox="0 0 24 24"><path d="M4 20L13 4M11 20L20 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-stalk" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.5 12c4.4-7.4 16.6-7.4 21 0-4.4 7.4-16.6 7.4-21 0zm10.5-4a4 4 0 100 8 4 4 0 000-8z" fill="currentColor"/></symbol>
   <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 1l2.6 6.2L21 5l-2.6 6.2L23 15l-6.6.6L15 22l-3-5.6L9 22l-1.4-6.4L1 15l4.6-3.8L3 5l6.4 2.2z" fill="currentColor"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 19l-1.5-11 5.5 4L12 4l5 8 5.5-4L21 19z" fill="currentColor"/></symbol>
@@ -219,9 +247,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 /* ===================== card data ===================== */
 const FACTIONS={
-  cinder:{name:'Cinder Vanguard',champ:'ch_vael',blurb:'Fast and fierce. Dash allies strike the turn they land, and fire clears the road ahead.'},
-  grove:{name:'Verdant Circle',champ:'ch_oma',blurb:'Patient and hard to break. Guardians hold the line while giants take root.'},
-  tide:{name:'Glass Tide',champ:'ch_seren',blurb:'Clever and slippery. Draw deep, send threats back to hand, strike when the water clears.'}
+  cinder:{name:'Cinder Vanguard',short:'Cinder',champ:'ch_vael',blurb:'Fast and fierce. Dash allies strike the turn they land, and fire clears the road ahead.'},
+  grove:{name:'Verdant Circle',short:'Verdant',champ:'ch_oma',blurb:'Patient and hard to break. Guardians hold the line while giants take root.'},
+  tide:{name:'Glass Tide',short:'Tide',champ:'ch_seren',blurb:'Clever and slippery. Draw deep, send threats back to hand, strike when the water clears.'},
+  dusk:{name:'Umbral Court',short:'Umbral',champ:'ch_vesper',blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the rival hand withers.'}
 };
 const CARDS={};
 const def=(id,faction,type,name,sub,cost,power,deflect,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,deflect,kw:[],tx:[],...o};
@@ -265,12 +294,39 @@ def('t_levi','tide','ally','Levia','Abyss Empress',8,10,0,{kw:['cleave'],onPlay:
 def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
 def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:4},burst:{k:'bounce',max:3},tx:[['Main','Return a rival ally that costs 4 or less to its owner’s hand.'],['Seal Burst','Return a rival ally that costs 3 or less to its owner’s hand.']]});
 def('t_insight','tide','rite','Deep Insight','',2,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
+// new arrivals in the first three crews
+def('c_brand','cinder','ally','Sera','Brandbearer',3,4,1,{onPlay:{k:'buff',n:2,until:'turn',who:'any'},tx:[['On Play','One of your allies or your Champion gets +2 power this turn.']]});
+def('c_thrower','cinder','ally','Hask','Emberthrower',6,7,1,{onAttack:{k:'defeat',max:2},tx:[['When Attacking','Defeat a rival ally with 2 or less power.']]});
+def('c_volley','cinder','rite','Flare Volley','',4,0,0,{main:{k:'defeat',max:7},tx:[['Main','Defeat a rival ally with 7 or less power.']]});
+def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
+def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['guard']});
+def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},burst:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.'],['Seal Burst','The top card of your deck becomes a new seal.']]});
+def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
+def('t_turtle','tide','ally','Oro','Tidewall',4,4,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
+// Umbral Court
+def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
+def('d_moth','dusk','ally','Mote','Moth Page',1,2,2);
+def('d_wisp','dusk','ally','Lira','Candle Wisp',1,1,1,{onDefeat:{k:'draw',n:1},tx:[['Last Breath','When this ally is defeated, draw 1 card.']]});
+def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['stalk']});
+def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
+def('d_mourner','dusk','ally','Isolde','Veiled Mourner',3,3,1,{onPlay:{k:'hex',n:1},tx:[['On Play','The rival discards 1 card at random.']]});
+def('d_digger','dusk','ally','Crook','Bone Gardener',3,4,1,{onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
+def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,5,1,{kw:['stalk']});
+def('d_bat','dusk','ally','Vex','Nightwing',5,6,1,{onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
+def('d_banshee','dusk','ally','Sorrow','the Wailing',6,7,1,{onPlay:{k:'hex',n:1},onDefeat:{k:'draw',n:1},tx:[['On Play','The rival discards 1 card at random.'],['Last Breath','When this ally is defeated, draw 1 card.']]});
+def('d_reaper','dusk','ally','Mordane','the Unburied',8,9,0,{kw:['cleave'],onDefeat:{k:'rebirth'},tx:[['Last Breath','When this ally is defeated, return it to your hand.']]});
+def('d_shroud','dusk','rite','Shroud','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
+def('d_snuff','dusk','rite','Snuff Out','',2,0,0,{main:{k:'defeat',max:3},burst:{k:'hex',n:1},tx:[['Main','Defeat a rival ally with 3 or less power.'],['Seal Burst','The rival discards 1 card at random.']]});
+def('d_requiem','dusk','rite','Requiem','',2,0,0,{main:{k:'recall',n:2},tx:[['Main','Return the 2 highest-cost allies in your discard pile to your hand.']]});
+def('d_terror','dusk','rite','Night Terror','',3,0,0,{main:{k:'hex',n:2},tx:[['Main','The rival discards 2 cards at random.']]});
 const DECKS={
-  cinder:[['c_pup',4],['c_fox',4],['c_tort',2],['c_sprite',3],['c_rat',3],['c_ram',3],['c_drake',2],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',3]],
-  grove:[['g_mite',4],['g_guard',4],['g_seed',3],['g_boar',3],['g_stag',2],['g_ent',3],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',2]],
-  tide:[['t_minnow',4],['t_seer',3],['t_crab',3],['t_heron',3],['t_newt',3],['t_eel',3],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',2]]
+  cinder:[['c_pup',3],['c_fox',4],['c_tort',2],['c_sprite',2],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
+  grove:[['g_mite',3],['g_guard',4],['g_seed',3],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
+  tide:[['t_minnow',3],['t_gull',2],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
+  dusk:[['d_moth',3],['d_wisp',3],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.']};
 const SEALS=4, MAXAE=10, MAXFIELD=5;
 
 /* ===================== card art: anime character builder, drawn in code ===================== */
@@ -534,7 +590,26 @@ const CAST={
   t_newt:{skin:'fair',hair:['#ff8fb1','#d1527a','#ffe1ea'],back:'twin',bangs:'spiky',tie:'#7df9ff',eyes:{c:'#ff3d81',style:'round',brow:'raised'},mouth:'shout',blush:1,outfit:{t:'coat',c:['#22b8cf','#0e7490','#fff','#ffd21f']},extra:['frills'],fx:'water',tilt:-6},
   t_eel:{skin:'pale',hair:['#134e4a','#0a2f2d','#5eead4'],back:'pony',bangs:'oneeye',tie:'#ffd21f',eyes:{c:'#fde047',style:'sharp',brow:'angry'},mouth:'smirk',outfit:{t:'coat',c:['#0f3b46','#08252d','#14b8a6','#e2f8f5']},extra:['scar','earring'],prop:'sword',tilt:-4,flip:1},
   t_ray:{skin:'light',hair:['#e0f2ff','#93b4d6','#ffffff'],back:'spiky',spikeR:70,bangs:'wild',eyes:{c:'#fde047',style:'sharp',brow:'angry'},mouth:'grin',outfit:{t:'cloak',c:['#1e3a8a','#172554','#312e81','#ffe94a']},extra:['headband'],bandC:'#3aa0ff',fx:'bolt',tilt:4},
-  t_levi:{skin:'sea',hair:['#3b1d6e','#221041','#b78cff'],back:'long',bangs:'parted',eyes:{c:'#ff4dd8',style:'glow',brow:'angry'},mouth:'fang',outfit:{t:'armor',c:['#2a2060','#191340','#7df9ff','#111'],spike:1},extra:['horns','crown','lure','finears'],hornC:'#7df9ff',finC:'#6d5bd0',locks:1,bulk:1.1,zoom:1.04,fx:'water',halo:0}
+  t_levi:{skin:'sea',hair:['#3b1d6e','#221041','#b78cff'],back:'long',bangs:'parted',eyes:{c:'#ff4dd8',style:'glow',brow:'angry'},mouth:'fang',outfit:{t:'armor',c:['#2a2060','#191340','#7df9ff','#111'],spike:1},extra:['horns','crown','lure','finears'],hornC:'#7df9ff',finC:'#6d5bd0',locks:1,bulk:1.1,zoom:1.04,fx:'water',halo:0},
+  // new arrivals
+  c_brand:{skin:'brown',hair:['#ffb020','#c2410c','#fff1c9'],back:'buns',bangs:'swept',eyes:{c:'#ff5a1f',style:'sharp',brow:'angry'},mouth:'shout',outfit:{t:'coat',c:['#7f1d1d','#581313','#ffd21f','#fff']},extra:['headband'],bandC:'#ffd21f',prop:'staff',propC:'#ff5a1f',fx:'flame',tilt:-5},
+  c_thrower:{skin:'tan',hair:['#3a3344','#211c2b','#8a7f9c'],back:'short',bangs:'slick',eyes:{c:'#ffb020',style:'sharp',brow:'angry',bw:4},mouth:'frown',outfit:{t:'armor',c:['#4a3b36','#2b211e','#ff5a1f','#222'],rivet:1},extra:['goggles','beard'],lensC:'#ff7a3c',prop:'bomb',bulk:1.26,fx:'ember',tilt:3},
+  g_archer:{skin:'tan',hair:['#b45309','#78350f','#fcd34d'],back:'pony',bangs:'swept',tie:'#58c44a',eyes:{c:'#22c55e',style:'sharp',brow:'calm'},mouth:'smirk',outfit:{t:'cloak',c:['#365f2c','#22401c','#8ee05a','#ffd21f']},extra:['leaf'],prop:'lance',fx:'leaf',tilt:-5,flip:1},
+  g_warden:{skin:'brown',hair:['#5a3f28','#3b2917','#a8845c'],back:'short',bangs:'none',eyes:{c:'#c8f56a',style:'sharp',brow:'angry',bw:4},mouth:'flat',outfit:{t:'armor',c:['#6b4a2e','#432e1c','#8ee05a','#222'],rivet:1},extra:['halfhelm'],helmC:'#8a5a36',helmT:'#8ee05a',prop:'shield',propC:'#6b4a2e',propT:'#8ee05a',bulk:1.3,tilt:2},
+  t_gull:{skin:'light',hair:['#f1f7fb','#aebfcc','#ffffff'],back:'short',bangs:'spiky',eyes:{c:'#0ea5e9',style:'round',brow:'raised'},mouth:'grin',blush:1,outfit:{t:'scarf',c:['#e0f2fe','#bae6fd','#f59e0b','#fff']},extra:['goggles'],lensC:'#b6f5ff',fx:'water',tilt:6,zoom:.94,dy:8},
+  t_turtle:{skin:'tan',hair:['#0f766e','#134e4a','#5eead4'],back:'short',bangs:'none',eyes:{c:'#fde047',style:'sharp',brow:'calm',bw:4},mouth:'flat',outfit:{t:'armor',c:['#0f766e','#0b4f4a','#99f6e4','#222'],rivet:1},extra:['halfhelm'],helmC:'#115e59',helmT:'#99f6e4',prop:'shield',propC:'#0d9488',propT:'#99f6e4',bulk:1.3,tilt:-2,flip:1},
+  // Umbral Court
+  ch_vesper:{skin:'pale',hair:['#8b5cf6','#4c1d95','#f0abfc'],back:'long',bangs:'oneeye',eyes:{c:'#f472b6',style:'sharp',brow:'calm'},mouth:'smirk',outfit:{t:'coat',c:['#1e1433','#0f0a1d','#a855f7','#f0abfc']},extra:['crown','earring'],locks:1,prop:'lantern',fx:'spark',tilt:-4,zoom:1.04,halo:1},
+  d_moth:{skin:'fair',hair:['#e9d5ff','#a78bda','#ffffff'],back:'bob',bangs:'blunt',eyes:{c:'#a855f7',style:'round',brow:'raised'},mouth:'open',blush:1,outfit:{t:'cloak',c:['#3b2a63','#241845','#c4b5fd','#fde68a']},extra:['feather'],fx:'spark',tilt:5,zoom:.94,dy:8},
+  d_wisp:{skin:'pale',hair:['#fde68a','#d4a94a','#fffbe0'],back:'twin',bangs:'blunt',tie:'#a855f7',eyes:{c:'#fb923c',style:'round',brow:'calm'},mouth:'smile',blush:1,outfit:{t:'robe',c:['#2e2147','#1c1430','#fde68a','#fff']},extra:['earring'],prop:'lantern',fx:'spark',tilt:-5},
+  d_thief:{skin:'tan',hair:['#312e81','#1e1b4b','#818cf8'],back:'short',bangs:'wild',eyes:{c:'#fde047',style:'sharp',brow:'angry'},hideMouth:1,outfit:{t:'scarf',c:['#27203a','#171226','#a855f7','#fff']},extra:['mask'],maskC:'#1c1629',prop:'lantern',tilt:-6,flip:1},
+  d_guard:{skin:'light',hair:['#4b5563','#1f2937','#9ca3af'],back:'short',bangs:'none',eyes:{c:'#c084fc',style:'sharp',brow:'angry',bw:4},mouth:'flat',outfit:{t:'armor',c:['#4a4458','#2f2a3d','#a855f7','#222'],rivet:1},extra:['halfhelm'],helmSpike:1,helmT:'#c084fc',prop:'shield',propC:'#5b5270',bulk:1.2,tilt:2},
+  d_mourner:{skin:'pale',hair:['#1f1530','#0f0a1d','#7c5cc4'],back:'long',bangs:'oneeye',eyes:{c:'#c084fc',style:'round',brow:'sad'},mouth:'frown',outfit:{t:'robe',c:['#1a1426','#0d0a16','#7c3aed','#d8b4fe']},extra:['hood'],hoodC:'#241a3a',fx:'spark',tilt:4},
+  d_digger:{skin:'tan',hair:['#9ca3af','#6b7280','#e5e7eb'],back:'short',bangs:'slick',eyes:{c:'#a3e635',style:'sharp',brow:'raised'},mouth:'grin',outfit:{t:'tank',c:['#3f3350','#2a2238','#a3e635','#fff']},extra:['scar'],prop:'hammer',bulk:1.15,tilt:-3},
+  d_fencer:{skin:'fair',hair:['#c026d3','#701a75','#f5d0fe'],back:'pony',bangs:'swept',tie:'#fde047',eyes:{c:'#f0abfc',style:'sharp',brow:'angry'},mouth:'smirk',outfit:{t:'coat',c:['#2a1b3d','#1a1028','#e879f9','#fff']},extra:['earring'],prop:'rapier',fx:'spark',tilt:5,flip:1},
+  d_bat:{skin:'pale',hair:['#111827','#030712','#6366f1'],back:'spiky',spikeR:70,bangs:'wild',eyes:{c:'#ef4444',style:'sharp',brow:'angry'},mouth:'fang',outfit:{t:'cloak',c:['#1e1b4b','#0f0d2e','#4338ca','#ef4444']},extra:['finears'],finC:'#312e81',fx:'spark',tilt:-4},
+  d_banshee:{skin:'pale',hair:['#f5f3ff','#c4b5fd','#ffffff'],back:'long',bangs:'parted',eyes:{c:'#a5f3fc',style:'glow',brow:'sad'},mouth:'shout',outfit:{t:'robe',c:['#ede9fe','#c4b5fd','#7c3aed','#fff']},extra:['crescent'],locks:1,fx:'water',tilt:3},
+  d_reaper:{skin:'pale',hair:['#222','#111','#555'],back:'none',bangs:'none',eyes:{c:'#fff',style:'none'},hideMouth:1,outfit:{t:'armor',c:['#2a2140','#17112a','#a855f7','#111'],spike:1,rivet:1},extra:['helm'],helmC:'url(#g-dark)',helmT:'#a855f7',glowC:'#e879f9',helmHorns:1,bulk:1.34,zoom:1.02,fx:'spark',halo:0}
 };
 
 /* ---------- rites: an eye cut-in over a bold symbol ---------- */
@@ -548,7 +623,14 @@ const SYM={
   g_surge:()=>star(0,-10,78,26,10,'#fff','.7')+OL('M0 56 V-6','#2fae5b',7)+P('M0 6 Q-44 0 -48 -44 Q-4 -40 0 6Z','#8ee05a',2.6)+P('M0 -6 Q44 -12 46 -58 Q2 -52 0 -6Z','#58c44a',2.6)+L('M0 6 Q-22 -18 -40 -38 M0 -6 Q22 -30 40 -50',OUT,1.6)+E(0,58,26,6,'#4f3520',2.4),
   t_veil:()=>T('scale(1.02)',P(SHIELD,'#bff6ff',3,'opacity=".8"'))+L('M-22 -18 Q0 -34 22 -18 M-26 2 Q0 -14 26 2 M-18 22 Q0 8 18 22','#2f7df0',4)+E(-44,30,26,10,'#fff',2)+E(40,38,28,10,'#fff',2)+E(-6,50,34,10,'#e8fbff',2)+E(44,-38,20,8,'#fff',2)+E(-46,-34,18,7,'#e8fbff',2),
   t_rip:()=>OL('M0 0 C14 -14 28 -2 24 14 C18 36 -16 38 -30 14 C-46 -18 -18 -50 16 -46 C52 -40 68 -4 56 30','#22d3ee',9)+L('M0 0 C14 -14 28 -2 24 14 C18 36 -16 38 -30 14 C-46 -18 -18 -50 16 -46 C52 -40 68 -4 56 30','#fff',3)+bubble(58,-40,7)+bubble(-54,40,9)+bubble(-60,-30,5)+C(0,0,5,'#fff',1.6),
-  t_insight:()=>star(0,0,78,34,12,'#fff','.6')+P('M-62 0 Q0 -58 62 0 Q0 58 -62 0Z','#fff',3)+C(0,0,27,'#1e3a8a',2.4)+C(0,5,19,'#22d3ee')+E(0,0,9,13,'#120b18')+C(-9,-10,7,'#fff')+C(8,12,3,'#fff')+L('M-62 0 Q0 -66 62 0',OUT,5)+L('M-40 -34 l-8 -12 M0 -46 v-14 M40 -34 l8 -12',OUT,3.4)
+  t_insight:()=>star(0,0,78,34,12,'#fff','.6')+P('M-62 0 Q0 -58 62 0 Q0 58 -62 0Z','#fff',3)+C(0,0,27,'#1e3a8a',2.4)+C(0,5,19,'#22d3ee')+E(0,0,9,13,'#120b18')+C(-9,-10,7,'#fff')+C(8,12,3,'#fff')+L('M-62 0 Q0 -66 62 0',OUT,5)+L('M-40 -34 l-8 -12 M0 -46 v-14 M40 -34 l8 -12',OUT,3.4),
+  c_volley:()=>star(0,0,76,30,9,'#ffe94a','.85')+flame(-34,34,1.5,-28)+flame(0,46,2,0)+flame(34,34,1.5,28)+C(0,10,7,'#fff'),
+  g_spring:()=>star(0,-6,78,26,10,'#fff','.7')+P(SHIELD,'#1c6139',3)+T('scale(.78)',P(SHIELD,'#3fd16b',2.4))+leaf(0,24,1.7,0,'#eaff9a')+leaf(-16,10,.8,-40,'#c8f56a')+leaf(16,10,.8,40,'#c8f56a'),
+  t_maelstrom:()=>OL('M0 0 C14 -14 28 -2 24 14 C18 36 -16 38 -30 14 C-46 -18 -18 -50 16 -46 C52 -40 68 -4 56 30','#3730a3',11)+L('M0 0 C14 -14 28 -2 24 14 C18 36 -16 38 -30 14 C-46 -18 -18 -50 16 -46 C52 -40 68 -4 56 30','#7df9ff',4)+bolt(-44,52,.9,-20)+bolt(48,-8,.8,20)+C(0,0,6,'#fff',1.6),
+  d_shroud:()=>P(SHIELD,'#1e1433',3)+T('scale(.78)',P(SHIELD,'#7c3aed',2.4))+L('M-20 -14 Q0 -30 20 -14 M-24 6 Q0 -10 24 6 M-16 24 Q0 10 16 24','#f0abfc',4),
+  d_snuff:()=>star(0,0,72,30,8,'#f0abfc','.5')+P('M-14 -6 H14 V52 H-14Z','#fff8e7',3)+L('M0 -6 V-18',OUT,3)+L('M0 -22 q-14 -10 -4 -26 q12 -10 2 -24','#c4b5fd',4)+E(0,54,26,6,'#3b0764',2.4),
+  d_requiem:()=>star(0,0,76,30,10,'#fff','.5')+P('M-30 50 V-10 A30 30 0 0 1 30 -10 V50Z','#4a4458',3)+L('M0 -22 V22 M-14 -6 H14','#f0abfc',5)+E(0,52,40,7,'#1e1433',2.4),
+  d_terror:()=>star(0,0,78,34,12,'#f0abfc','.5')+P('M-62 0 Q0 -58 62 0 Q0 58 -62 0Z','#1a1028',3)+C(0,0,25,'#e11d8f',2.4)+E(0,0,6,21,'#120b18')+C(-9,-10,5,'#fff')
 };
 function rite(cid,f){
   const r=rng(cid),who=CAST[FACTIONS[f].champ],sk=SK[who.skin];
@@ -563,7 +645,7 @@ function rite(cid,f){
 const cache={},IMG={};
 const fn=cid=>IMG[cid]?`<img src="${IMG[cid]}" alt="" draggable="false">`:draw(cid);
 // Real illustrations: any file named art/<card id>.png, .jpg or .webp next to this page replaces the drawing.
-fn.probe=found=>{for(const cid in CARDS){const next=exts=>{if(!exts.length)return;const im=new Image();im.onload=()=>{IMG[cid]=im.src;found();};im.onerror=()=>next(exts.slice(1));im.src='art/'+cid+'.'+exts[0];};next(['png','jpg','webp']);}};
+fn.probe=found=>{for(const cid in CARDS){const next=exts=>{if(!exts.length)return;const im=new Image();im.onload=()=>{IMG[cid]=im.src;found();};im.onerror=()=>next(exts.slice(1));im.src='art/'+cid+'.'+exts[0];};next(['jpg','png','webp']);}};
 fn.count=()=>Object.keys(IMG).length;
 return fn;
 function draw(cid){
@@ -590,8 +672,8 @@ const nm=p=>G.pvp?`Player ${p.id+1}`:(p.id===0?'You':'Rival');
 const S=(p,verb)=>nm(p)==='You'?`You ${verb}`:`${nm(p)} ${verb}s`;
 const poss=p=>nm(p)==='You'?'your':`${nm(p)}’s`;
 function log(t){G.log.push(t);if(G.log.length>80){G.log.shift();G.seen=G.seen.map(n=>Math.max(0,n-1));}}
-function mkPlayer(id,faction,isAI){
-  const deck=shuffle(DECKS[faction].flatMap(([c,n])=>Array(n).fill(c)));
+function mkPlayer(id,faction,isAI,list){
+  const deck=shuffle(list?list.slice():DECKS[faction].flatMap(([c,n])=>Array(n).fill(c)));
   return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:0,spent:0},flags:{}};
 }
 function mkUnit(cid){return {uid:'u'+(G.uid++),cid,spent:false,imb:0,buffs:[],sick:true};}
@@ -610,8 +692,20 @@ function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&p.fac
 function drawN(p,n){let k=0;for(let i=0;i<n&&p.deck.length;i++){p.hand.push(p.deck.pop());k++;}return k;}
 function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u:p.champ};const u=p.field.find(x=>x.uid===uid);if(u)return{p,u};}return null;}
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
+const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&hasKw(u,'guard')&&!hasKw(B.att,'stalk');
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
 function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=u.imb;u.imb=0;}
+
+/* an ally is defeated: Last Breath effects and the Umbral Court's passive happen here */
+async function defeated(p,u){
+  const c=card(u),e=c.onDefeat;
+  leaveField(p,u);log(`${c.name} is defeated.`);
+  if(e&&e.k==='rebirth'){p.hand.push(u.cid);log(`Last Breath: ${c.name} returns to ${poss(p)} hand.`);}
+  else p.discard.push(u.cid);
+  if(p.faction==='dusk'&&p.grief!==G.n){p.grief=G.n;if(drawN(p,1))log(`${S(p,'draw')} 1 card for the fallen.`);}
+  if(e&&e.k!=='rebirth'&&effUsable(p,e)){log(`Last Breath: ${c.name}.`);render();await resolve(p,e);}
+  render();
+}
 
 /* ===================== effects ===================== */
 function effCands(p,e){
@@ -627,19 +721,25 @@ function effCands(p,e){
 function effUsable(p,e){
   if(e.k==='draw')return p.deck.length>0;
   if(e.k==='summon')return p.field.length<MAXFIELD;
+  if(e.k==='heal')return p.seals.length<=e.max&&p.deck.length>0;
+  if(e.k==='ramp')return aeTotal(p)<MAXAE;
+  if(e.k==='recall')return p.discard.some(c=>CARDS[c].type==='ally');
+  if(e.k==='hex')return opp(p).hand.length>0;
   return effCands(p,e).length>0;
 }
 async function resolve(p,e,ctx={}){
   const o=opp(p);
   switch(e.k){
     case 'draw':{const k=drawN(p,e.n);if(k)log(`${S(p,'draw')} ${k} card${k>1?'s':''}.`);break;}
-    case 'defeat':{const t=ctx.aiTarget||await choose(p,effCands(p,e),`Defeat a rival ally with ${e.max} or less power`,'enemy');if(t){floatAt(t.uid,'Defeated','bad');await sleep(350);leaveField(o,t);o.discard.push(t.cid);log(`${card(t).name} is defeated.`);}break;}
-    case 'bounce':{const t=await choose(p,effCands(p,e),`Return a rival ally that costs ${e.max} or less`,'enemy');if(t){floatAt(t.uid,'Returned','brass');await sleep(350);leaveField(o,t);o.hand.push(t.cid);log(`${card(t).name} returns to hand.`);}break;}
+    case 'defeat':{const t=ctx.aiTarget||await choose(p,effCands(p,e),`Defeat a rival ally with ${e.max} or less power`,'enemy');if(t){floatAt(t.uid,'Defeated','bad');await sleep(350);await defeated(o,t);}break;}
+    case 'bounce':{const t=await choose(p,effCands(p,e),e.max>=99?'Return a rival ally':`Return a rival ally that costs ${e.max} or less`,'enemy');if(t){floatAt(t.uid,'Returned','brass');await sleep(350);leaveField(o,t);o.hand.push(t.cid);log(`${card(t).name} returns to hand.`);}break;}
     case 'spend':{for(let i=0;i<e.n;i++){const c=effCands(p,e);if(!c.length)break;const t=await choose(p,c,e.max>=99?'Spend a rival ally':`Spend a rival ally that costs ${e.max} or less`,'spend',e.n>1);if(!t)break;t.spent=true;log(`${card(t).name} is spent.`);render();}break;}
     case 'buff':{const t=ctx.aiTarget||await choose(p,effCands(p,e),`Choose who gets +${e.n} power`,'own');if(t){t.buffs.push({n:e.n,until:e.until});floatAt(t.uid,'+'+e.n,'good');log(`${card(t).name} gets +${e.n} power.`);}break;}
     case 'ramp':{const n=Math.min(e.n,MAXAE-aeTotal(p));p.ae.spent+=n;if(n)log(`${S(p,'gain')} ${n} spent aether.`);break;}
     case 'heal':{if(p.seals.length<=e.max&&p.deck.length){p.seals.push(p.deck.pop());log(`${S(p,'raise')} a new seal.`);floatAt(p.champ.uid,'+1 seal','good');}break;}
     case 'vsChamp':{if(ctx.B&&ctx.B.target.isChamp)ctx.B.bonusAtt+=e.n;break;}
+    case 'recall':{for(let i=0;i<e.n;i++){let b=-1;p.discard.forEach((c,j)=>{if(CARDS[c].type==='ally'&&(b<0||CARDS[c].cost>=CARDS[p.discard[b]].cost))b=j;});if(b<0)break;const c=p.discard.splice(b,1)[0];p.hand.push(c);log(`${CARDS[c].name} returns from the discard pile to ${poss(p)} hand.`);floatAt(p.champ.uid,'Returned','good');}break;}
+    case 'hex':{let k=0;for(let i=0;i<e.n&&o.hand.length;i++){const c=o.hand.splice(Math.floor(Math.random()*o.hand.length),1)[0];o.discard.push(c);k++;log(`${S(o,'discard')} ${CARDS[c].name}.`);}if(k)floatAt(o.champ.uid,k>1?`Discard ${k}`:'Discard','bad');break;}
     case 'drawIfHand':{if(p.hand.length<=e.max&&drawN(p,1))log(`${S(p,'draw')} 1 card.`);break;}
   }
   render();
@@ -663,9 +763,9 @@ function aiChoose(kind,cands,p){
 }
 
 /* ===================== turn flow ===================== */
-function newGame(f0,f1,pvp,ai0){
+function newGame(f0,f1,pvp,ai0,l0,l1){
   G={v:1,pvp,turn:0,n:0,over:false,winner:null,reason:'',uid:1,log:[],seen:[0,0],view:0,battle:null,players:[]};
-  G.players=[mkPlayer(0,f0,!!ai0),mkPlayer(1,f1,!pvp)];
+  G.players=[mkPlayer(0,f0,!!ai0,l0),mkPlayer(1,f1,!pvp,l1)];
 }
 async function setup(){
   for(const p of G.players){
@@ -692,6 +792,7 @@ async function startTurn(){
     if(!p.deck.length){win(1-p.id,`${nm(p)==='You'?'Your deck is':nm(p)+'’s deck is'} empty.`);return;}
     drawN(p,1);
     if(p.faction==='tide'&&awake(p))drawN(p,1);
+    if(p.faction==='dusk'&&awake(p)&&effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});
   }
   render();
 }
@@ -743,6 +844,7 @@ async function battle(ap,att,target){
   if(ap.faction==='cinder'&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=1;}
   const c=card(att);
   if(c.onAttack)await resolve(ap,c.onAttack,{B});
+  if(!target.isChamp&&!dp.field.includes(target)){G.battle=null;render();return;}
   log(`${poss(ap)[0].toUpperCase()+poss(ap).slice(1)} ${c.name} attacks ${target.isChamp?poss(dp)+' Champion':card(target).name} with ${atkP(B)} power.`);
   render();await sleep(550);
   const d=dp.isAI?aiDefend(dp,B):await humanDefend(dp,B);
@@ -764,7 +866,7 @@ async function battle(ap,att,target){
         floatAt(t.uid,'Seal broken','bad');
         await breakSeal(dp);
       }
-    }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);leaveField(dp,t);dp.discard.push(t.cid);log(`${card(t).name} is defeated.`);}
+    }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);}
   }else{floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);}
   G.battle=null;render();await sleep(500);
 }
@@ -803,6 +905,10 @@ function aiPickPlay(p){
       else if(e.k==='spend'){const t=effCands(p,e).filter(u=>card(u).cost>=3);if(!t.length||![p.champ,...p.field].some(u=>canAttack(p,u)))return;s=4;}
       else if(e.k==='draw'){if(p.deck.length<6)return;s=p.hand.length<=5?4:1.5;}
       else if(e.k==='buff'){if(e.until==='turn'||!p.field.length)return;s=2.5;}
+      else if(e.k==='heal'){if(!effUsable(p,e))return;s=6;}
+      else if(e.k==='recall'){const a=p.discard.filter(x=>CARDS[x].type==='ally');if(!a.length||Math.max(...a.map(x=>CARDS[x].cost))<3)return;s=3.5;}
+      else if(e.k==='hex'){if(opp(p).hand.length<Math.min(2,e.n))return;s=3.5;}
+      else return;
     }else return;
     if(!best||s>best.s)best={idx,s};
   });
@@ -848,7 +954,7 @@ async function aiTurn(p){
 function aiDefend(dp,B){
   const A=atkP(B),tgt=B.target,res={guard:null,cards:[]};
   const seals=dp.seals.length,lethal=tgt.isChamp&&seals===0;
-  const guards=dp.field.filter(u=>!u.spent&&u!==tgt&&hasKw(u,'guard'));
+  const guards=dp.field.filter(u=>canGuard(u,B));
   const strong=guards.filter(g=>pow(dp,g)>A).sort((a,b)=>pow(dp,a)-pow(dp,b))[0];
   if(strong&&(tgt.isChamp||card(tgt).cost>=3)){res.guard=strong;return res;}
   const plan=(target,budget)=>{
@@ -896,7 +1002,7 @@ async function act(fn){
   }
 }
 function defOptions(dp,B){
-  const guards=dp.field.filter(u=>!u.spent&&u!==B.target&&hasKw(u,'guard'));
+  const guards=dp.field.filter(u=>canGuard(u,B));
   const cards=[];dp.hand.forEach((cid,i)=>{const c=CARDS[cid];if((c.counter&&c.cost<=dp.ae.ready)||(c.type==='ally'&&c.deflect))cards.push(i);});
   return {guards,cards};
 }
@@ -926,7 +1032,7 @@ function tapDefend(ref){
     else return openInsp(ref);
   }else{
     const f=findUnit(ref.slice(2));if(!f)return;
-    if(f.p===dp&&!f.u.isChamp&&!f.u.spent&&f.u!==d.B.target&&hasKw(f.u,'guard'))d.guard=d.guard===f.u?null:f.u;
+    if(f.p===dp&&canGuard(f.u,d.B))d.guard=d.guard===f.u?null:f.u;
     else return openInsp(ref);
   }
   render();
@@ -972,6 +1078,17 @@ function onAct(act_,el){
     case 'pick':T.sel=el.dataset.v;renderTitle();break;
     case 'start':titleNext();break;
     case 'continue':resumeSaved();break;
+    case 'usedeck':PREF[T.sel]=el.dataset.v||null;storeDecks();renderTitle();break;
+    case 'decks':ED.del=null;openDecks();break;
+    case 'newdeck':newDeck(el.dataset.v);break;
+    case 'editdeck':editDeck(el.dataset.v);break;
+    case 'deldeck':if(ED.del===el.dataset.v){MYDECKS=MYDECKS.filter(x=>x.id!==ED.del);ED.del=null;storeDecks();if(!titleEl.hidden)renderTitle();}else ED.del=el.dataset.v;openDecks();break;
+    case 'edtab':ED.tab=el.dataset.v;renderEditor();break;
+    case 'dplus':case 'dminus':{const d=ED.deck,c=el.dataset.v;if(!d||!CARDS[c])break;const k=d.cards[c]||0;
+      if(act_==='dminus'){if(k>1)d.cards[c]=k-1;else delete d.cards[c];}
+      else if(k<MAXCOPY&&deckCount(d)<DECKSIZE&&(CARDS[c].faction===d.faction||deckGuests(d)<MAXGUEST))d.cards[c]=k+1;
+      renderEditor(true);break;}
+    case 'savedeck':{const d=ED.deck;if(!d)break;d.name=(d.name||'').trim().slice(0,24)||'My deck';const i=MYDECKS.findIndex(x=>x.id===d.id);if(i>=0)MYDECKS[i]=d;else MYDECKS.push(d);if(deckOK(d))PREF[d.faction]=d.id;storeDecks();ED.del=null;openDecks();if(!titleEl.hidden)renderTitle();break;}
   }
 }
 
@@ -1004,7 +1121,7 @@ function unitHTML(p,u){
   if(u.spent)cls.push('spent');
   if(u.isChamp&&awake(p))cls.push('awake');
   if(UI.mode==='target'&&UI.cands.includes(u.uid))cls.push('cand');
-  if(UI.mode==='defend'){const d=UI.def,dp=G.players[d.dp];if(d.guard===u)cls.push('picked');else if(p===dp&&!u.isChamp&&!u.spent&&u!==d.B.target&&hasKw(u,'guard'))cls.push('cand');}
+  if(UI.mode==='defend'){const d=UI.def,dp=G.players[d.dp];if(d.guard===u)cls.push('picked');else if(p===dp&&canGuard(u,d.B))cls.push('cand');}
   if(G.battle){if(G.battle.att===u)cls.push('atk');if(G.battle.target===u)cls.push('tgt');}
   let extra=u.imb?`<div class="imb">+${u.imb}</div>`:'';
   if(!u.isChamp&&u.sick&&!u.spent)extra+='<div class="zz">new</div>';
@@ -1025,7 +1142,7 @@ function midHTML(me){
   else if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A;
     m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Champion':'your '+card(c.t).name}`;
-    m2=`Attack <b>${c.A}</b> against <b>${c.base}${c.bonus?' +'+c.bonus:''}</b>. ${safe?'<span class="ok">Held.</span>':'<span class="no">It lands.</span>'} Tap Guardians or hand cards to defend.`;
+    m2=`Attack <b>${c.A}</b> against <b>${c.base}${c.bonus?' +'+c.bonus:''}</b>. ${safe?'<span class="ok">Held.</span>':'<span class="no">It lands.</span>'} ${hasKw(UI.def.B.att,'stalk')?'A Stalker: Guardians cannot block it. Tap hand cards to defend.':'Tap Guardians or hand cards to defend.'}`;
     btn=`<button class="btn" data-act="confirm">${UI.def.guard||UI.def.picks.length?'Defend':'Take it'}</button>`;
   }else if(cur===me&&UI.mode==='idle'){m1=`${G.pvp?nm(me)+'’s':'Your'} turn`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;}
   else{m1=cur===me?`${G.pvp?nm(me)+'’s':'Your'} turn`:`${nm(cur)}’s turn`;}
@@ -1136,11 +1253,13 @@ function openRules(){
 <li><b>Seals.</b> A broken seal goes to its owner’s hand. If it shows a Seal Burst, they may use it at once for free.</li>
 <li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
-<li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('burst').replace('<svg','<svg width="14" height="14"')} Seal Burst.</li></ul>`);
+<li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('burst').replace('<svg','<svg width="14" height="14"')} Seal Burst.</li>
+<li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
+<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews. Your Champion's abilities stay with the crew you chose.</li></ul>`);
 }
 function openGallery(){
-  let h=`<h2>Card gallery</h2><p>Tap a card to read it. Each deck holds 30 cards. ${art.count()} of ${Object.keys(CARDS).length} cards use illustration files from the art folder.</p>`;
-  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}</h3>`+cardHTML(FACTIONS[f].champ,{ref:'g:'+FACTIONS[f].champ})+DECKS[f].map(([c])=>cardHTML(c,{ref:'g:'+c})).join('')+'</div>';}
+  let h=`<h2>Card gallery</h2><p>Tap a card to read it. ${Object.keys(CARDS).length} cards in ${Object.keys(FACTIONS).length} crews; each deck holds ${DECKSIZE}. ${art.count()} cards use illustration files from the art folder.</p>`;
+  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}</h3>`+cardHTML(FACTIONS[f].champ,{ref:'g:'+FACTIONS[f].champ})+POOL(f).map(c=>cardHTML(c.id,{ref:'g:'+c.id})).join('')+'</div>';}
   openSheet(h);
 }
 function openLog(){openSheet(`<h2>Battle log</h2><div class="loglist">${G&&G.log.length?G.log.slice(-30).reverse().map(t=>`<div>${t}</div>`).join(''):'<div>Nothing yet.</div>'}</div>`);}
@@ -1153,6 +1272,53 @@ async function gameOver(){
   G=null;showTitle();
 }
 
+/* ===================== decks: build your own crew ===================== */
+const DECKSIZE=30,MAXCOPY=4,MAXGUEST=6;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const POOL=f=>Object.values(CARDS).filter(c=>c.faction===f&&c.type!=='champ').sort((a,b)=>(a.type==='rite')-(b.type==='rite')||a.cost-b.cost);
+const deckCount=d=>Object.values(d.cards).reduce((a,b)=>a+b,0);
+const deckGuests=d=>Object.entries(d.cards).reduce((a,[c,k])=>a+(CARDS[c].faction!==d.faction?k:0),0);
+const deckOK=d=>deckCount(d)===DECKSIZE&&deckGuests(d)<=MAXGUEST&&Object.values(d.cards).every(k=>k>=1&&k<=MAXCOPY);
+const deckList=d=>Object.entries(d.cards).flatMap(([c,k])=>Array(k).fill(c));
+let MYDECKS=[],PREF={};
+const ED={deck:null,tab:null,del:null};
+try{
+  MYDECKS=(JSON.parse(localStorage.getItem('sealfall.decks.v1'))||[]).filter(d=>d&&d.id&&FACTIONS[d.faction]&&d.cards&&typeof d.cards==='object');
+  for(const d of MYDECKS){d.name=String(d.name||'My deck').slice(0,24);for(const c in d.cards)if(!CARDS[c]||CARDS[c].type==='champ'||!(d.cards[c]>=1))delete d.cards[c];}
+  PREF=JSON.parse(localStorage.getItem('sealfall.pref.v1'))||{};
+}catch(e){MYDECKS=[];PREF={};}
+function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify(MYDECKS));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
+const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||null;
+function openDecks(){
+  ED.deck=null;
+  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. Choose the deck on the title screen, under your Champion.</p>`;
+  for(const f in FACTIONS){
+    const who=CARDS[FACTIONS[f].champ].name;
+    h+=`<div class="col f-${f}"><h3 class="dh">${FACTIONS[f].name}</h3>`;
+    for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
+    h+=`<button class="sbtn new" data-act="newdeck" data-v="${f}">New ${who} deck</button></div>`;
+  }
+  openSheet(h);
+}
+function newDeck(f){
+  const k=MYDECKS.filter(d=>d.faction===f).length+1;
+  ED.deck={id:'d'+Date.now().toString(36),name:`${CARDS[FACTIONS[f].champ].name} deck ${k}`,faction:f,cards:Object.fromEntries(DECKS[f])};ED.tab=f;renderEditor();
+}
+function editDeck(id){const d=MYDECKS.find(x=>x.id===id);if(!d)return;ED.deck=JSON.parse(JSON.stringify(d));ED.tab=d.faction;renderEditor();}
+function renderEditor(keep){
+  const d=ED.deck,n=deckCount(d),g=deckGuests(d),top=keep&&sheetEl.firstElementChild?sheetEl.firstElementChild.scrollTop:0;
+  let h=`<div class="sheet f-${d.faction}"><h2>${CARDS[FACTIONS[d.faction].champ].name}’s crew</h2><input class="dname" data-in="dname" maxlength="24" value="${esc(d.name)}" aria-label="Deck name">`;
+  h+=`<div class="dstat"><span class="${n===DECKSIZE?'ok':'no'}">${n}/${DECKSIZE} cards</span><span class="${g<=MAXGUEST?'ok':'no'}">${g}/${MAXGUEST} guests</span></div>`;
+  h+=`<div class="deckrow">${Object.keys(FACTIONS).map(f=>`<button class="chip${ED.tab===f?' on':''}" data-act="edtab" data-v="${f}">${FACTIONS[f].short}</button>`).join('')}</div>${ED.tab===d.faction?'':`<p>Guest cards from ${FACTIONS[ED.tab].name}: up to ${MAXGUEST} in the deck.</p>`}<div class="gal ed f-${ED.tab}">`;
+  for(const c of POOL(ED.tab)){
+    const k=d.cards[c.id]||0,add=k<MAXCOPY&&n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST);
+    h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:k?'':'zero'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div></div>`;
+  }
+  h+=`</div><div class="acts2"><button class="btn" data-act="savedeck">${n===DECKSIZE?'Save deck':'Save unfinished'}</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
+  sheetEl.innerHTML=h;sheetEl.hidden=false;if(keep)sheetEl.firstElementChild.scrollTop=top;
+}
+app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.deck.name=e.target.value;});
+
 /* ===================== title, saving, boot ===================== */
 const T={mode:'ai',step:0,picks:[],sel:'cinder'};
 let SAVED=null;
@@ -1163,16 +1329,20 @@ function renderTitle(){
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks">`;
   for(const f in FACTIONS)h+=`<button class="pick f-${f}${T.sel===f?' on':''}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
-  h+=`</div><p class="blurb"><b>${FACTIONS[T.sel].name}</b>${FACTIONS[T.sel].blurb}</p></div>`;
-  h+=`<div class="col"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2 chooses':'Begin duel'}</button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="gallery">Card gallery</button></div></div>`;
+  h+=`</div><p class="blurb"><b>${FACTIONS[T.sel].name}</b>${FACTIONS[T.sel].blurb}</p>`;
+  const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
+  if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
+  h+='</div>';
+  h+=`<div class="col"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2 chooses':'Begin duel'}</button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Card gallery</button></div></div>`;
   titleEl.innerHTML=h;
 }
 function titleNext(){
-  if(T.mode==='pvp'){T.picks.push(T.sel);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0],T.picks[1],true);}
-  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel);startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false);}
+  const pick={f:T.sel,l:chosenDeck(T.sel)};
+  if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
+  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel);startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false,pick.l);}
 }
-async function startDuel(f0,f1,pvp){
-  newGame(f0,f1,pvp);titleEl.hidden=true;UI.mode='wait';UI.busy=false;render();
+async function startDuel(f0,f1,pvp,d0,d1){
+  newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));titleEl.hidden=true;UI.mode='wait';UI.busy=false;render();
   await setup();
   await runGame();
   await gameOver();
@@ -1207,13 +1377,13 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 {let t=0;art.probe(()=>{clearTimeout(t);t=setTimeout(()=>{render();if(!titleEl.hidden)renderTitle();},150);});}
 
 /* the Android shell asks this on Back: true when the page handled it */
-window.SealfallApp={back(){if(!inspEl.hidden){closeInsp();return true;}if(!sheetEl.hidden){closeSheet();return true;}return false;}};
+window.SealfallApp={back(){if(!inspEl.hidden){closeInsp();return true;}if(!sheetEl.hidden){if(ED.deck){ED.del=null;openDecks();}else closeSheet();return true;}return false;}};
 
 /* test hook: computer against computer, no drawing */
 window.__sim=async(n,f0,f1)=>{
   const out={games:0,turns:0,wins:{}};FAST=true;
   for(let i=0;i<n;i++){
-    const fs=Object.keys(FACTIONS),a=f0||fs[i%3],b=f1||fs[(i+1+(i%2))%3];
+    const fs=Object.keys(FACTIONS),a=f0||fs[i%fs.length],b=f1||fs[(i+1+(i%(fs.length-1)))%fs.length];
     newGame(a,b,false,true);await setup();await runGame();
     const w=G.players[G.winner].faction;out.wins[w]=(out.wins[w]||0)+1;out.games++;out.turns+=G.n;
   }
