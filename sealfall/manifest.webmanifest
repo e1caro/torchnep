@@ -1,0 +1,19 @@
+{
+  "id": "./index.html",
+  "name": "Sealfall",
+  "short_name": "Sealfall",
+  "description": "An original card duel: pick a crew, play allies and rites with aether, and break the rival Champion's four seals. Against the computer or a second player on the same device.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15112a",
+  "theme_color": "#15112a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
