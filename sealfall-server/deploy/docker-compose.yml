@@ -1,0 +1,26 @@
+services:
+  sealfall:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["python", "/app/sealfall_server.py", "--host", "0.0.0.0", "--port", "8796", "--data", "/data"]
+    volumes:
+      - ./server:/app:ro
+      - ./data:/data
+    expose:
+      - "8796"
+    networks:
+      - web
+networks:
+  web:
+    external: true
+    name: ${SEALFALL_NETWORK}

@@ -9,6 +9,8 @@ rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your 
 for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Breaking the last seal does not end the duel: the next hit on a Champion with no seals left wins.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
+- **Online against a friend**: make an account (a name and a password, no e-mail), add friends by name, challenge
+  one who is online. See *Online play* below.
 - Six crews with a 30-card starter deck each (the last two, Storm Aerie with many quick Volt strikes and Stone Hold
   with Armored defenders and giants, join you with their full decks at level 3 and level 5; until then the first
   screen shows only the four starting crews). The four you begin with: Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and
@@ -38,6 +40,32 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - The duel in play is saved on the device and continues when you come back.
 - Rules and the collection are on the title screen and in the menu during a duel.
 
+## Online play
+
+Both phones run the same duel from the same random seed and exchange only the choices the players make (keep or
+redraw, play, infuse, attack, defend). `sealfall-server/sealfall_server.py` (Python standard library only) keeps the
+accounts, the friends lists and each duel's list of moves and passes the moves on.
+
+- A player who loses the connection or closes the app gets the move list again on return and is back in the duel.
+  A player who stays away for more than two minutes loses it. Giving up (Menu) hands the win to the rival.
+- Every move carries a fingerprint of the board. If the two phones ever disagree, or a move is not allowed by the
+  rules, the duel is closed without a winner.
+- Wins and losses are kept per account. Card collections stay on each phone: the server does not check that a
+  player owns the cards of the deck used, only that the deck follows the deck rules.
+- Limit to know: both phones hold the whole duel, so a player who changes the app's code could read the rival's
+  hand. Fine among friends, not enough for ranked play (that needs the rules to run on the server).
+- Not built: a turn clock, random matchmaking, password recovery (there is no e-mail).
+
+The game talks to `https://sealfall.5-222-1-213.sslip.io`. `?server=http://localhost:PORT` points a local page at a
+local server for tests. Install or update on the Hetzner server with `python sealfall-server/deploy/deploy.py`
+(`--check` only looks, `--status`, `--remove`).
+
+## On a phone
+
+- **Android**: the APK of the latest release "Sealfall 1.N" (it updates its own web part afterwards).
+- **iPhone**: open `https://e1caro.github.io/torchnep/sealfall/` in Safari, tap Share, then Add to Home Screen. It
+  opens full screen, keeps its files for offline play (`sw.js`) and shows the install hint once.
+
 ## Run it
 
 - **On a PC:** open `sealfall/index.html` in a browser (double click). For the phone layout press F12 and switch to
@@ -53,6 +81,12 @@ drawings one by one: put `art/<card id>.png` (or `.jpg`, `.webp`) in this folder
 ready prompt for each of the 96 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 ## Checks
+
+Online play: `python sealfall-server/test_server.py` (the server alone, 44 checks with throwaway accounts),
+`python tools/sync_test.py 14` (two pages play whole duels through the move list, one drops out and rejoins; both
+must end in the same state) and `python tools/online_test.py SHOTS_FOLDER` (two phone-sized windows go through the
+real screens against the real server code: accounts, friends, challenge, a duel with a lost connection and a
+reload, giving up, the away rule, a second device, account removal).
 
 **Full field.** The field holds five allies. With a full field an ally can still be played: the player chooses one
 of their allies to discard first (used pile, no Last Breath, infused aether comes back). The computer does it for an
@@ -97,6 +131,6 @@ aether), attacks wind up and land with a hit sound, and the music follows the sc
 (`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a folk tune while a duel
 is calm (`calm.m4a`), a battle theme from the moment a Champion awakens (`battle.m4a`), and a short phrase for a win or a
 loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies played by computed instruments, written by
-`~/MusicGen/sealfall_tryouts.py`. Sound effects are synthesised in the page. Both can be switched off
+`~/MusicGen/sealfall_music.py`. Sound effects are synthesised in the page. Both can be switched off
 under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.

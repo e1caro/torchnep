@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Sealfall card duel</title>
 <meta name="claude:search" content="Sealfall is an original trading card game for phones with storybook anime cards. Pick one of six crews, play allies and rites with aether, attack the rival champion, break its five seals and land the final hit, against the computer or a second player on the same device. A broken seal is drawn by its owner and turns into aether, and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
 <meta name="theme-color" content="#efe4cb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sealfall">
 <style>
 @font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -30,6 +34,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none}
 body{background:#cbb88f;color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
 #app{position:relative;height:100%;max-width:500px;margin:0 auto;container-type:size;overflow:hidden;
@@ -195,7 +200,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .step button:disabled{opacity:.28}
 .step b{min-width:4cqw;text-align:center}
 .step b.has{color:var(--pop)}
-.dname{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:var(--blade);color:var(--ink);font:700 4.4cqw/1.2 var(--num);padding:2.4cqw 3.2cqw;width:100%}
+.dname{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:var(--blade);color:var(--ink);font:700 max(16px,4.4cqw)/1.2 var(--num);-webkit-user-select:text;user-select:text;padding:2.4cqw 3.2cqw;width:100%}
 .dstat{display:flex;gap:4cqw;flex-wrap:wrap;font:700 4cqw/1.2 var(--num);position:sticky;top:-5.4cqw;background:var(--panel);padding:2.4cqw 0;z-index:3;border-bottom:1px solid var(--line)}
 .dstat .ok{color:var(--good)}
 .dstat .no{color:var(--bad)}
@@ -210,6 +215,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:flex;background:rgba(247,239,220,0.7);border:1px solid var(--line);border-radius:99px;padding:.8cqw;gap:.8cqw}
 .seg button{background:transparent;border:0;border-radius:99px;font:700 3.6cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;padding:2.4cqw 4.4cqw;color:var(--muted)}
 .seg button.on{background:var(--ink);color:var(--paper)}
+.seg button{padding:2.4cqw 3.4cqw}
+.onme{margin:0;font:600 3.8cqw/1.3 var(--num);letter-spacing:.04em;color:var(--muted)}
+.onme b{color:var(--ink);font-size:4.6cqw}
+.onerr{margin:0;color:var(--bad,#a3271c);font-weight:700}
+.onadd,.onwait{display:flex;gap:2cqw;align-items:center}
+.onwait{justify-content:space-between}
+.onwait p{margin:0}
+.onlist{display:flex;flex-direction:column;gap:1.6cqw}
+.onrow{display:flex;align-items:center;gap:2cqw;padding:2cqw 0;border-top:1px solid var(--line);min-height:11cqw}
+.onrow .chip{flex:none}
+.onname{flex:1;min-width:0;display:flex;flex-direction:column;gap:.8cqw;overflow:hidden;text-overflow:ellipsis}
+.onname b{font:700 4.4cqw/1.1 var(--num)}
+.onname small{font:600 3cqw/1.1 var(--num);letter-spacing:.06em;color:var(--muted)}
+.ondot{flex:none;width:2.6cqw;height:2.6cqw;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.ondot.on{background:var(--good,#3c7a3a);box-shadow:none}
+.ondot.busy{background:var(--hot);box-shadow:none}
+.onempty,.onnote{margin:0;color:var(--muted);font-size:3.6cqw}
+#invite{position:absolute;left:0;right:0;top:0;z-index:70;padding:4cqw;display:flex;justify-content:center;pointer-events:none}
+#invite[hidden]{display:none}
+.invcard{pointer-events:auto;width:100%;background:var(--panel);border:1.5px solid var(--ink);border-radius:2cqw;padding:4.4cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:center;text-align:center;box-shadow:0 3cqw 10cqw rgba(70,48,24,.35);animation:invdrop .52s cubic-bezier(.2,.9,.3,1.25) both}
+.invcard .two,.sheet .two{width:100%;max-width:100%}
+.btn:not(.ghost) small{color:rgba(255,246,230,.82)}
+.invwho{margin:0;font:700 5cqw/1.15 var(--num)}
+#ioshint{position:absolute;left:0;right:0;bottom:0;z-index:65;padding:4cqw;display:flex;justify-content:center;pointer-events:none}
+#ioshint[hidden]{display:none}
+#ioshint .invcard{animation-name:invrise}
+@keyframes invrise{from{translate:0 120%;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes invdrop{from{translate:0 -120%;opacity:0}to{translate:0 0;opacity:1}}
+@media (prefers-reduced-motion:reduce){.invcard{animation:none}}
 .picks{display:flex;justify-content:center;gap:1.3cqw;align-items:flex-end}
 .pick{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2cqw;transition:transform .22s cubic-bezier(.3,0,.2,1),opacity .22s;opacity:.55}
 .pick .card{--w:min(calc(88cqw/var(--n,4) - 1.4cqw),16.5cqh)}
@@ -1010,7 +1044,8 @@ const $=s=>document.querySelector(s);
 const app=$('#app'),board=$('#board'),fx=$('#fx'),titleEl=$('#title'),sheetEl=$('#sheet'),inspEl=$('#insp'),showEl=$('#show'),modalEl=$('#modal');
 let FAST=false, G=null, NET=null, RNG=Math.random;
 const UI={mode:'wait',busy:false,insp:null,endTurn:null,cands:null,def:null,prompt:'',optional:false,resolve:null};
-const sleep=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+let GEN=0;
+const sleep=ms=>FAST?Promise.resolve():new Promise(r=>{const g=GEN;setTimeout(()=>{if(g===GEN)r();},ms);});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const opp=p=>G.players[1-p.id];
 const card=u=>CARDS[u.cid];
@@ -1126,7 +1161,7 @@ async function resolve(p,e,ctx={}){
 async function choose(p,cands,prompt,kind,optional){
   if(!cands.length)return null;
   if(p.isAI)return aiChoose(kind,cands,p);
-  if(NET){const id=await decide(p,'pick',async()=>{const u=await pickUI(cands,prompt,optional);return u?u.uid:null;});return cands.find(u=>u.uid===id)||null;}
+  if(NET){const id=await decide(p,'pick',async()=>{const u=await pickUI(cands,prompt,optional);return u?u.uid:null;});const u=cands.find(x=>x.uid===id)||null;if(!u&&(id!=null||!optional))return netBad();return u;}
   await ensureView(p);
   return pickUI(cands,prompt,optional);
 }
@@ -1211,17 +1246,24 @@ function netHash(){
 }
 const netHang=()=>new Promise(()=>{});
 async function decide(p,kind,local){
-  const N=NET,h=netHash();
+  const N=NET;if(!N||N.dead||!G)return netHang();
+  const h=netHash();
   while(N.pos>=N.log.length){
     if(N.dead)return netHang();
     if(N.replay){N.replay=false;FAST=false;render();}
-    if(p.id===N.me){const v=await local();if(N.dead)return netHang();const m={k:kind,v,h};N.log.push(m);N.tx.send(N.log.length-1,m);}
+    if(p.id===N.me){const v=await local();if(N.dead)return netHang();const m={k:kind,v,h,s:N.me};N.log.push(m);N.tx.send(N.log.length-1,m);}
     else{UI.wait=N.names[p.id];render();await new Promise(r=>N.wake=r);UI.wait=null;}
   }
   if(N.dead)return netHang();
   const m=N.log[N.pos++];
-  if(m.k!==kind||m.h!==h){netStop('The two devices no longer agree about this duel, so it ends here without a winner.');return netHang();}
+  if(m.k!==kind||m.h!==h||m.s!==p.id)return netBad();
   return m.v;
+}
+function netBad(){
+  const N=NET;if(!N)return netHang();
+  try{N.tx.signal({void:1});}catch(e){}
+  netStop('The two devices no longer agree about this duel, so it ends here without a winner.');
+  return netHang();
 }
 function netPush(seq,m){
   const N=NET;if(!N||N.dead||seq<N.log.length)return;
@@ -1234,10 +1276,12 @@ async function netTurn(p){
   if(!FAST){if(mine)sfx.ready();await banner(tname(p),'',900);}
   for(;;){
     const m=await decide(p,'act',()=>new Promise(r=>{UI.mode='idle';UI.netAct=x=>{UI.netAct=null;UI.mode='wait';closeInsp();r(x);};render();}));
+    if(!m||typeof m!=='object')return netBad();
     if(m.a==='end')break;
-    if(m.a==='play')await playCard(p,m.i);
-    else if(m.a==='imbue'){const f=findUnit(m.u);p.ae.ready--;f.u.imb++;log(`${S(p,'infuse')} ${card(f.u).name} with 1 aether.`);if(!FAST){sfx.card();render();if(mine)openInsp('u:'+m.u);}}
-    else if(m.a==='attack')await battle(p,findUnit(m.u).u,findUnit(m.t).u);
+    if(m.a==='play'){if(!Number.isInteger(m.i)||m.i<0||m.i>=p.hand.length||playable(p,p.hand[m.i]))return netBad();await playCard(p,m.i);}
+    else if(m.a==='imbue'){const f=findUnit(m.u);if(!f||f.p!==p||p.ae.ready<1)return netBad();p.ae.ready--;f.u.imb++;log(`${S(p,'infuse')} ${card(f.u).name} with 1 aether.`);if(!FAST){sfx.card();render();if(mine)openInsp('u:'+m.u);}}
+    else if(m.a==='attack'){const f=findUnit(m.u),t=findUnit(m.t);if(G.n<2||!f||f.p!==p||!canAttack(p,f.u)||!t||t.p===p||!(t.u.isChamp||t.u.spent))return netBad();await battle(p,f.u,t.u);}
+    else return netBad();
     render();
     if(G.over)break;
   }
@@ -1256,7 +1300,13 @@ async function netDefend(dp,B){
     const o=defOptions(dp,B);
     if(!o.guards.length&&!o.cards.length&&!o.covers.length){UI.def=null;return {guard:null,cards:[],covers:[]};}
     const m=await decide(dp,'def',()=>defUI(dp,B));
-    if(m.amb==null)return {guard:m.g?findUnit(m.g).u:null,cards:m.c,covers:m.v.map(id=>findUnit(id).u)};
+    if(!m||typeof m!=='object')return netBad();
+    if(m.amb==null){
+      const g=m.g==null?null:o.guards.find(u=>u.uid===m.g),cs=Array.isArray(m.c)?m.c:null,vs=Array.isArray(m.v)?m.v.map(id=>o.covers.find(u=>u.uid===id)):null;
+      if((m.g!=null&&!g)||!cs||!vs||vs.includes(undefined)||new Set(vs).size!==vs.length||vs.includes(g)&&g||new Set(cs).size!==cs.length||cs.some(i=>i<0||!o.cards.includes(i))||cs.reduce((a,i)=>a+CARDS[dp.hand[i]].cost,0)>dp.ae.ready)return netBad();
+      return {guard:g,cards:cs,covers:vs};
+    }
+    if(!Number.isInteger(m.amb)||m.amb<0||m.amb>=dp.hand.length||!canAmbush(dp,dp.hand[m.amb])||dp.field.length>=MAXFIELD)return netBad();
     const u=ambush(dp,m.amb);render();floatAt(u.uid,'Ambush','brass');await sleep(350);
   }
 }
@@ -1264,24 +1314,26 @@ async function startNetDuel(cfg,me,tx,log){
   closeSheet();modalEl.hidden=true;
   RNG=seeded(cfg.seed);
   newGame(cfg.f[0],cfg.f[1],true,false,cfg.decks[0],cfg.decks[1]);
-  const N=NET={me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null};
+  const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false};
   G.view=me;if(N.replay)FAST=true;
   await leaveTitle();UI.mode='wait';UI.busy=false;UI.def=null;render();
-  await setup();await runGame();
+  await setup();if(N.dead)return;
+  await runGame();
   if(N.dead)return;
   if(N.replay){N.replay=false;FAST=false;}
+  if(N.tx.result)N.tx.result(G.winner);
   render();await gameOver();
 }
 function netClose(){
   const N=NET;if(!N)return;
-  N.dead=true;if(N.wake){N.wake();N.wake=null;}
+  N.dead=true;GEN++;if(N.wake){N.wake();N.wake=null;}
   try{N.tx.close();}catch(e){}
   NET=null;RNG=Math.random;FAST=false;UI.wait=null;UI.netAct=null;UI.def=null;UI.resolve=null;UI.cands=null;
 }
 async function netStop(text,won){
-  if(!NET)return;
+  if(!NET||!G||G.over)return;
   netClose();closeInsp();closeSheet();
-  let xp='';if(won){const up=addXP(60);xp=`<p class="pktag r${up?2:1}">+60 experience · Level ${COLL.lvl}</p>`;}
+  let xp='';if(won&&G&&G.n>=6){const up=addXP(60);xp=`<p class="pktag r${up?2:1}">+60 experience · Level ${COLL.lvl}</p>`;}
   await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2>${won?'Victory':'Duel ended'}</h2><p>${text}</p>${xp}<button class="btn" data-m="ok">Continue</button></div>`,true);
   G=null;UI.mode='wait';showTitle();
 }
@@ -1292,6 +1344,7 @@ function netLeave(){
 }
 function netSignal(s){
   if(!NET||!s)return;
+  if(s.void)return netStop('The duel was closed without a winner.');
   if(s.quit!=null&&s.quit!==NET.me)netStop(`${esc(NET.names[s.quit])} gave up the duel.`,true);
 }
 function pay(p,n){p.ae.ready-=n;p.ae.spent+=n;}
@@ -1615,6 +1668,22 @@ function onAct(act_,el){
     case 'tsfx':SND.sfx=!SND.sfx;storeSnd();openSound();if(!titleEl.hidden)renderTitle();break;
     case 'guideon':GUIDE.level='new';GUIDE.seen={};storeGuide();openRules();break;
     case 'closesheet':closeSheet();break;
+    case 'ioshide':iosEl.hidden=true;iosEl.innerHTML='';try{localStorage.setItem('sealfall.ioshint.v1','1');}catch(e){}break;
+    case 'online':openOnline();break;
+    case 'osign':onSign(el.dataset.v);break;
+    case 'oadd':{const i=sheetEl.querySelector('[data-in="oadd"]'),n=i?i.value.trim():'';if(n){ON.err='';if(onSend({t:'add',name:n}))i.value='';else ON.err='Not connected yet. Try again in a moment.';onRefresh();}break;}
+    case 'oyes':onSend({t:'answer',name:el.dataset.v,yes:true});break;
+    case 'ono':onSend({t:'answer',name:el.dataset.v,yes:false});break;
+    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:T.sel,deck:onDeck()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'ocancel':onSend({t:'cancel'});ON.wait=null;onRefresh();break;
+    case 'orm':ON.rm=el.dataset.v||null;onRefresh();break;
+    case 'ormyes':onSend({t:'unfriend',name:el.dataset.v});ON.rm=null;break;
+    case 'oview':ON.view=el.dataset.v||'';ON.err='';onRefresh();break;
+    case 'oout':onSend({t:'logout'});onSignedOut('');break;
+    case 'odel':{const i=sheetEl.querySelector('[data-in="odelpass"]');ON.err='';if(!i||!i.value)ON.err='Type your password to confirm.';else if(!onSend({t:'delete',pass:i.value}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;}
+    case 'ohere':ON.held=false;onConnect();onRefresh();break;
+    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:T.sel,deck:onDeck()});ON.invite=null;onInviteDraw();}break;
+    case 'ino':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false});ON.invite=null;onInviteDraw();}break;
     case 'quit':closeSheet();if(NET){netLeave();break;}clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
     case 'pick':T.sel=el.dataset.v;renderTitle();break;
@@ -1696,7 +1765,8 @@ function midHTML(me){
     m2=`Attack <b>${c.A}</b> against <b>${c.base}${c.bonus?' +'+c.bonus:''}</b>. ${safe?'<span class="ok">Held.</span>':'<span class="no">It lands.</span>'} ${hasKw(UI.def.B.att,'stalk')?'A Stalker: Guardians cannot block it. Tap ready allies to cover.':'Tap ready allies to cover or block.'}`;
     btn=`<button class="btn" data-act="confirm">${UI.def.guard||UI.def.picks.length||UI.def.covers.length?'Defend':'Take it'}</button>`;
   }else if(cur===me&&UI.mode==='idle'){m1=`${tname(me)}`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;else if(momentum(me))m2=`<b>Momentum:</b> your next attack has +${momentum(me)}. `+m2;}
-  else{m1=tname(cur);if(NET&&UI.wait)m2=`Waiting for ${UI.wait}.`;}
+  else{m1=tname(cur);if(NET&&UI.wait)m2=`Waiting for ${esc(UI.wait)}.`;}
+  if(NET&&UI.mode!=='target'&&UI.mode!=='defend'){const r=esc(NET.names[1-NET.me]);if(NET.tx.up&&!NET.tx.up())m2='Connection lost. Trying to get back…';else if(NET.away)m2=`${r} is away. If ${r} is not back within two minutes, you win.`;}
   return `<div class="mid" data-a="mid"><div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${btn}</div>`;
 }
 function render(){
@@ -1803,7 +1873,7 @@ async function askMulligan(p){
   const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
-function closeSheet(){hideOv(sheetEl);}
+function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
 function openSheet(html){sheetEl.dataset.sc='';sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
 function openMenu(){
   const canQuit=G&&(NET||G.over||(UI.mode==='idle'&&!UI.busy));
@@ -1831,7 +1901,7 @@ function openRules(){
 }
 function openLog(){openSheet(`<h2>Battle log</h2><div class="loglist">${G&&G.log.length?G.log.slice(-30).reverse().map(t=>`<div>${t}</div>`).join(''):'<div>Nothing yet.</div>'}</div>`);}
 async function gameOver(){
-  clearSave();closeInsp();
+  if(!NET)clearSave();closeInsp();
   const w=G.players[G.winner];
   const won=NET?G.winner===NET.me:G.winner===0,head=G.pvp&&!NET?`${nm(w)} wins`:(won?'Victory':'Defeat');
   await sleep(700);
@@ -1845,6 +1915,158 @@ async function gameOver(){
   if(NET)netClose();
   G=null;showTitle();if(m==='pack')openPack();else if(m==='camp')openCamp();
 }
+
+/* ===================== online: account, friends and challenges ===================== */
+const NET_URL=(()=>{try{const s=new URLSearchParams(location.search).get('server');if(s&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(s))return s;}catch(e){}return 'https://sealfall.5-222-1-213.sslip.io';})();
+const ON={token:null,name:'',ws:null,up:false,me:null,friends:[],wait:null,invite:null,retry:0,timer:null,err:'',busy:false,held:false,view:'',rm:null,pending:null,done:{}};
+try{const s=JSON.parse(localStorage.getItem('sealfall.online.v1')||'null');if(s&&s.token){ON.token=s.token;ON.name=s.name||'';}}catch(e){}
+const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSON.stringify({token:ON.token,name:ON.name}));else localStorage.removeItem('sealfall.online.v1');}catch(e){}};
+const onDeck=()=>{const d=chosenDeck(T.sel);return d?deckList(d):null;};
+const onDeckOK=(f,l)=>{if(!FACTIONS[f])return false;if(l==null)return true;if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};let guests=0;for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ')return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;if(CARDS[c].faction!==f)guests++;}return guests<=MAXGUEST;};
+function onSend(o){if(ON.ws&&ON.ws.readyState===1&&ON.up){ON.ws.send(JSON.stringify(o));return true;}return false;}
+function onConnect(){
+  if(!ON.token||ON.ws||ON.held)return;
+  let ws;try{ws=new WebSocket(NET_URL.replace(/^http/,'ws')+'/ws');}catch(e){return onRetry();}
+  ON.ws=ws;
+  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:1}));};
+  ws.onmessage=e=>{if(ON.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==='object')onMsg(m);};
+  ws.onclose=()=>{if(ON.ws!==ws)return;ON.ws=null;const was=ON.up;ON.up=false;if(was&&NET)render();onRefresh();if(ON.token&&!ON.held)onRetry();};
+}
+function onRetry(){clearTimeout(ON.timer);ON.retry=Math.min(ON.retry+1,5);ON.timer=setTimeout(()=>{if(!document.hidden)onConnect();},Math.min(15000,600*2**ON.retry));}
+setInterval(()=>{if(ON.up)onSend({t:'ping'});else if(ON.token&&!ON.ws&&!document.hidden)onConnect();},25000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON.token&&!ON.ws)onConnect();});
+function onSignedOut(why){
+  ON.token=null;ON.me=null;ON.friends=[];ON.wait=null;ON.invite=null;ON.view='';ON.rm=null;ON.up=false;ON.held=false;ON.err=why||'';onStore();
+  const ws=ON.ws;ON.ws=null;if(ws)try{ws.close();}catch(e){}
+  clearTimeout(ON.timer);onInviteDraw();onRefresh();
+}
+const onTx=id=>({id,up:()=>ON.up,send:(seq,m)=>onSend({t:'move',id,seq,m}),signal:x=>{if(x.quit!=null)ON.done[id]='quit';onSend(x.quit!=null?{t:'quit',id}:{t:'void',id});},result:w=>{ON.done[id]=w;onSend({t:'result',id,winner:w});},close(){}});
+function onMsg(m){
+  switch(m.t){
+    case 'me':ON.up=true;ON.retry=0;ON.me=m;ON.name=m.name;onStore();
+      if(NET&&NET.id&&m.match!==NET.id&&G&&!G.over)netStop('This duel ended while you were away.');else if(NET)render();break;
+    case 'friends':ON.friends=Array.isArray(m.list)?m.list:[];if(ON.wait&&!ON.friends.some(f=>f.name===ON.wait&&f.on))ON.wait=null;break;
+    case 'note':toast(String(m.text||''));return;
+    case 'err':ON.err=String(m.text||'');ON.wait=null;break;
+    case 'waiting':ON.wait=m.name;ON.err='';break;
+    case 'invite':
+      if(G||T.busy||ON.invite){onSend({t:'reply',id:m.id,yes:false,busy:true});return;}
+      ON.invite={id:m.id,from:String(m.from||'')};sfx.ready();onInviteDraw();return;
+    case 'invite_end':
+      if(ON.invite&&ON.invite.id===m.id){ON.invite=null;onInviteDraw();}
+      else if(ON.wait){ON.err=m.why==='declined'?`${ON.wait} said not now.`:m.why==='busy'?`${ON.wait} is busy in another duel.`:m.why==='expired'?`${ON.wait} did not answer.`:'';ON.wait=null;}
+      break;
+    case 'match':onMatch(m);return;
+    case 'move':if(NET&&NET.id===m.id)netPush(m.seq,m.m);return;
+    case 'resync':if(NET&&NET.id===m.id)for(let k=m.n;k<NET.log.length;k++)onSend({t:'move',id:NET.id,seq:k,m:NET.log[k]});return;
+    case 'rival':if(NET&&NET.id===m.id){NET.away=!m.on;render();}return;
+    case 'ended':
+      delete ON.done[m.id];
+      if(NET&&NET.id===m.id&&m.why!=='done'){
+        const r=esc(NET.names[1-NET.me]);
+        if(m.why==='quit')netStop(`${r} gave up the duel.`,m.winner===NET.me);
+        else if(m.why==='forfeit')netStop(m.winner===NET.me?`${r} was away for more than two minutes.`:'You were away for more than two minutes.',m.winner===NET.me);
+        else netStop('The duel was closed without a winner.');
+      }
+      return;
+    case 'bye':
+      if(m.why==='replaced'){ON.held=true;ON.up=false;const ws=ON.ws;ON.ws=null;if(ws)try{ws.close();}catch(e){}if(NET)netStop('Your account was opened on another device, so the duel continues there.');}
+      else onSignedOut(m.why==='signin'?'Please sign in again.':'');
+      if(m.why==='deleted')toast('Account deleted');
+      break;
+    default:return;
+  }
+  onRefresh();
+}
+function onMatch(m){
+  ON.wait=null;ON.invite=null;onInviteDraw();
+  if(ON.done[m.id]!=null){const d=ON.done[m.id];onSend(d==='quit'?{t:'quit',id:m.id}:{t:'result',id:m.id,winner:d});return;}
+  const log=Array.isArray(m.log)?m.log:[];
+  if(NET&&NET.id===m.id){
+    for(let k=NET.log.length;k<log.length;k++)netPush(k,log[k]);
+    for(let k=log.length;k<NET.log.length;k++)onSend({t:'move',id:m.id,seq:k,m:NET.log[k]});
+    render();return;
+  }
+  if(G||T.busy){ON.pending=m;if(!NET)toast('Your online duel is waiting');return;}
+  const c=m.cfg;
+  if(!c||!Array.isArray(c.f)||!Array.isArray(c.decks)||!Array.isArray(c.names)||(m.me!==0&&m.me!==1)||!Number.isInteger(c.seed)||![0,1].every(i=>onDeckOK(c.f[i],c.decks[i])&&typeof c.names[i]==='string')){onSend({t:'void',id:m.id});toast('That duel could not be opened');return;}
+  if(log.length)toast('Back in your duel');
+  startNetDuel({seed:c.seed,f:c.f.slice(0,2),decks:c.decks.slice(0,2),names:c.names.map(n=>n.replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Rival')},m.me,onTx(m.id),log);
+}
+async function onSign(kind){
+  if(ON.busy)return;
+  const v=k=>{const i=sheetEl.querySelector(`[data-in="${k}"]`);return i?i.value:'';},name=v('oname').trim(),pass=v('opass');
+  ON.err=!/^[A-Za-z0-9_]{3,16}$/.test(name)?'A name has 3 to 16 letters, digits or _ .':pass.length<8?'A password has 8 characters or more.':'';
+  if(ON.err)return onRefresh();
+  ON.busy=true;onRefresh();
+  try{
+    const r=await fetch(NET_URL+'/api/'+(kind==='signup'?'signup':'login'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,pass})}),j=await r.json();
+    if(!r.ok||!j.token)ON.err=String(j.error||'That did not work. Try again.');
+    else{ON.token=j.token;ON.name=j.name;ON.held=false;ON.view='';onStore();onConnect();}
+  }catch(e){ON.err='The server cannot be reached. Check your connection.';}
+  ON.busy=false;onRefresh();
+}
+const onLabel=()=>!ON.token?'Sign in':ON.wait?'Waiting…':`Friends<small>${ON.up?ON.friends.filter(f=>f.st==='friend'&&f.on).length+' online':'connecting'}</small>`;
+function openOnline(keep){
+  const old={};if(keep)sheetEl.querySelectorAll('[data-in]').forEach(i=>{old[i.dataset.in]={v:i.value,f:document.activeElement===i};});
+  const err=ON.err?`<p class="onerr" role="alert">${esc(ON.err)}</p>`:'';
+  let h='<h2>Online</h2>';
+  if(!ON.token){
+    h+=`<p>Play your friends over the internet. Pick a name and a password. No e-mail is asked, so a lost password cannot be recovered.</p><input class="dname" data-in="oname" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Name" aria-label="Name"><input class="dname" type="password" data-in="opass" maxlength="72" autocomplete="current-password" placeholder="Password" aria-label="Password">${err}<div class="two"><button class="btn" data-act="osign" data-v="login"${ON.busy?' disabled':''}>Sign in</button><button class="btn ghost" data-act="osign" data-v="signup"${ON.busy?' disabled':''}>New account</button></div>`;
+  }else if(ON.view==='del'){
+    h+=`<p>This removes the account <b>${esc(ON.name)}</b>, its friends and its record for good. Your cards stay on this device.</p><input class="dname" type="password" data-in="odelpass" maxlength="72" autocomplete="current-password" placeholder="Password" aria-label="Password">${err}<div class="two"><button class="btn" data-act="odel">Delete for good</button><button class="btn ghost" data-act="oview" data-v="">Keep it</button></div>`;
+  }else{
+    const me=ON.me||{wins:0,losses:0},fr=ON.friends,crew=FACTIONS[T.sel].name,dk=chosenDeck(T.sel);
+    h+=`<p class="onme"><b>${esc(ON.name)}</b> · ${me.wins} won · ${me.losses} lost${ON.held?'':ON.up?'':' · connecting…'}</p>`;
+    if(ON.held)h+=`<p>This account is open on another device.</p><button class="btn" data-act="ohere">Use it here</button>`;
+    else{
+      if(ON.wait)h+=`<div class="onwait"><p>Waiting for <b>${esc(ON.wait)}</b> to answer…</p><button class="chip" data-act="ocancel">Cancel</button></div>`;
+      h+=`<div class="onadd"><input class="dname" data-in="oadd" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A friend’s name" aria-label="A friend’s name"><button class="chip on" data-act="oadd">Add</button></div>${err}<div class="onlist">`;
+      if(!fr.length)h+='<p class="onempty">No friends yet. Ask a friend for their name and add it here.</p>';
+      for(const f of fr){
+        const n=esc(f.name);
+        if(ON.rm===f.name)h+=`<div class="onrow"><span class="onname">Remove ${n}?</span><button class="chip on" data-act="ormyes" data-v="${n}">Remove</button><button class="chip" data-act="orm" data-v="">Keep</button></div>`;
+        else if(f.st==='in')h+=`<div class="onrow"><span class="onname"><b>${n}</b><small>asks to be your friend</small></span><button class="chip on" data-act="oyes" data-v="${n}">Accept</button><button class="chip" data-act="ono" data-v="${n}">No</button></div>`;
+        else if(f.st==='out')h+=`<div class="onrow"><span class="onname"><b>${n}</b><small>has not answered yet</small></span><button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
+        else h+=`<div class="onrow"><span class="ondot${f.on?f.busy?' busy':' on':''}"></span><span class="onname"><b>${n}</b><small>${f.on?f.busy?'in a duel':'online':'offline'} · ${f.wins} won, ${f.losses} lost</small></span>${f.on&&!f.busy&&!ON.wait&&ON.up?`<button class="chip on" data-act="ochal" data-v="${n}">Challenge</button>`:''}<button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
+      }
+      h+=`</div><p class="onnote">You play <b>${crew}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}. Change it on the main screen.</p>`;
+    }
+    h+=`<div class="links"><button data-act="oout">Sign out</button><button data-act="oview" data-v="del">Delete account</button></div>`;
+  }
+  openSheet(h);sheetEl.dataset.sc='online';
+  for(const k in old){const i=sheetEl.querySelector(`[data-in="${k}"]`);if(i){i.value=old[k].v;if(old[k].f){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}}}
+}
+function onRefresh(){
+  if(!titleEl.hidden&&T.mode==='online'){const b=titleEl.querySelector('[data-act="start"]');if(b)b.innerHTML=onLabel();}
+  if(!G&&!sheetEl.hidden&&sheetEl.dataset.sc==='online')openOnline(true);
+}
+const invEl=document.createElement('div');invEl.id='invite';invEl.hidden=true;app.appendChild(invEl);
+function onInviteDraw(){
+  const v=ON.invite;
+  if(!v){invEl.hidden=true;invEl.innerHTML='';return;}
+  const dk=chosenDeck(T.sel);
+  invEl.innerHTML=`<div class="invcard" role="alertdialog" aria-label="Challenge"><p class="invwho"><b>${esc(v.from)}</b> challenges you</p><p class="onnote">You play <b>${FACTIONS[T.sel].name}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}.</p><div class="two"><button class="btn" data-act="iyes">Accept</button><button class="btn ghost" data-act="ino">Not now</button></div></div>`;
+  invEl.hidden=false;
+}
+addEventListener('input',e=>{if(ON.err&&e.target.dataset&&/^o(name|pass|add|delpass)$/.test(e.target.dataset.in||'')){ON.err='';const p=sheetEl.querySelector('.onerr');if(p)p.remove();}});
+addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset)return;const k=e.target.dataset.in;if(k==='opass')onSign('login');else if(k==='oadd')onAct('oadd',e.target);else if(k==='odelpass')onAct('odel',e.target);});
+try{ON.avail=!!localStorage.getItem('sealfall.online.ok');}catch(e){}
+fetch(NET_URL+'/api/health').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ok)return;try{localStorage.setItem('sealfall.online.ok','1');}catch(e){}if(!ON.avail){ON.avail=true;if(!titleEl.hidden&&!T.busy)renderTitle();}}).catch(()=>{});
+if(ON.token)setTimeout(onConnect,400);
+
+/* ===================== web app on a phone: offline cache and the iPhone install hint ===================== */
+const SHELL=/SealfallApp\//.test(navigator.userAgent);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!SHELL&&location.hostname!=='appassets.androidplatform.net')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+const iosEl=document.createElement('div');iosEl.id='ioshint';iosEl.hidden=true;app.appendChild(iosEl);
+function iosHint(){
+  let seen=false;try{seen=!!localStorage.getItem('sealfall.ioshint.v1');}catch(e){}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(seen||SHELL||!ios||navigator.standalone||matchMedia('(display-mode: standalone)').matches||titleEl.hidden)return;
+  iosEl.innerHTML='<div class="invcard" role="note"><p class="invwho">Put Sealfall on your home screen</p><p class="onnote">In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. It then opens full screen like an app.</p><button class="btn ghost" data-act="ioshide">Got it</button></div>';
+  iosEl.hidden=false;
+}
+setTimeout(iosHint,1500);
 
 /* ===================== sound: synthesised effects and one music loop ===================== */
 let SND={music:true,sfx:true};
@@ -2007,7 +2229,7 @@ function banner(t,sub,ms){
   ms=ms||1250;const d=document.createElement('div');d.className='banner';d.innerHTML=t+(sub?`<small>${sub}</small>`:'');
   if(RM.matches)d.style.animation='none';else d.style.animationDuration=ms+'ms';
   fx.appendChild(d);setTimeout(()=>d.remove(),ms+60);
-  return new Promise(r=>setTimeout(r,ms*.82));
+  const g=GEN;return new Promise(r=>setTimeout(()=>{if(g===GEN)r();},ms*.82));
 }
 async function leaveTitle(){
   if(titleEl.hidden)return;
@@ -2249,11 +2471,12 @@ function showTitle(){
   T.step=0;T.picks=[];board.innerHTML='';board.classList.remove('fight');music.duck(false);
   titleEl.classList.remove('out');titleEl.classList.add('fresh');setTimeout(()=>titleEl.classList.remove('fresh'),700);
   titleEl.hidden=false;renderTitle();
+  if(ON.pending){const m=ON.pending;ON.pending=null;setTimeout(()=>onMatch(m),300);}
 }
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
   let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
-  h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
+  h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div>`;
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
@@ -2262,7 +2485,7 @@ function renderTitle(){
   const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
   if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
   h+='</div>';
-  h+=`<div class="col"><div class="two"><button class="btn" data-act="start">${T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button>${T.mode==='pvp'?'':`<button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of 18</small></button>`}</div>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div></div>`;
+  h+=`<div class="col"><div class="two"><button class="btn" data-act="start">${T.mode==='online'?onLabel():T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button>${T.mode!=='ai'?'':`<button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of 18</small></button>`}</div>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div></div>`;
   titleEl.innerHTML=h;
   if(T.shown&&T.shown!==T.sel&&!still()){
     const d=app.clientWidth*.03,on=titleEl.querySelector('.pick.on'),off=titleEl.querySelector(`.pick[data-v="${T.shown}"]`);
@@ -2272,6 +2495,7 @@ function renderTitle(){
   T.shown=T.sel;
 }
 function titleNext(){
+  if(T.mode==='online')return openOnline();
   if(T.mode!=='pvp'&&!crewOpen(T.sel))return toast('Win this crew in the campaign first.');
   const pick={f:T.sel,l:chosenDeck(T.sel)};
   if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
@@ -2280,6 +2504,7 @@ function titleNext(){
 async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy)return;T.busy=true;
   try{
+    if(ON.wait){onSend({t:'cancel'});ON.wait=null;}
     if(!pvp&&!GUIDE.level)await askLevel();
     newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(camp!=null)G.camp=camp;await leaveTitle();
   }finally{T.busy=false;}
