@@ -212,7 +212,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--paper)}
 .picks{display:flex;justify-content:center;gap:1.3cqw;align-items:flex-end}
 .pick{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2cqw;transition:transform .22s cubic-bezier(.3,0,.2,1),opacity .22s;opacity:.55}
-.pick .card{--w:min(14.2cqw,12.4cqh)}
+.pick .card{--w:min(calc(88cqw/var(--n,4) - 1.4cqw),16.5cqh)}
 .pick.on{transform:translateY(-3cqw);opacity:1}
 .pick.on .card{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.42) var(--pop),0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(70,48,24,0.32)}
 .pick span{font:700 3.9cqw/1 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
@@ -488,9 +488,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card:has(.gem.g3)::after{filter:sepia(1) saturate(3) hue-rotate(-40deg)}
 @media (prefers-reduced-motion:reduce){.gem.g3{animation:none}}
 /* craft:end */
-.pick span{font-size:3cqw;letter-spacing:.04em}
+.pick span{font-size:min(3.9cqw,calc(15cqw/var(--n,4)*1.05));letter-spacing:.04em}
 .pick.shut .card{filter:grayscale(.9) opacity(.6)}
-.blurb em{display:block;font-style:normal;font-weight:700;color:var(--bad)}
+.blurb em{display:block;font-style:normal;font-weight:600;font-size:3.3cqw;color:var(--muted)}
 .two{display:flex;gap:2.4cqw;justify-content:center;width:88cqw;max-width:88cqw}
 .two .btn{flex:1 1 0;min-width:0;width:auto;padding:0 2cqw;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
 .two .btn small{font:600 2.9cqw/1 var(--num);letter-spacing:.12em;color:var(--muted)}
@@ -1687,7 +1687,7 @@ function openRules(){
 <li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
 <li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('ambush').replace('<svg','<svg width="14" height="14"')} Ambush (costs 0, can be played while the rival attacks), ${icon('volt').replace('<svg','<svg width="14" height="14"')} Volt, ${icon('armor').replace('<svg','<svg width="14" height="14"')} Armored.</li>
-<li><b>Campaign.</b> Beat each crew three times in order. Every win gives boosters and cards, and the last two chapters give you the Storm Aerie and Stone Hold crews.</li>
+<li><b>Campaign.</b> Beat each crew three times in order. Every win gives boosters and cards, and and two more crews join you as you level up: Storm Aerie at level 3 and Stone Hold at level 5.</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
 <li><b>Crew skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
 <li><b>Collection.</b> You begin with the four starter decks and 3 boosters. Duels against the computer give experience, each new level gives a booster of 5 cards, and some cards come with alternate art. Title screen > Collection.</li>
@@ -1701,7 +1701,7 @@ async function gameOver(){
   await sleep(700);
   music.duck(true);if(G.pvp||G.winner===0)sfx.win();else sfx.lose();
   let xp='';
-  if(!G.pvp){const g=G.winner===0?60:30,up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`;}
+  if(!G.pvp){const g=G.winner===0?60:30,up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New crew: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
   let camp='';const wasCamp=G.camp!=null;
   if(wasCamp&&G.winner===0&&G.camp===CAMP.n)camp=`<p class="campwin">${campReward(G.camp)}</p>`;
   else if(wasCamp&&G.winner!==0)camp='<p class="campwin">The campaign stage is still open: try again.</p>';
@@ -1934,13 +1934,14 @@ const rar=c=>{if(c.type==='champ')return 3;const v=rarScore(c);return v>=10.6?3:
 const xpNeed=l=>60+40*l;
 let COLL=null;
 const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Champion'];
-const crewOpen=f=>STARTERS.includes(f)||DECKS[f].every(([c,n])=>(COLL.own[c]||0)>=n);
+const UNLOCK={storm:3,stone:5},NEWCREW=[];
+const crewOpen=f=>!UNLOCK[f]||COLL.lvl>=UNLOCK[f];
+function grantDeck(f){for(const [c,n] of DECKS[f])COLL.own[c]=Math.max(COLL.own[c]||0,n);}
 let CAMP={n:0};
 try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(18,c.n|0)};}catch(e){}
 function stageInfo(i){
   const f=CHAPTERS[i/3|0],t=i%3,cards={};
-  if(!STARTERS.includes(f)){const flat=DECKS[f].flatMap(([c,n])=>Array(n).fill(c)).sort((a,b)=>CARDS[a].cost-CARDS[b].cost);for(const c of flat.slice(t*10,t*10+10))cards[c]=(cards[c]||0)+1;}
-  else if(t===2)for(const c of POOL(f).filter(x=>x.type==='ally').slice(-2))cards[c.id]=1;
+  if(t===2)for(const c of POOL(f).filter(x=>x.type==='ally').slice(-2))cards[c.id]=1;
   else cards[POOL(f).filter(x=>x.type==='ally'&&x.cost>=3+t)[0].id]=1;
   const n=Object.values(cards).reduce((a,b)=>a+b,0);
   return {f,t,cards,n,packs:t===2?2:1,name:`${FACTIONS[f].short} ${STAGES[t]}`,rule:t===0?'The rival starts with 4 seals.':t===2?'The rival starts with 6 seals.':'An even duel.'};
@@ -1949,13 +1950,13 @@ function campReward(i){
   const st=stageInfo(i);COLL.packs+=st.packs;
   for(const c in st.cards)COLL.own[c]=Math.min(MAXCOPY,(COLL.own[c]||0)+st.cards[c]);
   CAMP.n=i+1;storeColl();try{localStorage.setItem('sealfall.camp.v1',JSON.stringify(CAMP));}catch(e){}
-  return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.`+(st.t===2&&!STARTERS.includes(st.f)?` ${FACTIONS[st.f].name} joins you: choose its Champion on the first screen.`:'');
+  return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.`;
 }
 async function openCamp(){
-  let h='<h2>Campaign</h2><p>Beat each crew three times, in order. Every win gives boosters and cards; the last two chapters give you two new crews.</p><div class="camp">';
+  let h='<h2>Campaign</h2><p>Beat each crew three times, in order. Every win gives boosters and cards. The last two chapters open with their crews, at level 3 and level 5.</p><div class="camp">';
   CHAPTERS.forEach((f,k)=>{h+=`<div class="chap f-${f}${CAMP.n>=k*3+3?' done':CAMP.n<k*3?' shut':''}"><b>${FACTIONS[f].name}</b><span>${STAGES.map((x,t)=>`<i class="${CAMP.n>k*3+t?'ok':CAMP.n===k*3+t?'now':''}">${t+1}</i>`).join('')}</span></div>`;});
   h+='</div>';
-  if(CAMP.n<18){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small>${st.rule} You play ${FACTIONS[T.sel].name}${crewOpen(T.sel)?'':' (not yours yet: choose another crew first)'}.</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.</small></div><button class="btn" data-m="go"${crewOpen(T.sel)?'':' disabled'}>Fight</button>`;}
+  if(CAMP.n<18){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small>${crewOpen(st.f)?st.rule+' You play '+FACTIONS[T.sel].name+'.':'This chapter opens at level '+UNLOCK[st.f]+'. Win duels to level up.'}</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.</small></div><button class="btn" data-m="go"${crewOpen(st.f)?'':' disabled'}>Fight</button>`;}
   else h+='<div class="stage"><b>Campaign complete</b><small>Every crew is yours. Duels still give experience and boosters.</small></div>';
   h+='<button class="btn ghost" data-m="x">Close</button>';
   const r=await modal(`<div class="sheet">${h}</div>`);
@@ -1967,6 +1968,7 @@ function campTweak(){
   if(t===2&&r.deck.length)r.seals.push(r.deck.pop());
   render();
 }
+function syncCrews(){for(const f in UNLOCK)if(crewOpen(f))grantDeck(f);}
 function freshColl(){
   const own={};
   for(const f of STARTERS)for(const [c,n] of DECKS[f])own[c]=n;
@@ -1985,14 +1987,15 @@ try{
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
+syncCrews();
 function storeColl(){try{localStorage.setItem('sealfall.coll.v1',JSON.stringify(COLL));}catch(e){}}
 function addXP(n){
   COLL.xp+=n;let up=0;
-  while(COLL.xp>=xpNeed(COLL.lvl)){COLL.xp-=xpNeed(COLL.lvl);COLL.lvl++;COLL.packs++;up++;}
+  while(COLL.xp>=xpNeed(COLL.lvl)){COLL.xp-=xpNeed(COLL.lvl);COLL.lvl++;COLL.packs++;up++;for(const f in UNLOCK)if(COLL.lvl===UNLOCK[f]){grantDeck(f);NEWCREW.push(f);}}
   storeColl();return up;
 }
 function rollPack(){
-  const pool=Object.values(CARDS).filter(c=>c.type!=='champ'),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const pool=Object.values(CARDS).filter(c=>c.type!=='champ'&&crewOpen(c.faction)),pick=a=>a[Math.floor(Math.random()*a.length)];
   const tier=w=>{let x=Math.random()*100;for(let r=0;r<4;r++){x-=w[r];if(x<0)return r;}return 0;};
   const champs=Object.keys(FACTIONS).map(f=>FACTIONS[f].champ).filter(c=>art.hasAlt(c)&&!COLL.alt[c]);
   const out=[];
@@ -2048,7 +2051,7 @@ function openCollection(){
   let h=`<h2>Collection</h2><div class="lvl"><b>Level ${COLL.lvl}</b><span><i style="width:${Math.round(100*COLL.xp/need)}%"></i></span><small>${COLL.xp} of ${need} experience to the next booster</small></div>`;
   h+=COLL.packs?(G?`<p>${COLL.packs} booster${COLL.packs>1?'s':''} to open after this duel.</p>`:`<div class="col"><button class="btn" data-act="openpack">Open a booster (${COLL.packs})</button></div>`):'<p>No boosters now. Every duel against the computer gives experience (a win gives twice as much), and every new level gives a booster.</p>';
   h+=`<p>${have} of ${all.length} cards found (${all.reduce((n,c)=>n+(COLL.own[c.id]||0),0)} of ${all.length*MAXCOPY} copies), ${alts} with alternate art. A booster holds 5 cards, one of them Rare or better, and sometimes a card with alternate art. Your decks use the cards you own. Tap a card to read it${alts?' or to change its art':''}.</p>`;
-  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}</h3>`+[CARDS[FACTIONS[f].champ],...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
+  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}${crewOpen(f)?'':' · opens at level '+UNLOCK[f]}</h3>`+[CARDS[FACTIONS[f].champ],...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
   openSheet(h);
 }
 /* living cards: the big card leans toward the finger and springs back */
@@ -2061,7 +2064,7 @@ const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||n
 function openDecks(){
   ED.deck=null;
   let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Champion.</p>`;
-  for(const f in FACTIONS){
+  for(const f of Object.keys(FACTIONS).filter(crewOpen)){
     const who=CARDS[FACTIONS[f].champ].name;
     h+=`<div class="col f-${f}"><h3 class="dh">${FACTIONS[f].name}</h3>`;
     for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
@@ -2100,9 +2103,11 @@ function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
   let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break all five seals</p></div>`;
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
-  h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks">`;
-  for(const f in FACTIONS)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
-  h+=`</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${FACTIONS[T.sel].name}</b>${FACTIONS[T.sel].blurb}${crewOpen(T.sel)?'':' <em>Win this crew in the campaign.</em>'}</p>`;
+  const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
+  if(!crewOpen(T.sel))T.sel=open[0];
+  h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
+  for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
+  h+=`</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${FACTIONS[T.sel].name}</b>${FACTIONS[T.sel].blurb}${soon?` <em>Level ${UNLOCK[soon]} brings a new crew: ${FACTIONS[soon].name}.</em>`:''}</p>`;
   const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
   if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
   h+='</div>';
@@ -2119,7 +2124,7 @@ function titleNext(){
   if(T.mode!=='pvp'&&!crewOpen(T.sel))return toast('Win this crew in the campaign first.');
   const pick={f:T.sel,l:chosenDeck(T.sel)};
   if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
-  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel);startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false,pick.l);}
+  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false,pick.l);}
 }
 async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy)return;T.busy=true;
