@@ -579,7 +579,7 @@ def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'tu
 // Verdant Circle
 def('g_mite','grove','ally','Nib','Moss Scout',1,2,2,{kw:['grow']});
 def('g_sprout','grove','ally','Burr','Thorn Sprout',0,2,2,{kw:['ambush','guard']});
-def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,1,{kw:['guard']});
+def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,2,{kw:['guard']});
 def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{kw:['grow'],onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
 def('g_boar','grove','ally','Dorn','Stonehide',3,5,2,{kw:['grow']});
 def('g_stag','grove','ally','Elowen','Lanternhorn',4,5,1,{onPlay:{k:'heal',max:3},tx:[['On Play','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
@@ -638,7 +638,7 @@ def('s_owl','storm','ally','Hoot','Storm Owl',2,2,2,{kw:['guard']});
 def('s_hawk','storm','ally','Ren','Hawk Rider',3,4,1,{kw:['volt','dash']});
 def('s_ram','storm','ally','Kumo','Cloud Ram',3,5,1);
 def('s_chanter','storm','ally','Liss','Wind Chanter',3,3,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
-def('s_griffin','storm','ally','Aquil','Storm Eagle',4,6,1,{kw:['volt']});
+def('s_griffin','storm','ally','Aquil','Storm Eagle',4,5,1,{kw:['volt']});
 def('s_roc','storm','ally','Tarn','Thunder Roc',5,7,0,{kw:['dash'],onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
 def('s_djinn','storm','ally','Halo','Storm Djinn',6,7,1,{kw:['volt','stalk']});
 def('s_wyrm','storm','ally','Voltara','the Tempest',8,9,0,{kw:['cleave','volt']});
