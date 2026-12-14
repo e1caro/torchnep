@@ -82,6 +82,21 @@ program: `deploy.py --update` (restarts only the Sealfall container, Caddy is no
   `https://e1caro.github.io/torchnep/sealfall/` (it can be added to the home screen).
 - **As an Android app:** see `../android-sealfall` (the APK is built by `.github/workflows/android-sealfall.yml`).
 
+## On a PC
+
+`sealfall-pc/Sealfall.pyw` opens the game in its own window with a layout made for a monitor: a wide playmat
+(seals, Champion, five places, aether, deck and trash in one row per player), the rival's hand as card backs,
+a large copy of the card under the mouse, the start screen in two halves, wide backdrops
+(`ui/title_wide.jpg`, `ui/table_wide.jpg`) and keys (`1`-`9`, `Space`, `Esc`, `F11`, right click).
+The page shows this layout when the program names itself (`SealfallPC/1`) or with `?pc` in the address, and only
+while the window is wider than 1.3 to 1. Details in `sealfall-pc/README.md`.
+
+## Deck and trash
+
+Next to each aether box there is a stack for the deck and a pile for the trash (defeated allies, played rites,
+cards thrown away), with the newest card face up. A tap on either player's trash opens the list of its cards,
+newest first; a tap on a card reads it.
+
 ## Motion
 
 Every screen has a slow moving background, all of it CSS (transform and opacity only): on the start page the compass

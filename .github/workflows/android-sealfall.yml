@@ -55,7 +55,8 @@ jobs:
         run: |
           mkdir -p android-sealfall/app/src/main/assets/www
           # art/motion (the moving card pictures) stays out of the app: it is large and the app loads it from the web page
-          rsync -a --delete --exclude tools --exclude README.md --exclude ART_PROMPTS.md --exclude art/motion \
+          # audio/*.ogg is the music for programs that cannot play AAC (the PC program); Android plays the .m4a files
+          rsync -a --delete --exclude tools --exclude README.md --exclude ART_PROMPTS.md --exclude art/motion --exclude '*.ogg' --exclude '*_wide.jpg' \
             sealfall/ android-sealfall/app/src/main/assets/www/
 
       - name: Pack the web app for installed apps to update themselves

@@ -5,6 +5,8 @@
  "ui_stone": 1,
  "ui_storm": 1,
  "ui_table": 1,
+ "ui_table_wide": 2,
  "ui_tide": 1,
- "ui_title": 1
+ "ui_title": 1,
+ "ui_title_wide": 1
 }

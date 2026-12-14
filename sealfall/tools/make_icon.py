@@ -8,6 +8,7 @@ Writes:
     sealfall/icons/apple-touch-icon.png, icon-maskable-512.png           logo on ivory (these two cannot be clear)
     android-sealfall/app/src/main/res/mipmap-*/ic_launcher*.png           logo on a clear background
     android-sealfall/app/src/main/res/drawable-nodpi/ic_launcher_*.png    ivory back, logo, one-colour logo
+    sealfall-pc/sealfall_v1.ico                                           the PC program's icon, 16 to 256 px
     sealfall/tools/icon-check.png                                         the logo on light and dark, to look at
 
 usage:
@@ -148,6 +149,11 @@ def main():
     Image.new("RGB", (432, 432), IVORY).save(res / "drawable-nodpi" / "ic_launcher_background.png")
     draw(432, 0.56).save(res / "drawable-nodpi" / "ic_launcher_foreground.png")
     draw(432, 0.56, mono=True).save(res / "drawable-nodpi" / "ic_launcher_monochrome.png")
+
+    pc = root / "sealfall-pc"
+    if pc.is_dir():
+        sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+        draw(256, 0.96).save(pc / "sealfall_v1.ico", sizes=[(s, s) for s in sizes], append_images=[draw(s, 0.96) for s in sizes[:-1]])
 
     sheet = Image.new("RGB", (900, 520), (255, 255, 255))
     ImageDraw.Draw(sheet).rectangle((450, 0, 900, 520), fill=NIGHT)
