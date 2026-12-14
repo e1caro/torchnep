@@ -82,6 +82,22 @@ program: `deploy.py --update` (restarts only the Sealfall container, Caddy is no
   `https://e1caro.github.io/torchnep/sealfall/` (it can be added to the home screen).
 - **As an Android app:** see `../android-sealfall` (the APK is built by `.github/workflows/android-sealfall.yml`).
 
+## Motion
+
+Every screen has a slow moving background, all of it CSS (transform and opacity only): on the start page the compass
+behind the seal turns one full circle and settles, then keeps turning slowly, the sky drifts and paper lanterns rise;
+on the table two seal rings turn in opposite directions under the cards, a band of light crosses and dust floats up;
+every sheet, the card reader and the booster screen carry a turning ring. With "reduce motion" set on the phone all
+of it stands still. The start page cannot be scrolled: its content is scaled down to fit when the screen is short.
+
+**Living card art.** In the card reader the picture of a card plays a short silent loop when one exists in
+`art/motion/NAME.mp4` (listed in `art/motion/list.json`). The clips are made on the PC with Kinema
+(`python tools/card_motion.py`, about 2 minutes per picture): the picture is the first frame, the model adds very
+small motion, and the clip is played forward and backward so the loop has no jump. A card without a clip, a phone
+that is offline or one with "reduce motion" shows the still picture with the slow drift it always had. The clips are
+not packed in the Android app or in `web.zip`; the app loads them from the web page
+(`https://e1caro.github.io/torchnep/sealfall/art/motion/`).
+
 ## Card art
 
 Every card is drawn by code (`art` in `index.html`), which is a placeholder quality. Real illustrations replace the

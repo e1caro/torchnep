@@ -228,7 +228,7 @@ try:
             click(pg, '#modal [data-m]')
             wait(pg, lambda s: s["title"] and not s["g"])
 
-        def new_duel():
+        def new_duel(stop_at=0):
             for pg in pages:
                 pg.evaluate("()=>{closeSheet();T.mode='online';renderTitle();}")
             click(A, '[data-act="start"]')
@@ -240,6 +240,8 @@ try:
             wait(B, lambda s: s["net"])
             for pg in pages:
                 pg.evaluate(BOT, True)
+                if stop_at:
+                    pg.evaluate("n=>{const t=setInterval(()=>{if(!G||G.over||G.n>=n){clearInterval(t);clearInterval(window.__bot);FAST=false;if(G)render();}},15);}", stop_at)
 
         step(5, "giving up")
         new_duel()
@@ -258,7 +260,7 @@ try:
         check("the one who gave up is back on the main screen", s["title"] and not s["net"])
 
         step(6, "away rule")
-        new_duel()
+        new_duel(3)
         wait(A, lambda s: s["turns"] >= 3, 60)
         B.evaluate("()=>{clearInterval(window.__bot);ON.held=true;ON.ws.close();}")
         A.evaluate("()=>{clearInterval(window.__bot);FAST=false;render();}")
@@ -315,7 +317,7 @@ try:
             wait(pg, lambda s: s["title"] and not s["g"])
 
         step(9, "frozen phone and late move")
-        new_duel()
+        new_duel(2)
         wait(A, lambda s: s["turns"] >= 2, 60)
         for pg in pages:
             pg.evaluate("()=>{clearInterval(window.__bot);FAST=false;render();}")
