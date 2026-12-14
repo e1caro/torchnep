@@ -272,6 +272,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .screen .col{display:flex;flex-direction:column;gap:3cqw;align-items:center;width:100%}
 .screen .btn{min-width:62cqw;min-height:12.5cqw;font-size:4.6cqw}
 .links{display:flex;gap:6cqw;margin-top:1cqw}
+.pcget{font-size:3.3cqw;color:var(--ink);background:rgba(247,239,220,.9);border-radius:1cqw;padding:1cqw 2cqw;margin-top:1cqw}
 .links button{background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:3.8cqw;padding:1.5cqw 0}
 /* ---------- motion ---------- */
 .board::after{content:'';position:absolute;inset:0;background:rgba(247,239,220,0.66);opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}
@@ -1982,6 +1983,8 @@ function motionAttach(root=inspEl,S=MV){
 }
 const PC=/SealfallPC\//.test(navigator.userAgent)||/[?&]pc(=|&|$)/.test(location.search);
 const PCD={el:null,name:'',ref:''};
+const PCZIP='https://github.com/e1caro/torchnep/releases/download/sealfall-pc-1/Sealfall-PC.zip';
+const DESK=!PC&&!/Android|iPhone|iPad|iPod|SealfallApp/.test(navigator.userAgent)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 function pcHide(){const d=document.getElementById('pcdock');if(d)d.classList.remove('on');PCD.ref='';}
 function pcShow(ref,force){
   const d=document.getElementById('pccard');if(!d||!ref||(!force&&ref===PCD.ref))return;
@@ -2710,7 +2713,7 @@ function renderTitle(){
   const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
   if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
   h+='</div>';
-  h+=`<div class="col"><div class="two"><button class="btn" data-act="start">${T.mode==='online'?onLabel():T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button>${T.mode!=='ai'?'':`<button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of 18</small></button>`}</div>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div></div>`;
+  h+=`<div class="col"><div class="two"><button class="btn" data-act="start">${T.mode==='online'?onLabel():T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button>${T.mode!=='ai'?'':`<button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of 18</small></button>`}</div>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC: download (191 MB)</a>`:''}</div>`;
   titleEl.querySelector('.tfit').innerHTML=h;fitTitle();
   if(T.shown&&T.shown!==T.sel&&!still()){
     const d=app.clientWidth*.03,on=titleEl.querySelector('.pick.on'),off=titleEl.querySelector(`.pick[data-v="${T.shown}"]`);

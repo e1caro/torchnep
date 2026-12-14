@@ -88,6 +88,8 @@ program: `deploy.py --update` (restarts only the Sealfall container, Caddy is no
 (seals, Champion, five places, aether, deck and trash in one row per player), the rival's hand as card backs,
 a large copy of the card under the mouse, the start screen in two halves, wide backdrops
 (`ui/title_wide.jpg`, `ui/table_wide.jpg`) and keys (`1`-`9`, `Space`, `Esc`, `F11`, right click).
+Download for others: `Sealfall-PC.zip` in the release `sealfall-pc-1` (made with `sealfall-pc/build_windows.py`); the start
+screen links to it when the game is opened in a desktop browser.
 The page shows this layout when the program names itself (`SealfallPC/1`) or with `?pc` in the address, and only
 while the window is wider than 1.3 to 1. Details in `sealfall-pc/README.md`.
 
