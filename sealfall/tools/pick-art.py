@@ -10,6 +10,8 @@ usage:
     python tools/pick-art.py STILLS_FOLDER                 copy the chosen pictures
     python tools/pick-art.py STILLS_FOLDER c_fox=2 t_levi=3   choose other tries first, then copy
     python tools/pick-art.py STILLS_FOLDER c_fox_alt=3        choose the try used as alternate art
+    python tools/pick-art.py STILLS_FOLDER --alt-from FOLDER  alternate art from another folder of pictures
+                                                              (a second style) for the cards found there
     python tools/pick-art.py --help
 """
 import argparse
@@ -37,6 +39,7 @@ def main(argv=None):
     ap.add_argument("stills")
     ap.add_argument("choices", nargs="*")
     ap.add_argument("--quality", type=int, default=88)
+    ap.add_argument("--alt-from")
     a = ap.parse_args(argv)
 
     stills = Path(a.stills)
@@ -45,6 +48,12 @@ def main(argv=None):
         m = re.fullmatch(r"(\w+)_s(\d+)", file.stem)
         if m:
             found.setdefault(m.group(1), {})[int(m.group(2))] = file
+    other = {}
+    if a.alt_from:
+        for file in sorted(Path(a.alt_from).glob("*_s*.png")):
+            m = re.fullmatch(r"(\w+)_s(\d+)", file.stem)
+            if m:
+                other.setdefault(m.group(1), file)
     picks = json.loads(PICKS.read_text(encoding="utf-8")) if PICKS.exists() else {}
     for choice in a.choices:
         card, seed = choice.split("=")
@@ -62,7 +71,12 @@ def main(argv=None):
         img.save(ART / f"{card}.jpg", quality=a.quality, optimize=True, progressive=True)
         chosen.append((card, seed, img))
         others = [n for n in sorted(found[card]) if n != seed]
-        if others:
+        if card in other and not isinstance(picks.get(card + "_alt"), int):
+            picks[card + "_alt"] = "other style"
+            img = fit(Image.open(other[card]).convert("RGB"))
+            img.save(ART / f"{card}_alt.jpg", quality=a.quality - 4, optimize=True, progressive=True)
+            chosen.append((card + "_alt", "F", img))
+        elif others:
             alt = picks.get(card + "_alt")
             if alt not in others:
                 alt = others[0]

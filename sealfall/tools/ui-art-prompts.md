@@ -9,23 +9,23 @@ then `python tools/pick-ui-art.py OUT` copies the chosen tries into `sealfall/ui
 
 ## Style block
 
-> Anime film background painting, hand-painted gouache with ink-wash shadows, visible brush texture, night scene,
-> deep ink-black and dark teal palette with vermilion red and gold leaf accents, soft moonlight, quiet and grand,
-> wide empty composition, scenery only, no people, no characters, no animals, no text, no letters, no symbols,
-> no border, no frame, no logo, no watermark.
+> Beautiful detailed anime background illustration, storybook fantasy, elegant fine black ink line art with delicate
+> hatching, soft watercolour colouring in warm colour, light and airy, warm paper tone, quiet and grand, scenery
+> only, no people, no characters, no animals, no text, no letters, no symbols, no border, no frame, no logo,
+> no watermark, no signature.
 
 ## Portrait
 
 | id | name | prompt |
 |---|---|---|
-| `ui_title` | Title screen | A lonely shrine tower on a sea cliff under a huge pale moon, a ring of plain vermilion paper charms floating in the air around the tower and glowing softly, one charm breaking into gold sparks that fall toward the dark sea, the tower and moon in the upper half of the picture, the lower third dark calm water and mist. |
-| `ui_table` | Duel table | Top-down view of an old black lacquer table surface filling the whole picture, fine gold inlay lines forming one large faint circle in the centre, worn wood grain, a few specks of gold dust, very dark, low contrast, even dim light, nothing lying on the table. |
+| `ui_title` | Title screen | A storybook town of crooked rooftops, small towers and chimneys seen from above at golden hour, drifting clouds and a few floating paper lanterns, wide open pale sky filling the upper half of the picture with nothing in it, soft cream, gold and dusty teal washes, the lower third fading into empty bare parchment paper, no sun, no moon. |
+| `ui_table` | Duel table | Top-down view of one plain sheet of aged parchment filling the whole picture, one large faint circle drawn in fine sepia ink in the centre with small ornamental leaf marks around it, soft stains and fibres of old paper, very pale, low contrast, even light, nothing lying on it. |
 
 ## Wide
 
 | id | name | prompt |
 |---|---|---|
-| `ui_cinder` | Cinder Vanguard | A forge city built into a volcano slope at night, rivers of glowing orange metal, tall chimneys, drifting embers, vermilion banners without marks, orange and crimson light against black rock. |
-| `ui_grove` | Verdant Circle | A ring of colossal ancient trees around a moonlit clearing, hanging lanterns of green fireflies, thick moss and roots, pale green mist, deep emerald light against black trunks. |
-| `ui_tide` | Glass Tide | A calm sea made of clear glass under the moon, frozen crystal waves, a thin glass lighthouse far away, pale blue and silver light, mirror reflections. |
-| `ui_dusk` | Umbral Court | A hollow palace hall with tall broken arches open to a violet night sky, rows of dim purple paper lanterns, long shadows, drifting ash, violet and black. |
+| `ui_cinder` | Cinder Vanguard | A forge city built into a volcano slope, rivers of glowing metal, tall chimneys, drifting embers, plain banners, washes of vermilion and warm orange. |
+| `ui_grove` | Verdant Circle | A ring of colossal ancient trees around a sunlit clearing, hanging lanterns, thick moss and roots, washes of moss green and gold. |
+| `ui_tide` | Glass Tide | A calm sea with waves like clear glass, a thin glass lighthouse far away on a rock, washes of sea blue and pale teal. |
+| `ui_dusk` | Umbral Court | A hollow palace hall with tall broken arches open to an evening sky, rows of dim paper lanterns, long shadows, washes of dusky violet and grey. |
