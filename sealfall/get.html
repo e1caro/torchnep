@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get Sealfall: Android, iPhone and PC</title>
+<meta name="description" content="Sealfall, a card duel game. Download it for Android, add it to an iPhone, or get the Windows program.">
+<meta name="theme-color" content="#efe4cb">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:400;font-display:swap;src:url(fonts/BarlowSemiCondensed-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/BarlowSemiCondensed-600.woff2) format('woff2')}
+@font-face{font-family:'Shippori Mincho B1';font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-800.woff2) format('woff2')}
+:root{--bg:#efe4cb;--ink:#2b2118;--paper:#f7efdc;--hot:#b8402a;--muted:#6b5c4a;
+  --title:'Shippori Mincho B1','Yu Mincho',Georgia,serif;--num:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow Semi Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 18px/1.45 var(--body);
+  background:linear-gradient(rgba(239,228,203,.2),rgba(239,228,203,.72) 46%,rgba(239,228,203,.9)),url(ui/title_wide.jpg) center top/cover fixed,var(--bg);
+  padding:max(28px,env(safe-area-inset-top)) 20px max(36px,env(safe-area-inset-bottom))}
+main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:28px}
+header{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+header img{width:104px;height:104px;animation:in .7s cubic-bezier(.2,.8,.3,1.15) backwards}
+h1{font:800 clamp(52px,11vw,92px)/.95 var(--title);margin:6px 0 0;text-shadow:0 0 24px var(--paper),0 0 8px var(--paper)}
+.tag{margin:6px 0 0;font:700 15px/1 var(--num);letter-spacing:.26em;text-transform:uppercase;color:var(--hot);background:rgba(247,239,220,.86);border-radius:99px;padding:9px 18px}
+.lead{margin:8px 0 0;max-width:34em;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%}
+.way{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:24px 22px 22px;
+  box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px rgba(43,33,24,.3),0 10px 26px rgba(70,48,24,.22);animation:in .6s cubic-bezier(.2,.8,.3,1.1) backwards}
+.way:nth-child(2){animation-delay:.07s}.way:nth-child(3){animation-delay:.14s}
+.way.mine{box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px rgba(43,33,24,.3),0 0 0 3px var(--hot),0 12px 30px rgba(70,48,24,.28)}
+.way .yours{display:none;position:absolute;top:-12px;left:20px;font:700 12px/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--hot);border-radius:99px;padding:6px 11px}
+.way.mine .yours{display:block}
+.way svg{width:34px;height:34px;color:var(--hot)}
+h2{font:800 30px/1.05 var(--title);margin:0}
+.way p{margin:0;color:var(--muted)}
+ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+ol b{font-weight:600}
+.btn{margin-top:auto;display:block;text-align:center;text-decoration:none;font:700 19px/1.1 var(--num);letter-spacing:.12em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(#c5492f,#a93722);border-radius:6px;padding:16px 14px;box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 3.5px rgba(255,235,210,.35);transition:transform .12s ease-out}
+.btn:active{transform:scale(.96)}
+.btn small{display:block;margin-top:5px;font:600 12px/1 var(--num);letter-spacing:.14em;opacity:.85}
+.alt{text-align:center;font-size:15px;color:var(--muted)}
+a{color:var(--hot)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+footer{text-align:center;font-size:15px;color:var(--muted);max-width:40em}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media (max-width:860px){.grid{grid-template-columns:1fr;max-width:460px}.way.mine{order:-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon.svg" alt="">
+    <h1>Sealfall</h1>
+    <p class="tag">Break five seals, then strike</p>
+    <p class="lead">A card duel game with six crews. Play the computer, a friend on the same screen, or a rival online. Pick your device.</p>
+  </header>
+  <div class="grid">
+    <section class="way" id="android">
+      <span class="yours">Your device</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+      <h2>Android</h2>
+      <p>The app, installed from a file.</p>
+      <ol>
+        <li>Download the file below on the phone.</li>
+        <li>Open it. If Android asks, <b>allow installs from this source</b>.</li>
+        <li>Later versions arrive by themselves when the app opens.</li>
+      </ol>
+      <a class="btn" id="apk" href="https://github.com/e1caro/torchnep/releases/download/sealfall-45/Sealfall-1.45.apk">Download the app<small id="apkv">Android file (APK), version 1.45</small></a>
+    </section>
+    <section class="way" id="ios">
+      <span class="yours">Your device</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M8 7l4-4 4 4"/><path d="M7 11H5.5v9.5h13V11H17"/></svg>
+      <h2>iPhone and iPad</h2>
+      <p>No store needed: the game becomes an icon on the home screen.</p>
+      <ol>
+        <li>Open the game below <b>in Safari</b>.</li>
+        <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+        <li>Start it from the new icon. It fills the screen and keeps your progress.</li>
+      </ol>
+      <a class="btn" href="./">Open the game<small>then add it to the home screen</small></a>
+    </section>
+    <section class="way" id="pc">
+      <span class="yours">Your device</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>
+      <h2>Windows PC</h2>
+      <p>A program with a wide table, large cards and keys.</p>
+      <ol>
+        <li>Download the zip below and unzip it.</li>
+        <li>Open the folder <b>Sealfall</b> and start <b>Sealfall.exe</b>.</li>
+        <li>If Windows says it protected your PC: <b>More info</b>, then <b>Run anyway</b>.</li>
+      </ol>
+      <a class="btn" href="https://github.com/e1caro/torchnep/releases/download/sealfall-pc-1/Sealfall-PC.zip">Download for Windows<small>zip, 191 MB, Windows 10 or 11</small></a>
+      <div class="alt">Or <a href="./?pc">play in the browser</a>, nothing to install.</div>
+    </section>
+  </div>
+  <footer>Each device keeps its own collection and saved duels. An online account carries your friends list to every device you sign in on.</footer>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent,id=/Android/.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Windows/.test(ua)?'pc':'';
+  if(id)document.getElementById(id).classList.add('mine');
+  fetch('https://api.github.com/repos/e1caro/torchnep/releases?per_page=100').then(function(r){return r.ok?r.json():[];}).then(function(list){
+    var best=45,pick=null;
+    list.forEach(function(rel){
+      var m=/^sealfall-(\d+)$/.exec(rel.tag_name||''),apk=m&&(rel.assets||[]).filter(function(a){return /\.apk$/.test(a.name);})[0];
+      if(apk&&+m[1]>best){best=+m[1];pick=apk;}
+    });
+    if(!pick)return;
+    document.getElementById('apk').href=pick.browser_download_url;
+    document.getElementById('apkv').textContent='Android file (APK), version '+pick.name.replace(/^Sealfall-|\.apk$/g,'');
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
