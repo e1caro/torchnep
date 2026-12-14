@@ -351,7 +351,7 @@ def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n
 def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['guard']});
 def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},burst:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.'],['Seal Burst','The top card of your deck becomes a new seal.']]});
 def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_turtle','tide','ally','Oro','Tidewall',4,4,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('t_turtle','tide','ally','Oro','Tidewall',4,5,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
 // Umbral Court
 def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
@@ -361,7 +361,7 @@ def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['stalk']});
 def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
 def('d_mourner','dusk','ally','Isolde','Veiled Mourner',3,3,1,{onPlay:{k:'hex',n:1},tx:[['On Play','The rival discards 1 card at random.']]});
 def('d_digger','dusk','ally','Crook','Bone Gardener',3,4,1,{onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
-def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,5,1,{kw:['stalk']});
+def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,6,1,{kw:['stalk']});
 def('d_bat','dusk','ally','Vex','Nightwing',5,6,1,{onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
 def('d_banshee','dusk','ally','Sorrow','the Wailing',6,7,1,{onPlay:{k:'hex',n:1},onDefeat:{k:'draw',n:1},tx:[['On Play','The rival discards 1 card at random.'],['Last Breath','When this ally is defeated, draw 1 card.']]});
 def('d_reaper','dusk','ally','Mordane','the Unburied',8,9,0,{kw:['cleave'],onDefeat:{k:'rebirth'},tx:[['Last Breath','When this ally is defeated, return it to your hand.']]});
@@ -742,6 +742,7 @@ function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&p.fac
 function drawN(p,n){let k=0;for(let i=0;i<n&&p.deck.length;i++){p.hand.push(p.deck.pop());k++;}return k;}
 function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u:p.champ};const u=p.field.find(x=>x.uid===uid);if(u)return{p,u};}return null;}
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
+const coverMax=(p,t)=>p.field.reduce((n,u)=>n+(u!==t&&!u.spent?card(u).cover||0:0),0);
 const canCover=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&card(u).cover>0;
 const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&hasKw(u,'guard')&&!hasKw(B.att,'stalk');
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
@@ -929,7 +930,7 @@ async function battle(ap,att,target){
     }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);}
   }else{
     sfx.block();floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);
-    if(onGuard&&t===target&&!att.isChamp&&ap.field.includes(att)){
+    if(onGuard&&t===target&&!att.isChamp&&ap.field.includes(att)&&A<pow(dp,t)){
       await sleep(450);log(`${card(t).name} strikes back.`);floatAt(att.uid,'Struck back','bad');sfx.hit(Dv);shake(Dv);await sleep(350);
       await defeated(ap,att);
     }
@@ -998,11 +999,9 @@ function aiBestAttack(p){
       if(need>0)continue;
       const lethalHit=t.isChamp&&o.seals.length<=(hasKw(a,'cleave')?2:1);
       if(!a.isChamp&&c.cover>=2&&t.isChamp&&!lethalHit&&p.seals.length<=3)continue;
-      const cov=o.field.reduce((n,u)=>n+(u!==t&&!u.spent?card(u).cover||0:0),0);
-      const risky=!a.isChamp&&!t.isChamp&&!t.spent&&base-pow(o,t)<cov;
       let s;
       if(t.isChamp){const seals=o.seals.length;s=4+(SEALS-seals)*1.5+(seals<=(hasKw(a,'cleave')?2:1)?50:0)+(hasKw(a,'cleave')?2:0)-need*1.1-(useDrums?1.5:0);}
-      else s=card(t).cost*2.2+1+(card(t).cover||0)*.6-need*1.1-(useDrums?1.5:0)-(risky?card(a).cost*1.3:0);
+      else s=card(t).cost*2.2+1+(card(t).cover||0)*.6-need*1.1-(useDrums?1.5:0);
       if(!a.isChamp)s-=.3;
       if(!best||s>best.s)best={a,t,need,useDrums,s};
     }
@@ -1050,8 +1049,8 @@ function aiDefend(dp,B){
     }
     return res;
   }
-  const gain=card(tgt).cost+(!tgt.spent&&!B.att.isChamp?card(B.att).cost:0);
-  const pl=plan(tgt,gain>=6?2:gain>=3?1:0);
+  const gain=card(tgt).cost;
+  const pl=plan(tgt,gain>=5?2:gain>=3?1:0);
   if(any(pl)){res.cards=pl.cards;res.covers=pl.covers;}
   return res;
 }
@@ -1062,7 +1061,7 @@ function humanTurn(p){
     await ensureView(p);
     if(!FAST){sfx.ready();await banner(`${G.pvp?nm(p)+'’s':'Your'} turn`,'',900);}
     UI.mode='idle';save();render();
-    if(G.n>1&&[p.champ,...p.field].some(u=>canAttack(p,u)))coach('attack',`[data-ref="u:${p.champ.uid}"]`,'Attack',`Tap ${card(p.champ).name} or a ready ally, then press Attack. Hit the rival Champion to break a seal, or hit any rival ally. Equal or higher power wins. Careful with ready (upright) rival allies: if one holds your attack, it strikes back and your attacking ally is defeated. Attacking tilts your card until your next turn, and a tilted ally cannot cover or strike back. Momentum: every attack after your first in a turn has +1 power, so open with your strongest card.`);
+    if(G.n>1&&[p.champ,...p.field].some(u=>canAttack(p,u)))coach('attack',`[data-ref="u:${p.champ.uid}"]`,'Attack',`Tap ${card(p.champ).name} or a ready ally, then press Attack. Hit the rival Champion to break a seal, or hit any rival ally. Equal or higher power wins. Careful: a ready (upright) rival ally with more power than your attack strikes back and defeats your ally. The rival can also tilt ready allies to cover the target: then your attack just fails and you lose nothing. Each target shows a warning before you choose. Attacking tilts your card until your next turn, and a tilted ally cannot cover or strike back. Momentum: every attack after your first in a turn has +1 power, so open with your strongest card.`);
     await new Promise(r=>UI.endTurn=r);
     UI.mode='wait';UI.endTurn=null;closeInsp();
   })();
@@ -1091,7 +1090,7 @@ async function humanDefend(dp,B){
     UI.mode='defend';UI.def={B,dp:dp.id,guard:null,picks:[],covers:[]};
     UI.resolve=()=>{const d=UI.def;UI.mode=prev;UI.def=null;UI.resolve=null;res({guard:d.guard,cards:d.picks,covers:d.covers});};
     render();
-    coach('defend','[data-a="mid"]','Defend','The rival attacks. Glowing cards can help: tap a ready ally to tilt it and add its Cover bonus, tap a Guardian to take the hit instead, or play a Counter rite for aether. Then press Defend, or press Take it. If a ready ally of yours holds an attack by itself or with help, it strikes back and defeats the attacking ally.');
+    coach('defend','[data-a="mid"]','Defend','The rival attacks. Glowing cards can help: tap a ready ally to tilt it and add its Cover bonus, tap a Guardian to take the hit instead, or play a Counter rite for aether. Then press Defend, or press Take it. A ready ally of yours that is stronger than the attack needs no help: it strikes back and defeats the attacking ally.');
   });
 }
 function defCalc(){
@@ -1149,7 +1148,9 @@ function onAct(act_,el){
     case 'close':closeInsp();break;
     case 'play':{const i=+UI.insp.slice(2);act(()=>playCard(me,i));break;}
     case 'attack':{const f=findUnit(UI.insp.slice(2));if(!f)break;act(async()=>{
+      UI.atk={A:pow(me,f.u)+momentum(me)+(me.faction==='cinder'&&!f.u.isChamp&&!me.flags.first?1:0)};
       const o=opp(me),t=await choose(me,[o.champ,...o.field],`Choose what ${card(f.u).name} attacks`,'atk',true);
+      UI.atk=null;
       if(t)await battle(me,f.u,t);});break;}
     case 'menu':openMenu();break;
     case 'rules':openRules();break;
@@ -1207,8 +1208,11 @@ function unitHTML(p,u){
   const cls=[];
   if(u.spent)cls.push('spent');
   if(u.isChamp&&awake(p))cls.push('awake');
-  if(UI.mode==='target'&&UI.cands.includes(u.uid))cls.push('cand');
   let role='';
+  if(UI.mode==='target'&&UI.cands.includes(u.uid)){
+    cls.push('cand');
+    if(UI.atk){const own=pow(p,u),cov=coverMax(p,u);role=own>UI.atk.A?(u.isChamp||u.spent?'Too strong':'Strikes back'):own+cov>UI.atk.A?'Cover can hold':'';}
+  }
   if(UI.mode==='defend'){const d=UI.def,dp=G.players[d.dp];if(d.guard===u){cls.push('picked');role='Block';}else if(d.covers.includes(u)){cls.push('picked');role='Cover +'+card(u).cover;}else if(p===dp&&(canGuard(u,d.B)||canCover(u,d.B)))cls.push('cand');}
   if(G.battle){if(G.battle.att===u)cls.push('atk');if(G.battle.target===u)cls.push('tgt');}
   let extra=u.imb?`<div class="imb">+${u.imb}</div>`:'';
@@ -1227,7 +1231,7 @@ function champRow(p){
 function midHTML(me){
   const last=G.log[G.log.length-1]||'';let m1,m2=last,btn='';
   const cur=G.players[G.turn];
-  if(UI.mode==='target'){m1=UI.prompt;m2='Tap a glowing card.';btn=UI.optional?`<button class="btn ghost" data-act="skip">${UI.prompt.startsWith('Choose what')?'Cancel':'Skip'}</button>`:'';}
+  if(UI.mode==='target'){m1=UI.prompt;m2=UI.atk?`Your attack: <b>${UI.atk.A}</b>.${coverMax(opp(G.players[G.view]),null)?` The rival can add up to <b>+${coverMax(opp(G.players[G.view]),null)}</b> with Cover.`:''} Tap a glowing card.`:'Tap a glowing card.';btn=UI.optional?`<button class="btn ghost" data-act="skip">${UI.prompt.startsWith('Choose what')?'Cancel':'Skip'}</button>`:'';}
   else if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A;
     m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Champion':'your '+card(c.t).name}`;
@@ -1279,7 +1283,7 @@ function renderInsp(){
     const f=findUnit(ref.slice(2));if(!f)return closeInsp();
     const {p,u}=f,c=card(u),pw=pow(p,u);
     h=cardHTML(u.cid,{big:true,power:pw});
-    const bits=[];if(pw!==c.power)bits.push(`Power ${pw} now (printed ${c.power})`);if(u.imb)bits.push(`${u.imb} aether imbued`);if(u.spent)bits.push('Tilted');else if(!u.isChamp)bits.push('Ready: strikes back if it holds an attack');if(u.isChamp)bits.push(awake(p)?'Awakened':'Awakens at 2 seals');
+    const bits=[];if(pw!==c.power)bits.push(`Power ${pw} now (printed ${c.power})`);if(u.imb)bits.push(`${u.imb} aether imbued`);if(u.spent)bits.push('Tilted');else if(!u.isChamp)bits.push('Ready: strikes back at weaker attackers');if(u.isChamp)bits.push(awake(p)?'Awakened':'Awakens at 2 seals');
     state=bits.join(' · ');
     if(myTurn&&p===me){
       const can=canAttack(me,u);
@@ -1358,7 +1362,7 @@ function openRules(){
 <li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
 <li><b>Aether.</b> Pay it to play allies and rites. Spent aether comes back at the start of your turn.</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or any rival ally. Attacking tilts your card. Attack power equal to or above the defence wins.</li>
-<li><b>Strike back.</b> A ready ally that holds an attack defeats the attacking ally. Tilted allies and Champions do not strike back, and a Champion that attacks is never defeated.</li>
+<li><b>Strike back.</b> A ready ally with more power than the attack defeats the attacking ally. An attack stopped only by Cover or a Counter rite just fails. Tilted allies and Champions do not strike back, and a Champion that attacks is never defeated.</li>
 <li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>
 <li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, or pay for a Counter rite. A tilted ally cannot cover, block or strike back until your next turn.</li>
 <li><b>Seals.</b> A broken seal turns into 1 aether for its owner, so the player who is losing seals can play bigger cards. If the seal shows a Seal Burst, they may also use it at once for free.</li>
@@ -1573,7 +1577,7 @@ async function askLevel(){
 <li><b>Win.</b> Break the rival’s ${SEALS} seals. The last one ends the duel.</li>
 <li><b>Start.</b> 5 cards, one free redraw. A coin flip picks who goes first; that player draws no card and cannot attack on that turn.</li>
 <li><b>Each turn.</b> Draw 1, gain 1 aether (you begin with 2, up to ${MAXAE}). Tap a hand card to play it; the diamond is its cost.</li>
-<li><b>Attack.</b> Tap your card, Attack: the rival Champion or any ally. Equal or higher power wins. A ready ally that holds your attack strikes back and defeats your ally. Attacking tilts your card. Momentum: every attack after your first in a turn has +1.</li>
+<li><b>Attack.</b> Tap your card, Attack: the rival Champion or any ally. Equal or higher power wins. A ready ally stronger than your attack strikes back and defeats your ally; an attack stopped by Cover just fails. Attacking tilts your card. Momentum: every attack after your first in a turn has +1.</li>
 <li><b>Defend.</b> Tilt ready allies for their Cover bonus, a Guardian blocks, a Counter rite costs aether. A broken seal turns into 1 aether for its owner.</li></ul><div class="col"><button class="btn" data-m="go">Start the duel</button></div></div>`);
 }
 async function tourStart(){

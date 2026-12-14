@@ -5,7 +5,8 @@ each has a **Champion** protected by five **seals**. You begin with 2 **aether**
 it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
 for its owner, so the player who is being hit can play bigger cards, and some cards trigger a **Seal Burst** when
 they are broken. Every attack after your first in a turn has +1 power (**Momentum**). You may attack any rival ally, but a ready
-ally that holds the attack **strikes back** and defeats the attacking ally. To defend, tilt your own ready allies
+ally with more power than the attack **strikes back** and defeats the attacking ally (an attack stopped only by
+Cover or a Counter rite just fails; each target shows a warning before you choose). To defend, tilt your own ready allies
 for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
@@ -36,7 +37,7 @@ ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 ## Checks
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
-drawing and returns the wins, turns and any error. The four starter decks win between 49 % and 51 % of 1,320 such
+drawing and returns the wins, turns and any error. The four starter decks win between 49 % and 52 % of 3,600 such
 duels. The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
