@@ -562,20 +562,20 @@ const CARDS={};
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
 // champions
 def('ch_vael','cinder','champ','Vael','the Kilnheart',0,5,0,{tx:[['Passive','Your first ally attack each turn gets +1 power.'],['Awakened','On your turn, all your allies get +1 power.']]});
-def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','During the rival turn, your Guardians get +1 power.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
+def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','During the rival turn, your Champion gets +1 power.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
 def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
 // Cinder Vanguard
 def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0);
 def('c_imp','cinder','ally','Flick','Spark Imp',0,1,2,{kw:['ambush']});
-def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['blaze','dash']});
+def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['dash']});
 def('c_tort','cinder','ally','Brom','Slag Shield',2,3,0,{kw:['guard']});
 def('c_sprite','cinder','ally','Tani','Kiln Dancer',2,3,1);
-def('c_rat','cinder','ally','Fuse','the Sapper',3,4,0,{onPlay:{k:'defeat',max:2},tx:[['On Play','Defeat a rival ally with 2 or less power.']]});
-def('c_ram','cinder','ally','Garran','Anvilhorn',4,6,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
-def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,7,0,{kw:['blaze','dash']});
+def('c_rat','cinder','ally','Fuse','the Sapper',3,4,0,{onPlay:{k:'defeat',max:1},tx:[['On Play','Defeat a rival ally with 1 or less power.']]});
+def('c_ram','cinder','ally','Garran','Anvilhorn',4,7,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
+def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,8,0,{kw:['blaze','dash']});
 def('c_colossus','cinder','ally','Ignar','the Colossus',7,9,0,{kw:['cleave'],onPlay:{k:'defeat',max:5},tx:[['On Play','Defeat a rival ally with 5 or less power.']]});
 def('c_shimmer','cinder','rite','Heat Shimmer','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
-def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:4},tx:[['Main','Defeat a rival ally with 4 or less power.']]});
+def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 3 or less power.']]});
 def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Champion gets +3 power this turn.']]});
 // Verdant Circle
 def('g_mite','grove','ally','Nib','Moss Scout',1,2,2,{kw:['grow']});
@@ -593,15 +593,15 @@ def('g_surge','grove','rite','Verdant Surge','',2,0,0,{main:{k:'buff',n:2,until:
 // Glass Tide
 def('t_minnow','tide','ally','Finn','Drift Diver',1,2,2,{kw:['echo']});
 def('t_fry','tide','ally','Skim','Mist Fry',0,1,1,{kw:['ambush'],onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_seer','tide','ally','Lune','Pool Seer',2,2,2,{kw:['echo'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
-def('t_crab','tide','ally','Carro','Reef Sentinel',2,3,2,{kw:['guard']});
+def('t_seer','tide','ally','Lune','Pool Seer',2,3,2,{kw:['echo'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('t_crab','tide','ally','Carro','Reef Sentinel',2,4,3,{kw:['guard']});
 def('t_heron','tide','ally','Sable','Glassfeather',3,4,2,{onPlay:{k:'bounce',max:2},tx:[['On Play','Return a rival ally that costs 2 or less to its owner’s hand.']]});
 def('t_newt','tide','ally','Nix','Wavecaller',3,4,2,{kw:['echo'],onAttack:{k:'drawIfHand',max:3},tx:[['When Attacking','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_eel','tide','ally','Morrow','Undertow',4,7,1,{kw:['echo'],onPlay:{k:'spend',n:1,max:4},tx:[['On Play','Spend a rival ally that costs 4 or less.']]});
-def('t_ray','tide','ally','Kael','Stormray',5,7,2,{onPlay:{k:'bounce',max:4},tx:[['On Play','Return a rival ally that costs 4 or less to its owner’s hand.']]});
+def('t_eel','tide','ally','Morrow','Undertow',4,6,1,{kw:['echo'],onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
+def('t_ray','tide','ally','Kael','Stormray',5,7,2,{onPlay:{k:'bounce',max:3},tx:[['On Play','Return a rival ally that costs 3 or less to its owner’s hand.']]});
 def('t_levi','tide','ally','Levia','Abyss Empress',8,10,0,{kw:['cleave'],onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
-def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:4},tx:[['Main','Return a rival ally that costs 4 or less to its owner’s hand.']]});
+def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:3},tx:[['Main','Return a rival ally that costs 3 or less to its owner’s hand.']]});
 def('t_insight','tide','rite','Deep Insight','',2,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
 // new arrivals in the first three crews
 def('c_brand','cinder','ally','Sera','Brandbearer',3,4,0,{onPlay:{k:'buff',n:2,until:'turn',who:'any'},tx:[['On Play','One of your allies or your Champion gets +2 power this turn.']]});
@@ -611,7 +611,7 @@ def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n
 def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['grow','guard']});
 def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
 def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_turtle','tide','ally','Oro','Tidewall',4,5,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('t_turtle','tide','ally','Oro','Tidewall',4,6,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
 // Umbral Court
 def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
@@ -650,20 +650,20 @@ def('s_squall','storm','rite','Squall','',3,0,0,{main:{k:'spend',n:2,max:5},tx:[
 // Stone Hold
 def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 5 or more cost 1 less.'],['Awakened','Your Champion has +2 power.']]});
 def('r_pebble','stone','ally','Nub','Pebble Sprite',0,1,1,{kw:['ambush','armor']});
-def('r_mole','stone','ally','Dig','Tunnel Mole',1,2,1);
+def('r_mole','stone','ally','Dig','Tunnel Mole',1,3,1);
 def('r_shield','stone','ally','Hilda','Shieldmaiden',2,3,1,{kw:['guard']});
 def('r_goat','stone','ally','Bram','Cliff Goat',2,3,0,{kw:['armor']});
-def('r_smith','stone','ally','Orla','Runesmith',3,3,1,{onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def('r_smith','stone','ally','Orla','Runesmith',3,4,1,{onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('r_golem','stone','ally','Grit','Clayback',3,3,2,{kw:['armor','guard']});
-def('r_bear','stone','ally','Ursa','Cave Bear',4,5,1);
-def('r_miner','stone','ally','Dorrin','Deep Miner',4,5,1,{onPlay:{k:'defeat',max:3},tx:[['On Play','Defeat a rival ally with 3 or less power.']]});
+def('r_bear','stone','ally','Ursa','Cave Bear',4,6,1);
+def('r_miner','stone','ally','Dorrin','Deep Miner',4,5,1,{onPlay:{k:'defeat',max:2},tx:[['On Play','Defeat a rival ally with 2 or less power.']]});
 def('r_ogre','stone','ally','Thud','Boulder Ogre',5,7,1,{kw:['armor']});
-def('r_wurm','stone','ally','Gneiss','Rock Wurm',6,8,0,{kw:['cleave']});
+def('r_wurm','stone','ally','Gneiss','Rock Wurm',6,9,0,{kw:['cleave']});
 def('r_titan','stone','ally','Kragmor','the Living Peak',8,10,2,{kw:['armor','guard']});
 def('r_wall','stone','rite','Stone Wall','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
-def('r_crush','stone','rite','Rockfall','',3,0,0,{main:{k:'defeat',max:6},tx:[['Main','Defeat a rival ally with 6 or less power.']]});
-def('r_forge','stone','rite','Rune Forge','',2,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
-def('r_mend','stone','rite','Mend the Seal','',3,0,0,{main:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
+def('r_crush','stone','rite','Rockfall','',3,0,0,{main:{k:'defeat',max:5},tx:[['Main','Defeat a rival ally with 5 or less power.']]});
+def('r_forge','stone','rite','Rune Forge','',1,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
+def('r_mend','stone','rite','Mend the Seal','',3,0,0,{main:{k:'heal',max:2},tx:[['Main','If you have 2 or fewer seals, the top card of your deck becomes a new seal.']]});
 const DECKS={
   cinder:[['c_imp',2],['c_pup',2],['c_fox',4],['c_tort',2],['c_sprite',1],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
   grove:[['g_sprout',2],['g_mite',2],['g_guard',4],['g_seed',2],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
@@ -672,8 +672,9 @@ const DECKS={
   storm:[['s_wren',2],['s_swift',3],['s_kite',3],['s_owl',2],['s_hawk',3],['s_ram',2],['s_chanter',2],['s_griffin',3],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',2],['s_bolt',2],['s_updraft',1],['s_squall',1]],
   stone:[['r_pebble',2],['r_mole',2],['r_shield',3],['r_goat',3],['r_smith',2],['r_golem',3],['r_bear',3],['r_miner',2],['r_ogre',2],['r_wurm',1],['r_titan',1],['r_wall',2],['r_crush',2],['r_forge',1],['r_mend',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+2 power while the rival attacks it.'],ambush:['Ambush','You may also play it while the rival attacks: it arrives ready to cover or block.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','You may also play it while the rival attacks: it arrives ready to cover or block.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
+const ARMOR=1;
 const momentum=p=>p.flags.atk?(p.faction==='storm'&&awake(p)?2:1):0;
 
 /* ===================== card art: anime character builder, drawn in code ===================== */
@@ -1031,11 +1032,12 @@ function pow(p,u){
   const mine=G.turn===p.id;
   if(mine)v+=u.imb;
   if(u.isChamp&&p.faction==='stone'&&awake(p))v+=2;
+  if(u.isChamp&&p.faction==='grove'&&!mine)v+=1;
   if(!u.isChamp){
     if(p.faction==='cinder'&&mine&&awake(p))v+=1;
-    if(p.faction==='grove'&&!mine&&c.kw.includes('guard'))v+=1;
+    
     if(mine&&c.kw.includes('volt'))v+=Math.min(3,p.flags.atk||0);
-    if(!mine&&c.kw.includes('armor'))v+=2;
+    if(!mine&&c.kw.includes('armor'))v+=ARMOR;
     if(c.kw.includes('grave')&&p.discard.reduce((n,x)=>n+(CARDS[x].type==='ally'?1:0),0)>=3)v+=1;
   }
   return v;
