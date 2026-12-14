@@ -202,9 +202,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts2 .btn{flex:1}
 /* ---------- title ---------- */
 .screen{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4cqh 4cqw 4cqh;overflow:auto;gap:2cqh;
-  background:linear-gradient(rgba(9,13,15,0),rgba(9,13,15,.2) 24%,rgba(9,13,15,.82) 52%,var(--bg) 72%),url(ui/title.jpg) center -13cqh/auto 116cqh no-repeat,var(--bg)}
+  background:linear-gradient(rgba(9,13,15,0),rgba(9,13,15,.2) 24%,rgba(9,13,15,.82) 52%,var(--bg) 72%),url(ui/title.jpg) center calc(var(--S)*-.1)/auto var(--S) no-repeat,var(--bg);background-attachment:local;--S:max(116cqh,178cqw)}
 .screen h1{font:800 min(16.5cqw,10cqh)/.95 var(--title);margin:0;color:var(--paper);letter-spacing:.01em;text-shadow:0 .4cqw 5cqw rgba(0,0,0,.85),0 0 1.4cqw rgba(0,0,0,.6)}
-.screen .mark{width:min(20cqw,9.4cqh);height:min(20cqw,9.4cqh);display:block;margin-bottom:5.2cqh;filter:drop-shadow(0 .6cqw 2cqw rgba(0,0,0,.7))}
+.screen .mark{position:absolute;left:calc(50% + var(--S)*.0035);top:calc(var(--S)*.0863);width:calc(var(--S)*.082);height:calc(var(--S)*.082);translate:-50% -50%;display:block;filter:drop-shadow(0 .6cqw 2cqw rgba(0,0,0,.7))}
+.screen .head{margin-top:calc(var(--S)*.1668 - 3.8cqh)}
 .screen .tag{font:600 3.7cqw/1.2 var(--num);text-transform:uppercase;letter-spacing:.3em;color:var(--pop);margin:2.6cqw 0 0;text-align:center}
 .seg{display:flex;background:rgba(7,9,11,.7);border:1px solid var(--line);border-radius:99px;padding:.8cqw;gap:.8cqw}
 .seg button{background:transparent;border:0;border-radius:99px;font:700 3.6cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;padding:2.4cqw 4.4cqw;color:var(--muted)}
@@ -1642,7 +1643,7 @@ function showTitle(){
 }
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
-  let h=`<button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break all five seals</p></div>`;
+  let h=`<button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><img class="mark" src="icons/icon.svg" alt=""><h1>Sealfall</h1><p class="tag">Break all five seals</p></div>`;
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Versus computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Two players</button></div>`;
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks">`;
   for(const f in FACTIONS)h+=`<button class="pick f-${f}${T.sel===f?' on':''}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
