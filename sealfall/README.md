@@ -4,8 +4,9 @@ An original card duel for the phone, in one page (`index.html`, no build step, n
 each has a **Champion** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
 it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
 for its owner, so the player who is being hit can play bigger cards, and some cards trigger a **Seal Burst** when
-they are broken. Every attack after your first in a turn has +1 power (**Momentum**). Break the rival's last seal
-and you win.
+they are broken. Every attack after your first in a turn has +1 power (**Momentum**). You may attack any rival ally, but a ready
+ally that holds the attack **strikes back** and defeats the attacking ally. To defend, tilt your own ready allies
+for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - Four crews with a 30-card starter deck each: Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and
@@ -14,7 +15,7 @@ and you win.
 - **Deck builder** (title screen): build your own 30-card crew, up to 4 copies of a card and up to 6 guest cards from
   other crews; decks are saved on the device and chosen under your Champion before a duel.
 - Keywords: *Guardian* (can take a hit aimed at something else), *Dash* (attacks the turn it lands), *Cleave* (breaks
-  two seals), *Stalker* (Guardians cannot block it), *Last Breath* (does something when defeated), *Deflect* (discard from hand to defend), *Counter* rites, *Awakened* Champions at two seals or fewer.
+  two seals), *Stalker* (Guardians cannot block it), *Last Breath* (does something when defeated), *Cover* (tilt the ready ally to add its bonus to a defence), *Counter* rites, *Awakened* Champions at two seals or fewer.
 - The duel in play is saved on the device and continues when you come back.
 - Rules and the card gallery are on the title screen and in the menu during a duel.
 
@@ -35,7 +36,7 @@ ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 ## Checks
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
-drawing and returns the wins, turns and any error. The four starter decks win between 46 % and 53 % of 1,200 such
+drawing and returns the wins, turns and any error. The four starter decks win between 49 % and 51 % of 1,320 such
 duels. Icons are drawn from `icons/icon.svg` by
 `node tools/make-icons.js` (needs Playwright).
 
