@@ -2,12 +2,11 @@
 
 An original card duel for the phone, in one page (`index.html`, no build step, no server). Two crews face each other:
 each has a **Champion** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
-it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
-for its owner, so the player who is being hit can play bigger cards; a card taken from the seals has no other
-effect. Each crew has a 0-cost **Ambush** ally that can also be played while the rival attacks, as a surprise
-defender. Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Champion or a **tilted**
+it to play **allies** and **rites**, and attack the rival Champion to break seals. When a seal breaks, its owner draws
+that card and gains 1 aether, so the player who is being hit has more to play. Each crew has a 0-cost **Ambush** ally that can also be played while the rival attacks, as a surprise
+defender, each with its own trick when it arrives that way (Spark Imp burns a weak attacker, Thorn Sprout grows, Mist Fry sends the attacker back to hand, Shade Usher makes the rival discard, Gale Wren pins the attacker for a turn, Pebble Sprite takes the hit for the Champion). Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Champion or a **tilted**
 rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your own card. To defend, tilt your own ready allies
-for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
+for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Breaking the last seal does not end the duel: the next hit on a Champion with no seals left wins.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - Six crews with a 30-card starter deck each (the last two, Storm Aerie with many quick Volt strikes and Stone Hold
@@ -70,7 +69,11 @@ and prints the win share per crew. On 14 Dec 2026 (14,400 duels) all six crews w
 65 to 35). What caused the lopsided pairings: bonuses on the rival's turn (Armored +2, Oma's Guardians +1), Glass
 Tide's return-to-hand effects, Umbral Court's discards and Blaze on the cheap Kessa. `balance.py N W "" cinder,stone`
 measures one pairing alone, which is the only way to see a card's effect on it: effects on a pairing are not additive,
-so every package must be re-measured on the whole table.
+so every package must be re-measured on the whole table. The seal rules of 14 Dec 2026 (a broken seal is drawn by
+its owner, the duel ends on a hit at no seals, an own trick for each Ambush ally) moved everything: alone they put
+Verdant Circle at 60 % and Glass Tide at 38 %, because a longer duel and seal healing favour the slow crews. After
+tuning (healing only at 1 seal or none, Brokk awakened +1, Seren awakened +1, a few powers) 12,000 duels give 48.4 % to
+52.0 % per crew (error 0.8), first seat 50.1 %, worst pairing Glass Tide over Umbral Court 62.1 to 37.9.
 
 The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
 jewels, all drawn by code in the style sheet); titles in Shippori Mincho B1, labels and
