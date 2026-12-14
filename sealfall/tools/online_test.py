@@ -4,8 +4,8 @@ Starts sealfall-server/sealfall_server.py on a free local port with an empty dat
 throwaway accounts, opens two phone-sized browser windows on the game (http://localhost:8795,
 the "sealfall" preview server must be running) and drives the real screens: new account, add a
 friend, accept, challenge, accept, then random legal moves until the duel ends. On the way one
-player loses the connection, the other reloads the page, and later duels test giving up and the
-away rule. Screenshots go to the folder given.
+player loses the connection, the other reloads the page, and later duels test giving up, the
+away rule, the rival queue and the turn clock (shortened to a twentieth). Screenshots go to the folder given.
 
 usage:
     python online_test.py SHOTS_FOLDER
@@ -40,7 +40,7 @@ sock.bind(("127.0.0.1", 0))
 PORT = sock.getsockname()[1]
 sock.close()
 API = f"http://localhost:{PORT}"
-PAGE = f"http://localhost:8795/?server={API}"
+PAGE = f"http://localhost:8795/?server={API}&clock=0.05"
 fails = []
 checks = 0
 
@@ -78,6 +78,7 @@ BOT = """
 """
 STATE = ("()=>({net:!!NET,over:!!(G&&G.over),g:!!G,winner:G?G.winner:null,me:NET?NET.me:null,moves:NET?NET.log.length:-1,turns:G?G.n:0,"
          "up:ON.up,wait:ON.wait,token:!!ON.token,title:!titleEl.hidden,modal:modalEl.hidden?'':modalEl.textContent.slice(0,90),"
+         "queue:ON.queue,clock:NET&&NET.clock?{seat:NET.clock.seat,kind:NET.clock.kind,due:NET.clock.due}:null,clk:(document.querySelector('.clk')||{}).textContent||'',forced:NET?NET.log.filter(e=>e.f).length:0,autos:NET?NET.log.filter(e=>e.auto).length:0,"
          "rec:ON.me?[ON.me.wins,ON.me.losses]:null,friends:ON.friends.map(f=>f.name+':'+f.st+':'+(f.on?1:0)+(f.busy?'b':'')),err:ON.err})")
 
 
@@ -100,7 +101,7 @@ def click(pg, sel):
     pg.wait_for_timeout(250)
 
 
-job = Job("sealfall-online-test", 9, project="Sealfall") if Job else None
+job = Job("sealfall-online-test", 11, project="Sealfall") if Job else None
 
 
 def step(n, phase):
@@ -110,7 +111,7 @@ def step(n, phase):
 
 
 data = tempfile.mkdtemp(prefix="sealfall_online_")
-srv = subprocess.Popen([sys.executable, str(SERVER), "--data", data, "--port", str(PORT), "--away", "4"], stdout=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, str(SERVER), "--data", data, "--port", str(PORT), "--away", "4", "--grace", "1", "--grace-long", "3"], stdout=subprocess.DEVNULL)
 for _ in range(60):
     try:
         urllib.request.urlopen(API + "/api/health", timeout=1)
@@ -272,7 +273,86 @@ try:
         check("the one who was away is told", "ended while you were away" in state(B)["modal"], state(B)["modal"])
         click(B, '#modal [data-m]')
 
-        step(7, "second device")
+        step(7, "find a rival")
+        for pg in pages:
+            pg.evaluate("()=>{closeSheet();T.mode='online';renderTitle();}")
+        click(A, '[data-act="start"]')
+        A.wait_for_selector('[data-act="oqueue"]:not([disabled])', timeout=8000)
+        click(A, '[data-act="oqueue"]')
+        s = wait(A, lambda s: s["queue"])
+        check("first player waits in the queue", s["queue"] and not s["net"])
+        A.screenshot(path=str(SHOTS / "17_looking.png"))
+        click(A, '[data-act="ounqueue"]')
+        check("leaving the queue", not wait(A, lambda s: not s["queue"])["queue"])
+        click(A, '[data-act="oqueue"]')
+        wait(A, lambda s: s["queue"])
+        click(A, '[data-act="closesheet"]')
+        A.wait_for_timeout(300)
+        A.screenshot(path=str(SHOTS / "18_looking_title.png"))
+        click(B, '[data-act="start"]')
+        B.wait_for_selector('[data-act="oqueue"]:not([disabled])', timeout=8000)
+        click(B, '[data-act="oqueue"]')
+        sa = wait(A, lambda s: s["net"])
+        sb = wait(B, lambda s: s["net"])
+        check("two players who look are paired", sa["net"] and sb["net"] and {sa["me"], sb["me"]} == {0, 1}, json.dumps([sa, sb])[:300])
+
+        step(8, "turn clock")
+        s = wait(A, lambda s: s["clock"] and s["clock"]["due"] and s["clk"], 10)
+        check("countdown shows in the opening hand", bool(s["clk"]) and s["clock"]["kind"] == "mull", json.dumps(s)[:300])
+        A.screenshot(path=str(SHOTS / "19_clock_opening.png"))
+        sa = wait(A, lambda s: s["turns"] >= 1 and s["clock"] and s["clock"]["kind"] == "act", 20)
+        check("opening hands are kept by themselves when nobody answers", sa["turns"] >= 1 and sa["autos"] >= 2, json.dumps(sa)[:300])
+        A.wait_for_timeout(1200)
+        A.screenshot(path=str(SHOTS / "20_clock_turn.png"))
+        check("countdown shows on the board", bool(state(A)["clk"]), json.dumps(state(A))[:200])
+        A.wait_for_selector('#modal [data-m]', timeout=40000)
+        B.wait_for_selector('#modal [data-m]', timeout=10000)
+        ma, mb = state(A)["modal"], state(B)["modal"]
+        check("three run-outs in a row lose the duel", ("clock run out" in ma) and ("clock run out" in mb) and (("Victory" in ma) != ("Victory" in mb)), ma + " | " + mb)
+        (A if "Victory" not in ma else B).screenshot(path=str(SHOTS / "21_clock_loss.png"))
+        for pg in pages:
+            click(pg, '#modal [data-m]')
+            wait(pg, lambda s: s["title"] and not s["g"])
+
+        step(9, "frozen phone and late move")
+        new_duel()
+        wait(A, lambda s: s["turns"] >= 2, 60)
+        for pg in pages:
+            pg.evaluate("()=>{clearInterval(window.__bot);FAST=false;render();}")
+        dec = wait(A, lambda s: s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["due"], 30)
+        frozen, other = (A, B) if dec["clock"]["seat"] == dec["me"] else (B, A)
+        frozen.evaluate("()=>{clearInterval(NET.tick);}")
+        s = wait(other, lambda s: s["forced"] >= 1, 30)
+        check("server passes for a phone that does nothing", s["forced"] >= 1, json.dumps(s)[:300])
+        s = wait(frozen, lambda s: s["forced"] >= 1, 10)
+        check("the frozen phone follows the pass", s["forced"] >= 1 and s["net"], json.dumps(s)[:300])
+        frozen.evaluate("()=>{NET.tick=setInterval(netTick,250);}")
+        for pg in pages:
+            pg.evaluate(BOT, True)
+        dec = wait(A, lambda s: s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["due"] and s["moves"] >= 20, 60)
+        late, other = (A, B) if dec["clock"]["seat"] == dec["me"] else (B, A)
+        for pg in pages:
+            pg.evaluate("()=>{clearInterval(window.__bot);FAST=false;}")
+        s0 = wait(late, lambda s: s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["seat"] == s["me"], 20)
+        if s0["clock"] and s0["clock"]["seat"] == s0["me"]:
+            late.evaluate("()=>{clearInterval(NET.tick);const tx=NET.tx,send=tx.send;tx.send=()=>{tx.send=send;};UI.netAct({a:'end'});}")
+            s = wait(late, lambda s: s["forced"] >= 2 and s["net"], 30)
+            so = wait(other, lambda s: s["forced"] >= 2, 10)
+            check("a move that arrives too late is replaced by the pass on both phones", s["net"] and so["net"] and s["forced"] == so["forced"] and s["moves"] == so["moves"], json.dumps([s, so])[:500])
+        else:
+            check("a move that arrives too late is replaced by the pass on both phones", False, "decider changed before the test could act: " + json.dumps(s0)[:200])
+        for pg in pages:
+            pg.evaluate(BOT, True)
+        sa = wait(A, lambda s: s["over"] or not s["net"], 150)
+        sb = wait(B, lambda s: s["over"] or not s["net"], 30)
+        check("the duel still ends with the same winner on both", sa["over"] and sb["over"] and sa["winner"] == sb["winner"], json.dumps([sa, sb])[:400])
+        for pg in pages:
+            pg.evaluate("()=>{FAST=false;clearInterval(window.__bot);}")
+            pg.wait_for_selector('#modal [data-m]', timeout=15000)
+            click(pg, '#modal [data-m]')
+            wait(pg, lambda s: s["title"] and not s["g"])
+
+        step(10, "second device")
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         C = ctx.new_page()
         C.goto(PAGE)
@@ -292,7 +372,7 @@ try:
         A.screenshot(path=str(SHOTS / "15_other_device.png"))
         check("first device steps aside", True)
 
-        step(8, "sign-out and removal")
+        step(11, "sign-out and removal")
         click(C, '[data-act="oout"]')
         check("sign-out", not state(C)["token"])
         B.evaluate("()=>{T.mode='online';renderTitle();openOnline();}")
@@ -306,7 +386,7 @@ try:
         s = wait(A, lambda s: s["up"] and not s["friends"])
         check("removed friend leaves the list", s["up"] and s["friends"] == [], str(s["friends"]))
 
-        step(9, "page errors")
+        step(11, "page errors")
         check("no page errors", not errs, "; ".join(errs[:4]))
         b.close()
 finally:

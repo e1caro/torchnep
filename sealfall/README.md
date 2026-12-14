@@ -54,11 +54,19 @@ accounts, the friends lists and each duel's list of moves and passes the moves o
   player owns the cards of the deck used, only that the deck follows the deck rules.
 - Limit to know: both phones hold the whole duel, so a player who changes the app's code could read the rival's
   hand. Fine among friends, not enough for ranked play (that needs the rules to run on the server).
-- Not built: a turn clock, random matchmaking, password recovery (there is no e-mail).
+- **Turn clock.** A turn has 2 minutes in total, a defence or a target choice 40 seconds, the opening hand 60.
+  The countdown shows next to the turn line and turns red at 10 seconds. When it runs out the phone ends the turn,
+  takes the hit, picks the first target or keeps the hand by itself. Both phones work out the same deadline from
+  the times the server stamps on the moves, and report it; if no move comes after it (frozen app, changed app), the
+  server passes for that player. Three run-outs in a row lose the duel.
+- **Find a rival** (Online sheet) puts the player in a queue; the next player who also looks is paired with them,
+  friend or not. Looking goes on with the sheet closed and stops on Cancel, on a challenge or on a duel start.
+- Not built: ranking or pairing by level, password recovery (there is no e-mail).
 
 The game talks to `https://sealfall.5-222-1-213.sslip.io`. `?server=http://localhost:PORT` points a local page at a
-local server for tests. Install or update on the Hetzner server with `python sealfall-server/deploy/deploy.py`
-(`--check` only looks, `--status`, `--remove`).
+local server for tests (`&clock=0.05` then shortens the turn clock). First install on the Hetzner server:
+`python sealfall-server/deploy/deploy.py` (`--check` only looks, `--status`, `--remove`). A new version of the
+program: `deploy.py --update` (restarts only the Sealfall container, Caddy is not touched).
 
 ## On a phone
 
@@ -82,11 +90,12 @@ ready prompt for each of the 96 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 ## Checks
 
-Online play: `python sealfall-server/test_server.py` (the server alone, 44 checks with throwaway accounts),
+Online play: `python sealfall-server/test_server.py` (the server alone, 56 checks with throwaway accounts),
 `python tools/sync_test.py 14` (two pages play whole duels through the move list, one drops out and rejoins; both
 must end in the same state) and `python tools/online_test.py SHOTS_FOLDER` (two phone-sized windows go through the
 real screens against the real server code: accounts, friends, challenge, a duel with a lost connection and a
-reload, giving up, the away rule, a second device, account removal).
+reload, giving up, the away rule, the rival queue, the turn clock with a frozen phone and a late move, a second
+device, account removal).
 
 **Full field.** The field holds five allies. With a full field an ally can still be played: the player chooses one
 of their allies to discard first (used pile, no Last Breath, infused aether comes back). The computer does it for an

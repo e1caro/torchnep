@@ -2,7 +2,7 @@
 
 Starts sealfall_server.py on a free local port with an empty data folder, then walks through
 sign-up, sign-in, friends, a challenge, a duel with a drop-out, the two-minute rule (shortened),
-a server restart in the middle of a duel, sign-out and account removal.
+a server restart in the middle of a duel, the rival queue, the turn clock, sign-out and account removal.
 
 usage:
     python test_server.py
@@ -50,7 +50,7 @@ def check(what, ok):
 
 
 def start():
-    p = subprocess.Popen([sys.executable, str(HERE / "sealfall_server.py"), "--data", DATA, "--port", str(PORT), "--away", "2"],
+    p = subprocess.Popen([sys.executable, str(HERE / "sealfall_server.py"), "--data", DATA, "--port", str(PORT), "--away", "2", "--grace", "0.5", "--grace-long", "1.5"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     for _ in range(50):
         try:
@@ -75,9 +75,9 @@ class Player:
         self.token = token
         self.open()
 
-    def open(self):
+    def open(self, v=2):
         self.ws = connect(f"ws://127.0.0.1:{PORT}/ws").__enter__()
-        self.say(t="hello", token=self.token, v=1)
+        self.say(t="hello", token=self.token, v=v)
 
     def say(self, **m):
         self.ws.send(json.dumps(m))
@@ -99,7 +99,7 @@ class Player:
         self.ws.close()
 
 
-job = Job("sealfall-server-test", 8, project="Sealfall") if Job else None
+job = Job("sealfall-server-test", 9, project="Sealfall") if Job else None
 
 
 def step(n, phase):
@@ -236,7 +236,67 @@ try:
     a.say(t="void", id=ma["id"])
     check("closed without a winner", (b.get("ended") or {}).get("why") == "void")
 
-    step(8, "sign-out and removal")
+    step(8, "rival queue and turn clock")
+    c.open()
+    c.get("friends")
+    a.say(t="queue", f="cinder", deck=None)
+    check("first in the queue waits", (a.get("queued") or {}).get("on") is True)
+    a.say(t="unqueue")
+    check("leaving the queue", (a.get("queued") or {}).get("on") is False)
+    c.say(t="queue", f="dusk", deck=["x"] * 3)
+    check("queue refuses a bad deck", "cannot be used" in (c.get("err") or {}).get("text", ""))
+    c.say(t="queue", f="dusk", deck=None)
+    c.get("queued")
+    b.say(t="queue", f="tide", deck=None)
+    mb, mc = b.get("match"), c.get("match")
+    check("two players in the queue are paired", bool(mb and mc and mb["id"] == mc["id"] and mb["cfg"].get("t0") and mb.get("now")))
+    mid, sb, sc = mb["id"], mb["me"], mc["me"]
+    b.say(t="move", id=mid, seq=0, m={"k": "mull", "v": False, "h": 1, "f": 1})
+    ack, mv = b.get("ack"), c.get("move")
+    check("mover gets the move time", bool(ack and mv and ack["seq"] == 0 and ack["ts"] == mv["m"]["ts"] and "f" not in mv["m"]))
+    due = mv["m"]["ts"] + 300
+    b.say(t="at", id=mid, seq=1, s=sc, due=due)
+    c.say(t="at", id=mid, seq=1, s=sc, due=due)
+    fb, fc = b.get("move", 4), c.get("move", 4)
+    check("server passes for a silent player", bool(fb and fc and fb["m"].get("f") == 1 and fb["m"]["s"] == sc and fb["seq"] == 1 and fc["seq"] == 1))
+    c.say(t="move", id=mid, seq=1, m={"k": "act", "v": {"a": "end"}, "h": 1})
+    r = c.get("match")
+    check("a late move gets the real list back", bool(r and r.get("reset") is True and len(r["log"]) == 2))
+    b.say(t="at", id=mid, seq=2, s=sb, due=fb["m"]["ts"] + 100)
+    check("decider's own report starts no server clock", c.get("move", 2.5) is None)
+    b.say(t="move", id=mid, seq=2, m={"k": "act", "v": {"a": "end"}, "h": 1})
+    c.get("move")
+    b.say(t="at", id=mid, seq=3, s=sc, due=b.get("ack")["ts"] + 100)
+    f2 = c.get("move", 4)
+    check("waiting player's report alone passes later", bool(f2 and f2["m"].get("f") == 1 and f2["seq"] == 3))
+    b.get("move")
+    c.say(t="move", id=mid, seq=4, m={"k": "act", "v": {"a": "end"}, "h": 1, "auto": 1})
+    e = b.get("ended", 4)
+    check("three passes in a row lose the duel", bool(e and e["why"] == "timeout" and e["winner"] == sb))
+    c.get("ended")
+    b.say(t="queue", f="tide", deck=None)
+    b.get("queued")
+    c.say(t="queue", f="dusk", deck=None)
+    mb, mc = b.get("match"), c.get("match")
+    b.say(t="at", id=mb["id"], seq=0, s=0, due=mb["now"] + 1000)
+    c.say(t="at", id=mb["id"], seq=0, s=1, due=mb["now"] + 1000)
+    check("phones that disagree about the clock end without a winner", (b.get("ended") or {}).get("why") == "void")
+    c.get("ended")
+    c.close()
+    c.open(v=1)
+    c.get("friends")
+    b.say(t="queue", f="tide", deck=None)
+    b.get("queued")
+    c.say(t="queue", f="dusk", deck=None)
+    mb, mc = b.get("match"), c.get("match")
+    b.say(t="at", id=mb["id"], seq=0, s=0, due=mb["now"] + 100)
+    c.say(t="at", id=mb["id"], seq=0, s=0, due=mb["now"] + 100)
+    check("no server clock against an older game version", b.get("move", 2.5) is None)
+    b.say(t="void", id=mb["id"])
+    c.get("ended")
+    c.close()
+
+    step(9, "sign-out and removal")
     c.open()
     c.get("friends")
     c.say(t="logout")
