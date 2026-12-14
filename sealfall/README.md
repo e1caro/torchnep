@@ -1,10 +1,11 @@
 # Sealfall
 
 An original card duel for the phone, in one page (`index.html`, no build step, no server). Two crews face each other:
-each has a **Champion** protected by four **seals**. You gain **aether** every turn, spend it to play **allies** and
-**rites** or to **imbue** an attacker with extra power, and attack the rival Champion to break seals. A broken seal
-goes to its owner's hand, and some cards trigger a **Seal Burst** when they are broken. With no seals left, the next
-hit on the Champion ends the duel.
+each has a **Champion** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
+it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
+for its owner, so the player who is being hit can play bigger cards, and some cards trigger a **Seal Burst** when
+they are broken. Every attack after your first in a turn has +1 power (**Momentum**). Break the rival's last seal
+and you win.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - Four crews with a 30-card starter deck each: Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and
@@ -34,10 +35,16 @@ ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 ## Checks
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
-drawing and returns the wins, turns and any error. The four starter decks win between 48 % and 52 % of 1,200 such
+drawing and returns the wins, turns and any error. The four starter decks win between 46 % and 53 % of 1,200 such
 duels. Icons are drawn from `icons/icon.svg` by
 `node tools/make-icons.js` (needs Playwright).
 
 The illustrations in `art/` were made on a PC with Kinema's own video model drawing single frames
 (`~/Kinema/scripts/stills.py ART_PROMPTS.md OUT`), then `tools/pick-art.py` copies the chosen try of each card here
 as a JPG.
+
+Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
+aether), attacks wind up and land with a hit sound, and one music loop plays in the background (`audio/theme.m4a`,
+made with the lo-fi maker in `~/MusicGen`; sound effects are synthesised in the page). Both can be switched off
+under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
+card game players, or no help.
