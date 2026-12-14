@@ -82,6 +82,12 @@ program: `deploy.py --update` (restarts only the Sealfall container, Caddy is no
   `https://e1caro.github.io/torchnep/sealfall/` (it can be added to the home screen).
 - **As an Android app:** see `../android-sealfall` (the APK is built by `.github/workflows/android-sealfall.yml`).
 
+## Download page
+
+`get.html` (https://e1caro.github.io/torchnep/sealfall/get.html) is the one link to give people: Android app file,
+iPhone steps and the Windows program, with the visitor's own device marked. It looks up the newest `Sealfall-1.N.apk`
+by itself.
+
 ## On a PC
 
 `sealfall-pc/Sealfall.pyw` opens the game in its own window with a layout made for a monitor: a wide playmat
