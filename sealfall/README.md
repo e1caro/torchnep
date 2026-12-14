@@ -26,7 +26,7 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   battle stands ready again), *Growth* (Verdant Circle: +1 power at the start of each of your turns, up to +2),
   *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
   more allies lie in your discard pile), *Volt* (Storm Aerie: +1 power for each attack already made this turn, up
-  to +3), *Armored* (Stone Hold: +2 power while the rival attacks it).
+  to +3), *Armored* (Stone Hold: +1 power during the rival turn).
 - **Campaign** (title screen): six chapters, one per crew, three duels each (the first against 4 seals, the last
   against 6). Every win gives boosters and cards of that crew; chapters 5 and 6 open when their crews do (levels
   3 and 5). Progress is kept in `sealfall.camp.v1`.
@@ -65,9 +65,12 @@ duels on average (runs of about 700 duels each swing by several points). The ico
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
 `python tools/balance.py 50 8` plays 12,000 such duels over every crew pairing and both seats (about 6 minutes)
-and prints the win share per crew. On 14 Dec 2026 all six crews were between 48.4 % and 51.6 % (error 0.8), first
-seat 50.1 %. Single pairings spread more: Stone Hold beats Cinder Vanguard 64 to 36, Glass Tide beats Umbral Court
-61 to 39.
+and prints the win share per crew. On 14 Dec 2026 (14,400 duels) all six crews were between 48.6 % and 51.4 %
+(error 0.7), first seat 49.5 %, and every single pairing within 57.4 to 42.6 (before the pairing pass the worst was
+65 to 35). What caused the lopsided pairings: bonuses on the rival's turn (Armored +2, Oma's Guardians +1), Glass
+Tide's return-to-hand effects, Umbral Court's discards and Blaze on the cheap Kessa. `balance.py N W "" cinder,stone`
+measures one pairing alone, which is the only way to see a card's effect on it: effects on a pairing are not additive,
+so every package must be re-measured on the whole table.
 
 The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
 jewels, all drawn by code in the style sheet); titles in Shippori Mincho B1, labels and
