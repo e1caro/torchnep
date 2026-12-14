@@ -487,6 +487,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card:has(.gem.g2)::after{filter:sepia(.9) saturate(2.2) hue-rotate(-8deg)}
 .card:has(.gem.g3)::after{filter:sepia(1) saturate(3) hue-rotate(-40deg)}
 @media (prefers-reduced-motion:reduce){.gem.g3{animation:none}}
+.swapnote{flex:1 1 100%;order:9;margin:1.2cqw 0 0;font-size:3.3cqw;color:var(--muted);text-align:center}
 /* craft:end */
 .pick span{font-size:min(3.9cqw,calc(15cqw/var(--n,4)*1.05));letter-spacing:.04em}
 .pick.shut .card{filter:grayscale(.9) opacity(.6)}
@@ -1116,9 +1117,11 @@ async function choose(p,cands,prompt,kind,optional){
     render();
   });
 }
+const weakest=p=>p.field.reduce((a,b)=>(card(b).cost*10+card(b).power)<(card(a).cost*10+card(a).power)?b:a);
 function aiChoose(kind,cands,p){
   const o=opp(p);
   if(kind==='own'){const g=cands.filter(u=>!u.isChamp&&hasKw(u,'guard'));const pool=g.length?g:cands;return pool.reduce((a,b)=>pow(p,b)>pow(p,a)?b:a);}
+  if(kind==='swap')return weakest(p);
   if(kind==='spend')return cands.reduce((a,b)=>pow(o,b)>pow(o,a)?b:a);
   return cands.reduce((a,b)=>(card(b).cost*10+pow(o,b))>(card(a).cost*10+pow(o,a))?b:a);
 }
@@ -1184,12 +1187,16 @@ function playable(p,cid){
   const c=CARDS[cid];
   if(c.type==='rite'&&!c.main)return 'Counter rites are played while you defend.';
   if(costOf(p,cid)>p.ae.ready)return 'Not enough ready aether.';
-  if(c.type==='ally'&&p.field.length>=MAXFIELD)return 'Your field is full.';
   if(c.type==='rite'&&!effUsable(p,c.main))return 'No valid target right now.';
   return '';
 }
 async function playCard(p,idx,ctx={}){
   const cid=p.hand[idx],c=CARDS[cid];
+  if(c.type==='ally'&&p.field.length>=MAXFIELD){
+    const out=await choose(p,p.field.slice(),`Your field is full. Choose what to discard to make room for ${c.name}.`,'swap',true);
+    if(!out)return;
+    leaveField(p,out);p.discard.push(out.cid);log(`${S(p,'discard')} ${card(out).name} to make room.`);if(!FAST){KO.add(out.uid);sfx.card();render();await sleep(p.isAI?420:260);}
+  }
   pay(p,costOf(p,cid));p.hand.splice(idx,1);
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
@@ -1266,8 +1273,9 @@ function aiPickPlay(p){
     if(cost>p.ae.ready-reserve&&c.cost<5)return;
     let s=0;
     if(c.type==='ally'){
-      if(p.field.length>=MAXFIELD)return;
-      s=c.cost*2+1;if(c.onPlay&&effUsable(p,c.onPlay))s+=2;if(c.kw.includes('dash')&&G.n>1)s+=1.5;
+      const full=p.field.length>=MAXFIELD,wc=full?card(weakest(p)).cost:0;
+      if(full&&c.cost<wc+3)return;
+      s=(c.cost-wc)*2+1;if(c.onPlay&&effUsable(p,c.onPlay))s+=2;if(c.kw.includes('dash')&&G.n>1)s+=1.5;
     }else if(c.main){
       const e=c.main;
       if(e.k==='defeat'||e.k==='bounce'){const t=effCands(p,e);if(!t.length)return;const m=Math.max(...t.map(u=>card(u).cost));if(e.k==='bounce'&&m<3)return;s=m*2+(e.k==='defeat'?2:0);}
@@ -1554,7 +1562,7 @@ function champRow(p){
 function midHTML(me){
   const last=G.log[G.log.length-1]||'';let m1,m2=last,btn='';
   const cur=G.players[G.turn];
-  if(UI.mode==='target'){m1=UI.prompt;m2=UI.atk?`Your attack: <b>${UI.atk.A}</b>.${coverMax(opp(G.players[G.view]),null)?` The rival can add up to <b>+${coverMax(opp(G.players[G.view]),null)}</b> with Cover.`:''} Tap a glowing card.`:'Tap a glowing card.';btn=UI.optional?`<button class="btn ghost" data-act="skip">${UI.prompt.startsWith('Choose what')?'Cancel':'Skip'}</button>`:'';}
+  if(UI.mode==='target'){m1=UI.prompt;m2=UI.atk?`Your attack: <b>${UI.atk.A}</b>.${coverMax(opp(G.players[G.view]),null)?` The rival can add up to <b>+${coverMax(opp(G.players[G.view]),null)}</b> with Cover.`:''} Tap a glowing card.`:'Tap a glowing card.';btn=UI.optional?`<button class="btn ghost" data-act="skip">${UI.prompt.includes('Choose what')?'Cancel':'Skip'}</button>`:'';}
   else if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A;
     m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Champion':'your '+card(c.t).name}`;
@@ -1602,7 +1610,7 @@ function renderInsp(){
   else if(ref[0]==='h'){
     const i=+ref.slice(2),cid=me.hand[i];if(!cid)return closeInsp();
     h=cardHTML(cid,{big:true,cost:costOf(me,cid)});
-    if(myTurn){why=playable(me,cid);acts=`<button class="btn" data-act="play"${why?' disabled':''}>Play for ${costOf(me,cid)}</button>`;}
+    if(myTurn){why=playable(me,cid);acts=`<button class="btn" data-act="play"${why?' disabled':''}>Play for ${costOf(me,cid)}</button>`+(!why&&CARDS[cid].type==='ally'&&me.field.length>=MAXFIELD?`<p class="swapnote">Your field is full: you will choose an ally to discard.</p>`:'');}
   }else{
     const f=findUnit(ref.slice(2));if(!f)return closeInsp();
     const {p,u}=f,c=card(u),pw=pow(p,u);
@@ -1679,6 +1687,7 @@ function openRules(){
 <li><b>Goal.</b> Break all ${SEALS} seals guarding the rival Champion. When the last one breaks, you win.</li>
 <li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
 <li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
+<li><b>Field.</b> You can have ${MAXFIELD} allies. With a full field you can still play an ally: choose one of yours to discard first. It goes to your used pile and its effects do not happen.</li>
 <li><b>Aether.</b> Pay it to play allies and rites. You can also infuse: tap one of your cards that can attack and press Infuse to put 1 aether on it for +1 power until your turn ends; that aether comes back at your next turn. Spent aether comes back at the start of your turn.</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
 <li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>

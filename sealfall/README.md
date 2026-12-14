@@ -55,14 +55,18 @@ ready prompt for each of the 96 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 ## Checks
 
+**Full field.** The field holds five allies. With a full field an ally can still be played: the player chooses one
+of their allies to discard first (used pile, no Last Breath, infused aether comes back). The computer does it for an
+ally at least 3 aether dearer than its weakest.
+
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
 drawing and returns the wins, turns and any error. The four starter decks win between about 48 % and 52 % of such
 duels on average (runs of about 700 duels each swing by several points). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
 `python tools/balance.py 50 8` plays 12,000 such duels over every crew pairing and both seats (about 6 minutes)
-and prints the win share per crew. On 14 Dec 2026 all six crews were between 48.3 % and 51.5 % (error 0.8), first
-seat 49.9 %. Single pairings spread more: Stone Hold beats Cinder Vanguard 64 to 36, Glass Tide beats Umbral Court
+and prints the win share per crew. On 14 Dec 2026 all six crews were between 48.4 % and 51.6 % (error 0.8), first
+seat 50.1 %. Single pairings spread more: Stone Hold beats Cinder Vanguard 64 to 36, Glass Tide beats Umbral Court
 61 to 39.
 
 The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
