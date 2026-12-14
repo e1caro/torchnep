@@ -3,8 +3,9 @@
 An original card duel for the phone, in one page (`index.html`, no build step, no server). Two crews face each other:
 each has a **Champion** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
 it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
-for its owner, so the player who is being hit can play bigger cards, and some cards trigger a **Seal Burst** when
-they are broken. Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Champion or a **tilted**
+for its owner, so the player who is being hit can play bigger cards; a card taken from the seals has no other
+effect. Each crew has a 0-cost **Ambush** ally that can also be played while the rival attacks, as a surprise
+defender. Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Champion or a **tilted**
 rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your own card. To defend, tilt your own ready allies
 for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
 
@@ -42,25 +43,28 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 
 Every card is drawn by code (`art` in `index.html`), which is a placeholder quality. Real illustrations replace the
 drawings one by one: put `art/<card id>.png` (or `.jpg`, `.webp`) in this folder. The ids, the framing rules and a
-ready prompt for each of the 60 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
+ready prompt for each of the 64 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 
 ## Checks
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
-drawing and returns the wins, turns and any error. The four starter decks win between 48 % and 53 % of such
-duels (three runs of 1,080). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
+drawing and returns the wins, turns and any error. The four starter decks win between about 48 % and 52 % of such
+duels on average (runs of about 700 duels each swing by several points). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
-The look: night lacquer, ivory paper, vermilion seals and gold lines; titles in Shippori Mincho B1, labels and
+The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
+jewels, all drawn by code in the style sheet); titles in Shippori Mincho B1, labels and
 numbers in Barlow Condensed (both under the SIL Open Font License; the Latin part of each weight used is in `fonts/`
 with the licence texts, so the app needs no connection). The backdrops in `ui/` (title screen, duel table, one per crew) are paintings made with
 Kinema from `tools/ui-art-prompts.md`; `tools/pick-ui-art.py` copies the chosen try of each one.
 
 The illustrations in `art/` were made on a PC with Kinema's own video model drawing single frames
 (`~/Kinema/scripts/stills.py ART_PROMPTS.md OUT`), then `tools/pick-art.py` copies the chosen try of each card here
-as a JPG, and the next try as the card's alternate art (`art/<card id>_alt.jpg`). The style is painted high
-fantasy: heroes as Champions, monsters and creatures of each crew as allies. The earlier anime prompts are kept in
-`tools/art-prompts-anime-old.md`.
+as a JPG, and the next try as the card's alternate art (`art/<card id>_alt.jpg`). The style is detailed storybook
+anime with fine ink lines and watercolour colour: heroes as Champions, monsters and creatures of each crew as allies.
+The Champions and the other human characters have alternate art in a second, softer storybook style
+(`tools/art-prompts-alt.md`, `pick-art.py STILLS --alt-from FOLDER`); the creatures use their second try. The
+earlier anime prompts are kept in `tools/art-prompts-anime-old.md`.
 
 Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
 aether), attacks wind up and land with a hit sound, and one battle music loop plays in the background (`audio/theme.m4a`,

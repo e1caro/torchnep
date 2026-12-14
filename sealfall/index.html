@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Sealfall card duel</title>
-<meta name="claude:search" content="Sealfall is an original trading card game for phones with anime-style character cards. Pick one of four crews, play allies and rites with aether, attack the rival champion and break its five seals, against the computer or a second player on the same device. Broken seals turn into aether and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
-<meta name="theme-color" content="#0c1114">
+<meta name="claude:search" content="Sealfall is an original trading card game for phones with storybook anime cards. Pick one of four crews, play allies and rites with aether, attack the rival champion and break its five seals, against the computer or a second player on the same device. Broken seals turn into aether and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
+<meta name="theme-color" content="#efe4cb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,34 +19,34 @@
 @font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-800.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   /* Layout: one phone-width column. Rival on top, you at the bottom, hand along the base, one black instruction band across the middle. */
-  --bg:#0c1114; --bg2:#18242a; --ink:#07090b; --paper:#f4ead6; --pop:#e9b44c; --hot:#ef4a2b; --ae:#86ead9; --muted:#93a19c;
-  --panel:#10171b; --line:rgba(233,180,76,.36); --blade:1cqw 3.4cqw 1cqw 3.4cqw;
-  --cinder:#f26a3d; --grove:#74c66b; --tide:#5fb0ea; --dusk:#b08cf0;
-  --good:#8ee6a0; --bad:#ff7461;
+  --bg:#efe4cb; --bg2:#e3d3ae; --ink:#2b2118; --paper:#f7efdc; --pop:#8a5a14; --hot:#b8402a; --ae:#2a8a80; --muted:#6b5c4a;
+  --panel:#f3e9d2; --line:rgba(70,50,28,.5); --blade:1.4cqw;
+  --cinder:#c2512d; --grove:#4c8746; --tide:#3a79ad; --dusk:#7558a8;
+  --good:#2e7a45; --bad:#b03a22;
   --title:'Shippori Mincho B1','Yu Mincho','Hiragino Mincho ProN','Songti SC',Georgia,serif;
   --num:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
   --body:'Barlow Semi Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:#050708;color:var(--paper);font-family:var(--body);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{background:#cbb88f;color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
 #app{position:relative;height:100%;max-width:500px;margin:0 auto;container-type:size;overflow:hidden;
-  background:linear-gradient(rgba(9,13,15,.3),rgba(9,13,15,.08) 50%,rgba(9,13,15,.45)),url(ui/table.jpg) center/cover,var(--bg)}
+  background:linear-gradient(rgba(239,228,203,.3),rgba(239,228,203,.12) 50%,rgba(239,228,203,.4)),url(ui/table.jpg) center/cover,var(--bg)}
 #app>*{--cw:min(17.4cqw,10.3cqh)}
 
 /* ---------- board ---------- */
 .board{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:1.4cqw}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:0 3.5cqw;font-size:3.5cqw;color:var(--muted);min-height:8.5cqw}
-.hud b{color:var(--paper);font-weight:700}
+.hud b{color:var(--ink);font-weight:700}
 .hud .who{display:flex;align-items:center;gap:1.8cqw;min-width:0}
-.dot{width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--fc);flex:none;box-shadow:0 0 0 .5cqw rgba(7,9,11,.7),0 0 0 .7cqw var(--fc)}
-.iconbtn{background:rgba(7,9,11,.72);border:1.5px solid var(--line);color:var(--pop);border-radius:var(--blade);min-width:10.5cqw;height:8.5cqw;display:grid;place-items:center;padding:0 2cqw;transition:scale .12s ease-out}
+.dot{width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--fc);flex:none;box-shadow:0 0 0 .5cqw rgba(247,239,220,0.7),0 0 0 .7cqw var(--fc)}
+.iconbtn{background:rgba(247,239,220,0.72);border:1.5px solid var(--line);color:var(--pop);border-radius:var(--blade);min-width:10.5cqw;height:8.5cqw;display:grid;place-items:center;padding:0 2cqw;transition:scale .12s ease-out}
 .iconbtn:active{scale:.94}
 .iconbtn svg{width:5cqw;height:5cqw}
 .field{display:grid;grid-template-columns:repeat(5,var(--cw));justify-content:center;gap:1.3cqw;min-height:calc(var(--cw)*1.4)}
-.slot{border:1px dashed rgba(233,180,76,.2);border-radius:calc(var(--cw)*.06);aspect-ratio:5/7;background:rgba(7,9,11,.22)}
+.slot{border:1px dashed rgba(122,84,28,0.2);border-radius:calc(var(--cw)*.06);aspect-ratio:5/7;background:rgba(247,239,220,0.22)}
 .champrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3cqw;padding:0 3.5cqw}
 .seals{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:.6cqw}
 .pile{display:flex;min-height:calc(var(--cw)*.84)}
@@ -54,59 +54,58 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pile .back+.back{margin-left:calc(var(--cw)*-.38)}
 .pile .none{font:800 3.8cqw var(--title);color:var(--bad);align-self:center}
 .lbl{font-size:3.1cqw;color:var(--muted);line-height:1.1;white-space:nowrap}
-.lbl b{color:var(--paper);font:700 1.3em var(--num)}
+.lbl b{color:var(--ink);font:700 1.3em var(--num)}
 .res{justify-self:start;display:flex;flex-direction:column;gap:1cqw}
 .pips{display:grid;grid-template-columns:repeat(5,3.5cqw);gap:1.1cqw;padding:.6cqw}
-.pip{width:3.1cqw;height:3.1cqw;transform:rotate(45deg);border-radius:.3cqw;border:1px solid rgba(244,234,214,.2)}
+.pip{width:3.1cqw;height:3.1cqw;transform:rotate(45deg);border-radius:.3cqw;border:1px solid rgba(43,33,24,0.2)}
 .pip.ready{background:var(--ae);border-color:#eafffb;box-shadow:0 0 1.6cqw rgba(134,234,217,.65)}
 .pip.spent{background:#23564f;border-color:#3a7d73}
 .pip.imb{background:transparent;border:1.5px solid var(--ae)}
 .back{width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.08);flex:none;
   background:url(icons/icon.svg) center/74% no-repeat,linear-gradient(160deg,#fbf3e2,#e4d5b6);
-  box-shadow:0 0 0 calc(var(--w)*.035) var(--ink),0 .5cqw 1.2cqw rgba(0,0,0,.55)}
-.mid{position:relative;z-index:7;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3cqw;padding:1.6cqw 3.5cqw 1.6cqw 4.4cqw;min-height:15cqw;background:linear-gradient(90deg,rgba(7,9,11,.94),rgba(7,9,11,.8));border-block:1px solid var(--line);box-shadow:inset 1.1cqw 0 0 var(--hot)}
-.mid .m1{font:800 5cqw/1.08 var(--title);color:var(--paper);text-wrap:balance}
+  box-shadow:0 0 0 calc(var(--w)*.035) var(--ink),0 .5cqw 1.2cqw rgba(70,48,24,0.25)}
+.mid{position:relative;z-index:7;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3cqw;padding:1.6cqw 3.5cqw 1.6cqw 4.4cqw;min-height:15cqw;background:linear-gradient(90deg,rgba(247,239,220,0.94),rgba(247,239,220,0.8));border-block:1px solid var(--line);box-shadow:inset 1.1cqw 0 0 var(--hot)}
+.mid .m1{font:800 5cqw/1.08 var(--title);color:var(--ink);text-wrap:balance}
 .mid .m2{font-size:3.3cqw;color:var(--muted);line-height:1.18;margin-top:.6cqw}
-.mid .m2 b{color:var(--paper);font-weight:700} .mid .m2 .ok{color:var(--good);font-weight:700} .mid .m2 .no{color:var(--bad);font-weight:700}
+.mid .m2 b{color:var(--ink);font-weight:700} .mid .m2 .ok{color:var(--good);font-weight:700} .mid .m2 .no{color:var(--bad);font-weight:700}
 .btn{background:var(--hot);color:#fff7ea;border:0;border-radius:var(--blade);font:700 4.3cqw/1 var(--num);letter-spacing:.09em;text-transform:uppercase;padding:0 5cqw;min-height:10.5cqw;
   white-space:nowrap;transition:scale .12s ease-out,filter .12s ease-out}
 .btn:active{scale:.95;filter:brightness(.88)}
-.btn.ghost{background:rgba(7,9,11,.6);color:var(--paper);box-shadow:inset 0 0 0 1.5px rgba(244,234,214,.5)}
+.btn.ghost{background:rgba(247,239,220,0.6);color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(43,33,24,0.5)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn:focus-visible,.iconbtn:focus-visible,.pick:focus-visible,.seg button:focus-visible{outline:2px solid var(--pop);outline-offset:3px}
-.hand{display:flex;justify-content:center;align-items:flex-end;padding:2cqw 3cqw 2.4cqw;min-height:calc(var(--cw)*1.6 + 4.4cqw);background:linear-gradient(transparent,rgba(4,6,7,.72))}
+.hand{display:flex;justify-content:center;align-items:flex-end;padding:2cqw 3cqw 2.4cqw;min-height:calc(var(--cw)*1.6 + 4.4cqw);background:linear-gradient(transparent,rgba(247,239,220,0.72))}
 .hand .card{--w:calc(var(--cw)*1.14)}
 .hand .empty{align-self:center;color:var(--muted);font-size:3.4cqw}
 
 /* ---------- cards: full art inside a foil frame ---------- */
-.f-cinder{--fc:var(--cinder);--fg:linear-gradient(155deg,#ffd9a0,#f26a3d 40%,#7c1d1a)}
-.f-grove{--fc:var(--grove);--fg:linear-gradient(155deg,#e4f5b0,#74c66b 40%,#17513b)}
-.f-tide{--fc:var(--tide);--fg:linear-gradient(155deg,#d2f1ff,#5fb0ea 40%,#1e3a7a)}
-.f-dusk{--fc:var(--dusk);--fg:linear-gradient(155deg,#ecdcff,#b08cf0 40%,#39206e)}
-.card{--w:var(--cw);--u:calc(var(--w)/10);width:var(--w);aspect-ratio:5/7;position:relative;border-radius:calc(var(--u)*.75);background:var(--fg);color:var(--paper);
-  box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 calc(var(--u)*.3) calc(var(--u)*.7) rgba(0,0,0,.55);overflow:hidden;flex:none;transition:transform .16s,filter .16s}
-.card.t-champ{--fg:linear-gradient(155deg,#fff1c4,#e9b44c 36%,#8a5a12 64%,#f6d98c)}
+.f-cinder{--fc:var(--cinder);--fg:linear-gradient(155deg,#f8e3c8,#e08a62 55%,#b8502e)}
+.f-grove{--fc:var(--grove);--fg:linear-gradient(155deg,#eef2cf,#93bd7e 55%,#4f8548)}
+.f-tide{--fc:var(--tide);--fg:linear-gradient(155deg,#e2f0f4,#86b6d6 55%,#3f78a8)}
+.f-dusk{--fc:var(--dusk);--fg:linear-gradient(155deg,#efe4f2,#ac96cf 55%,#6c539c)}
+.card{--w:var(--cw);--u:calc(var(--w)/10);width:var(--w);aspect-ratio:5/7;position:relative;border-radius:calc(var(--u)*.75);background:var(--fg);color:var(--ink);
+  box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 calc(var(--u)*.3) calc(var(--u)*.7) rgba(70,48,24,0.25);overflow:hidden;flex:none;transition:transform .16s,filter .16s}
+.card.t-champ{--fg:linear-gradient(155deg,#fbf0cd,#d9b25c 45%,#a87a22 70%,#ecd391)}
 .card.t-rite{--fg:repeating-linear-gradient(135deg,var(--ink) 0 calc(var(--u)*.5),var(--fc) calc(var(--u)*.5) calc(var(--u)*1))}
-.card .art{position:absolute;inset:calc(var(--u)*.34);border-radius:calc(var(--u)*.45);overflow:hidden;background:#111;box-shadow:0 0 0 calc(var(--u)*.12) var(--ink)}
+.card .art{position:absolute;inset:calc(var(--u)*.34);border-radius:calc(var(--u)*.45);overflow:hidden;background:#efe4cb;box-shadow:0 0 0 calc(var(--u)*.12) var(--ink)}
 .card .art svg{width:100%;height:100%;display:block}
 .card .art img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 10%}
-.card .art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(12,8,24,.9) 96%)}
-.card .cost{position:absolute;left:calc(var(--u)*-.05);top:calc(var(--u)*-.05);width:calc(var(--u)*3.3);height:calc(var(--u)*3.3);background:var(--ink);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:grid;place-items:center}
+.card .art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(247,239,220,0.9) 96%)}
+.card .cost{position:absolute;left:calc(var(--u)*-.05);top:calc(var(--u)*-.05);width:calc(var(--u)*3.3);height:calc(var(--u)*3.3);background:var(--paper);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:grid;place-items:center}
 .card .cost::before{content:'';position:absolute;inset:calc(var(--u)*.28);clip-path:inherit;background:linear-gradient(160deg,#f2fffc,var(--ae) 55%,#3aa596)}
-.card .cost span{position:relative;font:700 calc(var(--u)*1.75)/1 var(--num);color:var(--ink)}
+.card .cost span{position:relative;font:700 calc(var(--u)*1.75)/1 var(--num);color:var(--paper)}
 .card .cost.cheap::before{background:linear-gradient(160deg,#f0fff4,var(--good) 55%,#16a34a)}
-.card .crown{position:absolute;left:calc(var(--u)*.55);top:calc(var(--u)*.55);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:var(--ink);color:var(--pop);display:grid;place-items:center;border:calc(var(--u)*.14) solid var(--pop)}
+.card .crown{position:absolute;left:calc(var(--u)*.55);top:calc(var(--u)*.55);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:var(--paper);color:var(--pop);display:grid;place-items:center;border:calc(var(--u)*.14) solid var(--pop)}
 .card .crown svg{width:62%;height:62%}
 .card .tags{position:absolute;right:calc(var(--u)*.5);top:calc(var(--u)*.5);display:flex;flex-direction:column;gap:calc(var(--u)*.22)}
-.card .tags i{width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:var(--ink);color:var(--pop);display:grid;place-items:center;border:calc(var(--u)*.12) solid var(--pop)}
-.card .tags i.k-burst{color:var(--hot);border-color:var(--hot)}
+.card .tags i{width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:var(--paper);color:var(--pop);display:grid;place-items:center;border:calc(var(--u)*.12) solid var(--pop)}
 .card .tags svg{width:62%;height:62%}
-.card .pw{position:absolute;left:calc(var(--u)*.75);bottom:calc(var(--u)*.3);font:italic 700 calc(var(--u)*3.2)/1 var(--num);color:#fffaf0;-webkit-text-stroke:calc(var(--u)*.42) var(--ink);paint-order:stroke fill}
+.card .pw{position:absolute;left:calc(var(--u)*.75);bottom:calc(var(--u)*.3);font:italic 700 calc(var(--u)*3.2)/1 var(--num);color:#fffaf0;-webkit-text-stroke:calc(var(--u)*.42) var(--paper);paint-order:stroke fill}
 .card .pw.up{color:var(--good)} .card .pw.down{color:var(--bad)}
-.card .rt{position:absolute;left:calc(var(--u)*.75);bottom:calc(var(--u)*.75);font:700 calc(var(--u)*1.3)/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--pop);-webkit-text-stroke:calc(var(--u)*.3) var(--ink);paint-order:stroke fill}
-.card .df{position:absolute;right:calc(var(--u)*.6);bottom:calc(var(--u)*.7);font:700 calc(var(--u)*1.35)/1 var(--num);background:var(--paper);color:var(--ink);padding:calc(var(--u)*.2) calc(var(--u)*.4);border-radius:calc(var(--u)*.2) calc(var(--u)*.6) calc(var(--u)*.2) calc(var(--u)*.6)}
-.card .imb{position:absolute;left:50%;top:calc(var(--u)*.5);transform:translateX(-50%) skewX(-10deg);background:var(--ae);color:var(--ink);font:italic 800 calc(var(--u)*1.5)/1.2 var(--num);border-radius:calc(var(--u)*.3);padding:0 calc(var(--u)*.45);box-shadow:0 0 calc(var(--u)*1) var(--ae)}
-.card .zz{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--ink);color:var(--paper);font:700 calc(var(--u)*1.15)/1.35 var(--num);letter-spacing:.06em;text-transform:uppercase;border-radius:calc(var(--u)*.2) calc(var(--u)*.6) calc(var(--u)*.2) calc(var(--u)*.6);padding:0 calc(var(--u)*.5);opacity:.94;white-space:nowrap}
+.card .rt{position:absolute;left:calc(var(--u)*.75);bottom:calc(var(--u)*.75);font:700 calc(var(--u)*1.3)/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--pop);-webkit-text-stroke:calc(var(--u)*.3) var(--paper);paint-order:stroke fill}
+.card .df{position:absolute;right:calc(var(--u)*.6);bottom:calc(var(--u)*.7);font:700 calc(var(--u)*1.35)/1 var(--num);background:var(--ink);color:var(--paper);padding:calc(var(--u)*.2) calc(var(--u)*.4);border-radius:calc(var(--u)*.2) calc(var(--u)*.6) calc(var(--u)*.2) calc(var(--u)*.6)}
+.card .imb{position:absolute;left:50%;top:calc(var(--u)*.5);transform:translateX(-50%) skewX(-10deg);background:var(--ae);color:var(--paper);font:italic 800 calc(var(--u)*1.5)/1.2 var(--num);border-radius:calc(var(--u)*.3);padding:0 calc(var(--u)*.45);box-shadow:0 0 calc(var(--u)*1) var(--ae)}
+.card .zz{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);font:700 calc(var(--u)*1.15)/1.35 var(--num);letter-spacing:.06em;text-transform:uppercase;border-radius:calc(var(--u)*.2) calc(var(--u)*.6) calc(var(--u)*.2) calc(var(--u)*.6);padding:0 calc(var(--u)*.5);opacity:.94;white-space:nowrap}
 .card.spent{transform:rotate(12deg) scale(.93);filter:brightness(.55) saturate(.6)}
 .card.awake{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 calc(var(--u)*2) calc(var(--u)*.3) var(--fc)}
 .card.cand{outline:calc(var(--u)*.36) solid var(--pop);outline-offset:calc(var(--u)*.16);animation:pulse 1s ease-in-out infinite;z-index:5;filter:none}
@@ -118,23 +117,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pulse{50%{outline-color:#fff;outline-offset:calc(var(--u)*.36)}}
 @keyframes hit{0%{scale:1;filter:brightness(3) saturate(0)}18%{scale:.84;translate:0 5%;filter:brightness(2) saturate(.3)}46%{scale:1.06;translate:-4% 0;filter:none}72%{translate:3% 0}100%{scale:1;translate:0 0}}
 /* large reading card */
-.card.big{aspect-ratio:auto;height:calc(var(--u)*18.6);background:var(--ink);box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) var(--fc),0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(0,0,0,.7)}
-.card.big.t-champ{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) #f7b500,0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(0,0,0,.7)}
+.card.big{aspect-ratio:auto;height:calc(var(--u)*18.6);background:var(--paper);box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) var(--fc),0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(70,48,24,0.32)}
+.card.big.t-champ{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.4) #f7b500,0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(70,48,24,0.32)}
 .card.big .art{inset:0 0 auto 0;height:calc(var(--u)*10.4);border-radius:0;box-shadow:none}
-.card.big .art::after{background:linear-gradient(transparent 70%,var(--ink) 100%)}
+.card.big .art::after{background:linear-gradient(transparent 70%,var(--paper) 100%)}
 .card.big .cost{width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);left:calc(var(--u)*.15);top:calc(var(--u)*.15)}
 .card.big .cost::before{inset:calc(var(--u)*.2)}
 .card.big .cost span{font-size:calc(var(--u)*1.25)}
 .card.big .crown{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);left:calc(var(--u)*.4);top:calc(var(--u)*.4)}
 .card.big .tags{right:calc(var(--u)*.4);top:calc(var(--u)*.4)}
 .card.big .tags i{width:calc(var(--u)*1.25);height:calc(var(--u)*1.25);border-width:calc(var(--u)*.08)}
-.card.big .nm{position:absolute;left:0;top:calc(var(--u)*9.3);background:var(--paper);color:var(--ink);padding:calc(var(--u)*.22) calc(var(--u)*1) calc(var(--u)*.26) calc(var(--u)*.7);border-left:calc(var(--u)*.3) solid var(--hot);border-radius:0 calc(var(--u)*.9) calc(var(--u)*.2) 0;max-width:96%}
+.card.big .nm{position:absolute;left:0;top:calc(var(--u)*9.3);background:var(--ink);color:var(--paper);padding:calc(var(--u)*.22) calc(var(--u)*1) calc(var(--u)*.26) calc(var(--u)*.7);border-left:calc(var(--u)*.3) solid var(--hot);border-radius:0 calc(var(--u)*.9) calc(var(--u)*.2) 0;max-width:96%}
 .card.big .nm b{font:800 calc(var(--u)*1.16)/1.05 var(--title);display:block}
 .card.big .nm small{font:600 calc(var(--u)*.58)/1.15 var(--num);text-transform:uppercase;letter-spacing:.08em;display:block;color:#5a4a3a}
 .card.big .nm.solo b{font-size:calc(var(--u)*1.05);padding:calc(var(--u)*.2) 0}
 .card.big .ty{position:absolute;left:calc(var(--u)*.6);right:calc(var(--u)*.6);top:calc(var(--u)*11.7);font:600 calc(var(--u)*.52)/1 var(--num);text-transform:uppercase;letter-spacing:.14em;color:var(--fc)}
-.card.big .tx{position:absolute;left:calc(var(--u)*.6);right:calc(var(--u)*.6);top:calc(var(--u)*12.4);bottom:calc(var(--u)*2.3);font-size:calc(var(--u)*.58);line-height:1.2;overflow:auto;display:flex;flex-direction:column;gap:calc(var(--u)*.22);color:var(--paper)}
+.card.big .tx{position:absolute;left:calc(var(--u)*.6);right:calc(var(--u)*.6);top:calc(var(--u)*12.4);bottom:calc(var(--u)*2.3);font-size:calc(var(--u)*.58);line-height:1.2;overflow:auto;display:flex;flex-direction:column;gap:calc(var(--u)*.22);color:var(--ink)}
 .card.big .tx b{font-weight:700;color:var(--pop)}
+.card.big .tx.n3{font-size:calc(var(--u)*.5);line-height:1.14}.card.big .tx.n4{font-size:calc(var(--u)*.48);line-height:1.13}.card.big .tx.n5{font-size:calc(var(--u)*.44);line-height:1.1}
 .card.big .tx i{color:var(--muted)}
 .card.big .pw{font-size:calc(var(--u)*2);left:calc(var(--u)*.6);bottom:calc(var(--u)*.2);-webkit-text-stroke:0}
 .card.big .pw::after{content:' power';font:600 calc(var(--u)*.55)/1 var(--num);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
@@ -143,58 +143,57 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card.big .df::before{content:'cover '}
 
 /* ---------- overlays ---------- */
-.ov{position:absolute;inset:0;z-index:40;background:rgba(5,7,8,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqw;padding:5cqw}
+.ov{position:absolute;inset:0;z-index:40;background:rgba(247,239,220,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqw;padding:5cqw}
 .ov[hidden],#show[hidden],.screen[hidden]{display:none}
 .ov.opaque{background:var(--bg)}
 #insp .card.big{--w:min(58cqw,30cqh)}
-.state{font-size:3.6cqw;color:var(--paper);text-align:center;max-width:82cqw;line-height:1.25;text-wrap:balance}
+.state{font-size:3.6cqw;color:var(--ink);text-align:center;max-width:82cqw;line-height:1.25;text-wrap:balance}
 .acts{display:flex;gap:3.4cqw;flex-wrap:wrap;justify-content:center}
 .why{font-size:3.4cqw;color:var(--muted);text-align:center;max-width:82cqw}
-#show{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;pointer-events:none;background:rgba(5,7,8,.55)}
+#show{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;pointer-events:none;background:rgba(247,239,220,0.55)}
 #show .card.big{--w:min(46cqw,25cqh);animation:pop .22s ease-out}
-#show .cap{font:800 6.4cqw/1 var(--title);color:var(--paper);text-shadow:0 0 3cqw #000,0 0 1cqw #000}
+#show .cap{font:800 6.4cqw/1 var(--title);color:var(--ink);text-shadow:0 0 3cqw #f7efdc,0 0 1cqw #f7efdc}
 @keyframes pop{from{transform:scale(.8) rotate(-4deg);opacity:0}}
 #fx{position:absolute;inset:0;z-index:30;pointer-events:none}
-.float{position:absolute;transform:translate(-50%,-50%);font:italic 700 6.8cqw/1 var(--num);letter-spacing:.02em;text-transform:uppercase;color:#fffaf0;-webkit-text-stroke:1.5cqw var(--ink);paint-order:stroke fill;white-space:nowrap;animation:rise 1.25s ease-out forwards}
+.float{position:absolute;transform:translate(-50%,-50%);font:italic 700 6.8cqw/1 var(--num);letter-spacing:.02em;text-transform:uppercase;color:#fffaf0;-webkit-text-stroke:1.5cqw var(--paper);paint-order:stroke fill;white-space:nowrap;animation:rise 1.25s ease-out forwards}
 .float.bad{color:var(--bad)} .float.good{color:var(--good)} .float.brass{color:var(--pop)}
 @keyframes rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6) rotate(-6deg)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15) rotate(-6deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) rotate(-6deg)}}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:1.6cqw 6cqw 1.6cqw 6cqw;padding:5.4cqw 5cqw 5cqw;width:100%;max-height:88cqh;overflow:auto;display:flex;flex-direction:column;gap:3.4cqw;box-shadow:inset 0 1.1cqw 0 var(--hot),0 4cqw 14cqw rgba(0,0,0,.65)}
-.sheet h2{font:800 7.2cqw/1.1 var(--title);margin:0;color:var(--paper);text-wrap:balance}
-.sheet p,.sheet li{font-size:3.8cqw;line-height:1.35;margin:0;color:var(--paper)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:1.6cqw 6cqw 1.6cqw 6cqw;padding:5.4cqw 5cqw 5cqw;width:100%;max-height:88cqh;overflow:auto;display:flex;flex-direction:column;gap:3.4cqw;box-shadow:inset 0 1.1cqw 0 var(--hot),0 4cqw 14cqw rgba(70,48,24,0.29)}
+.sheet h2{font:800 7.2cqw/1.1 var(--title);margin:0;color:var(--ink);text-wrap:balance}
+.sheet p,.sheet li{font-size:3.8cqw;line-height:1.35;margin:0;color:var(--ink)}
 .sheet ul{margin:0;padding-left:5cqw;display:flex;flex-direction:column;gap:1.4cqw}
 .sheet li b{color:var(--pop);font-weight:700}
 .sheet li svg{vertical-align:-2px;color:var(--pop)}
 .sheet .col{display:flex;flex-direction:column;gap:3.2cqw;padding:0 2cqw 1cqw 1cqw}
 .sheet>.btn{margin:0 2cqw 1cqw 1cqw;position:sticky;bottom:0;flex:none}
-.sheet>.btn.ghost{background:#0a0f12;box-shadow:inset 0 0 0 1.5px rgba(244,234,214,.5),0 0 0 2.4cqw var(--panel),0 -5cqw 4cqw 1cqw var(--panel)}
+.sheet>.btn.ghost{background:#f3e9d2;box-shadow:inset 0 0 0 1.5px rgba(43,33,24,0.5),0 0 0 2.4cqw var(--panel),0 -5cqw 4cqw 1cqw var(--panel)}
 .sheet .loglist{font-size:3.5cqw;color:var(--muted);display:flex;flex-direction:column;gap:1cqw}
 .mull{display:flex;justify-content:center;gap:1.6cqw;flex-wrap:wrap;padding:1cqw}
 .mull .card{--w:calc(var(--cw)*.94)}
 .gal{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4cqw;justify-items:center;padding:.6cqw}
 .gal .card{--w:18.6cqw}
 .gal h3{grid-column:1/-1;justify-self:start;font:800 5.4cqw/1.1 var(--title);margin:2cqw 0 0;color:var(--fc)}
-.burst .card.big{--w:min(44cqw,24cqh)}
 
 /* ---------- deck builder ---------- */
 .deckrow{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqw;max-width:92cqw}
-.chip{background:rgba(7,9,11,.6);border:1.5px solid var(--line);border-radius:99px;color:var(--paper);font:700 3.4cqw/1 var(--num);text-transform:uppercase;letter-spacing:.07em;padding:2.3cqw 3.6cqw}
-.chip.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.chip{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:99px;color:var(--ink);font:700 3.4cqw/1 var(--num);text-transform:uppercase;letter-spacing:.07em;padding:2.3cqw 3.6cqw}
+.chip.on{background:var(--ink);border-color:var(--paper);color:var(--paper)}
 .dh{font:800 5.4cqw/1.1 var(--title);margin:2cqw 0 0;color:var(--fc)}
-.dk{display:flex;align-items:center;gap:2cqw;border:1px solid var(--line);box-shadow:inset 1cqw 0 0 var(--fc);border-radius:var(--blade);padding:2.4cqw 2.6cqw 2.4cqw 3.6cqw;background:rgba(7,9,11,.45)}
-.dk b{flex:1;min-width:0;font:700 4.1cqw/1.15 var(--num);color:var(--paper);overflow-wrap:anywhere}
+.dk{display:flex;align-items:center;gap:2cqw;border:1px solid var(--line);box-shadow:inset 1cqw 0 0 var(--fc);border-radius:var(--blade);padding:2.4cqw 2.6cqw 2.4cqw 3.6cqw;background:rgba(247,239,220,0.45)}
+.dk b{flex:1;min-width:0;font:700 4.1cqw/1.15 var(--num);color:var(--ink);overflow-wrap:anywhere}
 .dk small{display:block;font-weight:400;font-size:3.2cqw;color:var(--muted)}
-.sbtn{background:rgba(7,9,11,.6);border:1.5px solid rgba(244,234,214,.5);border-radius:var(--blade);color:var(--paper);font:700 3.4cqw/1 var(--num);letter-spacing:.07em;text-transform:uppercase;padding:2.8cqw 3.2cqw;flex:none}
+.sbtn{background:rgba(247,239,220,0.6);border:1.5px solid rgba(43,33,24,0.5);border-radius:var(--blade);color:var(--ink);font:700 3.4cqw/1 var(--num);letter-spacing:.07em;text-transform:uppercase;padding:2.8cqw 3.2cqw;flex:none}
 .sbtn.new{border-style:dashed;border-color:var(--fc);color:var(--fc)}
 .gal.ed{grid-template-columns:repeat(3,1fr);gap:3cqw 2cqw}
 .gal.ed .card{--w:25cqw}
 .cell{display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
 .cell .card.zero{filter:saturate(.3) brightness(.62)}
 .step{display:flex;align-items:center;gap:1.6cqw;font:700 4.6cqw/1 var(--num);color:var(--muted)}
-.step button{width:9.4cqw;height:9.4cqw;border-radius:50%;border:1.5px solid rgba(244,234,214,.5);background:rgba(7,9,11,.6);color:var(--paper);font:700 5.4cqw/1 var(--num);padding:0}
+.step button{width:9.4cqw;height:9.4cqw;border-radius:50%;border:1.5px solid rgba(43,33,24,0.5);background:rgba(247,239,220,0.6);color:var(--ink);font:700 5.4cqw/1 var(--num);padding:0}
 .step button:disabled{opacity:.28}
 .step b{min-width:4cqw;text-align:center}
 .step b.has{color:var(--pop)}
-.dname{background:rgba(7,9,11,.6);border:1.5px solid var(--line);border-radius:var(--blade);color:var(--paper);font:700 4.4cqw/1.2 var(--num);padding:2.4cqw 3.2cqw;width:100%}
+.dname{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:var(--blade);color:var(--ink);font:700 4.4cqw/1.2 var(--num);padding:2.4cqw 3.2cqw;width:100%}
 .dstat{display:flex;gap:4cqw;flex-wrap:wrap;font:700 4cqw/1.2 var(--num);position:sticky;top:-5.4cqw;background:var(--panel);padding:2.4cqw 0;z-index:3;border-bottom:1px solid var(--line)}
 .dstat .ok{color:var(--good)}
 .dstat .no{color:var(--bad)}
@@ -202,30 +201,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts2 .btn{flex:1}
 /* ---------- title ---------- */
 .screen{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4cqh 4cqw 4cqh;overflow:auto;gap:2cqh;
-  background:linear-gradient(rgba(9,13,15,0),rgba(9,13,15,.2) 24%,rgba(9,13,15,.82) 52%,var(--bg) 72%),url(ui/title.jpg) center calc(var(--S)*-.1)/auto var(--S) no-repeat,var(--bg);background-attachment:local;--S:max(116cqh,178cqw)}
-.screen h1{font:800 min(16.5cqw,10cqh)/.95 var(--title);margin:0;color:var(--paper);letter-spacing:.01em;text-shadow:0 .4cqw 5cqw rgba(0,0,0,.85),0 0 1.4cqw rgba(0,0,0,.6)}
-.screen .mark{position:absolute;left:calc(50% + var(--S)*.0035);top:calc(var(--S)*.0863);width:calc(var(--S)*.082);height:calc(var(--S)*.082);translate:-50% -50%;display:block;filter:drop-shadow(0 .6cqw 2cqw rgba(0,0,0,.7))}
-.screen .head{margin-top:calc(var(--S)*.1668 - 3.8cqh)}
+  background:linear-gradient(rgba(239,228,203,0) 0,rgba(239,228,203,.25) 26%,var(--bg) 50%),url(ui/title.jpg) center top/100% auto no-repeat,var(--bg);background-attachment:local}
+.screen h1{font:800 min(16.5cqw,10cqh)/.95 var(--title);margin:0;color:var(--ink);letter-spacing:.01em;text-shadow:0 .4cqw 5cqw rgba(70,48,24,0.38),0 0 1.4cqw rgba(70,48,24,0.27)}
+.screen .mark{width:min(40cqw,19cqh);height:min(40cqw,19cqh);box-sizing:border-box;padding:min(11cqw,5.2cqh);display:block;margin:.6cqh 0 1.6cqh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='97' fill='%23f7efdc' fill-opacity='.9' stroke='%232b2118' stroke-width='1.6'/%3E%3Ccircle cx='100' cy='100' r='92' fill='none' stroke='%232b2118' stroke-width='.7'/%3E%3Ccircle cx='100' cy='100' r='84' fill='none' stroke='%23b98a25' stroke-width='5' stroke-dasharray='1.2 9.8' stroke-dashoffset='.6'/%3E%3Ccircle cx='100' cy='100' r='76' fill='none' stroke='%232b2118' stroke-width='.7'/%3E%3Ccircle cx='100' cy='100' r='60' fill='%23fffaf0' stroke='%232b2118' stroke-width='1.4'/%3E%3Ccircle cx='100' cy='100' r='56' fill='none' stroke='%232b2118' stroke-width='.6' stroke-dasharray='2 3'/%3E%3Cpath d='M100.0 27.0L103.5 32.0L100.0 37.0L96.5 32.0Z' fill='%23b8402a' stroke='%232b2118' stroke-width='.6' transform='rotate%280 100.0 32.0%29'/%3E%3Cpath d='M148.1 48.7L150.3 51.9L148.1 55.1L145.8 51.9Z' fill='%232b2118' stroke='%232b2118' stroke-width='.6' transform='rotate%2845 148.1 51.9%29'/%3E%3Cpath d='M168.0 95.0L171.5 100.0L168.0 105.0L164.5 100.0Z' fill='%23b8402a' stroke='%232b2118' stroke-width='.6' transform='rotate%2890 168.0 100.0%29'/%3E%3Cpath d='M148.1 144.9L150.3 148.1L148.1 151.3L145.8 148.1Z' fill='%232b2118' stroke='%232b2118' stroke-width='.6' transform='rotate%28135 148.1 148.1%29'/%3E%3Cpath d='M100.0 163.0L103.5 168.0L100.0 173.0L96.5 168.0Z' fill='%23b8402a' stroke='%232b2118' stroke-width='.6' transform='rotate%28180 100.0 168.0%29'/%3E%3Cpath d='M51.9 144.9L54.2 148.1L51.9 151.3L49.7 148.1Z' fill='%232b2118' stroke='%232b2118' stroke-width='.6' transform='rotate%28225 51.9 148.1%29'/%3E%3Cpath d='M32.0 95.0L35.5 100.0L32.0 105.0L28.5 100.0Z' fill='%23b8402a' stroke='%232b2118' stroke-width='.6' transform='rotate%28270 32.0 100.0%29'/%3E%3Cpath d='M51.9 48.7L54.2 51.9L51.9 55.1L49.7 51.9Z' fill='%232b2118' stroke='%232b2118' stroke-width='.6' transform='rotate%28315 51.9 51.9%29'/%3E%3Cpath d='M100 3C104 12 104 16 100 24C96 16 96 12 100 3Z' fill='%232b2118' transform='rotate%280 100 100%29'/%3E%3Cpath d='M100 62A38 38 0 0 1 138 100' fill='none' stroke='%232b2118' stroke-width='.6' transform='rotate%280 100 100%29 translate%280 -8%29' opacity='.0'/%3E%3Cpath d='M100 3C104 12 104 16 100 24C96 16 96 12 100 3Z' fill='%232b2118' transform='rotate%2890 100 100%29'/%3E%3Cpath d='M100 62A38 38 0 0 1 138 100' fill='none' stroke='%232b2118' stroke-width='.6' transform='rotate%2890 100 100%29 translate%280 -8%29' opacity='.0'/%3E%3Cpath d='M100 3C104 12 104 16 100 24C96 16 96 12 100 3Z' fill='%232b2118' transform='rotate%28180 100 100%29'/%3E%3Cpath d='M100 62A38 38 0 0 1 138 100' fill='none' stroke='%232b2118' stroke-width='.6' transform='rotate%28180 100 100%29 translate%280 -8%29' opacity='.0'/%3E%3Cpath d='M100 3C104 12 104 16 100 24C96 16 96 12 100 3Z' fill='%232b2118' transform='rotate%28270 100 100%29'/%3E%3Cpath d='M100 62A38 38 0 0 1 138 100' fill='none' stroke='%232b2118' stroke-width='.6' transform='rotate%28270 100 100%29 translate%280 -8%29' opacity='.0'/%3E%3C/svg%3E") center/100% no-repeat;filter:drop-shadow(0 .8cqw 1.6cqw rgba(70,48,24,.3))}
 .screen .tag{font:600 3.7cqw/1.2 var(--num);text-transform:uppercase;letter-spacing:.3em;color:var(--pop);margin:2.6cqw 0 0;text-align:center}
-.seg{display:flex;background:rgba(7,9,11,.7);border:1px solid var(--line);border-radius:99px;padding:.8cqw;gap:.8cqw}
+.seg{display:flex;background:rgba(247,239,220,0.7);border:1px solid var(--line);border-radius:99px;padding:.8cqw;gap:.8cqw}
 .seg button{background:transparent;border:0;border-radius:99px;font:700 3.6cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;padding:2.4cqw 4.4cqw;color:var(--muted)}
-.seg button.on{background:var(--paper);color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper)}
 .picks{display:flex;justify-content:center;gap:2.2cqw;align-items:flex-end}
 .pick{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2cqw;transition:transform .22s cubic-bezier(.3,0,.2,1),opacity .22s;opacity:.55}
 .pick .card{--w:min(20.5cqw,16.5cqh)}
 .pick.on{transform:translateY(-3cqw);opacity:1}
-.pick.on .card{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.42) var(--pop),0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(0,0,0,.7)}
-.pick span{font:700 3.9cqw/1 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
+.pick.on .card{box-shadow:0 0 0 calc(var(--u)*.14) var(--ink),0 0 0 calc(var(--u)*.42) var(--pop),0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(70,48,24,0.32)}
+.pick span{font:700 3.9cqw/1 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
 .pick.on span{color:var(--pop)}
-.blurb{font-size:3.8cqw;line-height:1.3;text-align:center;width:88cqw;min-height:25cqw;text-shadow:0 0 2cqw #000,0 0 .8cqw #000;text-wrap:balance;margin:0;padding:3cqw 4cqw 3.4cqw;border-radius:var(--blade);border:1px solid var(--line);
-  background:linear-gradient(rgba(7,9,11,.28),rgba(7,9,11,.8)),var(--art,none) center/cover,var(--panel);display:flex;flex-direction:column;justify-content:center;transition:background-image .3s}
+.blurb{font-size:3.8cqw;line-height:1.3;text-align:center;width:88cqw;min-height:25cqw;text-shadow:0 0 2cqw #f7efdc,0 0 .8cqw #f7efdc;text-wrap:balance;margin:0;padding:3cqw 4cqw 3.4cqw;border-radius:var(--blade);border:1px solid var(--line);
+  background:linear-gradient(rgba(247,239,220,0.28),rgba(247,239,220,0.8)),var(--art,none) center/cover,var(--panel);display:flex;flex-direction:column;justify-content:center;transition:background-image .3s}
 .blurb b{display:block;font:800 5.6cqw/1.2 var(--title);color:var(--fc)}
 .screen .col{display:flex;flex-direction:column;gap:3cqw;align-items:center;width:100%}
 .screen .btn{min-width:62cqw;min-height:12.5cqw;font-size:4.6cqw}
 .links{display:flex;gap:6cqw;margin-top:1cqw}
-.links button{background:none;border:0;border-bottom:1px solid var(--line);color:var(--paper);font-size:3.8cqw;padding:1.5cqw 0}
+.links button{background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:3.8cqw;padding:1.5cqw 0}
 /* ---------- motion ---------- */
-.board::after{content:'';position:absolute;inset:0;background:rgba(4,6,7,.66);opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}
+.board::after{content:'';position:absolute;inset:0;background:rgba(247,239,220,0.66);opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}
 .board.fight::after{opacity:1}
 .board.intro>*{animation:rowIn .55s cubic-bezier(.2,.8,.3,1.08) backwards}
 .board.intro>:nth-child(2){animation-delay:.05s}.board.intro>:nth-child(3){animation-delay:.1s}.board.intro>:nth-child(4){animation-delay:.15s}
@@ -243,7 +241,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title.out{animation:screenOut .24s cubic-bezier(.5,0,.9,.5) forwards;pointer-events:none}
 @keyframes screenIn{from{opacity:0;scale:1.05}}
 @keyframes screenOut{to{opacity:0;scale:.95}}
-.banner{position:absolute;left:0;right:0;top:50%;translate:0 -50%;padding:4cqw 0;text-align:center;background:rgba(7,9,11,.95);border-block:1px solid var(--line);font:800 8.4cqw/1.05 var(--title);color:var(--paper);box-shadow:0 0 12cqw 6cqw rgba(4,6,7,.7);animation:banner 1.25s cubic-bezier(.3,0,.2,1) forwards}
+.banner{position:absolute;left:0;right:0;top:50%;translate:0 -50%;padding:4cqw 0;text-align:center;background:rgba(247,239,220,0.95);border-block:1px solid var(--line);font:800 8.4cqw/1.05 var(--title);color:var(--ink);box-shadow:0 0 12cqw 6cqw rgba(247,239,220,0.7);animation:banner 1.25s cubic-bezier(.3,0,.2,1) forwards}
 .banner small{display:block;font:600 3.7cqw/1.3 var(--body);color:var(--muted);margin-top:1.6cqw;padding:0 7cqw;text-wrap:balance}
 @keyframes banner{0%{opacity:0;scale:1 0}12%{opacity:1;scale:1 1.1}20%{scale:1 1}84%{opacity:1;scale:1 1}100%{opacity:0;scale:1 0}}
 .sndbtn{position:absolute;right:3.5cqw;top:3.5cqw;z-index:2}
@@ -252,11 +250,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- coach: one lit spot, one short tip ---------- */
 #coach{position:absolute;inset:0;z-index:60;animation:ovIn .25s ease-out}
 #coach[hidden]{display:none}
-#coach .hole{position:absolute;border-radius:2.4cqw;box-shadow:0 0 0 300vmax rgba(4,6,7,.86),0 0 0 1.5px var(--pop),0 0 7cqw 1.2cqw rgba(233,180,76,.42);pointer-events:none;
+#coach .hole{position:absolute;border-radius:2.4cqw;box-shadow:0 0 0 300vmax rgba(247,239,220,0.86),0 0 0 1.5px var(--pop),0 0 7cqw 1.2cqw rgba(122,84,28,0.42);pointer-events:none;
   transition:left .42s cubic-bezier(.5,0,.2,1),top .42s cubic-bezier(.5,0,.2,1),width .42s cubic-bezier(.5,0,.2,1),height .42s cubic-bezier(.5,0,.2,1)}
-#coach .tip{position:absolute;left:5cqw;right:5cqw;background:var(--panel);border:1px solid var(--line);border-radius:1.6cqw 5cqw 1.6cqw 5cqw;padding:4.6cqw 4cqw 4cqw;box-shadow:inset 0 1cqw 0 var(--hot),0 3cqw 10cqw rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2.4cqw;transition:top .42s cubic-bezier(.5,0,.2,1)}
-#coach .tip h3{margin:0;font:800 5.8cqw/1.1 var(--title);color:var(--paper)}
-#coach .tip p{margin:0;font-size:3.9cqw;line-height:1.36;color:var(--paper)}
+#coach .tip{position:absolute;left:5cqw;right:5cqw;background:var(--panel);border:1px solid var(--line);border-radius:1.6cqw 5cqw 1.6cqw 5cqw;padding:4.6cqw 4cqw 4cqw;box-shadow:inset 0 1cqw 0 var(--hot),0 3cqw 10cqw rgba(70,48,24,0.27);display:flex;flex-direction:column;gap:2.4cqw;transition:top .42s cubic-bezier(.5,0,.2,1)}
+#coach .tip h3{margin:0;font:800 5.8cqw/1.1 var(--title);color:var(--ink)}
+#coach .tip p{margin:0;font-size:3.9cqw;line-height:1.36;color:var(--ink)}
 #coach .tip .row{display:flex;justify-content:space-between;align-items:center;gap:3cqw}
 #coach .tip small{color:var(--muted);font-size:3.3cqw}
 #coach .skip{background:none;border:0;color:var(--muted);font-size:3.3cqw;text-decoration:underline;padding:2cqw 0}
@@ -288,29 +286,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes lineup{from{translate:0 calc(var(--u)*.5);opacity:0}}
 /* ---------- collection and boosters ---------- */
 .lvlbtn{position:absolute;left:3.5cqw;top:3.5cqw;z-index:2;font:700 3.9cqw/1 var(--num);letter-spacing:.06em;text-transform:uppercase;display:flex;gap:1.6cqw;align-items:center;grid-auto-flow:column}
-.lvlbtn b{background:var(--pop);color:var(--ink);border-radius:50%;min-width:5.2cqw;height:5.2cqw;display:grid;place-items:center;font-size:3.5cqw;animation:pulse 1.6s ease-in-out infinite}
+.lvlbtn b{background:var(--pop);color:var(--paper);border-radius:50%;min-width:5.2cqw;height:5.2cqw;display:grid;place-items:center;font-size:3.5cqw;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{scale:1.16}}
 .lvl{display:grid;grid-template-columns:auto 1fr;gap:1cqw 3cqw;align-items:center;width:100%}
 .lvl b{font:800 5.4cqw/1 var(--title);color:var(--pop)}
-.lvl span{height:2.4cqw;background:rgba(244,234,214,.14);border-radius:var(--blade);overflow:hidden}
+.lvl span{height:2.4cqw;background:rgba(43,33,24,0.14);border-radius:var(--blade);overflow:hidden}
 .lvl span i{display:block;height:100%;background:var(--pop);border-radius:inherit}
 .lvl small{grid-column:1/-1;font:600 3.3cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card.locked{filter:grayscale(1) brightness(.4)}
-.card .own{position:absolute;right:calc(var(--u)*-.3);top:calc(var(--u)*-.3);background:var(--ink);color:var(--paper);font:700 calc(var(--u)*1.25)/1 var(--num);padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);box-shadow:0 0 0 calc(var(--u)*.1) var(--fc)}
+.card .own{position:absolute;right:calc(var(--u)*-.3);top:calc(var(--u)*-.3);background:var(--paper);color:var(--ink);font:700 calc(var(--u)*1.25)/1 var(--num);padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);box-shadow:0 0 0 calc(var(--u)*.1) var(--fc)}
 .card .own:empty{display:none}
-.card .altb{position:absolute;left:calc(var(--u)*-.3);bottom:calc(var(--u)*-.3);background:var(--pop);color:var(--ink);font:700 calc(var(--u)*1.2)/1 var(--num);padding:calc(var(--u)*.22) calc(var(--u)*.4);border-radius:calc(var(--u)*.4)}
+.card .altb{position:absolute;left:calc(var(--u)*-.3);bottom:calc(var(--u)*-.3);background:var(--pop);color:var(--paper);font:700 calc(var(--u)*1.2)/1 var(--num);padding:calc(var(--u)*.22) calc(var(--u)*.4);border-radius:calc(var(--u)*.4)}
 .ownl{display:block;text-align:center;font:600 2.9cqw/1.2 var(--num);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-#pack:not([hidden])~#insp{background:rgba(5,7,8,.97)}
-#pack{gap:3cqw;background:radial-gradient(circle at 50% 46%,#1b2a31 0,#0a0f12 46%,#050708 78%)}
+#pack:not([hidden])~#insp{background:rgba(247,239,220,0.97)}
+#pack{gap:3cqw;background:radial-gradient(circle at 50% 46%,#1b2a31 0,#f3e9d2 46%,#050708 78%)}
 .pkwrap{display:flex;flex-direction:column;align-items:center;gap:3cqw;width:100%}
-.pk{width:44cqw;aspect-ratio:5/8;border-radius:2cqw 6cqw 2cqw 6cqw;background:linear-gradient(135deg,#243740,#0e161a 55%,#2b1a14);box-shadow:0 0 0 .6cqw var(--pop),0 3cqw 8cqw rgba(0,0,0,.7),inset 0 0 0 2.2cqw rgba(233,180,76,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;color:var(--paper);position:relative;overflow:hidden}
+.pk{width:44cqw;aspect-ratio:5/8;border-radius:2cqw 6cqw 2cqw 6cqw;background:linear-gradient(135deg,#243740,#0e161a 55%,#2b1a14);box-shadow:0 0 0 .6cqw var(--pop),0 3cqw 8cqw rgba(70,48,24,0.32),inset 0 0 0 2.2cqw rgba(122,84,28,0.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;color:var(--ink);position:relative;overflow:hidden}
 .pk::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);animation:sheen 3.2s ease-in-out infinite}
-.pk img{width:22cqw;height:22cqw;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}
+.pk img{width:22cqw;height:22cqw;filter:drop-shadow(0 1cqw 2cqw rgba(70,48,24,0.27))}
 .pk b{font:800 7cqw/1 var(--title)}
 .pk small{font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--pop)}
 .pkrow{display:flex;gap:2cqw;justify-content:center;min-height:19.6cqw}
 .pkrow .card{--w:14cqw}
-.pkback{width:14cqw;aspect-ratio:5/7;border-radius:1cqw;background:#142026;box-shadow:inset 0 0 0 .4cqw rgba(233,180,76,.3)}
+.pkback{width:14cqw;aspect-ratio:5/7;border-radius:1cqw;background:#142026;box-shadow:inset 0 0 0 .4cqw rgba(122,84,28,0.3)}
 .pkback.cur{box-shadow:inset 0 0 0 .5cqw var(--pop)}
 .pkfocus{position:relative;display:grid;place-items:center}
 .pkfocus::before{content:'';position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--rc) 0,transparent 62%);opacity:.5;animation:pulse 2.4s ease-in-out infinite}
@@ -322,6 +320,172 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pkc{display:flex;flex-direction:column;align-items:center;gap:1.2cqw}
 .pkc .card{--w:25cqw;box-shadow:0 0 0 .5cqw var(--rc)}
 .pkc small{font:700 3cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+/* ---------- ink on parchment: lines, plates and seals ---------- */
+.card{box-shadow:0 0 0 calc(var(--u)*.12) var(--ink),0 calc(var(--u)*.25) calc(var(--u)*.6) rgba(70,48,24,.3)}
+.card .art::after{background:linear-gradient(transparent 62%,rgba(247,239,220,.92) 97%)}
+.card .cost{background:var(--ink)}
+.card .cost::before{background:linear-gradient(160deg,#f3fbf8,#9fd9cd 55%,#58a99c)}
+.card .cost span{color:var(--ink)}
+.card .cost.cheap::before{background:linear-gradient(160deg,#f3fbf2,#a9dba3 55%,#5fae63)}
+.card .crown,.card .tags i{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.card .pw{color:var(--ink);-webkit-text-stroke-color:var(--paper)}
+.card .pw.up{color:var(--good)}.card .pw.down{color:var(--bad)}
+.card .rt{color:var(--ink);-webkit-text-stroke-color:var(--paper)}
+.card .df{background:var(--paper);color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.08) var(--ink)}
+.card .zz{background:var(--paper);color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.08) var(--ink)}
+.card .imb{color:var(--paper);box-shadow:0 0 0 calc(var(--u)*.08) var(--ink)}
+.card.spent{filter:saturate(.3) brightness(.9) contrast(.85)}
+.card.dim{filter:saturate(.5) opacity(.6)}
+.card.awake{box-shadow:0 0 0 calc(var(--u)*.12) var(--ink),0 0 calc(var(--u)*1.8) calc(var(--u)*.3) var(--fc)}
+.back{box-shadow:0 0 0 calc(var(--w)*.03) var(--ink),0 .4cqw 1cqw rgba(70,48,24,.3)}
+.card.big{background:var(--paper);box-shadow:0 0 0 calc(var(--u)*.1) var(--ink),0 0 0 calc(var(--u)*.34) var(--paper),0 0 0 calc(var(--u)*.44) var(--fc),0 0 0 calc(var(--u)*.52) var(--ink),0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(70,48,24,.35)}
+.card.big.t-champ{box-shadow:0 0 0 calc(var(--u)*.1) var(--ink),0 0 0 calc(var(--u)*.34) var(--paper),0 0 0 calc(var(--u)*.44) #b88a2a,0 0 0 calc(var(--u)*.52) var(--ink),0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(70,48,24,.35)}
+.card.big .art::after{background:linear-gradient(transparent 72%,var(--paper) 100%)}
+.card.big .nm{background:var(--paper);color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.06) var(--ink);border-left-color:var(--hot)}
+.card.big .nm small{color:var(--muted)}
+.card.big .tx{color:var(--ink)}
+.card.big .tx b{color:var(--hot)}
+.card.big .pw{-webkit-text-stroke:0}
+.pip{border-color:rgba(43,33,24,.4)}
+.pip.ready{background:#4fb3a6;border-color:var(--ink);box-shadow:none}
+.pip.spent{background:rgba(43,33,24,.16);border-color:rgba(43,33,24,.4)}
+.pip.imb{border-color:var(--ae)}
+.dot{box-shadow:0 0 0 .5cqw var(--paper),0 0 0 .7cqw var(--ink)}
+.iconbtn{color:var(--ink);border-color:var(--ink)}
+.slot{border-color:rgba(43,33,24,.28)}
+.mid{background:linear-gradient(90deg,rgba(247,239,220,.96),rgba(247,239,220,.86));border-block:1.5px solid var(--ink);box-shadow:inset 1.1cqw 0 0 var(--hot),inset 0 .7cqw 0 var(--paper),inset 0 calc(.7cqw + 1px) 0 rgba(43,33,24,.35),inset 0 -.7cqw 0 var(--paper),inset 0 calc(-.7cqw - 1px) 0 rgba(43,33,24,.35)}
+.btn{box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 .7cqw var(--hot),inset 0 0 0 calc(.7cqw + 1px) rgba(247,239,220,.6)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 .7cqw var(--paper),inset 0 0 0 calc(.7cqw + 1px) rgba(43,33,24,.35)}
+.sheet{border:1.5px solid var(--ink);border-radius:2cqw;box-shadow:inset 0 0 0 1cqw var(--panel),inset 0 0 0 calc(1cqw + 1px) rgba(43,33,24,.4),0 3cqw 10cqw rgba(70,48,24,.3)}
+.sheet h2::after{content:'';display:block;height:2.6cqw;margin-top:1.8cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5h42M78 5h42' stroke='%232b2118' stroke-width='.7'/%3E%3Cpath d='M60 1.2l3.8 3.8-3.8 3.8-3.8-3.8z' fill='%23b8402a'/%3E%3Cpath d='M42 5c4-4.5 9-4.5 11 0-2 4.5-7 4.5-11 0zM78 5c-4-4.5-9-4.5-11 0 2 4.5 7 4.5 11 0z' fill='none' stroke='%232b2118' stroke-width='.7'/%3E%3C/svg%3E") left center/auto 100% no-repeat}
+.sheet li b{color:var(--hot)}
+.sheet li svg{color:var(--ink)}
+.sheet>.btn.ghost{background:var(--paper);box-shadow:0 0 0 1.5px var(--ink),0 0 0 2.4cqw var(--panel),0 -5cqw 4cqw 1cqw var(--panel)}
+.float{color:var(--ink);-webkit-text-stroke-color:var(--paper)}
+.float.bad{color:var(--bad)}.float.good{color:var(--good)}.float.brass{color:var(--pop)}
+.screen h1{color:var(--ink);text-shadow:0 0 3cqw var(--paper),0 0 1.2cqw var(--paper),0 0 .5cqw var(--paper)}
+.screen .tag{color:var(--hot)}
+.seg{background:var(--paper);border:1.5px solid var(--ink)}
+.chip{background:var(--paper);border-color:var(--ink)}
+.pick.on .card{box-shadow:0 0 0 calc(var(--u)*.12) var(--ink),0 0 0 calc(var(--u)*.36) var(--paper),0 0 0 calc(var(--u)*.5) var(--hot),0 calc(var(--u)*.8) calc(var(--u)*2) rgba(70,48,24,.35)}
+.pick.on span{color:var(--hot)}
+.blurb{border:1.5px solid var(--ink);background:linear-gradient(rgba(247,239,220,.5),rgba(247,239,220,.86)),var(--art,none) center/cover,var(--panel);box-shadow:inset 0 0 0 .8cqw rgba(247,239,220,.7),inset 0 0 0 calc(.8cqw + 1px) rgba(43,33,24,.35)}
+.links button{border-bottom-color:var(--ink)}
+.board::after{background:rgba(247,239,220,.62)}
+.banner{background:var(--paper);border-block:1.5px solid var(--ink);box-shadow:0 0 12cqw 6cqw rgba(247,239,220,.75),inset 0 .8cqw 0 var(--paper),inset 0 calc(.8cqw + 1px) 0 rgba(43,33,24,.35),inset 0 -.8cqw 0 var(--paper),inset 0 calc(-.8cqw - 1px) 0 rgba(43,33,24,.35)}
+#coach .hole{box-shadow:0 0 0 300vmax rgba(60,44,28,.62),0 0 0 2px var(--hot),0 0 7cqw 1.2cqw rgba(247,239,220,.5)}
+#coach .tip{border:1.5px solid var(--ink);border-radius:2cqw;box-shadow:inset 0 0 0 .8cqw var(--panel),inset 0 0 0 calc(.8cqw + 1px) rgba(43,33,24,.35),0 3cqw 10cqw rgba(70,48,24,.4)}
+.f-cinder .live i{--pc:#e2622a}.f-grove .live i{--pc:#6aa043}.f-tide .live i{border-color:#3a79ad}.f-dusk .live i{--pc:#7a55b8}
+.live i{box-shadow:none}
+.live b{background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%)}
+.lvlbtn b{background:var(--hot);color:var(--paper)}
+.lvl b{color:var(--hot)}
+.lvl span i{background:var(--hot)}
+.card.locked{filter:grayscale(1) opacity(.38)}
+.card .own{background:var(--paper);color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.1) var(--ink)}
+.card .altb{background:var(--hot);color:var(--paper)}
+#pack{background:radial-gradient(circle at 50% 46%,#fdf8ea 0,#efe4cb 52%,#d9c8a0 96%)}
+#pack:not([hidden])~#insp{background:rgba(239,228,203,.97)}
+.pk{background:linear-gradient(135deg,#fbf4e2,#e6d7b4);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1.6cqw #f7efdc,inset 0 0 0 calc(1.6cqw + 1px) rgba(43,33,24,.45),0 3cqw 8cqw rgba(70,48,24,.35);color:var(--ink);border-radius:2cqw}
+.pk small{color:var(--hot)}
+.pk img{filter:drop-shadow(0 .6cqw 1.2cqw rgba(70,48,24,.4))}
+.pkback{background:#e6d7b4;box-shadow:inset 0 0 0 1px rgba(43,33,24,.4)}
+.pkback.cur{box-shadow:inset 0 0 0 .5cqw var(--hot)}
+.r0{--rc:#6b5c4a}.r1{--rc:#2a8a80}.r2{--rc:#a8791c}.r3{--rc:#b8402a}
+.pkfocus::before{opacity:.35}
+.pkc .card{box-shadow:0 0 0 1px var(--ink),0 0 0 .7cqw var(--rc)}
+/* frames:start */
+:root{--c1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(0 0) scale(1 1)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cpath d='M7 3.6l3.4 3.4-3.4 3.4-3.4-3.4z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.8'/%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E");--c2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(40 0) scale(-1 1)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cpath d='M7 3.6l3.4 3.4-3.4 3.4-3.4-3.4z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.8'/%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E");--c3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(0 40) scale(1 -1)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cpath d='M7 3.6l3.4 3.4-3.4 3.4-3.4-3.4z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.8'/%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E");--c4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(40 40) scale(-1 -1)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M4 40V13C4 8 8 4 13 4H40'/%3E%3Cpath d='M10 36V17C10 13 13 10 17 10H36'/%3E%3Cpath d='M10 36c0 3.4 3.8 3.4 3.8.6 0-2-2.8-2-2.8-.2'/%3E%3Cpath d='M36 10c3.4 0 3.4 3.8.6 3.8-2 0-2-2.8-.2-2.8'/%3E%3Cpath d='M4 26c-3.2-1.2-3.2-4.8 0-6 1.2 2 1.2 4 0 6z'/%3E%3Cpath d='M26 4c-1.2-3.2-4.8-3.2-6 0 2 1.2 4 1.2 6 0z'/%3E%3Cpath d='M4 33c-2-.8-2-3.2 0-4'/%3E%3Cpath d='M33 4c-.8-2-3.2-2-4 0'/%3E%3C/g%3E%3Cpath d='M7 3.6l3.4 3.4-3.4 3.4-3.4-3.4z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.8'/%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E");--cr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cg transform='' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M24 8H9C4.5 8 4.5 2.5 9 2.5c3.4 0 3.4 4.2.4 4.2'/%3E%3Cpath d='M36 8h15c4.5 0 4.5-5.5 0-5.5-3.4 0-3.4 4.2-.4 4.2'/%3E%3Cpath d='M24 8c-3 3-7 4-11 3.5'/%3E%3Cpath d='M36 8c3 3 7 4 11 3.5'/%3E%3Cpath d='M1 8h4M55 8h4'/%3E%3C/g%3E%3Cpath d='M30 1l6 7-6 7-6-7z' fill='%23f7efdc' stroke='%23f7efdc' stroke-width='3'/%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M24 8H9C4.5 8 4.5 2.5 9 2.5c3.4 0 3.4 4.2.4 4.2'/%3E%3Cpath d='M36 8h15c4.5 0 4.5-5.5 0-5.5-3.4 0-3.4 4.2-.4 4.2'/%3E%3Cpath d='M24 8c-3 3-7 4-11 3.5'/%3E%3Cpath d='M36 8c3 3 7 4 11 3.5'/%3E%3Cpath d='M1 8h4M55 8h4'/%3E%3C/g%3E%3Cpath d='M30 1l6 7-6 7-6-7z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.9'/%3E%3Cpath d='M30 4.5l3 3.5-3 3.5-3-3.5z' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E");--cr2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cg transform='translate(0 16) scale(1 -1)' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23f7efdc' stroke-width='3'%3E%3Cpath d='M24 8H9C4.5 8 4.5 2.5 9 2.5c3.4 0 3.4 4.2.4 4.2'/%3E%3Cpath d='M36 8h15c4.5 0 4.5-5.5 0-5.5-3.4 0-3.4 4.2-.4 4.2'/%3E%3Cpath d='M24 8c-3 3-7 4-11 3.5'/%3E%3Cpath d='M36 8c3 3 7 4 11 3.5'/%3E%3Cpath d='M1 8h4M55 8h4'/%3E%3C/g%3E%3Cpath d='M30 1l6 7-6 7-6-7z' fill='%23f7efdc' stroke='%23f7efdc' stroke-width='3'/%3E%3Cg stroke='%232b2118' stroke-width='.9'%3E%3Cpath d='M24 8H9C4.5 8 4.5 2.5 9 2.5c3.4 0 3.4 4.2.4 4.2'/%3E%3Cpath d='M36 8h15c4.5 0 4.5-5.5 0-5.5-3.4 0-3.4 4.2-.4 4.2'/%3E%3Cpath d='M24 8c-3 3-7 4-11 3.5'/%3E%3Cpath d='M36 8c3 3 7 4 11 3.5'/%3E%3Cpath d='M1 8h4M55 8h4'/%3E%3C/g%3E%3Cpath d='M30 1l6 7-6 7-6-7z' fill='%23f7efdc' stroke='%232b2118' stroke-width='.9'/%3E%3Cpath d='M30 4.5l3 3.5-3 3.5-3-3.5z' fill='%23b8402a'/%3E%3C/g%3E%3C/svg%3E")}
+.card::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--u)*.1) var(--ink),inset 0 0 0 calc(var(--u)*.2) rgba(247,239,220,.75);
+  background:var(--cr) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--cr2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat}
+.card.t-rite::after{background:none}
+.card.big{overflow:visible;box-shadow:0 0 0 calc(var(--u)*.1) var(--ink),0 0 0 calc(var(--u)*.5) var(--paper),0 0 0 calc(var(--u)*.62) var(--fc),0 0 0 calc(var(--u)*.7) var(--ink),0 calc(var(--u)*.8) calc(var(--u)*2) rgba(70,48,24,.35)}
+.card.big.t-champ{box-shadow:0 0 0 calc(var(--u)*.1) var(--ink),0 0 0 calc(var(--u)*.5) var(--paper),0 0 0 calc(var(--u)*.62) #a8791c,0 0 0 calc(var(--u)*.7) var(--ink),0 calc(var(--u)*.8) calc(var(--u)*2) rgba(70,48,24,.35)}
+.card.big .art,.card.big .live{border-radius:calc(var(--u)*.75) calc(var(--u)*.75) 0 0}
+.card.big::after{inset:calc(var(--u)*-1.5);border-radius:0;box-shadow:none;
+  background:var(--c1) left top/calc(var(--u)*3.75) no-repeat,var(--c2) right top/calc(var(--u)*3.75) no-repeat,var(--c3) left bottom/calc(var(--u)*3.75) no-repeat,var(--c4) right bottom/calc(var(--u)*3.75) no-repeat,
+  var(--cr) center calc(var(--u)*-.1)/calc(var(--u)*6) auto no-repeat,var(--cr2) center calc(100% + var(--u)*.1)/calc(var(--u)*6) auto no-repeat}
+.sheet{box-shadow:0 3cqw 10cqw rgba(70,48,24,.3);background:var(--c1) left top/11cqw no-repeat,var(--c2) right top/11cqw no-repeat,var(--c3) left bottom/11cqw no-repeat,var(--c4) right bottom/11cqw no-repeat,var(--panel);padding:7cqw 6.4cqw 6.4cqw}
+#coach .tip{box-shadow:0 3cqw 10cqw rgba(70,48,24,.4);background:var(--c1) left top/9cqw no-repeat,var(--c2) right top/9cqw no-repeat,var(--c3) left bottom/9cqw no-repeat,var(--c4) right bottom/9cqw no-repeat,var(--panel);padding:6cqw 5.4cqw 5cqw}
+.blurb{box-shadow:none;background:var(--c1) left top/8cqw no-repeat,var(--c2) right top/8cqw no-repeat,var(--c3) left bottom/8cqw no-repeat,var(--c4) right bottom/8cqw no-repeat,linear-gradient(rgba(247,239,220,.5),rgba(247,239,220,.86)),var(--art,none) center/cover,var(--panel)}
+.pk{background:var(--c1) left top/13cqw no-repeat,var(--c2) right top/13cqw no-repeat,var(--c3) left bottom/13cqw no-repeat,var(--c4) right bottom/13cqw no-repeat,linear-gradient(135deg,#fbf4e2,#e6d7b4);box-shadow:0 0 0 1.5px var(--ink),0 3cqw 8cqw rgba(70,48,24,.35)}
+.screen h1::after{content:'';display:block;height:4.2cqw;margin-top:1.6cqw;background:var(--cr2) center/auto 100% no-repeat}
+.banner{background:var(--cr) center .6cqw/auto 3.4cqw no-repeat,var(--cr2) center calc(100% - .6cqw)/auto 3.4cqw no-repeat,var(--paper);padding:6.4cqw 0}
+.pkfocus .card.big,.sheet .card.big{margin:calc(var(--u)*1.7) 0}
+.cell .card.zero{filter:saturate(.25) opacity(.55)}
+#show .card.big{margin:calc(var(--u)*1.6) 0}
+#insp .card.big{margin:calc(var(--u)*1.6) 0}
+/* frames:end */
+/* read:start */
+:root{--muted:#54463a}
+.hud{color:var(--ink);font-size:3.6cqw}
+.hud .who{background:rgba(247,239,220,.94);border:1px solid var(--ink);border-radius:99px;padding:1cqw 2.6cqw 1cqw 1.6cqw}
+.lbl{font-size:3.3cqw;color:var(--ink);background:rgba(247,239,220,.94);border:1px solid rgba(43,33,24,.55);border-radius:1.2cqw;padding:.5cqw 1.5cqw;width:max-content;margin-top:.6cqw}
+.res .pips{background:rgba(247,239,220,.9);border:1px solid rgba(43,33,24,.4);border-radius:1.2cqw;width:max-content}
+.state{background:rgba(247,239,220,.94);border:1px solid rgba(43,33,24,.5);border-radius:1.4cqw;padding:1cqw 2.6cqw;font-size:3.8cqw}
+.screen .tag{color:var(--bad);background:rgba(247,239,220,.92);border-radius:99px;padding:1cqw 3cqw;letter-spacing:.22em;font-weight:700}
+.screen h1{text-shadow:0 0 3cqw #f7efdc,0 0 1.2cqw #f7efdc,0 0 .4cqw #f7efdc}
+.pick span{background:rgba(247,239,220,.9);border-radius:1cqw;padding:.6cqw 1.4cqw}
+.blurb{text-shadow:none;font-weight:500;background:var(--c1) left top/8cqw no-repeat,var(--c2) right top/8cqw no-repeat,var(--c3) left bottom/8cqw no-repeat,var(--c4) right bottom/8cqw no-repeat,linear-gradient(rgba(247,239,220,.86),rgba(247,239,220,.95)),var(--art,none) center/cover,var(--panel)}
+.links button{background:rgba(247,239,220,.9);border-radius:1cqw 1cqw 0 0;padding:1.5cqw 1.6cqw;font-weight:600}
+.lvl small,.pktag,.cell small{letter-spacing:.05em;font-size:3.5cqw}
+.sheet p,.sheet li{color:var(--ink)}
+.pick{opacity:.82}.pick.on{opacity:1}
+/* read:end */
+/* craft:start */
+#app::after{content:'';position:absolute;inset:0;z-index:60;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .19 0 0 0 0 .1 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.5}
+.btn{position:relative;isolation:isolate;--k:1.9cqw;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:var(--ink);box-shadow:none;border-radius:0}
+.btn::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:linear-gradient(#c84a31,#a83721)}
+.btn::after{content:'';position:absolute;inset:1.1cqw;z-index:-1;border:1px solid rgba(255,240,215,.55);border-inline-width:0;pointer-events:none}
+.btn.ghost{background:var(--ink);box-shadow:none;color:var(--ink)}
+.btn.ghost::before{background:linear-gradient(#fbf4e2,#eee1c2)}
+.btn.ghost::after{border-color:rgba(43,33,24,.4)}
+.iconbtn{--k:1.5cqw;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));border-radius:0;background:var(--ink);border:0;isolation:isolate}
+.iconbtn:not(.lvlbtn):not(.sndbtn){position:relative}
+.sheet>.btn{box-shadow:none;filter:drop-shadow(0 0 2.5cqw var(--panel)) drop-shadow(0 0 2.5cqw var(--panel)) drop-shadow(0 -2cqw 2cqw var(--panel))}
+.iconbtn::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:linear-gradient(#fbf4e2,#eee1c2)}
+.hud .who{--k:1.6cqw;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));border-radius:0;border:0;background:var(--ink);position:relative;isolation:isolate;padding:1.2cqw 3.2cqw 1.2cqw 2.2cqw}
+.hud .who::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:linear-gradient(#fbf4e2,#eee1c2)}
+.slot{border:0;border-radius:0;background:var(--c1) left top/46% no-repeat,var(--c2) right top/46% no-repeat,var(--c3) left bottom/46% no-repeat,var(--c4) right bottom/46% no-repeat,radial-gradient(closest-side,rgba(247,239,220,.5),rgba(247,239,220,.16));opacity:.75}
+.mid{box-shadow:inset 0 .7cqw 0 var(--paper),inset 0 calc(.7cqw + 1px) 0 rgba(43,33,24,.35),inset 0 -.7cqw 0 var(--paper),inset 0 calc(-.7cqw - 1px) 0 rgba(43,33,24,.35),0 1.2cqw 2.4cqw rgba(60,40,20,.25);padding-left:7cqw}
+.mid::before{content:'';position:absolute;left:0;top:-1.2cqw;bottom:-1.2cqw;width:4.2cqw;background:linear-gradient(90deg,#a83721,#c84a31);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 1.8cqw),0 100%);box-shadow:inset -1px 0 0 var(--ink)}
+.champrow{align-items:stretch}
+.champrow>.card,.champrow>.unit{align-self:center}
+.res{gap:1.2cqw;align-items:stretch;justify-content:space-between;width:max-content}
+.seals{align-items:center;justify-content:space-between;width:max-content}
+.lbl.wax{margin:0}
+.aebox{--k:1.6cqw;position:relative;isolation:isolate;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:var(--ink);padding:1.3cqw 1.8cqw 1.5cqw;display:flex;flex-direction:column;gap:1cqw;min-width:27cqw}
+.aebox::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:radial-gradient(120% 90% at 50% 0,#fffaf0,#efe2c4)}
+.aebox::after{content:'';position:absolute;inset:.8cqw;z-index:-1;border:1px solid rgba(43,33,24,.28);border-inline-width:0;pointer-events:none}
+.aeh{display:flex;align-items:baseline;gap:1cqw;color:var(--ink)}
+.aeh b{font:italic 700 6.4cqw/.8 var(--num);color:#17695f}
+.aeh small{font:600 3.1cqw/1 var(--num);color:var(--muted)}
+.aeh span{margin-left:auto;font:700 2.7cqw/1 var(--num);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.res .pips{background:none;border:0;border-radius:0;padding:0;width:auto;display:grid;grid-template-columns:repeat(5,3.9cqw);gap:1cqw .9cqw;justify-content:space-between}
+.pip{width:3.9cqw;height:5cqw;transform:none;border:0;border-radius:0;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:rgba(43,33,24,.13);scale:.42;transition:scale .25s cubic-bezier(.3,1.4,.5,1),filter .25s}
+.pip.ready,.pip.spent,.pip.imb{scale:1;box-shadow:none;border:0}
+.pip.ready{background:linear-gradient(rgba(23,60,54,.0),rgba(23,60,54,.0)),conic-gradient(from 0deg at 50% 42%,#e9fffb 0 52deg,#58c4b5 52deg 128deg,#187a6e 128deg 180deg,#2a958a 180deg 232deg,#7fdccd 232deg 308deg,#c9f7ef 308deg);filter:drop-shadow(0 0 0 #123)}
+.pip.spent{background:conic-gradient(from 0deg at 50% 42%,#d9cdb2 0 52deg,#b7a98a 52deg 128deg,#8d7f64 128deg 180deg,#9c8e72 180deg 232deg,#c4b698 232deg 308deg,#d9cdb2 308deg)}
+.pip.imb{background:conic-gradient(from 0deg at 50% 42%,#fff3c9 0 52deg,#e0b54e 52deg 128deg,#9a6c14 128deg 180deg,#b98a25 180deg 232deg,#edcc74 232deg 308deg,#fff3c9 308deg)}
+.stk{display:flex;gap:1.2cqw}
+.stk span{flex:1;justify-content:center}
+.stk span{--k:1.1cqw;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k));background:linear-gradient(#fbf4e2,#eee1c2);box-shadow:inset 0 0 0 1.5px rgba(43,33,24,.75);display:flex;align-items:center;gap:.8cqw;padding:.8cqw 1.5cqw;color:var(--ink)}
+.stk svg{width:3.3cqw;height:3.3cqw;color:var(--muted)}
+.stk b{font:700 3.9cqw/1 var(--num)}
+.stk small{font:600 2.6cqw/1 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lbl.wax{background:radial-gradient(circle at 35% 30%,#d9583c,#a3321d);color:#fff3e0;border:0;border-radius:99px;box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 .5cqw rgba(255,235,205,.25);padding:.7cqw 2.2cqw;font-weight:600;letter-spacing:.04em}
+.lbl.wax b{color:#fff}
+.card .gem{position:absolute;left:50%;bottom:calc(var(--u)*.28);width:calc(var(--u)*1.15);height:calc(var(--u)*1.5);translate:-50% 0;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);z-index:3}
+.card.big .gem{width:calc(var(--u)*.95);height:calc(var(--u)*1.25);bottom:calc(var(--u)*.5)}
+.gem.g0{background:conic-gradient(from 0deg at 50% 42%,#efe7d6 0 52deg,#a79c88 52deg 128deg,#5e5446 128deg 180deg,#756a5a 180deg 232deg,#b9ae9a 232deg 308deg,#efe7d6 308deg)}
+.gem.g1{background:conic-gradient(from 0deg at 50% 42%,#e6ffe9 0 52deg,#5fbf72 52deg 128deg,#1f7a35 128deg 180deg,#2f9347 180deg 232deg,#86d996 232deg 308deg,#e6ffe9 308deg)}
+.gem.g2{background:conic-gradient(from 0deg at 50% 42%,#fff6cf 0 52deg,#eebf45 52deg 128deg,#9a6a08 128deg 180deg,#bd881a 180deg 232deg,#f3d679 232deg 308deg,#fff6cf 308deg)}
+.gem.g3{background:conic-gradient(from 0deg at 50% 42%,#ffe3ec 0 52deg,#e2487a 52deg 128deg,#8c1140 128deg 180deg,#6c2fa8 180deg 232deg,#59b9e6 232deg 308deg,#ffe3ec 308deg);animation:gemglow 2.6s ease-in-out infinite}
+@keyframes gemglow{50%{filter:brightness(1.35) saturate(1.2)}}
+.card:has(.gem.g2)::after{filter:sepia(.9) saturate(2.2) hue-rotate(-8deg)}
+.card:has(.gem.g3)::after{filter:sepia(1) saturate(3) hue-rotate(-40deg)}
+@media (prefers-reduced-motion:reduce){.gem.g3{animation:none}}
+/* craft:end */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.live{display:none}.card.big,.card.big .art img,.card.big .art svg,.pk::after,.pkfocus::before,.lvlbtn b{animation:none!important}}
 </style>
 </head>
@@ -338,7 +502,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-cleave" viewBox="0 0 24 24"><path d="M4 20L13 4M11 20L20 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
   <symbol id="i-stalk" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.5 12c4.4-7.4 16.6-7.4 21 0-4.4 7.4-16.6 7.4-21 0zm10.5-4a4 4 0 100 8 4 4 0 000-8z" fill="currentColor"/></symbol>
-  <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 1l2.6 6.2L21 5l-2.6 6.2L23 15l-6.6.6L15 22l-3-5.6L9 22l-1.4-6.4L1 15l4.6-3.8L3 5l6.4 2.2z" fill="currentColor"/></symbol>
+  <symbol id="i-deck" viewBox="0 0 24 24"><path d="M7 3h11a2 2 0 012 2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="6" width="13" height="16" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-used" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-12 12 12)"/><path d="M8 8l8 9M16 8l-8 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ambush" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.5l10.5 10.5L12 22.5 1.5 12zM10.8 6h2.4l-.5 8h-1.4zM12 15.4a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" fill="currentColor"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-blaze" viewBox="0 0 24 24"><path d="M12.5 2c.8 4.2 5.5 6 5.5 11.5a6 6 0 01-12 0c0-2.3 1-3.8 2.3-5 .1 2 .9 3.2 2 3.5C10.4 8 10.3 5 12.5 2z" fill="currentColor"/></symbol>
   <symbol id="i-grow" viewBox="0 0 24 24"><path d="M12 22v-9M12 13c0-4.5-3-7-8-7 0 4.5 3 7 8 7zM12 10.5c0-4 2.5-6.5 8-6.5 0 4-2.5 6.5-8 6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -375,47 +541,50 @@ def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','During
 def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
 // Cinder Vanguard
 def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0);
+def('c_imp','cinder','ally','Flick','Spark Imp',0,1,2,{kw:['ambush']});
 def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['blaze','dash']});
-def('c_tort','cinder','ally','Brom','Slag Shield',2,3,0,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
+def('c_tort','cinder','ally','Brom','Slag Shield',2,3,0,{kw:['guard']});
 def('c_sprite','cinder','ally','Tani','Kiln Dancer',2,3,1);
 def('c_rat','cinder','ally','Fuse','the Sapper',3,4,0,{onPlay:{k:'defeat',max:2},tx:[['On Play','Defeat a rival ally with 2 or less power.']]});
 def('c_ram','cinder','ally','Garran','Anvilhorn',4,6,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
 def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,7,0,{kw:['blaze','dash']});
 def('c_colossus','cinder','ally','Ignar','the Colossus',7,9,0,{kw:['cleave'],onPlay:{k:'defeat',max:5},tx:[['On Play','Defeat a rival ally with 5 or less power.']]});
-def('c_shimmer','cinder','rite','Heat Shimmer','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
-def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:4},burst:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 4 or less power.'],['Seal Burst','Defeat a rival ally with 3 or less power.']]});
+def('c_shimmer','cinder','rite','Heat Shimmer','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
+def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:4},tx:[['Main','Defeat a rival ally with 4 or less power.']]});
 def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Champion gets +3 power this turn.']]});
 // Verdant Circle
 def('g_mite','grove','ally','Nib','Moss Scout',1,2,2,{kw:['grow']});
-def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
+def('g_sprout','grove','ally','Burr','Thorn Sprout',0,2,2,{kw:['ambush','guard']});
+def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,1,{kw:['guard']});
 def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{kw:['grow'],onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
-def('g_boar','grove','ally','Dorn','Stonehide',3,4,2,{kw:['grow']});
+def('g_boar','grove','ally','Dorn','Stonehide',3,5,2,{kw:['grow']});
 def('g_stag','grove','ally','Elowen','Lanternhorn',4,5,1,{onPlay:{k:'heal',max:3},tx:[['On Play','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
 def('g_ent','grove','ally','Bael','Rootwall',5,6,1,{kw:['grow','guard']});
 def('g_elder','grove','ally','Mossback','the Elder',6,8,1,{onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('g_titan','grove','ally','Yggra','Worldroot Titan',8,10,0,{kw:['guard'],onPlay:{k:'spend',n:2,max:99},tx:[['On Play','Spend up to 2 rival allies.']]});
-def('g_bark','grove','rite','Barkskin','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
-def('g_tangle','grove','rite','Entangle','',2,0,0,{main:{k:'spend',n:2,max:4},burst:{k:'spend',n:1,max:4},tx:[['Main','Spend up to 2 rival allies that cost 4 or less.'],['Seal Burst','Spend 1 rival ally that costs 4 or less.']]});
+def('g_bark','grove','rite','Barkskin','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
+def('g_tangle','grove','rite','Entangle','',2,0,0,{main:{k:'spend',n:2,max:4},tx:[['Main','Spend up to 2 rival allies that cost 4 or less.']]});
 def('g_surge','grove','rite','Verdant Surge','',2,0,0,{main:{k:'buff',n:2,until:'ownerNext',who:'ally'},tx:[['Main','One of your allies gets +2 power until your next turn starts.']]});
 // Glass Tide
 def('t_minnow','tide','ally','Finn','Drift Diver',1,2,2,{kw:['echo']});
+def('t_fry','tide','ally','Skim','Mist Fry',0,1,1,{kw:['ambush'],onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
 def('t_seer','tide','ally','Lune','Pool Seer',2,2,2,{kw:['echo'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
-def('t_crab','tide','ally','Carro','Reef Sentinel',2,3,2,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
+def('t_crab','tide','ally','Carro','Reef Sentinel',2,3,2,{kw:['guard']});
 def('t_heron','tide','ally','Sable','Glassfeather',3,4,2,{onPlay:{k:'bounce',max:2},tx:[['On Play','Return a rival ally that costs 2 or less to its owner’s hand.']]});
 def('t_newt','tide','ally','Nix','Wavecaller',3,4,2,{kw:['echo'],onAttack:{k:'drawIfHand',max:3},tx:[['When Attacking','Draw 1 card if you hold 3 or fewer cards.']]});
-def('t_eel','tide','ally','Morrow','Undertow',4,6,1,{kw:['echo'],onPlay:{k:'spend',n:1,max:4},tx:[['On Play','Spend a rival ally that costs 4 or less.']]});
+def('t_eel','tide','ally','Morrow','Undertow',4,7,1,{kw:['echo'],onPlay:{k:'spend',n:1,max:4},tx:[['On Play','Spend a rival ally that costs 4 or less.']]});
 def('t_ray','tide','ally','Kael','Stormray',5,7,2,{onPlay:{k:'bounce',max:4},tx:[['On Play','Return a rival ally that costs 4 or less to its owner’s hand.']]});
 def('t_levi','tide','ally','Levia','Abyss Empress',8,10,0,{kw:['cleave'],onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
-def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
-def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:4},burst:{k:'bounce',max:3},tx:[['Main','Return a rival ally that costs 4 or less to its owner’s hand.'],['Seal Burst','Return a rival ally that costs 3 or less to its owner’s hand.']]});
+def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
+def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:4},tx:[['Main','Return a rival ally that costs 4 or less to its owner’s hand.']]});
 def('t_insight','tide','rite','Deep Insight','',2,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
 // new arrivals in the first three crews
 def('c_brand','cinder','ally','Sera','Brandbearer',3,4,0,{onPlay:{k:'buff',n:2,until:'turn',who:'any'},tx:[['On Play','One of your allies or your Champion gets +2 power this turn.']]});
 def('c_thrower','cinder','ally','Hask','Emberthrower',6,7,0,{onAttack:{k:'defeat',max:2},tx:[['When Attacking','Defeat a rival ally with 2 or less power.']]});
 def('c_volley','cinder','rite','Flare Volley','',4,0,0,{main:{k:'defeat',max:7},tx:[['Main','Defeat a rival ally with 7 or less power.']]});
 def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
-def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['guard']});
-def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},burst:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.'],['Seal Burst','The top card of your deck becomes a new seal.']]});
+def('g_warden','grove','ally','Hollis','Grovewarden',4,5,2,{kw:['grow','guard']});
+def('g_spring','grove','rite','Second Spring','',3,0,0,{main:{k:'heal',max:3},tx:[['Main','If you have 3 or fewer seals, the top card of your deck becomes a new seal.']]});
 def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
 def('t_turtle','tide','ally','Oro','Tidewall',4,5,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
@@ -423,25 +592,26 @@ def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},t
 def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
 def('d_moth','dusk','ally','Mote','Moth Page',1,2,2,{kw:['grave']});
 def('d_wisp','dusk','ally','Lira','Candle Wisp',1,2,1,{onDefeat:{k:'draw',n:1},tx:[['Last Breath','When this ally is defeated, draw 1 card.']]});
+def('d_shade','dusk','ally','Gloam','Shade Usher',0,2,1,{kw:['ambush','grave']});
 def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['grave','stalk']});
-def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard'],burst:{k:'summon'},tx:[['Seal Burst','Play this card for free.']]});
+def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard']});
 def('d_mourner','dusk','ally','Isolde','Veiled Mourner',3,4,1,{onPlay:{k:'hex',n:1},tx:[['On Play','The rival discards 1 card at random.']]});
 def('d_digger','dusk','ally','Crook','Bone Gardener',3,5,1,{kw:['grave'],onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
 def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,6,1,{kw:['stalk']});
 def('d_bat','dusk','ally','Vex','Nightwing',5,7,1,{kw:['grave'],onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
 def('d_banshee','dusk','ally','Sorrow','the Wailing',6,7,1,{onPlay:{k:'hex',n:1},onDefeat:{k:'draw',n:1},tx:[['On Play','The rival discards 1 card at random.'],['Last Breath','When this ally is defeated, draw 1 card.']]});
 def('d_reaper','dusk','ally','Mordane','the Unburied',8,9,0,{kw:['cleave'],onDefeat:{k:'rebirth'},tx:[['Last Breath','When this ally is defeated, return it to your hand.']]});
-def('d_shroud','dusk','rite','Shroud','',1,0,0,{counter:{n:3},burst:{k:'draw',n:1},tx:[['Counter','The defending card gets +3 power for this battle.'],['Seal Burst','Draw 1 card.']]});
-def('d_snuff','dusk','rite','Snuff Out','',2,0,0,{main:{k:'defeat',max:3},burst:{k:'hex',n:1},tx:[['Main','Defeat a rival ally with 3 or less power.'],['Seal Burst','The rival discards 1 card at random.']]});
+def('d_shroud','dusk','rite','Shroud','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
+def('d_snuff','dusk','rite','Snuff Out','',2,0,0,{main:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 3 or less power.']]});
 def('d_requiem','dusk','rite','Requiem','',2,0,0,{main:{k:'recall',n:2},tx:[['Main','Return the 2 highest-cost allies in your discard pile to your hand.']]});
 def('d_terror','dusk','rite','Night Terror','',3,0,0,{main:{k:'hex',n:2},tx:[['Main','The rival discards 2 cards at random.']]});
 const DECKS={
-  cinder:[['c_pup',3],['c_fox',4],['c_tort',2],['c_sprite',2],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
-  grove:[['g_mite',3],['g_guard',4],['g_seed',3],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
-  tide:[['t_minnow',3],['t_gull',2],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
-  dusk:[['d_moth',3],['d_wisp',3],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]]
+  cinder:[['c_imp',2],['c_pup',2],['c_fox',4],['c_tort',2],['c_sprite',1],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
+  grove:[['g_sprout',2],['g_mite',2],['g_guard',4],['g_seed',2],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
+  tide:[['t_fry',2],['t_minnow',2],['t_gull',1],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
+  dusk:[['d_shade',2],['d_moth',2],['d_wisp',2],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],ambush:['Ambush','You may also play it while the rival attacks: it arrives ready to cover or block.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
 const momentum=p=>p.flags.atk?1:0;
 
@@ -768,7 +938,7 @@ return fn;
 function draw(cid){
   if(cache[cid])return cache[cid];
   const c=CARDS[cid];
-  const inner=c.type==='rite'?rite(cid,c.faction):bg(c.faction,rng(cid+'bg'),CAST[cid].halo)+chr(CAST[cid],cid);
+  const inner=c.type==='rite'?rite(cid,c.faction):CAST[cid]?bg(c.faction,rng(cid+'bg'),CAST[cid].halo)+chr(CAST[cid],cid):bg(c.faction,rng(cid+'bg'));
   return cache[cid]=`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${inner}</svg>`;
 }
 })();
@@ -812,6 +982,14 @@ function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
 const coverMax=(p,t)=>p.field.reduce((n,u)=>n+(u!==t&&!u.spent?card(u).cover||0:0),0);
 const canCover=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&card(u).cover>0;
+function ambush(p,i){
+  const cid=p.hand[i],c=CARDS[cid];
+  p.hand.splice(i,1);const u=mkUnit(cid);p.field.push(u);
+  log(`Ambush: ${S(p,'play')} ${c.name}.`);sfx.card();
+  if(c.onPlay&&effUsable(p,c.onPlay))resolve(p,c.onPlay);
+  return u;
+}
+const canAmbush=(p,cid)=>CARDS[cid].kw.includes('ambush')&&p.field.length<MAXFIELD;
 const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&hasKw(u,'guard')&&!hasKw(B.att,'stalk');
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
 function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=u.imb;u.imb=0;}
@@ -1009,16 +1187,7 @@ async function breakSeal(dp){
   log(`${nm(dp)==='You'?'One of your seals breaks':'One of '+nm(dp)+'’s seals breaks'}.`);
   if(aeTotal(dp)<MAXAE){dp.ae.spent++;log(`It turns into 1 aether for ${nm(dp)==='You'?'you':nm(dp)}.`);}
   render();await sleep(450);
-  if(!dp.isAI&&dp.id===0)await coach('sealbroke','[data-a="pips0"]','A seal broke','A broken seal turns into 1 aether for you: the harder you are hit, the bigger the cards you can play. Some seals also show a Seal Burst that you may use at once for free. At 2 seals your Champion awakens and gains a second ability.');
-  if(dp.seals.length&&c.burst&&effUsable(dp,c.burst)){
-    const use=dp.isAI?true:await askBurst(dp,cid);
-    if(use){
-      log(`Seal Burst: ${c.name}.`);
-      if(dp.isAI)await showcase(dp,cid,'Seal Burst');
-      if(c.burst.k==='summon'){dp.field.push(mkUnit(cid));render();return;}
-      await resolve(dp,c.burst);
-    }
-  }
+  if(!dp.isAI&&dp.id===0)await coach('sealbroke','[data-a="pips0"]','A seal broke','A broken seal turns into 1 aether for you: the harder you are hit, the bigger the cards you can play. At 2 seals your Champion awakens and gains a second ability.');
   dp.discard.push(cid);render();
 }
 
@@ -1029,6 +1198,7 @@ function aiPickPlay(p){
   p.hand.forEach((cid,idx)=>{
     const c=CARDS[cid],cost=costOf(p,cid);
     if(cost>p.ae.ready)return;
+    if(c.kw.includes('ambush')&&p.hand.length<7)return;
     if(cost>p.ae.ready-reserve&&c.cost<5)return;
     let s=0;
     if(c.type==='ally'){
@@ -1090,6 +1260,12 @@ function aiDefend(dp,B){
   const A=atkP(B),tgt=B.target,res={guard:null,cards:[],covers:[]};
   const any=x=>x&&(x.cards.length||x.covers.length);
   const seals=dp.seals.length,left=seals-(hasKw(B.att,'cleave')?1:0),lethal=tgt.isChamp&&left<=1;
+  {const need=A-pow(dp,tgt)+1,i=dp.hand.findIndex(c=>canAmbush(dp,c));
+    if(need>0&&i>=0){
+      const c=CARDS[dp.hand[i]],worth=tgt.isChamp?left<=3:card(tgt).cost>=3;
+      const cov=coverMax(dp,tgt)+dp.hand.reduce((n,x)=>n+(CARDS[x].counter&&CARDS[x].cost<=dp.ae.ready?CARDS[x].counter.n:0),0);
+      if(worth&&((need>cov&&need<=cov+c.cover)||(c.kw.includes('guard')&&!hasKw(B.att,'stalk')&&need>cov&&(lethal||!tgt.isChamp&&card(tgt).cost>=4)))){ambush(dp,i);render();floatAt(dp.field[dp.field.length-1].uid,'Ambush','brass');}
+    }}
   const guards=dp.field.filter(u=>canGuard(u,B));
   const strong=guards.filter(g=>pow(dp,g)>A).sort((a,b)=>pow(dp,a)-pow(dp,b))[0];
   if(strong&&(tgt.isChamp||card(tgt).cost>=3)){res.guard=strong;return res;}
@@ -1146,6 +1322,7 @@ function defOptions(dp,B){
   const guards=dp.field.filter(u=>canGuard(u,B));
   const cards=[];dp.hand.forEach((cid,i)=>{const c=CARDS[cid];if(c.counter&&c.cost<=dp.ae.ready)cards.push(i);});
   const covers=dp.field.filter(u=>canCover(u,B));
+  if(dp.hand.some(c=>canAmbush(dp,c)))cards.push(-1);
   return {guards,cards,covers};
 }
 async function humanDefend(dp,B){
@@ -1157,7 +1334,7 @@ async function humanDefend(dp,B){
     UI.mode='defend';UI.def={B,dp:dp.id,guard:null,picks:[],covers:[]};
     UI.resolve=()=>{const d=UI.def;UI.mode=prev;UI.def=null;UI.resolve=null;res({guard:d.guard,cards:d.picks,covers:d.covers});};
     render();
-    coach('defend','[data-a="mid"]','Defend','The rival attacks. Glowing cards can help: tap a ready ally to tilt it and add its Cover bonus, tap a Guardian to take the hit instead, or play a Counter rite for aether. Then press Defend, or press Take it.');
+    coach('defend','[data-a="mid"]','Defend','The rival attacks. Glowing cards can help: tap a ready ally to tilt it and add its Cover bonus, tap a Guardian to take the hit instead, play a Counter rite for aether, or play an Ambush ally from your hand for free. Then press Defend, or press Take it.');
   });
 }
 function defCalc(){
@@ -1171,6 +1348,10 @@ function tapDefend(ref){
   if(ref[0]==='h'){
     const i=+ref.slice(2),c=CARDS[dp.hand[i]],at=d.picks.indexOf(i);
     if(at>=0){d.picks.splice(at,1);}
+    else if(c.kw.includes('ambush')){
+      if(dp.field.length>=MAXFIELD)return toast('Your field is full.');
+      d.picks=d.picks.map(k=>k>i?k-1:k);const u=ambush(dp,i);render();floatAt(u.uid,'Ambush','brass');return;
+    }
     else if(c.counter){if(defCalc().cost+c.cost<=dp.ae.ready)d.picks.push(i);else return toast('Not enough ready aether for that rite.');}
     else return openInsp(ref);
   }else{
@@ -1257,7 +1438,7 @@ function rulesHTML(c){
   let h='';
   for(const k of c.kw)h+=`<div><b>${KW[k][0]}.</b> <i>${KW[k][1]}</i></div>`;
   for(const [a,b] of c.tx)h+=`<div><b>${a}.</b> ${b}</div>`;
-  if(c.cover)h+=`<div><b>Cover +${c.cover}.</b> <i>Tilt it while ready to help a defender.</i></div>`;
+  if(c.cover)h+=`<div><b>Cover +${c.cover}.</b> <i>Tilt it to help a defender.</i></div>`;
   if(!h)h='<div><i>No special ability. Solid numbers for the cost.</i></div>';
   return h;
 }
@@ -1269,12 +1450,13 @@ function cardHTML(cid,o={}){
   if(o.big)h+='<div class="live"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>';
   if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
-  const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('')+(c.burst?`<i class="k-burst">${icon('burst')}</i>`:'');
+  const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('');
   if(tags)h+=`<div class="tags">${tags}</div>`;
-  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Champion':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div><div class="tx">${rulesHTML(c)}</div>`;
+  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Champion':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div><div class="tx n${Math.min(5,(rulesHTML(c).match(/<div/g)||[]).length)}">${rulesHTML(c)}</div>`;
   if(c.type==='rite')h+=`<div class="rt">${c.counter?'Counter':'Rite'}</div>`;
   else{const p=o.power!=null?o.power:c.power;h+=`<div class="pw${p>c.power?' up':p<c.power?' down':''}">${p}</div>`;}
   if(c.cover)h+=`<div class="df">+${c.cover}</div>`;
+  h+=`<i class="gem g${rar(c)}"></i>`;
   return h+(o.extra||'')+'</div>';
 }
 function unitHTML(p,u){
@@ -1299,7 +1481,7 @@ function champRow(p){
   if(!p.seals.length)pile='<span class="none">No seals</span>';
   let pips='';const imb=aeTotal(p)-p.ae.ready-p.ae.spent;
   for(let i=0;i<MAXAE;i++)pips+=`<i class="pip ${i<p.ae.ready?'ready':i<p.ae.ready+imb?'imb':i<aeTotal(p)?'spent':''}" data-p="${p.id}:${i}"></i>`;
-  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile" data-a="seals${p.id}">${pile}</div><div class="lbl"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="pips" data-a="pips${p.id}">${pips}</div><div class="lbl" data-a="deck${p.id}"><b>${p.ae.ready}</b>/${aeTotal(p)} aether<br>deck <b>${p.deck.length}</b> · used <b>${p.discard.length}</b></div></div></div>`;
+  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile" data-a="seals${p.id}">${pile}</div><div class="lbl wax"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="aebox" data-a="pips${p.id}"><div class="aeh"><b>${p.ae.ready}</b><small>of ${aeTotal(p)}</small><span>Aether</span></div><div class="pips">${pips}</div></div><div class="stk" data-a="deck${p.id}"><span>${icon('deck')}<b>${p.deck.length}</b><small>deck</small></span><span>${icon('used')}<b>${p.discard.length}</b><small>used</small></span></div></div></div>`;
 }
 function midHTML(me){
   const last=G.log[G.log.length-1]||'';let m1,m2=last,btn='';
@@ -1323,7 +1505,7 @@ function render(){
   if(!me.hand.length)h+='<span class="empty">Your hand is empty.</span>';
   me.hand.forEach((cid,i)=>{
     const c=CARDS[cid];let cls='';
-    if(UI.mode==='defend'&&G.players[UI.def.dp]===me){if(UI.def.picks.includes(i))cls='picked';else if(c.counter&&c.cost<=me.ae.ready)cls='cand';else cls='dim';}
+    if(UI.mode==='defend'&&G.players[UI.def.dp]===me){if(UI.def.picks.includes(i))cls='picked';else if((c.counter&&c.cost<=me.ae.ready)||canAmbush(me,cid))cls='cand';else cls='dim';}
     else if(UI.mode==='idle'&&G.turn===me.id&&playable(me,cid))cls='dim';
     seen[cid]=(seen[cid]||0)+1;
     h+=cardHTML(cid,{ref:'h:'+i,k:`h${me.id}:${cid}#${seen[cid]}`,cls,cost:costOf(me,cid)});
@@ -1418,11 +1600,6 @@ async function askMulligan(p){
   const r=await modal(`<div class="sheet"><h2>${G.pvp?nm(p)+': opening hand':'Your opening hand'}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
-async function askBurst(p,cid){
-  await ensureView(p);
-  const r=await modal(`<div class="sheet burst" style="align-items:center"><h2>Seal Burst</h2><p>Your broken seal was ${CARDS[cid].name}. It turned into 1 aether for you, and it has a Seal Burst: use it now for free?</p>${cardHTML(cid,{big:true})}<div class="acts"><button class="btn" data-m="use">Use burst</button><button class="btn ghost" data-m="hand">No</button></div></div>`);
-  return r==='use';
-}
 function closeSheet(){hideOv(sheetEl);}
 function openSheet(html){sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
 function openMenu(){
@@ -1437,11 +1614,11 @@ function openRules(){
 <li><b>Aether.</b> Pay it to play allies and rites. Spent aether comes back at the start of your turn.</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
 <li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>
-<li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, or pay for a Counter rite. A tilted ally cannot cover or block until your next turn, and the rival can attack it.</li>
-<li><b>Seals.</b> A broken seal turns into 1 aether for its owner, so the player who is losing seals can play bigger cards. If the seal shows a Seal Burst, they may also use it at once for free.</li>
+<li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, pay for a Counter rite, or play an Ambush ally from your hand: it costs 0 and arrives ready to cover or block. A tilted ally cannot cover or block until your next turn, and the rival can attack it.</li>
+<li><b>Seals.</b> A broken seal turns into 1 aether for its owner, so the player who is losing seals can play bigger cards. Nothing else happens: cards taken from the seals have no effect.</li>
 <li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
-<li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('burst').replace('<svg','<svg width="14" height="14"')} Seal Burst.</li>
+<li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('ambush').replace('<svg','<svg width="14" height="14"')} Ambush (costs 0, can be played while the rival attacks).</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
 <li><b>Crew skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
 <li><b>Collection.</b> You begin with the four starter decks and 3 boosters. Duels against the computer give experience, each new level gives a booster of 5 cards, and some cards come with alternate art. Title screen > Collection.</li>
@@ -1680,14 +1857,15 @@ try{
 function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify(MYDECKS));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
 /* ===================== collection: levels, boosters, alternate art ===================== */
 const RAR=['Common','Uncommon','Rare','Legend'];
-const rar=c=>c.type==='champ'||c.cost>=7?3:c.cost>=5?2:c.cost>=3?1:0;
+const rarScore=c=>c.cost+.55*c.power+.5*c.cover+1.6*(c.kw.length+c.tx.length)-(c.type==='rite'?0:2.2);
+const rar=c=>{if(c.type==='champ')return 3;const v=rarScore(c);return v>=10.6?3:v>=7.2?2:v>=4.2?1:0;};
 const xpNeed=l=>60+40*l;
 let COLL=null;
 function freshColl(){
   const own={};
   for(const f in DECKS)for(const [c,n] of DECKS[f])own[c]=n;
   for(const d of MYDECKS)for(const c in d.cards)own[c]=Math.min(MAXCOPY,Math.max(own[c]||0,d.cards[c]));
-  return {own,alt:{},use:{},xp:0,lvl:1,packs:3};
+  return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2};
 }
 try{
   const c=JSON.parse(localStorage.getItem('sealfall.coll.v1'));
@@ -1696,6 +1874,8 @@ try{
     for(const k in c.own)if(CARDS[k]&&c.own[k]>0)COLL.own[k]=Math.min(MAXCOPY,c.own[k]|0);
     for(const k in c.alt||{})if(CARDS[k])COLL.alt[k]=1;
     for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
+    if(c.v!==2)for(const k of ['c_imp','g_sprout','t_fry','d_shade'])COLL.own[k]=Math.max(COLL.own[k]||0,2);
+    COLL.v=2;
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
