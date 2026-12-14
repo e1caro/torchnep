@@ -93,7 +93,10 @@ The Champions and the other human characters have alternate art in a second, sof
 earlier anime prompts are kept in `tools/art-prompts-anime-old.md`.
 
 Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
-aether), attacks wind up and land with a hit sound, and one battle music loop plays in the background (`audio/theme.m4a`,
-53 s of taiko, strings, brass and koto made by `~/MusicGen/battle_theme.py`; sound effects are synthesised in the page). Both can be switched off
+aether), attacks wind up and land with a hit sound, and the music follows the screen: an adventure theme on the title
+(`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a folk tune while a duel
+is calm (`calm.m4a`), a battle theme from the moment a Champion awakens (`battle.m4a`), and a short phrase for a win or a
+loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies played by computed instruments, written by
+`~/MusicGen/sealfall_tryouts.py`. Sound effects are synthesised in the page. Both can be switched off
 under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.

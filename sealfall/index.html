@@ -1703,7 +1703,7 @@ async function askMulligan(p){
   return r==='redo';
 }
 function closeSheet(){hideOv(sheetEl);}
-function openSheet(html){sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
+function openSheet(html){sheetEl.dataset.sc='';sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
 function openMenu(){
   const canQuit=G&&(G.over||(UI.mode==='idle'&&!UI.busy));
   openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="sound">Sound</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>Leave duel</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}`);
@@ -1734,7 +1734,7 @@ async function gameOver(){
   const w=G.players[G.winner];
   const head=G.pvp?`${nm(w)} wins`:(G.winner===0?'Victory':'Defeat');
   await sleep(700);
-  music.duck(true);if(G.pvp||G.winner===0)sfx.win();else sfx.lose();
+  music.duck(true);if(G.pvp||G.winner===0)music.sting('win',sfx.win);else music.sting('lose',sfx.lose);
   let xp='';
   if(!G.pvp){const g=G.winner===0?60:30,up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New crew: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
   let camp='';const wasCamp=G.camp!=null;
@@ -1781,18 +1781,32 @@ const sfx=(()=>{
   };
 })();
 const music=(()=>{
-  const VOL=.3;let el=null,want=false,fade=0;
-  function ramp(to,ms,then){clearInterval(fade);const from=el.volume,t0=performance.now();
-    fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{el.volume=from+(to-from)*k*k*(3-2*k);}catch(e){}if(k>=1){clearInterval(fade);if(then)then();}},40);}
+  const VOL=.3,els={};let want=false,scene='title',cur=null,low=false;
+  const get=k=>els[k]||(els[k]=Object.assign(new Audio(`audio/${k}.m4a`),{loop:true,volume:0}));
+  function ramp(el,to,ms,then){clearInterval(el._f);const from=el.volume,t0=performance.now();
+    el._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k*k*(3-2*k)));}catch(e){}if(k>=1){clearInterval(el._f);if(then)then();}},40);}
   const on=()=>want&&SND.music&&!FAST&&!document.hidden;
+  function apply(){
+    for(const k in els){const e=els[k];if((k!==scene||!on())&&!e.paused)ramp(e,0,on()?1100:350,()=>e.pause());}
+    if(!on())return;
+    const e=get(scene),fresh=cur!==scene;
+    if(e.paused){if(fresh)try{e.currentTime=0;}catch(x){}const p=e.play();if(p&&p.catch)p.catch(()=>{});}
+    ramp(e,low?VOL*.2:VOL,fresh?1400:600);cur=scene;
+  }
   return {
-    start(){want=true;this.poke();},
-    poke(){if(!on())return;if(!el){el=new Audio('audio/theme.m4a');el.loop=true;el.volume=0;}
-      if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{});ramp(VOL,1400);}},
-    duck(low){if(el&&!el.paused)ramp(low?VOL*.3:VOL,600);},
-    sync(){if(on())this.poke();else if(el&&!el.paused)ramp(0,350,()=>el.pause());}
+    start(){if(!want){want=true;apply();}else if(on()&&get(scene).paused)apply();},
+    scene(k){if(k===scene)return;scene=k;low=false;apply();},
+    duck(l){if(low===l)return;low=l;const e=els[scene];if(on()&&e&&!e.paused)ramp(e,low?VOL*.2:VOL,600);},
+    sting(k,fallback){if(!on())return fallback();const a=new Audio(`audio/${k}.m4a`);a.volume=Math.min(1,VOL*1.7);a.onerror=fallback;const p=a.play();if(p&&p.catch)p.catch(()=>{});},
+    sync(){apply();},
+    now(){return {scene,low,playing:Object.keys(els).filter(k=>!els[k].paused).map(k=>k+':'+els[k].volume.toFixed(2))};}
   };
 })();
+function tune(){
+  if(!titleEl.hidden)return music.scene(!packEl.hidden||!sheetEl.hidden&&sheetEl.dataset.sc==='shop'?'workshop':'title');
+  if(G&&!G.over)music.scene(G.players.some(awake)?'battle':'calm');
+}
+setInterval(tune,400);
 document.addEventListener('visibilitychange',()=>music.sync());
 addEventListener('pointerdown',()=>{sfx.unlock();music.start();},{passive:true});
 function openSound(){
@@ -2087,7 +2101,7 @@ function openCollection(){
   h+=COLL.packs?(G?`<p>${COLL.packs} booster${COLL.packs>1?'s':''} to open after this duel.</p>`:`<div class="col"><button class="btn" data-act="openpack">Open a booster (${COLL.packs})</button></div>`):'<p>No boosters now. Every duel against the computer gives experience (a win gives twice as much), and every new level gives a booster.</p>';
   h+=`<p>${have} of ${all.length} cards found (${all.reduce((n,c)=>n+(COLL.own[c.id]||0),0)} of ${all.length*MAXCOPY} copies), ${alts} with alternate art. A booster holds 5 cards, one of them Rare or better, and sometimes a card with alternate art. Your decks use the cards you own. Tap a card to read it${alts?' or to change its art':''}.</p>`;
   for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}${crewOpen(f)?'':' · opens at level '+UNLOCK[f]}</h3>`+[CARDS[FACTIONS[f].champ],...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
-  openSheet(h);
+  openSheet(h);sheetEl.dataset.sc='shop';
 }
 /* living cards: the big card leans toward the finger and springs back */
 {let cur=null;
@@ -2105,7 +2119,7 @@ function openDecks(){
     for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
     h+=`<button class="sbtn new" data-act="newdeck" data-v="${f}">New ${who} deck</button></div>`;
   }
-  openSheet(h);
+  openSheet(h);sheetEl.dataset.sc='shop';
 }
 function newDeck(f){
   const k=MYDECKS.filter(d=>d.faction===f).length+1;
