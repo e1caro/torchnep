@@ -2,7 +2,8 @@
 
 The pictures come from Kinema (scripts/stills.py with tools/ui-art-prompts.md), named <id>_s<seed>.png.
 The chosen try of each one is kept in tools/ui-art-picks.json (the lowest seed found when there is no choice yet).
-Writes ui/title.jpg and ui/table.jpg (tall) and ui/cinder.jpg, grove.jpg, tide.jpg, dusk.jpg (wide), and one
+Writes ui/title.jpg and ui/table.jpg (tall), ui/title_wide.jpg and ui/table_wide.jpg (for the PC program, 1920 wide)
+and ui/cinder.jpg, grove.jpg, tide.jpg, dusk.jpg (wide), and one
 sheet with every try (ui-sheet.jpg in the pictures folder) to choose from.
 
 usage:
@@ -17,9 +18,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-SIZES = {"ui_title": (720, 1280), "ui_table": (720, 1280)}
+SIZES = {"ui_title": (720, 1280), "ui_table": (720, 1280), "ui_title_wide": (1920, 1056), "ui_table_wide": (1920, 1056)}
 WIDE = (960, 528)
-QUALITY = {"ui_table": 72}
+QUALITY = {"ui_table": 72, "ui_title_wide": 86, "ui_table_wide": 78}
 
 
 def main():
@@ -38,7 +39,7 @@ def main():
 
     tries = {}
     for f in sorted(Path(a.stills).glob("ui_*_s*.png")):
-        m = re.match(r"(ui_[a-z]+)_s(\d+)", f.stem)
+        m = re.match(r"(ui_[a-z_]+)_s(\d+)$", f.stem)
         if m:
             tries.setdefault(m.group(1), {})[int(m.group(2))] = f
     if not tries:

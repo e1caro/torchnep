@@ -3,7 +3,8 @@
 Each picture in sealfall/art (NAME.jpg) is given to Kinema's video model (Wan 2.2 on this PC's
 graphics card) as the first frame of a short clip with very small motion. The clip is then
 played forward and backward so it loops without a jump, made smaller, and saved as
-sealfall/art/motion/NAME.mp4. A clip whose last frame differs too much from the picture (the model
+sealfall/art/motion/NAME.mp4, with a NAME.webm copy for programs that cannot play MP4 (the PC program).
+A clip whose last frame differs too much from the picture (the model
 redrew it instead of moving it) is not saved: that card keeps its still picture. The list of finished clips goes to sealfall/art/motion/list.json;
 the game reads that list and plays a clip when its card is opened to read.
 
@@ -16,6 +17,7 @@ usage:
     python card_motion.py --only ch_vael,c_drake    only these pictures
     python card_motion.py --redo --only c_drake     make a clip again
     python card_motion.py --list                only rewrite list.json from the clips on disk
+    python card_motion.py --fill                only make the .webm copies that are missing (no graphics card needed)
     python card_motion.py --help
 
 options:
@@ -24,6 +26,7 @@ options:
     --frames N        frames made by the model (default 33, 1.4 seconds)
     --steps N         model steps (default 20)
     --width N         width of the saved clip in pixels (default 360; height follows 5:7)
+    --pc-width N      width of the .webm copy, the one the PC program plays (default 480, the size the model makes)
     --crf N           compression of the saved clip, higher is smaller (default 30)
     --drift X         largest allowed change between first and last frame, 0 to 100 (default 6)
 """
@@ -58,13 +61,27 @@ def write_list():
     return names
 
 
-def shrink(ffmpeg, raw, out, width, crf):
+def shrink(ffmpeg, raw, out, width, crf, pc_width):
     height = round(width * 7 / 5 / 2) * 2
     graph = (f"[0:v]scale={width}:{height}:flags=lanczos,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1[v]")
     tmp = out.with_suffix(".tmp.mp4")
     r = subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(raw), "-filter_complex", graph, "-map", "[v]", "-an",
                         "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                         str(tmp)], capture_output=True, text=True)
+    if r.returncode:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(r.stderr.strip()[-300:])
+    tmp.replace(out)
+    webm(ffmpeg, raw, out.with_suffix(".webm"), pc_width)
+
+
+def webm(ffmpeg, raw, out, width):
+    height = round(width * 7 / 5 / 2) * 2
+    graph = (f"[0:v]scale={width}:{height}:flags=lanczos,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1[v]")
+    tmp = out.with_suffix(".tmp.webm")
+    r = subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(raw), "-filter_complex", graph, "-map", "[v]", "-an",
+                        "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-pix_fmt", "yuv420p", str(tmp)],
+                       capture_output=True, text=True)
     if r.returncode:
         tmp.unlink(missing_ok=True)
         raise RuntimeError(r.stderr.strip()[-300:])
@@ -106,11 +123,13 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--redo", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--fill", action="store_true")
     ap.add_argument("--kinema", type=Path, default=Path(r"C:\Users\javic\Kinema"))
     ap.add_argument("--raw", type=Path)
     ap.add_argument("--frames", type=int, default=33)
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--width", type=int, default=360)
+    ap.add_argument("--pc-width", type=int, default=480)
     ap.add_argument("--crf", type=int, default=30)
     ap.add_argument("--drift", type=float, default=6.0)
     a = ap.parse_args()
@@ -123,6 +142,15 @@ def main():
     py = a.kinema / "venv" / "Scripts" / "python.exe"
     ffmpeg = subprocess.run([str(py), "-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"],
                             capture_output=True, text=True).stdout.strip()
+    if a.fill:
+        made = 0
+        for clip in sorted(OUT.glob("*.mp4")):
+            raw = raw_dir / clip.name
+            if raw.exists() and not clip.with_suffix(".webm").exists():
+                webm(ffmpeg, raw, clip.with_suffix(".webm"), a.pc_width)
+                made += 1
+        print(f"{made} .webm copies made")
+        return
     only = [n.strip() for n in a.only.split(",") if n.strip()]
     todo = [p for p in sorted(ART.glob("*.jpg")) if (not only or p.stem in only) and (a.redo or not (OUT / f"{p.stem}.mp4").exists())]
     if not todo:
@@ -148,13 +176,14 @@ def main():
             if change > a.drift:
                 skipped += 1
                 (OUT / f"{pic.stem}.mp4").unlink(missing_ok=True)
+                (OUT / f"{pic.stem}.webm").unlink(missing_ok=True)
                 write_list()
                 print(f"{n + 1}/{len(todo)} {pic.stem}: not used, the picture changed too much ({change:.1f})", flush=True)
                 if job:
                     job.step(n + 1, phase=pic.stem, metric="not used")
                 continue
             try:
-                shrink(ffmpeg, raw, OUT / f"{pic.stem}.mp4", a.width, a.crf)
+                shrink(ffmpeg, raw, OUT / f"{pic.stem}.mp4", a.width, a.crf, a.pc_width)
             except RuntimeError as e:
                 failed += 1
                 print(f"{pic.stem}: could not save the clip: {e}", flush=True)
