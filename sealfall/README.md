@@ -4,9 +4,8 @@ An original card duel for the phone, in one page (`index.html`, no build step, n
 each has a **Champion** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
 it to play **allies** and **rites**, and attack the rival Champion to break seals. A broken seal turns into 1 aether
 for its owner, so the player who is being hit can play bigger cards, and some cards trigger a **Seal Burst** when
-they are broken. Every attack after your first in a turn has +1 power (**Momentum**). You may attack any rival ally, but a ready
-ally with more power than the attack **strikes back** and defeats the attacking ally (an attack stopped only by
-Cover or a Counter rite just fails; each target shows a warning before you choose). To defend, tilt your own ready allies
+they are broken. Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Champion or a **tilted**
+rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your own card. To defend, tilt your own ready allies
 for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Break the rival's last seal and you win.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
