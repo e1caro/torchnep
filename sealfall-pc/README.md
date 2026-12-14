@@ -7,6 +7,16 @@ A small Windows program that opens the card game in its own window, laid out for
 Needs Python with PySide6 (`pip install PySide6`). The window has no Windows title bar: the page draws the
 minimise, maximise and close buttons itself, the top strip moves the window, a double click on it maximises.
 
+## Download for others
+
+`python build_windows.py` makes `dist/Sealfall/Sealfall.exe` (runs without Python) and `dist/Sealfall-PC.zip`.
+The zip is published as the release `sealfall-pc-1`:
+https://github.com/e1caro/torchnep/releases/download/sealfall-pc-1/Sealfall-PC.zip
+
+The program only loads the public game page, so it needs a new build only when `window.py` changes:
+`gh release upload sealfall-pc-1 dist/Sealfall-PC.zip --clobber`. It is not signed, so Windows asks once
+(More info, Run anyway).
+
 ## What is different from the phone
 
 - **Wide playmat.** Each player has one row: seals, Champion, five places for allies, aether and deck.
