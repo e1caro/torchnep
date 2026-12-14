@@ -50,7 +50,7 @@ The illustrations in `art/` were made on a PC with Kinema's own video model draw
 as a JPG.
 
 Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
-aether), attacks wind up and land with a hit sound, and one music loop plays in the background (`audio/theme.m4a`,
-made with the lo-fi maker in `~/MusicGen`; sound effects are synthesised in the page). Both can be switched off
+aether), attacks wind up and land with a hit sound, and one battle music loop plays in the background (`audio/theme.m4a`,
+53 s of taiko, strings, brass and koto made by `~/MusicGen/battle_theme.py`; sound effects are synthesised in the page). Both can be switched off
 under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.
