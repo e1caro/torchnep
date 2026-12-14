@@ -3,9 +3,13 @@
 Standard library only. Players sign up with a name and a password, add friends by name,
 challenge a friend who is online, and the server passes the moves of the duel between the
 two phones. It keeps every duel's move list, so a player who drops out can come back.
+It stamps every move with its time and keeps the turn clock: when both phones say whose
+decision it is and until when, and no move comes, the server passes for that player; three
+passes in a row lose the duel. Players can also wait in a queue for a random rival.
 
 usage:
     python sealfall_server.py --data DATA_FOLDER [--host 127.0.0.1] [--port 8796] [--away 120]
+                              [--grace 6] [--grace-long 25]
     python sealfall_server.py --help
 
 Addresses:
@@ -28,7 +32,7 @@ import struct
 import time
 from pathlib import Path
 
-VERSION = 1
+VERSION = 2
 CREWS = {"cinder", "grove", "tide", "dusk", "storm", "stone"}
 NAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
 CARD_RE = re.compile(r"^[a-z0-9_]{1,24}$")
@@ -39,12 +43,20 @@ AWAY_LIMIT = 120
 REPORT_LIMIT = 45
 INVITE_LIMIT = 90
 IDLE_LIMIT = 75
+GRACE = 6
+GRACE_LONG = 25
+MAX_PASSES = 3
+MAX_DUE = 200000
 CORS = ("Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: content-type\r\n"
         "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Max-Age: 86400\r\n")
 
 
 def now():
     return int(time.time())
+
+
+def now_ms():
+    return int(time.time() * 1000)
 
 
 def hash_password(password, salt):
@@ -125,6 +137,7 @@ class Conn:
     def __init__(self, reader, writer, ip):
         self.reader, self.writer, self.ip = reader, writer, ip
         self.uid = None
+        self.v = 1
         self.open = True
         self.budget = 60.0
         self.stamp = time.time()
@@ -164,6 +177,9 @@ class Match:
         self.id, self.uids, self.cfg, self.log = mid, uids, cfg, log or []
         self.reports = {}
         self.timers = {}
+        self.hints = {}
+        self.passes = [0, 0]
+        self.vers = {}
 
 
 class Server:
@@ -174,6 +190,7 @@ class Server:
         self.matches = {}
         self.playing = {}
         self.invites = {}
+        self.queue = {}
         for mid, a, b, cfg, log in self.st.all("SELECT id, a, b, cfg, log FROM matches WHERE state='live'"):
             m = Match(mid, [a, b], json.loads(cfg), json.loads(log))
             self.matches[mid] = m
@@ -214,7 +231,7 @@ class Server:
     def push_me(self, uid):
         u = self.st.user(uid)
         if u:
-            self.to(uid, {"t": "me", "name": u["name"], "wins": u["wins"], "losses": u["losses"], "match": self.playing.get(uid)})
+            self.to(uid, {"t": "me", "name": u["name"], "wins": u["wins"], "losses": u["losses"], "match": self.playing.get(uid), "now": now_ms()})
 
     def push_friends(self, uid):
         if self.online(uid):
@@ -275,6 +292,7 @@ class Server:
             old.send({"t": "bye", "why": "replaced"})
             old.close()
         conn.uid = uid
+        conn.v = msg.get("v") if isinstance(msg.get("v"), int) else 1
         conn.token = token_hash(str(msg.get("token", "")))
         self.conns[uid] = conn
         self.push_me(uid)
@@ -285,7 +303,8 @@ class Server:
             timer = m.timers.pop(uid, None)
             if timer:
                 timer.cancel()
-            conn.send({"t": "match", "id": m.id, "cfg": m.cfg, "me": self.seat(m, uid), "log": m.log})
+            m.vers[uid] = conn.v
+            conn.send(self.match_msg(m, uid))
             self.to(m.uids[1 - self.seat(m, uid)], {"t": "rival", "id": m.id, "on": True})
             if not self.online(m.uids[1 - self.seat(m, uid)]):
                 conn.send({"t": "rival", "id": m.id, "on": False})
@@ -300,6 +319,7 @@ class Server:
             return
         del self.conns[uid]
         self.drop_invites(uid, "left")
+        self.queue.pop(uid, None)
         mid = self.playing.get(uid)
         if mid:
             m = self.matches[mid]
@@ -360,7 +380,7 @@ class Server:
     def handle(self, conn, msg):
         t = msg.get("t")
         if t == "ping":
-            return conn.send({"t": "pong"})
+            return conn.send({"t": "pong", "now": now_ms()})
         if t == "hello":
             return self.hello(conn, msg)
         uid = conn.uid
@@ -368,7 +388,7 @@ class Server:
             return conn.send({"t": "bye", "why": "signin"})
         me = self.st.user(uid)
         fn = getattr(self, "on_" + str(t), None)
-        if fn and t in ("add", "answer", "unfriend", "challenge", "cancel", "reply", "move", "quit", "void", "result", "logout", "delete"):
+        if fn and t in ("add", "answer", "unfriend", "challenge", "cancel", "reply", "move", "quit", "void", "result", "logout", "delete", "queue", "unqueue", "sync", "at"):
             fn(conn, uid, me, msg)
 
     def on_add(self, conn, uid, me, msg):
@@ -433,6 +453,7 @@ class Server:
         if any(inv["to"] == other["id"] for inv in self.invites.values()):
             return conn.send({"t": "err", "text": f"{other['name']} is answering another challenge."})
         self.drop_invites(uid, "cancelled")
+        self.queue.pop(uid, None)
         iid = secrets.token_hex(8)
         timer = asyncio.get_running_loop().call_later(INVITE_LIMIT, self.end_invite, iid, "expired")
         self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "timer": timer}
@@ -457,21 +478,103 @@ class Server:
             return self.end_invite(inv["id"], "expired")
         self.invites.pop(inv["id"])
         inv["timer"].cancel()
-        sides = [(a, inv["f"], inv["deck"]), (b, msg["f"], msg.get("deck"))]
+        self.make_match([(a, inv["f"], inv["deck"]), (b, msg["f"], msg.get("deck"))])
+
+    def make_match(self, sides):
         if secrets.randbelow(2):
             sides.reverse()
         cfg = {"seed": secrets.randbelow(2 ** 31 - 1) + 1, "f": [s[1] for s in sides], "decks": [s[2] for s in sides],
-               "names": [self.st.user(s[0])["name"] for s in sides]}
+               "names": [self.st.user(s[0])["name"] for s in sides], "t0": now_ms()}
         m = Match(secrets.token_hex(8), [s[0] for s in sides], cfg)
         self.matches[m.id] = m
         self.st.run("INSERT INTO matches(id, a, b, cfg, log, state, created, updated) VALUES(?,?,?,?,?,?,?,?)",
                     m.id, m.uids[0], m.uids[1], json.dumps(cfg, separators=(",", ":")), "[]", "live", now(), now())
-        for seat, u in enumerate(m.uids):
+        for u in m.uids:
             self.playing[u] = m.id
+            self.queue.pop(u, None)
             self.drop_invites(u, "cancelled")
-            self.to(u, {"t": "match", "id": m.id, "cfg": cfg, "me": seat, "log": []})
+            m.vers[u] = self.conns[u].v if u in self.conns else 1
+            self.to(u, self.match_msg(m, u))
         for u in m.uids:
             self.push_around(u)
+
+    def match_msg(self, m, uid, reset=False):
+        msg = {"t": "match", "id": m.id, "cfg": m.cfg, "me": self.seat(m, uid), "log": m.log, "now": now_ms()}
+        if reset:
+            msg["reset"] = True
+        return msg
+
+    def on_queue(self, conn, uid, me, msg):
+        if msg.get("f") not in CREWS or not self.deck_ok(msg.get("deck")):
+            return conn.send({"t": "err", "text": "That deck cannot be used."})
+        if uid in self.playing:
+            return conn.send({"t": "err", "text": "You are in a duel."})
+        self.drop_invites(uid, "cancelled")
+        self.queue.pop(uid, None)
+        for other, side in list(self.queue.items()):
+            if self.online(other) and other not in self.playing:
+                del self.queue[other]
+                return self.make_match([(other, side["f"], side["deck"]), (uid, msg["f"], msg.get("deck"))])
+            del self.queue[other]
+        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck")}
+        conn.send({"t": "queued", "on": True})
+
+    def on_unqueue(self, conn, uid, me, msg):
+        self.queue.pop(uid, None)
+        conn.send({"t": "queued", "on": False})
+
+    def on_sync(self, conn, uid, me, msg):
+        m = self.my_match(uid, msg)
+        if m:
+            conn.send(self.match_msg(m, uid, reset=True))
+
+    def on_at(self, conn, uid, me, msg):
+        m = self.my_match(uid, msg)
+        seq, s, due = msg.get("seq"), msg.get("s"), msg.get("due")
+        if not m or seq != len(m.log) or s not in (0, 1) or not isinstance(due, int) or due > now_ms() + MAX_DUE:
+            return
+        m.hints[uid] = (seq, s, due)
+        self.arm_clock(m)
+
+    def arm_clock(self, m):
+        seq = len(m.log)
+        said = {u: h for u, h in m.hints.items() if h[0] == seq}
+        if not said or any(m.vers.get(u, 1) < 2 for u in m.uids):
+            return
+        if len(set(said.values())) > 1:
+            return self.finish(m, None, "void")
+        _, s, due = next(iter(said.values()))
+        if len(said) < 2 and m.uids[s] in said:
+            return
+        old = m.timers.pop("clock", None)
+        if old:
+            old.cancel()
+        wait = max(0, due - now_ms()) / 1000 + (GRACE if len(said) == 2 else GRACE_LONG)
+        m.timers["clock"] = asyncio.get_running_loop().call_later(wait, self.clock_over, m.id, seq, s)
+
+    def clock_over(self, mid, seq, s):
+        m = self.matches.get(mid)
+        if not m or len(m.log) != seq:
+            return
+        m.timers.pop("clock", None)
+        self.add_move(m, {"f": 1, "s": s}, tell_mover=True)
+        self.count_pass(m, s, True)
+
+    def add_move(self, m, move, tell_mover):
+        seq = len(m.log)
+        move["ts"] = now_ms()
+        m.log.append(move)
+        timer = m.timers.pop("clock", None)
+        if timer:
+            timer.cancel()
+        self.st.run("UPDATE matches SET log=?, updated=? WHERE id=?", json.dumps(m.log, separators=(",", ":")), now(), m.id)
+        self.to(m.uids[1 - move["s"]], {"t": "move", "id": m.id, "seq": seq, "m": move})
+        self.to(m.uids[move["s"]], {"t": "move", "id": m.id, "seq": seq, "m": move} if tell_mover else {"t": "ack", "id": m.id, "seq": seq, "ts": move["ts"]})
+
+    def count_pass(self, m, s, passed):
+        m.passes[s] = m.passes[s] + 1 if passed else 0
+        if m.passes[s] >= MAX_PASSES:
+            self.finish(m, 1 - s, "timeout")
 
     def my_match(self, uid, msg):
         m = self.matches.get(self.playing.get(uid, ""))
@@ -485,11 +588,13 @@ class Server:
         if seq > len(m.log):
             return conn.send({"t": "resync", "id": m.id, "n": len(m.log)})
         if seq < len(m.log):
+            if m.log[seq].get("f") and m.log[seq].get("s") == self.seat(m, uid):
+                conn.send(self.match_msg(m, uid, reset=True))
             return
         move["s"] = self.seat(m, uid)
-        m.log.append(move)
-        self.st.run("UPDATE matches SET log=?, updated=? WHERE id=?", json.dumps(m.log, separators=(",", ":")), now(), m.id)
-        self.to(m.uids[1 - move["s"]], {"t": "move", "id": m.id, "seq": seq, "m": move})
+        move.pop("f", None)
+        self.add_move(m, move, tell_mover=False)
+        self.count_pass(m, move["s"], bool(move.get("auto")))
 
     def on_quit(self, conn, uid, me, msg):
         m = self.my_match(uid, msg)
@@ -531,6 +636,7 @@ class Server:
         if m:
             self.finish(m, 1 - self.seat(m, uid), "quit")
         self.drop_invites(uid, "cancelled")
+        self.queue.pop(uid, None)
         friends = [b if a == uid else a for a, b, _ in self.st.links(uid)]
         self.st.run("DELETE FROM friends WHERE a=? OR b=?", uid, uid)
         self.st.run("DELETE FROM tokens WHERE uid=?", uid)
@@ -654,8 +760,12 @@ async def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8796)
     ap.add_argument("--away", type=int, default=AWAY_LIMIT, help="seconds a player may be gone from a duel before losing it")
+    ap.add_argument("--grace", type=float, default=GRACE, help="seconds after a clock runs out before the server passes for the player")
+    ap.add_argument("--grace-long", type=float, default=GRACE_LONG, help="the same when only the waiting phone has reported the clock")
     a = ap.parse_args()
     globals()["AWAY_LIMIT"] = a.away
+    globals()["GRACE"] = a.grace
+    globals()["GRACE_LONG"] = a.grace_long
     server = Server(a.data)
     server.start_timers()
     srv = await asyncio.start_server(lambda r, w: client(server, r, w), a.host, a.port, limit=8192)

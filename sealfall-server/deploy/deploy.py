@@ -13,7 +13,11 @@ stop answering afterwards, the two changes are undone.
 
 Usage:
     python deploy.py --check      only look: is the server ready for it (changes nothing)
-    python deploy.py              send the files and start or update the Sealfall server
+    python deploy.py              first install: send the files, start the server, add its address to Caddy
+    python deploy.py --update     new version of the program only: send sealfall_server.py and restart the
+                                  Sealfall container; Caddy, GPUShare and Pliego are not touched, accounts
+                                  and running duels are kept, and the old program comes back if the new one
+                                  does not answer
     python deploy.py --status     show whether it is running and how many accounts it has
     python deploy.py --remove     take it off the web (accounts stay in /opt/sealfall/data)
 
@@ -169,6 +173,25 @@ def deploy(a, job):
         job.step(5, phase="done")
 
 
+def update(a, job):
+    step(job, 0, "reading the server")
+    f = server_facts(a)
+    if ssh(a, f"test -f {APP}/server/sealfall_server.py && test -f {PLIEGO}/caddy/sites/sealfall.caddy && echo yes", check=False) != "yes":
+        raise SystemExit("Sealfall is not installed on the server yet; run deploy.py without --update first")
+    step(job, 1, "sending the new program")
+    ssh(a, f"cd {APP}/server && cp sealfall_server.py sealfall_server.py.before && cat > sealfall_server.py.new && mv sealfall_server.py.new sealfall_server.py",
+        (HERE.parent / "sealfall_server.py").read_bytes())
+    step(job, 2, "restarting the Sealfall container")
+    ssh(a, f"cd {APP} && docker compose up -d --force-recreate")
+    step(job, 3, "checking that it answers")
+    if status_of(f"https://{f['host']}/api/health", tries=12) != 200:
+        ssh(a, f"cd {APP}/server && cp sealfall_server.py.before sealfall_server.py && cd {APP} && docker compose up -d --force-recreate", check=False)
+        raise SystemExit("the new program did not answer; the old one was put back\n" + ssh(a, f"cd {APP} && docker compose logs --tail 20", check=False))
+    print(f"Updated: https://{f['host']}")
+    if job:
+        job.step(4, phase="done")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ip", default=IP)
@@ -176,6 +199,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--remove", action="store_true")
+    ap.add_argument("--update", action="store_true")
     a = ap.parse_args()
     if a.check:
         f = server_facts(a)
@@ -194,6 +218,13 @@ def main():
         ssh(a, RELOAD, check=False)
         ssh(a, f"cd {APP} && docker compose down", check=False)
         print(f"Sealfall online is off the web. The accounts are still in {APP}/data on the server.")
+        return
+    if a.update:
+        if Job:
+            with Job("sealfall_update", total=4, project="Sealfall") as job:
+                update(a, job)
+        else:
+            update(a, None)
         return
     if Job:
         with Job("sealfall_deploy", total=5, project="Sealfall") as job:

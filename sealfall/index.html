@@ -216,6 +216,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button{background:transparent;border:0;border-radius:99px;font:700 3.6cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;padding:2.4cqw 4.4cqw;color:var(--muted)}
 .seg button.on{background:var(--ink);color:var(--paper)}
 .seg button{padding:2.4cqw 3.4cqw}
+.clk{margin-left:1.4cqw;font:700 .82em/1 var(--num);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--muted)}
+.clk:empty{display:none}
+.clk.low{color:var(--bad)}
 .onme{margin:0;font:600 3.8cqw/1.3 var(--num);letter-spacing:.04em;color:var(--muted)}
 .onme b{color:var(--ink);font-size:4.6cqw}
 .onerr{margin:0;color:var(--bad,#a3271c);font-weight:700}
@@ -1161,7 +1164,7 @@ async function resolve(p,e,ctx={}){
 async function choose(p,cands,prompt,kind,optional){
   if(!cands.length)return null;
   if(p.isAI)return aiChoose(kind,cands,p);
-  if(NET){const id=await decide(p,'pick',async()=>{const u=await pickUI(cands,prompt,optional);return u?u.uid:null;});const u=cands.find(x=>x.uid===id)||null;if(!u&&(id!=null||!optional))return netBad();return u;}
+  if(NET){const id=await decide(p,'pick',async()=>{const u=await pickUI(cands,prompt,optional);return u?u.uid:null;},()=>optional?null:cands[0].uid);const u=cands.find(x=>x.uid===id)||null;if(!u&&(id!=null||!optional))return netBad();return u;}
   await ensureView(p);
   return pickUI(cands,prompt,optional);
 }
@@ -1192,7 +1195,7 @@ async function setup(){
     drawN(p,5);
     let redo;
     if(p.isAI)redo=!p.hand.some(c=>CARDS[c].cost<=2);
-    else{await ensureView(p);render();redo=NET?await decide(p,'mull',()=>askMulligan(p)):await askMulligan(p);}
+    else{await ensureView(p);render();redo=NET?await decide(p,'mull',()=>askMulligan(p),()=>false):await askMulligan(p);}
     if(redo){p.deck.push(...p.hand);p.hand=[];shuffle(p.deck);drawN(p,5);log(`${S(p,'redraw')} the opening hand.`);}
     for(let i=0;i<SEALS;i++)p.seals.push(p.deck.pop());
   }
@@ -1245,19 +1248,66 @@ function netHash(){
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;
 }
 const netHang=()=>new Promise(()=>{});
-async function decide(p,kind,local){
+async function decide(p,kind,local,fallback){
   const N=NET;if(!N||N.dead||!G)return netHang();
   const h=netHash();
   while(N.pos>=N.log.length){
     if(N.dead)return netHang();
     if(N.replay){N.replay=false;FAST=false;render();}
-    if(p.id===N.me){const v=await local();if(N.dead)return netHang();const m={k:kind,v,h,s:N.me};N.log.push(m);N.tx.send(N.log.length-1,m);}
-    else{UI.wait=N.names[p.id];render();await new Promise(r=>N.wake=r);UI.wait=null;}
+    netClock(p,kind);
+    if(p.id===N.me){
+      N.cur=kind;N.auto=false;const v=await local();N.cur=null;
+      if(N.dead)return netHang();
+      if(N.pos<N.log.length)break;
+      const m={k:kind,v,h,s:N.me};if(N.auto)m.auto=1;N.auto=false;N.log.push(m);N.tx.send(N.log.length-1,m);
+    }else{UI.wait=N.names[p.id];render();await new Promise(r=>N.wake=r);UI.wait=null;}
   }
   if(N.dead)return netHang();
-  const m=N.log[N.pos++];
+  const m=N.log[N.pos++];N.clock=null;netClockDraw();
+  if(!m||typeof m!=='object')return netBad();
+  m.n=G.n;
+  if(m.f){if(m.s!==p.id)return netBad();m.k=kind;return fallback();}
   if(m.k!==kind||m.h!==h||m.s!==p.id)return netBad();
   return m.v;
+}
+function netDue(p,kind){
+  const N=NET,L=N.log,k=L.length,prev=k?L[k-1].ts:N.t0;
+  if(prev==null)return null;
+  if(kind!=='act')return Math.round(prev+CLOCK[kind]);
+  let used=0;
+  for(let i=k-1;i>=0&&L[i].n===G.n;i--)if(L[i].k==='act'){const a=i?L[i-1].ts:N.t0;if(a==null||L[i].ts==null)return null;used+=L[i].ts-a;}
+  return Math.round(prev+Math.max(0,CLOCK.act-used));
+}
+function netClock(p,kind){
+  const N=NET;if(!N.tx.hint||(N.clock&&N.clock.seq===N.log.length))return;
+  N.clock={p,seat:p.id,kind,seq:N.log.length,due:netDue(p,kind)};
+  netClockSend();
+}
+function netClockSend(){const N=NET,c=N&&N.clock;if(c&&c.due!=null&&N.pos>=N.log.length&&N.tx.hint)N.tx.hint(c.seq,c.seat,c.due);}
+function netClockRetry(){
+  const N=NET,c=N&&N.clock;if(!c||c.due!=null||N.pos<N.log.length)return;
+  c.due=netDue(c.p,c.kind);if(c.due!=null){netClockSend();render();}
+}
+function netClockDraw(){
+  const N=NET,c=N&&N.clock;let txt='',low=false;
+  if(c&&c.due!=null&&N.pos>=N.log.length){const s=Math.max(0,Math.ceil((c.due-Date.now()-ON.off)/1000));txt=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');low=s<=10;}
+  document.querySelectorAll('.clk').forEach(e=>{if(e.textContent!==txt)e.textContent=txt;e.classList.toggle('low',low);});
+}
+function netTick(){
+  const N=NET;if(!N||N.dead||!G||G.over)return;
+  const c=N.clock;
+  if(c&&c.due!=null&&N.pos>=N.log.length&&c.seat===N.me&&N.cur){
+    const left=c.due-Date.now()-ON.off,s=Math.ceil(left/1000);
+    if(s<=5&&s>0&&s!==c.beep){c.beep=s;sfx.tap();}
+    if(left<=0&&!c.fired){c.fired=true;N.auto=true;netExpire(N.cur);}
+  }
+  netClockDraw();
+}
+function netExpire(kind){
+  if(kind==='mull'){if(modalResolve&&!modalEl.hidden){const r=modalResolve;modalResolve=null;modalEl.hidden=true;modalEl.className='ov';r('keep');}}
+  else if(kind==='pick'){if(UI.mode==='target'&&UI.resolve)UI.resolve(UI.optional?null:findUnit(UI.cands[0]).u);}
+  else if(kind==='def'){if(UI.mode==='defend'&&UI.resolve)UI.resolve();}
+  else if(kind==='act'){if(UI.mode==='target'&&UI.resolve)UI.resolve(null);if(UI.netAct)UI.netAct({a:'end'});}
 }
 function netBad(){
   const N=NET;if(!N)return netHang();
@@ -1266,16 +1316,18 @@ function netBad(){
   return netHang();
 }
 function netPush(seq,m){
-  const N=NET;if(!N||N.dead||seq<N.log.length)return;
+  const N=NET;if(!N||N.dead||!m||typeof m!=='object')return;
+  if(seq<N.log.length){if(m.f&&!N.log[seq].f&&N.tx.sync)N.tx.sync();return;}
   N.buf[seq]=m;
   while(N.buf[N.log.length]){const k=N.log.length;N.log.push(N.buf[k]);delete N.buf[k];}
+  if(N.cur&&N.pos<N.log.length&&N.log[N.pos].f)netExpire(N.cur);
   if(N.wake&&N.pos<N.log.length){const w=N.wake;N.wake=null;w();}
 }
 async function netTurn(p){
   const mine=p.id===NET.me;
   if(!FAST){if(mine)sfx.ready();await banner(tname(p),'',900);}
   for(;;){
-    const m=await decide(p,'act',()=>new Promise(r=>{UI.mode='idle';UI.netAct=x=>{UI.netAct=null;UI.mode='wait';closeInsp();r(x);};render();}));
+    const m=await decide(p,'act',()=>new Promise(r=>{UI.mode='idle';UI.netAct=x=>{UI.netAct=null;UI.mode='wait';closeInsp();r(x);};render();}),()=>({a:'end'}));
     if(!m||typeof m!=='object')return netBad();
     if(m.a==='end')break;
     if(m.a==='play'){if(!Number.isInteger(m.i)||m.i<0||m.i>=p.hand.length||playable(p,p.hand[m.i]))return netBad();await playCard(p,m.i);}
@@ -1299,7 +1351,7 @@ async function netDefend(dp,B){
   for(;;){
     const o=defOptions(dp,B);
     if(!o.guards.length&&!o.cards.length&&!o.covers.length){UI.def=null;return {guard:null,cards:[],covers:[]};}
-    const m=await decide(dp,'def',()=>defUI(dp,B));
+    const m=await decide(dp,'def',()=>defUI(dp,B),()=>({g:null,c:[],v:[]}));
     if(!m||typeof m!=='object')return netBad();
     if(m.amb==null){
       const g=m.g==null?null:o.guards.find(u=>u.uid===m.g),cs=Array.isArray(m.c)?m.c:null,vs=Array.isArray(m.v)?m.v.map(id=>o.covers.find(u=>u.uid===id)):null;
@@ -1314,7 +1366,7 @@ async function startNetDuel(cfg,me,tx,log){
   closeSheet();modalEl.hidden=true;
   RNG=seeded(cfg.seed);
   newGame(cfg.f[0],cfg.f[1],true,false,cfg.decks[0],cfg.decks[1]);
-  const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false};
+  const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false,t0:cfg.t0==null?null:cfg.t0,clock:null,cur:null,auto:false,tick:setInterval(netTick,250)};
   G.view=me;if(N.replay)FAST=true;
   await leaveTitle();UI.mode='wait';UI.busy=false;UI.def=null;render();
   await setup();if(N.dead)return;
@@ -1326,7 +1378,7 @@ async function startNetDuel(cfg,me,tx,log){
 }
 function netClose(){
   const N=NET;if(!N)return;
-  N.dead=true;GEN++;if(N.wake){N.wake();N.wake=null;}
+  N.dead=true;GEN++;clearInterval(N.tick);if(N.wake){N.wake();N.wake=null;}
   try{N.tx.close();}catch(e){}
   NET=null;RNG=Math.random;FAST=false;UI.wait=null;UI.netAct=null;UI.def=null;UI.resolve=null;UI.cands=null;
 }
@@ -1676,6 +1728,8 @@ function onAct(act_,el){
     case 'ono':onSend({t:'answer',name:el.dataset.v,yes:false});break;
     case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:T.sel,deck:onDeck()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ocancel':onSend({t:'cancel'});ON.wait=null;onRefresh();break;
+    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:T.sel,deck:onDeck()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'ounqueue':onSend({t:'unqueue'});ON.queue=false;onRefresh();break;
     case 'orm':ON.rm=el.dataset.v||null;onRefresh();break;
     case 'ormyes':onSend({t:'unfriend',name:el.dataset.v});ON.rm=null;break;
     case 'oview':ON.view=el.dataset.v||'';ON.err='';onRefresh();break;
@@ -1767,7 +1821,7 @@ function midHTML(me){
   }else if(cur===me&&UI.mode==='idle'){m1=`${tname(me)}`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;else if(momentum(me))m2=`<b>Momentum:</b> your next attack has +${momentum(me)}. `+m2;}
   else{m1=tname(cur);if(NET&&UI.wait)m2=`Waiting for ${esc(UI.wait)}.`;}
   if(NET&&UI.mode!=='target'&&UI.mode!=='defend'){const r=esc(NET.names[1-NET.me]);if(NET.tx.up&&!NET.tx.up())m2='Connection lost. Trying to get back…';else if(NET.away)m2=`${r} is away. If ${r} is not back within two minutes, you win.`;}
-  return `<div class="mid" data-a="mid"><div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${btn}</div>`;
+  return `<div class="mid" data-a="mid"><div><div class="m1">${m1}${NET&&NET.clock&&NET.clock.due!=null?' <span class="clk"></span>':''}</div><div class="m2">${m2}</div></div>${btn}</div>`;
 }
 function render(){
   if(FAST||!G)return;
@@ -1788,6 +1842,7 @@ function render(){
   if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,cw=cs[0].offsetWidth,gap=Math.min(5,(W-cs.length*cw)/(cs.length-1));cs.forEach((c,i)=>{if(i)c.style.marginLeft=gap+'px';});}
   board.classList.toggle('fight',!!G.battle);
   flow(prev);
+  if(NET)netClockDraw();
 }
 function openInsp(ref){
   const was=!inspEl.hidden&&!inspEl.classList.contains('out'),src=was?null:document.querySelector(`[data-ref="${ref}"]`),r0=src&&src.getBoundingClientRect();
@@ -1870,7 +1925,7 @@ async function ensureView(p,force){
   G.view=p.id;G.seen[p.id]=G.log.length;render();
 }
 async function askMulligan(p){
-  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
+  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}${NET?' <span class="clk"></span>':''}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
 function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
@@ -1918,7 +1973,8 @@ async function gameOver(){
 
 /* ===================== online: account, friends and challenges ===================== */
 const NET_URL=(()=>{try{const s=new URLSearchParams(location.search).get('server');if(s&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(s))return s;}catch(e){}return 'https://sealfall.5-222-1-213.sslip.io';})();
-const ON={token:null,name:'',ws:null,up:false,me:null,friends:[],wait:null,invite:null,retry:0,timer:null,err:'',busy:false,held:false,view:'',rm:null,pending:null,done:{}};
+const CLOCK=(()=>{let k=1;try{const s=+new URLSearchParams(location.search).get('clock');if(s>0&&s<=1&&NET_URL.startsWith('http://'))k=s;}catch(e){}return {act:120000*k,def:40000*k,pick:40000*k,mull:60000*k};})();
+const ON={off:0,v2:false,queue:false,token:null,name:'',ws:null,up:false,me:null,friends:[],wait:null,invite:null,retry:0,timer:null,err:'',busy:false,held:false,view:'',rm:null,pending:null,done:{}};
 try{const s=JSON.parse(localStorage.getItem('sealfall.online.v1')||'null');if(s&&s.token){ON.token=s.token;ON.name=s.name||'';}}catch(e){}
 const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSON.stringify({token:ON.token,name:ON.name}));else localStorage.removeItem('sealfall.online.v1');}catch(e){}};
 const onDeck=()=>{const d=chosenDeck(T.sel);return d?deckList(d):null;};
@@ -1928,26 +1984,29 @@ function onConnect(){
   if(!ON.token||ON.ws||ON.held)return;
   let ws;try{ws=new WebSocket(NET_URL.replace(/^http/,'ws')+'/ws');}catch(e){return onRetry();}
   ON.ws=ws;
-  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:1}));};
+  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:2}));};
   ws.onmessage=e=>{if(ON.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==='object')onMsg(m);};
-  ws.onclose=()=>{if(ON.ws!==ws)return;ON.ws=null;const was=ON.up;ON.up=false;if(was&&NET)render();onRefresh();if(ON.token&&!ON.held)onRetry();};
+  ws.onclose=()=>{if(ON.ws!==ws)return;ON.ws=null;const was=ON.up;ON.up=false;ON.queue=false;if(was&&NET)render();onRefresh();if(ON.token&&!ON.held)onRetry();};
 }
 function onRetry(){clearTimeout(ON.timer);ON.retry=Math.min(ON.retry+1,5);ON.timer=setTimeout(()=>{if(!document.hidden)onConnect();},Math.min(15000,600*2**ON.retry));}
 setInterval(()=>{if(ON.up)onSend({t:'ping'});else if(ON.token&&!ON.ws&&!document.hidden)onConnect();},25000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON.token&&!ON.ws)onConnect();});
 function onSignedOut(why){
-  ON.token=null;ON.me=null;ON.friends=[];ON.wait=null;ON.invite=null;ON.view='';ON.rm=null;ON.up=false;ON.held=false;ON.err=why||'';onStore();
+  ON.token=null;ON.me=null;ON.friends=[];ON.queue=false;ON.wait=null;ON.invite=null;ON.view='';ON.rm=null;ON.up=false;ON.held=false;ON.err=why||'';onStore();
   const ws=ON.ws;ON.ws=null;if(ws)try{ws.close();}catch(e){}
   clearTimeout(ON.timer);onInviteDraw();onRefresh();
 }
-const onTx=id=>({id,up:()=>ON.up,send:(seq,m)=>onSend({t:'move',id,seq,m}),signal:x=>{if(x.quit!=null)ON.done[id]='quit';onSend(x.quit!=null?{t:'quit',id}:{t:'void',id});},result:w=>{ON.done[id]=w;onSend({t:'result',id,winner:w});},close(){}});
+const onTx=id=>({id,up:()=>ON.up,send:(seq,m)=>onSend({t:'move',id,seq,m}),signal:x=>{if(x.quit!=null)ON.done[id]='quit';onSend(x.quit!=null?{t:'quit',id}:{t:'void',id});},result:w=>{ON.done[id]=w;onSend({t:'result',id,winner:w});},hint:(seq,s,due)=>onSend({t:'at',id,seq,s,due}),sync:()=>onSend({t:'sync',id}),close(){}});
 function onMsg(m){
   switch(m.t){
-    case 'me':ON.up=true;ON.retry=0;ON.me=m;ON.name=m.name;onStore();
+    case 'me':ON.up=true;ON.retry=0;ON.me=m;ON.name=m.name;ON.v2=Number.isFinite(m.now);if(ON.v2)ON.off=m.now-Date.now();onStore();
       if(NET&&NET.id&&m.match!==NET.id&&G&&!G.over)netStop('This duel ended while you were away.');else if(NET)render();break;
     case 'friends':ON.friends=Array.isArray(m.list)?m.list:[];if(ON.wait&&!ON.friends.some(f=>f.name===ON.wait&&f.on))ON.wait=null;break;
     case 'note':toast(String(m.text||''));return;
-    case 'err':ON.err=String(m.text||'');ON.wait=null;break;
+    case 'err':ON.err=String(m.text||'');ON.wait=null;ON.queue=false;break;
+    case 'queued':ON.queue=!!m.on;ON.err='';break;
+    case 'pong':if(Number.isFinite(m.now))ON.off=m.now-Date.now();return;
+    case 'ack':if(NET&&NET.id===m.id&&NET.log[m.seq]&&Number.isFinite(m.ts)){NET.log[m.seq].ts=m.ts;netClockRetry();}return;
     case 'waiting':ON.wait=m.name;ON.err='';break;
     case 'invite':
       if(G||T.busy||ON.invite){onSend({t:'reply',id:m.id,yes:false,busy:true});return;}
@@ -1965,6 +2024,7 @@ function onMsg(m){
       if(NET&&NET.id===m.id&&m.why!=='done'){
         const r=esc(NET.names[1-NET.me]);
         if(m.why==='quit')netStop(`${r} gave up the duel.`,m.winner===NET.me);
+        else if(m.why==='timeout')netStop(m.winner===NET.me?`${r} let the clock run out three times in a row.`:'You let the clock run out three times in a row.',m.winner===NET.me);
         else if(m.why==='forfeit')netStop(m.winner===NET.me?`${r} was away for more than two minutes.`:'You were away for more than two minutes.',m.winner===NET.me);
         else netStop('The duel was closed without a winner.');
       }
@@ -1979,19 +2039,24 @@ function onMsg(m){
   onRefresh();
 }
 function onMatch(m){
-  ON.wait=null;ON.invite=null;onInviteDraw();
+  ON.wait=null;ON.queue=false;ON.invite=null;onInviteDraw();
+  if(Number.isFinite(m.now))ON.off=m.now-Date.now();
   if(ON.done[m.id]!=null){const d=ON.done[m.id];onSend(d==='quit'?{t:'quit',id:m.id}:{t:'result',id:m.id,winner:d});return;}
   const log=Array.isArray(m.log)?m.log:[];
   if(NET&&NET.id===m.id){
-    for(let k=NET.log.length;k<log.length;k++)netPush(k,log[k]);
-    for(let k=log.length;k<NET.log.length;k++)onSend({t:'move',id:m.id,seq:k,m:NET.log[k]});
-    render();return;
+    if(log.some((e,k)=>k<NET.log.length&&!!(e&&e.f)!==!!NET.log[k].f)){netClose();G=null;UI.mode='wait';}
+    else{
+      log.forEach((e,k)=>{if(k<NET.log.length&&e&&Number.isFinite(e.ts))NET.log[k].ts=e.ts;});
+      for(let k=NET.log.length;k<log.length;k++)netPush(k,log[k]);
+      for(let k=log.length;k<NET.log.length;k++)onSend({t:'move',id:m.id,seq:k,m:NET.log[k]});
+      netClockRetry();netClockSend();render();return;
+    }
   }
-  if(G||T.busy){ON.pending=m;if(!NET)toast('Your online duel is waiting');return;}
+  if(G||T.busy||!packEl.hidden){ON.pending=m;if(!NET&&!m.told){m.told=true;toast('Your online duel is waiting');}setTimeout(()=>{if(ON.pending===m){ON.pending=null;onMatch(m);}},3000);return;}
   const c=m.cfg;
   if(!c||!Array.isArray(c.f)||!Array.isArray(c.decks)||!Array.isArray(c.names)||(m.me!==0&&m.me!==1)||!Number.isInteger(c.seed)||![0,1].every(i=>onDeckOK(c.f[i],c.decks[i])&&typeof c.names[i]==='string')){onSend({t:'void',id:m.id});toast('That duel could not be opened');return;}
   if(log.length)toast('Back in your duel');
-  startNetDuel({seed:c.seed,f:c.f.slice(0,2),decks:c.decks.slice(0,2),names:c.names.map(n=>n.replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Rival')},m.me,onTx(m.id),log);
+  startNetDuel({t0:Number.isFinite(c.t0)?c.t0:null,seed:c.seed,f:c.f.slice(0,2),decks:c.decks.slice(0,2),names:c.names.map(n=>n.replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Rival')},m.me,onTx(m.id),log);
 }
 async function onSign(kind){
   if(ON.busy)return;
@@ -2006,7 +2071,7 @@ async function onSign(kind){
   }catch(e){ON.err='The server cannot be reached. Check your connection.';}
   ON.busy=false;onRefresh();
 }
-const onLabel=()=>!ON.token?'Sign in':ON.wait?'Waiting…':`Friends<small>${ON.up?ON.friends.filter(f=>f.st==='friend'&&f.on).length+' online':'connecting'}</small>`;
+const onLabel=()=>!ON.token?'Sign in':ON.queue?'Looking for a rival…':ON.wait?'Waiting…':`Friends<small>${ON.up?ON.friends.filter(f=>f.st==='friend'&&f.on).length+' online':'connecting'}</small>`;
 function openOnline(keep){
   const old={};if(keep)sheetEl.querySelectorAll('[data-in]').forEach(i=>{old[i.dataset.in]={v:i.value,f:document.activeElement===i};});
   const err=ON.err?`<p class="onerr" role="alert">${esc(ON.err)}</p>`:'';
@@ -2020,7 +2085,9 @@ function openOnline(keep){
     h+=`<p class="onme"><b>${esc(ON.name)}</b> · ${me.wins} won · ${me.losses} lost${ON.held?'':ON.up?'':' · connecting…'}</p>`;
     if(ON.held)h+=`<p>This account is open on another device.</p><button class="btn" data-act="ohere">Use it here</button>`;
     else{
-      if(ON.wait)h+=`<div class="onwait"><p>Waiting for <b>${esc(ON.wait)}</b> to answer…</p><button class="chip" data-act="ocancel">Cancel</button></div>`;
+      if(ON.queue)h+=`<div class="onwait"><p>Looking for a rival…</p><button class="chip" data-act="ounqueue">Cancel</button></div><p class="onnote">The next player who also looks is paired with you. You can close this and keep looking from the main screen.</p>`;
+      else if(ON.wait)h+=`<div class="onwait"><p>Waiting for <b>${esc(ON.wait)}</b> to answer…</p><button class="chip" data-act="ocancel">Cancel</button></div>`;
+      else if(ON.v2||!ON.up)h+=`<button class="btn" data-act="oqueue"${ON.up?'':' disabled'}>Find a rival</button>`;
       h+=`<div class="onadd"><input class="dname" data-in="oadd" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A friend’s name" aria-label="A friend’s name"><button class="chip on" data-act="oadd">Add</button></div>${err}<div class="onlist">`;
       if(!fr.length)h+='<p class="onempty">No friends yet. Ask a friend for their name and add it here.</p>';
       for(const f of fr){
@@ -2028,7 +2095,7 @@ function openOnline(keep){
         if(ON.rm===f.name)h+=`<div class="onrow"><span class="onname">Remove ${n}?</span><button class="chip on" data-act="ormyes" data-v="${n}">Remove</button><button class="chip" data-act="orm" data-v="">Keep</button></div>`;
         else if(f.st==='in')h+=`<div class="onrow"><span class="onname"><b>${n}</b><small>asks to be your friend</small></span><button class="chip on" data-act="oyes" data-v="${n}">Accept</button><button class="chip" data-act="ono" data-v="${n}">No</button></div>`;
         else if(f.st==='out')h+=`<div class="onrow"><span class="onname"><b>${n}</b><small>has not answered yet</small></span><button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
-        else h+=`<div class="onrow"><span class="ondot${f.on?f.busy?' busy':' on':''}"></span><span class="onname"><b>${n}</b><small>${f.on?f.busy?'in a duel':'online':'offline'} · ${f.wins} won, ${f.losses} lost</small></span>${f.on&&!f.busy&&!ON.wait&&ON.up?`<button class="chip on" data-act="ochal" data-v="${n}">Challenge</button>`:''}<button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
+        else h+=`<div class="onrow"><span class="ondot${f.on?f.busy?' busy':' on':''}"></span><span class="onname"><b>${n}</b><small>${f.on?f.busy?'in a duel':'online':'offline'} · ${f.wins} won, ${f.losses} lost</small></span>${f.on&&!f.busy&&!ON.wait&&!ON.queue&&ON.up?`<button class="chip on" data-act="ochal" data-v="${n}">Challenge</button>`:''}<button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
       }
       h+=`</div><p class="onnote">You play <b>${crew}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}. Change it on the main screen.</p>`;
     }
@@ -2505,6 +2572,7 @@ async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy)return;T.busy=true;
   try{
     if(ON.wait){onSend({t:'cancel'});ON.wait=null;}
+    if(ON.queue){onSend({t:'unqueue'});ON.queue=false;}
     if(!pvp&&!GUIDE.level)await askLevel();
     newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(camp!=null)G.camp=camp;await leaveTitle();
   }finally{T.busy=false;}
