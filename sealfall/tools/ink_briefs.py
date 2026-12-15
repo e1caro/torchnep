@@ -295,3 +295,12 @@ BRIEFS.update({
 "s_swift": ("a common swift gliding fast through the sky with its two long sickle-shaped wings stretched out to the left and to the right", "Sooty black feathers, pale throat, a very short tiny beak, short forked tail", "far below a town with church towers, {R} in the clouds", {}),
 "r_beetle": ("a big black stag beetle seen from the side on a flat stone, exactly six jointed legs, three on this side and three partly hidden behind, one pair of antler-shaped jaws at the front of its head", "Hard glossy wing cases with fine scratches", "dry grass and pebbles, {R} behind it", {}),
 })
+UI.update({
+"back": ((800, 1120), "The back side of one playing card seen exactly from the front, filling the whole picture to every edge: deep black ink paper covered with a fine symmetrical drawing in cream coloured ink. In the middle a big plain empty round medallion inside {R}; around it flames, oak leaves, curling waves, moths, feathers and mountain crystals woven into each other, a double thin line along the edge. Only black and cream. No figures, no text, no letters, no table."),
+"pack": ((704, 1120), "One closed flat packet of playing cards standing upright, seen exactly from the front and filling most of the picture: wrapped in warm cream paper with sharp folds, tied with one dark red cloth ribbon down the middle and one across, and in the middle where the ribbons cross one big round seal of dark red wax with a smooth empty surface. Faint magic circles printed in thin black ink on the paper. " + PAPER + ", one muted wash of vermilion. Plain empty cream background. No text, no letters, no hands."),
+})
+ALTS.update({
+"t_ray": ("leaping out of the sea, seen from the side and a little from above: its dark back towards us, two broad pointed wings like a cloak, two small curled lobes at the front of its head, a long thin whip tail, water streaming off it", "a rainbow in the spray, turquoise sea, orange thunderheads", {}),
+"d_bat": ("flying straight at us at night with both thin leathery wings stretched wide to the left and right edges of the picture, every finger bone visible in the wing skin, its small feet tucked under its body", "a huge magenta moon behind it, violet clouds, splinters of amber light over ruined towers", {"photos": ["bat/fly_1"]}),
+})
+SHORT["d_bat"] = "a giant fruit bat, a real bat with dark brown fur, a small narrow face, big round dark eyes and small bare ears"
