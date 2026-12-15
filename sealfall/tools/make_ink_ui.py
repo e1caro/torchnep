@@ -311,6 +311,9 @@ RULES = """
 .stage{position:relative;isolation:isolate;background:none;box-shadow:none;padding:2.6cqw 3.4cqw}
 .stage::before{content:'';position:absolute;inset:-1px;z-index:-1;border:solid transparent;border-width:2.2cqw;border-image:var(--kp) 20 fill/2.2cqw stretch}
 .stage .lvl .lvp{background:none;box-shadow:none;height:auto;width:auto;overflow:visible;flex:none}
+.stage .lvl .lvp i{width:1.9cqw;height:1.9cqw;border-radius:0;background:none}
+.stage .lvl .lvp i.on{background:currentColor}
+.card.dim{filter:saturate(.45) contrast(.62) brightness(1.2)}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
 html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
 """
