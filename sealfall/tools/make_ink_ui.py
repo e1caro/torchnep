@@ -174,28 +174,6 @@ def tear(seed):
     return uri(w, h, body)
 
 
-def seal_mark():
-    """the broken seal of the game, cut with a brush: two halves of two rings and a spark"""
-    r = random.Random(5)
-    body = ""
-    for side, colour in ((0, "#c23b22"), (1, "#8f2417")):
-        dx, dy = (-3, -2) if side == 0 else (3, 5)
-        a0 = math.radians(120 if side == 0 else -60)
-        for R, w in ((33, 11.5), (18.5, 6.5)):
-            p = [(50 + dx + R * math.cos(a0 + math.radians(6 + i * 168 / 40)), 50 + dy + R * math.sin(a0 + math.radians(6 + i * 168 / 40))) for i in range(41)]
-            body += f"<path d='{pen(p, w, r, .5, (.75, .45), 99)}' fill='{colour}'/>"
-            body += f"<path d='{pen([(50 + dx + (x - 50 - dx) * (1 + w / 2 / R), 50 + dy + (y - 50 - dy) * (1 + w / 2 / R)) for x, y in p], 1.1, r, .5, (.3, .1), 99)}' fill='{INK}'/>"
-    star = [(50 + (15 if i % 2 == 0 else 3.6) * (1.25 if i in (0, 4) else 1) * math.sin(i * math.pi / 4), 51.5 - (15 if i % 2 == 0 else 3.6) * (1.25 if i in (0, 4) else 1) * math.cos(i * math.pi / 4)) for i in range(8)]
-    body += f"<path d='{fmt(star)}' fill='#d9a12c' stroke='{INK}' stroke-width='1.3' stroke-linejoin='round'/>"
-    return uri(100, 100, body)
-
-
-def mark_file():
-    """the same sign as a file for the start screen, the booster and the card back"""
-    from urllib.parse import unquote
-    return unquote(seal_mark()[len('url("data:image/svg+xml,'):-2]).replace(" preserveAspectRatio='none'", "")
-
-
 def icons():
     """the small signs, drawn with a brush on a 24 x 24 field; `currentColor` so every place keeps its own colour"""
     r = random.Random(11)
@@ -242,7 +220,7 @@ def css():
         "kk": blot(64, 9, "#2a2019", "#120c09"),
         "ku": rule(160, 3),
         "kt": tear(5),
-        "ks": seal_mark(),
+        "ks": "url(icons/mark.svg)",
     }
     out = ":root{" + ";".join(f"--{k}:{x}" for k, x in v.items()) + "}\n"
     out += RULES.strip() + "\n"
@@ -337,5 +315,4 @@ if __name__ == "__main__":
     s = put(s, "/* inkui:start */", "/* inkui:end */", css())
     s = put(s, "<!-- inkicons:start -->", "<!-- inkicons:end -->", icons())
     PAGE.write_bytes(s.encode("utf-8"))
-    (PAGE.parent / "icons" / "mark.svg").write_text(mark_file(), encoding="utf-8")
     print(f"frames {len(css()) // 1024} kB, icons {len(icons()) // 1024} kB, page {len(s) // 1024} kB")

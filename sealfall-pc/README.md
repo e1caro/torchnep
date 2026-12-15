@@ -40,4 +40,4 @@ made in a browser is not shared with it; signing in to the online account brings
 
     pythonw Sealfall.pyw --url http://localhost:8795/     a local copy of the game, for tests
 
-The icon `sealfall_v1.ico` is drawn by `sealfall/tools/make_icon.py`.
+The icon `sealfall_v2.ico` is drawn by `sealfall/tools/make_icon.py`.

@@ -164,7 +164,7 @@ ally at least 3 aether dearer than its weakest.
 
 `window.__sim(n, 'cinder', 'grove')` in the browser console plays `n` duels computer against computer without
 drawing and returns the wins, turns and any error. The four starter decks win between about 48 % and 52 % of such
-duels on average (runs of about 700 duels each swing by several points). The icon (a round seal broken in two with a gold spark, three solid colours, nothing behind it) is drawn at
+duels on average (runs of about 700 duels each swing by several points). The icon (a gold star that glows a little inside two rings, each ring one brush stroke, nothing behind it) is drawn at
 every size by `python tools/make_icon.py`, which also writes `icons/icon.svg` and the Android launcher files.
 
 `python tools/balance.py 50 8` plays 12,000 such duels over every clan pairing and both seats (about 6 minutes)
