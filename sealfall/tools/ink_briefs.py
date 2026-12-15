@@ -306,7 +306,7 @@ ALTS.update({
 SHORT["d_bat"] = "a giant fruit bat, a real bat with dark brown fur, a small narrow face, big round dark eyes and small bare ears"
 BRIEFS.update({
 "r_smith": ("a stout woman of about fifty with red braided hair and strong arms, swinging a long sledgehammer: both her hands on its one straight wooden handle, the one heavy iron head just above a big block of stone split by a clean crack", "Leather apron, rolled sleeves, spectacles, stone dust on her face", "a workshop deep in the mountain, {R} glowing in lines cut into the block", {}),
-"r_miner": ("a short sturdy man with a dark beard and a leather cap pushing a low wooden mine cart towards us, both gloved hands on its rim, the cart heaped with rough crystals", "Dusty clothes, thick gloves, a coil of rope on his belt", "a narrow mine shaft with wooden beams and one oil lamp hanging from the roof, two iron rails on the floor, light from the crystals draws {R} on the rock", {}),
+"r_miner": ("a short sturdy man with a dark beard and a leather cap pushing a low wooden mine cart towards us, both gloved hands on its rim, the cart heaped with rough crystals", "Dusty clothes, thick gloves, a coil of rope on his belt", "a dark narrow mine shaft with wooden beams, no lamp, two iron rails on the floor, the crystals themselves glow and their light draws {R} on the rock", {}),
 })
 ALTS.update({
 "t_newt": ("leaping out of a curling wave with both arms spread, two ribbons of clear water flying from her open hands, dressed in a long sleeved dark blue mage tunic closed up to the neck, wide trousers and a cloak of fishing net", "sunlit emerald and turquoise water, golden spray", {}),
@@ -314,3 +314,13 @@ ALTS.update({
 })
 SHORT["t_newt"] = "a strong woman mage of about thirty with long black wet hair and brown skin"
 SHORT["t_eel"] = "a giant moray eel with brown skin covered in pale rings"
+BRIEFS.update({
+"s_wyrm": ("a colossal horned sky serpent, a giant snake without any legs, its one unbroken body winding down through storm clouds in big bends to the thin tip of its tail, the jaws open", "Completely legless: no legs, no arms, no claws anywhere, only one smooth round snake body; pale overlapping scales, broad belly plates, a ragged mane down the neck, two swept horns, long whiskers, rows of small sharp teeth", "storm clouds with lightning between the bends of its body, behind the head {R}", {"clay": True}),
+})
+ALTS.update({
+"s_wyrm": ("with shining jade green scales, a golden belly, rose red fins of mane and golden horns, coiling down out of the sunset towards us in one huge loop, the jaws wide open, the thin tail far behind in the clouds", "bright clouds at sunset in gold, rose and violet, small mountain peaks far below", {"clay": True}),
+"t_ray": ("flying low over the sea, seen from above like from a bird: its smooth dark back with two pale shoulder patches, two broad pointed wings, two flat soft lobes of skin pointing forward from its broad head, one long thin whip tail, water streaming off the wing tips", "a wide turquoise sea with waves up to a low horizon and an orange evening sky, sunlight on the water, spray, a piece of rainbow in the spray", {"clay": True}),
+})
+SHORT["s_wyrm"] = "a colossal horned sky serpent, a giant snake without any legs"
+SHORT["t_ray"] = "a giant manta ray"
+BRIEFS["t_ray"] = (BRIEFS["t_ray"][0], "A flat diamond-shaped fish with two broad pointed wings, smooth wet skin, no face to be seen, no back fin, thin whip tail, water pouring off", *BRIEFS["t_ray"][2:])

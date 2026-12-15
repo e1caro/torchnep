@@ -16,7 +16,7 @@ const top=[...document.querySelectorAll('#modal,#sheet,#insp,#pack,#title,#board
 for(const e of top.querySelectorAll('button,h1,h2,h3,p,.card,.chip,.serp,.aeh,.seals,.who,.pile')){if(!vis(e))continue;const r=e.getBoundingClientRect();
  let sc=e.parentElement,clip=false;while(sc&&sc!==document.body){const c=getComputedStyle(sc);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&sc.scrollHeight>sc.clientHeight+2){clip=true;break;}sc=sc.parentElement;}
  if(!clip&&(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1))o.push('off '+(e.className||e.tagName)+' '+(e.textContent||'').trim().slice(0,18)+' '+[r.left,r.top,r.right,r.bottom].map(Math.round));
- if(e.tagName==='BUTTON'&&!e.querySelector('img,svg')&&e.scrollWidth>e.clientWidth+2)o.push('cut '+e.textContent.trim().slice(0,24));}
+ if(e.tagName==='BUTTON'&&!e.querySelector('img,svg')){const g=document.createRange();g.selectNodeContents(e);const t=g.getBoundingClientRect();if(t.width&&(t.left<r.left-1||t.right>r.right+1))o.push('cut '+e.textContent.trim().slice(0,24));}}
 return {app:[a.left,a.top,a.width,a.height].map(Math.round),win:[W,H],docscroll:[document.documentElement.scrollWidth-W,document.documentElement.scrollHeight-H],o:o.slice(0,8)};}"""
 with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge")

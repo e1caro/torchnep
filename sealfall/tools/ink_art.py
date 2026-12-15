@@ -14,11 +14,12 @@ ui        as --kind: the title, table and clan backgrounds (installed next to AR
 install   copies the chosen seeds ({"c_pup": 123, "c_pup_alt": 456}) to the game's art folder as 800 x 1120 jpg.
 KINEMA in the environment points to another Kinema folder.
 """
-import argparse, json, os, random, sys, time
+import argparse, json, math, os, random, sys, time
 from pathlib import Path
 
 KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
 from ink_briefs import ALTS, BRIEFS, RING, SHORT, UI
 
@@ -107,7 +108,7 @@ def paint(a):
     for j, n in todo:
         home = Path(a.out) / j[0]
         home.mkdir(parents=True, exist_ok=True)
-        clay = model(home, j[5]) if j[5].get("body") else None
+        clay = model(home, j[5]) if j[5].get("body") else Image.open(home / "clay.png").convert("RGB") if j[5].get("clay") else None
         pics = [f for f in (KINEMA / "cards" / "refs" / f"{p}.jpg" for p in j[5].get("photos", [])) if f.exists()][:2]
         ready.append((home, clay, pics, words(j, clay, pics), n))
     ready = [(*x, SIZE) for x in ready]
@@ -151,16 +152,93 @@ def sheet(a):
     print(len(cells), "pictures")
 
 
-def cut_out(img):
-    """the packet alone: everything outside its ink outline becomes clear"""
-    w, h = img.size
-    wide = ImageOps.expand(img, 4, img.getpixel((1, 1)))
+def fill_in(img, hole):
+    """paints over the hole with the colours around it, spread smoothly"""
+    a = np.asarray(img).astype(float)
+    q = 4
+    h, w = hole.shape[0] // q * q, hole.shape[1] // q * q
+    known = (~hole[:h, :w]).reshape(h // q, q, w // q, q).astype(float)
+    n = known.sum((1, 3))
+    c = (a[:h, :w].reshape(h // q, q, w // q, q, 3) * known[..., None]).sum((1, 3)) / np.maximum(n, 1)[..., None]
+    free = n == 0
+    dark = c.sum(2) < 655
+    c[free] = c[~free & ~dark].mean(0)
+    soft = free | dark
+    c[soft] = c[~soft].mean(0)
+    for _ in range(4000):
+        p = np.pad(c, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        c[soft] = ((p[2:, 1:-1] + p[:-2, 1:-1] + p[1:-1, 2:] + p[1:-1, :-2]) / 4)[soft]
+    big = np.asarray(Image.fromarray(np.clip(c, 0, 255).astype("uint8")).resize((w, h), Image.BICUBIC)).astype(float)
+    a[:h, :w][hole[:h, :w]] = big[hole[:h, :w]]
+    return a
+
+
+def packet(img, ui):
+    """takes the painted packet apart for the opening: bare paper, the wax seal, and the four arms of the ribbon, each turned so that its outer end is at the bottom"""
+    x0, y0, x1, y1 = 95, 141, 611, 987
+    pix = np.asarray(img).astype(int)
+    cx, cy, rx, ry = 354.5, 563.5, 117, 119.5
+    ink = (pix[..., 0] - pix[..., 1] > 45) & (pix[..., 1] < 110)
+
+    def save(im, name):
+        im.save(ui / f"pack_{name}.webp", quality=88, method=6)
+
+    def arm(box, turn, real):
+        part = img.crop(box).rotate(turn, expand=True)
+        m = Image.fromarray((ink[box[1]:box[3], box[0]:box[2]] * 255).astype("uint8")).rotate(turn, expand=True)
+        w, h = part.size
+        m = np.asarray(m) > 0
+        keep = np.zeros((h, w), bool)
+        ends = [(np.nonzero(r)[0].min(), np.nonzero(r)[0].max()) if r.sum() > w * .2 else None for r in m]
+        usual = np.median([e[1] - e[0] for e in ends if e])
+        ends = [e if e and e[1] - e[0] > usual * .85 else None for e in ends]
+        near = []
+        for y in range(h):
+            near = [e for e in ends[max(0, y - 9):y + 10] if e] or near
+            if near:
+                keep[y, max(0, int(np.median([e[0] for e in near])) - 2):int(np.median([e[1] for e in near])) + 3] = True
+        top = h - real
+        rgba = np.dstack([np.asarray(part), keep.astype("uint8") * 255])
+        rgba[:top] = rgba[top:2 * top][::-1]
+        return Image.fromarray(rgba, "RGBA")
+
+    save(arm((320, 564, 391, 982), 0, 270), "d")
+    save(arm((320, 148, 391, 564), 180, 270), "t")
+    save(arm((101, 524, 355, 597), 90, 130), "l")
+    save(arm((355, 524, 607, 597), -90, 130), "r")
+
+    big = Image.new("L", (img.width * 4, img.height * 4), 0)
+    ImageDraw.Draw(big).ellipse([(cx - rx) * 4, (cy - ry) * 4, (cx + rx) * 4, (cy + ry) * 4], fill=255)
+    wax = img.convert("RGBA")
+    wax.putalpha(big.resize(img.size, Image.LANCZOS))
+    save(wax.crop((235, 442, 474, 685)), "wax")
+
+    hole = np.zeros(ink.shape, "uint8")
+    hole[138:990, 316:395] = 255
+    hole[520:604, 92:614] = 255
+    yy, xx = np.mgrid[0:hole.shape[0], 0:hole.shape[1]]
+    hole[np.hypot(xx - 355, yy - 572) < 138] = 255
+    small = fill_in(img, hole > 0)
+    grain = np.random.default_rng(3).normal(0, 2.2, hole.shape)[..., None] * (hole[..., None] > 0)
+    paper = Image.fromarray(np.clip(small + grain, 0, 255).astype("uint8"))
+    for box, at in (((398, 930, 480, 990), (315, 930)), ((232, 138, 314, 180), (315, 138)), ((92, 434, 136, 520), (92, 520)), ((570, 434, 614, 520), (570, 520))):
+        paper.paste(img.crop(box), at)
+    d = ImageDraw.Draw(paper)
+    for r in (146, 202, 291):
+        for t in range(0, 360, 2):
+            p = (cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t)))
+            q = (cx + r * math.cos(math.radians(t + 2)), cy + r * math.sin(math.radians(t + 2)))
+            if 100 < p[0] < 606 and hole[int(p[1]), int(p[0])]:
+                d.line([p, q], fill=(70, 58, 48), width=1)
+    w, h = x1 - x0, y1 - y0
+    paper = paper.crop((x0, y0, x1, y1)).convert("RGBA")
+    wide = ImageOps.expand(img.crop((x0, y0, x1, y1)), 4, img.getpixel((x0, y0)))
     ImageDraw.floodfill(wide, (0, 0), (0, 255, 0), thresh=70)
-    mask = Image.new("L", wide.size, 255)
-    mask.putdata([0 if p == (0, 255, 0) else 255 for p in wide.getdata()])
-    img = img.convert("RGBA")
-    img.putalpha(mask.crop((4, 4, 4 + w, 4 + h)).filter(ImageFilter.GaussianBlur(.8)))
-    return img
+    out = np.all(np.asarray(wide) == (0, 255, 0), axis=2)[4:4 + h, 4:4 + w]
+    out[370:470, :8] = out[370:470, 508:] = True
+    out[:8, 215:305] = out[839:, 215:305] = True
+    paper.putalpha(Image.fromarray((~out * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.8)))
+    save(paper, "paper")
 
 
 def install(a):
@@ -170,7 +248,7 @@ def install(a):
             size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056), "back": (500, 700)}.get(name, (960, 528))
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
             if name == "pack":
-                cut_out(img.crop((95, 141, 611, 987))).save(Path(a.art).parent / "ui" / "pack.webp", quality=86)
+                packet(img, Path(a.art).parent / "ui")
                 continue
             if name == "back":
                 img = img.crop((8, 11, 792, 1109))

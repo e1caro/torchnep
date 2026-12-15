@@ -76,7 +76,7 @@ def uri(w, h, body):
     return 'url("data:image/svg+xml,' + s.replace("#", "%23").replace("<", "%3C").replace(">", "%3E") + '")'
 
 
-def frame(w, h, seed, line=2.6, pad=6, over=4, fill=None, second=True, colour=INK):
+def frame(w, h, seed, line=2.6, pad=6, over=4, fill=None, second=True, colour=INK, wob=.5):
     """a box drawn by hand: four strokes that run a little past the corners, a wash inside that does not meet the line everywhere"""
     r = random.Random(seed)
     a, b, c, d = pad, pad, w - pad, h - pad
@@ -89,7 +89,7 @@ def frame(w, h, seed, line=2.6, pad=6, over=4, fill=None, second=True, colour=IN
         body += f"<path d='{fmt([(x + u, y + v) for (x, y), u, v in zip(p, nx, ny)])}' fill='{fill}'/>"
     strokes = [((a - over, b + j()), (c + over * .6, b + j())), ((c + j(), b - over * .7), (c + j(), d + over)), ((c + over, d + j()), (a - over * .6, d + j())), ((a + j(), d + over * .7), (a + j(), b - over))]
     for s in strokes:
-        body += f"<path d='{pen(s, line, r)}' fill='{colour}'/>"
+        body += f"<path d='{pen(s, line, r, wob)}' fill='{colour}'/>"
     if second:
         g = 5
         for s in [((a + g + 8, d - g), (c - g - 2, d - g + j())), ((c - g, b + g + 4), (c - g + j(), d - g - 1))]:
@@ -174,6 +174,129 @@ def tear(seed):
     return uri(w, h, body)
 
 
+def rrect(x0, y0, x1, y1, rad, n=9):
+    """points round a box with round corners, clockwise from the top right corner"""
+    out = []
+    for cx, cy, a0 in ((x1 - rad, y0 + rad, -90), (x1 - rad, y1 - rad, 0), (x0 + rad, y1 - rad, 90), (x0 + rad, y0 + rad, 180)):
+        out += [(cx + rad * math.cos(math.radians(a0 + 90 * i / n)), cy + rad * math.sin(math.radians(a0 + 90 * i / n))) for i in range(n + 1)]
+    return out
+
+
+def loop(r, x0, y0, x1, y1, rad, w, wob=.5, over=.05):
+    """a round-cornered box drawn in one stroke that starts anywhere and runs a little past its beginning"""
+    p = along(rrect(x0, y0, x1, y1, rad) + [rrect(x0, y0, x1, y1, rad)[0]], 5)[:-1]
+    k = r.randrange(len(p))
+    p = p[k:] + p[:k]
+    return pen(p + p[:max(2, int(len(p) * over))], w, r, wob, (.3, .3), 5)
+
+
+def flourish(r, k=1.0):
+    """one corner on a 120 x 120 field, top left: a brush stroke round the corner, a pen spiral, a thin second line, a red dab"""
+    main = curve([(9, 116), (8.5, 66), (9, 30), (14, 16), (27, 9.5), (64, 8.5), (116, 9)], 8)
+    b = f"<path d='{pen(main, 4.4 * k, r, .45, (.06, .06), 3)}' fill='{INK}'/>"
+    sp = [(40 + (25 - 20 * i / 79) * math.cos(math.radians(222 + 450 * i / 79)), 40 + (25 - 20 * i / 79) * math.sin(math.radians(222 + 450 * i / 79))) for i in range(80)]
+    b += f"<path d='{pen(sp, 3.6 * k, r, .25, (.9, .05), 2)}' fill='{INK}'/>"
+    b += f"<circle cx='{40 + r.uniform(-1, 1):.1f}' cy='{40 + r.uniform(-1, 1):.1f}' r='{2.6 * k:.1f}' fill='{RED}'/>"
+    for s in (((20, 98), (19, 74), (20, 66)), ((66, 20), (74, 19), (98, 20))):
+        b += f"<path d='{pen(curve(list(s), 6), 1.3 * k, r, .35, (.2, .2), 3)}' fill='{INK}' opacity='.55'/>"
+    b += f"<path d='{pen([(1, 15), (15, 1)], 8 * k, r, .3, (.04, .04), 2)}' fill='{RED}' stroke='#6f1d10' stroke-width='.9'/>"
+    for _ in range(3):
+        x, y = main[r.randrange(14, len(main) - 8)]
+        b += f"<circle cx='{x + r.uniform(5, 10):.1f}' cy='{y + r.uniform(5, 10):.1f}' r='{r.uniform(.7, 1.6) * k:.1f}' fill='{INK}' opacity='.8'/>"
+    return b
+
+
+def hrule(seed):
+    """the line under a title on a 300 x 26 field: two brush strokes that thin out to the ends and a red dab between them"""
+    r = random.Random(seed)
+    b = ""
+    for side in (-1, 1):
+        q = [(150 + side * x, 13 + y) for x, y in ((14, 0), (60, -.6), (110, .4), (140, 1.2))]
+        b += f"<path d='{pen(curve(q, 8), 3, r, .35, (.9, .04), 2)}' fill='{INK}'/>"
+    lz = [(150, 4), (159, 13), (150, 22), (141, 13)]
+    b += f"<path d='{fmt(curve(lz + lz[:1], 5))}' fill='{RED}' stroke='#6f1d10' stroke-width='1.1'/>"
+    return uri(300, 26, b)
+
+
+def bigcorner(r):
+    """a corner of the big card frame with the corner point at 0 0: the brush corner and a spiral that curls off it outwards"""
+    main = curve([(0, 150), (-.5, 60), (0, 22), (4, 8), (12, 2), (30, -.5), (70, 0), (150, -.5)], 8)
+    b = f"<path d='{pen(main, 4.6, r, .45, (.06, .06), 3)}' fill='{INK}'/>"
+    sp = [(-9 + (16 - 12.5 * i / 79) * math.cos(math.radians(45 + 470 * i / 79)), -9 + (16 - 12.5 * i / 79) * math.sin(math.radians(45 + 470 * i / 79))) for i in range(80)]
+    b += f"<path d='{pen(sp, 3.6, r, .2, (.9, .05), 2)}' fill='{INK}'/>"
+    b += f"<circle cx='{-9 + r.uniform(-.6, .6):.1f}' cy='{-9 + r.uniform(-.6, .6):.1f}' r='3.2' fill='{RED}' stroke='#6f1d10' stroke-width='.8'/>"
+    for s in (((13, 118), (12.5, 60), (13, 26)), ((26, 13), (60, 12.5), (118, 13))):
+        b += f"<path d='{pen(curve(list(s), 6), 1.2, r, .35, (.2, .2), 3)}' fill='{INK}' opacity='.5'/>"
+    for _ in range(2):
+        b += f"<circle cx='{r.uniform(-22, -4):.1f}' cy='{r.uniform(8, 30):.1f}' r='{r.uniform(.8, 1.6):.1f}' fill='{INK}' opacity='.8'/>"
+    return b
+
+
+def corner(seed, turn):
+    """the corner flourish turned to one corner of a box: 0 top left, 1 top right, 2 bottom left, 3 bottom right"""
+    m = ("1 0 0 1 0 0", "-1 0 0 1 120 0", "1 0 0 -1 0 120", "-1 0 0 -1 120 120")[turn]
+    return uri(120, 120, f"<g transform='matrix({m})'>{flourish(random.Random(seed))}</g>")
+
+
+def crest_body(r, k=1.0):
+    """a red dab of ink on a 240 x 64 field with a brush swash curling out to each side"""
+    b = ""
+    for side in (-1, 1):
+        q = [(120 + side * x, y) for x, y in ((14, 33), (40, 31.5), (70, 28), (96, 24), (108, 27), (107, 34), (100, 33))]
+        b += f"<path d='{pen(curve(q, 8), 3.2 * k, r, .3, (.9, .06), 2)}' fill='{INK}'/>"
+        q = [(120 + side * x, y) for x, y in ((20, 39), (48, 39.5), (74, 37))]
+        b += f"<path d='{pen(curve(q, 6), 1.1 * k, r, .3, (.2, .2), 2)}' fill='{INK}' opacity='.55'/>"
+        b += f"<circle cx='{120 + side * 116:.1f}' cy='{r.uniform(29, 33):.1f}' r='{1.6 * k:.1f}' fill='{INK}'/>"
+    s = min(k, 1.35)
+    lz = [(120 + r.uniform(-1, 1), 32 - 15 * s), (120 + 13 * s, 32 + r.uniform(-1, 1)), (120 + r.uniform(-1, 1), 32 + 15 * s), (120 - 13 * s, 32 + r.uniform(-1, 1))]
+    b += f"<path d='{fmt(curve(lz + lz[:1], 5))}' fill='{RED}' stroke='#6f1d10' stroke-width='1.4' stroke-linejoin='round'/>"
+    b += f"<path d='{pen([(115, 32 - 9 * s), (119, 32 - 12 * s)], 1.8, r, .1)}' fill='{CREAM}' opacity='.55'/>"
+    return b
+
+
+def crest(seed, down=False, k=1.0):
+    b = crest_body(random.Random(seed), k)
+    return uri(240, 64, f"<g transform='matrix(1 0 0 -1 0 64)'>{b}</g>" if down else b)
+
+
+def cardface(seed, art=True):
+    """the edge of a small card on a 500 x 700 field: a brush line round the card and a pen line round the picture"""
+    r = random.Random(seed)
+    b = f"<path d='{loop(r, 3.5, 3.5, 496.5, 696.5, 34, 7, .7)}' fill='{INK}'/>"
+    if art:
+        b += f"<path d='{loop(r, 14, 14, 486, 686, 25, 4.6, .45)}' fill='{INK}'/>"
+    else:
+        b += f"<path d='{loop(r, 12, 12, 488, 688, 26, 2.4, .4)}' fill='{CREAM}' opacity='.85'/>"
+    return uri(500, 700, b)
+
+
+def bigframe(seed):
+    """the frame round a big card on a 520 x 864 field (the card itself from 60 to 460 and 60 to 804): its inked edge,
+    a brush frame outside with four corner flourishes and a red crest at the top and the bottom"""
+    r = random.Random(seed)
+    W, H = 520, 864
+    b = f"<path d='{loop(r, 58.5, 58.5, 461.5, 805.5, 31, 3.4, .4)}' fill='{INK}'/>"
+    a, t, c, d = 28, 28, W - 28, H - 28
+    j = lambda: r.uniform(-1.2, 1.2)
+    lines = [((a + 120, t + j()), (W / 2 - 98, t + j())), ((W / 2 + 98, t + j()), (c - 120, t + j())), ((c + j(), t + 120), (c + j(), d - 120)),
+             ((c - 120, d + j()), (W / 2 + 98, d + j())), ((W / 2 - 98, d + j()), (a + 120, d + j())), ((a + j(), d - 120), (a + j(), t + 120))]
+    for s in lines:
+        b += f"<path d='{pen(s, 4.2, r, .7, (.2, .2), 6)}' fill='{INK}'/>"
+    for s in (((a + 13, t + 110), (a + 13, d - 110)), ((c - 13, t + 110), (c - 13, d - 110))):
+        b += f"<path d='{pen(s, 1.2, r, .5, (.2, .2), 6)}' fill='{INK}' opacity='.5'/>"
+    for x, y, sx, sy in ((a, t, 1, 1), (c, t, -1, 1), (a, d, 1, -1), (c, d, -1, -1)):
+        b += f"<g transform='matrix({sx} 0 0 {sy} {x} {y})'>{bigcorner(r)}</g>"
+    b += f"<g transform='translate({W / 2 - 120} {t - 33})'>{crest_body(r)}</g>"
+    b += f"<g transform='matrix(1 0 0 -1 {W / 2 - 120} {d + 33})'>{crest_body(r)}</g>"
+    return uri(W, H, b)
+
+
+def band(seed, w, h, inset, rad, line):
+    """a mask: one wide brush stroke round a box, painted later in the colour of the clan or the rarity"""
+    r = random.Random(seed)
+    return uri(w, h, f"<path d='{loop(r, inset, inset, w - inset, h - inset, rad, line, .9, .08)}' fill='black'/>")
+
+
 def icons():
     """the small signs, drawn with a brush on a 24 x 24 field; `currentColor` so every place keeps its own colour"""
     r = random.Random(11)
@@ -212,8 +335,8 @@ def css():
         "kd": wash(200, 60, 8, "#2a2019", "#120c09", "#b9a88a"),
         "kg": frame(260, 76, 4, 2.8, fill=PAPER),
         "kg2": frame(260, 76, 23, 2.8, fill=PAPER),
-        "kc": frame(160, 60, 6, 2.2, 5, 3, PAPER, False),
-        "kp": frame(220, 120, 9, 2.2, 6, 4, "#fbf4e2", True),
+        "kc": frame(160, 60, 6, 2.2, 5, 3, PAPER, False, wob=.8),
+        "kp": frame(220, 120, 9, 2.2, 6, 4, "#fbf4e2", True, wob=.8),
         "ko": ring(96, 2),
         "kn": ring(64, 7, CREAM, False, INK, 3),
         "kr": blot(64, 4, RED, "#6f1d10"),
@@ -221,6 +344,14 @@ def css():
         "ku": rule(160, 3),
         "kt": tear(5),
         "ks": "url(icons/mark.svg)",
+        "c1": corner(31, 0), "c2": corner(32, 1), "c3": corner(33, 2), "c4": corner(34, 3),
+        "cr": crest(41), "cr2": crest(42, True),
+        "kx1": crest(43, k=1.8), "kx2": crest(44, True, 1.8),
+        "kq": cardface(51), "kqa": cardface(52, False),
+        "kbig": bigframe(61), "kbm": band(62, 520, 864, 44, 44, 7.5),
+        "kh": hrule(81),
+        "kqm": band(63, 560, 760, 16, 50, 14),
+        "ksh": frame(400, 400, 71, 3.4, 14, 9, None, True, wob=.9),
     }
     out = ":root{" + ";".join(f"--{k}:{x}" for k, x in v.items()) + "}\n"
     out += RULES.strip() + "\n"
@@ -228,6 +359,23 @@ def css():
 
 
 RULES = """
+.card{box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.6) rgba(70,48,24,.3)}
+.card .art{box-shadow:none}
+.card::after{box-shadow:none;background:var(--kx1) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--kx2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat,var(--kq) center/100% 100% no-repeat}
+.card.t-rite::after{background:var(--kq) center/100% 100% no-repeat}
+.card.isalt:not(.big)::after{box-shadow:none;background:var(--kx1) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--kx2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat,var(--kqa) center/100% 100% no-repeat}
+.card.big,.card.big.t-champ{box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(70,48,24,.35)}
+.card.big.isalt{box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(30,18,8,.6)!important}
+.card.big::after{inset:calc(var(--u)*-1.5);box-shadow:none;background:var(--kbig) center/100% 100% no-repeat}
+.card.big::before{content:'';position:absolute;inset:calc(var(--u)*-1.5);pointer-events:none;background:var(--fc);-webkit-mask:var(--kbm) center/100% 100% no-repeat;mask:var(--kbm) center/100% 100% no-repeat}
+.card.big::before{opacity:.72}
+.card.big.t-champ::before{background:#b07f22}
+.sheet h2::after{background:var(--kh) center/auto 100% no-repeat}
+.card.big.isalt::before{background:#d9b45e}
+.pkc .card{overflow:visible;box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.6) rgba(70,48,24,.3)}
+.pkc .card::before{content:'';position:absolute;inset:calc(var(--u)*-.6);pointer-events:none;background:var(--rc);-webkit-mask:var(--kqm) center/100% 100% no-repeat;mask:var(--kqm) center/100% 100% no-repeat}
+.card .df{background:var(--kc) center/100% 100% no-repeat;box-shadow:none;border-radius:0}
+.sheet{border:0 solid transparent;border-radius:0;border-image:var(--ksh) 46/3.2cqw/0 stretch}
 .btn{clip-path:none;background:none;border-radius:0;box-shadow:none;color:#fff6e4;text-shadow:0 0 .5cqw rgba(80,18,8,.8);transition:scale .16s cubic-bezier(.3,1.5,.5,1),rotate .16s ease-out}
 .btn::before{inset:-.5cqw -.7cqw;clip-path:none;background:none;border-style:solid;border-color:transparent;border-width:2.4cqw 7cqw 2.4cqw 3cqw;border-image:var(--kb) 20 60 20 26 fill/2.4cqw 7cqw 2.4cqw 3cqw stretch}
 .btn:nth-of-type(even)::before{border-image-source:var(--kb2)}
@@ -296,11 +444,28 @@ RULES = """
 .pile .back{background:var(--ks) center/66% no-repeat,var(--kn) center/104% no-repeat;box-shadow:none}
 .pkback{border-radius:1cqw}
 .pkback.cur{box-shadow:0 0 0 .5cqw var(--hot)}
-.pk{position:relative;width:46cqw;aspect-ratio:516/846;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 2cqw 3cqw rgba(60,40,20,.34))}
-.pk i{position:absolute;inset:0;background:url(icons/stamp.svg) 50.4% 50.1%/27.5% no-repeat,url(ui/pack.webp) center/100% 100% no-repeat}
-.pk i:nth-child(2){clip-path:polygon(0 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,0 100%)}
-.pk i:nth-child(3){clip-path:polygon(100% 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,100% 100%)}
-.pk .back{--w:34cqw;position:absolute;left:50%;top:50%;translate:-50% -50%}
+.pk{--q:calc(46cqw/516);position:relative;overflow:visible;clip-path:none;width:46cqw;aspect-ratio:516/846;background:none;box-shadow:none;border-radius:0;perspective:170cqw;display:block}
+.pk i,.pk u,.pk b,.pk .back{position:absolute;display:block}
+.pk .sh{inset:1.5%;border-radius:2cqw;box-shadow:0 2.4cqw 5cqw rgba(60,40,20,.4)}
+.pk .bed{inset:0;background:url(ui/pack_paper.webp) center/100% 100% no-repeat;filter:brightness(.78) sepia(.25)}
+.pk .back{--w:38cqw;left:50%;top:50%;margin:calc(var(--w)*-.7) 0 0 calc(var(--w)*-.5)}
+.pk .leaf{top:0;width:50%;height:100%;transform-style:preserve-3d}
+.pk .leaf.a{left:0;width:50.2%;transform-origin:0 50%}
+.pk .leaf.b{left:49.8%;width:50.2%;transform-origin:100% 50%}
+.pk .leaf b{inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:url(ui/pack_paper.webp) 0 0/200% 100% no-repeat}
+.pk .leaf.b b{background-position-x:100%}
+.pk .leaf b+b{transform:rotateY(180deg);background-position-x:100%;filter:brightness(.88) sepia(.12)}
+.pk .leaf.b b+b{background-position-x:0}
+.pk .rb{transform-style:preserve-3d;--sg:calc(var(--len)/12)}
+.pk .rb u{left:0;bottom:100%;width:100%;height:var(--sg);transform-origin:50% 100%;transform-style:preserve-3d}
+.pk .rb u::before{content:'';position:absolute;left:0;right:0;top:-.4px;bottom:-34%;background:var(--im) 0 calc(var(--sg)*(var(--k) - 11))/100% var(--len) no-repeat}
+.pk .rb>u::before{bottom:0}
+.pk .rb>u{bottom:0}
+.pk .rb.d{--im:url(ui/pack_d.webp);--len:calc(var(--q)*418);left:calc(var(--q)*225);top:calc(var(--q)*423);width:calc(var(--q)*71);height:var(--len)}
+.pk .rb.t{--im:url(ui/pack_t.webp);--len:calc(var(--q)*416);left:calc(var(--q)*225);top:calc(var(--q)*7);width:calc(var(--q)*71);height:var(--len);transform:rotate(180deg)}
+.pk .rb.l{--im:url(ui/pack_l.webp);--len:calc(var(--q)*254);left:calc(var(--q)*96.5);top:calc(var(--q)*292.5);width:calc(var(--q)*73);height:var(--len);transform:rotate(90deg)}
+.pk .rb.r{--im:url(ui/pack_r.webp);--len:calc(var(--q)*252);left:calc(var(--q)*349.5);top:calc(var(--q)*293.5);width:calc(var(--q)*73);height:var(--len);transform:rotate(-90deg)}
+.pk .wax{left:calc(var(--q)*140);top:calc(var(--q)*301);width:calc(var(--q)*239);height:calc(var(--q)*243);background:url(icons/stamp.svg) center/58% no-repeat,url(ui/pack_wax.webp) center/100% 100% no-repeat;filter:drop-shadow(0 .5cqw .5cqw rgba(30,10,8,.5))}
 .pkname{text-align:center;font:800 7cqw/1 var(--title);margin:0}
 .pkname small{display:block;margin-top:1.4cqw;font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--hot);text-align:center}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
