@@ -119,7 +119,8 @@ of it stands still. The start page cannot be scrolled: its content is scaled dow
 small motion, and the clip is played forward and backward so the loop has no jump. A card without a clip, a phone
 that is offline or one with "reduce motion" shows the still picture with the slow drift it always had. The clips are
 not packed in the Android app or in `web.zip`; the app loads them from the web page
-(`https://e1caro.github.io/torchnep/sealfall/art/motion/`).
+(`https://e1caro.github.io/torchnep/sealfall/art/motion/`). On 15 Dec 2026 72 of the 140 pictures have a clip; 10 more were made and left out
+after looking at them (stray shapes or a visible jolt).
 
 ## Card art
 
