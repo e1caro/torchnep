@@ -2938,10 +2938,10 @@ const STARTSET=f=>{const own={};for(const k of [f,f+'2'])for(const [c,n] of Obje
 const keyD=d=>d.faction+(d.head?'2':'');
 function grantDeck(f){for(const [c,n] of STARTSET(f))COLL.own[c]=Math.max(COLL.own[c]||0,n);}
 function fillSide(d){d.side={};for(const [c,n] of SIDES[keyD(d)]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
+const CAMPN=54,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
 let CAMP={n:0};
 try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(CAMPN,c.n|0)};}catch(e){}
 const ACTS=[{name:'The Six Clans',tx:'Each clan sends three rivals.'},{name:'The Second Seat',tx:'The other Sealbearers step forward, with sharper decks.'},{name:'The Last Table',tx:'The best players of every clan, with their best decks.'}];
-const CAMPN=54,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
 function stageInfo(i){
   const act=i/18|0,k=(i%18)/3|0,f=CHAPTERS[k],t=i%3,cards={};
   const lv=act===0?[[1,1,2],[1,2,2],[2,2,3]][k>>1][t]:act===1?(k<3?[3,3,4]:[3,4,4])[t]:(k<3?[4,4,5]:[4,5,5])[t];
