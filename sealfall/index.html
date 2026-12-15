@@ -944,6 +944,7 @@ html.pcw .tfit.home .go .btn{width:min(26vw,40vh)}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
 html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
 /* inkui:end */
+#sheet .two .btn{padding-left:.35em;padding-right:.35em;letter-spacing:.03em;font-size:.9em}
 </style>
 </head>
 <body>
@@ -2060,6 +2061,7 @@ function onAct(act_,el){
     case 'closesheet':closeSheet();break;
     case 'ioshide':iosEl.hidden=true;iosEl.innerHTML='';try{localStorage.setItem('sealfall.ioshint.v1','1');}catch(e){}break;
     case 'online':openOnline();break;
+    case 'homeonline':T.mode='online';openOnline();break;
     case 'osign':onSign(el.dataset.v);break;
     case 'oadd':{const i=sheetEl.querySelector('[data-in="oadd"]'),n=i?i.value.trim():'';if(n){ON.err='';if(onSend({t:'add',name:n}))i.value='';else ON.err='Not connected yet. Try again in a moment.';onRefresh();}break;}
     case 'oyes':onSend({t:'answer',name:el.dataset.v,yes:true});break;
@@ -3175,7 +3177,7 @@ function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Sealbearer`:'Choose your Sealbearer';
   const tf=titleEl.querySelector('.tfit');tf.classList.toggle('home',T.view!=='setup');tf.classList.toggle('setup',T.view==='setup');
   if(T.view!=='setup'){
-    tf.innerHTML=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw" style="--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><i class="r1"></i><i class="r2"></i><i class="st"></i></span></div><h1><img src="ui/title.svg" alt="Sealfall"></h1></div><div class="col go"><button class="btn" data-act="setup">Duel</button><button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Decks</button><button data-act="gallery">Collection</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`;
+    tf.innerHTML=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw" style="--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><i class="r1"></i><i class="r2"></i><i class="st"></i></span></div><h1><img src="ui/title.svg" alt="Sealfall"></h1></div><div class="col go"><button class="btn" data-act="setup">Duel</button><button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-act="homeonline">Online<small>${ON.token?esc(ON.name)+' · friends and duels':'accounts, friends, duels'}</small></button>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Decks</button><button data-act="gallery">Collection</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`;
     fitTitle();return;
   }
   let h=`<button class="iconbtn lvlbtn backbtn" data-act="home" aria-label="Back">‹ Back</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button>`;
