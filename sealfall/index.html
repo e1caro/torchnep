@@ -1268,7 +1268,7 @@ function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=ownImb
 /* an ally is defeated: Last Breath effects and the Umbral Court's passive happen here */
 async function defeated(p,u){
   const c=card(u),e=c.onDefeat;
-  leaveField(p,u);log(`${c.name} is defeated.`);if(!FAST)KO.add(u.uid);
+  leaveField(p,u);log(`${c.name} is defeated.`);if(!FAST){KO.add(u.uid);sfx.ko();}
   if(e&&e.k==='rebirth'){p.hand.push(u.cid);log(`Last Breath: ${c.name} returns to ${poss(p)} hand.`);}
   else if(e&&e.k==='sealself'&&p.seals.length<SEALS){p.seals.push(u.cid);log(`Last Breath: ${c.name} becomes a seal.`);floatAt(p.champ.uid,'+1 seal','good');}
   else p.discard.push(u.cid);
@@ -1681,7 +1681,7 @@ async function settle(ap,dp,B,d){
   G.battle=null;render();await sleep(500);
 }
 async function breakSeal(dp){
-  const cid=dp.seals.pop(),c=CARDS[cid];
+  const cid=dp.seals.pop(),c=CARDS[cid];sfx.brk();
   log(`${nm(dp)==='You'?'One of your seals breaks':'One of '+nm(dp)+'’s seals breaks'}.`);
   if(aeTotal(dp)<MAXAE){dp.ae.spent++;log(`It turns into 1 aether for ${nm(dp)==='You'?'you':nm(dp)}.`);}
   for(const u of dp.field){const n=card(u).onSeal;if(n){u.buffs.push({n,until:'perm'});u.spent=false;floatAt(u.uid,'+'+n,'good');log(`Landslide: ${card(u).name} gets +${n} power and stands ready.`);}}
@@ -2528,7 +2528,7 @@ const sfx=(()=>{
     if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
       const n=ac.sampleRate;nz=ac.createBuffer(1,n,n);const d=nz.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
     if(ac.state==='suspended')ac.resume();return ac;};
-  const ok=()=>SND.sfx&&!FAST&&!document.hidden&&ctx();
+  let LD=0;const ok=()=>SND.sfx&&!FAST&&!document.hidden&&ctx()&&(LD||(LD=1,load()),true);
   function tone(f0,f1,dur,vol,type,at){const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';
     o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -2537,19 +2537,26 @@ const sfx=(()=>{
     f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.03);}
+  const BUF={},SAMP=['tap','tip','draw','card','cast','hit','block','brk','ko','start','pack'];
+  function load(){const x=new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg';
+    for(const k of SAMP)if(!(k in BUF)){BUF[k]=null;fetch(`audio/sfx/${k}.${x}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(d=>{BUF[k]=d;}).catch(()=>{});}}
+  function samp(k,at,vol){const b=BUF[k];if(!b)return false;const t=ac.currentTime+(at||0),s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=vol==null?1:vol;s.connect(g);g.connect(out);s.start(t);return true;}
   const mk=fn=>(...a)=>{if(ok())try{fn(...a);}catch(e){}};
+  const sm=(k,fb,vol)=>mk((at,...r)=>{if(!samp(k,typeof at==='number'?at:0,vol)&&fb)fb(at,...r);});
   return {
-    unlock(){if(SND.sfx)ctx();},
-    tap:mk(()=>tone(540,400,.05,.1,'triangle')),
-    tip:mk(()=>{tone(784,784,.1,.09,'triangle');tone(1175,1175,.16,.07,'triangle',.08);}),
-    draw:mk(at=>noise(.1,.14,2400,5200,'bandpass',.9,at)),
-    card:mk(at=>{noise(.16,.16,1100,320,'bandpass',.7,at);tone(150,62,.2,.5,'sine',(at||0)+.02);}),
-    cast:mk(()=>{tone(392,1175,.34,.14,'sine');tone(587,1760,.34,.07,'triangle',.05);noise(.32,.06,2600,7000,'bandpass',2);}),
-    hit:mk(w=>{const v=Math.min(1,.55+.07*(w||4));tone(170,36,.34,.8*v,'sine');tone(90,30,.26,.5*v,'triangle');noise(.16,.5*v,1800,300,'lowpass',.7);noise(.035,.35,4200,0,'highpass',.7);}),
-    block:mk(()=>{tone(830,790,.2,.16,'triangle');tone(1245,1190,.16,.1,'square');noise(.05,.3,3600,0,'highpass',.8);tone(120,70,.14,.3,'sine');}),
+    unlock(){if(SND.sfx&&ctx()&&!LD){LD=1;load();}},
+    tap:sm('tap',()=>tone(540,400,.05,.1,'triangle'),.55),
+    tip:sm('tip',()=>{tone(784,784,.1,.09,'triangle');tone(1175,1175,.16,.07,'triangle',.08);}),
+    draw:sm('draw',at=>noise(.1,.14,2400,5200,'bandpass',.9,at)),
+    card:sm('card',at=>{noise(.16,.16,1100,320,'bandpass',.7,at);tone(150,62,.2,.5,'sine',(at||0)+.02);}),
+    cast:sm('cast',()=>{tone(392,1175,.34,.14,'sine');tone(587,1760,.34,.07,'triangle',.05);noise(.32,.06,2600,7000,'bandpass',2);}),
+    hit:mk(w=>{if(samp('hit',0,Math.min(1,.6+.06*(w||4))))return;const v=Math.min(1,.55+.07*(w||4));tone(170,36,.34,.8*v,'sine');tone(90,30,.26,.5*v,'triangle');noise(.16,.5*v,1800,300,'lowpass',.7);noise(.035,.35,4200,0,'highpass',.7);}),
+    block:sm('block',()=>{tone(830,790,.2,.16,'triangle');tone(1245,1190,.16,.1,'square');noise(.05,.3,3600,0,'highpass',.8);tone(120,70,.14,.3,'sine');}),
     conjure:mk(()=>{noise(.6,.07,700,2600,'bandpass',1.4);noise(.55,.06,900,3200,'bandpass',1.4,.62);tone(523,1046,.6,.05,'sine',1.12);tone(784,1568,.5,.035,'triangle',1.18);tone(98,52,.55,.2,'sine',1.12);noise(.28,.09,260,90,'lowpass',1,1.12);}),
-    seal:mk(()=>{noise(.5,.34,5200,2400,'highpass',1.2);tone(2093,1046,.22,.12,'triangle');tone(2794,1397,.26,.09,'triangle',.05);tone(1568,784,.3,.08,'sine',.1);tone(110,45,.3,.55,'sine');}),
-    ko:mk(()=>{tone(233,46,.46,.36,'sawtooth');tone(116,40,.5,.42,'sine');noise(.3,.22,900,160,'lowpass',.7);}),
+    seal:sm('pack',()=>{noise(.5,.34,5200,2400,'highpass',1.2);tone(2093,1046,.22,.12,'triangle');tone(2794,1397,.26,.09,'triangle',.05);tone(1568,784,.3,.08,'sine',.1);tone(110,45,.3,.55,'sine');}),
+    ko:sm('ko',()=>{tone(233,46,.46,.36,'sawtooth');tone(116,40,.5,.42,'sine');noise(.3,.22,900,160,'lowpass',.7);}),
+    brk:sm('brk',null),
+    start:sm('start',null,.8),
     ready:mk(()=>{tone(659,659,.14,.11,'triangle');tone(988,988,.24,.1,'triangle',.1);}),
     win:mk(()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.42,.16,'triangle',i*.12))),
     lose:mk(()=>[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.55,.16,'triangle',i*.2)))
@@ -3216,7 +3223,7 @@ async function startDuel(f0,f1,pvp,d0,d1,camp){
     if(!pvp&&!GUIDE.level)await askLevel();
     newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(!pvp)G.players[1].lv=camp!=null?stageInfo(camp).lv:rivalLv();if(camp!=null)G.camp=camp;else if(PREF.bo===3)G.ser=mkSeries([f0,f1],[d0&&deckList(d0),d1&&deckList(d1)],[d0&&sideList(d0),d1&&sideList(d1)]);await leaveTitle();
   }finally{T.busy=false;}
-  UI.mode='wait';UI.busy=false;board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);render();
+  UI.mode='wait';UI.busy=false;sfx.start();board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);render();
   if(await playOut())await gameOver();
 }
 function save(){if(!FAST&&G&&!G.over&&!NET)storeSave();}
