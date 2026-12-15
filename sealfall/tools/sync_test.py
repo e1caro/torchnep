@@ -56,7 +56,7 @@ BOT = """
 }
 """
 STATE = "()=>JSON.stringify({net:!!NET,over:!!G&&duelOver(),series:G&&G.ser?G.ser.w:null,swaps:window.__swaps||0,winner:G?G.winner:null,moves:NET?NET.log.length:-1,pos:NET?NET.pos:-1,hash:G?netHash():0,turns:G?G.n:0,rejoined:window.__rejoined,modal:modalEl.hidden?'':modalEl.textContent.slice(0,60)})"
-CREWS = ["cinder", "grove", "tide", "dusk", "storm", "stone"]
+CLANS = [c + n for n in ("2", "") for c in ("cinder", "grove", "tide", "dusk", "storm", "stone")]
 games = int(sys.argv[1])
 bo = 3 if "--bo3" in sys.argv else 1
 job = Job("sealfall-sync-test", games, project="Sealfall")
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge")
     ctx = b.new_context()
     for g in range(games):
-        cfg = {"seed": 1000 + g * 37, "f": [CREWS[g % 6], CREWS[(g * 5 + 1) % 6]], "decks": [None, None], "names": ["Ana", "Ben"]}
+        cfg = {"seed": 1000 + g * 37, "f": [CLANS[g % 12], CLANS[(g * 5 + 1) % 12]], "decks": [None, None], "names": ["Ana", "Ben"]}
         if bo == 3:
             cfg.update(bo=3, sides=[None, None])
         pages = []

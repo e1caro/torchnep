@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Sealfall card duel</title>
-<meta name="claude:search" content="Sealfall is an original trading card game for phones with storybook anime cards. Pick one of six crews, play allies and rites with aether, attack the rival champion, break its five seals and land the final hit, against the computer or a second player on the same device. A broken seal is drawn by its owner and turns into aether, and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
+<meta name="claude:search" content="Sealfall is an original trading card game for phones with storybook anime cards. Pick one of six clans, play allies and rites with aether, attack the rival Sealbearer, break its five seals and land the final hit, against the computer or a second player on the same device. A broken seal is drawn by its owner and turns into aether, and attacks build Momentum. Bold manga look: indigo table, yellow buttons, full-art cards, fluent card motion and music.">
 <meta name="theme-color" content="#efe4cb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -599,6 +599,16 @@ html.pcw .segs{grid-area:seg}
 .swapnote{flex:1 1 100%;order:9;margin:1.2cqw 0 0;font-size:3.3cqw;color:var(--muted);text-align:center}
 /* craft:end */
 .pick span{font-size:min(3.9cqw,calc(15cqw/var(--n,4)*1.05));letter-spacing:.04em}
+.heads{display:flex;justify-content:center;gap:2cqw;margin:-1cqw 0 0}
+.heads .chip{display:flex;align-items:center;gap:1.4cqw;min-height:9cqw}
+.heads .chip i{font:600 2.7cqw/1 var(--num);font-style:normal;letter-spacing:.02em;color:var(--hot);text-transform:none}
+.heads .chip.on i{color:#ffcf9a}
+.blurb strong{display:block;font-weight:700;margin-top:1cqw}
+.newd{display:flex;gap:2cqw}.newd .sbtn{flex:1}
+.card .goal{position:absolute;right:calc(var(--u)*-.5);top:calc(var(--u)*-.5);z-index:5;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);background:radial-gradient(circle,var(--paper) 58%,transparent 60%),conic-gradient(var(--hot) calc(var(--g)*360deg),#cbb994 0);box-shadow:0 0 0 calc(var(--u)*.14) var(--ink);font-family:var(--num);line-height:1}
+.card .goal b{font-size:calc(var(--u)*1.9);font-weight:700}.card .goal small{font-size:calc(var(--u)*1.05);font-weight:600;opacity:.75}
+.card .goal.near{animation:goalnear 1.6s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes goalnear{0%,100%{transform:none}45%{transform:scale(1.13)}60%{transform:scale(1.1)}}
 .pick.shut .card{filter:grayscale(.9) opacity(.6)}
 .blurb em{display:block;font-style:normal;font-weight:600;font-size:3.3cqw;color:var(--muted)}
 .two{display:flex;gap:2.4cqw;justify-content:center;width:88cqw;max-width:88cqw}
@@ -749,19 +759,19 @@ html.pcw #pcdock.on{opacity:1;scale:1}
 'use strict';
 /* ===================== card data ===================== */
 const FACTIONS={
-  cinder:{name:'Cinder Vanguard',short:'Cinder',champ:'ch_vael',blurb:'Fast and fierce. Dash allies strike the turn they land, and Blaze allies strike twice when they win.'},
-  grove:{name:'Verdant Circle',short:'Verdant',champ:'ch_oma',blurb:'Patient and hard to break. Guardians hold the line while Growth makes small allies big.'},
-  tide:{name:'Glass Tide',short:'Tide',champ:'ch_seren',blurb:'Clever and slippery. Draw deep, send threats back to hand, and let Rites power up Echo allies.'},
-  dusk:{name:'Umbral Court',short:'Umbral',champ:'ch_vesper',blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the Gravebound feed on them.'},
-  storm:{name:'Storm Aerie',short:'Storm',champ:'ch_zeph',blurb:'Many quick strikes. Volt allies hit harder with every attack you make in a turn.'},
-  stone:{name:'Stone Hold',short:'Stone',champ:'ch_brokk',blurb:'Slow and unbreakable. Armored allies stand firm when attacked, then the giants arrive.'}
+  cinder:{name:'Cinder Vanguard',short:'Cinder',heads:['ch_vael','ch_ashka'],blurb:'Fast and fierce. Dash allies strike the turn they land, and Blaze allies strike twice when they win.'},
+  grove:{name:'Verdant Circle',short:'Verdant',heads:['ch_oma','ch_rowan'],blurb:'Patient and hard to break. Guardians hold the line while Growth makes small allies big.'},
+  tide:{name:'Glass Tide',short:'Tide',heads:['ch_seren','ch_nereo'],blurb:'Clever and slippery. Draw deep, send threats back to hand, and let Rites power up Echo allies.'},
+  dusk:{name:'Umbral Court',short:'Umbral',heads:['ch_vesper','ch_lazar'],blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the Gravebound feed on them.'},
+  storm:{name:'Storm Aerie',short:'Storm',heads:['ch_zeph','ch_ravik'],blurb:'Many quick strikes. Volt allies hit harder with every attack you make in a turn.'},
+  stone:{name:'Stone Hold',short:'Stone',heads:['ch_brokk','ch_marga'],blurb:'Slow and unbreakable. Armored allies stand firm when attacked, then the giants arrive.'}
 };
 const CARDS={};
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
 // champions
 def('ch_vael','cinder','champ','Vael','the Kilnheart',0,5,0,{tx:[['Passive','Your first ally attack each turn gets +1 power.'],['Awakened','On your turn, all your allies get +1 power.']]});
 def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','Floating aether: 1 unspent aether carries into your next turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
-def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn. Your Champion has +1 power.']]});
+def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn. Your Sealbearer has +1 power.']]});
 // Cinder Vanguard
 def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0);
 def('c_imp','cinder','ally','Flick','Spark Imp',0,1,2,{kw:['ambush'],amb:{k:'burn',max:4},tx:[['On Ambush','If the attack is held, defeat the attacking ally if it has 4 or less power.']]});
@@ -769,12 +779,12 @@ def('c_fox','cinder','ally','Kessa','Quickflame',2,3,0,{kw:['dash']});
 def('c_tort','cinder','ally','Brom','Slag Shield',2,3,0,{kw:['guard']});
 def('c_sprite','cinder','ally','Tani','Kiln Dancer',2,3,1);
 def('c_rat','cinder','ally','Fuse','the Sapper',3,4,0,{onPlay:{k:'defeat',max:1},tx:[['On Play','Defeat a rival ally with 1 or less power.']]});
-def('c_ram','cinder','ally','Garran','Anvilhorn',4,7,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
+def('c_ram','cinder','ally','Garran','Anvilhorn',4,7,0,{onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Sealbearer.']]});
 def('c_drake','cinder','ally','Ryze','Pyre Lancer',5,7,0,{kw:['blaze','dash']});
 def('c_colossus','cinder','ally','Ignar','the Colossus',7,9,0,{kw:['cleave'],onPlay:{k:'defeat',max:5},tx:[['On Play','Defeat a rival ally with 5 or less power.']]});
 def('c_shimmer','cinder','rite','Heat Shimmer','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
 def('c_scorch','cinder','rite','Scorch','',2,0,0,{main:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 3 or less power.']]});
-def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Champion gets +3 power this turn.']]});
+def('c_drums','cinder','rite','War Drums','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Sealbearer gets +3 power this turn.']]});
 // Verdant Circle
 def('g_mite','grove','ally','Nib','Moss Scout',1,2,2,{kw:['grow']});
 def('g_sprout','grove','ally','Burr','Thorn Sprout',0,2,2,{kw:['ambush','guard'],amb:{k:'bark',n:2},tx:[['On Ambush','+2 power until the turn ends.']]});
@@ -801,8 +811,8 @@ def('t_levi','tide','ally','Levia','Abyss Empress',8,10,0,{kw:['cleave'],onPlay:
 def('t_veil','tide','rite','Mist Veil','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
 def('t_rip','tide','rite','Riptide','',2,0,0,{main:{k:'bounce',max:4},tx:[['Main','Return a rival ally that costs 4 or less to its owner’s hand.']]});
 def('t_insight','tide','rite','Deep Insight','',2,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
-// new arrivals in the first three crews
-def('c_brand','cinder','ally','Sera','Brandbearer',3,4,0,{onPlay:{k:'buff',n:2,until:'turn',who:'any'},tx:[['On Play','One of your allies or your Champion gets +2 power this turn.']]});
+// new arrivals in the first three clans
+def('c_brand','cinder','ally','Sera','Brandbearer',3,4,0,{onPlay:{k:'buff',n:2,until:'turn',who:'any'},tx:[['On Play','One of your allies or your Sealbearer gets +2 power this turn.']]});
 def('c_thrower','cinder','ally','Hask','Emberthrower',6,7,0,{onAttack:{k:'defeat',max:2},tx:[['When Attacking','Defeat a rival ally with 2 or less power.']]});
 def('c_volley','cinder','rite','Flare Volley','',4,0,0,{main:{k:'defeat',max:7},tx:[['Main','Defeat a rival ally with 7 or less power.']]});
 def('g_archer','grove','ally','Wren','Thicket Archer',3,4,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
@@ -812,21 +822,21 @@ def('t_gull','tide','ally','Pell','Gull Courier',1,1,2,{onPlay:{k:'drawIfHand',m
 def('t_turtle','tide','ally','Oro','Tidewall',4,6,2,{kw:['guard'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
 def('t_maelstrom','tide','rite','Maelstrom','',4,0,0,{main:{k:'bounce',max:99},tx:[['Main','Return any rival ally to its owner’s hand.']]});
 // Umbral Court
-def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your discard pile to your hand.']]});
+def('ch_vesper','dusk','champ','Vesper','the Hollow Regent',0,5,0,{tx:[['Passive','The first time one of your allies is defeated each turn, draw 1 card.'],['Awakened','At the start of your turn, return the highest-cost ally in your trash to your hand.']]});
 def('d_moth','dusk','ally','Mote','Moth Page',1,2,2,{kw:['grave']});
 def('d_wisp','dusk','ally','Lira','Candle Wisp',1,2,1,{onDefeat:{k:'draw',n:1},tx:[['Last Breath','When this ally is defeated, draw 1 card.']]});
 def('d_shade','dusk','ally','Gloam','Shade Usher',0,2,1,{kw:['ambush','grave'],amb:{k:'dread'},tx:[['On Ambush','If the attack is held, the rival discards 1 card at random.']]});
 def('d_thief','dusk','ally','Sly','Lantern Thief',2,3,1,{kw:['grave','stalk']});
 def('d_guard','dusk','ally','Morrin','Grave Warden',2,3,1,{kw:['guard']});
 def('d_mourner','dusk','ally','Isolde','Veiled Mourner',3,5,1,{onPlay:{k:'hex',n:1},tx:[['On Play','The rival discards 1 card at random.']]});
-def('d_digger','dusk','ally','Crook','Bone Gardener',3,5,1,{kw:['grave'],onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your discard pile to your hand.']]});
+def('d_digger','dusk','ally','Crook','Bone Gardener',3,5,1,{kw:['grave'],onPlay:{k:'recall',n:1},tx:[['On Play','Return the highest-cost ally in your trash to your hand.']]});
 def('d_fencer','dusk','ally','Raze','Dusk Fencer',4,6,1,{kw:['stalk']});
 def('d_bat','dusk','ally','Vex','Nightwing',5,7,1,{kw:['grave'],onDefeat:{k:'defeat',max:3},tx:[['Last Breath','When this ally is defeated, defeat a rival ally with 3 or less power.']]});
 def('d_banshee','dusk','ally','Sorrow','the Wailing',6,7,1,{onPlay:{k:'hex',n:1},onDefeat:{k:'draw',n:1},tx:[['On Play','The rival discards 1 card at random.'],['Last Breath','When this ally is defeated, draw 1 card.']]});
 def('d_reaper','dusk','ally','Mordane','the Unburied',8,9,0,{kw:['cleave'],onDefeat:{k:'rebirth'},tx:[['Last Breath','When this ally is defeated, return it to your hand.']]});
 def('d_shroud','dusk','rite','Shroud','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
 def('d_snuff','dusk','rite','Snuff Out','',2,0,0,{main:{k:'defeat',max:3},tx:[['Main','Defeat a rival ally with 3 or less power.']]});
-def('d_requiem','dusk','rite','Requiem','',2,0,0,{main:{k:'recall',n:2},tx:[['Main','Return the 2 highest-cost allies in your discard pile to your hand.']]});
+def('d_requiem','dusk','rite','Requiem','',2,0,0,{main:{k:'recall',n:2},tx:[['Main','Return the 2 highest-cost allies in your trash to your hand.']]});
 def('d_terror','dusk','rite','Night Terror','',3,0,0,{main:{k:'hex',n:2},tx:[['Main','The rival discards 2 cards at random.']]});
 // Storm Aerie
 def('ch_zeph','storm','champ','Zephra','Stormcaller',0,5,0,{tx:[['Passive','Each turn, when you make your third attack, draw 1 card.'],['Awakened','Momentum gives +2 power instead of +1.']]});
@@ -838,16 +848,16 @@ def('s_hawk','storm','ally','Ren','Hawk Rider',3,4,1,{kw:['volt','dash']});
 def('s_ram','storm','ally','Kumo','Cloud Ram',3,6,1);
 def('s_chanter','storm','ally','Liss','Wind Chanter',3,3,1,{onPlay:{k:'spend',n:1,max:3},tx:[['On Play','Spend a rival ally that costs 3 or less.']]});
 def('s_griffin','storm','ally','Aquil','Storm Eagle',4,6,1,{kw:['volt']});
-def('s_roc','storm','ally','Tarn','Thunder Roc',5,7,0,{kw:['dash'],onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Champion.']]});
+def('s_roc','storm','ally','Tarn','Thunder Roc',5,7,0,{kw:['dash'],onAttack:{k:'vsChamp',n:1},tx:[['When Attacking','+1 power if the target is a Sealbearer.']]});
 def('s_djinn','storm','ally','Halo','Storm Djinn',6,7,1,{kw:['volt','stalk']});
 def('s_wyrm','storm','ally','Voltara','the Tempest',8,9,0,{kw:['cleave','volt']});
 def('s_gust','storm','rite','Tailwind','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
 def('s_bolt','storm','rite','Lightning Bolt','',2,0,0,{main:{k:'defeat',max:4},tx:[['Main','Defeat a rival ally with 4 or less power.']]});
-def('s_updraft','storm','rite','Updraft','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Champion gets +3 power this turn.']]});
+def('s_updraft','storm','rite','Updraft','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Sealbearer gets +3 power this turn.']]});
 def('s_squall','storm','rite','Squall','',3,0,0,{main:{k:'spend',n:2,max:5},tx:[['Main','Spend up to 2 rival allies that cost 5 or less.']]});
 // Stone Hold
-def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 5 or more cost 1 less.'],['Awakened','Your Champion has +1 power.']]});
-def('r_pebble','stone','ally','Nub','Pebble Sprite',0,1,1,{kw:['ambush','armor'],amb:{k:'shield'},tx:[['On Ambush','If the attack hits your Champion, this ally falls instead. No seal breaks.']]});
+def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 5 or more cost 1 less.'],['Awakened','Your Sealbearer has +1 power.']]});
+def('r_pebble','stone','ally','Nub','Pebble Sprite',0,1,1,{kw:['ambush','armor'],amb:{k:'shield'},tx:[['On Ambush','If the attack hits your Sealbearer, this ally falls instead. No seal breaks.']]});
 def('r_mole','stone','ally','Dig','Tunnel Mole',1,3,1);
 def('r_shield','stone','ally','Hilda','Shieldmaiden',2,3,1,{kw:['guard']});
 def('r_goat','stone','ally','Bram','Cliff Goat',2,3,0,{kw:['armor']});
@@ -862,18 +872,49 @@ def('r_wall','stone','rite','Stone Wall','',1,0,0,{counter:{n:3},tx:[['Counter',
 def('r_crush','stone','rite','Rockfall','',3,0,0,{main:{k:'defeat',max:5},tx:[['Main','Defeat a rival ally with 5 or less power.']]});
 def('r_forge','stone','rite','Rune Forge','',1,0,0,{main:{k:'draw',n:2},tx:[['Main','Draw 2 cards.']]});
 def('r_mend','stone','rite','Mend the Seal','',3,0,0,{main:{k:'heal',max:1},tx:[['Main','If you have 1 seal or none, the top card of your deck becomes a new seal.']]});
+def('c_dancer','cinder','ally','Zaria','Ember Dancer',3,4,1,{onKill:{k:'draw',n:1},tx:[['Spoils','When this ally defeats an ally in battle, draw 1 card.']]});
+def('c_bellows','cinder','ally','Bask','Bellows Master',4,6,1,{onPlay:{k:'rally',n:1,until:'turn'},tx:[['On Play','Your other allies get +1 power this turn.']]});
+def('c_phoenix','cinder','ally','Embra','Kiln Phoenix',6,6,0,{kw:['dash'],onDefeat:{k:'sealself'},tx:[['Last Breath','If you have fewer than 5 seals, this card becomes your next seal.']]});
+def('c_wildfire','cinder','rite','Wildfire','',3,0,0,{main:{k:'sweep',max:3},tx:[['Main','Defeat every ally with 3 or less power, yours too.']]});
+def('g_hedge','grove','ally','Thistle','Bramble Hedgehog',2,3,1,{thorn:true,tx:[['Thorns','When an attack on this ally is held, the attacking ally is defeated.']]});
+def('g_bear','grove','ally','Umber','Mossback Bear',4,5,2,{onPlay:{k:'ripe',at:7,n:3},tx:[['On Play','With 7 or more aether, +3 power for good.']]});
+def('g_shepherd','grove','ally','Linden','Grove Shepherd',5,5,2,{onPlay:{k:'rally',n:1,until:'perm'},tx:[['On Play','Your other allies get +1 power for good.']]});
+def('g_seedfall','grove','rite','Seedfall','',3,0,0,{main:{k:'plant',max:4},tx:[['Main','The first ally in your deck that costs 4 or less enters play, without its On Play.']]});
+def('t_jelly','tide','ally','Nima','Moon Jelly',2,4,1,{onPlay:{k:'selfb'},tx:[['On Play','You may return another of your allies to your hand. If you do, draw 1 card.']]});
+def('t_octo','tide','ally','Sepia','Ink Scholar',3,4,1,{onRite:{k:'draw',n:1},tx:[['Ink','The first Rite you play each turn: draw 1 card.']]});
+def('t_siren','tide','ally','Calla','Reef Siren',5,5,1,{onPlay:{k:'weaken',n:3},tx:[['On Play','A rival ally gets -3 power for good. At 0 it is defeated.']]});
+def('t_mirror','tide','rite','Mirror Pool','',1,0,0,{main:{k:'again'},tx:[['Main','Use the On Play of one of your allies again.']]});
+def('d_adder','dusk','ally','Hiss','Grave Adder',2,2,1,{venom:true,tx:[['Venom','An ally that defeats this card in battle is defeated too.']]});
+def('d_weaver','dusk','ally','Maren','Soul Weaver',3,5,1,{onPlay:{k:'sac',n:2},tx:[['On Play','You may defeat another of your allies. If you do, draw 2 cards.']]});
+def('d_ferry','dusk','ally','Corvin','the Last Ferryman',5,6,1,{onPlay:{k:'raise',max:3},tx:[['On Play','The best ally in your trash that costs 3 or less returns to play, without its On Play.']]});
+def('d_bargain','dusk','rite','Grave Bargain','',0,0,0,{main:{k:'mill',n:3},tx:[['Main','Put the top 3 cards of your deck in the trash. Then the highest-cost ally there returns to your hand.']]});
+def('s_juno','storm','ally','Juno','Storm Herald',4,5,1,{late:true,onPlay:{k:'ready',max:4},tx:[['On Play','One of your tilted allies that costs 4 or less stands ready again.']]});
+def('s_crane','storm','ally','Kiri','Gale Crane',3,4,1,{onPlay:{k:'pin'},tx:[['On Play','A tilted rival ally does not ready on its next turn.']]});
+def('s_flock','storm','ally','Flit','Starling Flock',2,2,1,{flock:3,tx:[['Flock','On your turn: +1 power for each other ally you have, up to +3.']]});
+def('s_chain','storm','rite','Chain Lightning','',4,0,0,{late:true,main:{k:'chain',max:3},tx:[['Main','Defeat a rival ally with 3 or less power, and one more for each attack you made this turn, up to 3 in all.']]});
+def('r_beetle','stone','ally','Onyx','Shieldback Beetle',2,2,2,{bulwark:1,tx:[['Bulwark','While this ally is ready, your Sealbearer has +1 power on the rival turn.']]});
+def('r_tor','stone','ally','Tor','Landslide Keeper',4,6,1,{onSeal:2,tx:[['Landslide','When one of your seals breaks, +2 power for good and it stands ready.']]});
+def('r_giant','stone','ally','Slate','the Sleeping Giant',4,9,0,{slow:true,tx:[['Asleep','Arrives tilted and does not ready on your next turn.']]});
+def('r_quake','stone','rite','Quake','',4,0,0,{main:{k:'spendall',max:4},tx:[['Main','Tilt every rival ally that costs 4 or less.']]});
+// the second Sealbearer of each clan; a goal is another way to win
+def('ch_ashka','cinder','champ','Ashka','Mother of Sparks',0,5,0,{about:'A swarm of sparks. Small allies strike the turn they land, and with few seals left everything gets cheaper.',tx:[['Passive','Your allies that cost 2 or less have Dash.'],['Awakened','Your allies cost 1 less, but never less than 1.']]});
+def('ch_rowan','grove','champ','Rowan','the Greenwarden',0,5,0,{about:'Plant early, stand together. The first ally of each turn arrives stronger, and late in the duel everyone can block.',tx:[['Passive','The first ally you play each turn gets +1 power for good.'],['Awakened','All your allies have Guardian.']]});
+def('ch_nereo','tide','champ','Nereo','Who Counts the Waves',0,5,0,{goal:{k:'wave',n:10,one:'wave',many:'waves',end:'The tenth wave takes the table.'},about:'Every Rite is one more wave. Hold the rival back until the tenth one arrives.',tx:[['Victory','Each Rite you play is 1 wave. At 10 waves you win the duel.'],['Awakened','Your first Rite each turn is 2 waves.']]});
+def('ch_lazar','dusk','champ','Lazar','the Last Guest',0,5,0,{goal:{k:'table',n:13,one:'guest',many:'guests',end:'The thirteenth guest sits down at the long table.'},about:'The fallen are his guests. Let your allies go, and win when the table is full.',tx:[['Victory','If your turn starts with 13 or more allies in your trash, you win the duel.'],['Passive','At the end of your turn, the top card of your deck goes to your trash. Awakened: the top 2 cards.']]});
+def('ch_ravik','storm','champ','Ravik','the Third Thunder',0,5,0,{about:'One more strike, always. The third attack of the turn puts him back on his feet.',tx:[['Passive','After your third attack each turn, your Sealbearer stands ready again.'],['Awakened','Your first ally to attack each turn stands ready again.']]});
+def('ch_marga','stone','champ','Marga','Keeper of the Gate',0,5,0,{goal:{k:'wall',n:6,one:'stone',many:'stones',end:'The sixth stone closes the gate.'},about:'Let them come. Every turn in which an attack fails adds a stone to her gate.',tx:[['Victory','The first attack your side holds each turn is 1 stone. At 6 stones you win the duel.'],['Awakened','Your Sealbearer has +2 power on the rival’s turn.']]});
 const DECKS={
   cinder:[['c_imp',2],['c_pup',2],['c_fox',4],['c_tort',2],['c_sprite',1],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
   grove:[['g_sprout',2],['g_mite',2],['g_guard',4],['g_seed',2],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
   tide:[['t_fry',2],['t_minnow',2],['t_gull',1],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
   dusk:[['d_shade',2],['d_moth',2],['d_wisp',2],['d_thief',3],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]],
   storm:[['s_wren',2],['s_swift',3],['s_kite',3],['s_owl',2],['s_hawk',3],['s_ram',2],['s_chanter',2],['s_griffin',3],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',2],['s_bolt',2],['s_updraft',1],['s_squall',1]],
-  stone:[['r_pebble',2],['r_mole',2],['r_shield',3],['r_goat',3],['r_smith',2],['r_golem',3],['r_bear',3],['r_miner',2],['r_ogre',2],['r_wurm',1],['r_titan',1],['r_wall',2],['r_crush',2],['r_forge',1],['r_mend',1]]
+  stone:[['r_pebble',2],['r_mole',2],['r_shield',3],['r_goat',3],['r_smith',2],['r_golem',3],['r_bear',3],['r_miner',2],['r_ogre',2],['r_wurm',1],['r_titan',1],['r_wall',2],['r_crush',2],['r_quake',2]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Champion.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your discard pile.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Sealbearer.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
 const ARMOR=1;
-const momentum=p=>p.flags.atk?(p.faction==='storm'&&awake(p)?2:1):0;
+const momentum=p=>p.flags.atk?(led(p,'ch_zeph')&&awake(p)?2:1):0;
 
 /* ===================== card art: anime character builder, drawn in code ===================== */
 const art=(()=>{
@@ -1108,6 +1149,12 @@ function chr(sp,cid){
 /* ---------- the cast ---------- */
 const CAST={
   // Cinder Vanguard
+  ch_ashka:{skin:'brown',hair:['#ff7a2e','#a52a12','#ffe08a'],back:'long',bangs:'wild',eyes:{c:'#ffd21f',style:'sharp',brow:'raised'},mouth:'grin',outfit:{t:'cloak',c:['#7f1d1d','#4a0f12','#ff9d2e','#ffd21f']},extra:['earring','marks'],markC:'#ffd21f',locks:1,fx:'ember',tilt:4,zoom:1.04,halo:1},
+  ch_rowan:{skin:'tan',hair:['#8a5a2e','#4e3218','#c9965c'],back:'short',bangs:'swept',eyes:{c:'#6fbf4a',style:'sharp',brow:'calm'},mouth:'flat',outfit:{t:'armor',c:['#4d6b35','#2e4420','#c9d98a','#222'],rivet:1},extra:['scar'],prop:'shield',propC:'#5d4426',propT:'#c9d98a',bulk:1.2,fx:'leaf',tilt:-3,zoom:1.04,halo:1},
+  ch_nereo:{skin:'fair',hair:['#dfe9f2','#9db4c8','#ffffff'],back:'short',bangs:'parted',eyes:{c:'#2aa7d8',style:'round',brow:'calm'},mouth:'flat',outfit:{t:'robe',c:['#184a72','#0d2c47','#7df9ff','#e8f6ff']},extra:['crescent'],prop:'orb',fx:'water',tilt:3,zoom:1.04,halo:1},
+  ch_lazar:{skin:'pale',hair:['#2a2238','#120d1c','#8b7aa8'],back:'short',bangs:'slick',eyes:{c:'#d8b4fe',style:'sharp',brow:'raised'},mouth:'smirk',outfit:{t:'coat',c:['#2b1a3d','#150c20','#c9a24a','#fff']},extra:['crown'],prop:'lantern',fx:'spark',tilt:4,zoom:1.04,halo:1},
+  ch_ravik:{skin:'brown',hair:['#f4f1e6','#b9b39c','#ffe14a'],back:'spiky',bangs:'spiky',eyes:{c:'#ffd21f',style:'sharp',brow:'angry',bw:4},mouth:'grin',outfit:{t:'tank',c:['#2c3550','#181e30','#ffd21f','#fff']},extra:['marks'],markC:'#ffe14a',bulk:1.2,prop:'hammer',fx:'spark',tilt:-4,zoom:1.04,halo:1},
+  ch_marga:{skin:'tan',hair:['#7d7468','#4c463d','#c9bfae'],back:'pony',bangs:'parted',tie:'#c9a24a',eyes:{c:'#b98a3a',style:'round',brow:'calm'},mouth:'flat',outfit:{t:'armor',c:['#6d6860','#45413b','#c9a24a','#222'],rivet:1},extra:['halfhelm'],helmC:'#8c867c',helmT:'#c9a24a',prop:'shield',propC:'#8c867c',propT:'#c9a24a',bulk:1.15,tilt:3,zoom:1.04,halo:1},
   ch_vael:{skin:'tan',hair:['#ff5a1f','#b3270e','#ffd84a'],back:'spiky',spikeR:72,bangs:'wild',eyes:{c:'#ffb020',style:'sharp',brow:'angry',bw:3},mouth:'grin',outfit:{t:'coat',c:['#26202e','#120d1c','#e11d48','#ffd21f']},extra:['headband','scar'],bandC:'#ffd21f',prop:'sword',fx:'flame',tilt:-4,zoom:1.04,halo:1},
   c_pup:{skin:'light',hair:['#ff9a3c','#c8611a','#ffe08a'],back:'spiky',spikes:7,bangs:'spiky',eyes:{c:'#ff7a1a',style:'round',brow:'raised'},mouth:'grin',blush:1,outfit:{t:'scarf',c:['#3d3550','#262038','#ffd21f','#fff']},extra:['goggles'],lensC:'#ffd84a',fx:'spark',tilt:5,zoom:.94,dy:8},
   c_fox:{skin:'light',hair:['#ff7a1a','#c2410c','#fff1c9'],back:'pony',bangs:'swept',tie:'#ffd21f',eyes:{c:'#f7b500',style:'round',brow:'angry'},mouth:'fang',outfit:{t:'scarf',c:['#7f1d1d','#581313','#ff4d2e','#fff']},extra:['foxears','whiskers'],fx:'ember',tilt:-6,flip:1},
@@ -1178,10 +1225,11 @@ const SYM={
   d_requiem:()=>star(0,0,76,30,10,'#fff','.5')+P('M-30 50 V-10 A30 30 0 0 1 30 -10 V50Z','#4a4458',3)+L('M0 -22 V22 M-14 -6 H14','#f0abfc',5)+E(0,52,40,7,'#1e1433',2.4),
   d_terror:()=>star(0,0,78,34,12,'#f0abfc','.5')+P('M-62 0 Q0 -58 62 0 Q0 58 -62 0Z','#1a1028',3)+C(0,0,25,'#e11d8f',2.4)+E(0,0,6,21,'#120b18')+C(-9,-10,5,'#fff')
 };
+const mono=cid=>`<circle r="46" fill="#f7efdc" stroke="#2b2118" stroke-width="4"/><circle r="39" fill="none" stroke="#2b2118" stroke-width="1.4"/><text y="20" text-anchor="middle" font-family="var(--title)" font-size="56" font-weight="700" fill="#2b2118">${CARDS[cid].name[0]}</text>`;
 function rite(cid,f){
-  const r=rng(cid),who=CAST[FACTIONS[f].champ],sk=SK[who.skin];
+  const r=rng(cid),who=CAST[FACTIONS[f].heads[0]]||CAST[FACTIONS[f].heads[1]],sk=SK[who.skin];
   let s=bg(f,r)+star(100,186,96,58,14,'#fff','.2');
-  s+=T('translate(100 190)',SYM[cid]());
+  s+=T('translate(100 190)',SYM[cid]?SYM[cid]():mono(cid));
   s+=`<clipPath id="cl-${cid}"><path d="M-4 28 L204 6 L204 82 L-4 104Z"/></clipPath><g clip-path="url(#cl-${cid})"><rect x="-4" width="208" height="110" fill="${sk[0]}"/>`
     +T('translate(100 60) rotate(-6) scale(2.2) translate(-100 -108)',N('M40 60 H160 V96 Q100 84 40 96Z',sk[1],'opacity=".8"')+eyes(who.eyes)+brows(who.eyes.brow,mix(who.hair[0],-.45),who.eyes.bw||2.6)+P('M56 60 H144 V86 L134 78 L128 92 L118 80 L110 94 L100 80 L92 94 L84 80 L74 92 L68 80 L56 88Z',who.hair[0],1.4)+(who.extra.includes('scar')?X.scar():''))
     +'</g>'+L('M-4 28 L204 6',OUT,6)+L('M-4 104 L204 82',OUT,6)+L('M-4 33 L204 11','#fff',1.6)+L('M-4 99 L204 77','#fff',1.6);
@@ -1198,7 +1246,7 @@ return fn;
 function draw(cid){
   if(cache[cid])return cache[cid];
   const c=CARDS[cid];
-  const inner=c.type==='rite'?rite(cid,c.faction):CAST[cid]?bg(c.faction,rng(cid+'bg'),CAST[cid].halo)+chr(CAST[cid],cid):bg(c.faction,rng(cid+'bg'));
+  const inner=c.type==='rite'?rite(cid,c.faction):CAST[cid]?bg(c.faction,rng(cid+'bg'),CAST[cid].halo)+chr(CAST[cid],cid):bg(c.faction,rng(cid+'bg'))+T('translate(100 130)',mono(cid));
   return cache[cid]=`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${inner}</svg>`;
 }
 })();
@@ -1225,27 +1273,36 @@ const tname=p=>(NET?p.id===NET.me:!G.pvp)?'Your turn':`${nm(p)}’s turn`;
 const S=(p,verb)=>nm(p)==='You'?`You ${verb}`:`${nm(p)} ${verb}s`;
 const poss=p=>nm(p)==='You'?'your':`${nm(p)}’s`;
 function log(t){G.log.push(t);if(G.log.length>80){G.log.shift();G.seen=G.seen.map(n=>Math.max(0,n-1));}}
-function mkPlayer(id,faction,isAI,list){
-  const deck=shuffle(list?list.slice():DECKS[faction].flatMap(([c,n])=>Array(n).fill(c)));
-  return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0,fl:0},flags:{}};
+function mkPlayer(id,key,isAI,list){
+  const faction=clanOf(key),deck=shuffle(list?list.slice():DECKS[key].flatMap(([c,n])=>Array(n).fill(c)));
+  return {id,isAI,faction,champ:{uid:'c'+id,cid:headOf(key),spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0,fl:0},flags:{}};
 }
+function addGoal(p,n,uid){
+  const g=goalOf(p);if(!g||G.over)return;
+  p.goal=(p.goal||0)+n;floatAt(uid||p.champ.uid,`${Math.min(g.n,p.goal)} of ${g.n} ${g.many}`,'brass');log(`${nm(p)==='You'?'You have':nm(p)+' has'} ${p.goal} of ${g.n} ${g.many}.`);
+  if(p.goal>=g.n)win(p.id,g.end);
+}
+const wave=p=>{if(goalOf(p)&&goalOf(p).k==='wave'){addGoal(p,awake(p)&&p.waved!==G.n?2:1);p.waved=G.n;}};
 function mkUnit(cid){return {uid:'u'+(G.uid++),cid,spent:false,imb:0,buffs:[],sick:true};}
 function pow(p,u){
   const c=card(u);let v=c.power;
   for(const b of u.buffs)v+=b.n;
   const mine=G.turn===p.id;
   if(mine)v+=u.imb;
-  if(u.isChamp&&(p.faction==='stone'||p.faction==='tide')&&awake(p))v+=1;
+  if(u.isChamp&&(led(p,'ch_brokk')||led(p,'ch_seren'))&&awake(p))v+=1;
+  if(u.isChamp&&!mine&&led(p,'ch_marga')&&awake(p))v+=2;
+  if(u.isChamp&&!mine)for(const x of p.field)if(!x.spent)v+=card(x).bulwark||0;
   if(!u.isChamp){
-    if(p.faction==='cinder'&&mine&&awake(p))v+=1;
+    if(led(p,'ch_vael')&&mine&&awake(p))v+=1;
     
     if(mine&&c.kw.includes('volt'))v+=Math.min(3,p.flags.atk||0);
     if(!mine&&c.kw.includes('armor'))v+=ARMOR;
+    if(mine&&c.flock)v+=Math.min(c.flock,p.field.length-1);
     if(c.kw.includes('grave')&&p.discard.reduce((n,x)=>n+(CARDS[x].type==='ally'?1:0),0)>=3)v+=1;
   }
-  return v;
+  return Math.max(0,v);
 }
-function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&p.faction==='tide'&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&p.faction==='stone'&&c.cost>=5)n--;return n;}
+function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&led(p,'ch_seren')&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&led(p,'ch_brokk')&&c.cost>=5)n--;if(c.type==='ally'&&n>1&&led(p,'ch_ashka')&&awake(p))n--;return n;}
 function drawN(p,n){let k=0;for(let i=0;i<n&&p.deck.length;i++){p.hand.push(p.deck.pop());k++;}return k;}
 function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u:p.champ};const u=p.field.find(x=>x.uid===uid);if(u)return{p,u};}return null;}
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
@@ -1273,7 +1330,8 @@ async function ambHeld(ap,dp,B){
   }
 }
 const canAmbush=(p,cid)=>CARDS[cid].kw.includes('ambush')&&p.field.length<MAXFIELD;
-const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&hasKw(u,'guard')&&!hasKw(B.att,'stalk');
+const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&(hasKw(u,'guard')||rootwall(u))&&!hasKw(B.att,'stalk');
+const rootwall=u=>G.players.some(p=>led(p,'ch_rowan')&&awake(p)&&p.field.includes(u));
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
 function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=ownImb(u);u.imb=0;u.ifl=0;}
 
@@ -1282,16 +1340,23 @@ async function defeated(p,u){
   const c=card(u),e=c.onDefeat;
   leaveField(p,u);log(`${c.name} is defeated.`);if(!FAST)KO.add(u.uid);
   if(e&&e.k==='rebirth'){p.hand.push(u.cid);log(`Last Breath: ${c.name} returns to ${poss(p)} hand.`);}
+  else if(e&&e.k==='sealself'&&p.seals.length<SEALS){p.seals.push(u.cid);log(`Last Breath: ${c.name} becomes a seal.`);floatAt(p.champ.uid,'+1 seal','good');}
   else p.discard.push(u.cid);
-  if(p.faction==='dusk'&&p.grief!==G.n){p.grief=G.n;if(drawN(p,1))log(`${S(p,'draw')} 1 card for the fallen.`);}
-  if(e&&e.k!=='rebirth'&&effUsable(p,e)){log(`Last Breath: ${c.name}.`);render();await resolve(p,e);}
+  if(led(p,'ch_vesper')&&p.grief!==G.n){p.grief=G.n;if(drawN(p,1))log(`${S(p,'draw')} 1 card for the fallen.`);}
+  if(e&&e.k!=='rebirth'&&e.k!=='sealself'&&effUsable(p,e)){log(`Last Breath: ${c.name}.`);render();await resolve(p,e);}
   render();
 }
 
 /* ===================== effects ===================== */
-function effCands(p,e){
+function effCands(p,e,me){
   const o=opp(p);
   switch(e.k){
+    case 'selfb':case 'sac':return p.field.filter(u=>u!==me);
+    case 'weaken':return o.field.slice();
+    case 'chain':return o.field.filter(u=>pow(o,u)<=e.max);
+    case 'pin':return o.field.filter(u=>u.spent&&!u.stun);
+    case 'ready':return p.field.filter(u=>u!==me&&u.spent&&card(u).cost<=e.max);
+    case 'again':return p.field.filter(u=>card(u).onPlay&&effUsable(p,card(u).onPlay,u));
     case 'defeat':return o.field.filter(u=>pow(o,u)<=e.max);
     case 'bounce':return o.field.filter(u=>card(u).cost<=e.max);
     case 'spend':return o.field.filter(u=>!u.spent&&card(u).cost<=e.max);
@@ -1299,14 +1364,23 @@ function effCands(p,e){
   }
   return [];
 }
-function effUsable(p,e){
+const firstAlly=(p,max)=>{for(let i=p.deck.length-1;i>=0;i--){const c=CARDS[p.deck[i]];if(c.type==='ally'&&c.cost<=max)return i;}return -1;};
+const bestFallen=(p,max)=>{let b=-1;p.discard.forEach((x,j)=>{const c=CARDS[x];if(c.type==='ally'&&c.cost<=max&&(b<0||c.cost>=CARDS[p.discard[b]].cost))b=j;});return b;};
+function effUsable(p,e,me){
+  if(e.k==='rally')return p.field.some(u=>u!==me);
+  if(e.k==='ripe')return aeTotal(p)>=e.at;
+  if(e.k==='sweep')return G.players.some(q=>q.field.some(u=>pow(q,u)<=e.max));
+  if(e.k==='plant')return p.field.length<MAXFIELD&&firstAlly(p,e.max)>=0;
+  if(e.k==='raise')return p.field.length<MAXFIELD&&bestFallen(p,e.max)>=0;
+  if(e.k==='mill')return p.deck.length>=e.n;
+  if(e.k==='spendall')return opp(p).field.some(u=>!u.spent&&card(u).cost<=e.max);
   if(e.k==='draw')return p.deck.length>0;
   if(e.k==='summon')return p.field.length<MAXFIELD;
   if(e.k==='heal')return p.seals.length<=e.max&&p.deck.length>0;
   if(e.k==='ramp')return aeTotal(p)<MAXAE;
   if(e.k==='recall')return p.discard.some(c=>CARDS[c].type==='ally');
   if(e.k==='hex')return opp(p).hand.length>0;
-  return effCands(p,e).length>0;
+  return effCands(p,e,me).length>0;
 }
 async function resolve(p,e,ctx={}){
   const o=opp(p);
@@ -1321,6 +1395,20 @@ async function resolve(p,e,ctx={}){
     case 'vsChamp':{if(ctx.B&&ctx.B.target.isChamp)ctx.B.bonusAtt+=e.n;break;}
     case 'recall':{for(let i=0;i<e.n;i++){let b=-1;p.discard.forEach((c,j)=>{if(CARDS[c].type==='ally'&&(b<0||CARDS[c].cost>=CARDS[p.discard[b]].cost))b=j;});if(b<0)break;const c=p.discard.splice(b,1)[0];p.hand.push(c);log(`${CARDS[c].name} returns from the discard pile to ${poss(p)} hand.`);floatAt(p.champ.uid,'Returned','good');}break;}
     case 'hex':{let k=0;for(let i=0;i<e.n&&o.hand.length;i++){const c=o.hand.splice(Math.floor(RNG()*o.hand.length),1)[0];o.discard.push(c);k++;log(`${S(o,'discard')} ${CARDS[c].name}.`);}if(k)floatAt(o.champ.uid,k>1?`Discard ${k}`:'Discard','bad');break;}
+    case 'rally':{const l=p.field.filter(u=>u!==ctx.u);for(const u of l){u.buffs.push({n:e.n,until:e.until});floatAt(u.uid,'+'+e.n,'good');}if(l.length)log(`${S(p,'rally')}: ${l.length} ${l.length>1?'allies get':'ally gets'} +${e.n} power.`.replace('rallys','rallies'));break;}
+    case 'ripe':{if(ctx.u&&aeTotal(p)>=e.at){ctx.u.buffs.push({n:e.n,until:'perm'});floatAt(ctx.u.uid,'+'+e.n,'good');log(`${card(ctx.u).name} gets +${e.n} power for good.`);}break;}
+    case 'sweep':{const l=[o,p].flatMap(q=>q.field.filter(u=>pow(q,u)<=e.max).map(u=>({q,u})));for(const {q,u} of l)floatAt(u.uid,'Burned','bad');if(l.length)await sleep(450);for(const {q,u} of l)if(q.field.includes(u))await defeated(q,u);break;}
+    case 'plant':{const i=firstAlly(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.deck.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');p.field.push(u);log(`${CARDS[cid].name} grows out of ${poss(p)} deck.`);render();floatAt(u.uid,'Enters play','good');await sleep(400);break;}
+    case 'raise':{const i=bestFallen(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.discard.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');p.field.push(u);log(`${CARDS[cid].name} returns to play.`);render();floatAt(u.uid,'Returns','good');await sleep(400);break;}
+    case 'mill':{const l=p.deck.splice(Math.max(0,p.deck.length-e.n));p.discard.push(...l);log(`${S(p,'put')} ${l.length} cards from the deck in the trash.`);await sleep(300);if(effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});break;}
+    case 'selfb':{const t=await choose(p,effCands(p,e,ctx.u),'Return one of your allies to your hand','selfb',true);if(t){floatAt(t.uid,'Returned','brass');await sleep(300);leaveField(p,t);p.hand.push(t.cid);log(`${card(t).name} returns to ${poss(p)} hand.`);if(drawN(p,1))log(`${S(p,'draw')} 1 card.`);}break;}
+    case 'sac':{const t=await choose(p,effCands(p,e,ctx.u),'Defeat one of your allies to draw 2 cards','sac',true);if(t){floatAt(t.uid,'Given up','bad');await sleep(300);await defeated(p,t);const k=drawN(p,e.n);if(k)log(`${S(p,'draw')} ${k} cards.`);}break;}
+    case 'weaken':{const t=await choose(p,effCands(p,e),`Choose a rival ally: -${e.n} power`,'enemy');if(t){t.buffs.push({n:-e.n,until:'perm'});floatAt(t.uid,'-'+e.n,'bad');log(`${card(t).name} gets -${e.n} power.`);render();await sleep(400);if(pow(o,t)<=0)await defeated(o,t);}break;}
+    case 'again':{const t=await choose(p,effCands(p,e),'Choose an ally: its On Play happens again','again');if(t){floatAt(t.uid,'Again','brass');log(`${card(t).name}’s On Play happens again.`);await sleep(300);await resolve(p,card(t).onPlay,{u:t});}break;}
+    case 'ready':{const t=await choose(p,effCands(p,e,ctx.u),'Choose a tilted ally to stand ready','ready');if(t){t.spent=false;floatAt(t.uid,'Ready','good');log(`${card(t).name} stands ready again.`);}break;}
+    case 'pin':{const t=await choose(p,effCands(p,e),'Choose a tilted rival ally to pin','enemy');if(t){t.stun=true;floatAt(t.uid,'Pinned','brass');log(`${card(t).name} is pinned: it will not ready next turn.`);}break;}
+    case 'chain':{const n=1+Math.min(2,p.flags.atk||0);for(let i=0;i<n;i++){const c=effCands(p,e);if(!c.length)break;const t=await choose(p,c,`Defeat a rival ally with ${e.max} or less power${n>1?` (${i+1} of ${n})`:''}`,'enemy');if(!t)break;floatAt(t.uid,'Defeated','bad');await sleep(320);await defeated(o,t);}break;}
+    case 'spendall':{const l=o.field.filter(u=>!u.spent&&card(u).cost<=e.max);for(const u of l){u.spent=true;floatAt(u.uid,'Tilted','brass');}if(l.length)log(`${l.length} of ${poss(o)} allies tilt.`);break;}
     case 'drawIfHand':{if(p.hand.length<=e.max&&drawN(p,1))log(`${S(p,'draw')} 1 card.`);break;}
   }
   render();
@@ -1342,7 +1430,11 @@ function pickUI(cands,prompt,optional){
 }
 const weakest=p=>p.field.reduce((a,b)=>(card(b).cost*10+card(b).power)<(card(a).cost*10+card(a).power)?b:a);
 function aiChoose(kind,cands,p){
-  const o=opp(p);
+  const o=opp(p),top=(l,f)=>l.length?l.reduce((a,b)=>f(b)>f(a)?b:a):null;
+  if(kind==='selfb')return top(cands.filter(u=>u.spent&&card(u).cost<=2&&(card(u).onPlay||card(u).kw.includes('ambush'))),u=>card(u).cost);
+  if(kind==='sac')return G.players[G.turn].deck.length<9?null:top(cands.filter(u=>card(u).cost<=1&&(u.spent||card(u).onDefeat)),u=>(card(u).onDefeat?5:0)-card(u).cost);
+  if(kind==='again')return top(cands,u=>card(u).cost);
+  if(kind==='ready')return top(cands,u=>pow(p,u));
   if(kind==='own'){const g=cands.filter(u=>!u.isChamp&&hasKw(u,'guard'));const pool=g.length?g:cands;return pool.reduce((a,b)=>pow(p,b)>pow(p,a)?b:a);}
   if(kind==='swap')return weakest(p);
   if(kind==='spend')return cands.reduce((a,b)=>pow(o,b)>pow(o,a)?b:a);
@@ -1374,7 +1466,7 @@ async function setup(){
 }
 async function startTurn(){
   const p=G.players[G.turn];G.n++;
-  const keep=p.faction==='grove'&&G.n>2&&p.ae.ready>0;
+  const keep=led(p,'ch_oma')&&G.n>2&&p.ae.ready>0;
   p.ae.ready-=fl(p);p.ae.fl=0;
   let back=ownImb(p.champ);p.champ.imb=0;p.champ.ifl=0;p.champ.spent=false;
   for(const u of p.field){back+=ownImb(u);u.imb=0;u.ifl=0;u.spent=!!u.stun;u.stun=false;u.sick=false;}
@@ -1382,21 +1474,24 @@ async function startTurn(){
   for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='ownerNext');
   p.flags={};
   for(const u of p.field)if(hasKw(u,'grow')&&(u.grown||0)<2){u.grown=(u.grown||0)+1;u.buffs.push({n:1,until:'perm'});log(`${card(u).name} grows: +1 power.`);}
-  let gain=1;if(p.faction==='grove'&&awake(p))gain++;
+  let gain=1;if(led(p,'ch_oma')&&awake(p))gain++;
   p.ae.ready+=Math.min(gain,MAXAE-aeTotal(p));
   if(keep){p.ae.ready++;p.ae.fl=1;log(`Floating aether: ${nm(p)==='You'?'you have':nm(p)+' has'} 1 extra aether this turn.`);}
   if(G.n>1){
     if(!p.deck.length){win(1-p.id,`${nm(p)==='You'?'Your deck is':nm(p)+'’s deck is'} empty.`);return;}
     drawN(p,1);
-    if(p.faction==='tide'&&awake(p))drawN(p,1);
-    if(p.faction==='dusk'&&awake(p)&&effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});
+    if(led(p,'ch_seren')&&awake(p))drawN(p,1);
+    if(led(p,'ch_vesper')&&awake(p)&&effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});
   }
+  if(goalOf(p)&&goalOf(p).k==='table'&&goalNow(p)>=goalOf(p).n){win(p.id,goalOf(p).end);render();return;}
   render();
   if(keep)floatAt(p.champ.uid,'+1 floating','good');
 }
 function endTurn(){
   for(const p of G.players)for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='turn');
   G.battle=null;
+  const p=G.players[G.turn];
+  if(led(p,'ch_lazar'))for(let i=awake(p)?2:1;i>0&&p.deck.length>1;i--){const c=p.deck.pop();p.discard.push(c);log(`${CARDS[c].name} goes to ${poss(p)} trash.`);}
 }
 async function runGame(resume){
   while(!G.over){
@@ -1585,16 +1680,19 @@ async function playCard(p,idx,ctx={}){
   pay(p,costOf(p,cid));p.hand.splice(idx,1);
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
-    const u=mkUnit(cid);u.sick=!c.kw.includes('dash');p.field.push(u);
+    const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=2&&led(p,'ch_ashka'));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;p.field.push(u);
     await showcase(p,cid,`${S(p,'play')}`);render();if(!FAST&&p.isAI)await sleep(380);
-    if(c.onPlay)await resolve(p,c.onPlay,ctx);
+    if(c.onPlay)await resolve(p,c.onPlay,{...ctx,u});
   }else{
-    p.flags.rite=true;
+    const first=!p.flags.rite;p.flags.rite=true;
     await showcase(p,cid,`${S(p,'play')}`);
     if(G.turn===p.id)for(const u of p.field)if(hasKw(u,'echo')){u.buffs.push({n:1,until:'turn'});floatAt(u.uid,'Echo +1','good');}
     render();
     await resolve(p,c.main,ctx);
     p.discard.push(cid);
+    if(G.over)return;
+    wave(p);if(G.over){render();return;}
+    if(first&&G.turn===p.id)for(const u of p.field.slice())if(card(u).onRite){floatAt(u.uid,'Ink','brass');await resolve(p,card(u).onRite,{u});}
   }
   render();
 }
@@ -1603,13 +1701,13 @@ async function battle(ap,att,target){
   const dp=opp(ap);
   att.spent=true;
   const mom=momentum(ap);ap.flags.atk=(ap.flags.atk||0)+1;
-  if(ap.faction==='storm'&&ap.flags.atk===3&&drawN(ap,1))log(`${S(ap,'draw')} 1 card on the third attack.`);
+  if(led(ap,'ch_zeph')&&ap.flags.atk===3&&drawN(ap,1))log(`${S(ap,'draw')} 1 card on the third attack.`);
   const B=G.battle={ap:ap.id,att,target,bonusAtt:mom,bonusDef:0};
-  if(ap.faction==='cinder'&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=1;}
+  if(led(ap,'ch_vael')&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=1;}
   const c=card(att);
   if(c.onAttack)await resolve(ap,c.onAttack,{B});
   if(!target.isChamp&&!dp.field.includes(target)){G.battle=null;render();return;}
-  log(`${poss(ap)[0].toUpperCase()+poss(ap).slice(1)} ${c.name} attacks ${target.isChamp?poss(dp)+' Champion':card(target).name} with ${atkP(B)} power${mom?` (Momentum +${mom})`:''}.`);
+  log(`${poss(ap)[0].toUpperCase()+poss(ap).slice(1)} ${c.name} attacks ${target.isChamp?poss(dp)+' Sealbearer':card(target).name} with ${atkP(B)} power${mom?` (Momentum +${mom})`:''}.`);
   render();if(mom)floatAt(att.uid,'Momentum +'+mom,'brass');await sleep(mom?750:550);
   const d=dp.isAI?aiDefend(dp,B):NET?await netDefend(dp,B):await humanDefend(dp,B);
   const covers=d.covers||[];
@@ -1618,25 +1716,34 @@ async function battle(ap,att,target){
   for(const i of d.cards.slice().sort((a,b)=>b-a)){
     const dc=CARDS[dp.hand[i]];
     pay(dp,dc.cost);B.bonusDef+=dc.counter.n;log(`${S(dp,'play')} ${dc.name}: +${dc.counter.n}.`);
-    dp.discard.push(dp.hand[i]);dp.hand.splice(i,1);
+    dp.discard.push(dp.hand[i]);dp.hand.splice(i,1);wave(dp);
   }
+  if(G.over){G.battle=null;render();return;}
   if(d.guard||d.cards.length||covers.length){render();for(const u of covers)floatAt(u.uid,'Cover +'+card(u).cover,'brass');if(B.bonusDef)floatAt(B.target.uid,'+'+B.bonusDef,'good');await sleep(650);}
   const A=atkP(B),Dv=pow(dp,B.target)+B.bonusDef,t=B.target;
   await lunge(att.uid,t.uid,A);
   if(A>=Dv){
     if(t.isChamp){
       const n=hasKw(att,'cleave')?2:1,sh=(B.amb||[]).find(x=>x.e.k==='shield'&&dp.field.includes(x.u));
-      if(sh){floatAt(sh.u.uid,'Takes the hit','brass');log(`${card(sh.u).name} takes the hit for ${poss(dp)} Champion.`);await sleep(400);await defeated(dp,sh.u);}
-      else if(!dp.seals.length){floatAt(t.uid,'Final blow','bad');await sleep(350);win(ap.id,`${poss(dp)[0].toUpperCase()+poss(dp).slice(1)} Champion is hit with no seals left.`);}
+      if(sh){floatAt(sh.u.uid,'Takes the hit','brass');log(`${card(sh.u).name} takes the hit for ${poss(dp)} Sealbearer.`);await sleep(400);await defeated(dp,sh.u);}
+      else if(!dp.seals.length){floatAt(t.uid,'Final blow','bad');await sleep(350);win(ap.id,`${poss(dp)[0].toUpperCase()+poss(dp).slice(1)} Sealbearer is hit with no seals left.`);}
       else for(let i=0;i<n&&dp.seals.length;i++){
         floatAt(t.uid,dp.seals.length===1?'Last seal':'Seal broken','bad');
         await breakSeal(dp);
       }
     }else{floatAt(t.uid,`${A} beats ${Dv}`,'bad');await sleep(300);await defeated(dp,t);
+      if(card(t).venom&&!att.isChamp&&ap.field.includes(att)){floatAt(att.uid,'Venom','bad');log(`Venom: ${c.name} falls too.`);await sleep(400);await defeated(ap,att);}
+      if(c.onKill&&ap.field.includes(att)){log(`Spoils: ${c.name}.`);await resolve(ap,c.onKill,{u:att});}
       if(hasKw(att,'blaze')&&ap.field.includes(att)&&att.blazed!==G.n){att.blazed=G.n;att.spent=false;log(`Blaze: ${c.name} stands ready again.`);render();floatAt(att.uid,'Blaze','brass');await sleep(350);}}
   }else{
     sfx.block();floatAt(t.uid,`${Dv} holds ${A}`,'good');log(`The attack is held: ${A} against ${Dv}.`);
+    if(goalOf(dp)&&goalOf(dp).k==='wall'&&dp.walled!==G.n){dp.walled=G.n;addGoal(dp,1,t.uid);if(G.over){G.battle=null;render();return;}}
     await ambHeld(ap,dp,B);
+    if(!t.isChamp&&card(t).thorn&&!att.isChamp&&dp.field.includes(t)&&ap.field.includes(att)){floatAt(att.uid,'Thorns','bad');log(`Thorns: ${c.name} is defeated.`);await sleep(400);await defeated(ap,att);}
+  }
+  if(!G.over){
+    if(led(ap,'ch_ravik')&&ap.flags.atk===3&&ap.champ.spent){ap.champ.spent=false;log(`${card(ap.champ).name} stands ready again.`);render();floatAt(ap.champ.uid,'Ready','brass');}
+    if(led(ap,'ch_ravik')&&awake(ap)&&!att.isChamp&&!ap.flags.again){ap.flags.again=true;if(ap.field.includes(att)){att.spent=false;log(`${c.name} stands ready again.`);render();floatAt(att.uid,'Ready','brass');}}
   }
   G.battle=null;render();await sleep(500);
 }
@@ -1644,29 +1751,31 @@ async function breakSeal(dp){
   const cid=dp.seals.pop(),c=CARDS[cid];
   log(`${nm(dp)==='You'?'One of your seals breaks':'One of '+nm(dp)+'’s seals breaks'}.`);
   if(aeTotal(dp)<MAXAE){dp.ae.spent++;log(`It turns into 1 aether for ${nm(dp)==='You'?'you':nm(dp)}.`);}
+  for(const u of dp.field){const n=card(u).onSeal;if(n){u.buffs.push({n,until:'perm'});u.spent=false;floatAt(u.uid,'+'+n,'good');log(`Landslide: ${card(u).name} gets +${n} power and stands ready.`);}}
   render();await sleep(450);
   dp.hand.push(cid);sfx.draw();
   log(nm(dp)==='You'?`You draw it: ${c.name}.`:`${nm(dp)} draws it.`);
   render();await sleep(350);
-  if(!dp.isAI&&dp.id===0)await coach('sealbroke','[data-a="hand0"]','A seal broke','You draw the card that was your seal, and it also turns into 1 aether for you: the harder you are hit, the more you can play. At 2 seals your Champion awakens. With no seals left, the next hit on your Champion ends the duel.');
+  if(!dp.isAI&&dp.id===0)await coach('sealbroke','[data-a="hand0"]','A seal broke','You draw the card that was your seal, and it also turns into 1 aether for you: the harder you are hit, the more you can play. At 2 seals your Sealbearer awakens. With no seals left, the next hit on your Sealbearer ends the duel.');
   render();
 }
 
 /* ===================== computer player ===================== */
-const aiSaves=p=>p.faction==='grove'&&!fl(p)&&p.hand.some(c=>CARDS[c].type==='ally'&&CARDS[c].cost===aeTotal(p)+2)?1:0;
+const aiSaves=p=>led(p,'ch_oma')&&!fl(p)&&p.hand.some(c=>CARDS[c].type==='ally'&&CARDS[c].cost===aeTotal(p)+2)?1:0;
 function aiPickPlay(p){
   let best=null;
   const reserve=aiSaves(p)||(p.hand.some(c=>CARDS[c].counter)&&aeTotal(p)>=5)?1:0;
   p.hand.forEach((cid,idx)=>{
     const c=CARDS[cid],cost=costOf(p,cid);
     if(cost>p.ae.ready)return;
+    if(c.late&&!p.flags.late)return;
     if(c.kw.includes('ambush')&&p.hand.length<7)return;
     if(cost>p.ae.ready-reserve&&c.cost<5)return;
     let s=0;
     if(c.type==='ally'){
       const full=p.field.length>=MAXFIELD,wc=full?card(weakest(p)).cost:0;
       if(full&&c.cost<wc+3)return;
-      s=(c.cost-wc)*2+1;if(c.onPlay&&effUsable(p,c.onPlay))s+=2;if(c.kw.includes('dash')&&G.n>1)s+=1.5;
+      s=(c.cost-wc)*2+1;if(c.onPlay&&effUsable(p,c.onPlay))s+=2;if(c.slow&&G.n>16)s-=2;if(c.kw.includes('dash')&&G.n>1)s+=1.5;
     }else if(c.main){
       const e=c.main;
       if(e.k==='defeat'||e.k==='bounce'){const t=effCands(p,e);if(!t.length)return;const m=Math.max(...t.map(u=>card(u).cost));if(e.k==='bounce'&&m<3)return;s=m*2+(e.k==='defeat'?2:0);}
@@ -1675,26 +1784,33 @@ function aiPickPlay(p){
       else if(e.k==='buff'){if(e.until==='turn'||!p.field.length)return;s=2.5;}
       else if(e.k==='heal'){if(!effUsable(p,e))return;s=6;}
       else if(e.k==='recall'){const a=p.discard.filter(x=>CARDS[x].type==='ally');if(!a.length||Math.max(...a.map(x=>CARDS[x].cost))<3)return;s=3.5;}
+      else if(e.k==='sweep'){const w=q=>q.field.reduce((n,u)=>n+(pow(q,u)<=e.max?card(u).cost+1:0),0),v=w(opp(p))-w(p);if(v<4)return;s=v*1.6;}
+      else if(e.k==='plant'||e.k==='raise'){if(!effUsable(p,e)||p.deck.length<5)return;s=5;}
+      else if(e.k==='mill'){if(p.deck.length<(led(p,'ch_lazar')?9:15))return;s=p.hand.length<5?4:2;}
+      else if(e.k==='again'){const t=effCands(p,e);if(!t.length||Math.max(...t.map(u=>card(u).cost))<3)return;s=4.5;}
+      else if(e.k==='chain'){const t=effCands(p,e).map(u=>card(u).cost).sort((a,b)=>b-a).slice(0,1+Math.min(2,p.flags.atk||0));const v=t.reduce((a,b)=>a+b+1,0);if(v<3)return;s=v*1.8;}
+      else if(e.k==='spendall'){const t=opp(p).field.filter(u=>!u.spent&&card(u).cost<=e.max);if(t.length<2||![p.champ,...p.field].some(u=>canAttack(p,u)))return;s=2+t.length*2;}
       else if(e.k==='hex'){if(opp(p).hand.length<Math.min(2,e.n))return;s=3.5;}
       else return;
     }else return;
+    if(c.type==='rite'&&goalOf(p)&&goalOf(p).k==='wave')s+=5;
     if(!best||s>best.s)best={idx,s};
   });
   return best;
 }
 function aiBestAttack(p){
   const o=opp(p);let best=null;
-  const drums=p.hand.indexOf('c_drums');
+  const drums=p.hand.indexOf('c_drums'),hold=p.hand.reduce((m,x)=>CARDS[x].late&&!p.flags.late&&costOf(p,x)<=p.ae.ready?Math.max(m,costOf(p,x)):m,0);
   for(const a of [p.champ,...p.field]){
     if(!canAttack(p,a))continue;
     if(!a.isChamp&&hasKw(a,'guard')&&o.seals.length>2&&o.field.some(u=>!u.spent))continue;
     const c=card(a);
     for(const t of [o.champ,...o.field.filter(u=>u.spent)]){
       let base=pow(p,a);
-      if(p.faction==='cinder'&&!a.isChamp&&!p.flags.first)base+=1;
+      if(led(p,'ch_vael')&&!a.isChamp&&!p.flags.first)base+=1;
       base+=momentum(p);
       if(c.onAttack&&c.onAttack.k==='vsChamp'&&t.isChamp)base+=c.onAttack.n;
-      let need=Math.max(0,pow(o,t)-base),ae=p.ae.ready-(p.ae.ready&&o.seals.length?aiSaves(p):0),useDrums=false;
+      let need=Math.max(0,pow(o,t)-base),ae=Math.max(0,p.ae.ready-(o.seals.length||!t.isChamp?hold:0)-(p.ae.ready&&o.seals.length?aiSaves(p):0)),useDrums=false;
       if(need>=2&&drums>=0&&ae>=1){useDrums=true;ae-=1;need=Math.max(0,need-3);}
       if(need>ae||need>3)continue;
       const lethalHit=t.isChamp&&!o.seals.length;
@@ -1703,6 +1819,8 @@ function aiBestAttack(p){
       if(t.isChamp){const seals=o.seals.length;s=4+(SEALS-seals)*1.5+(seals?0:50)+(hasKw(a,'cleave')&&seals>1?2:0)-need*1.1-(useDrums?1.5:0);}
       else s=card(t).cost*2.2+1+(card(t).cover||0)*.6-need*1.1-(useDrums?1.5:0);
       if(!a.isChamp)s-=.3;
+      if(!a.isChamp&&card(t).venom)s-=c.cost*1.6;
+      if(goalOf(o)&&goalOf(o).k==='wall'&&!lethalHit&&base+need+(useDrums?3:0)<pow(o,t)+coverMax(o,t))s-=4;
       if(!best||s>best.s)best={a,t,need,useDrums,s};
     }
   }
@@ -1711,6 +1829,8 @@ function aiBestAttack(p){
 }
 async function aiTurn(p){
   UI.mode='wait';render();banner(`${nm(p)}’s turn`,'',900);await sleep(750);
+  for(let r=0;r<2&&!G.over;r++){
+  if(r){if(!p.hand.some(x=>CARDS[x].late))break;p.flags.late=true;}
   for(let i=0;i<20&&!G.over;i++){const m=aiPickPlay(p);if(!m)break;await playCard(p,m.idx);await sleep(350);}
   for(let i=0;i<12&&!G.over;i++){
     const m=aiBestAttack(p);if(!m)break;
@@ -1718,6 +1838,7 @@ async function aiTurn(p){
     const n=Math.min(m.need,p.ae.ready);
     if(n>0){infuse(p,m.a,n);log(`${S(p,'infuse')} ${card(m.a).name} with ${n} aether.`);if(!FAST){render();floatAt(m.a.uid,'+'+n,'brass');await sleep(450);}}
     await battle(p,m.a,m.t);
+  }
   }
   await sleep(300);
 }
@@ -1774,7 +1895,8 @@ function humanTurn(p){
     await ensureView(p);
     if(!FAST){sfx.ready();await banner(tname(p),'',900);}
     UI.mode='idle';save();render();
-    if(G.n>1&&[p.champ,...p.field].some(u=>canAttack(p,u)))coach('attack',`[data-ref="u:${p.champ.uid}"]`,'Attack',`Tap ${card(p.champ).name} or a ready ally, then press Attack. Hit the rival Champion to break a seal, or hit a tilted rival ally (ready, upright allies cannot be attacked). Equal or higher power wins. Careful: attacking tilts your card, so the rival can attack it on their turn. The rival can also tilt ready allies to cover the target.`);
+    {const r=opp(p),g=goalOf(r);if(g)coach('goal',`[data-ref="u:${r.champ.uid}"] .goal`,'Another way to win',`${card(r.champ).name} can win without breaking your seals. ${card(r.champ).tx[0][1]} The ring shows the count.`);}
+    if(G.n>1&&[p.champ,...p.field].some(u=>canAttack(p,u)))coach('attack',`[data-ref="u:${p.champ.uid}"]`,'Attack',`Tap ${card(p.champ).name} or a ready ally, then press Attack. Hit the rival Sealbearer to break a seal, or hit a tilted rival ally (ready, upright allies cannot be attacked). Equal or higher power wins. Careful: attacking tilts your card, so the rival can attack it on their turn. The rival can also tilt ready allies to cover the target.`);
     await new Promise(r=>UI.endTurn=r);
     UI.mode='wait';UI.endTurn=null;closeInsp();
   })();
@@ -1868,11 +1990,11 @@ function onAct(act_,el){
     case 'imbue':{const f=findUnit(UI.insp.slice(2));if(NET){if(UI.mode==='idle'&&UI.netAct&&f&&f.p===me&&me.ae.ready>0)UI.netAct({a:'imbue',u:f.u.uid});break;}if(UI.mode==='idle'&&!UI.busy&&f&&f.p===me&&me.ae.ready>0){infuse(me,f.u,1);sfx.card();log(`You infuse ${card(f.u).name} with 1 aether.`);save();render();renderInsp();}break;}
     case 'attack':{const f=findUnit(UI.insp.slice(2));if(!f)break;
       if(NET){if(UI.mode!=='idle'||!UI.netAct||!canAttack(me,f.u))break;(async()=>{
-        UI.atk={A:pow(me,f.u)+momentum(me)+(me.faction==='cinder'&&!f.u.isChamp&&!me.flags.first?1:0)};
+        UI.atk={A:pow(me,f.u)+momentum(me)+(led(me,'ch_vael')&&!f.u.isChamp&&!me.flags.first?1:0)};
         const o=opp(me),t=await pickUI([o.champ,...o.field.filter(u=>u.spent)],`Choose what ${card(f.u).name} attacks`,true);
         UI.atk=null;if(t&&UI.netAct)UI.netAct({a:'attack',u:f.u.uid,t:t.uid});else render();})();break;}
       act(async()=>{
-      UI.atk={A:pow(me,f.u)+momentum(me)+(me.faction==='cinder'&&!f.u.isChamp&&!me.flags.first?1:0)};
+      UI.atk={A:pow(me,f.u)+momentum(me)+(led(me,'ch_vael')&&!f.u.isChamp&&!me.flags.first?1:0)};
       const o=opp(me),t=await choose(me,[o.champ,...o.field.filter(u=>u.spent)],`Choose what ${card(f.u).name} attacks`,'atk',true);
       UI.atk=null;
       if(t)await battle(me,f.u,t);});break;}
@@ -1897,9 +2019,9 @@ function onAct(act_,el){
     case 'oadd':{const i=sheetEl.querySelector('[data-in="oadd"]'),n=i?i.value.trim():'';if(n){ON.err='';if(onSend({t:'add',name:n}))i.value='';else ON.err='Not connected yet. Try again in a moment.';onRefresh();}break;}
     case 'oyes':onSend({t:'answer',name:el.dataset.v,yes:true});break;
     case 'ono':onSend({t:'answer',name:el.dataset.v,yes:false});break;
-    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ocancel':onSend({t:'cancel'});ON.wait=null;onRefresh();break;
-    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ounqueue':onSend({t:'unqueue'});ON.queue=false;onRefresh();break;
     case 'orm':ON.rm=el.dataset.v||null;onRefresh();break;
     case 'ormyes':onSend({t:'unfriend',name:el.dataset.v});ON.rm=null;break;
@@ -1907,15 +2029,16 @@ function onAct(act_,el){
     case 'oout':onSend({t:'logout'});onSignedOut('');break;
     case 'odel':{const i=sheetEl.querySelector('[data-in="odelpass"]');ON.err='';if(!i||!i.value)ON.err='Type your password to confirm.';else if(!onSend({t:'delete',pass:i.value}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;}
     case 'ohere':ON.held=false;onConnect();onRefresh();break;
-    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()});ON.invite=null;onInviteDraw();}break;
+    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()});ON.invite=null;onInviteDraw();}break;
     case 'ino':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false});ON.invite=null;onInviteDraw();}break;
     case 'quit':closeSheet();if(NET){netLeave();break;}clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
-    case 'pick':T.sel=el.dataset.v;renderTitle();break;
+    case 'pick':if(T.sel===el.dataset.v)PREF.head={...PREF.head,[T.sel]:PREF.head&&PREF.head[T.sel]?0:1};T.sel=el.dataset.v;storeDecks();renderTitle();break;
+    case 'head':PREF.head={...PREF.head,[T.sel]:+el.dataset.v};storeDecks();renderTitle();break;
     case 'start':titleNext();break;
     case 'camp':openCamp();break;
     case 'continue':resumeSaved();break;
-    case 'usedeck':PREF[T.sel]=el.dataset.v||null;storeDecks();renderTitle();break;
+    case 'usedeck':PREF[selKey()]=el.dataset.v||null;storeDecks();renderTitle();break;
     case 'decks':ED.del=null;openDecks();break;
     case 'newdeck':newDeck(el.dataset.v);break;
     case 'editdeck':editDeck(el.dataset.v);break;
@@ -1931,7 +2054,7 @@ function onAct(act_,el){
       if(act_==='dminus'){if(k>1)t[c]=k-1;else delete t[c];}
       else if((d.cards[c]||0)+(d.side[c]||0)<Math.min(MAXCOPY,COLL.own[c]||0)&&(sd?sideCount(d)<SIDESIZE:deckCount(d)<DECKSIZE&&(CARDS[c].faction===d.faction||deckGuests(d)<MAXGUEST)))t[c]=k+1;
       renderEditor(true);break;}
-    case 'savedeck':{const d=ED.deck;if(!d)break;d.name=(d.name||'').trim().slice(0,24)||'My deck';const i=MYDECKS.findIndex(x=>x.id===d.id);if(i>=0)MYDECKS[i]=d;else MYDECKS.push(d);if(deckOK(d))PREF[d.faction]=d.id;storeDecks();ED.del=null;openDecks();if(!titleEl.hidden)renderTitle();break;}
+    case 'savedeck':{const d=ED.deck;if(!d)break;d.name=(d.name||'').trim().slice(0,24)||'My deck';const i=MYDECKS.findIndex(x=>x.id===d.id);if(i>=0)MYDECKS[i]=d;else MYDECKS.push(d);if(deckOK(d))PREF[keyD(d)]=d.id;storeDecks();ED.del=null;openDecks();if(!titleEl.hidden)renderTitle();break;}
   }
 }
 
@@ -1955,7 +2078,7 @@ function cardHTML(cid,o={}){
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('');
   if(tags)h+=`<div class="tags">${tags}</div>`;
-  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Champion':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div><div class="tx n${Math.min(5,(rulesHTML(c).match(/<div/g)||[]).length)}">${rulesHTML(c)}</div>`;
+  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Sealbearer':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div><div class="tx n${Math.min(5,(rulesHTML(c).match(/<div/g)||[]).length)}">${rulesHTML(c)}</div>`;
   if(c.type==='rite')h+=`<div class="rt">${c.counter?'Counter':'Rite'}</div>`;
   else{const p=o.power!=null?o.power:c.power;h+=`<div class="pw${p>c.power?' up':p<c.power?' down':''}">${p}</div>`;}
   if(c.cover)h+=`<div class="df">+${c.cover}</div>`;
@@ -1974,6 +2097,7 @@ function unitHTML(p,u){
   if(UI.mode==='defend'){const d=UI.def,dp=G.players[d.dp];if(d.guard===u){cls.push('picked');role='Block';}else if(d.covers.includes(u)){cls.push('picked');role='Cover +'+card(u).cover;}else if(p===dp&&(canGuard(u,d.B)||canCover(u,d.B)))cls.push('cand');}
   if(G.battle){if(G.battle.att===u)cls.push('atk');if(G.battle.target===u)cls.push('tgt');}
   let extra=u.imb?`<div class="imb">+${u.imb}</div>`:'';
+  if(u.isChamp&&goalOf(p)){const g=goalOf(p),n=Math.min(g.n,goalNow(p));extra+=`<div class="goal${g.n-n<=2?' near':''}" style="--g:${n/g.n}" aria-label="${n} of ${g.n} ${g.many}"><b>${n}</b><small>/${g.n}</small></div>`;}
   if(role)extra+=`<div class="zz">${role}</div>`;
   else if(!u.isChamp&&u.sick&&!u.spent)extra+='<div class="zz">new</div>';
   return cardHTML(u.cid,{ref:'u:'+u.uid,k:`u${p.id}:${u.uid}`,power:pow(p,u),cls:cls.join(' '),extra});
@@ -1992,7 +2116,7 @@ function midHTML(me){
   if(UI.mode==='target'){m1=UI.prompt;m2=UI.atk?`Your attack: <b>${UI.atk.A}</b>.${coverMax(opp(G.players[G.view]),null)?` The rival can add up to <b>+${coverMax(opp(G.players[G.view]),null)}</b> with Cover.`:''} Tap a glowing card.`:'Tap a glowing card.';btn=UI.optional?`<button class="btn ghost" data-act="skip">${UI.prompt.includes('Choose what')?'Cancel':'Skip'}</button>`:'';}
   else if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A;
-    m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Champion':'your '+card(c.t).name}`;
+    m1=`${card(UI.def.B.att).name} attacks ${c.t.isChamp?'your Sealbearer':'your '+card(c.t).name}`;
     m2=`Attack <b>${c.A}</b> against <b>${c.base}${c.bonus?' +'+c.bonus:''}</b>. ${safe?'<span class="ok">Held.</span>':'<span class="no">It lands.</span>'} ${hasKw(UI.def.B.att,'stalk')?'A Stalker: Guardians cannot block it. Tap ready allies to cover.':'Tap ready allies to cover or block.'}`;
     btn=`<button class="btn" data-act="confirm">${UI.def.guard||UI.def.picks.length||UI.def.covers.length?'Defend':'Take it'}</button>`;
   }else if(cur===me&&UI.mode==='idle'){m1=`${tname(me)}`;btn=`<button class="btn" data-act="end"${UI.busy?' disabled':''}>End turn</button>`;if(G.n===1)m2='No attacks on the very first turn. '+m2;else if(momentum(me))m2=`<b>Momentum:</b> your next attack has +${momentum(me)}. `+m2;}
@@ -2154,24 +2278,25 @@ function openMenu(){
 }
 function openRules(){
   openSheet(`<h2>How to play</h2><ul>
-<li><b>Goal.</b> Break the ${SEALS} seals guarding the rival Champion, then hit the Champion once more. A hit on a Champion with no seals left wins the duel.</li>
+<li><b>Goal.</b> Break the ${SEALS} seals guarding the rival Sealbearer, then hit the Sealbearer once more. A hit on a Sealbearer with no seals left wins the duel.</li>
+<li><b>Sealbearers.</b> The leader of a clan, who carries its seals. Each clan has two, each with a starter deck: choose on the title screen. Three of them can also win another way: Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The ring on their card shows how far they are.</li>
 <li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
 <li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
 <li><b>Field.</b> You can have ${MAXFIELD} allies. With a full field you can still play an ally: choose one of yours to discard first. It goes to your trash and its effects do not happen.</li>
 <li><b>Aether.</b> Pay it to play allies and rites. You can also infuse: tap one of your cards that can attack and press Infuse to put 1 aether on it for +1 power until your turn ends; that aether comes back at your next turn. Spent aether comes back at the start of your turn. Aether you did not spend is wasted, except for Oma: 1 of it floats, so she has 1 extra aether that turn (the green gem).</li>
-<li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
+<li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Sealbearer or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
 <li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>
-<li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, pay for a Counter rite, or play an Ambush ally from your hand: it costs 0, arrives ready to cover or block, and each crew’s has its own trick (burn, pin or return the attacker, make the rival discard, grow, or take the hit). A tilted ally cannot cover or block until your next turn, and the rival can attack it.</li>
-<li><b>Seals.</b> When a seal breaks, its owner draws that card and gains 1 aether, so the player who is losing seals has more to play. Breaking the last seal does not end the duel: the next hit on that Champion does.</li>
-<li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
+<li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, pay for a Counter rite, or play an Ambush ally from your hand: it costs 0, arrives ready to cover or block, and each clan’s has its own trick (burn, pin or return the attacker, make the rival discard, grow, or take the hit). A tilted ally cannot cover or block until your next turn, and the rival can attack it.</li>
+<li><b>Seals.</b> When a seal breaks, its owner draws that card and gains 1 aether, so the player who is losing seals has more to play. Breaking the last seal does not end the duel: the next hit on that Sealbearer does.</li>
+<li><b>Awakened.</b> At 2 seals or fewer, a Sealbearer’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
 <li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('ambush').replace('<svg','<svg width="14" height="14"')} Ambush (costs 0, can be played while the rival attacks), ${icon('volt').replace('<svg','<svg width="14" height="14"')} Volt, ${icon('armor').replace('<svg','<svg width="14" height="14"')} Armored.</li>
 <li><b>Best of 3.</b> Choose it on the title screen for any duel outside the campaign: the first to win two games wins the match. Between games you can trade cards of your deck for cards of your side deck, one for one, so the deck keeps ${DECKSIZE} cards. Whoever lost the last game goes first in the next. Your deck goes back to its first list when the match ends.</li>
-<li><b>Campaign.</b> Beat each crew three times in order. Every win gives boosters and cards, and two more crews join you as you level up: Storm Aerie at level 3 and Stone Hold at level 5.</li>
+<li><b>Campaign.</b> Beat each clan three times in order. Every win gives boosters and cards, and two more clans join you as you level up: Storm Aerie at level 3 and Stone Hold at level 5.</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
-<li><b>Crew skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
+<li><b>Clan skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
 <li><b>Collection.</b> You begin with the four starter decks and 3 boosters. Duels against the computer give experience, each new level gives a booster of 5 cards, and some cards come with alternate art. Title screen > Collection.</li>
-<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews, plus a side deck of up to ${SIDESIZE} cards for a best of 3. Copies in the deck and in the side deck count together. Your Champion's abilities stay with the crew you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
+<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other clans, plus a side deck of up to ${SIDESIZE} cards for a best of 3. Copies in the deck and in the side deck count together. Your Sealbearer's abilities stay with the clan you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
 }
 function openTrash(pid){
   const p=G&&G.players[pid];if(!p)return;const list=p.discard.slice().reverse(),who=nm(p);
@@ -2185,7 +2310,7 @@ async function gameOver(){
   await sleep(700);
   music.duck(true);if(G.pvp&&!NET||won)music.sting('win',sfx.win);else music.sting('lose',sfx.lose);
   let xp='';
-  if(!G.pvp||NET){const g=(won?60:30)*(G.ser?2:1),up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New crew: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
+  if(!G.pvp||NET){const g=(won?60:30)*(G.ser?2:1),up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New clan: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
   let camp='';const wasCamp=G.camp!=null;
   if(wasCamp&&G.winner===0&&G.camp===CAMP.n)camp=`<p class="campwin">${campReward(G.camp)}</p>`;
   else if(wasCamp&&G.winner!==0)camp='<p class="campwin">The campaign stage is still open: try again.</p>';
@@ -2200,10 +2325,10 @@ const CLOCK=(()=>{let k=1;try{const s=+new URLSearchParams(location.search).get(
 const ON={off:0,v2:false,queue:false,token:null,name:'',ws:null,up:false,me:null,friends:[],wait:null,invite:null,retry:0,timer:null,err:'',busy:false,held:false,view:'',rm:null,pending:null,done:{}};
 try{const s=JSON.parse(localStorage.getItem('sealfall.online.v1')||'null');if(s&&s.token){ON.token=s.token;ON.name=s.name||'';}}catch(e){}
 const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSON.stringify({token:ON.token,name:ON.name}));else localStorage.removeItem('sealfall.online.v1');}catch(e){}};
-const onDeck=()=>{const d=chosenDeck(T.sel);return d?deckList(d):null;};
-const onSide=()=>{const d=chosenDeck(T.sel);return d?sideList(d):null;};
+const onDeck=()=>{const d=chosenDeck(selKey());return d?deckList(d):null;};
+const onSide=()=>{const d=chosenDeck(selKey());return d?sideList(d):null;};
 const onBo=()=>PREF.bo===3&&ON.sv>=3?3:1;
-const onDeckOK=(f,l)=>{if(!FACTIONS[f])return false;if(l==null)return true;if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};let guests=0;for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ')return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;if(CARDS[c].faction!==f)guests++;}return guests<=MAXGUEST;};
+const onDeckOK=(f,l)=>{if(!isKey(f))return false;if(l==null)return true;f=clanOf(f);if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};let guests=0;for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ')return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;if(CARDS[c].faction!==f)guests++;}return guests<=MAXGUEST;};
 function onSend(o){if(ON.ws&&ON.ws.readyState===1&&ON.up){ON.ws.send(JSON.stringify(o));return true;}return false;}
 function onConnect(){
   if(!ON.token||ON.ws||ON.held)return;
@@ -2306,7 +2431,7 @@ function openOnline(keep){
   }else if(ON.view==='del'){
     h+=`<p>This removes the account <b>${esc(ON.name)}</b>, its friends and its record for good. Your cards stay on this device.</p><input class="dname" type="password" data-in="odelpass" maxlength="72" autocomplete="current-password" placeholder="Password" aria-label="Password">${err}<div class="two"><button class="btn" data-act="odel">Delete for good</button><button class="btn ghost" data-act="oview" data-v="">Keep it</button></div>`;
   }else{
-    const me=ON.me||{wins:0,losses:0},fr=ON.friends,crew=FACTIONS[T.sel].name,dk=chosenDeck(T.sel);
+    const me=ON.me||{wins:0,losses:0},fr=ON.friends,crew=FACTIONS[T.sel].name,dk=chosenDeck(selKey());
     h+=`<p class="onme"><b>${esc(ON.name)}</b> · ${me.wins} won · ${me.losses} lost${ON.held?'':ON.up?'':' · connecting…'}</p>`;
     if(ON.held)h+=`<p>This account is open on another device.</p><button class="btn" data-act="ohere">Use it here</button>`;
     else{
@@ -2337,7 +2462,7 @@ const invEl=document.createElement('div');invEl.id='invite';invEl.hidden=true;ap
 function onInviteDraw(){
   const v=ON.invite;
   if(!v){invEl.hidden=true;invEl.innerHTML='';return;}
-  const dk=chosenDeck(T.sel);
+  const dk=chosenDeck(selKey());
   invEl.innerHTML=`<div class="invcard" role="alertdialog" aria-label="Challenge"><p class="invwho"><b>${esc(v.from)}</b> challenges you${v.bo===3?' to a best of 3':''}</p><p class="onnote">You play <b>${FACTIONS[T.sel].name}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}.</p><div class="two"><button class="btn" data-act="iyes">Accept</button><button class="btn ghost" data-act="ino">Not now</button></div></div>`;
   invEl.hidden=false;
 }
@@ -2562,23 +2687,35 @@ async function askLevel(){
   const r=await modal(`<div class="sheet"><h2>First duel?</h2><p>Say how much I should explain. You can change it later in How to play.</p><div class="col"><button class="btn" data-m="new">Teach me as I play</button><button class="btn ghost" data-m="fast">I know card games</button><button class="btn ghost" data-m="skip">No help</button></div></div>`);
   GUIDE.level=r;GUIDE.seen={};storeGuide();
   if(r==='fast')await modal(`<div class="sheet"><h2>Sealfall in 20 seconds</h2><ul>
-<li><b>Win.</b> Break the rival’s ${SEALS} seals, then hit the Champion once more.</li>
+<li><b>Win.</b> Break the rival’s ${SEALS} seals, then hit the Sealbearer once more.</li>
 <li><b>Start.</b> 5 cards, one free redraw. A coin flip picks who goes first; that player draws no card and cannot attack on that turn.</li>
 <li><b>Each turn.</b> Draw 1, gain 1 aether (you begin with 2, up to ${MAXAE}). Tap a hand card to play it; the diamond is its cost.</li>
-<li><b>Attack.</b> Tap your card, Attack: the rival Champion or a tilted ally (ready allies cannot be attacked). Equal or higher power wins. Attacking tilts your card, so the rival can hit it back. Momentum: every attack after your first in a turn has +1.</li>
+<li><b>Attack.</b> Tap your card, Attack: the rival Sealbearer or a tilted ally (ready allies cannot be attacked). Equal or higher power wins. Attacking tilts your card, so the rival can hit it back. Momentum: every attack after your first in a turn has +1.</li>
 <li><b>Defend.</b> Tilt ready allies for their Cover bonus, a Guardian blocks, a Counter rite costs aether. When a seal breaks, its owner draws it and gains 1 aether.</li></ul><div class="col"><button class="btn" data-m="go">Start the duel</button></div></div>`);
 }
 async function tourStart(){
   if(!guided())return;
   const me=G.players[0],ch=CARDS[me.champ.cid].name,first=G.turn===0;
-  await coach('champ',`[data-ref="u:${me.champ.uid}"]`,'Your Champion',`${ch} leads your crew and fights like any other card. The big number is power. Every hit that lands on ${ch} breaks one of your seals.`,'1 of 5');
-  await coach('seals','[data-a="seals0"]','Your five seals','Five cards from your deck, face down. Each hit on your Champion breaks one: you draw that card and gain 1 aether. The rival has five too: break them all, then hit the Champion once more to win.','2 of 5');
+  await coach('champ',`[data-ref="u:${me.champ.uid}"]`,'Your Sealbearer',`${ch} leads your clan and fights like any other card. The big number is power. Every hit that lands on ${ch} breaks one of your seals.`,'1 of 5');
+  await coach('seals','[data-a="seals0"]','Your five seals','Five cards from your deck, face down. Each hit on your Sealbearer breaks one: you draw that card and gain 1 aether. The rival has five too: break them all, then hit the Sealbearer once more to win.','2 of 5');
   await coach('aether','[data-a="pips0"]','Aether','Aether pays for your cards. You begin with 2 and gain 1 more at the start of every turn, plus 1 for each of your seals that breaks. Spent aether comes back every turn, so you can play bigger cards as the duel goes on.','3 of 5');
   await coach('hand','[data-a="hand0"]','Your hand','The diamond on a card is its cost in aether. Tap a card to read it, then press Play. Allies stay on the field and can attack from your next turn. Rites happen once and are gone.','4 of 5');
   await coach('turn','[data-a="mid"]',first?'You go first':'The rival goes first',first?'Going first, you draw no card and nobody attacks yet. You have 3 aether: play a card that costs 3 or less if you have one, then press End turn.':'Watch the rival’s first turn: no attacks yet. Then it is yours: you draw a card and have 3 aether to spend.','5 of 5');
 }
 
-/* ===================== decks: build your own crew ===================== */
+/* ===================== decks: build your own clan ===================== */
+Object.assign(DECKS,{
+  cinder2:[['c_imp',3],['c_pup',4],['c_fox',4],['c_tort',2],['c_sprite',2],['c_dancer',3],['c_bellows',3],['c_ram',3],['c_drake',1],['c_phoenix',1],['c_scorch',2],['c_shimmer',2]],
+  grove2:[['g_sprout',3],['g_mite',2],['g_hedge',3],['g_guard',3],['g_archer',2],['g_seed',2],['g_warden',2],['g_bear',3],['g_shepherd',3],['g_ent',2],['g_elder',1],['g_bark',2],['g_seedfall',2]],
+  tide2:[['t_fry',2],['t_crab',3],['t_seer',3],['t_newt',2],['t_octo',3],['t_turtle',2],['t_eel',2],['t_siren',2],['t_veil',4],['t_insight',3],['t_rip',3],['t_mirror',1]],
+  dusk2:[['d_shade',2],['d_moth',3],['d_wisp',3],['d_adder',2],['d_thief',3],['d_guard',2],['d_weaver',3],['d_mourner',1],['d_fencer',3],['d_bat',1],['d_banshee',1],['d_shroud',2],['d_snuff',2],['d_terror',1],['d_requiem',1]],
+  storm2:[['s_swift',4],['s_kite',4],['s_flock',4],['s_hawk',2],['s_crane',3],['s_juno',2],['s_owl',3],['s_chanter',2],['s_ram',1],['s_gust',2],['s_updraft',2],['s_chain',1]],
+  stone2:[['r_pebble',2],['r_beetle',3],['r_shield',4],['r_goat',3],['r_smith',2],['r_golem',3],['r_tor',3],['r_bear',3],['r_ogre',2],['r_titan',1],['r_wall',2],['r_crush',2]]
+});
+const clanOf=k=>k.replace('2',''),headOf=k=>FACTIONS[clanOf(k)].heads[k.endsWith('2')?1:0],isKey=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(DECKS,k);
+const keyOf=p=>p.faction+(p.champ.cid===FACTIONS[p.faction].heads[1]?'2':''),led=(p,h)=>p.champ.cid===h;
+const goalOf=p=>CARDS[p.champ.cid].goal||null;
+const goalNow=p=>{const g=goalOf(p);return !g?0:g.k==='table'?p.discard.filter(c=>CARDS[c].type==='ally').length:p.goal||0;};
 const DECKSIZE=30,MAXCOPY=4,MAXGUEST=6;
 /* ===================== best of 3: side decks and the swap between games ===================== */
 const SIDESIZE=12;
@@ -2588,7 +2725,13 @@ const SIDES={
   tide:[['t_fry',2],['t_gull',2],['t_crab',1],['t_heron',1],['t_turtle',1],['t_veil',1],['t_rip',2],['t_maelstrom',2]],
   dusk:[['d_shade',2],['d_wisp',1],['d_guard',2],['d_banshee',1],['d_shroud',1],['d_snuff',2],['d_requiem',1],['d_terror',2]],
   storm:[['s_wren',2],['s_owl',2],['s_chanter',1],['s_djinn',1],['s_gust',2],['s_bolt',2],['s_squall',2]],
-  stone:[['r_pebble',2],['r_shield',1],['r_miner',2],['r_wurm',1],['r_wall',2],['r_crush',2],['r_mend',2]]
+  stone:[['r_pebble',2],['r_shield',1],['r_miner',2],['r_wurm',1],['r_wall',2],['r_crush',2],['r_mend',2]],
+  cinder2:[['c_tort',2],['c_imp',1],['c_shimmer',2],['c_scorch',2],['c_volley',3],['c_wildfire',2]],
+  grove2:[['g_titan',2],['g_tangle',3],['g_spring',2],['g_bark',2],['g_mite',1],['g_boar',2]],
+  tide2:[['t_fry',2],['t_gull',2],['t_heron',2],['t_siren',2],['t_ray',2],['t_rip',1],['t_mirror',1]],
+  dusk2:[['d_ferry',2],['d_requiem',2],['d_snuff',2],['d_terror',2],['d_shroud',2],['d_banshee',2]],
+  storm2:[['s_ram',2],['s_chanter',2],['s_bolt',2],['s_squall',2],['s_wren',2],['s_gust',2]],
+  stone2:[['r_quake',2],['r_giant',2],['r_miner',2],['r_crush',2],['r_mend',2],['r_wall',2]]
 };
 const spread=t=>t.flatMap(([c,n])=>Array(n).fill(c));
 const tally=l=>l.reduce((o,c)=>(o[c]=(o[c]||0)+1,o),{});
@@ -2700,7 +2843,7 @@ async function sidePhase(){
 }
 function nextGame(){
   const g=G,s=g.ser,a=g.players;
-  newGame(a[0].faction,a[1].faction,g.pvp,a[0].isAI,s.decks[0],s.decks[1]);
+  newGame(keyOf(a[0]),keyOf(a[1]),g.pvp,a[0].isAI,s.decks[0],s.decks[1]);
   G.players[1].isAI=a[1].isAI;G.ser=s;G.first=1-g.winner;G.view=g.view;
   UI.mode='wait';UI.busy=false;UI.def=null;if(!FAST){board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);}render();
 }
@@ -2741,12 +2884,13 @@ const rarScore=c=>c.cost+.55*c.power+.5*c.cover+1.6*(c.kw.length+c.tx.length)-(c
 const rar=c=>{if(c.type==='champ')return 3;const v=rarScore(c);return v>=10.6?3:v>=7.2?2:v>=4.2?1:0;};
 const xpNeed=l=>60+40*l;
 let COLL=null;
-const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Champion'];
+const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Sealbearer'];
 const UNLOCK={storm:3,stone:5},NEWCREW=[];
 const crewOpen=f=>!UNLOCK[f]||COLL.lvl>=UNLOCK[f];
-const STARTSET=f=>Object.entries(tally(spread(DECKS[f]).concat(spread(SIDES[f]))));
+const STARTSET=f=>{const own={};for(const k of [f,f+'2'])for(const [c,n] of Object.entries(tally(spread(DECKS[k]).concat(spread(SIDES[k])))))own[c]=Math.max(own[c]||0,n);return Object.entries(own);};
+const keyD=d=>d.faction+(d.head?'2':'');
 function grantDeck(f){for(const [c,n] of STARTSET(f))COLL.own[c]=Math.max(COLL.own[c]||0,n);}
-function fillSide(d){d.side={};for(const [c,n] of SIDES[d.faction]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
+function fillSide(d){d.side={};for(const [c,n] of SIDES[keyD(d)]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
 let CAMP={n:0};
 try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(18,c.n|0)};}catch(e){}
 function stageInfo(i){
@@ -2754,7 +2898,7 @@ function stageInfo(i){
   if(t===2)for(const c of POOL(f).filter(x=>x.type==='ally').slice(-2))cards[c.id]=1;
   else cards[POOL(f).filter(x=>x.type==='ally'&&x.cost>=3+t)[0].id]=1;
   const n=Object.values(cards).reduce((a,b)=>a+b,0);
-  return {f,t,cards,n,packs:t===2?2:1,name:`${FACTIONS[f].short} ${STAGES[t]}`,rule:t===0?'The rival starts with 4 seals.':t===2?'The rival starts with 6 seals.':'An even duel.'};
+  return {f,t,cards,n,packs:t===2?2:1,name:`${FACTIONS[f].short} ${STAGES[t]}`,rule:t===0?'The rival starts with 4 seals.':t===2?'The rival starts with 6 seals.':`An even duel against ${CARDS[FACTIONS[f].heads[1]].name}.`};
 }
 function campReward(i){
   const st=stageInfo(i);COLL.packs+=st.packs;
@@ -2763,14 +2907,14 @@ function campReward(i){
   return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.`;
 }
 async function openCamp(){
-  let h='<h2>Campaign</h2><p>Beat each crew three times, in order. Every win gives boosters and cards. The last two chapters open with their crews, at level 3 and level 5.</p><div class="camp">';
+  let h='<h2>Campaign</h2><p>Beat each clan three times, in order. Every win gives boosters and cards. The last two chapters open with their clans, at level 3 and level 5.</p><div class="camp">';
   CHAPTERS.forEach((f,k)=>{h+=`<div class="chap f-${f}${CAMP.n>=k*3+3?' done':CAMP.n<k*3?' shut':''}"><b>${FACTIONS[f].name}</b><span>${STAGES.map((x,t)=>`<i class="${CAMP.n>k*3+t?'ok':CAMP.n===k*3+t?'now':''}">${t+1}</i>`).join('')}</span></div>`;});
   h+='</div>';
   if(CAMP.n<18){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small>${crewOpen(st.f)?st.rule+' You play '+FACTIONS[T.sel].name+'.':'This chapter opens at level '+UNLOCK[st.f]+'. Win duels to level up.'}</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.</small></div>`;}
-  else h+='<div class="stage"><b>Campaign complete</b><small>Every crew is yours. Duels still give experience and boosters.</small></div>';
+  else h+='<div class="stage"><b>Campaign complete</b><small>Every clan is yours. Duels still give experience and boosters.</small></div>';
   h+=`<div class="acts2">${CAMP.n<18?`<button class="btn" data-m="go"${crewOpen(stageInfo(CAMP.n).f)?'':' disabled'}>Fight</button>`:''}<button class="btn ghost" data-m="x">Close</button></div>`;
   const r=await modal(`<div class="sheet">${h}</div>`);
-  if(r==='go'){const st=stageInfo(CAMP.n);startDuel(T.sel,st.f,false,chosenDeck(T.sel),null,CAMP.n);}
+  if(r==='go'){const st=stageInfo(CAMP.n);startDuel(selKey(),st.f+(st.t===1?'2':''),false,chosenDeck(selKey()),null,CAMP.n);}
 }
 function campTweak(){
   if(G.camp==null)return;const r=G.players[1],t=G.camp%3;
@@ -2809,7 +2953,7 @@ function addXP(n){
 function rollPack(){
   const pool=Object.values(CARDS).filter(c=>c.type!=='champ'&&crewOpen(c.faction)),pick=a=>a[Math.floor(Math.random()*a.length)];
   const tier=w=>{let x=Math.random()*100;for(let r=0;r<4;r++){x-=w[r];if(x<0)return r;}return 0;};
-  const champs=Object.keys(FACTIONS).map(f=>FACTIONS[f].champ).filter(c=>art.hasAlt(c)&&!COLL.alt[c]);
+  const champs=Object.keys(FACTIONS).flatMap(f=>FACTIONS[f].heads).filter(c=>art.hasAlt(c)&&!COLL.alt[c]);
   const out=[];
   [[70,25,5,0],[70,25,5,0],[70,25,5,0],[0,75,21,4],[0,0,85,15]].forEach((w,i)=>{
     if(i===4&&champs.length&&Math.random()<.08){out.push({cid:pick(champs),alt:true});return;}
@@ -2863,7 +3007,7 @@ function openCollection(){
   let h=`<h2>Collection</h2><div class="lvl"><b>Level ${COLL.lvl}</b><span><i style="width:${Math.round(100*COLL.xp/need)}%"></i></span><small>${COLL.xp} of ${need} experience to the next booster</small></div>`;
   h+=COLL.packs?(G?`<p>${COLL.packs} booster${COLL.packs>1?'s':''} to open after this duel.</p>`:`<div class="col"><button class="btn" data-act="openpack">Open a booster (${COLL.packs})</button></div>`):'<p>No boosters now. Every duel against the computer gives experience (a win gives twice as much), and every new level gives a booster.</p>';
   h+=`<p>${have} of ${all.length} cards found (${all.reduce((n,c)=>n+(COLL.own[c.id]||0),0)} of ${all.length*MAXCOPY} copies), ${alts} with alternate art. A booster holds 5 cards, one of them Rare or better, and sometimes a card with alternate art. Your decks use the cards you own. Tap a card to read it${alts?' or to change its art':''}.</p>`;
-  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}${crewOpen(f)?'':' · opens at level '+UNLOCK[f]}</h3>`+[CARDS[FACTIONS[f].champ],...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
+  for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}${crewOpen(f)?'':' · opens at level '+UNLOCK[f]}</h3>`+[...FACTIONS[f].heads.map(c=>CARDS[c]),...POOL(f)].map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
   openSheet(h);sheetEl.dataset.sc='shop';
 }
 /* living cards: the big card leans toward the finger and springs back */
@@ -2872,29 +3016,29 @@ function openCollection(){
   const lean=e=>{const c=e.target.closest&&e.target.closest('#insp .card.big,#pack .card.big');if(c!==cur)rest();if(!c||still()||SND.cards===false)return;cur=c;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .09s linear';c.style.transform=`perspective(700px) rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*10).toFixed(1)}deg) scale(1.03)`;};
   app.addEventListener('pointermove',lean,{passive:true});app.addEventListener('pointerdown',lean,{passive:true});
   for(const k of ['pointerup','pointercancel','pointerleave'])app.addEventListener(k,rest,{passive:true});}
-const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||null;
+const selKey=()=>T.sel+(PREF.head&&PREF.head[T.sel]?'2':'');
+const chosenDeck=k=>MYDECKS.find(d=>d.id===PREF[k]&&keyD(d)===k&&deckOK(d))||null;
 function openDecks(){
   ED.deck=null;
-  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. For a best of 3 a deck also has a side deck of up to ${SIDESIZE} cards, to swap in between games. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Champion.</p>`;
+  let h=`<h2>Deck builder</h2><p>Build your own clan: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other clans. For a best of 3 a deck also has a side deck of up to ${SIDESIZE} cards, to swap in between games. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Sealbearer.</p>`;
   for(const f of Object.keys(FACTIONS).filter(crewOpen)){
-    const who=CARDS[FACTIONS[f].champ].name;
     h+=`<div class="col f-${f}"><h3 class="dh">${FACTIONS[f].name}</h3>`;
-    for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards · side ${sideCount(d)}/${SIDESIZE}${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
-    h+=`<button class="sbtn new" data-act="newdeck" data-v="${f}">New ${who} deck</button></div>`;
+    for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${CARDS[headOf(keyD(d))].name} · ${deckCount(d)}/${DECKSIZE} cards · side ${sideCount(d)}/${SIDESIZE}${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
+    h+=`<div class="newd">${[f,f+'2'].map(k=>`<button class="sbtn new" data-act="newdeck" data-v="${k}">New ${CARDS[headOf(k)].name} deck</button>`).join('')}</div></div>`;
   }
   openSheet(h);sheetEl.dataset.sc='shop';
 }
 function newDeck(f){
-  const k=MYDECKS.filter(d=>d.faction===f).length+1;
-  ED.deck={id:'d'+Date.now().toString(36),name:`${CARDS[FACTIONS[f].champ].name} deck ${k}`,faction:f,cards:Object.fromEntries(DECKS[f]),side:{}};fillSide(ED.deck);
+  const k=MYDECKS.filter(d=>keyD(d)===f).length+1;
+  ED.deck={id:'d'+Date.now().toString(36),name:`${CARDS[headOf(f)].name} deck ${k}`,faction:clanOf(f),head:f.endsWith('2')?1:0,cards:Object.fromEntries(DECKS[f]),side:{}};fillSide(ED.deck);
   ED.tab=f;ED.part='cards';renderEditor();
 }
 function editDeck(id){const d=MYDECKS.find(x=>x.id===id);if(!d)return;ED.deck=JSON.parse(JSON.stringify(d));ED.deck.side=ED.deck.side||{};ED.tab=d.faction;ED.part='cards';renderEditor();}
 function renderEditor(keep){
   const d=ED.deck,n=deckCount(d),g=deckGuests(d),top=keep&&sheetEl.firstElementChild?sheetEl.firstElementChild.scrollTop:0;
-  let h=`<div class="sheet f-${d.faction}"><h2>${CARDS[FACTIONS[d.faction].champ].name}’s crew</h2><input class="dname" data-in="dname" maxlength="24" value="${esc(d.name)}" aria-label="Deck name">`;
+  let h=`<div class="sheet f-${d.faction}"><h2>${CARDS[headOf(keyD(d))].name}’s clan</h2><input class="dname" data-in="dname" maxlength="24" value="${esc(d.name)}" aria-label="Deck name">`;
   const sd=ED.part==='side',m=sideCount(d);
-  h+=`<div class="dstat"><div class="edtabs" role="group" aria-label="Part of the deck"><button class="chip${sd?'':' on'}" data-act="edpart" data-v="cards">Deck <b class="${n===DECKSIZE?'':'no'}">${n}/${DECKSIZE}</b></button><button class="chip${sd?' on':''}" data-act="edpart" data-v="side">Side deck <b>${m}/${SIDESIZE}</b></button></div></div><p>${sd?'These cards wait outside. In a best of 3 you can swap them into your deck after each game.':`Guest cards from other crews: ${g} of ${MAXGUEST}.`}</p>`;
+  h+=`<div class="dstat"><div class="edtabs" role="group" aria-label="Part of the deck"><button class="chip${sd?'':' on'}" data-act="edpart" data-v="cards">Deck <b class="${n===DECKSIZE?'':'no'}">${n}/${DECKSIZE}</b></button><button class="chip${sd?' on':''}" data-act="edpart" data-v="side">Side deck <b>${m}/${SIDESIZE}</b></button></div></div><p>${sd?'These cards wait outside. In a best of 3 you can swap them into your deck after each game.':`Guest cards from other clans: ${g} of ${MAXGUEST}.`}</p>`;
   h+=`<div class="deckrow">${Object.keys(FACTIONS).map(f=>`<button class="chip${ED.tab===f?' on':''}" data-act="edtab" data-v="${f}">${FACTIONS[f].short}</button>`).join('')}</div>${ED.tab===d.faction?'':`<p>Guest cards from ${FACTIONS[ED.tab].name}: up to ${MAXGUEST} in the deck.</p>`}<div class="gal ed f-${ED.tab}">`;
   for(const c of POOL(ED.tab)){
     const own=COLL.own[c.id]||0,a=d.cards[c.id]||0,b=d.side[c.id]||0,k=sd?b:a,x=sd?a:b,add=a+b<Math.min(MAXCOPY,own)&&(sd?m<SIDESIZE:n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST));
@@ -2923,15 +3067,16 @@ function fitTitle(){
 addEventListener('resize',fitTitle);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
 function renderTitle(){
-  const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
+  const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Sealbearer`:'Choose your Sealbearer';
   let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw"><i class="comp" style="--ph:${(-(performance.now()/1000)%90).toFixed(2)}s;--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"></i><img class="mark" src="icons/icon.svg" alt=""></div><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
   h+=`<div class="segs"><div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div><div class="fmt" role="group" aria-label="Format"><button class="chip${PREF.bo===3?'':' on'}" data-act="bo" data-v="1">One game</button><button class="chip${PREF.bo===3?' on':''}" data-act="bo" data-v="3">Best of 3</button></div></div>`;
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
-  for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(FACTIONS[f].champ)}<span>${CARDS[FACTIONS[f].champ].name}</span></button>`;
-  h+=`</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${FACTIONS[T.sel].name}</b>${FACTIONS[T.sel].blurb}${soon?` <em>Level ${UNLOCK[soon]} brings a new crew: ${FACTIONS[soon].name}.</em>`:''}</p>`;
-  const mine=MYDECKS.filter(d=>d.faction===T.sel&&deckOK(d)),use=chosenDeck(T.sel);
+  for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(headOf(f+(PREF.head&&PREF.head[f]?'2':'')))}<span>${CARDS[headOf(f+(PREF.head&&PREF.head[f]?'2':''))].name}</span></button>`;
+  const hd=CARDS[headOf(selKey())];
+  h+=`</div><div class="heads" role="group" aria-label="Sealbearer of the ${FACTIONS[T.sel].name}">${FACTIONS[T.sel].heads.map((c,i)=>`<button class="chip${hd.id===c?' on':''}" data-act="head" data-v="${i}">${CARDS[c].name}${CARDS[c].goal?'<i>wins another way</i>':''}</button>`).join('')}</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${FACTIONS[T.sel].name}</b>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <strong>${hd.tx[0][1]}</strong>`:''}${soon?` <em>Level ${UNLOCK[soon]} brings a new clan: ${FACTIONS[soon].name}.</em>`:''}</p>`;
+  const mine=MYDECKS.filter(d=>keyD(d)===selKey()&&deckOK(d)),use=chosenDeck(selKey());
   if(mine.length)h+=`<div class="deckrow"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter deck</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
   h+='</div>';
   h+=`<div class="col"><div class="two"><button class="btn" data-act="start">${T.mode==='online'?onLabel():T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button>${T.mode!=='ai'?'':`<button class="btn ghost" data-act="camp">Campaign<small>${CAMP.n} of 18</small></button>`}</div>${SAVED?'<button class="btn ghost" data-act="continue">Continue saved duel</button>':''}<div class="links"><button data-act="rules">How to play</button><button data-act="decks">Deck builder</button><button data-act="gallery">Collection</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC: download (191 MB)</a>`:''}</div>`;
@@ -2945,10 +3090,10 @@ function renderTitle(){
 }
 function titleNext(){
   if(T.mode==='online')return openOnline();
-  if(T.mode!=='pvp'&&!crewOpen(T.sel))return toast('Win this crew in the campaign first.');
-  const pick={f:T.sel,l:chosenDeck(T.sel)};
+  if(T.mode!=='pvp'&&!crewOpen(T.sel))return toast('Win this clan in the campaign first.');
+  const pick={f:selKey(),l:chosenDeck(selKey())};
   if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
-  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));startDuel(T.sel,others[Math.floor(Math.random()*others.length)],false,pick.l);}
+  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));startDuel(pick.f,others[Math.floor(Math.random()*others.length)]+(COLL.lvl>1&&Math.random()<.5?'2':''),false,pick.l);}
 }
 async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy)return;T.busy=true;
@@ -2999,7 +3144,7 @@ window.__sim=async(n,f0,f1)=>{
   for(let i=0;i<n;i++){
     const fs=Object.keys(FACTIONS),a=f0||fs[i%fs.length],b=f1||fs[(i+1+(i%(fs.length-1)))%fs.length];
     newGame(a,b,false,true);await setup();await runGame();
-    const w=G.players[G.winner].faction;out.wins[w]=(out.wins[w]||0)+1;out.games++;out.turns+=G.n;
+    const w=keyOf(G.players[G.winner]);out.wins[w]=(out.wins[w]||0)+1;out.games++;out.turns+=G.n;
   }
   FAST=false;G=null;out.turns=Math.round(out.turns/out.games*10)/10;return out;
 };
