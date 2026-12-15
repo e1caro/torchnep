@@ -9,12 +9,10 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700.woff2) format('woff2')}
-@font-face{font-family:'Barlow Semi Condensed';font-weight:400;font-display:swap;src:url(fonts/BarlowSemiCondensed-400.woff2) format('woff2')}
-@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/BarlowSemiCondensed-600.woff2) format('woff2')}
-@font-face{font-family:'Shippori Mincho B1';font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-800.woff2) format('woff2')}
+@font-face{font-family:'Sealfall Ink';font-weight:100 900;font-display:block;src:url(fonts/SealfallInk.woff2) format('woff2');unicode-range:U+0020,U+002B,U+002D,U+002F,U+0030-0039,U+00D7,U+2212}
+@font-face{font-family:'Merienda';font-weight:300 900;font-display:swap;src:url(fonts/Merienda.woff2) format('woff2')}
 :root{--bg:#efe4cb;--ink:#2b2118;--paper:#f7efdc;--hot:#b8402a;--muted:#6b5c4a;
-  --title:'Shippori Mincho B1','Yu Mincho',Georgia,serif;--num:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow Semi Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif}
+  --title:'Merienda',Georgia,serif;--num:'Sealfall Ink','Merienda',Georgia,serif;--body:'Merienda',Georgia,serif}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 18px/1.45 var(--body);
@@ -56,8 +54,7 @@ footer{text-align:center;font-size:15px;color:var(--muted);max-width:40em}
   <header>
     <img src="icons/icon.svg" alt="">
     <h1>Sealfall</h1>
-    <p class="tag">Break five seals, then strike</p>
-    <p class="lead">A card duel game with six crews. Play the computer, a friend on the same screen, or a rival online. Pick your device.</p>
+    <p class="lead">A card duel game with six clans of ink mages. Play the computer, a friend on the same screen, or a rival online. Pick your device.</p>
   </header>
   <div class="grid">
     <section class="way" id="android">

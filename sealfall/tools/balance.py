@@ -1,12 +1,12 @@
-"""Sealfall balance on a large sample: computer against computer duels over every crew pairing, both seats, in parallel browsers.
+"""Sealfall balance on a large sample: computer against computer duels over every Sealbearer pairing, both seats, in parallel browsers.
 
 Usage: python balance.py N [WORKERS] [JS] [CREWS]
   N        duels per pairing and seat in each worker
   WORKERS  parallel browsers (default 6)
   JS       optional code run in the page first (to try a change without editing the game); "" for none
-  CREWS    optional list such as cinder,stone to play only those crews against each other
+  CREWS    optional list such as cinder,tide2 to play only those Sealbearers against each other (2 = the second one of a clan)
 Needs the game served on http://localhost:8795 (preview server "sealfall") and Microsoft Edge.
-Prints win share per crew with its error, the pairing table and the first-seat win share.
+Prints win share per Sealbearer with its error, the pairing table and the first-seat win share.
 --help prints this text.
 """
 import sys, json, subprocess, math
@@ -29,7 +29,7 @@ def worker(n, pre, only):
         pg.wait_for_timeout(800)
         if pre:
             pg.evaluate(pre)
-        fs = pg.evaluate("Object.keys(FACTIONS)")
+        fs = pg.evaluate("Object.keys(DECKS)")
         if only:
             fs = [f for f in fs if f in only.split(",")]
         for a in fs:
@@ -52,7 +52,7 @@ def main():
     k = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     pre = sys.argv[3] if len(sys.argv) > 3 else ""
     only = sys.argv[4] if len(sys.argv) > 4 else ""
-    m = len(only.split(",")) if only else 6
+    m = len(only.split(",")) if only else 12
     sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
     from jobtrack import Job
     procs = [subprocess.Popen([sys.executable, __file__, "--worker", str(n), pre, only], stdout=subprocess.PIPE, text=True) for _ in range(k)]
@@ -102,7 +102,7 @@ def main():
             tot[a][1] += g
             row += "%8.1f" % (100 * w / g)
         print(row)
-    print("win share per crew")
+    print("win share per Sealbearer")
     for f in fs:
         w, g = tot[f]
         pr = w / g

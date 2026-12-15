@@ -23,7 +23,7 @@ from PySide6.QtWebEngineCore import (QWebEnginePage, QWebEnginePermission, QWebE
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QMainWindow
 
-ICON = Path(__file__).resolve().parent / "sealfall_v1.ico"
+ICON = Path(__file__).resolve().parent / "sealfall_v2.ico"
 NAME = "Sealfall"
 APP_ID = "Sealfall.Desktop"
 HOME = "https://e1caro.github.io/torchnep/sealfall/"

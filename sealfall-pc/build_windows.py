@@ -34,7 +34,7 @@ def trim(out):
 
 def build(job, no_zip, dist):
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", "Sealfall",
-           "--icon", str(HERE / "sealfall_v1.ico"), "--add-data", f"{HERE / 'sealfall_v1.ico'};.",
+           "--icon", str(HERE / "sealfall_v2.ico"), "--add-data", f"{HERE / 'sealfall_v2.ico'};.",
            "--distpath", str(dist), "--workpath", str(HERE / "build"), "--specpath", str(HERE / "build")]
     for m in LEAVE_OUT:
         cmd += ["--exclude-module", m]

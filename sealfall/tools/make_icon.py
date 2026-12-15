@@ -1,14 +1,14 @@
-"""Sealfall icon: draws the logo (a round seal broken in two, a gold spark in the crack) at every size.
+"""Sealfall icon: draws the logo (a gold star that glows a little, two rings around it, each ring one stroke of an ink brush) at every size.
 
-The logo stands alone: three solid colours, no tile behind it and no outline. Each size is drawn from the
-same shapes, never scaled from another file.
+The logo stands alone: no tile behind it and no outline. A ring is drawn like a real stroke: many bristles side by side, wet and full where
+the brush lands, dry and broken where it leaves. Small sizes get fewer, fuller bristles, so the rings stay clear at 16 px.
 
 Writes:
-    sealfall/icons/icon.svg, icon-192.png, icon-512.png, favicon.png      logo on a clear background
+    sealfall/icons/icon.svg, mark.svg (lighter, for the seals), stamp.svg (one colour, for the wax), icon-192.png, icon-512.png, favicon.png      logo on a clear background
     sealfall/icons/apple-touch-icon.png, icon-maskable-512.png           logo on ivory (these two cannot be clear)
     android-sealfall/app/src/main/res/mipmap-*/ic_launcher*.png           logo on a clear background
     android-sealfall/app/src/main/res/drawable-nodpi/ic_launcher_*.png    ivory back, logo, one-colour logo
-    sealfall-pc/sealfall_v1.ico                                           the PC program's icon, 16 to 256 px
+    sealfall-pc/sealfall_v2.ico                                           the PC program's icon, 16 to 256 px
     sealfall/tools/icon-check.png                                         the logo on light and dark, to look at
 
 usage:
@@ -17,115 +17,154 @@ usage:
 """
 import argparse
 import math
+import random
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-RED = (240, 74, 42)
-DEEP = (190, 38, 34)
-GOLD = (255, 185, 46)
+RED = (226, 62, 34)
+DEEP = (176, 34, 26)
+GOLD = (250, 170, 20)
+LIGHT = (255, 228, 128)
 IVORY = (244, 234, 214)
 NIGHT = (13, 18, 22)
 
-R_OUT, R_RING, R_IN = 0.38, 0.27, 0.215
-ANGLE = math.radians(-60)
-CRACK = (math.cos(ANGLE), math.sin(ANGLE))
-NORMAL = (-CRACK[1], CRACK[0])
-GAP, SLIP = 0.035, 0.06
-OFF_A = (-NORMAL[0] * GAP, -NORMAL[1] * GAP)
-OFF_B = (NORMAL[0] * GAP - CRACK[0] * SLIP, NORMAL[1] * GAP - CRACK[1] * SLIP)
-STAR_C = (0.5 - CRACK[0] * 0.03, 0.5 - CRACK[1] * 0.03)
-STAR_TALL, STAR_WIDE, STAR_WAIST = 0.2, 0.135, 0.045
-CLEAR = 1.42
+RINGS = (
+    dict(r=0.415, w=0.105, start=-38, sweep=338, seed=21, colour=RED),
+    dict(r=0.268, w=0.062, start=152, sweep=332, seed=8, colour=DEEP),
+)
+STAR_TALL, STAR_WIDE, STAR_WAIST = 0.205, 0.15, 0.036
+GLOW = 0.235
 
 
-def star_points(scale=1.0):
+def smooth(rng, n, knots):
+    p = [rng.uniform(-1, 1) for _ in range(knots + 2)]
+    out = []
+    for i in range(n):
+        x = i / max(1, n - 1) * knots
+        k = int(x)
+        f = (x - k) ** 2 * (3 - 2 * (x - k))
+        out.append(p[k] * (1 - f) + p[k + 1] * f)
+    return out
+
+
+@lru_cache(None)
+def stroke(which, level):
+    """one ring as closed shapes in 0..1; level 2 all bristles, 1 fewer, 0 a plain full stroke for the smallest sizes"""
+    g = RINGS[which]
+    rng = random.Random(g["seed"])
+    lanes, n = (17, 9, 1)[2 - level], 150
+    width = g["w"] * (1, 1.1, 1.32)[2 - level]
+    sweep = math.radians(g["sweep"] - (0, 4, 14)[2 - level])
+    a0 = math.radians(g["start"])
+    drift, press = smooth(rng, n, 6), smooth(rng, n, 7)
+
+    def at(t, lane):
+        i = min(n - 1, int(t * (n - 1)))
+        swell = 0.62 + 0.38 * math.sin(min(1, t * 5.5) * math.pi / 2)
+        thin = 1 - 0.42 * max(0, (t - 0.45) / 0.55) ** 1.3
+        half = width / 2 * swell * thin * (1 + 0.1 * press[i])
+        r = g["r"] - 0.018 * t + 0.006 * drift[i] + lane * half
+        a = a0 + t * sweep
+        return 0.5 + r * math.cos(a), 0.5 + r * math.sin(a)
+
+    out = []
+    for k in range(lanes):
+        lo, hi = -1 + 2 * k / lanes, -1 + 2 * (k + 1) / lanes
+        mid = (lo + hi) / 2
+        first = 0.016 * (mid * mid) * 2 + rng.uniform(0, 0.008) * (lanes > 1)
+        last = 1.0 if lanes == 1 else 0.9 + 0.1 * rng.random() - 0.1 * abs(mid) * rng.random()
+        parts = [(first, last)]
+        if lanes > 1:
+            dry = rng.uniform(0.56, 0.84)
+            cut = dry + rng.uniform(0.03, 0.12)
+            if rng.random() < 0.62 and cut < last - 0.03:
+                parts = [(first, dry), (cut, last)]
+        for p, q in parts:
+            m = max(8, int((q - p) * 130))
+            ts = [p + (q - p) * i / m for i in range(m + 1)]
+            over = 0.035 if lanes > 1 else 0
+            left, right = [], []
+            for t in ts:
+                near_a, near_b = (t - p) * 34, (q - t) * (11 if lanes > 1 else 9)
+                f = min(1, 0.25 + near_a if p > 0.1 else 0.6 + near_a, 0.04 + near_b)
+                left.append(at(t, mid + (lo - over - mid) * f))
+                right.append(at(t, mid + (hi + over - mid) * f))
+            out.append(left + right[::-1])
+    return out
+
+
+def star_points(grow=1.0):
+    tips = [(0, -STAR_TALL), (STAR_WIDE, 0), (0, STAR_TALL), (-STAR_WIDE, 0)]
     pts = []
-    for k in range(8):
-        a = math.pi / 4 * k - math.pi / 2
-        if k % 2:
-            r = STAR_WAIST * scale
-            pts.append((STAR_C[0] + r * math.cos(a) * 1.0, STAR_C[1] + r * math.sin(a)))
-        else:
-            r = (STAR_TALL if k % 4 == 0 else STAR_WIDE) * scale
-            pts.append((STAR_C[0] + r * math.cos(a), STAR_C[1] + r * math.sin(a)))
+    for (x0, y0), (x1, y1) in zip(tips, tips[1:] + tips[:1]):
+        cx, cy = (x0 + x1) / abs(x0 + x1) * STAR_WAIST * 0.55, (y0 + y1) / abs(y0 + y1) * STAR_WAIST * 0.55
+        for i in range(16):
+            t = i / 16
+            pts.append((0.5 + grow * ((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1), 0.5 + grow * ((1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1)))
     return pts
 
 
-def half_mask(n, offset, side):
-    ys, xs = np.mgrid[0:n, 0:n]
-    x = (xs + 0.5) / n - 0.5 - offset[0]
-    y = (ys + 0.5) / n - 0.5 - offset[1]
-    r = np.hypot(x, y)
-    seal = (r < R_OUT) & ~((r >= R_IN) & (r < R_RING))
-    dot = x * NORMAL[0] + y * NORMAL[1]
-    return seal & ((dot < 0) if side < 0 else (dot >= 0))
-
-
-def poly_mask(n, pts):
+def shape_mask(n, polys):
     im = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(im).polygon([(px * n, py * n) for px, py in pts], fill=255)
+    d = ImageDraw.Draw(im)
+    for pts in polys:
+        d.polygon([(x * n, y * n) for x, y in pts], fill=255)
     return np.array(im) > 0
 
 
+@lru_cache(None)
 def bounds():
-    n = 1024
-    any_ = half_mask(n, OFF_A, -1) | half_mask(n, OFF_B, 1) | poly_mask(n, star_points())
-    ys, xs = np.nonzero(any_)
-    x0, x1, y0, y1 = xs.min() / n, (xs.max() + 1) / n, ys.min() / n, (ys.max() + 1) / n
-    side = max(x1 - x0, y1 - y0)
-    return (x0 + x1) / 2 - side / 2, (y0 + y1) / 2 - side / 2, side
+    pts = [p for k in range(len(RINGS)) for poly in stroke(k, 2) for p in poly]
+    far = max(max(abs(x - 0.5), abs(y - 0.5)) for x, y in pts)
+    return 0.5 - far, 0.5 - far, 2 * far
 
 
 def draw(size, fill=1.0, back=None, mono=False):
-    n = max(size * 6, 1536)
-    rgba = np.zeros((n, n, 4), dtype=np.uint8)
-    hole = poly_mask(n, star_points(CLEAR)) if mono else np.zeros((n, n), dtype=bool)
-    a = half_mask(n, OFF_A, -1) & ~hole
-    b = half_mask(n, OFF_B, 1) & ~hole
-    s = poly_mask(n, star_points())
-    for mask, colour in ((a, RED), (b, DEEP), (s, GOLD)):
-        rgba[mask, :3] = (0, 0, 0) if mono else colour
-        rgba[mask, 3] = 255
-    bx, by, side = bounds()
-    logo = Image.fromarray(rgba, "RGBA").crop((round(bx * n), round(by * n), round((bx + side) * n), round((by + side) * n)))
     inner = max(1, round(size * fill))
-    logo = logo.resize((inner, inner), Image.LANCZOS)
+    level = 2 if inner >= 90 else 1 if inner >= 40 else 0
+    n = max(inner * 6, 1536)
+    rgba = np.zeros((n, n, 4), dtype=np.uint8)
+    for k, g in enumerate(RINGS):
+        m = shape_mask(n, stroke(k, level))
+        rgba[m, :3] = (0, 0, 0) if mono else g["colour"]
+        rgba[m, 3] = 255
+    layer = Image.fromarray(rgba, "RGBA")
+    ys, xs = np.mgrid[0:n, 0:n]
+    r = np.hypot((xs + 0.5) / n - 0.5, (ys + 0.5) / n - 0.5)
+    if not mono:
+        glow = np.zeros((n, n, 4), dtype=np.uint8)
+        glow[..., :3] = (255, 200, 84)
+        glow[..., 3] = (np.clip(1 - r / GLOW, 0, 1) ** 1.6 * 205).astype(np.uint8)
+        layer = Image.alpha_composite(Image.fromarray(glow, "RGBA"), layer)
+    star = np.zeros((n, n, 4), dtype=np.uint8)
+    f = np.clip(1 - r / (STAR_TALL * 0.62), 0, 1)[..., None]
+    star[..., :3] = 0 if mono else (np.array(GOLD) * (1 - f) + np.array(LIGHT) * f).astype(np.uint8)
+    star[..., 3] = shape_mask(n, [star_points((1.12, 1.04, 1)[level])]) * 255
+    layer = Image.alpha_composite(layer, Image.fromarray(star, "RGBA"))
+    bx, by, side = bounds()
+    logo = layer.crop((round(bx * n), round(by * n), round((bx + side) * n), round((by + side) * n))).resize((inner, inner), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (*back, 255) if back else (0, 0, 0, 0))
     at = (size - inner) // 2
     canvas.alpha_composite(logo, (at, at))
     return canvas
 
 
-def svg_text():
-    def pts(points):
-        return " ".join(f"{x * 100:.2f},{y * 100:.2f}" for x, y in points)
-
-    def plane(side):
-        far = 2.0
-        p1 = (0.5 + CRACK[0] * far, 0.5 + CRACK[1] * far)
-        p2 = (0.5 - CRACK[0] * far, 0.5 - CRACK[1] * far)
-        p3 = (p2[0] + NORMAL[0] * far * side, p2[1] + NORMAL[1] * far * side)
-        p4 = (p1[0] + NORMAL[0] * far * side, p1[1] + NORMAL[1] * far * side)
-        return pts([p1, p2, p3, p4])
-
-    def ring(r):
-        r *= 100
-        return f"M{50 - r:.2f},50a{r:.2f},{r:.2f} 0 1,0 {2 * r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2 * r:.2f},0Z"
-
-    seal = ring(R_OUT) + ring(R_RING) + ring(R_IN)
+def svg_text(level=2, stamp=None):
+    """stamp: one colour for the whole logo, as pressed in wax"""
     hexa = lambda c: "#%02x%02x%02x" % c
+    path = lambda polys: "".join("M" + "L".join(f"{x * 100:.1f} {y * 100:.1f}" for x, y in pts) + "Z" for pts in polys)
     bx, by, side = bounds()
+    halo = f'<circle cx="50" cy="50" r="{GLOW * 100:.1f}" fill="url(#g)"/>' if not stamp else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{bx * 100:.2f} {by * 100:.2f} {side * 100:.2f} {side * 100:.2f}"><defs>'
-        f'<clipPath id="a"><polygon points="{plane(-1)}"/></clipPath>'
-        f'<clipPath id="b"><polygon points="{plane(1)}"/></clipPath>'
-        '</defs><g>'
-        f'<g transform="translate({OFF_A[0] * 100:.2f} {OFF_A[1] * 100:.2f})"><path clip-path="url(#a)" fill-rule="evenodd" fill="{hexa(RED)}" d="{seal}"/></g>'
-        f'<g transform="translate({OFF_B[0] * 100:.2f} {OFF_B[1] * 100:.2f})"><path clip-path="url(#b)" fill-rule="evenodd" fill="{hexa(DEEP)}" d="{seal}"/></g>'
-        '</g>'
-        f'<polygon points="{pts(star_points())}" fill="{hexa(GOLD)}"/></svg>\n'
+        f'<radialGradient id="g"><stop offset="0" stop-color="#ffc854" stop-opacity=".8"/><stop offset=".45" stop-color="#ffc854" stop-opacity=".31"/><stop offset="1" stop-color="#ffc854" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="s" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="{STAR_TALL * 62:.1f}"><stop offset="0" stop-color="{hexa(LIGHT)}"/><stop offset="1" stop-color="{hexa(GOLD)}"/></radialGradient></defs>'
+        + halo
+        + "".join(f'<path fill="{stamp or hexa(g["colour"])}" d="{path(stroke(k, level))}"/>' for k, g in enumerate(RINGS))
+        + f'<path fill="{stamp or 'url(#s)'}" d="{path([star_points()])}"/></svg>\n'
     )
 
 
@@ -138,6 +177,8 @@ def main():
     web.mkdir(parents=True, exist_ok=True)
 
     (web / "icon.svg").write_text(svg_text(), encoding="utf-8", newline="\n")
+    (web / "mark.svg").write_text(svg_text(1), encoding="utf-8", newline="\n")
+    (web / "stamp.svg").write_text(svg_text(1, "#f0b545"), encoding="utf-8", newline="\n")
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("favicon.png", 64)):
         draw(size, 0.96).save(web / name)
     draw(180, 0.72, IVORY).convert("RGB").save(web / "apple-touch-icon.png")
@@ -153,7 +194,7 @@ def main():
     pc = root / "sealfall-pc"
     if pc.is_dir():
         sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
-        draw(256, 0.96).save(pc / "sealfall_v1.ico", sizes=[(s, s) for s in sizes], append_images=[draw(s, 0.96) for s in sizes[:-1]])
+        draw(256, 0.96).save(pc / "sealfall_v2.ico", sizes=[(s, s) for s in sizes], append_images=[draw(s, 0.96) for s in sizes[:-1]])
 
     sheet = Image.new("RGB", (900, 520), (255, 255, 255))
     ImageDraw.Draw(sheet).rectangle((450, 0, 900, 520), fill=NIGHT)

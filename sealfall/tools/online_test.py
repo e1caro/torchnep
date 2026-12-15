@@ -245,7 +245,7 @@ try:
                     pg.evaluate("n=>{const t=setInterval(()=>{if(!G||G.over||G.n>=n){clearInterval(t);clearInterval(window.__bot);FAST=false;if(G)render();}},15);}", stop_at)
 
         step(5, "giving up")
-        new_duel()
+        new_duel(6)
         wait(A, lambda s: s["turns"] >= 6, 60)
         A.evaluate("()=>{clearInterval(window.__bot);FAST=false;openMenu();}")
         A.wait_for_timeout(300)
