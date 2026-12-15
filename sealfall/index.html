@@ -748,21 +748,23 @@ html.pcw #pcdock.on{opacity:1;scale:1}
 .gem.g1{background:radial-gradient(circle,var(--ink) 34%,transparent 37% 54%,var(--ink) 57% 68%,transparent 71%)}
 .gem.g2{background:#b98a25;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important}
 .gem.g3{background:#b8341f;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)!important;scale:1.35}
+.card.t-rite:not(.big) .gem{left:auto;right:calc(var(--u)*.55);translate:none;transform:none;margin:0}
 .card.big{background:#faf4e6;box-shadow:0 0 0 calc(var(--u)*.08) var(--ink),0 0 0 calc(var(--u)*.46) #faf4e6,0 0 0 calc(var(--u)*.52) var(--ink),0 calc(var(--u)*.8) calc(var(--u)*2) rgba(50,34,18,.4)!important}
-.card.big .art{background:#faf4e6;inset:0 0 auto 0}
+.card.big .art{background:none;inset:0 0 auto 0;-webkit-mask-image:linear-gradient(#000 90%,transparent 99%);mask-image:linear-gradient(#000 90%,transparent 99%)}
 .card.big .art::after{background:linear-gradient(transparent 70%,rgba(250,244,230,.85) 90%,#faf4e6 100%)}
 .card.big .nm{background:none;text-shadow:0 0 calc(var(--u)*.3) #faf4e6,0 0 calc(var(--u)*.3) #faf4e6,0 0 calc(var(--u)*.6) #faf4e6;color:var(--ink);border:0;border-radius:0;box-shadow:none;padding-left:calc(var(--u)*.6)}
 .card.big:not(.isalt) .live{display:none}
+.card.big .tx{bottom:calc(var(--u)*1.95)}.card.big .tx.n5{font-size:calc(var(--u)*.43);line-height:1.06;gap:calc(var(--u)*.15)}
 .card.isalt{--fg:#1d1611}
 .card.isalt .art{inset:0;border-radius:inherit}
 .card.isalt .art::after{background:linear-gradient(transparent 66%,rgba(18,12,9,.62))}
-.card.isalt::after{box-shadow:inset 0 0 0 calc(var(--u)*.09) var(--ink),inset 0 0 0 calc(var(--u)*.2) rgba(250,240,215,.85)}
+.card.isalt:not(.big)::after{box-shadow:inset 0 0 0 calc(var(--u)*.09) var(--ink),inset 0 0 0 calc(var(--u)*.2) rgba(250,240,215,.85)}
 .card.isalt .pw{color:#fff6e2;-webkit-text-stroke-color:#1d1611}
 .card.isalt .pw.up{color:#a9e59b}.card.isalt .pw.down{color:#ff9c86}
 .card.big.isalt{background:#1d1611;box-shadow:0 0 0 calc(var(--u)*.08) var(--ink),0 0 0 calc(var(--u)*.46) #1d1611,0 0 0 calc(var(--u)*.54) #d9b45e,0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(30,18,8,.6)!important}
-.card.big.isalt .art{height:100%;border-radius:calc(var(--u)*.75)}
+.card.big.isalt .art{height:auto;aspect-ratio:5/7;border-radius:calc(var(--u)*.75) calc(var(--u)*.75) 0 0}
 .card.big.isalt .art img{object-position:50% 0}
-.card.big.isalt .art::after{background:linear-gradient(transparent 46%,rgba(18,12,9,.8) 64%,rgba(18,12,9,.94) 82%)}
+.card.big.isalt .art::after{background:linear-gradient(transparent 50%,rgba(29,22,17,.72) 70%,rgba(29,22,17,.9) 84%,#1d1611 100%)}
 .card.big.isalt .nm{background:none;color:#fff3d9;text-shadow:0 0 calc(var(--u)*.5) #120c09,0 0 calc(var(--u)*.2) #120c09}
 .card.big.isalt .nm small{color:#eadbb8}
 .card.big.isalt .ty{color:#f0cf86}
@@ -1955,6 +1957,7 @@ function rulesHTML(c){
   if(!h)h='<div><i>No special ability. Solid numbers for the cost.</i></div>';
   return h;
 }
+const txBox=t=>{const l=t.replace(/<[^>]+>/g,'').length;return `<div class="tx n${Math.min(5,Math.max((t.match(/<div/g)||[]).length,l>115?3:0,l>190?4:0,l>210?5:0))}">${t}</div>`;};
 function cardHTML(cid,o={}){
   const c=CARDS[cid],cls=['card','f-'+c.faction,'t-'+c.type];
   const isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid);
@@ -1965,7 +1968,7 @@ function cardHTML(cid,o={}){
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('');
   if(tags)h+=`<div class="tags">${tags}</div>`;
-  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Sealbearer':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div><div class="tx n${Math.min(5,(rulesHTML(c).match(/<div/g)||[]).length)}">${rulesHTML(c)}</div>`;
+  if(o.big)h+=`<div class="nm${c.sub?'':' solo'}"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${c.type==='champ'?'Sealbearer':c.type==='ally'?'Ally':c.counter?'Rite · Counter':'Rite'} · ${FACTIONS[c.faction].name}</div>${txBox(rulesHTML(c))}`;
   if(c.type==='rite')h+=`<div class="rt">${c.counter?'Counter':'Rite'}</div>`;
   else{const p=o.power!=null?o.power:c.power;h+=`<div class="pw${p>c.power?' up':p<c.power?' down':''}">${p}</div>`;}
   if(c.cover)h+=`<div class="df">+${c.cover}</div>`;

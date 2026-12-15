@@ -19,7 +19,7 @@ from pathlib import Path
 
 KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 from ink_briefs import ALTS, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
@@ -157,9 +157,17 @@ def install(a):
         if name in UI:
             size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056)}.get(name, (960, 528))
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
+            if name.startswith("table"):
+                w, h = img.size
+                img = img.crop((int(w * .09), int(h * .09), int(w * .91), int(h * .91)))
+                img = ImageChops.multiply(img, Image.new("RGB", img.size, (252, 241, 217)))
             ImageOps.fit(img, size, Image.LANCZOS).save(Path(a.art).parent / "ui" / f"{name}.jpg", quality=84, optimize=True, progressive=True)
             continue
-        Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB").resize(SIZE, Image.LANCZOS).save(Path(a.art) / f"{name}.jpg", quality=78, optimize=True, progressive=True)
+        img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
+        if name.endswith("_alt"):
+            w, h = img.size
+            img = img.crop((int(w * .025), int(h * .025), int(w * .975), int(h * .975)))
+        img.resize(SIZE, Image.LANCZOS).save(Path(a.art) / f"{name}.jpg", quality=78, optimize=True, progressive=True)
     print(len(picks), "pictures installed")
 
 
