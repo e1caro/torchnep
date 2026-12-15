@@ -194,9 +194,10 @@ earlier anime prompts are kept in `tools/art-prompts-anime-old.md`.
 
 Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
 aether), attacks wind up and land with a hit sound, and the music follows the screen: an adventure theme on the title
-(`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a folk tune while a duel
+(`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a flowing 6/8 tune while a duel
 is calm (`calm.m4a`), a battle theme from the moment a Champion awakens (`battle.m4a`), and a short phrase for a win or a
-loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies played by computed instruments, written by
-`~/MusicGen/sealfall_music.py`. Sound effects are synthesised in the page. Both can be switched off
+loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies for a recorded orchestra, made by
+`~/MusicGen/sealfall_orchestra.py` with the recordings of VSCO 2 Community Edition (Versilian Studios, CC0). The `.ogg`
+copies are for the PC program. Sound effects are synthesised in the page. Both can be switched off
 under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.
