@@ -659,7 +659,7 @@ html.pcw #bgfx b{width:120vh;height:120vh;margin:-60vh 0 0 -60vh}
 html.pcw #bgfx b+b{width:66vh;height:66vh;margin:-33vh 0 0 -33vh}
 html.pcw .tbg .sky{left:-3%;top:-3%;width:106%;height:106%;aspect-ratio:auto;background:url(ui/title_wide.jpg) center/cover no-repeat}
 html.pcw .tbg i{top:72cqh}
-html.pcw .tbg::after{background:linear-gradient(rgba(239,228,203,.1) 0,rgba(239,228,203,.42) 45%,rgba(239,228,203,.66) 100%)}
+html.pcw .tbg::after{background:radial-gradient(44cqh 44cqh at 50% 32%,rgba(243,234,213,.66) 0 60%,rgba(243,234,213,0) 100%),linear-gradient(rgba(239,228,203,.1) 0,rgba(239,228,203,.42) 45%,rgba(239,228,203,.66) 100%)}
 html.pcw .tfit{width:min(92%,168vh);margin:0 auto;transform-origin:50% 0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"head picks" "seg picks" "go picks";align-content:center;align-items:center;justify-items:center;column-gap:5cqw;row-gap:3.4cqh}
 html.pcw .tfit>.head{grid-area:head;align-self:end}
 html.pcw .tfit>.col:nth-child(5){grid-area:picks}
@@ -2137,7 +2137,7 @@ async function ensureView(p,force){
   G.view=p.id;G.seen[p.id]=G.log.length;render();
 }
 async function askMulligan(p){
-  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}${NET?' <span class="clk"></span>':''}</h2><p>You start with these five cards. The diamond on a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
+  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}${NET?' <span class="clk"></span>':''}</h2><p>You start with these five cards. The number in the circle at the top of a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
 function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
@@ -2583,7 +2583,7 @@ async function tourStart(){
   await coach('champ',`[data-ref="u:${me.champ.uid}"]`,'Your Sealbearer',`${ch} leads your clan and fights like any other card. The big number is power. Every hit that lands on ${ch} breaks one of your seals.`,'1 of 5');
   await coach('seals','[data-a="seals0"]','Your five seals','Five cards from your deck, face down. Each hit on your Sealbearer breaks one: you draw that card and gain 1 aether. The rival has five too: break them all, then hit the Sealbearer once more to win.','2 of 5');
   await coach('aether','[data-a="pips0"]','Aether','Aether pays for your cards. You begin with 2 and gain 1 more at the start of every turn, plus 1 for each of your seals that breaks. Spent aether comes back every turn, so you can play bigger cards as the duel goes on.','3 of 5');
-  await coach('hand','[data-a="hand0"]','Your hand','The diamond on a card is its cost in aether. Tap a card to read it, then press Play. Allies stay on the field and can attack from your next turn. Rites happen once and are gone.','4 of 5');
+  await coach('hand','[data-a="hand0"]','Your hand','The number in the circle at the top of a card is its cost in aether. Tap a card to read it, then press Play. Allies stay on the field and can attack from your next turn. Rites happen once and are gone.','4 of 5');
   await coach('turn','[data-a="mid"]',first?'You go first':'The rival goes first',first?'Going first, you draw no card and nobody attacks yet. You have 3 aether: play a card that costs 3 or less if you have one, then press End turn.':'Watch the rival’s first turn: no attacks yet. Then it is yours: you draw a card and have 3 aether to spend.','5 of 5');
 }
 
@@ -2973,7 +2973,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Sealbearer`:'Choose your Sealbearer';
   let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw"><i class="comp" style="--ph:${(-(performance.now()/1000)%90).toFixed(2)}s;--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"></i><img class="mark" src="icons/icon.svg" alt=""></div><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
-  h+=`<div class="segs"><div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div><div class="fmt" role="group" aria-label="Format"><button class="chip${PREF.bo===3?'':' on'}" data-act="bo" data-v="1">One game</button><button class="chip${PREF.bo===3?' on':''}" data-act="bo" data-v="3">Best of 3</button>${T.mode==='ai'?`<button class="chip rlv" data-act="rlv" aria-label="Rival level: ${LEVELS[rivalLv()].name}. Tap to change.">${LEVELS[rivalLv()].name}${lvPips(rivalLv())}</button>`:''}</div></div>`;
+  h+=`<div class="segs"><div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">${PC?'Same PC':'Same phone'}</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div><div class="fmt" role="group" aria-label="Format"><button class="chip${PREF.bo===3?'':' on'}" data-act="bo" data-v="1">One game</button><button class="chip${PREF.bo===3?' on':''}" data-act="bo" data-v="3">Best of 3</button>${T.mode==='ai'?`<button class="chip rlv" data-act="rlv" aria-label="Rival level: ${LEVELS[rivalLv()].name}. Tap to change.">${LEVELS[rivalLv()].name}${lvPips(rivalLv())}</button>`:''}</div></div>`;
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;

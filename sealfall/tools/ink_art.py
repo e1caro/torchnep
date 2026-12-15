@@ -62,7 +62,7 @@ def words(job, clay, pics):
         n = 2 if clay else 1
         t.append(f"Image {n} shows the real animal" if len(pics) == 1 else f"Images {n} and {n + 1} show the real animal")
         t[-1] += ": take the true shape of the head, feet, fur, feathers and skin from there, but not its pose, background or photo look."
-    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", "No text, no letters, no signature, no frame."]
+    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", "Every object is whole, built like the real thing and held firmly or standing on something.", "No text, no letters, no signature, no frame."]
     return " ".join(t).replace("{R}", RING)
 
 
