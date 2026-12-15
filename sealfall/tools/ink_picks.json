@@ -144,7 +144,7 @@
 "t_minnow": 157434,
 "t_eel": 814998,
 "t_ray": 682120,
-"t_gull": 259696,
+"t_gull": 506153,
 "t_octo": 111299,
 "d_moth": 558452,
 "d_thief": 151405,
@@ -152,7 +152,7 @@
 "d_requiem": 339977,
 "d_bargain": 107025,
 "ch_zeph": 132292,
-"s_swift": 95639,
+"s_swift": 795291,
 "s_hawk": 166378,
 "s_griffin": 496733,
 "s_chain": 695775,
@@ -173,5 +173,12 @@
 "ch_zeph_alt": 462938,
 "ch_ravik_alt": 109076,
 "r_titan_alt": 587331,
-"r_giant_alt": 873786
+"r_giant_alt": 873786,
+"g_warden": 669060,
+"t_fry": 79349,
+"d_wisp": 457553,
+"d_fencer": 107605,
+"r_beetle": 340542,
+"back": 589193,
+"pack": 150203
 }

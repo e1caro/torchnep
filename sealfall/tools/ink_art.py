@@ -19,7 +19,7 @@ from pathlib import Path
 
 KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
 from ink_briefs import ALTS, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
@@ -151,12 +151,29 @@ def sheet(a):
     print(len(cells), "pictures")
 
 
+def cut_out(img):
+    """the packet alone: everything outside its ink outline becomes clear"""
+    w, h = img.size
+    wide = ImageOps.expand(img, 4, img.getpixel((1, 1)))
+    ImageDraw.floodfill(wide, (0, 0), (0, 255, 0), thresh=70)
+    mask = Image.new("L", wide.size, 255)
+    mask.putdata([0 if p == (0, 255, 0) else 255 for p in wide.getdata()])
+    img = img.convert("RGBA")
+    img.putalpha(mask.crop((4, 4, 4 + w, 4 + h)).filter(ImageFilter.GaussianBlur(.8)))
+    return img
+
+
 def install(a):
     picks = json.loads(Path(a.file).read_text())
     for name, seed in picks.items():
         if name in UI:
-            size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056)}.get(name, (960, 528))
+            size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056), "back": (500, 700)}.get(name, (960, 528))
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
+            if name == "pack":
+                cut_out(img.crop((95, 141, 611, 987))).save(Path(a.art).parent / "ui" / "pack.webp", quality=86)
+                continue
+            if name == "back":
+                img = img.crop((8, 11, 792, 1109))
             if name.startswith("table"):
                 w, h = img.size
                 img = img.crop((int(w * .09), int(h * .09), int(w * .91), int(h * .91)))

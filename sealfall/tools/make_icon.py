@@ -4,7 +4,7 @@ The logo stands alone: no tile behind it and no outline. A ring is drawn like a 
 the brush lands, dry and broken where it leaves. Small sizes get fewer, fuller bristles, so the rings stay clear at 16 px.
 
 Writes:
-    sealfall/icons/icon.svg, mark.svg (lighter, for the seals), icon-192.png, icon-512.png, favicon.png      logo on a clear background
+    sealfall/icons/icon.svg, mark.svg (lighter, for the seals), stamp.svg (one colour, for the wax), icon-192.png, icon-512.png, favicon.png      logo on a clear background
     sealfall/icons/apple-touch-icon.png, icon-maskable-512.png           logo on ivory (these two cannot be clear)
     android-sealfall/app/src/main/res/mipmap-*/ic_launcher*.png           logo on a clear background
     android-sealfall/app/src/main/res/drawable-nodpi/ic_launcher_*.png    ivory back, logo, one-colour logo
@@ -152,18 +152,19 @@ def draw(size, fill=1.0, back=None, mono=False):
     return canvas
 
 
-def svg_text(level=2, glow=True):
+def svg_text(level=2, stamp=None):
+    """stamp: one colour for the whole logo, as pressed in wax"""
     hexa = lambda c: "#%02x%02x%02x" % c
     path = lambda polys: "".join("M" + "L".join(f"{x * 100:.1f} {y * 100:.1f}" for x, y in pts) + "Z" for pts in polys)
     bx, by, side = bounds()
-    halo = f'<circle cx="50" cy="50" r="{GLOW * 100:.1f}" fill="url(#g)"/>' if glow else ""
+    halo = f'<circle cx="50" cy="50" r="{GLOW * 100:.1f}" fill="url(#g)"/>' if not stamp else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{bx * 100:.2f} {by * 100:.2f} {side * 100:.2f} {side * 100:.2f}"><defs>'
         f'<radialGradient id="g"><stop offset="0" stop-color="#ffc854" stop-opacity=".8"/><stop offset=".45" stop-color="#ffc854" stop-opacity=".31"/><stop offset="1" stop-color="#ffc854" stop-opacity="0"/></radialGradient>'
         f'<radialGradient id="s" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="{STAR_TALL * 62:.1f}"><stop offset="0" stop-color="{hexa(LIGHT)}"/><stop offset="1" stop-color="{hexa(GOLD)}"/></radialGradient></defs>'
         + halo
-        + "".join(f'<path fill="{hexa(g["colour"])}" d="{path(stroke(k, level))}"/>' for k, g in enumerate(RINGS))
-        + f'<path fill="url(#s)" d="{path([star_points()])}"/></svg>\n'
+        + "".join(f'<path fill="{stamp or hexa(g["colour"])}" d="{path(stroke(k, level))}"/>' for k, g in enumerate(RINGS))
+        + f'<path fill="{stamp or 'url(#s)'}" d="{path([star_points()])}"/></svg>\n'
     )
 
 
@@ -177,6 +178,7 @@ def main():
 
     (web / "icon.svg").write_text(svg_text(), encoding="utf-8", newline="\n")
     (web / "mark.svg").write_text(svg_text(1), encoding="utf-8", newline="\n")
+    (web / "stamp.svg").write_text(svg_text(1, "#f0b545"), encoding="utf-8", newline="\n")
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("favicon.png", 64)):
         draw(size, 0.96).save(web / name)
     draw(180, 0.72, IVORY).convert("RGB").save(web / "apple-touch-icon.png")

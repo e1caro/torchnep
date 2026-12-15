@@ -292,6 +292,17 @@ RULES = """
 .stage .lvl .lvp i{width:1.9cqw;height:1.9cqw;border-radius:0;background:none}
 .stage .lvl .lvp i.on{background:currentColor}
 .card.dim{filter:saturate(.45) contrast(.62) brightness(1.2)}
+.back,.pkback{background:url(icons/mark.svg) 50% 47.4%/41% no-repeat,url(ui/back.jpg) center/100% 100% no-repeat,#0d0b0a;box-shadow:0 0 0 1px #0d0b0a,0 .4cqw 1cqw rgba(70,48,24,.3)}
+.pile .back{background:var(--ks) center/66% no-repeat,var(--kn) center/104% no-repeat;box-shadow:none}
+.pkback{border-radius:1cqw}
+.pkback.cur{box-shadow:0 0 0 .5cqw var(--hot)}
+.pk{position:relative;width:46cqw;aspect-ratio:516/846;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 2cqw 3cqw rgba(60,40,20,.34))}
+.pk i{position:absolute;inset:0;background:url(icons/stamp.svg) 50.4% 50.1%/27.5% no-repeat,url(ui/pack.webp) center/100% 100% no-repeat}
+.pk i:nth-child(2){clip-path:polygon(0 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,0 100%)}
+.pk i:nth-child(3){clip-path:polygon(100% 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,100% 100%)}
+.pk .back{--w:34cqw;position:absolute;left:50%;top:50%;translate:-50% -50%}
+.pkname{text-align:center;font:800 7cqw/1 var(--title);margin:0}
+.pkname small{display:block;margin-top:1.4cqw;font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--hot);text-align:center}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
 html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
 """

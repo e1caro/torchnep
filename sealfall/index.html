@@ -855,6 +855,17 @@ html.pcw .pip{width:3.1cqw;height:4cqw}
 .stage .lvl .lvp i{width:1.9cqw;height:1.9cqw;border-radius:0;background:none}
 .stage .lvl .lvp i.on{background:currentColor}
 .card.dim{filter:saturate(.45) contrast(.62) brightness(1.2)}
+.back,.pkback{background:url(icons/mark.svg) 50% 47.4%/41% no-repeat,url(ui/back.jpg) center/100% 100% no-repeat,#0d0b0a;box-shadow:0 0 0 1px #0d0b0a,0 .4cqw 1cqw rgba(70,48,24,.3)}
+.pile .back{background:var(--ks) center/66% no-repeat,var(--kn) center/104% no-repeat;box-shadow:none}
+.pkback{border-radius:1cqw}
+.pkback.cur{box-shadow:0 0 0 .5cqw var(--hot)}
+.pk{position:relative;width:46cqw;aspect-ratio:516/846;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 2cqw 3cqw rgba(60,40,20,.34))}
+.pk i{position:absolute;inset:0;background:url(icons/stamp.svg) 50.4% 50.1%/27.5% no-repeat,url(ui/pack.webp) center/100% 100% no-repeat}
+.pk i:nth-child(2){clip-path:polygon(0 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,0 100%)}
+.pk i:nth-child(3){clip-path:polygon(100% 0,52% 0,48% 14%,53% 27%,47% 40%,54% 50%,46% 61%,52% 74%,48% 87%,51% 100%,100% 100%)}
+.pk .back{--w:34cqw;position:absolute;left:50%;top:50%;translate:-50% -50%}
+.pkname{text-align:center;font:800 7cqw/1 var(--title);margin:0}
+.pkname small{display:block;margin-top:1.4cqw;font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--hot);text-align:center}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
 html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
 /* inkui:end */
@@ -2948,7 +2959,7 @@ function openPack(){
   if(COLL.packs<1||PK.busy)return;
   COLL.packs--;PK.cards=rollPack();PK.cards.forEach(grant);PK.up=addXP(5*PK.cards.filter(x=>x.spare).length);storeColl();
   PK.i=-1;closeSheet();closeInsp();packEl.hidden=false;
-  packEl.innerHTML=`<div class="pkwrap" data-act="pktap"><div class="pk"><img src="icons/icon.svg" alt=""><b>Sealfall</b><small>Booster · 5 cards</small></div><p class="tag">Tap to open</p></div>`;
+  packEl.innerHTML=`<div class="pkwrap" data-act="pktap"><div class="pk"><span class="back"></span><i></i><i></i></div><p class="pkname">Sealfall<small>Booster · 5 cards</small></p><p class="tag">Tap to open</p></div>`;
   sfx.card();
   const pk=packEl.querySelector('.pk'),H=app.clientHeight;
   if(!still())pk.animate([{translate:`0 ${-H*.7}px`,rotate:'-8deg',easing:'cubic-bezier(.5,0,.75,.6)'},{translate:'0 0',rotate:'3deg',offset:.6,easing:'ease-out'},{translate:`0 ${-H*.025}px`,rotate:'-1.5deg',offset:.8,easing:'ease-in-out'},{translate:'0 0',rotate:'0deg'}],{duration:620});
@@ -2959,8 +2970,9 @@ async function packTap(){
   PK.busy=true;
   if(PK.i<0){
     const pk=packEl.querySelector('.pk');sfx.draw();
-    if(pk&&!still())await pk.animate([{rotate:'0deg',scale:1},{rotate:'-5deg',scale:.97},{rotate:'5deg',scale:.96},{rotate:'-4deg',scale:.94},{rotate:'0deg',scale:.92,offset:.78,easing:'ease-in'},{rotate:'0deg',scale:1.5,opacity:0}],{duration:560,easing:'ease-in-out'}).finished.catch(()=>{});
+    if(pk&&!still())await pk.animate([{rotate:'0deg',scale:1},{rotate:'-5deg',scale:.97},{rotate:'5deg',scale:.96},{rotate:'-4deg',scale:.94},{rotate:'0deg',scale:.95}],{duration:400,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
     sfx.seal();
+    if(pk&&!still())await Promise.all([...pk.querySelectorAll('i')].map((e,k)=>{const d=k?1:-1;return e.animate([{translate:'0 0',rotate:'0deg',easing:'cubic-bezier(.2,.9,.4,1)'},{translate:`${d*9}% -1%`,rotate:`${d*4}deg`,offset:.3,opacity:1,easing:'cubic-bezier(.5,0,.9,.6)'},{translate:`${d*48}% 14%`,rotate:`${d*16}deg`,offset:.75,opacity:.9},{translate:`${d*70}% 34%`,rotate:`${d*26}deg`,opacity:0}],{duration:620,fill:'forwards'}).finished.catch(()=>{});}));
   }
   PK.i++;packShow();PK.busy=false;
 }
