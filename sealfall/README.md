@@ -157,6 +157,16 @@ Verdant Circle at 60 % and Glass Tide at 38 %, because a longer duel and seal he
 tuning (healing only at 1 seal or none, Brokk awakened +1, Seren awakened +1, a few powers) 12,000 duels give 48.4 % to
 52.0 % per crew (error 0.8), first seat 50.1 %, worst pairing Glass Tide over Umbral Court 62.1 to 37.9.
 
+Floating aether (15 Dec 2026): Oma's Passive is no longer +1 power on the rival's turn. If Verdant Circle still has
+unspent aether when its turn starts, it gets 1 extra aether for that turn only (`p.ae.fl`, the green gem in the aether
+box; it is paid first, does not come back and does not count for the limit of 10). The computer keeps 1 aether when an
+ally in hand costs exactly what it would have next turn. Bael, Rootwall went from 6 to 5 power to make up for it. 14,700
+duels: crews 47.8 % to 54.0 % (error 0.7), Verdant 50.0 %, worst pairing Verdant over Stone Hold 61.6 to 38.4. Two floating
+aether would give Verdant 56.6 %, one plus the old +1 power 62.1 %.
+
+The *Sound and motion* sheet (note button, or Menu in a duel) also has *Card animation*: off stops the drift, light, sparks,
+tilt and clip of a card you read (`SND.cards`, class `nocm`); battle movement stays.
+
 The look: warm parchment, dark ink, vermilion seals and fine ornamental frames (corner brackets, crests and small
 jewels, all drawn by code in the style sheet); titles in Shippori Mincho B1, labels and
 numbers in Barlow Condensed (both under the SIL Open Font License; the Latin part of each weight used is in `fonts/`

@@ -541,6 +541,11 @@ button.pl:active{scale:.94}
 .gem.g1{background:conic-gradient(from 0deg at 50% 42%,#e6ffe9 0 52deg,#5fbf72 52deg 128deg,#1f7a35 128deg 180deg,#2f9347 180deg 232deg,#86d996 232deg 308deg,#e6ffe9 308deg)}
 .gem.g2{background:conic-gradient(from 0deg at 50% 42%,#fff6cf 0 52deg,#eebf45 52deg 128deg,#9a6a08 128deg 180deg,#bd881a 180deg 232deg,#f3d679 232deg 308deg,#fff6cf 308deg)}
 .gem.g3{background:conic-gradient(from 0deg at 50% 42%,#ffe3ec 0 52deg,#e2487a 52deg 128deg,#8c1140 128deg 180deg,#6c2fa8 180deg 232deg,#59b9e6 232deg 308deg,#ffe3ec 308deg);animation:gemglow 2.6s ease-in-out infinite}
+.flo{display:inline-flex;align-items:center;gap:.5cqw;font:italic 700 3.6cqw/1 var(--num);color:#2c7a35;animation:flobob 2.6s ease-in-out infinite}
+.flo i{width:2.7cqw;height:3.5cqw;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:conic-gradient(from 0deg at 50% 42%,#f3ffd9 0 52deg,#8ed05a 52deg 128deg,#357f2c 128deg 180deg,#4c9a3b 180deg 232deg,#b3e383 232deg 308deg,#dff7bd 308deg)}
+@keyframes flobob{50%{translate:0 -.8cqw}}
+html.nocm .card.big,html.nocm .card.big *,html.nocm .card.big::before,html.nocm .card.big::after,html.nocm .gem.g3{animation:none!important}
+html.nocm .live,html.nocm .card .art video.mv{display:none}
 @keyframes gemglow{50%{filter:brightness(1.35) saturate(1.2)}}
 .card:has(.gem.g2)::after{filter:sepia(.9) saturate(2.2) hue-rotate(-8deg)}
 .card:has(.gem.g3)::after{filter:sepia(1) saturate(3) hue-rotate(-40deg)}
@@ -706,7 +711,7 @@ const CARDS={};
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
 // champions
 def('ch_vael','cinder','champ','Vael','the Kilnheart',0,5,0,{tx:[['Passive','Your first ally attack each turn gets +1 power.'],['Awakened','On your turn, all your allies get +1 power.']]});
-def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','During the rival turn, your Champion gets +1 power.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
+def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','Floating aether: 1 unspent aether carries into your next turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
 def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn. Your Champion has +1 power.']]});
 // Cinder Vanguard
 def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0);
@@ -728,7 +733,7 @@ def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,2,{kw:['guard']});
 def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{kw:['grow'],onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
 def('g_boar','grove','ally','Dorn','Stonehide',3,5,2,{kw:['grow']});
 def('g_stag','grove','ally','Elowen','Lanternhorn',4,4,1,{onPlay:{k:'heal',max:1},tx:[['On Play','If you have 1 seal or none, the top card of your deck becomes a new seal.']]});
-def('g_ent','grove','ally','Bael','Rootwall',5,6,1,{kw:['grow','guard']});
+def('g_ent','grove','ally','Bael','Rootwall',5,5,1,{kw:['grow','guard']});
 def('g_elder','grove','ally','Mossback','the Elder',6,8,1,{onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('g_titan','grove','ally','Yggra','Worldroot Titan',8,10,0,{kw:['guard'],onPlay:{k:'spend',n:2,max:99},tx:[['On Play','Spend up to 2 rival allies.']]});
 def('g_bark','grove','rite','Barkskin','',1,0,0,{counter:{n:3},tx:[['Counter','The defending card gets +3 power for this battle.']]});
@@ -1161,7 +1166,11 @@ const opp=p=>G.players[1-p.id];
 const card=u=>CARDS[u.cid];
 const hasKw=(u,k)=>card(u).kw.includes(k);
 const awake=p=>p.seals.length<=2;
-const aeTotal=p=>p.ae.ready+p.ae.spent+p.champ.imb+p.field.reduce((s,u)=>s+u.imb,0);
+const fl=p=>p.ae.fl||0;
+const ownImb=u=>u.imb-(u.ifl||0);
+const aeTotal=p=>p.ae.ready-fl(p)+p.ae.spent+ownImb(p.champ)+p.field.reduce((s,u)=>s+ownImb(u),0);
+function take(p,n){const f=Math.min(fl(p),n);p.ae.ready-=n;p.ae.fl=fl(p)-f;return n-f;}
+function infuse(p,u,n){u.ifl=(u.ifl||0)+n-take(p,n);u.imb+=n;}
 const nm=p=>NET?(p.id===NET.me?'You':NET.names[p.id]):G.pvp?`Player ${p.id+1}`:(p.id===0?'You':'Rival');
 const tname=p=>(NET?p.id===NET.me:!G.pvp)?'Your turn':`${nm(p)}’s turn`;
 const S=(p,verb)=>nm(p)==='You'?`You ${verb}`:`${nm(p)} ${verb}s`;
@@ -1169,7 +1178,7 @@ const poss=p=>nm(p)==='You'?'your':`${nm(p)}’s`;
 function log(t){G.log.push(t);if(G.log.length>80){G.log.shift();G.seen=G.seen.map(n=>Math.max(0,n-1));}}
 function mkPlayer(id,faction,isAI,list){
   const deck=shuffle(list?list.slice():DECKS[faction].flatMap(([c,n])=>Array(n).fill(c)));
-  return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0},flags:{}};
+  return {id,isAI,faction,champ:{uid:'c'+id,cid:FACTIONS[faction].champ,spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0,fl:0},flags:{}};
 }
 function mkUnit(cid){return {uid:'u'+(G.uid++),cid,spent:false,imb:0,buffs:[],sick:true};}
 function pow(p,u){
@@ -1178,7 +1187,6 @@ function pow(p,u){
   const mine=G.turn===p.id;
   if(mine)v+=u.imb;
   if(u.isChamp&&(p.faction==='stone'||p.faction==='tide')&&awake(p))v+=1;
-  if(u.isChamp&&p.faction==='grove'&&!mine)v+=1;
   if(!u.isChamp){
     if(p.faction==='cinder'&&mine&&awake(p))v+=1;
     
@@ -1218,7 +1226,7 @@ async function ambHeld(ap,dp,B){
 const canAmbush=(p,cid)=>CARDS[cid].kw.includes('ambush')&&p.field.length<MAXFIELD;
 const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&hasKw(u,'guard')&&!hasKw(B.att,'stalk');
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
-function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=u.imb;u.imb=0;}
+function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=ownImb(u);u.imb=0;u.ifl=0;}
 
 /* an ally is defeated: Last Breath effects and the Umbral Court's passive happen here */
 async function defeated(p,u){
@@ -1317,14 +1325,17 @@ async function setup(){
 }
 async function startTurn(){
   const p=G.players[G.turn];G.n++;
-  let back=p.champ.imb;p.champ.imb=0;p.champ.spent=false;
-  for(const u of p.field){back+=u.imb;u.imb=0;u.spent=!!u.stun;u.stun=false;u.sick=false;}
+  const keep=p.faction==='grove'&&G.n>2&&p.ae.ready>0;
+  p.ae.ready-=fl(p);p.ae.fl=0;
+  let back=ownImb(p.champ);p.champ.imb=0;p.champ.ifl=0;p.champ.spent=false;
+  for(const u of p.field){back+=ownImb(u);u.imb=0;u.ifl=0;u.spent=!!u.stun;u.stun=false;u.sick=false;}
   p.ae.ready+=p.ae.spent+back;p.ae.spent=0;
   for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='ownerNext');
   p.flags={};
   for(const u of p.field)if(hasKw(u,'grow')&&(u.grown||0)<2){u.grown=(u.grown||0)+1;u.buffs.push({n:1,until:'perm'});log(`${card(u).name} grows: +1 power.`);}
   let gain=1;if(p.faction==='grove'&&awake(p))gain++;
   p.ae.ready+=Math.min(gain,MAXAE-aeTotal(p));
+  if(keep){p.ae.ready++;p.ae.fl=1;log(`Floating aether: ${nm(p)==='You'?'you have':nm(p)+' has'} 1 extra aether this turn.`);}
   if(G.n>1){
     if(!p.deck.length){win(1-p.id,`${nm(p)==='You'?'Your deck is':nm(p)+'’s deck is'} empty.`);return;}
     drawN(p,1);
@@ -1332,6 +1343,7 @@ async function startTurn(){
     if(p.faction==='dusk'&&awake(p)&&effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});
   }
   render();
+  if(keep)floatAt(p.champ.uid,'+1 floating','good');
 }
 function endTurn(){
   for(const p of G.players)for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='turn');
@@ -1438,7 +1450,7 @@ async function netTurn(p){
     if(!m||typeof m!=='object')return netBad();
     if(m.a==='end')break;
     if(m.a==='play'){if(!Number.isInteger(m.i)||m.i<0||m.i>=p.hand.length||playable(p,p.hand[m.i]))return netBad();await playCard(p,m.i);}
-    else if(m.a==='imbue'){const f=findUnit(m.u);if(!f||f.p!==p||p.ae.ready<1)return netBad();p.ae.ready--;f.u.imb++;log(`${S(p,'infuse')} ${card(f.u).name} with 1 aether.`);if(!FAST){sfx.card();render();if(mine)openInsp('u:'+m.u);}}
+    else if(m.a==='imbue'){const f=findUnit(m.u);if(!f||f.p!==p||p.ae.ready<1)return netBad();infuse(p,f.u,1);log(`${S(p,'infuse')} ${card(f.u).name} with 1 aether.`);if(!FAST){sfx.card();render();if(mine)openInsp('u:'+m.u);}}
     else if(m.a==='attack'){const f=findUnit(m.u),t=findUnit(m.t);if(G.n<2||!f||f.p!==p||!canAttack(p,f.u)||!t||t.p===p||!(t.u.isChamp||t.u.spent))return netBad();await battle(p,f.u,t.u);}
     else return netBad();
     render();
@@ -1506,7 +1518,7 @@ function netSignal(s){
   if(s.void)return netStop('The duel was closed without a winner.');
   if(s.quit!=null&&s.quit!==NET.me)netStop(`${esc(NET.names[s.quit])} gave up the duel.`,true);
 }
-function pay(p,n){p.ae.ready-=n;p.ae.spent+=n;}
+function pay(p,n){p.ae.spent+=take(p,n);}
 function playable(p,cid){
   const c=CARDS[cid];
   if(c.type==='rite'&&!c.main)return 'Counter rites are played while you defend.';
@@ -1592,9 +1604,10 @@ async function breakSeal(dp){
 }
 
 /* ===================== computer player ===================== */
+const aiSaves=p=>p.faction==='grove'&&!fl(p)&&p.hand.some(c=>CARDS[c].type==='ally'&&CARDS[c].cost===aeTotal(p)+2)?1:0;
 function aiPickPlay(p){
   let best=null;
-  const reserve=(p.hand.some(c=>CARDS[c].counter)&&aeTotal(p)>=5)?1:0;
+  const reserve=aiSaves(p)||(p.hand.some(c=>CARDS[c].counter)&&aeTotal(p)>=5)?1:0;
   p.hand.forEach((cid,idx)=>{
     const c=CARDS[cid],cost=costOf(p,cid);
     if(cost>p.ae.ready)return;
@@ -1632,7 +1645,7 @@ function aiBestAttack(p){
       if(p.faction==='cinder'&&!a.isChamp&&!p.flags.first)base+=1;
       base+=momentum(p);
       if(c.onAttack&&c.onAttack.k==='vsChamp'&&t.isChamp)base+=c.onAttack.n;
-      let need=Math.max(0,pow(o,t)-base),ae=p.ae.ready,useDrums=false;
+      let need=Math.max(0,pow(o,t)-base),ae=p.ae.ready-(p.ae.ready&&o.seals.length?aiSaves(p):0),useDrums=false;
       if(need>=2&&drums>=0&&ae>=1){useDrums=true;ae-=1;need=Math.max(0,need-3);}
       if(need>ae||need>3)continue;
       const lethalHit=t.isChamp&&!o.seals.length;
@@ -1654,7 +1667,7 @@ async function aiTurn(p){
     const m=aiBestAttack(p);if(!m)break;
     if(m.useDrums){await playCard(p,p.hand.indexOf('c_drums'),{aiTarget:m.a});}
     const n=Math.min(m.need,p.ae.ready);
-    if(n>0){p.ae.ready-=n;m.a.imb+=n;log(`${S(p,'infuse')} ${card(m.a).name} with ${n} aether.`);if(!FAST){render();floatAt(m.a.uid,'+'+n,'brass');await sleep(450);}}
+    if(n>0){infuse(p,m.a,n);log(`${S(p,'infuse')} ${card(m.a).name} with ${n} aether.`);if(!FAST){render();floatAt(m.a.uid,'+'+n,'brass');await sleep(450);}}
     await battle(p,m.a,m.t);
   }
   await sleep(300);
@@ -1803,7 +1816,7 @@ function onAct(act_,el){
     case 'confirm':if(UI.resolve&&UI.mode==='defend')UI.resolve();break;
     case 'close':closeInsp();break;
     case 'play':{const i=+UI.insp.slice(2);if(NET){if(UI.mode==='idle'&&UI.netAct&&!playable(me,me.hand[i]))UI.netAct({a:'play',i});break;}act(()=>playCard(me,i));break;}
-    case 'imbue':{const f=findUnit(UI.insp.slice(2));if(NET){if(UI.mode==='idle'&&UI.netAct&&f&&f.p===me&&me.ae.ready>0)UI.netAct({a:'imbue',u:f.u.uid});break;}if(UI.mode==='idle'&&!UI.busy&&f&&f.p===me&&me.ae.ready>0){me.ae.ready--;f.u.imb++;sfx.card();log(`You infuse ${card(f.u).name} with 1 aether.`);save();render();renderInsp();}break;}
+    case 'imbue':{const f=findUnit(UI.insp.slice(2));if(NET){if(UI.mode==='idle'&&UI.netAct&&f&&f.p===me&&me.ae.ready>0)UI.netAct({a:'imbue',u:f.u.uid});break;}if(UI.mode==='idle'&&!UI.busy&&f&&f.p===me&&me.ae.ready>0){infuse(me,f.u,1);sfx.card();log(`You infuse ${card(f.u).name} with 1 aether.`);save();render();renderInsp();}break;}
     case 'attack':{const f=findUnit(UI.insp.slice(2));if(!f)break;
       if(NET){if(UI.mode!=='idle'||!UI.netAct||!canAttack(me,f.u))break;(async()=>{
         UI.atk={A:pow(me,f.u)+momentum(me)+(me.faction==='cinder'&&!f.u.isChamp&&!me.flags.first?1:0)};
@@ -1825,6 +1838,7 @@ function onAct(act_,el){
     case 'trash':openTrash(+el.dataset.v);break;
     case 'sound':openSound();break;
     case 'tmusic':SND.music=!SND.music;storeSnd();music.sync();openSound();if(!titleEl.hidden)renderTitle();break;
+    case 'tcards':SND.cards=SND.cards===false;storeSnd();cardMove();if(SND.cards===false){motionDrop();motionDrop(PCD);}openSound();break;
     case 'tsfx':SND.sfx=!SND.sfx;storeSnd();openSound();if(!titleEl.hidden)renderTitle();break;
     case 'guideon':GUIDE.level='new';GUIDE.seen={};storeGuide();openRules();break;
     case 'closesheet':closeSheet();break;
@@ -1913,9 +1927,9 @@ function fieldRow(p){let h='<div class="field">';for(let i=0;i<MAXFIELD;i++)h+=p
 function champRow(p){
   let pile='';for(let i=0;i<p.seals.length;i++)pile+=`<div class="back" data-k="s${p.id}:${i}"></div>`;
   if(!p.seals.length)pile='<span class="none">Next hit<br>wins</span>';
-  let pips='';const imb=aeTotal(p)-p.ae.ready-p.ae.spent,nt=p.discard.length;
-  for(let i=0;i<MAXAE;i++)pips+=`<i class="pip ${i<p.ae.ready?'ready':i<p.ae.ready+imb?'imb':i<aeTotal(p)?'spent':''}" data-p="${p.id}:${i}"></i>`;
-  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile" data-a="seals${p.id}">${pile}</div><div class="lbl wax"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="aebox" data-a="pips${p.id}"><div class="aeh"><b>${p.ae.ready}</b><small>of ${aeTotal(p)}</small><span>Aether</span></div><div class="pips">${pips}</div></div><div class="stk"><div class="pl"><div class="st" data-a="deck${p.id}">${'<i class="back"></i>'.repeat(Math.min(4,Math.ceil(p.deck.length/8)))||'<i class="slot"></i>'}</div><span><b>${p.deck.length}</b><small>deck</small></span></div><button class="pl" data-act="trash" data-v="${p.id}" aria-label="Trash: ${nt} card${nt===1?'':'s'}. Open it"><div class="st">${nt?'<i class="und"></i>'.repeat(Math.min(3,Math.ceil((nt-1)/6)))+cardHTML(p.discard[nt-1]):'<i class="slot"></i>'}</div><span><b>${nt}</b><small>trash</small></span></button></div></div></div>`;
+  let pips='';const own=p.ae.ready-fl(p),imb=aeTotal(p)-own-p.ae.spent,nt=p.discard.length;
+  for(let i=0;i<MAXAE;i++)pips+=`<i class="pip ${i<own?'ready':i<own+imb?'imb':i<aeTotal(p)?'spent':''}" data-p="${p.id}:${i}"></i>`;
+  return `<div class="champrow f-${p.faction}"><div class="seals"><div class="pile" data-a="seals${p.id}">${pile}</div><div class="lbl wax"><b>${p.seals.length}</b> seal${p.seals.length===1?'':'s'}</div></div>${unitHTML(p,p.champ)}<div class="res"><div class="aebox" data-a="pips${p.id}"><div class="aeh"><b>${own}</b><small>of ${aeTotal(p)}</small>${fl(p)?'<em class="flo" title="Floating aether"><i></i>+1</em>':''}<span>Aether</span></div><div class="pips">${pips}</div></div><div class="stk"><div class="pl"><div class="st" data-a="deck${p.id}">${'<i class="back"></i>'.repeat(Math.min(4,Math.ceil(p.deck.length/8)))||'<i class="slot"></i>'}</div><span><b>${p.deck.length}</b><small>deck</small></span></div><button class="pl" data-act="trash" data-v="${p.id}" aria-label="Trash: ${nt} card${nt===1?'':'s'}. Open it"><div class="st">${nt?'<i class="und"></i>'.repeat(Math.min(3,Math.ceil((nt-1)/6)))+cardHTML(p.discard[nt-1]):'<i class="slot"></i>'}</div><span><b>${nt}</b><small>trash</small></span></button></div></div></div>`;
 }
 function midHTML(me){
   const last=G.log[G.log.length-1]||'';let m1,m2=last,btn='';
@@ -1965,7 +1979,7 @@ const MV={base:/SealfallApp\//.test(navigator.userAgent)?'https://e1caro.github.
 fetch(MV.base+'list.json').then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l))MV.has=new Set(l.filter(x=>/^[a-z0-9_]+$/.test(x)));}).catch(()=>{});
 function motionDrop(S=MV){if(S.el){S.el.pause();S.el.removeAttribute('src');S.el.load();S.el.remove();}S.el=null;S.name='';}
 function motionAttach(root=inspEl,S=MV){
-  const a=root.querySelector('.card.big .art'),img=a&&a.querySelector('img'),m=img&&/art\/([a-z0-9_]+)\.jpg/.exec(img.getAttribute('src')||''),name=m&&MV.has.has(m[1])&&!still()?m[1]:'';
+  const a=root.querySelector('.card.big .art'),img=a&&a.querySelector('img'),m=img&&/art\/([a-z0-9_]+)\.jpg/.exec(img.getAttribute('src')||''),name=m&&MV.has.has(m[1])&&!still()&&SND.cards!==false?m[1]:'';
   if(!name)return motionDrop(S);
   if(S.name!==name||!S.el){
     motionDrop(S);
@@ -2080,7 +2094,7 @@ function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
 function openSheet(html){sheetEl.dataset.sc='';sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
 function openMenu(){
   const canQuit=G&&(NET||G.over||(UI.mode==='idle'&&!UI.busy));
-  openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="sound">Sound</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>${NET?'Give up':'Leave duel'}</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}${PC?'<p class="pckeys"><span><b>1–9</b>open a card in hand</span><span><b>Space</b>play it, end turn, confirm</span><span><b>Esc</b>back</span><span><b>F11</b>full screen</span><span><b>Right click</b>open a card</span></p>':''}`);
+  openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="sound">Sound and motion</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>${NET?'Give up':'Leave duel'}</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}${PC?'<p class="pckeys"><span><b>1–9</b>open a card in hand</span><span><b>Space</b>play it, end turn, confirm</span><span><b>Esc</b>back</span><span><b>F11</b>full screen</span><span><b>Right click</b>open a card</span></p>':''}`);
 }
 function openRules(){
   openSheet(`<h2>How to play</h2><ul>
@@ -2088,7 +2102,7 @@ function openRules(){
 <li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
 <li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
 <li><b>Field.</b> You can have ${MAXFIELD} allies. With a full field you can still play an ally: choose one of yours to discard first. It goes to your trash and its effects do not happen.</li>
-<li><b>Aether.</b> Pay it to play allies and rites. You can also infuse: tap one of your cards that can attack and press Infuse to put 1 aether on it for +1 power until your turn ends; that aether comes back at your next turn. Spent aether comes back at the start of your turn.</li>
+<li><b>Aether.</b> Pay it to play allies and rites. You can also infuse: tap one of your cards that can attack and press Infuse to put 1 aether on it for +1 power until your turn ends; that aether comes back at your next turn. Spent aether comes back at the start of your turn. Aether you did not spend is wasted, except for Oma: 1 of it floats, so she has 1 extra aether that turn (the green gem).</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Champion or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
 <li><b>Momentum.</b> Every attack after your first in a turn has +1 power. Open with a strong card so the small ones can follow.</li>
 <li><b>Defend.</b> Tilt your ready allies to add their Cover bonus, block with a ready Guardian, pay for a Counter rite, or play an Ambush ally from your hand: it costs 0, arrives ready to cover or block, and each crew’s has its own trick (burn, pin or return the attacker, make the rival discard, grow, or take the hit). A tilted ally cannot cover or block until your next turn, and the rival can attack it.</li>
@@ -2290,6 +2304,7 @@ setTimeout(iosHint,1500);
 /* ===================== sound: synthesised effects and one music loop ===================== */
 let SND={music:true,sfx:true};
 try{Object.assign(SND,JSON.parse(localStorage.getItem('sealfall.sound.v1')||'{}'));}catch(e){}
+const cardMove=()=>document.documentElement.classList.toggle('nocm',SND.cards===false);cardMove();
 const storeSnd=()=>{try{localStorage.setItem('sealfall.sound.v1',JSON.stringify(SND));}catch(e){}};
 const sfx=(()=>{
   let ac=null,nz=null,out=null;
@@ -2354,7 +2369,7 @@ setInterval(tune,400);
 document.addEventListener('visibilitychange',()=>music.sync());
 addEventListener('pointerdown',()=>{sfx.unlock();music.start();},{passive:true});
 function openSound(){
-  openSheet(`<h2>Sound</h2><div class="col"><button class="btn${SND.music?'':' ghost'}" data-act="tmusic">Music: ${SND.music?'on':'off'}</button><button class="btn${SND.sfx?'':' ghost'}" data-act="tsfx">Sound effects: ${SND.sfx?'on':'off'}</button></div>`);
+  openSheet(`<h2>Sound and motion</h2><div class="col"><button class="btn${SND.music?'':' ghost'}" data-act="tmusic">Music: ${SND.music?'on':'off'}</button><button class="btn${SND.sfx?'':' ghost'}" data-act="tsfx">Sound effects: ${SND.sfx?'on':'off'}</button><button class="btn${SND.cards===false?' ghost':''}" data-act="tcards">Card animation: ${SND.cards===false?'off':'on'}</button></div>`);
 }
 
 /* ===================== motion: cards glide from one state of the board to the next ===================== */
@@ -2650,7 +2665,7 @@ function openCollection(){
 /* living cards: the big card leans toward the finger and springs back */
 {let cur=null;
   const rest=()=>{if(!cur)return;cur.style.transition='transform .5s cubic-bezier(.3,1.6,.5,1)';cur.style.transform='';cur=null;};
-  const lean=e=>{const c=e.target.closest&&e.target.closest('#insp .card.big,#pack .card.big');if(c!==cur)rest();if(!c||still())return;cur=c;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .09s linear';c.style.transform=`perspective(700px) rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*10).toFixed(1)}deg) scale(1.03)`;};
+  const lean=e=>{const c=e.target.closest&&e.target.closest('#insp .card.big,#pack .card.big');if(c!==cur)rest();if(!c||still()||SND.cards===false)return;cur=c;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .09s linear';c.style.transform=`perspective(700px) rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*10).toFixed(1)}deg) scale(1.03)`;};
   app.addEventListener('pointermove',lean,{passive:true});app.addEventListener('pointerdown',lean,{passive:true});
   for(const k of ['pointerup','pointercancel','pointerleave'])app.addEventListener(k,rest,{passive:true});}
 const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||null;
@@ -2703,7 +2718,7 @@ addEventListener('resize',fitTitle);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
-  let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw"><i class="comp" style="--ph:${(-(performance.now()/1000)%90).toFixed(2)}s;--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"></i><img class="mark" src="icons/icon.svg" alt=""></div><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
+  let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw"><i class="comp" style="--ph:${(-(performance.now()/1000)%90).toFixed(2)}s;--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"></i><img class="mark" src="icons/icon.svg" alt=""></div><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
   h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div>`;
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
