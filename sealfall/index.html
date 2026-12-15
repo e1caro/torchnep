@@ -177,8 +177,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sheet .loglist{font-size:3.5cqw;color:var(--muted);display:flex;flex-direction:column;gap:1cqw}
 .mull{display:flex;justify-content:center;gap:1.6cqw;flex-wrap:wrap;padding:1cqw}
 .mull .card{--w:calc(var(--cw)*.94)}
-.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4cqw;justify-items:center;padding:.6cqw}
-.gal .card{--w:18.6cqw}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw;justify-items:center;padding:.6cqw}
+.gal .card{--w:17cqw}
 .gal h3{grid-column:1/-1;justify-self:start;font:800 5.4cqw/1.1 var(--title);margin:2cqw 0 0;color:var(--fc)}
 
 /* ---------- deck builder ---------- */
@@ -191,20 +191,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dk small{display:block;font-weight:400;font-size:3.2cqw;color:var(--muted)}
 .sbtn{background:rgba(247,239,220,0.6);border:1.5px solid rgba(43,33,24,0.5);border-radius:var(--blade);color:var(--ink);font:700 3.4cqw/1 var(--num);letter-spacing:.07em;text-transform:uppercase;padding:2.8cqw 3.2cqw;flex:none}
 .sbtn.new{border-style:dashed;border-color:var(--fc);color:var(--fc)}
-.gal.ed{grid-template-columns:repeat(3,1fr);gap:3cqw 2cqw}
-.gal.ed .card{--w:25cqw}
+.gal.ed{grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw 1.6cqw}
+.gal.ed .card{--w:23.4cqw}
 .cell{display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
 .cell .card.zero{filter:saturate(.3) brightness(.62)}
-.step{display:flex;align-items:center;gap:1.6cqw;font:700 4.6cqw/1 var(--num);color:var(--muted)}
-.step button{width:9.4cqw;height:9.4cqw;border-radius:50%;border:1.5px solid rgba(43,33,24,0.5);background:rgba(247,239,220,0.6);color:var(--ink);font:700 5.4cqw/1 var(--num);padding:0}
+.step{display:flex;align-items:center;gap:1cqw;font:700 4.6cqw/1 var(--num);color:var(--muted)}
+.step button{width:9cqw;height:9cqw;border-radius:50%;border:1.5px solid rgba(43,33,24,0.5);background:rgba(247,239,220,0.6);color:var(--ink);font:700 5.4cqw/1 var(--num);padding:0}
 .step button:disabled{opacity:.28}
 .step b{min-width:4cqw;text-align:center}
 .step b.has{color:var(--pop)}
 .dname{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:var(--blade);color:var(--ink);font:700 max(16px,4.4cqw)/1.2 var(--num);-webkit-user-select:text;user-select:text;padding:2.4cqw 3.2cqw;width:100%}
-.dstat{display:flex;gap:4cqw;flex-wrap:wrap;font:700 4cqw/1.2 var(--num);position:sticky;top:-5.4cqw;background:var(--panel);padding:2.4cqw 0;z-index:3;border-bottom:1px solid var(--line)}
+.dstat{display:flex;gap:4cqw;flex-wrap:wrap;font:700 4cqw/1.2 var(--num);position:sticky;top:-7cqw;background:var(--panel);padding:3cqw 0 2.4cqw;z-index:5;border-bottom:1px solid var(--line)}
 .dstat .ok{color:var(--good)}
 .dstat .no{color:var(--bad)}
-.acts2{display:flex;gap:2.4cqw;position:sticky;bottom:-5cqw;background:var(--panel);padding:2.4cqw 0 5cqw;z-index:3}
+.acts2{display:flex;gap:2.4cqw;position:sticky;bottom:-6.4cqw;flex:none;margin:0 -6.4cqw -6.4cqw;padding:2.4cqw 6.4cqw 6.4cqw;background:var(--c3) left bottom/11cqw no-repeat,var(--c4) right bottom/11cqw no-repeat,var(--panel);z-index:6}
 .acts2 .btn{flex:1}
 /* ---------- title ---------- */
 .screen{position:absolute;inset:0;z-index:35;padding:4cqh 4cqw 4cqh;overflow:hidden;overflow:clip;overscroll-behavior:none;background:var(--bg)}
@@ -346,7 +346,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lvl span i{display:block;height:100%;background:var(--pop);border-radius:inherit}
 .lvl small{grid-column:1/-1;font:600 3.3cqw/1 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card.locked{filter:grayscale(1) brightness(.4)}
-.card .own{position:absolute;right:calc(var(--u)*-.3);top:calc(var(--u)*-.3);background:var(--paper);color:var(--ink);font:700 calc(var(--u)*1.25)/1 var(--num);padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);box-shadow:0 0 0 calc(var(--u)*.1) var(--fc)}
+.card .own{position:absolute;left:calc(var(--u)*.55);top:calc(var(--u)*3.7);z-index:4;background:var(--paper);color:var(--ink);font:700 calc(var(--u)*1.25)/1 var(--num);padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);box-shadow:0 0 0 calc(var(--u)*.1) var(--fc)}
 .card .own:empty{display:none}
 .card .altb{position:absolute;left:calc(var(--u)*-.3);bottom:calc(var(--u)*-.3);background:var(--pop);color:var(--paper);font:700 calc(var(--u)*1.2)/1 var(--num);padding:calc(var(--u)*.22) calc(var(--u)*.4);border-radius:calc(var(--u)*.4)}
 .ownl{display:block;text-align:center;font:600 2.9cqw/1.2 var(--num);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -628,7 +628,8 @@ html.pc:not(.pcw) #pcbar{display:flex;align-items:center;position:fixed;inset:0 
 html.pcw{--matw:min(100vw,178vh);--appwin-ink:#2b2118;--appwin-hover:rgba(43,33,24,.12);--appwin-press:rgba(43,33,24,.22)}
 html.pcw body{padding:0;background:linear-gradient(rgba(239,228,203,.3),rgba(239,228,203,.12) 50%,rgba(239,228,203,.4)),url(ui/table_wide.jpg) center/cover,#cbb88f}
 html.pcw #app{width:60vh;max-width:none;overflow:visible;background:none}
-html.pcw #app::after,html.pcw #bgfx,html.pcw #show,html.pcw .ov,html.pcw .screen{left:calc(50% - var(--matw)/2);right:auto;width:var(--matw)}
+html.pc,html.pc body{overflow:clip}
+html.pcw #app::after,html.pcw #bgfx,html.pcw #show,html.pcw .ov,html.pcw .screen{left:calc(50% - 50vw);right:auto;width:100vw}
 html.pcw .ov>*{max-width:106cqw}
 html.pcw .ov>.sheet:has(.gal){max-width:min(214cqw,92%)}
 html.pcw .gal{grid-template-columns:repeat(auto-fill,minmax(22cqw,1fr))}
@@ -647,10 +648,12 @@ html.pcw .tfit{width:min(92%,168vh);margin:0 auto;transform-origin:50% 0;display
 html.pcw .tfit>.head{grid-area:head;align-self:end}
 html.pcw .tfit>.col:nth-child(5){grid-area:picks}
 html.pcw .tfit>.col:last-child{grid-area:go;align-self:start}
-html.pcw .screen h1{font-size:min(25cqw,15cqh)}
+html.pcw .screen h1{font-size:min(25cqw,15cqh,9.4vw)}
+html.pcw .sheet .deckrow{max-width:none;justify-content:flex-start}
 html.pcw .markw{scale:1.3;margin-bottom:5cqw}
 html.pcw .picks .card{--w:min(calc(124cqw/var(--n,4) - 1.4cqw),calc(40vw/var(--n,4)),25cqh)}
 html.pcw .sndbtn{right:auto;left:26cqw}
+@media (max-aspect-ratio:3/2){html.pcw .markw{scale:1.08}}
 html.pcw #app>.board{position:absolute;top:0;left:calc(50% - var(--matw)/2);width:var(--matw);--cw:min(calc(var(--matw)/12.5),16.4vh);display:grid;grid-template-columns:1fr auto auto auto auto 1fr;grid-template-rows:auto auto auto auto auto;align-content:space-between;align-items:center;column-gap:calc(var(--cw)*.4);padding:0}
 html.pcw .hud{grid-area:1/1/2/-1;justify-content:flex-start;padding:1.2vh calc(150px + 2cqw) 0 3cqw}
 html.pcw .hud .iconbtn{margin-left:auto}
@@ -662,19 +665,20 @@ html.pcw .board>:nth-child(2)>.seals{grid-area:2/2}
 html.pcw .board>:nth-child(2)>.card,html.pcw .board>:nth-child(2)>.unit{grid-area:2/3}
 html.pcw .board>:nth-child(2)>.res{grid-area:2/5}
 html.pcw .board>:nth-child(3){grid-area:2/4}
-html.pcw .mid{grid-area:3/1/4/-1;grid-template-columns:minmax(0,auto) auto;justify-content:center;column-gap:9cqw;padding-inline:8cqw}
+html.pcw .mid{margin-inline:calc((var(--matw) - 100vw)/2);grid-area:3/1/4/-1;grid-template-columns:minmax(0,auto) auto;justify-content:center;column-gap:9cqw;padding-inline:8cqw}
 html.pcw .mid>div:first-child{max-width:118cqw}
 html.pcw .board>:nth-child(5){grid-area:4/4}
 html.pcw .board>:nth-child(6)>.seals{grid-area:4/2}
 html.pcw .board>:nth-child(6)>.card,html.pcw .board>:nth-child(6)>.unit{grid-area:4/3}
 html.pcw .board>:nth-child(6)>.res{grid-area:4/5}
-html.pcw .hand{grid-area:5/1/6/-1;padding-bottom:1.6vh}
+html.pcw .hand{background:none;grid-area:5/1/6/-1;padding-bottom:1.6vh}
 html.pcw .field{gap:calc(var(--cw)*.12);padding:calc(var(--cw)*.11);border-radius:calc(var(--cw)*.12);background:rgba(247,239,220,.3);box-shadow:inset 0 0 0 1px rgba(122,84,28,.28)}
 html.pcw .stk .st{--pw:calc(var(--cw)*.46)}
 html.pcw .stk{gap:calc(var(--cw)*.14);justify-content:flex-start}
 html.pcw .hand .card{transition:translate .16s cubic-bezier(.2,.8,.3,1.2)}
 html.pcw .hand .card:hover{translate:0 -7%;z-index:8}
-html.pcw .mid .btn[data-act="end"]::after,html.pcw .mid .btn[data-act="confirm"]::after{content:"Space";display:block;margin-top:.5cqw;font:700 2.1cqw/1 var(--num);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+html.pcw .mid .btn[data-act="end"],html.pcw .mid .btn[data-act="confirm"]{min-height:12.4cqw;padding-bottom:3.2cqw}
+html.pcw .mid .btn[data-act="end"]::after,html.pcw .mid .btn[data-act="confirm"]::after{content:"Space";display:grid;place-items:end center;padding-bottom:1.1cqw;font:700 2.2cqw/1 var(--num);letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:rgba(255,247,234,.85)}
 html.pcw #insp .card.big{--w:min(68cqw,35cqh)}
 .ohand{display:none}
 html.pcw #pcdock{display:block;position:fixed;left:0;top:0;width:min(31vh,24vw);container-type:inline-size;pointer-events:none;z-index:38;opacity:0;scale:.96;transition:opacity .14s ease,scale .2s cubic-bezier(.2,.8,.3,1.2);filter:drop-shadow(0 1.4vh 2.6vh rgba(40,26,12,.5))}
@@ -2143,7 +2147,7 @@ async function askMulligan(p){
   return r==='redo';
 }
 function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
-function openSheet(html){sheetEl.dataset.sc='';sheetEl.innerHTML=`<div class="sheet">${html}<button class="btn ghost" data-act="closesheet">Close</button></div>`;showOv(sheetEl);}
+function openSheet(html){sheetEl.dataset.sc='';sheetEl.innerHTML=`<div class="sheet">${html}<div class="acts2"><button class="btn ghost" data-act="closesheet">Close</button></div></div>`;showOv(sheetEl);}
 function openMenu(){
   const canQuit=G&&(NET||G.over||(UI.mode==='idle'&&!UI.busy));
   openSheet(`<h2>Menu</h2><div class="col"><button class="btn" data-act="rules">How to play</button><button class="btn ghost" data-act="gallery">Card gallery</button><button class="btn ghost" data-act="log">Battle log</button><button class="btn ghost" data-act="sound">Sound and motion</button><button class="btn ghost" data-act="quit"${canQuit?'':' disabled'}>${NET?'Give up':'Leave duel'}</button></div>${canQuit?'':'<p>You can leave on your own turn.</p>'}${PC?'<p class="pckeys"><span><b>1–9</b>open a card in hand</span><span><b>Space</b>play it, end turn, confirm</span><span><b>Esc</b>back</span><span><b>F11</b>full screen</span><span><b>Right click</b>open a card</span></p>':''}`);
@@ -2762,9 +2766,9 @@ async function openCamp(){
   let h='<h2>Campaign</h2><p>Beat each crew three times, in order. Every win gives boosters and cards. The last two chapters open with their crews, at level 3 and level 5.</p><div class="camp">';
   CHAPTERS.forEach((f,k)=>{h+=`<div class="chap f-${f}${CAMP.n>=k*3+3?' done':CAMP.n<k*3?' shut':''}"><b>${FACTIONS[f].name}</b><span>${STAGES.map((x,t)=>`<i class="${CAMP.n>k*3+t?'ok':CAMP.n===k*3+t?'now':''}">${t+1}</i>`).join('')}</span></div>`;});
   h+='</div>';
-  if(CAMP.n<18){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small>${crewOpen(st.f)?st.rule+' You play '+FACTIONS[T.sel].name+'.':'This chapter opens at level '+UNLOCK[st.f]+'. Win duels to level up.'}</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.</small></div><button class="btn" data-m="go"${crewOpen(st.f)?'':' disabled'}>Fight</button>`;}
+  if(CAMP.n<18){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small>${crewOpen(st.f)?st.rule+' You play '+FACTIONS[T.sel].name+'.':'This chapter opens at level '+UNLOCK[st.f]+'. Win duels to level up.'}</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.</small></div>`;}
   else h+='<div class="stage"><b>Campaign complete</b><small>Every crew is yours. Duels still give experience and boosters.</small></div>';
-  h+='<button class="btn ghost" data-m="x">Close</button>';
+  h+=`<div class="acts2">${CAMP.n<18?`<button class="btn" data-m="go"${crewOpen(stageInfo(CAMP.n).f)?'':' disabled'}>Fight</button>`:''}<button class="btn ghost" data-m="x">Close</button></div>`;
   const r=await modal(`<div class="sheet">${h}</div>`);
   if(r==='go'){const st=stageInfo(CAMP.n);startDuel(T.sel,st.f,false,chosenDeck(T.sel),null,CAMP.n);}
 }
