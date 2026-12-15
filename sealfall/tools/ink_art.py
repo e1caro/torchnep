@@ -3,13 +3,14 @@
 The briefs are in ink_briefs.py. Normal cards are ink on paper with one colour per clan; alternates (Rare and up) are full colour to the edges.
 Tries are kept in OUT/CARD/try_SEED.jpg, alternates in OUT/CARD_alt. Run it with Kinema's Python from any folder:
 
-  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both] [--tries 2] [--missing]
+  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both|ui] [--tries 2] [--missing]
   C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py sheet OUT FILE.jpg [--only a,b] [--kind normal|alt|both] [--cols 6] [--last 2]
   C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py install OUT PICKS.json ART_FOLDER
   ink_art.py --help prints this text
 
 paint     builds the models and paints; --missing skips cards that already have that many tries. Shows a bar in Command Room.
 sheet     puts the last tries of each card side by side with card and seed.
+ui        as --kind: the title, table and clan backgrounds (installed next to ART_FOLDER in ui).
 install   copies the chosen seeds ({"c_pup": 123, "c_pup_alt": 456}) to the game's art folder as 800 x 1120 jpg.
 KINEMA in the environment points to another Kinema folder.
 """
@@ -18,8 +19,8 @@ from pathlib import Path
 
 KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
-from PIL import Image, ImageDraw, ImageFont
-from ink_briefs import ALTS, BRIEFS, RING, SHORT
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+from ink_briefs import ALTS, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
 CLAN = {"c": "cinder", "g": "grove", "t": "tide", "d": "dusk", "s": "storm", "r": "stone"}
@@ -97,7 +98,10 @@ def paint(a):
         n = a.tries - (len(tries(a.out, j[0])) if a.missing else 0)
         if n > 0:
             todo.append((j, n))
-    if not todo:
+    want = [w for w in a.only.split(",") if w]
+    scenes = [(n, *UI[n], a.tries - (len(tries(a.out, n)) if a.missing else 0)) for n in UI if a.kind == "ui" and (not want or n in want)]
+    scenes = [x for x in scenes if x[3] > 0]
+    if not todo and not scenes:
         return print("nothing to paint")
     ready = []
     for j, n in todo:
@@ -106,21 +110,26 @@ def paint(a):
         clay = model(home, j[5]) if j[5].get("body") else None
         pics = [f for f in (KINEMA / "cards" / "refs" / f"{p}.jpg" for p in j[5].get("photos", [])) if f.exists()][:2]
         ready.append((home, clay, pics, words(j, clay, pics), n))
+    ready = [(*x, SIZE) for x in ready]
+    for name, size, text, n in scenes:
+        home = Path(a.out) / name
+        home.mkdir(parents=True, exist_ok=True)
+        ready.append((home, None, [], text.replace("{R}", RING), n, size))
     total = sum(r[4] for r in ready)
     job = jobtrack.Job("sealfall_ink_art", total=total, project="Sealfall", show=False)
     p = Painter(lambda t: print(t, flush=True))
     read = p.read([r[3] for r in ready])
     p.load()
     done = 0
-    for home, clay, pics, text, n in ready:
+    for home, clay, pics, text, n, size in ready:
         refs = ([clay.resize((int(SIZE[0] * CLAY) // 16 * 16, int(SIZE[1] * CLAY) // 16 * 16), Image.LANCZOS)] if clay else []) + pics
         (home / "prompt.txt").write_text(text, encoding="utf-8")
         for _ in range(n):
             seed = random.randrange(1, 10 ** 6)
             t = time.time()
-            p.paint(read[text], refs, SIZE, seed, a.steps).save(home / f"try_{seed}.jpg", quality=95)
+            p.paint(read[text], refs, size, seed, a.steps).save(home / f"try_{seed}.jpg", quality=95)
             done += 1
-            job.step()
+            job.step(done)
             print(f"{done}/{total} {home.name} {seed} {time.time() - t:.0f} s", flush=True)
     p.drop()
     job.done()
@@ -129,13 +138,14 @@ def paint(a):
 def sheet(a):
     w, h = 400, 560
     f = ImageFont.truetype("arial.ttf", 18)
-    cells = [(j[0], t) for j in jobs(a.only, a.kind) for t in tries(a.out, j[0])[-a.last:]]
+    names = [n for n in UI if not a.only or n in a.only.split(",")] if a.kind == "ui" else [j[0] for j in jobs(a.only, a.kind)]
+    cells = [(n, t) for n in names for t in tries(a.out, n)[-a.last:]]
     rows = -(-len(cells) // a.cols)
     im = Image.new("RGB", (a.cols * w, rows * (h + 24)), (30, 28, 26))
     d = ImageDraw.Draw(im)
     for i, (name, t) in enumerate(cells):
         x, y = i % a.cols * w, i // a.cols * (h + 24)
-        im.paste(Image.open(t).convert("RGB").resize((w - 4, h), Image.LANCZOS), (x + 2, y + 24))
+        im.paste(ImageOps.contain(Image.open(t).convert("RGB"), (w - 4, h), Image.LANCZOS), (x + 2, y + 24))
         d.text((x + 6, y + 2), f"{name} {t.stem[4:]}", fill=(240, 235, 225), font=f)
     im.save(a.file, quality=88)
     print(len(cells), "pictures")
@@ -144,6 +154,11 @@ def sheet(a):
 def install(a):
     picks = json.loads(Path(a.file).read_text())
     for name, seed in picks.items():
+        if name in UI:
+            size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056)}.get(name, (960, 528))
+            img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
+            ImageOps.fit(img, size, Image.LANCZOS).save(Path(a.art).parent / "ui" / f"{name}.jpg", quality=84, optimize=True, progressive=True)
+            continue
         Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB").resize(SIZE, Image.LANCZOS).save(Path(a.art) / f"{name}.jpg", quality=86, optimize=True, progressive=True)
     print(len(picks), "pictures installed")
 
@@ -157,7 +172,7 @@ def main():
     ap.add_argument("file", nargs="?")
     ap.add_argument("art", nargs="?")
     ap.add_argument("--only", default="")
-    ap.add_argument("--kind", default="both", choices=["normal", "alt", "both"])
+    ap.add_argument("--kind", default="both", choices=["normal", "alt", "both", "ui"])
     ap.add_argument("--tries", type=int, default=2)
     ap.add_argument("--steps", type=int, default=4)
     ap.add_argument("--cols", type=int, default=6)

@@ -233,3 +233,17 @@ SHORT = {
 "r_tor": "a great shaggy yak bull",
 "r_giant": "a giant ground sloth as big as a hill",
 }
+
+PAPER = "Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook of magic: deep black brush shadows, very fine hatching, diluted ink washes for the air"
+UI = {
+"title": ((768, 1344), "The tall page of an old storybook. In the upper half crooked stone towers with bridges, ladders and lit windows stand at the far left and the far right edge, tiny hooded mages with pens on the balconies, and between the towers in the empty pale sky hangs {R}, very big and very light. The whole middle of the sky and the whole lower half of the page are empty cream paper. " + PAPER + ", almost no colour except one muted wash of burnt vermilion in the clouds at the edges. No text, no letters, no frame."),
+"title_wide": ((1408, 768), "A wide page of an old storybook: an old town of steep roofs, towers and bridges on hills along the bottom, tiny hooded mages on the roofs drawing in the air with pens, and above the town in a big empty pale sky {R}, gigantic and very light, some birds. The upper two thirds are mostly empty cream paper. " + PAPER + ", almost no colour except one muted wash of burnt vermilion near the horizon. No text, no letters, no frame."),
+"table": ((768, 1344), "One empty sheet of old warm cream drawing paper seen from straight above, filling the whole picture: soft fibres, a few very pale tea stains, a few tiny dried ink drops near the edges, slightly darker worn edges. Nothing is drawn on it. Even soft light, very quiet, no objects, no text."),
+"table_wide": ((1408, 768), "One empty wide sheet of old warm cream drawing paper seen from straight above, filling the whole picture: soft fibres, a few very pale tea stains, a few tiny dried ink drops near the edges, slightly darker worn edges. Nothing is drawn on it. Even soft light, very quiet, no objects, no text."),
+"cinder": ((1152, 640), "A wide landscape of a volcano with a fortress of forges and chimneys on its slope, smoke, glowing openings, tiny figures on a stair. " + PAPER + ", one muted wash of burnt vermilion. The edges fade into empty cream paper. No text, no frame."),
+"grove": ((1152, 640), "A wide landscape of an ancient forest with giant trees, small houses and stairs built around the trunks, ferns, mist. " + PAPER + ", one muted wash of moss green. The edges fade into empty cream paper. No text, no frame."),
+"tide": ((1152, 640), "A wide landscape of a rocky sea coast with a round observatory tower, huge waves, gulls and small sailing ships. " + PAPER + ", one muted wash of deep sea blue. The edges fade into empty cream paper. No text, no frame."),
+"dusk": ((1152, 640), "A wide landscape of a ruined cathedral and old graveyard at dusk, bare trees, moths and a row of tiny lanterns. " + PAPER + ", one muted wash of dusty violet. The edges fade into empty cream paper. No text, no frame."),
+"storm": ((1152, 640), "A wide landscape of sharp mountain peaks above the clouds with wooden towers, rope bridges and flying birds, far lightning. " + PAPER + ", one muted wash of old gold. The edges fade into empty cream paper. No text, no frame."),
+"stone": ((1152, 640), "A wide landscape of a giant gate and halls carved into a snowy mountain wall, stairs, tiny travellers with a cart. " + PAPER + ", one muted wash of bronze brown. The edges fade into empty cream paper. No text, no frame."),
+}

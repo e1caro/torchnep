@@ -88,7 +88,7 @@ jobs:
       - name: Add the Sealfall card game (served at /sealfall/, without its tools and notes)
         run: |
           cp -r sealfall site/sealfall
-          rm -rf site/sealfall/tools site/sealfall/README.md site/sealfall/ART_PROMPTS.md
+          rm -rf site/sealfall/tools site/sealfall/README.md
 
       - name: Upload the site
         if: github.event_name != 'pull_request'

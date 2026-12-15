@@ -20,7 +20,7 @@ and Gradle 8.13:
 
 ```bash
 mkdir -p android-sealfall/app/src/main/assets/www
-rsync -a --delete --exclude tools --exclude README.md --exclude ART_PROMPTS.md sealfall/ android-sealfall/app/src/main/assets/www/
+rsync -a --delete --exclude tools --exclude README.md sealfall/ android-sealfall/app/src/main/assets/www/
 gradle -p android-sealfall assembleDebug
 ```
 
