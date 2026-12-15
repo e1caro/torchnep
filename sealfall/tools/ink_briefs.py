@@ -304,3 +304,13 @@ ALTS.update({
 "d_bat": ("flying straight at us at night with both thin leathery wings stretched wide to the left and right edges of the picture, every finger bone visible in the wing skin, its small feet tucked under its body", "a huge magenta moon behind it, violet clouds, splinters of amber light over ruined towers", {"photos": ["bat/fly_1"]}),
 })
 SHORT["d_bat"] = "a giant fruit bat, a real bat with dark brown fur, a small narrow face, big round dark eyes and small bare ears"
+BRIEFS.update({
+"r_smith": ("a stout woman of about fifty with red braided hair and strong arms, swinging a long sledgehammer: both her hands on its one straight wooden handle, the one heavy iron head just above a big block of stone split by a clean crack", "Leather apron, rolled sleeves, spectacles, stone dust on her face", "a workshop deep in the mountain, {R} glowing in lines cut into the block", {}),
+"r_miner": ("a short sturdy man with a dark beard and a leather cap pushing a low wooden mine cart towards us, both gloved hands on its rim, the cart heaped with rough crystals", "Dusty clothes, thick gloves, a coil of rope on his belt", "a narrow mine shaft with wooden beams and one oil lamp hanging from the roof, two iron rails on the floor, light from the crystals draws {R} on the rock", {}),
+})
+ALTS.update({
+"t_newt": ("leaping out of a curling wave with both arms spread, two ribbons of clear water flying from her open hands, dressed in a long sleeved dark blue mage tunic closed up to the neck, wide trousers and a cloak of fishing net", "sunlit emerald and turquoise water, golden spray", {}),
+"t_eel": ("seen from the side, its very long snake body swimming in one big S curve across the whole picture, the head at the lower left with the jaws half open, one low fin along the whole back down to the tip of the tail, no side fins", "glowing coral reef in violet, pink and electric blue, small fish fleeing", {"photos": ["moray/body_1", "moray/head_1"]}),
+})
+SHORT["t_newt"] = "a strong woman mage of about thirty with long black wet hair and brown skin"
+SHORT["t_eel"] = "a giant moray eel with brown skin covered in pale rings"
