@@ -1,4 +1,4 @@
-"""Sealfall icon: draws the logo (a gold star that glows a little, two rings around it, each ring one stroke of an ink brush) at every size.
+"""Sealfall icon: draws the logo (a gold star that glows a little, two rings around it, each ring one stroke of an ink brush, the inner one turning the other way) at every size.
 
 The logo stands alone: no tile behind it and no outline. A ring is drawn like a real stroke: many bristles side by side, wet and full where
 the brush lands, dry and broken where it leaves. Small sizes get fewer, fuller bristles, so the rings stay clear at 16 px.
@@ -33,7 +33,7 @@ NIGHT = (13, 18, 22)
 
 RINGS = (
     dict(r=0.415, w=0.105, start=-38, sweep=338, seed=21, colour=RED),
-    dict(r=0.268, w=0.062, start=152, sweep=332, seed=8, colour=DEEP),
+    dict(r=0.268, w=0.062, start=152, sweep=-332, seed=8, colour=DEEP),
 )
 STAR_TALL, STAR_WIDE, STAR_WAIST = 0.205, 0.15, 0.036
 GLOW = 0.235
@@ -57,7 +57,7 @@ def stroke(which, level):
     rng = random.Random(g["seed"])
     lanes, n = (17, 9, 1)[2 - level], 150
     width = g["w"] * (1, 1.1, 1.32)[2 - level]
-    sweep = math.radians(g["sweep"] - (0, 4, 14)[2 - level])
+    sweep = math.radians(g["sweep"] - math.copysign((0, 4, 14)[2 - level], g["sweep"]))
     a0 = math.radians(g["start"])
     drift, press = smooth(rng, n, 6), smooth(rng, n, 7)
 
