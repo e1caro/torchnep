@@ -159,7 +159,7 @@ def install(a):
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
             ImageOps.fit(img, size, Image.LANCZOS).save(Path(a.art).parent / "ui" / f"{name}.jpg", quality=84, optimize=True, progressive=True)
             continue
-        Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB").resize(SIZE, Image.LANCZOS).save(Path(a.art) / f"{name}.jpg", quality=86, optimize=True, progressive=True)
+        Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB").resize(SIZE, Image.LANCZOS).save(Path(a.art) / f"{name}.jpg", quality=78, optimize=True, progressive=True)
     print(len(picks), "pictures installed")
 
 
