@@ -2422,7 +2422,7 @@ const music=(()=>{
 })();
 function tune(){
   if(!titleEl.hidden)return music.scene(!packEl.hidden||!sheetEl.hidden&&sheetEl.dataset.sc==='shop'?'workshop':'title');
-  if(G&&!G.over)music.scene(G.players.some(awake)?'battle':'calm');
+  if(G&&!G.over)music.scene(G.n&&G.players.some(awake)?'battle':'calm');
 }
 setInterval(tune,400);
 document.addEventListener('visibilitychange',()=>music.sync());
