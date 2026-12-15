@@ -5,7 +5,7 @@ throwaway accounts, opens two phone-sized browser windows on the game (http://lo
 the "sealfall" preview server must be running) and drives the real screens: new account, add a
 friend, accept, challenge, accept, then random legal moves until the duel ends. On the way one
 player loses the connection, the other reloads the page, and later duels test giving up, the
-away rule, the rival queue and the turn clock (shortened to a twentieth). Screenshots go to the folder given.
+away rule, the rival queue, the turn clock (shortened to a twentieth) and a best of 3 with side decks. Screenshots go to the folder given.
 
 usage:
     python online_test.py SHOTS_FOLDER
@@ -58,7 +58,8 @@ BOT = """
   let s=Date.now()%100000;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
   window.__fast=fast;clearInterval(window.__bot);
   window.__bot=setInterval(()=>{
-    if(!NET||!G||G.over)return;
+    if(!NET||duelOver())return;
+    if(SW){if(!SW.done&&!window.__holdswap){const a=Object.keys(SW.side),d=Object.keys(SW.deck);swapTap('side:'+a[Math.floor(rnd()*a.length)]);swapTap('deck:'+d[Math.floor(rnd()*d.length)]);swapEnd();}return;}
     if(window.__fast&&!NET.replay)FAST=true;
     if(typeof modalResolve==='function'&&!modalEl.hidden&&modalEl.textContent.includes('opening hand')){const r=modalResolve;modalResolve=null;modalEl.hidden=true;r(rnd()<.3?'redo':'keep');return;}
     const p=G.players[NET.me],o=G.players[1-NET.me];
@@ -76,7 +77,7 @@ BOT = """
   },fast?5:60);
 }
 """
-STATE = ("()=>({net:!!NET,over:!!(G&&G.over),g:!!G,winner:G?G.winner:null,me:NET?NET.me:null,moves:NET?NET.log.length:-1,turns:G?G.n:0,"
+STATE = ("()=>({net:!!NET,over:!!G&&duelOver(),ser:G&&G.ser?G.ser.w:null,sw:SW?{done:SW.done,pid:SW.pid}:null,g:!!G,winner:G?G.winner:null,me:NET?NET.me:null,moves:NET?NET.log.length:-1,turns:G?G.n:0,"
          "up:ON.up,wait:ON.wait,token:!!ON.token,title:!titleEl.hidden,modal:modalEl.hidden?'':modalEl.textContent.slice(0,90),"
          "queue:ON.queue,clock:NET&&NET.clock?{seat:NET.clock.seat,kind:NET.clock.kind,due:NET.clock.due}:null,clk:(document.querySelector('.clk')||{}).textContent||'',forced:NET?NET.log.filter(e=>e.f).length:0,autos:NET?NET.log.filter(e=>e.auto).length:0,"
          "rec:ON.me?[ON.me.wins,ON.me.losses]:null,friends:ON.friends.map(f=>f.name+':'+f.st+':'+(f.on?1:0)+(f.busy?'b':'')),err:ON.err})")
@@ -101,7 +102,7 @@ def click(pg, sel):
     pg.wait_for_timeout(250)
 
 
-job = Job("sealfall-online-test", 11, project="Sealfall") if Job else None
+job = Job("sealfall-online-test", 12, project="Sealfall") if Job else None
 
 
 def step(n, phase):
@@ -354,7 +355,66 @@ try:
             click(pg, '#modal [data-m]')
             wait(pg, lambda s: s["title"] and not s["g"])
 
-        step(10, "second device")
+        step(10, "best of 3")
+        for pg in pages:
+            pg.evaluate("()=>{closeSheet();PREF.bo=1;T.mode='online';renderTitle();}")
+            click(pg, '[data-act="bo"][data-v="3"]')
+        click(A, '[data-act="start"]')
+        A.wait_for_selector('[data-act="ochal"]', timeout=8000)
+        click(A, '[data-act="ochal"]')
+        B.wait_for_selector(".invcard", timeout=8000)
+        B.wait_for_timeout(500)
+        check("the challenge says best of 3", "best of 3" in B.locator(".invcard").first.text_content())
+        B.screenshot(path=str(SHOTS / "22_invite_bo3.png"))
+        click(B, '[data-act="iyes"]')
+        for pg in pages:
+            s = wait(pg, lambda s: s["net"])
+            check("the duel is a best of 3", s["ser"] == [0, 0], json.dumps(s)[:200])
+            pg.evaluate("()=>{window.__holdswap=true;}")
+            pg.evaluate(BOT, True)
+        sa = wait(A, lambda s: s["sw"], 120)
+        sb = wait(B, lambda s: s["sw"], 30)
+        check("both see the swap screen at the same time", bool(sa["sw"] and sb["sw"] and not sa["sw"]["done"] and not sb["sw"]["done"]) and sa["ser"] == sb["ser"], json.dumps([sa, sb])[:400])
+        first, second = (A, B) if sa["me"] == 0 else (B, A)
+        for pg in pages:
+            pg.evaluate("()=>{FAST=false;swapDraw();}")
+        s = wait(first, lambda s: s["clk"], 5)
+        check("countdown shows on the swap screen", bool(s["clk"]), json.dumps(s)[:300])
+        first.wait_for_timeout(400)
+        first.screenshot(path=str(SHOTS / "23_swap_online.png"))
+        second.locator(".swg.side .swc").first.click()
+        second.locator(".swg.deck .swc").last.click()
+        second.locator('[data-act="swok"]').click()
+        second.wait_for_timeout(600)
+        second.screenshot(path=str(SHOTS / "24_swap_waiting.png"))
+        check("the one who is ready waits", state(second)["sw"] == {"done": True, "pid": 1})
+        s = wait(first, lambda s: not s["sw"], 25)
+        check("the swap clock running out keeps the deck and starts game 2", not s["sw"] and s["net"] and not s["over"], json.dumps(s)[:300])
+        decks = [pg.evaluate("()=>JSON.stringify([G.ser.decks,G.ser.sides])") for pg in pages]
+        check("both phones hold the same decks", decks[0] == decks[1] and all(len(d) == 30 for d in json.loads(decks[0])[0]))
+        for pg in pages:
+            pg.evaluate("()=>{window.__holdswap=false;}")
+            pg.evaluate(BOT, True)
+        before = state(second)
+        second.reload()
+        second.wait_for_timeout(1200)
+        s = wait(second, lambda s: s["net"] and s["moves"] >= before["moves"], 30)
+        check("reload returns to game 2 of the match", s["net"] and sum(s["ser"] or [0]) >= 1, json.dumps(s)[:300])
+        second.evaluate(BOT, True)
+        sa = wait(A, lambda s: s["over"] or not s["net"], 200)
+        sb = wait(B, lambda s: s["over"] or not s["net"], 30)
+        check("the match ends 2-0 or 2-1, the same on both", sa["over"] and sb["over"] and sa["ser"] == sb["ser"] and max(sa["ser"]) == 2 and sa["winner"] == sb["winner"], json.dumps([sa, sb])[:500])
+        for pg in pages:
+            pg.evaluate("()=>{FAST=false;clearInterval(window.__bot);}")
+            pg.wait_for_selector('#modal [data-m]', timeout=15000)
+        A.wait_for_timeout(500)
+        A.screenshot(path=str(SHOTS / "25_match_end.png"))
+        for pg in pages:
+            click(pg, '#modal [data-m]')
+            wait(pg, lambda s: s["title"] and not s["g"])
+            pg.evaluate("()=>{PREF.bo=1;storeDecks();}")
+
+        step(11, "second device")
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         C = ctx.new_page()
         C.goto(PAGE)
@@ -374,7 +434,7 @@ try:
         A.screenshot(path=str(SHOTS / "15_other_device.png"))
         check("first device steps aside", True)
 
-        step(11, "sign-out and removal")
+        step(12, "sign-out and removal")
         click(C, '[data-act="oout"]')
         check("sign-out", not state(C)["token"])
         B.evaluate("()=>{T.mode='online';renderTitle();openOnline();}")
@@ -388,7 +448,7 @@ try:
         s = wait(A, lambda s: s["up"] and not s["friends"])
         check("removed friend leaves the list", s["up"] and s["friends"] == [], str(s["friends"]))
 
-        step(11, "page errors")
+        step(12, "page errors")
         check("no page errors", not errs, "; ".join(errs[:4]))
         b.close()
 finally:

@@ -2,7 +2,7 @@
 
 Starts sealfall_server.py on a free local port with an empty data folder, then walks through
 sign-up, sign-in, friends, a challenge, a duel with a drop-out, the two-minute rule (shortened),
-a server restart in the middle of a duel, the rival queue, the turn clock, sign-out and account removal.
+a server restart in the middle of a duel, the rival queue, the turn clock, a best of 3, sign-out and account removal.
 
 usage:
     python test_server.py
@@ -99,7 +99,7 @@ class Player:
         self.ws.close()
 
 
-job = Job("sealfall-server-test", 9, project="Sealfall") if Job else None
+job = Job("sealfall-server-test", 10, project="Sealfall") if Job else None
 
 
 def step(n, phase):
@@ -296,7 +296,43 @@ try:
     c.get("ended")
     c.close()
 
-    step(9, "sign-out and removal")
+    step(9, "best of 3")
+    side = ["t_fry"] * 2
+    b.close()
+    b.open(v=3)
+    b.get("friends")
+    c.open(v=3)
+    c.get("friends")
+    b.say(t="queue", f="tide", deck=None, side=["x y"], bo=3)
+    check("queue refuses a bad side deck", "cannot be used" in (b.get("err") or {}).get("text", ""))
+    b.say(t="queue", f="tide", deck=None, side=["t_fry"] * 13, bo=3)
+    check("queue refuses a side deck of 13", "cannot be used" in (b.get("err") or {}).get("text", ""))
+    b.say(t="queue", f="tide", deck=None, side=side, bo=3)
+    b.get("queued")
+    c.say(t="queue", f="dusk", deck=None, bo=1)
+    check("one game and best of 3 are not paired", (c.get("queued") or {}).get("on") is True)
+    c.say(t="unqueue")
+    c.get("queued")
+    c.say(t="queue", f="dusk", deck=None, side=None, bo=3)
+    mb, mc = b.get("match"), c.get("match")
+    check("two best of 3 players are paired with their side decks", bool(mb and mc and mb["id"] == mc["id"] and mb["cfg"].get("bo") == 3 and mb["cfg"]["sides"][mb["me"]] == side and mb["cfg"]["sides"][mc["me"]] is None))
+    b.say(t="void", id=mb["id"])
+    b.get("ended")
+    c.get("ended")
+    c.close()
+    c.open(v=2)
+    c.get("friends")
+    b.say(t="queue", f="tide", deck=None)
+    b.get("queued")
+    c.say(t="queue", f="dusk", deck=None, bo=3)
+    mb, mc = b.get("match"), c.get("match")
+    check("an older game version still plays one game", bool(mb and mc and "bo" not in mb["cfg"]))
+    b.say(t="void", id=mb["id"])
+    b.get("ended")
+    c.get("ended")
+    c.close()
+
+    step(10, "sign-out and removal")
     c.open()
     c.get("friends")
     c.say(t="logout")

@@ -19,7 +19,7 @@ Turn clock: every move gets the server's time (`ts`). Each phone reports whose d
 (`at`). When both reports agree and no move arrives within `--grace` seconds after the deadline (default 6;
 `--grace-long`, default 25, when only the waiting phone reported), the server adds a pass for that player.
 Three passes or run-outs in a row end the duel (`timeout`). Reports that disagree end it without a winner. The
-clock is off in a duel with a phone that runs an older game version. Rival queue: `queue` / `unqueue`; two
+clock is off in a duel with a phone that runs an older game version. Best of 3: `challenge`, `reply` and `queue` may carry `bo: 3` and a `side` list of up to 12 card ids (game version 3 and later); the queue pairs equal formats only, and the swaps between games are moves of kind `side`. Rival queue: `queue` / `unqueue`; two
 waiting players are paired with the same duel set-up a challenge uses.
 
 The game's side of it and the limits of this design are described in `../sealfall/README.md` under *Online play*.
