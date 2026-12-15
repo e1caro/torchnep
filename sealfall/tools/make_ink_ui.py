@@ -297,6 +297,18 @@ def band(seed, w, h, inset, rad, line):
     return uri(w, h, f"<path d='{loop(r, inset, inset, w - inset, h - inset, rad, line, .9, .08)}' fill='black'/>")
 
 
+def logo_parts():
+    """the emblem split in three layers for the title animation: outer brush ring, inner brush ring, star with its glow"""
+    import re
+    s = (Path(__file__).resolve().parent.parent / "icons" / "icon.svg").read_text(encoding="utf-8").replace('"', "'")
+    head = s[:s.index(">") + 1]
+    defs = re.search(r"<defs>.*?</defs>", s, re.S).group(0)
+    glow = re.search(r"<circle[^>]*/>", s).group(0)
+    ring1, ring2, star = re.findall(r"<path [^>]*/>", s)[:3]
+    wrap = lambda body: 'url("data:image/svg+xml,' + (head + body + "</svg>").replace("#", "%23").replace("<", "%3C").replace(">", "%3E") + '")'
+    return wrap(ring1), wrap(ring2), wrap(defs + glow + star)
+
+
 def icons():
     """the small signs, drawn with a brush on a 24 x 24 field; `currentColor` so every place keeps its own colour"""
     r = random.Random(11)
@@ -350,6 +362,7 @@ def css():
         "kq": cardface(51), "kqa": cardface(52, False),
         "kbig": bigframe(61), "kbm": band(62, 520, 864, 44, 44, 7.5),
         "kh": hrule(81),
+        **dict(zip(("lr1", "lr2", "lst"), logo_parts())),
         "kqm": band(63, 560, 760, 16, 50, 14),
         "ksh": frame(400, 400, 71, 3.4, 14, 9, None, True, wob=.9),
     }
@@ -359,6 +372,39 @@ def css():
 
 
 RULES = """
+@property --a1{syntax:'<angle>';inherits:false;initial-value:360deg}
+@property --a2{syntax:'<angle>';inherits:false;initial-value:360deg}
+.screen .markw{filter:none}
+.screen .mark{padding:0}
+.screen .mark i{position:absolute;inset:0;background:center/100% 100% no-repeat}
+.screen .mark .r1{background-image:var(--lr1);-webkit-mask:conic-gradient(from 62deg,#000 var(--a1),transparent 0);mask:conic-gradient(from 62deg,#000 var(--a1),transparent 0);animation:draw1 .7s cubic-bezier(.45,.05,.4,1) calc(var(--in,0s) + .1s) 1 backwards,orbit 26s linear calc(var(--in,0s) + 1.9s) infinite,bob 3.4s ease-in-out calc(var(--in,0s) + 1.9s) infinite}
+.screen .mark .r2{background-image:var(--lr2);-webkit-mask:conic-gradient(from 252deg,#000 var(--a2),transparent 0);mask:conic-gradient(from 252deg,#000 var(--a2),transparent 0);animation:draw2 .6s cubic-bezier(.45,.05,.4,1) calc(var(--in,0s) + .72s) 1 backwards,orbit 20s linear calc(var(--in,0s) + 1.9s) infinite reverse,bob 3.4s ease-in-out calc(var(--in,0s) + 3.6s) infinite}
+.screen .mark .st{background-image:var(--lst);animation:pop .62s linear calc(var(--in,0s) + 1.22s) 1 backwards,twinkle 4.3s ease-in-out calc(var(--in,0s) + 1.84s) infinite}
+@keyframes draw1{from{--a1:0deg}to{--a1:360deg}}
+@keyframes draw2{from{--a2:0deg}to{--a2:360deg}}
+@keyframes pop{0%{opacity:0;scale:.15;animation-timing-function:cubic-bezier(.2,.8,.4,1)}55%{opacity:1;scale:1.2;animation-timing-function:ease-in-out}80%{scale:.94;animation-timing-function:ease-in-out}100%{opacity:1;scale:1}}
+@keyframes orbit{0%{rotate:0deg;animation-timing-function:ease-in-out}25%{rotate:90deg;animation-timing-function:ease-in-out}50%{rotate:180deg;animation-timing-function:ease-in-out}75%{rotate:270deg;animation-timing-function:ease-in-out}100%{rotate:360deg}}
+@keyframes bob{0%,100%{scale:1}50%{scale:1.035}}
+@keyframes twinkle{0%,100%{filter:brightness(1)}17%{filter:brightness(1.18)}29%{filter:brightness(.96)}46%{filter:brightness(1.24)}58%{filter:brightness(1.02)}71%{filter:brightness(1.14)}86%{filter:brightness(.98)}}
+.screen .markw .glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,216,130,.9) 0,rgba(247,186,92,.38) 32%,rgba(247,186,92,0) 68%);opacity:.34;animation:glow 2.6s ease-out var(--in,0s) 1 backwards,flicker 5.3s ease-in-out calc(var(--in,0s) + 2.6s) infinite}
+@keyframes glow{0%,46%{opacity:0;scale:.5}56%{opacity:1;scale:1.12}100%{opacity:.34;scale:1}}
+@keyframes flicker{0%,100%{opacity:.34;scale:1}12%{opacity:.52;scale:1.04}23%{opacity:.29}37%{opacity:.6;scale:1.06}49%{opacity:.36;scale:1}61%{opacity:.5;scale:1.03}74%{opacity:.27}86%{opacity:.56;scale:1.05}}
+.screen .markw::before{content:'';position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(circle at 50% 4%,#241b15 0 1.1%,transparent 1.6%),radial-gradient(circle at 92% 30%,#241b15 0 .9%,transparent 1.4%),radial-gradient(circle at 85% 82%,#a8341f 0 1%,transparent 1.5%),radial-gradient(circle at 40% 97%,#241b15 0 .8%,transparent 1.3%),radial-gradient(circle at 6% 68%,#241b15 0 1%,transparent 1.5%),radial-gradient(circle at 14% 16%,#b07f22 0 1%,transparent 1.5%);opacity:0;animation:motes 1.1s cubic-bezier(.5,0,.8,.4) var(--in,0s) 1 backwards}
+@keyframes motes{0%{opacity:0;scale:1.25;rotate:-40deg}25%{opacity:1}100%{opacity:0;scale:.35;rotate:30deg}}
+.screen .markw::after{content:'';position:absolute;inset:-4%;border-radius:50%;pointer-events:none;border:.5cqw solid rgba(176,127,34,.75);opacity:0;animation:wave 2.1s linear var(--in,0s) 1 backwards}
+@keyframes wave{0%,62%{opacity:0;scale:.92}63%{opacity:.85;scale:.92;animation-timing-function:cubic-bezier(.2,.7,.3,1)}100%{opacity:0;scale:1.55}}
+html.still .screen .mark i,html.still .screen .markw::before,html.still .screen .markw::after,html.still .screen .markw .glow{animation:none}
+.screen h1{line-height:0}
+.screen h1::after{display:none}
+.screen h1 img{display:block;width:min(84cqw,46cqh);height:auto;aspect-ratio:612/283;filter:drop-shadow(0 0 .9cqw #f7efdc) drop-shadow(0 0 .35cqw #f7efdc)}
+html.pcw .screen h1 img{width:min(40cqw,50cqh)}
+.tfit.home .markw{width:min(31cqw,15cqh);height:min(31cqw,15cqh)}
+html.pcw .tfit.home .markw{width:min(40cqw,19cqh);height:min(40cqw,19cqh)}
+html.pcw .screen h1 img{width:min(32vw,44vh)}
+html.pcw .tfit.home{justify-content:space-between;padding:1vh 0 2.5vh;gap:0}
+html.pcw .tfit.home .go{gap:2.2vh}
+html.pcw .tfit.home .go .btn{width:min(26vw,40vh)}
+@keyframes sky{from{transform:scale(1)}to{transform:scale(1.05)}}
 .card{box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.6) rgba(70,48,24,.3)}
 .card .art{box-shadow:none}
 .card::after{box-shadow:none;background:var(--kx1) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--kx2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat,var(--kq) center/100% 100% no-repeat}
