@@ -18,6 +18,13 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   from the discard pile, making the rival discard). 60 different cards, 15 per crew.
 - **Deck builder** (title screen): build your own 30-card crew, up to 4 copies of a card and up to 6 guest cards from
   other crews, from the cards you own; decks are saved on the device and chosen under your Champion before a duel.
+- **Best of 3** (switch on the title screen, for the computer, the same phone and online; the campaign stays one game):
+  the first to win two games wins the match. Every deck has a **side deck** of up to 12 cards. After each game a
+  screen shows the side deck and the deck: tap a card of one, then a card of the other, and they trade places, so
+  the deck always keeps 30 cards. Whoever lost the last game goes first in the next. Copies in the deck and in the
+  side deck count together (up to 4), the limit of 6 guest cards holds after every swap, and the deck goes back to
+  its first list when the match ends. A match gives twice the experience of one duel. The computer swaps up to 4
+  cards after a loss. Each crew's starter set holds 12 side cards (`SIDES`), which every player with that crew owns.
 - **Collection** (title screen): you begin with the four starter decks and 3 boosters. A duel against the computer
   gives experience (60 for a win, 30 for a loss), each new level gives a booster, and a booster holds 5 cards: three
   mostly Common, one Uncommon or better, one Rare or better (rarity follows the cost). About one card in eight comes
@@ -131,7 +138,7 @@ ready prompt for each of the 96 cards are in [`ART_PROMPTS.md`](ART_PROMPTS.md).
 ## Checks
 
 Online play: `python sealfall-server/test_server.py` (the server alone, 56 checks with throwaway accounts),
-`python tools/sync_test.py 14` (two pages play whole duels through the move list, one drops out and rejoins; both
+`python tools/sync_test.py 12 --bo3` (best of 3 with random swaps) and `python tools/sync_test.py 14` (two pages play whole duels through the move list, one drops out and rejoins; both
 must end in the same state) and `python tools/online_test.py SHOTS_FOLDER` (two phone-sized windows go through the
 real screens against the real server code: accounts, friends, challenge, a duel with a lost connection and a
 reload, giving up, the away rule, the rival queue, the turn clock with a frozen phone and a late move, a second

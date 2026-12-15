@@ -5,7 +5,9 @@ challenge a friend who is online, and the server passes the moves of the duel be
 two phones. It keeps every duel's move list, so a player who drops out can come back.
 It stamps every move with its time and keeps the turn clock: when both phones say whose
 decision it is and until when, and no move comes, the server passes for that player; three
-passes in a row lose the duel. Players can also wait in a queue for a random rival.
+passes in a row lose the duel. Players can also wait in a queue for a random rival. A duel is
+one game or a best of 3 ("bo": 3, for game version 3 and later); in a best of 3 each player
+brings a side deck of up to 12 cards and the swaps between games are moves like any other.
 
 usage:
     python sealfall_server.py --data DATA_FOLDER [--host 127.0.0.1] [--port 8796] [--away 120]
@@ -32,7 +34,7 @@ import struct
 import time
 from pathlib import Path
 
-VERSION = 2
+VERSION = 3
 CREWS = {"cinder", "grove", "tide", "dusk", "storm", "stone"}
 NAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
 CARD_RE = re.compile(r"^[a-z0-9_]{1,24}$")
@@ -310,7 +312,7 @@ class Server:
                 conn.send({"t": "rival", "id": m.id, "on": False})
         for inv in self.invites.values():
             if inv["to"] == uid:
-                conn.send({"t": "invite", "id": inv["id"], "from": self.st.user(inv["from"])["name"]})
+                conn.send({"t": "invite", "id": inv["id"], "from": self.st.user(inv["from"])["name"], "bo": inv["bo"]})
         self.push_around(uid)
 
     def gone(self, conn):
@@ -377,6 +379,12 @@ class Server:
     def deck_ok(self, deck):
         return deck is None or (isinstance(deck, list) and len(deck) == 30 and all(isinstance(c, str) and CARD_RE.match(c) for c in deck))
 
+    def side_ok(self, side):
+        return side is None or (isinstance(side, list) and len(side) <= 12 and all(isinstance(c, str) and CARD_RE.match(c) for c in side))
+
+    def plays_ok(self, msg):
+        return msg.get("f") in CREWS and self.deck_ok(msg.get("deck")) and self.side_ok(msg.get("side"))
+
     def handle(self, conn, msg):
         t = msg.get("t")
         if t == "ping":
@@ -442,7 +450,7 @@ class Server:
         link = other and self.st.link(uid, other["id"])
         if not link or link["state"] != 1:
             return conn.send({"t": "err", "text": "You can only challenge a friend."})
-        if msg.get("f") not in CREWS or not self.deck_ok(msg.get("deck")):
+        if not self.plays_ok(msg):
             return conn.send({"t": "err", "text": "That deck cannot be used."})
         if uid in self.playing:
             return conn.send({"t": "err", "text": "You are in a duel."})
@@ -452,13 +460,16 @@ class Server:
             return conn.send({"t": "err", "text": f"{other['name']} is in a duel."})
         if any(inv["to"] == other["id"] for inv in self.invites.values()):
             return conn.send({"t": "err", "text": f"{other['name']} is answering another challenge."})
+        bo = self.format_of(conn, msg)
+        if bo == 3 and self.conns[other["id"]].v < 3:
+            return conn.send({"t": "err", "text": f"{other['name']} needs the newest game version for a best of 3."})
         self.drop_invites(uid, "cancelled")
         self.queue.pop(uid, None)
         iid = secrets.token_hex(8)
         timer = asyncio.get_running_loop().call_later(INVITE_LIMIT, self.end_invite, iid, "expired")
-        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "timer": timer}
+        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "timer": timer}
         conn.send({"t": "waiting", "id": iid, "name": other["name"]})
-        self.to(other["id"], {"t": "invite", "id": iid, "from": me["name"]})
+        self.to(other["id"], {"t": "invite", "id": iid, "from": me["name"], "bo": bo})
 
     def on_cancel(self, conn, uid, me, msg):
         for iid, inv in list(self.invites.items()):
@@ -471,20 +482,28 @@ class Server:
             return
         if not msg.get("yes"):
             return self.end_invite(inv["id"], "busy" if msg.get("busy") else "declined")
-        if msg.get("f") not in CREWS or not self.deck_ok(msg.get("deck")):
+        if not self.plays_ok(msg):
             return self.end_invite(inv["id"], "declined")
         a, b = inv["from"], inv["to"]
         if a in self.playing or b in self.playing or not self.online(a):
             return self.end_invite(inv["id"], "expired")
+        if inv["bo"] == 3 and conn.v < 3:
+            return self.end_invite(inv["id"], "declined")
         self.invites.pop(inv["id"])
         inv["timer"].cancel()
-        self.make_match([(a, inv["f"], inv["deck"]), (b, msg["f"], msg.get("deck"))])
+        self.make_match([(a, inv["f"], inv["deck"], inv["side"]), (b, msg["f"], msg.get("deck"), msg.get("side"))], inv["bo"])
 
-    def make_match(self, sides):
+    def format_of(self, conn, msg):
+        return 3 if conn.v >= 3 and msg.get("bo") == 3 else 1
+
+    def make_match(self, sides, bo=1):
         if secrets.randbelow(2):
             sides.reverse()
         cfg = {"seed": secrets.randbelow(2 ** 31 - 1) + 1, "f": [s[1] for s in sides], "decks": [s[2] for s in sides],
                "names": [self.st.user(s[0])["name"] for s in sides], "t0": now_ms()}
+        if bo == 3:
+            cfg["bo"] = 3
+            cfg["sides"] = [s[3] for s in sides]
         m = Match(secrets.token_hex(8), [s[0] for s in sides], cfg)
         self.matches[m.id] = m
         self.st.run("INSERT INTO matches(id, a, b, cfg, log, state, created, updated) VALUES(?,?,?,?,?,?,?,?)",
@@ -505,18 +524,20 @@ class Server:
         return msg
 
     def on_queue(self, conn, uid, me, msg):
-        if msg.get("f") not in CREWS or not self.deck_ok(msg.get("deck")):
+        if not self.plays_ok(msg):
             return conn.send({"t": "err", "text": "That deck cannot be used."})
         if uid in self.playing:
             return conn.send({"t": "err", "text": "You are in a duel."})
         self.drop_invites(uid, "cancelled")
         self.queue.pop(uid, None)
-        for other, side in list(self.queue.items()):
-            if self.online(other) and other not in self.playing:
+        bo = self.format_of(conn, msg)
+        for other, q in list(self.queue.items()):
+            if not self.online(other) or other in self.playing:
                 del self.queue[other]
-                return self.make_match([(other, side["f"], side["deck"]), (uid, msg["f"], msg.get("deck"))])
-            del self.queue[other]
-        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck")}
+            elif q["bo"] == bo:
+                del self.queue[other]
+                return self.make_match([(other, q["f"], q["deck"], q["side"]), (uid, msg["f"], msg.get("deck"), msg.get("side"))], bo)
+        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo}
         conn.send({"t": "queued", "on": True})
 
     def on_unqueue(self, conn, uid, me, msg):

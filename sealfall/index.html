@@ -546,6 +546,52 @@ button.pl:active{scale:.94}
 @keyframes flobob{50%{translate:0 -.8cqw}}
 html.nocm .card.big,html.nocm .card.big *,html.nocm .card.big::before,html.nocm .card.big::after,html.nocm .gem.g3{animation:none!important}
 html.nocm .live,html.nocm .card .art video.mv{display:none}
+/* ---------- best of 3 ---------- */
+.segs{display:flex;flex-direction:column;align-items:center;gap:1.6cqw}
+.fmt{display:flex;gap:1.6cqw}
+.fmt .chip{padding:1.9cqw 3.2cqw;font-size:3.2cqw}
+.serp{display:inline-flex;align-items:center;gap:1.4cqw;font:700 3.6cqw/1 var(--num);background:var(--paper);border:1.5px solid var(--ink);padding:1.7cqw 2.4cqw;color:var(--ink)}
+.serp i{width:2.3cqw;height:2.3cqw;rotate:45deg;border:1.5px solid var(--ink);background:transparent}
+.serp i.w{background:var(--good)}.serp i.l{background:var(--bad)}
+.mscore{font:italic 700 13cqw/1 var(--num)!important;letter-spacing:.04em}
+.edtabs{display:flex;gap:1.6cqw;width:100%}
+.edtabs .chip{flex:1;padding:2.8cqw 1cqw}
+.edtabs .chip b.no{color:var(--bad)}.edtabs .chip.on b.no{color:#ff9d8a}
+.ov>.sheet.swp{max-height:97cqh;height:97cqh;gap:1.6cqw;overflow:hidden;padding:5cqw 4.4cqw 4cqw}
+.swh{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:0 5cqw}
+.swh h2{font-size:6.6cqw!important}
+.swh .clk{margin-left:auto}
+.sheet .swn{padding:0 5cqw;font-size:3.6cqw;color:var(--muted)}
+.swl{display:flex;align-items:baseline;gap:1.6cqw;font:700 3.5cqw/1 var(--num);letter-spacing:.07em;text-transform:uppercase;margin:0}
+.swl b{font-size:4.6cqw;color:#17695f}
+.swl span{margin-left:auto;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:none}
+.swg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5cqw .8cqw;justify-items:center;align-content:start;padding:1.6cqw 1.2cqw;border:1px solid rgba(43,33,24,.3);border-radius:1.6cqw;background:rgba(255,250,236,.55);overflow:hidden auto;scrollbar-width:thin}
+.swg.side{flex:0 1 auto;max-height:39cqw;background:rgba(23,105,95,.1);border-color:rgba(23,105,95,.45)}
+.swg.deck{flex:1 1 0;min-height:21cqw}
+.swc{position:relative;background:none;border:0;padding:0;transition:translate .2s cubic-bezier(.3,1.5,.5,1),opacity .2s,filter .2s;touch-action:manipulation}
+.swc .card{--w:11.7cqw;pointer-events:none}
+.swc .n{position:absolute;right:-.8cqw;bottom:-.8cqw;z-index:4;min-width:4.6cqw;padding:.7cqw .9cqw;border-radius:99px;background:var(--ink);color:var(--paper);font:700 3.1cqw/1 var(--num);text-align:center}
+.swc .d{position:absolute;left:50%;top:-1.2cqw;translate:-50% 0;z-index:4;padding:.6cqw 1.3cqw;border-radius:99px;background:#17695f;color:#fff;font:700 2.9cqw/1 var(--num)}
+.swc .d.out{background:var(--bad)}
+.swc.sel{translate:0 -1.2cqw;z-index:5}
+.swc.sel .card{outline:.8cqw solid var(--pop);outline-offset:.3cqw}
+.swc.dim{opacity:.42;filter:saturate(.4)}
+.swc:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+.swi{flex:none;height:23.5cqw;overflow:auto;border-block:1px solid rgba(43,33,24,.3);padding:1.6cqw 1cqw;font-size:3.5cqw;line-height:1.3;color:var(--ink);display:flex;flex-direction:column;gap:.8cqw}
+.swi>b{font-size:4cqw}.swi>b small{font-weight:600;font-size:3.3cqw;color:var(--muted)}
+.swi em{font-style:normal;font-weight:700;color:var(--pop);margin-top:auto}
+.swi .tx{font-size:3.3cqw;line-height:1.25}
+.swa{display:flex;gap:2cqw;flex:none;padding-top:.6cqw}
+.swa .btn{flex:1 1 0;padding-inline:1cqw}
+.sheet.swp .links{flex:none;justify-content:center;align-self:center}
+html.pcw .ov>.sheet.swp{max-width:min(190cqw,94%);height:auto;max-height:95cqh}
+html.pcw .swg{grid-template-columns:repeat(auto-fill,minmax(17cqw,1fr));gap:2.4cqw 1.4cqw;padding:2.4cqw 2cqw}
+html.pcw .swg.side{max-height:56cqw}
+html.pcw .swg.deck{flex:0 1 auto}
+html.pcw .swc .card{--w:14.6cqw}
+html.pcw .swi{height:18.5cqw;padding-block:1.4cqw}
+html.pcw .swa{align-self:center;width:100cqw}
+html.pcw .segs{grid-area:seg}
 @keyframes gemglow{50%{filter:brightness(1.35) saturate(1.2)}}
 .card:has(.gem.g2)::after{filter:sepia(.9) saturate(2.2) hue-rotate(-8deg)}
 .card:has(.gem.g3)::after{filter:sepia(1) saturate(3) hue-rotate(-40deg)}
@@ -599,7 +645,6 @@ html.pcw .tbg i{top:72cqh}
 html.pcw .tbg::after{background:linear-gradient(rgba(239,228,203,.1) 0,rgba(239,228,203,.42) 45%,rgba(239,228,203,.66) 100%)}
 html.pcw .tfit{width:min(92%,168vh);margin:0 auto;transform-origin:50% 0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"head picks" "seg picks" "go picks";align-content:center;align-items:center;justify-items:center;column-gap:5cqw;row-gap:3.4cqh}
 html.pcw .tfit>.head{grid-area:head;align-self:end}
-html.pcw .tfit>.seg{grid-area:seg}
 html.pcw .tfit>.col:nth-child(5){grid-area:picks}
 html.pcw .tfit>.col:last-child{grid-area:go;align-self:start}
 html.pcw .screen h1{font-size:min(25cqw,15cqh)}
@@ -1302,7 +1347,7 @@ function aiChoose(kind,cands,p){
 
 /* ===================== turn flow ===================== */
 function newGame(f0,f1,pvp,ai0,l0,l1){
-  G={v:1,pvp,turn:0,n:0,over:false,winner:null,reason:'',uid:1,log:[],seen:[0,0],view:0,battle:null,players:[]};
+  G={v:1,ser:null,first:null,pvp,turn:0,n:0,over:false,winner:null,reason:'',uid:1,log:[],seen:[0,0],view:0,battle:null,players:[]};
   G.players=[mkPlayer(0,f0,!!ai0,l0),mkPlayer(1,f1,!pvp,l1)];
 }
 async function setup(){
@@ -1314,12 +1359,12 @@ async function setup(){
     if(redo){p.deck.push(...p.hand);p.hand=[];shuffle(p.deck);drawN(p,5);log(`${S(p,'redraw')} the opening hand.`);}
     for(let i=0;i<SEALS;i++)p.seals.push(p.deck.pop());
   }
-  G.turn=RNG()<.5?0:1;
+  G.turn=G.first!=null?G.first:RNG()<.5?0:1;
   log(`${S(G.players[G.turn],'take')} the first turn.`);
   if(!FAST){
     const f=G.players[G.turn];
     UI.mode='wait';render();await sleep(1000);
-    sfx.ready();await banner(NET?(f.id===NET.me?'You go first':`${nm(f)} goes first`):G.pvp?`${nm(f)} goes first`:f.id===0?'You go first':'Rival goes first','Whoever goes first draws no card and cannot attack on that turn.',2300);
+    sfx.ready();await banner(NET?(f.id===NET.me?'You go first':`${nm(f)} goes first`):G.pvp?`${nm(f)} goes first`:f.id===0?'You go first':'Rival goes first',(G.first!=null?'The one who lost the last game goes first, draws':'Whoever goes first draws')+' no card and cannot attack on that turn.',2300);
     await tourStart();
   }
 }
@@ -1413,7 +1458,7 @@ function netClockDraw(){
   document.querySelectorAll('.clk').forEach(e=>{if(e.textContent!==txt)e.textContent=txt;e.classList.toggle('low',low);});
 }
 function netTick(){
-  const N=NET;if(!N||N.dead||!G||G.over)return;
+  const N=NET;if(!N||N.dead||duelOver())return;
   const c=N.clock;
   if(c&&c.due!=null&&N.pos>=N.log.length&&c.seat===N.me&&N.cur){
     const left=c.due-Date.now()-ON.off,s=Math.ceil(left/1000);
@@ -1423,6 +1468,7 @@ function netTick(){
   netClockDraw();
 }
 function netExpire(kind){
+  if(kind==='side')return swapEnd();
   if(kind==='mull'){if(modalResolve&&!modalEl.hidden){const r=modalResolve;modalResolve=null;modalEl.hidden=true;modalEl.className='ov';r('keep');}}
   else if(kind==='pick'){if(UI.mode==='target'&&UI.resolve)UI.resolve(UI.optional?null:findUnit(UI.cands[0]).u);}
   else if(kind==='def'){if(UI.mode==='defend'&&UI.resolve)UI.resolve();}
@@ -1488,9 +1534,8 @@ async function startNetDuel(cfg,me,tx,log){
   const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false,t0:cfg.t0==null?null:cfg.t0,clock:null,cur:null,auto:false,tick:setInterval(netTick,250)};
   G.view=me;if(N.replay)FAST=true;
   await leaveTitle();UI.mode='wait';UI.busy=false;UI.def=null;render();
-  await setup();if(N.dead)return;
-  await runGame();
-  if(N.dead)return;
+  if(cfg.bo===3)G.ser=mkSeries(cfg.f,cfg.decks,cfg.sides||[null,null]);
+  if(!await playOut()||N.dead)return;
   if(N.replay){N.replay=false;FAST=false;}
   if(N.tx.result)N.tx.result(G.winner);
   render();await gameOver();
@@ -1499,12 +1544,12 @@ function netClose(){
   const N=NET;if(!N)return;
   N.dead=true;GEN++;clearInterval(N.tick);if(N.wake){N.wake();N.wake=null;}
   try{N.tx.close();}catch(e){}
-  NET=null;RNG=Math.random;FAST=false;UI.wait=null;UI.netAct=null;UI.def=null;UI.resolve=null;UI.cands=null;
+  swapClose();NET=null;RNG=Math.random;FAST=false;UI.wait=null;UI.netAct=null;UI.def=null;UI.resolve=null;UI.cands=null;
 }
 async function netStop(text,won){
-  if(!NET||!G||G.over)return;
+  if(!NET||duelOver())return;
   netClose();closeInsp();closeSheet();
-  let xp='';if(won&&G&&G.n>=6){const up=addXP(60);xp=`<p class="pktag r${up?2:1}">+60 experience · Level ${COLL.lvl}</p>`;}
+  let xp='';if(won&&G&&(G.n>=6||G.ser&&G.ser.w[0]+G.ser.w[1])){const up=addXP(60);xp=`<p class="pktag r${up?2:1}">+60 experience · Level ${COLL.lvl}</p>`;}
   await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2>${won?'Victory':'Duel ended'}</h2><p>${text}</p>${xp}<button class="btn" data-m="ok">Continue</button></div>`,true);
   G=null;UI.mode='wait';showTitle();
 }
@@ -1848,9 +1893,9 @@ function onAct(act_,el){
     case 'oadd':{const i=sheetEl.querySelector('[data-in="oadd"]'),n=i?i.value.trim():'';if(n){ON.err='';if(onSend({t:'add',name:n}))i.value='';else ON.err='Not connected yet. Try again in a moment.';onRefresh();}break;}
     case 'oyes':onSend({t:'answer',name:el.dataset.v,yes:true});break;
     case 'ono':onSend({t:'answer',name:el.dataset.v,yes:false});break;
-    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:T.sel,deck:onDeck()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ocancel':onSend({t:'cancel'});ON.wait=null;onRefresh();break;
-    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:T.sel,deck:onDeck()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ounqueue':onSend({t:'unqueue'});ON.queue=false;onRefresh();break;
     case 'orm':ON.rm=el.dataset.v||null;onRefresh();break;
     case 'ormyes':onSend({t:'unfriend',name:el.dataset.v});ON.rm=null;break;
@@ -1858,7 +1903,7 @@ function onAct(act_,el){
     case 'oout':onSend({t:'logout'});onSignedOut('');break;
     case 'odel':{const i=sheetEl.querySelector('[data-in="odelpass"]');ON.err='';if(!i||!i.value)ON.err='Type your password to confirm.';else if(!onSend({t:'delete',pass:i.value}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;}
     case 'ohere':ON.held=false;onConnect();onRefresh();break;
-    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:T.sel,deck:onDeck()});ON.invite=null;onInviteDraw();}break;
+    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:T.sel,deck:onDeck(),side:onSide(),bo:onBo()});ON.invite=null;onInviteDraw();}break;
     case 'ino':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false});ON.invite=null;onInviteDraw();}break;
     case 'quit':closeSheet();if(NET){netLeave();break;}clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
@@ -1872,9 +1917,15 @@ function onAct(act_,el){
     case 'editdeck':editDeck(el.dataset.v);break;
     case 'deldeck':if(ED.del===el.dataset.v){MYDECKS=MYDECKS.filter(x=>x.id!==ED.del);ED.del=null;storeDecks();if(!titleEl.hidden)renderTitle();}else ED.del=el.dataset.v;openDecks();break;
     case 'edtab':ED.tab=el.dataset.v;renderEditor();break;
-    case 'dplus':case 'dminus':{const d=ED.deck,c=el.dataset.v;if(!d||!CARDS[c])break;const k=d.cards[c]||0;
-      if(act_==='dminus'){if(k>1)d.cards[c]=k-1;else delete d.cards[c];}
-      else if(k<MAXCOPY&&deckCount(d)<DECKSIZE&&(CARDS[c].faction===d.faction||deckGuests(d)<MAXGUEST))d.cards[c]=k+1;
+    case 'edpart':ED.part=el.dataset.v==='side'?'side':'cards';sfx.tap();renderEditor(true);break;
+    case 'bo':PREF.bo=el.dataset.v==='3'?3:1;storeDecks();renderTitle();break;
+    case 'swtap':swapTap(el.dataset.v);break;
+    case 'swok':swapEnd();break;
+    case 'swreset':if(SW&&!SW.done){SW.deck={...SW.deck0};SW.side={...SW.side0};SW.sel=null;sfx.card();swapDraw();}break;
+    case 'swleave':if(SW&&!SW.leave){SW.leave=true;el.textContent=NET?'Tap again: you lose the match':'Tap again to leave';sfx.tap();break;}if(NET){netLeave();break;}swapClose();G=null;UI.mode='wait';showTitle();break;
+    case 'dplus':case 'dminus':{const d=ED.deck,c=el.dataset.v;if(!d||!CARDS[c])break;const sd=ED.part==='side',t=sd?d.side:d.cards,k=t[c]||0;
+      if(act_==='dminus'){if(k>1)t[c]=k-1;else delete t[c];}
+      else if((d.cards[c]||0)+(d.side[c]||0)<Math.min(MAXCOPY,COLL.own[c]||0)&&(sd?sideCount(d)<SIDESIZE:deckCount(d)<DECKSIZE&&(CARDS[c].faction===d.faction||deckGuests(d)<MAXGUEST)))t[c]=k+1;
       renderEditor(true);break;}
     case 'savedeck':{const d=ED.deck;if(!d)break;d.name=(d.name||'').trim().slice(0,24)||'My deck';const i=MYDECKS.findIndex(x=>x.id===d.id);if(i>=0)MYDECKS[i]=d;else MYDECKS.push(d);if(deckOK(d))PREF[d.faction]=d.id;storeDecks();ED.del=null;openDecks();if(!titleEl.hidden)renderTitle();break;}
   }
@@ -1948,7 +1999,7 @@ function midHTML(me){
 function render(){
   if(FAST||!G)return;
   const me=G.players[G.view],op=G.players[1-G.view],prev=snap(),seen={};
-  let h=`<div class="hud f-${op.faction}"><div class="who" data-a="hand${op.id}"><span class="dot"></span><span><b>${nm(op)}</b> · ${FACTIONS[op.faction].name} · hand <b>${op.hand.length}</b></span></div><div class="ohand" aria-hidden="true">${'<i class="back"></i>'.repeat(op.hand.length)}</div><button class="iconbtn" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
+  let h=`<div class="hud f-${op.faction}"><div class="who" data-a="hand${op.id}"><span class="dot"></span><span><b>${nm(op)}</b> · ${FACTIONS[op.faction].name} · hand <b>${op.hand.length}</b></span></div><div class="ohand" aria-hidden="true">${'<i class="back"></i>'.repeat(op.hand.length)}</div>${serPill(me.id)}<button class="iconbtn" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
   h+=champRow(op)+fieldRow(op)+midHTML(me)+fieldRow(me)+champRow(me);
   h+=`<div class="hand" data-a="hand${me.id}">`;
   if(!me.hand.length)h+='<span class="empty">Your hand is empty.</span>';
@@ -2012,6 +2063,7 @@ function inspParts(ref){
   let h='',acts='',state='',why='';
   const me=G&&G.players[G.view],myTurn=G&&!G.over&&UI.mode==='idle'&&!UI.busy&&G.turn===me.id;
   if(ref[0]==='t'){h=cardHTML(ref.slice(2),{big:true});state='In the trash.';}
+  else if(ref[0]==='s')h=cardHTML(ref.slice(2),{big:true});
   else if(ref[0]==='g'){const cid=ref.slice(2),c=CARDS[cid];h=cardHTML(cid,{big:true});state=RAR[rar(c)]+(c.type==='champ'?'':` · You own ${COLL.own[cid]||0}`)+(COLL.alt[cid]?' · Alternate art found':'');
     if(COLL.alt[cid]&&art.hasAlt(cid))acts=`<button class="btn ghost" data-act="altart" data-v="${cid}">${COLL.use[cid]?'Show first art':'Show alternate art'}</button>`;}
   else if(ref[0]==='h'){
@@ -2110,11 +2162,12 @@ function openRules(){
 <li><b>Awakened.</b> At 2 seals or fewer, a Champion’s second ability switches on.</li>
 <li><b>Arriving.</b> An ally cannot attack on the turn it is played, unless it has Dash.</li>
 <li><b>Icons.</b> ${icon('guard').replace('<svg','<svg width="14" height="14"')} Guardian, ${icon('dash').replace('<svg','<svg width="14" height="14"')} Dash, ${icon('cleave').replace('<svg','<svg width="14" height="14"')} Cleave (breaks 2 seals), ${icon('stalk').replace('<svg','<svg width="14" height="14"')} Stalker (Guardians cannot block it), ${icon('ambush').replace('<svg','<svg width="14" height="14"')} Ambush (costs 0, can be played while the rival attacks), ${icon('volt').replace('<svg','<svg width="14" height="14"')} Volt, ${icon('armor').replace('<svg','<svg width="14" height="14"')} Armored.</li>
-<li><b>Campaign.</b> Beat each crew three times in order. Every win gives boosters and cards, and and two more crews join you as you level up: Storm Aerie at level 3 and Stone Hold at level 5.</li>
+<li><b>Best of 3.</b> Choose it on the title screen for any duel outside the campaign: the first to win two games wins the match. Between games you can trade cards of your deck for cards of your side deck, one for one, so the deck keeps ${DECKSIZE} cards. Whoever lost the last game goes first in the next. Your deck goes back to its first list when the match ends.</li>
+<li><b>Campaign.</b> Beat each crew three times in order. Every win gives boosters and cards, and two more crews join you as you level up: Storm Aerie at level 3 and Stone Hold at level 5.</li>
 <li><b>Last Breath.</b> Some allies do something when they are defeated.</li>
 <li><b>Crew skills.</b> ${Object.entries({blaze:'Cinder Vanguard',grow:'Verdant Circle',echo:'Glass Tide',grave:'Umbral Court'}).map(([k,f])=>`${icon(k).replace('<svg','<svg width="14" height="14"')} <b>${KW[k][0]}</b> (${f}): ${KW[k][1]}`).join(' ')}</li>
 <li><b>Collection.</b> You begin with the four starter decks and 3 boosters. Duels against the computer give experience, each new level gives a booster of 5 cards, and some cards come with alternate art. Title screen > Collection.</li>
-<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews. Your Champion's abilities stay with the crew you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
+<li><b>Your own deck.</b> Title screen > Deck builder: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card, up to ${MAXGUEST} guest cards from other crews, plus a side deck of up to ${SIDESIZE} cards for a best of 3. Copies in the deck and in the side deck count together. Your Champion's abilities stay with the crew you chose.</li></ul><div class="col"><button class="btn ghost" data-act="guideon">${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'The guide is on for your next duel':'Guide me in my next duel'}</button></div>`);
 }
 function openTrash(pid){
   const p=G&&G.players[pid];if(!p)return;const list=p.discard.slice().reverse(),who=nm(p);
@@ -2128,29 +2181,31 @@ async function gameOver(){
   await sleep(700);
   music.duck(true);if(G.pvp&&!NET||won)music.sting('win',sfx.win);else music.sting('lose',sfx.lose);
   let xp='';
-  if(!G.pvp||NET){const g=won?60:30,up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New crew: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
+  if(!G.pvp||NET){const g=(won?60:30)*(G.ser?2:1),up=addXP(g);xp=`<p class="pktag r${up?2:1}">+${g} experience · ${up?`Level ${COLL.lvl}: a new booster`:`Level ${COLL.lvl}, ${COLL.xp} of ${xpNeed(COLL.lvl)}`}</p>`+NEWCREW.splice(0).map(f=>`<p class="campwin">New crew: ${FACTIONS[f].name} joins you with its full deck.</p>`).join('');}
   let camp='';const wasCamp=G.camp!=null;
   if(wasCamp&&G.winner===0&&G.camp===CAMP.n)camp=`<p class="campwin">${campReward(G.camp)}</p>`;
   else if(wasCamp&&G.winner!==0)camp='<p class="campwin">The campaign stage is still open: try again.</p>';
-  const m=await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2 style="font-size:11cqw">${head}</h2><p>${G.reason}</p>${xp}${camp}${cardHTML(w.champ.cid,{big:true,cls:'awake'}).replace('class="card','style="--w:40cqw" class="card')}<button class="btn" data-m="${wasCamp?'camp':'again'}">${wasCamp?'Campaign':'New duel'}</button>${COLL.packs?`<button class="btn ghost" data-m="pack">Open a booster (${COLL.packs})</button>`:''}</div>`);
+  const m=await modal(`<div class="sheet" style="align-items:center;text-align:center"><h2 style="font-size:11cqw">${head}</h2>${G.ser?`<p class="mscore">${G.ser.w[G.pvp&&!NET?G.winner:NET?NET.me:0]} – ${G.ser.w[G.pvp&&!NET?1-G.winner:NET?1-NET.me:1]}</p>`:''}<p>${G.reason}</p>${xp}${camp}${cardHTML(w.champ.cid,{big:true,cls:'awake'}).replace('class="card','style="--w:40cqw" class="card')}<button class="btn" data-m="${wasCamp?'camp':'again'}">${wasCamp?'Campaign':'New duel'}</button>${COLL.packs?`<button class="btn ghost" data-m="pack">Open a booster (${COLL.packs})</button>`:''}</div>`);
   if(NET)netClose();
   G=null;showTitle();if(m==='pack')openPack();else if(m==='camp')openCamp();
 }
 
 /* ===================== online: account, friends and challenges ===================== */
 const NET_URL=(()=>{try{const s=new URLSearchParams(location.search).get('server');if(s&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(s))return s;}catch(e){}return 'https://sealfall.5-222-1-213.sslip.io';})();
-const CLOCK=(()=>{let k=1;try{const s=+new URLSearchParams(location.search).get('clock');if(s>0&&s<=1&&NET_URL.startsWith('http://'))k=s;}catch(e){}return {act:120000*k,def:40000*k,pick:40000*k,mull:60000*k};})();
+const CLOCK=(()=>{let k=1;try{const s=+new URLSearchParams(location.search).get('clock');if(s>0&&s<=1&&NET_URL.startsWith('http://'))k=s;}catch(e){}return {act:120000*k,def:40000*k,pick:40000*k,mull:60000*k,side:120000*k};})();
 const ON={off:0,v2:false,queue:false,token:null,name:'',ws:null,up:false,me:null,friends:[],wait:null,invite:null,retry:0,timer:null,err:'',busy:false,held:false,view:'',rm:null,pending:null,done:{}};
 try{const s=JSON.parse(localStorage.getItem('sealfall.online.v1')||'null');if(s&&s.token){ON.token=s.token;ON.name=s.name||'';}}catch(e){}
 const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSON.stringify({token:ON.token,name:ON.name}));else localStorage.removeItem('sealfall.online.v1');}catch(e){}};
 const onDeck=()=>{const d=chosenDeck(T.sel);return d?deckList(d):null;};
+const onSide=()=>{const d=chosenDeck(T.sel);return d?sideList(d):null;};
+const onBo=()=>PREF.bo===3&&ON.sv>=3?3:1;
 const onDeckOK=(f,l)=>{if(!FACTIONS[f])return false;if(l==null)return true;if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};let guests=0;for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ')return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;if(CARDS[c].faction!==f)guests++;}return guests<=MAXGUEST;};
 function onSend(o){if(ON.ws&&ON.ws.readyState===1&&ON.up){ON.ws.send(JSON.stringify(o));return true;}return false;}
 function onConnect(){
   if(!ON.token||ON.ws||ON.held)return;
   let ws;try{ws=new WebSocket(NET_URL.replace(/^http/,'ws')+'/ws');}catch(e){return onRetry();}
   ON.ws=ws;
-  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:2}));};
+  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:3}));};
   ws.onmessage=e=>{if(ON.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==='object')onMsg(m);};
   ws.onclose=()=>{if(ON.ws!==ws)return;ON.ws=null;const was=ON.up;ON.up=false;ON.queue=false;if(was&&NET)render();onRefresh();if(ON.token&&!ON.held)onRetry();};
 }
@@ -2166,7 +2221,7 @@ const onTx=id=>({id,up:()=>ON.up,send:(seq,m)=>onSend({t:'move',id,seq,m}),signa
 function onMsg(m){
   switch(m.t){
     case 'me':ON.up=true;ON.retry=0;ON.me=m;ON.name=m.name;ON.v2=Number.isFinite(m.now);if(ON.v2)ON.off=m.now-Date.now();onStore();
-      if(NET&&NET.id&&m.match!==NET.id&&G&&!G.over)netStop('This duel ended while you were away.');else if(NET)render();break;
+      if(NET&&NET.id&&m.match!==NET.id&&!duelOver())netStop('This duel ended while you were away.');else if(NET)render();break;
     case 'friends':ON.friends=Array.isArray(m.list)?m.list:[];if(ON.wait&&!ON.friends.some(f=>f.name===ON.wait&&f.on))ON.wait=null;break;
     case 'note':toast(String(m.text||''));return;
     case 'err':ON.err=String(m.text||'');ON.wait=null;ON.queue=false;break;
@@ -2176,7 +2231,7 @@ function onMsg(m){
     case 'waiting':ON.wait=m.name;ON.err='';break;
     case 'invite':
       if(G||T.busy||ON.invite){onSend({t:'reply',id:m.id,yes:false,busy:true});return;}
-      ON.invite={id:m.id,from:String(m.from||'')};sfx.ready();onInviteDraw();return;
+      ON.invite={id:m.id,from:String(m.from||''),bo:m.bo===3?3:1};sfx.ready();onInviteDraw();return;
     case 'invite_end':
       if(ON.invite&&ON.invite.id===m.id){ON.invite=null;onInviteDraw();}
       else if(ON.wait){ON.err=m.why==='declined'?`${ON.wait} said not now.`:m.why==='busy'?`${ON.wait} is busy in another duel.`:m.why==='expired'?`${ON.wait} did not answer.`:'';ON.wait=null;}
@@ -2220,9 +2275,9 @@ function onMatch(m){
   }
   if(G||T.busy||!packEl.hidden){ON.pending=m;if(!NET&&!m.told){m.told=true;toast('Your online duel is waiting');}setTimeout(()=>{if(ON.pending===m){ON.pending=null;onMatch(m);}},3000);return;}
   const c=m.cfg;
-  if(!c||!Array.isArray(c.f)||!Array.isArray(c.decks)||!Array.isArray(c.names)||(m.me!==0&&m.me!==1)||!Number.isInteger(c.seed)||![0,1].every(i=>onDeckOK(c.f[i],c.decks[i])&&typeof c.names[i]==='string')){onSend({t:'void',id:m.id});toast('That duel could not be opened');return;}
+  if(!c||!Array.isArray(c.f)||!Array.isArray(c.decks)||!Array.isArray(c.names)||(m.me!==0&&m.me!==1)||!Number.isInteger(c.seed)||![0,1].every(i=>onDeckOK(c.f[i],c.decks[i])&&typeof c.names[i]==='string')||(c.bo===3&&!(Array.isArray(c.sides)&&[0,1].every(i=>sideOK(c.f[i],c.decks[i],c.sides[i]))))){onSend({t:'void',id:m.id});toast('That duel could not be opened');return;}
   if(log.length)toast('Back in your duel');
-  startNetDuel({t0:Number.isFinite(c.t0)?c.t0:null,seed:c.seed,f:c.f.slice(0,2),decks:c.decks.slice(0,2),names:c.names.map(n=>n.replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Rival')},m.me,onTx(m.id),log);
+  startNetDuel({t0:Number.isFinite(c.t0)?c.t0:null,seed:c.seed,bo:c.bo===3?3:1,sides:c.bo===3?c.sides.slice(0,2):null,f:c.f.slice(0,2),decks:c.decks.slice(0,2),names:c.names.map(n=>n.replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Rival')},m.me,onTx(m.id),log);
 }
 async function onSign(kind){
   if(ON.busy)return;
@@ -2263,7 +2318,7 @@ function openOnline(keep){
         else if(f.st==='out')h+=`<div class="onrow"><span class="onname"><b>${n}</b><small>has not answered yet</small></span><button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
         else h+=`<div class="onrow"><span class="ondot${f.on?f.busy?' busy':' on':''}"></span><span class="onname"><b>${n}</b><small>${f.on?f.busy?'in a duel':'online':'offline'} · ${f.wins} won, ${f.losses} lost</small></span>${f.on&&!f.busy&&!ON.wait&&!ON.queue&&ON.up?`<button class="chip on" data-act="ochal" data-v="${n}">Challenge</button>`:''}<button class="chip" data-act="orm" data-v="${n}" aria-label="Remove ${n}">×</button></div>`;
       }
-      h+=`</div><p class="onnote">You play <b>${crew}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}. Change it on the main screen.</p>`;
+      h+=`</div><p class="onnote">You play <b>${crew}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}, ${onBo()===3?'best of 3':'one game'}. Change it on the main screen.</p>`;
     }
     h+=`<div class="links"><button data-act="oout">Sign out</button><button data-act="oview" data-v="del">Delete account</button></div>`;
   }
@@ -2279,13 +2334,13 @@ function onInviteDraw(){
   const v=ON.invite;
   if(!v){invEl.hidden=true;invEl.innerHTML='';return;}
   const dk=chosenDeck(T.sel);
-  invEl.innerHTML=`<div class="invcard" role="alertdialog" aria-label="Challenge"><p class="invwho"><b>${esc(v.from)}</b> challenges you</p><p class="onnote">You play <b>${FACTIONS[T.sel].name}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}.</p><div class="two"><button class="btn" data-act="iyes">Accept</button><button class="btn ghost" data-act="ino">Not now</button></div></div>`;
+  invEl.innerHTML=`<div class="invcard" role="alertdialog" aria-label="Challenge"><p class="invwho"><b>${esc(v.from)}</b> challenges you${v.bo===3?' to a best of 3':''}</p><p class="onnote">You play <b>${FACTIONS[T.sel].name}</b> with ${dk?`your deck “${esc(dk.name)}”`:'the starter deck'}.</p><div class="two"><button class="btn" data-act="iyes">Accept</button><button class="btn ghost" data-act="ino">Not now</button></div></div>`;
   invEl.hidden=false;
 }
 addEventListener('input',e=>{if(ON.err&&e.target.dataset&&/^o(name|pass|add|delpass)$/.test(e.target.dataset.in||'')){ON.err='';const p=sheetEl.querySelector('.onerr');if(p)p.remove();}});
 addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset)return;const k=e.target.dataset.in;if(k==='opass')onSign('login');else if(k==='oadd')onAct('oadd',e.target);else if(k==='odelpass')onAct('odel',e.target);});
 try{ON.avail=!!localStorage.getItem('sealfall.online.ok');}catch(e){}
-fetch(NET_URL+'/api/health').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ok)return;try{localStorage.setItem('sealfall.online.ok','1');}catch(e){}if(!ON.avail){ON.avail=true;if(!titleEl.hidden&&!T.busy)renderTitle();}}).catch(()=>{});
+fetch(NET_URL+'/api/health').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ok)return;ON.sv=j.v|0;try{localStorage.setItem('sealfall.online.ok','1');}catch(e){}if(!ON.avail){ON.avail=true;if(!titleEl.hidden&&!T.busy)renderTitle();}}).catch(()=>{});
 if(ON.token)setTimeout(onConnect,400);
 
 /* ===================== web app on a phone: offline cache and the iPhone install hint ===================== */
@@ -2521,6 +2576,145 @@ async function tourStart(){
 
 /* ===================== decks: build your own crew ===================== */
 const DECKSIZE=30,MAXCOPY=4,MAXGUEST=6;
+/* ===================== best of 3: side decks and the swap between games ===================== */
+const SIDESIZE=12;
+const SIDES={
+  cinder:[['c_tort',2],['c_imp',2],['c_shimmer',2],['c_scorch',2],['c_volley',2],['c_thrower',1],['c_drake',1]],
+  grove:[['g_sprout',2],['g_mite',2],['g_archer',2],['g_warden',1],['g_bark',1],['g_tangle',2],['g_spring',2]],
+  tide:[['t_fry',2],['t_gull',2],['t_crab',1],['t_heron',1],['t_turtle',1],['t_veil',1],['t_rip',2],['t_maelstrom',2]],
+  dusk:[['d_shade',2],['d_wisp',1],['d_guard',2],['d_banshee',1],['d_shroud',1],['d_snuff',2],['d_requiem',1],['d_terror',2]],
+  storm:[['s_wren',2],['s_owl',2],['s_chanter',1],['s_djinn',1],['s_gust',2],['s_bolt',2],['s_squall',2]],
+  stone:[['r_pebble',2],['r_shield',1],['r_miner',2],['r_wurm',1],['r_wall',2],['r_crush',2],['r_mend',2]]
+};
+const spread=t=>t.flatMap(([c,n])=>Array(n).fill(c));
+const tally=l=>l.reduce((o,c)=>(o[c]=(o[c]||0)+1,o),{});
+const mainOf=(f,l)=>l?l.slice():spread(DECKS[f]);
+const sideOf=(f,l,s)=>l?(s||[]).slice():spread(SIDES[f]);
+const guestsOf=(f,l)=>l.reduce((a,c)=>a+(CARDS[c].faction!==f?1:0),0);
+const isPlayCard=c=>typeof c==='string'&&Object.prototype.hasOwnProperty.call(CARDS,c)&&CARDS[c].type!=='champ';
+const sideOK=(f,l,s)=>s==null||(Array.isArray(s)&&s.length<=SIDESIZE&&s.every(isPlayCard)&&Object.values(tally(mainOf(f,l).concat(s))).every(n=>n<=MAXCOPY));
+const sideCount=d=>Object.values(d.side||{}).reduce((a,b)=>a+b,0);
+const sideList=d=>{const out=[];for(const [c,k] of Object.entries(d.side||{}))for(let i=Math.min(k,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));i>0&&out.length<SIDESIZE;i--)out.push(c);return out;};
+const mkSeries=(f,l,s)=>{const decks=[0,1].map(i=>mainOf(f[i],l[i])),sides=[0,1].map(i=>sideOf(f[i],l[i],s[i]));return {w:[0,0],done:false,decks,sides,decks0:decks.map(x=>x.slice()),sides0:sides.map(x=>x.slice())};};
+const duelOver=()=>!G||(G.over&&!(G.ser&&!G.ser.done));
+const pips=(s,i)=>[0,1].map(k=>`<i class="${s.w[i]>k?'w':''}"></i>`).join('');
+const serPill=me=>G&&G.ser?`<span class="serp" aria-label="Games won: ${G.ser.w[me]} against ${G.ser.w[1-me]}">${pips(G.ser,me)}<b>${G.ser.w[me]}–${G.ser.w[1-me]}</b></span>`:'';
+let SW=null;
+function applySwap(p,v){
+  if(v==null)return true;
+  const s=G.ser,o=v.o,i=v.i;
+  if(!Array.isArray(o)||!Array.isArray(i)||o.length!==i.length||o.length>SIDESIZE)return false;
+  const d=s.decks[p.id].slice(),e=s.sides[p.id].slice();
+  for(const c of o){const k=d.indexOf(c);if(k<0)return false;d.splice(k,1);}
+  for(const c of i){const k=e.indexOf(c);if(k<0)return false;e.splice(k,1);}
+  d.push(...i);e.push(...o);
+  if(guestsOf(p.faction,d)>MAXGUEST)return false;
+  s.decks[p.id]=d;s.sides[p.id]=e;return true;
+}
+function aiSwap(p){
+  const s=G.ser,o=[],i=[];
+  if(G.winner===p.id)return null;
+  const fast=G.n<=13,d=s.decks[p.id].slice(),e=s.sides[p.id].slice();
+  const val=x=>{const c=CARDS[x],k=(c.main||c.onPlay||{}).k;return fast?-c.cost+(c.kw.includes('guard')?1.5:0)+(c.kw.includes('ambush')?1:0)+(c.cover||0)*.5+(c.counter?1.5:0)+(k==='defeat'?2:0):c.cost*.6+(k==='draw'||k==='heal'||k==='defeat'?1.5:0)+(c.kw.includes('cleave')||c.kw.includes('stalk')?1:0)-(c.kw.includes('ambush')?1:0);};
+  const by=k=>(a,b)=>k*(val(a)-val(b))||(a<b?-1:a>b?1:0);
+  d.sort(by(1));e.sort(by(-1));
+  for(let k=0;k<4&&k<e.length;k++){
+    const x=d.find(c=>CARDS[c].type===CARDS[e[k]].type);
+    if(!x||val(e[k])<val(x)+1)continue;
+    d.splice(d.indexOf(x),1);o.push(x);i.push(e[k]);
+  }
+  return o.length?{o,i}:null;
+}
+function swapUI(p){
+  const s=G.ser,w=G.winner===p.id,n=s.w[0]+s.w[1];
+  SW={pid:p.id,f:p.faction,deck:tally(s.decks[p.id]),side:tally(s.sides[p.id]),deck0:tally(s.decks0[p.id]),side0:tally(s.sides0[p.id]),from:tally(s.decks[p.id]),sel:null,done:false,n:n+1,
+    note:(G.pvp&&!NET?`${nm(p)}, you ${w?'won':'lost'} game ${n}. `:`You ${w?'won':'lost'} game ${n}. `)+(w?'The other side goes first now.':'You go first now.'),score:serPill(p.id)};
+  return new Promise(r=>{SW.res=r;swapDraw();});
+}
+function swapDraw(){
+  const b=SW;if(!b)return;
+  const was={};modalEl.querySelectorAll('.swc').forEach(e=>{was[e.dataset.v]=e.getBoundingClientRect();});
+  const tops=[...modalEl.querySelectorAll('.swg')].map(e=>e.scrollTop);
+  const size=o=>Object.values(o).reduce((a,x)=>a+x,0),list=o=>Object.keys(o).sort((a,c)=>(CARDS[a].type==='rite')-(CARDS[c].type==='rite')||CARDS[a].cost-CARDS[c].cost||(a<c?-1:1));
+  const g=Object.entries(b.deck).reduce((a,[c,k])=>a+(CARDS[c].faction!==b.f?k:0),0),has=size(b.side)>0;
+  const cell=(row,c)=>{const id=row+':'+c,k=b[row][c],df=row==='deck'?k-(b.deck0[c]||0):0;
+    return `<button class="swc${b.sel===id?' sel':''}${b.sel&&b.sel.split(':')[0]!==row&&!swapFits(b.sel,id)?' dim':''}" data-act="swtap" data-v="${id}" aria-label="${CARDS[c].name}, ${k} in the ${row==='deck'?'deck':'side deck'}"${b.done?' disabled':''}>${cardHTML(c,{ref:'s:'+c})}${k>1?`<span class="n">×${k}</span>`:''}${df>0?`<span class="d">+${df}</span>`:''}</button>`;};
+  const out=Object.keys(b.deck0).reduce((a,c)=>a+Math.max(0,b.deck0[c]-(b.deck[c]||0)),0);
+  let info;
+  if(b.done)info=`<b>Ready</b><span>Waiting for ${esc(NET?NET.names[1-b.pid]:'the other player')}.</span>`;
+  else if(!has)info='<b>No side deck</b><span>This deck has no side deck yet. Add up to 12 cards to it in the deck builder.</span>';
+  else if(b.sel){const [row,id]=b.sel.split(':'),c=CARDS[id];info=`<b>${c.name} <small>${c.cost} aether${c.type==='ally'?` · ${c.power} power · +${c.cover||0} cover`:' · rite'}</small></b><div class="tx">${rulesHTML(c)}</div><em>${row==='side'?'Now tap the card of your deck that leaves.':'Now tap the side card that comes in.'}</em>`;}
+  else info='<b>Swap cards</b><span>Tap a side card, then a card of your deck. They trade places, so your deck keeps 30 cards.</span>';
+  const el=document.createElement('div');
+  el.innerHTML=`<div class="sheet swp f-${b.f}"><div class="swh"><h2>Game ${b.n}</h2>${NET?'<span class="clk"></span>':''}${b.score}</div><p class="swn">${b.note}</p><h3 class="swl">Side deck <b>${size(b.side)}</b>${out?`<span>${out} swapped</span>`:''}</h3><div class="swg side">${list(b.side).map(c=>cell('side',c)).join('')}</div><div class="swi">${info}</div><h3 class="swl">Your deck <b>${size(b.deck)}</b>${g?`<span>${g} of ${MAXGUEST} guests</span>`:''}</h3><div class="swg deck">${list(b.deck).map(c=>cell('deck',c)).join('')}</div><div class="swa"><button class="btn" data-act="swok"${b.done?' disabled':''}>${NET||(G.pvp&&b.pid===0)?'Ready':`Start game ${b.n}`}</button><button class="btn ghost" data-act="swreset"${b.done||!out?' disabled':''}>First deck</button></div><div class="links"><button data-act="swleave">Leave the match</button></div></div>`;
+  const first=modalEl.hidden||!modalEl.querySelector('.swp');
+  if(first){modalEl.replaceChildren(el.firstElementChild);modalEl.className='ov opaque';modalEl.hidden=false;}
+  else{modalEl.className='ov opaque still';modalEl.replaceChildren(el.firstElementChild);}
+  modalEl.querySelectorAll('.swg').forEach((e,k)=>{e.scrollTop=tops[k]||0;});
+  if(!first&&!still())modalEl.querySelectorAll('.swc').forEach(e=>{
+    const id=e.dataset.v,r=e.getBoundingClientRect(),mv=b.moved&&b.moved[id],a=mv?was[mv]:was[id];
+    if(!a||!r.width)return;const x=a.left-r.left,y=a.top-r.top;if(Math.abs(x)+Math.abs(y)<2)return;
+    if(mv){e.style.zIndex=6;e.animate([{translate:`${x}px ${y}px`,scale:1.12,easing:'cubic-bezier(.45,0,.25,1)'},{translate:`${-x*.04}px ${-y*.04}px`,scale:1.06,offset:.78,easing:'ease-out'},{translate:'0 0',scale:1}],{duration:420}).onfinish=()=>{e.style.zIndex='';};}
+    else e.animate([{translate:`${x}px ${y}px`,easing:'cubic-bezier(.4,0,.2,1)'},{translate:'0 0'}],{duration:300});
+  });
+  b.moved=null;if(NET)netClockDraw();
+}
+function swapFits(x,y){
+  const a=x.split(':'),b=y.split(':'),i=a[0]==='side'?a[1]:b[1],o=a[0]==='side'?b[1]:a[1],g=Object.entries(SW.deck).reduce((n,[c,k])=>n+(CARDS[c].faction!==SW.f?k:0),0);
+  return i!==o&&g+(CARDS[i].faction!==SW.f?1:0)-(CARDS[o].faction!==SW.f?1:0)<=MAXGUEST;
+}
+function swapTap(id){
+  const b=SW;if(!b||b.done)return;const [row,c]=id.split(':');if(!b[row]||!b[row][c])return;
+  if(!b.sel||b.sel.split(':')[0]===row){b.sel=b.sel===id?null:id;sfx.tap();return swapDraw();}
+  if(!swapFits(b.sel,id))return toast(b.sel.split(':')[1]===c?'That is the same card.':`A deck holds up to ${MAXGUEST} guest cards.`);
+  const i=row==='side'?c:b.sel.split(':')[1],o=row==='side'?b.sel.split(':')[1]:c,mv=(from,to,x)=>{if(--b[from][x]<1)delete b[from][x];b[to][x]=(b[to][x]||0)+1;};
+  mv('side','deck',i);mv('deck','side',o);b.sel=null;b.moved={['deck:'+i]:'side:'+i,['side:'+o]:'deck:'+o};sfx.card();swapDraw();
+}
+function swapEnd(){
+  const b=SW;if(!b||b.done)return;b.done=true;b.sel=null;
+  const o=[],i=[];for(const c of new Set([...Object.keys(b.from),...Object.keys(b.deck)])){const k=(b.deck[c]||0)-(b.from[c]||0);for(let n=0;n<Math.abs(k);n++)(k>0?i:o).push(c);}
+  o.sort();i.sort();if(NET)swapDraw();b.res(o.length?{o,i}:null);
+}
+function swapClose(){if(!SW)return;SW=null;if(modalEl.querySelector('.swp')){modalEl.hidden=true;modalEl.className='ov';modalEl.innerHTML='';}}
+async function sidePhase(){
+  const s=G.ser,N=NET,dead=()=>!G||(N&&N.dead);let mine=null;
+  UI.mode='wait';closeInsp();closeSheet();render();
+  if(N&&N.replay&&N.pos>=N.log.length){N.replay=false;FAST=false;}
+  if(!N)storeSave();
+  if(!FAST&&!G.sided){const w=G.winner,me=N?N.me:0,good=G.pvp&&!N||w===me;
+    (good?sfx.win:sfx.lose)();await banner(G.pvp&&!N?`${nm(G.players[w])} wins game ${s.w[0]+s.w[1]}`:`Game ${s.w[0]+s.w[1]} ${good?'won':'lost'}`,G.reason,1900);if(dead())return false;}
+  G.sided=true;
+  if(N&&N.me===1&&N.pos>=N.log.length)mine=swapUI(G.players[1]);
+  for(const p of G.players){
+    let v;
+    if(N){v=await decide(p,'side',()=>mine||(mine=swapUI(p)),()=>null);if(dead())return false;if(p.id===N.me&&SW&&!SW.done){SW.done=true;swapDraw();}}
+    else if(p.isAI)v=aiSwap(p);
+    else{await ensureView(p);v=await swapUI(p);swapClose();}
+    if(!applySwap(p,v)){if(N)return netBad();}
+  }
+  swapClose();return true;
+}
+function nextGame(){
+  const g=G,s=g.ser,a=g.players;
+  newGame(a[0].faction,a[1].faction,g.pvp,a[0].isAI,s.decks[0],s.decks[1]);
+  G.players[1].isAI=a[1].isAI;G.ser=s;G.first=1-g.winner;G.view=g.view;
+  UI.mode='wait';UI.busy=false;UI.def=null;if(!FAST){board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);}render();
+}
+async function playOut(from){
+  const N=NET;
+  for(;;){
+    if(from!=='side'){
+      if(from!=='turn'){await setup();if(N&&N.dead)return false;campTweak();}
+      await runGame(from==='turn');
+      if(N&&N.dead)return false;
+      const s=G.ser;if(!s)return true;
+      s.w[G.winner]++;s.done=s.w[G.winner]>1;if(s.done)return true;
+    }
+    from=null;
+    if(!await sidePhase())return false;
+    nextGame();
+  }
+}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const POOL=f=>Object.values(CARDS).filter(c=>c.faction===f&&c.type!=='champ').sort((a,b)=>(a.type==='rite')-(b.type==='rite')||a.cost-b.cost);
 const deckCount=d=>Object.values(d.cards).reduce((a,b)=>a+b,0);
@@ -2528,10 +2722,12 @@ const deckGuests=d=>Object.entries(d.cards).reduce((a,[c,k])=>a+(CARDS[c].factio
 const deckOK=d=>deckCount(d)===DECKSIZE&&deckGuests(d)<=MAXGUEST&&Object.entries(d.cards).every(([c,k])=>k>=1&&k<=MAXCOPY&&k<=(COLL.own[c]||0));
 const deckList=d=>Object.entries(d.cards).flatMap(([c,k])=>Array(k).fill(c));
 let MYDECKS=[],PREF={};
-const ED={deck:null,tab:null,del:null};
+const ED={deck:null,tab:null,del:null,part:'cards'};
 try{
   MYDECKS=(JSON.parse(localStorage.getItem('sealfall.decks.v1'))||[]).filter(d=>d&&d.id&&FACTIONS[d.faction]&&d.cards&&typeof d.cards==='object');
-  for(const d of MYDECKS){d.name=String(d.name||'My deck').slice(0,24);for(const c in d.cards)if(!CARDS[c]||CARDS[c].type==='champ'||!(d.cards[c]>=1))delete d.cards[c];}
+  for(const d of MYDECKS){d.name=String(d.name||'My deck').slice(0,24);for(const c in d.cards)if(!CARDS[c]||CARDS[c].type==='champ'||!(d.cards[c]>=1))delete d.cards[c];
+    if(!d.side||typeof d.side!=='object'){d.old=1;d.side={};}
+    const sd=d.side;d.side={};for(const c in sd)if(isPlayCard(c)&&sd[c]>=1)d.side[c]=Math.min(MAXCOPY,sd[c]|0);}
   PREF=JSON.parse(localStorage.getItem('sealfall.pref.v1'))||{};
 }catch(e){MYDECKS=[];PREF={};}
 function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify(MYDECKS));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
@@ -2544,7 +2740,9 @@ let COLL=null;
 const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Champion'];
 const UNLOCK={storm:3,stone:5},NEWCREW=[];
 const crewOpen=f=>!UNLOCK[f]||COLL.lvl>=UNLOCK[f];
-function grantDeck(f){for(const [c,n] of DECKS[f])COLL.own[c]=Math.max(COLL.own[c]||0,n);}
+const STARTSET=f=>Object.entries(tally(spread(DECKS[f]).concat(spread(SIDES[f]))));
+function grantDeck(f){for(const [c,n] of STARTSET(f))COLL.own[c]=Math.max(COLL.own[c]||0,n);}
+function fillSide(d){d.side={};for(const [c,n] of SIDES[d.faction]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
 let CAMP={n:0};
 try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(18,c.n|0)};}catch(e){}
 function stageInfo(i){
@@ -2579,7 +2777,7 @@ function campTweak(){
 function syncCrews(){for(const f in UNLOCK)if(crewOpen(f))grantDeck(f);}
 function freshColl(){
   const own={};
-  for(const f of STARTERS)for(const [c,n] of DECKS[f])own[c]=n;
+  for(const f of STARTERS)for(const [c,n] of STARTSET(f))own[c]=n;
   for(const d of MYDECKS)for(const c in d.cards)own[c]=Math.min(MAXCOPY,Math.max(own[c]||0,d.cards[c]));
   return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2};
 }
@@ -2595,7 +2793,9 @@ try{
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
+for(const f of STARTERS)grantDeck(f);
 syncCrews();
+for(const d of MYDECKS)if(d.old){delete d.old;fillSide(d);}
 function storeColl(){try{localStorage.setItem('sealfall.coll.v1',JSON.stringify(COLL));}catch(e){}}
 function addXP(n){
   COLL.xp+=n;let up=0;
@@ -2671,28 +2871,30 @@ function openCollection(){
 const chosenDeck=f=>MYDECKS.find(d=>d.id===PREF[f]&&d.faction===f&&deckOK(d))||null;
 function openDecks(){
   ED.deck=null;
-  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Champion.</p>`;
+  let h=`<h2>Deck builder</h2><p>Build your own crew: ${DECKSIZE} cards, up to ${MAXCOPY} copies of a card and up to ${MAXGUEST} guest cards from other crews. For a best of 3 a deck also has a side deck of up to ${SIDESIZE} cards, to swap in between games. You can only add cards you own: find more in boosters (title screen, Collection). Choose the deck on the title screen, under your Champion.</p>`;
   for(const f of Object.keys(FACTIONS).filter(crewOpen)){
     const who=CARDS[FACTIONS[f].champ].name;
     h+=`<div class="col f-${f}"><h3 class="dh">${FACTIONS[f].name}</h3>`;
-    for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
+    for(const d of MYDECKS.filter(x=>x.faction===f))h+=`<div class="dk"><b>${esc(d.name)}<small>${deckCount(d)}/${DECKSIZE} cards · side ${sideCount(d)}/${SIDESIZE}${deckOK(d)?'':' · not ready to play'}</small></b><button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;
     h+=`<button class="sbtn new" data-act="newdeck" data-v="${f}">New ${who} deck</button></div>`;
   }
   openSheet(h);sheetEl.dataset.sc='shop';
 }
 function newDeck(f){
   const k=MYDECKS.filter(d=>d.faction===f).length+1;
-  ED.deck={id:'d'+Date.now().toString(36),name:`${CARDS[FACTIONS[f].champ].name} deck ${k}`,faction:f,cards:Object.fromEntries(DECKS[f])};ED.tab=f;renderEditor();
+  ED.deck={id:'d'+Date.now().toString(36),name:`${CARDS[FACTIONS[f].champ].name} deck ${k}`,faction:f,cards:Object.fromEntries(DECKS[f]),side:{}};fillSide(ED.deck);
+  ED.tab=f;ED.part='cards';renderEditor();
 }
-function editDeck(id){const d=MYDECKS.find(x=>x.id===id);if(!d)return;ED.deck=JSON.parse(JSON.stringify(d));ED.tab=d.faction;renderEditor();}
+function editDeck(id){const d=MYDECKS.find(x=>x.id===id);if(!d)return;ED.deck=JSON.parse(JSON.stringify(d));ED.deck.side=ED.deck.side||{};ED.tab=d.faction;ED.part='cards';renderEditor();}
 function renderEditor(keep){
   const d=ED.deck,n=deckCount(d),g=deckGuests(d),top=keep&&sheetEl.firstElementChild?sheetEl.firstElementChild.scrollTop:0;
   let h=`<div class="sheet f-${d.faction}"><h2>${CARDS[FACTIONS[d.faction].champ].name}’s crew</h2><input class="dname" data-in="dname" maxlength="24" value="${esc(d.name)}" aria-label="Deck name">`;
-  h+=`<div class="dstat"><span class="${n===DECKSIZE?'ok':'no'}">${n}/${DECKSIZE} cards</span><span class="${g<=MAXGUEST?'ok':'no'}">${g}/${MAXGUEST} guests</span></div>`;
+  const sd=ED.part==='side',m=sideCount(d);
+  h+=`<div class="dstat"><div class="edtabs" role="group" aria-label="Part of the deck"><button class="chip${sd?'':' on'}" data-act="edpart" data-v="cards">Deck <b class="${n===DECKSIZE?'':'no'}">${n}/${DECKSIZE}</b></button><button class="chip${sd?' on':''}" data-act="edpart" data-v="side">Side deck <b>${m}/${SIDESIZE}</b></button></div></div><p>${sd?'These cards wait outside. In a best of 3 you can swap them into your deck after each game.':`Guest cards from other crews: ${g} of ${MAXGUEST}.`}</p>`;
   h+=`<div class="deckrow">${Object.keys(FACTIONS).map(f=>`<button class="chip${ED.tab===f?' on':''}" data-act="edtab" data-v="${f}">${FACTIONS[f].short}</button>`).join('')}</div>${ED.tab===d.faction?'':`<p>Guest cards from ${FACTIONS[ED.tab].name}: up to ${MAXGUEST} in the deck.</p>`}<div class="gal ed f-${ED.tab}">`;
   for(const c of POOL(ED.tab)){
-    const own=COLL.own[c.id]||0,k=d.cards[c.id]||0,add=k<Math.min(MAXCOPY,own)&&n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST);
-    h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:own?(k?'':'zero'):'locked'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div><small class="ownl">${own?'You own '+own:'Not found yet'}</small></div>`;
+    const own=COLL.own[c.id]||0,a=d.cards[c.id]||0,b=d.side[c.id]||0,k=sd?b:a,x=sd?a:b,add=a+b<Math.min(MAXCOPY,own)&&(sd?m<SIDESIZE:n<DECKSIZE&&(c.faction===d.faction||g<MAXGUEST));
+    h+=`<div class="cell">${cardHTML(c.id,{ref:'g:'+c.id,cls:own?(k?'':'zero'):'locked'})}<div class="step"><button data-act="dminus" data-v="${c.id}"${k?'':' disabled'} aria-label="Remove one ${c.name}">−</button><b class="${k?'has':''}">${k}</b><button data-act="dplus" data-v="${c.id}"${add?'':' disabled'} aria-label="Add one ${c.name}">+</button></div><small class="ownl">${own?(x?`Own ${own} · ${sd?'deck':'side'} ${x}`:'You own '+own):'Not found yet'}</small></div>`;
   }
   h+=`</div><div class="acts2"><button class="btn" data-act="savedeck">${n===DECKSIZE?'Save deck':'Save unfinished'}</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
   sheetEl.innerHTML=h;showOv(sheetEl);if(keep)sheetEl.firstElementChild.scrollTop=top;
@@ -2719,7 +2921,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
 function renderTitle(){
   const who=T.mode==='pvp'?`Player ${T.step+1}, choose your Champion`:'Choose your Champion';
   let h=`<button class="iconbtn lvlbtn" data-act="gallery" aria-label="Collection: level ${COLL.lvl}, ${COLL.packs} boosters to open">Lv ${COLL.lvl}${COLL.packs?`<b>${COLL.packs}</b>`:''}</button><button class="iconbtn sndbtn${SND.music||SND.sfx?'':' off'}" data-act="sound" aria-label="Sound and motion">${icon('note')}</button><div class="col head" style="gap:1.6cqw"><div class="markw"><i class="comp" style="--ph:${(-(performance.now()/1000)%90).toFixed(2)}s;--in:${(-(performance.now()-(T.at||0))/1000).toFixed(2)}s"></i><img class="mark" src="icons/icon.svg" alt=""></div><h1>Sealfall</h1><p class="tag">Break five seals, then strike</p></div>`;
-  h+=`<div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div>`;
+  h+=`<div class="segs"><div class="seg" role="group" aria-label="Opponent"><button data-act="mode" data-v="ai" class="${T.mode==='ai'?'on':''}">Computer</button><button data-act="mode" data-v="pvp" class="${T.mode==='pvp'?'on':''}">Same phone</button>${ON.avail||ON.token?`<button data-act="mode" data-v="online" class="${T.mode==='online'?'on':''}">Online</button>`:''}</div><div class="fmt" role="group" aria-label="Format"><button class="chip${PREF.bo===3?'':' on'}" data-act="bo" data-v="1">One game</button><button class="chip${PREF.bo===3?' on':''}" data-act="bo" data-v="3">Best of 3</button></div></div>`;
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
   h+=`<div class="col"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
@@ -2750,20 +2952,19 @@ async function startDuel(f0,f1,pvp,d0,d1,camp){
     if(ON.wait){onSend({t:'cancel'});ON.wait=null;}
     if(ON.queue){onSend({t:'unqueue'});ON.queue=false;}
     if(!pvp&&!GUIDE.level)await askLevel();
-    newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(camp!=null)G.camp=camp;await leaveTitle();
+    newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(camp!=null)G.camp=camp;else if(PREF.bo===3)G.ser=mkSeries([f0,f1],[d0&&deckList(d0),d1&&deckList(d1)],[d0&&sideList(d0),d1&&sideList(d1)]);await leaveTitle();
   }finally{T.busy=false;}
   UI.mode='wait';UI.busy=false;board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);render();
-  await setup();campTweak();
-  await runGame();
-  await gameOver();
+  if(await playOut())await gameOver();
 }
-function save(){
-  if(FAST||!G||G.over||NET)return;
+function save(){if(!FAST&&G&&!G.over&&!NET)storeSave();}
+function storeSave(){
+  if(FAST)return;
   try{SAVED=JSON.stringify(G);localStorage.setItem('sealfall.save.v1',SAVED);}catch(e){}
 }
 function clearSave(){SAVED=null;try{localStorage.removeItem('sealfall.save.v1');}catch(e){}}
 function loadSave(str){
-  try{const g=JSON.parse(str);if(!g||g.v!==1||g.over||!g.players||g.players.length!==2)return false;
+  try{const g=JSON.parse(str);if(!g||g.v!==1||(g.over&&!(g.ser&&!g.ser.done))||!g.players||g.players.length!==2)return false;
     if(g.players.some(p=>![p.champ.cid,...p.deck,...p.hand,...p.seals,...p.discard,...p.field.map(u=>u.cid)].every(c=>CARDS[c])))return false;
     G=g;G.battle=null;return true;}catch(e){return false;}
 }
@@ -2772,13 +2973,12 @@ async function resumeSaved(){
   await leaveTitle();UI.mode='wait';UI.busy=false;
   if(G.pvp){G.view=1-G.turn;}
   render();
-  await runGame(true);
-  await gameOver();
+  if(await playOut(G.over?'side':'turn'))await gameOver();
 }
 function boot(data){
   let s=data&&data.save;
   if(!s){try{s=localStorage.getItem('sealfall.save.v1');}catch(e){}}
-  if(s){try{const g=JSON.parse(s);if(g&&g.v===1&&!g.over)SAVED=s;}catch(e){}}
+  if(s){try{const g=JSON.parse(s);if(g&&g.v===1&&(!g.over||g.ser&&!g.ser.done))SAVED=s;}catch(e){}}
   if(data&&data.save&&SAVED){resumeSaved();return;}
   showTitle();
 }
