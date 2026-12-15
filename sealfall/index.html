@@ -757,8 +757,9 @@ html.pcw #pcdock.on{opacity:1;scale:1}
 .gem.g3{background:#b8341f;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)!important;scale:1.35}
 .card.t-rite:not(.big) .gem{left:auto;right:calc(var(--u)*.55);translate:none;transform:none;margin:0}
 .card.big{background:#faf4e6;box-shadow:0 0 0 calc(var(--u)*.08) var(--ink),0 0 0 calc(var(--u)*.46) #faf4e6,0 0 0 calc(var(--u)*.52) var(--ink),0 calc(var(--u)*.8) calc(var(--u)*2) rgba(50,34,18,.4)!important}
-.card.big .art{background:none;inset:0 0 auto 0;-webkit-mask-image:linear-gradient(#000 90%,transparent 99%);mask-image:linear-gradient(#000 90%,transparent 99%)}
-.card.big .art::after{background:linear-gradient(transparent 70%,rgba(250,244,230,.85) 90%,#faf4e6 100%)}
+.card.big .art{background:none;inset:0 0 auto 0;overflow:hidden}
+.card.big:not(.isalt) .art img{height:92%}
+.card.big .art::after{background:linear-gradient(transparent 68%,rgba(250,244,230,.9) 84%,#faf4e6 91%)}
 .card.big .nm{background:none;text-shadow:0 0 calc(var(--u)*.3) #faf4e6,0 0 calc(var(--u)*.3) #faf4e6,0 0 calc(var(--u)*.6) #faf4e6;color:var(--ink);border:0;border-radius:0;box-shadow:none;padding-left:calc(var(--u)*.6)}
 .card.big:not(.isalt) .live{display:none}
 .card.big .tx{bottom:calc(var(--u)*1.95)}.card.big .tx.n5{font-size:calc(var(--u)*.43);line-height:1.06;gap:calc(var(--u)*.15)}
