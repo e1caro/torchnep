@@ -1296,3 +1296,8 @@ _v = list(BRIEFS["g_bark"])
 _v[0] = "an old oak trunk with a great swollen lump of gnarled bark like a knotted fist bulging out of its side, rough, lumpy and uneven, the same bark as the trunk, seen at an angle with soft side light"
 _v[1] = "Real ridged oak bark with lichen, moss and lobed oak leaves; no arrows, no weapons, no knot holes"
 BRIEFS["g_bark"] = tuple(_v)
+_v = list(BRIEFS["r_beetle"])
+_v[0] = "a big glossy black dor beetle seen from the side at a low angle, walking over a flat stone, its broad rounded domed back shining like a polished shield, small head with short clubbed antennae, no horns, no jaws showing; three jointed legs on the near side, the far legs mostly hidden behind its body"
+_v[1] = "Hard glossy wing cases with fine lengthwise grooves and a faint blue-violet sheen"
+_o = dict(_v[3]); _o.pop("az", None); _v[3] = _o
+BRIEFS["r_beetle"] = tuple(_v)
