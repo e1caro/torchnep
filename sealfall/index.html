@@ -2271,7 +2271,7 @@ function cardHTML(cid,o={}){
   if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);if(isAlt)cls.push('isalt');
   let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid,o.alt,o.big)}</div>`;
   if(o.big)h+='<div class="live"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>';
-  if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div>`;
+  if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div><div class="duo f-${c.duo||c.faction}"></div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('');
   if(tags)h+=`<div class="tags">${tags}</div>`;
@@ -3277,7 +3277,7 @@ function openCollection(){
   let h=`<h2>Collection</h2><div class="lvl"><b>Lv ${COLL.lvl}</b><span><i style="width:${Math.round(100*COLL.xp/need)}%"></i></span><small>${COLL.xp}/${need}</small></div>`;
   if(COLL.packs&&!G)h+=`<div class="col"><button class="btn" data-act="openpack">Booster ×${COLL.packs}</button></div>`;
   h+=`<p class="cstat">${have}/${all.length} · ALT ${alts}/${allAlts}</p>`;
-  h+=`<h3 class="edh">Sealbearers</h3><div class="lead">${Object.keys(FACTIONS).map(f=>`<div class="gal f-${f}">${FACTIONS[f].heads.map(c=>cardHTML(c,{ref:'g:'+c,cls:crewOpen(f)?'':'locked',extra:CARDS[c].duo?`<div class="duo f-${CARDS[c].duo}"></div>`:''})).join('')}</div>`).join('')}</div>`;
+  h+=`<h3 class="edh">Sealbearers</h3><div class="lead">${Object.keys(FACTIONS).map(f=>`<div class="gal f-${f}">${FACTIONS[f].heads.map(c=>cardHTML(c,{ref:'g:'+c,cls:crewOpen(f)?'':'locked'})).join('')}</div>`).join('')}</div>`;
   for(const f in FACTIONS){h+=`<div class="gal f-${f}"><h3>${FACTIONS[f].name}${crewOpen(f)?'':' · Lv '+UNLOCK[f]}</h3>`+POOL(f).map(c=>{const n=c.type==='champ'?1:COLL.own[c.id]||0;return cardHTML(c.id,{ref:'g:'+c.id,cls:n?'':'locked',extra:`<div class="own">${c.type!=='champ'&&n?'×'+n:''}</div>${COLL.alt[c.id]?'<div class="altb">ALT</div>':''}`});}).join('')+'</div>';}
   openSheet(h);sheetEl.dataset.sc='shop';
 }
