@@ -974,6 +974,15 @@ html.pcw .tfit.home .go .btn{width:min(32vw,54vh)}
 .pkname small{display:block;margin-top:1.4cqw;font:600 3.3cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--hot);text-align:center}
 html.pcw .ov>.sheet:has(.camp){max-width:min(176cqw,92%)}
 html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
+.card::after{background:var(--kx1) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--kx2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat,url(ui/card_frame.webp) center/100% 100% no-repeat}
+.card.t-rite::after{background:url(ui/card_frame.webp) center/100% 100% no-repeat}
+.card.isalt:not(.big)::after{background:var(--kx1) center calc(var(--u)*-.12)/calc(var(--u)*4.4) auto no-repeat,var(--kx2) center calc(100% + var(--u)*.12)/calc(var(--u)*4.4) auto no-repeat,url(ui/card_edge.webp) center/100% 100% no-repeat}
+.card::after{z-index:1}
+.card .cost,.card .tags,.card .pw,.card .crown,.card .nm,.card .ty,.card .rt,.card .tx,.card .live{z-index:2}
+.card.big::after{background:url(ui/big_frame.webp) center/100% 100% no-repeat}
+.card .cost,.card .crown,.step button,.chap i{background:url(ui/ring_thin.webp) center/100% 100% no-repeat,radial-gradient(closest-side,#faf4e6 84%,transparent 87%)}
+.chap i.ok{background:url(ui/dot.webp) center/100% 100% no-repeat}.chap i.now,.lvlbtn b{background:url(ui/dot_red.webp) center/100% 100% no-repeat}
+.pile .back{background:var(--ks) center/64% no-repeat,url(ui/ring_thin.webp) center/100% 100% no-repeat,radial-gradient(closest-side,#faf4e6 84%,transparent 87%)}
 /* inkui:end */
 #sheet .two .btn{padding-left:.35em;padding-right:.35em;letter-spacing:.03em;font-size:.9em}
 </style>
