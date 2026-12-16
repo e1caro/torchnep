@@ -326,3 +326,357 @@ SHORT["t_ray"] = "a giant manta ray"
 BRIEFS["t_ray"] = (BRIEFS["t_ray"][0], "A flat diamond-shaped fish with two broad pointed wings, smooth wet skin, no face to be seen, no back fin, thin whip tail, water pouring off", *BRIEFS["t_ray"][2:])
 
 UI["title_wide"] = ((1408, 768), "A single wide ink drawing that fills the whole picture to every edge, no book, no fold: an old town of steep roofs, towers and a stone bridge on hills along the bottom quarter. Six tiny hooded mages, each smaller than a door of the houses, stand safely where people can stand: two on a flat stone terrace with a parapet, two on tower balconies behind railings, two on the bridge. All of them face the middle of the sky and raise long pens toward it, and from every pen tip one thin faint line of ink rises in a gentle curve up to the rim of {R}, which hangs centred above the town, gigantic and very light, as if the mages were drawing it together. Some birds. The upper two thirds are mostly empty cream paper. " + PAPER + ", almost no colour except one muted wash of burnt vermilion near the horizon. No text, no letters, no frame.")
+HAND = "Every visible hand is drawn from life: a palm, four fingers and one thumb, clearly apart, joined to a wrist"
+BRIEFS.update({
+    "ch_oma": ("a very old woman druid with long white hair full of leaves, deep wrinkles and a calm strong face, kneeling on one knee with her right palm laid flat on the earth, its fingers together, while her left hand grips a gnarled wooden staff planted beside her", BRIEFS["ch_oma"][1] + ". " + HAND, "an ancient forest, from her right hand {R} spreads over the ground and young shoots stand up along its lines", {}),
+    "ch_seren": ("a woman mage of about forty-five with black skin and short silver hair, calm, looking at us; a sphere of sea water floats just above the open palm of her raised right hand, its fingers together and gently curled, her left hand holds the edge of her cloak", BRIEFS["ch_seren"][1] + ". " + HAND, BRIEFS["ch_seren"][2], {}),
+    "t_newt": ("a strong woman of about thirty with long black wet hair and brown skin, standing waist-deep in the surf with both arms raised high and both hands closed into strong fists", BRIEFS["t_newt"][1] + ". " + HAND, BRIEFS["t_newt"][2], {}),
+    "d_weaver": ("a woman of about sixty with grey hair pulled back, sitting at a wooden loom; her right hand holds a wooden shuttle shaped like a small boat, four fingers under it and the thumb on top, her left hand rests flat on the woven cloth with the fingers together", "Dark layered robe with rolled sleeves, thin skilled hands, spectacles. " + HAND, BRIEFS["d_weaver"][2], {}),
+    "d_bargain": ("a living old hand coming in from the left edge drops one gold coin into the open bony palm of a skeleton hand coming in from the right edge, seen from the side, the two hands do not touch, exactly two arms", "Ink stains and a worn black sleeve on the living arm, the coin held between its thumb and first finger; clean bones and a rotten lace cuff on the skeleton arm, five bony fingers curled up into a cupped palm", BRIEFS["d_bargain"][2], {}),
+    "ch_lazar": ("an elegant gaunt man mage of about sixty with black and grey hair combed back, standing at the head of a very long table and lifting a wine glass to us in his right hand, four fingers around the bowl and the thumb on the other side, his left hand resting on the back of his chair", "A long dark wine-coloured cloak with gold moth clasps over a black coat, thin hands. " + HAND, BRIEFS["ch_lazar"][2], {}),
+    "r_ogre": ("a giant old silverback gorilla walking on all fours in side view, its weight on the folded knuckles of its two long arms and on its two short legs, head turned to us, roaring", BRIEFS["r_ogre"][1], BRIEFS["r_ogre"][2], BRIEFS["r_ogre"][3]),
+    "c_bellows": ("a huge warty toad squatting low, seen from the front at an angle, its throat blown up into a great smooth round sac and its wide mouth closed; its two short front legs stand straight with four thick toes on each front foot, its two folded hind legs lie at its sides with five long toes on each hind foot", BRIEFS["c_bellows"][1], BRIEFS["c_bellows"][2], BRIEFS["c_bellows"][3]),
+    "d_thief": ("a thin man of about forty-five with a gaunt lined face, grey stubble and a crooked smile, running over a roof ridge and looking back over his shoulder, a glowing lantern swinging from his right fist by its wire handle, his left arm swinging back", BRIEFS["d_thief"][1] + ". " + HAND, BRIEFS["d_thief"][2], {}),
+    "c_rat": ("a wiry old man with a long face, grey stubble and round workman's goggles pushed up on his forehead, crouching and grinning; a round clay bomb sits on the open palm of his left hand with the fingers curled around it, and his right fist holds a long pen whose glowing tip lights the short fuse", BRIEFS["c_rat"][1] + ". " + HAND, BRIEFS["c_rat"][2], {}),
+})
+ALTS.update({
+    "c_thrower": ("in the air above us lifting a great fireball over his head, both hands open against its underside with the fingers together, the flames licking over his fingertips. " + HAND, ALTS["c_thrower"][1], ALTS["c_thrower"][2]),
+    "t_newt": ("leaping out of a curling wave with both arms spread wide and both hands closed into fists, two ribbons of clear water streaming from her fists, dressed in a long sleeved dark blue mage tunic closed up to the neck, wide trousers, soft dark boots and a cloak of fishing net. " + HAND, ALTS["t_newt"][1], ALTS["t_newt"][2]),
+    "d_banshee": ("flying at us in a spiral with both arms swept back behind her, her hands hidden in long torn trailing sleeves, her scream tearing the sky open", ALTS["d_banshee"][1], ALTS["d_banshee"][2]),
+    "d_reaper": ("rising out of the ground towards us, both fists gripping the long wooden shaft of a great scythe held across his body, one fist above the other, his crown burning with violet fire, his torn cloak flying. " + HAND, ALTS["d_reaper"][1], ALTS["d_reaper"][2]),
+    "r_ogre": ("smashing both great fists into the ground in front of us, roaring, glowing cracks and flying rocks bursting around its knuckles", ALTS["r_ogre"][1], ALTS["r_ogre"][2]),
+    "ch_rowan": ("leaping down from a huge root and swinging one long wooden staff with both fists closed around it one above the other, green shoots and leaves bursting out of the staff, his cloak flying. " + HAND, ALTS["ch_rowan"][1], ALTS["ch_rowan"][2]),
+    "ch_vael": ("seen from below as he jumps down from a burning wall straight at us, his cloak full of fire, his right fist punching towards us wrapped in flame with a blazing magic circle bursting in front of the knuckles, his left hand closed at his side. " + HAND, ALTS["ch_vael"][1], ALTS["ch_vael"][2]),
+})
+BRIEFS["t_newt"] = (BRIEFS["t_newt"][0], "A long-sleeved dark tunic closed up to the neck, a cloak of fishing net over it, shell beads, fine ink lines drawn on the backs of her hands. " + HAND, BRIEFS["t_newt"][2], {})
+BRIEFS["c_bellows"] = (BRIEFS["c_bellows"][0] + "; the toes are soft and blunt with rounded tips, a real toad has no claws or nails", BRIEFS["c_bellows"][1], BRIEFS["c_bellows"][2], BRIEFS["c_bellows"][3])
+BRIEFS["t_siren"] = ("a pale woman of about thirty with long red-brown hair floating in the water, singing with her mouth open, her right hand held out towards us with the palm up and the fingers together, her left hand hidden in her wide sleeve", BRIEFS["t_siren"][1] + ". " + HAND, BRIEFS["t_siren"][2], BRIEFS["t_siren"][3])
+BRIEFS["t_turtle"] = ("an enormous sea turtle swimming up out of the deep towards us, with exactly four flippers: two long front flippers, one on each side of the shell, spread wide, and two small rear flippers beside the short tail", BRIEFS["t_turtle"][1], BRIEFS["t_turtle"][2], BRIEFS["t_turtle"][3])
+BRIEFS["g_seed"] = ("a young woman with freckles and a long loose braid, leaning over her two cupped hands held side by side like a bowl, a seed splitting open and shining in them, all ten fingertips showing along the rim of the bowl. " + HAND, BRIEFS["g_seed"][1], BRIEFS["g_seed"][2], BRIEFS["g_seed"][3])
+BRIEFS["r_forge"] = ("a heavy smith's hammer striking a glowing bar on a stone anvil, one strong bare forearm coming in from the right, the hand closed round the wooden handle near its end: the thumb wrapped over the top and four fingers wrapped round the underside, the little finger nearest the end of the handle. " + HAND, BRIEFS["r_forge"][1], BRIEFS["r_forge"][2], BRIEFS["r_forge"][3])
+BRIEFS["c_imp"] = (BRIEFS["c_imp"][0], BRIEFS["c_imp"][1] + "; the toes are short, rounded and blunt like soft fingertips, an amphibian, never a lizard", BRIEFS["c_imp"][2], BRIEFS["c_imp"][3])
+BRIEFS["r_mole"] = (BRIEFS["r_mole"][0] + ", each front paw a broad pink hand turned outwards with exactly five long digging claws side by side", BRIEFS["r_mole"][1], BRIEFS["r_mole"][2], BRIEFS["r_mole"][3])
+BRIEFS["s_griffin"] = (BRIEFS["s_griffin"][0] + "; its two back legs are a lion's hind legs ending in round furry lion paws, only the front feet are an eagle's", BRIEFS["s_griffin"][1], BRIEFS["s_griffin"][2], BRIEFS["s_griffin"][3])
+BRIEFS["s_crane"] = (BRIEFS["s_crane"][0] + ", each foot with three long thin front toes and one small back toe", BRIEFS["s_crane"][1], BRIEFS["s_crane"][2], BRIEFS["s_crane"][3])
+ALTS["ch_lazar"] = (ALTS["ch_lazar"][0] + ". " + HAND, ALTS["ch_lazar"][1], ALTS["ch_lazar"][2])
+ALTS["ch_marga"] = (ALTS["ch_marga"][0] + ". " + HAND, ALTS["ch_marga"][1], ALTS["ch_marga"][2])
+ALTS["ch_brokk"] = (ALTS["ch_brokk"][0] + ", both fists closed round the long handle one above the other. " + HAND, ALTS["ch_brokk"][1], ALTS["ch_brokk"][2])
+ALTS["g_elder"] = (ALTS["g_elder"][0] + "; a tortoise has exactly four legs, one at each corner of the shell", ALTS["g_elder"][1], ALTS["g_elder"][2])
+ALTS["d_bat"] = (ALTS["d_bat"][0] + "; each wing is held up by four long finger bones and a small thumb claw at the top edge, and each foot has five small hooked toes", ALTS["d_bat"][1], ALTS["d_bat"][2])
+ALTS["t_eel"] = ("seen from the side, its very long smooth snake body swimming in one big S curve across the whole picture, the head at the lower left with the jaws half open; a moray has no side fins at all, only one low fin running along the back and round the tail", ALTS["t_eel"][1], ALTS["t_eel"][2])
+ALTS["t_turtle"] = (ALTS["t_turtle"][0] + "; the turtle has exactly four flippers: two long front flippers, one on each side, and two small rear flippers by the tail", ALTS["t_turtle"][1], ALTS["t_turtle"][2])
+BRUSH = "a long ink brush with a wooden handle and a soft pointed tip of dark hair"
+def _brush(t):
+    for a, z in (("a thick brass pen", "a long ink brush with a brass handle"), ("a pen in each hand", "an ink brush in each hand"), ("her two pens", "her two ink brushes"), ("a long pen whose glowing tip", "a long ink brush whose glowing tip"), ("curled around a pen", "curled around a long ink brush"), ("away from the pen", "away from the brush"), ("a raised pen", "a raised long ink brush"), ("pens and small bowls", "ink brushes and small bowls")):
+        t = t.replace(a, z)
+    return t
+for _k in ("ch_vael", "c_sprite", "c_rat", "t_octo", "ch_zeph", "r_mend"):
+    BRIEFS[_k] = tuple(_brush(x) if isinstance(x, str) else x for x in BRIEFS[_k])
+    if _k in ALTS:
+        ALTS[_k] = (ALTS[_k][0] + ", holding " + BRUSH, ALTS[_k][1], ALTS[_k][2])
+BRIEFS["t_turtle"] = ("an enormous sea turtle swimming towards us near the surface, seen from slightly above so its whole broad domed shell shows, a small ruined stone castle with towers built right on top of the middle of its shell, carried on its back, no island and no land anywhere; exactly four flippers: two long front flippers, one on each side, and two small rear flippers by the tail", "A wise old face with a beak, patterned leathery skin, weed and barnacles on the shell round the castle walls", BRIEFS["t_turtle"][2], BRIEFS["t_turtle"][3])
+BRIEFS["t_eel"] = (BRIEFS["t_eel"][0] + "; a moray has no side fins at all, only one low fin running along the back and round the tail", BRIEFS["t_eel"][1], BRIEFS["t_eel"][2], BRIEFS["t_eel"][3])
+BRIEFS["r_goat"] = (BRIEFS["r_goat"][0] + "; exactly four legs, two front legs under the chest and two hind legs under the rump, each with a split hoof", BRIEFS["r_goat"][1], BRIEFS["r_goat"][2], BRIEFS["r_goat"][3])
+BRIEFS["d_bat"] = (BRIEFS["d_bat"][0] + "; each wing held up by four long finger bones and a small thumb claw, each foot with five small hooked toes", BRIEFS["d_bat"][1], BRIEFS["d_bat"][2], BRIEFS["d_bat"][3])
+BRIEFS["s_hawk"] = ("a giant hawk gliding with both broad wings spread wide, a bearded man of about thirty-five riding low on its back, his left hand gripping the feathers of its neck and his right hand holding a short spear, two arms and two hands only. " + HAND, BRIEFS["s_hawk"][1], BRIEFS["s_hawk"][2], BRIEFS["s_hawk"][3])
+BRIEFS["s_chanter"] = (BRIEFS["s_chanter"][0] + ", both hands open with the fingers spread. " + HAND, BRIEFS["s_chanter"][1], BRIEFS["s_chanter"][2], BRIEFS["s_chanter"][3])
+BRIEFS["t_minnow"] = (BRIEFS["t_minnow"][0] + ", his other hand reaching forward open with the fingers spread. " + HAND, BRIEFS["t_minnow"][1], BRIEFS["t_minnow"][2], BRIEFS["t_minnow"][3])
+BRIEFS["g_sprout"] = (BRIEFS["g_sprout"][0] + "; each front foot has four toes and each hind foot five long toes, every toe ending in a round sticky pad", BRIEFS["g_sprout"][1], BRIEFS["g_sprout"][2], BRIEFS["g_sprout"][3])
+BRIEFS["r_bear"] = (BRIEFS["r_bear"][0], BRIEFS["r_bear"][1], "snow in front of the cave, old red hand prints and a few simple deer painted on the rock, each painted deer with four legs", BRIEFS["r_bear"][3])
+BRIEFS["s_griffin"] = ("a griffin seen fully from the side, walking on all four legs across a rock like a big cat: the front half is a golden eagle with a feathered head, big hooked yellow beak and two scaly front legs with talons, the back half is a lion with a tawny furry body, two strong furry hind legs ending in round lion paws and a long tail with a dark tuft; two great eagle wings raised from its shoulders", BRIEFS["s_griffin"][1], BRIEFS["s_griffin"][2], BRIEFS["s_griffin"][3])
+GRIPS = [
+    (r"\bbrush", "the ink brush is held the way a calligrapher holds it: upright between the thumb and the first two fingers just above the metal ferrule, the ring and little fingers curled lightly underneath, the wrist lifted"),
+    (r"\bswords?\b|\bblade\b|\bsaber|\brapier", "the sword hand closes round the grip in a firm fist, four fingers wrapped under it and the thumb wrapped over them, the index finger just below the crossguard, the pommel showing past the little finger, the wrist in line with the blade"),
+    (r"\bsword.{0,40}(rest|planted|point down)", "the sword stands point down on the ground with both hands stacked on the pommel"),
+    (r"\baxe\b|\bcleaver|\bbig blade", "the heavy blade hangs low in one fist with its weight, or is held two-handed across the body with the haft along the forearm"),
+    (r"\bbook\b|\btome", "the book lies open on one forearm or is held against the chest, the other hand turning a page"),
+    (r"\bknife|\bdagger", "the knife sits in a firm fist, the thumb pressed on the back of the grip along the blade"),
+    (r"(?<!the )\bbow\b(?! of)|\barrow", "the bow hand pushes the grip with slanted knuckles and the thumb on the inside; the drawing hand hooks the string with three fingers, the index above the arrow, thumb and little finger relaxed, the string drawn back to the jaw"),
+    (r"\bspear|\blance|\bpole\b|\boar\b|\bscythe|\bcrook", "a long shaft is held in full fists, thumbs wrapped over the fingers, two hands a forearm's length apart and the knuckles of both hands facing the same way, the shaft running in line with the forearms"),
+    (r"\bstaff", "a staff is held upright in one relaxed fist at shoulder height, the fingers wrapped round it and the thumb resting along it, its foot on the ground, or across the body in two fists"),
+    (r"\bhammer|\baxe\b|\bmaul|\bmace", "the hammer is gripped near the end of the handle in a full fist, thumb wrapped over the fingers, the heavy head pulling the wrist"),
+    (r"\bshield", "the forearm goes through the shield strap and the hand closes on the inner grip behind the rim, so only the knuckles or fingertips show over the edge"),
+    (r"\blantern", "the lantern hangs from its wire handle hooked over the bent fingers, the thumb resting on top of the handle"),
+    (r"\bglass\b|\bgoblet|\bwine", "the glass is held by its stem between the thumb and the first two fingers, the other fingers curled under the foot"),
+    (r"\bcup\b|\bbowl\b|\bmug", "the bowl is cradled in the palms, fingers spread underneath and thumbs on the rim"),
+    (r"\breins", "the reins run through loose fists, between the ring and little fingers and out over the index finger under the thumb"),
+    (r"\btorch", "the torch is held in a full fist low on the handle, the thumb wrapped over the fingers, the flame well above the hand"),
+]
+CALM = {
+    "c_sprite": ("laughing", "smiling with her mouth closed"), "c_rat": ("grinning", "with a small sly smile, mouth closed"),
+    "c_brand": ("shouting", "calling out with a steady voice, mouth barely open"), "t_siren": ("singing with her mouth open", "singing softly, lips barely parted"),
+    "d_banshee": ("screaming", "keening with a grieving face, lips parted"), "s_chanter": ("singing", "singing quietly with her eyes closed"),
+}
+CALM_ALT = {"ch_ashka": ("laughing", "with a fierce calm smile"), "t_siren": ("singing", "singing softly, lips barely parted"),
+            "ch_lazar": ("cheering", "watching"), "d_banshee": ("scream", "grieving cry"), "ch_zeph": ("laughing", "with a calm, focused smile")}
+import re as _re
+for _k, (_a, _z) in CALM.items():
+    BRIEFS[_k] = tuple(_x.replace(_a, _z) if isinstance(_x, str) else _x for _x in BRIEFS[_k])
+for _k, (_a, _z) in CALM_ALT.items():
+    ALTS[_k] = tuple(_x.replace(_a, _z) if isinstance(_x, str) else _x for _x in ALTS[_k])
+def _grip(t):
+    add = [g for p, g in GRIPS if _re.search(p, t, _re.I)]
+    return t + ("; " + "; ".join(add) if add else "")
+for _k in BRIEFS:
+    _v = BRIEFS[_k]
+    BRIEFS[_k] = (_grip(_v[0]),) + tuple(_v[1:])
+for _k in ALTS:
+    _v = ALTS[_k]
+    ALTS[_k] = (_grip(_v[0]),) + tuple(_v[1:])
+STUDY_ALTS = {
+    "ch_vael": ("striding along a burning street at night, seen three-quarter from a low camera, drawing a line of fire through the air with his ink brush held between thumb and two fingers like a pen, his other forearm raised to shield his eyes from the heat, looking at the fire he draws, cloak blowing back",
+                "a narrow night street on fire, a cart wheel and a broken beam in the near foreground, orange fire against deep blue night"),
+    "ch_seren": ("standing in the bow of a small boat in a storm, seen in profile from slightly below, one hand raised calmly towards a great wave rising beside the boat, the other hand gripping a rope, hood blown back, her eyes on the wave",
+                 "a dark green storm sea at dusk, spray in the air, the wet gunwale of the boat in the near foreground"),
+    "ch_zeph": ("standing on the edge of a high cliff in a gale, seen from just behind her left shoulder, raising her ink brush to draw a line of lightning across the clouds, her other hand holding her fur cloak closed, looking out at the storm",
+                "storm clouds lit gold by a low sun, rain slanting, the rock edge and tufts of grass in the near foreground"),
+    "ch_brokk": ("in a mine gallery, seen three-quarter from a low camera, bringing his great stone hammer down two-handed onto a glowing crystal seam, the haft running along his forearms, both fists closed round it one above the other, his eyes on the strike",
+                 "a timbered mine gallery, sparks and shards of amber and blue crystal flying, a lantern hanging on a post in the near foreground"),
+}
+for _k, (_p, _s) in STUDY_ALTS.items():
+    ALTS[_k] = (_grip(_p), _s, ALTS[_k][2])
+_b = BRIEFS["ch_brokk"]
+BRIEFS["ch_brokk"] = ("a broad old king with a long braided grey beard and a plain iron crown, seated on a stone throne turned three-quarter to us, leaning forward, both big hands stacked on the end of the handle of his huge war hammer, whose square stone head rests on the floor, looking aside at someone out of the picture",
+                      _b[1], "a carved hall inside the mountain, a shaft of light from high on one side, the arm of the throne in the near foreground", _b[3])
+def _fix(k, a, z):
+    BRIEFS[k] = tuple(x.replace(a, z) if isinstance(x, str) else x for x in BRIEFS[k])
+_fix("ch_vael", "looking straight at us while he finishes drawing in the air", "turned three-quarter, his eyes on the line of fire he is drawing in the air with one ink brush, never a quill or a feather")
+_fix("ch_seren", "calm, looking at us;", "calm, her eyes on the sphere;")
+BRIEFS["ch_zeph"] = (BRIEFS["ch_zeph"][0] + "; she holds only that one ink brush, no blade, no staff and no second object",) + tuple(BRIEFS["ch_zeph"][1:])
+BRUSH_REAL = "the ink brush is a real calligraphy brush: a straight bamboo handle as long as a forearm and a soft pointed tuft of black hair at the tip, never a feather, a quill, a pen or a blade"
+for _k in ("ch_vael", "ch_zeph"):
+    BRIEFS[_k] = (BRIEFS[_k][0] + "; " + BRUSH_REAL,) + tuple(BRIEFS[_k][1:])
+    ALTS[_k] = (ALTS[_k][0] + "; " + BRUSH_REAL,) + tuple(ALTS[_k][1:])
+_fix("ch_brokk", "whose square stone head rests on the floor", "a real smith's war hammer with a short iron head the size of a loaf, its head resting on the floor between his boots and the handle rising up to his hands")
+ALTS["ch_seren"] = ("standing in the bow of a small boat in a storm, seen in profile from slightly below, her right arm raised calmly towards a great wave rising beside the boat with the open hand flat, fingers together, holding the wave back, her left hand low at her hip gripping a wet rope that runs down to the boat, hood blown back, her eyes on the wave, her mouth closed and nothing near her face",) + tuple(ALTS["ch_seren"][1:])
+HAND3 = "Every visible hand is drawn from life: the fingers lie together in one group with only the forefinger a little apart, the thumb opposite them, the knuckles and the back of the hand clear"
+JOB = "the hands do one real job, gripping, pulling or resting on something; never an empty open palm shown to us, never fingers fanned out"
+def _all(a, z):
+    for _d in (BRIEFS, ALTS):
+        for _k in _d:
+            _d[_k] = tuple(x.replace(a, z) if isinstance(x, str) else x for x in _d[_k])
+_all(HAND, HAND3)
+_all("; the bow hand pushes the grip with slanted knuckles and the thumb on the inside; the drawing hand hooks the string with three fingers, the index above the arrow, thumb and little finger relaxed, the string drawn back to the jaw", "")
+GRIPS = [(r"\blongbow|\bdrawing (a|the|his|her) bow", g) if "bow hand" in g else (p, g) for p, g in GRIPS]
+BRIEFS["g_archer"] = (_grip(BRIEFS["g_archer"][0]),) + tuple(BRIEFS["g_archer"][1:])
+RAPIER = "the forefinger is hooked over the crossguard of the rapier and the other three fingers close round the grip, the thumb on top"
+THIRD = {
+    "c_sprite": "a young woman fire mage with cropped dark curly hair and brown skin, turning on the ball of one foot in a slow dance, seen three-quarter from behind her shoulder, her right hand trailing a ribbon of flame low beside her hip with the fingers loosely together, her left hand holding the edge of her short cloak, her eyes on the flame, mouth closed",
+    "c_thrower": "a huge bald man with a thick black beard, seen three-quarter from the side at the end of a throw, his weight on the front leg, his throwing arm stretched forward after the ball of fire that flies away from him, that hand relaxed after the release, his other fist pulled back at his hip, mouth shut and jaw set",
+    "c_dancer": "a woman of about thirty with dark skin and long black hair tied in a knot, dancing a slow knife dance in three-quarter view, her body turning, one curved knife held low in a firm fist with the blade along her forearm, the other knife raised beside her head in a firm fist, her eyes on the low blade, mouth closed",
+    "c_drums": "one huge round war drum of hide and black iron standing on a wooden frame, a strong bald man behind it seen three-quarter, bringing one thick padded drumstick down on the skin while the other is raised to shoulder height, each stick held near its end loosely between the thumb and the curled fingers, his eyes on the drum, mouth closed",
+    "ch_ashka": "a short sturdy old woman mage with brown wrinkled skin and white hair in a loose knot, seen three-quarter in a market street at dusk, lighting a hanging lantern with one small spark that sits on the tip of her raised forefinger while the other fingers stay curled, her other hand holding the little door of the lantern open, a small calm smile with the mouth closed",
+    "ch_marga": "a big heavy woman mage of about sixty with short grey hair and a square calm face, standing in an open gateway turned three-quarter, her shoulder and her flat palm pressed against the great oak gate to hold it shut against a blow from outside, the fingers together, her other fist gripping the iron ring of the gate, boots braced, eyes on the gate",
+    "ch_nereo": "a thin old man mage with a long white beard and sea-grey eyes, standing on a rock in three-quarter view and leaning on his tall staff held upright in one fist at shoulder height, his other hand resting over the first on top of the staff, looking out to sea at a coming wave",
+    "ch_vesper": "a tall gaunt shadow mage of about fifty, a woman with a lined pale face, deep-set eyes, long black hair streaked with white and a thin crown of black iron thorns, seated sideways on a dark throne, her cheek resting against the back of her loosely curled hand, the other hand lying on the arm of the throne with one moth settled on its forefinger, looking down at the moth",
+    "ch_ravik": "a strong man mage of about thirty-five with dark brown skin and a shaved head, seen three-quarter in a boxing guard, both fists closed with the thumbs folded over the fingers, the front fist at eye height and the rear fist by his chin, his eyes on an opponent past the edge of the picture, lightning crawling along his forearms, mouth closed",
+    "ch_rowan": "a lean man of about thirty-five with brown skin, long dark hair tied back and a short beard, walking in three-quarter view and planting a living staff into the ground beside his foot, one fist round the staff at chest height, his other hand pushing a branch aside, eyes on the path",
+    "ch_lazar": "an elegant gaunt man mage of about sixty with black and grey hair combed back, standing at the head of a very long table in three-quarter view, raising a wine glass by its stem towards the guests along the table, his left hand resting on the back of his chair, a thin polite smile with the mouth closed",
+    "t_newt": "a strong woman of about thirty with long black wet hair and brown skin, standing waist-deep in the surf in three-quarter view, both fists hauling in a thick rope of water hand over hand like a fishing line, her weight leaning back, eyes on the sea",
+    "t_siren": "a pale woman of about thirty with long red-brown hair floating in the water, seen in profile, singing softly with the lips barely parted, one hand trailing through the water beside her, the other holding a strand of her hair",
+    "s_chanter": "a black woman of about forty with long thin braids, standing on a tower top singing quietly with her eyes closed and her head tilted back a little, one hand resting on the stone parapet, the other laid flat on her chest",
+    "s_djinn": "a broad-shouldered man with a shaved head and a short black beard, a strong but ordinary build and not a bodybuilder, his body growing out of a turning column of storm cloud, turned three-quarter, one forearm resting on the other, looking down at a small brass lamp on the rock below",
+    "s_juno": "a tall woman of about forty-five with a grey streak in her black hair, seen in profile on a tower top blowing a long curved horn, one fist round the horn near the mouthpiece and the other hand under its bell, cloak and hair flying",
+    "d_banshee": "a woman with long white hair streaming upwards, seen three-quarter, keening with a grieving face and the lips parted, both hands pressed against her chest with the wrists crossed",
+    "d_digger": "a hunched old man with a long thin white beard and a wide-brimmed hat, seen three-quarter, his boot on the shoulder of a spade pushing it into the earth, both fists on the top of its handle, looking down into the hole",
+    "d_fencer": "a pale nobleman of about fifty-five with a long lined face and grey hair tied back, standing sideways in a fencing lunge, his right arm stretched out with one straight thin rapier pointing to the right, his left hand resting on the small of his back, eyes along the blade; " + RAPIER,
+    "r_smith": "a stout woman of about fifty with red braided hair and strong arms, seen three-quarter, the long sledgehammer raised over her right shoulder with both hands at the end of its one straight wooden handle, one hand against the other, its small iron head behind her, eyes on a big block of stone split by a clean crack",
+    "r_shield": "a strong young woman with a thick blonde braid, seen three-quarter, leaning her shoulder into a big round iron-bound wooden shield held at an angle in front of her, jaw set and mouth closed; the forearm goes through the shield strap and the hand closes on the inner grip behind the rim, so only the knuckles show over the edge",
+    "c_brand": "a tall woman of about fifty with a grey braid and a lined sunburnt face, seen three-quarter striding up a slope, carrying a burning banner on a long pole, one fist high on the pole and the other at her hip, her eyes on the top of the slope, mouth closed",
+    "g_shepherd": "a tall old black man with a short white beard and kind eyes, walking in three-quarter view with a plain straight wooden walking staff in his right fist, a grown deer walking on his left side and a goat on his right side, his left hand resting on the deer's neck",
+    "s_updraft": "a small old man in a hooded cloak, seen three-quarter, rising on a column of warm air above a gorge, holding the strings of three paper lanterns in one fist, the other hand holding his hood, a calm surprised face with the mouth closed",
+    "c_rat": "a wiry old man with a long face, grey stubble and round workman's goggles pushed up on his forehead, crouching in three-quarter view with a sly small smile and the mouth closed; a round clay bomb sits in his left hand with the fingers curled round it, and his right fist holds a long ink brush whose glowing tip lights the short fuse",
+}
+for _k, _t in THIRD.items():
+    BRIEFS[_k] = (_grip(_t),) + tuple(BRIEFS[_k][1:])
+THIRD_ALT = {
+    "ch_ashka": ("seen three-quarter at street level in a crowded night market, hundreds of sparks whirling up out of an iron brazier beside her, one hand lifting a lantern by its ring, the other holding her shawl closed, a fierce calm smile with the mouth closed", None),
+    "ch_marga": ("bracing her shoulder against a great rising wall of stone in three-quarter view, both forearms and flat hands pressed against it with the fingers together, while arrows break on the far side, her face set and the mouth closed", None),
+    "ch_oma": ("standing on a giant root that lifts her into the air, seen three-quarter, one fist round her staff, the other hand resting on the bark beside her, white hair and cloak flying", None),
+    "ch_lazar": ("striding along the top of a long dining table in three-quarter view, cloak flying, one hand holding a wine glass by its stem, the other pinching out a candle flame between thumb and forefinger, violet smoke rising from the candles, ghosts watching from both sides", None),
+    "ch_nereo": ("walking barefoot down the crest of a gigantic wave as if it were a stair, seen from the side, leaning on his long wooden staff held in one fist, his beard and cloak in the wind, looking down at the shore", None),
+    "ch_ravik": ("leaping across a rainy street seen from the side, in the middle of a punch at a foe past the edge of the picture, both fists closed with the thumbs folded over the fingers, the front fist full of lightning, eyes on the target, mouth closed", None),
+    "t_newt": ("leaping out of a curling wave in three-quarter view, both fists hauling two ropes of clear water like fishing lines, her weight thrown back, dressed in a long sleeved dark blue mage tunic closed up to the neck, wide trousers, soft dark boots and a cloak of fishing net", None),
+    "t_siren": ("rising from the deep seen in profile, one arm drawn back through the water, the other hand holding her red hair away from her face, singing softly with the lips barely parted", None),
+    "s_djinn": ("bursting out of the clouds turned three-quarter, one fist pulled back with lightning gathered in it, the other hand gripping the edge of the cloud, a strong but ordinary build and not a bodybuilder, mouth closed, eyes on a ship far below", None),
+    "c_thrower": ("seen from below at the moment he hurls a great fireball away from him, his throwing arm following through, the other fist at his hip, his weight on the front leg, mouth shut", None),
+    "ch_vesper": ("rising above a broken throne as her black cloak breaks up into hundreds of violet moths, turned three-quarter, one hand holding the clasp of her cloak, the other lowered with moths settling on the back of it, eyes on the moths", None),
+    "d_fencer": ("leaping down from a roof at a foe below, seen from the side, rapier first, coat and torn cloak flying behind him; " + RAPIER, None),
+    "g_shepherd": ("running down a hillside in three-quarter view among a stampede of deer, goats and birds, a long shepherd's crook in one fist, the other arm swinging, smiling with the mouth closed", None),
+    "d_digger": ("swinging his spade back over his shoulder with both fists on the handle, as giant pale flowers and skeleton arms burst out of the ground around him, eyes on the ground", None),
+}
+for _k, (_t, _s) in THIRD_ALT.items():
+    ALTS[_k] = (_grip(_t), _s or ALTS[_k][1], ALTS[_k][2])
+for _k in ("g_warden", "s_wyrm"):
+    ALTS[_k] = tuple(x.replace("wide open", "half open") if isinstance(x, str) else x for x in ALTS[_k])
+_fix("ch_brokk", "a real smith's war hammer with a short iron head the size of a loaf", "a real war hammer built like a big blacksmith's hammer: a long plain wooden handle and a small forged iron head no wider than his hand, flat on one face, made of iron and never of stone")
+_fix("t_minnow", ", his other hand reaching forward open with the fingers spread", ", his other hand gripping the edge of the rock")
+BRIEFS["ch_brokk"] = ("a broad old king with a long braided grey beard and a plain iron crown, seated on a stone throne turned three-quarter to us, leaning forward, his war hammer standing upright between his knees: its small forged iron head on the floor and its straight wooden handle rising vertically to his hands, both big hands stacked one on top of the other on the top end of the handle, looking aside at someone out of the picture; the hammer is one straight piece, the handle never bends and is never held across the knees",) + tuple(BRIEFS["ch_brokk"][1:])
+_fix("ch_zeph", BRUSH_REAL, "the ink brush is short like a writing brush: a thin bamboo handle no longer than her hand and forearm to the wrist, with a soft pointed tuft of black hair, held like a pen near the tip, never a spear, a staff, a feather, a quill or a blade")
+BRIEFS["ch_vael"] = (BRIEFS["ch_vael"][0] + "; he holds only that one brush, his other hand rests on the workbench, there is no second brush, rod or staff anywhere",) + tuple(BRIEFS["ch_vael"][1:])
+STRIKE = {
+    "ch_ashka": "spinning hard on one heel in a crowded night market, seen from a low camera, her shawl flaring out, swinging a lantern on its ring in a wide arc so that hundreds of sparks stream out of it in a spiral round her, her other fist holding the shawl, a fierce focused face with the mouth closed",
+    "ch_marga": "seen from a low camera, driving her shoulder and both flat forearms into a great wall of stone that she heaves up out of the ground, her whole body one long diagonal, one boot braced far behind her, arrows shattering on the far side of the wall, jaw set",
+    "ch_oma": "riding a giant root that bursts up out of the earth, seen from below, crouched low on it with one fist round her staff and the other hand gripping the bark, white hair and cloak streaming behind her",
+    "ch_lazar": "leaping along a long dining table, seen low from the end of the table, cloak flying, sweeping one arm so that a whole row of candle flames bends after his hand and turns into violet smoke, the other hand holding a wine glass by its stem without spilling it, a thin smile with the mouth closed",
+    "ch_nereo": "striding down the crest of a gigantic wave, seen from a low camera, driving the foot of his staff into the water with both fists so that a wall of spray bursts up beside him, beard and cloak flying",
+    "ch_ravik": "in the middle of a leap across a rainy street, seen from below, his whole body coiled into a hook punch at a foe beyond the picture, the punching fist full of lightning, the other fist guarding his chin, the thumbs folded over the fingers, eyes on the target",
+    "t_newt": "bursting out of a curling wave with her body twisted, seen from below, hauling two ropes of clear water in her fists that whip in curves around her, dressed in a long sleeved dark blue mage tunic closed up to the neck, wide trousers, soft dark boots and a cloak of fishing net",
+    "t_siren": "shooting up from the deep towards the light, seen from below, her body one long curve, one arm pulling back through the water, the other hand trailing beside her, red hair streaming like fire, lips barely parted",
+    "s_djinn": "bursting out of the storm clouds, seen from below, his torso twisted as he hurls a spear of lightning held in one fist, the other hand gripping the torn edge of the cloud, a strong but ordinary build and not a bodybuilder, jaw set",
+    "c_thrower": "seen from a low camera at the peak of a throw, his body twisted like a discus thrower, the great fireball just leaving his hand, the other arm flung back for balance, jaw set and mouth closed",
+    "ch_vesper": "rising off a broken throne as her black cloak tears apart into hundreds of violet moths, seen from below, her body arched back, one hand tearing open the clasp at her throat, the other arm sweeping the moths outwards",
+    "ch_seren": "bracing in the bow of a small boat that climbs a gigantic wave, seen from below, her body leaning hard into the wind, her right arm thrust up with the flat hand holding back the breaking crest, the fingers together, her left fist hauling on a wet rope, hood blown back, mouth closed",
+    "ch_zeph": "leaping off a cliff edge into the gale, seen from below, her fur cloak spread wide like wings, slashing one line of lightning across the clouds with a short ink brush held like a pen, her other fist gripping the cloak, eyes on the line she draws",
+    "ch_vael": "leaping down from a burning wall, seen from below, slashing one line of fire through the night air with a short ink brush held like a pen, his other forearm raised against the heat, cloak full of fire, eyes on the line he draws",
+    "ch_brokk": "seen from a low camera at the top of his swing, the war hammer raised high over his head in both fists one above the other, his body arched back, about to strike a glowing crystal seam in a mine gallery, sparks and shards hanging in the air; the hammer is a real war hammer with one long straight wooden handle and a small forged iron head no wider than his hand",
+}
+SHORT_BRUSH = "the ink brush is short like a writing brush, a thin bamboo handle no longer than a hand and a soft pointed tuft of black hair, never a spear, a staff, a feather or a blade"
+for _k, _t in STRIKE.items():
+    if "ink brush" in _t:
+        _t += "; " + SHORT_BRUSH
+    ALTS[_k] = (_grip(_t), ALTS[_k][1], ALTS[_k][2])
+_all(", its foot on the ground, or across the body in two fists", ", its foot on the ground; there is only one staff")
+_fix("ch_oma", "while her left hand grips a gnarled wooden staff planted beside her", "while her left fist grips one gnarled wooden staff planted beside her; she has two arms only, one hand on the earth and one on the staff")
+BRIEFS["c_shimmer"] = ("a weathered forearm coming in from the lower left edge, seen from behind the shield: the forearm passes through the leather strap on the back of a round bronze shield and the fist closes round the wooden grip bar behind its boss, so we see the back of the shield, the strap and the knuckles",) + tuple(BRIEFS["c_shimmer"][1:])
+_v = STRIKE["ch_vael"] + "; he carries nothing else at all: no sword, no knife, no staff, no rod and no second brush, his mouth closed; " + SHORT_BRUSH
+ALTS["ch_vael"] = (_grip(_v), ALTS["ch_vael"][1], ALTS["ch_vael"][2])
+_z = STRIKE["ch_zeph"].replace("her fur cloak spread wide like wings", "her heavy grey fur cloak streaming out behind her shoulders; she is a woman with no wings at all") + "; she carries nothing else at all: no staff, no spear, no bow and no second brush, her mouth closed; " + SHORT_BRUSH
+ALTS["ch_zeph"] = (_grip(_z), ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
+BRIEFS["c_phoenix"][3].update({"az": 90, "el": -12, "fov": 48, "zoom": 0.95})
+BRIEFS["c_phoenix"] = ("a great bird of prey seen from the front, rising straight up out of a burning nest with both wings thrown wide and level, the bird large in the centre of the picture, its beak open",) + tuple(BRIEFS["c_phoenix"][1:])
+BRIEFS["c_imp"] = ("a fire salamander walking over a hot stone, seen close from above at an angle, its long tapering tail lying behind it in a gentle curve, four short legs with splayed blunt toes, four on the front feet and five on the hind feet",) + tuple(BRIEFS["c_imp"][1:3]) + ({**BRIEFS["c_imp"][3], "body": "monitor", "pose": "walk", "az": 40, "el": 25, "fov": 45, "zoom": 1.2},)
+_fix("ch_ashka", "her other hand holding the little door of the lantern open", "her other hand holding the small iron lantern by the ring on its top, the lantern a little glass and iron box no bigger than her hand; she wears nothing on her chest but her quilted cloak")
+_fix("t_minnow", "a sunburnt working diver of about forty", "a tall lean sunburnt working diver of about forty with a small head and long limbs in true adult proportions")
+_fix("g_sprout", "gripping it firmly with the round pads of all its toes", "its thin toes splayed flat on the stem with a round pad at the tip of each, the toes never wrapping round the stem like human fingers")
+_fix("ch_seren", "calm, her eyes on the sphere;", "calm, her head turned down towards the sphere and her eyes fixed on it, looking at the sphere and not into the distance;")
+_s = STRIKE["ch_seren"] + "; she has only two arms, one thrust at the wave and one on the rope, never a third hand; the boat is a real wooden rowing boat built plank by plank, with ribs inside, a pointed bow, gunwales and oarlocks, its shape whole and correct"
+ALTS["ch_seren"] = (_grip(_s), ALTS["ch_seren"][1], ALTS["ch_seren"][2])
+_v = ("in the middle of a street fight at night, seen from a low camera, a grown man with a hard lined face, side-stepping the thrust of a swordsman of whom only the arm and the blade show at the edge of the picture, "
+      "his body twisted, sweeping a short ink brush held like a pen in one wide stroke so that a ribbon of real fire pours from the brush tip and lashes at his foe, his other hand gripping the edge of his cloak, "
+      "a confident crooked smile with the mouth closed, eyes on his foe; he carries nothing else at all: no sword, no knife, no staff and no second brush; " + SHORT_BRUSH)
+ALTS["ch_vael"] = (_grip(_v), "a narrow alley of old stone houses at night, wet cobbles shining with the light of his fire, smoke in the air, a barrel in the near foreground", ALTS["ch_vael"][2])
+_z = STRIKE["ch_zeph"].replace("her fur cloak spread wide like wings", "her heavy grey fur cloak streaming out behind her shoulders; she is a woman with no wings at all").replace(
+    "slashing one line of lightning across the clouds with a short ink brush held like a pen",
+    "slashing a short ink brush held like a pen through the air, and the lightning bolt starts at the very tip of her brush and leaps from it across the clouds, plainly drawn by her stroke") + \
+    "; she has only two arms, one with the brush and one on the cloak, never a third hand; she carries nothing else at all: no staff, no spear, no bow and no second brush, her mouth closed; " + SHORT_BRUSH
+ALTS["ch_zeph"] = (_grip(_z), ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
+import importlib.util as _iu, pathlib as _pl
+_spec = _iu.spec_from_file_location("_old_briefs", _pl.Path(__file__).with_name("ink_briefs_master.py"))
+_old = _iu.module_from_spec(_spec); _spec.loader.exec_module(_old)
+RITES = set("c_drums c_scorch c_shimmer c_volley c_wildfire d_bargain d_requiem d_shroud d_snuff d_terror g_bark g_seedfall g_spring g_surge g_tangle r_crush r_forge r_mend r_quake r_wall s_bolt s_chain s_gust s_squall s_updraft t_insight t_maelstrom t_mirror t_rip t_veil".split())
+for _k in RITES:
+    BRIEFS[_k] = _old.BRIEFS[_k]
+_RW = {
+    "c_drums": "one huge round war drum of hide and black iron standing alone on a wooden frame on a mountain pass at night, two thick padded drumsticks lying crossed on its skin, the skin still shaking so that rings of dust jump off it and the torches on poles beside it bend",
+    "c_shimmer": "a round bronze shield standing upright on its rim in dry grass, the air in front of it shimmering with heat like a wall of clear glass, the far hills bending and wavering through it, sparks bouncing off its face",
+    "r_wall": "a thick wall of rough stone blocks bursting up out of a dusty road, the blocks still rising, earth and pebbles falling from their tops",
+    "s_updraft": "paper lanterns, feathers, dry leaves and a torn empty cloak lifted together by a rising spiral of warm wind above a deep gorge",
+    "t_mirror": "a round still pool in a rocky shore at dusk that reflects a different sky full of stars and a second moon, although the real sky above it is grey cloud",
+    "t_veil": "a tall breaking wave standing still in the air like an arch over a small fishing boat drawn up on the sand, mist pouring from its frozen edge",
+}
+for _k, _t in _RW.items():
+    BRIEFS[_k] = (_t,) + tuple(BRIEFS[_k][1:])
+BRIEFS["c_rat"] = ("a wiry old man with a long face, grey stubble and round workman's goggles pushed up on his forehead, crouching in a tunnel and lighting the short fuse of a round clay bomb that he holds in his left hand, his right hand holding one burning match between finger and thumb right at the fuse, the small flame plain to see; he holds nothing else, a sly calm smile with the mouth closed, both eyes on the fuse",) + tuple(BRIEFS["c_rat"][1:])
+BRIEFS["t_minnow"] = ("a tall lean sunburnt diver of about forty with a broken nose and short wet hair, seen from the side, swimming head first down through clear blue water with his body stretched out straight, both hands together holding one short spear out ahead of him, his bare feet kicking behind, air bubbles streaming up",) + tuple(BRIEFS["t_minnow"][1:])
+_JUNK = sorted({g for _, g in GRIPS} | {HAND, HAND3}, key=len, reverse=True)
+_PERSON = _re.compile(r"\b(man|woman|men|women|boy|girl|mage|he|she|his|her|rider|diver|knight|smith|monk|priest|hunter|shepherd|dancer|child|person|warrior|archer|keeper|witch|sailor|miner|ogre)\b", _re.I)
+_HOLD = _re.compile(r"\b(hold|holds|holding|held|grip|grips|gripping|swing|swinging|raised|raising|carries|carrying|draws|drawing|strikes|striking|wields|brings|bringing|sweeping|slashing|hauling)\b", _re.I)
+def _lean(t):
+    for g in _JUNK:
+        for pre in ("; ", ". ", ", ", " "):
+            t = t.replace(pre + g + ".", "").replace(pre + g, "")
+        t = t.replace(g, "")
+    t = _re.sub(r"\s*[;.]\s*[;.]+", ";", t).strip(" ;.")
+    if _PERSON.search(t) and _HOLD.search(t):
+        add = [g for p, g in GRIPS if _re.search(p, t, _re.I)][:1]
+        if add:
+            t += "; " + add[0]
+    return t
+for _k in BRIEFS:
+    BRIEFS[_k] = (_lean(BRIEFS[_k][0]),) + tuple(BRIEFS[_k][1:])
+for _k in ALTS:
+    ALTS[_k] = (_lean(ALTS[_k][0]),) + tuple(ALTS[_k][1:])
+_HUM = {"body": "human", "pose": "cast", "az": 140, "el": 6, "fov": 40, "zoom": 0.85}
+BRIEFS["ch_vael"] = ("a fire mage of about forty, a man with a broken nose, short rough red-brown hair, stubble and a burn scar on one cheek, in his workshop, his raised hand holding one short ink brush like a pen and drawing a thin line of fire in the air with its tip, his eyes on the line of fire, his other hand resting on the workbench at his hip; he holds only that one brush; " + SHORT_BRUSH,) + tuple(BRIEFS["ch_vael"][1:3]) + ({**BRIEFS["ch_vael"][3], **_HUM},)
+BRIEFS["ch_seren"] = ("a woman mage of about forty-five with black skin and short silver hair, calm, holding up a sphere of sea water that floats just above the palm of her raised hand, her face turned up to the sphere and her eyes on it, her other hand holding the edge of her cloak at her side",) + tuple(BRIEFS["ch_seren"][1:3]) + ({**BRIEFS["ch_seren"][3], **_HUM},)
+_HUMA = {"body": "human", "pose": "cast", "az": 140, "el": -14, "fov": 46, "zoom": 0.9}
+_A = {
+    "ch_vael": ("a fire mage of about forty, a grown man with a hard lined face, a broken nose, short red-brown hair and stubble, seen from a low camera at night in a narrow stone alley, his body twisted as he sweeps his raised hand in a wide arc; in that hand he holds one short ink brush like a pen and a ribbon of real fire pours out of its tip and curls through the air; his other hand is an empty fist at his side; a confident crooked smile with the mouth closed; he holds nothing else; " + SHORT_BRUSH,
+                "a narrow alley of old stone houses at night, wet cobbles shining with the light of his fire, smoke in the air"),
+    "ch_zeph": ("a woman storm mage with long black hair and a grey fur cloak streaming behind her, no wings, seen from a low camera on a cliff edge in a storm, her raised hand slashing one short ink brush held like a pen, and a jagged bolt of lightning starts at the very tip of the brush and runs from it up into the clouds; her other hand is an empty fist at her side; mouth closed, eyes on the bolt; she holds nothing else; " + SHORT_BRUSH,
+                "storm clouds lit gold by a low sun, slanting rain, the rock edge in the near foreground"),
+    "ch_seren": ("a woman sea mage of about forty-five with black skin and short silver hair, a dark blue hooded robe with the hood blown back, seen from a low camera standing on a wet black rock in the sea, her raised flat hand held up against a gigantic green wave that has stopped in mid-break above her, her other hand an empty fist at her side, mouth closed, eyes on the wave; she holds nothing",
+                 "a dark green storm sea at dusk, the frozen wave curling over her, spray hanging in the air"),
+}
+for _k, (_t, _pl) in _A.items():
+    ALTS[_k] = (_t, _pl, {**ALTS[_k][2], **_HUMA})
+_NOPOSE = _re.compile(r"\b(crouch|crouching|sit|sits|sitting|seated|kneel|kneeling|riding|rides|rider|swim|swimming|diving|fly|flying|leap|leaping|lying|throne|on the back of|on its back)\b", _re.I)
+_CAST = _re.compile(r"\b(raised|raising|lifting|lifts|holding up|holds up|throw|throwing|hurls|drawing|draws|casting|pointing|reaching|slashing|sweeping|swing)\b", _re.I)
+_GUARD = _re.compile(r"\b(sword|blade|rapier|shield|spear|duel|fight|fighting|guard|axe|club|fists)\b", _re.I)
+def _pose_for(t, el):
+    if _NOPOSE.search(t):
+        return None
+    name = "cast" if _CAST.search(t) else "guard" if _GUARD.search(t) else "stand"
+    az = (120, 140, 160)[sum(map(ord, t)) % 3]
+    return {"body": "human", "pose": name, "az": az, "el": el, "fov": 44, "zoom": 0.88}
+for _k, _v in list(BRIEFS.items()):
+    if _k in RITES or _v[3].get("body") or _v[3].get("clay") or not _PERSON.search(_v[0]):
+        continue
+    _p = _pose_for(_v[0], 6)
+    if _p:
+        BRIEFS[_k] = tuple(_v[:3]) + ({**_v[3], **_p},)
+for _k, _v in list(ALTS.items()):
+    if _v[2].get("body") or _v[2].get("clay") or not _PERSON.search(_v[0]):
+        continue
+    _p = _pose_for(_v[0], -12)
+    if _p:
+        ALTS[_k] = (_v[0], _v[1], {**_v[2], **_p})
+BRIEFS["ch_vael"] = (BRIEFS["ch_vael"][0].replace("his other hand resting on the workbench at his hip", "his other hand empty, open and resting flat on the top of the workbench, holding nothing"),) + tuple(BRIEFS["ch_vael"][1:])
+BRIEFS["ch_seren"] = (BRIEFS["ch_seren"][0].replace("her face turned up to the sphere and her eyes on it", "the sphere level with her face and her eyes looking straight at it"),) + tuple(BRIEFS["ch_seren"][1:])
+for _k in ("ch_vael", "ch_zeph", "ch_seren"):
+    ALTS[_k] = (ALTS[_k][0].replace("a confident crooked smile with the mouth closed", "a confident crooked smile with the lips closed, no teeth showing"), ALTS[_k][1], ALTS[_k][2])
+BRIEFS["t_minnow"] = ("a tall lean sunburnt diver of about forty with a broken nose and short wet hair, standing on the sandy sea floor, holding one short spear upright beside him in one hand, its butt on the sand, his other hand empty at his side, air bubbles rising from his mouth, small fish around him",) + tuple(BRIEFS["t_minnow"][1:3]) + ({**BRIEFS["t_minnow"][3], "body": "human", "pose": "stand", "az": 140, "el": 6, "fov": 44, "zoom": 0.88},)
+BRIEFS["c_drums"] = (BRIEFS["c_drums"][0] + "; nobody is there: no drummer, no person and no hand anywhere in the picture",) + tuple(BRIEFS["c_drums"][1:])
+_R2 = {
+    "g_tangle": "a long straight sword stuck point-down in the ground, its hilt and blade completely wrapped in thick thorned vines that grow up out of the earth and hold it fast; nobody there, no hand and no person anywhere",
+    "d_snuff": "a brass candle snuffer cone resting over the flame of a candle in an iron holder on a wooden table, a thin line of smoke curling up from under the cone; nobody there, no hand and no person anywhere",
+    "s_updraft": "paper lanterns, feathers and dry leaves lifted together by a rising spiral of warm wind above a deep gorge; nobody there, no person anywhere",
+    "d_shroud": "a large dark wool shawl hanging from a low branch like a small tent, a little cat curled up asleep in its shadow on the ground; nobody there, no person anywhere",
+    "c_scorch": "a thick old book lying open flat on cracked burnt ground with both open pages showing, a narrow column of fire rising straight up out of the middle of the open pages; nobody there, no person anywhere",
+    "c_shimmer": "a round bronze shield leaning against a big boulder in dry grass, the hot air in front of it rippling like clear glass so that the far hills look wavy through it; nobody there, no person anywhere",
+    "c_drums": "one huge round war drum of hide and black iron standing alone on a low wooden frame on a mountain pass at night, two padded drumsticks lying on the ground at its foot, torches on poles beside it; nobody there, no person anywhere",
+    "c_volley": "a sky full of burning arrows flying in a high arc over a grassy hill, each arrow iron head first with feathers at the back and a trail of smoke behind it; nobody there, no person anywhere",
+    "c_wildfire": "a long line of tall flames running across a wide dry grass plain, two brown hares running away in front of it with their ears back; nobody there, no person anywhere",
+    "t_mirror": "a round still pool in a rocky shore at dusk whose water reflects a night sky full of stars and a second moon, while the real sky above it is covered by heavy grey cloud with no stars; nobody there, no person anywhere",
+    "d_bargain": "a handshake seen from the side: from the left edge a wrinkled living old hand, from the right edge a skeleton hand of bare white bones with no skin at all; only those two hands and forearms",
+    "g_seedfall": "thousands of maple seeds falling through a shaft of light, each a small brown seed with one thin papery wing, spinning like little propellers; nobody there",
+    "s_swift": "a common swift gliding fast through the sky: all dark sooty brown with a pale throat, long narrow sickle-shaped wings, a short forked tail, a tiny beak and no legs showing",
+    "t_heron": "a tall grey heron standing on its two long legs in shallow water, its long neck stretched down and its beak stabbing into the water, wings half open for balance",
+    "t_ray": "a giant manta ray leaping out of the sea seen from below, showing its flat white belly and its two wide wing fins, one thin whip tail and no face",
+    "t_octo": "a common octopus on a pile of old books under water, the thin curled tip of one of its arms coiled around a long ink brush; octopus arms have suckers and no fingers",
+}
+for _k, _t in _R2.items():
+    BRIEFS[_k] = (_t,) + tuple(BRIEFS[_k][1:])
+for _k, _v in list(BRIEFS.items()):
+    _t = _re.sub(r"\b(his|her) other hand [^;.]*", r"\1 other hand empty and relaxed at the side", _v[0])
+    if _t != _v[0]:
+        BRIEFS[_k] = (_t,) + tuple(_v[1:])
+RING = "one great circle painted in a single sweep of a big ink brush, slightly open where the stroke ends, thick and wet where it starts and dry and broken where it lifts, nothing drawn inside it"
+_INK = "Real black sumi ink brushwork on plain white paper, scanned flat, sharp bristle texture, no colour, no shadow, no text, no letters"
+UI.update({
+    "btn_fill": ((1344, 384), "One single wide horizontal stroke of thick black ink laid with a big flat brush across the middle of the picture, from near the left edge to near the right edge, about half the picture high, dry-brush bristle streaks along its top and bottom edges and ragged dry ends where the brush landed and lifted, two or three tiny spatters; everything else is pure white paper. " + _INK + "."),
+    "btn_frame": ((1344, 448), "An empty rectangle drawn in four quick strokes with a pointed ink brush, lines that swell and taper, the corners overshooting a little so the strokes cross, the inside and the outside pure white paper. " + _INK + "."),
+    "circle": ((1024, 1024), "One single circle painted in one sweep of a big brush, centred, filling most of the picture, slightly open at the top right where the stroke ends, thick and wet where it starts and dry and broken where it lifts, nothing inside it; everything else pure white paper. " + _INK + "."),
+})
+for _k in ("title", "title_wide", "table", "table_wide"):
+    UI[_k] = (UI[_k][0], UI[_k][1].replace("long pens toward it, and from every pen tip one thin faint line of ink rises in a gentle curve up to the rim of", "their arms toward").replace("as if the mages were drawing it together", "as if they had painted it together"))
+UI["title"] = (UI["title"][0], "The tall page of an old storybook. In the upper half crooked stone towers with bridges, ladders and lit windows stand at the far left and the far right edge, tiny hooded mages with lanterns on the balconies looking up, a few birds. Between the towers the whole sky is empty pale cream paper with only soft clouds at its edges, nothing drawn in it, no circle, no symbol, no geometry. The whole lower half of the page is empty cream paper. " + PAPER + ", almost no colour except one muted wash of burnt vermilion in the clouds at the edges. No text, no letters, no frame.")
+UI["title_wide"] = (UI["title_wide"][0], "A single wide ink drawing that fills the whole picture to every edge, no book, no fold: an old town of steep roofs, towers and bridges on hills along the bottom, tiny hooded mages with lanterns on the roofs looking up, some birds. The upper two thirds are an empty pale sky of cream paper with soft clouds, nothing drawn in it, no circle, no symbol, no geometry. " + PAPER + ", almost no colour except one muted wash of burnt vermilion near the horizon. No text, no letters, no frame.")
+UI["pack"] = (UI["pack"][0], UI["pack"][1].replace(" Faint magic circles printed in thin black ink on the paper.", " The paper is plain, nothing printed or drawn on it, no circles, no lines, no symbols."))
+UI.update({
+    "chip_frame": ((1344, 448), "An empty wide rectangle drawn in four quick thin strokes with a fine pointed ink brush, thin lines that swell a little and taper, the corners overshooting a little so the strokes cross, filling most of the picture, the inside and the outside pure white paper. " + _INK + "."),
+    "panel_frame": ((1024, 1024), "An empty square frame drawn with a pointed ink brush close to the four edges of the picture, each side one confident stroke that swells and tapers, the corners overshooting a little so the strokes cross, a second very thin broken line just inside the first, the whole inside pure white paper. " + _INK + "."),
+    "rule": ((1344, 256), "One single thin horizontal brush line across the middle of the picture from near the left edge to near the right edge, starting with a small round press of the brush and tapering to a fine dry tip, everything else pure white paper. " + _INK + "."),
+    "dot": ((512, 512), "One single round blot of black ink made by pressing a big wet brush once onto paper, centred, filling about half the picture, a slightly uneven edge with a few bristle marks and one tiny spatter; everything else pure white paper. " + _INK + "."),
+})

@@ -3,7 +3,7 @@
 The briefs are in ink_briefs.py. Normal cards are ink on paper with one colour per clan; alternates (Rare and up) are full colour to the edges.
 Tries are kept in OUT/CARD/try_SEED.jpg, alternates in OUT/CARD_alt. Run it with Kinema's Python from any folder:
 
-  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both|ui] [--tries 2] [--missing]
+  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both|ui] [--tries 2] [--missing] [--look ink|paint]
   C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py sheet OUT FILE.jpg [--only a,b] [--kind normal|alt|both] [--cols 6] [--last 2]
   C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py install OUT PICKS.json ART_FOLDER
   ink_art.py --help prints this text
@@ -11,6 +11,7 @@ Tries are kept in OUT/CARD/try_SEED.jpg, alternates in OUT/CARD_alt. Run it with
 paint     builds the models and paints; --missing skips cards that already have that many tries. Shows a bar in Command Room.
 sheet     puts the last tries of each card side by side with card and seed.
 ui        as --kind: the title, table and clan backgrounds (installed next to ART_FOLDER in ui).
+--look    ink (default, black ink storybook) or paint (painted oil card illustration); paint into another OUT folder.
 install   copies the chosen seeds ({"c_pup": 123, "c_pup_alt": 456}) to the game's art folder as 800 x 1120 jpg.
 KINEMA in the environment points to another Kinema folder.
 """
@@ -21,7 +22,7 @@ KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
-from ink_briefs import ALTS, BRIEFS, RING, SHORT, UI
+from ink_briefs import _PERSON, RITES, ALTS, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
 CLAN = {"c": "cinder", "g": "grove", "t": "tide", "d": "dusk", "s": "storm", "r": "stone"}
@@ -30,9 +31,16 @@ WASH = {"cinder": "burnt vermilion", "grove": "moss green", "tide": "deep sea bl
 NORMAL = ("Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook of magic: deep black brush shadows, very fine hatching in the lights, "
           "true adult proportions and real faces as if drawn from life, cloth drawn fold by fold, diluted ink for the air behind, almost no colour except one muted wash of {}. "
           "The edges of the drawing fade out into the empty cream paper. The main subject is large and sits in the upper two thirds of the picture")
-FULL = ("Realistic ink painting with pen and brush like the best page of an old storybook of magic: deep black brush shadows, very fine hatching, true adult proportions and real faces as if drawn from life, "
-        "then painted in rich saturated full colour with glowing inks and gouache, right up to every edge of the picture without any border or empty paper. "
-        "Extreme dynamic camera angle, strong foreshortening, cloth, hair, dust and drops flying, dramatic coloured light. The main subject is huge and fills the picture")
+CALM = ('A calm face with the mouth closed, both eyes looking at the same point. Each hand does one job with the fingers together and the thumb opposite. Exactly two arms, one at each shoulder on opposite sides of the body, and two legs, one at each hip')
+PAINT_N = ("Painted fantasy card illustration in oils by a skilled human illustrator: visible brushwork, soft painterly edges, a limited palette led by {} with one warm key light and cool shadows, "
+           "atmospheric depth, the figure seen three-quarter at medium distance standing in a real place that tells its story, the main subject in the upper two thirds of the picture")
+PAINT_F = ("Painted fantasy card illustration in oils by a skilled human illustrator: visible brushwork, soft painterly edges, rich colour with one strong key light, atmospheric depth, "
+           "a dynamic but believable moment with real weight, the figure in a real place, painted right up to every edge of the picture")
+LOOK = "ink"
+COMPOSE = ('Seen three-quarter or in profile, looking at something in the scene, not at the viewer; no magic circle and no halo')
+BODY = ('Adults have adult proportions with a small head. Animals have their true legs and toes and one tapering tail. Only the objects named appear. The subject is whole, easy to recognise at a glance and the clear centre of the picture')
+FULL = ("Ink drawing with pen and brush like the best fantasy card art, then painted in rich full colour with inks and gouache by a skilled human illustrator, right up to every edge of the picture without any border or empty paper: "
+        "solid black shadows, varied line weight, true adult proportions and real faces drawn from life; a striking action pose caught at its peak like the best modern card art: a strong diagonal through the body, a twisted torso, the weight thrown, seen from a dramatic low or high camera with foreshortening, cropped tight so the action bursts past the edges of the picture, cloth, hair, dust and drops flying with the action; every person has exactly two arms, one at the left shoulder and one at the right shoulder on opposite sides of the body, and two legs, one at each hip, never a third hand, and every animal has its true number of legs; a limited palette of two or three colours with earth tones, strong colour only where the one key light falls, deep cool shadows; no rainbow, no neon, no purple and teal sky, no fireworks")
 
 
 def clan(cid):
@@ -44,14 +52,15 @@ def jobs(only, kind):
     out = []
     for cid, (who, look, place, opt) in BRIEFS.items():
         if kind in ("normal", "both") and (not want or cid in want):
-            out.append((cid, cid, who, look, place, opt, NORMAL.format(WASH[clan(cid)])))
+            out.append((cid, cid, who, look, place, opt, (PAINT_N if LOOK == "paint" else NORMAL).format(WASH[clan(cid)])))
         if kind in ("alt", "both") and cid in ALTS and (not want or cid in want or cid + "_alt" in want):
             act, there, o = ALTS[cid]
-            out.append((cid + "_alt", cid, f"{SHORT.get(cid, who)}, {act}", look, there, o, FULL))
+            out.append((cid + "_alt", cid, f"{SHORT.get(cid, who)}, {act}", look, there, o, PAINT_F if LOOK == "paint" else FULL))
     return out
 
 
 def words(job, clay, pics):
+    who_p = job[1] not in RITES and bool(_PERSON.search(job[2]))
     name, cid, who, look, place, opt, style = job
     t = []
     if clay:
@@ -63,8 +72,8 @@ def words(job, clay, pics):
         n = 2 if clay else 1
         t.append(f"Image {n} shows the real animal" if len(pics) == 1 else f"Images {n} and {n + 1} show the real animal")
         t[-1] += ": take the true shape of the head, feet, fur, feathers and skin from there, but not its pose, background or photo look."
-    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", "Every object is whole, built like the real thing and held firmly or standing on something.", "No text, no letters, no signature, no frame."]
-    return " ".join(t).replace("{R}", RING)
+    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", *([COMPOSE + "."] if who_p and not clay else []), *([CALM + "."] if who_p else []), BODY + ".", *(["A spell picture: no person and no face, only the magic and the things named; a hand only where named."] if job[1] in RITES else []), "Every object is whole, built like the real thing and held firmly or standing on something.", "No text, no letters, no signature, no frame, no magic circle, no ring and no halo behind anything."]
+    return " ".join(t).replace("{R}", "a faint trace of light in the air")
 
 
 def model(home, opt):
@@ -175,9 +184,9 @@ def fill_in(img, hole):
 
 def packet(img, ui):
     """takes the painted packet apart for the opening: bare paper, the wax seal, and the four arms of the ribbon, each turned so that its outer end is at the bottom"""
-    x0, y0, x1, y1 = 95, 141, 611, 987
+    x0, y0, x1, y1 = 99, 133, 606, 1000
     pix = np.asarray(img).astype(int)
-    cx, cy, rx, ry = 354.5, 563.5, 117, 119.5
+    cx, cy, rx, ry = 354, 556, 117, 119
     ink = (pix[..., 0] - pix[..., 1] > 45) & (pix[..., 1] < 110)
 
     def save(im, name):
@@ -223,27 +232,39 @@ def packet(img, ui):
     paper = Image.fromarray(np.clip(small + grain, 0, 255).astype("uint8"))
     for box, at in (((398, 930, 480, 990), (315, 930)), ((232, 138, 314, 180), (315, 138)), ((92, 434, 136, 520), (92, 520)), ((570, 434, 614, 520), (570, 520))):
         paper.paste(img.crop(box), at)
-    d = ImageDraw.Draw(paper)
-    for r in (146, 202, 291):
-        for t in range(0, 360, 2):
-            p = (cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t)))
-            q = (cx + r * math.cos(math.radians(t + 2)), cy + r * math.sin(math.radians(t + 2)))
-            if 100 < p[0] < 606 and hole[int(p[1]), int(p[0])]:
-                d.line([p, q], fill=(70, 58, 48), width=1)
     w, h = x1 - x0, y1 - y0
     paper = paper.crop((x0, y0, x1, y1)).convert("RGBA")
     wide = ImageOps.expand(img.crop((x0, y0, x1, y1)), 4, img.getpixel((x0, y0)))
     ImageDraw.floodfill(wide, (0, 0), (0, 255, 0), thresh=70)
     out = np.all(np.asarray(wide) == (0, 255, 0), axis=2)[4:4 + h, 4:4 + w]
+    edge = np.ones_like(out)
+    edge[14:-14, 14:-14] = False
+    out &= edge
     out[370:470, :8] = out[370:470, 508:] = True
     out[:8, 215:305] = out[839:, 215:305] = True
     paper.putalpha(Image.fromarray((~out * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.8)))
     save(paper, "paper")
 
 
+MASKS = {"btn_fill": ("brush_fill", 640), "btn_frame": ("brush_frame", 640), "circle": ("brush_circle", 384), "chip_frame": ("chip_frame", 480), "panel_frame": ("panel_frame", 640), "rule": ("rule", 640), "dot": ("dot", 128)}
+
+
 def install(a):
     picks = json.loads(Path(a.file).read_text())
     for name, seed in picks.items():
+        if name in MASKS:
+            g = np.asarray(Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("L"), dtype=float)
+            m = Image.fromarray((np.clip((215 - g) / 145, 0, 1) * 255).astype("uint8"))
+            if name == "dot":
+                out = ImageOps.expand(m.point(lambda v: 255 if v > 110 else 0), 2, 0)
+                ImageDraw.floodfill(out, (0, 0), 128)
+                m = ImageChops.lighter(m, ImageOps.crop(out, 2).point(lambda v: 255 if v == 0 else 0).filter(ImageFilter.GaussianBlur(1)))
+            m = m.crop(m.point(lambda v: 255 if v > 110 else 0).getbbox())
+            w, h = m.size
+            m = m.resize((min(w, MASKS[name][1]), round(h * min(w, MASKS[name][1]) / w)), Image.LANCZOS)
+            for tag, rgb in ((MASKS[name][0], (36, 27, 21)),) + (((MASKS[name][0] + "_red", (168, 52, 31)),) if name == "dot" else ()):
+                Image.merge("RGBA", [Image.new("L", m.size, c) for c in rgb] + [m]).save(Path(a.art).parent / "ui" / f"{tag}.webp", quality=86, method=6)
+            continue
         if name in UI:
             size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056), "back": (500, 700)}.get(name, (960, 528))
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
@@ -252,6 +273,12 @@ def install(a):
                 continue
             if name == "back":
                 img = img.crop((8, 11, 792, 1109))
+            if name == "title":
+                pix = np.asarray(img).astype(float)
+                h = pix.shape[0]
+                paper = np.median(pix[int(h * .7):].reshape(-1, 3), 0)
+                t = np.clip((np.arange(h) / h - .42) / .1, 0, 1)[:, None, None]
+                img = Image.fromarray((pix * (1 - t) + paper * t).astype("uint8"))
             if name.startswith("table"):
                 w, h = img.size
                 img = img.crop((int(w * .09), int(h * .09), int(w * .91), int(h * .91)))
@@ -281,7 +308,10 @@ def main():
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--last", type=int, default=2)
     ap.add_argument("--missing", action="store_true")
+    ap.add_argument("--look", default="ink", choices=["ink", "paint"])
     a = ap.parse_args()
+    global LOOK
+    LOOK = a.look
     {"paint": paint, "sheet": sheet, "install": install}[a.do](a)
 
 
