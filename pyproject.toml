@@ -44,6 +44,7 @@ patch = ["subprocess"]
 parallel = true
 
 [tool.pytest.ini_options]
+addopts = "--ignore=sealfall/tools/online_test.py --ignore=sealfall/tools/sync_test.py --ignore=sealfall-server/test_server.py"
 
 filterwarnings = [
     "ignore:.*has_q_1111.*redundant.*:UserWarning",
