@@ -257,7 +257,7 @@ def packet(img, ui):
     save(paper, "paper")
 
 
-MASKS = {"btn_fill": ("brush_fill", 640), "btn_frame": ("brush_frame", 640), "circle": ("brush_circle", 384), "chip_frame": ("chip_frame", 480), "panel_frame": ("panel_frame", 640), "rule": ("rule", 640), "dot": ("dot", 128), "card_frame": ("card_frame", 500), "card_edge": ("card_edge", 500), "big_frame": ("big_frame", 640), "ring_thin": ("ring_thin", 160)}
+MASKS = {**{f"stroke_{x}": (f"stroke_{x}", 640) for x in "abcde"}, "btn_fill": ("brush_fill", 640), "btn_frame": ("brush_frame", 640), "circle": ("brush_circle", 384), "chip_frame": ("chip_frame", 480), "panel_frame": ("panel_frame", 640), "rule": ("rule", 640), "dot": ("dot", 128), "card_frame": ("card_frame", 500), "card_edge": ("card_edge", 500), "big_frame": ("big_frame", 640), "ring_thin": ("ring_thin", 160)}
 
 
 def install(a):
