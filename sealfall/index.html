@@ -635,7 +635,7 @@ html.pcw .segs{grid-area:seg}
 .cstat{text-align:center;font:700 3.4cqw/1 var(--num);letter-spacing:.06em;opacity:.7}
 .edhead{align-items:center}.edhead .card{--w:13cqw}
 .dstat{align-items:flex-end;justify-content:space-between}.edsheet .dstat{top:-4cqw}
-:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost){background:linear-gradient(170deg,#c84a30,#a3321d 70%)}:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost)::before{inset:-1.1cqw -1.6cqw;background:var(--ink);-webkit-mask:url(ui/brush_frame.webp) center/100% 100% no-repeat;mask:url(ui/brush_frame.webp) center/100% 100% no-repeat}:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost)::after{inset:0;-webkit-mask:none;mask:none}.dstat .edtabs{width:auto;flex:1}
+.dstat .edtabs{width:auto;flex:1}
 .dgal,.gal.ed.pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw 1.6cqw;justify-items:center}
 .bc{position:relative;background:none;border:0;padding:0;-webkit-touch-callout:none;user-select:none}.bc .card{--w:17.4cqw}
 .bc .bn{position:absolute;right:-1cqw;top:-1cqw;min-width:6.4cqw;height:6.4cqw;padding:0 1.4cqw;border-radius:99px;background:var(--pop,#b33);color:#fff;font:700 3.6cqw/6.4cqw var(--num);text-align:center}
@@ -1022,6 +1022,35 @@ html.pcw .camp{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 2.6cqw}
 .pile .back{background:var(--ks) center/64% no-repeat,url(ui/ring_thin.webp) center/100% 100% no-repeat,radial-gradient(closest-side,#faf4e6 84%,transparent 87%)}
 /* inkui:end */
 #sheet .two .btn{padding-left:.35em;padding-right:.35em;letter-spacing:.03em;font-size:.9em}
+
+/* no boxes: menus are plain ink words, choices and actions are red brush strokes, each a little different */
+:root{--s1:url(ui/stroke_a.webp);--s2:url(ui/stroke_b.webp);--s3:url(ui/stroke_c.webp);--s4:url(ui/stroke_d.webp);--s5:url(ui/stroke_e.webp)}
+html body :is(.chip,.sbtn,.seg button,.btn.ghost,.iconbtn.lvlbtn){background:none;border:0;border-radius:0;box-shadow:none;color:var(--ink);text-shadow:0 0 1cqw var(--paper),0 0 2.4cqw var(--paper);filter:none}
+html body .seg{background:none;border:0;box-shadow:none}
+html body :is(.chip,.sbtn,.seg,.btn.ghost,.iconbtn.lvlbtn)::before{content:none;border:0;border-image:none;background:none;-webkit-mask:none;mask:none}
+html body :is(.chip,.sbtn,.seg button,.btn.ghost,.iconbtn.lvlbtn)::after{content:'';display:block;position:absolute;inset:auto 16% .2cqw;height:1cqw;border:0;clip-path:none;opacity:.5;animation:none;background:var(--ink);-webkit-mask:var(--ku) center/100% 100% no-repeat;mask:var(--ku) center/100% 100% no-repeat;transition:opacity .15s}
+html body .btn.ghost::after{inset:auto 26% 1.2cqw;height:1.2cqw;opacity:.6}
+html body :is(.chip,.seg button).on{color:#fff6e4;text-shadow:0 0 .5cqw rgba(80,18,8,.7)}
+html body :is(.chip,.seg button).on::after{content:none}
+html body :is(.chip,.seg button).on::before{content:'';position:absolute;z-index:-1;inset:-1.2cqw -2.4cqw;border:0;border-image:none;background:linear-gradient(170deg,#cf5236,#a3321d 60%,#8a2816);-webkit-mask:var(--s1) center/100% 100% no-repeat;mask:var(--s1) center/100% 100% no-repeat}
+html body .chip.cl:not(.on){color:var(--fc)}
+html body .chip.cl.on::before{background:var(--fc)}
+html body :is(.chip,.sbtn,.seg button,.btn.ghost):active{scale:.95}
+html body .acts2{gap:9cqw}
+html body .btn:not(.ghost)::before,html body .btn:not(.ghost)::after{-webkit-mask-image:var(--s2);mask-image:var(--s2)}
+html body :is(.chip,.seg button):nth-child(5n+2)::before,html body .btn:not(.ghost):nth-child(5n+2)::before,html body .btn:not(.ghost):nth-child(5n+2)::after{-webkit-mask-image:var(--s2);mask-image:var(--s2);scale:-1 1}
+html body :is(.chip,.seg button):nth-child(5n+3)::before,html body .btn:not(.ghost):nth-child(5n+3)::before,html body .btn:not(.ghost):nth-child(5n+3)::after{-webkit-mask-image:var(--s3);mask-image:var(--s3)}
+html body :is(.chip,.seg button):nth-child(5n+4)::before,html body .btn:not(.ghost):nth-child(5n+4)::before,html body .btn:not(.ghost):nth-child(5n+4)::after{-webkit-mask-image:var(--s4);mask-image:var(--s4);scale:1 -1}
+html body :is(.chip,.seg button):nth-child(5n)::before,html body .btn:not(.ghost):nth-child(5n)::before,html body .btn:not(.ghost):nth-child(5n)::after{-webkit-mask-image:var(--s5);mask-image:var(--s5)}
+html body .iconbtn.lvlbtn{background:radial-gradient(closest-side,rgba(248,240,222,.95) 55%,rgba(248,240,222,0))}
+html body .links button{background:var(--ku) center 100%/100% 1.2cqw no-repeat;text-shadow:0 0 1cqw var(--paper),0 0 2.4cqw var(--paper)}
+html body .bc .card{--w:17.4cqw;margin:0}
+html body .dgrp .dk{background:none;border:0;box-shadow:none;border-radius:0;padding:1.5cqw 0 3cqw 3.2cqw;border-left:.8cqw solid var(--fc,var(--hot))}
+html body .dgrp .dk::before{content:none}
+html body .card:not(.big){box-shadow:none;border-radius:0}
+html body .card:not(.big) .art{inset:4.5% 5%}
+html body .card:not(.big)::after{background-size:calc(var(--u)*4.4) auto,calc(var(--u)*4.4) auto,110.9% 107%;background-position:center calc(var(--u)*-.12),center calc(100% + var(--u)*.12),46.8% 54%}
+html body .card.t-rite:not(.big)::after{background-size:110.9% 107%;background-position:46.8% 54%}
 </style>
 </head>
 <body>
@@ -2681,7 +2710,7 @@ const music=(()=>{
     if(!on())return;
     const e=get(scene),fresh=cur!==scene;
     if(e.paused){if(fresh)try{e.currentTime=0;}catch(x){}const p=e.play();if(p&&p.catch)p.catch(()=>{});}
-    ramp(e,low?VOL*.2:VOL,fresh?1400:600);cur=scene;
+    ramp(e,low?VOL*.2:VOL,fresh?(cur?1400:250):600);cur=scene;
   }
   return {
     start(){if(!want){want=true;apply();}else if(on()&&get(scene).paused)apply();},
@@ -2699,6 +2728,7 @@ function tune(){
 setInterval(tune,400);
 document.addEventListener('visibilitychange',()=>music.sync());
 addEventListener('pointerdown',()=>{sfx.unlock();music.start();},{passive:true});
+music.start();
 function openSound(){
   openSheet(`<h2>Sound and motion</h2><div class="col"><button class="btn${SND.music?'':' ghost'}" data-act="tmusic">Music: ${SND.music?'on':'off'}</button><button class="btn${SND.sfx?'':' ghost'}" data-act="tsfx">Sound effects: ${SND.sfx?'on':'off'}</button><button class="btn${SND.cards===false?' ghost':''}" data-act="tcards">Card animation: ${SND.cards===false?'off':'on'}</button></div>`);
 }

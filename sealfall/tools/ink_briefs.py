@@ -1062,3 +1062,27 @@ _v = list(BRIEFS["ch_teodor"])
 _v[0] = "a slim man of about twenty-five with light brown skin, long black hair tied back, a short beard and a sly half smile, crouched beside a glowing stone forge hearth, holding one small glowing orange ember in his two cupped bare hands close to his face and blowing on it softly"
 BRIEFS["ch_teodor"] = tuple(_v)
 SHORT["ch_teodor"] = _v[0].split(",")[0]
+
+for _k, _add in {"ch_ravik": "No tattoos, plain skin.", "ch_ashka": "Lit only by oil lamps, candles and torches; plain clay pots and baskets on the stalls.", "s_kite": "Plain medieval roofs and chimneys with nothing on them; the kite string runs from the kite down into her hand and stops there.", "ch_vael": "Plain glass bottles without labels.", "c_rat": "Two booted feet, no tail.", "r_miner": "Two boots, plain leather gloves.", "c_sprite": "Each hand open with four fingers and a thumb spread."}.items():
+    _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
+    if _k in ALT_LOOK:
+        ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
+
+_STROKE = "everything else is pure white paper. " + _INK + "."
+UI.update({
+    "stroke_a": ((1344, 384), "One single short fat horizontal stroke of thick black ink made with a big round brush across the middle of the picture, heavy and round where the brush pressed down on the left, tapering to a sharp point with a small upward flick on the right, dry bristle streaks inside it; " + _STROKE),
+    "stroke_b": ((1344, 384), "One single long thin horizontal stroke of black ink across the middle of the picture, rising very slightly from left to right like a gentle arc, even width, its right end breaking into dry ragged bristle lines; " + _STROKE),
+    "stroke_c": ((1344, 384), "One single horizontal stroke of black ink across the middle of the picture that starts with a big wet blob of ink on the left and drags to the right getting thinner and drier, the last third only scratchy dry-brush streaks; " + _STROKE),
+    "stroke_d": ((1344, 384), "Two quick overlapping horizontal strokes of black ink across the middle of the picture, the second laid a little lower and shorter over the first at a small angle, ragged dry edges; " + _STROKE),
+    "stroke_e": ((1344, 384), "One single wide horizontal stroke of black ink across the middle of the picture with a soft wave in it, thick in the middle and thin at both ends, a spray of small ink spatters flying off the right end; " + _STROKE),
+})
+
+_v = list(BRIEFS["ch_hollin"])
+_v[0] = "a broad young man of about thirty with pale skin, short sandy hair and a broken nose, carrying a big flat grey stone hugged against his chest, both forearms under the stone taking its weight, next to a half-built dry stone wall"
+_v[2] = _v[2] + ", plain grass without any marks"
+BRIEFS["ch_hollin"] = tuple(_v)
+
+UI["stroke_b"] = ((1344, 384), "One single thick fat horizontal stroke of black ink made with a wide flat brush, filling the middle third of the picture from top to bottom, leaning very slightly upward to the right, square start on the left, the right end breaking into ragged dry bristle streaks; " + _STROKE)
+UI["stroke_c"] = ((1344, 384), "One single thick fat horizontal stroke of black ink made with a wide brush, filling the middle third of the picture from top to bottom, even width all along, a rounded soft start on the left, the right end splitting into three dry ragged fingers; " + _STROKE)
+
+_v = list(BRIEFS["ch_ravik"]); _v[1] = _v[1] + " A plain long-sleeved linen shirt under the quilted vest, sleeves down to the wrists, leather bracers over the sleeves."; BRIEFS["ch_ravik"] = tuple(_v)
