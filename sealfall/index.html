@@ -3390,7 +3390,7 @@ app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.de
 /* ===================== title, saving, boot ===================== */
 const T={mode:'ai',step:0,picks:[],sel:'cinder'};
 let SAVED=null;
-const HOMES=['ui/home_2.jpg','ui/home_3.jpg','ui/home_4.jpg','ui/home_5.jpg','ui/home_6.jpg'],HOMEF=['grove','stone','tide','storm','dusk'];
+const HOMES=['ui/home_1.jpg','ui/home_2.jpg','ui/home_3.jpg','ui/home_4.jpg','ui/home_5.jpg','ui/home_6.jpg'],HOMEF=['cinder','grove','stone','tide','storm','dusk'];
 const HOMEFX={cinder:[26,'5,10',60,96],grove:[11,'9,15',-8,4],stone:[34,'10,17',-6,4],tide:[8,'24,34',35,78],storm:[46,'.7,1.1',-12,8],dusk:[22,'6,10',30,82]};
 function homeFx(f){
   const tb=document.querySelector('.tbg');if(!tb)return;tb.dataset.f=f;
