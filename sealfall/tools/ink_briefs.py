@@ -1057,3 +1057,8 @@ _FIX2 = {
 }
 for _k, (_w, _d) in _FIX2.items():
     _v = list(BRIEFS[_k]); _v[0] = _w; _v[1] = _d; BRIEFS[_k] = tuple(_v); SHORT[_k] = _w.split(",")[0]
+
+_v = list(BRIEFS["ch_teodor"])
+_v[0] = "a slim man of about twenty-five with light brown skin, long black hair tied back, a short beard and a sly half smile, crouched beside a glowing stone forge hearth, holding one small glowing orange ember in his two cupped bare hands close to his face and blowing on it softly"
+BRIEFS["ch_teodor"] = tuple(_v)
+SHORT["ch_teodor"] = _v[0].split(",")[0]
