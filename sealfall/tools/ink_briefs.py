@@ -1417,3 +1417,35 @@ _nb("s_hawk", "one single spear in the rider's hand and a plain leather strap wi
 _nb("r_bear", "its mouth closed in a calm bear face")
 _nb("g_bear", "its mouth closed in a calm bear face")
 _nb("r_quake", "its mouth closed in a calm goat face")
+
+ALTS["c_bellows"] = ("a huge warty toad seen from the side, sitting squat on a heap of glowing coals with its throat blown up and a long jet of fire from its mouth; a plain pale warty belly; its feet sunk in the coals and hidden; a toad has no tail", ALTS["c_bellows"][1], ALTS["c_bellows"][2])
+ALTS["c_ram"] = ("standing knee-deep in tall dry grass in a smithy yard seen from the side, head lowered and ready to charge, exactly two thick spiral horns from the top of the skull, its four legs straight and its feet hidden in the grass", ALTS["c_ram"][1], ALTS["c_ram"][2])
+ALTS["ch_rowan"] = (ALTS["ch_rowan"][0].replace("; a plain leather belt with one closed pouch, no bottles and no tools", "; a plain rope belt with nothing hanging from it"), ALTS["ch_rowan"][1], ALTS["ch_rowan"][2])
+ALTS["ch_zeph"] = (ALTS["ch_zeph"][0] + "; only one staff in the whole picture", ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
+ALTS["ch_vesper"] = ("seen from the waist up in three-quarter view in front of a broken throne, both arms hidden under her long black cloak so no hands are in the picture, violet moths flying up past her shoulders; a plain smooth silver circlet", ALTS["ch_vesper"][1], ALTS["ch_vesper"][2])
+ALTS["d_bat"] = ("seen from behind, flying away from us towards ruined towers with both leathery wings spread wide, its small head turned a little to one side with the mouth shut, its legs hidden behind the skin between them; a bat has no tail", ALTS["d_bat"][1], ALTS["d_bat"][2])
+
+MEDIEVAL = "Everything is medieval, like the year 1350: hand-sewn wool and linen tunics laced at the neck, hooded wool cloaks, leather belts and soft flat leather boots, iron and wood; long or tied-back hair"
+
+def _deep(v, a, b):
+    if isinstance(v, str):
+        return v.replace(a, b)
+    if isinstance(v, tuple):
+        return tuple(_deep(x, a, b) for x in v)
+    if isinstance(v, list):
+        return [_deep(x, a, b) for x in v]
+    return v
+_OLDMED = "Everything is medieval, like the year 1350: hand-sewn wool and linen, leather, iron and wood; no zips, no modern buttons or collars, no knitwear, no modern haircut"
+for _d in [v for v in list(globals().values()) if isinstance(v, dict)]:
+    for _k in list(_d):
+        _d[_k] = _deep(_d[_k], _OLDMED, MEDIEVAL)
+_nb("t_fry", "two long wing fins spread from its sides just behind the gills, nothing on its back")
+_nb("r_mole", "a small black velvety mole whose huge pink spade hands turn outwards like shovels")
+for _a, _b in [(": no zips, no zip pulls, no front seam", ""), ("Clothes close only with laces, toggles or a plain brooch", "Clothes close with laces, toggles or a plain brooch"), ("a black wool tunic with no collar and no buttons", "a black wool tunic laced at the neck")]:
+    for _d in [v for v in list(globals().values()) if isinstance(v, dict)]:
+        for _k in list(_d):
+            _d[_k] = _deep(_d[_k], _a, _b)
+for _a, _b in [(", gardening tools and ink bottles on his belt", ""), (" plain leather pouches on his belt, no bottles.", ""), (" His belt carries only two closed leather pouches and a small iron sickle;", " A plain rope belt with nothing hanging from it;"), (" no bottles, tubes or tools.", "")]:
+    BRIEFS["ch_rowan"] = _deep(BRIEFS["ch_rowan"], _a, _b)
+ALTS["c_bellows"] = ("a huge warty toad half sunk in a heap of glowing coals so that only its head, blown-up throat and warty back show above them, a long jet of fire from its mouth; all its legs are buried in the coals", ALTS["c_bellows"][1], ALTS["c_bellows"][2])
+ALTS["ch_zeph"] = (ALTS["ch_zeph"][0] + "; a clean smooth unmarked face", ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
