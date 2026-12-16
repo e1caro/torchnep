@@ -851,7 +851,7 @@ html.pcw .pip{width:3.1cqw;height:4cqw}
 @keyframes pop{0%{opacity:0;scale:.15;animation-timing-function:cubic-bezier(.2,.8,.4,1)}55%{opacity:1;scale:1.2;animation-timing-function:ease-in-out}80%{scale:.94;animation-timing-function:ease-in-out}100%{opacity:1;scale:1}}
 @keyframes orbit{0%{rotate:0deg;animation-timing-function:ease-in-out}25%{rotate:-90deg;animation-timing-function:ease-in-out}50%{rotate:-180deg;animation-timing-function:ease-in-out}75%{rotate:-270deg;animation-timing-function:ease-in-out}100%{rotate:-360deg}}
 @keyframes bob{0%,100%{scale:1}50%{scale:1.035}}
-@keyframes twinkle{0%,100%{filter:brightness(1)}17%{filter:brightness(1.18)}29%{filter:brightness(.96)}46%{filter:brightness(1.24)}58%{filter:brightness(1.02)}71%{filter:brightness(1.14)}86%{filter:brightness(.98)}}
+@keyframes twinkle{0%,100%{opacity:.9}17%{opacity:1}29%{opacity:.84}46%{opacity:1}58%{opacity:.9}71%{opacity:.98}86%{opacity:.86}}
 .screen .markw .glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,216,130,.9) 0,rgba(247,186,92,.38) 32%,rgba(247,186,92,0) 68%);opacity:.34;animation:glow 4.6s ease-out var(--in,0s) 1 backwards,flicker 5.3s ease-in-out calc(var(--in,0s) + 4.6s) infinite}
 @keyframes glow{0%,46%{opacity:0;scale:.5}56%{opacity:1;scale:1.12}100%{opacity:.34;scale:1}}
 @keyframes flicker{0%,100%{opacity:.34;scale:1}12%{opacity:.52;scale:1.04}23%{opacity:.29}37%{opacity:.6;scale:1.06}49%{opacity:.36;scale:1}61%{opacity:.5;scale:1.03}74%{opacity:.27}86%{opacity:.56;scale:1.05}}
@@ -1098,6 +1098,14 @@ html body .screen .mark .r1{--a1:440deg;-webkit-mask:conic-gradient(from 48deg,#
 html body .screen .mark .r2{--a2:440deg;-webkit-mask:conic-gradient(from 243deg,transparent calc(400deg - var(--a2)),#000 calc(418deg - var(--a2))),conic-gradient(from 243deg,transparent calc(360deg - var(--a2)),rgba(0,0,0,.35) calc(365deg - var(--a2)),rgba(0,0,0,.85) calc(376deg - var(--a2)),#000 calc(404deg - var(--a2)),transparent calc(422deg - var(--a2))),url(ui/dry_brush.webp) center/100% 100% no-repeat;mask:conic-gradient(from 243deg,transparent calc(400deg - var(--a2)),#000 calc(418deg - var(--a2))),conic-gradient(from 243deg,transparent calc(360deg - var(--a2)),rgba(0,0,0,.35) calc(365deg - var(--a2)),rgba(0,0,0,.85) calc(376deg - var(--a2)),#000 calc(404deg - var(--a2)),transparent calc(422deg - var(--a2))),url(ui/dry_brush.webp) center/100% 100% no-repeat;-webkit-mask-composite:source-over,source-in,source-over;mask-composite:add,intersect,add}
 @keyframes draw1{0%{--a1:0deg;animation-timing-function:cubic-bezier(.5,0,.8,.4)}16%{--a1:46deg;animation-timing-function:cubic-bezier(.3,.5,.6,1)}58%{--a1:236deg;animation-timing-function:cubic-bezier(.4,.1,.7,.8)}74%{--a1:300deg;animation-timing-function:cubic-bezier(.2,.6,.3,1)}100%{--a1:440deg}}
 @keyframes draw2{0%{--a2:0deg;animation-timing-function:cubic-bezier(.5,0,.8,.4)}18%{--a2:50deg;animation-timing-function:cubic-bezier(.3,.5,.6,1)}62%{--a2:250deg;animation-timing-function:cubic-bezier(.4,.1,.7,.8)}78%{--a2:310deg;animation-timing-function:cubic-bezier(.2,.6,.3,1)}100%{--a2:440deg}}
+.dlist{display:flex;flex-direction:column;gap:2.4cqw;width:100%}
+.dk2{display:flex;align-items:center;gap:3.2cqw;background:none;border:0;padding:0;text-align:left;color:var(--ink);width:100%}
+.dk2 .card{--w:13cqw;flex:none}
+.dk2 b{display:block;font:700 4.6cqw/1.15 var(--num);color:var(--ink);overflow-wrap:anywhere}
+.dk2 small{display:block;font:600 3.3cqw/1.3 var(--num);color:var(--fc,var(--muted))}
+.dk2.notok b{color:var(--muted)}
+.eddel{display:block;margin:1cqw auto 0;background:none;border:0;font:600 3.3cqw/1.4 var(--num);color:var(--muted);text-decoration:underline;text-underline-offset:.6cqw}
+html.ovon #title,html.ovon #title *,html.ovon #title *::before,html.ovon #title *::after,html.ovon #bgfx *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -2271,7 +2279,7 @@ function onAct(act_,el){
     case 'decks':ED.del=null;openDecks();break;
     case 'newdeck':newDeck(el.dataset.v);break;
     case 'editdeck':editDeck(el.dataset.v);break;
-    case 'deldeck':if(ED.del===el.dataset.v){MYDECKS=MYDECKS.filter(x=>x.id!==ED.del);ED.del=null;storeDecks();if(!titleEl.hidden)renderTitle();}else ED.del=el.dataset.v;openDecks();break;
+    case 'deldeck':if(ED.del===el.dataset.v){MYDECKS=MYDECKS.filter(x=>x.id!==ED.del);ED.del=null;storeDecks();if(!titleEl.hidden)renderTitle();openDecks();}else{ED.del=el.dataset.v;if(ED.deck)renderEditor(true);else openDecks();}break;
     case 'edtab':ED.tab=el.dataset.v;sfx.tap();renderEditor(true);break;
     case 'edty':ED.ty=el.dataset.v;sfx.tap();renderEditor(true);break;
     case 'edtr':ED.tr=el.dataset.v;sfx.tap();renderEditor(true);break;
@@ -2285,7 +2293,7 @@ function onAct(act_,el){
     case 'dplus':case 'dminus':{const d=ED.deck,c=el.dataset.v;if(!d||!CARDS[c])break;const sd=ED.part==='side',t=sd?d.side:d.cards,k=t[c]||0;
       if(act_==='dminus'){if(k>1)t[c]=k-1;else delete t[c];}
       else if(canAdd(d,c,sd))t[c]=k+1;
-      renderEditor(true);break;}
+      edRefresh(c);break;}
     case 'savedeck':{const d=ED.deck;if(!d)break;d.name=(d.name||'').trim().slice(0,24)||'My deck';const i=MYDECKS.findIndex(x=>x.id===d.id);if(i>=0)MYDECKS[i]=d;else MYDECKS.push(d);if(deckOK(d))PREF[keyD(d)]=d.id;storeDecks();ED.del=null;openDecks();if(!titleEl.hidden)renderTitle();break;}
   }
 }
@@ -2797,11 +2805,13 @@ const EASE='cubic-bezier(.5,0,.2,1)';
 const KO=new Set();
 let FROM=null;
 const still=()=>FAST||RM.matches;
-function showOv(el){const was=!el.hidden&&!el.classList.contains('out');el.classList.remove('out');el.classList.toggle('still',was);el.hidden=false;}
+function ovSync(){document.documentElement.classList.toggle('ovon',['sheet','insp','modal'].some(i=>{const e=document.getElementById(i);return e&&!e.hidden&&!e.classList.contains('out');}));}
+{const mo=new MutationObserver(()=>ovSync());for(const i of ['sheet','insp','modal']){const e=document.getElementById(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden','class']});}}
+function showOv(el){const was=!el.hidden&&!el.classList.contains('out');el.classList.remove('out');el.classList.toggle('still',was);el.hidden=false;ovSync();}
 function hideOv(el){
   if(el.hidden)return;
-  if(still()){el.hidden=true;return;}
-  el.classList.add('out');
+  if(still()){el.hidden=true;ovSync();return;}
+  el.classList.add('out');ovSync();
   setTimeout(()=>{if(el.classList.contains('out')){el.hidden=true;el.classList.remove('out','still');}},150);
 }
 function snap(){
@@ -3344,9 +3354,7 @@ function openDecks(){
   ED.deck=null;
   const keys=keyList(),mine=keys.filter(k=>MYDECKS.some(d=>keyD(d)===k));
   let h='<h2>Decks</h2>';
-  for(const k of mine){const hd=CARDS[headOf(k)];h+=`<div class="dgrp f-${clanOf(k)}"><div class="dgh">${cardHTML(hd.id)}<b>${hd.name}</b></div>`;
-    for(const d of MYDECKS.filter(x=>keyD(x)===k)){const ok=deckOK(d),use=ok&&PREF[k]===d.id;h+=`<div class="dk${ok?'':' notok'}"><b>${esc(d.name)}<small class="${ok?'':'no'}">${deckCount(d)}/${DECKSIZE}${use?' ✓':''}</small></b>${curveHTML(d.cards)}<button class="sbtn" data-act="editdeck" data-v="${d.id}">Edit</button><button class="sbtn" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Sure?':'Delete'}</button></div>`;}
-    h+='</div>';}
+  if(mine.length){h+='<div class="dlist">';for(const k of mine){const hd=CARDS[headOf(k)];for(const d of MYDECKS.filter(x=>keyD(x)===k))h+=`<button class="dk2 f-${clanOf(k)}${deckOK(d)?'':' notok'}" data-act="editdeck" data-v="${d.id}">${cardHTML(hd.id)}<span><b>${esc(d.name)}</b><small>${hd.name}</small></span></button>`;}h+='</div>';}
   h+=`<h3 class="edh">New deck</h3><div class="newg">${keys.map(k=>{const hd=CARDS[headOf(k)];return `<button class="newc f-${clanOf(k)}" data-act="newdeck" data-v="${k}">${cardHTML(hd.id)}<span>${hd.name}</span></button>`;}).join('')}</div>`;
   openSheet(h);sheetEl.dataset.sc='shop';
 }
@@ -3366,6 +3374,21 @@ function edGrid(){
   const d=ED.deck,sd=ED.part==='side',k=keyD(d);
   return edPool(clansOf(k)).map(c=>{const a=d.cards[c]||0,b=d.side[c]||0,x=sd?b:a,ok=canAdd(d,c,sd);return `<button class="bc${ok?'':' full'}" data-act="dplus" data-v="${c}" aria-label="Add ${CARDS[c].name}">${cardHTML(c)}${x?`<span class="bn">${x}</span>`:''}</button>`;}).join('')||'<p class="edintro">—</p>';
 }
+function edRefresh(c){
+  const d=ED.deck,k=keyD(d),sd=ED.part==='side',t=sd?d.side:d.cards,n=deckCount(d),m=sideCount(d),off=offCards(d).length,sh=sheetEl.querySelector('.edsheet');
+  if(!sh)return renderEditor(true);
+  const tb=sh.querySelectorAll('.edtabs b');if(tb[0]){tb[0].textContent=`${n}/${DECKSIZE}`;tb[0].className=n===DECKSIZE?'':'no';}if(tb[1])tb[1].textContent=`${m}/${SIDESIZE}`;
+  const cv=sh.querySelector('.dstat .curve');if(cv)cv.outerHTML=curveHTML(t);
+  let w=sh.querySelector('.edwarn');if(off){if(!w){w=document.createElement('p');w.className='edwarn';sh.querySelector('.dstat').after(w);}w.textContent=`✕ ${off}`;}else if(w)w.remove();
+  const g=sh.querySelector('.dgal'),x=t[c]||0;let b=g.querySelector(`.bc[data-v="${c}"]`);
+  if(!x){if(b)b.remove();}
+  else if(b)b.querySelector('.bn').textContent=x;
+  else{const tmp=document.createElement('div');tmp.innerHTML=`<button class="bc${okCard(k,c)?'':' bad'}" data-act="dminus" data-v="${c}" aria-label="Remove ${CARDS[c].name}">${cardHTML(c)}<span class="bn">${x}</span></button>`;b=tmp.firstElementChild;g.querySelector('.edintro')?.remove();
+    const nx=[...g.querySelectorAll('.bc')].find(e=>byCost(c,e.dataset.v)<0);g.insertBefore(b,nx||null);}
+  if(!g.querySelector('.bc')&&!g.querySelector('.edintro'))g.innerHTML='<p class="edintro">+</p>';
+  for(const e of sh.querySelectorAll('.pool .bc')){const v=e.dataset.v,y=(sd?d.side[v]:d.cards[v])||0;e.classList.toggle('full',!canAdd(d,v,sd));let bn=e.querySelector('.bn');if(y){if(!bn){bn=document.createElement('span');bn.className='bn';e.appendChild(bn);}bn.textContent=y;}else if(bn)bn.remove();}
+  const f=sh.querySelector('.edfind'),ds=sh.querySelector('.dstat');if(f&&ds)f.style.top=`calc(${ds.offsetHeight}px - 4cqw - 1px)`;
+}
 function renderEditor(keep){
   const d=ED.deck,k=keyD(d),hd=CARDS[headOf(k)],cl=clansOf(k),sd=ED.part==='side',t=sd?d.side:d.cards,n=deckCount(d),m=sideCount(d),off=offCards(d).length;
   const top=keep&&sheetEl.firstElementChild?sheetEl.firstElementChild.scrollTop:0;
@@ -3376,7 +3399,7 @@ function renderEditor(keep){
   h+=`<div class="dgal">${rows.map(c=>`<button class="bc${okCard(k,c)?'':' bad'}" data-act="dminus" data-v="${c}" aria-label="Remove ${CARDS[c].name}">${cardHTML(c)}<span class="bn">${t[c]}</span></button>`).join('')||'<p class="edintro">+</p>'}</div>`;
   h+=`<div class="edfind"><input class="dq" data-in="dq" type="search" placeholder="Search" value="${esc(ED.q)}" aria-label="Search cards"><div class="edf">${cl.length>1?cl.map(f=>`<button class="chip cl f-${f}${ED.tab===f?' on':''}" data-act="edtab" data-v="${ED.tab===f?'all':f}" aria-label="${FACTIONS[f].name}">${FACTIONS[f].short}</button>`).join(''):''}${['ally','rite'].map(x=>`<button class="chip${ED.ty===x?' on':''}" data-act="edty" data-v="${ED.ty===x?'all':x}">${x==='ally'?'Allies':'Rites'}</button>`).join('')}${Object.keys(TRIBE).map(x=>`<button class="chip${ED.tr===x?' on':''}" data-act="edtr" data-v="${ED.tr===x?'all':x}">${TRIBE[x]}</button>`).join('')}${CBL.map((x,i)=>`<button class="chip num${ED.cost===i?' on':''}" data-act="edcost" data-v="${ED.cost===i?-1:i}">${x}</button>`).join('')}</div></div>`;
   h+=`<div class="gal ed pool">${edGrid()}</div>`;
-  h+=`<div class="acts2 edgo"><button class="btn" data-act="savedeck">Save</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
+  h+=`<div class="acts2 edgo"><button class="btn" data-act="savedeck">Save</button><button class="btn ghost" data-act="decks">Back</button></div>${MYDECKS.some(x=>x.id===d.id)?`<button class="eddel" data-act="deldeck" data-v="${d.id}">${ED.del===d.id?'Tap again to delete':'Delete deck'}</button>`:''}</div>`;
   sheetEl.innerHTML=h;showOv(sheetEl);const ds=sheetEl.querySelector('.dstat');sheetEl.querySelector('.edfind').style.top=`calc(${ds.offsetHeight}px - 4cqw - 1px)`;if(keep)sheetEl.firstElementChild.scrollTop=top;
 }
 {let lp=0,lpDone=false,x0=0,y0=0;
