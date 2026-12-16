@@ -626,7 +626,7 @@ html.pcw .segs{grid-area:seg}
 .drow .dx{font:700 4.3cqw/1 var(--num);color:var(--pop);flex:none}.drow .step button{width:8.4cqw;height:8.4cqw;font-size:4.8cqw}
 .drow.off{box-shadow:inset 1cqw 0 0 var(--bad)}.drow.off .dn small{color:var(--bad)}
 .edf{display:flex;flex-wrap:wrap;gap:1.4cqw}.edf .chip{padding:2.1cqw 3.1cqw;font-size:3.1cqw}
-.edgo{position:sticky;bottom:-6.4cqw;background:var(--panel);padding:2.6cqw 0 3cqw;margin-bottom:-3cqw;z-index:5;border-top:1px solid var(--line)}
+
 .dgrp{display:flex;flex-direction:column;gap:1.6cqw}.dgh{display:flex;align-items:center;gap:2.6cqw}.dgh .card{--w:11cqw;flex:none}.dgh b{font:800 5cqw/1.1 var(--title);color:var(--fc)}.dgh small{display:block;font:600 3.1cqw/1.3 var(--num);color:var(--muted)}
 .newg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw 2.4cqw}.newc{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;background:none;border:0;padding:0;color:var(--ink)}.newc .card{--w:23cqw}.newc span{font:700 3.5cqw/1.15 var(--num);text-align:center}.newc small{display:block;font-weight:400;font-size:2.9cqw;color:var(--muted)}
 .dlab{font:700 3.1cqw/1 var(--num);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);align-self:center}
@@ -634,14 +634,15 @@ html.pcw .segs{grid-area:seg}
 .lead .gal{display:flex;gap:2cqw;justify-content:center}.lead .gal .card{--w:26cqw}.duo{position:absolute;right:-1cqw;bottom:-1cqw;width:7cqw;height:7cqw;border-radius:50%;background:var(--fc);box-shadow:0 0 0 .7cqw var(--paper);z-index:4}
 .cstat{text-align:center;font:700 3.4cqw/1 var(--num);letter-spacing:.06em;opacity:.7}
 .edhead{align-items:center}.edhead .card{--w:13cqw}
-.dstat{align-items:flex-end;justify-content:space-between}.dstat .edtabs{width:auto;flex:1}
+.dstat{align-items:flex-end;justify-content:space-between}.edsheet .dstat{top:-4cqw}
+:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost){background:linear-gradient(170deg,#c84a30,#a3321d 70%)}:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost)::before{inset:-1.1cqw -1.6cqw;background:var(--ink);-webkit-mask:url(ui/brush_frame.webp) center/100% 100% no-repeat;mask:url(ui/brush_frame.webp) center/100% 100% no-repeat}:is(.acts2,:has(>.btn.ghost))>.btn:not(.ghost)::after{inset:0;-webkit-mask:none;mask:none}.dstat .edtabs{width:auto;flex:1}
 .dgal,.gal.ed.pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw 1.6cqw;justify-items:center}
-.bc{position:relative;background:none;border:0;padding:0;-webkit-touch-callout:none;user-select:none}.bc .card{--w:19.6cqw}
+.bc{position:relative;background:none;border:0;padding:0;-webkit-touch-callout:none;user-select:none}.bc .card{--w:17.4cqw}
 .bc .bn{position:absolute;right:-1cqw;top:-1cqw;min-width:6.4cqw;height:6.4cqw;padding:0 1.4cqw;border-radius:99px;background:var(--pop,#b33);color:#fff;font:700 3.6cqw/6.4cqw var(--num);text-align:center}
 .bc.full .card{filter:saturate(.25) opacity(.5)}.bc.bad .card{outline:.8cqw solid var(--bad);outline-offset:.4cqw}
 .edfind{display:flex;flex-direction:column;gap:1.6cqw;position:sticky;top:13cqw;z-index:4;background:var(--panel);padding:1.6cqw 0}
 .dq{background:rgba(247,239,220,0.6);border:1.5px solid var(--line);border-radius:99px;color:var(--ink);font:600 max(16px,3.8cqw)/1.2 var(--num);padding:2cqw 3.6cqw;width:100%;-webkit-user-select:text;user-select:text}
-.edsheet>*,.edfind>*{min-width:0;max-width:100%}.edsheet .curve i{width:4.2cqw}
+.edsheet>:not(.acts2),.edfind>*{min-width:0;max-width:100%}.edsheet .curve i{width:4.2cqw}
 .edf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:.4cqw}.edf::-webkit-scrollbar{display:none}.edf .chip{flex:none}.chip.cl{border-color:var(--fc);color:var(--fc)}.chip.cl.on{background:var(--fc);border-color:var(--fc);color:#fff}
 .decksel{align-items:center}.chip.build{border-style:dashed}
 .you{display:flex;flex-direction:column;gap:1.6cqw}.youp{display:flex;gap:3cqw;align-items:center}.youp .card{--w:16cqw;flex:none}.youp>div{display:flex;flex-direction:column;gap:1.4cqw;flex:1;min-width:0}.youp .deckrow{justify-content:flex-start}.youp .chip{padding:1.9cqw 2.8cqw;font-size:3cqw}
@@ -3288,7 +3289,7 @@ function renderEditor(keep){
   h+=`<div class="edfind"><input class="dq" data-in="dq" type="search" placeholder="Search" value="${esc(ED.q)}" aria-label="Search cards"><div class="edf">${cl.length>1?cl.map(f=>`<button class="chip cl f-${f}${ED.tab===f?' on':''}" data-act="edtab" data-v="${ED.tab===f?'all':f}" aria-label="${FACTIONS[f].name}">${FACTIONS[f].short}</button>`).join(''):''}${['ally','rite'].map(x=>`<button class="chip${ED.ty===x?' on':''}" data-act="edty" data-v="${ED.ty===x?'all':x}">${x==='ally'?'Allies':'Rites'}</button>`).join('')}${Object.keys(TRIBE).map(x=>`<button class="chip${ED.tr===x?' on':''}" data-act="edtr" data-v="${ED.tr===x?'all':x}">${TRIBE[x]}</button>`).join('')}${CBL.map((x,i)=>`<button class="chip num${ED.cost===i?' on':''}" data-act="edcost" data-v="${ED.cost===i?-1:i}">${x}</button>`).join('')}</div></div>`;
   h+=`<div class="gal ed pool">${edGrid()}</div>`;
   h+=`<div class="acts2 edgo"><button class="btn" data-act="savedeck">Save</button><button class="btn ghost" data-act="decks">Back</button></div></div>`;
-  sheetEl.innerHTML=h;showOv(sheetEl);if(keep)sheetEl.firstElementChild.scrollTop=top;
+  sheetEl.innerHTML=h;showOv(sheetEl);const ds=sheetEl.querySelector('.dstat');sheetEl.querySelector('.edfind').style.top=`calc(${ds.offsetHeight}px - 4cqw - 1px)`;if(keep)sheetEl.firstElementChild.scrollTop=top;
 }
 {let lp=0,lpEl=null,lpDone=false;
   app.addEventListener('pointerdown',e=>{const b=e.target.closest('.bc');if(!b)return;lpDone=false;lpEl=b;clearTimeout(lp);lp=setTimeout(()=>{lpDone=true;openInsp('g:'+b.dataset.v);},450);});
@@ -3364,7 +3365,7 @@ function titleNext(){
   if(T.mode!=='pvp'&&!crewOpen(T.sel))return toast('Win this clan in the campaign first.');
   const pick={f:selKey(),l:chosenDeck(selKey())};
   if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;renderTitle();return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
-  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));let k=others[Math.floor(Math.random()*others.length)];k+=SUF[COLL.lvl>1?Math.floor(Math.random()*3):0];if(!keyOpen(k))k=clanOf(k);constlv=rivalLv();startDuel(pick.f,k,false,pick.l,lv>3?botDeck(k,lv>4?'master':'sharp'):null);}
+  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));let k=others[Math.floor(Math.random()*others.length)];k+=SUF[COLL.lvl>1?Math.floor(Math.random()*3):0];if(!keyOpen(k))k=clanOf(k);const lv=rivalLv();startDuel(pick.f,k,false,pick.l,lv>3?botDeck(k,lv>4?'master':'sharp'):null);}
 }
 async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy)return;T.busy=true;
