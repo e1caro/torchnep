@@ -1130,3 +1130,8 @@ BRIEFS["ch_marga"] = tuple(_v)
 _v = list(BRIEFS["ch_marga"])
 _v[0] = _v[0].replace("leaning her back and both flat palms against", "leaning her back against").replace("; both palms flat on the oak boards with four fingers and the thumb spread wide", "")
 BRIEFS["ch_marga"] = tuple(_v)
+
+_v = list(BRIEFS["ch_marga"])
+_v[0] = _v[0] + "; her long wool skirt and cloak reach the flagstones and hide her feet completely"
+_v[1] = _v[1].replace(" Plain turned-leather ankle shoes with no laces and no heels.", " No shoes or boots show: the skirt hem rests on the floor.")
+BRIEFS["ch_marga"] = tuple(_v)
