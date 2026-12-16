@@ -1397,3 +1397,23 @@ ALTS["d_bat"] = ("flying towards us at night with both leathery wings spread wid
 ALTS["g_titan"] = ("seen from the front, head-on, standing at the edge of a forest with its head low, two short curved black horns, its four legs straight with clearly split two-toed hooves planted on the ground", ALTS["g_titan"][1], ALTS["g_titan"][2])
 ALTS["t_newt"] = ("standing on a pebble bank beside a river and hauling a heavy wet fishing net out of the water with both fists closed on its rope, leaning back, dressed in a long sleeved dark blue tunic, wide trousers and a cloak of fishing net; exactly two arms", ALTS["t_newt"][1], ALTS["t_newt"][2])
 ALT_FX["t_newt"] = "water dripping from the net"
+
+def _nb(k, add):
+    v = BRIEFS[k]
+    BRIEFS[k] = (v[0] + "; " + add,) + tuple(v[1:]) if isinstance(v, tuple) else v + "; " + add
+_nb("s_owl", "a great horned owl with thick feathered legs and toes covered in feathers down to the claws")
+_nb("s_wyrm", "a plain cloudy sky behind its head, no sun and no burst of light")
+_nb("t_crab", "exactly two big pincer claws at the front and eight thin walking legs, nothing at the back")
+_nb("r_beetle", "a hard shell with no tail, two antennae, small hard mandibles, no lips")
+_nb("r_mole", "no outer ears, broad flat spade-shaped front paws with five thick claws, tiny eyes")
+_nb("d_moth", "exactly four wings and six thin legs all coming from the thorax")
+_nb("s_gust", "a plain stone tower with no rings, glows or circles of light anywhere")
+_nb("t_rip", "the whirlpool seen from the side as a sloping funnel of water, no rings of light and nothing circling the boat; each oar held in a hand")
+_nb("t_seer", "a dark cave behind her with a jagged, irregular opening, not a round one")
+_nb("g_seed", "the book pages blank and plain")
+_nb("r_mend", "a plain smooth anvil with nothing carved on it")
+_nb("s_juno", "the hunting horn held at her lips by one hand, its single bell pointing forward and away from her head")
+_nb("s_hawk", "one single spear in the rider's hand and a plain leather strap with no marks")
+_nb("r_bear", "its mouth closed in a calm bear face")
+_nb("g_bear", "its mouth closed in a calm bear face")
+_nb("r_quake", "its mouth closed in a calm goat face")
