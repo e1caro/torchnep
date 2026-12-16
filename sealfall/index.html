@@ -1331,7 +1331,7 @@ const poss=p=>nm(p)==='You'?'your':`${nm(p)}’s`;
 function log(t){G.log.push(t);if(G.log.length>80){G.log.shift();G.seen=G.seen.map(n=>Math.max(0,n-1));}}
 function mkPlayer(id,key,isAI,list){
   const faction=clanOf(key),deck=shuffle(list?list.slice():DECKS[key].flatMap(([c,n])=>Array(n).fill(c)));
-  return {id,isAI,faction,champ:{uid:'c'+id,cid:headOf(key),spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:2,spent:0,fl:0},flags:{}};
+  return {id,isAI,faction,champ:{uid:'c'+id,cid:headOf(key),spent:false,imb:0,buffs:[],isChamp:true},deck,hand:[],seals:[],discard:[],field:[],ae:{ready:0,spent:0,fl:0},flags:{}};
 }
 function addGoal(p,n,uid){
   const g=goalOf(p);if(!g||G.over)return;
@@ -2441,7 +2441,7 @@ async function ensureView(p,force){
   G.view=p.id;G.seen[p.id]=G.log.length;render();
 }
 async function askMulligan(p){
-  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}${NET?' <span class="clk"></span>':''}</h2><p>You start with these five cards. The number in the circle at the top of a card is its cost. You will have 3 aether on your first turn and 1 more each turn, so two or three cards that cost 1 to 3 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
+  const r=await modal(`<div class="sheet"><h2>${G.pvp&&!NET?nm(p)+': opening hand':'Your opening hand'}${NET?' <span class="clk"></span>':''}</h2><p>You start with these five cards. The number in the circle at the top of a card is its cost. You will have 1 aether on your first turn and 1 more each turn, so cards that cost 1 or 2 make a good start.</p><p>Keep them, or shuffle them back and draw five new cards once.</p><div class="mull">${p.hand.map(c=>cardHTML(c)).join('')}</div><div class="acts"><button class="btn" data-m="keep">Keep</button><button class="btn ghost" data-m="redo">Redraw</button></div></div>`);
   return r==='redo';
 }
 function closeSheet(){sheetEl.dataset.sc='';hideOv(sheetEl);}
@@ -2456,7 +2456,7 @@ function openRules(){
 <li><b>Tribes.</b> Every ally belongs to a tribe: Folk, Beast, Wing or Deep, written under its picture. Some allies grow stronger, or draw cards, when other allies of their tribe are on your side.</li>
 <li><b>Sealbearers.</b> The leader of a clan, who carries its seals. Each clan has three, each with a starter deck: choose after tapping Duel. The third one leads two clans: its deck mixes both, and it carries 4 seals instead of 5. Three of them can also win another way: Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The ring on their card shows how far they are.</li>
 <li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
-<li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You begin the duel with 2 aether. Whoever goes first skips the draw and cannot attack on that turn.</li>
+<li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You have 1 aether on your first turn. Whoever goes first skips the draw and cannot attack on that turn.</li>
 <li><b>Field.</b> You can have ${MAXFIELD} allies. With a full field you can still play an ally: choose one of yours to discard first. It goes to your trash and its effects do not happen.</li>
 <li><b>Aether.</b> Pay it to play allies and rites. You can also infuse: tap one of your cards that can attack and press Infuse to put 1 aether on it for +1 power until your turn ends; that aether comes back at your next turn. Spent aether comes back at the start of your turn. Aether you did not spend is wasted, except for Oma: 1 of it floats, so she has 1 extra aether that turn (the green drop).</li>
 <li><b>Attack.</b> Tap a ready card and choose Attack. Targets are the rival Sealbearer or a tilted rival ally: a ready (upright) ally cannot be attacked. Attacking tilts your card, so it can be attacked on the rival turn. Attack power equal to or above the defence wins.</li>
@@ -2889,7 +2889,7 @@ async function askLevel(){
   if(r==='fast')await modal(`<div class="sheet"><h2>Sealfall in 20 seconds</h2><ul>
 <li><b>Win.</b> Break the rival’s ${SEALS} seals, then hit the Sealbearer once more.</li>
 <li><b>Start.</b> 5 cards, one free redraw. A coin flip picks who goes first; that player draws no card and cannot attack on that turn.</li>
-<li><b>Each turn.</b> Draw 1, gain 1 aether (you begin with 2, up to ${MAXAE}). Tap a hand card to play it; the diamond is its cost.</li>
+<li><b>Each turn.</b> Draw 1, gain 1 aether (1 on your first turn, up to ${MAXAE}). Tap a hand card to play it; the diamond is its cost.</li>
 <li><b>Attack.</b> Tap your card, Attack: the rival Sealbearer or a tilted ally (ready allies cannot be attacked). Equal or higher power wins. Attacking tilts your card, so the rival can hit it back. Momentum: every attack after your first in a turn has +1.</li>
 <li><b>Defend.</b> Tilt ready allies for their Cover bonus, a Guardian blocks, a Counter rite costs aether. When a seal breaks, its owner draws it and gains 1 aether.</li></ul><div class="col"><button class="btn" data-m="go">Start the duel</button></div></div>`);
 }
@@ -2898,9 +2898,9 @@ async function tourStart(){
   const me=G.players[0],ch=CARDS[me.champ.cid].name,first=G.turn===0;
   await coach('champ',`[data-ref="u:${me.champ.uid}"]`,'Your Sealbearer',`${ch} leads your clan and fights like any other card. The big number is power. Every hit that lands on ${ch} breaks one of your seals.`,'1 of 5');
   await coach('seals','[data-a="seals0"]','Your five seals','Five cards from your deck, face down. Each hit on your Sealbearer breaks one: you draw that card and gain 1 aether. The rival has five too: break them all, then hit the Sealbearer once more to win.','2 of 5');
-  await coach('aether','[data-a="pips0"]','Aether','Aether pays for your cards. You begin with 2 and gain 1 more at the start of every turn, plus 1 for each of your seals that breaks. Spent aether comes back every turn, so you can play bigger cards as the duel goes on.','3 of 5');
+  await coach('aether','[data-a="pips0"]','Aether','Aether pays for your cards. You gain 1 at the start of every turn, so 1 on your first, plus 1 for each of your seals that breaks. Spent aether comes back every turn, so you can play bigger cards as the duel goes on.','3 of 5');
   await coach('hand','[data-a="hand0"]','Your hand','The number in the circle at the top of a card is its cost in aether. Tap a card to read it, then press Play. Allies stay on the field and can attack from your next turn. Rites happen once and are gone.','4 of 5');
-  await coach('turn','[data-a="mid"]',first?'You go first':'The rival goes first',first?'Going first, you draw no card and nobody attacks yet. You have 3 aether: play a card that costs 3 or less if you have one, then press End turn.':'Watch the rival’s first turn: no attacks yet. Then it is yours: you draw a card and have 3 aether to spend.','5 of 5');
+  await coach('turn','[data-a="mid"]',first?'You go first':'The rival goes first',first?'Going first, you draw no card and nobody attacks yet. You have 1 aether: play a card that costs 1 if you have one, then press End turn.':'Watch the rival’s first turn: no attacks yet. Then it is yours: you draw a card and have 1 aether to spend.','5 of 5');
 }
 
 /* ===================== decks: build your own clan ===================== */
