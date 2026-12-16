@@ -2333,7 +2333,7 @@ function render(){
   });
   board.innerHTML=h+'</div>';
   const hand=board.querySelector('.hand'),cs=hand.querySelectorAll('.card');
-  if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,cw=cs[0].offsetWidth,gap=Math.min(5,(W-cs.length*cw)/(cs.length-1));cs.forEach((c,i)=>{if(i)c.style.marginLeft=gap+'px';});}
+  if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,n=cs.length,cw=cs[0].offsetWidth,g=Math.max(3,Math.min(5,(W-n*cw)/(n-1)));if(n*cw+(n-1)*g>W){const w=Math.floor((W-(n-1)*g)/n);cs.forEach(c=>c.style.setProperty('--w',w+'px'));}cs.forEach((c,i)=>{if(i)c.style.marginLeft=g+'px';});}
   board.classList.toggle('fight',!!G.battle);
   flow(prev);
   if(NET)netClockDraw();
