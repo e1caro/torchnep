@@ -1096,3 +1096,17 @@ for _k, _add in {"ch_lazar": "He raises a heavy pewter goblet, not a glass; unde
     _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
     if _k in ALT_LOOK:
         ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
+
+_v = list(BRIEFS["ch_marga"])
+_v[0] = "a big heavy woman of about sixty with short grey hair and a square calm face, leaning her back and both flat palms against a huge closed double gate of oak beams to hold it shut, the two gate leaves shut tight with no gap, her feet braced on the flagstones"
+_v[1] = "A thick grey wool cloak with a stone clasp and a plain hem, a medieval wool gown under it, a ring of three big black iron keys with round bows at her belt, worn flat leather boots"
+_v[2] = "inside a mountain gatehouse of huge stones, splintered arrow shafts and broken arrowheads on the flagstones"
+BRIEFS["ch_marga"] = tuple(_v)
+for _k, _add in {"ch_lazar": "The guests are pale translucent ghosts in medieval hooded robes seated on wooden benches; on the table only pewter goblets, bread and candles; he wears tall soft leather boots on both feet and a black wool tunic with a high round neck.", "ch_rowan": "His belt carries only two closed leather pouches and a small iron sickle; no bottles, tubes or tools."}.items():
+    _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
+    if _k in ALT_LOOK:
+        ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
+
+_v = list(BRIEFS["ch_ashka"]); _v[2] = _v[2] + "; the stalls are lit only by candles in clay dishes, bundles of dried herbs hang from the awnings"; BRIEFS["ch_ashka"] = tuple(_v)
+
+_v = list(BRIEFS["ch_ravik"]); _v[1] = _v[1] + " The shirt sleeves are plain undyed linen with no marks, stitching patterns or symbols."; BRIEFS["ch_ravik"] = tuple(_v)
