@@ -18,6 +18,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon
+from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWebEngineCore import (QWebEnginePage, QWebEnginePermission, QWebEngineProfile, QWebEngineScript,
                                      QWebEngineSettings)
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -156,6 +157,7 @@ class Window(QMainWindow):
         self.url = url
         self.before_full = False
         self.profile = QWebEngineProfile("Sealfall", self)
+        self.profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.ForcePersistentCookies)
         self.profile.setHttpUserAgent(self.profile.httpUserAgent() + " SealfallPC/1")
         self.view = QWebEngineView(self)
         self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
@@ -198,6 +200,20 @@ class Window(QMainWindow):
 
     def tell_state(self):
         self.view.page().runJavaScript(f"window.__appwinState && window.__appwinState({str(self.isMaximized()).lower()})")
+
+    def shutdown(self):
+        page = self.view.page()
+        self.view.setPage(None)
+        page.deleteLater()
+        QApplication.processEvents()
+        self.profile.deleteLater()
+        QApplication.processEvents()
+
+    def wake(self):
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
 
     def changeEvent(self, e):
         if e.type() == QEvent.Type.WindowStateChange:
@@ -295,10 +311,28 @@ def bare_bar(hwnd, theme="dark"):
     keep_shadow(hwnd)
 
 
+def first_copy(key):
+    probe = QLocalSocket()
+    probe.connectToServer(key)
+    if probe.waitForConnected(400):
+        probe.write(b"show")
+        probe.flush()
+        probe.waitForBytesWritten(400)
+        probe.disconnectFromServer()
+        return None
+    QLocalServer.removeServer(key)
+    server = QLocalServer()
+    server.listen(key)
+    return server
+
+
 def run(url):
     own_taskbar_button()
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName(NAME)
+    server = first_copy(f"{APP_ID}.{Path.home().name}")
+    if server is None:
+        return 0
     app.setWindowIcon(QIcon(str(ICON)))
     w = Window(url)
     room = app.primaryScreen().availableGeometry()
@@ -307,7 +341,11 @@ def run(url):
     w.move(room.x() + (room.width() - w.width()) // 2, room.y() + (room.height() - w.height()) // 2)
     w.show()
     bare_bar(int(w.winId()), "dark")
-    return app.exec()
+    server.newConnection.connect(lambda: (server.nextPendingConnection(), w.wake()))
+    code = app.exec()
+    w.shutdown()
+    server.close()
+    return code
 
 
 def main(argv=None):
