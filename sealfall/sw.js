@@ -1,6 +1,6 @@
 /* Sealfall offline cache for the web app (not used inside the Android app).
    Pages: network first, saved copy when offline. Pictures, fonts and the rest: saved copy first, refreshed in the background. */
-const CACHE='sealfall-v28';
+const CACHE='sealfall-v29';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==CACHE&&k.startsWith('sealfall-'))await caches.delete(k);
