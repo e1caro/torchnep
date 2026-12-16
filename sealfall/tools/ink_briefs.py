@@ -1091,3 +1091,8 @@ for _k, _add in {"ch_ashka": "Her light is a small open clay oil lamp with one f
     _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
     if _k in ALT_LOOK:
         ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
+
+for _k, _add in {"ch_lazar": "He raises a heavy pewter goblet, not a glass; under the cloak a black wool tunic with no collar and no buttons; soft leather boots; he stands at the head of one single long table.", "ch_rowan": "Barefoot, both feet bare; plain leather pouches on his belt, no bottles.", "ch_zeph": "The brush has a plain wooden handle with one black tuft of bristles only at its top end; both feet in the same soft leather boots.", "ch_marga": "A plain cloak hem with no patterns; arrows on the ground snapped in half; heavy iron keys hang from the ring; worn flat leather boots; a huge double gate of oak beams."}.items():
+    _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
+    if _k in ALT_LOOK:
+        ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
