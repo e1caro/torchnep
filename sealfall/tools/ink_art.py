@@ -288,7 +288,8 @@ def install(a):
                 pix = np.asarray(img).astype(float)
                 h = pix.shape[0]
                 paper = np.median(pix[int(h * .7):].reshape(-1, 3), 0)
-                t = np.clip((np.arange(h) / h - .42) / .1, 0, 1)[:, None, None]
+                t = np.clip((np.arange(h) / h - .7) / .28, 0, 1)[:, None, None]
+                t = t * t * (3 - 2 * t)
                 img = Image.fromarray((pix * (1 - t) + paper * t).astype("uint8"))
             if name.startswith("table"):
                 w, h = img.size

@@ -215,7 +215,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .backbtn{left:3.5cqw}
 .tbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .tbg .sky{position:absolute;left:-4%;top:-1%;width:108%;aspect-ratio:720/1280;background:url(ui/title.jpg) center top/cover no-repeat;animation:sky 44s ease-in-out infinite alternate;will-change:transform}
-.tbg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(239,228,203,0) 0,rgba(239,228,203,.25) 26%,var(--bg) 50%)}
+.tbg::after{content:'';position:absolute;inset:0;background:radial-gradient(34cqw 46cqh at 50% 60%,rgba(239,228,203,.62),rgba(239,228,203,0)),linear-gradient(rgba(239,228,203,0) 0,rgba(239,228,203,.04) 24%,rgba(239,228,203,.16) 40%,rgba(239,228,203,.36) 54%,rgba(239,228,203,.6) 67%,rgba(239,228,203,.84) 79%,var(--bg) 90%)}
 .tbg i{position:absolute;left:calc(var(--x)*1%);top:44cqh;width:calc(var(--s)*1cqw);aspect-ratio:.78;border-radius:46% 46% 32% 32%/58% 58% 34% 34%;background:radial-gradient(ellipse at 50% 72%,#ffe2ad 0,#f39a55 52%,#cf5d31 100%);opacity:0;animation:lantern var(--d) linear var(--dl) infinite;will-change:transform,opacity}
 .tbg i:nth-of-type(1){--x:14;--s:3.6;--d:34s;--dl:-3s;--sx:5}.tbg i:nth-of-type(2){--x:33;--s:2.4;--d:41s;--dl:-19s;--sx:-4}.tbg i:nth-of-type(3){--x:52;--s:3;--d:30s;--dl:-11s;--sx:6}
 .tbg i:nth-of-type(4){--x:68;--s:2.2;--d:46s;--dl:-30s;--sx:-6}.tbg i:nth-of-type(5){--x:83;--s:3.3;--d:37s;--dl:-24s;--sx:-3}.tbg i:nth-of-type(6){--x:91;--s:2;--d:52s;--dl:-8s;--sx:-7}
