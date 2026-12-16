@@ -186,6 +186,11 @@ ally in hand costs exactly what it would have next turn. Bael, Rootwall went fro
 duels: clans 47.8 % to 54.0 % (error 0.7), Verdant 50.0 %, worst pairing Verdant over Stone Hold 61.6 to 38.4. Two floating
 aether would give Verdant 56.6 %, one plus the old +1 power 62.1 %.
 
+No card twins (16 Dec 2026): no card may cost more than another card with the same text and be no better in power,
+cover or keywords, in any clan (`tools/test_card_twins.py`). Fixed: Bael cover 1 to 3, Ursa Armored, Tani Blaze, Orla power
+4 to 5, Rune Forge draws 1, Second Spring works at 2 seals or fewer. 7,920 duels: clans 45.8 % to 52.0 % (before 46.2 % to
+54.6 %), Verdant 51.1 %, Stone Hold 52.0 %.
+
 The *Sound and motion* sheet (note button, or Menu in a duel) also has *Card animation*: off stops the drift, light, sparks
 and tilt of a card you read (`SND.cards`, class `nocm`); battle movement stays.
 
