@@ -1051,6 +1051,14 @@ html body :is(.chip,.seg button):nth-child(5n+2)::before,html body .btn:not(.gho
 html body :is(.chip,.seg button):nth-child(5n+3)::before,html body .btn:not(.ghost):nth-child(5n+3)::before,html body .btn:not(.ghost):nth-child(5n+3)::after{-webkit-mask-image:var(--s3);mask-image:var(--s3)}
 html body :is(.chip,.seg button):nth-child(5n+4)::before,html body .btn:not(.ghost):nth-child(5n+4)::before,html body .btn:not(.ghost):nth-child(5n+4)::after{-webkit-mask-image:var(--s4);mask-image:var(--s4)}
 html body :is(.chip,.seg button):nth-child(5n)::before,html body .btn:not(.ghost):nth-child(5n)::before,html body .btn:not(.ghost):nth-child(5n)::after{-webkit-mask-image:var(--s5);mask-image:var(--s5)}
+html body .chap::before{display:none}
+html body .chap{background:none;padding:1.4cqw 2.4cqw;margin-bottom:1.2cqw}
+html body .pick.on .card{box-shadow:0 1.2cqw 2.4cqw rgba(70,48,24,.35);transform:translateY(-1.4cqw)}
+html body .lbl.wax::before{inset:-.8cqw -2cqw;border:0;border-image:none;background:linear-gradient(170deg,#cf5236,#a3321d 60%,#8a2816);-webkit-mask:var(--s3) center/100% 100% no-repeat;mask:var(--s3) center/100% 100% no-repeat}
+html body .card{--fa:var(--fc)}
+html body .duo{left:calc(var(--u)*.3);top:calc(var(--u)*.3);right:auto;bottom:auto;width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);box-shadow:none;background:conic-gradient(from -90deg,var(--fa) 0 180deg,var(--fc) 180deg 360deg);-webkit-mask:radial-gradient(circle closest-side,transparent 0 80%,#000 83% 100%);mask:radial-gradient(circle closest-side,transparent 0 80%,#000 83% 100%);z-index:3}
+html body .card:not(.big){background:linear-gradient(#faf4e6,#faf4e6) center/90% 93% no-repeat}
+html body .acts2{border-image:url(ui/panel_frame.webp) 0 9% 9%/0 3.4cqw 3.4cqw stretch;background:linear-gradient(rgba(243,233,210,0),var(--panel) 3cqw) padding-box}
 </style>
 </head>
 <body>
