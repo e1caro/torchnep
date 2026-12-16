@@ -849,7 +849,7 @@ html.pcw .pip{width:3.1cqw;height:4cqw}
 @keyframes draw1{from{--a1:0deg}to{--a1:360deg}}
 @keyframes draw2{from{--a2:0deg}to{--a2:360deg}}
 @keyframes pop{0%{opacity:0;scale:.15;animation-timing-function:cubic-bezier(.2,.8,.4,1)}55%{opacity:1;scale:1.2;animation-timing-function:ease-in-out}80%{scale:.94;animation-timing-function:ease-in-out}100%{opacity:1;scale:1}}
-@keyframes orbit{0%{rotate:0deg;animation-timing-function:ease-in-out}25%{rotate:90deg;animation-timing-function:ease-in-out}50%{rotate:180deg;animation-timing-function:ease-in-out}75%{rotate:270deg;animation-timing-function:ease-in-out}100%{rotate:360deg}}
+@keyframes orbit{0%{rotate:0deg;animation-timing-function:ease-in-out}25%{rotate:-90deg;animation-timing-function:ease-in-out}50%{rotate:-180deg;animation-timing-function:ease-in-out}75%{rotate:-270deg;animation-timing-function:ease-in-out}100%{rotate:-360deg}}
 @keyframes bob{0%,100%{scale:1}50%{scale:1.035}}
 @keyframes twinkle{0%,100%{filter:brightness(1)}17%{filter:brightness(1.18)}29%{filter:brightness(.96)}46%{filter:brightness(1.24)}58%{filter:brightness(1.02)}71%{filter:brightness(1.14)}86%{filter:brightness(.98)}}
 .screen .markw .glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,216,130,.9) 0,rgba(247,186,92,.38) 32%,rgba(247,186,92,0) 68%);opacity:.34;animation:glow 4.6s ease-out var(--in,0s) 1 backwards,flicker 5.3s ease-in-out calc(var(--in,0s) + 4.6s) infinite}
