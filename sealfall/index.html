@@ -1059,6 +1059,7 @@ html body .card{--fa:var(--fc)}
 html body .duo{left:calc(var(--u)*.3);top:calc(var(--u)*.3);right:auto;bottom:auto;width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);box-shadow:none;background:conic-gradient(from -90deg,var(--fa) 0 180deg,var(--fc) 180deg 360deg);-webkit-mask:radial-gradient(circle closest-side,transparent 0 80%,#000 83% 100%);mask:radial-gradient(circle closest-side,transparent 0 80%,#000 83% 100%);z-index:3}
 html body .card:not(.big){background:linear-gradient(#faf4e6,#faf4e6) center/90% 93% no-repeat}
 html body .acts2{border-image:url(ui/panel_frame.webp) 0 9% 9%/0 3.4cqw 3.4cqw stretch;background:linear-gradient(rgba(243,233,210,0),var(--panel) 3cqw) padding-box}
+html body .card{isolation:isolate}
 </style>
 </head>
 <body>
@@ -2333,7 +2334,7 @@ function render(){
   });
   board.innerHTML=h+'</div>';
   const hand=board.querySelector('.hand'),cs=hand.querySelectorAll('.card');
-  if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,n=cs.length,cw=cs[0].offsetWidth,g=Math.max(3,Math.min(5,(W-n*cw)/(n-1)));if(n*cw+(n-1)*g>W){const w=Math.floor((W-(n-1)*g)/n);cs.forEach(c=>c.style.setProperty('--w',w+'px'));}cs.forEach((c,i)=>{if(i)c.style.marginLeft=g+'px';});}
+  if(cs.length>1){const W=hand.clientWidth-parseFloat(getComputedStyle(hand).paddingLeft)*2,cw=cs[0].offsetWidth,gap=Math.min(5,(W-cs.length*cw)/(cs.length-1));cs.forEach((c,i)=>{if(i)c.style.marginLeft=gap+'px';});}
   board.classList.toggle('fight',!!G.battle);
   flow(prev);
   if(NET)netClockDraw();
