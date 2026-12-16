@@ -1483,3 +1483,35 @@ _R4 = {
 }
 for _k, _v in _R4.items():
     BRIEFS[_k] = (_v,) + tuple(BRIEFS[_k][1:])
+
+_R5 = {
+    "c_volley": ("Small orange flames and thin grey smoke trails against the evening sky", "a wide evening sky over a low grassy hill with a wooden fort on top"),
+    "ch_marga": ("A thick grey wool cloak with a plain hem over a brown wool gown, sturdy soft leather shoes, a ring of three iron keys at her belt", "inside a mountain gatehouse of huge plain stones, swept flagstones, torchlight"),
+    "ch_rowan": ("A green-grey wool cloak with a hem of real leaves, a plain rope belt, bare feet", "a ruined abbey overgrown with trees, roots climbing between the paving stones"),
+    "d_terror": ("The shadow is made of wet black ink running down the wall; the old man has thin white hair and a lined face", "an old castle bedroom with plain stone walls, one candle, hard light from below"),
+    "d_thief": ("A black patched wool cloak with the hood blown back, thinning fair hair, soft leather shoes", "steep slate roofs and stone chimneys under a full moon"),
+    "d_weaver": ("A dark shawl, calm eyes, thin hands with long fingers", "a dim cottage room with plain plaster walls and a small shuttered window"),
+    "g_archer": ("Short dark hair, a hooded cloak of dark wool, a leather arm guard, soft leather boots", "a high rocky ridge above a green valley in morning light"),
+    "g_mite": ("Banded brown spines with bits of moss caught in them, a pointed wet nose, bright black eyes, small round ears", "deep forest floor with ferns and fallen leaves"),
+    "g_seed": ("A long green linen dress with rolled sleeves, a brown wool shawl, soil on her fingers, a calm proud smile", "a vegetable garden in morning light with a wattle fence"),
+    "r_bear": ("Very heavy shoulders with a hump, broad steep forehead, thick shaggy brown fur, long claws, small calm eyes", "snow in front of the cave and plain grey rock"),
+    "r_mend": ("Smooth grey stone, bright gold, steam", "an old vaulted forge with a glowing hearth in the shadow"),
+    "r_miner": ("A leather hood, a short wool tunic laced at the neck, a leather apron, thick gloves", "a dark narrow mine tunnel with rough wooden props and a torch on the wall"),
+    "r_mole": ("Velvet black fur with no ears showing, a pink naked snout, very broad pink digging paws with long claws, eyes hidden in the fur, a short stubby tail", "flying crumbs of earth and roots on a meadow at dawn"),
+    "s_chain": ("White branching lightning, flying slates from the pointed roof", "a bare ridge at night under heavy storm clouds"),
+    "s_gust": ("Hundreds of autumn leaves in the air, each one bent by the wind", "tall grass pressed flat and a wide grey sky"),
+    "s_hawk": ("Barred brown feathers, yellow hooked beak; the rider has curly brown hair, a leather jerkin and a flying wool cloak", "towering clouds at sunrise, small mountains below"),
+    "s_juno": ("A long blue wool cloak over a brown tunic, a plain leather belt, soft boots", "a stone tower top under a wide morning sky with birds flying up"),
+    "s_owl": ("Mottled feathers with every bar drawn, two ear tufts, huge round yellow eyes, thick pale feathers covering legs and toes down to black talons", "snow in the wind, dark peaks"),
+    "t_crab": ("Rough dark green and orange shell, two serrated pincers at the front, eight thin jointed legs", "wet sand at low tide with small shells"),
+    "t_fry": ("Slim silver-blue body like a herring, one big round eye, small closed mouth, fine scales", "blue waves with spray under it, open bright sky behind it"),
+    "t_seer": ("A heavy wet wool cloak spread around her on the stones, bare calm hands", "a dark sea cave with jagged rock walls, the pool perfectly still"),
+}
+for _k, (_d, _p) in _R5.items():
+    _t = list(BRIEFS[_k])
+    _t[1], _t[2] = _d, _p
+    BRIEFS[_k] = tuple(_t)
+_a = list(ALTS["c_bellows"])
+_a[0] = "a huge warty toad sunk deep in a heap of glowing coals up to its throat, only its broad head, blown-up throat and warty back above the coals, a long jet of fire from its wide mouth"
+ALTS["c_bellows"] = tuple(_a)
+BRIEFS["s_hawk"] = ("a giant hawk gliding seen from the side with both broad wings spread, a bearded man of about thirty-five sitting astride its back between the wings and leaning forward, both hands holding the feathers at the base of its neck",) + tuple(BRIEFS["s_hawk"][1:])

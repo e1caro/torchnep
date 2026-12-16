@@ -1110,6 +1110,7 @@ html.ovon #title,html.ovon #title *,html.ovon #title *::before,html.ovon #title 
 .card .sl b{font:700 calc(var(--u)*1.35)/1 var(--num);color:#f6e7c8;text-shadow:0 calc(var(--u)*-.04) 0 rgba(0,0,0,.45),0 calc(var(--u)*.05) 0 rgba(255,220,200,.25)}
 .card.big .sl{width:calc(var(--u)*1.45);height:calc(var(--u)*1.45);right:calc(var(--u)*.55);top:calc(var(--u)*.55)}
 .card.big .sl b{font-size:calc(var(--u)*.8)}
+.card,.card img,[data-lp],.bc{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 </style>
 </head>
 <body>
@@ -2317,7 +2318,7 @@ function cardHTML(cid,o={}){
   const c=CARDS[cid],cls=['card','f-'+c.faction,'t-'+c.type];
   const isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid);
   if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);if(isAlt)cls.push('isalt');
-  let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid,o.alt,o.big)}</div>`;
+  let h=`<div class="${cls.join(' ')}" data-cid="${cid}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid,o.alt,o.big)}</div>`;
   if(o.big)h+='<div class="live"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>';
   if(c.type==='champ')h+=`<div class="crown">${icon('crown')}<i class="duo f-${c.duo||c.faction}"></i></div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
@@ -3408,12 +3409,15 @@ function renderEditor(keep){
   sheetEl.innerHTML=h;showOv(sheetEl);const ds=sheetEl.querySelector('.dstat');sheetEl.querySelector('.edfind').style.top=`calc(${ds.offsetHeight}px - 4cqw - 1px)`;if(keep)sheetEl.firstElementChild.scrollTop=top;
 }
 {let lp=0,lpDone=false,x0=0,y0=0;
-  const LPS='[data-lp],.bc,[data-ref]',lpRef=b=>b.dataset.lp?'g:'+b.dataset.lp:b.classList.contains('bc')?'g:'+b.dataset.v:b.dataset.ref;
+  const LPS='[data-lp],.bc,[data-ref],.card[data-cid]',lpRef=b=>b.dataset.lp?'g:'+b.dataset.lp:b.classList.contains('bc')?'g:'+b.dataset.v:b.dataset.ref||(b.dataset.cid?'g:'+b.dataset.cid:'');
   addEventListener('pointerdown',e=>{const b=e.target.closest(LPS);if(!b)return;lpDone=false;x0=e.clientX;y0=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{const r=lpRef(b);if(!r)return;lpDone=true;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}sfx.tap();openInsp(r);},450);},true);
-  addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>14)clearTimeout(lp);},true);
-  for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>clearTimeout(lp),true);
+  const lpMove=(x,y)=>{if(Math.abs(x-x0)+Math.abs(y-y0)>14)clearTimeout(lp);};
+  addEventListener('pointermove',e=>lpMove(e.clientX,e.clientY),true);
+  addEventListener('touchmove',e=>{const t=e.touches[0];if(t)lpMove(t.clientX,t.clientY);},{capture:true,passive:true});
+  for(const t of ['pointerup','touchend'])addEventListener(t,()=>clearTimeout(lp),true);
+  addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest(LPS))e.preventDefault();},true);
   addEventListener('click',e=>{if(lpDone){lpDone=false;e.stopPropagation();e.preventDefault();}},true);
-  addEventListener('contextmenu',e=>{const b=e.target.closest(LPS);if(b){e.preventDefault();const r=lpRef(b);if(r)openInsp(r);}});}
+  addEventListener('contextmenu',e=>{const b=e.target.closest(LPS);if(b){e.preventDefault();if(lpDone)return;clearTimeout(lp);const r=lpRef(b);if(r)openInsp(r);}});}
 app.addEventListener('input',e=>{if(e.target.dataset.in==='dq'&&ED.deck){ED.q=e.target.value;const g=sheetEl.querySelector('.pool');if(g)g.innerHTML=edGrid();}});
 app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.deck.name=e.target.value;});
 
