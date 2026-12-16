@@ -1086,3 +1086,8 @@ UI["stroke_b"] = ((1344, 384), "One single thick fat horizontal stroke of black 
 UI["stroke_c"] = ((1344, 384), "One single thick fat horizontal stroke of black ink made with a wide brush, filling the middle third of the picture from top to bottom, even width all along, a rounded soft start on the left, the right end splitting into three dry ragged fingers; " + _STROKE)
 
 _v = list(BRIEFS["ch_ravik"]); _v[1] = _v[1] + " A plain long-sleeved linen shirt under the quilted vest, sleeves down to the wrists, leather bracers over the sleeves."; BRIEFS["ch_ravik"] = tuple(_v)
+
+for _k, _add in {"ch_ashka": "Her light is a small open clay oil lamp with one flame, no glass lantern; no sparks or stars anywhere.", "ch_vael": "Bottles of plain green and brown glass with cork stoppers and nothing stuck on them; his face clean, no cuts or wounds.", "s_kite": "Seen from the side; the kite string is one single thin line from the kite to her raised fist and ends there; no loose ribbons in the sky.", "c_sprite": "Both hands fully seen, open, each with four fingers and a thumb."}.items():
+    _v = list(BRIEFS[_k]); _v[1] = _v[1] + " " + _add; BRIEFS[_k] = tuple(_v)
+    if _k in ALT_LOOK:
+        ALT_LOOK[_k] = ALT_LOOK[_k] + " " + _add
