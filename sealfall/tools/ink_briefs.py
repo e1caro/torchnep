@@ -1449,3 +1449,37 @@ for _a, _b in [(", gardening tools and ink bottles on his belt", ""), (" plain l
     BRIEFS["ch_rowan"] = _deep(BRIEFS["ch_rowan"], _a, _b)
 ALTS["c_bellows"] = ("a huge warty toad half sunk in a heap of glowing coals so that only its head, blown-up throat and warty back show above them, a long jet of fire from its mouth; all its legs are buried in the coals", ALTS["c_bellows"][1], ALTS["c_bellows"][2])
 ALTS["ch_zeph"] = (ALTS["ch_zeph"][0] + "; a clean smooth unmarked face", ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
+
+_R4 = {
+    "c_volley": "a rain of small burning streaks falling from a dusk sky onto a distant wooden palisade on a hill, seen from behind an empty stone battlement",
+    "ch_hollin": "a broad young man of about thirty with pale skin, short sandy hair and a broken nose, in a sleeveless brown wool tunic and leather boots, carrying a big flat grey stone hugged against his chest with both forearms under it, beside a half-built dry stone wall",
+    "ch_marga": "a big heavy woman of about sixty with short grey hair and a square calm face, in a long wool dress and a leather apron, leaning her back against a huge closed oak double gate to hold it shut, her feet braced on the flagstones and her open hands flat on the planks beside her hips",
+    "ch_rowan": "a lean man of about thirty-five with brown skin, long dark hair tied back and a short beard, in a green wool tunic, walking and pushing a plain wooden staff into the soil beside his foot with one fist, his other hand open at his side",
+    "ch_vesper": "a tall gaunt woman of about fifty with a lined pale face, deep-set eyes and long black hair streaked with white, in a black wool robe with wide sleeves, seated on a plain stone throne in a dark hall, her hands folded in her lap inside the sleeves",
+    "d_ferry": "a tall thin hooded man of about fifty in a long dark wool robe, standing at the back of a flat wooden boat and pushing it through black still water with a long plain wooden pole held in both fists",
+    "d_terror": "an old man in a plain long-sleeved linen nightgown sitting up in a wooden bed and gripping the blanket with both hands, staring at the huge shadow of a clawed beast with many pale eyes that fills the wall behind him, one candle on a stool",
+    "d_thief": "a thin man of about forty-five with a gaunt lined face and grey stubble, in a dark wool tunic and a short hooded cape, running over a roof ridge at night and looking back over his shoulder, a small cloth sack clutched to his chest in one fist, his other arm swinging back",
+    "d_weaver": "a woman of about sixty with grey hair pulled back, in a dark wool dress, sitting at a wooden loom with both hands resting flat on the half-woven cloth, the silver threads of the warp shining softly, a window with a purple dusk sky behind her",
+    "g_archer": "a lean weathered woman ranger of about thirty-five in a green hooded wool cloak and a leather jerkin, standing on a rocky ridge and looking out over a valley, an unstrung longbow held upright at her side in one fist, a leather quiver on her back",
+    "g_bear": "a very large brown bear walking heavily towards us through the rain in a pine forest, head low, its lips closed over its teeth",
+    "g_guard": "a tall broad man of about forty with a brown beard and a quiet face, standing firm behind a round wooden shield held up on his left arm, his right hand holding a short wooden club at his side",
+    "g_mite": "a small European hedgehog standing on all four short legs on a mossy log, nose lifted to sniff the air, its round body covered in brown spines from head to rump",
+    "g_seed": "a young woman with freckles and a long loose braid, in a linen dress and a wool shawl, seen from the waist up, holding one cupped open hand out towards us with a small green shoot growing from a seed on her palm, her other hand holding the edge of her shawl",
+    "g_surge": "a burst of leaves, roots and flowers pouring up out of a split tree stump in a forest clearing, the roots lifting the soil around it",
+    "r_bear": "a huge cave bear stepping out of a dark cave mouth onto snow, head raised, its lips closed, plain grey rock around the entrance",
+    "r_beetle": "a big glossy black dor beetle walking over a flat stone, seen from the side at a low angle, its broad smooth domed back shining like a polished shield, a small head with two short clubbed antennae, six jointed legs",
+    "r_mend": "a blacksmith in a leather apron, seen from the chest down, pouring molten gold from a small iron ladle held in both gloved hands into the crack of a round stone disc standing on an anvil",
+    "r_miner": "a short sturdy man with a dark beard and a leather hood walking out of a mine tunnel, carrying a wooden basket of rough crystals on his back by two shoulder straps, both fists gripping the straps",
+    "r_mole": "a small black velvety mole pushing up out of a molehill, its broad pink front paws with thick claws resting on the soil, tiny eyes and a pointed pink nose",
+    "s_chain": "a single jagged bolt of lightning striking the top of the tallest of three old stone towers on a cliff, under a dark storm sky",
+    "s_gust": "a strong gust of wind bending the grass and the trees on a hill and sweeping hundreds of autumn leaves up into a grey sky",
+    "s_hawk": "a giant hawk gliding with both broad wings spread wide, a bearded man of about thirty-five in a leather jerkin lying low along its back with both hands buried in the feathers of its neck",
+    "s_juno": "a tall woman of about forty-five with a grey streak in her black hair, standing on a tower top and blowing a long curved cow horn held in both hands, her wool cloak blowing",
+    "s_owl": "a great horned owl standing on a mountain rock with its wings spread wide and its head low; thick fluffy pale feathers cover its legs and toes down to the black talons",
+    "t_crab": "a large green shore crab on wet sand seen from directly above, its wide flat shell in the middle, two big claws held forward and four thin jointed walking legs on each side",
+    "t_fry": "a single flying fish gliding low over a wave seen exactly from the side, its two long clear pectoral fins spread like dragonfly wings just behind the gills, a deeply forked tail",
+    "t_rip": "a small empty wooden rowing boat being pulled sideways into a whirlpool, seen from above, its two oars lying inside the boat",
+    "t_seer": "an old woman with white hair under a dark hood, eyes closed, kneeling beside a still dark pool in a cave and holding one open hand flat above the water",
+}
+for _k, _v in _R4.items():
+    BRIEFS[_k] = (_v,) + tuple(BRIEFS[_k][1:])
