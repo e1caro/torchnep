@@ -22,7 +22,7 @@ KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
-from ink_briefs import _PERSON, RITES, ALTS, BRIEFS, RING, SHORT, UI
+from ink_briefs import _PERSON, RITES, ALTS, ALT_FX, ALT_LOOK, ALT_WHO, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
 CLAN = {"c": "cinder", "g": "grove", "t": "tide", "d": "dusk", "s": "storm", "r": "stone"}
@@ -34,13 +34,15 @@ NORMAL = ("Realistic black ink drawing with pen and brush on warm cream paper, l
 CALM = ('A calm face with the mouth closed, both eyes looking at the same point. Each hand does one job with the fingers together and the thumb opposite. Exactly two arms, one at each shoulder on opposite sides of the body, and two legs, one at each hip')
 PAINT_N = ("Painted fantasy card illustration in oils by a skilled human illustrator: visible brushwork, soft painterly edges, a limited palette led by {} with one warm key light and cool shadows, "
            "atmospheric depth, the figure seen three-quarter at medium distance standing in a real place that tells its story, the main subject in the upper two thirds of the picture")
-PAINT_F = ("Painted fantasy card illustration in oils by a skilled human illustrator: visible brushwork, soft painterly edges, rich colour with one strong key light, atmospheric depth, "
-           "a dynamic but believable moment with real weight, the figure in a real place, painted right up to every edge of the picture")
+PAINT_F = ("Painted fantasy card illustration in oils by a skilled human illustrator: visible brushwork, soft painterly edges, true adult proportions and real faces, "
+           "a striking action moment caught at its peak with real weight: a strong diagonal through the body, seen from a dramatic low or high camera, cloth, hair, dust and drops flying; "
+           "one big striking magic effect drawn as a bold shape across the picture, as named; rich bold colour built on two strong colours that fight each other, one warm and one cool, "
+           "the warm one in the key light and the cool one in the shadows and the sky, deep darks between them, painted right up to every edge of the picture; no rainbow, no neon glow")
 LOOK = "ink"
 COMPOSE = ('Seen three-quarter or in profile, looking at something in the scene, not at the viewer; no magic circle and no halo')
 BODY = ('Adults have adult proportions with a small head. Animals have their true legs and toes and one tapering tail. Only the objects named appear. The subject is whole, easy to recognise at a glance and the clear centre of the picture')
 FULL = ("Ink drawing with pen and brush like the best fantasy card art, then painted in rich full colour with inks and gouache by a skilled human illustrator, right up to every edge of the picture without any border or empty paper: "
-        "solid black shadows, varied line weight, true adult proportions and real faces drawn from life; a striking action pose caught at its peak like the best modern card art: a strong diagonal through the body, a twisted torso, the weight thrown, seen from a dramatic low or high camera with foreshortening, cropped tight so the action bursts past the edges of the picture, cloth, hair, dust and drops flying with the action; every person has exactly two arms, one at the left shoulder and one at the right shoulder on opposite sides of the body, and two legs, one at each hip, never a third hand, and every animal has its true number of legs; a limited palette of two or three colours with earth tones, strong colour only where the one key light falls, deep cool shadows; no rainbow, no neon, no purple and teal sky, no fireworks")
+        "solid black shadows, varied line weight, true adult proportions and real faces drawn from life; a striking action pose caught at its peak like the best modern card art: a strong diagonal through the body, a twisted torso, the weight thrown, seen from a dramatic low or high camera with foreshortening, cropped tight so the action bursts past the edges of the picture, cloth, hair, dust and drops flying with the action; every person has exactly two arms, one at the left shoulder and one at the right shoulder on opposite sides of the body, and two legs, one at each hip, never a third hand, and every animal has its true number of legs; rich bold colour built on two strong colours that fight each other, one warm and one cool, as named for the place, the warm one in the key light and the cool one in the shadows and the sky, with deep darks between them; no rainbow, no neon glow, no fireworks")
 
 
 def clan(cid):
@@ -55,7 +57,7 @@ def jobs(only, kind):
             out.append((cid, cid, who, look, place, opt, (PAINT_N if LOOK == "paint" else NORMAL).format(WASH[clan(cid)])))
         if kind in ("alt", "both") and cid in ALTS and (not want or cid in want or cid + "_alt" in want):
             act, there, o = ALTS[cid]
-            out.append((cid + "_alt", cid, f"{SHORT.get(cid, who)}, {act}", look, there, o, PAINT_F if LOOK == "paint" else FULL))
+            out.append((cid + "_alt", cid, f"{ALT_WHO.get(cid, SHORT.get(cid, who))}, {act}" + (f"; the effect: {ALT_FX[cid]}" if cid in ALT_FX else ""), ALT_LOOK.get(cid, look), there, o, PAINT_F if LOOK == "paint" else FULL))
     return out
 
 
@@ -72,7 +74,7 @@ def words(job, clay, pics):
         n = 2 if clay else 1
         t.append(f"Image {n} shows the real animal" if len(pics) == 1 else f"Images {n} and {n + 1} show the real animal")
         t[-1] += ": take the true shape of the head, feet, fur, feathers and skin from there, but not its pose, background or photo look."
-    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", *([COMPOSE + "."] if who_p and not clay else []), *([CALM + "."] if who_p else []), BODY + ".", *(["A spell picture: no person and no face, only the magic and the things named; a hand only where named."] if job[1] in RITES else []), "Every object is whole, built like the real thing and held firmly or standing on something.", "No text, no letters, no signature, no frame, no magic circle, no ring and no halo behind anything."]
+    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", *([COMPOSE + "."] if who_p and not clay else []), *([CALM + "."] if who_p else []), BODY + ".", *(["A spell picture: no person and no face, only the magic and the things named; a hand only where named."] if job[1] in RITES else []), "Every object is whole, built like the real thing and held firmly or standing on something.", ("No text, no letters, no signature, no frame, no magic circle drawn as a diagram with marks or runes, and no halo behind a head; the one effect named is drawn big and bold." if name.endswith("_alt") else "No text, no letters, no signature, no frame, no magic circle, no ring and no halo behind anything.")]
     return " ".join(t).replace("{R}", "a faint trace of light in the air")
 
 
@@ -85,6 +87,15 @@ def model(home, opt):
         return Image.open(home / "clay.png").convert("RGB")
     pose = opt.get("pose", "stand")
     fig = anatomy.build(opt["body"], pose, opt.get("change"), opt.get("tweak"))
+    if opt.get("rider"):
+        import numpy as np
+        x, y, k = opt["rider"]
+        man = anatomy.build("human", "guard")
+        lo = min(c[1] for c, *_ in man.balls)
+        def at(q):
+            return (np.asarray(q) - np.array([0, lo, 0])) * k + np.array([x, y, 0])
+        fig.cones += [(at(a), at(b), ra * k, rb * k, *r) for a, b, ra, rb, *r in man.cones]
+        fig.balls += [(at(c), np.asarray(r) * k, *rest) for c, r, *rest in man.balls]
     p = pose if isinstance(pose, dict) else anatomy.POSES[pose]
     got = anatomy.render(fig, (SIZE[0] // 2, SIZE[1] // 2), az=opt.get("az", 45), el=opt.get("el", -6), zoom=opt.get("zoom", 1.0), fov=opt.get("fov", 45), roll=opt.get("roll", 0),
                          shift=tuple(opt.get("shift", (0, .06))), light=tuple(opt.get("light", (-50, 48))), ground=p.get("legs") not in ("tuck", "strike"))
