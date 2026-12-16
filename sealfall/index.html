@@ -1243,7 +1243,7 @@ def('s_bolt','storm','rite','Lightning Bolt','',2,0,0,{main:{k:'defeat',max:4},t
 def('s_updraft','storm','rite','Updraft','',1,0,0,{main:{k:'buff',n:3,until:'turn',who:'any'},tx:[['Main','One of your allies or your Sealbearer gets +3 power this turn.']]});
 def('s_squall','storm','rite','Squall','',3,0,0,{main:{k:'spend',n:2,max:5},tx:[['Main','Spend up to 2 rival allies that cost 5 or less.']]});
 // Stone Hold
-def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 5 or more cost 1 less.'],['Awakened','Your Sealbearer has +1 power.']]});
+def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 6 or more cost 1 less.'],['Awakened','Your Sealbearer has +1 power.']]});
 def('r_pebble','stone','ally','Nub','Pebble Sprite',0,1,1,{kw:['ambush','armor'],amb:{k:'shield'},tx:[['On Ambush','If the attack hits your Sealbearer, this ally falls instead. No seal breaks.']]});
 def('r_mole','stone','ally','Dig','Tunnel Mole',1,3,1,{onPlay:{k:'draw',n:0,kin:'beast',more:1},tx:[['On Play','If you have another Beast, draw 1 card.']]});
 def('r_shield','stone','ally','Hilda','Shieldmaiden',2,3,1,{kw:['guard'],lord:{t:'folk',n:1,rival:1},tx:[['Shield Wall','Your other Folk have +1 power during the rival turn.']]});
@@ -1284,24 +1284,24 @@ def('r_tor','stone','ally','Tor','Landslide Keeper',4,6,1,{onSeal:2,tx:[['Landsl
 def('r_giant','stone','ally','Slate','the Sleeping Giant',4,9,0,{slow:true,tx:[['Asleep','Arrives tilted and does not ready on your next turn.']]});
 def('r_quake','stone','rite','Quake','',4,0,0,{main:{k:'spendall',max:4},tx:[['Main','Tilt every rival ally that costs 4 or less.']]});
 // the second Sealbearer of each clan; a goal is another way to win
-def('ch_ashka','cinder','champ','Ashka','Mother of Sparks',0,5,0,{about:'A swarm of sparks. Small allies strike the turn they land, and with few seals left everything gets cheaper.',tx:[['Passive','Your allies that cost 3 or less have Dash.'],['Awakened','Your allies cost 1 less, but never less than 1.']]});
-def('ch_rowan','grove','champ','Rowan','the Greenwarden',0,5,0,{about:'Plant early, stand together. The first ally of each turn arrives stronger, and late in the duel everyone can block.',tx:[['Passive','The first ally you play each turn gets +1 power for good.'],['Awakened','All your allies have Guardian.']]});
-def('ch_nereo','tide','champ','Nereo','Who Counts the Waves',0,5,0,{goal:{k:'wave',n:14,one:'wave',many:'waves',end:'The fourteenth wave takes the table.'},about:'Every Rite is one more wave. Hold the rival back until the fourteenth one arrives.',tx:[['Victory','Each Rite you play is 1 wave. At 14 waves you win the duel.'],['Awakened','Your first Rite each turn is 2 waves.']]});
-def('ch_lazar','dusk','champ','Lazar','the Last Guest',0,5,0,{goal:{k:'table',n:14,one:'guest',many:'guests',end:'The fourteenth guest sits down at the long table.'},about:'The fallen are his guests. Let your allies go, and win when the table is full.',tx:[['Victory','If your turn starts with 14 or more allies in your trash, you win the duel.'],['Passive','At the end of your turn, the top card of your deck goes to your trash. Awakened: the top 2 cards.']]});
+def('ch_ashka','cinder','champ','Ashka','Mother of Sparks',0,5,0,{about:'A swarm of sparks. Small allies strike the turn they land, and with few seals left everything gets cheaper.',tx:[['Passive','Your allies that cost 4 or less have Dash.'],['Awakened','Your allies cost 1 less, but never less than 1.']]});
+def('ch_rowan','grove','champ','Rowan','the Greenwarden',0,5,0,{about:'Plant early, stand together. The first ally of each turn arrives stronger, and late in the duel everyone can block.',tx:[['Passive','The first ally you play each turn, if it costs 5 or less, gets +1 power for good.'],['Awakened','All your allies have Guardian.']]});
+def('ch_nereo','tide','champ','Nereo','Who Counts the Waves',0,5,0,{goal:{k:'wave',n:12,one:'wave',many:'waves',end:'The twelfth wave takes the table.'},about:'Every Rite is one more wave, two a turn at most. Hold the rival back until the twelfth one arrives.',tx:[['Victory','Your first 2 Rites each turn are 1 wave each. At 12 waves you win the duel.'],['Awakened','Your first Rite each turn is 2 waves.']]});
+def('ch_lazar','dusk','champ','Lazar','the Last Guest',0,5,0,{goal:{k:'table',n:13,one:'guest',many:'guests',end:'The thirteenth guest sits down at the long table.'},about:'The fallen are his guests. Let your allies go, and win when the table is full.',tx:[['Victory','If your turn starts with 13 or more allies in your trash, you win the duel.'],['Passive','At the end of your turn, the top card of your deck goes to your trash. Awakened: the top 2 cards.']]});
 def('ch_ravik','storm','champ','Ravik','the Third Thunder',0,5,0,{about:'One more strike, always. The third attack of the turn puts him back on his feet.',tx:[['Passive','After your third attack each turn, your Sealbearer stands ready again.'],['Awakened','Your first ally to attack each turn stands ready again.']]});
-def('ch_kestra','cinder','champ','Kestra','the Ember Kite',0,6,0,{duo:'storm',about:'Cinder and Storm. The second blow of every turn lands hardest, and late in the duel the small ones strike at once.',tx:[['Two clans','Her deck takes cards of the Cinder Vanguard and the Storm Aerie. She carries 4 seals.'],['Passive','Your second attack each turn gets +3 power.'],['Awakened','Your allies that cost 3 or less have Dash.']]});
-def('ch_oren','storm','champ','Oren','the Rainwatcher',0,6,0,{duo:'tide',about:'Storm and Tide. Every first Rite of the turn brings a card, and late in the duel he fights himself.',tx:[['Two clans','His deck takes cards of the Storm Aerie and the Glass Tide. He carries 4 seals.'],['Passive','The first 2 Rites you play each turn draw 1 card each.'],['Awakened','On your turn, your Sealbearer has +2 power and your allies +1 power.']]});
-def('ch_liora','tide','champ','Liora','Keeper of Tidepools',0,5,0,{duo:'grove',about:'Tide and Verdant. Guardians hold the shore while she reads deep into the deck.',tx:[['Two clans','Her deck takes cards of the Glass Tide and the Verdant Circle. She carries 4 seals.'],['Passive','Your Guardians have +2 power.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
-def('ch_hollin','grove','champ','Hollin','the Wallbuilder',0,5,0,{duo:'stone',about:'Verdant and Stone. His allies stand firm when attacked, and late in the duel the aether grows.',tx:[['Two clans','His deck takes cards of the Verdant Circle and the Stone Hold. He carries 4 seals.'],['Passive','Your allies and your Sealbearer have +1 power during the rival turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
-def('ch_dagna','stone','champ','Dagna','Who Buries Kings',0,5,0,{duo:'dusk',about:'Stone and Umbral. A hard wall in front, and late in the duel the fallen climb back into her hand.',tx:[['Two clans','Her deck takes cards of the Stone Hold and the Umbral Court. She carries 4 seals.'],['Passive','Your allies that cost 3 or more have +1 power. Your Sealbearer has +1 power during the rival turn.'],['Awakened','At the start of your turn, return the highest-cost ally in your trash to your hand.']]});
-def('ch_teodor','dusk','champ','Teodor','Who Steals Embers',0,6,0,{duo:'cinder',about:'Umbral and Cinder. Cheap allies hit harder on his turn, and late in the duel every fall brings a card.',tx:[['Two clans','His deck takes cards of the Umbral Court and the Cinder Vanguard. He carries 4 seals.'],['Passive','Your allies that cost 4 or less have +1 power.'],['Awakened','The first time one of your allies is defeated each turn, draw 1 card.']]});
-def('ch_marga','stone','champ','Marga','Keeper of the Gate',0,5,0,{goal:{k:'wall',n:6,one:'stone',many:'stones',end:'The sixth stone closes the gate.'},about:'Let them come. Every turn in which an attack fails adds a stone to her gate.',tx:[['Victory','The first attack your side holds each turn is 1 stone. At 6 stones you win the duel.'],['Awakened','Your Sealbearer has +2 power on the rival’s turn.']]});
+def('ch_kestra','cinder','champ','Kestra','the Ember Kite',0,6,0,{duo:'storm',about:'Cinder and Storm. The second blow of every turn lands hardest, and late in the duel the small ones strike at once.',tx:[['Two clans','Her deck takes cards of the Cinder Vanguard and the Storm Aerie.'],['Passive','Your second attack each turn gets +2 power.'],['Awakened','Your allies that cost 3 or less have Dash.']]});
+def('ch_oren','storm','champ','Oren','the Rainwatcher',0,6,0,{duo:'tide',about:'Storm and Tide. Every first Rite of the turn brings a card, and late in the duel he fights himself.',tx:[['Two clans','His deck takes cards of the Storm Aerie and the Glass Tide.'],['Passive','The first 2 Rites you play each turn draw 1 card each. On your turn, your Sealbearer has +1 power.'],['Awakened','On your turn, your Sealbearer has +2 power and your allies +1 power.']]});
+def('ch_liora','tide','champ','Liora','Keeper of Tidepools',0,5,0,{duo:'grove',about:'Tide and Verdant. Guardians hold the shore while she reads deep into the deck.',tx:[['Two clans','Her deck takes cards of the Glass Tide and the Verdant Circle.'],['Passive','Your Guardians have +1 power during the rival turn.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
+def('ch_hollin','grove','champ','Hollin','the Wallbuilder',0,5,0,{duo:'stone',about:'Verdant and Stone. His allies stand firm when attacked, and late in the duel the aether grows.',tx:[['Two clans','His deck takes cards of the Verdant Circle and the Stone Hold.'],['Passive','Your allies have +1 power during the rival turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
+def('ch_dagna','stone','champ','Dagna','Who Buries Kings',0,6,0,{duo:'dusk',about:'Stone and Umbral. A hard wall in front, and late in the duel the fallen climb back into her hand.',tx:[['Two clans','Her deck takes cards of the Stone Hold and the Umbral Court.'],['Passive','Your allies that cost 4 or more have +1 power. Your Sealbearer has +1 power during the rival turn.'],['Awakened','At the start of your turn, return the highest-cost ally in your trash to your hand.']]});
+def('ch_teodor','dusk','champ','Teodor','Who Steals Embers',0,5,0,{duo:'cinder',about:'Umbral and Cinder. Cheap allies hit harder on his turn, and late in the duel every fall brings a card.',tx:[['Two clans','His deck takes cards of the Umbral Court and the Cinder Vanguard.'],['Passive','Your allies that cost 3 or less have +1 power.'],['Awakened','The first time one of your allies is defeated each turn, draw 1 card.']]});
+def('ch_marga','stone','champ','Marga','Keeper of the Gate',0,5,0,{goal:{k:'wall',n:7,one:'stone',many:'stones',end:'The seventh stone closes the gate.'},about:'Let them come. Every turn in which an attack fails adds a stone to her gate.',tx:[['Victory','The first attack your side holds each turn is 1 stone. At 7 stones you win the duel.'],['Awakened','Your Sealbearer has +2 power on the rival’s turn.']]});
 const DECKS={
-  cinder:[['c_imp',2],['c_pup',2],['c_fox',4],['c_tort',2],['c_sprite',1],['c_rat',3],['c_brand',2],['c_ram',3],['c_drake',2],['c_thrower',1],['c_colossus',2],['c_shimmer',2],['c_scorch',2],['c_drums',2]],
+  cinder:[['c_imp',4],['c_volley',1],['c_fox',3],['c_ram',3],['c_tort',4],['c_drake',3],['c_drums',1],['c_thrower',1],['c_phoenix',1],['c_shimmer',3],['c_colossus',1],['c_wildfire',2],['c_scorch',1],['c_pup',2]],
   grove:[['g_sprout',2],['g_mite',2],['g_guard',4],['g_seed',2],['g_archer',2],['g_boar',2],['g_warden',2],['g_stag',2],['g_ent',2],['g_elder',2],['g_titan',2],['g_bark',3],['g_tangle',2],['g_surge',1]],
   tide:[['t_fry',2],['t_minnow',2],['t_gull',1],['t_seer',3],['t_crab',3],['t_heron',2],['t_newt',3],['t_turtle',2],['t_eel',2],['t_ray',2],['t_levi',2],['t_veil',3],['t_rip',2],['t_insight',1]],
-  dusk:[['d_shade',3],['d_moth',2],['d_wisp',2],['d_thief',2],['d_guard',2],['d_mourner',3],['d_digger',2],['d_fencer',2],['d_bat',2],['d_banshee',1],['d_reaper',2],['d_shroud',3],['d_snuff',2],['d_requiem',1],['d_terror',1]],
-  storm:[['s_wren',2],['s_swift',3],['s_kite',3],['s_owl',2],['s_hawk',3],['s_ram',2],['s_chanter',2],['s_griffin',3],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',2],['s_bolt',2],['s_updraft',1],['s_squall',1]],
+  dusk:[['d_shade',3],['d_moth',3],['d_wisp',2],['d_thief',2],['d_guard',3],['d_fencer',3],['d_mourner',3],['d_digger',2],['d_shroud',3],['d_bat',2],['d_terror',2],['d_snuff',1],['d_reaper',1]],
+  storm:[['s_wren',4],['s_swift',4],['s_juno',1],['s_hawk',3],['s_kite',2],['s_chanter',4],['s_chain',1],['s_crane',2],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',1],['s_bolt',1],['s_updraft',1],['s_owl',1],['s_ram',1]],
   stone:[['r_pebble',3],['r_mole',3],['r_smith',2],['r_goat',2],['r_golem',2],['r_bear',2],['r_shield',2],['r_miner',1],['r_tor',1],['r_ogre',2],['r_wurm',1],['r_titan',2],['r_wall',3],['r_crush',1],['r_forge',2],['r_quake',1]]
 };
 const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a Sealbearer.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.']};
@@ -1309,8 +1309,8 @@ const SEALS=5, MAXAE=10, MAXFIELD=5;
 const TRIBE={folk:'Folk',beast:'Beast',wing:'Wing',deep:'Deep'};
 {const m={c_brand:'folk',c_dancer:'folk',c_rat:'folk',c_sprite:'folk',c_thrower:'folk',d_banshee:'folk',d_digger:'folk',d_fencer:'folk',d_ferry:'folk',d_guard:'folk',d_mourner:'folk',d_reaper:'folk',d_thief:'folk',d_weaver:'folk',g_archer:'folk',g_guard:'folk',g_seed:'folk',g_shepherd:'folk',r_miner:'folk',r_shield:'folk',r_smith:'folk',s_chanter:'folk',s_djinn:'folk',s_hawk:'folk',s_juno:'folk',s_kite:'folk',t_minnow:'folk',t_newt:'folk',t_seer:'folk',t_siren:'folk',c_bellows:'beast',c_colossus:'beast',c_fox:'beast',c_imp:'beast',c_pup:'beast',c_ram:'beast',c_tort:'beast',d_adder:'beast',g_bear:'beast',g_boar:'beast',g_ent:'beast',g_hedge:'beast',g_mite:'beast',g_sprout:'beast',g_stag:'beast',g_titan:'beast',g_warden:'beast',g_elder:'beast',r_bear:'beast',r_beetle:'beast',r_giant:'beast',r_goat:'beast',r_golem:'beast',r_mole:'beast',r_ogre:'beast',r_pebble:'beast',r_tor:'beast',r_titan:'beast',r_wurm:'beast',s_ram:'beast',c_drake:'wing',c_phoenix:'wing',d_bat:'wing',d_moth:'wing',d_shade:'wing',d_wisp:'wing',s_crane:'wing',s_flock:'wing',s_griffin:'wing',s_owl:'wing',s_roc:'wing',s_swift:'wing',s_wren:'wing',s_wyrm:'wing',t_gull:'wing',t_heron:'wing',t_crab:'deep',t_eel:'deep',t_fry:'deep',t_jelly:'deep',t_levi:'deep',t_octo:'deep',t_ray:'deep',t_turtle:'deep'};for(const c in m)if(CARDS[c])CARDS[c].tribe=m[c];}
 const kinOf=(p,t,u)=>p.field.filter(x=>x!==u&&card(x).tribe===t).length;
-const sealsOf=p=>SEALS-(CARDS[p.champ.cid].duo?1:0);
-const atkBonus=(p,u)=>(led(p,'ch_vael')&&!u.isChamp&&!p.flags.first?2:0)+(led(p,'ch_kestra')&&(p.flags.atk||0)===1?3:0);
+const sealsOf=p=>SEALS;
+const atkBonus=(p,u)=>(led(p,'ch_vael')&&!u.isChamp&&!p.flags.first?2:0)+(led(p,'ch_kestra')&&(p.flags.atk||0)===1?2:0);
 const ARMOR=1;
 const momentum=p=>p.flags.atk?(led(p,'ch_zeph')&&awake(p)?2:1):0;
 
@@ -1384,7 +1384,7 @@ function addGoal(p,n,uid){
   p.goal=(p.goal||0)+n;floatAt(uid||p.champ.uid,`${Math.min(g.n,p.goal)} of ${g.n} ${g.many}`,'brass');log(`${nm(p)==='You'?'You have':nm(p)+' has'} ${p.goal} of ${g.n} ${g.many}.`);
   if(p.goal>=g.n)win(p.id,g.end);
 }
-const wave=p=>{if(goalOf(p)&&goalOf(p).k==='wave'){addGoal(p,awake(p)&&p.waved!==G.n?2:1);p.waved=G.n;}};
+const wave=p=>{if(goalOf(p)&&goalOf(p).k==='wave'){if(p.waved!==G.n){p.waved=G.n;p.wn=0;}if(p.wn<2){p.wn++;addGoal(p,awake(p)&&p.wn===1?2:1);}}};
 function mkUnit(cid){return {uid:'u'+(G.uid++),cid,spent:false,imb:0,buffs:[],sick:true};}
 function pow(p,u){
   const c=card(u);let v=c.power;
@@ -1393,16 +1393,16 @@ function pow(p,u){
   if(mine)v+=u.imb;
   if(u.isChamp&&led(p,'ch_brokk')&&awake(p))v+=1;
   if(u.isChamp&&!mine&&led(p,'ch_marga')&&awake(p))v+=2;
-  if(u.isChamp&&mine&&led(p,'ch_oren')&&awake(p))v+=2;
-  if(u.isChamp&&!mine&&(led(p,'ch_dagna')||led(p,'ch_hollin')))v+=1;
+  if(u.isChamp&&mine&&led(p,'ch_oren'))v+=awake(p)?2:1;
+  if(u.isChamp&&!mine&&led(p,'ch_dagna'))v+=1;
   if(u.isChamp&&!mine)for(const x of p.field)if(!x.spent)v+=card(x).bulwark||0;
   if(!u.isChamp){
     if(led(p,'ch_vael')&&mine&&awake(p))v+=1;
-    if(led(p,'ch_liora')&&c.kw.includes('guard'))v+=2;
+    if(led(p,'ch_liora')&&!mine&&c.kw.includes('guard'))v+=1;
     if(led(p,'ch_hollin')&&!mine)v+=1;
     if(led(p,'ch_oren')&&mine&&awake(p))v+=1;
-    if(led(p,'ch_dagna')&&c.cost>=3)v+=1;
-    if(led(p,'ch_teodor')&&c.cost<=4)v+=1;
+    if(led(p,'ch_dagna')&&c.cost>=4)v+=1;
+    if(led(p,'ch_teodor')&&c.cost<=3)v+=1;
     
     if(mine&&c.kw.includes('volt'))v+=Math.min(3,p.flags.atk||0);
     if(!mine&&c.kw.includes('armor'))v+=ARMOR;
@@ -1413,7 +1413,7 @@ function pow(p,u){
   }
   return Math.max(0,v);
 }
-function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&led(p,'ch_seren')&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&led(p,'ch_brokk')&&c.cost>=5)n--;if(c.type==='ally'&&n>1&&led(p,'ch_ashka')&&awake(p))n--;return n;}
+function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&led(p,'ch_seren')&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&led(p,'ch_brokk')&&c.cost>=6)n--;if(c.type==='ally'&&n>1&&led(p,'ch_ashka')&&awake(p))n--;return n;}
 function drawN(p,n){let k=0;for(let i=0;i<n&&p.deck.length;i++){p.hand.push(p.deck.pop());k++;}return k;}
 function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u:p.champ};const u=p.field.find(x=>x.uid===uid);if(u)return{p,u};}return null;}
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
@@ -1778,7 +1778,6 @@ function playable(p,cid){
   const c=CARDS[cid];
   if(c.type==='rite'&&!c.main)return 'Counter rites are played while you defend.';
   if(costOf(p,cid)>p.ae.ready)return 'Not enough ready aether.';
-  if(c.type==='rite'&&!effUsable(p,c.main))return 'No valid target right now.';
   return '';
 }
 async function playCard(p,idx,ctx={}){
@@ -1791,7 +1790,7 @@ async function playCard(p,idx,ctx={}){
   pay(p,costOf(p,cid));p.hand.splice(idx,1);
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
-    const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=3&&led(p,'ch_ashka')||c.cost<=3&&led(p,'ch_kestra')&&awake(p));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;p.field.push(u);
+    const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=4&&led(p,'ch_ashka')||c.cost<=3&&led(p,'ch_kestra')&&awake(p));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id&&c.cost<=5){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;p.field.push(u);
     await showcase(p,cid,`${S(p,'play')}`);render();if(!FAST&&p.isAI)await sleep(380);
     if(c.onPlay)await resolve(p,c.onPlay,{...ctx,u});
   }else{
@@ -1816,7 +1815,7 @@ async function battle(ap,att,target){
   if(led(ap,'ch_zeph')&&ap.flags.atk===3&&drawN(ap,1))log(`${S(ap,'draw')} 1 card on the third attack.`);
   const B=G.battle={ap:ap.id,att,target,bonusAtt:mom,bonusDef:0};
   if(led(ap,'ch_vael')&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=2;}
-  if(led(ap,'ch_kestra')&&ap.flags.atk===2)B.bonusAtt+=3;
+  if(led(ap,'ch_kestra')&&ap.flags.atk===2)B.bonusAtt+=2;
   const c=card(att);
   if(c.onAttack)await resolve(ap,c.onAttack,{B});
   if(!target.isChamp&&!dp.field.includes(target)){G.battle=null;render();return;}
@@ -1909,6 +1908,7 @@ function playList(p){
       if(full&&c.cost<wc+w.swap)return;
       s=(c.cost-wc)*w.ally+w.allyB;if(c.onPlay&&effUsable(p,c.onPlay))s+=w.onPlay;if(c.slow)s-=w.slow;if(c.kw.includes('dash')&&G.n>1)s+=w.dash;
       if(goalOf(p)&&goalOf(p).k==='table')s+=.5;
+    }else if(c.main&&goalOf(p)&&goalOf(p).k==='wave'&&!effUsable(p,c.main)&&(p.waved!==G.n||p.wn<2)){s=1;
     }else if(c.main){
       const e=c.main;
       if(e.k==='defeat'||e.k==='bounce'){const t=effCands(p,e);if(!t.length)return;const m=Math.max(...t.map(u=>card(u).cost));if(e.k==='bounce'){if(m<3)return;s=m*w.bounce;}else s=m*w.kill+w.killB;}
@@ -2419,7 +2419,7 @@ function inspParts(ref){
   else if(ref[0]==='h'){
     const i=+ref.slice(2),cid=me&&me.hand[i];if(!cid)return null;
     h=cardHTML(cid,{big:true,cost:costOf(me,cid)});
-    if(myTurn){why=playable(me,cid);acts=`<button class="btn" data-act="play"${why?' disabled':''}>Play for ${costOf(me,cid)}</button>`+(!why&&CARDS[cid].type==='ally'&&me.field.length>=MAXFIELD?`<p class="swapnote">Your field is full: you will choose an ally to discard.</p>`:'');}
+    if(myTurn){why=playable(me,cid);acts=`<button class="btn" data-act="play"${why?' disabled':''}>Play for ${costOf(me,cid)}${!why&&CARDS[cid].type==='rite'&&!effUsable(me,CARDS[cid].main)?' · no target':''}</button>`+(!why&&CARDS[cid].type==='ally'&&me.field.length>=MAXFIELD?`<p class="swapnote">Your field is full: you will choose an ally to discard.</p>`:'');}
   }else{
     const f=G&&findUnit(ref.slice(2));if(!f)return null;
     const {p,u}=f,c=card(u),pw=pow(p,u);
@@ -2502,7 +2502,7 @@ function openRules(){
   openSheet(`<h2>How to play</h2><ul>
 <li><b>Goal.</b> Break the ${SEALS} seals guarding the rival Sealbearer, then hit the Sealbearer once more. A hit on a Sealbearer with no seals left wins the duel.</li>
 <li><b>Tribes.</b> Every ally belongs to a tribe: Folk, Beast, Wing or Deep, written under its picture. Some allies grow stronger, or draw cards, when other allies of their tribe are on your side.</li>
-<li><b>Sealbearers.</b> The leader of a clan, who carries its seals. Each clan has three, each with a starter deck: choose after tapping Duel. The third one leads two clans: its deck mixes both, and it carries 4 seals instead of 5. Three of them can also win another way: Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The ring on their card shows how far they are.</li>
+<li><b>Sealbearers.</b> The leader of a clan, who carries its seals. Each clan has three, each with a starter deck: choose after tapping Duel. The third one leads two clans: its deck mixes both. Three of them can also win another way: Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The ring on their card shows how far they are.</li>
 <li><b>The start.</b> Each player draws 5 cards and may redraw them once. Then ${SEALS} cards from each deck are set face down as seals. A coin flip decides who goes first.</li>
 <li><b>Your turn.</b> Your cards ready, you draw 1 and gain 1 aether (up to ${MAXAE}). You have 1 aether on your first turn. Whoever goes first skips the draw and cannot attack on that turn.</li>
 <li><b>Field.</b> You can have ${MAXFIELD} allies. With a full field you can still play an ally: choose one of yours to discard first. It goes to your trash and its effects do not happen.</li>
@@ -2964,13 +2964,13 @@ async function tourStart(){
 
 /* ===================== decks: build your own clan ===================== */
 Object.assign(DECKS,{
-  cinder3:[['c_imp',1],['s_wren',1],['c_pup',2],['c_shimmer',1],['s_swift',2],['s_gust',1],['s_updraft',1],['c_fox',2],['c_tort',1],['c_sprite',1],['c_scorch',1],['s_kite',2],['s_owl',1],['s_flock',1],['c_rat',1],['c_brand',1],['c_dancer',1],['s_hawk',1],['s_ram',1],['s_chanter',1],['s_crane',1],['c_ram',2],['c_bellows',1],['s_griffin',1],['c_drake',1]],
-  storm3:[['s_wren',1],['t_fry',1],['s_swift',2],['s_gust',1],['s_updraft',1],['t_minnow',1],['t_veil',2],['s_kite',2],['s_owl',1],['s_bolt',1],['s_flock',1],['t_seer',1],['t_crab',1],['t_rip',1],['t_insight',1],['s_hawk',1],['s_ram',1],['s_chanter',1],['s_crane',1],['t_heron',1],['t_newt',1],['t_octo',1],['s_griffin',1],['t_turtle',1],['t_eel',1],['s_roc',1],['t_ray',1]],
-  tide3:[['t_fry',1],['g_sprout',1],['t_minnow',1],['t_veil',2],['g_mite',1],['g_bark',1],['t_seer',2],['t_crab',2],['t_rip',1],['t_insight',1],['g_guard',2],['g_seed',1],['g_hedge',1],['t_heron',1],['t_newt',1],['t_octo',1],['g_archer',1],['g_boar',1],['t_turtle',1],['t_eel',1],['g_warden',1],['g_bear',1],['t_ray',1],['g_ent',1],['g_shepherd',1],['g_elder',1]],
-  grove3:[['g_sprout',1],['r_pebble',1],['g_mite',1],['g_bark',1],['r_mole',1],['r_wall',1],['r_forge',1],['g_guard',2],['g_seed',1],['g_hedge',1],['r_goat',1],['r_shield',1],['r_beetle',1],['g_archer',1],['g_boar',1],['r_smith',1],['r_golem',1],['r_crush',1],['g_warden',1],['g_stag',1],['g_bear',1],['r_bear',1],['r_tor',1],['g_ent',1],['g_shepherd',1],['r_ogre',1],['g_elder',1],['g_titan',1],['r_titan',1]],
-  stone3:[['r_pebble',2],['d_shade',1],['r_mole',1],['r_wall',1],['r_forge',1],['d_moth',1],['d_wisp',1],['d_shroud',1],['r_goat',1],['r_shield',2],['r_beetle',1],['d_thief',1],['d_guard',1],['d_snuff',1],['r_smith',1],['r_golem',1],['r_crush',1],['d_mourner',1],['d_digger',1],['d_weaver',1],['r_bear',1],['r_tor',1],['d_fencer',1],['r_ogre',1],['d_bat',1],['d_banshee',1],['r_titan',1],['d_reaper',1]],
-  dusk3:[['d_shade',3],['c_imp',1],['d_moth',1],['d_wisp',1],['c_pup',1],['c_shimmer',1],['d_thief',1],['d_guard',1],['d_snuff',1],['d_requiem',1],['c_fox',2],['c_tort',1],['c_sprite',1],['c_scorch',1],['d_mourner',1],['d_digger',1],['d_weaver',1],['c_rat',1],['c_brand',1],['c_dancer',1],['d_fencer',1],['c_ram',1],['c_bellows',1],['d_bat',1],['c_drake',1],['d_banshee',1],['d_reaper',1]],
-  cinder2:[['c_imp',3],['c_pup',4],['c_fox',4],['c_tort',2],['c_sprite',2],['c_dancer',3],['c_bellows',3],['c_ram',3],['c_drake',1],['c_phoenix',1],['c_scorch',2],['c_shimmer',2]],
+  cinder3:[['c_pup',3],['s_swift',4],['c_fox',4],['s_kite',3],['s_hawk',3],['c_sprite',2],['c_brand',2],['s_griffin',2],['c_ram',2],['c_drake',2],['c_scorch',1],['s_bolt',1],['c_shimmer',1]],
+  storm3:[['s_swift',4],['s_kite',3],['s_hawk',3],['s_griffin',2],['s_roc',2],['s_ram',2],['t_newt',3],['t_eel',2],['t_crab',2],['t_seer',1],['s_bolt',2],['t_rip',2],['s_updraft',2]],
+  tide3:[['g_sprout',2],['g_guard',4],['t_crab',4],['g_warden',3],['t_turtle',3],['g_ent',3],['g_titan',1],['t_seer',4],['t_veil',2],['t_rip',2],['g_bark',2]],
+  grove3:[['g_sprout',2],['r_pebble',1],['g_stag',1],['g_ent',1],['r_ogre',1],['g_guard',3],['r_shield',3],['r_goat',3],['r_golem',3],['g_seed',2],['r_smith',2],['g_boar',2],['r_bear',2],['g_warden',2],['r_tor',1],['g_mite',1]],
+  stone3:[['r_pebble',2],['d_shade',2],['d_moth',2],['r_smith',3],['r_golem',3],['d_mourner',2],['d_digger',2],['d_thief',2],['r_bear',3],['r_miner',2],['d_fencer',3],['r_ogre',2],['d_snuff',2]],
+  dusk3:[['d_shade',3],['c_imp',2],['d_moth',3],['d_wisp',2],['c_pup',1],['d_guard',2],['c_fox',2],['c_tort',2],['d_thief',3],['c_sprite',2],['c_rat',2],['c_brand',2],['d_fencer',2],['c_scorch',2]],
+  cinder2:[['c_imp',1],['c_pup',4],['c_fox',4],['c_tort',2],['c_sprite',2],['c_rat',2],['c_brand',1],['c_bellows',3],['c_ram',3],['c_drake',1],['c_phoenix',1],['c_scorch',2],['c_volley',1],['c_wildfire',1],['c_shimmer',2]],
   grove2:[['g_sprout',3],['g_mite',2],['g_hedge',3],['g_guard',3],['g_archer',2],['g_seed',2],['g_warden',2],['g_bear',3],['g_shepherd',3],['g_ent',2],['g_elder',1],['g_bark',2],['g_seedfall',2]],
   tide2:[['t_fry',2],['t_crab',3],['t_seer',3],['t_newt',2],['t_octo',3],['t_turtle',2],['t_eel',2],['t_siren',2],['t_veil',4],['t_insight',3],['t_rip',3],['t_mirror',1]],
   dusk2:[['d_shade',4],['d_moth',3],['d_wisp',3],['d_adder',2],['d_thief',3],['d_guard',2],['d_weaver',1],['d_mourner',1],['d_fencer',3],['d_bat',1],['d_banshee',1],['d_shroud',2],['d_snuff',2],['d_terror',1],['d_requiem',1]],
@@ -3477,7 +3477,7 @@ function renderTitle(){
   h+=`<div class="col pickcol"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
   for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}" data-lp="${headOf(keyFor(f))}">${cardHTML(headOf(keyFor(f)))}<span>${FACTIONS[f].short}</span></button>`;
   const hd=CARDS[headOf(selKey())];
-  h+=`</div><span class="sl">Leader</span><div class="heads" role="group" aria-label="Sealbearer of the ${FACTIONS[T.sel].name}">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-act="head" data-v="${i}" data-lp="${c}">${CARDS[c].name}${CARDS[c].goal?'<i>wins another way</i>':CARDS[c].duo?`<i>with ${FACTIONS[CARDS[c].duo].short} · 4 seals</i>`:''}</button>`:'').join('')}</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${hd.duo?FACTIONS[T.sel].short+' and '+FACTIONS[hd.duo].short:FACTIONS[T.sel].name}</b>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <strong>${hd.tx[0][1]}</strong>`:''}${soon?` <em>Level ${UNLOCK[soon]} brings a new clan: ${FACTIONS[soon].name}.</em>`:''}</p>`;
+  h+=`</div><span class="sl">Leader</span><div class="heads" role="group" aria-label="Sealbearer of the ${FACTIONS[T.sel].name}">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-act="head" data-v="${i}" data-lp="${c}">${CARDS[c].name}${CARDS[c].goal?'<i>wins another way</i>':CARDS[c].duo?`<i>with ${FACTIONS[CARDS[c].duo].short}</i>`:''}</button>`:'').join('')}</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${hd.duo?FACTIONS[T.sel].short+' and '+FACTIONS[hd.duo].short:FACTIONS[T.sel].name}</b>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <strong>${hd.tx[0][1]}</strong>`:''}${soon?` <em>Level ${UNLOCK[soon]} brings a new clan: ${FACTIONS[soon].name}.</em>`:''}</p>`;
   const mine=MYDECKS.filter(d=>keyD(d)===selKey()&&deckOK(d)),use=chosenDeck(selKey());
   h+=`<span class="sl">Deck</span><div class="deckrow decksel" role="group" aria-label="Deck"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}<button class="chip build" data-act="decks">${mine.length?'Edit':'Build one'}</button></div>`;
   h+='</div>';
