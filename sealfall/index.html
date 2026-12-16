@@ -214,7 +214,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tfit.setup{justify-content:space-evenly}
 .backbtn{left:3.5cqw}
 .tbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.tbg .sky{position:absolute;left:-4%;top:-1%;width:108%;aspect-ratio:720/1280;background:url(ui/title.jpg) center top/cover no-repeat;animation:sky 44s ease-in-out infinite alternate;will-change:transform}
+.tbg .sky{position:absolute;left:-4%;top:-1%;width:108%;aspect-ratio:720/1280;background:center top/cover no-repeat;animation:sky 44s ease-in-out infinite alternate;will-change:transform}
 .tbg::after{content:'';position:absolute;inset:0;background:radial-gradient(34cqw 46cqh at 50% 60%,rgba(239,228,203,.62),rgba(239,228,203,0)),linear-gradient(rgba(239,228,203,0) 0,rgba(239,228,203,.04) 24%,rgba(239,228,203,.16) 40%,rgba(239,228,203,.36) 54%,rgba(239,228,203,.6) 67%,rgba(239,228,203,.84) 79%,var(--bg) 90%)}
 .tbg i{position:absolute;left:calc(var(--x)*1%);top:44cqh;width:calc(var(--s)*1cqw);aspect-ratio:.78;border-radius:46% 46% 32% 32%/58% 58% 34% 34%;background:radial-gradient(ellipse at 50% 72%,#ffe2ad 0,#f39a55 52%,#cf5d31 100%);opacity:0;animation:lantern var(--d) linear var(--dl) infinite;will-change:transform,opacity}
 .tbg i:nth-of-type(1){--x:14;--s:3.6;--d:34s;--dl:-3s;--sx:5}.tbg i:nth-of-type(2){--x:33;--s:2.4;--d:41s;--dl:-19s;--sx:-4}.tbg i:nth-of-type(3){--x:52;--s:3;--d:30s;--dl:-11s;--sx:6}
@@ -3400,6 +3400,7 @@ function homeFx(f){
 }
 function nextHome(){const n=HOMES.length,l=parseInt(localStorage.getItem('homeI'),10);let i=Math.floor(Math.random()*(l>=0&&l<n?n-1:n));if(l>=0&&l<n&&i>=l)i++;try{localStorage.setItem('homeI',i);}catch(e){}return i;}
 let HOMEI=nextHome(),homeFresh=true;
+{const sky=document.querySelector('.tbg .sky');if(sky&&!document.documentElement.classList.contains('pcw'))sky.style.backgroundImage=`url(${HOMES[HOMEI]})`;}
 function setHome(){
   if(document.documentElement.classList.contains('pcw'))return;
   if(!homeFresh)HOMEI=nextHome();homeFresh=false;
@@ -3537,7 +3538,7 @@ if(PC){
   root.classList.add('pc');
   const dock=document.createElement('div');dock.id='pcdock';dock.innerHTML='<div id="pccard"></div>';document.body.appendChild(dock);
   const bar=document.createElement('div');bar.id='pcbar';bar.setAttribute('data-drag','');bar.textContent='Sealfall';document.body.appendChild(bar);
-  const mode=()=>{const w=innerWidth/innerHeight>=1.3;if(w===root.classList.contains('pcw'))return;root.classList.toggle('pcw',w);pcHide();if(G)render();fitTitle();};
+  const mode=()=>{const w=innerWidth/innerHeight>=1.3;if(w===root.classList.contains('pcw'))return;root.classList.toggle('pcw',w);pcHide();{const sk=document.querySelector('.tbg .sky');if(sk)sk.style.backgroundImage=w?'':`url(${HOMES[HOMEI]})`;if(!w)homeFx(HOMEF[HOMEI]);}if(G)render();fitTitle();};
   addEventListener('resize',mode);mode();
   let tmr=0,last=0;
   document.addEventListener('mouseover',e=>{
