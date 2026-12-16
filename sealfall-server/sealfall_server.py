@@ -35,7 +35,7 @@ import time
 from pathlib import Path
 
 VERSION = 4
-CLANS = {c + n for c in ("cinder", "grove", "tide", "dusk", "storm", "stone") for n in ("", "2")}
+CLANS = {c + n for c in ("cinder", "grove", "tide", "dusk", "storm", "stone") for n in ("", "2", "3")}
 NAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
 CARD_RE = re.compile(r"^[a-z0-9_]{1,24}$")
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
