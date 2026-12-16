@@ -1348,3 +1348,37 @@ for _k, (_t, _a) in _HOME.items():
     UI[_k] = ((768, 1344), _t + _HT.replace("{A}", _a))
 _HOME["home_1"] = ("The tall page of an old storybook at night. At the far left edge, very close to us and cut by the frame, the timber and stone wall of a smithy on a dark volcanic crag, its wide open door glowing orange from the forge fire inside; in the doorway stands a broad bearded smith in a leather apron, resting after work, both hands folded on the top of the long wooden handle of a big hammer whose iron head rests on the ground at his feet, beside a plain black iron anvil on a thick stump. At the far right edge, further away, black basalt cliffs with a narrow stone stair and a small forge chimney with a thin plume of grey smoke. Far behind, pale in the smoke, a distant mountain. One warm light: a soft ember-orange haze low in the middle of the sky; the outer sides fall into cool blue-black shade.", "burnt vermilion and ember orange")
 UI["home_1"] = ((768, 1344), _HOME["home_1"][0] + _HT.replace("{A}", _HOME["home_1"][1]))
+
+def _scrub(v):
+    if isinstance(v, str):
+        return v.replace("flying goggles around her neck, ", "").replace(", round brass goggles", "").replace(", leather goggles", "").replace("no goggles, ", "").replace("round workman's goggles pushed up on his forehead", "a battered leather cap pushed back on his head")
+    if isinstance(v, tuple):
+        return tuple(_scrub(x) for x in v)
+    if isinstance(v, list):
+        return [_scrub(x) for x in v]
+    return v
+for _d in [v for v in list(globals().values()) if isinstance(v, dict)]:
+    for _k in list(_d):
+        _d[_k] = _scrub(_d[_k])
+
+ALTS["c_bellows"] = ("sitting squat on a heap of glowing coals with its throat blown up and a long jet of fire from its mouth; its front feet are buried in the coals and hidden, only the bent hind legs show; a toad has no tail", ALTS["c_bellows"][1], ALTS["c_bellows"][2])
+ALTS["c_ram"] = ("standing in a smithy yard seen from the side, head lowered and ready to charge, exactly two thick spiral horns from the top of the skull, four straight legs each ending in a cloven hoof planted on the ground", "an open smithy yard at dusk, a forge glowing in the background, embers in the air, no arch and no gate", ALTS["c_ram"][2])
+ALT_FX["c_ram"] = "embers drifting up past its horns"
+ALTS["c_thrower"] = ("standing with both feet planted wide, his right arm raised high with a great fireball floating just above his open palm, his left arm hanging at his side with a relaxed hand; exactly two arms", ALTS["c_thrower"][1], ALTS["c_thrower"][2])
+ALT_FX["c_thrower"] = "smoke and sparks rising from the fireball"
+ALTS["ch_ashka"] = ("standing in a night market and holding one iron lantern up by its ring in her right hand, her left hand closed on her shawl, looking at the lantern with a fierce focused face, a few sparks drifting up out of the lantern", ALTS["ch_ashka"][1], ALTS["ch_ashka"][2])
+ALT_FX["ch_ashka"] = "a few sparks drifting straight up from the lantern"
+ALTS["ch_rowan"] = ("standing on a huge root and holding one long wooden staff upright in his right hand, its foot resting on the root, green shoots and leaves sprouting from its top; his left hand resting on his belt; exactly two arms", ALTS["ch_rowan"][1], ALTS["ch_rowan"][2])
+ALT_FX["ch_rowan"] = "leaves and petals drifting down from the sprouting staff"
+ALTS["ch_vael"] = ("standing in a narrow alley holding his right palm open forward at chest height with one bright flame burning above it, his left hand closed at his side, looking at the flame", ALTS["ch_vael"][1], ALTS["ch_vael"][2])
+ALT_FX["ch_vael"] = "sparks drifting straight up from the flame"
+ALTS["ch_vesper"] = ("standing in front of a broken throne, both arms down at her sides and both hands hidden in the folds of her long black cloak, violet moths pouring out from the hem of the cloak; exactly two arms", ALTS["ch_vesper"][1], ALTS["ch_vesper"][2])
+ALTS["d_bat"] = ("flying towards us at night with both leathery wings spread wide, its small narrow face with the mouth closed, small hooked bat feet tucked under its body and no tail", "ruined towers at night under a starry violet sky, no moon", ALTS["d_bat"][2])
+ALTS["g_titan"] = ("standing at the edge of a forest facing us, head low, two short curved black horns, four legs with every hoof split in two and planted on the ground, its tail hidden behind it", ALTS["g_titan"][1], ALTS["g_titan"][2])
+ALTS["r_wurm"] = ("rising out of a crystal cave in a coil, its jaws shut and no tongue showing; a legless snake with one single continuous body from head to tail", ALTS["r_wurm"][1], ALTS["r_wurm"][2])
+ALTS["t_newt"] = ("standing knee-deep in a river and hauling a heavy wet fishing net up out of the water with both hands, leaning back, dressed in a long sleeved dark blue tunic, wide trousers and a cloak of fishing net; exactly two arms", ALTS["t_newt"][1], ALTS["t_newt"][2])
+ALT_FX["t_newt"] = "water spilling and splashing out of the net"
+
+MEDIEVAL = MEDIEVAL.replace("no goggles, ", "")
+_HOME["home_1"] = (_HOME["home_1"][0].replace("in the doorway stands a broad bearded smith in a leather apron, resting after work, both hands folded on the top of the long wooden handle of a big hammer whose iron head rests on the ground at his feet, beside a plain black iron anvil on a thick stump", "in front of the doorway a broad bearded smith in a leather apron stands behind a plain black iron anvil on a thick stump, resting after work with both hands flat on the top of the anvil, looking out at the night").replace("The tall page of an old storybook at night.", "The tall page of an old storybook late at night under a deep blue-black starry sky."), _HOME["home_1"][1])
+UI["home_1"] = ((768, 1344), _HOME["home_1"][0] + _HT.replace("{A}", _HOME["home_1"][1]))
