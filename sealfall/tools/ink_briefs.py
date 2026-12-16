@@ -746,3 +746,240 @@ _R4 = {
     "s_swift": ("a common swift seen from directly above flying fast over clouds: a small dark sooty brown bird with a wide flat head, a tiny short beak, two very long narrow sickle-shaped wings swept back like a crescent moon and a short forked tail", "All dark brown from above, tiny beak, no legs", "a wide sky above white clouds, far below a valley", {}),
 }
 BRIEFS.update(_R4)
+
+_R5 = {
+    "c_thrower": ("a huge bald man with a thick black beard winding up to throw, a burning ball of fire held in his raised right hand behind his head with the fingers spread around it, his left arm stretched forward pointing at the enemy, his body twisted and his weight on the back leg, jaw set and mouth shut. " + HAND, "Bare scarred arms, a leather apron over dark trousers, heavy boots, a ragged short cape swinging behind him", "a rocky slope at dusk, sparks and smoke rising from the fire in his hand", dict(_H, pose="cast", az=120.0, el=4.0, fov=44.0, zoom=0.88)),
+    "c_sprite": ("a slim adult woman fire mage of about twenty-five with cropped dark curly hair and brown skin, caught in the middle of a whirling dance, one arm raised high above her head trailing a long ribbon of flame that spirals down around her body, her other arm swinging out to the side, her short cloak flaring out, her eyes on the flame and a calm smile with her mouth closed. " + HAND, "A short red tunic over dark trousers, soft boots, a small embroidered hem", "a cobbled street at night, warm light from the spiral of flame on the walls", dict(_H, pose="cast", az=115.0, el=6.0, fov=44.0, zoom=0.88)),
+    "s_swift": ("a common swift seen from below against a bright sky as it races past: a small dark sooty brown bird shaped like an anchor or a crescent moon, two very long narrow sickle-shaped wings swept back, a short forked tail, a small pale throat patch, a round blunt head like a tiny cannonball with the beak so short it is almost hidden, no legs showing", "All dark brown, the tiny black beak only a small point at the front of the round head, big dark eye", "a wide pale evening sky, far below the roofs and church towers of a town, thin speed lines of ink behind the wing tips", {}),
+}
+BRIEFS.update(_R5)
+
+_ALT_PLACE = {
+    "ch_vael": "a narrow alley of old stone houses at night, wet cobbles shining with the warm red light of his fire, smoke in the air, everything else in deep brown shadow",
+    "ch_ashka": "a night market under paper lanterns, warm orange light on her face and the crowd, the stalls and roofs in deep brown shadow",
+    "c_ram": "a smithy yard, red-hot iron flying, orange fire light, sooty brown shadows",
+    "c_drake": "a burning hillside at sunset, orange and red light under grey smoke",
+    "c_colossus": "a valley of cracked black rock with lava fountains, orange glow, grey smoke",
+    "c_thrower": "a battlefield at dusk far below, orange fire light, grey and brown smoke",
+    "c_bellows": "a dark forge bursting with sparks, orange and gold light, sooty walls",
+    "c_phoenix": "a grey dawn sky with low smoke, the only strong colour the orange and gold of its own fire",
+    "ch_oma": "an old forest bursting into blossom around her, soft green light, brown trunks, a few white petals",
+    "ch_rowan": "golden evening light through green leaves, brown earth, a few petals in the air",
+    "g_ent": "an autumn forest of brown and rust leaves, a stream of grey-green water",
+    "g_elder": "spray from a river crossing, soft green light on the water, brown riverbank",
+    "g_titan": "a storm of torn leaves out of a dark green forest, low golden light behind",
+    "g_warden": "a moonlit forest, pale green light on moss and mushrooms, deep brown shadows",
+    "g_shepherd": "a hillside meadow with a few red poppies, warm morning light, green and brown grass",
+    "ch_seren": "a dark green storm sea at dusk, the wave curling over her, grey spray hanging in the air",
+    "ch_nereo": "giant grey-green waves one behind the other under a low orange sun",
+    "t_newt": "deep green-blue river water, sunlight in the spray",
+    "t_eel": "a rocky reef in deep blue water, pale sand, small grey fish fleeing",
+    "t_ray": "a wide grey-blue sea with waves up to a low horizon, warm evening light on the spray",
+    "t_levi": "a dark storm sea under grey clouds, one flash of lightning, deep blue-green water",
+    "t_turtle": "a reef of brown and orange corals in blue-green water, a few small fish",
+    "t_siren": "deep blue-green sea water above a dark rocky shore, pale moonlight from above, a few small pale jellyfish far below",
+    "ch_vesper": "a ruined chapel at night, a tall stained glass window breaking into shards, pale violet-grey moonlight and warm candle light",
+    "ch_lazar": "a crypt lit by golden candle light, pale grey ghost light in the dark, deep red cloth",
+    "d_digger": "a graveyard at night under a low orange moon, grey mist, black trees",
+    "d_fencer": "cathedral roofs at night under a pale moon, grey clouds, warm light from one window",
+    "d_bat": "ruined towers at night under a big pale moon, grey clouds, amber light from one window",
+    "d_banshee": "a cold moor at night, pale grey-violet mist, black rocks",
+    "d_reaper": "a field of grey mist with pale ghosts fading behind him, dusk light in old gold",
+    "d_ferry": "a dark river in a cave, pale grey ghost light, the warm gold of his lantern",
+    "ch_zeph": "storm clouds lit gold by a low sun, slanting rain, the rock edge in the near foreground",
+    "ch_ravik": "a narrow street at night, pale blue-white light from his fist, splashing puddles, brown shadows",
+    "s_griffin": "golden sunrise light breaking through grey clouds, pale sky",
+    "s_roc": "an orange evening sky with a grey thunderstorm, mountain peaks far below",
+    "s_djinn": "a desert storm of sand and grey cloud, warm gold light",
+    "s_wyrm": "bright clouds at sunset in gold and pale rose, small mountain peaks far below",
+    "ch_brokk": "a timbered mine gallery, sparks and shards of amber crystal flying, a lantern hanging on a post in the near foreground",
+    "ch_marga": "a snowy mountain forge at night, amber light in the marks, snow and sparks",
+    "r_ogre": "a mountain pass at night, orange light from the cracks, grey rocks flying",
+    "r_wurm": "a mine cave of dark rock with amber crystals glowing",
+    "r_titan": "snowy mountains under a grey sky, cold blue snow flying, warm light low on the horizon",
+    "r_tor": "a sunlit snowy field, a few faded red flags, pale blue sky",
+    "r_giant": "a pale winter sunrise over blue-grey snow, snow dust flying",
+}
+for _k, _p in _ALT_PLACE.items():
+    ALTS[_k] = (ALTS[_k][0], _p, ALTS[_k][2])
+ALTS["s_griffin"] = ("diving at us through a gap in the clouds with its claws open",) + ALTS["s_griffin"][1:]
+
+_ALT_PLACE.update({
+    "ch_vael": "a narrow alley of old stone houses at night, wet cobbles shining with the red-orange light of his fire against deep blue night shadows, smoke in the air",
+    "ch_ashka": "a night market under paper lanterns, hot orange lantern light against a deep blue night sky, sparks of gold",
+    "c_ram": "a smithy yard, red-hot iron flying, orange fire light against cold blue dusk",
+    "c_drake": "a burning hillside at sunset, red and orange fire against a deep blue evening sky",
+    "c_colossus": "a valley of cracked black rock, orange lava fountains against cold blue-grey smoke",
+    "c_thrower": "a battlefield at dusk far below, orange fire light against blue-grey smoke and a cold blue sky",
+    "c_bellows": "a dark forge bursting with gold sparks, orange fire against deep blue shadows",
+    "c_phoenix": "a cold blue dawn sky, the gold and scarlet of its own fire blazing against it",
+    "ch_oma": "an old forest bursting into blossom around her, deep green shadows and warm pink blossom in golden light",
+    "ch_rowan": "golden evening light through deep green leaves, a few red petals in the air",
+    "g_ent": "an autumn forest of scarlet and orange leaves against a cool blue-green stream and sky",
+    "g_elder": "spray from a river crossing, golden sunlight in the spray against deep green water",
+    "g_titan": "a storm of torn green leaves out of a dark forest, low golden-orange light behind",
+    "g_warden": "a moonlit forest, cool blue moonlight against warm green fireflies and moss",
+    "g_shepherd": "a hillside meadow of red poppies and blue cornflowers, warm golden morning light",
+    "ch_seren": "a dark green-blue storm sea at dusk, the wave curling over her, a band of warm orange light low on the horizon",
+    "ch_nereo": "giant deep blue-green waves one behind the other under a blazing orange sunset",
+    "t_newt": "deep blue-green river water, warm golden sunlight in the spray",
+    "t_eel": "a reef in deep blue water, warm orange and coral red rocks, small fish fleeing",
+    "t_ray": "a wide deep blue sea with waves up to a low horizon, an orange evening sky, warm light in the spray",
+    "t_levi": "a dark blue storm sea, one yellow-white flash of lightning, warm light breaking low through the clouds",
+    "t_turtle": "a reef of orange and coral red corals in deep blue water, a few small fish",
+    "t_siren": "deep blue sea water lit from above by warm gold moonlight, a dark rocky shore, a few small pale jellyfish far below",
+    "ch_vesper": "a ruined chapel at night, a tall stained glass window breaking into shards, cold violet moonlight against warm gold candle light",
+    "ch_lazar": "a crypt with warm gold candle light against cold violet ghost light, deep red cloth",
+    "d_digger": "a graveyard at night, a low orange moon against cold violet-blue mist and black trees",
+    "d_fencer": "cathedral roofs at night, a blood red moon against cold violet clouds",
+    "d_bat": "ruined towers at night, a big orange moon against cold violet clouds",
+    "d_banshee": "a cold moor at night, icy blue mist against one warm lantern far away",
+    "d_reaper": "a field of cold violet mist with pale ghosts behind him, low gold dusk light",
+    "d_ferry": "a dark river in a cave, cold blue-green ghost light against the warm gold of his lantern",
+    "ch_zeph": "storm clouds lit gold by a low sun against deep blue rain clouds, slanting rain, the rock edge in the near foreground",
+    "ch_ravik": "a narrow street at night, electric blue-white light from his fist against warm orange window light, splashing puddles",
+    "s_griffin": "golden sunrise light breaking through clouds against a deep blue sky",
+    "s_roc": "an orange evening sky against a dark blue thunderstorm, mountain peaks far below",
+    "s_djinn": "a desert storm, warm gold sand light against a deep blue storm sky",
+    "s_wyrm": "bright clouds at sunset in gold and rose against a cool blue sky, small mountain peaks far below",
+    "ch_brokk": "a timbered mine gallery, warm amber lantern light against cold blue crystal shards flying, a lantern hanging on a post in the near foreground",
+    "ch_marga": "a snowy mountain forge at night, warm amber light in the marks against cold blue snow, sparks",
+    "r_ogre": "a mountain pass at night, orange light from the cracks against a deep blue night, rocks flying",
+    "r_wurm": "a mine cave of dark rock, warm amber crystals against cold green crystals",
+    "r_titan": "snowy mountains, cold blue snow flying against a warm pink and orange sky low on the horizon",
+    "r_tor": "a sunlit snowy field under a deep blue sky, red and yellow flags",
+    "r_giant": "a pink and orange winter sunrise over blue snow, snow dust flying",
+})
+for _k, _p in _ALT_PLACE.items():
+    ALTS[_k] = (ALTS[_k][0], _p, ALTS[_k][2])
+
+ALT_FX = {
+    "ch_vael": "a huge ring of roaring fire sweeping round him from his raised hand, lighting the alley walls",
+    "ch_ashka": "a spiral of hundreds of sparks streaming out of the swinging lantern round her",
+    "c_ram": "the burning gate bursting apart into a wall of flame and flying splinters around its horns",
+    "c_drake": "a long river of fire from its jaws rolling past us across the whole picture",
+    "c_colossus": "two great fountains of lava bursting up on each side of it",
+    "c_thrower": "the great fireball trailing a long tail of flame and smoke across the sky",
+    "c_bellows": "a long roaring jet of fire from its mouth, sparks spraying off it",
+    "c_phoenix": "its tail of fire drawing a huge burning spiral through the sky behind it",
+    "ch_oma": "a column of blossoms and leaves bursting up from the earth with the root",
+    "ch_rowan": "a whirl of green shoots, leaves and petals bursting out of the swinging staff",
+    "g_ent": "a great splash of river water and whirling autumn leaves thrown off its antlers",
+    "g_elder": "waterfalls pouring off the edges of its shell in shining sheets",
+    "g_titan": "a storm of torn leaves and earth thrown up in a wave behind it",
+    "g_warden": "clouds of glowing green spores and fireflies rising off its back",
+    "g_shepherd": "a great wave of birds bursting up into the sky around him",
+    "ch_seren": "a towering wave held still by her raised hand, a column of spray climbing beside the boat",
+    "ch_nereo": "a towering column of sea water bursting up where his staff strikes",
+    "t_newt": "two ropes of water whipping round her in big shining curves",
+    "t_eel": "a burst of bubbles and swirling sand along its whole body",
+    "t_ray": "a great sheet of spray thrown up off its wing tips",
+    "t_levi": "a whirlpool turning round the ship and a column of sea water thrown up by its coils",
+    "t_turtle": "a whirling school of small fish spiralling round it in one big curve",
+    "t_siren": "a long spiral of bubbles and light rising round her as she sings",
+    "ch_vesper": "a storm of hundreds of moths bursting out of her cloak",
+    "ch_lazar": "a row of candle flames stretching after his hand into one long burning ribbon",
+    "d_digger": "pale flowers and bony arms bursting out of the ground all round him",
+    "d_fencer": "a long trail of torn cloak and shattered roof tiles behind him",
+    "d_bat": "a burst of shattered glass and moonlight around its wings",
+    "d_banshee": "her scream tearing the sky open in a long crack of white light",
+    "d_reaper": "a column of pale ghosts rising behind him like smoke",
+    "d_ferry": "a waterfall of pale glowing souls pouring past the boat",
+    "ch_zeph": "a jagged fork of lightning tearing out of the clouds from her raised hand",
+    "ch_ravik": "lightning crackling off his fist and splashing through the puddles",
+    "s_griffin": "a funnel of torn cloud spiralling round it as it dives",
+    "s_roc": "a storm of torn sails and rope whirling round its wings",
+    "s_djinn": "a spear of lightning blazing from his fist, a whirlwind of sand below him",
+    "s_wyrm": "a long ribbon of cloud and wind trailing round its loop",
+    "ch_brokk": "a burst of sparks and crystal shards from the seam about to be struck",
+    "ch_marga": "a wall of stone heaving up out of the ground with rocks and snow pouring off it",
+    "r_ogre": "a ring of cracked earth bursting up around its fists, rocks flying",
+    "r_wurm": "a spiral of broken crystals flying round its body",
+    "r_titan": "a wave of snow bursting up before its chest",
+    "r_tor": "an avalanche roaring down behind it, snow and torn flags flying",
+    "r_giant": "snow and pine trees sliding off its back in a great white cascade",
+}
+ALTS["d_bat"] = (ALTS["d_bat"][0] + "; a bat has no long tail: only a thin skin web between its two hind legs, no fur tail and no animal tail at all",) + ALTS["d_bat"][1:]
+BRIEFS["c_drake"] = ("a dark red dragon gliding past us in three-quarter view, its long lizard body stretched out level like a crocodile in flight, long neck and long tail in one S curve, both wings spread wide, its jaws open; a rider in a long hooded cloak sits small on the base of its neck, the rider no bigger than the dragon's head, crouched low holding the reins in both fists", "Pebbled lizard skin with no chest muscles, a deep narrow chest and belly of small plates like a crocodile, two leather wings with visible finger bones, exactly two horns swept back from the head, four short clawed legs tucked under the belly", "above a burning valley at dusk", dict(body="dragon", pose="glide", az=40.0, el=-8.0, fov=60.0, zoom=1.0, photos=["monitor/head_1"]))
+ALTS["c_drake"] = ("a huge dragon as long as a ship flying low over us with both wings spread wide to the left and right edges of the picture, breathing a stream of fire past us; its body is a long lizard body with no chest muscles; a rider in a long hooded cloak sits small on the base of its neck, the rider no bigger than the dragon's head, crouched low and holding the reins in both fists", "a burning hillside at sunset, red and orange fire against a deep blue evening sky", dict(body="dragon", pose="fly", az=36.0, el=-16.0, fov=64.0, zoom=1.0, photos=["monitor/head_1"]))
+SHORT["c_drake"] = "a huge dark red dragon with a small rider in a long hooded cloak on the base of its neck"
+ALTS["d_banshee"] = (ALTS["d_banshee"][0] + "; she wears a long loose grey dress with a high closed collar up to the chin and long sleeves, nothing low cut",) + ALTS["d_banshee"][1:]
+ALTS["d_reaper"] = ("rising out of the ground towards us, holding ONE great scythe: a single long wooden pole with one curved steel blade fixed at its top end, both fists on that one pole one above the other, nothing else in his hands, his crown burning with cold flame",) + ALTS["d_reaper"][1:]
+ALTS["t_eel"] = ("a moray eel shaped like a thick snake, seen from the side swimming in one big S curve across the whole picture, the head at the lower left with the jaws half open; it has no fins on its sides and no tail fin, only one low soft fin running along the top of its back and round the tip of its tail",) + ALTS["t_eel"][1:]
+ALTS["s_djinn"] = (ALTS["s_djinn"][0] + "; he wears a long-sleeved dark blue tunic closed up to the neck and a wide sash, his chest and arms covered",) + ALTS["s_djinn"][1:]
+
+def _alt_add(k, extra, **opt):
+    a, p, o = ALTS[k]
+    ALTS[k] = (a + "; " + extra, p, dict(o, **opt))
+
+_alt_add("ch_vael", "his raised hand is open and empty with the fire pouring straight out of his palm, no stick, no wand, no brush and no torch in either hand, his other hand a loose fist; a hard calm face with no wounds and no blood")
+_alt_add("ch_zeph", "her raised hand is open and empty with the lightning leaving her fingertips, no wand, no brush, no stick and no staff; boots on both feet")
+_alt_add("c_thrower", "the fireball is still touching the open fingers of his throwing hand at the moment it leaves, nothing in his other hand")
+_alt_add("ch_rowan", "both his fists are closed tight round the one wooden staff, one above the other, the staff clearly passing through both hands; boots on both feet")
+_alt_add("ch_seren", "her robe is closed down to the ankles with no slit, her legs covered")
+_alt_add("ch_vesper", "on her brow only a small plain silver circlet with no spikes and no rays")
+_alt_add("d_bat", "it is a real fruit bat like the photo, with no tail at all: between its two clawed feet there is only bare skin")
+_alt_add("g_ent", "it is a bull moose with exactly two antlers, one on each side of its head, each a single broad flat palm with short points along the edge")
+_alt_add("g_shepherd", "the crook is a plain wooden pole with one simple round hook at the top and nothing else on it")
+_alt_add("t_turtle", "seen from above and a little behind: the two long front flippers sweep out to the sides and the two small rear flippers trail by the short tail, four flippers and no more")
+_alt_add("ch_ravik", "he has exactly two arms: the right fist punching forward full of lightning, the left fist pulled back at his hip, nothing near his face")
+_alt_add("ch_brokk", "both his hands are on the hammer handle and nowhere else, nothing else in his hands")
+_alt_add("r_wurm", "a legless snake: no legs, no arms and no claws anywhere on its body")
+_alt_add("t_eel", "like the moray in the photos", photos=["moray/head_1", "moray/head_2"])
+
+_DRAKE_FLY = {"wing": 1.0, "legs": "tuck", "flap": 50, "pitch": 14, "fl": [-70, 90, -40, 0], "fr": [-60, 100, -50, 0], "hl": [-80, 40, 30], "hr": [-70, 30, 30], "neck": -10, "head": 6, "tail": -10}
+_RIDER = "an adult man rider in a long hooded cloak crouched low along the base of its neck, leaning forward into the wind, his knees gripping its sides and his boots tucked against its shoulders, both fists holding the reins in front of his chest, the rider no bigger than the dragon's head"
+BRIEFS["c_drake"] = ("a dark red dragon flying hard through the air in three-quarter view, both wings raised high in a strong beat, its four legs folded up tight under its belly like a flying bird's, its long lizard body and tail stretched out behind it, its jaws open; " + _RIDER, BRIEFS["c_drake"][1], BRIEFS["c_drake"][2], dict(body="dragon", pose=_DRAKE_FLY, az=20.0, el=8.0, fov=60.0, zoom=1.0, photos=["monitor/head_1"]))
+ALTS["c_drake"] = ("a huge dragon as long as a ship flying low over us, both wings raised high in a strong beat, its four legs folded up tight under its belly, breathing a stream of fire ahead of it; its body is a long lizard body with no chest muscles; " + _RIDER, ALTS["c_drake"][1], dict(body="dragon", pose=_DRAKE_FLY, az=30.0, el=-4.0, fov=62.0, zoom=1.0, photos=["monitor/head_1"]))
+_alt_add("t_eel", "follow the grey model exactly: one smooth snake body with no side fins and no tail fin", body="moray", pose="lunge", az=40.0, el=-6.0, fov=64.0, zoom=1.05)
+
+ALT_WHO = {
+    "ch_vesper": "a tall gaunt shadow mage of about fifty, a woman with a lined pale face and long black hair streaked with white, a small plain silver circlet on her brow",
+}
+ALT_LOOK = {
+    "ch_vael": "He wears a long heavy hooded cloak with a worn embroidered hem over a leather smith's coat; both his hands are bare and hold nothing at all",
+    "ch_zeph": "A cloak of grey feathers and pale cloth whipping in the wind, flying goggles around her neck, real portrait face; both her hands are bare and hold nothing at all",
+    "ch_vesper": "She wears a wide layered black velvet cloak with a high collar and moth patterns embroidered along its edge; her head has only the small smooth silver circlet, nothing standing up from it",
+    "d_bat": "A fruit bat: fox-like furry face with big ears and dark eyes, thin wing skin with long finger bones and veins, no tail",
+    "g_ent": "A real moose: a long drooping horse-like muzzle with a heavy overhanging upper lip, a hanging bell of skin under the throat, a high hump over the shoulders, long thin legs; broad flat antlers overgrown with bark, small branches and fresh leaves",
+    "ch_brokk": "A heavy fur cloak over mail, small kind stern eyes, big worn hands, both hands closed round the one hammer handle",
+}
+ALTS["ch_vael"] = ("a grown man with a hard lined face, a broken nose, short red-brown hair and stubble, seen from a low camera at night in a narrow stone alley, his body twisted as he sweeps his raised open hand in a wide arc and a ribbon of real fire pours straight out of his bare palm and curls through the air; his other hand is a loose empty fist at his side; a calm hard face with the lips closed, no wounds and no blood", ALTS["ch_vael"][1], ALTS["ch_vael"][2])
+ALTS["ch_zeph"] = ("a woman storm mage with long black hair and a grey fur cloak streaming behind her, no wings, seen from a low camera on a cliff edge in a storm, her raised open hand reaching up and a jagged bolt of lightning leaps from her bare fingertips up into the clouds; her other hand is an empty fist at her side; mouth closed, eyes on the bolt; boots on both feet", ALTS["ch_zeph"][1], ALTS["ch_zeph"][2])
+ALTS["d_bat"] = (ALTS["d_bat"][0].split("; it is a real fruit bat")[0], ALTS["d_bat"][1], dict(body="bat", pose="fly", az=0.0, el=-10.0, fov=56.0, zoom=1.0))
+ALTS["g_ent"] = (ALTS["g_ent"][0], ALTS["g_ent"][1], dict(body="stag", pose="run", change={"horns": None}, az=28.0, el=-8.0, fov=56.0, zoom=1.0))
+ALTS["ch_brokk"] = ("seen from a low camera at the top of his swing, one war hammer raised high over his head with both fists wrapped round the end of its one wooden handle, one fist just above the other, his body arched back, about to strike a glowing crystal seam in a mine gallery, sparks and shards hanging in the air; the hammer has one long straight wooden handle and one small forged iron head; nothing else in his hands", ALTS["ch_brokk"][1], {})
+ALTS["d_bat"] = (ALTS["d_bat"][0], ALTS["d_bat"][1], dict(body="bat", pose="fly", az=90.0, el=-40.0, fov=56.0, zoom=1.5))
+ALTS["g_ent"] = (ALTS["g_ent"][0], ALTS["g_ent"][1], dict(body="stag", pose="run", change={"horns": None}, az=40.0, el=-8.0, fov=56.0, zoom=0.66))
+
+_DRAKE_FLY2 = {"wing": 1.0, "legs": "tuck", "flap": 50, "pitch": 14, "fl": [-120, 50, -20, 0], "fr": [-110, 60, -30, 0], "hl": [-120, 30, 20], "hr": [-110, 20, 20], "neck": -10, "head": 6, "tail": -10}
+_RIDER2 = "a small adult man rider in a hooded cloak sits astride the base of its neck exactly where the grey model shows him, leaning forward, knees gripping its sides, both fists holding the reins; he is tiny next to the dragon, his whole body no bigger than the dragon's head"
+BRIEFS["c_drake"] = ("a dark red dragon flying fast through the air in three-quarter view, both wings raised high in a strong beat, its four legs folded flat back against its belly and tail like a flying bird's, its long lizard body and tail stretched straight out behind it, its jaws open; " + _RIDER2, BRIEFS["c_drake"][1], BRIEFS["c_drake"][2], dict(body="dragon", pose=_DRAKE_FLY2, rider=[-0.02, 1.12, 0.4], az=20.0, el=8.0, fov=60.0, zoom=1.0, photos=["monitor/head_1"]))
+ALTS["c_drake"] = ("a huge dragon flying low over us, both wings raised high in a strong beat, its four legs folded flat back against its belly, breathing a stream of fire ahead of it; its body is a long lizard body with no chest muscles; " + _RIDER2, ALTS["c_drake"][1], dict(body="dragon", pose=_DRAKE_FLY2, rider=[-0.02, 1.12, 0.4], az=30.0, el=-4.0, fov=62.0, zoom=1.0, photos=["monitor/head_1"]))
+ALTS["c_drake"] = ("a huge dragon flying fast in three-quarter view, both wings raised high in a strong beat, its four legs folded flat back against its belly and tail like a flying bird's, its long lizard body and tail stretched straight out behind it, its jaws wide open with a stream of fire pouring forward out of its mouth only; " + _RIDER2, ALTS["c_drake"][1], dict(body="dragon", pose=_DRAKE_FLY2, rider=[-0.02, 1.12, 0.4], az=20.0, el=8.0, fov=60.0, zoom=1.0, photos=["monitor/head_1"]))
+ALT_FX["c_drake"] = "a long stream of fire roaring forward out of its open jaws and nowhere else"
+_alt_add("g_shepherd", "his near hand is closed firmly round the shepherd's staff just below its one hook, the staff's foot planted in the grass beside his stride; his other hand is open and empty")
+_alt_add("d_reaper", "he holds ONE scythe with ONE curved blade on one side of the top of its long shaft and nothing on the other side; exactly two hands, both closed round the shaft, one high and one low")
+_alt_add("t_siren", "a loose long robe that falls in folds to her ankles, nothing tight and no marks or signs on it")
+_alt_add("t_ray", "it is a manta ray: two short flat paddle-shaped head fins curl forward on each side of a wide open mouth at the front edge, small eyes on the sides of the head, nothing standing up on its back, its back plain dark grey")
+_alt_add("c_bellows", "a toad has no tail at all: its body ends in two hind legs with webbed feet")
+_alt_add("ch_ravik", "plain bare skin with no tattoos, no marks and no letters anywhere")
+_alt_add("g_ent", "each antler grows from one base on one side of its head and nothing else grows between them")
+_alt_add("ch_brokk", "the hammer head is plain smooth iron with no marks, signs or letters on it")
+_alt_add("s_wyrm", "exactly two horns on its head, both rising up from behind the eyes, and nothing else growing from the crest; its whole body is one unbroken coil with one tail end")
+ALTS["g_shepherd"] = ("running down a hillside in three-quarter view among a stampede of deer, goats and birds, smiling with the mouth closed; he holds ONE long straight wooden shepherd's crook across his body in both fists, a forearm's length apart, the way the grey model holds its pole; the single round hook is at the upper end of that same pole beside his shoulder; there is no other stick anywhere in the picture", ALTS["g_shepherd"][1], ALTS["g_shepherd"][2])
+ALTS["ch_ravik"] = ("in the middle of a leap across a rainy street, seen from below, his whole body coiled into a hook punch at a foe beyond the picture, eyes on the target; he has exactly two arms: the right fist punching forward full of lightning, the left fist pulled back at his hip; he wears a long dark coat with long sleeves buttoned at both wrists, so only his hands and face show", ALTS["ch_ravik"][1], ALTS["ch_ravik"][2])
+ALTS["t_ray"] = ("leaping clear out of the sea, seen from the front at water level: its wide flat mouth at the front edge of its broad head, one flat rolled head fin on each side of the mouth curling forward and down like a pair of paddles, its two broad pointed wings raised high, its smooth white belly facing us, one thin whip tail trailing into the water", ALTS["t_ray"][1], {})
+_alt_add("g_ent", "exactly four legs; each hoof is split in two like a deer's; a moose has only a short stub of a tail hidden in its rump hair, never a long horse tail")
+_alt_add("c_bellows", "each foot has its own toes and nothing more: four thin fingers on each front hand, five webbed toes on each hind foot")
+_alt_add("t_siren", "the robe is thick dry wool that hangs in loose heavy folds away from her body")
+_DRAKE_FLY3 = dict(_DRAKE_FLY2, fl=[-115, 55, -25, 0], fr=[-115, 55, -25, 0], hl=[-115, 25, 20], hr=[-115, 25, 20])
+_alt_add("c_drake", "its two front legs are a matching pair, both folded the same way flat against its chest with the claws curled, the same size and the same length; its two hind legs are a matching pair stretched straight back under its tail", pose=_DRAKE_FLY3)
+ALTS["g_shepherd"] = ("running down a hillside in three-quarter view among a stampede of deer, goats and birds, smiling with the mouth closed; he holds ONE plain straight wooden walking staff across his body in both fists, a forearm's length apart, the way the grey model holds its pole; the staff is a single straight pole with two plain rounded ends, no hook, no fork and no loop; there is no other stick anywhere in the picture", ALTS["g_shepherd"][1], ALTS["g_shepherd"][2])
+ALTS["t_ray"] = ("gliding just above us, seen from directly below through clear water against the bright surface: its smooth white belly with dark grey wing edges, its two broad pointed wings spread wide to the left and the right, a wide straight mouth across the front edge of its head with one short flat head fin on each side of the mouth pointing forward, one thin whip tail behind", "under the sea surface lit gold by the evening sun, long shafts of light falling through blue water", {})
+ALT_FX["t_ray"] = "a great swirl of silver bubbles streaming off its wing tips"
+_alt_add("ch_ravik", "both fists tightly closed with each thumb folded flat across the front of the fingers")
+_alt_add("g_ent", "it wades knee-deep through the river so all four lower legs and hooves are hidden under the splashing water; its short tail is hidden in the hair of its rump")
+_alt_add("c_bellows", "its fingers and toes end in soft round pads with no claws and no nails at all")
+_alt_add("ch_ravik", "he wears plain black leather gloves on both hands and the coat sleeves reach down over the gloves, so no skin shows on his arms or hands")
+_alt_add("g_ent", "it wades slowly, belly-deep in the river, so its legs are hidden under the water", pose="walk")
