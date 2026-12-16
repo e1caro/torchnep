@@ -17,7 +17,7 @@ window.__spec=(p,s)=>{p.lv=s.lv||3;delete p.w;p.old=!!s.old;if(s.w)p.w={...LEVEL
 if(window.oldTurn){aiTurn=p=>p.old?oldTurn(p):T0(p);aiDefend=(d,B)=>d.old?oldDefend(d,B):D0(d,B);}
 window.__errs=[];window.__dreamErr=e=>__errs.push(String(e&&e.stack||e).slice(0,300));
 window.__match=async(A,B,ka,kb,seed,seat)=>{FAST=true;RNG=seeded(seed);newGame(seat?kb:ka,seat?ka:kb,false,true);__spec(G.players[seat],A);__spec(G.players[1-seat],B);await setup();await runGame();const r=[G.winner===seat?1:0,G.n];FAST=false;RNG=Math.random;G=null;return r;};
-window.__arena=async(A,B,n,seed)=>{const K=Object.keys(DECKS),rnd=seeded(seed);let w=0,g=0,t=0;for(let i=0;i<n;i++){const a=K[rnd()*12|0];let b=K[rnd()*12|0];const s=1+(rnd()*1e9|0),seat=rnd()<.5?0:1;for(const x of [0,1]){const r=await __match(A,B,x?b:a,x?a:b,s,x?1-seat:seat);w+=r[0];t+=r[1];g++;}}return [w,g,t,__errs.splice(0,3)];};0}"""
+window.__arena=async(A,B,n,seed)=>{const K=Object.keys(DECKS),rnd=seeded(seed);let w=0,g=0,t=0;for(let i=0;i<n;i++){const a=K[rnd()*K.length|0];let b=K[rnd()*K.length|0];const s=1+(rnd()*1e9|0),seat=rnd()<.5?0:1;for(const x of [0,1]){const r=await __match(A,B,x?b:a,x?a:b,s,x?1-seat:seat);w+=r[0];t+=r[1];g++;}}return [w,g,t,__errs.splice(0,3)];};0}"""
 
 
 def old_code(path):
