@@ -1114,3 +1114,19 @@ _v = list(BRIEFS["ch_ravik"]); _v[1] = _v[1] + " The shirt sleeves are plain und
 _v = list(BRIEFS["ch_ashka"])
 _v[0] = _v[0].replace("lighting a hanging lantern with one small spark that sits on the tip of her raised forefinger while the other fingers stay curled", "lighting a hanging pierced-tin candle lantern: her raised hand is open with the palm up just under the lantern, four fingers together and the thumb apart, and one small spark rises from her palm into it")
 BRIEFS["ch_ashka"] = tuple(_v)
+
+_v = list(BRIEFS["ch_ashka"]); _v[2] = _v[2] + "; no glass lamps, no bulbs, no hanging lights except the one pierced-tin lantern hooked on a stall beam"; BRIEFS["ch_ashka"] = tuple(_v)
+_v = list(BRIEFS["ch_marga"]); _v[0] = _v[0] + "; both palms flat on the oak boards with four fingers and the thumb spread wide; the gate is plain vertical planks with flat cross boards fixed to it"; _v[2] = _v[2] + "; on the flagstones lie snapped wooden arrow shafts with splintered ends, grey goose fletching and dull dark iron heads, no metal rods"; BRIEFS["ch_marga"] = tuple(_v)
+
+for _k in ("ch_ashka", "ch_marga"):
+    _v = list(BRIEFS[_k]); _v[1] = _v[1] + " Clothes close only with laces, toggles or a plain brooch: no zips, no zip pulls, no front seams with tabs. Anything on the belt is a plain leather purse or an unlabelled clay flask with a wooden stopper."; BRIEFS[_k] = tuple(_v)
+_v = list(BRIEFS["ch_ashka"]); _v[2] = _v[2] + "; the lantern hangs from an iron hook on a stall beam, never from her hand"; BRIEFS["ch_ashka"] = tuple(_v)
+
+_v = list(BRIEFS["ch_marga"])
+_v[0] = _v[0] + "; she is broad and heavy-set; her arms hang down at her sides and both hands are closed in tight fists around the two big iron ring handles of the gate leaves at hip height, so no open fingers show"
+_v[1] = _v[1] + " Plain turned-leather ankle shoes with no laces and no heels."
+_v[2] = _v[2] + "; the arrows are thin, no thicker than a finger, each snapped in two"
+BRIEFS["ch_marga"] = tuple(_v)
+_v = list(BRIEFS["ch_marga"])
+_v[0] = _v[0].replace("leaning her back and both flat palms against", "leaning her back against").replace("; both palms flat on the oak boards with four fingers and the thumb spread wide", "")
+BRIEFS["ch_marga"] = tuple(_v)
