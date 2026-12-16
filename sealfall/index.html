@@ -843,7 +843,7 @@ html.pcw .pip{width:3.1cqw;height:4cqw}
 .screen .markw{filter:none}
 .screen .mark{padding:0}
 .screen .mark i{position:absolute;inset:0;background:center/100% 100% no-repeat}
-.screen .mark .r1{background-image:var(--lr1);-webkit-mask:conic-gradient(from 62deg,#000 var(--a1),transparent 0);mask:conic-gradient(from 62deg,#000 var(--a1),transparent 0);animation:draw1 1.3s cubic-bezier(.45,.05,.4,1) calc(var(--in,0s) + 1.45s) 1 backwards,orbit 26s linear calc(var(--in,0s) + 3.9s) infinite,bob 3.4s ease-in-out calc(var(--in,0s) + 5.6s) infinite}
+.screen .mark .r1{background-image:var(--lr1);-webkit-mask:conic-gradient(from 25deg,transparent calc(360deg - var(--a1)),#000 0);mask:conic-gradient(from 25deg,transparent calc(360deg - var(--a1)),#000 0);animation:draw1 1.3s cubic-bezier(.45,.05,.4,1) calc(var(--in,0s) + 1.45s) 1 backwards,orbit 26s linear calc(var(--in,0s) + 3.9s) infinite,bob 3.4s ease-in-out calc(var(--in,0s) + 5.6s) infinite}
 .screen .mark .r2{background-image:var(--lr2);-webkit-mask:conic-gradient(from 246deg,transparent calc(360deg - var(--a2)),#000 0);mask:conic-gradient(from 246deg,transparent calc(360deg - var(--a2)),#000 0);animation:draw2 1.1s cubic-bezier(.45,.05,.4,1) calc(var(--in,0s) + .35s) 1 backwards,orbit 20s linear calc(var(--in,0s) + 3.9s) infinite reverse,bob 3.4s ease-in-out calc(var(--in,0s) + 3.9s) infinite}
 .screen .mark .st{background-image:var(--lst);animation:pop .95s linear calc(var(--in,0s) + 2.75s) 1 backwards,twinkle 4.3s ease-in-out calc(var(--in,0s) + 3.75s) infinite}
 @keyframes draw1{from{--a1:0deg}to{--a1:360deg}}
@@ -1064,6 +1064,34 @@ html body .acts2{border-image:none;margin:0 -3cqw -3cqw;padding:2.4cqw 3cqw 3cqw
 html body .gal.ed.pool,html body .dgal{column-gap:2.4cqw;row-gap:3cqw}
 html body .gal.ed.pool .card,html body .dgal .card{--w:16.4cqw}
 html body .card{isolation:isolate}
+html body .tbg[data-f] i{display:block;position:absolute;top:calc(var(--y)*1cqh);left:calc(var(--x)*1%);width:auto;height:auto;border-radius:50%;background:none;box-shadow:none;opacity:0;pointer-events:none;animation:var(--an) calc(var(--d)*1s) ease-in-out calc(var(--dl)*1s) infinite;will-change:transform,opacity}
+html body .tbg[data-f=cinder] i{--an:fxEmber;width:calc(var(--s)*.4cqw);aspect-ratio:1;background:radial-gradient(#fff1cf,#f6913f 55%,rgba(230,90,40,0) 72%);box-shadow:0 0 calc(var(--s)*.5cqw) rgba(245,140,60,.8)}
+@keyframes fxEmber{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:.95}45%{transform:translate(calc(var(--sx)*1cqw),-30cqh) scale(.85)}75%{opacity:.7}100%{transform:translate(calc(var(--sx)*-.6cqw),-62cqh) scale(.4);opacity:0}}
+html body .tbg[data-f=grove] i{--an:fxLeaf;width:calc(var(--s)*.85cqw);aspect-ratio:1.6;border-radius:0 80% 0 80%;background:linear-gradient(135deg,#9aa85a,#5f7a3a)}
+@keyframes fxLeaf{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.85}30%{transform:translate(calc(var(--sx)*1.4cqw),24cqh) rotate(95deg)}55%{transform:translate(calc(var(--sx)*-1cqw),48cqh) rotate(-25deg)}80%{transform:translate(calc(var(--sx)*1.2cqw),72cqh) rotate(130deg);opacity:.75}100%{transform:translate(0,92cqh) rotate(60deg);opacity:0}}
+html body .tbg[data-f=stone] i{--an:fxSnow;width:calc(var(--s)*.38cqw);aspect-ratio:1;background:radial-gradient(#fff,#eef2f7 45%,rgba(120,136,160,0) 74%);filter:drop-shadow(0 0 .25cqw rgba(80,96,122,.55))}
+@keyframes fxSnow{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}35%{transform:translate(calc(var(--sx)*.8cqw),26cqh)}65%{transform:translate(calc(var(--sx)*-.8cqw),56cqh)}88%{opacity:.8}100%{transform:translate(calc(var(--sx)*.4cqw),84cqh);opacity:0}}
+html body .tbg[data-f=tide] i{--an:fxMist;width:calc(var(--s)*7cqw);aspect-ratio:3.2;left:-40%;background:radial-gradient(closest-side,rgba(250,247,238,.85),rgba(250,247,238,0));filter:blur(1cqw)}
+@keyframes fxMist{0%{transform:translateX(0);opacity:0}20%{opacity:.7}80%{opacity:.7}100%{transform:translateX(150cqw);opacity:0}}
+html body .tbg[data-f=storm] i{--an:fxRain;width:.45cqw;height:calc(var(--s)*2cqw);border-radius:1cqw;background:linear-gradient(rgba(60,74,96,0),rgba(60,74,96,.72));rotate:14deg;animation-timing-function:linear}
+@keyframes fxRain{0%{transform:translate(0,0);opacity:0}8%{opacity:1}100%{transform:translate(-26cqh,105cqh);opacity:.6}}
+.tbg[data-f=storm]::before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(70cqw 40cqh at 55% 18%,rgba(255,250,232,.9),rgba(255,250,232,0));opacity:0;animation:fxBolt 11s ease-out infinite 2s}
+@keyframes fxBolt{0%,86%{opacity:0}87%{opacity:.75}88.5%{opacity:.12}90%{opacity:.55}96%,100%{opacity:0}}
+html body .tbg[data-f=dusk] i{--an:fxFly;width:calc(var(--s)*.42cqw);aspect-ratio:1;background:radial-gradient(#fff6c8,#f5c45a 50%,rgba(245,196,90,0) 72%);box-shadow:0 0 calc(var(--s)*.6cqw) rgba(245,200,100,.75)}
+@keyframes fxFly{0%{transform:translate(0,0);opacity:0}22%{opacity:.95}45%{transform:translate(calc(var(--sx)*1.6cqw),-5cqh);opacity:.15}68%{opacity:.9}100%{transform:translate(calc(var(--sx)*-1.2cqw),-11cqh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tbg[data-f]::before{animation:none}html body .tbg[data-f] i{display:none}}
+.sel3{display:flex;flex-direction:column;gap:2.2cqw;flex:1;min-width:0}
+.sel3 .sg{display:flex;flex-direction:column;gap:1.1cqw}
+.sel3 .sg+.sg{border-top:1px solid rgba(43,33,24,.13);padding-top:2cqw}
+.sl{display:block;font:700 2.5cqw/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pickcol>.sl{text-align:center;margin:1cqw 0 -1cqw}
+html body .sel3 .deckrow{justify-content:flex-start;gap:1.3cqw 1.5cqw}
+html body .youp .sel3 .chip{padding:1.5cqw 2.3cqw;font-size:2.8cqw}
+.sel3 .chip.cl:not(.on)::after{content:'';display:inline-block;width:1.3cqw;height:1.3cqw;border-radius:50%;background:var(--fc);margin-left:1cqw;vertical-align:.25cqw}
+html body .chip.on::before,html body .seg button.on::before{inset:-.2cqw -.8cqw;border-width:1.1cqw 2.4cqw 1.1cqw 1.4cqw}
+html body .sheet .btn:not(.ghost)::before{inset:-.5cqw -1.6cqw}
+html body .card .crown .duo{position:absolute;left:-30%;top:-30%;right:auto;bottom:auto;width:160%;height:160%;border-radius:0;box-shadow:none;z-index:-1;pointer-events:none;rotate:-24deg;background:conic-gradient(from 20deg,var(--fa) 0 170deg,var(--fc) 190deg 350deg,var(--fa) 360deg);-webkit-mask:url(ui/brush_circle.webp) center/100% 100% no-repeat;mask:url(ui/brush_circle.webp) center/100% 100% no-repeat}
+html body .card .crown{overflow:visible}
 </style>
 </head>
 <body>
@@ -2273,7 +2301,7 @@ function cardHTML(cid,o={}){
   if(o.big)cls.push('big');if(o.cls)cls.push(o.cls);if(isAlt)cls.push('isalt');
   let h=`<div class="${cls.join(' ')}"${o.ref?` data-ref="${o.ref}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:''}><div class="art">${art(cid,o.alt,o.big)}</div>`;
   if(o.big)h+='<div class="live"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>';
-  if(c.type==='champ')h+=`<div class="crown">${icon('crown')}</div><div class="duo f-${c.duo||c.faction}"></div>`;
+  if(c.type==='champ')h+=`<div class="crown">${icon('crown')}<i class="duo f-${c.duo||c.faction}"></i></div>`;
   else{const cost=o.cost!=null?o.cost:c.cost;h+=`<div class="cost${cost<c.cost?' cheap':''}"><span>${cost}</span></div>`;}
   const tags=c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('');
   if(tags)h+=`<div class="tags">${tags}</div>`;
@@ -3165,7 +3193,7 @@ async function openCamp(a){
   if(CAMP.n<CAMPN){const st=stageInfo(CAMP.n);h+=`<div class="stage f-${st.f}"><b>Next: ${st.name}</b><small class="lvl">${lvPips(st.lv)} ${LEVELS[st.lv].name} · ${DECKNAME[st.tier]} · ${st.seals} seals</small><small>${crewOpen(st.f)?CARDS[headOf(st.key)].name+' leads them.':'This chapter opens at level '+UNLOCK[st.f]+'. Win duels to level up.'}</small><small>Reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}${st.alt&&art.hasAlt(st.alt)&&!COLL.alt[st.alt]?', and the alternate art of '+CARDS[st.alt].name:''}.</small></div>`;}
   else h+='<div class="stage"><b>Campaign complete</b><small>All 54 rivals are beaten. Duels still give experience and boosters.</small></div>';
   if(CAMP.n<CAMPN){const k=selKey(),hd=CARDS[headOf(k)],mine=MYDECKS.filter(d=>keyD(d)===k&&deckOK(d)),use=chosenDeck(k);
-    h+=`<div class="you f-${clanOf(k)}"><h3 class="edh">You play</h3><div class="youp">${cardHTML(hd.id)}<div><div class="deckrow" role="group" aria-label="Clan">${Object.keys(FACTIONS).filter(crewOpen).map(f=>`<button class="chip${T.sel===f?' on':''}" data-m="c:${f}">${FACTIONS[f].short}</button>`).join('')}</div><div class="deckrow" role="group" aria-label="Sealbearer">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-m="h:${i}">${CARDS[c].name}</button>`:'').join('')}</div><div class="deckrow" role="group" aria-label="Deck"><span class="dlab">Deck</span><button class="chip${use?'':' on'}" data-m="d:">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-m="d:${d.id}">${esc(d.name)}</button>`).join('')}</div></div></div></div>`;}
+    h+=`<div class="you f-${clanOf(k)}"><h3 class="edh">You play</h3><div class="youp">${cardHTML(hd.id)}<div class="sel3"><div class="sg"><span class="sl">Clan</span><div class="deckrow" role="group" aria-label="Clan">${Object.keys(FACTIONS).filter(crewOpen).map(f=>`<button class="chip cl f-${f}${T.sel===f?' on':''}" data-m="c:${f}">${FACTIONS[f].short}</button>`).join('')}</div></div><div class="sg"><span class="sl">Leader</span><div class="deckrow" role="group" aria-label="Leader">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-m="h:${i}">${CARDS[c].name}</button>`:'').join('')}</div></div><div class="sg"><span class="sl">Deck</span><div class="deckrow" role="group" aria-label="Deck"><button class="chip${use?'':' on'}" data-m="d:">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-m="d:${d.id}">${esc(d.name)}</button>`).join('')}</div></div></div></div></div>`;}
   h+=ch;
   h+=`<div class="acts2">${CAMP.n<CAMPN?`<button class="btn" data-m="go"${crewOpen(stageInfo(CAMP.n).f)?'':' disabled'}>Fight</button>`:''}<button class="btn ghost" data-m="x">Close</button></div>`;
   const r=await modal(`<div class="sheet">${h}</div>`);
@@ -3356,8 +3384,23 @@ app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.de
 /* ===================== title, saving, boot ===================== */
 const T={mode:'ai',step:0,picks:[],sel:'cinder'};
 let SAVED=null;
+const HOMES=['ui/home_2.jpg','ui/home_3.jpg','ui/home_4.jpg','ui/home_5.jpg','ui/home_6.jpg'],HOMEF=['grove','stone','tide','storm','dusk'];
+const HOMEFX={cinder:[26,'5,10',60,96],grove:[11,'9,15',-8,4],stone:[34,'10,17',-6,4],tide:[8,'24,34',35,78],storm:[46,'.7,1.1',-12,8],dusk:[22,'6,10',30,82]};
+function homeFx(f){
+  const tb=document.querySelector('.tbg');if(!tb)return;tb.dataset.f=f;
+  const [n,d,y0,y1]=HOMEFX[f],[d0,d1]=d.split(',').map(Number),R=(a,b)=>a+Math.random()*(b-a);let h='';
+  for(let k=0;k<n;k++){const dd=R(d0,d1);h+=`<i style="--x:${R(2,98).toFixed(1)};--y:${R(y0,y1).toFixed(1)};--s:${R(4,10).toFixed(1)};--sx:${R(-6,6).toFixed(1)};--d:${dd.toFixed(2)};--dl:${(-R(0,dd)).toFixed(2)}"></i>`;}
+  tb.querySelectorAll('i').forEach(e=>e.remove());tb.insertAdjacentHTML('beforeend',h);
+}
+function nextHome(){const n=HOMES.length,l=parseInt(localStorage.getItem('homeI'),10);let i=Math.floor(Math.random()*(l>=0&&l<n?n-1:n));if(l>=0&&l<n&&i>=l)i++;try{localStorage.setItem('homeI',i);}catch(e){}return i;}
+let HOMEI=nextHome(),homeFresh=true;
+function setHome(){
+  if(document.documentElement.classList.contains('pcw'))return;
+  if(!homeFresh)HOMEI=nextHome();homeFresh=false;
+  const sky=document.querySelector('.tbg .sky');if(sky)sky.style.backgroundImage=`url(${HOMES[HOMEI]})`;homeFx(HOMEF[HOMEI]);
+}
 function showTitle(){
-  T.step=0;T.picks=[];board.innerHTML='';board.classList.remove('fight');music.duck(false);
+  setHome();T.step=0;T.picks=[];board.innerHTML='';board.classList.remove('fight');music.duck(false);
   titleEl.classList.remove('out');titleEl.classList.add('fresh');setTimeout(()=>titleEl.classList.remove('fresh'),700);
   titleEl.hidden=false;T.at=performance.now();renderTitle();if(!still()&&T.view!=='setup'){sfx.brush(.35);sfx.brush(1.45);sfx.tip(2.75);}
   if(ON.pending){const m=ON.pending;ON.pending=null;setTimeout(()=>onMatch(m),300);}
@@ -3400,11 +3443,11 @@ function renderTitle(){
   const open=Object.keys(FACTIONS).filter(crewOpen),soon=Object.keys(UNLOCK).find(f=>!crewOpen(f));
   if(!crewOpen(T.sel))T.sel=open[0];
   h+=`<div class="col pickcol"><p class="tag" style="margin:0;color:var(--muted)">${who}</p><div class="picks" style="--n:${open.length}">`;
-  for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(headOf(keyFor(f)))}<span>${CARDS[headOf(keyFor(f))].name}</span></button>`;
+  for(const f of open)h+=`<button class="pick f-${f}${T.sel===f?' on':''}${crewOpen(f)?'':' shut'}" data-act="pick" data-v="${f}">${cardHTML(headOf(keyFor(f)))}<span>${FACTIONS[f].short}</span></button>`;
   const hd=CARDS[headOf(selKey())];
-  h+=`</div><div class="heads" role="group" aria-label="Sealbearer of the ${FACTIONS[T.sel].name}">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-act="head" data-v="${i}">${CARDS[c].name}${CARDS[c].goal?'<i>wins another way</i>':CARDS[c].duo?`<i>with ${FACTIONS[CARDS[c].duo].short} · 4 seals</i>`:''}</button>`:'').join('')}</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${hd.duo?FACTIONS[T.sel].short+' and '+FACTIONS[hd.duo].short:FACTIONS[T.sel].name}</b>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <strong>${hd.tx[0][1]}</strong>`:''}${soon?` <em>Level ${UNLOCK[soon]} brings a new clan: ${FACTIONS[soon].name}.</em>`:''}</p>`;
+  h+=`</div><span class="sl">Leader</span><div class="heads" role="group" aria-label="Sealbearer of the ${FACTIONS[T.sel].name}">${FACTIONS[T.sel].heads.map((c,i)=>i<2||keyOpen(T.sel+'3')?`<button class="chip${hd.id===c?' on':''}" data-act="head" data-v="${i}">${CARDS[c].name}${CARDS[c].goal?'<i>wins another way</i>':CARDS[c].duo?`<i>with ${FACTIONS[CARDS[c].duo].short} · 4 seals</i>`:''}</button>`:'').join('')}</div><p class="blurb f-${T.sel}" style="--art:url(ui/${T.sel}.jpg)"><b>${hd.duo?FACTIONS[T.sel].short+' and '+FACTIONS[hd.duo].short:FACTIONS[T.sel].name}</b>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <strong>${hd.tx[0][1]}</strong>`:''}${soon?` <em>Level ${UNLOCK[soon]} brings a new clan: ${FACTIONS[soon].name}.</em>`:''}</p>`;
   const mine=MYDECKS.filter(d=>keyD(d)===selKey()&&deckOK(d)),use=chosenDeck(selKey());
-  h+=`<div class="deckrow decksel" role="group" aria-label="Deck"><span class="dlab">Deck</span><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}<button class="chip build" data-act="decks">${mine.length?'Edit':'Build one'}</button></div>`;
+  h+=`<span class="sl">Deck</span><div class="deckrow decksel" role="group" aria-label="Deck"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}<button class="chip build" data-act="decks">${mine.length?'Edit':'Build one'}</button></div>`;
   h+='</div>';
   h+=`<div class="col go"><button class="btn" data-act="start">${T.mode==='online'?onLabel():T.mode==='pvp'&&T.step===0?'Next: Player 2':'Begin duel'}</button></div>`;
   tf.innerHTML=h;fitTitle();
@@ -3460,7 +3503,8 @@ function boot(data){
 }
 function whenLoaded(){
   const pic=u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u;}),page=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));
-  const all=Promise.all([page,document.fonts?document.fonts.ready:0,pic(document.documentElement.classList.contains('pcw')?'ui/title_wide.jpg':'ui/title.jpg'),pic('ui/title.svg'),sfx.preload()]);
+  const all=Promise.all([page,document.fonts?document.fonts.ready:0,pic(document.documentElement.classList.contains('pcw')?'ui/title_wide.jpg':HOMES[HOMEI]),pic('ui/title.svg'),sfx.preload()]);
+  all.then(()=>setTimeout(()=>HOMES.forEach(u=>{const i=new Image();i.src=u;}),4000));
   return Promise.race([all,new Promise(r=>setTimeout(r,6000))]).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 }
 try{window.claude?.hot?.snapshot?.(()=>({save:G&&!G.over?SAVED:null}));}catch(e){}

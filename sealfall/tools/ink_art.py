@@ -277,14 +277,20 @@ def install(a):
                 Image.merge("RGBA", [Image.new("L", m.size, c) for c in rgb] + [m]).save(Path(a.art).parent / "ui" / f"{tag}.webp", quality=86, method=6)
             continue
         if name in UI:
-            size = {"title": (720, 1280), "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056), "back": (500, 700)}.get(name, (960, 528))
+            size = {"title": (720, 1280), **{f"home_{i}": (720, 1280) for i in range(1, 20)}, "table": (720, 1280), "title_wide": (1920, 1056), "table_wide": (1920, 1056), "back": (500, 700)}.get(name, (960, 528))
             img = Image.open(Path(a.out) / name / f"try_{seed}.jpg").convert("RGB")
             if name == "pack":
                 packet(img, Path(a.art).parent / "ui")
                 continue
             if name == "back":
                 img = img.crop((8, 11, 792, 1109))
-            if name == "title":
+            if name == "title" or name.startswith("home_"):
+                g = np.asarray(img.convert("L")).astype(float)
+                rows, cols = g.std(1) > 9, g.std(0) > 9
+                y0, y1 = rows.argmax(), len(rows) - rows[::-1].argmax()
+                x0, x1 = cols.argmax(), len(cols) - cols[::-1].argmax()
+                m = 6
+                img = img.crop((x0 + m, y0 + m, x1 - m, y1 - m)) if (x1 - x0) * (y1 - y0) < .97 * g.size else img
                 pix = np.asarray(img).astype(float)
                 h = pix.shape[0]
                 paper = np.array([239.0, 228.0, 203.0])
