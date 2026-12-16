@@ -187,5 +187,9 @@
  "dot": 846189,
  "btn_fill": 687302,
  "btn_frame": 154425,
- "circle": 831347
+ "circle": 831347,
+ "card_frame": 713726,
+ "card_edge": 10870,
+ "big_frame": 145218,
+ "ring_thin": 19509
 }
