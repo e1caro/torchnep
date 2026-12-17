@@ -1515,3 +1515,66 @@ _a = list(ALTS["c_bellows"])
 _a[0] = "a huge warty toad sunk deep in a heap of glowing coals up to its throat, only its broad head, blown-up throat and warty back above the coals, a long jet of fire from its wide mouth"
 ALTS["c_bellows"] = tuple(_a)
 BRIEFS["s_hawk"] = ("a giant hawk gliding seen from the side with both broad wings spread, a bearded man of about thirty-five sitting astride its back between the wings and leaning forward, both hands holding the feathers at the base of its neck",) + tuple(BRIEFS["s_hawk"][1:])
+
+_R6 = {
+    "ch_marga": ("a big heavy woman of about sixty with short grey hair and a square calm face, leaning her back against a huge closed oak double gate to hold it shut, both palms pressed flat on the planks beside her hips, a ring of three iron keys at her belt",
+                 "A long plain brown wool dress reaching the floor and hiding her feet, a wide grey wool shawl wrapped over her shoulders and knotted at the chest, a leather apron"),
+    "d_thief": ("a thin man of about forty-five with a gaunt lined face and grey stubble, running barefoot over a roof ridge at night and looking back over his shoulder, a small cloth sack clutched to his chest with both arms",
+                "A loose dark wool tunic pulled over the head, plain at the front, a short wool cape, bare feet"),
+    "d_weaver": (None,
+                 "A long sleeveless dark wool dress over a plain linen undershirt, a grey wool shawl knotted at the chest, calm eyes, thin hands with long fingers",
+                 "a dim cottage room with plain plaster walls, dark wooden beams and a small open window"),
+    "g_archer": ("a lean weathered woman ranger of about thirty-five standing on a rocky ridge and looking out over a valley, one hand raised flat to shade her eyes, the other hand resting on a boulder, a long bow slung across her back",
+                 "Short dark hair, a green wool cloak, a leather jerkin, soft leather boots"),
+    "r_mend": (None,
+               "A plain leather apron over a rough sackcloth tunic with no collar, bare forearms, thick leather gloves, smooth grey stone, bright gold, steam"),
+    "r_miner": ("a short sturdy man with a dark beard and a round leather cap walking out of a mine tunnel, carrying a wooden basket of rough crystals on his back by two shoulder straps, both fists gripping the straps",
+                "A sleeveless brown wool tunic, bare muscular arms, a leather apron, a coil of rope on his belt"),
+    "r_mole": ("a small black velvety mole with only its head and broad pink front paws poking out of the top of a molehill, its body still hidden in the soil, a pointed pink nose",
+               "Velvet black fur, no ears showing, eyes hidden in the fur, very broad pink digging paws with long claws"),
+    "s_juno": ("a tall woman of about forty-five with a grey streak in her black hair, standing on a tower top and blowing a long straight brass trumpet with a wide flared bell, held level in both hands, her wool cloak blowing",
+               "A long blue wool cloak over a plain brown tunic, a plain leather belt, soft boots"),
+    "t_crab": (None,
+               "Rough dark green and orange shell, two serrated pincers at the front, eight thin jointed walking legs, four on each side, no tail"),
+    "t_seer": ("an old woman with long loose white hair, eyes closed, kneeling beside a still dark pool in a cave and holding one open hand flat above the water, the other hand resting on her knee",
+               "A heavy grey wool shawl over a long dark wool dress, bare calm hands with five fingers"),
+}
+for _k, _v in _R6.items():
+    _t = list(BRIEFS[_k])
+    for _i, _x in enumerate(_v):
+        if _x is not None:
+            _t[_i] = _x
+    BRIEFS[_k] = tuple(_t)
+_a = list(ALTS["c_bellows"])
+_a[0] = "a close view of the head and throat of a huge warty toad sunk in glowing coals, a long jet of fire from its wide mouth"
+_a[2] = dict(_a[2], zoom=3.0, shift=[0.15, -0.1])
+ALTS["c_bellows"] = tuple(_a)
+_a = list(ALTS["c_bellows"])
+_a[0] = "a close-up portrait of the broad warty head of a huge toad rising out of a heap of glowing coals, the coals covering everything below its chin, golden eyes, a long jet of fire from its wide closed-lipped mouth"
+_a[2] = {}
+ALTS["c_bellows"] = tuple(_a)
+
+_R7 = {
+    "ch_marga": ("a big heavy woman of about sixty with short grey hair and a square calm face, leaning her back against a huge closed oak double gate to hold it shut, her arms folded across her chest with the hands tucked under her arms, a ring of three iron keys at her belt", None,
+                 "inside a mountain gatehouse of huge plain stones, swept flagstones, torchlight"),
+    "d_thief": ("a thin man of about forty-five with a gaunt lined face, grey stubble and short grey hair, bareheaded, running barefoot over a roof ridge at night and looking back over his shoulder, holding a small cloth sack by its gathered neck in one fist",
+                "A loose dark wool tunic with a plain round neck and nothing at the throat, a short wool cape fastened at one shoulder with a plain bone pin, bare feet"),
+    "d_weaver": (None, "A long dark wool dress with a plain round neck and long plain sleeves, a grey wool shawl over her shoulders, calm eyes, thin hands with long fingers",
+                 "a dim cottage room with plain plaster walls, dark wooden beams and a small window closed with wooden shutters"),
+    "g_archer": ("a lean weathered woman ranger of about thirty-five standing waist-deep in tall heather on a rocky ridge and looking out over a valley, one hand raised flat to shade her eyes, the other hand resting on a boulder",
+                 "Short dark hair, a long green wool tunic with a plain round neck pulled over the head, a wide leather belt, a green wool cloak over her shoulders"),
+    "r_mend": (None, "A plain leather apron over a bare chest, bare muscular arms, thick leather gloves, smooth grey stone, bright gold, steam"),
+    "r_miner": ("a short sturdy man with a dark beard and short curly dark hair, bareheaded, walking out of a mine tunnel with one big wooden basket of rough crystals on his back, both fists gripping its two shoulder straps at his chest",
+                "A sleeveless brown wool tunic, bare muscular arms, a leather apron, a coil of rope on his belt"),
+    "r_mole": ("a small black velvety mole with only its round head and broad pink front paws poking out of the top of a molehill, its head smooth and round like a velvet ball with no ears at all, a long pointed pink nose",
+               "Velvet black fur, no ears, eyes hidden in the fur, very broad pink digging paws with five long claws each"),
+    "s_juno": ("a tall woman of about forty-five with a grey streak in her black hair, standing behind the stone battlement of a tower top that hides her legs, blowing a long straight thin brass trumpet with no loops and one wide flared bell, held level in both hands, her wool cloak blowing",
+               "A long blue wool cloak fastened at one shoulder with a plain bronze pin, a plain brown tunic with a round neck"),
+    "t_crab": ("a large green shore crab on wet sand seen from directly above, only the smooth wide top of its shell visible with no face, its two eyes tiny dark dots on short stalks at the front edge, two big claws held forward and four thin jointed walking legs on each side", None),
+}
+for _k, _v in _R7.items():
+    _t = list(BRIEFS[_k])
+    for _i, _x in enumerate(_v):
+        if _x is not None:
+            _t[_i] = _x
+    BRIEFS[_k] = tuple(_t)
