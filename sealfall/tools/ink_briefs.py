@@ -1578,3 +1578,339 @@ for _k, _v in _R7.items():
         if _x is not None:
             _t[_i] = _x
     BRIEFS[_k] = tuple(_t)
+
+_C = {"clay": True}
+BRIEFS.update({
+    "r_shield": ("a strong woman of about thirty with blonde braids, leaning over a big round wooden shield and pressing it into the ground with both hands on its top rim, the last one of a long row of round shields",
+                 "A thick brown wool tunic with a plain round neck, a wide leather belt, wool trousers and leather boots; a calm face looking along the row. Each shield is made of oak planks with an iron rim and a round iron boss",
+                 "a grey mountain pass in the morning; the shields stand upright in the earth side by side, their rims touching, and the row runs away to the right like a wall", _C),
+    "r_forge": ("a thick upright iron tablet with rounded corners, just forged and still orange hot, standing on a bed of red coals and leaning against the dark stone of a hearth, one simple angular rune of three straight strokes raised in the middle of its face",
+                "Heavy rough hammered iron with a bevelled edge, darker at the corners; a pair of long iron tongs lies on the stone in front of it",
+                "a stone hearth in a cave, all light comes from the hot iron and the coals, deep black shadow around", {}),
+    "r_forgeB": ("a thick stone casting bench with three card-shaped moulds cut side by side into its top, seen steeply from above, the first two brim-full of orange molten iron, the third one dark and empty, one simple angular rune in the middle of each mould",
+                 "Rough grey stone with scorched edges, bright liquid iron", "a cave forge, red coals behind the bench, all light comes from the hot iron, deep black shadow around", _C),
+    "r_mend": ("a big round disc of plain grey stone, broken into five pieces that have been pushed together again on two wooden beams, molten gold filling the cracks between the pieces; the gold runs in one thin stream from the lip of a small iron crucible that hangs tipped between two iron posts at the back",
+               "The gold lies in the cracks like shining rivers, the stone is heavy, smooth and worn at the edges",
+               "a dark vaulted workshop, light only from the gold and a little red from coals far behind", _C),
+    "r_quake": ("a wide jagged crack that tears open the main street of a medieval mountain village, running from the bottom edge up the middle of the street to a square stone gate tower at the end that leans far to the left; the low stone houses with thatched roofs on both sides lean with it, and one wooden hay cart hangs with a wheel over the edge of the crack",
+                "Paving stones and roof stones fall into the gap, dust rises from the broken edges, deep black inside the crack",
+                "seen from low in the empty street looking along the crack, the horizon tilted, pale daylight through the dust", {}),
+    "ch_marga": ("a broad heavy woman of about sixty with short white hair, carrying a square block of pale stone low against her body with both forearms under it, stepping up to a dry stone wall that closes a mountain pass; the top row of the wall has one open gap of the same size as her block",
+                 "A grey wool shawl knotted at the chest, a long plain brown wool dress, a ring of iron keys at her leather belt, leather shoes; natural skin colour on her face and arms, both eyes on the gap",
+                 "a narrow pass between high cliffs, low evening light from the left", _C),
+    "g_mite": ("a small red squirrel hanging head down on the slanting trunk of an old oak, both hind feet hooked into the bark, holding a hazelnut to its teeth with its two front paws; its big tail is one green fern frond that arches over its back and ends in a curled tip",
+               "Red-brown fur, white belly, small tufted ears, one shining dark eye; the whole tail is a real fern leaf with many small green leaflets",
+               "an oak wood in soft daylight, only a pale green wash behind the trunk", _C),
+    "g_bark": ("the iron head of a woodcutter's axe stuck fast in the trunk of a very old oak, the thick bark closing round the blade like plates of armour, the long wooden handle pointing down to the right",
+               "Real oak bark in heavy deep-ridged plates with some moss, a chipped grey iron blade, a crack in the handle near the head",
+               "soft green forest air behind the trunk, hard light from the right, a few chips of bark on moss at the foot", _C),
+    "g_surge": ("a granite boulder as big as a cart, split in two from top to bottom by a young oak tree that has grown straight up through it, the trunk pushing the two halves apart",
+                "Strong roots grip both halves of the stone, stone chips fall down the crack, fresh green oak leaves open at the top",
+                "an open grassy hillside seen from low in the grass, pale sky, light from the upper left", _C),
+    "g_surgeB": ("a granite boulder as big as a cart, split in two from top to bottom by a young oak tree that has grown straight up through it, the trunk pushing the two halves apart",
+                "Strong roots grip both halves of the stone, stone chips fall down the crack, fresh green oak leaves open at the top",
+                "an open grassy hillside seen from low in the grass, pale sky, light from the upper left", {}),
+    "g_bear": ("a huge old brown bear standing upright on its hind legs against an oak and sharpening the claws of both front paws on the trunk, seen from behind and from the side",
+               "Its whole broad back is a hillside of thick green moss with small ferns and a few mushrooms; long shaggy brown fur, heavy hind legs, the snout beside the trunk",
+               "an old forest, strips of torn bark hanging from the trunk, light from the right", dict(clay=True, photos=["bear/side_1"])),
+    "g_seedfall": ("an acorn split open in the dark earth: one thick white root goes down from it and a fresh green shoot with two small oak leaves stands up out of the shell into the light, while above it a few ripe acorns fall from an oak branch at the top left",
+                   "Seen exactly from the side in a straight cut through the ground: the line of the grass in the middle, below it dark soil with small stones and thin roots",
+                   "a forest floor in soft morning light, plain pale paper behind the branch", {}),
+    "ch_hollin": ("a broad-shouldered man of about thirty with short sandy hair and a broken nose, walking up a steep hill path with a big grey boulder on his right shoulder, both hands holding it there; a small holly bush with spiny green leaves and red berries grows from the top of the boulder",
+                  "A sleeveless brown wool tunic with a plain round neck, a rope belt, wool trousers, wrapped leather shoes; natural skin colour, both eyes on the path",
+                  "a green hillside with a half-built dry stone wall and three sheep far away, early sun from the left", _C),
+})
+RITES |= {"r_forgeB", "g_surgeB"}
+ALTS.update({
+    "ch_brokk": ("swinging a long-handled iron hammer with both fists at a great round bronze plate that hangs on two chains from a heavy wooden beam, a moment before the blow",
+                 "a rock ledge high over a mountain valley at sunrise; far below on the valley road a small woolly mammoth walks towards him; warm orange sunlight from the right against cold blue shadow in the valley, green pines", _C),
+    "r_ogre": ("walking upright on its two short legs and carrying a boulder bigger than itself high over its head on two long straight arms, both palms flat under the stone",
+               "a quarry of broken ochre rock, warm low sunlight from the left through dust against a deep teal sky, violet shadow under the boulder", _C),
+    "r_giant": ("waking up after a long winter, pushing itself up on its two straight front legs while its hindquarters still lie on the ground, yawning with half-closed eyes, three small pine trees and thick green moss growing on its back, the last snow sliding from its shoulder",
+                "a green spring meadow with patches of snow; a tiny stone hut with a chimney stands in front of its paw; yellow morning light from the right against blue misty mountains and violet shade", _C),
+    "g_shepherd": ("climbing over the last rock of a mountain ridge at the head of his herd, a straight wooden staff planted in his right hand, his left hand on the curled horn of a big white ram that climbs beside him; behind them a red stag and a brown bear follow along the ridge",
+                   "a windy mountain ridge at sunrise, warm orange light from the right against a cold blue valley behind, red heather between the rocks", _C),
+})
+for _k in ("ch_brokk", "r_ogre", "r_giant", "g_shepherd"):
+    ALT_FX.pop(_k, None)
+    ALT_WHO.pop(_k, None)
+SHORT["r_giant"] = "a giant grey beast as big as a hill, with the heavy body and round-eared head of a bear and a broad flat nose"
+ALT_LOOK.update({
+    "ch_brokk": "A heavy brown fur cloak blown back, an iron mail shirt, wool trousers and leather boots, mouth closed, both eyes on the bronze plate. The hammer has one straight wooden handle and one square iron head",
+    "r_ogre": "Thick black fur with silver on the back, slabs of grey mossy rock grown out of its shoulders, mouth closed, dark eyes looking at the ground ahead",
+    "r_giant": "Long coarse grey fur, huge curved claws, a wide soft mouth with small worn teeth",
+    "g_shepherd": "A belted homespun wool tunic with a plain round neck, wool leg wraps, soft leather shoes and a hooded grey-green wool cloak blown back by the wind; calm face with the mouth closed, both eyes on the path",
+})
+BRIEFS.update({
+    "g_miteB": ("a red squirrel clinging head down to the trunk of an old oak like a scout, seen from the side, looking out into the wood with a hazelnut in its teeth, all four small feet gripping the bark; its big bushy tail is one long green fern frond, arched up over its back with a curled tip",
+                "Red-brown fur, white belly, tufted ears, one shining dark eye; the tail is a real fern leaf with many small green leaflets",
+                "an oak wood in soft daylight, only a pale green wash behind the trunk", dict(photos=[])),
+    "r_mendB": ("a big round disc of plain grey stone lying on two wooden beams, broken into five pieces that have been pushed together again, bright molten gold filling the cracks between the pieces; the gold runs in one thin stream from the lip of a small tipped iron crucible that hangs from a chain above the disc",
+                "The gold lies in the cracks like shining rivers, the stone is heavy, smooth and worn at the edges",
+                "a dark vaulted workshop seen from low and close over the front edge of the disc, light only from the gold", {}),
+    "g_hollinB": ("a broad-shouldered man of about thirty with short sandy hair and a broken nose, seen three-quarter from the front, walking up a steep hill path bent forward under a big grey boulder that he carries on his shoulders behind his neck, both hands holding it from the sides; a small holly bush with spiny green leaves and red berries grows from the top of the boulder",
+                  "A sleeveless brown wool tunic with a plain round neck, a rope belt, wool trousers, wrapped leather shoes; natural skin colour, both eyes on the path",
+                  "a green hillside with a half-built dry stone wall and three sheep far away, early sun from the left", {}),
+    "g_barkB": ("an iron woodcutter's axe stuck in the trunk of a very old oak, close up, its blade sunk only a finger deep and gripped by the thick plates of bark, its long wooden handle sticking out to the lower right",
+                "Real oak bark in heavy deep-ridged plates with some moss, a chipped grey iron axe head",
+                "soft green forest air behind the trunk, hard light from the right", {}),
+    "r_brokkB": ("a broad old king", "", "", {}),
+    "g_shepherdB": ("a tall old man", "", "", {}),
+    "r_giantB": ("a giant beast", "", "", {}),
+})
+RITES |= {"r_mendB", "g_barkB"}
+for _a, _b in (("r_brokkB", "ch_brokk"), ("g_shepherdB", "g_shepherd"), ("r_giantB", "r_giant")):
+    ALTS[_a] = (ALTS[_b][0], ALTS[_b][1], {})
+    ALT_LOOK[_a] = ALT_LOOK[_b]
+    SHORT[_a] = SHORT[_b]
+ALTS["r_brokkB"] = ("seen from the side in full figure from a low camera, both fists on the long handle of one iron hammer, swinging it at a great round bronze plate that hangs on two chains from a heavy wooden beam at the right", ALTS["ch_brokk"][1], {})
+ALTS["g_shepherdB"] = ("seen from a low camera in front, climbing up the last rocks of a mountain ridge towards us with one straight wooden staff in his right hand and his left hand resting on the neck of a big white ram beside him, a red stag and a brown bear walking in line behind them", ALTS["g_shepherd"][1], {})
+BRIEFS.update({
+    "r_forge2": ("a thick upright iron tablet with rounded corners, just forged, glowing evenly orange hot from edge to edge, standing on a bed of red coals and leaning against the dark stone at the back of a hearth, one simple angular rune shaped like a tree with two branches raised in the middle of its face",
+                 "Heavy rough hammered iron with a bevelled edge, the rune darker than the glowing face",
+                 "a plain stone hearth in a cave with clean bare flagstones in front, all light comes from the hot iron and the coals, deep black shadow around", {}),
+    "r_marga2": ("a broad heavy woman of about sixty with short white hair, carrying a square block of pale stone low against her body with both forearms under it, stepping up beside a dry stone wall that closes a mountain pass; the top row of the wall has one open gap of the same size as her block",
+                 "A grey wool shawl knotted at the chest, a wide brown wool dress that falls in heavy folds down to her ankles, a plain leather belt, soft flat leather shoes; natural skin colour on her face and hands, both eyes on the gap",
+                 "a narrow pass between high cliffs, low evening light from the left, open sky through the gap", _C),
+    "g_hollin2": ("a broad-shouldered man of about thirty with short sandy hair and a broken nose, walking up a steep hill path bent forward under a big grey boulder that lies across his shoulders behind his neck, one hand holding it on each side; a small holly bush with spiny green leaves and red berries grows from the top of the boulder",
+                  "A sleeveless brown wool tunic that reaches to his knees, a rope belt, wool cloth bands wound round his lower legs, soft flat leather shoes; natural skin colour, a calm face, both eyes on the path",
+                  "a green hillside with a half-built dry stone wall and three sheep far away, early sun from the left", _C),
+    "g_bark2": ("a very old oak trunk with a woodcutter's iron axe stuck fast in its side, the edge of the blade buried in the bark, the thick bark plates closing round the iron like armour, the long wooden handle hanging down to the right",
+                "Heavy deep-ridged plates of oak bark like the scales of a suit of armour, some moss; a chipped grey iron axe head",
+                "soft green forest air behind the trunk, hard light from the right", _C),
+    "g_bear2": ("a huge old brown bear standing upright on its hind legs with both front paws resting on the trunk of an oak, looking up into the tree, seen from behind and from the side; its whole back from the neck to the rump is covered with a thick blanket of bright green moss, with small ferns and a few little mushrooms growing out of it",
+                "The moss on its back is deep green and soft like a forest floor; shaggy brown fur on the head, arms, sides and heavy hind legs, closed mouth",
+                "an old forest in soft light from the right, pale green mist behind", _C),
+    "g_seedfall2": ("an acorn lying in dark earth just under the grass, split open at its pointed end: one white root goes down from it into the soil and one fresh green shoot with two oak leaves stands up into the light; two more ripe acorns fall through the air at the right from an oak branch at the top",
+                    "Seen exactly from the side in a straight cut through the ground: grass blades along the edge, below them dark soil with small stones and thin roots; the shoot is the brightest spot",
+                    "a forest floor in soft morning light, plain pale paper behind the branch", _C),
+    "r_quake2": ("the main street of a medieval mountain village torn open by an earthquake, a deep black crack running up the middle of the street to a square stone gate tower that leans far to the right, the stone houses with thatched roofs on both sides leaning with it, a wooden hay cart tipping over the edge of the crack",
+                 "Broken paving stones, roof stones falling, dust rising from the edges, solid black inside the crack",
+                 "the empty street seen from low above the crack with the whole horizon tilted, pale daylight through the dust, mountains behind", _C),
+    "r_quake3": ("a medieval mountain village sliding sideways in an earthquake, everything tilted steeply to the right: the low stone houses with thatched roofs, the square gate tower and the fences all lean over at the same angle, and a wide black crack runs through the middle of the street from the bottom edge to the tower",
+                 "Broken paving stones, roof stones falling into the crack, dust rising from its edges",
+                 "the empty street seen from low above the crack, the horizon slanting across the picture, pale daylight through the dust", {}),
+})
+RITES |= {"r_forge2", "g_bark2", "g_seedfall2", "r_quake2", "r_quake3"}
+
+BRIEFS.update({
+    "r_forge2": ("a thick upright iron tablet with rounded corners, just forged, glowing evenly orange hot from edge to edge, standing on a bed of red coals and leaning against the dark stone at the back of a hearth, one simple angular rune shaped like an hourglass on a short stem raised in the middle of its face",
+                 "Heavy rough hammered iron with a bevelled edge, the rune darker than the glowing face",
+                 "a plain stone hearth in a cave with clean bare flagstones in front, all light comes from the hot iron and the coals, deep black shadow around", {}),
+    "r_forge3": ("two thick upright iron tablets in the shape of playing cards, just forged and still orange hot, standing side by side on a bed of red coals and leaning against the back of a hearth, one simple angular rune raised in the middle of each: an hourglass on the left one, a diamond with a line through it on the right one",
+                 "Heavy rough hammered iron with rounded corners and a bevelled edge, the runes darker than the glowing faces",
+                 "a plain stone hearth in a cave with clean bare flagstones in front, all light comes from the hot iron and the coals, deep black shadow around", {}),
+    "g_bark3": ("the trunk of a very old oak, close up, its thick bark grown in big overlapping plates like a suit of scale armour, and three arrows stopped by it: they stick only shallowly in the bark plates, one of them with its shaft snapped in the middle",
+                "Heavy deep-ridged plates of real oak bark with some green moss; plain wooden arrow shafts with grey goose feathers",
+                "soft green forest air behind the trunk, hard light from the right", {}),
+})
+RITES |= {"r_forge2", "r_forge3", "g_bark3"}
+
+ALTS["g_shepherd"] = ("climbing onto the last grey rocks of a mountain ridge, a straight wooden staff planted in his right hand, his left hand resting on the big curled horn of a white ram that climbs beside him; a red stag follows behind them",
+                      "a windy mountain ridge at sunrise, warm orange light from the right against a cold blue valley far below, rough broken rocks with red heather growing between them", {"clay": True})
+BRIEFS["g_hollin2"] = (BRIEFS["g_hollin2"][0], "A knee-length brown homespun wool tunic with wide elbow-length sleeves and a slit at the neck, a rope belt, lower legs wound with pale wool cloth bands, soft flat leather turnshoes; natural skin colour, a calm face, both eyes on the path", BRIEFS["g_hollin2"][2], {"clay": True})
+BRIEFS["r_marga2"] = (BRIEFS["r_marga2"][0], "A grey wool shawl knotted at the chest, a wide brown wool dress that falls in heavy folds over both legs down to her ankles, a plain leather belt with an iron key, soft pointed leather turnshoes; natural skin colour on her face and hands, both eyes on the gap", BRIEFS["r_marga2"][2], {"clay": True})
+_MED = "Everything is medieval, about the year 1350: hand-sewn wool and leather"
+_CLAY = {"clay": True}
+BRIEFS.update({
+    "d_moth": ("one large emperor moth that has settled on the top of a thick burnt-out candle, seen close from the side",
+               "A real night moth: broad powdery wings held half raised above its back, soft wavy bands and one dark round eye spot on each wing, a thick furry body like velvet, two short feathery antennae, six thin legs that hold on to the wax. Long drips of wax run down the candle",
+               "a stone window sill at night, a last thin thread of smoke rising behind the moth, soft light from the left and deep black shadow on the right", _CLAY),
+    "d_moth2": ("one large emperor moth sitting on the top of a thick burnt-out candle, seen close from the side, its broad wings held half raised above its back",
+                "A real night moth with powdery wings, soft wavy bands and one dark round eye spot on each wing, a thick furry body like velvet, two short feathery antennae, thin legs that hold on to the wax. Long drips of wax run down the candle",
+                "a stone window sill at night, a last thin thread of smoke rising behind the moth, soft light from the left and deep black shadow on the right", {}),
+    "d_fencer": ("a lean swordsman of about fifty-five in the middle of a duel, in a deep lunge to the left, his front knee bent and his back leg stretched straight, his right arm stretched out with one long straight sword with a plain cross guard",
+                 "Long grey hair tied back, a lined shaven face, a black quilted doublet with a high collar, grey wool hose, soft leather boots to the knee, a short violet cloak flying behind him. " + _MED,
+                 "a narrow stone bridge with a low parapet, an old gate tower pale in the mist behind, light from the left", _CLAY),
+    "d_banshee": ("a pale mourning woman of about fifty kneeling on the stones at the edge of a dark stream and wringing the water out of a dead soldier's white linen shirt with both hands",
+                  "Long loose white hair, a heavy grey wool mantle over a plain long wool dress, tears on her cheeks, her eyes on the wet cloth. An old iron helmet lies on the stones beside her. " + _MED,
+                  "a still dark stream with reeds, bare willows in the mist behind, soft light from the upper left", _CLAY),
+    "d_shroud": ("a heavy black burial cloth hanging across the stone doorway of a crypt from an iron rail, with arrows caught and held in its folds",
+                 "Thick black velvet in deep upright folds, one large silver moth embroidered in the middle of the cloth, the feathered ends of the arrows standing out of it",
+                 "the outer wall of an old stone crypt at evening, one worn stone step in front of the doorway", _CLAY),
+    "d_snuff": ("a row of candles on a long iron stand; the nearest candle, big in front, has just been put out, its wick a small red point with a thick curl of grey smoke rising high from it",
+                "Thick cream wax candles with long drips; small warm yellow flames burn on all the candles behind, the nearest one is dark and smoking",
+                "a dark chapel with a black stone vault", _CLAY),
+    "d_terror": ("an empty bed in a stone bedroom at night, and on the wall above it the huge black shadow of a hand with long claws reaching down over the pillow",
+                 "A heavy wooden bed, a crumpled white sheet, the blanket sliding to the floor, a small stool with a candle that has just gone out and smokes. The shadow lies flat on the wall like the shadow of a bare tree",
+                 "an old stone chamber, cold moonlight falling on the wall", _CLAY),
+    "d_ferry": ("a gaunt old ferryman of about sixty in a black hooded robe standing at the back of a long narrow wooden boat and pushing it along with one long pole, both fists on the pole, one above the other; in front of him a pale dead soldier sits in the boat, wrapped in a white grave cloth, his hands on his knees",
+                "The ferryman leans his weight on the pole, which goes down into the water behind the boat. The boat has one pointed bow at the right and a square stern at the left. " + _MED,
+                "a wide calm river in the mist, reeds in the near corner, a dark far bank, pale light from the right where they are going", _CLAY),
+    "t_minnow": ("a lean fisherman of about thirty-five wading knee-deep in clear shallow water and pushing one long wooden fish spear down into the water with both hands, seen in full profile",
+                 "Short wet brown hair, natural tanned skin, a calm weathered face with light stubble, a sleeveless blue wool tunic to the knee with a rope belt. A few small silver minnows dart away from the tip of the spear. " + _MED,
+                 "a quiet tidal shallow in the morning, a low stone jetty with one old mooring post far behind, pale empty sky", _CLAY),
+    "t_ray": ("one giant manta ray seen from straight below, its pale white belly large in the picture, and above it on the bright surface the dark hull of a small rowing boat with two oars, pushed aside by its wing",
+              "White belly with two rows of short gill slits, a wide mouth between two horn-shaped head fins, dark edges on both wide pointed wings, one thin whip tail",
+              "clear blue water seen from the sea floor, soft even light from the surface, a few tiny fish", _CLAY),
+    "t_veil": ("a thick curtain of white sea mist hanging between two black rocks at the mouth of a harbour and hiding a stone watchtower; in front, from the left, the carved wooden prow of one longship has stopped before it",
+               "The mist falls from the sky down to the water in soft upright folds like a heavy white curtain; the tower and two bare masts show through it only as pale grey shapes",
+               "flat dark water on a windless morning, wet black rock walls left and right", _CLAY),
+})
+RITES = set(RITES) | {"d_shroud", "d_snuff", "d_terror", "t_veil"}
+for _k in ("d_digger", "d_fencer", "d_banshee", "t_ray", "t_siren"):
+    ALT_FX.pop(_k, None)
+ALTS["t_ray2"] = None
+BRIEFS["t_ray2"] = BRIEFS["t_ray"]
+ALT_WHO.update({
+    "d_digger": "an old gravedigger with a long white beard in a purple wool hood and shoulder cape, a grey belted wool coat to the knee and soft leather boots",
+    "d_fencer": "a lean swordsman of about fifty-five with long grey hair",
+    "d_banshee": "a pale mourning woman of about fifty with long loose white hair",
+    "t_ray": "one giant manta ray", "t_ray2": "one giant manta ray",
+    "t_siren": "a red-haired woman of about thirty-five with three small sea shells in her long wet hair",
+})
+ALT_LOOK.update({
+    "d_digger": "The knight wears a rusty round iron helmet and a rusty mail shirt with torn cloth; we see him from behind. " + _MED,
+    "d_fencer": "A black quilted doublet with a high collar, grey wool hose, soft leather boots to the knee, a torn violet cloak streaming in the wind. " + _MED,
+    "d_banshee": "A heavy grey wool mantle over a plain long grey wool dress with long sleeves, tears on her cheeks. " + _MED,
+    "t_ray": "White belly with two rows of short gill slits, blue-black back, dark tips on both wide pointed wings, one small eye at each side of the head, one thin tail",
+    "t_ray2": "Blue-black back with one white patch on each shoulder, white under the wings, both wide pointed wings the same length, one small eye at each side of the head, one thin tail",
+    "t_siren": "A high-necked blue-grey wool dress with long sleeves, a wide leather belt and a long skirt. " + _MED,
+})
+ALTS.update({
+    "d_digger": ("leaning back with his whole weight and pulling a dead knight up out of an open grave: his right hand is clasped with the raised right hand of the knight, his left hand holds the upright wooden handle of his spade; the knight climbs out of the pit, his left hand on the edge of the grave",
+                 "a graveyard at night, clods of earth sliding into the grave, leaning headstones and bare black trees behind, warm orange torchlight from the left against the cold blue-violet night", _CLAY),
+    "d_fencer": ("crouching on a stone gargoyle high on a cathedral, about to drop into the street, his left hand on the neck of the gargoyle, his right fist holding one long straight sword with a plain cross guard low behind him, both boots on the stone",
+                 "high above a medieval town at night, steep tiled roofs and a few small warm windows far below, warm red light from the left along his edge against the cold blue night sky", _CLAY),
+    "d_banshee": ("wading through a river at night, leaning forward and hauling a huge soaked red war cloak out of the current over her shoulder, both fists closed on the red cloth in front of her shoulder, the cloth trailing behind her in a long diagonal",
+                  "a wide dark river, water breaking white round her skirt, cold blue moonlight from the right against the orange glow of a burning village far away on the left horizon", _CLAY),
+    "t_ray": ("bursting out of the sea towards us with both wide wings spread, its wide mouth open between two horn-shaped head fins, sheets of water pouring off its wings; below it a small medieval fishing boat with one mast is thrown aside by the wave",
+              "a stormy sea late in the day, cold blue-green waves and grey storm clouds, warm orange light from the left on the wet skin", _CLAY),
+    "t_siren": ("kneeling on one knee on the top of a black sea rock and playing a small wooden lyre that rests on her raised knee, her left hand holding its frame and her right hand on the strings, her back straight, her eyes open and looking down at the sea",
+                "a wave breaking white behind the rock, one empty round wooden shield floating in the foam below, the wind throwing her hair and skirt to the left, cold blue-green sea against a copper evening sky, warm light along her hair", _CLAY),
+})
+ALTS["t_ray2"] = ALTS["t_ray"]
+BRIEFS["d_shroud2"] = ("a heavy black burial cloth hanging like a curtain in the arched stone doorway of an old crypt, several arrows stuck in the cloth and held fast, their feathered ends pointing out at us",
+                       "Thick black velvet in deep upright folds, one large silver moth embroidered in the middle, an iron rail above it fixed to the wall at both ends, one broken arrow on the step",
+                       "the outer wall of a stone crypt at evening, seen from the side and a little from below", {})
+BRIEFS["d_snuff2"] = ("a brass candle snuffer, a small bell on a long thin wooden handle, resting on its side on an old stone altar beside a thick candle that has just been put out, a big curl of grey smoke rising from its black wick",
+                      "Behind it a long row of lit candles runs away into the dark, each with a small warm yellow flame. Thick cream wax with long drips",
+                      "a dark chapel with a black stone vault, seen low and close to the altar", {})
+BRIEFS["t_veil2"] = ("a thick curtain of white sea mist hanging between two tall black rocks at the mouth of a harbour, a stone watchtower showing through it only as a faint grey shape",
+                     "The mist falls from the sky down to the water in soft upright folds like a heavy white curtain. In front of it, from the left, the carved wooden prow of one longship has stopped on the flat water",
+                     "flat dark water on a windless morning, seen low over the water, wide view", {})
+RITES |= {"d_shroud2", "d_snuff2", "t_veil2"}
+_C = {"clay": True}
+BRIEFS.update({
+    "d_moth": ("one large emperor moth that has settled on the top of a thick burnt-out candle, seen close from the side",
+               "A real night moth: broad rounded powdery wings with a soft scalloped edge, held half raised above its back, each with soft wavy bands and one dark round eye spot, a thick furry body like velvet, a small furry head with a small black eye, two short wide feather-shaped antennae like combs, six thin furry legs standing on the rim of the wax. Long drips of cream wax run down the candle",
+               "a stone window sill at night, a last thin thread of smoke rising behind the moth, soft light from the left and deep black shadow on the right", _C),
+    "d_banshee": ("a pale mourning woman of about fifty kneeling on the stones at the edge of a dark stream and wringing the water out of a dead soldier's white linen shirt with both hands",
+                  "Long loose white hair, a dark grey hooded cloak hanging down her back, a plain smooth grey linen dress with long narrow sleeves, wet cheeks, her eyes on the wet cloth. The old pointed iron helmet of a knight lies on the stones beside her. Everything is medieval, about the year 1350: hand-sewn cloth and leather",
+                  "a still dark stream with reeds, bare willows in the mist behind, soft light from the upper left", _C),
+    "d_shroud": ("a heavy black burial cloth hanging in the arched stone doorway of a crypt from a rough iron bar, with four arrows caught and held in its folds",
+                 "Thick black cloth in deep upright folds with a ragged lower hem, one large silver moth embroidered in the middle of it, the wooden shafts and grey feathers of the arrows standing out of the cloth",
+                 "the outer wall of an old stone crypt at evening, big worn stones, dark inside the arch above the bar, one worn stone step in front of the doorway", _C),
+    "d_terror": ("an empty bed in an old stone bedroom at night; pale moonlight falls on the stone wall above the bed, and in this light lies one huge soft shadow in the shape of a long clawed hand that reaches down to the pillow",
+                 "The shadow is flat and grey-black like a stain on the wall, the joints of the stones run through it. A heavy wooden bed, a crumpled white sheet, the blanket sliding to the floor, a small stool with a short candle that has just gone out and smokes",
+                 "an old stone chamber with a stone floor, black corners", _C),
+    "t_minnow": ("a lean fisherman of about thirty-five wading knee-deep in clear shallow water and pushing one long wooden fish spear with an iron point down into the water with both hands, seen in profile from a little behind",
+                 "Short wet brown hair, natural tanned skin, a calm weathered face with light stubble, a loose sleeveless blue wool tunic that hangs down to the knee, a rope belt. A few small silver minnows dart away from the point of the spear. Everything is medieval, about the year 1350: hand-sewn wool and leather",
+                 "a quiet tidal shallow in the morning, a low stone jetty with one old mooring post far behind, pale empty sky", _C),
+    "t_ray": ("one giant manta ray seen from straight below, its pale white belly large in the picture, and higher up on the bright surface the dark wooden bottom of one small boat, a pointed oval with its keel, also seen from straight below",
+              "White belly with two rows of five short gill slits, a wide mouth between two horn-shaped head fins with one small dark eye beside each, dark edges on both wide pointed wings, one long thin whip tail",
+              "clear blue water seen from the sea floor, soft even light from the surface, a swell of white foam round the boat, a few tiny fish", _C),
+    "t_veil": ("a thick white bank of sea mist standing in the narrow gap between two black rocks at the mouth of a harbour, soft like smoke and as high as the rocks; the top of a stone watchtower shows in it only as a faint grey shape; in front, from the left, the carved wooden prow of one longship has stopped before it",
+               "The mist is bare white paper with a few soft grey swirls, its ragged lower edge hangs just above the water and spills round the feet of the rocks",
+               "flat dark water on a windless morning, wet black rock walls left and right", _C),
+})
+RITES |= {"d_shroud", "d_terror", "t_veil"}
+ALTS.update({
+    "d_digger": ("leaning back with his whole weight and pulling a dead knight up out of an open grave: his right hand holds the raised right hand of the knight, his left hand holds the upright wooden handle of his spade like an anchor; the knight stands waist-deep in the pit and leans his left hand on the edge",
+                 "a graveyard at night, clods of earth sliding into the black grave, smooth leaning headstones and bare black trees behind, warm orange torchlight from the left against the cold blue-violet night", _C),
+    "d_banshee": ("wading through a river at night, leaning forward and hauling a huge soaked red war cloak out of the current over her shoulder, both fists closed on the red cloth in front of her shoulder, the cloth trailing behind her in a long diagonal",
+                  "a wide dark river under an empty black-blue sky, water breaking white round her skirt, cold blue light on her face from the right against the orange glow of a burning village far away on the left horizon", _C),
+    "t_ray": ("bursting out of the sea towards us with both wide wings spread, its wide toothless mouth open between two horn-shaped head fins, sheets of water pouring off its wings; below it a small medieval fishing boat with one mast is thrown aside by the wave",
+              "a stormy sea late in the day, cold blue-green waves and grey storm clouds, warm orange light from the left on the wet skin", _C),
+    "t_siren": ("kneeling on one knee on the top of a black sea rock and playing a small wooden lyre that rests on her raised knee, one hand holding its frame and the fingers of the other hand on the strings, her back straight, her eyes open and looking down at the sea",
+                "a wave breaking white behind the rock, the wind throwing her hair and her grey cloak to the left, cold blue-green sea against a copper evening sky, warm light along her hair", _C),
+})
+ALT_WHO.update({"d_digger": "an old gravedigger with a long white beard in a purple wool hood and shoulder cape, looking down at the knight",
+                "d_banshee": "a pale mourning woman of about fifty with long loose white hair",
+                "t_siren": "a red-haired woman of about thirty-five with three small sea shells in her long wet hair"})
+ALT_LOOK.update({"d_digger": "The gravedigger wears a plain grey wool robe to the knee with a rope belt and soft plain boots. The knight wears a rusty round iron helmet and a shirt of rusty iron rings; we see him from behind. Everything is medieval, about the year 1350",
+                 "d_banshee": "A plain smooth grey linen dress with long narrow sleeves and a rope belt, clean pale skin, wet cheeks. Everything is medieval, about the year 1350",
+                 "t_ray": "White belly with two rows of five short gill slits, blue-black back, dark tips on both wide pointed wings, one small round eye beside each head fin, one long thin whip tail that hangs down to the water",
+                 "t_siren": "A high-necked plain blue-grey linen dress with long sleeves, a wide leather belt, a long skirt and a short grey cloak. Everything is medieval, about the year 1350"})
+
+_G3 = {
+    "c_sprite": ("a woman of about thirty with brown skin and short dark curls, a lamp lighter standing on a wooden ladder against a high stone wall: one hand is closed round a rung above her head, the other hand holds a thin wooden stick with a small flame at its end to the coals in an iron fire basket on the wall",
+                 "A red wool tunic belted over grey hose, a short grey cloak hanging straight down her back, soft flat leather boots; a calm face, her eyes on the basket",
+                 "the outer wall of a stone watch tower high above a small old town at dusk, its roofs far below; the only fire is the small fire in the basket", dict(clay=True)),
+    "c_scorch": ("an old dented iron knight's helmet lying on its side in tall dry grass, empty, a thin line of smoke rising out of its opening; one narrow burnt black track with glowing red edges runs straight through the grass from the lower left corner up to the helmet and ends there",
+                 "Dark battered iron, a leather chin strap glowing at its end, every blade of dry grass drawn",
+                 "a dry meadow in low evening light seen from above, long shadows, the grass on both sides of the track pale and unburnt", {}),
+    "c_drums": ("a heavy wooden wagon loaded with three huge round war drums in a row, their pale stretched hides facing us, each drum as tall as a man, seen from low beside the front wheel",
+                "Dark wooden drum bodies laced with thick zigzag ropes, pale worn hides with a dark beaten patch in the middle, torn strips of red cloth tied to the rims and blowing in the wind, a spoked wooden wheel",
+                "the crest of a bare hill at dusk under a wide red sky; far below in the valley a long line of tiny torch lights, an army on the march", dict(clay=True)),
+    "c_thrower": ("a huge bald man of about fifty with a long thick black beard, turning like a hammer thrower: both fists together hold the end of an iron chain in front of his hips, and at the other end of the chain a round clay pot full of burning pitch swings low",
+                  "A sleeveless brown leather tunic with a belt, wide dark wool trousers, soft flat leather boots, a short dark cloak; a calm serious face with the mouth closed, his eyes on the field beyond the wall",
+                  "the plank walk behind a wall of pointed wooden stakes at dusk; fire and smoke come only out of the pot", dict(clay=True)),
+    "c_volley": ("a flight of burning arrows seen from the air just behind them, diving down at a tall wooden siege tower on wheels that stands alone on a dark plain far below",
+                 "Long wooden arrows with grey feathers at the back end and burning heads wrapped in cloth, each with a thin line of smoke; the front of the tower is covered with hides, its top floor breaks and leans over, flames where arrows have hit",
+                 "a wet flat plain at night seen steeply from above, puddles that mirror the fire, large black shadows", dict(clay=True)),
+    "s_flock": ("a common starling standing on top of a weathered wooden fence post, its body turned to the right and its head turned back to the left towards its flock",
+                "Glossy black feathers sprinkled with small pale spots, a long thin straight pointed bill, a short square tail, two thin legs with the toes gripping the wood",
+                "the edge of a ploughed field in the evening; far behind on the left hundreds of tiny black starlings pour up out of bare winter trees in one thick dark twisting stream across the sky like smoke; low yellow light on the horizon", dict(clay=True)),
+}
+BRIEFS.update(_G3)
+BRIEFS["c_volleyb"] = _G3["c_volley"][:3] + ({},)
+RITES = set(RITES) | {"c_volleyb"}
+ALT_WHO["ch_vael"] = "a fire mage of about forty, a man with short red-brown hair, a short beard and a broken nose"
+ALT_LOOK["ch_vael"] = "A long brown wool cloak blown out behind him, a leather smith's apron over a rust-red wool tunic, soft flat leather boots; a calm face with the mouth closed, his eyes on the flame"
+ALTS["ch_vael"] = ("coming down the stone steps of a town gate with a long stride and swinging a long burning torch pole low across his body with both fists, its flame lighting the cloth-wrapped tips of the spears that stand upright in a row in front of him",
+                   "the wide steps of a town gate with old green bronze doors at night, orange firelight from below against a deep blue sky, violet smoke", dict(clay=True))
+ALT_FX["ch_vael"] = "the fire jumping from the torch to the spear tips"
+ALT_WHO["s_griffin"] = "a griffin, the head and wings of a golden eagle on the body of a lion"
+ALT_LOOK["s_griffin"] = "Dark brown feathers with a golden neck that turn into short tawny lion fur behind the shoulders, wet from the rain"
+ALTS["s_griffin"] = ("landing on the ridge of a castle roof in a thunderstorm: two scaly yellow eagle feet with long talons grip the ridge in front, two furry hind legs with round lion paws stand on the ridge behind them, both wings raised, the head low with the beak closed, the long lion tail with its dark tuft swinging out",
+                     "a steep castle roof of grey tiles in heavy rain, a slate-blue storm sky with one fork of lightning behind a far tower; warm orange torchlight from the yard below on its chest, beak and front legs", dict(clay=True, photos=["eagle/head_1"]))
+ALT_FX["s_griffin"] = "loosened roof tiles sliding down under its claws"
+ALT_WHO["ch_ravik"] = "a strong man of about thirty-five with dark brown skin and a shaved head"
+ALT_LOOK["ch_ravik"] = "A sleeveless quilted linen jerkin laced at the front over a linen shirt with rolled sleeves, leather bracers, strips of linen wrapped round his fists, wide wool trousers and soft leather boots; a calm face with the mouth closed, his eyes on the shield"
+ALTS["ch_ravik"] = ("driving one fist straight into a round oak shield on a wooden post in a long low lunge seen from the side, the other fist drawn back at his hip; the shield splits down the middle",
+                    "the training yard of a castle in heavy rain at night, wet cobbles, timber galleries behind; two more posts with broken smoking shields behind him; cold blue-white light from the strike against warm orange torchlight along his back", dict(clay=True))
+ALT_FX["ch_ravik"] = "one jagged bolt of lightning running from his knuckles along the crack in the shield"
+
+ALT_WHO["ch_vael"] = "a fire mage of about forty, a man with short red-brown hair and a short beard"
+ALT_LOOK["ch_vael"] = "A long brown wool cloak blown out behind him, a plain leather apron over a loose rust-red linen tunic laced at the neck, wide sleeves, soft high leather boots; clean skin, a calm face with the mouth closed, his eyes on the flame"
+ALTS["ch_vael"] = ("coming down the stone steps of a town gate with a long stride, both fists closed round a long wooden pole with a burning torch head at its low end, which he holds to a row of spears standing upright in front of him; each spear has a leaf-shaped steel blade with a strip of tarred cloth tied under it, and the first strips of cloth already burn",
+                   "the wide steps of a town gate with old green bronze doors at night, orange firelight from below against a deep blue sky, violet smoke", dict(clay=True))
+ALT_FX["ch_vael"] = "the fire passing from the torch to the cloth on the spears"
+ALT_WHO["s_griffin"] = "a griffin: its front half is a golden eagle with a smooth feathered head, a hooked yellow beak and two scaly yellow eagle feet with long talons, its back half is a lion with short tawny fur, two furry hind legs that end in big soft round lion paws and a long tail with a dark tuft"
+ALT_LOOK["s_griffin"] = "Dark brown wing feathers, golden feathers on head and neck, the lion half plain sandy yellow fur, wet from the rain"
+ALTS["s_griffin"] = ("landing on the ridge of a castle roof in a thunderstorm, both wings raised, all four feet on the ridge, the head low with the beak closed",
+                     "a steep castle roof of grey tiles in heavy rain, a slate-blue storm sky with one fork of lightning behind a far tower; warm orange torchlight from the yard below on its chest, beak and front legs", dict(clay=True, photos=["eagle/head_1"]))
+
+BRIEFS["c_scorchb"] = ("an old dented iron helmet with an open face and a pointed top lying on its side in tall dry grass, empty and dark inside, a thin line of smoke rising out of it; one narrow burnt black track with glowing red edges runs straight through the grass from the lower left corner up to the helmet and ends there",
+                       "Dark battered iron with a rolled rim, a leather chin strap glowing at its end, every blade of dry grass drawn, grass standing around and in front of the helmet",
+                       "a dry meadow in low evening light seen from above, long shadows, the grass on both sides of the track pale and unburnt", dict(clay=True))
+RITES = set(RITES) | {"c_scorchb"}
+
+_WON = {
+    "ch_hollin": "g_hollin2",
+    "ch_marga": "r_marga2",
+    "g_bark": "g_bark2",
+    "g_bear": "g_bear2",
+    "g_surge": "g_surgeB",
+    "r_forge": "r_forge3",
+    "r_quake": "r_quake3",
+    "d_snuff": "d_snuff2",
+    "c_volley": "c_volleyb"
+}
+for _k, _v in _WON.items():
+    BRIEFS[_k] = BRIEFS[_v]
+for _d, _old in ((BRIEFS, ["r_forgeB", "g_surgeB", "g_miteB", "r_mendB", "g_hollinB", "g_barkB", "r_brokkB", "g_shepherdB", "r_giantB", "r_forge2", "r_marga2", "g_hollin2", "g_bark2", "g_bear2", "g_seedfall2", "r_quake2", "r_quake3", "r_forge3", "g_bark3", "d_moth2", "t_ray2", "d_shroud2", "d_snuff2", "t_veil2", "c_volleyb", "c_scorchb"]), (ALTS, ["r_brokkB", "g_shepherdB", "r_giantB", "t_ray2"])):
+    for _k in _old:
+        _d.pop(_k, None)
+_R8 = {
+    "c_bellows": "a huge old warty toad sitting on the stone floor of a forge, the whole animal from its nose to its rump, its throat blown up into one great smooth round sac that glows dull orange like coals from inside, its wide mouth closed. Brown bumpy skin, golden eyes with flat dark pupils, one flat round eardrum behind the eye. Each front foot has four plain toes, the hind legs are folded at its sides and end in long feet with five toes, all feet flat on the flagstones. Behind the toad a low stone forge with a bed of glowing coals, an iron hammer lying on the stone block, a little smoke. Seen from the side at an angle, a little from above. Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook: deep black brush shadows, very fine hatching in the lights, true adult proportions, cloth drawn fold by fold, one muted wash of burnt vermilion, everything else ink and bare paper. The drawing fades out into empty cream paper on all four sides. Medieval world, about the year 1350.",
+    "ch_vael": "a master of the kilns, a man of about forty with short rough red-brown hair, a short beard and one thin pale old scar on his cheek, standing in front of his kiln, seen from the knees up. One open hand is held out with the palm up, four fingers side by side and the thumb apart, and a small flame floats just above the palm. His other hand is closed around a long straight iron poker that stands on the floor in front of him. He wears a knee-length brown wool tunic with a plain round neck, a long leather smith's apron tied with cords, and a grey wool cloak with its hood lying on his shoulders, fastened with a round bronze pin. A calm face with the mouth closed. Behind him a round brick kiln with a glowing mouth, a shelf with plain clay jars, a stack of bricks, a few sparks. Image 1 is a grey clay model: keep its exact pose, camera angle, proportions, place in the frame and the number of fingers, legs and toes. Image 2 shows the face and the hair of the same man: keep them. Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook: deep black brush shadows, very fine hatching in the lights, true adult proportions, cloth drawn fold by fold, one muted wash of burnt vermilion, everything else ink and bare paper. The drawing fades out into empty cream paper on all four sides. Medieval world, about the year 1350.",
+    "d_bargain": "a pair of big old iron scales standing at night on the edge of an open grave: a human skull lies in the left pan and pulls it down, a heap of old gold coins lies in the right pan and is lighter. Each pan hangs on three thin chains from the end of the iron beam. The heavy stone lid of the grave has been pushed aside and carries the scales; in front of it the grave is open, deep and black, thin grass grows around the old stone border. A lonely hill with one bare tree far away under a dark sky with a pale moon behind clouds. Image 1 is a grey clay model: keep its exact camera angle and the place and shape of everything in it. Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook: deep black brush shadows, very fine hatching in the lights, true adult proportions, cloth drawn fold by fold, one muted wash of dusty violet, everything else ink and bare paper. The drawing fades out into empty cream paper on all four sides. Medieval world, about the year 1350.",
+    "t_maelstrom": "a gigantic whirlpool lying flat in a dark stormy sea, seen from high above at an angle: one wide oval funnel of heavy water, rings of white foam running round and round it down to a black hole in the middle. On its far rim a small medieval cog, a ship with a round hull of overlapping planks, one mast, one large torn square sail and a small wooden castle at the stern, tips bow first down the inner slope. Long lines of foam, spray blown off the rim, the whole sea turning towards the hole. Image 1 is a grey model: keep its exact camera angle and the place and shape of the funnel and the ship. Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook: deep black brush shadows, very fine hatching in the lights, true adult proportions, cloth drawn fold by fold, one muted wash of deep sea blue, everything else ink and bare paper. The drawing fades out into empty cream paper on all four sides. Medieval world, about the year 1350.",
+    "c_drake_alt": "a dark red dragon climbing steeply through the sky with its rider, a lancer. The rider is a lean man of about forty with a short brown beard and a clear calm face, in a brown hooded cloak that blows back from his shoulders, an iron breastplate over a grey wool tunic and leather boots; he sits on a leather saddle at the base of the dragon's neck with his boot in a stirrup, his right fist closed around one long straight wooden lance with an iron point, his left fist holding one leather rein that runs to the bridle on the dragon's jaw. The dragon has pebbled lizard skin, two horns swept back, two big leather wings of the same size, one on each side, and short strong legs folded under its body, every foot with four toes and one curved claw on each toe. A stream of fire pours forward from its open jaws. A burning valley far below at sunset, smoke and sparks. Image 1 is a grey clay model: keep its exact pose, camera angle, proportions, place in the frame and the number of fingers, legs and toes. Image 2 shows the same dragon and the same man: keep the colour of the dragon, its skin and horns, and the face and the cloak of the man. Ink drawing with pen and brush like the best fantasy card art, painted in rich full colour with inks and gouache right up to every edge of the picture: solid black shadows, varied line weight, true adult proportions, a real face drawn from life, a strong diagonal action seen from a low camera, red and orange fire against a deep blue evening sky, deep darks between them. Medieval world.",
+    "t_newt_alt": "a strong woman of about thirty with long black wet hair and brown skin, wading through foaming surf, her whole body leaning forward, one arm stretched far out with an open hand that shows the sea where to go, four fingers together and the thumb apart; a gigantic wave rises behind her and curls over her head along the line of her arm. Her other arm swings back with the hand closed. She wears a loose dark blue wool tunic with wide sleeves over a grey linen shirt and a cloth belt, her hair streams back in the wind, a calm determined face with the mouth closed. Below the knees her legs are hidden in thick white foam. The open sea at sunset, low orange light shining through the green water of the wave, spray flying. Image 1 is a grey clay model: keep its exact pose, camera angle, proportions, place in the frame and the number of fingers, legs and toes. Image 2 shows the same woman: keep her face, hair, skin and clothes. Ink drawing with pen and brush like the best fantasy card art, painted in rich full colour with inks and gouache right up to every edge of the picture: solid black shadows, varied line weight, true adult proportions, a real face drawn from life, a strong diagonal action seen from a low camera, warm orange light against deep blue-green shadows, deep darks between them. Medieval world."
+}
+for _k, _t in _R8.items():
+    _d, _n = (ALTS, _k[:-4]) if _k.endswith("_alt") else (BRIEFS, _k)
+    _d[_n] = (_t, *_d[_n][1:])

@@ -240,6 +240,7 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 #show .cap{font:700 calc(var(--q)*6)/1.1 var(--text)}
 @keyframes showin{0%{transform:translate3d(0,-26cqh,0) rotate(-7deg) scale(.62);opacity:0}100%{transform:none;opacity:1}}
 .card.big .live{position:absolute;left:0;top:0;width:100%;height:calc(var(--w)*1.4);scale:1.02;pointer-events:none}
+.card.big .art img,.card.big .live{translate:0 var(--up,0)}
 /* 6. Home: the painting fills the sheet down to the people in it, then ends in dry brush. */
 #title{position:absolute;inset:0;z-index:5;overflow:hidden;background:var(--sheet)}
 #title.fresh .tfit>*{animation:risein .6s var(--eo) backwards}
@@ -2361,10 +2362,12 @@ function rulesHTML(c){
 }
 const txSize=t=>{const n=t.replace(/<[^>]+>/g,'').length+(t.match(/<div/g)||[]).length*18;return n>330?6:n>270?5:n>215?4:n>160?3:n>112?2:1;};
 const EDGE={};
+/* How far, in hundredths of its height, a picture moves up on the big card so that the text does not cover what matters. */
+const UP={c_bellows:13,c_colossus:12,c_colossus_alt:14,c_imp:14,c_shimmer:30,c_scorch:8,c_tort:5,d_moth:20,d_bat_alt:12,d_snuff:28,g_bear:10,g_boar:20,g_ent:17,g_titan:15,g_titan_alt:20,g_warden:16,g_hedge:22,g_mite:22,g_spring:12,g_seedfall:20,r_beetle:22,r_giant:26,r_golem:20,r_mole:26,r_tor:8,r_mend:20,r_quake:6,r_ogre_alt:8,s_roc:22,s_roc_alt:20,s_owl:10,s_wyrm_alt:22,t_crab:14,t_eel_alt:30,t_maelstrom:17,t_mirror:36,t_octo:24,t_ray:12,t_ray_alt:10,t_rip:20,t_insight:20,t_veil:20,t_turtle:16,t_seer:6};
 function cardHTML(cid,o={}){
   const c=CARDS[cid],isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid),e=EDGE[cid]||(EDGE[cid]=1+[...cid].reduce((a,x)=>a+x.charCodeAt(0),0)%3);
   const tx=o.big?rulesHTML(c):'';
-  let h=`<div class="card f-${c.faction} t-${c.type} e${e}${o.big?' big n'+txSize(tx):''}${isAlt?' isalt':''}${o.cls?' '+o.cls:''}" data-cid="${cid}"${o.ref?` data-ref="${o.ref}" role="button" tabindex="0" aria-label="${c.name}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:o.big?` data-key="b-${cid}${isAlt?'a':''}"`:''}${o.style?` style="${o.style}"`:''}><div class="art">${art(cid,o.alt,o.big,o.lazy)}</div>`;
+  let h=`<div class="card f-${c.faction} t-${c.type} e${e}${o.big?' big n'+txSize(tx):''}${isAlt?' isalt':''}${o.cls?' '+o.cls:''}" data-cid="${cid}"${o.ref?` data-ref="${o.ref}" role="button" tabindex="0" aria-label="${c.name}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:o.big?` data-key="b-${cid}${isAlt?'a':''}"`:''}${o.style?` style="${o.style}"`:''}><div class="art"${o.big&&UP[cid+(isAlt?'_alt':'')]?` style="--up:-${UP[cid+(isAlt?'_alt':'')]}%"`:''}>${art(cid,o.alt,o.big,o.lazy)}</div>`;
   const champ=c.type==='champ',cost=o.cost!=null?o.cost:c.cost,p=o.power!=null?o.power:c.power;
   if(!champ&&!o.fld)h+=`<div class="cost${cost<c.cost?' cheap':cost>c.cost?' dear':''}"><span>${cost}</span></div>`;
   if(o.big)h+=`<div class="bx"><div class="nm"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${champ?'Leader':c.type==='ally'?'Ally'+(c.tribe?', '+TRIBE[c.tribe]:''):c.counter?'Counter rite':'Rite'} · ${c.duo?FACTIONS[c.faction].short+' and '+FACTIONS[c.duo].short:FACTIONS[c.faction].name}</div><div class="tx">${tx}</div>${LINE[cid]?`<p class="ln">${LINE[cid]}</p>`:''}</div>`;
