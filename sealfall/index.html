@@ -729,7 +729,8 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 
 /* the clearing */
 .mid{z-index:2;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--q)*2);padding:0 calc(var(--q)*2.6) calc(var(--q)*2.6) calc(var(--q)*4);color:var(--ink)}
-.mx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:calc(var(--q)*.7)}
+.mx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:calc(var(--q)*.7);transition:opacity .22s}
+#app:has(.banner) .mx{opacity:0;transition-duration:.1s}
 .m1{font:800 calc(var(--q)*7)/1.06 var(--text);letter-spacing:-.01em;text-wrap:balance}
 .m2{font:600 calc(var(--q)*3.6)/1.25 var(--text);color:var(--ink2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .m2 b{color:var(--red);font-weight:800}
@@ -907,10 +908,11 @@ html.pcw .cut p{left:calc(30% + calc(var(--q)*78))}
 html.pcw #show .card.big{--w:calc(var(--q)*70)}
 #pcdock,#pcbar{display:none}
 html.pc{--appwin-ink:#2a1f17;--appwin-hover:rgba(42,31,23,.14);--appwin-press:rgba(42,31,23,.24)}
-html.pc.duel:not(.pgon){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
-html.pc:not(.pgon,.duel){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
+html.pc.pcw.duel:not(.pgon){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
+html.pc.pcw:not(.pgon,.duel){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
+html.pc.pcw:has(#modal:not([hidden])){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
 html.pc:has(#modal:not([hidden]) :is(.end,.swp)){--appwin-ink:#2a1f17;--appwin-hover:rgba(42,31,23,.14);--appwin-press:rgba(42,31,23,.24)}
-html.pc:has(:is(#insp,#pack,#modal.deep):not([hidden])){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
+html.pc.pcw:has(:is(#insp,#pack,#modal.deep):not([hidden])){--appwin-ink:#f3e9d2;--appwin-hover:rgba(243,233,210,.16);--appwin-press:rgba(243,233,210,.26)}
 html.pcw #pcdock{--q:.52vh;display:block;position:fixed;left:0;top:0;width:min(33vh,26vw);pointer-events:none;z-index:43;opacity:0;scale:.95;transition:opacity .14s ease,scale .2s var(--eo)}
 html.pcw #pcdock.on{opacity:1;scale:1}
 #pccard{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*5);padding:calc(var(--q)*4) calc(var(--q)*3) calc(var(--q)*2)}
@@ -1256,7 +1258,7 @@ const DECKS={
   storm:[['s_wren',4],['s_swift',4],['s_juno',1],['s_hawk',3],['s_kite',2],['s_chanter',4],['s_chain',1],['s_crane',2],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',1],['s_bolt',1],['s_updraft',1],['s_owl',1],['s_ram',1]],
   stone:[['r_pebble',3],['r_mole',3],['r_smith',2],['r_goat',2],['r_golem',2],['r_bear',2],['r_shield',2],['r_miner',1],['r_tor',1],['r_ogre',2],['r_wurm',1],['r_titan',2],['r_wall',3],['r_crush',1],['r_forge',2],['r_quake',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a leader.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you already made this turn (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a leader.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you make in a turn, its own included (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
 const TRIBE={folk:'Folk',beast:'Beast',wing:'Wing',deep:'Deep'};
 {const m={c_brand:'folk',c_dancer:'folk',c_rat:'folk',c_sprite:'folk',c_thrower:'folk',d_banshee:'folk',d_digger:'folk',d_fencer:'folk',d_ferry:'folk',d_guard:'folk',d_mourner:'folk',d_reaper:'folk',d_thief:'folk',d_weaver:'folk',g_archer:'folk',g_guard:'folk',g_seed:'folk',g_shepherd:'folk',r_miner:'folk',r_shield:'folk',r_smith:'folk',s_chanter:'folk',s_djinn:'folk',s_hawk:'folk',s_juno:'folk',s_kite:'folk',t_minnow:'folk',t_newt:'folk',t_seer:'folk',t_siren:'folk',c_bellows:'beast',c_colossus:'beast',c_fox:'beast',c_imp:'beast',c_pup:'beast',c_ram:'beast',c_tort:'beast',d_adder:'beast',g_bear:'beast',g_boar:'beast',g_ent:'beast',g_hedge:'beast',g_mite:'beast',g_sprout:'beast',g_stag:'beast',g_titan:'beast',g_warden:'beast',g_elder:'beast',r_bear:'beast',r_beetle:'beast',r_giant:'beast',r_goat:'beast',r_golem:'beast',r_mole:'beast',r_ogre:'beast',r_pebble:'beast',r_tor:'beast',r_titan:'beast',r_wurm:'beast',s_ram:'beast',c_drake:'wing',c_phoenix:'wing',d_bat:'wing',d_moth:'wing',d_shade:'wing',d_wisp:'wing',s_crane:'wing',s_flock:'wing',s_griffin:'wing',s_owl:'wing',s_roc:'wing',s_swift:'wing',s_wren:'wing',s_wyrm:'wing',t_gull:'wing',t_heron:'wing',t_crab:'deep',t_eel:'deep',t_fry:'deep',t_jelly:'deep',t_levi:'deep',t_octo:'deep',t_ray:'deep',t_turtle:'deep'};for(const c in m)if(CARDS[c])CARDS[c].tribe=m[c];}
@@ -1648,7 +1650,7 @@ async function netTurn(p){
 }
 function defUI(dp,B){
   return new Promise(res=>{
-    closeInsp();if(!UI.def)UI.def={B,dp:dp.id,guard:null,picks:[],covers:[]};
+    closeInsp();closeSheet();if(!UI.def)UI.def={B,dp:dp.id,guard:null,picks:[],covers:[]};
     UI.mode='defend';
     UI.resolve=amb=>{const d=UI.def;UI.resolve=null;UI.mode='wait';if(amb!=null)return res({amb});UI.def=null;res({g:d.guard?d.guard.uid:null,c:d.picks.slice(),v:d.covers.map(u=>u.uid)});};
     render();
@@ -1670,7 +1672,7 @@ async function netDefend(dp,B){
   }
 }
 async function startNetDuel(cfg,me,tx,log){
-  closeSheet();modalEl.hidden=true;
+  closeInsp();closeSheet();modalEl.hidden=true;
   RNG=seeded(cfg.seed);
   newGame(cfg.f[0],cfg.f[1],true,false,cfg.decks[0],cfg.decks[1]);
   const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false,t0:cfg.t0==null?null:cfg.t0,clock:null,cur:null,auto:false,tick:setInterval(netTick,250)};
@@ -2085,7 +2087,7 @@ function defOptions(dp,B){
 async function humanDefend(dp,B){
   const o=defOptions(dp,B);
   if(!o.guards.length&&!o.cards.length&&!o.covers.length)return {guard:null,cards:[],covers:[]};
-  await ensureView(dp);
+  await ensureView(dp);closeInsp();closeSheet();
   return new Promise(res=>{
     const prev=UI.mode;closeInsp();
     UI.mode='defend';UI.def={B,dp:dp.id,guard:null,picks:[],covers:[]};
@@ -2142,7 +2144,7 @@ function playHand(i){
   else act(()=>playCard(me,i));
 }
 function startAttack(u,live){
-  const me=G.players[G.view],o=opp(me),say=`Choose what ${card(u).name} attacks`,A=()=>({A:pow(me,u)+momentum(me)+atkBonus(me,u),u,live}),all=()=>[o.champ,...o.field.filter(x=>x.spent)];
+  const me=G.players[G.view],o=opp(me),say=`Choose what ${card(u).name} attacks`,A=()=>({A:pow(me,u)+momentum(me)+atkBonus(me,u)+(!u.isChamp&&hasKw(u,'volt')&&(me.flags.atk||0)<3?1:0),u,live}),all=()=>[o.champ,...o.field.filter(x=>x.spent)];
   if(NET){
     if(UI.mode!=='idle'||!UI.netAct||!canAttack(me,u))return;
     (async()=>{UI.atk=A();const t=await pickUI(all(),say,true);UI.atk=null;if(t&&UI.netAct)UI.netAct({a:'attack',u:u.uid,t:t.uid});else render();})();return;
@@ -2277,7 +2279,7 @@ function onAct(act_,el){
     case 'home':T.step=0;T.picks=[];closeSheet();break;
     case 'continue':resumeSaved();break;
     case 'usedeck':PREF[selKey()]=el.dataset.v||null;storeDecks();renderTitle();break;
-    case 'decks':ED.del=null;if(ED.deck&&onPage('edit')&&edState(ED.deck)!==ED.was&&performance.now()-(ED.ask||-9e9)>4000){ED.ask=performance.now();toast('Your changes are not saved. Press again to leave them.');break;}openDecks();break;
+    case 'decks':ED.del=null;if(ED.deck&&!onPage('edit')&&edState(ED.deck)!==ED.was){renderEditor();break;}if(ED.deck&&onPage('edit')&&edState(ED.deck)!==ED.was&&performance.now()-(ED.ask||-9e9)>4000){ED.ask=performance.now();toast('Your changes are not saved. Press again to leave them.');break;}openDecks();break;
     case 'newdeck':newDeck(el.dataset.v);break;
     case 'editdeck':editDeck(el.dataset.v);break;
     case 'deldeck':if(ED.del===el.dataset.v){MYDECKS=MYDECKS.filter(x=>x.id!==ED.del);ED.del=null;storeDecks();openDecks();}else{ED.del=el.dataset.v;if(ED.deck)renderEditor();else openDecks();}break;
@@ -2382,7 +2384,7 @@ const falls=(p,u)=>UI.atk&&UI.atk.u&&hasKw(UI.atk.u,'cleave')&&p.seals.length>1?
 function roleOf(p,u){
   if(UI.mode==='target'&&UI.cands.includes(u.uid)){
     if(!UI.atk)return {cand:1};
-    const A=UI.atk.A,own=pow(p,u),cov=coverMax(p,u);
+    const w=card(UI.atk.u).onAttack,A=UI.atk.A+(w&&w.k==='vsChamp'&&u.isChamp?w.n:0),own=pow(p,u),cov=coverMax(p,u);
     if(own>A)return {cand:1,t:'Fails',s:`${A} vs ${own}`};
     return {cand:1,c:'r',t:u.isChamp?falls(p,u):'Wins',s:own+cov>A?`+${cov} possible`:`${A} vs ${own}`};
   }
@@ -2439,7 +2441,7 @@ function midHTML(me){
   const last=G.log[G.log.length-1]||'',cur=G.players[G.turn],op=opp(me),C=NET&&NET.clock&&NET.clock.due!=null?' <span class="clk"></span>':'';
   if(UI.mode==='target'){
     const a=UI.atk,cov=a?coverMax(op,null):0;
-    return `<div class="mid target" data-a="mid"><div class="mx"><div class="m1">${UI.prompt}${C}</div><div class="m2">${a?`It hits with ${a.A}.${cov?` They can add ${cov}.`:''}`:'Tap one of the lit cards.'}</div></div>${UI.optional?`<button class="btn ghost" data-act="skip">${a||UI.prompt.startsWith('Field full')?'Cancel':'Skip'}</button>`:''}</div>`;
+    return `<div class="mid target" data-a="mid"><div class="mx"><div class="m1">${UI.prompt}${C}</div><div class="m2">${a?`It hits with ${a.A}${card(a.u).onAttack&&card(a.u).onAttack.k==='vsChamp'?`, or ${a.A+card(a.u).onAttack.n} against the leader`:''}.${cov?` They can add ${cov}.`:''}`:'Tap one of the lit cards.'}</div></div>${UI.optional?`<button class="btn ghost" data-act="skip">${a||UI.prompt.startsWith('Field full')?'Cancel':'Skip'}</button>`:''}</div>`;
   }
   if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A,B=UI.def.B,ap=G.players[B.ap],any=UI.def.guard||UI.def.picks.length||UI.def.covers.length,cl=hasKw(B.att,'cleave')&&c.dp.seals.length>1;
@@ -2525,7 +2527,7 @@ function inspParts(ref){
   if(ref[0]==='t'||ref[0]==='s')h=cardHTML(ref.slice(2),{big:true});
   else if(ref[0]==='g'){const cid=ref.slice(2),c=CARDS[cid];h=cardHTML(cid,{big:true});state=c.type==='champ'?'':`${RAR[rar(c)]}, you own ${COLL.own[cid]||0}`;
     if(COLL.alt[cid]&&art.hasAlt(cid))acts=`<button class="btn ghost" data-act="altart" data-v="${cid}">${COLL.use[cid]?'First picture':'Second picture'}</button>`;
-    if(c.type==='champ'&&!onPage('tale-'+cid))acts=`<button class="btn ghost" data-act="ltale" data-v="${cid}">Read the story</button>`+acts;}
+    if(c.type==='champ'&&packEl.hidden&&!onPage('tale-'+cid))acts=`<button class="btn ghost" data-act="ltale" data-v="${cid}">Read the story</button>`+acts;}
   else if(ref[0]==='h'){
     const i=+ref.slice(2),cid=me&&me.hand[i];if(!cid)return null;
     h=cardHTML(cid,{big:true,cost:costOf(me,cid)});
@@ -2702,7 +2704,7 @@ const loreTrio=(f,sub)=>`<div class="ltrio">${FACTIONS[f].heads.map(c=>`<button 
 const loreName=n=>`<div class="lnm"><h4>${n[1]} <span>${n[2]}</span></h4>${n[3]?`<div class="lwx f-${n[0]}" role="img" aria-label="${n[3]} of 5 pieces">${'<i></i>'.repeat(n[3])}</div>`:''}<p>${n[4]}</p></div>`;
 function openLore(){
   let b=`<button class="lbig" data-key="h" data-act="lhist"><i class="lpic" style="--pic:url(ui/tale_5.jpg)"></i><b>The Great Seal</b><small>What happened, from the beginning</small></button>`;
-  for(const f in LPIC)b+=`<section class="lland f-${f}" data-key="${f}"><button class="lhd" data-act="lland" data-v="${f}"><i class="lpic" style="--pic:url(ui/home_${LPIC[f]}.jpg)"></i><b>${LANDTALE[f][0]}</b><small>${FACTIONS[f].name}</small></button>${loreTrio(f)}</section>`;
+  for(const f in LPIC)b+=`<section class="lland f-${f}" data-key="${f}"><button class="lhd" data-act="lland" data-v="${f}"><i class="lpic" style="--pic:url(ui/place_${LPIC[f]}.jpg)"></i><b>${LANDTALE[f][0]}</b><small>${FACTIONS[f].name}</small></button>${loreTrio(f)}</section>`;
   page('lore',pageHTML('lore','Lore',b));
 }
 function openHistory(){
@@ -2711,7 +2713,7 @@ function openHistory(){
 }
 function openLand(f){
   const l=LANDTALE[f],n=NAMES.filter(x=>x[0]===f);
-  page('land-'+f,pageHTML('land',FACTIONS[f].name,`<div class="lhero wide" style="--pic:url(ui/home_${LPIC[f]}.jpg)"></div><div class="ltx"><h1>${l[0]}</h1>${lorelinks([l[1]])}${loreTrio(f,1)}<h3>Others who carry a piece</h3>${n.map(loreName).join('')}</div>`,{f}));
+  page('land-'+f,pageHTML('land',FACTIONS[f].name,`<div class="lhero wide" style="--pic:url(ui/place_${LPIC[f]}.jpg)"></div><div class="ltx"><h1>${l[0]}</h1>${lorelinks([l[1]])}${loreTrio(f,1)}<h3>Others who carry a piece</h3>${n.map(loreName).join('')}</div>`,{f}));
 }
 function openTale(c){
   const t=LEADTALE[c],k=CARDS[c],f=k.faction,h=FACTIONS[f].heads,nx=LTALES[(LTALES.indexOf(c)+1)%LTALES.length],alt=COLL.use[c]&&COLL.alt[c]&&art.hasAlt(c);
@@ -2733,10 +2735,10 @@ function openRules(){
   b+=rule('Your turn',fig(`<i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr off"></i><b class="pl1">+1</b><i class="bk1"></i>`,'turn'),[`Your cards stand up, you draw 1 card and you get 1 more aether, up to ${MAXAE}. Aether you spend comes back every turn.`,'Whoever goes first draws no card and nobody attacks on that turn.']);
   b+=rule('Playing cards',fig(`${cardHTML('c_ram')}${cardHTML('c_fox')}${cardHTML('c_volley')}`,'play'),[`The drop on a card is its cost. <b>Allies</b> stay on your field, ${MAXFIELD} at most, and attack from your next turn. <b>Rites</b> happen once and are gone.`]);
   b+=rule('Attacking',fig(`${cardHTML('c_ram')}<i class="to"></i>${cardHTML('t_turtle',{cls:'tilt'})}`,'atk'),['Attack the rival leader, or a rival ally that is tilted. An ally that stands upright cannot be attacked.','Equal or higher power wins. Attacking tilts your card, so the rival can hit it back.',`Every attack after the first one in a turn has <b>+1</b>: this is momentum.`]);
-  b+=rule('Defending',fig(`${cardHTML('t_eel')}<i class="to"></i>${cardHTML(me)}<b class="pl1">+${CARDS.c_ram.cover||2}</b>${cardHTML('c_ram',{cls:'tilt'})}`,'def'),['When you are attacked, tilt your upright allies to add their <b>cover</b>. A Guardian can take the hit instead. Counter rites and Ambush allies can be played from your hand.']);
+  b+=rule('Defending',fig(`${cardHTML('t_eel')}<i class="to"></i>${cardHTML(me)}<b class="pl1">+${CARDS.c_ram.cover||2}</b>${cardHTML('c_ram',{cls:'tilt'})}`,'def'),['When you are attacked, tilt your upright allies to add their <b>cover</b>. A Guardian can take the hit instead. Counter rites can be played from your hand with aether that you kept, and Ambush allies arrive for free.']);
   b+=rule('Broken seals',fig(`<i class="wx off f-${cl}"></i><i class="to"></i><i class="bk1"></i><b class="pl1">+1</b><i class="dr"></i>`,'brk'),['A broken seal goes to its owner’s hand and gives 1 aether. The player who is losing gets more to play with.','At 2 seals or fewer, a leader <b>awakens</b>: its second ability switches on.']);
   b+=`<section class="rule"><h3>The signs on cards</h3><p>Touch a word on an open card to read what it does.</p><div class="kws"><div><span class="k">${icon('cover')}</span><p><b>Cover.</b> Power it adds when it tilts to help a defender.</p></div>${Object.keys(KW).map(kw).join('')}</div></section>`;
-  b+=`<section class="rule">${more('More about aether',['Before you attack, you can <b>infuse</b> a card: 1 aether gives it +1 power until your turn ends. Open the card and press Infuse.','Aether you did not spend is lost at the end of the turn. Only Oma keeps 1 of it.'])}${more('Other ways to win',['Three leaders can also win without breaking seals. Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The count is on their card.'])}${more('Tribes and Last Breath',['Every ally is Folk, Beast, Wing or Deep. Some allies get stronger with others of their tribe.','<b>Last Breath</b> happens when the ally is defeated.'])}${more('A full field',['You can still play an ally: choose one of yours to leave first. It goes to your trash and its effects do not happen.'])}${more('Best of 3',[`Win two games to win the match. Between games you can swap cards with your side deck, up to ${SIDESIZE} cards, one for one. Whoever lost goes first in the next game.`])}${more('Campaign, levels and boosters',['The campaign has three acts of eighteen rivals. Every win gives boosters and cards.','Duels give experience. Each level gives a booster of 5 cards. The Storm Aerie joins you at level 3 and the Stone Hold at level 5.'])}${more('Your own decks',[`A deck has ${DECKSIZE} cards of its leader’s clans, ${MAXCOPY} copies of a card at most. The third leader of each clan leads two clans at once.`])}</section>`;
+  b+=`<section class="rule">${more('More about aether',['Before you attack, you can <b>infuse</b> a card: 1 aether gives it +1 power until your turn ends. Open the card and press Infuse.','Aether you did not spend stays ready in the rival’s turn, to pay for Counter rites. It does not add up: your next turn starts fresh. Only Oma carries 1 over.'])}${more('Other ways to win',['Three leaders can also win without breaking seals. Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The count is on their card.'])}${more('Tribes and Last Breath',['Every ally is Folk, Beast, Wing or Deep. Some allies get stronger with others of their tribe.','<b>Last Breath</b> happens when the ally is defeated.'])}${more('A full field',['You can still play an ally: choose one of yours to leave first. It goes to your trash and its effects do not happen.'])}${more('Best of 3',[`Win two games to win the match. Between games you can swap cards with your side deck, up to ${SIDESIZE} cards, one for one. Whoever lost goes first in the next game.`])}${more('Campaign, levels and boosters',['The campaign has three acts of eighteen rivals. Every win gives boosters and cards.','Duels give experience. Each level gives a booster of 5 cards. The Storm Aerie joins you at level 3 and the Stone Hold at level 5.'])}${more('Your own decks',[`A deck has ${DECKSIZE} cards of its leader’s clans, ${MAXCOPY} copies of a card at most. The third leader of each clan leads two clans at once.`])}</section>`;
   b+=`<div class="links"><button data-act="guideon">Show me the tips in my next duel</button></div>`;
   page('rules',pageHTML('rules','How to play',b));
 }
@@ -2756,7 +2758,7 @@ function xpGain(g){
 async function gameOver(){
   if(!NET)clearSave();closeInsp();closeSheet();
   const w=G.players[G.winner],two=G.pvp&&!NET,won=two||(NET?G.winner===NET.me:G.winner===0),head=two?`${nm(w)} wins`:(won?'Victory':'Defeat');
-  await sleep(900);
+  await sleep(900);closeInsp();closeSheet();
   music.duck(true);if(won)music.sting('win',sfx.win);else music.sting('lose',sfx.lose);buzz(won?[20,50,20,50,60]:40);
   const gifts=[];let xp='';
   if(!two){const x=xpGain((won?60:30)*(G.ser?2:1));xp=x.html;if(x.up)gifts.push(`Level ${COLL.lvl}: one more booster.`);for(const f of x.crews)gifts.push(`The ${FACTIONS[f].name} joins you with its full deck.`);}
@@ -2819,7 +2821,7 @@ function onMsg(m){
     case 'resync':if(NET&&NET.id===m.id)for(let k=m.n;k<NET.log.length;k++)onSend({t:'move',id:NET.id,seq:k,m:NET.log[k]});return;
     case 'rival':if(NET&&NET.id===m.id){NET.away=!m.on;render();}return;
     case 'ended':
-      delete ON.done[m.id];
+      delete ON.done[m.id];if(ON.pending&&ON.pending.id===m.id)ON.pending=null;
       if(NET&&NET.id===m.id&&m.why!=='done'){
         const r=esc(NET.names[1-NET.me]);
         if(m.why==='quit')netStop(`${r} gave up the duel.`,m.winner===NET.me);
@@ -2944,7 +2946,7 @@ const storeSnd=()=>{try{localStorage.setItem('sealfall.sound.v1',JSON.stringify(
 const sfx=(()=>{
   let ac=null,nz=null,out=null;
   const ctx=()=>{
-    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C();}catch(e){return null;}out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
       const n=ac.sampleRate;nz=ac.createBuffer(1,n,n);const d=nz.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
     if(ac.state==='suspended')ac.resume();return ac;};
   let LD=0;const ok=()=>SND.sfx&&!FAST&&!document.hidden&&ctx()&&(ac.state==='running'||!!(navigator.userActivation&&navigator.userActivation.isActive))&&(LD||(LD=1,load()),true);
@@ -3358,7 +3360,7 @@ function swapUI(p){
   return new Promise(r=>{SW.res=r;swapDraw();});
 }
 function swapDraw(){
-  const b=SW;if(!b)return;
+  const b=SW;if(!b)return;b.leave=false;
   const was={};modalEl.querySelectorAll('.swc').forEach(e=>{was[e.dataset.v]=e.getBoundingClientRect();});
   const size=o=>Object.values(o).reduce((a,x)=>a+x,0),list=o=>Object.keys(o).sort((a,c)=>(CARDS[a].type==='rite')-(CARDS[c].type==='rite')||CARDS[a].cost-CARDS[c].cost||(a<c?-1:1));
   const has=size(b.side)>0,out=Object.keys(b.deck0).reduce((a,c)=>a+Math.max(0,b.deck0[c]-(b.deck[c]||0)),0);
@@ -3382,12 +3384,12 @@ function swapDraw(){
 }
 function swapFits(x,y){
   const a=x.split(':'),b=y.split(':'),i=a[0]==='side'?a[1]:b[1],o=a[0]==='side'?b[1]:a[1];
-  return i!==o&&okCard(SW.k,i);
+  return i!==o&&okCard(SW.k,i)&&(SW.deck[i]||0)<MAXCOPY;
 }
 function swapTap(id){
   const b=SW;if(!b||b.done)return;const [row,c]=id.split(':');if(!b[row]||!b[row][c])return;
   if(!b.sel||b.sel.split(':')[0]===row){b.sel=b.sel===id?null:id;sfx.tap();return swapDraw();}
-  if(!swapFits(b.sel,id))return toast(b.sel.split(':')[1]===c?'That is the same card.':'Your leader cannot lead that card.');
+  if(!swapFits(b.sel,id))return toast(b.sel.split(':')[1]===c?'That is the same card.':(b.deck[row==='side'?c:b.sel.split(':')[1]]||0)>=MAXCOPY?`${MAXCOPY} copies is the most.`:'Your leader cannot lead that card.');
   const i=row==='side'?c:b.sel.split(':')[1],o=row==='side'?b.sel.split(':')[1]:c,mv=(from,to,x)=>{if(--b[from][x]<1)delete b[from][x];b[to][x]=(b[to][x]||0)+1;};
   mv('side','deck',i);mv('deck','side',o);b.sel=null;b.moved={['deck:'+i]:'side:'+i,['side:'+o]:'deck:'+o};sfx.card();swapDraw();
 }
@@ -3462,7 +3464,7 @@ let COLL=null;
 const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Leader'];
 const UNLOCK={storm:3,stone:5},NEWCREW=[];
 const crewOpen=f=>!UNLOCK[f]||COLL.lvl>=UNLOCK[f];
-const STARTSET=f=>{const own={};for(const k of [f,f+'2'])for(const [c,n] of Object.entries(tally(spread(DECKS[k]).concat(spread(SIDES[k])))))own[c]=Math.max(own[c]||0,n);return Object.entries(own);};
+const STARTSET=f=>{const own={};for(const k of [f,f+'2'])for(const [c,n] of Object.entries(tally(spread(DECKS[k]).concat(spread(SIDES[k])))))own[c]=Math.max(own[c]||0,Math.min(MAXCOPY,n));return Object.entries(own);};
 const keyD=d=>d.faction+SUF[d.head|0]||'';
 const keyOpen=k=>clansOf(k).every(crewOpen);
 const hsel=f=>{const h=(PREF.head&&PREF.head[f])|0;return h===2&&!keyOpen(f+'3')?0:h;},keyFor=f=>f+SUF[hsel(f)];
@@ -3616,12 +3618,14 @@ async function packTap(){
   if(PK.busy)PK.an.forEach(a=>a.finish());
   if(PK.busy||!PK.cards||PK.i>=PK.cards.length)return;
   if(PK.i===PK.cards.length-1){PK.i++;packSummary();return;}
-  PK.busy=true;
+  const c=PK.cards;
   if(PK.i<0){
-    const pk=packEl.querySelector('.pk');
-    if(pk&&!still())await unseal(pk);else sfx.seal();
+    const pk=packEl.querySelector('.pk');PK.busy=true;
+    try{if(pk&&!still())await unseal(pk);else sfx.seal();}catch(e){}
+    if(PK.cards!==c)return;
+    PK.busy=false;if(PK.i>=0)return;
   }
-  PK.i++;packShow();PK.busy=false;
+  PK.i++;packShow();
 }
 function packShow(){
   const x=PK.cards[PK.i],c=CARDS[x.cid],r=rar(c),n=PK.cards.length;
@@ -3722,7 +3726,7 @@ function renderEditor(){
   page('edit',h,'shop');
 }
 {let lp=0,lpDone=false,x0=0,y0=0;
-  const LPS='[data-lp],.bc,[data-ref],.card[data-cid]',lpRef=b=>b.dataset.lp?'g:'+b.dataset.lp:b.classList.contains('bc')?'g:'+b.dataset.v:(b.closest('[data-ref]')||b).dataset.ref||(b.dataset.cid?'g:'+b.dataset.cid:'');
+  const LPS='[data-lp],.bc,[data-ref],.card[data-cid]',lpRef=b=>b.closest('#insp')?'':b.dataset.lp?'g:'+b.dataset.lp:b.classList.contains('bc')?'g:'+b.dataset.v:(b.closest('[data-ref]')||b).dataset.ref||(b.dataset.cid?'g:'+b.dataset.cid:'');
   addEventListener('pointerdown',e=>{lpDone=false;const b=e.target.closest(LPS);if(!b)return;x0=e.clientX;y0=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{const r=lpRef(b);if(!r)return;lpDone=true;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}sfx.tap();openInsp(r);},450);},true);
   const lpMove=(x,y)=>{if(Math.hypot(x-x0,y-y0)>10)clearTimeout(lp);};
   addEventListener('pointermove',e=>lpMove(e.clientX,e.clientY),true);
@@ -3737,7 +3741,7 @@ app.addEventListener('input',e=>{if(e.target.dataset.in==='dname'&&ED.deck)ED.de
 /* ===================== title, saving, boot ===================== */
 const T={mode:'ai',step:0,picks:[],sel:'cinder'};
 let SAVED=null;
-const HOMES=['ui/home_1.jpg','ui/home_2.jpg','ui/home_3.jpg','ui/home_4.jpg','ui/home_5.jpg','ui/home_6.jpg'],HOMEF=['cinder','grove','stone','tide','storm','dusk'];
+const HOMES=[1,2,3,4,5,6].map(n=>`ui/place_${n}.jpg`),HOMEF=['cinder','grove','stone','tide','storm','dusk'];
 const HOMEFX=[
  {light:[1,.45,.12],sky:[.03,-.004,.045,.012],low:[.012,.02,.05,.02],hz:.6,fog:[.2,.09,.06],fogk:.5,flick:.34,wind:.8,dots:[[0,46,.23,.79,.16,.05,4.6,2.1,.62,.5,.03],[0,46,.80,.79,.14,.05,4.6,2.1,.62,.5,-.03],[0,34,.5,.95,1.1,.1,7,2.6,.9,.95,.03],[0,9,.5,1,1,.1,6,6,1,1,.06],[0,14,.385,.31,.012,.01,3.6,1.3,.42,.24,.05],[0,14,.455,.295,.02,.01,3.6,1.3,.42,.24,.05],[0,14,.595,.28,.02,.01,3.6,1.3,.42,.24,.05],[0,12,.69,.35,.02,.01,3.6,1.3,.42,.22,.05],[5,5,.2,.80,.2,.04,9,20,.75,.16,.04,.3],[5,5,.82,.80,.16,.04,9,20,.75,.16,-.04,.3],[8,34,.5,-.05,1.2,.3,14,1.2,.7,1.1,.08]]},
  {light:[1,.72,.3],sky:[.004,0,.05,.02],low:[.02,-.004,.05,.03],hz:.6,fog:[.16,.34,.3],fogk:.55,flick:.4,wind:.6,dots:[[1,90,.5,.62,.9,.5,9,2.1,.80,.07,0,1],[1,16,.5,.78,.9,.3,11,3,.97,.1,0,.45],[7,26,.5,.86,.05,.01,1.1,1,.7,.09,.05],[7,18,.548,.955,.04,.01,1,1,.8,.07,.05],[5,6,.5,.84,.2,.04,12,22,.7,.05,.02,.3],[4,16,.5,-.04,1.1,.1,13,2.6,.85,1.15,.05],[4,4,.5,-.04,1.1,.1,9,6,1,1.2,.1]]},
@@ -3891,7 +3895,7 @@ async function homeFx(i){
   if(HL.i===i&&HL.raf){HL.t=0;return;}
   const no=HL.ask=(HL.ask||0)+1,get=async u=>createImageBitmap(await (await fetch(u)).blob());
   try{
-    const L=await Promise.all([homePic(i),`ui/home_${i+1}m.webp`,`ui/home_${i+1}f.webp`].map(get));if(no!==HL.ask)return;
+    const L=await Promise.all([homePic(i),`ui/place_${i+1}m.webp`,`ui/place_${i+1}f.webp`].map(get));if(no!==HL.ask)return;
     const gl=hlGL();if(!gl)return tb.classList.add('pic');
     L.forEach((b,k)=>{gl.activeTexture(gl.TEXTURE0+(k===2?3:k));gl.bindTexture(gl.TEXTURE_2D,HL.tex[k]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,b);b.close&&b.close();});
     HL.i=i;HL.t=0;HL.nb=2.2;HL.ft=9;HL.fl=0;HL.up=false;hlPoints(HOMEFX[i].dots);
@@ -3905,7 +3909,7 @@ document.addEventListener('visibilitychange',()=>{HL.last=0;});
 {let px=0,pt=0;titleEl.addEventListener('pointermove',e=>{const n=performance.now(),w=innerWidth;if(e.pointerType==='mouse'){HL.tx=(e.clientX/w-.5)*-1.6;HL.ty=(e.clientY/innerHeight-.5)*-1.2;}
   if(n-pt<120)HL.gx=Math.max(-.5,Math.min(.5,HL.gx+(e.clientX-px)/w*.35));px=e.clientX;pt=n;},{passive:true});
 addEventListener('deviceorientation',e=>{if(e.gamma==null||titleEl.hidden)return;const c=(v,m)=>Math.max(-1,Math.min(1,v/m));HL.tx=c(e.gamma,28)*-1.2;HL.ty=c((e.beta||0)-45,34)*-.9;},{passive:true});}
-function nextHome(){const n=HOMES.length,l=parseInt(localStorage.getItem('homeI'),10);let i=Math.floor(Math.random()*(l>=0&&l<n?n-1:n));if(l>=0&&l<n&&i>=l)i++;try{localStorage.setItem('homeI',i);}catch(e){}return i;}
+function nextHome(){const n=HOMES.length,l=(()=>{try{return parseInt(localStorage.getItem('homeI'),10);}catch(e){return -1;}})();let i=Math.floor(Math.random()*(l>=0&&l<n?n-1:n));if(l>=0&&l<n&&i>=l)i++;try{localStorage.setItem('homeI',i);}catch(e){}return i;}
 let HOMEI=nextHome(),homeFresh=true;
 if(WIDE())document.documentElement.classList.add('pcw');
 skyPic();
@@ -3924,7 +3928,7 @@ function showTitle(){
   if(ON.pending){const m=ON.pending;ON.pending=null;setTimeout(()=>onMatch(m),300);}
 }
 function renderTitle(){
-  if(OLDAPK&&!sessionStorage.getItem('apkAsk')){sessionStorage.setItem('apkAsk','1');setTimeout(()=>{if(!titleEl.hidden)openAppUpdate();},9000);}
+  if(OLDAPK&&!sessionStorage.getItem('apkAsk')){sessionStorage.setItem('apkAsk','1');setTimeout(()=>{if(!titleEl.hidden&&sheetEl.hidden&&packEl.hidden&&modalEl.hidden)openAppUpdate();},9000);}
   const save=SAVED?savedLine():'';
   patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
   if(onPage('setup'))openSetup();else if(onPage('camp'))openCamp(CV);else if(onPage('who'))openWho();
@@ -3958,10 +3962,11 @@ function titleNext(){
   else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));let k=others[Math.floor(Math.random()*others.length)];k+=SUF[COLL.lvl>1?Math.floor(Math.random()*3):0];if(!keyOpen(k))k=clanOf(k);const lv=rivalLv();startDuel(pick.f,k,false,pick.l,lv>3?botDeck(k,lv>4?'master':'sharp'):null);}
 }
 async function startDuel(f0,f1,pvp,d0,d1,camp){
-  if(T.busy)return;T.busy=true;
+  if(T.busy||NET)return;T.busy=true;
   try{
     if(ON.wait){onSend({t:'cancel'});ON.wait=null;}
     if(ON.queue){onSend({t:'unqueue'});ON.queue=false;}
+    if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false,busy:true});ON.invite=null;onInviteDraw();}
     if(!pvp&&!GUIDE.level)await askLevel();
     newGame(f0,f1,pvp,false,d0&&deckList(d0),d1&&deckList(d1));if(pvp)G.view=1;else G.players[1].lv=camp!=null?stageInfo(camp).lv:rivalLv();if(camp!=null)G.camp=camp;else if(PREF.bo===3)G.ser=mkSeries([f0,f1],[d0&&deckList(d0),d1&&deckList(d1)],[d0&&sideList(d0),d1&&sideList(d1)]);await leaveTitle();
   }finally{T.busy=false;}
@@ -3980,8 +3985,16 @@ function loadSave(str){
     G=g;G.battle=null;return true;}catch(e){return false;}
 }
 async function resumeSaved(){
+  if(T.busy||NET)return;
   if(!SAVED||!loadSave(SAVED)){clearSave();renderTitle();return;}
-  await leaveTitle();UI.mode='wait';UI.busy=false;
+  T.busy=true;
+  try{
+    if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false,busy:true});ON.invite=null;onInviteDraw();}
+    if(ON.wait){onSend({t:'cancel'});ON.wait=null;}
+    if(ON.queue){onSend({t:'unqueue'});ON.queue=false;}
+    await leaveTitle();
+  }finally{T.busy=false;}
+  UI.mode='wait';UI.busy=false;
   if(G.pvp){G.view=1-G.turn;}
   render();
   if(await playOut(G.over?'side':'turn'))await gameOver();
@@ -3997,13 +4010,20 @@ function boot(data){
 /* a wheel moves the rows that go sideways */
 addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.strip,.chips,.row1');if(!r||e.shiftKey||r.scrollWidth<=r.clientWidth+1)return;const x=r.scrollLeft;r.scrollLeft+=e.deltaY||e.deltaX;if(r.scrollLeft!==x)e.preventDefault();},{passive:false});
 /* keep the whole game for offline play, once, after the first start */
-const OFFLINE=()=>{const w=document.documentElement.classList.contains('pcw')?'w':'',F=Object.keys(FACTIONS),ch=Object.values(CARDS),ui=x=>'ui/'+x;return [...F.flatMap(f=>[ui(`land${w}_${f}_top.webp`),ui(`land${w}_${f}_bot.webp`),ui(`wax_${f}.webp`),ui(`waxp_${f}.webp`),ui(`waxx_${f}.webp`)]),ui(`gap${w}.jpg`),ui(`shade${w}_top.webp`),ui(`shade${w}_bot.webp`),...ch.filter(c=>c.type==='champ').flatMap(c=>[ui(`ld/${c.id}.webp`),ui(`ld/${c.id}_w.webp`)]),...ch.map(c=>`art/s/${c.id}.jpg`)];};
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!SHELL&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({keep:OFFLINE()})).catch(()=>{}),9000);
+const LATER=['paper','b2_r','b3_r','b4_r','u1_r','u2_r','u3_r','u1_k','u2_k','u3_k','line_k','drop','blot_c','blot_k','slip','night','edge1','edge2','edge3','wax_cinder','wax_grove','wax_tide','wax_dusk','wax_storm','wax_stone','rib','ribt','crack','gilt1','gilt2','gilt3','back_s','dropx','arrow_r','arrowhead_r','slash_k','slash_r','line_g','frame_c','b1_k','b2_k','b3_k','b4_k','b5_r','splat1_r','splat2_r','splat3_r','splat4_r','splat1_k','splat2_k','splat3_k','splat4_k','back'].map(x=>'ui/'+x+(x==='back'?'.jpg':'.webp'));
+const HOMEALL=()=>HOMES.flatMap((_,i)=>[homePic(i),`ui/place_${i+1}m.webp`,`ui/place_${i+1}f.webp`]);
+const OFFLINE=()=>{const F=Object.keys(FACTIONS),ch=Object.values(CARDS),two=ch.filter(c=>COLL.alt[c.id]&&art.hasAlt(c.id)).map(c=>c.id),ld=k=>[`ui/ld/${k}.webp`,`ui/ld/${k}_w.webp`],side=w=>[...F.flatMap(f=>[`ui/land${w}_${f}_top.webp`,`ui/land${w}_${f}_bot.webp`]),`ui/gap${w}.jpg`,`ui/shade${w}_top.webp`,`ui/shade${w}_bot.webp`],wide=document.documentElement.classList.contains('pcw');
+  return [...new Set([...side(wide?'w':''),...LATER,...F.flatMap(f=>[`ui/wax_${f}.webp`,`ui/waxp_${f}.webp`,`ui/waxx_${f}.webp`]),...ch.filter(c=>c.type==='champ').flatMap(c=>ld(c.id)),...two.filter(k=>CARDS[k].type==='champ').flatMap(k=>ld(k+'_alt')),...ch.map(c=>`art/s/${c.id}.jpg`),...two.map(k=>`art/s/${k}_alt.jpg`),...HOMEALL(),...['d','l','mini','paper','r','t','wax'].map(x=>`ui/pack_${x}.webp`),...['b1_r','b6_r','band1','band2','band3','band_k','blot_r','dropo','dry_brush','fade','line_r','sidefade','slipw','splat2_g','u1_c','u2_c','u3_c','u4_k'].map(x=>`ui/${x}.webp`),...['block','brk','brush','card','cast','draw','hit','ko','pack','start','tap','tip'].map(x=>`audio/sfx/${x}.${new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg'}`),...side(wide?'':'w')])];};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!SHELL&&!(navigator.connection&&navigator.connection.saveData)){
+  const send=()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({keep:OFFLINE()})).catch(()=>{});let up=false;
+  setTimeout(()=>{up=true;send();},9000);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(up)send();});
+}
+/* a second picture that cannot be loaded gives way to the first one */
+addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&/_alt(_w)?\.(jpg|webp)$/.test(i.src)){e.stopPropagation();i.src=i.src.replace('_alt','');}},true);
 function whenLoaded(){
   const pic=u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u;}),page=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));
   const all=Promise.all([page,document.fonts?document.fonts.ready:0,HL.go,...['title_l.svg','mark_1.svg','mark_2.svg','mark_3.svg','b1_r.webp','fade.webp'].map(x=>pic('ui/'+x)),sfx.preload()]);
-  const later=['paper','b2_r','b3_r','b4_r','u1_r','u2_r','u3_r','u1_k','u2_k','u3_k','line_k','drop','blot_c','blot_k','slip','night','edge1','edge2','edge3','wax_cinder','wax_grove','wax_tide','wax_dusk','wax_storm','wax_stone','rib','ribt','crack','gilt1','gilt2','gilt3','back_s','dropx','arrow_r','arrowhead_r','slash_k','slash_r','line_g','frame_c','b1_k','b2_k','b3_k','b4_k','b5_r','splat1_r','splat2_r','splat3_r','splat4_r','splat1_k','splat2_k','splat3_k','splat4_k','back'].map(x=>'ui/'+x+(x==='back'?'.jpg':'.webp'));
-  all.then(()=>setTimeout(()=>later.concat(HOMES.flatMap((_,i)=>[homePic(i),`ui/home_${i+1}m.webp`,`ui/home_${i+1}f.webp`])).forEach(u=>{const i=new Image();i.src=u;}),1200));
+  all.then(()=>setTimeout(()=>LATER.concat(HOMEALL()).forEach(u=>{const i=new Image();i.src=u;}),1200));
   all.then(()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(!still()&&SND.cards!==false)liveGL();}),2600));
   return Promise.race([all,new Promise(r=>setTimeout(r,6000))]).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 }
@@ -4016,10 +4036,11 @@ window.SealfallApp={back(){
   if(dropDrag())return true;
   if(!coachEl.hidden){coachNext();return true;}
   if(UI.insp&&!inspEl.hidden){closeInsp();return true;}
-  if(!packEl.hidden&&!packEl.classList.contains('out')){if(PK.cards&&PK.i<PK.cards.length){(PK.an||[]).forEach(a=>{try{a.finish();}catch(e){}});PK.i=PK.cards.length;packSummary();}else packDone();return true;}
+  if(!packEl.hidden&&!packEl.classList.contains('out')){if(PK.cards&&PK.i<PK.cards.length){(PK.an||[]).forEach(a=>{try{a.finish();}catch(e){}});PK.i=PK.cards.length;PK.busy=false;packSummary();}else packDone();return true;}
   if(!sheetEl.hidden&&!sheetEl.classList.contains('out')){const t=sheetTop(),b=t&&t.querySelector('.ph .ic');if(b)b.click();else closeSheet();return true;}
   if(UI.mode==='target'&&UI.optional&&UI.resolve){UI.resolve(null);return true;}
   if(G&&!G.over&&titleEl.hidden&&modalEl.hidden){openMenu();return true;}
+  if(!modalEl.hidden&&!modalEl.classList.contains('out')){const h=modalEl.querySelector('.end [data-m="home"]');if(h)h.click();return true;}
   return false;
 }};
 
@@ -4079,6 +4100,7 @@ addEventListener('keydown',e=>{
   if(k==='Escape'){if((modalEl.hidden||UI.insp)&&window.SealfallApp.back())e.preventDefault();return;}
   if(!modalEl.hidden||!sheetEl.hidden||!packEl.hidden||!titleEl.hidden||!coachEl.hidden||!G||G.over)return;
   if(k===' '||k==='Enter'){
+    if(e.repeat){e.preventDefault();return;}
     if(t&&k==='Enter'&&t.tagName==='BUTTON')return;
     if(t&&k==='Enter'&&t.matches('[data-ref]')){e.preventDefault();t.click();return;}
     const b=!inspEl.hidden?inspEl.querySelector('.acts .btn:not(.ghost):not([disabled])'):board.querySelector('.mid button[data-act="end"]:not([disabled]),.mid button[data-act="confirm"]:not([disabled])');

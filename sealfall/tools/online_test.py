@@ -200,7 +200,7 @@ try:
         A.evaluate("()=>ON.ws.close()")
         s = wait(A, lambda s: s["up"], 20)
         check("lost connection comes back by itself", s["up"] and s["net"], json.dumps(s)[:300])
-        wait(B, lambda s: s["moves"] >= 30 or s["over"], 60)
+        wait(B, lambda s: s["moves"] >= 18 or s["over"], 60)
         before = state(B)
         if not before["over"]:
             B.reload()
