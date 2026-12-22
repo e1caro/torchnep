@@ -30,16 +30,20 @@ B = {
        "blue dusk, with vermilion and gold light from the brazier on the faces"),
  "3": ("A quiet wide valley in late summer sunlight: a stone abbey with a square tower stands among bean fields and apple trees, a river winds slowly past it down to the plain, far behind it blue mountains. "
        "In front a monk with a hoe leans on a low wall and two children and a dog run along a path.", "soft gold, olive green and pale blue"),
- "4": ("A royal burial at noon on the first day of spring: eight people in long black hooded cloaks carry on their shoulders an open bier with an old dead king in a crown and a red cloak, through an "
-       "old graveyard with melting snow and first white flowers, towards the dark open door of a stone crypt with a pointed arch. Bare trees, pale sun.", "violet, black and pale yellow, with one red cloak"),
+ "4": ("A royal funeral at noon on the first day of spring that goes wrong. In an old graveyard with melting snow and first white flowers a long low open wooden coffin rests on two trestles. The old "
+       "white-bearded king who lay in it, with a crown and a red cloak, sits up straight in the coffin and looks around, puzzled, both hands on the edges of the coffin; only his upper body shows above the "
+       "edge. Five mourners in long black hooded cloaks, men and women, stand around at a distance and step back with open mouths, one has dropped a shovel. Behind them the dark open door of a stone crypt "
+       "with a pointed arch. Bare trees, pale sun.", "violet, black and pale yellow, with one red cloak"),
  "5": ("The night inside a great stone abbey church as it breaks apart: in the middle of the floor a gigantic flat round disc of dark red sealing wax, as wide as a mill wheel, bursts into thick jagged "
        "pieces that fly up. Huge tree trunks and roots break through the floor and the roof, and through the broken roof stand stars. Pale green light comes up from a deep well under the disc. "
        "At the side a small monk falls back and covers his face with his arm.", "deep blue black, blood red and glowing green"),
- "6": ("Close view of an old weathered open hand that holds five broken pieces of thick dark red sealing wax, jagged like pieces of a broken plate, glowing faintly at their broken edges. Under the hand "
-       "a worn wooden table with an open drawer, an iron key, a bit of string, two coins and a burning candle.", "warm brown and candle gold, with deep red"),
- "7": ("A bare stone room in a mountain castle, lamp light: an old stout grey-haired woman in a brown dress with a bunch of keys at her belt leans with her back against a heavy closed wooden door, arms "
-       "crossed, calm. In front of her six envoys in cloaks of different colours, men and women, argue around a long table, one stands and points, one holds the head in the hands. A young woman clerk writes "
-       "at the end of the table.", "warm ochre and brown with grey blue shadows"),
+ "6": ("Close view from above into the open drawer of an old wooden kitchen table. In the drawer, on a folded linen cloth, lie five broken pieces of thick dark red sealing wax, jagged like pieces of a "
+       "broken plate, glowing faintly at their broken edges, among everyday things: an iron key, a ball of string, two coins, a wooden spoon, a thimble and dried beans. On the table top beside the drawer a "
+       "burning candle in a clay holder and half a loaf of bread. A still life, an empty quiet kitchen in the dark behind it.", "warm brown and candle gold, with deep red"),
+ "7": ("A bare stone room in a mountain castle at night, lit only by five thick candles that stand on a long wooden table. An old stout grey-haired woman in a brown dress with a bunch of keys at her belt "
+       "leans with her back against a heavy closed wooden door, arms crossed, calm. At the table six envoys in cloaks of different colours, men and women, quarrel: one has jumped up and points at another, "
+       "one holds his own forehead in his hands, the others talk at the same time. A young woman clerk writes with a feather at the end of the table. The table has only candles and paper on it. The ceiling is empty.",
+       "warm ochre and brown with grey blue shadows"),
  "8": ("A colossal dark green wave as high as a mountain stands above a medieval harbour town with two lighthouses, its foam crest about to fall. In front, on a steep path up the hill, townspeople, men and "
        "women, carry wooden beds, mattresses and a chair on their shoulders and backs, calmly, as if they did it every year. One child carries a pillow and looks back at the wave.",
        "teal, deep green and a strip of yellow evening light"),
@@ -76,7 +80,7 @@ def main():
     a = p.parse_args()
     if a.what == "install":
         for k, f in json.loads(Path(a.out).read_text(encoding="utf-8")).items():
-            o = Path(a.more[0]) / f"tale_{k}.jpg"; Image.open(f).convert("RGB").resize((1080, 739), Image.LANCZOS).save(o, quality=80, progressive=True, optimize=True)
+            o = Path(a.more[0]) / f"tale_{k}.jpg"; Image.open(f).convert("RGB").crop((29, 20, 1187, 812)).resize((1080, 739), Image.LANCZOS).save(o, quality=80, progressive=True, optimize=True)
             print(o.name, o.stat().st_size // 1024, "KB")
     else:
         {"paint": paint, "sheet": sheet}[a.what](a)

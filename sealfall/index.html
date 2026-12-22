@@ -1044,6 +1044,7 @@ html.pcw .lhero.wide{width:min(56cqw,116cqh)}
 html.pcw .lhero::after{display:none}
 html.pcw .lhero .art{height:auto;aspect-ratio:1/1.4;width:100%}
 html.tab .lhero{margin-inline:calc(var(--pi)*-1);height:calc(var(--q)*150)}html.tab .lhero .art{height:auto;aspect-ratio:1/1.4}
+html:is(.pcw,.tab) .lch>div:only-child{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2706,7 +2707,7 @@ function openLore(){
 }
 function openHistory(){
   const last=NAMES.filter(n=>!FACTIONS[n[0]]);
-  page('history',pageHTML('history','The Great Seal',HISTORY.map(([t,x],i)=>`<section class="lch"><i class="lpic" style="--pic:url(ui/tale_${i+1}.jpg)"></i><div><b class="lno">${i+1}</b><h3>${t}</h3>${lorelinks([x])}</div></section>`).join('')+last.map(n=>loreName(n)).join('')));
+  page('history',pageHTML('history','The Great Seal',HISTORY.map(([t,x],i)=>`<section class="lch">${[4,6,7].includes(i+1)?'':`<i class="lpic" style="--pic:url(ui/tale_${i+1}.jpg)"></i>`}<div><b class="lno">${i+1}</b><h3>${t}</h3>${lorelinks([x])}</div></section>`).join('')+last.map(n=>loreName(n)).join('')));
 }
 function openLand(f){
   const l=LANDTALE[f],n=NAMES.filter(x=>x[0]===f);
