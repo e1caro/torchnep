@@ -19,15 +19,13 @@ The program only loads the public game page, so it needs a new build only when `
 
 ## What is different from the phone
 
-- **Wide playmat.** Each player has one row: seals, Sealbearer, five places for allies, aether and deck.
-  The turn band runs across the middle, the hand along the bottom, the rival's hand as card backs at the top.
-  Cards are sized from the window, so a bigger window means bigger cards.
+- **Wide table.** The leader, seals, aether, deck and trash stand on the left, five places for allies in the middle,
+  the hand along the bottom. Cards are sized from the window, so a bigger window means bigger cards.
 - **Pointing at a card** shows it large next to it, with its text. A click opens the
   reader as on the phone.
 - **Keys.** `1`-`9` open a card in hand, `Space` plays it, ends the turn or confirms, `Esc` goes back,
   `F11` switches full screen, a right click opens a card. The same list is in the Menu.
-- **Start screen in two halves** with larger Sealbearers, and wide backdrops painted for a monitor
-  (`sealfall/ui/title_wide.jpg`, `table_wide.jpg`).
+- **Start screen** with the menu on the left and the painting on the right; lists show more cards per row.
 - A window that is taller than wide (narrower than 1.3 to 1) falls back to the phone layout.
 
 ## How it works

@@ -3,9 +3,9 @@
 The briefs are in ink_briefs.py. Normal cards are ink on paper with one colour per clan; alternates (Rare and up) are full colour to the edges.
 Tries are kept in OUT/CARD/try_SEED.jpg, alternates in OUT/CARD_alt. Run it with Kinema's Python from any folder:
 
-  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both|ui] [--tries 2] [--missing] [--look ink|paint]
-  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py sheet OUT FILE.jpg [--only a,b] [--kind normal|alt|both] [--cols 6] [--last 2]
-  C:\\Users\\javic\\Kinema\\venv\\Scripts\\python ink_art.py install OUT PICKS.json ART_FOLDER
+  KINEMA\\venv\\Scripts\\python ink_art.py paint OUT [--only a,b] [--kind normal|alt|both|ui] [--tries 2] [--missing] [--look ink|paint]
+  KINEMA\\venv\\Scripts\\python ink_art.py sheet OUT FILE.jpg [--only a,b] [--kind normal|alt|both] [--cols 6] [--last 2]
+  KINEMA\\venv\\Scripts\\python ink_art.py install OUT PICKS.json ART_FOLDER
   ink_art.py --help prints this text
 
 paint     builds the models and paints; --missing skips cards that already have that many tries. Shows a bar in Command Room.
@@ -18,7 +18,7 @@ KINEMA in the environment points to another Kinema folder.
 import argparse, json, math, os, random, sys, time
 from pathlib import Path
 
-KINEMA = Path(os.environ.get("KINEMA", r"C:\Users\javic\Kinema"))
+KINEMA = Path(os.environ.get("KINEMA", Path.home() / "Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
@@ -112,7 +112,7 @@ def tries(out, name):
 def paint(a):
     from kinema.painter import CLAY, Painter, guard_on
     guard_on()
-    sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+    sys.path.insert(0, str(Path.home() / "ClaudeHub"))
     import jobtrack
     todo = []
     for j in jobs(a.only, a.kind):

@@ -10,6 +10,7 @@ Needs the game served on http://localhost:8795 (preview server "sealfall") and M
 --help prints this text.
 """
 import json, os, random, sys, threading
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena
@@ -26,7 +27,7 @@ def main():
     out, rounds = sys.argv[1], int(sys.argv[2])
     guests = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     start = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
-    sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+    sys.path.insert(0, str(Path.home() / "ClaudeHub"))
     from jobtrack import Job
     res, done, lock = {}, [0], threading.Lock()
     keys = [c + n for c in ("cinder", "grove", "tide", "dusk", "storm", "stone") for n in ("", "2")]

@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
     print(__doc__)
     sys.exit(0)
-sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+sys.path.insert(0, str(Path.home() / "ClaudeHub"))
 try:
     from jobtrack import Job
 except ImportError:
@@ -137,10 +137,10 @@ try:
 
         step(1, "accounts")
         for i, pg in enumerate(pages):
-            click(pg, '[data-act="mode"][data-v="online"]')
             if i == 0:
                 pg.screenshot(path=str(SHOTS / "1_title_online.png"))
-            click(pg, '[data-act="start"]')
+            click(pg, '[data-act="homeonline"]')
+            pg.wait_for_timeout(450)
             if i == 0:
                 click(pg, '[data-act="osign"][data-v="login"]')
                 check("empty form gives a plain error", "A name has 3 to 16" in state(pg)["err"])
@@ -168,7 +168,7 @@ try:
         A.screenshot(path=str(SHOTS / "5_friends.png"))
 
         step(3, "challenge")
-        click(B, '[data-act="closesheet"]')
+        click(B, '[data-act="back"]')
         click(A, '[data-act="ochal"]')
         s = wait(A, lambda s: s["wait"])
         check("challenger waits", s["wait"] == names[1])
@@ -231,8 +231,9 @@ try:
 
         def new_duel(stop_at=0):
             for pg in pages:
-                pg.evaluate("()=>{closeSheet();T.mode='online';renderTitle();}")
-            click(A, '[data-act="start"]')
+                pg.evaluate("()=>{closeSheet();renderTitle();}")
+                pg.wait_for_timeout(350)
+            click(A, '[data-act="homeonline"]')
             A.wait_for_selector('[data-act="ochal"]', timeout=8000)
             click(A, '[data-act="ochal"]')
             B.wait_for_selector(".invcard", timeout=8000)
@@ -278,8 +279,9 @@ try:
 
         step(7, "find a rival")
         for pg in pages:
-            pg.evaluate("()=>{closeSheet();T.mode='online';renderTitle();}")
-        click(A, '[data-act="start"]')
+            pg.evaluate("()=>{closeSheet();renderTitle();}")
+            pg.wait_for_timeout(350)
+        click(A, '[data-act="homeonline"]')
         A.wait_for_selector('[data-act="oqueue"]:not([disabled])', timeout=8000)
         click(A, '[data-act="oqueue"]')
         s = wait(A, lambda s: s["queue"])
@@ -289,10 +291,10 @@ try:
         check("leaving the queue", not wait(A, lambda s: not s["queue"])["queue"])
         click(A, '[data-act="oqueue"]')
         wait(A, lambda s: s["queue"])
-        click(A, '[data-act="closesheet"]')
+        click(A, '[data-act="back"]')
         A.wait_for_timeout(300)
         A.screenshot(path=str(SHOTS / "18_looking_title.png"))
-        click(B, '[data-act="start"]')
+        click(B, '[data-act="homeonline"]')
         B.wait_for_selector('[data-act="oqueue"]:not([disabled])', timeout=8000)
         click(B, '[data-act="oqueue"]')
         sa = wait(A, lambda s: s["net"])
@@ -357,10 +359,11 @@ try:
 
         step(10, "best of 3")
         for pg in pages:
-            pg.evaluate("()=>{closeSheet();PREF.bo=1;T.mode='online';renderTitle();}")
-            click(pg, '[data-act="bo"][data-v="3"]')
-        click(A, '[data-act="start"]')
+            pg.evaluate("()=>{closeSheet();PREF.bo=1;renderTitle();}")
+            pg.wait_for_timeout(350)
+        click(A, '[data-act="homeonline"]')
         A.wait_for_selector('[data-act="ochal"]', timeout=8000)
+        click(A, '[data-act="bo"][data-v="3"]')
         click(A, '[data-act="ochal"]')
         B.wait_for_selector(".invcard", timeout=8000)
         B.wait_for_timeout(500)
@@ -368,7 +371,7 @@ try:
         B.screenshot(path=str(SHOTS / "22_invite_bo3.png"))
         click(B, '[data-act="iyes"]')
         for pg in pages:
-            s = wait(pg, lambda s: s["net"])
+            s = wait(pg, lambda s: s["net"] and s["ser"])
             check("the duel is a best of 3", s["ser"] == [0, 0], json.dumps(s)[:200])
             pg.evaluate("()=>{window.__holdswap=true;}")
             pg.evaluate(BOT, True)
@@ -419,8 +422,8 @@ try:
         C = ctx.new_page()
         C.goto(PAGE)
         C.wait_for_timeout(800)
-        click(C, '[data-act="mode"][data-v="online"]')
-        click(C, '[data-act="start"]')
+        click(C, '[data-act="homeonline"]')
+        C.wait_for_timeout(450)
         C.fill('[data-in="oname"]', names[0])
         C.fill('[data-in="opass"]', "wrong-" + pw[0])
         click(C, '[data-act="osign"][data-v="login"]')
@@ -429,7 +432,7 @@ try:
         C.keyboard.press("Enter")
         s = wait(C, lambda s: s["up"])
         check("sign-in on a second device", s["up"])
-        A.evaluate("()=>{T.mode='online';renderTitle();openOnline();}")
+        A.evaluate("()=>{openOnline();}")
         A.wait_for_selector('[data-act="ohere"]', timeout=8000)
         A.screenshot(path=str(SHOTS / "15_other_device.png"))
         check("first device steps aside", True)
@@ -437,7 +440,7 @@ try:
         step(12, "sign-out and removal")
         click(C, '[data-act="oout"]')
         check("sign-out", not state(C)["token"])
-        B.evaluate("()=>{T.mode='online';renderTitle();openOnline();}")
+        B.evaluate("()=>{openOnline();}")
         click(B, '[data-act="oview"][data-v="del"]')
         B.screenshot(path=str(SHOTS / "16_delete.png"))
         B.fill('[data-in="odelpass"]', pw[1])
