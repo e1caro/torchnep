@@ -11,6 +11,7 @@ Needs the game served on http://localhost:8795 (preview server "sealfall") and M
 """
 import json, os, queue, sys, threading, time
 import numpy as np
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena
 
@@ -25,7 +26,7 @@ def main():
     out, gens = sys.argv[1], int(sys.argv[2])
     k = int(sys.argv[3]) if len(sys.argv) > 3 else 14
     old = arena.old_code(sys.argv[4]) if len(sys.argv) > 4 else None
-    sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+    sys.path.insert(0, str(Path.home() / "ClaudeHub"))
     from jobtrack import Job
     jobs, res, base = queue.Queue(), {}, {}
     ready = threading.Event()

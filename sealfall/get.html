@@ -5,47 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Get Sealfall: Android, iPhone and PC</title>
 <meta name="description" content="Sealfall, a card duel game. Download it for Android, add it to an iPhone, or get the Windows program.">
-<meta name="theme-color" content="#efe4cb">
+<meta name="theme-color" content="#eee4cd">
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 @font-face{font-family:'Sealfall Ink';font-weight:100 900;font-display:block;src:url(fonts/SealfallInk.woff2) format('woff2');unicode-range:U+0020,U+002B,U+002D,U+002F,U+0030-0039,U+00D7,U+2212}
 @font-face{font-family:'Merienda';font-weight:300 900;font-display:swap;src:url(fonts/Merienda.woff2) format('woff2')}
-:root{--bg:#efe4cb;--ink:#2b2118;--paper:#f7efdc;--hot:#b8402a;--muted:#6b5c4a;
-  --title:'Merienda',Georgia,serif;--num:'Sealfall Ink','Merienda',Georgia,serif;--body:'Merienda',Georgia,serif}
+:root{--ink:#2b2118;--ink2:#5a4a39;--paper:#eee4cd;--red:#a3271a;--text:'Merienda',Georgia,serif}
 *{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 18px/1.45 var(--body);
-  background:linear-gradient(rgba(239,228,203,.2),rgba(239,228,203,.72) 46%,rgba(239,228,203,.9)),url(ui/title_wide.jpg) center top/cover fixed,var(--bg);
-  padding:max(28px,env(safe-area-inset-top)) 20px max(36px,env(safe-area-inset-bottom))}
-main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:28px}
-header{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-header img{width:104px;height:104px;animation:in .7s cubic-bezier(.2,.8,.3,1.15) backwards}
-h1{font:800 clamp(52px,11vw,92px)/.95 var(--title);margin:6px 0 0;text-shadow:0 0 24px var(--paper),0 0 8px var(--paper)}
-.tag{margin:6px 0 0;font:700 15px/1 var(--num);letter-spacing:.26em;text-transform:uppercase;color:var(--hot);background:rgba(247,239,220,.86);border-radius:99px;padding:9px 18px}
-.lead{margin:8px 0 0;max-width:34em;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%}
-.way{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:24px 22px 22px;
-  box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px rgba(43,33,24,.3),0 10px 26px rgba(70,48,24,.22);animation:in .6s cubic-bezier(.2,.8,.3,1.1) backwards}
-.way:nth-child(2){animation-delay:.07s}.way:nth-child(3){animation-delay:.14s}
-.way.mine{box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px rgba(43,33,24,.3),0 0 0 3px var(--hot),0 12px 30px rgba(70,48,24,.28)}
-.way .yours{display:none;position:absolute;top:-12px;left:20px;font:700 12px/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--hot);border-radius:99px;padding:6px 11px}
-.way.mine .yours{display:block}
-.way svg{width:34px;height:34px;color:var(--hot)}
-h2{font:800 30px/1.05 var(--title);margin:0}
-.way p{margin:0;color:var(--muted)}
-ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
-ol b{font-weight:600}
-.btn{margin-top:auto;display:block;text-align:center;text-decoration:none;font:700 19px/1.1 var(--num);letter-spacing:.12em;text-transform:uppercase;color:#fff;
-  background:linear-gradient(#c5492f,#a93722);border-radius:6px;padding:16px 14px;box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 3.5px rgba(255,235,210,.35);transition:transform .12s ease-out}
+html{background:var(--paper);overflow-x:clip}
+body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.5 var(--text);background:url(ui/paper.webp) center top/900px;
+  padding:max(26px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(34px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));position:relative;isolation:isolate;overflow-x:clip}
+body::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;height:min(760px,58vw + 260px);background:url(ui/title_wide.jpg) center top/cover;opacity:.8;
+  -webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:34px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center}
+header>img{width:84px;height:84px}
+h1{margin:2px 0 0}
+h1 img{display:block;width:min(76vw,430px);height:auto}
+.lead{margin:14px 0 0;max-width:31em;font-weight:500}
+.fan{display:flex;justify-content:center;margin:2px 0 6px}
+.fan img{width:clamp(70px,14vw,136px);aspect-ratio:5/7;object-fit:cover;border-radius:7px;border:3px solid #1d1712;margin:0 -7px;box-shadow:0 7px 12px rgba(43,33,24,.34);
+  transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 120%;animation:deal .62s cubic-bezier(.2,.8,.3,1) backwards}
+.fan img:nth-child(1){--r:-10deg;--y:12px}
+.fan img:nth-child(2){--r:-5deg;--y:3px;animation-delay:.06s}
+.fan img:nth-child(3){--r:0deg;--y:0px;animation-delay:.12s}
+.fan img:nth-child(4){--r:5deg;--y:3px;animation-delay:.18s}
+.fan img:nth-child(5){--r:10deg;--y:12px;animation-delay:.24s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 52px;width:100%}
+.way{display:flex;flex-direction:column;gap:10px}
+h2{font:800 27px/1.1 var(--text);margin:0;padding-bottom:13px;background:url(ui/line_k.webp) left bottom/100% 9px no-repeat}
+.way.mine h2{background-image:url(ui/line_r.webp)}
+.yours{display:none;color:var(--red);font-weight:700;font-size:15px;margin-left:.7em;white-space:nowrap}
+.way.mine .yours{display:inline}
+.way p{margin:0;color:var(--ink2)}
+ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+ol::marker,li::marker{color:var(--red);font-weight:700}
+ol b{font-weight:700}
+.go{margin:auto 0 0;padding-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;width:286px;height:72px;margin-left:-10px;padding:0 24px 3px;text-align:center;text-decoration:none;
+  font:700 19px/1.2 var(--text);color:#fff6e4;background:url(ui/b1_r.webp) center/100% 100% no-repeat;transition:transform .14s ease-out}
+.go small{display:block;margin:4px 0 0 6px;font:500 14px/1.45 var(--text);color:var(--ink2)}
+#ios .btn{background-image:url(ui/b3_r.webp)}
+#pc .btn{background-image:url(ui/b4_r.webp)}
 .btn:active{transform:scale(.96)}
-.btn small{display:block;margin-top:5px;font:600 12px/1 var(--num);letter-spacing:.14em;opacity:.85}
-.alt{text-align:center;font-size:15px;color:var(--muted)}
-a{color:var(--hot)}
+a{color:var(--red)}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-footer{text-align:center;font-size:15px;color:var(--muted);max-width:40em}
-@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@media (max-width:860px){.grid{grid-template-columns:1fr;max-width:460px}.way.mine{order:-1}}
+footer{text-align:center;font-size:15px;color:var(--ink2);max-width:38em;padding-top:6px}
+@media (hover:hover){.btn:hover{transform:scale(1.03)}.btn:hover:active{transform:scale(.97)}}
+@keyframes deal{from{opacity:0;transform:translateY(46px) rotate(0)}}
+@media (max-width:900px){.grid{grid-template-columns:1fr;max-width:440px;gap:44px}.way.mine{order:-1}body::before{height:520px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -53,46 +62,40 @@ footer{text-align:center;font-size:15px;color:var(--muted);max-width:40em}
 <main>
   <header>
     <img src="icons/icon.svg" alt="">
-    <h1><img src="ui/title.svg" alt="Sealfall" style="display:block;width:min(80vw,520px);height:auto;margin:0 auto"></h1>
-    <p class="lead">A card duel game with six clans of ink mages. Play the computer, a friend on the same screen, or a rival online. Pick your device.</p>
+    <h1><img src="ui/title.svg" alt="Sealfall"></h1>
+    <p class="lead">A card duel game with six clans of ink mages. Play the computer, a friend on the same screen, or a rival online. Choose your device.</p>
   </header>
+  <div class="fan" aria-hidden="true"><img src="art/s/c_phoenix_alt.jpg" alt=""><img src="art/s/g_stag.jpg" alt=""><img src="art/s/ch_seren_alt.jpg" alt=""><img src="art/s/s_roc.jpg" alt=""><img src="art/s/t_octo.jpg" alt=""></div>
   <div class="grid">
     <section class="way" id="android">
-      <span class="yours">Your device</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-      <h2>Android</h2>
+      <h2>Android<span class="yours">Your device</span></h2>
       <p>The app, installed from a file.</p>
       <ol>
         <li>Download the file below on the phone.</li>
         <li>Open it. If Android asks, <b>allow installs from this source</b>.</li>
         <li>Later versions arrive by themselves when the app opens.</li>
       </ol>
-      <a class="btn" id="apk" href="https://github.com/e1caro/torchnep/releases/download/sealfall-45/Sealfall-1.45.apk">Download the app<small id="apkv">Android file (APK), version 1.45</small></a>
+      <div class="go"><a class="btn" id="apk" href="https://github.com/e1caro/torchnep/releases/download/sealfall-45/Sealfall-1.45.apk">Download the app</a><small id="apkv">Android file (APK), version 1.45</small></div>
     </section>
     <section class="way" id="ios">
-      <span class="yours">Your device</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M8 7l4-4 4 4"/><path d="M7 11H5.5v9.5h13V11H17"/></svg>
-      <h2>iPhone and iPad</h2>
+      <h2>iPhone and iPad<span class="yours">Your device</span></h2>
       <p>No store needed: the game becomes an icon on the home screen.</p>
       <ol>
         <li>Open the game below <b>in Safari</b>.</li>
         <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
         <li>Start it from the new icon. It fills the screen and keeps your progress.</li>
       </ol>
-      <a class="btn" href="./">Open the game<small>then add it to the home screen</small></a>
+      <div class="go"><a class="btn" href="./">Open the game</a><small>Then add it to the home screen</small></div>
     </section>
     <section class="way" id="pc">
-      <span class="yours">Your device</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>
-      <h2>Windows PC</h2>
+      <h2>Windows PC<span class="yours">Your device</span></h2>
       <p>A program with a wide table, large cards and keys.</p>
       <ol>
         <li>Download the zip below and unzip it.</li>
         <li>Open the folder <b>Sealfall</b> and start <b>Sealfall.exe</b>.</li>
         <li>If Windows says it protected your PC: <b>More info</b>, then <b>Run anyway</b>.</li>
       </ol>
-      <a class="btn" href="https://github.com/e1caro/torchnep/releases/download/sealfall-pc-1/Sealfall-PC.zip">Download for Windows<small>zip, 191 MB, Windows 10 or 11</small></a>
-      <div class="alt">Or <a href="./?pc">play in the browser</a>, nothing to install.</div>
+      <div class="go"><a class="btn" href="https://github.com/e1caro/torchnep/releases/download/sealfall-pc-1/Sealfall-PC.zip">Download for Windows</a><small>Zip, 191 MB, Windows 10 or 11</small><small>Or <a href="./?pc">play in the browser</a>, nothing to install.</small></div>
     </section>
   </div>
   <footer>Each device keeps its own collection and saved duels. An online account carries your friends list to every device you sign in on.</footer>

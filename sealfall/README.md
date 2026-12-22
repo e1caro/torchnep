@@ -1,24 +1,24 @@
 # Sealfall
 
 An original card duel for the phone, in one page (`index.html`, no build step, no server). Two clans face each other:
-each has a **Sealbearer** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
-it to play **allies** and **rites**, and attack the rival Sealbearer to break seals. When a seal breaks, its owner draws
+each has a **leader** protected by five **seals**. You begin with 2 **aether** and gain 1 more every turn, spend
+it to play **allies** and **rites**, and attack the rival leader to break seals. When a seal breaks, its owner draws
 that card and gains 1 aether, so the player who is being hit has more to play. Each clan has a 0-cost **Ambush** ally that can also be played while the rival attacks, as a surprise
-defender, each with its own trick when it arrives that way (Spark Imp burns a weak attacker, Thorn Sprout grows, Mist Fry sends the attacker back to hand, Shade Usher makes the rival discard, Gale Wren pins the attacker for a turn, Pebble Sprite takes the hit for the Sealbearer). Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival Sealbearer or a **tilted**
+defender, each with its own trick when it arrives that way (Spark Imp burns a weak attacker, Thorn Sprout grows, Mist Fry sends the attacker back to hand, Shade Usher makes the rival discard, Gale Wren pins the attacker for a turn, Pebble Sprite takes the hit for the leader). Every attack after your first in a turn has +1 power (**Momentum**). You may attack the rival leader or a **tilted**
 rival ally: a ready (upright) ally cannot be attacked, and attacking tilts your own card. To defend, tilt your own ready allies
-for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Breaking the last seal does not end the duel: the next hit on a Sealbearer with no seals left wins.
+for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Breaking the last seal does not end the duel: the next hit on a leader with no seals left wins.
 
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - **Online against a friend**: make an account (a name and a password, no e-mail), add friends by name, challenge
   one who is online. See *Online play* below.
-- Six clans, 126 cards. Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
+- Six clans, 132 cards (18 leaders and 114 allies and rites). Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
   and returning allies to hand) and Umbral Court (Stalkers, allies that come back from the trash, discards) are open from
   the start; Storm Aerie (many quick Volt strikes) joins at level 3 and Stone Hold (Armored defenders, giants) at level 5.
-- Two **Sealbearers** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
+- Three **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
   seals: Nereo (14 waves, one per Rite), Lazar (14 allies in his trash at the start of his turn) and Marga (6 held attacks,
-  one per turn). The ring on their card shows the count (`goalOf`, `goalNow`, `addGoal`).
+  one per turn). The number over their picture shows the count (`goalOf`, `goalNow`, `addGoal`).
 - **Deck builder** (title screen): build your own 30-card clan, up to 4 copies of a card and up to 6 guest cards from
-  other clans, from the cards you own; decks are saved on the device and chosen under your Sealbearer before a duel.
+  other clans, from the cards you own; decks are saved on the device and chosen under your leader before a duel.
 - **Best of 3** (switch on the title screen, for the computer, the same phone and online; the campaign stays one game):
   the first to win two games wins the match. Every deck has a **side deck** of up to 12 cards. After each game a
   screen shows the side deck and the deck: tap a card of one, then a card of the other, and they trade places, so
@@ -46,8 +46,14 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   empty ring Common, ringed dot Uncommon, gold diamond Rare, red star Legend.
 - **Living cards**: the large card you read leans toward your finger and springs back, and its picture drifts slowly.
 - Keywords: *Guardian* (can take a hit aimed at something else), *Dash* (attacks the turn it lands), *Cleave* (breaks
-  two seals), *Stalker* (Guardians cannot block it), *Last Breath* (does something when defeated), *Cover* (tilt the ready ally to add its bonus to a defence), *Counter* rites, *Awakened* Sealbearers at two seals or fewer.
+  two seals), *Stalker* (Guardians cannot block it), *Last Breath* (does something when defeated), *Cover* (tilt the ready ally to add its bonus to a defence), *Counter* rites, *Awakened* leaders at two seals or fewer.
 - The duel in play is saved on the device and continues when you come back.
+- **Lore** (title screen): the history of the world, one page per land and one story per leader, with 25 more names that
+  can become leaders later. Every card has one line of its own at the foot of the large card. The texts live in `HISTORY`,
+  `LANDTALE`, `LEADTALE`, `NAMES` and `LINE` in `index.html`.
+- A card shows its abilities as a word with a sign; touching the word says what it does. One sign each: a tower for
+  Guardian, a chestplate for Armored, a shield for Cover (`icons()` in `tools/make_ink_ui.py`).
+- On a wide screen the two sides mirror each other: your leader stands at the bottom left, the rival leader at the top right.
 - Rules and the collection are on the title screen and in the menu during a duel.
 
 ## Online play
@@ -100,41 +106,44 @@ by itself.
 
 ## On a PC
 
-`sealfall-pc/Sealfall.pyw` opens the game in its own window with a layout made for a monitor: a wide playmat
-(seals, Sealbearer, five places, aether, deck and trash in one row per player), the rival's hand as card backs,
-a large copy of the card under the mouse, the start screen in two halves, wide backdrops
-(`ui/title_wide.jpg`, `ui/table_wide.jpg`) and keys (`1`-`9`, `Space`, `Esc`, `F11`, right click).
+`sealfall-pc/Sealfall.pyw` opens the game in its own window. Any window wider than 1.3 to 1 gets the wide layout
+(`html.pcw`): the leader, seals, aether, deck and trash on the left, five places in the middle, the hand below, a large
+copy of the card under the mouse, lists with more cards per row and a start screen with the menu on the left and the
+painting on the right. Keys: `1`-`9`, `Space`, `Esc`, `F11`, right click.
 Download for others: `Sealfall-PC.zip` in the release `sealfall-pc-1` (made with `sealfall-pc/build_windows.py`); the start
 screen links to it when the game is opened in a desktop browser.
-The page shows this layout when the program names itself (`SealfallPC/1`) or with `?pc` in the address, and only
-while the window is wider than 1.3 to 1. Details in `sealfall-pc/README.md`.
+The page adds what belongs to the program (window buttons, dragging the window, right click) when the program names
+itself (`SealfallPC/1`) or with `?pc=1` in the address. Details in `sealfall-pc/README.md`.
 
-## Deck and trash
+## The duel table
 
-Next to each aether box there is a stack for the deck and a pile for the trash (defeated allies, played rites,
-cards thrown away), with the newest card face up. A tap on either player's trash opens the list of its cards,
-newest first; a tap on a card reads it.
+Each clan has its own painted land (`ui/land_CLAN_top.webp` and `_bot.webp`, `landw_` for wide windows), so the table is
+half yours and half the rival's, with a strip of clear paper between them for whose turn it is and the main button.
+The leaders stand on it as torn cut-outs (`ui/ld/`), the seals are wax on a linen ribbon, and what you can use has a
+gilt edge. A tap on either trash pile opens its cards, newest first.
+
+- Drag a card up to play it, or tap it to read it first. Drag one of your cards onto a rival to attack.
+- In a fight only the attacker, the target and the cards that can help stay lit.
+
+`tableHTML()` gives the whole table as text and `render()` patches the page with it: elements keep their `data-key`, so
+nothing is rebuilt that did not change. `flow()` compares where every card was and is, and moves it there.
 
 ## Motion
 
-Every screen has a slow moving background, all of it CSS (transform and opacity only): on the start page the compass
-behind the seal turns one full circle and settles, then keeps turning slowly, the sky drifts and paper lanterns rise;
-on the table two seal rings turn in opposite directions under the cards, a band of light crosses and dust floats up;
-every sheet, the card reader and the booster screen carry a turning ring. With "reduce motion" set on the phone all
-of it stands still. The start page cannot be scrolled: its content is scaled down to fit when the screen is short.
+Movement uses only transform and opacity, eases in and out, and answers something that happened; nothing runs forever on
+the table. `lunge()` is a strike (draw back, hit, hold, recoil), `breakSeal()` cracks the wax, `cutIn()` shows a leader
+that awakens, `splat()` and `dust()` are ink. A card that is being read moves a little (`livePic`, WebGL, with the depth
+guessed from the picture). With "reduce motion" set on the device all of it stands still.
 
-**Ink circles.** `CIRC(clan)` in `index.html` draws a magic circle as SVG: the same rings and marks for every clan, with
-the clan's own figure inside (`cinder`, `grove`, `tide`, `dusk`, `storm`, `stone`, and `all` for the app itself). The same
-drawing is the card back, the seals, the empty places, the moving background and the picture of a card without art.
-`inkCircle(x, y, size, clan)` makes one draw itself on the table with flying ink drops: when an ally lands, when a Rite is
-cast, when a Sealbearer awakens, and (cracking, in red) when a seal breaks.
+Sizes are in `q` in the source notes: one hundredth of the width of a phone, `calc(var(--q)*n)` in the page, set on
+`#app>*` so that every screen has at least 192 q of height.
 
 ## Card art
 
 Every card has a picture `art/<card id>.jpg`: black ink on cream paper with one muted colour for its clan. The 44 cards
-that are Rare, Legend or a Sealbearer also have an alternate, `art/<card id>_alt.jpg`: the same character in full colour,
+that are Rare, Legend or a leader also have an alternate, `art/<card id>_alt.jpg`: the same character in full colour,
 in a wilder pose, painted to the edges of the card and shown over the whole card, also in the reader. A card without a
-picture shows its clan's circle and its initial.
+picture shows its clan's land and its initial.
 
 The pictures are made on the PC with Kinema's card studio (`tools/ink_art.py`): a posed anatomy model gives the body,
 photos of the real animal give the details, FLUX.2 klein paints, about 10 seconds a picture. What each card shows is in
@@ -146,7 +155,10 @@ python tools/ink_art.py sheet OUT SHEET.jpg --kind normal
 python tools/ink_art.py install OUT PICKS.json art
 ```
 
-Run it with Kinema's own Python. `--kind alt` paints the alternates, `--kind ui` the title, table and clan backgrounds.
+Run it with Kinema's own Python. `--kind alt` paints the alternates, `--kind ui` the title and clan backgrounds. The parts
+of the interface are drawn by `tools/ink_parts.py` (strokes, wax, drops, edges), `tools/ink_table.py` (table pieces),
+`tools/ink_lands.py` (the six lands) and `tools/ink_leaders.py` (the leader cut-outs), with `tools/ink_lib.py` in common.
+`tools/ink_home.py` paints the six places of the home screen, `tools/ink_lore.py` the eight pictures of the history.
 The first pictures of December 2026 (storybook anime, moving clips) were all removed; Git history keeps them.
 
 ## Checks
@@ -191,19 +203,17 @@ cover or keywords, in any clan (`tools/test_card_twins.py`). Fixed: Bael cover 1
 4 to 5, Rune Forge draws 1, Second Spring works at 2 seals or fewer. 7,920 duels: clans 45.8 % to 52.0 % (before 46.2 % to
 54.6 %), Verdant 51.1 %, Stone Hold 52.0 %.
 
-The *Sound and motion* sheet (note button, or Menu in a duel) also has *Card animation*: off stops the drift, light, sparks
-and tilt of a card you read (`SND.cards`, class `nocm`); battle movement stays.
+*Settings* has music, sound effects and *Pictures move when you read a card* (`SND.cards`).
 
-The look: cream paper, black ink, vermilion seals, thin double lines and magic circles; titles in Shippori Mincho B1,
-labels and numbers in Barlow Condensed (both under the SIL Open Font License; the Latin part of each weight used is in
-`fonts/` with the licence texts, so the app needs no connection).
+The look: cream paper, black ink, brush strokes for what you press, wax seals and torn paper; no boxes and no thin
+geometric lines. Words are in Merienda (SIL Open Font License, in `fonts/`), digits in the hand-drawn `Sealfall Ink`
+(`tools/make_ink_digits.py`), so the app needs no connection.
 
-Motion, sound and first steps: cards glide between board states (played, drawn, defeated, seals turning into
-aether), attacks wind up and land with a hit sound, and the music follows the screen: an adventure theme on the title
+Sound and first steps: every hit has a sound with weight, and the music follows the screen: an adventure theme on the title
 (`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a flowing 6/8 tune while a duel
-is calm (`calm.m4a`), a battle theme from the moment a Sealbearer awakens (`battle.m4a`), and a short phrase for a win or a
+is calm (`calm.m4a`), a battle theme from the moment a leader awakens (`battle.m4a`), and a short phrase for a win or a
 loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies for a recorded orchestra, made by
 `~/MusicGen/sealfall_orchestra.py` with the recordings of VSCO 2 Community Edition (Versilian Studios, CC0). The `.ogg`
 copies are for the PC program. Sound effects are synthesised in the page. Both can be switched off
-under Sound. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
+in Settings. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.

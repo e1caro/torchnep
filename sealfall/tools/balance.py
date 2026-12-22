@@ -10,6 +10,7 @@ Prints win share per Sealbearer with its error, the pairing table and the first-
 --help prints this text.
 """
 import sys, json, subprocess, math
+from pathlib import Path
 
 URL = "http://localhost:8795/?balance=1"
 JS = """async([n,a,b])=>{const r=await __sim(n,a,b);return [r.wins[a]||0,r.turns,r.error||'']}"""
@@ -53,7 +54,7 @@ def main():
     pre = sys.argv[3] if len(sys.argv) > 3 else ""
     only = sys.argv[4] if len(sys.argv) > 4 else ""
     m = len(only.split(",")) if only else 12
-    sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+    sys.path.insert(0, str(Path.home() / "ClaudeHub"))
     from jobtrack import Job
     procs = [subprocess.Popen([sys.executable, __file__, "--worker", str(n), pre, only], stdout=subprocess.PIPE, text=True) for _ in range(k)]
     seat = {}

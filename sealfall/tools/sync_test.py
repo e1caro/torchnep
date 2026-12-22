@@ -12,12 +12,13 @@ The "sealfall" preview server must be running (http://localhost:8795).
 import json
 import sys
 import time
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 if len(sys.argv) not in (2, 3) or sys.argv[1] in ("-h", "--help"):
     print(__doc__)
     sys.exit(0)
-sys.path.insert(0, r"C:\Users\javic\ClaudeHub")
+sys.path.insert(0, str(Path.home() / "ClaudeHub"))
 from jobtrack import Job
 
 BOT = """

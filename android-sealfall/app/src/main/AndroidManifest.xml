@@ -4,6 +4,7 @@
     <!-- Every page is inside the APK and the app works offline. The network is used only to look for a newer version
          of the web app (GitHub releases) and for the typefaces; links you open go to the browser. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
