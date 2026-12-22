@@ -212,12 +212,12 @@ def main():
                 continue
             q = {**q, "src": str(base / q["src"]), "depth": str(base / q["depth"])}
             im, note, flow = notes(q)
-            ui = Path(a.more[0])
-            im.save(ui / f"{k}.jpg", quality=86, optimize=True, progressive=True)
-            note.save(ui / f"{k}m.webp", quality=90, method=6)
-            flow.save(ui / f"{k}f.webp", quality=86, method=6)
+            ui, n = Path(a.more[0]), k.replace("home_", "place_")
+            im.save(ui / f"{n}.jpg", quality=86, optimize=True, progressive=True)
+            note.save(ui / f"{n}m.webp", quality=90, method=6)
+            flow.save(ui / f"{n}f.webp", quality=86, method=6)
             got += [im, *(c.resize(SIZE) for c in note.split()), *(c.resize(SIZE) for c in flow.split()[:2])]
-            print(k, (ui / f"{k}.jpg").stat().st_size // 1024, "KB,", (ui / f"{k}m.webp").stat().st_size // 1024, "KB")
+            print(k, (ui / f"{n}.jpg").stat().st_size // 1024, "KB,", (ui / f"{n}m.webp").stat().st_size // 1024, "KB")
         if a.sheet and got:
             rows = [row([c.convert("RGB") for c in got[i:i + 6]], 380) for i in range(0, len(got), 6)]
             s = Image.new("RGB", (max(r.width for r in rows), 386 * len(rows)), "white")
