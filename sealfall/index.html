@@ -2363,7 +2363,7 @@ function rulesHTML(c){
 const txSize=t=>{const n=t.replace(/<[^>]+>/g,'').length+(t.match(/<div/g)||[]).length*18;return n>330?6:n>270?5:n>215?4:n>160?3:n>112?2:1;};
 const EDGE={};
 /* How far, in hundredths of its height, a picture moves up on the big card so that the text does not cover what matters. */
-const UP={c_bellows:13,c_colossus:12,c_colossus_alt:14,c_imp:14,c_shimmer:30,c_scorch:8,c_tort:5,d_moth:20,d_bat_alt:12,d_snuff:28,g_bear:10,g_boar:20,g_ent:17,g_titan:15,g_titan_alt:20,g_warden:16,g_hedge:22,g_mite:22,g_spring:12,g_seedfall:20,r_beetle:22,r_giant:26,r_golem:20,r_mole:26,r_tor:8,r_mend:20,r_quake:6,r_ogre_alt:8,s_roc:22,s_roc_alt:20,s_owl:10,s_wyrm_alt:22,t_crab:14,t_eel_alt:30,t_maelstrom:17,t_mirror:36,t_octo:24,t_ray:12,t_ray_alt:10,t_rip:20,t_insight:20,t_veil:20,t_turtle:16,t_seer:6};
+const UP={c_bellows:13,c_colossus:12,c_colossus_alt:14,c_imp:14,c_shimmer:30,c_scorch:8,c_tort:5,d_moth:20,d_bat_alt:12,d_snuff:28,g_boar:20,g_elder_alt:10,g_ent:17,g_titan:15,g_titan_alt:20,g_warden:16,g_hedge:22,g_mite:22,g_spring:12,g_seedfall:20,r_beetle:22,r_giant:26,r_golem:20,r_mole:26,r_tor:8,r_mend:20,r_quake:6,r_ogre_alt:8,s_roc:22,s_roc_alt:20,s_owl:10,s_wyrm_alt:22,t_crab:14,t_eel_alt:30,t_maelstrom:17,t_mirror:36,t_octo:24,t_ray:12,t_ray_alt:10,t_rip:20,t_insight:20,t_veil:20,t_turtle:16,t_seer:6};
 function cardHTML(cid,o={}){
   const c=CARDS[cid],isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid),e=EDGE[cid]||(EDGE[cid]=1+[...cid].reduce((a,x)=>a+x.charCodeAt(0),0)%3);
   const tx=o.big?rulesHTML(c):'';
