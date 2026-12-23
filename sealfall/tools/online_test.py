@@ -334,15 +334,23 @@ try:
         frozen.evaluate("()=>{NET.tick=setInterval(netTick,250);}")
         for pg in pages:
             pg.evaluate(BOT, True)
-        dec = wait(A, lambda s: s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["due"] and s["moves"] >= 20, 60)
+        dec = wait(A, lambda s: s["over"] or s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["due"] and s["moves"] >= 20, 60)
+        for _ in range(3):
+            if dec["clock"]:
+                break
+            for pg in pages:
+                click(pg, '#modal [data-m]')
+                wait(pg, lambda s: s["title"] and not s["g"])
+            new_duel()
+            dec = wait(A, lambda s: s["over"] or s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["due"] and s["moves"] >= 12, 60)
         late, other = (A, B) if dec["clock"]["seat"] == dec["me"] else (B, A)
         for pg in pages:
             pg.evaluate("()=>{clearInterval(window.__bot);FAST=false;}")
         s0 = wait(late, lambda s: s["clock"] and s["clock"]["kind"] == "act" and s["clock"]["seat"] == s["me"], 20)
         if s0["clock"] and s0["clock"]["seat"] == s0["me"]:
             late.evaluate("()=>{clearInterval(NET.tick);const tx=NET.tx,send=tx.send;tx.send=()=>{tx.send=send;};UI.netAct({a:'end'});}")
-            s = wait(late, lambda s: s["forced"] >= 2 and s["net"], 30)
-            so = wait(other, lambda s: s["forced"] >= 2, 10)
+            s = wait(late, lambda s: s["forced"] > s0["forced"] and s["net"], 30)
+            so = wait(other, lambda s: s["forced"] > s0["forced"], 10)
             check("a move that arrives too late is replaced by the pass on both phones", s["net"] and so["net"] and s["forced"] == so["forced"] and s["moves"] == so["moves"], json.dumps([s, so])[:500])
         else:
             check("a move that arrives too late is replaced by the pass on both phones", False, "decider changed before the test could act: " + json.dumps(s0)[:200])

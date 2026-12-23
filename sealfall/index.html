@@ -240,6 +240,7 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 #show .cap{font:700 calc(var(--q)*6)/1.1 var(--text)}
 @keyframes showin{0%{transform:translate3d(0,-26cqh,0) rotate(-7deg) scale(.62);opacity:0}100%{transform:none;opacity:1}}
 .card.big .live{position:absolute;left:0;top:0;width:100%;height:calc(var(--w)*1.4);scale:1.02;pointer-events:none}
+.card.big .art img,.card.big .live{translate:0 var(--up,0)}
 /* 6. Home: the painting fills the sheet down to the people in it, then ends in dry brush. */
 #title{position:absolute;inset:0;z-index:5;overflow:hidden;background:var(--sheet)}
 #title.fresh .tfit>*{animation:risein .6s var(--eo) backwards}
@@ -1046,7 +1047,6 @@ html.pcw .lhero.wide{width:min(56cqw,116cqh)}
 html.pcw .lhero::after{display:none}
 html.pcw .lhero .art{height:auto;aspect-ratio:1/1.4;width:100%}
 html.tab .lhero{margin-inline:calc(var(--pi)*-1);height:calc(var(--q)*150)}html.tab .lhero .art{height:auto;aspect-ratio:1/1.4}
-html:is(.pcw,.tab) .lch>div:only-child{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2362,10 +2362,12 @@ function rulesHTML(c){
 }
 const txSize=t=>{const n=t.replace(/<[^>]+>/g,'').length+(t.match(/<div/g)||[]).length*18;return n>330?6:n>270?5:n>215?4:n>160?3:n>112?2:1;};
 const EDGE={};
+/* How far, in hundredths of its height, a picture moves up on the big card so that the text does not cover what matters. */
+const UP={c_bellows:13,c_colossus:12,c_colossus_alt:14,c_imp:14,c_shimmer:30,c_scorch:8,c_tort:5,d_moth:20,d_bat_alt:12,d_snuff:28,g_boar:20,g_elder_alt:10,g_ent:17,g_titan:15,g_titan_alt:20,g_warden:16,g_hedge:22,g_mite:22,g_spring:12,g_seedfall:20,r_beetle:22,r_giant:26,r_golem:20,r_mole:26,r_tor:8,r_mend:20,r_quake:6,r_ogre_alt:8,s_roc:22,s_roc_alt:20,s_owl:10,s_wyrm_alt:16,t_crab:14,t_eel_alt:30,t_maelstrom:17,t_minnow:8,t_mirror:36,t_octo:24,t_ray:6,t_ray_alt:10,t_rip:20,t_insight:20,t_veil:20,t_turtle:16,t_seer:6};
 function cardHTML(cid,o={}){
   const c=CARDS[cid],isAlt=(o.alt===undefined?COLL.use[cid]&&COLL.alt[cid]:o.alt)&&art.hasAlt(cid),e=EDGE[cid]||(EDGE[cid]=1+[...cid].reduce((a,x)=>a+x.charCodeAt(0),0)%3);
   const tx=o.big?rulesHTML(c):'';
-  let h=`<div class="card f-${c.faction} t-${c.type} e${e}${o.big?' big n'+txSize(tx):''}${isAlt?' isalt':''}${o.cls?' '+o.cls:''}" data-cid="${cid}"${o.ref?` data-ref="${o.ref}" role="button" tabindex="0" aria-label="${c.name}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:o.big?` data-key="b-${cid}${isAlt?'a':''}"`:''}${o.style?` style="${o.style}"`:''}><div class="art">${art(cid,o.alt,o.big,o.lazy)}</div>`;
+  let h=`<div class="card f-${c.faction} t-${c.type} e${e}${o.big?' big n'+txSize(tx):''}${isAlt?' isalt':''}${o.cls?' '+o.cls:''}" data-cid="${cid}"${o.ref?` data-ref="${o.ref}" role="button" tabindex="0" aria-label="${c.name}"`:''}${o.k?` data-k="${o.k}" data-c="${cid}"`:o.big?` data-key="b-${cid}${isAlt?'a':''}"`:''}${o.style?` style="${o.style}"`:''}><div class="art"${o.big&&UP[cid+(isAlt?'_alt':'')]?` style="--up:-${UP[cid+(isAlt?'_alt':'')]}%"`:''}>${art(cid,o.alt,o.big,o.lazy)}</div>`;
   const champ=c.type==='champ',cost=o.cost!=null?o.cost:c.cost,p=o.power!=null?o.power:c.power;
   if(!champ&&!o.fld)h+=`<div class="cost${cost<c.cost?' cheap':cost>c.cost?' dear':''}"><span>${cost}</span></div>`;
   if(o.big)h+=`<div class="bx"><div class="nm"><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:''}</div><div class="ty">${champ?'Leader':c.type==='ally'?'Ally'+(c.tribe?', '+TRIBE[c.tribe]:''):c.counter?'Counter rite':'Rite'} · ${c.duo?FACTIONS[c.faction].short+' and '+FACTIONS[c.duo].short:FACTIONS[c.faction].name}</div><div class="tx">${tx}</div>${LINE[cid]?`<p class="ln">${LINE[cid]}</p>`:''}</div>`;
@@ -2709,7 +2711,7 @@ function openLore(){
 }
 function openHistory(){
   const last=NAMES.filter(n=>!FACTIONS[n[0]]);
-  page('history',pageHTML('history','The Great Seal',HISTORY.map(([t,x],i)=>`<section class="lch">${[4,6,7].includes(i+1)?'':`<i class="lpic" style="--pic:url(ui/tale_${i+1}.jpg)"></i>`}<div><b class="lno">${i+1}</b><h3>${t}</h3>${lorelinks([x])}</div></section>`).join('')+last.map(n=>loreName(n)).join('')));
+  page('history',pageHTML('history','The Great Seal',HISTORY.map(([t,x],i)=>`<section class="lch"><i class="lpic" style="--pic:url(ui/tale_${i+1}.jpg)"></i><div><b class="lno">${i+1}</b><h3>${t}</h3>${lorelinks([x])}</div></section>`).join('')+last.map(n=>loreName(n)).join('')));
 }
 function openLand(f){
   const l=LANDTALE[f],n=NAMES.filter(x=>x[0]===f);
@@ -4013,7 +4015,7 @@ addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.strip,
 const LATER=['paper','b2_r','b3_r','b4_r','u1_r','u2_r','u3_r','u1_k','u2_k','u3_k','line_k','drop','blot_c','blot_k','slip','night','edge1','edge2','edge3','wax_cinder','wax_grove','wax_tide','wax_dusk','wax_storm','wax_stone','rib','ribt','crack','gilt1','gilt2','gilt3','back_s','dropx','arrow_r','arrowhead_r','slash_k','slash_r','line_g','frame_c','b1_k','b2_k','b3_k','b4_k','b5_r','splat1_r','splat2_r','splat3_r','splat4_r','splat1_k','splat2_k','splat3_k','splat4_k','back'].map(x=>'ui/'+x+(x==='back'?'.jpg':'.webp'));
 const HOMEALL=()=>HOMES.flatMap((_,i)=>[homePic(i),`ui/place_${i+1}m.webp`,`ui/place_${i+1}f.webp`]);
 const OFFLINE=()=>{const F=Object.keys(FACTIONS),ch=Object.values(CARDS),two=ch.filter(c=>COLL.alt[c.id]&&art.hasAlt(c.id)).map(c=>c.id),ld=k=>[`ui/ld/${k}.webp`,`ui/ld/${k}_w.webp`],side=w=>[...F.flatMap(f=>[`ui/land${w}_${f}_top.webp`,`ui/land${w}_${f}_bot.webp`]),`ui/gap${w}.jpg`,`ui/shade${w}_top.webp`,`ui/shade${w}_bot.webp`],wide=document.documentElement.classList.contains('pcw');
-  return [...new Set([...side(wide?'w':''),...LATER,...F.flatMap(f=>[`ui/wax_${f}.webp`,`ui/waxp_${f}.webp`,`ui/waxx_${f}.webp`]),...ch.filter(c=>c.type==='champ').flatMap(c=>ld(c.id)),...two.filter(k=>CARDS[k].type==='champ').flatMap(k=>ld(k+'_alt')),...ch.map(c=>`art/s/${c.id}.jpg`),...two.map(k=>`art/s/${k}_alt.jpg`),...HOMEALL(),...['d','l','mini','paper','r','t','wax'].map(x=>`ui/pack_${x}.webp`),...['b1_r','b6_r','band1','band2','band3','band_k','blot_r','dropo','dry_brush','fade','line_r','sidefade','slipw','splat2_g','u1_c','u2_c','u3_c','u4_k'].map(x=>`ui/${x}.webp`),...['block','brk','brush','card','cast','draw','hit','ko','pack','start','tap','tip'].map(x=>`audio/sfx/${x}.${new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg'}`),...side(wide?'':'w')])];};
+  return [...new Set([...side(wide?'w':''),...LATER,...HISTORY.map((_,i)=>`ui/tale_${i+1}.jpg`),...F.flatMap(f=>[`ui/wax_${f}.webp`,`ui/waxp_${f}.webp`,`ui/waxx_${f}.webp`]),...ch.filter(c=>c.type==='champ').flatMap(c=>ld(c.id)),...two.filter(k=>CARDS[k].type==='champ').flatMap(k=>ld(k+'_alt')),...ch.map(c=>`art/s/${c.id}.jpg`),...two.map(k=>`art/s/${k}_alt.jpg`),...HOMEALL(),...['d','l','mini','paper','r','t','wax'].map(x=>`ui/pack_${x}.webp`),...['b1_r','b6_r','band1','band2','band3','band_k','blot_r','dropo','dry_brush','fade','line_r','sidefade','slipw','splat2_g','u1_c','u2_c','u3_c','u4_k'].map(x=>`ui/${x}.webp`),...['block','brk','brush','card','cast','draw','hit','ko','pack','start','tap','tip'].map(x=>`audio/sfx/${x}.${new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg'}`),...side(wide?'':'w')])];};
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!SHELL&&!(navigator.connection&&navigator.connection.saveData)){
   const send=()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({keep:OFFLINE()})).catch(()=>{});let up=false;
   setTimeout(()=>{up=true;send();},9000);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(up)send();});
