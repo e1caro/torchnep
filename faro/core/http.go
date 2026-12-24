@@ -118,7 +118,7 @@ func (n *Node) uiHandler() http.Handler {
 			}
 			h.Set("Content-Type", "text/html; charset=utf-8")
 			h.Set("Cache-Control", "no-store")
-			_, _ = io.WriteString(w, `<!doctype html><meta http-equiv="refresh" content="0;url=`+html.EscapeString(to)+`"><title>Faro</title>`)
+			_, _ = io.WriteString(w, `<!doctype html><meta http-equiv="refresh" content="0;url=`+html.EscapeString(to)+`"><link rel="icon" href="/icon.svg"><title>Faro</title>`)
 			return
 		}
 		c, err := r.Cookie(cookieName)

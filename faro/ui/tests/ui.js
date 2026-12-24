@@ -12,7 +12,7 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), problems = [];
   const page = async (url, w, h, extra = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'es-ES', ...extra }), p = await c.newPage();
-    p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('422')) problems.push(m.text()); });
+    p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('422')) problems.push(m.text() + ' ' + m.location().url); });
     await p.goto(url); await p.waitForSelector('body[data-ready]'); return p;
   };
   const urlA = await start('a', 1, '--demo'), urlB = await start('b', 2);
