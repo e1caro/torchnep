@@ -29,7 +29,7 @@ const LOOKS = ['aurora', 'mercurio', 'nube', 'brasa', 'tinta', 'laguna'];
   }
   ok(!wrong, 'its edges stretch it' + wrong);
   const large = v => W.evaluate(x => { window.large = x; dispatchEvent(new Event('resize')); }, v);
-  await large(true); ok(await W.locator('#win [title=Restaurar]').count() === 1, 'large, the button gives it its size back'); await M.click(2, 400); ok(!await said(), '...and it has no edges'); await large(false);
+  await large(true); ok(await W.locator('#win [title=Restaurar]').count() === 1, 'large, the button gives it its size back'); await M.click(2, 400); ok(!await said(), '...and it has no edges'); await W.evaluate(() => Object.defineProperty(window, 'screenX', { get: () => 40, configurable: true })); await M.move(3, 400); ok(await W.evaluate(() => document.documentElement.dataset.edge) === 'w', '...unless it is somewhere else, only as big'); await W.evaluate(() => Object.defineProperty(window, 'screenX', { get: () => 0, configurable: true })); await large(false);
   await W.keyboard.press('Control+k'); await W.waitForSelector('#finder'); const q = await W.locator('#win [title=Minimizar]').boundingBox(); await M.click(q.x + 20, q.y + 12);
   ok(await said() === 'Wm' && await W.locator('#finder').isVisible(), 'the buttons answer behind a dialog too'); await W.context().close();
   // Nothing of the page may be under the buttons. Each size on its own page, at the same time.

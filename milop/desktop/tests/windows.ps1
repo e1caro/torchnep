@@ -16,6 +16,10 @@ function Picture($name) {
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
   $bmp.Save((Join-Path (Resolve-Path $Out) $name), [System.Drawing.Imaging.ImageFormat]::Png)
+  if ($env:PICTURES) { # for whoever cannot open the files of a run
+    $small = New-Object System.Drawing.Bitmap $bmp, 800, ([int](800 * $bmp.Height / $bmp.Width)); $m = New-Object IO.MemoryStream
+    $small.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); Write-Host "PICTURE $name $([Convert]::ToBase64String($m.ToArray()))"
+  }
 }
 $to = "$env:LOCALAPPDATA\Programs\Milop\Milop.exe"
 $data = "$env:LOCALAPPDATA\Milop"

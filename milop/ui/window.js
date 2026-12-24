@@ -10,7 +10,8 @@ export function ownWindow() {
   const it = window.chrome && window.chrome.webview; if (!it) return;
   const tell = s => it.postMessage(s), root = document.documentElement;
   window.wails = window.wails || { flags: {} }; // the library writes there, as if the page were one of its own
-  const full = () => outerWidth >= screen.availWidth && outerHeight >= screen.availHeight;
+  // Large is the whole screen, from its corner: one as big as that but moved is not.
+  const full = () => outerWidth >= screen.availWidth && outerHeight >= screen.availHeight && screenX <= (screen.availLeft || 0) + 2 && screenY <= (screen.availTop || 0) + 2;
   const bar = document.createElement('div'); bar.id = 'win'; document.body.append(bar); document.body.classList.add('own');
   const draw = () => {
     const f = full(); if (bar.dataset.full === String(f)) return; bar.dataset.full = f;
@@ -23,6 +24,7 @@ export function ownWindow() {
   const top = e => e.clientY < 40 && e.target.closest && !button(e) && !e.target.closest('button,a,input,textarea,select,label,summary,.sheet');
   const edge = e => {
     const W = innerWidth, H = innerHeight, x = e.clientX, y = e.clientY, near = 5, corner = 14;
+    draw(); // moving it makes no other noise
     if (full() || (x >= near && x < W - near && y >= near && y < H - near)) return '';
     return (y < corner ? 'n' : y >= H - corner ? 's' : '') + (x < corner ? 'w' : x >= W - corner ? 'e' : '');
   };

@@ -174,6 +174,9 @@ func runWindow(to, dir string) {
 	}
 	// Never larger than the screen, nor out of it: the buttons and the place to move it by are at the top.
 	w, h := room()
+	if at.W >= w && at.H >= h { // a small screen is filled the way of Windows, and there is a smaller size to go back to
+		at.Max, at.W, at.H = true, w*85/100, h*85/100
+	}
 	at.W, at.H = max(min(at.W, w), 420), max(min(at.H, h), 520)
 	at.X, at.Y = min(max(at.X, 200-at.W), w-200), min(max(at.Y, 0), h-80)
 	state := options.Normal

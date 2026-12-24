@@ -101,6 +101,8 @@ jobs:
         run: go test -v ./browser
       - name: Install it, open it, close it, take it away
         shell: pwsh
+        env:
+          PICTURES: ${{ github.event_name == 'push' && 'yes' || '' }}
         run: milop/desktop/tests/windows.ps1 dist\Milop.exe out
       - uses: actions/upload-artifact@v4
         if: always()

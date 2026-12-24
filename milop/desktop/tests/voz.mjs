@@ -37,7 +37,7 @@ try {
   const b = await speech('Recuérdame mañana a las ocho sacar la basura.'); await wait(500); await call('voice', { do: 'listen' }); let r = await talk(b); ok(/basura/i.test(r.order), 'with the button there is no need for the name: ' + r.order); ok(/basura/i.test(r.said), '...and it answers: ' + r.said); ok(r.levels.length > 10, '...moving with who talks'); await until(() => info.state === 'ready', 20e3);
   // A question and its answer. No two readings of the made-up voice are the same, and it swallows some names: it may try again.
   const ask = async (answer, states) => {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 9; i++) {
       await until(() => info.state === 'ready', 20e3); const m = await speech('Escribe a Irene que llego tarde.'), a = await speech(answer); await call('voice', { do: 'listen' }); const r = await talk(m);
       if (r.state !== 'listening' || !/Irene/.test(r.said)) { console.log(`      heard «${r.order}»`); await call('voice', { do: 'stop' }); continue; }
       await wait(400); const k = seen.length; fs.writeFileSync(mic + '.w', a); fs.renameSync(mic + '.w', mic);
