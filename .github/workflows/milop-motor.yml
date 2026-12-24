@@ -12,20 +12,21 @@ on:
 permissions:
   contents: read
 
-env:
-  TAG: b13685
-
 jobs:
   hashes:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: The engine
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for f in win-vulkan-x64.zip win-cpu-x64.zip ubuntu-vulkan-x64.tar.gz ubuntu-x64.tar.gz android-arm64.tar.gz; do
+          TAG=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[] | select((.assets | length) > 15)][0].tag_name'); echo "TAG $TAG"
+          gh api "repos/ggml-org/llama.cpp/releases/tags/$TAG" --jq '.target_commitish, .published_at, (.assets[] | "ASSET \(.name) \(.size) \(.digest)")'
+          for f in win-vulkan-x64.zip ubuntu-vulkan-x64.tar.gz android-arm64.tar.gz; do
             curl -fsSL -o f "https://github.com/ggml-org/llama.cpp/releases/download/$TAG/llama-$TAG-bin-$f" || { echo "NONE $f"; continue; }
             echo "FILE llama-$TAG-bin-$f $(stat -c %s f) $(sha256sum f | cut -c1-64)"
-            case $f in *.zip) unzip -l f;; *) tar tvzf f;; esac | awk '{print "   ", $0}' | grep -i 'server\|ggml\|libllama\|mtmd\|crypto\|ssl\|omp\|\.dll' | head -60
+            case $f in *.zip) unzip -l f;; *) tar tvzf f;; esac | awk '{print "   ", $0}'
           done
       - name: The models
         run: |
