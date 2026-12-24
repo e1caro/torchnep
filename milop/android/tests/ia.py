@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Tries the model that runs inside the phone, on an Android emulator with nothing else at hand.
 
-    ia.py <Milop.apk> <folder for pictures>
+    ia.py <Milop.apk> <double.apk> <folder for pictures>
 
 As a person would: in Devices, it is downloaded for real; then the card over the home screen is asked something that
 only a model answers, twice; and left alone, the phone has its memory back."""
 import os, re, sys, time
 from emu import *
 
-apk = os.path.abspath(sys.argv[1])
-begin(sys.argv[2])
+apk, double = [os.path.abspath(a) for a in sys.argv[1:3]]
+begin(sys.argv[3])
 running = lambda: sh('pidof libllama-server.so')
 
 
@@ -26,11 +26,9 @@ def ask(text, secs):
 
 
 def main():
-    adb('root')
-    time.sleep(3)
-    adb('wait-for-device')
-    sh('settings put system screen_off_timeout 1800000; svc power stayon true; settings put secure show_ime_with_hard_keyboard 1')
+    ready()
     print(adb('install', '-r', apk, wait=300), sh('grep MemTotal /proc/meminfo; nproc; df -h /data | tail -1'), flush=True)
+    keyboard(double)
     sh('pm grant app.milop android.permission.POST_NOTIFICATIONS')
     sh('am start -W -n app.milop/.Main')
     if not ok(logged('page ready', 90), 'it opens'):
@@ -55,12 +53,12 @@ def main():
     ok(until(lambda: 'Descargando la IA' not in sh('dumpsys notification --noredact'), 20), 'the notice goes')
     shot('42-ia-lista')
 
-    said, took = ask('cual es la capital de Italia', 420)
+    said, took = ask('¿Cuál es la capital de Italia?', 420)
     ok('Roma' in said, f'the first answer, in {took:.0f} s: {said}')
     shot('43-ia-responde')
     print('      ', re.findall(r'ia: .*', sh('logcat -d -v raw Milop:I *:S')), flush=True)
     print('      ', sh('for p in $(pidof libllama-server.so); do grep -E "VmRSS|RssAnon" /proc/$p/status; done').split(), flush=True)
-    said, took = ask('escribe una frase para felicitar la navidad a mi tia', 420)
+    said, took = ask('Escribe una frase para felicitar la Navidad a mi tía', 420)
     ok(len(said) > 15, f'the second, in {took:.0f} s: {said}')
     shot('44-ia-otra')
     sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')

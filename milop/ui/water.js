@@ -59,7 +59,10 @@ function program(cv, src, alpha) {
   gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'p');
   gl.vertexAttribPointer(gl.getAttribLocation(p, 'p'), 2, gl.FLOAT, false, 0, 0);
   const at = {}, u = n => at[n] || (at[n] = gl.getUniformLocation(p, n));
-  return { gl, u, draw() { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(u('r'), cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+  // Some phones mix up the two drawings and give one the window of the other, which left part of the background black.
+  // The shaders go by the points of the canvas, so the window can be the same for both, and large.
+  const most = Math.min(8192, ...gl.getParameter(gl.MAX_VIEWPORT_DIMS)); gl.viewport(0, 0, most, most);
+  return { gl, u, draw() { gl.viewport(0, 0, most, most); gl.uniform2f(u('r'), cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
 }
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)');

@@ -104,9 +104,10 @@ def errands(pc):
     time.sleep(2)
     shot('06-encargo-entrar')
     if ok(tap('Correo', 10), 'the page can be touched'):
-        sh('input text "marina@example.org"')
+        write('marina@example.org')
         tap('Contraseña', 10)
-        sh('input text secreto; input keyevent ENTER')
+        write('secreto', seen=False)
+        sh('input keyevent ENTER')
     ok(state('pendiente'), 'once inside, it goes on by itself')
     ok(last.get('total') == '24,94 €' and not seen()['orders'], 'it asks before paying: ' + str(last.get('ask')))
     ok(until(lambda: not front('.Shop'), 10), 'the window goes')
@@ -146,17 +147,13 @@ def deeds(pc, phone):
         print('      near the phone itself:', bool(find('a 60 m')))
     shot('31-farmacia')
     for want, text, activity in (('settings', 'abre los ajustes del móvil', 'com.android.settings'), ('the app by its name', 'abre WhatsApp', 'com.whatsapp')):
-        card(text.replace('ó', 'o'))
+        card(text)
         ok(until(lambda: front(activity), 30), 'it opens ' + want) or print('      ', on(), flush=True)
 
     # A photo that another app shares goes to the question
-    adb('push', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ui', 'icon.png'), '/sdcard/Pictures/ticket.png')
-    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ticket.png; content call --method scan_volume --uri content://media --arg external_primary')
-    pic = until(lambda: re.findall(r'_id=(\d+)', sh("content query --uri content://media/external/images/media --projection _id")), 20)
-    if ok(pic, 'a photo on the phone'):
-        sh(f'am start -W -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{pic[-1]} --grant-read-uri-permission -n app.milop/.Share')
-        ok(until(lambda: find('ticket'), 40), 'a photo shared from another app is clipped to the question') or print('      ', on(), flush=True)
-        shot('33-foto')
+    sh('am start -W -n com.whatsapp/.Home --es share ticket')
+    ok(until(lambda: find('ticket'), 60), 'a photo shared from another app is clipped to the question') or print('      ', on(), sh('logcat -d -v raw Milop:W Doble:V *:S')[-600:], flush=True)
+    shot('33-foto')
 
     # An alarm, with the phone locked and put away
     sh('input keyevent HOME; input keyevent KEYCODE_SLEEP')
@@ -178,12 +175,10 @@ def deeds(pc, phone):
 def main():
     kids.append(subprocess.Popen([shop, '0.0.0.0:48090', '127.0.0.1:11434']))
     pc = PC()
-    adb('root')
-    time.sleep(3)
-    adb('wait-for-device')
-    sh('settings put system screen_off_timeout 1800000; svc power stayon true')
-    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null; settings put secure show_ime_with_hard_keyboard 1')
-    print(adb('install', '-r', apk, wait=240), adb('install', '-r', double, wait=120), flush=True)
+    ready()
+    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null')
+    print(adb('install', '-r', apk, wait=240), flush=True)
+    keyboard(double)
     tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')  # before the phone starts it by itself
     for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO', 'CALL_PHONE', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'):
         sh(f'pm grant app.milop android.permission.{p}')
@@ -268,7 +263,9 @@ def main():
     for n, view in enumerate(('Agenda', 'Compra', 'Bandeja', 'Más'), 11):
         if tap(view.capitalize(), 10, exact=True):
             time.sleep(1)
-            shot(f'{n}-{view.lower().replace("á", "a")}')
+            name = f'{n}-{view.lower().replace("á", "a")}'
+            shot(name)
+            ok(black(name) < .1, f'the background is whole in {view}: {black(name):.0%} black')
             if view == 'Más':
                 sh('input keyevent BACK')
     sh('am start -n app.milop/.Permits')

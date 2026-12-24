@@ -160,6 +160,9 @@
       const vv = visualViewport, z = vv ? vv.scale : 1;
       return { X: (x + px - (vv ? vv.offsetLeft : 0)) * z, Y: (y + py - (vv ? vv.offsetTop : 0)) * z, Clear: !!at && (d.contains(at) || at.contains(d)) };
     },
+    // A finger on the window reaches the page in its own time: hit says when it has.
+    arm: n => { const e = of(n), st = store(); st.hit = false; if (e) e.ownerDocument.addEventListener('click', () => { st.hit = true; }, { capture: true, once: true }); },
+    hit: () => store().hit !== false,
     click: n => { const e = of(n); if (e) e.click(); },
     focus: (n, value) => {
       const e = of(n); e.focus();

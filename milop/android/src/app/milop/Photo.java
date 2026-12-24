@@ -90,6 +90,7 @@ public final class Photo extends ContentProvider {
             String js = "window.milopFile&&milopFile(" + JSONObject.quote(name) + "," + JSONObject.quote(type) + ",'" + Base64.encodeToString(raw, Base64.NO_WRAP) + "')";
             a.runOnUiThread(() -> a.js(js));
         } catch (FileNotFoundException | SecurityException e) {
+            Log.w(Core.TAG, "file not given: " + e.getMessage());
             say = "Esa app no me deja leer el archivo";
         } catch (TooBig e) {
             say = "El archivo es demasiado grande";

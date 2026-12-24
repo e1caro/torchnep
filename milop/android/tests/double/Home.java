@@ -5,13 +5,19 @@ import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.LinearLayout;
 
-/** A home screen with the widgets asked for: --es show "Bar:372x64,Day:372x560". */
+import java.io.OutputStream;
+
+/** A home screen with the widgets asked for: --es show "Bar:372x64,Day:372x560". Or a gallery, which shares a photo of its own: --es share ticket. */
 public class Home extends Activity {
     private AppWidgetHost host;
 
@@ -19,12 +25,33 @@ public class Home extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         host = new AppWidgetHost(this, 7);
-        show(getIntent().getStringExtra("show"));
+        if (getIntent().hasExtra("share")) share(getIntent().getStringExtra("share"));
+        else show(getIntent().getStringExtra("show"));
     }
 
     @Override
     protected void onNewIntent(Intent i) {
-        show(i.getStringExtra("show"));
+        if (i.hasExtra("share")) share(i.getStringExtra("share"));
+        else show(i.getStringExtra("show"));
+    }
+
+    private void share(String name) {
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name + ".png");
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+            Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            Bitmap b = Bitmap.createBitmap(900, 1400, Bitmap.Config.ARGB_8888);
+            b.eraseColor(0xffe8c06a);
+            try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                b.compress(Bitmap.CompressFormat.PNG, 100, o);
+            }
+            startActivity(new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .setComponent(new ComponentName("app.milop", "app.milop.Share")));
+            Log.i("Doble", "shared " + u);
+        } catch (Exception e) {
+            Log.e("Doble", "not shared", e);
+        }
     }
 
     private void show(String what) {

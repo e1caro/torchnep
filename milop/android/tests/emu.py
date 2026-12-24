@@ -107,17 +107,28 @@ def field(secs=20):
     return False
 
 
-def write(text):
-    """Writes in the box that has been touched. A slow emulator drops letters: then it is rubbed out and done again."""
-    for slow in range(3):
-        for piece in re.findall(r'\S+\s*', text) if slow else [text]:
-            sh('input text "' + piece.replace(' ', '%s') + '"')
-        if until(lambda: find(text), 6, .5):
+def ready():
+    """The emulator is up, obeys, and keeps to itself that some app of its own is slow: that box would take what is typed."""
+    adb('root')
+    time.sleep(3)
+    adb('wait-for-device')
+    sh('settings put global hide_error_dialogs 1; settings put system screen_off_timeout 1800000; svc power stayon true; settings put secure show_ime_with_hard_keyboard 1')
+    until(lambda: 'mCurrentFocus=Window' in sh('dumpsys window | grep mCurrentFocus'), 60)
+
+
+def keyboard(double):
+    """The keyboard of the stand-in, which writes whole sentences: on a slow emulator keys sent one by one get lost."""
+    print(adb('install', '-r', double, wait=180), sh('ime enable com.whatsapp/.Keys'), sh('ime set com.whatsapp/.Keys'), flush=True)
+
+
+def write(text, seen=True):
+    """Writes in the box that has been touched, in place of what it had."""
+    for _ in range(4):
+        sh(f"am broadcast -n 'com.whatsapp/.Keys$Told' --es text {base64.b64encode(text.encode()).decode()}")
+        if until(lambda: find(text), 6, .5) if seen else logged('keys: written', 4, 'Doble'):
             return True
-        print('       it was not written there:', on(), flush=True)
+        print('       it was not written there:', on(), sh('dumpsys input_method | grep -E "mCurMethodId|mInputShown|mServedView"').split(), sh('dumpsys window | grep mCurrentFocus'), flush=True)
         field(10)
-        sh('input keyevent KEYCODE_MOVE_END; input keyevent ' + 'KEYCODE_DEL ' * (len(text) + 6))
-        time.sleep(1)
     return False
 
 
@@ -140,10 +151,10 @@ def finish():
     fresh_log()
     log.close()
     everything = open(os.path.join(shots, 'log.txt'), errors='replace').read()
-    for bad in ('FATAL EXCEPTION', 'Fatal signal', 'panic:', ' E Milop', 'E/Milop'):
-        if bad in everything:
-            i = everything.index(bad)
-            ok(False, 'in the log: ' + everything[i:i + 1800])
+    # Only its own: the rest of the emulator has crashes too.
+    for bad in (r'FATAL EXCEPTION.*\n.*Process: app\.milop', r'>>> (?:app\.milop|\S*libllama)', r'panic:', r'E/Milop'):
+        if at := re.search(bad, everything):
+            ok(False, 'in the log: ' + everything[at.start():at.start() + 1800])
     print(everything[-3500:])
     if os.environ.get('PICTURES'):
         from PIL import Image
@@ -154,6 +165,13 @@ def finish():
                 print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
             except OSError as e:
                 print('no picture', f, e)
+
+
+def black(name):
+    """How much of a picture is black, which no look of Milop is."""
+    from PIL import Image
+    p = Image.open(os.path.join(shots, name + '.png')).convert('L').resize((60, 120))
+    return sum(v < 8 for v in p.crop((0, 8, 60, 112)).getdata()) / (60 * 104)
 
 
 def leave():

@@ -150,8 +150,16 @@ func (w *Window) Press(ctx context.Context, n int, accept string) error {
 	if p.Open != "" {
 		return w.Open(ctx, p.Open)
 	}
+	began := time.Now()
 	if p.Clear {
+		_ = w.do(ctx, "arm", nil, n)
 		err = w.Tap(ctx, p.X, p.Y)
+		// Until the page has had it, and with it the question it may ask: on a slow phone that is not at once.
+		for hit := false; err == nil && !hit && ctx.Err() == nil && time.Since(began) < 8*time.Second; {
+			if e := w.do(ctx, "hit", &hit); e != nil || !hit {
+				time.Sleep(120 * time.Millisecond)
+			}
+		}
 	} else {
 		err = w.do(ctx, "click", nil, n)
 	}
