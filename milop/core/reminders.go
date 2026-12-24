@@ -62,12 +62,25 @@ func (n *Node) dues(from, to time.Time) []due {
 			}
 		}
 	}
+	for _, d := range n.S.List("alarms", nil) {
+		for day := from.AddDate(0, 0, -1); !day.After(to.AddDate(0, 0, 1)); day = day.AddDate(0, 0, 1) {
+			date := day.In(n.loc).Format(dayFmt)
+			if t, ok := at(date, d.Str("time")); ok && n.alarmOn(d, date) {
+				label := d.Str("label")
+				if label == "" {
+					label = "Alarma"
+				}
+				// It is the phone that wakes people up; a computer sounds only when there is none.
+				put(t, Notice{ID: "a-" + d.ID(), Title: label, Body: "Son las " + d.Str("time"), View: "hoy", Ring: n.opt.Kind == "movil" || n.phoneOf("") == ""})
+			}
+		}
+	}
 	for _, d := range n.S.List("timers", nil) {
 		label := d.Str("label")
 		if label == "" {
 			label = "Temporizador"
 		}
-		put(time.UnixMilli(int64(d.Num("end"))).In(n.loc), Notice{ID: "c-" + d.ID(), Title: label, Body: "Se ha acabado el tiempo (" + sayDuration(time.Duration(d.Num("secs"))*time.Second) + ")", View: "hoy"})
+		put(time.UnixMilli(int64(d.Num("end"))).In(n.loc), Notice{ID: "c-" + d.ID(), Title: label, Body: "Se ha acabado el tiempo (" + sayDuration(time.Duration(d.Num("secs"))*time.Second) + ")", View: "hoy", Ring: true})
 	}
 	return out
 }
@@ -93,6 +106,10 @@ func (n *Node) Tick() {
 	}
 	for _, d := range n.S.List("timers", func(d Doc) bool { return d.Num("end") < float64(now.Add(-time.Hour).UnixMilli()) }) {
 		_ = n.S.Delete("timers", d.ID())
+	}
+	gone := now.Add(-time.Hour).Format(dayFmt + " 15:04")
+	for _, d := range n.S.List("alarms", func(d Doc) bool { return d.Str("repeat") == "" && d.Str("date")+" "+d.Str("time") < gone }) {
+		_ = n.S.Delete("alarms", d.ID())
 	}
 	n.refill(now)
 }

@@ -12,13 +12,16 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 	_ "time/tzdata"
 	"unsafe"
 
 	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/llama"
 	"github.com/e1caro/torchnep/milop/ui"
 )
 
@@ -27,6 +30,7 @@ func main() {}
 var (
 	mu    sync.Mutex
 	node  *core.Node
+	ia    *llama.Engine
 	phone struct { // how the phone is
 		sync.Mutex
 		addrs   []string
@@ -85,6 +89,7 @@ func out(v any, err error) *C.char {
 func start(raw []byte) (any, error) {
 	var in struct {
 		Dir, Key, Name, Zone, Tmp string
+		Lib                       string // the folder of the programs that came in the app; "" when the phone is too old for them
 		Finder                    string // for the tests
 		Addrs                     []string
 		Demo                      bool
@@ -113,7 +118,7 @@ func start(raw []byte) (any, error) {
 	n, err := core.Open(core.Options{Dir: in.Dir, Key: key, Name: in.Name, Kind: "movil", OS: "android", UIPort: 47800, LANPort: 47801, AlexaPort: -1, UI: ui.FS, Loc: loc, Finder: in.Finder,
 		Platform: core.Platform{
 			Notify: func(x core.Notice) {
-				emit(core.Doc{"type": "notice", "id": x.ID, "title": x.Title, "body": x.Body, "view": x.View})
+				emit(core.Doc{"type": "notice", "id": x.ID, "title": x.Title, "body": x.Body, "view": x.View, "ring": x.Ring})
 			},
 			Control: control,
 			Browser: window,
@@ -143,11 +148,38 @@ func start(raw []byte) (any, error) {
 			}
 		}
 	})
+	if in.Lib != "" {
+		last := -1
+		ia = llama.New(llama.Options{Dir: filepath.Join(in.Dir, "ia"), Program: filepath.Join(in.Lib, "libllama-server.so"), Memory: memory(), Phone: true, Changed: func() {
+			n.EngineChanged()
+			mu.Lock()
+			defer mu.Unlock()
+			p, _ := ia.Info()["pull"].(core.Doc)
+			per := -1
+			if t, _ := p["total"].(int64); t > 0 {
+				g, _ := p["got"].(int64)
+				per = int(100 * g / t)
+			}
+			if per != last { // Android is told that the app is busy, as with an errand
+				last = per
+				emit(core.Doc{"type": "pull", "per": per})
+			}
+		}})
+		n.SetEngine(ia)
+	}
 	if in.Demo {
 		n.Demo()
 	}
 	node = n
 	return core.Doc{"url": n.URL()}, nil
+}
+
+// memory is what the phone has, in bytes.
+func memory() float64 {
+	raw, _ := os.ReadFile("/proc/meminfo")
+	var kb float64
+	_, _ = fmt.Sscanf(string(raw), "MemTotal: %f kB", &kb)
+	return kb * 1024
 }
 
 // control has Java do something and waits for what came of it.
@@ -226,6 +258,16 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		return ok, n.SetTask(in.Str("id"), in.Bool("done"))
 	case "snooze":
 		return ok, n.Snooze(in.Str("id"), int(in.Num("min")))
+	case "pull-stop":
+		if ia != nil {
+			return ok, ia.Do(context.Background(), core.Doc{"do": "halt"})
+		}
+		return ok, nil
+	case "warm":
+		go n.Warm()
+		return ok, nil
+	case "again":
+		return ok, n.AlarmAgain(in.Str("label"), int(in.Num("min")))
 	case "bought":
 		return ok, n.Bought(in.Str("id"), 0)
 	case "read":

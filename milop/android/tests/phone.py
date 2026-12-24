@@ -8,83 +8,12 @@ answered from the computer; the calendar of the phone goes and comes; a task put
 phone. It books a table and buys something on the web, in a restaurant and a shop made for it (browser/fake).
 Then, with invented data, pictures of the app and of every widget, in several of its looks."""
 import http.cookiejar, json, os, re, subprocess, sys, tempfile, time, urllib.request
-import xml.etree.ElementTree as ET
 
-apk, double, program, shop, shots = [os.path.abspath(a) for a in sys.argv[1:6]]
-os.makedirs(shots, exist_ok=True)
-log = open(os.path.join(shots, 'log.txt'), 'w')
-failed = 0
+from emu import *
+
+apk, double, program, shop = [os.path.abspath(a) for a in sys.argv[1:5]]
+begin(sys.argv[5])
 kids = []
-
-
-def ok(good, what):
-    global failed
-    print(('ok    ' if good else 'FAIL  ') + what, flush=True)
-    failed += not good
-    return good
-
-
-def adb(*a, wait=60):
-    try:
-        r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=wait, errors='replace')
-        return (r.stdout + r.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return ''
-
-
-def sh(cmd, wait=60):
-    return adb('shell', cmd, wait=wait)
-
-
-def shot(name):
-    with open(os.path.join(shots, name + '.png'), 'wb') as f:
-        subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, timeout=60)
-
-
-def until(fn, secs, every=1.0):
-    end = time.time() + secs
-    while True:
-        r = fn()
-        if r or time.time() > end:
-            return r
-        time.sleep(every)
-
-
-def logged(text, secs, tag='Milop'):
-    return until(lambda: text in sh(f'logcat -d -s {tag}'), secs)
-
-
-def fresh_log():
-    log.write(sh('logcat -d -v time Milop:V Doble:V AndroidRuntime:E GoLog:V libc:F DEBUG:F *:S') + '\n----\n')
-    log.flush()
-    adb('logcat', '-c')
-
-
-def nodes():
-    sh('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1')
-    x = sh('cat /sdcard/ui.xml')
-    try:
-        return list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
-    except (ValueError, ET.ParseError):
-        return []
-
-
-def find(text, exact=False):
-    for n in reversed(nodes()):
-        for k in ('text', 'content-desc'):
-            v = n.get(k) or ''
-            if v == text or not exact and text in v:
-                x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds')))
-                if x2 > x1 and y2 > y1:
-                    return (x1 + x2) // 2, (y1 + y2) // 2
-
-
-def tap(text, secs=20, exact=False):
-    p = until(lambda: find(text, exact), secs, .5)
-    if p:
-        sh(f'input tap {p[0]} {p[1]}')
-        time.sleep(1.2)
-    return bool(p)
 
 
 class PC:
@@ -145,11 +74,7 @@ def errands(pc):
 
     seen = lambda: json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:48090/_visto'))
 
-    sh('am start -W -n app.milop/.Quick --es kind ask')
-    time.sleep(2)
-    if ok(tap('Pídeme algo', 10), 'the card opens'):
-        sh('input text "reserva%smesa%spara%s4%sen%sCasa%sLola%sel%sdomingo%sa%slas%s21:30"')
-        tap('Enviar', 10, exact=True)
+    ok(card('reserva mesa para 4 en Casa Lola el domingo a las 21:30'), 'asked in the card')
     ok(state('pregunta'), 'the phone goes through the pages of the restaurant and asks about the hour')
     here = last.get('device') != pc.get('all')['me']
     ok(here, '...by itself: the window is in the phone')
@@ -170,8 +95,8 @@ def errands(pc):
     ok(state('hecho'), 'the table is booked: ' + str(seen()['bookings']))
 
     sh('am start -W -n app.milop/.Main')
-    ok(tap('Pídeme algo', 20), 'an order in the app')
-    sh('input text "compra%suna%scafetera%sitaliana%sde%s6%stazas"')
+    ok(field(), 'an order in the app')
+    write('compra una cafetera italiana de 6 tazas')
     sh('input keyevent ENTER')
     ok(state('tuya'), 'the shop asks who it is')
     front = lambda name: name in sh('dumpsys activity activities | grep -E "ResumedActivity"')
@@ -194,6 +119,62 @@ def errands(pc):
     ok(until(lambda: 'app.milop/.Busy' not in sh('dumpsys activity services app.milop'), 20), 'the phone rests again')
 
 
+def deeds(pc, phone):
+    """What one asks a phone to do: call, open an app, show the way, sound an alarm."""
+    ask = lambda text: pc.post('ask', text=text)
+    front = lambda name: name in sh('dumpsys activity activities | grep -E "ResumedActivity"')
+    for row in ("--uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:",):
+        sh('content insert ' + row)
+    raw = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))
+    if ok(raw, 'a contact on the phone'):
+        for kind, bind in (('name', "--bind data1:s:'Lucía Prieto'"), ('phone_v2', '--bind data1:s:600333444 --bind data2:i:2')):
+            sh(f'content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{raw[-1]} --bind mimetype:s:vnd.android.cursor.item/{kind} {bind}')
+        r = ask('llama a Lucía')
+        ok('Llamando a Lucía Prieto' in str(r.get('text')), 'asked on the computer, the phone calls: ' + str(r))
+        ok(until(lambda: re.search(r'mCallState=2|state: (DIALING|ACTIVE)', sh('dumpsys telephony.registry; dumpsys telecom | head -60')), 15), '...for real')
+        time.sleep(2)
+        shot('30-llamada')
+        sh('input keyevent KEYCODE_ENDCALL')
+    sh('input keyevent KEYCODE_WAKEUP; input keyevent HOME')
+    print('      torch:', ask('enciende la linterna'))
+    print('      volume:', ask('pon el móvil en silencio'), ask('quita el silencio del móvil'))
+
+    # In the card over the home screen
+    adb('emu', 'geo', 'fix', '-5.9900', '37.3900')
+    if ok(card('busca una farmacia'), 'the card opens'):
+        ok(until(lambda: find('Farmacia Sol'), 25), 'it finds what is near')
+        print('      near the phone itself:', bool(find('a 60 m')))
+    shot('31-farmacia')
+    for want, text, activity in (('settings', 'abre los ajustes del móvil', 'com.android.settings'), ('the app by its name', 'abre WhatsApp', 'com.whatsapp')):
+        card(text.replace('ó', 'o'))
+        ok(until(lambda: front(activity), 20), 'it opens ' + want)
+
+    # A photo that another app shares goes to the question
+    adb('push', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ui', 'icon.png'), '/sdcard/Pictures/ticket.png')
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ticket.png; content call --method scan_volume --uri content://media --arg external_primary')
+    pic = until(lambda: re.findall(r'_id=(\d+)', sh("content query --uri content://media/external/images/media --projection _id")), 20)
+    if ok(pic, 'a photo on the phone'):
+        sh(f'am start -W -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{pic[-1]} --grant-read-uri-permission -n app.milop/.Share')
+        ok(until(lambda: find('ticket'), 25), 'a photo shared from another app is clipped to the question')
+        shot('33-foto')
+
+    # An alarm, with the phone locked and put away
+    sh('input keyevent HOME; input keyevent KEYCODE_SLEEP')
+    now = int(sh('date +%s'))
+    when = sh(f'date -d @{now + 90} +"%Y-%m-%d %H:%M"').split()
+    pc.post('put', col='alarms', fields={'date': when[0], 'time': when[1], 'label': 'Prueba', 'created': now * 1000})
+    ok(until(lambda: front('.Ring'), 130, 3), 'the alarm lights the screen up over the lock')
+    ok('mWakefulness=Awake' in sh('dumpsys power | grep mWakefulness='), '...which was off')
+    sounds = lambda: re.search(r'usage=USAGE_ALARM.*state:started|state:started.*usage=USAGE_ALARM', sh('dumpsys audio'))
+    ok(until(sounds, 8, 1), '...and sounds')
+    shot('32-alarma')
+    ok(tap('5 minutos más', 10), 'five minutes more')
+    ok(until(lambda: not front('.Ring') and not sounds(), 10, 1), 'it stops at once')
+    left = until(lambda: pc.cols('alarms'), 20)
+    ok(left and left[-1]['time'] != when[1], '...and will sound again: ' + str(left))
+    sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; input keyevent HOME')
+
+
 def main():
     kids.append(subprocess.Popen([shop, '0.0.0.0:48090', '127.0.0.1:11434']))
     pc = PC()
@@ -203,19 +184,18 @@ def main():
     sh('settings put system screen_off_timeout 1800000; svc power stayon true')
     sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null; settings put secure show_ime_with_hard_keyboard 1')
     print(adb('install', '-r', apk, wait=240), adb('install', '-r', double, wait=120), flush=True)
-    for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO'):
+    tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')  # before the phone starts it by itself
+    for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO', 'CALL_PHONE', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'):
         sh(f'pm grant app.milop android.permission.{p}')
     sh('pm grant com.whatsapp android.permission.POST_NOTIFICATIONS')
     sh('cmd notification allow_listener app.milop/app.milop.Listener; dumpsys deviceidle whitelist +app.milop > /dev/null; appwidget grantbind --package com.whatsapp --user 0')
-    tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')
     adb('forward', 'tcp:47801', 'tcp:47801')  # the way from the computer to the phone, which on an emulator does not exist
     adb('logcat', '-c')
 
     # ---- it opens, and joins the computer by the link its code carries ----
     code = pc.post('pair/start')['code'].replace('-', '')
     sh(f"am start -W -a android.intent.action.VIEW -d 'milop://pair?a=10.0.2.2:48301&c={code}'")
-    ok(logged('core started', 40), 'the core runs in the phone')
-    ok(logged('page ready', 60), 'the interface opens')
+    ok(logged('page ready', 90), 'the interface opens')
     ok(tap('Conectar', 40, exact=True), 'the link of the code opens the form to connect')
     phone = until(lambda: next((d for d in pc.get('devices') if d.get('kind') == 'movil'), None), 40)
     shot('01-conectado')
@@ -258,6 +238,10 @@ def main():
     errands(pc)
     fresh_log()
 
+    # ---- the rest that one asks a phone ----
+    deeds(pc, phone)
+    fresh_log()
+
     # ---- something due, with the app out of sight ----
     sh('input keyevent KEYCODE_HOME')
     when = sh(f'date -d @{now + 100} +"%Y-%m-%d %H:%M"').split()
@@ -281,7 +265,7 @@ def main():
     ok(logged('page ready', 60), 'it opens again')
     time.sleep(4)
     shot('10-hoy')
-    for n, view in enumerate(('agenda', 'compra', 'bandeja', 'Más'), 11):
+    for n, view in enumerate(('Agenda', 'Compra', 'Bandeja', 'Más'), 11):
         if tap(view.capitalize(), 10, exact=True):
             time.sleep(1)
             shot(f'{n}-{view.lower().replace("á", "a")}')
@@ -290,11 +274,7 @@ def main():
     sh('am start -n app.milop/.Permits')
     time.sleep(2)
     shot('15-permisos')
-    sh('am start -W -n app.milop/.Quick --es kind ask')
-    time.sleep(2)
-    if tap('Pídeme algo', 10):
-        sh('input text "que%stengo%shoy"')
-        tap('Enviar', 10, exact=True)
+    if card('que tengo hoy'):
         ok(until(lambda: find('Reunión'), 20), 'the card answers over the home screen')
     shot('16-tarjeta')
     sh('input keyevent BACK; input keyevent BACK')
@@ -305,8 +285,10 @@ def main():
             tap('Más', 15, exact=True)
             tap('Ajustes', 10, exact=True)
             adb('logcat', '-c')
-            if not until(lambda: find(look), 4):
-                sh(f'input swipe {size[0] // 2} {size[1] * 2 // 3} {size[0] // 2} {size[1] // 3} 400')
+            for _ in range(8):
+                if until(lambda: find(look), 2):
+                    break
+                sh(f'input swipe {size[0] // 2} {size[1] * 3 // 4} {size[0] // 2} {size[1] // 4} 400')
                 time.sleep(1)
             ok(tap(look, 10), 'the look is chosen: ' + look)
             time.sleep(1.5)
@@ -345,25 +327,7 @@ pc = None
 try:
     pc = main()
 finally:
-    fresh_log()
-    log.close()
-    everything = open(os.path.join(shots, 'log.txt'), errors='replace').read()
-    for bad in ('FATAL EXCEPTION', 'Fatal signal', 'panic:', ' E Milop', 'E/Milop'):
-        if bad in everything:
-            i = everything.index(bad)
-            ok(False, 'in the log: ' + everything[i:i + 1800])
-    print(everything[-3500:])
-    if os.environ.get('PICTURES'):  # small, in the log itself, for whoever cannot open the files of a run
-        import base64, glob, io
-        from PIL import Image
-        for f in sorted(glob.glob(os.path.join(shots, '*.png'))):
-            try:
-                p, b = Image.open(f).convert('RGB'), io.BytesIO()
-                p.resize((420, 420 * p.height // p.width)).save(b, 'WEBP', quality=62)
-                print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
-            except OSError as e:
-                print('no picture', f, e)
+    finish()
     if pc:
         pc.p.terminate()
-print('all right' if not failed else f'{failed} failed')
-sys.exit(bool(failed))
+leave()

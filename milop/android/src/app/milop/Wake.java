@@ -22,8 +22,17 @@ public final class Wake extends BroadcastReceiver {
             Core.ask(c, "errand", Core.json("do", "stop"), null);
             return;
         }
+        if (a.equals("pull-stop")) {
+            Core.ask(c, "pull-stop", null, null);
+            return;
+        }
         if (a.equals("hush")) {
-            Phone.ring(c, false);
+            Phone.ring(c, 0);
+            return;
+        }
+        if (a.equals("ring-stop") || a.equals("ring-again")) {
+            Phone.ring(c, 0);
+            if (a.equals("ring-again")) Core.ask(c, "again", Core.json("label", i.getStringExtra("title"), "min", 5), (o, e) -> Core.work.execute(() -> set(c)));
             return;
         }
         if (a.equals(Intent.ACTION_TIMEZONE_CHANGED)) {

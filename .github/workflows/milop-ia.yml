@@ -6,7 +6,7 @@ name: milop-ia
 on:
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/milop-ia.yml", "milop/browser/page.js", "milop/core/errand.go"]
+    paths: [".github/workflows/milop-ia.yml", "milop/browser/page.js", "milop/core/errand.go", "milop/llama/*.go"]
   workflow_dispatch:
 
 permissions:
@@ -40,3 +40,24 @@ jobs:
       - name: Shop and book with it
         working-directory: milop
         run: MILOP_OLLAMA=http://127.0.0.1:11434 go test ./browser -run TestRealModel -v -timeout 70m
+
+  # The one Milop brings: the real engine and a real model, downloaded and run by itself.
+  own:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - name: Download it and talk with it
+        working-directory: milop
+        shell: bash
+        env:
+          MILOP_PRUEBA_IA: "1"
+        run: go test ./llama -run TestForReal -v -timeout 25m

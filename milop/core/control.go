@@ -75,7 +75,7 @@ func (n *Node) controlRule(ctx context.Context, action, name string) (*reply, er
 
 // Control does something on a device: this one or another.
 func (n *Node) Control(ctx context.Context, device, action string, args Doc) (string, error) {
-	if actionNames[action] == "" && action != "open" && action != "clip" && action != "ring" && action != "ollama" {
+	if actionNames[action] == "" && !strings.Contains(" open clip ring ollama call contact torch app music next prev stop go where silent sound ", " "+action+" ") {
 		return "", errors.New("no conozco esa acción")
 	}
 	d := n.S.Get("devices", device)

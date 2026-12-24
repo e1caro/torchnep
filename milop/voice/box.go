@@ -264,19 +264,19 @@ func (b *Box) install() {
 				b.mu.Lock()
 				defer b.mu.Unlock()
 				b.pull = core.Doc{"name": name, "got": before + n, "total": total}
-				if time.Since(last) > 300*time.Millisecond || n == p.size {
+				if time.Since(last) > 300*time.Millisecond || n == p.Size {
 					last = time.Now()
 					b.tell()
 				}
 			}
-			err = p.get(ctx, b.dir, func(n int64) {
-				name := p.name
-				if n == p.size && p.take != nil {
+			err = p.Get(ctx, b.dir, func(n int64) {
+				name := p.Name
+				if n == p.Size && p.Take != nil {
 					name += ": abriéndolo"
 				}
 				step(name, n)
 			})
-			before += p.size
+			before += p.Size
 		}
 		stop()
 		b.mu.Lock()
@@ -451,6 +451,7 @@ func (b *Box) hear(c *exec.Cmd, e Event) {
 	case "state":
 		b.state = e.State
 		if e.State == "listening" {
+			go b.node.Warm()
 			b.fault = ""
 		}
 		if e.State == "ready" {

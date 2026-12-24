@@ -258,6 +258,9 @@ func best(list []Doc, field, said string) Doc {
 	score := 0.0
 	for _, d := range list {
 		have := plain(d.Str(field))
+		if have == "" {
+			continue
+		}
 		s := 0.0
 		switch {
 		case have == want:

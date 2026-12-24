@@ -74,8 +74,8 @@ jobs:
         working-directory: milop
         run: |
           test -z "$(gofmt -l .)"
-          go vet ./core ./ui ./voice ./desktop ./browser/...
-          go test -race ./core ./voice
+          go vet ./core ./ui ./voice ./llama ./pull ./desktop ./browser/...
+          go test -race ./core ./voice ./llama ./pull
       - name: Errands on the web, in a real browser
         working-directory: milop
         run: go test -v ./browser
@@ -133,7 +133,33 @@ jobs:
           chmod +x dist/${{ matrix.program }}
           milop/desktop/tests/voz.sh dist/${{ matrix.program }} voz ${{ matrix.kind }}
 
+  # llama.cpp for the phone. It takes long, so what comes out is kept until its version or its script changes.
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: kept
+        with:
+          path: motor
+          key: motor-${{ hashFiles('milop/llama/VERSION', 'milop/llama/android.sh') }}
+      - name: Build llama.cpp for the phone
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          read -r tag commit < milop/llama/VERSION
+          git clone --quiet --depth 1 --branch "$tag" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          test "$(git -C "$RUNNER_TEMP/llama.cpp" rev-parse HEAD)" = "$commit"
+          command -v ninja || sudo apt-get install -y ninja-build > /dev/null
+          NDK=${ANDROID_NDK_LATEST_HOME:-$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)} milop/llama/android.sh "$RUNNER_TEMP/llama.cpp" motor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motor-android
+          path: motor
+          if-no-files-found: error
+
   apk:
+    needs: motor
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -166,8 +192,13 @@ jobs:
             echo "::warning::No FITQUEST_KEYSTORE secret: signed with a one-off key, so a later APK will not update this one."
             keytool -genkeypair -keystore "$RUNNER_TEMP/milop.jks" -alias fitquest -keyalg RSA -keysize 2048 -validity 10000 -storepass fitquest -keypass fitquest -dname "CN=Milop"
           fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: motor-android
+          path: motor
       - name: Build the app and the stand-in for WhatsApp
         env:
+          LLAMA: ${{ github.workspace }}/motor
           KEY_PASS: ${{ secrets.FITQUEST_KEY_PASS || 'fitquest' }}
           VERSION: 1.${{ github.run_number }}
         run: |
@@ -194,7 +225,7 @@ jobs:
       matrix:
         gpu: [lavapipe]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -225,4 +256,42 @@ jobs:
         if: always()
         with:
           name: milop-imagenes-movil-${{ matrix.gpu }}
+          path: out
+
+  # The model inside the phone: downloaded and talked with, as a person would, with no computer at hand.
+  phone-ia:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: milop-movil
+          path: got
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install --quiet pillow
+      - name: The model inside the phone
+        env:
+          PICTURES: ${{ github.event_name != 'pull_request' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 7168M
+          disk-size: 12G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 milop/android/tests/ia.py got/Milop.apk out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: milop-imagenes-ia-movil
           path: out

@@ -1,6 +1,7 @@
 import { S, native, h, i, api, list, setting, toast, run, today, hm, cap, threads, sheet, closeSheet, val } from './base.js';
 import { VIEWS, SCREENS, ACTS, FORMS, greeting } from './views.js';
 import { THEMES } from './themes.js';
+import { files, add, taken, back, sent, onFiles, clipped, askBox } from './files.js';
 import { begin, paint, mood, wellAt, ballSize } from './water.js';
 
 const $ = id => document.getElementById(id);
@@ -99,7 +100,7 @@ setInterval(stats, 5000);
 // ---- talking to Milop ----
 
 let lastFault = '', waiting = null, voice = false, hushed = '', heard = null, doing = 'ready';
-const HINTS = ['¿Qué tengo mañana?', 'Añade leche y pan a la compra', 'Recuérdame a las 8 sacar la basura', '¿Tengo mensajes?'];
+const HINTS = ['¿Qué tengo mañana?', 'Recuérdame a las 8 sacar la basura', 'Reserva mesa para 4 el sábado a las 9', '¿Dónde hay una farmacia abierta?', 'Despiértame mañana a las 7'];
 
 const errandOn = p => p.kind === 'web' && ['haciendo', 'pregunta', 'tuya', 'pendiente'].includes(p.state);
 
@@ -125,6 +126,17 @@ function propCard(id) {
   return h`<div class="prop"><b>${p.title}</b>${p.kind === 'mail' && h`<p>${pay.subject}</p>`}${text ? h`<textarea id="prop-${p.id}" rows="${p.kind === 'mail' ? 7 : 2}" aria-label="Texto">${pay.text}</textarea>` : h`<p>${p.detail}</p>`}<div class="row"><button class="btn main" data-act="yes" data-id="${p.id}">${text ? 'Enviar' : 'Sí, adelante'}</button><button class="btn" data-act="no" data-id="${p.id}">No</button></div></div>`;
 }
 
+// What was found: places with what one does with them, and pages to open.
+function cards(l) {
+  if (!l || !l.length) return '';
+  const phone = S.kind === 'movil';
+  return h`<ul class="found">${l.slice(0, 5).map(c => c.kind === 'site' ? h`<li><b>${c.title}</b><small>${[c.address, c.far != null && c.far < 1e5 && (c.far < 950 ? `${Math.max(10, Math.round(c.far / 10) * 10)} m` : `${(c.far / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`)].filter(Boolean).join(', ')}</small>${c.now && h`<small class="${c.open ? 'yes' : 'late'}" title="${cap(c.hours)}">${cap(c.now)}</small>`}<div class="row">${c.tel && h`<button class="btn" data-act="tell" data-id="llama al ${c.tel}" title="${c.tel}">${i('call')}${phone ? 'Llamar' : c.tel}</button>`}<button class="btn" data-act="open" data-id="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(`${c.title}, ${c.address}`)}">${i('way')}Ir</button>${c.url && h`<button class="btn" data-act="open" data-id="${c.url}">${i('web')}Web</button>`}</div></li>`
+    : h`<li><button class="leaf" data-act="open" data-id="${c.url}"><b>${c.title || c.site}</b><small>${c.site}</small></button></li>`)}</ul>`;
+}
+
+// With the places on their cards, the text does not list them again.
+const worded = c => (c.cards || []).some(x => x.kind !== 'page') ? c.text.split('\n- ')[0] : c.text;
+
 const feel = (s, l) => { doing = $('orb').dataset.doing = s; mood(s === 'ready' && waiting ? 'thinking' : s, l); };
 
 // Under the drop, on the first screen: what is being said now, or else hello and the next thing of the day.
@@ -136,11 +148,11 @@ function say() {
   const kept = [...box.querySelectorAll('.prop textarea')].map(t => [t.id, t.value]), focus = document.activeElement && box.contains(document.activeElement) && document.activeElement.id;
   let html;
   if (heard !== null) html = h`<p class="words">${heard || 'Te escucho…'}</p>`;
-  else if (waiting) html = h`<p class="asked">${waiting.q}</p><p class="words ${waiting.text.length > 90 && 'long'}">${waiting.text || h`<span class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`}</p>`;
-  else if (fresh) html = h`${q && !(a.props || []).some(id => ((S.cols.props || {})[id] || {}).kind === 'web') && h`<p class="asked">${q.text}</p>`}<div class="words ${a.text.length > 90 && 'long'}">${a.text}</div>${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
+  else if (waiting) html = h`${clipped(waiting.files)}<p class="asked">${waiting.q}</p><p class="words ${waiting.text.length > 90 && 'long'}">${waiting.text || h`<span class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`}</p>`;
+  else if (fresh) html = h`${q && !(a.props || []).some(id => ((S.cols.props || {})[id] || {}).kind === 'web') && h`${clipped(q.files)}<p class="asked">${q.text}</p>`}<div class="words ${worded(a).length > 90 && 'long'}">${worded(a)}</div>${cards(a.cards)}${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
   else html = h`<p class="words">${greeting()}</p>${S.mic() && h`<p class="tip">Toca la gota para hablarme${S.voice.wake && ' o di «Milop»'}</p>`}`;
-  // An errand needs the room: the drop makes itself small meanwhile, and what the card says is not said twice.
-  const card = !waiting && heard === null && fresh && (a.props || []).map(id => (S.cols.props || {})[id]).find(p => p && p.kind === 'web'), stage = box.parentElement;
+  // An errand or what was found needs the room: the drop makes itself small meanwhile, and what the card says is not said twice.
+  const card = !waiting && heard === null && fresh && ((a.cards || []).length > 0 || (a.props || []).map(id => (S.cols.props || {})[id]).find(p => p && p.kind === 'web')), stage = box.parentElement;
   if (stage.classList.contains('busy') !== !!card) { stage.classList.toggle('busy', !!card); at = 'moving'; place(); }
   if (html.s === speechFor && box.childElementCount) return;
   box.innerHTML = speechFor = html.s;
@@ -154,12 +166,12 @@ function drawTalk() {
   const smart = S.model.model || (S.devices.find(d => d.online && d.model) || {}).model;
   if (!$('said')) {
     box.innerHTML = h`<header><div class="well" data-well></div><div class="grow"><h2>Milop</h2><small id="brain"></small></div><button class="icon" data-act="forget" title="Borrar la conversación" aria-label="Borrar la conversación">${i('trash')}</button><button class="icon" data-act="talk-hide" title="Cerrar" aria-label="Cerrar">${i('x')}</button></header><div id="said"></div>
-      <form class="ask" data-form="ask"><textarea id="ask" name="text" rows="1" placeholder="Pídeme algo" aria-label="Pídeme algo" enterkeyhint="send"></textarea><button class="send go" aria-label="Enviar">${i('send')}</button></form>`.s;
+      <div id="askhere">${askBox('ask')}</div>`.s;
   }
   $('brain').textContent = heard !== null ? 'Te escucho' : smart ? 'Con IA local' : 'Órdenes básicas, sin IA local';
   const edits = [...box.querySelectorAll('.prop textarea')].map(t => [t.id, t.value]), said = $('said');
   said.innerHTML = h`${!chat.length && !waiting && h`<p class="hint">${setting('me').name ? `Hola, ${setting('me').name}.` : 'Hola.'} Dime qué necesitas. Por ejemplo:</p><div class="try">${HINTS.map(t => h`<button data-act="try">${t}</button>`)}</div>`}
-    ${chat.map((c, k) => c.role === 'user' ? h`<div class="q">${c.text}</div>` : h`<div class="a">${c.text}</div>${(c.props || []).filter(id => !chat.slice(k + 1).some(x => (x.props || []).includes(id))).map(propCard)}`)}
+    ${chat.map((c, k) => c.role === 'user' ? h`${(c.files || []).length > 0 && h`<div class="q bare">${clipped(c.files)}</div>`}<div class="q">${c.text}</div>` : h`<div class="a">${worded(c)}</div>${cards(c.cards)}${(c.props || []).filter(id => !chat.slice(k + 1).some(x => (x.props || []).includes(id))).map(propCard)}`)}
     ${heard ? h`<div class="q live">${heard}</div>` : waiting && h`<div class="a">${waiting.text || h`<div class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></div>`}</div>`}`.s;
   for (const [id, v] of edits) if ($(id)) $(id).value = v;
   said.scrollTop = said.scrollHeight;
@@ -169,21 +181,38 @@ function drawTalk() {
 function talk(show) {
   if (show && S.view === 'hoy' && show !== 'all') { main.scrollTop = 0; say(); if (innerWidth > 760 && $('ask0')) $('ask0').focus(); return; }
   app.classList.toggle('talking', !!show); document.body.classList.toggle('talking', !!show);
-  if (show) { drawTalk(); if (innerWidth > 760) $('ask').focus(); }
+  if (show) { warm(); drawTalk(); if (innerWidth > 760) $('ask').focus(); }
   if (S.view === 'hoy') soon(); place();
 }
-const listen = () => native ? native.listen() : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
+// The model of this device wakes up while the question is being thought, so that the answer does not wait for it.
+let warmed = 0;
+const warm = () => { if (S.model.own && Date.now() - warmed > 60e3) { warmed = Date.now(); api('warm', {}).catch(() => {}); } };
+document.addEventListener('focusin', e => { if (['ask', 'ask0'].includes(e.target.id)) warm(); });
+const listen = () => native ? (warm(), native.listen()) : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
 function noVoice() {
   const v = S.voice, mb = k => Math.round((v.sizes || {})[k] / 1e6); if (v.pull && !v.pull.error) return S.go('ajustes', 'voz');
   sheet(h`<h2>Para que te oiga</h2><p>Hay que descargar la voz una sola vez, ${mb(v.kind)} MB. Después funciona sin internet, y lo que dices no sale de este ordenador.</p><footer><button class="btn" data-act="close">Ahora no</button><button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>Activar la voz</button></footer>`);
 }
 
+// What is clipped to the question shows in both boxes, with what was half written kept.
+onFiles(() => {
+  const box = $('askhere'), had = val('ask'); if (box) { box.innerHTML = askBox('ask').s; $('ask').value = had; }
+  if ($('ask0')) { const f = $('ask0').form, t = $('ask0').value, on = document.activeElement === $('ask0'); f.outerHTML = askBox('ask0').s; $('ask0').value = t; if (on) $('ask0').focus(); }
+});
+document.addEventListener('paste', e => { const l = [...(e.clipboardData || {}).files || []]; if (l.length && !document.querySelector('dialog[open]')) { e.preventDefault(); add(l); if (S.view !== 'hoy' && !app.classList.contains('talking')) talk(true); } });
+document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('dropping'); } });
+for (const k of ['dragleave', 'drop']) document.addEventListener(k, e => { if (k === 'drop' || !e.relatedTarget) document.body.classList.remove('dropping'); });
+document.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); add(e.dataTransfer.files); if (S.view !== 'hoy' && !app.classList.contains('talking')) talk(true); });
+// From another app of the phone, by its button to share.
+window.milopFile = (name, type, data) => { const raw = atob(data), b = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) b[k] = raw.charCodeAt(k); add([new File([b], name, { type })]); if (S.view !== 'hoy' && !app.classList.contains('talking')) talk(true); };
+
 S.ask = async (text, silent) => {
-  text = text.trim(); if (!text || waiting) return;
-  const id = 'w' + Date.now();
-  waiting = { id, text: '', q: text }; hushed = ''; if (!silent) feel(doing);
-  if (silent) waiting.q = ''; drawTalk();
-  const r = await run(() => api('ask', { text, stream: id, voice }));
+  text = text.trim(); if ((!text && !files.length) || waiting) return;
+  const id = 'w' + Date.now(), l = files.slice();
+  waiting = { id, text: '', q: text, files: l }; hushed = ''; if (!silent) feel(doing);
+  if (silent) waiting.q = ''; drawTalk(); if (S.view === 'hoy') main.scrollTop = 0;
+  const ready = await taken(), r = !text && !ready.length ? null : await run(() => api('ask', { text, stream: id, voice, files: ready.length ? sent(ready) : undefined }));
+  if (!r && ready.length) { back(ready); $('ask') && ($('ask').value ||= text); $('ask0') && ($('ask0').value ||= text); }
   waiting = null; if (doing === 'ready' || doing === 'thinking') feel('ready'); drawTalk();
   if (r) {
     if (voice && native) native.say(r.text);
@@ -211,6 +240,7 @@ Object.assign(ACTS, {
   'talk-hide': () => talk(false),
   listen: () => { listen(); },
   try: b => S.ask(b.textContent),
+  tell: b => S.ask(b.dataset.id),
   forget: () => run(() => api('forget', {})),
   more: (b, e) => { e.preventDefault(); sheet(h`<h2>Más</h2><nav class="menu">${VIEWS.slice(3).map(v => h`<a class="go" href="#${v[0]}">${i(v[0])}${v[1]}</a>`)}<button class="go" data-act="find" style="padding:14px;font-size:17px">${i('find')}Buscar</button></nav>`); },
   yes: b => { const t = $('prop-' + b.dataset.id); run(() => api('confirm', { id: b.dataset.id, yes: true, changes: t ? { text: t.value } : {} })).then(r => r && (S.cols.props[b.dataset.id] || {}).kind !== 'web' && toast(r.text)); if (S.view === 'hoy' && innerWidth <= 760) main.scrollTo({ top: 0, behavior: 'smooth' }); },
@@ -249,7 +279,7 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, fn = FORMS[f.dataset.form]; if (!fn) return;
   const d = Object.fromEntries(new FormData(f)), wasSheet = f.closest('dialog');
-  const clear = ['quick', 'ask', 'habit', 'chat-reply', 'mail-reply', 'calendar', 'mail'].includes(f.dataset.form) && !wasSheet;
+  const clear = ['quick', 'ask', 'habit', 'chat-reply', 'mail-reply', 'calendar', 'mail', 'fact'].includes(f.dataset.form) && !wasSheet;
   f.querySelectorAll('[data-dirty]').forEach(x => delete x.dataset.dirty);
   if (f.dataset.form === 'ask') { f.reset(); f.elements.text.style.height = ''; }
   const r = await fn(f, d);
@@ -278,7 +308,7 @@ S.loadWeather = async () => { const w = await api('weather').catch(() => null); 
 S.reload = async () => {
   const d = await api('all');
   Object.assign(S, d); look();
-  if (d.kind === 'pc') api('model').then(m => { S.modelInfo = m; S.model = m; if (S.view === 'equipo') soon(); }).catch(() => {});
+  api('model').then(m => { S.modelInfo = m; S.model = m; if (S.view === 'equipo') soon(); }).catch(() => {});
   if (d.kind === 'pc') api('voice').then(v => { S.voice = v; soon(); }).catch(() => {});
   soon(); drawTalk();
 };

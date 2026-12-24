@@ -169,6 +169,13 @@ func (n *Node) answer(ctx context.Context, q request, host string) (any, error) 
 		}
 		in.Device = q.From
 		return n.brain.ask(ctx, in, false)
+	case "house":
+		var in Doc
+		if err := json.Unmarshal(q.Body, &in); err != nil {
+			return nil, err
+		}
+		said, ok, err := n.house(ctx, in.Str("text"), false)
+		return Doc{"text": said, "ok": ok}, err
 	case "status":
 		return n.status(), nil
 	case "control":
@@ -193,7 +200,7 @@ func (n *Node) answer(ctx context.Context, q request, host string) (any, error) 
 		if err := json.Unmarshal(q.Body, &in); err != nil || in.View == nil {
 			return nil, errors.New("petición mal formada")
 		}
-		return n.brain.step(ctx, in.System, in.Task, in.View)
+		return n.brain.step(ctx, in)
 	case "rekey":
 		var in struct{ Key []byte }
 		if err := json.Unmarshal(q.Body, &in); err != nil || len(in.Key) != 32 {

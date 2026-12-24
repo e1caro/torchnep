@@ -69,6 +69,14 @@ func (n *Node) perform(ctx context.Context, kind string, p Doc) (string, error) 
 		return n.sendMessage(p)
 	case "control":
 		return n.Control(ctx, p.Str("device"), p.Str("action"), p)
+	case "call":
+		return n.onPhone(ctx, askIn{}, "call", p)
+	case "house":
+		said, ok, err := n.house(ctx, p.Str("text"), true)
+		if err == nil && !ok {
+			err = errors.New(clip("Home Assistant no lo ha entendido. "+said, 200))
+		}
+		return said, err
 	case "delete":
 		return "Borrado.", n.Remove(p.Str("col"), p.Str("id"))
 	case "cart":

@@ -304,7 +304,7 @@ func (n *Node) Ask(ctx context.Context, text string, voice bool) (Doc, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Doc{"text": r.Text, "props": r.Props, "view": r.View}, nil
+	return Doc{"text": r.Text, "props": r.Props, "view": r.View, "cards": r.Cards}, nil
 }
 
 // RefreshWeather gets the forecast when the one at hand is old, for the widgets.

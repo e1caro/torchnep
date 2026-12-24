@@ -46,6 +46,7 @@ func euros(cents int) string { return fmt.Sprintf("%d,%02d €", cents/100, cent
 func New() *Sites {
 	s := &Sites{cart: map[string]int{}}
 	mux := http.NewServeMux()
+	mux.Handle("GET /fuera/", Lookups())
 	page := func(w http.ResponseWriter, r *http.Request, title, body string) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		notice := ""

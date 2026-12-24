@@ -139,10 +139,10 @@ func (n *Node) right(k string) bool {
 }
 
 // shown are the collections the interface keeps a copy of.
-var shown = []string{"tasks", "events", "notes", "buy", "habits", "habitlog", "money", "msgs", "chat", "props", "settings", "accounts", "calendars", "clips", "timers"}
+var shown = []string{"tasks", "events", "notes", "buy", "habits", "habitlog", "money", "msgs", "chat", "props", "settings", "accounts", "calendars", "clips", "timers", "alarms", "facts"}
 
 // editable are the ones it may write to directly.
-var editable = map[string]bool{"tasks": true, "events": true, "notes": true, "buy": true, "habits": true, "habitlog": true, "money": true, "settings": true, "calendars": true, "clips": true, "timers": true, "devices": true}
+var editable = map[string]bool{"tasks": true, "events": true, "notes": true, "buy": true, "habits": true, "habitlog": true, "money": true, "settings": true, "calendars": true, "clips": true, "timers": true, "alarms": true, "facts": true, "devices": true}
 
 func (n *Node) api(mux *http.ServeMux) {
 	get := func(path string, fn func(r *http.Request) (any, error)) {
@@ -152,7 +152,11 @@ func (n *Node) api(mux *http.ServeMux) {
 		mux.HandleFunc("POST /api/"+path, func(w http.ResponseWriter, r *http.Request) {
 			finish(w, r, func(r *http.Request) (any, error) {
 				in := Doc{}
-				raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<20))
+				most := int64(8 << 20)
+				if path == "ask" { // with photos and documents
+					most = 40 << 20
+				}
+				raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, most))
 				if err != nil {
 					return nil, errors.New("es demasiado grande")
 				}
@@ -215,6 +219,9 @@ func (n *Node) api(mux *http.ServeMux) {
 		if !editable[col] {
 			return nil, errors.New("eso no se puede cambiar así")
 		}
+		if col == "settings" && id == "house" {
+			return nil, errors.New("eso no se puede cambiar así")
+		}
 		f, _ := in["fields"].(map[string]any)
 		if col == "devices" { // only what the person may decide about a device
 			f = Doc{"name": f["name"]}
@@ -253,7 +260,12 @@ func (n *Node) api(mux *http.ServeMux) {
 		return Doc{"links": n.Cart(items, in.Str("shop"))}, nil
 	})
 	post("ask", func(ctx context.Context, in Doc) (any, error) {
-		return n.brain.ask(ctx, askIn{Text: in.Str("text"), Stream: in.Str("stream"), Voice: in.Bool("voice"), Log: true}, true)
+		l, _ := in["files"].([]any)
+		files, err := takePapers(l)
+		if err != nil {
+			return nil, err
+		}
+		return n.brain.ask(ctx, askIn{Text: in.Str("text"), Stream: in.Str("stream"), Voice: in.Bool("voice"), Files: files, Log: true}, true)
 	})
 	// quick adds what was typed into a list, dates in plain words included, without a conversation about it.
 	post("quick", func(_ context.Context, in Doc) (any, error) {
@@ -369,6 +381,18 @@ func (n *Node) api(mux *http.ServeMux) {
 		}
 		return d, nil
 	})
+	post("house", func(ctx context.Context, in Doc) (any, error) {
+		name, err := n.SetHouse(ctx, in.Str("url"), in.Str("token"))
+		return Doc{"name": name}, err
+	})
+	post("warm", func(context.Context, Doc) (any, error) { go n.Warm(); return ok, nil })
+	post("engine", func(ctx context.Context, in Doc) (any, error) {
+		e := n.theEngine()
+		if e == nil {
+			return nil, errors.New("este dispositivo no puede llevar la IA dentro")
+		}
+		return ok, e.Do(ctx, in)
+	})
 	post("model/pull", func(_ context.Context, in Doc) (any, error) { return ok, n.brain.Pull(in.Str("name")) })
 	post("model/use", func(_ context.Context, in Doc) (any, error) { n.brain.Use(in.Str("name")); return ok, nil })
 	get("voice", func(*http.Request) (any, error) {
@@ -401,7 +425,11 @@ func (n *Node) api(mux *http.ServeMux) {
 			if c == "accounts" || c == "props" {
 				continue
 			}
-			out[c] = n.S.List(c, nil)
+			l := n.S.List(c, nil)
+			for i := range l {
+				l[i] = public(Change{Col: c, Doc: l[i]}).Doc
+			}
+			out[c] = l
 		}
 		return Doc{"milop": Version, "date": n.today(), "data": out}, nil
 	})

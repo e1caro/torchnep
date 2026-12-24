@@ -202,7 +202,12 @@ func toast(n core.Notice, click func(view string)) error {
 			}
 		})
 	})
-	body := `<toast activationType="foreground" launch="ver:` + esc(n.View) + `"><visual><binding template="ToastGeneric"><text>` + esc(n.Title) + `</text><text>` + esc(n.Body) + `</text></binding></visual></toast>`
+	kind, sound := "", ""
+	if n.Ring { // it stays and sounds until somebody stops it
+		kind = ` scenario="alarm"`
+		sound = `<actions><action activationType="foreground" content="Parar" arguments="ver:"/></actions><audio src="ms-winsoundevent:Notification.Looping.Alarm" loop="true"/>`
+	}
+	body := `<toast activationType="foreground"` + kind + ` launch="ver:` + esc(n.View) + `"><visual><binding template="ToastGeneric"><text>` + esc(n.Title) + `</text><text>` + esc(n.Body) + `</text></binding></visual>` + sound + `</toast>`
 	return wintoast.Push(appID, body)
 }
 
@@ -219,6 +224,38 @@ func key(vk uintptr) {
 	k := user32.NewProc("keybd_event")
 	_, _, _ = k.Call(vk, 0, 0, 0)
 	_, _, _ = k.Call(vk, 0, 2, 0)
+}
+
+// fixRuntime puts in Microsoft's Visual C++ libraries, which most computers have already.
+func fixRuntime() error {
+	c := exec.Command("winget", "install", "--exact", "--id", "Microsoft.VCRedist.2015+.x64", "--accept-source-agreements", "--accept-package-agreements")
+	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NEW_CONSOLE}
+	if err := c.Start(); err != nil {
+		return openURL("https://aka.ms/vs/17/release/vc_redist.x64.exe")
+	}
+	go func() { _ = c.Wait() }()
+	return nil
+}
+
+// startApps are the programs of the Start menu, with the name Windows gives them to be opened.
+func startApps() ([]core.App, error) {
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command",
+		"[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-StartApps | ForEach-Object { $_.Name + [char]9 + $_.AppID }")
+	quiet(c)
+	raw, err := c.Output()
+	if err != nil {
+		return nil, errors.New("Windows no me ha dicho qué programas hay")
+	}
+	return core.ReadApps(string(raw)), nil
+}
+
+func openApp(id string) error {
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "explorer.exe"), `shell:AppsFolder\`+id)
+	if err := c.Start(); err != nil {
+		return errors.New("Windows no lo ha abierto")
+	}
+	go func() { _ = c.Wait() }()
+	return nil
 }
 
 func osControl(action string) (string, error) {
@@ -263,6 +300,15 @@ func osControl(action string) (string, error) {
 		return "Hecho", nil
 	case "play":
 		key(0xB3)
+		return "Hecho", nil
+	case "next":
+		key(0xB0)
+		return "Hecho", nil
+	case "prev":
+		key(0xB1)
+		return "Hecho", nil
+	case "stop":
+		key(0xB3) // the key to pause: the one to stop forgets where it was
 		return "Hecho", nil
 	case "ollama":
 		c := exec.Command("winget", "install", "--exact", "--id", "Ollama.Ollama", "--accept-source-agreements", "--accept-package-agreements")

@@ -12,12 +12,22 @@ import android.util.Log;
 /** While it does an errand, Milop goes on with the screen off or another app in front. A notice says so all along. */
 public final class Busy extends Service {
     private static String title = "", body = "";
-    private static boolean on;
+    private static boolean on, pull; // pull: it is not an errand, but the model being downloaded
     private static PowerManager.WakeLock awake;
+
+    /** From any thread: how much of the model has been downloaded, or -1 when it is over. */
+    static void pull(Context c, int per) {
+        on(c, per < 0 ? "" : "haciendo", "Descargando la IA", per + " %", true);
+    }
 
     /** From any thread: how an errand of this phone goes. */
     static void on(Context c, String state, String what, String now) {
+        on(c, state, what, now, false);
+    }
+
+    private static void on(Context c, String state, String what, String now, boolean download) {
         Core.main.post(() -> {
+            pull = download;
             boolean busy = state.equals("haciendo") || state.equals("pregunta") || state.equals("tuya") || state.equals("pendiente");
             title = what;
             body = now;
@@ -30,7 +40,7 @@ public final class Busy extends Service {
                 return;
             }
             try {
-                if (on) c.getSystemService(android.app.NotificationManager.class).notify(41, Notices.busy(c, title, body));
+                if (on) c.getSystemService(android.app.NotificationManager.class).notify(41, Notices.busy(c, title, body, pull));
                 else c.startForegroundService(i);
                 on = true;
             } catch (RuntimeException e) { // asked for from another device with this one put away: it does what it can
@@ -50,8 +60,8 @@ public final class Busy extends Service {
 
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
-        if (Build.VERSION.SDK_INT >= 29) startForeground(41, Notices.busy(this, title, body), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-        else startForeground(41, Notices.busy(this, title, body));
+        if (Build.VERSION.SDK_INT >= 29) startForeground(41, Notices.busy(this, title, body, pull), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        else startForeground(41, Notices.busy(this, title, body, pull));
         if (!on) stopSelf();
         return START_NOT_STICKY;
     }

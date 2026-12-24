@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -17,6 +18,7 @@ type reply struct {
 	Props []string `json:"props,omitempty"` // proposals waiting for a yes
 	View  string   `json:"view,omitempty"`  // the part of Milop it is about
 	By    string   `json:"by,omitempty"`    // "milop" (these rules) or the name of the model
+	Cards []Doc    `json:"cards,omitempty"` // places and pages, to be opened
 }
 
 type rule struct {
@@ -48,6 +50,8 @@ var reShelf = regexp.MustCompile(`^(?:compra|comprame|encarga|encargame|pideme|c
 const add = `(?:anade|anademe|agrega|pon|ponme|apunta|apuntame|anota|anotame|mete|incluye|suma)`
 
 func init() {
+	houseRules()
+	factRules()
 	// Shopping.
 	on(please+add+` (.+?) (?:a|en) (?:mi |la )(?:lista(?: de (?:la )?compras?)?|compra)`, buyRule)
 	on(please+`(?:a la compra|a la lista(?: de la compra)?)[ ,:]+(.+)`, buyRule)
@@ -103,6 +107,24 @@ func init() {
 			r.Props = []string{d.ID()}
 		}
 		return r, err
+	})
+
+	// Alarms.
+	on(please+`(?:pon|pone|ponme|crea|programa|activa|quiero) (?:una |un |la |el |otra )?(?:alarma|despertador)( .+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.alarmRule(m[1], "") })
+	on(please+`(?:despiertame|levantame|despiertes|levantes) (.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.alarmRule(m[1], "") })
+	on(`(?:que |mis |las |ver (?:mis |las )?|dime (?:mis |las )?)?alarmas(?: tengo| hay)?(?: puestas)?`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
+		return say("hoy", "%s", n.sayAlarms())
+	})
+	on(please+`(?:quita|borra|cancela|desactiva|elimina|apaga) ((?:la |las |mi |mis |todas las )?(?:alarmas?|despertador)(?: .+)?)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
+		what := m[1]
+		if reAlarms.MatchString(plain(what)) {
+			what = "todas"
+		}
+		what = strings.TrimSpace(reAlarm.ReplaceAllString(what, ""))
+		if strings.HasPrefix(plain(what), "la") && rePlainHour.MatchString("a "+plain(what)) {
+			what = "a " + what
+		}
+		return n.dropAlarm(what)
 	})
 
 	// Timers, before the reminders that also say "en 10 minutos".
@@ -183,6 +205,144 @@ func init() {
 		return say("bandeja", "%s", n.sayMessages("", m[1]))
 	})
 
+	// The phone.
+	on(please+`(?:llama|llamale|telefonea|marca)(?: por telefono)? (?:a la |a los |a las |al numero |al |a |el |el numero )?(.+)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		return n.callRule(ctx, m[1], in, true)
+	})
+	on(please+`(enciende|pon|activa|apaga|quita|desactiva) la linterna(?: del (?:movil|telefono))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		w := plain(m[1])
+		msg, err := n.onPhone(ctx, in, "torch", Doc{"on": w == "enciende" || w == "pon" || w == "activa"})
+		if err != nil {
+			return nil, err
+		}
+		return say("", "%s", msg)
+	})
+	on(please+`(?:haz sonar|haz que suene|busca|buscame|encuentra|localiza|donde (?:esta|he dejado|he puesto)) (?:el |mi )?(?:movil|telefono)`, func(n *Node, ctx context.Context, _ []string, in askIn) (*reply, error) {
+		if _, err := n.onPhone(ctx, askIn{}, "ring", Doc{}); err != nil {
+			return nil, err
+		}
+		return say("", "Lo estoy haciendo sonar.")
+	})
+	on(please+`(?:(?:pon|ponme|deja) (?:el |mi )?(?:movil|telefono) (?:en|con) (silencio|vibracion|modo silencio|sonido)|(silencia) (?:el |mi )?(?:movil|telefono)|(quita) el silencio(?: del (?:movil|telefono))?)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		act := "silent"
+		if plain(m[1]) == "sonido" || m[3] != "" {
+			act = "sound"
+		}
+		msg, err := n.onPhone(ctx, in, act, Doc{})
+		if err != nil {
+			return nil, err
+		}
+		return say("", "%s", msg)
+	})
+	on(`(?:cuanta |que |como (?:va|esta) (?:de )?(?:la )?)?bateria(?: (?:le queda|tiene|hay|queda|me queda|tengo))?(?: (?:a|al|el|en el|del|de))?(?: (?:mi |el )?(?:movil|telefono))?`, func(n *Node, ctx context.Context, _ []string, _ askIn) (*reply, error) {
+		for _, d := range n.StatusAll(ctx) {
+			if b, ok := d["battery"].(float64); ok && d.Str("kind") == "movil" {
+				return say("equipo", "Al móvil le queda un %.0f %% de batería.", b)
+			}
+		}
+		return say("", "Ahora no llego al móvil para mirarlo.")
+	})
+
+	// Music.
+	on(please+`(?:(pausa|para|deten|quita|reanuda|continua|sigue con|vuelve a poner) (?:la )?(?:musica|cancion|reproduccion|video)|(?:pon |pasa a |salta a |ponme |pasa )?(?:la )?(siguiente|anterior|proxima) cancion|(?:pon |ponme |pasa a )?(?:la )?cancion (siguiente|anterior)|(salta|pasa)(?: de)? (?:esta )?cancion)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		act := "play"
+		switch w := plain(m[1] + m[2] + m[3] + m[4]); w {
+		case "siguiente", "proxima", "salta", "pasa":
+			act = "next"
+		case "anterior":
+			act = "prev"
+		case "pausa", "para", "deten", "quita":
+			act = "stop"
+		}
+		msg, err := n.Control(ctx, n.theDevice(in, ""), act, Doc{})
+		if err != nil {
+			return nil, err
+		}
+		return say("", "%s.", strings.TrimRight(msg, "."))
+	})
+	on(please+`(?:pon|ponme|reproduce|reproduceme|toca|escuchar|quiero (?:escuchar|oir)) (?:(?:algo de )?musica(?: de(?:l| la| los| las)?)?|la cancion(?: de)?|canciones de(?:l| la| los| las)?|algo de|el disco(?: de)?|la lista|el podcast(?: de)?) (.+?)(?: en (spotify|youtube music|youtube|tidal|deezer|amazon music))?`, playRule)
+	on(please+`(?:pon|ponme|reproduce|busca) (.+?) en (spotify|youtube music|youtube|tidal|deezer|amazon music)`, playRule)
+	on(please+`(?:reproduce|reproduceme) (.+)()`, playRule)
+	on(please+`(?:pon|ponme) (?:algo de )?(musica)()`, playRule)
+	on(please+`(?:pon|ponme) (?:un poco de )?(jazz|rock|pop|flamenco|musica clasica|clasica|salsa|reggaeton|regueton|techno|tecno|house|blues|rap|trap|hip hop|soul|funk|metal|punk|indie|bachata|merengue|cumbia|rumba|opera|villancicos|lofi|lo-fi|bossa nova|reggae|country)()`, playRule)
+
+	// The way there, and places.
+	on(please+`(?:como (?:llego|voy|ir|llegar|puedo ir|puedo llegar|se va|se llega)|llevame|guiame|navega|(?:dame |dime )?(?:la ruta|el camino|indicaciones)|ruta)(?: para ir)? (?:hasta el |hasta la |hasta |a la |a los |a las |al |a )(.+)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		return n.goRule(ctx, m[1], in)
+	})
+	on(please+`(?:(?:donde (?:hay|queda|tengo|encuentro|esta)|busca|buscame|encuentra|encuentrame|dime|hay) )?(?:algun |alguna |un |una |el |la |los |las )?([a-z?]+(?: de [a-z]+| [a-z]+)??)( mas cercan[oa]s?| cercan[oa]s?| cerca(?: de (?:mi|aqui|casa))?| por aqui(?: cerca)?| en mi (?:zona|barrio))?( (?:que este |que esten |de )?(?:abiert[oa]s?|guardia)(?: ahora)?)?( mas cercan[oa]s?| cerca(?: de (?:mi|aqui|casa))?| por aqui(?: cerca)?)?(?: en ([a-z? ]+))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		if trades[one(m[1])] == "" || m[2]+m[3]+m[4]+m[5] == "" && !reWhere2.MatchString(plain(in.Text)) {
+			return nil, nil
+		}
+		l, err := n.Sites(ctx, m[1], m[5], in.Device)
+		if err != nil {
+			return nil, err
+		}
+		what := "ninguna " + m[1]
+		if m[3] != "" { // those that are known to be shut are of no use now
+			var on []Doc
+			for _, d := range l {
+				if d["open"] != false {
+					on = append(on, d)
+				}
+			}
+			l = on
+			what += " abierta"
+		}
+		return n.saySites(l, what+" cerca", true), nil
+	})
+	on(please+`(?:(?:cual es|dime|dame|busca|buscame|necesito|que) )?(?:el )?(?:telefono|numero)(?: de telefono)?(?: tiene)? (?:de la |de los |de |del |el |la )?(.+)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		if said, err := n.onPhone(ctx, in, "contact", Doc{"name": m[1]}); err == nil && said != "" {
+			return say("", "%s.", strings.ReplaceAll(strings.ReplaceAll(said, "\t", ": "), "\n", ". "))
+		}
+		d, err := n.theSite(ctx, m[1], in.Device)
+		if err != nil {
+			return nil, err
+		}
+		if d == nil || d.Str("tel") == "" {
+			return nil, nil
+		}
+		return n.saySites([]Doc{d}, "", false), nil
+	})
+	on(please+`(?:a que hora (?:abre|cierra)n?|cuando (?:abre|cierra)n?|(?:que |dime el |cual es el )?horario (?:tiene|de)|hasta que hora (?:abre|esta abierto)|esta(?:n)? abiert[oa]s?)(?: hoy| ahora)? (?:el |la |los |las )?(.+?)(?: hoy| ahora)?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		d, err := n.theSite(ctx, m[1], in.Device)
+		if err != nil {
+			return nil, err
+		}
+		if d == nil || d.Str("hours") == "" {
+			return nil, nil
+		}
+		r, _ := say("", "%s: %s. Su horario: %s.", d.Str("title"), d.Str("now"), d.Str("hours"))
+		r.Cards = []Doc{d}
+		return r, nil
+	})
+
+	// The world outside.
+	on(`(?:que (?:noticias hay|ha pasado|dicen las noticias|pasa en el mundo)|(?:dime |leeme |cuentame |ensename |ver |pon |ponme )?(?:las |los )?(?:ultimas )?(?:noticias|titulares))(?: de hoy| hoy| de ahora)?(?: (?:de|sobre|del|acerca de|en) (.+))?`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		return n.sayNews(ctx, m[1])
+	})
+	on(please+`(?:(?:busca|buscame|mira|mirame|consulta|investiga) (?:en (?:internet|google|la web|la red) (?:que |si |sobre )?(.+)|(.+?) en (?:internet|google|la web|la red))|googlea (.+))`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		if n.brain.ready() != "" || len(n.heads()) > 0 {
+			return nil, nil // the model reads what it finds, which is better than a list
+		}
+		return n.lookUp(ctx, m[1]+m[2]+m[3])
+	})
+	on(`(?:(?:a )?cuanto (?:es|son|seria|serian|esta|estan)|convierte|pasa|pasame)? ?(\d[\d.,]*|un|una) ([a-z ]+?) (?:en|a|son en) ([a-z ]+)`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		return n.convert(ctx, amount(m[1]), m[2], m[3])
+	})
+	on(`(?:cuantos|cuantas) ([a-z ]+?) (?:son|hay en|tiene|tienen|es|seria|serian) (\d[\d.,]*|un|una) ([a-z ]+)`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		return n.convert(ctx, amount(m[2]), m[3], m[1])
+	})
+	on(please+`(?:a (?:cuanto|como) (?:esta|va)|cuanto vale) (?:hoy )?(?:el |la )?(.+?)(?: hoy)?`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		switch coins[one(m[1])] {
+		case "":
+			return nil, nil
+		case "EUR":
+			return n.convert(ctx, 1, m[1], "dólar")
+		}
+		return n.convert(ctx, 1, m[1], "euro")
+	})
+
 	// Notes.
 	on(please+`(?:toma nota|apunta|apuntame|anota|anotame|nueva nota|crea una nota|nota)(?: de que| que| de|:)? (.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 		// "Apunta dentista el lunes a las 5" is a plan, not a note.
@@ -220,13 +380,25 @@ func init() {
 		return n.weatherRule(ctx, m[1]+m[3], m[2])
 	})
 
+	// Programs and apps.
+	on(please+`(?:abre|abreme|inicia|lanza|ejecuta|arranca) (?:la (?:app|aplicacion|pagina)(?: de)? |el programa |la web(?: de)? )?(.+?)(?: en (?:el |mi )?(movil|telefono|pc|ordenador|portatil|sobremesa))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		return n.appRule(ctx, m[1], m[2], in)
+	})
+
 	// The computers.
 	on(please+`(bloquea|suspende|duerme|apaga|reinicia|enciende|despierta)(?:r)? (?:el |mi )?(?:pc|ordenador|portatil|equipo|sobremesa|torre)(?: (.+))?`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
 		act := map[string]string{"bloquea": "lock", "suspende": "sleep", "duerme": "sleep", "apaga": "shutdown", "reinicia": "restart", "enciende": "wake", "despierta": "wake"}[plain(m[1])]
 		return n.controlRule(ctx, act, m[2])
 	})
-	on(please+`(sube|baja|quita|silencia|pon)(?:r)? (?:el )?(?:volumen|sonido)(?: del (?:pc|ordenador))?(?: (.+))?`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+	on(please+`(sube|baja|quita|silencia|pon)(?:r)? (?:el )?(?:volumen|sonido)(?: del (?:pc|ordenador))?(?: (.+))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
 		act := map[string]string{"sube": "volup", "baja": "voldown", "quita": "mute", "silencia": "mute", "pon": "mute"}[plain(m[1])]
+		if d := n.S.Get("devices", n.theDevice(in, m[2])); d != nil && d.Str("kind") == "movil" && !strings.Contains(plain(in.Text), "pc") && !strings.Contains(plain(in.Text), "ordenador") {
+			msg, err := n.Control(ctx, d.ID(), act, Doc{})
+			if err != nil {
+				return nil, err
+			}
+			return say("", "%s", msg)
+		}
 		return n.controlRule(ctx, act, m[2])
 	})
 	on(`(?:como (?:va|van|esta|estan) (?:el |mi |los )?(?:pc|ordenador|ordenadores|equipos?|grafica|gpu)|(?:estado|temperatura) (?:del pc|del ordenador|de la grafica|de la gpu))`, func(n *Node, ctx context.Context, _ []string, _ askIn) (*reply, error) {
@@ -243,6 +415,29 @@ func init() {
 	})
 
 	// Odds and ends.
+	on(please+`(?:que hora es|dime la hora|la hora)(?: ahora)? en (.+?)(?: ahora)?`, func(n *Node, ctx context.Context, m []string, _ askIn) (*reply, error) {
+		l, err := n.FindPlaces(ctx, m[1])
+		if err != nil {
+			return nil, errors.New("no he podido mirar qué hora es allí")
+		}
+		if len(l) > 0 {
+			if z, err := time.LoadLocation(l[0].Str("zone")); err == nil && l[0].Str("zone") != "" {
+				t := n.now().In(z)
+				day := ""
+				if t.Format(dayFmt) != n.today() {
+					day = " del " + sayDay(t.Format(dayFmt), n.clock())
+					day = strings.Replace(strings.Replace(day, "del el ", "del ", 1), "del mañana", "de mañana", 1)
+					day = strings.Replace(day, "del ayer", "de ayer", 1)
+				}
+				verb := "son las"
+				if t.Hour() == 1 {
+					verb = "es la"
+				}
+				return say("", "En %s %s %s%s.", l[0].Str("name"), verb, t.Format("15:04"), day)
+			}
+		}
+		return say("", "No sé dónde está %s.", m[1])
+	})
 	on(`(?:que hora es|dime la hora|la hora)`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("", "Son las %s.", n.clock().Format("15:04"))
 	})
@@ -253,6 +448,30 @@ func init() {
 	on(`(?:ayuda|que (?:puedes|sabes) hacer|como funcionas|help)`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("", "%s", helpText)
 	})
+}
+
+var (
+	reAlarm  = regexp.MustCompile(`(?i)(?:las? |mis? |todas las )?(?:alarmas?|despertador)(?: de)?`)
+	reAlarms = regexp.MustCompile(`^(?:todas )?(?:las |mis )alarmas$|^alarmas$`)
+	reWhere2 = regexp.MustCompile(`\bdonde\b|\bbusca(?:me)?\b|\bencuentra(?:me)?\b|\bhay\b`)
+)
+
+func amount(s string) float64 {
+	if v := numbers[plain(s)]; v > 0 {
+		return float64(v)
+	}
+	s = strings.TrimRight(s, ".,")
+	if strings.Contains(s, ",") {
+		s = strings.Replace(strings.ReplaceAll(s, ".", ""), ",", ".", 1)
+	} else if i := strings.LastIndex(s, "."); i > 0 && len(s)-i == 4 {
+		s = strings.ReplaceAll(s, ".", "")
+	}
+	v, _ := strconv.ParseFloat(s, 64)
+	return v
+}
+
+func playRule(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+	return n.musicRule(ctx, m[1], m[2], in)
 }
 
 var (
@@ -325,7 +544,7 @@ func (n *Node) severally(ctx context.Context, parts []string, in askIn) *reply {
 			said = append(said, "Esto no lo he entendido: «"+p+"».")
 		default:
 			said = append(said, r.Text)
-			all.Props = append(all.Props, r.Props...)
+			all.Props, all.Cards = append(all.Props, r.Props...), append(all.Cards, r.Cards...)
 			all.View = r.View
 		}
 	}
@@ -344,7 +563,12 @@ const helpText = `Puedes pedirme, por ejemplo:
 - «¿Tengo correos?» o «¿Qué me ha escrito Ana?»
 - «Responde a Ana que llego en 10 minutos»
 - «He gastado 12,50 en gasolina»
-- «Pon un temporizador de 10 minutos»
+- «Pon un temporizador de 10 minutos» o «Despiértame mañana a las 7»
+- «Llama a Ana», «Enciende la linterna» o «¿Dónde está mi móvil?»
+- «Pon música de Queen en Spotify» o «Abre la cámara»
+- «¿Dónde hay una farmacia abierta?» o «¿Cómo llego a la estación?»
+- «¿A qué hora cierra Casa Lola?» o «¿Cuánto son 50 dólares en euros?»
+- «Noticias» o «Busca en internet cómo quitar una mancha de vino»
 - «Suspende el PC» o «¿Cómo va el PC?»
 Con la IA local encendida en uno de tus ordenadores puedes preguntarme además lo que quieras, con tus palabras.`
 
@@ -536,6 +760,10 @@ func (n *Node) byRules(ctx context.Context, in askIn) (*reply, error) {
 	low, runes = low[from:to], runes[from:to]
 	for len(runes) > 0 && (runes[0] == '¿' || runes[0] == '¡' || runes[0] == ' ') {
 		low, runes = low[1:], runes[1:]
+	}
+	if !reLetter.MatchString(low) { // how a message to somebody ends is theirs
+		k := len(strings.TrimRight(low, " ?!"))
+		low, runes = low[:k], runes[:k]
 	}
 	for _, r := range rules {
 		at := r.re.FindStringSubmatchIndex(low)

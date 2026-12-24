@@ -34,6 +34,7 @@ import (
 	"github.com/e1caro/torchnep/milop/browser"
 	"github.com/e1caro/torchnep/milop/browser/chromium"
 	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/llama"
 	"github.com/e1caro/torchnep/milop/ui"
 	"github.com/e1caro/torchnep/milop/voice"
 )
@@ -41,6 +42,7 @@ import (
 type program struct {
 	node *core.Node
 	box  *voice.Box
+	ia   *llama.Engine
 	dir  string
 	quit chan struct{}
 	seen bool // whether the window may be opened (not in tests)
@@ -105,6 +107,9 @@ func main() {
 	if err != nil {
 		fail("Milop no ha podido abrir tus datos", err)
 	}
+	mem := stats()
+	p.ia = llama.New(llama.Options{Dir: filepath.Join(*dir, "ia"), Card: mem.Num("vramTotal") * (1 << 20), Memory: mem.Num("memTotal") * (1 << 20), Changed: p.node.EngineChanged, Quiet: quiet, Fix: fixRuntime})
+	p.node.SetEngine(p.ia)
 	p.box = voice.New(filepath.Join(*dir, "voz"), stats().Num("memTotal")*(1<<20), p.node, engine, p.show)
 	p.node.SetVoice(p.box)
 	p.node.S.Listen(func(l []core.Change) {
@@ -129,6 +134,7 @@ func main() {
 		}
 		if *headless {
 			p.box.Close()
+			p.ia.Close()
 			p.node.CloseWindow()
 			p.node.Close()
 			os.Exit(0)
@@ -151,6 +157,7 @@ func main() {
 	systray.Run(p.tray, nil)
 	closeWindow()
 	p.box.Close()
+	p.ia.Close()
 	p.node.CloseWindow()
 	p.node.Close()
 }
@@ -256,6 +263,17 @@ func (p *program) control(action string, args core.Doc) (string, error) {
 		}
 		p.notify(core.Notice{ID: "clip", Title: "Texto copiado", Body: "Ya puedes pegarlo aquí.", View: "hoy"})
 		return "Enviado: ya se puede pegar allí", nil
+	}
+	if action == "app" {
+		l, err := startApps()
+		if err != nil {
+			return "", err
+		}
+		a := core.FindApp(l, args.Str("name"))
+		if a == nil {
+			return "", errors.New("no encuentro " + args.Str("name") + " entre los programas de este ordenador")
+		}
+		return "Abriendo " + a.Name + ".", openApp(a.ID)
 	}
 	return osControl(action)
 }

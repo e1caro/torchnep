@@ -20,9 +20,11 @@ final class Notices {
         NotificationChannel r = new NotificationChannel("recordatorios", "Recordatorios y citas", NotificationManager.IMPORTANCE_HIGH);
         NotificationChannel o = new NotificationChannel("otros", "Correo, compra y otros", NotificationManager.IMPORTANCE_DEFAULT);
         NotificationChannel s = new NotificationChannel("sonar", "Hacer sonar el móvil", NotificationManager.IMPORTANCE_HIGH);
-        s.setSound(null, null);
+        s.setSound(null, null); // it is Milop that sounds, until it is stopped
+        NotificationChannel a = new NotificationChannel("alarmas", "Alarmas y temporizadores", NotificationManager.IMPORTANCE_HIGH);
+        a.setSound(null, null);
         NotificationChannel e = new NotificationChannel("encargos", "Encargos en marcha", NotificationManager.IMPORTANCE_LOW);
-        for (NotificationChannel x : new NotificationChannel[]{r, o, s, e}) manager(c).createNotificationChannel(x);
+        for (NotificationChannel x : new NotificationChannel[]{r, o, s, a, e}) manager(c).createNotificationChannel(x);
     }
 
     private static PendingIntent tap(Context c, String id, Intent i) {
@@ -53,15 +55,27 @@ final class Notices {
         post(c, id, b.build());
     }
 
+    /** An alarm or a timer: it sounds until somebody stops it, and shows itself over the locked screen. */
+    static void ring(Context c, String id, String title, String body) {
+        Phone.ring(c, id.startsWith("a-") ? 180 : 60);
+        Intent stop = new Intent(c, Wake.class).setAction("ring-stop").putExtra("notice", id);
+        Intent show = new Intent(c, Ring.class).putExtra("notice", id).putExtra("title", title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent off = PendingIntent.getBroadcast(c, (id + "x").hashCode(), stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = base(c, "alarmas", title, body).setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setDeleteIntent(off).setContentIntent(tap(c, id, show))
+                .setFullScreenIntent(tap(c, id, show), true).addAction(button(c, id, "Parar", stop));
+        if (id.startsWith("a-")) b.addAction(button(c, id, "5 minutos más", new Intent(c, Wake.class).setAction("ring-again").putExtra("notice", id).putExtra("title", title)));
+        post(c, id, b.build());
+    }
+
     /** Leaves something to open for when the person touches it. */
     static void intent(Context c, String id, String title, String body, Intent i) {
         post(c, id, base(c, "recordatorios", title, body).setContentIntent(tap(c, id, i)).build());
     }
 
     /** While it does an errand on the web: what it is at, and a button to stop it. */
-    static Notification busy(Context c, String title, String body) {
-        return base(c, "encargos", title, body).setContentIntent(tap(c, "encargo", Main.at(c, "hoy"))).setAutoCancel(false).setOngoing(true).setOnlyAlertOnce(true)
-                .addAction(button(c, "encargo", "Parar", new Intent(c, Wake.class).setAction("errand-stop"))).build();
+    static Notification busy(Context c, String title, String body, boolean pull) {
+        return base(c, "encargos", title, body).setContentIntent(tap(c, "encargo", Main.at(c, pull ? "equipo" : "hoy"))).setAutoCancel(false).setOngoing(true).setOnlyAlertOnce(true)
+                .addAction(button(c, "encargo", "Parar", new Intent(c, Wake.class).setAction(pull ? "pull-stop" : "errand-stop"))).build();
     }
 
     static void ringing(Context c) {

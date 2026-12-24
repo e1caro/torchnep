@@ -33,6 +33,7 @@ public final class Main extends Activity {
     private String home = ""; // http://127.0.0.1:port
     private String wanted; // where to go once the page is there
     private boolean ready;
+    private Uri shared; // a photo or a document another app gives, until the page is there
     private Voice voice;
     private WifiManager.MulticastLock near; // while it is on the screen the phone hears the computers announce themselves
 
@@ -123,15 +124,24 @@ public final class Main extends Activity {
         if (u != null && "milop".equals(u.getScheme())) {
             String c = u.getQueryParameter("c"), a = u.getQueryParameter("a");
             if (c != null && a != null) wanted = "conectar/" + Uri.encode(c + "," + a);
+        } else if (Intent.ACTION_SEND.equals(i.getAction()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            Object s = i.getExtras() == null ? null : i.getExtras().get(Intent.EXTRA_STREAM);
+            if (s instanceof Uri) shared = (Uri) s;
+            wanted = "hoy";
         } else if (i.getStringExtra("view") != null) {
             wanted = i.getStringExtra("view");
         }
     }
 
     private void go() {
-        if (!ready || wanted == null) return;
-        js("location.hash=" + JSONObject.quote("#" + wanted));
+        if (!ready) return;
+        if (wanted != null) js("location.hash=" + JSONObject.quote("#" + wanted));
         wanted = null;
+        if (shared != null) {
+            Uri u = shared;
+            shared = null;
+            Core.work.execute(() -> Photo.hand(this, u, false));
+        }
     }
 
     void js(String code) {
@@ -157,6 +167,13 @@ public final class Main extends Activity {
             if (web.canGoBack()) web.goBack();
             else moveTaskToBack(true);
         });
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != 2 || result != RESULT_OK) return;
+        for (Uri u : Photo.picked(this, data)) Core.work.execute(() -> Photo.hand(this, u, true));
     }
 
     @Override
@@ -264,6 +281,11 @@ public final class Main extends Activity {
         @JavascriptInterface
         public void say(String text) {
             Core.main.post(() -> voice.say(text));
+        }
+
+        @JavascriptInterface
+        public void pick() {
+            Core.main.post(() -> Photo.pick(Main.this, 2));
         }
 
         @JavascriptInterface

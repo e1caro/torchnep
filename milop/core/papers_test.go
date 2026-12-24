@@ -1,0 +1,55 @@
+package core
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/base64"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestDocuments(t *testing.T) {
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	f, _ := z.Create("word/document.xml")
+	_, _ = f.Write([]byte(`<w:document xmlns:w="x"><w:body><w:p><w:r><w:t>Contrato de </w:t></w:r><w:r><w:t>alquiler</w:t></w:r></w:p><w:p><w:pPr><w:pStyle w:val="Texto"/></w:pPr><w:r><w:t>La fianza es de 900 €.</w:t></w:r></w:p>
+	<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Renta</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>850</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>`))
+	_ = z.Close()
+	data := func(raw []byte) string { return base64.StdEncoding.EncodeToString(raw) }
+	l, err := takePapers([]any{map[string]any{"name": `C:\casa\contrato.docx`, "data": data(b.Bytes())}, map[string]any{"name": "lista.txt", "data": data([]byte("ni\xf1o"))}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l[0].Name != "contrato.docx" || l[0].Text != "Contrato de alquiler\nLa fianza es de 900 €.\nRenta | 850 |" || l[1].Text != "niño" {
+		t.Errorf("%q %q", l[0], l[1].Text)
+	}
+	for name, raw := range map[string][]byte{"x.exe": []byte("MZ\x00\x01"), "vacio.txt": nil} {
+		if _, err := takePapers([]any{map[string]any{"name": name, "data": data(raw)}}); err == nil {
+			t.Errorf("%s is taken", name)
+		}
+	}
+	if _, err := takePapers([]any{map[string]any{"name": "foto.jpg", "images": []any{data([]byte("no es una foto"))}}}); err == nil {
+		t.Error("something that is not a picture is taken")
+	}
+}
+
+func TestExcerpt(t *testing.T) {
+	var b strings.Builder
+	for i := range 200 {
+		fmt.Fprintf(&b, "Cláusula %d. Texto de relleno que no dice nada de interés para nadie, y que ocupa su sitio en la página.\n", i)
+		if i == 150 {
+			b.WriteString("La penalización por cancelar es de 75 euros.\n")
+		}
+	}
+	got, cut := excerpt(b.String(), "¿Cuál es la penalización por cancelar?", 5000)
+	if !cut || !strings.Contains(got, "75 euros") || !strings.HasPrefix(got, "Cláusula 0.") || len([]rune(got)) > 5100 {
+		t.Errorf("%d %v\n%s", len(got), cut, got)
+	}
+	if got, _ := excerpt(b.String(), "Resume este documento", 5000); !strings.Contains(got, "Cláusula 100.") {
+		t.Errorf("of the middle there is nothing:\n%s", got)
+	}
+	if got, cut := excerpt("corto", "¿qué?", 5000); cut || got != "corto" {
+		t.Error("what fits goes whole")
+	}
+}

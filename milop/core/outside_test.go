@@ -326,6 +326,10 @@ func TestModelUsesTools(t *testing.T) {
 			Tools    []any
 		}
 		_ = json.NewDecoder(r.Body).Decode(&in)
+		if len(in.Messages) == 0 { // what the model can do
+			io.WriteString(w, `{}`)
+			return
+		}
 		last := in.Messages[len(in.Messages)-1]
 		asked = append(asked, last.Role+": "+last.Content)
 		if last.Role == "user" {

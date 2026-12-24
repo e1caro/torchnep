@@ -20,6 +20,9 @@ import android.net.LinkProperties;
 import android.net.Network;
 import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.CalendarContract;
 import android.provider.ContactsContract;
 import android.util.Log;
@@ -121,7 +124,8 @@ final class Phone {
                 return "Enviado al móvil";
             }
             case "ring":
-                ring(c, true);
+                ring(c, 30);
+                Notices.ringing(c);
                 return "Está sonando";
             case "job:message":
                 return message(c, a.optString("app"), a.optString("chat"), a.optString("text"));
@@ -130,8 +134,11 @@ final class Phone {
                 int n = c.getContentResolver().delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, Long.parseLong(a.optString("ph"))), null, null);
                 return n > 0 ? "Borrada del calendario del móvil" : "Ya no estaba en el calendario del móvil";
             }
-            default:
-                throw new Exception("el móvil no puede hacerlo");
+            default: {
+                String said = Deeds.act(c, action, a);
+                if (said == null) throw new Exception("el móvil no puede hacerlo");
+                return said;
+            }
         }
     }
 
@@ -196,27 +203,40 @@ final class Phone {
     }
 
     private static Ringtone sound;
-    private static final Runnable hush = () -> ring(App.me, false);
+    private static final Runnable hush = () -> ring(App.me, 0);
 
-    /** Makes the phone ring for half a minute, also when it is silenced, to find it. */
-    static synchronized void ring(Context c, boolean on) {
+    /** Makes the phone ring for some seconds, also when it is silenced: to find it, or for an alarm. With 0 it stops. */
+    static synchronized void ring(Context c, int secs) {
         Core.main.removeCallbacks(hush);
         if (sound != null) sound.stop();
         sound = null;
-        if (!on) {
+        if (secs == 0) {
             Notices.cancel(c, "sonar");
+            shake(c, false);
+            if (Ring.open != null) Ring.open.finish();
             return;
         }
         sound = RingtoneManager.getRingtone(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        shake(c, true);
+        Core.main.postDelayed(hush, secs * 1000L);
         if (sound == null) return;
         AudioManager am = c.getSystemService(AudioManager.class);
         try {
-            am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0);
+            int top = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            // To be found, as loud as it goes. An alarm, as the person has it, unless that is nothing.
+            if (secs == 30) am.setStreamVolume(AudioManager.STREAM_ALARM, top, 0);
+            else if (am.getStreamVolume(AudioManager.STREAM_ALARM) == 0) am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, top / 2), 0);
         } catch (SecurityException ignored) { // do not disturb does not let it
         }
         sound.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        if (Build.VERSION.SDK_INT >= 28) sound.setLooping(true);
         sound.play();
-        Notices.ringing(c);
-        Core.main.postDelayed(hush, 30000);
+    }
+
+    private static void shake(Context c, boolean on) {
+        Vibrator v = c.getSystemService(Vibrator.class);
+        if (v == null || !v.hasVibrator()) return;
+        if (on) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 500, 700}, 0), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        else v.cancel();
     }
 }

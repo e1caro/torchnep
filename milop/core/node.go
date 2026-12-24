@@ -11,10 +11,12 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	_ "time/tzdata" // the phone and Windows do not have the zone names where Go looks for them
 )
@@ -44,6 +46,7 @@ type Notice struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	View  string `json:"view"` // where in Milop a tap leads
+	Ring  bool   `json:"ring"` // it sounds until it is stopped
 }
 
 type Options struct {
@@ -64,6 +67,7 @@ type Options struct {
 }
 
 type Node struct {
+	said   atomic.Int64 // when the last thing was said
 	opt    Options
 	ID     string
 	S      *Store
@@ -95,6 +99,7 @@ type Node struct {
 	errands errands
 	mail    *mailer
 	http    *http.Client
+	web     *http.Client // for pages somebody else chose
 	urls    endpoints
 }
 
@@ -105,6 +110,12 @@ type endpoints struct {
 	geocode  string
 	certHost string
 	search   string // a page of results for the window
+	find     string // the same without pictures nor programs, to be read here
+	find2    string
+	wiki     string
+	news     string
+	rates    string
+	places   string
 }
 
 type identity struct {
@@ -135,13 +146,17 @@ func Open(opt Options) (*Node, error) {
 	n := &Node{opt: opt, ID: id.Device, S: st, Token: NewID(32), loc: opt.Loc, now: time.Now,
 		peers: map[string]*peer{}, seenReq: map[string]int64{}, found: map[string]foundHost{}, told: map[string]float64{},
 		kick: make(chan struct{}, 1), events: newHub(),
-		http: &http.Client{Timeout: 25 * time.Second},
-		urls: endpoints{ollama: "http://127.0.0.1:11434", weather: "https://api.open-meteo.com", geocode: "https://geocoding-api.open-meteo.com", certHost: "s3.amazonaws.com", search: "https://duckduckgo.com/?kl=es-es&q="}}
+		http: &http.Client{Timeout: 25 * time.Second}, web: newWeb(false),
+		urls: endpoints{ollama: "http://127.0.0.1:11434", weather: "https://api.open-meteo.com", geocode: "https://geocoding-api.open-meteo.com", certHost: "s3.amazonaws.com", search: "https://duckduckgo.com/?kl=es-es&q=",
+			find: "https://html.duckduckgo.com/html/?kl=es-es&q=", find2: "https://www.mojeek.com/search?q=", wiki: "https://es.wikipedia.org", news: "https://news.google.com/rss", rates: "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", places: "https://nominatim.openstreetmap.org"}}
 	if opt.Ollama != "" {
 		n.urls.ollama = opt.Ollama
 	}
 	if opt.Finder != "" {
 		n.urls.search = opt.Finder
+		if u, err := url.Parse(opt.Finder); err == nil {
+			n.lookIn(u.Scheme + "://" + u.Host + "/fuera")
+		}
 	}
 	if n.loc == nil {
 		n.loc = time.Local
@@ -363,6 +378,15 @@ func (n *Node) Kick() {
 
 // public takes out what the interface has no business seeing.
 func public(c Change) Change {
+	if c.Col == "settings" && c.Doc != nil && c.Doc.ID() == "house" {
+		d := Doc{}
+		for k, v := range c.Doc {
+			if k != "token" {
+				d[k] = v
+			}
+		}
+		c.Doc = d
+	}
 	if c.Col == "accounts" && c.Doc != nil {
 		d := Doc{}
 		for k, v := range c.Doc {

@@ -1,0 +1,152 @@
+package llama
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/e1caro/torchnep/milop/core"
+)
+
+// This same test program stands in for llama-server.
+func TestMain(m *testing.M) {
+	if mode := os.Getenv("HACE_DE_MOTOR"); mode != "" {
+		if mode == "falla" {
+			_, _ = os.Stderr.WriteString("llama_model_load: failed to allocate buffer\n")
+			os.Exit(1)
+		}
+		at := ""
+		for i, a := range os.Args {
+			if a == "--port" {
+				at = "127.0.0.1:" + os.Args[i+1]
+			}
+		}
+		began := time.Now()
+		http.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) {
+			if time.Since(began) < 300*time.Millisecond {
+				w.WriteHeader(503)
+			}
+		})
+		http.HandleFunc("/slots", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, `[{"is_processing":false}]`) })
+		http.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("Authorization") != "Bearer "+os.Getenv("LLAMA_API_KEY") {
+				w.WriteHeader(401)
+				return
+			}
+			var in struct {
+				Messages []struct{ Content any }
+				Tools    []any
+			}
+			_ = json.NewDecoder(r.Body).Decode(&in)
+			for _, x := range []string{"Claro: ", "dos palabras."} {
+				raw, _ := json.Marshal(core.Doc{"choices": []core.Doc{{"delta": core.Doc{"content": x}}}})
+				_, _ = io.WriteString(w, "data: "+string(raw)+"\n\n")
+			}
+			_, _ = io.WriteString(w, "data: [DONE]\n\n")
+		})
+		_ = http.ListenAndServe(at, nil)
+		return
+	}
+	os.Exit(m.Run())
+}
+
+func ready(t *testing.T, mode string) *Engine {
+	t.Helper()
+	dir := t.TempDir()
+	exe, _ := os.Executable()
+	e := New(Options{Dir: dir, Program: exe, Memory: 16 << 30, Quiet: func(c *exec.Cmd) { c.Env = append(c.Env, "HACE_DE_MOTOR="+mode) }})
+	k := kindOf("ligera")
+	for name, text := range map[string]string{k.brain.To: "x", k.brain.To + ".bien": k.brain.Sum} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e.set = kept{On: true, Kind: "ligera"}
+	t.Cleanup(e.Close)
+	return e
+}
+
+func TestItRunsAndAnswers(t *testing.T) {
+	e := ready(t, "bien")
+	n, err := core.Open(core.Options{Dir: t.TempDir(), Key: []byte("01234567890123456789012345678901"), Name: "Torre", Kind: "pc", AlexaPort: -1, Quiet: true, Ollama: "http://127.0.0.1:1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer n.Close()
+	n.SetEngine(e)
+	r, err := n.Ask(context.Background(), "cuéntame algo en dos palabras", false)
+	if err != nil || r.Str("text") != "Claro: dos palabras." {
+		t.Errorf("it says %q %v", r.Str("text"), err)
+	}
+	if i := e.Info(); i.Str("state") != "en marcha" || i.Str("best") != "media" {
+		t.Errorf("%v", i)
+	}
+	p := e.run.cmd.Process
+	if err := e.Do(context.Background(), core.Doc{"do": "off"}); err != nil || e.Model() != "" {
+		t.Errorf("turned off: %v, %q", err, e.Model())
+	}
+	time.Sleep(200 * time.Millisecond)
+	if p.Signal(os.Signal(os.Interrupt)) == nil {
+		t.Error("it is still running")
+	}
+}
+
+func TestItCannotStart(t *testing.T) {
+	e := ready(t, "falla")
+	_, _, err := e.Open(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "no queda memoria") {
+		t.Errorf("%v", err)
+	}
+	if e.Info().Str("error") == "" || e.run != nil {
+		t.Error("it does not tell")
+	}
+}
+
+func TestSuits(t *testing.T) {
+	for _, c := range []struct {
+		card, memory float64
+		want         string
+	}{{12, 32, "grande"}, {8, 16, "grande"}, {6, 16, "media"}, {0, 16, "media"}, {0, 7.6, "ligera"}, {0, 3.7, ""}, {2, 8, "ligera"}} {
+		if got := Suits(c.card*(1<<30), c.memory*(1<<30)); got != c.want {
+			t.Errorf("%v GB and %v GB: %q, want %q", c.card, c.memory, got, c.want)
+		}
+	}
+}
+
+// TestForReal downloads the engine and the smallest model and talks with it: MILOP_PRUEBA_IA=1.
+func TestForReal(t *testing.T) {
+	if os.Getenv("MILOP_PRUEBA_IA") == "" {
+		t.Skip("without MILOP_PRUEBA_IA")
+	}
+	e := New(Options{Dir: t.TempDir(), Memory: 16 << 30})
+	defer e.Close()
+	if err := e.Do(context.Background(), core.Doc{"do": "install", "kind": "prueba", "eyes": true}); err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(15 * time.Minute); e.Model() == ""; time.Sleep(time.Second) {
+		if p, _ := e.Info()["pull"].(core.Doc); p.Str("error") != "" || time.Now().After(end) {
+			t.Fatalf("the download: %v", p)
+		}
+	}
+	n, err := core.Open(core.Options{Dir: t.TempDir(), Key: []byte("01234567890123456789012345678901"), Name: "Torre", Kind: "pc", AlexaPort: -1, Quiet: true, Ollama: "http://127.0.0.1:1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer n.Close()
+	n.SetEngine(e)
+	for _, q := range []string{"Hola, ¿qué eres?", "Escribe una frase corta para felicitar la Navidad a mi tía."} {
+		began := time.Now()
+		r, err := n.Ask(context.Background(), q, false)
+		if err != nil || r.Str("text") == "" {
+			t.Fatalf("%s: %v %v %v", q, r, err, e.Info())
+		}
+		t.Logf("%s (%.1f s)\n%s", q, time.Since(began).Seconds(), r.Str("text"))
+	}
+}

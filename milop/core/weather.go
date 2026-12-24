@@ -25,6 +25,7 @@ func (n *Node) getJSON(ctx context.Context, link string, out any) error {
 	if err != nil {
 		return err
 	}
+	req.Header.Set("User-Agent", agent)
 	res, err := n.http.Do(req)
 	if err != nil {
 		return errors.New("no hay conexión a internet")
@@ -39,8 +40,8 @@ func (n *Node) getJSON(ctx context.Context, link string, out any) error {
 func (n *Node) FindPlaces(ctx context.Context, name string) ([]Doc, error) {
 	var r struct {
 		Results []struct {
-			Name, Admin1, Country string
-			Latitude, Longitude   float64
+			Name, Admin1, Country, Timezone string
+			Latitude, Longitude             float64
 		}
 	}
 	if err := n.getJSON(ctx, n.urls.geocode+"/v1/search?count=6&language=es&name="+url.QueryEscape(name), &r); err != nil {
@@ -48,7 +49,7 @@ func (n *Node) FindPlaces(ctx context.Context, name string) ([]Doc, error) {
 	}
 	out := []Doc{}
 	for _, x := range r.Results {
-		out = append(out, Doc{"name": x.Name, "region": strings.Trim(x.Admin1+", "+x.Country, ", "), "lat": x.Latitude, "lon": x.Longitude})
+		out = append(out, Doc{"name": x.Name, "region": strings.Trim(x.Admin1+", "+x.Country, ", "), "lat": x.Latitude, "lon": x.Longitude, "zone": x.Timezone})
 	}
 	return out, nil
 }

@@ -1,0 +1,2 @@
+pdf.js 6.5.438 (Mozilla, Apache 2.0), "legacy" build, as published in npm (pdfjs-dist), without changes.
+jbig2_nowasm_fallback.js: JBIG2 and fax images of scanned pages. openjpeg_nowasm_fallback.js: JPEG 2000. Their licences are next to them.

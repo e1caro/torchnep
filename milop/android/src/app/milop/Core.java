@@ -57,7 +57,7 @@ final class Core {
         String name = Settings.Global.getString(c.getContentResolver(), Settings.Global.DEVICE_NAME);
         JSONObject in = new JSONObject().put("dir", dir.getPath()).put("key", Secret.dataKey(c))
                 .put("name", name == null || name.isEmpty() ? Build.MODEL : name).put("zone", TimeZone.getDefault().getID())
-                .put("tmp", c.getCacheDir().getPath()).put("addrs", Phone.addresses(c)).put("demo", demo)
+                .put("tmp", c.getCacheDir().getPath()).put("addrs", Phone.addresses(c)).put("demo", demo).put("lib", Build.VERSION.SDK_INT >= 28 ? c.getApplicationInfo().nativeLibraryDir : "")
                 .put("finder", c.getSharedPreferences("pruebas", Context.MODE_PRIVATE).getString("buscador", ""));
         url = raw("start", in.toString()).getString("url");
         final Context app = c;
@@ -114,10 +114,14 @@ final class Core {
                         main.postDelayed(refresh, 500);
                         break;
                     case "notice":
-                        Notices.show(c, e.optString("id"), e.optString("title"), e.optString("body"), e.optString("view"));
+                        if (e.optBoolean("ring")) Notices.ring(c, e.optString("id"), e.optString("title"), e.optString("body"));
+                        else Notices.show(c, e.optString("id"), e.optString("title"), e.optString("body"), e.optString("view"));
                         break;
                     case "errand":
                         Busy.on(c, e.optString("state"), e.optString("title"), e.optString("ask").isEmpty() ? e.optString("detail") : e.optString("ask"));
+                        break;
+                    case "pull":
+                        Busy.pull(c, e.optInt("per"));
                         break;
                     case "do":
                         work.execute(() -> {

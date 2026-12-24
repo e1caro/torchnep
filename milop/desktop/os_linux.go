@@ -32,6 +32,8 @@ func dataDir() string {
 
 func quiet(*exec.Cmd) {}
 
+var fixRuntime func() error // nothing is lacking here
+
 func seal(key []byte) ([]byte, error)   { return key, nil } // the file is for this user only
 func unseal(raw []byte) ([]byte, error) { return raw, nil }
 
@@ -87,12 +89,44 @@ func doUninstall() {
 }
 
 func toast(n core.Notice, _ func(string)) error {
+	if n.Ring {
+		return exec.Command("notify-send", "-a", "Milop", "-u", "critical", "-h", "string:sound-name:alarm-clock-elapsed", "--", n.Title, n.Body).Run()
+	}
 	return exec.Command("notify-send", "-a", "Milop", "--", n.Title, n.Body).Run()
 }
 
 func openURL(u string) error {
 	if exec.Command("xdg-open", u).Start() != nil {
 		return errors.New("no encuentro ningún navegador")
+	}
+	return nil
+}
+
+// startApps are the programs of the menu.
+func startApps() ([]core.App, error) {
+	var out []core.App
+	for _, dir := range []string{filepath.Join(home(), ".local/share/applications"), "/usr/local/share/applications", "/usr/share/applications", "/var/lib/flatpak/exports/share/applications", "/var/lib/snapd/desktop/applications"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*.desktop"))
+		for _, f := range files {
+			raw, err := os.ReadFile(f)
+			if err != nil || strings.Contains(string(raw), "\nNoDisplay=true") {
+				continue
+			}
+			name := ""
+			for _, l := range strings.Split(string(raw), "\n") {
+				if strings.HasPrefix(l, "Name[es]=") || name == "" && strings.HasPrefix(l, "Name=") {
+					_, name, _ = strings.Cut(l, "=")
+				}
+			}
+			out = append(out, core.App{Name: name, ID: strings.TrimSuffix(filepath.Base(f), ".desktop")})
+		}
+	}
+	return out, nil
+}
+
+func openApp(id string) error {
+	if exec.Command("gtk-launch", id).Start() != nil {
+		return errors.New("no he podido abrirlo")
 	}
 	return nil
 }
@@ -127,6 +161,12 @@ func osControl(action string) (string, error) {
 		return try("Hecho", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "pactl set-sink-mute @DEFAULT_SINK@ toggle")
 	case "play":
 		return try("Hecho", "playerctl play-pause")
+	case "stop":
+		return try("Hecho", "playerctl pause")
+	case "next":
+		return try("Hecho", "playerctl next")
+	case "prev":
+		return try("Hecho", "playerctl previous")
 	case "ollama":
 		return "", errors.New("en Linux se instala con la orden que da su página")
 	}

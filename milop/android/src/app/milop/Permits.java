@@ -82,7 +82,12 @@ public final class Permits extends Activity {
         if (Build.VERSION.SDK_INT >= 33) ask("Avisarte", "Recordatorios de tareas, citas, correo y temporizadores.", "android.permission.POST_NOTIFICATIONS");
         ask("Ver el calendario del móvil", "Tus citas de Google, Samsung u otros aparecen en los widgets y en los ordenadores.", Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR);
         ask("Oírte", "Para hablarle. La voz la entiende el propio móvil.", Manifest.permission.RECORD_AUDIO);
-        ask("Ver los contactos", "Para escribir a alguien que no te ha escrito antes.", Manifest.permission.READ_CONTACTS);
+        ask("Ver los contactos", "Para llamar a alguien por su nombre, o escribirle si no te ha escrito antes.", Manifest.permission.READ_CONTACTS);
+        ask("Llamar", "Cuando dices «llama a…». Sin él, deja el número marcado y pulsas tú.", Manifest.permission.CALL_PHONE);
+        ask("Saber dónde estás", "Para buscar lo que hay cerca. Solo lo mira cuando preguntas, y lo que sale del móvil es la zona, sin nada que diga quién eres.", Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION);
+        if (Build.VERSION.SDK_INT >= 34)
+            item("Alarmas con la pantalla bloqueada", "Para que una alarma encienda la pantalla y puedas pararla sin desbloquear.", getSystemService(android.app.NotificationManager.class).canUseFullScreenIntent(),
+                    () -> go(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())), card()), false);
         boolean free = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         item("Seguir en marcha", "Sin ahorro de batería para Milop, los ordenadores lo encuentran con la pantalla apagada y los mensajes llegan al momento.", free,
                 () -> go(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())), new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)), false);

@@ -15,6 +15,9 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('422')) problems.push(m.text() + ' ' + m.location().url); });
     await p.goto(url); await p.waitForSelector('body[data-ready]'); return p;
   };
+  // A map with one pharmacy, instead of the real one
+  const map = require('http').createServer((q, r) => r.end(q.url === '/api/config' ? '{"location_name":"Mi piso","version":"2026.12"}' : q.url === '/api/conversation/process' ? '{"response":{"response_type":"action_done","speech":{"plain":{"speech":"Luz encendida"}}}}' : q.url.startsWith('/fuera/search') ? JSON.stringify([{ name: 'Farmacia Sol', lat: '37.3895', lon: '-5.9900', extratags: { opening_hours: '24/7', phone: '+34 954 000 111' }, address: { road: 'Calle Sol', city: 'Sevilla' } }]) : '')).listen(48300, '127.0.0.1');
+  process.env.MILOP_BUSCADOR = 'http://127.0.0.1:48300/?q=';
   const urlA = await start('a', 1, '--demo'), urlB = await start('b', 2);
   const A = await page(urlA, 1500, 950), B = await page(urlB, 390, 844);
   const go = (p, v) => p.evaluate(x => { location.hash = x; }, v), has = (p, sel, text) => p.locator(sel, { hasText: text }).first().waitFor({ timeout: 6000 }).then(() => true, () => false);
@@ -47,7 +50,25 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   // Talking: on the first screen under the drop, elsewhere beside
   await go(A, 'hoy'); await A.locator('.words', { hasText: 'Marina' }).first().waitFor(); await A.fill('#ask0', '¿cuánto es 18 por 23?'); await A.press('#ask0', 'Enter'); ok(await has(A, '#speech .words', '414'), 'Milop answers under the drop');
   await A.fill('#ask0', 'escribe a Irene que llego tarde'); await A.press('#ask0', 'Enter'); await A.locator('#speech .prop [data-act=no]').click(); ok(await has(A, '#speech .prop', 'Cancelado'), 'what it proposes can be turned down');
+  await A.evaluate(() => fetch('/api/put', { method: 'POST', headers: { 'X-Milop': '1' }, body: JSON.stringify({ col: 'settings', id: 'place', fields: { name: 'Sevilla', lat: 37.3891, lon: -5.9845 } }) }));
+  await A.fill('#ask0', '¿dónde hay una farmacia abierta?'); await A.press('#ask0', 'Enter'); ok(await has(A, '#speech .found li', 'Calle Sol, Sevilla, 490 m'), 'places are shown with where they are'); ok(await has(A, '#speech .found .yes', 'Abierto todo el día') && await has(A, '#speech .found .btn', '954 000 111'), '...when they open and their number');
+  await A.fill('#ask0', 'despiértame de lunes a viernes a las 7'); await A.press('#ask0', 'Enter'); ok(await has(A, '.timers .chip', '07:00 de lunes a viernes'), 'an alarm is on the first screen'); await A.click('.timers [data-act=del]'); ok(await gone(A, '.timers .chip', '07:00'), '...and can be taken off there');
   await go(A, 'tareas'); await A.keyboard.press('Control+j'); ok(await has(A, '#said .a', '414'), 'the conversation opens beside'); await A.fill('#ask', 'añade miel a la compra'); await A.press('#ask', 'Enter'); ok(await has(A, '#said .a', 'iel'), '...and goes on there'); await A.click('[data-act=talk-hide]');
+  // A photo, a PDF with letters and one that is only pictures of pages: read here, and sent small
+  await go(A, 'hoy'); const paper = await b.newPage(); await paper.setContent('<h1>Factura 2026-114</h1><p>Total a pagar: 84,70 euros antes del 15 de enero.</p>');
+  const pdf = await paper.pdf(), jpg = await paper.screenshot({ type: 'jpeg' }); await paper.setContent(`<style>*{margin:0}</style><img style="width:100%" src="data:image/jpeg;base64,${jpg.toString('base64')}">`); const scan = await paper.pdf({ pageRanges: '1' }); await paper.close();
+  let got; await A.route('**/api/ask', async r => { got = r.request().postDataJSON(); await r.continue(); });
+  const clip = async (...l) => { const [c] = await Promise.all([A.waitForEvent('filechooser'), A.click('.stage [data-act=clip-on]')]); await c.setFiles(l); };
+  await A.fill('#ask0', 'a medias'); await clip({ name: 'factura.pdf', mimeType: 'application/pdf', buffer: pdf }, { name: 'mesa.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  ok(await has(A, '.stage .paper', 'factura.pdf') && await A.inputValue('#ask0') === 'a medias', 'what is attached shows in the box, with what was written kept');
+  await A.fill('#ask0', '¿cuánto hay que pagar?'); await A.press('#ask0', 'Enter'); ok(await has(A, '#speech .words', 'hace falta la IA'), 'without a model it says what is missing');
+  ok(got && got.files.length === 2 && got.files[0].text.includes('84,70') && got.files[1].images.length === 1, 'the text of the PDF and the photo are sent'); ok(await A.locator('#speech .paper img').count() === 2 && await A.locator('.stage .ask .paper').count() === 0, '...and shown small with the question');
+  await clip({ name: 'escaneado.pdf', mimeType: 'application/pdf', buffer: scan }); await A.press('#ask0', 'Enter'); await A.waitForFunction(() => !document.querySelector('.think')); await A.waitForTimeout(400); ok(got.files[0].images && got.files[0].images.length === 1 && !got.files[0].text, 'a scanned PDF goes as pictures of its pages');
+  await clip({ name: 'raro.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ\0\0') }); await A.press('#ask0', 'Enter'); ok(await has(A, '.toast', 'No sé leer') || await has(A, '.toast', 'no sé leer'), 'what cannot be read is said'); ok(await has(A, '.stage .paper', 'raro.exe'), '...and is not lost'); await A.click('.stage [data-act=unclip]'); ok(await gone(A, '.stage .paper', 'raro.exe'), '...and can be taken off'); await A.unroute('**/api/ask');
+  // What it is told to remember
+  await A.fill('#ask0', 'recuerda que el coche está en la planta 3'); await A.press('#ask0', 'Enter'); await has(A, '#speech .words', 'lo recordaré'); await go(A, 'ajustes'); ok(await has(A, '#s-memoria .line', 'El coche está en la planta 3'), 'what it is told is in the settings');
+  await A.fill('#fact-new', 'Soy vegetariana'); await A.press('#fact-new', 'Enter'); ok(await has(A, '#s-memoria .line', 'Soy vegetariana'), '...where more can be added'); await A.click('#s-memoria .line:has-text("coche") [data-act=del]'); ok(await gone(A, '#s-memoria .line', 'coche'), '...or taken off');
+  await A.click('#s-casa summary'); await A.fill('#house-url', 'http://127.0.0.1:48300'); await A.fill('#house-token', 'llave'); await A.click('#s-casa .main'); ok(await has(A, '#s-casa .row', 'Mi piso'), 'the house is connected'); await go(A, 'hoy'); await A.fill('#ask0', 'enciende la luz del salón'); await A.press('#ask0', 'Enter'); ok(await has(A, '#speech .words', 'Luz encendida'), '...and obeys');
   // Search
   await A.keyboard.press('Control+k'); await A.fill('#finder', 'garbanzos'); ok(await has(A, '#finds .line', 'Receta de Lola'), 'Ctrl+K finds things'); await A.locator('#finds .line', { hasText: 'Receta de Lola' }).click(); ok(await has(A, '#sheet h2', 'Nota'), '...and opens them'); await A.keyboard.press('Escape');
   // Two devices
@@ -70,5 +91,5 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
     if (shots) await p.screenshot({ path: path.join(shots, `${n}-${v}.png`) });
   }
   ok(problems.length === 0, 'no errors in the pages ' + problems.join(' | '));
-  await b.close(); kids.forEach(k => k.kill()); fs.rmSync(dir, { recursive: true, force: true }); console.log(failed ? failed + ' failed' : 'all right'); process.exit(failed ? 1 : 0);
+  await b.close(); map.close(); kids.forEach(k => k.kill()); fs.rmSync(dir, { recursive: true, force: true }); console.log(failed ? failed + ' failed' : 'all right'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.message); kids.forEach(k => k.kill()); process.exit(1); });

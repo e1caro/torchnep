@@ -1,8 +1,12 @@
 package browser
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -90,7 +94,7 @@ func until(t *testing.T, n *core.Node, id string, limit time.Duration, states ..
 		d := n.S.Get("props", id)
 		if s := fmt.Sprint(d["steps"], d.Str("detail")); s != last && testing.Verbose() {
 			last = s
-			t.Log(d.Str("state"), d["steps"], d.Str("site"), d.Str("detail"))
+			t.Log(d.Str("state"), d["steps"], d.Str("site"), "<"+d.Str("act")+">", d.Str("detail"))
 		}
 		for _, s := range states {
 			if d.Str("state") == s {
@@ -228,4 +232,41 @@ func TestRealModel(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A small model makes up addresses, repeats itself and says "abrir" for a link it has in front of it. None of that may
+// leave the errand going round in circles.
+func TestClumsyModel(t *testing.T) {
+	web := newSites()
+	defer web.Close()
+	good := fake.Model(func(string) {})
+	var did []string
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		all := string(raw)
+		if r.URL.Path != "/api/chat" || !strings.Contains(all, "Título: Resultados de") {
+			good.ServeHTTP(w, r)
+			return
+		}
+		act, n, text := "abrir", 2, "Casa Lola"
+		switch at := strings.Index(all, `"enum"`); {
+		case at < 0:
+		case strings.Contains(all[at:], `"abrir"`):
+			n, text = 0, "https://www.casalola.invalid/"
+		case strings.Contains(all[at:], `"buscar_en_internet"`):
+			act, n, text = "buscar_en_internet", 0, "Casa Lola"
+		}
+		did = append(did, act)
+		in, _ := json.Marshal(map[string]any{"veo": "veo la lista", "accion": act, "n": n, "texto": text})
+		_ = json.NewEncoder(w).Encode(map[string]any{"message": map[string]any{"role": "assistant", "content": string(in)}, "done": true})
+	}))
+	defer s.Close()
+	n := node(t, web, s.URL)
+	id := start(t, n, "reserva mesa para 4 en Casa Lola dentro de 3 días a las 21:30")
+	until(t, n, id, 90*time.Second, "pregunta") // it got into the restaurant
+	if len(did) > 7 {
+		t.Errorf("it took %d steps to go in: %q", len(did), did)
+	}
+	t.Log(did)
 }

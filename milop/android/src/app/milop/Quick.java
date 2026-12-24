@@ -55,6 +55,7 @@ public final class Quick extends Activity {
         super.onCreate(b);
         look = Look.of(this);
         voice = new Voice(this, (state, v) -> swell(v));
+        Core.ask(this, "warm", null, null);
         getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         getWindow().setGravity(Gravity.BOTTOM);
 
