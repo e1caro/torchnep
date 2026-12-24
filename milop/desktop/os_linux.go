@@ -6,8 +6,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	_ "embed"
 
@@ -141,22 +143,34 @@ func try(done string, cmds ...string) (string, error) {
 	return "", errors.New("este ordenador no me deja hacerlo")
 }
 
-func osControl(action string) (string, error) {
+func osControl(action string, args core.Doc) (string, error) {
+	mins := strconv.Itoa(max(1, int(args.Num("in")+59)/60))
+	soon := " en un minuto"
+	if mins != "1" {
+		soon = " en " + mins + " minutos"
+	}
 	switch action {
 	case "lock":
 		return try("Bloqueado", "loginctl lock-session", "xdg-screensaver lock")
 	case "sleep":
 		return try("Suspendido", "systemctl suspend")
 	case "shutdown":
-		return try("Se apagará en un minuto", "shutdown -h +1")
+		return try("Se apagará"+soon, "shutdown -h +"+mins)
 	case "restart":
-		return try("Se reiniciará en un minuto", "shutdown -r +1")
+		return try("Se reiniciará"+soon, "shutdown -r +"+mins)
 	case "abort":
 		return try("Cancelado", "shutdown -c")
 	case "volup":
 		return try("Volumen subido", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 6%+", "pactl set-sink-volume @DEFAULT_SINK@ +6%")
 	case "voldown":
 		return try("Volumen bajado", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 6%-", "pactl set-sink-volume @DEFAULT_SINK@ -6%")
+	case "volume":
+		v := strconv.Itoa(min(100, max(0, int(args.Num("level"))))) + "%"
+		return try("Volumen al "+strings.TrimSuffix(v, "%")+" %", "wpctl set-volume @DEFAULT_AUDIO_SINK@ "+v, "pactl set-sink-volume @DEFAULT_SINK@ "+v)
+	case "shot":
+		home, _ := os.UserHomeDir()
+		f := filepath.Join(home, "captura-"+time.Now().Format("2006-01-02-150405")+".png")
+		return try("Captura guardada en "+f, "gnome-screenshot -f "+f, "spectacle -b -n -o "+f, "grim "+f, "scrot "+f)
 	case "mute":
 		return try("Hecho", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "pactl set-sink-mute @DEFAULT_SINK@ toggle")
 	case "play":

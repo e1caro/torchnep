@@ -94,6 +94,9 @@ type Node struct {
 	asked   string             // what was last proposed aloud and waits for a yes
 	found   map[string]foundHost
 
+	undoMu sync.Mutex
+	undone *undo // how to take back the last thing done
+
 	kick    chan struct{}
 	events  *hub
 	brain   *brain

@@ -66,12 +66,14 @@ final class Deeds {
                 return key(c, KeyEvent.KEYCODE_MEDIA_NEXT);
             case "prev":
                 return key(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+            case "volume":
             case "volup":
             case "voldown":
             case "mute": {
                 AudioManager am = c.getSystemService(AudioManager.class);
                 int top = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = am.getStreamVolume(AudioManager.STREAM_MUSIC), step = Math.max(1, top / 7);
-                v = action.equals("mute") ? 0 : Math.max(0, Math.min(top, v + (action.equals("volup") ? step : -step)));
+                if (action.equals("volume")) v = Math.round(top * Math.max(0, Math.min(100, a.optInt("level"))) / 100f);
+                else v = action.equals("mute") ? 0 : Math.max(0, Math.min(top, v + (action.equals("volup") ? step : -step)));
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, v, AudioManager.FLAG_SHOW_UI);
                 return "Volumen al " + 100 * v / top + " %.";
             }

@@ -28,6 +28,26 @@ var trades = map[string]string{
 	"heladeria": "amenity=ice_cream", "pizzeria": "amenity=restaurant", "hamburgueseria": "amenity=fast_food", "museo": "tourism=museum", "piscina": "leisure=sports_centre", "fuente": "amenity=drinking_water", "bano publico": "amenity=toilets", "aseo": "amenity=toilets",
 	"taxi": "amenity=taxi", "parada de taxi": "amenity=taxi", "centro comercial": "shop=mall", "tienda de animales": "shop=pet", "tienda de informatica": "shop=computer", "bazar": "shop=variety_store", "playa": "natural=beach", "ayuntamiento": "amenity=townhall", "iglesia": "amenity=place_of_worship"}
 
+// cuisines are the kinds of restaurant, as the map calls them.
+var cuisines = map[string]string{"italiano": "italian", "chino": "chinese", "japones": "japanese", "mexicano": "mexican", "indio": "indian", "turco": "turkish", "asiatico": "asian", "tailandes": "thai", "griego": "greek", "arabe": "arab", "marroqui": "moroccan",
+	"peruano": "peruvian", "argentino": "argentinian", "coreano": "korean", "vietnamita": "vietnamese", "frances": "french", "americano": "american", "vegetariano": "vegetarian", "vegano": "vegan", "espanol": "spanish", "de sushi": "sushi", "de tapas": "tapas", "de pescado": "fish", "de marisco": "seafood", "de carne": "steak"}
+
+// trade is what a kind of place is called on the map, and for a restaurant, what they cook.
+func trade(what string) (kind, food string) {
+	w := one(what)
+	if kind = trades[w]; kind != "" {
+		return kind, ""
+	}
+	if a, b, ok := strings.Cut(w, " "); ok && trades[a] == "amenity=restaurant" {
+		for k, food := range cuisines {
+			if one(k) == b {
+				return trades[a], food
+			}
+		}
+	}
+	return "", ""
+}
+
 type osm struct {
 	Name, Type  string
 	Lat, Lon    string
@@ -46,7 +66,7 @@ func (n *Node) Sites(ctx context.Context, what, near, device string) ([]Doc, err
 	if err != nil {
 		return nil, err
 	}
-	kind := trades[one(what)]
+	kind, food := trade(what)
 	q := url.Values{"format": {"jsonv2"}, "extratags": {"1"}, "addressdetails": {"1"}, "accept-language": {"es"}, "limit": {"12"}, "q": {what}}
 	tries := []float64{0}
 	if kind != "" {
@@ -75,6 +95,9 @@ func (n *Node) Sites(ctx context.Context, what, near, device string) ([]Doc, err
 			return nil, err
 		}
 		for _, x := range l {
+			if food != "" && !strings.Contains(x.Extra["cuisine"]+x.Extra["diet:"+food], food) && x.Extra["diet:"+food] != "yes" {
+				continue
+			}
 			if d := n.site(x, c, ok, kind != ""); d != nil {
 				found = append(found, d)
 			}

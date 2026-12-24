@@ -17,18 +17,19 @@ function inPage(themes, back, drops) {
     const at = gl.getAttribLocation(p, 'p'), u = n => gl.getUniformLocation(p, n); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); gl.viewport(0, 0, w, h); gl.uniform2f(u('r'), w, h); set(gl, u); gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
   }
   const small = (c, w, h) => { while (c.width > 2 * w) { const d = canvas(c.width >> 1, c.height >> 1), g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, d.width, d.height); c = d; } const d = canvas(w, h), g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); return d; };
-  const ball = (look, size, t, kind = 'near', glow = 0, v = 0) => { const s = T[look]; return small(run(drops[kind], 1024, 1024, (gl, u) => { gl.uniform3fv(u('k'), s.drop.flatMap(rgb)); gl.uniform3fv(u('g'), rgb(s.glow)); gl.uniform3fv(u('m'), s.stuff); gl.uniform1f(u('q'), glow); gl.uniform1f(u('t'), t); gl.uniform1f(u('f'), 0); gl.uniform1f(u('v'), v); gl.uniform1f(u('a'), 0); }), size, size); };
+  const ball = (look, size, t, glow = 0, v = 0) => { const s = T[look]; return small(run(drops, 1024, 1024, (gl, u) => { gl.uniform3fv(u('k'), s.drop.flatMap(rgb)); gl.uniform3fv(u('g'), rgb(s.glow)); gl.uniform3fv(u('m'), s.stuff); gl.uniform1f(u('q'), glow); gl.uniform1f(u('t'), t); gl.uniform1f(u('f'), 0); gl.uniform1f(u('v'), v); gl.uniform1f(u('a'), 0); }), size, size); };
   const scene = (look, w, h, t = 3.1) => { const s = T[look]; return run(back, w, h, (gl, u) => { gl.uniform3fv(u('k'), s.back.flatMap(rgb)); gl.uniform1f(u('w'), s.scene); gl.uniform1f(u('t'), t); gl.uniform2f(u('c'), .5, .3); }); };
-  // A drop on its water, with the corners of an icon
-  function icon(size, zoom) {
-    const c = canvas(size, size), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.beginPath(); g.roundRect(0, 0, size, size, size * .23); g.clip();
-    const b = g.createRadialGradient(size * .36, size * .2, 0, size * .5, size * .5, size * .8); b.addColorStop(0, '#1b7185'); b.addColorStop(.55, '#0c3f5c'); b.addColorStop(1, '#062236'); g.fillStyle = b; g.fillRect(0, 0, size, size);
-    const d = size * zoom; g.drawImage(ball('laguna', Math.round(d), 22.1, 'wide', .8), (size - d) / 2, (size - d) / 2); return c;
+  // The drop alone, at a moment when it is round, from edge to edge of what the icon lets it have.
+  const full = ball('laguna', 1024, 31.5), box = (() => { const d = full.getContext('2d').getImageData(0, 0, 1024, 1024).data; let a = 1024, b = 0, c = 1024, e = 0; for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) if (d[(y * 1024 + x) * 4 + 3] > 60) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); e = Math.max(e, y); } return [a, c, b - a + 1, e - c + 1]; })();
+  function alone(size, wide = size, c = canvas(size, size)) {
+    let from = canvas(box[2], box[3]); from.getContext('2d').drawImage(full, -box[0], -box[1]);
+    const k = wide / Math.max(box[2], box[3]), w = box[2] * k, h = box[3] * k, g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(small(from, Math.round(w), Math.round(h)), (size - w) / 2, (size - h) / 2, w, h); return c;
   }
   const out = {}, png = c => c.toDataURL('image/png'), T0 = { laguna: 22.1, aurora: 1.7, mercurio: 11.9, nube: 22.1, brasa: 28.9, tinta: 20.4 };
-  out['ui/icon.png'] = png(icon(128, 1.18)); out['desktop/winres/icon.png'] = png(icon(256, 1.18));
-  for (const s of [16, 20, 24, 32, 48, 64]) out['ico/' + s] = png(ball('laguna', s, 22.1, 'near'));
-  out['android/res/drawable-nodpi/ic_front.png'] = png((() => { const c = canvas(432, 432); c.getContext('2d').drawImage(ball('laguna', 400, 22.1, 'wide', .8), 16, 16); return c; })());
+  out['ui/icon.png'] = png(alone(128)); out['desktop/winres/icon.png'] = png(alone(256));
+  for (const s of [16, 20, 24, 32, 48, 64]) out['ico/' + s] = png(alone(s));
+  // Each phone cuts the icons to a shape of its own: the drop fills it, and what is left in the corners is more of the drop.
+  out['android/res/drawable-nodpi/ic_front.png'] = png(alone(432, 340, alone(432, 640)));
   for (const look of Object.keys(T)) {
     out[`android/res/drawable-nodpi/drop_${look}.png`] = png(ball(look, 192, T0[look]));
     out[`android/res/drawable-nodpi/scene_${look}.webp`] = (T[look].fine ? scene(look, 900, 1000) : small(scene(look, 900, 1000), 450, 500)).toDataURL('image/webp', .86);
@@ -38,7 +39,7 @@ function inPage(themes, back, drops) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage();
-  const out = await p.evaluate(`(${inPage})(${JSON.stringify(themes)},${JSON.stringify(back)},${JSON.stringify({ near: drop(2.3), wide: drop(3.6) })})`); await b.close();
+  const out = await p.evaluate(`(${inPage})(${JSON.stringify(themes)},${JSON.stringify(back)},${JSON.stringify(drop(2.3))})`); await b.close();
   const ico = Object.keys(out).filter(k => k.startsWith('ico/')).map(k => ({ s: +k.slice(4), d: Buffer.from(out[k].split(',')[1], 'base64') }));
   const head = Buffer.alloc(6 + 16 * ico.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(ico.length, 4); let at = head.length;
   ico.forEach((x, i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = x.s; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(x.d.length, o + 8); head.writeUInt32LE(at, o + 12); at += x.d.length; });

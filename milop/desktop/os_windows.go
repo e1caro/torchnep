@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -270,7 +271,7 @@ func openApp(id string) error {
 	return nil
 }
 
-func osControl(action string) (string, error) {
+func osControl(action string, args core.Doc) (string, error) {
 	run := func(done string, name string, args ...string) (string, error) {
 		c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", name), args...)
 		quiet(c)
@@ -280,6 +281,16 @@ func osControl(action string) (string, error) {
 		return done, nil
 	}
 	const note = "Lo ha pedido Milop. Para cancelarlo, di «cancela el apagado» o usa Milop en otro dispositivo."
+	secs := "60"
+	if s := args.Num("in"); s > 60 {
+		secs = strconv.Itoa(int(s))
+	}
+	soon := func(what string) string {
+		if secs == "60" {
+			return what + " en un minuto"
+		}
+		return what + " a las " + time.Now().Add(time.Duration(args.Num("in"))*time.Second).Format("15:04")
+	}
 	switch action {
 	case "lock":
 		if r, _, _ := user32.NewProc("LockWorkStation").Call(); r == 0 {
@@ -290,9 +301,9 @@ func osControl(action string) (string, error) {
 		time.AfterFunc(1500*time.Millisecond, func() { _, _, _ = powrprof.NewProc("SetSuspendState").Call(0, 0, 0) })
 		return "Se suspende ahora", nil
 	case "shutdown":
-		return run("Se apagará en un minuto", "shutdown.exe", "/s", "/t", "60", "/c", note)
+		return run(soon("Se apagará"), "shutdown.exe", "/s", "/t", secs, "/c", note)
 	case "restart":
-		return run("Se reiniciará en un minuto", "shutdown.exe", "/r", "/t", "60", "/c", note)
+		return run(soon("Se reiniciará"), "shutdown.exe", "/r", "/t", secs, "/c", note)
 	case "abort":
 		return run("Cancelado", "shutdown.exe", "/a")
 	case "volup", "voldown":
@@ -307,6 +318,21 @@ func osControl(action string) (string, error) {
 			return "Volumen bajado", nil
 		}
 		return "Volumen subido", nil
+	case "volume": // down to nothing and up again: there is no key for a level
+		level := min(100, max(0, int(args.Num("level"))))
+		for range 50 {
+			key(0xAE)
+		}
+		for range (level + 1) / 2 {
+			key(0xAF)
+		}
+		return "Volumen al " + strconv.Itoa((level+1)/2*2) + " %", nil
+	case "shot": // Windows key and Print Screen
+		k := user32.NewProc("keybd_event")
+		for _, x := range [][2]uintptr{{0x5B, 1}, {0x2C, 1}, {0x2C, 3}, {0x5B, 3}} { // 1: an extended key, 2: it is let go
+			_, _, _ = k.Call(x[0], 0, x[1], 0)
+		}
+		return "Captura guardada en Imágenes, en la carpeta de capturas de pantalla", nil
 	case "mute":
 		key(0xAD)
 		return "Hecho", nil

@@ -221,7 +221,7 @@ func parseWhen(text string, now time.Time) (When, string, bool) {
 	}
 
 	// In a while.
-	hour, min, clock := 0, 0, false
+	hour, min, clock, exact := 0, 0, false, false // exact: it was said whether in the morning or at night
 	if m := find(reIn); m != nil {
 		n := number(m[1])
 		unit := m[2]
@@ -265,6 +265,7 @@ func parseWhen(text string, now time.Time) (When, string, bool) {
 			}
 		} else if m := find(reAt); m != nil {
 			hour, min, clock = toClock(m[1], m[2], m[3], m[4], m[5], m[6], m[7])
+			exact = m[5]+m[6]+m[7] != ""
 		} else if m := find(reClock); m != nil {
 			hour, _ = strconv.Atoi(m[1])
 			min, _ = strconv.Atoi(m[2])
@@ -375,8 +376,12 @@ func parseWhen(text string, now time.Time) (When, string, bool) {
 		// An hour already gone, with no day named, is later today or tomorrow.
 		if !w.Said {
 			t := time.Date(date.Year(), date.Month(), date.Day(), hour, min, 0, 0, now.Location())
-			if !t.After(now) && w.Repeat == "" {
-				if hour < 12 && now.Before(t.Add(12*time.Hour)) && part == "" && hour >= 8 && hour < 12 && now.Hour() >= 12 {
+			if !t.After(now) && w.Repeat != "" { // today's has gone by
+				if next, err := time.ParseInLocation(dayFmt, nextDate(date.Format(dayFmt), w.Repeat, now.Location()), now.Location()); err == nil {
+					date = next
+				}
+			} else if !t.After(now) {
+				if hour < 12 && now.Before(t.Add(12*time.Hour)) && part == "" && !exact && hour >= 8 && hour < 12 && now.Hour() >= 12 {
 					hour += 12
 				} else {
 					date = date.AddDate(0, 0, 1)

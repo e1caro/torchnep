@@ -50,6 +50,7 @@ var reShelf = regexp.MustCompile(`^(?:compra|comprame|encarga|encargame|pideme|c
 const add = `(?:anade|anademe|agrega|pon|ponme|apunta|apuntame|anota|anotame|mete|incluye|suma)`
 
 func init() {
+	firstDaily()
 	houseRules()
 	factRules()
 	// Shopping.
@@ -110,7 +111,7 @@ func init() {
 	})
 
 	// Alarms.
-	on(please+`(?:pon|pone|ponme|crea|programa|activa|quiero) (?:una |un |la |el |otra )?(?:alarma|despertador)( .+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.alarmRule(m[1], "") })
+	on(please+`(?:(?:pon|pone|ponme|crea|programa|activa|quiero) (?:una |un |la |el |otra )?)?(?:alarma|despertador)( .+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.alarmRule(m[1], "") })
 	on(please+`(?:despiertame|levantame|despiertes|levantes) (.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.alarmRule(m[1], "") })
 	on(`(?:que |mis |las |ver (?:mis |las )?|dime (?:mis |las )?)?alarmas(?: tengo| hay)?(?: puestas)?`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("hoy", "%s", n.sayAlarms())
@@ -164,7 +165,6 @@ func init() {
 	on(`(?:ya )?he (?:hecho|terminado|acabado|completado)(?: ya)?(?: la tarea)?(?: de)? (.+)`, doneRule)
 
 	// Agenda.
-	on(please+add+`(?: en (?:el calendario|la agenda|mi agenda|mi calendario)[ ,:]*(?:que )?)(.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.eventRule(m[1]) })
 	on(please+`(?:crea|crear|crees|agenda|agendame|programa|`+add+`) (?:una |un |el |la )?((?:cita|reunion|evento|quedada|comida|cena|clase|partido|viaje|cumpleanos|visita)\b.*)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.eventRule(m[1]) })
 	on(please+add+` (.+?) (?:a|en) (?:el calendario|la agenda|mi agenda|mi calendario)(.*)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 		return n.eventRule(m[1] + " " + m[2])
@@ -181,8 +181,12 @@ func init() {
 	})
 
 	// Messages and mail.
-	on(please+`(?:responde|respondele|contesta|contestale|escribe|escribele|manda|mandale|envia|enviale|dile)(?: (?:un |una )?(?:mensaje|whatsapp|wasap|telegram|sms))?(?: (?:por|en) (whatsapp|telegram|sms|instagram|signal))? a ([a-z0-9? ]+?)(?: (?:por|en) (whatsapp|telegram|sms|instagram|signal))?(?: que | diciendo(?:le)?(?: que)? |: ?|, )(.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
-		return n.writeTo(plain(m[1]+m[3]), m[2], m[4])
+	on(please+`(?:responde|respondele|contesta|contestale|escribe|escribele|manda|mandale|envia|enviale|dile)(?: (?:un |una )?(mensaje|whatsapp|wasap|telegram|sms))?(?: (?:por|en) (whatsapp|telegram|sms|instagram|signal))? a ([a-z0-9? ]+?)(?: (?:por|en) (whatsapp|telegram|sms|instagram|signal))?(?: que | diciendo(?:le)?(?: que)? |: ?|, )(.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
+		app := plain(m[2] + m[4])
+		if k := plain(m[1]); app == "" && k != "mensaje" {
+			app = strings.Replace(k, "wasap", "whatsapp", 1)
+		}
+		return n.writeTo(app, m[3], m[5])
 	})
 	on(please+`(?:(?:que|tengo|hay|lee|leeme|dime|ver|mira|revisa|ensename) )?(?:algun |los |mis |el |nuevos? )*(?:correos?|e-?mails?|bandeja de entrada)(?: nuevos?| sin leer| tengo| hay)*(?: de (.+))?`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 		return say("bandeja", "%s", n.sayMail(m[1]))
@@ -244,10 +248,10 @@ func init() {
 	})
 
 	// Music.
-	on(please+`(?:(pausa|para|deten|quita|reanuda|continua|sigue con|vuelve a poner) (?:la )?(?:musica|cancion|reproduccion|video)|(?:pon |pasa a |salta a |ponme |pasa )?(?:la )?(siguiente|anterior|proxima) cancion|(?:pon |ponme |pasa a )?(?:la )?cancion (siguiente|anterior)|(salta|pasa)(?: de)? (?:esta )?cancion)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+	on(please+`(?:(pausa|para|deten|quita|reanuda|continua|sigue con|vuelve a poner) (?:la )?(?:musica|cancion|reproduccion|video)|(?:pon |pasa a |salta a |ponme |pasa )?(?:la )?(siguiente|anterior|proxima) cancion|(?:pon |ponme |pasa a )?(?:la )?cancion (siguiente|anterior)|(salta|pasa|cambia)(?: de)? (?:esta |la )?cancion)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
 		act := "play"
 		switch w := plain(m[1] + m[2] + m[3] + m[4]); w {
-		case "siguiente", "proxima", "salta", "pasa":
+		case "siguiente", "proxima", "salta", "pasa", "cambia":
 			act = "next"
 		case "anterior":
 			act = "prev"
@@ -271,7 +275,7 @@ func init() {
 		return n.goRule(ctx, m[1], in)
 	})
 	on(please+`(?:(?:donde (?:hay|queda|tengo|encuentro|esta)|busca|buscame|encuentra|encuentrame|dime|hay) )?(?:algun |alguna |un |una |el |la |los |las )?([a-z?]+(?: de [a-z]+| [a-z]+)??)( mas cercan[oa]s?| cercan[oa]s?| cerca(?: de (?:mi|aqui|casa))?| por aqui(?: cerca)?| en mi (?:zona|barrio))?( (?:que este |que esten |de )?(?:abiert[oa]s?|guardia)(?: ahora)?)?( mas cercan[oa]s?| cerca(?: de (?:mi|aqui|casa))?| por aqui(?: cerca)?)?(?: en ([a-z? ]+))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
-		if trades[one(m[1])] == "" || m[2]+m[3]+m[4]+m[5] == "" && !reWhere2.MatchString(plain(in.Text)) {
+		if kind, _ := trade(m[1]); kind == "" || m[2]+m[3]+m[4]+m[5] == "" && !reWhere2.MatchString(plain(in.Text)) {
 			return nil, nil
 		}
 		l, err := n.Sites(ctx, m[1], m[5], in.Device)
@@ -382,6 +386,9 @@ func init() {
 
 	// Programs and apps.
 	on(please+`(?:abre|abreme|inicia|lanza|ejecuta|arranca) (?:la (?:app|aplicacion|pagina)(?: de)? |el programa |la web(?: de)? )?(.+?)(?: en (?:el |mi )?(movil|telefono|pc|ordenador|portatil|sobremesa))?`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		if reThings.MatchString(plain(m[1])) && !n.hasHouse() {
+			return noHouse()
+		}
 		return n.appRule(ctx, m[1], m[2], in)
 	})
 
@@ -448,6 +455,7 @@ func init() {
 	on(`(?:ayuda|que (?:puedes|sabes) hacer|como funcionas|help)`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("", "%s", helpText)
 	})
+	lastDaily()
 }
 
 var (
@@ -571,7 +579,9 @@ const helpText = `Puedes pedirme, por ejemplo:
 - «Noticias» o «Busca en internet cómo quitar una mancha de vino»
 - «Recuerda que el coche está en la planta 3» y luego «¿Dónde está el coche?»
 - «Enciende la luz del salón», si conectas Home Assistant en Ajustes
-- «Suspende el PC» o «¿Cómo va el PC?»
+- «Suspende el PC», «Pon el volumen al 30» o «Haz una captura de pantalla»
+- «Cambia el dentista al miércoles a las 6» o «¿Cuánto falta para Navidad?»
+- «Deshaz», si he apuntado algo que no era
 Con la IA descargada puedes preguntarme además lo que quieras, con tus palabras, y darme fotos y documentos para que los lea.`
 
 func buyRule(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
@@ -589,6 +599,8 @@ func (n *Node) taskRule(text string) (*reply, error) {
 	w, left, ok := parseWhen(text, n.clock())
 	if !ok {
 		left = trimTitle(text)
+	} else if left == "" && w.Time != "" {
+		left = "Aviso"
 	}
 	d, err := n.AddTask(left, w)
 	if err != nil {
@@ -725,20 +737,29 @@ func (n *Node) buyNow(what, shop string) (*reply, error) {
 // writeTo prepares a message to someone, answering their conversation when there is one.
 func (n *Node) writeTo(app, who, text string) (*reply, error) {
 	who = strings.TrimSpace(who)
-	chat, key := capital(who), ""
-	if app == "" {
-		app = "whatsapp"
-	}
+	key, by := "", app
 	if len(n.recentMsgs(false, "", who, false, 1)) == 0 {
 		who = n.closest(who)
-		chat = capital(who)
 	}
-	for _, d := range n.recentMsgs(false, "", who, false, 40) {
-		if app != "" && d.Str("app") != app && len(n.recentMsgs(false, app, who, false, 1)) > 0 {
+	chat := capital(who)
+	for _, d := range n.recentMsgs(false, "", who, false, 400) {
+		if d.Bool("group") && !mentions(plain(d.Str("chat")), plain(who)) { // written by them, but in front of others
+			if chat == capital(who) && !d.Bool("out") {
+				chat = d.Str("from")
+			}
+			continue
+		}
+		if by != "" && d.Str("app") != by { // not the app asked for, but the name is the same
+			if chat == capital(who) {
+				chat = d.Str("chat")
+			}
 			continue
 		}
 		chat, app, key = d.Str("chat"), d.Str("app"), d.Str("key")
 		break
+	}
+	if app == "" {
+		app = "whatsapp"
 	}
 	p, err := n.propose("message", "Mensaje a "+chat+" por "+appName(app), capital(text), Doc{"app": app, "chat": chat, "key": key, "text": capital(text)})
 	if err != nil {

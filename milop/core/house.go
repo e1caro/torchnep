@@ -133,7 +133,7 @@ func (n *Node) house(ctx context.Context, text string, forward bool) (said strin
 	return said, true, nil
 }
 
-const things = `(?:luz|luces|lamparas?|bombillas?|foco|focos|calefaccion|termostato|aire(?: acondicionado)?|persianas?|estores?|cortinas?|toldos?|enchufes?|ventilador(?:es)?|tele|television|televisor|cafetera|robot|aspirador|aspiradora|escena|riego|radiador(?:es)?|caldera|estufa|deshumidificador|humidificador|puertas?|garaje|portal|verja|cerradura|alarma de casa)`
+const things = `(?:luz|luces|lamparas?|bombillas?|foco|focos|calefaccion|termostato|aire(?: acondicionado)?|persianas?|estores?|cortinas?|toldos?|enchufes?|ventilador(?:es)?|tele|television|televisor|cafetera|robot|aspirador|aspiradora|ventanas?|escena|riego|radiador(?:es)?|caldera|estufa|deshumidificador|humidificador|puertas?|garaje|portal|verja|cerradura|alarma de casa)`
 
 var (
 	reThings = regexp.MustCompile(`\b` + things + `\b`)

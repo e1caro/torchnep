@@ -23,7 +23,7 @@ func TestParseWhen(t *testing.T) {
 		{"reunión el 7 de enero de 10 a 11:30", "2027-01-07", "10:00", "11:30", "", "reunión"},
 		{"en 20 minutos sacar la pizza", "2026-12-24", "10:35", "", "", "sacar la pizza"},
 		{"dentro de una hora y media llamar a mamá", "2026-12-24", "11:45", "", "", "llamar a mamá"},
-		{"tomar la pastilla todos los días a las 8", "2026-12-24", "08:00", "", "dia", "tomar la pastilla"},
+		{"tomar la pastilla todos los días a las 8", "2026-12-25", "08:00", "", "dia", "tomar la pastilla"},
 		{"sacar la basura cada martes a las 10 de la noche", "2026-12-29", "22:00", "", "semana", "sacar la basura"},
 		{"ir al médico a las 5", "2026-12-24", "17:00", "", "", "ir al médico"},
 		{"ir al médico a las cinco menos cuarto de la tarde", "2026-12-24", "16:45", "", "", "ir al médico"},

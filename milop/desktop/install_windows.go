@@ -85,6 +85,8 @@ func install() bool {
 	if err := register(to, len(mine)); err != nil {
 		log.Println("install:", err)
 	}
+	// Windows keeps the icons it has drawn: this makes it draw them again.
+	_, _, _ = windows.NewLazySystemDLL("shell32.dll").NewProc("SHChangeNotify").Call(0x08000000, 0, 0, 0)
 	c := exec.Command(to)
 	c.Dir = filepath.Dir(to)
 	if err := c.Start(); err != nil {

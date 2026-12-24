@@ -312,7 +312,7 @@ func (b *brain) ask(ctx context.Context, in askIn, forward bool) (*reply, error)
 			b.mu.Unlock()
 		}
 	}
-	r, err := b.think(ctx, in, forward)
+	r, err := n.watching(func() (*reply, error) { return b.think(ctx, in, forward) })
 	if err != nil {
 		r = &reply{Text: "No he podido: " + err.Error() + ".", By: "milop"}
 	}
@@ -364,7 +364,7 @@ func (b *brain) think(ctx context.Context, in askIn, forward bool) (*reply, erro
 		return n.severally(ctx, parts, in), nil
 	}
 	// Alone: whatever has a date in it is most likely a plan, unless it is a question.
-	if w, left, ok := parseWhen(in.Text, n.clock()); ok && w.Said && left != "" && !strings.ContainsAny(in.Text, "?¿") && !reAsk.MatchString(plain(in.Text)) {
+	if w, left, ok := parseWhen(in.Text, n.clock()); ok && w.Said && left != "" && !strings.ContainsAny(in.Text, "?¿") && !reAsk.MatchString(plain(in.Text)) && !reAbout.MatchString(plain(in.Text)) {
 		if w.Time != "" {
 			return n.eventRule(in.Text)
 		}
@@ -383,7 +383,7 @@ func (b *brain) think(ctx context.Context, in askIn, forward bool) (*reply, erro
 }
 
 var reBusca = regexp.MustCompile(`(?i)^(?:oye |milop[ ,]*)*(?:b[uú]sca(?:me)?|dime|sabes|cu[eé]ntame) `)
-var reAsk = regexp.MustCompile(`^(?:oye |milop |y )*(?:que|quien|cuanto|cuanta|cuantos|cuantas|cual|cuales|como|donde|cuando|por que|dime|explica|cuentame|escribe|traduce|resume|busca)\b`)
+var reAsk = regexp.MustCompile(`^(?:oye |milop |y )*(?:(?:a|de|en|con|para|desde|hasta) )?(?:que|quien|cuanto|cuanta|cuantos|cuantas|cual|cuales|como|donde|cuando|por que|dime|explica|cuentame|escribe|traduce|resume|busca)\b`)
 
 // withFiles answers about what comes with the question, where there is a model that can: here, or in another device.
 func (b *brain) withFiles(ctx context.Context, in askIn, forward bool) (*reply, error) {
@@ -695,7 +695,7 @@ var topics = func() map[string]*regexp.Regexp {
 	)
 	out := map[string]*regexp.Regexp{}
 	for name, words := range map[string]string{
-		"ver_agenda": diary, "crear_cita": diary + `|apunt\w*|pon(?:me)?`, "borrar_cita": `(?:borr|quit|cancel|anul|elimin)\w*`,
+		"ver_agenda": diary, "crear_cita": diary + `|apunt\w*|pon(?:me)?`, "borrar_cita": `(?:borr|quit|cancel|anul|elimin)\w*`, "cambiar_cita": `(?:cambi|muev|mover|pas|retras|adelant|aplaz|pospon|reprogram)\w*`,
 		"ver_tareas": todo, "crear_tarea": todo, "completar_tarea": `hech[oa]s?|termin\w*|complet\w*|tach\w*|marc\w*`,
 		"ver_compra": basket, "anadir_compra": basket, "encargo": errands, "comprar": `tiendas?|carrito|cesta`,
 		"crear_nota": `notas?|apunt\w*|anot\w*|guard\w*`, "buscar": mine,
@@ -1047,6 +1047,14 @@ func init() {
 		{"borrar_cita", "Prepara el borrado de una cita de la agenda.", [][3]string{{"titulo", "string", "Título de la cita, con el día si se sabe"}}, func(w *work, ctx context.Context, a Doc) string {
 			return w.proposed(w.n.dropEvent(a.text("titulo")))
 		}},
+		{"cambiar_cita", "Cambia de día o de hora una cita o un recordatorio que ya está apuntado.", [][3]string{{"titulo", "string", "Título de la cita"}, {"cuando", "string", whenArg}}, func(w *work, ctx context.Context, a Doc) string {
+			r, err := w.n.moveRule(a.text("titulo")+" "+a.text("cuando"), false)
+			if err != nil || r == nil {
+				return "Error: no encuentro esa cita, o no entiendo para cuándo."
+			}
+			w.view = r.View
+			return r.Text
+		}},
 		{"ver_tareas", "Lee las tareas pendientes.", nil, func(w *work, ctx context.Context, a Doc) string {
 			w.view = "tareas"
 			return w.n.sayTasks()
@@ -1241,7 +1249,8 @@ func init() {
 			if err != nil {
 				return "Error: " + err.Error()
 			}
-			return w.proposed(w.n.saySites(l, a.text("que"), trades[one(a.text("que"))] != ""), nil)
+			kind, _ := trade(a.text("que"))
+			return w.proposed(w.n.saySites(l, a.text("que"), kind != ""), nil)
 		}},
 		{"como_llegar", "Abre el mapa con el camino a un sitio.", [][3]string{{"destino", "string", "Dirección o nombre del sitio"}}, func(w *work, ctx context.Context, a Doc) string {
 			return w.proposed(w.n.goRule(ctx, a.text("destino"), w.in))

@@ -82,7 +82,7 @@ func factRules() {
 		return say("", "%s", n.sayFacts())
 	})
 	on(`(?:olvida|olvidate de|borra de tu memoria|ya no recuerdes) (?:lo de |lo que te dije de |lo del |que )(.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.unlearn(m[1]) })
-	on(`(?:donde (?:esta|estan|he (?:dejado|puesto|aparcado|guardado)|deje|puse|aparque|guarde|tengo)|(?:cual|cuales) (?:es|son|era|eran) mis?|como se llaman? mis?) .+`, func(n *Node, _ context.Context, _ []string, in askIn) (*reply, error) {
+	on(`(?:donde (?:esta|estan|he (?:dejado|puesto|aparcado|guardado)|deje|puse|aparque|guarde|tengo)|a que soy|que me gusta|(?:cual|cuales) (?:es|son|era|eran) mis?|como se llaman? mis?).*`, func(n *Node, _ context.Context, _ []string, in askIn) (*reply, error) {
 		if d := n.recall(in.Text); d != nil {
 			return say("", "Me dijiste: «%s».", d.Str("text"))
 		}
@@ -94,16 +94,21 @@ var reKeep = regexp.MustCompile(`^(?:(?:oye|milop)[ ,]*)*(?:ten en cuenta|memori
 
 // recall finds what was told about what is being asked, when there is little doubt.
 func (n *Node) recall(question string) Doc {
+	all := false // the words that say little too, for "¿dónde he aparcado?"
 	words := func(s string) []string {
 		var l []string
 		for _, w := range strings.FieldsFunc(plain(s), func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') }) {
-			if w = strings.TrimSuffix(w, "s"); len(w) > 2 && !hollow[w] && !hollow[w+"s"] && !strings.Contains(" los las del con una uno por ", " "+w+" ") && w != "milop" && w != "oye" && w != "lo" && w != "la" {
+			if w = strings.TrimSuffix(w, "s"); len(w) > 2 && (!hollow[w] && !hollow[w+"s"] || all && len(w) > 5) && !strings.Contains(" los las del con una uno por ", " "+w+" ") && w != "milop" && w != "oye" && w != "lo" && w != "la" {
 				l = append(l, w)
 			}
 		}
 		return l
 	}
 	asked := words(question)
+	if len(asked) == 0 {
+		all = true
+		asked = words(question)
+	}
 	if len(asked) == 0 {
 		return nil
 	}

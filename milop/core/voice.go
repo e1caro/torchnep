@@ -37,9 +37,13 @@ type Heard struct {
 	Look bool // part of the answer is to be seen or pressed in the window
 }
 
+const yes = `si|vale|claro|adelante|hazlo|hazla|envialo|enviaselo|envia|mandalo|mandaselo|manda|de acuerdo|ok|okey|okay|perfecto|correcto|exacto|eso es|asi es|esta bien|por supuesto|dale|venga|confirmo|confirmalo|confirmado|acepto|pagalo|compralo|reservalo|borralo|borrala|apagalo|llamalo|llamala`
+
 var (
-	reYes  = regexp.MustCompile(`^(?:si|vale|claro|adelante|hazlo|envialo|envia|mandalo|manda|de acuerdo|ok|okey|okay|perfecto|correcto|por supuesto|dale|venga|confirmo)\b`)
-	reNo   = regexp.MustCompile(`^(?:no|cancela|cancelalo|dejalo|olvidalo|nada|mejor no|para)\b`)
+	// The whole of it has to be a yes: "manda un mensaje a Ana" or "vale, ¿qué tengo mañana?" are something else, and
+	// what waits may be a payment. For a no it is enough that it begins like one.
+	reYes  = regexp.MustCompile(`^(?:` + yes + `)(?:[ ,.]+(?:` + yes + `|que si|por favor|gracias|milop|ya|todo|ahora|confirma|quiero|puedes|bien|muy bien|sigue|paga|compra|reserva|borra|apaga|llama|(?:el|la) (?:pago|compra|reserva|mensaje|correo|cita|encargo|pedido|tarea)))*$`)
+	reNo   = regexp.MustCompile(`^(?:no\b.*|(?:claro |mejor |que )+(?:que )?no\b.*|ni hablar|(?:cancela|cancelalo|cancelala|dejalo|olvidalo|nada|para)(?:[ ,.]+(?:eso|esto|todo|ya|mejor|gracias|no|nada|dejalo|por favor|milop|(?:el|la) (?:pago|compra|reserva|mensaje|correo|encargo|pedido)))*)$`)
 	reHush = regexp.MustCompile(`^(?:nada|callate|calla|para|silencio|dejalo|olvidalo|da igual)$`)
 )
 

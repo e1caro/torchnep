@@ -276,7 +276,7 @@ func (p *program) control(action string, args core.Doc) (string, error) {
 		}
 		return "Abriendo " + a.Name + ".", openApp(a.ID)
 	}
-	return osControl(action)
+	return osControl(action, args)
 }
 
 // deviceKey is what the data file is encrypted with. It is random and kept apart from the data, locked to this
