@@ -27,9 +27,14 @@ public class Keys extends InputMethodService {
 
     @Override
     public View onCreateInputView() { // as tall as a real one
-        View v = new View(this);
+        final int high = (int) (270 * getResources().getDisplayMetrics().density);
+        View v = new View(this) {
+            @Override
+            protected void onMeasure(int w, int h) { // left to itself it would take the whole screen
+                setMeasuredDimension(MeasureSpec.getSize(w), high);
+            }
+        };
         v.setBackgroundColor(0xffd5dbe3);
-        v.setMinimumHeight((int) (270 * getResources().getDisplayMetrics().density));
         return v;
     }
 

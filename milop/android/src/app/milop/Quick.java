@@ -346,6 +346,7 @@ public final class Quick extends Activity {
         super.onStop();
         if (Main.onScreen == this) Main.onScreen = null;
         voice.stop();
+        Core.work.execute(() -> Wake.set(App.me));
     }
 
     @Override

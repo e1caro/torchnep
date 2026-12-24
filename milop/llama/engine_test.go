@@ -99,6 +99,30 @@ func TestItRunsAndAnswers(t *testing.T) {
 	}
 }
 
+func TestItGoesWhenNobodyAsks(t *testing.T) {
+	e := ready(t, "bien")
+	if !e.Due().IsZero() {
+		t.Error("due without running")
+	}
+	if _, _, err := e.Open(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	in := func() time.Duration { return time.Until(e.Due()).Round(time.Minute) }
+	if e.Look(); e.run == nil || in() != 20*time.Minute {
+		t.Errorf("just used, to look at in %v", in())
+	}
+	e.opt.Phone = true
+	e.mu.Lock()
+	e.used = time.Now().Add(-5 * time.Minute)
+	e.mu.Unlock()
+	if in() != time.Minute {
+		t.Errorf("late, to look at in %v", in())
+	}
+	if e.Look(); !e.Due().IsZero() {
+		t.Error("it is still there")
+	}
+}
+
 func TestItCannotStart(t *testing.T) {
 	e := ready(t, "falla")
 	_, _, err := e.Open(context.Background())

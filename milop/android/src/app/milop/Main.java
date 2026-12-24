@@ -200,6 +200,7 @@ public final class Main extends Activity {
         super.onStop();
         if (onScreen == this) onScreen = null;
         if (Wake.stale && onScreen == null) System.exit(0);
+        Core.work.execute(() -> Wake.set(App.me)); // once put away its clocks stop, and the memory of the model has to go in time
     }
 
     @Override

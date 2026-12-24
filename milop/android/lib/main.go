@@ -247,9 +247,18 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 	case "widget":
 		return n.Widget(in.Str("day"), in.Str("month")), nil
 	case "next":
-		return core.Doc{"at": n.NextWake().UnixMilli()}, nil
+		at := n.NextWake()
+		if ia != nil {
+			if due := ia.Due(); !due.IsZero() && due.Before(at) {
+				at = due
+			}
+		}
+		return core.Doc{"at": at.UnixMilli()}, nil
 	case "tick":
 		n.Tick()
+		if ia != nil {
+			ia.Look()
+		}
 		return ok, nil
 	case "sync":
 		n.RefreshWeather()

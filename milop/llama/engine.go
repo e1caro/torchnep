@@ -412,24 +412,48 @@ func (e *Engine) stop() {
 	}
 }
 
-// idle stops it when nobody has asked for a while. The next question waits for it to start again: some seconds.
-func (e *Engine) idle() {
-	rest := 20 * time.Minute
+// rest is how long it stays with nobody asking. The next question waits for it to start again: some seconds.
+func (e *Engine) rest() time.Duration {
 	if e.opt.Phone {
-		rest = 4 * time.Minute
+		return 4 * time.Minute
 	}
+	return 20 * time.Minute
+}
+
+func (e *Engine) idle() {
 	for range time.Tick(20 * time.Second) {
-		e.mu.Lock()
-		if e.shut {
-			e.mu.Unlock()
+		if e.Look() {
 			return
 		}
-		if e.run != nil && time.Since(e.used) > rest && !e.busy() {
-			e.stop()
-			e.tell()
-		}
-		e.mu.Unlock()
 	}
+}
+
+// Look stops it if nobody has asked for a while, and says whether it is closed for good. A phone that has put Milop
+// away also stops its clocks, and calls this at the time that Due says.
+func (e *Engine) Look() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	// By the hour of the day (Round): the other clock stops while a phone sleeps.
+	if !e.shut && e.run != nil && time.Now().Round(0).Sub(e.used.Round(0)) > e.rest() && !e.busy() {
+		log.Println("ia: put away")
+		e.stop()
+		e.tell()
+	}
+	return e.shut
+}
+
+// Due is when to Look again; zero when it is not running.
+func (e *Engine) Due() time.Time {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.run == nil {
+		return time.Time{}
+	}
+	at := e.used.Round(0).Add(e.rest() + 2*time.Second)
+	if now := time.Now().Round(0); at.Before(now) {
+		at = now.Add(time.Minute) // it is in the middle of an answer
+	}
+	return at
 }
 
 // busy asks the engine whether it is in the middle of an answer.

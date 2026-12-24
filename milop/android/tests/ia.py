@@ -63,6 +63,7 @@ def main():
     shot('44-ia-otra')
     sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')
     ok(running(), 'it stays a while, for the next one')
+    # Milop is out of sight, and Android stops its clocks: it has to wake up to let the memory go.
     ok(until(lambda: not running(), 420, 10), 'left alone, it goes and the memory is free again')
 
 
