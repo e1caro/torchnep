@@ -1,0 +1,153 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+
+	_ "embed"
+
+	"github.com/e1caro/torchnep/faro/core"
+)
+
+const osName = "linux"
+
+//go:embed winres/icon.png
+var trayIcon []byte
+
+var lock *os.File
+
+func home() string { h, _ := os.UserHomeDir(); return h }
+
+func dataDir() string {
+	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+		return filepath.Join(d, "faro")
+	}
+	return filepath.Join(home(), ".local", "share", "faro")
+}
+
+func quiet(*exec.Cmd) {}
+
+func seal(key []byte) ([]byte, error)   { return key, nil } // the file is for this user only
+func unseal(raw []byte) ([]byte, error) { return raw, nil }
+
+func say(title, text string) {
+	fmt.Fprintln(os.Stderr, title+": "+text)
+	_ = exec.Command("notify-send", "--", title, text).Run()
+}
+
+func first() bool {
+	_ = os.MkdirAll(dataDir(), 0o700)
+	f, err := os.OpenFile(filepath.Join(dataDir(), "abierto"), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return true
+	}
+	if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
+		say("Faro", "Ya está abierto: búscalo en el icono junto al reloj.")
+		return false
+	}
+	lock = f
+	return true
+}
+
+func onAgain(func())     {}
+func onQuitAsked(func()) {}
+func hotkey(func())      {}
+
+// install leaves Faro in the menu and starting with the session, from wherever the file is.
+func install() bool {
+	exe, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	entry := func(args string) string {
+		return "[Desktop Entry]\nType=Application\nName=Faro\nComment=Tu asistente\nExec=\"" + exe + "\"" + args + "\nIcon=" + filepath.Join(dataDir(), "icon.png") + "\nTerminal=false\nCategories=Utility;\n"
+	}
+	_ = os.MkdirAll(dataDir(), 0o700)
+	_ = os.WriteFile(filepath.Join(dataDir(), "icon.png"), trayIcon, 0o600)
+	for path, text := range map[string]string{filepath.Join(home(), ".local/share/applications/faro.desktop"): entry(""), filepath.Join(home(), ".config/autostart/faro.desktop"): entry(" --oculto")} {
+		if have, err := os.ReadFile(path); err == nil && string(have) == text {
+			continue
+		}
+		if os.MkdirAll(filepath.Dir(path), 0o755) == nil {
+			_ = os.WriteFile(path, []byte(text), 0o644)
+		}
+	}
+	return false
+}
+
+func doUninstall() {
+	_ = os.Remove(filepath.Join(home(), ".local/share/applications/faro.desktop"))
+	_ = os.Remove(filepath.Join(home(), ".config/autostart/faro.desktop"))
+	fmt.Println("Faro ya no está en el menú ni arranca solo. Tus datos siguen en " + dataDir() + ": bórralos si no los quieres.")
+}
+
+func toast(n core.Notice, _ func(string)) error {
+	return exec.Command("notify-send", "-a", "Faro", "--", n.Title, n.Body).Run()
+}
+
+func openURL(u string) error {
+	if exec.Command("xdg-open", u).Start() != nil {
+		return errors.New("no encuentro ningún navegador")
+	}
+	return nil
+}
+
+func try(done string, cmds ...string) (string, error) {
+	for _, c := range cmds {
+		f := strings.Fields(c)
+		if exec.Command(f[0], f[1:]...).Run() == nil {
+			return done, nil
+		}
+	}
+	return "", errors.New("este ordenador no me deja hacerlo")
+}
+
+func osControl(action string) (string, error) {
+	switch action {
+	case "lock":
+		return try("Bloqueado", "loginctl lock-session", "xdg-screensaver lock")
+	case "sleep":
+		return try("Suspendido", "systemctl suspend")
+	case "shutdown":
+		return try("Se apagará en un minuto", "shutdown -h +1")
+	case "restart":
+		return try("Se reiniciará en un minuto", "shutdown -r +1")
+	case "abort":
+		return try("Cancelado", "shutdown -c")
+	case "volup":
+		return try("Volumen subido", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 6%+", "pactl set-sink-volume @DEFAULT_SINK@ +6%")
+	case "voldown":
+		return try("Volumen bajado", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 6%-", "pactl set-sink-volume @DEFAULT_SINK@ -6%")
+	case "mute":
+		return try("Hecho", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "pactl set-sink-mute @DEFAULT_SINK@ toggle")
+	case "play":
+		return try("Hecho", "playerctl play-pause")
+	case "ollama":
+		return "", errors.New("en Linux se instala con la orden que da su página")
+	}
+	return "", errors.New("este ordenador no puede hacerlo")
+}
+
+// ---- the window: a browser one without its bars, or a tab ----
+
+func runWindow(string, string) {}
+func windowOpen() bool         { return true }
+func closeWindow()             {}
+
+func openWindow(url, dir string) {
+	for _, b := range []string{"google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"} {
+		if path, err := exec.LookPath(b); err == nil {
+			c := exec.Command(path, "--app="+url, "--user-data-dir="+filepath.Join(dir, "ventana"), "--no-first-run", "--no-default-browser-check", "--class=Faro")
+			if c.Start() == nil {
+				go func() { _ = c.Wait() }()
+				return
+			}
+		}
+	}
+	_ = openURL(url)
+}

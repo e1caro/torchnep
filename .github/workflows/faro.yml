@@ -1,0 +1,88 @@
+name: faro
+
+# Builds Faro (faro/: a personal assistant that runs whole on each of a person's devices) and tries every part where
+# it will run:
+# - core: the tests of the core, and the interface played through in a browser with two copies connected.
+# - windows: Faro.exe installed and opened on Windows, with a picture of its window.
+# - apk + phone: the Android app, opened on an emulator with its widgets drawn.
+# The programs are attached to the run. Only a run by hand with "release" ticked publishes them.
+#
+# Signing of the APK: the repository's sideload key, as the other apps here (FITQUEST_KEYSTORE, FITQUEST_KEY_PASS).
+
+on:
+  push:
+    branches: [master, "claude/**", "ccr-**"]
+    paths: ["faro/**", ".github/workflows/faro.yml"]
+  pull_request:
+    branches: [master]
+    paths: ["faro/**", ".github/workflows/faro.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a release with the programs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: faro/go.mod
+          cache-dependency-path: faro/go.sum
+      - name: Check and test the core
+        working-directory: faro
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./core ./ui ./desktop
+          go test -race ./core
+      - name: Build the programs
+        working-directory: faro
+        env:
+          VERSION: 1.${{ github.run_number }}
+        run: ./build.sh
+      - name: Play through the interface
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.56.0 > /dev/null
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
+          mkdir -p shots
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node faro/ui/tests/ui.js "$PWD/faro/dist/faro-linux" shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faro-ordenadores
+          path: faro/dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faro-imagenes-interfaz
+          path: shots
+
+  windows:
+    needs: core
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: faro-ordenadores
+          path: dist
+      - name: Install it, open it, close it, take it away
+        shell: pwsh
+        run: faro/desktop/tests/windows.ps1 dist\Faro.exe out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faro-windows
+          path: out

@@ -1,0 +1,272 @@
+// Faro for the computers: the whole assistant in one program.
+//
+// Started normally it stays by the clock (reminders, mail, sync with the other devices, the door for Alexa) and
+// opens its window, which is a second run of this same program (--ventana): closing the window frees its memory and
+// leaves the assistant working. On Windows the first run installs it for this user, without asking for administrator
+// rights (install_windows.go).
+//
+// Nothing here needs an account or a server: the data is in the user's own folder, encrypted, and goes to the
+// person's other devices directly.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	_ "embed"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+	_ "time/tzdata"
+
+	"fyne.io/systray"
+	"github.com/atotto/clipboard"
+
+	"github.com/e1caro/torchnep/faro/core"
+	"github.com/e1caro/torchnep/faro/ui"
+)
+
+type program struct {
+	node *core.Node
+	dir  string
+	quit chan struct{}
+	look bool // whether the window may be opened (not in tests)
+}
+
+func main() {
+	var (
+		window    = flag.Bool("ventana", false, "solo la ventana (lo usa el propio programa)")
+		hidden    = flag.Bool("oculto", false, "arrancar sin abrir la ventana")
+		headless  = flag.Bool("sin-ventana", false, "no usar ventana ni icono: escribe la dirección de la interfaz")
+		uninstall = flag.Bool("desinstalar", false, "quitar Faro de este ordenador")
+		_         = flag.Bool("instalar", false, "instalar sin preguntar")
+		_         = flag.Bool("sin-preguntar", false, "quitar sin preguntar, dejando los datos")
+		portable  = flag.Bool("portable", false, "no instalar, solo usar")
+		demo      = flag.Bool("demo", false, "llenarlo con cosas inventadas (para las pruebas)")
+		dir       = flag.String("datos", "", "carpeta de los datos")
+		port      = flag.Int("puerto", 47800, "puerto de la interfaz en este ordenador")
+		lan       = flag.Int("puerto-red", 47801, "puerto para tus otros dispositivos")
+		alexa     = flag.Int("puerto-alexa", 47802, "puerto para Alexa en este ordenador (-1: ninguno)")
+	)
+	flag.Parse()
+	if *window {
+		runWindow(os.Getenv("FARO_URL"), os.Getenv("FARO_DATOS"))
+		return
+	}
+	if *uninstall {
+		doUninstall()
+		return
+	}
+	custom := *dir != ""
+	if !custom {
+		if !*portable && !*headless && install() { // the installed copy carries on
+			return
+		}
+		*dir = dataDir()
+	}
+	if err := os.MkdirAll(*dir, 0o700); err != nil {
+		fail("No puedo usar la carpeta de datos", err)
+	}
+	if !custom && !first() { // it is running already: that one shows its window
+		return
+	}
+	if !*headless {
+		keepLog(*dir)
+	}
+	key, err := deviceKey(*dir)
+	if err != nil {
+		fail("No puedo abrir la llave de tus datos", err)
+	}
+	p := &program{dir: *dir, quit: make(chan struct{}), look: !*headless}
+	host, _ := os.Hostname()
+	p.node, err = core.Open(core.Options{
+		Dir: *dir, Key: key, Name: friendly(host), Kind: "pc", OS: osName, UIPort: *port, LANPort: *lan, AlexaPort: *alexa, UI: ui.FS,
+		Platform: core.Platform{Notify: p.notify, Control: p.control, Stats: stats, MAC: mac, Quit: p.stop},
+	})
+	if err != nil {
+		fail("Faro no ha podido abrir tus datos", err)
+	}
+	if *demo && custom {
+		p.node.Demo()
+		time.AfterFunc(7*time.Second, func() {
+			p.notify(core.Notice{ID: "demo", Title: "Comida con Tomás", Body: "Hoy a las 14:00, en Casa Lola", View: "agenda"})
+		})
+	}
+	end := make(chan os.Signal, 1)
+	signal.Notify(end, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		select {
+		case <-end:
+		case <-p.quit:
+		}
+		if *headless {
+			p.node.Close()
+			os.Exit(0)
+		}
+		systray.Quit()
+	}()
+	if *headless {
+		fmt.Println(p.node.URL())
+		select {}
+	}
+	onAgain(p.show)
+	onQuitAsked(p.stop)
+	hotkey(p.show)
+	if !*hidden {
+		go p.show()
+	}
+	systray.Run(p.tray, nil)
+	closeWindow()
+	p.node.Close()
+}
+
+func (p *program) stop() {
+	select {
+	case <-p.quit:
+	default:
+		close(p.quit)
+	}
+}
+
+func (p *program) show() { openWindow(p.node.URL(), p.dir) }
+
+func (p *program) tray() {
+	systray.SetIcon(trayIcon)
+	systray.SetTooltip("Faro")
+	systray.SetOnTapped(p.show)
+	open := systray.AddMenuItem("Abrir Faro", "")
+	sum := systray.AddMenuItem("Resumen de hoy", "")
+	systray.AddSeparator()
+	quit := systray.AddMenuItem("Cerrar del todo", "Sin avisos ni Alexa hasta que lo abras otra vez")
+	go func() {
+		for {
+			select {
+			case <-open.ClickedCh:
+				p.show()
+			case <-sum.ClickedCh:
+				p.notify(core.Notice{ID: "resumen", Title: "Hoy", Body: p.node.Briefing(context.Background()), View: "hoy"})
+			case <-quit.ClickedCh:
+				p.stop()
+				return
+			case <-p.quit:
+				return
+			}
+		}
+	}()
+}
+
+func (p *program) notify(n core.Notice) {
+	if !p.look {
+		return
+	}
+	if err := toast(n, func(view string) {
+		p.show()
+		go func() { // the window may still be opening
+			for range 6 {
+				time.Sleep(700 * time.Millisecond)
+				p.node.Show(view, "")
+				if windowOpen() {
+					return
+				}
+			}
+		}()
+	}); err != nil {
+		log.Println("notification:", err)
+	}
+}
+
+func (p *program) control(action string, args core.Doc) (string, error) {
+	switch action {
+	case "open":
+		return "Abierto", openURL(args.Str("url"))
+	case "clip":
+		text := args.Str("text")
+		if err := clipboard.WriteAll(text); err != nil {
+			return "", errors.New("no he podido copiarlo")
+		}
+		t := strings.TrimSpace(text)
+		if strings.HasPrefix(t, "https://") && !strings.ContainsAny(t, " \n\t") {
+			_ = openURL(t)
+			return "Enviado y abierto", nil
+		}
+		p.notify(core.Notice{ID: "clip", Title: "Texto copiado", Body: "Ya puedes pegarlo aquí.", View: "hoy"})
+		return "Enviado: ya se puede pegar allí", nil
+	}
+	return osControl(action)
+}
+
+// deviceKey is what the data file is encrypted with. It is random and kept apart from the data, locked to this
+// user of this computer where the system can do that.
+func deviceKey(dir string) ([]byte, error) {
+	path := filepath.Join(dir, "llave")
+	if raw, err := os.ReadFile(path); err == nil {
+		return unseal(raw)
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	key := make([]byte, 32)
+	_, _ = rand.Read(key)
+	raw, err := seal(key)
+	if err != nil {
+		return nil, err
+	}
+	return key, os.WriteFile(path, raw, 0o600)
+}
+
+// keepLog leaves what goes wrong in a file, started again when it has grown.
+func keepLog(dir string) {
+	path := filepath.Join(dir, "faro.log")
+	if st, err := os.Stat(path); err == nil && st.Size() > 1<<20 {
+		_ = os.Remove(path)
+	}
+	if f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
+		log.SetOutput(f)
+	}
+}
+
+func fail(what string, err error) {
+	log.Println(what+":", err)
+	say("Faro", what+": "+err.Error()+".")
+	os.Exit(1)
+}
+
+// friendly turns DESKTOP-4F2K into something one would say.
+func friendly(host string) string {
+	low := strings.ToLower(host)
+	switch {
+	case host == "" || strings.HasPrefix(low, "desktop-") || strings.HasPrefix(low, "win-"):
+		return "Ordenador"
+	case strings.HasPrefix(low, "laptop-"):
+		return "Portátil"
+	}
+	return strings.TrimSuffix(host, ".local")
+}
+
+// mac is the network card other devices can wake this computer by.
+func mac() string {
+	ifs, _ := net.Interfaces()
+	for _, i := range ifs {
+		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 || len(i.HardwareAddr) != 6 || bytes.Equal(i.HardwareAddr, make([]byte, 6)) {
+			continue
+		}
+		low := strings.ToLower(i.Name)
+		if strings.HasPrefix(low, "vethernet") || strings.HasPrefix(low, "docker") || strings.HasPrefix(low, "br-") || strings.HasPrefix(low, "veth") || strings.Contains(low, "virtual") || strings.Contains(low, "vmware") {
+			continue
+		}
+		as, _ := i.Addrs()
+		for _, a := range as {
+			if in, ok := a.(*net.IPNet); ok && in.IP.IsPrivate() && in.IP.To4() != nil {
+				return i.HardwareAddr.String()
+			}
+		}
+	}
+	return ""
+}

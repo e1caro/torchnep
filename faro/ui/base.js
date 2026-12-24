@@ -1,0 +1,130 @@
+// State, server calls and the small pieces every screen uses.
+
+export const S = { cols: {}, devices: [], model: {}, mail: {}, shops: [], me: '', kind: 'pc', view: 'hoy', arg: '', weather: null, stats: {} };
+export const native = window.FaroNative || null;
+
+// h`...` builds markup. Whatever is put in is escaped, since much of it was written by strangers (mail, messages);
+// only pieces made by h itself go in as they are.
+class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const part = v => v == null || v === false || v === true ? '' : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(part).join('') : esc(v);
+export const h = (t, ...v) => new Raw(t.reduce((a, s, i) => a + s + (i < v.length ? part(v[i]) : ''), ''));
+
+const ICONS = {
+  hoy: 'M3 17h18M6 13a6 6 0 0 1 12 0M12 3v2M4.500 6.500 6 8M19.500 6.500 18 8M7 21h10', bandeja: 'M4 5h16v14H4zM4 13h5l1.500 2.500h3L15 13h5',
+  agenda: 'M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7', tareas: 'M4 6.500 5.500 8 8 5M4 13l1.500 1.500L8 11.500M4 19.500 5.500 21 8 18M12 7h8M12 13.500h8M12 20h8',
+  compra: 'M3 4h2.500l2 11h10l2.500-8H6.200M9 20h.01M17 20h.01', notas: 'M5 3.500h9l5 5v12H5zM14 3.500v5h5M8.500 13h7M8.500 16.500h5',
+  habitos: 'M20 12a8 8 0 1 1-2.500-5.800M20 3.500v4h-4M8.500 12l2.500 2.500L15.500 10', gastos: 'M4 7h15v13H4zM4 7l11-3.500V7M15 13.500h4', equipo: 'M3 5h13v9H3zM7 18h5M9.500 14v4M18.500 9H22v10h-5v-3',
+  ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5', mas: 'M5 12h.01M12 12h.01M19 12h.01', plus: 'M12 5v14M5 12h14', ok: 'M5 12.500 10 17l9-10', x: 'M6 6l12 12M18 6 6 18',
+  send: 'M5 12h13M12.500 6l6 6-6 6', mic: 'M12 4a2.500 2.500 0 0 1 2.500 2.500v5a2.500 2.500 0 0 1-5 0v-5A2.500 2.500 0 0 1 12 4zM6 11.500a6 6 0 0 0 12 0M12 17.500V21', find: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500 20 20',
+  back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', box: 'M4 5h16v4H4zM5.500 9v10h13V9M10 13h4', link: 'M10 14a4 4 0 0 0 6 .5l2.500-2.500a4 4 0 0 0-5.700-5.700L11.500 7.500M14 10a4 4 0 0 0-6-.5L5.500 12a4 4 0 0 0 5.700 5.700l1.300-1.200',
+  talk: 'M4 5h16v11H10l-4.500 4V16H4z', clock: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4.500l3 1.500', repeat: 'M5 11V9.500A2.500 2.500 0 0 1 7.500 7H19M16 4l3 3-3 3M19 13v1.500a2.500 2.500 0 0 1-2.500 2.500H5M8 20l-3-3 3-3',
+  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', moon: 'M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z', power: 'M12 4v8M7.500 7a7 7 0 1 0 9 0', vol: 'M4 10v4h3.500L12 18V6L7.500 10zM15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10', mute: 'M4 10v4h3.500L12 18V6L7.500 10zM16 10l5 5M21 10l-5 5',
+  play: 'M7 5l11 7-11 7z', phone: 'M7 3h10v18H7zM11 18h2', pc: 'M3 5h18v11H3zM8 20h8M12 16v4', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', chat: 'M12 4a8 7.500 0 1 1-4 14l-4 1.500L5.500 16A7.500 7.500 0 0 1 12 4z', sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400',
+  cloud: 'M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.500 0 4 4 0 0 1 .5 8z', rain: 'M7 14.500a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.500 0 4 4 0 0 1 .5 8zM8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500', pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7', edit: 'M5 19l1-4L16 5l3 3L9 18z', bulb: 'M9 17h6M10 20h4M8.500 14a5.500 5.500 0 1 1 7 0L15 17H9z',
+};
+export const i = n => h`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.mas}"/></svg>`;
+
+export async function api(path, body) {
+  let r;
+  try {
+    r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'X-Faro': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch { throw new Error('Faro no responde en este dispositivo'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'No se ha podido hacer');
+  return d;
+}
+export const put = (col, id, fields) => api('put', { col, id, fields });
+export const list = (col, keep) => Object.values(S.cols[col] || {}).filter(keep || (() => true));
+export const setting = id => (S.cols.settings || {})[id] || {};
+
+export function toast(text, bad) {
+  const box = document.getElementById('toasts'), t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = text;
+  box.append(t);
+  setTimeout(() => t.remove(), bad ? 7000 : 3200);
+}
+// run does something and says so when it goes wrong.
+export async function run(fn, done) {
+  try { const r = await fn(); if (done) toast(done); return r; } catch (e) { toast(cap(e.message), true); }
+}
+
+// Dates: always "2026-12-24", in the person's own day.
+export const WD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+export const MO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const two = n => String(n).padStart(2, '0');
+export const iso = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+export const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+export const today = () => iso(new Date());
+export const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+export const hm = (d = new Date()) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+export const mins = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+export const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+export function sayDay(s) {
+  const n = Math.round((day(s) - day(today())) / 864e5);
+  if (n === 0) return 'hoy'; if (n === 1) return 'mañana'; if (n === -1) return 'ayer';
+  const d = day(s);
+  if (n > 1 && n < 7) return WD[d.getDay()];
+  return `${d.getDate()} de ${MO[d.getMonth()]}` + (d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : '');
+}
+export function ago(ms) {
+  const d = new Date(ms), s = iso(d);
+  if (s === today()) return hm(d);
+  if (s === plus(today(), -1)) return 'ayer';
+  return Date.now() - ms < 6 * 864e5 ? WD[d.getDay()].slice(0, 3) : `${d.getDate()} ${MO[d.getMonth()].slice(0, 3)}`;
+}
+export const euros = x => x.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+export const REPEATS = { '': 'No se repite', dia: 'Cada día', laborables: 'De lunes a viernes', semana: 'Cada semana', mes: 'Cada mes', ano: 'Cada año' };
+
+export function happens(e, date) {
+  const to = e.endDate || e.date;
+  if (date >= e.date && date <= to) return true;
+  if (!e.repeat || date < e.date) return false;
+  const a = day(e.date), b = day(date);
+  switch (e.repeat) {
+    case 'dia': return true;
+    case 'laborables': return b.getDay() % 6 !== 0;
+    case 'semana': return a.getDay() === b.getDay();
+    case 'mes': return b.getDate() === Math.min(a.getDate(), new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate());
+    case 'ano': return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+  }
+  return false;
+}
+export const eventsOn = date => list('events', e => happens(e, date)).sort((a, b) => (a.start || '').localeCompare(b.start || '') || a.title.localeCompare(b.title));
+export const taskKey = t => (t.date || '9999') + (t.time || '99') + (t.prio ? '0' : '1');
+export const openTasks = () => list('tasks', t => !t.done).sort((a, b) => taskKey(a).localeCompare(taskKey(b)) || (a.created || 0) - (b.created || 0));
+export const color = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#1d5c7a';
+
+export const APPS = { whatsapp: 'WhatsApp', telegram: 'Telegram', sms: 'SMS', instagram: 'Instagram', messenger: 'Messenger', signal: 'Signal', discord: 'Discord', slack: 'Slack', teams: 'Teams', mail: 'Correo' };
+export function hue(s) { // a steady colour for each person
+  const set = ['#1d5c7a', '#7a3b52', '#256b4f', '#8a5a14', '#4b4a8c', '#a8432f', '#2f6f73', '#6a4a7d'];
+  let n = 0; for (const c of s || '?') n = (n * 31 + c.codePointAt(0)) >>> 0;
+  return set[n % set.length];
+}
+
+// Conversations and mail in one list, latest first.
+export function threads() {
+  const by = new Map(), out = [];
+  for (const m of list('msgs')) {
+    if (m.kind === 'mail') { out.push({ id: m.id, mail: m, who: m.fromName || m.from || '', text: m.subject, ts: m.ts, fresh: m.read ? 0 : 1, app: 'mail', bulk: m.bulk }); continue; }
+    const k = m.app + '|' + m.chat;
+    if (!by.has(k)) by.set(k, { id: k, app: m.app, chat: m.chat, who: m.chat, msgs: [], fresh: 0, ts: 0 });
+    const t = by.get(k); t.msgs.push(m); if (!m.read && !m.out) t.fresh++;
+    if (m.ts >= t.ts) { t.ts = m.ts; t.text = (m.out ? 'Tú: ' : m.from && m.from !== m.chat ? m.from + ': ' : '') + m.text; }
+  }
+  return [...out, ...by.values()].sort((a, b) => b.ts - a.ts);
+}
+
+export const open = url => native ? native.open(url) : run(() => api('control', { device: S.me, action: 'open', url }));
+
+export function sheet(html, after) {
+  const d = document.getElementById('sheet');
+  d.innerHTML = h`<div class="sheet">${html}</div>`.s;
+  if (!d.open) d.showModal();
+  const f = d.querySelector('[autofocus]'); if (f) f.focus();
+  if (after) after(d);
+  return d;
+}
+export const closeSheet = () => document.getElementById('sheet').close();
+export const val = id => (document.getElementById(id) || {}).value || '';

@@ -1,0 +1,4 @@
+dist/
+desktop/*.syso
+android/build/
+android/out/
