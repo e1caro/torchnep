@@ -174,7 +174,9 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 .rt{left:calc(var(--u)*.9);bottom:calc(var(--u)*.85);font:700 calc(var(--u)*1.75)/1 var(--text)}
 .sl{right:calc(var(--u)*.3);top:calc(var(--u)*.3);width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);background:var(--wax) center/100% 100% no-repeat;display:grid;place-items:center}
 .sl b{font:700 calc(var(--u)*2.1)/1 var(--num);color:#fff;text-shadow:0 0 calc(var(--u)*.35) rgba(20,8,4,.95),0 calc(var(--u)*.08) calc(var(--u)*.1) rgba(20,8,4,.8)}
-.gem{display:none}
+.st{position:absolute;z-index:3;right:calc(var(--u)*.6);top:calc(var(--u)*.6);width:calc(var(--u)*2.9);height:calc(var(--u)*2.9);background:url(ui/set_1.webp) center/100% 100% no-repeat}
+.st.w2{background-image:url(ui/set_2.webp)}
+.t-champ .sl~.st{top:calc(var(--u)*4.7);right:calc(var(--u)*.95)}
 .noart{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(250,244,230,.3),#faf4e6),var(--land,none) center/cover}
 .noart b{font:800 calc(var(--u)*6)/1 var(--text);color:var(--fc)}
 .card.locked .art{opacity:.24;filter:grayscale(1)}
@@ -218,7 +220,8 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 .card.big .df svg{width:calc(var(--u)*1.05);height:calc(var(--u)*1.05)}
 .card.big .df::before{content:'cover';font:600 calc(var(--u)*.62)/1 var(--text);color:var(--ink2)}
 .card.big .rt{left:calc(var(--u)*.85);bottom:calc(var(--u)*.65);font-size:calc(var(--u)*.95)}
-.card.big .gem{display:block;position:absolute;z-index:3;left:50%;bottom:calc(var(--u)*.55);width:calc(var(--u)*1);height:calc(var(--u)*1);margin-left:calc(var(--u)*-.5);background:var(--rc,var(--red));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.card.big .gem{display:block;position:absolute;z-index:3;left:50%;bottom:calc(var(--u)*.55);width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);margin-left:calc(var(--u)*-.85);background:var(--rc,var(--red));-webkit-mask:url(ui/setm_1.webp) center/100% 100% no-repeat;mask:url(ui/setm_1.webp) center/100% 100% no-repeat}
+.card.big .gem.w2{-webkit-mask-image:url(ui/setm_2.webp);mask-image:url(ui/setm_2.webp)}
 .card.big.isalt .bx{background:linear-gradient(rgba(28,20,14,0),rgba(28,20,14,.86) calc(var(--u)*2.3),#1f1610 calc(var(--u)*3.8))}
 .card.big.isalt .nm small,.card.big.isalt .pw::after,.card.big.isalt .df::before{color:#d8c7a4}
 .card.big.isalt .ty{color:#eecb84}
@@ -536,7 +539,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .pk.w2 .rb.t{--im:url(ui/pack_t2.webp)}
 .pk.w2 .rb.l{--im:url(ui/pack_l2.webp)}
 .pk.w2 .rb.r{--im:url(ui/pack_r2.webp)}
-.pk.w2 .wax{background-image:url(icons/stamp.svg),url(ui/pack_wax2.webp)}
+.pk.w2 .wax{background-image:url(icons/stamp2.svg),url(ui/pack_wax2.webp)}
 .pk2{display:flex;justify-content:center;gap:calc(var(--q)*6);padding:calc(var(--q)*2) 0 calc(var(--q)*1)}
 .pk2 button{display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*2.6);width:calc(var(--q)*32);font:700 calc(var(--q)*4.2)/1.2 var(--text);color:var(--ink);transition:scale .16s var(--io)}
 .pk2 button:active{scale:.95}
@@ -2513,7 +2516,7 @@ function cardHTML(cid,o={}){
   else h+=`<div class="pw${p>c.power?' up':p<c.power?' down':''}">${p}</div>`;
   if(c.cover||c.kw.length)h+=`<div class="mt">${c.kw.map(k=>`<i class="k-${k}">${icon(k)}</i>`).join('')}${c.cover?`<span class="df">${icon('cover')}<b>${c.cover}</b></span>`:''}</div>`;
   if(champ&&!o.noseal){const n=o.seals!=null?o.seals:c.seals||SEALS;h+=`<div class="sl" aria-label="${n} seals"><b>${n}</b></div>`;}
-  if(o.big)h+=`<i class="gem r${rar(c)}"></i>`;
+  h+=o.big?`<i class="gem r${rar(c)}${c.set===2?' w2':''}"></i>`:o.fld?'':`<i class="st${c.set===2?' w2':''}"></i>`;
   return h+(o.extra||'')+'</div>';
 }
 /* The table. Every card sits in a holder (.un): the holder glides, the card inside tilts and lifts, so motions never fight. */
