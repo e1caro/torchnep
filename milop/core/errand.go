@@ -49,6 +49,7 @@ type View struct {
 	Above, Below     bool   // there is more of it
 	Box              bool   // it is a box on top of the page
 	Secret           string // what only the person may fill in, if it asks for something of the kind
+	Blank            bool   // and it is still to be filled in
 	Filled           int    // fields with something in them
 	Total            string // the last amount given as total
 	Pay              bool   // it talks about ways of paying
@@ -60,7 +61,14 @@ type Thing struct {
 	N                            int
 	Kind, Name                   string
 	Search, Submit, Set, On, Off bool
-	Date                         bool // a field that only takes 2026-12-31
+	Date                         bool     // a field that only takes 2026-12-31
+	Val                          string   // what it holds now
+	Opts                         []string // of a list, "" those that cannot be chosen
+	Data                         string   // the detail of the person it asks for, by the name in myData
+	Form                         int      // things with the same number are sent together
+	Need                         bool     // without it the page will not go on
+	Bad                          bool     // what it holds is not accepted
+	Idle                         bool     // the button of a search with nothing written
 }
 
 func (v *View) thing(n int) *Thing {
@@ -524,6 +532,7 @@ type step struct {
 	Do   string `json:"accion"`
 	N    int    `json:"n"`
 	Text string `json:"texto"`
+	on   *Thing // for the steps decided here, what they are on
 }
 
 // acts are all that can be done on a page, each with the name of its button, link or field. The model can only answer one
@@ -570,10 +579,13 @@ func (t *Thing) act(do string) string {
 
 var reAct = regexp.MustCompile(`^(\w+)(?: «.*»)? \[(\d+)\]$`)
 
-func stepShape(v *View, not []string) Doc {
+func stepShape(v *View, not, only []string) Doc {
+	if len(only) == 0 {
+		only = acts(v, not)
+	}
 	return Doc{"type": "object", "additionalProperties": false, "required": []string{"veo", "accion", "texto"}, "properties": Doc{
 		"veo":    Doc{"type": "string", "maxLength": 260},
-		"accion": Doc{"type": "string", "enum": acts(v, not)},
+		"accion": Doc{"type": "string", "enum": only},
 		"texto":  Doc{"type": "string", "maxLength": 700},
 	}}
 }
@@ -601,7 +613,7 @@ Reglas:
 - Haz exactamente lo que pide, ni más productos ni extras: nada de seguros, garantías, suscripciones ni pruebas gratuitas.
 - Si hay varias opciones y no ha dicho cuál, elige la más normal que cumpla lo pedido, con buen precio y buenas opiniones.
 - Los datos del usuario se escriben con su nombre entre llaves: %s. No te los inventes: si uno hace falta y no está, pregúntalo.
-- Para comprar: entra en el producto, añádelo a la cesta, tramita el pedido y llega hasta el botón final. Púlsalo tú: antes de que se pulse de verdad, el programa pide permiso al usuario.
+- Para comprar: entra en el producto, añádelo a la cesta, tramita el pedido y llega hasta el botón final. Púlsalo tú, poniendo en "texto" un resumen para el usuario (qué es, cuánto cuesta, a dónde llega y con qué se paga): antes de que se pulse de verdad, el programa le pide permiso.
 - Para reservar: elige personas, día y hora como pide el encargo. Si esa hora no está, pregunta diciendo qué horas hay.
 - No digas que algo está comprado o reservado si la página no lo confirma.
 - Si una acción no cambia nada, prueba otra cosa.`
@@ -701,7 +713,8 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 		return "", err
 	}
 	put := func(f Doc) { _, _ = n.S.Put("props", id, f) }
-	data := n.myData()
+	trip := n.newTrip(what)
+	data := trip.data
 	var known []string
 	for _, k := range dataOrder {
 		if data[k] != "" {
@@ -735,7 +748,7 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 	did := func(format string, a ...any) {
 		past = append(past, clip(fmt.Sprintf(format, a...), 420))
 	}
-	touched, tries, paid, agreed := map[string]bool{}, map[string]int{}, "", false
+	touched, tries := map[string]bool{}, map[string]int{}
 	warned := ""      // the question the page itself makes when that button is pressed
 	var dull []string // what has changed nothing on this very page
 	dullAt := ""
@@ -791,9 +804,12 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 		if asked >= 5 {
 			not = append(not, "preguntar")
 		}
-		s, err := n.nextStep(ctx, stepIn{system, task + pastSteps(past), v, not})
-		if err != nil {
-			return "", err
+		s := trip.sure(v, touched[v.host()])
+		if s == nil {
+			s, err = n.nextStep(ctx, stepIn{system, task + pastSteps(past), v, append(not, trip.not(v)...), trip.only(v)})
+			if err != nil {
+				return "", err
+			}
 		}
 		th := v.thing(s.N)
 		if s.Do == "pulsar" && th == nil || s.Do == "abrir" && th == nil && !strings.Contains(strings.TrimSpace(s.Text), ".") {
@@ -803,7 +819,9 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			s.Do = "pulsar" // it is on the page: no need to know its address
 		}
 		if s.Do == "pulsar" && th != nil {
-			s.N, s.Text = th.N, ""
+			if s.N = th.N; plain(s.Text) == plain(th.Name) {
+				s.Text = "" // otherwise it is what the person is told before the last button
+			}
 		}
 		put(Doc{"state": "haciendo", "detail": capital(clip(s.See, 220)), "site": v.host(), "steps": i + 1, "act": clip(strings.TrimSpace(fmt.Sprint(s.Do, " ", s.N, " ", s.Text)), 120)})
 		switch s.Do {
@@ -815,7 +833,10 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			asked++
 		}
 		if strings.HasPrefix(s.Do, "escribir") || s.Do == "elegir" || s.Do == "pulsar" {
-			key := fmt.Sprint(v.URL, s.Do, th, s.Text)
+			key := fmt.Sprint(v.URL, s.Do, th)
+			if s.Do != "pulsar" {
+				key += s.Text
+			}
 			if tries[key]++; tries[key] > 5 {
 				return "", errors.New("me he quedado dando vueltas en " + v.host() + ". Te dejo la ventana abierta por si quieres seguir tú")
 			}
@@ -861,17 +882,21 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 				did("El %d no es un campo para escribir: es %s.", s.N, th.Kind)
 				continue
 			}
-			text := s.Text
-			for k, val := range data {
-				text = strings.ReplaceAll(text, "{"+k+"}", val)
+			text, no, err := trip.write(ctx, id, v, th, s.Text)
+			if err != nil {
+				return "", err
 			}
-			if strings.Contains(text, "{") && strings.Contains(text, "}") {
-				did("No hay ningún dato llamado %s. Pregúntaselo al usuario.", s.Text)
+			if no != "" {
+				did("Ibas a escribir «%s» en «%s». %s", s.Text, th.Name, no)
 				continue
 			}
 			if th.Date && !reDay.MatchString(text) {
-				if at, _, ok := parseWhen(text, n.clock()); ok && at.Date != "" {
+				if p := reDashed.FindStringSubmatch(strings.TrimSpace(text)); p != nil {
+					text = fmt.Sprintf("%s-%02s-%02s", p[3], p[2], p[1])
+				} else if at, _, ok := parseWhen(text, n.clock()); ok && at.Date != "" {
 					text = at.Date
+				} else if trip.day != "" {
+					text = trip.day
 				} else {
 					did("«%s» solo admite fechas escritas así: %s.", th.Name, n.clock().Format("2006-01-02"))
 					continue
@@ -885,7 +910,7 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			if !th.Search {
 				touched[v.host()] = true
 			}
-			did("Escribiste «%s» en «%s».", s.Text, th.Name)
+			did("Escribiste «%s» en «%s».", text, th.Name)
 		case "elegir":
 			if th.Kind != "lista" {
 				did("El %d no es una lista: es %s. Prueba a pulsarlo.", s.N, th.Kind)
@@ -896,7 +921,31 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			did("Elegiste «%s» en «%s».", s.Text, th.Name)
 		case "pulsar":
 			accept := ""
-			if final(v, th, touched[v.host()]) || warned != "" && th.Kind == "botón" {
+			last := final(v, th, touched[v.host()]) || warned != "" && th.Kind == "botón"
+			if last || th.Submit {
+				queue, left := trip.missing(v, th, s)
+				if l := strings.Join(left, ", "); l != "" && trip.once(v, "sin "+l) {
+					did("Antes de pulsar «%s» falta: %s.", th.Name, l)
+					dull = append(dull, th.act("pulsar"))
+					continue
+				}
+				if len(queue) > 0 && len(left) == 0 {
+					trip.queue = queue
+					continue
+				}
+			}
+			if last && v.Blank && !strings.Contains(v.Secret, "contraseña") && trip.once(v, "tarjeta") { // before asking: with it empty nothing is paid
+				w.Show(ctx)
+				if err := n.yourTurn(ctx, id, w, v, "Rellena "+v.Secret+" en la ventana."); err != nil {
+					return "", err
+				}
+				did("El usuario ha rellenado %s.", v.Secret)
+				trip.queue = []*step{{See: s.See, Do: "pulsar", Text: s.Text, on: th}}
+				continue
+			}
+			if last {
+				s.Text, s.See = trip.honest(v, s.Text), trip.honest(v, s.See)
+				_, _ = n.S.Put("props", id, Doc{"form": trip.form(v), "ticked": trip.ticked})
 				yes, err := n.mayI(ctx, id, w, v, th, s, warned)
 				if err != nil {
 					return "", err
@@ -923,7 +972,8 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 					did("La página cambió antes de pulsar «%s». Míralo de nuevo.", th.Name)
 					continue
 				}
-				s.N, paid, agreed, accept = same, v.Total, true, warned
+				s.N, accept = same, warned
+				trip.paid, trip.agreed, trip.before = v.Total, true, now.URL+now.Text
 				put(Doc{"state": "haciendo", "detail": "Pulsando «" + th.Name + "»", "shot": "", "ask": ""})
 				did("El usuario dijo que sí y pulsaste «%s».", th.Name)
 			} else {
@@ -934,6 +984,10 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			}
 			doErr = w.Press(ctx, s.N, accept)
 		case "preguntar":
+			if trip.people > 0 && regexp.MustCompile(`\bcuant[oa]s (?:personas|sois|sereis|comensales|seriais)\b`).MatchString(plain(s.Text)) {
+				did("Ibas a preguntar «%s», pero ya lo ha dicho: %d.", s.Text, trip.people)
+				continue
+			}
 			if l := saidAlready(s.Text, data); l != "" {
 				did("Ibas a preguntar «%s», pero ese dato ya lo tienes: escríbelo como %s.", s.Text, l)
 				continue
@@ -942,6 +996,7 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			if err != nil {
 				return "", err
 			}
+			trip.heard(a.text)
 			did("Preguntaste «%s» y el usuario contestó: «%s».", s.Text, a.text)
 			continue
 		case "turno_usuario":
@@ -952,7 +1007,15 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			did("El usuario hizo su parte: %s", s.Text)
 			continue
 		case "terminar":
-			return n.wrapUp(what, s.Text, paid, agreed), nil
+			if (trip.buys || trip.books) && !trip.agreed && reClaims.MatchString(plain(s.Text)) { // it says so, and it is not
+				if trip.claims++; trip.claims <= 2 {
+					did("Ibas a decir que ya está, pero no has pulsado el botón final: todavía no hay nada comprado ni reservado.")
+					dull = append(dull, "terminar")
+					continue
+				}
+				return "", errors.New("no he llegado a terminarlo: no hay nada comprado ni reservado. Te dejo la ventana abierta en " + v.host())
+			}
+			return n.wrapUp(trip, s.Text), nil
 		case "no_puedo":
 			return "", errors.New(lowerFirst(s.Text))
 		}
@@ -964,14 +1027,26 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			continue
 		}
 		after, err := w.Look(ctx)
+		if err == nil && (strings.HasPrefix(s.Do, "escribir") || s.Do == "elegir") {
+			if x := after.same(th); x != nil && !x.Bad {
+				trip.written = append(trip.written, x.act("escribir"), x.act("elegir"))
+			}
+		}
 		if err == nil && after.URL+after.Text == before && after.Said == "" && s.Do == "pulsar" { // some take their time
 			time.Sleep(1500 * time.Millisecond)
 			after, err = w.Look(ctx)
+		}
+		if err == nil && s.Do == "pulsar" {
+			trip.pressed(th, after.URL+after.Text != before)
 		}
 		if err == nil && before != "" {
 			switch {
 			case after.Asked:
 				warned = after.Said
+				if trip.agreed && th.Kind == "botón" { // the person decides on that too, without thinking it over again
+					trip.agreed = false
+					trip.queue = []*step{{See: s.See, Do: "pulsar", Text: s.Text, on: th}}
+				}
 				past[len(past)-1] += " La página preguntó: «" + clip(after.Said, 200) + "». Se contestó que no: si hay que seguir, púlsalo otra vez y se lo pregunto al usuario."
 			case after.Said != "":
 				past[len(past)-1] += " La página dijo: «" + clip(after.Said, 200) + "»."
@@ -1010,6 +1085,8 @@ type stepIn struct {
 	View   *View  `json:"view"`
 	// What it may not do now, because it has led nowhere.
 	Not []string `json:"not,omitempty"`
+	// All it may do, when what comes next is known.
+	Only []string `json:"only,omitempty"`
 }
 
 // nextStep has the best model at hand think: on the phone, that of a computer that is on before its own.
@@ -1055,7 +1132,7 @@ func (b *brain) step(ctx context.Context, in stepIn) (*step, error) {
 	defer stop()
 	var last error
 	for range 2 {
-		m, err := b.chat(ctx, msgs, chatOpt{shape: stepShape(v, in.Not)})
+		m, err := b.chat(ctx, msgs, chatOpt{shape: stepShape(v, in.Not, in.Only)})
 		if err != nil {
 			return nil, err
 		}
@@ -1175,17 +1252,21 @@ func lowerFirst(s string) string {
 var reBooked = regexp.MustCompile(`\b(?:reserva\w*|cita|mesa|entradas?|pide hora|hora para)\b`)
 
 // wrapUp tells how it went and writes down what comes of it: the booking in the diary, the money in the expenses.
-func (n *Node) wrapUp(what, told, paid string, agreed bool) string {
+func (n *Node) wrapUp(t *trip, told string) string {
+	what := t.what
 	told = strings.TrimSpace(told)
 	if told == "" {
 		told = "Hecho."
 	}
-	if !agreed {
+	if !t.agreed {
 		return told
 	}
-	low := plain(what)
-	if reBooked.MatchString(low) {
-		if w, left, ok := parseWhen(what, n.clock()); ok && w.Date != "" {
+	if t.books {
+		w, left, _ := parseWhen(what, n.clock())
+		if w.Time != t.hour { // it was agreed on the way
+			w.Time, w.End = t.hour, ""
+		}
+		if w.Date = t.day; w.Date != "" {
 			title := capital(strings.TrimSpace(regexp.MustCompile(`(?i)^(?:por favor,? )?(?:reserva(?:me|r)?|pide(?:me)?|haz(?:me)?|coge(?:me)?)\s+`).ReplaceAllString(left, "")))
 			if _, err := n.AddEvent("Reserva: "+lowerFirst(title), w, ""); err == nil {
 				told += " Lo he puesto en la agenda."
@@ -1193,7 +1274,7 @@ func (n *Node) wrapUp(what, told, paid string, agreed bool) string {
 		}
 		return told
 	}
-	if amount := money(paid); amount > 0 {
+	if amount := money(t.paid); amount > 0 {
 		if _, err := n.AddSpend(amount, capital(what)); err == nil {
 			told += " He apuntado el gasto: " + euros(amount) + "."
 		}

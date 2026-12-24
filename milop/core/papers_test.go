@@ -53,3 +53,33 @@ func TestExcerpt(t *testing.T) {
 		t.Error("what fits goes whole")
 	}
 }
+
+func TestOnlyWords(t *testing.T) {
+	photo := []paper{{Name: "tique.jpg", Images: []string{"x"}}}
+	for _, c := range []struct {
+		text  string
+		files []paper
+		want  bool
+	}{
+		{"Escribe una frase corta para felicitar la Navidad a mi tía.", nil, true},
+		{"¿Cómo se dice «gracias» en japonés?", nil, true},
+		{"Oye, explícame qué es una hipoteca inversa", nil, true},
+		{"Escribe un correo a Ana diciendo que llego tarde", nil, false},
+		{"Resume los mensajes de hoy", nil, false},
+		{"¿Qué tengo mañana?", nil, false},
+		{"Cuéntame las noticias", nil, false},
+		{"¿A qué hora cierra Casa Lola?", nil, false},
+		{"¿Cuánto es el total?", photo, true},
+		{"¿Con cuánto tiempo tengo que avisar si me voy?", photo, true},
+		{"Apunta este gasto", photo, false},
+		{"Ponme una cita con lo que dice aquí", photo, false},
+	} {
+		if got := onlyWords(askIn{Text: c.text, Files: c.files}); got != c.want {
+			t.Errorf("%q: %v", c.text, got)
+		}
+	}
+	past := []turn{{Role: "user", Text: "¿cuánto es?", Files: photo}, {Role: "assistant", Text: "8,50"}}
+	if !onlyWords(askIn{Text: "¿Y cuántos cafés hay?", Past: past}) || onlyWords(askIn{Text: "¿Qué citas hay?", Past: past}) {
+		t.Error("what follows about the same photo")
+	}
+}

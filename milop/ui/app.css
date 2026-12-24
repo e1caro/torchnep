@@ -143,6 +143,9 @@ h2 .n{margin-left:9px;color:var(--faint);font-weight:400}
 .stage .prop{width:min(480px,100%);text-align:left}
 .stage .errand .asks,.stage .errand:is(.hecho,.error,.cancelado) p{display:none}
 .stage .errand img{max-height:min(230px,21vh)}
+/* What is about to be sent, and its buttons at hand while it is read. */
+.stage .errand:has(.form) img{max-height:min(150px,15vh)}
+.stage .errand:has(.form) .row{position:sticky;bottom:0;margin:0 -17px -15px;padding:12px 17px 15px;background:var(--solid);border-radius:0 0 var(--r2) var(--r2);box-shadow:0 -1px 0 var(--line)}
 .stage.busy .well{width:clamp(76px,11vh,116px);margin:14px 0 26px}
 .stage.busy #speech .row{justify-content:center}.stage.busy #speech .prop .row{justify-content:flex-start}
 .timers{margin-top:16px;justify-content:center}
@@ -382,6 +385,10 @@ body.dropping::after{content:"Suéltalo aquí";position:fixed;inset:14px;z-index
 .errand .now::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 1.4s infinite}
 .errand img{width:100%;max-height:230px;object-fit:cover;object-position:top;border-radius:calc(var(--r2) - 6px);box-shadow:0 0 0 1px var(--line)}
 .errand .warn{color:var(--late)}
+.errand .form{display:grid;gap:5px;margin:0}
+.errand .form div{display:flex;justify-content:space-between;gap:14px;font-size:15px;line-height:1.35}
+.errand .form dt{color:var(--soft);min-width:0;overflow-wrap:anywhere}
+.errand .form dd{margin:0;color:var(--ink);text-align:right;overflow-wrap:anywhere;font-weight:500}
 .errand .row{flex-wrap:wrap}
 .errand .ask{width:100%;margin:0}
 .errand .ask textarea{min-height:46px}
@@ -516,6 +523,7 @@ dialog::backdrop{background:var(--veil)}
   .side .in{padding-bottom:12px;-webkit-mask:none;mask:none}
   .c-start{order:1}.c-day{order:2}.c-todo{order:3}.c-post{order:4}.c-buy{order:5}.c-gear{order:6}
   .stage{padding-bottom:6px}
+  #speech:has(.form){overflow:visible}.stage .errand:has(.form) .row{bottom:calc(84px + env(safe-area-inset-bottom))}
   .stage .well{width:152px;margin:58px 0 80px}
   .stage.busy .well{width:88px;margin:16px 0 26px}
   .words{font-size:24px}

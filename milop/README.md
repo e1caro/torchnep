@@ -20,7 +20,7 @@ En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del m
    dice «Ajuste restringido»: ficha de Milop, tres puntos de arriba, «Permitir ajustes restringidos», y otra vez.
 2. Mantén pulsada la pantalla de inicio, «Widgets», «Milop»: *Tu día*, *Mes* y *Barra*.
 
-**La IA.** Dispositivos, «Inteligencia artificial», «Descargar». Se descarga una vez y ya no necesita internet. Milop
+**La IA.** Dispositivos, «IA de este ordenador» (o «de este móvil»), «Descargar». Es una vez, y ya no necesita internet. Milop
 propone la que va bien en cada aparato:
 
 | | Descarga (sin fotos / con fotos) | Para |

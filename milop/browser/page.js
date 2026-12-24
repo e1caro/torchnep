@@ -53,6 +53,18 @@
   const onNow = e => e.checked || e.getAttribute('aria-checked') === 'true' || e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-pressed') === 'true';
   const search = e => e.type === 'search' || e.getAttribute('role') === 'searchbox' || /\b(q|k|s|query|search|busc\w*|encuentra)\b/.test(lower([e.name, e.id, e.placeholder, e.getAttribute('aria-label')].join(' ').replace(/[_-]/g, ' ')));
 
+  // Which detail of the person a field asks for, if it is one of those: «nombre» may be only a part of the name.
+  const dataOf = e => {
+    const by = { name: 'nombre_completo', 'given-name': 'nombre', 'family-name': 'apellidos', tel: 'telefono', 'tel-national': 'telefono', email: 'correo', 'street-address': 'direccion', 'address-line1': 'direccion', 'postal-code': 'codigo_postal', 'address-level2': 'ciudad' }[(e.autocomplete || '').split(' ').pop()];
+    if (by) return by; if (!/^(text|email|tel|number|textarea)$/.test(e.type || 'text')) return '';
+    for (const t of [lower(nameOf(e)), lower([e.name, e.id].join(' ').replace(/[_\-[\].]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'))]) {
+      if (/titular|tarjeta|empresa|usuario|user ?name|cupon|regalo|company/.test(t)) return '';
+      const hit = [['codigo_postal', /\bcodigo postal\b|^c\.? ?p\.?\b|\bzip|post(al)? ?code/], ['correo', /\be-? ?mail\b|\bcorreo\b/], ['telefono', /\b(telefono|movil|tfno|phone|mobile)\b/], ['nombre_completo', /\bnombre (y|completo)\b|full ?name/], ['apellidos', /\bapellidos?\b|surname|last ?name/], ['nombre', /^(tu |su |el )?nombre\b|first ?name|^name\b/], ['direccion', /^(tu |su |la )?(direccion|domicilio|calle)\b|^(street|address)\b/], ['ciudad', /\b(ciudad|localidad|poblacion|municipio)\b|^city\b/]].find(([, re]) => re.test(t));
+      if (hit) return hit[0];
+    }
+    return e.type === 'email' ? 'correo' : '';
+  };
+
   // The box on top of the page, if there is one: nothing else can be used until it goes.
   const onTop = () => {
     const l = [...document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]')].filter(e => { if (!seen(e)) return false; const r = e.getBoundingClientRect(); return r.width * r.height > 24000 && r.bottom > 0 && r.top < innerHeight; });
@@ -77,7 +89,7 @@
     },
 
     look: () => {
-      const st = store(); st.list = []; let text = '', things = [], filled = 0, hidden = [], below = false, above = false, last = 0;
+      const st = store(); st.list = []; const forms = []; let text = '', things = [], filled = 0, blank = false, hidden = [], below = false, above = false, last = 0;
       const top = onTop(), whole = lower((top || document.body).innerText).slice(0, 60000);
       const add = s => { text += s; };
       const walk = (node, x, y) => {
@@ -106,14 +118,16 @@
           const drawn = seen(node) ? node : /^(casilla|opción)$/.test(kind) && node.labels && [...node.labels].find(seen);
           if (!drawn) { if (!/^(casilla|opción|campo|lista)$/.test(kind)) for (const k of node.childNodes) walk(k, x, y); return; }
           const r = drawn.getBoundingClientRect(); if (r.bottom + y < -4) { above = true; return; }
-          const why = secret(node); if (why) { hidden.push(why); add(`\n(aquí va: ${why}. Solo lo rellena el usuario)\n`); return; }
+          const why = secret(node); if (why) { hidden.push(why); if (!node.value) blank = true; add(`\n(aquí va: ${why}. Solo lo rellena el usuario)\n`); return; }
           st.list.push(node); const n = st.list.length; let nm = nameOf(node), more = '';
           const o = { N: n, Kind: kind, Name: nm };
-          if (kind === 'campo') { const v = clean(node.value != null ? node.value : node.innerText); o.Search = search(node); o.Date = node.type === 'date'; if (v && !o.Search) filled++; more = v ? ` = "${cut(v, 60)}"` : ' (vacío)'; if (/^(date|time|month|datetime-local)$/.test(node.type)) more += ` (${{ date: 'fecha AAAA-MM-DD', time: 'hora HH:MM' }[node.type] || node.type})`; if (node.required && !v) more += ' obligatorio'; if (v && node.validity && !node.validity.valid) more += ` (no vale: ${cut(clean(node.validationMessage), 80)})`; }
-          if (kind === 'lista') { const l = [...node.options], k = Math.max(0, node.selectedIndex); more = ` = "${cut(clean(l[k] && l[k].text), 40)}" opciones: ${l.slice(0, 26).map(p => cut(clean(p.text), 32)).join(' | ')}${l.length > 26 ? ' | …' : ''}`; if (k > 0) o.Set = true; }
-          if (/^(casilla|opción)$/.test(kind) || onNow(node)) { o.On = !!onNow(node); more = o.On ? ' (marcada)' : ''; }
+          if (kind === 'campo') { const v = clean(node.value != null ? node.value : node.innerText); o.Search = search(node); o.Date = node.type === 'date'; if (v && !o.Search) filled++; o.Val = cut(v, 120); if (!o.Search) o.Data = dataOf(node); if (v && node.validity && !node.validity.valid) o.Bad = true; more = v ? ` = "${cut(v, 60)}"` : ' (vacío)'; if (/^(date|time|month|datetime-local)$/.test(node.type)) more += ` (${{ date: 'fecha AAAA-MM-DD', time: 'hora HH:MM' }[node.type] || node.type})`; if (!v && !o.Search && (node.required || node.getAttribute('aria-required') === 'true' || /\*\s*$/.test(nm))) { o.Need = true; more += ' obligatorio'; } if (v && node.validity && !node.validity.valid) more += ` (no vale: ${cut(clean(node.validationMessage), 80)})`; }
+          if (kind === 'lista') { const l = [...node.options], k = Math.max(0, node.selectedIndex); o.Val = cut(clean(l[k] && l[k].text), 80); o.Opts = l.slice(0, 60).map(p => p.disabled ? '' : cut(clean(p.text), 60)); o.Need = !!node.validity && node.validity.valueMissing; more = ` = "${cut(clean(l[k] && l[k].text), 40)}" opciones: ${l.slice(0, 26).map(p => cut(clean(p.text), 32)).join(' | ')}${l.length > 26 ? ' | …' : ''}`; if (k > 0) o.Set = true; }
+          if (/^(casilla|opción)$/.test(kind) || onNow(node)) { o.On = !!onNow(node); o.Need = !!node.validity && node.validity.valueMissing; more = o.On ? ' (marcada)' : o.Need ? ' (sin marcar, obligatoria)' : ''; }
           if (off(node)) { o.Off = true; more += ' (no se puede pulsar)'; }
           o.Submit = kind === 'botón' && (node.type === 'submit' || node.type === 'image') && !!node.form;
+          if (node.form) o.Form = forms.indexOf(node.form) + 1 || forms.push(node.form);
+          if (kind === 'botón' && node.form && [...node.form.elements].some(q => /^(INPUT)$/.test(q.tagName) && !/^(hidden|submit|button|image|checkbox|radio)$/.test(q.type) && seen(q) && search(q) && !q.value)) { o.Idle = true; }
           things.push(o); add(`\n[${n}] ${kind} «${nm}»${more}\n`); last = Math.max(last, r.bottom + y); if (text.length > LIMIT) below = true;
           return;
         }
@@ -123,9 +137,14 @@
         if (block && !/\n$/.test(text)) add('\n');
       };
       walk(top || document.body, 0, 0); st.end = last;
+      const group = o => things.filter(x => (x.Form || 0) === (o.Form || 0)).map(x => x.Data);
+      for (const o of things) { // a name on its own is the whole of it, and a city without an address is where one goes
+        if (o.Data === 'nombre' && !group(o).includes('apellidos')) o.Data = 'nombre_completo';
+        if (o.Data === 'ciudad' && !group(o).some(d => d === 'direccion' || d === 'codigo_postal')) o.Data = '';
+      }
       const sums = [...whole.matchAll(/\b(?:total|importe)\b[^\d€]{0,60}?(\d{1,3}(?:[. ]\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?) ?(?:€|eur)/g)];
       return { URL: location.href, Title: cut(clean(document.title), 120), Text: text.replace(/[ \t]*\n[\s]*/g, '\n').replace(/ {2,}/g, ' ').trim(), Things: things,
-        Above: above, Below: below || (!top && document.documentElement.scrollHeight - scrollY - innerHeight > 60 && last >= innerHeight), Box: !!top, Secret: [...new Set(hidden)].join(' y '), Filled: filled,
+        Above: above, Below: below || (!top && document.documentElement.scrollHeight - scrollY - innerHeight > 60 && last >= innerHeight), Box: !!top, Secret: [...new Set(hidden)].join(' y '), Blank: blank, Filled: filled,
         Total: sums.length ? sums[sums.length - 1][1] + ' €' : '', Pay: /(forma|metodo|datos|modo)s? de pago|direccion de (envio|entrega)|payment|tarjeta|paypal|bizum/.test(whole) };
     },
 

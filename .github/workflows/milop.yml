@@ -295,3 +295,30 @@ jobs:
         with:
           name: milop-imagenes-ia-movil
           path: out
+
+  # Only by hand: Actions, milop, "Run workflow", with "release" ticked.
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: [build, core, windows, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: milop-*
+          path: got
+          merge-multiple: true
+      - name: Publish the programs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: milop-${{ github.run_number }}
+          TITLE: Milop 1.${{ github.run_number }}
+        run: |
+          mkdir out && cp got/Milop.exe got/milop-linux got/Milop.apk out/ && cd out
+          sha256sum Milop.exe milop-linux Milop.apk > SHA256SUMS.txt
+          gh release create "$NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "$TITLE" \
+            --notes "Windows: \`Milop.exe\`. Android: \`Milop.apk\`. Linux: \`milop-linux\`. Cómo se instala: [milop/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/milop/README.md)." \
+            Milop.exe milop-linux Milop.apk SHA256SUMS.txt

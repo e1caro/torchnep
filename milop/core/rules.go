@@ -34,7 +34,7 @@ const please = `(?:me )?(?:puedes |podrias |quiero que |necesito que )?(?:me )?`
 
 var (
 	reCall   = regexp.MustCompile(`^(?:(?:oye|hola|ok|vale|eh)[ ,]+)?(?:(?:milop|milo|milob|milot|milok|mi lop)[ ,:.!]+)?`)
-	rePolite = regexp.MustCompile(`[ ,]*(?:por favor|gracias)[ .!]*$`)
+	rePolite = regexp.MustCompile(`(?:[ ,.;]*(?:por favor|gracias|(?:y )?(?:que )?no (?:se me (?:olvide|pase)|(?:lo|la) olvides|me dejes olvidarlo|dejes que se me (?:olvide|pase))))+[ .!]*$`)
 	reItems  = regexp.MustCompile(`\s*,\s*|\s+y\s+|\s+e\s+`)
 )
 

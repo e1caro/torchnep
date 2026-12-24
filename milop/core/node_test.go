@@ -229,6 +229,7 @@ func TestOrders(t *testing.T) {
 		{"¿Qué hay en la lista de la compra?", "En la lista de la compra: Leche, Pan, Huevos, Papel de cocina y Pilas."},
 		{"quita el pan de la lista", "Tachado de la lista: Pan."},
 		{"Recuérdame mañana a las 9 sacar la basura", "Te lo recuerdo mañana a las 9:00: Sacar la basura."},
+		{"Tengo que llevar el coche al taller el 3 de marzo a las diez, no dejes que se me pase", "Te lo recuerdo el miércoles 3 de marzo de 2027 a las 10:00: Llevar el coche al taller."},
 		{"recuérdame que en 10 minutos apague el horno", "Te lo recuerdo hoy a las 11:25: Apague el horno."},
 		{"Añade una tarea: preparar la reunión para el lunes", "Tarea para el lunes: Preparar la reunión."},
 		{"tengo que renovar el DNI", "Tarea apuntada: Renovar el DNI."},

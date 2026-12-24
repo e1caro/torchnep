@@ -102,3 +102,47 @@ func TestStepActs(t *testing.T) {
 		}
 	}
 }
+
+func TestTrip(t *testing.T) {
+	n := newTestNode(t, "Torre", "pc")
+	b := n.newTrip("reserva mesa en Casa Lola para 4 personas el sábado a las 9 de la noche")
+	if b.people != 4 || b.day != "2026-12-26" || b.hour != "21:00" || !b.books || b.buys {
+		t.Fatalf("%+v", b)
+	}
+	if b.heard("mejor a las 10, y somos cinco"); b.hour != "22:00" || b.people != 5 || b.day != "2026-12-26" {
+		t.Errorf("%s %d %s", b.hour, b.people, b.day)
+	}
+	for in, want := range map[string]int{"reserva hotel en Cádiz para 3 noches": 0, "reserva mesa para dos": 2, "reserva cita en el dentista para 2 de enero": 0, "resérvame una mesa de 6": 6} {
+		if got := n.newTrip(in).people; got != want {
+			t.Errorf("%s: %d", in, got)
+		}
+	}
+	for in, want := range map[string]bool{"compra una cafetera": true, "mete una cafetera en la cesta": false, "mira cuánto cuesta una cafetera, no la compres": false} {
+		if n.newTrip(in).buys != want {
+			t.Errorf("%s: %v", in, !want)
+		}
+	}
+	// What it is told and what the page has must agree.
+	b = n.newTrip("reserva mesa en Casa Lola para 4 el sábado a las 21:00")
+	form := &View{Things: []Thing{{N: 1, Kind: "lista", Name: "Personas", Val: "2 personas"}, {N: 2, Kind: "campo", Name: "Día", Date: true, Val: "2026-12-26"}}}
+	if s := b.honest(form, "Mesa para 4 a las 21:00"); s != "" {
+		t.Errorf("four in what it says and two in the page: %q", s)
+	}
+	form.Things[0].Val = "4 personas"
+	if s := b.honest(form, "Mesa para 4 a las 21:00"); s == "" || b.honest(form, "Mesa para 4 por 35 €") != "" {
+		t.Error("the figures")
+	}
+	if l := b.form(form); len(l) != 2 || l[1].Str("value") != "sábado, 26 de diciembre" {
+		t.Errorf("%v", l)
+	}
+	// An insurance, adverts and a second one of the same are not within reach.
+	c := n.newTrip("compra una cafetera")
+	c.basket = true
+	v := &View{Things: []Thing{{N: 1, Kind: "botón", Name: "Añadir seguro"}, {N: 2, Kind: "botón", Name: "Continuar sin seguro"}, {N: 3, Kind: "casilla", Name: "Quiero recibir ofertas"}, {N: 4, Kind: "botón", Name: "Añadir a la cesta"}, {N: 5, Kind: "botón", Name: "Buscar", Idle: true}, {N: 6, Kind: "casilla", Name: "Acepto las condiciones", Need: true}}}
+	if got := strings.Join(acts(v, append(c.not(v), "volver", "preguntar", "turno_usuario", "terminar", "no_puedo")), "\n"); got != "pulsar «Continuar sin seguro» [2]\npulsar «Acepto las condiciones» [6]" {
+		t.Error(got)
+	}
+	if s := tidy("telefono", "sí, el 600 111 222"); s != "600111222" {
+		t.Error(s)
+	}
+}

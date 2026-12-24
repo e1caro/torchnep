@@ -38,8 +38,8 @@ def main():
     size = [int(x) for x in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
     tap('Más', 20, exact=True)
     tap('Dispositivos', 10, exact=True)
-    for _ in range(5):
-        if find('Descargar 1,9 GB'):
+    for _ in range(8):
+        if (find('Descargar 1,9 GB') or (0, size[1]))[1] < size[1] * .78:  # above the bar at the bottom
             break
         sh(f'input swipe {size[0] // 2} {size[1] * 2 // 3} {size[0] // 2} {size[1] // 3} 400')
         time.sleep(1)

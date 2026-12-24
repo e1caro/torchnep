@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -129,7 +130,7 @@ func TestBuying(t *testing.T) {
 	}
 	signIn(t, n) // the person does it in the window, and says nothing: it is noticed
 	d = until(t, n, id, 40*time.Second, "pendiente")
-	if d.Str("total") != "24,94 €" || d.Str("button") != "Realizar pedido" || !strings.Contains(d.Str("ask"), "¿Pago 24,94 € en 127.0.0.1?") || !strings.HasPrefix(d.Str("shot"), "data:image/jpeg;base64,") {
+	if d.Str("total") != "24,94 €" || d.Str("button") != "Realizar pedido" || !strings.Contains(d.Str("ask"), "¿Pago 24,94 € en 127.0.0.1?") || !strings.HasPrefix(d.Str("shot"), "data:image/jpeg;base64,") || !strings.Contains(d.Str("summary"), "Visa acabada en 1234") {
 		t.Fatalf("what the person is asked: %v", d)
 	}
 	time.Sleep(1500 * time.Millisecond)
@@ -269,4 +270,79 @@ func TestClumsyModel(t *testing.T) {
 		t.Errorf("it took %d steps to go in: %q", len(did), did)
 	}
 	t.Log(did)
+}
+
+// Another kind of clumsy: it says it is done when it is not, makes up the details of the person and presses the last
+// button with half of the form empty.
+func TestLyingModel(t *testing.T) {
+	web := newSites()
+	defer web.Close()
+	good := fake.Model(func(string) {})
+	said := false
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		var in struct{ Messages []struct{ Content string } }
+		_ = json.Unmarshal(raw, &in)
+		page := ""
+		if len(in.Messages) > 0 {
+			_, page, _ = strings.Cut(in.Messages[len(in.Messages)-1].Content, "La página que ves")
+		}
+		find := func(what string) (n int) {
+			if at := regexp.MustCompile(`\[(\d+)\] ` + what).FindStringSubmatch(page); at != nil {
+				_, _ = fmt.Sscan(at[1], &n)
+			}
+			return n
+		}
+		act, n, text := "", 0, ""
+		switch {
+		case r.URL.Path != "/api/chat" || !strings.Contains(page, "Título: Reserva | Casa Lola"):
+		case !said:
+			said, act, text = true, "terminar", "Ya he reservado la mesa para 4."
+		case find("campo «Teléfono» \\(vacío") > 0:
+			act, n, text = "escribir", find("campo «Teléfono»"), "+34 600 000 000"
+		case find("botón «Confirmar reserva»") > 0:
+			act, n, text = "pulsar", find("botón «Confirmar reserva»"), "Mesa para 7 a las 21:00 por 99 euros"
+		}
+		if act == "" {
+			good.ServeHTTP(w, r)
+			return
+		}
+		out, _ := json.Marshal(map[string]any{"veo": "ya casi", "accion": act, "n": n, "texto": text})
+		_ = json.NewEncoder(w).Encode(map[string]any{"message": map[string]any{"role": "assistant", "content": string(out)}, "done": true})
+	}))
+	defer s.Close()
+	n := node(t, web, s.URL)
+	_, _ = n.S.Put("settings", "me", core.Doc{"tel": ""})
+	id := start(t, n, "reserva mesa para 4 en Casa Lola dentro de 3 días a las 21:00")
+	d := until(t, n, id, 60*time.Second, "pregunta")
+	if d.Str("ask") != "¿Qué pongo en «Teléfono»?" {
+		t.Fatalf("a telephone nobody has given: %v", d)
+	}
+	if _, err := n.AnswerErrand(context.Background(), id, "answer", "el 600 111 222"); err != nil {
+		t.Fatal(err)
+	}
+	d = until(t, n, id, 60*time.Second, "pendiente")
+	got := fmt.Sprint(d["form"])
+	for _, want := range []string{"4 personas", "Marina Soler Paz", "600111222", "He leído la política"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("what the person sees of the form lacks %q: %s", want, got)
+		}
+	}
+	if strings.Contains(d.Str("summary"), "99") {
+		t.Errorf("told what is not so: %q", d.Str("summary"))
+	}
+	for range 2 {
+		if _, err := n.AnswerErrand(context.Background(), id, "yes", ""); err != nil {
+			t.Fatal(err)
+		}
+		until(t, n, id, 5*time.Second, "haciendo", "hecho")
+		if until(t, n, id, 40*time.Second, "pendiente", "hecho").Str("state") == "hecho" {
+			break
+		}
+	}
+	day := time.Now().AddDate(0, 0, 3).Format("2006-01-02")
+	if want := day + " 21:00 4 personas / Marina Soler Paz / 600111222 / marina@example.org"; len(web.Bookings()) != 1 || web.Bookings()[0] != want {
+		t.Fatalf("bookings: %q", web.Bookings())
+	}
 }
