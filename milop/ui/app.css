@@ -71,6 +71,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 ::selection{background:var(--gold);color:var(--gold-ink)}
 *{scrollbar-width:thin;scrollbar-color:var(--fill2) transparent}
 
+/* On a large screen everything grows together (fit() in app.js). The drop, placed by its pixels, and the buttons of the
+   window do not. */
+:root{--z:1;--vh:calc(1vh/var(--z));--dvh:calc(1dvh/var(--z));--vw:calc(1vw/var(--z));--bar-h:calc(30px/var(--z));zoom:var(--z)}
+#orb,#win{zoom:calc(1/var(--z))}
 #back{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 #app{height:100%}
 #main{container-type:inline-size;height:100%;overflow:auto;outline:0;-webkit-mask:linear-gradient(#000 calc(100% - 96px),transparent calc(100% - 44px));mask:linear-gradient(#000 calc(100% - 96px),transparent calc(100% - 44px))}
@@ -132,9 +136,9 @@ h2 .n{margin-left:9px;color:var(--faint);font-weight:400}
 .unit i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}
 .unit i::after{content:"";display:block;height:100%;width:var(--p);background:var(--bar);border-radius:3px}
 .stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
-.stage .well{width:clamp(150px,min(26vh,22vw),236px);aspect-ratio:1;margin:clamp(24px,8vh,96px) 0 clamp(48px,11.500vh,122px);flex:none}
+.stage .well{width:clamp(150px,min(calc(26*var(--vh)),calc(22*var(--vw))),236px);aspect-ratio:1;margin:clamp(24px,calc(8*var(--vh)),96px) 0 clamp(48px,calc(11.500*var(--vh)),122px);flex:none}
 #speech{text-align:center;max-width:620px;width:100%;overflow:auto;min-height:0;display:grid;justify-items:center;gap:10px;scrollbar-width:none}
-.words{font:420 clamp(22px,2.1vw,30px)/1.28 var(--head);letter-spacing:var(--track);text-wrap:balance;white-space:pre-wrap;overflow-wrap:anywhere}
+.words{font:420 clamp(22px,calc(2.1*var(--vw)),30px)/1.28 var(--head);letter-spacing:var(--track);text-wrap:balance;white-space:pre-wrap;overflow-wrap:anywhere}
 .words.long{font-size:18px;line-height:1.5;text-wrap:pretty;max-width:60ch}
 .asked{color:var(--soft);font-size:17px}
 .tip{color:var(--faint);font-size:15px}
@@ -142,11 +146,11 @@ h2 .n{margin-left:9px;color:var(--faint);font-weight:400}
 .stage .ask{width:min(460px,100%);margin-top:22px;flex:none}
 .stage .prop{width:min(480px,100%);text-align:left}
 .stage .errand .asks,.stage .errand:is(.hecho,.error,.cancelado) p{display:none}
-.stage .errand img{max-height:min(230px,21vh)}
+.stage .errand img{max-height:min(230px,calc(21*var(--vh)))}
 /* What is about to be sent, and its buttons at hand while it is read. */
-.stage .errand:has(.form) img{max-height:min(150px,15vh)}
+.stage .errand:has(.form) img{max-height:min(150px,calc(15*var(--vh)))}
 .stage .errand:has(.form) .row{position:sticky;bottom:0;margin:0 -17px -15px;padding:12px 17px 15px;background:var(--solid);border-radius:0 0 var(--r2) var(--r2);box-shadow:0 -1px 0 var(--line)}
-.stage.busy .well{width:clamp(76px,11vh,116px);margin:14px 0 26px}
+.stage.busy .well{width:clamp(76px,calc(11*var(--vh)),116px);margin:14px 0 26px}
 .stage.busy #speech .row{justify-content:center}.stage.busy #speech .prop .row{justify-content:flex-start}
 .timers{margin-top:16px;justify-content:center}
 .steps0{display:grid}
@@ -237,7 +241,7 @@ button.chip:hover{background:var(--fill2)}
 .read{padding:26px 30px;min-height:340px}
 .read h2{font-size:25px;overflow-wrap:anywhere}
 .read .body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:74ch;margin:18px 0;line-height:1.6;user-select:text}
-.says{display:grid;gap:7px;margin:18px 0;max-height:48vh;overflow:auto;align-content:start}
+.says{display:grid;gap:7px;margin:18px 0;max-height:calc(48*var(--vh));overflow:auto;align-content:start}
 .say{justify-self:start;max-width:82%;background:var(--fill);padding:9px 15px;border-radius:18px 18px 18px 5px;overflow-wrap:anywhere;white-space:pre-wrap}
 .say.me{justify-self:end;background:var(--main);color:var(--main-ink);border-radius:18px 18px 5px 18px}
 .say small{display:block;font-size:13px;opacity:.75}
@@ -257,7 +261,7 @@ button.chip:hover{background:var(--fill2)}
 .agenda{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
 .agenda>.card:first-child{padding:14px 14px 10px}
 .week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));position:relative}
-.weekbox{overflow:auto;max-height:max(420px,calc(100vh - 262px))}
+.weekbox{overflow:auto;max-height:max(420px,calc(calc(100*var(--vh)) - 262px))}
 .week .d{position:sticky;top:0;z-index:2;background:var(--solid);padding:4px 6px 8px;text-align:center;color:var(--soft);font-size:14px}
 .week>span.d{z-index:3}
 .week .d b{display:block;font:500 20px/32px var(--head);color:var(--ink)}
@@ -310,7 +314,8 @@ button.chip:hover{background:var(--fill2)}
 .code{font:600 30px/1.2 var(--head);letter-spacing:.05em;user-select:all}
 
 /* Settings */
-.settings{display:grid;gap:18px;max-width:920px}
+.p-ajustes{max-width:1008px}
+.settings{display:grid;gap:18px}
 .settings>section{position:relative;display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px 30px;padding:24px 26px;background:var(--card);border-radius:var(--r);box-shadow:var(--shade)}
 .settings>section>div{display:grid;gap:14px;min-width:0}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:12px}
@@ -399,7 +404,7 @@ body.dropping::after{content:"Suéltalo aquí";position:fixed;inset:14px;z-index
 @keyframes blink{0%,70%,100%{opacity:.25}30%{opacity:1}}
 
 /* Dialogs and messages */
-dialog{border:0;padding:0;margin:auto;color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog{border:0;padding:0;margin:auto;color:var(--ink);width:min(560px,calc(calc(100*var(--vw)) - 24px));max-height:calc(calc(100*var(--dvh)) - 40px)}
 dialog::backdrop{background:var(--veil)}
 .sheet{padding:26px 28px;display:grid;gap:16px;border-radius:inherit}
 .sheet h2{font-size:25px}
@@ -408,8 +413,8 @@ dialog::backdrop{background:var(--veil)}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .go{display:flex;align-items:center;gap:12px}
 .menu .go{padding:15px;border-radius:var(--r2);background:var(--fill);color:var(--ink);text-decoration:none;font-size:17px}
-.find{display:grid;max-height:56vh;overflow:auto}
-#toasts{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);display:grid;gap:8px;z-index:50;width:max-content;max-width:calc(100vw - 32px)}
+.find{display:grid;max-height:calc(56*var(--vh));overflow:auto}
+#toasts{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);display:grid;gap:8px;z-index:50;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px)}
 .toast{background:var(--main);color:var(--main-ink);padding:12px 20px;border-radius:24px;font-weight:550;overflow-wrap:anywhere;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .toast.bad{background:#c5352a;color:#fff}
 
@@ -441,7 +446,7 @@ dialog::backdrop{background:var(--veil)}
   [data-look=mercurio] #main{padding-left:66px;-webkit-mask:none;mask:none}
   [data-look=mercurio] .home{padding-bottom:26px}
   [data-look=mercurio] .page:not(.p-hoy){padding-bottom:60px}
-  [data-look=mercurio] .weekbox{max-height:max(420px,calc(100vh - 190px))}
+  [data-look=mercurio] .weekbox{max-height:max(420px,calc(calc(100*var(--vh)) - 190px))}
 }
 /* Nube: soft and round, big ticks */
 [data-look=nube] .tick{width:26px;height:26px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 2px #9db7de}
@@ -469,7 +474,7 @@ dialog::backdrop{background:var(--veil)}
 [data-look=tinta] .tick{border-radius:3px;box-shadow:inset 0 0 0 1.8px var(--ink)}
 [data-look=tinta] .face{border-radius:4px}
 [data-look=tinta] dialog,[data-look=tinta] #talk{border-radius:6px;box-shadow:0 30px 80px rgba(12,16,48,.22)}
-[data-look=tinta] .words{font-size:clamp(24px,2.5vw,36px);font-weight:500}
+[data-look=tinta] .words{font-size:clamp(24px,calc(2.5*var(--vw)),36px);font-weight:500}
 [data-look=tinta] .words.long{font-size:18px}
 [data-look=tinta] .top h1{font-size:50px;letter-spacing:-.045em}
 [data-look=tinta] .week .d,[data-look=tinta] .week .all{background:#f4f5f7}
@@ -491,7 +496,7 @@ dialog::backdrop{background:var(--veil)}
 /* ---- narrower ---- */
 @container (max-width:1010px){
   .agenda,.spend{grid-template-columns:1fr}
-  .weekbox{max-height:max(380px,calc(100vh - 460px))}
+  .weekbox{max-height:max(380px,calc(calc(100*var(--vh)) - 460px))}
 }
 @media (max-width:1100px){
   body.talking #main{padding-right:0}
@@ -551,7 +556,7 @@ dialog::backdrop{background:var(--veil)}
   #talk .well{width:92px;height:92px}
   #talk header{padding:38px 14px 22px 40px}
   body.talking #dock{display:none}
-  dialog{margin:auto 0 0;width:100vw;max-width:none;border-radius:28px 28px 0 0}
+  dialog{margin:auto 0 0;width:calc(100*var(--vw));max-width:none;border-radius:28px 28px 0 0}
   [data-look=brasa] #dock{gap:0;padding:7px 0}
   [data-look=brasa] #dock a{min-width:0;height:50px}
   [data-look=tinta] #dock{border-radius:6px;box-shadow:inset 0 2.4px 0 var(--ink),0 10px 30px rgba(12,16,48,.12)}
@@ -566,19 +571,19 @@ dialog::backdrop{background:var(--veil)}
 #win button:hover{background:var(--fill2)}
 #win button:last-child:hover{background:#c42b1c;color:#fff}
 #win svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
-body.own{padding-top:30px}
+body.own{padding-top:var(--bar-h)}
 body.own #main{-webkit-mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px));mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px))}
 body.own .page:not(.p-hoy){padding-top:14px}
 body.own .home{padding-top:8px}
-body.own #talk{top:36px}
+body.own #talk{top:calc(var(--bar-h) + 6px)}
 @media (min-width:761px){[data-look=mercurio] body.own #main{-webkit-mask:linear-gradient(transparent,#000 12px);mask:linear-gradient(transparent,#000 12px)}}
 @media (min-width:1101px){
   [data-look=tinta] body.own #main{-webkit-mask:none;mask:none}
-  [data-look=tinta] body.own #dock{top:30px;padding-top:4px}
+  [data-look=tinta] body.own #dock{top:var(--bar-h);padding-top:4px}
   [data-look=tinta] body.own .home{padding-top:66px}
   [data-look=tinta] body.own .page:not(.p-hoy){padding-top:72px}
 }
-@media (max-width:760px){body.own #talk{top:30px}body.own dialog{max-height:calc(100dvh - 44px)}}
+@media (max-width:760px){body.own #talk{top:30px}body.own dialog{max-height:calc(calc(100*var(--dvh)) - 44px)}}
 [data-edge=n] *,[data-edge=s] *{cursor:ns-resize!important}
 [data-edge=e] *,[data-edge=w] *{cursor:ew-resize!important}
 [data-edge=ne] *,[data-edge=sw] *{cursor:nesw-resize!important}

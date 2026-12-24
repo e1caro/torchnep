@@ -26,14 +26,20 @@ function frame() {
 
 // The drop is one and the same everywhere: it goes from the middle of the first screen to a corner of the others, or
 // to the head of the conversation.
-let at = '';
+let at = '', z = 1;
+// What is drawn for a window of 1500 by 900 fills a larger one by growing. Zooming by hand (Ctrl and +) comes on top.
+function fit() {
+  const w = innerWidth, k = outerWidth / w, by = k > .2 && k < 6 ? k : 1;
+  z = w < 1101 ? 1 : Math.round(100 * Math.max(1, Math.min(w * by / 1500, innerHeight * by / 900, 2.5, w / 1101))) / 100;
+  document.documentElement.style.setProperty('--z', z);
+}
 function place(slow = true) {
   const orb = $('orb'), few = innerWidth <= 760, talking = app.classList.contains('talking');
   const well = (talking ? $('talk') : main).querySelector('[data-well]'), q = well && well.getBoundingClientRect();
   let x, y, d, up = false, where = 'corner';
   if (q && q.width && q.bottom > 40) { d = q.width; x = q.left + d / 2; y = q.top + d / 2; where = talking ? 'talk' : 'home'; }
   else if (few) { const g = $('dock').getBoundingClientRect(); d = 66; x = innerWidth / 2; y = g.top + g.height / 2 - 9; } // the middle of the bar, which makes room for it
-  else { const g = $('dock').getBoundingClientRect(); d = 74; x = innerWidth - 66; up = innerWidth <= g.right + 120 && g.top > innerHeight / 2; y = up ? (document.body.classList.contains('own') ? 76 : 56) : innerHeight - 66; }
+  else { const g = $('dock').getBoundingClientRect(); d = 74 * z; x = innerWidth - 66 * z; up = innerWidth <= g.right + 120 * z && g.top > innerHeight / 2; y = up ? (document.body.classList.contains('own') ? 30 + 46 * z : 56 * z) : innerHeight - 66 * z; }
   $('dock').classList.toggle('open', where === 'corner'); document.body.classList.toggle('up', up); // at the top, the heading makes room for it
   orb.classList.toggle('now', !slow || (at === where && where !== 'corner'));
   at = where; orb.dataset.at = where;
@@ -89,7 +95,7 @@ function clocks() {
 setInterval(clocks, 1000);
 let minute = '';
 setInterval(() => { if (minute !== hm()) { minute = hm(); if (S.view === 'hoy' && !document.hidden) soon(); } }, 2000);
-addEventListener('resize', soon);
+addEventListener('resize', () => { fit(); soon(); });
 
 async function stats() {
   if (!['equipo', 'hoy'].includes(S.view) || document.hidden || S.devices.length < 2 && S.view === 'hoy') return;
@@ -354,7 +360,7 @@ function follow() {
 
 document.fonts.addEventListener('loadingdone', () => { if (document.body.dataset.ready) soon(); });
 (async () => {
-  ownWindow();
+  fit(); ownWindow();
   begin($('back'), $('drop'));
   await document.fonts.ready;
   try { await S.reload(); } catch (e) { main.innerHTML = h`<div class="page"><h1>Milop no responde</h1><p class="none">${e.message}. Ciérralo y ábrelo otra vez.</p></div>`.s; return; }
