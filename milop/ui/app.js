@@ -19,7 +19,7 @@ S.mic = () => !!(native || S.voice.ready);
 
 function frame() {
   const few = innerWidth <= 760, l = few ? VIEWS.slice(0, 5) : VIEWS;
-  $('dock').innerHTML = h`${l.map(linkTo)}${few ? h`<a href="#mas" title="Más" data-act="more" class="${!l.some(v => v[0] === S.view) && 'on'}">${i('mas')}<span>Más</span></a>` : h`<button title="Buscar (Ctrl K)" data-act="find">${i('find')}<span>Buscar</span></button>`}`.s;
+  $('dock').innerHTML = h`${l.map((v, k) => [few && k === 3 && h`<i class="slot"></i>`, linkTo(v)])}${few ? h`<a href="#mas" title="Más" data-act="more" class="${!l.some(v => v[0] === S.view) && 'on'}">${i('mas')}<span>Más</span></a>` : h`<button title="Buscar (Ctrl K)" data-act="find">${i('find')}<span>Buscar</span></button>`}`.s;
 }
 
 // The drop is one and the same everywhere: it goes from the middle of the first screen to a corner of the others, or
@@ -30,7 +30,9 @@ function place(slow = true) {
   const well = (talking ? $('talk') : main).querySelector('[data-well]'), q = well && well.getBoundingClientRect();
   let x, y, d, where = 'corner';
   if (q && q.width && q.bottom > 40) { d = q.width; x = q.left + d / 2; y = q.top + d / 2; where = talking ? 'talk' : 'home'; }
-  else { d = few ? 62 : 74; const g = $('dock').getBoundingClientRect(), low = innerWidth > g.right + 120 || few; x = innerWidth - (few ? 46 : 66); y = few ? g.top - 48 : low ? innerHeight - 66 : 66; }
+  else if (few) { const g = $('dock').getBoundingClientRect(); d = 66; x = innerWidth / 2; y = g.top + g.height / 2 - 9; } // the middle of the bar, which makes room for it
+  else { const g = $('dock').getBoundingClientRect(); d = 74; x = innerWidth - 66; y = innerWidth <= g.right + 120 && g.top > innerHeight / 2 ? 66 : innerHeight - 66; }
+  $('dock').classList.toggle('open', where === 'corner');
   orb.classList.toggle('now', !slow || (at === where && where !== 'corner'));
   at = where; orb.dataset.at = where;
   orb.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(d / 200).toFixed(4)})`;
@@ -75,7 +77,6 @@ function route() {
   if (S.arg && S.view === 'ajustes') { const s = $('s-' + S.arg); if (s) s.scrollIntoView(); }
   if (S.arg === 'ia') { const s = $('ia'); if (s) s.scrollIntoView(); }
 }
-addEventListener('hashchange', route);
 
 function clocks() {
   for (const e of document.querySelectorAll('[data-end]')) {
@@ -109,7 +110,7 @@ function propCard(id) {
   return h`<div class="prop"><b>${p.title}</b>${p.kind === 'mail' && h`<p>${pay.subject}</p>`}${text ? h`<textarea id="prop-${p.id}" rows="${p.kind === 'mail' ? 7 : 2}" aria-label="Texto">${pay.text}</textarea>` : h`<p>${p.detail}</p>`}<div class="row"><button class="btn main" data-act="yes" data-id="${p.id}">${text ? 'Enviar' : 'Sí, adelante'}</button><button class="btn" data-act="no" data-id="${p.id}">No</button></div></div>`;
 }
 
-const feel = (s, l) => { doing = s; mood(s === 'ready' && waiting ? 'thinking' : s, l); };
+const feel = (s, l) => { doing = $('orb').dataset.doing = s; mood(s === 'ready' && waiting ? 'thinking' : s, l); };
 
 // Under the drop, on the first screen: what is being said now, or else hello and the next thing of the day.
 let speechFor = '';
@@ -122,7 +123,7 @@ function say() {
   if (heard !== null) html = h`<p class="words">${heard || 'Te escucho…'}</p>`;
   else if (waiting) html = h`<p class="asked">${waiting.q}</p><p class="words ${waiting.text.length > 90 && 'long'}">${waiting.text || h`<span class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`}</p>`;
   else if (fresh) html = h`${q && h`<p class="asked">${q.text}</p>`}<div class="words ${a.text.length > 90 && 'long'}">${a.text}</div>${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
-  else html = h`<p class="words">${greeting()}</p>`;
+  else html = h`<p class="words">${greeting()}</p>${S.mic() && h`<p class="tip">Toca la gota para hablarme${S.voice.wake && ' o di «Milop»'}</p>`}`;
   if (html.s === speechFor && box.childElementCount) return;
   box.innerHTML = speechFor = html.s;
   for (const [id, v] of kept) if ($(id)) $(id).value = v;
@@ -133,10 +134,9 @@ function drawTalk() {
   say(); if (!app.classList.contains('talking')) return;
   const box = $('talk'), chat = list('chat').sort((a, b) => a.ts - b.ts).slice(-60);
   const smart = S.model.model || (S.devices.find(d => d.online && d.model) || {}).model;
-  if (!$('said') || box.dataset.mic !== String(S.mic())) {
-    const was = $('ask') ? $('ask').value : ''; box.dataset.mic = S.mic();
+  if (!$('said')) {
     box.innerHTML = h`<header><div class="well" data-well></div><div class="grow"><h2>Milop</h2><small id="brain"></small></div><button class="icon" data-act="forget" title="Borrar la conversación" aria-label="Borrar la conversación">${i('trash')}</button><button class="icon" data-act="talk-hide" title="Cerrar" aria-label="Cerrar">${i('x')}</button></header><div id="said"></div>
-      <form class="ask" data-form="ask"><textarea id="ask" name="text" rows="1" placeholder="Pídeme algo" aria-label="Pídeme algo" enterkeyhint="send"></textarea>${S.mic() && h`<button type="button" class="send" data-act="listen" aria-label="Hablar">${i('mic')}</button>`}<button class="send go" aria-label="Enviar">${i('send')}</button></form>`.s; $('ask').value = was;
+      <form class="ask" data-form="ask"><textarea id="ask" name="text" rows="1" placeholder="Pídeme algo" aria-label="Pídeme algo" enterkeyhint="send"></textarea><button class="send go" aria-label="Enviar">${i('send')}</button></form>`.s;
   }
   $('brain').textContent = heard !== null ? 'Te escucho' : smart ? 'Con IA local' : 'Órdenes básicas, sin IA local';
   const edits = [...box.querySelectorAll('.prop textarea')].map(t => [t.id, t.value]), said = $('said');
@@ -147,14 +147,18 @@ function drawTalk() {
   said.scrollTop = said.scrollHeight;
 }
 
-// On the first screen one talks to the drop there; anywhere else the conversation opens beside.
+// The drop is the microphone: touched, it listens; touched again, it stops. On the first screen one talks to it there; anywhere else the conversation opens beside.
 function talk(show) {
   if (show && S.view === 'hoy' && show !== 'all') { main.scrollTop = 0; say(); if (innerWidth > 760 && $('ask0')) $('ask0').focus(); return; }
   app.classList.toggle('talking', !!show); document.body.classList.toggle('talking', !!show);
   if (show) { drawTalk(); if (innerWidth > 760) $('ask').focus(); }
   if (S.view === 'hoy') soon(); place();
 }
-const listen = () => native ? native.listen() : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : null;
+const listen = () => native ? native.listen() : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
+function noVoice() {
+  const v = S.voice, mb = k => Math.round((v.sizes || {})[k] / 1e6); if (v.pull && !v.pull.error) return S.go('ajustes', 'voz');
+  sheet(h`<h2>Para que te oiga</h2><p>Hay que descargar la voz una sola vez, ${mb(v.kind)} MB. Después funciona sin internet, y lo que dices no sale de este ordenador.</p><footer><button class="btn" data-act="close">Ahora no</button><button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>Activar la voz</button></footer>`);
+}
 
 S.ask = async (text, silent) => {
   text = text.trim(); if (!text || waiting) return;
@@ -182,7 +186,7 @@ window.milopSeen = () => { if (document.body.dataset.ready) S.reload().catch(() 
 
 Object.assign(ACTS, {
   go: b => S.go(b.dataset.id, b.dataset.arg),
-  talk: () => { talk(true); listen(); },
+  talk: () => { if (!native && !S.voice.ready && S.voice.can) return noVoice(); talk(true); listen(); },
   'talk-all': () => talk('all'),
   hush: b => { hushed = b.dataset.id; say(); },
   'talk-hide': () => talk(false),
@@ -247,7 +251,7 @@ function look() {
   const m = setting('look').mode, k = THEMES[m] ? m : 'laguna'; if (k === lookNow) return;
   lookNow = k; S.light = !!THEMES[k].light; document.documentElement.dataset.look = k; paint(k);
   try { localStorage.setItem('look', k); } catch { /* private window */ }
-  if (native && native.look) native.look(!S.light);
+  if (native && native.look) native.look(k, !S.light);
 }
 
 S.loadWeather = async () => { const w = await api('weather').catch(() => null); if (w && w.days) { S.weather = w; if (S.view === 'hoy') soon(); } };
@@ -301,6 +305,7 @@ document.fonts.addEventListener('loadingdone', () => { if (document.body.dataset
   begin($('back'), $('drop'));
   await document.fonts.ready;
   try { await S.reload(); } catch (e) { main.innerHTML = h`<div class="page"><h1>Milop no responde</h1><p class="none">${e.message}. Ciérralo y ábrelo otra vez.</p></div>`.s; return; }
-  route(); follow(); S.loadWeather(); setInterval(S.loadWeather, 30 * 60e3);
+  addEventListener('hashchange', route); route(); follow(); // not before: a link can come while there is nothing to draw yet
+   S.loadWeather(); setInterval(S.loadWeather, 30 * 60e3);
   document.body.dataset.ready = '1';
 })();

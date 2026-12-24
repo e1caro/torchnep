@@ -100,7 +100,7 @@ function tone(hex, light, dark) {
   const hu = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
   return `hsl(${Math.round(hu * 60)} ${Math.round(d ? Math.max(.55, Math.min(.9, sat)) * 100 : 0)}% ${S.light ? light : dark}%)`;
 }
-const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#1d5c7a';
+const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#2f8fb0';
 export const rawColor = hex;
 export const color = c => tone(hex(c), 42, 74);
 

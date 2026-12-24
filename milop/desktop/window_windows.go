@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -13,7 +14,9 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
+	"unsafe"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -31,7 +34,7 @@ var win struct {
 	pipe io.WriteCloser
 }
 
-func openWindow(url, dir string) {
+func openWindow(url, dir, look string) {
 	win.Lock()
 	defer win.Unlock()
 	if win.pipe != nil {
@@ -44,7 +47,7 @@ func openWindow(url, dir string) {
 		return
 	}
 	c := exec.Command(exe, "--ventana")
-	c.Env = append(os.Environ(), "MILOP_URL="+url, "MILOP_DATOS="+dir)
+	c.Env = append(os.Environ(), "MILOP_URL="+url, "MILOP_DATOS="+dir, "MILOP_ASPECTO="+look)
 	in, err := c.StdinPipe()
 	if err != nil {
 		return
@@ -62,6 +65,15 @@ func openWindow(url, dir string) {
 		}
 		win.Unlock()
 	}()
+}
+
+// dressWindow gives the frame of the window the colour of the look that has just been chosen.
+func dressWindow(look string) {
+	win.Lock()
+	defer win.Unlock()
+	if win.pipe != nil {
+		_, _ = io.WriteString(win.pipe, "aspecto "+look+"\n")
+	}
 }
 
 func windowOpen() bool {
@@ -87,6 +99,54 @@ func closeWindow() {
 	_ = c.Process.Kill()
 }
 
+// frame is the colour of the frame of the window and of its letters, for each look.
+type frame struct {
+	back, ink uint32 // 0xrrggbb
+	dark      bool
+}
+
+func frameOf(look string) frame {
+	switch look {
+	case "aurora":
+		return frame{0x0d0c30, 0xffffff, true}
+	case "mercurio":
+		return frame{0x0f1114, 0xf2f5f8, true}
+	case "nube":
+		return frame{0xdbe9fb, 0x14284a, false}
+	case "brasa":
+		return frame{0x220d13, 0xfff6ea, true}
+	case "tinta":
+		return frame{0xeff0f3, 0x0c1030, false}
+	}
+	return frame{0x06263b, 0xffffff, true}
+}
+
+// bgr is a colour as Windows wants it.
+func bgr(c uint32) int32 { return int32(c&0xff<<16 | c&0xff00 | c>>16) }
+
+// put changes the frame of the window of this process.
+func (f frame) put() {
+	each := syscall.NewCallback(func(w, _ uintptr) uintptr {
+		var pid uint32
+		_, _, _ = user32.NewProc("GetWindowThreadProcessId").Call(w, uintptr(unsafe.Pointer(&pid)))
+		if seen, _, _ := user32.NewProc("IsWindowVisible").Call(w); pid != uint32(os.Getpid()) || seen == 0 {
+			return 1
+		}
+		set := func(what uintptr, v int32) {
+			_, _, _ = dwmapi.NewProc("DwmSetWindowAttribute").Call(w, what, uintptr(unsafe.Pointer(&v)), 4)
+		}
+		dark := int32(0)
+		if f.dark {
+			dark = 1
+		}
+		set(20, dark) // immersive dark mode; the colours exist from Windows 11 on
+		set(35, bgr(f.back))
+		set(36, bgr(f.ink))
+		return 1
+	})
+	_, _, _ = user32.NewProc("EnumWindows").Call(each, 0)
+}
+
 type place struct {
 	W, H, X, Y int
 	Max        bool
@@ -108,10 +168,15 @@ func runWindow(to, dir string) {
 	if at.Max {
 		state = options.Maximised
 	}
+	look := frameOf(os.Getenv("MILOP_ASPECTO"))
+	theme, back, ink := windows.Light, windows.RGB(uint8(look.back>>16), uint8(look.back>>8), uint8(look.back)), windows.RGB(uint8(look.ink>>16), uint8(look.ink>>8), uint8(look.ink))
+	if look.dark {
+		theme = windows.Dark
+	}
 	// The first page only leads to the interface, which Milop serves itself.
 	page := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = io.WriteString(w, `<!doctype html><title>Milop</title><style>body{margin:0;background:#e4ebf1}@media(prefers-color-scheme:dark){body{background:#0a1a2c}}</style><meta http-equiv="refresh" content="0;url=`+strings.ReplaceAll(to, `"`, "")+`">`)
+		_, _ = io.WriteString(w, `<!doctype html><title>Milop</title><style>body{margin:0;background:`+fmt.Sprintf("#%06x", look.back)+`}</style><meta http-equiv="refresh" content="0;url=`+strings.ReplaceAll(to, `"`, "")+`">`)
 	})
 	es := &windows.Messages{
 		InstallationRequired: "Milop necesita WebView2, un componente de Microsoft. Pulsa Aceptar para instalarlo; tarda un poco.",
@@ -123,10 +188,10 @@ func runWindow(to, dir string) {
 	}
 	err = wails.Run(&options.App{
 		Title: "Milop", Width: at.W, Height: at.H, MinWidth: 420, MinHeight: 520, WindowStartState: state,
-		BackgroundColour: &options.RGBA{R: 228, G: 235, B: 241, A: 255},
+		BackgroundColour: &options.RGBA{R: uint8(look.back >> 16), G: uint8(look.back >> 8), B: uint8(look.back), A: 255},
 		AssetServer:      &assetserver.Options{Handler: page},
-		Windows: &windows.Options{Theme: windows.SystemDefault, WebviewUserDataPath: filepath.Join(dir, "WebView2"), Messages: es, IsZoomControlEnabled: true,
-			CustomTheme: &windows.ThemeSettings{LightModeTitleBar: windows.RGB(228, 235, 241), LightModeTitleText: windows.RGB(16, 36, 62), DarkModeTitleBar: windows.RGB(10, 26, 44), DarkModeTitleText: windows.RGB(233, 241, 248)}},
+		Windows: &windows.Options{Theme: theme, WebviewUserDataPath: filepath.Join(dir, "WebView2"), Messages: es, IsZoomControlEnabled: true,
+			CustomTheme: &windows.ThemeSettings{LightModeTitleBar: back, LightModeTitleText: ink, DarkModeTitleBar: back, DarkModeTitleText: ink}},
 		OnStartup: func(ctx context.Context) {
 			if at.X != 0 || at.Y != 0 {
 				wr.WindowSetPosition(ctx, at.X, at.Y)
@@ -134,6 +199,10 @@ func runWindow(to, dir string) {
 			go func() {
 				in := bufio.NewScanner(os.Stdin)
 				for in.Scan() {
+					if look, ok := strings.CutPrefix(in.Text(), "aspecto "); ok {
+						frameOf(look).put()
+						continue
+					}
 					wr.WindowUnminimise(ctx)
 					wr.WindowShow(ctx)
 					wr.WindowSetAlwaysOnTop(ctx, true) // Windows does not let a program step in front by itself

@@ -19,6 +19,7 @@ import android.widget.TextView;
 /** What Milop needs from the phone, one by one, with what each is for. */
 public final class Permits extends Activity {
     private LinearLayout page;
+    private Look look;
 
     private int dp(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -27,14 +28,15 @@ public final class Permits extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        look = Look.of(this);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(22), dp(28), dp(22), dp(40));
+        page.setPadding(dp(14), dp(28), dp(14), dp(40));
         ScrollView s = new ScrollView(this);
-        s.setBackgroundColor(getColor(R.color.fog));
+        s.setBackgroundColor(look.page);
         s.addView(page);
         setContentView(s);
-        Main.bars(getWindow(), App.night(this), getColor(R.color.fog));
+        Main.bars(getWindow(), look);
     }
 
     @Override
@@ -55,17 +57,20 @@ public final class Permits extends Activity {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(size);
-        t.setTextColor(getColor(color));
+        t.setTextColor(color);
         t.setLineSpacing(0, 1.15f);
         return t;
     }
 
     private void draw() {
         page.removeAllViews();
-        TextView h = text("Permisos", 34, R.color.ink);
-        h.setTypeface(Band.heads(this));
+        TextView h = text("Permisos", 34, look.ink);
+        h.setTypeface(look.heads);
+        h.setPadding(dp(8), 0, 0, 0);
         page.addView(h);
-        page.addView(text("Milop solo usa cada uno para lo que dice. Lo que lee se queda cifrado en tus dispositivos.", 16, R.color.soft));
+        TextView all = text("Milop solo usa cada uno para lo que dice. Lo que lee se queda cifrado en tus dispositivos.", 16, look.soft);
+        all.setPadding(dp(8), dp(6), dp(8), dp(14));
+        page.addView(all);
         boolean mine = Listener.allowed(this);
         item("Leer y contestar mensajes", "WhatsApp, Telegram, SMS y otros: los lee de sus notificaciones y contesta con el botón «Responder» que traen."
                 + (!mine && Build.VERSION.SDK_INT >= 33 ? "\n\nSi Android dice «Ajuste restringido», pulsa «Abrir ficha», toca los tres puntos de arriba, «Permitir ajustes restringidos», y vuelve a intentarlo." : ""), mine, () -> {
@@ -121,15 +126,16 @@ public final class Permits extends Activity {
     private void item(String title, String why, boolean has, Runnable give, boolean card) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, dp(18), 0, dp(16));
-        TextView t = text(title, 19, R.color.ink);
+        box.setPadding(dp(18), dp(16), dp(18), dp(16));
+        box.setBackgroundResource(look.shape(this, "card"));
+        TextView t = text(title, 18, look.ink);
         t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
         box.addView(t);
-        box.addView(text(why, 15, R.color.soft));
+        box.addView(text(why, 15, look.soft));
         LinearLayout row = new LinearLayout(this);
         row.setPadding(0, dp(10), 0, 0);
         if (has) {
-            TextView ok = text("Permitido", 15, R.color.kelp);
+            TextView ok = text("Permitido", 15, look.ok);
             ok.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
             row.addView(ok);
         } else {
@@ -137,9 +143,12 @@ public final class Permits extends Activity {
             if (card) row.addView(button("Abrir ficha", false, v -> go(card(), null)));
         }
         box.addView(row);
-        page.addView(box);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.bottomMargin = dp(look.name.equals("tinta") ? 0 : 10);
+        page.addView(box, p);
+        if (!look.name.equals("tinta")) return; // its cards have no edge: a line between them
         View line = new View(this);
-        line.setBackgroundColor(getColor(R.color.line));
+        line.setBackgroundColor(look.line);
         page.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
     }
 
@@ -151,15 +160,12 @@ public final class Permits extends Activity {
         b.setMinHeight(dp(46));
         b.setMinimumHeight(dp(46));
         b.setPadding(dp(20), 0, dp(20), 0);
-        b.setTextColor(main ? 0xff10243e : getColor(R.color.ink));
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(getColor(main ? R.color.lamp : R.color.wash));
-        g.setCornerRadius(dp(12));
-        b.setBackground(g);
+        b.setTextColor(main ? look.mainInk : look.ink);
+        b.setBackgroundResource(look.shape(this, main ? "main" : "fill"));
         b.setOnClickListener(on);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.rightMargin = dp(10);
-        p.topMargin = text.equals("Listo") ? dp(24) : 0;
+        p.topMargin = text.equals("Listo") ? dp(16) : 0;
         b.setLayoutParams(p);
         return b;
     }

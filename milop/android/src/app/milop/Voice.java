@@ -3,12 +3,14 @@ package app.milop;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioFormat;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -20,16 +22,30 @@ final class Voice {
         void part(String text);
 
         void done(String text, String error);
+
+        /** How loud, from 0 to 1. */
+        default void level(float v) {}
     }
+
+    /** The drop follows this voice: speaking and how loud, or ready. */
+    interface Moves {
+        void move(String state, float level);
+    }
+
+    private static final int STEP = 60; // ms between two levels
 
     private final Context c;
     private SpeechRecognizer ear;
     private TextToSpeech mouth;
     private String pending;
     private boolean canTalk;
+    private final Moves moves;
+    private final ArrayList<Float> levels = new ArrayList<>(); // of what is being said, as it is made
+    private volatile int turn;
 
-    Voice(Context c) {
+    Voice(Context c, Moves moves) {
         this.c = c;
+        this.moves = moves;
     }
 
     static boolean allowed(Context c) {
@@ -93,7 +109,9 @@ final class Voice {
             public void onBeginningOfSpeech() {}
 
             @Override
-            public void onRmsChanged(float v) {}
+            public void onRmsChanged(float v) {
+                if (ear == mine) h.level(Math.max(0, Math.min(1, (v + 1) / 11)));
+            }
 
             @Override
             public void onBufferReceived(byte[] b) {}
@@ -122,6 +140,7 @@ final class Voice {
                 if (canTalk && pending != null) mouth.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "milop");
                 pending = null;
             });
+            mouth.setOnUtteranceProgressListener(new Follow());
         } else if (pending != null) {
             pending = text;
         } else if (canTalk) {
@@ -129,7 +148,78 @@ final class Voice {
         }
     }
 
+    /** The sound comes from the phone's voice a little before it is heard: its levels are kept, and told in time. */
+    private final class Follow extends UtteranceProgressListener {
+        private int rate = 22050, bytes = 2;
+        private double sum;
+        private int n;
+
+        @Override
+        public void onBeginSynthesis(String id, int hz, int format, int channels) {
+            synchronized (levels) {
+                levels.clear();
+            }
+            rate = hz * Math.max(1, channels);
+            bytes = format == AudioFormat.ENCODING_PCM_16BIT ? 2 : 0;
+            sum = n = 0;
+        }
+
+        @Override
+        public void onAudioAvailable(String id, byte[] b) {
+            if (bytes == 0) return;
+            for (int i = 0; i + 1 < b.length; i += 2) {
+                float s = (short) (b[i] & 255 | b[i + 1] << 8) / 32768f;
+                sum += s * s;
+                if (++n < rate * STEP / 1000) continue;
+                synchronized (levels) {
+                    levels.add((float) Math.min(1, Math.sqrt(sum / n) * 5));
+                }
+                sum = n = 0;
+            }
+        }
+
+        @Override
+        public void onStart(String id) {
+            int mine = ++turn;
+            Core.main.post(() -> tick(mine, System.currentTimeMillis()));
+        }
+
+        @Override
+        public void onDone(String id) {
+            end();
+        }
+
+        @Override
+        public void onStop(String id, boolean interrupted) {
+            end();
+        }
+
+        @Override
+        public void onError(String id) {
+            end();
+        }
+
+        private void end() {
+            turn++;
+            Core.main.post(() -> {
+                if (moves != null) moves.move("ready", 0);
+            });
+        }
+    }
+
+    private void tick(int mine, long from) {
+        if (mine != turn || moves == null) return;
+        int i = (int) ((System.currentTimeMillis() - from) / STEP);
+        float v;
+        synchronized (levels) {
+            v = i < levels.size() ? levels.get(i) : levels.isEmpty() ? .35f + .3f * (float) Math.sin(i * .9) * (float) Math.sin(i * .37) : 0;
+        }
+        moves.move("speaking", v);
+        Core.main.postDelayed(() -> tick(mine, from), STEP);
+    }
+
     void close() {
+        turn++;
         stop();
         if (mouth != null) mouth.shutdown();
         mouth = null;

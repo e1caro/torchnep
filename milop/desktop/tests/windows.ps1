@@ -22,8 +22,7 @@ $data = "$env:LOCALAPPDATA\Milop"
 "sha256 " + (Get-FileHash $Exe -Algorithm SHA256).Hash.ToLower()
 
 Start-Process -FilePath $Exe -ArgumentList '--instalar'
-Ok (Until { (Test-Path $to) -and (Main).Count -eq 1 }) 'installs itself and starts the installed copy'
-Ok ((Main)[0].ExecutablePath -eq $to) '...from its own folder'
+Ok (Until { $m = Main; $m.Count -eq 1 -and $m[0].ExecutablePath -eq $to }) 'installs itself and starts the installed copy'
 Ok (Until { (Windows).Count -eq 1 }) 'the window opens'
 Ok (Until { Live 47800 } 60) 'the interface has loaded in it'
 Ok (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Milop.lnk") 'it is in the start menu'

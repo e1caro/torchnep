@@ -118,7 +118,7 @@ func (n *Node) uiHandler() http.Handler {
 			}
 			h.Set("Content-Type", "text/html; charset=utf-8")
 			h.Set("Cache-Control", "no-store")
-			_, _ = io.WriteString(w, `<!doctype html><meta http-equiv="refresh" content="0;url=`+html.EscapeString(to)+`"><link rel="icon" href="/icon.svg"><title>Milop</title>`)
+			_, _ = io.WriteString(w, `<!doctype html><meta http-equiv="refresh" content="0;url=`+html.EscapeString(to)+`"><link rel="icon" href="/icon.png"><title>Milop</title>`)
 			return
 		}
 		c, err := r.Cookie(cookieName)
@@ -453,7 +453,7 @@ func draftPrompt(d Doc, idea string) string {
 }
 
 const pairPage = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar con Milop</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;background:#10243e;color:#f2f6fa;margin:0;padding:12vh 24px;text-align:center}a{display:inline-block;background:#ffb627;color:#10243e;font-weight:700;text-decoration:none;padding:16px 28px;border-radius:14px;margin:18px 0}code{font-size:26px;letter-spacing:2px;color:#ffd98a}p{max-width:30em;margin:12px auto}</style>
+<style>body{font:18px/1.5 system-ui,sans-serif;background:radial-gradient(circle at 40% 20%,#12506a,#062034 70%) #062034;color:#fff;margin:0;padding:12vh 24px;text-align:center}a{display:inline-block;background:#fff;color:#0b3a55;font-weight:700;text-decoration:none;padding:16px 28px;border-radius:30px;margin:18px 0}code{font-size:26px;letter-spacing:2px;color:#8fe6c6}p{max-width:30em;margin:12px auto}</style>
 <h1>Conectar este móvil</h1><p>Con la app de Milop ya instalada, toca aquí:</p><a id="go" href="#">Abrir en Milop</a><p>Si no se abre, escribe en la app este código:</p><p><code id="code"></code></p>
 <script>var c=location.hash.slice(1).replace(/[^A-Z0-9]/g,"");document.getElementById("code").textContent=c.replace(/(.{4})(?=.)/g,"$1-");
 document.getElementById("go").href="intent://pair?a="+encodeURIComponent(location.host)+"&c="+c+"#Intent;scheme=milop;package=app.milop;end";</script></html>`

@@ -29,6 +29,7 @@ var trayIcon []byte
 
 var (
 	user32   = windows.NewLazySystemDLL("user32.dll")
+	dwmapi   = windows.NewLazySystemDLL("dwmapi.dll")
 	powrprof = windows.NewLazySystemDLL("powrprof.dll")
 )
 

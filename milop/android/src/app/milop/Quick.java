@@ -3,7 +3,7 @@ package app.milop;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -38,39 +39,36 @@ public final class Quick extends Activity {
     private ScrollView scroll;
     private Voice voice;
     private boolean spoken, busy;
+    private Look look;
+    private ImageView drop;
 
     private int dp(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    private GradientDrawable shape(int color, float radius) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(radius));
-        return g;
+    private Drawable shape(String what) {
+        return getDrawable(look.shape(this, what)).mutate();
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        voice = new Voice(this);
+        look = Look.of(this);
+        voice = new Voice(this, (state, v) -> swell(v));
         getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         getWindow().setGravity(Gravity.BOTTOM);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(18), dp(16), dp(18), dp(18));
-        GradientDrawable back = new GradientDrawable();
-        back.setColor(getColor(R.color.paper));
-        back.setCornerRadii(new float[]{dp(26), dp(26), dp(26), dp(26), 0, 0, 0, 0});
-        card.setBackground(back);
+        card.setBackground(shape("sheet"));
 
         scroll = new ScrollView(this);
         LinearLayout talk = new LinearLayout(this);
         talk.setOrientation(LinearLayout.VERTICAL);
         said = new TextView(this);
         said.setTextSize(17);
-        said.setTextColor(getColor(R.color.ink));
+        said.setTextColor(look.ink);
         said.setLineSpacing(0, 1.2f);
         said.setPadding(dp(4), 0, dp(4), dp(10));
         said.setTextIsSelectable(true);
@@ -91,11 +89,19 @@ public final class Quick extends Activity {
         LinearLayout line = new LinearLayout(this);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setPadding(0, dp(12), 0, 0);
+        // The drop: touched, it listens, and it moves with who speaks.
+        drop = new ImageView(this);
+        drop.setImageResource(look.shape(this, "drop"));
+        drop.setContentDescription("Hablar");
+        drop.setOnClickListener(v -> listen());
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(54), dp(54));
+        dl.rightMargin = dp(10);
+        line.addView(drop, dl);
         input = new EditText(this);
         input.setTextSize(17);
-        input.setTextColor(getColor(R.color.ink));
-        input.setHintTextColor(getColor(R.color.soft));
-        input.setBackground(shape(getColor(R.color.wash), 16));
+        input.setTextColor(look.ink);
+        input.setHintTextColor(look.soft);
+        input.setBackground(shape("fill"));
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
@@ -106,18 +112,22 @@ public final class Quick extends Activity {
             return true;
         });
         line.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
-        line.addView(round(R.drawable.ic_mic, getColor(R.color.wash), "Hablar", v -> listen()));
-        line.addView(round(R.drawable.ic_send, getColor(R.color.lamp), "Enviar", v -> send()));
+        line.addView(round(R.drawable.ic_send, "Enviar", v -> send()));
         card.addView(line);
         setContentView(card);
         take(getIntent(), b == null);
     }
 
-    private ImageButton round(int icon, int color, String name, View.OnClickListener on) {
+    /** The drop grows and shrinks with the voice. */
+    private void swell(float v) {
+        drop.animate().scaleX(1 + .28f * v).scaleY(1 + .2f * v).rotation(v * 9).setDuration(90).start();
+    }
+
+    private ImageButton round(int icon, String name, View.OnClickListener on) {
         ImageButton x = new ImageButton(this);
         x.setImageResource(icon);
-        x.setColorFilter(color == getColor(R.color.lamp) ? 0xff10243e : getColor(R.color.ink));
-        x.setBackground(shape(color, 24));
+        x.setColorFilter(look.mainInk);
+        x.setBackground(shape("main"));
         x.setContentDescription(name);
         x.setOnClickListener(on);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(48), dp(48));
@@ -162,8 +172,8 @@ public final class Quick extends Activity {
             t.setGravity(Gravity.CENTER);
             t.setMinHeight(dp(40));
             t.setPadding(dp(15), 0, dp(15), 0);
-            t.setTextColor(on ? getColor(R.color.paper) : getColor(R.color.ink));
-            t.setBackground(shape(getColor(on ? R.color.ink : R.color.wash), 20));
+            t.setTextColor(on ? look.mainInk : look.ink);
+            t.setBackground(shape(on ? "main" : "fill"));
             t.setOnClickListener(v -> {
                 kind = id;
                 draw();
@@ -185,12 +195,18 @@ public final class Quick extends Activity {
         input.setHint("Te escucho…");
         voice.listen(new Voice.Heard() {
             @Override
+            public void level(float v) {
+                swell(v);
+            }
+
+            @Override
             public void part(String text) {
                 if (!text.isEmpty()) input.setText(text);
             }
 
             @Override
             public void done(String text, String error) {
+                swell(0);
                 draw();
                 if (text == null) {
                     tell(error);
@@ -268,10 +284,10 @@ public final class Quick extends Activity {
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(dp(14), dp(12), dp(14), dp(12));
-            box.setBackground(shape(getColor(R.color.wash), 16));
+            box.setBackground(shape("now"));
             TextView t = new TextView(this);
             t.setTextSize(16);
-            t.setTextColor(getColor(R.color.ink));
+            t.setTextColor(look.ink);
             String detail = p.optString("detail");
             t.setText(p.optString("title") + (detail.isEmpty() ? "" : "\n" + detail));
             box.addView(t);
@@ -308,8 +324,8 @@ public final class Quick extends Activity {
         b.setMinHeight(dp(44));
         b.setMinimumHeight(dp(44));
         b.setPadding(dp(18), 0, dp(18), 0);
-        b.setTextColor(main ? 0xff10243e : getColor(R.color.ink));
-        b.setBackground(shape(main ? getColor(R.color.lamp) : getColor(R.color.wash), 12));
+        b.setTextColor(main ? look.mainInk : look.ink);
+        b.setBackground(shape(main ? "main" : "fill"));
         b.setOnClickListener(on);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.rightMargin = dp(8);

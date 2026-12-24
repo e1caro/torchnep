@@ -84,7 +84,10 @@ func (n *Node) Widget(sel, month string) Doc {
 		return Doc{"date": date, "n": t.Day(), "wd": string([]rune(weekdays[t.Weekday()])[:3]), "today": date == today, "sel": date == sel, "out": t.Month() != m.Month(), "items": items}
 	}
 	out := Doc{"today": today, "sel": sel, "month": m.Format("2006-01"), "monthName": capital(months[m.Month()-1]) + " " + fmt.Sprint(m.Year()),
-		"title": capital(weekdays[now.Weekday()]) + " " + fmt.Sprint(now.Day()), "sub": months[now.Month()-1], "now": now.Hour()*60 + now.Minute()}
+		"title": capital(weekdays[now.Weekday()]) + " " + fmt.Sprint(now.Day()), "sub": months[now.Month()-1], "now": now.Hour()*60 + now.Minute(), "look": "laguna"}
+	if d := n.S.Get("settings", "look"); d != nil && d.Str("mode") != "" {
+		out["look"] = d.Str("mode")
+	}
 	var week, cells []Doc
 	for i := range 7 {
 		week = append(week, cell(now.AddDate(0, 0, i)))

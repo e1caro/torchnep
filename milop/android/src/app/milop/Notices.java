@@ -29,7 +29,7 @@ final class Notices {
     }
 
     private static Notification.Builder base(Context c, String channel, String title, String body) {
-        return new Notification.Builder(c, channel).setSmallIcon(R.drawable.ic_milop).setColor(0xff1d5c7a).setContentTitle(title)
+        return new Notification.Builder(c, channel).setSmallIcon(R.drawable.ic_milop).setColor(Look.of(c).page).setContentTitle(title)
                 .setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true);
     }
 

@@ -138,8 +138,9 @@ func osControl(action string) (string, error) {
 func runWindow(string, string) {}
 func windowOpen() bool         { return true }
 func closeWindow()             {}
+func dressWindow(string)       {}
 
-func openWindow(url, dir string) {
+func openWindow(url, dir, _ string) {
 	for _, b := range []string{"google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"} {
 		if path, err := exec.LookPath(b); err == nil {
 			c := exec.Command(path, "--app="+url, "--user-data-dir="+filepath.Join(dir, "ventana"), "--no-first-run", "--no-default-browser-check", "--class=Milop")

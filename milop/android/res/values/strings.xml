@@ -2,7 +2,7 @@
 <resources>
     <string name="app">Milop</string>
     <string name="w_day">Tu día</string>
-    <string name="w_day_what">El cielo de hoy, la semana o el mes, y debajo la agenda, la compra y los mensajes.</string>
+    <string name="w_day_what">Las horas de hoy, la semana o el mes, y debajo la agenda, la compra y los mensajes.</string>
     <string name="w_month">Mes</string>
     <string name="w_month_what">El mes entero, con lo que hay cada día escrito.</string>
     <string name="w_bar">Barra</string>

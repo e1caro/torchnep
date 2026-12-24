@@ -7,6 +7,6 @@
     </LinearLayout>
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:orientation="vertical" android:gravity="end">
         <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/soft"/>
-        <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="18dp" android:layout_marginTop="3dp" android:minWidth="20dp" android:gravity="center" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/count_bg" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#10243e" android:includeFontPadding="false"/>
+        <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="18dp" android:layout_marginTop="3dp" android:minWidth="20dp" android:gravity="center" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/count_laguna" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#2b2106" android:includeFontPadding="false"/>
     </LinearLayout>
 </LinearLayout>

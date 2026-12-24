@@ -31,7 +31,7 @@ public final class App extends Application {
             }
         });
         SyncJob.plan(this);
-        // The lighthouse moves with the hours: the widgets are drawn again when the phone is picked up.
+        // The drop moves with the hours: the widgets are drawn again when the phone is picked up.
         registerReceiver(new BroadcastReceiver() {
             private long last;
 
@@ -72,11 +72,7 @@ public final class App extends Application {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
-        Widgets.refresh(this); // day and night
-    }
-
-    static boolean night(Context c) {
-        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        Widgets.refresh(this); // turned, or with other letters
     }
 
     static boolean has(Context c, String permission) {

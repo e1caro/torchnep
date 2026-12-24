@@ -90,7 +90,7 @@ final class Widgets {
         float w = o.getInt(wide ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 340);
         float h = o.getInt(wide ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 420);
         if (w < 60) w = 340;
-        if (h < 40) h = kind.endsWith("Bar") ? 60 : 420;
+        if (h < 40) h = kind.endsWith("Bar") ? 64 : 420;
         try {
             RemoteViews v = kind.endsWith("Bar") ? bar(c, id, w) : kind.endsWith("Month") ? month(c, id, w, h) : day(c, id, w, h);
             m.updateAppWidget(id, v);
@@ -106,20 +106,6 @@ final class Widgets {
         SharedPreferences s = state(c);
         boolean fresh = System.currentTimeMillis() - s.getLong("at" + id, 0) < 3600 * 1000;
         return Core.call(c, "widget", Core.json("day", fresh ? s.getString("day" + id, "") : "", "month", fresh ? s.getString("month" + id, "") : ""));
-    }
-
-    static int color(String s, int or) {
-        try {
-            return s == null || s.isEmpty() ? or : android.graphics.Color.parseColor(s);
-        } catch (IllegalArgumentException e) {
-            return or;
-        }
-    }
-
-    static int mix(int a, int b, float t) {
-        int out = 0xff;
-        for (int s = 16; s >= 0; s -= 8) out = out << 8 | Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t);
-        return out;
     }
 
     // ---- where a touch leads ----
@@ -157,12 +143,17 @@ final class Widgets {
         SharedPreferences s = state(c);
         boolean open = s.getBoolean("open" + id, false) && h >= 330;
         String tab = s.getString("tab" + id, "agenda"), sel = d.getString("sel");
+        Look look = Look.of(c, d.optString("look"));
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_day);
+        look.behind(c, v);
+        v.setInt(R.id.card, "setBackgroundResource", look.shape(c, "card"));
 
-        boolean band = h >= (open ? 520 : 250);
-        v.setViewVisibility(R.id.band, band ? View.VISIBLE : View.GONE);
+        boolean band = h >= (open ? 540 : 270);
+        v.setViewVisibility(R.id.head, band ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.drop2, band ? View.GONE : View.VISIBLE); // the drop is what one talks to: it is always there
+        v.setImageViewResource(band ? R.id.drop : R.id.drop2, look.shape(c, "drop"));
         if (band) {
-            v.setImageViewBitmap(R.id.band, Band.draw(c, d, w, 86));
+            v.setImageViewBitmap(R.id.band, Band.draw(c, d, look, w));
             v.setContentDescription(R.id.band, d.optString("title") + " de " + d.optString("sub") + ". " + d.optString("temp") + " " + d.optString("sky"));
             v.setOnClickPendingIntent(R.id.band, view(c, "hoy"));
         }
@@ -171,7 +162,9 @@ final class Widgets {
         v.setViewVisibility(R.id.month, open ? View.VISIBLE : View.GONE);
         if (open) {
             String m = d.getString("month");
-            v.setImageViewBitmap(R.id.month_name, Band.title(c, d.getString("monthName"), c.getColor(R.color.ink), 19));
+            v.setImageViewBitmap(R.id.month_name, Band.title(c, look, d.getString("monthName"), 19, w - 170));
+            paint(v, look.soft, R.id.before, R.id.after, R.id.fold);
+            letters(v, look);
             v.setContentDescription(R.id.month_name, d.getString("monthName"));
             v.setOnClickPendingIntent(R.id.before, move(c, Day.class, id, "month", shift(m, -1), "day", sel));
             v.setOnClickPendingIntent(R.id.after, move(c, Day.class, id, "month", shift(m, 1), "day", sel));
@@ -180,15 +173,16 @@ final class Widgets {
             JSONArray cells = d.getJSONArray("cells");
             for (int i = 0; i < cells.length(); i += 7) {
                 RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.w_row);
-                for (int k = i; k < i + 7; k++) row.addView(R.id.row, cell(c, id, cells.getJSONObject(k), false, m));
+                for (int k = i; k < i + 7; k++) row.addView(R.id.row, cell(c, look, id, cells.getJSONObject(k), false, m));
                 v.addView(R.id.weeks, row);
             }
         } else {
             v.removeAllViews(R.id.days);
             JSONArray week = d.getJSONArray("week");
-            for (int i = 0; i < week.length(); i++) v.addView(R.id.days, cell(c, id, week.getJSONObject(i), true, ""));
+            for (int i = 0; i < week.length(); i++) v.addView(R.id.days, cell(c, look, id, week.getJSONObject(i), true, ""));
             v.setOnClickPendingIntent(R.id.unfold, move(c, Day.class, id, "open", true));
             v.setViewVisibility(R.id.unfold, h >= 330 ? View.VISIBLE : View.GONE);
+            paint(v, look.soft, R.id.unfold);
         }
 
         int buy = Core.list(d, "buy").length(), unread = d.optInt("unread");
@@ -196,8 +190,8 @@ final class Widgets {
         for (int i = 0; i < 3; i++) {
             boolean on = SECTIONS[i].equals(tab);
             v.setTextViewText(TABS[i], names[i]);
-            v.setTextColor(TABS[i], c.getColor(on ? R.color.ink : R.color.soft));
-            v.setInt(LINES[i], "setBackgroundResource", on ? R.drawable.tab_on : R.drawable.none);
+            v.setTextColor(TABS[i], on ? look.ink : look.soft);
+            v.setInt(LINES[i], "setBackgroundResource", on ? look.shape(c, "tab") : R.drawable.none);
             v.setOnClickPendingIntent(TABS[i], move(c, Day.class, id, "tab", SECTIONS[i]));
         }
 
@@ -207,53 +201,70 @@ final class Widgets {
         v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 103, new Intent(c, Tap.class), flags));
 
         String kind = tab.equals("compra") ? "buy" : tab.equals("bandeja") ? "ask" : "task";
+        for (int x : new int[]{R.id.ask, R.id.add}) v.setInt(x, "setBackgroundResource", look.shape(c, "fill"));
+        v.setTextColor(R.id.ask, look.soft);
+        paint(v, look.ink, R.id.add);
         v.setOnClickPendingIntent(R.id.ask, quick(c, "ask", "", false));
-        v.setOnClickPendingIntent(R.id.mic, quick(c, "ask", "", true));
+        v.setOnClickPendingIntent(R.id.drop2, quick(c, "ask", "", true));
+        v.setOnClickPendingIntent(R.id.drop, quick(c, "ask", "", true));
         v.setOnClickPendingIntent(R.id.add, quick(c, kind.equals("ask") ? "task" : kind, sel.equals(d.getString("today")) ? "" : sel, false));
         return v;
     }
 
+    private static void paint(RemoteViews v, int color, int... icons) {
+        for (int i : icons) v.setInt(i, "setColorFilter", color);
+    }
+
+    private static void letters(RemoteViews v, Look look) {
+        for (int i : new int[]{R.id.wd1, R.id.wd2, R.id.wd3, R.id.wd4, R.id.wd5, R.id.wd6, R.id.wd7}) v.setTextColor(i, look.soft);
+    }
+
     /** A day of the strip or of the small month. */
-    private static RemoteViews cell(Context c, int id, JSONObject x, boolean week, String month) throws JSONException {
+    private static RemoteViews cell(Context c, Look look, int id, JSONObject x, boolean week, String month) throws JSONException {
         RemoteViews v = new RemoteViews(c.getPackageName(), week ? R.layout.w_day : R.layout.w_cell);
         boolean today = x.optBoolean("today"), sel = x.optBoolean("sel");
-        if (week) v.setTextViewText(R.id.letter, x.getString("wd"));
+        if (week) {
+            v.setTextViewText(R.id.letter, x.getString("wd"));
+            v.setTextColor(R.id.letter, look.soft);
+        }
         v.setTextViewText(R.id.number, x.optString("n"));
-        v.setInt(R.id.number, "setBackgroundResource", sel ? R.drawable.day_sel : today ? R.drawable.day_today : R.drawable.none);
-        v.setTextColor(R.id.number, sel ? 0xff10243e : c.getColor(!week && x.optBoolean("out") ? R.color.faint : R.color.ink));
+        v.setInt(R.id.number, "setBackgroundResource", sel ? look.shape(c, "sel") : today ? look.shape(c, "today") : R.drawable.none);
+        v.setTextColor(R.id.number, sel ? look.mainInk : !week && x.optBoolean("out") ? look.faint : look.ink);
         JSONArray items = x.getJSONArray("items");
         for (int i = 0; i < 3; i++) {
             v.setViewVisibility(DOTS[i], i < items.length() ? View.VISIBLE : View.GONE);
-            if (i < items.length()) v.setInt(DOTS[i], "setColorFilter", tone(c, items.getJSONObject(i).optString("c")));
+            if (i < items.length()) v.setInt(DOTS[i], "setColorFilter", look.tone(items.getJSONObject(i).optString("c")));
         }
         v.setContentDescription(R.id.cell, x.getString("date") + (items.length() == 0 ? ", nada" : ", " + items.length() + " cosas"));
         v.setOnClickPendingIntent(R.id.cell, move(c, Day.class, id, "day", x.getString("date"), "tab", "agenda", "month", month));
         return v;
     }
 
-    /** The colour of an appointment, that can be seen on paper by day and by night. */
-    static int tone(Context c, String s) {
-        if (s.equals("task")) return c.getColor(R.color.soft);
-        int x = color(s, c.getColor(R.color.sea));
-        return App.night(c) ? mix(x, 0xffcfe6ff, .38f) : mix(x, 0xff10243e, .08f);
-    }
-
     // ---- the month ----
 
     static RemoteViews month(Context c, int id, float w, float h) throws Exception {
         JSONObject d = data(c, id);
+        Look look = Look.of(c, d.optString("look"));
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_month);
+        look.behind(c, v);
+        letters(v, look);
+        paint(v, look.soft, R.id.before, R.id.after);
+        paint(v, look.ink, R.id.add);
+        v.setInt(R.id.card, "setBackgroundResource", look.shape(c, "card"));
+        v.setInt(R.id.add, "setBackgroundResource", look.shape(c, "fill"));
+        v.setImageViewResource(R.id.drop, look.shape(c, "drop"));
+        v.setTextColor(R.id.today, look.accent);
         String m = d.getString("month"), today = d.getString("today");
-        v.setImageViewBitmap(R.id.month_name, Band.title(c, d.getString("monthName"), c.getColor(R.color.ink), 23));
+        v.setImageViewBitmap(R.id.month_name, Band.title(c, look, d.getString("monthName"), 24, w - (m.equals(today.substring(0, 7)) ? 202 : 250)));
         v.setContentDescription(R.id.month_name, d.getString("monthName"));
         v.setOnClickPendingIntent(R.id.month_name, move(c, Month.class, id, "month", ""));
         v.setOnClickPendingIntent(R.id.before, move(c, Month.class, id, "month", shift(m, -1)));
         v.setOnClickPendingIntent(R.id.after, move(c, Month.class, id, "month", shift(m, 1)));
         v.setOnClickPendingIntent(R.id.add, quick(c, "event", "", false));
-        v.setOnClickPendingIntent(R.id.mic, quick(c, "ask", "", true));
+        v.setOnClickPendingIntent(R.id.drop, quick(c, "ask", "", true));
         JSONArray cells = d.getJSONArray("cells");
         int weeks = cells.length() / 7;
-        float each = (h - 82) / weeks;
+        float each = (h - 104) / weeks;
         int fit = Math.max(0, Math.min(4, (int) ((each - 23) / 15))); // how many lines of text a day has room for
         v.removeAllViews(R.id.weeks);
         for (int i = 0; i < weeks; i++) {
@@ -263,23 +274,24 @@ final class Widgets {
                 boolean out = x.optBoolean("out"), now = x.optBoolean("today");
                 RemoteViews b = new RemoteViews(c.getPackageName(), R.layout.w_box);
                 b.setTextViewText(R.id.number, x.optString("n"));
-                b.setInt(R.id.number, "setBackgroundResource", now ? R.drawable.day_sel : R.drawable.none);
-                b.setTextColor(R.id.number, now ? 0xff10243e : c.getColor(out ? R.color.faint : k % 7 > 4 ? R.color.soft : R.color.ink));
+                b.setInt(R.id.number, "setBackgroundResource", now ? look.shape(c, "sel") : R.drawable.none);
+                b.setTextColor(R.id.number, now ? look.mainInk : out ? look.faint : k % 7 > 4 ? look.soft : look.ink);
                 JSONArray items = x.getJSONArray("items");
                 int n = items.length(), show = n > fit ? Math.max(0, fit - 1) : n;
                 for (int j = 0; j < show; j++) {
                     JSONObject e = items.getJSONObject(j);
                     RemoteViews chip = new RemoteViews(c.getPackageName(), R.layout.w_chip);
                     chip.setTextViewText(R.id.text, e.optString("t"));
-                    int paper = c.getColor(R.color.paper), tone = tone(c, e.optString("c"));
-                    int back = mix(paper, tone, out ? .1f : .24f);
+                    int back = Look.mix(look.solid, look.tone(e.optString("c")), out ? .12f : .32f);
+                    chip.setInt(R.id.text, "setBackgroundResource", look.shape(c, "chip"));
                     if (Build.VERSION.SDK_INT >= 31) chip.setColorStateList(R.id.text, "setBackgroundTintList", ColorStateList.valueOf(back));
                     else chip.setInt(R.id.text, "setBackgroundColor", back);
-                    chip.setTextColor(R.id.text, c.getColor(out ? R.color.soft : R.color.ink));
+                    chip.setTextColor(R.id.text, out ? look.soft : look.ink);
                     b.addView(R.id.chips, chip);
                 }
                 if (n > show && fit > 0) {
                     RemoteViews more = new RemoteViews(c.getPackageName(), R.layout.w_more);
+                    more.setTextColor(R.id.text, look.soft);
                     more.setTextViewText(R.id.text, show == 0 ? n + (n == 1 ? " cosa" : " cosas") : "+" + (n - show));
                     b.addView(R.id.chips, more);
                 }
@@ -298,7 +310,14 @@ final class Widgets {
 
     static RemoteViews bar(Context c, int id, float w) throws Exception {
         JSONObject d = data(c, id);
+        Look look = Look.of(c, d.optString("look"));
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_bar);
+        look.behind(c, v);
+        v.setImageViewResource(R.id.drop, look.shape(c, "drop"));
+        v.setInt(R.id.add, "setBackgroundResource", look.shape(c, "fill"));
+        v.setTextColor(R.id.text, look.ink);
+        v.setTextColor(R.id.sub, look.soft);
+        paint(v, look.ink, R.id.add);
         String next = d.optString("next");
         int due = d.optInt("due"), unread = d.optInt("unread");
         StringBuilder s = new StringBuilder();
@@ -307,9 +326,8 @@ final class Widgets {
         v.setTextViewText(R.id.text, next.isEmpty() ? "Pídeme algo" : next);
         v.setTextViewText(R.id.sub, s);
         v.setViewVisibility(R.id.sub, s.length() > 0 ? View.VISIBLE : View.GONE);
-        v.setOnClickPendingIntent(R.id.icon, view(c, "hoy"));
         v.setOnClickPendingIntent(R.id.ask, next.isEmpty() ? quick(c, "ask", "", false) : view(c, "hoy"));
-        v.setOnClickPendingIntent(R.id.mic, quick(c, "ask", "", true));
+        v.setOnClickPendingIntent(R.id.drop, quick(c, "ask", "", true));
         v.setOnClickPendingIntent(R.id.add, quick(c, "task", "", false));
         v.setViewVisibility(R.id.add, w < 230 ? View.GONE : View.VISIBLE);
         return v;

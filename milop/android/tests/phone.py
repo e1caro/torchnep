@@ -5,7 +5,7 @@
 
 The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
 answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
-phone. Then, with invented data, pictures of the app and of every widget, by day and by night."""
+phone. Then, with invented data, pictures of the app and of every widget, in several of its looks."""
 import http.cookiejar, json, os, re, subprocess, sys, tempfile, time, urllib.request
 import xml.etree.ElementTree as ET
 
@@ -124,7 +124,7 @@ def main():
     time.sleep(3)
     adb('wait-for-device')
     sh('settings put system screen_off_timeout 1800000; svc power stayon true')
-    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null; cmd uimode night no; settings put secure show_ime_with_hard_keyboard 1')
+    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null; settings put secure show_ime_with_hard_keyboard 1')
     print(adb('install', '-r', apk, wait=240), adb('install', '-r', double, wait=120), flush=True)
     for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO'):
         sh(f'pm grant app.milop android.permission.{p}')
@@ -217,34 +217,45 @@ def main():
     shot('16-tarjeta')
     sh('input keyevent BACK; input keyevent BACK')
 
-    for look in ('dia', 'noche'):
-        sh('cmd uimode night ' + ('yes' if look == 'noche' else 'no'))
-        time.sleep(2)
+    for look in ('Laguna', 'Nube', 'Brasa'):
+        if look != 'Laguna':  # as a person does it: More, Settings, and the look
+            sh('am start -W -n app.milop/.Main')
+            tap('Más', 15, exact=True)
+            tap('Ajustes', 10, exact=True)
+            adb('logcat', '-c')
+            if not until(lambda: find(look), 4):
+                sh(f'input swipe {size[0] // 2} {size[1] * 2 // 3} {size[0] // 2} {size[1] // 3} 400')
+                time.sleep(1)
+            ok(tap(look, 10), 'the look is chosen: ' + look)
+            time.sleep(1.5)
+            shot(f'20-app-{look.lower()}')
         widgets(f'Bar:{w}x64,Day:{w}x{min(560, h - 90)}')
-        shot(f'20-widget-dia-{look}')
-        if look == 'dia':
+        shot(f'21-widget-dia-{look.lower()}')
+        if look == 'Laguna':
             ok(tap('Compra ', 10), 'the shopping of the widget')
             time.sleep(1.5)
-            shot('21-widget-compra')
-            before = find('Café')
+            shot('22-widget-compra')
             row = until(lambda: find('Marcar como comprado'), 5)
             sh(f'input tap {row[0]} {row[1]}') if row else None
             time.sleep(3)
-            shot('22-widget-comprado')
+            shot('23-widget-comprado')
             ok(tap('Mensajes ', 10), 'the messages of the widget')
             time.sleep(1.5)
-            shot('23-widget-mensajes')
+            shot('24-widget-mensajes')
             ok(tap('Agenda', 10, exact=True), 'back to the agenda')
             ok(tap('Ver el mes', 10, exact=True), 'the month inside the widget')
             time.sleep(1.5)
-            shot('24-widget-dia-mes')
+            shot('25-widget-dia-mes')
+            tap('Hablar', 5, exact=True)
+            time.sleep(2)
+            shot('26-hablar')
+            sh('input keyevent BACK; input keyevent BACK')
         widgets(f'Month:{w}x{min(600, h - 20)}')
-        shot(f'25-widget-mes-{look}')
+        shot(f'27-widget-mes-{look.lower()}')
     widgets(f'Day:{w}x300,Month:{w}x330')
-    shot('26-widgets-bajos')
+    shot('28-widgets-bajos')
     if tap('Reunión', 5):
         ok('app.milop/.Main' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 'touching an appointment opens Milop')
-    sh('cmd uimode night no')
     return pc
 
 

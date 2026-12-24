@@ -41,7 +41,7 @@ type program struct {
 	box  *voice.Box
 	dir  string
 	quit chan struct{}
-	look bool // whether the window may be opened (not in tests)
+	seen bool // whether the window may be opened (not in tests)
 }
 
 func main() {
@@ -93,7 +93,7 @@ func main() {
 	if err != nil {
 		fail("No puedo abrir la llave de tus datos", err)
 	}
-	p := &program{dir: *dir, quit: make(chan struct{}), look: !*headless}
+	p := &program{dir: *dir, quit: make(chan struct{}), seen: !*headless}
 	host, _ := os.Hostname()
 	p.node, err = core.Open(core.Options{
 		Dir: *dir, Key: key, Name: friendly(host), Kind: "pc", OS: osName, UIPort: *port, LANPort: *lan, AlexaPort: *alexa, UI: ui.FS,
@@ -104,6 +104,13 @@ func main() {
 	}
 	p.box = voice.New(filepath.Join(*dir, "voz"), stats().Num("memTotal")*(1<<20), p.node, engine, p.show)
 	p.node.SetVoice(p.box)
+	p.node.S.Listen(func(l []core.Change) {
+		for _, c := range l {
+			if c.Col == "settings" && c.ID == "look" {
+				go dressWindow(p.look())
+			}
+		}
+	})
 	if *demo && custom {
 		p.node.Demo()
 		time.AfterFunc(7*time.Second, func() {
@@ -159,7 +166,15 @@ func (p *program) stop() {
 	}
 }
 
-func (p *program) show() { openWindow(p.node.URL(), p.dir) }
+func (p *program) show() { openWindow(p.node.URL(), p.dir, p.look()) }
+
+// look is the one chosen in the interface.
+func (p *program) look() string {
+	if d := p.node.S.Get("settings", "look"); d != nil {
+		return d.Str("mode")
+	}
+	return ""
+}
 
 func (p *program) tray() {
 	systray.SetIcon(trayIcon)
@@ -187,7 +202,7 @@ func (p *program) tray() {
 }
 
 func (p *program) notify(n core.Notice) {
-	if !p.look {
+	if !p.seen {
 		return
 	}
 	if err := toast(n, func(view string) {

@@ -44,11 +44,12 @@ public final class Main extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        voice = new Voice(this);
+        voice = new Voice(this, (state, v) -> js("milopMood('" + state + "'," + v + ")"));
         near = getApplicationContext().getSystemService(WifiManager.class).createMulticastLock("milop");
         near.setReferenceCounted(false);
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.fog));
+        web.setBackgroundColor(Look.of(this).page);
+        dress();
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web, new ViewGroup.LayoutParams(-1, -1));
         WebSettings s = web.getSettings();
@@ -203,6 +204,11 @@ public final class Main extends Activity {
         }
         voice.listen(new Voice.Heard() {
             @Override
+            public void level(float v) {
+                js("milopMood('listening'," + v + ")");
+            }
+
+            @Override
             public void part(String text) {
                 js("window.milopHearing&&milopHearing(" + JSONObject.quote(text) + ")");
             }
@@ -216,7 +222,17 @@ public final class Main extends Activity {
         });
     }
 
-    static void bars(Window w, boolean dark, int color) {
+    /** The look, on what is around the page. */
+    private void dress() {
+        Look l = Look.of(this);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(l.page));
+        web.setBackgroundColor(l.page);
+        bars(getWindow(), l);
+    }
+
+    static void bars(Window w, Look l) {
+        int color = l.page;
+        boolean dark = !l.light;
         w.setStatusBarColor(color);
         w.setNavigationBarColor(color);
         int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, now = w.getDecorView().getSystemUiVisibility();
@@ -256,8 +272,13 @@ public final class Main extends Activity {
         }
 
         @JavascriptInterface
-        public void look(boolean dark) {
-            Core.main.post(() -> bars(getWindow(), dark, dark ? 0xff0a1a2c : 0xffe4ebf1));
+        public void look(String name, boolean dark) {
+            Core.main.post(() -> {
+                boolean other = !Look.of(Main.this).name.equals(name);
+                Look.of(Main.this, name);
+                dress();
+                if (other) Widgets.refresh(Main.this);
+            });
         }
     }
 }

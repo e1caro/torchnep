@@ -68,7 +68,7 @@ function hoy() {
     ${card('day', 'Hoy', h`${left.length ? h`<ul>${left.map(eventLine)}</ul>` : h`<p class="none">${ev.length ? 'Nada más por hoy.' : 'Nada en la agenda.'}</p>`}${next.length > 0 && h`<h3>Mañana</h3><ul>${next.map(eventLine)}</ul>`}`, 'agenda')}
     ${(!steps || inbox.length > 0) && card('post', 'Mensajes', inbox.length ? inbox.slice(0, 6).map(x => postLine(x)) : h`<p class="none">No hay nada nuevo de nadie.</p>`, 'bandeja', inbox.length)}</div>
   <div class="stage"><div class="well" data-well></div><div id="speech"></div>
-    <form class="ask" data-form="ask"><textarea id="ask0" name="text" rows="1" placeholder="Pídeme algo" aria-label="Pídeme algo" enterkeyhint="send"></textarea>${S.mic() && h`<button type="button" class="send" data-act="listen" aria-label="Hablar">${i('mic')}</button>`}<button class="send go" aria-label="Enviar">${i('send')}</button></form>
+    <form class="ask" data-form="ask"><textarea id="ask0" name="text" rows="1" placeholder="Pídeme algo" aria-label="Pídeme algo" enterkeyhint="send"></textarea><button class="send go" aria-label="Enviar">${i('send')}</button></form>
     ${timers.length > 0 && h`<div class="chips timers">${timers.map(x => h`<span class="chip">${i('clock')}${x.label || 'Temporizador'} <span data-end="${x.end}"></span><button data-act="del" data-col="timers" data-id="${x.id}" aria-label="Quitar">${i('x')}</button></span>`)}</div>`}</div>
   <div class="side right">
     ${card('todo', 'Tareas', h`${ts.length + some.length ? h`<ul>${ts.map(x => taskLine(x))}${some.map(x => taskLine(x))}</ul>` : h`<p class="none">No queda nada pendiente.</p>`}${habits.length > 0 && h`<h3>Hábitos</h3><div class="chips">${habits.map(x => { const on = did(x.id, date); return h`<button class="chip ${on && 'on'}" data-act="habit" data-id="${x.id}" data-day="${date}" aria-pressed="${on ? 'true' : 'false'}">${on && i('ok')}${x.name}</button>`; })}</div>`}`, 'tareas', ts.length)}
@@ -377,6 +377,7 @@ export const ACTS = {
   'alexa-copy': async () => { const m = await run(() => api('alexa/model')); if (m) copy(JSON.stringify(m, null, 2)); },
   look: b => run(() => put('settings', 'look', { mode: b.dataset.id })),
   'voice-get': b => run(() => api('voice', { do: 'install', kind: b.dataset.id })),
+  'voice-first': b => { closeSheet(); S.go('ajustes', 'voz'); run(() => api('voice', { do: 'install', kind: b.dataset.id })); },
   'voice-halt': () => run(() => api('voice', { do: 'halt' })),
   'voice-learn': () => run(() => api('voice', { do: 'learn' })),
   'voice-hush': () => run(() => api('voice', { do: 'stop' })),

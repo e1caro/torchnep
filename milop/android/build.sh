@@ -32,9 +32,11 @@ native() {
 pids=()
 for abi in ${ABIS:-arm64-v8a x86_64}; do native "$abi" & pids+=($!); done
 
+python3 looks.py build/looks
 "$BUILD_TOOLS/aapt2" compile --dir res -o build/res.zip
+"$BUILD_TOOLS/aapt2" compile --dir build/looks -o build/looks.zip
 "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$ANDROID_JAR" --manifest AndroidManifest.xml -A assets --java build/gen \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code "${VERSION##*.}" --version-name "$VERSION" --no-version-vectors build/res.zip
+  --min-sdk-version 26 --target-sdk-version 34 --version-code "${VERSION##*.}" --version-name "$VERSION" --no-version-vectors build/res.zip build/looks.zip
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR:$BUILD_TOOLS/core-lambda-stubs.jar" \
   -d build/classes $(find build/gen src -name '*.java')
 jar cf build/classes.jar -C build/classes .
