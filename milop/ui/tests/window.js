@@ -14,7 +14,7 @@ const LOOKS = ['aurora', 'mercurio', 'nube', 'brasa', 'tinta', 'laguna'];
     const c = await b.newContext({ viewport: { width, height }, locale: 'es-ES', reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => problems.push(e.message));
     await p.route('**/api/weather*', r => r.fulfill({ json: { temp: -12, code: 61, text: 'Lluvia', place: 'Sevilla', days: [{ date: '2026-01-01', min: -10.4, max: 21.8, code: 3, rain: 40 }] } }));
     // What the library that opens the window puts in the page
-    await p.addInitScript(() => { window.told = []; Object.defineProperty(window.chrome || (window.chrome = {}), 'webview', { value: { postMessage: s => window.told.push(s) } }); for (const [k, n] of [['outerWidth', 'availWidth'], ['outerHeight', 'availHeight']]) Object.defineProperty(window, k, { get: () => window.large ? screen[n] : k === 'outerWidth' ? innerWidth : 300 }); });
+    await p.addInitScript(() => { window.told = []; Object.defineProperty(window.chrome || (window.chrome = {}), 'webview', { value: { postMessage: s => window.told.push(s) } }); for (const [k, n] of [['outerWidth', 'availWidth'], ['outerHeight', 'availHeight']]) Object.defineProperty(window, k, { get: () => window.large ? screen[n] : k === 'outerWidth' ? innerWidth : 300 }); Object.defineProperty(window, 'screenX', { get: () => (screen.availLeft || 0) + (window.apart || 0) }); Object.defineProperty(window, 'screenY', { get: () => screen.availTop || 0 }); });
     await p.goto(url); await p.waitForSelector('body[data-ready]'); return p;
   };
   const W = await open(1100, 760), M = W.mouse, said = () => W.evaluate(() => window.told.splice(0).join(' '));
@@ -29,7 +29,7 @@ const LOOKS = ['aurora', 'mercurio', 'nube', 'brasa', 'tinta', 'laguna'];
   }
   ok(!wrong, 'its edges stretch it' + wrong);
   const large = v => W.evaluate(x => { window.large = x; dispatchEvent(new Event('resize')); }, v);
-  await large(true); ok(await W.locator('#win [title=Restaurar]').count() === 1, 'large, the button gives it its size back'); await M.click(2, 400); ok(!await said(), '...and it has no edges'); await W.evaluate(() => Object.defineProperty(window, 'screenX', { get: () => 40, configurable: true })); await M.move(3, 400); ok(await W.evaluate(() => document.documentElement.dataset.edge) === 'w', '...unless it is somewhere else, only as big'); await W.evaluate(() => Object.defineProperty(window, 'screenX', { get: () => 0, configurable: true })); await large(false);
+  await large(true); ok(await W.locator('#win [title=Restaurar]').count() === 1, 'large, the button gives it its size back'); await M.click(2, 400); ok(!await said(), '...and it has no edges'); await W.evaluate(() => { window.apart = 40; }); await M.move(3, 400); ok(await W.evaluate(() => document.documentElement.dataset.edge) === 'w', '...unless it is somewhere else, only as big'); await W.evaluate(() => { window.apart = 0; }); await large(false);
   await W.keyboard.press('Control+k'); await W.waitForSelector('#finder'); const q = await W.locator('#win [title=Minimizar]').boundingBox(); await M.click(q.x + 20, q.y + 12);
   ok(await said() === 'Wm' && await W.locator('#finder').isVisible(), 'the buttons answer behind a dialog too'); await W.context().close();
   // Nothing of the page may be under the buttons. Each size on its own page, at the same time.
