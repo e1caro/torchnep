@@ -211,6 +211,8 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		return core.Doc{"reached": n.SyncNow()}, nil
 	case "task":
 		return ok, n.SetTask(in.Str("id"), in.Bool("done"))
+	case "snooze":
+		return ok, n.Snooze(in.Str("id"), int(in.Num("min")))
 	case "bought":
 		return ok, n.Bought(in.Str("id"), 0)
 	case "read":
@@ -218,6 +220,8 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		return ok, nil
 	case "ask":
 		return n.Ask(context.Background(), in.Str("text"), in.Bool("voice"))
+	case "quick":
+		return n.Quick(in.Str("kind"), in.Str("text"), in.Str("date"))
 	case "confirm":
 		ctx, stop := context.WithTimeout(context.Background(), time.Minute)
 		defer stop()

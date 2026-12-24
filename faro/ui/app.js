@@ -131,6 +131,10 @@ S.ask = async (text, silent) => {
 FORMS.ask = async (f, d) => { S.ask(d.text); };
 // The phone calls this with what it has heard.
 window.faroHeard = text => { voice = true; talk(true); S.ask(text); };
+// …with what it is hearing (null when it stops), when its back button is pressed and when it comes back to the front.
+window.faroHearing = text => { const a = $('ask'); a.classList.toggle('hearing', text !== null); a.placeholder = text === null ? 'Pídeme algo' : text || 'Te escucho…'; };
+window.faroBack = () => { if ($('sheet').open) return closeSheet(), true; if (innerWidth <= 1240 && !app.classList.contains('quiet')) return talk(false), true; return false; };
+window.faroSeen = () => { if (document.body.dataset.ready) S.reload().catch(() => {}); };
 
 Object.assign(ACTS, {
   go: b => S.go(b.dataset.id, b.dataset.arg),

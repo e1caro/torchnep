@@ -109,7 +109,9 @@ function chatPane(t) {
 
 let mode = innerWidth > 760 ? 'semana' : 'mes', cursor = today();
 
+let shown0 = '';
 function agenda() {
+  if (S.arg !== shown0) { shown0 = S.arg; if (S.arg) cursor = S.arg; } // come from a widget or a search to a given day
   const c = day(cursor), sel = S.arg || cursor;
   const monday = s => plus(s, -((day(s).getDay() + 6) % 7));
   const a = day(monday(cursor)), b = day(plus(monday(cursor), 6));

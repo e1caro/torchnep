@@ -315,7 +315,26 @@ func (n *Node) onChange(ch []Change) {
 	if local {
 		n.Kick()
 	}
+	if n.opt.Kind == "pc" {
+		go n.tellChats(ch)
+	}
 	n.handleJobs(ch)
+}
+
+// tellChats shows on a computer the messages that have just reached the phone.
+func (n *Node) tellChats(ch []Change) {
+	for _, c := range ch {
+		d := c.Doc
+		if !c.Remote || c.Col != "msgs" || d == nil || d.Str("kind") != "chat" || d.Bool("out") || d.Bool("read") || float64(n.now().UnixMilli())-d.Num("ts") > 4*60e3 || n.Setting("notices")["chat"] == false || n.S.Get("_told", c.ID) != nil {
+			continue
+		}
+		_, _ = n.S.Put("_told", c.ID, Doc{"ts": n.now().UnixMilli()})
+		title := d.Str("chat")
+		if f := d.Str("from"); f != "" && f != title {
+			title = f + " (" + title + ")"
+		}
+		n.notify(Notice{ID: "m-" + shortHash(d.Str("app"), d.Str("chat")), Title: title, Body: clip(d.Str("text"), 240), View: "bandeja"})
+	}
 }
 
 // Kick asks for a round with the other devices soon.
@@ -387,3 +406,4 @@ func (n *Node) tidy() {
 }
 
 var errOffline = errors.New("ese dispositivo no está conectado ahora")
+var errGone = errors.New("eso ya no está")

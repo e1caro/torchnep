@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_bg"
+    android:clipToOutline="true" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="8dp" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="2dp">
+        <ImageView android:id="@+id/month_name" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/today" android:layout_width="wrap_content" android:layout_height="40dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Hoy" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:textColor="@color/sea" android:visibility="gone"/>
+        <ImageView android:id="@+id/before" android:layout_width="38dp" android:layout_height="44dp" android:scaleType="center" android:src="@drawable/ic_before" android:contentDescription="@string/before"/>
+        <ImageView android:id="@+id/after" android:layout_width="38dp" android:layout_height="44dp" android:scaleType="center" android:src="@drawable/ic_after" android:contentDescription="@string/after"/>
+        <ImageView android:id="@+id/add" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="4dp" android:background="@drawable/ask_bg" android:scaleType="center" android:src="@drawable/ic_add" android:contentDescription="@string/add"/>
+        <ImageView android:id="@+id/mic" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/lamp_bg" android:scaleType="center" android:src="@drawable/ic_mic_dark" android:contentDescription="@string/talk"/>
+    </LinearLayout>
+    <include layout="@layout/w_letters"/>
+    <LinearLayout android:id="@+id/weeks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:paddingTop="2dp"/>
+</LinearLayout>

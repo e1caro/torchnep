@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fog">#e4ebf1</color>
+    <color name="paper">#f7fafc</color>
+    <color name="ink">#10243e</color>
+    <color name="soft">#4d6078</color>
+    <color name="faint">#8395a8</color>
+    <color name="line">#cdd8e2</color>
+    <color name="sea">#1d5c7a</color>
+    <color name="wash">#dbe7ef</color>
+    <color name="lamp">#ffb627</color>
+    <color name="buoy">#c93f2b</color>
+    <color name="kelp">#256b4f</color>
+</resources>

@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -317,4 +318,50 @@ func (n *Node) SyncNow() int {
 	ctx, stop := context.WithTimeout(n.ctx, 20*time.Second)
 	defer stop()
 	return n.SyncAll(ctx)
+}
+
+// Snooze puts a reminder off. One that repeats keeps its hour, so it gets another for this time only.
+func (n *Node) Snooze(id string, mins int) error {
+	d := n.S.Get("tasks", id)
+	if d == nil {
+		return errGone
+	}
+	t := n.clock().Add(time.Duration(mins) * time.Minute)
+	f := Doc{"date": t.Format(dayFmt), "time": t.Format("15:04")}
+	if d.Str("repeat") != "" {
+		f["text"], f["done"], f["created"] = d.Str("text"), false, n.now().UnixMilli()
+		id = NewID(12)
+	}
+	_, err := n.S.Put("tasks", id, f)
+	return err
+}
+
+// Quick keeps something written in a hurry: a task (the usual), an appointment, something to buy or an expense.
+func (n *Node) Quick(kind, text, date string) (any, error) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil, errors.New("no has escrito nada")
+	}
+	switch kind {
+	case "buy":
+		_, err := n.AddBuy(reItems.Split(text, -1))
+		return Doc{"ok": true}, err
+	case "event":
+		w, left, _ := parseWhen(text, n.clock())
+		if w.Date == "" || !w.Said && date != "" {
+			w.Date = date
+		}
+		return n.AddEvent(left, w, "")
+	case "spend":
+		r, err := n.byRules(n.ctx, askIn{Text: "he gastado " + text})
+		if r == nil && err == nil {
+			err = errors.New("escribe el importe y en qué, por ejemplo: 12,50 en gasolina")
+		}
+		return r, err
+	}
+	w, left, found := parseWhen(text, n.clock())
+	if !found {
+		left = trimTitle(text)
+	}
+	return n.AddTask(left, w)
 }

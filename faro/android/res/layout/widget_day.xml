@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:clipToOutline="true" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+    <ImageView android:id="@+id/band" android:layout_width="match_parent" android:layout_height="86dp" android:scaleType="fitXY"/>
+    <LinearLayout android:id="@+id/week" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingEnd="4dp" android:paddingTop="8dp" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/days" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+        <ImageView android:id="@+id/unfold" android:layout_width="36dp" android:layout_height="56dp" android:scaleType="center" android:src="@drawable/ic_unfold" android:contentDescription="@string/unfold"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/month" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="10dp" android:paddingEnd="10dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical" android:paddingStart="8dp">
+            <ImageView android:id="@+id/month_name" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <ImageView android:id="@+id/before" android:layout_width="42dp" android:layout_height="44dp" android:scaleType="center" android:src="@drawable/ic_before" android:contentDescription="@string/before"/>
+            <ImageView android:id="@+id/after" android:layout_width="42dp" android:layout_height="44dp" android:scaleType="center" android:src="@drawable/ic_after" android:contentDescription="@string/after"/>
+            <ImageView android:id="@+id/fold" android:layout_width="42dp" android:layout_height="44dp" android:scaleType="center" android:src="@drawable/ic_fold" android:contentDescription="@string/fold"/>
+        </LinearLayout>
+        <include layout="@layout/w_letters"/>
+        <LinearLayout android:id="@+id/weeks" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:paddingStart="18dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="20dp">
+            <TextView android:id="@+id/tab1" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:textColor="@color/soft" android:maxLines="1"/>
+            <ImageView android:id="@+id/line1" android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="bottom" android:layout_marginBottom="4dp"/>
+        </FrameLayout>
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="20dp">
+            <TextView android:id="@+id/tab2" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:textColor="@color/soft" android:maxLines="1"/>
+            <ImageView android:id="@+id/line2" android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="bottom" android:layout_marginBottom="4dp"/>
+        </FrameLayout>
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="20dp">
+            <TextView android:id="@+id/tab3" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:textColor="@color/soft" android:maxLines="1"/>
+            <ImageView android:id="@+id/line3" android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="bottom" android:layout_marginBottom="4dp"/>
+        </FrameLayout>
+    </LinearLayout>
+    <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:listSelector="@android:color/transparent"
+        android:clipToPadding="false" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingBottom="6dp" android:scrollbars="none"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="12dp" android:paddingTop="4dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/ask" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/ask_bg" android:gravity="center_vertical" android:paddingStart="18dp" android:text="Pídeme algo" android:textSize="15sp" android:textColor="@color/soft"/>
+        <ImageView android:id="@+id/add" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp" android:background="@drawable/ask_bg" android:scaleType="center" android:src="@drawable/ic_add" android:contentDescription="@string/add"/>
+        <ImageView android:id="@+id/mic" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp" android:background="@drawable/lamp_bg" android:scaleType="center" android:src="@drawable/ic_mic_dark" android:contentDescription="@string/talk"/>
+    </LinearLayout>
+</LinearLayout>

@@ -257,32 +257,7 @@ func (n *Node) api(mux *http.ServeMux) {
 	})
 	// quick adds what was typed into a list, dates in plain words included, without a conversation about it.
 	post("quick", func(_ context.Context, in Doc) (any, error) {
-		text := strings.TrimSpace(in.Str("text"))
-		if text == "" {
-			return nil, errors.New("no has escrito nada")
-		}
-		switch in.Str("kind") {
-		case "buy":
-			_, err := n.AddBuy(reItems.Split(text, -1))
-			return ok, err
-		case "event":
-			w, left, _ := parseWhen(text, n.clock())
-			if w.Date == "" || !w.Said && in.Str("date") != "" {
-				w.Date = in.Str("date")
-			}
-			return n.AddEvent(left, w, "")
-		case "spend":
-			r, err := n.byRules(n.ctx, askIn{Text: "he gastado " + text})
-			if r == nil && err == nil {
-				err = errors.New("escribe el importe y en qué, por ejemplo: 12,50 en gasolina")
-			}
-			return r, err
-		}
-		w, left, found := parseWhen(text, n.clock())
-		if !found {
-			left = trimTitle(text)
-		}
-		return n.AddTask(left, w)
+		return n.Quick(in.Str("kind"), in.Str("text"), in.Str("date"))
 	})
 	post("forget", func(_ context.Context, _ Doc) (any, error) {
 		for _, d := range n.S.List("chat", nil) {

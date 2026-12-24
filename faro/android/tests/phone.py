@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Tries Faro on an Android emulator, connected to a copy for computers that runs next to it.
+
+    phone.py <Faro.apk> <double.apk> <faro-linux> <folder for pictures>
+
+The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
+answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
+phone. Then, with invented data, pictures of the app and of every widget, by day and by night."""
+import http.cookiejar, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import xml.etree.ElementTree as ET
+
+apk, double, program, shots = [os.path.abspath(a) for a in sys.argv[1:5]]
+os.makedirs(shots, exist_ok=True)
+log = open(os.path.join(shots, 'log.txt'), 'w')
+failed = 0
+
+
+def ok(good, what):
+    global failed
+    print(('ok    ' if good else 'FAIL  ') + what, flush=True)
+    failed += not good
+    return good
+
+
+def adb(*a, wait=60):
+    try:
+        r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=wait, errors='replace')
+        return (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return ''
+
+
+def sh(cmd, wait=60):
+    return adb('shell', cmd, wait=wait)
+
+
+def shot(name):
+    with open(os.path.join(shots, name + '.png'), 'wb') as f:
+        subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, timeout=60)
+
+
+def until(fn, secs, every=1.0):
+    end = time.time() + secs
+    while True:
+        r = fn()
+        if r or time.time() > end:
+            return r
+        time.sleep(every)
+
+
+def logged(text, secs, tag='Faro'):
+    return until(lambda: text in sh(f'logcat -d -s {tag}'), secs)
+
+
+def fresh_log():
+    log.write(sh('logcat -d -v time Faro:V Doble:V AndroidRuntime:E GoLog:V libc:F DEBUG:F *:S') + '\n----\n')
+    log.flush()
+    adb('logcat', '-c')
+
+
+def nodes():
+    sh('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1')
+    x = sh('cat /sdcard/ui.xml')
+    try:
+        return list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
+    except (ValueError, ET.ParseError):
+        return []
+
+
+def find(text, exact=False):
+    for n in reversed(nodes()):
+        for k in ('text', 'content-desc'):
+            v = n.get(k) or ''
+            if v == text or not exact and text in v:
+                x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds')))
+                if x2 > x1 and y2 > y1:
+                    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def tap(text, secs=20, exact=False):
+    p = until(lambda: find(text, exact), secs, .5)
+    if p:
+        sh(f'input tap {p[0]} {p[1]}')
+        time.sleep(1.2)
+    return bool(p)
+
+
+class PC:
+    def __init__(self):
+        self.dir = tempfile.mkdtemp()
+        self.p = subprocess.Popen([program, '--sin-ventana', '--datos', self.dir, '--puerto', '48300', '--puerto-red', '48301', '--puerto-alexa', '-1'], stdout=subprocess.PIPE, text=True)
+        url = self.p.stdout.readline().strip()
+        self.base = url.split('/?')[0]
+        self.web = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.web.open(url).read()
+
+    def get(self, path):
+        return json.load(self.web.open(self.base + '/api/' + path))
+
+    def post(self, path, **d):
+        r = urllib.request.Request(self.base + '/api/' + path, json.dumps(d).encode(), {'X-Faro': '1'})
+        try:
+            return json.load(self.web.open(r, timeout=60))
+        except urllib.error.HTTPError as e:
+            return {'error': e.read().decode()}
+
+    def cols(self, name):
+        return list(self.get('all')['cols'].get(name, {}).values())
+
+
+def widgets(show, secs=25):
+    adb('logcat', '-c')
+    sh(f"am start -W -n com.whatsapp/.Home --es show '{show}'")
+    for one in show.split(','):
+        ok(logged('widget drawn: ' + one.split(':')[0], secs), 'widget ' + one)
+    if 'Day' in show:
+        ok(logged('widget list:', secs), '...with its list')
+    time.sleep(2.5)
+
+
+def main():
+    pc = PC()
+    adb('root')
+    time.sleep(3)
+    adb('wait-for-device')
+    sh('settings put system screen_off_timeout 1800000; svc power stayon true')
+    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null; cmd uimode night no; settings put secure show_ime_with_hard_keyboard 1')
+    print(adb('install', '-r', apk, wait=240), adb('install', '-r', double, wait=120), flush=True)
+    for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO'):
+        sh(f'pm grant app.faro android.permission.{p}')
+    sh('pm grant com.whatsapp android.permission.POST_NOTIFICATIONS')
+    sh('cmd notification allow_listener app.faro/app.faro.Listener; dumpsys deviceidle whitelist +app.faro > /dev/null; appwidget grantbind --package com.whatsapp --user 0')
+    adb('logcat', '-c')
+
+    # ---- it opens, and joins the computer by the link its code carries ----
+    code = pc.post('pair/start')['code'].replace('-', '')
+    sh(f"am start -W -a android.intent.action.VIEW -d 'faro://pair?a=10.0.2.2:48301&c={code}'")
+    ok(logged('core started', 40), 'the core runs in the phone')
+    ok(logged('page ready', 60), 'the interface opens')
+    ok(tap('Conectar', 40, exact=True), 'the link of the code opens the form to connect')
+    phone = until(lambda: next((d for d in pc.get('devices') if d.get('kind') == 'movil'), None), 40)
+    shot('01-conectado')
+    if not ok(phone, 'the phone is one of the devices of the computer'):
+        return pc
+
+    # ---- a message arrives ----
+    sh("am broadcast -n com.whatsapp/.Chat --es from Irene --es text '¿Vienes el sábado? 🎉'")
+    ok(logged('messages from whatsapp: 1 new', 25), 'the phone reads a WhatsApp notification')
+    msg = until(lambda: next((m for m in pc.cols('msgs') if m.get('chat') == 'Irene'), None), 40)
+    ok(msg and msg['text'] == '¿Vienes el sábado? 🎉', 'the message is on the computer: ' + str(msg and msg['text']))
+    r = pc.post('message', app='whatsapp', chat='Irene', text='Claro, llevo postre ñam')
+    print('      ', r)
+    ok(logged('answered: Claro, llevo postre ñam', 40, 'Doble'), 'the answer written on the computer goes out through WhatsApp')
+    ok(until(lambda: any(m.get('out') and m['chat'] == 'Irene' for m in pc.cols('msgs')), 30), '...and is in the conversation')
+
+    # ---- the calendar ----
+    sh("content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=ci&account_type=LOCAL' --bind account_name:s:ci --bind account_type:s:LOCAL --bind name:s:ci "
+       '--bind calendar_displayName:s:CI --bind calendar_color:i:-12417548 --bind calendar_access_level:i:700 --bind ownerAccount:s:ci --bind visible:i:1 --bind sync_events:i:1')
+    cal = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.calendar/calendars --projection _id'))
+    now = int(sh('date +%s'))
+    if ok(cal, 'a calendar on the emulator'):
+        sh(f'content insert --uri content://com.android.calendar/events --bind calendar_id:i:{cal[-1]} --bind title:s:Dentista --bind dtstart:l:{(now + 7200) * 1000} --bind dtend:l:{(now + 9000) * 1000} --bind eventTimezone:s:Europe/Madrid')
+        ev = until(lambda: next((e for e in pc.cols('events') if e.get('title') == 'Dentista'), None), 60)
+        ok(ev, 'an appointment of the phone reaches the computer: ' + str(ev and (ev['date'], ev['start'])))
+        if ev:
+            pc.post('del', col='events', id=ev['id'])
+            ok(until(lambda: 'Dentista' not in sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'"), 40), 'deleted on the computer, it goes from the calendar of the phone')
+
+    # ---- something due, with the app out of sight ----
+    sh('input keyevent KEYCODE_HOME')
+    when = sh(f'date -d @{now + 100} +"%Y-%m-%d %H:%M"').split()
+    pc.post('put', col='tasks', fields={'text': 'Sacar la pizza', 'date': when[0], 'time': when[1], 'done': False})
+    notice = lambda: 'Sacar la pizza' in sh('dumpsys notification --noredact')
+    ok(until(notice, 130, 4), 'a task put in on the computer sounds on the phone at its time')
+    ok(pc.post('control', device=phone['id'], action='ring').get('error') is None, 'the computer makes the phone ring')
+    sh('cmd statusbar expand-notifications')
+    time.sleep(2)
+    shot('02-avisos')
+    sh('cmd statusbar collapse')
+    fresh_log()
+
+    # ---- pictures, with invented data ----
+    owner = sh('stat -c %u /data/data/app.faro')
+    sh('am force-stop app.faro; mkdir -p /data/data/app.faro/shared_prefs; echo \'<?xml version="1.0" encoding="utf-8"?><map><boolean name="demo" value="true"/></map>\' > /data/data/app.faro/shared_prefs/pruebas.xml; '
+       f'chown {owner}:{owner} /data/data/app.faro/shared_prefs /data/data/app.faro/shared_prefs/pruebas.xml; restorecon -R /data/data/app.faro/shared_prefs')
+    size = [int(x) for x in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
+    density = int(re.findall(r'\d+', sh('wm density'))[-1]) / 160
+    w, h = int(size[0] / density) - 24, int(size[1] / density) - 100
+    sh('am start -W -n app.faro/.Main')
+    ok(logged('page ready', 60), 'it opens again')
+    time.sleep(4)
+    shot('10-hoy')
+    for n, view in enumerate(('agenda', 'compra', 'bandeja', 'Más'), 11):
+        if tap(view.capitalize(), 10, exact=True):
+            time.sleep(1)
+            shot(f'{n}-{view.lower().replace("á", "a")}')
+            if view == 'Más':
+                sh('input keyevent BACK')
+    sh('am start -n app.faro/.Permits')
+    time.sleep(2)
+    shot('15-permisos')
+    sh('am start -W -n app.faro/.Quick --es kind ask')
+    time.sleep(2)
+    if tap('Pídeme algo', 10):
+        sh('input text "que%stengo%shoy"')
+        tap('Enviar', 10, exact=True)
+        ok(until(lambda: find('Reunión'), 20), 'the card answers over the home screen')
+    shot('16-tarjeta')
+    sh('input keyevent BACK; input keyevent BACK')
+
+    for look in ('dia', 'noche'):
+        sh('cmd uimode night ' + ('yes' if look == 'noche' else 'no'))
+        time.sleep(2)
+        widgets(f'Bar:{w}x64,Day:{w}x{min(560, h - 90)}')
+        shot(f'20-widget-dia-{look}')
+        if look == 'dia':
+            ok(tap('Compra ', 10), 'the shopping of the widget')
+            time.sleep(1.5)
+            shot('21-widget-compra')
+            before = find('Café')
+            row = until(lambda: find('Marcar como comprado'), 5)
+            sh(f'input tap {row[0]} {row[1]}') if row else None
+            time.sleep(3)
+            shot('22-widget-comprado')
+            ok(tap('Mensajes ', 10), 'the messages of the widget')
+            time.sleep(1.5)
+            shot('23-widget-mensajes')
+            ok(tap('Agenda', 10, exact=True), 'back to the agenda')
+            ok(tap('Ver el mes', 10, exact=True), 'the month inside the widget')
+            time.sleep(1.5)
+            shot('24-widget-dia-mes')
+        widgets(f'Month:{w}x{min(600, h - 20)}')
+        shot(f'25-widget-mes-{look}')
+    widgets(f'Day:{w}x300,Month:{w}x330')
+    shot('26-widgets-bajos')
+    if tap('Reunión', 5):
+        ok('app.faro/.Main' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 'touching an appointment opens Faro')
+    sh('cmd uimode night no')
+    return pc
+
+
+pc = None
+try:
+    pc = main()
+finally:
+    fresh_log()
+    log.close()
+    everything = open(os.path.join(shots, 'log.txt'), errors='replace').read()
+    for bad in ('FATAL EXCEPTION', 'Fatal signal', 'panic:', ' E Faro', 'E/Faro'):
+        if bad in everything:
+            i = everything.index(bad)
+            ok(False, 'in the log: ' + everything[i:i + 1800])
+    print(everything[-3500:])
+    if pc:
+        pc.p.terminate()
+print('all right' if not failed else f'{failed} failed')
+sys.exit(bool(failed))

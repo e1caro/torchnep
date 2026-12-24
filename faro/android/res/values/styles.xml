@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Page" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/sea</item>
+        <item name="android:windowBackground">@color/fog</item>
+        <item name="android:statusBarColor">@color/fog</item>
+        <item name="android:navigationBarColor">@color/fog</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Card" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:colorAccent">@color/sea</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.4</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+</resources>

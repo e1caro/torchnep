@@ -94,3 +94,87 @@ jobs:
         with:
           name: faro-windows
           path: out
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: faro/go.mod
+          cache-dependency-path: faro/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Tools and signing key
+        env:
+          KEY: ${{ secrets.FITQUEST_KEYSTORE }}
+        run: |
+          PLATFORM="$ANDROID_HOME/platforms/android-34"
+          [ -f "$PLATFORM/android.jar" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" > /dev/null
+          NDK=${ANDROID_NDK_LATEST_HOME:-$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)}
+          {
+            echo "ANDROID_JAR=$PLATFORM/android.jar"
+            echo "BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            echo "NDK=$NDK"
+            echo "KEYSTORE=$RUNNER_TEMP/faro.jks"
+            echo "KEY_ALIAS=fitquest"
+          } >> "$GITHUB_ENV"
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/faro.jks"
+          else
+            echo "::warning::No FITQUEST_KEYSTORE secret: signed with a one-off key, so a later APK will not update this one."
+            keytool -genkeypair -keystore "$RUNNER_TEMP/faro.jks" -alias fitquest -keyalg RSA -keysize 2048 -validity 10000 -storepass fitquest -keypass fitquest -dname "CN=Faro"
+          fi
+      - name: Build the app and the stand-in for WhatsApp
+        env:
+          KEY_PASS: ${{ secrets.FITQUEST_KEY_PASS || 'fitquest' }}
+          VERSION: 1.${{ github.run_number }}
+        run: |
+          faro/android/build.sh
+          faro/android/tests/double.sh faro/dist/double.apk
+          "$BUILD_TOOLS/aapt2" dump badging faro/dist/Faro.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faro-movil
+          path: faro/dist/Faro.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faro-movil-pruebas
+          path: faro/dist/double.apk
+
+  phone:
+    needs: [build, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: faro-*
+          path: got
+          merge-multiple: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          chmod +x got/faro-linux
+      - name: The phone connected to a computer
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 faro/android/tests/phone.py got/Faro.apk got/double.apk got/faro-linux out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faro-imagenes-movil
+          path: out

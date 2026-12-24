@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for the check on an emulator. It takes the name of WhatsApp to send Faro notifications like its own, and
+     shows the widgets the way a home screen does. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.whatsapp">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <queries><package android:name="app.faro"/></queries>
+    <application android:label="WhatsApp" android:icon="@android:drawable/sym_action_chat">
+        <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.Light.NoActionBar"/>
+        <receiver android:name=".Chat" android:exported="true"/>
+    </application>
+</manifest>
