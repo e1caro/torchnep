@@ -225,7 +225,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gpu: [lavapipe]
+        part: [encargos, movil, aspecto]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -254,12 +254,12 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
-          script: python3 milop/android/tests/phone.py got/Milop.apk got/double.apk got/milop-linux got/tienda out
+          emulator-options: -no-window -gpu lavapipe -noaudio -no-boot-anim -camera-back none
+          script: python3 milop/android/tests/phone.py got/Milop.apk got/double.apk got/milop-linux got/tienda out ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: milop-imagenes-movil-${{ matrix.gpu }}
+          name: milop-imagenes-movil-${{ matrix.part }}
           path: out
 
   # The model inside the phone: downloaded and talked with, as a person would, with no computer at hand.
@@ -305,7 +305,7 @@ jobs:
   release:
     # From the page of the workflow once it is in the default branch; before that, a commit whose message says so.
     if: github.event_name == 'workflow_dispatch' && inputs.release || github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar Milop]')
-    needs: [build, core, windows, apk]
+    needs: [build, core, windows, apk, phone, phone-ia, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

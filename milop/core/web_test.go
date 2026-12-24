@@ -132,6 +132,21 @@ func TestAlarms(t *testing.T) {
 	if n.Tick(); len(told) != 1 {
 		t.Errorf("on a Saturday it sounded %+v", told[1:])
 	}
+	// Five minutes more: the one that sounded goes, and one that repeats stays
+	nap, err := n.AddAlarm(When{Time: "06:31"}, "Pan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(time.Minute)
+	was := len(n.S.List("alarms", nil))
+	if err := n.AlarmAgain("a-"+nap.ID(), "Pan", 5); err != nil || n.S.Get("alarms", nap.ID()) != nil || len(n.S.List("alarms", nil)) != was {
+		t.Errorf("five minutes more: %v, %v", err, n.S.List("alarms", nil))
+	}
+	for _, d := range n.S.List("alarms", func(d Doc) bool { return d.Str("repeat") != "" }) {
+		if _ = n.AlarmAgain("a-"+d.ID(), "", 5); n.S.Get("alarms", d.ID()) == nil {
+			t.Error("the one that repeats went")
+		}
+	}
 	if got := said(t, n, "quita todas las alarmas").Str("text"); !strings.HasPrefix(got, "Quitada") || len(n.alarms()) != 0 {
 		t.Errorf("%q, and %d are left", got, len(n.alarms()))
 	}

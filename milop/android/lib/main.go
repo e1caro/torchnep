@@ -267,7 +267,7 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		go n.Warm()
 		return ok, nil
 	case "again":
-		return ok, n.AlarmAgain(in.Str("label"), int(in.Num("min")))
+		return ok, n.AlarmAgain(in.Str("id"), in.Str("label"), int(in.Num("min")))
 	case "bought":
 		return ok, n.Bought(in.Str("id"), 0)
 	case "read":

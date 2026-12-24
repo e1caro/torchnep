@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tries Milop on an Android emulator, connected to a copy for computers that runs next to it.
 
-    phone.py <Milop.apk> <double.apk> <milop-linux> <tienda> <folder for pictures>
+    phone.py <Milop.apk> <double.apk> <milop-linux> <tienda> <folder for pictures> [part]
+
+It takes half an hour, so it can be run in parts, each on an emulator of its own: encargos, movil, aspecto.
 
 The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
 answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
@@ -13,6 +15,9 @@ from emu import *
 
 apk, double, program, shop = [os.path.abspath(a) for a in sys.argv[1:5]]
 begin(sys.argv[5])
+part = sys.argv[6] if len(sys.argv) > 6 else ''
+PARTS = ('encargos', 'movil', 'aspecto')
+assert part in ('', *PARTS), part
 kids = []
 
 
@@ -172,31 +177,8 @@ def deeds(pc, phone):
     sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; input keyevent HOME')
 
 
-def main():
-    kids.append(subprocess.Popen([shop, '0.0.0.0:48090', '127.0.0.1:11434']))
-    pc = PC()
-    ready()
-    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null')
-    print(adb('install', '-r', apk, wait=240), flush=True)
-    keyboard(double)
-    tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')  # before the phone starts it by itself
-    for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO', 'CALL_PHONE', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'):
-        sh(f'pm grant app.milop android.permission.{p}')
-    sh('pm grant com.whatsapp android.permission.POST_NOTIFICATIONS')
-    sh('cmd notification allow_listener app.milop/app.milop.Listener; dumpsys deviceidle whitelist +app.milop > /dev/null; appwidget grantbind --package com.whatsapp --user 0')
-    adb('forward', 'tcp:47801', 'tcp:47801')  # the way from the computer to the phone, which on an emulator does not exist
-    adb('logcat', '-c')
-
-    # ---- it opens, and joins the computer by the link its code carries ----
-    code = pc.post('pair/start')['code'].replace('-', '')
-    sh(f"am start -W -a android.intent.action.VIEW -d 'milop://pair?a=10.0.2.2:48301&c={code}'")
-    ok(logged('page ready', 90), 'the interface opens')
-    ok(tap('Conectar', 40, exact=True), 'the link of the code opens the form to connect')
-    phone = until(lambda: next((d for d in pc.get('devices') if d.get('kind') == 'movil'), None), 40)
-    shot('01-conectado')
-    if not ok(phone, 'the phone is one of the devices of the computer'):
-        return pc
-
+def both(pc, phone):
+    """What the phone and the computer do together."""
     # ---- the forecast, from the real service ----
     place = next((p for p in pc.get('places?q=Sevilla') if 'España' in p['region']), None)
     if ok(place, 'the city is found: ' + str(place)):
@@ -229,17 +211,13 @@ def main():
             pc.post('del', col='events', id=ev['id'])
             ok(until(lambda: 'Dentista' not in sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'"), 40), 'deleted on the computer, it goes from the calendar of the phone')
 
-    # ---- errands on the web ----
-    errands(pc)
-    fresh_log()
-
     # ---- the rest that one asks a phone ----
     deeds(pc, phone)
     fresh_log()
 
     # ---- something due, with the app out of sight ----
     sh('input keyevent KEYCODE_HOME')
-    when = sh(f'date -d @{now + 100} +"%Y-%m-%d %H:%M"').split()
+    when = sh(f'date -d @{int(sh("date +%s")) + 100} +"%Y-%m-%d %H:%M"').split()
     pc.post('put', col='tasks', fields={'text': 'Sacar la pizza', 'date': when[0], 'time': when[1], 'done': False})
     notice = lambda: 'Sacar la pizza' in sh('dumpsys notification --noredact')
     ok(until(notice, 130, 4), 'a task put in on the computer sounds on the phone at its time')
@@ -250,6 +228,8 @@ def main():
     sh('cmd statusbar collapse')
     fresh_log()
 
+
+def appearance():
     # ---- pictures, with invented data ----
     sh('am force-stop app.milop')
     tests_only('<boolean name="demo" value="true"/>')
@@ -317,6 +297,40 @@ def main():
     shot('28-widgets-bajos')
     if tap('Reunión', 5):
         ok('app.milop/.Main' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 'touching an appointment opens Milop')
+
+
+def main():
+    kids.append(subprocess.Popen([shop, '0.0.0.0:48090', '127.0.0.1:11434']))
+    pc = PC()
+    ready()
+    sh('setprop persist.sys.timezone Europe/Madrid; service call alarm 3 s16 Europe/Madrid > /dev/null')
+    print(adb('install', '-r', apk, wait=240), flush=True)
+    keyboard(double)
+    tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')  # before the phone starts it by itself
+    for p in ('POST_NOTIFICATIONS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_CONTACTS', 'RECORD_AUDIO', 'CALL_PHONE', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'):
+        sh(f'pm grant app.milop android.permission.{p}')
+    sh('pm grant com.whatsapp android.permission.POST_NOTIFICATIONS')
+    sh('cmd notification allow_listener app.milop/app.milop.Listener; dumpsys deviceidle whitelist +app.milop > /dev/null; appwidget grantbind --package com.whatsapp --user 0')
+    adb('forward', 'tcp:47801', 'tcp:47801')  # the way from the computer to the phone, which on an emulator does not exist
+    adb('logcat', '-c')
+
+    # ---- it opens, and joins the computer by the link its code carries ----
+    code = pc.post('pair/start')['code'].replace('-', '')
+    sh(f"am start -W -a android.intent.action.VIEW -d 'milop://pair?a=10.0.2.2:48301&c={code}'")
+    ok(logged('page ready', 90), 'the interface opens')
+    ok(tap('Conectar', 40, exact=True), 'the link of the code opens the form to connect')
+    phone = until(lambda: next((d for d in pc.get('devices') if d.get('kind') == 'movil'), None), 40)
+    shot('01-conectado')
+    if not ok(phone, 'the phone is one of the devices of the computer'):
+        return pc
+
+    if part in ('', 'encargos'):
+        errands(pc)
+        fresh_log()
+    if part in ('', 'movil'):
+        both(pc, phone)
+    if part in ('', 'aspecto'):
+        appearance()
     return pc
 
 

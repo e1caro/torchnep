@@ -302,8 +302,13 @@ func (n *Node) AddAlarm(w When, label string) (Doc, error) {
 	return n.S.Add("alarms", Doc{"date": date, "time": w.Time, "repeat": w.Repeat, "label": capital(strings.TrimSpace(label)), "created": n.now().UnixMilli()})
 }
 
-// AlarmAgain is the five minutes more.
-func (n *Node) AlarmAgain(label string, mins int) error {
+// AlarmAgain is the five minutes more. The one that has sounded, by the id of its notice, goes unless it repeats.
+func (n *Node) AlarmAgain(notice, label string, mins int) error {
+	if id, ok := strings.CutPrefix(notice, "a-"); ok {
+		if d := n.S.Get("alarms", id); d != nil && d.Str("repeat") == "" {
+			_ = n.S.Delete("alarms", id)
+		}
+	}
 	t := n.clock().Add(time.Duration(mins) * time.Minute)
 	if label == "Alarma" {
 		label = ""
@@ -320,8 +325,10 @@ func (n *Node) alarmOn(d Doc, date string) bool {
 	return d.Str("repeat") != "" && date > d.Str("date") && happens(Doc{"date": d.Str("date"), "repeat": d.Str("repeat")}, date, n.loc)
 }
 
+// alarms are the ones still to sound.
 func (n *Node) alarms() []Doc {
-	l := n.S.List("alarms", nil)
+	now := n.clock().Format(dayFmt + " 15:04")
+	l := n.S.List("alarms", func(d Doc) bool { return d.Str("repeat") != "" || d.Str("date")+" "+d.Str("time") > now })
 	sort.SliceStable(l, func(i, j int) bool { return l[i].Str("time") < l[j].Str("time") })
 	return l
 }
