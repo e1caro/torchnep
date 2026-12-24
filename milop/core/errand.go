@@ -946,7 +946,7 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			if last {
 				s.Text = trip.honest(v, s.Text)
 				_, _ = n.S.Put("props", id, Doc{"form": trip.form(v), "ticked": trip.ticked})
-				yes, err := n.mayI(ctx, id, w, v, th, s, warned)
+				yes, err := n.mayI(ctx, id, w, v, th, s, warned, trip.other())
 				if err != nil {
 					return "", err
 				}
@@ -983,6 +983,9 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 				touched[v.host()] = true
 			}
 			doErr = w.Press(ctx, s.N, accept)
+			if doErr == nil {
+				trip.chose(th)
+			}
 		case "preguntar":
 			if trip.people > 0 && regexp.MustCompile(`\bcuant[oa]s (?:personas|sois|sereis|comensales|seriais)\b`).MatchString(plain(s.Text)) {
 				did("Ibas a preguntar «%s», pero ya lo ha dicho: %d.", s.Text, trip.people)
@@ -1149,7 +1152,7 @@ func (b *brain) step(ctx context.Context, in stepIn) (*step, error) {
 }
 
 // mayI asks for the yes without which nothing is paid, ordered or sent.
-func (n *Node) mayI(ctx context.Context, id string, w Browser, v *View, t *Thing, s *step, warned string) (word, error) {
+func (n *Node) mayI(ctx context.Context, id string, w Browser, v *View, t *Thing, s *step, warned, other string) (word, error) {
 	name := plain(t.Name)
 	verb := "¿Lo confirmo en " + v.host() + "?"
 	switch {
@@ -1167,6 +1170,9 @@ func (n *Node) mayI(ctx context.Context, id string, w Browser, v *View, t *Thing
 	f := Doc{"button": t.Name, "summary": clip(what, 400), "total": v.Total, "warn": ""}
 	if v.Pay && v.Total == "" {
 		f["warn"] = "No he encontrado el total en la página: míralo antes de decir que sí."
+	}
+	if other != "" {
+		f["warn"] = strings.TrimSpace(f.Str("warn") + " " + other)
 	}
 	if warned != "" {
 		f["warn"] = strings.TrimSpace(f.Str("warn") + " La página pregunta: «" + clip(warned, 300) + "»")

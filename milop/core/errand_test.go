@@ -135,6 +135,31 @@ func TestTrip(t *testing.T) {
 	if l := b.form(form); len(l) != 2 || l[1].Str("value") != "sábado, 26 de diciembre" {
 		t.Errorf("%v", l)
 	}
+	// The hour that was chosen with a button is told too, and that it is another one.
+	b.chose(&Thing{Kind: "botón", Name: "Ver horas"})
+	if b.chose(&Thing{Kind: "botón", Name: "22:15 h"}); b.other() != "La hora elegida son las 22:15, no las 21:00." {
+		t.Errorf("%q", b.other())
+	}
+	if l := b.form(form); len(l) != 3 || l[2].Str("name") != "Hora" || l[2].Str("value") != "22:15" {
+		t.Errorf("%v", l)
+	}
+	b.chose(&Thing{Kind: "botón", Name: "Confirmar 4 personas"})
+	if b.heard("vale, esa"); b.slot != "22:15" {
+		t.Errorf("%q", b.slot)
+	}
+	if b.heard("no, a las 21:30"); b.slot != "" || b.other() != "" {
+		t.Errorf("%q", b.other())
+	}
+	b.chose(&Thing{Kind: "botón", Name: "22:15"})
+	form.Things = append(form.Things, Thing{N: 3, Kind: "lista", Name: "Hora", Val: "22:15"})
+	if l := b.form(form); len(l) != 3 || l[2].Str("value") != "22:15" {
+		t.Errorf("twice the same: %v", l)
+	}
+	for in, want := range map[string]string{"21:00": "21:00", "9.30": "09:30", "a las 20h30": "20:30", "14:00 - Terraza": "14:00", "24,94 €": "", "12 personas": "", "955 000 111": ""} {
+		if got := slotIn(in); got != want {
+			t.Errorf("%s: %q", in, got)
+		}
+	}
 	// An insurance, adverts and a second one of the same are not within reach.
 	c := n.newTrip("compra una cafetera")
 	c.basket = true

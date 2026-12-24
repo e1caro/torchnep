@@ -63,7 +63,7 @@ public class Home extends Activity {
         page.setPadding(0, (int) (44 * k), 0, 0);
         page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xff6f8f8a, 0xff3c5a6b, 0xff8a6f7e}));
         AppWidgetManager m = AppWidgetManager.getInstance(this);
-        for (String one : what.split(",")) {
+        for (String one : what == null ? new String[0] : what.split(",")) { // opened as any other app, it shows nothing
             String[] p = one.split("[:x]");
             int w = Integer.parseInt(p[1]), h = Integer.parseInt(p[2]), id = host.allocateAppWidgetId();
             Bundle o = new Bundle();

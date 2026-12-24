@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -32,7 +33,8 @@ public final class Main extends Activity {
     private WebView web;
     private String home = ""; // http://127.0.0.1:port
     private String wanted; // where to go once the page is there
-    private boolean ready;
+    private boolean ready, lost; // lost: Android has taken the page away
+    private String at = ""; // where in the page the person is
     private Uri shared; // a photo or a document another app gives, until the page is there
     private Voice voice;
     private WifiManager.MulticastLock near; // while it is on the screen the phone hears the computers announce themselves
@@ -78,6 +80,26 @@ public final class Main extends Activity {
             }
 
             @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean again) {
+                String f = Uri.parse(url).getFragment();
+                at = f == null ? "" : f;
+            }
+
+            /** Short of memory, Android closes the page. If nobody says otherwise it closes the whole app with it. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                Log.w(Core.TAG, "the page has gone" + (d.didCrash() ? ", it crashed" : ""));
+                ready = false;
+                lost = true;
+                setContentView(new View(Main.this));
+                Core.main.post(() -> {
+                    v.destroy();
+                    if (onScreen == Main.this) again();
+                });
+                return true;
+            }
+
+            @Override
             public void onPageFinished(WebView v, String url) {
                 if (!url.startsWith(home + "/") || url.contains("?k=")) return;
                 ready = true;
@@ -89,12 +111,18 @@ public final class Main extends Activity {
         load();
     }
 
+    /** A new page, where the other one was. */
+    private void again() {
+        setIntent(at(this, at));
+        recreate();
+    }
+
     private void load() {
         Core.work.execute(() -> {
             try {
                 String url = Core.start(this);
                 Core.main.post(() -> {
-                    if (isDestroyed()) return;
+                    if (isDestroyed() || lost) return;
                     home = url.substring(0, url.indexOf("/?"));
                     web.loadUrl(url);
                 });
@@ -145,7 +173,7 @@ public final class Main extends Activity {
     }
 
     void js(String code) {
-        web.evaluateJavascript(code, null);
+        if (!lost) web.evaluateJavascript(code, null);
     }
 
     void outside(String url) {
@@ -161,6 +189,10 @@ public final class Main extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (lost) {
+            moveTaskToBack(true);
+            return;
+        }
         // First what is open over the page, then the page before, then out.
         web.evaluateJavascript("!!(window.milopBack&&milopBack())", r -> {
             if ("true".equals(r)) return;
@@ -181,6 +213,10 @@ public final class Main extends Activity {
         super.onResume();
         onScreen = this;
         near.acquire();
+        if (lost) {
+            again();
+            return;
+        }
         web.onResume();
         js("window.milopSeen&&milopSeen()");
         Core.ask(this, "phone", Phone.state(this), null);
@@ -191,7 +227,7 @@ public final class Main extends Activity {
     protected void onPause() {
         super.onPause();
         near.release();
-        web.onPause();
+        if (!lost) web.onPause();
         voice.stop();
     }
 
@@ -206,7 +242,7 @@ public final class Main extends Activity {
     @Override
     protected void onDestroy() {
         voice.close();
-        web.destroy();
+        if (!lost) web.destroy();
         super.onDestroy();
     }
 
@@ -244,7 +280,7 @@ public final class Main extends Activity {
     private void dress() {
         Look l = Look.of(this);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(l.page));
-        web.setBackgroundColor(l.page);
+        if (!lost) web.setBackgroundColor(l.page);
         bars(getWindow(), l);
     }
 

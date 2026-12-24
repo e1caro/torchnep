@@ -176,6 +176,8 @@ def finish():
     for bad in (r'FATAL EXCEPTION.*\n.*Process: app\.milop', r'>>> (?:app\.milop|\S*libllama)', r'panic:', r'E/Milop'):
         if at := re.search(bad, everything):
             ok(False, 'in the log: ' + everything[at.start():at.start() + 1800])
+    if failed:
+        print('Milop was closed because:', re.findall(r'timestamp=.*|.*reason=.*', sh('dumpsys activity exit-info app.milop'))[:12], flush=True)
     if any('Milop' in b for b in boxes):
         ok(False, 'Milop did not respond')
     print(everything[-3500:])

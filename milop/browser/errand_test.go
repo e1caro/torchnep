@@ -178,6 +178,9 @@ func TestBooking(t *testing.T) {
 	if !strings.Contains(d.Str("ask"), "¿Hago la reserva") || len(web.Bookings()) != 0 {
 		t.Fatalf("what the person is asked: %v, bookings %v", d, web.Bookings())
 	}
+	if f := fmt.Sprint(d["form"]); !strings.Contains(f, "21:00") || strings.Contains(d.Str("warn"), "21:30") {
+		t.Fatalf("the hour agreed on is told: %s, %q", f, d.Str("warn"))
+	}
 	if _, err := n.AnswerErrand(context.Background(), id, "yes", ""); err != nil {
 		t.Fatal(err)
 	}

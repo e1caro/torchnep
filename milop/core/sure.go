@@ -35,6 +35,7 @@ type trip struct {
 	written []string        // what has been filled in since the last button, which there is no need to fill in again
 	ticked  []string        // what has been accepted because the page demands it
 	picked  bool            // the hour is chosen
+	slot    string          // ...and this is the one that was pressed, in the words of the page
 	turns   int             // times the window has been left to the person to sign in
 	claims  int             // times the model has said it was done when it was not
 }
@@ -58,6 +59,7 @@ var (
 	reClaims  = regexp.MustCompile(`\b(?:comprad[oa]s?|reservad[oa]s?|pedid[oa]s?|confirmad[oa]s?|encargad[oa]s?|reserva hecha|he hecho)\b`)
 	reDashed  = regexp.MustCompile(`^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$`)
 	reNumber  = regexp.MustCompile(`\d+`)
+	reSlot    = regexp.MustCompile(`^(?:a las |mesa a las |las )?([01]?\d|2[0-3])[:.h]([0-5]\d) ?(?:h|horas)?\b.{0,24}$`)
 	// What nobody but the person knows, and a model would make up.
 	reOwn = regexp.MustCompile(`\b(?:dni|nie|nif|cif|pasaporte|documento de identidad|fecha de nacimiento|matricula|(?:numero|n) de (?:socio|cliente|expediente|poliza|tarjeta sanitaria|pedido|reserva|cuenta|abonado)|tarjeta sanitaria|poliza|localizador|cups)\b`)
 )
@@ -96,7 +98,12 @@ func (t *trip) count(low string) {
 
 // heard takes in what the person answers: it may change the day, the hour or how many they are.
 func (t *trip) heard(text string) {
-	low := plain(text)
+	low, day, hour, people := plain(text), t.day, t.hour, t.people
+	defer func() {
+		if t.day != day || t.hour != hour || t.people != people {
+			t.slot = "" // what was chosen was for something else
+		}
+	}()
 	t.said += "\n" + low
 	if at, _, ok := parseWhen(text, t.n.clock()); ok {
 		if at.Date != "" && (at.Time == "" || regexp.MustCompile(`\b(?:hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|dia|\d+ de)\b`).MatchString(low)) {
@@ -197,7 +204,7 @@ func tells(v *View) string {
 	var l []string
 	for _, s := range strings.Split(v.Text, "\n") {
 		s = strings.TrimSpace(s)
-		if s == "" || strings.HasPrefix(s, "[") || strings.HasPrefix(s, "(") || len(s) > 160 || !reTells.MatchString(plain(s)) || slices.Contains(l, s) {
+		if s == "" || strings.HasPrefix(s, "[") || strings.HasPrefix(s, "(") || len(s) > 160 || !reTells.MatchString(plain(s)) || slices.Contains(l, s) || slices.ContainsFunc(v.Things, func(x Thing) bool { return x.Name == s }) { // the name of a field alone says nothing
 			continue
 		}
 		if l = append(l, s); len(l) == 8 {
@@ -268,7 +275,8 @@ func (t *trip) asked(v *View) *step {
 	// With that filled in, what is free; and before, from the front page of the place, where one books.
 	for i := range v.Things {
 		x := &v.Things[i]
-		if name := plain(x.Name); !x.Off && (x.Kind == "botón" && days == 1 && t.day != "" && reFree.MatchString(name) || x.Kind == "enlace" && days == 0 && reWay.MatchString(name)) && t.ready(v) && t.once(v, name+t.day+t.hour+strconv.Itoa(t.people)) {
+		// Asking again for the hours once one is chosen could let it go.
+		if name := plain(x.Name); !x.Off && (t.slot == "" || t.slot != t.hour) && (x.Kind == "botón" && days == 1 && t.day != "" && reFree.MatchString(name) || x.Kind == "enlace" && days == 0 && reWay.MatchString(name)) && t.ready(v) && t.once(v, name+t.day+t.hour+strconv.Itoa(t.people)) {
 			return &step{See: "Voy a ver qué hay libre.", Do: "pulsar", N: x.N}
 		}
 	}
@@ -508,6 +516,7 @@ func tidy(kind, text string) string {
 // form is what the page has in its fields when the person is asked: what is really there, not what the model says.
 func (t *trip) form(v *View) []Doc {
 	var l []Doc
+	at, seen := 0, t.slot == "" // the hour goes after the day
 	for i := range v.Things {
 		x := &v.Things[i]
 		name, val := strings.TrimRight(x.Name, " *:"), x.Val
@@ -524,9 +533,45 @@ func (t *trip) form(v *View) []Doc {
 		}
 		if val != "" {
 			l = append(l, Doc{"name": clip(name, 60), "value": clip(val, 90)})
+			seen = seen || slotIn(val) == t.slot
+			if x.Date {
+				at = len(l)
+			}
 		}
 	}
+	// An hour that was a button leaves no field behind, and it is what the person looks at first.
+	if !seen {
+		l = slices.Insert(l, at, Doc{"name": "Hora", "value": t.slot})
+	}
 	return l
+}
+
+// slotIn is the hour that a button or a choice stands for, if it does.
+func slotIn(name string) string {
+	if m := reSlot.FindStringSubmatch(plain(strings.TrimSpace(name))); m != nil {
+		return fmt.Sprintf("%02s:%s", m[1], m[2])
+	}
+	return ""
+}
+
+// chose keeps the hour that was chosen with a button. Looking at the hours again leaves none chosen.
+func (t *trip) chose(x *Thing) {
+	if !t.books {
+		return
+	}
+	if s := slotIn(x.Name); s != "" {
+		t.slot = s
+	} else if reFree.MatchString(plain(x.Name)) {
+		t.slot = ""
+	}
+}
+
+// other says so when the hour chosen on the page is not the one the person said last.
+func (t *trip) other() string {
+	if t.slot == "" || t.hour == "" || t.slot == t.hour {
+		return ""
+	}
+	return "La hora elegida son las " + t.slot + ", no las " + t.hour + "."
 }
 
 func spanishDay(date string) string {

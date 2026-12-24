@@ -193,6 +193,16 @@ def both(pc, phone):
         ok(until(lambda: find('Ver la previsión'), 60, 2), '...on the phone too') or print('      ', on(), flush=True)
         shot('02-prevision')
 
+    # ---- Android takes the page away, as when it is short of memory: Milop stays, and opens it again where it was ----
+    tap('Compra', 10, exact=True)
+    adb('logcat', '-c')
+    print('       pages:', sh("for p in $(ps -A -o PID,NAME | grep -i sandboxed_process | awk '{print $1}'); do echo $p $(cat /proc/$p/cmdline | tr '\\0' ' '); kill -9 $p; done"), flush=True)
+    ok(logged('the page has gone', 15), 'the page is taken away')
+    ok(logged('page ready', 40), '...and comes back')
+    ok(until(lambda: find('También puedes decir'), 20), '...where it was') or print('      ', on(), flush=True)
+    tap('Hoy', 10, exact=True)
+    fresh_log()
+
     # ---- a message arrives ----
     sh("am broadcast -n com.whatsapp/.Chat --es from Irene --es text '¿Vienes el sábado? 🎉'")
     ok(logged('messages from whatsapp: 1 new', 25), 'the phone reads a WhatsApp notification')
