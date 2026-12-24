@@ -19,9 +19,20 @@ const models = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
 
 var ears = map[string]pull.Part{
 	"buena": again(pull.New("Lo que entiende el español", models+"asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "daf34ca320386195087cf4a8fe1080b50cc3da2a5648a6a06291f69be5ca18e8", 488343609, "buena",
-		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "bpe.vocab")), "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1"),
+		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "bpe.vocab")), "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1").Or(pull.Folder(
+		loose("encoder.int8.onnx", "75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f", 653312901),
+		loose("decoder.int8.onnx", "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5", 11845274),
+		loose("joiner.int8.onnx", "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98", 6355277),
+		loose("tokens.txt", "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d", 93939),
+		loose("bpe.vocab", "41d5e71b3591642eff088151efd7acd4e750124cc0054c8ba9fa3245187a4804", 117408))),
 	"ligera": pull.New("Lo que entiende el español", models+"asr-models/sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2", "d6d29ffd560c366da1b177b71e79d8733a9a9910dd1ace282d9bfae94e056210", 107246685, "ligera",
 		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
+}
+
+// loose is one of the same files where they cannot change: the authors' own repository, as it was on one day. They come
+// without being packed, so it is the second choice.
+func loose(name, sum string, size int64) pull.Part {
+	return pull.New("", "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/"+name, sum, size, name, nil)
 }
 
 // again is a file that its authors have made anew, the same but for the last decimals: whoever has the one before keeps it.
