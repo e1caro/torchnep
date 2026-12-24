@@ -1,0 +1,231 @@
+package browser
+
+import (
+	"context"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/e1caro/torchnep/milop/browser/chromium"
+	"github.com/e1caro/torchnep/milop/browser/fake"
+	"github.com/e1caro/torchnep/milop/core"
+)
+
+type sites struct {
+	*fake.Sites
+	*httptest.Server
+}
+
+func newSites() *sites {
+	s := &sites{Sites: fake.New()}
+	s.Server = httptest.NewServer(s.Sites)
+	return s
+}
+
+func model(t *testing.T) string {
+	s := httptest.NewServer(fake.Model(func(l string) {
+		if testing.Verbose() {
+			t.Log(l)
+		}
+	}))
+	t.Cleanup(s.Close)
+	return s.URL
+}
+
+func flags() []string {
+	l := []string{"--headless=new"}
+	if os.Getuid() == 0 {
+		l = append(l, "--no-sandbox") // only as root, which is how some test machines run
+	}
+	if os.Getenv("MILOP_VER") != "" {
+		l = l[1:]
+	}
+	return l
+}
+
+func node(t *testing.T, web *sites, ollama string) *core.Node {
+	t.Helper()
+	if !chromium.Can() {
+		t.Skip("no browser here")
+	}
+	dir := t.TempDir()
+	n, err := core.Open(core.Options{Dir: filepath.Join(dir, "datos"), Key: []byte("01234567890123456789012345678901"), Name: "Torre", Kind: "pc", AlexaPort: -1, Quiet: true, Ollama: ollama, Finder: web.URL + "/?busca=",
+		Platform: core.Platform{Browser: func(ctx context.Context) (core.Browser, error) {
+			w, err := chromium.Start(ctx, filepath.Join(dir, "perfil"), flags()...)
+			if err != nil {
+				return nil, err
+			}
+			return &Window{w}, nil
+		}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { n.CloseWindow(); n.Close() })
+	_, _ = n.S.Put("settings", "me", core.Doc{"name": "Marina", "full": "Marina Soler Paz", "tel": "600111222", "mail": "marina@example.org", "street": "Calle Betis 12", "cp": "41010", "city": "Sevilla"})
+	n.EngineChanged()
+	if n.S.Get("devices", n.ID).Str("model") == "" {
+		t.Fatal("no model")
+	}
+	return n
+}
+
+func start(t *testing.T, n *core.Node, what string) string {
+	t.Helper()
+	r, err := n.Errand(context.Background(), what, "", "", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r.Props[0]
+}
+
+// until waits for the errand to be in one of the given states.
+func until(t *testing.T, n *core.Node, id string, limit time.Duration, states ...string) core.Doc {
+	t.Helper()
+	last := ""
+	for end := time.Now().Add(limit); time.Now().Before(end); time.Sleep(60 * time.Millisecond) {
+		d := n.S.Get("props", id)
+		if s := fmt.Sprint(d["steps"], d.Str("detail")); s != last && testing.Verbose() {
+			last = s
+			t.Log(d.Str("state"), d["steps"], d.Str("site"), d.Str("detail"))
+		}
+		for _, s := range states {
+			if d.Str("state") == s {
+				return d
+			}
+		}
+		switch d.Str("state") {
+		case "hecho", "error", "cancelado":
+			t.Fatalf("it ended as %q: %s", d.Str("state"), d.Str("result"))
+		}
+	}
+	t.Fatalf("still %v", n.S.Get("props", id))
+	return nil
+}
+
+func signIn(t *testing.T, n *core.Node) {
+	t.Helper()
+	w := n.TheWindow().(*Window)
+	if _, err := w.Run(context.Background(), `document.querySelector("[name=u]").value="marina@example.org";document.querySelector("#clave").value="secreto";document.querySelector("main,body").querySelector("form[action='/entra'] button").click()`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBuying(t *testing.T) {
+	web := newSites()
+	defer web.Close()
+	n := node(t, web, model(t))
+	id := start(t, n, "compra una cafetera italiana de 6 tazas")
+	d := until(t, n, id, 40*time.Second, "tuya")
+	if v, err := n.TheWindow().Look(context.Background()); err != nil || !strings.Contains(v.Secret, "contraseña") || strings.Contains(v.Text, "«Contraseña»") {
+		t.Fatalf("the password is within reach of the model: %+v %v", v, err)
+	}
+	signIn(t, n) // the person does it in the window, and says nothing: it is noticed
+	d = until(t, n, id, 40*time.Second, "pendiente")
+	if d.Str("total") != "24,94 €" || d.Str("button") != "Realizar pedido" || !strings.Contains(d.Str("ask"), "¿Pago 24,94 € en 127.0.0.1?") || !strings.HasPrefix(d.Str("shot"), "data:image/jpeg;base64,") {
+		t.Fatalf("what the person is asked: %v", d)
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if len(web.Orders()) != 0 {
+		t.Fatal("bought without a yes")
+	}
+	if _, err := n.Confirm(context.Background(), id, true, nil); err != nil {
+		t.Fatal(err)
+	}
+	d = until(t, n, id, 30*time.Second, "hecho")
+	if len(web.Orders()) != 1 || web.Orders()[0] != "map[2:1] false 24,94 €" {
+		t.Fatalf("orders: %v", web.Orders())
+	}
+	if l := n.S.List("money", nil); len(l) != 1 || l[0].Num("amount") != 24.94 {
+		t.Fatalf("the spending: %v", l)
+	}
+	if d.Str("shot") != "" {
+		t.Fatal("the picture stays behind")
+	}
+
+	// And with a no, nothing.
+	id = start(t, n, "compra una cafetera italiana de 6 tazas")
+	until(t, n, id, 40*time.Second, "pendiente")
+	if _, err := n.Confirm(context.Background(), id, false, nil); err != nil {
+		t.Fatal(err)
+	}
+	if d = until(t, n, id, 20*time.Second, "hecho"); len(web.Orders()) != 1 || !strings.Contains(d.Str("result"), "No he confirmado nada") {
+		t.Fatalf("after a no: %v %v", web.Orders(), d)
+	}
+}
+
+func TestBooking(t *testing.T) {
+	web := newSites()
+	defer web.Close()
+	day := time.Now().AddDate(0, 0, 3).Format("2006-01-02")
+	n := node(t, web, model(t))
+	id := start(t, n, "reserva mesa para 4 en Casa Lola dentro de 3 días a las 21:30")
+	if d := until(t, n, id, 60*time.Second, "pregunta"); !strings.Contains(d.Str("ask"), "22:15") {
+		t.Fatalf("the question: %v", d)
+	}
+	if _, err := n.Ask(context.Background(), "a las 9", false); err != nil { // the next thing said is the answer
+		t.Fatal(err)
+	}
+	d := until(t, n, id, 60*time.Second, "pendiente")
+	if !strings.Contains(d.Str("ask"), "¿Hago la reserva") || len(web.Bookings()) != 0 {
+		t.Fatalf("what the person is asked: %v, bookings %v", d, web.Bookings())
+	}
+	if _, err := n.AnswerErrand(context.Background(), id, "yes", ""); err != nil {
+		t.Fatal(err)
+	}
+	until(t, n, id, 5*time.Second, "haciendo")
+	// The page itself has a question, with a condition: the person hears it before it is agreed to.
+	if d = until(t, n, id, 30*time.Second, "pendiente"); !strings.Contains(d.Str("warn"), "10 € por persona") || len(web.Bookings()) != 0 {
+		t.Fatalf("what the page warned of: %v %v", d, web.Bookings())
+	}
+	if r, err := n.Ask(context.Background(), "sí, adelante", false); err != nil || r.Str("text") != "Sigo con ello." {
+		t.Fatalf("a yes in the conversation: %v %v", r, err)
+	}
+	d = until(t, n, id, 30*time.Second, "hecho")
+	if want := day + " 21:00 4 personas / Marina Soler Paz / 600111222 / marina@example.org"; len(web.Bookings()) != 1 || web.Bookings()[0] != want {
+		t.Fatalf("bookings: %q", web.Bookings())
+	}
+	if l := n.EventsOn(day); len(l) != 1 || !strings.Contains(d.Str("result"), "agenda") {
+		t.Fatalf("the diary: %v, %v", l, d)
+	}
+}
+
+// TestRealModel does both errands with a model of verdad, when there is one: MILOP_OLLAMA=http://127.0.0.1:11434.
+func TestRealModel(t *testing.T) {
+	at := os.Getenv("MILOP_OLLAMA")
+	if at == "" {
+		t.Skip("without MILOP_OLLAMA")
+	}
+	for _, what := range []string{"cómprame una cafetera italiana de 6 tazas, la que mejor valorada esté", "reserva mesa en Casa Lola para 4 personas dentro de 3 días a las 9 de la noche"} {
+		t.Run(strings.Fields(what)[0], func(t *testing.T) {
+			web := newSites()
+			defer web.Close()
+			n := node(t, web, at)
+			id, from := start(t, n, what), time.Now()
+			for {
+				d := until(t, n, id, 20*time.Minute, "tuya", "pendiente", "pregunta", "hecho")
+				t.Log("=>", d.Str("state"), d.Str("ask"), d.Str("summary"), d.Str("total"), d.Str("result"))
+				switch d.Str("state") {
+				case "hecho":
+					t.Log(time.Since(from).Round(time.Second), d["steps"], web.Orders(), web.Bookings())
+					if len(web.Orders())+len(web.Bookings()) != 1 {
+						t.Error("not done as asked")
+					}
+					return
+				case "tuya":
+					signIn(t, n)
+				case "pregunta":
+					_, _ = n.AnswerErrand(context.Background(), id, "answer", "lo que tú veas")
+				case "pendiente":
+					_, _ = n.AnswerErrand(context.Background(), id, "yes", "")
+				}
+				for d.Str("state") == n.S.Get("props", id).Str("state") {
+					time.Sleep(100 * time.Millisecond)
+				}
+			}
+		})
+	}
+}

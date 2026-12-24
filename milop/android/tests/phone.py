@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Tries Milop on an Android emulator, connected to a copy for computers that runs next to it.
 
-    phone.py <Milop.apk> <double.apk> <milop-linux> <folder for pictures>
+    phone.py <Milop.apk> <double.apk> <milop-linux> <tienda> <folder for pictures>
 
 The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
 answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
-phone. Then, with invented data, pictures of the app and of every widget, in several of its looks."""
+phone. It books a table and buys something on the web, in a restaurant and a shop made for it (browser/fake).
+Then, with invented data, pictures of the app and of every widget, in several of its looks."""
 import http.cookiejar, json, os, re, subprocess, sys, tempfile, time, urllib.request
 import xml.etree.ElementTree as ET
 
-apk, double, program, shots = [os.path.abspath(a) for a in sys.argv[1:5]]
+apk, double, program, shop, shots = [os.path.abspath(a) for a in sys.argv[1:6]]
 os.makedirs(shots, exist_ok=True)
 log = open(os.path.join(shots, 'log.txt'), 'w')
 failed = 0
+kids = []
 
 
 def ok(good, what):
@@ -118,7 +120,82 @@ def widgets(show, secs=25):
     time.sleep(2.5)
 
 
+def tests_only(what):
+    owner, at = sh('stat -c %u /data/data/app.milop'), '/data/data/app.milop/shared_prefs'
+    sh(f'mkdir -p {at}; echo \'<?xml version="1.0" encoding="utf-8"?><map>{what}</map>\' > {at}/pruebas.xml; chown {owner}:{owner} {at} {at}/pruebas.xml; restorecon -R {at}')
+
+
+def errands(pc):
+    """The phone does two errands in its own window, with the computer (and a stand-in for its model) to think."""
+    ok(until(lambda: any(d.get('model') for d in pc.get('devices')), 40), 'the computer has a model')
+    pc.post('put', col='settings', id='me', fields={'full': 'Marina Soler Paz', 'tel': '600111222', 'mail': 'marina@example.org'})
+    time.sleep(3)
+    last = {}
+
+    def state(*want, secs=90):
+        def look():
+            l = sorted((p for p in pc.cols('props') if p.get('kind') == 'web'), key=lambda p: p['created'])
+            last.clear()
+            last.update(l[-1] if l else {})
+            return last.get('state') in want or last.get('state') == 'error'
+        until(look, secs, .7)
+        good = last.get('state') in want
+        print('      ', {k: v for k, v in last.items() if k not in ('shot', 'payload', 'id')}, flush=True)
+        return good
+
+    seen = lambda: json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:48090/_visto'))
+
+    sh('am start -W -n app.milop/.Quick --es kind ask')
+    time.sleep(2)
+    if ok(tap('Pídeme algo', 10), 'the card opens'):
+        sh('input text "reserva%smesa%spara%s4%sen%sCasa%sLola%sel%sdomingo%sa%slas%s21:30"')
+        tap('Enviar', 10, exact=True)
+    ok(state('pregunta'), 'the phone goes through the pages of the restaurant and asks about the hour')
+    here = last.get('device') != pc.get('all')['me']
+    ok(here, '...by itself: the window is in the phone')
+    shot('03-encargo-pregunta')
+    sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')
+    pc.post('errand', id=last.get('id'), do='answer', text='a las 9')  # answered from the computer, the phone put away
+    ok(state('pendiente'), 'it fills the form in with nobody looking')
+    ok(last.get('shot', '').startswith('data:image/jpeg'), '...and shows the page')
+    ok(not seen()['bookings'], '...and has confirmed nothing yet')
+    sh('am start -W -n app.milop/.Main')
+    time.sleep(3)
+    shot('04-encargo-confirmar')
+    ok(tap('Sí, reservar', 20), 'the yes is given on the phone')
+    time.sleep(4)
+    ok(state('pendiente') and '10 € por persona' in last.get('warn', ''), 'it tells the condition the page puts')
+    shot('05-encargo-aviso')
+    tap('Sí, reservar', 20)
+    ok(state('hecho'), 'the table is booked: ' + str(seen()['bookings']))
+
+    sh('am start -W -n app.milop/.Main')
+    ok(tap('Pídeme algo', 20), 'an order in the app')
+    sh('input text "compra%suna%scafetera%sitaliana%sde%s6%stazas"')
+    sh('input keyevent ENTER')
+    ok(state('tuya'), 'the shop asks who it is')
+    front = lambda name: name in sh('dumpsys activity activities | grep -E "ResumedActivity"')
+    ok(until(lambda: front('.Shop'), 20), 'the window comes to the person')
+    time.sleep(2)
+    shot('06-encargo-entrar')
+    if ok(tap('Correo', 10), 'the page can be touched'):
+        sh('input text "marina@example.org"')
+        tap('Contraseña', 10)
+        sh('input text secreto; input keyevent ENTER')
+    ok(state('pendiente'), 'once inside, it goes on by itself')
+    ok(last.get('total') == '24,94 €' and not seen()['orders'], 'it asks before paying: ' + str(last.get('ask')))
+    ok(until(lambda: not front('.Shop'), 10), 'the window goes')
+    time.sleep(1)
+    shot('07-encargo-pagar')
+    ok(tap('Sí, pagar 24,94', 20), 'the yes to pay')
+    ok(state('hecho'), 'bought: ' + str(seen()['orders']))
+    shot('08-encargo-hecho')
+    sh('input keyevent HOME')
+    ok(until(lambda: 'app.milop/.Busy' not in sh('dumpsys activity services app.milop'), 20), 'the phone rests again')
+
+
 def main():
+    kids.append(subprocess.Popen([shop, '0.0.0.0:48090', '127.0.0.1:11434']))
     pc = PC()
     adb('root')
     time.sleep(3)
@@ -130,6 +207,8 @@ def main():
         sh(f'pm grant app.milop android.permission.{p}')
     sh('pm grant com.whatsapp android.permission.POST_NOTIFICATIONS')
     sh('cmd notification allow_listener app.milop/app.milop.Listener; dumpsys deviceidle whitelist +app.milop > /dev/null; appwidget grantbind --package com.whatsapp --user 0')
+    tests_only('<string name="buscador">http://10.0.2.2:48090/?busca=</string>')
+    adb('forward', 'tcp:47801', 'tcp:47801')  # the way from the computer to the phone, which on an emulator does not exist
     adb('logcat', '-c')
 
     # ---- it opens, and joins the computer by the link its code carries ----
@@ -175,6 +254,10 @@ def main():
             pc.post('del', col='events', id=ev['id'])
             ok(until(lambda: 'Dentista' not in sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'"), 40), 'deleted on the computer, it goes from the calendar of the phone')
 
+    # ---- errands on the web ----
+    errands(pc)
+    fresh_log()
+
     # ---- something due, with the app out of sight ----
     sh('input keyevent KEYCODE_HOME')
     when = sh(f'date -d @{now + 100} +"%Y-%m-%d %H:%M"').split()
@@ -189,9 +272,8 @@ def main():
     fresh_log()
 
     # ---- pictures, with invented data ----
-    owner = sh('stat -c %u /data/data/app.milop')
-    sh('am force-stop app.milop; mkdir -p /data/data/app.milop/shared_prefs; echo \'<?xml version="1.0" encoding="utf-8"?><map><boolean name="demo" value="true"/></map>\' > /data/data/app.milop/shared_prefs/pruebas.xml; '
-       f'chown {owner}:{owner} /data/data/app.milop/shared_prefs /data/data/app.milop/shared_prefs/pruebas.xml; restorecon -R /data/data/app.milop/shared_prefs')
+    sh('am force-stop app.milop')
+    tests_only('<boolean name="demo" value="true"/>')
     size = [int(x) for x in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
     density = int(re.findall(r'\d+', sh('wm density'))[-1]) / 160
     w, h = int(size[0] / density) - 24, int(size[1] / density) - 100
@@ -271,6 +353,16 @@ finally:
             i = everything.index(bad)
             ok(False, 'in the log: ' + everything[i:i + 1800])
     print(everything[-3500:])
+    if os.environ.get('PICTURES'):  # small, in the log itself, for whoever cannot open the files of a run
+        import base64, glob, io
+        from PIL import Image
+        for f in sorted(glob.glob(os.path.join(shots, '*.png'))):
+            try:
+                p, b = Image.open(f).convert('RGB'), io.BytesIO()
+                p.resize((420, 420 * p.height // p.width)).save(b, 'WEBP', quality=62)
+                print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
+            except OSError as e:
+                print('no picture', f, e)
     if pc:
         pc.p.terminate()
 print('all right' if not failed else f'{failed} failed')

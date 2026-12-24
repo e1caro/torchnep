@@ -31,6 +31,8 @@ import (
 	"fyne.io/systray"
 	"github.com/atotto/clipboard"
 
+	"github.com/e1caro/torchnep/milop/browser"
+	"github.com/e1caro/torchnep/milop/browser/chromium"
 	"github.com/e1caro/torchnep/milop/core"
 	"github.com/e1caro/torchnep/milop/ui"
 	"github.com/e1caro/torchnep/milop/voice"
@@ -97,7 +99,8 @@ func main() {
 	host, _ := os.Hostname()
 	p.node, err = core.Open(core.Options{
 		Dir: *dir, Key: key, Name: friendly(host), Kind: "pc", OS: osName, UIPort: *port, LANPort: *lan, AlexaPort: *alexa, UI: ui.FS,
-		Platform: core.Platform{Notify: p.notify, Control: p.control, Stats: stats, MAC: mac, Quit: p.stop},
+		Finder:   os.Getenv("MILOP_BUSCADOR"), // for the tests
+		Platform: core.Platform{Notify: p.notify, Control: p.control, Stats: stats, MAC: mac, Quit: p.stop, Browser: hands(*dir)},
 	})
 	if err != nil {
 		fail("Milop no ha podido abrir tus datos", err)
@@ -126,6 +129,7 @@ func main() {
 		}
 		if *headless {
 			p.box.Close()
+			p.node.CloseWindow()
 			p.node.Close()
 			os.Exit(0)
 		}
@@ -147,7 +151,22 @@ func main() {
 	systray.Run(p.tray, nil)
 	closeWindow()
 	p.box.Close()
+	p.node.CloseWindow()
 	p.node.Close()
+}
+
+// hands opens the window for the errands on the web, with a profile of its own. nil when there is no browser for it.
+func hands(dir string) func(context.Context) (core.Browser, error) {
+	if !chromium.Can() {
+		return nil
+	}
+	return func(ctx context.Context) (core.Browser, error) {
+		w, err := chromium.Start(ctx, filepath.Join(dir, "navegador"))
+		if err != nil {
+			return nil, err
+		}
+		return &browser.Window{Driver: w}, nil
+	}
 }
 
 // engine is this same program run for its voice alone.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- The interface is served by Milop itself inside the phone. Nothing else goes without encryption. -->
-    <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">127.0.0.1</domain></domain-config>
+    <!-- The interface is served by Milop itself inside the phone; and in the window of the errands, as in any browser,
+         there are still pages without encryption. Mail and everything else goes encrypted by itself. -->
+    <base-config cleartextTrafficPermitted="true"/>
 </network-security-config>

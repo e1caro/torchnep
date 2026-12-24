@@ -35,6 +35,7 @@ type Platform struct {
 	Addrs   func() []string                               // IPv4 addresses, where Go cannot list them itself
 	MAC     func() string
 	Quit    func()
+	Browser func(ctx context.Context) (Browser, error) // the window for the errands on the web
 }
 
 // Notice is something to tell the person.
@@ -57,7 +58,9 @@ type Options struct {
 	UI        fs.FS
 	Platform  Platform
 	Loc       *time.Location
-	Quiet     bool // no discovery and no timed work (tests)
+	Quiet     bool   // no discovery and no timed work (tests)
+	Ollama    string // where Ollama listens, if not in its usual place
+	Finder    string // the page of results the errands begin with, if not the usual one
 }
 
 type Node struct {
@@ -81,15 +84,18 @@ type Node struct {
 	seenReq map[string]int64
 	lanAddr string
 	voice   Voice
-	asked   string // what was last proposed aloud and waits for a yes
+	engine  Engine
+	told    map[string]float64 // what each errand has already been heard to say here
+	asked   string             // what was last proposed aloud and waits for a yes
 	found   map[string]foundHost
 
-	kick   chan struct{}
-	events *hub
-	brain  *brain
-	mail   *mailer
-	http   *http.Client
-	urls   endpoints
+	kick    chan struct{}
+	events  *hub
+	brain   *brain
+	errands errands
+	mail    *mailer
+	http    *http.Client
+	urls    endpoints
 }
 
 // endpoints are the outside services Milop may talk to; tests point them elsewhere.
@@ -98,6 +104,7 @@ type endpoints struct {
 	weather  string
 	geocode  string
 	certHost string
+	search   string // a page of results for the window
 }
 
 type identity struct {
@@ -126,10 +133,16 @@ func Open(opt Options) (*Node, error) {
 		return nil, err
 	}
 	n := &Node{opt: opt, ID: id.Device, S: st, Token: NewID(32), loc: opt.Loc, now: time.Now,
-		peers: map[string]*peer{}, seenReq: map[string]int64{}, found: map[string]foundHost{},
+		peers: map[string]*peer{}, seenReq: map[string]int64{}, found: map[string]foundHost{}, told: map[string]float64{},
 		kick: make(chan struct{}, 1), events: newHub(),
 		http: &http.Client{Timeout: 25 * time.Second},
-		urls: endpoints{ollama: "http://127.0.0.1:11434", weather: "https://api.open-meteo.com", geocode: "https://geocoding-api.open-meteo.com", certHost: "s3.amazonaws.com"}}
+		urls: endpoints{ollama: "http://127.0.0.1:11434", weather: "https://api.open-meteo.com", geocode: "https://geocoding-api.open-meteo.com", certHost: "s3.amazonaws.com", search: "https://duckduckgo.com/?kl=es-es&q="}}
+	if opt.Ollama != "" {
+		n.urls.ollama = opt.Ollama
+	}
+	if opt.Finder != "" {
+		n.urls.search = opt.Finder
+	}
 	if n.loc == nil {
 		n.loc = time.Local
 	}
@@ -230,7 +243,7 @@ func (n *Node) familyBox() *box {
 
 // describe keeps this device's entry in the list of devices right.
 func (n *Node) describe() {
-	d := Doc{"kind": n.opt.Kind, "os": n.opt.OS, "version": Version, "addrs": n.addrs()}
+	d := Doc{"kind": n.opt.Kind, "os": n.opt.OS, "version": Version, "addrs": n.addrs(), "web": n.opt.Platform.Browser != nil}
 	if have := n.S.Get("devices", n.ID); have == nil || have.Str("name") == "" {
 		d["name"] = n.opt.Name
 	}
@@ -321,6 +334,7 @@ func (n *Node) onChange(ch []Change) {
 		go n.tellChats(ch)
 	}
 	n.handleJobs(ch)
+	n.errandNews(ch)
 }
 
 // tellChats shows on a computer the messages that have just reached the phone.

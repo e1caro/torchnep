@@ -141,6 +141,10 @@ h2 .n{margin-left:9px;color:var(--faint);font-weight:400}
 .asked:not(:empty)::before{content:"«"}.asked:not(:empty)::after{content:"»"}
 .stage .ask{width:min(460px,100%);margin-top:22px;flex:none}
 .stage .prop{width:min(480px,100%);text-align:left}
+.stage .errand .asks,.stage .errand:is(.hecho,.error,.cancelado) p{display:none}
+.stage .errand img{max-height:min(230px,21vh)}
+.stage.busy .well{width:clamp(76px,11vh,116px);margin:14px 0 26px}
+.stage.busy #speech .row{justify-content:center}.stage.busy #speech .prop .row{justify-content:flex-start}
 .timers{margin-top:16px;justify-content:center}
 .steps0{display:grid}
 .steps0 button{display:flex;gap:12px;align-items:center;min-height:44px;width:100%;text-align:left}
@@ -348,6 +352,18 @@ summary{cursor:pointer}
 .prop b{font-weight:550}
 .prop p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
 .prop textarea{max-height:none;min-height:60px}
+.errand header{display:grid;gap:2px}
+.errand header b{font-size:17px}
+.errand header small{color:var(--faint);font-size:14px}
+.errand .asks{color:var(--ink);font:450 21px/1.28 var(--head);letter-spacing:var(--track);text-wrap:balance}
+.errand .now{display:flex;gap:10px;align-items:baseline;min-height:2.6em}
+.errand .now::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 1.4s infinite}
+.errand img{width:100%;max-height:230px;object-fit:cover;object-position:top;border-radius:calc(var(--r2) - 6px);box-shadow:0 0 0 1px var(--line)}
+.errand .warn{color:var(--late)}
+.errand .row{flex-wrap:wrap}
+.errand .ask{width:100%;margin:0}
+.errand .ask textarea{min-height:46px}
+@media (max-width:760px){.errand .btn.main{flex:1 1 auto}}
 .think{display:inline-flex;gap:8px;padding:8px 0}
 .think i{width:9px;height:9px;border-radius:50%;background:var(--ink);animation:blink 1.2s infinite}
 .think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
@@ -477,6 +493,7 @@ dialog::backdrop{background:var(--veil)}
   .c-start{order:1}.c-day{order:2}.c-todo{order:3}.c-post{order:4}.c-buy{order:5}.c-gear{order:6}
   .stage{padding-bottom:6px}
   .stage .well{width:152px;margin:58px 0 80px}
+  .stage.busy .well{width:88px;margin:16px 0 26px}
   .words{font-size:24px}
   .stage .ask{margin-top:20px}
   .top{margin-bottom:16px;gap:10px 14px;min-height:0}

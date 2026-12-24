@@ -21,7 +21,8 @@ final class Notices {
         NotificationChannel o = new NotificationChannel("otros", "Correo, compra y otros", NotificationManager.IMPORTANCE_DEFAULT);
         NotificationChannel s = new NotificationChannel("sonar", "Hacer sonar el móvil", NotificationManager.IMPORTANCE_HIGH);
         s.setSound(null, null);
-        for (NotificationChannel x : new NotificationChannel[]{r, o, s}) manager(c).createNotificationChannel(x);
+        NotificationChannel e = new NotificationChannel("encargos", "Encargos en marcha", NotificationManager.IMPORTANCE_LOW);
+        for (NotificationChannel x : new NotificationChannel[]{r, o, s, e}) manager(c).createNotificationChannel(x);
     }
 
     private static PendingIntent tap(Context c, String id, Intent i) {
@@ -55,6 +56,12 @@ final class Notices {
     /** Leaves something to open for when the person touches it. */
     static void intent(Context c, String id, String title, String body, Intent i) {
         post(c, id, base(c, "recordatorios", title, body).setContentIntent(tap(c, id, i)).build());
+    }
+
+    /** While it does an errand on the web: what it is at, and a button to stop it. */
+    static Notification busy(Context c, String title, String body) {
+        return base(c, "encargos", title, body).setContentIntent(tap(c, "encargo", Main.at(c, "hoy"))).setAutoCancel(false).setOngoing(true).setOnlyAlertOnce(true)
+                .addAction(button(c, "encargo", "Parar", new Intent(c, Wake.class).setAction("errand-stop"))).build();
     }
 
     static void ringing(Context c) {

@@ -28,6 +28,9 @@ func (n *Node) Confirm(ctx context.Context, id string, yes bool, changes Doc) (s
 	if d.Str("state") != "pendiente" {
 		return "", errors.New("eso ya está resuelto")
 	}
+	if d.Str("kind") == "web" {
+		return n.AnswerErrand(ctx, id, map[bool]string{true: "yes", false: "no"}[yes], "")
+	}
 	if !yes {
 		_, err := n.S.Put("props", id, Doc{"state": "cancelado"})
 		return "Cancelado.", err

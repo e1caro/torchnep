@@ -105,6 +105,7 @@ final class Phone {
 
     static String act(Context c, String action, JSONObject a) throws Exception {
         if (a == null) a = new JSONObject();
+        if (action.startsWith("web:")) return Web.act(c, action.substring(4), a);
         switch (action) {
             case "open":
                 return start(c, new Intent(Intent.ACTION_VIEW, Uri.parse(a.optString("url"))), "Abrir el enlace", a.optString("url")) ? "Abierto" : "Está en un aviso del móvil: tócalo para abrirlo";
@@ -135,7 +136,7 @@ final class Phone {
     }
 
     /** Opens something at once when Milop is on the screen. From behind Android does not allow it, so it is left in a notification. */
-    private static boolean start(Context c, Intent i, String title, String body) throws Exception {
+    static boolean start(Context c, Intent i, String title, String body) throws Exception {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity top = Main.onScreen;
         if (top != null) {

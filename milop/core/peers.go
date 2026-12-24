@@ -178,6 +178,22 @@ func (n *Node) answer(ctx context.Context, q request, host string) (any, error) 
 		}
 		msg, err := n.controlHere(in.Str("action"), in)
 		return Doc{"text": msg}, err
+	case "errand":
+		var in Doc
+		if err := json.Unmarshal(q.Body, &in); err != nil {
+			return nil, err
+		}
+		if in.Str("do") == "start" {
+			return n.errandHere(in.Str("text"), in.Str("url"), in.Str("by"), in.Bool("voice"))
+		}
+		msg, err := n.AnswerErrand(ctx, in.Str("id"), in.Str("do"), in.Str("text"))
+		return Doc{"text": msg}, err
+	case "step":
+		var in stepIn
+		if err := json.Unmarshal(q.Body, &in); err != nil || in.View == nil {
+			return nil, errors.New("petición mal formada")
+		}
+		return n.brain.step(ctx, in.System, in.Task, in.View)
 	case "rekey":
 		var in struct{ Key []byte }
 		if err := json.Unmarshal(q.Body, &in); err != nil || len(in.Key) != 32 {

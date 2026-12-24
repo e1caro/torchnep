@@ -42,6 +42,9 @@ func on(pattern string, do func(n *Node, ctx context.Context, m []string, in ask
 	rules = append(rules, rule{regexp.MustCompile(`^` + pattern + `[ .!?]*$`), do})
 }
 
+// reShelf are the orders to buy that without hands are still of some use to the model or the list.
+var reShelf = regexp.MustCompile(`^(?:compra|comprame|encarga|encargame|pideme|cogeme|sacame) `)
+
 const add = `(?:anade|anademe|agrega|pon|ponme|apunta|apuntame|anota|anotame|mete|incluye|suma)`
 
 func init() {
@@ -52,8 +55,12 @@ func init() {
 	on(`(?:que (?:hay|tengo|queda) (?:en|que) (?:la lista(?: de la compra)?|comprar)|(?:dime |lee |leeme |ensename |muestrame )?(?:la )?lista de la compra|que (?:hay|falta) (?:que|por) comprar)`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("compra", "%s", n.sayBuy())
 	})
-	on(please+`(?:compra|comprar|comprame|pide|pideme|busca|buscame) (.+?) en (amazon|mercadona|carrefour|pc ?componentes|media ?markt|el corte ingles|decathlon|idealo)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
-		return n.buyNow(m[1], strings.ReplaceAll(plain(m[2]), "pc componentes", "pccomponentes"))
+	on(please+`(?:compra|comprar|comprame|pide|pideme|busca|buscame) (.+?) en (amazon|mercadona|carrefour|pc ?componentes|media ?markt|el corte ingles|decathlon|idealo)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		shop := strings.ReplaceAll(plain(m[2]), "pc componentes", "pccomponentes")
+		if s, ok := n.shop(shop); ok && n.hands(in.Device) != "" {
+			return n.Errand(ctx, "compra "+m[1]+" en "+s.Name, s.search(m[1]), in.Device, in.Voice)
+		}
+		return n.buyNow(m[1], shop)
 	})
 	on(please+`(?:haz|hacer|hacemos|haces|termina|tramita) la compra(?: en (.+))?`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 		return n.buyNow("", m[1])
@@ -67,6 +74,35 @@ func init() {
 			return nil, err
 		}
 		return say("compra", "Tachado de la lista: %s.", d.Str("text"))
+	})
+
+	// Errands on the web.
+	on(`(?:`+please+`)?((?:comprame|compra|pideme|encargame|encarga|cogeme|sacame) (?:un|una|unos|unas|el|la|los|las|\d+|dos|tres|cuatro) .+|(?:reserva|reservame|reservar|pide|pideme|pedir|coge|cogeme|consigue|consigueme|busca y reserva|saca|sacame) (?:una |un |unas |unos |la |el |las |los |\d+ |dos |tres |cuatro |cinco |seis )?(?:mesa|hora (?:en|con|para el|para la)|cita|cita previa|habitacion|hotel|entradas?|billetes?|vuelos?|taxi|pizzas?|comida|cena|restaurante|pista|plaza|clase)\b.*)`, func(n *Node, ctx context.Context, m []string, in askIn) (*reply, error) {
+		if n.hands(in.Device) == "" {
+			if reShelf.MatchString(plain(m[1])) {
+				return nil, nil
+			}
+			return nil, errNoHands
+		}
+		return n.Errand(ctx, m[1], "", in.Device, in.Voice)
+	})
+	on(please+`(?:para|cancela|deja|deten|anula|olvida) (?:el |ese |mi )?encargo`, func(n *Node, ctx context.Context, _ []string, _ askIn) (*reply, error) {
+		d := n.Current()
+		if d == nil {
+			return say("", "No tengo ningún encargo entre manos.")
+		}
+		msg, err := n.AnswerErrand(ctx, d.ID(), "stop", "")
+		if err != nil {
+			return nil, err
+		}
+		return say("", "%s", msg)
+	})
+	on(`(?:como va|que tal va|por donde vas con|como llevas) (?:el |mi |ese )?encargo`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
+		r, err := say("", "%s", n.sayErrand())
+		if d := n.Current(); d != nil {
+			r.Props = []string{d.ID()}
+		}
+		return r, err
 	})
 
 	// Timers, before the reminders that also say "en 10 minutos".
@@ -303,6 +339,8 @@ const helpText = `Puedes pedirme, por ejemplo:
 - «¿Qué tengo mañana?» o «Resumen»
 - «Añade leche y pan a la lista de la compra»
 - «Compra pilas en Amazon»
+- «Reserva mesa para 4 el sábado a las 9 en Casa Lola»
+- «¿Cómo va el encargo?» o «Para el encargo»
 - «¿Tengo correos?» o «¿Qué me ha escrito Ana?»
 - «Responde a Ana que llego en 10 minutos»
 - «He gastado 12,50 en gasolina»

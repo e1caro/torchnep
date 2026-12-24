@@ -1,0 +1,41 @@
+name: milop-ia
+
+# Tries the errands on the web with real language models, small ones, on a machine without a graphics card. It takes
+# long, so it only runs when what the model reads or how it is asked changes, or by hand.
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/milop-ia.yml", "milop/browser/page.js", "milop/core/errand.go"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: milop-ia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  errands:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen3.5:2b", "qwen3.5:4b", "qwen3.5:9b"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - name: The model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sleep 3
+          ollama pull ${{ matrix.model }}
+          ollama list
+      - name: Shop and book with it
+        working-directory: milop
+        run: MILOP_OLLAMA=http://127.0.0.1:11434 go test ./browser -run TestRealModel -v -timeout 70m

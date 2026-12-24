@@ -85,6 +85,7 @@ func out(v any, err error) *C.char {
 func start(raw []byte) (any, error) {
 	var in struct {
 		Dir, Key, Name, Zone, Tmp string
+		Finder                    string // for the tests
 		Addrs                     []string
 		Demo                      bool
 	}
@@ -109,12 +110,13 @@ func start(raw []byte) (any, error) {
 	}
 	time.Local = loc
 	_ = os.Setenv("TMPDIR", in.Tmp)
-	n, err := core.Open(core.Options{Dir: in.Dir, Key: key, Name: in.Name, Kind: "movil", OS: "android", UIPort: 47800, LANPort: 47801, AlexaPort: -1, UI: ui.FS, Loc: loc,
+	n, err := core.Open(core.Options{Dir: in.Dir, Key: key, Name: in.Name, Kind: "movil", OS: "android", UIPort: 47800, LANPort: 47801, AlexaPort: -1, UI: ui.FS, Loc: loc, Finder: in.Finder,
 		Platform: core.Platform{
 			Notify: func(x core.Notice) {
 				emit(core.Doc{"type": "notice", "id": x.ID, "title": x.Title, "body": x.Body, "view": x.View})
 			},
 			Control: control,
+			Browser: window,
 			Addrs:   func() []string { phone.Lock(); defer phone.Unlock(); return phone.addrs },
 			Stats: func() core.Doc {
 				phone.Lock()
@@ -129,6 +131,11 @@ func start(raw []byte) (any, error) {
 		return nil, err
 	}
 	n.S.Listen(func(ch []core.Change) {
+		for _, c := range ch { // while there is an errand, Android is told that the app is busy
+			if d := c.Doc; c.Col == "props" && d != nil && d.Str("kind") == "web" && d.Str("device") == n.ID {
+				emit(core.Doc{"type": "errand", "state": d.Str("state"), "title": d.Str("title"), "detail": d.Str("detail"), "ask": d.Str("ask")})
+			}
+		}
 		for _, c := range ch {
 			if c.Col != "" && c.Col[0] != '_' && c.Col != "chat" && c.Col != "props" && c.Col != "devices" && c.Col != "clips" {
 				emit(core.Doc{"type": "changed"})
@@ -145,6 +152,12 @@ func start(raw []byte) (any, error) {
 
 // control has Java do something and waits for what came of it.
 func control(action string, args core.Doc) (string, error) {
+	ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
+	defer stop()
+	return java(ctx, action, args)
+}
+
+func java(ctx context.Context, action string, args core.Doc) (string, error) {
 	id := core.NewID(12)
 	c := make(chan answer, 1)
 	askMu.Lock()
@@ -158,7 +171,7 @@ func control(action string, args core.Doc) (string, error) {
 			return "", errors.New(a.Error)
 		}
 		return a.Text, nil
-	case <-time.After(20 * time.Second):
+	case <-ctx.Done():
 		return "", errors.New("el móvil no ha contestado")
 	}
 }
@@ -226,6 +239,20 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		ctx, stop := context.WithTimeout(context.Background(), time.Minute)
 		defer stop()
 		msg, err := n.Confirm(ctx, in.Str("id"), in.Bool("yes"), nil)
+		return core.Doc{"text": msg}, err
+	case "errand": // from the window of the errands
+		if in.Str("do") == "state" {
+			d := n.Current()
+			if d == nil {
+				return core.Doc{}, nil
+			}
+			return core.Doc{"id": d.ID(), "state": d.Str("state"), "ask": d.Str("ask"), "title": d.Str("title")}, nil
+		}
+		d := n.Current()
+		if d == nil {
+			return nil, errors.New("ese encargo ya ha terminado")
+		}
+		msg, err := n.AnswerErrand(context.Background(), d.ID(), in.Str("do"), "")
 		return core.Doc{"text": msg}, err
 	case "prop":
 		return n.S.Get("props", in.Str("id")), nil

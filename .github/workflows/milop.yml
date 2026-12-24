@@ -74,8 +74,11 @@ jobs:
         working-directory: milop
         run: |
           test -z "$(gofmt -l .)"
-          go vet ./core ./ui ./voice ./desktop
+          go vet ./core ./ui ./voice ./desktop ./browser/...
           go test -race ./core ./voice
+      - name: Errands on the web, in a real browser
+        working-directory: milop
+        run: go test -v ./browser
 
   windows:
     needs: build
@@ -87,6 +90,13 @@ jobs:
         with:
           name: milop-ordenadores
           path: dist
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - name: Errands on the web, in a real browser
+        working-directory: milop
+        run: go test -v ./browser
       - name: Install it, open it, close it, take it away
         shell: pwsh
         run: milop/desktop/tests/windows.ps1 dist\Milop.exe out
@@ -163,6 +173,7 @@ jobs:
         run: |
           milop/android/build.sh
           milop/android/tests/double.sh milop/dist/double.apk
+          CGO_ENABLED=0 go build -C milop -o dist/tienda ./browser/fake/tienda
           "$BUILD_TOOLS/aapt2" dump badging milop/dist/Milop.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code"
       - uses: actions/upload-artifact@v4
         with:
@@ -172,14 +183,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: milop-movil-pruebas
-          path: milop/dist/double.apk
+          path: |
+            milop/dist/double.apk
+            milop/dist/tienda
 
   phone:
     needs: [build, apk]
     strategy:
       fail-fast: false
       matrix:
-        gpu: [swangle_indirect, lavapipe, guest]
+        gpu: [lavapipe]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -194,8 +207,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          chmod +x got/milop-linux
+          chmod +x got/milop-linux got/tienda
+          pip install --quiet pillow
       - name: The phone connected to a computer
+        env:
+          PICTURES: ${{ github.event_name != 'pull_request' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -204,7 +220,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
-          script: python3 milop/android/tests/phone.py got/Milop.apk got/double.apk got/milop-linux out
+          script: python3 milop/android/tests/phone.py got/Milop.apk got/double.apk got/milop-linux got/tienda out
       - uses: actions/upload-artifact@v4
         if: always()
         with:

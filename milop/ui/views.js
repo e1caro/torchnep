@@ -271,6 +271,10 @@ function ajustes() {
   const acc = list('accounts'), cals = list('calendars'), skill = setting('alexa').skill || '';
   return h`${top('Ajustes')}<div class="settings">
   <section id="s-yo"><h2>Tú</h2><div><form class="form" data-form="me"><div class="two"><label class="f">Cómo te llamas<input type="text" id="me-name" name="name" value="${me.name || ''}"></label><label class="f">Tu ciudad<input type="text" id="me-city" name="city" value="${p.name || ''}"></label></div><label class="f">Lo que debe saber de ti la IA local<small>Por ejemplo, a qué te dedicas o cómo quieres que te hable.</small><textarea id="me-about" name="about">${me.about || ''}</textarea></label><div><button class="btn main">Guardar</button></div></form></div></section>
+  <section id="s-encargos"><h2>Encargos en la web</h2><div><p>Pídele que compre algo, reserve mesa, pida cita o rellene un formulario. Lo hace en una ventana del navegador, aquí mismo, y antes de pagar o confirmar te enseña qué, dónde y cuánto, y espera a que digas que sí.</p>
+    <form class="form" data-form="mine"><p class="sub">Tus datos para pedidos y formularios. Milop los escribe cuando una página los pide, y no salen de tus dispositivos para nada más.</p><div class="two"><label class="f">Nombre y apellidos<input type="text" id="my-full" name="full" autocomplete="name" value="${me.full || ''}"></label><label class="f">Teléfono<input type="text" id="my-tel" name="tel" inputmode="tel" autocomplete="tel" value="${me.tel || ''}"></label><label class="f">Correo<input type="text" id="my-mail" name="mail" inputmode="email" autocomplete="email" value="${me.mail || ''}"></label><label class="f">Calle, número y piso<input type="text" id="my-street" name="street" autocomplete="street-address" value="${me.street || ''}"></label><label class="f">Código postal<input type="text" id="my-cp" name="cp" inputmode="numeric" autocomplete="postal-code" value="${me.cp || ''}"></label><label class="f">Localidad<input type="text" id="my-city" name="city" autocomplete="address-level2" value="${me.city || ''}"></label></div><div><button class="btn main">Guardar</button></div></form>
+    <h3>Tus cuentas y tu tarjeta</h3><p class="sub">Entra una vez en tus tiendas en la ventana de los encargos y se queda la sesión abierta, como en cualquier navegador. Se paga con la tarjeta que ya tengas guardada en la tienda. Milop no ve ni guarda contraseñas ni tarjetas, y tu banco puede pedirte que apruebes el pago.</p>
+    <div class="row"><button class="btn" data-act="shop-open">Entrar en mis tiendas</button></div></div></section>
   <section id="s-aspecto"><h2>Aspecto</h2><div><div class="looks" role="group" aria-label="Aspecto">${Object.entries(THEMES).map(([k, x]) => h`<button data-act="look" data-id="${k}" aria-pressed="${k === look ? 'true' : 'false'}" class="${k === look && 'on'}"><span class="sw" style="background:${swatch(x)}"><i style="background:radial-gradient(circle at 34% 28%,#fff 0 6%,${x.drop[1]} 22%,${x.drop[2]} 48%,${x.drop[3]} 74%,${x.drop[4]})"></i></span><b>${x.name}</b><small>${x.about}</small></button>`)}</div><p class="sub">Cambia en todos tus dispositivos, también en los widgets del móvil.</p></div></section>
   <section id="s-voz"><h2>Voz</h2><div>${voicePanel()}</div></section>
   <section id="s-correo"><h2>Correo</h2><div>${acc.map(a => h`<div class="row"><span class="grow"><b>${a.addr}</b>${S.mail[a.id] ? h`<br><span class="trouble">${S.mail[a.id]}</span>` : ''}</span><button class="btn warn" data-act="mail-remove" data-id="${a.id}">Quitar</button></div>`)}
@@ -377,6 +381,8 @@ export const ACTS = {
   'alexa-copy': async () => { const m = await run(() => api('alexa/model')); if (m) copy(JSON.stringify(m, null, 2)); },
   look: b => run(() => put('settings', 'look', { mode: b.dataset.id })),
   'voice-get': b => run(() => api('voice', { do: 'install', kind: b.dataset.id })),
+  'shop-open': () => sheet(h`<h2>¿En cuál?</h2><p class="sub">Se abre la ventana de los encargos. Entra en tu cuenta y ciérrala cuando acabes.</p><div class="looks" style="grid-template-columns:1fr">${S.shops.map(s => h`<button class="btn" data-act="shop-go" data-id="${new URL(s.url.replace('%s', '')).origin}">${s.name}</button>`)}</div><form class="quick" data-form="shop-go"><input type="text" id="shop-url" name="url" inputmode="url" placeholder="Otra dirección" aria-label="Otra dirección"><button class="btn main">Abrir</button></form><footer><button class="btn" data-act="close">Cerrar</button></footer>`),
+  'shop-go': b => { closeSheet(); run(() => api('errand', { do: 'open', url: b.dataset.id })); },
   'voice-first': b => { closeSheet(); S.go('ajustes', 'voz'); run(() => api('voice', { do: 'install', kind: b.dataset.id })); },
   'voice-halt': () => run(() => api('voice', { do: 'halt' })),
   'voice-learn': () => run(() => api('voice', { do: 'learn' })),
@@ -392,6 +398,8 @@ async function copy(text) {
 
 const num = s => parseFloat(String(s).replace(/\./g, m => String(s).includes(',') ? '' : m).replace(',', '.')) || 0;
 export const FORMS = {
+  mine: (f, d) => run(() => put('settings', 'me', { full: d.full.trim(), tel: d.tel.trim(), mail: d.mail.trim(), street: d.street.trim(), cp: d.cp.trim(), city: d.city.trim() }), 'Guardado'),
+  'shop-go': (f, d) => { const u = d.url.trim(); if (!u) return; closeSheet(); run(() => api('errand', { do: 'open', url: /^https?:/.test(u) ? u : 'https://' + u })); },
   quick: async (f, d) => {
     if (!d.text.trim()) return false;
     if (f.dataset.kind === 'any') { const r = await S.ask(d.text, true); if (r) toast(r.text); return; }

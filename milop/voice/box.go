@@ -190,7 +190,10 @@ func (b *Box) Do(_ context.Context, in core.Doc) error {
 		b.order(Order{Do: "stop"}, false)
 	case "say":
 		b.turn++
-		b.order(Order{Do: "say", Text: in.Str("text")}, true)
+		if in.Bool("more") && !b.set.Speak {
+			return nil
+		}
+		b.order(Order{Do: "say", Text: in.Str("text"), More: in.Bool("more")}, true)
 	case "learn":
 		b.turn++
 		b.lesson, b.set.Names = []string{}, nil

@@ -45,17 +45,24 @@ var (
 
 // Hear is an order said aloud. What needs a yes is asked, and the next thing said may be that yes.
 func (n *Node) Hear(ctx context.Context, text string) (Heard, error) {
+	text = strings.TrimRight(text, " .,;:") // the full stop is of who wrote it down, not of who said it
+	low := strings.Trim(plain(text), " .,;:!¡?¿")
 	n.mu.Lock()
 	asked := n.asked
 	n.asked = ""
 	n.mu.Unlock()
-	text = strings.TrimRight(text, " .,;:") // the full stop is of who wrote it down, not of who said it
-	low := strings.Trim(plain(text), " .,;:!¡?¿")
 	if asked != "" && len(strings.Fields(low)) <= 5 {
 		if yes, no := reYes.MatchString(low), reNo.MatchString(low); yes || no {
 			msg, err := n.Confirm(ctx, asked, yes && !no, nil)
 			return Heard{Say: msg}, err
 		}
+	}
+	if d := n.lastProp(); d != nil && d.Str("kind") == "web" && low != "" {
+		r, err := n.brain.ask(ctx, askIn{Text: text, Voice: true, Log: true, Stream: "voz"}, true)
+		if err != nil {
+			return Heard{}, err
+		}
+		return Heard{Say: r.Text}, nil
 	}
 	if low == "" || reHush.MatchString(low) {
 		return Heard{}, nil
@@ -68,7 +75,7 @@ func (n *Node) Hear(ctx context.Context, text string) (Heard, error) {
 	for _, id := range r.Props {
 		d := n.S.Get("props", id)
 		switch d.Str("kind") {
-		case "":
+		case "", "web": // an errand says by itself when it needs something
 		case "cart":
 			out.Look = true
 		default:

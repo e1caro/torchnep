@@ -101,8 +101,23 @@ setInterval(stats, 5000);
 let lastFault = '', waiting = null, voice = false, hushed = '', heard = null, doing = 'ready';
 const HINTS = ['¿Qué tengo mañana?', 'Añade leche y pan a la compra', 'Recuérdame a las 8 sacar la basura', '¿Tengo mensajes?'];
 
+const errandOn = p => p.kind === 'web' && ['haciendo', 'pregunta', 'tuya', 'pendiente'].includes(p.state);
+
+// An errand on the web: what it is at, what it asks, and before anything is paid or sent, what, where and how much.
+function errandCard(p) {
+  const here = p.device === S.me, where = here ? '' : (S.devices.find(d => d.id === p.device) || {}).name || 'otro dispositivo';
+  const see = here && h`<button class="btn" data-act="errand" data-do="show" data-id="${p.id}">Ver la ventana</button>`, stop = h`<button class="btn bare" data-act="errand" data-do="stop" data-id="${p.id}">Dejarlo</button>`;
+  const top = h`<header><b>${p.title}</b>${(p.site || where) && h`<small>${p.site}${p.site && where && ', '}${where && `en ${where}`}</small>`}</header>`;
+  if (p.state === 'haciendo') return h`<div class="prop errand">${top}<p class="now" role="status">${p.detail}</p><div class="row">${see}${stop}</div></div>`;
+  if (p.state === 'pregunta') return h`<div class="prop errand">${top}<p class="asks">${p.ask}</p><form class="ask" data-form="errand" data-id="${p.id}"><textarea id="prop-${p.id}" name="text" rows="1" placeholder="Tu respuesta" aria-label="Tu respuesta" enterkeyhint="send"></textarea><button class="send go" aria-label="Enviar">${i('send')}</button></form><div class="row">${see}${stop}</div></div>`;
+  if (p.state === 'tuya') return h`<div class="prop errand">${top}<p class="asks">${p.ask}</p><p>${here ? 'Milop no ve ni guarda tus contraseñas ni tu tarjeta. Cuando termines, sigue él.' : p.detail}</p><div class="row">${here && h`<button class="btn main" data-act="errand" data-do="show" data-id="${p.id}">Abrir la ventana</button>`}<button class="btn" data-act="errand" data-do="yes" data-id="${p.id}">Ya está</button>${stop}</div></div>`;
+  if (p.state === 'pendiente') return h`<div class="prop errand">${top}${p.shot && h`<img src="${p.shot}" alt="La página tal como está ahora">`}<p class="asks">${p.ask}</p>${p.summary && h`<p>${p.summary}</p>`}${p.warn && h`<p class="warn">${p.warn}</p>`}<div class="row"><button class="btn main" data-act="yes" data-id="${p.id}">${/^¿Pago/.test(p.ask) ? `Sí, pagar ${p.total}` : /reserva/.test(p.ask) ? 'Sí, reservar' : 'Sí, adelante'}</button><button class="btn" data-act="no" data-id="${p.id}">No</button>${see}</div></div>`;
+  return h`<div class="prop errand ${p.state}">${top}<p>${cap(p.result || 'Hecho.')}</p></div>`;
+}
+
 function propCard(id) {
   const p = (S.cols.props || {})[id]; if (!p) return '';
+  if (p.kind === 'web') return errandCard(p);
   const pay = p.payload || {}, end = { hecho: p.result || 'Hecho.', cancelado: 'Cancelado.', caducado: 'Ha caducado. Pídelo otra vez.', error: p.result, haciendo: 'Un momento…' }[p.state];
   if (end) return h`<div class="prop"><b>${p.title}</b><p>${cap(end)}</p></div>`;
   if (p.kind === 'cart') return h`<div class="prop"><b>${p.title}</b>${(pay.links || []).map(l => h`<button class="btn main" style="white-space:normal;height:auto;padding:9px 14px" data-act="open" data-id="${l.url}">${l.label}</button>`)}</div>`;
@@ -117,13 +132,16 @@ let speechFor = '';
 function say() {
   const box = $('speech'); if (!box) { speechFor = ''; return; }
   const l = list('chat', c => c.device === S.me).sort((a, b) => a.ts - b.ts).slice(-6), a = l.filter(c => c.role !== 'user').pop(), q = a && l.filter(c => c.role === 'user' && c.ts < a.ts).pop();
-  const live = a && (a.props || []).some(id => ((S.cols.props || {})[id] || {}).state === 'pendiente'), fresh = a && a.id !== hushed && (Date.now() - a.ts < 150e3 || (live && Date.now() - a.ts < 15 * 60e3));
+  const live = a && (a.props || []).some(id => { const p = (S.cols.props || {})[id] || {}; return p.state === 'pendiente' || errandOn(p); }), fresh = a && a.id !== hushed && (Date.now() - a.ts < 150e3 || (live && Date.now() - a.ts < 15 * 60e3));
   const kept = [...box.querySelectorAll('.prop textarea')].map(t => [t.id, t.value]), focus = document.activeElement && box.contains(document.activeElement) && document.activeElement.id;
   let html;
   if (heard !== null) html = h`<p class="words">${heard || 'Te escucho…'}</p>`;
   else if (waiting) html = h`<p class="asked">${waiting.q}</p><p class="words ${waiting.text.length > 90 && 'long'}">${waiting.text || h`<span class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`}</p>`;
-  else if (fresh) html = h`${q && h`<p class="asked">${q.text}</p>`}<div class="words ${a.text.length > 90 && 'long'}">${a.text}</div>${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
+  else if (fresh) html = h`${q && !(a.props || []).some(id => ((S.cols.props || {})[id] || {}).kind === 'web') && h`<p class="asked">${q.text}</p>`}<div class="words ${a.text.length > 90 && 'long'}">${a.text}</div>${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
   else html = h`<p class="words">${greeting()}</p>${S.mic() && h`<p class="tip">Toca la gota para hablarme${S.voice.wake && ' o di «Milop»'}</p>`}`;
+  // An errand needs the room: the drop makes itself small meanwhile, and what the card says is not said twice.
+  const card = !waiting && heard === null && fresh && (a.props || []).map(id => (S.cols.props || {})[id]).find(p => p && p.kind === 'web'), stage = box.parentElement;
+  if (stage.classList.contains('busy') !== !!card) { stage.classList.toggle('busy', !!card); at = 'moving'; place(); }
   if (html.s === speechFor && box.childElementCount) return;
   box.innerHTML = speechFor = html.s;
   for (const [id, v] of kept) if ($(id)) $(id).value = v;
@@ -141,7 +159,7 @@ function drawTalk() {
   $('brain').textContent = heard !== null ? 'Te escucho' : smart ? 'Con IA local' : 'Órdenes básicas, sin IA local';
   const edits = [...box.querySelectorAll('.prop textarea')].map(t => [t.id, t.value]), said = $('said');
   said.innerHTML = h`${!chat.length && !waiting && h`<p class="hint">${setting('me').name ? `Hola, ${setting('me').name}.` : 'Hola.'} Dime qué necesitas. Por ejemplo:</p><div class="try">${HINTS.map(t => h`<button data-act="try">${t}</button>`)}</div>`}
-    ${chat.map(c => c.role === 'user' ? h`<div class="q">${c.text}</div>` : h`<div class="a">${c.text}</div>${(c.props || []).map(propCard)}`)}
+    ${chat.map((c, k) => c.role === 'user' ? h`<div class="q">${c.text}</div>` : h`<div class="a">${c.text}</div>${(c.props || []).filter(id => !chat.slice(k + 1).some(x => (x.props || []).includes(id))).map(propCard)}`)}
     ${heard ? h`<div class="q live">${heard}</div>` : waiting && h`<div class="a">${waiting.text || h`<div class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></div>`}</div>`}`.s;
   for (const [id, v] of edits) if ($(id)) $(id).value = v;
   said.scrollTop = said.scrollHeight;
@@ -175,6 +193,7 @@ S.ask = async (text, silent) => {
   return r;
 };
 FORMS.ask = async (f, d) => { S.ask(d.text); };
+FORMS.errand = (f, d) => { if (d.text.trim()) run(() => api('errand', { id: f.dataset.id, do: 'answer', text: d.text })); };
 // The phone calls this with what it has heard.
 window.milopHeard = text => { voice = true; talk(true); S.ask(text); };
 // …with what it is hearing (null when it stops), when its back button is pressed and when it comes back to the front.
@@ -194,8 +213,9 @@ Object.assign(ACTS, {
   try: b => S.ask(b.textContent),
   forget: () => run(() => api('forget', {})),
   more: (b, e) => { e.preventDefault(); sheet(h`<h2>Más</h2><nav class="menu">${VIEWS.slice(3).map(v => h`<a class="go" href="#${v[0]}">${i(v[0])}${v[1]}</a>`)}<button class="go" data-act="find" style="padding:14px;font-size:17px">${i('find')}Buscar</button></nav>`); },
-  yes: b => { const t = $('prop-' + b.dataset.id); run(() => api('confirm', { id: b.dataset.id, yes: true, changes: t ? { text: t.value } : {} })).then(r => r && toast(r.text)); },
+  yes: b => { const t = $('prop-' + b.dataset.id); run(() => api('confirm', { id: b.dataset.id, yes: true, changes: t ? { text: t.value } : {} })).then(r => r && (S.cols.props[b.dataset.id] || {}).kind !== 'web' && toast(r.text)); if (S.view === 'hoy' && innerWidth <= 760) main.scrollTo({ top: 0, behavior: 'smooth' }); },
   no: b => run(() => api('confirm', { id: b.dataset.id, yes: false })),
+  errand: b => run(() => api('errand', { id: b.dataset.id, do: b.dataset.do })),
   find: () => finder(),
   found: b => { closeSheet(); const { col, id } = b.dataset; if (col === 'ask') { talk(true); return S.ask(id); } if (col === 'go') return S.go(id); if (col === 'msgs') { const m = S.cols.msgs[id]; return S.go('bandeja', m.kind === 'mail' ? id : m.app + '|' + m.chat); } S.go({ events: 'agenda', tasks: 'tareas', notes: 'notas', buy: 'compra', money: 'gastos' }[col]); const act = { events: 'event', tasks: 'task', notes: 'note', buy: 'buy' }[col]; if (act) setTimeout(() => ACTS[act]({ dataset: { id } }), 60); },
 });
@@ -239,7 +259,7 @@ document.addEventListener('submit', async e => {
 document.addEventListener('change', e => { const k = e.target.dataset.voice; if (k) run(() => api('voice', { do: 'set', [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })); });
 document.addEventListener('input', e => { if (e.target.id) e.target.dataset.dirty = 1; if (['ask', 'ask0'].includes(e.target.id)) { e.target.style.height = 'auto'; e.target.style.height = Math.min(150, e.target.scrollHeight + 2) + 'px'; } });
 document.addEventListener('keydown', e => {
-  if (['ask', 'ask0'].includes(e.target.id) && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if ((['ask', 'ask0'].includes(e.target.id) || e.target.closest && e.target.closest('.errand .ask')) && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); finder(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 'j') { e.preventDefault(); talk(app.classList.contains('talking') ? false : 'all'); }
 });
@@ -295,7 +315,8 @@ function follow() {
   on('level', l => mood(doing, l));
   on('mail', m => { S.mail = m; if (S.view === 'bandeja' || S.view === 'ajustes') soon(); });
   on('paired', d => { if ($('sheet').open) closeSheet(); toast(`${d.name} ya está conectado`); });
-  on('notice', n => { if (S.kind === 'pc') toast(`${n.title}. ${n.body.split('\n')[0]}`); });
+  on('notice', n => { if (S.kind === 'pc' && !(n.id.startsWith('web') && !document.hidden && (S.view === 'hoy' || app.classList.contains('talking')))) toast(`${n.title}. ${n.body.split('\n')[0]}`); });
+  on('aloud', a => native && native.say(a.text));
   on('piece', p => { if (waiting && waiting.id === p.stream) { waiting.text = p.reset ? '' : waiting.text + p.text; drawTalk(); } });
   on('show', d => S.go(d.view, d.arg || ''));
 }

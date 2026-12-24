@@ -18,6 +18,10 @@ public final class Wake extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String a = i.getAction() == null ? "" : i.getAction(), id = i.getStringExtra("id"), notice = i.getStringExtra("notice");
         if (notice != null) Notices.cancel(c, notice);
+        if (a.equals("errand-stop")) {
+            Core.ask(c, "errand", Core.json("do", "stop"), null);
+            return;
+        }
         if (a.equals("hush")) {
             Phone.ring(c, false);
             return;

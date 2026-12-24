@@ -272,6 +272,16 @@ func (n *Node) api(mux *http.ServeMux) {
 		msg, err := n.Confirm(ctx, in.Str("id"), in.Bool("yes"), ch)
 		return Doc{"text": msg}, err
 	})
+	post("errand", func(ctx context.Context, in Doc) (any, error) {
+		if in.Str("do") == "start" {
+			return n.Errand(ctx, in.Str("text"), "", "", false)
+		}
+		if in.Str("do") == "open" {
+			return ok, n.OpenWindow(ctx, in.Str("url"))
+		}
+		msg, err := n.AnswerErrand(ctx, in.Str("id"), in.Str("do"), in.Str("text"))
+		return Doc{"text": msg}, err
+	})
 	post("message", func(_ context.Context, in Doc) (any, error) {
 		msg, err := n.sendMessage(in)
 		return Doc{"text": msg}, err
@@ -441,7 +451,7 @@ func (n *Node) draftAnswer(ctx context.Context, id, idea string) (any, error) {
 	defer n.brain.turn.Unlock()
 	ctx, stop := context.WithTimeout(ctx, 120*time.Second)
 	defer stop()
-	m, err := n.brain.chat(ctx, model, []chatMsg{{Role: "user", Content: draftPrompt(d, idea)}}, false, "")
+	m, err := n.brain.chat(ctx, []chatMsg{{Role: "user", Content: draftPrompt(d, idea)}}, chatOpt{})
 	return Doc{"text": strings.TrimSpace(m.Content)}, err
 }
 
