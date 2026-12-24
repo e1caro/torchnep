@@ -102,7 +102,7 @@ body.talking #main{padding-right:404px}
 body.talking #dock{left:calc(50% - 202px)}
 #dock a,#dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;min-width:50px;padding:0 13px;border-radius:25px;color:var(--ink);text-decoration:none;font-weight:500;opacity:.86}
 #dock svg.i{width:23px;height:23px}
-#dock a:hover,#dock button:hover{background:var(--fill);opacity:1}
+@media (hover:hover){#dock a:hover,#dock button:hover{background:var(--fill);opacity:1}}
 #dock a.on{background:var(--fill2);opacity:1;padding:0 18px 0 14px}
 #dock span{display:none}
 #dock a.on span{display:inline}
@@ -124,11 +124,11 @@ body.talking #dock{left:calc(50% - 202px)}
 .side .card h2{padding:0 22px 6px}
 .side .in{overflow:auto;padding:0 22px 24px;min-height:0;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 .side .post{padding:7px 0;grid-template-columns:40px minmax(0,1fr) auto}
-.side .post:hover{background:none}
+@media (hover:hover){.side .post:hover{background:none}}
 .side .face{width:40px;height:40px;font-size:17px}
 .side .line{border:0;min-height:44px}
 h2 a{color:inherit;text-decoration:none}
-h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+@media (hover:hover){h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}}
 h2 .n{margin-left:9px;color:var(--faint);font-weight:400}
 .side h3{font:var(--hw) 16px/1.3 var(--head);margin:12px 0 4px;color:var(--soft)}
 .unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 0;align-items:center}
@@ -169,15 +169,15 @@ h2{font:var(--hw) 20px/1.25 var(--head);letter-spacing:var(--track)}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px;align-items:start}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:21px;background:var(--fill);color:var(--ink);font-weight:500;white-space:nowrap}
-.btn:hover{background:var(--fill2)}
+@media (hover:hover){.btn:hover{background:var(--fill2)}}
 .btn.main{background:var(--main);color:var(--main-ink);font-weight:600}
-.btn.main:hover{filter:brightness(1.07)}
+@media (hover:hover){.btn.main:hover{filter:brightness(1.07)}}
 .btn.bare{background:none;color:var(--soft);padding:0 8px;min-height:36px}
-.btn.bare:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover){.btn.bare:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
 .btn.warn{color:var(--late);background:var(--late-wash)}
 .btn[disabled]{opacity:.5;cursor:default}
 .icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--soft);flex:none}
-.icon:hover{color:var(--ink);background:var(--fill)}
+@media (hover:hover){.icon:hover{color:var(--ink);background:var(--fill)}}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 
@@ -208,7 +208,7 @@ label.f small,.sw0 small{font-weight:400;color:var(--soft);font-size:.92em}
 .line .dot{width:11px;height:11px;border-radius:50%;background:var(--c);margin:0 6px 0 5px}
 .tick{width:23px;height:23px;border-radius:50%;box-shadow:inset 0 0 0 1.8px var(--faint);display:grid;place-items:center;color:transparent;position:relative;flex:none}
 .tick::after{content:"";position:absolute;inset:-11px}
-.tick:hover{box-shadow:inset 0 0 0 1.8px var(--ok);color:var(--ok)}
+@media (hover:hover){.tick:hover{box-shadow:inset 0 0 0 1.8px var(--ok);color:var(--ok)}}
 .tick.on{background:var(--ok);box-shadow:none;color:var(--ok-ink)}
 .tick svg.i{width:14px;height:14px;stroke-width:3.2}
 .flag{color:var(--late)}
@@ -221,13 +221,13 @@ label.f small,.sw0 small{font-weight:400;color:var(--soft);font-size:.92em}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:var(--chip);background:var(--fill);font-weight:450}
-button.chip:hover{background:var(--fill2)}
+@media (hover:hover){button.chip:hover{background:var(--fill2)}}
 .chip.on{background:var(--main);color:var(--main-ink);font-weight:550}
 .chip svg.i{width:16px;height:16px}
 
 /* Inbox */
 .post{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;padding:10px;border-radius:var(--r2);width:100%;align-items:center}
-.post:hover{background:var(--fill)}
+@media (hover:hover){.post:hover{background:var(--fill)}}
 .post.on{background:var(--fill2)}
 .face{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 18px var(--head);color:#0b1d33;background:var(--c);position:relative}
 .face svg{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;padding:3.5px;border-radius:50%;background:var(--solid);stroke:var(--ink)}
@@ -250,7 +250,7 @@ button.chip:hover{background:var(--fill2)}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .month .wd{padding:2px 8px 8px;color:var(--soft);font-size:14px}
 .cell{min-height:98px;padding:6px 6px 8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px;align-items:stretch;min-width:0}
-.cell:hover{background:var(--fill)}
+@media (hover:hover){.cell:hover{background:var(--fill)}}
 .cell.on{background:var(--fill2)}
 .cell .n{font:500 16px/30px var(--head);width:30px;text-align:center;border-radius:15px}
 .cell.out .n{color:var(--faint)}
@@ -278,7 +278,7 @@ button.chip:hover{background:var(--fill2)}
 /* Notes: glass of the colour of the paper */
 .notes{columns:4 240px;column-gap:18px}
 .note{display:block;break-inside:avoid;width:100%;margin-bottom:18px;padding:18px 20px;border-radius:var(--r);background:linear-gradient(170deg,color-mix(in srgb,var(--n) 42%,transparent),color-mix(in srgb,var(--n) 16%,transparent)),var(--solid);box-shadow:inset 0 1.4px 0 color-mix(in srgb,var(--n) 80%,transparent),var(--shade);white-space:pre-wrap;overflow-wrap:anywhere}
-.note:hover{filter:brightness(1.08)}
+@media (hover:hover){.note:hover{filter:brightness(1.08)}}
 .note b{display:block;font:var(--hw) 18px/1.25 var(--head);margin-bottom:5px}
 
 /* Habits */
@@ -320,7 +320,7 @@ button.chip:hover{background:var(--fill2)}
 .settings>section>div{display:grid;gap:14px;min-width:0}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:12px}
 .looks button{display:grid;gap:1px;text-align:left;padding:8px 8px 11px;border-radius:18px;box-shadow:inset 0 0 0 1.4px var(--line)}
-.looks button:hover{background:var(--fill)}
+@media (hover:hover){.looks button:hover{background:var(--fill)}}
 .looks button.on{box-shadow:inset 0 0 0 2.4px var(--gold)}
 .looks .sw{height:86px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}
 .looks .sw i{width:42px;height:42px;border-radius:52% 48% 46% 54%/49% 55% 45% 51%}
@@ -348,7 +348,7 @@ summary{cursor:pointer}
 #said .hint{color:var(--soft)}
 #said .try{display:grid;gap:8px}
 #said .try button{padding:10px 16px;border-radius:var(--r2);background:var(--fill)}
-#said .try button:hover{background:var(--fill2)}
+@media (hover:hover){#said .try button:hover{background:var(--fill2)}}
 .ask{display:flex;gap:4px;padding:5px;align-items:flex-end;border-radius:28px;background:var(--over);box-shadow:inset 0 0 0 1.3px var(--line)}
 .ask:focus-within{box-shadow:inset 0 0 0 1.8px var(--gold)}
 #talk .ask{margin:0 14px 14px;background:var(--field)}
@@ -458,7 +458,7 @@ dialog::backdrop{background:var(--veil)}
 [data-look=brasa] #dock{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:9px}
 [data-look=brasa] #dock::before{display:none}
 [data-look=brasa] #dock a,[data-look=brasa] #dock button{background:#4d1a20;opacity:1;height:54px;min-width:54px;border-radius:27px;box-shadow:inset 0 0 0 1.2px rgba(255,170,110,.3),0 8px 22px rgba(20,2,6,.4)}
-[data-look=brasa] #dock a:hover,[data-look=brasa] #dock button:hover{background:#6e2626}
+@media (hover:hover){[data-look=brasa] #dock a:hover,[data-look=brasa] #dock button:hover{background:#6e2626}}
 [data-look=brasa] #dock a.on{background:var(--main);color:var(--main-ink)}
 [data-look=brasa] #dock b{top:-2px;left:34px;background:#fff2d9}
 [data-look=brasa] .tick{border-radius:50% 50% 50% 5px}
@@ -485,7 +485,8 @@ dialog::backdrop{background:var(--veil)}
   [data-look=tinta] #dock::before{display:none}
   [data-look=tinta] #main{-webkit-mask:none;mask:none}
   [data-look=tinta] #dock a,[data-look=tinta] #dock a.on,[data-look=tinta] #dock button{padding:0 4px;min-width:0;height:36px;border-radius:0;background:none;opacity:1;color:var(--soft)}
-  [data-look=tinta] #dock a.on,[data-look=tinta] #dock a:hover,[data-look=tinta] #dock button:hover{color:var(--ink);box-shadow:0 2.4px 0 var(--ink)}
+  [data-look=tinta] #dock a.on{color:var(--ink);box-shadow:0 2.4px 0 var(--ink)}
+  @media (hover:hover){[data-look=tinta] #dock a:hover,[data-look=tinta] #dock button:hover{color:var(--ink);box-shadow:0 2.4px 0 var(--ink)}}
   [data-look=tinta] #dock svg.i{display:none}
   [data-look=tinta] #dock span{display:inline}
   [data-look=tinta] #dock b{position:static;margin-left:-3px}
@@ -551,7 +552,7 @@ dialog::backdrop{background:var(--veil)}
   .looks{grid-template-columns:1fr 1fr}
   .habit{grid-template-columns:minmax(0,1fr) repeat(7,30px)}
   .habit .streak{display:none}
-  .bar{grid-template-columns:96px minmax(0,1fr) 80px}
+  .bar{grid-template-columns:104px minmax(0,1fr) 76px}
   #talk{inset:0;width:auto;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   #talk .well{width:92px;height:92px}
   #talk header{padding:38px 14px 22px 40px}
@@ -568,8 +569,8 @@ dialog::backdrop{background:var(--veil)}
 /* ---- the window of a computer, without a bar of its own ---- */
 #win{position:fixed;top:0;right:0;z-index:60;display:flex}
 #win button{width:46px;height:30px;display:grid;place-items:center;color:var(--ink)}
-#win button:hover{background:var(--fill2)}
-#win button:last-child:hover{background:#c42b1c;color:#fff}
+@media (hover:hover){#win button:hover{background:var(--fill2)}}
+@media (hover:hover){#win button:last-child:hover{background:#c42b1c;color:#fff}}
 #win svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
 body.own{padding-top:var(--bar-h)}
 body.own #main{-webkit-mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px));mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px))}
