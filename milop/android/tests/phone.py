@@ -84,6 +84,7 @@ def errands(pc):
     ok(state('pregunta'), 'the phone goes through the pages of the restaurant and asks about the hour')
     here = last.get('device') != pc.get('all')['me']
     ok(here, '...by itself: the window is in the phone')
+    ok(find('Dejarlo') and not find('Sí', exact=True), '...and the card does not ask for a yes to nothing')
     shot('03-encargo-pregunta')
     sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')
     pc.post('errand', id=last.get('id'), do='answer', text='a las 9')  # answered from the computer, the phone put away
@@ -117,10 +118,12 @@ def errands(pc):
     ok(state('pendiente'), 'once inside, it goes on by itself')
     ok(last.get('total') == '24,94 €' and not seen()['orders'], 'it asks before paying: ' + str(last.get('ask')))
     ok(until(lambda: not front('.Shop'), 10), 'the window goes')
-    time.sleep(1)
+    high = until(lambda: find('¿Pago 24,94 €'), 20)
     shot('07-encargo-pagar')
+    ok(high, 'the question is in sight')
     ok(tap('Sí, pagar 24,94', 20), 'the yes to pay')
     ok(state('hecho') and len(seen()['orders']) == 1, 'bought: ' + str(seen()['orders']))
+    ok(until(lambda: find('He apuntado el gasto'), 10), '...and it says so in sight')
     shot('08-encargo-hecho')
     sh('input keyevent HOME')
     ok(until(lambda: 'app.milop/.Busy' not in sh('dumpsys activity services app.milop'), 20), 'the phone rests again')

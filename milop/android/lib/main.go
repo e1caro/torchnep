@@ -301,7 +301,11 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 		defer stop()
 		msg, err := n.Confirm(ctx, in.Str("id"), in.Bool("yes"), nil)
 		return core.Doc{"text": msg}, err
-	case "errand": // from the window of the errands
+	case "errand": // from the window of the errands, or about the one said
+		if id := in.Str("id"); id != "" {
+			msg, err := n.AnswerErrand(context.Background(), id, in.Str("do"), "")
+			return core.Doc{"text": msg}, err
+		}
 		if in.Str("do") == "state" {
 			d := n.Current()
 			if d == nil {

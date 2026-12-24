@@ -49,6 +49,8 @@ function place(slow = true) {
 main.addEventListener('scroll', () => place(at !== 'home'), { passive: true });
 
 let late = 0, asked = '';
+// On the phone the keyboard goes away once something is sent: the answer needs the room, and a box with the focus pulls the screen towards itself.
+const aside = () => { const e = document.activeElement; if (innerWidth <= 760 && e && e.id === 'ask0') e.blur(); };
 function draw() {
   late = 0;
   // Nothing half written is lost when something changes elsewhere.
@@ -67,7 +69,7 @@ function draw() {
   } else main.scrollTop = 0;
   // On the phone a question goes to the top of the first screen: that is where it has to be seen.
   const now = Object.values(S.cols.props || {}).filter(p => ['pregunta', 'tuya', 'pendiente'].includes(p.state)).map(p => p.id + p.state + (p.ask || '')).sort().join();
-  if (now !== asked && now && S.view === 'hoy' && innerWidth <= 760) main.scrollTop = 0;
+  if (now !== asked && now && S.view === 'hoy' && innerWidth <= 760) { if (!val('ask0')) aside(); main.scrollTop = 0; }
   asked = now;
   if ($('says')) $('says').scrollTop = low ? 1e6 : sy;
   // The week opens a little before now.
@@ -221,7 +223,7 @@ S.ask = async (text, silent) => {
   text = text.trim(); if ((!text && !files.length) || waiting) return;
   const id = 'w' + Date.now(), l = files.slice();
   waiting = { id, text: '', q: text, files: l }; hushed = ''; if (!silent) feel(doing);
-  if (silent) waiting.q = ''; drawTalk(); if (S.view === 'hoy') main.scrollTop = 0;
+  if (silent) waiting.q = ''; drawTalk(); aside(); if (S.view === 'hoy') main.scrollTop = 0;
   const ready = await taken(), r = !text && !ready.length ? null : await run(() => api('ask', { text, stream: id, voice, files: ready.length ? sent(ready) : undefined }));
   if (!r && ready.length) { back(ready); $('ask') && ($('ask').value ||= text); $('ask0') && ($('ask0').value ||= text); }
   waiting = null; if (doing === 'ready' || doing === 'thinking') feel('ready'); drawTalk();
@@ -254,7 +256,7 @@ Object.assign(ACTS, {
   tell: b => S.ask(b.dataset.id),
   forget: () => run(() => api('forget', {})),
   more: (b, e) => { e.preventDefault(); sheet(h`<h2>Más</h2><nav class="menu">${VIEWS.slice(3).map(v => h`<a class="go" href="#${v[0]}">${i(v[0])}${v[1]}</a>`)}<button class="go" data-act="find" style="padding:14px;font-size:17px">${i('find')}Buscar</button></nav>`); },
-  yes: b => { const t = $('prop-' + b.dataset.id); run(() => api('confirm', { id: b.dataset.id, yes: true, changes: t ? { text: t.value } : {} })).then(r => r && (S.cols.props[b.dataset.id] || {}).kind !== 'web' && toast(r.text)); if (S.view === 'hoy' && innerWidth <= 760) main.scrollTo({ top: 0, behavior: 'smooth' }); },
+  yes: b => { const t = $('prop-' + b.dataset.id); run(() => api('confirm', { id: b.dataset.id, yes: true, changes: t ? { text: t.value } : {} })).then(r => r && (S.cols.props[b.dataset.id] || {}).kind !== 'web' && toast(r.text)); if (S.view === 'hoy' && innerWidth <= 760) main.scrollTop = 0; },
   no: b => run(() => api('confirm', { id: b.dataset.id, yes: false })),
   errand: b => run(() => api('errand', { id: b.dataset.id, do: b.dataset.do })),
   find: () => finder(),

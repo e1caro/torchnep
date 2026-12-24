@@ -296,6 +296,21 @@ public final class Quick extends Activity {
             row.setPadding(0, dp(10), 0, 0);
             JSONObject pay = p.optJSONObject("payload");
             String kindOf = p.optString("kind");
+            if (kindOf.equals("web")) { // it has just begun: there is nothing to say yes to, and it asks by itself when there is
+                row.addView(button("Ver cómo va", true, v -> {
+                    startActivity(Main.at(this, "hoy"));
+                    finish();
+                }));
+                row.addView(button("Dejarlo", false, v -> {
+                    answers.removeView(box);
+                    Core.ask(this, "errand", Core.json("id", id, "do", "stop"), (r, err) -> {
+                        if (!isDestroyed()) tell(err != null ? err : r.optString("text"));
+                    });
+                }));
+                box.addView(row);
+                answers.addView(box, 0, apart());
+                return;
+            }
             String yes = kindOf.equals("delete") ? "Borrar" : kindOf.equals("control") ? "Hacerlo" : kindOf.equals("cart") ? "Ver enlaces" : kindOf.equals("mail") || kindOf.equals("message") ? "Enviar" : "Sí";
             row.addView(button(yes, true, v -> {
                 box.setAlpha(.5f);
@@ -311,10 +326,14 @@ public final class Quick extends Activity {
                 answers.removeView(box);
             }));
             box.addView(row);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.bottomMargin = dp(12);
-            answers.addView(box, 0, lp);
+            answers.addView(box, 0, apart());
         });
+    }
+
+    private LinearLayout.LayoutParams apart() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.bottomMargin = dp(12);
+        return p;
     }
 
     private Button button(String text, boolean main, View.OnClickListener on) {

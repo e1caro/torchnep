@@ -78,6 +78,12 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   console.log('      picture for the camera: ' + (await A.locator('svg.qr').count() ? 'yes' : 'no home network here'));
   await go(B, 'equipo'); await B.click('[data-act=join]'); await B.fill('#sheet [name=code]', code); await B.fill('#sheet [name=addr]', '127.0.0.1:48201'); await B.click('#sheet .main'); ok(await has(B, '.toast', 'Conectado'), 'the other device connects'); 
   await go(B, 'notas'); ok(await has(B, '.note', 'Receta de Lola'), 'it has everything'); await go(B, 'compra'); await B.fill('#q-buy', 'mantel'); await B.press('#q-buy', 'Enter'); await go(A, 'compra'); ok(await has(A, '#main .line', 'antel'), 'what is added in one appears in the other');
+  // On the phone a question comes to the top of the first screen, whatever was being looked at
+  await go(B, 'hoy'); await B.locator('#ask0').waitFor(); const top = () => B.evaluate(() => Math.round(document.getElementById('main').scrollTop));
+  await B.evaluate(() => { const m = document.getElementById('main'); document.getElementById('ask0').focus(); m.scrollTop = 1e5; }); const low = await top();
+  await A.evaluate(() => fetch('/api/ask', { method: 'POST', headers: { 'X-Milop': '1' }, body: JSON.stringify({ text: 'escribe a Irene que ya salgo' }) })); await B.waitForFunction(() => document.getElementById('main').scrollTop === 0, null, { timeout: 6000 }).catch(() => {});
+  ok(low > 100 && await top() === 0 && await B.evaluate(() => document.activeElement.id !== 'ask0'), 'a question goes to the top of the phone: from ' + low);
+  await A.evaluate(async () => { const all = await (await fetch('/api/all')).json(); for (const [id, p] of Object.entries(all.cols.props)) if (p.state === 'pendiente') await fetch('/api/confirm', { method: 'POST', headers: { 'X-Milop': '1' }, body: JSON.stringify({ id, yes: false }) }); });
   await go(A, 'equipo'); ok(await has(A, '.ship', 'Conectado'), 'each sees the other'); ok(await A.locator('.ships .ship [data-act=device]').count() === 2, 'both are in the list');
   // Settings
   await go(A, 'ajustes'); const looks = await A.locator('[data-act=look]').evaluateAll(l => l.map(e => e.dataset.id)); ok(looks.length === 6, 'six looks to choose from');
