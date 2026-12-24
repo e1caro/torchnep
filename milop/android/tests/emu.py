@@ -118,7 +118,10 @@ def ready():
 
 def keyboard(double):
     """The keyboard of the stand-in, which writes whole sentences: on a slow emulator keys sent one by one get lost."""
-    print(adb('install', '-r', double, wait=180), sh('ime enable com.whatsapp/.Keys'), sh('ime set com.whatsapp/.Keys'), flush=True)
+    print(adb('install', '-r', double, wait=180), flush=True)
+    # Android takes a while to know that there is a new keyboard.
+    until(lambda: 'Unknown' not in sh('ime enable com.whatsapp/.Keys') and 'selected' in sh('ime set com.whatsapp/.Keys'), 90, 2)
+    ok('com.whatsapp/.Keys' in sh('settings get secure default_input_method'), 'the keyboard for the test is in place')
 
 
 def write(text, seen=True):

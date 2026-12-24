@@ -50,19 +50,28 @@ else if(near<px*1.2){float e=1.-near/(px*1.2);o=mix(o,vec4(mix(k[3],g,.5),1.),e*
 gl_FragColor=vec4(min(o.rgb,vec3(1.)),min(o.a,1.));}`;
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-function program(cv, src, alpha) {
-  const gl = cv.getContext('webgl', { alpha, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return null;
-  gl.getExtension('OES_standard_derivatives');
-  const p = gl.createProgram();
+// Both are drawn on one canvas that is not seen, and copied to their own: with a canvas on the graphics card for each,
+// some phones mix them up and leave part of the background black.
+let gl = null, table = null;
+function program(cv, src) {
+  const p = gl.createProgram(), pen = cv.getContext('2d');
   for (const [k, s] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, src]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
-  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-  gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'p');
-  gl.vertexAttribPointer(gl.getAttribLocation(p, 'p'), 2, gl.FLOAT, false, 0, 0);
+  gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!pen || !gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
   const at = {}, u = n => at[n] || (at[n] = gl.getUniformLocation(p, n));
-  // Some phones mix up the two drawings and give one the window of the other, which left part of the background black.
-  // The shaders go by the points of the canvas, so the window can be the same for both, and large.
-  const most = Math.min(8192, ...gl.getParameter(gl.MAX_VIEWPORT_DIMS)); gl.viewport(0, 0, most, most);
-  return { gl, u, draw() { gl.viewport(0, 0, most, most); gl.uniform2f(u('r'), cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+  return { gl, u, use() { gl.useProgram(p); }, draw() {
+    const w = cv.width, h = cv.height; gl.viewport(0, 0, w, h); gl.uniform2f(u('r'), w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    pen.globalCompositeOperation = 'copy'; pen.drawImage(table, 0, table.height - h, w, h, 0, 0, w, h);
+  } };
+}
+function start() {
+  gl = table.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!gl) return;
+  gl.getExtension('OES_standard_derivatives');
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+}
+// The canvas holds what is drawn in this frame, and no more: it is copied whole.
+function room(...l) {
+  const w = Math.max(...l.map(c => c.width)), h = Math.max(...l.map(c => c.height));
+  if (table.width !== w || table.height !== h) { table.width = w; table.height = h; }
 }
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -73,16 +82,16 @@ function size() {
   water.width = Math.max(2, Math.round(w * k)); water.height = Math.max(2, Math.round(h * k)); dirty = true;
 }
 export function begin(waterCanvas, ballCanvas) {
-  water = waterCanvas; ball = ballCanvas; const make = () => { W = program(water, BACK, false); B = program(ball, DROP, true); if (look) paint(look); };
+  water = waterCanvas; ball = ballCanvas; table = document.createElement('canvas'); const make = () => { start(); W = gl && program(water, BACK); B = gl && program(ball, DROP); if (look) paint(look); };
   make(); if (!W) water.remove(); if (!B) { ball.remove(); document.documentElement.classList.add('flat'); }
-  for (const c of [water, ball]) { c.addEventListener('webglcontextlost', e => e.preventDefault()); c.addEventListener('webglcontextrestored', () => { make(); dirty = true; }); }
+  table.addEventListener('webglcontextlost', e => e.preventDefault()); table.addEventListener('webglcontextrestored', () => { make(); dirty = true; });
   size(); addEventListener('resize', size); document.addEventListener('visibilitychange', () => { dirty = true; });
   requestAnimationFrame(tick);
 }
 export function paint(name) {
   look = THEMES[name] ? name : 'laguna'; const s = THEMES[look];
-  if (W) { W.gl.uniform3fv(W.u('k'), s.back.flatMap(rgb)); W.gl.uniform1f(W.u('w'), s.scene); }
-  if (B) { B.gl.uniform3fv(B.u('k'), s.drop.flatMap(rgb)); B.gl.uniform3fv(B.u('g'), rgb(s.glow)); B.gl.uniform3fv(B.u('m'), s.stuff); B.gl.uniform1f(B.u('q'), s.shine); }
+  if (W) { W.use(); W.gl.uniform3fv(W.u('k'), s.back.flatMap(rgb)); W.gl.uniform1f(W.u('w'), s.scene); }
+  if (B) { B.use(); B.gl.uniform3fv(B.u('k'), s.drop.flatMap(rgb)); B.gl.uniform3fv(B.u('g'), rgb(s.glow)); B.gl.uniform3fv(B.u('m'), s.stuff); B.gl.uniform1f(B.u('q'), s.shine); }
   size(); // some backgrounds have fine lines and need more points
 }
 // What Milop is doing: ready, listening, thinking or speaking; and how loud, from 0 to 1.
@@ -99,8 +108,10 @@ function tick(now) {
   const want = state === 'thinking' ? .12 + .1 * Math.sin(now / 260) : busy ? Math.max(level, .06) : 0;
   shown += (want - shown) * Math.min(1, dt * (want > shown ? 18 : 6)); level *= Math.pow(.02, dt);
   if (!still) { tb += dt * (state === 'thinking' ? 2.1 : busy ? 1 + shown * 1.1 : .42); run += dt * (.7 + shown * 1.6); }
-  if (B && ball.width > 1) { B.gl.uniform1f(B.u('t'), tb); B.gl.uniform1f(B.u('f'), run); B.gl.uniform1f(B.u('v'), shown); B.gl.uniform1f(B.u('a'), still ? 0 : act); B.draw(); }
-  if (W && (dirty || (busy && !still))) { if (busy && !still) tw += dt * .055; W.gl.uniform1f(W.u('t'), tw); W.gl.uniform2f(W.u('c'), centre[0], centre[1]); W.draw(); }
+  const back = W && (dirty || (busy && !still)), drop = B && ball.width > 1;
+  if (back || drop) room(...(back ? [water] : []), ...(drop ? [ball] : []));
+  if (drop) { B.use(); B.gl.uniform1f(B.u('t'), tb); B.gl.uniform1f(B.u('f'), run); B.gl.uniform1f(B.u('v'), shown); B.gl.uniform1f(B.u('a'), still ? 0 : act); B.draw(); }
+  if (back) { if (busy && !still) tw += dt * .055; W.use(); W.gl.uniform1f(W.u('t'), tw); W.gl.uniform2f(W.u('c'), centre[0], centre[1]); W.draw(); }
   dirty = false;
 }
 export function ballSize(px) { const s = Math.round(px * Math.min(1.5, devicePixelRatio || 1)); if (ball && ball.width !== s) { ball.width = ball.height = s; dirty = true; } }
