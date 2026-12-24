@@ -138,20 +138,38 @@ const things = `(?:luz|luces|lamparas?|bombillas?|foco|focos|calefaccion|termost
 var (
 	reThings = regexp.MustCompile(`\b` + things + `\b`)
 	// What lets somebody in is always confirmed: an order can be misheard, or come from what a stranger wrote.
-	reWayIn = regexp.MustCompile(`\b(?:puertas?|garaje|portal|verja|cerraduras?|cerrojo|alarma|desbloquea|candado|cancela|persianas?.* (?:abre|sube)|ventanas?)\b`)
+	reWayIn = regexp.MustCompile(`\b(?:puertas?|garaje|portal|verja|cerraduras?|cerrojo|alarma|desbloquea|candado|cancela|ventanas?)\b`)
+	reShut  = regexp.MustCompile(`^(?:cierra|bloquea|echa|activa)\b`)
+	reOpens = regexp.MustCompile(`\b(?:abr\w+|desbloque\w+|desactiv\w+|quit\w+|apag\w+)\b`)
 )
+
+// wayIn says whether an order may let somebody in. Closing does not.
+func wayIn(text string) bool {
+	low := plain(strings.TrimSpace(text))
+	return reWayIn.MatchString(low) && (!reShut.MatchString(low) || reOpens.MatchString(low))
+}
+
+func (n *Node) askHouse(text string) (*reply, error) {
+	if text = strings.TrimSpace(text); text == "" {
+		return nil, nil
+	}
+	if !n.hasHouse() {
+		return nil, errors.New("la casa no está conectada")
+	}
+	d, err := n.propose("house", capital(text), "En casa, con Home Assistant.", Doc{"text": text})
+	if err != nil {
+		return nil, err
+	}
+	return &reply{Text: "¿Lo hago? " + capital(text) + ".", Props: []string{d.ID()}, By: "milop"}, nil
+}
 
 func (n *Node) houseRule(ctx context.Context, text string) (*reply, error) {
 	if !n.hasHouse() {
 		return nil, nil
 	}
 	text = strings.TrimSpace(text)
-	if reWayIn.MatchString(plain(text)) && !strings.HasPrefix(plain(text), "cierra") {
-		d, err := n.propose("house", capital(text), "En casa, con Home Assistant.", Doc{"text": text})
-		if err != nil {
-			return nil, err
-		}
-		return &reply{Text: "¿Lo hago? " + capital(text) + ".", Props: []string{d.ID()}, By: "milop"}, nil
+	if wayIn(text) {
+		return n.askHouse(text)
 	}
 	said, ok, err := n.house(ctx, text, true)
 	if err != nil {

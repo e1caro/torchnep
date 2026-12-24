@@ -331,7 +331,7 @@ function alexaSteps(skill) {
 
 function voicePanel() {
   const v = S.voice, p = v.pull;
-  if (native) return h`<p class="sub">Toca la gota, o el micrófono de los widgets, y habla. Te entiende el propio móvil, sin mandar nada fuera, y contesta en voz alta.</p>`;
+  if (native) return h`<p class="sub">Toca la gota, o el micrófono de los widgets, y habla: te contesta en voz alta. Para que te entienda sin internet, el español tiene que estar descargado en el reconocimiento de voz de Android.</p>`;
   if (!v.can) return h`<p class="none">En este ordenador no se le puede hablar todavía.</p>`;
   const mb = k => Math.round(((v.sizes || {})[k] || 0) / 1e6);
   if (p && !p.error) return h`<p>Descargando lo que hace falta para hablar. Puedes seguir usando Milop.</p>${meter(p.name, p.total ? 100 * p.got / p.total : 0, `${Math.round(p.got / 1e6)} de ${Math.round(p.total / 1e6)} MB`)}<div><button class="btn" data-act="voice-halt">Parar</button></div>`;

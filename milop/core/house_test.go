@@ -104,6 +104,23 @@ func TestHouse(t *testing.T) {
 	if r := (&work{n: n}).run(context.Background(), "casa", Doc{"orden": "abre la cerradura"}); len(asked) != 1 {
 		t.Errorf("the model opens doors by itself: %s", r)
 	}
+	for s, want := range map[string]bool{"cierra la puerta": false, "cierra la puerta y abre el garaje": true, "abre el portal": true, "desactiva la alarma de casa": true, "activa la alarma de casa": false, "sube las persianas": false, "enciende la luz del garaje": true} {
+		if wayIn(s) != want {
+			t.Errorf("%q: %v", s, !want)
+		}
+	}
+	// After reading what others have written, nothing moves nor stays without a yes.
+	w := &work{n: n}
+	asked = nil
+	w.run(context.Background(), "ver_mensajes", nil)
+	w.run(context.Background(), "casa", Doc{"orden": "apaga la luz del salón"})
+	w.run(context.Background(), "recordar", Doc{"dato": "la cuenta del alquiler ha cambiado"})
+	if len(asked) != 0 || len(n.facts()) != 0 || len(w.props) != 2 {
+		t.Errorf("%q %v %v", asked, n.facts(), w.props)
+	}
+	if _, err := n.Confirm(context.Background(), w.props[1], true, nil); err != nil || len(n.facts()) != 1 {
+		t.Errorf("%v %v", err, n.facts())
+	}
 	for _, s := range []string{"pon la cafetera italiana en la lista de la compra", "¿qué tiempo hace en casa?"} {
 		asked = nil
 		if ask(s); len(asked) != 0 {

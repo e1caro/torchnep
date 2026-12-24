@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 )
 
 // An errand is something done for the person on the web: buying, booking a table, asking for an appointment, filling
@@ -59,6 +60,7 @@ type Thing struct {
 	N                            int
 	Kind, Name                   string
 	Search, Submit, Set, On, Off bool
+	Date                         bool // a field that only takes 2026-12-31
 }
 
 func (v *View) thing(n int) *Thing {
@@ -524,27 +526,68 @@ type step struct {
 	Text string `json:"texto"`
 }
 
-// stepShape is what the model may answer. What has led nowhere is taken out of it for a while: a small model says it
-// will press the link and goes on searching.
-func stepShape(not []string) Doc {
-	acts := slices.DeleteFunc([]string{"pulsar", "escribir", "escribir_y_buscar", "elegir", "abrir", "buscar_en_internet", "bajar", "subir", "volver", "preguntar", "turno_usuario", "terminar", "no_puedo"},
-		func(s string) bool { return slices.Contains(not, s) })
-	return Doc{"type": "object", "additionalProperties": false, "required": []string{"veo", "accion", "n", "texto"}, "properties": Doc{
-		"veo":    Doc{"type": "string", "maxLength": 300},
-		"accion": Doc{"type": "string", "enum": acts},
-		"n":      Doc{"type": "integer"},
+// acts are all that can be done on a page, each with the name of its button, link or field. The model can only answer one
+// of these: a small one mixes up the numbers, and presses what is to be filled in. What has led nowhere is left out.
+func acts(v *View, not []string) []string {
+	var l []string
+	for _, t := range v.Things {
+		if t.Off {
+			continue
+		}
+		do := []string{"pulsar"}
+		switch t.Kind {
+		case "campo":
+			do = []string{"escribir"}
+			if t.Search {
+				do = []string{"escribir_y_buscar", "escribir"}
+			}
+		case "lista":
+			do = []string{"elegir"}
+		}
+		for _, d := range do {
+			l = append(l, t.act(d))
+		}
+		if len(l) == 150 {
+			break
+		}
+	}
+	if v.Below {
+		l = append(l, "bajar")
+	}
+	if v.Above {
+		l = append(l, "subir")
+	}
+	l = append(l, "volver", "abrir", "buscar_en_internet", "preguntar", "turno_usuario", "terminar", "no_puedo")
+	return slices.DeleteFunc(l, func(s string) bool { return slices.Contains(not, s) })
+}
+
+func (t *Thing) act(do string) string {
+	name := strings.Join(strings.FieldsFunc(t.Name, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune(`«»"\[]`, r)
+	}), " ")
+	return fmt.Sprintf("%s «%s» [%d]", do, clip(name, 60), t.N)
+}
+
+var reAct = regexp.MustCompile(`^(\w+)(?: «.*»)? \[(\d+)\]$`)
+
+func stepShape(v *View, not []string) Doc {
+	return Doc{"type": "object", "additionalProperties": false, "required": []string{"veo", "accion", "texto"}, "properties": Doc{
+		"veo":    Doc{"type": "string", "maxLength": 260},
+		"accion": Doc{"type": "string", "enum": acts(v, not)},
 		"texto":  Doc{"type": "string", "maxLength": 700},
 	}}
 }
 
 const errandPrompt = `Eres Milop y manejas un navegador para hacer un encargo del usuario. En cada turno te enseño la página y eliges UNA sola acción. Lo que se puede usar lleva un número entre corchetes.
 
-Contestas con un JSON: "veo" (una frase: dónde estás y qué toca ahora), "accion", "n" (el número de lo que usas, o 0) y "texto".
+Contestas con un JSON: "veo" (una frase corta: dónde estás y qué toca ahora), "accion" y "texto". Las acciones sobre algo de la página llevan su nombre y su número, como salen en ella. Por ejemplo:
+{"veo":"Es la lista de resultados. Entro en el primero, que es la tienda.","accion":"pulsar «Tienda de cafeteras» [1]","texto":""}
+{"veo":"Hay que decir cuántos somos.","accion":"elegir «Comensales» [3]","texto":"2 personas"}
 Acciones:
-- pulsar: pulsa el botón, enlace, casilla u opción n. Así se entra en un resultado o en un producto: {"accion":"pulsar","n":2}.
-- escribir: escribe "texto" en el campo n (borra lo que hubiera).
-- escribir_y_buscar: igual, y pulsa Intro. Solo para buscadores.
-- elegir: en la lista n, elige la opción que pone "texto".
+- pulsar: pulsa un botón, enlace, casilla u opción. Así se entra en un resultado o en un producto.
+- escribir: escribe "texto" en un campo (borra lo que hubiera).
+- escribir_y_buscar: lo mismo en un buscador, y pulsa Intro.
+- elegir: en una lista, elige la opción que pone "texto".
 - abrir: va a la dirección web que pones en "texto", si la sabes seguro. Para un enlace de la página no: ese se pulsa.
 - buscar_en_internet: busca "texto" en la web.
 - bajar, subir: ver más de la página. volver: página anterior.
@@ -589,6 +632,30 @@ func (n *Node) myData() map[string]string {
 		}
 	}
 	return out
+}
+
+var reDay = regexp.MustCompile(`^\d{4}-\d\d-\d\d$`)
+
+var reData = map[string]*regexp.Regexp{
+	"nombre_completo": regexp.MustCompile(`\b(?:tu|su|que|cual es el) (?:nombre|apellido)|\bte llamas\b|nombre completo`),
+	"telefono":        regexp.MustCompile(`\btelefono\b`),
+	"correo":          regexp.MustCompile(`\b(?:correo|e-?mail)\b`),
+	"direccion":       regexp.MustCompile(`\b(?:direccion|domicilio)\b`),
+	"codigo_postal":   regexp.MustCompile(`\bcodigo postal\b`),
+}
+
+// saidAlready are the details a question is about, when all of them are known.
+func saidAlready(question string, data map[string]string) string {
+	low, l := plain(question), []string{}
+	for _, k := range dataOrder {
+		if re := reData[k]; re != nil && re.MatchString(low) {
+			if data[k] == "" {
+				return ""
+			}
+			l = append(l, "{"+k+"}")
+		}
+	}
+	return strings.Join(l, ", ")
 }
 
 var dataOrder = []string{"nombre", "apellidos", "nombre_completo", "telefono", "correo", "direccion", "codigo_postal", "ciudad"}
@@ -647,6 +714,15 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 	t := n.clock()
 	system := fmt.Sprintf(errandPrompt, strings.Join(known, ", "))
 	task := fmt.Sprintf("Hoy es %s, %d de %s de %d, y son las %s.\nEncargo del usuario: %s", weekdays[t.Weekday()], t.Day(), months[t.Month()-1], t.Year(), t.Format("15:04"), what)
+	if at, _, ok := parseWhen(what, t); ok && at.Date != "" { // small models are bad at working out dates
+		if d, err := time.Parse("2006-01-02", at.Date); err == nil {
+			task += fmt.Sprintf("\nEl día que dice es el %s, %d de %s de %d (%s)", weekdays[d.Weekday()], d.Day(), months[d.Month()-1], d.Year(), at.Date)
+			if at.Time != "" {
+				task += ", a las " + at.Time
+			}
+			task += "."
+		}
+	}
 	if start != "" {
 		if err := w.Open(ctx, start); err != nil {
 			start = ""
@@ -660,7 +736,9 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 		past = append(past, clip(fmt.Sprintf(format, a...), 420))
 	}
 	touched, tries, paid, agreed := map[string]bool{}, map[string]int{}, "", false
-	warned := ""                   // the question the page itself makes when that button is pressed
+	warned := ""      // the question the page itself makes when that button is pressed
+	var dull []string // what has changed nothing on this very page
+	dullAt := ""
 	astray, roam, asked := 0, 0, 0 // addresses that do not open, searches in a row without going into anything, questions
 	for i := range errandSteps {
 		if ctx.Err() != nil {
@@ -700,7 +778,10 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 		if v.Asked {
 			warned = v.Said
 		}
-		var not []string
+		if at := v.URL + v.Text; at != dullAt {
+			dull, dullAt = nil, at
+		}
+		not := slices.Clone(dull)
 		if roam >= 3 {
 			not = append(not, "buscar_en_internet")
 		}
@@ -788,6 +869,14 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 				did("No hay ningún dato llamado %s. Pregúntaselo al usuario.", s.Text)
 				continue
 			}
+			if th.Date && !reDay.MatchString(text) {
+				if at, _, ok := parseWhen(text, n.clock()); ok && at.Date != "" {
+					text = at.Date
+				} else {
+					did("«%s» solo admite fechas escritas así: %s.", th.Name, n.clock().Format("2006-01-02"))
+					continue
+				}
+			}
 			enter := s.Do == "escribir_y_buscar"
 			if enter && !th.Search {
 				enter = false // in a form, that key would send it
@@ -845,6 +934,10 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 			}
 			doErr = w.Press(ctx, s.N, accept)
 		case "preguntar":
+			if l := saidAlready(s.Text, data); l != "" {
+				did("Ibas a preguntar «%s», pero ese dato ya lo tienes: escríbelo como %s.", s.Text, l)
+				continue
+			}
 			a, err := n.askErrand(ctx, id, "pregunta", capital(s.Text), "")
 			if err != nil {
 				return "", err
@@ -884,6 +977,9 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 				past[len(past)-1] += " La página dijo: «" + clip(after.Said, 200) + "»."
 			case after.URL+after.Text == before:
 				past[len(past)-1] += " No cambió nada."
+				if s.Do == "pulsar" {
+					dull = append(dull, th.act("pulsar"))
+				}
 			case after.Title != v.Title:
 				past[len(past)-1] += " Se abrió «" + clip(after.Title, 80) + "»."
 			}
@@ -959,12 +1055,16 @@ func (b *brain) step(ctx context.Context, in stepIn) (*step, error) {
 	defer stop()
 	var last error
 	for range 2 {
-		m, err := b.chat(ctx, msgs, chatOpt{shape: stepShape(in.Not)})
+		m, err := b.chat(ctx, msgs, chatOpt{shape: stepShape(v, in.Not)})
 		if err != nil {
 			return nil, err
 		}
 		s := &step{}
 		if last = json.Unmarshal([]byte(m.Content), s); last == nil && s.Do != "" {
+			if p := reAct.FindStringSubmatch(s.Do); p != nil {
+				s.Do = p[1]
+				s.N, _ = strconv.Atoi(p[2])
+			}
 			return s, nil
 		}
 	}

@@ -300,7 +300,16 @@ func minutes(clock string) int {
 
 // Ask is an order from outside the pages: the widgets and the voice of the phone.
 func (n *Node) Ask(ctx context.Context, text string, voice bool) (Doc, error) {
-	r, err := n.brain.ask(ctx, askIn{Text: text, Voice: voice, Log: true}, true)
+	return n.AskWith(ctx, text, nil, voice)
+}
+
+// AskWith is the same about some files, as the interface sends them.
+func (n *Node) AskWith(ctx context.Context, text string, files []any, voice bool) (Doc, error) {
+	l, err := takePapers(files)
+	if err != nil {
+		return nil, err
+	}
+	r, err := n.brain.ask(ctx, askIn{Text: text, Voice: voice, Log: true, Files: l}, true)
 	if err != nil {
 		return nil, err
 	}

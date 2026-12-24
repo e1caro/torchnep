@@ -2,6 +2,7 @@ package llama
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -120,14 +121,19 @@ func TestSuits(t *testing.T) {
 	}
 }
 
-// TestForReal downloads the engine and the smallest model and talks with it: MILOP_PRUEBA_IA=1.
+// TestForReal downloads the engine and a model and talks with it: MILOP_PRUEBA_IA=1 for the smallest, or the kind. What
+// the smallest says is not looked at: it is there to see that it all runs.
 func TestForReal(t *testing.T) {
 	if os.Getenv("MILOP_PRUEBA_IA") == "" {
 		t.Skip("without MILOP_PRUEBA_IA")
 	}
+	kind := os.Getenv("MILOP_PRUEBA_IA")
+	if kind == "1" {
+		kind = tiny.ID
+	}
 	e := New(Options{Dir: t.TempDir(), Memory: 16 << 30})
 	defer e.Close()
-	if err := e.Do(context.Background(), core.Doc{"do": "install", "kind": "prueba", "eyes": true}); err != nil {
+	if err := e.Do(context.Background(), core.Doc{"do": "install", "kind": kind, "eyes": true}); err != nil {
 		t.Fatal(err)
 	}
 	for end := time.Now().Add(15 * time.Minute); e.Model() == ""; time.Sleep(time.Second) {
@@ -141,12 +147,37 @@ func TestForReal(t *testing.T) {
 	}
 	defer n.Close()
 	n.SetEngine(e)
-	for _, q := range []string{"Hola, ¿qué eres?", "Escribe una frase corta para felicitar la Navidad a mi tía."} {
+	pic, err := os.ReadFile("testdata/tique.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b64 := base64.StdEncoding.EncodeToString
+	ticket := []any{map[string]any{"name": "tique.jpg", "images": []any{b64(pic)}}}
+	deal := []any{map[string]any{"name": "contrato.txt", "data": b64([]byte("CONTRATO DE ALQUILER\n\nPrimera. La renta es de 735 euros al mes, que se pagan del 1 al 5.\nSegunda. El contrato dura hasta el 30 de junio de 2028.\nTercera. Para irse antes hay que avisar con dos meses.\n"))}}
+	for _, c := range []struct {
+		q     string
+		files []any
+		want  string
+	}{
+		{"Hola, ¿qué eres?", nil, "Milop"},
+		{"Escribe una frase corta para felicitar la Navidad a mi tía.", nil, ""},
+		{"¿Cuánto es el total?", ticket, "8,50"},
+		{"¿Cuánto pago al mes y con cuánto tiempo tengo que avisar si me voy?", deal, "735"},
+		{"Tengo que llevar el coche al taller el martes que viene a las diez, no dejes que se me pase", nil, ""},
+	} {
 		began := time.Now()
-		r, err := n.Ask(context.Background(), q, false)
+		r, err := n.AskWith(context.Background(), c.q, c.files, false)
 		if err != nil || r.Str("text") == "" {
-			t.Fatalf("%s: %v %v %v", q, r, err, e.Info())
+			t.Fatalf("%s: %v %v %v", c.q, r, err, e.Info())
 		}
-		t.Logf("%s (%.1f s)\n%s", q, time.Since(began).Seconds(), r.Str("text"))
+		t.Logf("%s (%.1f s)\n%s", c.q, time.Since(began).Seconds(), r.Str("text"))
+		if kind != tiny.ID && !strings.Contains(strings.ReplaceAll(r.Str("text"), "8.50", "8,50"), c.want) {
+			t.Errorf("without %q", c.want)
+		}
+	}
+	if l := append(n.S.List("tasks", nil), n.S.List("events", nil)...); kind != tiny.ID && len(l) != 1 {
+		t.Errorf("what it was asked to note: %v", l)
+	} else {
+		t.Log(l)
 	}
 }

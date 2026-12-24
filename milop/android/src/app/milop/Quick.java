@@ -296,7 +296,7 @@ public final class Quick extends Activity {
             row.setPadding(0, dp(10), 0, 0);
             JSONObject pay = p.optJSONObject("payload");
             String kindOf = p.optString("kind");
-            String yes = kindOf.equals("delete") ? "Borrar" : kindOf.equals("control") ? "Hacerlo" : kindOf.equals("cart") ? "Ver enlaces" : "Enviar";
+            String yes = kindOf.equals("delete") ? "Borrar" : kindOf.equals("control") ? "Hacerlo" : kindOf.equals("cart") ? "Ver enlaces" : kindOf.equals("mail") || kindOf.equals("message") ? "Enviar" : "Sí";
             row.addView(button(yes, true, v -> {
                 box.setAlpha(.5f);
                 Core.ask(this, "confirm", Core.json("id", id, "yes", true), (r, err) -> {

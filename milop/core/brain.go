@@ -836,6 +836,8 @@ type work struct {
 	view  string
 	last  string
 	seen  []hit // what the searches have brought
+	// Something written by others has been read: from here on, what stays or moves something is asked to the person.
+	strange bool
 }
 
 // known says whether a page may be opened for the model: the person wrote its address, or a search has just brought
@@ -1140,6 +1142,13 @@ func init() {
 			return w.proposed(w.n.musicRule(ctx, a.text("que"), a.text("aplicacion"), w.in))
 		}},
 		{"recordar", "Guarda para siempre un dato que el usuario te cuenta para que lo sepas: gustos, alergias, tallas, dónde ha dejado algo. Para avisar otro día usa crear_tarea.", [][3]string{{"dato", "string", "El dato, con las palabras del usuario"}}, func(w *work, ctx context.Context, a Doc) string {
+			if w.strange && a.text("dato") != "" { // it would be believed forever after
+				d, err := w.n.propose("fact", "¿Lo recuerdo siempre?", a.text("dato"), Doc{"text": a.text("dato")})
+				if err != nil {
+					return "Error: " + err.Error()
+				}
+				return w.proposed(&reply{Text: "¿Lo recuerdo?", Props: []string{d.ID()}}, nil)
+			}
 			if err := w.n.learn(a.text("dato")); err != nil {
 				return "Error: " + err.Error()
 			}
@@ -1149,7 +1158,7 @@ func init() {
 			return w.proposed(w.n.unlearn(a.text("dato")))
 		}},
 		{"casa", "Maneja la casa conectada: luces, calefacción, persianas, enchufes, tele. También dice cómo están y la temperatura.", [][3]string{{"orden", "string", "Una sola orden corta y sencilla en español, p. ej. 'enciende la luz del salón' o 'pon la calefacción a 21 grados'"}}, func(w *work, ctx context.Context, a Doc) string {
-			if text := a.text("orden"); !reWayIn.MatchString(plain(text)) {
+			if text := a.text("orden"); !w.strange && !wayIn(text) {
 				said, ok, err := w.n.house(ctx, text, true)
 				if err != nil {
 					return "Error: " + err.Error()
@@ -1159,7 +1168,7 @@ func init() {
 				}
 				return said
 			}
-			return w.proposed(w.n.houseRule(ctx, a.text("orden")))
+			return w.proposed(w.n.askHouse(a.text("orden")))
 		}},
 		{"calcular", "Calcula una operación con números.", [][3]string{{"operacion", "string", "p. ej. (12.5+3)*4/100"}}, func(w *work, ctx context.Context, a Doc) string {
 			v, err := calculate(a.text("operacion"))
@@ -1182,12 +1191,16 @@ func init() {
 	}
 }
 
+// strangers are the tools that bring what others have written.
+var strangers = []string{"buscar", "ver_agenda", "ver_correos", "leer_correo", "ver_mensajes", "buscar_internet", "leer_pagina", "buscar_sitio"}
+
 func (w *work) run(ctx context.Context, name string, args Doc) string {
 	if args == nil {
 		args = Doc{}
 	}
 	for _, t := range tools {
 		if t.name == name {
+			w.strange = w.strange || len(w.in.Files) > 0 || slices.Contains(strangers, name)
 			return t.do(w, ctx, args)
 		}
 	}

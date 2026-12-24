@@ -569,8 +569,10 @@ const helpText = `Puedes pedirme, por ejemplo:
 - «¿Dónde hay una farmacia abierta?» o «¿Cómo llego a la estación?»
 - «¿A qué hora cierra Casa Lola?» o «¿Cuánto son 50 dólares en euros?»
 - «Noticias» o «Busca en internet cómo quitar una mancha de vino»
+- «Recuerda que el coche está en la planta 3» y luego «¿Dónde está el coche?»
+- «Enciende la luz del salón», si conectas Home Assistant en Ajustes
 - «Suspende el PC» o «¿Cómo va el PC?»
-Con la IA local encendida en uno de tus ordenadores puedes preguntarme además lo que quieras, con tus palabras.`
+Con la IA descargada puedes preguntarme además lo que quieras, con tus palabras, y darme fotos y documentos para que los lea.`
 
 func buyRule(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 	names, err := n.AddBuy(reItems.Split(m[1], -1))

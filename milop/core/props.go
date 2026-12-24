@@ -71,6 +71,8 @@ func (n *Node) perform(ctx context.Context, kind string, p Doc) (string, error) 
 		return n.Control(ctx, p.Str("device"), p.Str("action"), p)
 	case "call":
 		return n.onPhone(ctx, askIn{}, "call", p)
+	case "fact":
+		return "Lo recordaré.", n.learn(p.Str("text"))
 	case "house":
 		said, ok, err := n.house(ctx, p.Str("text"), true)
 		if err == nil && !ok {

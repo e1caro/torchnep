@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -80,6 +81,24 @@ func TestMoney(t *testing.T) {
 	for in, want := range map[string]float64{"24,94 €": 24.94, "1.234,50 €": 1234.5, "1.200 €": 1200, "12.50 €": 12.5, "3 €": 3} {
 		if got := money(in); got != want {
 			t.Errorf("%s: %v", in, got)
+		}
+	}
+}
+
+func TestStepActs(t *testing.T) {
+	v := &View{Below: true, Things: []Thing{{N: 1, Kind: "lista", Name: "Personas"}, {N: 2, Kind: "botón", Name: "Añadir «ya»\n a la cesta"}, {N: 3, Kind: "campo", Name: "Día", Date: true}, {N: 4, Kind: "botón", Name: "Seguir", Off: true}, {N: 5, Kind: "campo", Name: "Buscar", Search: true}, {N: 6, Kind: "enlace"}}}
+	got := strings.Join(acts(v, []string{"abrir", "pulsar «» [6]"}), "\n")
+	want := "elegir «Personas» [1]\npulsar «Añadir ya a la cesta» [2]\nescribir «Día» [3]\nescribir_y_buscar «Buscar» [5]\nescribir «Buscar» [5]\nbajar\nvolver\nbuscar_en_internet\npreguntar\nturno_usuario\nterminar\nno_puedo"
+	if got != want {
+		t.Errorf("%s", got)
+	}
+	if p := reAct.FindStringSubmatch("pulsar «Añadir ya a la cesta» [2]"); p == nil || p[1] != "pulsar" || p[2] != "2" {
+		t.Error(p)
+	}
+	data := map[string]string{"nombre_completo": "Marina Soler", "telefono": "600"}
+	for q, want := range map[string]string{"¿Me dices tu nombre completo y tu teléfono?": "{nombre_completo}, {telefono}", "¿Cuál es tu dirección de envío?": "", "¿A las 21:00 o a las 22:15?": "", "¿Qué nombre le pongo a la dirección?": ""} {
+		if got := saidAlready(q, data); got != want {
+			t.Errorf("%s: %q", q, got)
 		}
 	}
 }

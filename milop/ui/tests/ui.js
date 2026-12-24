@@ -12,6 +12,8 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), problems = [];
   const page = async (url, w, h, extra = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'es-ES', reducedMotion: 'reduce', ...extra }), p = await c.newPage();
+    const on = k => { const d = new Date(Date.now() + k * 864e5); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); }; // a cold day, the same for every machine
+    await c.route('**/api/weather*', r => r.fulfill({ json: { temp: -12, code: 61, text: 'Lluvia', place: 'Sevilla', days: [0, 1, 2, 3, 4].map(k => ({ date: on(k), min: -10.4, max: 21.8, code: 3, rain: 40 })) } }));
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('422')) problems.push(m.text() + ' ' + m.location().url); });
     await p.goto(url); await p.waitForSelector('body[data-ready]'); return p;
   };
@@ -81,7 +83,7 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   await go(A, 'ajustes'); const looks = await A.locator('[data-act=look]').evaluateAll(l => l.map(e => e.dataset.id)); ok(looks.length === 6, 'six looks to choose from');
   for (const k of [...looks.slice(1), looks[0]]) {
     await A.click(`[data-act=look][data-id=${k}]`); await A.waitForFunction(x => document.documentElement.dataset.look === x, k);
-    for (const [p, n] of [[A, 'pc'], [B, 'movil']]) { if (p === B) await go(p, 'hoy'); await p.waitForFunction(x => document.documentElement.dataset.look === x, k, { timeout: 6000 }); await p.waitForTimeout(250); const o = await p.evaluate(() => document.getElementById('main').scrollWidth - document.getElementById('main').clientWidth); if (o > 1) ok(false, `${k} on ${n} sticks out ${o}px`); }
+    for (const [p, n] of [[A, 'pc'], [B, 'movil']]) { if (p === B) await go(p, 'hoy'); await p.waitForFunction(x => document.documentElement.dataset.look === x, k, { timeout: 6000 }); await p.waitForTimeout(250); const o = await p.evaluate(() => document.getElementById('main').scrollWidth - document.getElementById('main').clientWidth); if (o > 1) { ok(false, `${k} on ${n} sticks out ${o}px: ${await p.evaluate(() => { const m = document.getElementById('main'), x = m.getBoundingClientRect().right; return [...m.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > x + 1).slice(0, 4).map(e => `${e.tagName}.${e.className} ${(e.textContent || '').trim().slice(0, 40)}`).join(' | '); })}`); await p.screenshot({ path: `${shots}/fuera-${k}-${n}.png` }); } }
   }
   ok(true, 'every look on both sizes'); await A.fill('#alexa-id', 'cualquiera'); await A.press('#alexa-id', 'Enter'); ok(await has(A, '.toast.bad', 'amzn1'), 'a wrong skill is refused with the reason'); ok(await A.inputValue('#alexa-id') === 'cualquiera', '...and what was typed stays');
   ok(await A.evaluate(() => window.bad) === undefined, 'nothing written by others ran');

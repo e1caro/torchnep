@@ -197,7 +197,7 @@ function noVoice() {
 // What is clipped to the question shows in both boxes, with what was half written kept.
 onFiles(() => {
   const box = $('askhere'), had = val('ask'); if (box) { box.innerHTML = askBox('ask').s; $('ask').value = had; }
-  if ($('ask0')) { const f = $('ask0').form, t = $('ask0').value, on = document.activeElement === $('ask0'); f.outerHTML = askBox('ask0').s; $('ask0').value = t; if (on) $('ask0').focus(); }
+  if ($('ask0')) { const f = $('ask0').form, t = $('ask0').value, on = document.activeElement === $('ask0'); f.outerHTML = askBox('ask0').s; $('ask0').value = t; if (on) $('ask0').focus(); if (files.length) $('ask0').form.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 });
 document.addEventListener('paste', e => { const l = [...(e.clipboardData || {}).files || []]; if (l.length && !document.querySelector('dialog[open]')) { e.preventDefault(); add(l); if (S.view !== 'hoy' && !app.classList.contains('talking')) talk(true); } });
 document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('dropping'); } });

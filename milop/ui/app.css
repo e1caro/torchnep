@@ -348,7 +348,8 @@ summary{cursor:pointer}
 .ask .send{width:46px;height:46px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none}
 .ask .send.clip{background:none;color:var(--soft)}
 .ask .send.clip + textarea{padding-left:4px}
-.ask:has(.clipped){flex-wrap:wrap}.ask .clipped{flex:1 0 100%;padding:7px 7px 2px}.ask .clipped ~ textarea{flex:1 1 0;width:0}
+.stage .ask{scroll-margin-bottom:120px}
+.ask:has(.clipped){flex-wrap:wrap}.ask .clipped{flex:1 0 100%;padding:7px 7px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:20px}.ask .paper{flex:none}.ask .clipped ~ textarea{flex:1 1 0;width:0}
 .clipped{display:flex;flex-wrap:wrap;gap:8px}
 .stage .clipped{justify-content:center}.stage .ask .clipped{justify-content:flex-start}
 .paper{display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:5px 11px 5px 5px;border-radius:14px;background:var(--fill2);font-size:14px;color:var(--ink)}
@@ -358,7 +359,7 @@ summary{cursor:pointer}
 .paper.busy{opacity:.55}
 #said .q.bare{background:none;padding:0}
 body.dropping::after{content:"Suéltalo aquí";position:fixed;inset:14px;z-index:60;display:grid;place-items:center;border-radius:28px;font:600 26px var(--head);background:color-mix(in srgb,var(--page,#0008) 70%,transparent);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--gold);backdrop-filter:blur(8px);pointer-events:none}
-.ask .send:hover{background:var(--fill2)}
+@media (hover:hover){.ask .send:hover{background:var(--fill2)}}
 .ask .send.go{background:var(--main);color:var(--main-ink)}
 .prop{background:var(--fill);border-radius:var(--r2);padding:15px 17px;display:grid;gap:11px;white-space:normal}
 .stage .prop{background:var(--over)}
@@ -507,7 +508,9 @@ dialog::backdrop{background:var(--veil)}
   .p-hoy{padding:0 16px}
   .home{display:flex;flex-direction:column;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 0 118px}
   .side{display:contents}
-  .line0{padding:0 6px;min-height:0}
+  .line0{padding:0 6px;min-height:0;gap:12px}.line0 .big{white-space:nowrap}
+  .line0 [data-act=go]{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
+  .line0 [data-act=weather]{flex:none}.line0 [data-act=weather] span{display:none}
   .big{font-size:19px}
   .side .card h2{padding:0 20px 4px}.side .in{padding:0 20px 6px}
   .side .in{padding-bottom:12px;-webkit-mask:none;mask:none}
