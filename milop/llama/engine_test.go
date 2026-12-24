@@ -1,19 +1,26 @@
 package llama
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/pull"
 )
 
 // This same test program stands in for llama-server.
@@ -121,6 +128,56 @@ func TestItGoesWhenNobodyAsks(t *testing.T) {
 	if e.Look(); !e.Due().IsZero() {
 		t.Error("it is still there")
 	}
+}
+
+// Closed half way, it goes on by itself the next time, and with the network paid by the byte it waits until it is told.
+func TestDownloadGoesOn(t *testing.T) {
+	b, slow := bytes.Repeat([]byte("modelo "), 100), true
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if slow {
+			w.Header().Set("Content-Length", strconv.Itoa(len(b)))
+			_, _ = w.Write(b[:200])
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+			return
+		}
+		http.ServeContent(w, r, "x.gguf", time.Time{}, bytes.NewReader(b))
+	}))
+	defer s.Close()
+	sum := sha256.Sum256(b)
+	was := Kinds
+	defer func() { Kinds = was }()
+	Kinds = []Kind{{ID: "chica", Name: "Chica", brain: pull.New("La IA", s.URL+"/x.gguf", hex.EncodeToString(sum[:]), int64(len(b)), "chica.gguf", nil)}}
+	exe, _ := os.Executable()
+	var paid atomic.Bool
+	opt := Options{Dir: t.TempDir(), Program: exe, Memory: 16 << 30, Costly: paid.Load}
+	until := func(e *Engine, what string, f func(core.Doc) bool) {
+		t.Helper()
+		for end := time.Now().Add(10 * time.Second); !f(e.Info()); time.Sleep(10 * time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatalf("%s: %v", what, e.Info())
+			}
+		}
+	}
+	e := New(opt)
+	if err := e.Do(context.Background(), core.Doc{"do": "install", "kind": "chica"}); err != nil {
+		t.Fatal(err)
+	}
+	until(e, "a part of it comes", func(d core.Doc) bool { return d["kinds"].([]core.Doc)[0]["left"] == int64(500) })
+	e.Close()
+	slow = false
+	paid.Store(true)
+	e = New(opt)
+	defer e.Close()
+	e.Resume()
+	until(e, "it waits", func(d core.Doc) bool {
+		p, _ := d["pull"].(core.Doc)
+		return strings.Contains(p.Str("doing"), "datos móviles")
+	})
+	if err := e.Do(context.Background(), core.Doc{"do": "paid"}); err != nil {
+		t.Fatal(err)
+	}
+	until(e, "it is here", func(d core.Doc) bool { return e.Model() == "Chica" && d["pull"].(core.Doc) == nil })
 }
 
 func TestItCannotStart(t *testing.T) {

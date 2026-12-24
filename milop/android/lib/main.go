@@ -149,8 +149,8 @@ func start(raw []byte) (any, error) {
 		}
 	})
 	if in.Lib != "" {
-		last := -1
-		ia = llama.New(llama.Options{Dir: filepath.Join(in.Dir, "ia"), Program: filepath.Join(in.Lib, "libllama-server.so"), Memory: memory(), Phone: true, Changed: func() {
+		last, lastDoing := -1, ""
+		ia = llama.New(llama.Options{Dir: filepath.Join(in.Dir, "ia"), Program: filepath.Join(in.Lib, "libllama-server.so"), Memory: memory(), Phone: true, Costly: costly, Changed: func() {
 			n.EngineChanged()
 			mu.Lock()
 			defer mu.Unlock()
@@ -160,18 +160,28 @@ func start(raw []byte) (any, error) {
 				g, _ := p["got"].(int64)
 				per = int(100 * g / t)
 			}
-			if per != last { // Android is told that the app is busy, as with an errand
-				last = per
-				emit(core.Doc{"type": "pull", "per": per})
+			if doing := p.Str("doing"); per != last || doing != lastDoing { // Android is told that the app is busy, as with an errand
+				last, lastDoing = per, doing
+				if open, _ := p["open"].(int); open >= 0 {
+					doing = "" // it goes on, and what it is at does not matter here
+				}
+				emit(core.Doc{"type": "pull", "per": per, "wait": doing})
 			}
 		}})
 		n.SetEngine(ia)
+		ia.Resume()
 	}
 	if in.Demo {
 		n.Demo()
 	}
 	node = n
 	return core.Doc{"url": n.URL()}, nil
+}
+
+// costly: the phone is on mobile data, or on a wifi that counts them.
+func costly() bool {
+	s, err := control("metered", nil)
+	return err != nil || s == "si" // when it does not answer, it is better to wait
 }
 
 // memory is what the phone has, in bytes.

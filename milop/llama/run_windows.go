@@ -3,7 +3,6 @@ package llama
 import (
 	"os"
 	"os/exec"
-	"path/filepath"
 	"sync"
 	"unsafe"
 
@@ -39,19 +38,4 @@ func launch(c *exec.Cmd, over chan struct{}) error {
 // lacks: it ended because a library of the system is not there.
 func lacks(s *os.ProcessState) bool {
 	return s != nil && uint32(s.ExitCode()) == uint32(windows.STATUS_DLL_NOT_FOUND)
-}
-
-func free(dir string) float64 {
-	for {
-		p, err := windows.UTF16PtrFromString(dir)
-		var n uint64
-		if err == nil && windows.GetDiskFreeSpaceEx(p, &n, nil, nil) == nil {
-			return float64(n)
-		}
-		up := filepath.Dir(dir)
-		if up == dir {
-			return 0
-		}
-		dir = up
-	}
 }

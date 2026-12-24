@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/pull"
 )
 
 // Box is the voice as the rest of Milop sees it: turned on or off, listening, speaking. It downloads what is needed
@@ -54,6 +55,7 @@ type kept struct {
 	Voice string   `json:"voice"`
 	Mic   string   `json:"mic"`
 	Names []string `json:"names"`
+	Want  string   `json:"want,omitempty"` // what was being downloaded when Milop was closed
 }
 
 var voices = [][2]string{{"mujer", "De mujer"}, {"hombre", "De hombre"}}
@@ -71,7 +73,10 @@ func New(dir string, memory float64, node *core.Node, start func() *exec.Cmd, sh
 		b.set.Kind = "buena"
 	}
 	b.mu.Lock()
-	if b.usable() && b.set.Wake {
+	if _, ok := ears[b.set.Want]; ok && can() { // it goes on from where it was
+		b.set.Kind = b.set.Want
+		b.install()
+	} else if b.usable() && b.set.Wake {
 		b.launch()
 	}
 	b.mu.Unlock()
@@ -94,7 +99,7 @@ func can() bool {
 
 // usable: everything is here and it is turned on.
 func (b *Box) usable() bool {
-	l, _ := missing(b.dir, b.set.Kind)
+	l, _, _ := missing(b.dir, b.set.Kind)
 	return can() && b.set.On && len(l) == 0
 }
 
@@ -106,12 +111,11 @@ func (b *Box) Info() core.Doc {
 
 func (b *Box) info() core.Doc {
 	d := core.Doc{"can": can(), "ready": b.usable(), "awake": b.ready, "state": b.state, "wake": b.set.Wake, "speak": b.set.Speak, "voice": b.set.Voice, "voices": voices, "mic": b.set.Mic, "mics": b.mics, "kind": b.set.Kind, "error": b.fault, "pull": b.pull, "taught": len(b.set.Names) > 0, "lesson": nil}
-	sizes := core.Doc{}
+	sizes, begun := core.Doc{}, core.Doc{}
 	for k := range ears {
-		_, n := missing(b.dir, k)
-		sizes[k] = n
+		_, sizes[k], begun[k] = missing(b.dir, k)
 	}
-	d["sizes"] = sizes
+	d["sizes"], d["begun"] = sizes, begun
 	if b.lesson != nil {
 		d["lesson"] = len(b.lesson)
 	}
@@ -138,6 +142,8 @@ func (b *Box) Do(_ context.Context, in core.Doc) error {
 		b.install()
 		return nil
 	case "halt":
+		b.set.Want = ""
+		b.save()
 		if b.halt != nil {
 			b.halt()
 		}
@@ -146,14 +152,14 @@ func (b *Box) Do(_ context.Context, in core.Doc) error {
 		if b.halt != nil {
 			b.halt()
 		}
-		b.set.On, b.set.Names, b.fault = false, nil, ""
+		b.set.On, b.set.Names, b.set.Want, b.fault, b.pull = false, nil, "", "", nil
 		b.save()
 		b.kill()
 		var err error
-		for _, k := range []string{"motor", "habla", "buena", "ligera", "silero_vad.onnx"} { // only what it downloaded itself
-			for _, end := range []string{".bien", ".baja", ""} {
-				if e := os.RemoveAll(filepath.Join(b.dir, k+end)); e != nil {
-					err = errors.New("no se ha podido borrar todo: cierra Milop y prueba otra vez")
+		for k := range ears { // only what it downloaded itself
+			for _, p := range parts(k) {
+				if e := p.Drop(b.dir); e != nil {
+					err = e
 				}
 			}
 		}
@@ -247,52 +253,44 @@ func (b *Box) install() {
 	if b.halt != nil {
 		return
 	}
-	l, total := missing(b.dir, b.set.Kind)
+	l, _, _ := missing(b.dir, b.set.Kind)
 	ctx, stop := context.WithCancel(context.Background())
-	b.halt = stop
-	b.pull = core.Doc{"name": "Preparando", "got": 0, "total": total}
+	b.halt, b.fault, b.set.Want = stop, "", b.set.Kind
+	b.save()
+	b.pull = pull.Progress{Name: "Preparando", Open: -1}.Doc()
 	b.tell()
 	go func() {
-		err := os.MkdirAll(b.dir, 0o700)
-		var before int64
-		var last time.Time
-		for _, p := range l {
-			if err != nil {
-				break
-			}
-			step := func(name string, n int64) {
-				b.mu.Lock()
-				defer b.mu.Unlock()
-				b.pull = core.Doc{"name": name, "got": before + n, "total": total}
-				if time.Since(last) > 300*time.Millisecond || n == p.Size {
-					last = time.Now()
-					b.tell()
-				}
-			}
-			err = p.Get(ctx, b.dir, func(n int64) {
-				name := p.Name
-				if n == p.Size && p.Take != nil {
-					name += ": abriéndolo"
-				}
-				step(name, n)
-			})
-			before += p.Size
-		}
+		err := pull.Fetch(ctx, b.dir, l, nil, func(p pull.Progress) {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			b.pull = p.Doc()
+			b.tell()
+		})
 		stop()
 		b.mu.Lock()
 		defer b.mu.Unlock()
 		b.halt, b.pull = nil, nil
+		if b.closed {
+			return
+		}
+		b.set.Want = ""
 		if err != nil {
-			b.pull = core.Doc{"error": err.Error()}
+			b.save()
+			if !errors.Is(err, pull.ErrStopped) {
+				b.pull = core.Doc{"error": err.Error()}
+			}
 			b.tell()
 			return
 		}
-		b.set.On, b.fault, b.fails = true, "", 0
+		b.set.On, b.fails = true, 0
 		b.save()
-		b.kill()
-		if !b.closed {
-			b.launch()
+		for k, p := range ears { // what was begun and left for another
+			if k != b.set.Kind && !p.Have(b.dir) {
+				_ = p.Drop(b.dir)
+			}
 		}
+		b.kill()
+		b.launch()
 		b.tell()
 	}()
 }
@@ -462,6 +460,9 @@ func (b *Box) hear(c *exec.Cmd, e Event) {
 	case "level":
 		b.node.Emit("level", e.Level)
 	case "error":
+		if e.Text != b.fault {
+			log.Println("voice:", e.Text)
+		}
 		b.fault = e.Text
 		b.tell()
 	case "lesson":

@@ -18,13 +18,21 @@ import (
 const models = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
 
 var ears = map[string]pull.Part{
-	"buena": pull.New("Lo que entiende el español", models+"asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1", 488251891, "buena",
-		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "bpe.vocab")),
+	"buena": again(pull.New("Lo que entiende el español", models+"asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "daf34ca320386195087cf4a8fe1080b50cc3da2a5648a6a06291f69be5ca18e8", 488343609, "buena",
+		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "bpe.vocab")), "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1"),
 	"ligera": pull.New("Lo que entiende el español", models+"asr-models/sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2", "d6d29ffd560c366da1b177b71e79d8733a9a9910dd1ace282d9bfae94e056210", 107246685, "ligera",
 		pull.Only("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
 }
 
-func parts(kind string) []pull.Part {
+// again is a file that its authors have made anew, the same but for the last decimals: whoever has the one before keeps it.
+func again(p pull.Part, was ...string) pull.Part {
+	p.Was = was
+	return p
+}
+
+func parts(kind string) []pull.Part { return append(common(), ears[kind]) }
+
+var common = func() []pull.Part {
 	lib := pull.New("El motor de la voz", "https://files.pythonhosted.org/packages/b6/ca/e27c1fb5c54b181d4a5450f3d5c789d9da02eb42dc9b20cfdab5dda4c864/sherpa_onnx_core-1.13.8-py3-none-manylinux2014_x86_64.whl", "4da90acf435373d7b2ba9cc0be806e7e274d28f63f5780880b5dea6721626e36", 10642497, "motor",
 		pull.Only("libonnxruntime.so", "libsherpa-onnx-c-api.so"))
 	if runtime.GOOS == "windows" {
@@ -41,18 +49,19 @@ func parts(kind string) []pull.Part {
 				return "voz.onnx"
 			}
 			return pull.Only("tokens.txt", "MODEL_CARD")(n)
-		}),
-		ears[kind]}
+		})}
 }
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
-func missing(dir, kind string) (l []pull.Part, size int64) {
+// missing is what has to come yet, and how much; begun: some of it has come already.
+func missing(dir, kind string) (l []pull.Part, size int64, begun bool) {
 	for _, p := range parts(kind) {
 		if !p.Have(dir) {
 			l = append(l, p)
-			size += p.Size
+			size += p.Left(dir)
+			begun = begun || p.Begun(dir)
 		}
 	}
-	return l, size
+	return l, size, begun
 }

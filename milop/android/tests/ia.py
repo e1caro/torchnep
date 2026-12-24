@@ -44,6 +44,10 @@ def main():
     shot('40-ia-elegir')
     if not ok(tap('Descargar 1,9 GB', 5), 'it offers the model that suits the phone'):
         return
+    if until(lambda: find('Bajarla con datos'), 8):  # this emulator says that its network is paid by the byte
+        shot('41-ia-datos')
+        print('       it waits for a wifi, until it is told', flush=True)
+        tap('Bajarla con datos', 5)
     ok(until(lambda: 'Descargando la IA' in sh('dumpsys notification --noredact'), 30), 'a notice tells how the download goes')
     shot('41-ia-descargando')
     began = time.time()

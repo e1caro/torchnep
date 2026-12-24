@@ -197,8 +197,8 @@ const warm = () => { if (S.model.own && Date.now() - warmed > 60e3) { warmed = D
 document.addEventListener('focusin', e => { if (['ask', 'ask0'].includes(e.target.id)) warm(); });
 const listen = () => native ? (warm(), native.listen()) : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
 function noVoice() {
-  const v = S.voice, mb = k => Math.round((v.sizes || {})[k] / 1e6); if (v.pull && !v.pull.error) return S.go('ajustes', 'voz');
-  sheet(h`<h2>Para que te oiga</h2><p>Hay que descargar la voz una sola vez, ${mb(v.kind)} MB. Después funciona sin internet, y lo que dices no sale de este ordenador.</p><footer><button class="btn" data-act="close">Ahora no</button><button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>Activar la voz</button></footer>`);
+  const v = S.voice, n = Math.round((v.sizes || {})[v.kind] / 1e6), begun = (v.begun || {})[v.kind]; if (v.pull && !v.pull.error) return S.go('ajustes', 'voz');
+  sheet(h`<h2>Para que te oiga</h2><p>${begun ? `Quedan por descargar ${n} MB de la voz.` : `Hay que descargar la voz una sola vez, ${n} MB.`} Después funciona sin internet, y lo que dices no sale de este ordenador.</p><footer><button class="btn" data-act="close">Ahora no</button><button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>${begun ? 'Seguir la descarga' : 'Activar la voz'}</button></footer>`);
 }
 
 // What is clipped to the question shows in both boxes, with what was half written kept.
@@ -345,7 +345,9 @@ function follow() {
   on('devices', l => { S.devices = l; soon(); });
   on('model', m => { S.model = m; if (S.view === 'equipo') soon(); });
   on('voice', v => {
-    const was = S.mic(); S.voice = { ...S.voice, ...v };
+    const was = S.mic(), came = (S.voice.pull || {}).total; S.voice = { ...S.voice, ...v };
+    if (came && v.pull === null && v.ready) toast('Ya puedes hablarle: toca la gota.');
+    if (came && v.pull && v.pull.error && S.view !== 'ajustes') toast(`La voz no se ha descargado. ${cap(v.pull.error)}.`, true);
     if (v.state) {
       heard = v.state === 'listening' ? v.text || '' : null;
       if (v.state === 'thinking' && v.text) waiting = { id: 'voz', text: '', q: v.text }; else if (waiting && waiting.id === 'voz') waiting = null;

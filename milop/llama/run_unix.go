@@ -27,24 +27,3 @@ func launch(c *exec.Cmd, over chan struct{}) error {
 }
 
 func lacks(*os.ProcessState) bool { return false }
-
-func free(dir string) float64 {
-	var s syscall.Statfs_t
-	for ; ; dir = dir[:max(1, lastSlash(dir))] {
-		if syscall.Statfs(dir, &s) == nil {
-			return float64(s.Bavail) * float64(s.Bsize)
-		}
-		if len(dir) < 2 {
-			return 0
-		}
-	}
-}
-
-func lastSlash(s string) int {
-	for i := len(s) - 1; i >= 0; i-- {
-		if s[i] == '/' {
-			return i
-		}
-	}
-	return 0
-}

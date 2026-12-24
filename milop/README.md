@@ -34,7 +34,7 @@ propone la que va bien en cada aparato:
 En el móvil piensa el propio móvil, y si hay un ordenador tuyo encendido, el ordenador, que es más rápido. Sin descargarla,
 Milop entiende un buen número de órdenes («recuérdame…», «apunta leche», «qué tengo mañana»): di «ayuda» para verlas.
 
-**La voz.** En los ordenadores se activa en Ajustes, «Voz»: 586 MB, o 205 MB la sencilla. Se le habla tocando la gota, con
+**La voz.** En los ordenadores se activa en Ajustes, «Voz»: 586 MB, o 205 MB la sencilla. Si se corta la conexión o se cierra Milop a medias, sigue por donde iba. Se le habla tocando la gota, con
 Ctrl+Alt+Espacio o por su nombre. El móvil usa la voz de Android; para que no pase por internet, descarga el español en sus
 ajustes de reconocimiento de voz.
 

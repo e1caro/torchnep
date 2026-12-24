@@ -14,6 +14,7 @@ import android.hardware.camera2.CameraManager;
 import android.location.Location;
 import android.location.LocationManager;
 import android.media.AudioManager;
+import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
@@ -39,6 +40,10 @@ final class Deeds {
     /** Answers null for what it does not know. */
     static String act(Context c, String action, JSONObject a) throws Exception {
         switch (action) {
+            case "metered": {
+                ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+                return cm.getActiveNetwork() != null && cm.isActiveNetworkMetered() ? "si" : "no"; // without any it says yes
+            }
             case "contact":
                 return contact(c, a.optString("name"));
             case "call":

@@ -110,6 +110,7 @@ func main() {
 	mem := stats()
 	p.ia = llama.New(llama.Options{Dir: filepath.Join(*dir, "ia"), Card: mem.Num("vramTotal") * (1 << 20), Memory: mem.Num("memTotal") * (1 << 20), Changed: p.node.EngineChanged, Quiet: quiet, Fix: fixRuntime})
 	p.node.SetEngine(p.ia)
+	p.ia.Resume()
 	p.box = voice.New(filepath.Join(*dir, "voz"), stats().Num("memTotal")*(1<<20), p.node, engine, p.show)
 	p.node.SetVoice(p.box)
 	p.node.S.Listen(func(l []core.Change) {

@@ -10,7 +10,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log"
 	"net"
@@ -25,6 +24,7 @@ import (
 	"time"
 
 	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/pull"
 )
 
 // Options say where it runs.
@@ -35,6 +35,7 @@ type Options struct {
 	Phone        bool
 	Changed      func() // something of Info has changed
 	Quiet        func(*exec.Cmd)
+	Costly       func() bool  // the network is paid by the byte
 	Fix          func() error // puts in what the system lacks to run it, where that can be done
 }
 
@@ -46,6 +47,7 @@ type Engine struct {
 	pull  core.Doc
 	halt  context.CancelFunc // of the download
 	fault string
+	paid  bool // to be downloaded even so
 	lacks bool // the system lacks something it needs
 	run   *running
 	used  time.Time
@@ -56,6 +58,8 @@ type kept struct {
 	On   bool   `json:"on"`
 	Kind string `json:"kind"`
 	Eyes bool   `json:"eyes"`
+	Want string `json:"want,omitempty"` // what was being downloaded when Milop was closed
+	Look bool   `json:"look,omitempty"` // ...with its eyes
 }
 
 type running struct {
@@ -107,7 +111,7 @@ func (e *Engine) model() string {
 	if !e.set.On || k == nil || !e.can() {
 		return ""
 	}
-	if l, _ := e.missing(k, false); len(l) > 0 {
+	if l, _, _ := e.missing(k, false); len(l) > 0 {
 		return ""
 	}
 	return k.Name
@@ -139,9 +143,9 @@ func (e *Engine) Info() core.Doc {
 		if e.opt.Phone {
 			why = map[string]string{"media": "Entiende mejor, pero tarda más en contestar. Para móviles con 12 GB de memoria.", "ligera": "Para móviles con 6 GB de memoria o más. Se equivoca más que la de un ordenador."}[k.ID]
 		}
-		_, left := e.missing(k, false)
-		_, all := e.missing(k, true)
-		kinds = append(kinds, core.Doc{"id": k.ID, "name": k.Name, "why": why, "left": left, "eyes": all - left, "best": k.ID == best, "slow": e.opt.Phone && k.ID != "ligera" || e.opt.Card < k.Card*(1<<30) && e.opt.Memory < k.Memory*(1<<30)})
+		_, left, begun := e.missing(k, false)
+		_, all, _ := e.missing(k, true)
+		kinds = append(kinds, core.Doc{"id": k.ID, "name": k.Name, "why": why, "left": left, "eyes": all - left, "begun": begun, "best": k.ID == best, "slow": e.opt.Phone && k.ID != "ligera" || e.opt.Card < k.Card*(1<<30) && e.opt.Memory < k.Memory*(1<<30)})
 	}
 	state := "parada"
 	if e.run != nil {
@@ -175,14 +179,15 @@ func (e *Engine) Do(_ context.Context, in core.Doc) error {
 		if k == nil {
 			return errors.New("no conozco ese modelo")
 		}
-		eyes := in.Bool("eyes")
-		_, size := e.missing(k, eyes)
-		if have := free(e.opt.Dir); have > 0 && have < float64(size)*1.05+3e8 {
-			return fmt.Errorf("no cabe: hacen falta %.1f GB libres y hay %.1f", float64(size)*1.05/1e9+.3, have/1e9)
-		}
-		e.install(k, eyes)
+		e.paid = in.Bool("paid")
+		e.install(k, in.Bool("eyes"))
+		return nil
+	case "paid":
+		e.paid = true
 		return nil
 	case "halt":
+		e.set.Want = ""
+		e.save()
 		if e.halt != nil {
 			e.halt()
 		}
@@ -196,7 +201,7 @@ func (e *Engine) Do(_ context.Context, in core.Doc) error {
 		if e.halt != nil {
 			e.halt()
 		}
-		e.set, e.fault = kept{}, ""
+		e.set, e.fault, e.pull = kept{}, "", nil
 		e.save()
 		e.stop()
 		var err error
@@ -219,50 +224,61 @@ func (e *Engine) Do(_ context.Context, in core.Doc) error {
 	return errors.New("no sé hacer eso")
 }
 
+// Resume goes on with what was being downloaded when Milop was closed.
+func (e *Engine) Resume() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if k := kindOf(e.set.Want); k != nil && e.can() {
+		e.install(k, e.set.Look)
+	}
+}
+
 func (e *Engine) install(k *Kind, eyes bool) {
 	if e.halt != nil {
 		return
 	}
-	l, total := e.missing(k, eyes)
+	l, _, _ := e.missing(k, eyes)
 	ctx, stop := context.WithCancel(context.Background())
-	e.halt, e.fault = stop, ""
-	e.pull = core.Doc{"name": "Preparando", "got": 0, "total": total}
-	go func() {
-		err := os.MkdirAll(e.opt.Dir, 0o700)
-		var before int64
-		var last time.Time
-		for _, p := range l {
-			if err != nil {
-				break
-			}
-			err = p.Get(ctx, e.opt.Dir, func(n int64) {
-				e.mu.Lock()
-				defer e.mu.Unlock()
-				name := p.Name
-				if n == p.Size {
-					name += ": comprobándolo"
-				}
-				e.pull = core.Doc{"name": name, "got": before + n, "total": total}
-				if time.Since(last) > 400*time.Millisecond || n == p.Size {
-					last = time.Now()
-					e.tell()
-				}
-			})
-			before += p.Size
+	e.halt, e.fault, e.set.Want, e.set.Look = stop, "", k.ID, eyes
+	e.save()
+	e.pull = pull.Progress{Name: "Preparando", Open: -1}.Doc()
+	hold := func() string {
+		e.mu.Lock()
+		paid := e.paid
+		e.mu.Unlock()
+		if e.opt.Costly == nil || paid || !e.opt.Costly() {
+			return ""
 		}
+		return "Estás con datos móviles. Sigo cuando haya wifi."
+	}
+	go func() {
+		err := pull.Fetch(ctx, e.opt.Dir, l, hold, func(p pull.Progress) {
+			e.mu.Lock()
+			defer e.mu.Unlock()
+			e.pull = p.Doc()
+			e.tell()
+		})
 		stop()
 		e.mu.Lock()
 		defer e.mu.Unlock()
 		e.halt, e.pull = nil, nil
+		if e.shut {
+			return
+		}
+		e.set.Want, e.set.Look = "", false
 		if err != nil {
-			e.pull = core.Doc{"error": err.Error()}
+			e.save()
+			if !errors.Is(err, pull.ErrStopped) {
+				e.pull = core.Doc{"error": err.Error()}
+			}
 		} else {
-			old := kindOf(e.set.Kind)
 			e.stop()
 			e.set = kept{On: true, Kind: k.ID, Eyes: eyes || e.set.Eyes && k.eyes.Have(e.opt.Dir)}
 			e.save()
-			if old != nil && old.ID != k.ID { // the one before takes room for nothing
-				_, _ = old.brain.Drop(e.opt.Dir), old.eyes.Drop(e.opt.Dir)
+			for i := range Kinds { // another one, whole or begun, takes room for nothing
+				if x := &Kinds[i]; x.ID != k.ID {
+					_, _ = x.brain.Drop(e.opt.Dir), x.eyes.Drop(e.opt.Dir)
+				}
 			}
 		}
 		e.tell()

@@ -121,7 +121,7 @@ final class Core {
                         Busy.on(c, e.optString("state"), e.optString("title"), e.optString("ask").isEmpty() ? e.optString("detail") : e.optString("ask"));
                         break;
                     case "pull":
-                        Busy.pull(c, e.optInt("per"));
+                        Busy.pull(c, e.optInt("per"), e.optString("wait"));
                         break;
                     case "do":
                         work.execute(() -> {

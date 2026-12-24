@@ -106,14 +106,16 @@ func (e *Engine) parts(k *Kind, eyes bool) []pull.Part {
 	return l
 }
 
-func (e *Engine) missing(k *Kind, eyes bool) (l []pull.Part, size int64) {
+// missing is what has to come yet, and how much; begun: some of it has come already.
+func (e *Engine) missing(k *Kind, eyes bool) (l []pull.Part, size int64, begun bool) {
 	for _, p := range e.parts(k, eyes) {
 		if !p.Have(e.opt.Dir) {
 			l = append(l, p)
-			size += p.Size
+			size += p.Left(e.opt.Dir)
+			begun = begun || p.Begun(e.opt.Dir)
 		}
 	}
-	return l, size
+	return l, size, begun
 }
 
 func (e *Engine) program() string {

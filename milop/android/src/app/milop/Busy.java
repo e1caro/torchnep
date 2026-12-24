@@ -15,9 +15,9 @@ public final class Busy extends Service {
     private static boolean on, pull; // pull: it is not an errand, but the model being downloaded
     private static PowerManager.WakeLock awake;
 
-    /** From any thread: how much of the model has been downloaded, or -1 when it is over. */
-    static void pull(Context c, int per) {
-        on(c, per < 0 ? "" : "haciendo", "Descargando la IA", per + " %", true);
+    /** From any thread: how much of the model has been downloaded, or -1 when it is over, and why it waits, if it does. */
+    static void pull(Context c, int per, String wait) {
+        on(c, per < 0 ? "" : "haciendo", "Descargando la IA", wait.isEmpty() ? per + " %" : wait, true);
     }
 
     /** From any thread: how an errand of this phone goes. */
