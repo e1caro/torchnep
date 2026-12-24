@@ -3,6 +3,7 @@ import base64, glob, io, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 failed = 0
+boxes = []  # what Android said that did not respond
 shots = log = None
 
 
@@ -57,12 +58,24 @@ def fresh_log():
 
 
 def nodes():
-    sh('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1')
-    x = sh('cat /sdcard/ui.xml')
-    try:
-        return list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
-    except (ValueError, ET.ParseError):
-        return []
+    for _ in range(3):
+        sh('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1')
+        x = sh('cat /sdcard/ui.xml')
+        try:
+            l = list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
+        except (ValueError, ET.ParseError):
+            return []
+        # The home screen of a slow emulator puts a box over everything. One of Milop is for finish() to tell.
+        box = next((n.get('text') for n in l if "isn't responding" in (n.get('text') or '')), '')
+        wait = next((n for n in l if n.get('text') == 'Wait'), None)
+        if not box or wait is None:
+            return l
+        print('       put aside:', box, flush=True)
+        boxes.append(box)
+        x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', wait.get('bounds')))
+        sh(f'input tap {(x1 + x2) // 2} {(y1 + y2) // 2}')
+        time.sleep(1.5)
+    return l
 
 
 def find(text, exact=False):
@@ -158,6 +171,8 @@ def finish():
     for bad in (r'FATAL EXCEPTION.*\n.*Process: app\.milop', r'>>> (?:app\.milop|\S*libllama)', r'panic:', r'E/Milop'):
         if at := re.search(bad, everything):
             ok(False, 'in the log: ' + everything[at.start():at.start() + 1800])
+    if any('Milop' in b for b in boxes):
+        ok(False, 'Milop did not respond')
     print(everything[-3500:])
     if os.environ.get('PICTURES'):
         from PIL import Image

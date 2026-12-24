@@ -305,6 +305,7 @@ func (n *Node) AddAlarm(w When, label string) (Doc, error) {
 // AlarmAgain is the five minutes more. The one that has sounded, by the id of its notice, goes unless it repeats.
 func (n *Node) AlarmAgain(notice, label string, mins int) error {
 	if id, ok := strings.CutPrefix(notice, "a-"); ok {
+		id, _, _ = strings.Cut(id, "@") // the time it was for
 		if d := n.S.Get("alarms", id); d != nil && d.Str("repeat") == "" {
 			_ = n.S.Delete("alarms", id)
 		}
