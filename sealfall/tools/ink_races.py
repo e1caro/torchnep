@@ -59,7 +59,7 @@ _R = {
 RACES = {k: (f"{who}. {'This one is ' if who.startswith('one of') else ''}{what[0].lower() + what[1:]}", look, place, {}) for k, (who, what, look, place) in _R.items()}
 NAMES = {"c_imp": "Oven Spark", "c_ox": "Ash Drover", "c_monitor": "Furnace Stoker", "c_martin": "Chimney Sweep", "g_sprout": "Hedge Grump", "g_moose": "Flood Porter", "t_shark": "Scarred Diver",
          "s_ram": "Cloud Shepherd", "s_condor": "Gale Lookout", "s_crane": "Gale Dancer", "r_yak": "Pass Porter", "r_pebble": "Pebbling", "r_beetle": "Shieldback", "r_golem": "Clay Porter"}
-MADE = ["c_colossus", "c_monitor", "r_golem", "r_beetle", "t_turtle", "d_guard"]
+MADE = ["c_colossus", "c_monitor", "r_golem", "r_beetle", "d_guard"]
 LINES = {
 "c_imp": "He sleeps in the oven. The baker knocks twice before she lights it.",
 "c_tort": "She carried slag out of Ashmouth for ninety years. Then she made it into a shield.",
