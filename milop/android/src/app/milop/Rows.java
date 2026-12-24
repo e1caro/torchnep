@@ -115,6 +115,7 @@ public final class Rows extends RemoteViewsService {
             case "task": {
                 v = new RemoteViews(pkg, R.layout.row_task);
                 v.setTextViewText(R.id.text, text);
+                v.setInt(R.id.check, "setImageResource", R.drawable.ic_check); // Android gives the rows of the shopping another use
                 v.setTextViewText(R.id.time, r.optString("time"));
                 v.setViewVisibility(R.id.time, r.optString("time").isEmpty() ? View.GONE : View.VISIBLE);
                 sub(v, r.optString("sub"), r.optBoolean("late") ? look.late : soft);

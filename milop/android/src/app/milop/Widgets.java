@@ -95,7 +95,7 @@ final class Widgets {
             RemoteViews v = kind.endsWith("Bar") ? bar(c, id, w) : kind.endsWith("Month") ? month(c, id, w, h) : day(c, id, w, h);
             m.updateAppWidget(id, v);
             if (kind.endsWith("Day")) m.notifyAppWidgetViewDataChanged(id, R.id.list);
-            Log.i(Core.TAG, "widget drawn: " + kind.substring(kind.indexOf('$') + 1) + " " + Math.round(w) + "x" + Math.round(h));
+            Log.i(Core.TAG, "widget drawn: " + kind.substring(kind.indexOf('$') + 1) + " " + Math.round(w) + "x" + Math.round(h) + " " + Look.of(c).name);
         } catch (Exception e) {
             Log.e(Core.TAG, "widget " + kind, e);
         }
@@ -136,19 +136,24 @@ final class Widgets {
     // ---- the day ----
 
     private static final int[] TABS = {R.id.tab1, R.id.tab2, R.id.tab3}, LINES = {R.id.line1, R.id.line2, R.id.line3}, DOTS = {R.id.dot1, R.id.dot2, R.id.dot3};
+    private static final int OPENS = 340; // how high it has to be for the month to fit
     private static final String[] SECTIONS = {"agenda", "compra", "bandeja"};
 
     static RemoteViews day(Context c, int id, float w, float h) throws Exception {
         JSONObject d = data(c, id);
         SharedPreferences s = state(c);
-        boolean open = s.getBoolean("open" + id, false) && h >= 330;
+        int weeks = d.getJSONArray("cells").length() / 7;
+        boolean open = s.getBoolean("open" + id, false) && h >= OPENS;
         String tab = s.getString("tab" + id, "agenda"), sel = d.getString("sel");
         Look look = Look.of(c, d.optString("look"));
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_day);
         look.behind(c, v);
         v.setInt(R.id.card, "setBackgroundResource", look.shape(c, "card"));
 
-        boolean band = h >= (open ? 540 : 270);
+        // What there is to do goes first: the picture of the day comes only if two things still fit under it, and with the month open the list may wait.
+        float rest = h - 64 - (open ? 64 + 34 * weeks : 70) - 48;
+        boolean band = rest >= 104 + 84, room = !open || rest >= 44;
+        v.setViewVisibility(R.id.card, room ? View.VISIBLE : View.INVISIBLE);
         v.setViewVisibility(R.id.head, band ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.drop2, band ? View.GONE : View.VISIBLE); // the drop is what one talks to: it is always there
         v.setImageViewResource(band ? R.id.drop : R.id.drop2, look.shape(c, "drop"));
@@ -173,15 +178,15 @@ final class Widgets {
             JSONArray cells = d.getJSONArray("cells");
             for (int i = 0; i < cells.length(); i += 7) {
                 RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.w_row);
-                for (int k = i; k < i + 7; k++) row.addView(R.id.row, cell(c, look, id, cells.getJSONObject(k), false, m));
+                for (int k = i; k < i + 7; k++) row.addView(R.id.row, cell(c, look, id, cells.getJSONObject(k), false, m, room));
                 v.addView(R.id.weeks, row);
             }
         } else {
             v.removeAllViews(R.id.days);
             JSONArray week = d.getJSONArray("week");
-            for (int i = 0; i < week.length(); i++) v.addView(R.id.days, cell(c, look, id, week.getJSONObject(i), true, ""));
+            for (int i = 0; i < week.length(); i++) v.addView(R.id.days, cell(c, look, id, week.getJSONObject(i), true, "", true));
             v.setOnClickPendingIntent(R.id.unfold, move(c, Day.class, id, "open", true));
-            v.setViewVisibility(R.id.unfold, h >= 330 ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.unfold, h >= OPENS ? View.VISIBLE : View.GONE);
             paint(v, look.soft, R.id.unfold);
         }
 
@@ -220,7 +225,7 @@ final class Widgets {
     }
 
     /** A day of the strip or of the small month. */
-    private static RemoteViews cell(Context c, Look look, int id, JSONObject x, boolean week, String month) throws JSONException {
+    private static RemoteViews cell(Context c, Look look, int id, JSONObject x, boolean week, String month, boolean room) throws JSONException {
         RemoteViews v = new RemoteViews(c.getPackageName(), week ? R.layout.w_day : R.layout.w_cell);
         boolean today = x.optBoolean("today"), sel = x.optBoolean("sel");
         if (week) {
@@ -236,7 +241,8 @@ final class Widgets {
             if (i < items.length()) v.setInt(DOTS[i], "setColorFilter", look.tone(items.getJSONObject(i).optString("c")));
         }
         v.setContentDescription(R.id.cell, x.getString("date") + (items.length() == 0 ? ", nada" : ", " + items.length() + " cosas"));
-        v.setOnClickPendingIntent(R.id.cell, move(c, Day.class, id, "day", x.getString("date"), "tab", "agenda", "month", month));
+        // With no room for the list, choosing a day folds the month and shows it.
+        v.setOnClickPendingIntent(R.id.cell, room ? move(c, Day.class, id, "day", x.getString("date"), "tab", "agenda", "month", month) : move(c, Day.class, id, "open", false, "day", x.getString("date"), "tab", "agenda", "month", ""));
         return v;
     }
 

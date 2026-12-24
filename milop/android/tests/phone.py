@@ -3,7 +3,7 @@
 
     phone.py <Milop.apk> <double.apk> <milop-linux> <tienda> <folder for pictures> [part]
 
-It takes half an hour, so it can be run in parts, each on an emulator of its own: encargos, movil, aspecto.
+It can be run in parts, each on an emulator of its own: encargos, movil, aspecto.
 
 The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
 answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
@@ -25,6 +25,7 @@ class PC:
     def __init__(self):
         self.dir = tempfile.mkdtemp()
         self.p = subprocess.Popen([program, '--sin-ventana', '--datos', self.dir, '--puerto', '48300', '--puerto-red', '48301', '--puerto-alexa', '-1'], stdout=subprocess.PIPE, text=True)
+        kids.append(self.p)
         url = self.p.stdout.readline().strip()
         self.base = url.split('/?')[0]
         self.web = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -44,11 +45,11 @@ class PC:
         return list(self.get('all')['cols'].get(name, {}).values())
 
 
-def widgets(show, secs=25):
+def widgets(show, look='', secs=25):
     adb('logcat', '-c')
     sh(f"am start -W -n com.whatsapp/.Home --es show '{show}'")
     for one in show.split(','):
-        ok(logged('widget drawn: ' + one.split(':')[0], secs), 'widget ' + one)
+        ok(until(lambda: re.search(rf"widget drawn: {one.split(':')[0]} \S+ {look.lower()}", sh('logcat -d -s Milop')), secs), f'widget {one} {look}')
     if 'Day' in show:
         ok(logged('widget list:', secs), '...with its list')
     time.sleep(2.5)
@@ -239,8 +240,11 @@ def appearance():
     w, h = int(size[0] / density) - 24, int(size[1] / density) - 100
     sh('am start -W -n app.milop/.Main')
     ok(logged('page ready', 60), 'it opens again')
-    time.sleep(4)
-    shot('10-hoy')
+    def painted():
+        time.sleep(2)
+        shot('10-hoy')
+        return black('10-hoy') < .1
+    ok(until(painted, 40), 'the first screen is painted')
     for n, view in enumerate(('Agenda', 'Compra', 'Bandeja', 'Más'), 11):
         if tap(view.capitalize(), 10, exact=True):
             time.sleep(1)
@@ -264,14 +268,14 @@ def appearance():
             tap('Ajustes', 10, exact=True)
             adb('logcat', '-c')
             for _ in range(8):
-                if until(lambda: find(look), 2):
+                if until(lambda: (find(look) or (0, size[1]))[1] < size[1] * .75, 2):  # and not under the bar of sections
                     break
                 sh(f'input swipe {size[0] // 2} {size[1] * 3 // 4} {size[0] // 2} {size[1] // 4} 400')
                 time.sleep(1)
             ok(tap(look, 10), 'the look is chosen: ' + look)
             time.sleep(1.5)
             shot(f'20-app-{look.lower()}')
-        widgets(f'Bar:{w}x64,Day:{w}x{min(560, h - 90)}')
+        widgets(f'Bar:{w}x64,Day:{w}x{min(560, h - 90)}', look)
         shot(f'21-widget-dia-{look.lower()}')
         if look == 'Laguna':
             ok(tap('Compra ', 10), 'the shopping of the widget')
@@ -292,12 +296,19 @@ def appearance():
             time.sleep(2)
             shot('26-hablar')
             sh('input keyevent BACK; input keyevent BACK')
-        widgets(f'Month:{w}x{min(600, h - 20)}')
+        widgets(f'Month:{w}x{min(600, h - 20)}', look)
         shot(f'27-widget-mes-{look.lower()}')
     widgets(f'Day:{w}x300,Month:{w}x330')
     shot('28-widgets-bajos')
     if tap('Reunión', 5):
         ok('app.milop/.Main' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 'touching an appointment opens Milop')
+    # With little height the month takes the place of the list, and choosing a day gives it back.
+    widgets(f'Day:{w}x380')
+    ok(tap('Ver el mes', 10, exact=True), 'the month in a low widget')
+    time.sleep(1.5)
+    shot('29-widget-bajo-mes')
+    ok(tap(sh('date +%Y-%m') + '-15, ', 10) and until(lambda: find('Ver el mes', exact=True), 10), '...and choosing a day folds it')
+    shot('29-widget-bajo-dia')
 
 
 def main():
@@ -335,11 +346,15 @@ def main():
     return pc
 
 
-pc = None
 try:
-    pc = main()
+    main()
 finally:
     finish()
-    if pc:
-        pc.p.terminate()
+    # Whatever is left running keeps the output of this job open, and the job waiting for it until its time is up.
+    for p in kids:
+        p.terminate()
+        try:
+            p.wait(10)
+        except subprocess.TimeoutExpired:
+            p.kill()
 leave()

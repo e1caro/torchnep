@@ -48,7 +48,7 @@ function place(slow = true) {
 }
 main.addEventListener('scroll', () => place(at !== 'home'), { passive: true });
 
-let late = 0;
+let late = 0, asked = '';
 function draw() {
   late = 0;
   // Nothing half written is lost when something changes elsewhere.
@@ -65,6 +65,10 @@ function draw() {
     if (focus && $(focus[0])) { $(focus[0]).focus({ preventScroll: true }); try { $(focus[0]).setSelectionRange(focus[1], focus[2]); } catch { /* not a text field */ } }
     main.scrollTop = y; main.querySelectorAll('.card .in').forEach((d, k) => { d.scrollTop = ins[k] || 0; });
   } else main.scrollTop = 0;
+  // On the phone a question goes to the top of the first screen: that is where it has to be seen.
+  const now = Object.values(S.cols.props || {}).filter(p => ['pregunta', 'tuya', 'pendiente'].includes(p.state)).map(p => p.id + p.state + (p.ask || '')).sort().join();
+  if (now !== asked && now && S.view === 'hoy' && innerWidth <= 760) main.scrollTop = 0;
+  asked = now;
   if ($('says')) $('says').scrollTop = low ? 1e6 : sy;
   // The week opens a little before now.
   if ($('weekbox')) $('weekbox').scrollTop = wy ?? Math.max(0, (new Date().getHours() - 8) * 46);

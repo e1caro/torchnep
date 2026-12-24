@@ -6,6 +6,9 @@ dentro. No hay cuenta, ni servidor, ni suscripción, y no depende de ninguna emp
 
 ## Instalar
 
+Los programas están en [las publicaciones de este repositorio](https://github.com/e1caro/torchnep/releases?q=milop): la más
+nueva que se llame «Milop». `Milop.exe` es para Windows, `Milop.apk` para el móvil y `milop-linux` para Linux.
+
 **Primer ordenador (Windows).** Abre `Milop.exe` y di que sí a instalarlo. Windows avisará de que no conoce al autor, porque
 el programa no está firmado: «Más información» y «Ejecutar de todas formas». Cuando pregunte por la red, permite las
 redes privadas: así lo encuentran tus otros dispositivos. Si Windows tiene tu wifi como pública, cámbiala a «Red privada» en

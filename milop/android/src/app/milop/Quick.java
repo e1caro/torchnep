@@ -79,7 +79,7 @@ public final class Quick extends Activity {
         talk.addView(answers);
         scroll.addView(talk);
         scroll.setVisibility(View.GONE);
-        card.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
+        card.addView(scroll, new LinearLayout.LayoutParams(-1, -2, 1)); // what does not fit is taken from the answer, never from the box to write in
 
         chips = new LinearLayout(this);
         HorizontalScrollView hs = new HorizontalScrollView(this);

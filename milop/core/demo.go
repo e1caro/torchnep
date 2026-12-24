@@ -4,6 +4,9 @@ import "time"
 
 // Demo fills an empty Milop with invented things, for the pictures and the checks of the interface.
 func (n *Node) Demo() {
+	if len(n.S.List("events", nil)) > 0 { // it was already filled in
+		return
+	}
 	day := func(k int) string { return n.now().In(n.loc).AddDate(0, 0, k).Format("2006-01-02") }
 	at := func(mins int) float64 {
 		return float64(n.now().Add(-time.Duration(mins) * time.Minute).UnixMilli())
