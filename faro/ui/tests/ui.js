@@ -1,5 +1,5 @@
 // Plays through the interface in a real browser, with two copies of Faro connected to each other.
-//   node ui.js <program> [folder for pictures]
+//   node ui.js <program> [folder for pictures]     CHROME=<path> uses that browser
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs'), os = require('os'), path = require('path');
 const [,, exe, shots] = process.argv; let failed = 0;
 const ok = (c, what) => { console.log((c ? 'ok    ' : 'FAIL  ') + what); if (!c) failed++; };
@@ -9,7 +9,7 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   c.stdout.once('data', d => res(String(d).trim())); c.once('exit', x => rej(new Error('closed: ' + x))); c.stderr.on('data', d => console.log(name + ': ' + d));
 });
 (async () => {
-  const b = await chromium.launch(), problems = [];
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), problems = [];
   const page = async (url, w, h, extra = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'es-ES', ...extra }), p = await c.newPage();
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('422')) problems.push(m.text()); });

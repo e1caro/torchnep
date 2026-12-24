@@ -31,6 +31,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: faro/go.mod
+          cache-dependency-path: faro/go.sum
+      - name: Build the programs for the computers
+        env:
+          VERSION: 1.${{ github.run_number }}
+        run: faro/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faro-ordenadores
+          path: faro/dist
+          if-no-files-found: error
+      - name: Play through the interface
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright > /dev/null
+          mkdir -p shots
+          CHROME=$(command -v google-chrome) NODE_PATH="$RUNNER_TEMP/pw/node_modules" node faro/ui/tests/ui.js "$PWD/faro/dist/faro-linux" shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faro-imagenes-interfaz
+          path: shots
+
   core:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -46,30 +75,9 @@ jobs:
           test -z "$(gofmt -l .)"
           go vet ./core ./ui ./desktop
           go test -race ./core
-      - name: Build the programs
-        working-directory: faro
-        env:
-          VERSION: 1.${{ github.run_number }}
-        run: ./build.sh
-      - name: Play through the interface
-        run: |
-          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.56.0 > /dev/null
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
-          mkdir -p shots
-          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node faro/ui/tests/ui.js "$PWD/faro/dist/faro-linux" shots
-      - uses: actions/upload-artifact@v4
-        with:
-          name: faro-ordenadores
-          path: faro/dist
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: faro-imagenes-interfaz
-          path: shots
 
   windows:
-    needs: core
+    needs: build
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
