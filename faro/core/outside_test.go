@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"io"
 	"math/big"
 	"net"
@@ -25,6 +26,8 @@ import (
 
 	"github.com/emersion/go-imap/backend/memory"
 	"github.com/emersion/go-imap/server"
+	gomail "github.com/emersion/go-message/mail"
+	"github.com/emersion/go-sasl"
 	"github.com/emersion/go-smtp"
 )
 
@@ -70,6 +73,15 @@ func (s *smtpSession) Data(r io.Reader) error {
 	defer s.b.mu.Unlock()
 	s.b.mail = append(s.b.mail, string(raw))
 	return err
+}
+func (*smtpSession) AuthMechanisms() []string { return []string{sasl.Plain} }
+func (*smtpSession) Auth(string) (sasl.Server, error) {
+	return sasl.NewPlainServer(func(_, user, pass string) error {
+		if user != "username" || pass != "password" {
+			return errors.New("no")
+		}
+		return nil
+	}), nil
 }
 func (*smtpSession) Reset()        {}
 func (*smtpSession) Logout() error { return nil }
@@ -154,9 +166,27 @@ func TestMail(t *testing.T) {
 	_, _ = n.S.Put("accounts", id, Doc{"smtp": sl.Addr().String()})
 	r, _ = n.writeMail("Ana", "Re: Cena", "Vale")
 	_, err = n.Confirm(ctx, r.Props[0], true, Doc{"text": "Vale, a las nueve. ¡Qué ganas!"})
-	// This little server takes no passwords, so the last step stops at the login: the sending itself is checked below.
-	if err == nil || !strings.Contains(err.Error(), "contraseña") {
+	if err != nil {
 		t.Fatal(err)
+	}
+	box.mu.Lock()
+	defer box.mu.Unlock()
+	if len(box.mail) != 2 || box.mail[0] != "to:ana@example.org" {
+		t.Fatalf("sent: %q", box.mail)
+	}
+	sent, err := gomail.CreateReader(strings.NewReader(box.mail[1]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	subject, _ := sent.Header.Subject()
+	from, _ := sent.Header.AddressList("From")
+	part, err := sent.NextPart()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(part.Body)
+	if subject != "Re: Cena" || from[0].Address != "yo@example.org" || strings.TrimSpace(string(body)) != "Vale, a las nueve. ¡Qué ganas!" {
+		t.Fatalf("%q from %v: %q", subject, from, body)
 	}
 }
 
