@@ -1,0 +1,35 @@
+name: milop-motor
+
+# The engine and the models Milop can download for itself (milop/llama): prints the size and the hash of each file, to
+# write them down in the program, which takes no file that does not match.
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/milop-motor.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAG: b13685
+
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: The engine
+        run: |
+          for f in win-vulkan-x64.zip win-cpu-x64.zip ubuntu-vulkan-x64.tar.gz ubuntu-x64.tar.gz android-arm64.tar.gz; do
+            curl -fsSL -o f "https://github.com/ggml-org/llama.cpp/releases/download/$TAG/llama-$TAG-bin-$f" || { echo "NONE $f"; continue; }
+            echo "FILE llama-$TAG-bin-$f $(stat -c %s f) $(sha256sum f | cut -c1-64)"
+            case $f in *.zip) unzip -l f;; *) tar tvzf f;; esac | awk '{print "   ", $0}' | grep -i 'server\|ggml\|libllama\|mtmd\|crypto\|ssl\|omp\|\.dll' | head -60
+          done
+      - name: The models
+        run: |
+          for r in unsloth/Qwen3.5-0.8B-GGUF unsloth/Qwen3.5-2B-GGUF unsloth/Qwen3.5-4B-GGUF unsloth/Qwen3.5-9B-GGUF ggml-org/Qwen3.5-2B-GGUF ggml-org/Qwen3.5-4B-GGUF unsloth/gemma-4-E2B-it-GGUF unsloth/gemma-4-E4B-it-GGUF; do
+            echo "== $r $(curl -fsSL https://huggingface.co/api/models/$r | jq -r '"\(.sha) \(.cardData.license) downloads \(.downloads)"')"
+            curl -fsSL "https://huggingface.co/api/models/$r/tree/main" | jq -r '.[] | select(.lfs) | "\(.path) \(.lfs.size) \(.lfs.oid)"' | grep -i 'Q4_K_M\|Q4_0\|Q5_K_M\|UD-Q4_K_XL\|mmproj' || true
+          done
