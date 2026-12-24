@@ -87,6 +87,7 @@ type Node struct {
 	pairing *pairing
 	seenReq map[string]int64
 	lanAddr string
+	hot     string // the keys that open the window from any program
 	voice   Voice
 	engine  Engine
 	told    map[string]float64 // what each errand has already been heard to say here
@@ -408,6 +409,19 @@ func (n *Node) notify(x Notice) {
 
 // Show takes the open windows to a part of Milop.
 func (n *Node) Show(view, arg string) { n.events.send("show", Doc{"view": view, "arg": arg}) }
+
+// SetKeys says which keys open the window from any program, for the interface to tell.
+func (n *Node) SetKeys(s string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.hot = s
+}
+
+func (n *Node) keys() string {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.hot
+}
 
 // Setting reads one of the settings shared by all devices.
 func (n *Node) Setting(id string) Doc {

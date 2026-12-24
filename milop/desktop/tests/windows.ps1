@@ -36,12 +36,50 @@ Ok (@(Get-NetTCPConnection -State Listen -LocalPort 47802).LocalAddress -eq '127
 
 Start-Process -FilePath $to; Start-Sleep 3
 Ok ((Main).Count -eq 1) 'opening it again does not start a second one'
-$w = (Windows)[0].ProcessId
-(Get-Process -Id $w).CloseMainWindow() | Out-Null
-Ok (Until { (Windows).Count -eq 0 }) 'the window closes'
+
+# The window, with a real mouse: no bar, and the page moves it, makes it large and closes it.
+Add-Type @'
+using System; using System.Runtime.InteropServices; using System.Threading;
+public static class Win {
+  [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rr, B; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out R r);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+  static void B(uint f) { mouse_event(f, 0, 0, 0, UIntPtr.Zero); Thread.Sleep(40); }
+  public static void Click(int x, int y, int n) { SetCursorPos(x, y); mouse_event(1, 1, 0, 0, UIntPtr.Zero); Thread.Sleep(300); for (int i = 0; i < n; i++) { B(2); B(4); } Thread.Sleep(900); }
+  public static void Drag(int x, int y, int dx, int dy) { SetCursorPos(x, y); mouse_event(1, 1, 0, 0, UIntPtr.Zero); Thread.Sleep(300); B(2); for (int i = 1; i <= 20; i++) { SetCursorPos(x + dx * i / 20, y + dy * i / 20); Thread.Sleep(40); } Thread.Sleep(200); B(4); Thread.Sleep(900); }
+}
+'@
+function Handle { (Get-Process -Id (Windows)[0].ProcessId).MainWindowHandle }
+function At { $r = New-Object Win+R; [Win]::GetWindowRect((Handle), [ref]$r) | Out-Null; $r }
+function Say($r) { "$($r.L),$($r.T) $($r.Rr - $r.L)x$($r.B - $r.T)" }
+[Win]::SetForegroundWindow((Handle)) | Out-Null; if ([Win]::IsZoomed((Handle))) { $r = At; [Win]::Click($r.Rr - 69, $r.T + 15, 1) }
+$c = New-Object Win+R; [Win]::GetClientRect((Handle), [ref]$c) | Out-Null; $r = At
+Ok ([Math]::Abs(($r.B - $r.T) - $c.B) -le 2) "the window has no bar of its own: $(Say $r), the page $($c.Rr)x$($c.B)"
+[Win]::Drag($r.L + 300, $r.T + 12, -60, 40); $n = At
+Ok ([Math]::Abs($n.L - $r.L + 60) -le 25 -and [Math]::Abs($n.T - $r.T - 40) -le 25) "it is moved by the top: $(Say $r) to $(Say $n)"
+[Win]::Drag($n.Rr - 2, $n.T + 300, -80, 0); $r = At
+Ok ([Math]::Abs($n.Rr - $r.Rr - 80) -le 25 -and $r.L -eq $n.L) "its edges stretch it: $(Say $n) to $(Say $r)"
+Picture 'sin-barra.png'
+[Win]::Click($r.L + 300, $r.T + 12, 2); Ok ([Win]::IsZoomed((Handle))) 'two clicks at the top make it large'
+Picture 'grande.png'
+$n = At; $a = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+[Win]::Click([Math]::Min($n.Rr, $a.Right) - 69, [Math]::Max($n.T, $a.Top) + 15, 1); Ok (-not [Win]::IsZoomed((Handle)) -and (Say (At)) -eq (Say $r)) "its button gives it its size back: $(Say (At))"
+$h = Handle; [Win]::Click($r.Rr - 115, $r.T + 15, 1); Ok ([Win]::IsIconic($h)) 'its button takes it away to the taskbar'
+Start-Process -FilePath $to; Ok (Until { -not [Win]::IsIconic($h) } 10) '...and opening Milop brings it back'; Start-Sleep 1
+$r = At; [Win]::Click($r.Rr - 23, $r.T + 15, 1)
+Ok (Until { (Windows).Count -eq 0 }) 'its button closes it'
 Ok ((Main).Count -eq 1) '...and Milop stays by the clock'
 Start-Process -FilePath $to
 Ok (Until { (Windows).Count -eq 1 -and (Live 47800) } 60) 'opening it brings the window back'
+Ok (Until { (Say (At)) -eq (Say $r) } 10) "...where it was: $(Say $r), now $(Say (At))"
+(Get-Process -Id (Windows)[0].ProcessId).CloseMainWindow() | Out-Null
+Ok (Until { (Windows).Count -eq 0 }) 'Windows can close it too'
+Start-Process -FilePath $to; Until { (Windows).Count -eq 1 -and (Live 47800) } 60 | Out-Null
 
 # A newer version over it (the same program with a few bytes more).
 Copy-Item $Exe newer.exe; $f = [IO.File]::Open((Resolve-Path newer.exe), 'Append'); $f.Write((New-Object byte[] 16), 0, 16); $f.Close()

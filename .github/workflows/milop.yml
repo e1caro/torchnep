@@ -54,7 +54,9 @@ jobs:
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright > /dev/null
           mkdir -p shots
-          CHROME=$(command -v google-chrome) NODE_PATH="$RUNNER_TEMP/pw/node_modules" node milop/ui/tests/ui.js "$PWD/milop/dist/milop-linux" shots
+          export CHROME=$(command -v google-chrome) NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node milop/ui/tests/ui.js "$PWD/milop/dist/milop-linux" shots
+          node milop/ui/tests/window.js "$PWD/milop/dist/milop-linux" shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:

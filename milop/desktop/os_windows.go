@@ -139,15 +139,27 @@ func askQuit() {
 	}
 }
 
-// hotkey opens the window with Ctrl+Alt+Space from any program.
-func hotkey(show func()) {
+// hotkey opens the window from any program, with the first of these keys that no other program has taken. It tells which.
+func hotkey(show func(), told func(string)) {
 	go func() {
 		runtime.LockOSThread()
-		const ctrlAlt, noRepeat, space = 0x0002 | 0x0001, 0x4000, 0x20
-		if r, _, err := user32.NewProc("RegisterHotKey").Call(0, 1, ctrlAlt|noRepeat, space); r == 0 {
-			log.Println("Ctrl+Alt+Space is taken:", err)
+		const alt, ctrl, shift, noRepeat, space = 0x1, 0x2, 0x4, 0x4000, 0x20
+		got := ""
+		for _, k := range []struct {
+			name      string
+			with, key uintptr
+		}{{"Ctrl + Alt + Espacio", ctrl | alt, space}, {"Ctrl + Alt + M", ctrl | alt, 'M'}, {"Ctrl + Alt + Mayús + Espacio", ctrl | alt | shift, space}} {
+			r, _, err := user32.NewProc("RegisterHotKey").Call(0, 1, k.with|noRepeat, k.key)
+			if r != 0 {
+				got = k.name
+				break
+			}
+			log.Printf("%s is taken: %v", k.name, err)
+		}
+		if got == "" {
 			return
 		}
+		told(got)
 		var msg struct {
 			Window  windows.Handle
 			Message uint32

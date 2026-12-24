@@ -67,7 +67,7 @@ func openWindow(url, dir, look string) {
 	}()
 }
 
-// dressWindow gives the frame of the window the colour of the look that has just been chosen.
+// dressWindow gives the edge of the window the colour of the look that has just been chosen.
 func dressWindow(look string) {
 	win.Lock()
 	defer win.Unlock()
@@ -99,26 +99,26 @@ func closeWindow() {
 	_ = c.Process.Kill()
 }
 
-// frame is the colour of the frame of the window and of its letters, for each look.
+// frame is the colour of the window behind the page, and of the line around it, for each look.
 type frame struct {
-	back, ink uint32 // 0xrrggbb
-	dark      bool
+	back uint32 // 0xrrggbb
+	dark bool
 }
 
 func frameOf(look string) frame {
 	switch look {
 	case "aurora":
-		return frame{0x0d0c30, 0xffffff, true}
+		return frame{0x0d0c30, true}
 	case "mercurio":
-		return frame{0x0f1114, 0xf2f5f8, true}
+		return frame{0x0f1114, true}
 	case "nube":
-		return frame{0xdbe9fb, 0x14284a, false}
+		return frame{0xdbe9fb, false}
 	case "brasa":
-		return frame{0x220d13, 0xfff6ea, true}
+		return frame{0x220d13, true}
 	case "tinta":
-		return frame{0xeff0f3, 0x0c1030, false}
+		return frame{0xeff0f3, false}
 	}
-	return frame{0x06263b, 0xffffff, true}
+	return frame{0x06263b, true}
 }
 
 // bgr is a colour as Windows wants it.
@@ -129,7 +129,7 @@ func (f frame) put() {
 	each := syscall.NewCallback(func(w, _ uintptr) uintptr {
 		var pid uint32
 		_, _, _ = user32.NewProc("GetWindowThreadProcessId").Call(w, uintptr(unsafe.Pointer(&pid)))
-		if seen, _, _ := user32.NewProc("IsWindowVisible").Call(w); pid != uint32(os.Getpid()) || seen == 0 {
+		if pid != uint32(os.Getpid()) {
 			return 1
 		}
 		set := func(what uintptr, v int32) {
@@ -140,11 +140,20 @@ func (f frame) put() {
 			dark = 1
 		}
 		set(20, dark) // immersive dark mode; the colours exist from Windows 11 on
-		set(35, bgr(f.back))
-		set(36, bgr(f.ink))
+		set(34, bgr(f.back))
 		return 1
 	})
 	_, _, _ = user32.NewProc("EnumWindows").Call(each, 0)
+}
+
+// room is the size of the screen without the taskbar, in the units of the library, which do not depend on its scale.
+func room() (w, h int) {
+	var r struct{ Left, Top, Right, Bottom int32 }
+	dpi, _, _ := user32.NewProc("GetDpiForSystem").Call()
+	if ok, _, _ := user32.NewProc("SystemParametersInfoW").Call(0x30, 0, uintptr(unsafe.Pointer(&r)), 0); ok == 0 || dpi == 0 {
+		return 1360, 860
+	}
+	return int(r.Right-r.Left) * 96 / int(dpi), int(r.Bottom-r.Top) * 96 / int(dpi)
 }
 
 type place struct {
@@ -163,13 +172,16 @@ func runWindow(to, dir string) {
 	if raw, err := os.ReadFile(file); err == nil {
 		_ = json.Unmarshal(raw, &at)
 	}
-	at.W, at.H = max(at.W, 420), max(at.H, 520)
+	// Never larger than the screen, nor out of it: the buttons and the place to move it by are at the top.
+	w, h := room()
+	at.W, at.H = max(min(at.W, w), 420), max(min(at.H, h), 520)
+	at.X, at.Y = min(max(at.X, 200-at.W), w-200), min(max(at.Y, 0), h-80)
 	state := options.Normal
 	if at.Max {
 		state = options.Maximised
 	}
 	look := frameOf(os.Getenv("MILOP_ASPECTO"))
-	theme, back, ink := windows.Light, windows.RGB(uint8(look.back>>16), uint8(look.back>>8), uint8(look.back)), windows.RGB(uint8(look.ink>>16), uint8(look.ink>>8), uint8(look.ink))
+	theme := windows.Light
 	if look.dark {
 		theme = windows.Dark
 	}
@@ -187,12 +199,14 @@ func runWindow(to, dir string) {
 		InvalidFixedWebview2: "La versión de WebView2 no vale.", WebView2ProcessCrash: "La ventana de Milop ha fallado. Ciérrala y ábrela otra vez.",
 	}
 	err = wails.Run(&options.App{
+		// No bar at the top: the page draws the three buttons and moves the window (ui/window.js), and so may speak to it.
+		Frameless: true, BindingsAllowedOrigins: u.Scheme + "://" + u.Host,
 		Title: "Milop", Width: at.W, Height: at.H, MinWidth: 420, MinHeight: 520, WindowStartState: state,
 		BackgroundColour: &options.RGBA{R: uint8(look.back >> 16), G: uint8(look.back >> 8), B: uint8(look.back), A: 255},
 		AssetServer:      &assetserver.Options{Handler: page},
-		Windows: &windows.Options{Theme: theme, WebviewUserDataPath: filepath.Join(dir, "WebView2"), Messages: es, IsZoomControlEnabled: true,
-			CustomTheme: &windows.ThemeSettings{LightModeTitleBar: back, LightModeTitleText: ink, DarkModeTitleBar: back, DarkModeTitleText: ink}},
+		Windows:          &windows.Options{Theme: theme, WebviewUserDataPath: filepath.Join(dir, "WebView2"), Messages: es, IsZoomControlEnabled: true},
 		OnStartup: func(ctx context.Context) {
+			look.put()
 			if at.X != 0 || at.Y != 0 {
 				wr.WindowSetPosition(ctx, at.X, at.Y)
 			}

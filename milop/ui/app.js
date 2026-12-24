@@ -1,6 +1,7 @@
 import { S, native, h, i, api, list, setting, toast, run, today, hm, cap, threads, sheet, closeSheet, val } from './base.js';
 import { VIEWS, SCREENS, ACTS, FORMS, greeting } from './views.js';
 import { THEMES } from './themes.js';
+import { ownWindow } from './window.js';
 import { files, add, taken, back, sent, onFiles, clipped, askBox } from './files.js';
 import { begin, paint, mood, wellAt, ballSize } from './water.js';
 
@@ -29,11 +30,11 @@ let at = '';
 function place(slow = true) {
   const orb = $('orb'), few = innerWidth <= 760, talking = app.classList.contains('talking');
   const well = (talking ? $('talk') : main).querySelector('[data-well]'), q = well && well.getBoundingClientRect();
-  let x, y, d, where = 'corner';
+  let x, y, d, up = false, where = 'corner';
   if (q && q.width && q.bottom > 40) { d = q.width; x = q.left + d / 2; y = q.top + d / 2; where = talking ? 'talk' : 'home'; }
   else if (few) { const g = $('dock').getBoundingClientRect(); d = 66; x = innerWidth / 2; y = g.top + g.height / 2 - 9; } // the middle of the bar, which makes room for it
-  else { const g = $('dock').getBoundingClientRect(); d = 74; x = innerWidth - 66; y = innerWidth <= g.right + 120 && g.top > innerHeight / 2 ? 66 : innerHeight - 66; }
-  $('dock').classList.toggle('open', where === 'corner');
+  else { const g = $('dock').getBoundingClientRect(); d = 74; x = innerWidth - 66; up = innerWidth <= g.right + 120 && g.top > innerHeight / 2; y = up ? (document.body.classList.contains('own') ? 76 : 56) : innerHeight - 66; }
+  $('dock').classList.toggle('open', where === 'corner'); document.body.classList.toggle('up', up); // at the top, the heading makes room for it
   orb.classList.toggle('now', !slow || (at === where && where !== 'corner'));
   at = where; orb.dataset.at = where;
   orb.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(d / 200).toFixed(4)})`;
@@ -353,6 +354,7 @@ function follow() {
 
 document.fonts.addEventListener('loadingdone', () => { if (document.body.dataset.ready) soon(); });
 (async () => {
+  ownWindow();
   begin($('back'), $('drop'));
   await document.fonts.ready;
   try { await S.reload(); } catch (e) { main.innerHTML = h`<div class="page"><h1>Milop no responde</h1><p class="none">${e.message}. Ciérralo y ábrelo otra vez.</p></div>`.s; return; }

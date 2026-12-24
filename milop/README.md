@@ -8,7 +8,9 @@ dentro. No hay cuenta, ni servidor, ni suscripción, y no depende de ninguna emp
 
 **Primer ordenador (Windows).** Abre `Milop.exe` y di que sí a instalarlo. Windows avisará de que no conoce al autor, porque
 el programa no está firmado: «Más información» y «Ejecutar de todas formas». Cuando pregunte por la red, permite las
-redes privadas: así lo encuentran tus otros dispositivos. Se abre con Ctrl+Alt+Espacio y vive junto al reloj.
+redes privadas: así lo encuentran tus otros dispositivos. Si Windows tiene tu wifi como pública, cámbiala a «Red privada» en
+Configuración, «Red e Internet». Milop se abre con Ctrl+Alt+Espacio (o Ctrl+Alt+M, si otro programa ya usa ese atajo) y vive
+junto al reloj.
 
 **Segundo ordenador.** Lo mismo. Después, en el primero: Dispositivos, «Conectar otro», y en el segundo: Dispositivos,
 «Tengo un código». En Linux es `milop-linux`, que se abre en el navegador (`./milop-linux --instalar` lo deja en el menú).

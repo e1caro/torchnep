@@ -150,7 +150,7 @@ func main() {
 	hotkey(func() {
 		p.box.Key()
 		p.show()
-	})
+	}, p.node.SetKeys)
 	if !*hidden {
 		go p.show()
 	}

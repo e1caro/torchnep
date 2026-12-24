@@ -502,6 +502,7 @@ dialog::backdrop{background:var(--veil)}
   .side .card{flex:none}
   .stage{padding-bottom:38px}
   .page:not(.p-hoy){padding:28px 28px 124px}
+  .up .top{padding-right:88px}
 }
 @media (max-width:760px){
   :root{--size:16.5px}
@@ -558,3 +559,27 @@ dialog::backdrop{background:var(--veil)}
 @media (min-width:761px){.cell .dots{display:contents}}
 @media (max-height:800px) and (min-width:1101px){.side .c-gear{display:none}.home{padding-top:20px;padding-bottom:92px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+
+/* ---- the window of a computer, without a bar of its own ---- */
+#win{position:fixed;top:0;right:0;z-index:60;display:flex}
+#win button{width:46px;height:30px;display:grid;place-items:center;color:var(--ink)}
+#win button:hover{background:var(--fill2)}
+#win button:last-child:hover{background:#c42b1c;color:#fff}
+#win svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+body.own{padding-top:30px}
+body.own #main{-webkit-mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px));mask:linear-gradient(transparent,#000 12px calc(100% - 96px),transparent calc(100% - 44px))}
+body.own .page:not(.p-hoy){padding-top:14px}
+body.own .home{padding-top:8px}
+body.own #talk{top:36px}
+@media (min-width:761px){[data-look=mercurio] body.own #main{-webkit-mask:linear-gradient(transparent,#000 12px);mask:linear-gradient(transparent,#000 12px)}}
+@media (min-width:1101px){
+  [data-look=tinta] body.own #main{-webkit-mask:none;mask:none}
+  [data-look=tinta] body.own #dock{top:30px;padding-top:4px}
+  [data-look=tinta] body.own .home{padding-top:66px}
+  [data-look=tinta] body.own .page:not(.p-hoy){padding-top:72px}
+}
+@media (max-width:760px){body.own #talk{top:30px}body.own dialog{max-height:calc(100dvh - 44px)}}
+[data-edge=n] *,[data-edge=s] *{cursor:ns-resize!important}
+[data-edge=e] *,[data-edge=w] *{cursor:ew-resize!important}
+[data-edge=ne] *,[data-edge=sw] *{cursor:nesw-resize!important}
+[data-edge=nw] *,[data-edge=se] *{cursor:nwse-resize!important}

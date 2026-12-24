@@ -180,7 +180,7 @@ func (n *Node) api(mux *http.ServeMux) {
 			}
 			cols[c] = m
 		}
-		return Doc{"cols": cols, "devices": n.Devices(), "me": n.ID, "kind": n.opt.Kind, "os": n.opt.OS, "version": Version, "model": n.brain.info(), "mail": n.mail.Troubles(), "shops": n.Shops(), "today": n.today()}, nil
+		return Doc{"cols": cols, "devices": n.Devices(), "me": n.ID, "kind": n.opt.Kind, "os": n.opt.OS, "keys": n.keys(), "version": Version, "model": n.brain.info(), "mail": n.mail.Troubles(), "shops": n.Shops(), "today": n.today()}, nil
 	})
 	mux.HandleFunc("GET /api/events", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")

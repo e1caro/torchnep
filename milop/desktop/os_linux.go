@@ -56,9 +56,9 @@ func first() bool {
 	return true
 }
 
-func onAgain(func())     {}
-func onQuitAsked(func()) {}
-func hotkey(func())      {}
+func onAgain(func())              {}
+func onQuitAsked(func())          {}
+func hotkey(func(), func(string)) {}
 
 // install leaves Milop in the menu and starting with the session, from wherever the file is.
 func install() bool {
