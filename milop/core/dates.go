@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -58,6 +59,7 @@ type When struct {
 	End    string // 19:30 or ""
 	Repeat string // "", dia, laborables, semana, mes, ano
 	Said   bool   // a day was named, not just an hour
+	Until  string // the last day, when it is several
 }
 
 var numbers = map[string]int{"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
@@ -92,6 +94,7 @@ var (
 	reTonight  = regexp.MustCompile(`\besta (?:noche|tarde|manana)\b`)
 	reDMY      = regexp.MustCompile(`\b(?:el |del |para el )?(?:dia )?(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b`)
 	reISO      = regexp.MustCompile(`\b(\d{4})-(\d{2})-(\d{2})\b`)
+	reSpan     = regexp.MustCompile(`\b(?:del?|desde el|desde) (\d{1,2})(?: de (` + monthWord + `))? (?:al?|hasta el) (\d{1,2}) de (` + monthWord + `)(?: (?:de |del )?(\d{4}))?\b`)
 	reDayMonth = regexp.MustCompile(`\b(?:el |del |para el )?(?:(?:` + dayWord + `),? )?(?:dia )?(\d{1,2}|uno|primero) de (` + monthWord + `)(?: (?:de |del )?(\d{4}))?\b`)
 	reDayNum   = regexp.MustCompile(`\b(?:el|para el) (?:dia )?(\d{1,2})\b`)
 	reWeekday  = regexp.MustCompile(`\b(?:(?:el|este|para el|del) )?(?:(proximo) )?(` + dayWord + `)( que viene| proximo| de la semana que viene| de la proxima semana)?\b`)
@@ -291,6 +294,31 @@ func parseWhen(text string, now time.Time) (When, string, bool) {
 	if m := find(reISO); m != nil {
 		if t, err := time.ParseInLocation(dayFmt, m[0], now.Location()); err == nil {
 			setDate(t.Add(12 * time.Hour))
+		}
+	} else if m := find(reSpan); m != nil { // "del 10 al 20 de enero"
+		on := func(name string) time.Month {
+			if name == "setiembre" {
+				return time.September
+			}
+			return time.Month(slices.Index(months[:], name) + 1)
+		}
+		first, last := number(m[1]), number(m[3])
+		y, to := now.Year(), on(m[4])
+		from := to
+		if m[2] != "" {
+			from = on(m[2])
+		}
+		if m[5] != "" {
+			y, _ = strconv.Atoi(m[5])
+		} else if time.Date(y, to, last, 12, 0, 0, 0, now.Location()).Before(day) {
+			y++
+		}
+		w.Until = time.Date(y, to, last, 12, 0, 0, 0, now.Location()).Format(dayFmt)
+		if from > to {
+			y--
+		}
+		if setDate(time.Date(y, from, first, 12, 0, 0, 0, now.Location())); date.Format(dayFmt) >= w.Until {
+			w.Until = ""
 		}
 	} else if m := find(reDayMonth); m != nil {
 		d := number(m[1])

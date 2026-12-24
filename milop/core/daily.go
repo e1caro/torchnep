@@ -123,6 +123,45 @@ func firstDaily() {
 		return say("tareas", "%s", n.sayTasks())
 	})
 
+	// Birthdays come back every year.
+	on(please+`(?:(?:recuerdame|recuerda|avisame|apunta|apuntame|anota|anade|pon|guarda)(?: de)?(?: que)? )?(?:(el|mi) cumple(?:anos)?(?: (?:de(?:l)? (.+?)))?(?: (?:es|cae))?|([a-z?]+(?: [a-z?]+)?) cumple(?: (?:los )?\d+)?(?: anos)?) ((?:es )?(?:el |en )?\d.*)`, func(n *Node, _ context.Context, m []string, in askIn) (*reply, error) {
+		w, left, ok := parseWhen(m[4], n.clock())
+		if !ok || left != "" || strings.ContainsAny(in.Text, "?") {
+			return nil, nil
+		}
+		title := "Cumpleaños de " + capital(m[2]+m[3])
+		if plain(m[1]) == "mi" {
+			title = "Mi cumpleaños"
+		} else if m[2]+m[3] == "" {
+			return nil, nil
+		}
+		w.Repeat, w.Time, w.End = "ano", "", ""
+		if d := best(n.S.List("events", func(d Doc) bool { return plain(d.Str("title")) == plain(title) }), "title", title); d != nil { // it was another day
+			if _, err := n.S.Put("events", d.ID(), Doc{"date": w.Date, "endDate": nil, "repeat": "ano"}); err != nil {
+				return nil, err
+			}
+		} else if _, err := n.AddEvent(title, w, ""); err != nil {
+			return nil, err
+		}
+		return say("agenda", "En la agenda: %s, %s, cada año.", title, sayWhen(w.Date, "", n.clock()))
+	})
+	on(`(?:que |los |proximos |los proximos |cuales son los (?:proximos )?)cumpleanos(?: hay| tengo| vienen)*(?: pronto| este mes)?`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
+		var p []string
+		for _, d := range n.upcoming(366) {
+			if strings.Contains(plain(d.Str("title")), "cumple") && len(p) < 6 {
+				p = append(p, "- "+d.Str("title")+", "+n.eventWhen(d))
+			}
+		}
+		if len(p) == 0 {
+			return say("agenda", "No hay ningún cumpleaños apuntado. Dímelo así: «el cumpleaños de Irene es el 3 de mayo».")
+		}
+		return say("agenda", "Próximos cumpleaños:\n%s", strings.Join(p, "\n"))
+	})
+	on(please+add+` (\d+(?:[.,]\d{1,2})?) ?(?:e|euros?|eur) (?:en|de|por) (.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) { return n.spendRule(m[1], m[2]) })
+	on(`(?:que tengo pendiente|que me queda|que queda|que falta)(?: (?:de|para|por hacer))* hoy|(?:resume|resumeme|dime) (?:el|mi) dia`, func(n *Node, ctx context.Context, _ []string, _ askIn) (*reply, error) {
+		return say("hoy", "%s", n.Briefing(ctx))
+	})
+
 	// Shopping, said in other ways.
 	on(please+add+` (?:a|en) (?:mi |la )(?:lista(?: de (?:la )?compras?)?|compra)[ ,:]+(.+)`, buyRule)
 	on(`(?:necesito|necesitamos|quiero|quisiera|hace falta|falta|faltaria) comprar (.+)`, buyRule)
@@ -309,6 +348,27 @@ var (
 	reOneOf   = regexp.MustCompile(`^((?:(?i:hoy|mañana|pasado mañana|el [\p{L}]+|a las? [\d:]+)[ ,]+)*)(?i:un|una|el|la) `)
 )
 
+var (
+	reWholeMonth = regexp.MustCompile(`^(?:el |en |para )*(?:(este mes)|(?:mes que viene|proximo mes))$`)
+	reDays       = regexp.MustCompile(`\b(?:todos los|cada|los) ((?:` + dayWord + `)s?(?:(?:, | y | e |, y )(?:los )?(?:` + dayWord + `)s?)+)\b`)
+	reOneDay     = regexp.MustCompile(dayWord)
+	reNoVerb     = regexp.MustCompile(`^(?:lugar|hogar|bar|mar|azucar|mujer|taller|alquiler|ayer|par|collar|caracter|lider|super|hiper|chofer|cualquier|primer|tercer|familiar|ajuar|altar|pilar|celular|escaner|poster|alfiler|elixir|telar|polar|lunar)\b`)
+	reToDo       = regexp.MustCompile(`^[a-z]{2,}(?:ar|er|ir)(?:l[aeo]s?|me|nos)? [a-z0-9?]`)
+)
+
+// eachDay makes of "los lunes y miércoles a las 7" one sentence for each day.
+func eachDay(text string) (out []string) {
+	m := reDays.FindStringSubmatchIndex(plain(text))
+	if m == nil {
+		return nil
+	}
+	r := []rune(text)
+	for _, d := range reOneDay.FindAllString(plain(text)[m[2]:m[3]], -1) {
+		out = append(out, string(r[:m[0]])+"cada "+d+string(r[m[1]:]))
+	}
+	return out
+}
+
 func (n *Node) wear(look string) (*reply, error) {
 	was := n.Setting("look")
 	if _, err := n.S.Put("settings", "look", Doc{"mode": look}); err != nil {
@@ -423,6 +483,14 @@ func lastDaily() {
 		return say("", "Soy Milop, tu asistente. Funciono dentro de tus dispositivos y lo tuyo no sale de ellos. Di «ayuda» para ver qué puedo hacer.")
 	})
 	on(`(?:perdona|perdon|nada(?: nada)?|dejalo|da igual|no importa|olvidalo|vale|ok|de acuerdo|perfecto|genial|estupendo)`, func(*Node, context.Context, []string, askIn) (*reply, error) { return say("", "Vale.") })
+	on(`(?:no|no,? gracias|si|claro|adelante|hazlo|confirmo)`, func(n *Node, _ context.Context, m []string, in askIn) (*reply, error) {
+		if strings.HasPrefix(strings.TrimLeft(plain(in.Text), " ¡"), "no") {
+			return say("", "Vale.")
+		} else if n.thinks() {
+			return nil, nil // it may be the answer to what it asked
+		}
+		return say("", "No hay nada esperando un sí. ¿Qué necesitas?")
+	})
 	on(please+`(?:cuentame|dime|cuenta|di|sabes)(?: (?:un|otro|algun)) chiste|otro(?: chiste)?|hazme reir`, func(n *Node, _ context.Context, _ []string, _ askIn) (*reply, error) {
 		return say("", "%s", jokes[rand.IntN(len(jokes))])
 	})
@@ -611,6 +679,13 @@ func (n *Node) moveRule(text string, sooner bool) (*reply, error) {
 	}
 	if col == "events" {
 		f["end"], f["endDate"] = w.End, nil
+		if a, err1 := time.Parse(dayFmt, d.Str("date")); w.Until != "" {
+			f["endDate"] = w.Until
+		} else if b, err2 := time.Parse(dayFmt, d.Str("endDate")); err1 == nil && err2 == nil {
+			if to, err := time.Parse(dayFmt, date); err == nil {
+				f["endDate"] = to.Add(b.Sub(a)).Format(dayFmt)
+			}
+		}
 		if a, err1 := time.Parse("15:04", clock); w.End == "" && err1 == nil { // it lasts what it did
 			long := time.Hour
 			if b, err2 := time.Parse("15:04", d.Str("start")); err2 == nil {

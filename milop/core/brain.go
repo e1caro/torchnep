@@ -364,11 +364,13 @@ func (b *brain) think(ctx context.Context, in askIn, forward bool) (*reply, erro
 		return n.severally(ctx, parts, in), nil
 	}
 	// Alone: whatever has a date in it is most likely a plan, unless it is a question.
-	if w, left, ok := parseWhen(in.Text, n.clock()); ok && w.Said && left != "" && !strings.ContainsAny(in.Text, "?¿") && !reAsk.MatchString(plain(in.Text)) && !reAbout.MatchString(plain(in.Text)) {
-		if w.Time != "" {
-			return n.eventRule(in.Text)
+	if w, left, ok := parseWhen(in.Text, n.clock()); ok && (w.Said || w.Time != "" && reToDo.MatchString(plain(left))) && left != "" && !strings.ContainsAny(in.Text, "?¿") && !reAsk.MatchString(plain(in.Text)) && !reAbout.MatchString(plain(in.Text)) {
+		text := strings.Trim(in.Text, " .")
+		text = string([]rune(text)[len(reAddTo.FindString(plain(text))):])
+		if w.Until != "" || w.Time != "" && w.Said {
+			return n.eventRule(text)
 		}
-		return n.taskRule(in.Text)
+		return n.taskRule(text)
 	}
 	if d := n.recall(in.Text); d != nil && (strings.ContainsAny(in.Text, "?¿") || reAsk.MatchString(plain(in.Text))) {
 		return &reply{Text: "Me dijiste: «" + d.Str("text") + "».", By: "milop"}, nil
@@ -382,6 +384,7 @@ func (b *brain) think(ctx context.Context, in askIn, forward bool) (*reply, erro
 	return &reply{Text: "Esa no la sé hacer sin la IA local, y ahora no hay ningún dispositivo con ella encendido. Di «ayuda» para ver lo que puedo hacer siempre.", By: "milop"}, nil
 }
 
+var reAddTo = regexp.MustCompile(`^(?:(?:oye|milop|por favor)[ ,]*)*(?:` + add + `(?:me)? )?(?:una? (?:cita|evento) (?:de |para )?)?`)
 var reBusca = regexp.MustCompile(`(?i)^(?:oye |milop[ ,]*)*(?:b[uú]sca(?:me)?|dime|sabes|cu[eé]ntame) `)
 var reAsk = regexp.MustCompile(`^(?:oye |milop |y )*(?:(?:a|de|en|con|para|desde|hasta) )?(?:que|quien|cuanto|cuanta|cuantos|cuantas|cual|cuales|como|donde|cuando|por que|dime|explica|cuentame|escribe|traduce|resume|busca)\b`)
 

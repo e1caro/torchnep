@@ -29,7 +29,11 @@ func (n *Node) AddEvent(title string, w When, place string) (Doc, error) {
 			}
 		}
 	}
-	return n.S.Add("events", Doc{"title": capital(title), "date": w.Date, "start": w.Time, "end": end, "place": place, "repeat": w.Repeat, "src": "milop", "created": n.now().UnixMilli()})
+	d := Doc{"title": capital(title), "date": w.Date, "start": w.Time, "end": end, "place": place, "repeat": w.Repeat, "src": "milop", "created": n.now().UnixMilli()}
+	if w.Until != "" {
+		d["endDate"] = w.Until
+	}
+	return n.S.Add("events", d)
 }
 
 // EventsOn lists what happens on a day, the all-day ones first. Repeating Milop events are worked out here.

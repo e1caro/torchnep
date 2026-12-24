@@ -350,8 +350,11 @@ func init() {
 	// Notes.
 	on(please+`(?:toma nota|apunta|apuntame|anota|anotame|nueva nota|crea una nota|nota)(?: de que| que| de|:)? (.+)`, func(n *Node, _ context.Context, m []string, _ askIn) (*reply, error) {
 		// "Apunta dentista el lunes a las 5" is a plan, not a note.
-		if w, _, ok := parseWhen(m[1], n.clock()); ok && w.Said && w.Time != "" {
+		if w, _, ok := parseWhen(m[1], n.clock()); ok && w.Said && (w.Time != "" || w.Until != "") {
 			return n.eventRule(m[1])
+		}
+		if low := plain(m[1]); reToDo.MatchString(low) && !reNoVerb.MatchString(low) {
+			return n.taskRule(m[1])
 		}
 		if _, err := n.S.Add("notes", Doc{"text": capital(m[1]), "created": n.now().UnixMilli()}); err != nil {
 			return nil, err
@@ -624,6 +627,21 @@ func sayRepeat(r string) string {
 }
 
 func (n *Node) eventRule(text string) (*reply, error) {
+	if l := eachDay(text); len(l) > 1 { // "gimnasio los lunes y miércoles": one of each
+		var out *reply
+		var said []string
+		for _, x := range l {
+			r, err := n.eventRule(x)
+			if err != nil || r == nil {
+				return r, err
+			}
+			out, said = r, append(said, strings.TrimSuffix(r.Text, "."))
+		}
+		for i := range said[1:] {
+			_, said[i+1], _ = strings.Cut(said[i+1], ", ")
+		}
+		return say(out.View, "%s.", joinY(said))
+	}
 	place := ""
 	w, left, ok := parseWhen(text, n.clock())
 	if !ok || left == "" {
@@ -639,6 +657,12 @@ func (n *Node) eventRule(text string) (*reply, error) {
 		return nil, err
 	}
 	s := sayWhen(w.Date, w.Time, n.clock())
+	if w.Until != "" {
+		s += " hasta " + sayDay(w.Until, n.clock())
+	}
+	if r := sayRepeat(w.Repeat); r != "" {
+		s += ", " + r
+	}
 	if place != "" {
 		s += " en " + place
 	}
@@ -684,6 +708,14 @@ func (n *Node) agendaRule(ctx context.Context, text string) (*reply, error) {
 	if strings.Contains(low, "fin de semana") || strings.Contains(low, "finde") {
 		sat := now.AddDate(0, 0, (6-int(now.Weekday())+7)%7)
 		return say("agenda", "%s", n.sayAgenda(sat.Format(dayFmt), sat.AddDate(0, 0, 1).Format(dayFmt)))
+	}
+	if m := reWholeMonth.FindStringSubmatch(low); m != nil {
+		from := now
+		if m[1] == "" {
+			from = time.Date(now.Year(), now.Month()+1, 1, 12, 0, 0, 0, now.Location())
+		}
+		last := time.Date(from.Year(), from.Month()+1, 0, 12, 0, 0, 0, now.Location())
+		return say("agenda", "%s", n.sayAgenda(from.Format(dayFmt), last.Format(dayFmt)))
 	}
 	w, left, ok := parseWhen(text, now)
 	if !ok || len(left) > 3 {
