@@ -233,7 +233,7 @@ class Server:
     def push_me(self, uid):
         u = self.st.user(uid)
         if u:
-            self.to(uid, {"t": "me", "name": u["name"], "wins": u["wins"], "losses": u["losses"], "match": self.playing.get(uid), "now": now_ms()})
+            self.to(uid, {"t": "me", "name": u["name"], "wins": u["wins"], "losses": u["losses"], "match": self.playing.get(uid), "now": now_ms(), "v": VERSION})
 
     def push_friends(self, uid):
         if self.online(uid):
@@ -288,13 +288,19 @@ class Server:
             conn.close()
             return
         uid = r[0]
+        v = msg.get("v") if isinstance(msg.get("v"), int) else 1
+        live = self.matches.get(self.playing.get(uid))
+        if live and live.cfg.get("set") == 2 and v < 4:
+            conn.send({"t": "bye", "why": "replaced"})
+            conn.close()
+            return
         old = self.conns.get(uid)
         if old and old is not conn:
             old.uid = None
             old.send({"t": "bye", "why": "replaced"})
             old.close()
         conn.uid = uid
-        conn.v = msg.get("v") if isinstance(msg.get("v"), int) else 1
+        conn.v = v
         conn.token = token_hash(str(msg.get("token", "")))
         self.conns[uid] = conn
         self.push_me(uid)
@@ -390,6 +396,12 @@ class Server:
         """True when a deck uses The Twelfth Wave; games older than hello v4 do not know those cards."""
         return msg.get("set") == 2 or str(msg.get("f", "")).endswith("4")
 
+    @staticmethod
+    def looks(msg):
+        """What a player shows the rival: card back, wax and table, or None."""
+        c = msg.get("cos")
+        return c if isinstance(c, list) and len(c) == 3 and all(isinstance(x, str) and re.fullmatch(r"[a-z]{0,12}", x) for x in c) else None
+
     def fits(self, conn, x):
         return not x["new"] or conn.v >= 4
 
@@ -477,7 +489,7 @@ class Server:
         self.queue.pop(uid, None)
         iid = secrets.token_hex(8)
         timer = asyncio.get_running_loop().call_later(INVITE_LIMIT, self.end_invite, iid, "expired")
-        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg), "timer": timer}
+        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg), "cos": self.looks(msg), "timer": timer}
         conn.send({"t": "waiting", "id": iid, "name": other["name"]})
         self.to(other["id"], {"t": "invite", "id": iid, "from": me["name"], "bo": bo})
 
@@ -501,19 +513,24 @@ class Server:
             return self.end_invite(inv["id"], "declined")
         if self.second_set(msg) and self.conns[a].v < 4:
             conn.send({"t": "err", "text": f"{self.st.user(a)['name']} needs the newest game version for these cards."})
+            self.to(a, {"t": "err", "text": f"{me['name']} plays cards your game does not have yet. Update the game."})
             return self.end_invite(inv["id"], "declined")
         self.invites.pop(inv["id"])
         inv["timer"].cancel()
-        self.make_match([(a, inv["f"], inv["deck"], inv["side"]), (b, msg["f"], msg.get("deck"), msg.get("side"))], inv["bo"])
+        self.make_match([(a, inv["f"], inv["deck"], inv["side"], inv["cos"]), (b, msg["f"], msg.get("deck"), msg.get("side"), self.looks(msg))], inv["bo"], inv["new"] or self.second_set(msg))
 
     def format_of(self, conn, msg):
         return 3 if conn.v >= 3 and msg.get("bo") == 3 else 1
 
-    def make_match(self, sides, bo=1):
+    def make_match(self, sides, bo=1, new=False):
         if secrets.randbelow(2):
             sides.reverse()
         cfg = {"seed": secrets.randbelow(2 ** 31 - 1) + 1, "f": [s[1] for s in sides], "decks": [s[2] for s in sides],
                "names": [self.st.user(s[0])["name"] for s in sides], "t0": now_ms()}
+        if new:
+            cfg["set"] = 2
+        if any(s[4] for s in sides):
+            cfg["cos"] = [s[4] for s in sides]
         if bo == 3:
             cfg["bo"] = 3
             cfg["sides"] = [s[3] for s in sides]
@@ -549,8 +566,8 @@ class Server:
                 del self.queue[other]
             elif q["bo"] == bo and self.fits(conn, q) and (not self.second_set(msg) or self.conns[other].v >= 4):
                 del self.queue[other]
-                return self.make_match([(other, q["f"], q["deck"], q["side"]), (uid, msg["f"], msg.get("deck"), msg.get("side"))], bo)
-        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg)}
+                return self.make_match([(other, q["f"], q["deck"], q["side"], q["cos"]), (uid, msg["f"], msg.get("deck"), msg.get("side"), self.looks(msg))], bo, q["new"] or self.second_set(msg))
+        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg), "cos": self.looks(msg)}
         conn.send({"t": "queued", "on": True})
 
     def on_unqueue(self, conn, uid, me, msg):

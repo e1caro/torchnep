@@ -39,9 +39,17 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - **The Twelfth Wave** (second set, `set:2`): six leaders and 30 cards, with two abilities: *Crest* (arrives with +2 power if you
   already played a card this turn) and *Unbowed* (+2 power while you have fewer seals). It has its own booster: you choose which
   one to open. Online these cards need server version 5, and a rival whose game knows them.
-- **Campaign** (title screen): 72 duels in four acts. Each act goes through the six clans, three duels each. The rival's
+- **Campaign** (title screen): 54 duels in three acts, and 18 more in the campaign of The Twelfth Wave, open from the start and
+  with its own progress. Each act goes through the six clans, three duels each. In the wave every clan has one rule of its
+  own (`TWIST`, `campTweak`), and three of its leaders give a look that is not sold (`WAVEGIFT`). The rival's
   level, deck (starter, sharp, master: `BOTDECKS`) and seals grow with the stage (`stageInfo`). Every win gives boosters and
-  cards of that clan. Progress is kept in `sealfall.camp.v1`.
+  cards of that clan, and coins. Progress is kept in `sealfall.camp.v1`.
+- **Coins, missions and shop** (`85_shop` part of `index.html`): duels, missions, the campaign and spare copies of a card
+  (`SPARE`, by rarity) give coins; they are never sold. Three missions a day, the same for everybody of the same date, and a
+  booster when all three are taken; long missions on top. The shop sells boosters, three second pictures a day, and looks:
+  card backs, wax and tables (`COS`). Online each player sends the looks they wear and the other game checks them against its
+  own list. Wax colours and the coin are made by `tools/make_shop_ui.py`, painted looks by `tools/ink_shop.py`; the test is
+  `tools/shop_test.py`.
 - **Five levels** for the computer: Novice, Fighter, Veteran, Master, Legend. The upper levels play the position out many
   times with every hidden card shuffled before they choose. Its numbers were trained with `tools/train_bot.py` (it plays
   against itself), its decks with `tools/train_decks.py`; `tools/arena.py` measures two players against each other.

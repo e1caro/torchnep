@@ -1921,6 +1921,25 @@ ALTS.update(WAVE_ALT)
 ALT_WHO.update(WAVE_WHO)
 RITES = set(RITES) | RITES_2
 
-from ink_covered import COVERED
+from ink_people import PEOPLE
+BRIEFS.update(PEOPLE)
 
-BRIEFS.update(COVERED)
+from ink_shop import SHOP
+UI.update(SHOP)
+
+from ink_races import RACES, RACE_ALT, RACE_FX, RACE_LOOK, RACE_WHO
+BRIEFS.update(RACES)
+ALTS.update(RACE_ALT)
+ALT_WHO.update(RACE_WHO)
+ALT_LOOK.update(RACE_LOOK)
+ALT_FX.update(RACE_FX)
+
+from ink_moves import BEASTS, MOVES, SPELLS
+for _k, _m in MOVES.items():
+    _b = BRIEFS[_k]
+    _w = RACE_WHO[_k] if _k in RACES else _b[0].split(", seen ")[0].split(" kneeling on")[0].split(" floating in")[0]
+    BRIEFS[_k] = (f"{_w}, {_m}", *_b[1:])
+for _k, _m in BEASTS.items():
+    BRIEFS[_k] = (_m, "Drawn from life, true to the real animal", BRIEFS[_k][2].replace("{R}", "").strip(" ,") or "open land", {"photos": BRIEFS[_k][3].get("photos", [])})
+for _k, _m in SPELLS.items():
+    BRIEFS[_k] = (*_m, {})

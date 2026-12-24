@@ -397,6 +397,9 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 .newrow>i{flex:none;width:calc(var(--q)*12);height:calc(var(--q)*12);background:var(--wax) center/100% 100% no-repeat}
 .newrow .newc{display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*1);font:600 calc(var(--q)*3.6)/1 var(--text);color:var(--ink2)}
 .newrow .card{--w:calc(var(--q)*21);box-shadow:0 calc(var(--q)*.6) calc(var(--q)*1.6) rgba(50,32,14,.3)}
+html:not(.pcw):not(.tab) .newrow{gap:calc(var(--q)*2)}
+html:not(.pcw):not(.tab) .newrow>i{width:calc(var(--q)*9);height:calc(var(--q)*9)}
+html:not(.pcw):not(.tab) .newrow .card{--w:calc(var(--q)*18)}
 .newc:active{scale:.95}
 .pg-edit .pb{overflow:hidden;gap:0;padding:0}
 .pg-edit .ph h2{display:flex}
@@ -454,7 +457,7 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 .fig .to::after{content:'';position:absolute;right:calc(var(--q)*-1.4);top:calc(var(--q)*-3);width:calc(var(--q)*11);height:calc(var(--q)*11);background:url(ui/arrowhead_r.webp) center/100% 100% no-repeat}
 .fig .dr{width:calc(var(--q)*8.4);height:calc(var(--q)*9.4);background:url(ui/drop.webp) center/contain no-repeat}
 .fig .dr.off{background-image:url(ui/dropo.webp)}
-.fig .bk1{width:calc(var(--q)*17);height:calc(var(--q)*23.8);background:url(ui/back_s.webp) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*1) calc(var(--q)*1.4) rgba(0,0,0,.5))}
+.fig .bk1{width:calc(var(--q)*17);height:calc(var(--q)*23.8);background:var(--back) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*1) calc(var(--q)*1.4) rgba(0,0,0,.5))}
 .fig .pl1{font:700 calc(var(--q)*8)/1 var(--num);color:var(--cream);text-shadow:0 0 calc(var(--q)*1.6) #120b07,0 0 calc(var(--q)*.8) #120b07}
 .fig.turn .dr{margin:0 calc(var(--q)*-1.6)}
 .fig.turn .bk1{margin-left:calc(var(--q)*5)}
@@ -491,7 +494,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 #pack.out{animation:fout .18s ease-in forwards}
 #pack.still{animation:none}
 .pkwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--q)*4.4);padding:calc(calc(var(--q)*6) + env(safe-area-inset-top)) calc(var(--q)*4) calc(calc(var(--q)*6) + env(safe-area-inset-bottom))}
-.pk .back{width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--q)*1.6);background:url(ui/back.jpg) center/100% 100%}
+.pk .back{width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--q)*1.6);background:var(--backl) center/100% 100%}
 .pk{--z:calc(calc(var(--q)*54)/516);position:relative;width:calc(var(--q)*54);aspect-ratio:516/846;perspective:calc(var(--q)*190);display:block}
 .pk i,.pk u,.pk b,.pk .back{position:absolute;display:block}
 .pk .sh{inset:1.5%;border-radius:calc(var(--q)*2);box-shadow:0 calc(var(--q)*2.6) calc(var(--q)*6) rgba(0,0,0,.55)}
@@ -519,7 +522,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .pktag.r1{color:#8fd8cd}.pktag.r2{color:#f2c464}.pktag.r3{color:#ff9d7d}
 .pkrow{display:flex;gap:calc(var(--q)*2);align-items:center;height:calc(var(--q)*20)}
 .pkrow .card{--w:calc(var(--q)*13)}
-.bk{display:block;width:calc(var(--q)*13);aspect-ratio:5/7;border-radius:calc(var(--q)*1);background:url(ui/back.jpg) center/cover;opacity:.5}
+.bk{display:block;width:calc(var(--q)*13);aspect-ratio:5/7;border-radius:calc(var(--q)*1);background:var(--backl) center/cover;opacity:.5}
 .bk.cur{opacity:1;outline:calc(var(--q)*.5) solid #f2c464;outline-offset:calc(var(--q)*.6)}
 .pkfocus{position:relative;display:grid;place-items:center;padding:calc(var(--q)*4) 0 calc(var(--q)*5)}
 .pkfocus .card.big{--w:min(calc(var(--q)*68),52cqh)}
@@ -711,7 +714,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .pl{position:relative;width:calc(var(--q)*7.6);height:calc(var(--q)*10.64);flex:none;font:700 calc(var(--q)*4.6)/1 var(--num);color:var(--cream)}
 .pl i,.pl .card{position:absolute;inset:0;border-radius:calc(var(--q)*.5)}
 .pl .card{--w:calc(var(--q)*7.6);box-shadow:none}
-.pl i{background:url(ui/back_s.webp) center/100% 100% no-repeat}
+.pl i{background:var(--back) center/100% 100% no-repeat}
 .pl i.e{background:none;opacity:.5;outline:calc(var(--q)*.3) dashed var(--cream);outline-offset:calc(var(--q)*-.3)}
 .pl i+i{translate:calc(var(--q)*-.5) calc(var(--q)*-.5)}
 .pl.tr .card{rotate:6deg;opacity:.55}
@@ -723,7 +726,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .rz .pls{margin-top:calc(var(--q)*-.4)}
 .oh{position:absolute;left:0;top:0;height:calc(var(--q)*20);width:calc(var(--q)*32)}
 .oh .fan{position:absolute;left:calc(var(--q)*1.6);top:calc(var(--q)*-6);display:flex}
-.oh .fan i{width:calc(var(--q)*7.6);height:calc(var(--q)*10.64);margin-right:calc(var(--q)*-4.9);background:url(ui/back_s.webp) center/100% 100% no-repeat;transform-origin:50% -60%;rotate:calc((var(--i) - (var(--n) - 1)*.5)*-3.4deg)}
+.oh .fan i{width:calc(var(--q)*7.6);height:calc(var(--q)*10.64);margin-right:calc(var(--q)*-4.9);background:var(--back) center/100% 100% no-repeat;transform-origin:50% -60%;rotate:calc((var(--i) - (var(--n) - 1)*.5)*-3.4deg)}
 .oh .hn2{position:absolute;left:calc(var(--q)*1.6);top:calc(var(--q)*6);display:flex;flex-direction:column;gap:calc(var(--q)*1.2);align-items:flex-start;text-shadow:0 0 calc(var(--q)*1.4) #0c0805,0 0 calc(var(--q)*.6) #0c0805}
 .oh .hn2 b{font:700 calc(var(--q)*5)/1.1 var(--text);max-width:calc(var(--q)*30);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oh .hn2 span{font:600 calc(var(--q)*3.6)/1.1 var(--num);opacity:.92}
@@ -798,7 +801,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 /* what flies over the table */
 .gone,.gh{position:absolute;margin:0;pointer-events:none;will-change:transform}
 .gone.un{left:0;top:0}
-.cbk{position:absolute;inset:0;z-index:9;border-radius:calc(var(--w)*.05);background:url(ui/back_s.webp) center/100% 100% no-repeat;pointer-events:none}
+.cbk{position:absolute;inset:0;z-index:9;border-radius:calc(var(--w)*.05);background:var(--back) center/100% 100% no-repeat;pointer-events:none}
 .float{position:absolute;z-index:6;translate:-50% -50%;padding:calc(var(--q)*1.4) calc(var(--q)*5) calc(var(--q)*2);min-width:calc(var(--q)*19);text-align:center;background:url(ui/b2_k.webp) center/100% 100% no-repeat;font:700 calc(var(--q)*5.4)/1.1 var(--num);color:var(--cream);white-space:nowrap;animation:flo 1.25s linear both}
 .float.bad{background-image:url(ui/b3_r.webp)}
 .float.good{color:#bdf0a2}
@@ -890,7 +893,7 @@ html.pcw .lead .pn{width:calc(var(--q)*21);bottom:calc(var(--q)*2);font-size:cal
 html.pcw .lead .zz{font-size:calc(var(--q)*6)}
 html.pcw .lead .zz small{font-size:calc(var(--q)*4.2)}
 html.pcw .rb{--sp:min(calc(var(--q)*16.4),calc(calc(var(--q)*66)/(var(--n) - 1)));left:0;width:calc(var(--q)*80);height:calc(var(--q)*13)}
-html.pcw .rb.r{top:calc(var(--q)*55);left:auto;right:0}
+html.pcw .tb .rb.r{top:calc(var(--q)*55);left:auto;right:0}
 html.pcw .rb.r :is(.rp,.rt2){left:auto;right:calc(calc(var(--q)*8) + var(--i)*var(--sp));scale:-1 1}
 html.pcw .rb.r :is(.se,.wx2,.crk){left:auto;right:calc(calc(var(--q)*8) + var(--i)*var(--sp) - calc(var(--q)*6.2))}
 html.pcw .rb.r .none{left:auto;right:calc(var(--q)*34);translate:50% 0}
@@ -1054,16 +1057,112 @@ html:is(.pcw,.tab) .lbig .lpic{grid-row:1/3}
 html:is(.pcw,.tab) .lbig b{align-self:end;font-size:calc(var(--q)*10)}html:is(.pcw,.tab) .lbig small{align-self:start}
 html:is(.pcw,.tab) .lch{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:calc(var(--q)*8)}
 html:is(.pcw,.tab) .lch:nth-of-type(2n) .lpic{order:2}
-html.pcw :is(.pg-tale,.pg-land){--pi:calc(var(--q)*0)}
-html.pcw :is(.pg-tale,.pg-land) .ph{--pi:calc(var(--q)*14);width:max(46cqw,calc(100cqw - 78cqh))}
-html.pcw :is(.pg-tale,.pg-land) .ph::after{right:calc(var(--q)*12)}
-html.pcw :is(.pg-tale,.pg-land) .pb{padding:calc(var(--q)*5.4) 0 calc(var(--q)*12)}
-html.pcw :is(.pg-tale,.pg-land) .ltx{margin:0 0 0 calc(var(--q)*14);width:calc(max(46cqw,100cqw - 78cqh) - calc(var(--q)*22));max-width:calc(var(--q)*132)}
+html.pcw :is(.pg-tale,.pg-land,.pg-wave){--pi:calc(var(--q)*0)}
+html.pcw :is(.pg-tale,.pg-land,.pg-wave) .ph{--pi:calc(var(--q)*14);width:max(46cqw,calc(100cqw - 78cqh))}
+html.pcw :is(.pg-tale,.pg-land,.pg-wave) .ph::after{right:calc(var(--q)*12)}
+html.pcw :is(.pg-tale,.pg-land,.pg-wave) .pb{padding:calc(var(--q)*5.4) 0 calc(var(--q)*12)}
+html.pcw :is(.pg-tale,.pg-land,.pg-wave) .ltx{margin:0 0 0 calc(var(--q)*14);width:calc(max(46cqw,100cqw - 78cqh) - calc(var(--q)*22));max-width:calc(var(--q)*132)}
 html.pcw .lhero,html.pcw .lhero.wide{position:fixed;z-index:1;margin:0;right:0;top:0;bottom:0;height:auto;width:min(60cqw,90cqh);pointer-events:none;-webkit-mask:url(ui/sidefade.webp) left center/100% 100% no-repeat;mask:url(ui/sidefade.webp) left center/100% 100% no-repeat}
 html.pcw .lhero.wide{width:min(56cqw,116cqh)}
 html.pcw .lhero::after{display:none}
 html.pcw .lhero .art{height:auto;aspect-ratio:1/1.4;width:100%}
 html.tab .lhero{margin-inline:calc(var(--pi)*-1);height:calc(var(--q)*150)}html.tab .lhero .art{height:auto;aspect-ratio:1/1.4}
+html.tab .pg-lore .ltrio{grid-template-columns:1fr 1fr;gap:calc(var(--q)*3)}
+:root{--back:url(ui/back_s.webp);--backl:url(ui/back.jpg)}
+.bk-0{--back:url(ui/back_s.webp)}
+.bk-cinder{--back:url(ui/back_cinder_s.webp)}
+.bk-grove{--back:url(ui/back_grove_s.webp)}
+.bk-tide{--back:url(ui/back_tide_s.webp)}
+.bk-dusk{--back:url(ui/back_dusk_s.webp)}
+.bk-storm{--back:url(ui/back_storm_s.webp)}
+.bk-stone{--back:url(ui/back_stone_s.webp)}
+.bk-wave{--back:url(ui/back_wave_s.webp)}
+.wx-gold.f-cinder{--wax:url(ui/wax_cinder_gold.webp);--waxp:url(ui/waxp_cinder_gold.webp);--waxx:url(ui/waxx_cinder_gold.webp)}
+.wx-gold.f-grove{--wax:url(ui/wax_grove_gold.webp);--waxp:url(ui/waxp_grove_gold.webp);--waxx:url(ui/waxx_grove_gold.webp)}
+.wx-gold.f-tide{--wax:url(ui/wax_tide_gold.webp);--waxp:url(ui/waxp_tide_gold.webp);--waxx:url(ui/waxx_tide_gold.webp)}
+.wx-gold.f-dusk{--wax:url(ui/wax_dusk_gold.webp);--waxp:url(ui/waxp_dusk_gold.webp);--waxx:url(ui/waxx_dusk_gold.webp)}
+.wx-gold.f-storm{--wax:url(ui/wax_storm_gold.webp);--waxp:url(ui/waxp_storm_gold.webp);--waxx:url(ui/waxx_storm_gold.webp)}
+.wx-gold.f-stone{--wax:url(ui/wax_stone_gold.webp);--waxp:url(ui/waxp_stone_gold.webp);--waxx:url(ui/waxx_stone_gold.webp)}
+.wx-black.f-cinder{--wax:url(ui/wax_cinder_black.webp);--waxp:url(ui/waxp_cinder_black.webp);--waxx:url(ui/waxx_cinder_black.webp)}
+.wx-black.f-grove{--wax:url(ui/wax_grove_black.webp);--waxp:url(ui/waxp_grove_black.webp);--waxx:url(ui/waxx_grove_black.webp)}
+.wx-black.f-tide{--wax:url(ui/wax_tide_black.webp);--waxp:url(ui/waxp_tide_black.webp);--waxx:url(ui/waxx_tide_black.webp)}
+.wx-black.f-dusk{--wax:url(ui/wax_dusk_black.webp);--waxp:url(ui/waxp_dusk_black.webp);--waxx:url(ui/waxx_dusk_black.webp)}
+.wx-black.f-storm{--wax:url(ui/wax_storm_black.webp);--waxp:url(ui/waxp_storm_black.webp);--waxx:url(ui/waxx_storm_black.webp)}
+.wx-black.f-stone{--wax:url(ui/wax_stone_black.webp);--waxp:url(ui/waxp_stone_black.webp);--waxx:url(ui/waxx_stone_black.webp)}
+.wx-sea.f-cinder{--wax:url(ui/wax_cinder_sea.webp);--waxp:url(ui/waxp_cinder_sea.webp);--waxx:url(ui/waxx_cinder_sea.webp)}
+.wx-sea.f-grove{--wax:url(ui/wax_grove_sea.webp);--waxp:url(ui/waxp_grove_sea.webp);--waxx:url(ui/waxx_grove_sea.webp)}
+.wx-sea.f-tide{--wax:url(ui/wax_tide_sea.webp);--waxp:url(ui/waxp_tide_sea.webp);--waxx:url(ui/waxx_tide_sea.webp)}
+.wx-sea.f-dusk{--wax:url(ui/wax_dusk_sea.webp);--waxp:url(ui/waxp_dusk_sea.webp);--waxx:url(ui/waxx_dusk_sea.webp)}
+.wx-sea.f-storm{--wax:url(ui/wax_storm_sea.webp);--waxp:url(ui/waxp_storm_sea.webp);--waxx:url(ui/waxx_storm_sea.webp)}
+.wx-sea.f-stone{--wax:url(ui/wax_stone_sea.webp);--waxp:url(ui/waxp_stone_sea.webp);--waxx:url(ui/waxx_stone_sea.webp)}
+.lt.tb-well{background-image:url(ui/land_well_top.webp)}.lb.tb-well{background-image:url(ui/land_well_bot.webp)}
+html.pcw .lt.tb-well{background-image:url(ui/landw_well_top.webp)}html.pcw .lb.tb-well{background-image:url(ui/landw_well_bot.webp)}
+.lt.tb-snow{background-image:url(ui/land_snow_top.webp)}.lb.tb-snow{background-image:url(ui/land_snow_bot.webp)}
+html.pcw .lt.tb-snow{background-image:url(ui/landw_snow_top.webp)}html.pcw .lb.tb-snow{background-image:url(ui/landw_snow_bot.webp)}
+.lt.tb-sea{background-image:url(ui/land_sea_top.webp)}.lb.tb-sea{background-image:url(ui/land_sea_bot.webp)}
+html.pcw .lt.tb-sea{background-image:url(ui/landw_sea_top.webp)}html.pcw .lb.tb-sea{background-image:url(ui/landw_sea_bot.webp)}
+/* coins */
+.cn{display:inline-block;width:1.16em;height:1.16em;flex:none;background:url(ui/coin.webp) center/100% 100% no-repeat}
+.pr,.purse{display:inline-flex;align-items:center;gap:calc(var(--q)*1.2)}
+.purse{font:700 calc(var(--q)*4.8)/1 var(--num);color:var(--ink)}
+.coinb{position:absolute;right:calc(var(--q)*16.4);top:calc(calc(var(--q)*2.6) + env(safe-area-inset-top));z-index:2;isolation:isolate;height:calc(var(--q)*11.6);min-width:calc(var(--q)*22);display:flex;align-items:center;justify-content:center;gap:calc(var(--q)*1.4);padding:0 calc(var(--q)*4) calc(var(--q)*1);font:700 calc(var(--q)*4.6)/1 var(--num);color:var(--cream)}
+.coinb::before{content:'';position:absolute;inset:calc(var(--q)*-.4) calc(var(--q)*-.4) calc(var(--q)*-.2);z-index:-1;background:url(ui/b3_k.webp) center/100% 100% no-repeat;scale:-1 1}
+.coinb:active{scale:.94}
+html.pcw .coinb{position:fixed;right:calc(var(--q)*18)}
+.dot{display:inline-block;width:calc(var(--q)*2.3);height:calc(var(--q)*2.2);margin-left:calc(var(--q)*1.2);background:url(ui/blot_r.webp) center/130% 130% no-repeat;vertical-align:calc(var(--q)*.9)}
+.go .wv span{display:inline-flex;align-items:center;gap:calc(var(--q)*1.6)}
+.go .wv span i,.wm{display:inline-block;width:calc(var(--q)*6);height:calc(var(--q)*6);background:url(ui/set_2.webp) center/100% 100% no-repeat}
+.wm{width:calc(var(--q)*4.6);height:calc(var(--q)*4.6);margin-right:calc(var(--q)*1);vertical-align:calc(var(--q)*-1)}
+.links{max-width:calc(var(--q)*92);margin-inline:auto}
+/* missions */
+.pg-miss h3,.pg-shop h3{display:flex;align-items:baseline;gap:calc(var(--q)*3)}
+.pb h3 small{font:500 calc(var(--q)*3.6)/1.2 var(--num);color:var(--ink3)}
+.ms{position:relative;display:flex;align-items:center;gap:calc(var(--q)*4);min-height:calc(var(--q)*15);padding:calc(var(--q)*1) 0 calc(var(--q)*2.6)}
+.ms::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--q)*1.4);background:url(ui/line_k.webp) center/100% 100% no-repeat;opacity:.16}
+.ms>div{flex:1;min-width:0}
+.ms b{display:block;font:600 calc(var(--q)*4.3)/1.25 var(--text)}
+.mb{position:relative;display:block;height:calc(var(--q)*2);margin-top:calc(var(--q)*1.8);background:url(ui/line_k.webp) center/100% 100% no-repeat}
+.mb i{position:absolute;left:0;top:calc(var(--q)*-.5);bottom:calc(var(--q)*-.5);width:calc(var(--p)*100%);background:url(ui/slash_r.webp) left center/100% 100% no-repeat}
+.ms small{flex:none;width:calc(var(--q)*23);display:flex;flex-direction:column;align-items:flex-end;gap:calc(var(--q)*1.4);font:500 calc(var(--q)*3.5)/1 var(--num);color:var(--ink2)}
+.ms small .pr{font-weight:700;font-size:calc(var(--q)*4.4);color:var(--ink)}
+.ms .btn{min-width:calc(var(--q)*23);min-height:calc(var(--q)*11);padding:calc(var(--q)*1) calc(var(--q)*3) calc(var(--q)*1.4)}
+.ms.off{opacity:.5}
+.msall{display:flex;align-items:center;gap:calc(var(--q)*3)}
+.msall i{flex:none;width:calc(var(--q)*6.4);height:calc(var(--q)*10.4);background:url(ui/pack_mini.webp) center/100% 100% no-repeat;rotate:-6deg}
+/* shop */
+.its{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--q)*4) calc(var(--q)*2)}
+.s-pic{grid-template-columns:repeat(3,1fr)}
+.s-table{grid-template-columns:1fr 1fr;gap:calc(var(--q)*4) calc(var(--q)*3)}
+.it{display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*1.2);min-width:0;text-align:center;transition:scale .16s var(--io)}
+button.it:active{scale:.95}
+.it>i{display:block;background:var(--im) center/100% 100% no-repeat}
+.it.i-back>i{width:calc(var(--q)*17);height:calc(var(--q)*23.8);filter:drop-shadow(0 calc(var(--q)*.8) calc(var(--q)*1.2) rgba(50,32,14,.38))}
+.it.i-wax>i{width:calc(var(--q)*16);height:calc(var(--q)*16)}
+.it.i-table>i{width:calc(var(--q)*41);height:calc(var(--q)*29);background-size:cover;background-position:50% 24%}
+.it b{font:700 calc(var(--q)*3.6)/1.15 var(--text);text-wrap:balance}
+.it small{font:600 calc(var(--q)*3.6)/1 var(--num);color:var(--ink2);min-height:calc(var(--q)*4.2);display:flex;align-items:center}
+.it small.on{color:var(--red)}
+.it .card{--w:calc(var(--q)*27);box-shadow:0 calc(var(--q)*.7) calc(var(--q)*1.8) rgba(50,32,14,.34)}
+.pg-shop .boost>.pr{margin-left:auto;font:700 calc(var(--q)*4.8)/1 var(--num)}
+.sl-item{align-items:center;text-align:center}
+.big1 i{display:block;background:var(--im) center/100% 100% no-repeat}
+.big1 .i-back{width:calc(var(--q)*46);height:calc(var(--q)*64.4);filter:drop-shadow(0 calc(var(--q)*1) calc(var(--q)*2) rgba(50,32,14,.42))}
+.big1 .i-wax{width:calc(var(--q)*44);height:calc(var(--q)*44)}
+.big1 .i-table{width:calc(var(--q)*72);height:calc(var(--q)*88);max-height:52cqh;background-size:cover;background-position:50% 0}
+.big1 .pp{width:calc(var(--q)*40);height:calc(var(--q)*64.6);background:url(ui/pack_mini.webp) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*1) calc(var(--q)*2) rgba(40,24,10,.45))}
+.big1 .card{--w:calc(var(--q)*58)}
+.s-gift{grid-template-columns:calc(var(--q)*23) 1fr calc(var(--q)*23);align-items:end}
+/* the page of the second set */
+.pg-wave .pf{gap:calc(var(--q)*2) calc(var(--q)*6)}
+.stage small.tw{color:var(--ink);font-weight:700}
+html.tab .pg-wave .lhero.wide{height:calc(var(--q)*112)}
+html.pcw .pg-wave .pf{justify-content:flex-start;padding-left:calc(var(--q)*14);width:max(46cqw,calc(100cqw - 78cqh))}
+html.pcw .pg-wave .s-gift{max-width:calc(var(--q)*96)}
+.gorow{display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--q)*5)}
+.go .gorow .btn.ghost{min-width:calc(var(--q)*32)}
+.go .btn.wv{flex-direction:row;gap:0}
+.go .links{gap:0 calc(var(--q)*6)}
+.go .links button{min-height:calc(var(--q)*11)}
 </style>
 </head>
 <body>
@@ -1130,12 +1229,12 @@ const LINE={"c_pup":"He runs ahead of every fire. He thinks that they are racing
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
 /* ===================== second set: The Twelfth Wave ===================== */
 const SET2=new Set(),def2=(id,...a)=>{SET2.add(id);const c=def(id,...a);c.set=2;return c;};
-def2('ch_nadira','cinder','champ','Nadira','of the Twelve Bridges',0,5,0,{about:'One card opens the way for the next. Her second card each turn is cheaper, and late in the duel everyone arrives stronger.',tx:[['Passive','The second card you play each turn costs 1 less.'],['Awakened','Your allies arrive with +1 power for good.']]});
-def2('ch_ansel','grove','champ','Ansel','Keeper of the Wax',0,5,0,{seals:6,about:'He has more wax than anybody. Six seals instead of five, and behind them a wall of Guardians.',tx:[['Passive','You begin the duel with 6 seals.'],['Awakened','Your Guardians have +1 power.']]});
-def2('ch_pelagia','tide','champ','Pelagia','Who Walks Below',0,5,0,{about:'She leads the Deep. Nobody can step in front of what comes from below.',tx:[['Passive','Guardians cannot block your Deep allies.'],['Awakened','Your Deep allies have +1 power.']]});
-def2('ch_casimir','dusk','champ','Casimir','the Heir',0,5,0,{about:'Nobody wants to be the first to hit a prince. Late in the duel his small court comes back to him.',tx:[['Passive','Your leader has +2 power against the first attack on him each turn.'],['Awakened','At the start of your turn, the best ally in your trash that costs 2 or less returns to play.']]});
-def2('ch_ilse','storm','champ','Ilse','Who Brought the Ladders',0,5,0,{about:'She has lost six raids and is not tired. The further behind she is, the harder her people climb.',tx:[['Passive','On your turn, your allies have +1 power while you have fewer seals than the rival.'],['Awakened','The first ally you play each turn has Dash.']]});
-def2('ch_runa','stone','champ','Runa','of the Old Stamp',0,5,0,{about:'Every evening she puts her stamp on the smallest one. In a long duel nobody is small any more.',tx:[['Passive','At the end of your turn, your ally with the least power gets +1 power for good.'],['Awakened','It gets +2 instead.']]});
+def2('ch_nadira','cinder','champ','Nadira','of the Twelve Bridges',0,7,0,{seals:4,about:'One card opens the way for the next. Her second card each turn is cheaper, and late in the duel everyone arrives stronger.',tx:[['Passive','The second card you play each turn costs 1 less.'],['Awakened','Your allies arrive with +1 power for good.']]});
+def2('ch_ansel','grove','champ','Ansel','Keeper of the Wax',0,2,0,{seals:7,about:'He is easy to hit and has more wax than anybody. Seven seals, and in front of them a wall of Guardians.',tx:[['Passive','You begin the duel with 7 seals.'],['Awakened','Your Guardians have +1 power.']]});
+def2('ch_pelagia','tide','champ','Pelagia','Who Walks Below',0,3,0,{seals:6,about:'She leads the Deep. Nobody can step in front of what comes from below.',tx:[['Passive','Guardians cannot block your Deep allies.'],['Awakened','Your Deep allies have +1 power.']]});
+def2('ch_casimir','dusk','champ','Casimir','the Heir',0,5,0,{seals:3,about:'He inherited three seals and no crown. Nobody wants to be the first to hit a prince. Late in the duel his small court comes back to him.',tx:[['Passive','Your leader has +2 power against the first attack on him each turn.'],['Awakened','At the start of your turn, the best ally in your trash that costs 2 or less returns to play.']]});
+def2('ch_ilse','storm','champ','Ilse','Who Brought the Ladders',0,7,0,{seals:3,about:'She has lost six raids and is not tired. The further behind she is, the harder her people climb.',tx:[['Passive','On your turn, your allies have +1 power while you have fewer seals than the rival.'],['Awakened','The first ally you play each turn has Dash.']]});
+def2('ch_runa','stone','champ','Runa','of the Old Stamp',0,3,0,{seals:6,about:'Every evening she puts her stamp on the smallest one. In a long duel nobody is small any more.',tx:[['Passive','At the end of your turn, your ally with the least power gets +1 power for good.'],['Awakened','It gets +2 instead.']]});
 def2('c_martin','cinder','ally','Cinda','Soot Swallow',1,2,0,{tribe:'wing',kw:['dash']});
 def2('c_mason','cinder','ally','Petro','Bridge Mason',2,3,1,{tribe:'folk',kw:['crest']});
 def2('c_ox','cinder','ally','Rusk','Cinder Bison',4,5,1,{tribe:'beast',kw:['dash','brave']});
@@ -1204,6 +1303,7 @@ r_yak:"The pass is closed in winter. Nobody has told Holm.",
 r_mammoth:"There were more of them once. He still walks on the left side of the road, to leave room.",
 r_arch:"Seven people held their breath. The stone went in like a word."
 });
+Object.assign(LINE,{"c_imp":"He sleeps in the oven. The baker knocks twice before she lights it.","c_tort":"She carried slag out of Ashmouth for ninety years. Then she made it into a shield.","c_ram":"He has rebuilt the gate of Ashmouth six times. He knocked it down five.","c_drake":"The valley has one bell for fire and one for Ryze. They ring them together.","c_colossus":"Built to heat the foundry. It went for a walk, and Ashmouth plants its beans where it rests.","c_ox":"The army pushed her back twice. She took it as a run-up.","c_monitor":"The city thinks that she guards the bridge. She was built to keep warm things warm.","c_martin":"She sings in the chimneys. When she stops, open a window.","g_mite":"He reports to Oma every evening. Most of the report is about slugs.","g_sprout":"Every child in Highbough has picked a rose from his head. Once.","g_stag":"Lost people follow her lanterns home. She has never asked anyone what they were looking for.","g_ent":"He stood still for one winter and owls moved in. He waited until spring to sneeze.","g_titan":"The forest did not grow around Yggra. It follows.","g_warden":"He walks the same round every day. The path is exactly as wide as he is.","g_moose":"When the river came for the village he carried the boat to the people, not the people to the boat.","t_heron":"She sells windows to people who live under water. Nobody has asked for the money back.","t_eel":"Every wreck in the bay has a tenant. It is always Morrow.","t_ray":"The sailors thought that the cloud was above them.","t_levi":"Saltlight sends her one ship a year, empty and freshly painted. She has never sunk another.","t_gull":"Every letter arrives. Most have been read, and one had jam on it.","t_octo":"The library sank with the old harbour. Sepia has got as far as the letter M.","t_shark":"Every scar is a boat that thought it had won.","t_turtle":"Made to hold one door against one storm. Nobody told it that the storm was over.","d_moth":"Carries the Regent’s orders with a candle in front. She reads them only by accident.","d_wisp":"She lights the late ones home through Candlemere. The very late ones too.","d_shade":"He keeps the key of the cemetery. It is for letting people in.","d_bat":"She lives on figs. Nobody who has met her in the dark believes it.","d_guard":"Wound up once, three hundred years ago. The key is in its own hands.","s_swift":"His people sleep while they fly. Tik has not had time.","s_ram":"There is a bridge down to the village. She has seen the bridge.","s_roc":"Sailors see his shadow, call it an eclipse, and row.","s_wyrm":"Zephra calls. Sometimes Voltara is in the mood.","s_crane":"He dances at the first frost. Armies have lost whole afternoons to it.","s_condor":"She has not moved her wings since Tuesday.","r_pebble":"He is as tall as a boot. He would die for you, and has come close.","r_golem":"Built to carry tiles. The first thing that it carried away was itself.","r_beetle":"Its maker asked for a wall that could walk. The wall is still a little proud.","r_ogre":"The shepherds leave him apples. He leaves the shepherds.","r_tor":"When a slope is about to fall, he goes and stands under it. The slope thinks again.","r_giant":"A traveller camped against this hill for a week. Then it turned over.","r_titan":"The map shows a mountain here. It is last year’s map.","r_yak":"The pass is closed in winter. Nobody has told Holm."});
 Object.assign(LEADTALE,{
 ch_nadira:{home:"Ashmouth, on whichever bridge is not finished",seals:"In a lunch box, with the bread",wants:"One bridge that is still there in spring",tale:["There are twelve bridges over the lava in Ashmouth, and Nadira has built every one of them, most of them more than once. A bridge there lasts about a year. People ask why she does not move the city. She asks them to hold the other end of the rope.","She found a piece of the Seal in the ashes of four bridges, one after another, and she put them in her lunch box because it was the only thing with a lid. This winter she took down the twelfth bridge herself, to see what had been wrong with it. The fifth piece was in the first stone she had ever laid.","She has worked out how high the twelfth wave will be. It is one number, written on a wall in chalk. If the wave meets the lava there will be no harbour and no city, only steam. So she is building a thirteenth bridge, very fast, and nobody can see where it goes."]},
 ch_ansel:{home:"The bee hill above Highbough",seals:"Under the queen of the oldest hive",wants:"To hand over the wax and be thanked by nobody",tale:["Ansel’s family gave the wax for the first Seal. They were not thanked, and they were a little proud of that. For three hundred years the bees made ordinary yellow wax, and the family sold candles.","In the week before the Fall the bees on one hill began to make it dark red again. Ansel saw it and told no one, because he hoped that he was wrong. He has had eleven years to think about that week. He has made a great deal of wax in them.","He has more of it than anybody ever had. When someone breaks a seal of his, he takes a warm piece out of his apron and closes the gap with his thumb. The bees put the fifth piece of the old Seal into a comb last month. He asked them where they had it from. He says that they went quiet."]},
@@ -1219,7 +1319,7 @@ def('ch_vael','cinder','champ','Vael','the Kilnheart',0,5,0,{tx:[['Passive','You
 def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','Floating aether: 1 unspent aether carries into your next turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
 def('ch_seren','tide','champ','Seren','Glasstide Oracle',0,5,0,{tx:[['Passive','On your turn, the first Rite you play costs 1 less.'],['Awakened','Draw 1 extra card at the start of your turn.']]});
 // Cinder Vanguard
-def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0,{kin:{t:'beast',max:2},tx:[['Pack','On your turn: +1 power for each other Beast you have, up to +2.']]});
+def('c_pup','cinder','ally','Pip','Ash Runner',1,2,0,{kin:{t:'beast',max:2},tx:[['Pack','On your turn: +1 power for each other Wild ally you have, up to +2.']]});
 def('c_imp','cinder','ally','Flick','Spark Imp',0,1,2,{kw:['ambush'],amb:{k:'burn',max:4},tx:[['On Ambush','If the attack is held, defeat the attacking ally if it has 4 or less power.']]});
 def('c_fox','cinder','ally','Kessa','Quickflame',2,4,0,{kw:['dash']});
 def('c_tort','cinder','ally','Brom','Slag Shield',2,4,0,{kw:['guard']});
@@ -1237,7 +1337,7 @@ def('g_sprout','grove','ally','Burr','Thorn Sprout',0,2,2,{kw:['ambush','guard']
 def('g_guard','grove','ally','Thorne','Bramble Guard',2,3,2,{kw:['guard'],kin:{t:'folk',max:2},tx:[['Kinship','On your turn: +1 power for each other Folk you have, up to +2.']]});
 def('g_seed','grove','ally','Mila','Seedkeeper',2,2,1,{kw:['grow'],onPlay:{k:'ramp',n:1},tx:[['On Play','Gain 1 spent aether.']]});
 def('g_boar','grove','ally','Dorn','Stonehide',3,5,2,{kw:['grow']});
-def('g_stag','grove','ally','Elowen','Lanternhorn',4,4,1,{lord:{t:'beast',n:1},tx:[['Herd','Your other Beasts have +1 power.']]});
+def('g_stag','grove','ally','Elowen','Lanternhorn',4,4,1,{lord:{t:'beast',n:1},tx:[['Herd','Your other Wild allies have +1 power.']]});
 def('g_ent','grove','ally','Bael','Rootwall',5,5,3,{kw:['grow','guard']});
 def('g_elder','grove','ally','Mossback','the Elder',6,8,1,{onPlay:{k:'draw',n:2},tx:[['On Play','Draw 2 cards.']]});
 def('g_titan','grove','ally','Yggra','Worldroot Titan',8,10,0,{kw:['guard'],onPlay:{k:'spend',n:2,max:99},tx:[['On Play','Tilt up to 2 rival allies.']]});
@@ -1304,7 +1404,7 @@ def('s_squall','storm','rite','Squall','',3,0,0,{main:{k:'spend',n:2,max:5},tx:[
 // Stone Hold
 def('ch_brokk','stone','champ','Brokk','the Mountain King',0,5,0,{tx:[['Passive','Your allies that cost 6 or more cost 1 less.'],['Awakened','Your leader has +1 power.']]});
 def('r_pebble','stone','ally','Nub','Pebble Sprite',0,1,1,{kw:['ambush','armor'],amb:{k:'shield'},tx:[['On Ambush','If the attack hits your leader, this ally falls instead. No seal breaks.']]});
-def('r_mole','stone','ally','Dig','Tunnel Mole',1,3,1,{onPlay:{k:'draw',n:0,kin:'beast',more:1},tx:[['On Play','If you have another Beast, draw 1 card.']]});
+def('r_mole','stone','ally','Dig','Tunnel Mole',1,3,1,{onPlay:{k:'draw',n:0,kin:'beast',more:1},tx:[['On Play','If you have another Wild ally, draw 1 card.']]});
 def('r_shield','stone','ally','Hilda','Shieldmaiden',2,3,1,{kw:['guard'],lord:{t:'folk',n:1,rival:1},tx:[['Shield Wall','Your other Folk have +1 power during the rival turn.']]});
 def('r_goat','stone','ally','Bram','Cliff Goat',2,3,0,{kw:['armor']});
 def('r_smith','stone','ally','Orla','Runesmith',3,5,1,{onPlay:{k:'draw',n:1,kin:'folk',more:1},tx:[['On Play','Draw 1 card. If you have another Folk, draw 2 instead.']]});
@@ -1324,7 +1424,7 @@ def('c_phoenix','cinder','ally','Embra','Kiln Phoenix',6,6,0,{kw:['dash'],onDefe
 def('c_wildfire','cinder','rite','Wildfire','',3,0,0,{main:{k:'sweep',max:3},tx:[['Main','Defeat every ally with 3 or less power, yours too.']]});
 def('g_hedge','grove','ally','Thistle','Bramble Hedgehog',2,3,1,{thorn:true,tx:[['Thorns','When an attack on this ally is held, the attacking ally is defeated.']]});
 def('g_bear','grove','ally','Umber','Mossback Bear',4,5,2,{onPlay:{k:'ripe',at:7,n:3},tx:[['On Play','With 7 or more aether, +3 power for good.']]});
-def('g_shepherd','grove','ally','Linden','Grove Shepherd',5,5,2,{onPlay:{k:'rally',n:1,until:'perm',t:'beast'},tx:[['On Play','Your Beasts get +1 power for good.']]});
+def('g_shepherd','grove','ally','Linden','Grove Shepherd',5,5,2,{onPlay:{k:'rally',n:1,until:'perm',t:'beast'},tx:[['On Play','Your Wild allies get +1 power for good.']]});
 def('g_seedfall','grove','rite','Seedfall','',3,0,0,{main:{k:'plant',max:4},tx:[['Main','The first ally in your deck that costs 4 or less enters play, without its On Play.']]});
 def('t_jelly','tide','ally','Nima','Moon Jelly',2,4,1,{onPlay:{k:'selfb'},tx:[['On Play','You may return another of your allies to your hand. If you do, draw 1 card.']]});
 def('t_octo','tide','ally','Sepia','Ink Scholar',3,4,1,{onRite:{k:'draw',n:1},tx:[['Ink','The first Rite you play each turn: draw 1 card.']]});
@@ -1365,8 +1465,10 @@ const DECKS={
 };
 const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a leader.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you make in a turn, its own included (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.'],crest:['Crest','Arrives with +2 power for good if you already played a card this turn.'],brave:['Unbowed','+2 power while you have fewer seals than the rival.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
-const TRIBE={folk:'Folk',beast:'Beast',wing:'Wing',deep:'Deep'};
+const TRIBE={folk:'Folk',beast:'Wild',wing:'Wing',deep:'Deep',made:'Clockwork'};
 {const m={c_brand:'folk',c_dancer:'folk',c_rat:'folk',c_sprite:'folk',c_thrower:'folk',d_banshee:'folk',d_digger:'folk',d_fencer:'folk',d_ferry:'folk',d_guard:'folk',d_mourner:'folk',d_reaper:'folk',d_thief:'folk',d_weaver:'folk',g_archer:'folk',g_guard:'folk',g_seed:'folk',g_shepherd:'folk',r_miner:'folk',r_shield:'folk',r_smith:'folk',s_chanter:'folk',s_djinn:'folk',s_hawk:'folk',s_juno:'folk',s_kite:'folk',t_minnow:'folk',t_newt:'folk',t_seer:'folk',t_siren:'folk',c_bellows:'beast',c_colossus:'beast',c_fox:'beast',c_imp:'beast',c_pup:'beast',c_ram:'beast',c_tort:'beast',d_adder:'beast',g_bear:'beast',g_boar:'beast',g_ent:'beast',g_hedge:'beast',g_mite:'beast',g_sprout:'beast',g_stag:'beast',g_titan:'beast',g_warden:'beast',g_elder:'beast',r_bear:'beast',r_beetle:'beast',r_giant:'beast',r_goat:'beast',r_golem:'beast',r_mole:'beast',r_ogre:'beast',r_pebble:'beast',r_tor:'beast',r_titan:'beast',r_wurm:'beast',s_ram:'beast',c_drake:'wing',c_phoenix:'wing',d_bat:'wing',d_moth:'wing',d_shade:'wing',d_wisp:'wing',s_crane:'wing',s_flock:'wing',s_griffin:'wing',s_owl:'wing',s_roc:'wing',s_swift:'wing',s_wren:'wing',s_wyrm:'wing',t_gull:'wing',t_heron:'wing',t_crab:'deep',t_eel:'deep',t_fry:'deep',t_jelly:'deep',t_levi:'deep',t_octo:'deep',t_ray:'deep',t_turtle:'deep'};for(const c in m)if(CARDS[c])CARDS[c].tribe=m[c];}
+/* The new races: names, small texts and the Clockwork kind come from tools/ink_races.py. */
+{const n={"c_imp":"Oven Spark","c_ox":"Ash Drover","c_monitor":"Furnace Stoker","c_martin":"Chimney Sweep","g_sprout":"Hedge Grump","g_moose":"Flood Porter","t_shark":"Scarred Diver","s_ram":"Cloud Shepherd","s_condor":"Gale Lookout","s_crane":"Gale Dancer","r_yak":"Pass Porter","r_pebble":"Pebbling","r_beetle":"Shieldback","r_golem":"Clay Porter"},m=["c_colossus","c_monitor","r_golem","r_beetle","t_turtle","d_guard"];for(const c in n)if(CARDS[c])CARDS[c].sub=n[c];for(const c of m)if(CARDS[c])CARDS[c].tribe='made';}
 const kinOf=(p,t,u)=>p.field.filter(x=>x!==u&&card(x).tribe===t).length;
 const sealsOf=p=>CARDS[p.champ.cid].seals||SEALS;
 const atkBonus=(p,u)=>(led(p,'ch_vael')&&!u.isChamp&&!p.flags.first?2:0)+(led(p,'ch_kestra')&&(p.flags.atk||0)===1?2:0);
@@ -1464,9 +1566,14 @@ function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
 const coverMax=(p,t)=>p.field.reduce((n,u)=>n+(u!==t&&!u.spent?card(u).cover||0:0),0);
 const canCover=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&card(u).cover>0;
+/* what an ally gets when an effect or an ambush puts it into play */
+function arrive(p,u){
+  if(led(p,'ch_nadira')&&awake(p))u.buffs.push({n:1,until:'perm'});
+  if(card(u).kw.includes('crest')&&G.turn===p.id&&p.flags.played)u.buffs.push({n:2,until:'perm'});
+}
 function ambush(p,i){
   const cid=p.hand[i],c=CARDS[cid];
-  p.hand.splice(i,1);const u=mkUnit(cid);p.field.push(u);
+  p.hand.splice(i,1);const u=mkUnit(cid);arrive(p,u);p.field.push(u);scored(p,'ally');
   log(`Ambush: ${S(p,'play')} ${c.name}.`);sfx.card();
   if(c.onPlay&&effUsable(p,c.onPlay))resolve(p,c.onPlay);
   if(c.amb&&G.battle){
@@ -1494,6 +1601,7 @@ function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=ownImb
 
 /* an ally is defeated: Last Breath effects and the Umbral Court's passive happen here */
 async function defeated(p,u){
+  if(G.turn!==p.id)scored(opp(p),'ko');
   const c=card(u),e=c.onDefeat;
   leaveField(p,u);log(`${c.name} is defeated.`);if(!FAST){KO.add(u.uid);sfx.ko();}
   if(e&&e.k==='rebirth'){p.hand.push(u.cid);log(`Last Breath: ${c.name} returns to ${poss(p)} hand.`);}
@@ -1530,6 +1638,7 @@ function effUsable(p,e,me){
   if(e.k==='trade')return p.field.length>0&&effCands(p,e).length>0;
   if(e.k==='wash')return G.players.some(q=>q.field.some(u=>card(u).cost<=e.max));
   if(e.k==='dig')return p.deck.length>e.n;
+  if(e.k==='drawIfHand')return p.deck.length>0&&p.hand.length<=e.max;
   if(e.k==='both')return e.l.some(x=>effUsable(p,x,me));
   if(e.k==='stamp')return p.field.some(u=>u!==me);
   if(e.k==='rouse')return p.champ.spent;
@@ -1562,8 +1671,8 @@ async function resolve(p,e,ctx={}){
     case 'rally':{const l=p.field.filter(u=>u!==ctx.u&&(!e.t||card(u).tribe===e.t));for(const u of l){u.buffs.push({n:e.n,until:e.until});floatAt(u.uid,'+'+e.n,'good');}if(l.length)log(`${S(p,'rally')}: ${l.length} ${l.length>1?'allies get':'ally gets'} +${e.n} power.`.replace('rallys','rallies'));break;}
     case 'ripe':{if(ctx.u&&aeTotal(p)>=e.at){ctx.u.buffs.push({n:e.n,until:'perm'});floatAt(ctx.u.uid,'+'+e.n,'good');log(`${card(ctx.u).name} gets +${e.n} power for good.`);}break;}
     case 'sweep':{const l=[o,p].flatMap(q=>q.field.filter(u=>pow(q,u)<=e.max).map(u=>({q,u})));for(const {q,u} of l)floatAt(u.uid,'Burned','bad');if(l.length)await sleep(450);for(const {q,u} of l)if(q.field.includes(u))await defeated(q,u);break;}
-    case 'plant':{const i=firstAlly(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.deck.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');p.field.push(u);log(`${CARDS[cid].name} grows out of ${poss(p)} deck.`);render();floatAt(u.uid,'Enters play','good');await sleep(400);break;}
-    case 'raise':{const i=bestFallen(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.discard.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');p.field.push(u);log(`${CARDS[cid].name} returns to play.`);render();floatAt(u.uid,'Returns','good');await sleep(400);break;}
+    case 'plant':{const i=firstAlly(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.deck.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');arrive(p,u);p.field.push(u);log(`${CARDS[cid].name} grows out of ${poss(p)} deck.`);render();floatAt(u.uid,'Enters play','good');await sleep(400);break;}
+    case 'raise':{const i=bestFallen(p,e.max);if(i<0||p.field.length>=MAXFIELD)break;const cid=p.discard.splice(i,1)[0],u=mkUnit(cid);u.sick=!CARDS[cid].kw.includes('dash');arrive(p,u);p.field.push(u);log(`${CARDS[cid].name} returns to play.`);render();floatAt(u.uid,'Returns','good');await sleep(400);break;}
     case 'mill':{const l=p.deck.splice(Math.max(0,p.deck.length-e.n));p.discard.push(...l);log(`${S(p,'put')} ${l.length} cards from the deck in the trash.`);await sleep(300);if(effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});break;}
     case 'selfb':{const t=await choose(p,effCands(p,e,ctx.u),'Return one of your allies to your hand','selfb',true);if(t){floatAt(t.uid,'Returned','brass');await sleep(300);leaveField(p,t);p.hand.push(t.cid);log(`${card(t).name} returns to ${poss(p)} hand.`);if(drawN(p,1))log(`${S(p,'draw')} 1 card.`);}break;}
     case 'sac':{const t=await choose(p,effCands(p,e,ctx.u),'Defeat one of your allies to draw 2 cards','sac',true);if(t){floatAt(t.uid,'Given up','bad');await sleep(300);await defeated(p,t);const k=drawN(p,e.n);if(k)log(`${S(p,'draw')} ${k} cards.`);}break;}
@@ -1808,7 +1917,7 @@ async function startNetDuel(cfg,me,tx,log){
   closeInsp();closeSheet();modalEl.hidden=true;
   RNG=seeded(cfg.seed);
   newGame(cfg.f[0],cfg.f[1],true,false,cfg.decks[0],cfg.decks[1]);
-  const N=NET={id:tx.id,me,names:cfg.names,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false,t0:cfg.t0==null?null:cfg.t0,clock:null,cur:null,auto:false,tick:setInterval(netTick,250)};
+  const N=NET={id:tx.id,me,names:cfg.names,cos:cfg.cos,log:(log||[]).slice(),pos:0,buf:{},tx,replay:!!(log&&log.length),dead:false,wake:null,away:false,t0:cfg.t0==null?null:cfg.t0,clock:null,cur:null,auto:false,tick:setInterval(netTick,250)};
   G.view=me;if(N.replay)FAST=true;
   if(cfg.bo===3)G.ser=mkSeries(cfg.f,cfg.decks,cfg.sides||[null,null]);
   await leaveTitle();if(N.dead)return;
@@ -1857,7 +1966,7 @@ async function playCard(p,idx,ctx={}){
     leaveField(p,out);p.discard.push(out.cid);log(`${S(p,'discard')} ${card(out).name} to make room.`);if(!FAST){KO.add(out.uid);sfx.card();render();await sleep(p.isAI?420:260);}
   }
   pay(p,costOf(p,cid));p.hand.splice(idx,1);
-  const nth=p.flags.played=(p.flags.played||0)+1;
+  const nth=p.flags.played=(p.flags.played||0)+1;scored(p,c.type);
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
     const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=4&&led(p,'ch_ashka')||c.cost<=3&&led(p,'ch_kestra')&&awake(p));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id&&c.cost<=5){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;const lad=led(p,'ch_ilse')&&awake(p)&&!p.flags.ladder;if(lad){p.flags.ladder=true;u.sick=false;}const cr=hasKw(u,'crest')&&nth>1;if(cr)u.buffs.push({n:2,until:'perm'});if(led(p,'ch_nadira')&&awake(p))u.buffs.push({n:1,until:'perm'});p.field.push(u);
@@ -1900,7 +2009,7 @@ async function settle(ap,dp,B,d){
   for(const u of covers){u.spent=true;B.bonusDef+=card(u).cover;log(`${card(u).name} covers: +${card(u).cover}.`);}
   for(const i of d.cards.slice().sort((a,b)=>b-a)){
     const dc=CARDS[dp.hand[i]];
-    pay(dp,dc.cost);B.bonusDef+=dc.counter.n;log(`${S(dp,'play')} ${dc.name}: +${dc.counter.n}.`);
+    pay(dp,dc.cost);scored(dp,'rite');B.bonusDef+=dc.counter.n;log(`${S(dp,'play')} ${dc.name}: +${dc.counter.n}.`);
     dp.discard.push(dp.hand[i]);dp.hand.splice(i,1);wave(dp);
   }
   if(G.over){G.battle=null;render();return;}
@@ -1934,6 +2043,7 @@ async function settle(ap,dp,B,d){
   G.battle=null;render();await sleep(500);
 }
 async function breakSeal(dp){
+  scored(opp(dp),'brk');
   const cid=dp.seals.pop(),c=CARDS[cid];sfx.brk();buzz([16,30,30]);
   log(`${nm(dp)==='You'?'One of your seals breaks':'One of '+nm(dp)+'’s seals breaks'}.`);
   if(aeTotal(dp)<MAXAE){dp.ae.spent++;log(`It turns into 1 aether for ${nm(dp)==='You'?'you':nm(dp)}.`);}
@@ -1976,6 +2086,7 @@ function playList(p){
     if(cost>p.ae.ready-reserve&&c.cost<5)return;
     let s=0;
     if(c.type==='ally'){
+      if(c.onPlay&&c.onPlay.k==='dig'&&p.deck.length<=c.onPlay.n+2)return;
       const full=p.field.length>=MAXFIELD,wc=full?card(weakest(p)).cost:0;
       if(full&&c.cost<wc+w.swap)return;
       s=(c.cost-wc)*w.ally+w.allyB;if(c.onPlay&&effUsable(p,c.onPlay))s+=w.onPlay;if(c.slow)s-=w.slow;if(c.kw.includes('dash')&&G.n>1)s+=w.dash;
@@ -2381,7 +2492,7 @@ function onAct(act_,el){
     case 'tvib':SND.vib=SND.vib===false;storeSnd();buzz(20);openSound();break;
     case 'tsfx':SND.sfx=!SND.sfx;storeSnd();openSound();if(!titleEl.hidden)renderTitle();break;
     case 'guideon':GUIDE.level='new';GUIDE.seen={};storeGuide();openSound();toast('The tips come back in your next duel');break;
-    case 'closesheet':closeSheet();break;
+    case 'closesheet':if(NAV.length>1)goBack();else closeSheet();break;
     case 'ioshide':iosEl.hidden=true;iosEl.innerHTML='';try{localStorage.setItem('sealfall.ioshint.v1','1');}catch(e){}break;
     case 'online':openOnline();break;
     case 'homeonline':T.mode='online';openOnline();break;
@@ -2399,27 +2510,36 @@ function onAct(act_,el){
     case 'oout':onSend({t:'logout'});onSignedOut('');break;
     case 'odel':{const i=sheetEl.querySelector('[data-in="odelpass"]');ON.err='';if(!i||!i.value)ON.err='Type your password to confirm.';else if(!onSend({t:'delete',pass:i.value}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;}
     case 'ohere':ON.held=false;onConnect();onRefresh();break;
-    case 'iyes':if(ON.invite){if(onEarly()){toast(ON.err);break;}onSend({t:'reply',id:ON.invite.id,yes:true,...onPlay()});ON.invite=null;onInviteDraw();}break;
+    case 'iyes':if(ON.invite){if(onEarly(ON.invite.bo)){toast(ON.err);break;}onSend({t:'reply',id:ON.invite.id,yes:true,...onPlay(ON.invite.bo)});ON.invite=null;onInviteDraw();}break;
     case 'ino':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false});ON.invite=null;onInviteDraw();}break;
     case 'quit':closeSheet();if(G&&G.over)break;if(NET){netLeave();break;}if(G&&!G.over&&UI.mode==='idle'&&!UI.busy)storeSave();else clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
     case 'none':break;
     case 'soon':toast(`The ${FACTIONS[el.dataset.v].name} joins you at level ${UNLOCK[el.dataset.v]}`);break;
-    case 'pick':T.sel=el.dataset.v;storeDecks();renderTitle();break;
+    case 'pick':T.sel=el.dataset.v;storeDecks();onChange();renderTitle();break;
     case 'back':goBack();break;
     case 'who':openWho();break;
     case 'cact':openCamp(+el.dataset.v);break;
-    case 'cstage':{const i=+el.dataset.v,st=stageInfo(i),h=headOf(st.key);if(i<CAMP.n)toast(`${CARDS[h].name} is beaten`);else if(i>CAMP.n)toast('Beat the rivals before this one first');else openInsp('g:'+h);break;}
-    case 'campgo':{if(CAMP.n>=CAMPN)break;const st=stageInfo(CAMP.n);if(crewOpen(st.f)&&crewOpen(T.sel))startCamp();break;}
+    case 'cstage':{const i=+el.dataset.v,st=stageInfo(i),h=headOf(st.key),at=campAt(CV===3);if(i<at)toast(`${CARDS[h].name} is beaten`);else if(i>at)toast('Beat the rivals before this one first');else openInsp('g:'+h);break;}
+    case 'campgo':{const w=CV===3;if(w?CAMP.w>=18:CAMP.n>=CAMPN)break;const st=stageInfo(campAt(w));if(crewOpen(st.f)&&crewOpen(T.sel))startCamp();break;}
     case 'cclan':CF=el.dataset.v;openCollection();{const b=sheetTop().querySelector('.pb'),k=b&&b.querySelector('.stick');if(b&&k&&b.scrollTop>k.offsetTop)b.scrollTop=k.offsetTop;}break;
     case 'rlv':PREF.lv=rivalLv()%5+1;storeDecks();renderTitle();break;
-    case 'head':PREF.head={...PREF.head,[T.sel]:+el.dataset.v};storeDecks();renderTitle();break;
+    case 'head':PREF.head={...PREF.head,[T.sel]:+el.dataset.v};storeDecks();onChange();renderTitle();break;
     case 'start':titleNext();break;
     case 'camp':openCamp();break;
+    case 'wave':if(COLL.hi)openCamp(3);else openWave();break;
+    case 'wavego':openCamp(3);break;
+    case 'shop':openShop();break;
+    case 'missions':openMissions();break;
+    case 'mtake':takeMission(el.dataset.v);break;
+    case 'ltake':takeLong(el.dataset.v);break;
+    case 'item':openItem(el.dataset.v);break;
+    case 'buy':buyItem(el.dataset.v);break;
+    case 'wear':wearItem(el.dataset.v);break;
     case 'setup':T.step=0;T.picks=[];openSetup();break;
     case 'home':T.step=0;T.picks=[];closeSheet();break;
     case 'continue':resumeSaved();break;
-    case 'usedeck':PREF[selKey()]=el.dataset.v||null;storeDecks();renderTitle();break;
+    case 'usedeck':PREF[selKey()]=el.dataset.v||null;storeDecks();onChange();renderTitle();break;
     case 'decks':ED.del=null;if(ED.deck&&!onPage('edit')&&edState(ED.deck)!==ED.was){renderEditor();break;}if(ED.deck&&onPage('edit')&&edState(ED.deck)!==ED.was&&performance.now()-(ED.ask||-9e9)>4000){ED.ask=performance.now();toast('Your changes are not saved. Press again to leave them.');break;}openDecks();break;
     case 'newdeck':newDeck(el.dataset.v);break;
     case 'editdeck':editDeck(el.dataset.v);break;
@@ -2557,7 +2677,7 @@ function unitHTML(p,u,i){
   if(u.isChamp)return `<div ${at}><div class="in"><img class="a" src="${ldPic(u.cid)}" alt="" draggable="false"><img class="w" src="${ldPic(u.cid,1)}" alt="" draggable="false"><b class="pn${n>c.power?' up':n<c.power?' down':''}">${n}</b></div>${x}</div>`;
   return `<div ${at} style="--i:${i||0}">${cardHTML(u.cid,{fld:true,power:n,extra:LAY})}${x}</div>`;
 }
-function fieldRow(p,s){return `<div class="field ${s}" style="--n:${Math.max(1,p.field.length)}">${p.field.map((u,i)=>unitHTML(p,u,i)).join('')}</div>`;}
+function fieldRow(p,s){return `<div class="field ${s}${looks(p,'back','bk-')||' bk-0'}" style="--n:${Math.max(1,p.field.length)}">${p.field.map((u,i)=>unitHTML(p,u,i)).join('')}</div>`;}
 /* the ribbon: linen from seal to seal, torn after the last whole one, broken wax where the others were */
 function ribHTML(p,s){
   const k=p.seals.length,n=Math.max(sealsOf(p),k);let h='',dz=0;
@@ -2568,7 +2688,7 @@ function ribHTML(p,s){
   for(let i=0;i<n;i++)h+=i<k?`<div class="se" data-k="s${p.id}:${i}" style="--i:${i}"></div>`:`<i class="wx2" data-key="x${i}" style="--i:${i}"></i>`;
   for(let i=k-1;i>=0&&i>=k-dz;i--)h+=`<i class="crk" data-key="c${i}" style="--i:${i}"></i>`;
   if(!k&&G.n>0)h+='<span class="none" data-key="none">The next hit wins</span>';
-  return `<div class="rb ${s} f-${p.faction}${dz?' dz':''}${k===n?' w':''}" data-a="seals${p.id}" style="--n:${n}" aria-label="${k} seals">${h}</div>`;
+  return `<div class="rb ${s} f-${p.faction}${looks(p,'wax','wx-')}${dz?' dz':''}${k===n?' w':''}" data-a="seals${p.id}" style="--n:${n}" aria-label="${k} seals">${h}</div>`;
 }
 function resHTML(p){
   const own=p.ae.ready-fl(p),all=aeTotal(p),imb=all-own-p.ae.spent,nt=p.discard.length;let ps='';
@@ -2576,9 +2696,9 @@ function resHTML(p){
   return `<div class="res"><div class="ae" data-a="pips${p.id}" aria-label="Aether ${own} of ${all}"><b>${own}</b><div class="ps">${ps}</div>${fl(p)?'<em class="flo">+1</em>':''}</div><div class="pls"><div class="pl dk" data-a="deck${p.id}" aria-label="Deck, ${p.deck.length} cards"><i class="${p.deck.length?'':'e'}"></i>${p.deck.length>12?'<i></i>':''}<b>${p.deck.length}</b></div><button class="pl tr" data-act="trash" data-v="${p.id}" data-a="trash${p.id}" aria-label="Trash, ${nt} card${nt===1?'':'s'}">${nt?cardHTML(p.discard[nt-1],{fld:true}):'<i class="e"></i>'}<b>${nt}</b></button></div></div>`;
 }
 function champRow(p,s){
-  if(s==='m')return `<div class="mz f-${p.faction}">${resHTML(p)}${unitHTML(p,p.champ)}</div>`;
+  if(s==='m')return `<div class="mz f-${p.faction}${looks(p,'back','bk-')||' bk-0'}">${resHTML(p)}${unitHTML(p,p.champ)}</div>`;
   const n=p.hand.length,ser=serPill(G.view);
-  return `<div class="rz f-${p.faction}"><div class="oh" data-a="hand${p.id}" aria-label="${n} cards in the rival hand"><div class="fan" style="--n:${n}">${Array.from({length:Math.min(n,8)},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="hn2" style="--n:${Math.min(n,8)}"><b>${p.isAI&&p.lv?LEVELS[p.lv].name:nm(p)}</b><span>${n} card${n===1?'':'s'}</span>${ser}</div></div>${unitHTML(p,p.champ)}${resHTML(p)}<button class="mnu" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
+  return `<div class="rz f-${p.faction}${looks(p,'back','bk-')||' bk-0'}"><div class="oh" data-a="hand${p.id}" aria-label="${n} cards in the rival hand"><div class="fan" style="--n:${n}">${Array.from({length:Math.min(n,8)},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="hn2" style="--n:${Math.min(n,8)}"><b>${p.isAI&&p.lv?LEVELS[p.lv].name:nm(p)}</b><span>${n} card${n===1?'':'s'}</span>${ser}</div></div>${unitHTML(p,p.champ)}${resHTML(p)}<button class="mnu" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>`;
 }
 function midHTML(me){
   const last=G.log[G.log.length-1]||'',cur=G.players[G.turn],op=opp(me),C=NET&&NET.clock&&NET.clock.due!=null?' <span class="clk"></span>':'';
@@ -2589,7 +2709,7 @@ function midHTML(me){
   if(UI.mode==='defend'){
     const c=defCalc(),safe=c.base+c.bonus>c.A,B=UI.def.B,ap=G.players[B.ap],any=UI.def.guard||UI.def.picks.length||UI.def.covers.length,cl=hasKw(B.att,'cleave')&&c.dp.seals.length>1;
     const end=safe?'<span class="ok">You hold it</span>':`<span class="no">${!c.t.isChamp?`${card(c.t).name} falls`:c.dp.seals.length?cl?'It breaks 2 seals':'It breaks a seal':'It ends the duel'}</span>`;
-    return `<div class="mid def" data-a="mid"><div class="mx"><div class="m1">${card(B.att).name} attacks ${card(c.t).name}${C}</div><div class="vs"><b class="f-${ap.faction}">${c.A}</b>against<b class="f-${c.dp.faction}">${c.base+c.bonus}</b></div><div class="m2">${end}${hasKw(B.att,'stalk')?'. No blocking.':''}</div></div><button class="btn" data-act="confirm">${any?'Defend':'Take it'}</button></div>`;
+    return `<div class="mid def" data-a="mid"><div class="mx"><div class="m1">${card(B.att).name} attacks ${card(c.t).name}${C}</div><div class="vs"><b class="f-${ap.faction}">${c.A}</b>against<b class="f-${c.dp.faction}">${c.base+c.bonus}</b></div><div class="m2">${end}${slips(B)?'. No blocking.':''}</div></div><button class="btn" data-act="confirm">${any?'Defend':'Take it'}</button></div>`;
   }
   if(G.battle&&UI.mode!=='defend'){
     const B=G.battle,ap=G.players[B.ap],dp=opp(ap),t=B.target;
@@ -2618,7 +2738,7 @@ function handHTML(me){
 }
 function tableHTML(){
   const me=G.players[G.view],op=G.players[1-G.view],mine=G.turn===me.id,focus=UI.mode==='target'||UI.mode==='defend'||!!G.battle;
-  return `<div class="tb ${mine?'mine':'theirs'}${focus?' focus':''} ${UI.mode}"><div class="gd"><i class="gp"></i><i class="lt f-${op.faction}"></i><i class="lb f-${me.faction}"></i><i class="st"></i><i class="sb"></i></div>${champRow(op,'r')}${ribHTML(op,'r')}${fieldRow(op,'r')}${midHTML(me)}${fieldRow(me,'m')}${ribHTML(me,'m')}${champRow(me,'m')}${handHTML(me)}</div>`;
+  return `<div class="tb ${mine?'mine':'theirs'}${focus?' focus':''} ${UI.mode}"><div class="gd"><i class="gp"></i><i class="lt f-${op.faction}${looks(op,'table','tb-')}"></i><i class="lb f-${me.faction}${looks(me,'table','tb-')}"></i><i class="st"></i><i class="sb"></i></div>${champRow(op,'r')}${ribHTML(op,'r')}${fieldRow(op,'r')}${midHTML(me)}${fieldRow(me,'m')}${ribHTML(me,'m')}${champRow(me,'m')}${handHTML(me)}</div>`;
 }
 function render(){
   if(FAST||!G)return;
@@ -2881,7 +3001,7 @@ function openRules(){
   b+=rule('Defending',fig(`${cardHTML('t_eel')}<i class="to"></i>${cardHTML(me)}<b class="pl1">+${CARDS.c_ram.cover||2}</b>${cardHTML('c_ram',{cls:'tilt'})}`,'def'),['When you are attacked, tilt your upright allies to add their <b>cover</b>. A Guardian can take the hit instead. Counter rites can be played from your hand with aether that you kept, and Ambush allies arrive for free.']);
   b+=rule('Broken seals',fig(`<i class="wx off f-${cl}"></i><i class="to"></i><i class="bk1"></i><b class="pl1">+1</b><i class="dr"></i>`,'brk'),['A broken seal goes to its owner’s hand and gives 1 aether. The player who is losing gets more to play with.','At 2 seals or fewer, a leader <b>awakens</b>: its second ability switches on.']);
   b+=`<section class="rule"><h3>The signs on cards</h3><p>Touch a word on an open card to read what it does.</p><div class="kws"><div><span class="k">${icon('cover')}</span><p><b>Cover.</b> Power it adds when it tilts to help a defender.</p></div>${Object.keys(KW).map(kw).join('')}</div></section>`;
-  b+=`<section class="rule">${more('More about aether',['Before you attack, you can <b>infuse</b> a card: 1 aether gives it +1 power until your turn ends. Open the card and press Infuse.','Aether you did not spend stays ready in the rival’s turn, to pay for Counter rites. It does not add up: your next turn starts fresh. Only Oma carries 1 over.'])}${more('Other ways to win',['Three leaders can also win without breaking seals. Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The count is on their card.'])}${more('Tribes and Last Breath',['Every ally is Folk, Beast, Wing or Deep. Some allies get stronger with others of their tribe.','<b>Last Breath</b> happens when the ally is defeated.'])}${more('A full field',['You can still play an ally: choose one of yours to leave first. It goes to your trash and its effects do not happen.'])}${more('Best of 3',[`Win two games to win the match. Between games you can swap cards with your side deck, up to ${SIDESIZE} cards, one for one. Whoever lost goes first in the next game.`])}${more('Campaign, levels and boosters',['The campaign has three acts of eighteen rivals. Every win gives boosters and cards.','Duels give experience. Each level gives a booster of 5 cards. The Storm Aerie joins you at level 3 and the Stone Hold at level 5.'])}${more('Your own decks',[`A deck has ${DECKSIZE} cards of its leader’s clans, ${MAXCOPY} copies of a card at most. The third leader of each clan leads two clans at once.`])}</section>`;
+  b+=`<section class="rule">${more('More about aether',['Before you attack, you can <b>infuse</b> a card: 1 aether gives it +1 power until your turn ends. Open the card and press Infuse.','Aether you did not spend stays ready in the rival’s turn, to pay for Counter rites. It does not add up: your next turn starts fresh. Only Oma carries 1 over.'])}${more('Other ways to win',['Three leaders can also win without breaking seals. Nereo counts waves, Lazar counts fallen guests, Marga counts held attacks. The count is on their card.'])}${more('Tribes and Last Breath',['Every ally is Folk, Wild, Wing, Deep or Clockwork. Some allies get stronger with others of their tribe.','<b>Last Breath</b> happens when the ally is defeated.'])}${more('A full field',['You can still play an ally: choose one of yours to leave first. It goes to your trash and its effects do not happen.'])}${more('Best of 3',[`Win two games to win the match. Between games you can swap cards with your side deck, up to ${SIDESIZE} cards, one for one. Whoever lost goes first in the next game.`])}${more('Campaign, levels and boosters',['The campaign has three acts of eighteen rivals. Every win gives boosters and cards.','Duels give experience. Each level gives a booster of 5 cards. The Storm Aerie joins you at level 3 and the Stone Hold at level 5.'])}${more('Your own decks',[`A deck has ${DECKSIZE} cards of its leader’s clans, ${MAXCOPY} copies of a card at most. The third leader of each clan leads two clans at once.`])}</section>`;
   b+=`<div class="links"><button data-act="guideon">Show me the tips in my next duel</button></div>`;
   page('rules',pageHTML('rules','How to play',b));
 }
@@ -2905,12 +3025,13 @@ async function gameOver(){
   music.duck(true);if(won)music.sting('win',sfx.win);else music.sting('lose',sfx.lose);buzz(won?[20,50,20,50,60]:40);
   const gifts=[];let xp='';
   if(!two){const x=xpGain((won?60:30)*(G.ser?2:1));xp=x.html;if(x.up)gifts.push(`Level ${COLL.lvl}: one more booster.`);for(const f of x.crews)gifts.push(`The ${FACTIONS[f].name} joins you with its full deck.`);}
-  const wasCamp=G.camp!=null;
-  if(wasCamp&&G.winner===0&&G.camp===CAMP.n)gifts.push(campReward(G.camp));
+  const wasCamp=G.camp!=null,wasWave=wasCamp&&G.camp>=WAVE0;
+  if(!two)gifts.push(...duelCoins(NET?G.players[NET.me]:G.players[0],won));
+  if(wasCamp&&G.winner===0&&G.camp===campAt(wasWave))gifts.push(campReward(G.camp));
   const s=G.ser,i=two?G.winner:NET?NET.me:0;
   const m=await modal(endHTML({won,cid:w.champ.cid,head,why:G.reason,xp,gifts,score:s?`${s.w[i]} to ${s.w[1-i]}`:'',acts:`<button class="btn" data-m="${wasCamp?'camp':'again'}">${wasCamp?(won?'Next rival':'Try again'):'New duel'}</button>${COLL.packs?`<button class="btn ghost" data-m="pack">Open a booster<small>${COLL.packs}</small></button>`:''}<button class="btn ghost" data-m="home">Home</button>`}),'full');
   const two2=T.mode;if(NET)netClose();
-  G=null;showTitle();if(m==='pack')openPack();else if(m==='camp')openCamp();else if(m==='again'){if(two2==='online')openOnline();else openSetup();}
+  G=null;showTitle();if(m==='pack')openPack();else if(m==='camp')openCamp(wasWave?3:undefined);else if(m==='again'){if(two2==='online')openOnline();else openSetup();}
 }
 
 /* ===================== online: account, friends and challenges ===================== */
@@ -2922,10 +3043,12 @@ const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSO
 const onDeck=()=>{const d=chosenDeck(selKey());return d?deckList(d):null;};
 const onSide=()=>{const d=chosenDeck(selKey());return d?sideList(d):null;};
 const onBo=()=>PREF.bo===3&&ON.sv>=3?3:1;
-const onNew=()=>selKey().endsWith('4')||[...(onDeck()||[]),...(onSide()||[])].some(c=>CARDS[c].set===2);
+const onNew=(bo=onBo())=>selKey().endsWith('4')||[...(onDeck()||[]),...(bo===3&&onSide()||[])].some(c=>CARDS[c].set===2);
+/* another leader or deck was chosen: old messages about the last one go away */
+const onChange=()=>{ON.err='';if(ON.invite)onInviteDraw(true);};
 /* true, with a message, when this deck cannot be used online yet */
-const onEarly=()=>{if(!onNew()||ON.sv>=5)return false;ON.err='Cards of The Twelfth Wave cannot be played online yet. Choose another deck.';return true;};
-const onPlay=()=>({f:selKey(),deck:onDeck(),side:onSide(),bo:onBo(),...(onNew()?{set:2}:{})});
+const onEarly=bo=>{if(!onNew(bo)||ON.sv>=5)return false;ON.err='Cards of The Twelfth Wave cannot be played online yet. Choose another deck.';return true;};
+const onPlay=bo=>({f:selKey(),deck:onDeck(),side:onSide(),bo:onBo(),...(onNew(bo)?{set:2}:{}),cos:[COLL.eq.back||'',COLL.eq.wax||'',COLL.eq.table||'']});
 const onDeckOK=(f,l)=>{if(!isKey(f))return false;if(l==null)return true;if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ'||!okCard(f,c))return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;}return true;};
 function onSend(o){if(ON.ws&&ON.ws.readyState===1&&ON.up){ON.ws.send(JSON.stringify(o));return true;}return false;}
 function onConnect(){
@@ -2947,11 +3070,11 @@ function onSignedOut(why){
 const onTx=id=>({id,up:()=>ON.up,send:(seq,m)=>onSend({t:'move',id,seq,m}),signal:x=>{if(x.quit!=null)ON.done[id]='quit';onSend(x.quit!=null?{t:'quit',id}:{t:'void',id});},result:w=>{ON.done[id]=w;onSend({t:'result',id,winner:w});},hint:(seq,s,due)=>onSend({t:'at',id,seq,s,due}),sync:()=>onSend({t:'sync',id}),close(){}});
 function onMsg(m){
   switch(m.t){
-    case 'me':ON.up=true;ON.retry=0;ON.me=m;ON.name=m.name;ON.v2=Number.isFinite(m.now);if(ON.v2)ON.off=m.now-Date.now();onStore();
+    case 'me':ON.up=true;if(m.v)ON.sv=m.v|0;ON.retry=0;ON.me=m;ON.name=m.name;ON.v2=Number.isFinite(m.now);if(ON.v2)ON.off=m.now-Date.now();onStore();
       if(NET&&NET.id&&m.match!==NET.id&&!duelOver())netStop('This duel ended while you were away.');else if(NET)render();break;
     case 'friends':ON.friends=Array.isArray(m.list)?m.list:[];if(ON.wait&&!ON.friends.some(f=>f.name===ON.wait&&f.on))ON.wait=null;break;
     case 'note':toast(String(m.text||''));return;
-    case 'err':ON.err=String(m.text||'');ON.wait=null;ON.queue=false;break;
+    case 'err':ON.err=String(m.text||'');ON.wait=null;ON.queue=false;if(sheetEl.hidden||!onPage('online'))toast(ON.err);break;
     case 'queued':ON.queue=!!m.on;ON.err='';break;
     case 'pong':if(Number.isFinite(m.now))ON.off=m.now-Date.now();return;
     case 'ack':if(NET&&NET.id===m.id&&NET.log[m.seq]&&Number.isFinite(m.ts)){NET.log[m.seq].ts=m.ts;netClockRetry();}return;
@@ -3060,12 +3183,12 @@ function onRefresh(){
   const b=titleEl.querySelector('[data-act="homeonline"]');if(b&&!titleEl.hidden)b.classList.toggle('busy',!!(ON.queue||ON.wait));
 }
 const invEl=document.createElement('div');invEl.id='invite';invEl.hidden=true;app.appendChild(invEl);
-function onInviteDraw(){
+function onInviteDraw(quiet){
   const v=ON.invite;
   if(!v){invEl.hidden=true;invEl.innerHTML='';return;}
   const dk=chosenDeck(selKey());
   invEl.innerHTML=`<div class="invcard" role="alertdialog" aria-label="Challenge"><p class="invwho"><b>${esc(v.from)}</b> challenges you${v.bo===3?' to a best of 3':''}</p><p class="onnote">You play <b>${CARDS[headOf(selKey())].name}</b> with ${dk?esc(dk.name):'the starter deck'}.</p><div class="two"><button class="btn" data-act="iyes">Accept</button><button class="btn ghost" data-act="ino">Not now</button></div></div>`;
-  invEl.hidden=false;buzz([20,60,20]);
+  invEl.hidden=false;if(!quiet)buzz([20,60,20]);
 }
 addEventListener('input',e=>{if(ON.err&&e.target.dataset&&/^o(name|pass|add|delpass)$/.test(e.target.dataset.in||'')){ON.err='';const p=sheetEl.querySelector('.onerr');if(p)p.remove();}});
 addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset)return;const k=e.target.dataset.in;if(k==='opass')onSign('login');else if(k==='oadd')onAct('oadd',e.target);else if(k==='odelpass')onAct('odel',e.target);});
@@ -3239,12 +3362,12 @@ function dust(x,y,w){
     fly(spot('sp',x+k*w-s/2,y-s/2,`width:${s}px;height:${s}px;background-image:url(ui/blot_c.webp)`),[{translate:'0 0',scale:.6,opacity:.75,easing:'cubic-bezier(.1,.7,.4,1)'},{translate:`${vx}px ${vy}px`,scale:1.5,opacity:0}],{duration:420+Math.random()*160});}
 }
 /* a seal breaks: six pieces of wax fall, a drop of aether runs to its owner */
-function burst(x,y,f,to){
+function burst(x,y,f,to,wx){
   const u=Q(),A=app.getBoundingClientRect();
   splat(x-A.left,y-A.top,20*u,'r');
   for(let i=0;i<6;i++){
     const vx=(Math.random()-.5)*44*u+(i-2.5)*3*u,vy=-(12+Math.random()*20)*u,g=74*u,sp=(Math.random()<.5?-1:1)*(160+Math.random()*320),kf=[0,.2,.4,.6,.8,1].map(t=>({translate:`${vx*t}px ${vy*t+g*t*t/2}px`,rotate:sp*t+'deg',opacity:t>.8?0:1,offset:t}));
-    fly(spot('px',x-A.left,y-A.top,`background-image:url(ui/waxp_${f}.webp);background-position:${i*20}% 0`),kf,{duration:820+Math.random()*260,delay:40});
+    fly(spot('px',x-A.left,y-A.top,`background-image:url(ui/waxp_${f}${wx?'_'+wx:''}.webp);background-position:${i*20}% 0`),kf,{duration:820+Math.random()*260,delay:40});
   }
   if(to)fly(spot('sp',x-A.left-2.6*u,y-A.top-3*u,`width:${5.2*u}px;height:${6*u}px;background-image:url(ui/drop.webp)`),[{translate:'0 0',scale:.4,opacity:0},{translate:`0 ${-5*u}px`,scale:1.3,opacity:1,offset:.3,easing:EASE},{translate:`${to.x-x}px ${to.y-y}px`,scale:.8,opacity:1,offset:.94},{translate:`${to.x-x}px ${to.y-y}px`,scale:.5,opacity:0}],{duration:620,delay:160});
 }
@@ -3285,7 +3408,7 @@ function flow(prev){
   for(const [k,v] of gone){
     if(used.has(k))continue;
     const pid=k[1],u=Q();let snd='';
-    if(k[0]==='s'){SEALAT={x:v.x,y:v.y,w:0};burst(v.x,v.y,G.players[+pid].faction,anchor('pips'+pid));shake(6);snd='seal';}
+    if(k[0]==='s'){SEALAT={x:v.x,y:v.y,w:0};burst(v.x,v.y,G.players[+pid].faction,anchor('pips'+pid),lookOf(G.players[+pid]).wax);shake(6);snd='seal';}
     else{
       const g=v.el;for(const a of g.getAnimations())a.cancel();
       const at=L&&L.k===k?{x:L.x,y:L.y}:v;
@@ -3314,7 +3437,7 @@ function flow(prev){
   const o=board.querySelector('.oh .fan'),on=o?+o.style.getPropertyValue('--n'):0;
   if(o&&prev.oh>=0&&on>prev.oh){
     const pid=1-G.view,to=o.getBoundingClientRect(),fr=anchor('deck'+pid),u=Q();
-    if(fr)for(let i=0;i<Math.min(3,on-prev.oh);i++){const w=7.6*u,h=10.6*u;fly(spot('gh',fr.x-A.left-w/2,fr.y-A.top-h/2,`width:${w}px;height:${h}px;background:url(ui/back_s.webp) center/100% 100%`),[{translate:'0 0',rotate:'0deg',opacity:1,easing:EASE},{translate:`${to.right-w-fr.x}px ${to.top+h/2-fr.y}px`,rotate:'-20deg',opacity:1,offset:.9},{translate:`${to.right-w-fr.x}px ${to.top+h/2-fr.y}px`,rotate:'-20deg',opacity:0}],{duration:430,delay:i*90});}
+    if(fr)for(let i=0;i<Math.min(3,on-prev.oh);i++){const w=7.6*u,h=10.6*u;fly(spot('gh',fr.x-A.left-w/2,fr.y-A.top-h/2,`width:${w}px;height:${h}px;background:url(ui/back${lookOf(G.players[pid]).back?'_'+lookOf(G.players[pid]).back:''}_s.webp) center/100% 100%`),[{translate:'0 0',rotate:'0deg',opacity:1,easing:EASE},{translate:`${to.right-w-fr.x}px ${to.top+h/2-fr.y}px`,rotate:'-20deg',opacity:1,offset:.9},{translate:`${to.right-w-fr.x}px ${to.top+h/2-fr.y}px`,rotate:'-20deg',opacity:0}],{duration:430,delay:i*90});}
   }
   KO.clear();FROM=null;
 }
@@ -3360,7 +3483,7 @@ function banner(t,sub,ms){
   fx.appendChild(d);setTimeout(()=>d.remove(),ms+60);
   const g=GEN;return new Promise(r=>setTimeout(()=>{if(g===GEN)r();},ms*.82));
 }
-const tablePics=()=>{const w=document.documentElement.classList.contains('pcw'),l=w?'landw_':'land_',s=w?'shadew_':'shade_';return G?[`ui/${w?'gapw':'gap'}.jpg`,`ui/${s}top.webp`,`ui/${s}bot.webp`,...G.players.flatMap((p,i)=>[`ui/${l}${p.faction}_${i===G.view?'bot':'top'}.webp`,ldPic(p.champ.cid),`ui/wax_${p.faction}.webp`])]:[];};
+const tablePics=()=>{const w=document.documentElement.classList.contains('pcw'),l=w?'landw_':'land_',s=w?'shadew_':'shade_';return G?[`ui/${w?'gapw':'gap'}.jpg`,`ui/${s}top.webp`,`ui/${s}bot.webp`,...G.players.flatMap((p,i)=>[`ui/${l}${lookOf(p).table||p.faction}_${i===G.view?'bot':'top'}.webp`,ldPic(p.champ.cid),`ui/wax_${p.faction}${lookOf(p).wax?'_'+lookOf(p).wax:''}.webp`])]:[];};
 async function tableReady(){
   const l=G?G.players.flatMap(p=>[ldPic(p.champ.cid,1),`ui/waxp_${p.faction}.webp`,`ui/waxx_${p.faction}.webp`]):[];
   await Promise.race([Promise.all(tablePics().map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u;}))),new Promise(r=>setTimeout(r,1500))]);
@@ -3463,7 +3586,7 @@ const SIDES={
   stone2:[['r_quake',2],['r_giant',2],['r_miner',2],['r_crush',2],['r_mend',2],['r_wall',2]]
 };
 Object.assign(DECKS,{
-  cinder4:[['c_imp',3],['c_martin',4],['c_mason',4],['c_fox',2],['c_sprite',2],['c_tort',2],['c_brand',1],['c_ox',3],['c_monitor',3],['c_drake',1],['c_colossus',1],['c_shimmer',2],['c_collapse',2]],
+  cinder4:[['c_imp',3],['c_martin',4],['c_mason',3],['c_fox',2],['c_sprite',2],['c_tort',2],['c_brand',1],['c_ox',3],['c_monitor',3],['c_drake',1],['c_colossus',1],['c_shimmer',1],['c_volley',1],['c_collapse',3]],
   grove4:[['g_archer',3],['g_badger',4],['g_bark',2],['g_bear',1],['g_bee',3],['g_ent',1],['g_guard',2],['g_hedge',1],['g_hivewall',1],['g_moose',2],['g_seedfall',1],['g_spring',1],['g_sprout',4],['g_tangle',1],['g_titan',1],['g_warden',2]],
   tide4:[['t_crab',1],['t_diver',1],['t_fry',3],['t_insight',2],['t_octo',1],['t_otter',4],['t_ray',3],['t_rip',1],['t_seer',1],['t_shark',4],['t_swell',1],['t_turtle',4],['t_veil',4]],
   dusk4:[['d_cook',3],['d_crow',3],['d_digger',3],['d_ferry',1],['d_guard',1],['d_letter',2],['d_moth',3],['d_mourner',2],['d_rider',3],['d_shade',3],['d_shroud',4],['d_wisp',2]],
@@ -3583,7 +3706,7 @@ async function sidePhase(){
 function nextGame(){
   const g=G,s=g.ser,a=g.players;
   newGame(keyOf(a[0]),keyOf(a[1]),g.pvp,a[0].isAI,s.decks[0],s.decks[1]);
-  G.players[1].isAI=a[1].isAI;G.players[1].lv=a[1].lv;G.ser=s;G.first=1-g.winner;G.view=g.view;
+  G.players[1].isAI=a[1].isAI;G.players[1].lv=a[1].lv;G.ser=s;G.first=1-g.winner;G.view=g.view;G.players.forEach((p,i)=>{p.tl=a[i].tl;});
   UI.mode='wait';UI.busy=false;UI.def=null;if(!FAST){board.classList.add('intro');setTimeout(()=>board.classList.remove('intro'),1000);}render();
 }
 async function playOut(from){
@@ -3633,21 +3756,25 @@ const keyOpen=k=>clansOf(k).every(crewOpen);
 const hsel=f=>{const h=(PREF.head&&PREF.head[f])|0;return h===2&&!keyOpen(f+'3')?0:h;},keyFor=f=>f+SUF[hsel(f)];
 function grantDeck(f){for(const [c,n] of STARTSET(f))COLL.own[c]=Math.max(COLL.own[c]||0,n);}
 function fillSide(d){d.side={};for(const [c,n] of SIDES[keyD(d)]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
-const CAMPN=72,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
-let CAMP={n:0};
-try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(CAMPN,c.n|0)};}catch(e){}
+const WAVE0=54,CAMPN=54,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
+let CAMP={n:0,w:0};
+const campAt=w=>w?WAVE0+CAMP.w:CAMP.n;
+try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(CAMPN,c.n|0),w:Math.max(0,Math.min(18,c.w|0))};}catch(e){}
+/* The Twelfth Wave: each land has one rule of its own at the table, and its leader gives something that is not for sale */
+const TWIST={cinder:'Both players begin with 2 aether.',grove:`The rival begins with ${CARDS.g_bee.name} in play.`,tide:`The rival begins with ${CARDS.t_otter.name} in play.`,dusk:'Both players begin with 3 cards in the trash.',storm:'The rival begins with one more card.',stone:`Both players begin with ${CARDS.r_marmot.name} in play.`};
+const WAVEGIFT={grove:'x_sea',dusk:'t_sea',stone:'b_wave'};
 const ACTS=[{name:'The Six Clans',tx:'Each clan sends three rivals.'},{name:'The Second Seat',tx:'The other leaders step forward, with sharper decks.'},{name:'The Last Table',tx:'The best players of every clan, with their best decks.'},{name:'The Twelfth Wave',tx:'Six more chairs, and the sea at the door.'}];
 function stageInfo(i){
   const act=i/18|0,k=(i%18)/3|0,f=CHAPTERS[k],t=i%3,cards={};
-  const lv=act===0?[[1,1,2],[1,2,2],[2,2,3]][k>>1][t]:act===1?(k<3?[3,3,4]:[3,4,4])[t]:(k<3?[4,4,5]:[4,5,5])[t];
+  const lv=act===0?[[1,1,2],[1,2,2],[2,2,3]][k>>1][t]:act===1?(k<3?[3,3,4]:[3,4,4])[t]:act===3?[[2,3,3],[3,3,4],[4,4,5]][k>>1][t]:(k<3?[4,4,5]:[4,5,5])[t];
   const tier=act===0?(k>3&&t===2?'sharp':'starter'):act===1?(t===2?'master':'sharp'):'master';
-  const key=f+(act===3?t===2?'4':t===1?'2':'':(act===1?t!==1:t===1)||act===2&&t===2&&k%2?'2':''),seals=act===0?[4,5,6][t]:act===1?[5,5,6][t]:[5,6,6][t];
+  const key=f+(act===3?t===2?'4':t===1?'2':'':(act===1?t!==1:t===1)||act===2&&t===2&&k%2?'2':''),seals=act===0?[4,5,6][t]:act===1?[5,5,6][t]:act===3?t<2?5:CARDS[headOf(key)].seals||SEALS:[5,6,6][t];
   const al=POOL(f).filter(x=>x.type==='ally'&&x.set!==2);
   if(act===0){if(t===2)for(const c of al.slice(-2))cards[c.id]=1;else cards[al.filter(x=>x.cost>=3+t)[0].id]=1;}
   else if(act===3){const l=POOL(f).filter(x=>x.set===2).sort((a,b)=>rarScore(a)-rarScore(b));cards[l[t+1].id]=1;if(t===2)cards[l[l.length-1].id]=1;}
   else{const best=POOL(f).filter(x=>x.set!==2).sort((a,b)=>rarScore(b)-rarScore(a)),a=best[(t+(act-1)*3)%best.length];cards[a.id]=1;if(t===2)cards[best[(6+act)%best.length].id]=1;}
   const n=Object.values(cards).reduce((a,b)=>a+b,0),alt=t===2&&act>1?FACTIONS[f].heads[act===2?0:3]:null;
-  return {i,act,f,t,lv,tier,key,seals,cards,n,alt,packs:act===0?(t===2?2:1):act===1?[1,2,3][t]:[2,3,4][t],name:`${FACTIONS[f].short} ${STAGES[t]}`};
+  return {i,act,f,t,lv,tier,key,seals,cards,n,alt,coins:[[10,15,25],[15,20,35],[20,30,50],[20,30,60]][act][t],cos:act===3&&t===2?WAVEGIFT[f]:null,twist:act===3?TWIST[f]:null,packs:act===0?(t===2?2:1):act===1?[1,2,3][t]:act===3?[1,1,2][t]:[2,3,4][t],name:`${FACTIONS[f].short} ${STAGES[t]}`};
 }
 const lvPips=n=>`<span class="lvp" aria-hidden="true">${[1,2,3,4,5].map(x=>`<i class="${x<=n?'on':''}"></i>`).join('')}</span>`;
 function botDeck(key,tier){
@@ -3662,12 +3789,14 @@ const rivalLv=()=>PREF.lv||(COLL.lvl<3?2:3);
 const BOTDECKS={sharp:{cinder:[['c_imp',4],['c_volley',1],['c_fox',3],['c_ram',3],['c_tort',4],['c_drake',4],['c_drums',1],['c_thrower',1],['c_phoenix',1],['c_shimmer',3],['c_colossus',1],['c_wildfire',2],['c_scorch',1],['c_pup',1]],dusk2:[['d_shade',4],['d_moth',4],['d_shroud',3],['d_wisp',4],['d_adder',1],['d_thief',4],['d_guard',4],['d_mourner',2],['d_fencer',1],['d_weaver',1],['d_ferry',1],['d_bargain',1]],tide2:[['t_fry',4],['t_mirror',2],['t_crab',1],['t_seer',3],['t_veil',4],['t_gull',2],['t_maelstrom',4],['t_insight',4],['t_turtle',2],['t_siren',1],['t_rip',3]],storm:[['s_wren',4],['s_swift',4],['s_juno',1],['s_hawk',4],['s_kite',1],['s_chanter',4],['s_chain',1],['s_crane',2],['s_roc',4],['s_djinn',1],['s_wyrm',1],['s_gust',1],['s_bolt',1],['s_updraft',1]],cinder2:[['c_imp',4],['c_colossus',2],['c_pup',1],['c_scorch',3],['c_fox',3],['c_wildfire',3],['c_drake',4],['c_tort',2],['c_sprite',2],['c_dancer',1],['c_bellows',1],['c_brand',1],['c_ram',1],['c_shimmer',1],['c_drums',1]],storm2:[['s_swift',2],['s_owl',2],['s_wren',4],['s_ram',2],['s_kite',2],['s_roc',3],['s_flock',4],['s_hawk',4],['s_crane',1],['s_squall',1],['s_chanter',2],['s_juno',1],['s_gust',2]],dusk:[['d_shade',4],['d_moth',2],['d_fencer',3],['d_wisp',3],['d_shroud',3],['d_thief',2],['d_digger',1],['d_mourner',4],['d_weaver',2],['d_ferry',2],['d_bat',1],['d_terror',2],['d_guard',1]],stone:[['r_pebble',4],['r_smith',2],['r_mole',4],['r_titan',2],['r_forge',3],['r_wall',4],['r_tor',2],['r_ogre',2],['r_wurm',2],['r_goat',1],['r_beetle',2],['r_shield',1],['r_mend',1]],grove:[['g_sprout',4],['g_mite',1],['g_seed',3],['g_guard',3],['g_elder',4],['g_bear',1],['g_archer',1],['g_warden',2],['g_boar',3],['g_stag',1],['g_titan',4],['g_bark',2],['g_ent',1]],tide:[['t_fry',3],['t_insight',4],['t_minnow',2],['t_octo',1],['t_seer',3],['t_maelstrom',3],['t_ray',4],['t_rip',4],['t_turtle',1],['t_veil',2],['t_eel',1],['t_mirror',1],['t_gull',1]],stone2:[['r_pebble',4],['r_giant',1],['r_beetle',3],['r_titan',4],['r_smith',2],['r_forge',2],['r_shield',2],['r_wurm',4],['r_goat',1],['r_tor',1],['r_mole',2],['r_bear',1],['r_wall',2],['r_ogre',1]],grove2:[['g_sprout',4],['g_boar',2],['g_stag',3],['g_warden',2],['g_ent',1],['g_mite',2],['g_guard',1],['g_archer',4],['g_seed',2],['g_elder',2],['g_bear',3],['g_titan',2],['g_bark',2]]},
   master:{tide2:[['t_mirror',3],['t_fry',3],['r_forge',1],['t_seer',2],['g_boar',1],['t_veil',4],['t_turtle',3],['s_bolt',1],['t_maelstrom',3],['t_siren',1],['t_insight',4],['t_rip',4]],cinder2:[['c_imp',4],['c_phoenix',1],['c_colossus',1],['c_shimmer',3],['c_scorch',1],['d_ferry',1],['c_fox',2],['c_wildfire',2],['c_brand',2],['g_sprout',1],['c_drake',4],['c_tort',2],['c_ram',2],['r_pebble',1],['c_dancer',1],['d_fencer',1],['c_drums',1]],cinder:[['c_imp',4],['s_wren',2],['c_thrower',1],['c_shimmer',3],['c_rat',1],['c_ram',3],['c_tort',3],['c_dancer',1],['c_brand',2],['c_drake',4],['c_colossus',2],['c_pup',1],['g_boar',1],['d_shade',1],['c_scorch',1]],dusk2:[['d_shade',4],['r_pebble',1],['d_moth',4],['d_shroud',1],['r_beetle',1],['d_wisp',3],['s_wren',1],['d_adder',1],['d_thief',3],['t_gull',1],['d_guard',4],['d_mourner',2],['d_weaver',2],['d_ferry',1],['d_bargain',1]],storm2:[['s_swift',4],['g_sprout',2],['s_owl',1],['s_wren',4],['s_roc',4],['s_ram',3],['s_kite',2],['d_shade',1],['d_digger',1],['s_hawk',4],['s_squall',1],['s_gust',2],['s_flock',1]],storm:[['s_wren',4],['s_squall',2],['s_swift',3],['s_juno',1],['s_hawk',4],['s_ram',1],['c_imp',1],['d_shade',2],['s_chanter',2],['s_owl',2],['s_djinn',1],['r_tor',1],['s_roc',3],['s_griffin',1],['s_gust',1],['s_flock',1]],dusk:[['d_digger',2],['d_shade',4],['d_moth',3],['r_ogre',1],['r_crush',1],['d_terror',3],['d_wisp',3],['d_shroud',2],['d_guard',1],['d_bat',1],['d_mourner',4],['d_bargain',2],['d_banshee',1],['t_veil',1],['c_imp',1]],stone:[['r_pebble',4],['r_tor',3],['r_shield',1],['r_ogre',3],['r_mole',2],['c_colossus',1],['r_golem',1],['r_titan',3],['r_forge',4],['g_sprout',1],['r_wall',2],['r_wurm',3],['g_boar',1],['r_mend',1]],tide:[['t_fry',4],['t_insight',4],['g_warden',2],['t_newt',1],['t_mirror',2],['c_drake',1],['t_seer',2],['t_maelstrom',3],['t_ray',4],['t_rip',3],['t_turtle',1],['d_shroud',1],['t_eel',1],['t_gull',1]],stone2:[['r_pebble',4],['r_ogre',4],['r_forge',4],['r_beetle',3],['r_titan',3],['r_wurm',2],['g_sprout',1],['r_shield',1],['r_golem',2],['g_titan',1],['r_tor',2],['g_bark',1],['r_wall',2]],grove2:[['g_sprout',4],['g_boar',4],['g_stag',1],['g_hedge',1],['t_turtle',1],['g_warden',1],['g_mite',3],['g_elder',4],['g_titan',2],['g_archer',1],['g_seed',2],['c_rat',1],['g_bear',1],['s_juno',1],['t_minnow',1],['g_bark',2]],grove:[['g_sprout',4],['g_bark',3],['g_seed',4],['g_guard',3],['g_elder',4],['g_warden',3],['s_wren',1],['g_boar',2],['r_forge',1],['g_titan',4],['g_ent',1]]}};
 function campReward(i){
-  const st=stageInfo(i);COLL.packs+=st.packs;
+  const st=stageInfo(i);COLL.packs+=st.packs;COLL.coins+=st.coins;
   for(const c in st.cards)COLL.own[c]=Math.min(MAXCOPY,(COLL.own[c]||0)+st.cards[c]);
-  CAMP.n=i+1;storeColl();try{localStorage.setItem('sealfall.camp.v1',JSON.stringify(CAMP));}catch(e){}
+  if(i>=WAVE0)CAMP.w=i-WAVE0+1;else CAMP.n=i+1;
+  if(st.cos){COLL.cos[st.cos]=1;COLL.eq[COS[st.cos].k]=COS[st.cos].v;wearBack();}storeColl();try{localStorage.setItem('sealfall.camp.v1',JSON.stringify(CAMP));}catch(e){}
   let more='';
   if(st.alt){if(art.hasAlt(st.alt)&&!COLL.alt[st.alt]){COLL.alt[st.alt]=1;more=` And a second picture of ${CARDS[st.alt].name}.`;}else{COLL.packs+=2;more=' And 2 more boosters.';}storeColl();}
-  return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.${more}`;
+  if(st.cos)more+=` And ${COS[st.cos].what}, already on your table.`;
+  return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''}, ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''} and ${coins(st.coins)}.${more}`;
 }
 {const w={cinder4:[['c_bellows',1],['c_drake',3],['c_drums',1],['c_imp',4],['c_martin',3],['c_mason',3],['c_monitor',3],['c_ox',4],['c_pup',2],['c_shimmer',3],['c_tort',2],['c_volley',1]],grove4:[['g_archer',1],['g_badger',3],['g_bear',1],['g_bee',1],['g_boar',2],['g_elder',1],['g_guard',2],['g_hivewall',2],['g_moose',3],['g_nurse',1],['g_seed',1],['g_spring',3],['g_sprout',4],['g_titan',3],['g_warden',2]],tide4:[['t_crab',1],['t_diver',2],['t_fry',4],['t_newt',2],['t_octo',1],['t_otter',3],['t_ray',3],['t_rip',2],['t_seer',2],['t_shark',3],['t_swell',2],['t_turtle',2],['t_veil',1],['t_whale',2]],dusk4:[['d_adder',1],['d_cook',4],['d_crow',1],['d_digger',2],['d_ferry',1],['d_hound',1],['d_letter',1],['d_moth',4],['d_mourner',3],['d_rider',4],['d_shade',4],['d_shroud',2],['d_wisp',2]],storm4:[['s_climb',2],['s_condor',1],['s_crane',1],['s_eye',4],['s_flock',2],['s_goose',1],['s_hawk',3],['s_lynx',2],['s_owl',2],['s_ram',1],['s_roc',4],['s_swift',3],['s_wren',4]],stone4:[['r_beetle',1],['r_goat',1],['r_golem',2],['r_marmot',3],['r_mason',3],['r_mole',3],['r_pebble',4],['r_quake',2],['r_shield',2],['r_smith',3],['r_wall',2],['r_yak',4]]};for(const k in w)BOTDECKS.sharp[k]=BOTDECKS.master[k]=w[k];}
 /* The road: each act crosses the six lands, three seals in each. */
@@ -3675,27 +3804,38 @@ let CV=null;
 const ROAD=[[[21,45],[50,64],[80,42]],[[79,45],[50,64],[20,42]]];
 const SHARD=[[-1,-1.2,-9],[.9,-1.5,7],[1.5,.2,12],[.9,1.6,-8],[-.9,1.5,9],[-1.6,.3,-12]];
 function openCamp(a){
-  const cur=Math.min(ACTS.length-1,CAMP.n/18|0),act=a==null?cur:a,o=act*18,done=CAMP.n>=CAMPN;CV=act;T.mode='ai';
-  let b=`<div class="acts3" data-key="acts" role="group" aria-label="Act">${ACTS.map((x,k)=>`<button class="chip${k===act?' on':''}" data-act="cact" data-v="${k}"${k>cur?' disabled':''}>Act ${k+1}</button>`).join('')}</div><p class="actx" data-key="tx${act}"><b>${ACTS[act].name}.</b> ${ACTS[act].tx}</p>`;
+  const cur=Math.min(2,CAMP.n/18|0),act=a==null?cur:a,o=act*18,w=act===3,at=campAt(w),done=w?CAMP.w>=18:CAMP.n>=CAMPN;CV=act;T.mode='ai';
+  let b=`<div class="acts3" data-key="acts" role="group" aria-label="Act">${ACTS.map((x,k)=>`<button class="chip${k===act?' on':''}" data-act="cact" data-v="${k}"${k>cur&&k<3?' disabled':''}>${k<3?`Act ${k+1}`:`<i class="wm"></i>${x.name}`}</button>`).join('')}</div><p class="actx" data-key="tx${act}"><b>${ACTS[act].name}.</b> ${ACTS[act].tx}</p>`;
   CHAPTERS.forEach((f,k)=>{
     const s=o+k*3,m=k%2,way=m?'M79 0C90 12 88 22 79 29S62 45 50 41S30 20 20 27S12 50 21 64':'M21 0C10 12 12 22 21 29S38 45 50 41S70 20 80 27S88 50 79 64';
-    b+=`<section class="chap f-${f}${CAMP.n<s?' shut':''}" data-key="ch${act}${k}" style="--land:url(ui/${f}.jpg)"><svg class="rd2" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="${way}"/></svg><h3>${FACTIONS[f].name}${lvPips(stageInfo(s+2).lv)}</h3>`;
-    STAGES.forEach((x,t)=>{const i=s+t,[px,py]=ROAD[m][t],st=CAMP.n>i?'ok':CAMP.n===i?'now':'no';
+    b+=`<section class="chap f-${f}${at<s?' shut':''}" data-key="ch${act}${k}" style="--land:url(ui/${f}.jpg)"><svg class="rd2" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="${way}"/></svg><h3>${FACTIONS[f].name}${lvPips(stageInfo(s+2).lv)}</h3>`;
+    STAGES.forEach((x,t)=>{const i=s+t,[px,py]=ROAD[m][t],st=at>i?'ok':at===i?'now':'no';
       b+=`<button class="mk ${st}" data-act="cstage" data-v="${i}" style="--x:${px};--y:${py}" aria-label="${FACTIONS[f].short} ${x}${st==='ok'?', beaten':st==='now'?', next':''}">${st==='ok'?SHARD.map(([dx,dy,dr],j)=>`<i style="--k:${j};--dx:${dx};--dy:${dy};--dr:${dr}"></i>`).join(''):`<b>${t+1}</b>`}</button>`;});
     b+='</section>';
   });
-  const el=page('camp',pageHTML('camp','Campaign',b,{r:`${CAMP.n} of ${CAMPN}`,foot:done?`<p class="actx"><b>Every rival is beaten.</b> Duels still give experience and boosters.</p>`:stageHTML(CAMP.n)+youBar()+`<button class="btn" data-act="campgo"${crewOpen(stageInfo(CAMP.n).f)?'':' disabled'}>Fight</button>`}));
+  const el=page('camp',pageHTML('camp','Campaign',b,{r:w?`${CAMP.w} of 18`:`${CAMP.n} of ${CAMPN}`,foot:done?`<p class="actx"><b>Every rival is beaten.</b> Duels still give experience and coins.</p>`:stageHTML(at)+youBar()+`<button class="btn" data-act="campgo"${crewOpen(stageInfo(at).f)?'':' disabled'}>Fight</button>`}));
   if(el.dataset.at!==String(act)){el.dataset.at=act;const n=el.querySelector('.mk.now'),pb=el.querySelector('.pb');if(n)requestAnimationFrame(()=>{const c=n.closest('.chap');pb.scrollTop=Math.max(0,c.offsetTop-pb.clientHeight*.3);});}
 }
 function stageHTML(i){
-  const st=stageInfo(i),h=headOf(st.key);
-  return `<div class="stage f-${st.f}" data-key="st${i}">${cardHTML(h,{ref:'g:'+h})}<div class="tx2"><b class="t">${CARDS[h].name}</b><small>${st.name}, ${DECKNAME[st.tier].toLowerCase()}, ${st.seals} seals</small><small>${lvPips(st.lv)} ${LEVELS[st.lv].name}</small><small>${crewOpen(st.f)?`Gives ${st.packs} booster${st.packs>1?'s':''} and ${st.n} card${st.n>1?'s':''}${st.alt&&art.hasAlt(st.alt)&&!COLL.alt[st.alt]?', and a new picture of '+CARDS[st.alt].name:''}`:`Opens at level ${UNLOCK[st.f]}`}</small></div></div>`;
+  const st=stageInfo(i),h=headOf(st.key),give=[boostWord(st.packs),`${st.n} card${st.n>1?'s':''}`,coins(st.coins)];
+  if(st.alt&&art.hasAlt(st.alt)&&!COLL.alt[st.alt])give.push('a new picture of '+CARDS[st.alt].name);
+  if(st.cos)give.push(COS[st.cos].what);
+  return `<div class="stage f-${st.f}" data-key="st${i}">${cardHTML(h,{ref:'g:'+h})}<div class="tx2"><b class="t">${CARDS[h].name}</b><small>${st.name}, ${st.twist?'':DECKNAME[st.tier].toLowerCase()+', '}${st.seals} seals</small><small>${lvPips(st.lv)} ${LEVELS[st.lv].name}</small>${st.twist?`<small class="tw">${st.twist}</small>`:''}<small>${crewOpen(st.f)?`Gives ${give.slice(0,-1).join(', ')} and ${give[give.length-1]}`:`Opens at level ${UNLOCK[st.f]}`}</small></div></div>`;
 }
-function startCamp(){const st=stageInfo(CAMP.n);startDuel(selKey(),st.key,false,chosenDeck(selKey()),botDeck(st.key,st.tier),CAMP.n);}
+/* every rival of The Twelfth Wave plays the new cards of the clan */
+function waveDeck(st){const l=st.t?BOTDECKS.master[st.f+'4']:DECKS[st.f+'4'],cards={},side={};for(const [c,n] of l)cards[c]=n;for(const [c,n] of SIDES[st.f+'4']){const k=Math.min(n,MAXCOPY-(cards[c]||0));if(k>0)side[c]=k;}return {cards,side};}
+function startCamp(){const st=stageInfo(campAt(CV===3));startDuel(selKey(),st.key,false,chosenDeck(selKey()),st.act===3?waveDeck(st):botDeck(st.key,st.tier),st.i);}
 function campTweak(){
-  if(G.camp==null)return;const r=G.players[1],n=stageInfo(G.camp).seals;
+  if(G.camp==null)return;const r=G.players[1],n=stageInfo(G.camp).seals,f=G.camp>=WAVE0?stageInfo(G.camp).f:'';
   while(r.seals.length>n)r.deck.unshift(r.seals.pop());
   while(r.seals.length<n&&r.deck.length)r.seals.push(r.deck.pop());
+  const put=(p,c)=>{const u=mkUnit(c);u.sick=true;p.field.push(u);};
+  if(f==='cinder')G.players.forEach(p=>{p.ae.spent++;});
+  if(f==='grove')put(r,'g_bee');
+  if(f==='tide')put(r,'t_otter');
+  if(f==='dusk')G.players.forEach(p=>{p.discard.push(...p.deck.splice(-3));});
+  if(f==='storm')drawN(r,1);
+  if(f==='stone')G.players.forEach(p=>put(p,'r_marmot'));
   render();
 }
 function syncCrews(){for(const f in UNLOCK)if(crewOpen(f))grantDeck(f);}
@@ -3703,12 +3843,12 @@ function freshColl(){
   const own={};
   for(const f of STARTERS)for(const [c,n] of STARTSET(f))own[c]=n;
   for(const d of MYDECKS)for(const c in d.cards)own[c]=Math.min(MAXCOPY,Math.max(own[c]||0,d.cards[c]));
-  return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2,x2:1};
+  return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2,x2:1,coins:0,cos:{},eq:{},st:{},lm:{},day:null};
 }
 try{
   const c=JSON.parse(localStorage.getItem('sealfall.coll.v1'));
   if(c&&c.own&&typeof c.own==='object'){
-    COLL={own:{},alt:{},use:{},xp:Math.max(0,+c.xp||0),lvl:Math.max(1,+c.lvl||1),packs:Math.max(0,+c.packs||0)};
+    COLL={own:{},alt:{},use:{},xp:Math.max(0,+c.xp||0),lvl:Math.max(1,+c.lvl||1),packs:Math.max(0,+c.packs||0),coins:Math.max(0,c.coins|0),hi:c.hi|0,cos:c.cos||{},eq:c.eq||{},st:c.st||{},lm:c.lm||{},day:c.day||null};
     for(const k in c.own)if(CARDS[k]&&c.own[k]>0)COLL.own[k]=Math.min(MAXCOPY,c.own[k]|0);
     for(const k in c.alt||{})if(CARDS[k])COLL.alt[k]=1;
     for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
@@ -3740,7 +3880,7 @@ function rollPack(set){
 }
 function grant(x){
   const c=CARDS[x.cid];x.isNew=false;x.spare=false;
-  if(c.type!=='champ'){const n=COLL.own[x.cid]||0;if(n>=MAXCOPY)x.spare=true;else{COLL.own[x.cid]=n+1;x.isNew=n===0;}}
+  if(c.type!=='champ'){const n=COLL.own[x.cid]||0;if(n>=MAXCOPY){x.spare=SPARE[rar(c)];COLL.coins+=x.spare;}else{COLL.own[x.cid]=n+1;x.isNew=n===0;}}
   if(x.alt){COLL.alt[x.cid]=1;COLL.use[x.cid]=1;}
 }
 const packEl=$('#pack');
@@ -3749,7 +3889,7 @@ const PACKHTML=`<div class="pk"><i class="sh"></i><i class="bed"></i>${'<span cl
 function openPack(set){
   if(COLL.packs<1||PK.busy)return;
   if(!set){pickPack();return;}
-  COLL.packs--;PK.set=set;PK.cards=rollPack(set);PK.cards.forEach(grant);PK.up=addXP(5*PK.cards.filter(x=>x.spare).length);storeColl();
+  COLL.packs--;PK.set=set;PK.cards=rollPack(set);PK.cards.forEach(grant);storeColl();
   PK.i=-1;closeInsp();clearTimeout(packEl._t);packEl.classList.remove('out');
   packEl.innerHTML=`<div class="pkwrap dark" data-act="pktap">${set===2?PACKHTML.replace('class="pk"','class="pk w2"'):PACKHTML}<p class="pkhint">Tap to open</p></div>`;showOv(packEl);
   sfx.card();
@@ -3760,9 +3900,131 @@ function openPack(set){
 const PACKS2='<div class="pk2"><button data-act="openpack" data-v="1"><i></i><b>The Great Seal</b></button><button data-act="openpack" data-v="2"><i class="w2"></i><b>The Twelfth Wave</b></button></div>';
 function pickPack(){page('packs',slipHTML('packs',`<h2>Which booster?</h2>${PACKS2}<p>You have ${boostWord(COLL.packs)}.</p>`),'shop');}
 /* shown once to players who were here before the second set */
-function openWave(){page('wave',slipHTML('wave',`<h2>The Twelfth Wave</h2><div class="nheads">${Object.values(FACTIONS).map(f=>cardHTML(f.heads[3],{noseal:1})).join('')}</div><p>Six new leaders sit down at the table, with 30 new cards. The campaign has a fourth act. <b>Three boosters</b> are yours.</p><div class="acts"><button class="btn" data-act="openpack" data-v="2">Open one</button><button class="btn ghost" data-act="closesheet">Later</button></div>`));}
+/* ===================== coins, missions and shop ===================== */
+/* Coins come from duels, missions, the campaign and spare copies. They are never sold. */
+const COS={};
+for(const [id,k,v,name,cost,what] of [
+  ['b_','back','','The Seal',0],['b_cinder','back','cinder','Salamander',300],['b_grove','back','grove','Stag',300],['b_tide','back','tide','Octopus',300],['b_dusk','back','dusk','Owl',300],['b_storm','back','storm','Eagle',300],['b_stone','back','stone','Ram',300],['b_wave','back','wave','The Wave',0,'the card back of the wave'],
+  ['x_','wax','','Wax of the clan',0],['x_gold','wax','gold','Gold wax',250],['x_black','wax','black','Black wax',250],['x_sea','wax','sea','Sea glass',0,'wax the colour of sea glass'],
+  ['t_','table','','Land of the clan',0],['t_well','table','well','Lidwell at night',400],['t_snow','table','snow','The snowed-in pass',400],['t_sea','table','sea','The wave far out',0,'a table with the wave far out']
+])COS[id]={id,k,v,name,cost,what,own:!v};
+const SPARE=[5,10,25,60],PACKCOST=100,altCost=c=>CARDS[c].type==='champ'?400:[150,150,200,300][rar(CARDS[c])];
+const coins=n=>`${n} coin${n===1?'':'s'}`,price=n=>`<span class="pr"><i class="cn"></i>${n}</span>`;
+const hasCos=id=>COS[id].own||!!COLL.cos[id];
+/* back, wax and table of a player: your own choice, or what the online rival sent, if this game knows it */
+function lookOf(p){
+  if(!NET)return !G||G.pvp||p.id===0?COLL.eq:G.camp>=WAVE0?{back:'wave'}:{};
+  if(p.id===NET.me)return COLL.eq;
+  const c=NET.cos&&NET.cos[p.id],o={};
+  if(Array.isArray(c))['back','wax','table'].forEach((k,i)=>{if(c[i]&&Object.values(COS).some(x=>x.k===k&&x.v===c[i]))o[k]=c[i];});
+  return o;
+}
+const looks=(p,k,pre)=>{const v=lookOf(p)[k];return v?` ${pre}${v}`:'';};
+const cosPic=x=>x.k==='back'?`ui/back${x.v?'_'+x.v:''}_s.webp`:x.k==='wax'?`ui/wax_${T.sel}${x.v?'_'+x.v:''}.webp`:`ui/land_${x.v||T.sel}_bot.webp`;
+const eqPics=()=>{const e=COLL.eq,l=[],F=Object.keys(FACTIONS);if(e.back)l.push(`ui/back_${e.back}.webp`,`ui/back_${e.back}_s.webp`);if(e.wax)for(const f of F)l.push(...['wax','waxp','waxx'].map(x=>`ui/${x}_${f}_${e.wax}.webp`));if(e.table)l.push(...['land','landw'].flatMap(x=>[`ui/${x}_${e.table}_bot.webp`,`ui/${x}_${e.table}_top.webp`]));return l;};
+function wearBack(){const r=document.documentElement.style,b=COLL.eq.back;if(b){r.setProperty('--back',`url(ui/back_${b}_s.webp)`);r.setProperty('--backl',`url(ui/back_${b}.webp)`);}else{r.removeProperty('--back');r.removeProperty('--backl');}}
+{const cos={},eq={};for(const id in COLL.cos)if(COS[id])cos[id]=1;COLL.cos=cos;for(const k of ['back','wax','table']){const x=Object.values(COS).find(x=>x.k===k&&x.v&&x.v===COLL.eq[k]);if(x&&hasCos(x.id))eq[k]=x.v;}COLL.eq=eq;wearBack();}
+
+/* missions: what each kind counts and how it reads */
+const MISS={
+  duel:[3,30,n=>`Play ${n} duels`],win:[2,40,n=>`Win ${n} duels`],brk:[10,30,n=>`Break ${n} seals`],ally:[20,30,n=>`Play ${n} allies`],rite:[6,30,n=>`Play ${n} Rites`],
+  ko:[8,30,n=>`Defeat ${n} rival allies`],awk:[1,40,()=>'Win a duel with 2 seals or fewer left'],camp:[1,40,()=>'Beat a rival of the campaign'],wave:[1,40,()=>'Win with a leader of The Twelfth Wave'],
+  cinder:0,grove:0,tide:0,dusk:0,storm:0,stone:0
+};
+for(const f in FACTIONS)MISS[f]=[1,40,()=>`Win a duel with the ${FACTIONS[f].name}`];
+const LONG={win:[n=>`Win ${n} duels`,[5,25,75,200],[50,100,200,400]],brk:[n=>`Break ${n} seals`,[30,150,500],[50,100,250]],rite:[n=>`Play ${n} Rites`,[20,100,300],[50,100,200]],cards:[n=>`Own ${n} different cards`,[90,120,0],[50,100,300]]};
+const ALLCARDS=Object.values(CARDS).filter(c=>c.type!=='champ').length;LONG.cards[1][2]=ALLCARDS;
+const dayKey=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+const mDone=(d,i)=>(d.p[d.m[i]]||0)>=MISS[d.m[i]][0];
+function today(){
+  const k=dayKey(),d=COLL.day,ok=d&&/^\d{4}-\d\d-\d\d$/.test(d.d)&&Array.isArray(d.m)&&d.m.length===3&&d.m.every(x=>MISS[x])&&d.p&&d.c;
+  if(ok&&(d.d===k||d.d>k&&Date.parse(d.d)-Date.parse(k)<2*864e5))return d;
+  if(ok&&d.d<k)d.m.forEach((x,i)=>{if(mDone(d,i)&&!d.c[i])payMission(d,i);});
+  const r=seeded([...k].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),pick=l=>l[Math.floor(r()*l.length)],m=[pick(['duel','win','camp']),pick(['brk','ally','rite','ko']),pick(['awk','wave',...Object.keys(FACTIONS).filter(crewOpen)])];
+  COLL.day={d:k,m,p:{},c:{}};storeColl();return COLL.day;
+}
+function payMission(d,i){d.c[i]=1;COLL.coins+=MISS[d.m[i]][1];if(d.m.every((_,j)=>d.c[j])&&!d.b){d.b=1;COLL.packs++;return true;}return false;}
+const longVal=k=>k==='cards'?Object.keys(COLL.own).filter(c=>CARDS[c]&&CARDS[c].type!=='champ'&&COLL.own[c]>0).length:COLL.st[k]|0;
+const longAt=k=>{const i=Math.min(COLL.lm[k]|0,LONG[k][1].length),n=LONG[k][1][i];return {i,n,v:longVal(k),c:LONG[k][2][i],over:n===undefined};};
+const longReady=k=>{const l=longAt(k);return !l.over&&l.v>=l.n;};
+const readyN=()=>{const d=today();return d.m.filter((_,i)=>mDone(d,i)&&!d.c[i]).length+Object.keys(LONG).filter(longReady).length;};
+/* counted on the player, so that it is saved with the duel and is right when an online duel is played again from its moves */
+function scored(p,k){(p.tl=p.tl||{})[k]=(p.tl[k]||0)+1;}
+function duelCoins(p,won){
+  const d=today(),was=d.m.map((_,i)=>mDone(d,i)),t=p.tl||{},add=(k,n)=>{if(!n)return;d.p[k]=(d.p[k]||0)+n;COLL.st[k]=(COLL.st[k]|0)+n;},real=won||G.n>5,c=(won?10:real?4:0)*(G.ser?2:1);
+  if(real)add('duel',1);for(const k of ['brk','ally','rite','ko'])add(k,t[k]|0);
+  if(won){add('win',1);add(p.faction,1);if(p.seals.length<=2)add('awk',1);if(G.camp!=null)add('camp',1);if(CARDS[p.champ.cid].set===2)add('wave',1);}
+  COLL.coins+=c;storeColl();
+  return [...c?[`+${coins(c)}`]:[],...d.m.filter((_,i)=>mDone(d,i)&&!was[i]).map(k=>`Mission done: ${MISS[k][2](MISS[k][0]).replace(/^./,x=>x.toLowerCase())}.`)];
+}
+const purse=()=>`<span class="purse" data-key="purse"><i class="cn"></i>${COLL.coins}</span>`;
+const mRow=(key,text,v,n,c,done,act,arg)=>`<div class="ms${done===2?' off':''}" data-key="${key}"><div><b>${text}</b><span class="mb" style="--p:${Math.min(1,v/n).toFixed(3)}"><i></i></span></div>${done===2?'<small>Taken</small>':done?`<button class="btn" data-act="${act}" data-v="${arg}" aria-label="Take ${coins(c)}">${price(c)}</button>`:`<small>${price(c)}${Math.min(v,n)} of ${n}</small>`}</div>`;
+function openMissions(){
+  const d=today(),left=Math.max(1,Math.ceil((new Date().setHours(24,0,0,0)-Date.now())/36e5)),got=d.m.filter((_,i)=>d.c[i]).length;
+  let b=`<h3 data-key="h1">Today<small>new ones in ${left} hour${left>1?'s':''}</small></h3>`+d.m.map((k,i)=>mRow('m'+i,MISS[k][2](MISS[k][0]),d.p[k]||0,MISS[k][0],MISS[k][1],d.c[i]?2:mDone(d,i)?1:0,'mtake',i)).join('');
+  b+=`<p class="msall${got>2?' on':''}" data-key="all"><i></i>${got>2?'All three are done. The booster is yours.':'All three give a booster.'}</p><h3 data-key="h2">For as long as it takes</h3>`;
+  b+=Object.keys(LONG).map(k=>{const l=longAt(k);return l.over?mRow('l'+k,LONG[k][0](LONG[k][1][l.i-1]),1,1,0,2):mRow('l'+k,LONG[k][0](l.n),l.v,l.n,l.c,l.v>=l.n?1:0,'ltake',k);}).join('');
+  page('miss',pageHTML('miss','Missions',b,{r:purse(),foot:`<button class="btn ghost" data-act="shop">Shop</button>${COLL.packs&&!G?`<button class="btn ghost" data-act="openpack">Open a booster<small>${COLL.packs}</small></button>`:''}`}),'shop');
+}
+function paid(n,extra){storeColl();sfx.ready();buzz(14);toast(`+${coins(n)}${extra||''}`);if(!titleEl.hidden)renderTitle();}
+function takeMission(i){const d=today();i=+i;if(!d.m[i]||d.c[i]||!mDone(d,i))return;const all=payMission(d,i);paid(MISS[d.m[i]][1],all?' and a booster':'');openMissions();}
+function takeLong(k){if(!LONG[k]||!longReady(k))return;const l=longAt(k);COLL.lm[k]=l.i+1;COLL.coins+=l.c;paid(l.c);openMissions();}
+
+/* the three second pictures on sale today */
+function dayPics(){
+  const d=today(),can=()=>Object.keys(CARDS).filter(c=>art.hasAlt(c)&&!COLL.alt[c]&&crewOpen(CARDS[c].faction));
+  if(!Array.isArray(d.s)||!d.s.length){
+    const l=can(),r=seeded(Date.parse(d.d)/864e5|0);d.s=[];
+    while(l.length&&d.s.length<3)d.s.push(l.splice(Math.floor(r()*l.length),1)[0]);
+    if(d.s.length)storeColl();
+  }
+  return d.s.filter(c=>CARDS[c]&&art.hasAlt(c));
+}
+const cosNote=x=>{const on=(COLL.eq[x.k]||'')===x.v;return on?'<small class="on">In use</small>':hasCos(x.id)?'<small>Yours</small>':x.cost?`<small>${price(x.cost)}</small>`:'<small>Campaign</small>';};
+const cosItem=x=>`<button class="it i-${x.k}${hasCos(x.id)?'':' notyet'}" data-key="${x.id}" data-act="item" data-v="${x.id}" aria-label="${x.name}"><i style="--im:url(${cosPic(x)})"></i><b>${x.name}</b>${cosNote(x)}</button>`;
+function openShop(){
+  const row=k=>`<div class="its s-${k}" data-key="s-${k}">${Object.values(COS).filter(x=>x.k===k).map(cosItem).join('')}</div>`,pics=dayPics();
+  let b='';
+  if(pics.length)b+=`<h3 data-key="h0">New pictures<small>others tomorrow</small></h3><div class="its s-pic" data-key="s-pic">${pics.map(c=>`<button class="it i-pic" data-key="a_${c}" data-act="item" data-v="a_${c}" aria-label="New picture of ${CARDS[c].name}">${cardHTML(c,{alt:true,lazy:1})}<b>${CARDS[c].name}</b><small>${COLL.alt[c]?'Yours':price(altCost(c))}</small></button>`).join('')}</div>`;
+  b+=`<button class="boost" data-key="bp" data-act="item" data-v="pack"><i></i><span>Booster<small>5 cards</small></span>${price(PACKCOST)}</button>`;
+  b+=`<h3 data-key="h1">Card backs</h3>${row('back')}<h3 data-key="h2">Wax</h3>${row('wax')}<h3 data-key="h3">Tables</h3>${row('table')}`;
+  page('shop',pageHTML('shop','Shop',b,{r:purse(),foot:`<button class="btn ghost" data-act="missions"><span>Missions${readyN()?'<i class="dot"></i>':''}</span></button>`}),'shop');
+}
+function itemOf(id){
+  if(id==='pack')return {id,name:'Booster',cost:PACKCOST,have:false,pic:'<i class="pp"></i>'};
+  const c=id.startsWith('a_')?id.slice(2):null;
+  if(c)return CARDS[c]&&dayPics().includes(c)?{id,name:CARDS[c].name,sub:'New picture',cost:altCost(c),have:!!COLL.alt[c],pic:cardHTML(c,{alt:true})}:null;
+  const x=COS[id];return x?{id,x,name:x.name,cost:x.cost,have:hasCos(id),pic:`<i class="i-${x.k}" style="--im:url(${cosPic(x)})"></i>`}:null;
+}
+function openItem(id){
+  const t=itemOf(id);if(!t)return;
+  if(t.x&&t.have){wearItem(id);return;}
+  const miss=t.cost-COLL.coins,gift=t.x&&!t.cost,f=gift&&Object.keys(WAVEGIFT).find(k=>WAVEGIFT[k]===id);
+  const say=t.have?'It is yours. You can change pictures in your collection.':gift?`${CARDS[FACTIONS[f].heads[3]].name} gives it to you in the campaign of The Twelfth Wave.`:miss>0?`You need ${coins(miss)} more. Duels and missions give coins.`:'';
+  const go=t.have?'':gift?'<button class="btn" data-act="wavego">Campaign</button>':miss>0?'<button class="btn" data-act="missions">Missions</button>':`<button class="btn" data-act="buy" data-v="${id}">Buy for ${t.cost}</button>`;
+  page('item',slipHTML('item',`<div class="big1">${t.pic}</div><h2>${t.name}</h2>${t.sub?`<p>${t.sub}</p>`:''}${say?`<p>${say}</p>`:''}<div class="acts">${go}<button class="btn ghost" data-act="closesheet">Close</button></div>`),'shop');
+}
+function buyItem(id){
+  const t=itemOf(id);if(!t||t.have||!t.cost||COLL.coins<t.cost)return;
+  COLL.coins-=t.cost;sfx.seal();buzz([12,40,20]);
+  if(id==='pack')COLL.packs++;
+  else if(t.x){COLL.cos[id]=1;COLL.eq[t.x.k]=t.x.v;wearBack();}
+  else{const c=id.slice(2);COLL.alt[c]=1;COLL.use[c]=1;}
+  storeColl();if(!titleEl.hidden)renderTitle();goBack();
+  if(id==='pack')pickPack();else toast(t.x?`${t.name} is on your table`:`${t.name} has a new picture`);
+}
+function wearItem(id){const x=COS[id];if(!x||!hasCos(id))return;if(x.v)COLL.eq[x.k]=x.v;else delete COLL.eq[x.k];wearBack();storeColl();sfx.card();if(onPage('shop'))openShop();}
+
+/* what the second set brings: opens by itself once for players who were here before it, and from the home screen until it has been seen */
+function openWave(gift){
+  COLL.hi=1;storeColl();
+  const heads=Object.values(FACTIONS).map(f=>cardHTML(f.heads[3],{noseal:1,ref:'g:'+f.heads[3]})).join('');
+  const b=`<div class="lhero wide" data-key="hero" style="--pic:url(ui/wave.jpg)"></div><div class="ltx" data-key="tx"><h1>The Twelfth Wave</h1><p>Six more leaders sit down at the table, with 30 new cards.${gift?' <b>Three boosters</b> are waiting for you.':''}</p><div class="nheads">${heads}</div><h3>A campaign of its own</h3><p>18 rivals, and every land has one rule of its own. The leaders give things that no shop sells.</p><div class="its s-gift">${Object.values(WAVEGIFT).map(id=>`<span class="it i-${COS[id].k}"><i style="--im:url(${cosPic(COS[id])})"></i><b>${COS[id].name}</b></span>`).join('')}</div></div>`;
+  page('wave',pageHTML('wave','',b,{foot:`<button class="btn" data-act="wavego">Campaign</button>${COLL.packs&&!G?`<button class="btn ghost" data-act="openpack" data-v="2">Open a booster<small>${COLL.packs}</small></button>`:''}`}),'shop');
+}
+PAGES.shop=()=>openShop();PAGES.miss=()=>openMissions();
 PAGES.packs=()=>pickPack();PAGES.wave=()=>openWave();
-function packDone(){livePic(null);PK.cards=null;PK.busy=false;hideOv(packEl);if(onPage('packs')||onPage('wave'))goBack();if(onPage('coll'))openCollection();else if(onPage('level'))openLevel();if(!titleEl.hidden)renderTitle();}
+function packDone(){livePic(null);PK.cards=null;PK.busy=false;hideOv(packEl);if(onPage('packs'))goBack();if(onPage('coll'))openCollection();else if(onPage('level'))openLevel();else if(onPage('wave'))openWave();else if(onPage('miss'))openMissions();else if(onPage('shop'))openShop();if(!titleEl.hidden)renderTitle();}
 async function unseal(pk){
   const q=s=>pk.querySelector(s),all=s=>[...pk.querySelectorAll(s)],wait=()=>Promise.all(PK.an.map(a=>a.finished.catch(()=>{})));
   const go=(e,frames,delay,duration)=>PK.an.push(e.animate(frames,{delay,duration,fill:'both'}));
@@ -3801,7 +4063,7 @@ async function packTap(){
 }
 function packShow(){
   const x=PK.cards[PK.i],c=CARDS[x.cid],r=rar(c),n=PK.cards.length;
-  const tag=[RAR[r]];if(x.alt)tag.push('new picture');if(x.isNew)tag.push('new card');if(x.spare)tag.push('spare: +5 experience');
+  const tag=[RAR[r]];if(x.alt)tag.push('new picture');if(x.isNew)tag.push('new card');if(x.spare)tag.push(`you have ${MAXCOPY} already: ${coins(x.spare)}`);
   packEl.innerHTML=`<div class="pkwrap dark" data-act="pktap"><div class="pkrow">${PK.cards.map((y,j)=>j<PK.i?cardHTML(y.cid,{alt:!!y.alt}):`<i class="bk${j===PK.i?' cur':''}"></i>`).join('')}</div><div class="pkfocus r${r}">${r>=2||x.alt?`<i class="pkmark m${r}"></i>`:''}${cardHTML(x.cid,{big:true,alt:!!x.alt})}</div><p class="pktag r${r}">${tag.join(', ')}</p><p class="pkhint">${PK.i<n-1?`${PK.i+1} of ${n}. Tap for the next`:'Tap to finish'}</p></div>`;
   if(r>=2||x.alt){sfx.cast();buzz(r>2?[14,40,22]:14);}else sfx.card();
   const big=packEl.querySelector('.card.big');livePic(big);
@@ -3810,7 +4072,7 @@ function packShow(){
 }
 function packSummary(){
   livePic(null);
-  packEl.innerHTML=`<div class="pkwrap dark sum"><h2>Your new cards</h2><div class="pksum">${PK.cards.map(y=>{const r=rar(CARDS[y.cid]);return `<div class="pkc r${r}">${cardHTML(y.cid,{alt:!!y.alt,ref:'g:'+y.cid})}<small>${y.alt?'New picture':y.isNew?'New card':y.spare?'+5 experience':RAR[r]}</small></div>`;}).join('')}</div>${PK.up?`<p class="pktag r2">Level ${COLL.lvl}: one more booster</p>`:''}<div class="acts">${COLL.packs?`<button class="btn tall" data-act="openpack" data-v="${PK.set||1}">Open another<small>${COLL.packs} left</small></button>`:''}<button class="btn ghost" data-act="pkdone">Done</button></div></div>`;
+  packEl.innerHTML=`<div class="pkwrap dark sum"><h2>Your new cards</h2><div class="pksum">${PK.cards.map(y=>{const r=rar(CARDS[y.cid]);return `<div class="pkc r${r}">${cardHTML(y.cid,{alt:!!y.alt,ref:'g:'+y.cid})}<small>${y.alt?'New picture':y.isNew?'New card':y.spare?coins(y.spare):RAR[r]}</small></div>`;}).join('')}</div><div class="acts">${COLL.packs?`<button class="btn tall" data-act="openpack" data-v="${PK.set||1}">Open another<small>${COLL.packs} left</small></button>`:''}<button class="btn ghost" data-act="pkdone">Done</button></div></div>`;
   sfx.ready();
   if(!still())packEl.querySelectorAll('.pkc').forEach((e,i)=>e.animate([{translate:'0 18px',opacity:0,easing:EASE},{translate:'0 -3px',opacity:1,offset:.75,easing:'ease-out'},{translate:'0 0',opacity:1}],{duration:320,delay:i*70,fill:'backwards'}));
 }
@@ -4102,11 +4364,12 @@ function showTitle(){
 function renderTitle(){
   if(OLDAPK&&!sessionStorage.getItem('apkAsk')){sessionStorage.setItem('apkAsk','1');setTimeout(()=>{if(!titleEl.hidden&&sheetEl.hidden&&packEl.hidden&&modalEl.hidden)openAppUpdate();},9000);}
   const save=SAVED?savedLine():'';
-  patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
+  patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="coinb" data-key="coin" data-act="shop" aria-label="Shop, ${coins(COLL.coins)}"><i class="cn"></i>${COLL.coins}</button><button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<div class="gorow" data-key="gr"><button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button></div><button class="btn ghost wv" data-key="wv" data-act="wave"><span><i></i>The Twelfth Wave</span>${CAMP.w?`<small>${CAMP.w} of 18</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="shop">Shop</button><button data-act="missions">Missions${readyN()?'<i class="dot"></i>':''}</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
   if(onPage('setup'))openSetup();else if(onPage('camp'))openCamp(CV);else if(onPage('who'))openWho();
 }
-function waveHello(){if(!WAVENEW||titleEl.hidden||!sheetEl.hidden||!packEl.hidden||!modalEl.hidden||NET||G)return;WAVENEW=false;storeColl();openWave();}
+function waveHello(){if(!WAVENEW||titleEl.hidden||!sheetEl.hidden||!packEl.hidden||!modalEl.hidden||NET||G)return;WAVENEW=false;storeColl();openWave(1);}
 setInterval(waveHello,2600);
+setInterval(()=>{if(!titleEl.hidden&&!G&&COLL.day&&COLL.day.d<dayKey()){today();if(onPage('miss'))openMissions();else if(onPage('shop'))openShop();renderTitle();}},30000);
 function savedLine(){try{const g=JSON.parse(SAVED),a=g.players[0],b=g.players[1];return `${CARDS[a.champ.cid].name} against ${CARDS[b.champ.cid].name}`;}catch(e){return '';}}
 /* Clan, then leader, then deck: the same three steps wherever you choose who you play. */
 function pickHTML(){
@@ -4184,10 +4447,10 @@ function boot(data){
 /* a wheel moves the rows that go sideways */
 addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.strip,.chips,.row1');if(!r||e.shiftKey||r.scrollWidth<=r.clientWidth+1)return;const x=r.scrollLeft;r.scrollLeft+=e.deltaY||e.deltaX;if(r.scrollLeft!==x)e.preventDefault();},{passive:false});
 /* keep the whole game for offline play, once, after the first start */
-const LATER=['paper','b2_r','b3_r','b4_r','u1_r','u2_r','u3_r','u1_k','u2_k','u3_k','line_k','drop','blot_c','blot_k','slip','night','edge1','edge2','edge3','wax_cinder','wax_grove','wax_tide','wax_dusk','wax_storm','wax_stone','rib','ribt','crack','gilt1','gilt2','gilt3','back_s','dropx','arrow_r','arrowhead_r','slash_k','slash_r','line_g','frame_c','b1_k','b2_k','b3_k','b4_k','b5_r','splat1_r','splat2_r','splat3_r','splat4_r','splat1_k','splat2_k','splat3_k','splat4_k','back'].map(x=>'ui/'+x+(x==='back'?'.jpg':'.webp'));
+const LATER=['paper','b2_r','b3_r','b4_r','u1_r','u2_r','u3_r','u1_k','u2_k','u3_k','line_k','drop','blot_c','blot_k','slip','night','edge1','edge2','edge3','wax_cinder','wax_grove','wax_tide','wax_dusk','wax_storm','wax_stone','rib','ribt','crack','gilt1','gilt2','gilt3','back_s','coin','dropx','arrow_r','arrowhead_r','slash_k','slash_r','line_g','frame_c','b1_k','b2_k','b3_k','b4_k','b5_r','splat1_r','splat2_r','splat3_r','splat4_r','splat1_k','splat2_k','splat3_k','splat4_k','back'].map(x=>'ui/'+x+(x==='back'?'.jpg':'.webp'));
 const HOMEALL=()=>HOMES.flatMap((_,i)=>[homePic(i),`ui/place_${i+1}m.webp`,`ui/place_${i+1}f.webp`]);
 const OFFLINE=()=>{const F=Object.keys(FACTIONS),ch=Object.values(CARDS),two=ch.filter(c=>COLL.alt[c.id]&&art.hasAlt(c.id)).map(c=>c.id),ld=k=>[`ui/ld/${k}.webp`,`ui/ld/${k}_w.webp`],side=w=>[...F.flatMap(f=>[`ui/land${w}_${f}_top.webp`,`ui/land${w}_${f}_bot.webp`]),`ui/gap${w}.jpg`,`ui/shade${w}_top.webp`,`ui/shade${w}_bot.webp`],wide=document.documentElement.classList.contains('pcw');
-  return [...new Set([...side(wide?'w':''),...LATER,...HISTORY.map((_,i)=>`ui/tale_${i+1}.jpg`),...F.flatMap(f=>[`ui/wax_${f}.webp`,`ui/waxp_${f}.webp`,`ui/waxx_${f}.webp`]),...ch.filter(c=>c.type==='champ').flatMap(c=>ld(c.id)),...two.filter(k=>CARDS[k].type==='champ').flatMap(k=>ld(k+'_alt')),...ch.map(c=>`art/s/${c.id}.jpg`),...two.map(k=>`art/s/${k}_alt.jpg`),...HOMEALL(),...['d','l','mini','paper','r','t','wax'].map(x=>`ui/pack_${x}.webp`),...['b1_r','b6_r','band1','band2','band3','band_k','blot_r','dropo','dry_brush','fade','line_r','sidefade','slipw','splat2_g','u1_c','u2_c','u3_c','u4_k'].map(x=>`ui/${x}.webp`),...['block','brk','brush','card','cast','draw','hit','ko','pack','start','tap','tip'].map(x=>`audio/sfx/${x}.${new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg'}`),...side(wide?'':'w')])];};
+  return [...new Set([...side(wide?'w':''),...LATER,...HISTORY.map((_,i)=>`ui/tale_${i+1}.jpg`),...F.flatMap(f=>[`ui/wax_${f}.webp`,`ui/waxp_${f}.webp`,`ui/waxx_${f}.webp`]),...ch.filter(c=>c.type==='champ').flatMap(c=>ld(c.id)),...two.filter(k=>CARDS[k].type==='champ').flatMap(k=>ld(k+'_alt')),...ch.map(c=>`art/s/${c.id}.jpg`),...two.map(k=>`art/s/${k}_alt.jpg`),...HOMEALL(),...['d','l','mini','paper','r','t','wax','d2','l2','mini2','r2','t2','wax2'].map(x=>`ui/pack_${x}.webp`),'icons/stamp.svg','icons/stamp2.svg','ui/coin.webp','ui/wave.jpg',...F.map(f=>`ui/${f}.jpg`),...Object.values(COS).map(cosPic),...eqPics(),...['b1_r','b6_r','band1','band2','band3','band_k','blot_r','dropo','dry_brush','fade','line_r','sidefade','slipw','splat2_g','u1_c','u2_c','u3_c','u4_k'].map(x=>`ui/${x}.webp`),...['block','brk','brush','card','cast','draw','hit','ko','pack','start','tap','tip'].map(x=>`audio/sfx/${x}.${new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')?'m4a':'ogg'}`),...side(wide?'':'w')])];};
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!SHELL&&!(navigator.connection&&navigator.connection.saveData)){
   const send=()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({keep:OFFLINE()})).catch(()=>{});let up=false;
   setTimeout(()=>{up=true;send();},9000);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(up)send();});
@@ -4211,7 +4474,7 @@ window.SealfallApp={back(){
   if(!coachEl.hidden){coachNext();return true;}
   if(UI.insp&&!inspEl.hidden){closeInsp();return true;}
   if(!packEl.hidden&&!packEl.classList.contains('out')){if(PK.cards&&PK.i<PK.cards.length){(PK.an||[]).forEach(a=>{try{a.finish();}catch(e){}});PK.i=PK.cards.length;PK.busy=false;packSummary();}else packDone();return true;}
-  if(!sheetEl.hidden&&!sheetEl.classList.contains('out')){const t=sheetTop(),b=t&&t.querySelector('.ph .ic');if(b)b.click();else closeSheet();return true;}
+  if(!sheetEl.hidden&&!sheetEl.classList.contains('out')){const t=sheetTop(),b=t&&t.querySelector('.ph .ic');if(b)b.click();else if(NAV.length>1)goBack();else closeSheet();return true;}
   if(UI.mode==='target'&&UI.optional&&UI.resolve){UI.resolve(null);return true;}
   if(G&&!G.over&&titleEl.hidden&&modalEl.hidden){openMenu();return true;}
   if(!modalEl.hidden&&!modalEl.classList.contains('out')){const h=modalEl.querySelector('.end [data-m="home"]');if(h)h.click();return true;}
