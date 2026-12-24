@@ -1,0 +1,208 @@
+name: milop
+
+# Builds Milop (milop/: a personal assistant that runs whole on each of a person's devices) and tries every part where
+# it will run:
+# - core: the tests of the core, and the interface played through in a browser with two copies connected.
+# - voice: the voice downloaded, turned on and talked with, on Windows and on Linux.
+# - windows: Milop.exe installed and opened on Windows, with a picture of its window.
+# - apk + phone: the Android app, opened on an emulator with its widgets drawn.
+# The programs are attached to the run. Only a run by hand with "release" ticked publishes them.
+#
+# Signing of the APK: the repository's sideload key, as the other apps here (FITQUEST_KEYSTORE, FITQUEST_KEY_PASS).
+
+on:
+  push:
+    branches: [master, "claude/**", "ccr-**"]
+    paths: ["milop/**", ".github/workflows/milop.yml"]
+  pull_request:
+    branches: [master]
+    paths: ["milop/**", ".github/workflows/milop.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a release with the programs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: milop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - name: Build the programs for the computers
+        env:
+          VERSION: 1.${{ github.run_number }}
+        run: milop/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: milop-ordenadores
+          path: milop/dist
+          if-no-files-found: error
+      - name: Play through the interface
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright > /dev/null
+          mkdir -p shots
+          CHROME=$(command -v google-chrome) NODE_PATH="$RUNNER_TEMP/pw/node_modules" node milop/ui/tests/ui.js "$PWD/milop/dist/milop-linux" shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: milop-imagenes-interfaz
+          path: shots
+
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - name: Check and test the core
+        working-directory: milop
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./core ./ui ./voice ./desktop
+          go test -race ./core ./voice
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: milop-ordenadores
+          path: dist
+      - name: Install it, open it, close it, take it away
+        shell: pwsh
+        run: milop/desktop/tests/windows.ps1 dist\Milop.exe out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: milop-windows
+          path: out
+
+  # Talks with it: its own voice, through a file, is what it hears.
+  voice:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, program: Milop.exe, kind: buena}
+          - {os: ubuntu-latest, program: milop-linux, kind: ligera}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: milop-ordenadores
+          path: dist
+      - uses: actions/cache@v4
+        with:
+          path: voz
+          key: voz-${{ matrix.os }}-${{ matrix.kind }}-${{ hashFiles('milop/voice/files.go') }}
+      - name: Turn the voice on and talk
+        shell: bash
+        run: |
+          chmod +x dist/${{ matrix.program }}
+          milop/desktop/tests/voz.sh dist/${{ matrix.program }} voz ${{ matrix.kind }}
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: milop/go.mod
+          cache-dependency-path: milop/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Tools and signing key
+        env:
+          KEY: ${{ secrets.FITQUEST_KEYSTORE }}
+        run: |
+          PLATFORM="$ANDROID_HOME/platforms/android-34"
+          [ -f "$PLATFORM/android.jar" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" > /dev/null
+          NDK=${ANDROID_NDK_LATEST_HOME:-$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)}
+          {
+            echo "ANDROID_JAR=$PLATFORM/android.jar"
+            echo "BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            echo "NDK=$NDK"
+            echo "KEYSTORE=$RUNNER_TEMP/milop.jks"
+            echo "KEY_ALIAS=fitquest"
+          } >> "$GITHUB_ENV"
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/milop.jks"
+          else
+            echo "::warning::No FITQUEST_KEYSTORE secret: signed with a one-off key, so a later APK will not update this one."
+            keytool -genkeypair -keystore "$RUNNER_TEMP/milop.jks" -alias fitquest -keyalg RSA -keysize 2048 -validity 10000 -storepass fitquest -keypass fitquest -dname "CN=Milop"
+          fi
+      - name: Build the app and the stand-in for WhatsApp
+        env:
+          KEY_PASS: ${{ secrets.FITQUEST_KEY_PASS || 'fitquest' }}
+          VERSION: 1.${{ github.run_number }}
+        run: |
+          milop/android/build.sh
+          milop/android/tests/double.sh milop/dist/double.apk
+          "$BUILD_TOOLS/aapt2" dump badging milop/dist/Milop.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: milop-movil
+          path: milop/dist/Milop.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: milop-movil-pruebas
+          path: milop/dist/double.apk
+
+  phone:
+    needs: [build, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: milop-*
+          path: got
+          merge-multiple: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          chmod +x got/milop-linux
+      - name: The phone connected to a computer
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 milop/android/tests/phone.py got/Milop.apk got/double.apk got/milop-linux out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: milop-imagenes-movil
+          path: out

@@ -1,0 +1,249 @@
+// The core of Milop as a library for the phone (libmilop.so). jni.c passes what Java says to Call, in JSON both ways,
+// and Wait hands Java what happens: a notice to show, something to do on the phone, a change that the widgets show.
+package main
+
+/*
+#include <stdlib.h>
+*/
+import "C"
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"os"
+	"sync"
+	"time"
+	_ "time/tzdata"
+	"unsafe"
+
+	"github.com/e1caro/torchnep/milop/core"
+	"github.com/e1caro/torchnep/milop/ui"
+)
+
+func main() {}
+
+var (
+	mu    sync.Mutex
+	node  *core.Node
+	phone struct { // how the phone is
+		sync.Mutex
+		addrs   []string
+		battery float64
+	}
+	events = make(chan core.Doc, 256)
+	askMu  sync.Mutex
+	asked  = map[string]chan answer{}
+)
+
+type answer struct {
+	Text  string `json:"text"`
+	Error string `json:"error"`
+}
+
+func emit(d core.Doc) {
+	select {
+	case events <- d:
+	default: // nobody is listening
+	}
+}
+
+//export MilopWait
+func MilopWait() *C.char { return out(<-events, nil) }
+
+//export MilopFree
+func MilopFree(p *C.char) { C.free(unsafe.Pointer(p)) }
+
+//export MilopCall
+func MilopCall(op, in *C.char) *C.char {
+	raw := []byte(C.GoString(in))
+	name := C.GoString(op)
+	if name == "start" {
+		return out(start(raw))
+	}
+	mu.Lock()
+	n := node
+	mu.Unlock()
+	if n == nil {
+		return out(nil, errors.New("Milop todavía no ha arrancado"))
+	}
+	return out(call(n, name, raw))
+}
+
+func out(v any, err error) *C.char {
+	if err != nil {
+		v = core.Doc{"error": err.Error()}
+	}
+	raw, err := json.Marshal(v)
+	if err != nil {
+		raw = []byte(`{"error":"respuesta mal formada"}`)
+	}
+	return C.CString(string(raw))
+}
+
+func start(raw []byte) (any, error) {
+	var in struct {
+		Dir, Key, Name, Zone, Tmp string
+		Addrs                     []string
+		Demo                      bool
+	}
+	if err := json.Unmarshal(raw, &in); err != nil {
+		return nil, err
+	}
+	phone.Lock()
+	phone.addrs, phone.battery = in.Addrs, -1
+	phone.Unlock()
+	mu.Lock()
+	defer mu.Unlock()
+	if node != nil {
+		return core.Doc{"url": node.URL()}, nil
+	}
+	key, err := base64.StdEncoding.DecodeString(in.Key)
+	if err != nil || len(key) != 32 {
+		return nil, errors.New("la llave de los datos no vale")
+	}
+	loc, err := time.LoadLocation(in.Zone) // Go does not know the phone's own
+	if err != nil {
+		loc = time.UTC
+	}
+	time.Local = loc
+	_ = os.Setenv("TMPDIR", in.Tmp)
+	n, err := core.Open(core.Options{Dir: in.Dir, Key: key, Name: in.Name, Kind: "movil", OS: "android", UIPort: 47800, LANPort: 47801, AlexaPort: -1, UI: ui.FS, Loc: loc,
+		Platform: core.Platform{
+			Notify: func(x core.Notice) {
+				emit(core.Doc{"type": "notice", "id": x.ID, "title": x.Title, "body": x.Body, "view": x.View})
+			},
+			Control: control,
+			Addrs:   func() []string { phone.Lock(); defer phone.Unlock(); return phone.addrs },
+			Stats: func() core.Doc {
+				phone.Lock()
+				defer phone.Unlock()
+				if phone.battery < 0 {
+					return core.Doc{}
+				}
+				return core.Doc{"battery": phone.battery}
+			},
+		}})
+	if err != nil {
+		return nil, err
+	}
+	n.S.Listen(func(ch []core.Change) {
+		for _, c := range ch {
+			if c.Col != "" && c.Col[0] != '_' && c.Col != "chat" && c.Col != "props" && c.Col != "devices" && c.Col != "clips" {
+				emit(core.Doc{"type": "changed"})
+				return
+			}
+		}
+	})
+	if in.Demo {
+		n.Demo()
+	}
+	node = n
+	return core.Doc{"url": n.URL()}, nil
+}
+
+// control has Java do something and waits for what came of it.
+func control(action string, args core.Doc) (string, error) {
+	id := core.NewID(12)
+	c := make(chan answer, 1)
+	askMu.Lock()
+	asked[id] = c
+	askMu.Unlock()
+	defer func() { askMu.Lock(); delete(asked, id); askMu.Unlock() }()
+	emit(core.Doc{"type": "do", "call": id, "action": action, "args": args})
+	select {
+	case a := <-c:
+		if a.Error != "" {
+			return "", errors.New(a.Error)
+		}
+		return a.Text, nil
+	case <-time.After(20 * time.Second):
+		return "", errors.New("el móvil no ha contestado")
+	}
+}
+
+func call(n *core.Node, op string, raw []byte) (any, error) {
+	var in core.Doc
+	if op != "chat" && op != "calendar" && len(raw) > 0 {
+		if err := json.Unmarshal(raw, &in); err != nil {
+			return nil, err
+		}
+	}
+	ok := core.Doc{"ok": true}
+	switch op {
+	case "url":
+		return core.Doc{"url": n.URL()}, nil
+	case "answer":
+		askMu.Lock()
+		c := asked[in.Str("call")]
+		askMu.Unlock()
+		if c != nil {
+			select {
+			case c <- answer{in.Str("text"), in.Str("error")}:
+			default:
+			}
+		}
+		return ok, nil
+	case "phone":
+		l := []string{}
+		if x, _ := in["addrs"].([]any); x != nil {
+			for _, a := range x {
+				if s, _ := a.(string); s != "" {
+					l = append(l, s)
+				}
+			}
+		}
+		phone.Lock()
+		phone.addrs, phone.battery = l, in.Num("battery")
+		phone.Unlock()
+		n.Kick()
+		return ok, nil
+	case "widget":
+		return n.Widget(in.Str("day"), in.Str("month")), nil
+	case "next":
+		return core.Doc{"at": n.NextWake().UnixMilli()}, nil
+	case "tick":
+		n.Tick()
+		return ok, nil
+	case "sync":
+		n.RefreshWeather()
+		return core.Doc{"reached": n.SyncNow()}, nil
+	case "task":
+		return ok, n.SetTask(in.Str("id"), in.Bool("done"))
+	case "snooze":
+		return ok, n.Snooze(in.Str("id"), int(in.Num("min")))
+	case "bought":
+		return ok, n.Bought(in.Str("id"), 0)
+	case "read":
+		n.MarkChat(in.Str("app"), in.Str("chat"))
+		return ok, nil
+	case "ask":
+		return n.Ask(context.Background(), in.Str("text"), in.Bool("voice"))
+	case "quick":
+		return n.Quick(in.Str("kind"), in.Str("text"), in.Str("date"))
+	case "confirm":
+		ctx, stop := context.WithTimeout(context.Background(), time.Minute)
+		defer stop()
+		msg, err := n.Confirm(ctx, in.Str("id"), in.Bool("yes"), nil)
+		return core.Doc{"text": msg}, err
+	case "prop":
+		return n.S.Get("props", in.Str("id")), nil
+	case "show":
+		n.Show(in.Str("view"), in.Str("arg"))
+		return ok, nil
+	case "chat":
+		var l []core.ChatMsg
+		if err := json.Unmarshal(raw, &l); err != nil {
+			return nil, err
+		}
+		return core.Doc{"new": n.AddChat(l)}, nil
+	case "calendar":
+		var l []core.PhoneEvent
+		if err := json.Unmarshal(raw, &l); err != nil {
+			return nil, err
+		}
+		return ok, n.SetPhoneEvents(l)
+	}
+	return nil, errors.New("no conozco " + op)
+}
