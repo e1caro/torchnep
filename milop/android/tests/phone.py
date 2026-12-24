@@ -147,7 +147,7 @@ def deeds(pc, phone):
     shot('31-farmacia')
     for want, text, activity in (('settings', 'abre los ajustes del móvil', 'com.android.settings'), ('the app by its name', 'abre WhatsApp', 'com.whatsapp')):
         card(text.replace('ó', 'o'))
-        ok(until(lambda: front(activity), 20), 'it opens ' + want)
+        ok(until(lambda: front(activity), 30), 'it opens ' + want) or print('      ', on(), flush=True)
 
     # A photo that another app shares goes to the question
     adb('push', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ui', 'icon.png'), '/sdcard/Pictures/ticket.png')
@@ -155,7 +155,7 @@ def deeds(pc, phone):
     pic = until(lambda: re.findall(r'_id=(\d+)', sh("content query --uri content://media/external/images/media --projection _id")), 20)
     if ok(pic, 'a photo on the phone'):
         sh(f'am start -W -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{pic[-1]} --grant-read-uri-permission -n app.milop/.Share')
-        ok(until(lambda: find('ticket'), 25), 'a photo shared from another app is clipped to the question')
+        ok(until(lambda: find('ticket'), 40), 'a photo shared from another app is clipped to the question') or print('      ', on(), flush=True)
         shot('33-foto')
 
     # An alarm, with the phone locked and put away
@@ -170,8 +170,8 @@ def deeds(pc, phone):
     shot('32-alarma')
     ok(tap('5 minutos más', 10), 'five minutes more')
     ok(until(lambda: not front('.Ring') and not sounds(), 10, 1), 'it stops at once')
-    left = until(lambda: pc.cols('alarms'), 20)
-    ok(left and left[-1]['time'] != when[1], '...and will sound again: ' + str(left))
+    ok(until(lambda: [a for a in pc.cols('alarms') if a['time'] != when[1]], 20), '...and will sound again: ' + str(pc.cols('alarms')))
+    ok(until(lambda: len(pc.cols('alarms')) == 1, 20), '...only then: ' + str(pc.cols('alarms')))
     sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; input keyevent HOME')
 
 

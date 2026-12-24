@@ -104,8 +104,21 @@ def field(secs=20):
 
 
 def write(text):
-    sh('input text "' + text.replace(' ', '%s') + '"')
-    time.sleep(.5)
+    """Writes in the box that has been touched. A slow emulator drops letters: then it is rubbed out and done again."""
+    for slow in range(3):
+        for piece in re.findall(r'\S+\s*', text) if slow else [text]:
+            sh('input text "' + piece.replace(' ', '%s') + '"')
+        if until(lambda: find(text), 6, .5):
+            return True
+        print('       it was not written there:', on(), flush=True)
+        sh('input keyevent KEYCODE_MOVE_END; input keyevent ' + 'KEYCODE_DEL ' * (len(text) + 6))
+        time.sleep(1)
+    return False
+
+
+def on():
+    """What can be read on the screen."""
+    return [n.get('text') for n in nodes() if n.get('text')]
 
 
 def card(text):
@@ -114,10 +127,7 @@ def card(text):
     sh('am start -W -n app.milop/.Quick --es kind ask')
     if not field():
         return False
-    write(text)
-    if not find(text):
-        print('       it was not written there:', [n.get('text') for n in nodes() if n.get('text')], flush=True)
-    return tap('Enviar', 10, exact=True)
+    return write(text) and tap('Enviar', 10, exact=True)
 
 
 def finish():
