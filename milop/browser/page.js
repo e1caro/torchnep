@@ -160,9 +160,15 @@
       const vv = visualViewport, z = vv ? vv.scale : 1;
       return { X: (x + px - (vv ? vv.offsetLeft : 0)) * z, Y: (y + py - (vv ? vv.offsetTop : 0)) * z, Clear: !!at && (d.contains(at) || at.contains(d)) };
     },
-    // A finger on the window reaches the page in its own time: hit says when it has.
-    arm: n => { const e = of(n), st = store(); st.hit = false; if (e) e.ownerDocument.addEventListener('click', () => { st.hit = true; }, { capture: true, once: true }); },
+    // A finger on the window reaches the page in its own time: hit says when it has. If it does not come, strike presses
+    // without it; should it come late after all, it is not let through, so that nothing is pressed twice.
+    arm: n => {
+      const e = of(n), st = store(), d = e && e.ownerDocument; st.hit = false; st.struck = 0; if (st.off) st.off(); if (!d) return;
+      const on = x => { if (x.isTrusted && Date.now() - st.struck < 6000) { x.stopImmediatePropagation(); x.preventDefault(); } else if (st.hit) return; st.hit = true; if (x.isTrusted) st.off(); };
+      st.off = () => d.removeEventListener('click', on, true); d.addEventListener('click', on, true);
+    },
     hit: () => store().hit !== false,
+    strike: n => { const st = store(), e = of(n); if (st.hit !== false || !e) return false; st.struck = Date.now(); e.click(); return true; },
     click: n => { const e = of(n); if (e) e.click(); },
     focus: (n, value) => {
       const e = of(n); e.focus();

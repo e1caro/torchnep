@@ -311,7 +311,13 @@ function look() {
   if (native && native.look) native.look(k, !S.light);
 }
 
-S.loadWeather = async () => { const w = await api('weather').catch(() => null); if (w && w.days) { S.weather = w; if (S.view === 'hoy') soon(); } };
+let sky = 0;
+S.loadWeather = async (wait = 10e3) => {
+  clearTimeout(sky);
+  const w = await api('weather').catch(() => null);
+  if (w && w.days) { S.weather = w; if (S.view === 'hoy') soon(); }
+  if (!w && wait < 20 * 60e3) sky = setTimeout(S.loadWeather, wait, wait * 2); // without a connection, or its service busy
+};
 S.reload = async () => {
   const d = await api('all');
   Object.assign(S, d); look();
@@ -365,6 +371,6 @@ document.fonts.addEventListener('loadingdone', () => { if (document.body.dataset
   await document.fonts.ready;
   try { await S.reload(); } catch (e) { main.innerHTML = h`<div class="page"><h1>Milop no responde</h1><p class="none">${e.message}. Ciérralo y ábrelo otra vez.</p></div>`.s; return; }
   addEventListener('hashchange', route); route(); follow(); // not before: a link can come while there is nothing to draw yet
-   S.loadWeather(); setInterval(S.loadWeather, 30 * 60e3);
+   S.loadWeather(); setInterval(() => S.loadWeather(), 30 * 60e3);
   document.body.dataset.ready = '1';
 })();

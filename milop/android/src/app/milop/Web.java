@@ -151,17 +151,16 @@ final class Web {
                 return;
             }
             float k = v.getWidth() / wide, x = (float) a.optDouble("x") * k, y = (float) a.optDouble("y") * k;
+            // Both at once, with the times of a quick touch: with a wait between them, a busy phone takes it for a long one.
             long t = SystemClock.uptimeMillis();
-            touch(v, t, MotionEvent.ACTION_DOWN, x, y);
-            Core.main.postDelayed(() -> {
-                touch(v, t, MotionEvent.ACTION_UP, x, y);
-                f.complete("");
-            }, 60);
+            touch(v, t - 60, t - 60, MotionEvent.ACTION_DOWN, x, y);
+            touch(v, t - 60, t, MotionEvent.ACTION_UP, x, y);
+            f.complete("");
         });
     }
 
-    private static void touch(View v, long t, int what, float x, float y) {
-        MotionEvent e = MotionEvent.obtain(t, SystemClock.uptimeMillis(), what, x, y, 0);
+    private static void touch(View v, long from, long at, int what, float x, float y) {
+        MotionEvent e = MotionEvent.obtain(from, at, what, x, y, 0);
         e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
         v.dispatchTouchEvent(e);
         e.recycle();
@@ -338,14 +337,15 @@ final class Web {
         }
     }
 
-    /** The boxes a page opens by itself. A notice is closed; a question is answered no, unless the person agreed to it. */
+    /** The boxes a page opens by itself. A notice is closed; a question is answered no, unless the person agreed to it.
+     *  A moment later, as when a person does: answered while it is still opening, the page felt no finger after it. */
     private static final class Boxes extends WebChromeClient {
         @Override
         public boolean onJsAlert(WebView v, String url, String text, JsResult r) {
             if (held) return false;
             said = text;
             asked = false;
-            r.confirm();
+            Core.main.post(r::confirm);
             return true;
         }
 
@@ -353,12 +353,12 @@ final class Web {
         public boolean onJsConfirm(WebView v, String url, String text, JsResult r) {
             if (held) return false;
             if (!accept.isEmpty() && accept.equals(text)) {
-                r.confirm();
+                Core.main.post(r::confirm);
                 return true;
             }
             said = text;
             asked = true;
-            r.cancel();
+            Core.main.post(r::cancel);
             return true;
         }
 
@@ -367,14 +367,14 @@ final class Web {
             if (held) return false;
             said = text;
             asked = true;
-            r.cancel();
+            Core.main.post(r::cancel);
             return true;
         }
 
         @Override
         public boolean onJsBeforeUnload(WebView v, String url, String text, JsResult r) {
             if (held) return false;
-            r.confirm();
+            Core.main.post(r::confirm);
             return true;
         }
     }

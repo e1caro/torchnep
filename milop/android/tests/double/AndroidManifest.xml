@@ -6,7 +6,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries><package android:name="app.milop"/></queries>
     <application android:label="WhatsApp" android:icon="@android:drawable/sym_action_chat">
-        <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.Light.NoActionBar"/>
+        <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
         <receiver android:name=".Chat" android:exported="true"/>
         <receiver android:name=".Keys$Told" android:exported="true"/>
         <service android:name=".Keys" android:exported="true" android:label="Prueba" android:permission="android.permission.BIND_INPUT_METHOD">

@@ -346,3 +346,55 @@ func TestLyingModel(t *testing.T) {
 		t.Fatalf("bookings: %q", web.Bookings())
 	}
 }
+
+// deaf is a window whose page does not feel the finger, or not until later.
+type deaf struct {
+	Driver
+	x, y float64
+}
+
+func (d *deaf) Tap(_ context.Context, x, y float64) error { d.x, d.y = x, y; return nil }
+
+func TestPressWithoutFeeling(t *testing.T) {
+	if !chromium.Can() {
+		t.Skip("no browser here")
+	}
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = io.WriteString(w, `<title>0</title><p>Cesta</p><button onclick="document.title++">Pagar</button>`)
+	}))
+	defer web.Close()
+	ctx := context.Background()
+	c, err := chromium.Start(ctx, t.TempDir(), flags()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	d := &deaf{Driver: c}
+	w := &Window{d}
+	if err := w.Open(ctx, web.URL); err != nil {
+		t.Fatal(err)
+	}
+	times := func(want string) *core.View {
+		t.Helper()
+		v, err := w.Look(ctx)
+		if err != nil || v.Title != want {
+			t.Fatalf("pressed %v times, not %s: %v", v, want, err)
+		}
+		return v
+	}
+	n := times("0").Things[0].N
+	if err := w.Press(ctx, n, ""); err != nil {
+		t.Fatal(err)
+	}
+	times("1")
+	_ = c.Tap(ctx, d.x, d.y) // the finger arrives now
+	times("1")
+	w.Driver = c // and from then on the page feels it
+	if err := w.Press(ctx, times("1").Things[0].N, ""); err != nil {
+		t.Fatal(err)
+	}
+	times("2")
+	_ = c.Tap(ctx, d.x, d.y) // the person, on their own
+	times("3")
+}

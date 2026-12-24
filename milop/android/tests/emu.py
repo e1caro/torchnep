@@ -155,11 +155,16 @@ def on():
 
 def card(text):
     """Asks something in the card over the home screen, as the widgets open it."""
-    sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')
-    sh('am start -W -n app.milop/.Quick --es kind ask')
-    if not field():
-        return False
-    return write(text) and tap('Enviar', 10, exact=True)
+    for _ in range(3):
+        sh('input keyevent BACK; input keyevent BACK; input keyevent HOME')
+        # The keys are obeyed in their own time: the home screen has to be there first, or it comes on top of the card.
+        until(lambda: 'app.milop' not in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15, .5)
+        time.sleep(1.5)
+        sh('am start -W -n app.milop/.Quick --es kind ask')
+        if field(8):
+            return write(text) and tap('Enviar', 10, exact=True)
+        print('       the card is not there:', on(), flush=True)
+    return False
 
 
 def finish():

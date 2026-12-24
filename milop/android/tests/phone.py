@@ -96,8 +96,8 @@ def errands(pc):
     time.sleep(4)
     ok(state('pendiente') and '10 € por persona' in last.get('warn', ''), 'it tells the condition the page puts')
     shot('05-encargo-aviso')
-    tap('Sí, reservar', 20)
-    ok(state('hecho'), 'the table is booked: ' + str(seen()['bookings']))
+    ok(tap('Sí, reservar', 20), 'the second yes')
+    ok(state('hecho') and len(seen()['bookings']) == 1, 'the table is booked: ' + str(seen()['bookings']))
 
     sh('am start -W -n app.milop/.Main')
     ok(field(), 'an order in the app')
@@ -119,7 +119,7 @@ def errands(pc):
     time.sleep(1)
     shot('07-encargo-pagar')
     ok(tap('Sí, pagar 24,94', 20), 'the yes to pay')
-    ok(state('hecho'), 'bought: ' + str(seen()['orders']))
+    ok(state('hecho') and len(seen()['orders']) == 1, 'bought: ' + str(seen()['orders']))
     shot('08-encargo-hecho')
     sh('input keyevent HOME')
     ok(until(lambda: 'app.milop/.Busy' not in sh('dumpsys activity services app.milop'), 20), 'the phone rests again')
@@ -186,7 +186,8 @@ def both(pc, phone):
         sky = pc.get('weather')
         ok(len(sky.get('days', [])) == 7, f"the forecast comes: {sky.get('temp')}° {sky.get('text')}")
         tap('Hoy', 10, exact=True)
-        ok(until(lambda: find('Ver la previsión'), 40, 2), '...on the phone too')
+        ok(until(lambda: find('Ver la previsión'), 60, 2), '...on the phone too') or print('      ', on(), flush=True)
+        shot('02-prevision')
 
     # ---- a message arrives ----
     sh("am broadcast -n com.whatsapp/.Chat --es from Irene --es text '¿Vienes el sábado? 🎉'")
