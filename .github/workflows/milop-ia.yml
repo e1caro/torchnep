@@ -6,7 +6,7 @@ name: milop-ia
 on:
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/milop-ia.yml", "milop/browser/page.js", "milop/core/errand.go", "milop/llama/*.go"]
+    paths: [".github/workflows/milop-ia.yml", "milop/browser/page.js", "milop/core/errand.go", "milop/core/sure.go", "milop/core/brain.go", "milop/llama/*.go"]
   workflow_dispatch:
 
 permissions:

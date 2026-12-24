@@ -944,7 +944,7 @@ func (n *Node) errand(ctx context.Context, id, what, start string) (string, erro
 				continue
 			}
 			if last {
-				s.Text, s.See = trip.honest(v, s.Text), trip.honest(v, s.See)
+				s.Text = trip.honest(v, s.Text)
 				_, _ = n.S.Put("props", id, Doc{"form": trip.form(v), "ticked": trip.ticked})
 				yes, err := n.mayI(ctx, id, w, v, th, s, warned)
 				if err != nil {
@@ -1161,8 +1161,8 @@ func (n *Node) mayI(ctx context.Context, id string, w Browser, v *View, t *Thing
 		verb = "¿Pulso «" + t.Name + "» en " + v.host() + "?"
 	}
 	what := capital(strings.TrimSpace(s.Text))
-	if what == "" {
-		what = capital(s.See)
+	if what == "" { // in the words of the page, not in what the model believes
+		what = tells(v)
 	}
 	f := Doc{"button": t.Name, "summary": clip(what, 400), "total": v.Total, "warn": ""}
 	if v.Pay && v.Total == "" {

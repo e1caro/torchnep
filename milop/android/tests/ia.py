@@ -58,6 +58,7 @@ def main():
     said, took = ask('cual es la capital de Italia', 420)
     ok('Roma' in said, f'the first answer, in {took:.0f} s: {said}')
     shot('43-ia-responde')
+    print('      ', re.findall(r'ia: .*', sh('logcat -d -v raw Milop:I *:S')), flush=True)
     print('      ', sh('for p in $(pidof libllama-server.so); do grep -E "VmRSS|RssAnon" /proc/$p/status; done').split(), flush=True)
     said, took = ask('escribe una frase para felicitar la navidad a mi tia', 420)
     ok(len(said) > 15, f'the second, in {took:.0f} s: {said}')

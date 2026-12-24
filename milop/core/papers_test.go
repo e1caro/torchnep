@@ -83,3 +83,35 @@ func TestOnlyWords(t *testing.T) {
 		t.Error("what follows about the same photo")
 	}
 }
+
+// Without a graphics card, only what has to do with the question: none to talk of the capital of Italy.
+func TestFewTools(t *testing.T) {
+	n := newTestNode(t, "Movil", "movil")
+	names := func(text string, past ...turn) string {
+		var l []string
+		for _, d := range n.brain.tools(about(askIn{Text: text, Past: past})) {
+			l = append(l, d["function"].(Doc).Str("name"))
+		}
+		return strings.Join(l, " ")
+	}
+	for text, want := range map[string]string{
+		"cual es la capital de Italia":                     "",
+		"¿quién pintó Las Meninas?":                        "",
+		"¿qué me pongo para una boda en enero?":            "",
+		"búscame una mesa para cenar en Casa Lola":         "encargo buscar buscar_internet leer_pagina",
+		"¿cómo se llama el sitio aquel de sushi de Cádiz?": "buscar_internet buscar_sitio llamar",
+		"mi hermana es alérgica a las nueces":              "recordar",
+	} {
+		if got := names(text); got != want {
+			t.Errorf("%s: %q", text, got)
+		}
+	}
+	if got := names("¿y para dos?", turn{Role: "user", Text: "reserva mesa en Casa Lola"}, turn{Role: "assistant", Text: "¿Para cuántos?"}); got != "encargo" {
+		t.Errorf("what goes on from before: %q", got)
+	}
+	for _, s := range toolSpecs {
+		if name := s["function"].(Doc).Str("name"); topics[name] == nil {
+			t.Errorf("%s has no words", name)
+		}
+	}
+}

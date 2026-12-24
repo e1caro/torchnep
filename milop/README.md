@@ -51,8 +51,9 @@ también lejos. Sin él se ponen al día al volver al wifi.
 ## Qué hace
 
 - **Compra, reserva y rellena por ti** en la web, en los ordenadores y en el móvil: «reserva mesa para 4 el sábado a las 9 en
-  Casa Lola», «cómprame una cafetera italiana». Abre las páginas, elige, rellena tus datos y se para antes del último botón:
-  te enseña qué, dónde y cuánto, y no lo pulsa hasta que dices que sí.
+  Casa Lola», «cómprame una cafetera italiana». Abre las páginas, elige, rellena tus datos (los de Ajustes, y si falta uno te
+  lo pregunta) y se para antes del último botón: te enseña qué, dónde, cuánto y lo que ha puesto en el formulario, y no lo
+  pulsa hasta que dices que sí.
 - **Correo y mensajes** de WhatsApp, Telegram, SMS y otros en una lista. Los lee, los resume y contesta.
 - **Lee fotos y documentos**: un tique, un contrato en PDF, una carta. Se los das en la caja donde escribes, arrastrándolos,
   o desde otra app del móvil con «Compartir».

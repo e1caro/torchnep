@@ -96,11 +96,15 @@ def field(secs=20):
                 break
         same, was[0] = now and now == was[0], now
         return same and now
-    p = until(still, secs, .5)
-    if p:
-        sh(f'input tap {p[0]} {p[1]}')
-        time.sleep(1.5)
-    return bool(p)
+    for _ in range(3):
+        p = until(still, secs, .5)
+        if p:
+            sh(f'input tap {p[0]} {p[1]}')
+            if until(lambda: any(n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true' for n in nodes()), 6, .5):
+                time.sleep(1)
+                return True
+        was[0] = None
+    return False
 
 
 def write(text):
@@ -111,6 +115,7 @@ def write(text):
         if until(lambda: find(text), 6, .5):
             return True
         print('       it was not written there:', on(), flush=True)
+        field(10)
         sh('input keyevent KEYCODE_MOVE_END; input keyevent ' + 'KEYCODE_DEL ' * (len(text) + 6))
         time.sleep(1)
     return False

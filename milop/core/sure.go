@@ -34,6 +34,7 @@ type trip struct {
 	queue   []*step         // what goes before anything else
 	written []string        // what has been filled in since the last button, which there is no need to fill in again
 	ticked  []string        // what has been accepted because the page demands it
+	picked  bool            // the hour is chosen
 	turns   int             // times the window has been left to the person to sign in
 	claims  int             // times the model has said it was done when it was not
 }
@@ -147,7 +148,63 @@ func (t *trip) sure(v *View, touched bool) *step {
 	if s := t.till(v); s != nil {
 		return s
 	}
-	return nil
+	return t.last(v, touched)
+}
+
+// last goes for the button that closes it when all is in place and there is only one: pressing it asks the person first.
+func (t *trip) last(v *View, touched bool) *step {
+	switch {
+	case t.agreed || v.Secret != "":
+		return nil
+	case t.buys && t.basket && !t.many && v.Pay && v.Total != "":
+	case t.books && touched && t.picked && t.ready(v):
+	default:
+		return nil
+	}
+	var b *Thing
+	for i := range v.Things {
+		x := &v.Things[i]
+		name := plain(x.Name)
+		if x.Kind != "botón" || x.Off || !reFinal.MatchString(name) || reHarm.MatchString(name) || regexp.MustCompile(`\b(?:cancelar|anular|eliminar|borrar|suscri\w*|subscribe)\b`).MatchString(name) {
+			continue
+		}
+		if b != nil || t.buys && regexp.MustCompile(`\b(?:compra\w* (?:ya|ahora)|buy|clic)\b`).MatchString(name) {
+			return nil // which one is for the model to say
+		}
+		b = x
+	}
+	if b == nil {
+		return nil
+	}
+	if queue, left := t.missing(v, b, &step{See: "Está todo puesto."}); len(left) > 0 {
+		return nil
+	} else if len(queue) > 0 {
+		t.queue = queue[1:]
+		s := queue[0]
+		s.N = s.on.N
+		return s
+	}
+	if !t.once(v, "botón final "+b.Name) {
+		return nil
+	}
+	return &step{See: "Está todo puesto.", Do: "pulsar", N: b.N}
+}
+
+var reTells = regexp.MustCompile(`€|\d{1,2}:\d\d|\b(?:envio|entrega|recibe\w*|llega\w*|direccion|calle|visa|mastercard|amex|paypal|bizum|acabada en|terminada en|personas|comensales|mesa|cobra\w*|cancela\w*|reembols\w*|devolu\w*)\b`)
+
+// tells are the lines of a page that say what one is agreeing to: what, how much, where to and with what it is paid.
+func tells(v *View) string {
+	var l []string
+	for _, s := range strings.Split(v.Text, "\n") {
+		s = strings.TrimSpace(s)
+		if s == "" || strings.HasPrefix(s, "[") || strings.HasPrefix(s, "(") || len(s) > 160 || !reTells.MatchString(plain(s)) || slices.Contains(l, s) {
+			continue
+		}
+		if l = append(l, s); len(l) == 8 {
+			break
+		}
+	}
+	return strings.Join(l, "\n")
 }
 
 // same is a thing of an earlier look as it is now: the numbers may have moved.
@@ -198,10 +255,12 @@ func (t *trip) asked(v *View) *step {
 			}
 		case x.Kind == "lista" && t.hour != "":
 			if o := option(x, t.isHour); o != "" && o != x.Val && t.once(v, "hora "+t.hour) {
+				t.picked = true
 				return &step{See: "Pongo la hora.", Do: "elegir", N: x.N, Text: o}
 			}
 		case (x.Kind == "botón" || x.Kind == "opción" || x.Kind == "enlace") && !x.On && t.hour != "" && t.isHour(x.Name) && t.ready(v):
 			if t.once(v, "hora "+t.day+t.hour) {
+				t.picked = true
 				return &step{See: "A las " + strings.TrimPrefix(t.hour, "0") + " hay sitio.", Do: "pulsar", N: x.N}
 			}
 		}
@@ -370,7 +429,7 @@ func (t *trip) missing(v *View, b *Thing, s *step) (queue []*step, left []string
 		switch {
 		case x.Data != "" && t.once(v, "falta "+x.Data+" "+x.Name):
 			queue = append(queue, &step{See: "Pongo tus datos.", Do: "escribir", Text: "{" + x.Data + "}", on: x})
-		case x.Kind == "casilla" && !x.On && reTerms.MatchString(plain(x.Name)) && t.once(v, "falta "+x.Name):
+		case x.Kind == "casilla" && !x.On && x.Data == "" && reTerms.MatchString(plain(x.Name)) && t.once(v, "falta "+x.Name):
 			t.ticked = append(t.ticked, x.Name)
 			queue = append(queue, &step{See: "Marco lo que la página obliga a aceptar.", Do: "pulsar", on: x})
 		default:
