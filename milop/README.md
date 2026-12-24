@@ -18,8 +18,11 @@ junto al reloj.
 **Segundo ordenador.** Lo mismo. Después, en el primero: Dispositivos, «Conectar otro», y en el segundo: Dispositivos,
 «Tengo un código». En Linux es `milop-linux`, que se abre en el navegador (`./milop-linux --instalar` lo deja en el menú).
 
-**Móvil (Android 8 o posterior).** Pasa `Milop.apk` al móvil y ábrelo. Android pedirá permiso para instalar desde ahí.
-En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del móvil, en el mismo wifi. Luego:
+**Móvil (Android 8 o posterior).** Pasa `Milop.apk` al móvil y ábrelo. Android pedirá permiso para instalar desde ahí. Si sale
+«Aplicación bloqueada para proteger tu dispositivo», es Google Play Protect: no deja instalar desde el navegador o los archivos
+ninguna app de fuera de su tienda que pueda leer las notificaciones, y así es como Milop lee WhatsApp. Si te fías de ella, en
+Google Play, tu foto, «Play Protect», el engranaje, desactiva «Analizar aplicaciones con Play Protect», instala `Milop.apk` y
+**vuelve a activarlo en cuanto termine**. En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del móvil, en el mismo wifi. Luego:
 
 1. En Ajustes, «Permisos de este móvil», concede los que quieras. Leer WhatsApp es «Leer y contestar mensajes». Si Android
    dice «Ajuste restringido»: ficha de Milop, tres puntos de arriba, «Permitir ajustes restringidos», y otra vez.
