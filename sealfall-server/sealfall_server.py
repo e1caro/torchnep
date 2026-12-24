@@ -34,8 +34,8 @@ import struct
 import time
 from pathlib import Path
 
-VERSION = 4
-CLANS = {c + n for c in ("cinder", "grove", "tide", "dusk", "storm", "stone") for n in ("", "2", "3")}
+VERSION = 5
+CLANS = {c + n for c in ("cinder", "grove", "tide", "dusk", "storm", "stone") for n in ("", "2", "3", "4")}
 NAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
 CARD_RE = re.compile(r"^[a-z0-9_]{1,24}$")
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -385,6 +385,14 @@ class Server:
     def plays_ok(self, msg):
         return msg.get("f") in CLANS and self.deck_ok(msg.get("deck")) and self.side_ok(msg.get("side"))
 
+    @staticmethod
+    def second_set(msg):
+        """True when a deck uses The Twelfth Wave; games older than hello v4 do not know those cards."""
+        return msg.get("set") == 2 or str(msg.get("f", "")).endswith("4")
+
+    def fits(self, conn, x):
+        return not x["new"] or conn.v >= 4
+
     def handle(self, conn, msg):
         t = msg.get("t")
         if t == "ping":
@@ -463,11 +471,13 @@ class Server:
         bo = self.format_of(conn, msg)
         if bo == 3 and self.conns[other["id"]].v < 3:
             return conn.send({"t": "err", "text": f"{other['name']} needs the newest game version for a best of 3."})
+        if self.second_set(msg) and self.conns[other["id"]].v < 4:
+            return conn.send({"t": "err", "text": f"{other['name']} needs the newest game version for these cards."})
         self.drop_invites(uid, "cancelled")
         self.queue.pop(uid, None)
         iid = secrets.token_hex(8)
         timer = asyncio.get_running_loop().call_later(INVITE_LIMIT, self.end_invite, iid, "expired")
-        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "timer": timer}
+        self.invites[iid] = {"id": iid, "from": uid, "to": other["id"], "f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg), "timer": timer}
         conn.send({"t": "waiting", "id": iid, "name": other["name"]})
         self.to(other["id"], {"t": "invite", "id": iid, "from": me["name"], "bo": bo})
 
@@ -487,7 +497,10 @@ class Server:
         a, b = inv["from"], inv["to"]
         if a in self.playing or b in self.playing or not self.online(a):
             return self.end_invite(inv["id"], "expired")
-        if inv["bo"] == 3 and conn.v < 3:
+        if inv["bo"] == 3 and conn.v < 3 or not self.fits(conn, inv):
+            return self.end_invite(inv["id"], "declined")
+        if self.second_set(msg) and self.conns[a].v < 4:
+            conn.send({"t": "err", "text": f"{self.st.user(a)['name']} needs the newest game version for these cards."})
             return self.end_invite(inv["id"], "declined")
         self.invites.pop(inv["id"])
         inv["timer"].cancel()
@@ -534,10 +547,10 @@ class Server:
         for other, q in list(self.queue.items()):
             if not self.online(other) or other in self.playing:
                 del self.queue[other]
-            elif q["bo"] == bo:
+            elif q["bo"] == bo and self.fits(conn, q) and (not self.second_set(msg) or self.conns[other].v >= 4):
                 del self.queue[other]
                 return self.make_match([(other, q["f"], q["deck"], q["side"]), (uid, msg["f"], msg.get("deck"), msg.get("side"))], bo)
-        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo}
+        self.queue[uid] = {"f": msg["f"], "deck": msg.get("deck"), "side": msg.get("side"), "bo": bo, "new": self.second_set(msg)}
         conn.send({"t": "queued", "on": True})
 
     def on_unqueue(self, conn, uid, me, msg):

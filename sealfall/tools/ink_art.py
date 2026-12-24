@@ -26,7 +26,7 @@ from ink_briefs import _PERSON, RITES, ALTS, ALT_FX, ALT_LOOK, ALT_WHO, BRIEFS, 
 
 SIZE = (800, 1120)
 CLAN = {"c": "cinder", "g": "grove", "t": "tide", "d": "dusk", "s": "storm", "r": "stone"}
-HEADS = dict(ch_vael="cinder", ch_ashka="cinder", ch_oma="grove", ch_rowan="grove", ch_seren="tide", ch_nereo="tide", ch_vesper="dusk", ch_lazar="dusk", ch_zeph="storm", ch_ravik="storm", ch_brokk="stone", ch_marga="stone", ch_kestra="cinder", ch_oren="storm", ch_liora="tide", ch_hollin="grove", ch_dagna="stone", ch_teodor="dusk")
+HEADS = dict(ch_vael="cinder", ch_ashka="cinder", ch_oma="grove", ch_rowan="grove", ch_seren="tide", ch_nereo="tide", ch_vesper="dusk", ch_lazar="dusk", ch_zeph="storm", ch_ravik="storm", ch_brokk="stone", ch_marga="stone", ch_kestra="cinder", ch_oren="storm", ch_liora="tide", ch_hollin="grove", ch_dagna="stone", ch_teodor="dusk", ch_nadira="cinder", ch_ansel="grove", ch_pelagia="tide", ch_casimir="dusk", ch_ilse="storm", ch_runa="stone")
 WASH = {"cinder": "burnt vermilion", "grove": "moss green", "tide": "deep sea blue", "dusk": "dusty violet", "storm": "old gold", "stone": "bronze brown"}
 NORMAL = ("Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook of magic: deep black brush shadows, very fine hatching in the lights, "
           "true adult proportions and real faces as if drawn from life, cloth drawn fold by fold, diluted ink for the air behind, almost no colour except one muted wash of {}. "

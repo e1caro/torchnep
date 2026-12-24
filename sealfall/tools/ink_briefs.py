@@ -1914,3 +1914,13 @@ _R8 = {
 for _k, _t in _R8.items():
     _d, _n = (ALTS, _k[:-4]) if _k.endswith("_alt") else (BRIEFS, _k)
     _d[_n] = (_t, *_d[_n][1:])
+
+from ink_wave import RITES_2, WAVE, WAVE_ALT, WAVE_WHO
+BRIEFS.update(WAVE)
+ALTS.update(WAVE_ALT)
+ALT_WHO.update(WAVE_WHO)
+RITES = set(RITES) | RITES_2
+
+from ink_covered import COVERED
+
+BRIEFS.update(COVERED)

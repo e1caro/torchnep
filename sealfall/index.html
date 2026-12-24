@@ -308,10 +308,10 @@ html.pgon #title{transform:translate3d(-20cqw,0,0);visibility:hidden;transition:
 .clan.on i{transform:scale(1.26) translateY(calc(var(--q)*-.6))}
 .clan:active i{transform:scale(.9)}
 .clan.shut i{filter:grayscale(1) brightness(1.15);opacity:.4}
-.heads{position:relative;isolation:isolate;display:flex;justify-content:center;gap:calc(var(--q)*3.4);margin:calc(var(--q)*-1.4) calc(var(--q)*-5) 0;padding:calc(var(--q)*17) calc(var(--q)*5) 0}
+.heads{position:relative;isolation:isolate;display:flex;justify-content:center;gap:calc(var(--q)*2.4);margin:calc(var(--q)*-1.4) calc(var(--q)*-5) 0;padding:calc(var(--q)*17) calc(var(--q)*5) 0}
 .heads::before{content:'';position:absolute;inset:0 0 calc(var(--q)*3);z-index:-1;background:var(--land) center 30%/cover no-repeat;-webkit-mask:linear-gradient(transparent,#000 24%,#000 72%,transparent);mask:linear-gradient(transparent,#000 24%,#000 72%,transparent);animation:fin .5s ease-out backwards}
 .ld{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*1.6);font:700 calc(var(--q)*4)/1 var(--text);color:var(--ink2);transition:transform .36s var(--eo)}
-.ld .card{--w:calc(var(--q)*26);box-shadow:0 calc(var(--q)*.7) calc(var(--q)*1.8) rgba(50,32,14,.34);transition:box-shadow .3s}
+.ld .card{--w:calc(var(--q)*20.6);box-shadow:0 calc(var(--q)*.7) calc(var(--q)*1.8) rgba(50,32,14,.34);transition:box-shadow .3s}
 .ld.on{color:var(--ink);transform:translateY(calc(var(--q)*-1.6))}
 .ld.on .card{box-shadow:0 calc(var(--q)*1.6) calc(var(--q)*3.4) rgba(50,32,14,.5)}
 .ld:not(.on) .card img{opacity:.62}
@@ -510,7 +510,7 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .pk .rb.t{--im:url(ui/pack_t.webp);--len:calc(var(--z)*416);left:calc(var(--z)*225);top:calc(var(--z)*7);width:calc(var(--z)*71);height:var(--len);transform:rotate(180deg)}
 .pk .rb.l{--im:url(ui/pack_l.webp);--len:calc(var(--z)*254);left:calc(var(--z)*96.5);top:calc(var(--z)*292.5);width:calc(var(--z)*73);height:var(--len);transform:rotate(90deg)}
 .pk .rb.r{--im:url(ui/pack_r.webp);--len:calc(var(--z)*252);left:calc(var(--z)*349.5);top:calc(var(--z)*293.5);width:calc(var(--z)*73);height:var(--len);transform:rotate(-90deg)}
-.pk .wax{left:calc(var(--z)*140);top:calc(var(--z)*301);width:calc(var(--z)*239);height:calc(var(--z)*243);background:url(icons/stamp.svg) center/58% no-repeat,url(ui/pack_wax.webp) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*.5) calc(var(--q)*.5) rgba(30,10,8,.5))}
+.pk .wax{z-index:3;left:calc(var(--z)*140);top:calc(var(--z)*301);width:calc(var(--z)*239);height:calc(var(--z)*243);background:url(icons/stamp.svg) center/58% no-repeat,url(ui/pack_wax.webp) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*.5) calc(var(--q)*.5) rgba(30,10,8,.5))}
 .pkhint{font:600 calc(var(--q)*4.2)/1.3 var(--num);color:#dccba6}
 .pktag{font:700 calc(var(--q)*5)/1.3 var(--num);text-align:center}
 .pktag.r1{color:#8fd8cd}.pktag.r2{color:#f2c464}.pktag.r3{color:#ff9d7d}
@@ -531,6 +531,20 @@ details.more p{padding-bottom:calc(var(--q)*3)}
 .pkc.r1 small{color:#8fd8cd}.pkc.r2 small{color:#f2c464}.pkc.r3 small{color:#ff9d7d}
 .pkwrap .acts{display:flex;gap:calc(var(--q)*2) calc(var(--q)*6);align-items:center;flex-wrap:wrap;justify-content:center}
 .flyc{position:absolute;z-index:60;border-radius:calc(var(--q)*1.4);object-fit:cover;box-shadow:0 calc(var(--q)*2) calc(var(--q)*4) rgba(40,24,10,.4);pointer-events:none;will-change:transform}
+
+.pk.w2 .rb.d{--im:url(ui/pack_d2.webp)}
+.pk.w2 .rb.t{--im:url(ui/pack_t2.webp)}
+.pk.w2 .rb.l{--im:url(ui/pack_l2.webp)}
+.pk.w2 .rb.r{--im:url(ui/pack_r2.webp)}
+.pk.w2 .wax{background-image:url(icons/stamp.svg),url(ui/pack_wax2.webp)}
+.pk2{display:flex;justify-content:center;gap:calc(var(--q)*6);padding:calc(var(--q)*2) 0 calc(var(--q)*1)}
+.pk2 button{display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*2.6);width:calc(var(--q)*32);font:700 calc(var(--q)*4.2)/1.2 var(--text);color:var(--ink);transition:scale .16s var(--io)}
+.pk2 button:active{scale:.95}
+.pk2 i{width:calc(var(--q)*25);height:calc(var(--q)*40.4);background:url(ui/pack_mini.webp) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--q)*1) calc(var(--q)*1.8) rgba(40,24,10,.45));rotate:-3deg}
+.pk2 i.w2{background-image:url(ui/pack_mini2.webp);rotate:3deg}
+.nheads{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--q)*2.4);justify-items:center;padding:calc(var(--q)*1) 0}
+.nheads .card{--w:calc(var(--q)*20);box-shadow:0 calc(var(--q)*.5) calc(var(--q)*1.5) rgba(50,32,14,.34)}
+.nheads .pw,.nheads .mt{display:none}
 /* 12. The big moments. */
 #modal.full,#modal.opaque{background:var(--sheet)}
 #modal.deep{background:url(ui/night.webp) center/100% 100% no-repeat}
@@ -987,10 +1001,10 @@ html.pcw .dks .row1{flex-wrap:wrap}
 .lbig small,.lhd small{display:block;font:500 calc(var(--q)*4)/1.4 var(--text);color:var(--ink2);padding:0 calc(var(--q)*1)}
 .lhd small{color:var(--fc)}
 .lhd .lpic{aspect-ratio:1.42}
-.ltrio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--q)*2);margin-top:calc(var(--q)*3)}
+.ltrio{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--q)*1.6);margin-top:calc(var(--q)*3)}
 .ltrio button{display:flex;flex-direction:column;align-items:center;gap:calc(var(--q)*1.4);min-width:0;transition:scale .16s var(--io)}
 .ltrio button:active{scale:.95}
-.ltrio .card{--w:calc(var(--q)*26);box-shadow:0 calc(var(--q)*.6) calc(var(--q)*1.8) rgba(50,32,14,.36)}
+.ltrio .card{--w:calc(var(--q)*20.4);box-shadow:0 calc(var(--q)*.6) calc(var(--q)*1.8) rgba(50,32,14,.36)}
 .ltrio .pw,.ltrio .mt{display:none}
 .ltrio b{font:700 calc(var(--q)*4.4)/1.1 var(--text)}
 .ltrio small{font:500 calc(var(--q)*3.3)/1.25 var(--text);color:var(--ink2);text-align:center;text-wrap:balance}
@@ -1077,6 +1091,8 @@ html.tab .lhero{margin-inline:calc(var(--pi)*-1);height:calc(var(--q)*150)}html.
   <symbol id="i-cover" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.0 1.6L14.1 2.4L16.1 3.1L18.1 3.8L20.2 4.6L20.1 6.4L20.0 8.3L19.9 10.2L19.8 12.0L18.9 14.0L17.9 16.0L17.0 18.0L15.3 19.5L13.7 21.1L12.0 22.6L10.3 21.1L8.7 19.5L7.0 18.0L6.1 16.0L5.1 14.0L4.2 12.0L4.1 10.2L4.0 8.3L3.9 6.4L3.8 4.6L5.8 3.8L7.9 3.1L9.9 2.4L12.0 1.6ZM12.0 4.2L17.7 6.2L17.4 11.8L15.2 16.4L12.0 19.4Z"/></g></symbol>
   <symbol id="i-hour" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4.6 3.6L5.6 3.9L6.6 3.9L7.6 3.8L8.6 3.8L9.5 3.8L10.5 3.8L11.5 3.9L12.5 4.1L13.5 4.2L14.5 4.3L15.5 4.2L16.5 4.1L17.4 3.9L18.4 3.8L19.4 3.4L19.4 2.0L18.4 1.7L17.4 1.5L16.4 1.3L15.4 1.2L14.4 1.2L13.5 1.2L12.5 1.4L11.5 1.5L10.5 1.7L9.5 1.7L8.5 1.7L7.5 1.7L6.6 1.6L5.6 1.6L4.6 1.9Z"/><path d="M4.6 22.0L5.6 22.3L6.6 22.3L7.6 22.3L8.6 22.4L9.5 22.4L10.5 22.4L11.5 22.5L12.5 22.6L13.5 22.7L14.5 22.7L15.5 22.6L16.4 22.5L17.4 22.3L18.4 22.2L19.4 21.8L19.4 20.5L18.4 20.1L17.4 20.1L16.4 20.0L15.4 19.9L14.5 19.9L13.5 19.9L12.5 20.0L11.5 20.1L10.5 20.1L9.5 20.2L8.5 20.2L7.6 20.2L6.6 20.3L5.6 20.3L4.6 20.6Z"/><path d="M6.5 4.1L8.2 3.9L10.1 4.1L11.9 3.8L14.0 4.0L15.9 4.2L17.8 4.0L17.3 6.1L16.7 8.4L15.7 9.8L14.2 10.7L12.9 11.9L14.2 13.2L15.4 14.4L16.9 15.6L17.3 17.8L17.5 20.1L15.9 19.9L13.7 20.0L12.0 20.0L10.3 20.1L8.4 19.8L6.4 20.1L6.6 17.6L7.3 15.8L8.3 14.5L9.6 13.3L11.1 11.9L9.6 10.9L8.5 9.7L7.2 8.3L7.0 6.3L6.4 4.0Z"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2.6 13.3L2.4 14.0L2.1 14.9L2.5 15.9L3.0 16.9L3.5 18.1L4.2 19.2L5.1 20.4L6.3 21.3L8.1 21.8L10.0 21.5L11.4 20.5L12.2 19.8L12.8 19.1L13.6 18.3L14.2 17.4L15.0 16.5L15.7 15.6L16.4 14.6L17.1 13.6L17.8 12.6L18.4 11.5L19.1 10.6L19.7 9.6L20.3 8.8L20.9 7.9L21.1 7.1L21.2 6.1L21.5 4.8L20.6 4.1L19.4 4.8L18.5 5.2L17.8 5.7L17.2 6.6L16.6 7.4L15.9 8.3L15.2 9.2L14.4 10.2L13.6 11.0L12.8 11.9L12.1 12.8L11.4 13.7L10.8 14.6L10.2 15.3L9.6 16.1L9.1 16.6L8.7 17.1L8.1 17.5L8.2 17.5L8.4 17.5L8.2 17.3L7.7 16.8L7.3 16.0L6.8 15.1L6.4 14.1L5.9 13.2L4.9 12.6L4.1 12.4Z"/></g></symbol>
+  <symbol id="i-crest" viewBox="0 0 24 24"><g fill="currentColor"><path d="M1.6 20.6L1.8 19.7L2.0 18.4L2.3 16.9L2.7 15.3L3.1 13.8L3.6 12.4L4.2 11.1L4.9 9.9L5.6 8.7L6.4 7.5L7.3 6.5L8.2 5.6L9.2 4.9L10.2 4.2L11.3 3.7L12.4 3.4L13.5 3.1L14.6 3.0L15.6 3.1L16.7 3.3L17.8 3.6L18.8 4.1L19.6 4.6L20.4 5.2L21.0 5.9L21.6 6.8L22.0 7.7L22.3 8.7L22.5 9.6L22.6 10.4L22.5 11.1L22.3 11.8L21.9 12.4L21.5 12.9L21.1 13.3L20.6 13.6L20.1 13.7L19.5 13.8L18.8 13.7L18.2 13.5L17.7 13.3L17.4 13.0L17.4 12.7L17.6 12.3L18.0 11.8L18.4 11.3L18.7 10.8L18.8 10.4L18.7 10.0L18.5 9.5L18.2 9.0L17.8 8.6L17.4 8.2L17.0 8.0L16.5 7.9L15.9 7.8L15.3 7.8L14.7 7.9L14.1 8.1L13.6 8.4L13.1 8.8L12.7 9.3L12.2 9.9L11.8 10.6L11.6 11.3L11.4 12.0L11.4 12.8L11.4 13.6L11.6 14.5L11.9 15.3L12.2 16.1L12.6 16.8L13.1 17.4L13.7 17.9L14.4 18.3L15.2 18.7L16.0 19.1L16.8 19.4L17.9 19.7L19.5 19.9L21.1 20.2L22.3 20.3L22.8 20.5L22.2 20.6L20.0 20.7L16.5 20.7L12.2 20.7L7.9 20.6L4.1 20.6L1.6 20.6Z"/></g></symbol>
+  <symbol id="i-brave" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4.1 1.8L3.9 2.8L3.9 3.8L4.0 4.8L4.1 5.7L4.1 6.7L4.2 7.7L4.2 8.7L4.2 9.7L4.2 10.6L4.2 11.6L4.2 12.6L4.2 13.6L4.2 14.6L4.2 15.6L4.2 16.5L4.2 17.5L4.3 18.5L4.3 19.5L4.3 20.5L4.4 21.4L4.8 22.4L5.9 22.4L6.3 21.4L6.4 20.4L6.5 19.4L6.5 18.5L6.5 17.5L6.5 16.5L6.4 15.5L6.4 14.5L6.3 13.6L6.2 12.6L6.2 11.6L6.2 10.6L6.2 9.6L6.1 8.6L6.1 7.7L6.1 6.7L6.1 5.7L6.1 4.7L6.1 3.7L6.1 2.8L5.7 1.8Z"/><path d="M6.4 2.9L8.3 3.2L10.5 3.2L12.0 3.4L14.1 3.8L15.8 3.6L17.7 3.8L19.6 4.1L21.6 4.1L20.1 5.6L18.7 7.2L17.3 8.6L18.7 10.2L19.7 12.0L21.2 13.3L19.0 13.6L16.9 13.4L14.7 13.8L13.0 13.6L10.9 13.7L8.7 13.9L6.9 13.7L6.6 11.6L6.7 9.6L6.8 7.4L6.5 5.0L6.5 2.9Z"/></g></symbol>
 <!-- inkicons:end -->
 </defs></svg>
 <div id="app">
@@ -1094,12 +1110,12 @@ html.tab .lhero{margin-inline:calc(var(--pi)*-1);height:calc(var(--q)*150)}html.
 'use strict';
 /* ===================== card data ===================== */
 const FACTIONS={
-  cinder:{name:'Cinder Vanguard',short:'Cinder',heads:['ch_vael','ch_ashka','ch_kestra'],blurb:'Fast and fierce. Dash allies strike the turn they land, and Blaze allies strike twice when they win.'},
-  grove:{name:'Verdant Circle',short:'Verdant',heads:['ch_oma','ch_rowan','ch_hollin'],blurb:'Patient and hard to break. Guardians hold the line while Growth makes small allies big.'},
-  tide:{name:'Glass Tide',short:'Tide',heads:['ch_seren','ch_nereo','ch_liora'],blurb:'Clever and slippery. Draw deep, send threats back to hand, and let Rites power up Echo allies.'},
-  dusk:{name:'Umbral Court',short:'Umbral',heads:['ch_vesper','ch_lazar','ch_teodor'],blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the Gravebound feed on them.'},
-  storm:{name:'Storm Aerie',short:'Storm',heads:['ch_zeph','ch_ravik','ch_oren'],blurb:'Many quick strikes. Volt allies hit harder with every attack you make in a turn.'},
-  stone:{name:'Stone Hold',short:'Stone',heads:['ch_brokk','ch_marga','ch_dagna'],blurb:'Slow and unbreakable. Armored allies stand firm when attacked, then the giants arrive.'}
+  cinder:{name:'Cinder Vanguard',short:'Cinder',heads:['ch_vael','ch_ashka','ch_kestra','ch_nadira'],blurb:'Fast and fierce. Dash allies strike the turn they land, and Blaze allies strike twice when they win.'},
+  grove:{name:'Verdant Circle',short:'Verdant',heads:['ch_oma','ch_rowan','ch_hollin','ch_ansel'],blurb:'Patient and hard to break. Guardians hold the line while Growth makes small allies big.'},
+  tide:{name:'Glass Tide',short:'Tide',heads:['ch_seren','ch_nereo','ch_liora','ch_pelagia'],blurb:'Clever and slippery. Draw deep, send threats back to hand, and let Rites power up Echo allies.'},
+  dusk:{name:'Umbral Court',short:'Umbral',heads:['ch_vesper','ch_lazar','ch_teodor','ch_casimir'],blurb:'Patient and cruel. Stalkers slip past Guardians, the fallen come back, and the Gravebound feed on them.'},
+  storm:{name:'Storm Aerie',short:'Storm',heads:['ch_zeph','ch_ravik','ch_oren','ch_ilse'],blurb:'Many quick strikes. Volt allies hit harder with every attack you make in a turn.'},
+  stone:{name:'Stone Hold',short:'Stone',heads:['ch_brokk','ch_marga','ch_dagna','ch_runa'],blurb:'Slow and unbreakable. Armored allies stand firm when attacked, then the giants arrive.'}
 };
 const CARDS={};
 /* The story of the world: its history, the six lands, one entry for each leader and one line for each card. */
@@ -1109,6 +1125,92 @@ const LEADTALE={"ch_vael":{"home":"Ashmouth","seals":"Sewn inside his coat","wan
 const NAMES=[["cinder","Nadira","of the Twelve Bridges",4,"She builds the bridges over the lava, and every spring she builds them again. She found her four pieces in the ashes of four bridges. She is on the fifth."],["cinder","Tobar","the Cold Smith",3,"He works iron without a fire, by being very angry with it. He says that he would have kept the Seal in one piece. He cannot think why Vael always leaves the room."],["cinder","Odile","Who Insures Houses",2,"The most frightened woman in Ashmouth and the richest. She can tell you what will burn next, and has a paper that says so."],["cinder","Cosmo","the Night Watchman",1,"He rings the bell for fire and the bell for the dragon. One of Ashka’s sparks lives in his lamp. They play cards, and he has begun to lose."],["grove","Ansel","Keeper of the Wax",4,"His family gave the wax for the first Seal. His bees make it again, dark red, and only on one hill. They started the week before the Fall, as if somebody had ordered it."],["grove","Briony","the Hedge Judge",3,"She hears both sides, thinks for a day and plants the guilty one. They can come out when they flower."],["grove","Tansy","the Cook",1,"She can cook a soup that cures you and one that does not, and they taste the same. She had Oma’s pans for six months. They were the happiest of her life."],["grove","Faolan","Who Came Back",5,"He walked into the forest at Lidwell on the morning after the Fall and came out nine years later. For him it was the same afternoon. He has five pieces, and thinks that everybody has."],["tide","Marisol","Captain of the Empty Ship",4,"Each year she sails a freshly painted ship out to the serpent and leaves it there. The two of them have never spoken. She has started to bring two cups."],["tide","Ondo","the Glassblower",2,"He blew the glass that shows Seren one true thing a day. He made two on the same day. He keeps the other in a sack, because it shows what is not true, and it is very good at it."],["tide","Halvard","of the Other Lighthouse",3,"His lamp burns all year and goes out by itself on the night of the wave. He has tried new oil, a new lamp and staying awake."],["tide","Pelagia","Who Walks Below",4,"She takes one breath in Saltlight and walks to the next harbour along the bottom. Down there is a spring of water so cold that it has never moved. She alone knows the way."],["dusk","Ottoline","Who Sent Her Regrets",4,"She was asked to the king’s funeral supper and wrote back that she was unwell. The note has a date on it. It is the day before the invitations went out."],["dusk","Casimir","the Heir",3,"He will be king when his uncle stays down. He has practised waving from the balcony for eleven years. He is not a bad man, and he brings Dagna a hot drink."],["dusk","Perpetua","Who Rings the Bell",2,"The bell of Candlemere has been cracked since the Fall. She alone can ring it so that only the right dead wake up. She has had two bad days."],["dusk","Vesna","of the Warm Stove",0,"Teodor’s mother. The coal in her stove has never gone out. Lately, at night, it has begun to say where it comes from. She hums loudly when her son is in the room."],["storm","Ilse","Who Brought the Ladders",4,"She led six raids on the Aerie and lost all of them. Then she asked for a room. She teaches the children how walls are climbed, and sleeps with her door open like everybody else."],["storm","Jory","Whose Barley It Was",1,"On the night of the Fall he got forty minutes of rain, exactly as he had ordered. He knows where Zephra’s storm was. He tried to say so once, and three very polite people came to buy barley."],["storm","Safiya","the Kite Maker",3,"She sews every kite of the Aerie and has never left the ground. She has one more in the cellar. It is black, it is as big as a barn, and she has not finished the tail."],["storm","Dragan","Who Ran",2,"He was winning his fight with Ravik. Then the thunder came around the corner. He is the only man who saw its face, and he tells people that he did not see anything."],["stone","Runa","of the Old Stamp",4,"Her family cut the stamp for the Great Seal. It is under her bed, in a sock. The picture on it is not the picture that everybody remembers."],["stone","Ingrid","Who Weighs",3,"She keeps the true pound of the six lands. Eleven years ago it began to weigh a little less. She has told the king. They are both waiting to be sure."],["stone","Magnus","Who Dug Too Far",4,"He went deeper than any miner in the Hold and found a door, with a light under it. He knocked. He tells the story up to there."],["stone","Meera","Who Wrote the Law",1,"She was the clerk in the room on the night when the Law of the Table was made. There are nine rules. Everybody signed. She has never been asked why the paper has a second page."],["","Leofric","the Last Abbot",0,"He kept the Seal for thirty years and told a king that there was no crack in it. He sells onions now, in a town where nobody knows him, and every night he checks that the lids are on."]];
 const LINE={"c_pup":"He runs ahead of every fire. He thinks that they are racing.","c_imp":"Sleeps in the forge. Smiths knock twice before they light it.","c_fox":"The farmers forgave her for the hens. The hayfield is another matter.","c_tort":"He carried slag out of Ashmouth for ninety years. Some of it stayed on.","c_sprite":"The whole street dries its washing when she practises. Nobody has asked if she minds.","c_rat":"His fuses are as short as ever. He is not as quick as he was.","c_ram":"The gate of Ashmouth has been rebuilt six times. He is very fond of the gate.","c_drake":"The valley has one bell for fire and one for Ryze. They ring them together.","c_colossus":"Where he lies down, the snow melts for a mile. Ashmouth plants its beans around him.","c_shimmer":"Swing at the shield. The shield is one step to the left.","c_scorch":"There was one spell in the book. It has been read.","c_drums":"The drummers always promise to start slowly.","c_brand":"Her mother carried this flag, and so did her grandmother. The pole is new.","c_thrower":"He used to be a baker. He says that the oven was too small.","c_volley":"Somebody in the hut had complained about the dark.","c_dancer":"One dance pays for her supper. The inns keep a bucket of sand by the door.","c_bellows":"Nine forges light when he breathes out. Ashmouth sets its clocks by his yawn.","c_phoenix":"Her nest burned down on the night of the Fall. She moved straight back in.","c_wildfire":"Nobody gave the order. The hares left first.","g_mite":"He reports to Oma every evening. Most of the report is about slugs.","g_sprout":"Every child in Highbough has reached for that leaf. Once.","g_guard":"He planted the hedge the year his daughter was born. He looks after both.","g_seed":"She kept one seed of everything, just in case. The case came.","g_boar":"The moss on his back is older than the path he is ploughing up.","g_stag":"Lost people follow the lanterns home. Nobody knows who lights them.","g_ent":"He stood still for one winter and owls moved in. He waited until spring to sneeze.","g_elder":"The pines on her back are the third wood she has carried. She misses the first.","g_titan":"The forest did not grow around Yggra. It follows.","g_bark":"The oak does not hit back. It lets you get tired.","g_tangle":"The sword was only left here for one night.","g_surge":"The stump was dead, so Highbough used it as a table. Then the table flowered.","g_archer":"She never hunts in her own wood. The deer know this, and are rude about it.","g_warden":"He walks the same round every day. The path is exactly as wide as he is.","g_spring":"Snow on the roots and four green leaves. Highbough rang its bell all day.","g_hedge":"Twelve foxes have tried. They do not talk about it.","g_bear":"In autumn he is a large bear. By the first snow he is a problem.","g_shepherd":"He never had a flock. They turned up, and he had a stick.","g_seedfall":"The wind does the planting. All Highbough has to do is keep the goats in.","t_minnow":"He goes down with one breath and a spear, and comes up with other people’s anchors.","t_fry":"The first thing a raider meets in Saltlight is a fish, at speed.","t_seer":"She shuts her eyes, so that the pool can look.","t_crab":"Toll for crossing the reef: one boot.","t_heron":"She stands so still that the fish use her for shade. It is good shade. It ends.","t_newt":"The sea goes where she points. She points away from the houses.","t_eel":"Every wreck in the bay has a tenant. It is always Morrow.","t_ray":"The sailors thought that the cloud was above them.","t_levi":"Saltlight sends her one ship a year, empty and freshly painted. She has never sunk another.","t_veil":"The wave stands still until the raiders go home.","t_rip":"You may row as hard as you like.","t_insight":"The pearl shows the sky of some other night. Seren has not found out which.","t_gull":"Every letter arrives. Most have been read, and one had jam on it.","t_turtle":"The castle was built on an island. The island woke up and was polite about it.","t_maelstrom":"On the charts it is a small cross and the word no.","t_jelly":"She comes up with the moon and leaves before the fishermen agree on what she was.","t_octo":"The library sank with the old harbour. Sepia has got as far as the letter M.","t_siren":"She sings to the rocks. It is the ships that misunderstand.","t_mirror":"Ask it twice. The second answer is the honest one.","d_moth":"Carries the Regent’s orders through keyholes. Eats the ones she regrets.","d_wisp":"She lights the late ones home through Candlemere. The very late ones too.","d_shade":"He keeps the key of the cemetery. It is for letting people in.","d_thief":"He only steals lanterns. The Court would like to know what he does not want seen.","d_guard":"The stone he hides behind will be his own. He says that it saves time.","d_mourner":"She lights each candle from the last one. The first was at the king’s funeral.","d_digger":"He plants them in rows and waters them on Sundays. Some do come up.","d_fencer":"He salutes before every duel. It is the last slow thing he does.","d_bat":"She lives on figs. Nobody who has met her in the dark believes it.","d_banshee":"She weeps before the bad news, not after. People have asked her to stop.","d_reaper":"He only wants to see if things are being done properly.","d_shroud":"The cat sleeps under it. Nothing else has dared.","d_snuff":"The Court has a servant for this. He is paid by the candle.","d_requiem":"It cracked on the night of the Fall. It still rings, and they still come.","d_terror":"It lived under the bed until he grew up. Now it has the ceiling.","d_adder":"Please leave your flowers at the next grave.","d_weaver":"Give her one thread of somebody and she can finish them. Ask what she means by finish.","d_ferry":"One coin takes you across. For two, he looks away while you climb back in.","d_bargain":"Shake on it. Count your fingers later.","s_wren":"Weighs as much as a coin. Has stopped a cavalry charge.","s_swift":"Swifts sleep while they fly. Tik has not had time.","s_kite":"Kestra taught her the roofs. She learned falling by herself.","s_owl":"The Aerie has a watchman. The watchman has Hoot.","s_hawk":"He was sent up there to tame a hawk. The hawk remembers it differently.","s_ram":"There is a bridge. He has seen the bridge.","s_chanter":"One long note, and the wind sits down to listen.","s_griffin":"The heralds asked him to stand like the one on the shield. They have a new shield now.","s_roc":"Sailors call it an eclipse, and row.","s_djinn":"He owed the desert three favours. The storms he does for himself.","s_wyrm":"Zephra calls. Sometimes Voltara is in the mood.","s_gust":"The leaves knew it one second before the archers did.","s_bolt":"Yesterday that peak was a little taller.","s_updraft":"The first lesson at the Aerie is one word long. Lean.","s_squall":"The keeper lit the lamp, said a bad word and went downstairs.","s_juno":"She blows once and three towers are awake. Nobody has made her blow twice.","s_crane":"She dances at the first frost. Armies have lost whole afternoons to it.","s_flock":"One starling is a bird. Flit is never one starling.","s_chain":"It asked the first tower the way to the second.","r_pebble":"It is only a pebble. He would die for it, and has come close.","r_mole":"He dug the best tunnel in the Hold while he was looking for dinner.","r_shield":"The shield was her grandfather’s. So was the habit of not moving.","r_goat":"Nobody saw him go up. Nobody ever does.","r_smith":"One rune on every blade. It says mind your fingers, in a very old language.","r_golem":"The potters thought that they were digging up clay. The clay objected.","r_bear":"The cave is taken.","r_miner":"He goes down before light and comes up after dark. He asks people how the weather was.","r_ogre":"The shepherds leave him apples. He leaves the shepherds.","r_wurm":"It is pronounced nice. She is not.","r_titan":"The map shows a mountain here. It is last year’s map.","r_wall":"The arrows are welcome to stay.","r_crush":"The mountain had been meaning to do it for years.","r_forge":"The rune is already in the iron. You hit it until it comes out.","r_mend":"Gold in the crack, so that everyone can see where it broke.","r_beetle":"In the Hold you knock on a beetle for luck. Onyx knocks back.","r_tor":"When a slope is about to fall, he goes and stands under it. The slope thinks again.","r_giant":"A traveller camped against this hill for a week. Then it turned over.","r_quake":"The goat was there before the street broke. The goat will not discuss it.","ch_vael":"The flame in his hand goes out when he lies. When asked, he puts the hand in his pocket.","ch_ashka":"Sixty-one sparks fell on her market. She knows them all by name.","ch_kestra":"She saw the whole Fall from above, and has sold the map six times.","ch_oma":"The Seal was a lid. Ask who is cooking.","ch_rowan":"Shoes off, please. The well is listening.","ch_hollin":"Eleven miles of wall, and not one straight line in it.","ch_seren":"One true picture a day. She does not get to pick.","ch_nereo":"Eleven waves so far. He has sold his house.","ch_liora":"She gave the Seal away, piece by piece. Twice to the wrong person.","ch_vesper":"Regent until the king stays buried. It has been eleven years.","ch_lazar":"Twelve dead guests and one empty chair. It is not his, so he stands.","ch_teodor":"His first theft was one coal. It is still warm.","ch_zeph":"Everyone says that her storm broke the Seal. She lets them.","ch_ravik":"The first two thunders were for other people.","ch_oren":"His book says that the night was clear. Nobody asks to see the book.","ch_brokk":"He found the crack in the Seal. He wrote a letter about it and did not sign.","ch_marga":"It was only meant to be until morning.","ch_dagna":"She has buried the king four times. He always thanks her."};
 const def=(id,faction,type,name,sub,cost,power,cover,o={})=>CARDS[id]={id,faction,type,name,sub,cost,power,cover,kw:[],tx:[],...o};
+/* ===================== second set: The Twelfth Wave ===================== */
+const SET2=new Set(),def2=(id,...a)=>{SET2.add(id);const c=def(id,...a);c.set=2;return c;};
+def2('ch_nadira','cinder','champ','Nadira','of the Twelve Bridges',0,5,0,{about:'One card opens the way for the next. Her second card each turn is cheaper, and late in the duel everyone arrives stronger.',tx:[['Passive','The second card you play each turn costs 1 less.'],['Awakened','Your allies arrive with +1 power for good.']]});
+def2('ch_ansel','grove','champ','Ansel','Keeper of the Wax',0,5,0,{seals:6,about:'He has more wax than anybody. Six seals instead of five, and behind them a wall of Guardians.',tx:[['Passive','You begin the duel with 6 seals.'],['Awakened','Your Guardians have +1 power.']]});
+def2('ch_pelagia','tide','champ','Pelagia','Who Walks Below',0,5,0,{about:'She leads the Deep. Nobody can step in front of what comes from below.',tx:[['Passive','Guardians cannot block your Deep allies.'],['Awakened','Your Deep allies have +1 power.']]});
+def2('ch_casimir','dusk','champ','Casimir','the Heir',0,5,0,{about:'Nobody wants to be the first to hit a prince. Late in the duel his small court comes back to him.',tx:[['Passive','Your leader has +2 power against the first attack on him each turn.'],['Awakened','At the start of your turn, the best ally in your trash that costs 2 or less returns to play.']]});
+def2('ch_ilse','storm','champ','Ilse','Who Brought the Ladders',0,5,0,{about:'She has lost six raids and is not tired. The further behind she is, the harder her people climb.',tx:[['Passive','On your turn, your allies have +1 power while you have fewer seals than the rival.'],['Awakened','The first ally you play each turn has Dash.']]});
+def2('ch_runa','stone','champ','Runa','of the Old Stamp',0,5,0,{about:'Every evening she puts her stamp on the smallest one. In a long duel nobody is small any more.',tx:[['Passive','At the end of your turn, your ally with the least power gets +1 power for good.'],['Awakened','It gets +2 instead.']]});
+def2('c_martin','cinder','ally','Cinda','Soot Martin',1,2,0,{tribe:'wing',kw:['dash']});
+def2('c_mason','cinder','ally','Petro','Bridge Mason',2,3,1,{tribe:'folk',kw:['crest']});
+def2('c_ox','cinder','ally','Rusk','Cinder Bison',4,5,1,{tribe:'beast',kw:['dash','brave']});
+def2('c_monitor','cinder','ally','Varra','Lava Monitor',5,6,0,{tribe:'beast',kw:['cleave','crest']});
+def2('c_collapse','cinder','rite','Burn the Bridge','',2,0,0,{main:{k:'trade',max:6},tx:[['Main','Defeat one of your allies, then a rival ally with 6 or less power.']]});
+def2('g_bee','grove','ally','Hum','Wax Bee',1,1,2,{tribe:'wing',kw:['crest']});
+def2('g_badger','grove','ally','Digory','Hive Badger',3,4,2,{tribe:'beast',kw:['guard','brave']});
+def2('g_nurse','grove','ally','Ivo','Hive Keeper',4,4,2,{tribe:'folk',onPlay:{k:'rally',n:1,until:'perm',t:'folk'},tx:[['On Play','Your other Folk get +1 power for good.']]});
+def2('g_moose','grove','ally','Alder','Flood Moose',6,7,1,{tribe:'beast',kw:['grow','crest']});
+def2('g_hivewall','grove','rite','Hive Wall','',2,0,0,{counter:{n:5},tx:[['Counter','The defending card gets +5 power for this battle.']]});
+def2('t_otter','tide','ally','Otis','Harbour Otter',2,3,1,{tribe:'deep',onPlay:{k:'drawIfHand',max:3},tx:[['On Play','Draw 1 card if you hold 3 or fewer cards.']]});
+def2('t_diver','tide','ally','Amara','Pearl Diver',3,3,1,{tribe:'folk',kw:['crest'],onPlay:{k:'draw',n:1},tx:[['On Play','Draw 1 card.']]});
+def2('t_shark','tide','ally','Maro','Scarred Shark',4,5,0,{tribe:'deep',kw:['stalk','brave']});
+def2('t_whale','tide','ally','Old Tam','the Whale Road',7,8,1,{tribe:'deep',kw:['crest'],onPlay:{k:'bounce',max:4},tx:[['On Play','Return a rival ally that costs 4 or less to its owner’s hand.']]});
+def2('t_swell','tide','rite','Ground Swell','',3,0,0,{main:{k:'wash',max:3},tx:[['Main','Return every ally that costs 3 or less to its owner’s hand, yours too.']]});
+def2('d_crow','dusk','ally','Quill','Supper Crow',2,3,1,{tribe:'wing',onPlay:{k:'dig',n:2},tx:[['On Play','Put the top 2 cards of your deck in the trash.']]});
+def2('d_cook','dusk','ally','Bertram','Funeral Cook',3,4,1,{tribe:'folk',kw:['grave','crest']});
+def2('d_hound','dusk','ally','Latch','Churchyard Hound',4,5,1,{tribe:'beast',kw:['grave','brave']});
+def2('d_rider','dusk','ally','Ambrose','the Late Guest',6,7,1,{tribe:'folk',kw:['stalk'],onDefeat:{k:'raise',max:3},tx:[['Last Breath','When this ally is defeated, the best ally in your trash that costs 3 or less returns to play.']]});
+def2('d_letter','dusk','rite','Black Letter','',2,0,0,{main:{k:'both',l:[{k:'hex',n:1},{k:'draw',n:1}]},tx:[['Main','The rival discards 1 card at random. You draw 1 card.']]});
+def2('s_climb','storm','ally','Bo','Wall Climber',2,3,0,{tribe:'folk',kw:['dash','brave']});
+def2('s_goose','storm','ally','Gander','Weather Goose',3,4,1,{tribe:'wing',onPlay:{k:'rally',n:1,until:'turn',t:'wing'},tx:[['On Play','Your other Wings get +1 power this turn.']]});
+def2('s_lynx','storm','ally','Fen','Storm Lynx',4,5,1,{tribe:'beast',kw:['volt','crest']});
+def2('s_condor','storm','ally','Corvane','Gale Condor',6,7,0,{tribe:'wing',kw:['dash','crest']});
+def2('s_eye','storm','rite','Eye of the Storm','',2,0,0,{late:true,main:{k:'rouse'},tx:[['Main','Your leader stands ready again.']]});
+def2('r_marmot','stone','ally','Nod','Bell Marmot',1,2,1,{tribe:'beast',kw:['armor']});
+def2('r_mason','stone','ally','Gerda','Stamp Cutter',2,2,1,{tribe:'folk',onPlay:{k:'stamp',n:2},tx:[['On Play','Your other ally with the least power gets +2 power for good.']]});
+def2('r_yak','stone','ally','Holm','Pass Yak',4,5,2,{tribe:'beast',kw:['armor','brave']});
+def2('r_mammoth','stone','ally','Boreal','the Last Mammoth',7,8,1,{tribe:'beast',kw:['guard','crest']});
+def2('r_arch','stone','rite','Raise the Arch','',3,0,0,{main:{k:'rally',n:1,until:'perm'},tx:[['Main','Your allies get +1 power for good.']]});
+Object.assign(LINE,{
+ch_nadira:"Twelve bridges, eleven of them twice.",
+ch_ansel:"The bees started a week early. He has never told them why that frightens him.",
+ch_pelagia:"She says the walk is short. It is the not breathing that takes long.",
+ch_casimir:"He has the crown, the coat and the wave. He only needs the king to lie down.",
+ch_ilse:"Six raids, six defeats, and the best neighbours she ever had.",
+ch_runa:"The stamp is in a sock. The sock is under the bed. Do not ask about the picture.",
+c_martin:"She nests under the arches. When she leaves in a hurry, so should you.",
+c_mason:"He signs the bottom of every stone. The lava has read them all.",
+c_ox:"Pushed back twice. He took it as a run-up.",
+c_monitor:"The city thinks that she guards the bridge. She is waiting for it to be warm.",
+c_collapse:"Nadira built it in a month. She lit it herself, and did not look away.",
+g_bee:"She has made wax for eleven years and never asked who it is for.",
+g_badger:"You can come for the honey. Everyone may come once.",
+g_nurse:"He walks slowly, because they are asleep.",
+g_moose:"When the river came for the forest he was standing in it, eating.",
+g_hivewall:"Two arrows went in. The bees have kept them.",
+t_otter:"He keeps one clam in reserve. It has been the same clam since autumn.",
+t_diver:"She goes down for pearls and comes up with news.",
+t_shark:"Every scar is a boat that thought it had won.",
+t_whale:"Ships used to follow him home. Now the wave does.",
+t_swell:"It was not the wave. It was the sea making room for it.",
+d_crow:"He was not invited either. He brought his own spoon.",
+d_cook:"Three hundred covers, and he never asks who can still eat.",
+d_hound:"The gate is broken and so is the chain. He stays because he said he would.",
+d_rider:"He set out for the king’s supper in good time. That was eleven years ago.",
+d_letter:"It says who is coming. You will want to sit down.",
+s_climb:"He fell off the wall six times. The seventh time he had learned where it was.",
+s_goose:"She flies in front because the others argue about the way.",
+s_lynx:"She counts between the lightning and the thunder. She jumps on two.",
+s_condor:"He has not moved his wings since Tuesday.",
+s_eye:"For a quarter of an hour the sun shone, and Zephra let nobody speak.",
+r_marmot:"He rings when somebody comes up the pass. He also rings for lunch.",
+r_mason:"She cuts the picture that everybody remembers. Runa pays her and says nothing.",
+r_yak:"The pass is closed in winter. Nobody has told Holm.",
+r_mammoth:"There were more of them once. He still walks on the left side of the road, to leave room.",
+r_arch:"Seven people held their breath. The stone went in like a word."
+});
+Object.assign(LEADTALE,{
+ch_nadira:{home:"Ashmouth, on whichever bridge is not finished",seals:"In a lunch box, with the bread",wants:"One bridge that is still there in spring",tale:["There are twelve bridges over the lava in Ashmouth, and Nadira has built every one of them, most of them more than once. A bridge there lasts about a year. People ask why she does not move the city. She asks them to hold the other end of the rope.","She found a piece of the Seal in the ashes of four bridges, one after another, and she put them in her lunch box because it was the only thing with a lid. This winter she took down the twelfth bridge herself, to see what had been wrong with it. The fifth piece was in the first stone she had ever laid.","She has worked out how high the twelfth wave will be. It is one number, written on a wall in chalk. If the wave meets the lava there will be no harbour and no city, only steam. So she is building a thirteenth bridge, very fast, and nobody can see where it goes."]},
+ch_ansel:{home:"The bee hill above Highbough",seals:"Under the queen of the oldest hive",wants:"To hand over the wax and be thanked by nobody",tale:["Ansel’s family gave the wax for the first Seal. They were not thanked, and they were a little proud of that. For three hundred years the bees made ordinary yellow wax, and the family sold candles.","In the week before the Fall the bees on one hill began to make it dark red again. Ansel saw it and told no one, because he hoped that he was wrong. He has had eleven years to think about that week. He has made a great deal of wax in them.","He has more of it than anybody ever had. When someone breaks a seal of his, he takes a warm piece out of his apron and closes the gap with his thumb. The bees put the fifth piece of the old Seal into a comb last month. He asked them where they had it from. He says that they went quiet."]},
+ch_pelagia:{home:"Saltlight, and the harbour after it",seals:"In a stone jar at the bottom of the sea",wants:"To carry the cold water up before the wave gets there",tale:["She takes one breath in Saltlight and walks to the next harbour along the bottom. It takes most of an afternoon. She has never explained how, and she looks a little hurt when people ask, as if they had asked how she manages the stairs.","Halfway there is a well at the bottom of the sea. The water in it is so cold that it has never moved. It is the water that set the wax of the Great Seal. Pelagia sweeps the sand off its lid when she passes. The great animals of the deep come to that well as cows come to a gate, and they know her step.","Every year on the night of the wave she stands beside it and looks up, and the wave goes over her like a cloud. She has seen what walks inside it. She told Seren, and Seren went and lay down. The fifth piece was on the lid of the well this spring, put there with great care, by something with large hands."]},
+ch_casimir:{home:"The west balcony of Candlemere",seals:"In the crown, where the stones should be",wants:"A coronation, or at least a date for one",tale:["Casimir was one night away from being king. His uncle Mordane was buried at noon, and the crown was to be Casimir’s after breakfast. At breakfast his uncle came in, with earth on his shoulders, and asked for an egg.","He has been the heir for eleven years since. The law of the Court is clear that a king is a king until he lies down. Casimir goes to see Dagna every evening with a hot drink, because she buries the king every year and is the only person who understands. In the meantime he practises. He waves very well now. People find that they do not like to be the first to hit him.","The Court gave a name to the first Seal and has not been able to say it since. Casimir knows it. He read it when he was seven, inside the crown, which he was not supposed to try on. He has not told anyone. He thinks that it might be the only thing about him that matters, and he would like to be sure of the moment."]},
+ch_ilse:{home:"A room in the Aerie, with a window",seals:"Knotted into her braid",wants:"To win once, for somebody else",tale:["Ilse led six raids on the Storm Aerie. She brought longer ladders each time. She lost all six, and after the last one she sat at the foot of the cliff in the rain, looked up and thought that the people up there seemed to be having a better time. She knocked and asked for a room.","They gave her one. Now she teaches the children how walls are climbed, because somebody else will come with ladders one day, and it is good to know what they are thinking. Her own old raiders came up after her, one by one, and did not mention it.","She found pieces of the Seal in the walls that she fell off. The fifth was under her pillow in the Aerie, and forty children say that they know nothing. When things go badly at a table, Ilse rolls up her sleeves and looks pleased. She has never been ahead in her life and would not know what to do there."]},
+ch_runa:{home:"Third door on the left, Stone Hold",seals:"In the other sock",wants:"To be asked about the picture before she dies",tale:["Runa’s family cut the stamp for the Great Seal. When the wax had set they were told to break it. They said that they had. It is under her bed, in a sock, and has been under six beds before hers.","On every coin and every church door of the six lands you can see the Great Seal: six hands around a well. That is the picture that everybody remembers. The stamp shows six hands around a well, too. But the hands are not holding the lid down. Runa has looked at it by candle, by daylight and with her glasses off.","She takes the smallest apprentice each evening and presses the old stamp on their work, whatever it is. By the end of the year they are never the smallest. Magnus, who dug too far, came to see her once and drew her the door that he had found. She asked him if there had been a picture on it. She gave him tea. Neither of them slept."]}
+});
+HISTORY.push(["Six more chairs","In the winter before the twelfth wave, six people found their fifth piece in the same week. One was in a bridge, one in a beehive and one at the bottom of the sea. One was in a crown, one under a pillow and one in a sock. None of them had been looking. Meera, who wrote down the Law of the Table, took out the paper and read the second page, and then she had six more chairs carried to Lidwell without telling anyone why. Eighteen leaders and six make twenty-four, which is four for each of the six who sat there first. The wave has been seen from the Other Lighthouse. It is still a long way out. It is not going down between one swell and the next, as waves do. It is walking."]);
+{const up=new Set(['Nadira','Ansel','Pelagia','Casimir','Ilse','Runa']);for(let i=NAMES.length-1;i>=0;i--)if(up.has(NAMES[i][1]))NAMES.splice(i,1);}
 // champions
 def('ch_vael','cinder','champ','Vael','the Kilnheart',0,5,0,{tx:[['Passive','Your first ally attack each turn gets +2 power.'],['Awakened','On your turn, all your allies get +1 power.']]});
 def('ch_oma','grove','champ','Oma','Deeproot Sage',0,5,0,{tx:[['Passive','Floating aether: 1 unspent aether carries into your next turn.'],['Awakened','Gain 1 extra aether at the start of your turn.']]});
@@ -1258,7 +1360,7 @@ const DECKS={
   storm:[['s_wren',4],['s_swift',4],['s_juno',1],['s_hawk',3],['s_kite',2],['s_chanter',4],['s_chain',1],['s_crane',2],['s_roc',2],['s_djinn',1],['s_wyrm',1],['s_gust',1],['s_bolt',1],['s_updraft',1],['s_owl',1],['s_ram',1]],
   stone:[['r_pebble',3],['r_mole',3],['r_smith',2],['r_goat',2],['r_golem',2],['r_bear',2],['r_shield',2],['r_miner',1],['r_tor',1],['r_ogre',2],['r_wurm',1],['r_titan',2],['r_wall',3],['r_crush',1],['r_forge',2],['r_quake',1]]
 };
-const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a leader.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you make in a turn, its own included (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.']};
+const KW={guard:['Guardian','Can step in to block an attack aimed at another of your cards.'],dash:['Dash','Can attack on the turn it arrives.'],cleave:['Cleave','Breaks 2 seals when it hits a leader.'],stalk:['Stalker','Guardians cannot block its attacks.'],volt:['Volt','+1 power for each attack you make in a turn, its own included (up to +3).'],armor:['Armored','+1 power during the rival turn.'],ambush:['Ambush','Can also be played while the rival attacks. It arrives ready.'],blaze:['Blaze','Once a turn, when it defeats an ally in battle, it stands ready again.'],grow:['Growth','At the start of your turn: +1 power for good, up to +2.'],echo:['Echo','Each Rite you play on your turn: +1 power this turn.'],grave:['Gravebound','+1 power while 3 or more allies lie in your trash.'],crest:['Crest','Arrives with +2 power for good if you already played a card this turn.'],brave:['Unbowed','+2 power while you have fewer seals than the rival.']};
 const SEALS=5, MAXAE=10, MAXFIELD=5;
 const TRIBE={folk:'Folk',beast:'Beast',wing:'Wing',deep:'Deep'};
 {const m={c_brand:'folk',c_dancer:'folk',c_rat:'folk',c_sprite:'folk',c_thrower:'folk',d_banshee:'folk',d_digger:'folk',d_fencer:'folk',d_ferry:'folk',d_guard:'folk',d_mourner:'folk',d_reaper:'folk',d_thief:'folk',d_weaver:'folk',g_archer:'folk',g_guard:'folk',g_seed:'folk',g_shepherd:'folk',r_miner:'folk',r_shield:'folk',r_smith:'folk',s_chanter:'folk',s_djinn:'folk',s_hawk:'folk',s_juno:'folk',s_kite:'folk',t_minnow:'folk',t_newt:'folk',t_seer:'folk',t_siren:'folk',c_bellows:'beast',c_colossus:'beast',c_fox:'beast',c_imp:'beast',c_pup:'beast',c_ram:'beast',c_tort:'beast',d_adder:'beast',g_bear:'beast',g_boar:'beast',g_ent:'beast',g_hedge:'beast',g_mite:'beast',g_sprout:'beast',g_stag:'beast',g_titan:'beast',g_warden:'beast',g_elder:'beast',r_bear:'beast',r_beetle:'beast',r_giant:'beast',r_goat:'beast',r_golem:'beast',r_mole:'beast',r_ogre:'beast',r_pebble:'beast',r_tor:'beast',r_titan:'beast',r_wurm:'beast',s_ram:'beast',c_drake:'wing',c_phoenix:'wing',d_bat:'wing',d_moth:'wing',d_shade:'wing',d_wisp:'wing',s_crane:'wing',s_flock:'wing',s_griffin:'wing',s_owl:'wing',s_roc:'wing',s_swift:'wing',s_wren:'wing',s_wyrm:'wing',t_gull:'wing',t_heron:'wing',t_crab:'deep',t_eel:'deep',t_fry:'deep',t_jelly:'deep',t_levi:'deep',t_octo:'deep',t_ray:'deep',t_turtle:'deep'};for(const c in m)if(CARDS[c])CARDS[c].tribe=m[c];}
@@ -1266,6 +1368,7 @@ const kinOf=(p,t,u)=>p.field.filter(x=>x!==u&&card(x).tribe===t).length;
 const sealsOf=p=>CARDS[p.champ.cid].seals||SEALS;
 const atkBonus=(p,u)=>(led(p,'ch_vael')&&!u.isChamp&&!p.flags.first?2:0)+(led(p,'ch_kestra')&&(p.flags.atk||0)===1?2:0);
 const ARMOR=1;
+const behind=p=>p.seals.length<opp(p).seals.length;
 const momentum=p=>p.flags.atk?(led(p,'ch_zeph')&&awake(p)?2:1):0;
 
 /* ===================== card pictures ===================== */
@@ -1329,6 +1432,7 @@ function pow(p,u){
   if(u.isChamp&&!mine&&led(p,'ch_marga')&&awake(p))v+=2;
   if(u.isChamp&&mine&&led(p,'ch_oren'))v+=awake(p)?2:1;
   if(u.isChamp&&!mine&&led(p,'ch_dagna'))v+=1;
+  if(u.isChamp&&!mine&&led(p,'ch_casimir')&&!opp(p).flags.struck)v+=2;
   if(u.isChamp&&!mine)for(const x of p.field)if(!x.spent)v+=card(x).bulwark||0;
   if(!u.isChamp){
     if(led(p,'ch_vael')&&mine&&awake(p))v+=1;
@@ -1337,6 +1441,10 @@ function pow(p,u){
     if(led(p,'ch_oren')&&mine&&awake(p))v+=1;
     if(led(p,'ch_dagna')&&c.cost>=4)v+=1;
     if(led(p,'ch_teodor')&&c.cost<=3)v+=1;
+    if(led(p,'ch_ansel')&&awake(p)&&c.kw.includes('guard'))v+=1;
+    if(led(p,'ch_pelagia')&&awake(p)&&c.tribe==='deep')v+=1;
+    if(led(p,'ch_ilse')&&mine&&behind(p))v+=1;
+    if(c.kw.includes('brave')&&behind(p))v+=2;
     
     if(mine&&c.kw.includes('volt'))v+=Math.min(3,p.flags.atk||0);
     if(!mine&&c.kw.includes('armor'))v+=ARMOR;
@@ -1347,7 +1455,7 @@ function pow(p,u){
   }
   return Math.max(0,v);
 }
-function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&led(p,'ch_seren')&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&led(p,'ch_brokk')&&c.cost>=6)n--;if(c.type==='ally'&&n>1&&led(p,'ch_ashka')&&awake(p))n--;return n;}
+function costOf(p,cid){const c=CARDS[cid];let n=c.cost;if(c.type==='rite'&&led(p,'ch_seren')&&G.turn===p.id&&!p.flags.rite)n=Math.max(0,n-1);if(c.type==='ally'&&led(p,'ch_brokk')&&c.cost>=6)n--;if(c.type==='ally'&&n>1&&led(p,'ch_ashka')&&awake(p))n--;if(n>0&&led(p,'ch_nadira')&&G.turn===p.id&&p.flags.played===1)n--;return n;}
 function drawN(p,n){let k=0;for(let i=0;i<n&&p.deck.length;i++){p.hand.push(p.deck.pop());k++;}return k;}
 function findUnit(uid){for(const p of G.players){if(p.champ.uid===uid)return{p,u:p.champ};const u=p.field.find(x=>x.uid===uid);if(u)return{p,u};}return null;}
 const canAttack=(p,u)=>G.turn===p.id&&!u.spent&&!u.sick&&G.n>1;
@@ -1375,7 +1483,8 @@ async function ambHeld(ap,dp,B){
   }
 }
 const canAmbush=(p,cid)=>CARDS[cid].kw.includes('ambush')&&p.field.length<MAXFIELD;
-const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&(hasKw(u,'guard')||rootwall(u))&&!hasKw(B.att,'stalk');
+const canGuard=(u,B)=>!u.isChamp&&!u.spent&&u!==B.target&&(hasKw(u,'guard')||rootwall(u))&&!slips(B);
+const slips=B=>hasKw(B.att,'stalk')||!B.att.isChamp&&card(B.att).tribe==='deep'&&led(G.players[B.ap],'ch_pelagia');
 const rootwall=u=>G.players.some(p=>led(p,'ch_rowan')&&awake(p)&&p.field.includes(u));
 function win(pid,reason){if(G.over)return;G.over=true;G.winner=pid;G.reason=reason;log(reason);}
 function leaveField(p,u){p.field.splice(p.field.indexOf(u),1);p.ae.spent+=ownImb(u);u.imb=0;u.ifl=0;}
@@ -1401,6 +1510,7 @@ function effCands(p,e,me){
     case 'chain':return o.field.filter(u=>pow(o,u)<=e.max);
     case 'pin':return o.field.filter(u=>u.spent&&!u.stun);
     case 'ready':return p.field.filter(u=>u!==me&&u.spent&&card(u).cost<=e.max);
+    case 'trade':return o.field.filter(u=>pow(o,u)<=e.max);
     case 'again':return p.field.filter(u=>card(u).onPlay&&effUsable(p,card(u).onPlay,u));
     case 'defeat':return o.field.filter(u=>pow(o,u)<=e.max);
     case 'bounce':return o.field.filter(u=>card(u).cost<=e.max);
@@ -1414,6 +1524,12 @@ const bestFallen=(p,max)=>{let b=-1;p.discard.forEach((x,j)=>{const c=CARDS[x];i
 function effUsable(p,e,me){
   if(e.k==='rally')return p.field.some(u=>u!==me&&(!e.t||card(u).tribe===e.t));
   if(e.k==='ripe')return aeTotal(p)>=e.at;
+  if(e.k==='trade')return p.field.length>0&&effCands(p,e).length>0;
+  if(e.k==='wash')return G.players.some(q=>q.field.some(u=>card(u).cost<=e.max));
+  if(e.k==='dig')return p.deck.length>e.n;
+  if(e.k==='both')return e.l.some(x=>effUsable(p,x,me));
+  if(e.k==='stamp')return p.field.some(u=>u!==me);
+  if(e.k==='rouse')return p.champ.spent;
   if(e.k==='sweep')return G.players.some(q=>q.field.some(u=>pow(q,u)<=e.max));
   if(e.k==='plant')return p.field.length<MAXFIELD&&firstAlly(p,e.max)>=0;
   if(e.k==='raise')return p.field.length<MAXFIELD&&bestFallen(p,e.max)>=0;
@@ -1453,6 +1569,12 @@ async function resolve(p,e,ctx={}){
     case 'ready':{const t=await choose(p,effCands(p,e,ctx.u),'Choose a tilted ally to stand ready','ready');if(t){t.spent=false;floatAt(t.uid,'Ready','good');log(`${card(t).name} stands ready again.`);}break;}
     case 'pin':{const t=await choose(p,effCands(p,e),'Choose a tilted rival ally to pin','enemy');if(t){t.stun=true;floatAt(t.uid,'Pinned','brass');log(`${card(t).name} is pinned: it will not ready next turn.`);}break;}
     case 'chain':{const n=1+Math.min(2,p.flags.atk||0);for(let i=0;i<n;i++){const c=effCands(p,e);if(!c.length)break;const t=await choose(p,c,`Defeat a rival ally with ${e.max} or less power${n>1?` (${i+1} of ${n})`:''}`,'enemy');if(!t)break;floatAt(t.uid,'Defeated','bad');await sleep(320);await defeated(o,t);}break;}
+    case 'trade':{const m=await choose(p,p.field.slice(),'Defeat one of your allies','give');if(!m)break;floatAt(m.uid,'Given up','bad');await sleep(300);await defeated(p,m);if(G.over)break;const t=await choose(p,effCands(p,e),`Defeat a rival ally with ${e.max} or less power`,'enemy');if(t){floatAt(t.uid,'Defeated','bad');await sleep(350);await defeated(o,t);}break;}
+    case 'wash':{const l=[o,p].flatMap(q=>q.field.filter(u=>card(u).cost<=e.max).map(u=>({q,u})));for(const {u} of l)floatAt(u.uid,'Returned','brass');if(l.length)await sleep(450);for(const {q,u} of l){leaveField(q,u);q.hand.push(u.cid);}if(l.length)log(`The swell takes ${l.length} ${l.length>1?'allies':'ally'} back to hand.`);break;}
+    case 'dig':{const l=p.deck.splice(Math.max(0,p.deck.length-e.n));p.discard.push(...l);log(`${S(p,'put')} ${l.length} cards from the deck in the trash.`);break;}
+    case 'both':for(const x of e.l)if(effUsable(p,x,ctx.u)){await resolve(p,x,ctx);if(G.over)break;}break;
+    case 'stamp':stamp(p,e.n,ctx.u);break;
+    case 'rouse':if(p.champ.spent){p.champ.spent=false;floatAt(p.champ.uid,'Ready','good');log(`${card(p.champ).name} stands ready again.`);}break;
     case 'spendall':{const l=o.field.filter(u=>!u.spent&&card(u).cost<=e.max);for(const u of l){u.spent=true;floatAt(u.uid,'Tilted','brass');}if(l.length)log(`${l.length} of ${poss(o)} allies tilt.`);break;}
     case 'drawIfHand':{if(p.hand.length<=e.max&&drawN(p,1))log(`${S(p,'draw')} 1 card.`);break;}
   }
@@ -1479,6 +1601,7 @@ function aiChoose(kind,cands,p){
   if(kind==='selfb')return top(cands.filter(u=>u.spent&&card(u).cost<=2&&(card(u).onPlay||card(u).kw.includes('ambush'))),u=>card(u).cost);
   if(kind==='sac')return G.players[G.turn].deck.length<9?null:top(cands.filter(u=>card(u).cost<=1&&(u.spent||card(u).onDefeat)),u=>(card(u).onDefeat?5:0)-card(u).cost);
   if(kind==='again')return top(cands,u=>card(u).cost);
+  if(kind==='give')return top(cands,u=>(card(u).onDefeat?2:0)+(u.spent?1:0)-card(u).cost*2);
   if(kind==='ready')return top(cands,u=>pow(p,u));
   if(kind==='own'){const g=cands.filter(u=>!u.isChamp&&hasKw(u,'guard'));const pool=g.length?g:cands;return pool.reduce((a,b)=>pow(p,b)>pow(p,a)?b:a);}
   if(kind==='swap')return weakest(p);
@@ -1528,14 +1651,21 @@ async function startTurn(){
     if((led(p,'ch_seren')||led(p,'ch_liora'))&&awake(p))drawN(p,1);
     if((led(p,'ch_vesper')||led(p,'ch_dagna'))&&awake(p)&&effUsable(p,{k:'recall'}))await resolve(p,{k:'recall',n:1});
   }
+  if(led(p,'ch_casimir')&&awake(p)&&effUsable(p,{k:'raise',max:2}))await resolve(p,{k:'raise',max:2});
   if(goalOf(p)&&goalOf(p).k==='table'&&goalNow(p)>=goalOf(p).n){win(p.id,goalOf(p).end);render();return;}
   render();
   if(keep)floatAt(p.champ.uid,'+1 floating','good');
+}
+/* the ally with the least power gets power for good */
+function stamp(p,n,me){
+  const l=p.field.filter(u=>u!==me);if(!l.length)return;
+  const u=l.reduce((a,b)=>pow(p,b)<pow(p,a)?b:a);u.buffs.push({n,until:'perm'});floatAt(u.uid,'+'+n,'good');log(`${card(u).name} gets +${n} power for good.`);
 }
 function endTurn(){
   for(const p of G.players)for(const u of [p.champ,...p.field])u.buffs=u.buffs.filter(b=>b.until!=='turn');
   G.battle=null;
   const p=G.players[G.turn];
+  if(led(p,'ch_runa'))stamp(p,awake(p)?2:1);
   if(led(p,'ch_lazar'))for(let i=awake(p)?2:1;i>0&&p.deck.length>1;i--){const c=p.deck.pop();p.discard.push(c);log(`${CARDS[c].name} goes to ${poss(p)} trash.`);}
 }
 async function runGame(resume){
@@ -1724,10 +1854,11 @@ async function playCard(p,idx,ctx={}){
     leaveField(p,out);p.discard.push(out.cid);log(`${S(p,'discard')} ${card(out).name} to make room.`);if(!FAST){KO.add(out.uid);sfx.card();render();await sleep(p.isAI?420:260);}
   }
   pay(p,costOf(p,cid));p.hand.splice(idx,1);
+  const nth=p.flags.played=(p.flags.played||0)+1;
   log(`${S(p,'play')} ${c.name}.`);
   if(c.type==='ally'){
-    const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=4&&led(p,'ch_ashka')||c.cost<=3&&led(p,'ch_kestra')&&awake(p));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id&&c.cost<=5){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;p.field.push(u);
-    await showcase(p,cid,`${S(p,'play')}`);render();if(!FAST&&p.isAI)await sleep(380);
+    const u=mkUnit(cid);u.sick=!(c.kw.includes('dash')||c.cost<=4&&led(p,'ch_ashka')||c.cost<=3&&led(p,'ch_kestra')&&awake(p));if(led(p,'ch_rowan')&&!p.flags.planted&&G.turn===p.id&&c.cost<=5){p.flags.planted=true;u.buffs.push({n:1,until:'perm'});}if(c.slow)u.spent=u.stun=true;const lad=led(p,'ch_ilse')&&awake(p)&&!p.flags.ladder;if(lad){p.flags.ladder=true;u.sick=false;}const cr=hasKw(u,'crest')&&nth>1;if(cr)u.buffs.push({n:2,until:'perm'});if(led(p,'ch_nadira')&&awake(p))u.buffs.push({n:1,until:'perm'});p.field.push(u);
+    await showcase(p,cid,`${S(p,'play')}`);render();if(cr){floatAt(u.uid,'Crest +2','good');log(`Crest: ${c.name} arrives with +2 power.`);}else if(lad)floatAt(u.uid,'Dash','brass');if(!FAST&&p.isAI)await sleep(380);
     if(c.onPlay)await resolve(p,c.onPlay,{...ctx,u});
   }else{
     const first=!p.flags.rite;p.flags.rite=true;
@@ -1749,7 +1880,7 @@ async function battle(ap,att,target){
   att.spent=true;
   const mom=momentum(ap);ap.flags.atk=(ap.flags.atk||0)+1;
   if(led(ap,'ch_zeph')&&ap.flags.atk===3&&drawN(ap,1))log(`${S(ap,'draw')} 1 card on the third attack.`);
-  const B=G.battle={ap:ap.id,att,target,bonusAtt:mom,bonusDef:0};
+  const B=G.battle={ap:ap.id,att,target,bonusAtt:mom,bonusDef:0,hit:!!target.isChamp};
   if(led(ap,'ch_vael')&&!att.isChamp&&!ap.flags.first){ap.flags.first=true;B.bonusAtt+=2;}
   if(led(ap,'ch_kestra')&&ap.flags.atk===2)B.bonusAtt+=2;
   const c=card(att);
@@ -1796,6 +1927,7 @@ async function settle(ap,dp,B,d){
     if(led(ap,'ch_ravik')&&ap.flags.atk===3&&ap.champ.spent){ap.champ.spent=false;log(`${card(ap.champ).name} stands ready again.`);render();floatAt(ap.champ.uid,'Ready','brass');}
     if(led(ap,'ch_ravik')&&awake(ap)&&!att.isChamp&&!ap.flags.again){ap.flags.again=true;if(ap.field.includes(att)){att.spent=false;log(`${c.name} stands ready again.`);render();floatAt(att.uid,'Ready','brass');}}
   }
+  if(B.hit)ap.flags.struck=true;
   G.battle=null;render();await sleep(500);
 }
 async function breakSeal(dp){
@@ -1845,6 +1977,7 @@ function playList(p){
       if(full&&c.cost<wc+w.swap)return;
       s=(c.cost-wc)*w.ally+w.allyB;if(c.onPlay&&effUsable(p,c.onPlay))s+=w.onPlay;if(c.slow)s-=w.slow;if(c.kw.includes('dash')&&G.n>1)s+=w.dash;
       if(goalOf(p)&&goalOf(p).k==='table')s+=.5;
+      if(c.kw.includes('crest'))s+=p.flags.played?1.5:p.hand.some((x,j)=>j!==idx&&costOf(p,x)+cost<=p.ae.ready&&(CARDS[x].type==='ally'&&!CARDS[x].kw.includes('ambush')||CARDS[x].main))?-2.5:0;
     }else if(c.main&&goalOf(p)&&goalOf(p).k==='wave'&&!effUsable(p,c.main)&&(p.waved!==G.n||p.wn<2)){s=1;
     }else if(c.main){
       const e=c.main;
@@ -1854,6 +1987,11 @@ function playList(p){
       else if(e.k==='buff'){if(e.until==='turn'||!p.field.length)return;s=2.5;}
       else if(e.k==='heal'){if(!effUsable(p,e))return;s=w.heal;}
       else if(e.k==='recall'){const a=p.discard.filter(x=>CARDS[x].type==='ally');if(!a.length||Math.max(...a.map(x=>CARDS[x].cost))<3)return;s=w.recall;}
+      else if(e.k==='trade'){const t=effCands(p,e);if(!t.length||!p.field.length)return;const m=Math.max(...t.map(u=>card(u).cost)),g=aiChoose('give',p.field,p),d=m-card(g).cost-(card(g).onDefeat?-1:0);if(d<2)return;s=2+d*1.6;}
+      else if(e.k==='wash'){const v=q=>q.field.reduce((n,u)=>n+(card(u).cost<=e.max?card(u).cost+u.buffs.length*.5:0),0),d=v(o)-v(p);if(d<4)return;s=d;}
+      else if(e.k==='both'){if(!o.hand.length&&p.hand.length>5||p.deck.length<6)return;s=4;}
+      else if(e.k==='rally'){const l=p.field.length;if(l<2)return;s=l*1.8;}
+      else if(e.k==='rouse'){if(!p.champ.spent||G.n<2)return;s=3;}
       else if(e.k==='sweep'){const v=q=>q.field.reduce((n,u)=>n+(pow(q,u)<=e.max?card(u).cost+1:0),0),d=v(o)-v(p);if(d<4)return;s=d*w.sweep;}
       else if(e.k==='plant'||e.k==='raise'){if(!effUsable(p,e)||p.deck.length<5)return;s=w.tempo;}
       else if(e.k==='mill'){if(p.deck.length<(led(p,'ch_lazar')?9:15))return;s=p.hand.length<5?4:2;}
@@ -1983,8 +2121,8 @@ function springTrap(dp,B){
   const a=B.att,rp=G.players[B.ap],ally=!a.isChamp,easy=need<=free+c.cover;
   const prize=easy&&(k==='burn'?ally&&pow(rp,a)<=c.amb.max:k==='mist'?ally&&card(a).cost<=c.amb.max&&card(a).cost>=2:k==='gale'?ally&&card(a).cost>=2:k==='dread'?rp.hand.length>0:false);
   const shield=k==='shield'&&tgt.isChamp&&need>cov&&(lethal||left<=2);
-  const wall=k==='bark'&&!hasKw(a,'stalk')&&c.power+c.amb.n>A&&(tgt.isChamp?left<=4:card(tgt).cost>=3);
-  if(prize||shield||wall||worth&&((need>cov&&need<=cov+c.cover)||(c.kw.includes('guard')&&!hasKw(a,'stalk')&&need>cov&&(lethal||!tgt.isChamp&&card(tgt).cost>=4)))){ambush(dp,i);render();floatAt(dp.field[dp.field.length-1].uid,'Ambush','brass');return shield?'shield':prize?'prize':'yes';}
+  const wall=k==='bark'&&!slips(B)&&c.power+c.amb.n>A&&(tgt.isChamp?left<=4:card(tgt).cost>=3);
+  if(prize||shield||wall||worth&&((need>cov&&need<=cov+c.cover)||(c.kw.includes('guard')&&!slips(B)&&need>cov&&(lethal||!tgt.isChamp&&card(tgt).cost>=4)))){ambush(dp,i);render();floatAt(dp.field[dp.field.length-1].uid,'Ambush','brass');return shield?'shield':prize?'prize':'yes';}
   return '';
 }
 function defendList(dp,B,force){
@@ -2021,8 +2159,8 @@ async function aiDefend(dp,B){
       const a=B.att,rp=G.players[B.ap],ally=!a.isChamp,easy=need<=free+c.cover;
       const prize=easy&&(k==='burn'?ally&&pow(rp,a)<=c.amb.max:k==='mist'?ally&&card(a).cost<=c.amb.max&&card(a).cost>=2:k==='gale'?ally&&card(a).cost>=2:k==='dread'?rp.hand.length>0:false);
       const shield=k==='shield'&&tgt.isChamp&&need>cov&&(lethal||left<=2);
-      const wall=k==='bark'&&!hasKw(a,'stalk')&&c.power+c.amb.n>A&&(tgt.isChamp?left<=4:card(tgt).cost>=3);
-      if(prize||shield||wall||worth&&((need>cov&&need<=cov+c.cover)||(c.kw.includes('guard')&&!hasKw(a,'stalk')&&need>cov&&(lethal||!tgt.isChamp&&card(tgt).cost>=4)))){ambush(dp,i);render();floatAt(dp.field[dp.field.length-1].uid,'Ambush','brass');force=prize;if(shield)return res;}
+      const wall=k==='bark'&&!slips(B)&&c.power+c.amb.n>A&&(tgt.isChamp?left<=4:card(tgt).cost>=3);
+      if(prize||shield||wall||worth&&((need>cov&&need<=cov+c.cover)||(c.kw.includes('guard')&&!slips(B)&&need>cov&&(lethal||!tgt.isChamp&&card(tgt).cost>=4)))){ambush(dp,i);render();floatAt(dp.field[dp.field.length-1].uid,'Ambush','brass');force=prize;if(shield)return res;}
     }}
   const guards=dp.field.filter(u=>canGuard(u,B));
   const strong=guards.filter(g=>pow(dp,g)>A).sort((a,b)=>pow(dp,a)-pow(dp,b))[0];
@@ -2226,7 +2364,7 @@ function onAct(act_,el){
     case 'ltale':if(UI.insp)closeInsp();openTale(el.dataset.v);break;
     case 'gallery':openCollection();break;
     case 'logo':{el.classList.remove('tap');void el.offsetWidth;el.classList.add('tap');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('tap'),1150);sfx.brush();sfx.tip(.3);buzz(12);break;}
-    case 'openpack':openPack();break;
+    case 'openpack':openPack(+el.dataset.v||0);break;
     case 'pktap':packTap();break;
     case 'pkdone':packDone();break;
     case 'altart':{const c=el.dataset.v;if(COLL.alt[c]){if(COLL.use[c])delete COLL.use[c];else COLL.use[c]=1;storeColl();renderInsp();if(G)render();if(onPage('coll'))openCollection();if(!titleEl.hidden)renderTitle();}break;}
@@ -2248,9 +2386,9 @@ function onAct(act_,el){
     case 'oadd':{const i=sheetEl.querySelector('[data-in="oadd"]'),n=i?i.value.trim():'';if(n){ON.err='';if(onSend({t:'add',name:n}))i.value='';else ON.err='Not connected yet. Try again in a moment.';onRefresh();}break;}
     case 'oyes':onSend({t:'answer',name:el.dataset.v,yes:true});break;
     case 'ono':onSend({t:'answer',name:el.dataset.v,yes:false});break;
-    case 'ochal':ON.err='';if(!onSend({t:'challenge',name:el.dataset.v,f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'ochal':ON.err='';if(!onEarly()&&!onSend({t:'challenge',name:el.dataset.v,...onPlay()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ocancel':onSend({t:'cancel'});ON.wait=null;onRefresh();break;
-    case 'oqueue':ON.err='';if(!onSend({t:'queue',f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
+    case 'oqueue':ON.err='';if(!onEarly()&&!onSend({t:'queue',...onPlay()}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;
     case 'ounqueue':onSend({t:'unqueue'});ON.queue=false;onRefresh();break;
     case 'orm':ON.rm=el.dataset.v||null;onRefresh();break;
     case 'ormyes':onSend({t:'unfriend',name:el.dataset.v});ON.rm=null;break;
@@ -2258,7 +2396,7 @@ function onAct(act_,el){
     case 'oout':onSend({t:'logout'});onSignedOut('');break;
     case 'odel':{const i=sheetEl.querySelector('[data-in="odelpass"]');ON.err='';if(!i||!i.value)ON.err='Type your password to confirm.';else if(!onSend({t:'delete',pass:i.value}))ON.err='Not connected yet. Try again in a moment.';onRefresh();break;}
     case 'ohere':ON.held=false;onConnect();onRefresh();break;
-    case 'iyes':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:true,f:selKey(),deck:onDeck(),side:onSide(),bo:onBo()});ON.invite=null;onInviteDraw();}break;
+    case 'iyes':if(ON.invite){if(onEarly()){toast(ON.err);break;}onSend({t:'reply',id:ON.invite.id,yes:true,...onPlay()});ON.invite=null;onInviteDraw();}break;
     case 'ino':if(ON.invite){onSend({t:'reply',id:ON.invite.id,yes:false});ON.invite=null;onInviteDraw();}break;
     case 'quit':closeSheet();if(G&&G.over)break;if(NET){netLeave();break;}if(G&&!G.over&&UI.mode==='idle'&&!UI.busy)storeSave();else clearSave();G=null;UI.mode='wait';showTitle();break;
     case 'mode':T.mode=el.dataset.v;T.step=0;T.picks=[];renderTitle();break;
@@ -2781,13 +2919,17 @@ const onStore=()=>{try{if(ON.token)localStorage.setItem('sealfall.online.v1',JSO
 const onDeck=()=>{const d=chosenDeck(selKey());return d?deckList(d):null;};
 const onSide=()=>{const d=chosenDeck(selKey());return d?sideList(d):null;};
 const onBo=()=>PREF.bo===3&&ON.sv>=3?3:1;
+const onNew=()=>selKey().endsWith('4')||[...(onDeck()||[]),...(onSide()||[])].some(c=>CARDS[c].set===2);
+/* true, with a message, when this deck cannot be used online yet */
+const onEarly=()=>{if(!onNew()||ON.sv>=5)return false;ON.err='Cards of The Twelfth Wave cannot be played online yet. Choose another deck.';return true;};
+const onPlay=()=>({f:selKey(),deck:onDeck(),side:onSide(),bo:onBo(),...(onNew()?{set:2}:{})});
 const onDeckOK=(f,l)=>{if(!isKey(f))return false;if(l==null)return true;if(!Array.isArray(l)||l.length!==DECKSIZE)return false;const n={};for(const c of l){if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(CARDS,c)||CARDS[c].type==='champ'||!okCard(f,c))return false;n[c]=(n[c]||0)+1;if(n[c]>MAXCOPY)return false;}return true;};
 function onSend(o){if(ON.ws&&ON.ws.readyState===1&&ON.up){ON.ws.send(JSON.stringify(o));return true;}return false;}
 function onConnect(){
   if(!ON.token||ON.ws||ON.held)return;
   let ws;try{ws=new WebSocket(NET_URL.replace(/^http/,'ws')+'/ws');}catch(e){return onRetry();}
   ON.ws=ws;
-  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:3}));};
+  ws.onopen=()=>{if(ON.ws===ws)ws.send(JSON.stringify({t:'hello',token:ON.token,v:4}));};
   ws.onmessage=e=>{if(ON.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==='object')onMsg(m);};
   ws.onclose=()=>{if(ON.ws!==ws)return;ON.ws=null;const was=ON.up;ON.up=false;ON.queue=false;if(was&&NET)render();onRefresh();if(ON.token&&!ON.held)onRetry();};
 }
@@ -3289,7 +3431,7 @@ Object.assign(DECKS,{
   storm2:[['s_swift',4],['s_kite',4],['s_flock',4],['s_hawk',2],['s_crane',3],['s_juno',2],['s_owl',3],['s_chanter',2],['s_ram',1],['s_gust',2],['s_updraft',2],['s_chain',1]],
   stone2:[['r_pebble',2],['r_beetle',3],['r_shield',4],['r_goat',3],['r_smith',2],['r_golem',3],['r_tor',3],['r_bear',3],['r_ogre',2],['r_titan',1],['r_wall',2],['r_crush',2]]
 });
-const SUF=['','2','3'],hix=k=>k.endsWith('3')?2:k.endsWith('2')?1:0,clanOf=k=>k.replace(/[23]$/,''),headOf=k=>FACTIONS[clanOf(k)].heads[hix(k)],isKey=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(DECKS,k);
+const SUF=['','2','3','4'],hix=k=>/[234]$/.test(k)?+k.slice(-1)-1:0,clanOf=k=>k.replace(/[234]$/,''),headOf=k=>FACTIONS[clanOf(k)].heads[hix(k)],isKey=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(DECKS,k);
 const clansOf=k=>{const h=CARDS[headOf(k)];return h.duo?[h.faction,h.duo]:[h.faction];},okCard=(k,c)=>clansOf(k).includes(CARDS[c].faction);
 const keyOf=p=>p.faction+SUF[Math.max(0,FACTIONS[p.faction].heads.indexOf(p.champ.cid))],led=(p,h)=>p.champ.cid===h;
 const goalOf=p=>CARDS[p.champ.cid].goal||null;
@@ -3317,6 +3459,22 @@ const SIDES={
   storm2:[['s_ram',2],['s_chanter',2],['s_bolt',2],['s_squall',2],['s_wren',2],['s_gust',2]],
   stone2:[['r_quake',2],['r_giant',2],['r_miner',2],['r_crush',2],['r_mend',2],['r_wall',2]]
 };
+Object.assign(DECKS,{
+  cinder4:[['c_imp',3],['c_martin',4],['c_mason',4],['c_fox',2],['c_sprite',2],['c_tort',2],['c_brand',1],['c_ox',3],['c_monitor',3],['c_drake',1],['c_colossus',1],['c_shimmer',2],['c_collapse',2]],
+  grove4:[['g_archer',3],['g_badger',4],['g_bark',2],['g_bear',1],['g_bee',3],['g_ent',1],['g_guard',2],['g_hedge',1],['g_hivewall',1],['g_moose',2],['g_seedfall',1],['g_spring',1],['g_sprout',4],['g_tangle',1],['g_titan',1],['g_warden',2]],
+  tide4:[['t_crab',1],['t_diver',1],['t_fry',3],['t_insight',2],['t_octo',1],['t_otter',4],['t_ray',3],['t_rip',1],['t_seer',1],['t_shark',4],['t_swell',1],['t_turtle',4],['t_veil',4]],
+  dusk4:[['d_cook',3],['d_crow',3],['d_digger',3],['d_ferry',1],['d_guard',1],['d_letter',2],['d_moth',3],['d_mourner',2],['d_rider',3],['d_shade',3],['d_shroud',4],['d_wisp',2]],
+  storm4:[['s_bolt',1],['s_chain',1],['s_chanter',1],['s_climb',3],['s_condor',3],['s_eye',1],['s_goose',1],['s_hawk',4],['s_lynx',2],['s_roc',4],['s_swift',3],['s_updraft',1],['s_wren',4],['s_wyrm',1]],
+  stone4:[['r_bear',2],['r_goat',2],['r_golem',1],['r_marmot',4],['r_mason',3],['r_mend',1],['r_mole',2],['r_ogre',1],['r_pebble',4],['r_smith',3],['r_wall',3],['r_yak',4]]
+});
+Object.assign(SIDES,{
+  cinder4:[['c_shimmer',2],['c_scorch',2],['c_volley',2],['c_tort',2],['c_wildfire',2],['c_rat',2]],
+  grove4:[['g_hivewall',2],['g_tangle',2],['g_guard',2],['g_spring',2],['g_bark',2],['g_shepherd',2]],
+  tide4:[['t_rip',2],['t_swell',2],['t_heron',2],['t_maelstrom',2],['t_gull',2],['t_siren',2]],
+  dusk4:[['d_snuff',2],['d_letter',2],['d_mourner',2],['d_requiem',2],['d_guard',2],['d_terror',2]],
+  storm4:[['s_bolt',2],['s_squall',2],['s_owl',2],['s_crane',2],['s_gust',2],['s_eye',2]],
+  stone4:[['r_crush',2],['r_miner',2],['r_mend',2],['r_shield',2],['r_wall',1],['r_quake',2],['r_arch',1]]
+});
 const spread=t=>t.flatMap(([c,n])=>Array(n).fill(c));
 const tally=l=>l.reduce((o,c)=>(o[c]=(o[c]||0)+1,o),{});
 const mainOf=(f,l)=>l?l.slice():spread(DECKS[f]);
@@ -3450,7 +3608,7 @@ let MYDECKS=[],PREF={};
 const ED={deck:null,tab:'all',ty:'all',tr:'all',cost:-1,q:'',del:null,part:'cards'};
 try{
   MYDECKS=(JSON.parse(localStorage.getItem('sealfall.decks.v1'))||[]).filter(d=>d&&d.id&&FACTIONS[d.faction]&&d.cards&&typeof d.cards==='object');
-  for(const d of MYDECKS)d.head=[0,1,2].includes(d.head)?d.head:d.head?1:0;
+  for(const d of MYDECKS)d.head=[0,1,2,3].includes(d.head)?d.head:d.head?1:0;
   for(const d of MYDECKS){d.name=String(d.name||'My deck').slice(0,24);for(const c in d.cards)if(!CARDS[c]||CARDS[c].type==='champ'||!(d.cards[c]>=1))delete d.cards[c];
     if(!d.side||typeof d.side!=='object'){d.old=1;d.side={};}
     const sd=d.side;d.side={};for(const c in sd)if(isPlayCard(c)&&sd[c]>=1)d.side[c]=Math.min(MAXCOPY,sd[c]|0);}
@@ -3462,7 +3620,7 @@ const RAR=['Common','Uncommon','Rare','Legend'];
 const rarScore=c=>c.cost+.55*c.power+.5*c.cover+1.6*(c.kw.length+c.tx.length)-(c.type==='rite'?0:2.2);
 const rar=c=>{if(c.type==='champ')return 3;const v=rarScore(c);return v>=10.6?3:v>=7.2?2:v>=4.2?1:0;};
 const xpNeed=l=>60+40*l;
-let COLL=null;
+let COLL=null,WAVENEW=false;
 const STARTERS=['cinder','grove','tide','dusk'],CHAPTERS=['cinder','grove','tide','dusk','storm','stone'],STAGES=['Outrider','Captain','Leader'];
 const UNLOCK={storm:3,stone:5},NEWCREW=[];
 const crewOpen=f=>!UNLOCK[f]||COLL.lvl>=UNLOCK[f];
@@ -3472,19 +3630,20 @@ const keyOpen=k=>clansOf(k).every(crewOpen);
 const hsel=f=>{const h=(PREF.head&&PREF.head[f])|0;return h===2&&!keyOpen(f+'3')?0:h;},keyFor=f=>f+SUF[hsel(f)];
 function grantDeck(f){for(const [c,n] of STARTSET(f))COLL.own[c]=Math.max(COLL.own[c]||0,n);}
 function fillSide(d){d.side={};for(const [c,n] of SIDES[keyD(d)]){const k=Math.min(n,Math.min(MAXCOPY,COLL.own[c]||0)-(d.cards[c]||0));if(k>0)d.side[c]=k;}}
-const CAMPN=54,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
+const CAMPN=72,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
 let CAMP={n:0};
 try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(CAMPN,c.n|0)};}catch(e){}
-const ACTS=[{name:'The Six Clans',tx:'Each clan sends three rivals.'},{name:'The Second Seat',tx:'The other leaders step forward, with sharper decks.'},{name:'The Last Table',tx:'The best players of every clan, with their best decks.'}];
+const ACTS=[{name:'The Six Clans',tx:'Each clan sends three rivals.'},{name:'The Second Seat',tx:'The other leaders step forward, with sharper decks.'},{name:'The Last Table',tx:'The best players of every clan, with their best decks.'},{name:'The Twelfth Wave',tx:'Six more chairs, and the sea at the door.'}];
 function stageInfo(i){
   const act=i/18|0,k=(i%18)/3|0,f=CHAPTERS[k],t=i%3,cards={};
   const lv=act===0?[[1,1,2],[1,2,2],[2,2,3]][k>>1][t]:act===1?(k<3?[3,3,4]:[3,4,4])[t]:(k<3?[4,4,5]:[4,5,5])[t];
   const tier=act===0?(k>3&&t===2?'sharp':'starter'):act===1?(t===2?'master':'sharp'):'master';
-  const key=f+((act===1?t!==1:t===1)||act===2&&t===2&&k%2?'2':''),seals=act===0?[4,5,6][t]:act===1?[5,5,6][t]:[5,6,6][t];
-  const al=POOL(f).filter(x=>x.type==='ally');
+  const key=f+(act===3?t===2?'4':t===1?'2':'':(act===1?t!==1:t===1)||act===2&&t===2&&k%2?'2':''),seals=act===0?[4,5,6][t]:act===1?[5,5,6][t]:[5,6,6][t];
+  const al=POOL(f).filter(x=>x.type==='ally'&&x.set!==2);
   if(act===0){if(t===2)for(const c of al.slice(-2))cards[c.id]=1;else cards[al.filter(x=>x.cost>=3+t)[0].id]=1;}
-  else{const best=POOL(f).slice().sort((a,b)=>rarScore(b)-rarScore(a)),a=best[(t+(act-1)*3)%best.length];cards[a.id]=1;if(t===2)cards[best[(6+act)%best.length].id]=1;}
-  const n=Object.values(cards).reduce((a,b)=>a+b,0),alt=act===2&&t===2?FACTIONS[f].heads[0]:null;
+  else if(act===3){const l=POOL(f).filter(x=>x.set===2).sort((a,b)=>rarScore(a)-rarScore(b));cards[l[t+1].id]=1;if(t===2)cards[l[l.length-1].id]=1;}
+  else{const best=POOL(f).filter(x=>x.set!==2).sort((a,b)=>rarScore(b)-rarScore(a)),a=best[(t+(act-1)*3)%best.length];cards[a.id]=1;if(t===2)cards[best[(6+act)%best.length].id]=1;}
+  const n=Object.values(cards).reduce((a,b)=>a+b,0),alt=t===2&&act>1?FACTIONS[f].heads[act===2?0:3]:null;
   return {i,act,f,t,lv,tier,key,seals,cards,n,alt,packs:act===0?(t===2?2:1):act===1?[1,2,3][t]:[2,3,4][t],name:`${FACTIONS[f].short} ${STAGES[t]}`};
 }
 const lvPips=n=>`<span class="lvp" aria-hidden="true">${[1,2,3,4,5].map(x=>`<i class="${x<=n?'on':''}"></i>`).join('')}</span>`;
@@ -3507,12 +3666,13 @@ function campReward(i){
   if(st.alt){if(art.hasAlt(st.alt)&&!COLL.alt[st.alt]){COLL.alt[st.alt]=1;more=` And a second picture of ${CARDS[st.alt].name}.`;}else{COLL.packs+=2;more=' And 2 more boosters.';}storeColl();}
   return `Campaign reward: ${st.packs} booster${st.packs>1?'s':''} and ${st.n} ${FACTIONS[st.f].name} card${st.n>1?'s':''}.${more}`;
 }
+{const w={cinder4:[['c_bellows',1],['c_drake',3],['c_drums',1],['c_imp',4],['c_martin',3],['c_mason',3],['c_monitor',3],['c_ox',4],['c_pup',2],['c_shimmer',3],['c_tort',2],['c_volley',1]],grove4:[['g_archer',1],['g_badger',3],['g_bear',1],['g_bee',1],['g_boar',2],['g_elder',1],['g_guard',2],['g_hivewall',2],['g_moose',3],['g_nurse',1],['g_seed',1],['g_spring',3],['g_sprout',4],['g_titan',3],['g_warden',2]],tide4:[['t_crab',1],['t_diver',2],['t_fry',4],['t_newt',2],['t_octo',1],['t_otter',3],['t_ray',3],['t_rip',2],['t_seer',2],['t_shark',3],['t_swell',2],['t_turtle',2],['t_veil',1],['t_whale',2]],dusk4:[['d_adder',1],['d_cook',4],['d_crow',1],['d_digger',2],['d_ferry',1],['d_hound',1],['d_letter',1],['d_moth',4],['d_mourner',3],['d_rider',4],['d_shade',4],['d_shroud',2],['d_wisp',2]],storm4:[['s_climb',2],['s_condor',1],['s_crane',1],['s_eye',4],['s_flock',2],['s_goose',1],['s_hawk',3],['s_lynx',2],['s_owl',2],['s_ram',1],['s_roc',4],['s_swift',3],['s_wren',4]],stone4:[['r_beetle',1],['r_goat',1],['r_golem',2],['r_marmot',3],['r_mason',3],['r_mole',3],['r_pebble',4],['r_quake',2],['r_shield',2],['r_smith',3],['r_wall',2],['r_yak',4]]};for(const k in w)BOTDECKS.sharp[k]=BOTDECKS.master[k]=w[k];}
 /* The road: each act crosses the six lands, three seals in each. */
 let CV=null;
 const ROAD=[[[21,45],[50,64],[80,42]],[[79,45],[50,64],[20,42]]];
 const SHARD=[[-1,-1.2,-9],[.9,-1.5,7],[1.5,.2,12],[.9,1.6,-8],[-.9,1.5,9],[-1.6,.3,-12]];
 function openCamp(a){
-  const cur=Math.min(2,CAMP.n/18|0),act=a==null?cur:a,o=act*18,done=CAMP.n>=CAMPN;CV=act;T.mode='ai';
+  const cur=Math.min(ACTS.length-1,CAMP.n/18|0),act=a==null?cur:a,o=act*18,done=CAMP.n>=CAMPN;CV=act;T.mode='ai';
   let b=`<div class="acts3" data-key="acts" role="group" aria-label="Act">${ACTS.map((x,k)=>`<button class="chip${k===act?' on':''}" data-act="cact" data-v="${k}"${k>cur?' disabled':''}>Act ${k+1}</button>`).join('')}</div><p class="actx" data-key="tx${act}"><b>${ACTS[act].name}.</b> ${ACTS[act].tx}</p>`;
   CHAPTERS.forEach((f,k)=>{
     const s=o+k*3,m=k%2,way=m?'M79 0C90 12 88 22 79 29S62 45 50 41S30 20 20 27S12 50 21 64':'M21 0C10 12 12 22 21 29S38 45 50 41S70 20 80 27S88 50 79 64';
@@ -3540,7 +3700,7 @@ function freshColl(){
   const own={};
   for(const f of STARTERS)for(const [c,n] of STARTSET(f))own[c]=n;
   for(const d of MYDECKS)for(const c in d.cards)own[c]=Math.min(MAXCOPY,Math.max(own[c]||0,d.cards[c]));
-  return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2};
+  return {own,alt:{},use:{},xp:0,lvl:1,packs:3,v:2,x2:1};
 }
 try{
   const c=JSON.parse(localStorage.getItem('sealfall.coll.v1'));
@@ -3550,7 +3710,7 @@ try{
     for(const k in c.alt||{})if(CARDS[k])COLL.alt[k]=1;
     for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
     if(c.v!==2)for(const k of ['c_imp','g_sprout','t_fry','d_shade'])COLL.own[k]=Math.max(COLL.own[k]||0,2);
-    COLL.v=2;
+    COLL.v=2;COLL.x2=c.x2|0;if(!COLL.x2){COLL.x2=1;COLL.packs+=3;WAVENEW=true;}
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
@@ -3563,10 +3723,10 @@ function addXP(n){
   while(COLL.xp>=xpNeed(COLL.lvl)){COLL.xp-=xpNeed(COLL.lvl);COLL.lvl++;COLL.packs++;up++;for(const f in UNLOCK)if(COLL.lvl===UNLOCK[f]){grantDeck(f);NEWCREW.push(f);}}
   storeColl();return up;
 }
-function rollPack(){
-  const pool=Object.values(CARDS).filter(c=>c.type!=='champ'&&crewOpen(c.faction)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function rollPack(set){
+  const pool=Object.values(CARDS).filter(c=>c.type!=='champ'&&crewOpen(c.faction)&&(set===2)===(c.set===2)),pick=a=>a[Math.floor(Math.random()*a.length)];
   const tier=w=>{let x=Math.random()*100;for(let r=0;r<4;r++){x-=w[r];if(x<0)return r;}return 0;};
-  const champs=Object.keys(FACTIONS).flatMap(f=>FACTIONS[f].heads).filter(c=>art.hasAlt(c)&&!COLL.alt[c]);
+  const champs=Object.keys(FACTIONS).flatMap(f=>FACTIONS[f].heads).filter(c=>art.hasAlt(c)&&!COLL.alt[c]&&(set===2)===(CARDS[c].set===2));
   const out=[];
   [[70,25,5,0],[70,25,5,0],[70,25,5,0],[0,75,21,4],[0,0,85,15]].forEach((w,i)=>{
     if(i===4&&champs.length&&Math.random()<.08){out.push({cid:pick(champs),alt:true});return;}
@@ -3583,16 +3743,23 @@ function grant(x){
 const packEl=$('#pack');
 const PK={cards:null,i:-1,busy:false,up:0,an:[]};
 const PACKHTML=`<div class="pk"><i class="sh"></i><i class="bed"></i>${'<span class="back"></span>'.repeat(3)}<i class="leaf a"><b></b><b></b></i><i class="leaf b"><b></b><b></b></i>${['l','r','t','d'].map(x=>`<i class="rb ${x}">${[...Array(12).keys()].reverse().reduce((h,k)=>`<u style="--k:${k}">${h}</u>`,'')}</i>`).join('')}<i class="wax"></i></div>`;
-function openPack(){
+function openPack(set){
   if(COLL.packs<1||PK.busy)return;
-  COLL.packs--;PK.cards=rollPack();PK.cards.forEach(grant);PK.up=addXP(5*PK.cards.filter(x=>x.spare).length);storeColl();
+  if(!set){pickPack();return;}
+  COLL.packs--;PK.set=set;PK.cards=rollPack(set);PK.cards.forEach(grant);PK.up=addXP(5*PK.cards.filter(x=>x.spare).length);storeColl();
   PK.i=-1;closeInsp();clearTimeout(packEl._t);packEl.classList.remove('out');
-  packEl.innerHTML=`<div class="pkwrap dark" data-act="pktap">${PACKHTML}<p class="pkhint">Tap to open</p></div>`;showOv(packEl);
+  packEl.innerHTML=`<div class="pkwrap dark" data-act="pktap">${set===2?PACKHTML.replace('class="pk"','class="pk w2"'):PACKHTML}<p class="pkhint">Tap to open</p></div>`;showOv(packEl);
   sfx.card();
   const pk=packEl.querySelector('.pk'),H=app.clientHeight;
   if(!still())pk.animate([{translate:`0 ${-H*.7}px`,rotate:'-8deg',easing:'cubic-bezier(.5,0,.75,.6)'},{translate:'0 0',rotate:'3deg',offset:.6,easing:'ease-out'},{translate:`0 ${-H*.025}px`,rotate:'-1.5deg',offset:.8,easing:'ease-in-out'},{translate:'0 0',rotate:'0deg'}],{duration:620});
 }
-function packDone(){livePic(null);PK.cards=null;PK.busy=false;hideOv(packEl);if(onPage('coll'))openCollection();else if(onPage('level'))openLevel();if(!titleEl.hidden)renderTitle();}
+/* two kinds of booster: the first cards and The Twelfth Wave */
+const PACKS2='<div class="pk2"><button data-act="openpack" data-v="1"><i></i><b>The Great Seal</b></button><button data-act="openpack" data-v="2"><i class="w2"></i><b>The Twelfth Wave</b></button></div>';
+function pickPack(){page('packs',slipHTML('packs',`<h2>Which booster?</h2>${PACKS2}<p>You have ${boostWord(COLL.packs)}.</p>`),'shop');}
+/* shown once to players who were here before the second set */
+function openWave(){page('wave',slipHTML('wave',`<h2>The Twelfth Wave</h2><div class="nheads">${Object.values(FACTIONS).map(f=>cardHTML(f.heads[3],{noseal:1})).join('')}</div><p>Six new leaders sit down at the table, with 30 new cards. The campaign has a fourth act. <b>Three boosters</b> are yours.</p><div class="acts"><button class="btn" data-act="openpack" data-v="2">Open one</button><button class="btn ghost" data-act="closesheet">Later</button></div>`));}
+PAGES.packs=()=>pickPack();PAGES.wave=()=>openWave();
+function packDone(){livePic(null);PK.cards=null;PK.busy=false;hideOv(packEl);if(onPage('packs')||onPage('wave'))goBack();if(onPage('coll'))openCollection();else if(onPage('level'))openLevel();if(!titleEl.hidden)renderTitle();}
 async function unseal(pk){
   const q=s=>pk.querySelector(s),all=s=>[...pk.querySelectorAll(s)],wait=()=>Promise.all(PK.an.map(a=>a.finished.catch(()=>{})));
   const go=(e,frames,delay,duration)=>PK.an.push(e.animate(frames,{delay,duration,fill:'both'}));
@@ -3640,7 +3807,7 @@ function packShow(){
 }
 function packSummary(){
   livePic(null);
-  packEl.innerHTML=`<div class="pkwrap dark sum"><h2>Your new cards</h2><div class="pksum">${PK.cards.map(y=>{const r=rar(CARDS[y.cid]);return `<div class="pkc r${r}">${cardHTML(y.cid,{alt:!!y.alt,ref:'g:'+y.cid})}<small>${y.alt?'New picture':y.isNew?'New card':y.spare?'+5 experience':RAR[r]}</small></div>`;}).join('')}</div>${PK.up?`<p class="pktag r2">Level ${COLL.lvl}: one more booster</p>`:''}<div class="acts">${COLL.packs?`<button class="btn tall" data-act="openpack">Open another<small>${COLL.packs} left</small></button>`:''}<button class="btn ghost" data-act="pkdone">Done</button></div></div>`;
+  packEl.innerHTML=`<div class="pkwrap dark sum"><h2>Your new cards</h2><div class="pksum">${PK.cards.map(y=>{const r=rar(CARDS[y.cid]);return `<div class="pkc r${r}">${cardHTML(y.cid,{alt:!!y.alt,ref:'g:'+y.cid})}<small>${y.alt?'New picture':y.isNew?'New card':y.spare?'+5 experience':RAR[r]}</small></div>`;}).join('')}</div>${PK.up?`<p class="pktag r2">Level ${COLL.lvl}: one more booster</p>`:''}<div class="acts">${COLL.packs?`<button class="btn tall" data-act="openpack" data-v="${PK.set||1}">Open another<small>${COLL.packs} left</small></button>`:''}<button class="btn ghost" data-act="pkdone">Done</button></div></div>`;
   sfx.ready();
   if(!still())packEl.querySelectorAll('.pkc').forEach((e,i)=>e.animate([{translate:'0 18px',opacity:0,easing:EASE},{translate:'0 -3px',opacity:1,offset:.75,easing:'ease-out'},{translate:'0 0',opacity:1}],{duration:320,delay:i*70,fill:'backwards'}));
 }
@@ -3935,6 +4102,8 @@ function renderTitle(){
   patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
   if(onPage('setup'))openSetup();else if(onPage('camp'))openCamp(CV);else if(onPage('who'))openWho();
 }
+function waveHello(){if(!WAVENEW||titleEl.hidden||!sheetEl.hidden||!packEl.hidden||!modalEl.hidden||NET||G)return;WAVENEW=false;storeColl();openWave();}
+setInterval(waveHello,2600);
 function savedLine(){try{const g=JSON.parse(SAVED),a=g.players[0],b=g.players[1];return `${CARDS[a.champ.cid].name} against ${CARDS[b.champ.cid].name}`;}catch(e){return '';}}
 /* Clan, then leader, then deck: the same three steps wherever you choose who you play. */
 function pickHTML(){
@@ -3943,7 +4112,7 @@ function pickHTML(){
   let h=`<div class="clans" data-key="clans" role="group" aria-label="Clan">`;
   for(const f in FACTIONS){const o=crewOpen(f);h+=`<button class="clan f-${f}${T.sel===f?' on':''}${o?'':' shut'}" data-act="${o?'pick':'soon'}" data-v="${f}" aria-label="${FACTIONS[f].name}"${T.sel===f?' aria-current="true"':''}><i></i><span>${o?FACTIONS[f].short:'Lv '+UNLOCK[f]}</span></button>`;}
   h+=`</div><div class="heads" data-key="heads-${T.sel}" style="--land:url(ui/${T.sel}.jpg)" role="group" aria-label="Leader">`;
-  FACTIONS[T.sel].heads.forEach((c,i)=>{const o=i<2||keyOpen(T.sel+'3');h+=`<button class="ld${hd.id===c?' on':''}${o?'':' shut'}" data-act="head" data-v="${i}" data-lp="${c}" aria-label="${CARDS[c].name}" aria-pressed="${hd.id===c}"${o?'':' disabled'}>${cardHTML(c)}<span>${o?CARDS[c].name:'Lv '+UNLOCK[clansOf(T.sel+'3').find(x=>!crewOpen(x))]}</span></button>`;});
+  FACTIONS[T.sel].heads.forEach((c,i)=>{const o=i!==2||keyOpen(T.sel+'3');h+=`<button class="ld${hd.id===c?' on':''}${o?'':' shut'}" data-act="head" data-v="${i}" data-lp="${c}" aria-label="${CARDS[c].name}" aria-pressed="${hd.id===c}"${o?'':' disabled'}>${cardHTML(c)}<span>${o?CARDS[c].name:'Lv '+UNLOCK[clansOf(T.sel+'3').find(x=>!crewOpen(x))]}</span></button>`;});
   h+=`</div><div class="lore" data-key="lore"><small>${hd.duo?FACTIONS[T.sel].name+' with '+FACTIONS[hd.duo].name:FACTIONS[T.sel].name}</small><p>${hd.about||FACTIONS[T.sel].blurb}${hd.goal?` <b>${hd.tx[0][1]}</b>`:''}</p></div>`;
   h+=`<div class="dks" data-key="dks"><span class="lab">Deck</span><div class="row1" role="group" aria-label="Deck"><button class="chip${use?'':' on'}" data-act="usedeck" data-v="" aria-pressed="${!use}">Starter</button>${mine.map(d=>`<button class="chip${use===d?' on':''}" aria-pressed="${use===d}" data-act="usedeck" data-v="${d.id}">${esc(d.name)}</button>`).join('')}<button class="chip" data-act="decks">${mine.length?'Edit decks':'Build your own'}</button></div></div>`;
   return h;
@@ -3961,7 +4130,7 @@ function titleNext(){
   if(!crewOpen(T.sel)||T.step===1&&performance.now()-T.at<600)return;
   const pick={f:selKey(),l:chosenDeck(selKey())};
   if(T.mode==='pvp'){T.picks.push(pick);if(T.picks.length<2){T.step=1;T.at=performance.now();openSetup();const b=sheetTop().querySelector('.pb');if(b)b.scrollTop=0;return;}startDuel(T.picks[0].f,T.picks[1].f,true,T.picks[0].l,T.picks[1].l);}
-  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));let k=others[Math.floor(Math.random()*others.length)];k+=SUF[COLL.lvl>1?Math.floor(Math.random()*3):0];if(!keyOpen(k))k=clanOf(k);const lv=rivalLv();startDuel(pick.f,k,false,pick.l,lv>3?botDeck(k,lv>4?'master':'sharp'):null);}
+  else{const others=Object.keys(FACTIONS).filter(f=>f!==T.sel&&crewOpen(f));let k=others[Math.floor(Math.random()*others.length)];k+=SUF[COLL.lvl>1?Math.floor(Math.random()*SUF.length):0];if(!keyOpen(k))k=clanOf(k);const lv=rivalLv();startDuel(pick.f,k,false,pick.l,lv>3?botDeck(k,lv>4?'master':'sharp'):null);}
 }
 async function startDuel(f0,f1,pvp,d0,d1,camp){
   if(T.busy||NET)return;T.busy=true;

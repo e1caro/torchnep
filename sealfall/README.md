@@ -11,10 +11,10 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - **Online against a friend**: make an account (a name and a password, no e-mail), add friends by name, challenge
   one who is online. See *Online play* below.
-- Six clans, 132 cards (18 leaders and 114 allies and rites). Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
+- Six clans, 168 cards (24 leaders and 144 allies and rites) in two sets. Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
   and returning allies to hand) and Umbral Court (Stalkers, allies that come back from the trash, discards) are open from
   the start; Storm Aerie (many quick Volt strikes) joins at level 3 and Stone Hold (Armored defenders, giants) at level 5.
-- Three **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
+- Four **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
   seals: Nereo (14 waves, one per Rite), Lazar (14 allies in his trash at the start of his turn) and Marga (6 held attacks,
   one per turn). The number over their picture shows the count (`goalOf`, `goalNow`, `addGoal`).
 - **Deck builder** (title screen): build your own 30-card clan, up to 4 copies of a card and up to 6 guest cards from
@@ -36,7 +36,10 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
   more allies lie in your discard pile), *Volt* (Storm Aerie: +1 power for each attack already made this turn, up
   to +3), *Armored* (Stone Hold: +1 power during the rival turn).
-- **Campaign** (title screen): 54 duels in three acts. Each act goes through the six clans, three duels each. The rival's
+- **The Twelfth Wave** (second set, `set:2`): six leaders and 30 cards, with two abilities: *Crest* (arrives with +2 power if you
+  already played a card this turn) and *Unbowed* (+2 power while you have fewer seals). It has its own booster: you choose which
+  one to open. Online these cards need server version 5, and a rival whose game knows them.
+- **Campaign** (title screen): 72 duels in four acts. Each act goes through the six clans, three duels each. The rival's
   level, deck (starter, sharp, master: `BOTDECKS`) and seals grow with the stage (`stageInfo`). Every win gives boosters and
   cards of that clan. Progress is kept in `sealfall.camp.v1`.
 - **Five levels** for the computer: Novice, Fighter, Veteran, Master, Legend. The upper levels play the position out many
