@@ -40,12 +40,16 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 final class Updater {
     static final int NONE = 0, READY = 1, FAILED = 2, OLD_SHELL = 3, BUSY = 4;
-    private static final int THREADS = 4, TRIES = 3, MAX_LIST = 2_000_000;
+    private static final int THREADS = 4, TRIES = 3, GOT = 0, SKIP = 1, STOP = 2, MAX_LIST = 2_000_000;
+    private static final long SPARE = 5_000_000; // bytes left free on the phone
 
     interface Progress { void at(int percent); }
 
     /** Opens a file packed in the APK. */
     interface Packed { InputStream open(String path) throws IOException; }
+
+    /** What came is whole, but it is not the file of the list. */
+    private static final class OtherFile extends IOException { }
 
     /** One version of the game: its time, the shell it needs and the hash and size of each file. */
     static final class Version {
@@ -138,11 +142,11 @@ final class Updater {
     void clean() {
         if (!busy.compareAndSet(false, true)) return;
         try {
-            if (shown == apk && now.exists()) now.delete();
+            Version n = next; // read before shown: take() moves it there
+            if (n == null && shown == apk && now.exists()) now.delete();
             deleteAll(tmp);
             tmp.mkdirs();
             Set<String> keep = new HashSet<>(shown.hash.values());
-            Version n = next;
             if (n != null) keep.addAll(n.hash.values());
             File part = new File(store.getParentFile(), "part.txt");
             if (part.exists()) {
@@ -195,6 +199,7 @@ final class Updater {
         Map<String, String> m = missing(v);
         long all = 0;
         for (String h : m.keySet()) all += v.size.get(h);
+        if (tmp.getUsableSpace() < all + SPARE) return false;
         final long total = Math.max(1, all);
         final AtomicLong done = new AtomicLong();
         final AtomicBoolean broken = new AtomicBoolean();
@@ -204,7 +209,9 @@ final class Updater {
         for (final Map.Entry<String, String> e : m.entrySet()) {
             jobs.add(pool.submit(() -> {
                 if (broken.get()) return;
-                if (!one(e.getValue(), e.getKey(), v.size.get(e.getKey()))) { broken.set(true); return; }
+                int got = one(e.getValue(), e.getKey(), v.size.get(e.getKey()));
+                if (got == STOP) broken.set(true);
+                if (got != GOT) return;
                 int p = (int) (100 * done.addAndGet(v.size.get(e.getKey())) / total);
                 synchronized (last) {
                     if (p > last[0]) { last[0] = p; if (progress != null) progress.at(Math.min(99, p)); }
@@ -219,24 +226,36 @@ final class Updater {
             broken.set(true);
             pool.shutdownNow();
         }
-        return !broken.get() && missing(v).isEmpty();
+        return missing(v).isEmpty();
     }
 
-    private boolean one(String path, String hash, long size) {
+    /** Fetches one file. After a broken connection it tries again; an old copy from the server's cache is left for the next check. */
+    private int one(String path, String hash, long size) {
         for (int k = 0; k < TRIES; k++) {
-            File t = new File(tmp, hash);
+            byte[] b = null;
             try {
-                byte[] b = fetch(base + path + "?h=" + hash.substring(0, 12), size, hash);
-                try (FileOutputStream out = new FileOutputStream(t)) { out.write(b); out.getFD().sync(); }
-                File f = new File(store, hash);
-                if (f.exists()) f.delete();
-                if (t.renameTo(f)) return true;
-            } catch (IOException e) {
-                t.delete();
+                b = fetch(base + path + "?h=" + hash.substring(0, 12), size, hash);
+            } catch (OtherFile e) {
+                return SKIP;
+            } catch (IOException ignored) {
+                // tried again below
             }
-            try { Thread.sleep(400L * (k + 1)); } catch (InterruptedException e) { return false; }
+            if (b != null) return keep(b, hash) ? GOT : STOP;
+            try { Thread.sleep(400L * (k + 1)); } catch (InterruptedException e) { return STOP; }
         }
-        return false;
+        return STOP;
+    }
+
+    private boolean keep(byte[] b, String hash) {
+        File t = new File(tmp, hash), f = new File(store, hash);
+        try (FileOutputStream out = new FileOutputStream(t)) {
+            out.write(b);
+            out.getFD().sync();
+        } catch (IOException e) {
+            t.delete();
+            return false;
+        }
+        return t.renameTo(f) || f.delete() && t.renameTo(f);
     }
 
     private static byte[] fetch(String url, long max, String hash) throws IOException {
@@ -246,6 +265,7 @@ final class Updater {
             c.setReadTimeout(20000);
             c.setUseCaches(false);
             c.setRequestProperty("Accept-Encoding", "identity");
+            if (c.getResponseCode() == 404) throw new OtherFile();
             if (c.getResponseCode() != 200) throw new IOException("answer " + c.getResponseCode());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             MessageDigest d = MessageDigest.getInstance("SHA-256");
@@ -254,10 +274,10 @@ final class Updater {
                 for (int k; (k = in.read(buf)) > 0; ) {
                     out.write(buf, 0, k);
                     d.update(buf, 0, k);
-                    if (out.size() > max) throw new IOException("too long");
+                    if (out.size() > max) throw new OtherFile();
                 }
             }
-            if (hash != null && !hash.equals(hex(d.digest()))) throw new IOException("another file");
+            if (hash != null && !hash.equals(hex(d.digest()))) throw new OtherFile();
             return out.toByteArray();
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IOException(e);
@@ -278,8 +298,8 @@ final class Updater {
             out.write(b);
             out.getFD().sync();
         }
-        if (f.exists() && !f.delete()) throw new IOException("cannot replace " + f);
-        if (!t.renameTo(f)) throw new IOException("cannot write " + f);
+        if (t.renameTo(f)) return; // in one step on a phone, so there is always a whole list
+        if (f.exists() && !f.delete() || !t.renameTo(f)) throw new IOException("cannot write " + f);
     }
 
     static void deleteAll(File f) {

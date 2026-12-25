@@ -136,6 +136,9 @@ public final class UpdaterTest {
         ok("progress only grows, up to 99", !seen.isEmpty() && seen.stream().sorted().toList().equals(seen) && seen.get(seen.size() - 1) == 99);
         ok("the page on screen does not change under the player", u.shownTime() == 100 && same(u, v1));
         ok("asked again: still ready", u.check(null) == Updater.READY);
+        u.clean();
+        Updater other = start(dir, v1, 100);
+        ok("cleaning while it waits keeps it for the next start", other.shownTime() == 200 && same(other, v2));
         u.take();
         ok("after taking it the new version is whole", u.shownTime() == 200 && same(u, v2) && u.open("art/c_59.jpg") == null);
         u = start(dir, v1, 100);
@@ -154,6 +157,7 @@ public final class UpdaterTest {
         publish(400, 2, v4);
         lie = true;
         ok("a file that does not match the list is refused", u.check(null) == Updater.FAILED && u.shownTime() == 300 && same(u, v3));
+        ok("and asked only once, got " + asked(), asked() == 1);
         lie = false; half = true;
         ok("a file cut in the middle is refused", u.check(null) == Updater.FAILED && same(u, v3));
         half = false; missing = true;
@@ -187,6 +191,21 @@ public final class UpdaterTest {
         ok("and the check repairs it", u.check(null) == Updater.READY);
         u.take();
         ok("repaired", same(u, v2));
+        Map<String, byte[]> both = new TreeMap<>(v3);
+        both.put("art/c_3.jpg", "a new picture".getBytes());
+        publish(700, 2, both);
+        SITE.put("art/c_3.jpg", "the old one from the cache".getBytes());
+        ok("an old copy from the cache does not hold the others back", u.check(null) == Updater.FAILED && ASKED.get("index.html").get() == 1);
+        Map<String, byte[]> v5 = new TreeMap<>(v3);
+        for (int i = 30; i < 40; i++) { byte[] b = new byte[60000]; r.nextBytes(b); v5.put("art/c_" + i + ".jpg", b); }
+        publish(800, 2, v5);
+        File tmp = new File(dir, "tmp");
+        Updater.deleteAll(tmp);
+        Files.write(tmp.toPath(), new byte[1]);
+        ok("no room to write: failed, no file asked twice", u.check(null) == Updater.FAILED && ASKED.entrySet().stream().filter(e -> !e.getKey().equals("files.txt")).allMatch(e -> e.getValue().get() == 1));
+        tmp.delete();
+        tmp.mkdirs();
+        ok("with room again it arrives", u.check(null) == Updater.READY);
         s.stop(0);
         Updater.deleteAll(dir);
         ok("no internet at all", u.check(null) == Updater.FAILED);

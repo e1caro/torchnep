@@ -4137,8 +4137,8 @@ function openAppUpdate(){
 /* A newer game. The Android app says how far it is: 1 to 99 while it comes, 100 when it is there, -1 when it needs a new app. A browser and the PC program get it through the service worker. */
 const BUILD=59,NEWV={p:0};
 const newRow=()=>!NEWV.p?'':NEWV.p<0?'<button class="newv" data-act="newapp">New app</button>':NEWV.p<100?`<span class="newv">New version ${NEWV.p} %</span>`:'<button class="newv" data-act="newver">New version ready</button>';
-function newState(p){p=Math.round(+p)||0;if(p===NEWV.p)return;NEWV.p=p;if(!titleEl.hidden&&!T.busy)renderTitle();}
-const newIdle=()=>!titleEl.hidden&&sheetEl.hidden&&modalEl.hidden&&packEl.hidden&&inspEl.hidden&&coachEl.hidden&&!T.busy&&!NET&&!ON.queue&&!ON.wait&&!ON.pending;
+function newState(p){p=Math.round(+p)||0;if(p===NEWV.p)return;NEWV.p=p;if(!titleEl.hidden&&!T.busy)renderTitle(true);}
+const newIdle=()=>!titleEl.hidden&&sheetEl.hidden&&modalEl.hidden&&packEl.hidden&&inspEl.hidden&&coachEl.hidden&&!T.busy&&!NET&&!ON.queue&&!ON.wait&&!ON.pending&&!ON.invite;
 function newTake(){if(NEWV.p!==100)return;if(SHELL){try{SealfallNative.open();}catch(e){}}else location.reload();}
 window.sealfallNew=newState;window.sealfallIdle=newIdle;
 if(SHELL){try{newState(SealfallNative.news());}catch(e){}}
@@ -4609,17 +4609,30 @@ const deckCount=d=>Object.values(d.cards).reduce((a,b)=>a+b,0);
 const offCards=d=>Object.keys(d.cards).concat(Object.keys(d.side||{})).filter(c=>!okCard(keyD(d),c));
 const deckOK=d=>deckCount(d)===DECKSIZE&&!offCards(d).length&&Object.entries(d.cards).every(([c,k])=>k>=1&&k<=MAXCOPY&&k<=(COLL.own[c]||0));
 const deckList=d=>Object.entries(d.cards).flatMap(([c,k])=>Array(k).fill(c));
+/* What this version does not know (cards, decks and progress of a newer one, when an older copy is open for a while) stays in the saved data and is written back. */
+const LOST={},RAW={};
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function lostPart(raw,kept){const o={};for(const k in raw){if(!(k in kept)||kept[k]===null&&isObj(raw[k]))o[k]=raw[k];else if(k!=='run'&&isObj(raw[k])&&isObj(kept[k])){const x=lostPart(raw[k],kept[k]);if(Object.keys(x).length)o[k]=x;}}return o;}
+function noteLost(k,raw,kept){if(isObj(raw))LOST[k]=lostPart(raw,kept);}
+function addLost(o,l){for(const k in l)if(!(k in o)||o[k]===null)o[k]=l[k];else if(isObj(o[k])&&isObj(l[k]))addLost(o[k],l[k]);return o;}
+const whole=(k,o)=>(RAW[k]&&noteLost(k,RAW[k],o),LOST[k]&&Object.keys(LOST[k]).length?addLost(JSON.parse(JSON.stringify(o)),LOST[k]):o);
+const deckNow=d=>JSON.stringify([d.cards,d.side,d.head]);
+let DECKREST=[],CAMPTOP={n:0,w:0};
+function deckBack(d){if(!d.was)return;const w=d.was;delete d.was;if(w.n===deckNow(d)){d.cards=w.c;d.side=w.s;d.head=w.h;}}
 let MYDECKS=[],PREF={};
 const ED={deck:null,tab:'all',ty:'all',tr:'all',cost:-1,q:'',del:null,part:'cards'};
 try{
-  MYDECKS=(JSON.parse(localStorage.getItem('sealfall.decks.v1'))||[]).filter(d=>d&&d.id&&FACTIONS[d.faction]&&d.cards&&typeof d.cards==='object');
+  MYDECKS=(JSON.parse(localStorage.getItem('sealfall.decks.v1'))||[]).filter(d=>d&&d.id&&d.cards&&typeof d.cards==='object');
+  DECKREST=MYDECKS.filter(d=>!FACTIONS[d.faction]);MYDECKS=MYDECKS.filter(d=>FACTIONS[d.faction]);
+  for(const d of MYDECKS){deckBack(d);if(d.head>3||[d.cards,d.side||{}].some(l=>Object.keys(l).some(c=>!CARDS[c])))d.was={c:{...d.cards},s:{...d.side},h:d.head};}
   for(const d of MYDECKS)d.head=[0,1,2,3].includes(d.head)?d.head:d.head?1:0;
   for(const d of MYDECKS){d.name=String(d.name||'My deck').slice(0,24);for(const c in d.cards)if(!CARDS[c]||CARDS[c].type==='champ'||!(d.cards[c]>=1))delete d.cards[c];
     if(!d.side||typeof d.side!=='object'){d.old=1;d.side={};}
     const sd=d.side;d.side={};for(const c in sd)if(isPlayCard(c)&&sd[c]>=1)d.side[c]=Math.min(MAXCOPY,sd[c]|0);}
+  for(const d of MYDECKS)if(d.was)d.was.n=deckNow(d);
   PREF=JSON.parse(localStorage.getItem('sealfall.pref.v1'))||{};
 }catch(e){MYDECKS=[];PREF={};}
-function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify(MYDECKS));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
+function storeDecks(){try{localStorage.setItem('sealfall.decks.v1',JSON.stringify([...MYDECKS,...DECKREST]));localStorage.setItem('sealfall.pref.v1',JSON.stringify(PREF));}catch(e){}}
 /* ===================== collection: levels, boosters, alternate art ===================== */
 const RAR=['Common','Uncommon','Rare','Legend'];
 const rarScore=c=>c.cost+.55*c.power+.5*c.cover+1.6*(c.kw.length+c.tx.length)-(c.type==='rite'?0:2.2);
@@ -4638,7 +4651,7 @@ function fillSide(d){d.side={};for(const [c,n] of SIDES[keyD(d)]){const k=Math.m
 const WAVE0=54,CAMPN=54,DECKNAME={starter:'Starter deck',sharp:'Sharp deck',master:'Master deck'};
 let CAMP={n:0,w:0};
 const campAt=w=>w?WAVE0+CAMP.w:CAMP.n;
-try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMP={n:Math.min(CAMPN,c.n|0),w:Math.max(0,Math.min(18,c.w|0))};}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('sealfall.camp.v1')||'null');if(c&&c.n>=0)CAMPTOP={n:c.n|0,w:c.w|0},CAMP={n:Math.min(CAMPN,c.n|0),w:Math.max(0,Math.min(18,c.w|0))};}catch(e){}
 /* The Twelfth Wave: each land has one rule of its own at the table, and its leader gives something that is not for sale */
 const TWIST={cinder:'Both players begin with 2 aether.',grove:`The rival begins with ${CARDS.g_bee.name} in play.`,tide:`The rival begins with ${CARDS.t_otter.name} in play.`,dusk:'Both players begin with 3 cards in the trash.',storm:'The rival begins with one more card.',stone:`Both players begin with ${CARDS.r_marmot.name} in play.`};
 const WAVEGIFT={grove:'x_sea',dusk:'t_sea',stone:'b_wave'};
@@ -4671,7 +4684,7 @@ function campReward(i){
   const st=stageInfo(i);COLL.packs+=st.packs;COLL.coins+=st.coins;
   for(const c in st.cards)COLL.own[c]=Math.min(MAXCOPY,(COLL.own[c]||0)+st.cards[c]);
   if(i>=WAVE0)CAMP.w=i-WAVE0+1;else CAMP.n=i+1;
-  if(st.cos){COLL.cos[st.cos]=1;COLL.eq[COS[st.cos].k]=COS[st.cos].v;wearBack();}storeColl();try{localStorage.setItem('sealfall.camp.v1',JSON.stringify(CAMP));}catch(e){}
+  if(st.cos){COLL.cos[st.cos]=1;COLL.eq[COS[st.cos].k]=COS[st.cos].v;wearBack();}storeColl();try{localStorage.setItem('sealfall.camp.v1',JSON.stringify({n:Math.max(CAMP.n,CAMPTOP.n),w:Math.max(CAMP.w,CAMPTOP.w)}));}catch(e){}
   let more='';
   if(st.alt){if(art.hasAlt(st.alt)&&!COLL.alt[st.alt]){COLL.alt[st.alt]=1;more=` And a second picture of ${CARDS[st.alt].name}.`;}else{COLL.packs+=2;more=' And 2 more boosters.';}storeColl();}
   if(st.cos)more+=` And ${COS[st.cos].what}, already on your table.`;
@@ -4698,8 +4711,8 @@ function ridTable(r){
 }
 const RID={cur:null,k:'',hint:false,s:{},t:{},d:'',day:''};
 const RIDSTEP=[['Before breakfast',15,'n_riddle'],['Before the bell',20,'x_bone'],['A long afternoon',30,'b_well'],['Bring a chair',40,'t_edge']],RIDDAY=20,RIDOPEN=6,RIDTRY=3;
-try{const x=JSON.parse(localStorage.getItem('sealfall.rid.v1')||'null');if(x&&typeof x==='object'){for(const r of RIDDLES){if(x.s&&x.s[r.id])RID.s[r.id]=1;const n=x.t&&x.t[r.id]|0;if(n>0)RID.t[r.id]=Math.min(99,n);}if(/^\d{4}-\d\d-\d\d$/.test(x.d))RID.d=x.d;}}catch(e){}
-const storeRid=()=>{try{localStorage.setItem('sealfall.rid.v1',JSON.stringify({s:RID.s,t:RID.t,d:RID.d}));}catch(e){}};
+try{const x=JSON.parse(localStorage.getItem('sealfall.rid.v1')||'null');if(x&&typeof x==='object'){for(const r of RIDDLES){if(x.s&&x.s[r.id])RID.s[r.id]=1;const n=x.t&&x.t[r.id]|0;if(n>0)RID.t[r.id]=Math.min(99,n);}if(/^\d{4}-\d\d-\d\d$/.test(x.d))RID.d=x.d;noteLost('sealfall.rid.v1',x,{s:RID.s,t:RID.t,d:RID.d});}}catch(e){}
+const storeRid=()=>{try{localStorage.setItem('sealfall.rid.v1',JSON.stringify(whole('sealfall.rid.v1',{s:RID.s,t:RID.t,d:RID.d})));}catch(e){}};
 const ridCos=id=>typeof giveCos==='function'?giveCos(id)||'':'';
 const ridOf=id=>RIDDLES.find(r=>r.id===id),ridStep=k=>RIDDLES.filter(r=>r.step===k),ridDone=k=>ridStep(k).filter(r=>RID.s[r.id]).length,ridOpen=k=>k===1||ridDone(k-1)>=RIDOPEN;
 const ridToday=()=>RIDDLES[Math.floor(seeded([...dayKey()].reduce((a,c)=>a*33+c.charCodeAt(0)|0,11))()*RIDDLES.length)];
@@ -4845,13 +4858,14 @@ try{
     for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
     if(c.v!==2)for(const k of ['c_imp','g_sprout','t_fry','d_shade'])COLL.own[k]=Math.max(COLL.own[k]||0,2);
     COLL.v=2;COLL.x2=c.x2|0;if(!COLL.x2){COLL.x2=1;COLL.packs+=3;WAVENEW=true;}
+    RAW['sealfall.coll.v1']=JSON.parse(JSON.stringify(c));setTimeout(()=>{whole('sealfall.coll.v1',COLL);delete RAW['sealfall.coll.v1'];},0);
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
 for(const f of STARTERS)grantDeck(f);
 syncCrews();
 for(const d of MYDECKS)if(d.old){delete d.old;fillSide(d);}
-function storeColl(){try{localStorage.setItem('sealfall.coll.v1',JSON.stringify(COLL));}catch(e){}}
+function storeColl(){try{localStorage.setItem('sealfall.coll.v1',JSON.stringify(whole('sealfall.coll.v1',COLL)));}catch(e){}}
 function addXP(n){
   COLL.xp+=n;let up=0;
   while(COLL.xp>=xpNeed(COLL.lvl)){COLL.xp-=xpNeed(COLL.lvl);COLL.lvl++;COLL.packs++;up++;for(const f in UNLOCK)if(COLL.lvl===UNLOCK[f]){grantDeck(f);NEWCREW.push(f);}}
@@ -5634,10 +5648,11 @@ function showTitle(){
   }
   if(ON.pending){const m=ON.pending;ON.pending=null;setTimeout(()=>onMatch(m),300);}
 }
-function renderTitle(){
+function renderTitle(alone){
   if(OLDAPK&&!sessionStorage.getItem('apkAsk')){sessionStorage.setItem('apkAsk','1');setTimeout(()=>{if(!titleEl.hidden&&sheetEl.hidden&&packEl.hidden&&modalEl.hidden)openAppUpdate();},9000);}
   const save=SAVED?savedLine():'';
   patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="coinb" data-key="coin" data-act="shop" aria-label="Shop, ${coins(COLL.coins)}"><i class="cn"></i>${COLL.coins}</button><button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<div class="gorow" data-key="gr"><button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="dun" data-act="dun">Dungeons${DS.run?`<small>room ${Math.max(1,DS.run.path.length)}</small>`:''}</button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button></div><button class="btn ghost wv" data-key="wv" data-act="wave"><span><i></i>The Twelfth Wave</span>${CAMP.w?`<small>${CAMP.w} of 18</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="shop">Shop</button><button data-act="missions">Missions${readyN()?'<i class="dot"></i>':''}</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button>${newRow()}</div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
+  if(alone===true)return;
   if(onPage('setup'))openSetup();else if(onPage('camp'))openCamp(CV);else if(onPage('who'))openWho();else if(onPage('dun'))openDun();
 }
 function waveHello(){if(!WAVENEW||titleEl.hidden||!sheetEl.hidden||!packEl.hidden||!modalEl.hidden||NET||G)return;WAVENEW=false;storeColl();openWave(1);}
@@ -5978,7 +5993,7 @@ const DUNSTEP={
   shop:x=>Array.isArray(x.cards)&&x.cards.every(y=>y&&dunIsCard(y.c)&&y.p>0)&&Array.isArray(x.finds)&&x.finds.every(y=>y&&FINDS.includes(y.f)&&y.p>0)&&x.seal>0,
   over:x=>typeof x.won==='boolean'&&typeof x.why==='string'&&Array.isArray(x.gifts)
 };
-function dunStore(){if(FAST)return;try{localStorage.setItem(DUNKEY,JSON.stringify(DS));}catch(e){}}
+function dunStore(){if(FAST)return;try{localStorage.setItem(DUNKEY,JSON.stringify(whole(DUNKEY,DS)));}catch(e){}}
 const dunOpenNow=d=>d!=='well'||DUN6.filter(x=>DS.won[x]).length>=3;
 const dunTop=d=>d==='well'?1:Math.min(3,(DS.won[d]||0)+1);
 const dunRnd=(R,...a)=>{let h=R.seed|0;for(const x of a){h=Math.imul(h^(x+0x9E37),0x01000193);h^=h>>>15;}const f=seeded(h|0);f();return f;};
@@ -6479,7 +6494,7 @@ function dunAct(a,v){
   }
   if((a==='dunout'||a==='dunhome')&&x.k==='over'){DS.run=null;DV.g=0;DV.xp='';DV.notes=[];DV.t=performance.now();dunStore();renderTitle();if(a==='dunhome')return closeSheet();NAV.length=0;return openDun(R.d);}
 }
-try{DS=dunCheck(JSON.parse(localStorage.getItem(DUNKEY)));}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(DUNKEY));DS=dunCheck(r);noteLost(DUNKEY,r,DS);}catch(e){}
 /* The tales of the 24 leaders: three duels each, with a scene before every duel and one after the last. */
 const TSTORY={
 ch_vael:{t:'One Coal Short',alt:'c_bellows',s:[
@@ -6800,8 +6815,8 @@ function tlRead(s){
     }
   }catch(e){}
 }
-try{tlRead(localStorage.getItem(TLK));}catch(e){}
-function tlStore(){try{localStorage.setItem(TLK,JSON.stringify({v:1,n:TLS.n,d:TLS.d}));}catch(e){}}
+try{const r=localStorage.getItem(TLK);tlRead(r);noteLost(TLK,JSON.parse(r),{v:1,n:TLS.n,d:TLS.d});}catch(e){}
+function tlStore(){try{localStorage.setItem(TLK,JSON.stringify(whole(TLK,{v:1,n:TLS.n,d:TLS.d})));}catch(e){}}
 const tlCos=id=>typeof giveCos==='function'?giveCos(id)||'':'';
 const tlDone=c=>TLS.n[c]|0,tlCount=()=>LTALES.filter(c=>tlDone(c)>2).length;
 const tlKey=c=>{const f=CARDS[c].faction;return f+SUF[FACTIONS[f].heads.indexOf(c)];};

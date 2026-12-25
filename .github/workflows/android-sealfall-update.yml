@@ -16,6 +16,10 @@ jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,6 +38,8 @@ jobs:
       - name: An app with an old copy of the game, and the new game for the server
         run: |
           python3 sealfall/tools/updater_test/phone.py prepare
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q websocket-client
           gradle -p android-sealfall assembleDebug -PversionCode=5 -PversionName=1.5 -PsealfallGame=http://10.0.2.2:8000/ --no-daemon --console=plain
           cp android-sealfall/app/build/outputs/apk/debug/app-debug.apk /tmp/old.apk
 
@@ -46,16 +52,18 @@ jobs:
       - name: Update on the phone
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
-          profile: pixel_6
+          profile: Nexus S
+          ram-size: 4096M
+          cores: 3
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 sealfall/tools/updater_test/phone.py run
+          script: /tmp/venv/bin/python sealfall/tools/updater_test/phone.py run
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phone-pictures
+          name: phone-pictures-${{ matrix.api }}
           path: /tmp/shots

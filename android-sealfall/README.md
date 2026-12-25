@@ -40,7 +40,8 @@ starting it again. A duel is never interrupted.
 Only a change to this native shell (or its launcher icon) needs a new APK: raise `sealfallShell` in `app/build.gradle`
 and the `--shell` number of the list; older apps then ask the player to install the new one. Installing a newer APK over
 the old one keeps the data (same signing key: the repository's `FITQUEST_KEYSTORE` secret). Every change of the game needs a
-new number in `sealfall/sw.js`, which the page shows in its settings.
+new number in `sealfall/sw.js` and the same one in `const BUILD` of `sealfall/index.html` (the settings show it); the
+list is not made when they differ.
 
 Releases still carry `web.zip`, the whole web app, for apps with the first shell.
 

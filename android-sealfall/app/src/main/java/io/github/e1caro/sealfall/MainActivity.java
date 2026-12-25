@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         front = true;
-        if (news == 100) web.evaluateJavascript("!!(window.sealfallIdle && sealfallIdle())", r -> { if ("true".equals(r)) openNew(); });
+        if (updater().waiting()) web.evaluateJavascript("!!(window.sealfallIdle && sealfallIdle())", r -> { if ("true".equals(r)) openNew(); });
         else clock.postDelayed(look, 1500);
     }
 
@@ -224,12 +224,14 @@ public class MainActivity extends Activity {
     /** Looks for a newer version while the app is on the screen; after a failure it tries again soon and goes on where it stopped. */
     private void look() {
         clock.removeCallbacks(look);
-        if (!front || news == 100) return;
+        if (!front) return;
+        if (updater().waiting()) { tell(100); return; }
         new Thread(() -> {
             final int r = updater().check(p -> tell(Math.max(1, p)));
-            if (r == Updater.READY) tell(100);
+            if (r == Updater.READY) tell(updater().waiting() ? 100 : 0);
             else if (r == Updater.OLD_SHELL) tell(-1);
             else if (r == Updater.NONE) tell(0);
+            else if (r == Updater.BUSY) tell(news); // a check that the last screen began: this page hears of it here
             runOnUiThread(() -> {
                 if (r != Updater.BUSY) failed = r == Updater.FAILED ? failed + 1 : 0;
                 clock.removeCallbacks(look);

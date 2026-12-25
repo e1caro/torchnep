@@ -1,22 +1,25 @@
-"""phone.py - updates the Android app on an emulated phone (used by .github/workflows/android-sealfall-update.yml).
+"""phone.py - updates the Android app on an emulated phone (used by .github/workflows/android-sealfall-update.yml; needs websocket-client).
 
-usage: python3 phone.py prepare     pack an old copy of the game for the app (game 1, 40 files differ) and the new one into /tmp/site
+usage: python3 phone.py prepare     pack an old copy of the game for the app (game 1, 41 files differ) and the new one into /tmp/site
        python3 phone.py run         install /tmp/old.apk, serve the new game over a line that breaks once, check that the update arrives
 """
 import http.server
+import json
 import re
 import shutil
 import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 WWW = ROOT / "android-sealfall/app/src/main/assets/www"
 SITE, SHOTS = Path("/tmp/site"), Path("/tmp/shots")
 APP = "io.github.e1caro.sealfall"
-LEFT = {"n": 15, "asked": 0}
+LINE = {"n": 15, "asked": 0, "wait": .2}
+BAD = []
 
 
 def sh(*a, check=True):
@@ -36,6 +39,7 @@ def prepare():
     new = re.sub(r"const BUILD=\d+", "const BUILD=1", page)
     assert new != page, "the page has no number"
     (WWW / "index.html").write_text(new, encoding="utf-8")
+    (WWW / "sw.js").write_text(re.sub(r"sealfall-v\d+", "sealfall-v1", (WWW / "sw.js").read_text(encoding="utf-8")), encoding="utf-8")
     for f in sorted((WWW / "art").glob("c_*.jpg"))[:39]:
         f.write_bytes(f.read_bytes() + b"old")
     lists(WWW, 1000)
@@ -48,12 +52,12 @@ class Line(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if "files.txt" not in self.path:
-            LEFT["asked"] += 1
-            time.sleep(.2)
-            if LEFT["n"] <= 0:
+            LINE["asked"] += 1
+            time.sleep(LINE["wait"])
+            if LINE["n"] <= 0:
                 self.connection.close()
                 return
-            LEFT["n"] -= 1
+            LINE["n"] -= 1
         super().do_GET()
 
     def log_message(self, *a):
@@ -62,7 +66,7 @@ class Line(http.server.SimpleHTTPRequestHandler):
 
 def shot(name):
     SHOTS.mkdir(exist_ok=True)
-    (SHOTS / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+    (SHOTS / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
 
 
 def inside(path):
@@ -85,18 +89,50 @@ def start():
     sh("adb", "shell", "am", "start", "-n", f"{APP}/.MainActivity")
 
 
-def number():
-    """The game number that the page on screen says, read from the web view through its debugging socket."""
+def page():
+    """The page on screen, reached through the debugging socket of the web view."""
     pid = sh("adb", "shell", "pidof", APP, check=False).strip()
     if not pid:
-        return 0
+        return None
     sh("adb", "forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}", check=False)
-    import json
-    import urllib.request
     try:
-        return next((int(re.search(r"/v(\d+)/", t["url"]).group(1)) for t in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=4)) if "/v" in t["url"]), 0)
+        return next((t for t in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=4)) if "appassets" in t["url"]), None)
     except Exception:
-        return 0
+        return None
+
+
+def js(code):
+    """The value of a line of script in the page, None when there is no page yet."""
+    import websocket
+    t = page()
+    if not t:
+        return None
+    try:
+        s = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=8, suppress_origin=True)
+        s.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": code, "returnByValue": True}}))
+        while True:
+            m = json.loads(s.recv())
+            if m.get("id") == 1:
+                s.close()
+                return m["result"]["result"].get("value")
+    except Exception:
+        return None
+
+
+def number():
+    t = page()
+    m = t and re.search(r"/v(\d+)/", t["url"])
+    return int(m.group(1)) if m else 0
+
+
+def ours():
+    return APP in "".join(x for x in sh("adb", "shell", "dumpsys", "activity", "activities", check=False).splitlines() if "ResumedActivity" in x)
+
+
+def say(what, good):
+    print("ok  " if good else "FAIL", what, flush=True)
+    if not good:
+        BAD.append(what)
 
 
 def run():
@@ -104,33 +140,50 @@ def run():
     threading.Thread(target=s.serve_forever, daemon=True).start()
     sh("adb", "install", "-r", "/tmp/old.apk")
     start()
-    wait("the packed game opens", lambda: number() == 1000, 90)
-    wait("the line breaks after 15 files", lambda: LEFT["n"] == 0, 90)
+    wait("the packed game opens", lambda: number() == 1000 and js("BUILD") == 1, 90)
+    js("COLL.coins=1234;COLL.own.z_newer=2;RAW;LOST['sealfall.coll.v1']={own:{z_newer:2}};storeColl()")
+    wait("the line breaks after 15 files", lambda: LINE["n"] == 0, 90)
     shot("1_broken")
     sh("adb", "shell", "am", "force-stop", APP)
     kept = len(inside("no_backup/game/files"))
-    print("ok  " if kept >= 10 else "FAIL", kept, "files are kept after the break", flush=True)
-    LEFT.update(n=10 ** 6, asked=0)
+    say(f"{kept} files are kept after the break", kept >= 10)
+
+    LINE.update(n=10 ** 6, asked=0, wait=2)
     start()
-    wait("the rest arrives", lambda: "now.txt" in inside("no_backup/game"), 120)
-    time.sleep(3)
-    shot("2_ready")
-    print("ok  " if LEFT["asked"] <= 41 - kept else "FAIL", LEFT["asked"], "more files were asked", flush=True)
-    good = kept >= 10 and LEFT["asked"] <= 41 - kept and number() == 1000
-    sh("adb", "shell", "input", "keyevent", "KEYCODE_HOME")
-    time.sleep(3)
+    wait("it goes on", lambda: LINE["asked"] >= 3 and (js("NEWV.p") or 0) > 0, 60)
+    js("coachEl.hidden=true;closeSheet()")
+    for _ in range(4):
+        if not ours():
+            break
+        sh("adb", "shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.5)
+    say("Back leaves the app while files come", not ours())
     start()
-    wait("coming back to the app shows the new game", lambda: number() == 2000, 40)
-    time.sleep(6)
-    shot("3_new")
+    wait("opened again: the old game, and it says how far the new one is", lambda: number() == 1000 and 0 < (js("NEWV.p") or 0), 30)
+    shot("2_on_its_way")
+    wait("the page that was opened again hears that it is ready", lambda: js("NEWV.p") == 100, 120)
+    say("the game does not change under the player", number() == 1000 and js("BUILD") == 1)
+    say(f"{LINE['asked']} more files were asked", LINE["asked"] <= 41 - kept)
+    say("the list is saved", "now.txt" in inside("no_backup/game"))
+    time.sleep(2)
+    shot("3_ready")
+    js("coachEl.hidden=true;closeSheet();document.querySelector('.newv').click()")
+    wait("a touch on the line opens the new game", lambda: number() == 2000 and (js("BUILD") or 0) > 1, 40)
+    say("coins and cards are still there", js("COLL.coins+' '+JSON.parse(localStorage['sealfall.coll.v1']).own.z_newer") == "1234 2")
+    say("nothing more to fetch", not js("NEWV.p"))
+    time.sleep(4)
+    shot("4_new")
     sh("adb", "shell", "am", "force-stop", APP)
     s.shutdown()
+    s.server_close()
     start()
-    wait("it is still the new game without the server", lambda: number() == 2000, 40)
-    time.sleep(6)
-    shot("4_offline")
-    if not good:
-        raise SystemExit(1)
+    wait("it is still the new game without the server", lambda: number() == 2000 and (js("BUILD") or 0) > 1, 40)
+    say("pictures come from the phone", js("performance.getEntriesByType('resource').filter(r=>r.responseStatus>=400).length") == 0)
+    time.sleep(4)
+    shot("5_offline")
+    print(sh("adb", "logcat", "-d", "-s", "AndroidRuntime:E", check=False)[-3000:])
+    if BAD:
+        raise SystemExit(f"{len(BAD)} failed")
 
 
 if __name__ == "__main__":

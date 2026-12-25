@@ -86,8 +86,13 @@ jobs:
           rm -rf site/inkline/tools
 
       - name: Add the Sealfall card game (served at /sealfall/, without its tools and notes)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cp -r sealfall site/sealfall
+          # the download page asks GitHub for the newest app; when GitHub refuses, it offers the one written here
+          N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[].tag_name | select(test("^sealfall-[0-9]+$")) | ltrimstr("sealfall-") | tonumber] | max // empty' || true)
+          if [ -n "$N" ]; then sed -i "s/sealfall-45\/Sealfall-1\.45/sealfall-$N\/Sealfall-1.$N/; s/version 1\.45/version 1.$N/; s/best=45/best=$N/" site/sealfall/get.html; fi
           python sealfall/tools/make_files_list.py site/sealfall "$(git log -1 --format=%ct)"   # installed Android apps read it to update themselves
           rm -rf site/sealfall/tools site/sealfall/README.md
 
