@@ -30,6 +30,7 @@ def main():
     print(adb('install', '-r', apk, wait=300), sh('grep MemTotal /proc/meminfo; nproc; df -h /data | tail -1'), flush=True)
     keyboard(double)
     sh('pm grant app.milop android.permission.POST_NOTIFICATIONS')
+    settle()
     sh('am start -W -n app.milop/.Main')
     if not ok(logged('page ready', 90), 'it opens'):
         return
