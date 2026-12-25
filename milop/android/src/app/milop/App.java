@@ -31,6 +31,7 @@ public final class App extends Application {
             }
         });
         SyncJob.plan(this);
+        Core.main.postDelayed(() -> Listener.again(this), 10000);
         // The drop moves with the hours: the widgets are drawn again when the phone is picked up.
         registerReceiver(new BroadcastReceiver() {
             private long last;

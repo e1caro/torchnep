@@ -24,6 +24,11 @@ public class Chat extends BroadcastReceiver {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel("chats", "Chats", NotificationManager.IMPORTANCE_HIGH));
         Person them = new Person.Builder().setName(i.getStringExtra("from")).build(), me = new Person.Builder().setName("Tú").build();
+        if (i.hasExtra("notice")) { // not a message, but something the app says of itself
+            m.notify(7, new Notification.Builder(c, "chats").setSmallIcon(android.R.drawable.sym_action_chat).setContentTitle(i.getStringExtra("notice")).setContentText(i.getStringExtra("text")).build());
+            Log.i("Doble", "posted a notice");
+            return;
+        }
         Notification.MessagingStyle s = new Notification.MessagingStyle(me).addMessage(i.getStringExtra("text"), System.currentTimeMillis(), them);
         if (i.hasExtra("group")) s.setConversationTitle(i.getStringExtra("group")).setGroupConversation(true);
         PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(c, Chat.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);

@@ -233,8 +233,17 @@ public final class Quick extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] given) {
-        if (given.length > 0 && given[0] == 0) listen();
-        else tell("Sin el micrófono no puedo oírte. Escríbemelo aquí.");
+        if (given.length > 0 && given[0] == 0) {
+            listen();
+            return;
+        }
+        tell("Sin el micrófono no puedo oírte. Escríbemelo aquí.");
+        answers.removeAllViews();
+        // Said no for good, Android does not ask any more: it is in the settings.
+        if (names.length > 0 && !shouldShowRequestPermissionRationale(names[0])) answers.addView(button("Dar permiso", true, v -> {
+            startActivity(new Intent(this, Permits.class));
+            finish();
+        }));
     }
 
     private void tell(String text) {

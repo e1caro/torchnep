@@ -94,7 +94,7 @@ public final class Permits extends Activity {
         if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco")) { // it closes what is not in sight, whatever Android says
             item("Inicio automático", "Xiaomi cierra las apps que no están a la vista. Con esto Milop vuelve solo al reiniciar, y los avisos, los mensajes y los widgets siguen al día.", xiaomi(10008),
                     () -> go(new Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT), card()), false);
-            item("Abrirse desde fuera", "En «Otros permisos» de Xiaomi: «Mostrar ventanas emergentes mientras se ejecuta en segundo plano» y «Mostrar en la pantalla de bloqueo». Hace falta para llamar o abrir algo cuando se lo pides desde el ordenador, y para las alarmas.", xiaomi(10021) && xiaomi(10020),
+            item("Alarmas a la vista en Xiaomi", "En «Otros permisos»: «Mostrar en la pantalla de bloqueo» y «Mostrar ventanas emergentes mientras se ejecuta en segundo plano». Sin ellos, una alarma suena pero no enseña cómo pararla.", xiaomi(10021) && xiaomi(10020),
                     () -> go(new Intent("miui.intent.action.APP_PERM_EDITOR").addCategory(Intent.CATEGORY_DEFAULT).putExtra("extra_pkgname", getPackageName()), card()), false);
         }
         String who = Settings.Secure.getString(getContentResolver(), "assistant");

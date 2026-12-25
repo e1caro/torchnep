@@ -53,8 +53,22 @@ public final class Listener extends NotificationListenerService {
         return l != null && l.contains(new ComponentName(c, Listener.class).flattenToString());
     }
 
+    private static volatile boolean connected;
+
+    /** Some phones do not give the messages back to an app that they closed, or that has just been updated, until it asks. */
+    static void again(Context c) {
+        if (connected || !allowed(c)) return;
+        Log.i(Core.TAG, "asks for the messages again");
+        try {
+            requestRebind(new ComponentName(c, Listener.class));
+        } catch (RuntimeException e) {
+            Log.w(Core.TAG, "rebind", e);
+        }
+    }
+
     @Override
     public void onListenerConnected() {
+        connected = true;
         try {
             for (StatusBarNotification s : getActiveNotifications()) take(s);
         } catch (RuntimeException e) {
@@ -64,6 +78,7 @@ public final class Listener extends NotificationListenerService {
 
     @Override
     public void onListenerDisconnected() {
+        connected = false;
         requestRebind(new ComponentName(this, Listener.class));
     }
 
@@ -109,7 +124,9 @@ public final class Listener extends NotificationListenerService {
         if (cat.equals(Notification.CATEGORY_CALL) || cat.equals(Notification.CATEGORY_PROGRESS) || cat.equals(Notification.CATEGORY_SERVICE) || cat.equals(Notification.CATEGORY_TRANSPORT)) return;
         Bundle x = n.extras;
         String chat = chat(x);
-        if (chat.isEmpty() || chat.equalsIgnoreCase(label(s.getPackageName()))) return; // "Buscando mensajes nuevos"
+        String own = label(s.getPackageName()).toLowerCase();
+        // "Buscando mensajes nuevos", or "WhatsApp Web está activo"
+        if (chat.isEmpty() || chat.toLowerCase().equals(own) || !own.isEmpty() && x.getParcelableArray(Notification.EXTRA_MESSAGES) == null && chat.toLowerCase().startsWith(own + " ")) return;
         boolean group = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION);
         for (Notification.Action a : n.actions == null ? new Notification.Action[0] : n.actions) {
             RemoteInput[] in = a.getRemoteInputs();

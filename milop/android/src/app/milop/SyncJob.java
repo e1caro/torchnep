@@ -18,6 +18,7 @@ public final class SyncJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters p) {
+        Listener.again(this);
         Core.work.execute(() -> {
             try {
                 Core.call(this, "phone", Phone.state(this));

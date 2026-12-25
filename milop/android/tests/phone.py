@@ -203,10 +203,12 @@ def both(pc, phone):
     tap('Hoy', 10, exact=True)
     fresh_log()
 
-    # ---- a message arrives ----
+    # ---- a message arrives, after something that WhatsApp says of itself ----
+    sh("am broadcast -n com.whatsapp/.Chat --es notice 'WhatsApp Web' --es text 'Activo en este momento'")
     sh("am broadcast -n com.whatsapp/.Chat --es from Irene --es text '¿Vienes el sábado? 🎉'")
     ok(logged('messages from whatsapp: 1 new', 25), 'the phone reads a WhatsApp notification')
     msg = until(lambda: next((m for m in pc.cols('msgs') if m.get('chat') == 'Irene'), None), 40)
+    ok(not any('Web' in (m.get('chat') or '') for m in pc.cols('msgs')), '...and what WhatsApp says of itself is not a message')
     ok(msg and msg['text'] == '¿Vienes el sábado? 🎉', 'the message is on the computer: ' + str(msg and msg['text']))
     r = pc.post('message', app='whatsapp', chat='Irene', text='Claro, llevo postre ñam')
     print('      ', r)
@@ -302,6 +304,9 @@ def hearing(pc):
     sh('am start -W -n app.milop/.Quick --es kind ask --ez listen true')
     ok(until(lambda: find('leche'), 40), '...and from the drop of a widget too') or print('      ', on(), flush=True)
     shot('46-dicho-widget')
+    # The app was closed by force: the messages have to come again without going to the settings.
+    sh("am broadcast -n com.whatsapp/.Chat --es from Bruno --es text '¿Sigues ahí?'")
+    ok(until(lambda: any(m.get('chat') == 'Bruno' for m in pc.cols('msgs')), 60), 'messages still arrive after it was closed by force')
     print('      ', re.findall(r'(?:own ear|it reads).*', sh('logcat -d -s Milop')), flush=True)
     sh('input keyevent BACK; input keyevent HOME')
     fresh_log()
