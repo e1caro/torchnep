@@ -8,6 +8,7 @@ import (
 
 func TestPhone(t *testing.T) {
 	n := newTestNode(t, "movil", "movil")
+	n.now = func() time.Time { return testNow } // whatever the day and the hour it is run
 	at := testNow.UnixMilli()
 	l := []ChatMsg{{App: "whatsapp", Chat: "Ana", From: "Ana", Text: "Hola", TS: at}, {App: "whatsapp", Chat: "Piso", Group: true, From: "Luis", Text: "¿Quién baja?", TS: at + 1}}
 	if n.AddChat(l) != 2 || n.AddChat(l) != 0 {
@@ -43,7 +44,7 @@ func TestPhone(t *testing.T) {
 			t.Errorf("%s: %d cells from %v", month, len(c), c[0]["wd"])
 		}
 	}
-	if w := n.Widget(time.Now().AddDate(0, 0, 1).Format("2006-01-02"), ""); w["rows"].([]Doc)[0]["text"] != "Mañana" {
+	if w := n.Widget("2026-12-25", ""); w["rows"].([]Doc)[0]["text"] != "Mañana" {
 		t.Fatalf("another day: %v", w["rows"])
 	}
 }
