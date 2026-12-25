@@ -299,10 +299,10 @@ def hearing(pc):
     # ---- ...and with something said ----
     said = '/data/data/app.milop/files/dicho.wav'
     adb('push', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'compra.wav'), '/data/local/tmp/dicho.wav')
-    sh('am force-stop app.milop')
     owner = sh('stat -c %u /data/data/app.milop')
     sh(f'mkdir -p /data/data/app.milop/files; cp /data/local/tmp/dicho.wav {said}; chown {owner}:{owner} /data/data/app.milop/files {said}; restorecon -R /data/data/app.milop/files')
     tests_only(f'<string name="micro">{said}</string>')
+    sh('am force-stop app.milop')  # after that: Android opens it again by itself at once, for the messages
     sh('am start -W -n app.milop/.Main')
     ok(logged('page ready', 60), 'it opens again')
     time.sleep(2)
@@ -325,8 +325,8 @@ def hearing(pc):
 
 def appearance():
     # ---- pictures, with invented data ----
-    sh('am force-stop app.milop')
     tests_only('<boolean name="demo" value="true"/>')
+    sh('am force-stop app.milop')
     size = [int(x) for x in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
     density = int(re.findall(r'\d+', sh('wm density'))[-1]) / 160
     w, h = int(size[0] / density) - 24, int(size[1] / density) - 100
