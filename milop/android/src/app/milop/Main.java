@@ -107,7 +107,7 @@ public final class Main extends Activity {
                 go();
             }
         });
-        take(getIntent());
+        take(getIntent(), b != null);
         load();
     }
 
@@ -143,22 +143,29 @@ public final class Main extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        take(i);
+        take(i, false);
         go();
     }
 
-    private void take(Intent i) {
+    /** old: Android opens the page again, with what it was opened for the first time. */
+    private void take(Intent i, boolean old) {
+        old |= (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         Uri u = i.getData();
         if (u != null && "milop".equals(u.getScheme())) {
             String c = u.getQueryParameter("c"), a = u.getQueryParameter("a");
-            if (c != null && a != null) wanted = "conectar/" + Uri.encode(c + "," + a);
-        } else if (Intent.ACTION_SEND.equals(i.getAction()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            // Closed without warning, as when Android updates its browser, it does not say that it is the old one.
+            if (c != null && a != null && !old && !bare(c).equals(getPreferences(MODE_PRIVATE).getString("joined", ""))) wanted = "conectar/" + Uri.encode(c + "," + a);
+        } else if (Intent.ACTION_SEND.equals(i.getAction()) && !old) {
             Object s = i.getExtras() == null ? null : i.getExtras().get(Intent.EXTRA_STREAM);
             if (s instanceof Uri) shared = (Uri) s;
             wanted = "hoy";
         } else if (i.getStringExtra("view") != null) {
             wanted = i.getStringExtra("view");
         }
+    }
+
+    private static String bare(String code) {
+        return code.replaceAll("[^A-Za-z0-9]", "").toUpperCase(java.util.Locale.ROOT);
     }
 
     private void go() {
@@ -317,6 +324,12 @@ public final class Main extends Activity {
         @JavascriptInterface
         public boolean ready() {
             return Listener.allowed(Main.this) && App.has(Main.this, android.Manifest.permission.READ_CALENDAR);
+        }
+
+        /** The code of another device has served its purpose. */
+        @JavascriptInterface
+        public void joined(String code) {
+            getPreferences(MODE_PRIVATE).edit().putString("joined", bare(code)).apply();
         }
 
         @JavascriptInterface

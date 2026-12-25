@@ -18,6 +18,8 @@ def ok(good, what):
     global failed
     print(('ok    ' if good else 'FAIL  ') + what, flush=True)
     failed += not good
+    if not good and failed < 4:  # the first ones tell the most
+        print('       ' + '\n       '.join(sh('logcat -d -v time -s Milop Doble AndroidRuntime').splitlines()[-14:]), flush=True)
     return good
 
 
@@ -59,11 +61,12 @@ def fresh_log():
 
 def nodes():
     for _ in range(3):
-        sh('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1')
+        said = sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml')
         x = sh('cat /sdcard/ui.xml')
         try:
             l = list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
         except (ValueError, ET.ParseError):
+            print('       the screen cannot be read:', said[:200], flush=True)
             return []
         # The home screen of a slow emulator puts a box over everything. One of Milop is for finish() to tell.
         box = next((n.get('text') for n in l if "isn't responding" in (n.get('text') or '')), '')

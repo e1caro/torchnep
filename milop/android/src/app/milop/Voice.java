@@ -34,7 +34,8 @@ final class Voice {
     private final Ear ear;
     private TextToSpeech mouth;
     private String pending;
-    private boolean ready, canTalk, told;
+    private boolean ready, canTalk, told, again;
+    private volatile long longest; // more than it can take to say the last thing
     private final Moves moves;
     private final ArrayList<Float> levels = new ArrayList<>(); // of what is being said, as it is made
     private volatile int turn;
@@ -73,8 +74,17 @@ final class Voice {
     }
 
     private void speak() {
-        if (canTalk && pending != null) mouth.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "milop");
-        else if (pending != null && !told) {
+        if (canTalk && pending != null) {
+            longest = 4000 + 150L * pending.length();
+            if (mouth.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "milop") != TextToSpeech.SUCCESS && !again) { // it was updated, or closed: it is opened again
+                Log.i(Core.TAG, "the voice was gone");
+                again = true;
+                mouth.shutdown();
+                open(null, new ArrayList<>());
+                return;
+            }
+            again = false;
+        } else if (pending != null && !told) {
             told = true;
             android.widget.Toast.makeText(c, "Para que te conteste en voz alta, instala la voz en español en los ajustes de Android, «Salida de texto a voz».", android.widget.Toast.LENGTH_LONG).show();
         }
@@ -171,7 +181,15 @@ final class Voice {
 
     private void tick(int mine, long from) {
         if (mine != turn || moves == null) return;
-        int i = (int) ((System.currentTimeMillis() - from) / STEP);
+        long spent = System.currentTimeMillis() - from;
+        int i = (int) (spent / STEP);
+        // Closed halfway, the voice does not say that it is over.
+        if (spent > longest || i % 16 == 15 && (mouth == null || !mouth.isSpeaking())) {
+            Log.i(Core.TAG, "it stopped talking without saying so");
+            turn++;
+            moves.move("ready", 0);
+            return;
+        }
         float v;
         synchronized (levels) {
             v = i < levels.size() ? levels.get(i) : levels.isEmpty() ? .35f + .3f * (float) Math.sin(i * .9) * (float) Math.sin(i * .37) : 0;

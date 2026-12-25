@@ -488,7 +488,7 @@ export const FORMS = {
     if (bad) { toast(`Revisa la línea de ${bad[0]}: falta la dirección o el %s.`, true); return false; }
     await run(() => put('settings', 'shops', { list: l.map(([name, url]) => ({ name, url })) }), 'Guardadas'); S.reload();
   },
-  join: async (f, d) => { const b = f.querySelector('.main'); b.disabled = true; const r = await run(() => api('pair/join', d)); b.disabled = false; if (r) { closeSheet(); toast(`Conectado con ${r.name}`); S.reload(); } return false; },
+  join: async (f, d) => { const b = f.querySelector('.main'); b.disabled = true; const r = await run(() => api('pair/join', d)); b.disabled = false; if (r) { if (native && native.joined) native.joined(d.code); closeSheet(); toast(`Conectado con ${r.name}`); S.reload(); } return false; },
   device: (f, d) => { closeSheet(); return run(() => put('devices', f.dataset.id, { name: d.name.trim() })); },
   clip: (f, d) => { closeSheet(); return run(() => api('control', { device: f.dataset.id, action: 'clip', text: d.text }), 'Enviado'); },
 };

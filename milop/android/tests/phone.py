@@ -183,6 +183,15 @@ def deeds(pc, phone):
 
 def both(pc, phone):
     """What the phone and the computer do together."""
+    # ---- Android closes the app without warning, as when it updates its browser: the code used to connect does not come back ----
+    fresh_log()
+    print('       closed:', sh('p=$(pidof app.milop); echo $p; kill -9 $p'), flush=True)
+    time.sleep(2)
+    sh('am start -W -n app.milop/.Main')
+    ok(logged('page ready', 60), 'it opens again after being closed')
+    time.sleep(3)
+    ok(find('Hablar con Milop') and not find('Conectar con otro dispositivo'), '...without asking for the code again') or print('      ', on(), flush=True)
+
     # ---- the forecast, from the real service ----
     place = next((p for p in pc.get('places?q=Sevilla') if 'España' in p['region']), None)
     if ok(place, 'the city is found: ' + str(place)):
@@ -265,7 +274,7 @@ def hearing(pc):
     ok(logged('it reads aloud: ', 40), '...and answers aloud, if it can: ' + str(re.findall(r'it reads aloud: .*', sh('logcat -d -s Milop'))))
     fresh_log()
 
-    # ---- nothing works, as in some phones ----
+    # ---- nothing works, as in some phones. The voice is closed while it talks, which must not leave the drop talking for ever ----
     sh('settings delete global milop_oye')
     for p in others:
         sh('pm disable-user --user 0 ' + p)
@@ -298,6 +307,7 @@ def hearing(pc):
     time.sleep(2)
     ok(drop(), 'the drop is touched')
     ok(buy('leche', 'pan'), 'what is said to it is done: ' + str([b.get('text') for b in pc.cols('buy')]))
+    ok(logged('it reads aloud: true', 40), '...and it answers aloud again')
     shot('45-dicho')
     sh('input keyevent HOME')
     time.sleep(1.5)
