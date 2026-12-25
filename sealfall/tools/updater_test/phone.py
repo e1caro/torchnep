@@ -6,6 +6,7 @@ usage: python3 phone.py prepare     pack an old copy of the game for the app (ga
 """
 import http.server
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,7 +25,19 @@ BAD = []
 
 
 def sh(*a, check=True):
-    return subprocess.run(a, check=check, capture_output=True, text=True).stdout
+    try:
+        return subprocess.run(a, check=check, capture_output=True, text=True, timeout=90).stdout
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        if a[0] == "adb":
+            alive()
+        raise
+
+
+def alive():
+    """The emulator program sometimes stops by itself, also when the app only stays open; that says nothing about the app."""
+    if not any("qemu-system" in l for l in subprocess.run(["ps", "-eo", "comm"], capture_output=True, text=True).stdout.splitlines()):
+        print("THE EMULATOR IS GONE, this try says nothing", flush=True)
+        os._exit(75)
 
 
 def lists(folder, when):
@@ -77,6 +90,7 @@ def inside(path):
 def wait(what, test, seconds):
     end = time.time() + seconds
     while time.time() < end:
+        alive()
         if test():
             print("ok  ", what, flush=True)
             return
@@ -131,6 +145,8 @@ def ours():
 
 
 def say(what, good):
+    if not good:
+        alive()
     print("ok  " if good else "FAIL", what, flush=True)
     if not good:
         BAD.append(what)
