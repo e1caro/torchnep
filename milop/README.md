@@ -12,8 +12,8 @@ nueva que se llame «Milop». `Milop.exe` es para Windows, `Milop.apk` para el m
 **Primer ordenador (Windows).** Abre `Milop.exe` y di que sí a instalarlo. Windows avisará de que no conoce al autor, porque
 el programa no está firmado: «Más información» y «Ejecutar de todas formas». Cuando pregunte por la red, permite las
 redes privadas: así lo encuentran tus otros dispositivos. Si Windows tiene tu wifi como pública, cámbiala a «Red privada» en
-Configuración, «Red e Internet». Milop se abre con Ctrl+Alt+Espacio (o Ctrl+Alt+M, si otro programa ya usa ese atajo) y vive
-junto al reloj.
+Configuración, «Red e Internet». Milop se abre con Ctrl+Alt+Espacio y vive junto al reloj. Si otro
+programa ya usa ese atajo es Ctrl+Alt+M, y si también lo usa otro, Ctrl+Alt+Mayús+Espacio.
 
 **Segundo ordenador.** Lo mismo. Después, en el primero: Dispositivos, «Conectar otro», y en el segundo: Dispositivos,
 «Tengo un código». En Linux es `milop-linux`, que se abre en el navegador (`./milop-linux --instalar` lo deja en el menú).
@@ -22,7 +22,9 @@ junto al reloj.
 «Aplicación bloqueada para proteger tu dispositivo», es Google Play Protect: no deja instalar desde el navegador o los archivos
 ninguna app de fuera de su tienda que pueda leer las notificaciones, y así es como Milop lee WhatsApp. Si te fías de ella, en
 Google Play, tu foto, «Play Protect», el engranaje, desactiva «Analizar aplicaciones con Play Protect», instala `Milop.apk` y
-**vuelve a activarlo en cuanto termine**. En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del móvil, en el mismo wifi. Luego:
+**vuelve a activarlo en cuanto termine**.
+
+En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del móvil, en el mismo wifi. Luego:
 
 1. En Ajustes, «Permisos de este móvil», concede los que quieras. Leer WhatsApp es «Leer y contestar mensajes». Si Android
    dice «Ajuste restringido»: ficha de Milop, tres puntos de arriba, «Permitir ajustes restringidos», y otra vez.
