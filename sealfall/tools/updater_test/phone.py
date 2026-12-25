@@ -1,6 +1,7 @@
 """phone.py - updates the Android app on an emulated phone (used by .github/workflows/android-sealfall-update.yml; needs websocket-client).
 
 usage: python3 phone.py prepare     pack an old copy of the game for the app (game 1, 41 files differ) and the new one into /tmp/site
+       python3 phone.py idle        only leaves the app open for two minutes, to know what the emulator itself can bear
        python3 phone.py run         install /tmp/old.apk, serve the new game over a line that breaks once, check that the update arrives
 """
 import http.server
@@ -135,13 +136,41 @@ def say(what, good):
         BAD.append(what)
 
 
+def watch():
+    """Prints every ten seconds what the emulator and the app use."""
+    while True:
+        host = [l for l in sh("ps", "-eo", "rss,comm", "--sort=-rss", check=False).splitlines()[1:4]]
+        app = [l.strip() for l in sh("adb", "shell", "dumpsys", "meminfo", APP, check=False).splitlines() if "TOTAL PSS" in l]
+        print("     ", time.strftime("%M:%S"), "host", host, "free", sh("free", "-m", check=False).splitlines()[1].split()[-1], "app", app, flush=True)
+        time.sleep(10)
+
+
+def install():
+    threading.Thread(target=watch, daemon=True).start()
+    sh("adb", "shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+    sh("adb", "install", "-r", "/tmp/old.apk")
+
+
+def idle():
+    install()
+    start()
+    wait("the packed game opens", lambda: number() == 1000 and js("BUILD") == 1, 90)
+    for k in range(12):
+        time.sleep(10)
+        say(f"alive after {10 * k + 10} s", js("BUILD") == 1)
+    shot("idle")
+    if BAD:
+        raise SystemExit(f"{len(BAD)} failed")
+
+
 def run():
     s = http.server.ThreadingHTTPServer(("0.0.0.0", 8000), Line)
     threading.Thread(target=s.serve_forever, daemon=True).start()
-    sh("adb", "install", "-r", "/tmp/old.apk")
+    install()
     start()
     wait("the packed game opens", lambda: number() == 1000 and js("BUILD") == 1, 90)
     js("COLL.coins=1234;COLL.own.z_newer=2;RAW;LOST['sealfall.coll.v1']={own:{z_newer:2}};storeColl()")
+    time.sleep(20)  # the web view writes its storage to disk some seconds later
     wait("the line breaks after 15 files", lambda: LINE["n"] == 0, 90)
     shot("1_broken")
     sh("adb", "shell", "am", "force-stop", APP)
@@ -151,6 +180,7 @@ def run():
     LINE.update(n=10 ** 6, asked=0, wait=2)
     start()
     wait("it goes on", lambda: LINE["asked"] >= 3 and (js("NEWV.p") or 0) > 0, 60)
+    say("the coins were saved before the break", js("COLL.coins") == 1234)
     js("coachEl.hidden=true;closeSheet()")
     for _ in range(4):
         if not ours():
@@ -187,8 +217,8 @@ def run():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("prepare", "run"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("prepare", "run", "idle"):
         print(__doc__)
         sys.exit(0)
     SHOTS.mkdir(exist_ok=True)
-    {"prepare": prepare, "run": run}[sys.argv[1]]()
+    {"prepare": prepare, "run": run, "idle": idle}[sys.argv[1]]()
