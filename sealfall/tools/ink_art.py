@@ -23,7 +23,7 @@ sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
 from ink_people import HANDS
-from ink_moves import BEASTS, LEAP, MOVE, MOVES
+from ink_moves import BEASTS, LEAP, MOVE, MOVES, shot
 from ink_races import RACES
 from ink_briefs import _PERSON, RITES, ALTS, ALT_FX, ALT_LOOK, ALT_WHO, BRIEFS, RING, SHORT, UI
 
@@ -78,7 +78,7 @@ def words(job, clay, pics):
         t.append(f"Repaint image 1 as a finished drawing of {who}.")
         t.append("Image 1 is a grey clay model: keep its exact pose, camera angle, body proportions, position in the frame, number of limbs and the direction of its light.")
     else:
-        t.append(f"A finished drawing of {who}.")
+        t.append(f"A finished drawing of {who}.{shot(cid) if moving else chr(0)}".replace(chr(0), ""))
     if pics:
         n = 2 if clay else 1
         t.append(f"Image {n} shows the real animal" if len(pics) == 1 else f"Images {n} and {n + 1} show the real animal")

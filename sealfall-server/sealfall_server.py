@@ -398,9 +398,10 @@ class Server:
 
     @staticmethod
     def looks(msg):
-        """What a player shows the rival: card back, wax and table, or None."""
-        c = msg.get("cos")
-        return c if isinstance(c, list) and len(c) == 3 and all(isinstance(x, str) and re.fullmatch(r"[a-z]{0,12}", x) for x in c) else None
+        """What a player shows the rival: cos, the three words that every game knows (card back, wax and table), and wear, a list of up to 12 things with ids like n_vael that newer games send as well. Each is None when it is missing or malformed."""
+        c, w = msg.get("cos"), msg.get("wear")
+        return {"cos": c if isinstance(c, list) and len(c) == 3 and all(isinstance(x, str) and re.fullmatch(r"[a-z]{0,12}", x) for x in c) else None,
+                "wear": w if isinstance(w, list) and 0 < len(w) <= 12 and all(isinstance(x, str) and re.fullmatch(r"[a-z]_[a-z0-9_]{1,20}", x) for x in w) else None}
 
     def fits(self, conn, x):
         return not x["new"] or conn.v >= 4
@@ -529,8 +530,9 @@ class Server:
                "names": [self.st.user(s[0])["name"] for s in sides], "t0": now_ms()}
         if new:
             cfg["set"] = 2
-        if any(s[4] for s in sides):
-            cfg["cos"] = [s[4] for s in sides]
+        for k in ("cos", "wear"):
+            if any(s[4][k] for s in sides):
+                cfg[k] = [s[4][k] for s in sides]
         if bo == 3:
             cfg["bo"] = 3
             cfg["sides"] = [s[3] for s in sides]

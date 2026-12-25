@@ -2,11 +2,29 @@
 
 --help prints this text.
 """
-MOVE = ("Caught at the peak of the movement like a photograph of an instant: the weight is thrown forward or sideways off one leg, hips and shoulders turned against each other, the spine bent like a bow, one clear diagonal line through the whole body, "
-        "the near arm and leg large and the far ones small in strong perspective, cloak, hair, belt ends and dust flying with the movement. The camera is close and tilted, very low or high. The face shows effort or joy, real and unposed, the eyes on the goal and not on the viewer. "
-        "Exactly two arms, one at each shoulder on opposite sides of the body, and two legs, one at each hip; each hand does one job with the fingers together and the thumb opposite")
+MOVE = ("A photograph of one instant in the middle of this action and of no other: the legs do what the action needs and are not planted wide apart in a fighting stance. The body is out of balance and turned, seen partly from the side or from behind, the parts near us large and the far ones small. "
+        "The face shows effort or joy, real and unposed, the eyes on the work and not on us. Hair, cloth and loose things show which way the body goes. "
+        "Exactly two arms and two legs; each hand does one job, four fingers together and the thumb closed over them or opposite them. A tool is one single straight piece from end to end, the working end where the blow lands, and it passes through both hands. "
+        "Clothes of the thirteenth century, sewn wool, linen and leather with laces, pins and belts: no shirt collar, no buttons, no pockets, no short trousers, no modern shoes")
+SHOTS = ["seen from the side, the whole body stretched in one long slanting line from lower left to upper right",
+         "seen from high above, the head near us and the feet small and far away",
+         "seen from the ground, the feet near us and the head high against the sky",
+         "seen from behind and to one side, the face in profile, the goal in front of the body",
+         "seen close, from the knees up, the body cut by the lower edge of the drawing and leaning into the picture",
+         "seen from the side, the body folded low like a spring, the back round and the knees close to the chest"]
+
+
+def shot(cid):
+    """The camera of a moving card: its own when the action names one, otherwise one of six, so that neighbours differ."""
+    a = MOVES[cid]
+    if "seen from" in a or "past us" in a or "at us" in a or "towards us" in a or "near us" in a or "over us" in a or "toward us" in a:
+        return ""
+    free = [k for k in MOVES if "seen from" not in MOVES[k]]
+    return " The view: " + SHOTS[(free.index(cid) if cid in free else 0) % len(SHOTS)] + "."
+
+
 MOVES = {
-"ch_vael": "lunging forward beside his kiln and throwing a stream of fire from his open right palm, the left arm swung back for balance, seen from low in front",
+"ch_vael": "leaning back on his heels as a long stream of fire leaves his open right palm and curls into the mouth of the kiln, the other forearm raised before his face against the heat, seen from the side",
 "c_sprite": "leaning far out from a wall on one arm to light a swinging lantern with a burning splint, one foot in the air, the roofs deep below her, seen from above",
 "c_rat": "running bent low through the tunnel straight at us with a smoking round bomb under one arm, looking back over his shoulder, beams cracking behind him",
 "c_brand": "charging uphill and thrusting a burning banner pole forward with both hands, cloak streaming, mouth open in a shout, seen from low at the side",
@@ -24,7 +42,7 @@ MOVES = {
 "ch_vesper": "springing up from her stone throne and pointing with one outstretched arm, cloak billowing like black smoke, candles blown out by the wind",
 "d_mourner": "walking hard against a storm, body bent forward, one arm shielding a candle flame, the long black veil torn back by the wind",
 "d_digger": "throwing a spade full of earth over his shoulder from inside an open grave, body twisted, seen from the bottom of the grave",
-"d_fencer": "in a full lunge with a long straight sword, front knee deep, back leg and back arm stretched, the point coming past us",
+"d_fencer": "in a full lunge from left to right, one long straight sword in the front hand, front knee deep, the back leg and the empty back hand stretched out behind him, seen exactly from the side",
 "d_reaper": "swinging a great scythe in a wide low cut with both hands, robe and beard whirling round, dead leaves cut in half in the air",
 "d_ferry": "pushing his boat off through rapids, his whole weight hanging on the long pole held in both hands, spray over the bow",
 "ch_lazar": "sweeping the goblets off a long table with one arm as he leaps over it, cloak open behind him, candles falling",
@@ -36,13 +54,13 @@ MOVES = {
 "ch_brokk": "swinging his war hammer overhead with both hands, one foot on a broken rock, braided beard flying to the side",
 "r_shield": "jumping from a wall and coming down with her round shield in front of her, braids flying, dust ring below",
 "r_smith": "hammering a glowing blade, the hammer high behind her shoulder in one hand, tongs in the other, body wound up for the blow, sparks everywhere",
-"r_miner": "swinging a pickaxe over his head with both hands into a wall of crystal, splinters flying past us",
+"r_miner": "bent low in a narrow tunnel and driving a pickaxe into a wall of crystal, both hands at the end of the handle, the point deep in the wall, splinters flying, seen from behind his shoulder",
 "ch_marga": "pushing a huge round boulder down the pass with both hands and her shoulder, feet digging into the gravel",
 "ch_kestra": "swinging across a street on a thin cord held in both hands, legs forward, the red kite pulling above, chimneys below her",
 "ch_oren": "hauling a wet rope hand over hand, leaning far back with one boot against a post, rain and spray in his face",
 "ch_liora": "jumping from rock to rock over the breaking surf, the basket on one hip, free arm wide for balance, crabs leaping after her",
 "ch_hollin": "lifting a big boulder off the ground to his chest with both arms, legs bent, face red with effort, smaller stones rolling away",
-"ch_dagna": "striking down with her iron spade like an axe with both hands, long coat whirling, crows bursting up round her",
+"ch_dagna": "pushing her iron spade into the earth with one boot on it and all her weight on the handle, both hands on top of it, crows bursting up round her, seen from the ground",
 "ch_teodor": "ducking under a blow and throwing a handful of glowing embers sideways, cloak spinning, one hand on the floor",
 "ch_nadira": "swinging on a thick rope over a deep gorge, one arm round the rope, the other hand reaching for the far end of a half-built bridge",
 "ch_ansel": "striding through a storm of bees and sweeping his wide straw hat in one hand so that the whole swarm turns with it",
@@ -56,15 +74,15 @@ MOVES = {
 "s_climb": "hanging from a wall by one hand and throwing an iron hook on a rope upward with the other, legs kicking free, seen from above with the ground far below",
 "d_banshee": "rushing across dark water with her arms swept back and her mouth open in a cry, wet white hair and grey robe streaming behind her",
 "ch_pelagia": "diving straight down past us with a heavy stone held out in both hands, long hair and a line of bubbles streaming up behind her",
-"t_diver": "bursting up out of the water to the waist with one arm raised high and an open oyster in that hand, water pouring off her, mouth open for air",
+"t_diver": "breaking the surface with only head, shoulders and one arm out of the water, a rough closed oyster in the raised hand, the other hand gripping the wooden edge of a small boat, mouth open for air, seen from the boat above",
 "d_rider": "galloping past us on his thin black horse, bent low over its neck, reins in one hand, violet cloak flying, white petals torn off behind him",
 "c_imp": "shooting out of the round oven mouth on a burst of fire, arms stretched ahead, laughing, a baker's shovel spinning away",
 "c_tort": "turning on her heel and swinging the tall slag shield sideways like a door with both hands, hot coals bouncing off",
-"c_ram": "bringing his great hammer up from the ground in a rising swing with both hands, body coiled, apron flying, seen from the floor",
+"c_ram": "at the end of a blow, bent double over his anvil with the great hammer down on a red-hot bar, both hands close together on the handle, sparks in his beard, seen from the side",
 "c_drake": "kicking off a tower wall into the air with wings beating down and the burning lance drawn back in one hand to throw",
 "c_colossus": "breaking through a town gate shoulder first, bricks flying, one huge iron arm reaching over us, fire in its chest",
 "c_ox": "running down a lava slope with a broken wagon wheel lifted over her head in both hands, mane flying, about to throw it",
-"c_monitor": "raking white-hot coals out of the furnace with a long iron rake in both hands, body leaning back, coals flying toward us, chest wheels spinning",
+"c_monitor": "kneeling on one knee before the round furnace door and pulling white-hot coals out with one long iron rake held in both hands, the head of the rake deep in the fire, seen from the side",
 "c_martin": "sliding down a steep roof on her heels with wings half open, the chimney brush swung out in one hand, tiles flying",
 "g_mite": "jumping from one giant leaf to the next, arms wide, grass cloak open like a sail, seen from below",
 "g_sprout": "kicking a garden bucket away and shaking both fists, red rose hips flying from his hair",
@@ -87,8 +105,8 @@ MOVES = {
 "d_bat": "dropping off a church roof with one hand just leaving the stone, wings snapping open, red coat flying",
 "d_guard": "swinging the giant iron key like a two-handed sword, torn cloak whirling, wheels in its chest turning fast",
 "s_swift": "banking hard round a tower with one wing up and one down, arms tight to the body, a yellow scarf streaming",
-"s_ram": "leaping a gap between two rocks with her crook in both hands, fleece cloak and white hair flying, lambs jumping after her",
-"s_roc": "beating a war drum in mid air, wings thrown wide, one stick high and one down, thunder clouds bursting from the drum",
+"s_ram": "leaping a gap between two rocks with his crook in both hands, fleece cloak and white hair flying, lambs jumping after him",
+"s_roc": "hanging in the air on wide wings with both knees drawn up, a big war drum strapped before him, both short sticks coming down on it together, storm clouds rolling out from under it, seen from below",
 "s_wyrm": "falling out of the storm with all four wings swept back and the sword raised in both hands over her head for the blow",
 "s_crane": "in the middle of a whirling jump, one leg bent, wings wrapping round him, long robe and feathers in a spiral",
 "s_condor": "throwing herself off the cliff with wings opening and the signal horn at her lips in one hand, cloak torn upward",
@@ -108,14 +126,14 @@ BEASTS = {
 "g_bear": "a big brown bear with green moss and small ferns growing on its back like on a fallen log, galloping out of the forest and leaping over a stream, front paws stretched ahead with five long claws each",
 "g_hedge": "a big hedgehog with thorny bramble twigs among its spines, rolling down a leafy slope half curled up, one front paw and the pointed snout just coming out of the ball, dry leaves whirling",
 "g_bee": "one large honey bee diving in flight seen from the front and a little above, exactly two long bent antennae on the head, exactly six thin legs hanging clear of each other, two pairs of clear wings blurred by the beat, golden fur on the back, a red wax honeycomb far below",
-"g_badger": "a broad old badger with a white head and two black stripes, bursting out of its hole and swiping sideways with one front paw with five long claws, a straw beehive safe behind it, earth flying",
+"g_badger": "a European badger digging head down in the forest floor on all four short legs, white head with two black stripes through the eyes, grey back, earth thrown out behind it by the front claws, seen from the side and low",
 "t_fry": "three small silver flying fish shooting out of a wave towards us, side fins spread like wings, each with one body and one tail, drops of water hanging in the air",
-"t_otter": "a river otter twisting through green water after a silver fish, long body bent like an S, webbed front paws stretched ahead with five toes each, long tapering tail, a stream of bubbles",
+"t_otter": "an otter swimming on its back in a harbour, long flat body stretched out in the water, a small fish held between its two short front paws on its chest, head lifted, thick tail trailing, seen from the side and a little above",
 "d_crow": "a big black crow snatching a silver spoon off a laid table and taking off, wings beating down, one foot holding the spoon by its handle, plates jumping, a candle blown out",
 "d_hound": "a big black hound with a grey muzzle and a broken chain on its collar, leaping over an iron graveyard gate, front legs tucked, hind legs stretched, ears flying",
-"s_griffin": "a griffin leaping off a mountain rock into the storm, seen from the side: the front half a golden eagle with a feathered head, a hooked yellow beak and two scaly yellow eagle feet with long talons thrown forward, the back half a lion with short tawny fur and two furry hind legs with round lion paws just pushing off, two great eagle wings sweeping down, a long tail with a dark tuft",
-"s_flock": "a tight stream of starlings pouring past us round a church tower, the nearest bird huge and sharp with wings bent and speckled breast, the others getting smaller and smaller",
-"s_lynx": "a lynx with black ear tufts and a very short black-tipped tail leaping from rock to rock over a gorge, front paws spread wide, lightning in the clouds behind",
+"s_griffin": "a griffin gliding with wings spread wide, seen exactly from the side: the head, neck and two front legs of a golden eagle with yellow scaled talons, the body and two hind legs of a lion with short fur and round furry paws, and one single lion tail with a dark tuft",
+"s_flock": "a dense cloud of hundreds of starlings bending like smoke round a church tower at sunset, every bird small and dark, no large bird",
+"s_lynx": "a lynx in mid leap between two rocks, seen from the side, long legs, broad furry paws, black ear tufts, cheek ruff and a very short stump of a tail with a black tip",
 "r_goat": "an alpine ibex with two long ridged back-curved horns jumping across a gap between two cliffs, front legs tucked, hind legs just pushing off, split hooves clear, pebbles falling",
 "r_mammoth": "a huge old brown mammoth charging through deep snow towards us, head swung sideways, two long curved tusks ploughing the snow, the long trunk raised with its two-fingered tip clear, shaggy hair flying",
 "r_marmot": "a fat brown marmot throwing its whole weight on the rope of an alarm bell, hanging in the air by both front paws, hind feet kicking, the bronze bell swung high above it in a small wooden frame",
