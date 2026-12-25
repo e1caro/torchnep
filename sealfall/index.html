@@ -4612,7 +4612,7 @@ const deckList=d=>Object.entries(d.cards).flatMap(([c,k])=>Array(k).fill(c));
 /* What this version does not know (cards, decks and progress of a newer one, when an older copy is open for a while) stays in the saved data and is written back. */
 const LOST={},RAW={};
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
-function lostPart(raw,kept){const o={};for(const k in raw){if(!(k in kept)||kept[k]===null&&isObj(raw[k]))o[k]=raw[k];else if(k!=='run'&&isObj(raw[k])&&isObj(kept[k])){const x=lostPart(raw[k],kept[k]);if(Object.keys(x).length)o[k]=x;}}return o;}
+function lostPart(raw,kept){const o={};for(const k in raw){if(!(k in kept)||kept[k]===null&&isObj(raw[k]))o[k]=raw[k];else if(k!=='run'&&k!=='day'&&isObj(raw[k])&&isObj(kept[k])){const x=lostPart(raw[k],kept[k]);if(Object.keys(x).length)o[k]=x;}}return o;}
 function noteLost(k,raw,kept){if(isObj(raw))LOST[k]=lostPart(raw,kept);}
 function addLost(o,l){for(const k in l)if(!(k in o)||o[k]===null)o[k]=l[k];else if(isObj(o[k])&&isObj(l[k]))addLost(o[k],l[k]);return o;}
 const whole=(k,o)=>(RAW[k]&&noteLost(k,RAW[k],o),LOST[k]&&Object.keys(LOST[k]).length?addLost(JSON.parse(JSON.stringify(o)),LOST[k]):o);
@@ -4858,7 +4858,7 @@ try{
     for(const k in c.use||{})if(COLL.alt[k])COLL.use[k]=1;
     if(c.v!==2)for(const k of ['c_imp','g_sprout','t_fry','d_shade'])COLL.own[k]=Math.max(COLL.own[k]||0,2);
     COLL.v=2;COLL.x2=c.x2|0;if(!COLL.x2){COLL.x2=1;COLL.packs+=3;WAVENEW=true;}
-    RAW['sealfall.coll.v1']=JSON.parse(JSON.stringify(c));setTimeout(()=>{whole('sealfall.coll.v1',COLL);delete RAW['sealfall.coll.v1'];},0);
+    RAW['sealfall.coll.v1']=JSON.parse(JSON.stringify(c));for(const k of ['day','st','lm','dd','dw'])delete RAW['sealfall.coll.v1'][k];setTimeout(()=>{whole('sealfall.coll.v1',COLL);delete RAW['sealfall.coll.v1'];},0);
   }
 }catch(e){}
 if(!COLL)COLL=freshColl();
