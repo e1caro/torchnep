@@ -189,8 +189,7 @@ def both(pc, phone):
     time.sleep(2)
     sh('am start -W -n app.milop/.Main')
     ok(logged('page ready', 60), 'it opens again after being closed')
-    time.sleep(3)
-    ok(find('Hablar con Milop') and not find('Conectar con otro dispositivo'), '...without asking for the code again') or print('      ', on(), flush=True)
+    ok(until(lambda: find('Hablar con Milop'), 30) and not find('Conectar con otro dispositivo'), '...without asking for the code again') or print('      ', on(), flush=True)
 
     # ---- the forecast, from the real service ----
     place = next((p for p in pc.get('places?q=Sevilla') if 'España' in p['region']), None)
@@ -198,11 +197,13 @@ def both(pc, phone):
         pc.post('put', col='settings', id='place', fields={k: place[k] for k in ('name', 'lat', 'lon')})
         sky = pc.get('weather')
         ok(len(sky.get('days', [])) == 7, f"the forecast comes: {sky.get('temp')}° {sky.get('text')}")
+        sh('am start -W -n app.milop/.Main')
         tap('Hoy', 10, exact=True)
         ok(until(lambda: find('Ver la previsión'), 60, 2), '...on the phone too') or print('      ', on(), flush=True)
         shot('02-prevision')
 
     # ---- Android takes the page away, as when it is short of memory: Milop stays, and opens it again where it was ----
+    sh('am start -W -n app.milop/.Main')
     tap('Compra', 10, exact=True)
     adb('logcat', '-c')
     print('       pages:', sh("for p in $(ps -A -o PID,NAME | grep -i sandboxed_process | awk '{print $1}'); do echo $p $(cat /proc/$p/cmdline | tr '\\0' ' '); kill -9 $p; done"), flush=True)
