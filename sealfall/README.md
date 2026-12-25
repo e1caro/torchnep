@@ -13,7 +13,8 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   one who is online. See *Online play* below.
 - Six clans, 168 cards (24 leaders and 144 allies and rites) in two sets. Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
   and returning allies to hand) and Umbral Court (Stalkers, allies that come back from the trash, discards) are open from
-  the start; Storm Aerie (many quick Volt strikes) joins at level 3 and Stone Hold (Armored defenders, giants) at level 5.
+  the start; Storm Aerie (many quick Volt strikes) opens at level 3 and Stone Hold (Armored defenders, giants) at level 5:
+  from then on their cards are in the boosters and their starter decks in the shop.
 - Four **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
   seals: Nereo (14 waves, one per Rite), Lazar (14 allies in his trash at the start of his turn) and Marga (6 held attacks,
   one per turn). The number over their picture shows the count (`goalOf`, `goalNow`, `addGoal`).
@@ -25,12 +26,17 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   the deck always keeps 30 cards. Whoever lost the last game goes first in the next. Copies in the deck and in the
   side deck count together (up to 4), the limit of 6 guest cards holds after every swap, and the deck goes back to
   its first list when the match ends. A match gives twice the experience of one duel. The computer swaps up to 4
-  cards after a loss. Each clan's starter set holds 12 side cards (`SIDES`), which every player with that clan owns.
-- **Collection** (title screen): you begin with the four starter decks and 3 boosters. A duel against the computer
+  cards after a loss. Every starter deck comes with 12 side cards (`SIDES`).
+- **First deck**: a new player chooses one starter deck among the four first clans (30 cards, 12 side cards and the leader)
+  and has 3 boosters. Every other card, leaders too, is found in boosters, won or bought; the shop sells all 24 starter decks
+  (`STARTCOST`). `COLL.sd` holds the starter decks a player has, `COLL.own` the cards and leaders. A collection from before
+  25 December 2026 (`v` below 3) loses the copies that were given (`givenCards`, `takeBack`), keeps the ones opened, won or
+  bought, and chooses one deck as well; the old one is kept aside in `sealfall.coll.before`.
+- **Collection** (title screen): a duel against the computer
   gives experience (60 for a win, 30 for a loss), each new level gives a booster, and a booster holds 5 cards: three
   mostly Common, one Uncommon or better, one Rare or better (rarity follows the cost). About one card in eight comes
   with **alternate art** when it is Rare or Legend, a full-colour painting over the whole card that you can switch on in the card reader; a fifth copy
-  of a card becomes 5 experience. Everything is kept on the device (`sealfall.coll.v1`).
+  of a card becomes 5 experience. A leader you do not have yet can take the place of the last card. Everything is kept on the device (`sealfall.coll.v1`).
 - **Clan skills**, one own keyword per clan: *Blaze* (Cinder Vanguard: once a turn, an ally that defeats an ally in
   battle stands ready again), *Growth* (Verdant Circle: +1 power at the start of each of your turns, up to +2),
   *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
@@ -53,7 +59,7 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - **Riddles** (campaign page): 48 positions to win in one turn, each with a proven solution (`G.rid`, `sealfall.rid.v1`).
 - **Coins, missions and shop** (`85_shop` part of `index.html`): duels, missions, the campaign and spare copies of a card
   (`SPARE`, by rarity) give coins; they are never sold. Three missions a day, the same for everybody of the same date, and a
-  booster when all three are taken; long missions on top. The shop sells boosters, three second pictures a day, and looks:
+  booster when all three are taken; long missions on top. The shop sells boosters, starter decks, three second pictures a day, and looks:
   card backs, wax and tables (`COS`). Online each player sends the looks they wear and the other game checks them against its
   own list. Wax colours and the coin are made by `tools/make_shop_ui.py`, painted looks by `tools/ink_shop.py`; the test is
   `tools/shop_test.py`.
