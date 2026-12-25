@@ -422,9 +422,16 @@ def main():
 
     # ---- it opens, and joins the computer by the link its code carries ----
     code = pc.post('pair/start')['code'].replace('-', '')
-    sh(f"am start -W -a android.intent.action.VIEW -d 'milop://pair?a=10.0.2.2:48301&c={code}'")
-    ok(logged('page ready', 90), 'the interface opens')
-    ok(tap('Conectar', 40, exact=True), 'the link of the code opens the form to connect')
+    settle()
+    for _ in range(3):
+        sh(f"am start -W -a android.intent.action.VIEW -d 'milop://pair?a=10.0.2.2:48301&c={code}'")
+        there, pid = logged('page ready', 90), sh('pidof app.milop')
+        form = tap('Conectar', 40, exact=True)
+        if form or pid == sh('pidof app.milop'):
+            break
+        print('       Android closed it, and it is opened again:', killed(), flush=True)
+    ok(there, 'the interface opens')
+    ok(form, 'the link of the code opens the form to connect')
     phone = until(lambda: next((d for d in pc.get('devices') if d.get('kind') == 'movil'), None), 40)
     shot('01-conectado')
     if not ok(phone, 'the phone is one of the devices of the computer'):

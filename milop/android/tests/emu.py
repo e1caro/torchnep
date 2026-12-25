@@ -19,7 +19,7 @@ def ok(good, what):
     print(('ok    ' if good else 'FAIL  ') + what, flush=True)
     failed += not good
     if not good and failed < 4:  # the first ones tell the most
-        print('       ' + '\n       '.join(sh('logcat -d -v time -s Milop Doble AndroidRuntime').splitlines()[-14:]), flush=True)
+        print('       ' + '\n       '.join(sh('logcat -d -v time -s Milop Doble AndroidRuntime:E').splitlines()[-14:]), flush=True)
     return good
 
 
@@ -132,6 +132,24 @@ def ready():
     until(lambda: 'mCurrentFocus=Window' in sh('dumpsys window | grep mCurrentFocus'), 60)
 
 
+def settle():
+    """In a phone just turned on Google's services start again a couple of times, and Android closes with them whoever was
+    using something of theirs: the page of an app does."""
+    was = [None, 0]
+
+    def same():
+        now = sh('pidof com.google.android.gms.persistent; pidof com.google.android.gms')
+        was[1] = was[1] + 1 if now and now == was[0] else 0
+        was[0] = now
+        return was[1] >= 6
+    print('       the services of Google are still:', until(same, 100, 5), flush=True)
+
+
+def killed():
+    """What Android says of having closed Milop."""
+    return [l for l in sh('logcat -d -s ActivityManager').splitlines() if 'app.milop' in l and ('Killing' in l or 'died' in l)][-4:]
+
+
 def keyboard(double):
     """The keyboard of the stand-in, which writes whole sentences: on a slow emulator keys sent one by one get lost."""
     print(adb('install', '-r', double, wait=180), flush=True)
@@ -172,6 +190,7 @@ def card(text):
 
 def finish():
     """Looks for crashes in the log, shows the end of it, and the pictures, small, for whoever cannot open the files of a run."""
+    closed = killed()
     fresh_log()
     log.close()
     everything = open(os.path.join(shots, 'log.txt'), errors='replace').read()
@@ -180,6 +199,7 @@ def finish():
         if at := re.search(bad, everything):
             ok(False, 'in the log: ' + everything[at.start():at.start() + 1800])
     if failed:
+        print('Android says:', closed, flush=True)
         print('Milop was closed because:', re.findall(r'timestamp=.*|.*reason=.*', sh('dumpsys activity exit-info app.milop'))[:12], flush=True)
     if any('Milop' in b for b in boxes):
         ok(False, 'Milop did not respond')
