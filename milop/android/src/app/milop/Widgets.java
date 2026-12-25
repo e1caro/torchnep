@@ -163,7 +163,7 @@ final class Widgets {
             v.setOnClickPendingIntent(R.id.band, view(c, "hoy"));
         }
 
-        v.setViewVisibility(R.id.week, open ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.week, open || rest < 52 ? View.GONE : View.VISIBLE); // in two rows, today's things and no more
         v.setViewVisibility(R.id.month, open ? View.VISIBLE : View.GONE);
         if (open) {
             String m = d.getString("month");

@@ -98,6 +98,17 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
     await go(p, v); await p.waitForTimeout(350); const over = await p.evaluate(() => { const m = document.getElementById('main'); return Math.max(m.scrollWidth - m.clientWidth, document.documentElement.scrollWidth - innerWidth); }); if (over > 1) ok(false, `${v} on ${n} sticks out ${over}px`);
     if (shots) await p.screenshot({ path: path.join(shots, `${n}-${v}.png`) });
   }
+  // The drop inside the app of the phone, which has two ways to hear
+  const P = await B.context().newPage(); P.on('pageerror', e => problems.push('native: ' + e.message)); const orders = []; let pocket = { can: true, ready: false, android: false, kind: 'ligera', sizes: { ligera: 107890539 }, begun: {}, pull: null, error: '' };
+  await P.addInitScript(() => { window.told = []; window.MilopNative = new Proxy({}, { get: (_, k) => k === 'ready' ? () => true : (...a) => { window.told.push([k, ...a]); } }); });
+  await P.route('**/api/voice', async r => { if (r.request().method() === 'POST') { orders.push(r.request().postDataJSON().do); return r.fulfill({ json: { ok: true } }); } r.fulfill({ json: pocket }); });
+  const told = () => P.evaluate(() => window.told.map(t => t[0])), pic = async n => { await P.waitForTimeout(400); if (shots) await P.screenshot({ path: path.join(shots, n + '.png') }); };
+  await P.goto(B.url().split('#')[0]); await P.waitForFunction(() => document.body.dataset.ready); await P.waitForTimeout(400); await P.click('#drop-tap'); ok(await has(P, '#sheet[open]', '108 MB'), 'the first time, the drop asks how to hear'); await pic('movil-oir');
+  await P.click('#sheet [data-act=voice-android]'); await P.waitForTimeout(200); ok((await told()).includes('listen') && orders.includes('android'), '...with what Android has, it listens at once');
+  await P.evaluate(() => milopDeaf('El reconocimiento de voz de Android no contesta en este móvil.')); ok(await has(P, '#sheet[open]', 'no contesta'), 'when that does not work, it says so and offers its own'); await pic('movil-oir-averiado');
+  await P.click('#sheet [data-act=voice-first]'); await P.waitForTimeout(300); ok(orders.includes('install') && (await P.evaluate(() => location.hash)).startsWith('#ajustes'), '...and downloads it'); await P.locator('#s-voz').scrollIntoViewIfNeeded(); await pic('movil-voz');
+  pocket = { ...pocket, ready: true, sizes: { ligera: 0 } }; await P.reload(); await P.waitForFunction(() => document.body.dataset.ready); await P.waitForTimeout(300); await P.locator('#s-voz').scrollIntoViewIfNeeded(); await pic('movil-voz-lista');
+  await P.click('[data-act=voice-now]'); await P.waitForTimeout(900); ok((await told()).includes('listen') && await P.locator('#sheet[open]').count() === 0, 'once it is there, touching the drop is enough'); await P.evaluate(() => milopHearing('')); ok(await has(P, '#speech', 'Te escucho'), '...and it shows that it listens'); await P.evaluate(() => milopHearing(null)); await P.close();
   ok(problems.length === 0, 'no errors in the pages ' + problems.join(' | '));
   await b.close(); map.close(); kids.forEach(k => k.kill()); fs.rmSync(dir, { recursive: true, force: true }); console.log(failed ? failed + ' failed' : 'all right'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.message); kids.forEach(k => k.kill()); process.exit(1); });

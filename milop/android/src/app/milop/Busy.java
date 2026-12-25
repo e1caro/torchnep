@@ -12,12 +12,12 @@ import android.util.Log;
 /** While it does an errand, Milop goes on with the screen off or another app in front. A notice says so all along. */
 public final class Busy extends Service {
     private static String title = "", body = "";
-    private static boolean on, pull; // pull: it is not an errand, but the model being downloaded
+    private static boolean on, pull; // pull: it is not an errand, but the model or the voice being downloaded
     private static PowerManager.WakeLock awake;
 
-    /** From any thread: how much of the model has been downloaded, or -1 when it is over, and why it waits, if it does. */
-    static void pull(Context c, int per, String wait) {
-        on(c, per < 0 ? "" : "haciendo", "Descargando la IA", wait.isEmpty() ? per + " %" : wait, true);
+    /** From any thread: how much of it has been downloaded, or -1 when it is over, and why it waits, if it does. */
+    static void pull(Context c, String what, int per, String wait) {
+        on(c, per < 0 ? "" : "haciendo", what, wait.isEmpty() ? per + " %" : wait, true);
     }
 
     /** From any thread: how an errand of this phone goes. */

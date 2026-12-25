@@ -36,7 +36,7 @@ function firstSteps() {
     ['Decirme tu nombre y tu ciudad', setting('me').name && setting('place').name, 'ajustes', 'yo'],
     [here === 'movil' ? 'Conectar un ordenador' : 'Conectar el móvil y tu otro ordenador', S.devices.length > 1, 'equipo', ''],
     ['Añadir tu correo', list('accounts').length > 0, 'ajustes', 'correo'],
-    ...(native ? [['Dejarme ver mensajes y calendario', native.ready && native.ready(), 'permisos', '']] : [['Activar la voz', S.voice.ready, 'ajustes', 'voz'], ['Descargar la IA', S.devices.some(d => d.model) || S.model.model, 'equipo', 'ia']]),
+    ...(native ? [['Dejarme ver mensajes y calendario', native.ready && native.ready(), 'permisos', ''], ['Hablarme', S.mic(), 'ajustes', 'voz']] : [['Activar la voz', S.voice.ready, 'ajustes', 'voz'], ['Descargar la IA', S.devices.some(d => d.model) || S.model.model, 'equipo', 'ia']]),
     ['Hablar conmigo por Alexa', setting('alexa').skill, 'ajustes', 'alexa'],
   ];
   if (steps.every(s => s[1])) return '';
@@ -336,7 +336,8 @@ function alexaSteps(skill) {
 
 function voicePanel() {
   const v = S.voice, p = v.pull;
-  if (native) return h`<p class="sub">Toca la gota, o el micrófono de los widgets, y habla: te contesta en voz alta. Para que te entienda sin internet, el español tiene que estar descargado en el reconocimiento de voz de Android.</p>`;
+  if (native && v.can) return pocketPanel(v, p);
+  if (native) return h`<p class="sub">Toca la gota, aquí o en los widgets, y habla: te contesta en voz alta. Para que te entienda sin internet, el español tiene que estar descargado en el reconocimiento de voz de Android.</p>`;
   if (!v.can) return h`<p class="none">En este ordenador no se le puede hablar todavía.</p>`;
   const mb = k => size((v.sizes || {})[k] || 0), begun = (v.begun || {})[v.kind];
   if (p && !p.error) return h`<p>Descargando lo que hace falta para hablar. Te aviso cuando esté.</p>${coming(p, h`<button class="btn" data-act="voice-halt">Parar</button>`)}`;
@@ -350,6 +351,16 @@ function voicePanel() {
     ${v.lesson != null ? h`<div class="teach" role="status"><b>Di «Milop»${v.lesson ? ', otra vez' : ''}</b><span class="dots">${[0, 1, 2].map(k => h`<i class="${k < v.lesson && 'on'}"></i>`)}</span><button class="btn bare" data-act="voice-hush">Dejarlo</button></div>` : v.wake && h`<div class="row"><button class="btn" data-act="voice-learn">${i('mic')}${v.taught ? 'Enseñarle otra vez' : 'Enseñarle'} cómo digo «Milop»</button><small class="sub grow">Si a veces no se da por aludido, díselo tres veces.</small></div>`}
     ${v.error && h`<p class="trouble">${v.error}</p>`}<div class="row"><button class="btn" data-act="voice-try">${i('vol')}Escuchar su voz</button><button class="btn warn" data-act="voice-drop">Quitar la voz</button></div>
     <p class="sub">También puedes pulsar la gota${S.keys ? ` o ${S.keys} desde cualquier programa` : ''}.</p>`;
+}
+
+function pocketPanel(v, p) {
+  const n = size((v.sizes || {})[v.kind] || 0), begun = (v.begun || {})[v.kind], test = h`<button class="btn" data-act="voice-hear">${i('vol')}Escuchar su voz</button>`;
+  if (p && !p.error) return h`<p>Descargando lo que entiende el español. Te aviso cuando esté.</p>${coming(p, h`${/datos móviles/.test(p.doing) && h`<button class="btn main" data-act="voice-paid">Bajarlo con datos</button>`}<button class="btn" data-act="voice-halt">Parar</button>`)}`;
+  if (v.ready) return h`<p>Te entiende dentro del móvil, sin internet. Lo que dices no sale de él ni se guarda. Toca la gota, aquí o en los widgets, y habla.</p>
+    <div class="row"><button class="btn main" data-act="voice-now">${i('mic')}Probar el micrófono</button>${test}<button class="btn warn" data-act="voice-drop">Quitarlo</button></div>`;
+  return h`<p>${v.android ? 'Ahora usa el reconocimiento de voz de Android, que según el móvil pasa por Google.' : 'Para que te oiga, toca la gota, aquí o en los widgets, y habla.'} Milop puede entenderte él solo dentro del móvil, sin internet, si lo descargas una vez.</p>
+    ${p && p.error && h`<p class="trouble">No se ha podido descargar. ${cap(p.error)}.</p>`}
+    <div class="row"><button class="btn main" data-act="voice-get" data-id="${v.kind}">${i('mic')}${begun ? `Seguir la descarga (faltan ${n})` : `Que me entienda Milop (${n})`}</button>${v.android ? h`<button class="btn" data-act="voice-now">Probar el micrófono</button>` : h`<button class="btn bare" data-act="voice-android">Usar el de Android</button>`}${test}</div>`;
 }
 
 export const SCREENS = { hoy, bandeja, agenda, tareas, compra, notas, habitos, gastos, equipo, ajustes };
@@ -421,6 +432,9 @@ export const ACTS = {
   'shop-open': () => sheet(h`<h2>¿En cuál?</h2><p class="sub">Se abre la ventana de los encargos. Entra en tu cuenta y ciérrala cuando acabes.</p><div class="looks" style="grid-template-columns:1fr">${S.shops.map(s => h`<button class="btn" data-act="shop-go" data-id="${new URL(s.url.replace('%s', '')).origin}">${s.name}</button>`)}</div><form class="quick" data-form="shop-go"><input type="text" id="shop-url" name="url" inputmode="url" placeholder="Otra dirección" aria-label="Otra dirección"><button class="btn main">Abrir</button></form><footer><button class="btn" data-act="close">Cerrar</button></footer>`),
   'shop-go': b => { closeSheet(); run(() => api('errand', { do: 'open', url: b.dataset.id })); },
   'voice-first': b => { closeSheet(); S.go('ajustes', 'voz'); run(() => api('voice', { do: 'install', kind: b.dataset.id })); },
+  'voice-paid': () => run(() => api('voice', { do: 'paid' })),
+  'voice-now': () => { S.go('hoy'); setTimeout(() => ACTS.talk(), 400); },
+  'voice-hear': () => native.say(`${greeting()} Así sueno.`),
   'voice-halt': () => run(() => api('voice', { do: 'halt' })),
   'voice-learn': () => run(() => api('voice', { do: 'learn' })),
   'voice-hush': () => run(() => api('voice', { do: 'stop' })),

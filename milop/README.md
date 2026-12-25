@@ -28,7 +28,10 @@ En el ordenador pulsa «Conectar otro» y apunta al código con la cámara del m
 
 1. En Ajustes, «Permisos de este móvil», concede los que quieras. Leer WhatsApp es «Leer y contestar mensajes». Si Android
    dice «Ajuste restringido»: ficha de Milop, tres puntos de arriba, «Permitir ajustes restringidos», y otra vez.
-2. Mantén pulsada la pantalla de inicio, «Widgets», «Milop»: *Tu día*, *Mes* y *Barra*.
+2. Mantén pulsada la pantalla de inicio, «Widgets», «Milop»: *Tu día* y *Mes*, de cuatro filas, y *Barra*, de una. Se les
+   puede cambiar el tamaño: el que ya estaba puesto conserva el suyo.
+3. En un Xiaomi, Redmi o POCO, concede también «Inicio automático» en esa misma pantalla de permisos. Sin él, el móvil cierra
+   Milop cuando no está a la vista.
 
 **La IA.** Dispositivos, «IA de este ordenador» (o «de este móvil»), «Descargar». Es una vez, y ya no necesita internet. Milop
 propone la que va bien en cada aparato:
@@ -43,8 +46,11 @@ En el móvil piensa el propio móvil, y si hay un ordenador tuyo encendido, el o
 Milop entiende un buen número de órdenes («recuérdame…», «apunta leche», «qué tengo mañana»): di «ayuda» para verlas.
 
 **La voz.** En los ordenadores se activa en Ajustes, «Voz»: 586 MB, o 205 MB la sencilla. Si se corta la conexión o se cierra Milop a medias, sigue por donde iba. Se le habla tocando la gota, con
-Ctrl+Alt+Espacio o por su nombre. El móvil usa la voz de Android; para que no pase por internet, descarga el español en sus
-ajustes de reconocimiento de voz.
+Ctrl+Alt+Espacio o por su nombre.
+
+En el móvil, la primera vez que tocas la gota ofrece descargar lo que entiende el español, 108 MB: desde entonces te entiende
+sin internet y sin que nada salga del móvil. También puede usar el reconocimiento de voz de Android, que en cada móvil es
+distinto y puede pasar por Google. Contesta con la voz de Android.
 
 **Correo.** Ajustes, «Correo». Gmail pide una [contraseña de aplicación](https://myaccount.google.com/apppasswords), que
 necesita la verificación en dos pasos.
@@ -94,8 +100,8 @@ que digas que sí.
 
 ## Hacerlo de nuevo
 
-`./build.sh` hace los programas para ordenador, solo con Go. `llama/android.sh` hace el motor de la IA para el móvil y
-`android/build.sh` la app, con las herramientas de Android. `.github/workflows/milop.yml` lo construye y lo prueba todo: el
+`./build.sh` hace los programas para ordenador, solo con Go. `llama/android.sh` hace el motor de la IA para el móvil,
+`voice/android.sh` trae el de la voz y `android/build.sh` hace la app, con las herramientas de Android. `.github/workflows/milop.yml` lo construye y lo prueba todo: el
 núcleo, la interfaz en un navegador, la instalación en Windows y la app en un Android emulado conectado a un ordenador.
 `milop-ia.yml` prueba los encargos y el motor con modelos de verdad.
 
@@ -105,7 +111,7 @@ núcleo, la interfaz en un navegador, la instalación en Windows y la app en un 
 | `ui/` | la interfaz, la misma en todos |
 | `browser/` | la ventana donde se hacen los encargos |
 | `llama/` | la IA dentro del dispositivo |
-| `voice/` | el oído y la voz de los ordenadores |
+| `voice/` | el oído de todos y la voz de los ordenadores |
 | `desktop/` | el programa de Windows y Linux |
 | `android/` | la app y sus widgets |
 

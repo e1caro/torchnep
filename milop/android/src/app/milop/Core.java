@@ -58,6 +58,7 @@ final class Core {
         JSONObject in = new JSONObject().put("dir", dir.getPath()).put("key", Secret.dataKey(c))
                 .put("name", name == null || name.isEmpty() ? Build.MODEL : name).put("zone", TimeZone.getDefault().getID())
                 .put("tmp", c.getCacheDir().getPath()).put("addrs", Phone.addresses(c)).put("demo", demo).put("lib", Build.VERSION.SDK_INT >= 28 ? c.getApplicationInfo().nativeLibraryDir : "")
+                .put("own", c.getApplicationInfo().nativeLibraryDir)
                 .put("finder", c.getSharedPreferences("pruebas", Context.MODE_PRIVATE).getString("buscador", ""));
         url = raw("start", in.toString()).getString("url");
         final Context app = c;
@@ -121,7 +122,10 @@ final class Core {
                         Busy.on(c, e.optString("state"), e.optString("title"), e.optString("ask").isEmpty() ? e.optString("detail") : e.optString("ask"));
                         break;
                     case "pull":
-                        Busy.pull(c, e.optInt("per"), e.optString("wait"));
+                        Busy.pull(c, e.optString("title"), e.optInt("per"), e.optString("wait"));
+                        break;
+                    case "ear":
+                        Voice.own(c, e.optBoolean("ready"));
                         break;
                     case "do":
                         work.execute(() -> {

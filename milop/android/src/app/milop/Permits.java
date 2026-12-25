@@ -81,7 +81,7 @@ public final class Permits extends Activity {
         }, !mine && Build.VERSION.SDK_INT >= 33);
         if (Build.VERSION.SDK_INT >= 33) ask("Avisarte", "Recordatorios de tareas, citas, correo y temporizadores.", "android.permission.POST_NOTIFICATIONS");
         ask("Ver el calendario del móvil", "Tus citas de Google, Samsung u otros aparecen en los widgets y en los ordenadores.", Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR);
-        ask("Oírte", "Para hablarle. La voz la entiende el propio móvil.", Manifest.permission.RECORD_AUDIO);
+        ask("Oírte", "Para hablarle. Milop solo escucha cuando tocas la gota, y hasta que terminas de hablar.", Manifest.permission.RECORD_AUDIO);
         ask("Ver los contactos", "Para llamar a alguien por su nombre, o escribirle si no te ha escrito antes.", Manifest.permission.READ_CONTACTS);
         ask("Llamar", "Cuando dices «llama a…». Sin él, deja el número marcado y pulsas tú.", Manifest.permission.CALL_PHONE);
         ask("Saber dónde estás", "Para buscar lo que hay cerca. Solo lo mira cuando preguntas, y lo que sale del móvil es la zona, sin nada que diga quién eres.", Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION);
@@ -91,10 +91,28 @@ public final class Permits extends Activity {
         boolean free = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         item("Seguir en marcha", "Sin ahorro de batería para Milop, los ordenadores lo encuentran con la pantalla apagada y los mensajes llegan al momento.", free,
                 () -> go(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())), new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)), false);
+        if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco")) { // it closes what is not in sight, whatever Android says
+            item("Inicio automático", "Xiaomi cierra las apps que no están a la vista. Con esto Milop vuelve solo al reiniciar, y los avisos, los mensajes y los widgets siguen al día.", xiaomi(10008),
+                    () -> go(new Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT), card()), false);
+            item("Abrirse desde fuera", "En «Otros permisos» de Xiaomi: «Mostrar ventanas emergentes mientras se ejecuta en segundo plano» y «Mostrar en la pantalla de bloqueo». Hace falta para llamar o abrir algo cuando se lo pides desde el ordenador, y para las alarmas.", xiaomi(10021) && xiaomi(10020),
+                    () -> go(new Intent("miui.intent.action.APP_PERM_EDITOR").addCategory(Intent.CATEGORY_DEFAULT).putExtra("extra_pkgname", getPackageName()), card()), false);
+        }
         String who = Settings.Secure.getString(getContentResolver(), "assistant");
         item("Ser el asistente del móvil", "Al mantener pulsado el botón de inicio o deslizar desde una esquina se abre Milop. Es opcional: si lo usas para otro, déjalo.", who != null && who.startsWith(getPackageName() + "/"),
                 () -> go(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS), new Intent(Settings.ACTION_SETTINGS)), false);
         page.addView(button("Listo", true, v -> finish()));
+    }
+
+    /** Whether one of the permissions that only Xiaomi has is given. It has no public way to ask. */
+    private boolean xiaomi(int op) {
+        try {
+            Object r = android.app.AppOpsManager.class.getMethod("checkOpNoThrow", int.class, int.class, String.class)
+                    .invoke(getSystemService(android.app.AppOpsManager.class), op, android.os.Process.myUid(), getPackageName());
+            return r instanceof Integer && (Integer) r == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.i(Core.TAG, "xiaomi " + op + ": not known");
+            return false;
+        }
     }
 
     private void ask(String title, String why, String... names) {

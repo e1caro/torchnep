@@ -227,6 +227,7 @@ public final class Main extends Activity {
     protected void onPause() {
         super.onPause();
         near.release();
+        if (voice.listening()) js("window.milopHearing&&milopHearing(null)");
         if (!lost) web.onPause();
         voice.stop();
     }
@@ -248,12 +249,24 @@ public final class Main extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] given) {
-        if (code == 1 && given.length > 0 && given[0] == 0) listen();
+        if (code != 1 || given.length == 0) return;
+        if (given[0] == 0) {
+            listen();
+            return;
+        }
+        android.widget.Toast.makeText(this, "Sin el micrófono no puedo oírte.", android.widget.Toast.LENGTH_LONG).show();
+        // Said no for good, Android does not ask any more: it is in the settings.
+        if (!shouldShowRequestPermissionRationale(names[0])) startActivity(new Intent(this, Permits.class));
     }
 
     private void listen() {
         if (!Voice.allowed(this)) {
             requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1);
+            return;
+        }
+        if (voice.listening()) { // touched again, it stops
+            voice.stop();
+            js("window.milopHearing&&milopHearing(null)");
             return;
         }
         voice.listen(new Voice.Heard() {
@@ -268,9 +281,10 @@ public final class Main extends Activity {
             }
 
             @Override
-            public void done(String text, String error) {
+            public void done(String text, String error, boolean broken) {
                 js("window.milopHearing&&milopHearing(null)");
                 if (text != null) js("milopHeard(" + JSONObject.quote(text) + ")");
+                else if (broken) js("window.milopDeaf&&milopDeaf(" + JSONObject.quote(error) + ")");
                 else android.widget.Toast.makeText(Main.this, error, android.widget.Toast.LENGTH_LONG).show();
             }
         });

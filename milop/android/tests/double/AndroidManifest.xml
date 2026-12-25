@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Only for the check on an emulator. It takes the name of WhatsApp to send Milop notifications like its own, and
-     shows the widgets the way a home screen does. It also shares a photo, and is a keyboard to write with. -->
+     shows the widgets the way a home screen does. It also shares a photo, is a keyboard to write with, and understands
+     speech, or does not, as the phones do. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.whatsapp">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <queries><package android:name="app.milop"/></queries>
     <application android:label="WhatsApp" android:icon="@android:drawable/sym_action_chat">
         <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <service android:name=".Hears" android:exported="true">
+            <intent-filter><action android:name="android.speech.RecognitionService"/></intent-filter>
+        </service>
         <receiver android:name=".Chat" android:exported="true"/>
         <receiver android:name=".Keys$Told" android:exported="true"/>
         <service android:name=".Keys" android:exported="true" android:label="Prueba" android:permission="android.permission.BIND_INPUT_METHOD">

@@ -2,26 +2,22 @@ package app.milop;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.Intent;
 import android.media.AudioFormat;
-import android.os.Build;
-import android.os.Bundle;
-import android.speech.RecognitionListener;
-import android.speech.RecognizerIntent;
-import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-/** Listens and talks with what the phone itself has: without internet when its Spanish is installed. */
+/** Listens, with what Ear finds, and talks with the voice of the phone. */
 final class Voice {
     interface Heard {
         void part(String text);
 
-        void done(String text, String error);
+        /** broken: it is not that nothing was said, but that this phone has no way to hear. */
+        void done(String text, String error, boolean broken);
 
         /** How loud, from 0 to 1. */
         default void level(float v) {}
@@ -35,10 +31,10 @@ final class Voice {
     private static final int STEP = 60; // ms between two levels
 
     private final Context c;
-    private SpeechRecognizer ear;
+    private final Ear ear;
     private TextToSpeech mouth;
     private String pending;
-    private boolean canTalk;
+    private boolean ready, canTalk, told;
     private final Moves moves;
     private final ArrayList<Float> levels = new ArrayList<>(); // of what is being said, as it is made
     private volatile int turn;
@@ -46,106 +42,72 @@ final class Voice {
     Voice(Context c, Moves moves) {
         this.c = c;
         this.moves = moves;
+        ear = new Ear(c);
     }
 
     static boolean allowed(Context c) {
         return App.has(c, Manifest.permission.RECORD_AUDIO);
     }
 
-    void listen(Heard h) {
-        listen(h, Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(c));
+    static void own(Context c, boolean ready) {
+        Ear.ready(c, ready);
     }
 
-    private void listen(Heard h, boolean inside) {
-        stop();
-        if (!inside && !SpeechRecognizer.isRecognitionAvailable(c)) {
-            h.done(null, "Este móvil no tiene reconocimiento de voz. Instala «Servicios de voz de Google» o escribe la orden.");
-            return;
-        }
-        ear = inside ? SpeechRecognizer.createOnDeviceSpeechRecognizer(c) : SpeechRecognizer.createSpeechRecognizer(c);
-        final SpeechRecognizer mine = ear;
-        ear.setRecognitionListener(new RecognitionListener() {
-            private String last = "";
+    boolean listening() {
+        return ear.listening();
+    }
 
-            private String best(Bundle b) {
-                ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                return l == null || l.isEmpty() ? "" : l.get(0).trim();
-            }
-
-            @Override
-            public void onResults(Bundle b) {
-                if (ear != mine) return;
-                String s = best(b).isEmpty() ? last : best(b);
-                stop();
-                h.done(s.isEmpty() ? null : s, "No te he oído. Inténtalo otra vez.");
-            }
-
-            @Override
-            public void onPartialResults(Bundle b) {
-                if (ear != mine || best(b).isEmpty()) return;
-                last = best(b);
-                h.part(last);
-            }
-
-            @Override
-            public void onError(int e) {
-                if (ear != mine) return;
-                Log.i(Core.TAG, "speech error " + e + (inside ? " on the device" : ""));
-                stop();
-                if (inside && (e == 12 || e == 13 || e == SpeechRecognizer.ERROR_CLIENT || e == SpeechRecognizer.ERROR_SERVER)) { // its Spanish is not there
-                    listen(h, false);
-                    return;
-                }
-                h.done(null, e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "La voz necesita conexión: descarga el español sin conexión en los ajustes de voz del móvil."
-                        : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Falta el permiso del micrófono." : "No te he oído. Inténtalo otra vez.");
-            }
-
-            @Override
-            public void onReadyForSpeech(Bundle b) {
-                h.part("");
-            }
-
-            @Override
-            public void onBeginningOfSpeech() {}
-
-            @Override
-            public void onRmsChanged(float v) {
-                if (ear == mine) h.level(Math.max(0, Math.min(1, (v + 1) / 11)));
-            }
-
-            @Override
-            public void onBufferReceived(byte[] b) {}
-
-            @Override
-            public void onEndOfSpeech() {}
-
-            @Override
-            public void onEvent(int t, Bundle b) {}
-        });
+    void listen(Heard h) {
         if (mouth != null) mouth.stop();
-        ear.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true));
+        ear.listen(h);
     }
 
     void stop() {
-        if (ear != null) ear.destroy();
-        ear = null;
+        ear.stop();
     }
 
     void say(String text) {
-        if (mouth == null) {
-            pending = text;
-            mouth = new TextToSpeech(c, ok -> {
-                canTalk = ok == TextToSpeech.SUCCESS && mouth != null && mouth.setLanguage(new Locale("es", "ES")) >= TextToSpeech.LANG_AVAILABLE;
-                if (canTalk && pending != null) mouth.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "milop");
-                pending = null;
-            });
-            mouth.setOnUtteranceProgressListener(new Follow());
-        } else if (pending != null) {
-            pending = text;
-        } else if (canTalk) {
-            mouth.speak(text, TextToSpeech.QUEUE_FLUSH, null, "milop");
+        pending = text;
+        if (mouth == null) open(null, new ArrayList<>());
+        else if (ready) speak();
+    }
+
+    private void speak() {
+        if (canTalk && pending != null) mouth.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "milop");
+        else if (pending != null && !told) {
+            told = true;
+            android.widget.Toast.makeText(c, "Para que te conteste en voz alta, instala la voz en español en los ajustes de Android, «Salida de texto a voz».", android.widget.Toast.LENGTH_LONG).show();
         }
+        pending = null;
+    }
+
+    /** Opens what reads aloud in this phone. If that one does not know Spanish, the others it may have. */
+    private void open(String engine, List<String> tried) {
+        ready = false;
+        final TextToSpeech[] me = new TextToSpeech[1];
+        me[0] = new TextToSpeech(c, ok -> Core.main.post(() -> {
+            if (mouth == null || mouth != me[0]) return;
+            canTalk = ok == TextToSpeech.SUCCESS && spanish(mouth);
+            if (!canTalk) {
+                tried.add(engine == null ? String.valueOf(mouth.getDefaultEngine()) : engine);
+                for (TextToSpeech.EngineInfo e : mouth.getEngines()) {
+                    if (tried.contains(e.name)) continue;
+                    mouth.shutdown();
+                    open(e.name, tried);
+                    return;
+                }
+            }
+            Log.i(Core.TAG, "it reads aloud: " + canTalk + (engine == null ? "" : " with " + engine));
+            ready = true;
+            speak();
+        }), engine);
+        mouth = me[0];
+        mouth.setOnUtteranceProgressListener(new Follow());
+    }
+
+    private static boolean spanish(TextToSpeech t) {
+        for (Locale l : new Locale[]{new Locale("es", "ES"), new Locale("es", "US"), new Locale("es")}) if (t.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE) return true;
+        return false;
     }
 
     /** The sound comes from the phone's voice a little before it is heard: its levels are kept, and told in time. */

@@ -3,6 +3,7 @@ package core
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPhone(t *testing.T) {
@@ -42,7 +43,7 @@ func TestPhone(t *testing.T) {
 			t.Errorf("%s: %d cells from %v", month, len(c), c[0]["wd"])
 		}
 	}
-	if w := n.Widget("2026-12-25", ""); w["rows"].([]Doc)[0]["text"] != "Mañana" {
+	if w := n.Widget(time.Now().AddDate(0, 0, 1).Format("2006-01-02"), ""); w["rows"].([]Doc)[0]["text"] != "Mañana" {
 		t.Fatalf("another day: %v", w["rows"])
 	}
 }

@@ -17,7 +17,8 @@ function badge(v) {
   return 0;
 }
 const linkTo = ([v, t]) => h`<a href="#${v}" title="${t}" class="${v === S.view && 'on'}" ${v === S.view && h`aria-current="page"`}>${i(v)}<span>${t}</span>${badge(v) > 0 && h`<b aria-label="${badge(v)}">${badge(v)}</b>`}</a>`;
-S.mic = () => !!(native || S.voice.ready);
+// The phone has an ear of its own, which may be Android's: the person chooses the first time.
+S.mic = () => !!(S.voice.ready || native && (S.voice.android || !S.voice.can));
 
 function frame() {
   const few = innerWidth <= 760, l = few ? VIEWS.slice(0, 5) : VIEWS;
@@ -163,7 +164,7 @@ function say() {
   if (heard !== null) html = h`<p class="words">${heard || 'Te escucho…'}</p>`;
   else if (waiting) html = h`${clipped(waiting.files)}<p class="asked">${waiting.q}</p><p class="words ${waiting.text.length > 90 && 'long'}">${waiting.text || h`<span class="think" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`}</p>`;
   else if (fresh) html = h`${q && !(a.props || []).some(id => ((S.cols.props || {})[id] || {}).kind === 'web') && h`${clipped(q.files)}<p class="asked">${q.text}</p>`}<div class="words ${worded(a).length > 90 && 'long'}">${worded(a)}</div>${cards(a.cards)}${(a.props || []).map(propCard)}<div class="row"><button class="btn bare" data-act="talk-all">Ver la conversación</button><button class="btn bare" data-act="hush" data-id="${a.id}">Quitar</button></div>`;
-  else html = h`<p class="words">${greeting()}</p>${S.mic() && h`<p class="tip">Toca la gota para hablarme${S.voice.wake && ' o di «Milop»'}</p>`}`;
+  else html = h`<p class="words">${greeting()}</p>${(native || S.mic()) && h`<p class="tip">Toca la gota para hablarme${S.voice.wake && ' o di «Milop»'}</p>`}`;
   // An errand or what was found needs the room: the drop makes itself small meanwhile, and what the card says is not said twice.
   const card = !waiting && heard === null && fresh && ((a.cards || []).length > 0 || (a.props || []).map(id => (S.cols.props || {})[id]).find(p => p && p.kind === 'web')), stage = box.parentElement;
   if (stage.classList.contains('busy') !== !!card) { stage.classList.toggle('busy', !!card); at = 'moving'; place(); }
@@ -201,9 +202,10 @@ function talk(show) {
 let warmed = 0;
 const warm = () => { if (S.model.own && Date.now() - warmed > 60e3) { warmed = Date.now(); api('warm', {}).catch(() => {}); } };
 document.addEventListener('focusin', e => { if (['ask', 'ask0'].includes(e.target.id)) warm(); });
-const listen = () => native ? (warm(), native.listen()) : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
-function noVoice() {
+const listen = () => native ? S.mic() || S.voice.pull && !S.voice.pull.error ? (warm(), native.listen()) : noVoice() : S.voice.ready ? run(() => api('voice', { do: doing === 'ready' ? 'listen' : 'stop' })) : S.voice.can ? noVoice() : null;
+function noVoice(why) {
   const v = S.voice, n = Math.round((v.sizes || {})[v.kind] / 1e6), begun = (v.begun || {})[v.kind]; if (v.pull && !v.pull.error) return S.go('ajustes', 'voz');
+  if (native) return sheet(h`<h2>Para que te oiga</h2>${why && h`<p>${why}</p>`}<p>Milop puede entenderte dentro del móvil, sin internet y sin que nada salga de él. ${begun ? `Quedan por descargar ${n} MB.` : `Hay que descargarlo una sola vez, ${n} MB.`}</p>${!why && h`<p class="sub">También puede usar el reconocimiento de voz de Android, que según el móvil pasa por Google.</p>`}<footer>${why ? h`<button class="btn" data-act="close">Ahora no</button>` : h`<button class="btn" data-act="voice-android">Usar el de Android</button>`}<button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>${begun ? 'Seguir la descarga' : 'Descargar'}</button></footer>`);
   sheet(h`<h2>Para que te oiga</h2><p>${begun ? `Quedan por descargar ${n} MB de la voz.` : `Hay que descargar la voz una sola vez, ${n} MB.`} Después funciona sin internet, y lo que dices no sale de este ordenador.</p><footer><button class="btn" data-act="close">Ahora no</button><button class="btn main" data-act="voice-first" data-id="${v.kind}" autofocus>${begun ? 'Seguir la descarga' : 'Activar la voz'}</button></footer>`);
 }
 
@@ -240,6 +242,8 @@ FORMS.errand = (f, d) => { if (d.text.trim()) run(() => api('errand', { id: f.da
 window.milopHeard = text => { voice = true; talk(true); S.ask(text); };
 // …with what it is hearing (null when it stops), when its back button is pressed and when it comes back to the front.
 window.milopHearing = text => { heard = text; feel(text === null ? 'ready' : 'listening'); drawTalk(); };
+// …when nothing in the phone can hear, and why,
+window.milopDeaf = why => { if (S.voice.can && !S.voice.ready) noVoice(why); else toast(why, true); };
 // …with how loud it is, while it hears or speaks,
 window.milopMood = (s, l) => feel(s, l);
 window.milopBack = () => { if ($('sheet').open) return closeSheet(), true; if (app.classList.contains('talking')) return talk(false), true; return false; };
@@ -247,7 +251,8 @@ window.milopSeen = () => { if (document.body.dataset.ready) S.reload().catch(() 
 
 Object.assign(ACTS, {
   go: b => S.go(b.dataset.id, b.dataset.arg),
-  talk: () => { if (!native && !S.voice.ready && S.voice.can) return noVoice(); talk(true); listen(); },
+  talk: () => { if (!S.mic() && S.voice.can && !(native && S.voice.pull && !S.voice.pull.error)) return noVoice(); talk(true); listen(); },
+  'voice-android': () => { closeSheet(); S.voice.android = true; run(() => api('voice', { do: 'android' })); talk(true); listen(); },
   'talk-all': () => talk('all'),
   hush: b => { hushed = b.dataset.id; say(); },
   'talk-hide': () => talk(false),
@@ -328,7 +333,7 @@ S.reload = async () => {
   const d = await api('all');
   Object.assign(S, d); look();
   api('model').then(m => { S.modelInfo = m; S.model = m; if (S.view === 'equipo') soon(); }).catch(() => {});
-  if (d.kind === 'pc') api('voice').then(v => { S.voice = v; soon(); }).catch(() => {});
+  api('voice').then(v => { S.voice = v; soon(); }).catch(() => {});
   soon(); drawTalk();
 };
 

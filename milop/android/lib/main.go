@@ -23,6 +23,7 @@ import (
 	"github.com/e1caro/torchnep/milop/core"
 	"github.com/e1caro/torchnep/milop/llama"
 	"github.com/e1caro/torchnep/milop/ui"
+	"github.com/e1caro/torchnep/milop/voice"
 )
 
 func main() {}
@@ -31,6 +32,7 @@ var (
 	mu    sync.Mutex
 	node  *core.Node
 	ia    *llama.Engine
+	ear   *voice.Pocket
 	phone struct { // how the phone is
 		sync.Mutex
 		addrs   []string
@@ -90,6 +92,7 @@ func start(raw []byte) (any, error) {
 	var in struct {
 		Dir, Key, Name, Zone, Tmp string
 		Lib                       string // the folder of the programs that came in the app; "" when the phone is too old for them
+		Own                       string // the same for the libraries of the voice, which older phones can use too
 		Finder                    string // for the tests
 		Addrs                     []string
 		Demo                      bool
@@ -148,25 +151,27 @@ func start(raw []byte) (any, error) {
 			}
 		}
 	})
+	told := coming("Descargando la voz")
+	was := false
+	ear = voice.NewPocket(voice.PocketOptions{Dir: filepath.Join(in.Dir, "voz"), Lib: in.Own, Costly: costly, Tell: func(i core.Doc) {
+		n.Emit("voice", i)
+		told(i["pull"])
+		if now := i.Bool("ready"); now != was {
+			was = now
+			emit(core.Doc{"type": "ear", "ready": now})
+		}
+	}})
+	n.SetVoice(ear)
+	was = ear.Info().Bool("ready")
+	emit(core.Doc{"type": "ear", "ready": was})
+	ear.Resume()
 	if in.Lib != "" {
-		last, lastDoing := -1, ""
+		told := coming("Descargando la IA")
 		ia = llama.New(llama.Options{Dir: filepath.Join(in.Dir, "ia"), Program: filepath.Join(in.Lib, "libllama-server.so"), Memory: memory(), Phone: true, Costly: costly, Changed: func() {
 			n.EngineChanged()
 			mu.Lock()
 			defer mu.Unlock()
-			p, _ := ia.Info()["pull"].(core.Doc)
-			per := -1
-			if t, _ := p["total"].(int64); t > 0 {
-				g, _ := p["got"].(int64)
-				per = int(100 * g / t)
-			}
-			if doing := p.Str("doing"); per != last || doing != lastDoing { // Android is told that the app is busy, as with an errand
-				last, lastDoing = per, doing
-				if open, _ := p["open"].(int); open >= 0 {
-					doing = "" // it goes on, and what it is at does not matter here
-				}
-				emit(core.Doc{"type": "pull", "per": per, "wait": doing})
-			}
+			told(ia.Info()["pull"])
 		}})
 		n.SetEngine(ia)
 		ia.Resume()
@@ -176,6 +181,28 @@ func start(raw []byte) (any, error) {
 	}
 	node = n
 	return core.Doc{"url": n.URL()}, nil
+}
+
+// coming tells Android that the app is busy with a download, as with an errand.
+func coming(title string) func(any) {
+	last, lastDoing := -1, ""
+	return func(pull any) {
+		p, _ := pull.(core.Doc)
+		per := -1
+		if t, _ := p["total"].(int64); t > 0 {
+			g, _ := p["got"].(int64)
+			per = int(100 * g / t)
+		}
+		doing := p.Str("doing")
+		if per == last && doing == lastDoing {
+			return
+		}
+		last, lastDoing = per, doing
+		if open, _ := p["open"].(int); open >= 0 {
+			doing = "" // it goes on, and what it is at does not matter here
+		}
+		emit(core.Doc{"type": "pull", "title": title, "per": per, "wait": doing})
+	}
 }
 
 // costly: the phone is on mobile data, or on a wifi that counts them.
@@ -278,9 +305,21 @@ func call(n *core.Node, op string, raw []byte) (any, error) {
 	case "snooze":
 		return ok, n.Snooze(in.Str("id"), int(in.Num("min")))
 	case "pull-stop":
+		_ = ear.Do(context.Background(), core.Doc{"do": "halt"})
 		if ia != nil {
 			return ok, ia.Do(context.Background(), core.Doc{"do": "halt"})
 		}
+		return ok, nil
+	case "ear-open":
+		return ok, ear.Open()
+	case "hear":
+		pcm, err := base64.StdEncoding.DecodeString(in.Str("pcm"))
+		if err != nil {
+			return nil, err
+		}
+		return ear.Hear(pcm)
+	case "ear-shut":
+		ear.Shut()
 		return ok, nil
 	case "warm":
 		go n.Warm()

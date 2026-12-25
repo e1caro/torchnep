@@ -51,7 +51,7 @@ var common = func() []pull.Part {
 			pull.Only("onnxruntime.dll", "sherpa-onnx-c-api.dll"))
 	}
 	return []pull.Part{lib,
-		pull.New("Lo que distingue la voz", models+"asr-models/silero_vad.onnx", "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", 643854, "silero_vad.onnx", nil),
+		vad,
 		pull.New("Su voz", models+"tts-models/vits-piper-es_ES-sharvard-medium.tar.bz2", "b30a7a83df0518f0ee1c7039506648cade99f1f9b498fc49ed2ced2e2536bb5a", 80318184, "habla", func(n string) string {
 			if i := strings.Index(n, "espeak-ng-data/"); i >= 0 {
 				return n[i:]
@@ -62,6 +62,8 @@ var common = func() []pull.Part {
 			return pull.Only("tokens.txt", "MODEL_CARD")(n)
 		})}
 }
+
+var vad = pull.New("Lo que distingue la voz", models+"asr-models/silero_vad.onnx", "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", 643854, "silero_vad.onnx", nil)
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 

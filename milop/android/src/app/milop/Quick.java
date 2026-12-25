@@ -191,6 +191,12 @@ public final class Quick extends Activity {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
             return;
         }
+        if (voice.listening()) { // touched again, it stops
+            voice.stop();
+            swell(0);
+            draw();
+            return;
+        }
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(), 0);
         input.setText("");
         input.setHint("Te escucho…");
@@ -206,11 +212,16 @@ public final class Quick extends Activity {
             }
 
             @Override
-            public void done(String text, String error) {
+            public void done(String text, String error, boolean broken) {
                 swell(0);
                 draw();
                 if (text == null) {
                     tell(error);
+                    answers.removeAllViews();
+                    if (broken) answers.addView(button("Que me entienda Milop", true, v -> {
+                        startActivity(Main.at(Quick.this, "ajustes/voz"));
+                        finish();
+                    }));
                     return;
                 }
                 input.setText(text);

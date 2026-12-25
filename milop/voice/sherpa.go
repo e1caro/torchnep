@@ -160,6 +160,7 @@ type (
 
 type sherpa struct {
 	createRecognizer  func(*recognizerConfig) uintptr
+	destroyRecognizer func(uintptr)
 	createStream      func(uintptr) uintptr
 	createStreamWords func(uintptr, string) uintptr
 	destroyStream     func(uintptr)
@@ -168,11 +169,12 @@ type sherpa struct {
 	result            func(uintptr) *cs // the text is the first field of the result
 	destroyResult     func(*cs)
 
-	createVAD func(*vadConfig, float32) uintptr
-	vadAccept func(uintptr, *float32, int32)
-	vadHears  func(uintptr) int32
-	vadClear  func(uintptr)
-	vadReset  func(uintptr)
+	createVAD  func(*vadConfig, float32) uintptr
+	destroyVAD func(uintptr)
+	vadAccept  func(uintptr, *float32, int32)
+	vadHears   func(uintptr) int32
+	vadClear   func(uintptr)
+	vadReset   func(uintptr)
 
 	createTTS    func(*ttsConfig) uintptr
 	generate     func(uintptr, string, *generation, uintptr, uintptr) *generated
@@ -193,7 +195,8 @@ func load(dir string) (s *sherpa, err error) {
 	}
 	s = &sherpa{}
 	for name, fn := range map[string]any{
-		"CreateOfflineRecognizer": &s.createRecognizer, "CreateOfflineStream": &s.createStream, "CreateOfflineStreamWithHotwords": &s.createStreamWords,
+		"CreateOfflineRecognizer": &s.createRecognizer, "DestroyOfflineRecognizer": &s.destroyRecognizer, "DestroyVoiceActivityDetector": &s.destroyVAD,
+		"CreateOfflineStream": &s.createStream, "CreateOfflineStreamWithHotwords": &s.createStreamWords,
 		"DestroyOfflineStream": &s.destroyStream, "AcceptWaveformOffline": &s.accept, "DecodeOfflineStream": &s.decode,
 		"GetOfflineStreamResult": &s.result, "DestroyOfflineRecognizerResult": &s.destroyResult,
 		"CreateVoiceActivityDetector": &s.createVAD, "VoiceActivityDetectorAcceptWaveform": &s.vadAccept, "VoiceActivityDetectorDetected": &s.vadHears,

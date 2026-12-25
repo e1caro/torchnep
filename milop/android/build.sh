@@ -6,6 +6,7 @@
 #   NDK           an Android NDK                                         required
 #   ABIS          default "arm64-v8a x86_64"
 #   LLAMA         the folder llama/android.sh left. Without it, the app has no model of its own
+#   SHERPA        the folder voice/android.sh left. Without it, the app only hears with what Android has
 #   VERSION       default 1.0; its last number is the version code
 #   KEYSTORE, KEY_ALIAS, KEY_PASS   the signing key. An APK only updates one signed with the same.
 set -euo pipefail
@@ -46,6 +47,9 @@ jar cf build/classes.jar -C build/classes .
 for p in "${pids[@]}"; do wait "$p"; done
 if [ -n "${LLAMA:-}" ]; then
   for abi in ${ABIS:-arm64-v8a x86_64}; do cp "$LLAMA/$abi"/*.so "build/lib/$abi/"; done
+fi
+if [ -n "${SHERPA:-}" ]; then
+  for abi in ${ABIS:-arm64-v8a x86_64}; do cp "$SHERPA/$abi"/*.so "build/lib/$abi/"; done
 fi
 (cd build/dex && zip -q ../unsigned.apk classes.dex)
 (cd build && zip -qr unsigned.apk lib)

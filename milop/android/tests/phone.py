@@ -3,7 +3,7 @@
 
     phone.py <Milop.apk> <double.apk> <milop-linux> <tienda> <folder for pictures> [part]
 
-It can be run in parts, each on an emulator of its own: encargos, movil, aspecto.
+It can be run in parts, each on an emulator of its own: encargos, movil, voz, aspecto.
 
 The phone joins the computer by its link; a message like those of WhatsApp arrives at the phone and is read and
 answered from the computer; the calendar of the phone goes and comes; a task put in on the computer sounds on the
@@ -16,7 +16,7 @@ from emu import *
 apk, double, program, shop = [os.path.abspath(a) for a in sys.argv[1:5]]
 begin(sys.argv[5])
 part = sys.argv[6] if len(sys.argv) > 6 else ''
-PARTS = ('encargos', 'movil', 'aspecto')
+PARTS = ('encargos', 'movil', 'voz', 'aspecto')
 assert part in ('', *PARTS), part
 kids = []
 
@@ -244,6 +244,69 @@ def both(pc, phone):
     fresh_log()
 
 
+def hearing(pc):
+    """The microphone: with what Android has, with a phone that has nothing that works, and with Milop's own ear."""
+    buy = lambda *what: until(lambda: all(any(w in b.get('text', '').lower() for b in pc.cols('buy')) for w in what), 40)
+    drop = lambda: tap('Hablar con Milop', 20)
+    others = [p for p in sorted(set(re.findall(r'packageName=(\S+)', sh('cmd package query-services -a android.speech.RecognitionService')))) if p != 'com.whatsapp']
+    print('      what understands speech in this phone:', others, flush=True)
+    sh('pm grant com.whatsapp android.permission.RECORD_AUDIO; settings put secure voice_recognition_service com.whatsapp/.Hears')
+    sh("settings put global milop_oye 'añade manzanas a la compra'")
+
+    # ---- with Android's, which has not got its Spanish ----
+    tap('Hoy', 10, exact=True)
+    ok(drop() and until(lambda: find('Para que te oiga'), 15), 'the first time it asks how to hear')
+    shot('40-oir')
+    ok(tap('Usar el de Android', 10), "Android's is chosen")
+    ok(logged('com.whatsapp/.Hears offline: error 13', 40), '...which has no Spanish of its own')
+    ok(buy('manzanas'), '...and is asked again in another way, until it hears: ' + str([b.get('text') for b in pc.cols('buy')]))
+    ok(logged('it reads aloud: ', 40), '...and answers aloud, if it can: ' + str(re.findall(r'it reads aloud: .*', sh('logcat -d -s Milop'))))
+    fresh_log()
+
+    # ---- nothing works, as in some phones ----
+    sh('settings delete global milop_oye')
+    for p in others:
+        sh('pm disable-user --user 0 ' + p)
+    ok(drop() and until(lambda: find('no contesta en este móvil'), 60), 'when nothing in the phone can hear, it says so and offers its own') or print('      ', on(), flush=True)
+    shot('41-oir-averiado')
+    for p in others:
+        sh('pm enable ' + p)
+    ok(tap('Descargar', 10, exact=True), 'it is downloaded')
+    time.sleep(2)
+    shot('42-voz-bajando')
+    ok(until(lambda: find('Probar el micrófono'), 300, 3), '...whole') or print('      ', on(), flush=True)
+    shot('43-voz-lista')
+
+    # ---- its own, with the microphone of this phone, where nobody speaks ----
+    ok(tap('Probar el micrófono', 10), 'the microphone is tried')
+    ok(logged('own ear open in', 60), 'its own ear wakes up: ' + str(re.findall(r'own ear open in .*', sh('logcat -d -s Milop'))))
+    shot('44-escuchando')
+    ok(logged('own ear: ', 40), 'the microphone opens, and nobody has spoken: ' + str(re.findall(r'own ear.*', sh('logcat -d -s Milop'))))
+    fresh_log()
+
+    # ---- ...and with something said ----
+    said = '/data/data/app.milop/files/dicho.wav'
+    adb('push', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'compra.wav'), '/data/local/tmp/dicho.wav')
+    sh('am force-stop app.milop')
+    owner = sh('stat -c %u /data/data/app.milop')
+    sh(f'mkdir -p /data/data/app.milop/files; cp /data/local/tmp/dicho.wav {said}; chown {owner}:{owner} /data/data/app.milop/files {said}; restorecon -R /data/data/app.milop/files')
+    tests_only(f'<string name="micro">{said}</string>')
+    sh('am start -W -n app.milop/.Main')
+    ok(logged('page ready', 60), 'it opens again')
+    time.sleep(2)
+    ok(drop(), 'the drop is touched')
+    ok(buy('leche', 'pan'), 'what is said to it is done: ' + str([b.get('text') for b in pc.cols('buy')]))
+    shot('45-dicho')
+    sh('input keyevent HOME')
+    time.sleep(1.5)
+    sh('am start -W -n app.milop/.Quick --es kind ask --ez listen true')
+    ok(until(lambda: find('leche'), 40), '...and from the drop of a widget too') or print('      ', on(), flush=True)
+    shot('46-dicho-widget')
+    print('      ', re.findall(r'(?:own ear|it reads).*', sh('logcat -d -s Milop')), flush=True)
+    sh('input keyevent BACK; input keyevent HOME')
+    fresh_log()
+
+
 def appearance():
     # ---- pictures, with invented data ----
     sh('am force-stop app.milop')
@@ -288,7 +351,7 @@ def appearance():
             ok(tap(look, 10), 'the look is chosen: ' + look)
             time.sleep(1.5)
             shot(f'20-app-{look.lower()}')
-        widgets(f'Bar:{w}x64,Day:{w}x{min(560, h - 90)}', look)
+        widgets(f'Bar:{w}x64,Day:{w}x{420 if look != 'Nube' else min(560, h - 90)}', look)
         shot(f'21-widget-dia-{look.lower()}')
         if look == 'Laguna':
             ok(tap('Compra ', 10), 'the shopping of the widget')
@@ -309,10 +372,13 @@ def appearance():
             time.sleep(2)
             shot('26-hablar')
             sh('input keyevent BACK; input keyevent BACK')
-        widgets(f'Month:{w}x{min(600, h - 20)}', look)
+        widgets(f'Month:{w}x{420 if look != 'Nube' else min(600, h - 20)}', look)
         shot(f'27-widget-mes-{look.lower()}')
     widgets(f'Day:{w}x300,Month:{w}x330')
     shot('28-widgets-bajos')
+    widgets(f'Day:{w}x200,Month:{w}x230')
+    shot('28-widgets-dos-filas')
+    widgets(f'Day:{w}x300,Month:{w}x330')
     if tap('Reunión', 5):
         ok('app.milop/.Main' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 'touching an appointment opens Milop')
     # With little height the month takes the place of the list, and choosing a day gives it back.
@@ -354,6 +420,8 @@ def main():
         fresh_log()
     if part in ('', 'movil'):
         both(pc, phone)
+    if part in ('', 'voz'):
+        hearing(pc)
     if part in ('', 'aspecto'):
         appearance()
     return pc

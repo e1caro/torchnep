@@ -9,7 +9,7 @@ import (
 )
 
 // Voice is what a computer hears and speaks with. The core only passes on what is said on both sides; the work is
-// done by package voice, which the phone does not need: Android has its own.
+// done by package voice, on the phone too, if the person wants it: Android has its own.
 type Voice interface {
 	Info() Doc
 	Do(ctx context.Context, in Doc) error
