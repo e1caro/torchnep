@@ -57,7 +57,7 @@ BOT = """
 }
 """
 STATE = "()=>JSON.stringify({net:!!NET,over:!!G&&duelOver(),series:G&&G.ser?G.ser.w:null,swaps:window.__swaps||0,winner:G?G.winner:null,moves:NET?NET.log.length:-1,pos:NET?NET.pos:-1,hash:G?netHash():0,turns:G?G.n:0,rejoined:window.__rejoined,modal:modalEl.hidden?'':modalEl.textContent.slice(0,60)})"
-CLANS = [c + n for n in ("2", "") for c in ("cinder", "grove", "tide", "dusk", "storm", "stone")]
+CLANS = [c + n for n in ("4", "3", "2", "") for c in ("cinder", "grove", "tide", "dusk", "storm", "stone")]
 games = int(sys.argv[1])
 bo = 3 if "--bo3" in sys.argv else 1
 job = Job("sealfall-sync-test", games, project="Sealfall")

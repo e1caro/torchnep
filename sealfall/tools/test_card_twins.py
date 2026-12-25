@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 HTML = Path(__file__).resolve().parents[1] / "index.html"
-LINE = re.compile(r"^def\('([a-z_]+)','([a-z]+)','([a-z]+)','[^']*','[^']*',(\d+),(\d+),(\d+)(?:,(\{.*\}))?\);\s*$", re.M)
+LINE = re.compile(r"^def2?\('([a-z_]+)','([a-z]+)','([a-z]+)','[^']*','[^']*',(\d+),(\d+),(\d+)(?:,(\{.*\}))?\);\s*$", re.M)
 KW = re.compile(r"kw:\[([^\]]*)\],?")
 
 

@@ -11,10 +11,10 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
 - **Against the computer**, or **two players on the same device** (pass and play: hands are hidden at each handoff).
 - **Online against a friend**: make an account (a name and a password, no e-mail), add friends by name, challenge
   one who is online. See *Online play* below.
-- Six clans, 132 cards (18 leaders and 114 allies and rites). Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
+- Six clans, 168 cards (24 leaders and 144 allies and rites) in two sets. Cinder Vanguard (fast, fire removal), Verdant Circle (guardians and giants), Glass Tide (card draw
   and returning allies to hand) and Umbral Court (Stalkers, allies that come back from the trash, discards) are open from
   the start; Storm Aerie (many quick Volt strikes) joins at level 3 and Stone Hold (Armored defenders, giants) at level 5.
-- Three **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
+- Four **leaders** per clan, each with a 30-card starter deck and 12 side cards. Three of them can win without breaking
   seals: Nereo (14 waves, one per Rite), Lazar (14 allies in his trash at the start of his turn) and Marga (6 held attacks,
   one per turn). The number over their picture shows the count (`goalOf`, `goalNow`, `addGoal`).
 - **Deck builder** (title screen): build your own 30-card clan, up to 4 copies of a card and up to 6 guest cards from
@@ -36,9 +36,27 @@ for their **Cover** bonus, block with a Guardian or pay for a Counter rite. Brea
   *Echo* (Glass Tide: +1 power this turn for every Rite you play), *Gravebound* (Umbral Court: +1 power while 3 or
   more allies lie in your discard pile), *Volt* (Storm Aerie: +1 power for each attack already made this turn, up
   to +3), *Armored* (Stone Hold: +1 power during the rival turn).
-- **Campaign** (title screen): 54 duels in three acts. Each act goes through the six clans, three duels each. The rival's
+- **The Twelfth Wave** (second set, `set:2`): six leaders and 30 cards, with two abilities: *Crest* (arrives with +2 power if you
+  already played a card this turn) and *Unbowed* (+2 power while you have fewer seals). It has its own booster: you choose which
+  one to open. Online these cards need server version 5, and a rival whose game knows them.
+- **Campaign** (title screen): 54 duels in three acts, and 18 more in the campaign of The Twelfth Wave, open from the start and
+  with its own progress. Each act goes through the six clans, three duels each. In the wave every clan has one rule of its
+  own (`TWIST`, `campTweak`), and three of its leaders give a look that is not sold (`WAVEGIFT`). The rival's
   level, deck (starter, sharp, master: `BOTDECKS`) and seals grow with the stage (`stageInfo`). Every win gives boosters and
-  cards of that clan. Progress is kept in `sealfall.camp.v1`.
+  cards of that clan, and coins. Progress is kept in `sealfall.camp.v1`.
+- **Dungeons** (campaign page): six, one under each land, and the Well under Lidwell without a last floor, open after three of
+  them. A run has its own copy of your deck and a hand-drawn map; broken seals stay broken until the end of the run. Rooms:
+  rivals, strong rivals, rest, a pedlar, strange rooms with a choice, and the keeper. Finds change a rule for the whole run.
+  A duel in a dungeon is marked `G.dun`; what a player has reached is kept in `sealfall.dun.v1`.
+- **Tales** (campaign page): one for each of the 24 leaders, a short story with choices and duels that have rules of their own
+  (`G.tale`, `sealfall.tale.v1`).
+- **Riddles** (campaign page): 48 positions to win in one turn, each with a proven solution (`G.rid`, `sealfall.rid.v1`).
+- **Coins, missions and shop** (`85_shop` part of `index.html`): duels, missions, the campaign and spare copies of a card
+  (`SPARE`, by rarity) give coins; they are never sold. Three missions a day, the same for everybody of the same date, and a
+  booster when all three are taken; long missions on top. The shop sells boosters, three second pictures a day, and looks:
+  card backs, wax and tables (`COS`). Online each player sends the looks they wear and the other game checks them against its
+  own list. Wax colours and the coin are made by `tools/make_shop_ui.py`, painted looks by `tools/ink_shop.py`; the test is
+  `tools/shop_test.py`.
 - **Five levels** for the computer: Novice, Fighter, Veteran, Master, Legend. The upper levels play the position out many
   times with every hidden card shuffled before they choose. Its numbers were trained with `tools/train_bot.py` (it plays
   against itself), its decks with `tools/train_decks.py`; `tools/arena.py` measures two players against each other.
@@ -140,22 +158,26 @@ Sizes are in `q` in the source notes: one hundredth of the width of a phone, `ca
 
 ## Card art
 
-Every card has a picture `art/<card id>.jpg`: black ink on cream paper with one muted colour for its clan. The 44 cards
-that are Rare, Legend or a leader also have an alternate, `art/<card id>_alt.jpg`: the same character in full colour,
-in a wilder pose, painted to the edges of the card and shown over the whole card, also in the reader. A card without a
-picture shows its clan's land and its initial.
+Every card has a picture `art/<card id>.jpg`: black ink on cream paper, one big dark shape, a quiet face and one muted
+colour for its clan. Cards that are Rare, Legend or a leader also have an alternate, `art/<card id>_alt.jpg`: the same
+character in a bolder moment and with a second colour, shown over the whole card. A card without a picture shows its
+clan's land and its initial.
 
-The pictures are made on the PC with Kinema's card studio (`tools/ink_art.py`): a posed anatomy model gives the body,
-photos of the real animal give the details, FLUX.2 klein paints, about 10 seconds a picture. What each card shows is in
-`tools/ink_briefs.py`, with the look and the clan colours in `tools/ink_art.py`.
+The pictures are painted on the PC with FLUX.2 klein in Kinema's Python. Two pictures of the game itself, the weaver and the
+thief, go along as examples of the manner, so the examples decide the look: a picture with people in it brings people into
+an empty hall. Every picture is painted three times, two viewers count fingers and limbs and choose, and small faults are
+mended.
 
 ```
-python tools/ink_art.py paint OUT --kind normal --tries 2 --missing
-python tools/ink_art.py sheet OUT SHEET.jpg --kind normal
+KINEMA/venv/Scripts/python tools/ink_fav.py --help     people and creatures (first pictures)
+KINEMA/venv/Scripts/python tools/ink_alt.py --help     the alternates
+KINEMA/venv/Scripts/python tools/ink_mods.py --help    dungeons, tales, riddles, card backs, tables, booster papers (texts in ink_x_*.py)
+KINEMA/venv/Scripts/python tools/ink_mend.py --help    copy, darken or repaint one small spot
 python tools/ink_art.py install OUT PICKS.json art
+python tools/make_thumbs.py                            afterwards ink_x_dungeon.py install, which adds the list "dun"
 ```
 
-Run it with Kinema's own Python. `--kind alt` paints the alternates, `--kind ui` the title and clan backgrounds. The parts
+The parts
 of the interface are drawn by `tools/ink_parts.py` (strokes, wax, drops, edges), `tools/ink_table.py` (table pieces),
 `tools/ink_lands.py` (the six lands) and `tools/ink_leaders.py` (the leader cut-outs), with `tools/ink_lib.py` in common.
 `tools/ink_home.py` paints the six places of the home screen, `tools/ink_lore.py` the eight pictures of the history.
@@ -209,11 +231,12 @@ The look: cream paper, black ink, brush strokes for what you press, wax seals an
 geometric lines. Words are in Merienda (SIL Open Font License, in `fonts/`), digits in the hand-drawn `Sealfall Ink`
 (`tools/make_ink_digits.py`), so the app needs no connection.
 
-Sound and first steps: every hit has a sound with weight, and the music follows the screen: an adventure theme on the title
-(`audio/title.m4a`), a gentle waltz in the collection, deck builder and boosters (`workshop.m4a`), a flowing 6/8 tune while a duel
-is calm (`calm.m4a`), a battle theme from the moment a leader awakens (`battle.m4a`), and a short phrase for a win or a
-loss (`win.m4a`, `lose.m4a`). Tracks cross-fade; all are own melodies for a recorded orchestra, made by
-`~/MusicGen/sealfall_orchestra.py` with the recordings of VSCO 2 Community Edition (Versilian Studios, CC0). The `.ogg`
+Sound and first steps: every hit has a sound with weight, and the music follows the screen (`SCORE` in `index.html`): `title`
+on the home screen, `workshop` with decks and shop, `tales` with stories and history, `wave` with the second set, `calm` and
+`calm2` in a duel, `battle` and `battle2` from the moment a leader awakens, `dungeon` and, in its last room, `keeper`, and a
+short phrase for a win or a loss. The long ones last about three minutes and share parts of one main theme. A piece goes on
+where it was when you come back within two minutes. All are own melodies for a recorded orchestra, made by
+`~/MusicGen/score24` with the recordings of VSCO 2 Community Edition (Versilian Studios, CC0). The `.ogg`
 copies are for the PC program. Sound effects are synthesised in the page. Both can be switched off
 in Settings. The first duel asks how much to explain: a guided start with five short tips, a 20-second summary for
 card game players, or no help.

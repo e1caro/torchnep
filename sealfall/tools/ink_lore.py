@@ -1,4 +1,4 @@
-"""ink_lore.py - paint the eight pictures of the world history and install them.
+"""ink_lore.py - paint the nine pictures of the world history and install them.
 
 Usage (Python of Kinema: KINEMA\\venv\\Scripts\\python -I ink_lore.py ...):
   ink_lore.py paint OUT [--only 1,5] [--tries 4]     paint OUT/N/try_SEED.jpg (graphics card)
@@ -25,6 +25,9 @@ B = {
  "1": ("A green hillside above a small medieval village on a bright windy morning. A stream runs uphill: it climbs the slope from the valley to the top, splashing over the stones. In front a brown "
        "cow floats in the air, two metres above the meadow, calm, its four legs hanging straight down, a rope around its neck tied to a wooden fence post below. A farmer woman in a headscarf "
        "stands under it with her hands on her hips and looks up at the cow.", "fresh green, turquoise and warm gold"),
+ "9": ("Six empty wooden chairs, all different, stand in a row at the end of a long wooden table on a grass shore under old trees at dawn. On the table burn a few candles. Behind them lies the wide flat grey "
+       "sea, and far out on the horizon one single dark wave stands higher than all the others, like a wall. A small old woman in a plain brown medieval dress and a white cap puts the last chair in its place. "
+       "A few crows on the table.", "cold sea blue and grey, with warm gold candlelight"),
  "2": ("Six medieval people, three men and three women of different ages and from different lands, sit around one big round wooden table in an open meadow at dusk, next to an old round stone well. "
        "On the table lie a lump of dark red wax, a small brazier with fire, a jug of water and a carved stone stamp. They lean in and look at the wax. Far behind them hills and a dark sky.",
        "blue dusk, with vermilion and gold light from the brazier on the faces"),

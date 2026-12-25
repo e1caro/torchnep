@@ -22,11 +22,14 @@ KINEMA = Path(os.environ.get("KINEMA", Path.home() / "Kinema"))
 sys.path[:0] = [str(KINEMA), str(Path(__file__).parent)]
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageFilter
+from ink_people import HANDS
+from ink_moves import BEASTS, LEAP, MOVE, MOVES, shot
+from ink_races import RACES
 from ink_briefs import _PERSON, RITES, ALTS, ALT_FX, ALT_LOOK, ALT_WHO, BRIEFS, RING, SHORT, UI
 
 SIZE = (800, 1120)
 CLAN = {"c": "cinder", "g": "grove", "t": "tide", "d": "dusk", "s": "storm", "r": "stone"}
-HEADS = dict(ch_vael="cinder", ch_ashka="cinder", ch_oma="grove", ch_rowan="grove", ch_seren="tide", ch_nereo="tide", ch_vesper="dusk", ch_lazar="dusk", ch_zeph="storm", ch_ravik="storm", ch_brokk="stone", ch_marga="stone", ch_kestra="cinder", ch_oren="storm", ch_liora="tide", ch_hollin="grove", ch_dagna="stone", ch_teodor="dusk")
+HEADS = dict(ch_vael="cinder", ch_ashka="cinder", ch_oma="grove", ch_rowan="grove", ch_seren="tide", ch_nereo="tide", ch_vesper="dusk", ch_lazar="dusk", ch_zeph="storm", ch_ravik="storm", ch_brokk="stone", ch_marga="stone", ch_kestra="cinder", ch_oren="storm", ch_liora="tide", ch_hollin="grove", ch_dagna="stone", ch_teodor="dusk", ch_nadira="cinder", ch_ansel="grove", ch_pelagia="tide", ch_casimir="dusk", ch_ilse="storm", ch_runa="stone")
 WASH = {"cinder": "burnt vermilion", "grove": "moss green", "tide": "deep sea blue", "dusk": "dusty violet", "storm": "old gold", "stone": "bronze brown"}
 NORMAL = ("Realistic black ink drawing with pen and brush on warm cream paper, like a page of an old storybook of magic: deep black brush shadows, very fine hatching in the lights, "
           "true adult proportions and real faces as if drawn from life, cloth drawn fold by fold, diluted ink for the air behind, almost no colour except one muted wash of {}. "
@@ -64,17 +67,23 @@ def jobs(only, kind):
 def words(job, clay, pics):
     who_p = job[1] not in RITES and bool(_PERSON.search(job[2]))
     name, cid, who, look, place, opt, style = job
+    moving = cid in MOVES and not name.endswith("_alt")
+    race = cid in RACES and not name.endswith("_alt")
+    if race:
+        style = style.replace("almost no colour except one muted wash of", "little colour except its own muted skin colour and one muted wash of")
+    if who_p and not race:
+        style = style.replace("almost no colour except one muted wash of", "little colour except natural skin and one muted wash of")
     t = []
     if clay:
         t.append(f"Repaint image 1 as a finished drawing of {who}.")
         t.append("Image 1 is a grey clay model: keep its exact pose, camera angle, body proportions, position in the frame, number of limbs and the direction of its light.")
     else:
-        t.append(f"A finished drawing of {who}.")
+        t.append(f"A finished drawing of {who}.{shot(cid) if moving else chr(0)}".replace(chr(0), ""))
     if pics:
         n = 2 if clay else 1
         t.append(f"Image {n} shows the real animal" if len(pics) == 1 else f"Images {n} and {n + 1} show the real animal")
         t[-1] += ": take the true shape of the head, feet, fur, feathers and skin from there, but not its pose, background or photo look."
-    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", *([COMPOSE + "."] if who_p and not clay else []), *([CALM + "."] if who_p else []), BODY + ".", *(["A spell picture: no person and no face, only the magic and the things named; a hand only where named."] if job[1] in RITES else []), "Every object is whole, built like the real thing and held firmly or standing on something.", ("No text, no letters, no signature, no frame, no magic circle drawn as a diagram with marks or runes, and no halo behind a head; the one effect named is drawn big and bold." if name.endswith("_alt") else "No text, no letters, no signature, no frame, no magic circle, no ring and no halo behind anything.")]
+    t += [look.rstrip(".") + ".", f"Place: {place}.", style + ".", *([COMPOSE + "."] if who_p and not clay and not moving else []), *([(MOVE if moving else CALM) + ".", (HANDS[HANDS.index("The hands are"):] if race else HANDS) + "."] if who_p or race else []), *([LEAP + "."] if cid in BEASTS and not name.endswith("_alt") else []), BODY + ".", *(["A spell picture: no person and no face, only the magic and the things named; a hand only where named."] if job[1] in RITES else []), "Every object is whole, built like the real thing and held firmly or standing on something.", ("No text, no letters, no signature, no frame, no magic circle drawn as a diagram with marks or runes, and no halo behind a head; the one effect named is drawn big and bold." if name.endswith("_alt") else "No text, no letters, no signature, no frame, no magic circle, no ring and no halo behind anything.")]
     return " ".join(t).replace("{R}", "a faint trace of light in the air")
 
 
