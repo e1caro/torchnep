@@ -312,7 +312,7 @@ def hearing(pc):
     sh('input keyevent HOME')
     time.sleep(1.5)
     sh('am start -W -n app.milop/.Quick --es kind ask --ez listen true')
-    ok(until(lambda: find('leche'), 40), '...and from the drop of a widget too') or print('      ', on(), flush=True)
+    ok(until(lambda: find('Leche y Pan'), 40), '...and from the drop of a widget too') or print('      ', on(), flush=True)
     shot('46-dicho-widget')
     # The app was closed by force: the messages have to come again without going to the settings.
     sh("am broadcast -n com.whatsapp/.Chat --es from Bruno --es text '¿Sigues ahí?'")

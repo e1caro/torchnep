@@ -244,7 +244,7 @@ const meter = (name, p, text, hot) => h`<div class="meter ${hot && 'hot'}"><div>
 const size = n => n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 1 })} GB`;
 const lasts = s => s > 5400 ? `Quedan unas ${Math.round(s / 3600)} horas. ` : s > 90 ? `Quedan unos ${Math.round(s / 60)} minutos. ` : s > 0 ? 'Queda alrededor de un minuto. ' : '';
 // How a download goes: what comes, how long it will take, what it is at once it is here, and why it waits if it does.
-const coming = (p, stop) => h`<div>${p.open >= 0 ? meter(`${p.name}: ${p.doing.toLowerCase()}`, p.open, `${p.open} %`) : meter(p.name, p.total ? 100 * p.got / p.total : 0, `${size(p.got)} de ${size(p.total)}`)}</div>
+const coming = (p, stop) => h`<div>${p.open >= 0 ? meter(`${p.name}: ${p.doing.toLowerCase()}`, p.open, `${p.open} %`) : meter(p.name, p.total ? 100 * p.got / p.total : 0, p.total ? `${size(p.got)} de ${size(p.total)}` : '')}</div>
   ${p.doing && !(p.open >= 0) && h`<p class="trouble" role="status">${p.doing}</p>`}<p class="sub">${lasts(p.secs)}Puedes seguir usando Milop. Si se corta o lo cierras, sigue por donde iba.</p><div class="row">${stop}</div>`;
 function equipo() {
   const others = S.devices.length > 1;
