@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.content.res.AssetManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -22,23 +24,10 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 
-import androidx.webkit.WebViewAssetLoader;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Sealfall as an Android app (the same scheme as android-poker/ and android-blackjack/).
@@ -49,39 +38,46 @@ import java.util.zip.ZipInputStream;
  *
  * A WebView has no clipboard of its own for pages, so the app adds one as window.SealfallNative.copy.
  *
- * Updates itself: each release (tag sealfall-N) carries web.zip, the whole web app. When one is newer than what the app
- * shows, it is downloaded in the background into the app's own storage and used the next time the app comes back to
- * the screen. The duel in play is kept: it lives in the
- * WebView's storage for the same origin. The APK only needs reinstalling when this native part changes (a release with
- * a shell-S higher than SHELL).
+ * Updates itself, see Updater: only the files that changed are fetched from the published game, a broken download goes on
+ * where it stopped, and the page is told how far it is (window.sealfallNew). The new version is shown when the player
+ * touches the line on the home page, when the app comes back to the screen on the home page, or at the next start. The
+ * duel in play is kept: it lives in the WebView's storage for the same origin. The APK only needs reinstalling when
+ * this native part changes (a list of files with a shell number higher than SHELL).
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final String RELEASES = "https://api.github.com/repos/e1caro/torchnep/releases?per_page=100";
+    private static final long[] AGAIN = {5000, 15000, 30000, 60000, 120000};
+    private static final long REST = 10 * 60000L;
+    private static Updater updater; // one for the whole process: two would write into the same folder
+    private static volatile int news; // 0 nothing, 1 to 99 on its way, 100 ready, -1 needs a new app
 
+    private final Handler clock = new Handler(Looper.getMainLooper());
+    private final Runnable look = this::look;
     private WebView web;
-    private String home; // the app's own page: packed in the APK, or a newer downloaded copy
-    private int shown; // the web version on screen (the APK's own one is its versionCode)
-    private volatile boolean ready; // a newer web version is downloaded and waits for the next resume
-    private volatile long lastCheck;
-    private volatile boolean checking; // one check at a time: two would unpack into the same folder
+    private long shown; // the time of the version on screen
+    private int failed;
+    private boolean front;
 
-    private SharedPreferences webPrefs() { return getSharedPreferences("web", MODE_PRIVATE); }
-    private File webDir(int v) { return new File(getFilesDir(), "web/" + v); }
+    private synchronized Updater updater() {
+        if (updater == null) {
+            final AssetManager am = getApplicationContext().getAssets();
+            try {
+                updater = new Updater(new File(getNoBackupFilesDir(), "game"), p -> am.open("www/" + p), BuildConfig.GAME, BuildConfig.SHELL);
+            } catch (IOException e) {
+                throw new IllegalStateException("the APK has no list of files", e);
+            }
+        }
+        return updater;
+    }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
 
-        final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
-        // a downloaded web version newer than the one packed in this APK is shown instead of it
-        int saved = webPrefs().getInt("ver", 0);
-        final boolean local = saved > BuildConfig.VERSION_CODE && new File(webDir(saved), "index.html").exists();
-        shown = local ? saved : BuildConfig.VERSION_CODE;
-        WebViewAssetLoader.Builder lb = new WebViewAssetLoader.Builder().addPathHandler("/assets/", assets);
-        if (local) lb.addPathHandler("/local/", new WebViewAssetLoader.InternalStoragePathHandler(this, webDir(saved)));
-        final WebViewAssetLoader loader = lb.build();
-        home = "https://" + HOST + (local ? "/local/index.html" : "/assets/www/index.html");
+        final Updater up = updater();
+        if (up.waiting()) { up.take(); news = 0; }
+        shown = up.shownTime();
+        final String dir = "/v" + shown + "/";
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -89,7 +85,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setUserAgentString(s.getUserAgentString() + " SealfallApp/1 SealfallWeb/" + shown
+        s.setUserAgentString(s.getUserAgentString() + " SealfallApp/1"
                 + " SealfallShell/" + BuildConfig.SHELL + " SealfallApk/" + BuildConfig.VERSION_CODE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "SealfallNative");
@@ -97,7 +93,18 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                return loader.shouldInterceptRequest(req.getUrl());
+                Uri u = req.getUrl();
+                if (!HOST.equals(u.getHost()) || u.getPath() == null) return null;
+                String p = u.getPath();
+                InputStream in = null;
+                if (p.startsWith(dir)) {
+                    p = p.substring(dir.length());
+                    try { in = up.open(p); } catch (IOException ignored) { /* answered as not found */ }
+                }
+                if (in != null) return new WebResourceResponse(Updater.type(p), null, in);
+                WebResourceResponse none = new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
+                none.setStatusCodeAndReasonPhrase(404, "Not Found");
+                return none;
             }
 
             @Override
@@ -140,9 +147,12 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBackOrFinish);
         }
 
-        if (state == null || state.getInt("webVer", 0) != shown || web.restoreState(state) == null) web.loadUrl(home);
-        cleanOld(shown);
-        new Thread(this::checkUpdate).start();
+        if (state == null || state.getLong("webVer", 0) != shown || web.restoreState(state) == null)
+            web.loadUrl("https://" + HOST + dir + "index.html");
+        new Thread(() -> {
+            up.clean();
+            Updater.deleteAll(new File(getFilesDir(), "web")); // copies that the first native version kept
+        }).start();
     }
 
     @SuppressWarnings("deprecation")
@@ -189,12 +199,14 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
-        out.putInt("webVer", shown);
+        out.putLong("webVer", shown);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        front = false;
+        clock.removeCallbacks(look);
         web.onPause();
     }
 
@@ -202,117 +214,55 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
-        // switch to a downloaded version (the table is saved after every action), else look for one
-        if (ready) { ready = false; recreate(); }
-        else new Thread(this::checkUpdate).start();
+        front = true;
+        if (news == 100) web.evaluateJavascript("!!(window.sealfallIdle && sealfallIdle())", r -> { if ("true".equals(r)) openNew(); });
+        else clock.postDelayed(look, 1500);
     }
 
-    // ---------- updates (the same scheme as the Blackjack and Kaidoneta apps) ----------
+    // ---------- updates ----------
 
-    /** Looks for a newer release (at most every ten minutes) and downloads its web app. */
-    private void checkUpdate() {
-        if (checking || System.currentTimeMillis() - lastCheck < 10 * 60e3) return;
-        checking = true;
-        lastCheck = System.currentTimeMillis();
-        try {
-            JSONArray rs = new JSONArray(read(RELEASES));
-            int best = Math.max(shown, webPrefs().getInt("ver", 0));
-            String zip = null;
-            Pattern tag = Pattern.compile("^sealfall-(\\d+)$"), shell = Pattern.compile("^shell-(\\d+)$");
-            for (int i = 0; i < rs.length(); i++) {
-                JSONObject r = rs.getJSONObject(i);
-                Matcher m = tag.matcher(r.optString("tag_name"));
-                if (!m.find() || r.optBoolean("draft")) continue;
-                int n = Integer.parseInt(m.group(1));
-                if (n <= best) continue;
-                JSONArray as = r.getJSONArray("assets");
-                String url = null;
-                int needs = 1;
-                for (int j = 0; j < as.length(); j++) {
-                    JSONObject a = as.getJSONObject(j);
-                    String name = a.optString("name");
-                    if (name.equals("web.zip")) url = a.optString("browser_download_url");
-                    Matcher sm = shell.matcher(name);
-                    if (sm.find()) needs = Integer.parseInt(sm.group(1));
-                }
-                if (url != null && needs <= BuildConfig.SHELL) { best = n; zip = url; } // else this shell is too old for it
-            }
-            if (zip == null) return;
-            File dir = webDir(best), tmp = new File(getFilesDir(), "web/tmp");
-            deleteAll(tmp);
-            unzip(zip, tmp);
-            if (!new File(tmp, "index.html").exists()) { deleteAll(tmp); return; }
-            deleteAll(dir);
-            if (!tmp.renameTo(dir)) return;
-            webPrefs().edit().putInt("ver", best).commit();
-            ready = true;
-        } catch (Exception ignored) {
-            // offline or GitHub busy: the next check tries again
-        } finally {
-            checking = false;
-        }
+    /** Looks for a newer version while the app is on the screen; after a failure it tries again soon and goes on where it stopped. */
+    private void look() {
+        clock.removeCallbacks(look);
+        if (!front || news == 100) return;
+        new Thread(() -> {
+            final int r = updater().check(p -> tell(Math.max(1, p)));
+            if (r == Updater.READY) tell(100);
+            else if (r == Updater.OLD_SHELL) tell(-1);
+            else if (r == Updater.NONE) tell(0);
+            runOnUiThread(() -> {
+                if (r != Updater.BUSY) failed = r == Updater.FAILED ? failed + 1 : 0;
+                clock.removeCallbacks(look);
+                if (front && r != Updater.READY) clock.postDelayed(look, r == Updater.BUSY ? AGAIN[0] : failed == 0 ? REST : AGAIN[Math.min(failed, AGAIN.length) - 1]);
+            });
+        }).start();
     }
 
-    private static HttpURLConnection open(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
-        c.setRequestProperty("Accept", "application/vnd.github+json");
-        c.setInstanceFollowRedirects(true);
-        return c;
+    private void tell(final int p) {
+        news = p;
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.sealfallNew && sealfallNew(" + p + ")", null); });
     }
 
-    private static String read(String url) throws Exception {
-        HttpURLConnection c = open(url);
-        try (InputStream in = new BufferedInputStream(c.getInputStream())) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            for (int k; (k = in.read(buf)) > 0; ) out.write(buf, 0, k);
-            return out.toString("UTF-8");
-        } finally { c.disconnect(); }
-    }
-
-    private static void unzip(String url, File into) throws Exception {
-        HttpURLConnection c = open(url);
-        String rootPath = into.getCanonicalPath() + File.separator;
-        try (ZipInputStream z = new ZipInputStream(new BufferedInputStream(c.getInputStream()))) {
-            byte[] buf = new byte[16384];
-            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
-                File f = new File(into, e.getName());
-                if (!f.getCanonicalPath().startsWith(rootPath)) throw new SecurityException("bad entry"); // stay inside the folder
-                if (e.isDirectory()) { f.mkdirs(); continue; }
-                f.getParentFile().mkdirs();
-                try (OutputStream out = new FileOutputStream(f)) {
-                    for (int k; (k = z.read(buf)) > 0; ) out.write(buf, 0, k);
-                }
-            }
-        } finally { c.disconnect(); }
-    }
-
-    // keep only the version on screen (and a newer one that may be waiting)
-    private void cleanOld(int keep) {
-        File[] ds = new File(getFilesDir(), "web").listFiles();
-        if (ds == null) return;
-        for (File d : ds) {
-            try { if (Integer.parseInt(d.getName()) < keep) deleteAll(d); } catch (NumberFormatException ignored) { /* tmp */ }
-        }
-    }
-
-    private static void deleteAll(File f) {
-        if (f == null || !f.exists()) return;
-        File[] kids = f.listFiles();
-        if (kids != null) for (File k : kids) deleteAll(k);
-        f.delete();
+    private void openNew() {
+        if (front && updater().waiting()) recreate();
     }
 
     @Override
     protected void onDestroy() {
+        clock.removeCallbacks(look);
         web.destroy();
         super.onDestroy();
     }
 
     /** What the web app can call as window.SealfallNative.* (these run on a background thread). */
     private class Bridge {
+        /** How far a newer version is: 0 none, 1 to 99 on its way, 100 ready, -1 needs a new app. */
+        @JavascriptInterface
+        public int news() { return news; }
+
+        @JavascriptInterface
+        public void open() { runOnUiThread(MainActivity.this::openNew); }
+
         @JavascriptInterface
         public void copy(final String text) {
             runOnUiThread(() -> {

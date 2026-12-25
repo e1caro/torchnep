@@ -88,6 +88,7 @@ jobs:
       - name: Add the Sealfall card game (served at /sealfall/, without its tools and notes)
         run: |
           cp -r sealfall site/sealfall
+          python sealfall/tools/make_files_list.py site/sealfall "$(git log -1 --format=%ct)"   # installed Android apps read it to update themselves
           rm -rf site/sealfall/tools site/sealfall/README.md
 
       - name: Upload the site

@@ -1190,6 +1190,7 @@ html.pcw .pg-wave .s-gift{max-width:calc(var(--q)*96)}
 .go .btn.wv{flex-direction:row;gap:0}
 .go .links{gap:0 calc(var(--q)*6)}
 .go .links button{min-height:calc(var(--q)*11)}
+.links .newv{position:relative;display:inline-flex;align-items:center;min-height:calc(var(--q)*11);padding:calc(var(--q)*1) calc(var(--q)*1.4);font:700 calc(var(--q)*3.9)/1.2 var(--text);color:var(--red)}
 /* the plain words at the top of the shop */
 .stabs{position:relative;z-index:3;flex:none;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0 calc(var(--q)*1);padding:calc(var(--q)*3) calc(var(--q)*5) calc(var(--q)*.4)}
 .stabs .chip{padding-inline:calc(var(--q)*.6);font-size:calc(var(--q)*3.9);min-height:calc(var(--q)*9.4)}
@@ -3275,6 +3276,8 @@ function onAct(act_,el){
     case 'attack':{const f=findUnit(UI.insp.slice(2));if(f)startAttack(f.u);break;}
     case 'menu':openMenu();break;
     case 'rules':openRules();break;
+    case 'newver':newTake();break;
+    case 'newapp':openAppUpdate();break;
     case 'lore':openLore();break;
     case 'kw':{const x=el.closest('.bx').querySelector('.kwx'),k=el.dataset.v,on=x.dataset.k!==k;x.dataset.k=on?k:'';x.textContent=on?KW[k][1]:'';for(const b of x.previousElementSibling.children)b.classList.toggle('on',on&&b===el);break;}
     case 'lhist':openHistory();break;
@@ -4122,14 +4125,29 @@ setInterval(tune,400);
 document.addEventListener('visibilitychange',()=>music.sync());
 addEventListener('pointerdown',()=>{sfx.unlock();music.start();},{passive:true});
 music.start();
-const APKV=+((/SealfallApk\/(\d+)/.exec(navigator.userAgent)||[])[1]||0),OLDAPK=APKV>0&&APKV<97,GETAPP='https://e1caro.github.io/torchnep/sealfall/get.html';
+const APKV=+((/SealfallApk\/(\d+)/.exec(navigator.userAgent)||[])[1]||0),OLDAPK=APKV>0&&!/SealfallShell\/([2-9]|\d\d)/.test(navigator.userAgent),GETAPP='https://e1caro.github.io/torchnep/sealfall/get.html';
 const swRow=(label,on,act,note)=>`<button class="sw${on?' on':''}" role="switch" aria-checked="${!!on}" data-act="${act}"><span>${label}${note?`<small>${note}</small>`:''}</span><i></i></button>`;
 function openSound(){
   const fs=!!document.fullscreenElement,canFs=!APKV&&!PC&&!!document.documentElement.requestFullscreen,vib='vibrate' in navigator&&navigator.maxTouchPoints>0;
-  page('set',pageHTML('set','Settings',`<div class="sws">${swRow('Music',SND.music,'tmusic')}${swRow('Sound effects',SND.sfx,'tsfx')}${swRow('Pictures move when you read a card',SND.cards!==false,'tcards')}${vib?swRow('Vibration',SND.vib!==false,'tvib'):''}${canFs?swRow('Full screen',fs,'tfull'):''}</div>${OLDAPK?`<p>Full screen needs the new app. Install it once over this one: your cards and decks stay.</p><div class="acts"><a class="btn" href="${GETAPP}">Get the new app</a></div>`:APKV?'<p>Swipe from the top or bottom edge to see the phone bars for a moment.</p>':canFs||PC?'':'<p>Add the game to your home screen to play it full screen.</p>'}<div class="menu"><button data-act="guideon">Show the tips again<small>${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'on for the next duel':''}</small></button><button data-act="rules">How to play</button></div>${APKV?`<p class="ver">App 1.${APKV}</p>`:''}`));
+  page('set',pageHTML('set','Settings',`<div class="sws">${swRow('Music',SND.music,'tmusic')}${swRow('Sound effects',SND.sfx,'tsfx')}${swRow('Pictures move when you read a card',SND.cards!==false,'tcards')}${vib?swRow('Vibration',SND.vib!==false,'tvib'):''}${canFs?swRow('Full screen',fs,'tfull'):''}</div>${OLDAPK?`<p>The new app fetches new versions by itself. Install it once over this one: your cards and decks stay.</p><div class="acts"><a class="btn" href="${GETAPP}">Get the new app</a></div>`:APKV?'<p>Swipe from the top or bottom edge to see the phone bars for a moment.</p>':canFs||PC?'':'<p>Add the game to your home screen to play it full screen.</p>'}<div class="menu"><button data-act="guideon">Show the tips again<small>${GUIDE.level==='new'&&!Object.keys(GUIDE.seen).length?'on for the next duel':''}</small></button><button data-act="rules">How to play</button></div>${APKV?`<p class="ver">App 1.${APKV}, game ${BUILD}</p>`:`<p class="ver">Game ${BUILD}</p>`}`));
 }
 function openAppUpdate(){
-  page('upd',slipHTML('upd',`<h2>A new app is ready</h2><p>It plays full screen, without the phone bars. Install it once over this one: your cards, decks and campaign stay.</p><div class="acts"><a class="btn" href="${GETAPP}">Get it</a><button class="btn ghost" data-act="closesheet">Later</button></div>`));
+  page('upd',slipHTML('upd',`<h2>A new app is ready</h2><p>It fetches new versions by itself, only what changed. Install it once over this one: your cards, decks and campaign stay.</p><div class="acts"><a class="btn" href="${GETAPP}">Get it</a><button class="btn ghost" data-act="closesheet">Later</button></div>`));
+}
+/* A newer game. The Android app says how far it is: 1 to 99 while it comes, 100 when it is there, -1 when it needs a new app. A browser and the PC program get it through the service worker. */
+const BUILD=59,NEWV={p:0};
+const newRow=()=>!NEWV.p?'':NEWV.p<0?'<button class="newv" data-act="newapp">New app</button>':NEWV.p<100?`<span class="newv">New version ${NEWV.p} %</span>`:'<button class="newv" data-act="newver">New version ready</button>';
+function newState(p){p=Math.round(+p)||0;if(p===NEWV.p)return;NEWV.p=p;if(!titleEl.hidden&&!T.busy)renderTitle();}
+const newIdle=()=>!titleEl.hidden&&sheetEl.hidden&&modalEl.hidden&&packEl.hidden&&inspEl.hidden&&coachEl.hidden&&!T.busy&&!NET&&!ON.queue&&!ON.wait&&!ON.pending;
+function newTake(){if(NEWV.p!==100)return;if(SHELL){try{SealfallNative.open();}catch(e){}}else location.reload();}
+window.sealfallNew=newState;window.sealfallIdle=newIdle;
+if(SHELL){try{newState(SealfallNative.news());}catch(e){}}
+else if('serviceWorker' in navigator&&'caches' in window&&location.protocol==='https:'){
+  const look=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  const see=()=>caches.keys().then(l=>{if(l.some(k=>+(/^sealfall-v(\d+)$/.exec(k)||[])[1]>BUILD))newState(100);}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',see);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(NEWV.p===100&&newIdle())newTake();else look();});
+  setInterval(look,15*60e3);
 }
 function openLevel(){
   const need=xpNeed(COLL.lvl),next=Object.keys(UNLOCK).filter(f=>COLL.lvl<UNLOCK[f]).sort((a,b)=>UNLOCK[a]-UNLOCK[b])[0];
@@ -5619,7 +5637,7 @@ function showTitle(){
 function renderTitle(){
   if(OLDAPK&&!sessionStorage.getItem('apkAsk')){sessionStorage.setItem('apkAsk','1');setTimeout(()=>{if(!titleEl.hidden&&sheetEl.hidden&&packEl.hidden&&modalEl.hidden)openAppUpdate();},9000);}
   const save=SAVED?savedLine():'';
-  patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="coinb" data-key="coin" data-act="shop" aria-label="Shop, ${coins(COLL.coins)}"><i class="cn"></i>${COLL.coins}</button><button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<div class="gorow" data-key="gr"><button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="dun" data-act="dun">Dungeons${DS.run?`<small>room ${Math.max(1,DS.run.path.length)}</small>`:''}</button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button></div><button class="btn ghost wv" data-key="wv" data-act="wave"><span><i></i>The Twelfth Wave</span>${CAMP.w?`<small>${CAMP.w} of 18</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="shop">Shop</button><button data-act="missions">Missions${readyN()?'<i class="dot"></i>':''}</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button></div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
+  patch(titleEl.querySelector('.tfit'),`<button class="lvb" data-key="lv" data-act="level" style="--p:${(COLL.xp/xpNeed(COLL.lvl)).toFixed(3)}" aria-label="Level ${COLL.lvl}">Lv ${COLL.lvl}<i class="fill"></i><i class="fill"><b></b></i></button>${COLL.packs?`<button class="packb" data-key="pk" data-act="openpack" aria-label="Open a booster, ${COLL.packs} left"><b>${COLL.packs}</b></button>`:''}<button class="coinb" data-key="coin" data-act="shop" aria-label="Shop, ${coins(COLL.coins)}"><i class="cn"></i>${COLL.coins}</button><button class="ic gear" data-key="gear" data-act="sound" aria-label="Settings">${icon('gear')}</button><div class="head" data-key="head"><div class="markw" data-act="logo" role="button" aria-label="Touch the emblem"><i class="glow"></i><span class="mark" role="img" aria-label="Sealfall emblem"><span class="o1"><img class="r1" src="ui/mark_1.svg" alt=""></span><span class="o2"><img class="r2" src="ui/mark_2.svg" alt=""></span><img class="st" src="ui/mark_3.svg" alt=""></span></div><h1><img src="ui/title_l.svg" alt="Sealfall"></h1></div><div class="go" data-key="go">${save?`<button class="btn tall" data-key="c" data-act="continue">Continue<small>${save}</small></button><button class="btn ghost" data-key="d" data-act="setup">New duel</button>`:`<button class="btn" data-key="d1" data-act="setup">Duel</button>`}<div class="gorow" data-key="gr"><button class="btn ghost" data-key="camp" data-act="camp">Campaign<small>${CAMP.n} of ${CAMPN}</small></button><button class="btn ghost" data-key="dun" data-act="dun">Dungeons${DS.run?`<small>room ${Math.max(1,DS.run.path.length)}</small>`:''}</button><button class="btn ghost" data-key="on" data-act="homeonline">Online${ON.token?`<small>${esc(ON.name)}</small>`:''}</button></div><button class="btn ghost wv" data-key="wv" data-act="wave"><span><i></i>The Twelfth Wave</span>${CAMP.w?`<small>${CAMP.w} of 18</small>`:''}</button><div class="links"><button data-act="decks">Decks</button><button data-act="gallery">Collection</button><button data-act="shop">Shop</button><button data-act="missions">Missions${readyN()?'<i class="dot"></i>':''}</button><button data-act="lore">Lore</button><button data-act="rules">How to play</button>${newRow()}</div>${DESK?`<a class="pcget" href="${PCZIP}">Windows program for the PC (191 MB)</a>`:''}</div>`);
   if(onPage('setup'))openSetup();else if(onPage('camp'))openCamp(CV);else if(onPage('who'))openWho();else if(onPage('dun'))openDun();
 }
 function waveHello(){if(!WAVENEW||titleEl.hidden||!sheetEl.hidden||!packEl.hidden||!modalEl.hidden||NET||G)return;WAVENEW=false;storeColl();openWave(1);}
