@@ -21,6 +21,7 @@ and Gradle 8.13:
 ```bash
 mkdir -p android-sealfall/app/src/main/assets/www
 rsync -a --delete --exclude tools --exclude README.md sealfall/ android-sealfall/app/src/main/assets/www/
+python sealfall/tools/make_files_list.py android-sealfall/app/src/main/assets/www "$(git log -1 --format=%ct)"
 gradle -p android-sealfall assembleDebug
 ```
 
@@ -29,9 +30,20 @@ with the web icons by `python sealfall/tools/make_icon.py`.
 
 ## Updating
 
-The app updates itself. Every release `sealfall-N` carries `web.zip`, the whole web app (card illustrations in
-`sealfall/art/` included); the app looks for a newer one when it opens (at most every 10 minutes), downloads it in the
-background into its own storage and shows it the next time it comes back to the screen. Only a change to this native
-shell (or its launcher icon) needs a new APK: raise `sealfallShell` in `app/build.gradle` for shell changes, and
-releases marked with that `shell-S` are skipped by older shells. Installing a newer APK over the old one keeps the
-data (same signing key: the repository's `FITQUEST_KEYSTORE` secret).
+The app updates itself, one file at a time. The published game carries `files.txt`, the list of its files with their
+hashes (`sealfall/tools/make_files_list.py`, run by `.github/workflows/docs.yml`); the APK carries the same list of what is
+packed in it. While the app is on the screen it looks for a newer list, fetches only the files that changed, checks each
+one, and keeps what has arrived, so a broken download goes on where it stopped (`Updater.java`). The home page shows how
+far it is and then "New version ready": a touch opens it, and so does coming back to the app on the home page or
+starting it again. A duel is never interrupted.
+
+Only a change to this native shell (or its launcher icon) needs a new APK: raise `sealfallShell` in `app/build.gradle`
+and the `--shell` number of the list; older apps then ask the player to install the new one. Installing a newer APK over
+the old one keeps the data (same signing key: the repository's `FITQUEST_KEYSTORE` secret). Every change of the game needs a
+new number in `sealfall/sw.js` and the same one in `const BUILD` of `sealfall/index.html` (the settings show it); the
+list is not made when they differ.
+
+Releases still carry `web.zip`, the whole web app, for apps with the first shell.
+
+Tests: `sealfall/tools/updater_test` (the updater alone on a PC, and the whole app on an emulated phone in
+`.github/workflows/android-sealfall-update.yml`).

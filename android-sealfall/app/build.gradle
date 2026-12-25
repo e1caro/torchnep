@@ -16,8 +16,10 @@ android {
         targetSdk 36
         versionCode vCode
         versionName vName
-        // the native version: raise it (-PsealfallShell=2) when this shell changes in a way a newer web app needs
-        buildConfigField 'int', 'SHELL', (project.findProperty('sealfallShell') ?: '1') as String
+        // the native version: raise it (-PsealfallShell=3) when this shell changes in a way a newer web app needs
+        buildConfigField 'int', 'SHELL', (project.findProperty('sealfallShell') ?: '2') as String
+        // where the published game is; -PsealfallGame=http://10.0.2.2:8000/ tries updates from a server on the PC (debug builds only)
+        buildConfigField 'String', 'GAME', '"' + (project.findProperty('sealfallGame') ?: 'https://e1caro.github.io/torchnep/sealfall/') + '"'
     }
 
     buildFeatures {
@@ -47,8 +49,4 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-}
-
-dependencies {
-    implementation 'androidx.webkit:webkit:1.11.0'
 }

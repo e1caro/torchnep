@@ -6,8 +6,8 @@ name: android-sealfall
 # - On a push to master that touches the app, or run by hand (Actions > android-sealfall > Run workflow):
 #   builds and publishes a release "Sealfall 1.N" (tag sealfall-N) with the APK, which can be downloaded and
 #   installed straight from a phone.
-# Each release also carries web.zip (the web app) and shell-S (the native version it needs): installed apps download
-# web.zip by themselves and show it from the next time they open, so the APK is only reinstalled when the shell changes.
+# Installed apps update themselves from the published game (files.txt, made in docs.yml), so the APK is only reinstalled
+# when the shell changes. Each release also carries web.zip (the web app) and shell-1 for apps older than shell 2.
 # Tags are sealfall-N, never v* (that would start the PyPI publish workflow) or another app's prefix; releases are not
 # marked "latest".
 #
@@ -57,12 +57,12 @@ jobs:
           # audio/*.ogg is the music for programs that cannot play AAC (the PC program); Android plays the .m4a files
           rsync -a --delete --exclude tools --exclude README.md --exclude '*.ogg' --exclude '*_wide.jpg' --exclude get.html \
             sealfall/ android-sealfall/app/src/main/assets/www/
+          python3 sealfall/tools/make_files_list.py android-sealfall/app/src/main/assets/www "$(git log -1 --format=%ct)"
 
-      - name: Pack the web app for installed apps to update themselves
+      - name: Pack the web app for apps with the first native version (newer ones fetch single files, see files.txt)
         run: |
           (cd android-sealfall/app/src/main/assets/www && zip -qr "$GITHUB_WORKSPACE/web.zip" .)
-          SHELL_V=$(grep -oE "sealfallShell'\) \?: '[0-9]+'" android-sealfall/app/build.gradle | grep -oE "[0-9]+" | tail -1)
-          echo "$SHELL_V" > "shell-$SHELL_V" # not empty: GitHub refuses empty release files
+          echo 1 > shell-1 # not empty: GitHub refuses empty release files
           ls -la web.zip shell-*
 
       - name: Signing key
@@ -90,7 +90,7 @@ jobs:
           cp android-sealfall/app/build/outputs/apk/release/app-release.apk "$APK"
           ls -la "$APK"
           # the web app must really be inside
-          test "$(unzip -l "$APK" | grep -cE "assets/www/(index.html|manifest.webmanifest|icons/icon.svg)$")" = 3
+          test "$(unzip -l "$APK" | grep -cE "assets/www/(index.html|manifest.webmanifest|icons/icon.svg|files.txt)$")" = 4
           echo "APK=$APK" >> "$GITHUB_ENV"
 
       - name: Show package and signature
@@ -117,7 +117,7 @@ jobs:
 
             **Install on Android:** download `Sealfall-1.${{ github.run_number }}.apk` on the phone, open it and allow "Install unknown apps" for your browser when asked.
 
-            The app updates itself: when there is a new version it downloads it and shows it the next time you open the app.
+            The app updates itself: it fetches only what changed and tells you on the home page when the new version is there.
           files: |
             Sealfall-1.${{ github.run_number }}.apk
             web.zip
