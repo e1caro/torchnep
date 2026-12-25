@@ -79,6 +79,7 @@ class Line(http.server.SimpleHTTPRequestHandler):
 
 
 def shot(name):
+    """Only at the end or after a fault: taking a picture often stops the emulator program."""
     SHOTS.mkdir(exist_ok=True)
     (SHOTS / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
 
@@ -188,7 +189,6 @@ def run():
     js("COLL.coins=1234;COLL.own.z_newer=2;RAW;LOST['sealfall.coll.v1']={own:{z_newer:2}};storeColl()")
     time.sleep(20)  # the web view writes its storage to disk some seconds later
     wait("the line breaks after 15 files", lambda: LINE["n"] == 0, 90)
-    shot("1_broken")
     sh("adb", "shell", "am", "force-stop", APP)
     kept = len(inside("no_backup/game/files"))
     say(f"{kept} files are kept after the break", kept >= 10)
@@ -206,19 +206,16 @@ def run():
     say("Back leaves the app while files come", not ours())
     start()
     wait("opened again: the old game, and it says how far the new one is", lambda: number() == 1000 and 0 < (js("NEWV.p") or 0), 30)
-    shot("2_on_its_way")
     wait("the page that was opened again hears that it is ready", lambda: js("NEWV.p") == 100, 120)
     say("the game does not change under the player", number() == 1000 and js("BUILD") == 1)
     say(f"{LINE['asked']} more files were asked", LINE["asked"] <= 41 - kept)
     say("the list is saved", "now.txt" in inside("no_backup/game"))
     time.sleep(2)
-    shot("3_ready")
     js("coachEl.hidden=true;closeSheet();document.querySelector('.newv').click()")
     wait("a touch on the line opens the new game", lambda: number() == 2000 and (js("BUILD") or 0) > 1, 40)
     say("coins and cards are still there", js("COLL.coins+' '+JSON.parse(localStorage['sealfall.coll.v1']).own.z_newer") == "1234 2")
     say("nothing more to fetch", not js("NEWV.p"))
     time.sleep(4)
-    shot("4_new")
     sh("adb", "shell", "am", "force-stop", APP)
     s.shutdown()
     s.server_close()
