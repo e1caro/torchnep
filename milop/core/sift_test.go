@@ -34,6 +34,16 @@ func TestSift(t *testing.T) {
 		{"no-reply@seguros.example", "Tu póliza vence en enero", true, true, "tramite"},
 		{"no-reply@web.example", "El dominio caduca en 7 días", true, true, "plazo"},
 		{"mailer-daemon@example.org", "Undelivered Mail Returned to Sender", false, true, "devuelto"},
+		// Companies that hide it: no mark in the mail, and each time another address.
+		{"am-fresh-things31@newarrival.amazon.com", "Lo que buscabas, más cerca", false, false, ""},
+		{"am-brief-word12@mail.amazon.com", "Something for you to see", false, false, ""},
+		{"am-brief-word12@mail.amazon.com", "Shipped from nearby, no import charges", false, false, ""},
+		{"am-daily-best04@deals.amazon.com", "Order 3+ and save", false, false, ""},
+		{"am-daily-best04@selections.amazon.com", "Una entrega para ti", false, false, ""},
+		{"am-daily-best04@mail.amazon.com", "Una entrega especial", false, false, ""},
+		{"transaction@notice.amazon.com", "Pedido 81234567: listo para recoger", false, true, "entrega"},
+		{"transaction@notice.amazon.com", "Order 81234567: your package has arrived", false, true, "entrega"},
+		{"transaction@amazon.co.uk", "Shipped: \"Coffee maker\"", false, true, "entrega"},
 		// Machines, with nothing that matters.
 		{"ofertas@shop.example", "Rebajas: hasta -50 % en todo", true, false, ""},
 		{"hola@ropa.example", "Novedades de invierno", true, false, ""},
@@ -57,6 +67,23 @@ func TestSift(t *testing.T) {
 	// In a list where people talk, what answers one is somebody's; and an invitation is an appointment.
 	if d := n.sift(Doc{"from": "luis@example.org", "subject": "Re: el sábado", "list": true, "reply": true}); d.Bool("bulk") || d.Bool("auto") {
 		t.Error(d)
+	}
+	// Who works for a company is somebody. What a company signs is not, nor what says so at its foot.
+	for _, x := range []struct {
+		name, from, subject, text string
+		shown                     bool
+	}{
+		{"Ana García", "ana.garcia@amazon.com", "La entrevista", "Hola:", true},
+		{"García Abogados", "info@garcia.example", "Su consulta", "Buenos días:", true},
+		{"Ana García", "ana@mail.garcia.example", "Hola", "", true},
+		{"Muebles Roble", "hola@email.roble.example", "Ya es primavera", "", false},
+		{"Club", "hola@club.example", "Ya es primavera", "Ven a vernos.\n\nSi no quieres más correos, puedes darte de baja aquí.", false},
+		{"Luis", "luis@gmail.com", "Mira esto", "Ver en el navegador\nDarte de baja", true},
+		{"Luis", "luis@empresa.example", "RV: Primavera", "Ver en el navegador", true},
+	} {
+		if d := n.sift(Doc{"fromName": x.name, "from": x.from, "subject": x.subject, "text": x.text}); d.Bool("bulk") == x.shown {
+			t.Errorf("%s, «%s»: %v", x.from, x.subject, d)
+		}
 	}
 	if d := n.sift(Doc{"from": "noreply@cal.example", "subject": "Hola", "invite": true}); d.Str("why") != "cita" {
 		t.Error(d)
