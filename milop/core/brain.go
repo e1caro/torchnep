@@ -1198,8 +1198,11 @@ func init() {
 			}
 			return "Temporizador de " + sayDuration(d) + " en marcha."
 		}},
-		{"controlar_pc", "Controla un ordenador del usuario.", [][3]string{{"accion", "string", "bloquear, suspender, apagar, reiniciar, encender, subir_volumen, bajar_volumen, silenciar"}, {"equipo?", "string", "Nombre del ordenador"}}, func(w *work, ctx context.Context, a Doc) string {
-			act := map[string]string{"bloquear": "lock", "suspender": "sleep", "apagar": "shutdown", "reiniciar": "restart", "encender": "wake", "subir_volumen": "volup", "bajar_volumen": "voldown", "silenciar": "mute"}[plain(a.text("accion"))]
+		{"controlar_pc", "Controla un ordenador del usuario.", [][3]string{{"accion", "string", "bloquear, suspender, apagar, reiniciar, encender, subir_volumen, bajar_volumen, silenciar, apagar_pantallas, encender_pantallas (con sus luces)"}, {"equipo?", "string", "Nombre del ordenador. Vacío para las pantallas de todos"}}, func(w *work, ctx context.Context, a Doc) string {
+			act := map[string]string{"bloquear": "lock", "suspender": "sleep", "apagar": "shutdown", "reiniciar": "restart", "encender": "wake", "subir_volumen": "volup", "bajar_volumen": "voldown", "silenciar": "mute", "apagar_pantallas": "dark", "encender_pantallas": "bright"}[plain(a.text("accion"))]
+			if act == "dark" || act == "bright" {
+				return w.proposed(w.n.screenRule(ctx, act, a.text("equipo")))
+			}
 			if act == "" {
 				return "Error: no conozco esa acción."
 			}

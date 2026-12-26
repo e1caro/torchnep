@@ -51,6 +51,7 @@ const add = `(?:anade|anademe|agrega|pon|ponme|apunta|apuntame|anota|anotame|met
 
 func init() {
 	firstDaily()
+	screenRules()
 	houseRules()
 	factRules()
 	// Shopping.

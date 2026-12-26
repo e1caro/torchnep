@@ -292,6 +292,10 @@ func osControl(action string, args core.Doc) (string, error) {
 		return what + " a las " + time.Now().Add(time.Duration(args.Num("in"))*time.Second).Format("15:04")
 	}
 	switch action {
+	case "dark":
+		return goDark(append([]darkness{screens{}}, lights()...), untilTouched)
+	case "bright":
+		return goBright(wakeScreens)
 	case "lock":
 		if r, _, _ := user32.NewProc("LockWorkStation").Call(); r == 0 {
 			return "", errors.New("Windows no me ha dejado bloquearlo")

@@ -34,6 +34,7 @@ func stats() core.Doc {
 	for k, v := range stat {
 		d[k] = v
 	}
+	d["dark"] = isDark()
 	return d
 }
 

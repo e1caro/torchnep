@@ -19,6 +19,9 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   };
   // A map with one pharmacy, instead of the real one
   const map = require('http').createServer((q, r) => r.end(q.url === '/api/config' ? '{"location_name":"Mi piso","version":"2026.12"}' : q.url === '/api/conversation/process' ? '{"response":{"response_type":"action_done","speech":{"plain":{"speech":"Luz encendida"}}}}' : q.url.startsWith('/fuera/search') ? JSON.stringify([{ name: 'Farmacia Sol', lat: '37.3895', lon: '-5.9900', extratags: { opening_hours: '24/7', phone: '+34 954 000 111' }, address: { road: 'Calle Sol', city: 'Sevilla' } }]) : '')).listen(48300, '127.0.0.1');
+  // Screens that only write down how they are
+  const fake = path.join(dir, 'bin'), screen = path.join(dir, 'pantalla'); fs.mkdirSync(fake); fs.writeFileSync(screen, 'On');
+  fs.writeFileSync(path.join(fake, 'xset'), `#!/bin/sh\ncase "$*" in *off) echo Off > "${screen}";; *on) echo On > "${screen}";; q) echo "  Monitor is $(cat "${screen}")";; esac\n`, { mode: 0o755 }); process.env.PATH = fake + ':' + process.env.PATH;
   process.env.MILOP_BUSCADOR = 'http://127.0.0.1:48300/?q=';
   const urlA = await start('a', 1, '--demo'), urlB = await start('b', 2);
   const A = await page(urlA, 1500, 950), B = await page(urlB, 390, 844);
@@ -85,6 +88,13 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   ok(low > 100 && await top() === 0 && await B.evaluate(() => document.activeElement.id !== 'ask0'), 'a question goes to the top of the phone: from ' + low);
   await A.evaluate(async () => { const all = await (await fetch('/api/all')).json(); for (const [id, p] of Object.entries(all.cols.props)) if (p.state === 'pendiente') await fetch('/api/confirm', { method: 'POST', headers: { 'X-Milop': '1' }, body: JSON.stringify({ id, yes: false }) }); });
   await go(A, 'equipo'); ok(await has(A, '.ship', 'Conectado'), 'each sees the other'); ok(await A.locator('.ships .ship [data-act=device]').count() === 2, 'both are in the list');
+  // The screens and the lights of all the computers
+  const how = () => fs.readFileSync(screen, 'utf8').trim(), night = p => p.locator('#main .night');
+  if (shots) await A.screenshot({ path: path.join(shots, 'pantallas-pc.png') });
+  await night(A).click(); ok(await has(A, '.toast', 'antallas apagadas') && how() === 'Off', 'one button turns the screens of all the computers off: ' + await A.locator('.toast').last().textContent());
+  ok(await has(A, '#main .night', 'Encender pantallas y luces'), '...and then it is the one to turn them on'); await night(A).click(); ok(await has(A, '.toast', 'antallas encendidas') && how() === 'On', '...which it does');
+  await go(B, 'hoy'); await night(B).scrollIntoViewIfNeeded(); if (shots) await B.screenshot({ path: path.join(shots, 'pantallas-movil.png') }); await night(B).click(); ok(await has(B, '#main .night', 'Encender') && how() === 'Off', 'it is on the first screen of the phone too');
+  await B.waitForTimeout(2500); fs.writeFileSync(screen, 'On'); ok(await B.locator('#main .night', { hasText: 'Apagar' }).waitFor({ timeout: 15000 }).then(() => true, () => false), 'when somebody touches the computer, Milop knows that they are on again');
   // Settings
   await go(A, 'ajustes'); const looks = await A.locator('[data-act=look]').evaluateAll(l => l.map(e => e.dataset.id)); ok(looks.length === 6, 'six looks to choose from');
   for (const k of [...looks.slice(1), looks[0]]) {

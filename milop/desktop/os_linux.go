@@ -150,6 +150,10 @@ func osControl(action string, args core.Doc) (string, error) {
 		soon = " en " + mins + " minutos"
 	}
 	switch action {
+	case "dark":
+		return goDark([]darkness{screens{}}, untilTouched)
+	case "bright":
+		return goBright(wakeScreens)
 	case "lock":
 		return try("Bloqueado", "loginctl lock-session", "xdg-screensaver lock")
 	case "sleep":
@@ -206,3 +210,32 @@ func openWindow(url, dir, _ string) {
 	}
 	_ = openURL(url)
 }
+
+// ---- the screens, off and on ----
+
+const mutter = "busctl --user set-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig org.gnome.Mutter.DisplayConfig PowerSaveMode i "
+
+type screens struct{}
+
+func (screens) off() (func(), string, error) {
+	_, err := try("", mutter+"3", "kscreen-doctor --dpms off", "xset dpms force off")
+	if err != nil {
+		return nil, "", errors.New("este ordenador no me deja apagar la pantalla")
+	}
+	return wakeScreens, "pantallas", nil
+}
+
+func wakeScreens() {
+	_, _ = try("", mutter+"0", "kscreen-doctor --dpms on", "xset dpms force on")
+}
+
+// untilTouched comes back when the screens are on again. Only X tells.
+func untilTouched(stop func() bool) {
+	time.Sleep(2 * time.Second)
+	waitFor(2*time.Second, func() bool {
+		out, _ := exec.Command("xset", "q").Output()
+		return strings.Contains(string(out), "Monitor is On")
+	}, stop)
+}
+
+func undim() {}

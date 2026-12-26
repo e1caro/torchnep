@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-var actionNames = map[string]string{"lock": "Bloquear", "sleep": "Suspender", "shutdown": "Apagar", "restart": "Reiniciar", "wake": "Encender", "volup": "Subir el volumen de", "voldown": "Bajar el volumen de", "mute": "Silenciar", "play": "Reproducir o pausar en", "abort": "Cancelar el apagado de", "shot": "Hacer una captura de"}
+var actionNames = map[string]string{"lock": "Bloquear", "sleep": "Suspender", "shutdown": "Apagar", "restart": "Reiniciar", "wake": "Encender", "volup": "Subir el volumen de", "voldown": "Bajar el volumen de", "mute": "Silenciar", "play": "Reproducir o pausar en", "abort": "Cancelar el apagado de", "shot": "Hacer una captura de", "dark": "Apagar las pantallas y luces de", "bright": "Encender las pantallas y luces de"}
 
 // pc finds a computer by what it was called; with no name, this one, or the only one there is.
 func (n *Node) pc(name string) (Doc, error) {
@@ -77,6 +77,9 @@ func (n *Node) controlRule(ctx context.Context, action, name string) (*reply, er
 func (n *Node) Control(ctx context.Context, device, action string, args Doc) (string, error) {
 	if actionNames[action] == "" && !strings.Contains(" open clip ring ollama call contact torch app music next prev stop go where silent sound volume ", " "+action+" ") {
 		return "", errors.New("no conozco esa acción")
+	}
+	if device == Every && (action == "dark" || action == "bright") {
+		return n.screens(ctx, action)
 	}
 	d := n.S.Get("devices", device)
 	if d == nil {

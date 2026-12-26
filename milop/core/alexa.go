@@ -350,6 +350,8 @@ var carriers = []carrier{
 	{"SuspenderIntent", "suspende el pc", []string{"suspende el ordenador", "duerme el ordenador", "suspende el pc"}},
 	{"ApagarIntent", "apaga el pc", []string{"apaga el ordenador", "apaga el pc"}},
 	{"EncenderIntent", "enciende el pc", []string{"enciende el ordenador", "despierta el ordenador", "enciende el pc"}},
+	{"PantallasFueraIntent", "apaga las pantallas", []string{"apaga las pantallas", "apaga las pantallas y las luces", "apaga las luces del ordenador", "apaga los monitores"}},
+	{"PantallasIntent", "enciende las pantallas", []string{"enciende las pantallas", "enciende las pantallas y las luces", "enciende las luces del ordenador", "enciende los monitores"}},
 	{"GastosIntent", "cuánto he gastado", []string{"cuánto he gastado", "mis gastos", "gastos del mes"}},
 	{"AnadeIntent", "añade", []string{"añade {texto}", "agrega {texto}", "mete {texto}"}},
 	{"CompraDeIntent", "a la lista de la compra", []string{"añade a la compra {texto}", "añade a la lista de la compra {texto}", "apunta en la lista de la compra {texto}", "hay que comprar {texto}"}},
