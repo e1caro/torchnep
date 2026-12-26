@@ -51,6 +51,8 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   await go(A, 'habitos'); await A.fill('#q-habit', 'Estirar'); await A.press('#q-habit', 'Enter'); await has(A, '.habit', 'Estirar'); await A.locator('.habit', { hasText: 'Estirar' }).locator('.tick').last().click(); ok(await has(A, '.habit', '1 día'), 'a habit can be ticked');
   // Inbox
   await go(A, 'bandeja'); await A.locator('.post', { hasText: 'Nuria Vidal' }).click(); ok(await has(A, '.read .body', 'encimera'), 'a mail opens'); await A.click('[data-act=mail-task]'); ok(await has(A, '.toast', 'Tarea creada'), 'a mail becomes a task');
+  await go(A, 'bandeja'); await A.locator('.post', { hasText: 'Club de lectura' }).click(); await A.click('[data-act=chat-drop]'); if (shots) await A.screenshot({ path: path.join(shots, 'borrar-conversacion.png') }); await A.click('[data-act=chat-dropped]');
+  ok(await has(A, '.toast', 'Borrada') && await A.locator('.post', { hasText: 'Club de lectura' }).waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false) && await has(A, '.post', 'Irene'), 'a conversation can be taken away, and only that one');
   await A.locator('.post', { hasText: 'Irene' }).click(); ok(await has(A, '.say', 'postre'), 'a conversation opens');
   // Talking: on the first screen under the drop, elsewhere beside
   await go(A, 'hoy'); await A.locator('.words', { hasText: 'Marina' }).first().waitFor(); await A.fill('#ask0', '¿cuánto es 18 por 23?'); await A.press('#ask0', 'Enter'); ok(await has(A, '#speech .words', '414'), 'Milop answers under the drop');
@@ -89,12 +91,12 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   await A.evaluate(async () => { const all = await (await fetch('/api/all')).json(); for (const [id, p] of Object.entries(all.cols.props)) if (p.state === 'pendiente') await fetch('/api/confirm', { method: 'POST', headers: { 'X-Milop': '1' }, body: JSON.stringify({ id, yes: false }) }); });
   await go(A, 'equipo'); ok(await has(A, '.ship', 'Conectado'), 'each sees the other'); ok(await A.locator('.ships .ship [data-act=device]').count() === 2, 'both are in the list');
   // The screens and the lights of all the computers
-  const how = () => fs.readFileSync(screen, 'utf8').trim(), night = p => p.locator('#main .night');
+  const how = () => fs.readFileSync(screen, 'utf8').trim(), night = (p, what) => p.locator(`#main .night [data-do=${what}]`);
   if (shots) await A.screenshot({ path: path.join(shots, 'pantallas-pc.png') });
-  await night(A).click(); ok(await has(A, '.toast', 'antallas apagadas') && how() === 'Off', 'one button turns the screens of all the computers off: ' + await A.locator('.toast').last().textContent());
-  ok(await has(A, '#main .night', 'Encender pantallas y luces'), '...and then it is the one to turn them on'); await night(A).click(); ok(await has(A, '.toast', 'antallas encendidas') && how() === 'On', '...which it does');
-  await go(B, 'hoy'); await night(B).scrollIntoViewIfNeeded(); if (shots) await B.screenshot({ path: path.join(shots, 'pantallas-movil.png') }); await night(B).click(); ok(await has(B, '#main .night', 'Encender') && how() === 'Off', 'it is on the first screen of the phone too');
-  await B.waitForTimeout(2500); fs.writeFileSync(screen, 'On'); ok(await B.locator('#main .night', { hasText: 'Apagar' }).waitFor({ timeout: 15000 }).then(() => true, () => false), 'when somebody touches the computer, Milop knows that they are on again');
+  await night(A, 'dark').click(); ok(await has(A, '.toast', 'antallas apagadas') && how() === 'Off', 'one button turns the screens of all the computers off: ' + await A.locator('.toast').last().textContent());
+  await night(A, 'bright').click(); ok(await has(A, '.toast', 'antallas encendidas') && how() === 'On', '...and another one turns them on');
+  await go(B, 'hoy'); await night(B, 'dark').scrollIntoViewIfNeeded(); if (shots) await B.screenshot({ path: path.join(shots, 'pantallas-movil.png') }); await night(B, 'dark').click(); ok(await has(B, '.toast', 'antallas apagadas') && how() === 'Off', 'they are on the first screen of the phone too');
+  await B.waitForTimeout(2500); fs.writeFileSync(screen, 'On'); const dark = () => B.evaluate(async () => (await (await fetch('/api/status')).json()).some(d => d.dark)); let lit = false; for (let k = 0; k < 40 && !lit; k++) { lit = !await dark(); if (!lit) await B.waitForTimeout(400); } ok(lit, 'when somebody touches the computer, Milop knows that they are on again');
   // Settings
   await go(A, 'ajustes'); const looks = await A.locator('[data-act=look]').evaluateAll(l => l.map(e => e.dataset.id)); ok(looks.length === 6, 'six looks to choose from');
   for (const k of [...looks.slice(1), looks[0]]) {

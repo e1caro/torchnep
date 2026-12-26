@@ -2,6 +2,7 @@ package app.milop;
 
 import android.app.Notification;
 import android.app.PendingIntent;
+import android.app.Person;
 import android.app.RemoteInput;
 import android.content.ComponentName;
 import android.content.Context;
@@ -96,7 +97,7 @@ public final class Listener extends NotificationListenerService {
         String app = APPS.get(s.getPackageName());
         // Read or answered in its own app: here too.
         if (app == null || reason != REASON_APP_CANCEL && reason != REASON_CLICK || (s.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
-        String chat = chat(s.getNotification().extras);
+        String chat = chat(s);
         if (!chat.isEmpty()) Core.ask(this, "read", Core.json("app", app, "chat", chat), null);
     }
 
@@ -105,8 +106,49 @@ public final class Listener extends NotificationListenerService {
         return s == null ? "" : s.toString().trim();
     }
 
-    /** The name of the conversation, without the "(3 mensajes)" and the like that some put after it. */
-    static String chat(Bundle x) {
+    private static final Map<String, String> names = new ConcurrentHashMap<>(); // the conversation of each notification
+
+    /** Whether a name is the one that an app gives to whoever has the phone. WhatsApp signs what they write as "You". */
+    private static boolean me(Bundle x, String name, Person who) {
+        if (name.isEmpty() || name.equalsIgnoreCase("you") || name.equalsIgnoreCase("tú")) return true;
+        if (Build.VERSION.SDK_INT >= 28) {
+            Person self = x.getParcelable(Notification.EXTRA_MESSAGING_PERSON);
+            if (self != null && who != null && self.getKey() != null && who.getKey() != null) return self.getKey().equals(who.getKey());
+        }
+        return name.equals(str(x, Notification.EXTRA_SELF_DISPLAY_NAME));
+    }
+
+    private static Person person(Bundle message) {
+        return Build.VERSION.SDK_INT >= 28 ? message.<Person>getParcelable("sender_person") : null;
+    }
+
+    private static String sender(Bundle message) {
+        String from = str(message, "sender");
+        Person who = person(message);
+        return from.isEmpty() && who != null && who.getName() != null ? who.getName().toString().trim() : from;
+    }
+
+    /**
+     * The name of the conversation. Android gives a notification the name of whoever wrote last, and once one has
+     * answered that is oneself: then it is the name of the other one, or the one that the same notification had before.
+     */
+    static String chat(StatusBarNotification s) {
+        Bundle x = s.getNotification().extras;
+        String key = s.getTag() == null ? null : s.getKey(), title = chat(x), name = title;
+        if (me(x, title, null)) {
+            name = "";
+            Parcelable[] l = x.getParcelableArray(Notification.EXTRA_MESSAGES);
+            for (int i = l == null || x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) ? -1 : l.length - 1; i >= 0 && name.isEmpty(); i--)
+                if (l[i] instanceof Bundle && !me(x, sender((Bundle) l[i]), person((Bundle) l[i]))) name = sender((Bundle) l[i]);
+            if (name.isEmpty() && key != null && names.containsKey(key)) name = names.get(key);
+            if (name.isEmpty() && !title.equalsIgnoreCase("you") && !title.equalsIgnoreCase("tú")) name = title; // somebody of the same name
+        }
+        if (key != null && !name.isEmpty()) names.put(key, name);
+        return name;
+    }
+
+    /** What the notification has for a name, without the "(3 mensajes)" and the like that some put after it. */
+    private static String chat(Bundle x) {
         String name = str(x, Notification.EXTRA_CONVERSATION_TITLE);
         if (name.isEmpty()) {
             name = str(x, Notification.EXTRA_TITLE);
@@ -123,7 +165,7 @@ public final class Listener extends NotificationListenerService {
         String cat = n.category == null ? "" : n.category;
         if (cat.equals(Notification.CATEGORY_CALL) || cat.equals(Notification.CATEGORY_PROGRESS) || cat.equals(Notification.CATEGORY_SERVICE) || cat.equals(Notification.CATEGORY_TRANSPORT)) return;
         Bundle x = n.extras;
-        String chat = chat(x);
+        String chat = chat(s);
         String own = label(s.getPackageName()).toLowerCase();
         // "Buscando mensajes nuevos", or "WhatsApp Web está activo"
         if (chat.isEmpty() || chat.toLowerCase().equals(own) || !own.isEmpty() && x.getParcelableArray(Notification.EXTRA_MESSAGES) == null && chat.toLowerCase().startsWith(own + " ")) return;
@@ -141,14 +183,11 @@ public final class Listener extends NotificationListenerService {
             for (Parcelable p : msgs) {
                 if (!(p instanceof Bundle)) continue;
                 Bundle m = (Bundle) p;
-                String from = str(m, "sender");
-                if (from.isEmpty() && Build.VERSION.SDK_INT >= 28) {
-                    android.app.Person who = m.getParcelable("sender_person");
-                    if (who != null && who.getName() != null) from = who.getName().toString();
-                }
+                String from = sender(m);
+                boolean out = me(x, from, person(m));
                 String text = str(m, "text");
                 if (text.isEmpty() && m.getString("type") != null) text = "(" + kind(m.getString("type")) + ")";
-                l.put(Core.json("app", app, "chat", chat, "group", group, "from", from, "text", text, "ts", m.getLong("time"), "out", from.isEmpty()));
+                l.put(Core.json("app", app, "chat", chat, "group", group, "from", out ? "" : from, "text", text, "ts", m.getLong("time"), "out", out));
             }
         } else if (!str(x, Notification.EXTRA_TEXT).isEmpty()) {
             String text = str(x, Notification.EXTRA_BIG_TEXT);

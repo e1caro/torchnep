@@ -302,6 +302,7 @@ func (n *Node) api(mux *http.ServeMux) {
 		n.MarkChat(in.Str("app"), in.Str("chat"))
 		return ok, nil
 	})
+	post("chat/drop", func(_ context.Context, in Doc) (any, error) { return ok, n.DropChat(in.Str("app"), in.Str("chat")) })
 	post("mail/add", func(ctx context.Context, in Doc) (any, error) { return n.mail.AddAccount(ctx, in) })
 	post("mail/remove", func(_ context.Context, in Doc) (any, error) { return ok, n.mail.RemoveAccount(in.Str("id")) })
 	post("mail/fetch", func(_ context.Context, _ Doc) (any, error) { n.mail.Now(); return ok, nil })

@@ -225,6 +225,15 @@ def both(pc, phone):
     ok(logged('answered: Claro, llevo postre ñam', 40, 'Doble'), 'the answer written on the computer goes out through WhatsApp')
     ok(until(lambda: any(m.get('out') and m['chat'] == 'Irene' for m in pc.cols('msgs')), 30), '...and is in the conversation')
 
+    # ---- one answers in WhatsApp itself: Android gives the notification the name of who wrote last, "You" ----
+    for how in ("--es text '¿A qué hora?' --es mine 'A las nueve'", "--ez alone true --es mine 'Bueno, y media'", "--es group Piso --es text '¿Quién baja?' --es mine 'Bajo yo'"):
+        sh(f"am broadcast -n com.whatsapp/.Chat --es from Irene {how}")
+        time.sleep(2)
+    mine = until(lambda: (lambda l: len(l) == 3 and l)([(m['chat'], m['text']) for m in pc.cols('msgs') if m.get('out') and 'postre' not in m['text']]), 40)
+    ok(mine and sorted(mine) == [('Irene', 'A las nueve'), ('Irene', 'Bueno, y media'), ('Piso', 'Bajo yo')], f'what one answers in WhatsApp is in its conversation, as one\'s own: {mine}')
+    ok(not any((m.get(k) or '').lower() in ('you', 'tú') for m in pc.cols('msgs') for k in ('chat', 'from')), '...and nobody is called You')
+    ok(sum(m['text'] == '¿A qué hora?' for m in pc.cols('msgs')) == 1, '...nor is anything there twice')
+
     # ---- the calendar ----
     sh("content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=ci&account_type=LOCAL' --bind account_name:s:ci --bind account_type:s:LOCAL --bind name:s:ci "
        '--bind calendar_displayName:s:CI --bind calendar_color:i:-12417548 --bind calendar_access_level:i:700 --bind ownerAccount:s:ci --bind visible:i:1 --bind sync_events:i:1')

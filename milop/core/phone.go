@@ -23,21 +23,85 @@ type ChatMsg struct {
 	Key   string `json:"key"`
 }
 
+// isMe says that a name is not a name, but how WhatsApp and others sign what is written by whoever has the phone.
+func isMe(name string) bool {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "you", "tú":
+		return true
+	}
+	return false
+}
+
+func chatID(app, chat, from string, ts int64, text string) string {
+	return "w" + shortHash(app, chat, from, fmt.Sprint(ts), text)
+}
+
+// sent says that a message of one's own is already there: Milop notes down the ones that it sends.
+func (n *Node) sent(app, text string, ts float64, in func(chat string) bool) bool {
+	return len(n.S.List("msgs", func(d Doc) bool {
+		return d.Bool("out") && d.Str("app") == app && d.Str("text") == text && in(d.Str("chat")) && abs(d.Num("ts")-ts) < 5*60e3
+	})) > 0
+}
+
+// mendChats puts right what the versions before 1.32 kept wrong: they took "You" for the name of somebody, with a
+// conversation of its own where the messages of the others were copied too.
+func (n *Node) mendChats() {
+	own := Doc{"from": "", "out": true, "read": true}
+	for _, d := range n.S.List("msgs", func(d Doc) bool {
+		return d.Str("kind") == "chat" && !d.Bool("out") && isMe(d.Str("from")) && !isMe(d.Str("chat"))
+	}) {
+		if n.sent(d.Str("app"), d.Str("text"), d.Num("ts"), func(chat string) bool { return chat == d.Str("chat") }) {
+			_ = n.S.Delete("msgs", d.ID())
+		} else {
+			_, _ = n.S.Put("msgs", d.ID(), own)
+		}
+	}
+	for _, d := range n.S.List("msgs", func(d Doc) bool { return d.Str("kind") == "chat" && isMe(d.Str("chat")) }) {
+		from := d.Str("from")
+		if !d.Bool("out") && from != "" && !isMe(from) { // of somebody else: it goes to their conversation
+			id := chatID(d.Str("app"), from, from, int64(d.Num("ts")), d.Str("text"))
+			if n.S.Get("msgs", id) == nil {
+				if _, err := n.S.Put("msgs", id, Doc{"kind": "chat", "app": d.Str("app"), "chat": from, "group": false, "from": from, "text": d.Str("text"), "ts": d.Num("ts"), "out": false, "read": d.Bool("read"), "key": d.Str("key")}); err != nil {
+					continue
+				}
+			}
+			_ = n.S.Delete("msgs", d.ID())
+		} else if n.sent(d.Str("app"), d.Str("text"), d.Num("ts"), func(chat string) bool { return !isMe(chat) }) {
+			_ = n.S.Delete("msgs", d.ID())
+		} else if !d.Bool("out") { // to whom it was, nobody knows any more
+			_, _ = n.S.Put("msgs", d.ID(), own)
+		}
+	}
+}
+
+// DropChat takes a conversation away from Milop, in all the devices. In its own app it stays.
+func (n *Node) DropChat(app, chat string) error {
+	for _, d := range n.S.List("msgs", func(d Doc) bool {
+		return d.Str("kind") == "chat" && d.Str("app") == app && d.Str("chat") == chat
+	}) {
+		if err := n.S.Delete("msgs", d.ID()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // AddChat keeps new messages. The same one comes again with every notification of its conversation, so what is
 // already here is left as it is, read or not.
 func (n *Node) AddChat(l []ChatMsg) int {
 	fresh := 0
 	for _, m := range l {
 		m.Text = strings.TrimSpace(m.Text)
-		if m.Text == "" || m.Chat == "" || m.App == "" {
+		if m.Text == "" || m.Chat == "" || m.App == "" || isMe(m.Chat) {
 			continue
 		}
-		if m.Out && len(n.S.List("msgs", func(d Doc) bool { // Milop noted it down when it sent it
-			return d.Bool("out") && d.Str("app") == m.App && d.Str("chat") == m.Chat && d.Str("text") == m.Text && abs(d.Num("ts")-float64(m.TS)) < 5*60e3
-		})) > 0 {
+		if isMe(m.From) {
+			m.From, m.Out = "", true
+		}
+		if m.Out && n.sent(m.App, m.Text, float64(m.TS), func(chat string) bool { return chat == m.Chat }) {
 			continue
 		}
-		id := "w" + shortHash(m.App, m.Chat, m.From, fmt.Sprint(m.TS), m.Text)
+		id := chatID(m.App, m.Chat, m.From, m.TS, m.Text)
 		if n.S.Get("msgs", id) != nil {
 			continue
 		}

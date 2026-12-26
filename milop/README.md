@@ -77,8 +77,8 @@ también lejos. Sin él se ponen al día al volver al wifi.
 - **Agenda, tareas, compra, notas, hábitos y gastos**, con avisos en todos los dispositivos.
 - **Recuerda lo que le cuentas**: «recuerda que soy alérgico al marisco».
 - **En el móvil**: llama, pone alarmas y música, abre apps, enciende la linterna. Puede ser el asistente del teléfono.
-- **Pantallas y luces**: un botón, en Inicio y en Dispositivos, apaga las pantallas y las luces de todos los ordenadores
-  sin parar lo que estén haciendo, y vuelve a encenderlas. También diciéndolo: «apaga las pantallas». Se encienden solas al
+- **Pantallas y luces**: dos botones, en Inicio y en Dispositivos. Uno apaga las pantallas y las luces de todos los ordenadores
+  sin parar lo que estén haciendo, y el otro las enciende. También diciéndolo: «apaga las pantallas». Se encienden solas al
   tocar el ratón o el teclado. En los portátiles que se suspenden al apagar la pantalla, Milop la cubre de negro y baja el
   brillo al mínimo. Luces que sabe manejar: placas ASUS (AURA, 0B05:19AF), el ratón 258A:1007 y el teclado 04B4:1007.
   La luz del teclado de los portátiles MSI (MysticLight MS-1603) no la toca: está sin probar y viene desactivada.
