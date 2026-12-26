@@ -41,6 +41,16 @@ Ok (@(Get-NetTCPConnection -State Listen -LocalPort 47802).LocalAddress -eq '127
 Start-Process -FilePath $to; Start-Sleep 3
 Ok ((Main).Count -eq 1) 'opening it again does not start a second one'
 
+# The screens off, and on again when somebody moves the mouse.
+function Api($port, $what, $body) { if ($body) { Invoke-RestMethod -Method Post -TimeoutSec 60 -Headers @{ 'X-Milop' = '1' } -ContentType 'application/json' -Body $body "http://127.0.0.1:$port/api/$what" } else { Invoke-RestMethod -TimeoutSec 60 "http://127.0.0.1:$port/api/$what" } }
+function Dark($port) { [bool]@(Api $port 'status')[0].dark }
+Add-Type 'using System; using System.Runtime.InteropServices; public static class Hand { [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e); public static void Move() { mouse_event(1, 5, 5, 0, UIntPtr.Zero); } }'
+$said = (Api 47800 'control' '{"device":"*","action":"dark"}').text
+Ok ($said -match 'antallas.* apagadas') "it turns the screens off: $said"
+Start-Sleep 4; Ok (Dark 47800) '...and they stay off while nobody touches anything'
+[Hand]::Move(); Ok (Until { -not (Dark 47800) } 10) '...until the mouse moves'
+$said = (Api 47800 'control' '{"device":"*","action":"bright"}').text; Ok ($said -match 'encendidas') "it turns them on: $said"
+
 # The window, with a real mouse: no bar, and the page moves it, makes it large and closes it.
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Threading;
@@ -100,9 +110,21 @@ Ok (Test-Path "$data\milop.dat") '...and the data stays unless one says otherwis
 if (Test-Path "$data\milop.log") { Copy-Item "$data\milop.log" (Join-Path $Out 'milop.log'); 'log:'; Get-Content "$data\milop.log" }
 
 # With invented data, for the picture, and a notification.
+$env:MILOP_TAPAR = '1' # as in a computer that would go to sleep with its screen off: they are covered instead
 Start-Process -FilePath $Exe -ArgumentList '--datos', "$PWD\demo", '--demo', '--puerto', '47810', '--puerto-red', '47811', '--puerto-alexa', '-1'
 Ok (Until { Live 47810 } 60) 'it runs with another folder too'
 Start-Sleep 7; Picture 'ventana.png'
+function Light { # how much light there is in the whole screen
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  $sum = 0; for ($x = 3; $x -lt $b.Width; $x += 37) { for ($y = 3; $y -lt $b.Height; $y += 37) { $c = $bmp.GetPixel($x, $y); $sum += $c.R + $c.G + $c.B } }; $sum
+}
+$before = Light; Api 47810 'control' '{"device":"*","action":"dark"}' | Out-Null
+Ok (Until { (Light) -eq 0 } 10) "a computer that would go to sleep has its screens covered in black: $before before, $(Light) now"; Picture 'tapada.png'
+Start-Sleep 3; Ok ((Dark 47810) -and (Light) -eq 0) '...and they stay so'
+[Hand]::Move(); Ok (Until { (Light) -gt 0 } 10) '...until somebody is there'
+Api 47810 'control' '{"device":"*","action":"dark"}' | Out-Null; Start-Sleep 4
+Api 47810 'control' '{"device":"*","action":"bright"}' | Out-Null; Ok (Until { (Light) -gt 0 -and -not (Dark 47810) } 10) '...or until it is asked for'
 if (Test-Path demo\milop.log) { 'log:'; Get-Content demo\milop.log }
 Get-Process Milop -ErrorAction SilentlyContinue | Stop-Process -Force
 if ($script:failed) { throw "$script:failed failed" }

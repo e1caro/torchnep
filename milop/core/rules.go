@@ -583,6 +583,7 @@ const helpText = `Puedes pedirme, por ejemplo:
 - «Noticias» o «Busca en internet cómo quitar una mancha de vino»
 - «Recuerda que el coche está en la planta 3» y luego «¿Dónde está el coche?»
 - «Enciende la luz del salón», si conectas Home Assistant en Ajustes
+- «Apaga las pantallas» o «Enciende las pantallas»: las de todos los ordenadores, con sus luces
 - «Suspende el PC», «Pon el volumen al 30» o «Haz una captura de pantalla»
 - «Cambia el dentista al miércoles a las 6» o «¿Cuánto falta para Navidad?»
 - «Deshaz», si he apuntado algo que no era

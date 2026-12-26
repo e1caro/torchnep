@@ -24,8 +24,6 @@ var night struct {
 	on    bool
 	turn  int // so that the watch of one night does not end the next
 	backs []func()
-
-	lights bool // it has lights that obey
 }
 
 func isDark() bool {
@@ -38,9 +36,8 @@ func isDark() bool {
 func goDark(all []darkness, touched func(stop func() bool)) (string, error) {
 	night.Lock()
 	defer night.Unlock()
-	if night.on {
-		wakeUp()
-	}
+	again := night.on
+	night.backs = nil // asked for twice, it is done twice, and undone once
 	var did, wrong []string
 	type one struct {
 		back func()
@@ -62,20 +59,19 @@ func goDark(all []darkness, touched func(stop func() bool)) (string, error) {
 			night.backs = append(night.backs, r.back)
 		}
 		if r.err != nil {
-			log.Println("dark:", r.err)
-			wrong = append(wrong, r.err.Error())
+			wrong = append(wrong, capital(r.err.Error()))
 		} else if r.what != "" && !slices.Contains(did, r.what) {
 			did = append(did, r.what)
 		}
 	}
-	if len(did) == 0 {
+	if len(did) == 0 && !again {
 		wakeUp()
 		if len(wrong) == 0 {
 			return "", errors.New("este ordenador no me deja apagar la pantalla")
 		}
 		return "", errors.New(strings.Join(wrong, ". "))
 	}
-	night.on, night.lights = true, slices.Contains(did, "luces")
+	night.on = true
 	night.turn++
 	turn := night.turn
 	if touched != nil {
@@ -97,14 +93,12 @@ func goDark(all []darkness, touched func(stop func() bool)) (string, error) {
 	return text, nil
 }
 
-func goBright(extra func()) (string, error) {
+// goBright turns it all on, also what was not turned off by Milop. all says whether there are lights that obey.
+func goBright(all func() bool) (string, error) {
 	night.Lock()
 	defer night.Unlock()
 	wakeUp()
-	if extra != nil {
-		extra() // also when it was not Milop that turned them off
-	}
-	if night.lights {
+	if all() {
 		return "Pantallas y luces encendidas", nil
 	}
 	return "Pantallas encendidas", nil
@@ -116,6 +110,20 @@ func wakeUp() {
 		night.backs[i]()
 	}
 	night.backs, night.on = nil, false
+}
+
+func report(err error) {
+	if err != nil {
+		log.Println("dark:", err)
+	}
+}
+
+// morning leaves the computer as it was, were Milop closed in the dark.
+func morning() {
+	undim()
+	if lightsLeftOff() {
+		lightsOn(lights())
+	}
 }
 
 func capital(s string) string {

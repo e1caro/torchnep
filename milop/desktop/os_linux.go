@@ -153,7 +153,7 @@ func osControl(action string, args core.Doc) (string, error) {
 	case "dark":
 		return goDark([]darkness{screens{}}, untilTouched)
 	case "bright":
-		return goBright(wakeScreens)
+		return goBright(func() bool { wakeScreens(); return false })
 	case "lock":
 		return try("Bloqueado", "loginctl lock-session", "xdg-screensaver lock")
 	case "sleep":
@@ -239,3 +239,5 @@ func untilTouched(stop func() bool) {
 }
 
 func undim() {}
+
+func lights() []found { return nil } // for now, only on Windows

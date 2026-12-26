@@ -293,9 +293,14 @@ func osControl(action string, args core.Doc) (string, error) {
 	}
 	switch action {
 	case "dark":
-		return goDark(append([]darkness{screens{}}, lights()...), untilTouched)
+		return goDark(append([]darkness{screens{}}, asDarkness(lights())...), untilTouched)
 	case "bright":
-		return goBright(wakeScreens)
+		return goBright(func() bool {
+			wakeScreens()
+			all := lights()
+			lightsOn(all)
+			return len(all) > 0
+		})
 	case "lock":
 		if r, _, _ := user32.NewProc("LockWorkStation").Call(); r == 0 {
 			return "", errors.New("Windows no me ha dejado bloquearlo")

@@ -98,7 +98,7 @@ func main() {
 		fail("No puedo abrir la llave de tus datos", err)
 	}
 	nightDir = *dir
-	go undim()
+	go morning()
 	p := &program{dir: *dir, quit: make(chan struct{}), seen: !*headless}
 	host, _ := os.Hostname()
 	p.node, err = core.Open(core.Options{

@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestFinalButtons(t *testing.T) {
@@ -105,6 +106,7 @@ func TestStepActs(t *testing.T) {
 
 func TestTrip(t *testing.T) {
 	n := newTestNode(t, "Torre", "pc")
+	n.now = func() time.Time { return testNow } // the Thursday before
 	b := n.newTrip("reserva mesa en Casa Lola para 4 personas el sábado a las 9 de la noche")
 	if b.people != 4 || b.day != "2026-12-26" || b.hour != "21:00" || !b.books || b.buys {
 		t.Fatalf("%+v", b)
