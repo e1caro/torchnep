@@ -18,6 +18,8 @@ import (
 
 	"github.com/emersion/go-imap"
 	"github.com/emersion/go-imap/client"
+	"github.com/emersion/go-imap/commands"
+	"github.com/emersion/go-imap/responses"
 	"github.com/emersion/go-message"
 	_ "github.com/emersion/go-message/charset"
 	gomail "github.com/emersion/go-message/mail"
@@ -244,6 +246,7 @@ func (m *mailer) fetch(acc Doc) error {
 	if len(uids) == 0 {
 		return m.gone(acc.ID(), here)
 	}
+	massive := sorted(c)
 	// First only who, what and whether it was read; then the text of the new ones.
 	set := new(imap.SeqSet)
 	set.AddNum(uids...)
@@ -274,6 +277,12 @@ func (m *mailer) fetch(acc Doc) error {
 			f := Doc{"uid": h.Uid}
 			if seen {
 				f["read"] = true
+			}
+			if massive[h.Uid] && !have.Bool("list") {
+				have["list"], f["list"] = true, true
+				for k, v := range m.n.sift(have) {
+					f[k] = v
+				}
 			}
 			_, _ = m.n.S.Put("msgs", id, f)
 			continue
@@ -311,6 +320,9 @@ func (m *mailer) fetch(acc Doc) error {
 			if id == "" {
 				continue
 			}
+			if massive[x.Uid] {
+				d["list"] = true
+			}
 			for k, v := range m.n.sift(d) {
 				d[k] = v
 			}
@@ -339,6 +351,34 @@ func (m *mailer) fetch(acc Doc) error {
 		}
 	}
 	return m.gone(acc.ID(), here)
+}
+
+// sorted asks Gmail, which already tells advertising and the notices of social networks from the rest, for what it has
+// put there. Any other provider is not asked. What matters among it is shown all the same: that is for sift to say.
+func sorted(c *client.Client) map[uint32]bool {
+	out := map[uint32]bool{}
+	if yes, err := c.Support("X-GM-EXT-1"); err != nil || !yes {
+		return out
+	}
+	var found responses.Search
+	st, err := c.Execute(&commands.Uid{Cmd: gmailSearch("{category:promotions category:social} newer_than:60d")}, &found)
+	if err == nil {
+		err = st.Err()
+	}
+	if err != nil {
+		log.Println("mail: Gmail does not say what is advertising:", err)
+		return out
+	}
+	for _, id := range found.Ids {
+		out[id] = true
+	}
+	return out
+}
+
+type gmailSearch string
+
+func (s gmailSearch) Command() *imap.Command {
+	return &imap.Command{Name: "SEARCH", Arguments: []any{imap.RawString("X-GM-RAW"), string(s)}}
 }
 
 // gone drops mail that is no longer in the inbox: archived or deleted elsewhere.

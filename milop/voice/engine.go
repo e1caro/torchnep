@@ -78,6 +78,7 @@ type engine struct {
 	frames  chan []float32
 	mics    context.CancelFunc
 	micErr  chan error
+	micSaid string // the last trouble with it that was written down
 	micAt   time.Time
 	written chan written
 	next    *job
@@ -139,6 +140,7 @@ func Engine(in io.Reader, out io.Writer) {
 			}
 			e.order(o)
 		case x := <-e.frames:
+			e.micSaid = ""
 			e.hear(x)
 		case w := <-e.written:
 			e.writing = false
@@ -151,7 +153,10 @@ func Engine(in io.Reader, out io.Writer) {
 				e.read(w)
 			}
 		case err := <-e.micErr:
-			log.Println("voice: microphone:", err)
+			if err.Error() != e.micSaid { // it tries again every few seconds: a computer without one would fill the log
+				log.Println("voice: microphone:", err)
+				e.micSaid = err.Error()
+			}
 			e.mics = nil
 			e.micAt = time.Now().Add(4 * time.Second)
 			e.send(Event{Ev: "error", Text: "No puedo usar el micrófono: " + err.Error() + "."})
