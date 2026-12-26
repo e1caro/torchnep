@@ -51,6 +51,13 @@ const start = (name, n, ...more) => new Promise((res, rej) => {
   await go(A, 'habitos'); await A.fill('#q-habit', 'Estirar'); await A.press('#q-habit', 'Enter'); await has(A, '.habit', 'Estirar'); await A.locator('.habit', { hasText: 'Estirar' }).locator('.tick').last().click(); ok(await has(A, '.habit', '1 día'), 'a habit can be ticked');
   // Inbox
   await go(A, 'bandeja'); await A.locator('.post', { hasText: 'Nuria Vidal' }).click(); ok(await has(A, '.read .body', 'encimera'), 'a mail opens'); await A.click('[data-act=mail-task]'); ok(await has(A, '.toast', 'Tarea creada'), 'a mail becomes a task');
+  // What companies send by machine: only what matters is with the rest, and one can say otherwise.
+  const posts = async () => (await A.locator('.inbox .post').allTextContents()).join(' | ');
+  await go(A, 'bandeja'); let all = await posts(); ok(all.includes('Tu pedido llega') && !all.includes('Solo hoy'), 'the automatic mail that matters is in the inbox, and the rest is not');
+  await A.locator('.post', { hasText: 'Tu pedido llega' }).click(); ok(await has(A, '.read .sift', 'parece un pedido'), '...and it says why'); if (shots) await A.screenshot({ path: path.join(shots, 'correo-importante.png') });
+  await A.click('[data-act=inbox-filter][data-id=bulk]'); await A.locator('.post', { hasText: 'Solo hoy' }).click(); ok(await has(A, '.read .sift', 'lo he apartado'), 'the rest is kept apart'); if (shots) await A.screenshot({ path: path.join(shots, 'correo-automatico.png') });
+  await A.click('[data-act=mail-sender]'); ok(await has(A, '.read .sift', 'como pediste'), 'one can ask to be shown an address always'); await A.click('[data-act=inbox-filter][data-id=personas]'); ok(await has(A, '.inbox .post', 'Solo hoy') && await has(A, '.inbox .post', 'Irene'), '...and it comes to the inbox');
+  await A.locator('.post', { hasText: 'Solo hoy' }).click(); await A.click('[data-act=mail-sender]'); ok(await has(A, '.read .sift', 'lo he apartado') && !(await posts()).includes('Solo hoy'), '...and to take it away again');
   await go(A, 'bandeja'); await A.locator('.post', { hasText: 'Club de lectura' }).click(); await A.click('[data-act=chat-drop]'); if (shots) await A.screenshot({ path: path.join(shots, 'borrar-conversacion.png') }); await A.click('[data-act=chat-dropped]');
   ok(await has(A, '.toast', 'Borrada') && await A.locator('.post', { hasText: 'Club de lectura' }).waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false) && await has(A, '.post', 'Irene'), 'a conversation can be taken away, and only that one');
   await A.locator('.post', { hasText: 'Irene' }).click(); ok(await has(A, '.say', 'postre'), 'a conversation opens');

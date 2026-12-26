@@ -93,20 +93,22 @@ const openThread = () => threads().find(t => t.id === S.arg);
 
 function bandeja() {
   const all = threads(), sel = openThread(), apps = [...new Set(all.map(t => t.app))].filter(a => a !== 'mail');
-  const kinds = [['personas', 'Personas'], ['mail', 'Correo'], ...apps.map(a => [a, APPS[a] || cap(a)]), ['bulk', 'Boletines']];
+  const kinds = [['personas', 'Importantes'], ['mail', 'Correo'], ...apps.map(a => [a, APPS[a] || cap(a)]), ['bulk', 'Automáticos']];
   const shown = all.filter(t => inboxFilter === 'personas' ? !t.bulk : inboxFilter === 'bulk' ? t.bulk : t.app === inboxFilter && !t.bulk);
   const none = !list('accounts').length && inboxFilter !== 'bulk' && apps.length === 0;
   return h`${top('Bandeja', h`<button class="btn" data-act="mail-fetch">${i('repeat')}Mirar ahora</button>`, list('accounts').length > 0 && h`<button class="btn main" data-act="compose">${i('edit')}Escribir</button>`)}
   ${Object.entries(S.mail).map(([id, m]) => h`<p class="trouble" style="margin-bottom:12px">${((S.cols.accounts || {})[id] || {}).addr}: ${m}</p>`)}
   <div class="chips" style="margin-bottom:16px" role="group" aria-label="Qué ver">${kinds.map(([k, t]) => h`<button class="chip ${k === inboxFilter && 'on'}" data-act="inbox-filter" data-id="${k}">${t}</button>`)}</div>
-  <div class="inbox ${sel && 'open'}"><div class="card">${shown.length ? shown.slice(0, 120).map(t => postLine(t, sel && sel.id === t.id)) : none ? h`<p class="none">Añade tu correo en Ajustes. Los mensajes de WhatsApp y otras apps llegan desde el móvil con Milop instalado.</p><button class="btn main" data-act="go" data-id="ajustes" data-arg="correo">Añadir correo</button>` : h`<p class="none">Aquí no hay nada.</p>`}</div>
+  <div class="inbox ${sel && 'open'}"><div class="card">${shown.length ? shown.slice(0, 120).map(t => postLine(t, sel && sel.id === t.id)) : none ? h`<p class="none">Añade tu correo en Ajustes. Los mensajes de WhatsApp y otras apps llegan desde el móvil con Milop instalado.</p><button class="btn main" data-act="go" data-id="ajustes" data-arg="correo">Añadir correo</button>` : h`<p class="none">Aquí no hay nada.</p>`}${inboxFilter === 'bulk' && shown.length > 0 && h`<p class="sub" style="padding:10px 12px 4px">Correos automáticos de empresas que no parecen importantes. No avisan ni salen en los widgets.</p>`}</div>
   <div class="read card">${sel ? (sel.mail ? mailPane(sel.mail) : chatPane(sel)) : h`<p class="none">Elige un correo o una conversación.</p>`}</div></div>`;
 }
+const WHY = { seguridad: 'un aviso de seguridad', pago: 'un pago o una factura', entrega: 'un pedido', cita: 'una cita, una reserva o un viaje', tramite: 'un trámite', plazo: 'algo con plazo', devuelto: 'un correo tuyo que no ha llegado' };
 function mailPane(m) {
   return h`<div class="row"><button class="icon" data-act="thread" data-id="" aria-label="Volver">${i('back')}</button><span class="grow"></span>
     <button class="icon" data-act="mail-task" data-id="${m.id}" title="Crear una tarea" aria-label="Crear una tarea">${i('tareas')}</button><button class="icon" data-act="mail-mark" data-id="${m.id}" data-what="unread" title="Dejar sin leer" aria-label="Dejar sin leer">${i('mail')}</button><button class="icon" data-act="mail-mark" data-id="${m.id}" data-what="archive" title="Archivar" aria-label="Archivar">${i('box')}</button><button class="icon" data-act="mail-mark" data-id="${m.id}" data-what="trash" title="A la papelera" aria-label="A la papelera">${i('trash')}</button></div>
     <h2 style="margin-top:10px">${m.subject}</h2><p class="sub">${m.fromName ? h`<b>${m.fromName}</b> (${m.from})` : m.from}, ${sayDay(iso(new Date(m.ts)))} a las ${hm(new Date(m.ts))}</p>
     ${m.files && h`<p class="sub">Lleva adjunto: ${m.files.join(', ')}. Ábrelo desde tu programa de correo.</p>`}
+    <p class="sub sift">${m.bulk ? (m.auto ? 'Es automático y no parece importante, así que lo he apartado.' : 'Apartado, como pediste.') : m.auto ? `Es automático. ${WHY[m.why] ? `Te lo enseño porque parece ${WHY[m.why]}.` : 'Te lo enseño, como pediste.'}` : ''} <button class="btn bare" data-act="mail-sender" data-id="${m.id}" data-what="${m.bulk ? 'show' : 'hide'}">${m.bulk ? 'Mostrar siempre los de esta dirección' : 'No mostrar más los de esta dirección'}</button></p>
     <div class="body">${m.text || 'El correo no tiene texto.'}</div>
     <form class="form" data-form="mail-reply" data-id="${m.id}"><textarea id="reply-${m.id}" name="text" placeholder="Responder, o una idea para que la redacte Milop"></textarea><div class="row"><button class="btn main">${i('send')}Enviar respuesta</button><button type="button" class="btn" data-act="draft" data-id="${m.id}">${i('bulb')}Redactar con la IA</button></div></form>`;
 }
@@ -400,6 +402,7 @@ export const ACTS = {
     if (!t.mail && t.fresh) run(() => api('chat/read', { app: t.app, chat: t.chat }));
   },
   'mail-fetch': () => run(() => api('mail/fetch', {}), 'Mirando el correo'),
+  'mail-sender': b => run(() => api('mail/sender', { id: b.dataset.id, what: b.dataset.what }), b.dataset.what === 'show' ? 'Te enseñaré siempre los suyos' : 'Los suyos irán a Automáticos'),
   'mail-mark': async b => { const w = b.dataset.what; if (await run(() => api('mail/mark', { id: b.dataset.id, what: w }), { archive: 'Archivado', trash: 'En la papelera', unread: 'Sin leer' }[w])) S.go('bandeja', ''); },
   'mail-task': b => { const m = S.cols.msgs[b.dataset.id]; run(() => put('tasks', '', { text: m.subject, notes: `Del correo de ${m.fromName || m.from}`, date: today(), time: '', done: false, created: Date.now() }), 'Tarea creada para hoy'); },
   'mail-remove': b => run(() => api('mail/remove', { id: b.dataset.id }), 'Cuenta quitada'),

@@ -416,13 +416,18 @@ func (n *Node) sayMail(who string) string {
 		}
 		return "No tienes correos sin leer."
 	}
+	apart := ""
+	if len(bulk) == 1 {
+		apart = " He apartado uno automático."
+	} else if len(bulk) > 1 {
+		apart = fmt.Sprintf(" He apartado %d automáticos.", len(bulk))
+	}
+	if who == "" && len(people) == 0 {
+		return "No tienes correos importantes sin leer." + apart
+	}
 	var b strings.Builder
 	if who == "" {
-		fmt.Fprintf(&b, "Tienes %s", count(len(l), "correo sin leer", "correos sin leer"))
-		if len(bulk) > 0 {
-			fmt.Fprintf(&b, ", %s", count(len(bulk), "de ellos publicidad o boletín", "de ellos publicidad o boletines"))
-		}
-		b.WriteString(".\n")
+		fmt.Fprintf(&b, "Tienes %s.%s\n", count(len(people), "correo sin leer", "correos sin leer"), apart)
 	} else {
 		people = l
 	}

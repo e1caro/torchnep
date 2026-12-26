@@ -66,7 +66,8 @@ func (n *Node) Demo() {
 		Doc{"kind": "chat", "app": "telegram", "chat": "Club de lectura", "from": "Nuria", "text": "El martes hablamos del capítulo 4", "ts": at(1500), "read": true},
 		Doc{"kind": "mail", "from": "nuria@example.org", "fromName": "Nuria Vidal", "subject": "Presupuesto de la cocina", "text": "Hola, Marina:\n\nTe adjunto el presupuesto con los cambios que hablamos. La encimera sube un poco, pero el plazo se queda en tres semanas.\n\n¿Me confirmas antes del viernes?\n\nUn saludo,\nNuria", "files": []any{"presupuesto.pdf"}, "ts": at(48), "read": false},
 		Doc{"kind": "mail", "from": "biblioteca@example.org", "fromName": "Biblioteca municipal", "subject": "Tu préstamo vence el lunes", "text": "Tienes hasta el lunes para devolver «El faro del fin del mundo».", "ts": at(400), "read": true},
-		Doc{"kind": "mail", "from": "ofertas@example.com", "fromName": "Tienda", "subject": "Solo hoy", "text": "Descuentos", "bulk": true, "ts": at(300), "read": false},
+		Doc{"kind": "mail", "from": "no-reply@example.net", "fromName": "Paquetería", "subject": "Tu pedido llega mañana", "text": "Lo dejamos en tu puerta entre las 10 y las 14.", "auto": true, "why": "entrega", "ts": at(420), "read": true},
+		Doc{"kind": "mail", "from": "ofertas@example.com", "fromName": "Tienda", "subject": "Solo hoy", "text": "Descuentos", "list": true, "auto": true, "bulk": true, "ts": at(300), "read": false},
 	)
 	add("chat", Doc{"role": "user", "text": "¿Qué tengo mañana?", "ts": at(6)}, Doc{"role": "milop", "text": "Mañana tienes la revisión del coche a las 8:15 y clase de inglés a las 19:00.", "ts": at(5)},
 		Doc{"role": "user", "text": "Dile a Irene que sí, que llego a las nueve", "ts": at(3)})

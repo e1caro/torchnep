@@ -446,6 +446,7 @@ func (n *Node) housekeeping() {
 
 func (n *Node) tidy() {
 	n.mendChats()
+	n.siftAll("")
 	day := float64(24 * 3600 * 1000)
 	now := float64(n.now().UnixMilli())
 	n.S.Forget("msgs", func(d Doc) bool { return now-d.Num("ts") > 45*day })

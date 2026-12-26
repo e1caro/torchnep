@@ -306,6 +306,10 @@ func (n *Node) api(mux *http.ServeMux) {
 	post("mail/add", func(ctx context.Context, in Doc) (any, error) { return n.mail.AddAccount(ctx, in) })
 	post("mail/remove", func(_ context.Context, in Doc) (any, error) { return ok, n.mail.RemoveAccount(in.Str("id")) })
 	post("mail/fetch", func(_ context.Context, _ Doc) (any, error) { n.mail.Now(); return ok, nil })
+	post("mail/sender", func(_ context.Context, in Doc) (any, error) {
+		d := n.S.Get("msgs", in.Str("id"))
+		return ok, n.Sender(d.Str("from"), in.Str("what"))
+	})
 	post("mail/mark", func(_ context.Context, in Doc) (any, error) { return ok, n.mail.Mark(in.Str("id"), in.Str("what")) })
 	post("mail/send", func(ctx context.Context, in Doc) (any, error) {
 		if in.Str("acct") == "" {

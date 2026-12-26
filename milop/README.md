@@ -71,6 +71,8 @@ también lejos. Sin él se ponen al día al volver al wifi.
   lo pregunta) y se para antes del último botón: te enseña qué, dónde, cuánto y lo que ha puesto en el formulario, y no lo
   pulsa hasta que dices que sí.
 - **Correo y mensajes** de WhatsApp, Telegram, SMS y otros en una lista. Los lee, los resume y contesta.
+  De los correos automáticos de empresas solo enseña los que importan (pagos, pedidos, citas, seguridad, trámites, plazos).
+  Los demás quedan en «Automáticos», sin avisar. Si se equivoca con alguna dirección, se le dice en el propio correo.
 - **Lee fotos y documentos**: un tique, un contrato en PDF, una carta. Se los das en la caja donde escribes, arrastrándolos,
   o desde otra app del móvil con «Compartir».
 - **Busca en internet** y lee las páginas por ti, con sus fuentes. Encuentra sitios, su horario, su teléfono y cómo llegar.

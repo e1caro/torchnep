@@ -311,6 +311,9 @@ func (m *mailer) fetch(acc Doc) error {
 			if id == "" {
 				continue
 			}
+			for k, v := range m.n.sift(d) {
+				d[k] = v
+			}
 			if _, err := m.n.S.Put("msgs", id, d); err != nil {
 				return err
 			}
@@ -384,7 +387,13 @@ func readMail(r io.Reader) Doc {
 		d["msgid"] = id
 	}
 	prec := strings.ToLower(h.Get("Precedence"))
-	d["bulk"] = h.Get("List-Unsubscribe") != "" || h.Get("List-Id") != "" || prec == "bulk" || prec == "list"
+	made := strings.ToLower(h.Get("Auto-Submitted"))
+	if h.Get("List-Unsubscribe") != "" || h.Get("List-Id") != "" || h.Get("Feedback-ID") != "" || prec == "bulk" || prec == "list" || prec == "junk" || strings.HasPrefix(made, "auto-generated") {
+		d["list"] = true
+	}
+	if h.Get("In-Reply-To") != "" || h.Get("References") != "" {
+		d["reply"] = true
+	}
 	var text, rich string
 	files := []string{}
 	for {
@@ -396,7 +405,9 @@ func readMail(r io.Reader) Doc {
 		case *gomail.InlineHeader:
 			kind, _, _ := ph.ContentType()
 			raw, _ := io.ReadAll(io.LimitReader(p.Body, 1<<20))
-			if kind == "text/html" && rich == "" {
+			if kind == "text/calendar" {
+				d["invite"] = true
+			} else if kind == "text/html" && rich == "" {
 				rich = string(raw)
 			} else if strings.HasPrefix(kind, "text/") && text == "" {
 				text = string(raw)
@@ -626,6 +637,9 @@ func (m *mailer) send(ctx context.Context, p Doc) error {
 	}
 	if err := m.deliver(ctx, acc, to.Address, b.Bytes()); err != nil {
 		return err
+	}
+	if addr := strings.ToLower(to.Address); m.n.Setting(senders)[addr] == nil {
+		_ = m.n.Sender(addr, "show") // one wants the answer
 	}
 	if id := p.Str("answers"); id != "" {
 		_ = m.Mark(id, "read")
