@@ -31,13 +31,30 @@ type lamp struct {
 	page, usage uint16
 	out, feat   int // the sizes of its reports: with them it is told from its other faces
 	set         func(p port, on bool, had int) (was int, err error)
+	asks        bool // it is left alone until its owner says yes
 }
 
 var lamps = []lamp{
-	{"placa", "de la placa", 0x0b05, 0x19af, 0xff72, 0xa1, 65, 0, asusBoard},
-	{"raton", "del ratón", 0x258a, 0x1007, 0xff00, 1, 0, 59, smallMouse},
-	{"teclado", "del teclado", 0x04b4, 0x1007, 0xff1c, 0x92, 64, 0, smallKeyboard},
-	{"portatil", "del teclado", 0x1462, 0x1603, 0x00ff, 1, 64, 64, msiKeyboard},
+	{"placa", "de la placa", 0x0b05, 0x19af, 0xff72, 0xa1, 65, 0, asusBoard, false},
+	{"raton", "del ratón", 0x258a, 0x1007, 0xff00, 1, 0, 59, smallMouse, false},
+	{"teclado", "del teclado", 0x04b4, 0x1007, 0xff1c, 0x92, 64, 0, smallKeyboard, false},
+	// Nobody has tried it with Milop, and there is a report of a keyboard of the same family broken by a bad packet.
+	{"portatil", "del teclado", 0x1462, 0x1603, 0x00ff, 1, 64, 64, msiKeyboard, true},
+}
+
+// allowed are the lamps that Milop may touch in this computer. The yes is an empty file in its folder, "luz-portatil",
+// and it is only for this computer.
+func allowed() []lamp {
+	var l []lamp
+	for _, x := range lamps {
+		if x.asks {
+			if _, err := os.Stat(filepath.Join(nightDir, "luz-"+x.name)); err != nil {
+				continue
+			}
+		}
+		l = append(l, x)
+	}
+	return l
 }
 
 func pad(size int, b ...byte) []byte { return append(b, make([]byte, size-len(b))...) }

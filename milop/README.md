@@ -80,8 +80,8 @@ también lejos. Sin él se ponen al día al volver al wifi.
 - **Pantallas y luces**: un botón, en Inicio y en Dispositivos, apaga las pantallas y las luces de todos los ordenadores
   sin parar lo que estén haciendo, y vuelve a encenderlas. También diciéndolo: «apaga las pantallas». Se encienden solas al
   tocar el ratón o el teclado. En los portátiles que se suspenden al apagar la pantalla, Milop la cubre de negro y baja el
-  brillo al mínimo. Luces que sabe manejar: placas ASUS (AURA, 0B05:19AF), teclado de portátiles MSI (MysticLight MS-1603),
-  y el ratón 258A:1007 y el teclado 04B4:1007.
+  brillo al mínimo. Luces que sabe manejar: placas ASUS (AURA, 0B05:19AF), el ratón 258A:1007 y el teclado 04B4:1007.
+  La luz del teclado de los portátiles MSI (MysticLight MS-1603) no la toca: está sin probar y viene desactivada.
 - **Tus dispositivos**: cómo va cada uno, apagarlos, bloquearlos, pasar texto y enlaces, hacer sonar el móvil perdido.
 - **Tres widgets** y seis aspectos distintos para todo.
 

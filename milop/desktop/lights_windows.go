@@ -23,7 +23,7 @@ func lights() []found {
 		return nil
 	}
 	var out []found
-	for _, l := range lamps {
+	for _, l := range allowed() {
 		id := fmt.Sprintf("vid_%04x&pid_%04x", l.vid, l.pid)
 		for _, path := range paths {
 			if strings.Contains(strings.ToLower(path), id) && l.isFace(path) {

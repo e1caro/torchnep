@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -185,6 +186,27 @@ func TestLightsOnFromNothing(t *testing.T) {
 	}
 	if said, _ := goBright(func() bool { return false }); said != "Pantallas encendidas" {
 		t.Error(said)
+	}
+}
+
+// The keyboard of the laptop is not touched until its owner says yes.
+func TestLightsThatAsk(t *testing.T) {
+	nightDir = t.TempDir()
+	names := func() string {
+		s := ""
+		for _, l := range allowed() {
+			s += l.name + " "
+		}
+		return s
+	}
+	if got := names(); got != "placa raton teclado " {
+		t.Error(got)
+	}
+	if err := os.WriteFile(filepath.Join(nightDir, "luz-portatil"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := names(); got != "placa raton teclado portatil " {
+		t.Error(got)
 	}
 }
 
