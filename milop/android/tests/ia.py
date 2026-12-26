@@ -25,15 +25,8 @@ def ask(text, secs):
     return said or '', time.time() - began
 
 
-def main():
-    ready()
-    print(adb('install', '-r', apk, wait=300), sh('grep MemTotal /proc/meminfo; nproc; df -h /data | tail -1'), flush=True)
-    keyboard(double)
-    sh('pm grant app.milop android.permission.POST_NOTIFICATIONS')
-    settle()
-    sh('am start -W -n app.milop/.Main')
-    if not ok(logged('page ready', 90), 'it opens'):
-        return
+def offered():
+    """Goes to Devices, and takes the model that is offered there."""
     size = [int(x) for x in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
     tap('Más', 20, exact=True)
     tap('Dispositivos', 10, exact=True)
@@ -43,7 +36,28 @@ def main():
         sh(f'input swipe {size[0] // 2} {size[1] * 2 // 3} {size[0] // 2} {size[1] // 3} 400')
         time.sleep(1)
     shot('40-ia-elegir')
-    if not ok(tap('Descargar 1,9 GB', 5), 'it offers the model that suits the phone'):
+    return tap('Descargar 1,9 GB', 5)
+
+
+def main():
+    ready()
+    print(adb('install', '-r', apk, wait=300), sh('grep MemTotal /proc/meminfo; nproc; df -h /data | tail -1'), flush=True)
+    keyboard(double)
+    sh('pm grant app.milop android.permission.POST_NOTIFICATIONS')
+    settle()
+    for again in range(3):
+        sh('am start -W -n app.milop/.Main')
+        if not ok(logged('page ready', 90), 'it opens'):
+            return
+        there = offered()
+        # In a phone just turned on, the services of Google start again when the first page of an app uses them, and
+        # Android closes that app with them. Whoever holds the phone opens it again. Closed by anything else, it fails.
+        if there or again == 2 or not any('dying proc com.google.android.gms' in l for l in killed()):
+            break
+        print('       Android closed it with the services of Google, and it is opened again:', killed()[-1:], flush=True)
+        fresh_log()
+        settle()
+    if not ok(there, 'it offers the model that suits the phone'):
         return
     if until(lambda: find('Bajarla con datos'), 8):  # this emulator says that its network is paid by the byte
         shot('41-ia-datos')
