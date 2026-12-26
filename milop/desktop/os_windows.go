@@ -297,6 +297,7 @@ func osControl(action string, args core.Doc) (string, error) {
 	case "bright":
 		return goBright(func() bool {
 			wakeScreens()
+			backlight.light()
 			all := lights()
 			lightsOn(all)
 			return len(all) > 0

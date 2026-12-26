@@ -174,7 +174,79 @@ func TestLightsOffAndOn(t *testing.T) {
 	}
 }
 
-// What somebody else turned off comes back too, with all its light.
+// The ones that were off before stay off when somebody touches the computer: it was not Milop.
+func TestLightsThatWereOff(t *testing.T) {
+	d, all := fakes(t)
+	d["teclado"].mem[1], d["raton"].mem[21] = 0, 0
+	lightsLeftOff(func() []found { t.Error("it looks for lights when it starts"); return all })
+	if said, err := goDark(asDarkness(all), nil); err != nil || said != "Luces apagadas" {
+		t.Errorf("%q %v", said, err)
+	}
+	if raw, _ := os.ReadFile(litFile()); string(raw) != `{"placa":0,"portatil":0}` {
+		t.Errorf("kept: %s", raw)
+	}
+	night.Lock()
+	wakeUp()
+	night.Unlock()
+	if d["teclado"].mem[1] != 0 || d["raton"].mem[21] != 0 {
+		t.Error("it has turned on a light that it had not turned off")
+	}
+}
+
+func TestPanel(t *testing.T) {
+	nightDir = t.TempDir()
+	at := 60
+	p := panel{func() (int, error) { return at, nil }, func(n int) error {
+		if raw, _ := os.ReadFile(levelFile()); n == 0 && len(raw) == 0 {
+			t.Error("it is lowered before the level is kept")
+		}
+		at = n
+		return nil
+	}}
+	p.undim()
+	if at != 60 {
+		t.Error("it moves when it starts")
+	}
+	p.dim()
+	p.dim() // twice, it still knows
+	if at != 0 {
+		t.Error(at)
+	}
+	if p.undim(); at != 60 {
+		t.Errorf("it comes back at %d", at)
+	}
+	at = 0 // somebody else lowered it: it never comes back at 0
+	p.dim()
+	if p.undim(); at != 100 {
+		t.Errorf("from 0 it comes back at %d", at)
+	}
+	at = 0
+	if p.light(); at != 100 {
+		t.Errorf("asked for, it is at %d", at)
+	}
+	at = 30
+	if p.light(); at != 30 {
+		t.Error("it moves a panel that was fine")
+	}
+}
+
+type lockedScreen struct{}
+
+func (lockedScreen) off() (func(), string, error) { return func() {}, "", partly("está bloqueada") }
+
+// With the lock screen in front it says what it could not do, and what it could is not undone.
+func TestLocked(t *testing.T) {
+	_, all := fakes(t)
+	if said, err := goDark([]darkness{lockedScreen{}}, nil); err != nil || said != "Está bloqueada" || !isDark() {
+		t.Errorf("%q %v", said, err)
+	}
+	if said, err := goDark(append(asDarkness(all), lockedScreen{}), nil); err != nil || said != "Luces apagadas. Está bloqueada" {
+		t.Errorf("%q %v", said, err)
+	}
+	_, _ = goBright(func() bool { return true })
+}
+
+// What somebody else turned off comes back too when it is asked for, with all its light.
 func TestLightsOnFromNothing(t *testing.T) {
 	d, all := fakes(t)
 	d["teclado"].mem[1], d["raton"].mem[21] = 0, 0
@@ -226,12 +298,15 @@ func TestLightsAreCareful(t *testing.T) {
 	// Closed in the dark: when it starts again it knows how they were.
 	lit.was = nil
 	d["placa"].broken = false
-	if !lightsLeftOff() {
-		t.Fatal("it does not know that they were left off")
+	for _, f := range d {
+		f.sent = nil
 	}
-	lightsOn(all)
+	lightsLeftOff(func() []found { return all })
 	if d["teclado"].mem[1] != 7 {
 		t.Errorf("the keyboard comes back at %d", d["teclado"].mem[1])
+	}
+	if len(d["placa"].sent) > 0 || len(d["portatil"].sent) != 1 {
+		t.Error("it turns on what it had not turned off")
 	}
 	_, _ = goBright(func() bool { return true })
 	// Nothing obeys: it says so, and it is not dark.

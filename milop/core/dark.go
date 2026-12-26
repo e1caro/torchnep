@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,6 +27,7 @@ func (n *Node) screens(ctx context.Context, action string) (string, error) {
 	if len(on) == 0 {
 		return "", errors.New("no hay ningún ordenador emparejado")
 	}
+	slices.SortFunc(on, func(a, b Doc) int { return strings.Compare(a.Str("name"), b.Str("name")) })
 	said, fault := make([]string, len(on)), make([]error, len(on))
 	var wg sync.WaitGroup
 	for i, d := range on {

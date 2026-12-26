@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 )
@@ -23,15 +25,17 @@ type port interface {
 	close()
 }
 
+const alreadyOff = -1
+
 // lamp is a device with lights, and how it is told to turn them off or on.
 type lamp struct {
 	name        string // for the file and for the log
 	of          string // what it is, to say it
 	vid, pid    uint16
 	page, usage uint16
-	out, feat   int // the sizes of its reports: with them it is told from its other faces
-	set         func(p port, on bool, had int) (was int, err error)
-	asks        bool // it is left alone until its owner says yes
+	out, feat   int                                                 // the sizes of its reports: with them it is told from its other faces
+	set         func(p port, on bool, had int) (was int, err error) // was is alreadyOff, or how much light it had if it can be known
+	asks        bool                                                // it is left alone until its owner says yes
 }
 
 var lamps = []lamp{
@@ -69,7 +73,7 @@ func asusBoard(p port, on bool, _ int) (int, error) {
 	}
 	for channel := range byte(4) {
 		if err := p.write(pad(65, 0xec, 0x35, channel, 0, 0, mode)); err != nil {
-			return 0, err
+			return int(channel), err // more than 0 when some are done
 		}
 	}
 	return 0, nil
@@ -91,7 +95,7 @@ func smallMouse(p port, on bool, _ int) (int, error) {
 		want = shining
 	}
 	if b[at] == want {
-		return 0, nil
+		return alreadyOff, nil
 	}
 	b[at] = want
 	return 0, p.setFeature(b)
@@ -137,7 +141,13 @@ func smallKeyboard(p port, on bool, had int) (int, error) {
 	if _, end := ask(2, 0, 0); err == nil {
 		err = end
 	}
-	return max(was, 0), err
+	switch was {
+	case 0:
+		return alreadyOff, err
+	case -1: // it does not say
+		return 0, err
+	}
+	return was, err
 }
 
 // msiKeyboard: the lights of the keyboard of an MSI laptop. All its keys are chosen, and they get the effect 0, which
@@ -178,17 +188,19 @@ func keepLit() {
 	_ = os.WriteFile(litFile(), raw, 0o600)
 }
 
-// lightsLeftOff says that Milop was closed in the dark, and takes up what it knew.
-func lightsLeftOff() bool {
+// lightsLeftOff turns on again the ones that Milop had off when it was closed, and no other.
+func lightsLeftOff(all func() []found) {
 	raw, err := os.ReadFile(litFile())
 	if err != nil {
-		return false
+		return
 	}
+	was := map[string]int{}
+	_ = json.Unmarshal(raw, &was)
 	lit.Lock()
-	defer lit.Unlock()
-	lit.was = map[string]int{}
-	_ = json.Unmarshal(raw, &lit.was)
-	return true
+	lit.was = was
+	lit.Unlock()
+	mine := maps.Clone(was)
+	lightsOn(slices.DeleteFunc(slices.Clone(all()), func(f found) bool { _, ok := mine[f.name]; return !ok }))
 }
 
 // found is a lamp that this computer has.
@@ -197,36 +209,44 @@ type found struct {
 	open func() (port, error)
 }
 
-func (f found) turn(on bool) error {
+// turn says whether it is Milop who has it off.
+func (f found) turn(on bool) (mine bool, err error) {
 	p, err := f.open()
 	if err != nil {
-		return fmt.Errorf("%s: %w", f.name, err)
+		return false, fmt.Errorf("%s: %w", f.name, err)
 	}
 	defer p.close()
 	lit.Lock()
-	had := lit.was[f.name]
+	had, mine := lit.was[f.name]
 	lit.Unlock()
 	was, err := f.set(p, on, had)
-	if err != nil {
-		return fmt.Errorf("%s: %w", f.name, err)
-	}
 	lit.Lock()
 	defer lit.Unlock()
-	if on {
+	if err != nil {
+		err = fmt.Errorf("%s: %w", f.name, err)
+	}
+	switch {
+	case on && err == nil:
 		delete(lit.was, f.name)
-	} else {
+		mine = false
+	case !on && (err == nil && was != alreadyOff || was > 0):
 		if lit.was == nil {
 			lit.was = map[string]int{}
 		}
-		lit.was[f.name] = max(was, had) // already off: what was known is still what it had
+		lit.was[f.name] = max(was, had)
+		mine = true
 	}
 	keepLit()
-	return nil
+	return mine, err
 }
 
 func (f found) off() (func(), string, error) {
-	back := func() { report(f.turn(true)) }
-	if err := f.turn(false); err != nil {
+	mine, err := f.turn(false)
+	var back func() // the ones that were already off stay off
+	if mine {
+		back = func() { _, err := f.turn(true); report(err) }
+	}
+	if err != nil {
 		report(err)
 		return back, "", errors.New("las luces " + f.of + " no responden")
 	}
@@ -238,7 +258,7 @@ func lightsOn(all []found) {
 	var wg sync.WaitGroup
 	for _, f := range all {
 		wg.Add(1)
-		go func() { defer wg.Done(); report(f.turn(true)) }()
+		go func() { defer wg.Done(); _, err := f.turn(true); report(err) }()
 	}
 	wg.Wait()
 }

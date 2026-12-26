@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -54,12 +53,12 @@ func (screens) off() (func(), string, error) {
 		}
 		if cover {
 			c.post(msgCover)
-			dim()
+			backlight.dim()
 		} else {
 			c.post(msgOff)
 		}
 	})
-	return func() {
+	back := func() {
 		mu.Lock()
 		defer mu.Unlock()
 		over = true
@@ -70,7 +69,11 @@ func (screens) off() (func(), string, error) {
 		} else {
 			wakeScreens()
 		}
-	}, "pantallas", nil
+	}
+	if cover && locked() {
+		return back, "", partly("la pantalla está bloqueada y ahí no puedo taparla: solo le bajo el brillo al mínimo")
+	}
+	return back, "pantallas", nil
 }
 
 // wakeScreens turns the screens on as a hand on the mouse does.
@@ -203,44 +206,38 @@ var displayState = windows.GUID{Data1: 0x6fe69556, Data2: 0x704a, Data3: 0x47a0,
 
 // ---- the light of the panel of a laptop ----
 
-// The level it had is kept in a file: were Milop closed in the dark, it gives it back when it starts again.
-func levelFile() string { return filepath.Join(nightDir, "brillo") }
-
-func panel(script string) (string, error) {
-	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command",
-		"$ErrorActionPreference='Stop'; $now=[int](Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness | Select-Object -First 1).CurrentBrightness; "+
-			"function Set-Level($n) { Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout=[uint32]0;Brightness=[byte]$n} | Out-Null }; "+script)
+func onPanel(script string) (string, error) {
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; "+script)
 	quiet(c)
 	raw, err := c.Output()
 	return strings.TrimSpace(string(raw)), err
 }
 
-func dim() {
-	had, err := panel("$now")
-	if err != nil {
-		return // a screen of its own, with no panel that Windows can dim
-	}
-	if n, err := strconv.Atoi(had); err != nil || n == 0 {
-		return
-	}
-	if err := os.WriteFile(levelFile(), []byte(had), 0o600); err != nil {
-		return
-	}
-	if _, err := panel("Set-Level 0"); err != nil {
-		log.Println("dark: the panel:", err)
-	}
+var backlight = panel{
+	level: func() (int, error) {
+		s, err := onPanel("[int](Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness | Select-Object -First 1).CurrentBrightness")
+		if err != nil {
+			return 0, err
+		}
+		return strconv.Atoi(s)
+	},
+	set: func(n int) error {
+		_, err := onPanel("Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout=[uint32]0;Brightness=[byte]" + strconv.Itoa(n) + "} | Out-Null")
+		return err
+	},
 }
 
-func undim() {
-	raw, err := os.ReadFile(levelFile())
-	if err != nil {
-		return
+func undim() { backlight.undim() }
+
+// locked says that Windows shows its lock screen, which no window can cover.
+func locked() bool {
+	var info *[32]byte // WTSINFOEXW: the level, and from the 8th byte the session, its state and its flags
+	var size uint32
+	wts := windows.NewLazySystemDLL("wtsapi32.dll")
+	const current, sessionInfoEx = 0xffffffff, 25
+	if r, _, _ := wts.NewProc("WTSQuerySessionInformationW").Call(0, current, sessionInfoEx, uintptr(unsafe.Pointer(&info)), uintptr(unsafe.Pointer(&size))); r == 0 || info == nil {
+		return false
 	}
-	if n, err := strconv.Atoi(strings.TrimSpace(string(raw))); err == nil && n > 0 && n <= 100 {
-		if _, err := panel("Set-Level " + strconv.Itoa(n)); err != nil {
-			log.Println("dark: the panel:", err)
-			return
-		}
-	}
-	_ = os.Remove(levelFile())
+	defer func() { _, _, _ = wts.NewProc("WTSFreeMemory").Call(uintptr(unsafe.Pointer(info))) }()
+	return size >= 20 && info[0] == 1 && *(*int32)(unsafe.Pointer(&info[16])) == 0
 }
