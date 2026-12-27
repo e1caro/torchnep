@@ -82,6 +82,8 @@ export class Phys {
     const k = { body, id: body.GetID(), alive: true }; this.kin.push(k); return k;
   }
   moveKinematic(k, pos, quat, dt = 1 / 60) { if (!k?.alive) return; this.rv3.Set(pos.x, pos.y, pos.z); this.quat.Set(quat.x, quat.y, quat.z, quat.w); this.bi.MoveKinematic(k.id, this.rv3, this.quat, Math.max(dt, 1 / 120)); }
+  /** Put a moved box somewhere at once (doors that are open or shut, nothing in between to push). */
+  setKinematic(k, pos, quat) { if (!k?.alive) return; const J = Jolt; this.rv3.Set(pos.x, pos.y, pos.z); this.quat.Set(quat.x, quat.y, quat.z, quat.w); this.bi.SetPositionAndRotation(k.id, this.rv3, this.quat, J.EActivation_Activate); this.v3.Set(0, 0, 0); this.bi.SetLinearAndAngularVelocity(k.id, this.v3, this.v3); }
   removeKinematic(k) { if (!k?.alive) return; k.alive = false; this.bi.RemoveBody(k.id); this.bi.DestroyBody(k.id); }
 
   // The player's body: a capsule that slides along walls, climbs steps and stands on moving things.

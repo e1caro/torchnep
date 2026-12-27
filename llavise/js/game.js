@@ -67,14 +67,14 @@ export class Game {
       this.resuming = true; await ch.setup?.(g); for (let i = 0; i <= ix; i++) await ch.beats[i].setup?.(g); this.resuming = false;
       const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null);
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
-      this.state.chapter = ch.id; ui.loading?.(false); ui.hud(true); this.hudCounts();
+      this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
       eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
       if (ix === 0 && !eng.fast) ui.title(`${meta.n ?? CHAPTERS.indexOf(meta) + 1}. ${ch.title}`, ch.sub ?? '');
       for (; ix < ch.beats.length; ix++) {
         const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
         if (ix !== first) await b.setup?.(g);
-        try { await b.run(g); } catch (e) { if (e === CANCEL) throw e; console.error(`beat ${ch.id}/${b.id} broke`, e); this.note('ERROR ' + (e?.message ?? e)); ui.toast('This scene stumbled; moving on.'); this.endCine(); }
+        try { await b.run(g); } catch (e) { if (e === CANCEL) throw e; console.error(`beat ${ch.id}/${b.id} broke`, e); this.note('ERROR ' + (e?.message ?? e)); ui.toast('Esta escena ha tropezado; seguimos.'); this.endCine(); }
         if (tok !== this.token) return; this.hint = null;
       }
       if (!this.state.done.includes(ch.id)) this.state.done.push(ch.id);
@@ -82,7 +82,7 @@ export class Game {
       const next = ch.next === null ? null : (ch.next ?? CHAPTERS[CHAPTERS.indexOf(meta) + 1]?.id);
       if (next) { this.state.chapter = next; this.state.beat = null; this.save(); return this.play(next); }
       this.state.chapter = CHAPTERS[0].id; this.state.beat = null; this.state.finished = true; this.save(); ev.emit('finished');
-    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('Could not load this chapter.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
+    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('No se ha podido cargar este capítulo.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
   }
 
   async build(dist, ch) {
@@ -96,11 +96,11 @@ export class Game {
   }
 
   restart() { if (!this.state.chapter) return; this.play(this.state.chapter, this.state.beat); }
-  quit() { this.token++; this.hint = null; this.eng.ui.hud(false); ev.emit('title'); }
+  quit() { this.token++; this.hint = null; this.chapter = null; this.eng.ui.inGame = false; this.eng.ui.hud(false); ev.emit('title'); }
   async caught(d) {
     if (this.failing || !this.chapter || this.eng.bot || this.immune) return; this.failing = true; const eng = this.eng, tok = ++this.token;
     this.state.caught++; eng.player.control = false; eng.audio?.sfx('caught'); eng.gfx.hurt?.(1);
-    const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'The dark under the city has no floor.' : d?.by === 'sierpe' ? 'The Cuélebre keeps what it catches.' : 'Seen, and so judged.');
+    const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'La oscuridad de debajo de la ciudad no tiene suelo.' : d?.by === 'sierpe' ? 'El Cuélebre se queda con lo que atrapa.' : 'Visto, y por tanto juzgado.');
     await eng.gfx.fadeOut(0.6); await eng.ui.caught(text); if (tok !== this.token) return; this.restart();
   }
   endCine() { const eng = this.eng; this.inCine = 0; this.inShot = false; eng.cam.release(); eng.gfx.setBars(false); eng.player.control = true; eng.player.frozen = false; eng.ui.hud(true); }
@@ -124,7 +124,7 @@ export class Game {
       async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
       /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
       async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand' } = {}) {
-        let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Look', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
+        let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Mirar', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
         it.enabled = true; let used = false; const old = it.use; it.use = () => { used = true; };
         if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: it.pos, it };
         try { await G.poll(() => used, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
@@ -262,7 +262,7 @@ export class Game {
     // things to use
     let best = null, bd = 1e9;
     if (free) for (const it of w.interactables) { if (!it.enabled) continue; const d = Math.hypot(it.pos.x - pl.pos.x, it.pos.z - pl.pos.z); if (d < it.r && Math.abs(it.pos.y - pl.pos.y) < 2.6 && d < bd) { bd = d; best = it; } }
-    if (free) for (const id in w.doors) { const d = w.doors[id]; if (d.opts.script || d.target) continue; const dd = Math.hypot(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z); if (dd < 1.9 && Math.abs(d.lock.y - 1.1 - pl.pos.y) < 2 && dd < bd) { bd = dd; best = { door: d, id, label: d.locked ? (d.opts.label ?? 'Pick the lock') : 'Open', pos: d.lock }; } }
+    if (free) for (const id in w.doors) { const d = w.doors[id]; if (d.opts.script || d.target) continue; const dd = Math.hypot(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z); if (dd < 1.9 && Math.abs(d.lock.y - 1.1 - pl.pos.y) < 2 && dd < bd) { bd = dd; best = { door: d, id, label: d.locked ? (d.opts.label ?? 'Forzar la cerradura') : 'Abrir', pos: d.lock }; } }
     this.near = best; ui.prompt(best ? best.label : null);
     if (best && inp.take('use')) this.useThing(best);
     // pickups
@@ -284,7 +284,7 @@ export class Game {
     const eng = this.eng, g = this.g, pl = eng.player;
     if (t.door) {
       const d = t.door; pl.faceTo = Math.atan2(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z);
-      try { if (d.locked) { if (d.opts.needs && !g.has(d.opts.needs)) { eng.ui.toast(d.opts.needsText ?? 'It will not open that way.'); eng.audio?.sfx('lock_slip'); return; } pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title }); pl.setPose(null); if (!ok) return; d.locked = false; this.state.flags['open_' + eng.world.id + '_' + t.id] = true; if (d.opts.duende) this.give('duende', d.opts.duende, false, `+${d.opts.duende} duende`); }
+      try { if (d.locked) { if (d.opts.needs && !g.has(d.opts.needs)) { eng.ui.toast(d.opts.needsText ?? 'Así no se abre.'); eng.audio?.sfx('lock_slip'); return; } pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title }); pl.setPose(null); if (!ok) return; d.locked = false; this.state.flags['open_' + eng.world.id + '_' + t.id] = true; if (d.opts.duende) this.give('duende', d.opts.duende, false, `+${d.opts.duende} duende`); }
         g.door(t.id).open(false); d.opts.onOpen?.(g); } catch (e) { if (e !== CANCEL) console.error(e); } finally { pl.faceTo = null; if (pl.pose === 'kneel') pl.setPose(null); }
     } else { eng.audio?.sfx('ui_ok'); const r = t.use?.(); if (r?.then) { pl.control = false; try { await r; } catch (e) { if (e !== CANCEL) console.error(e); } if (!this.inCine) pl.control = true; } }
   }
@@ -292,8 +292,8 @@ export class Game {
     const s = this.state, eng = this.eng;
     if (p.kind === 'orange') { if (s.inv.orange >= 5 + 3 * (s.up.bolsa ?? 0)) return; this.give('orange', 1, true); eng.audio?.sfx('pickup', { vol: 0.6 }); }
     else if (p.kind === 'duende') { this.give('duende', p.opts.n ?? 1, true); eng.audio?.sfx('duende'); }
-    else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Lost azulejo ${s.tiles.length} of ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
-    else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'A key'); }
+    else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Azulejo perdido ${s.tiles.length} de ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
+    else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'Una llave'); }
     else this.give(p.kind, 1, false, p.opts.name);
     p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') { p.keep = true; s.taken[p.id] = 1; } eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
     p.opts.onTake?.(this.g);
@@ -313,11 +313,16 @@ export class Game {
     if (!h) { if (pl.auto?.bot) pl.auto = null; return; }
     const tgt = typeof h.pos === 'function' ? h.pos() : h.pos, b = this.botS ??= { t: 0, path: null, i: 0, ref: V(), still: 0, key: null };
     if (b.key !== h) { b.key = h; b.path = null; b.t = 0; b.still = 0; b.ref.copy(pl.pos); }
-    b.t -= dt; if (b.t <= 0 || !b.path) { b.t = 0.5; const a = nav.closest(pl.pos), c = nav.closest(tgt); b.path = a && c ? nav.path(a, c) : null; b.i = 1; }
+    b.t -= dt; if (b.t <= 0 || !b.path) { b.t = 0.5; const a = nav.closest(pl.pos), c = nav.closest(tgt); b.path = a && c ? nav.path(a, c) : null; b.i = 1;
+      // a path that stops short (a door the nav mesh does not know is open): finish in a straight line
+      if (b.path?.length) { const e = b.path[b.path.length - 1]; if (Math.hypot(e.x - tgt.x, e.z - tgt.z) > 1.2) b.path.push(tgt); } }
     let aim = tgt; if (b.path && b.path.length > 1) { while (b.i < b.path.length - 1 && Math.hypot(b.path[b.i].x - pl.pos.x, b.path[b.i].z - pl.pos.z) < 0.7) b.i++; aim = b.path[Math.min(b.i, b.path.length - 1)]; }
     const dx = aim.x - pl.pos.x, dz = aim.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; pl.auto = { x: dx / d, y: dz / d, run: true, bot: true };
     if (pl.pos.distanceTo(b.ref) > 0.6) { b.ref.copy(pl.pos); b.still = 0; } else b.still += dt;
     if (b.still > 1.2 && b.still < 1.3) pl.auto.jump = true;
+    // no nearer after a long while (walking in circles) counts as stuck too
+    const far = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z); if (b.bestKey !== h || far < b.best - 0.5) { b.bestKey = h; b.best = far; b.stall = 0; } else b.stall += dt;
+    if (b.stall > 14 && typeof h.pos !== 'function') { b.still = 7; b.stall = 0; b.best = 1e9; }
     if (b.still > 6) { this.note(`BOT WARP ${pl.pos.toArray().map(v => v.toFixed(1))} -> ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))} (no way on foot?)`); this.botWarps++; pl.teleport(V(tgt.x, tgt.y + 0.3, tgt.z)); b.still = 0; b.path = null; }
     const near = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
     if (h.type === 'use' && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();

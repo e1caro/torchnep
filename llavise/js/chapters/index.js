@@ -17,13 +17,13 @@ export const DISTRICTS = {
   santacruz: () => import('../districts/santacruz.js'), jueves: () => import('../districts/jueves.js'), muerte: () => import('../districts/muerte.js'),
   banos: () => import('../districts/banos.js'), santaines: () => import('../districts/santaines.js'), triana: () => import('../districts/triana.js'),
   castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
-  arenal: () => import('../districts/arenal.js'),
+  arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
 };
-// What duende buys at Paqui's stall in El Jueves. cost: the price of each level.
+// Lo que compra el duende en el puesto de Paqui, en El Jueves. cost: el precio de cada nivel.
 export const UPGRADES = [
-  { id: 'ganzua', name: 'A better pick', desc: 'Filed by the Tío del Candado. The place where a pin sets is wider.', cost: [6, 14] },
-  { id: 'bolsa', name: 'A deeper bag', desc: 'Carry three more oranges.', cost: [4, 9] },
-  { id: 'suela', name: 'Esparto soles', desc: 'Rope-soled shoes. Your steps carry less far.', cost: [8, 16] },
-  { id: 'aceite', name: 'Thin oil', desc: 'The candil burns lower, and shows you less to others.', cost: [10] },
-  { id: 'brazo', name: 'A thrower\'s arm', desc: 'Oranges fly farther and stun for longer.', cost: [7, 15] },
+  { id: 'ganzua', name: 'Una ganzúa mejor', desc: 'Limada por el Tío del Candado. El punto donde asienta el pasador es más ancho.', cost: [6, 14] },
+  { id: 'bolsa', name: 'Un talego más hondo', desc: 'Llevas tres naranjas más.', cost: [4, 9] },
+  { id: 'suela', name: 'Suelas de esparto', desc: 'Alpargatas. Tus pasos se oyen menos lejos.', cost: [8, 16] },
+  { id: 'aceite', name: 'Aceite fino', desc: 'El candil arde más bajo y te enseña menos a los demás.', cost: [10] },
+  { id: 'brazo', name: 'Buen brazo', desc: 'Las naranjas llegan más lejos y aturden más tiempo.', cost: [7, 15] },
 ];

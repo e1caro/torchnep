@@ -16,20 +16,20 @@ async function start(saved) {
   const canvas = document.getElementById('c');
   const { Input, Player, CameraRig } = await import('./player.js');
   eng.input = new Input(canvas);
-  const ui = eng.ui = new UI(eng); ui.boot(0.02, 'Lighting the faroles');
+  const ui = eng.ui = new UI(eng); ui.boot(0.02, 'Encendiendo los faroles');
   const tick = () => new Promise(r => setTimeout(r, 16));
   let audio = null;
   eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
-    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mixing lime wash and albero'); await tick();
-    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(8, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Waking the physics (Jolt)'); await tick();
-    await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Drawing the ways (Recast)'); await tick();
-    await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Carving doors and arches'); await tick();
+    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando cal y albero'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(8, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Despertando la física (Jolt)'); await tick();
+    await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
+    await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
-    eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Striking sparks (Effekseer)'); await tick();
-    eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Striking sparks (Effekseer)'));
-    ui.boot(0.74, 'Tuning the organ'); await tick();
+    eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Sacando chispas (Effekseer)'); await tick();
+    eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
+    ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
       const AKA = { alert_q: 'lost', orange_hit: 'splat', pickup: 'pick_orange', duende: 'coin', tile: 'tile_get', key: 'key_jingle', candil_on: 'spark', candil_off: 'ui_back', door_open: 'door_creak', door_close: 'door_slam', lock_slip: 'pin_fail', lock_set: 'pin_set', page: 'ui_move', phone: 'bell_small', flute: 'chiflo' };
@@ -39,8 +39,8 @@ async function start(saved) {
     eng.player = new Player(eng, makeCharacter('espe', {})); eng.player.kind = 'espe'; eng.player.height = 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
-    ui.boot(0.86, 'Opening the city'); await tick();
-  } catch (e) { console.error(e); ui.boot(1, 'Could not start: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
+    ui.boot(0.86, 'Abriendo la ciudad'); await tick();
+  } catch (e) { console.error(e); ui.boot(1, 'No se ha podido arrancar: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
 
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;

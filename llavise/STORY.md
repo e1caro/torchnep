@@ -1,9 +1,15 @@
 # Llavisé — story bible
 
 Everyone who writes a chapter reads this first. It fixes the world, the cast, how each of them speaks, and
-what happens in each of the twelve chapters. Dialogue is in English, with Sevillian words left in Spanish
-where an English word would lose the flavour (calle, farol, candil, mi arma, illo, ea, ojú). Keep lines short:
-this is spoken, on screen, under a camera.
+what happens in each of the twelve chapters.
+
+**Language: the game is in Spanish.** Every word the player reads is castellano as it is spoken in Seville:
+dialogue, choices, objectives, prompts, notes, codex. Write it as a Sevillian novelist would, not as a
+translation: natural syntax, real turns of phrase (mi arma, illo, quilla, ea, ojú, la calor, no ni ná, un
+mijita), without spelling the accent phonetically (write "para", not "pa", except in a rare line where it
+is the joke). Use ¿ ¡ and accents correctly, and «comillas» for quotes. Keep lines short: this is spoken,
+on screen, under a camera. This bible is in English only so that every author reads the same facts; the
+character voices below describe how they sound in Spanish.
 
 The shape follows Neil Gaiman's *Neverwhere*: an ordinary person does a kindness to a hunted stranger from the
 city below, stops existing above, and crosses the under-city with her. Every character, place and line is our

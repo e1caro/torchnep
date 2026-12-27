@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <title>Llavisé</title>
-<meta name="claude:search" content="Llavisé: a third-person adventure in the city under Seville. Pick locks, keep out of the lamplight, find the thirteen lost gates and decide who gets to open them.">
+<meta name="claude:search" content="Llavisé: una aventura en tercera persona por la ciudad que hay debajo de Sevilla. Abre cerraduras, muévete por la sombra, busca las trece puertas perdidas y decide quién las cruza.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1030">
 <link rel="stylesheet" href="css/ui.css">
@@ -12,31 +12,31 @@
 <body>
 <canvas id="c" tabindex="-1"></canvas>
 
-<!-- Loading screen: shown by the page itself, before any script has run. -->
+<!-- Loading screen: shown by the page itself, before any script has run. All text the player reads is Spanish. -->
 <div id="boot" role="status" aria-live="polite">
   <div class="boot-glow"></div>
   <div class="boot-mid">
     <div class="wordmark">Llavisé</div>
-    <div class="boot-sub">a story of the Seville underneath</div>
+    <div class="boot-sub">una historia de la Sevilla de Abajo</div>
     <div class="azu boot-azu"></div>
     <div class="boot-bar"><i id="boot-fill"></i></div>
-    <div class="boot-label" id="boot-label">Opening the shutters</div>
+    <div class="boot-label" id="boot-label">Abriendo los postigos…</div>
   </div>
-  <div class="boot-foot">Best with headphones</div>
-  <noscript><div class="boot-label">Llavisé needs JavaScript to run.</div></noscript>
+  <div class="boot-foot">Mejor con auriculares</div>
+  <noscript><div class="boot-label">Llavisé necesita JavaScript para funcionar.</div></noscript>
 </div>
 
 <!-- Touch controls: the stick zone on the left, the camera drag area on the right, buttons above both. -->
-<div id="touch" aria-hidden="true">
+<div id="touch">
   <div id="stick"></div>
   <div id="lookpad"></div>
-  <button class="tb tb-menu" data-act="menu" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <button class="tb tb-journal" data-act="journal" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></button>
-  <button class="tb tb-use" data-act="use" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-2.6 0-4-1-5.4-3.2L4 15.3a1.6 1.6 0 0 1 2.6-1.8L8 15"/></svg><span>Use</span></button>
-  <button class="tb tb-jump" data-act="jump" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M6 19l6-6 6 6"/></svg></button>
-  <button class="tb tb-throw" data-act="throw" tabindex="-1"><svg viewBox="0 0 24 24"><circle cx="17" cy="7" r="3.2"/><path d="M4 20c1-6 4-10 9-11.5M16.5 4c.5-1 1.5-1.5 2.5-1.5"/></svg></button>
-  <button class="tb tb-run" data-act="run" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
-  <button class="tb tb-lamp" data-act="lamp" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 3c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0C9 7 10 5.5 12 3zM6 14h12l-2 6H8zM4 14h16"/></svg></button>
+  <button class="tb tb-menu" data-act="menu" tabindex="-1" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button class="tb tb-journal" data-act="journal" tabindex="-1" aria-label="Diario"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></button>
+  <button class="tb tb-use" data-act="use" tabindex="-1" aria-label="Usar"><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-2.6 0-4-1-5.4-3.2L4 15.3a1.6 1.6 0 0 1 2.6-1.8L8 15"/></svg><span>Usar</span></button>
+  <button class="tb tb-jump" data-act="jump" tabindex="-1" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M6 19l6-6 6 6"/></svg></button>
+  <button class="tb tb-throw" data-act="throw" tabindex="-1" aria-label="Lanzar"><svg viewBox="0 0 24 24"><circle cx="17" cy="7" r="3.2"/><path d="M4 20c1-6 4-10 9-11.5M16.5 4c.5-1 1.5-1.5 2.5-1.5"/></svg></button>
+  <button class="tb tb-run" data-act="run" tabindex="-1" aria-label="Correr"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  <button class="tb tb-lamp" data-act="lamp" tabindex="-1" aria-label="Candil"><svg viewBox="0 0 24 24"><path d="M12 3c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0C9 7 10 5.5 12 3zM6 14h12l-2 6H8zM4 14h16"/></svg></button>
 </div>
 
 <!-- Everything else (HUD, dialogue, menus) is built here by js/ui.js. -->

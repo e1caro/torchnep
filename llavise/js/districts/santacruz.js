@@ -25,9 +25,9 @@ export default {
 
     // the Alcázar wall across the north of C, with the postigo in it
     w.add(U.cityWall({ len: 4.6, h: 8, towers: 0 }), -51.2, -55.1, 0); w.add(U.cityWall({ len: 4.6, h: 8, towers: 0 }), -38.8, -55.1, 0);
-    w.door('postigo', U.gate({ kind: 'postigo' }), -45, -55.1, 0, { locked: true, pins: 3, kind: 'hierro', script: true, inward: true, title: 'A door that is not there' });
+    w.door('postigo', U.gate({ kind: 'postigo', opening: 1.7 }), -45, -55.1, 0, { locked: true, pins: 3, kind: 'hierro', script: true, inward: true, title: 'Una puerta que no está' });
     // the courtyard behind it, and in its far wall the first of the lost gates
-    const pat = w.add(U.patio({ gateGap: 4.9 }), -45, -73.2, 0); const gp = pat.anchor('gate');
+    const pat = w.add(U.patio({ gateGap: 4.9, darkSide: -1 }), -45, -73.2, 0); const gp = pat.anchor('gate');
     w.door('carne', U.gate({ kind: 'real' }), gp.x, gp.z, 0, { locked: true, script: true, inward: true, swing: 1.4 });
     for (let i = 0; i < 8; i++) { const t = pat.anchor('tree' + i); if (t) w.add(P.naranjo({ seed: 30 + i, h: 4.4 }), t.x, t.z, i * 47, t.y); }
     wallRun(w, -58, -91.5, -32, -91.5, { h: 14, mat: 'albero' });
@@ -57,7 +57,7 @@ export default {
     w.point('inside', -45, -58.2, null, 180); w.point('hide', -53.3, -67, null, 90); w.point('hide2', -36.7, -67, null, -90); w.point('pool', -45, -69, null, 180);
     w.point('gate', gp.x, gp.z + 3.2, null, 180); w.point('gateLock', gp.x, gp.z + 1.4, 1.2);
     w.point('home', -52.3, -2, null, -90); w.point('plazaD', -45, 0); w.point('a3mid', -45, -23); w.point('a4mid', -22, 0); w.point('a5mid', 22, -46); w.point('plazaE', 43, -46);
-    w.zone('patio', -56, -91, -34, -55.8); w.zone('dark', -56, -71, -51, -63);
+    w.zone('patio', -56, -91, -34, -55.8); w.zone('dark', -56.5, -80, -51, -60);
     w.handles = { moto, pat };
   },
 };

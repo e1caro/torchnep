@@ -9,10 +9,11 @@ import { Story, Compiler } from 'inkjs';
 
 export const CAST = {
   espe: 'Espe', madeja: 'Madeja', lagarto: 'El Lagarto', giganta: 'La Giganta', amolao: 'Don Amolao', chiflo: 'El Chiflo', vieja: 'La Vieja del Candil',
-  mateo: 'Mateo', cabeza: 'La Cabeza', susona: 'Susona', sierpe: 'La Sierpe', paqui: 'Paqui', folk: '',
+  mateo: 'Mateo', cabeza: 'La Cabeza del Rey', susona: 'Susona', cuelebre: 'El Cuélebre', paqui: 'Paqui', folk: '',
+  maese: 'Maese Pérez', lucero: 'Fray Lucero', tieso: 'El Tieso', remedios: 'La Remedios', ortiz: 'Alguacil Ortiz', benitez: 'Familiar Benítez',
 };
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|don|dona) /, '').replace(/[^a-z0-9]/g, '');
-const ALIAS = { viejadelcandil: 'vieja', vieja: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo' };
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|don|dona|fray) (?=\S)/, m => m === 'fray ' ? 'fray' : '').replace(/[^a-z0-9]/g, '');
+const ALIAS = { viejadelcandil: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo', maeseperez: 'maese', fraylucero: 'lucero', inquisidor: 'lucero', sierpe: 'cuelebre', alguacilortiz: 'ortiz', alguacil: 'ortiz', familiarbenitez: 'benitez' };
 
 export class StoryBook {
   constructor(eng) { this.eng = eng; this.books = {}; }

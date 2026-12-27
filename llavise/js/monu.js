@@ -225,7 +225,7 @@ export function makeMonu(M) {
     b.mark('top', 0, H, 0); return b.done('arcade'); };
 
   // ---------------------------------------------------------------- the palace court
-  U.patio = ({ w = 22, d = 34, kind = 'polylobed', pool = true, upper = true, entry = true, gateGap = 0, gateH = 6.2, sink = 0.8, wallH = 12.4 } = {}) => { const b = new B(M);
+  U.patio = ({ w = 22, d = 34, kind = 'polylobed', pool = true, upper = true, entry = true, gateGap = 0, gateH = 6.2, sink = 0.8, wallH = 12.4, darkSide = 0 } = {}) => { const b = new B(M);   // darkSide: -1 or 1 leaves that side's gallery without lanterns
     const g = 3.3, ow = w - 2 * g, X = w / 2, Z = d / 2, zS = Z - g, od = zS + Z, zc = (zS - Z) / 2, sp = 2.95, top = 5.75, hh = 3.0, H = top + 0.12 + (upper ? hh : 0), T = 0.55, dado = 1.75;
     // rhythm: a wide middle bay, an even number of narrower ones round it
     const rhythm = L => { const mid = 3.9, n = Math.max(2, Math.round((L - mid) / 3.3 / 2) * 2), s = (L - mid) / n; return range(n + 1, i => i === n / 2 ? mid : s); };
@@ -283,7 +283,7 @@ export function makeMonu(M) {
     for (const s of [-1, 1]) b.solid(s * (X + T / 2), 0, 0, T, yo, d + 2 * T); if (entry) { for (const s of [-1, 1]) b.solid(s * (X + 1.15) / 2, 0, Z + T / 2, X - 1.15, yo, T); b.solid(0, 3.4, Z + T / 2, 2.3, yo - 3.4, T); } else b.solid(0, 0, Z + T / 2, w, yo, T);
     // hanging lanterns under the galleries
     const lamp = (x, z) => { b.box('hierro', x, 3.72, z, 0.02, top - 0.42 - 3.72, 0.02, 'ud'); b.loft('vidrio', [[[0.09, 3.28], [0.15, 3.5], [0.1, 3.64]]], 6, x, z); b.loft('bronce', [[[0, 3.2], [0.1, 3.28]], [[0.16, 3.62], [0.05, 3.74], [0.02, 3.78]]], 6, x, z); b.lamp(x, 3.3, z, { intensity: 1.3, range: 10 }); };
-    for (const s of [-1, 1]) { for (const k of [-0.36, -0.08, 0.2]) lamp(s * (X - g / 2), k * d); lamp(s * 4.4, zS + g / 2); }
+    for (const s of [-1, 1]) { if (s === darkSide) continue; for (const k of [-0.36, -0.08, 0.2]) lamp(s * (X - g / 2), k * d); lamp(s * 4.4, zS + g / 2); }
     b.mark('entry', 0, 0, Z + T); const G = b.done('patio'); if (b.poolRect) G.userData.pool = { ...b.poolRect, pos: [0, -0.12, gc] }; return G; };
 
   // ---------------------------------------------------------------- the drowned nave

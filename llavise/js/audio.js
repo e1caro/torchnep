@@ -467,7 +467,7 @@ Object.assign(THEMES, {
   // Maese Pérez at the organ: a tiento in the first tone. The subject (D A Bb A G F E D) comes in on the tenor, then the alto answers,
   // then the treble, then the bass, and it closes on a suspended fourth and a major third. Danger adds the pedal and the trompeta.
   organo: { step: 0.5, rev: 0.6, vol: 1.0,
-    init(th) { th.org = Rank(th, { vol: -14, chiff: 0.14 }); th.reed = Rank(th, { stop: 'reed', att: 0.03, lp: 2600, vol: -21 }); th.ped = Rank(th, { stop: 'ped', att: 0.1, rel: 0.5, lp: 600, vol: -10 }); bed(th, 'organ_wind', 0.035); },
+    init(th) { th.org = Rank(th, { vol: -8, chiff: 0.2 }); th.reed = Rank(th, { stop: 'reed', att: 0.03, lp: 2600, vol: -20 }); th.ped = Rank(th, { stop: 'ped', att: 0.1, rel: 0.5, lp: 600, vol: -10 }); bed(th, 'organ_wind', 0.035); },
     T: melMap([[0, 'D3', 2], [2, 'A3', 2], [4, 'A#3', 1], [5, 'A3', 1], [6, 'G3', 1], [7, 'F3', 1], [8, 'E3', 2], [10, 'D3', 2], [12, 'F3', 2], [14, 'A3', 2], [16, 'A3', 1], [17, 'G3', 1], [18, 'F3', 1], [19, 'E3', 1], [20, 'D3', 4],
       [24, 'D3', 2], [26, 'F3', 2], [28, 'G3', 1], [29, 'A3', 1], [30, 'E3', 1], [31, 'D3', 1], [32, 'A2', 2], [34, 'D3', 2], [36, 'E3', 2], [38, 'G3', 2], [40, 'A3', 1], [41, 'G3', 1], [42, 'F3', 1], [43, 'E3', 1], [44, 'G3', 2], [46, 'E3', 2],
       [48, 'F3', 2], [50, 'G3', 2], [52, 'E3', 4], [56, 'A3', 8]]),
@@ -502,13 +502,13 @@ Object.assign(THEMES, {
   // The cuélebre: a deep drone on E, a gaita from Asturias in a slow 6/8 (its F sharp and C sharp are the north), and the guitar
   // answering with the Andalusian fall A G# F E over the same drone. Danger brings the drums closer.
   cuelebre: { step: 60 / 52 / 3, rev: 0.5, vol: 1.0,
-    init(th) { th.pad = Pad(th, { type: 'sine', att: 3, rel: 4, lp: 400, vol: -9 }); th.ron = Rank(th, { stop: 'gaita', att: 1.5, rel: 2.5, lp: 800, vol: -25 }); th.gai = Rank(th, { stop: 'gaita', att: 0.03, rel: 0.1, lp: 2800, vol: -22 }); },
+    init(th) { th.pad = Pad(th, { type: 'triangle', att: 3, rel: 4, lp: 400, vol: -10 }); th.ron = Rank(th, { stop: 'gaita', att: 1.5, rel: 2.5, lp: 800, vol: -25 }); th.gai = Rank(th, { stop: 'gaita', att: 0.03, rel: 0.1, lp: 2800, vol: -22 }); },
     tune: melMap([[0, 'B4', 2], [2, 'C#5', 1], [3, 'E5', 3], [6, 'C#5', 2], [8, 'B4', 1], [9, 'G#4', 3], [12, 'A4', 2], [14, 'B4', 1], [15, 'C#5', 2], [17, 'B4', 1], [18, 'G#4', 3], [21, 'E4', 3],
       [36, 'E5', 2], [38, 'F#5', 1], [39, 'E5', 2], [41, 'C#5', 1], [42, 'B4', 3], [45, 'B4', 2], [47, 'C#5', 1], [48, 'E5', 3], [51, 'C#5', 2], [53, 'B4', 1], [54, 'A4', 2], [56, 'G#4', 1], [57, 'A4', 2], [59, 'B4', 1], [60, 'G#4', 3], [63, 'E4', 3]]),
     low: melMap([[24, 'A3', 2], [26, 'G#3', 1], [27, 'F3', 3], [30, 'E3', 6], [72, 'A3', 2], [74, 'C4', 1], [75, 'B3', 2], [77, 'A3', 1], [78, 'G#3', 2], [80, 'F3', 1], [81, 'E3', 3], [84, 'E2', 6], [90, 'F2', 3], [93, 'E2', 3]]),
     lilt: { 0: 0.2, 3: 0.11, 5: 0.07 },
     tick(th, i, t) { const s = i % 96, s6 = s % 6, bar = (s / 6) | 0, st = this.step, K = S.K, g = th.g;
-      if (s % 24 === 0) { th.pad.play(['E1', 'E2', 'B2'], 24 * st, t, 0.4); th.ron.play('E2', 24 * st, t, 0.5); th.ron.play('E3', 24 * st, t, 0.25, 1.003); }
+      if (s % 24 === 0) { th.pad.play(['E2', 'B2'], 24 * st, t, 0.4); th.pad.play(['E1'], 24 * st, t, 0.2); th.ron.play('E2', 24 * st, t, 0.5); th.ron.play('E3', 24 * st, t, 0.25, 1.003); }
       for (const [n, d] of this.tune.get(s) || []) { const v = 0.45 + 0.3 * K;
         if (d >= 2) { th.gai.play(mid(n) >= 76 ? 'F#5' : 'E5', 0.045, t, v * 0.8); th.gai.play(n, d * st - 0.06, t + 0.05, v); } else th.gai.play(n, d * st - 0.01, t, v); }
       for (const [n, d] of this.low.get(s) || []) g.note(n, t, d * st * 1.5, 0.55);
@@ -521,11 +521,11 @@ Object.assign(THEMES, {
   // The beggars at the gates: a tin cup keeps the time, a guitar with one string left, and somebody humming; the second time round
   // another voice hums a third below.
   mendigos: { step: 0.3, rev: 0.28, vol: 1.2,
-    init(th) { th.hum = Rank(th, { stop: 'hum', att: 0.12, rel: 0.4, lp: 1300, vol: -15 }); },
+    init(th) { th.hum = Rank(th, { stop: 'hum', att: 0.12, rel: 0.4, lp: 1300, vol: -9 }); },
     line: [['C3', 'G3', 'E3'], ['B2', 'G3', 'D3'], ['A2', 'E3', 'C3'], ['A2', 'F3', 'C3'], ['C3', 'G3', 'E3'], ['B2', 'G3', 'D3'], ['A2', 'F3', 'C3'], ['B2', 'E3', 'G#3']],
     tune: melMap([[0, 'E4', 3], [3, 'G4', 3], [6, 'E4', 2], [8, 'D4', 6], [16, 'C4', 3], [19, 'E4', 3], [22, 'C4', 2], [24, 'A3', 6], [32, 'E4', 3], [35, 'G4', 3], [38, 'A4', 2], [40, 'G4', 4], [44, 'D4', 4], [48, 'F4', 3], [51, 'E4', 3], [54, 'D4', 2], [56, 'E4', 6]]),
     second: melMap([[0, 'C4', 3], [3, 'E4', 3], [6, 'C4', 2], [8, 'B3', 6], [16, 'A3', 3], [19, 'C4', 3], [22, 'A3', 2], [24, 'F3', 6], [32, 'C4', 3], [35, 'E4', 3], [38, 'F4', 2], [40, 'D4', 4], [44, 'B3', 4], [48, 'D4', 3], [51, 'C4', 3], [54, 'B3', 2], [56, 'G#3', 6]]),
-    cup: { 0: 0.42, 3: 0.28, 4: 0.1, 6: 0.34 },
+    cup: { 0: 0.36, 3: 0.24, 4: 0.09, 6: 0.3 },
     tick(th, i, t) { const s = i % 64, s8 = s % 8, bar = (s / 8) | 0, again = ((i / 64) | 0) % 2, st = this.step, K = S.K, g = th.g;
       const cv = this.cup[s8]; if (cv) hit(pickOf(cups()), t + jit(), cv, th.gain, rr(0.97, 1.03), 0.25); else if (K > 0.3) hit(pickOf(cups()), t, 0.1 * K, th.gain, 1.1, 0.25);
       const k = [0, 3, 6].indexOf(s8); if (k >= 0) g.note(this.line[bar][k], t, 1.3, k ? 0.42 : 0.55);

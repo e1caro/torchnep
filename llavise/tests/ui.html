@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ui test</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>ui test</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="../css/ui.css">
 <script>if (new URLSearchParams(location.search).has('touch')) window.ontouchstart = null;</script>
@@ -19,42 +19,48 @@ function paint() {
 paint(); addEventListener('resize', paint);
 const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300); cam.position.set(0, 2.2, 7); cam.lookAt(0, 1.2, 0); cam.updateMatrixWorld(true);
 const input = new Input(cv), heard = [];
-const eng = { input, gfx: { camera: cam }, player: { pos: new THREE.Vector3(0, 0, 5) }, fast: params.has('fast'), audio: { sfx: n => heard.push(n), voice: () => { heard.voice = (heard.voice || 0) + 1; }, setVolumes() {} }, onGesture: () => log('gesture') };
+const eng = { input, gfx: { camera: cam }, player: { pos: new THREE.Vector3(0, 0, 5) }, fast: params.has('fast'), audio: { sfx: (n, o) => heard.push(o?.pitch ? n + '@' + o.pitch.toFixed(3) : n), voice: () => { heard.voice = (heard.voice || 0) + 1; }, setVolumes() {} }, onGesture: () => log('gesture') };
 const ui = eng.ui = new UI(eng); window.ui = ui; window.eng = eng; window.heard = heard;
 for (const n of ['pause', 'restart', 'quit', 'quality']) ev.on(n, v => log('event', n, v ?? ''));
 (function loop() { requestAnimationFrame(loop); input.frame(); ui.update(1 / 60); input.endFrame(); })();
-const CH = ['La calor', 'Nobody', 'El Jueves', 'Calle de la Muerte', 'Los Baños', 'Hombre de Piedra', 'Triana', 'La Giralda', 'Sierpes', 'La Cadena', 'Puerta Real', 'No me ha dejado'].map((title, i) => ({ id: 'c' + (i + 1), n: i + 1, title, unlocked: i < 5 }));
+const CH = ['La calor', 'Nadie', 'El Jueves', 'Calle de la Muerte', 'Los Baños', 'El Hombre de Piedra', 'Triana', 'La Giralda', 'Sierpes', 'La Cadena', 'Puerta Real', 'No me ha dejado'].map((title, i) => ({ id: 'c' + (i + 1), n: i + 1, title, unlocked: i < 5 }));
 const CODEX = [
-  { id: 'nodo', title: 'NO8DO', kind: 'legend', text: 'It is on every drain cover and every bus. Down here they say it is not a motto at all but a lock: a skein of wool tied in a knot between two syllables, and that whoever unties it lets the city go.\nMadeja wears it on a cord. She will not say who tied it.', real: 'The emblem is real and is everywhere in Seville. The usual reading is "no me ha dejado" (she has not abandoned me), with the knot standing for "madeja", attributed to Alfonso X.' },
-  { id: 'susona', title: 'Susona', kind: 'legend', text: 'A skull on a tile in a wall. She asked for it to be put there.', real: 'The street and the tile exist in Santa Cruz.' },
-  { id: 'lagarto', title: 'El Lagarto', kind: 'person', text: 'He hangs in the cathedral cloister on Sundays and keeps the accounts of the market the rest of the week.', real: 'A wooden crocodile does hang in the Patio de los Naranjos.' },
-  { id: 'piedra', title: 'El Hombre de Piedra', kind: 'person', text: 'Mateo.', real: '' }, { id: 'banos', title: 'Los Baños', kind: 'place', text: 'A cistern under the Alcázar.', real: 'They exist.' }, { id: 'jueves', title: 'El Jueves', kind: 'place', text: 'The market.', real: 'It is held on Calle Feria.' },
+  { id: 'nodo', title: 'NO8DO', kind: 'legend', text: 'Está en cada tapa de alcantarilla y en cada autobús. Aquí abajo dicen que no es un lema, sino una cerradura: una madeja atada con un nudo entre dos sílabas, y que quien la desate suelta a la ciudad.\nMadeja la lleva colgada de un cordón. No quiere decir quién hizo el nudo.', real: 'El emblema existe y está por toda Sevilla. Se suele leer «no me ha dejado», con el nudo haciendo de «madeja», y se atribuye a Alfonso X.' },
+  { id: 'susona', title: 'Susona', kind: 'legend', text: 'Una calavera en un azulejo, en una pared. Ella pidió que la pusieran ahí.', real: 'La calle y el azulejo existen en Santa Cruz.' },
+  { id: 'cuelebre', title: 'El Cuélebre', kind: 'legend', text: 'Vino de Asturias siguiendo el agua y se quedó debajo de la calle Sierpes. Concede deseos, y los cobra.', real: 'El cuélebre es una sierpe alada de la mitología asturiana.' },
+  { id: 'lagarto', title: 'El Lagarto', kind: 'person', text: 'Los domingos cuelga en el claustro de la catedral y el resto de la semana lleva las cuentas del mercado.', real: 'En el Patio de los Naranjos cuelga de verdad un cocodrilo de madera.' },
+  { id: 'maese', title: 'Maese Pérez', kind: 'person', text: 'El organista de Santa Inés. Murió tocando en la misa del gallo y el órgano siguió sonando.', real: 'Es una leyenda de Bécquer.' },
+  { id: 'piedra', title: 'El Hombre de Piedra', kind: 'person', text: 'Mateo.', real: '' }, { id: 'banos', title: 'Los Baños', kind: 'place', text: 'Un aljibe debajo del Alcázar.', real: 'Existen.' }, { id: 'jueves', title: 'El Jueves', kind: 'place', text: 'El mercadillo.', real: 'Se pone en la calle Feria.' },
 ];
-ui.setCodex(CODEX, ['nodo', 'lagarto', 'jueves']);
+ui.setCodex(CODEX, ['nodo', 'lagarto', 'jueves', 'maese']);
 const hudDemo = () => {
-  ui.hud(true); ui.objective('Follow Madeja through the Thursday market'); ui.counts({ oranges: 3, duende: 42, tiles: 2, tilesTotal: 12, keys: 1 });
+  ui.hud(true); ui.objective('Sigue a Madeja por el mercadillo del Jueves'); ui.counts({ oranges: 3, duende: 42, tiles: 2, tilesTotal: 12, keys: 1 });
   ui.marker('goal', new THREE.Vector3(1.5, 1.6, -4), { label: 'Madeja', kind: 'talk' }); ui.marker('door', new THREE.Vector3(-30, 1, 12), { label: 'Postigo del Aceite', kind: 'door' }); ui.marker('tile', new THREE.Vector3(-2.2, 0.6, 0), { label: '', kind: 'item' });
-  ui.stealth(+(params.get('light') ?? 0.2), +(params.get('alert') ?? 0.45)); ui.aware([{ pos: new THREE.Vector3(-1, 2.1, -2), level: 0.6, state: 'suspicious' }, { pos: new THREE.Vector3(3, 2.1, -1), level: 1, state: 'chase' }]); ui.prompt('Pick the lock');
+  ui.stealth(+(params.get('light') ?? 0.2), +(params.get('alert') ?? 0.45)); ui.aware([{ pos: new THREE.Vector3(-1, 2.1, -2), level: 0.6, state: 'suspicious' }, { pos: new THREE.Vector3(3, 2.1, -1), level: 1, state: 'chase' }]); ui.prompt('Abrir');
 };
 const run = {
-  boot() { ui.boot(0.62, 'Waking the physics'); },
+  boot() { ui.boot(0.62, 'Despertando a la física…'); },
   menu() { ui.menu({ canContinue: !params.has('fresh'), chapters: CH, version: 'v0.1' }).then(r => log('menu ->', JSON.stringify(r))); },
   chapters() { ui._chapters(CH).then(r => log('chapter ->', r)); },
-  hud() { hudDemo(); ui.toast('Found a lost azulejo  2 / 12'); ui.codexUnlock('susona'); },
-  title() { ui.title('El Jueves', 'Chapter three', 30); },
-  async line() { hudDemo(); ui.prompt(null); const r = await ui.line(params.get('who') || 'lagarto', 'Lagarto, lagarto. You say it to keep bad luck off, niña. Down here it is simply my name, and I would thank you to say it once.'); log('line done'); await ui.line('espe', 'I pick locks for a living. I did not come here to be polite to a crocodile.', { side: 'right' }); log('line 2 done'); },
-  async narr() { await ui.line('', 'The grate closed over her head like an eyelid.'); },
-  async choice() { hudDemo(); ui.prompt(null); ui.line('madeja', 'You have the Iron Key. The Head wants it. What will you do with a door that should have stayed shut?'); await new Promise(r => setTimeout(r, 80)); ui._advance(true); const i = await ui.choice(['Open it. People are on the other side.', 'Lock it, and cry the warning.', 'Say nothing yet.']); log('choice ->', i); },
-  async lock() { hudDemo(); const ok = await ui.lockpick({ pins: +(params.get('pins') ?? 4), kind: params.get('kind') || 'hierro', reverse: params.has('rev'), time: +(params.get('time') ?? 0), title: params.get('t') }); log('lock ->', ok, heard.join(',')); },
+  hud() { hudDemo(); ui.toast('Has encontrado un azulejo perdido  2 / 12'); ui.codexUnlock('susona'); },
+  title() { ui.title('El Jueves', 'Capítulo tercero', 30); },
+  async line() { hudDemo(); ui.prompt(null); const r = await ui.line(params.get('who') || 'lagarto', '¡Lagarto, lagarto! Eso lo decís arriba para espantar la mala suerte, niña. Aquí abajo es mi nombre, y te agradecería que lo dijeras una sola vez.'); log('line done'); await ui.line('espe', 'Yo abro cerraduras, que es de lo que vivo. No he bajado hasta aquí para hacerle reverencias a un cocodrilo.', { side: 'right' }); log('line 2 done'); },
+  async narr() { await ui.line('', 'La reja se cerró sobre su cabeza como un párpado. ¿Quién iba a oírla ahí abajo? Ni la cigüeña, ni el pingüino del quiosco.'); },
+  async choice() { hudDemo(); ui.prompt(null); ui.line('madeja', 'Tienes la Llave de Hierro. La Cabeza la quiere. ¿Qué vas a hacer con una puerta que no debió abrirse nunca?'); await new Promise(r => setTimeout(r, 80)); ui._advance(true); const i = await ui.choice(['Abrirla. Hay gente al otro lado.', 'Echarle la llave y dar el aviso.', 'Todavía no digo nada.']); log('choice ->', i); },
+  async lock() { hudDemo(); const ok = await ui.lockpick({ pins: +(params.get('pins') ?? 4), kind: params.get('kind') || 'hierro', reverse: params.has('rev'), time: +(params.get('time') ?? 0), title: params.get('t'), notes: params.has('notes') }); log('lock ->', ok, heard.join(',')); },
   pause() { hudDemo(); ui.openPause(); },
   settings() { ui._settings(); },
   codex() { ui._codex(params.get('e')); },
   journal() { hudDemo(); ui._journal(); },
-  async shop() { const b = await ui.shop({ duende: 60, items: [{ id: 'oil', name: 'A thimble of lamp oil', desc: 'Pins move slower. Every lock is kinder.', cost: 25 }, { id: 'soles', name: 'Esparto soles', desc: 'Your running makes half the noise.', cost: 40 }, { id: 'bag', name: 'A bigger orange bag', desc: 'Carry eight instead of five.', cost: 30, owned: true }, { id: 'pick', name: 'A pick of cathedral bronze', desc: 'The set zone is wider on every lock of Below.', cost: 90 }] }); log('shop ->', JSON.stringify(b)); },
-  async letter() { await ui.letter('To whoever holds the keys', 'Seville has thirteen gates that are not on any map. Twelve are shut. I shut them.\nThe thirteenth I could not find, and now I am too old to look. If you are reading this, you can open things. Learn to close them.\n— M.'); log('letter done'); },
-  async caught() { await ui.caught('Don Amolao heard you on the cobbles. Keep to the dark between the lamps.'); log('caught done'); },
-  async ending() { await ui.ending('Ya avisé', 'The gate is shut, and the city above will never know it was open.\nEspe goes up the stairs into the heat, and somebody says good morning to her by name.'); log('ending done'); },
+  async shop() { const b = await ui.shop({ duende: 60, items: [{ id: 'oil', name: 'Un dedal de aceite de candil', desc: 'Los pasadores van más despacio. Todas las cerraduras se ablandan.', cost: 25 }, { id: 'soles', name: 'Suelas de esparto', desc: 'Corres haciendo la mitad de ruido.', cost: 40 }, { id: 'bag', name: 'Un talego más grande', desc: 'Caben ocho naranjas en vez de cinco.', cost: 30, owned: true }, { id: 'pick', name: 'Una ganzúa de bronce de catedral', desc: 'La marca es más ancha en todas las cerraduras de Abajo.', cost: 90 }] }); log('shop ->', JSON.stringify(b)); },
+  async letter() { await ui.letter('A quien tenga las llaves', 'Sevilla tiene trece puertas que no salen en ningún plano. Doce están cerradas. Las cerré yo.\nLa decimotercera no la encontré, y ya estoy muy viejo para buscarla. Si estás leyendo esto, es que sabes abrir. Aprende a cerrar.\n— M.'); log('letter done'); },
+  async caught() { await ui.caught(params.has('plain') ? undefined : 'Don Amolao te ha oído en el empedrado. Ve por lo oscuro, entre farola y farola.'); log('caught done'); },
+  async ending() { await ui.ending('Ya avisé', 'La puerta está cerrada, y la ciudad de arriba no sabrá nunca que estuvo abierta.\nEspe sube la escalera hacia la calor, y alguien le da los buenos días por su nombre.'); log('ending done'); },
   async credits() { await ui.credits(); log('credits done'); },
+  loading() { hudDemo(); ui.loading(true, params.has('bare') ? undefined : 'Calle de la Muerte'); },
+  bark() { hudDemo(); ui.prompt(null); ui.aware([]); ui.bark(new THREE.Vector3(-1, 2.1, -2), '¿Quién anda ahí?', 60); ui.bark(() => new THREE.Vector3(3, 2.1, -1), '¡Alto al Santo Oficio!', 60); ui.bark(new THREE.Vector3(0.6, 1.5, 2.5), 'Una limosnita, por el amor de Dios, que aquí abajo no entra nadie sin pagar.', 60); ui.toast(ui.hintMove, { sec: 60 }); },
+  glyphs() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b1030;color:#efe7d6;padding:26px 34px;font-size:30px;line-height:1.5'; for (const [f, w, st] of [['Sevillana', 400, 'normal'], ['Alegreya Sans', 400, 'normal'], ['Alegreya Sans', 400, 'italic'], ['Alegreya Sans', 500, 'normal'], ['Alegreya Sans', 700, 'normal'], ['Alegreya Sans', 800, 'normal']]) { const r = document.createElement('div'); r.style.cssText = `font-family:'${f}',monospace;font-weight:${w};font-style:${st}`; r.textContent = 'á é í ó ú ñ ü Á É Í Ó Ú Ñ Ü ¿Qué? ¡Olé! «pingüino» … —'; d.append(r); } document.body.append(d);
+    document.fonts.ready.then(() => { const probe = 'áéíóúñüÁÉÍÓÚÑÜ¿¡«»…—'; const c = document.createElement('canvas').getContext('2d'); const miss = []; for (const [f, v] of [['Sevillana', '400'], ['Alegreya Sans', '400'], ['Alegreya Sans', 'italic 400'], ['Alegreya Sans', '500'], ['Alegreya Sans', '700'], ['Alegreya Sans', '800']]) for (const ch of probe) { c.font = `${v} 40px '${f}', monospace`; const a = c.measureText(ch).width; c.font = `${v} 40px monospace`; const m = c.measureText(ch).width; c.font = `${v} 40px '${f}', serif`; const b2 = c.measureText(ch).width; c.font = `${v} 40px serif`; const se = c.measureText(ch).width; if (a === m && b2 === se) miss.push(f + ' ' + v + ' ' + ch); } window.__miss = miss; log('missing glyphs:', miss.length ? miss.join(' | ') : 'none'); }); },
 };
 (run[s] ?? run.menu)();
 if (s !== 'boot') ui.bootDone();

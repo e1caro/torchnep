@@ -163,7 +163,7 @@ export class World {
   // ---------- running ----------
   poseDoor(d, dt) {
     d.leaves.forEach((l, i) => { if (l.name === 'panel') l.position.y = d.base[i] + d.open * (d.opts.lift ?? 2.6); else l.rotation.y = d.base[i] + d.open * d.swing * (l.name === 'leafR' ? -1 : 1) * (d.opts.inward ? -1 : 1); });
-    if (d.kin && d.box) { const c = d.box.c; this.phys.moveKinematic(d.kin, d.open > 0.5 ? _v.set(c.x, c.y - 60, c.z) : c, d.h.holder.quaternion, dt); }
+    if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, d.h.holder.quaternion); } }
   }
   setDoor(id, open, instant = false) { const d = this.doors[id]; if (!d) return; d.target = open ? 1 : 0; if (instant) { d.open = d.target; this.poseDoor(d, 1); } }
 
