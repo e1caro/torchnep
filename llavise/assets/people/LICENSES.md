@@ -1,0 +1,22 @@
+# People: sources and licences
+
+| What | Source | Licence |
+| --- | --- | --- |
+| Every head, body and garment (`h_*.glb`, `b_*.glb`, `a_mantle.glb`), the skeletons (`rigs.json`) and the motion clips (`anims_*.glb`) | Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox | MIT, Copyright (c) 2020 Microsoft |
+| The glTF conversion they were taken from | rocketbox-threejs v0.3.0, https://github.com/ch-bas/rocketbox-threejs (converted avatars released under the Rocketbox licence; its own code, not used here, is MIT) | MIT |
+| `vendor/three-addons/` (GLTFLoader, BufferGeometryUtils) | three.js 0.180.0, https://www.npmjs.com/package/three | MIT, Copyright (c) 2010-2025 three.js authors |
+| `vendor/three-addons/libs/meshopt_decoder.module.js` | meshoptimizer, https://github.com/zeux/meshoptimizer (copy shipped with three.js) | MIT, Copyright (c) 2016-2024 Arseny Kapoulkine |
+
+Changes made for Llavisé: heads and bodies separated and recombined, textures recoloured, aged, soiled and resized, coats and the
+hooded mantle lengthened and refitted, a beard added, face shapes reduced to 15, clips reduced to 10 per skeleton.
+Not affiliated with or endorsed by Microsoft.
+
+## MIT License (Microsoft Rocketbox)
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -74,7 +74,7 @@ export class Game {
       for (; ix < ch.beats.length; ix++) {
         const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
         if (ix !== first) await b.setup?.(g);
-        try { await b.run(g); } catch (e) { if (e === CANCEL) throw e; console.error(`beat ${ch.id}/${b.id} broke`, e); this.note('ERROR ' + (e?.message ?? e)); ui.toast('Esta escena ha tropezado; seguimos.'); this.endCine(); }
+        try { await b.run(g); } catch (e) { if (e === CANCEL) throw e; console.error(`beat ${ch.id}/${b.id} broke`, e); this.note('ERROR ' + (e?.message ?? e)); ui.toast('Esta escena ha tropezao; seguimos.'); this.endCine(); }
         if (tok !== this.token) return; this.hint = null;
       }
       if (!this.state.done.includes(ch.id)) this.state.done.push(ch.id);
@@ -82,7 +82,7 @@ export class Game {
       const next = ch.next === null ? null : (ch.next ?? CHAPTERS[CHAPTERS.indexOf(meta) + 1]?.id);
       if (next) { this.state.chapter = next; this.state.beat = null; this.save(); return this.play(next); }
       this.state.chapter = CHAPTERS[0].id; this.state.beat = null; this.state.finished = true; this.save(); ev.emit('finished');
-    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('No se ha podido cargar este capítulo.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
+    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('No se ha podío cargar este capítulo.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
   }
 
   async build(dist, ch) {
@@ -99,9 +99,10 @@ export class Game {
   quit() { this.token++; this.hint = null; this.chapter = null; this.eng.ui.inGame = false; this.eng.ui.hud(false); ev.emit('title'); }
   async caught(d) {
     if (this.failing || !this.chapter || this.eng.bot || this.immune) return; this.failing = true; const eng = this.eng, tok = ++this.token;
-    this.state.caught++; eng.player.control = false; eng.audio?.sfx('caught'); eng.gfx.hurt?.(1);
-    const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'La oscuridad de debajo de la ciudad no tiene suelo.' : d?.by === 'sierpe' ? 'El Cuélebre se queda con lo que atrapa.' : 'Visto, y por tanto juzgado.');
-    await eng.gfx.fadeOut(0.6); await eng.ui.caught(text); if (tok !== this.token) return; this.restart();
+    this.state.caught++; eng.player.control = false; eng.audio?.sfx('caught'); eng.gfx.hurt = 1;
+    const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'Lo oscuro de debajo de la ciudá no tiene suelo.' : d?.by === 'sierpe' ? 'El Cuélebre se queda con to lo que pilla.' : 'Visto, y por lo tanto juzgao.');
+    const arrest = !d?.by && d?.actor?.police;   // the Holy Office is the police: they arrest
+    await eng.gfx.fadeOut(0.6); await eng.ui.caught(text, arrest ? 'Detenía' : undefined, arrest ? '«Tiene usté derecho a confesar. To lo que calle podrá ser utilizao en su contra.»' : undefined); if (tok !== this.token) return; this.restart();
   }
   endCine() { const eng = this.eng; this.inCine = 0; this.inShot = false; eng.cam.release(); eng.gfx.setBars(false); eng.player.control = true; eng.player.frozen = false; eng.ui.hud(true); }
 
@@ -292,7 +293,7 @@ export class Game {
     const s = this.state, eng = this.eng;
     if (p.kind === 'orange') { if (s.inv.orange >= 5 + 3 * (s.up.bolsa ?? 0)) return; this.give('orange', 1, true); eng.audio?.sfx('pickup', { vol: 0.6 }); }
     else if (p.kind === 'duende') { this.give('duende', p.opts.n ?? 1, true); eng.audio?.sfx('duende'); }
-    else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Azulejo perdido ${s.tiles.length} de ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
+    else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Azulejo perdío ${s.tiles.length} de ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
     else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'Una llave'); }
     else this.give(p.kind, 1, false, p.opts.name);
     p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') { p.keep = true; s.taken[p.id] = 1; } eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });

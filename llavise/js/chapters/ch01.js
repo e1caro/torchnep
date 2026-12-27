@@ -1,8 +1,8 @@
 // Chapter 1 — La calor. Above, at night. A call-out to a door that is not there.
 // This file is also the pattern the other chapters follow: see ENGINE.md.
 export default {
-  title: 'La calor', sub: 'Barrio de Santa Cruz · las cuatro menos veinte de la madrugada', district: 'santacruz', variant: 'night', music: 'arriba_noche', start: 'start',
-  caught: { amolao: 'Don Amolao se toca el ala del sombrero. «Un placer hacer negocios.»', chiflo: 'Lo último que oyes es un chiflo de afilador.' },
+  title: 'La calor', sub: 'Barrio de Santa Cruz · las cuatro menos veinte de la madrugá', district: 'santacruz', variant: 'night', music: 'arriba_noche', start: 'start',
+  caught: { amolao: 'Don Amolao se toca el ala del sombrero. «Un placer hacer negocios.»', chiflo: 'Lo último que oyes es un chiflo de afilaor.' },
 
   // people who are in the district for the whole chapter
   setup(g) {
@@ -23,7 +23,7 @@ export default {
         g.toast(g.ui.hintMove ?? 'Muévete con WASD y mira con el ratón.', { sec: 6 });
         g.objective('Busca la puerta del Callejón del Agua', 'plazaB');
         await g.reach('a1mid', { r: 4, marker: false });
-        g.toast('Mantén Mayús para correr.', { sec: 4 });
+        g.toast('Mantén Mayús pa correr.', { sec: 4 });
         await g.reach('plazaB', { r: 6, marker: false });
       } },
 
@@ -71,7 +71,7 @@ export default {
           const ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'Una puerta que no está', time: 45 });
           g.player.setPose(null); g.player.faceTo = null;
           if (ok) break;
-          if (g.actor('amolao').pos.distanceTo(g.player.pos) < 9) await g.fail('El chiflo se calla, justo a tu espalda.');
+          if (g.actor('amolao').pos.distanceTo(g.player.pos) < 9) await g.fail('El chiflo se calla, justo detrás tuya.');
         }
         g.door('postigo').open(); g.sfx('lock_open'); g.loop('grind', false);
       } },

@@ -133,6 +133,8 @@ export class Gfx {
     key.shadow.mapSize.set(Q.shadow || 512, Q.shadow || 512); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04;
     const sc = key.shadow.camera; sc.left = sc.bottom = -26; sc.right = sc.top = 26; sc.near = 1; sc.far = 110;
     this.scene.add(key, key.target);
+    // a faint cool light that travels with the camera, so that whoever we follow is never a black cut-out in the dark
+    this.hero = new THREE.PointLight(0xaebfe6, 0, 9, 1.4); this.scene.add(this.hero);
     this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
     this.scene.fog = new THREE.FogExp2(0x10163a, 0.02);
 
@@ -172,7 +174,7 @@ export class Gfx {
     this.applyMood();
   }
 
-  setMood(name, over = {}) { this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
+  setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
   applyMood() {
     const m = this.mood, u = this.sky.material.uniforms;
     u.top.value.set(m.top); u.horizon.value.set(m.horizon); u.ground.value.set(m.ground);
@@ -284,6 +286,7 @@ export class Gfx {
 
   update(dt, focus) {
     this.time += dt;
+    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 2.6; }
     const sp = this.fadeSpeed * dt;
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); } }
     this.grade.uniforms.get('fade').value = this.fade;

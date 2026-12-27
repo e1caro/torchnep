@@ -570,6 +570,23 @@ Object.assign(R, {
     nz(o, { t0: t0 + 0.02, dur: 0.12, amp: 0.3, dec: 0.04, type: 'lp', f: 900 }); nz(o, { t0: 0.36, dur: 0.05, amp: 0.12, dec: 0.012, type: 'bp', f: 1700, q: 3 }); return o; },   // the wax gives, the seal lifts
 });
 
+// The police of Below: the whistle, the wooden rattle of Holy Week that is their siren, and a radio that only crackles.
+Object.assign(G, { whistle: 0.42, matraca: 0.5, radio: 0.28 });
+Object.assign(R, {
+  whistle() { const o = buf(1); let ph = 0;   // a pea whistle: two blasts, the pea rolling at 27 a second
+    for (let i = 0; i < o.length; i++) { const t = i / SR, on = t < 0.26 ? Math.min(1, t / 0.012) * Math.min(1, (0.26 - t) / 0.03) : t > 0.36 && t < 0.92 ? Math.min(1, (t - 0.36) / 0.012) * Math.min(1, (0.92 - t) / 0.06) : 0;
+      const pea = Math.sin(2 * Math.PI * 27 * t); ph += 2 * Math.PI * (2860 + 70 * pea) / SR; o[i] = on * (0.62 + 0.38 * pea) * (Math.sin(ph) + 0.22 * Math.sin(2 * ph) + 0.08 * Math.sin(3 * ph)) * 0.7; }
+    nz(o, { dur: 0.26, amp: 0.1, dec: 99, att: 0.01, type: 'bp', f: 3200, q: 1.2 }); nz(o, { t0: 0.36, dur: 0.56, amp: 0.1, dec: 99, att: 0.01, type: 'bp', f: 3200, q: 1.2 }); return fades(o, 0.002, 0.03); },
+  matraca() { const o = buf(1.7); let t0 = 0.01, gap = 0.12;   // wooden hammers on a board, gathering speed
+    while (t0 < 1.5) { const a = rr(0.6, 1); nz(o, { t0, dur: 0.035, amp: a, dec: 0.009, type: 'bp', f: rr(950, 1350), q: 3.5 }); tone(o, { f: rr(400, 450), f1: 360, t0, dur: 0.05, amp: 0.5 * a, dec: 0.012 });
+      nz(o, { t0, dur: 0.008, amp: 0.6 * a, dec: 0.002, type: 'hp', f: 3000 }); t0 += gap + rr(0, 0.008); gap = Math.max(0.055, gap * 0.9); }
+    nz(o, { t0: 0.02, dur: 1.6, amp: 0.05, dec: 0.6, type: 'bp', f: 500, q: 1 }); return o; },
+  radio() { const o = buf(0.62);   // the key goes down, static, the key comes up
+    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 }); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
+    for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });
+    nz(o, { t0: 0.46, dur: 0.03, amp: 0.8, dec: 0.007, type: 'hp', f: 2200 }); tone(o, { f: 1250, t0: 0.5, dur: 0.07, amp: 0.25, dec: 0.03 }); return o; },
+});
+
 // The bellows and the air in the pipes.
 LG.organ_wind = 0.16;
 LR.organ_wind = () => { const L = 6, n = L * SR, xf = (0.4 * SR) | 0, a = new Float32Array(n + xf), b = new Float32Array(n + xf);

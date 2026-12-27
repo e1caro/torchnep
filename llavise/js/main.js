@@ -22,13 +22,16 @@ async function start(saved) {
   eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
-    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando cal y albero'); await tick();
-    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(8, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Despertando la física (Jolt)'); await tick();
+    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(8, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
     await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
     await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
     eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Sacando chispas (Effekseer)'); await tick();
     eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
+    // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
+    ui.boot(0.72, 'Llamando a la gente'); await tick();
+    try { const PP = await import('./people.js'); await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), Q.tex === 'high' ? {} : { maxTex: 512 }); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
     ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
@@ -36,11 +39,13 @@ async function start(saved) {
       const sfx0 = audio.sfx.bind(audio); audio.sfx = (n, o) => sfx0(audio.sounds?.includes(n) ? n : (AKA[n] ?? n), o); }
     const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
     eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
-    eng.player = new Player(eng, makeCharacter('espe', {})); eng.player.kind = 'espe'; eng.player.height = 1.68;
+    // a named actor is dressed by its id where the people module knows it (remedios, paqui, ortiz...), whatever kind the script asked for
+    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } return c ?? makeCharacter(kind, o); };
+    eng.player = new Player(eng, eng.makeChar('espe', {})); eng.player.kind = 'espe'; eng.player.height = eng.player.char?.height ?? 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
     ui.boot(0.86, 'Abriendo la ciudad'); await tick();
-  } catch (e) { console.error(e); ui.boot(1, 'No se ha podido arrancar: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
+  } catch (e) { console.error(e); ui.boot(1, 'No ha arrancao: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
 
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;

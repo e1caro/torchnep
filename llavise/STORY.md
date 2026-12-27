@@ -3,17 +3,42 @@
 Everyone who writes a chapter reads this first. It fixes the world, the cast, how each of them speaks, and
 what happens in each of the twelve chapters.
 
-**Language: the game is in Spanish.** Every word the player reads is castellano as it is spoken in Seville:
-dialogue, choices, objectives, prompts, notes, codex. Write it as a Sevillian novelist would, not as a
-translation: natural syntax, real turns of phrase (mi arma, illo, quilla, ea, ojú, la calor, no ni ná, un
-mijita), without spelling the accent phonetically (write "para", not "pa", except in a rare line where it
-is the joke). Use ¿ ¡ and accents correctly, and «comillas» for quotes. Keep lines short: this is spoken,
-on screen, under a camera. This bible is in English only so that every author reads the same facts; the
-character voices below describe how they sound in Spanish.
+**Language: the game is in andaluz.** The player asked for it: every word the player reads is Andalusian as
+it is spoken in Seville, written the way it sounds, and still readable at a glance. This bible is in English
+only so that every author reads the same facts. One spelling for everybody:
 
-The shape follows Neil Gaiman's *Neverwhere*: an ordinary person does a kindness to a hunted stranger from the
-city below, stops existing above, and crosses the under-city with her. Every character, place and line is our
-own and comes from Seville's legends and street names. Never quote or name anything from that book.
+Always write
+- `pa` (para), `pal` (para el), `na` (nada), `to / toa / tos / toas` (todo...), `mu` (muy), `po` (pues);
+- `-ao` for -ado (cerrao, cansao, lao, pescao, he llegao), `-á` for -ada (la madrugá, cerrá, cansá, una
+  pechá), `-ío` for -ido (perdío, venío, he comío); leave -ida as it is;
+- the last d gone: verdá, usté, ciudá, mitá, paré, salú, Madrí;
+- `miarma`, `quillo / quilla`, `illo`, `chiquilla`, `ojú`, `ea`, `enga`, `cucha`, `aro`, `digo`, `no veas`,
+  `no ni na`, `una mijita`, `una jartá`, `la calor`, `la bulla`, `tela`, `malaje`, `esaborío`, `apañao`,
+  `empanao`, `canijo`, `guasa`, `coraje` (me da coraje), `fatiga` (me da fatiga), `ajolá`, `antié`;
+- `ustedes` and never `vosotros`, with the verb as Seville says it (`ustedes sabéis`, `¿ustedes vais ya?`,
+  `¡sentarse!`).
+
+Never write
+- the aspirated s (no "ehto", no "loh niñoh"), seseo or ceceo (no "zeñó", no "sielo"), l for r or r for l (no
+  "er", no "arma mía": the one exception is `miarma`), or infinitives without their r (no "abrí la puerta"
+  for "abrir"). Those make a line a joke; these people are not a joke.
+- Castilian from a textbook either: no "vosotros", no "vale tío", no leísmo.
+
+Use ¿ ¡ and accents correctly, and «comillas» for quotes. Keep lines short: this is spoken, on screen, under a
+camera. Objectives, prompts and notes are in the same andaluz, a little lighter (pa, na, to, -ao), in Espe's
+voice.
+
+How thick each one talks: Espe, thick and fast and dry. La Remedios, El Tieso, Paqui, Encarna, the Niño de las
+Monedas, stallholders, beggars: the thickest. El Lagarto: Triana, wide boy. Don Amolao: a fairground barker's
+florid andaluz, fine words used a little wrong. Madeja: old-fashioned and soft, the endings and `usté`, few
+slang words. Maese Pérez: an old Sevillian gentleman, gentle, `hija mía`, `usté`. La Vieja del Candil: ancient
+Sevillian, sharp. Susona: plain and short. Alguacil Ortiz and the familiares: tired clerks, polite andaluz
+(«Los papeles, haga usté el favó» is too much: «Los papeles, haga usté el favor»). Fray Lucero was born in
+Moguer and it shows only in `usté`, `verdá` and the music of it: an educated priest's andaluz, complete
+sentences, never slang, never loud. La Giganta: few words, wind. Two who are not from here: the Head of King
+Don Pedro speaks a king's old Castilian («Nos hemos entrado ya»); and the Cuélebre is Asturian: after six
+hundred years under Seville it says `miarma` in an Asturian mouth, with `ho`, `nin`, `guaje`, `prestar` (me
+presta), `ye` for es now and then, and -ín diminutives.
 
 ## The world
 
@@ -31,14 +56,46 @@ Three rules, which the writing must keep:
    never comes because the Holy Office has forbidden the Mass. Bells are wrapped in cloth.
 3. **To be seen is to be judged.** The authority Below rules by light. Shadow is the only privacy there is.
 
-**The Holy Office.** Above, the Inquisition of Seville sat in the Castillo de San Jorge in Triana from 1481
-and was abolished in 1834. Below, nobody told it. It still sits in the castle under the Triana market, and it
-is the law: it keeps the **Registro**, and Below you exist if you are written in it. Its officers are the
-**familiares**: black doublets, the green cross on the breast, a staff of office and a lantern. They are
-police, not monsters; they are polite, tired, certain. They ask for your **cédula** (your paper of
-existence). Their lanterns are the weapon: where the light falls on you, you are seen, and what is seen is
-judged. Its head is **Fray Lucero**, the Inquisitor General of Below, whom the market calls *el Tenebrero*
-(the one who brings the dark) when no lantern is near.
+**The Holy Office is the police of Sevilla de Abajo.** Above, the Inquisition of Seville sat in the Castillo
+de San Jorge in Triana from 1481 and was abolished in 1834. Below, nobody told it. It still sits in the castle
+under the Triana market, and it is the law, in the plainest sense: the player asked for the Inquisition to be
+*like the police*, so it is a police force, with everything a police force has, translated. Not monsters and
+not monks: officers. Polite, tired, certain, mostly decent, sometimes bribable with pipas, and obeyed by
+nearly everybody, because somebody has to keep order. Its head is **Fray Lucero**, Inquisidor General, who
+talks like a chief of police («por su seguridá», «colaboración ciudadana», «circulen») and whom the market
+calls *el Tenebrero* when no lantern is near.
+
+- **What the street calls them:** «la Suprema» (the real name of the Inquisition's high council), «los del
+  farol», «los faroles». The lookout's cry when a patrol turns the corner is the old one: «¡Agua!»
+- **Ranks:** *familiar* (an officer: «Familiar Benítez, placa mil cuatrocientos ochenta y uno»), *alguacil*
+  (a sergeant: Ortiz), *comisario* (a station chief; the Inquisition really had comisarios), the Inquisidor
+  General. And *los secretas*, plain clothes, sworn in for the job: Don Amolao and el Chiflo are that.
+- **Uniform**, the police of every regime at once: a blue-black coat with silver buttons, the green cross of
+  the Office as a shoulder patch, a numbered tin badge (la placa), white gloves, and the tall black capirote
+  worn as a helmet, with the number painted on it; on the belt the *vara* (the alguacil's staff of the 1500s,
+  carried as a baton), shackles, a whistle, a sereno's ring of keys, a book of fines with carbon paper and a
+  rubber stamp, and a 1980s walkie-talkie that only crackles, which they answer anyway («Aquí farol siete.
+  Sin novedá. Cambio.»). Riot duty: a visor of smoked glass on the capirote and a shield with the green
+  cross. The one who directs handcarts at crossroads wears a white helmet and loves it.
+- **The lantern is the blue light.** On patrol it burns cold white. When an officer raises the alarm it
+  flashes blue and white and somebody swings a *matraca* (the wooden rattle that replaces the bells in Holy
+  Week): that is the siren. Where the light falls on you, you are seen, and what is seen is on file.
+- **Vehicles:** the patrol car is a black sedan chair with a blue lantern on the roof and SANTO OFICIO on
+  the door, carried at a trot by two familiares, with a third inside; prisoners go in *el furgón*, a barred
+  handcart.
+- **Procedure:** they patrol in pairs (*la pareja*); they never run, they «proceden»; «¡Alto! ¡Santo
+  Oficio!»; «Documentación, haga usté el favor» (the **cédula**, your paper of existence: Below you exist if
+  you are written in the **Registro**); checkpoints with a barrier; searches; fines for everything, in
+  triplicate; white tape across a street, printed SANTO OFICIO · NO PASAR; raids; anonymous denunciations
+  in a letterbox at every corner; and wanted posters, edictos headed SE BUSCA, with a drawing of Espe that
+  is a bad likeness in chapter 3 and gets better every chapter. They read you your rights: «Tiene usté
+  derecho a confesar. To lo que calle podrá ser utilizao en su contra.» To be caught is to be arrested,
+  never killed.
+- **What they police is opening.** Shut is safe; anything that opens is suspect and needs a licence: doors,
+  windows, umbrellas, books, mouths. A locksmith is the worst thing there is.
+- **The station:** the Castillo de San Jorge is the Jefatura: a front desk with a take-a-number machine and
+  a queue that has not moved since 1740, cells, an interview room watched through a confessional lattice,
+  the store of seized objects, the cédula office, the Registro.
 
 **La Llavisé** is the office the game is named for: the keeper of the keys of the thirteen lost gates of
 Seville. When the river rose, the Llavisé shut the gates and cried the warning: *¡ya avisé!* (I have warned
@@ -61,7 +118,7 @@ power over them, because they are not written anywhere.
 | `madeja` | Madeja, about 20, the last Llavisé. Named for the skein in NO8DO. She shuts. | Formal for her age, brought up on duty. Says exactly what she means. Slowly learns Espe's jokes. |
 | `maese` | **Maese Pérez el Organista**, blind, old, dead since the Christmas Eve he fell at the organ of Santa Inés, and still playing. The pipes of his organ run under every street of Below and he hears all of it. He taught the Llavisés that every lock is a chord. | Gentle, exact, amused. Talks in music: tuning, stops, rests, wind. Calls Espe "hija". Does not know he is dead, or prefers not to. |
 | `lucero` (model `inquisidor`) | **Fray Lucero**, Inquisitor General of Below. The enemy. He appears to be the one honest officer hunting the Llavisé's murderers. He ordered the murders. | Quiet, courteous, never raises his voice, never lies in a way you can catch. Says "we" for the Office. Light imagery. |
-| `familiar` | The familiares of the Holy Office. Named ones: Alguacil Ortiz (weary sergeant), Familiar Benítez (young, keen). | Procedural, polite: "Cédula, please." "Step into the light." |
+| `familiar` | The familiares of the Holy Office: the police of Below. Named ones: Alguacil Ortiz (weary sergeant, a month from his pension for two centuries), Familiar Benítez (young, keen, by the book). | Police procedure, polite: «Documentación, haga usté el favor.» «Póngase en la luz.» «Circulen.» |
 | `amolao` | Don Amolao, knife grinder, tall. Killer for hire, sworn in as a familiar "for the occasion". | Old-fashioned, flowery, patient. Loves his trade. Calls victims "customers". |
 | `chiflo` | El Chiflo, knife grinder, small. Plays the grinder's pan flute; you hear it before you see them. | Never speaks: he whistles. Amolao translates. |
 | `tieso` | **El Tieso**, chief of the Porteros, beggar at the Puerta del Perdón. Tieso means stiff, and broke. He is both. | Very correct, very poor. Bargains like a notary. Dry humour. |
@@ -74,6 +131,65 @@ power over them, because they are not written anywhere.
 | `mateo` | The Man of Stone. Would not kneel, and was made an example. | Slow, stubborn, kind. Talks about his knees. |
 | `cuelebre` (model `sierpe`) | **El Cuélebre**: the serpent of Calle Sierpes is a cuélebre of Asturias, a winged serpent that followed the silver south down the Vía de la Plata centuries ago and grew too old and heavy to fly on to the Mar Cuajada, the sea where old cuélebres go. It coiled under the street that took its name. It keeps a hoard of everything Seville has lost, and it **grants wishes**, exactly as worded. | Vast, slow, northern: speaks of rain, green, mist, cider, and cannot stand the heat. Scrupulous about wording. Homesick. |
 | `folk` | People of Below and Above. Market names: Paqui (lost-property stall), el Tío del Candado (padlocks), la Niña de los Peines. | Sevillian banter, quick, warm, afraid of lanterns. |
+
+## Estrafalarios: how each one looks, and what each one cannot help doing
+
+The player asked for outlandish characters with far more personality. This section overrides anything plainer
+above. Below is where Seville keeps what it could not throw away, and its people look and behave like it:
+every one of them is unmistakable in silhouette, wears their trade and their obsession on their body, and has
+manías (things they cannot help doing) that show in every scene they are in. The look is still real: real
+cloth, leather, tin, wax, bronze, worn and mended. Nobody is a cartoon and nobody is only a joke: the manía is
+how they survive. **Writers:** every time a character is on screen, at least one of their manías happens (in
+what they say, or as a `# pose` / `# sfx` / a line of narration), each has a turn of phrase nobody else uses,
+and people react to each other's manías. Give them wants in every scene, let them interrupt, be wrong, be
+funny, be petty. No character ever only delivers information.
+
+**And every one of them is from Seville, from some century of it, and usually from two at once. No
+postcards.** Below is where every Seville that ever was ended up, so its people are dressed out of all of
+them, mixed, and never as the souvenir shop imagines the city. The player asked for this in so many words:
+mix the styles of several eras, nobody a stereotype. The eras to draw on, with what they wore and carried:
+Roman Hispalis (tunics, togas, bullae, sandals, wax tablets); the Visigoths of Isidoro (ink-stained scholars,
+fibulae); Andalusí and Almohad Isbiliya (turbans, the aljuba and the almalafa, astrolabes, slippers, kufic
+embroidery); the Jewish quarter and the Castilian city of the 14th and 15th centuries (tocas, sayas, hoods,
+pattens); the port of the Indies and the Golden Age (ropilla and golilla, ruffs, sailors back from America
+with parrots and cacao, Cervantes' pícaros, Murillo's street children eating melon, friars, slaves and
+freedmen, bankers from Genoa); the 18th century (tricornes, wigs, the cigarreras of the Tobacco Factory, tin
+snuffboxes); the Romantic 19th (frock coats, top hats, crinolines, railwaymen, foreign travellers with
+sketchbooks); the Exposition of 1929 (cloche hats, linen suits, spats, boaters, regionalist tiles); the
+hungry 1940s and 50s (ration books, mended black, cardboard suitcases, manguitos, berets); the 1960s and
+70s (the Seat 600 family, emigrants, hippies, and the long hair and flares of rock andaluz); the 1980s
+(shoulder pads, perms, tracksuits, mullets, a radiocassette on the shoulder); the Expo of 1992 (a
+volunteer's uniform, a monorail ticket kept as a relic); and today (Espe). A person of Below typically wears
+the body of one century and the accessories of another, mended with a third, and takes it completely for
+granted. What makes them Sevillian is not costume: it is faces, hair and skin of here (dark hair and eyes,
+olive and sun-brown skin, old people small and lined by the sun), how they talk, hands that talk too, a
+chair brought out to the door to sit in the cool, a jacket over the shoulders at any temperature, pipas, a
+botijo, the two football colours as a feud nobody will explain. The things everyone abroad thinks of
+(flamenco dress, peineta, sombrero cordobés, the fan) turn up about as often as on a working Tuesday in the
+real city, which is almost never, and when one does it is on the wrong century: a Roman with a fan, a
+penitent's hood on a clerk.
+
+| Who | Look | Manías, wants, turn of phrase |
+| --- | --- | --- |
+| **Espe** | Esperanza Bravo, from the Barrio de Santa Cruz, and the only one dressed for this century: today, 2020s: small gold hoops and a little medal of the Esperanza (she is named for her) over a yellow work jacket with reflective bands, sewn all over with key-cutter's patches; a phone with a cracked screen in the back pocket of her work trousers; a ring of two hundred picks at her belt that she silences with one hand when she must be quiet; a head torch pushed up into short black hair; a pencil behind the ear; odd socks. | Talks to locks as to nervous animals («enga, bonita, que no te hago na») and to her moto. Prices everything aloud («eso son cuarenta euros más el desplazamiento»), including miracles. Counts pins under her breath. Cannot pass a shut door without trying it. Allergic to poetry and surrounded by it. Keeps a list, aloud, of «cosas que no existen», and it gets longer. |
+| **Madeja** | Almohad Isbiliya, the century the gates were built, patched with whatever Above has dropped since: an indigo aljuba to her bare feet with bands of kufic embroidery, keys hanging from its hem and hundreds more sewn in the lining that chime when she walks, worn over a faded 1992 Expo volunteer's sweatshirt; a black braid to her knees wound with red wool; a skein of the same wool at her belt; silver rings on her toes; ink-blue fingertips. | Says goodbye to every door she shuts («con Dios»). Cannot say the word "abrir": she says «lo otro». Counts in thirteens. Ties a red thread on anyone she decides to trust, without asking. Takes every joke literally, and laughs at it three scenes later, alone. Sleeps standing, leaning on doors. |
+| **Maese Pérez** | Blind white eyes; a white beard combed into two points; the black ropilla and stiff white golilla of 1650; a rank of small organ pipes strapped to his back that sigh and hum with his breathing; felt slippers; a candle stub stuck by its own wax to his hat brim; fingers always playing on the air, a table, your arm. | Hears the note of everything and says so («usté habla en fa sostenío, hija»; «esa puerta está un cuartito de tono baja»). Tunes people's moods. Counts time in compases. Apologises to the organ. Dead, and will not have it: «un constipao que se me ha alargao». |
+| **Fray Lucero, el Tenebrero** | 1500, kept up to date by an institution that never throws paper away: very tall, very thin; the white habit and black mantle of a Dominican without one stain; the smoked spectacles of an 1850s magistrate; white gloves; a 1950s civil servant's fountain pen and a wristwatch that has stopped; and on his back a tenebrario, the triangular Holy Week stand of fifteen candles, whose flames are cold and white and make a pointed halo behind his head. A little silver snuffer hangs at his belt. | A chief of police who has read theology: speaks of «seguridá», «orden» and «colaboración ciudadana», and means it. Puts out every warm light he passes, gently, between two fingers, without interrupting himself. Thanks people for their sincerity before they have spoken. Writes everything down with a pencil the size of a matchstick. Never says "yo": «nosotros», «este Santo Oficio». Calls everyone «hijo mío», «hija mía». His kindness always comes itemised. |
+| **Familiares** | The police of Below, of every regime at once (see "The Holy Office is the police"): blue-black coat with silver buttons, green-cross shoulder patch, numbered tin badge, white gloves, the capirote worn as a helmet with its number painted on, the vara as a baton, shackles, whistle, a sereno's keys, a book of fines, a crackling 1980s walkie-talkie, and the cold lantern on a pole that flashes blue on alarm. **Alguacil Ortiz**: the sergeant; his capirote is bent at the tip and pushed up like a visor to eat pipas; a moustache; one button missing. **Familiar Benítez**: brand new, everything polished, the badge upside down; salutes doors. | They patrol in pairs and bicker like a pair. Everything is a form and a fine («formulario de susto, por triplicao»); they stamp papers, walls, each other. They talk into the walkie-talkie though it only crackles. Ortiz complains of his feet and of his pension, which is due tomorrow, and it is always the eve; he would let most things go for a quiet shift. Benítez reads everyone their rights, including a cat. Unfailingly polite: «haga usté el favor de ponerse en la luz». |
+| **Don Amolao** | 1900: over two metres and thin as what he sharpens, in a regenerationist's black three-piece with a celluloid collar and a watch chain of razor blades; pushes a grinder's wheel on a single bicycle wheel; a black hat a metre wide; a waistcoat of scissors and razors that tinkle; a waxed moustache honed to two points; spats. | Cannot see a blunt thing without sharpening it: knives, pencils, arguments, other people's sentences. Tests an edge on his own moustache. His victims are «la clientela», with estimates and a guarantee. Bows. Enjoys his own vocabulary and gets one fine word a little wrong in every speech. |
+| **El Chiflo** | 1975: short and round; flared striped trousers, a rock andaluz band's T-shirt gone grey, a beret too small for him; the whetstone on his back like a snail's house; the pan flute on a cord; cheeks always full of air or of pipas. | Speaks only on the flute, and it is perfectly clear what he means; Amolao translates anyway, wrongly on purpose. Sentimental: cries at his own tunes. Spits pipa shells with great accuracy. |
+| **El Tieso** | The 1880s, never replaced: a tailcoat gone green with age; a starched collar cut from a cardboard box; a top hat with no top, in which sparrows live; a door knocker on his chest like a decoration; his own doormat rolled under one arm. He does not bend anywhere. | Sits by falling, rises by being levered. Bargains like a notary and writes receipts on old bus tickets. «Con la venia.» Penniless and tips everybody. Will not be hurried or thanked. |
+| **La Remedios** | A widow of the 1950s: mended black, a grey moño, and seven cardigans one over another, hung with hundreds of medals, scapulars and tin exvotos (legs, eyes, hearts) that rattle like rain; a folding chair strapped to her back; slippers of two colours; a cigarette that is never lit. | Has a remedio for everything and prescribes it unasked (vinegar, romero, a medal, a slap). Asks everyone for a light or a cigarette. Knew your grandmother. Warns, and then: «Ea. Ya avisé. Más no me dejan.» |
+| Other Porteros | **El Niño de las Monedas**: a man of seventy in a 1960s first-communion sailor suit sewn with coins of every reign like scales; decides everything on the toss of a coin and argues with the result. **La Seño**: a village schoolmistress of 1933 with a slate round her neck and a Republic-issue inkwell; marks everything you say out of ten, in andaluz, and takes points off for Castilian. | |
+| **Paqui** | The 1980s: a perm, shoulder pads, blue eyeshadow. Runs lost property, and wears it: a coat made of single gloves, four stopped watches on each arm, six pairs of spectacles on chains, one earring of every pair. A stopped clock for a brooch. | Labels everything and everybody (ties a tag to Espe's wrist before she has said hello). «¿Tiene usté el resguardo?» Knows what you have lost before you do. Can never find her own glasses. |
+| **El Lagarto** | A crocodile on his hind legs, dressed as an ambassador of the Sultan of Egypt in 1260 as a tailor of the 1929 Exposition would imagine one: a striped silk turban with an aigrette over a white linen suit, spats, a ring on every claw and a cigar he cannot light with those hands. Sleeps hanging from the ceiling, as he does in the cathedral. | Speaks of himself in the third person. Diplomatic immunity since 1260. Seals every deal by weeping, catches the tears in a little bottle and sells them. Everything is «un favorcito». Terrified of dentists. |
+| **La Giganta** | Two and a half metres of bronze gone green, helmet, shield and palm; she creaks; pigeons sit on her and she cannot shoo them. She always faces down the wind, so she turns away in the middle of conversations. | Opens with the weather: «Sopla de poniente:» and then her opinion, which changes with it. Apologises for turning her back. Honest to the point of rudeness about being a weather vane. Hates pigeons with a patience of centuries. |
+| **La Vieja del Candil** | The 1350s: tiny, in the toca and saya of King Pedro's time under a mountain of black wool, with a yoke across her shoulders from which a dozen lit oil lamps hang, and one on her head; a brass spyglass. | A witness for six hundred years, and she testifies about everything: «yo lo vi», including what you had for breakfast. Deaf when convenient. Her lamps have names and she scolds them. |
+| **La Cabeza del Rey Don Pedro** | A stone head, crowned, in a niche, carried about in a litter by four familiares. A chipped nose. | Bored for centuries. Passes sentence on whatever is in front of him («condenamos a ese farol, por feo»). Royal plural. Asks to have his nose scratched and is never obeyed. |
+| **Susona** | A skull on a tile over a door, with a fresh carnation somebody leaves her every day; she does not know who. | Cannot lie and cannot look away. Counts the people who pass without looking up; she is at four million and something. |
+| **Mateo, el Hombre de Piedra** | A Roman of Hispalis, in the toga he was wearing: stone to the neck, mossy, a pigeon's nest in the crook of his arm that he is rather proud of. | Complains of his knees, which he has not got. Will not be pitied. Gives directions to places that were knocked down in 1868. |
+| **El Cuélebre** | A winged serpent as long as the street, moss-green and mother-of-pearl, with a goat's beard; it keeps itself cool coiled round a block of ice the size of a chapel and fans itself with a paipái made from a galleon's sail; on its nose, spectacles made from two rose windows. | Asturian and homesick: rain, mist, cider, and nobody here knows how to pour it. A lawyer about wording: reads every wish back, clause by clause. Hums tonada. Calls Espe «guaja». Keeps the lost things of Seville in order and by date. |
+| **People of Below** | Each from one century and patched with others, as the paragraph above says: a Roman in a toga with a football scarf and a wax tablet he scrolls with one finger; an Almohad astronomer in a 1980s tracksuit selling tickets for a lottery that is drawn tomorrow; a cigarrera of 1790 with a radiocassette on her shoulder; a Golden Age sailor with a parrot and a 1992 monorail ticket; a 1929 lady in a cloche hat pushing a supermarket trolley; a rock andaluz hippie in a friar's habit. **El Tío del Candao** (a Genoese banker's gown of 1550, bicycle clips): his beard is plaited and shut with padlocks. **La Niña de los Peines** (a 1940s flowered housecoat over Visigothic jewellery): sells combs, only to the bald. People of Above look like anybody in Seville this morning. | Quick, warm, nosy, afraid of white light. Everybody has an opinion about Espe's jacket. |
 
 ## What really happened (the writers know; Espe learns it late)
 

@@ -20,6 +20,7 @@ paint(); addEventListener('resize', paint);
 const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300); cam.position.set(0, 2.2, 7); cam.lookAt(0, 1.2, 0); cam.updateMatrixWorld(true);
 const input = new Input(cv), heard = [];
 const eng = { input, gfx: { camera: cam }, player: { pos: new THREE.Vector3(0, 0, 5) }, fast: params.has('fast'), audio: { sfx: (n, o) => heard.push(o?.pitch ? n + '@' + o.pitch.toFixed(3) : n), voice: () => { heard.voice = (heard.voice || 0) + 1; }, setVolumes() {} }, onGesture: () => log('gesture') };
+if (params.has('desktop')) window.__desktop = { quit: () => log('desktop quit') };
 const ui = eng.ui = new UI(eng); window.ui = ui; window.eng = eng; window.heard = heard;
 for (const n of ['pause', 'restart', 'quit', 'quality']) ev.on(n, v => log('event', n, v ?? ''));
 (function loop() { requestAnimationFrame(loop); input.frame(); ui.update(1 / 60); input.endFrame(); })();

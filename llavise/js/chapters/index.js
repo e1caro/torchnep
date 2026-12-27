@@ -19,11 +19,11 @@ export const DISTRICTS = {
   castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
 };
-// Lo que compra el duende en el puesto de Paqui, en El Jueves. cost: el precio de cada nivel.
+// Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
 export const UPGRADES = [
-  { id: 'ganzua', name: 'Una ganzúa mejor', desc: 'Limada por el Tío del Candado. El punto donde asienta el pasador es más ancho.', cost: [6, 14] },
-  { id: 'bolsa', name: 'Un talego más hondo', desc: 'Llevas tres naranjas más.', cost: [4, 9] },
-  { id: 'suela', name: 'Suelas de esparto', desc: 'Alpargatas. Tus pasos se oyen menos lejos.', cost: [8, 16] },
-  { id: 'aceite', name: 'Aceite fino', desc: 'El candil arde más bajo y te enseña menos a los demás.', cost: [10] },
-  { id: 'brazo', name: 'Buen brazo', desc: 'Las naranjas llegan más lejos y aturden más tiempo.', cost: [7, 15] },
+  { id: 'ganzua', name: 'Una ganzúa mejor', desc: 'Limá por el Tío del Candao. El sitio donde asienta el pasador es más ancho.', cost: [6, 14] },
+  { id: 'bolsa', name: 'Un talego más hondo', desc: 'Te caben tres naranjas más.', cost: [4, 9] },
+  { id: 'suela', name: 'Suelas de esparto', desc: 'Alpargatas. Tus pasos se oyen desde menos lejos.', cost: [8, 16] },
+  { id: 'aceite', name: 'Aceite fino', desc: 'El candil arde más bajito y te enseña menos a los demás.', cost: [10] },
+  { id: 'brazo', name: 'Buen brazo', desc: 'Las naranjas llegan más lejos y dejan a uno tonto más rato.', cost: [7, 15] },
 ];

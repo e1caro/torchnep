@@ -125,7 +125,7 @@ export class World {
     this.nav.build(this.navBoxes, { maxAgents: 110 });
     for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
     // doors: a moved box follows each one
-    for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, d.h.holder.quaternion); d.open = d.target; this.poseDoor(d, 1); }
+    for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, _q.identity()); d.open = d.target; this.poseDoor(d, 1); }
     // loose things
     for (const l of this.loose) this.spawnLoose(l);
     // lamps, pools of light, shafts
@@ -163,7 +163,7 @@ export class World {
   // ---------- running ----------
   poseDoor(d, dt) {
     d.leaves.forEach((l, i) => { if (l.name === 'panel') l.position.y = d.base[i] + d.open * (d.opts.lift ?? 2.6); else l.rotation.y = d.base[i] + d.open * d.swing * (l.name === 'leafR' ? -1 : 1) * (d.opts.inward ? -1 : 1); });
-    if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, d.h.holder.quaternion); } }
+    if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, _q.identity()); } }
   }
   setDoor(id, open, instant = false) { const d = this.doors[id]; if (!d) return; d.target = open ? 1 : 0; if (instant) { d.open = d.target; this.poseDoor(d, 1); } }
 

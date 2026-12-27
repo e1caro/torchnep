@@ -13,7 +13,7 @@ const STILL = new Set(['cabeza', 'susona']);
 export class Actor {
   constructor(sys, id, kind, pos, o = {}) {
     const eng = sys.eng; Object.assign(this, { sys, eng, id, kind, o });
-    this.char = makeCharacter(kind, { seed: o.seed ?? 1, above: o.above, ...(o.char || {}) });
+    this.char = (eng.makeChar ?? makeCharacter)(kind, { seed: o.seed ?? 1, above: o.above, sex: o.sex, id, ...(o.char || {}) });
     this.pos = V(pos.x, pos.y, pos.z); this.vis = this.pos.clone(); this.yaw = o.yaw ?? pos.yaw ?? 0; this.vel = V(); this.speed = 0;
     this.solid = o.solid ?? true; this.radius = o.radius ?? 0.36; this.hidden = false; this.pose = o.pose ?? null; this.poseT = 0; this.talk = false; this.look = null; this.faceTo = null;
     this.walkSpeed = o.speed ?? 1.7; this.mode = 'idle'; this.goal = null; this.t = 0; this.think = Math.random() * 0.4; this.name = o.name ?? id; this.height = this.char.height;
@@ -80,12 +80,29 @@ export class Actor {
 }
 
 // ---------- pursuers ----------
+// The Holy Office is the police of Below (STORY.md). What an officer says aloud as their state changes; {n} is the
+// number of their lantern, which is also their call sign on a radio that only crackles.
+const POLICE = {
+  suspect: ['¿Quién anda ahí?', 'Póngase en la luz, haga usté el favor.', 'Aquí farol {n}. Ruido en el sector. Voy a mirar. Cambio.', '¿Hay alguien? Documentación.'],
+  lured: ['¿Eso qué ha sío?', 'Ruido sin licencia. Voy a mirar.', 'Como sea otra vez el gato, lo multo.'],
+  chase: ['¡Alto! ¡Santo Oficio!', '¡Alto ahí! ¡Documentación!', '¡Quieta! ¡Tiene usté derecho a confesar!', '¡Farol {n}! ¡La tengo a la vista!'],
+  search: ['Aquí farol {n}. La he perdío. Cambio.', 'No puede andar mu lejos.', 'Circulen. Aquí no hay na que ver.'],
+  calm: ['Farol {n}. Sin novedá. Cambio.', 'Habrá sío un gato.', 'Falsa alarma. Al parte va igual, por triplicao.'],
+  stunned: ['¡Ay! ¡Atentao a la autoridá!', '¡Mi capirote!'],
+  caught: ['Queda usté detenía. Tiene derecho a confesar.', 'Ea. Detenía. Y ahora, el papeleo.'],
+  idle: ['Farol {n}. Sin novedá. Cambio.', 'Circulen, circulen.', '...y me dice que la ventana se abrió sola.', 'Tres multas llevo hoy. Las tres por paraguas.', 'A ver si se acaba ya el turno.', 'Cambio. ...¿Cambio? Esto no va.', 'Se busca cerrajera. Metro sesenta y tantos. Chaqueta amarilla.'],
+};
+const POLICE_OWN = {
+  ortiz: ['Mañana me jubilo. Mañana.', 'Ojú, los pies.', 'Pipas. Lo único que no necesita sello.', 'Doscientos años de servicio y ni un trienio.'],
+  benitez: ['¡Sin novedá, mi alguacil!', 'Buenas noches, puerta.', 'Artículo primero: lo cerrao, cerrao está.', 'Tiene usté derecho a confesar. Usté también, gato.'],
+};
 class St extends YUKA.State { constructor(f) { super(); this.f = f; } enter(o) { o.stT = 0; this.f.enter?.(o); } execute(o) { this.f.run?.(o); } exit(o) { this.f.exit?.(o); } }
 
 export class Enemy extends Actor {
   constructor(sys, id, kind, pos, o = {}) {
     super(sys, id, kind, pos, { speed: 1.5, ...o }); this.enemy = true; this.important = true;
     this.route = (o.route ?? []).map(p => V(p.x, p.y, p.z)); this.ri = 0; this.sight = o.sight ?? 15; this.fov = (o.fov ?? 105) * Math.PI / 180; this.hear = o.hear ?? 1; this.runSpeed = o.run ?? 5.4; this.catchR = o.catchR ?? 1.05;
+    this.police = kind === 'familiar'; this.badge = 1 + (((o.seed ?? 1) * 7 + String(id).length * 3) % 23); this.chatT = 6 + Math.random() * 14;
     this.aware = 0; this.seen = false; this.last = null; this.home = this.pos.clone(); this.homeYaw = this.yaw; this.stT = 0; this.blind = !!o.blind; this.deaf = !!o.deaf; this.passive = !!o.passive; this.leash = o.leash ?? 60; this.waitAt = o.wait ?? 2.2;
     // Yuka: an entity that carries the eyes, a vision cone, and the Jolt world as the thing that blocks it
     this.ent = new YUKA.GameEntity(); this.vision = new YUKA.Vision(this.ent); this.vision.range = this.sight; this.vision.fieldOfView = this.fov;
@@ -102,26 +119,36 @@ export class Enemy extends Actor {
         if (e.aware > 0.4) e.fsm.changeTo('suspect');
       } }));
     this.fsm.add('suspect', new St({
-      enter: e => { halt(); e.say('?'); e.eng.audio?.sfx('alert_q', { pos: e.pos }); },
+      enter: e => { halt(); e.say('?'); e.eng.audio?.sfx('alert_q', { pos: e.pos }); e.shout('suspect'); e.alarm(1); },
       run: e => { if (e.last) e.faceTo = Math.atan2(e.last.x - e.pos.x, e.last.z - e.pos.z); if (e.stT > 0.9 && e.last && !e.moving) { e.moving = true; e.faceTo = null; go(e.last, e.walkSpeed * 1.25); }
         if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 3 && e.aware < 0.12 && (!e.last || dist2(e.pos, e.last) < 1.5 || e.stT > 12)) e.fsm.changeTo('search'); },
       exit: e => { e.moving = false; } }));
     this.fsm.add('chase', new St({
-      enter: e => { e.say('!'); e.lost = 0; e.rt = 0; e.eng.audio?.sfx('alert', { pos: e.pos }); ev.emit('chase', { actor: e, on: true }); },
-      run: e => { const pl = e.eng.player; e.lost = e.seen ? 0 : e.lost + e.dt; if ((e.rt -= e.dt) <= 0) { e.rt = 0.25; go(e.seen || e.lost < 1.5 ? pl.pos : e.last, e.runSpeed); }
+      enter: e => { e.say('!'); e.lost = 0; e.rt = 0; e.sirenT = 0.5; e.eng.audio?.sfx('alert', { pos: e.pos }); if (e.police) e.eng.audio?.sfx('whistle', { pos: e.pos }); e.shout('chase', 2.4); e.alarm(2); ev.emit('chase', { actor: e, on: true }); },
+      run: e => { const pl = e.eng.player; e.lost = e.seen ? 0 : e.lost + e.dt; if (e.police && (e.sirenT -= e.dt) <= 0) { e.sirenT = 1.7; if (performance.now() - (e.sys.sirenAt ?? 0) > 1500) { e.sys.sirenAt = performance.now(); e.eng.audio?.sfx('matraca', { pos: e.pos }); } }
+        if ((e.rt -= e.dt) <= 0) { e.rt = 0.25; go(e.seen || e.lost < 1.5 ? pl.pos : e.last, e.runSpeed); }
         if (dist2(e.pos, pl.pos) < e.catchR && Math.abs(e.pos.y - pl.pos.y) < 1.8 && !e.sys.safe) { halt(); e.fsm.changeTo('caught'); return; }
         if (e.lost > 4.5 || dist2(e.pos, e.home) > e.leash) e.fsm.changeTo('search'); },
       exit: e => ev.emit('chase', { actor: e, on: false }) }));
     this.fsm.add('search', new St({
-      enter: e => { e.say('…'); if (e.last) go(e.last, e.walkSpeed * 1.2); },
-      run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.fsm.changeTo('patrol'); } } }));
-    this.fsm.add('stunned', new St({ enter: e => { halt(); e.setPose('hurt'); e.say('✶'); }, run: e => { if (e.stT > (e.stunFor ?? 3)) { e.setPose(null); e.aware = Math.max(e.aware, 0.6); e.fsm.changeTo('suspect'); } } }));
-    this.fsm.add('lured', new St({ enter: e => { e.say('?'); go(e.last, e.walkSpeed * 1.2); }, run: e => { if (e.aware >= 1) e.fsm.changeTo('chase'); else if ((e.last && dist2(e.pos, e.last) < 1.4 && e.stT > 2) || e.stT > 10) e.fsm.changeTo('search'); } }));
-    this.fsm.add('caught', new St({ enter: e => { ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
+      enter: e => { e.say('…'); e.shout('search'); e.alarm(1); if (e.last) go(e.last, e.walkSpeed * 1.2); },
+      run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.shout('calm'); if (e.police) e.eng.audio?.sfx('radio', { pos: e.pos }); e.alarm(0); e.fsm.changeTo('patrol'); } } }));
+    this.fsm.add('stunned', new St({ enter: e => { halt(); e.setPose('hurt'); e.say('✶'); e.shout('stunned'); e.alarm(0); }, run: e => { if (e.stT > (e.stunFor ?? 3)) { e.setPose(null); e.aware = Math.max(e.aware, 0.6); e.fsm.changeTo('suspect'); } } }));
+    this.fsm.add('lured', new St({ enter: e => { e.say('?'); e.shout('lured'); e.alarm(1); go(e.last, e.walkSpeed * 1.2); }, run: e => { if (e.aware >= 1) e.fsm.changeTo('chase'); else if ((e.last && dist2(e.pos, e.last) < 1.4 && e.stT > 2) || e.stT > 10) e.fsm.changeTo('search'); } }));
+    this.fsm.add('caught', new St({ enter: e => { e.shout('caught', 3); ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
     this.fsm.add('still', new St({ enter: e => halt(), run: () => {} }));
     this.fsm.changeTo(this.passive ? 'still' : 'patrol');
   }
   say(mark) { this.mark = mark; this.markT = 2.2; }
+  /** An officer says one of the lines for what they are doing (only officers talk, and only within earshot of the player). */
+  shout(what, sec = 2.8) {
+    if (!this.police || this.hidden || this.quiet || this.o.mute) return; const pl = this.eng.player; if (!pl || this.pos.distanceTo(pl.pos) > 24) return;
+    let list = POLICE[what]; if (what === 'idle') { const own = POLICE_OWN[String(this.id).replace(/\d+$/, '')]; if (own && Math.random() < 0.7) list = own; } if (!list) return;
+    const now = performance.now(); if (what === 'idle' && now - (this.sys.saidAt ?? 0) < 9000) return; this.sys.saidAt = now;
+    this.eng.ui?.bark?.(() => this.head, list[(Math.random() * list.length) | 0].replace('{n}', this.badge), sec);
+  }
+  /** The lantern: 0 cold and steady, 1 looking, 2 the blue light. The figure shows it if it knows how. */
+  alarm(n) { this.alarmLevel = n; try { this.char.setAlarm?.(n); } catch (e) { /* a figure without a lantern */ } }
   get state() { const f = this.fsm; for (const n of ['chase', 'suspect', 'search', 'stunned', 'lured', 'caught', 'still', 'patrol']) if (f.in(n)) return n; return 'patrol'; }
   /** Something made a noise at p that carries r metres. */
   noise(p, r) { if (this.deaf || this.passive || this.fsm.in('chase') || this.fsm.in('stunned')) return; if (this.pos.distanceTo(p) < r * this.hear) { this.last = V(p.x, p.y, p.z); if (!this.fsm.in('lured')) this.fsm.changeTo('lured'); else if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.requestMoveTarget(c); } } }
@@ -149,6 +176,7 @@ export class Enemy extends Actor {
       else this.aware = clamp(this.aware - step * (chasing ? 0.12 : 0.22));
     }
     this.fsm.update();
+    if (this.police && this.fsm.in('patrol') && (this.chatT -= dt) < 0) { this.chatT = 16 + Math.random() * 26; if (this.aware < 0.05) { this.shout('idle', 3.2); if (Math.random() < 0.4 && this.pos.distanceTo(pl.pos) < 18) this.eng.audio?.sfx('radio', { pos: this.pos }); } }
     if (this.markT > 0) this.markT -= dt;
   }
 }

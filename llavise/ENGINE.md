@@ -6,7 +6,8 @@ the worked example: `js/districts/santacruz.js`, `js/chapters/ch01.js`, `story/c
 A **district** is a level: geometry, lamps, doors, pickups, named places. A **chapter** is a script that plays
 in one district: beats in order, each an async function. Its **dialogue** is an ink file.
 You write three files per chapter: `js/districts/<name>.js`, `js/chapters/chNN.js`, `story/chNN.ink`.
-All text the player reads is **Spanish** (see STORY.md). Code, comments and ids are English.
+All text the player reads is in **andaluz** (the spelling guide is the Language section of STORY.md). Code,
+comments and ids are English.
 
 ## Running and testing
 
@@ -119,10 +120,27 @@ niche0..13 doorFront doorBack pool`; `gate({ kind: 'real'|'postigo' })` leaves `
 h })` anchor `seat`; `fountain({ kind: 'patio'|'wall' })`; `well()`; `giralda({ h })` the tower as a
 landmark; `rootsCeiling` (use `vault`).
 
-**U2 (second set, `w.eng.U2`)** — read the header comments of `js/monu2.js` for exact options and anchors:
-`organ`, `nave`, `pipeRoom`, `castleHall`, `cellBlock`, `registro`, `nicheKing`, `kiln`, `potShelf`,
-`torreOro`, `chain`, `capstan`, `quay`, `rampFlight`, `rampLanding`, `belfry`, `coilWall`, `coilCorner`,
-`hoard`, `sluice`, `banner`, `checkpoint`, `litter`, `churchDoor`.
+**U2 (second set, `w.eng.U2`)** — read the header comments of `js/monu2.js` for exact options and view any
+piece with `tests/preview.html?m=monu2&v=<name>`. Options; anchors; **moving children** (reach them with
+`h.dyn('name')`, or put the part in `w.door(id, part, ...)` when it has leaves or a panel):
+`organ({ w, h })` seat keys top stop0-3; **keys stop0-3** (the default does not fit the nave's loft: use
+`{ w: 8.4, h: 7.6 }`) · `nave({ bays, w, bayLen, h })` chapel0-6 altar door loft stairFoot crypt choir;
+**slab** · `pipeRoom({ w, d, h, kind })` lever door wheel task seal path0-2; **wheel lever bellows seal**
+by kind · `castleHall({ w, d, h })` chair0-2 dock door side · `cellBlock({ cells })` cellN lockN in out;
+**doorN** · `registro()` stamp book stand; **book** · `nicheKing()` head lock ask; **grille** ·
+`kiln()` fire door top · `potShelf({ w, rows, seed })` jar0-5 · `torreOro()` door chain top ·
+`chain({ len, sag })` a b mid · `capstan()` lock chain; **drum** · `quay({ len })` steps water cargo boat;
+**boat** · `rampFlight({ w, len, rise })` in out window lamp · `rampLanding({ w })` in out door post ·
+`belfry()` rope0-3 pivot hatch; **bell0-3** with wrappings **wrap0-3** nested inside them
+(`bell.getObjectByName('wrap0')`) · `coilWall({ len, h, seed })`, `coilCorner({ r, h, seed })` a b ·
+`hoard({ r, seed })` key top ask · `sluice({ w, h })` wheel stand; **panel crank** · `banner({ h })` top ·
+`checkpoint()` desk clerk barrier post0-1; **barrier** · `litter()` head bearer0-3 ·
+`churchDoor({ kind: 'perdon' | 'parroquia' })` beggar ask cover door lock; **leafL leafR lid**.
+Ramps: a flight climbs towards -Z to (0, rise, -len). A landing's centre is the flight's `out` + (0, 0, -w/2);
+the next flight starts at the landing's `out` (-w/2, 0, 0) turned +90°. The world swings by itself any moving
+child whose name contains `bell` (so also `bellows`) and spins any named `wheel`. Cell doors, the grille and
+the barrier carry their collider in `child.userData.collider`; the church door's leaves have none (put a
+`w.blocker` there while it is shut, or use `w.door`).
 
 **P (props)** — `naranjo({ h, seed })`, `orange()`, `palmera`, `maceta({ kind: 'floor'|'wall'|'row' })`,
 `buganvilla({ w, h })` (origin at the wall top), `farol({ kind: 'post'|'post2'|'wall'|'hanging' })` (lights;
@@ -133,10 +151,26 @@ wall and hanging have their origin at the fixing point), `candil()`, `vela({ n }
 `placa({ text })`, `tapaNo8do()`, `rejilla()`, `cajetin()`, `moto()`, `llavero()`, `llaveGrande({ kind })`,
 `campana()`, `piedraAfilar()`, `compuerta({ w, h })` child `panel`, `azulejoPerdido({ n })`.
 
-Characters (`g.spawn(id, kind, at)`): espe, madeja, maese, inquisidor (Fray Lucero), familiar (`{ seed }`,
-`{ char: { rank: 'alguacil' } }`), amolao, chiflo, tieso, mendigo (`{ seed }`), lagarto, giganta, vieja,
-mateo, cabeza, susona (the last two do not walk), folk (`{ seed, above }`). Poses: `kneel pick throw sit
-hurt down hold point` and, for maese, `play listen`; for the inquisidor, `bless`.
+Characters (`g.spawn(id, kind, at, { seed, name, sex })`): espe, madeja, maese, inquisidor (Fray Lucero),
+familiar (`{ seed }`), amolao, chiflo, tieso, mendigo (`{ seed }`), vieja, folk (`{ seed, above, sex }`), and the
+ones who are not people: lagarto, giganta, cabeza, susona, mateo (the last three do not walk). A named actor
+is dressed by its **id** when the cast knows it, whatever the kind: use the ids `remedios`, `paqui`, `nino`
+(el Niño de las Monedas), `seno` (la Seño), `encarna`, `ortiz`, `benitez`, `tiodelcandao`, `lucero`, with the
+nearest kind as fallback (`g.spawn('ortiz', 'familiar', ...)`). Poses: `kneel pick throw sit hurt down hold
+point`, and `play listen` (maese), `bless` (inquisidor). STORY.md's "Estrafalarios" table says what each
+looks like and what each cannot help doing: stage it.
+
+**The Holy Office is the police of Below** (STORY.md has the whole translation: ranks, uniform, procedure,
+vocabulary). The engine already does this for every enemy of kind `familiar`, so do not script it again: they
+say police lines aloud as their state changes («¡Alto! ¡Santo Oficio!», «Documentación», «Farol siete. Sin
+novedá. Cambio.»; ids `ortiz` and `benitez` have their own), blow a whistle and swing the rattle that is their
+siren when they give chase, their lantern goes to the blue light, and being caught by one is an arrest
+(«Detenía»). Give `g.enemy(..., { mute: true })` to one who must keep quiet in a scripted scene. What is yours
+to stage: patrols **in pairs**, a checkpoint asking for the cédula (`U2.checkpoint`), white tape across a
+street (SANTO OFICIO · NO PASAR), SE BUSCA posters of Espe, a denunciation letterbox at a corner, fines, the
+patrol sedan chair with its blue lantern. The second monument set is getting pieces for these (`U2.cordon`,
+`U2.wanted`, `U2.patrolChair`, `U2.furgon`, `U2.buzon`, `U2.frontDesk`): they may not exist yet when you read
+this, so call them guarded (`U2.cordon?.({ len: 4 })`) and place them only if they return something.
 
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
 
@@ -232,7 +266,7 @@ name, and flags the game already has are copied in before a knot runs. Tags afte
 # door:gate:open   # glow:cabeza:1   # fade:out:1
 ```
 
-Writing: STORY.md's voices. Aim for 60 to 110 spoken lines a chapter. Give choices that show who Espe is;
+Writing: andaluz, STORY.md's voices and manías. Aim for 80 to 130 spoken lines a chapter. Give choices that show who Espe is;
 a few should set flags that a later chapter reads (list the ones you add in your report).
 
 ## What a finished chapter has
@@ -240,7 +274,7 @@ a few should set flags that a later chapter reads (list the ones you add in your
 1. A district that looks like its real place, lit, closed, with collectibles and at least one optional corner.
 2. 5 to 9 beats with different kinds of play (walk and talk, stealth, a chase, a lock, a physics or
    timing puzzle, a choice), 15 to 25 minutes for a first-time player.
-3. Dialogue in Spanish in the voices of STORY.md, compiled without errors.
+3. Dialogue in andaluz in the voices and with the manías of STORY.md, compiled without errors.
 4. A clean run of the test player from the start and from the last beat, and screenshots you have looked at.
 5. Codex entries for the real places and legends you used, in YOUR chapter's file `js/codex/chNN.js`
    (`{ id, kind: 'legend' | 'person' | 'place', title, text, real, tile? }`, Spanish; `real` says only what you

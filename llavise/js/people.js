@@ -15,7 +15,7 @@ const rngOf = seed => { let a = (seed * 2654435761 + 1013904223) >>> 0; return (
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), san = n => n.replace(/\s/g, '_');
 
 // ------------------------------------------------------------------ who is made of what. h: height (m), w: width and depth against a natural figure
-const NF = 6, NM = 7; // people in the crowd set
+const NF = 10, NM = 11; // people in the crowd set
 const CAST = {
   espe: () => ({ s: 'f', head: 'espe', body: 'jacket', h: 1.68 }),
   madeja: () => ({ s: 'f', head: 'madeja', body: 'coatf', h: 1.66 }),
@@ -23,11 +23,11 @@ const CAST = {
   inquisidor: () => ({ s: 'm', head: 'inq', body: 'habit', extra: [['mantle', 0x1c1b1e]], h: 1.93, w: 0.95, stern: 0.55, cross: true }),
   familiar: o => ({ s: 'm', head: ['fam1', 'fam2', 'bald'][(o.seed ?? 0) % 3], body: 'coatm', h: 1.76 + ((o.seed ?? 0) * 0.37 % 1) * 0.1, hat: 'teja', stern: 0.4 }),
   mendigo: o => [{ s: 'm', head: 'beanie', body: 'flannel', h: 1.74, stoop: 0.12, ground: true }, { s: 'm', head: 'wood', body: 'hoody', h: 1.7, stoop: 0.14, ground: true }, { s: 'm', head: 'grey', body: 'vest', h: 1.72, stoop: 0.16, ground: true }, { s: 'f', head: 'vieja', body: 'rags', h: 1.56, stoop: 0.2, ground: true }][(o.seed ?? 0) % 4],
-  tieso: o => ({ s: 'm', head: (o.seed ?? 0) % 2 ? 'wood' : 'grey', body: 'kurta', extra: [['mantle', 0x8a6f52]], h: 1.76, stoop: 0.1, ground: true }),
+  tieso: o => ({ s: 'm', head: 'grey', body: 'kurta', extra: [['mantle', 0x8a6f52]], h: 1.76, stoop: 0.1, ground: true }),
   vieja: () => ({ s: 'f', head: 'vieja', body: 'chador', h: 1.5, stoop: 0.3, slow: 0.75 }),
   amolao: () => ({ s: 'm', head: 'bald', body: 'coatm', h: 2.12, w: 0.9, hat: 'ancha', stoop: 0.08 }),
   chiflo: () => ({ s: 'm', head: 'chiflo', body: 'round', h: 1.56, w: 1.17, cheer: 0.35 }),
-  folk: o => { const r = rngOf((o.seed ?? 1) + 40), s = o.sex ?? (r() < 0.5 ? 'f' : 'm'), n = s === 'f' ? NF : NM, a = floor(r() * n); let b = floor(r() * n); if (s === 'm' && (a === 4 || b === 4)) b = a; return { s, head: s + a, body: s + b, h: (s === 'f' ? 1.6 : 1.72) + r() * 0.12, cheer: r() * 0.2, crowd: true }; },
+  folk: o => { const r = rngOf((o.seed ?? 1) + 44), s = o.sex ?? (r() < 0.5 ? 'f' : 'm'), n = s === 'f' ? NF : NM, a = floor(r() * n); let b = floor(r() * n); if (s === 'm' && (a === 4 || b === 4)) b = a; return { s, head: s + a, body: s + b, h: (s === 'f' ? 1.6 : 1.72) + r() * 0.12, cheer: r() * 0.2, crowd: true }; },
 };
 export const PEOPLE = Object.keys(CAST);
 const RIG_H = { f: 1.735, m: 1.795 }, WALK_V = { f: 1.214, m: 1.012 };
@@ -60,7 +60,7 @@ function finish(m, name, part) {
   if (name === 'hair') { m.transparent = true; m.alphaTest = 0.22; m.depthWrite = true; m.side = THREE.DoubleSide; m.forceSinglePass = true; }
   if (name === 'head') headMaterial(m); for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4; if (m.normalMap && name !== 'head') m.normalScale.setScalar(1.15); return m;
 }
-const wrapLight = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 sw = vec3( 0.30, 0.10, 0.06 ) * skinK; vec3 irradiance = saturate( ( vec3( dot( geometryNormal, directLight.direction ) ) + sw ) / ( 1.0 + sw ) ) * directLight.color;');
+const wrapLight = THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'vec3 sw = vec3( 0.30, 0.10, 0.06 ) * skinK; reflectedLight.directDiffuse += saturate( ( vec3( dot( geometryNormal, directLight.direction ) ) + sw ) / ( 1.0 + sw ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );');
 function headMaterial(m) {
   const glow = m.userData.glow = { value: 0 };
   m.onBeforeCompile = s => {
@@ -140,7 +140,7 @@ export function makePerson(kind, opts = {}) {
   const foot = (s, x, y, z, pitch, yaw, w, kx = 0) => { const sg = s === 'L' ? 1 : -1; ik('leg' + s, sg * x, y, z, sg * (yaw * 0.9 + kx), 0.05, 1, w); const i = id[s + ' Foot']; _q2.copy(eul(pitch, sg * yaw, 0)).multiply(rig.wq[i]); setRoot(i, _q2.clone(), w); };
   const hand = (s, x, y, z, w, ex = 0.45, ey = -0.7, ez = -0.55) => { const sg = s === 'L' ? 1 : -1; ik('arm' + s, sg * x, y, z, sg * ex, ey, ez, w); };
   const wrist = (s, flex, twist, w) => { const b = bones[id[s + ' Hand']]; b.quaternion.multiply(_q2.setFromAxisAngle(X, twist * w * (s === 'L' ? 1 : -1))); b.quaternion.multiply(_q2.setFromAxisAngle(_v.set(0, 0, 1), flex * w)); };
-  const fist = (s, k, w = 1, only = 9) => { for (let f = 1; f < 5; f++) if (only === 9 || f >= only) for (const j of ['', '1', '2']) { const b = bones[id[`${s} Finger${f}${j}`]]; b.quaternion.slerp(_q2.fromArray(rig.q[id[`${s} Finger${f}${j}`]]).multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), -k * (j ? 1.25 : 0.95))), w); } };
+  const fist = (s, k, w = 1, only = 9) => { for (let f = 1; f < 5; f++) if (only === 9 || f >= only) for (const j of ['', '1', '2']) { const b = bones[id[`${s} Finger${f}${j}`]]; b.quaternion.slerp(_q2.fromArray(rig.q[id[`${s} Finger${f}${j}`]]).multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), k * (j ? 1.25 : 0.95))), w); } if (only === 9 && k > 0.5) for (const j of ['1', '2']) { const b = bones[id[`${s} Finger0${j}`]]; b.quaternion.slerp(_q2.fromArray(rig.q[id[`${s} Finger0${j}`]]).multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), k * 0.7)), w); } };
   const shift = (x, y, z, w) => pel.position.lerp(_v.set(x, y, z), w);
   const spine = (x, y, z, w) => { for (const n of ['Spine', 'Spine1', 'Spine2']) turn(n, x * w / 3, y * w / 3, z * w / 3); };
   const POSES = {
@@ -152,8 +152,8 @@ export function makePerson(kind, opts = {}) {
     hurt(w, t) { const k = keys(t, 0, 0, 0.1, 1, 0.35, 0.85, 0.8, 0.45) * w; shift(0, restY - 0.09, -0.15, k); foot('L', 0.12, an, 0.16, 0, 0.1, k); foot('R', 0.13, an + 0.06 * max(0, sin(clamp(t / 0.25) * PI)), -0.36, 0.25, 0.3, k); spine(0.4, 0.35, 0.1, k); turn('Head', 0.25 * k, 0, 0.2 * k); hand('L', 0.02, 1.12, 0.24, k); hand('R', 0.42, 1.05, 0.05, k); },
     down(w) { const b = sin(S.t * 2.1); shift(0, 0.12, 0, w); foot('L', 0.17, an * 0.8, L1 + L2 - 0.02, -0.9, 0.35, w); foot('R', 0.12, an, L1 * 0.98, 0, 0.12, w); spine(0.16 + 0.03 * b, 0, -0.16, w); turn('Neck', 0.2 * w, 0.1 * w, -0.1 * w); turn('Head', 0.25 * w, 0.1 * w, -0.15 * w); hand('L', 0.0, 0.42, 0.24, w); hand('R', 0.36, 0.06, -0.08, w, 0.5, 0, -1); wrist('R', -1.1, 0, w); },
     hold(w) { const q = sin(S.t * 17) * 0.008 + sin(S.t * 23) * 0.005; shift(q * 0.3, restY - 0.12, -0.05, w); foot('L', 0.27, an, 0.12, 0, 0.35, w); foot('R', 0.27, an, -0.2, 0.1, 0.35, w); spine(0.08 + q, 0, 0, w); hand('L', 0.7, 1.42 + q, 0.12, w, 0.1, -1, -0.4); hand('R', 0.7, 1.42 - q, 0.12, w, 0.1, -1, -0.4); wrist('L', -0.9, 0, w); wrist('R', -0.9, 0, w); },
-    point(w) { const y = clamp(S.lw * S.ly, -0.9, 0.9), p = S.lw * S.lp, sh = rp(id['R UpperArm'], V()), r = UA + rig.limb.armR.lb - 0.015, a = y * 0.9; spine(0.02, y * 0.4 + 0.15, 0, w); rp(id['R UpperArm'], sh); const h = 0.02 * sin(S.t * 1.9); ik('armR', sh.x + sin(a) * r * cos(p), sh.y - sin(p) * r + h - 0.03, sh.z + cos(a) * r * cos(p), -0.5, -1, -0.2, w); fist('R', 1.1, w, 2); fist('R', 0.02, 0); const f = bones[id['R Finger1']]; f.quaternion.slerp(_q2.fromArray(rig.q[id['R Finger1']]), w); },
-    play(w) { const q = S.t * 2.1, a = sin(q * 0.37 + 1), b = sin(q * 0.29); spine(0.12 + 0.07 * sin(q * 0.5), 0.05 * a, 0.05 * sin(q * 0.25), w); turn('Head', (0.05 + 0.08 * sin(q * 0.5 + 1.2)) * w, 0.12 * sin(q * 0.21) * w, 0.08 * sin(q * 0.25) * w); hand('L', 0.17 + 0.07 * a, 0.83 + 0.02 * max(0, sin(q * 2)), 0.46, w); hand('R', 0.17 + 0.08 * b, 0.83 + 0.02 * max(0, sin(q * 2 + 2)), 0.46, w); for (const s of ['L', 'R']) { fist(s, 0.3, w); for (let f = 1; f < 5; f++) bones[id[`${s} Finger${f}`]].quaternion.multiply(_q2.setFromAxisAngle(_v.set(0, 0, 1), -0.3 * w * max(0, sin(S.t * 7.3 + f * 2.1 + (s === 'L' ? 1.3 : 0))))); } },
+    point(w) { const y = clamp(S.lw * S.ly, -0.9, 0.9), p = S.lw * S.lp, sh = rp(id['R UpperArm'], V()), r = UA + rig.limb.armR.lb - 0.015, a = y * 0.9; spine(0.02, y * 0.4 + 0.15, 0, w); rp(id['R UpperArm'], sh); const h = 0.02 * sin(S.t * 1.9); ik('armR', sh.x + sin(a) * r * cos(p), sh.y - sin(p) * r + h - 0.03, sh.z + cos(a) * r * cos(p), -0.5, -1, -0.2, w); fist('R', 1.1, w, 2); const f = bones[id['R Finger1']]; f.quaternion.slerp(_q2.fromArray(rig.q[id['R Finger1']]), w); },
+    play(w) { const q = S.t * 2.1, a = sin(q * 0.37 + 1), b = sin(q * 0.29); spine(0.12 + 0.07 * sin(q * 0.5), 0.05 * a, 0.05 * sin(q * 0.25), w); turn('Head', (0.05 + 0.08 * sin(q * 0.5 + 1.2)) * w, 0.12 * sin(q * 0.21) * w, 0.08 * sin(q * 0.25) * w); hand('L', 0.17 + 0.07 * a, 0.83 + 0.02 * max(0, sin(q * 2)), 0.46, w); hand('R', 0.17 + 0.08 * b, 0.83 + 0.02 * max(0, sin(q * 2 + 2)), 0.46, w); for (const s of ['L', 'R']) { fist(s, 0.3, w); for (let f = 1; f < 5; f++) bones[id[`${s} Finger${f}`]].quaternion.multiply(_q2.setFromAxisAngle(_v.set(0, 0, 1), 0.35 * w * max(0, sin(S.t * 7.3 + f * 2.1 + (s === 'L' ? 1.3 : 0))))); } },
     listen(w) { hand('R', 0.17, 1.6, 0.12, w, 0.8, -0.7, 0.1); wrist('R', 0, 0.6, w); fist('R', 0.25, w); turn('Head', -0.04 * w, 0.28 * w, 0.2 * w); },
     bless(w) { hand('R', 0.22, 1.5 + 0.008 * sin(S.t * 1.1), 0.32, w, 0.5, -1, -0.2); wrist('R', -0.5, 1.2, w); fist('R', 1.15, w, 3); },
   };
@@ -190,7 +190,7 @@ export function makePerson(kind, opts = {}) {
     S.ex = damp(S.ex, ex, 26, dt); S.ey = damp(S.ey, ey, 26, dt); turn('LEye', S.ey, S.ex, 0); turn('REye', S.ey, S.ex, 0);
     if (S.talk > 0.01) { const n = sin(t * 5.3) * 0.5 + sin(t * 3.1 + 1) * 0.5; turn('Head', S.talk * 0.035 * n, S.talk * 0.03 * sin(t * 1.7), S.talk * 0.025 * sin(t * 2.3)); }
     // ---- face
-    if ((S.bn -= dt) < 0) { S.bn = rnd() < 0.15 ? 0.25 : 2 + rnd() * 4; S.bl = 1; } S.bl = max(0, S.bl - dt / 0.19); const hurtK = S.P.hurt || 0, dn = S.P.down || 0, bl = max(sin(PI * clamp(S.bl)), def.blind ? 0.42 : 0, 0.8 * dn, hurtK * 0.7, clamp(S.ey * 1.2, 0, 0.35)); setMorph('blinkL', bl); setMorph('blinkR', bl);
+    if ((S.bn -= dt) < 0) { S.bn = rnd() < 0.15 ? 0.25 : 2 + rnd() * 4; S.bl = 1; } S.bl = max(0, S.bl - dt / 0.19); const hurtK = S.P.hurt || 0, dn = S.P.down || 0, bl = max(sin(PI * clamp(S.bl)), def.blind ? 0.42 : def.stern ? 0.2 : 0.08, 0.8 * dn, hurtK * 0.7, clamp(S.ey * 1.2, 0, 0.35)); setMorph('blinkL', bl); setMorph('blinkR', bl);
     const T = S.talk, sy = max(0, sin(t * 11.3) * 0.5 + sin(t * 7.1) * 0.45 + 0.25), sel = sin(t * 4.7 + seed) + sin(t * 2.9), sil = smooth(-0.75, -0.45, sin(t * 0.9 + seed)), m = T * sil; setMorph('jaw', m * sy * 0.22 + 0.25 * hurtK); setMorph('aa', m * sy * smooth(0.2, 1, sel) * 0.75); setMorph('ee', m * sy * smooth(0, -0.9, abs(sel) - 0.9) * 0.6); setMorph('oh', m * sy * smooth(-0.2, -1, sel) * 0.75); setMorph('pp', m * smooth(0.25, 0, sy) * 0.5);
     const sm = (def.cheer || 0) + 0.12 * T * max(0, sin(t * 0.7)); setMorph('smileL', sm); setMorph('smileR', sm * 0.9); const fr = (def.stern || 0) + 0.6 * hurtK + 0.3 * dn; setMorph('browL', fr); setMorph('browR', fr); setMorph('frownL', (def.stern || 0) * 0.6); setMorph('frownR', (def.stern || 0) * 0.6); setMorph('browUp', T * 0.35 * max(0, sin(t * 1.3 + seed)) + (def.blind ? 0.3 : 0));
   }
