@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>sandbox</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"../vendor/BufferGeometryUtils.js","three/examples/jsm/postprocessing/Pass.js":"../vendor/three-Pass.js","postprocessing":"../vendor/postprocessing/postprocessing.js","n8ao":"../vendor/n8ao/N8AO.js","jolt":"../vendor/jolt/jolt-physics.wasm-compat.js","@recast-navigation/core":"../vendor/recast/core.mjs","@recast-navigation/wasm":"../vendor/recast/wasm-compat.js","@recast-navigation/generators":"../vendor/recast/generators.mjs","yuka":"../vendor/yuka/yuka.module.js","inkjs":"../vendor/inkjs/ink-full.mjs","nipplejs":"../vendor/nipplejs/nipplejs.mjs","@tweenjs/tween.js":"../vendor/tween/tween.esm.js"}}</script>
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../vendor/effekseer/effekseer.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { setQuality, params } from '../js/core.js';
+setQuality(params.get('q') || 'high');
+const { Gfx } = await import('../js/gfx.js'); const { Phys, loadJolt } = await import('../js/phys.js'); const { Nav, loadRecast } = await import('../js/nav.js'); const { Fx } = await import('../js/fx.js');
+const gfx = new Gfx(document.getElementById('c')); gfx.setMood(params.get('mood') || 'below');
+await loadJolt(); await loadRecast(); const phys = new Phys(), nav = new Nav(), fx = new Fx(gfx); console.log('fx', await fx.init());
+const mat = new THREE.MeshStandardMaterial({ color: 0xefe7d6, roughness: 0.85 }), flo = new THREE.MeshStandardMaterial({ color: 0x6f6a66, roughness: 0.6 });
+const boxes = [{ size: [40, 0.4, 40], pos: [0, -0.2, 0] }, { size: [6, 5, 0.5], pos: [0, 2.5, -6] }, { size: [0.5, 5, 8], pos: [-5, 2.5, -2] }, { size: [2, 1, 2], pos: [3, 0.5, -2] }];
+for (const b of boxes) { const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), b.size[0] > 30 ? flo : mat); m.position.set(...b.pos); m.castShadow = m.receiveShadow = true; gfx.world.add(m); }
+phys.addStatic(boxes); console.log('nav', nav.build(boxes));
+gfx.setLamps([{ pos: new THREE.Vector3(-3, 3, -4.5), intensity: 1, ground: 0 }, { pos: new THREE.Vector3(4, 3.2, 1), intensity: 1, ground: 0 }, { pos: new THREE.Vector3(-8, 3, 6), intensity: 1, ground: 0 }]);
+gfx.setShafts([{ pos: new THREE.Vector3(2, 12, 3), h: 12, r: 1.4 }]);
+gfx.addWater(4, 2, 14, 12, 0.05, { reflect: true });
+const balls = []; for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), new THREE.MeshStandardMaterial({ color: 0xf08a1c, roughness: 0.5 })); m.castShadow = true; gfx.world.add(m); balls.push(phys.addDynamic(m, { shape: 'sphere', size: [0.14], mass: 0.3, pos: new THREE.Vector3(3 + Math.random() * 0.6, 3 + i * 0.4, -2 + Math.random() * 0.6), sleeping: false, restitution: 0.4 })); }
+const ch = phys.addCharacter({ pos: new THREE.Vector3(-2, 0.2, 2) }); const pm = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1), new THREE.MeshStandardMaterial({ color: 0xd9a23f })); pm.castShadow = true; gfx.actors.add(pm);
+const ag = nav.addAgent({ x: -8, y: 0, z: 8 }, { speed: 2 }); ag.requestMoveTarget(nav.closest({ x: 6, y: 0, z: -3 })); const am = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1), new THREE.MeshStandardMaterial({ color: 0x1f4fa3 })); gfx.actors.add(am);
+gfx.camera.position.set(7, 4.5, 11); gfx.camera.lookAt(0, 1.2, -1);
+fx.play('seal', new THREE.Vector3(-2, 0.1, -3), { scale: 1 }); fx.play('water', new THREE.Vector3(8, 0.1, 6)); fx.burst(new THREE.Vector3(0, 2, 0), { n: 80 });
+let last = performance.now(), frames = 0, t = 0;
+(function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  phys.moveCharacter(ch, 1 / 60, new THREE.Vector3(1.5, 0, -0.5), 0); phys.step(1 / 60); nav.update(1 / 60); pm.position.copy(ch.pos).y += 0.85; const p = ag.position(); am.position.set(p.x, p.y + 0.85, p.z);
+  fx.motes(new THREE.Vector3(2, 0, 3)); fx.update(dt); gfx.update(dt, ch.pos); gfx.render(dt);
+  if (++frames === 40) { console.log('char', ch.pos.toArray().map(v => v.toFixed(2)).join(','), 'grounded', ch.grounded, 'agent', p.x.toFixed(1), p.z.toFixed(1), 'ball', balls[0].mesh.position.y.toFixed(2), 'calls', gfx.renderer.info.render.calls, 'ray', JSON.stringify(phys.raycast({ x: 0, y: 2, z: 5 }, { x: 0, y: 2, z: -10 })?.dist)); window.__ready = true; } })();
+</script></body></html>

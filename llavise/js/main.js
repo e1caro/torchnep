@@ -1,0 +1,94 @@
+// Start-up and the main loop.
+//   ?q=high|med|low   quality        ?ch=ch03&beat=raid   start there        ?unlock   every chapter open
+//   ?bot              a test player plays the whole game; ?bot=ch03 plays one chapter; ?speed=8 steps per frame
+import * as THREE from 'three';
+import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
+import { UI } from './ui.js';
+
+const STEP = 1 / 60;
+const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') };
+
+async function start(saved) {
+  if (saved && typeof saved === 'object') store.load(saved);
+  Object.assign(opts, store.get('opts', {}));
+  setQuality(params.get('q') || opts.quality);
+  if (isTouch) document.body.classList.add('touch');
+  const canvas = document.getElementById('c');
+  const { Input, Player, CameraRig } = await import('./player.js');
+  eng.input = new Input(canvas);
+  const ui = eng.ui = new UI(eng); ui.boot(0.02, 'Lighting the faroles');
+  const tick = () => new Promise(r => setTimeout(r, 16));
+  let audio = null;
+  eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
+  try {
+    const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
+    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mixing lime wash and albero'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(8, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Waking the physics (Jolt)'); await tick();
+    await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Drawing the ways (Recast)'); await tick();
+    await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Carving doors and arches'); await tick();
+    const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
+    eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Striking sparks (Effekseer)'); await tick();
+    eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Striking sparks (Effekseer)'));
+    ui.boot(0.74, 'Tuning the organ'); await tick();
+    try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
+    if (audio) { // names the scripts use for sounds the composer filed under another name
+      const AKA = { alert_q: 'lost', orange_hit: 'splat', pickup: 'pick_orange', duende: 'coin', tile: 'tile_get', key: 'key_jingle', candil_on: 'spark', candil_off: 'ui_back', door_open: 'door_creak', door_close: 'door_slam', lock_slip: 'pin_fail', lock_set: 'pin_set', page: 'ui_move', phone: 'bell_small', flute: 'chiflo' };
+      const sfx0 = audio.sfx.bind(audio); audio.sfx = (n, o) => sfx0(audio.sounds?.includes(n) ? n : (AKA[n] ?? n), o); }
+    const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
+    eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
+    eng.player = new Player(eng, makeCharacter('espe', {})); eng.player.kind = 'espe'; eng.player.height = 1.68;
+    eng.cam = new CameraRig(eng); eng.game = new Game(eng);
+    eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
+    ui.boot(0.86, 'Opening the city'); await tick();
+  } catch (e) { console.error(e); ui.boot(1, 'Could not start: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
+
+  const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
+  let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;
+  addEventListener('resize', () => gfx.resize());
+  ev.on('quality', () => { setQuality(opts.quality); gfx.resize(); });
+  ev.on('opts', () => audio?.setVolumes?.(opts)); ev.on('pause', on => audio?.pause?.(on));
+  ev.on('title', () => { playing = false; title(); });
+  ev.on('finished', () => { playing = false; title(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { audio?.pause?.(true); } else if (!ui.paused) audio?.pause?.(false); });
+
+  async function title() {
+    input.unlock(); input.wantLock = false;
+    if (!eng.world?.done || game.chapter) { try { game.token++; game.chapter = null; const d = (await (await import('./chapters/index.js')).DISTRICTS.santacruz()).default; await game.build(d, { variant: 'title' }); const p = eng.world.points.title ?? eng.world.points.start ?? new THREE.Vector3(); player.teleport(p, p.yaw ?? 0); const a = eng.world.points.titleCam ?? p.clone().add(new THREE.Vector3(0, 2.2, 7)), b = eng.world.points.titleLook ?? p.clone().add(new THREE.Vector3(0, 2.4, -6)); cam.shot(a.clone().setY(a.y + (eng.world.points.titleCam ? 0 : 0)), b, { fov: 40, move: new THREE.Vector3(0.05, 0.012, 0) }); player.char.root.visible = !!eng.world.points.title; } catch (e) { console.error('title scene', e); } }
+    audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
+    const r = await ui.menu({ canContinue: game.hasSave, chapters: game.chapterList(), version: '1.0' });
+    eng.onGesture(); player.char.root.visible = true; if (!isTouch) { input.wantLock = true; input.lock(); }
+    if (r.action === 'new') game.newGame();
+    playing = true; game.play(r.action === 'chapter' ? r.chapter : (r.action === 'new' ? null : game.state.chapter), r.action === 'continue' ? game.state.beat : null);
+  }
+
+  function sim(h) { player.step(h, input, cam.yaw); eng.phys.step(h); eng.nav.update(h); game.step(h); }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    input.frame(); ui.update(dt);
+    const run = eng.world?.done && !ui.paused; let simDt = 0;
+    if (run) {
+      if (eng.fast) { const n = +(params.get('speed') || 8); for (let i = 0; i < n; i++) sim(1 / 30); simDt = n / 30; }
+      else { acc += dt; let n = 0; while (acc >= STEP && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
+      player.update(dt); eng.actors.update(simDt); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
+      audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
+    }
+    cam.update(dt, player, run && playing && !ui.modal ? input : null);
+    gfx.update(dt, player.vis); gfx.render(dt); input.endFrame();
+    // on a slow machine, quietly step the quality down once
+    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto' && fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality(Q.level === 'high' ? 'med' : 'low'); gfx.resize(); } eng.fps = fps; }
+  }
+  requestAnimationFrame(frame);
+
+  window.__ready = true;
+  if (eng.bot) {                        // the test player
+    const only = params.get('bot'); eng.actors.safe = true; ui.bootDone(); playing = true; player.char.root.visible = true;
+    ev.on('chapterDone', id => { if (only && only !== '1') { eng.botOnly = true; window.__report = { log: game.botLog, warps: game.botWarps, time: Math.round(game.time), chapter: id }; window.__done = true; } });
+    ev.on('finished', () => { window.__report = { log: game.botLog, warps: game.botWarps, time: Math.round(game.time), all: true }; window.__done = true; });
+    ev.on('broken', () => { window.__report = { log: game.botLog, warps: game.botWarps, broken: true }; window.__done = true; });
+    game.newGame(); eng.unlockAll = true; game.play(only && only !== '1' ? only : (params.get('ch') || null), params.get('beat'));
+  } else if (params.has('ch')) { ui.bootDone(); eng.unlockAll = true; playing = true; if (!isTouch) input.wantLock = true; game.play(params.get('ch'), params.get('beat')); }
+  else title();
+}
+
+try { if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? null); } catch (e) { start(null); }

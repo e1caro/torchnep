@@ -1,0 +1,58 @@
+// Small shared things: maths, random numbers, events, saved settings, quality levels.
+export const TAU = Math.PI * 2;
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+export const smooth = (t) => t * t * (3 - 2 * t);
+export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+export const dampAngle = (a, b, lambda, dt) => a + angDiff(a, b) * (1 - Math.exp(-lambda * dt));
+export const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+export function rng(seed = 1) {
+  let s = (seed >>> 0) || 1;
+  const f = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  f.range = (a, b) => a + (b - a) * f();
+  f.int = (a, b) => Math.floor(f.range(a, b + 1));
+  f.pick = (arr) => arr[Math.floor(f() * arr.length)];
+  return f;
+}
+
+// events
+const listeners = new Map();
+export const ev = {
+  on(name, fn) { (listeners.get(name) ?? listeners.set(name, new Set()).get(name)).add(fn); return () => listeners.get(name)?.delete(fn); },
+  emit(name, data) { listeners.get(name)?.forEach(fn => { try { fn(data); } catch (e) { console.error('event ' + name, e); } }); },
+};
+
+// Saved data: the browser's storage if it is there, memory if not. The desktop program and the artifact page hook in here.
+const mem = {};
+export const store = {
+  get(key, def) { try { const v = localStorage.getItem('llavise.' + key); return v == null ? (key in mem ? mem[key] : def) : JSON.parse(v); } catch (e) { return key in mem ? mem[key] : def; } },
+  set(key, val) { mem[key] = val; try { localStorage.setItem('llavise.' + key, JSON.stringify(val)); } catch (e) { /* kept in memory */ } ev.emit('stored', { key, val }); },
+  all() { const o = { ...mem }; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('llavise.')) o[k.slice(8)] = JSON.parse(localStorage.getItem(k)); } } catch (e) { /* memory only */ } return o; },
+  load(obj) { for (const k in obj || {}) { mem[k] = obj[k]; try { localStorage.setItem('llavise.' + k, JSON.stringify(obj[k])); } catch (e) { /* memory only */ } } },
+};
+
+export const params = new URLSearchParams(location.search);
+export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
+
+// Quality levels. 'auto' picks one for the device and then lets the frame time move the render scale.
+const LEVELS = {
+  high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high' },
+  med: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med' },
+  low: { scale: 0.85, maxDpr: 1, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low' },
+};
+export const Q = { level: 'med', ...LEVELS.med };
+export function setQuality(level) {
+  let l = level;
+  if (l === 'auto' || !LEVELS[l]) {
+    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
+    l = isTouch ? (cores >= 8 && mem >= 6 ? 'med' : 'low') : (cores >= 8 ? 'high' : 'med');
+  }
+  Object.assign(Q, LEVELS[l], { level: l, chosen: level });
+  return Q;
+}
+
+export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, shake: true, walk: false }, store.get('opts', {}));
+export function saveOpts() { store.set('opts', opts); ev.emit('opts', opts); }

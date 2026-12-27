@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>smoke</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"../vendor/BufferGeometryUtils.js","jolt":"../vendor/jolt/jolt-physics.wasm-compat.js","@recast-navigation/core":"../vendor/recast/core.mjs","@recast-navigation/wasm":"../vendor/recast/wasm-compat.js","@recast-navigation/generators":"../vendor/recast/generators.mjs"}}</script>
+</head><body style="margin:0;background:#111"><canvas id="c" width="640" height="400"></canvas><pre id="log" style="color:#fff"></pre>
+<script src="../vendor/effekseer/effekseer.js"></script>
+<script type="module">
+const log=(...a)=>{document.getElementById('log').textContent+=a.join(' ')+'\n';console.log(...a)};
+try{
+const THREE=await import('three'); log('three',THREE.REVISION);
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c')}); const gl=r.getContext(); log('webgl2',r.capabilities.isWebGL2, gl.getParameter(gl.VERSION), 'hf', !!gl.getExtension('EXT_color_buffer_half_float'), 'f', !!gl.getExtension('EXT_color_buffer_float'), 'maxSamples', gl.getParameter(gl.MAX_SAMPLES));
+const initJolt=(await import('jolt')).default; const Jolt=await initJolt(); log('jolt', typeof Jolt.JoltInterface, typeof Jolt.CharacterVirtual);
+const RC=await import('@recast-navigation/core'); await RC.init(); const GEN=await import('@recast-navigation/generators');
+const pos=new Float32Array([-10,0,-10, 10,0,-10, 10,0,10, -10,0,10]); const idx=new Uint32Array([0,2,1,0,3,2]);
+const res=GEN.generateSoloNavMesh(pos,idx,{cs:0.2,ch:0.2,walkableRadius:2,walkableHeight:9,walkableClimb:2}); log('recast',res.success, Object.keys(RC).filter(k=>/Crowd|NavMeshQuery/.test(k)).join(','));
+const crowd=new RC.Crowd(res.navMesh,{maxAgents:8,maxAgentRadius:0.6}); const ag=crowd.addAgent({x:0,y:0,z:0},{radius:0.4,height:1.8,maxSpeed:3,maxAcceleration:8}); ag.requestMoveTarget({x:5,y:0,z:5}); for(let i=0;i<60;i++)crowd.update(1/60); const p=ag.position(); log('agent',p.x.toFixed(2),p.z.toFixed(2));
+await new Promise((ok,no)=>effekseer.initRuntime('../vendor/effekseer/effekseer.wasm',ok,no));
+const ctx=effekseer.createContext(); ctx.init(gl); 
+const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(40,1.6,0.1,100); cam.position.set(6,5,8); cam.lookAt(0,1,0); cam.updateMatrixWorld();
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshNormalMaterial()));
+const eff=await new Promise((ok,no)=>{const e=ctx.loadEffect('../vendor/effekseer/fx/Cure1.efkefc',1,()=>ok(e),(m,p)=>no(new Error(m+' '+p)))}); log('effect loaded');
+const h=ctx.play(eff,0,0,0); for(let i=0;i<40;i++)ctx.update(1);
+r.render(scene,cam); ctx.setProjectionMatrix(cam.projectionMatrix.elements); ctx.setCameraMatrix(cam.matrixWorldInverse.elements); ctx.draw(); r.resetState(); log('drawn', h.exists);
+window.__ok=true;
+}catch(e){log('ERR',e.stack||e)} window.__done=true;
+</script></body></html>

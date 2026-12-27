@@ -1,0 +1,326 @@
+// The game itself: loads a chapter's district, runs its beats in order, keeps the save, and gives chapter
+// scripts their small language (g). Also everything the player does between script lines: using things,
+// picking things up, throwing oranges, carrying the candil, being caught.
+import * as THREE from 'three';
+import { clamp, damp, dist2, ev, store, opts, Q } from './core.js';
+import { World } from './world.js';
+import { CHAPTERS, DISTRICTS, UPGRADES } from './chapters/index.js';
+import { CODEX } from './codex.js';
+
+const CANCEL = Symbol('cancel');
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const FRESH = () => ({ chapter: null, beat: null, flags: {}, inv: { orange: 0, duende: 0, key: 0 }, items: [], up: {}, codex: [], tiles: [], taken: {}, done: [], time: 0, caught: 0 });
+
+export class Game {
+  constructor(eng) {
+    this.eng = eng; this.state = Object.assign(FRESH(), store.get('save', null) ?? {}); this.token = 0; this.sleepers = []; this.polls = []; this.time = 0; this.hint = null; this.inShot = false; this.inCine = 0;
+    this.thrown = []; this.failing = false; this.botLog = []; this.botWarps = 0; this.chapter = null; this.beatIx = 0; this.resuming = false; this.candilOn = false; this.goal = null;
+    this.candil = new THREE.PointLight(0xffb45e, 0, 11, 1.8); eng.gfx.scene.add(this.candil);
+    ev.on('caught', d => this.caught(d)); ev.on('fell', () => this.caught({ by: 'fall' }));
+    ev.on('restart', () => this.restart()); ev.on('quit', () => this.quit());
+    eng.ui.setCodex?.(CODEX, this.state.codex);
+  }
+  get hasSave() { return !!this.state.chapter; }
+  save() { this.state.time = Math.round(this.state.time); store.set('save', this.state); }
+  newGame() { this.state = FRESH(); this.save(); this.eng.ui.setCodex?.(CODEX, this.state.codex); }
+  chapterList() { return CHAPTERS.map((c, i) => ({ id: c.id, n: i + 1, title: c.title, unlocked: i === 0 || this.state.done.includes(CHAPTERS[i - 1].id) || this.state.done.includes(c.id) || this.state.chapter === c.id || !!this.eng.unlockAll })); }
+
+  // ---------- time, waiting ----------
+  sleep(sec, tok = this.token) { return new Promise((res, rej) => this.sleepers.push({ at: this.time + sec, res, rej, tok })); }
+  poll(fn, { timeout = 0, bot = null, label = '' } = {}, tok = this.token) { return new Promise((res, rej) => this.polls.push({ fn, res, rej, tok, t0: this.time, timeout, bot, label })); }
+  pump() {
+    for (let i = this.sleepers.length - 1; i >= 0; i--) { const s = this.sleepers[i]; if (s.tok !== this.token) { this.sleepers.splice(i, 1); s.rej(CANCEL); } else if (this.time >= s.at) { this.sleepers.splice(i, 1); s.res(); } }
+    for (let i = this.polls.length - 1; i >= 0; i--) {
+      const p = this.polls[i]; if (p.tok !== this.token) { this.polls.splice(i, 1); p.rej(CANCEL); continue; }
+      let v = false; try { v = p.fn(); } catch (e) { console.error('until', p.label, e); v = true; }
+      if (!v && this.eng.bot) { try { p.bot?.(); } catch (e) { console.error('bot', e); } if (this.time - p.t0 > (p.timeout || 60)) { this.note(`BOT TIMEOUT in until(${p.label})`); v = 'timeout'; } }
+      else if (!v && p.timeout && this.time - p.t0 > p.timeout) v = 'timeout';
+      if (v) { this.polls.splice(i, 1); p.res(v); }
+    }
+  }
+  note(msg) { const m = `[${this.chapter?.id ?? '-'}/${this.chapter?.beats?.[this.beatIx]?.id ?? '-'}] ${msg}`; this.botLog.push(m); console.warn(m); }
+
+  // ---------- places ----------
+  /** A place: 'name' of a district point, '@actor' or '@player' (their head), [x, y, z], a Vector3, or a function returning one. */
+  pt(x, head = false) {
+    const eng = this.eng;
+    if (x == null) return null; if (typeof x === 'function') return x(); if (x.isVector3) return x; if (Array.isArray(x)) return V(x[0], x[1], x[2]);
+    if (typeof x === 'object' && 'x' in x) return V(x.x, x.y, x.z);
+    if (x[0] === '@') { const a = x === '@player' || x === '@espe' ? eng.player : eng.actors.get(x.slice(1)); if (!a) { console.warn('no actor', x); return eng.player.pos.clone(); } return head ? a.head : a.pos.clone(); }
+    const p = eng.world.points[x] ?? eng.world.doors[x]?.lock; if (!p) { console.warn('no point', x); return eng.player.pos.clone(); } return p;
+  }
+  live(x) { return typeof x === 'string' && x[0] === '@' ? () => this.pt(x, true) : this.pt(x); }
+
+  // ---------- running a chapter ----------
+  async play(id, beatId = null) {
+    const eng = this.eng, ui = eng.ui, tok = ++this.token; this.failing = false;
+    const meta = CHAPTERS.find(c => c.id === id) ?? CHAPTERS[0];
+    try {
+      await eng.gfx.fadeOut(eng.fast ? 0.05 : 0.5); ui.hud(false); ui.objective(null); ui.prompt(null); this.clearMarkers(); eng.cam.release(); this.inShot = false; this.inCine = 0; eng.gfx.setBars(false);
+      const ch = (await meta.load()).default; if (tok !== this.token) return; this.chapter = ch; ch.id = meta.id; ch.title = ch.title ?? meta.title;
+      const dist = (await DISTRICTS[ch.district]()).default; if (tok !== this.token) return;
+      ui.loading?.(true, ch.title);
+      await this.build(dist, ch); if (tok !== this.token) return;
+      try { await eng.story.load(ch.ink ?? ch.id); } catch (e) { console.warn('story', e.message); }
+      const g = this.api(tok); this.g = g;
+      let ix = Math.max(0, ch.beats.findIndex(b => b.id === beatId)); this.beatIx = ix; const first = ix;
+      this.resuming = true; await ch.setup?.(g); for (let i = 0; i <= ix; i++) await ch.beats[i].setup?.(g); this.resuming = false;
+      const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null);
+      eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
+      this.state.chapter = ch.id; ui.loading?.(false); ui.hud(true); this.hudCounts();
+      for (let k = 0; k < 3; k++) await this.sleep(0, tok);
+      eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
+      if (ix === 0 && !eng.fast) ui.title(`${meta.n ?? CHAPTERS.indexOf(meta) + 1}. ${ch.title}`, ch.sub ?? '');
+      for (; ix < ch.beats.length; ix++) {
+        const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
+        if (ix !== first) await b.setup?.(g);
+        try { await b.run(g); } catch (e) { if (e === CANCEL) throw e; console.error(`beat ${ch.id}/${b.id} broke`, e); this.note('ERROR ' + (e?.message ?? e)); ui.toast('This scene stumbled; moving on.'); this.endCine(); }
+        if (tok !== this.token) return; this.hint = null;
+      }
+      if (!this.state.done.includes(ch.id)) this.state.done.push(ch.id);
+      ev.emit('chapterDone', ch.id); if (eng.botOnly) return;
+      const next = ch.next === null ? null : (ch.next ?? CHAPTERS[CHAPTERS.indexOf(meta) + 1]?.id);
+      if (next) { this.state.chapter = next; this.state.beat = null; this.save(); return this.play(next); }
+      this.state.chapter = CHAPTERS[0].id; this.state.beat = null; this.state.finished = true; this.save(); ev.emit('finished');
+    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('Could not load this chapter.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
+  }
+
+  async build(dist, ch) {
+    const eng = this.eng; eng.actors.clear(); eng.fx.stopAll(); this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();
+    for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
+    const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;
+    await dist.build(w, ch.variant ?? null, this); w.finalize();
+    for (const a of w.folkAreas) eng.actors.folk(a, w.moodName === 'day' || w.moodName === 'dawn' || w.moodName === 'night');
+    for (const p of w.pickups) if (p.keep && this.state.taken[p.id]) { p.taken = true; if (p.mesh) p.mesh.visible = false; }
+    this.candil.intensity = 0; this.candilOn = false;
+  }
+
+  restart() { if (!this.state.chapter) return; this.play(this.state.chapter, this.state.beat); }
+  quit() { this.token++; this.hint = null; this.eng.ui.hud(false); ev.emit('title'); }
+  async caught(d) {
+    if (this.failing || !this.chapter || this.eng.bot || this.immune) return; this.failing = true; const eng = this.eng, tok = ++this.token;
+    this.state.caught++; eng.player.control = false; eng.audio?.sfx('caught'); eng.gfx.hurt?.(1);
+    const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'The dark under the city has no floor.' : d?.by === 'sierpe' ? 'The Cuélebre keeps what it catches.' : 'Seen, and so judged.');
+    await eng.gfx.fadeOut(0.6); await eng.ui.caught(text); if (tok !== this.token) return; this.restart();
+  }
+  endCine() { const eng = this.eng; this.inCine = 0; this.inShot = false; eng.cam.release(); eng.gfx.setBars(false); eng.player.control = true; eng.player.frozen = false; eng.ui.hud(true); }
+
+  // ---------- the script language ----------
+  api(tok) {
+    const G = this, eng = this.eng, ui = eng.ui, w = eng.world, pl = eng.player, A = eng.actors;
+    const check = () => { if (tok !== G.token) throw CANCEL; };
+    const wrap = async (p) => { const r = await p; check(); return r; };
+    const g = {
+      eng, world: w, ui, player: pl, actors: A, audio: eng.audio, state: G.state, flags: G.state.flags, check,
+      get bot() { return !!eng.bot; }, get resuming() { return G.resuming; }, get time() { return G.time; },
+      pt: (x, head) => G.pt(x, head),
+      wait: (s) => G.sleep(eng.fast ? Math.min(s, 0.3) : s, tok),
+      frame: () => G.sleep(0, tok),
+      until: (fn, o) => G.poll(fn, o, tok),
+
+      // --- telling the player what to do
+      objective(text, at = null) { ui.objective(text); G.setGoal(at); },
+      /** Wait for the player to get to a place. */
+      async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
+      /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
+      async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand' } = {}) {
+        let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Look', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
+        it.enabled = true; let used = false; const old = it.use; it.use = () => { used = true; };
+        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: it.pos, it };
+        try { await G.poll(() => used, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
+      },
+      /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off). */
+      thing(id, at, label, fn, { r = 2.1, once = false, icon = 'hand' } = {}) { const old = w.it(id); if (old) { const i = w.interactables.indexOf(old); if (i >= 0) w.interactables.splice(i, 1); } const it = w.interact(id, G.pt(at), { label, r, icon }); it.use = async () => { if (once) it.enabled = false; try { await fn(g); } catch (e) { if (e !== CANCEL) console.error(e); } }; return it; },
+
+      // --- talk
+      say: (knot, o) => G.sayKnot(g, knot, o, tok),
+      line: async (who, text, o = {}) => { await wrap(ui.line(who, text, o)); if (!o.keep) ui.lineOff?.(); },
+      choice: (labels) => wrap(ui.choice(labels)),
+      bark(id, text, sec = 2.6) { const a = A.get(id.replace('@', '')); ui.bark?.(a ? () => a.head : G.pt(id, true), text, sec); },
+
+      // --- people
+      /** Make sure this person exists. If they already do they stay where they are, unless the game is loading into this beat. */
+      spawn(id, kind, at, o = {}) { let a = A.get(id); const p = G.pt(at); if (!a || a.kind !== kind || !!a.enemy !== !!o.enemy) a = A.add(id, kind, p, { yaw: p.yaw ?? 0, ...o }); else if (G.resuming || o.move) a.teleport(p, p.yaw ?? null); if (o.pose !== undefined) a.setPose(o.pose); if (o.hidden !== undefined) a.hide(o.hidden); if (o.follow) a.follow(pl, typeof o.follow === 'object' ? o.follow : {}); return a; },
+      enemy(id, kind, at, o = {}) { const route = (o.route ?? []).map(x => G.pt(x)); return g.spawn(id, kind, at, { ...o, route, enemy: true }); },
+      actor: (id) => A.get(id),
+      despawn(...ids) { for (const id of ids) A.remove(id); },
+      serpent: (o) => A.serpent(o),
+      calm() { for (const e of A.enemies) e.calm(); },
+
+      // --- camera and staging
+      /** Hold a shot. from and to are places (see pt). o: { fov, move: [x, y, z] metres a second, dur, cut } */
+      shot(from, to, o = {}) { G.inShot = true; eng.cam.shot(G.pt(from, true), typeof to === 'string' && to[0] === '@' ? () => G.pt(to, true) : G.pt(to, true), { ...o, move: o.move ? V(...o.move) : null }); },
+      release() { G.inShot = false; eng.cam.release(); },
+      /** A scene the player watches: bars on, control off, HUD away. Everything is put back afterwards, also if the scene is cut short. */
+      async cine(fn) { G.inCine++; pl.control = false; eng.gfx.setBars(true); ui.hud(false); ui.prompt(null); try { await fn(g); check(); } finally { G.inCine = Math.max(0, G.inCine - 1); if (!G.inCine && tok === G.token) { G.inShot = false; eng.cam.release(); eng.gfx.setBars(false); pl.control = true; pl.faceTo = null; ui.hud(true); } } },
+      hold(on = true) { pl.control = !on; },
+      fadeOut: (s = 0.6) => wrap(eng.gfx.fadeOut(eng.fast ? 0.05 : s)), fadeIn: (s = 0.8) => wrap(eng.gfx.fadeIn(eng.fast ? 0.05 : s)),
+      title: (t, sub, sec) => wrap(ui.title(t, sub, sec)), toast: (t, o) => ui.toast(t, o), letter: (t, b) => wrap(ui.letter(t, b)),
+      /** Put the player somewhere at once (use inside a fade). */
+      place(at, yaw = null) { const p = G.pt(at); pl.teleport(p, yaw ?? p.yaw ?? pl.yaw); eng.cam.snap(pl.yaw); },
+      async walk(at, { run = false, r = 0.5 } = {}) { const p = G.pt(at); pl.auto = { x: 0, y: 0, run }; const t0 = G.time; try { await G.poll(() => { const dx = p.x - pl.pos.x, dz = p.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < r || G.time - t0 > 12) return true; pl.auto.x = dx / d * (run ? 1 : 0.5); pl.auto.y = dz / d * (run ? 1 : 0.5); return false; }, { label: 'walk' }, tok); } finally { pl.auto = null; } },
+      mood(name, over) { w.mood(name, over); },
+
+      // --- things
+      give(kind, n = 1, { quiet = false, name = null } = {}) { G.give(kind, n, quiet, name); },
+      has: (kind, n = 1) => (G.state.inv[kind] ?? 0) >= n || G.state.items.includes(kind),
+      take(kind, n = 1) { if (kind in G.state.inv) G.state.inv[kind] = Math.max(0, G.state.inv[kind] - n); else { const i = G.state.items.indexOf(kind); if (i >= 0) G.state.items.splice(i, 1); } G.hudCounts(); },
+      flag(name, val) { if (val === undefined) return G.state.flags[name]; G.state.flags[name] = val; return val; },
+      codex(id) { G.codex(id); },
+      /** The lock game. o: { pins, kind: 'hierro' | 'bronce' | 'plata' | 'abajo', title, reverse, time }. Resolves true when it opens. */
+      async lockpick(o = {}) { pl.control = false; ui.prompt(null); eng.audio?.duck?.(0.5); try { return await wrap(ui.lockpick({ skill: (G.state.up.ganzua ?? 0) + (G.state.flags.by_ear ? 1 : 0), notes: !!G.state.flags.by_ear, ...o })); } finally { eng.audio?.duck?.(1); if (!G.inCine && tok === G.token) pl.control = true; } },
+      door(id) { const d = w.doors[id]; if (!d) console.warn('no door', id); return { open: (instant = G.resuming) => { if (d) { if (!d.target && !instant) eng.audio?.sfx(d.opts.sfx ?? 'door_open', { pos: d.pos }); d.locked = false; w.setDoor(id, true, instant); } }, close: (instant = G.resuming) => { if (d) { if (d.target && !instant) eng.audio?.sfx('door_close', { pos: d.pos }); w.setDoor(id, false, instant); } }, lock: () => { if (d) d.locked = true; }, unlock: () => { if (d) d.locked = false; }, get isOpen() { return !!d?.target; }, get pos() { return d?.lock; } }; },
+      /** Wait until the player has got that door open (picking it if it is locked). */
+      async through(id, { marker = true } = {}) { const d = w.doors[id]; if (!d) return; if (marker) G.setGoal(d.lock, '', 'door'); G.hint = { type: 'door', pos: d.lock, door: d, id }; await G.poll(() => !!d.target, { label: 'door ' + id }, tok); G.hint = null; if (marker) G.setGoal(null); },
+      fx: (name, at, o) => eng.fx.play(name, G.pt(at), o), burst: (at, o) => eng.fx.burst(G.pt(at), o),
+      sfx: (name, at = null, o = {}) => eng.audio?.sfx(name, { ...(at ? { pos: G.pt(at) } : {}), ...o }), music: (id, o) => eng.audio?.music(id, o), loop: (name, on, at) => eng.audio?.loop(name, on, at ? { pos: G.pt(at) } : {}),
+      shake(k = 0.3) { if (opts.shake) eng.gfx.shake = k; },
+      noise(at, r = 12) { A.noise(G.pt(at), r); },
+      /** Enemies cannot catch the player while this is on (scripted chases that must not fail, safe rooms). */
+      safe(on = true) { A.safe = on; },
+      fail(text) { G.caught({ text }); return new Promise(() => {}); },
+      shop: () => G.shop(tok),
+      ending: (t, b) => wrap(ui.ending(t, b)), credits: (l) => wrap(ui.credits(l)),
+      goto(id, beat = null) { G.play(id, beat); return new Promise(() => {}); },
+    };
+    return g;
+  }
+
+  async sayKnot(g, knot, o = {}, tok) {
+    const eng = this.eng, pl = eng.player, free = o.free === true, was = pl.control;
+    if (!free) { pl.control = false; if (!this.inCine) eng.gfx.setBars(true); eng.ui.prompt(null); }
+    try { await eng.story.run(this.chapter.ink ?? this.chapter.id, knot, g, o); g.check(); }
+    finally { if (!free && tok === this.token) { if (!this.inCine) { eng.gfx.setBars(false); pl.control = true; } } }
+  }
+  // a tag on an ink line
+  tag(g, k, a, b, c) {
+    const eng = this.eng, A = eng.actors, who = (n) => n === 'espe' ? eng.player : A.get(n);
+    switch (k) {
+      case 'sfx': return void g.sfx(a, b || null);
+      case 'music': return void g.music(a);
+      case 'pose': return void who(a)?.setPose(b || null);
+      case 'face': return void who(a)?.face?.(b ? this.pt(b[0] === '@' || eng.world.points[b] ? b : '@' + b) : null);
+      case 'look': { const t = who(a); if (t) t.look = b ? this.pt(b[0] === '@' ? b : '@' + b, true) : null; return; }
+      case 'shot': return void g.shot(a, b, c ? { fov: +c } : {});
+      case 'wait': return g.wait(+a || 1);
+      case 'shake': return void g.shake(+a || 0.3);
+      case 'fx': return void g.fx(a, b ?? '@player');
+      case 'flag': return void (this.state.flags[a] = b === undefined ? true : isNaN(+b) ? b : +b);
+      case 'codex': return void this.codex(a);
+      case 'give': return void this.give(a, +b || 1);
+      case 'walk': return void who(a)?.walkTo?.(this.pt(b), { wait: false });
+      case 'hide': return void who(a)?.hide?.(true);
+      case 'show': return void who(a)?.hide?.(false);
+      case 'door': return void (b === 'close' ? g.door(a).close() : g.door(a).open());
+      case 'glow': return void who(a)?.char?.setGlow?.(b === undefined ? 1 : +b);
+      case 'fade': return a === 'out' ? g.fadeOut(+b || 0.6) : g.fadeIn(+b || 0.8);
+      default: console.warn('ink: unknown tag', k);
+    }
+  }
+
+  setGoal(at, label = '', kind = 'goal') { const ui = this.eng.ui; if (at == null) { ui.marker('goal', null); this.goal = null; return; } const p = this.live(at); this.goal = p; ui.marker('goal', typeof p === 'function' ? p : () => V(p.x, p.y + 1.6, p.z), { label, kind }); }
+  clearMarkers() { this.eng.ui.marker('goal', null); this.goal = null; }
+  hudCounts() { const s = this.state; this.eng.ui.counts({ oranges: s.inv.orange, duende: s.inv.duende, tiles: s.tiles.length, tilesTotal: CODEX.filter(c => c.tile).length, keys: s.flags.keys ?? 0, candil: !!s.flags.candil, candilOn: this.candilOn }); }
+  give(kind, n = 1, quiet = false, name = null) {
+    const s = this.state, eng = this.eng;
+    if (kind in s.inv) { const cap = kind === 'orange' ? 5 + 3 * (s.up.bolsa ?? 0) : 9999; s.inv[kind] = Math.min(cap, s.inv[kind] + n); }
+    else if (!s.items.includes(kind)) s.items.push(kind);
+    if (!quiet) { eng.audio?.sfx(kind === 'key' ? 'key' : 'pickup'); if (name) eng.ui.toast(name); }
+    this.hudCounts();
+  }
+  codex(id) { const s = this.state; if (s.codex.includes(id)) return; const e = CODEX.find(c => c.id === id); if (!e) return; s.codex.push(id); this.eng.ui.setCodex?.(CODEX, s.codex); this.eng.ui.codexUnlock?.(id); }
+  async shop(tok) {
+    const s = this.state, eng = this.eng, pl = eng.player; pl.control = false;
+    try { const items = UPGRADES.map(u => ({ id: u.id, name: u.name, desc: u.desc, cost: u.cost[(s.up[u.id] ?? 0)] ?? 0, owned: (s.up[u.id] ?? 0) >= u.cost.length }));
+      const bought = await eng.ui.shop({ items, duende: s.inv.duende }); if (tok !== this.token) throw CANCEL;
+      for (const id of bought ?? []) { const u = UPGRADES.find(x => x.id === id), lv = s.up[id] ?? 0, cost = u?.cost[lv]; if (u && cost != null && s.inv.duende >= cost) { s.inv.duende -= cost; s.up[id] = lv + 1; } }
+      this.hudCounts(); this.save(); } finally { if (tok === this.token && !this.inCine) pl.control = true; }
+  }
+
+  // ---------- every frame ----------
+  /** Fixed step: the player's body, thrown things. */
+  step(dt) {
+    const eng = this.eng, pl = eng.player; if (!eng.world?.done) return;
+    this.time += dt; this.state.time += dt; this.pump();
+    if (eng.bot) this.botStep(dt);
+    for (let i = this.thrown.length - 1; i >= 0; i--) {
+      const t = this.thrown[i]; t.t += dt; if (!t.h.alive) { this.thrown.splice(i, 1); continue; }
+      const p = t.h.mesh.position, v = eng.phys.velocityOf(t.h, t.v);
+      if (!t.landed) {
+        for (const e of eng.actors.list) if (e.enemy && !e.hidden && Math.hypot(p.x - e.pos.x, p.z - e.pos.z) < 0.55 && p.y > e.pos.y + 0.2 && p.y < e.pos.y + e.height + 0.2) { e.stun(2.6 + (this.state.up.brazo ?? 0), pl.pos); t.landed = true; eng.fx.play('hit', p, { scale: 0.5 }); eng.audio?.sfx('orange_hit', { pos: p }); eng.fx.burst(p, { n: 14, color: 0xf08a1c, speed: 3, life: 0.5 }); break; }
+        if (!t.landed && t.t > 0.12 && (v.y > t.vy + 2.5 || v.length() < 1.2)) { t.landed = true; eng.actors.noise(p, 13); eng.audio?.sfx('orange_hit', { pos: p }); eng.fx.burst(p, { n: 10, color: 0xf08a1c, speed: 2, life: 0.45 }); }
+        t.vy = v.y;
+      }
+      if (t.t > 25) { eng.world.root.remove(t.h.mesh); eng.phys.remove(t.h); this.thrown.splice(i, 1); }
+    }
+  }
+
+  /** Once a rendered frame: what the player can use, pickups, the lamp, the HUD. */
+  update(dt) {
+    const eng = this.eng, pl = eng.player, w = eng.world, ui = eng.ui, inp = eng.input; if (!w?.done || !this.chapter) return;
+    const free = pl.control && !ui.modal && !this.failing;
+    // things to use
+    let best = null, bd = 1e9;
+    if (free) for (const it of w.interactables) { if (!it.enabled) continue; const d = Math.hypot(it.pos.x - pl.pos.x, it.pos.z - pl.pos.z); if (d < it.r && Math.abs(it.pos.y - pl.pos.y) < 2.6 && d < bd) { bd = d; best = it; } }
+    if (free) for (const id in w.doors) { const d = w.doors[id]; if (d.opts.script || d.target) continue; const dd = Math.hypot(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z); if (dd < 1.9 && Math.abs(d.lock.y - 1.1 - pl.pos.y) < 2 && dd < bd) { bd = dd; best = { door: d, id, label: d.locked ? (d.opts.label ?? 'Pick the lock') : 'Open', pos: d.lock }; } }
+    this.near = best; ui.prompt(best ? best.label : null);
+    if (best && inp.take('use')) this.useThing(best);
+    // pickups
+    for (const p of w.pickups) { if (p.taken || !p.mesh) continue; if (Math.hypot(p.pos.x - pl.pos.x, p.pos.z - pl.pos.z) < 1.15 && Math.abs(p.pos.y - pl.pos.y) < 2) this.pick(p); }
+    // oranges
+    pl.aiming = free && this.state.inv.orange > 0 && inp.down('throw'); if (free && this.wasAim && !inp.down('throw')) this.throwOrange(); this.wasAim = pl.aiming;
+    // the candil: light to see by, and to be seen by
+    if (free && this.state.flags.candil && inp.take('lamp')) { this.candilOn = !this.candilOn; eng.audio?.sfx(this.candilOn ? 'candil_on' : 'candil_off'); this.hudCounts(); }
+    this.candil.intensity = damp(this.candil.intensity, this.candilOn ? 26 : 0, 8, dt); this.candil.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.45, pl.vis.y + 1.25, pl.vis.z + Math.cos(pl.yaw) * 0.45);
+    if (this.candilOn) pl.light = Math.max(pl.light, 0.72 - 0.12 * (this.state.up.aceite ?? 0));
+    pl.noiseK = 1 - 0.3 * (this.state.up.suela ?? 0);
+    // HUD
+    const foes = eng.actors.enemies; ui.stealth(foes.length ? pl.light : null, foes.length ? clamp(eng.actors.alarm() / 1) : 0);
+    ui.aware(foes.filter(e => e.aware > 0.05 || e.markT > 0 || e.fsm.in('chase')).map(e => ({ pos: e.head.setY(e.vis.y + e.height + 0.3), level: e.aware, state: e.state })));
+    eng.audio?.intensity?.(clamp(eng.actors.alarm() / 2 + (this.tension ?? 0)));
+  }
+
+  async useThing(t) {
+    const eng = this.eng, g = this.g, pl = eng.player;
+    if (t.door) {
+      const d = t.door; pl.faceTo = Math.atan2(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z);
+      try { if (d.locked) { if (d.opts.needs && !g.has(d.opts.needs)) { eng.ui.toast(d.opts.needsText ?? 'It will not open that way.'); eng.audio?.sfx('lock_slip'); return; } pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title }); pl.setPose(null); if (!ok) return; d.locked = false; this.state.flags['open_' + eng.world.id + '_' + t.id] = true; if (d.opts.duende) this.give('duende', d.opts.duende, false, `+${d.opts.duende} duende`); }
+        g.door(t.id).open(false); d.opts.onOpen?.(g); } catch (e) { if (e !== CANCEL) console.error(e); } finally { pl.faceTo = null; if (pl.pose === 'kneel') pl.setPose(null); }
+    } else { eng.audio?.sfx('ui_ok'); const r = t.use?.(); if (r?.then) { pl.control = false; try { await r; } catch (e) { if (e !== CANCEL) console.error(e); } if (!this.inCine) pl.control = true; } }
+  }
+  pick(p) {
+    const s = this.state, eng = this.eng;
+    if (p.kind === 'orange') { if (s.inv.orange >= 5 + 3 * (s.up.bolsa ?? 0)) return; this.give('orange', 1, true); eng.audio?.sfx('pickup', { vol: 0.6 }); }
+    else if (p.kind === 'duende') { this.give('duende', p.opts.n ?? 1, true); eng.audio?.sfx('duende'); }
+    else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Lost azulejo ${s.tiles.length} of ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
+    else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'A key'); }
+    else this.give(p.kind, 1, false, p.opts.name);
+    p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') { p.keep = true; s.taken[p.id] = 1; } eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
+    p.opts.onTake?.(this.g);
+  }
+  throwOrange() {
+    const eng = this.eng, pl = eng.player, s = this.state; if (s.inv.orange <= 0) return; s.inv.orange--; this.hudCounts();
+    const m = eng.P.orange?.({}) ?? new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf08a1c }));
+    const f = eng.cam.forward ?? V(Math.sin(pl.yaw), 0, Math.cos(pl.yaw)), from = pl.head.addScaledVector(f, 0.5).add(V(0, 0.15, 0)), sp = 13 + 3 * (s.up.brazo ?? 0), v = V(f.x, f.y + 0.28, f.z).normalize().multiplyScalar(sp);
+    const grp = new THREE.Group(); grp.add(m); grp.position.copy(from); grp.traverse(n => { if (n.isMesh) n.castShadow = true; }); eng.world.root.add(grp);
+    const h = eng.phys.addDynamic(grp, { shape: 'sphere', size: [0.05], mass: 0.2, pos: from, sleeping: false, restitution: 0.35, ccd: true }); eng.phys.setVelocity(h, v, V(6, 0, 3));
+    this.thrown.push({ h, t: 0, v: V(), vy: v.y, landed: false }); pl.yaw = Math.atan2(f.x, f.z); pl.setPose('throw'); const tok = this.token; this.sleep(0.45).then(() => { if (tok === this.token && pl.pose === 'throw') pl.setPose(null); }, () => {}); eng.audio?.sfx('throw');
+  }
+
+  // ---------- the test player ----------
+  botStep(dt) {
+    const eng = this.eng, pl = eng.player, h = this.hint, nav = eng.nav; if (!pl.control || eng.ui.modal) { if (pl.auto?.bot) pl.auto = null; return; }
+    if (!h) { if (pl.auto?.bot) pl.auto = null; return; }
+    const tgt = typeof h.pos === 'function' ? h.pos() : h.pos, b = this.botS ??= { t: 0, path: null, i: 0, ref: V(), still: 0, key: null };
+    if (b.key !== h) { b.key = h; b.path = null; b.t = 0; b.still = 0; b.ref.copy(pl.pos); }
+    b.t -= dt; if (b.t <= 0 || !b.path) { b.t = 0.5; const a = nav.closest(pl.pos), c = nav.closest(tgt); b.path = a && c ? nav.path(a, c) : null; b.i = 1; }
+    let aim = tgt; if (b.path && b.path.length > 1) { while (b.i < b.path.length - 1 && Math.hypot(b.path[b.i].x - pl.pos.x, b.path[b.i].z - pl.pos.z) < 0.7) b.i++; aim = b.path[Math.min(b.i, b.path.length - 1)]; }
+    const dx = aim.x - pl.pos.x, dz = aim.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; pl.auto = { x: dx / d, y: dz / d, run: true, bot: true };
+    if (pl.pos.distanceTo(b.ref) > 0.6) { b.ref.copy(pl.pos); b.still = 0; } else b.still += dt;
+    if (b.still > 1.2 && b.still < 1.3) pl.auto.jump = true;
+    if (b.still > 6) { this.note(`BOT WARP ${pl.pos.toArray().map(v => v.toFixed(1))} -> ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))} (no way on foot?)`); this.botWarps++; pl.teleport(V(tgt.x, tgt.y + 0.3, tgt.z)); b.still = 0; b.path = null; }
+    const near = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
+    if (h.type === 'use' && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
+    if (h.type === 'door' && near < 1.7 && !h.busy) { h.busy = true; this.useThing({ door: h.door, id: h.id }).then(() => { h.busy = false; }); }
+  }
+}

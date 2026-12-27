@@ -1,0 +1,94 @@
+// Helpers for laying out districts. All positions are world metres: x east, z south, y up.
+// A part placed with rotDeg 0 faces +Z (south); 90 faces +X (east); 180 faces -Z (north); -90 faces -X (west).
+import * as THREE from 'three';
+import { rng } from '../core.js';
+
+const RAD = Math.PI / 180;
+export const FACE = { s: 0, e: 90, n: 180, w: -90 };
+
+/** A row of houses whose fronts stand on the line a-b and look the way `facing` says (degrees, see above). */
+export function houseRow(w, ax, az, bx, bz, facing, { depth = 6, floors = null, style = null, seed = 1, lit = 0.3, each = 7, lantern = true } = {}) {
+  const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / each)), r = rng(seed * 53 + 7), fx = Math.sin(facing * RAD), fz = Math.cos(facing * RAD), out = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = ax + (bx - ax) * t - fx * depth / 2, z = az + (bz - az) * t - fz * depth / 2;
+    const h = w.K.house({ w: L / n, d: depth, floors: floors ?? r.pick([2, 2, 3]), seed: seed * 11 + i * 3 + 1, style: style ?? r.pick(['santacruz', 'santacruz', 'triana', 'feria']), lit, lantern: lantern && i % 2 === 0 });
+    out.push(w.add(h, x, z, facing));
+  }
+  return out;
+}
+
+/** An alley of houses from (x, z), running the way `dir` says ('n' 's' 'e' 'w'), `len` metres. Returns the handle; .end is where it comes out. */
+export function alley(w, x, z, dir, len, o = {}) {
+  const rot = { n: 0, w: 90, s: 180, e: -90 }[dir], h = w.add(w.K.alley({ len, ...o }), x, z, rot);
+  h.end = h.anchor('end'); h.start = h.anchor('start'); h.dir = dir; return h;
+}
+
+/** A blind wall from a to b (any direction), h metres high. mat is a wall material; coping true puts tiles on top. */
+export function wallRun(w, ax, az, bx, bz, { h = 4, t = 0.5, mat = 'cal', zocalo = null } = {}) {
+  const L = Math.hypot(bx - ax, bz - az), rot = Math.atan2(-(bz - az), bx - ax) / RAD;
+  if (zocalo) w.box(zocalo, [L, 1, t + 0.06], [(ax + bx) / 2, 0.5, (az + bz) / 2], rot);
+  w.box(mat, [L, h, t], [(ax + bx) / 2, h / 2, (az + bz) / 2], rot);
+}
+
+/** How far outside a square's edge an alley starts when the side has a mouth (the depth of the houses that front the square there). */
+export const MOUTH = 3.2;
+
+/**
+ * A square: paving, a border, and something on each of its four sides.
+ * sides: { n, s, e, w }, each one of
+ *   'houses' (default) a row of house fronts;  'wall' a blind wall;  'open' nothing;  null nothing (you fill it yourself);
+ *   { mouth: c } an alley comes in here: c is the world x (for n and s) or world z (for e and w) of its centre line. House fronts are
+ *   put either side with an arch over the way in. Start the alley MOUTH metres outside the square's edge: use alleyFrom().
+ * Returns { x0, z0, x1, z1, cx, cz }.
+ */
+export function plaza(w, cx, cz, hx, hz, { mat = 'adoquin', border = 'losa', sides = {}, seed = 1, trees = 0, fountain = false, lit = 0.3, wallH = 5, floors = null, style = null } = {}) {
+  const x0 = cx - hx, x1 = cx + hx, z0 = cz - hz, z1 = cz + hz, p = { x0, z0, x1, z1, cx, cz };
+  w.ground(mat, x0 - 0.5, z0 - 0.5, x1 + 0.5, z1 + 0.5, 0);
+  if (border) { w.box(border, [2 * hx, 0.04, 0.9], [cx, 0.012, z0 + 0.45], 0, { collide: false }); w.box(border, [2 * hx, 0.04, 0.9], [cx, 0.012, z1 - 0.45], 0, { collide: false }); w.box(border, [0.9, 0.04, 2 * hz - 1.8], [x0 + 0.45, 0.012, cz], 0, { collide: false }); w.box(border, [0.9, 0.04, 2 * hz - 1.8], [x1 - 0.45, 0.012, cz], 0, { collide: false }); }
+  const S = { n: [x0, z0, x1, z0, FACE.s], s: [x1, z1, x0, z1, FACE.n], e: [x1, z0, x1, z1, FACE.w], w: [x0, z1, x0, z0, FACE.e] };
+  for (const k of ['n', 's', 'e', 'w']) {
+    const v = k in sides ? sides[k] : 'houses', [ax, az, bx, bz, f] = S[k], o = { seed: seed * 7 + k.charCodeAt(0), lit, floors, style };
+    if (v === 'houses') houseRow(w, ax, az, bx, bz, f, o);
+    else if (v === 'wall') wallRun(w, ax, az, bx, bz, { h: wallH, zocalo: 'albero' });
+    else if (v && typeof v === 'object' && 'mouth' in v) {
+      const horiz = k === 'n' || k === 's', c = v.mouth, g = 1.65, fx = Math.sin(f * RAD), fz = Math.cos(f * RAD);
+      const A = horiz ? [c - Math.sign(bx - ax) * g, az] : [ax, c - Math.sign(bz - az) * g], B = horiz ? [c + Math.sign(bx - ax) * g, az] : [ax, c + Math.sign(bz - az) * g];
+      if (Math.hypot(A[0] - ax, A[1] - az) > 2.5) houseRow(w, ax, az, A[0], A[1], f, { ...o, depth: MOUTH, each: 6.5, floors: floors ?? 2 });
+      if (Math.hypot(bx - B[0], bz - B[1]) > 2.5) houseRow(w, B[0], B[1], bx, bz, f, { ...o, seed: o.seed + 3, depth: MOUTH, each: 6.5, floors: floors ?? 2 });
+      const mx = horiz ? c : ax, mz = horiz ? az : c;                         // the middle of the mouth on the square's edge
+      const px = mx - fx * MOUTH / 2, pz = mz - fz * MOUTH / 2;               // the middle of the short passage
+      w.ground('adoquin', px - (horiz ? g : MOUTH / 2) - 0.2, pz - (horiz ? MOUTH / 2 : g) - 0.2, px + (horiz ? g : MOUTH / 2) + 0.2, pz + (horiz ? MOUTH / 2 : g) + 0.2, 0.004);
+      w.add(w.K.arquillo({ span: 2 * g + 0.02, h: 3.3, depth: 1.3, seed: o.seed, lit: lit > 0 }), mx - fx * 1.1, mz - fz * 1.1, f);
+    }
+  }
+  // nobody slips out at the corners
+  for (const [qx, qz] of [[x0 - 0.6, z0 - 0.6], [x1 + 0.6, z0 - 0.6], [x0 - 0.6, z1 + 0.6], [x1 + 0.6, z1 + 0.6]]) w.blocker([1.2, 8, 1.2], [qx, 4, qz], 0, { nav: false });
+  const r = rng(seed * 17 + 3);
+  if (fountain) w.add(w.U.fountain({ kind: 'patio' }), cx, cz, 0);
+  for (let i = 0; i < trees; i++) { const a = (i + 0.5) / trees * Math.PI * 2 + 0.4, R = Math.min(hx, hz) * 0.6; w.add(w.P.naranjo({ seed: seed * 5 + i, h: r.range(4, 5.2) }), cx + Math.cos(a) * R * (hx / Math.min(hx, hz)), cz + Math.sin(a) * R * (hz / Math.min(hx, hz)), r.range(0, 360)); }
+  return p;
+}
+
+/** Where an alley must start to meet a square's { mouth: c } side: [x, z]. */
+export function mouthAt(p, side, c) { return side === 'n' ? [c, p.z0 - MOUTH] : side === 's' ? [c, p.z1 + MOUTH] : side === 'w' ? [p.x0 - MOUTH, c] : [p.x1 + MOUTH, c]; }
+
+/** An alley leaving square p by the mouth on `side` (centre line c), `len` metres long. Returns the alley handle (.end is where it comes out). */
+export function alleyFrom(w, p, side, c, len, o = {}) { const [x, z] = mouthAt(p, side, c); return alley(w, x, z, side, len, o); }
+
+/** The sky of Below: the vault of roots over a rectangle, with grates that drop shafts of light. Also walls the edge in with dark stone. */
+export function vault(w, x0, z0, x1, z1, { y = 22, seed = 7, grates = 5, walls = true } = {}) {
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sx = Math.abs(x1 - x0), sz = Math.abs(z1 - z0);
+  const h = w.add(w.U.rootsCeiling({ w: sx + 8, d: sz + 8, y, seed, grates }), cx, cz, 0);
+  if (walls) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L + 2, y + 4, 1.5], [(ax + bx) / 2, (y + 4) / 2 - 1, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false }); }
+  return h;
+}
+
+/** A market or street stall with its keeper's spot. Returns the handle (anchors keeper, front, counter). */
+export function stall(w, kind, x, z, rotDeg = 0, seed = 1) { return w.add(w.P.puesto({ kind, seed }), x, z, rotDeg); }
+
+/** Scatter loose things that physics can knock about: kinds from P with a body (caja, barril, cesta, cantaro, orange). */
+export function clutter(w, x, z, { n = 4, r = 1.2, kinds = ['caja', 'barril', 'cesta'], seed = 1 } = {}) {
+  const R = rng(seed * 29 + 1); for (let i = 0; i < n; i++) { const k = R.pick(kinds), a = R() * 6.283, d = R() * r, part = k === 'cantaro' ? w.P.cantaro({ kind: R.pick(['cantaro', 'botijo', 'lebrillo']), seed: i + seed }) : k === 'orange' ? w.P.orange() : w.P[k]({ seed: seed + i }); w.dyn(part, x + Math.cos(a) * d, z + Math.sin(a) * d, R() * 360); }
+}
+
+export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);

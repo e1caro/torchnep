@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Materials</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<style>html,body{margin:0;min-height:100%;background:#0b1030;color:#fff;font:13px sans-serif}#gl{display:block}.l{position:fixed;transform:translate(-50%,0);text-shadow:0 1px 3px #000;pointer-events:none}.f{display:flex;gap:6px;padding:6px}.f canvas{width:calc(33.3vw - 8px);image-rendering:auto}</style>
+</head><body><script type="module">
+// ?only=azulejoA  4 x 3 m wall, floor and a sphere   ?flat=azulejoA  raw maps   ?page=0..3  the wall of panels   ?q=high|med|low
+// ?dist= ?az= ?el= ?tx= ?ty= camera for only   ?decals  the decals   ?bench  time all qualities
+import * as THREE from 'three';
+import { makeMaterials, makeDecals, METRES } from '../js/mats.js';
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d;
+if (q.has('bench')) { for (const k of ['high', 'high', 'med', 'low']) { const M = makeMaterials({ quality: k }); console.log(k, JSON.stringify(M.info)); M.dispose(); } window.__ready = true; throw 0; }
+const M = makeMaterials({ quality: q.get('q') || 'high' }); console.log(JSON.stringify(M.info.times));
+const show = (texs) => { const d = document.createElement('div'); d.className = 'f'; for (const t of texs) { const { data, width: w, height: h } = t.image, c = document.createElement('canvas'), id = new ImageData(w, h); c.width = w; c.height = h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = ((h - 1 - y) * w + x) * 4, e = (y * w + x) * 4; for (let k = 0; k < 3; k++) id.data[e + k] = data[s + k]; id.data[e + 3] = q.has('decals') ? data[s + 3] : 255; } c.getContext('2d').putImageData(id, 0, 0); d.append(c); } document.body.append(d); };
+if (q.has('decals')) { const d = makeDecals(); show([d.lightPool, d.grime, d.noise]); window.__ready = true; }
+else if (q.has('flat')) { const m = M[q.get('flat')]; show([m.map, m.normalMap, m.roughnessMap]); window.__ready = true; }
+else {
+  const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.domElement.id = 'gl'; document.body.append(R.domElement);
+  const S = new THREE.Scene(); S.background = new THREE.Color(0x0b1030);
+  { const pm = new THREE.PMREMGenerator(R), s = new THREE.Scene(), B = (c, x, y, z, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(r < 3 ? 6 : 1) })); m.position.set(x, y, z); s.add(m); };
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: 0x1a2248, side: THREE.BackSide }))); const g = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: 0x2a1c12 })); g.rotation.x = -Math.PI / 2; g.position.y = -3; s.add(g); B(0xffb45e, 8, 6, 5, 1.4); B(0xffb45e, -9, 3, 7, 1); B(0x9db8ff, -4, 12, 3, 1.5);
+    S.environment = pm.fromScene(s, 0.03).texture; S.environmentIntensity = 0.5; }
+  S.add(new THREE.HemisphereLight(0x3a4a8a, 0x1a120c, 0.55)); const sun = new THREE.DirectionalLight(0x9db8ff, 0.9); sun.position.set(-6, 12, 7); S.add(sun);
+  const metre = (g, w, h) => { const a = g.attributes.uv.array; for (let i = 0; i < a.length; i += 2) { a[i] *= w; a[i + 1] *= h; } return g; }, C = new THREE.PerspectiveCamera(n('fov', 40), innerWidth / innerHeight, 0.02, 100);
+  const lamp = (x, y, z, i) => { const p = new THREE.PointLight(0xffb45e, i, 18, 1.8); p.position.set(x, y, z); S.add(p); };
+  if (q.has('only')) { const m = M[q.get('only')], w = n('w', 4), h = n('h', 3);
+    const wall = new THREE.Mesh(metre(new THREE.PlaneGeometry(w, h), w, h), m); wall.position.y = h / 2; S.add(wall); const fl = new THREE.Mesh(metre(new THREE.PlaneGeometry(w, 3), w, 3), m); fl.rotation.x = -Math.PI / 2; fl.position.z = 1.5; S.add(fl);
+    const s = new THREE.Mesh(metre(new THREE.SphereGeometry(0.3, 48, 32), 1.885, 0.942), m); s.position.set(1.25, 0.3, 0.9); if (!q.has('nosphere')) S.add(s); lamp(n('lx', -1.7), n('ly', 2.3), n('lz', 0.75), n('li', 9));
+    const T = new THREE.Vector3(n('tx', 0), n('ty', 1.25), 0), az = n('az', 14) * Math.PI / 180, el = n('el', 8) * Math.PI / 180, d = n('dist', 5); C.position.set(T.x + d * Math.sin(az) * Math.cos(el), T.y + d * Math.sin(el), d * Math.cos(az) * Math.cos(el)); C.lookAt(T);
+  } else { const names = Object.keys(M), page = n('page', 0), cols = 4, list = names.slice(page * 8, page * 8 + 8);
+    C.position.set(0, 0, 9.6); C.lookAt(0, 0, 0); C.updateMatrixWorld(); 
+    list.forEach((k, i) => { const x = (i % cols - 1.5) * 2.2, y = i < cols ? 1.45 : -1.5, p = new THREE.Mesh(metre(new THREE.PlaneGeometry(2, 2), 2, 2), M[k]); p.position.set(x, y, 0); S.add(p); { const l = new THREE.PointLight(0xffb45e, 2.6, 2.6, 1.6); l.position.set(x - 0.95, y + 0.8, 0.5); S.add(l); } const s = new THREE.Mesh(metre(new THREE.SphereGeometry(0.3, 40, 24), 1.885, 0.942), M[k]); s.position.set(x + 0.55, y - 0.6, 0.5); S.add(s);
+      const v = new THREE.Vector3(x, y - 1.02, 0).project(C), e = document.createElement('div'); e.className = 'l'; e.textContent = `${k}  ${METRES[k] ?? '-'} m`; e.style.left = (v.x + 1) / 2 * innerWidth + 'px'; e.style.top = (1 - v.y) / 2 * innerHeight + 'px'; document.body.append(e); }); }
+  let fr = 0; (function loop() { R.render(S, C); if (++fr === 3) window.__ready = true; if (fr < 6) requestAnimationFrame(loop); })();
+}
+</script></body></html>

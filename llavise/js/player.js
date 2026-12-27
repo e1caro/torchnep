@@ -1,0 +1,167 @@
+// Input (keyboard and mouse, gamepad, touch with a nipplejs stick), the player's movement on Jolt's virtual
+// character, and the third-person camera with its spring arm and its cinematic mode.
+import * as THREE from 'three';
+import * as nip from 'nipplejs';
+import { clamp, damp, dampAngle, lerp, isTouch, opts, ev, TAU, angDiff } from './core.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+export class Input {
+  constructor(canvas) {
+    this.canvas = canvas; this.keys = new Set(); this.move = { x: 0, y: 0 }; this.look = { x: 0, y: 0 }; this.edges = new Set(); this.held = new Set();
+    this.locked = false; this.enabled = true; this.touch = isTouch; this.pad = null; this.padPrev = []; this.stick = { x: 0, y: 0 }; this.lookTouch = null; this.lastDevice = isTouch ? 'touch' : 'keys';
+    const map = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'use', Enter: 'use', KeyF: 'throw', KeyQ: 'lamp', Escape: 'menu', KeyP: 'menu', Tab: 'journal', KeyC: 'walk', KeyR: 'whistle' };
+    addEventListener('keydown', e => { const a = map[e.code]; if (!a) return; if (e.target?.tagName === 'INPUT' && e.code !== 'Escape') return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!this.keys.has(a)) this.edges.add(a); this.keys.add(a); this.lastDevice = 'keys'; });
+    addEventListener('keyup', e => { const a = map[e.code]; if (a) this.keys.delete(a); });
+    addEventListener('blur', () => this.keys.clear());
+    canvas.addEventListener('mousedown', e => { if (!this.touch || e.pointerType !== 'touch') { if (!this.locked && this.wantLock) this.lock(); if (e.button === 0) { this.edges.add('fire'); this.keys.add('fire'); } if (e.button === 2) { this.edges.add('throw'); this.keys.add('throw'); } } });
+    addEventListener('mouseup', e => { if (e.button === 0) this.keys.delete('fire'); if (e.button === 2) this.keys.delete('throw'); });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('mousemove', e => { if (this.locked || (e.buttons & 1 && !this.touch && this.dragLook)) { this.look.x += e.movementX || 0; this.look.y += e.movementY || 0; this.lastDevice = 'keys'; } });
+    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === canvas; ev.emit('lock', this.locked); });
+    document.addEventListener('pointerlockerror', () => { this.dragLook = true; });
+    this.wantLock = false; this.dragLook = false;
+    if (this.touch) this.setupTouch();
+  }
+  lock() { try { const p = this.canvas.requestPointerLock?.(); p?.catch?.(() => { this.dragLook = true; }); } catch (e) { this.dragLook = true; } }
+  unlock() { try { document.exitPointerLock?.(); } catch (e) { /* not locked */ } }
+
+  setupTouch() {
+    const zone = document.getElementById('stick'); if (!zone) return;
+    try {
+      const lib = nip.default ?? nip, m = lib.create({ zone, mode: 'dynamic', color: '#efe7d6', size: 120, restOpacity: 0.35, fadeTime: 120 });
+      m.on('move', (e, d) => { const data = d ?? e.data; const f = Math.min(1, data.force ?? 1); this.stick.x = (data.vector?.x ?? 0) * f; this.stick.y = (data.vector?.y ?? 0) * f; this.lastDevice = 'touch'; });
+      m.on('end', () => { this.stick.x = this.stick.y = 0; });
+    } catch (e) { console.warn('touch stick off', e.message); }
+    // the right half of the screen turns the camera
+    const pad = document.getElementById('lookpad');
+    pad?.addEventListener('pointerdown', e => { if (this.lookTouch == null) { this.lookTouch = e.pointerId; this.lx = e.clientX; this.ly = e.clientY; pad.setPointerCapture?.(e.pointerId); } });
+    pad?.addEventListener('pointermove', e => { if (e.pointerId === this.lookTouch) { this.look.x += (e.clientX - this.lx) * 2.2; this.look.y += (e.clientY - this.ly) * 2.2; this.lx = e.clientX; this.ly = e.clientY; } });
+    const end = e => { if (e.pointerId === this.lookTouch) this.lookTouch = null; };
+    pad?.addEventListener('pointerup', end); pad?.addEventListener('pointercancel', end);
+    for (const b of document.querySelectorAll('[data-act]')) {
+      const a = b.dataset.act;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); this.edges.add(a); this.held.add(a); b.classList.add('on'); this.lastDevice = 'touch'; });
+      const up = () => { this.held.delete(a); b.classList.remove('on'); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+    }
+  }
+
+  frame() {
+    // gamepad
+    const gp = navigator.getGamepads?.()?.find?.(g => g && g.connected && g.mapping === 'standard') ?? null; let gx = 0, gy = 0;
+    if (gp) {
+      const dz = v => Math.abs(v) < 0.16 ? 0 : v; gx = dz(gp.axes[0]); gy = -dz(gp.axes[1]);
+      this.look.x += dz(gp.axes[2]) * 22; this.look.y += dz(gp.axes[3]) * 16;
+      const names = { 0: 'jump', 1: 'menuBack', 2: 'use', 3: 'lamp', 5: 'throw', 7: 'throw', 4: 'run', 6: 'run', 9: 'menu', 8: 'journal', 10: 'run', 12: 'navUp', 13: 'navDown', 14: 'navLeft', 15: 'navRight' };
+      gp.buttons.forEach((b, i) => { const a = names[i]; if (!a) return; if (b.pressed && !this.padPrev[i]) { this.edges.add(a); this.lastDevice = 'pad'; if (a === 'jump') this.edges.add('ok'); } if (b.pressed) this.held.add('pad:' + a); else this.held.delete('pad:' + a); this.padPrev[i] = b.pressed; });
+      if (gx || gy) this.lastDevice = 'pad';
+    }
+    const k = this.keys; let x = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), y = (k.has('up') ? 1 : 0) - (k.has('down') ? 1 : 0);
+    if (x && y) { x *= 0.7071; y *= 0.7071; }
+    x += gx + this.stick.x; y += gy + this.stick.y; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    this.move.x = x; this.move.y = y;
+  }
+  down(a) { return this.keys.has(a) || this.held.has(a) || this.held.has('pad:' + a); }
+  hit(a) { return this.edges.has(a); }
+  take(a) { const h = this.edges.has(a); this.edges.delete(a); return h; }
+  endFrame() { this.edges.clear(); this.look.x = this.look.y = 0; }
+}
+
+export class Player {
+  constructor(eng, char) {
+    this.eng = eng; this.char = char; this.body = eng.phys.addCharacter({ pos: V(0, 0.1, 0) });
+    this.pos = this.body.pos; this.vis = V(); this.yaw = 0; this.vel = V(); this.wish = V(); this.speed = 0; this.grounded = true; this.airT = 0; this.coyote = 0; this.jumpBuf = 0; this.control = true;
+    this.pose = null; this.poseT = 0; this.noise = 0; this.stepT = 0; this.landed = 0; this.light = 0; this.look = null; this.talk = false; this.frozen = false; this.pushT = 0;
+    eng.gfx.actors.add(char.root);
+  }
+  teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.yaw = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; }
+  setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } }
+
+  // one fixed physics step
+  step(dt, input, camYaw) {
+    const eng = this.eng, can = this.control && !this.frozen && !this.pose;
+    let mx = can ? input.move.x : 0, my = can ? input.move.y : 0;
+    if (this.auto) { mx = this.auto.x; my = this.auto.y; }       // the test bot and scripted walks steer here, in world space
+    const mag = Math.min(1, Math.hypot(mx, my));
+    const run = (can && input.down('run')) || this.auto?.run, walk = opts.walk !== (can && input.keys.has('walk')) ;
+    const top = this.slow ? 1.5 : run ? 6.6 : (walk || mag < 0.55) ? 2.0 : 4.3;
+    let wx, wz;
+    if (this.auto) { wx = mx; wz = my; } else { const s = Math.sin(camYaw), c = Math.cos(camYaw); wx = mx * c - my * s; wz = -mx * s - my * c; }
+    const tgt = V(wx, 0, wz); if (tgt.lengthSq() > 1) tgt.normalize(); tgt.multiplyScalar(top * (this.auto ? 1 : Math.max(mag, mag > 0 ? 0.35 : 0)));
+    const water = eng.world?.waterAt(this.pos); if (water) tgt.multiplyScalar(0.6);
+    const accel = this.grounded ? (tgt.lengthSq() > 0.01 ? 14 : 18) : 3.5;
+    this.wish.x = damp(this.wish.x, tgt.x, accel, dt); this.wish.z = damp(this.wish.z, tgt.z, accel, dt);
+    // soft push away from people, so the player cannot walk through them
+    for (const a of eng.actors?.list ?? []) { if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz), r = (a.radius ?? 0.35) + 0.33; if (d < r && d > 0.001 && Math.abs(this.pos.y - a.pos.y) < 1.6) { const k = (r - d) / r * 5; this.wish.x += dx / d * k; this.wish.z += dz / d * k; } }
+    this.coyote = this.grounded ? 0.12 : Math.max(0, this.coyote - dt);
+    if (can && input.take('jump')) this.jumpBuf = 0.14; else this.jumpBuf = Math.max(0, this.jumpBuf - dt);
+    if (this.auto?.jump) { this.jumpBuf = 0.14; this.auto.jump = false; }
+    let jump = 0; if (this.jumpBuf > 0 && this.coyote > 0) { jump = 6.4; this.jumpBuf = 0; this.coyote = 0; eng.audio?.sfx('jump', { vol: 0.5 }); }
+    const wasGrounded = this.grounded, vyBefore = this.body.vel.y;
+    eng.phys.moveCharacter(this.body, dt, this.wish, jump);
+    this.grounded = this.body.grounded; this.vel.copy(this.body.vel);
+    if (!this.grounded) this.airT += dt; else { if (!wasGrounded && this.airT > 0.25) { this.landed = 0.22; this.noise = Math.max(this.noise, 9); eng.audio?.sfx('land', { vol: clamp(-vyBefore / 12, 0.2, 1) }); eng.fx?.burst(this.pos, { n: 8, color: 0x8a8070, speed: 1.2, life: 0.4, size: 0.05, gravity: 2, up: 0.4 }); if (vyBefore < -15) eng.gfx.shake = 0.12; } this.airT = 0; }
+    this.speed = Math.hypot(this.vel.x, this.vel.z);
+    if (this.speed > 0.4 && (tgt.lengthSq() > 0.05)) this.yaw = dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 13, dt);
+    if (this.faceTo != null) this.yaw = dampAngle(this.yaw, this.faceTo, 10, dt);
+    // footsteps and the noise they make
+    if (this.grounded && this.speed > 0.5) { this.stepT -= dt * this.speed; if (this.stepT <= 0) { this.stepT = this.speed > 5 ? 2.5 : 1.75; const surf = water ? 'step_water' : (eng.world?.surface ?? 'step_stone'); eng.audio?.sfx(surf, { vol: clamp(this.speed / 6, 0.25, 0.9) }); if (water) eng.fx?.burst(V(this.pos.x, water.y, this.pos.z), { n: 6, color: 0x9fd8e8, speed: 1.6, life: 0.4, size: 0.04, gravity: 7 }); } }
+    this.noise = Math.max(damp(this.noise, 0, 4, dt), (this.grounded ? (this.speed > 5 ? 11 : this.speed > 2.6 ? 6 : this.speed > 0.4 ? 1.8 : 0) : 0) * (this.noiseK ?? 1));
+    if (this.pos.y < -30) ev.emit('fell');
+  }
+
+  // every rendered frame
+  update(dt) {
+    this.vis.x = damp(this.vis.x, this.pos.x, 30, dt); this.vis.z = damp(this.vis.z, this.pos.z, 30, dt); this.vis.y = damp(this.vis.y, this.pos.y, this.grounded ? 18 : 40, dt);
+    const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw;
+    if (this.pose) this.poseT += dt; this.landed = Math.max(0, this.landed - dt);
+    this.char.update(dt, { speed: this.speed, grounded: this.grounded, vy: this.vel.y, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: 0.3 + this.speed * 0.08 });
+    this.light = this.eng.world ? damp(this.light, this.eng.world.lightAt(V(this.pos.x, this.pos.y + 1, this.pos.z)), 5, dt) : 1;
+  }
+  get head() { return V(this.vis.x, this.vis.y + 1.55, this.vis.z); }
+}
+
+export class CameraRig {
+  constructor(eng) { this.eng = eng; this.cam = eng.gfx.camera; this.yaw = 0; this.pitch = 0.22; this.dist = 4.4; this.cur = 4.4; this.shoulder = 0.42; this.mode = 'follow'; this.fov = 55; this.pos = V(); this.tgt = V(); this.cine = null; this.aim = 0; this.zoomTo = 4.4; }
+  snap(yaw) { this.yaw = yaw + Math.PI; this.pitch = 0.2; this.cur = this.dist; this.fresh = true; }
+
+  // Hold a fixed shot: from and to are Vector3 (or functions returning one, for a moving subject).
+  shot(from, to, { fov = 42, cut = true, move = null, dur = 0 } = {}) { this.mode = 'cine'; this.cine = { from, to, fov, t: 0, move, dur }; if (cut) this.fresh = true; }
+  release() { if (this.mode !== 'follow') { this.mode = 'follow'; this.cine = null; this.fresh = true; } }
+
+  update(dt, player, input) {
+    const cam = this.cam, eng = this.eng;
+    if (this.mode === 'cine' && this.cine) {
+      const c = this.cine; c.t += dt; const get = v => typeof v === 'function' ? v() : v;
+      let from = get(c.from).clone(); const to = get(c.to);
+      if (c.move) from.addScaledVector(c.move, c.dur ? Math.min(c.t, c.dur) : c.t);
+      if (this.fresh) { this.pos.copy(from); this.tgt.copy(to); this.fresh = false; } else { this.pos.lerp(from, 1 - Math.exp(-6 * dt)); this.tgt.lerp(to, 1 - Math.exp(-8 * dt)); }
+      cam.position.copy(this.pos); cam.lookAt(this.tgt); this.fov = damp(this.fov, c.fov, 8, dt);
+      if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); return;
+    }
+    eng.gfx.setFocus?.(null);
+    if (input && player.control) {
+      const s = 0.0023 * opts.sens; this.yaw -= input.look.x * s; this.pitch = clamp(this.pitch + input.look.y * s * (opts.invertY ? -1 : 1), -0.9, 1.25);
+      // when nobody is steering the camera, it drifts behind the direction of travel
+      this.idle = (input.look.x || input.look.y) ? 0 : (this.idle ?? 0) + dt;
+      if (this.idle > 2.2 && player.speed > 2.5) this.yaw = dampAngle(this.yaw, player.yaw + Math.PI, 0.9, dt);
+    }
+    const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt);
+    const head = V(player.vis.x, player.vis.y + 1.5, player.vis.z);
+    const cy = Math.cos(this.pitch), dir = V(Math.sin(this.yaw) * cy, Math.sin(this.pitch), Math.cos(this.yaw) * cy);
+    const right = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const sh = this.shoulder + aim * 0.25, pivot = head.clone().addScaledVector(right, sh);
+    // the shoulder offset must not push the pivot into a wall
+    const hs = eng.phys.raycast(head, pivot, { staticOnly: true }); if (hs) pivot.copy(head).addScaledVector(right, Math.max(0, hs.dist - 0.15));
+    const want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25), end = pivot.clone().addScaledVector(dir, want + 0.3);
+    const hit = eng.phys.raycast(pivot, end, { staticOnly: true }); const free = hit ? Math.max(0.5, hit.dist - 0.3) : want;
+    this.cur = free < this.cur ? damp(this.cur, free, 30, dt) : damp(this.cur, free, 4, dt);
+    const p = pivot.clone().addScaledVector(dir, this.cur);
+    if (this.fresh) { this.pos.copy(p); this.fresh = false; } else this.pos.lerp(p, 1 - Math.exp(-24 * dt));
+    cam.position.copy(this.pos); cam.lookAt(pivot.clone().addScaledVector(dir, -6).setY(pivot.y - Math.sin(this.pitch) * 6 + 0.1));
+    const f = lerp(55 + clamp((player.speed - 4.5) * 2.5, 0, 6), 46, aim); this.fov = damp(this.fov, f, 6, dt);
+    if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    this.forward = dir.clone().negate(); this.right = right;
+  }
+}

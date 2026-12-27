@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Model preview</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"../vendor/BufferGeometryUtils.js"}}</script>
+<style>html,body{margin:0;height:100%;background:#0b1030;overflow:hidden}canvas{display:block}#i{position:fixed;left:8px;top:6px;color:#fff;font:13px sans-serif;opacity:.8}</style>
+</head><body><div id="i"></div>
+<script type="module">
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d;
+const mod = q.get('m'), view = q.get('v') || '', light = q.get('light') || 'night';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = light === 'day' ? 0.9 : 1.15;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const sky = { night: 0x0b1030, day: 0x8fb8e6, cistern: 0x06090f }[light] ?? 0x0b1030;
+scene.background = new THREE.Color(sky); scene.fog = new THREE.FogExp2(sky, light === 'day' ? 0.004 : 0.018);
+// environment for metals: a tiny gradient room
+{ const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: light === 'day' ? 0x9fc2ee : 0x1a2248, side: THREE.BackSide })));
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: light === 'day' ? 0xc9a060 : 0x2a1c12 })); g.rotation.x = -Math.PI / 2; g.position.y = -3; s.add(g);
+  const l = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 8), new THREE.MeshBasicMaterial({ color: light === 'day' ? 0xffffff : 0xffb45e })); l.position.set(8, 6, 5); l.scale.setScalar(light === 'day' ? 2 : 1); s.add(l);
+  scene.environment = pm.fromScene(s, 0.04).texture; scene.environmentIntensity = light === 'day' ? 0.9 : 0.5; }
+const hemi = new THREE.HemisphereLight(light === 'day' ? 0xbfd8ff : 0x3a4a8a, light === 'day' ? 0xb08a4a : 0x1a120c, light === 'day' ? 1.2 : 0.55); scene.add(hemi);
+const sun = new THREE.DirectionalLight(light === 'day' ? 0xfff0d8 : 0x9db8ff, light === 'day' ? 3.2 : light === 'cistern' ? 0.35 : 0.9);
+sun.position.set(-6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+const sc = sun.shadow.camera; sc.left = sc.bottom = -16; sc.right = sc.top = 16; sc.far = 60; scene.add(sun);
+if (light !== 'day') { const p = new THREE.PointLight(0xffb45e, 30, 16, 1.8); p.position.set(2.2, 2.8, 2.6); p.castShadow = false; scene.add(p);
+  const p2 = new THREE.PointLight(0xffb45e, 12, 12, 1.8); p2.position.set(-3, 2.2, 1.5); scene.add(p2); }
+let M; try { M = (await import('../js/mats.js')).makeMaterials({ quality: 'high' }); } catch (e) { console.log('mats.js not used: ' + String(e).slice(0, 120)); M = (await import('./mats_stub.js')).makeMaterials(); }
+if (!q.has('noground')) { const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.adoquin ?? new THREE.MeshStandardMaterial({ color: 0x6f6a66 })); g.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 80); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g); }
+const m = await import(`../js/${mod}.js`);
+let obj = await m.demo(THREE, M, view, q);
+if (Array.isArray(obj)) { const g = new THREE.Group(); obj.forEach(o => g.add(o)); obj = g; }
+obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+scene.add(obj);
+if (q.has('colliders')) for (const c of obj.userData.colliders || []) { const b = new THREE.Mesh(new THREE.BoxGeometry(...c.size), new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true })); b.position.set(...c.pos); b.rotation.y = c.rotY || 0; obj.add(b); }
+if (q.has('lights')) for (const l of obj.userData.lights || []) { const p = new THREE.PointLight(l.color, (l.intensity ?? 1) * 20, l.range ?? 9, 1.8); p.position.set(...l.pos); obj.add(p); }
+const cam = new THREE.PerspectiveCamera(n('fov', 40), innerWidth / innerHeight, 0.05, 400);
+const az = n('az', 35) * Math.PI / 180, el = n('el', 18) * Math.PI / 180, dist = n('dist', 8), tgt = new THREE.Vector3(n('tx', 0), n('ty', 1.2), n('tz', 0));
+cam.position.set(tgt.x + dist * Math.sin(az) * Math.cos(el), tgt.y + dist * Math.sin(el), tgt.z + dist * Math.cos(az) * Math.cos(el)); cam.lookAt(tgt);
+let tris = 0, meshes = 0; obj.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
+document.getElementById('i').textContent = `${mod}:${view}  ${Math.round(tris)} tris, ${meshes} meshes`; console.log(`${mod}:${view} ${Math.round(tris)} tris, ${meshes} meshes`);
+const fixed = q.has('t') ? +q.get('t') : null; let t = 0, last = performance.now(), frames = 0;
+if (fixed !== null) { for (; t < fixed; t += 1 / 30) obj.userData.tick?.(1 / 30, t); }
+(function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (fixed === null) { t += dt; obj.userData.tick?.(dt, t); }
+  renderer.render(scene, cam); if (++frames === 3) window.__ready = true; })();
+</script></body></html>

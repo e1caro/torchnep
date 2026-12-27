@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ui test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="../css/ui.css">
+<script>if (new URLSearchParams(location.search).has('touch')) window.ontouchstart = null;</script>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","nipplejs":"../vendor/nipplejs/nipplejs.mjs"}}</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// Throwaway page: the real UI over a painted stand-in for the game, one screen per ?s= value.
+import * as THREE from 'three';
+const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+for (const id of ['boot', 'touch', 'ui']) document.body.append(document.importNode(doc.getElementById(id), true));
+const { params, ev } = await import('../js/core.js'); const { Input } = await import('../js/player.js'); const { UI } = await import('../js/ui.js');
+const cv = document.getElementById('c'), g = cv.getContext('2d'), s = params.get('s') || 'menu', log = (...a) => console.log(...a);
+function paint() {
+  const w = cv.width = innerWidth, h = cv.height = innerHeight; const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.55, '#1b2350'); sky.addColorStop(0.56, '#3a2f3a'); sky.addColorStop(1, '#141018'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#d8cdb6'; g.fillRect(w * 0.55, h * 0.12, w * 0.3, h * 0.5); g.fillStyle = '#b98a3a'; g.fillRect(w * 0.2, h * 0.2, w * 0.3, h * 0.42); g.fillStyle = '#8c2f22'; g.fillRect(w * 0.2, h * 0.56, w * 0.3, h * 0.06);
+  for (const [x, y, r] of [[0.52, 0.3, 0.32], [0.86, 0.36, 0.22], [0.18, 0.42, 0.2]]) { const q = g.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * r); q.addColorStop(0, 'rgba(255,190,110,.75)'); q.addColorStop(1, 'rgba(255,180,94,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+}
+paint(); addEventListener('resize', paint);
+const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300); cam.position.set(0, 2.2, 7); cam.lookAt(0, 1.2, 0); cam.updateMatrixWorld(true);
+const input = new Input(cv), heard = [];
+const eng = { input, gfx: { camera: cam }, player: { pos: new THREE.Vector3(0, 0, 5) }, fast: params.has('fast'), audio: { sfx: n => heard.push(n), voice: () => { heard.voice = (heard.voice || 0) + 1; }, setVolumes() {} }, onGesture: () => log('gesture') };
+const ui = eng.ui = new UI(eng); window.ui = ui; window.eng = eng; window.heard = heard;
+for (const n of ['pause', 'restart', 'quit', 'quality']) ev.on(n, v => log('event', n, v ?? ''));
+(function loop() { requestAnimationFrame(loop); input.frame(); ui.update(1 / 60); input.endFrame(); })();
+const CH = ['La calor', 'Nobody', 'El Jueves', 'Calle de la Muerte', 'Los Baños', 'Hombre de Piedra', 'Triana', 'La Giralda', 'Sierpes', 'La Cadena', 'Puerta Real', 'No me ha dejado'].map((title, i) => ({ id: 'c' + (i + 1), n: i + 1, title, unlocked: i < 5 }));
+const CODEX = [
+  { id: 'nodo', title: 'NO8DO', kind: 'legend', text: 'It is on every drain cover and every bus. Down here they say it is not a motto at all but a lock: a skein of wool tied in a knot between two syllables, and that whoever unties it lets the city go.\nMadeja wears it on a cord. She will not say who tied it.', real: 'The emblem is real and is everywhere in Seville. The usual reading is "no me ha dejado" (she has not abandoned me), with the knot standing for "madeja", attributed to Alfonso X.' },
+  { id: 'susona', title: 'Susona', kind: 'legend', text: 'A skull on a tile in a wall. She asked for it to be put there.', real: 'The street and the tile exist in Santa Cruz.' },
+  { id: 'lagarto', title: 'El Lagarto', kind: 'person', text: 'He hangs in the cathedral cloister on Sundays and keeps the accounts of the market the rest of the week.', real: 'A wooden crocodile does hang in the Patio de los Naranjos.' },
+  { id: 'piedra', title: 'El Hombre de Piedra', kind: 'person', text: 'Mateo.', real: '' }, { id: 'banos', title: 'Los Baños', kind: 'place', text: 'A cistern under the Alcázar.', real: 'They exist.' }, { id: 'jueves', title: 'El Jueves', kind: 'place', text: 'The market.', real: 'It is held on Calle Feria.' },
+];
+ui.setCodex(CODEX, ['nodo', 'lagarto', 'jueves']);
+const hudDemo = () => {
+  ui.hud(true); ui.objective('Follow Madeja through the Thursday market'); ui.counts({ oranges: 3, duende: 42, tiles: 2, tilesTotal: 12, keys: 1 });
+  ui.marker('goal', new THREE.Vector3(1.5, 1.6, -4), { label: 'Madeja', kind: 'talk' }); ui.marker('door', new THREE.Vector3(-30, 1, 12), { label: 'Postigo del Aceite', kind: 'door' }); ui.marker('tile', new THREE.Vector3(-2.2, 0.6, 0), { label: '', kind: 'item' });
+  ui.stealth(+(params.get('light') ?? 0.2), +(params.get('alert') ?? 0.45)); ui.aware([{ pos: new THREE.Vector3(-1, 2.1, -2), level: 0.6, state: 'suspicious' }, { pos: new THREE.Vector3(3, 2.1, -1), level: 1, state: 'chase' }]); ui.prompt('Pick the lock');
+};
+const run = {
+  boot() { ui.boot(0.62, 'Waking the physics'); },
+  menu() { ui.menu({ canContinue: !params.has('fresh'), chapters: CH, version: 'v0.1' }).then(r => log('menu ->', JSON.stringify(r))); },
+  chapters() { ui._chapters(CH).then(r => log('chapter ->', r)); },
+  hud() { hudDemo(); ui.toast('Found a lost azulejo  2 / 12'); ui.codexUnlock('susona'); },
+  title() { ui.title('El Jueves', 'Chapter three', 30); },
+  async line() { hudDemo(); ui.prompt(null); const r = await ui.line(params.get('who') || 'lagarto', 'Lagarto, lagarto. You say it to keep bad luck off, niña. Down here it is simply my name, and I would thank you to say it once.'); log('line done'); await ui.line('espe', 'I pick locks for a living. I did not come here to be polite to a crocodile.', { side: 'right' }); log('line 2 done'); },
+  async narr() { await ui.line('', 'The grate closed over her head like an eyelid.'); },
+  async choice() { hudDemo(); ui.prompt(null); ui.line('madeja', 'You have the Iron Key. The Head wants it. What will you do with a door that should have stayed shut?'); await new Promise(r => setTimeout(r, 80)); ui._advance(true); const i = await ui.choice(['Open it. People are on the other side.', 'Lock it, and cry the warning.', 'Say nothing yet.']); log('choice ->', i); },
+  async lock() { hudDemo(); const ok = await ui.lockpick({ pins: +(params.get('pins') ?? 4), kind: params.get('kind') || 'hierro', reverse: params.has('rev'), time: +(params.get('time') ?? 0), title: params.get('t') }); log('lock ->', ok, heard.join(',')); },
+  pause() { hudDemo(); ui.openPause(); },
+  settings() { ui._settings(); },
+  codex() { ui._codex(params.get('e')); },
+  journal() { hudDemo(); ui._journal(); },
+  async shop() { const b = await ui.shop({ duende: 60, items: [{ id: 'oil', name: 'A thimble of lamp oil', desc: 'Pins move slower. Every lock is kinder.', cost: 25 }, { id: 'soles', name: 'Esparto soles', desc: 'Your running makes half the noise.', cost: 40 }, { id: 'bag', name: 'A bigger orange bag', desc: 'Carry eight instead of five.', cost: 30, owned: true }, { id: 'pick', name: 'A pick of cathedral bronze', desc: 'The set zone is wider on every lock of Below.', cost: 90 }] }); log('shop ->', JSON.stringify(b)); },
+  async letter() { await ui.letter('To whoever holds the keys', 'Seville has thirteen gates that are not on any map. Twelve are shut. I shut them.\nThe thirteenth I could not find, and now I am too old to look. If you are reading this, you can open things. Learn to close them.\n— M.'); log('letter done'); },
+  async caught() { await ui.caught('Don Amolao heard you on the cobbles. Keep to the dark between the lamps.'); log('caught done'); },
+  async ending() { await ui.ending('Ya avisé', 'The gate is shut, and the city above will never know it was open.\nEspe goes up the stairs into the heat, and somebody says good morning to her by name.'); log('ending done'); },
+  async credits() { await ui.credits(); log('credits done'); },
+};
+(run[s] ?? run.menu)();
+if (s !== 'boot') ui.bootDone();
+setTimeout(() => { window.__ready = true; }, 500);
+</script></body></html>

@@ -1,0 +1,202 @@
+// Everyone who is not the player: named characters, market folk, companions and pursuers.
+// They walk on Recast's crowd; pursuers think with a Yuka state machine and see with Yuka's Vision,
+// whose line of sight is tested against the Jolt world. What they can see depends on how lit the player is.
+import * as THREE from 'three';
+import * as YUKA from 'yuka';
+import * as CH from './chars.js';
+const makeCharacter = CH.makeCharacter, makeSierpe = (o) => (CH.makeCuelebre ?? CH.makeSierpe)(o);
+import { clamp, damp, dampAngle, dist2, ev, rng } from './core.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const STILL = new Set(['cabeza', 'susona']);
+
+export class Actor {
+  constructor(sys, id, kind, pos, o = {}) {
+    const eng = sys.eng; Object.assign(this, { sys, eng, id, kind, o });
+    this.char = makeCharacter(kind, { seed: o.seed ?? 1, above: o.above, ...(o.char || {}) });
+    this.pos = V(pos.x, pos.y, pos.z); this.vis = this.pos.clone(); this.yaw = o.yaw ?? pos.yaw ?? 0; this.vel = V(); this.speed = 0;
+    this.solid = o.solid ?? true; this.radius = o.radius ?? 0.36; this.hidden = false; this.pose = o.pose ?? null; this.poseT = 0; this.talk = false; this.look = null; this.faceTo = null;
+    this.walkSpeed = o.speed ?? 1.7; this.mode = 'idle'; this.goal = null; this.t = 0; this.think = Math.random() * 0.4; this.name = o.name ?? id; this.height = this.char.height;
+    this.fixed = o.fixed ?? STILL.has(kind); this.agent = null;
+    eng.gfx.actors.add(this.char.root);
+    if (!this.fixed) this.agent = eng.nav.addAgent(this.pos, { speed: this.walkSpeed, radius: this.radius * 0.9 });
+    if (this.agent) { const p = this.agent.position(); if (Math.hypot(p.x - pos.x, p.z - pos.z) < 2 && Math.abs(p.y - pos.y) < 2) this.pos.set(p.x, p.y, p.z); else { eng.nav.removeAgent(this.agent); this.agent = null; } }   // off the nav mesh: stand where put
+    this.vis.copy(this.pos); this.place();
+  }
+  place() { const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw; r.visible = !this.hidden; }
+  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } this.stop(); this.place(); return this; }
+  hide(on = true) { this.hidden = on; this.char.root.visible = !on; return this; }
+  setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } return this; }
+  face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
+  lookAt(v) { this.look = v; return this; }
+  setTalk(on) { this.talk = on; return this; }
+  stop() { this.mode = 'idle'; this.goal = null; if (this.done) { const d = this.done; this.done = null; d(false); } try { this.agent?.resetMoveTarget(); } catch (e) { /* no agent */ } return this; }
+  setSpeed(s) { if (this.agent) this.agent.maxSpeed = s; }
+
+  /** Walk there along the nav mesh. Resolves on arrival (or when it plainly cannot arrive, after putting them there). */
+  walkTo(p, { speed = this.walkSpeed, near = 0.55, wait = true } = {}) {
+    this.stop(); this.faceTo = null; if (this.pose && this.pose !== 'hold') this.setPose(null);
+    if (!this.agent) { this.teleport(p); return Promise.resolve(true); }
+    const tgt = this.eng.nav.closest(p) ?? p; this.goal = V(tgt.x, tgt.y, tgt.z); this.goalYaw = p.yaw ?? null; this.near = near; this.mode = 'walk'; this.setSpeed(speed); this.agent.requestMoveTarget(tgt);
+    const len = this.eng.nav.pathLength(this.pos, tgt); this.deadline = this.sys.time + (isFinite(len) ? len / Math.max(0.5, speed) * 1.6 + 4 : 6); this.stuckT = 0;
+    return new Promise(r => { this.done = r; if (!wait) r(true); });
+  }
+  follow(target, { dist = 2.2, speed = 4.6, side = 0.9 } = {}) { this.stop(); this.mode = 'follow'; this.target = target; this.followDist = dist; this.followSpeed = speed; this.followSide = side; this.faceTo = null; if (this.pose) this.setPose(null); return this; }
+  wander(area, { speed = 1.2, pause = [1.5, 6] } = {}) { this.stop(); this.mode = 'wander'; this.area = area; this.wanderSpeed = speed; this.pauseR = pause; this.waitT = Math.random() * 3; return this; }
+
+  arrive(ok) { const d = this.done; this.done = null; this.mode = 'idle'; this.goal = null; try { this.agent?.resetMoveTarget(); } catch (e) { /* gone */ } if (this.goalYaw != null) this.faceTo = this.goalYaw; d?.(ok); }
+
+  brain(dt) {
+    const eng = this.eng, nav = eng.nav;
+    if (this.mode === 'walk' && this.goal) {
+      const d = dist2(this.pos, this.goal); this.stuckT = this.speed < 0.15 ? this.stuckT + dt : 0;
+      if (d < this.near) this.arrive(true);
+      else if (this.sys.time > this.deadline || this.stuckT > 2.5) { const g = this.goal, y = this.goalYaw; this.teleport(g); this.goalYaw = y; this.arrive(true); }
+    } else if (this.mode === 'follow' && this.target) {
+      this.think -= dt; if (this.think <= 0) {
+        this.think = 0.3; const t = this.target, d = dist2(this.pos, t.pos), ty = t.yaw ?? 0;
+        if (d > 24 || Math.abs(t.pos.y - this.pos.y) > 6 && d > 8) { const c = nav.closest(V(t.pos.x - Math.sin(ty) * 2.5, t.pos.y, t.pos.z - Math.cos(ty) * 2.5)); if (c && this.agent) { this.agent.teleport(c); this.pos.set(c.x, c.y, c.z); this.vis.copy(this.pos); } }
+        else if (d > this.followDist + 0.5) { const p = V(t.pos.x - Math.sin(ty) * this.followDist * 0.8 + Math.cos(ty) * this.followSide, t.pos.y, t.pos.z - Math.cos(ty) * this.followDist * 0.8 - Math.sin(ty) * this.followSide); const c = nav.closest(p); if (c && this.agent) { this.setSpeed(d > 7 ? this.followSpeed * 1.35 : d > 3.5 ? this.followSpeed : Math.max(1.6, (t.speed ?? 2) * 0.95)); this.agent.requestMoveTarget(c); } }
+        else { try { this.agent?.resetMoveTarget(); } catch (e) { /* gone */ } if (this.speed < 0.2) this.look = t.head ?? null; }
+      }
+    } else if (this.mode === 'wander' && this.agent) {
+      if (this.wgoal) { if (dist2(this.pos, this.wgoal) < 0.8 || (this.wt -= dt) < 0) { this.wgoal = null; this.waitT = this.pauseR[0] + Math.random() * (this.pauseR[1] - this.pauseR[0]); this.agent.resetMoveTarget(); } }
+      else if ((this.waitT -= dt) < 0) { const a = this.area, p = a ? V(a.x0 + Math.random() * (a.x1 - a.x0), a.y ?? this.pos.y, a.z0 + Math.random() * (a.z1 - a.z0)) : null, c = p ? nav.closest(p, { x: 1.5, y: 3, z: 1.5 }) : nav.randomAround(this.pos, 8); if (c) { this.wgoal = V(c.x, c.y, c.z); this.wt = 25; this.setSpeed(this.wanderSpeed * (0.8 + Math.random() * 0.4)); this.agent.requestMoveTarget(c); } else this.waitT = 1; }
+    }
+  }
+
+  update(dt, cam) {
+    this.t += dt; if (this.hidden) return;
+    if (this.agent) { const p = this.agent.position(), v = this.agent.velocity(); this.pos.set(p.x, p.y, p.z); this.vel.set(v.x, 0, v.z); this.speed = Math.hypot(v.x, v.z); } else this.speed = 0;
+    this.brain(dt);
+    if (this.speed > 0.3) this.yaw = dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 7, dt); else if (this.faceTo != null) this.yaw = dampAngle(this.yaw, this.faceTo, 6, dt);
+    this.vis.x = damp(this.vis.x, this.pos.x, 16, dt); this.vis.z = damp(this.vis.z, this.pos.z, 16, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
+    this.place(); if (this.pose) this.poseT += dt;
+    const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
+    if (far < 55 * 55 || this.important) this.char.update(dt, { speed: this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, turn: 0 });
+  }
+  get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
+  dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); this.agent = null; }
+}
+
+// ---------- pursuers ----------
+class St extends YUKA.State { constructor(f) { super(); this.f = f; } enter(o) { o.stT = 0; this.f.enter?.(o); } execute(o) { this.f.run?.(o); } exit(o) { this.f.exit?.(o); } }
+
+export class Enemy extends Actor {
+  constructor(sys, id, kind, pos, o = {}) {
+    super(sys, id, kind, pos, { speed: 1.5, ...o }); this.enemy = true; this.important = true;
+    this.route = (o.route ?? []).map(p => V(p.x, p.y, p.z)); this.ri = 0; this.sight = o.sight ?? 15; this.fov = (o.fov ?? 105) * Math.PI / 180; this.hear = o.hear ?? 1; this.runSpeed = o.run ?? 5.4; this.catchR = o.catchR ?? 1.05;
+    this.aware = 0; this.seen = false; this.last = null; this.home = this.pos.clone(); this.homeYaw = this.yaw; this.stT = 0; this.blind = !!o.blind; this.deaf = !!o.deaf; this.passive = !!o.passive; this.leash = o.leash ?? 60; this.waitAt = o.wait ?? 2.2;
+    // Yuka: an entity that carries the eyes, a vision cone, and the Jolt world as the thing that blocks it
+    this.ent = new YUKA.GameEntity(); this.vision = new YUKA.Vision(this.ent); this.vision.range = this.sight; this.vision.fieldOfView = this.fov;
+    const phys = this.eng.phys, R = this.sight + 2;
+    this.vision.addObstacle({ lineOfSightTest: (ray, out) => { const a = ray.origin, d = ray.direction, h = phys.raycast(a, { x: a.x + d.x * R, y: a.y + d.y * R, z: a.z + d.z * R }, { staticOnly: true }); if (!h) return null; out.set(h.point.x, h.point.y, h.point.z); return out; } });
+    const go = (p, s) => { if (!this.agent || !p) return; const c = this.eng.nav.closest(p); if (c) { this.setSpeed(s); this.agent.requestMoveTarget(c); } };
+    const halt = () => { try { this.agent?.resetMoveTarget(); } catch (e) { /* gone */ } };
+    this.fsm = new YUKA.StateMachine(this);
+    this.fsm.add('patrol', new St({
+      enter: e => { e.pt = 0; e.pwait = 0; if (e.route.length) go(e.route[e.ri], e.walkSpeed); else go(e.home, e.walkSpeed); },
+      run: e => {
+        if (e.route.length) { if (dist2(e.pos, e.route[e.ri]) < 0.9) { e.pwait += e.dt; halt(); e.faceTo = e.yaw + Math.sin(e.t * 0.9) * 0.02 + (e.route[e.ri].yaw ?? e.yaw) * 0; if (e.pwait > e.waitAt) { e.ri = (e.ri + 1) % e.route.length; e.pwait = 0; e.faceTo = null; go(e.route[e.ri], e.walkSpeed); } } else if ((e.pt += e.dt) > 1.2) { e.pt = 0; go(e.route[e.ri], e.walkSpeed); } }
+        else if (dist2(e.pos, e.home) < 0.8) { halt(); e.faceTo = e.homeYaw + Math.sin(e.t * 0.5) * (e.o.sweep ?? 0.5); } else if ((e.pt += e.dt) > 1.5) { e.pt = 0; go(e.home, e.walkSpeed); }
+        if (e.aware > 0.4) e.fsm.changeTo('suspect');
+      } }));
+    this.fsm.add('suspect', new St({
+      enter: e => { halt(); e.say('?'); e.eng.audio?.sfx('alert_q', { pos: e.pos }); },
+      run: e => { if (e.last) e.faceTo = Math.atan2(e.last.x - e.pos.x, e.last.z - e.pos.z); if (e.stT > 0.9 && e.last && !e.moving) { e.moving = true; e.faceTo = null; go(e.last, e.walkSpeed * 1.25); }
+        if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 3 && e.aware < 0.12 && (!e.last || dist2(e.pos, e.last) < 1.5 || e.stT > 12)) e.fsm.changeTo('search'); },
+      exit: e => { e.moving = false; } }));
+    this.fsm.add('chase', new St({
+      enter: e => { e.say('!'); e.lost = 0; e.rt = 0; e.eng.audio?.sfx('alert', { pos: e.pos }); ev.emit('chase', { actor: e, on: true }); },
+      run: e => { const pl = e.eng.player; e.lost = e.seen ? 0 : e.lost + e.dt; if ((e.rt -= e.dt) <= 0) { e.rt = 0.25; go(e.seen || e.lost < 1.5 ? pl.pos : e.last, e.runSpeed); }
+        if (dist2(e.pos, pl.pos) < e.catchR && Math.abs(e.pos.y - pl.pos.y) < 1.8 && !e.sys.safe) { halt(); e.fsm.changeTo('caught'); return; }
+        if (e.lost > 4.5 || dist2(e.pos, e.home) > e.leash) e.fsm.changeTo('search'); },
+      exit: e => ev.emit('chase', { actor: e, on: false }) }));
+    this.fsm.add('search', new St({
+      enter: e => { e.say('…'); if (e.last) go(e.last, e.walkSpeed * 1.2); },
+      run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.fsm.changeTo('patrol'); } } }));
+    this.fsm.add('stunned', new St({ enter: e => { halt(); e.setPose('hurt'); e.say('✶'); }, run: e => { if (e.stT > (e.stunFor ?? 3)) { e.setPose(null); e.aware = Math.max(e.aware, 0.6); e.fsm.changeTo('suspect'); } } }));
+    this.fsm.add('lured', new St({ enter: e => { e.say('?'); go(e.last, e.walkSpeed * 1.2); }, run: e => { if (e.aware >= 1) e.fsm.changeTo('chase'); else if ((e.last && dist2(e.pos, e.last) < 1.4 && e.stT > 2) || e.stT > 10) e.fsm.changeTo('search'); } }));
+    this.fsm.add('caught', new St({ enter: e => { ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
+    this.fsm.add('still', new St({ enter: e => halt(), run: () => {} }));
+    this.fsm.changeTo(this.passive ? 'still' : 'patrol');
+  }
+  say(mark) { this.mark = mark; this.markT = 2.2; }
+  get state() { const f = this.fsm; for (const n of ['chase', 'suspect', 'search', 'stunned', 'lured', 'caught', 'still', 'patrol']) if (f.in(n)) return n; return 'patrol'; }
+  /** Something made a noise at p that carries r metres. */
+  noise(p, r) { if (this.deaf || this.passive || this.fsm.in('chase') || this.fsm.in('stunned')) return; if (this.pos.distanceTo(p) < r * this.hear) { this.last = V(p.x, p.y, p.z); if (!this.fsm.in('lured')) this.fsm.changeTo('lured'); else if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.requestMoveTarget(c); } } }
+  stun(sec = 3, from = null) { if (this.passive) return; this.stunFor = sec; if (from) this.last = V(from.x, from.y, from.z); this.fsm.changeTo('stunned'); }
+  calm() { this.aware = 0; this.last = null; if (!this.passive) this.fsm.changeTo('patrol'); }
+  setPassive(on) { this.passive = on; this.fsm.changeTo(on ? 'still' : 'patrol'); }
+
+  brain(dt) {
+    if (this.mode !== 'idle') { super.brain(dt); return; }                // a script is walking them somewhere
+    this.dt = dt; this.stT += dt; const pl = this.eng.player; if (!pl) return;
+    this.think -= dt;
+    if (this.think <= 0) {
+      this.think = 0.12; const step = 0.12;
+      // eyes
+      this.ent.position.set(this.pos.x, this.pos.y + this.height * 0.9, this.pos.z); this.ent.rotation.fromEuler(0, this.yaw, 0);
+      const light = pl.light ?? 1, d = this.pos.distanceTo(pl.pos), reach = this.sight * (0.22 + 0.78 * clamp(light * 1.25));
+      this.vision.range = reach;
+      const chasing = this.fsm.in('chase'); this.vision.fieldOfView = chasing ? Math.PI * 1.5 : this.fov;
+      const hidden = this.sys.safe || pl.hiddenFrom?.(this) || this.blind || this.passive;
+      this.seen = !hidden && (this.vision.visible({ x: pl.pos.x, y: pl.pos.y + 1.4, z: pl.pos.z }) || this.vision.visible({ x: pl.pos.x, y: pl.pos.y + 0.5, z: pl.pos.z }) || (d < 1.6 && Math.abs(pl.pos.y - this.pos.y) < 1.5));
+      // ears: running feet carry, creeping does not
+      const heard = !hidden && !this.deaf && d < (pl.noise ?? 0) * this.hear;
+      if (this.seen) { const k = (0.5 + 1.7 * light) * (1.25 - 0.8 * clamp(d / Math.max(1, reach))) * (chasing ? 3 : 1) * (pl.speed > 5 ? 1.4 : 1); this.aware = clamp(this.aware + k * step * (this.o.keen ?? 1)); this.last = pl.pos.clone(); }
+      else if (heard) { this.aware = clamp(this.aware + 0.55 * step, 0, chasing ? 1 : 0.8); this.last = pl.pos.clone(); }
+      else this.aware = clamp(this.aware - step * (chasing ? 0.12 : 0.22));
+    }
+    this.fsm.update();
+    if (this.markT > 0) this.markT -= dt;
+  }
+}
+
+// ---------- the Sierpe: a head that hunts along the passages, with the long body trailing ----------
+export class Serpent {
+  constructor(sys, o = {}) { this.sys = sys; this.eng = sys.eng; this.s = makeSierpe(o); this.eng.gfx.actors.add(this.s.root); this.pos = V(); this.dir = V(0, 0, 1); this.speed = 0; this.max = o.speed ?? 5; this.mood = 'sleep'; this.target = null; this.y = o.y ?? 1.25; this.path = null; this.pi = 0; this.rt = 0; this.killR = o.killR ?? 1.5; this.hidden = false; this.stunT = 0; }
+  teleport(p, dir) { this.pos.set(p.x, p.y + this.y, p.z); if (dir) this.dir.copy(dir).setY(0).normalize(); this.path = null; }
+  hunt(target, speed = this.max) { this.target = target; this.max = speed; this.mood = 'prowl'; }
+  charge(target, speed = 9) { this.target = target; this.max = speed; this.mood = 'charge'; }
+  sleep() { this.mood = 'sleep'; this.target = null; this.path = null; }
+  stun(sec = 4) { this.stunT = sec; this.mood = 'stunned'; this.path = null; }
+  hide(on = true) { this.hidden = on; this.s.root.visible = !on; }
+  update(dt) {
+    if (this.hidden) return; const nav = this.eng.nav, pl = this.eng.player;
+    if (this.stunT > 0) { this.stunT -= dt; if (this.stunT <= 0) this.mood = this.target ? 'prowl' : 'sleep'; }
+    let want = 0;
+    if (this.target && this.stunT <= 0) {
+      const t = this.target.pos ?? this.target; this.rt -= dt;
+      if (this.rt <= 0) { this.rt = 0.5; const a = nav.closest(V(this.pos.x, this.pos.y - this.y, this.pos.z)), b = nav.closest(t); this.path = a && b ? nav.path(a, b) : null; this.pi = 1; }
+      let aim = t; if (this.path && this.path.length > 1) { while (this.pi < this.path.length - 1 && Math.hypot(this.path[this.pi].x - this.pos.x, this.path[this.pi].z - this.pos.z) < 1.6) this.pi++; aim = this.path[Math.min(this.pi, this.path.length - 1)]; }
+      const dx = aim.x - this.pos.x, dz = aim.z - this.pos.z, d = Math.hypot(dx, dz);
+      if (d > 0.3) { const yaw = dampAngle(Math.atan2(this.dir.x, this.dir.z), Math.atan2(dx, dz), this.mood === 'charge' ? 2.4 : 3.5, dt); this.dir.set(Math.sin(yaw), 0, Math.cos(yaw)); want = this.max; }
+      const ty = (aim.y ?? t.y) + this.y; this.pos.y = damp(this.pos.y, ty, 3, dt);
+    }
+    this.speed = damp(this.speed, want, 2.5, dt); this.pos.addScaledVector(this.dir, this.speed * dt);
+    this.s.update(dt, this.pos, this.dir, this.mood);
+    if (pl && this.mood !== 'sleep' && this.stunT <= 0 && !this.sys.safe && Math.hypot(pl.pos.x - this.pos.x, pl.pos.z - this.pos.z) < this.killR && Math.abs(pl.pos.y + 1 - this.pos.y) < 2.2) ev.emit('caught', { actor: this, by: 'sierpe' });
+  }
+  dispose() { this.eng.gfx.actors.remove(this.s.root); this.s.dispose(); }
+}
+
+// ---------- everyone ----------
+export class Actors {
+  constructor(eng) { this.eng = eng; this.list = []; this.by = {}; this.extra = []; this.time = 0; this.safe = false; this.rand = rng(7); }
+  add(id, kind, pos, o = {}) { this.remove(id); const a = o.enemy ? new Enemy(this, id, kind, pos, o) : new Actor(this, id, kind, pos, o); this.list.push(a); this.by[id] = a; return a; }
+  enemy(id, kind, pos, o = {}) { return this.add(id, kind, pos, { ...o, enemy: true }); }
+  serpent(o) { const s = new Serpent(this, o); this.extra.push(s); return s; }
+  get(id) { return this.by[id] ?? null; }
+  remove(id) { const a = this.by[id]; if (!a) return; a.dispose(); delete this.by[id]; const i = this.list.indexOf(a); if (i >= 0) this.list.splice(i, 1); }
+  get enemies() { return this.list.filter(a => a.enemy && !a.hidden); }
+  /** People who drift about a rectangle of the district. */
+  folk(area, above = false) {
+    const out = []; for (let i = 0; i < area.n; i++) { const x = area.x0 + this.rand() * (area.x1 - area.x0), z = area.z0 + this.rand() * (area.z1 - area.z0), c = this.eng.nav.closest(V(x, area.y ?? 0, z), { x: 2, y: 4, z: 2 }); if (!c) continue; const a = this.add(`folk${this.list.length}`, 'folk', V(c.x, c.y, c.z), { seed: 3 + Math.floor(this.rand() * 9000), above: area.above ?? above, speed: 1.2, yaw: this.rand() * 6.28, radius: 0.32 }); if (a.agent) a.wander(area, { speed: area.speed ?? 1.15 }); a.isFolk = true; out.push(a); } return out;
+  }
+  noise(p, r) { for (const a of this.list) if (a.enemy) a.noise(p, r); }
+  /** The highest alarm among pursuers: 0 calm, up to 1 seen, 2 chased. */
+  alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
+  update(dt) { this.time += dt; const cam = this.eng.gfx.camera.position; for (const a of this.list) a.update(dt, cam); for (const s of this.extra) s.update(dt); }
+  clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
+}

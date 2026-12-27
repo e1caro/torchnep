@@ -1,0 +1,96 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Llavisé sound check</title>
+<meta name="viewport" content="width=device-width">
+<style>
+body{margin:0;padding:16px;background:#0b1030;color:#efe7d6;font:15px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 8px}h2{font-size:15px;margin:14px 0 6px;color:#d9a23f}
+button{font:inherit;margin:2px;padding:6px 10px;border-radius:6px;border:1px solid #1f4fa3;background:#141a3a;color:#efe7d6;cursor:pointer}
+button:hover{background:#1f4fa3}button.on{background:#d9a23f;color:#0b1030}
+label{margin-right:14px}pre{white-space:pre-wrap;font:13px/1.35 ui-monospace,monospace;background:#070a1e;padding:10px;border-radius:6px;max-height:60vh;overflow:auto}
+</style></head><body>
+<h1>Llavisé sound check</h1>
+<p><button id="start">Start sound</button>
+<label>Danger <input id="k" type="range" min="0" max="1" step="0.01" value="0"></label>
+<label>Room <input id="room" type="range" min="0" max="1" step="0.01" value="0.2"></label>
+<label>Music <input id="mv" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+<label><input id="duck" type="checkbox"> Duck</label></p>
+<h2>Themes</h2><div id="themes"></div>
+<h2>Sounds</h2><div id="sounds"></div>
+<h2>Loops</h2><div id="loops"></div>
+<h2>Voices</h2><div id="voices"></div>
+<pre id="log"></pre>
+<script src="../vendor/tone/Tone.js"></script>
+<script type="module">
+import { audio } from '../js/audio.js';
+const $ = id => document.getElementById(id), logEl = $('log');
+const log = s => { logEl.textContent += s + '\n'; console.log(s); };
+const btn = (box, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => fn(b); $(box).appendChild(b); return b; };
+$('start').onclick = () => audio.init();
+$('k').oninput = e => audio.intensity(+e.target.value);
+$('room').oninput = e => audio.room(+e.target.value);
+$('mv').oninput = e => audio.setVolumes({ music: +e.target.value });
+$('duck').onchange = e => audio.duck(e.target.checked ? 1 : 0);
+for (const id of ['none', ...audio.themes]) btn('themes', id, async () => { await audio.init(); audio.music(id); });
+for (const id of audio.sounds) btn('sounds', id, async () => { await audio.init(); audio.sfx(id); });
+btn('sounds', 'organ scale (pitch)', async () => { await audio.init(); [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2].forEach((p, i) => setTimeout(() => audio.sfx('organ_note', { pitch: p }), i * 280)); });
+for (const id of audio.loops) btn('loops', id, async b => { await audio.init(); const on = b.classList.toggle('on'); audio.loop(id, on); });
+for (const id of audio.voices) btn('voices', id, async () => { await audio.init(); let n = 0; const t = setInterval(() => { audio.voice(id); if (++n > 14) clearInterval(t); }, 60); });
+(function raf() { requestAnimationFrame(raf); audio.update(1 / 60); })();
+
+// Automatic pass: every theme, sound, loop and voice once, with the peak after the limiter and before it.
+if (new URLSearchParams(location.search).has('auto')) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), dB = v => v <= 1e-6 ? -120 : 20 * Math.log10(v);
+  let fails = 0, worklets = 0; const warns = [], cw = console.warn; console.warn = (...a) => { warns.push(a.map(String).join(' ').slice(0, 300)); cw.apply(console, a); };
+  try { const AW = globalThis.AudioWorklet; if (AW) { const add = AW.prototype.addModule; AW.prototype.addModule = function (...a) { worklets++; return add.apply(this, a); }; } } catch (e) { /* fine */ }
+  try {
+    await audio.init();
+    if (!audio.ready) throw new Error('audio did not start');
+    const T = globalThis.Tone, ctx = T.getContext(), sr = ctx.sampleRate;
+    const mk = node => { const a = ctx.createAnalyser(); a.fftSize = 32768; T.connect(node, a); return { a, d: new Float32Array(32768), pk: 0, sq: 0, n: 0 }; };
+    const fin = mk(audio._nodes.fin), pre = mk(audio._nodes.out); let last = performance.now();
+    const poll = () => { const now = performance.now(), m = Math.min(32768, Math.ceil((now - last) / 1000 * sr) + 512); last = now;
+      for (const x of [fin, pre]) { x.a.getFloatTimeDomainData(x.d); for (let i = 32768 - m; i < 32768; i++) { const v = Math.abs(x.d[i]); if (v > x.pk) x.pk = v; x.sq += v * v; x.n++; } } };
+    const timer = setInterval(poll, 60);
+    const take = () => { poll(); const r = { pk: dB(fin.pk), pre: dB(pre.pk), rms: dB(Math.sqrt(fin.sq / Math.max(1, fin.n))) }; for (const x of [fin, pre]) { x.pk = 0; x.sq = 0; x.n = 0; } return r; };
+    const line = (kind, name, r, silentOk) => { const bad = r.pk > -0.5 || (!silentOk && r.pk < -70); if (bad) fails++; log(`${bad ? 'FAIL' : 'ok'} ${kind} ${name} peak ${r.pk.toFixed(1)} dB, before limiter ${r.pre.toFixed(1)} dB, rms ${r.rms.toFixed(1)} dB`); };
+    audio.listener({ x: 0, y: 1.6, z: 0 }, { x: 1, y: 0, z: 0 });
+    const q = new URLSearchParams(location.search);
+    if (q.has('sounds')) { // each of a few sounds alone, to set its level: ?auto&sounds=coin,staff&secs=2
+      const secs = +(q.get('secs') || 1.5); await sleep(3500); take();
+      for (const id of q.get('sounds').split(',')) { audio.sfx(id); await sleep(secs * 1000); line('sound alone', id, take()); await sleep(1200); take(); }
+      clearInterval(timer); log(fails ? `FAIL ${fails} item(s)` : 'all ok'); window.__done = true; throw new Error('done');
+    }
+    if (q.has('only')) { // a longer look at a few themes: ?auto&only=banos,nadie&secs=9&k=0
+      audio.intensity(+(q.get('k') || 0)); const secs = +(q.get('secs') || 8);
+      for (const id of q.get('only').split(',')) { audio.music(id, { fade: 0.15 }); await sleep(300); take(); for (let w = 0; w < secs; w += 2) { await sleep(2000); line('theme', id + ' ' + (w + 2) + 's', take(), true); } }
+      audio.music('none', { fade: 0.1 }); clearInterval(timer); log(fails ? `FAIL ${fails} item(s)` : 'all ok'); window.__done = true; throw new Error('done');
+    }
+    const part = q.get('part') || 'all';   // ?auto&part=music or ?auto&part=rest runs half of it
+    if (part !== 'rest') for (const k of [0, 1]) { audio.intensity(k); await sleep(400);
+      for (const id of audio.themes) { try { audio.music(id, { fade: 0.15 }); await sleep(250); take(); await sleep(k ? 800 : 1150); line(k ? 'theme+danger' : 'theme', id, take()); } catch (e) { fails++; log(`FAIL theme ${id} ${e}`); } } }
+    audio.music('none', { fade: 0.1 }); audio.intensity(0); await sleep(900); take();
+    if (part !== 'music') {
+    for (const id of audio.sounds) { try { audio.sfx(id); await sleep(150); line('sound', id, take()); } catch (e) { fails++; log(`FAIL sound ${id} ${e}`); } }
+    await sleep(600); take();
+    for (const id of audio.loops) { try { audio.loop(id, true, { pos: { x: 2, y: 1, z: -1 } }); await sleep(450); line('loop', id, take()); audio.loop(id, false); } catch (e) { fails++; log(`FAIL loop ${id} ${e}`); } }
+    for (const id of audio.voices) { try { for (let i = 0; i < 4; i++) { audio.voice(id); await sleep(55); } line('voice', id, take()); } catch (e) { fails++; log(`FAIL voice ${id} ${e}`); } }
+    // organ_note takes its note from opts.pitch: measure the pitch that comes out
+    { const sp = ctx.createAnalyser(); sp.fftSize = 32768; sp.smoothingTimeConstant = 0; T.connect(audio._nodes.fin, sp); const bins = new Float32Array(sp.frequencyBinCount), got = []; let bad = false; await sleep(700);
+      for (const p of [1, 1.25, 1.5, 2]) { audio.sfx('organ_note', { pitch: p }); await sleep(520); sp.getFloatFrequencyData(bins); let bi = 0, bv = -1e9;
+        for (let b = Math.floor(200 * 32768 / sr); b < Math.ceil(700 * 32768 / sr); b++) if (bins[b] > bv) { bv = bins[b]; bi = b; }
+        const f = bi * sr / 32768; got.push(f.toFixed(1)); if (Math.abs(f / (261.63 * p) - 1) > 0.01) bad = true; await sleep(700); }
+      if (bad) fails++; log(`${bad ? 'FAIL' : 'ok'} organ_note pitch 1, 1.25, 1.5, 2 gives ${got.join(', ')} Hz (wanted 261.6, 327.0, 392.4, 523.3)`); take(); }
+    // the old name of the serpent's music still works
+    { audio.music('sierpe', { fade: 0.1 }); const ok = audio.theme === 'cuelebre'; if (!ok) fails++; log(`${ok ? 'ok' : 'FAIL'} music('sierpe') plays ${audio.theme}`); }
+    // worst case: the loudest theme with danger, ducking off, and a burst of game sounds on top
+    audio.intensity(1); audio.music('afiladores', { fade: 0.1 }); await sleep(500); take();
+    for (const id of ['gate_slam', 'pot_smash', 'roar', 'bell', 'alert', 'chapter', 'quest', 'caught', 'organ_chord', 'bell_toll']) audio.sfx(id);
+    await sleep(900); line('pile-up', 'afiladores+10 sounds', take());
+    }
+    audio.music('none', { fade: 0.1 }); clearInterval(timer);
+    if (warns.length) { fails += warns.length; for (const w of warns) log('FAIL warning: ' + w); } else log('ok no warnings');
+    if (worklets) { fails++; log(`FAIL ${worklets} audio worklet module(s) were loaded`); } else log('ok no audio worklet was used');
+    log(fails ? `FAIL ${fails} item(s)` : 'all ok');
+  } catch (e) { if (e.message !== 'done') log('FAIL ' + (e.stack || e)); }
+  window.__done = true;
+}
+</script></body></html>
