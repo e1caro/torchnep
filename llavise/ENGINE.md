@@ -168,9 +168,15 @@ siren when they give chase, their lantern goes to the blue light, and being caug
 («Detenía»). Give `g.enemy(..., { mute: true })` to one who must keep quiet in a scripted scene. What is yours
 to stage: patrols **in pairs**, a checkpoint asking for the cédula (`U2.checkpoint`), white tape across a
 street (SANTO OFICIO · NO PASAR), SE BUSCA posters of Espe, a denunciation letterbox at a corner, fines, the
-patrol sedan chair with its blue lantern. The second monument set is getting pieces for these (`U2.cordon`,
-`U2.wanted`, `U2.patrolChair`, `U2.furgon`, `U2.buzon`, `U2.frontDesk`): they may not exist yet when you read
-this, so call them guarded (`U2.cordon?.({ len: 4 })`) and place them only if they return something.
+patrol sedan chair with its blue lantern. The second monument set has the pieces (sizes in metres; anchors;
+moving children): `U2.cordon({ len })` posts and printed tape along X, origin mid (a, b; the tape blocks
+walking) · `U2.wanted({ stage: 1..4, seed })` an SE BUSCA poster of Espe, 0.6 × 0.85, back at the origin,
+faces +Z: lay it against a wall · `U2.patrolChair()` the patrol car, 0.95 × 2.6, poles 3.9 long (bearer0,
+bearer1, door, beacon, inside; child **beacon**: flash it with `.visible`) · `U2.furgon()` the prisoners'
+cart, 1.8 × 2.85 × 3.9 (in, lock, shaft, back; child **door**, +rotation.y opens) · `U2.buzon()` the
+denunciation letterbox (slot, ask) · `U2.frontDesk({ w })` the station's desk with its take-a-number machine
+(clerk, queue0-3, number, board, bell) · `U2.badgeSign({ w })` the station's enamel sign with a blue lamp
+(child **lamp**).
 
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
 

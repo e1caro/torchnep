@@ -341,10 +341,10 @@ Ortiz: ...Pégalo, hijo. Pégalo. Qué pies, Señor. # auto:3
 
 === cartel ===
 SE BUSCA, pone. Debajo hay un dibujo hecho con mucha fe.
-Espe: Ese es un señor.
+Espe: Eso es un huevo con pelos.
 Madeja: Pone que es usté.
-Espe: Tiene bigote, Madeja.
-Madeja: Es una sombra. O un pájaro. La chaqueta la han clavao.
+Espe: Me han puesto una oreja sola.
+Madeja: La otra estará en el archivo. La chaqueta la han clavao.
 -> END
 
 === buzon ===

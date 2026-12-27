@@ -77,6 +77,9 @@ export default {
     const tile = (mat, x, y, z, rot, sw, sh) => { put('ladrillo', [sw + 0.2, sh + 0.2, 0.05], [x, y, z], rot); const a = rot * RAD; put(mat, [sw, sh, 0.05], [x + Math.sin(a) * 0.02, y, z + Math.cos(a) * 0.02], rot); };
     const ropa = (id, x, y, z, rot, len) => { const c = P.tendedero({ len, seed: ++seed }); c.name = 'ropa' + id; c.userData.dynamic = true; const h = w.add(live(c), x, z, rot, y); H.ropa.push({ o: h.dyn('ropa' + id), ph: H.ropa.length * 1.7, s: Math.abs(Math.sin(rot * RAD)) > 0.5 ? Math.sign(Math.sin(rot * RAD)) : 0 }); };
 
+    /** The Office's own furniture. solid: you bump into it. */
+    const office = (part, x, z, rot, y = 0, solid = false) => { if (!part) return null; if (!solid) part.userData.colliders = []; return w.add(part, x, z, rot, y); };
+
     // ---------- ground, sky, river ----------
     w.ground('adoquin', -50, -66, 6, 34); w.ground('adoquin', 47.6, -9.6, 66, 9.6);
     vault(w, -50, -68, 66, 34, { y: 24, seed: 71, grates: 6 });
@@ -127,8 +130,14 @@ export default {
     paving('losa', -12, -1.5, 5.6, 1.5); paving('barro', -7.7, 9, -4.3, 13.6);
     stall(w, 'perdidos', 2.6, -6.4, 0, 6); w.point('paqui', 2.6, -7.1, 0, 0); stall(w, 'ceramica', -8.6, -6.6, 0, 3); w.add(P.farol({ kind: 'post2' }), -2.6, 4.6, 0);
     w.add(P.naranjo({ seed: 33, h: 4.8 }), -9, 6, 0); w.add(P.naranjo({ seed: 34, h: 4.5 }), 2.6, 6.4, 90); w.add(P.silla({ seed: 3 }), -3.4, -7.6, 10); w.add(P.silla({ seed: 6 }), -2.4, -7.7, -20); w.add(P.mesa({}), -2.9, -6.8, 0);
-    w.sign('Plaza del Altozano', -10.4, 3.1, -8.97, 0, { w: 1, h: 0.4 }); w.sign('Calle San Jorge', -11.97, 2.8, 4.2, 90, { w: 0.9, h: 0.36 }); clutter(w, 3.6, 3.9, { n: 3, kinds: ['cesta', 'caja'], seed: 9 });
+    w.sign('Plaza del Altozano', -10.4, 3.1, -8.97, 0, { w: 1, h: 0.4 }); w.sign('Calle San Jorge', -11.97, 2.8, 4.2, 90, { w: 0.9, h: 0.36 }); clutter(w, 4.2, 7.6, { n: 3, kinds: ['cesta', 'caja'], seed: 9 });
     put('madera', [0.12, 4.6, 0.12], [-0.6, 2.3, 8.7]); ropa('A', -5.9, 4.7, 8.4, 0, 3.4);
+
+    // ---------- the Office at the end of the bridge: a pole, a desk, a brazier, and a bad likeness ----------
+    H.barrera = w.add(U2.checkpoint(), 3.6, 0.2, 90).dyn('barrier');
+    for (const z of [-1.8, 3.65]) { w.box('madera', [1.9, 0.9, 0.12], [4.5, 0.45, z]); put(M.verdeCruz ? 'verdeCruz' : 'almagra', [1.94, 0.12, 0.14], [4.5, 0.92, z]); }
+    w.box('madera', [0.08, 1.3, 0.9], [3.3, 1.55, -4.1], 0, { nav: false }); for (const z of [-4.5, -3.7]) put('madera', [0.08, 2.2, 0.08], [3.28, 1.1, z]); office(U2.wanted?.({ stage: 3 }), 3.36, -4.1, 90, 1.58);
+    office(U2.patrolChair?.(), 0.4, 5.6, 100, 0, true); office(U2.buzon?.(), -11.6, 3.9, 90, 0, true);
 
     // ---------- 1. Zahra's yard: tiles cut into stars, and a family of jars ----------
     muro(-14.2, 13.6, 2.2, 13.6, { openings: [{ at: 8.2, w: 2.6, h: 3, kind: 'arch' }], h: 4.6 }); muro(2.2, 13.4, 2.2, 28, {}); muro(2.2, 28, -14.2, 28, {}); muro(-14.2, 28, -14.2, 13.4, {});
@@ -143,7 +152,7 @@ export default {
 
     // ---------- Calle San Jorge: one lantern at the end that fills it, and a cart ----------
     row(-17, -3, -30, -3, 0); row(-44, 3, -17, 3, 180); paving('losa', -44, -0.5, -12, 0.5); w.box('negro', [0.4, 7, 6.4], [-45.4, 3.5, 0]); w.add(K.arquillo({ span: 6.06, h: 3.7, depth: 1.3, seed: 6, lit: false }), -44.6, 0, 90);
-    if (U2.checkpoint) w.add(tune(U2.checkpoint(), { cold: true, k: 0.8, range: 6 }), -43.7, -0.4, 90); if (U2.banner) w.add(U2.banner({ h: 3.2 }), -43.4, 2.5, 90);
+    office(U2.cordon?.({ len: 5.4 }), -40.4, 0, 90); office(U2.wanted?.({ stage: 3, seed: 4 }), -37.6, 2.97, 180, 1.6); office(U2.cordon?.({ len: 2.8, seed: 3 }), -43.4, -25.2, 0); if (U2.banner) w.add(U2.banner({ h: 3.2 }), -43.4, 2.5, 90);
     wallLamp(-20.4, 2.98, 180, { cold: true, k: 1.1, range: 9 }); wallLamp(-27.6, -2.98, 0, { cold: true, k: 1.1, range: 9 }); wallLamp(-33.6, 2.98, 180, { cold: true, k: 1.1, range: 9 }); w.lamp([-41.8, 2.4, 1.6], { color: COLD, intensity: 1.5, range: 11 });
     w.add(P.maceta({ kind: 'floor', seed: 6 }), -19, -2.6, 0); w.add(P.maceta({ kind: 'floor', seed: 9 }), -29.4, 2.6, 0); tinaja(-24.6, 2.5); tinaja(-25.6, 2.55); w.add(P.silla({ seed: 9 }), -23, -2.6, 20); cascotes(-31.5, 0.6, 8); cascotes(-22, -1.2, 7);
     const carro = (name) => { // a handcart with its load of jars: bed at 0.62, handles to +x, 2.2 long and 1.5 wide
@@ -175,15 +184,15 @@ export default {
     const rail = (ax, az, bx, bz) => { const Lr = Math.hypot(bx - ax, bz - az), n = Math.round(Lr / 3.1), rot = Math.atan2(-(bz - az), bx - ax) / RAD, cx = (ax + bx) / 2, cz = (az + bz) / 2; for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; w.box('madera', [0.17, 5.7, 0.17], [x, 2.85, z], 0, { nav: false }); put('madera', [0.5, 0.1, 0.5], [x, 2.88, z]); } put('almagra', [Lr, 0.09, 0.09], [cx, 3.98, cz], rot); put('almagra', [Lr, 0.06, 0.06], [cx, 3.24, cz], rot); const nb = Math.round(Lr / 0.24); for (let i = 1; i < nb; i++) put('almagra', [0.035, 0.74, 0.035], [ax + (bx - ax) * i / nb, 3.6, az + (bz - az) * i / nb]); };
     rail(gx0, gz0, gx1, gz0); rail(gx1, gz0, gx1, gz1); rail(gx1, gz1, gx0, gz1); rail(gx0, gz1, gx0, gz0);
     for (const [x, z, sx, sz, t] of [[(C0 + C1) / 2, D0 + G / 2, C1 - C0 + 0.4, G + 0.7, [0.2, 0]], [(C0 + C1) / 2, D1 - G / 2, C1 - C0 + 0.4, G + 0.7, [-0.2, 0]], [C0 + G / 2, (D0 + D1) / 2, G + 0.7, D1 - D0 - 2.4, [0, -0.2]], [C1 - G / 2, (D0 + D1) / 2, G + 0.7, D1 - D0 - 2.4, [0, 0.2]]]) put('teja', [sx, 0.12, sz], [x, 5.85, z], 0, { tilt: t });
-    let nº = 1; const puerta = (x, z, rot, y = 0) => { const a = rot * RAD, fx = Math.sin(a), fz = Math.cos(a); put('almagra', [1.24, 2.3, 0.1], [x + fx * 0.02, y + 1.15, z + fz * 0.02], rot); put('madera', [1.0, 2.14, 0.12], [x + fx * 0.04, y + 1.07, z + fz * 0.04], rot); w.sign(String(nº++), x + fx * 0.06, y + 2.55, z + fz * 0.06, rot, { w: 0.24, h: 0.24 }); }, vent = (x, z, rot, y, lit) => w.add(K.window({ w: 0.9, h: 1.3, reja: false, lit, seed: ++seed, trim: 'almagra' }), x, z, rot, y);
+    let num = 1; const puerta = (x, z, rot, y = 0) => { const a = rot * RAD, fx = Math.sin(a), fz = Math.cos(a); put('almagra', [1.24, 2.3, 0.1], [x + fx * 0.02, y + 1.15, z + fz * 0.02], rot); put('madera', [1.0, 2.14, 0.12], [x + fx * 0.04, y + 1.07, z + fz * 0.04], rot); w.sign(String(num++), x + fx * 0.06, y + 2.55, z + fz * 0.06, rot, { w: 0.24, h: 0.24 }); }, vent = (x, z, rot, y, lit) => w.add(K.window({ w: 0.9, h: 1.3, reja: false, lit, seed: ++seed, trim: 'almagra' }), x, z, rot, y);
     for (const y of [0, 3.1]) { puerta(-26.2, D0 + 0.2, 0, y); vent(-23.6, D0 + 0.2, 0, y + 0.9, y > 0); puerta(-21, D0 + 0.2, 0, y); puerta(-15, D1 - 0.2, 180, y); vent(-18, D1 - 0.2, 180, y + 0.9, y < 1); puerta(-21, D1 - 0.2, 180, y); vent(C1 - 0.2, -22.6, -90, y + 0.9, y > 0); puerta(C1 - 0.2, -18.6, -90, y); vent(C1 - 0.2, -15.2, -90, y + 0.9, false); if (y) puerta(C0 + 0.2, -17, 90, y); }
-    ropa('1', -20.9, 4.6, -22.3, 90, 0.1 + gx1 - gx0 > 12 ? 5.4 : 5); ropa('2', -24.6, 4.4, -16.4, 90, 6.4); ropa('3', -17.6, 4.7, -17.6, 90, 6.8); ropa('4', -15.6, 4.2, -21.2, 90, 5.2);
+    ropa('1', -20.9, 4.6, -22.3, 90, 5.2); ropa('2', -24.6, 4.4, -16.4, 90, 6.4); ropa('3', -17.6, 4.7, -17.6, 90, 6.8); ropa('4', -15.6, 4.2, -21.2, 90, 5.2);
     for (const [x, z, s] of [[gx0 + 0.5, gz0 + 0.5, 3], [gx1 - 0.5, gz0 + 0.5, 6], [gx1 - 0.5, gz1 - 0.5, 9], [-22.6, -18.4, 12], [-19.4, -18.2, 4]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0); for (const x of [-25.4, -22.4, -19.4]) w.add(P.maceta({ kind: 'wall', seed: Math.round(-x) }), x, D1 - 0.22, 180, 1.7);
     w.add(tune(P.farol({ kind: 'hanging' }), { k: 1, range: 8 }), -26, gz1 + 0.6, 0, 2.94); w.add(tune(P.farol({ kind: 'hanging' }), { k: 1, range: 8 }), -17, gz0 - 0.7, 0, 2.94); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), gx1 + 0.8, -15, 0, 2.94);
     w.add(P.silla({ seed: 7 }), -23.6, -13.7, 170); w.add(P.silla({ seed: 10 }), -18.4, -14.2, 200); w.add(P.mesa({}), -21.4, -13.4, 0); w.add(P.cantaro({ kind: 'botijo', seed: 3 }), -21.4, -13.4, 40, 0.75); w.box('cuerda', [0.62, 0.42, 0.24], [-24.7, 0.21, -13.2], 20); put('hierro', [0.2, 0.05, 0.05], [-24.7, 0.45, -13.2], 20);
     // the shut room of the corral
-    w.add(K.door({ w: 0.1, h: 0.1 }), -29, -8, 0, -9); w.box('cal', [0.3, 3, 3.2], [-26.9, 1.5, -25.2 + 14.8 - 1.6 + 0.2], 0); w.add(K.wall({ w: 2.6, h: 3, t: 0.3, mat: 'cal', coping: 'none', openings: [{ x: 0, w: 1.1, h: 2.1 }] }), -28.2, -13.6, 0);
-    w.door('cuarto', K.door({ w: 1.1, h: 2.1, kind: 'plank', t: 0.3 }), -28.2, -13.6, 0, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto del que se fue a Alemania', duende: 6, inward: false });
+    w.box('cal', [0.3, 3, 3.2], [-26.9, 1.5, -12.1]); w.add(K.wall({ w: 2.7, h: 3, t: 0.3, mat: 'cal', coping: 'none', openings: [{ x: 0, w: 1.1, h: 2.1 }] }), -28.2, -13.6, 180);
+    w.door('cuarto', K.door({ w: 1.1, h: 2.1, kind: 'plank', t: 0.3 }), -28.2, -13.6, 180, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto del que se fue a Alemania', duende: 6, inward: false });
     w.box('madera', [0.6, 0.7, 1.4], [-29, 0.35, -11.6]); put('tela', [0.62, 0.1, 1.42], [-29, 0.74, -11.6]); w.box('cuerda', [0.7, 0.45, 0.28], [-27.5, 0.22, -11], 10); w.add(tune(P.vela({ n: 1, seed: 3 }), { k: 0.4, range: 4 }), -27.4, -11, 0, 0.45);
 
     // ---------- 3. the kilns of the Lañas ----------
@@ -203,8 +212,10 @@ export default {
     // the shrine of the potters' saints, where the Niño sits
     w.box('ladrillo', [1.9, 1.0, 0.5], [-20, 0.5, -53.35]); w.add(U.arch({ span: 1.3, h: 1.9, depth: 0.4, kind: 'round', mat: 'ladrillo', columns: false }), -20, -53.35, 0, 1); put('azulejoB', [1.3, 1.9, 0.1], [-20, 1.95, -53.44]); put('ceramica', [0.5, 1.0, 0.06], [-20, 1.75, -53.36]); w.add(tune(P.vela({ n: 5, seed: 31 }), { k: 0.9, range: 8 }), -20, -53.22, 0, 1.0); w.add(P.cantaro({ kind: 'cantaro', seed: 14 }), -19.3, -52.9, 0); w.add(P.cantaro({ kind: 'cantaro', seed: 15 }), -20.8, -52.9, 0);
     wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w.add(P.farol({ kind: 'post' }), -12.8, -52.6, 0); ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) w.box('madera', [0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false });
-    w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, 0); H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');
+    w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, -0.316); H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');
     tinaja(-3.9, -58.9); tinaja(-4.9, -59.4); tinaja(-12.9, -59.4); clutter(w, -12.6, -48.8, { n: 3, kinds: ['caja', 'barril'], seed: 41 }); cascotes(-9, -55, 7);
+
+    if (U2.furgon) { H.furgon = U2.furgon(); H.furgon.visible = false; w.root.add(H.furgon); }
 
     // ---------- lanterns that move, and the ones that come on at the end ----------
     for (let i = 0; i < 8; i++) H.carried.push(w.lamp([20 + i, -30, 20], { color: COLD, intensity: 0, range: 5.5 }));
@@ -228,6 +239,8 @@ export default {
     pt('salida', -26, -46.2, 180); pt('castilla', -26, -49.4, 90); pt('nino', -18.6, -52.5, -30); pt('ninoIn', -19.2, -50.7, 180); pt('ninoM', -20.8, -50.9, 160); pt('callejon', -13, -50.7, 90);
     pt('postigo', -4.4, -52, 90); pt('gigantaP', -6.2, -55.6, -90); pt('gigantaA', -8.6, -57.6, -90); pt('madP', -4.8, -53.3, 90); pt('madP2', -5, -53.4, -90); pt('espeP', -5.8, -51.1, -80); pt('ortizP', -7.5, -53.0, 80); pt('ortizL', -6.4, -52.8, 60); pt('benitezP', -9.4, -52.2, 90); pt('camP', -9.8, -50.2, 0, 1.75); pt('camV', -3.8, -57.8, 0, 1.5); pt('camG', -12.4, -54.6, 0, 1.5); pt('dentroC', -1, -52, 90);
     pt('fA', -10.4, -54.8, 100); pt('fB', -10.6, -49.8, 80); pt('fC', -8.8, -58.4, 40); pt('fD', -5.2, -58.4, 0); pt('fE', -12.4, -52.2, 90);
+    pt('guardiaC', 3.35, 2.75, 90); pt('guardia2', 2.9, -2.1, 80); pt('mostrador', 5.0, 2.3, -90); pt('espeC', 5.0, 1.5, -60); pt('madC', 5.0, 0.2, -70); pt('cartel', 3.9, -4.1, -90, 1.2); pt('tras', 0.6, 0.2, -90); pt('gigaC', 1.2, -1.6, 90); pt('camGig', -6.6, 2.4, 0, 1.7);
+    pt('multaP', -8.6, 21.2, -90); pt('zahraM', -7.4, 20.4, -120); pt('camMulta', -5.6, 16.4, 0, 1.7); pt('cunaPt', -7.2, -50.3, 0, 0.5); pt('fF', -13, -50.6, 90); pt('camF', -10.6, -54.6, 0, 1.9);
     w.zone('rio', 6.2, -68, 47.4, 34); w.zone('puente', 5.6, -6, 48, 1.8); w.CAND = CAND;
   },
 };

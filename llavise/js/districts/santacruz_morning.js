@@ -115,7 +115,7 @@ export function buildMorning(w) {
   // people who go about their morning. They keep off the truck's way.
   w.folk(5, 1.5, -55, 9, -38.5, { above: true }); w.folk(3, -9, -55, -2.5, -49, { above: true }); w.folk(4, -52, -7, -38, 7, { above: true }); w.folk(6, 36, -53, 50, -39, { above: true }); w.folk(2, -7, -3, -3, 7, { above: true });
 
-  w.point('despertar', -45, -54.05, null, 0); w.point('camHilo', -44.1, -52.5, 1.05); w.point('muroV', -45, -54.3, 1.1); w.point('choque', -10.3, -46, null, -90); w.point('turista', -15.5, -46, null, 90); w.point('acomp', -17.2, -45.6, null, 90);
+  w.point('despertar', -45, -53.5, null, 0); w.point('camHilo', -44.1, -52.5, 1.05); w.point('muroV', -45, -53.8, 0.1); w.point('choque', -10.3, -46, null, -90); w.point('turista', -15.5, -46, null, 90); w.point('acomp', -17.2, -45.6, null, 90);
   w.point('gruista', -0.4, 0.9, null, 90); w.point('senora', -1.6, -42.6); w.point('senora2', -8.6, -41.4);
   // the truck's road: out of the moto's square, up the alley, round the fountain, west down the Callejón del Agua
   const road = new THREE.CatmullRomCurve3([[1.0, 1.4], [0.9, -1.5], [0.35, -5], [0, -9], [0, -20], [0, -31], [-0.1, -35.6], [-1.3, -38], [-4.3, -39.9], [-7.2, -42.6], [-9.4, -45.2], [-12.4, -46], [-18, -46], [-26, -46], [-33, -46]].map(([x, z]) => V(x, 0, z)), false, 'centripetal');

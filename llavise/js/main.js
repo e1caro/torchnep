@@ -40,7 +40,7 @@ async function start(saved) {
     const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
     eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
     // a named actor is dressed by its id where the people module knows it (remedios, paqui, ortiz...), whatever kind the script asked for
-    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } return c ?? makeCharacter(kind, o); };
+    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return c; };
     eng.player = new Player(eng, eng.makeChar('espe', {})); eng.player.kind = 'espe'; eng.player.height = eng.player.char?.height ?? 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
@@ -51,7 +51,7 @@ async function start(saved) {
   let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;
   addEventListener('resize', () => gfx.resize());
   ev.on('quality', () => { setQuality(opts.quality); gfx.resize(); });
-  ev.on('opts', () => audio?.setVolumes?.(opts)); ev.on('pause', on => audio?.pause?.(on));
+  ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
   ev.on('finished', () => { playing = false; title(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { audio?.pause?.(true); } else if (!ui.paused) audio?.pause?.(false); });

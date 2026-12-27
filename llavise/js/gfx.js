@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, BlendFunction, DepthOfFieldEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
-import { Q, clamp, damp, lerp } from './core.js';
+import { Q, clamp, damp, lerp, opts } from './core.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const C = (hex) => new THREE.Color(hex);
@@ -38,10 +38,10 @@ class GradeEffect extends Effect {
 class FinishEffect extends Effect {
   constructor() {
     super('FinishEffect', /* glsl */`
-      uniform float sat; uniform float contrast; uniform float vignette; uniform float grain; uniform float t; uniform float bars; uniform float hurt;
+      uniform float sat; uniform float contrast; uniform float vignette; uniform float grain; uniform float t; uniform float bars; uniform float hurt; uniform float lift;
       float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-        vec3 c = inputColor.rgb;
+        vec3 c = pow(max(inputColor.rgb, 0.0), vec3(lift));   // below 1 opens the shadows and leaves the lights where they are
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
         c = mix(vec3(l), c, sat);
         c = (c - 0.5) * contrast + 0.5;
@@ -52,7 +52,7 @@ class FinishEffect extends Effect {
         float bar = step(uv.y, bars) + step(1.0 - bars, uv.y);
         c *= 1.0 - clamp(bar, 0.0, 1.0);
         outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a);
-      }`, { blendFunction: BlendFunction.SET, uniforms: new Map([['sat', new THREE.Uniform(1)], ['contrast', new THREE.Uniform(1)], ['vignette', new THREE.Uniform(0.4)], ['grain', new THREE.Uniform(0.035)], ['t', new THREE.Uniform(0)], ['bars', new THREE.Uniform(0)], ['hurt', new THREE.Uniform(0)]]) });
+      }`, { blendFunction: BlendFunction.SET, uniforms: new Map([['sat', new THREE.Uniform(1)], ['contrast', new THREE.Uniform(1)], ['vignette', new THREE.Uniform(0.4)], ['lift', new THREE.Uniform(1)], ['grain', new THREE.Uniform(0.035)], ['t', new THREE.Uniform(0)], ['bars', new THREE.Uniform(0)], ['hurt', new THREE.Uniform(0)]]) });
   }
   update(renderer, inputBuffer, dt) { this.uniforms.get('t').value = (this.uniforms.get('t').value + dt) % 100; }
 }
@@ -135,6 +135,7 @@ export class Gfx {
     this.scene.add(key, key.target);
     // a faint cool light that travels with the camera, so that whoever we follow is never a black cut-out in the dark
     this.hero = new THREE.PointLight(0xaebfe6, 0, 9, 1.4); this.scene.add(this.hero);
+    this.fillMats = new Set(); this.fillK = 1;
     this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
     this.scene.fog = new THREE.FogExp2(0x10163a, 0.02);
 
@@ -175,24 +176,29 @@ export class Gfx {
   }
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
+  /** The player's brightness setting changed: only the exposure and the shadow lift follow it. */
+  applyBright() { const m = this.mood, dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2); this.grade.uniforms.get('exposure').value = m.exposure * (dark ? 1.4 : 1) * Math.pow(B, 1.2); this.finish.uniforms.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); }
   applyMood() {
     const m = this.mood, u = this.sky.material.uniforms;
     u.top.value.set(m.top); u.horizon.value.set(m.horizon); u.ground.value.set(m.ground);
     u.kind.value = { night: 0, day: 1, below: 2, none: 3 }[m.sky] ?? 2; this.sky.visible = m.sky !== 'none';
     const dir = V(...m.keyDir).normalize(); u.bodyDir.value.copy(dir); u.bodyCol.value.set(m.key);
-    this.keyDir = dir; this.key.color.set(m.key); this.key.intensity = m.keyI;
-    this.hemi.color.set(m.hemiSky); this.hemi.groundColor.set(m.hemiGround); this.hemi.intensity = m.hemi;
+    // Dark places (night, Below, the cisterns, and whatever a district makes of them) are lifted so that the player can
+    // always see where they are; hiding is decided by the lamps (world.lightAt), not by how black the picture is.
+    const dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2), up = dark ? 1 : 0;
+    this.keyDir = dir; this.key.color.set(m.key); this.key.intensity = m.keyI * (1 + 0.9 * up);
+    this.hemi.color.set(m.hemiSky).multiplyScalar(1 + 0.5 * up); this.hemi.groundColor.set(m.hemiGround).multiplyScalar(1 + 0.8 * up); this.hemi.intensity = m.hemi * (1 + 1.2 * up);
     this.scene.fog.color.set(m.fog); this.scene.fog.density = m.fogDensity; this.scene.background = C(m.fog);
     const g = this.grade.uniforms, f = this.finish.uniforms;
-    g.get('exposure').value = m.exposure; g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
-    f.get('sat').value = m.sat; f.get('contrast').value = m.contrast; f.get('vignette').value = m.vignette;
+    g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
+    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = dark ? 0.02 : 0.03;
     this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold;
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: m.env[0], side: THREE.BackSide })));
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: m.env[1] })); fl.rotation.x = -Math.PI / 2; fl.position.y = -3; s.add(fl);
     for (const [x, y, z, k] of [[8, 5, 5, 1.6], [-9, 3, -4, 1], [2, 4, -10, 0.8]]) { const l = new THREE.Mesh(new THREE.SphereGeometry(k, 8, 8), new THREE.MeshBasicMaterial({ color: m.env[2] })); l.position.set(x, y, z); s.add(l); }
-    this.envRT?.dispose(); this.envRT = this.pmrem.fromScene(s, 0.04); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = m.envI;
+    this.envRT?.dispose(); this.envRT = this.pmrem.fromScene(s, 0.04); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = m.envI * (1 + 1.0 * up);
     s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
     for (const w of this.waters) w.material.uniforms.skyCol.value.set(m.horizon).lerp(C(m.top), 0.4);
   }
@@ -213,6 +219,13 @@ export class Gfx {
   }
 
   // lamps: [{ pos: Vector3, color, intensity, range, ground }]
+  /** People never go fully black at night: a figure's own colours glow a very little, as if lit by the sky. Lit parts of a figure (lanterns, candles) are left alone. */
+  fillFigure(root, k = 0.06) {
+    root?.traverse?.(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      if (!m.isMeshStandardMaterial || m.userData.fill || this.fillMats.has(m)) continue; if (m.emissiveMap || (m.emissive && m.emissive.getHex() !== 0) || m.transparent && m.blending !== THREE.NormalBlending) { m.userData.fill = 'own'; continue; }
+      if (!m.map) { m.userData.fill = 'none'; continue; }   // figures coloured per vertex would only go flat and pale
+      m.userData.fill = true; m.emissiveMap = m.map; m.emissive.setRGB(k * m.color.r, k * m.color.g, k * 1.12 * m.color.b); m.emissiveIntensity = this.fillK; m.needsUpdate = true; this.fillMats.add(m); } });
+  }
   setLamps(lamps) {
     this.lamps = lamps;
     if (!lamps.length) return;
@@ -286,7 +299,8 @@ export class Gfx {
 
   update(dt, focus) {
     this.time += dt;
-    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 2.6; }
+    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5;
+      const k = day ? 0 : 1; if (k !== this.fillK) { this.fillK = k; for (const m of this.fillMats) m.emissiveIntensity = k; } }
     const sp = this.fadeSpeed * dt;
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); } }
     this.grade.uniforms.get('fade').value = this.fade;

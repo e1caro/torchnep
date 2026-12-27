@@ -207,7 +207,7 @@ Lucero: Por la que nos va a tener. Descansen, hijos míos. Circulen. Díganle al
 
 === lucero2 ===
 Mira la hora en un reloj de pulsera. El reloj está parao. A él le vale.
-Lucero: Perdónenlos. Es por la seguridad de ustedes, y a veces la seguridad es muy mal educada. Somos fray Lucero, al cuidado del Santo Oficio de esta ciudad. # walk:lucero:lucVela
+Lucero: Perdónenlos. Es por su seguridá, y a veces la seguridá es muy mal educada. Somos fray Lucero, al cuidado del Santo Oficio de esta ciudad. # walk:lucero:lucVela
 Mientras habla, coge la llama de una vela entre dos dedos, como quien quita una pelusa. Se apaga.
 Espe: Oiga. Que esa vela se la habrá puesto alguien a alguien.
 Lucero: A Amparo, sí. Se las cambiamos cada noche. La cera caliente mancha la piedra, y a ella le gustaba esta piedra muy limpia.

@@ -8,14 +8,14 @@ import { plaza, alleyFrom, houseRow, wallRun, vault, stall, clutter } from './li
 
 const COLD = 0xfff1d0, AWAY = -1000;
 /** The light of the market with its lamps lit, and once it has blown them out. */
-export const MARKET = { fogDensity: 0.0125, hemi: 1.5, hemiSky: 0x5a5a8c, hemiGround: 0x6e451f }, BLOWN_OUT = { fogDensity: 0.019, hemi: 0.95, hemiSky: 0x34478c, hemiGround: 0x141a30 };
+export const MARKET = { fogDensity: 0.0135, hemi: 0.85, hemiSky: 0x5a5a8c, hemiGround: 0x6e451f }, BLOWN_OUT = { fogDensity: 0.019, hemi: 0.55, hemiSky: 0x34478c, hemiGround: 0x141a30 };
 
 export default {
   id: 'jueves', name: 'El Jueves', music: 'jueves', room: 0.35,
   build(w, variant) {
     const { K, U, P } = w, U2 = w.eng.U2, lit = 0.45, style = 'feria';
     w.mood('below', MARKET); w.surface = 'step_stone';
-    if (w.M.llama.userData.ei0) w.M.llama.emissiveIntensity = w.M.llama.userData.ei0;      // a raid may have left the flames low
+    for (const m of [w.M.llama, w.M.vidrio]) if (m.userData.ei0) m.emissiveIntensity = m.userData.ei0;      // a raid may have left the flames low
     const pt = (name, x, z, yaw = 0, y = 0) => w.point(name, x, z, y, yaw);
 
     vault(w, -46, -58, 42, 60, { y: 22, seed: 7, grates: 5 });
@@ -110,7 +110,7 @@ export default {
     w.lamp([2.4, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 }); w.lamp([6.3, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) w.add(bz, -7.1, -5.6, 180); else { w.box('hierro', [0.42, 0.62, 0.24], [-7.1, 1.25, -5.38]); w.box('bronce', [0.3, 0.05, 0.03], [-7.1, 1.4, -5.51], 0, { collide: false }); w.sign('Denuncias', -7.1, 1.75, -5.27, 180); }
-    pt('buzon', -7.1, -6.2, 0); pt('cartel', 24.3, 7.4, -90); w.lamp([4, 3.2, -50], { color: COLD, intensity: 0.9, range: 9 });
+    pt('buzon', -7.1, -6.2, 0); pt('cartel', 24.4, 8.1, -90); w.lamp([4, 3.2, -50], { color: COLD, intensity: 0.9, range: 9 });
     w.box('madera', [2.6, 3, 0.12], [4, 1.5, -56.6]); w.box('hierro', [2.7, 0.12, 0.16], [4, 1, -56.6]); w.box('hierro', [2.7, 0.12, 0.16], [4, 2.2, -56.6]);
 
     // ---------- the corrals of the west side
@@ -237,7 +237,7 @@ function lightControl(w) {
     /** Put out one of the Office's lanterns. */
     douse(e) { if (e.out) return; e.out = true; e.mat.emissiveIntensity = 0.02; e.mat.color.set(0x2a2622); c.off(e.lamp); },
     /** The market blows out its lamps: every warm light but those for which keep(lamp) holds. */
-    dark(keep = () => false) { for (const l of w.lamps) if (!l.shaft && ![COLD, 0x9db8ff, 0x3fd6c2].includes(l.color) && !keep(l)) c.off(l); const f = w.M.llama; f.userData.ei0 ??= f.emissiveIntensity; f.emissiveIntensity = 0.12; },
+    dark(keep = () => false) { for (const l of w.lamps) if (!l.shaft && ![COLD, 0x9db8ff, 0x3fd6c2].includes(l.color) && !keep(l)) c.off(l); for (const f of [w.M.llama, w.M.vidrio]) { f.userData.ei0 ??= f.emissiveIntensity; f.emissiveIntensity = 0.1; } },
     /** Set up one of the raid's lantern posts. */
     plant(p) { if (p.up) return; p.up = true; p.g.position.y = 0; c.move(p.lamp, p.x, 2.7, p.z); },
   };

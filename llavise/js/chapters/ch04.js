@@ -83,7 +83,7 @@ export default {
     g.thing('llamar', [2.9, 0, 40.6], 'Llamar a la puerta', () => g.say('llamar'), { r: 1.7, once: true });
     const H = g.world.handles;
     g.thing('cartel', [1.95, 0, 9.0], 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
-    if (H.blue) { const i = g.world.lamps.indexOf(H.blue); g.until(() => { H.blue.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.blue, i); return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
+    if (H.blue) { const i = g.world.lamps.indexOf(H.blue); g.until(() => { H.blue.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.blue, i); if (H.beacon) H.beacon.visible = H.blue.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
     g.loop('drips', true, 'plaza1'); g.loop('fountain', true, [0, 0, 15.8]);
   },
 

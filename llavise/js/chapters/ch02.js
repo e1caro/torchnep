@@ -9,7 +9,8 @@ const ease = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); };
 const H = g => g.world.handles;
 
 /** Someone who cannot see Espe. (The dialogue camera makes everyone near look at whoever speaks, except folk.) */
-function blind(g, id, at, seed, name, o = {}) { const a = g.spawn(id, 'folk', at, { seed, above: true, name, ...o }); a.isFolk = true; return a; }
+const HOMBRES = new Set(['vecino', 'gruista', 'acompanante']);
+function blind(g, id, at, seed, name, o = {}) { const a = g.spawn(id, 'folk', at, { seed, sex: HOMBRES.has(id) ? 'm' : 'f', above: true, name, ...o }); a.isFolk = true; return a; }
 
 /** Run fn(k) with k going 0 to 1 over `sec` seconds of game time. */
 async function tween(g, sec, fn) { const t0 = g.time; await g.until(() => { const k = min(1, (g.time - t0) / sec); fn(k); return k >= 1; }, { label: 'tween' }); }

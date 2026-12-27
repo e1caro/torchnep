@@ -50,7 +50,7 @@ Grumete: Tenga usté, mi licencia de pasajero. Al final del puente hay un contro
 -> END
 
 === control ===
-Un mostrador, un sello y un brasero. El familiar del mostrador tiene manguitos de oficina y una taza que pone «Expo 92». # face:control:espe
+Un mostrador, un sello y un brasero. El familiar del mostrador tiene manguitos de oficina y una taza que pone «Expo 92». # face:guardia:espe
 Guardia: Buenas noches. Documentación, haga usté el favor.
 Espe: Aquí tiene. Recién sacá del cajón.
 -> nombre
@@ -75,7 +75,7 @@ Guardia: ¿Lleva usté algo que declarar?
     Guardia: No lo he oío. Vuelva usté a contestarme, que esta noche tengo mu poco papel.
     -> motivo
 * [Un loro]
-    El familiar mira el papel. Mira a Madeja. Mira el papel. # face:control:madeja
+    El familiar mira el papel. Mira a Madeja. Mira el papel. # face:guardia:madeja
     Madeja: Yo no soy un loro.
     Espe: Habla mu bien. Lo tiene desde chico.
 - Guardia: Uno con plumas y uno sin plumas. Pasen. ¿Y esa señora tan alta?
@@ -111,10 +111,10 @@ Paqui: Y ya vas a perder algo. Algo gordo. Lo tengo hasta etiquetao, pero no me 
 -> END
 
 === multa ===
-Guardia: Puerta de horno abierta. Sin licencia de apertura. Veinte maravedíes. # sfx:edict # shot:camMulta:@control:44
+Guardia: Puerta de horno abierta. Sin licencia de apertura. Veinte maravedíes. # sfx:edict # shot:camMulta:@guardia:44
 Zahra: ¡Que es un horno, criatura! ¿Por dónde le meto los cántaros?
 Guardia: Con el horno cerrao, señora. Como to el mundo. Circulen.
-Zahra se guarda la multa en una tinaja. Dentro hay otras cuatro mil. # cam:auto # hide:control
+Zahra se guarda la multa en una tinaja. Dentro hay otras cuatro mil. # cam:auto # hide:guardia
 Zahra: Quinientos años de vecinos llevamos con ellos, y ni una vez han traío un cántaro de vuelta.
 -> END
 

@@ -45,7 +45,9 @@ export class World {
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [], shadow: o.userData.noShadow !== true });
       b.geos.push(g);
     });
-    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); o.removeFromParent(); mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
+    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); o.removeFromParent();
+      if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
+      mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
     if (holder.children.length) this.root.add(holder);
     const ud = part.userData || {};
     for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
@@ -53,7 +55,7 @@ export class World {
     for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; this.lamps.push(lamp); lights.push(lamp); }
     const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
     if (ud.pool) { const c = anchors.pool ?? new THREE.Vector3(x, y + (ud.pool.y ?? 0), z), swap = Math.abs(Math.sin(rot)) > 0.7, w = swap ? ud.pool.d : ud.pool.w, d = swap ? ud.pool.w : ud.pool.d; const wy = y + (ud.pool.y ?? c.y - y); this.water(c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, wy, { reflect: w * d > 60 }); }
-    for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k)) this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
+    for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k) && part.name !== 'furgon') this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
     this.bounds.expandByPoint(_v.set(x, y, z));
     return { anchors, anchor: (n) => anchors[n]?.clone() ?? null, dyn: (n) => live[n] ?? null, live, lights, holder, matrix: M4, x, y, z, rot, part };
   }

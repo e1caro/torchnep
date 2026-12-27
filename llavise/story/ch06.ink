@@ -1,0 +1,404 @@
+// Capítulo 6 — Maese Pérez. Un órgano precintao, un ciego que lo oye to y una orden que nadie se atrevía a tocar.
+// Escrito en andaluz, según la guía de STORY.md.
+VAR named_lucero = false
+VAR trust_lucero = 0
+VAR madeja_rage = ""
+VAR by_ear = false
+VAR torno_dijo = ""
+
+=== llegada ===
+# sfx:door_slam
+Madeja: Con Dios, Baños.
+Espe: Tengo agua en sitios que no tienen nombre. ¿Esto es Santa Inés?
+Madeja: La calle de Santa Inés. La iglesia es la del fondo. Las monjas llevan aquí desde el siglo catorce, y no han salío ni a por pan.
+La Giganta: Sopla de los tubos: yo ahí no entro.
+Espe: ¿Por los hombros o por los principios?
+La Giganta: Por el aire. Ese órgano tira del viento de media ciudá, y yo soy una veleta. Como entre, me pongo a dar vueltas y os saco la pila bautismal por el tejao.
+La Giganta: Me quedo en la plaza. Si oís graznar a una paloma, soy yo perdiendo la paciencia. Y ustedes perdonad la espalda.
+Madeja: Perdoná está.
+-> END
+
+=== plaza ===
+Espe: Cinta blanca, una mesa sin nadie y un coche patrulla con cuatro patas. ¿Qué ha pasao aquí?
+Madeja: La Misa del Gallo. Se junta gente, suena el órgano y se abren las puertas. Pa la Suprema eso son tres delitos.
+Espe: En mi barrio eso es un viernes.
+La Giganta: Sopla de comisaría: han puesto precinto a los cuatro registros del órgano. Dicen que por alteración del orden. Yo he visto procesiones con menos papeles.
+-> END
+
+=== mesa ===
+Un cartelito, con letra de funcionario: «Vuelvo en diez minutos. Sevilla, a 9 de julio de 1834».
+Espe: Po va con retraso. Como el fontanero de mi madre.
+-> END
+
+=== cartel ===
+SE BUSCA. Por apertura con agravantes. Chaqueta amarilla, ganzúas, contestona.
+Espe: ...
+Espe: Madeja. En este sí que me parezco.
+Madeja: Te han puesto hasta el lápiz de la oreja.
+Espe: En el primero tenía cara de pan. ¿Quién me está dibujando a mí tan de cerca?
+Madeja: Tápate con la capucha.
+Espe: No tengo capucha.
+Madeja: Po tápate con la cara de pan.
+-> END
+
+=== paqui ===
+Paqui: ¡Quilla! ¿Tiene usté el resguardo? No me contestes, que ya sé que no.
+Espe: Paqui, tú tenías el puesto en los Baños.
+Paqui: Yo tengo el puesto donde se pierda algo. Y ahí dentro, miarma, se ha perdío una Misa entera. Desde mil seiscientos y pico, y nadie ha venío a reclamarla.
+Paqui: Ese señor del órgano, el pobre, vino una vez a preguntar por su pulso. Le dije que en existencias no me quedaba.
+Espe: Las gafas las llevas en el moño.
+Paqui: ¡Esas son las de lejos! Venga, mira y no toques. Bueno, toca y paga.
+-> END
+
+=== torno ===
+# sfx:bell_small
+Al otro lao de la madera hay una radio de pilas puesta mu bajito. Alguien la apaga.
+Sor Quiteria: Ave María Purísima.
+Espe: ...
+Madeja: Te toca a ti. Si no contestas bien, no da ni la hora.
+* [Sin pecao concebía.]
+  ~ torno_dijo = "bien"
+  Espe: Sin pecao concebía, hermana. Que mi abuela me traía a por los bollitos.
+  Sor Quiteria: Esa ha venío. Llevaba el dinero contao y siempre le faltaba un duro. Le tengo yo apuntao el duro.
+* [Buenas. Cerrajería Bravo.]
+  ~ torno_dijo = "bravo"
+  Espe: Buenas. Cerrajería Bravo, veinticuatro horas. La puerta de la iglesia, que está cerrá.
+  Sor Quiteria: Claro que está cerrá, hija. Es un convento de clausura. Si estuviera abierto sería un bar.
+- Madeja: Hermana Quiteria. Soy la del Llavisé.
+Sor Quiteria: Uy. La niña de las llaves. Yo entré en el torno en mil trescientos setenta y cuatro, y no he visto una cara desde entonces, pero a tu gente la conozco por el tintineo.
+Sor Quiteria: Han venío los de la Suprema y me han precintao al músico. Reunión no autorizá, dicen. Cuatro gatos esperando una Misa. ¡Cuatro gatos, y de los cuatro solo uno era gato!
+Sor Quiteria: La llave no os la puedo dar, que me la requisaron. Pero os puedo decir que el portón tiene un pestillo que baila, y que yo soy sorda de este oído. Del otro estoy oyendo la radio.
+Espe: Hermana, usté y yo podríamos poner un negocio.
+# sfx:stone_move
+El torno da media vuelta. Encima viene un paquetito de papel de estraza.
+Sor Quiteria: Bollitos. Pal ciego. Que no coma muchos, que se me hincha.
+Madeja: Los muertos no se hinchan.
+Sor Quiteria: Niña. Eso a él no se lo digas. Está mu sensible con lo de la tos.
+-> END
+
+=== porton ===
+Espe: Enga, bonita, que no te hago na. Cinco siglos sujetando al personal, y mira qué bien estás. # auto:5.0
+-> END
+
+=== dentro ===
+# music:organo
+Suena una nota. Una sola. Larga, y más limpia que el agua.
+Espe: Ojú.
+Madeja: ¿Lloras?
+Espe: Es la humedá. A mí la música de iglesia, ni fu ni fa.
+En los bancos hay gente. Llevan siglos guardando el sitio, cada una con lo de su época y un abrigo encima.
+-> END
+
+=== gente ===
+Sisebuta: Shhh. Que va a empezar.
+Espe: ¿Lleva usté mucho esperando?
+Sisebuta: Desde el rey Recaredo. Yo vine a otra cosa, a un concilio, pero me senté y ya me dio lástima irme.
+Lleva una fíbula de oro del tamaño de un plato y, encima, una rebeca de punto con una bolita en cada manga.
+Toñi: Doña Sisebuta, que esto no es un concilio, que es un concierto. Yo tengo la entrada. Quince de mayo del ochenta y tres. Triana, en el teatro.
+Sisebuta: Esta criatura dice que viene a ver a Triana, y yo le digo que Triana está ahí enfrente, cruzando el río.
+Toñi: Lleva así desde que me senté.
+-> END
+
+=== cosme ===
+Un hombre con peluca empolvá y pantalones de chándal le pasa la gamuza a un candelero apagao.
+Cosme: Cosme Ruiz, sacristán, pa servirle. Desde el terremoto. Se cayó la araña, dije «ahora lo recojo», y aquí estoy.
+Espe: ¿Y los papeles esos de las puertas?
+Cosme: Precintos. Mil perdones, pero no se pueden tocar. Yo lo digo porque tengo que decirlo. Ahora, que si usté los toca, yo ahora mismo me voy a poner a limpiar este candelero por la otra cara.
+-> END
+
+=== maese1 ===
+Maese Pérez: Pasen, pasen. Llevo una hora oyéndolas venir. Una que anda en ropa mojá y otra que suena a cuatrocientas llaves y no quiere que se le note.
+Espe: ¿Una hora? ¿Por dónde?
+Maese Pérez: Por los tubos, hija. No se acaban en la pared. Van por debajo de cada calle, y por cada boca me entra Sevilla. Ahora mismo hay un señor en la Alfalfa friendo un huevo. En si bemol.
+Maese Pérez: Usté habla en fa sostenío. Y usté, la de las llaves, no habla en na. Se aguanta el tono. Eso le va a hacer daño en el pecho, criatura.
+Madeja: Maese. La Hermana le manda bollitos.
+Maese Pérez: Ay, qué mujer. Póngalos ahí, que ahora no tengo gana. Llevo un tiempo desganao. Un constipao que se me ha alargao.
+Espe: ¿Cuánto se le ha alargao?
+Maese Pérez: Desde una Nochebuena.
+Espe: ¿Desde cuál?
+Maese Pérez: No ponga usté el dedo en esa tecla, hija mía, que esa no suena.
+# pose:maese:listen
+Madeja: La Vieja del Candil dice que una orden se da con la boca. Que alguien la habrá oío.
+Maese Pérez: ...
+Maese Pérez: Eso está en la voz humana. Es un registro: cuatro filas de tubos, y la última habla. Habla con to lo que ha entrao por ella. Y yo no se lo puedo tocar, porque me lo han cerrao.
+Maese Pérez: Cuatro precintos. El flautao, la trompetería, los nasardos y la voz humana. Vino la pareja, mu educaos. «Reunión no autorizá con agravante de belleza», ponía el papel. Eso último me gustó.
+Espe: O sea, cuatro puertas cerrás y cuatro lacres. Eso son ciento sesenta euros más el desplazamiento.
+Maese Pérez: Más el desplazamiento, sí. Desde el veintiuno. Eso también se le oye.
+Maese Pérez: ¿Usté cómo abre, hija? ¿Con los dedos?
+Espe: Con los dedos y con paciencia.
+Maese Pérez: Con los dedos abre cualquiera. Venga aquí. Ese arcón de aire se llama el secreto. No es broma, se llama así. Ábramelo, pero de oído.
+-> END
+
+=== leccion ===
+Maese Pérez: Una cerradura es un acorde que alguien ha dejao a medias. Cada pitón tiene su nota. Usté empuje y escuche: cuando esté en su sitio, deja de quejarse.
+Espe: Las cerraduras no se quejan.
+Maese Pérez: Calle, que la está usté ofendiendo.
+-> END
+
+=== leccion2 ===
+# sfx:organ_chord
+Maese Pérez: ¡Ahí! ¿Lo ha oío usté? Do, mi, sol y un poquito de óxido.
+Espe: Lo he oío. Me cago en to, lo he oío. Quince años en el oficio, y me estaban cantando.
+Madeja: Cosas que no existen, número veintiuno.
+Espe: No. Esto existe. Esto lo que pasa es que no me lo habían dicho.
+Maese Pérez: Ande, vaya. El flautao y la trompeta están al levante. Los nasardos y la voz, al poniente, por el claustro. Yo la espero aquí. Ocho compases, o los que hagan falta.
+~ by_ear = true
+-> END
+
+=== plomos ===
+Espe: Mira. «Cerrado por orden». La cinta, el lacre y el papel. No les falta más que el lacito.
+Madeja: El fuelle va por peso. En esta casa to pesaba trece: trece arrobas, y ni una más. A mi madre le parecía de buena educación.
+Espe: Dos, cuatro, seis y siete. Y cuatro bultos de plomo, sin carretilla. Esto por teléfono no lo dicen.
+-> END
+
+=== plomos_mal ===
+Espe: Eso no son trece. No sé lo que es, pero trece no es. # auto:3.4
+-> END
+
+=== plomos_bien ===
+Madeja: Trece. # auto:2.2
+Espe: Justas. Ni en la frutería de mi calle. Voy a la rueda. # auto:3.5
+-> END
+
+=== lacre1 ===
+# sfx:organ_chord
+Maese Pérez: ¡El flautao! ¡Ay, el flautao! Eso es respirar, hija. Perdóname, órgano, que te he tenío a media asta. # auto:5.0
+Espe: ¿Se le oye desde aquí? # auto:2.2
+Madeja: Se le oye desde Carmona. # auto:2.2
+-> END
+
+=== fuelle ===
+Espe: Vale. Fuelle arriba. Rueda abajo, al fondo del pasillo. Y el aire se va por el camino.
+Madeja: Mi abuelo decía que la trompetería es como la gente: hay que darle aire y salir corriendo.
+Maese Pérez: ¡Con el compás, hija! ¡Tire usté cuando baje, no cuando le dé la gana! ¡Que eso no es una cisterna!
+-> END
+
+=== fuelle_lleno ===
+Maese Pérez: ¡Ya está hinchao! ¡Corra, corra, que son ocho compases y uno es de silencio! # auto:5.0
+-> END
+
+=== fuelle_vacio ===
+Maese Pérez: Se nos ha desinflao. No pasa na. A mí me pasó una vez con un arzobispo delante. # auto:5.0
+-> END
+
+=== lacre2 ===
+# sfx:organ_chord
+Espe: ¡Toma ya! Ese lacre te lo mandas a la Suprema por correo. # auto:3.7
+Maese Pérez: ¡La trompetería! ¡Que se entere el barrio! # auto:3.2
+Madeja: Se ha enterao el barrio. Vamos ligero. # auto:2.7
+-> END
+
+=== tubos ===
+Espe: Tres faroles, y ni un guardia.
+Madeja: Lo ponen así cuando faltan agentes. El farol mira, y lo que ve va al expediente. Se cierran un momento pa parpadear.
+Espe: Vamos, una cámara. Cosas que no existen, número veintidós: el radar.
+Maese Pérez: Hija, por ese tubo la oigo. Se cierran a compás. Tres tiempos de noche y tres de luz. Métase entre los tubos cuando toque luz, que yo la tapo.
+-> END
+
+=== lacre3 ===
+# sfx:organ_chord
+Maese Pérez: Los nasardos. Esos se ríen, ¿los oye? Suenan a niño con mocos. Llevaban cien años sin reírse. # auto:5.0
+Madeja: Ja. # auto:2.2
+Espe: ¿Qué? # auto:2.2
+Madeja: «Si estuviera abierto sería un bar». # auto:2.6
+Espe: Eso ha sío hace media hora, Madeja. # auto:2.4
+Madeja: Es mu bueno. # auto:2.2
+-> END
+
+=== pareja ===
+Benítez: Artículo uno: lo cerrao, cerrao está. Buenas noches, puerta. Buenas noches, puerta. Buenas noches, puerta.
+Ortiz: Benítez. A las puertas no se les pasa lista.
+Benítez: Mi alguacil, he levantao acta del pozo. Está abierto. Por arriba.
+Ortiz: Es un pozo, hijo.
+Benítez: Eso ha alegao él. He leío la orden de las monjas otra vez y no me aclaro. ¿El delito es la Misa o es la música?
+Ortiz: El delito es que se junten. Uno rezando es un vecino. Cuarenta rezando a la vez es orden público. Mañana me jubilo, y te lo quedas tú enterito.
+Benítez: Eso me dijo usté el siglo pasao.
+Ortiz: ...Ojú, los pies.
+Espe: Son dos y un pasante. La puerta de la voz está en la paré del fondo.
+Madeja: Por el jardín no miran. Les da coraje mancharse los zapatos.
+-> END
+
+=== voz ===
+Espe: Aquí hace un frío que no es de frío.
+Madeja: Es por los faroles. Es luz de archivo.
+Espe: Mira el lacre. Este lo han puesto con ganas. Vamos a ver, bonita. Tú de esto tienes que estar harta. Cinco notas. Dime la primera.
+-> END
+
+=== voces ===
+# sfx:organ_chord
+El lacre se parte. El tubo grande coge aire, como quien lleva callao mucho tiempo.
+Una voz de niño: ¡Agua! ¡Que viene el río!
+Una voz con ese y toga: Decidle a mi mujer que la casa de Itálica no se vende.
+Una voz por megafonía: Bienvenidos a la Isla de la Cartuja. Les rogamos no se separen de sus hijos.
+Espe: Son... ¿Quiénes son?
+Madeja: To lo que se dijo cerca de una boca de tubo. Está to ahí. No se tira na.
+Una voz de mujer: Con Dios.
+# face:madeja:sSello
+Madeja: ...
+Espe: Madeja. ¿Esa era...?
+Madeja: Así cerraba ella. Con la mano plana, y como si la puerta fuera de la familia.
+Madeja: Dame un momento. Solo trece segundos.
+-> END
+
+=== ortiz ===
+Ortiz: No se asusten ustedes. O asústense, pero bajito, que hay que rellenar un impreso.
+Espe: Documentación, ¿no?
+Ortiz: Tendría que pedirla. Y tendría que ver ese lacre roto. Lo que pasa es que hoy traigo las gafas de cerca, y ustedes están lejos.
+Madeja: Está usté a cuatro pasos.
+Ortiz: Lejos, señorita. A mí esa música... En mil ochocientos y pico yo tenía un puesto aquí, en el tercer banco. Con mi mujer. Lo del precinto lo firmé yo, porque lo firma siempre el que no está de acuerdo.
+Ortiz: En diez minutos doy parte. Los minutos míos son largos. Han llamao al de arriba, ¿estamos? Al de los guantes. Enga, circulen.
+Espe: ...Gracias, alguacil.
+Ortiz: No he dicho na. Eso conste en acta: que no he dicho na. Mañana me jubilo.
+-> END
+
+=== vuelta ===
+Maese Pérez: Cuatro. Tengo los cuatro. Déjenme que me limpie los dedos.
+Espe: ¿Se encuentra usté bien?
+Maese Pérez: Un poco de fatiga. Será el constipao. La última vez que tuve los cuatro era Nochebuena, y me quedé a medias. Estaba yo alzando el... y me quedé a medias. Me dio como un sueño.
+Maese Pérez: Desde entonces no la he tocao entera. Me da apuro. No vaya a ser que termine.
+* [Tóquela. Nosotras no nos movemos de aquí.]
+  Espe: Tóquela, maestro. Que nosotras no nos movemos de aquí.
+  Maese Pérez: Eso me dijo mi hija. Y no se movió. Mu buena niña. Ande, siéntese, que esto es largo y empieza bajito.
+* [Si termina, se empieza otra vez.]
+  Espe: Po si se termina, se empieza otra vez. Como el alquiler.
+  Maese Pérez: ¡Je! Otra vez. Da capo. Fíjese usté: trescientos cincuenta años de oficio y no se me había ocurrío.
+- -> END
+
+=== toca ===
+Nadie en los bancos respira. Tampoco es que respiraran mucho.
+Sisebuta: ¡Ha empezao!
+Toñi: Ahora sí que valía la entrada.
+# sfx:stone_move
+Y al fondo de la nave, una losa que llevaba siglos quieta decide apartarse.
+Maese Pérez: Eso es por la nota grave. A los Llavisés les gustaba guardar las cosas donde solo entrara la música. Bajen, bajen. Yo sigo. No se me vaya a cortar otra vez.
+-> END
+
+=== cripta ===
+Madeja: Doce nichos, uno por puerta. Y el de la Real, al fondo, vacío.
+Espe: Doce cajas. ¿Y en cuál está la llave?
+Madeja: En la que conteste. Esa bocina recoge el órgano. La caja que tiene llave suena igual. Las otras suenan a caja.
+Espe: ¿Y por qué no pone «aquí»?
+Madeja: Porque sabemos escribir, pero desconfiamos.
+-> END
+
+=== nicho_mal ===
+Espe: Nada. Suena a caja de zapatos. # auto:2.2
+-> END
+
+=== nicho_bien ===
+# sfx:organ_note
+Espe: Esta. Esta canta. Hola, guapa.
+# sfx:key_jingle
+Madeja: La de Carmona. Le falta un diente. Se lo partió mi tía en una discusión.
+Madeja: Tres.
+Espe: Quedan nueve. Cuando empezó esto eran más, así que vamos de rebajas.
+Madeja: Quedan diez. La trece no tiene, pero yo la cuento. Es de mala educación no contarla.
+-> END
+
+=== arriba ===
+Maese Pérez: Ya la oigo en el aro. Tres llaves. Hacen un acorde menor. Pobrecitas.
+Madeja: Maese. Toque la noche de mi casa.
+Maese Pérez: Hija mía... Yo ese tubo lo tengo tapao con un pañuelo desde entonces. No por la Suprema. Por mí. Que no lo quería oír otra vez.
+Madeja: Yo no lo he oío ninguna.
+Maese Pérez: ...
+Maese Pérez: Tiene usté razón. Siéntese. Es corto. Eso es lo peor que tiene: que es mu corto.
+-> END
+
+=== lavoz ===
+# sfx:organ_note
+Primero no es música. Es una calle: agua en un caño, una chicharra, un postigo.
+Luego, dos pares de pasos. Una rueda de afilar. Una flauta que baja la escala y se calla.
+Y luego una voz. No está enfadá. Es una voz que da las gracias.
+Fray Lucero: Os agradecemos la puntualidá. Es la casa de la palmera, la del aldabón gastao. Nos consta que cenan a las diez.
+Fray Lucero: Este Santo Oficio pidió las llaves por escrito, en tres ocasiones. La señora contestó que las puertas no son de nadie, y que ella solo las cuida. Lo dijo con mucha educación. Lo hemos hecho constar.
+Fray Lucero: No queremos ruido, ni queremos crueldá. Que sea ligero. A los mayores, primero, pa que no tengan que verlo.
+Una flauta pregunta algo. Una nota, y otra más chica.
+Fray Lucero: No. A la niña, no. La niña sabrá cerrar, y alguien tendrá que quedar pa que alguien venga a buscarla.
+Fray Lucero: Nosotros esperaremos fuera, con la luz. Que nadie muera a oscuras. Nos parece lo mínimo.
+Se oye una puerta. Se oye una mano plana en la madera.
+Una voz de mujer: Con Dios.
+Después, el postigo. Y la chicharra, que sigue.
+-> END
+
+=== rabia ===
+{ named_lucero: Madeja: Tú me lo dijiste. Me dijiste su nombre, y yo te dije que ese hombre daba las gracias. | Madeja: Ese hombre me dio las gracias. Me cogió la mano, con el guante, y me dio las gracias. }
+Madeja: Yo estaba debajo de la escalera. Conté hasta trece, y salí, y había una luz blanca en el postigo. Pensé que era alguien que venía a ayudar.
+Madeja: Que nos dejara las llaves. Que nos leyera los nombres por la noche. Y los lee, Espe. Los lee toas las noches. ¡Los tiene apuntaos!
+# sfx:organ_wrong
+Maese Pérez: Hija... Está usté sonando. Por primera vez. Dios mío, qué nota.
+Madeja: Voy a salir por esa puerta. Voy a esperarlo. Y no voy a cerrar na.
+* [Sujetarla. «Así no. Así te apunta a ti también.»]
+  ~ madeja_rage = "held"
+  # pose:espe:hold
+  Espe: No. Mírame. Así no. Ahí fuera hay cuarenta faroles, y él está esperando justo eso. Así te apunta a ti también.
+  Madeja: ¡Suéltame!
+  Espe: No te suelto. Si quieres me pegas. Tengo mutua.
+  Madeja: ...
+  Madeja: No me sueltes entonces.
+  Espe: Que no. Que yo de aquí no me muevo hasta que se te pase, y si no se te pasa, me empadrono.
+* [Ponerse a su lao. «Yo te lo abro.»]
+  ~ madeja_rage = "shared"
+  Espe: Vale.
+  Madeja: ¿Vale?
+  Espe: Que vale. Que yo también. Donde se meta ese hombre, sea la puerta que sea, yo te la abro. De balde. Ni el desplazamiento.
+  Madeja: ...Tú nunca haces na de balde.
+  Espe: Po por eso. Pero hoy no, que nos coge a las dos en zapatillas. Primero las llaves. Cuando le demos, que no le quede ni una.
+- Madeja: No sé qué se hace ahora. En mi casa, cuando pasaba algo, se cerraba una puerta.
+Maese Pérez: Ahora se llora, hija mía. Cuatro compases. Yo la acompaño. Y no se apure, que esto tampoco lo va a oír nadie: ha sío el órgano.
+-> END
+
+=== llaves ===
+# pose:maese:listen
+Maese Pérez: Escúchenme, que tengo la ciudá entera en los pedales y sé dónde está cada llave. Se oyen. Las llaves, de noche, tienen frío.
+Maese Pérez: Una, de plata, está cocía dentro de un cántaro, en Triana. Cinco las tiene la Suprema en su Registro, en el Castillo de San Jorge, colgás y con su etiqueta. Esas no cantan: rezan.
+Maese Pérez: Otra se la tragó la señora de bronce que tienen ustedes en la plaza.
+Espe: ¿La Giganta? ¿Y no ha dicho na?
+Maese Pérez: Le dará vergüenza. Le tintinea cuando se gira. Y las dos últimas las tiene el Cuélebre, debajo de to. A ese no lo oigo. A ese lo noto en los pies.
+Espe: Tres nuestras, una, cinco, una y dos. Doce. ¿Y la trece?
+Maese Pérez: La Puerta Real no tuvo llave nunca. Ahí pone el tubo, y no suena. Un silencio mu bien afinao.
+-> END
+
+=== llaman ===
+# sfx:matraca:puerta
+Una voz fuera: ¡Santo Oficio! ¡Abran!
+Maese Pérez: Esa matraca está un cuartito de tono baja.
+Benítez: ¡Abran, hagan ustedes el favor! ¡Tienen derecho a confesar! ¡To lo que callen podrá ser utilizao en su contra!
+Cosme: ¡Ya va! ¡Que no encuentro la llave! ¡Desde el terremoto!
+Maese Pérez: Váyanse por la cripta. Tiene una puerta que da al río, y el río da a Triana. Yo me quedo. Tengo a esta gente esperando la Misa desde hace siglos, y ahora que me la sé entera...
+Espe: Véngase usté. Lo van a detener.
+Maese Pérez: ¿A mí? ¿Por qué? ¿Por tocar? ¿Y qué me van a hacer, hija? ¿Darme un disgusto?
+Maese Pérez: ...
+Maese Pérez: Que yo ya lo sé, criatura. Lo que tengo. No es un constipao. Pero si se dice, hay que pararse.
+Espe: Po no se dice.
+Maese Pérez: No se dice. ¡Corran! ¡En fa sostenío!
+-> END
+
+=== hilo ===
+Madeja se para. Le ata un hilo colorao en la muñeca, por encima del encaje.
+Maese Pérez: ¿Qué color tiene?
+Madeja: Rojo.
+Maese Pérez: Qué bonito. Suena a la.
+-> END
+
+=== rio1 ===
+Espe: Se oye el portón. Enga, bonita, que vengo con prisa y con educación. # auto:4.4
+Madeja: Han entrao. Están pidiendo la documentación a los bancos. # auto:3.8
+-> END
+
+=== rio2 ===
+Madeja: Con Dios.
+Madeja: No. Con Dios, no.
+# sfx:gate_slam
+Madeja: ¡Ya avisé!
+-> END
+
+=== final ===
+Arriba, el órgano vuelve a empezar. Desde el principio. Esta vez no se queda a medias.
+Espe: Cosas que no existen, número veintitrés. Un río debajo de un convento.
+Madeja: Es el de siempre. Lo que pasa es que lo taparon.
+{ madeja_rage == "held": Madeja: Gracias por no soltarme. | Madeja: Eso que has dicho. Lo de la puerta. ¿Me lo pones por escrito? }
+{ madeja_rage == "held": Espe: Me has dejao el brazo pa llevarlo al Virgen del Rocío. De na. | Espe: Con membrete. Cerrajería Bravo, veinticuatro horas. }
+Espe: ¿Y eso de allí?
+Madeja: Triana. Huele a barro cocío. Tú no toques los cántaros.
+Espe: ¿Por qué nadie me dice nunca «toca, Espe, toca»?
+-> END

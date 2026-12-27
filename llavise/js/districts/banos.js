@@ -190,7 +190,7 @@ export default {
     deck(w, 'piedraHumeda', -43.2, -18.6, -9.0, 4.7, [a1, a2]);
     masonry(w, -43.2, 4.4, -9.0, 4.4, 6); masonry(w, -43.2, -18.2, -9.0, -18.2, 6, { holes: [{ c: 3.35, w: 2.2, sp: 2.1 }] }); masonry(w, -42.9, 4.7, -42.9, -18.5, 6); masonry(w, -9.33, -16, -9.33, -18.5, 6); masonry(w, -9.33, 4.7, -9.33, 2, 6);
     groin(w, -42.6, -17.9, -9.6, 4.1, { nx: 6, nz: 5, sp: 3.6, rise: 2.0, mat: 'ladrillo', pierR: 0.24, foot: (x, z) => inPool(a1, x, z) || inPool(a2, x, z) ? -DEPTH : 0 });
-    cold(-18, 5.5, -11.4, { i: 1.2, range: 9 }); cold(-33, 5.5, -2.5, { i: 1.2, range: 9 }); cold(-23.2, 5.5, 2.2, { i: 0.9, range: 7, r: 0.8 }); w.add(P.vela({ n: 4, seed: 5 }), -41.6, -13, 90); w.add(P.vela({ n: 3, seed: 9 }), -10.4, 2.9, 20);
+    cold(-18, 5.5, -11.4, { i: 1.2, range: 9 }); cold(-33, 5.5, -2.5, { i: 1.2, range: 9 }); cold(-23.2, 5.5, 2.2, { i: 0.9, range: 7, r: 0.8 }); for (const [x, z] of [[-26.1, -14], [-40.4, -12], [-12.6, -11.5], [-40.4, 1]]) w.lamp([x, 3.3, z], { color: 0x9db8ff, intensity: 0.45, range: 10 }); w.add(P.vela({ n: 4, seed: 5 }), -41.6, -13, 90); w.add(P.vela({ n: 3, seed: 9 }), -10.4, 2.9, 20);
     for (const [x, z] of [[-19.4, -17.2], [-19.0, -16.4], [-32.6, 3.3], [-32.2, 2.6], [-41.9, -6]]) jar(x, z, 60 + x | 0);
     for (const [x, z, r] of [[-26.9, -12.2, 0], [-25.3, -1.9, 20], [-11.2, -14.6, 0], [-41.4, 2.8, 0]]) for (const y of [0, 1]) w.box('madera', [1.1, 0.95, 1.0], [x, 0.48 + y * 0.96, z], r + y * 9);   // stacked chests to hide behind
     orange(-12, 3.2); orange(-11.4, -16.8); orange(-25, -16.6); orange(-41.6, 0.6); duende(-33, -7, -1); duende(-14.2, 3.2);
@@ -218,10 +218,10 @@ export default {
     for (const [i, z] of [-39.7, -36.3].entries()) w.add(P.maceta({ kind: 'wall', seed: i + 3 }), -13.1, z, -90, F + 0.5); w.sign('Calle del Candilejo', -13.12, F + 2.62, -43.9, -90);
     w.box('piedra', [0.5, 0.14, 2.9], [-13.05, F + 0.78, -38], 0, { collide: false }); for (const z of [-39.0, -37.0]) w.add(P.candil(), -13.1, z, -90, F + 0.85);
     // her stair, up along the front, with an iron rail
-    flight(w, -14.2, -46.01, 180, { w: 2.1, steps: 19, rise: 0.18, run: 0.28 }); w.box('piedra', [2.25, 0.4, 2.7], [-14.15, F - 0.2, -42.05]); w.box('piedra', [2.25, F, 0.35], [-14.15, F / 2, -40.9]);
-    for (let k = 0; k < 19; k++) w.box('piedra', [2.08, k * 0.18 + 0.12, 0.28], [-14.2, (k * 0.18 + 0.12) / 2, -48.67 + (k + 0.5) * 0.28], 0, { collide: false });   // solid under the steps
+    flight(w, -14.2, -46.04, 180, { w: 2.1, steps: 19, rise: 0.18, run: 0.32 }); w.box('piedra', [2.25, 0.4, 2.3], [-14.15, F - 0.2, -41.87]); w.box('piedra', [2.25, F, 0.35], [-14.15, F / 2, -40.9]);
+    for (let k = 0; k < 19; k++) w.box('piedra', [2.08, k * 0.18 + 0.12, 0.32], [-14.2, (k * 0.18 + 0.12) / 2, -49.08 + (k + 0.5) * 0.32], 0, { collide: false });   // solid under the steps
     const bar = (sx, sy, sz, x, y, z, tilt = null) => w.box('hierro', [sx, sy, sz], [x, y, z], 0, { collide: false, tilt });
-    for (let i = 0; i <= 8; i++) { const z = -48.5 + i * 0.95, y = Math.min(F, Math.max(0, (z + 48.67) / 5.32 * F)); bar(0.05, 0.95, 0.05, -15.22, y + 0.48, z); } bar(0.06, 0.06, 6.32, -15.22, F / 2 + 0.95, -46.01, [-Math.atan2(F, 5.32), 0]); bar(0.06, 0.06, 2.4, -15.22, F + 0.95, -42.1); bar(2.2, 0.06, 0.06, -14.15, F + 0.95, -40.75);
+    for (let i = 0; i <= 8; i++) { const z = -48.95 + i * 0.99, y = Math.min(F, Math.max(0, (z + 49.08) / 6.08 * F)); bar(0.05, 0.95, 0.05, -15.22, y + 0.48, z); } bar(0.06, 0.06, 6.98, -15.22, F / 2 + 0.95, -46.04, [-Math.atan2(F, 6.08), 0]); bar(0.06, 0.06, 2.2, -15.22, F + 0.95, -41.9); bar(2.2, 0.06, 0.06, -14.15, F + 0.95, -40.75);
     w.blocker([0.12, 1.1, 2.5], [-15.22, F + 0.55, -42.1], 0, { nav: false }); w.blocker([2.2, 1.1, 0.12], [-14.15, F + 0.55, -40.75], 0, { nav: false });
     cold(-27.5, 9.4, -42, { i: 1.8, range: 15, r: 1.5 }); cold(-21.7, 9.4, -30, { i: 1.4, range: 13, r: 1.2 }); fa(-36.1, -41, 90); w.add(P.vela({ n: 5, seed: 3 }), -13.5, -49.6, 30); w.lamp([-14.6, F + 2.2, -38], { intensity: 2, range: 13 });
     for (const [x, z] of [[-34.8, -48.8], [-33.9, -49.2], [-24, -27.4], [-23.2, -27.1]]) jar(x, z, 50 + x | 0); duende(-34.8, -27.2); duende(-23.7, -38, -1); orange(-34.5, -28.6);
@@ -261,7 +261,7 @@ export default {
     sluiceGate(w, 's1', sluice(2.5, 2.9), 20.45, -29.7, 90, { open: true, script: true, lift: 2.6 });
     // ===== Antesala: x 51.2..61.2, z -35..-24.7
     deck(w, 'piedraHumeda', 50.5, -35.6, 61.8, -24.0); masonry(w, 50.9, -35.6, 50.9, -24.1, 7, { holes: [{ c: 5.9, w: 2.4, sp: 1.9 }] }); masonry(w, 50.6, -35.3, 61.8, -35.3, 7); masonry(w, 61.5, -35.6, 61.5, -24.1, 7); masonry(w, 50.6, -24.4, 61.8, -24.4, 7, { holes: [{ c: 5.6, w: 2.4, sp: 1.9 }] });
-    groin(w, 51.2, -35, 61.2, -24.7, { nx: 2, nz: 2, sp: 4, rise: 2.6, pierR: 0.26, noPier: () => true }); fa(61.2, -32, -90); fa(51.2, -26.3, 90); cold(58.6, 6.2, -32.4, { i: 1 }); w.add(P.barril(), 60.2, -26, 0); w.dyn(P.caja({ seed: 7 }), 59.2, -25.9, 10, 0); duende(60, -34);
+    groin(w, 51.2, -35, 61.2, -24.7, { nx: 2, nz: 2, sp: 4, rise: 2.6, pierR: 0.26, noPier: () => true }); fa(61.2, -32, -90); fa(51.2, -26.3, 90); fa(58.6, -24.7, 180); cold(58.6, 6.2, -32.4, { i: 1 }); w.add(P.barril(), 60.2, -26, 0); w.dyn(P.caja({ seed: 7 }), 59.2, -25.9, 10, 0); duende(60, -34);
     // ===== Sala última: x 51.2..61.2, z -23.3..1.7
     const h4 = hall(w, 56.2, -10.8, 0, { bays: 5 });
     sluiceGate(w, 's2', sluice(2.5, 2.9), 56.2, -22.55, 0, { locked: true, script: true, lift: 2.6 }); rubble(w, 60.3, -12.2, 0.95, 1.2, 11); rubble(w, 52.1, -7, 0.95, 1.2, 13); fa(51.2, -0.4, 90); fa(61.2, -20.8, -90);
@@ -269,7 +269,7 @@ export default {
     const T = 4.32; deck(w, 'piedraHumeda', 50.5, 2.4, 61.8, 26.6); masonry(w, 50.6, 2.8, 61.8, 2.8, 13, { holes: [{ c: 5.6, w: 2.4, sp: 1.9 }] }); masonry(w, 50.9, 2.5, 50.9, 26.6, 13); masonry(w, 61.5, 2.5, 61.5, 26.6, 13); masonry(w, 50.6, 26.3, 61.8, 26.3, 13);
     groin(w, 51.2, 3.1, 61.2, 26, { nx: 1, nz: 2, sp: 8.6, rise: 3.6, pier: null }); flight(w, 56.2, 10.4, 180, { w: 10, steps: 24, rise: 0.18, run: 0.32 }); w.box('piedra', [10, T, 11.8], [56.2, T / 2, 20.1]);
     sluiceGate(w, 'giganta', sluice(4, 4), 56.2, 18.6, 180, { y: T, open: true, script: true, lift: 3.4 }); for (const s of [-1, 1]) w.box('piedraHumeda', [2.3, 9, 1.0], [56.2 + s * 3.9, T + 4.5, 18.6]);
-    w.add(P.farol({ kind: 'post2' }), 52.6, 15.6, 0, T); w.add(P.farol({ kind: 'post2' }), 59.8, 15.6, 0, T); cold(56.2, 12, 9, { i: 1.6, range: 14, r: 1.6 }); w.lamp([56.2, T + 3.4, 21.5], { intensity: 1.6, range: 12 }); w.lamp([53.5, 3, 5.5], { intensity: 0.8, range: 7 });
+    w.add(P.farol({ kind: 'post2' }), 52.6, 15.6, 0, T); w.add(P.farol({ kind: 'post2' }), 59.8, 15.6, 0, T); cold(56.2, 12, 9, { i: 1.6, range: 14, r: 1.6 }); hang(56.2, T + 5.2, 21.5); w.lamp([56.2, T + 3.4, 21.5], { intensity: 0.5, range: 12 }); w.lamp([53.5, 3, 5.5], { intensity: 0.8, range: 7 });
 
     // ===== the water that comes: sheets the chapter raises, asleep until then
     const sheet = (x0, z0, x1, z1) => { const mesh = w.water(x0, z0, x1, z1, -30, { ripple: 0.9, flow: 3 }), e = w.waters[w.waters.length - 1]; mesh.visible = false; return { mesh, e, y: -30, rate: 0, max: 9 }; };

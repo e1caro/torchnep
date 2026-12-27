@@ -5,29 +5,16 @@
 //   Susona's square (47, 16) -> stretch C north (x 47, z 8..-28), with a lane east of it and a dead-end courtyard west
 //   of it -> the esplanade of the gate (47, -40).
 // Stealth reads off the lamps, so every lamp here is placed by hand: houses and arches come without their own.
-import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e;
 let coldGlass = null;
-/** A sheet of printed paper or tape, for what the second monument set has no piece for yet. */
-function printed(w, h, draw, px = 512) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext('2d'), c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide })); q.receiveShadow = true; return q; }
-const TAPE = (c, W, H) => { c.fillStyle = '#efece2'; c.fillRect(0, 0, W, H); c.fillStyle = '#16181c'; c.font = `bold ${H * 0.72}px sans-serif`; c.textBaseline = 'middle'; const s = 'SANTO OFICIO · NO PASAR   '; for (let u = 6; u < W; u += c.measureText(s).width) c.fillText(s, u, H * 0.54); };
-/** Espe, drawn by somebody who has now been told about the hoops, the fringe and the head torch. */
-const POSTER = (c, W, H) => {
-  const ink = '#1b1712', l = (...p) => { c.beginPath(); c.moveTo(p[0] * W, p[1] * H); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i] * W, p[i + 1] * H); c.stroke(); }, e = (x, y, a, b, fill) => { c.beginPath(); c.ellipse(x * W, y * H, a * W, b * H, 0, 0, 7); fill ? c.fill() : c.stroke(); };
-  c.fillStyle = '#ddd0ab'; c.fillRect(0, 0, W, H); c.fillStyle = c.strokeStyle = ink; c.lineCap = c.lineJoin = 'round'; c.textAlign = 'center'; c.font = `bold ${W * 0.17}px serif`; c.fillText('SE BUSCA', W / 2, H * 0.14);
-  c.fillStyle = '#c99a1c'; c.beginPath(); c.moveTo(W * 0.2, H * 0.73); c.quadraticCurveTo(W * 0.26, H * 0.58, W * 0.42, H * 0.56); c.lineTo(W * 0.58, H * 0.56); c.quadraticCurveTo(W * 0.74, H * 0.58, W * 0.8, H * 0.73); c.fill(); c.fillStyle = '#d8d8cc'; c.fillRect(W * 0.22, H * 0.68, W * 0.56, H * 0.018);
-  c.fillStyle = ink; e(0.5, 0.35, 0.165, 0.155, true); c.fillStyle = '#ddd0ab'; e(0.5, 0.39, 0.12, 0.125, true); c.fillStyle = ink; c.beginPath(); c.moveTo(W * 0.37, H * 0.36); c.quadraticCurveTo(W * 0.42, H * 0.25, W * 0.63, H * 0.33); c.lineTo(W * 0.6, H * 0.27); c.lineTo(W * 0.4, H * 0.25); c.fill();
-  c.lineWidth = 4; l(0.42, 0.36, 0.475, 0.365); l(0.53, 0.365, 0.585, 0.355); e(0.45, 0.385, 0.016, 0.011, true); e(0.555, 0.385, 0.016, 0.011, true); c.lineWidth = 3; l(0.505, 0.39, 0.52, 0.43, 0.495, 0.435); l(0.455, 0.468, 0.5, 0.473, 0.55, 0.46); e(0.37, 0.45, 0.018, 0.016); e(0.63, 0.45, 0.018, 0.016); c.fillRect(W * 0.46, H * 0.225, W * 0.08, H * 0.04); for (let i = 0; i < 9; i++) l(0.56 + i * 0.006, 0.42 + i * 0.008, 0.6 + i * 0.002, 0.41 + i * 0.008);
-  c.font = `bold ${W * 0.085}px serif`; c.fillText('POR ABRIR', W / 2, H * 0.81); c.font = `${W * 0.052}px serif`; c.fillText('Moño no. Chaqueta sí. Reincidente.', W / 2, H * 0.87); c.fillText('Se gratificará por triplicado.', W / 2, H * 0.925);
-};
 
 export default {
   id: 'muerte', name: 'Calle de la Muerte', music: 'abajo', room: 0.45,
   build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2, D = 4.5; let seed = 20;
-    w.mood('below', { hemi: 0.95, envI: 0.62 }); w.surface = 'step_stone';
+    w.mood('below'); w.surface = 'step_stone';
     if (!coldGlass) { coldGlass = M.vidrio.clone(); coldGlass.color?.set(0xf4f7ff); coldGlass.emissive?.set(0xdfe9ff); }
 
     // ---------- small tools ----------
@@ -131,7 +118,7 @@ export default {
     // the tile beside the door, in its little shrine; the skull itself is a character ('susona')
     const nz = 14.35; put('azulejoA', [0.06, 1.0, 0.86], [53.97, 1.78, nz]); for (const s of [-1, 1]) put('ladrillo', [0.16, 1.1, 0.1], [53.93, 1.8, nz + s * 0.46]);
     put('piedra', [0.34, 0.08, 1.16], [53.86, 1.26, nz]); put('teja', [0.42, 0.07, 1.24], [53.84, 2.42, nz], 0, { tilt: [0, 0.3] });
-    w.sign('Susona', 53.93, 1.43, nz, -90, { w: 0.44, h: 0.17 }); w.add(tune(P.candil(), { k: 0.4, range: 6 }), 53.72, nz + 0.4, -90, 1.3); w.add(P.maceta({ kind: 'floor', seed: 6 }), 53.6, 13.2, 0);
+    w.sign('Susona', 53.93, 1.43, nz, -90, { w: 0.44, h: 0.17 }); w.add(tune(P.candil(), { k: 0.4, range: 6 }), 53.72, nz + 0.4, -90, 1.3); w.add(P.maceta({ kind: 'floor', seed: 6 }), 53.6, 12.8, 0);
     put('hoja', [0.02, 0.02, 0.26], [53.78, 1.315, nz - 0.16], 14); for (const [a, b, c] of [[0, 0, 0], [0.03, 0.02, 20], [-0.02, 0.03, 50]]) put('flor', [0.075, 0.05, 0.075], [53.78 + a, 1.325 + b * 0.6, nz - 0.32 + b], c);   // today's carnation
     w.point('susona', 53.93, nz, 1.54, -90);
     w.add(P.naranjo({ seed: 71, h: 4.9 }), 42.6, 21.6, 0); w.add(P.naranjo({ seed: 72, h: 4.6 }), 42.4, 10.6, 0); w.add(P.naranjo({ seed: 73, h: 4.4 }), 51.6, 21.8, 0); w.add(U.fountain({ kind: 'wall' }), 52, 8.3, 0);
@@ -195,7 +182,7 @@ export default {
     pt('ortizA', 0.6, 41, 0); pt('ortizA1', 1.7, 42.6, 200); pt('ortizA2', -0.6, 42.8, 160); pt('ortizFuera', 1, 26, 180);
     pt('a1', 1.7, 49); pt('a2', 1.7, 30.5); pt('aGuard', 1.9, 26.2, 0); pt('finA', -1.2, 21.6, 180);
     pt('plaza1', -2.6, 19.4, 180); pt('bocaB', 7.4, 17.6, 90);
-    pt('b1', 26, 15.6, -90); pt('b1b', 27.3, 16.9, 90); pt('a1b', 0.9, 49.6); pt('a2b', 0.9, 31.2); pt('b2a', 37.4, 15.4); pt('b2b', 32.1, 15); pt('b2c', 32.2, 11.6); pt('b2d', 28.9, 8.9); pt('b2e', 24.6, 8.8); pt('b2f', 29.2, 4.6); pt('finB', 41.6, 17, 90);
+    pt('b1', 26, 15.6, -90); pt('b1b', 27.3, 16.9, 0); pt('a1b', 1.5, 50.7); pt('a2b', 1.5, 32.2); pt('b2a', 37.4, 15.4); pt('b2b', 32.1, 15); pt('b2c', 32.2, 11.6); pt('b2d', 28.9, 8.9); pt('b2e', 24.6, 8.8); pt('b2f', 29.2, 4.6); pt('finB', 41.6, 17, 90);
     pt('plaza2', 47.4, 15.4, 90); pt('anteSusona', 51.9, 14.5, 90); pt('madSusona', 52, 15.8, 90); pt('dentro', 56.4, 17.6, -90); pt('madDentro', 57.2, 16.7, -90); pt('umbral', 52.6, 16, 90);
     pt('ortizS0', 38.5, 16, 90); pt('ortizS', 51.2, 15.7, 90); pt('benitezS', 50.2, 17.5, 90); pt('famS', 49.7, 14.2, 60); pt('ortizSfuera', 47, 2, 180);
     pt('bocaC', 48.6, 9.4, 180); pt('c1a', 47.6, 3); pt('c1b', 48.3, -25.5); pt('ortizC', 45.6, -13.6, 0); pt('c2a', 58.6, 0.9); pt('c2b', 58.6, -18.4); pt('c2c', 52, -18.5); pt('bolsa', 42.6, -21.8, 90); pt('bolsaMad', 41.9, -22.6, 90); pt('corral', 34.5, -7.4, -90);
@@ -205,12 +192,11 @@ export default {
     pt('camOrtiz', -0.9, 49.6, 0, 1.75); pt('camRegla', -0.7, 53.7, 0, 1.6); pt('camS1', 51.7, 13.5, 0, 1.75); pt('camS2', 52.75, 14.7, 0, 1.72); pt('camS3', 51.6, 13.0, 0, 1.85); pt('camR1', 56, 16.95, 0, 1.55); pt('camCasa', 59.9, 19.6, 0, 1.9);
     pt('camGate', 46.4, -26.6, 0, 2.3); pt('camGiganta', 52.2, -45.4, 0, 1.6); pt('camLlegada', -2.6, 60.4, 0, 1.55); pt('camLucero', 45.4, -51, 0, 1.75);
     // ---------- a neighbourhood under police watch: tape, a poster, a letterbox for denunciations, a patrol car
-    const hang = (o, x, y, z, rot) => { o.position.set(x, y, z); o.rotation.y = rot * Math.PI / 180; w.root.add(o); return o; };
-    const tape = U2?.cordon?.({ len: 1.8 }); if (tape) w.add(tape, -4.6, 38.95, 90); else { hang(printed(1.9, 0.11, TAPE, 1024), -4.6, 1.02, 39.0, 90); for (const z of [38.05, 39.9]) put('hierro', [0.05, 1.1, 0.05], [-4.6, 0.55, z]); }
-    const poster = hang(U2?.wanted?.({ stage: 2 }) ?? printed(0.62, 0.86, POSTER), 1.95, 1.65, 8.05, 0);
-    const mail = U2?.buzon?.(); if (mail) w.add(mail, 53.7, 15.05, -90); else { w.box('negro', [0.26, 0.42, 0.34], [53.85, 0.98, nz]); put('laton', [0.02, 0.03, 0.2], [53.71, 1.1, nz]); w.sign('DENUNCIAS', 53.71, 0.93, nz, -90, { w: 0.28, h: 0.09 }); }
-    const chair = U2?.patrolChair?.(), blue = chair ? w.lamp([21.2, 2.5, 17.6], { color: 0x3a6cff, intensity: 0.5, range: 7 }) : null; if (chair) { chair.userData.lights = []; w.add(chair, 21.2, 17.6, 90); }
+    w.add(U2.cordon({ len: 1.8 }), -4.6, 38.95, 90);
+    const poster = U2.wanted({ stage: 2 }); poster.position.set(1.95, 1.65, 8.05); w.root.add(poster);
+    w.add(U2.buzon(), 53.55, 13.5, -90);
+    const chair = U2.patrolChair(); chair.userData.lights = []; w.add(chair, 21.2, 17.6, 90); const beacon = chair.getObjectByName('beacon'), blue = w.lamp([21.2, 2.5, 17.6], { color: 0x3a6cff, intensity: 0.5, range: 7 });
     w.zone('casa', 54.6, 11, 61, 21);
-    w.handles = { gate, key, carried, velas, poster, blue };
+    w.handles = { gate, key, carried, velas, poster, blue, beacon };
   },
 };

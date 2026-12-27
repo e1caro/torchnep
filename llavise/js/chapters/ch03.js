@@ -20,7 +20,7 @@ function lanterns(g) {
         for (; i < H.carried.length; i++) if (H.carried[i].pos.y > -900 && !H.carried[i].held) L.move(H.carried[i], 0, -1000, 0, -1000);
         for (const t of g.eng.game.thrown) { const p = t.h.mesh?.position; if (!p) continue; for (const e of [...H.eyes, ...H.posts]) if (!e.out && (e.up ?? true) && p.distanceTo(e.pos) < 0.62) out(g, e); }
       }
-    } catch (e) { /* the chapter was left */ } finally { const f = w.M.llama; if (g.eng.world?.id !== 'jueves' && f.userData.ei0) f.emissiveIntensity = f.userData.ei0; }
+    } catch (e) { /* the chapter was left */ } finally { if (g.eng.world?.id !== 'jueves') for (const f of [w.M.llama, w.M.vidrio]) if (f.userData.ei0) f.emissiveIntensity = f.userData.ei0; }
   })();
   return st;
 }
@@ -60,7 +60,7 @@ function police(g) {
   // the cloths the stallholders drop over their stalls
   const st = w.handles.stalls.filter(s => !/afilador/.test(s.part?.name ?? '')), cloth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.3, 1, 0.025).translate(0, -0.5, 0), w.M.tela ?? w.M.toldo, st.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; w.root.add(cloth);
   const drop = k => { st.forEach((s, i) => { const d = Math.max(0.001, Math.min(1, k * 2.2 - i / st.length * 1.2)); M4.compose(new THREE.Vector3(s.x + Math.sin(s.rot) * 0.86, 2.02, s.z + Math.cos(s.rot) * 0.86), Q.setFromAxisAngle(Y, s.rot), new THREE.Vector3(1, 1.95 * d, 1)); cloth.setMatrixAt(i, M4); }); cloth.instanceMatrix.needsUpdate = true; };
-  const tapes = [tape(9, 0, 30.6, 0), tape(5, 4, -44, 0), tape(5, -19.8, -14, 90)], posters = [poster(23.12, 1.65, 7.4, 90), poster(-6.42, 1.7, 6.4, 90)];
+  const tapes = [tape(9, 0, 30.6, 0), tape(5, 4, -44, 0), tape(5, -19.8, -14, 90)], posters = [poster(23.12, 1.65, 8.12, 90), poster(-6.42, 1.7, 6.4, 90)];
   const all = [chair, ...tapes, ...posters, cloth].filter(Boolean); all.forEach(o => { o.visible = false; });
   return w._police = { chair, drop, show(papers = true) { all.forEach(o => { o.visible = papers || !posters.includes(o); }); } };
 }
