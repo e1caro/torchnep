@@ -419,10 +419,10 @@ Cuélebre: Adiós, Sevilla. Prestóme. # sfx:wings
 Entre la lluvia, detrás de la carga, suena un chiflo. # sfx:chiflo
 Espe: No.
 Madeja: Sí.
-Amolao: ¡Señoras! ¡Buenas y remojás! ¡Vengo a participarles una desgracia laboral! ¡El Santo Oficio nos ha borrao de la nómina! ¡Sube esta noche, y en la lista pone: «Soplones: no constan»!
-Amolao: ¡Treinta años de oído fino, señoras! ¡Pero al que lleve a la que abre no le van a decir que no consta! ¡Este último parte es de pura vocación, y de carácter testamental!
+Amolao: ¡Señoras! ¡Buenas y remojás! ¡Vengo a participarles una desgracia laboral! ¡El Santo Oficio sube esta noche, y nos ha devuelto la solicitud! ¡Sin sellar! ¡«Soplones: no constan»!
+Amolao: ¡Treinta años de oído fino! ¡Pero al que se presente con la que abre no le van a decir que no consta! ¡Este último parte es de pura vocación, y de carácter testamental!
 { wish == "truth": Espe: Uno me llama, dos me apuntan, y los dos se han quedao en la calle. Como yo. | Espe: Con toa la policía enfrente, y los soplones vienen por detrás. }
-{ c11_rage: Madeja: Esta vez no me agarres. | Madeja: Esos se pararon en mi puerta, se quitaron el sombrero y dijeron: «Aquí es». }
+{ c11_rage: Madeja: Esta vez no me agarres. | Madeja: Venían a mi casa los jueves, a por las tijeras. Y una noche ese señaló la puerta y se quitó el sombrero. }
 Espe: Escúchame. Aquí no se muere nadie, así que lo que les hagas te lo vas a encontrar en el mercao toa la vida.
 Espe: ¿Qué es lo que ese hombre no puede dejar en paz?
 Madeja: ...Una cosa roma.
@@ -461,7 +461,8 @@ Espe: Yo también tengo un oficio, don Amolao. Yo suelto. # sfx:rush
 Amolao: ¡Señora! ¡Que nos movemos! ¡Que este hombre no sabe nadar y yo estreno botines!
 Madeja: ¿Adónde los lleva?
 Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos. Y son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte.
-Ca vez más chico, ca vez más lejos, llega un chiflo. Es la primera vez que toca algo alegre. # sfx:chiflo
+Ca vez más chico, ca vez más lejos, llega un chiflo. Es la de siempre, pero alegre. # sfx:chiflo
+Madeja: Así era. Así me la tocaba a mí, los jueves.
 Amolao: ¡Dice que gracias! ...¡Dice que esto nos lo van a pagar! ¡Dice las dos cosas! # auto:4
 { c11_rage: Madeja: Yo quería otra cosa. ...No. Yo quería a mi madre. No es la misma cosa. | Madeja: Con Dios, no. Con el río. }
 -> END
@@ -484,7 +485,8 @@ Madeja se queda con la mano en la puerta. No le dice con Dios.
 { c11_rage: Madeja: Mi madre se llama Maryam. Mi hermana, Luna. Mis tías, Amparo y las dos Aixas. Cuando entren por la puerta, se quitan ustedes el sombrero otra vez. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
 Espe: ¿Y si acaban?
 Madeja: Cuando lleguen a la última, la primera ya se ha oxidao. Lo tengo contao.
-Del otro lao se oye la piedra, y un chiflo que le lleva el compás. # sfx:chiflo
+Del otro lao se oye la piedra, y un chiflo que le lleva el compás. Es la de siempre, pero alegre. # sfx:chiflo
+Madeja: Así era. Así me la tocaba a mí, los jueves.
 -> END
 
 === muelle_final ===

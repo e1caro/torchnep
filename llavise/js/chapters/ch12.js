@@ -246,6 +246,6 @@ function tarjeta(g) {
 }
 async function finish(g) {
   const open = g.flag('ending') === 'open'; await g.fadeOut(1.4);
-  await g.ending(open ? 'Dios abrirá' : '¡Ya avisé!', open ? 'La puerta se abrió, y el Santo Oficio subió a Sevilla con to sus papeles en regla. No los paró nadie. No los miró nadie.\n\nMadeja la cerró por dentro. Espe se quedó por fuera, con dos hilos coloraos en la muñeca y to la calor de agosto encima.' : 'La puerta se cerró desde abajo, con dos manos. Las otras doce contestaron.\n\nDesde esa noche, la Llavisé son dos. Una sabe cerrar y la otra sabe lo otro. Y en Sevilla de Abajo, por primera vez, fue mañana.');
+  await g.ending(open ? 'Dios abrirá' : '¡Ya avisé!', open ? 'La puerta se abrió, y el Santo Oficio subió a Sevilla con tos sus papeles en regla. Un vecino les chistó desde un balcón. Nadie les dijo na más.\n\nAbajo se hizo de día, y las otras doce se abrieron solas. La trece la cerró Madeja, que Arriba todavía era de noche. Espe se quedó por fuera, con dos hilos coloraos en la muñeca y sesenta y dos con cincuenta por cobrar.' : 'La puerta se cerró desde abajo, con dos manos. Y como ya era por la mañana, las otras doce se abrieron solas.\n\nEl Santo Oficio sigue en Triana. Ahora es una ventanilla, y la cola se mueve. Las Llavisé vuelven a ser ocho. Nueve, con la que abre.');
   const s = g.state; if (!s.done.includes('ch12')) s.done.push('ch12'); g.eng.game.save(); await g.goto('ch12b');
 }

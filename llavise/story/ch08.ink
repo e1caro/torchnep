@@ -371,7 +371,7 @@ Espe: Más el desplazamiento.
 Espe: Toma. Esto es tuyo. # sfx:key_jingle
 Madeja: Una. Dos. Cinco. Nueve. ...De trece, me faltan cuatro. Puedo respirar.
 Espe: Tú también estás en el libro. «No compareció».
-Madeja: Es verdá. Me habían dicho que no hiciera ruido. Y no hice.
+Madeja: Es verdá. Me habían dicho que no me moviera de mi sitio. Y no me moví.
 Le ata a Espe otro hilo colorao, encima del primero. No le pregunta. # sfx:tile_get
 Madeja: Vámonos. En este cuarto no hay na de lo que despedirse. # sfx:alert
 -> END
