@@ -140,7 +140,7 @@ class Build {
   col(sx, sy, sz, x, y, z, rotY = 0) { this.ud.colliders.push({ type: 'box', size: [sx, sy, sz], pos: [x, y, z], rotY }); }
   group(name) {
     const G = new THREE.Group(); G.name = name;
-    for (const [mat, l] of this.parts) { const me = new THREE.Mesh(l.length > 1 ? mergeGeometries(l) : l[0], mat); me.castShadow = me.receiveShadow = true; me.name = name + ':' + (mat.name || 'x'); G.add(me); }
+    for (const [mat, l] of this.parts) { const me = new THREE.Mesh(l.length > 1 ? mergeGeometries(l) : l[0], mat); me.castShadow = me.receiveShadow = true; me.name = name + ':' + (mat.name || 'x'); if (mat.name === 'enseres3' && Q.level === 'low') { me.castShadow = false; me.userData.noShadow = true; } G.add(me); }   // a phone's shadow map has points of 4 cm: what lies on a counter throws nothing one could see
     Object.assign(G.userData, this.ud); return G;
   }
 }
@@ -525,9 +525,9 @@ export function makeProps(M) {
       const key = (k, m, l, step, ...p) => real ? OB.put(b, 'llave' + k % 8, ...p, l / 0.25, { step, tone: tono(p[0] * 9 + p[1] * 5 + p[2] * 7, 0.22) }) : b.add(metal(m), one(k, l), ...p);
       const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0, flat = false, step = 1) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, k = R.i(8), l = R.r(l0, l1), p = [lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)]; if (flat) b.add(KE(), keyCard(k, l), ...p); else key(k, k + i, l, step, ...p); } };
       b.add(GE(), tint(sheet(12, 1, (u, v) => [(u - 0.5) * 2.3, lerp(0.9, 2.55, v), -0.755 + 0.012 * sin(u * 40)]), 'cream')); for (const [y, n] of [[2.3, 40], [1.97, 42], [1.64, 42], [1.31, 38]]) { b.add(M.hierro, rod([-1.14, y + 0.01, -0.72], [1.14, y + 0.01, -0.72], 0.008, 3)); row(n, -1.1, 1.1, y, -0.72, -0.72, 0.22, 0.34, 0, half(), Q.detail > 3 ? 1 : 2); }   // on a phone the board at the back keeps its painted keys
-      for (const s of [-1, 1]) { b.add(M.hierro, rod([s * 1.16, 2.1, -0.7], [s * 1.16, 2.1, 0.66], 0.008, 3)); row(20, s * 1.16, s * 1.16, 2.09, -0.6, 0.58, 0.17, 0.32, PI / 2, false, 2); }
+      for (const s of [-1, 1]) { b.add(M.hierro, rod([s * 1.16, 2.1, -0.7], [s * 1.16, 2.1, 0.66], 0.008, 3)); row(20, s * 1.16, s * 1.16, 2.09, -0.6, 0.58, 0.17, 0.32, PI / 2, half(), 2); }
       row(32, -1.1, 1.1, 2.2, 0.64, 0.64, 0.14, 0.27); b.add(M.hierro, rod([-1.17, 2.21, 0.64], [1.17, 2.21, 0.64], 0.008, 3));
-      for (const x of [-0.72, 0.05, 0.75]) { crateTray(b, x, TOP, 0.2, 0.58, 0.44); b.add(GE(), tint(box(0.55, 0.002, 0.42, { skip: 'yxXzZ' }), 'cream'), x, TOP + 0.037, 0.2); for (let i = 0; i < 22; i++) { const k = R.i(8); key(k, k + i, R.r(0.17, 0.25), i < 14 ? 2 : 1, x + R.r(-0.2, 0.2), TOP + 0.044 + i * 0.002, 0.2 + R.r(-0.1, 0.14), -PI / 2 + R.r(-0.05, 0.05), R() * TAU, 0); } }
+      for (const x of [-0.72, 0.05, 0.75]) { crateTray(b, x, TOP, 0.2, 0.58, 0.44); b.add(GE(), tint(box(0.55, 0.002, 0.42, { skip: 'yxXzZ' }), 'cream'), x, TOP + 0.037, 0.2); for (let i = 0; i < 22; i++) { const k = R.i(8); const l = R.r(0.17, 0.25), at = [x + R.r(-0.2, 0.2), TOP + 0.044 + i * 0.002, 0.2 + R.r(-0.1, 0.14), -PI / 2 + R.r(-0.05, 0.05), R() * TAU, 0]; if (half() && i < 8) b.add(KE(), keyCard(k, l), ...at); else key(k, k + i, l, i < 14 ? 2 : 1, ...at); } }
       for (const [x, y, r] of [[-0.45, 2.12, 0.15], [0.5, 2.12, 0.13]]) { b.add(M.hierro, rod([x, 2.42, 0.35], [x, y - 0.01, 0.35], 0.005, 3)); b.add(M.hierro, torus(r, 0.009, 14, 3), x, y - r, 0.35); for (let i = 0; i < 11; i++) { const a = -PI / 2 + (i - 5) * 0.23, p = [x + cos(a) * r, y - r + sin(a) * r + 0.01, 0.35 + (i % 2) * 0.012, 0, (i - 5) * 0.16, (i - 5) * 0.08]; if (i % 3 === 2 && !real) b.add(i % 2 ? M.bronce : M.hierro, keyGeo(i + 1, 0.22, { bow: 7 }), ...p); else key(i, i, i % 3 === 2 ? 0.22 : 0.24, 1, ...p); } }
       if (!OB.put(b, 'llave3', 0, 3.12, 0.62, 0, 0, 0, 0.62 / 0.25)) b.add(M.oro, keyGeo(3, 0.62, { bow: 16, sides: 5 }), 0, 3.12, 0.62); b.add(M.hierro, rod([0, 2.3, 0.62], [0, 2.56, 0.62], 0.02, 4));
     },
