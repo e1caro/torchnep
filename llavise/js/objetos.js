@@ -1,10 +1,10 @@
 // The things a player holds at half a metre: crates, lamps, candles, pots, tiles... Sculpted and painted by tools/materiales/enseres2.py (taller.py is the
 // kit), all in one sheet, M.enseres2; here they are loaded and put in place. Each has four meshes: u (high and ultra), f (medium), m (the same thing
-// farther than 16 m) and l (phones, which also have their own small sheet, assets/props/s).
+// far away, and what a phone draws at hand) and l (far away on a phone; phones also have their own small sheet, assets/props/s).
 import * as THREE from 'three';
 import { Q } from './core.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fine, plain, plainOf, Malla, dice } from './fino.js';
+import { fine, plain, level, plainOf, Malla, dice } from './fino.js';
 
 const { min } = Math;
 
@@ -19,11 +19,11 @@ export async function cargaObjetos(M, pic, name, size, small) {
     if (T) G.userData.tinta = Uint8Array.from({ length: n }, (_, i) => T.getX(i) > 0.5 ? 1 : 0); (M.objetos[o.name.slice(0, -2)] ??= { sheet: name })[o.name.at(-1)] = G; });
 }
 
-const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fmlu', low: 'lmfu' };
+const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fmlu' };
 /** What a builder of js/props.js uses: has(name); geo(name, o); put(b, name, x, y, z, rx, ry, rz, s, o). o: step 1 a thing small or hardly looked at (one level lighter), tint a colour for what may be painted, tone [r, g, b] over everything. */
 export function objetos(M) {
   const O = M.objetos ?? {}, has = n => !!O[n], WHITE = [1, 1, 1];
-  const geo = (n, { step = 0, tint, tone } = {}) => { const o = O[n], L = Q.level === 'low' || Q.detail < 2 && !plain() ? 'lmfu' : plain() ? 'mlfu' : STEPS[Q.level] ?? 'fmlu', k = [...L].filter(c => o[c]), g = o[k[min(step, k.length - 1)]] ?? o[k[0]], q = g.clone(), A = q.attributes.color.array, T = tint != null && g.userData.tinta, c = T && new THREE.Color(tint), t = tone ?? WHITE;
+  const geo = (n, { step = 0, tint, tone } = {}) => { const o = O[n], L = level() <= 2 ? plain() || level() < 2 ? 'lmfu' : 'mlfu' : plain() ? 'mlfu' : STEPS[Q.level] ?? 'fmlu', k = [...L].filter(c => o[c]), g = o[k[min(step, k.length - 1)]] ?? o[k[0]], q = g.clone(), A = q.attributes.color.array, T = tint != null && g.userData.tinta, c = T && new THREE.Color(tint), t = tone ?? WHITE;
     if (T || tone) for (let i = 0; i < A.length / 3; i++) { const p = T && T[i]; A[i * 3] = t[0] * (p ? c.r : 1); A[i * 3 + 1] = t[1] * (p ? c.g : 1); A[i * 3 + 2] = t[2] * (p ? c.b : 1); } return q; };
   const put = (b, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, o = {}) => { if (!O[n]) return false; b.add(o.mat ?? M[O[n].sheet], geo(n, o), x, y, z, rx, ry, rz, s); return true; };
   return { has, geo, put };

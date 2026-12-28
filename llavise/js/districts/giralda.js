@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { stall, clutter, vault, alacena } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
 import { rng } from '../core.js';
+import { both } from '../fino.js';
 import { lienzo, escribe } from '../rotulo.js';
 
 export const TOP = 45, RISE = 2, LEN = 9, WID = 3, FLIGHTS = 35;
@@ -127,7 +128,7 @@ function room(w, j, side, { d = 3.6, l = 5.2, mat = 'cal' } = {}) {
 /** Take a bite out of a finished part: triangles and colliders whose middle is inside the box go. */
 function bite(part, lo, hi) {
   const inb = (x, y, z) => x > lo[0] && x < hi[0] && y > lo[1] && y < hi[1] && z > lo[2] && z < hi[2]; part.userData.colliders = part.userData.colliders.filter(c => !inb(...c.pos));
-  for (const o of part.children) { if (!o.isMesh || !o.geometry.index) continue; const P = o.geometry.attributes.position, I = o.geometry.index.array, k = []; for (let i = 0; i < I.length; i += 3) { const m = f => (P[f](I[i]) + P[f](I[i + 1]) + P[f](I[i + 2])) / 3; if (!inb(m('getX'), m('getY'), m('getZ'))) k.push(I[i], I[i + 1], I[i + 2]); } o.geometry.setIndex(k); }
+  both(part, part => { for (const o of part.children) { if (!o.isMesh || !o.geometry.index) continue; const P = o.geometry.attributes.position, I = o.geometry.index.array, k = []; for (let i = 0; i < I.length; i += 3) { const m = f => (P[f](I[i]) + P[f](I[i + 1]) + P[f](I[i + 2])) / 3; if (!inb(m('getX'), m('getY'), m('getZ'))) k.push(I[i], I[i + 1], I[i + 2]); } o.geometry.setIndex(k); } });
 }
 /** The iron gate across a ramp: two leaves of bars. */
 function reja(M) {

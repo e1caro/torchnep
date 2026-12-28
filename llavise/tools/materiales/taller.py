@@ -199,6 +199,20 @@ def malla(i, q, fino):
     S, T = np.asarray(S), np.asarray(T); X, Y = np.meshgrid(S, T); w, h = len(S), len(T); a = (np.arange(h - 1)[:, None] * w + np.arange(w - 1)).ravel(); return np.stack([X.ravel(), Y.ravel()], -1), np.concatenate([np.stack([a, a + 1, a + w + 1], -1), np.stack([a, a + w + 1, a + w], -1)])
 
 
+def filos(m, lim=38, junto=42):
+    """Light meshes have no bevels left, and a normal taken in the middle of one shades the whole face wrong. A corner whose normal is more than lim degrees off its face gets that of the faces about it which are nearly level with it."""
+    p, n, u, i = (np.array(m[k], float).reshape(-1, w) for k, w in (('p', 3), ('n', 3), ('u', 2), ('i', 3))); i = i.astype(int); t = np.array(m['t']); f = np.cross(p[i[:, 1]] - p[i[:, 0]], p[i[:, 2]] - p[i[:, 0]]); A = np.linalg.norm(f, axis=1); f /= np.maximum(A, 1e-15)[:, None]
+    _, pt = np.unique(np.round(p / 2e-5).astype(np.int64), axis=0, return_inverse=True); pt = pt.ravel(); near = {}
+    for k, tri in enumerate(i):
+        for c in tri: near.setdefault(int(pt[c]), []).append(k)
+    bad = (f[:, None] * n[i]).sum(-1) < math.cos(math.radians(lim)); new = {}; P, N_, U, T_, I = list(p), list(n), list(u), list(t), i.copy(); cj = math.cos(math.radians(junto))
+    for k, c in zip(*np.nonzero(bad & (A > 1e-12)[:, None])):
+        v = i[k, c]; g = np.array(near[int(pt[v])]); g = g[(f[g] * f[k]).sum(-1) > cj]; q = (f[g] * A[g, None]).sum(0); q /= max(np.linalg.norm(q), 1e-12); key = (int(v), *np.round(q, 2))
+        if key not in new: new[key] = len(P); P.append(p[v]); N_.append(q); U.append(u[v]); T_.append(t[v])
+        I[k, c] = new[key]
+    used, inv = np.unique(I, return_inverse=True); g = lambda a, d: np.round(np.array(a)[used], d).ravel().tolist(); return dict(p=g(P, 6), n=g(N_, 4), u=g(U, 6), t=np.array(T_)[used].tolist(), i=inv.ravel().tolist())
+
+
 # ───────── the sheet ─────────
 def reparte(cajas, N, pad):
     """Rectangles into a square of N pixels, from the top of the pile down (skyline). Back: x, y, turned; or None if they do not fit."""
@@ -277,6 +291,8 @@ def hornea(cosas, N, out, nombre, pad=6, spp=192, dist=0.22, hilos=10, sombra=Tr
                 a = w[0][t]; ok = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) > 1e-10; t = t[ok]; t = t[:, ::-1] if i.esp else t; p.append(w[0]); n.append(w[3]); u.append(uv); k.append(t + v0); d.append(np.full(len(ST), i.tin)); v0 += len(ST)
             p, n, u, k, d = (np.concatenate(z) for z in (p, n, u, k, d)); J[f'{c.nombre}_{q}'] = dict(p=np.round(p, 5).ravel().tolist(), n=np.round(n, 4).ravel().tolist(), u=np.round(u, 6).ravel().tolist(), t=d.astype(int).tolist(), i=k.ravel().tolist())
         print('COSA', c.nombre, ' '.join(f"{q} {len(J[f'{c.nombre}_{q}']['i']) // 3}" for q in niveles), f'{min(i.k for i in c.I) * g:.0f}..{max(i.k for i in c.I) * g:.0f} px/m', flush=True)
+    for k in J:
+        if k[-1] in 'ml': J[k] = filos(J[k])
     json.dump(J, open(f'{out}/{nombre}.json', 'w')); return col, nor, ras
 
 
