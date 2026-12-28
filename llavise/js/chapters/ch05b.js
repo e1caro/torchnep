@@ -2,6 +2,7 @@
 // of houses, a hatch, a thread thrown over it, and a turnstile that only turns one way. Nobody chases anybody here: lanterns look.
 import * as THREE from 'three';
 import { foco, sigue, ALTO } from '../muralla.js';
+import { escribe, lienzo, marco, gasta } from '../rotulo.js';
 import { BARB, CASA, TORNO } from '../districts/macarena.js';
 
 const FOLLOW = { dist: 1.5, speed: 4.4 }, PI = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _p = V(), _r = V();
@@ -84,9 +85,14 @@ async function cerradura(g, id, knot, o) {
 
 // ---------- the three stamps ----------
 function papel(g) {      // the form, on the table of the screen: three boxes, and what falls on them
-  const r = document.createElement('div'); r.className = 'aduana-papel'; r.style.cssText = 'position:absolute;right:max(18px,env(safe-area-inset-right));top:74px;width:min(196px,30vw);padding:10px 12px 12px;background:#ece5d2;color:#23304f;box-shadow:0 6px 22px #0009,inset 0 0 34px #b59b6055;transform:rotate(1.6deg);font:600 13px/1.15 "Ibarra Real Nova",Georgia,serif;pointer-events:none;z-index:4;transition:opacity .4s';
-  r.innerHTML = '<div style="text-align:center;font-weight:750;font-size:15px;letter-spacing:.04em">PASE DE ADARVE</div><div style="text-align:center;font-style:italic;font-size:11.5px;margin:1px 0 7px">Para subir. Bajar es otro papel.</div>' + CASILLAS.map(c => `<div data-c="${c}" style="position:relative;display:flex;align-items:center;gap:8px;margin-top:5px"><span style="flex:none;width:78px;height:36px;border:1.5px solid #23304f"></span><span style="font-size:11.5px">${c}</span><b style="position:absolute;left:-3px;top:2px;width:86px;text-align:center;font:800 14.5px/1.1 'Ibarra Real Nova',serif;color:#a51f1c;border:2.4px solid #a51f1c;border-radius:4px;padding:5px 0;opacity:0;mix-blend-mode:multiply">${c}</b></div>`).join('');
-  g.ui.root.append(r); const b = i => r.querySelectorAll('b')[i]; r.pon = i => { const e = b(i), t = `rotate(${[-9, 6, -4][i]}deg)`; e.style.transition = 'none'; e.style.transform = `${t} scale(2.1)`; e.style.opacity = 0; void e.offsetWidth; e.style.transition = 'transform .13s cubic-bezier(.6,0,1,.6),opacity .1s'; e.style.transform = t; e.style.opacity = 0.86; }; r.quita = i => { b(i).style.opacity = 0; }; g.world.papel = r; return r;
+  const r = document.createElement('div'); r.className = 'aduana-papel'; r.style.cssText = 'position:absolute;right:max(18px,env(safe-area-inset-right));top:74px;width:min(190px,28vw);box-shadow:0 6px 22px #0009;transform:rotate(1.6deg);pointer-events:none;z-index:4;transition:opacity .4s'; const AZ = '#23304f', RO = '#a51f1c';
+  const hoja = lienzo(380, 372, (x, W, H) => {
+    x.fillStyle = '#ece5d2'; x.fillRect(0, 0, W, H); const G = x.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, 290); G.addColorStop(0, 'rgba(181,155,96,0)'); G.addColorStop(1, 'rgba(160,130,74,.42)'); x.fillStyle = G; x.fillRect(0, 0, W, H);
+    escribe(x, 'PASE DE ADARVE', W / 2, 46, 24, { mano: 'romana', col: AZ, max: W - 40 }); escribe(x, 'Para subir. Bajar es otro papel.', W / 2, 78, 14, { mano: 'bastarda', col: AZ, max: W - 40 });
+    CASILLAS.forEach((c, i) => { const y = 98 + i * 88; marco(x, 22, y, 158, 72, 3, AZ, { semilla: i }); escribe(x, c, 200, y + 45, 19, { mano: 'palo', col: AZ, al: 'izq', max: 160 }); });
+  }); hoja.style.cssText = 'display:block;width:100%'; r.append(hoja);
+  const B = CASILLAS.map((c, i) => { const e = lienzo(190, 84, (x, W, H) => { marco(x, 7, 7, W - 14, H - 14, 6, RO, { esquina: 'curva', semilla: i }); escribe(x, c, W / 2, H / 2 + 14, 28, { mano: 'plantilla', col: RO, max: W - 34 }); gasta(x, 'sello', 0.85, 120); }); e.style.cssText = `position:absolute;left:1.6%;top:${(98 + i * 88 - 6) / 372 * 100}%;width:50%;opacity:0;mix-blend-mode:multiply`; r.append(e); return e; });
+  g.ui.root.append(r); r.pon = i => { const e = B[i], t = `rotate(${[-9, 6, -4][i]}deg)`; e.style.transition = 'none'; e.style.transform = `${t} scale(2.1)`; e.style.opacity = 0; void e.offsetWidth; e.style.transition = 'transform .13s cubic-bezier(.6,0,1,.6),opacity .1s'; e.style.transform = t; e.style.opacity = 0.9; }; r.quita = i => { B[i].style.opacity = 0; }; g.world.papel = r; return r;
 }
 const sinPapel = g => { document.querySelectorAll('.aduana-papel').forEach(e => e.remove()); g.world.papel = null; };
 /** One man at three desks. He reads at one with his back to the others; the bird tells when he is about to get up. */

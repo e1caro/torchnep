@@ -2,6 +2,7 @@
 // of the Office. Everything carved for it is in assets/macarena (made by tools/macarena, see each script); the district js/districts/macarena.js
 // puts it in its place. Nothing here knows about the story.
 import * as THREE from 'three';
+import { escribe, lienzo as lienzoP, marco as orlaP } from './rotulo.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, rng, clamp } from './core.js';
 
@@ -191,10 +192,13 @@ let disco = null; const brillo2 = () => disco ??= (() => { const c = document.cr
 /** The pool lights of the engine copy a lamp's place only when it changes hands; a lamp that moves has to take its light along. */
 export function sigue(w, lamps) { for (const l of lamps) { const i = w.lamps.indexOf(l); if (i >= 0) for (const p of w.gfx.pool) if (p.userData.lamp === i) p.position.copy(l.pos); } }
 
-/** Painted letters on enamel: lines [{ t, s (size in cm), c, f }]. A part of w x h metres, facing +z. */
+/** Letters painted by hand on enamel: lines [{ t, s (size in cm), y (middle, cm), c, mano }]. A part of w x h metres, facing +z. */
 export function letrero(w_, h_, lines, { fondo = '#eef1ee', orla = '#23407c', px = 220 } = {}) {
-  const c = document.createElement('canvas'); c.width = Math.round(w_ * px); c.height = Math.round(h_ * px); const x = c.getContext('2d'), cm = px / 100; x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height); const gr = x.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(120,140,160,.16)'); x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = orla; x.lineWidth = 2.2 * cm; x.strokeRect(2.4 * cm, 2.4 * cm, c.width - 4.8 * cm, c.height - 4.8 * cm); x.lineWidth = 0.5 * cm; x.strokeRect(5 * cm, 5 * cm, c.width - 10 * cm, c.height - 10 * cm); x.textAlign = 'center'; x.textBaseline = 'middle';
-  for (const l of lines) { let s = l.s; const F = () => `${l.f ?? 'bold'} ${s * cm}px "Ibarra Real Nova", Georgia, serif`; x.font = F(); while (x.measureText(l.t).width > c.width - 15 * cm && s > 2) { s -= 0.4; x.font = F(); } x.fillStyle = l.c ?? orla; x.fillText(l.t, c.width / 2, l.y * cm); }
+  const cm = px / 100, c = lienzoP(Math.round(w_ * px), Math.round(h_ * px), (x, W, H) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, W, H); const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(120,140,160,.16)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    orlaP(x, 2.6 * cm, 2.6 * cm, W - 5.2 * cm, H - 5.2 * cm, 1.8 * cm, orla, { esquina: 'curva' }); if (h_ > 0.4) orlaP(x, 5 * cm, 5 * cm, W - 10 * cm, H - 10 * cm, 0.5 * cm, orla, { esquina: 'curva', semilla: 2 });
+    for (const l of lines) { const hc = l.s * 0.7 * cm; escribe(x, l.t, l.al === 'izq' ? 9 * cm : W / 2, l.y * cm + hc / 2, hc, { mano: l.mano ?? 'palo', col: l.c ?? orla, al: l.al, max: W - (h_ > 0.4 ? 16 : 9) * cm, gasto: 'chapa', k: 0.35 }); }
+  });
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map, roughness: 0.22, envMapIntensity: 1.2 }); m.userData.own = true; const g = new THREE.Group(), p = new THREE.Mesh(new THREE.BoxGeometry(w_, h_, 0.03), [m, m, m, m, m, m]); g.add(new THREE.Mesh(new THREE.PlaneGeometry(w_, h_).translate(0, 0, 0.016), m)); p.geometry.dispose(); g.userData = { colliders: [], lights: [], anchors: {} }; return g;
 }
 
