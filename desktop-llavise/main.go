@@ -130,6 +130,7 @@ type windowState struct {
 	Height     int  `json:"height"`
 	Maximised  bool `json:"maximised"`
 	Fullscreen bool `json:"fullscreen"`
+	Chosen     bool `json:"chosen"` // written since the game opens in full screen: before that nobody had chosen a window
 }
 
 const (
@@ -137,12 +138,13 @@ const (
 	minWidth, minHeight         = 640, 400
 )
 
-// readWindow answers how the window was left. The first time there is nothing to read: the window then fills the screen.
+// readWindow answers how the window was left. The first time, and after a version that opened in a window, the game takes
+// the whole screen; from then on it opens the way it was closed (F11 changes it).
 func readWindow(file string) windowState {
 	st := windowState{Width: defaultWidth, Height: defaultHeight}
 	text, err := os.ReadFile(file)
 	if err != nil {
-		st.Maximised = true
+		st.Fullscreen = true
 		return st
 	}
 	var kept windowState
@@ -152,13 +154,13 @@ func readWindow(file string) windowState {
 	if kept.Width >= minWidth && kept.Width <= 10000 && kept.Height >= minHeight && kept.Height <= 10000 {
 		st.Width, st.Height = kept.Width, kept.Height
 	}
-	st.Maximised, st.Fullscreen = kept.Maximised, kept.Fullscreen
+	st.Maximised, st.Fullscreen = kept.Maximised, kept.Fullscreen || !kept.Chosen
 	return st
 }
 
 // keepWindow writes how the window is being left. A maximised or full-screen window keeps the size it had before.
 func keepWindow(ctx context.Context, file string, was windowState) {
-	st := windowState{Width: was.Width, Height: was.Height, Fullscreen: runtime.WindowIsFullscreen(ctx)}
+	st := windowState{Width: was.Width, Height: was.Height, Fullscreen: runtime.WindowIsFullscreen(ctx), Chosen: true}
 	st.Maximised = !st.Fullscreen && runtime.WindowIsMaximised(ctx)
 	if !st.Fullscreen && !st.Maximised && !runtime.WindowIsMinimised(ctx) {
 		if w, h := runtime.WindowGetSize(ctx); w >= minWidth && h >= minHeight {
