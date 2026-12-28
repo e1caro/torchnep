@@ -16,6 +16,17 @@ S = 2048
 A3 = lambda *v: np.array(v, F32)
 
 
+def ears(M, use):
+    """Which points of the middle head belong to an ear, 0 to 1: what stands out of the side of the head as it would run without one, and the hollow in the middle."""
+    from scipy.interpolate import RBFInterpolator
+    from scipy.spatial import Delaunay
+    o = np.zeros(len(M)); u = np.zeros(len(M), bool); u[use] = 1
+    for sg in (1, -1):
+        P = M * [sg, 1, 1]; x, y, z = P.T; wide = u & (z > -150) & (z < 5) & (y > -100) & (y < 75) & (x > 40); box = wide & (z > -125) & (z < -22) & (y > -72) & (y < 42); q = np.flatnonzero(wide & ~box); q = q[np.unique(P[q].round(2), axis=0, return_index=True)[1]]
+        i = np.flatnonzero(box); d = x[i] - RBFInterpolator(P[q][:, 1:], x[q], smoothing=5, neighbors=80)(P[i][:, 1:]); c = np.c_[np.arctan2(x[i], z[i] + 62) * 70, y[i]]; hull = Delaunay(c[d > 2.2]); o[i] = np.maximum(step(1., 2.4, d), (hull.find_simplex(c) >= 0) & (c[:, 0] < 119))
+    return o
+
+
 class Cuadro:
     """The canvas: where each pixel is on the middle face, and brushes."""
     def __init__(s, S=2048):
@@ -23,6 +34,7 @@ class Cuadro:
         m = np.unique(z['fina_face']); ey = [M[a:b].mean(0) for a, b in ((21451, 22221), (23021, 23791))]; r = np.min([np.linalg.norm(s.M[m] - e, axis=1) for e in ey], 0); lips = np.linalg.norm((s.M[m] - [0, -70, 20]) * [.6, 1, .9], axis=1)
         k = (s.N[m][:, 2] > .02) & ~((r < 16.2)) & (s.M[m][:, 1] > -150); front = m[k]; keep = visible(s.M, z['fina_face'], front); s.front = LinearNDInterpolator(s.M[front[keep]][:, :2], s.uv[front[keep]] * S - .5)
         k = (s.M[m][:, 1] > -200) & (np.abs(s.M[m][:, 0]) > 20) | (s.M[m][:, 1] < -112); q = m[k]; q = q[visible(s.M, z['fina_face'], q, True)]; s.side = LinearNDInterpolator(cyl(s.M[q]), s.uv[q] * S - .5)
+        s.oreja = L.of(ears(s.M, np.unique(T))); s.oreja = np.clip(nd.gaussian_filter(np.where(s.skin, s.oreja, 0), 3) * 1.3, 0, 1)
         s.px = np.linalg.norm(L.slope(s.M, s.N)[0], axis=2) / S                                # mm to a pixel
         lm = lambda *k: spline(M[I.lm[list(k)]][:, :2], 14); up, lo = lm(48, 49, 50, 51, 52, 53, 54), lm(54, 55, 56, 57, 58, 59, 48); s.lipline = np.concatenate([up, lo]); s.lips = s.poly(s.lipline, .55) * (np.abs(s.X[..., 1] + 70) < 20) * (s.X[..., 2] > 8)
         iu, il = I.lm[[61, 62, 63]], I.lm[[65, 66, 67]]; s.eyes = np.array([[31.16, 0, 0], [-31.16, 0, 0]]); d = np.min([np.linalg.norm(s.X - e, axis=2) for e in s.eyes], 0); s.ball = d
@@ -174,16 +186,34 @@ def brows(C, e, seed):
 
 def beard(C, col, H, b, seed, lay, tint, lipz):
     """b: color, k how thick, largo mm of the stubble, n hairs."""
-    g = np.random.default_rng(seed); x, y, z = np.moveaxis(C.X, 2, 0); ax = np.abs(x); up = np.interp(ax, [0, 14, 24, 34, 48, 60, 70, 80], [-50.5, -49, -55, -64, -58, -42, -14, 0]); D = step(0, -7, y - up) * step(-146, -122, y - .10 * ax) * step(-44, -34, z + .0) * (1 - np.clip(lipz * 1.5, 0, 1)) * (1 - .55 * np.exp(-((ax - 9) / 7) ** 2 - ((y + 83) / 4) ** 2)); D = blur(D.astype(F32), 6) * C.face; C.barba = D
+    g = np.random.default_rng(seed); x, y, z = np.moveaxis(C.X, 2, 0); ax = np.abs(x); up = np.interp(ax, [0, 14, 24, 34, 48, 60, 70, 80], [-50.5, -49, -55, -64, -58, -42, -14, 0]); D = step(0, -7, y - up) * step(-146, -122, y - .10 * ax) * step(-7, 7, z - np.interp(y, [-95, -60, -36, -20], [-56, -58, -45, -38])) * (1 - C.oreja) * (1 - np.clip(lipz * 1.5, 0, 1)) * (1 - .55 * np.exp(-((ax - 9) / 7) ** 2 - ((y + 83) / 4) ** 2)); D = blur(D.astype(F32), 6) * C.face; C.barba = D
     lay(D * b['k'] * .42, b['fondo']); n = b['n']; p = (D * C.px ** 2).ravel(); p /= p.sum(); at = g.choice(p.size, n, p=p); yy, xx = np.divmod(at, C.S); P = np.c_[xx, yy].astype(float); q = C.X[yy, xx]; l = b['largo'] * g.uniform(.4, 1.3, n) / np.maximum(C.px[yy, xx], .08); a = np.pi / 2 + .5 * np.tanh(q[:, 0] / 20) * (q[:, 1] < -75) * -1 + g.normal(0, .35, n); tip = P + np.c_[np.cos(a), np.sin(a)] * l[:, None]
     old = C.front; C.front = lambda v: v; s = C.hairs(P, tip, 0., b.get('grueso', .8), g.uniform(.35, .95, n) * b.get('fuerza', .75), layers=6, seed=seed); C.front = old; w = g.uniform(size=1); lay(s, b['color']); H += .06 * s; can = C.spots(int(n * .12), .16, D, seed + 1); lay(can * .5, b.get('canas', (.5, .48, .45)))
 
 
+def border(C, p):
+    """Where hair grows: a closed line on the side of the head laid flat (mm round the axis of the neck from the middle of the face, height): brow, temple, sideburn, over the ear and behind it, nape. -> that length for each pixel; how far inside (mm)."""
+    x, y, z = np.moveaxis(C.X, 2, 0); s = np.arctan2(np.abs(x), z + 62) * 70; t, w = p.get('patilla', (-20, 8)); k = p.get('nuca', -94); M = C.M[C.M[:, 1] > 0]; M = M[M[:, 2] > -62]; F = []
+    for a, b in zip(*p['linea']):
+        if b > 8: q = M[np.argmin((np.abs(M[:, 0]) - a) ** 2 + (M[:, 1] - b) ** 2)]; F.append((np.arctan2(abs(q[0]), q[2] + 62) * 70, b))
+    P = np.array(F + [(83, 2), (96 - w, -8), (97 - w * .9, t + 5), (97.5 - w * .4, t - 1), (99, t + 2), (101, -6), (110, 1), (124, 2), (134, -2), (140, -11), (145, -24), (149, -38), (154, -53), (163, -67), (175, k + 13), (192, k + 4), (225, k), (300, k), (300, 190), (-10, 190), (-10, F[0][1])])
+    g = np.meshgrid(np.arange(-10, 301, .5), np.arange(-160, 191, .5)); im = Image.new('L', (g[0].shape[1], g[0].shape[0])); ImageDraw.Draw(im).polygon([((a + 10) * 2, (b + 160) * 2) for a, b in P], fill=1); a = np.asarray(im) > 0; D = (nd.distance_transform_edt(a) - nd.distance_transform_edt(~a)) / 2; return s, nd.map_coordinates(nd.gaussian_filter(D, 2).astype(F32), [(y + 160) * 2, (s + 10) * 2], order=1, mode='nearest')
+
+
+def edge(C, s, d, m, y, seed, p):
+    """Single hairs along that line, fewer and fewer outwards, each with its own length, lying the way hair grows there."""
+    g = np.random.default_rng(seed); D = (step(-3, 6, d) ** 1.6 * step(17, 9, d) * m * C.skin * (1 - C.oreja) * C.px ** 2).ravel(); n = int(p.get('pelos', 9000)); at = g.choice(D.size, n, p=D / D.sum()); yy, xx = np.divmod(at, C.S); S, Y = s[yy, xx], y[yy, xx]
+    J = [np.gradient(q)[k][yy, xx] for q in (s, y) for k in (1, 0)]; det = J[0] * J[3] - J[1] * J[2]; ok = np.abs(det) > 1e-4; det = np.where(ok, det, 1)      # from mm on the head to pixels
+    side, low = step(38, 62, S), step(10, -6, Y); back = step(104, 124, S); a = np.radians(90 - 75 * side * (1 - low) - 165 * side * low * (1 - back) - 178 * low * back) + g.normal(0, .22, n); l = g.gamma(3., 1.5, n).clip(1.2, 11) * (1 - .45 * side * low * (1 - back)); ds, dy = np.cos(a) * l, np.sin(a) * l
+    u, v = (ds * J[3] - dy * J[1]) / det, (dy * J[0] - ds * J[2]) / det; P = np.c_[xx, yy].astype(float); T = P + np.c_[u, v]; ok &= np.hypot(u, v) < 90; old = C.front; C.front = lambda q: q; o = C.hairs(P[ok], T[ok], g.normal(0, .12, ok.sum()), .8, g.uniform(.25, .8, ok.sum()), layers=7, seed=seed); C.front = old; return o
+
+
 def scalp(C, col, p, seed, rough):
     """Hair painted on the head where there is none in locks, or under it. p: color, linea (height of the hairline in front), k."""
-    L = C.L; x, y, z = np.moveaxis(C.X, 2, 0); ax = np.abs(x); n = C.noise(4, seed) * 3; line = np.interp(ax, p['linea'][0], p['linea'][1]); w0 = p.get('ralo', 5); up = step(-w0, w0, y + n * .5 - line); zf = np.interp(y, [-110, -75, -55, -38, -26], [-110, -97, -87, -60, -20]); hind = step(0, -14, z + n * .5 - zf) * step(p.get('nuca', -112) - 6, p.get('nuca', -112) + 10, y) * (1 - np.clip(C.ear * 1.6, 0, 1) if hasattr(C, 'ear') else 1); m = np.clip(np.maximum(up, hind), 0, 1) * C.skin
+    L = C.L; x, y, z = np.moveaxis(C.X, 2, 0); ax = np.abs(x); n = C.noise(4, seed) * 3; s, d = border(C, p); d = d + n * .45 + C.noise(1.3, seed + 5) * .8; m = np.ones_like(d)
     if p.get('calva'): m *= 1 - p['calva'] * step(78, 50, ax + .8 * n) * step(38, 52, y) * step(-125, -100, z)
-    g = np.random.default_rng(seed + 1); w = g.standard_normal((C.S, C.S)).astype(F32); far = step(.28, .55, C.px); N1 = lambda q: (lambda a: a / a.std())(nd.gaussian_filter(w, q)); f, f2, lk = N1((9, .8)) * (1 - far) + N1((2.6, .5)) * far, N1((.8, 11)) * (1 - far) + N1((.5, 3)) * far, N1((14, 3)) * (1 - far); sd = np.clip(step(55, 66, ax) * step(-10, 20, y) * (L.zone == 0), 0, 1) * p.get('atras', 0); f = f * (1 - sd) + f2 * sd + .2 * lk; c = np.array(p['color'], F32) * (1 + .35 * f)[..., None]; gr = nd.gaussian_filter(np.random.default_rng(seed + 2).standard_normal((C.S, C.S)).astype(F32), (6, .8)); gr = np.where(sd > .5, np.roll(f2, 777, 0), gr / gr.std()); c += (A3(.20, .19, .175) - c) * (step(.75, 1.6, gr) * p.get('canas', 0))[..., None]; cu = .5 + .5 * np.tanh(.9 * f); k = (step(1 - 1.45 * m - .2, 1 - 1.45 * m + .25, cu * .98 + .01) * step(0, .12, m) * p.get('k', .85))[..., None]; col += (np.clip(c, .004, .9) - col) * k; rough += (.72 - rough) * k[..., 0]; return m * f * p.get('bulto', .05)
+    g = np.random.default_rng(seed + 1); w = g.standard_normal((C.S, C.S)).astype(F32); far = step(.28, .55, C.px); N1 = lambda q: (lambda a: a / a.std())(nd.gaussian_filter(w, q)); f, f2, lk = N1((9, .8)) * (1 - far) + N1((2.6, .5)) * far, N1((.8, 11)) * (1 - far) + N1((.5, 3)) * far, N1((14, 3)) * (1 - far); sd = np.clip(step(55, 66, ax) * step(-10, 20, y) * (L.zone == 0), 0, 1) * p.get('atras', 0); f = f * (1 - sd) + f2 * sd + .2 * lk; c = np.array(p['color'], F32) * (1 + .35 * f)[..., None]; gr = nd.gaussian_filter(np.random.default_rng(seed + 2).standard_normal((C.S, C.S)).astype(F32), (6, .8)); gr = np.where(sd > .5, np.roll(f2, 777, 0), gr / gr.std()); c += (A3(.20, .19, .175) - c) * (step(.75, 1.6, gr) * p.get('canas', 0))[..., None]; cu = .5 + .5 * np.tanh(.9 * f); k = (step(1 - 1.45 * m - .2, 1 - 1.45 * m + .25, cu * .98 + .01) * step(0, .12, m)); cover = step(-1, p.get('ralo', 9) + (6 - p.get('ralo', 9)) * step(62, 80, s) * step(120, 104, s) * step(16, 4, y), d) ** 1.4 * (1 - .18 * (1 - np.tanh(f)) * step(14, 5, d)) * C.skin * (1 - C.oreja); k = (k * cover * p.get('k', .85))[..., None]; col += (np.clip(c, .004, .9) - col) * k; rough += (.72 - rough) * k[..., 0]
+    st = edge(C, s, d, m, y, seed + 9, p) * C.skin * (1 - C.oreja); col += (np.array(p['color'], F32) * 1.15 - col) * st[..., None]; rough += (.72 - rough) * st; return m * f * k[..., 0] * p.get('bulto', .05) + .03 * st
 
 
 def inside(C, col, rough, s, seed):
