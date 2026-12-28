@@ -28,7 +28,7 @@ def mandil(C):
 
 def panuelo(C):
     from remata import une
-    return une('tejedora_manton', [manton(C)])
+    return une('tejedora_panuelo', [manton(C)])
 
 
 if __name__ == '__main__': import sys; siglo17.dibujo(globals(), *sys.argv[1:])

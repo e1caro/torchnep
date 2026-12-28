@@ -8,6 +8,7 @@ import numpy as np
 
 def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: which of them swings and gives its class, weights and looseness to the file; the rest go with the body
     from patron import Prenda, donde
+    assert nombre not in [g.n for g in Gs], f'{nombre}: the joined file would overwrite the drape of that name'
     sale = sale or (sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']); G = Prenda(nombre); de = {}; telas = []; q = {k: [] for k in ('X', 'T', 'TV', 'V', 'W', 'pz')}; noms = []; nx = nv = 0; bot = []; par = []; fle = []; base = []
     def tl_(z): return telas.index(z) if z in telas else telas.append(z) or len(telas) - 1   # each cloth once in the list
     tl_(Gs[primero].meta['telas'][0])
@@ -32,6 +33,7 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: wh
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); np.array([noms.index(k) for k in p], np.uint8).tofile(f'{sale}/{nombre}/{zona.i}_pieza.bin'); open(f'{sale}/{nombre}/piezas.txt', 'w').write(' '.join(noms)); zona.i += 1; return o
     zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
+    if any('dens' in g.meta for g in Gs): G.meta['dens'] = lambda k: de[k][0].meta['dens'](de[k][1]) if 'dens' in de[k][0].meta else (lambda P: np.ones(len(P)))   # finer where a garment asks for it
     if manda is None and len(Gs) == 1: manda = 0
     if manda is not None:
         g0 = Gs[manda]; G.meta.update({k: g0.meta[k] for k in ('niveles', 'clase', 'orden', 'choques') if k in g0.meta}); de_g0 = lambda p: np.array([de[k][0] is g0 for k in p]) if len(p) else np.zeros(0, bool)

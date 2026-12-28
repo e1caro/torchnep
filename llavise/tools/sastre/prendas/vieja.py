@@ -16,12 +16,12 @@ def vieja(C):
 
 def lana(C):
     from remata import une
-    return une('vieja_manton', [manton(C)])
+    return une('vieja_lana', [manton(C)])
 
 
 def encima(C):
     from remata import une
-    return une('vieja_panuelo', [panuelo(C)])
+    return une('vieja_encima', [panuelo(C)])
 
 
 if __name__ == '__main__': import sys; siglo17.dibujo(globals(), *sys.argv[1:])

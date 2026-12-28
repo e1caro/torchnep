@@ -27,7 +27,7 @@ def camisa(C, E):
         n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); v = M['V'][M['TV']].mean(1)[:, 1]; y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(v), 2)); o[~m & (np.abs(y - 1.06) < .03), 0] = .86
         for k in set(n[m]): q = n == k; v0 = M['V'][M['TV'][q]][..., 1].min(); o[np.flatnonzero(q)[v[q] < v0 + .024], 0] = .60
         return o
-    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
+    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: (X[:, 1] < 1.215) & (not k.startswith('manga')), etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
 
 
 def corpino(C, E):
