@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
 import { tintPiece } from './mats.js';
+import { fine, Malla, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 
@@ -30,6 +31,7 @@ function geo(p, n, u, idx) {
 }
 // Box centred on the origin. UVs in metres, or 0..1 per face with unit = true. skip: faces to leave out, any of 'xXyYzZ' (capital = positive side)
 function box(w, h, d, { unit = false, skip = '' } = {}) {
+  if (!unit && fine()) { const m = min(w, h, d); if (m >= 0.009) return cuboid(w, h, d, min(0.005, m * 0.22), skip); }
   const p = [], n = [], u = [], ix = [], x = w / 2, y = h / 2, z = d / 2;
   const f = (k, N, a, b, c, e, uw, vh) => { if (skip.includes(k)) return; const o = p.length / 3; p.push(...a, ...b, ...c, ...e); for (let i = 0; i < 4; i++) n.push(...N); if (unit) uw = vh = 1; u.push(0, 0, uw, 0, uw, vh, 0, vh); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); };
   f('Z', [0, 0, 1], [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z], w, h); f('z', [0, 0, -1], [x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z], w, h);
@@ -39,6 +41,7 @@ function box(w, h, d, { unit = false, skip = '' } = {}) {
 }
 // Profile [[r, y], ...] walked bottom to top on the outside (and down again on the inside). Creases by themselves at sharp corners.
 function lathe(pts, seg = 12, { flat = false, phase = 0, rmod = null, sx = 1, sz = 1 } = {}) {
+  if (!flat && !rmod && seg > 3 && fine()) { const R = max(...pts.map(q => q[0])), g = new Malla(256), u5 = Q.detail >= 5; turn(g, 0, 0, 0, pts, { sides: sidesOf(R, R < 0.03 ? 1 : 2), sub: R < 0.03 ? 1 : pts.length > 7 && !u5 ? 2 : 3, r: min(0.004, R * 0.07), ph: phase, u: TAU * R }); const q = g.geometry(); if (sx !== 1 || sz !== 1) q.scale(sx, 1, sz); return q; }
   const m = pts.length - 1, N = [], L = [0], p = [], n = [], u = [], ix = [];
   for (let i = 0; i < m; i++) { const dr = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = hypot(dr, dy) || 1e-6; N.push([dy / l, -dr / l]); L.push(L[i] + l); }
   const R = max(...pts.map(q => q[0]));
@@ -56,10 +59,10 @@ function lathe(pts, seg = 12, { flat = false, phase = 0, rmod = null, sx = 1, sz
   }
   return geo(p, n, u, ix);
 }
-function smooth(pts, n, closed = false) { return new THREE.CatmullRomCurve3(pts.map(q => q.isVector3 ? q : V(...q)), closed, 'centripetal').getPoints(n); }
+function smooth(pts, n, closed = false) { return new THREE.CatmullRomCurve3(pts.map(q => q.isVector3 ? q : V(...q)), closed, 'centripetal').getPoints(fine() ? n * 2 : n); }
 // Tube along points; r a number or f(t). phase rotates the section
 function tube(pts, r, sides = 6, { closed = false, cap = false } = {}) {
-  pts = pts.map(q => q.isVector3 ? q : V(...q));
+  pts = pts.map(q => q.isVector3 ? q : V(...q)); if (fine()) { const R = typeof r === 'number' ? r : r(0.5); sides = max(sides, R < 0.004 ? 4 : R < 0.009 ? 5 : R < 0.018 ? 7 : R < 0.04 ? 9 : 12) + (Q.detail >= 5 ? 2 : 0); }
   if (closed && pts[0].distanceTo(pts[pts.length - 1]) > 1e-5) pts.push(pts[0].clone());
   const m = pts.length, T = pts.map((q, i) => closed && (i === 0 || i === m - 1) ? pts[1].clone().sub(pts[m - 2]).normalize() : pts[min(i + 1, m - 1)].clone().sub(pts[max(i - 1, 0)]).normalize());
   let nn = abs(T[0].y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0); const p = [], n = [], u = [], ix = [], R = i => typeof r === 'function' ? r(i / (m - 1)) : r;
@@ -74,10 +77,11 @@ function tube(pts, r, sides = 6, { closed = false, cap = false } = {}) {
   return geo(p, n, u, ix);
 }
 const rod = (a, b, r, sides = 4, cap = false) => tube([a, b], r, sides, { cap });
-const ringPts = (r, n, plane = 'xy') => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, c = cos(a) * r, s = sin(a) * r; return plane === 'xy' ? V(c, s, 0) : plane === 'xz' ? V(c, 0, s) : V(0, c, s); });
+const ringPts = (r, n, plane = 'xy') => Array.from({ length: n = fine() ? max(n, min(48, round(n * 1.8))) : n }, (_, i) => { const a = i / n * TAU, c = cos(a) * r, s = sin(a) * r; return plane === 'xy' ? V(c, s, 0) : plane === 'xz' ? V(c, 0, s) : V(0, c, s); });
 const torus = (r, t, n = 12, sides = 4, plane = 'xy') => tube(ringPts(r, n, plane), t, sides, { closed: true });
 // Sheet from f(u, v) -> [x, y, z]; UVs scaled to (us, vs)
 function sheet(nu, nv, f, us = 1, vs = 1) {
+  if (fine() && max(nu, nv) > 2) { const k = Q.detail >= 5 ? 4 : 3; if (nu > 1) nu *= k; if (nv > 1) nv *= k; }
   const p = [], u = [], ix = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...f(i / nu, j / nv)); u.push(i / nu * us, j / nv * vs); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; ix.push(a, a + 1, b + 1, a, b + 1, b); }
@@ -98,12 +102,14 @@ function loft(secs, sides = 10, { cap = true } = {}) {
 // Flat plate cut from a 2D outline [[x, y], ...] (holes: list of outlines), depth along Z, centred
 function plate(out, depth, holes = []) {
   const S = new THREE.Shape(out.map(q => new THREE.Vector2(...q))); holes.forEach(h => S.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(...q)))));
-  const g = depth ? new THREE.ExtrudeGeometry(S, { depth, bevelEnabled: false, curveSegments: 1 }) : new THREE.ShapeGeometry(S, 1);
-  if (depth) g.translate(0, 0, -depth / 2);
+  const bev = depth > 0.01 && fine() ? min(0.004, depth * 0.2) : 0;
+  const g = depth ? new THREE.ExtrudeGeometry(S, bev ? { depth: depth - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 1, curveSegments: 1 } : { depth, bevelEnabled: false, curveSegments: 1 }) : new THREE.ShapeGeometry(S, 1);
+  if (depth) g.translate(0, 0, bev - depth / 2);
   if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
   g.clearGroups(); return g;
 }
-function ball(r, detail = 0) { // icosphere with smooth normals
+function ball(r, detail = 0, exact = false) { // icosphere with smooth normals
+  if (fine() && detail < 2 && !exact) detail++;
   const s = new THREE.IcosahedronGeometry(1, detail), P = s.attributes.position, p = [], n = [], u = [], ix = [], seen = new Map();
   for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], k = v.map(q => q.toFixed(3)).join(); if (!seen.has(k)) { seen.set(k, p.length / 3); p.push(v[0] * r, v[1] * r, v[2] * r); n.push(...v); u.push(Math.atan2(v[0], v[2]) * r, v[1] * r); } ix.push(seen.get(k)); }
   return geo(p, n, u, ix);
@@ -312,24 +318,35 @@ export function makeProps(M) {
     const q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), roll));
     const g = leafCell(sheet(1, 1, (u, v) => V((u - 0.5) * w, (v - 0.5) * h, 0).applyQuaternion(q).add(p).toArray()), cell), N = g.attributes.normal; for (let i = 0; i < 4; i++) N.setXYZ(i, n.x, n.y, n.z); b.add(HO(), g);
   };
+  const orb = (r, k) => { const g = new Malla(160); turn(g, 0, 0, 0, Array.from({ length: 8 }, (_, i) => { const a = (i / 7 - 0.5) * PI; return [i % 7 ? cos(a) * r * (i === 6 ? 0.94 : 1) : 0, sin(a) * r * 0.96]; }), { sides: k, sub: 1, r: 0, u: TAU * r }); return g.geometry(); };   // an orange, a little flat
   const flame = (b, x, y, z, s = 1) => b.add(M.llama, lathe([[0, 0], [0.011, 0.012], [0.009, 0.026], [0, 0.056]], 5), x, y, z, 0, 0, 0, s);
-  const fruit = (b, x, y, z, r = 0.08, fine = false) => b.add(M.naranja, fine === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, fine || (r > 0.07 && Q.level !== 'low') ? 2 : 1), x, y, z, fine ? sin(x * 9) * 0.3 : x * 9, y * 7, fine ? sin(z * 9) * 0.3 : z * 5);
+  const fruit = (b, x, y, z, r = 0.08, top = false) => b.add(M.naranja, fine() && r < 0.07 ? orb(r * 1.04, top ? 16 : 10) : top === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, top || (r > 0.07 && Q.level !== 'low') ? 2 : 1), x, y, z, top ? sin(x * 9) * 0.3 : x * 9, y * 7, top ? sin(z * 9) * 0.3 : z * 5);
 
   // ---------------- green things
+  // On high and ultra a plant is one mesh of bent sprigs with single leaves and flowers standing out of it (single ones only with the sculpted sheet).
+  const lush = Q.detail >= 5 ? 1.55 : 1, unit = d => { const l = hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
+  const DIR = (R, d, k) => unit([d[0] + R.r(-k, k), d[1] + R.r(-k, k), d[2] + R.r(-k, k)]);
   P.naranjo = ({ h = 4.5, seed = 1, fruit: nf = 14, alcorque = true, pick = 0 } = {}) => {
     const b = new Build(), R = rng(seed), k = h / 4.5, rx = 1.42 * k * R.r(0.94, 1.06), ry = 1.2 * k, cy = h - ry * 1.02, lean = V(R.r(-0.1, 0.1), 0, R.r(-0.1, 0.1)), C = V(lean.x, cy, lean.z), fork = cy - ry * 0.86;
-    b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 10));
-    const a0 = R() * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3 + R.r(-0.3, 0.3); b.add(M.tronco, tube([[lean.x * 0.8, fork - 0.07, lean.z * 0.8], [lean.x + sin(a) * 0.28 * k, fork + 0.32 * k, lean.z + cos(a) * 0.28 * k], [lean.x + sin(a) * 0.75 * k, fork + 0.85 * k, lean.z + cos(a) * 0.75 * k]], t => k * (0.07 - t * 0.035), 6)); }
+    if (!fine()) b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 10));
+    const wood = fine() ? new Malla(2048) : null; if (wood) trunk(wood, flow([[0, -0.03, 0], [lean.x * -0.2, fork * 0.2, lean.z * -0.15], [lean.x * -0.4, fork * 0.5, lean.z * -0.3], [lean.x * 0.3, fork * 0.8, lean.z * 0.3], [lean.x * 0.8, fork + 0.05, lean.z * 0.8]], 4), t => 0.105 * k * (0.94 + 0.75 * max(0, 1 - t * 5) ** 1.6 + (t > 0.78 ? (t - 0.78) * 0.9 : 0)), Q.detail >= 5 ? 26 : 18, seed);
+    const a0 = R() * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3 + R.r(-0.3, 0.3); if (wood) { const s = sin(a), c = cos(a), X = lean.x, Z = lean.z; trunk(wood, flow([[X * 0.8, fork - 0.1, Z * 0.8], [X * 0.9 + s * 0.12 * k, fork + 0.13 * k, Z * 0.9 + c * 0.12 * k], [X + s * 0.32 * k, fork + 0.4 * k, Z + c * 0.32 * k], [X + s * 0.8 * k, fork + 0.95 * k, Z + c * 0.8 * k]], 3), t => k * (0.082 - t * 0.055), 10, seed + i); for (const q of [-0.8, 0.7]) trunk(wood, flow([[X + s * 0.32 * k, fork + 0.4 * k, Z + c * 0.32 * k], [X + sin(a + q * 0.5) * 0.55 * k, fork + 0.6 * k, Z + cos(a + q * 0.5) * 0.55 * k], [X + sin(a + q) * 0.95 * k, fork + 0.72 * k, Z + cos(a + q) * 0.95 * k]], 2), t => k * (0.036 - t * 0.022), 7, seed + q); continue; } b.add(M.tronco, tube([[lean.x * 0.8, fork - 0.07, lean.z * 0.8], [lean.x + sin(a) * 0.28 * k, fork + 0.32 * k, lean.z + cos(a) * 0.28 * k], [lean.x + sin(a) * 0.75 * k, fork + 0.85 * k, lean.z + cos(a) * 0.75 * k]], t => k * (0.07 - t * 0.035), 6)); }
+    if (wood) b.add(M.tronco, wood.geometry());
     const f1 = R() * 9, f2 = R() * 9, wob = d => 1 + 0.075 * sin(d.x * 3.1 + f1) * cos(d.z * 2.7 + f2) + 0.06 * sin(d.y * 4.3 + d.x * 2 + f2);
     const place = (d, s) => { const w = wob(d) * s, y = d.y < 0 ? d.y * 0.8 : d.y; return V(d.x * rx * w, y * ry * w, d.z * rx * w).add(C); };
-    const core = ball(1, 1); { const Q = core.attributes.position, d = V(0, 0, 0); for (let i = 0; i < Q.count; i++) { d.fromBufferAttribute(Q, i).normalize(); const p = place(d, 0.76); Q.setXYZ(i, p.x, p.y, p.z); } const g = core.toNonIndexed(), U = g.attributes.uv; for (let i = 0; i < U.count; i += 3) { const a = R() * TAU; for (let j = 0; j < 3; j++) U.setXY(i + j, 0.5 + 0.42 * cos(a + j * TAU / 3), 0.5 + 0.42 * sin(a + j * TAU / 3)); } g.setIndex([...Array(U.count).keys()]); b.add(HO(), leafCell(g, LEAF.dense)); }
-    const n = 174, g = PI * (3 - sqrt(5));
+    const core = ball(1, 1, true); { const Q = core.attributes.position, d = V(0, 0, 0); for (let i = 0; i < Q.count; i++) { d.fromBufferAttribute(Q, i).normalize(); const p = place(d, 0.76); Q.setXYZ(i, p.x, p.y, p.z); } const g = core.toNonIndexed(), U = g.attributes.uv; for (let i = 0; i < U.count; i += 3) { const a = R() * TAU; for (let j = 0; j < 3; j++) U.setXY(i + j, 0.5 + 0.42 * cos(a + j * TAU / 3), 0.5 + 0.42 * sin(a + j * TAU / 3)); } g.setIndex([...Array(U.count).keys()]); b.add(HO(), leafCell(g, LEAF.dense)); }
+    const n = 174, g = PI * (3 - sqrt(5)), green = fine() ? new Malla(4096) : null;
+    if (green) { const F = rng(seed + 31), N1 = round(215 * lush), single = M.hojas && M.enseres, m = lush > 1 ? 4 : 3;
+      for (let i = 0; i < N1; i++) { const y = 1 - (i + 0.5) / N1 * 1.94, q = sqrt(max(0, 1 - y * y)), a = i * g + F.r(-0.25, 0.25), d = V(sin(a) * q, y, cos(a) * q).normalize(), p = place(d, F.r(0.8, 0.96)), f = DIR(F, [d.x, d.y, d.z], i % 3 ? 0.4 : 0.9), S = k * F.r(0.5, 0.68), c = d.y < -0.35 ? LEAF.dark : d.y < 0.1 ? (F() < 0.12 ? LEAF.fruta : F() < 0.6 ? LEAF.mid : LEAF.dark) : F() < 0.06 ? LEAF.azahar : F() < 0.05 ? LEAF.fruta : F() < 0.55 ? LEAF.bright : LEAF.mid, N = unit([d.x, d.y + 0.3, d.z]);
+        sprig(green, c, p.x, p.y, p.z, d.x * 0.85, d.y * 0.85 + 0.24, d.z * 0.85, S, f, F() * TAU, 0.05, 0.42); if (!single) continue;
+        for (let j = 0; j < m; j++) { const w = [F.r(-1, 1), F.r(-1, 1), F.r(-1, 1)], o = w[0] * f[0] + w[1] * f[1] + w[2] * f[2], t = unit([w[0] - o * f[0] * 0.75, w[1] - o * f[1] * 0.75 - 0.15, w[2] - o * f[2] * 0.75]), e = S * F.r(0.08, 0.34), h = F.r(0.012, 0.05) * k; oneLeaf(green, c === LEAF.dark ? 'oscura' : c === LEAF.mid && j % 2 ? 'media' : c === LEAF.mid ? 'oscura' : 'clara', p.x + t[0] * e + d.x * h, p.y + t[1] * e + d.y * h, p.z + t[2] * e + d.z * h, unit([t[0] + d.x * 0.35, t[1] + d.y * 0.35, t[2] + d.z * 0.35]), k * F.r(0.06, 0.088), F.r(-0.5, 0.5), N, F.r(0.15, 0.4), F.r(0.1, 0.5)); if (c === LEAF.azahar) blossom(green, p.x - t[0] * e + d.x * h * 1.5, p.y - t[1] * e + d.y * h * 1.5, p.z - t[2] * e + d.z * h * 1.5, DIR(F, [d.x, d.y, d.z], 0.5), 0.018 * k, i + j); } }
+      b.add(HO(), green.geometry()); }
     for (let i = 0; i < n; i++) {
       const y = 1 - (i + 0.5) / n * 1.93, q = sqrt(max(0, 1 - y * y)), a = i * g + R.r(-0.25, 0.25), d = V(sin(a) * q, y, cos(a) * q).normalize(), spike = i % 3 === 0, p = place(d, spike ? R.r(0.9, 1.01) : R.r(0.8, 0.95));
       const N = d.clone().multiplyScalar(0.85).add(V(R.r(-0.25, 0.25), 0.28, R.r(-0.25, 0.25))).normalize(); let f, roll;
       if (spike) { const t = V(cos(a), R.r(-0.5, 0.5), -sin(a)); f = t.addScaledVector(d, -t.dot(d)).normalize(); roll = R() * TAU; } else { f = d.clone().add(V(R.r(-0.42, 0.42), R.r(-0.35, 0.4), R.r(-0.42, 0.42))).normalize(); roll = R() * TAU; }
       const s = k * R.r(0.6, 0.78), c = d.y < -0.35 ? LEAF.dark : d.y < 0.1 ? (R() < 0.18 ? LEAF.fruta : R() < 0.6 ? LEAF.mid : LEAF.dark) : R() < 0.05 ? LEAF.azahar : R() < 0.07 ? LEAF.fruta : R() < 0.55 ? LEAF.bright : LEAF.mid;
-      card(b, c, p, f, roll, s, s, N);
+      if (!green) card(b, c, p, f, roll, s, s, N);
     }
     const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.0)); }
     F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.054, i < 5); });
@@ -342,6 +359,15 @@ export function makeProps(M) {
   P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, Q.level === 'low' ? 1 : 2), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
   P.palmera = ({ h = 9, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), top = h - 1.1, bx = R.r(-0.35, 0.35), bz = R.r(-0.35, 0.35), T = V(bx, top, bz);
+    if (fine()) { // a stem ringed by the scars of old fronds, a head of cut stalks, fronds that bend and are folded along their rib
+      const F = rng(seed + 5), wood = new Malla(4096), P = flow([[0, -0.05, 0], [bx * 0.03, top * 0.2, bz * 0.03], [bx * 0.2, top * 0.5, bz * 0.2], [bx * 0.55, top * 0.78, bz * 0.55], [bx, top, bz]], Q.detail >= 5 ? 26 : 16); trunk(wood, P, t => (t < 0.05 ? 0.3 - t * 1.6 : 0.215 + 0.03 * max(0, t - 0.85) / 0.15) + 0.014 * abs(((t * P.length * 0.5) % 1) - 0.5), Q.detail >= 5 ? 24 : 16, seed); turn(wood, bx, top - 0.35, bz, [[0.2, 0], [0.33, 0.2], [0.34, 0.42], [0.2, 0.6], [0, 0.72]], { sides: 18, sub: 2, r: 0.01, u: 2 });
+      for (let i = 0; i < 44; i++) { const a = i * 2.39996, y = top - 0.32 + (i / 44) * 0.62, r = 0.3 - abs(i / 44 - 0.45) * 0.12; fineTube(wood, [[bx + sin(a) * (r - 0.06), y, bz + cos(a) * (r - 0.06)], [bx + sin(a) * (r + 0.05), y + 0.07, bz + cos(a) * (r + 0.05)], [bx + sin(a) * (r + 0.09), y + 0.17, bz + cos(a) * (r + 0.09)]], 0.045, 0.022, 5, { up: [0, 1, 0], taper: t => 1 - t * 0.35 }); } b.add(M.tronco, wood.geometry());
+      const g = new Malla(4096), m = Q.detail >= 5 ? 12 : 9, n = Q.detail >= 5 ? 62 : 46, e0 = 0.012, C = LEAF.palm % 4, Rw = LEAF.palm >> 2;
+      for (let i = 0; i < n; i++) { const t = i / n, a = i * 2.39996 + F.r(-0.2, 0.2), L = F.r(2.1, 2.7) * (t < 0.12 ? 0.75 : 1), droop = lerp(0.9, 2.1, t) * F.r(0.85, 1.15), W = 0.45, S = sin(a), K = cos(a), tw = F.r(-0.35, 0.35), base = g.nv; let x = 0.14, y = 0, e = lerp(1.4, -0.85, t ** 0.85); g.room((m + 1) * 5, m * 24);
+        for (let j = 0; j <= m; j++) { const v = j / m, w = W * (v < 0.06 ? 0.55 : v < 0.55 ? 1 : sqrt(max(0.002, 1 - ((v - 0.55) / 0.45) ** 2))), ce = cos(e), se = sin(e); for (let q = 0; q < 5; q++) { const o = (q - 2) / 2, ab = abs(o), out = o * w * cos(ab * 0.75), up = -ab * w * (0.12 + 0.42 * ab) + o * w * tw * v, rr = x - se * up, yy = y + ce * up, s = o * 0.6; g.v(bx + S * rr + K * out, top + 0.12 + yy, bz + K * rr - S * out, -S * se + K * s, ce, -K * se - S * s, (C + e0 + (0.5 + o * 0.5) * (1 - 2 * e0)) / 4, 1 - (Rw + 1 - e0 - v * (1 - 2 * e0)) / 4); } x += ce * L / m; y += se * L / m; e -= droop / m; }
+        g.grid(base, m + 1, 5, true); }
+      b.add(HO(), g.geometry()); b.col(0.45, top, 0.45, 0, top / 2, 0); return b.group('palmera');
+    }
     b.add(M.tronco, tube(smooth([[0, -0.03, 0], [bx * 0.1, top * 0.4, bz * 0.1], [bx, top, bz]], 9), t => (t < 0.08 ? 0.27 : t > 0.93 ? 0.3 : 0.19 + 0.02 * sin(t * 40)), 7));
     b.add(M.tronco, lathe([[0.17, -0.35], [0.34, -0.1], [0.3, 0.14], [0.08, 0.3]], 7), bx, top, bz);
     const n = 27; for (let i = 0; i < n; i++) { const t = i / n, a = i * 2.39996 + R.r(-0.15, 0.15), up = lerp(1.35, -0.75, t ** 0.85), L = R.r(2.2, 2.6) * (t < 0.15 ? 0.8 : 1), droop = lerp(0.9, 2.0, t) * R.r(0.9, 1.1), s = 5, W = 0.46; const pts = []; let x = 0.12, y = 0, e = up; for (let j = 0; j <= s; j++) { pts.push([x, y, e]); x += cos(e) * L / s; y += sin(e) * L / s; e -= droop / s; }
@@ -349,7 +375,14 @@ export function makeProps(M) {
     b.col(0.45, top, 0.45, 0, top / 2, 0); return b.group('palmera');
   };
   const pot = (b, x, y, z, r, h, mat, seg = 9) => (mat === CLAY && piece(b, 'tiesto', x, y, z, 0, x * 7, 0, [r / 0.278, h / 0.48, r / 0.278])) || b.add(mat, lathe([[r * 0.68, 0], [r * 0.84, h * 0.42], [r * 0.95, h * 0.77], [r * 1.06, h * 0.79], [r * 1.1, h * 0.87], [r * 1.07, h * 0.98], [r * 0.98, h], [r * 0.9, h * 0.97], [r * 0.85, h * 0.86], [0, h * 0.88]], seg + 4), x, y, z);
-  const geranium = (b, x, y, z, r, R, n, cell, droop = 0) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), e = lerp(1.25, -0.25 - droop, i / n), d = V(sin(a) * cos(e), sin(e), cos(a) * cos(e)), s = r * R.r(1.15, 1.5), p = V(x, y, z).addScaledVector(d, r * 0.78); const f = d.clone().add(V(R.r(-0.4, 0.4), R.r(-0.2, 0.5), R.r(-0.4, 0.4))).normalize(); card(b, i % 4 === 3 ? LEAF.geraL : cell, p, f, R() * TAU, s, s, d.clone().add(V(0, 0.4, 0)).normalize()); } };
+  const geranium = (b, x, y, z, r, R, n, cell, droop = 0) => {
+    if (fine()) { const g = new Malla(1024), F = rng(x * 3.1 + z * 7.7 + r * 31 + cell), N1 = round(n * 1.25), single = M.hojas && M.enseres, at = (i, m, lo, hi, w) => { const a = i * 2.39996 + F.r(-0.3, 0.3), e = lerp(lo, hi - droop, (i + 0.5) / m), d = [sin(a) * cos(e), sin(e), cos(a) * cos(e)]; return [d, x + d[0] * r * w, y + d[1] * r * w, z + d[2] * r * w]; };
+      for (let i = 0; i < n * 4; i++) R();   // the caller's dice roll on as they did
+      for (let i = 0; i < N1; i++) { const [d, X, Y, Z] = at(i, N1, 1.35, -0.3, F.r(0.6, 0.76)); sprig(g, i % 4 === 3 || single && i % 2 ? LEAF.geraL : cell, X, Y, Z, d[0], d[1] + 0.4, d[2], r * F.r(0.95, 1.2), DIR(F, d, 0.35), F() * TAU, 0.1, 0.5); }
+      if (single) { const N2 = round(n * 3.4 * lush), N3 = round((n * 0.55 + 6) * (lush > 1 ? 1.25 : 1)); for (let i = 0; i < N2; i++) { const [d, X, Y, Z] = at(i, N2, 1.3, -0.35, F.r(0.84, 0.99)); roundLeaf(g, X, Y, Z, unit([d[0] * 0.8 + F.r(-0.3, 0.3), d[1] * 0.6 + 0.45, d[2] * 0.8 + F.r(-0.3, 0.3)]), F.r(0.022, 0.034) * (r > 0.3 ? 1.25 : 1), F() * TAU, unit([d[0], d[1] + 0.4, d[2]])); }
+        for (let i = 0; i < N3; i++) { const [d, X, Y, Z] = at(i + 0.4, N3, 1.35, 0.02, F.r(0.94, 1.1)); head(g, cell === LEAF.geraP ? 'rosa' : 'rojo', X, Y, Z, unit([d[0], d[1] + 0.35, d[2]]), F.r(0.02, 0.032) * (r > 0.3 ? 1.35 : 1), F() * TAU, r * 0.28); } }
+      b.add(HO(), g.geometry()); return; }
+    for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), e = lerp(1.25, -0.25 - droop, i / n), d = V(sin(a) * cos(e), sin(e), cos(a) * cos(e)), s = r * R.r(1.15, 1.5), p = V(x, y, z).addScaledVector(d, r * 0.78); const f = d.clone().add(V(R.r(-0.4, 0.4), R.r(-0.2, 0.5), R.r(-0.4, 0.4))).normalize(); card(b, i % 4 === 3 ? LEAF.geraL : cell, p, f, R() * TAU, s, s, d.clone().add(V(0, 0.4, 0)).normalize()); } };
   P.maceta = ({ kind = 'floor', seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), F = [LEAF.geraR, LEAF.geraP], mats = [CLAY, CLAY, M.azulejoA, M.ceramica];
     if (kind === 'wall') { b.add(M.hierro, torus(0.112, 0.007, 12, 3, 'xz'), 0, 0, 0.14); b.add(M.hierro, box(0.03, 0.14, 0.012), 0, -0.03, 0.006); b.add(M.hierro, rod([0, -0.09, 0.01], [0, -0.005, 0.05], 0.005, 3)); pot(b, 0, -0.14, 0.14, 0.108, 0.18, R.pick(mats), 10); geranium(b, 0, 0.09, 0.15, 0.19, R, 17, F[R.i(2)], 0.7); }
@@ -360,6 +393,12 @@ export function makeProps(M) {
   P.buganvilla = ({ w = 3, h = 2.5, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), n = round(min(190, 46 * sqrt(w * h))), f = [R() * 6, R() * 6];
     const reach = u => (0.45 + 0.3 * sin(u * 5 + f[0]) + 0.25 * sin(u * 11 + f[1])) * (1 - abs(u) ** 4 * 0.6);
+    if (fine()) { const g = new Malla(8192), F = rng(seed + 77), single = M.hojas && M.enseres, N1 = round(n * 1.9), m = lush > 1 ? 5 : 3;
+      const bunch = (c, X, Y, Z, N, S, d) => { sprig(g, c, X, Y, Z, ...N, S, d, F() * TAU, 0.05, F.r(0.1, 0.35)); if (!single) return;
+        for (let j = 0; j < m; j++) { const a = F() * TAU, e = S * 0.46 * sqrt(F()), h = F.r(0.012, 0.04), x = X + cos(a) * e + d[0] * h, y = Y + sin(a) * e * 0.9 + d[1] * h, z = Z - (d[0] * cos(a) + d[1] * sin(a)) * e / max(0.4, d[2]) * 0.8 + d[2] * h; if (z < 0.02 && y < 0.2) continue; if (c === LEAF.bugan || j % 3 === 0) bract(g, x, y, z, unit([d[0] + F.r(-0.6, 0.6), d[1] + F.r(-0.3, 0.7), d[2]]), F.r(0.022, 0.031), F() * TAU, N); else oneLeaf(g, 'bugan', x, y, z, unit([F.r(-1, 1), F.r(-1, 0.3), F.r(0.2, 0.8)]), F.r(0.045, 0.065), F.r(-1, 1), N, 0.2, 0.3); } };
+      for (let i = 0; i < N1; i++) { const u = ((i * 0.61803 + F() * 0.05) % 1) * 2 - 1, t = (i / N1) ** 0.85, len = h * max(0.25, reach(u)) * 1.15, y = 0.28 - t * (min(len, h) + 0.1) + F.r(-0.05, 0.05), z = 0.09 + 0.27 * sin(PI * min(1, t * 1.1 + 0.18)) * F.r(0.45, 1) * (0.85 + 0.3 * sin(u * 9 + f[0]) * sin(t * 7 + f[1])); if (y > 0.12 && z < 0) continue; bunch(F() < 0.42 ? LEAF.buganL : LEAF.bugan, u * w / 2 * 0.93 + F.r(-0.09, 0.09), y, z, unit([u * 0.3 + F.r(-0.3, 0.3), 0.35 - t * 0.3, 1]), F.r(0.32, 0.5) * (1 - t * 0.3), unit([F.r(-0.6, 0.6), F.r(-0.3, 0.6), 1])); }
+      for (let i = 0; i < w * 3; i++) sprig(g, i % 2 ? LEAF.bugan : LEAF.buganL, F.r(-0.46, 0.46) * w, 0.24, F.r(-0.16, 0.08), 0, 1, 0.3, 0.5, unit([F.r(-0.5, 0.5), 1, 0.4]), F() * TAU, 0.05, 0.3);
+      b.add(HO(), g.geometry()); const wood = new Malla(512); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * w * 0.22; trunk(wood, flow([[x, 0.14, 0.0], [x + 0.06, -h * 0.08, 0.07], [x - 0.03, -h * 0.18, 0.04], [x + 0.03, -h * 0.34, 0.07]], 4), t => 0.02 - t * 0.012, 7, i); } b.add(M.tronco, wood.geometry()); return b.group('buganvilla'); }
     for (let i = 0; i < n; i++) { const u = ((i * 0.61803 + R() * 0.05) % 1) * 2 - 1, t = (i / n) ** 0.8, len = h * max(0.25, reach(u)) * 1.15, y = 0.28 - t * (min(len, h) + 0.15), z = 0.1 + 0.26 * sin(PI * min(1, t * 1.1 + 0.18)) * R.r(0.6, 1), s = R.r(0.42, 0.6) * (1 - t * 0.3); if (y > 0.12 && z < 0) continue; const N = V(u * 0.3 + R.r(-0.3, 0.3), 0.35 - t * 0.3, 1).normalize(), d = V(R.r(-0.7, 0.7), R.r(-0.3, 0.6), 1).normalize(); card(b, R() < 0.3 ? LEAF.buganL : LEAF.bugan, V(u * w / 2 * 0.92, y, z), d, R() * TAU, s, s, N); }
     for (let i = 0; i < round(w * 2); i++) card(b, i % 2 ? LEAF.bugan : LEAF.buganL, V(R.r(-0.45, 0.45) * w, 0.22, R.r(-0.18, 0.05)), V(R.r(-0.5, 0.5), 1, 0.4).normalize(), R() * TAU, 0.55, 0.55, V(0, 1, 0.3).normalize());
     for (let i = 0; i < 3; i++) { const x = (i - 1) * w * 0.27; b.add(M.tronco, tube([[x, 0.1, 0.02], [x + 0.05, -h * 0.12, 0.07], [x - 0.02, -h * 0.26, 0.05]], t => 0.018 - t * 0.012, 3)); }
@@ -455,9 +494,12 @@ export function makeProps(M) {
     const b = new Build(), R = rng(seed), sag = 0.05 * len, Y = x => -sag * (1 - (2 * x / len) ** 2); b.add(M.cuerda, tube(Array.from({ length: 9 }, (_, i) => { const x = (i / 8 - 0.5) * len; return [x, Y(x), 0]; }), 0.006, 3)); const W = { sheet: 1.25, shirt: 0.8, trousers: 0.55, sock: 0.2, dress: 0.95 }, kinds = ['shirt', 'sheet', 'dress', 'sock', 'sock', 'trousers', 'shirt', 'sheet', 'dress']; let x = -len / 2 + 0.2, k = R.i(5); while (x < len / 2 - 0.3) { const q = kinds[k++ % 9]; if (x + W[q] > len / 2 - 0.1) { if (W[q] <= 0.2) break; if (k > 40) break; if (x + 0.2 > len / 2 - 0.1) break; continue; } const c = { sheet: [R() < 0.6 ? G_.linen : G_.stripe + 3, 0], shirt: R() < 0.5 ? [G_.stripe + R.i(4), 0] : ['white', 1], trousers: [R.pick(['navy', 'brown', 'grey']), 1], sock: [R.pick(['red', 'mustard', 'sky']), 1], dress: R() < 0.15 ? [G_.dots + R.i(2), 0] : [R.pick(['plum', 'aqua', 'mustard', 'green', 'navy']), 1] }[q]; garment(b, q, x + W[q] / 2, Y(x + W[q] / 2) - 0.01, c[0], R, c[1]); x += W[q] + R.r(0, 0.1); }
     return b.group('tendedero');
   };
+  // A rope from p to q that hangs s metres, laid of three strands when it is seen from near.
+  const rope = (p, q, s, r, n = 8) => { const g = new Malla(256), P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [lerp(p[0], q[0], t), lerp(p[1], q[1], t) - s * 4 * t * (1 - t), lerp(p[2], q[2], t)]; }); fineTube(g, P, r, r, 7, { up: [0, 1, 0.01] }); return g.geometry(); };
   P.toldoCalle = ({ len = 10, width = 4, y = 6, seed = 1 } = {}) => { // the street runs along Z
-    const b = new Build(), R = rng(seed), n = max(1, round(len / 2.5)), L = len / n; for (let i = 0; i < n; i++) { const z0 = -len / 2 + i * L + 0.12, l = L - 0.24, s = R.r(0.28, 0.45), dy = R.r(-0.12, 0.12), sk = R.r(-0.12, 0.12), W = width - 0.7; b.add(GE(), inCell(sheet(5, 4, (u, v) => [(u - 0.5) * W * (1 - 0.1 * sin(PI * v)), y + dy + sk * (u - 0.5) - s * sin(PI * v) * (0.55 + 0.45 * sin(PI * u)) - 0.1 * sin(PI * u), z0 + (1 - v) * l * (1 - 0) + 0.1 * sin(PI * u) * (v - 0.5)], 1, 1), G_.linen)); for (const z of [z0, z0 + l]) for (const q of [-1, 1]) b.add(M.cuerda, rod([q * width / 2, y + dy + 0.18, z], [q * W / 2, y + dy + sk * q / 2, z], 0.011, 3)); }
-    for (const q of [-1, 1]) b.add(M.cuerda, rod([q * width / 2, y + 0.18, -len / 2], [q * width / 2, y + 0.18, len / 2], 0.012, 3)); return b.group('toldoCalle');
+    const b = new Build(), R = rng(seed), n = max(1, round(len / 2.5)), L = len / n; for (let i = 0; i < n; i++) { const z0 = -len / 2 + i * L + 0.12, l = L - 0.24, s = R.r(0.28, 0.45), dy = R.r(-0.12, 0.12), sk = R.r(-0.12, 0.12), W = width - 0.7; b.add(GE(), inCell(sheet(5, 4, (u, v) => [(u - 0.5) * W * (1 - 0.1 * sin(PI * v)), y + dy + sk * (u - 0.5) - s * sin(PI * v) * (0.55 + 0.45 * sin(PI * u)) - 0.1 * sin(PI * u), z0 + (1 - v) * l * (1 - 0) + 0.1 * sin(PI * u) * (v - 0.5)], 1, 1), G_.linen)); if (fine()) { const g = new Malla(256), H = (u, v) => [(u - 0.5) * W * (1 - 0.1 * sin(PI * v)), y + dy + sk * (u - 0.5) - s * sin(PI * v) * (0.55 + 0.45 * sin(PI * u)) - 0.1 * sin(PI * u), z0 + (1 - v) * l + 0.1 * sin(PI * u) * (v - 0.5)], T = f => Array.from({ length: 13 }, (_, i) => f(i / 12)); for (const E of [T(t => H(t, 0)), T(t => H(t, 1)), T(t => H(0, t)), T(t => H(1, t))]) fineTube(g, E, 0.012, 0.012, 5, { up: [0, 1, 0.01] }); b.add(M.cuerda, g.geometry()); for (const v of [0, 1]) for (const q of [-1, 1]) { const E = H(q < 0 ? 0 : 1, v); b.add(M.cuerda, rope([q * width / 2, y + dy + 0.18, E[2]], E, 0.03, 0.009, 5)); b.add(M.hierro, torus(0.028, 0.006, 8, 4, 'yz'), E[0], E[1], E[2]); } } // a hem with a cord in it, rings and hanging ties
+      else for (const z of [z0, z0 + l]) for (const q of [-1, 1]) b.add(M.cuerda, rod([q * width / 2, y + dy + 0.18, z], [q * W / 2, y + dy + sk * q / 2, z], 0.011, 3)); }
+    for (const q of [-1, 1]) b.add(M.cuerda, fine() ? rope([q * width / 2, y + 0.24, -len / 2], [q * width / 2, y + 0.24, len / 2], 0.012 * len, 0.012, 16) : rod([q * width / 2, y + 0.18, -len / 2], [q * width / 2, y + 0.18, len / 2], 0.012, 3)); return b.group('toldoCalle');
   };
 
   // ---------------- the Thursday market
@@ -467,12 +509,13 @@ export function makeProps(M) {
   const picture = (b, i, w, h, x, y, z, rx = 0, ry = 0) => { b.add(M.madera, box(w, h, 0.022, { skip: 'Z' }), x, y, z, rx, ry); b.at(x, y, z, rx, ry, 0, 1, () => b.add(GE(), inCell(quad(w, h), i), 0, 0, 0.0112)); };
   const goods = {
     llaves(b, R) {
-      const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; b.add(KE(), keyCard(R.i(8), R.r(l0, l1)), lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)); } };
+      const one = (k, l) => { if (!fine()) return keyCard(k, l); const g = memo('llave' + k % 8, () => keyGeo(k, 0.25, { bow: 11, sides: 5 })).clone(), s = l * 3.92; g.scale(s, s, s); return g; }, metal = k => fine() ? k % 4 === 1 ? M.bronce : k % 4 === 3 ? M.oro : M.hierro : KE();
+      const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const k = R.i(8); b.add(metal(k + i), one(k, R.r(l0, l1)), lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)); } };
       b.add(GE(), tint(sheet(12, 1, (u, v) => [(u - 0.5) * 2.3, lerp(0.9, 2.55, v), -0.755 + 0.012 * sin(u * 40)]), 'cream')); for (const [y, n] of [[2.3, 40], [1.97, 42], [1.64, 42], [1.31, 38]]) { b.add(M.hierro, rod([-1.14, y + 0.01, -0.72], [1.14, y + 0.01, -0.72], 0.008, 3)); row(n, -1.1, 1.1, y, -0.72, -0.72, 0.22, 0.34); }
       for (const s of [-1, 1]) { b.add(M.hierro, rod([s * 1.16, 2.1, -0.7], [s * 1.16, 2.1, 0.66], 0.008, 3)); row(20, s * 1.16, s * 1.16, 2.09, -0.6, 0.58, 0.17, 0.32, PI / 2); }
       row(32, -1.1, 1.1, 2.2, 0.64, 0.64, 0.14, 0.27); b.add(M.hierro, rod([-1.17, 2.21, 0.64], [1.17, 2.21, 0.64], 0.008, 3));
-      for (const x of [-0.72, 0.05, 0.75]) { crateTray(b, x, TOP, 0.2, 0.58, 0.44); b.add(GE(), tint(box(0.55, 0.002, 0.42, { skip: 'yxXzZ' }), 'cream'), x, TOP + 0.037, 0.2); for (let i = 0; i < 22; i++) b.add(KE(), keyCard(R.i(8), R.r(0.17, 0.25)), x + R.r(-0.2, 0.2), TOP + 0.044 + i * 0.002, 0.2 + R.r(-0.1, 0.14), -PI / 2 + R.r(-0.05, 0.05), R() * TAU, 0); }
-      for (const [x, y, r] of [[-0.45, 2.12, 0.15], [0.5, 2.12, 0.13]]) { b.add(M.hierro, rod([x, 2.42, 0.35], [x, y - 0.01, 0.35], 0.005, 3)); b.add(M.hierro, torus(r, 0.009, 14, 3), x, y - r, 0.35); for (let i = 0; i < 11; i++) { const a = -PI / 2 + (i - 5) * 0.23, p = [x + cos(a) * r, y - r + sin(a) * r + 0.01, 0.35 + (i % 2) * 0.012, 0, (i - 5) * 0.16, (i - 5) * 0.08]; if (i % 3 === 2) b.add(i % 2 ? M.bronce : M.hierro, keyGeo(i + 1, 0.22, { bow: 7 }), ...p); else b.add(KE(), keyCard(i, 0.24), ...p); } }
+      for (const x of [-0.72, 0.05, 0.75]) { crateTray(b, x, TOP, 0.2, 0.58, 0.44); b.add(GE(), tint(box(0.55, 0.002, 0.42, { skip: 'yxXzZ' }), 'cream'), x, TOP + 0.037, 0.2); for (let i = 0; i < 22; i++) { const k = R.i(8); b.add(metal(k + i), one(k, R.r(0.17, 0.25)), x + R.r(-0.2, 0.2), TOP + 0.044 + i * 0.002, 0.2 + R.r(-0.1, 0.14), -PI / 2 + R.r(-0.05, 0.05), R() * TAU, 0); } }
+      for (const [x, y, r] of [[-0.45, 2.12, 0.15], [0.5, 2.12, 0.13]]) { b.add(M.hierro, rod([x, 2.42, 0.35], [x, y - 0.01, 0.35], 0.005, 3)); b.add(M.hierro, torus(r, 0.009, 14, 3), x, y - r, 0.35); for (let i = 0; i < 11; i++) { const a = -PI / 2 + (i - 5) * 0.23, p = [x + cos(a) * r, y - r + sin(a) * r + 0.01, 0.35 + (i % 2) * 0.012, 0, (i - 5) * 0.16, (i - 5) * 0.08]; if (i % 3 === 2) b.add(i % 2 ? M.bronce : M.hierro, keyGeo(i + 1, 0.22, { bow: 7 }), ...p); else b.add(metal(i), one(i, 0.24), ...p); } }
       b.add(M.oro, keyGeo(3, 0.62, { bow: 16, sides: 5 }), 0, 3.12, 0.62); b.add(M.hierro, rod([0, 2.3, 0.62], [0, 2.56, 0.62], 0.02, 4));
     },
     ceramica(b, R) {
@@ -555,6 +598,8 @@ export function makeProps(M) {
     b.add(M.madera, rod([-W, hf - 0.03, zf], [W, hf - 0.03, zf], 0.022, 4)); b.add(M.madera, rod([-W, hb - 0.03, zb], [W, hb - 0.03, zb], 0.022, 4));
     const z1 = zf + 0.36, ye = hf - 0.1, aw = 2.66, sg = R.r(0.08, 0.13), rib = u => abs(sin(u * PI * 2)), front = u => ye - 0.03 * rib(u); // awning: lies on the front and back bars and sags between them
     b.add(M.toldo, sheet(8, 4, (u, v) => [(u - 0.5) * aw, v < 0.25 ? lerp(front(u), hf + 0.012, v * 4) : lerp(hf + 0.012, hb + 0.012, (v - 0.25) / 0.75) - sg * sin(PI * (v - 0.25) / 0.75) * rib(u), v < 0.25 ? lerp(z1, zf, v * 4) : lerp(zf, zb - 0.1, (v - 0.25) / 0.75)], aw, 2.0));
+    if (fine()) { const g = new Malla(512), poles = [[-W, hf - 0.03, zf], [W, hf - 0.03, zf], [-W, hb - 0.03, zb], [W, hb - 0.03, zb]]; for (const [x, y, z] of poles) for (let i = 0; i < 4; i++) { const t = i * 0.016 - 0.024, a = i % 2 ? 0.5 : -0.5; fineTube(g, Array.from({ length: 11 }, (_, k) => { const c = k / 10 * TAU; return [x + sin(c) * 0.043, y + t + sin(c + a) * 0.026, z + cos(c) * 0.043]; }), 0.008, 0.008, 5, { up: [0, 1, 0], closed: true }); }
+      for (const s of [-1, 1]) for (const [Y, Z] of [[ye, z1], [hf + 0.012, zf], [hb + 0.012, zb - 0.1]]) fineTube(g, flow([[s * aw / 2, Y, Z], [s * (aw / 2 - 0.05), Y - 0.09, Z - 0.02], [s * W, Y - 0.16, Z > zf ? zf + 0.05 : Z + 0.04]], 3), 0.005, 0.005, 5); b.add(M.cuerda, g.geometry()); }
     const n = 13, w = aw / n; { const p = [], u = [], ix = []; for (let i = 0; i < n; i++) { const o = p.length / 3, y0 = front(i / n), y1 = front((i + 1) / n); for (const [a, d] of [[0, 0], [0, 0.07], [0.22, 0.125], [0.5, 0.145], [0.78, 0.125], [1, 0.07], [1, 0]]) { p.push(-aw / 2 + (i + a) * w, lerp(y0, y1, a) - d, z1 + 0.012 * d * 10); u.push((i + a) * w, -d); } for (let k = 1; k < 6; k++) ix.push(o, o + k, o + k + 1); } b.add(M.toldo, geo(p, null, u, ix)); }
     if (!bike) {
       b.add(M.maderaClara, box(2.16, 0.035, 0.84), 0, TOP - 0.0175, 0.17); for (const x of [-0.85, 0.85]) for (const s of [-1, 1]) b.add(M.madera, rod([x, 0, 0.17 + s * 0.34], [x, TOP - 0.03, 0.17 + s * 0.08], 0.024, 4)); for (const x of [-0.85, 0.85]) b.add(M.madera, rod([x, 0.3, -0.05], [x, 0.3, 0.4], 0.016, 4));
