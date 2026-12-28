@@ -137,9 +137,9 @@ Lucero: Exacto. Consta una puerta en Santa Cruz, a las cuatro de la mañana, que
 Espe: ¿Y lo de Santa Cruz quién lo vio? Porque en esa calle no había ni un gato.
 Lucero: Verlo, nadie. Lo oyeron. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
 Amolao: Señorita. Un placer sin mella. Aquí servidor y el Chiflo: colaboración ciudadana, a tanto la pieza. # pose:amolao
-Amolao: Nosotros no tocamos a la clientela. La oímos. Una cerradura cuando se rinde da un suspiro, y ese suspiro tiene su siglo, su hechura y su dueña. Es una ciencia mu pulmonar. # sfx:flute
-Espe: Que son ustedes dos chivatos.
-Amolao: ¡Por Dios! Dos vecinos con el oído afilao, y con mucha discrecionalidá.
+Amolao: Nosotros no tocamos a la clientela. La oímos, y damos el parte. Una cerradura que dice que sí da un suspiro, y ese suspiro tiene su siglo y su hechura. Es una ciencia mu pulmonar. # sfx:flute
+Espe: ¿Y mi nombre también lo suspiró?
+Amolao: El nombre lo puso la moto, señorita, que la tiene usté divinamente rotulá. Nosotros, a la propina. Y con mucha discrecionalidá.
 Amolao: Dice el Chiflo que lo siente mucho. Yo traduzco: que no ha sentío na en su vida.
 Lucero: Gracias, hijo mío. Afile usté fuera. # hide:amolao # hide:chiflo
 -> END
@@ -162,8 +162,8 @@ Lucero: Con admiración. Había cáscaras de pipa en el suelo y las mandamos bar
 
 === oferta ===
 Lucero: Todo está cerrado, y bien cerrado. Queda una puerta que no tiene por dónde. La Puerta Real, la que va para arriba. Ábrala, una vez, y se la da a usté por viva. Se lo hemos detallado, para que no haya malentendidos.
-Lucero: Uno, por viva, con acuse de recibo. Dos, se devuelve la corona. Tres, la moto, con la batería cargada. Cuatro, los buenos días de Encarna. Mirándola.
-Lucero: Y cinco. Su madre tiene en la mesilla una foto suya, con una mariposa de aceite encendida delante. Mañana la apagaría ella misma, de un soplo, y la llamaría a usté para reñirle.
+Lucero: Uno, por viva, con acuse de recibo. Dos, su casa, con la cerradura que puso usté. Tres, la moto, con el depósito lleno. Cuatro, los buenos días de Encarna. Mirándola.
+Lucero: Y cinco. Su madre tiene en la mesilla una foto suya, con una mariposa de aceite encendida delante. Mañana la apagaría ella misma, de un soplo, y la llamaría a usté para decirle que se abrigue. Y se oirían las dos.
 Espe: ...
 Lucero: No conteste deprisa. Aquí nunca es tarde. ¿Qué dice?
 * [No]
@@ -312,11 +312,12 @@ Espe: El abrigo no está. El llavero sí. Cuatro de ella y cinco que ya tenían 
 
 === libro ===
 El libro está abierto por la B. La última línea brilla todavía. # sfx:page
-Espe: «Bravo, Esperanza. Cerrajera. Abre. Désela por difunta». Y la hora: las cinco de la mañana.
-Espe: A las cinco estaba yo más viva que el que lo escribió. Y a las ocho tenía esquela.
+Espe: «Bravo García, Esperanza. Cerrajera. Abre. Désela por difunta». Y la hora: las cinco de la mañana. «Causa: la que refieran los vecinos».
+Espe: Acabáramos. Un cable, la calor y no comer.
+Espe: A las cinco estaba yo más viva que el que lo escribió. Y a las nueve tenía esquela, lazo negro y cerradura nueva.
 Espe: Primero me apuntan. Y luego se lo cree Sevilla. # wait:0.8 # codex:registro
 Al margen, con un lápiz mu chico: «Denunciada por dos afiladores. Gratificados».
-Espe: Gratificaos. Y a mí los cuarenta euros me los siguen debiendo.
+Espe: Gratificaos. Y a mí los sesenta y dos con cincuenta me los siguen debiendo.
 Pasa hojas hasta la L. Siete renglones seguíos, y encima un sello: EXTRAMUROS. Al lao de cada Llavisé, el nombre de una puerta. La última, la Macarena. # sfx:page
 Debajo, uno sin sellar. «Llavisé, Madeja. Menor. No compareció».
 Espe: No compareció. Ojú, chiquilla.

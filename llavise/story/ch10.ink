@@ -5,6 +5,7 @@ VAR tieso_toll = ""
 VAR nino_toll = ""
 VAR c10_sidra = false
 VAR c10_leido = ""
+VAR albaran = false
 
 === llegada ===
 Espe: Sierpes. Hombre, por fin una calle que conozco. De punta a punta, zapaterías.
@@ -223,9 +224,9 @@ Espe: Una comisaría entera, y ordená. Si lo ve Ortiz, se echa a llorar.
 -> END
 
 === caja ===
-Una caja de zapatos, del treinta y ocho, amarrá con guita. «BRAVO, E. No reclamá en plazo».
+Una caja de zapatos, del treinta y ocho, amarrá con guita. «BRAVO, E. Efectos de la difunta. No reclamá en plazo».
 Espe: Eh. Que a mí esto lo tenía la Paqui.
-Cuélebre: Caducó el resguardo. Pasó a mí. Ehí dentro va tu nombre, el buenos días de la escalera y un dentista el jueves.
+Cuélebre: Caducó el resguardo. Pasó a mí. Ehí dentro van tres tazas, un tren que anda por el aire, el buenos días de la escalera y un dentista el jueves.
 Madeja: No la toques todavía. Si se te cae, se pierde. Y si se pierde aquí, no hay otro sitio.
 -> END
 
@@ -304,8 +305,8 @@ Cuélebre: ¿Qué quier Esperanza Bravo?
     Espe: Las cuatro menos veinte. Una puerta que no abre. Quiero saber quién me llamó.
     Cuélebre: «Quiero saber». Saber nun se devuelve: nun tengo balda pa eso. «Quién». Un nombre. «Me llamó». A ti, por teléfono.
     Cuélebre: Pones quién. Nun pones por qué. Nun pones por qué a ti. Avísote.
-    Espe: El porqué ya me lo dijeron. Con mucha educación.
-    Cuélebre: Dijéronte el suyo, guaja. Y el quién imagínaslo: por eso te tiembla la voz.
+    Espe: Un señor mayor, mu educao. Ya me imagino yo quién, con quince velas detrás. Lo que quiero es oírselo.
+    Cuélebre: Si ya lo sabes, nun lo gastes. ...¿Ves? Nun lo sabes, guaja. Por eso te tiembla la voz.
 * [No pedir nada]
     ~ c10_leido = "none"
     Espe: ...Na.
@@ -358,11 +359,18 @@ Cuélebre: Leído y conforme.
     Espe: ...Eso ha sonao a que me tenía que haber callao.
 - "truth":
     Cuélebre: Concedíu. Las llamadas también se pierden. Esta téngola en la balda de hoy.
-    Amolao: «Una puerta que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano». # sfx:phone
-    Espe: Ese es el afilador. El alto. Con la voz tapá con un pañuelo.
-    Cuélebre: Y esto cayósele del bolsillo. Orden de trabajo, por triplicao. «Tráigase a la que abre. La niña, de reclamo». Tinta mui negra, letra mui limpia.
-    Espe: «Fray Lucero. Conforme».
-    Espe: Me lo olía. Desde el castillo me lo olía. Y tenerlo en la mano pesa el doble.
+    Dentro del hielo suena un teléfono. # sfx:phone
+    Voz: «Que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano».
+    Espe: Ese es. Pero lo que suena detrás no es la línea. Eso son tubos. # music:organo
+    Cuélebre: Hay más, delante. Llamólos por orden de la guía.
+    Voz: «Perdone usté la hora». «Perdone usté, es por una chiquilla». «Perdone usté». Y ca vez, uno que cuelga. Trece. # sfx:phone
+    Voz: «Alabao sea Dios. Contesta una». # wait:0.8
+    Espe: «Número no le veo, hija». Y no se lo veía. No ve. «Ella está sonando»...
+    Espe: Maese Pérez. Y yo le cobré diez euros por la poesía.
+    Cuélebre: Catorce cerrajeros. Tú yes la catorce, y la única que lo cogió.
+    Espe: Lo cogí porque debía la luz.
+    Cuélebre: Y esto cayóse del bolsillo de otru. «Parte. Cerradura que dice que sí, una. Moto celeste con el teléfono puesto. Dos servidores. Propina, la de costumbre».
+    Espe: O sea. Uno me llama y dos me apuntan. Y el que no pega ojo es el primero.
     Cuélebre: Saber quién, ya lo sabes. Lo otro que te está rondando, eso nun lo preguntaste.
 - else:
     Cuélebre: Seiscientos años. Papas de paso, almirantes, un torero. Toos pidieron. Hasta el que vino a matame pidió.
@@ -398,6 +406,56 @@ Cuélebre: De cuando a los ríos se les hacía caso.
 - Madeja: Un río corriendo. Es justo lo que mi familia lleva ochocientos años gritando que viene.
 Espe: ¿Y qué se hace?
 Madeja: Avisar. Y luego... lo otro. Una vez. Por educación.
-Cuélebre: Salid por la derecha, por «mañana». Ye la única balda que tengo vacía. Da al Arenal.
+Cuélebre: Salid por la derecha, por «mañana». Ye la única balda que tengo vacía. Da al río.
 Y cuando ya no lo ven, se le oye cantar bajito, mu lejos de aquí, una canción de llover. # music:cuelebre
+-> END
+
+=== cerrajeria ===
+En la boca de la calle Cerrajería, tres maestros con mandil de cuero y un banco lleno de candaos. Ni una llave. # face:conde:espe
+Conde: Quieta ahí. ¿Eso que le suena en la cintura qué es?
+Espe: Doscientas ganzúas. Buenas noches, compañeros. # sfx:key_jingle
+Los tres maestros tapan los candaos con el mandil, como quien le tapa los ojos a un niño.
+Conde: Compañeros, no. Aquí hacemos cerraduras, señora. Abrirlas es de gente de mal vivir.
+Espe: ¿Y el que pierde la llave?
+Conde: Que no la hubiera perdío.
+Espe: Al de la izquierda le baila un muelle. El tercero. Lo oigo desde aquí.
+El maestro coge el candao, se lo arrima a la oreja y tarda.
+Conde: Cuarenta años haciéndolos, y nunca ha venío nadie a decirme cómo están por dentro. Claro. Como no dejamos entrar a nadie.
+Espe: ¿Y usté qué más ha hecho?
+Conde: Una cruz de hierro. En mil seiscientos noventa y dos, pa esta misma esquina. Se la llevaron, y nadie me ha dicho adónde. # codex:cruz_cerrajeria
+Espe: ¡A la plaza de Santa Cruz! Si ahí ato yo la moto.
+Conde: ¿Una moto? ¿A mi cruz?
+Espe: Con dos vueltas de cadena.
+Conde: ...¿Y aguanta?
+Espe: No se ha movío en la vida.
+Conde: Claro que no se ha movío. # wait:0.6
+Conde: Siéntese un ratito, compañera.
+-> END
+
+=== carcel ===
+Una reja a ras de suelo. Detrás no se ve na. Delante hay un tintero, puesto a la fresca.
+Voz: Vuesa merced, la del paso ligero. ¿Llevará por caridad un papel?
+Espe: Llevo un albarán. Por detrás está en blanco. ¿Usté qué ha hecho?
+Voz: Cobrar los impuestos. Las cuentas no me cuadraron, y al banquero menos.
+Por la reja sale una mano derecha y coge el papel con dos deos. La izquierda no sale. # sfx:page
+~ albaran = true
+Voz: Con esto me basta para empezar. Tengo pensado un hidalgo que da por vivo todo lo que los demás dan por muerto. ¿Le parece a vuesa merced que lo leerá alguien?
+Espe: Cuarenta euros a que sí.
+Voz: Apuntados quedan. Mire si le tengo fe, que se los apunto en su propio albarán. # codex:carcel_real
+-> END
+
+=== tertulia ===
+Cuatro señores con sombrero de paja y brazalete de luto, alrededor de un solo café.
+Señor del puro: Chsss. Estamos de velatorio.
+Espe: Lo siento mucho. ¿Quién es?
+Señor del puro: Uno de la mesa. No se lo hemos dicho, por no disgustarlo.
+Señor del bastón: ¿Uno de la mesa? Yo me puse el brazalete por educación.
+Se miran los cuatro. Se cuentan. Se vuelven a contar.
+Señor de los lentes: Yo anoche fui a darle el pésame a la viuda. Mu entera. Me dijo que me abrigara.
+Espe: ...Eso es mala señal.
+Señor del bastón: ¿Y a usté, joven, cómo se lo dijeron?
+Espe: Con un papel pegao en el portal.
+Señor del puro: Qué falta de tacto. Nosotros llevamos desde mil novecientos diez buscándole la vuelta.
+Espe: ¿Y el café quién lo paga?
+Señor del puro: El difunto. Por eso no corre prisa. # sfx:coin
 -> END

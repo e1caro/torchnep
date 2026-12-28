@@ -345,9 +345,11 @@ Hernando: Entonces, devuelto. Quince mil trescientos setenta. # sfx:page
 === colgaos ===
 Del techo de la nave cuelgan un colmillo de elefante, un bocao y una vara. Entre el colmillo y el bocao hay un hueco de cuatro metros, con las cadenas puestas. # sfx:gate_creak
 Colmillo: Niña. ¿Tú has visto a un cocodrilo con turbante?
-Espe: En el Jueves. Estaba llorando.
-Bocado: ¿Todavía?
-Vara: Ocho siglos, por un «no» en una carta. Y eso que la carta no era pa él.
+Espe: En las Gradas. Me ha dao una carta.
+Los tres dejan de columpiarse.
+Bocado: ¿La ha soltao?
+Espe: Con acuse de recibo. Pa cuando haya camino.
+Vara: Setecientos sesenta y tantos años con ella en el bolsillo. Y se ponía a llorar cuando la tocaba, y decía que era de la humedá.
 Colmillo: Veníamos tos en el mismo barco, a pedir la mano de una infanta. Dijeron que no. A nosotros nos colgaron, y tan a gusto: se ve entrar a la gente.
 Espe: ¿Y el bocao de quién es? Porque caballo de ese tamaño no hay.
 Bocado: De la jirafa. No preguntes por la jirafa.
