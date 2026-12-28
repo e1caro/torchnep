@@ -9,7 +9,7 @@ from siglo17 import talle
 
 
 class saco:
-    def __init__(s, C, d, bajo, abre=.10, cadera=.93, nu=30, no=(.30, .34), H=None, frente=None, **k):   # frente: open in front, each edge at that distance from the middle
+    def __init__(s, C, d, bajo, abre=.10, cadera=.93, nu=30, no=(.30, .34), H=None, frente=None, suelto=None, **k):   # suelto: height below which the front edges are not sewn ('filo'); frente: open in front, each edge at that distance from the middle
         s.C, s.no = C, no; s.H = H = H or Horma(C); s.HB = Horma(C, sin=()); L = talle(C, H, **k); yb = lambda P: P[:, 1]
         pone = lambda q, w=1.: H.pega(q, .011 + (d(q[:, 1]) - .011) * w)
         # centre, side and armhole at the distance this garment keeps, down to the hips
@@ -34,6 +34,7 @@ class saco:
             for k in ('izq', 'der'): (nm, m), *r = p.b[k]; p.b[k] = [(nm, m + nl)] + r
             return p.hilo(h)
         s.del_ = hoja(([('cadera', fd)], [('costado', co), ('sisa_b', bd[::-1]), ('sisa_a', td[::-1])], [('cuello', cu), ('hombro', ho)], [('centro', cd)]), S[:, :nu + 1], 'izq')
+        if suelto is not None: (nm, m), *q_ = s.del_.b['izq']; k0 = int(round((suelto - bajo) / (cadera - bajo) * nl)); s.del_.b['izq'] = [('filo', k0), (nm, m - k0)] + q_
         s.esp = hoja(([('cadera', fe[::-1])], [('centro', ce)], [('hombro', ho[::-1]), ('cuello', cv[::-1])], [('costado', co), ('sisa_b', be[::-1]), ('sisa_a', te_[::-1])]), S[:, nu:], 'der'); s.v = dict(delante=s.del_, espalda=s.esp)
 
     def manga(s, radios, fin=.945, d=.008): return Manga(s.C, s.L['sisa_d'], s.L['sisa_e'], radios, fin=fin, H=s.HB, d=d)

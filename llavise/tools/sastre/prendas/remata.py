@@ -52,27 +52,12 @@ def boton(p, n, r, lados, llano):
     T.append(np.c_[i + (len(A) - 1) * lados, j + (len(A) - 1) * lados, np.full(lados, len(X) - 1)]); T = np.vstack(T); m = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); mal = (m * N[T].sum(1)).sum(1) < 0; T[mal] = T[mal][:, ::-1]; return X, N, T, np.vstack([c * 0 + np.c_[np.cos(t), np.sin(t), t * 0] * q for q, _, _ in A] + [[0, 0, 0]])[:, :2]
 
 
-def afuera(X, T, P, N, m, veces=25):
-    """a light mesh X, T moved out until no body point P (normal N) is nearer than m to its inner side. Points at one place (seams of the picture) move together"""
-    from scipy.spatial import cKDTree
-    X = X.astype(float).copy(); _, g = np.unique(np.round(X / 2e-5).astype(np.int64), axis=0, return_inverse=True); g = g.ravel(); ng = g.max() + 1; w = np.array([[a, b, 5 - a - b] for a in range(6) for b in range(6 - a)]) / 5.; X0 = X.copy(); n0 = None
-    for _ in range(veces):
-        Q = X[T]; n = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; S = np.einsum('kj,tjc->tkc', w, Q); d, i = cKDTree(S.reshape(-1, 3)).query(P, distance_upper_bound=.05); ok = np.flatnonzero(np.isfinite(d)); t, k = np.divmod(i[ok], len(w)); s = ((P[ok] - S[t, k]) * n[t]).sum(1) + m; mal = (s > 0) & ((N[ok] * n[t]).sum(1) > .3) & (s < .035)
-        n1 = int((s[mal] > m).sum()); n0 = n1 if n0 is None else n0
-        if not mal.any(): break
-        t, k, s = t[mal], k[mal], s[mal]; e = s[:, None] * w[k] / (w[k] ** 2).sum(1, keepdims=True); mv = np.zeros((ng, 3)); pe = np.zeros(ng); ma = np.zeros(ng)
-        for j in range(3): q = g[T[t, j]]; a = w[k, j] * s; np.add.at(mv, q, n[t] * (a * e[:, j])[:, None]); np.add.at(pe, q, a)
-        mv /= pe[:, None] + 1e-12; l = np.linalg.norm(mv, axis=1); mv *= (np.minimum(l, .006) / (l + 1e-12))[:, None]; X += mv[g] * .7
-    return X, n0, n1, np.linalg.norm(X - X0, axis=1).max()
-
-
-def remata(d, cuerpo=None):
+def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
     meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, pie = bot['botones'], bot['parches'], bot.get('pies'); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp = r('oculta', bool, 1), r('capa', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
         T = T[~oc[T].all(1)]; D['pos'] = D['pos'] + D['nor'] * (cp * (.0014, .0034, .007)[i])[:, None].astype(np.float32); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; arbol = cKDTree(D['pos']); n0 = len(T); pz = r('pieza', np.uint8, 1) if par else None
-        if i and cuerpo is not None: P, N = cuerpo; X, a, b, l = afuera(D['pos'], T, P, N, (.0015, .003)[i - 1]); D['pos'] = X.astype(np.float32); print(f'   level {i}: {a} body points came through, now {b}; cloth moved at most {l * 1000:.0f} mm')
         if i < 2:
             for b in bot:
                 p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
@@ -93,7 +78,4 @@ def remata(d, cuerpo=None):
     json.dump(meta, open(d + '/meta.json', 'w'))
 
 
-if __name__ == '__main__':   # python remata.py <folder of the garment> [body .npz]
-    c = None
-    if len(sys.argv) > 2: from cuerpo import Cuerpo; C = Cuerpo(sys.argv[2], 'reposo'); k = C.grupo('Hand', 'Finger', 'Head', 'Toe') < .5; c = (C.X[k], C.N[k])
-    remata(sys.argv[1], c)
+if __name__ == '__main__': remata(sys.argv[1])
