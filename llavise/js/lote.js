@@ -8,15 +8,16 @@ import * as THREE from 'three';
 import { colours } from './juntos.js';
 
 const P = new Float64Array(24), _b = new THREE.Box3(), _v = new THREE.Vector3(), _s = new THREE.Matrix4(), F = new THREE.Frustum();
-let next = null;   // the list that the next drawing takes instead of its one piece
+let next = null, left = 0;   // the list that the next drawing takes instead of its one piece, and for how many drawings
 /** The way three.js draws a piece, taught to draw a list. Without the extension the pieces go one by one, still without all that three.js does in between. */
 function teach(r) {
   const gl = r.getContext(); if (gl.__lote) return; gl.__lote = true; const one = gl.drawElements, many = gl.getExtension('WEBGL_multi_draw'), t = r.info.render;
-  gl.drawElements = function (mode, count, type, offset) { const L = next; if (!L) return one.call(gl, mode, count, type, offset); next = null; const n = L.n; t.triangles += L.sum / 3 - count / 3; if (!n) { t.calls--; return; }
+  gl.drawElements = function (mode, count, type, offset) { const L = next; if (!L) return one.call(gl, mode, count, type, offset); if (--left < 1) next = null; const n = L.n; t.triangles += L.sum / 3 - count / 3; if (!n) { t.calls--; return; }
     if (many) many.multiDrawElementsWEBGL(mode, L.count, 0, type, L.at, 0, n); else for (let i = 0; i < n; i++) one.call(gl, mode, L.count[i], type, L.at[i]); };
 }
 class List { constructor(n) { this.count = new Int32Array(n); this.at = new Int32Array(n); this.n = this.sum = 0; } put(i, n) { if (!n) return; const k = this.n; if (k === this.at.length) for (const a of ['count', 'at']) { const b = new Int32Array(k * 2 + 8); b.set(this[a]); this[a] = b; } if (k && this.at[k - 1] + this.count[k - 1] * 4 === i * 4) this.count[k - 1] += n; else { this.at[k] = i * 4; this.count[k] = n; this.n++; } this.sum += n; } clear() { this.n = this.sum = 0; } }
-const take = L => () => { next = L; };
+// three.js draws a pane of glass twice in one go, its far side and its near side
+const take = (L, m) => () => { next = L; left = m && m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass ? 2 : 1; };
 
 export class Lote {
   constructor(world, renderer) { this.world = world; this.r = renderer; this.cells = []; this.pools = [[], []]; this.mats = new Map(); this.done = false; this.seen = []; this.hides = null; this.both = /[?&]lote=2/.test(location.search); this.twins = []; this.guests = new Map(); this.sun = [[], []]; this.room = []; this.free = []; this.bufs = []; }
@@ -38,7 +39,7 @@ export class Lote {
       const send = (key, n) => { const b = make(A, nv * n * 4); for (const { c, r } of L) { gl.bufferSubData(A, c.v * n * 4, r[key]); if (key !== 'P') r[key] = null; } room.b[key] = b; return new THREE.GLBufferAttribute(b, gl.FLOAT, n, 4, nv); };
       const at = { position: send('P', 3), normal: send('N', 3), uv: send('U', 2) }; if (col) at.color = send('C', 3); const I = room.b.I = make(E, ni * 4), t = new Uint32Array(top);
       for (const { c, r } of L) { const a = r.I, v = c.v; for (let i = 0; i < a.length; i++) t[i] = a[i] + v; gl.bufferSubData(E, c.i * 4, t, 0, a.length); r.I = r.P = null; } const index = new THREE.GLBufferAttribute(I, gl.UNSIGNED_INT, 1, 4, ni);
-      const geo = names => { const g = new THREE.BufferGeometry(); g.setIndex(index); for (const k of names) g.setAttribute(k, at[k]); g.setDrawRange(0, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return g; }, mesh = (g, mat, L, name) => { const m = new THREE.Mesh(g, mat); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.raycast = () => {}; m.onBeforeRender = take(L); root.add(m); return m; };
+      const geo = names => { const g = new THREE.BufferGeometry(); g.setIndex(index); for (const k of names) g.setAttribute(k, at[k]); g.setDrawRange(0, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return g; }, mesh = (g, mat, L, name) => { const m = new THREE.Mesh(g, mat); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.raycast = () => {}; m.onBeforeRender = take(L, mat); root.add(m); return m; };
       const all = geo(Object.keys(at)), bare = geo(['position']); this.geo[col] = { all, mesh };
       for (const m of this.mats.values()) if (m.col === col) { m.list = new List(m.blocks.length); m.by = new Map(m.blocks.map(b => [b.c.id, b])); this.meshes.push(m.mesh = mesh(all, m.mat, m.list, 'lote')); if (m.casts) { const L = new List(m.blocks.length), s = mesh(all, m.mat, L, 'lote_sombra'); s.castShadow = true; s.visible = false; s.onBeforeShadow = take(L); this.dark.push({ s, L, blocks: m.blocks.filter(b => b.dark) }); } }
       const L0 = new List(L.reduce((n, x) => n + 1 + x.c.fine.length, 0) + wait[col].length), s = mesh(bare, SHADOW_ONLY, L0, 'shadow'); s.castShadow = true; s.visible = false; s.onBeforeShadow = take(L0); this.dark.push({ s, L: L0, cells: L.map(x => x.c), guests: this.sun[col] }); });
@@ -108,9 +109,11 @@ const AWAY = 1 << 30, _n = new THREE.Matrix3(), OWN = THREE.Object3D.prototype; 
 let T_; const scratch = (nv, ni) => { if (!T_ || T_.nv < nv) T_ = { ...T_, nv: nv + 2000, P: new Float32Array(nv * 3 + 6000), N: new Float32Array(nv * 3 + 6000), U: new Float32Array(nv * 2 + 4000), C: new Float32Array(nv * 3 + 6000) }; if (!T_.I || T_.I.length < ni) T_.I = new Uint32Array(ni + 6000); return T_; };
 /** What can be a guest: one plain mesh with one opaque material, whole, that nobody meddles with when it is drawn. */
 function fits(o) {
-  if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.renderOrder || o.customDepthMaterial || !o.matrixAutoUpdate) return false; const m = o.material, q = o.geometry, a = q?.attributes; if (!m || Array.isArray(m) || m.transparent || m.visible === false || m.wireframe || m.isShaderMaterial || !a?.position || !a.normal || !a.position.array?.length) return false;
+  if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.renderOrder || o.customDepthMaterial || !o.matrixAutoUpdate) return false; const m = o.material, q = o.geometry, a = q?.attributes; if (!m || Array.isArray(m) || m.transparent || m.visible === false || m.wireframe || m.isShaderMaterial || local(m) || !a?.position || !a.normal || !a.position.array?.length) return false;
   if (!o.doble && (o.onBeforeRender !== OWN.onBeforeRender || o.onBeforeShadow !== OWN.onBeforeShadow || q.drawRange.start !== 0 || q.drawRange.count < (q.index?.count ?? a.position.count))) return false; if (Object.keys(q.morphAttributes).length) return false; for (const k in a) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'color') return false; return !a.color || a.color.itemSize === 3;
 }
+/** Whether its shader looks at where a point is within the thing (ice, leaves in the wind): in the batch that would be the place in the world. */
+const LOCAL = new WeakMap(), local = m => { const f = m.onBeforeCompile; let k = LOCAL.get(f); if (k === undefined) LOCAL.set(f, k = /\bposition\b/.test(String(f))); return k; };
 /** Whether its shadow is the shadow of its shape, no more: it goes with all the others. */
 const simple = m => m.side === THREE.FrontSide && !m.alphaTest && m.shadowSide == null && !m.displacementMap && !m.alphaMap;
 /** The ball round a piece, as three.js makes it: the middle of its box, and how far its farthest corner is. */
