@@ -118,7 +118,7 @@ def cuello_bebe(G, C, tela='cuello', ancho=.055, vuelo=.80, punta=.012, inclina=
     n1, n2 = [largo(G.p[k].borde('cuello')) for k in ('del_i', 'esp_i')]; N = 2 * (n1 + n2); tot = 2 * np.pi * vuelo; r0 = N / tot; q = lambda t, r: (r * np.sin(t), -r * np.cos(t)); T = tot / 2; tb = n2 / r0; k = np.linspace
     arc = lambda a, b, r: [q(t, r) for t in k(a, b, 7)]; r1 = r0 + ancho; e = punta / r1
     b = [('i1', arc(-T, -tb, r0)), ('i2', arc(-tb, 0, r0)), ('d2', arc(0, tb, r0)), ('d1', arc(tb, T, r0)), ('pd', [q(T, r0), q(T - e * .1, r0 + ancho * .5), q(T - e, r1 - .010), q(T - e * 2.6, r1)]), ('canto', arc(T - e * 2.6, -T + e * 2.6, r1)), ('pi', [q(-T + e * 2.6, r1), q(-T + e, r1 - .010), q(-T + e * .1, r0 + ancho * .5), q(-T, r0)])]
-    G.pieza('cuello', b, desde_escote(G, ESCOTE, lambda P: ((np.arctan2(P[:, 0], -P[:, 1]) + T) / tot, np.hypot(P[:, 0], P[:, 1]) - r0), inclina, C=C), tela)
+    G.med['r0'] = r0; G.pieza('cuello', b, desde_escote(G, ESCOTE, lambda P: ((np.arctan2(P[:, 0], -P[:, 1]) + T) / tot, np.hypot(P[:, 0], P[:, 1]) - r0), inclina, C=C), tela)
     for s in 'id': G.cose(f'cuello.{s}1', f'del_{s}.cuello'); G.cose(f'cuello.{s}2', f'esp_{s}.cuello')
     return G
 
@@ -157,6 +157,11 @@ def falda(G, C, tela, y1, y0, cintura, vuelo, lado=.26, centro=.085, detras=.08,
     return [['f0.alto_b', 'f1.alto'], ['f2.alto', 'f3.alto_a'], ['f3.alto_b', 'f4.alto'], ['f5.alto', 'f0.alto_a']]
 
 
+def cuello_encima(G, h=.0025):
+    """for G.meta['encima']: the turned-down collar lies on the dress, not in it"""
+    return lambda k, P: h * np.clip((np.hypot(P[:, 0], P[:, 1]) - G.med['r0']) / .012, 0, 1) if k == 'cuello' else np.zeros(len(P))
+
+
 def dobla_en(G, piezas):
     """for G.meta['pliegue']: the seams that join these pieces to the rest are folds, not flat cloth (a collar turned down, a lapel)"""
     def f(S, X, T, U, pz): m = np.array([n.startswith(piezas) for n in G.p])[pz]; a, b = S.par; k = S.kb.numpy(); k[m[a] != m[b]] = 0; S.kb.assign(k); return np.zeros(len(a))
@@ -170,14 +175,14 @@ def plancha(d):
 
 def boton(P, c, r=.0065, alto=.0026):
     """a button seen from the front: rim, dish and the dent it leaves in the cloth"""
-    d = np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]) / r; e = 1 / (1 + np.exp((d - 1) / .06)); return alto * e * (.80 + .20 * np.exp(-((d - .78) / .16) ** 2)) - .0006 * np.exp(-((d - 1.35) / .45) ** 2) * (1 - e)
+    d = np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]) / r; e = 1 / (1 + np.exp(np.clip((d - 1) / .06, -50, 50))); return alto * e * (.80 + .20 * np.exp(-((d - .78) / .16) ** 2)) - .0006 * np.exp(-((d - 1.35) / .45) ** 2) * (1 - e)
 
 
 def tapeta(G, k, P, y0, y1, n, encima=-1, ancho=.016, r=.0065, alto=.0012, puntada=True):
     """relief of a buttoned front whose two halves are sewn as one: the half `encima` (-1: the person's right, as women's clothes; 1: the left, as men's) laps over the other as far as `ancho` past the middle; n buttons from y1 down to y0"""
     h = np.zeros(len(P)); s = {'del_i': 1, 'del_d': -1}.get(k)
     if s is None: return h
-    x = P[:, 0]; u = x * -encima; h += plancha(x) + alto / (1 + np.exp((u - ancho) / .0006))
+    x = P[:, 0]; u = x * -encima; h += plancha(x) + alto / (1 + np.exp(np.clip((u - ancho) / .0006, -50, 50)))
     if puntada:
         for q in (ancho - .003, -ancho + .003): h -= .00035 * np.exp(-((u - q) / .0010) ** 2)
     for y in np.linspace(y1, y0, n): h += boton(P, (0, y), r)

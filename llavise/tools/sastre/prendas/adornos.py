@@ -17,16 +17,17 @@ def boton(F, i, k, v, r=.0065, alto=.003, zona=0, lados=(10, 6, 0), ovalo=1., d=
     P.append((X + N * (d + alto))[None]); M.append(N[None]); m = len(an) - 1; j = np.arange(n); g = (j + 1) % n; T = [np.vstack([np.c_[j, g, g + n], np.c_[j, g + n, j + n]]) + n * q for q in range(m - 1)] + [np.c_[j + n * (m - 1), g + n * (m - 1), np.full(n, n * m)]]; P, M = np.vstack(P), np.vstack(M); return [dict(X=P, N=M / np.linalg.norm(M, axis=1, keepdims=True), T=np.vstack(T), V=np.repeat(np.atleast_2d(v), len(P), 0), p=k, zona=zona)]
 
 
-def fleco(G, F, i, k, bordes, largo_=.08, paso=(.0075, .022, .07), ancho=(.0042, .015, .06), zona=0, cae=.75, semilla=3):
+def fleco(G, F, i, k, bordes, largo_=.08, paso=(.0066, .014, .034), ancho=(.0050, .0095, .024), zona=0, cae=.75, semilla=3):
     """fringe along the edges of piece k: each strand leaves the edge the way the cloth goes and is pulled down by its weight"""
     from patron import largo, reparte
     if paso[i] is None: return []
     o = []; rng = np.random.default_rng(semilla)
     for e in bordes:
-        q = G.p[k].borde(e); n = max(2, int(largo(q) / paso[i])); f = reparte(q, n * 2 + 1); m = f[1::2]; t = f[2::2] - f[:-1:2]; t /= np.linalg.norm(t, axis=1, keepdims=True); s = np.sign(G.p[k].area); X, N, u, w = base(F, k, m - np.c_[t[:, 1], -t[:, 0]] * s * .002); T = u * t[:, :1] + w * t[:, 1:]; D = u * t[:, 1:] * s - w * t[:, :1] * s; ab = np.array([0, -1., 0]); r = rng.normal(size=(n, 3)); L = largo_ * (1 + .10 * r[:, :1] * (i == 0)); a = ancho[i] / 2
-        d1 = D * (1 - cae * .5) + ab * cae * .5 + T * .10 * r[:, 1:2] * (i == 0); d2 = D * (1 - cae) + ab * cae + T * .16 * r[:, 2:3] * (i == 0); un = lambda z: z / np.linalg.norm(z, axis=1, keepdims=True); p0 = X - N * .0004; p1 = p0 + un(d1) * L * .4; p2 = p1 + un(d2) * L * .6; giro = T * np.cos(r[:, :1] * .7 * (i == 0)) + N * np.sin(r[:, :1] * .7 * (i == 0))
+        q = G.p[k].borde(e); n = max(2, int(largo(q) / paso[i])); f = np.asarray(reparte(q, n * 2))[:2 * n + 1]; m = f[1::2]; t = f[2::2] - f[:-1:2]; t /= np.linalg.norm(t, axis=1, keepdims=True); s = np.sign(G.p[k].area); X, N, u, w = base(F, k, m - np.c_[t[:, 1], -t[:, 0]] * s * .002); T = u * t[:, :1] + w * t[:, 1:]; D = u * t[:, 1:] * s - w * t[:, :1] * s; ab = np.array([0, -1., 0]); r = rng.normal(size=(n, 3)); L = largo_ * (1 + .10 * r[:, :1] * (i == 0)); a = ancho[i] / 2
+        d1 = D * (1 - cae * .5) + ab * cae * .5 + T * .06 * r[:, 1:2] * (i == 0); d2 = D * (1 - cae) + ab * cae + T * .09 * r[:, 2:3] * (i == 0); un = lambda z: z / np.linalg.norm(z, axis=1, keepdims=True); p0 = X - N * .0004; p1 = p0 + un(d1) * L * .4; p2 = p1 + un(d2) * L * .6; giro = T * np.cos(r[:, :1] * .7 * (i == 0)) + N * np.sin(r[:, :1] * .7 * (i == 0))
         P = np.stack([p0 - T * a, p0 + T * a, p1 - giro * a, p1 + giro * a, p2 - giro * a * .55, p2 + giro * a * .55], 1).reshape(-1, 3); b = np.arange(n)[:, None] * 6; tr = (b[:, None] + np.array([[0, 1, 3], [0, 3, 2], [2, 3, 5], [2, 5, 4]])[None]).reshape(-1, 3); g = np.cross(P[tr[:, 1]] - P[tr[:, 0]], P[tr[:, 2]] - P[tr[:, 0]]); tr = tr if (g * np.repeat(N, 4, 0)).sum() > 0 else tr[:, ::-1]
-        o.append(dict(X=P, N=np.repeat(N, 6, 0), T=tr, V=np.repeat(m, 6, 0), p=k, zona=zona))
+        if i: P = P.reshape(-1, 6, 3)[:, [0, 1, 4, 5]].reshape(-1, 3); tr = (np.arange(n)[:, None, None] * 4 + np.array([[0, 1, 3], [0, 3, 2]])[None]).reshape(-1, 3); g = np.cross(P[tr[:, 1]] - P[tr[:, 0]], P[tr[:, 2]] - P[tr[:, 0]]); tr = tr if (g * np.repeat(N, 2, 0)).sum() > 0 else tr[:, ::-1]   # further off, one piece each
+        q = len(P) // n; o.append(dict(X=P, N=np.repeat(N, q, 0), T=tr, V=np.repeat(m, q, 0), p=k, zona=zona))
     return o
 
 
