@@ -8,22 +8,24 @@ Coordinator's brief, the parts that bind:
 - A locksmith's cutaway at a three-quarter angle, on a door or a felt bench, one warm lamp, soft shadow, a little depth of field. No flat fills, outlines or icons. What the player must read is carried by the object (a pin that binds, a wrench that bends), engraved brass gauges only where it cannot be. Readable at phone size.
 - One WebGL context in the game (reuse `gfx.renderer`); own renderer only in `tests/lock.html`. Free everything on close. Low quality: under 150 k triangles, 16 MB of textures, 30 fps on a mid-range phone.
 - Everything moves like a mass on a spring. Order: pasadores first (show the player its frames, desktop 1280x720 and phone portrait, early), then guardas, candao, palancas, then oido, cadena, trece. A family left in 2D is acceptable; a half-finished 3D one is not.
-- Handover order: "leave `js/lock.js` drawing exactly as it did (2D) unless a 3D family is complete and switchable". None is, so the hook is OUT.
+## State: all seven families are 3D and in the game
+`js/lock3d.js` has the table VIEWS (pines, guardas, candao, palancas, oido, cadena, trece). The hook is IN `js/lock.js`; `hook.mjs` is history, do not run it. A family taken out of VIEWS, or a view that throws, falls back to its 2D drawing.
+| view | what it is | notes |
+|---|---|---|
+| pines | brass cylinder cut open | as before |
+| guardas | iron case with its half barrel, steel wards, brass key bush | the door's planks were covering the barrel, which is why it did not read as a lock: they are now cut round the case |
+| candao | padlock in its cradle | leaked its reflection map on every opening (`this.pm` was overwritten): mended |
+| palancas | levers pierced with an eight-point star | the yellow posts were the near side of the case: it is sawn off now |
+| oido | a little organ: bellows, tin pipes with a brass stop, two wires | the wires are the two waves; the bead on the rail is `s.clean` |
+| cadena | wet links with a hanging lock each, capstan, water | float on the brass rail = time to the next wave, bell = it is here |
+| trece | ebony board, bone keys, stars coming down the grooves | brass star soft, red star loud; door with thirteen studs at the left |
 
-## Where things are
-| file | state |
-|---|---|
-| `llavise/js/lock3d.js`, `llavise/js/lock3d/{lib,pines,guardas,candao,palancas}.js` | in the tree, parse, **called by nobody** |
-| `handoff/lock3d/hook.mjs` | `node handoff/lock3d/hook.mjs on` / `off`, from the repo root: puts the five edits into `js/lock.js` or removes them |
-| `handoff/lock3d/snap.mjs`, `jobs.json` | takes posed frames of any lock (see its first lines) |
-| `handoff/lock3d/frames/` | see below |
+"sierpes/armario failed to render" was not a fault of the lock: a pose with `s.done = true` closes the panel after 1.15 s, before the picture was taken. To pose a finished lock set `ui._lp.finish = () => {}` first.
+Test page: `tests/lock.html?id=ch11/4&nocard&q=low|high` (`&touch`). It now honours `q`; before, it always ran at medium.
 
-Nothing external to fetch: every texture is painted in code, no downloads, no licences. Playwright is only for the frames.
-
-## DONE, and how far it was checked
-- `lib.js` (stage, materials, geometry, tools) and **pines**: ONE frame rendered and looked at, `frames/pines_first_frame.jpg` (giralda/reja, high, desktop). It already reads as an object: brass block, bores, coils, spool and serrated drivers, pick, wrench, set-line glint. After it I changed, WITHOUT seeing the result: finer brushing (it looked like wood grain), whiter lamp, paler brass, darker bronze body, less film grain, brighter backdrop.
-- Frames kept: only `frames/pines_first_frame.jpg` (the helper was cut off by the usage limit before a second batch was rendered or looked at).
-- NEVER verified: phone portrait; `low` quality; the opening animation; any motion live; the in-game path (sharing `gfx.renderer`, the held world frame, the rotated blit); dispose/leaks; frame rate; `reverse` locks (ch12/cerrar, ch12b/casa); triangle count (first frame's counter was accumulating: fixed since, `view.tris` now counts one frame INCLUDING the shadow pass); textures were 14 MB at high (2.8 MB per painted set with colour at 512, a quarter of that at low).
+**Checked**: `node tests/lock_solve.mjs` "all locks open"; all seven seen at 1280x720, 412x915 and 915x412; opening animation of pines, oido, cadena, trece; keys W, D, Space on those four; no geometry or texture left after eight openings of oido, cadena, trece, guardas, palancas and three of candao, pines;
+in the real game guardas, palancas, oido (PC) and guardas, cadena (phone size) share the one WebGL context; after closing, the geometry count goes back to 712 on PC, and went 571 to 572 at phone size (the odd one not traced). Low (without pines): 13-44 k triangles, 3.5-4.5 MB of textures. High: 14-76 k, 14-18 MB. 60 frames a second on the laptop's card.
+**Not checked**: frame rate on a real phone; a lock played from start to end by hand in the new three views; `reverse` locks (ch12/cerrar was only posed); guardas or cadena with a pursuer (`pause: false`).
 
 ## How `js/lock.js` draws (all in the object `DRAW`, one function per family, called by `paint()` inside `openLock`)
 `DRAW[family](s, k, e)`: s = the running simulation, k = 2D helpers, e = 0..1 opening animation (eased, 0.7 s after `s.done`). Picture is 640 x 300, `W,H`; hand columns are `colX(i,n) = 190 + (i+.5)*420/n`. **Input reads that same x** (`toX`), so in pines, palancas, oido, cadena and trece part i must be SEEN at colX(i,n), and in guardas depth d at x = 206 + d*388. candao does not use x: free layout. Common state: `s.t` time, `s.T` tension 0..1, `s.cur` part in hand, `s.down` pushing, `s.want` push, `s.stress` 0..1 (pick about to break), `s.gap` >0 just after a break, `s.got`, `s.done`, `s.lost`, `s.d` difficulty, `s.o` options (`lesson`, `reverse`, `refuse`), `s.o.skill`; parts `s.P[i]` have `flash` and `bad` (1 -> 0, good/bad blink).
@@ -40,15 +42,8 @@ Nothing external to fetch: every texture is painted in code, no downloads, no li
 `Stage.paint`: draws the lock scene into its own half-float target (MSAA 4, mipmaps for bloom, depth texture for the lens blur above `low`), develops it (blur, bloom, vignette, film curve, grain, sRGB) into a corner of the game's canvas, and in the same task `drawImage`s that corner into the panel's 2D canvas; the world is drawn after it in the same frame and covers it. If the picture is wider than the game's canvas (phone portrait) it is drawn transposed. `keep()` saves and restores renderer state (the game's renderer has no depth buffer and `info.autoReset=false`). `hold()` shadows `gfx.render` while `ui.paused`: the last world frame is kept in a FramebufferTexture and shown, so the city is not redrawn behind a paused lock; with a pursuer (`pause:false`) the world runs as before. Check it on resize and on fades.
 `stage.px(x, y, z)` gives the world point seen at a picture pixel, `stage.cols(n)` the world x of the columns. Pose code runs in `pose(dt, e)` from the simulation's state only.
 
-## LEFT, in order
-1. Hook on, serve the page, run `jobs.json`, look at every frame; tune pines (contrast of key pins against bores, the lamp on the pin in hand, phone size at `q=low&touch`), then check it live and in the game. Consider a taller picture in portrait: `cv` is 640:300 in `css/lock.css`, `paint()` uses `cw*H/W`, and `RANGE()` (drag distance) follows its height, so that one changes the feel: ask first.
-2. guardas, candao, palancas: written in full, tune the same way. Ideas behind them:
-   guardas = the hollow half barrel of an iron case; the key's bit really turns from the bottom past the back to the top (`phi`), ward plates across the barrel's wall. candao = body on its side in a cradle; the shackle's upper leg is the locking bar and its thickness IS the tolerance `s.w`; force on an engraved brass slot with a pointer and a rider at the last blow; mallet at the right. palancas = levers side by side, gates in their front edge, the stump a bar across them that sinks into -z.
-3. oido (not written): tin and wood pipes at the columns (tops at y 124 + 26*i/(n-1), slide between y 210 and top+14), a brass knob in a slot as the "pitón"; two stretched wires across y 67 as the two waves (formulas in `DRAW.oido`), merging and catching the light when near; a bead on a rail for `s.clean`; leather bellows at x 95 whose height is `s.air`; dust from the mouths. Painters `tin`, `leather`, `wood` are ready in lib.
-4. cadena (not written): wet iron links at the columns, bronze bolts rising with `q`, link opens when set; a water surface (sum of sines, dark, clearcoat) rising with `swell`; the capstan wheel at (78,112), angle formula in `DRAW.cadena`; a float on a brass tide rail for the countdown.
-5. trece (not written): bone keys with engraved numbers that dip, turned brass (soft) and red enamel (loud) knobs sliding down grooves to a brass line at y 214, long ones with a tail; a brass wind gauge at (95,132) with thirteen studs and the crack of light that opens with `e`. Painter `bone` is ready.
-6. Then: triangles and MB at `low`, leaks after 20 opens (`renderer.info.memory`), `node tests/lock_solve.mjs`, ENGINE.md paragraph.
-Until a family is good, take it out of `VIEWS` in `js/lock3d.js`: `makeView` returns null and that family keeps its drawing. That is the switch.
+## LEFT
+A taller picture on phones held upright would show the locks bigger: `cv` is 640:300 in `css/lock.css`, `paint()` uses `cw*H/W`, and `RANGE()` (drag distance) follows its height, so it changes the feel: ask the player first.
 
 ## Running
 Serve `llavise/` on port 8801 (any static server, e.g. `npx http-server llavise -p 8801 -c-1`), open `tests/lock.html?id=giralda/reja&nocard&q=high` (`&touch`, `q=low`, `&skill=2`). The console has `ui._lp.sim` and `ui._lp.view`. `chk.sh` did not cover `js/lock3d/*.js`: check those too with `node --input-type=module --check < file`.

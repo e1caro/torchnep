@@ -143,10 +143,11 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 @keyframes mk-pulse { 0%, 100% { transform: scale(.86); } 50% { transform: scale(1.08); } }
 .aw { position: absolute; left: 0; top: 0; width: 30px; height: 40px; margin: -40px 0 0 -15px; font-family: var(--text); font-weight: 800; font-size: 34px; line-height: 40px; text-align: center; will-change: transform; }
 .aw i { position: absolute; inset: 0; font-style: normal; }
-.aw .aw-b { color: rgba(239, 231, 214, .5); text-shadow: 0 0 4px #05071a, 0 0 9px #05071a, 0 1px 2px #05071a; }
-.aw .aw-f { color: var(--lantern); clip-path: inset(var(--cut, 100%) 0 0 0); }
+.aw { --filo: 1.5px 0 0 #05071a, -1.5px 0 0 #05071a, 0 1.5px 0 #05071a, 0 -1.5px 0 #05071a, 1px 1px 0 #05071a, -1px -1px 0 #05071a, 1px -1px 0 #05071a, -1px 1px 0 #05071a; }   /* a dark edge: the mark must be seen on a pale wall and on an ochre one */
+.aw .aw-b { color: #8d8a86; text-shadow: var(--filo), 0 0 9px #05071a; }
+.aw .aw-f { color: var(--lantern); text-shadow: var(--filo); clip-path: inset(var(--cut, 100%) 0 0 0); }
 .aw.chase .aw-b { display: none; }
-.aw.chase .aw-f { color: #ff4a36; clip-path: none; text-shadow: 0 0 12px rgba(255, 60, 40, .9); animation: aw-jolt .5s ease-out; }
+.aw.chase .aw-f { color: #ff4a36; clip-path: none; text-shadow: var(--filo), 0 0 12px rgba(255, 60, 40, .9); animation: aw-jolt .5s ease-out; }
 @keyframes aw-jolt { 0% { transform: scale(2); } 100% { transform: scale(1); } }
 .mk-l { border-radius: 2px; }
 
