@@ -56,7 +56,7 @@ function padilla(g) {
 /** Optional, behind the locked door of the store: Itimad, treading her mud. */
 function itimad(g) {
   if (g.actor('itimad')) return; g.spawn('itimad', 'folk', 'itiBarro', { seed: 1177, sex: 'f', name: 'Itimad', fixed: true });
-  encuentro(g, 'itimad', 'itimad', 'Acercarse al barro', { stand: 'itiEspe', face: '@itimad', from: 'itiCam', to: 'itiMira', fov: 42, r: 2.4, visit: { r: 45, door: 'almacen' } });
+  encuentro(g, 'itimad', 'itimad', 'Acercarse al barro', { stand: 'itiEspe', face: '@itimad', from: 'itiCam', to: 'itiMira', fov: 42, r: 2.4, visit: { r: 45, door: 'almacen', sec: 70 } });
 }
 /** The man who listens to the pipes: with him the chapter ends, and he says which way it goes on. */
 function canero(g) {

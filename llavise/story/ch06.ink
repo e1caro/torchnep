@@ -446,8 +446,8 @@ Espe: ¿Por qué nadie me dice nunca «toca, Espe, toca»?
 
 === coronel ===
 Una monja alta, con el velo echao hasta la barbilla. Está sentada al lao de una puerta chica, como quien guarda un sitio. # codex:tile_coronel
-Coronel: Miradla bien, vos que sois del oficio. La mandé hacer yo.
-Espe: Hoja de nogal, tres cerrojos... Por este lao no tiene ojo.
+Coronel: Miradla bien, vos que sois del oficio. La mandé hacer yo. # shot:coroB:coroPuerta:40
+Espe: Hoja de nogal, tres cerrojos... Por este lao no tiene ojo. # cam:auto
 Coronel: No.
 Espe: ¿Y si alguien llama?
 Coronel: Se le oye. # wait:0.8
@@ -463,11 +463,11 @@ Coronel: Ni en cabeza.
 
 === demandadera ===
 Una mujer con mantón y una cesta tapá, en el sitio donde se ve a to el que entra. Habla de lao, sin mover la cabeza. # codex:tile_becquer
-Demandadera: ¿Ves al de la capa grana? Marqués. Viene por la condesa viuda. La condesa viuda viene por el sermón. Así llevan desde Felipe Segundo.
-Demandadera: Ese otro, con tanta cruz en el pecho, tiene pa comprar la calle. Y se trae el cabo de vela de su casa, y luego se lo lleva.
-Espe: ¿Y esa del abrigo?
-Demandadera: Esa ha llegao a su hora, no tiene na. Ahora, la de amarillo... Esa está en los papeles. Muerta de un susto, dicen. Y en zapatillas de deporte.
-Espe: Señora, que la de amarillo soy yo.
+Demandadera: ¿Ves al de la capa grana? Marqués. Viene por la condesa viuda. La condesa viuda viene por el sermón. Así llevan desde Felipe Segundo. # shot:demB:demMarques:30
+Demandadera: Ese otro, con tanta cruz en el pecho, tiene pa comprar la calle. Y se trae el cabo de vela de su casa, y luego se lo lleva. # shot:demB:demCruces:28
+Espe: ¿Y esa del abrigo? # cam:auto
+Demandadera: Esa ha llegao a su hora, no tiene na. Ahora, la de amarillo... Esa está en los papeles. Muerta de un susto, dicen. Y en zapatillas de deporte. # shot:demB:demAbrigo:24
+Espe: Señora, que la de amarillo soy yo. # cam:auto
 Demandadera: Calla, hija, que me pierdo.
 Espe: ¿Y al organista qué le pasó?
 Demandadera: Un mareo, dicen. Yo no digo na. Yo digo que subieron al coro cuatro mareos, y con guantes.
@@ -476,7 +476,7 @@ Demandadera: Esto se lo conté yo tal cual a un muchacho con ojeras, que lo apun
 
 === hija ===
 Una novicia limpia una reja con un pañito, mu despacio. Al otro lao de la reja está el fuelle del órgano.
-Novicia: Bajito, que oye crecer la hierba. Ese de arriba es mi padre.
+Novicia: Bajito, que oye crecer la hierba. Ese de arriba es mi padre. # cam:auto # pose:novicia
 Espe: Dice que está constipao.
 Novicia: Ustedes decirle que sí. # wait:0.6
 Novicia: Al año de aquello me senté yo en su banco, por no dejarlo solo. Puse las manos. Y sonó. Y yo no había apretao entoavía.

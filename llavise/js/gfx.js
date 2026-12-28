@@ -134,7 +134,8 @@ const WATER_FS = /* glsl */`
 
 const SHAFT_FS = /* glsl */`
   varying vec3 vN; varying vec3 vV; varying float vH; uniform vec3 color; uniform float strength, time;
-  void main() { float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float g = smoothstep(0.0, 0.25, vH) * (0.35 + 0.65 * vH);
+  void main() { float d = length(vV), e = dot(normalize(vN), vV / d), edge = e * e * e * e * (0.12 + 0.88 * smoothstep(1.5, 16.0, d));   // no outline, and no wall of light when it is near
+    float g = smoothstep(0.0, 0.25, vH) * (0.35 + 0.65 * vH);
     gl_FragColor = vec4(color * strength * edge * g, 1.0); }`;
 const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; attribute float h01;
   void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; vH = h01; gl_Position = projectionMatrix * mv; }`;
@@ -172,7 +173,7 @@ export class Gfx {
     this.pmrem = new THREE.PMREMGenerator(r);
 
     // lamp glow sprites and pools of light on the ground: one draw each for the whole district
-    this.glowTex = radialTexture(64, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.45)'], [0.6, 'rgba(255,255,255,0.1)'], [1, 'rgba(255,255,255,0)']]);
+    this.glowTex = radialTexture(128, Array.from({ length: 17 }, (_, i) => [i / 16, `rgba(255,255,255,${((1 - i / 16) ** 3).toFixed(4)})`]));   // it dies out slowly: with a straight fall every lamp hung in a disc
     this.poolTex = radialTexture(128, [[0, 'rgba(255,255,255,0.9)'], [0.35, 'rgba(255,255,255,0.4)'], [0.75, 'rgba(255,255,255,0.08)'], [1, 'rgba(255,255,255,0)']]);
     this.noiseTex = noiseTexture(128);
     this.setupPost();
@@ -258,7 +259,7 @@ export class Gfx {
     for (const o of [this.glow, this.pools]) if (o) { this.world.remove(o); o.geometry.dispose(); o.material.dispose(); } this.glow = this.pools = null;   // called again when a level adds shafts or changes a lamp: replace, never pile up
     if (!lamps.length) return;
     const n = lamps.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), c = new THREE.Color();
-    lamps.forEach((l, i) => { pos.set([l.pos.x, l.pos.y, l.pos.z], i * 3); c.set(l.color ?? 0xffb45e); col.set([c.r, c.g, c.b], i * 3); size[i] = (l.intensity ?? 1) * 1.0; });
+    lamps.forEach((l, i) => { { const q = l.glow ?? l.pos; pos.set([q.x, q.y, q.z], i * 3); } c.set(l.color ?? 0xffb45e); col.set([c.r, c.g, c.b], i * 3); size[i] = (l.intensity ?? 1) * 1.0; if (l.shaft) col.fill(0, i * 3, i * 3 + 3); });   // the light at the foot of a column has no lantern: no ball of light in the air
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('size', new THREE.BufferAttribute(size, 1));
     const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,   // adds light and leaves alpha alone: later passes read it, and every halo showed its square
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
@@ -269,7 +270,7 @@ export class Gfx {
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const pools = this.pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, n);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V();
-    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)); s.set(r, 1, r); m4.compose(V(l.pos.x, gy + 0.03, l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
+    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = Math.min(clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)), (l.reach ?? 9) * 2); s.set(r, 1, r); m4.compose(V(l.pos.x, gy + 0.03, l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
     pools.frustumCulled = false; pools.renderOrder = 2; this.world.add(pools);
   }
 
@@ -284,7 +285,7 @@ export class Gfx {
     }
     const merged = mergeSimple(geos);
     const m = this.shaftMesh = new THREE.Mesh(merged, new THREE.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-      uniforms: { color: { value: C(list[0].color ?? 0x9db8ff) }, strength: { value: 0.16 }, time: { value: 0 } } }));
+      uniforms: { color: { value: C(list[0].color ?? 0x9db8ff) }, strength: { value: 0.21 }, time: { value: 0 } } }));
     m.renderOrder = 4; this.world.add(m);
   }
 
