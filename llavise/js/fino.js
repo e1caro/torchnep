@@ -438,7 +438,7 @@ export function trunk(g, P, r, k, seed = 1) {
 }
 /** A stone step that feet have worn for centuries: its nose is round and its middle lies lower. Front to +z; ends: close its two sides. */
 export function tread(b, mat, x0, y0, z0, x1, y1, z1, ends = true, dip = 0.016) {
-  const g = b._b(mat), t0 = g.ni, L = x1 - x0, n = half() ? clamp(Math.round(L / 0.4), 2, 10) : clamp(Math.round(L / 0.16), 6, 26), r = Math.min(0.026, (y1 - y0) * 0.45), arc = half() ? 2 : 4, base = g.nv, np = arc + 3, e = b.m.elements, sd = [e[12] + x0, e[13] + y1, e[14] + z1]; g.room((n + 1) * np, n * (np - 1) * 6 + 60);
+  const g = b._b(mat), t0 = g.ni, L = x1 - x0, n = half() ? clamp(Math.round(L / 0.4), 2, 10) : clamp(Math.round(L / 0.16), 6, 26), r = Math.min(0.026, (y1 - y0) * 0.45), arc = half() ? 2 : 4, base = g.nv, np = arc + 3, e = b.m.elements, sd = [e[12] + x0, e[13] + y1, e[14] + z1]; g.room((n + 1) * np + 2 * (np + 1), n * (np - 1) * 6 + 60);
   const low = t => dip * Math.max(0, 1 - (2 * t - 1) ** 2) ** 1.4;
   for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + L * t, d = low(t), k = i % n ? (dice(sd[0] + i, sd[1], sd[2]) > 0.8 ? 0.011 : 0) * dice(i, sd[2], sd[0]) + 0.004 * dice(sd[2], i, sd[1]) : 0, nx = (low(Math.min(1, t + 0.02)) - low(Math.max(0, t - 0.02))) / (0.04 * L), Y = y1 - d - k * 0.6, Z = z1 - k; g.v(x, y0, Z, 0, 0, 1, x, y0);
     for (let j = 0; j <= arc; j++) { const a = j / arc * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); g.v(x, Y - r + r * s, Z - r + r * c, nx * s, s, c, x, Y - r + r * a); } g.v(x, y1 - d * 0.7, z0, nx, 1, 0, x, y1 + (z1 - z0)); }

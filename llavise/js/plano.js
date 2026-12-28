@@ -16,6 +16,7 @@ const LUGARES = {
   alameda: { ch: ['ch03b'], name: 'La Alameda de Hércules', note: 'Abajo sigue siendo laguna' },
   muerte: { ch: ['ch04'], name: 'La Calle de la Muerte', note: 'Arriba le pusieron Susona' },
   banos: { ch: ['ch05'], name: 'Los Baños', note: 'Debajo de la calle Baños' },
+  macarena: { ch: ['ch05b'], name: 'La Muralla', note: 'Por fuera también hay gente' },
   santaines: { ch: ['ch06'], name: 'Santa Inés', note: 'El órgano de Maese Pérez' },
   triana: { ch: ['ch07'], name: 'Triana', note: 'Al otro lao del río enterrao' },
   castillo: { ch: ['ch08'], name: 'El Santo Oficio', note: 'Debajo del mercao, en el castillo' },
