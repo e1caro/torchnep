@@ -265,7 +265,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -348,7 +348,7 @@ export class Gfx {
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, keep: (x, y, z, rad) => { x -= cp0.x; y -= cp0.y; z -= cp0.z; const d = Math.sqrt(x * x + y * y + z * z); return d - rad <= cut && rad >= d * 0.012; } }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
+    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, thin: this.mirrorThin, keep: (x, y, z, rad) => { x -= cp0.x; y -= cp0.y; z -= cp0.z; const d = Math.sqrt(x * x + y * y + z * z); return d - rad <= cut && rad >= d * 0.012; } }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 

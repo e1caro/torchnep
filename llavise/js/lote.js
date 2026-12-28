@@ -52,11 +52,11 @@ export class Lote {
   /** Only for tests, with ?lote=2 in the address: the place is there in both ways, and this changes from one to the other. */
   old(on) { this.off = on; for (const m of this.twins) m.visible = on; if (on) { this.all(false); for (const g of this.guests.values()) this.out(g); } else this.settle(); }
 
-  /** The pieces that this camera sees. plain: only the simple shapes; keep(x, y, z, radius): who is worth drawing (mirrors, js/gfx.js). */
-  cull(cam, { plain = false, keep = null } = {}) {
+  /** The pieces that this camera sees. plain: only the simple shapes; keep(x, y, z, radius): who is worth drawing; thin: names of materials to leave out (mirrors, js/gfx.js). */
+  cull(cam, { plain = false, keep = null, thin = null } = {}) {
     if (!this.done || this.off) return; planes(cam); const S = this.seen, { x, y, z } = _v.setFromMatrixPosition(cam.matrixWorld), H = this.hides, lens = (cam.fov ?? 55) / 55; if (!plain) this.eye = [x, y, z, lens]; S.length = 0;
     for (const c of this.cells) { const a = c.box.min, b = c.box.max; if (!inside(a.x, a.y, a.z, b.x, b.y, b.z)) continue; const dx = Math.max(a.x - x, 0, x - b.x), dy = Math.max(a.y - y, 0, y - b.y), dz = Math.max(a.z - z, 0, z - b.z); c.d = dx * dx + dy * dy + dz * dz; let i = S.length; while (i > 0 && S[i - 1].d > c.d) { S[i] = S[i - 1]; i--; } S[i] = c; }
-    for (const m of this.mats.values()) { const L = m.list, n = S.length, back = m.mat.transparent; L.clear(); for (let i = 0; i < n; i++) { const c = S[back ? n - 1 - i : i], b = m.by.get(c.id);   // what is seen through goes from far to near
+    for (const m of this.mats.values()) { const L = m.list, n = S.length, back = m.mat.transparent; L.clear(); if (thin?.has(m.mat.name)) { m.mesh.visible = false; continue; } for (let i = 0; i < n; i++) { const c = S[back ? n - 1 - i : i], b = m.by.get(c.id);   // what is seen through goes from far to near
        if (!b || H && !H(b.id)) continue; const q = b.x, s = b.s; if (keep && !keep(s[0], s[1], s[2], s[3]) || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); }
       if (m.guests) for (const g of m.guests) { const q = g.x; if (!this.on[g.k] || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; if (keep) { const s = round(g); if (!keep(s[0], s[1], s[2], s[3])) continue; } const w = g.o.doble, i = g.slot.i; if (!w) { L.put(i, g.ni); continue; } const e = g.o.matrixWorld.elements, dx = e[12] - x, dy = e[13] - y, dz = e[14] - z; if (Math.sqrt(dx * dx + dy * dy + dz * dz) * lens < w.D) L.put(i, w.a); else L.put(i + w.a, w.b); }   // near and far shapes: as aligera (js/objetos.js)
       m.mesh.visible = L.n > 0; }
