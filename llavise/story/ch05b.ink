@@ -289,10 +289,10 @@ El del canario: Perdonen. Si ustedes no van a pasar, me toca a mí. # face:delca
 A él lo traen dos faroles. En el ventanillo sigue el paraguas. A Espe le queda una ganzúa buena, y tiempo pa una cosa.
 * [Atrancar el torno. «De aquí no echan a nadie más.»]
     ~ extramuros = "torno"
-    Espe: De aquí no echan a nadie más.
+    Espe: De aquí no echan a nadie más. # flag:extramuros:torno
     La ganzúa entra entre dos dientes, y se parte. Al torno le da hipo. Y se clava. # shot:camDiente:lookDiente:40 # pose:delcanario:point # sfx:pin_fail # shake:0.2
-    Aduanero: ¡Avería en la mesa tres! ¡Que venga la mesa uno! # shot:camAveria:@aduanero:26
-    Se levanta corriendo. Y viene. # walk:aduanero:mesa1
+    Aduanero: ¡Avería en la mesa tres! ¡Que venga la mesa uno! # shot:camAveria:@aduanero:26 # face:aduanero:espe
+    Se levanta corriendo. Y viene. # walk:aduanero:averia # wait:0.6
     El del canario: ¿Entonces me puedo ir a mi casa? # cam:auto # pose:delcanario
     Espe: Silbando.
     El del canario: ...¿Entero?
@@ -301,7 +301,7 @@ A él lo traen dos faroles. En el ventanillo sigue el paraguas. A Espe le queda 
     Blanco White: Well done. Por mí no se apuren. Tengo mucha práctica en no entrar.
 * [Abrirle a uno. «¡El del paraguas, corra!»]
     ~ extramuros = "blanco"
-    Espe: ¡El del paraguas, corra!
+    Espe: ¡El del paraguas, corra! # flag:extramuros:blanco
     La puerta de la casa de Madeja se mueve por primera vez desde aquella noche. Un palmo. Dos. No chirría. # shot:camAbre:lookAbre:46 # sfx:lock_open # door:casa:open # wait:1.4
     Un caballero entra de lao, cierra el paraguas y se queda con un pie en el aire. # wait:1.6
     Blanco White: ¿Ya?
@@ -309,7 +309,7 @@ A él lo traen dos faroles. En el ventanillo sigue el paraguas. A Espe le queda 
     Blanco White: Pues no noto nada. ...Oh, dear. # wait:0.8
     Blanco White: Lo noto todo. # wait:0.6
     Madeja: Con Dios, puerta. # cam:auto # door:casa:close # sfx:door_slam
-    Detrás, el torno hace clac. Una vez. Al canario se le oye ya por fuera. # shot:camClac:lookClac:44 # pose:delcanario:point # sfx:gate_slam # wait:1.6
+    Detrás, el torno hace clac. Una vez. Al canario se le oye ya por fuera. # shot:camClac:lookClac:54 # pose:delcanario:point # sfx:gate_slam # wait:1.6
     Espe: ...
     Madeja: Había tiempo pa una cosa.
     Espe: Ya lo sé.

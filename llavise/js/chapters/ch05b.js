@@ -201,7 +201,7 @@ export default {
         g.objective('Entra', 't6'); await g.reach('t6', { r: 1.4 }); w.ultima = 't6'; w.haciaE = T.t6.yaw + PI / 2;
         // the woman of the broom, for whoever stops at her window
         const to = g.thing('tomasa', 'galeria', 'Hablar con la mujer de la escoba', async () => {
-          to.enabled = false; w.tramo = null; await g.cine(async () => { m.stop(); m.teleport(g.pt('galMad')); await g.walk('galeria'); mira(g, g.actor('tiatomasa').pos); m.face(g.actor('tiatomasa').pos); g.shot('camTomasa', '@tiatomasa', { fov: 46, move: [0, 0, 0] }); await g.wait(1.2); g.release(); await g.say('tomasa'); await g.fadeOut(0.6); g.sfx('splash', F.t5.at); g.place('puerta5', T.t5.yaw + PI / 2); m.teleport(g.pt('puerta5Mad')); F.t5.pon(false); await g.wait(0.7); await g.fadeIn(0.7); });
+          to.enabled = false; w.tramo = null; await g.cine(async () => { m.stop(); m.teleport(g.pt('galMad')); await g.walk('galeria'); mira(g, g.actor('tiatomasa').pos); m.face(g.actor('tiatomasa').pos); g.shot('camTomasa', '@tiatomasa', { fov: 46, move: [0, 0, 0] }); await g.wait(1.2); await g.say('tomasa'); await g.fadeOut(0.6); g.sfx('splash', F.t5.at); g.place('puerta5', T.t5.yaw + PI / 2); m.teleport(g.pt('puerta5Mad')); F.t5.pon(false); await g.wait(0.7); await g.fadeIn(0.7); });
           m.follow(g.player, FOLLOW); g.toast('Al farol de la torre que viene le ha caío un cubo de agua. Desde una ventana.', { sec: 5 }); w.tomasa = true; w.tramo = 1;
         }, { r: 2.2, visit: 5 });
         const tb = (async () => { await g.until(() => flat(g.player.pos, g.pt('galW')) < 2.2 || w.tomasa, { label: 'the gallery', timeout: 1e9 }); w.ultima = 'galW'; g.objective('La Torre Blanca no tiene farol. Tiene ventana', 'ante_t5'); })().catch(() => {}); void tb;
@@ -274,7 +274,7 @@ export default {
 
     { id: 'torno', at: 'espeTorno',
       setup(g) {
-        const w = g.world, H = w.handles, F = H.F; ventanillo(g, true); madeja(g, 'madTorno', false); put(g, 'madeja', 'madTorno'); const b = blanco(g, 'fuera1'); put(g, 'blancowhite', 'fuera1'); b.sube = true; b.k = 0; vecina(g, 'fuera5'); fisico(g, 'fuera4'); g.despawn('amolao', 'chiflo'); w.hiloVivo = false; if (H.hilo) H.hilo.mesh.visible = false; H.barrera.rotation.z = 1.25;
+        const w = g.world, H = w.handles, F = H.F; ventanillo(g, true); put(g, 'aduanero', 'mesa3'); { const A = g.actor('aduanero'); if (A) A.walkSpeed = 3.4; } madeja(g, 'madTorno', false); put(g, 'madeja', 'madTorno'); const b = blanco(g, 'fuera1'); put(g, 'blancowhite', 'fuera1'); b.sube = true; b.k = 0; vecina(g, 'fuera5'); fisico(g, 'fuera4'); g.despawn('amolao', 'chiflo'); w.hiloVivo = false; if (H.hilo) H.hilo.mesh.visible = false; H.barrera.rotation.z = 1.25;
         for (const [k, x] of [['t5', 30], ['t6', 21], ['t7', 15.2]]) { F[k].pon(true); F[k].vel = 2; F[k].a = V(x, 0, -4.7); }
         const d = delcanario(g, 'dcTorno'); put(g, 'delcanario', 'dcTorno'); d.hide(true); for (const [i, p] of [[1, 'dcF1'], [2, 'dcF2']]) g.spawn('farol' + i, 'familiar', p, { seed: 10 + i * 3, name: 'Familiar' }).hide(true);
       },
@@ -286,8 +286,8 @@ export default {
           F.t7.a = V(lerp(15.2, 12.6, prisa), 0, -4.7); F.t6.a = V(lerp(21, 15.6, prisa), 0, -4.4); F.t5.a = V(lerp(30, 19, prisa), 0, -4.6);
           if (hipo < 0 && sale < 0) { giro = 0.10 * Math.sin(tt * 1.1) * (m.pose === 'point' ? 1 : 0.25); H.eje.rotation.y = ang + giro; }
           if (e === 'torno' && D.pose === 'point' && hipo < 0) { hipo = 0; g.burst([0.03, 1.05, TORNO[1]], { n: 16, color: 0xffd27a, speed: 2.2, life: 0.4 }); } if (hipo >= 0) { hipo += dt; H.eje.rotation.y = ang + (hipo < 0.5 ? 0.16 * Math.sin(hipo * 34) * (1 - hipo * 2) : 0) + 0.11; }
-          if (e === 'blanco' && H.casa.target && entra < 0) { entra = -1.0; fase = 1; bz.copy(B.pos); } if (fase === 1) { entra += dt; const k = sst(entra / 2.4), q = g.pt('dentroB'); B.pos.set(lerp(bz.x, q.x, sst(k * 1.2 - 0.1)), 0, lerp(bz.z, q.z, k)); B.vis.copy(B.pos); B.speed = k > 0.02 && k < 0.98 ? 0.9 : 0; B.yaw = lerp(0, 0.35, k); B.cerrado = sst((entra - 0.3) / 1.0); B.place(); if (k >= 1) fase = 2; }
-          if (e === 'blanco' && D.pose === 'point' && sale < 0) { sale = 0; g.sfx('trinquete', H.eje.position); } if (sale >= 0 && sale < 9) { sale += dt; const k = sst(sale / 1.5); H.eje.rotation.y = ang - k * PI * 2 / 3; if (!D.fuera) { D.agent && g.eng.nav.removeAgent(D.agent); D.agent = null; D.setPose(null); D.fuera = true; } D.pos.set(-0.36, 0, lerp(-6.4, -9.8, k)); D.vis.copy(D.pos); D.yaw = PI; D.place(); if (sale > 1.7 && sale - dt <= 1.7) g.sfx('canario', D.pos); }
+          if (e === 'blanco' && H.casa.target && !fase) { entra = -0.8; fase = 1; bz.copy(B.pos); } if (fase === 1) { entra += dt; const k = sst(entra / 2.4), q = g.pt('dentroB'); B.pos.set(lerp(bz.x, q.x, sst(k * 1.2 - 0.1)), 0, lerp(bz.z, q.z, k)); B.vis.copy(B.pos); B.speed = k > 0.02 && k < 0.98 ? 0.9 : 0; B.yaw = lerp(0, 0.35, k); B.cerrado = sst((entra - 0.3) / 1.0); B.place(); if (k >= 1) fase = 2; }
+          if (e === 'blanco' && D.pose === 'point' && sale < 0) { sale = 0; g.sfx('trinquete', H.eje.position); } if (sale >= 0 && sale < 9) { sale += dt; const k = sst(sale / 1.5); H.eje.rotation.y = ang - k * PI * 2 / 3; if (!D.fuera) { D.agent && g.eng.nav.removeAgent(D.agent); D.agent = null; D.setPose(null); D.fuera = true; } { const q = sst((sale - 1.3) / 2.2); D.pos.set(lerp(-0.36, 0.95, q), 0, lerp(-6.4, -8.5, k) - 1.45 * q); D.speed = q < 0.97 ? 1.0 : 0; D.yaw = lerp(PI, PI - 0.62, sst(sale - 1.2)); } D.vis.copy(D.pos); D.place(); if (sale > 1.7 && sale - dt <= 1.7) g.sfx('canario', D.pos); }
           return false;
         });
         await g.cine(async () => {
