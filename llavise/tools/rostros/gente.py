@@ -19,7 +19,7 @@ who('espe', sex=1.35, lean={1: (-.5, 9), 2: (-.35, 9)}, lam=7, soft=170, most=3.
     mix=dict(mouthSmile_L=.08, mouthSmile_R=.03),
     arrugas=dict(frente=.05, entrecejo=.07, patas=.07, ojera=.16, naso=.13, boca=.05, labio=.03, cuello=.10),
     piel=dict(foto=('espe', 'f0'), tono=(.435, .268, .187), rojo=.85, ojeras=.75, manchado=1., pecas=(620, .55), lunares=7, labios=(.335, .118, .098), labio_k=.72, venas=.10, seco=.03, iris=(.155, .068, .024), ojo_rojo=.5, poros=.045, poro=.13, dientes=(.66, .58, .45),
-        cejas=dict(linea=[(9.5, 15.5), (17, 19.5), (28, 23.0), (40, 24.0), (51, 19.5), (58, 14)], alto=8.4, n=430, largo=8.4, color=(.022, .014, .011), sombra=.36, grueso=.85, fuerza=.9, mella=(38.2, 40.6, 1)),
+        cejas=dict(linea=[(9.5, 15.5), (17, 19.5), (28, 23.0), (40, 24.0), (51, 19.5), (58, 14)], alto=9.0, n=950, largo=8.6, color=(.016, .0095, .007), sombra=.62, dentro=.42, grueso=.85, fuerza=1., mella=(38.2, 40.6, 1)),
         cicatrices=[dict(p=[(41.5, 31), (39.6, 24), (38.4, 16), (37.6, 11)], w=.62, h=.22)],
         pelo=dict(color=(.020, .013, .010), linea=([0, 20, 40, 52, 60, 66, 72, 80], [71, 68, 60, 48, 32, 12, -8, -14]), nuca=-118)))
 
@@ -30,8 +30,8 @@ who('ortiz', sex=-.35, lean={1: (-1.0, 4), 2: (1.7, 6)}, lam=3, soft=100, neck=1
           ((31, -14, 18), (14, 4.5, 9), (0, -.8, 1.5)), ((31, -22, 14), (14, 5, 9), (0, 0, -1.3)), ((62, 12, -8), (13, 20, 20), (-1.6, 0, 0)), ((27, -72, 22), (7, 8, 11), (0, -1.0, .8))],
     mix=dict(browInnerUp_L=.22, browInnerUp_R=.25, mouthFrown_L=.02, mouthFrown_R=.10),
     arrugas=dict(frente=.52, entrecejo=.48, patas=.55, ojera=.62, naso=.72, boca=.5, labio=.22, mejilla=.30, cuello=.6),
-    piel=dict(foto=('ortiz', 'inq'), grano=1.15, tono=(.335, .186, .122), rojo=1.35, ojeras=.95, manchado=1.7, lunares=14, sol=.55, labios=(.27, .115, .092), labio_k=.6, venas=.6, seco=.02, basto=1.2, iris=(.085, .040, .017), ojo_rojo=1.1, poros=.09, poro=.22, dientes=(.50, .39, .24),
+    piel=dict(foto=('ortiz', 'inq'), grano=1.15, tono=(.335, .192, .126), rojo=1.05, ojeras=.95, manchado=1.7, lunares=14, sol=.55, labios=(.27, .115, .092), labio_k=.6, venas=.6, seco=.02, basto=1.2, iris=(.085, .040, .017), ojo_rojo=1.1, poros=.09, poro=.22, dientes=(.50, .39, .24),
         barba=dict(color=(.075, .066, .060), fondo=(.125, .098, .085), k=1.0, largo=1.0, n=15000, grueso=.75, canas=(.46, .44, .41)),
-        cejas=dict(linea=[(8.5, 14.5), (17, 18.5), (28, 21), (40, 21), (51, 17), (59, 10)], alto=10.5, n=430, largo=10.5, color=(.070, .055, .045), sombra=.32, grueso=.95, desigual=1.2),
+        cejas=dict(linea=[(8.5, 14.5), (17, 18.5), (28, 21), (40, 21), (51, 17), (59, 10)], alto=12., n=1050, largo=11., color=(.030, .024, .020), sombra=.6, dentro=.8, grueso=.95, fuerza=1., desigual=1.2),
         cicatrices=[dict(p=[(-49, -30), (-44, -40), (-41, -52)], w=.7, h=.25)],
-        pelo=dict(color=(.050, .042, .037), linea=([0, 14, 30, 44, 55, 63, 70, 80], [82, 80, 72, 62, 50, 26, -14, -20]), nuca=-116, k=.8)))
+        pelo=dict(color=(.026, .021, .019), linea=([0, 14, 30, 44, 55, 63, 70, 80], [82, 80, 72, 62, 46, 20, -14, -20]), nuca=-116, k=.94, calva=.93, atras=1., bulto=.12)))
