@@ -78,7 +78,7 @@ export class Player {
     this.pose = null; this.poseT = 0; this.noise = 0; this.stepT = 0; this.landed = 0; this.light = 0; this.look = null; this.talk = false; this.frozen = false; this.pushT = 0; this.radius = 0.3; this.prev = this.pos.clone(); this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [this.yaw, 0]; this.go = V(); this.visY = [0, 0];
     this.breath = new Breath(); eng.gfx.actors.add(char.root);
   }
-  teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.prev.copy(this.body.pos); this.visY = [this.vis.y, 0]; this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [yaw, 0]; this.yaw = this.yawWas = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; }
+  teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.prev.copy(this.body.pos); this.visY = [this.vis.y, 0]; this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [yaw, 0]; this.yaw = this.yawWas = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; this.char.cut?.(); }
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } }
   /** Turn to a place, or to an angle; null lets go. */
   face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
