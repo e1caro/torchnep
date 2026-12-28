@@ -132,13 +132,13 @@ export default {
     // ---------- light: one lamp of oil, one taper ----------
     const lamp = (x, y, z, k, r, c = WARM) => w.lamp([x, y, z], { color: c, intensity: k, range: r });
     w.add(P.farol({ kind: 'hanging' }), WET.x1 + g0 - 0.02, ZD, 0, 3.72);                     // from the beam in front of the bench
-    w.add(P.farol({ kind: 'wall' }), 2.0, 22.9, -90, 2.5);                                    // the one lit door of the street
+    w.add(P.farol({ kind: 'wall' }), 2.0, ZD - 0.02, -90, 2.62);                                // the one lit door of the street
     w.shaft([19.6, 20.5, 25.4], { r: 1.5 }); w.shaft([9.2, 20.5, 38.4], { r: 1.2 });
 
     // ---------- the wet floor ----------
     const S = H.suelo = await makeSuelo(w, { rect: PATIO, wet: WET, y: 0.012, room: [x0, 0, z0, x1, 6.4, z1 + 1.4] });
     H.river = gfx.reflect; H.patioMirror = gfx.reflect ? { ...gfx.reflect, mesh: S.mesh, y: 0.012 } : null;
-    H.espejo = where => { if (!H.river) return; const p = where === 'patio'; gfx.reflect = p ? H.patioMirror : H.river; S.on(p); H.where = where; };
+    H.espejo = where => { if (!H.river) return; const p = where === 'patio'; gfx.reflect = p ? H.patioMirror : H.river; S.on(p); H.where = where; if (!p && where !== 'rio') gfx.reflect = null; };
     // people walk round the wet part, never over it: it is a hole in the nav mesh, not a wall
     w.navBoxes.push({ size: [WET.x1 - WET.x0 + 0.02, 2.5, WET.z1 - WET.z0 + 0.02], pos: [cx, 1.25, ZD], quat: new THREE.Quaternion() });
     H.cosas = await cosas(w); camara(w, H); poblar(w, H, R);
@@ -147,7 +147,7 @@ export default {
     const pt = (n, x, z, y = null, r = 0) => w.point(n, x, z, y, r);
     pt('start', 0.3, 46.2, 0, 180); pt('madejaStart', 1.2, 47.4, 0, 180); pt('boca', 0.3, 48.4, 0, 180); pt('puerta_m', 0.7, ZD, 0, 90); pt('mirilla', 2.0, ZD, 1.15, 90); pt('tileTroya', 1.2, 10.4, 0, -90);
     pt('zaguan', 9.6, ZD, 0, 90); pt('orilla', 13.3, 25.5, 0, 90); pt('entra', 12.9, ZD, 0, 90); pt('mesaExamen', 18.95, 19.95, 0, 180); pt('estampa', 17.75, 19.4, 0, 180); pt('banco', 23.75, ZD, 0.45, -90); pt('bancoS', 23.35, ZD, 0, 90); pt('rincon_c', 23.0, 28.6, 0, 135); pt('escaleraM', 13.9, 30.4, 0, 90); pt('arribaM', 20.7, 28.9, UP, 180);
-    pt('bajaM', 13.4, 19.75, 0, 90); pt('postigo_m', 23.55, 19.5, 0, 180); pt('camBanco', 13.4, ZD + 0.1, 1.45, 90); pt('tejado1', 9.2, 28.9, AZ, 0); pt('tejado2', 9.3, 35.7, AZ, 0); pt('tejado3', 10.4, 39.4, AZ, 0); pt('bajadaP', 13.6, 47.0, 0, -90); pt('pozo', WELL[0] + 1.6, WELL[1] - 0.6, 0, -110); pt('barca', 23.6, -7.7, 0, 180); pt('paqui', -7.5, 38.35, 0, 62);
+    pt('bajaM', 13.4, 19.75, 0, 90); pt('postigo_m', 23.55, 19.5, 0, 180); pt('camBanco', 13.4, ZD + 0.1, 1.45, 90); pt('tejado1', 9.2, 28.9, AZ, 0); pt('tejado2', 9.3, 35.7, AZ, 0); pt('tejado3', 10.4, 39.4, AZ, 0); pt('bajadaP', 13.6, 47.0, 0, -90); pt('pozo', WELL[0] + 1.6, WELL[1] - 0.6, 0, -110); pt('barca', 23.6, -7.7, 0, 180);
   },
 };
 
@@ -186,7 +186,7 @@ function camara(w, H) {
 
 // ---------- everything that is put in it ----------
 function poblar(w, H, R) {
-  const { M, P, U, K } = w, C = H.cosas, gfx = w.gfx, low = Q.level === 'low', put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), lamp = (x, y, z, k, r, c = WARM) => w.lamp([x, y, z], { color: c, intensity: k, range: r }), { x0, z0, x1, z1 } = PATIO, ZD = 24.3, N = (p, o = {}) => { p.userData = { ...p.userData, colliders: [], ...o }; return p; };
+  const { M, P, U, K } = w, C = H.cosas, gfx = w.gfx, low = Q.level === 'low', put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), lamp = (x, y, z, k, r, c = WARM) => w.lamp([x, y, z], { color: c, intensity: k, range: r }), { x0, z0, x1, z1 } = PATIO, ZD = 24.3, N = (p, o = {}) => { p.userData = { ...p.userData, colliders: [], ...o }; return p; }, vela = o => N(P.vela(o), { lights: [] });
   // --- the paper path: newspapers all the way round, two abreast, and into the passage
   const L = [], sh = (x, z, r) => L.push({ x: x + R.r(-0.05, 0.05), z: z + R.r(-0.05, 0.05), r: r + R.r(-0.22, 0.22) + (R() < 0.5 ? PI : 0), cell: R.i(4), y: 0.013 + (L.length % 5) * 0.0018 }), px = [WET.x0 - 0.37, WET.x0 - 0.9], dz = 0.53;
   for (let z = WET.z0 - 0.4; z < WET.z1 + 0.5; z += dz) { sh(WET.x0 - 0.33, z, PI / 2); if (R() < 0.86) sh(WET.x0 - 0.93, z + 0.2, PI / 2); sh(WET.x1 + 0.33, z + 0.1, PI / 2); if (R() < 0.8) sh(WET.x1 + 0.92, z, PI / 2); }
@@ -200,19 +200,19 @@ function poblar(w, H, R) {
   // --- north: the print of the Virgin between the two mouths, her alms and her holy water, and Pipota's taper
   const vx = 17.55, wz = z0 + 0.02; { const g = C.hoja(4, 0.5, 0.697, 2, 0.002, 1).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); w.add(G, vx, wz + 0.012, 0, 1.72); for (const [a, b, x, y] of [[0.6, 0.05, 0, 0.375], [0.6, 0.05, 0, -0.375], [0.05, 0.8, 0.278, 0], [0.05, 0.8, -0.278, 0]]) put('madera', [a, b, 0.045], [vx + x, 1.72 + y, wz + 0.02]); }
   put('madera', [0.86, 0.04, 0.2], [vx, 1.12, wz + 0.1]); for (const s of [-1, 1]) put('madera', [0.04, 0.14, 0.14], [vx + s * 0.34, 1.04, wz + 0.07]); C.put('esportilla', vx - 0.62, 1.42, wz, 0); C.put('almofia', vx + 0.66, 1.02, wz + 0.19, 0, { k: 0.95 }); put('piedra', [0.3, 0.07, 0.2], [vx + 0.66, 1.0, wz + 0.1]);
-  w.add(P.vela({ n: 3, seed: 2 }), vx - 0.05, wz + 0.1, 0, 1.14); H.cirio = lamp(vx, 1.55, wz + 0.95, 0.6, 6, 0xffa850); { const g = C.hoja(5, 0.42, 0.585, 2, 0.004, 3).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); G.rotation.z = 0.03; w.add(new THREE.Group().add(G), x0 + 0.02, 22.1, 90, 1.62); }
+  w.add(vela({ n: 3, seed: 2 }), vx - 0.05, wz + 0.1, 0, 1.14); H.cirio = lamp(vx, 1.55, wz + 0.95, 0.6, 6, 0xffa850); { const g = C.hoja(5, 0.42, 0.585, 2, 0.004, 3).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); G.rotation.z = 0.03; w.add(new THREE.Group().add(G), x0 + 0.02, 22.1, 90, 1.62); }
   // --- south-west: the jar with a small jar on it
   C.put('cantaroRoto', 13.05, 0.012, 27.5, 40, { solid: [0.4, 0.75, 0.4] }); C.put('jarrillo', 13.05, 0.40, 27.5, -60); w.add(N(P.cantaro({ kind: 'botijo', seed: 4 })), 12.98, 28.15, 20, 0.012); C.put('esterar', 13.0, 0.012, 21.4, 90); w.addBox([0.3, 0.3, 0.9], [13.0, 0.15, 21.4]);
   // the pail of the one who mops, by the edge
   H.cubo = C.free('cubo'); H.cubo.position.set(14.02, 0.012, 26.3); H.cubo.rotation.y = 0.7; w.root.add(H.cubo); { const m = new THREE.Mesh(new THREE.CircleGeometry(0.148, 20).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b5a4c, roughness: 0.06, metalness: 0.1 })); m.material.userData.own = true; m.position.y = 0.235; H.cubo.add(m); }
   // --- the corner of the man with the papers: a chair, a crate for a table, a stub of candle
-  w.add(N(P.silla({ seed: 1 })), 23.55, 28.95, -135, 0.012); w.add(P.caja({ seed: 6 }), 24.0, 28.1, 8, 0.012); { const G = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(C.hoja(3, 0.2, 0.28, 1, 0.003, i, 1), C.papel); m.position.set(-0.08 + i * 0.03, 0.003 * i, i * 0.03); m.rotation.y = i * 0.5; G.add(m); } w.add(G, 24.0, 28.1, 0, 0.42); } w.add(P.vela({ n: 1, seed: 5 }), 24.13, 27.98, 0, 0.42); lamp(23.95, 0.95, 28.05, 0.55, 3.6, 0xffa850);
+  w.add(N(P.silla({ seed: 1 })), 23.55, 28.95, -135, 0.012); w.add(P.caja({ seed: 6 }), 24.0, 28.1, 8, 0.012); { const G = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(C.hoja(3, 0.2, 0.28, 1, 0.003, i, 1), C.papel); m.position.set(-0.08 + i * 0.03, 0.003 * i, i * 0.03); m.rotation.y = i * 0.5; G.add(m); } w.add(G, 24.0, 28.1, 0, 0.42); } w.add(vela({ n: 1, seed: 5 }), 24.13, 27.98, 0, 0.42); H.velaC = lamp(23.6, 1.15, 28.0, 0.6, 4.6, 0xffa850);
   // --- the barrel where one is examined
   w.add(P.barril(), 19.55 - 0.6, z0 + 0.42, 0, 0.012); H.mesa = [18.95, 0.9, z0 + 0.42];
   // --- the low room: swords and shields on four nails, the chest, mats
   const lz = 14.24; for (const [x, a] of [[14.75, 7], [15.55, -6]]) C.put('espada', x, 1.98, lz, 0, { lean: [3, a] }); for (const x of [14.35, 16.05]) C.put('broquel', x, 1.62, lz, 0, { k: 1.05 }); for (const x of [14.35, 14.75, 15.55, 16.05]) put('hierro', [0.02, 0.02, 0.07], [x, x === 14.35 || x === 16.05 ? 1.84 : 2.0, lz]);
   C.put('arca', 20.3, 0.01, 14.72, 0, { solid: [1.2, 0.56, 0.6] }); C.put('estera', 15.0, 0.01, 15.6, 4); C.put('estera', 17.5, 0.01, 15.3, -86); C.put('estera', 19.2, 0.01, 16.9, 8); C.put('esterar', 21.45, 0.01, 16.2, 84); C.put('esterar', 21.4, 0.22, 16.3, 97); for (const [s, x] of [['camisa', 20.1], ['pano', 20.6]]) { const m = C.free(s, s === 'pano' ? 0x9a4a3c : 0xd8cfb8); m.rotation.x = -PI / 2 + 0.25; m.position.set(x, 0.42, 14.5); m.scale.setScalar(0.5); w.root.add(m); }
-  w.add(P.vela({ n: 3, seed: 8 }), 17.3, lz + 0.06, 0, 1.3); put('madera', [0.4, 0.04, 0.16], [17.3, 1.28, lz + 0.06]); lamp(17.0, 1.9, 15.3, 0.6, 6.4, 0xffa850);
+  w.add(vela({ n: 3, seed: 8 }), 17.3, lz + 0.06, 0, 1.3); put('madera', [0.4, 0.04, 0.16], [17.3, 1.28, lz + 0.06]); lamp(17.0, 1.9, 15.3, 0.6, 6.4, 0xffa850);
   // --- pots along the walls of the courtyard and up the stair, as in every courtyard of this city
   for (const [x, z, r, s] of [[12.62, 21.0, 90, 3], [12.62, 26.4, 90, 8], [24.38, 22.2, -90, 5], [24.38, 26.3, -90, 6], [16.5, z1 - 0.02, 180, 2], [18.6, z1 - 0.02, 180, 7], [20.9, z0 + 0.02 + 2.4, 0, 9]].slice(0, 6)) for (const y of [1.55, 2.15]) if ((s + y * 20) % 3 | 0) w.add(P.maceta({ kind: 'wall', seed: s + y }), x, z, r, y);
   for (const [x, z, s] of [[24.05, 21.5, 2], [13.0, 29.2, 5], [22.0, 29.45, 4]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0, 0.012); w.add(P.maceta({ kind: 'row', seed: 6 }), WET.x1 + 0.05, 22.6, 90, UP + 1.0); w.add(P.maceta({ kind: 'row', seed: 9 }), 17.0, WET.z1 + 0.08, 0, UP + 1.0);
@@ -225,9 +225,9 @@ function poblar(w, H, R) {
   // --- the street: the wet step, crates, pots; the manhole they come out of
   w.water(0.35, 23.2, 1.75, 25.6, 0.014, {}); w.add(P.tapaNo8do(), 0.3, 47.6, 12, 0.006); w.add(P.maceta({ kind: 'floor', seed: 3 }), 1.72, 26.1, 0); w.add(P.maceta({ kind: 'floor', seed: 8 }), 1.72, 22.2, 0); w.add(P.maceta({ kind: 'wall', seed: 4 }), 2.0, 26.9, -90, 1.7); w.add(P.maceta({ kind: 'wall', seed: 7 }), 2.0, 21.5, -90, 1.9);
   for (const [p, x, z, r] of [[P.caja({ seed: 3 }), 1.6, 31.2, 10], [P.caja({ seed: 5 }), 1.55, 31.85, 80], [P.barril(), 1.62, 35.6, 0], [P.cantaro({ kind: 'tinaja', seed: 2 }), -1.0, 34.0, 0], [P.cantaro({ kind: 'cantaro', seed: 7 }), -1.05, 33.1, 40], [P.caja({ seed: 8 }), -1.1, 19.0, 0]]) w.add(p, x, z, r);
-  C.put('esterar', 1.62, 0, 18.4, 0, { lean: [0, 0] }); C.put('fregona', 1.86, 1.2, 25.35, 0, { lean: [-3, 5] }); C.put('mirilla', 2.0 - 0.03, 1.16, ZD, -90, { k: 0.9 });
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.12), M.negro); H.negroMirilla = w.add(new THREE.Group().add(m), 1.985, ZD, -90, 1.16); }
-  stall(w, 'perdidos', -8.6, 37.7, 62); lamp(-7.4, 2.4, 38.6, 0.7, 6);
+  C.put('esterar', 1.62, 0, 18.4, 0, { lean: [0, 0] }); C.put('fregona', 1.86, 1.2, 25.35, 0, { lean: [-3, 5] });
+  mirilla(w, H);
+  { const s = stall(w, 'perdidos', 0.35, 52.6, 180), k = s.anchor('keeper'); w.point('paqui', k.x, k.z, null, 180); }
   w.pickup('tile', 1.35, 10.2, 0, { codex: 'tile_troya', n: 2 });
   for (const [x, z, y] of [[-1.0, 28.6, 0], [1.3, 14.6, 0], [0.4, 5.2, 0], [21.2, 17.7, 0.02], [13.3, 21.6, UP], [3.4, 18.4, AZ], [3.2, 39.6, AZ], [5.0, 46.2, 0]]) w.pickup('duende', x, z, y);
   for (const [x, z, y] of [[4.2, 28.8, AZ], [11.6, 19.6, AZ], [12.4, 37.0, AZ]]) w.pickup('orange', x, z, y);
@@ -238,7 +238,7 @@ function poblar(w, H, R) {
   // the ridge: a row of tiles over the tiled roof; the third from the left (seen from the north) is loose
   H.tejas = []; for (let i = 0; i < 7; i++) { const g = new THREE.CylinderGeometry(0.105, 0.125, 0.44, 9, 1, true, -PI / 2, PI).rotateZ(PI / 2).rotateX(PI / 2 * 0), o = new THREE.Mesh(g, M.teja); o.material.side === THREE.DoubleSide; const h = new THREE.Group(); h.add(o); h.position.set(8.12 + i * 0.4, AZ + 1.0, 33); h.rotation.z = (R() - 0.5) * 0.05; h.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); w.root.add(h); H.tejas.push(h); }
   // --- the boat of the cousin
-  if (w.eng.U2?.quay) { const q = w.eng.U2.quay({ len: 6 }), b = q.getObjectByName('boat'); if (b) { b.removeFromParent(); b.userData = {}; b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); const g = H.barca = new THREE.Group(); g.add(b); g.position.set(23.6, -1.15, -10.3); w.root.add(g); } } put('piedraHumeda', [2.2, 0.5, 0.9], [23.6, -0.62, -9.2]); lamp(24.9, 1.9, -7.6, 0.6, 6.5); { const f = P.farol({ kind: 'wall' }); f.userData.lights = []; w.add(f, 25.7, -8.4, -90, 1.9); }
+  if (w.eng.U2?.quay) { const q = w.eng.U2.quay({ len: 6 }), b = q.getObjectByName('boat'); if (b) { b.removeFromParent(); b.userData = {}; b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); const g = H.barca = new THREE.Group(); g.add(b); g.position.set(23.6, -1.15, -10.3); w.root.add(g); } } put('piedraHumeda', [2.2, 0.5, 0.9], [23.6, -0.62, -9.2]); w.add(P.farol({ kind: 'post' }), 26.6, -7.5, 0);
 
   // ---------- what goes on by itself ----------
   const seen = { pools: null }, C0 = new THREE.Color(0), inP = l => l.pos.x > x0 - 1 && l.pos.x < x1 + 0.4 && l.pos.z > z0 - 0.4 && l.pos.z < z1 + 1.4 && l.pos.y < 7, base = { ...gfx.mood }, zone = { k: -1, want: 0, sub: -1 }; let t = 0;
@@ -259,4 +259,18 @@ function albahaca(w, x, y, z, r, R) {
   const m = w.M.hojas; if (!m) return; const G = [], n = Q.level === 'low' ? 46 : 90, g0 = PI * (3 - Math.sqrt(5)), q = new THREE.Quaternion(), f = V(0, 0, 1), d = V();
   for (let i = 0; i < n; i++) { const u = 1 - (i + 0.5) / n * 1.45, s = Math.sqrt(max(0, 1 - u * u)), a = i * g0; d.set(sin(a) * s, u, cos(a) * s); const g = new THREE.PlaneGeometry(r * 0.62, r * 0.62), U = g.attributes.uv, c = i % 3 ? 0 : 1, W = 0.25; for (let k = 0; k < 4; k++) U.setXY(k, (c % 4 + 0.03 + U.getX(k) * 0.94) * W, 1 - (Math.floor(c / 4) + 0.03 + (1 - U.getY(k)) * 0.94) * W); q.setFromUnitVectors(f, d); g.applyQuaternion(q); g.rotateY(0); g.translate(x + d.x * r * 0.86, y + r * 0.42 + d.y * r * 0.86, z + d.z * r * 0.86); const nn = g.attributes.normal; for (let k = 0; k < 4; k++) nn.setXYZ(k, d.x, d.y * 0.8 + 0.25, d.z); G.push(g); }
   const o = new THREE.Group(); for (const g of G) o.add(new THREE.Mesh(g, m)); w.add(o, 0, 0);
+}
+
+/** The peephole on the leaf of the door, with an eye in it. H.ojo.tick(dt, at) makes it look; .llora (0..1) wets it; .abre (0..1) is the lid. */
+function mirilla(w, H) {
+  const leaf = w.doors.monipodio.leaves[0], C = H.cosas, own = m => { m.userData.own = true; return m; }, G = new THREE.Group(); leaf.updateWorldMatrix(true, true); const bb = new THREE.Box3().setFromObject(leaf), x = bb.min.x;
+  const marco = C.free('mirilla', null, true); marco.scale.setScalar(0.98); const hueco = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.125), own(new THREE.MeshBasicMaterial({ color: 0x030202 }))); hueco.position.z = 0.002;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = '#e9e2d6'; c.fillRect(0, 0, 256, 128); c.strokeStyle = 'rgba(170,60,50,.35)'; for (let i = 0; i < 26; i++) { c.lineWidth = 0.6 + (i % 3) * 0.4; c.beginPath(); const y = 20 + (i * 37) % 90, s = i % 2 ? 1 : -1, x0 = 64 + s * 46; c.moveTo(x0, y); c.quadraticCurveTo(x0 - s * 9, y + 5, x0 - s * 20, y - 3 + (i % 5) * 2); c.stroke(); }
+  const ir = c.createRadialGradient(64, 64, 4, 64, 64, 19); ir.addColorStop(0, '#1d5a52'); ir.addColorStop(0.55, '#3f9a88'); ir.addColorStop(0.9, '#1c4a46'); ir.addColorStop(1, '#0c2422'); c.fillStyle = ir; c.beginPath(); c.arc(64, 64, 19, 0, 7); c.fill(); c.strokeStyle = 'rgba(190,240,225,.4)'; c.lineWidth = 1; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; c.beginPath(); c.moveTo(64 + cos(a) * 9, 64 + sin(a) * 9); c.lineTo(64 + cos(a) * 17, 64 + sin(a) * 17); c.stroke(); } c.fillStyle = '#050505'; c.beginPath(); c.arc(64, 64, 8, 0, 7); c.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const piel = own(new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.6, side: THREE.DoubleSide })), bola = new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.12, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.14 })));
+  const ojo = new THREE.Group(), cara = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), piel); cara.scale.set(0.95, 1, 0.42); cara.position.z = -0.052; const lid = new THREE.Mesh(new THREE.SphereGeometry(0.0285, 20, 10, 0, TAU, 0, PI / 2), piel), lidB = lid.clone(); lidB.rotation.x = PI; const ceja = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.0055, 6, 14, 1.5), own(new THREE.MeshStandardMaterial({ color: 0x17100c, roughness: 1 }))); ceja.rotation.z = PI / 2 - 0.75; ceja.position.set(0, -0.004, 0.0);
+  // the face is behind the hole: what is outside the hole is cut away by the frame, which is drawn over it
+  const lagr = new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), own(new THREE.MeshPhysicalMaterial({ color: 0xdff4ff, roughness: 0.02, transparent: true, opacity: 0.75 }))); lagr.scale.y = 1.5; lagr.visible = false;
+  ojo.add(bola, lid, lidB, ceja, lagr); ojo.position.set(0.0, -0.004, 0.0); const cut = [new THREE.Plane(), new THREE.Plane(), new THREE.Plane(), new THREE.Plane()]; G.add(hueco, ojo, marco); G.position.set(x - 0.002, 1.17, 24.3); G.rotation.y = -PI / 2; bola.rotation.y = PI / 2 - PI / 2; w.root.add(G); G.updateWorldMatrix(true, true); leaf.attach(G); G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  const q = V(), T0 = { t: 0, blink: 2 }, O = H.ojo = { g: ojo, abre: 1, llora: 0, tick(dt, at) { T0.t += dt; T0.blink -= dt; if (T0.blink < -0.16) T0.blink = 1.6 + Math.random() * 3; const k = T0.blink < 0 ? 1 - sin(min(1, -T0.blink / 0.16) * PI) : 1, a = O.abre * k; q.copy(at); G.worldToLocal(q); const yaw = Math.atan2(q.x, max(0.2, q.z)), pit = Math.atan2(-q.y, hypot(q.x, q.z)); bola.rotation.set(max(-0.5, min(0.5, pit)), -PI / 2 + PI + max(-0.6, min(0.6, yaw)), 0, 'YXZ'); lid.rotation.x = 0.95 - 0.95 * a - 0.62 * a + 0.35; lidB.rotation.x = PI - 0.62 * a + 0.2; bola.material.roughness = 0.12 - 0.09 * O.llora; bola.material.emissiveIntensity = 0.14 + 0.16 * O.llora; lagr.visible = O.llora > 0.4; lagr.position.set(0.006, -0.02 - 0.03 * max(0, O.llora - 0.6), 0.022); } };
 }
