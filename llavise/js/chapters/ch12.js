@@ -61,7 +61,7 @@ function cams(g) {
 }
 
 // ---------- people ----------
-const FOLK = [['rocio', 'f', 12, 'Rocío'], ['custodio', 'm', 44, 'Custodio'], ['blanca', 'f', 78, 'Blanca'], ['gines', 'm', 139, 'Ginés']];
+const FOLK = [['rocio', 'f', 12, 'Rocío'], ['custodio', 'm', 44, 'Custodio'], ['blanca', 'f', 78, 'Blanca'], ['gines', 'm', 1140, 'Ginés']];
 const CROWD = [[-9.8, 11], [-13.8, 15.2], [12.6, 15.8], [14.6, 11], [-10.6, 1], [11.4, 0.6]];
 const PUT = { tieso: ['tieso'], remedios: ['mendigo'], nino: ['mendigo'], seno: ['mendigo'], paqui: ['folk', { seed: 7, name: 'Paqui' }], lagarto: ['lagarto'], giganta: ['giganta'], mateo: ['mateo'] };
 const up1 = s => 'g' + s[0].toUpperCase() + s.slice(1);

@@ -170,6 +170,7 @@ export default {
         await g.cine(async () => { g.shot([d2.x - 0.9, 1.5, d2.z + 0.5 * S.dir], () => V(b.pos.x - 0.5, b.pos.y + 0.4, b.pos.z), { fov: 52, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
         S.slow = 0; g.objective('Otro portal más', 'd3'); await g.reach('d3', { r: 1.5 });
         await aside(g, 'ojo3'); g.objective('La boca de la alcantarilla, pabajo', 'exit5');
+        if (g.eng.bot) await g.reach([20, 0, 27.5], { r: 1.5, marker: false });   // clear of the foot of the doorway
         await g.reach('exit5', { r: 1.5 }); patrol(); b.hide(true); b.target = null;
       } },
 
