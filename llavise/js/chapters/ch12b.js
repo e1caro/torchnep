@@ -32,7 +32,7 @@ export default {
     testFlags(g); const o = inherit(g); if (g.flag('ending') === undefined) g.flag('ending', testEnd()); const end = g.flag('ending') === 'shut' ? 'shut' : 'open'; g.flag('fin_end', end);
     g.flag('fin_visto', end === 'open' && o.reg !== 'written' && (o.wish === 'home' || o.reg === 'struck' || !o.reg)); const seen = g.flag('fin_visto');
     const P = g.world.points; P.puertaCasa = at(-51.6, -2, -PI / 2); P.sill = at(9.55, -47.4); P.sillStand = at(8.5, -47.4, PI / 2); P.manolo = at(-49.6, 1.8, -PI * 0.7); P.sol = at(4.4, -40.2, PI * 1.1); P.nino = at(-6.4, -36.9, 0.8); P.tiesoE = at(40.2, -52.4, 0.3); P.muroL = at(-43.7, -51.2);
-    dress(g); g.loop('cicadas', true, 'plazaB'); g.loop('crowd', true, 'plazaB'); thread(g, end === 'open' ? 2 : 1);
+    dress(g); g.mood('day', { keyI: 4.6, hemi: 1.35, key: 0xffe8c4 }); g.loop('cicadas', true, 'plazaB'); g.loop('crowd', true, 'plazaB'); thread(g, end === 'open' ? 2 : 1);
     blind(g.spawn('manolo', 'folk', 'manolo', { above: true, sex: 'm', seed: 14, name: 'Manolo', fixed: true }), !seen); blind(g.spawn('encarna', 'folk', 'neighbour', { above: true, sex: 'f', seed: 9, name: 'Encarna' }), !seen);
     g.spawn('remedios', 'mendigo', 'remedios', { pose: 'sit', fixed: true }); g.spawn('nino', 'mendigo', 'nino', { fixed: true }); g.spawn('tieso', 'tieso', 'tiesoE', { fixed: true });
     if (end === 'open') g.spawn('jubilado', 'folk', 'sol', { above: true, sex: 'm', seed: 52, name: 'Ortiz', pose: 'sit', fixed: true });
@@ -64,7 +64,9 @@ export default {
         const p = g.player; await g.say('muro'); await g.use('ojo', { at: V(-45, 1.2, -54.2), label: 'Mirar la pared', r: 2.4 }); if (shut(g)) g.spawn('madeja', 'madeja', at(-45, -62), { hidden: true, fixed: true }); g.music('organo'); g.loop('cicadas', false);
         await g.cine(async () => {
           await g.fadeOut(0.3); p.teleport(V(-45.32, 0, -53.78), PI); p.setPose(null); g.shot([-43.5, 1.65, -52.1], [-45.1, 1.3, -54.2], { fov: 36, move: [-0.05, -0.01, -0.06] }); await g.fadeIn(0.5); await g.wait(1); await g.say('ojo'); await g.wait(0.6);
-          p.setPose('pick'); g.shot([-44.42, 1.4, -53.5], 'ojo', { fov: 30, move: [-0.03, -0.008, -0.05] }); await g.wait(3.2); g.sfx('key_jingle', null, { vol: 0.4 }); await g.wait(1.6); await g.title('No me ha dejao.', '', 5); await g.fadeOut(2.2); p.setPose(null);
+          p.setPose('point'); g.shot([-44.3, 1.44, -53.45], 'ojo', { fov: 38, move: [-0.03, -0.008, -0.05] }); await g.wait(1);
+          // bring her hand, wherever this pose puts it, to the keyhole
+          const h = p.char?.handR?.getWorldPosition?.(V(0, 0, 0)), o = g.pt('ojo'); if (h) p.teleport(V(p.pos.x + o.x - 0.05 - h.x, 0, p.pos.z + o.z + 0.09 - h.z), PI); await g.wait(3); g.sfx('key_jingle', null, { vol: 0.4 }); await g.wait(1.6); await g.title('No me ha dejao.', '', 5); await g.fadeOut(2.2); p.setPose(null);
         });
         await g.credits(CREDITS);
       } },

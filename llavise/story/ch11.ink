@@ -477,7 +477,7 @@ Nadie contesta. Se han vuelto tos pa la otra orilla.
 === puerta_real ===
 Madeja: Han llegao. # shot:camReal:real:30
 Lucero: Hemos llegao, hija mía. No hay prisa. La puerta está cerrá, y usté no sabe pasar de largo. # auto:6
-Cabeza: Nos hemos entrado ya por ahí. No valía la pena. Condenamos esta puerta, por pesada. # auto:6 # shot:camReal2:@cabeza:26
+Cabeza: Nos hemos entrado ya por ahí. No valía la pena. Condenamos esta puerta, por pesada. # auto:6 # shot:camReal2:@cabeza:40
 Espe: ¿Esa es? ¿La trece? # shot:camCantil:@espe:34
 Madeja: La Puerta Real. «Dios abrirá, rey entrará.» No tiene ojo y no tiene pestillo.
 Espe: Entonces no pueden.

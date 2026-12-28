@@ -358,7 +358,7 @@ Cabeza: ¿Entrar? Nos hemos entrado ya. No valió la pena. # shot:camRey:reyL:28
 Lucero: Entonces nosotros... Este Santo Oficio... # shot:camLucero2:@lucero:32
 Espe: ¿Quiénes, padre?
 Mira patrás. La policía entera lo está mirando a él. Lo han visto perder. # shot:camFila:camFilaL:44
-Lucero se sienta en el escalón. A su lao ya hay alguien, con una silla plegable. # pose:lucero:sit # shot:camEscalon:@lucero:38
+Lucero se sienta en el escalón. A su lao ya hay alguien, con una silla plegable. # pose:lucero:sit # shot:camEscalon:escalonL:38
 Remedios: ¿Tiene usté fuego, padre?
 Lucero: ...No, hija mía. Ya no.
 -> END

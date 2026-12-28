@@ -21,7 +21,7 @@ const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'ties
 /** The crowd of every century, at the root of the mole. The two old debts come only if they are owed. */
 function crowd(g) {
   stand(g, 'publio', 'folk', [15.2, 2.6, 60], { seed: 21, sex: 'm', name: 'Publio' }); stand(g, 'yoni', 'folk', [16.8, 3.2, 40], { seed: 88, sex: 'm', name: 'El Yoni' }); stand(g, 'colas', 'folk', [18.4, 2.4, 20], { seed: 47, sex: 'm', name: 'Colás' }); stand(g, 'anselmo', 'folk', [13.4, 3.0, 70], { seed: 64, sex: 'm', name: 'Don Anselmo' });
-  stand(g, 'rocio', 'folk', [11.4, 4.4, 80], { seed: 34, sex: 'f', name: 'Rocío' }); stand(g, 'lagarto', 'lagarto', [12, 2.4, 80], { name: 'El Lagarto' });
+  stand(g, 'rocio', 'folk', [11.4, 4.4, 80], { seed: 34, sex: 'f', name: 'Rocío' }); gone(g, 'lagarto'); stand(g, 'lagarto', 'lagarto', [12, 2.4, 80], { name: 'El Lagarto' });
   if (has(g, 'c11_giganta')) stand(g, 'giganta', 'giganta', [9.6, 6.2, 90], { name: 'La Giganta' }); if (has(g, 'c11_mateo')) stand(g, 'mateo', 'mateo', [19.6, 6.4, 180], { name: 'Mateo' });
 }
 /** The Lagarto thinks best upside down, from a beam of the nave. */
@@ -144,7 +144,7 @@ export default {
         await g.cine(async () => {
           await g.fadeOut(0.5); picket(g, 'quay'); crowd(g); for (const id of ['giganta', 'mateo']) g.actor(id)?.hide(true); g.place([19.4, 0, 4.4], -Math.PI / 2); const m = g.actor('madeja'); m.stop(); m.teleport(V(20.2, 0, 5.8), -Math.PI / 2); await g.fadeIn(0.6);
           await g.say('gente');
-          if (has(g, 'c11_giganta')) { await g.fadeOut(0.2); g.actor('giganta').hide(false); await g.fadeIn(0.3); g.shot([16.4, 2.2, 9.6], [9.8, 2.6, 6.2], { fov: 54 }); await g.say('giganta_entra'); }
+          if (has(g, 'c11_giganta')) { await g.fadeOut(0.2); g.actor('giganta').hide(false); await g.fadeIn(0.3); g.shot([16.4, 2.2, 9.6], [9.8, 1.5, 6.2], { fov: 54 }); await g.say('giganta_entra'); g.release(); }
           if (has(g, 'c11_mateo')) { g.actor('mateo').hide(false); await g.say('mateo_entra'); } if (!debts) await g.say('nadie_mas');
           await g.say('reparto');
         });
@@ -216,9 +216,9 @@ export default {
           H.river.go(1, 0.55); g.sfx('rush', 'cadenaMid'); g.loop('river', true, 'cadenaMid'); g.shake(0.6); g.shot('camRota', 'mirRota', { fov: 62, move: [0.05, 0.02, 0] }); const talk = aside(g, 'rota'); await g.wait(3.5); g.sfx('rush', 'boca'); g.shake(0.4); g.shot([-30, 2.2, 2.4], [-10, -1, -26], { fov: 58, move: [-0.1, 0, 0] }); await talk; await g.wait(1.5);
           // she comes down it
           g.music('cuelebre'); await g.fadeOut(0.3); g.place('arcoE'); m.teleport(g.pt('arcoM')); m.stop();
-          const S = swimmer(g), Y = H.river; S.along([[-4.6, -47], [-3, -38], [3, -31], [9.8, -33.8]], 5.4); g.shot([13.6, 2.6, -29.4], [-3, -0.4, -41], { fov: 52, move: [0.03, 0, -0.02] }); await g.fadeIn(0.3); g.sfx('roar', 'boca'); await S.done; S.lift = 1.5; S.look = pl; g.fx('water', V(9.8, Y.y, -33.8));
+          const S = swimmer(g), Y = H.river; S.along([[-4.6, -47], [-3, -38], [3, -31], [9.8, -33.8]], 5.4); g.shot([13.6, 2.6, -29.4], [-3, -0.4, -41], { fov: 52, move: [0.03, 0, -0.02] }); await g.fadeIn(0.3); g.sfx('roar', 'boca'); await S.done; S.lift = 1.5; S.look = pl; g.sfx('splash', S.s.pos); g.burst([9.8, Y.y + 0.2, -33.8], { n: 40, color: 0xbfd8ea, speed: 3.4, life: 0.9 });
           g.shot('camSierpe', () => S.s.pos.clone().setY(S.s.pos.y + 0.3), { fov: 50 }); await g.wait(0.8); await g.say('cuelebre', { cam: 'keep' });
-          if (g.flag('wish') === 'none') { const p = umbrella(g); g.shot([17.8, 1.4, -38.4], p.position.clone().setY(0.6), { fov: 40 }); await g.say('regalo', { cam: 'keep' }); p.visible = false; if (!g.has('paraguas')) g.give('paraguas', 1, { name: 'El paraguas del Cuélebre' }); g.flag('cuelebre_gift', true); }
+          if (g.flag('wish') === 'none') { const p = umbrella(g); g.shot([15.6, 1.3, -39.7], p.position.clone().setY(0.6), { fov: 40 }); await g.say('regalo', { cam: 'keep' }); p.visible = false; if (!g.has('paraguas')) g.give('paraguas', 1, { name: 'El paraguas del Cuélebre' }); g.flag('cuelebre_gift', true); }
           H.rain.on = true; S.lift = 0.5; S.look = null; S.along([[9.8, -33.8], [6, -36], [-4, -33], [-24, -24], [-44, -20], [-62, -20], [-84, -20]], 7); g.shot('camAdios', () => S.s.pos, { fov: 48, move: [0, 0.03, 0] }); const bye = g.say('lluvia', { cam: 'keep' }); await bye; await Promise.race([S.done, g.wait(6)]); S.s.hide(true); await g.fadeOut(0.6);
         });
         g.codex('bonifaz'); g.fadeIn(0.6).catch(() => {});
@@ -246,7 +246,7 @@ export default {
           await g.cine(async () => { m.stop(); m.teleport(V(-11.6, 0, 3.2), Math.PI); H.boats[0].free = true; g.sfx('rush', 'noray'); g.shot([-10.8, 2.3, 2.6], () => g.actor('amolao').head, { fov: 46 }); await g.say('bote_suelto', { cam: 'keep' }); await g.wait(1.5); }); g.flag('grinders', 'rio'); g.codex('afiladores_rio');
         } else {
           await g.cine(async () => {
-            const [A, C] = swap(-6.6, 25, -5, 24, 0); g.place([-10, 0, 29.8], Math.PI / 2); m.stop(); m.teleport(V(-3.6, 0, 30.8), Math.PI); g.shot([-9.4, 2, 27.6], [-5.8, 1.2, 31.6], { fov: 54 }); const s = g.say('cebo_almacen', { cam: 'keep' }); A.walkTo(V(-6, 0, 33.6), { speed: 2.4, wait: false }); C.walkTo(V(-7, 0, 34.6), { speed: 2.6, wait: false }); await s; g.shot([-5.6, 1.9, 29.4], [-6.2, 1.1, 36], { fov: 50 }); await g.say('almacen', { cam: 'keep' });
+            const [A, C] = swap(-6.6, 25, -5, 24, 0); g.place([-10, 0, 29.8], Math.PI / 2); m.stop(); m.teleport(V(-3.6, 0, 30.8), Math.PI); g.shot([-9.4, 2, 27.6], [-5.8, 1.2, 31.6], { fov: 54 }); const s = g.say('cebo_almacen', { cam: 'keep' }); A.walkTo(V(-6, 0, 33.6), { speed: 2.4, wait: false }); C.walkTo(V(-7, 0, 34.6), { speed: 2.6, wait: false }); await s; gone(g, 'amolao', 'chiflo'); stand(g, 'amolao', 'amolao', [-5.6, 34.4, 180], { name: 'Don Amolao' }); stand(g, 'chiflo', 'chiflo', [-7.2, 35, 90], { name: 'El Chiflo', pose: 'sit' }); g.shot([-5.6, 1.9, 29.4], [-6.2, 1.1, 36], { fov: 50 }); await g.say('almacen', { cam: 'keep' });
           });
           g.objective('Hazle la seña a la Madeja'); await g.use('sena', { at: 'almacenP', label: 'La seña', r: 2.6 }); g.objective(null);
           await g.cine(async () => { g.shot([-8.6, 1.8, 28.4], [-5, 1.3, 32], { fov: 50 }); g.door('almacen').close(false); g.sfx('door_slam', 'almacen'); g.shake(0.3); await g.wait(0.7); g.door('almacen').lock(); await g.say('almacen_cerrado'); }); gone(g, 'amolao', 'chiflo'); g.flag('grinders', 'almacen'); g.codex('afiladores_rio');

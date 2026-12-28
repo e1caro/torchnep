@@ -154,7 +154,7 @@ export default {
         const inside = () => p.x < 13.95 || p.x > 24.05, end = d => V(19, 0, d < 0 ? -92 : 102);
         const start = d => { S.dir = d; thread(b, d < 0 ? [[19, 1.35, 100], [19, 1.35, 56]] : [[19, 1.35, -92], [19, 1.35, -44]]); };
         start(-1);
-        tick(g, (dt, t) => {
+        const patrol = tick(g, (dt, t) => {
           b.killR = inside() ? 0 : 1.9; const ahead = (p.z - b.pos.z) * S.dir, far = lit(g) ? 24 : 15, sees = !inside() && ahead > -1 && ahead < far;
           if (sees && p.z > -24 && p.z < 34) { if (t - S.seen > 4) { g.sfx('roar', b.pos); g.shake(0.3); } S.seen = t; charge(b, V(clamp(p.x, 15.6, 22.4), 0, p.z), 8.2); return; }
           if (t - S.seen < 1.2 && S.seen) { b.max = 2; return; }
@@ -170,7 +170,7 @@ export default {
         await g.cine(async () => { g.shot([d2.x - 0.9, 1.5, d2.z + 0.5 * S.dir], () => V(b.pos.x - 0.5, b.pos.y + 0.4, b.pos.z), { fov: 52, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
         S.slow = 0; g.objective('Otro portal más', 'd3'); await g.reach('d3', { r: 1.5 });
         await aside(g, 'ojo3'); g.objective('La boca de la alcantarilla, pabajo', 'exit5');
-        await g.reach('exit5', { r: 1.5 }); b.hide(true); b.target = null;
+        await g.reach('exit5', { r: 1.5 }); patrol(); b.hide(true); b.target = null;
       } },
 
     { id: 'compuertas', at: 'ramp',
