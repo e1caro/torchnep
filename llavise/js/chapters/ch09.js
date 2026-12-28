@@ -2,7 +2,7 @@
 // choose; and four bells that change the wind.
 import * as THREE from 'three';
 import { ROT } from '../districts/giralda.js';
-import { encuentro, onBody, frente } from './encuentro.js';
+import { encuentro, onBody, frente, gafas } from './encuentro.js';
 import { lienzo, letrerillo } from '../rotulo.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.4 }, FOLLOW = { dist: 1.5, speed: 5.4 }, COLD = 0xeaf0ff, HALF = Math.PI;
@@ -80,7 +80,7 @@ function colon(g) {
 /** His son Hernando, who stayed at home and bought every book there was: one is missing. */
 function hernando(g) {
   const M = g.eng.M; g.spawn('hernando', 'folk', 'hernando', { seed: 17893, sex: 'm', name: 'El de los libros', fixed: true, pose: 'point' });
-  const oro = M.oro, gafas = new THREE.Group(), cr = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, roughness: 0.05 }); for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.0215, 0.0026, 6, 24), oro); t.position.x = s * 0.032; const v = new THREE.Mesh(new THREE.CircleGeometry(0.0205, 18), cr); v.position.x = s * 0.032; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.1, 5), oro); p.rotation.x = Math.PI / 2; p.position.set(s * 0.058, 0.003, -0.05); gafas.add(t, v, p); } const pu = new THREE.Mesh(new THREE.TorusGeometry(0.0105, 0.002, 5, 12, Math.PI), oro); gafas.add(pu); onBody(g, 'hernando', gafas, [0, 0.086, 0.118], 'Head', { own: true });
+  onBody(g, 'hernando', gafas(M), [0, 0.086, 0.118], 'Head', { own: true });
   const plumon = new THREE.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9, side: THREE.DoubleSide }); for (const s of [-1, 1]) { const f = new THREE.Group(), G = new THREE.BufferGeometry(), V = [], n = 10; for (let i = 0; i <= n; i++) { const y = i / n, w = 0.017 * Math.sin(Math.PI * Math.min(1, y * 0.92 + 0.04)), b = -0.035 * y * y; V.push(-w, y * 0.17 + 0.05, b, w, y * 0.17 + 0.05, b); } const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setIndex(I); G.computeVertexNormals(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0012, 0.12, 5), plumon); f.add(new THREE.Mesh(G, plumon), c); f.rotation.set(-0.95, s * 0.35, -s * 0.3); onBody(g, 'hernando', f, [s * 0.082, 0.075, 0.0], 'Head', { own: true }); }
   encuentro(g, 'hernando', '@hernando', 'Hablar con el de los libros', { stand: 'herEspe', from: 'herCam', to: 'herMira', fov: 44, r: 2.6, visit: 18, after() { g.actor('hernando').setPose('point').face(Math.PI); } });
 }
