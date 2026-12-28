@@ -78,14 +78,14 @@ export class Player {
     this.pose = null; this.poseT = 0; this.noise = 0; this.stepT = 0; this.landed = 0; this.light = 0; this.look = null; this.talk = false; this.frozen = false; this.pushT = 0; this.radius = 0.3; this.prev = this.pos.clone(); this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [this.yaw, 0]; this.go = V(); this.visY = [0, 0];
     this.breath = new Breath(); eng.gfx.actors.add(char.root);
   }
-  teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.prev.copy(this.body.pos); this.visY = [this.vis.y, 0]; this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [yaw, 0]; this.yaw = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; }
+  teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.prev.copy(this.body.pos); this.visY = [this.vis.y, 0]; this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [yaw, 0]; this.yaw = this.yawWas = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; }
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } }
   /** Turn to a place, or to an angle; null lets go. */
   face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
 
   // one fixed physics step
   step(dt, input, camYaw) {
-    this.prev.copy(this.pos); const eng = this.eng, can = this.control && !this.frozen && !this.pose;
+    this.prev.copy(this.pos); this.yawWas = this.yaw; const eng = this.eng, can = this.control && !this.frozen && !this.pose;
     let mx = can ? input.move.x : 0, my = can ? input.move.y : 0;
     if (this.auto) { mx = this.auto.x; my = this.auto.y; }       // the test bot and scripted walks steer here, in world space
     const mag = Math.min(1, Math.hypot(mx, my));
@@ -164,9 +164,9 @@ export class Player {
   // every rendered frame
   update(dt, k = 1) {   // k: how far this picture is between the last two steps of the physics
     this.vis.x = lerp(this.prev.x, this.pos.x, k); this.vis.z = lerp(this.prev.z, this.pos.z, k); this.vis.y = spring(this.visY, lerp(this.prev.y, this.pos.y, k), this.grounded ? 0.045 : 0.012, dt);
-    const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw;
+    const r = this.char.root, yaw = this.yaw - angDiff(this.yawWas ?? this.yaw, this.yaw) * (1 - k); r.position.copy(this.vis); r.rotation.y = yaw;
     if (this.pose) this.poseT += dt; this.landed = Math.max(0, this.landed - dt);
-    const w = dt > 0 ? Math.abs(angDiff(this.yaw, this.yaw0 ?? this.yaw)) / dt : 0; this.yaw0 = this.yaw; this.turning = damp(this.turning ?? 0, w > 0.5 && this.speed < 0.25 ? w : 0, 12, dt);
+    const w = dt > 0 ? Math.abs(angDiff(yaw, this.yaw0 ?? yaw)) / dt : 0; this.yaw0 = yaw; this.turning = damp(this.turning ?? 0, w > 0.5 && this.speed < 0.25 ? w : 0, 12, dt);
     this.char.update(dt, { speed: this.speed < 0.25 && !this.pose ? Math.max(this.speed, Math.min(0.5, this.turning * 0.22)) : this.speed, grounded: this.grounded, vy: this.vel.y, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: 0.3 + this.speed * 0.08, sneak: !!this.slow, ground: this.grounded ? this.floor ??= (x, z, y) => { const h = this.eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; } : null });
     this.light = this.eng.world ? damp(this.light, this.eng.world.lightAt(V(this.pos.x, this.pos.y + 1, this.pos.z)), 5, dt) : 1;
   }
