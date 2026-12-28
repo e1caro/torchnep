@@ -1,0 +1,52 @@
+// The lock that is opened by ear: a little organ let into a walnut case. Leather bellows at the left give the wind; each tin pipe has a brass stop that slides
+// up in its slot; above, two stretched wires sound, the gold one the note the lock wants and the steel one the player's, until both move as one.
+import { THREE, V, clamp, lerp, damp, X0, XW, Stage, Mass, Bendy, plate, rib, box, turned, bar, rrect, move, crease, boxUV, shade } from './lib.js';
+
+export class OidoView extends Stage {
+  static lens = [-9, 9, 13, 0.0, 0.0, 7.9];
+  build() {
+    const s = this.sim, n = s.n, xs = this.xs = this.cols(n, 190), gap = n > 1 ? xs[1] - xs[0] : 1.4, r = this.r0 = Math.min(0.3, gap * 0.3), Y = this.Y = y => this.px(320, y).y, xa = this.px(X0, 67).x, xb = this.px(X0 + XW, 67).x; this.xa = xa; this.xb = xb;
+    const walnut = this.mat('walnut', { tex: 'wood', metal: 0, rough: 0.8, color: 0xa98a74, coat: 0.35 }), board = this.mat('board', { tex: 'wood', metal: 0, rough: 0.7, color: 0xe0bfa0, coat: 0.5 }), brass = this.mat('brass', { tex: 'brushed', color: 0xeac57c, rough: 0.46, aniso: 0.5 }), tin = this.mat('tin', { tex: 'tin', color: 0xd2d6dc, rough: 0.62 }), lead = this.mat('lead', { tex: 'tin', color: 0x8c9098, rough: 0.8 }), dark = this.mat('dark', { color: 0x0a0807, metal: 0, rough: 0.9, env: 0.2 });
+    // the case: boards behind, a frame round the wires, the wind chest the pipes stand on
+    this.add([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(i => move(box(1.02, 7, 0.24, 0.04, { uv: 0.35, grain: 'y', ao: (x, y, z, nx, ny, nz) => nz > 0.9 ? 0.75 : 0.25 }), i * 1.03 + 0.3, 0, -1.0)), walnut);
+    const cy = this.cy = Y(262), cx = (xa + xb) / 2, cw = xb - xa + 0.5; this.add([move(box(cw, 0.9, 1.5, 0.05, { seg: 2, uv: 0.4, ao: (x, y, z, nx, ny) => ny > 0.6 ? 0.8 : 1 - 0.3 * clamp(-y) }), cx, cy - 0.42, -0.1), move(box(cw + 0.16, 0.12, 1.66, 0.04, { seg: 3, uv: 0.4 }), cx, cy + 0.02, -0.1)], board);
+    this.add([move(box(cw, 0.03, 0.03, 0.01), cx, cy - 0.16, 0.66), move(box(cw, 0.03, 0.03, 0.01), cx, cy - 0.34, 0.66)], brass);   // the rail the star runs on
+    const y0 = Y(112), y1 = Y(22), fx = xa - 0.12, fw = xb - xa + 0.24; this.add([plate(rrect(fx, y0, fw, y1 - y0, 0.08), -0.5, -0.2, 0.03, { seg: 2, uv: 0.5, holes: [rrect(fx + 0.1, y0 + 0.1, fw - 0.2, y1 - y0 - 0.2, 0.04).reverse()] })], brass); this.add(move(box(fw - 0.1, y1 - y0 - 0.1, 0.06, 0), cx, (y0 + y1) / 2, -0.56), this.mat('velvet', { tex: 'felt', color: 0x1a2048, metal: 0, rough: 1, env: 0.4 })); this.mats.get('velvet').metalnessMap = null;
+    // the wires on their pegs
+    this.wy = Y(67); const peg = [xa + 0.02, xb - 0.02].flatMap(x => [move(turned([[0, 0.34], [0.05, 0.33], [0.06, 0.28], [0.035, 0.24], [0.035, 0], [0.09, -0.02], [0.09, -0.06], [0, -0.06]].reverse(), 18), x, this.wy, -0.34, Math.PI / 2)]); this.add(peg, brass);
+    const wire = (rad, mat, z) => { const w = new Bendy(shade(bar([V(xa, this.wy, z), V(xb, this.wy, z)], rad, { seg: this.low ? 70 : 130, sides: 6 })), mat); this.scene.add(w.mesh); return w; };
+    this.goldm = this.copy(this.mat('gold', { color: 0xffc766, rough: 0.28 })); this.mine = this.copy(this.mat('string', { color: 0xc9d8f4, rough: 0.25 })); this.w0 = wire(0.026, this.goldm, -0.14); this.w1 = wire(0.02, this.mine, -0.08);
+    // the bead that runs along the frame while the note is held clean
+    this.ry = Y(116); this.add(move(turned([[0, 0], [0.018, 0], [0.018, xb - xa], [0, xb - xa]], 10), xb, this.ry, 0.0, 0, 0, Math.PI / 2), brass); this.beadm = this.copy(brass); this.bead = this.add(turned([[0.02, -0.09], [0.07, -0.07], [0.095, 0], [0.07, 0.07], [0.02, 0.09]], 22), this.beadm); this.bead.rotation.z = Math.PI / 2; this.bead.position.set(xa, this.ry, 0);
+    // pipes: a foot, a mouth with its two lips, a long body with a slot, and the stop in the slot
+    this.L = s.P.map((p, i) => {
+      const g = this.group(this.scene, xs[i], 0, 0), top = Y(124 + i / Math.max(1, n - 1) * 26), foot = cy + 0.08, my = Y(232), lo = Y(210), hi = top - 0.2, m = this.copy(tin);
+      const body = turned([[0, foot], [r * 0.32, foot], [r * 0.4, foot + 0.05], [r, my - 0.1], [r, my], [r, top - 0.03], [r * 1.05, top - 0.02], [r * 1.05, top + 0.02], [r * 0.93, top + 0.02], [r * 0.9, top - 0.25], [0, top - 0.25]], this.low ? 26 : 40, { uv: 0.6, ao: (x, y, z, nx, ny, nz) => (y > top - 0.24 && Math.hypot(x, z) < r * 0.92 ? 0.25 : 1) * (0.7 + 0.3 * clamp((y - foot) * 3)) }); this.add(body, m, g);
+      this.add([move(box(r * 0.36, hi - lo + 0.24, 0.05, 0.01), 0, (hi + lo) / 2, r - 0.012), move(box(r * 1.05, 0.12, 0.08, 0.01), 0, my + 0.02, r - 0.035)], dark, g);
+      this.add([-1, 1].map(q => move(box(0.025, hi - lo + 0.27, 0.05, 0.008), q * r * 0.23, (hi + lo) / 2, r + 0.004)), brass, g);
+      this.add([plate([[-r * 0.56, my + 0.075], [r * 0.56, my + 0.075], [0, my + 0.075 + r * 0.9]].map(q => [q[0], q[1]]), r - 0.03, r + 0.035, 0.012, { uv: 1 }), plate([[-r * 0.5, my - 0.03], [0, my - 0.03 - r * 0.62], [r * 0.5, my - 0.03]], r - 0.05, r + 0.02, 0.012, { uv: 1 })], m, g);
+      const km = this.copy(brass), k = this.add([move(turned([[0, 0.2], [0.05, 0.2], [0.1, 0.17], [0.125, 0.11], [0.1, 0.05], [0.045, 0.02], [0.045, -0.1], [0, -0.1]].reverse(), 24), 0, 0, r + 0.02, Math.PI / 2), move(box(r * 0.62, 0.085, 0.05, 0.012), 0, 0, r + 0.03)], km, g);
+      const lm = new THREE.MeshBasicMaterial({ color: 0 }); this.mats.set('g' + i, lm); const glow = this.add([move(box(r * 0.98, 0.055, 0.02, 0), 0, my + 0.02, r + 0.008)], lm, g); glow.castShadow = false; return { g, m, km, k, lm, lo, hi, y: new Mass(0, 9, 0.6), lit: 0 };
+    });
+    // the star that says which pipe is in hand
+    const st = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, q = i % 2 ? 0.13 : 0.17; return [q * Math.cos(a), q * Math.sin(a)]; }); this.starm = this.copy(brass); this.star = this.add(move(plate(st, 0.72, 0.8, 0.018, { uv: 1 }), 0, 0, 0), this.starm); this.sx = new Mass(xs[s.cur] ?? 0, 6, 0.8);
+    // the bellows
+    const bx = this.px(95, 180).x, w = 0.68, d = 0.62, F = 6, R = [], pos = []; for (let i = 0; i <= F * 2; i++) { const k = i % 2 ? 0.76 : 1; R.push([[-w * k, -d * k], [w * k, -d * k], [w * k, d * k], [-w * k, d * k]].map(q => V(q[0], i / (F * 2), q[1]))); }
+    const tri = (...v) => { for (const p of v) pos.push(p.x, p.y, p.z); }; for (let i = 0; i < F * 2; i++) for (let k = 0; k < 4; k++) { const a = R[i][k], b = R[i][(k + 1) % 4], c = R[i + 1][k], e = R[i + 1][(k + 1) % 4]; tri(a, c, b); tri(b, c, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); const fold = shade(boxUV(crease(g, 5), 0.8), (x, y, z) => { const out = Math.max(Math.abs(x) / w, Math.abs(z) / d); return 0.35 + 0.65 * clamp((out - 0.78) / 0.2); });
+    this.by = Y(206); this.lm = this.copy(this.mat('leather', { tex: 'leather', color: 0xffffff, metal: 0, rough: 0.75, coat: 0.15 })); this.skin = this.add(fold, this.lm); this.skin.position.set(bx, this.by, 0); const lid = () => [box(w * 2 + 0.16, 0.13, d * 2 + 0.14, 0.035, { seg: 2, uv: 0.5 })];
+    this.add(lid(), board).position.set(bx, this.by - 0.06, 0); this.lid = this.group(this.scene, bx, 0, 0); this.add(lid(), board, this.lid); this.add([move(turned([[0, 0.32], [0.07, 0.31], [0.1, 0.25], [0.06, 0.18], [0.05, 0.08], [0.12, 0.06], [0.12, 0.05], [0, 0.05]].reverse(), 22), 0, 0, 0), ...[-1, 1].flatMap(q => [-1, 0, 1].map(k => move(turned([[0, 0.03], [0.025, 0.02], [0.03, 0], [0, 0]].reverse(), 10), k * w * 0.85, 0, d + 0.07, Math.PI / 2)))], brass, this.lid);
+    this.add(bar([V(bx, this.by - 0.1, 0), V(bx, this.by - 0.5, 0), V(bx + 0.16, cy - 0.42, 0), V(bx + 0.6, cy - 0.46, 0), V(xa, cy - 0.46, 0)], 0.13, { seg: 40, sides: 16 }), lead); this.add([move(turned([[0.14, -0.05], [0.19, -0.05], [0.19, 0.05], [0.14, 0.05]], 24), xa - 0.27, cy - 0.46, 0, 0, 0, Math.PI / 2)], brass); this.air = new Mass(s.air, 5, 0.5);
+    this.lamp = new THREE.PointLight(0xffc489, 1.4, 3, 1.3); this.scene.add(this.lamp);
+  }
+  pose(dt, e) {
+    const s = this.sim, p = s.P[s.cur] ?? s.P[0], cents = s.tone(p) - p.s, near = clamp(1 - Math.abs(cents) / 3), live = s.air > 0.2 && s.air < 0.8 && !p.set && !s.done, good = Math.abs(cents) < s.tol, k = XW / (this.xb - this.xa), f0 = 0.05 * Math.pow(2, p.s / 12), px = 0.0123;
+    const wave = (w, f, ph, amp) => w.bend(q => { const x = (q.x - this.xa) * k; q.y += Math.sin(x * f + ph) * amp * px * Math.sin(Math.PI * clamp(x / XW)); });
+    this.a0 = damp(this.a0 ?? 0, s.done ? 0 : 27, 6, dt); this.a1 = damp(this.a1 ?? 0, live ? (s.down ? 27 : 14) * (0.85 + 0.15 * Math.cos(s.beat)) : 0, 10, dt); wave(this.w0, f0, s.t * 7, this.a0); wave(this.w1, f0 * Math.pow(2, cents / 12), s.t * 7 + Math.sin(s.beat) * 0.8 * (1 - near * near), this.a1);
+    const h = this.hot = damp(this.hot ?? 0, live && s.down ? (good ? 1 : near * 0.25) : p.set ? 0.6 : 0, 10, dt); this.goldm.emissive.setRGB(0.32 + 1.5 * h, 0.17 + 0.8 * h, 0.03 + 0.26 * h); this.mine.emissive.setRGB(0.1 + 1.2 * h, 0.16 + 1.1 * h, 0.34 + 0.7 * h);
+    this.bead.position.x = lerp(this.xa + 0.1, this.xb - 0.1, clamp(s.clean / 0.75)); const c = clamp(s.clean * 3); this.beadm.emissive.setRGB(1.3 * c, 0.65 * c, 0.2 * c);
+    s.P.forEach((q, i) => { const u = this.L[i], on = q.set || s.done ? 1 : i === s.cur && live && s.down ? 0.25 + near * 0.6 : 0; u.lit = damp(u.lit, on, 12, dt); u.k.position.y = lerp(u.lo, u.hi, clamp(u.y.to(q.y, dt))); const f = q.flash * q.flash, b = q.bad * q.bad; u.lm.color.setRGB(3.2 * u.lit, 1.7 * u.lit, 0.55 * u.lit); u.km.emissive.setRGB(0.35 * u.lit + 0.6 * f + 0.7 * b, 0.18 * u.lit + 0.35 * f + 0.05 * b, 0.05 * u.lit + 0.1 * f); u.m.emissive.setRGB(0.05 * u.lit + 0.2 * f + 0.3 * b, 0.03 * u.lit + 0.12 * f + 0.02 * b, 0.01 * u.lit); u.g.position.x = this.xs[i] + (i === s.cur && live && s.down ? Math.sin(this.t * 90) * 0.004 : 0); });
+    const x = this.sx.to(this.xs[s.cur] ?? 0, dt); this.star.position.x = x; this.star.position.y = this.cy + 0.03; this.star.rotation.z = (x - this.xs[0]) * 2; this.starm.emissive.setRGB(s.done ? 0 : 0.35, s.done ? 0 : 0.2, 0.04); this.lamp.position.set(x, 0.1, 1.3);
+    const a = this.air.to(s.air, dt), H = (40 + clamp(a, 0, 1.05) * 74) * px; this.skin.scale.y = H; this.lid.position.y = this.by + H + 0.06; this.lid.rotation.z = Math.sin(this.t * 1.3) * 0.012; const bad = clamp((s.air - 0.8) * 6); this.lm.emissive.setRGB(0.5 * bad, 0.06 * bad, 0.02 * bad); const w = 0.05 * Math.sin(e * 3.14); this.glow.setRGB(w * 1.6, w, w * 0.4);
+  }
+}

@@ -12,12 +12,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const put = (parent, ...kids) => { for (const k of kids) if (k != null) parent.append(k); return parent; };
 const byId = (id) => document.getElementById(id);
 const ICON = {   // fixed drawings, 24 x 24, stroked in the current colour
-  orange: '<circle cx="12" cy="13.5" r="7" fill="currentColor" fill-opacity=".85"/><path d="M12 6.5C12 4.4 13.6 3 16 3c-.2 2.2-1.6 3.5-4 3.5z" stroke="#7fc98f" fill="#1f7a5a"/>',
-  duende: '<path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2-2.2 7.3-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor" stroke="none"/>',
-  tile: '<rect x="4" y="4" width="16" height="16"/><path d="M12 4l8 8-8 8-8-8z"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
-  key: '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21m-3 0v3.5M15 12v2.5"/>',
   hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-2.6 0-4-1-5.4-3.2L4 15.3a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${ICON[name] ?? ''}</svg>`; return s; };   // only the fixed table above, never data
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
