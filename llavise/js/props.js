@@ -1,6 +1,6 @@
 // Props of Llavisé: orange trees, lamps, the Thursday market, pottery, signs, keys. Procedural geometry only.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
 import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
@@ -443,6 +443,32 @@ export function makeProps(M) {
     B(I, 0.13, 0.15, 0.007, 0, hb - 0.1, d / 2 + 0.003, 0.002); B(I, 0.05, 0.13, 0.012, 0, hb - 0.015, d / 2 + 0.016, 0.004); if (fineHere) { b.add(M.negro, cuboid(0.009, 0.026, 0.004, 0.001), 0.0, hb - 0.125, d / 2 + 0.007); for (const x of [-1, 1]) for (const y of [-0.035, -0.165]) nail(x * 0.053, hb + y, d / 2 + 0.006, 0, PI / 2);
       for (const s of [-1, 1]) { const g = new Malla(512); fineTube(g, flow([[s * (w / 2), hb * 0.68, -0.075], [s * (w / 2 + 0.028), hb * 0.66, -0.07], [s * (w / 2 + 0.034), hb * 0.52, -0.045], [s * (w / 2 + 0.034), hb * 0.52, 0.045], [s * (w / 2 + 0.028), hb * 0.66, 0.07], [s * (w / 2), hb * 0.68, 0.075]], 4), 0.0075, 0.0075, 8); b.add(I, g.geometry()); for (const z of [-0.075, 0.075]) B(I, 0.006, 0.05, 0.05, s * (w / 2 - 0.002), hb * 0.68, z, 0.002); } }
     return b.group('arca');
+  };
+  /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
+  P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1 } = {}) => {
+    const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M.madera, low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
+    if (plain()) { b.add(W, box(w, h, d), 0, h / 2, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('cajon'); }
+    const board = (a, c, e, x, y, z, rz = 0) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.004), U = g.attributes.uv, o = R() * 3, q = R() * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + q); b.add(W, g, x, y, z, 0, 0, rz); }, t = 0.022, n = max(3, round(h / 0.15));
+    b.add(M.hierro, box(w - t * 3, h - 0.03, d - t * 3), 0, h / 2, 0);   // the dark between the boards
+    for (let k = 0; k < 4; k++) b.at(0, 0, 0, 0, k * PI / 2, 0, 1, () => { const L = k % 2 ? d : w, D = (k % 2 ? w : d) / 2; for (let i = 0; i < n; i++) { const c = (h - 0.02) / n; board(L - t * 2 - R.r(0, 0.006), c - R.r(0.004, 0.011), t, R.r(-0.002, 0.002), 0.01 + (i + 0.5) * c, D - t * 1.5 + R.r(-0.002, 0.002), R.r(-0.003, 0.003)); }
+      for (const s of [-1, 1]) { board(0.085, h - 0.004, t, s * (L / 2 - 0.0425 - (k % 2 ? t : 0)), h / 2, D - t / 2); for (let i = 0; i < n; i++) for (const q of [-0.018, 0.02]) nail(s * (L / 2 - 0.045 - (k % 2 ? t : 0)) + q, 0.01 + (i + 0.5) * (h - 0.02) / n + q * 0.7, D); }
+      const a = Math.atan2(h - 0.05, L - 0.24), l = Math.hypot(h - 0.08, L - 0.28); board(l, 0.075, t * 0.9, 0, h / 2, D - t / 2 - 0.001, k % 2 ? a : -a); });
+    const m = max(4, round(d / 0.16)); for (let i = 0; i < m; i++) { const c = d / m; board(w + 0.006 + R.r(-0.006, 0.006), t, c - R.r(0.003, 0.009), 0, h - t * 0.5 + 0.001, (i + 0.5 - m / 2) * c); for (const s of [-1, 1]) if (!low) b.add(M.hierro, new THREE.SphereGeometry(0.006, 8, 5, 0, TAU, 0, PI / 2), s * (w / 2 - 0.045), h + 0.001, (i + 0.5 - m / 2) * c + R.r(-0.02, 0.02)); }
+    b.col(w, h, d, 0, h / 2, 0); return b.group('cajon');
+  };
+  /** The Office's lantern on its pole, h metres to the foot of the glass: three wrought feet, a turned pole, an iron lantern with a pitched roof. luz: the material of its cold light. Not solid by itself; its light is given by who puts it. */
+  P.farola = ({ h = 2.3, luz, seed = 1 } = {}) => {
+    const b = new Build(), I = M.hierro, low = plain() || half(), g = new Malla(1024), n = plain() ? 4 : half() ? 7 : 12;
+    for (let i = 0; i < 3; i++) { const a = seed + i / 3 * TAU, c = cos(a), s = sin(a), P = [[0.026, 0.4], [0.07, 0.37], [0.12, 0.24], [0.2, 0.09], [0.29, 0.012], [0.35, 0.014], [0.365, 0.05], [0.345, 0.068]].map(([r, y]) => [c * r, y, s * r]); fineTube(g, plain() ? P.slice(0, 5) : flow(P, 3), 0.0135, 0.0095, n, { up: [s, 0, -c] }); }
+    turn(g, 0, 0, 0, [[0, 0.1], [0.018, 0.115], [0.03, 0.15], [0.034, 0.19], [0.034, 0.4], [0.04, 0.405], [0.04, 0.43], [0.033, 0.44]], { sides: low ? 10 : 28, sub: 2 }); turn(g, 0, 0, 0, [[0.026, h - 0.2], [0.032, h - 0.19], [0.032, h - 0.15], [0.026, h - 0.14], [0.024, h - 0.07], [0.05, h - 0.035], [0.055, h - 0.02], [0.05, h - 0.008]], { sides: low ? 10 : 28, sub: 2 });
+    b.add(I, g.geometry()); b.add(M.madera, lathe([[0.03, 0.42], [0.03, 0.9], [0.036, 0.92], [0.038, 0.94], [0.036, 0.96], [0.029, 0.98], [0.027, 1.4], [0.025, h - 0.45], [0.031, h - 0.43], [0.031, h - 0.4], [0.024, h - 0.38], [0.024, h - 0.1]], low ? 8 : 24));
+    const W = 0.105, H = 0.32, c4 = (x, y, z, e = 0.005) => low ? box(x, y, z) : cuboid(x, y, z, e), pitch = (r0, r1, y0, y1) => { const q = new THREE.CylinderGeometry(r1, r0, y1 - y0, 4, 1, true).toNonIndexed(); q.computeVertexNormals(); return mergeVertices(q); };
+    b.add(I, c4(0.25, 0.022, 0.25), 0, h, 0); b.add(I, c4(0.215, 0.014, 0.215), 0, h + 0.017, 0); b.add(I, c4(0.24, 0.02, 0.24), 0, h + H + 0.022, 0);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) { b.add(I, c4(0.018, H, 0.018, 0.003), s * W, h + H / 2 + 0.012, t * W); if (!low) b.add(I, new THREE.SphereGeometry(0.0115, 10, 8), s * 0.112, h + H + 0.04, t * 0.112); }
+    if (!plain()) for (let k = 0; k < 4; k++) b.at(0, h + 0.024, 0, 0, k * PI / 2, 0, 1, () => { b.add(I, c4(0.007, H - 0.02, 0.007, 0.0015), 0, H / 2 - 0.012, W + 0.002); for (const y of [0.105, 0.21]) b.add(I, c4(W * 2 - 0.016, 0.006, 0.006, 0.0015), 0, y, W + 0.002); });
+    b.add(I, pitch(0.182, 0.062, h + H + 0.03, h + H + 0.115), 0, h + H + 0.0725, 0, 0, PI / 4); b.add(I, pitch(0.182, 0.18, h + H + 0.012, h + H + 0.03), 0, h + H + 0.021, 0, 0, PI / 4);
+    b.add(I, lathe([[0.04, h + H + 0.1], [0.04, h + H + 0.15], [0.058, h + H + 0.155], [0.05, h + H + 0.17], [0.018, h + H + 0.195], [0.012, h + H + 0.21], [0, h + H + 0.212]], low ? 8 : 24)); if (!plain()) { const r = new THREE.TorusGeometry(0.034, 0.005, half() ? 5 : 10, half() ? 14 : 36); b.add(I, r, 0, h + H + 0.24, 0, 0, seed); }
+    b.add(luz ?? M.cera ?? M.cal, box(W * 2 - 0.022, H - 0.03, W * 2 - 0.022), 0, h + H / 2 + 0.012, 0); return b.group('farola');
   };
   /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. Not solid by itself. */
   P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6 } = {}) => {

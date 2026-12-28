@@ -79,8 +79,8 @@ const tag = (w, text, sx, sy, x, y, z, rot, o) => { const m = label(text, sx, sy
 /** The Office's lantern on its pole: white, cold, and it looks at you. */
 let coldMat = null;
 function farola(w, x, z, y = 0, { k = 1, range = 8, h = 2.3, collide = true } = {}) {
-  coldMat ??= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f7ff, emissiveIntensity: 2.2, roughness: 0.4 }); w.box('hierro', [0.5, 0.05, 0.5], [x, y + 0.03, z], 45, { collide: false }); w.box('madera', [0.06, h, 0.06], [x, y + h / 2, z], 0, { collide: false }); w.box(coldMat, [0.2, 0.3, 0.2], [x, y + h + 0.17, z], 0, { collide: false, shadow: false }); w.box('hierro', [0.26, 0.05, 0.26], [x, y + h + 0.34, z], 0, { collide: false }); w.box('hierro', [0.26, 0.04, 0.26], [x, y + h, z], 0, { collide: false });
-  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) w.box('hierro', [0.025, 0.32, 0.025], [x + a * 0.11, y + h + 0.17, z + b * 0.11], 0, { collide: false }); if (collide) w.blocker([0.3, 2, 0.3], [x, y + 1, z]); return w.lamp([x, y + h + 0.1, z], { color: COLD, intensity: k, range });
+  coldMat ??= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f7ff, emissiveIntensity: 2.2, roughness: 0.4 }); w.add(w.P.farola({ h, luz: coldMat, seed: x + z }), x, z, 0, y + 0.052);
+  if (collide) w.blocker([0.3, 2, 0.3], [x, y + 1, z]); return w.lamp([x, y + h + 0.1, z], { color: COLD, intensity: k, range });
 }
 /** Two tall leaves for the church door, plank and iron, behind the pointed arch. */
 function portal(w) {
@@ -207,7 +207,7 @@ export default {
     for (const [x, z] of [[-26, -17], [-18.8, -17.4], [-26.4, -10.6], [-18.6, -8.6], [-28.6, -13.6], [-16.6, -12.2]]) orange(x, z, 0); for (const [x, z, s] of [[-29.8, -6.4, 4], [-15.2, -6.4, 7], [-29.8, -21.6, 9], [-15.2, -21.6, 11]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z);
     // the Office's lanterns: one by the voice room, the rest far round the walk. Between them, and under the trees, it is dark
     farola(w, -19.4, -25.2, 0, { k: 1.0, range: 7 }); farola(w, -33.2, -14, 0, { k: 0.9, range: 6.5 }); farola(w, -12, -19.6, 0, { k: 0.9, range: 6.5 }); farola(w, -26, -2.8, 0, { k: 0.9, range: 6.5 }); w.lamp([-9.4, 2.6, -6], { intensity: 0.6, range: 4 }); w.add(P.vela({ n: 3 }), -8.3, -4.9, 0);
-    for (const [x, z] of [[-14.6, -14], [-30.4, -9]]) for (const y of [0, 1]) w.box('madera', [1.0, 0.7, 0.9], [x, 0.36 + y * 0.71, z], x * 3 + y * 11);
+    for (const [x, z] of [[-14.6, -14], [-30.4, -9]]) for (const y of [0, 1]) w.add(P.cajon({ w: 1.0, h: 0.7, d: 0.9, seed: x + y }), x, z, x * 3 + y * 11, 0.03 + y * 0.705);
     for (const [n, x, z] of [['cE0', -12.6, -6], ['cSE', -12.65, -3.7], ['cE', -12.65, -14], ['cNE', -12.65, -24.3], ['cN', -22.5, -24.2], ['cNW', -32.3, -24.3], ['cW', -32.3, -14], ['cSW', -32.3, -3.7], ['cS', -22.5, -3.7], ['cJardin', -20.6, -11.8]]) pt(n, x, z); pt('cIn', -9.6, -6, 0.02, -90); pt('cCam', -11.9, -5.2, 2.6); pt('cLook', -24, -18, 1.2); duende(-33.2, -3, 0); duende(-22.6, -11.2, 0); duende(-13.6, -25.4, 0);
     // in the far corner of the walk, doña María Coronel by her door: walnut, three plates, and no keyhole
     { const z0 = -23.7, look = { collide: false }, nogal = M.madera.clone(); nogal.color.multiplyScalar(0.62); nogal.name = 'nogal'; for (const s of [-1, 1]) w.box('piedra', [0.2, 1.95, 0.2], [-11.2, 0.97, z0 + s * 0.56], 0, look); w.box('piedra', [0.22, 0.24, 1.4], [-11.2, 2.05, z0], 0, look); w.box('piedra', [0.42, 0.1, 1.3], [-11.34, 0.05, z0], 0, look);
