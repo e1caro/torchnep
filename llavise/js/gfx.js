@@ -164,7 +164,7 @@ export class Gfx {
     this.pKey = new THREE.PointLight(0xffe4c4, 0, 7, 1.6); this.pRim = new THREE.PointLight(0xa9c6ff, 0, 5, 1.6); this.scene.add(this.pKey, this.pRim); this.subject = null; this.pK = 0;
     this.fillMats = new Set(); this.fillK = 1;
     this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
-    this.scene.fog = new THREE.FogExp2(0x10163a, 0.02);
+    this.scene.fog = new THREE.FogExp2(0x10163a, 0.02); this.scene.matrixWorldAutoUpdate = false;   // render() does it
 
     const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
       uniforms: { top: { value: C(0) }, horizon: { value: C(0) }, ground: { value: C(0) }, bodyDir: { value: V(0, 1, 0) }, bodyCol: { value: C(0xffffff) }, kind: { value: 2 }, t: { value: 0 } } }));
@@ -187,7 +187,7 @@ export class Gfx {
     this.ao = null;
     if (Q.ao) {
       try {
-        const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 4, 4);
+        const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 4, 4); ao.autoDetectTransparency = false;   // left on, it turns transparencyAware on by itself at the first glass or glow, and draws the whole scene and its shadows twice more every frame
         Object.assign(ao.configuration, { aoRadius: 1.4, distanceFalloff: 1.0, intensity: 2.6, halfRes: Q.aoHalf, transparencyAware: false, color: new THREE.Color(0x05060f) });
         ao.setQualityMode(Q.level === 'high' ? 'Medium' : 'Low');
         composer.addPass(ao);
@@ -306,6 +306,8 @@ export class Gfx {
 
   renderReflection() {
     const R = this.reflect, cam = this.camera; if (!R) return;
+    // the mirror is not in the picture: nothing to draw (it keeps the last one)
+    const fr = this._fr ??= new THREE.Frustum(); (this._pm ??= new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(this._pm); if (!fr.intersectsObject(R.mesh)) return;
     const camPos = V().setFromMatrixPosition(cam.matrixWorld); if (camPos.y <= R.y + 0.05) return;
     const n = V(0, 1, 0), p0 = V(camPos.x, R.y, camPos.z), rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
     const view = p0.clone().sub(camPos).reflect(n).negate().add(p0);
@@ -317,7 +319,11 @@ export class Gfx {
     cp.multiplyScalar(2 / cp.dot(q)); pe[2] = cp.x; pe[6] = cp.y; pe[10] = cp.z + 1 - 0.003; pe[14] = cp.w;
     const r = this.renderer, vis = this.waters.map(w => w.visible), au = r.shadowMap.autoUpdate, glow = this.glow?.visible;
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
-    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null);
+    // The cut of the mirror takes the place of the far plane, so three keeps everything behind her too: leave out what the mist hides (nine tenths gone), and what would be a few pixels in moving water.
+    const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
+    const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
+    const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
+    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
   }
 
@@ -392,7 +398,7 @@ export class Gfx {
 
   render(dt) {
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
-    this.renderer.info.reset();
+    this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
     this.composer.render(dt);
   }
