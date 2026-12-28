@@ -79,7 +79,8 @@ class Locks:
             A = A ** (1 - .55 * min(1, l['col'].mean() * 1.8))                # white hair lets the light through
             if 'across' in l and 'along' not in l: a, c = l['across']; u0, u1 = u0 + (u1 - u0) * a, u0 + (u1 - u0) * c
             elif 'across' in l: a, c = l['across']; V = v0 + (v1 - v0) * (.04 + .42 * np.abs((l['along'] % 2) - 1)); u0, u1 = u0 + (u1 - u0) * (.06 + .88 * a), u0 + (u1 - u0) * (.06 + .88 * c)     # part of a strand of a plait: solid hair, there and back
-            U.append(np.stack([np.tile([u0, u1], n), np.repeat(V, 2)], 1)); C.append(np.c_[l['col'] * A.reshape(-1, 1), np.repeat(l['a'], 2)]); B.append(np.repeat(np.broadcast_to(np.asarray(l['bone'], float), n), 2)); k = np.arange(n - 1) * 2 + o; I.append(np.stack([k, k + 1, k + 2, k + 1, k + 3, k + 2], 1).reshape(-1, 3)); o += n * 2
+            U.append(np.stack([np.tile([u0, u1], n), np.repeat(V, 2)], 1)); C.append(np.c_[l['col'] * A.reshape(-1, 1), np.repeat(l['a'], 2)]); B.append(np.repeat(np.broadcast_to(np.asarray(l['bone'], float), n), 2)); k = np.arange(n - 1) * 2 + o; q = l['P']; g = np.cross(q[:-1, 1] - q[:-1, 0], q[1:].mean(1) - q[:-1].mean(1)); face = (g * l['N'][:-1].mean(1)).sum() >= 0      # every triangle goes round the way its normal says: a sheet wound backwards is lit from behind
+            I.append((np.stack([k, k + 1, k + 2, k + 1, k + 3, k + 2], 1) if face else np.stack([k, k + 2, k + 1, k + 1, k + 2, k + 3], 1)).reshape(-1, 3)); o += n * 2
             R = {m: s.h.move(l['root'], m) for m in M}
             if not l['pull']:
                 for m in M: M[m].append(np.tile(R[m], (n * 2, 1)))

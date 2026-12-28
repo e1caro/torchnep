@@ -11,30 +11,43 @@ class Beard(Locks):
     def __init__(s, head, col, grey=0, seed=3, spread=.16):
         super().__init__(head, seed); s.col = [lin(c) for c in (col if isinstance(col, (list, tuple)) else [col])]; s.grey = grey; s.spread = spread; s.dots = []; s.extra = []; s.paint = 0; s.roll = .2; s.swing = []
     def tone(s, uv=None):
-        c = s.col[s.r.integers(len(s.col))]; c = c * .45 + np.array([.26, .25, .235]) if s.r.random() < s.grey else c
+        c = s.col[s.r.integers(len(s.col))]; w = np.array([.235, .212, .178]) * (.35 + .65 * min(1, c.mean() * 5)); c = (c * .5 + w if s.r.random() < s.grey else c) if FINE else c * (1 - .55 * s.grey) + w * s.grey
         if s.paint and uv is not None: c = c * (1 - s.paint) + s.h.tint(*uv) * s.paint
-        return c * np.exp(s.r.normal(0, s.spread))
+        return c * np.exp(s.r.normal(0, s.spread * (1 if FINE else .55)))
     def guide(s, on, free=(), n=60, side=1):
         """A line that starts on the skin, (sideways, down, how far off it), and goes on in the air, (out, up, forward) at a time. Gives points and the way it faces."""
         P, N = [], []
         for du, v, l in on: p, m, _ = s.h.at(.5 + side * du, v); P.append(p + m * l); N.append(m)
         for d in free: P.append(P[-1] + np.array([side * d[0], d[1], d[2]])); N.append(N[-1])
         G = curve(P, n); w = np.linspace(0, 1, len(N)); NG = np.stack([np.interp(np.linspace(0, 1, n), w, np.array(N)[:, k]) for k in range(3)], 1); return G, unit(NG)
-    def body(s, G, NG, a, b, roots, n, w, rows, reach=(.6, 1), join=8, wild=.0, top=.75, cells=('grueso', 'ondas', 'medio'), depth0=0, wax=0, ends=True, ao0=.38, droop=0, arch=1.0, loose=0, start=None):
+    def body(s, G, NG, a, b, roots, n, w, rows, reach=(.6, 1), join=8, wild=.0, top=.75, cells=('grueso', 'ondas', 'medio'), depth0=0, wax=0, ends=True, ao0=.38, droop=0, arch=1.0, loose=0, start=None, core=(3, 4, .02, .86), shade=1.0):
         """A body of hair round a guide G: half as high as a(t), standing out b(t); every lock is born at a root on the skin and joins it, keeping its place in the bundle."""
         r = s.r; m = len(G); T = unit(np.gradient(G, axis=0)); N = unit(NG - T * (NG * T).sum(1, keepdims=True)); B = np.cross(T, N); tt = np.linspace(0, 1, m); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=1))]; at = lambda X, t: np.stack([np.interp(t, tt, X[:, k]) for k in range(3)], -1)
+        if core: s.core(G, N, B, a, b, *core, depth=depth0 - .5, shade=shade)
+        born = [roots(r, (i + .5) / n) for i in range(n)]; first = np.array([np.argmin(np.linalg.norm(G - s.h.at(*q)[0], axis=1)[:max(2, int(m * top))]) / (m - 1) for q in born]); rank = np.argsort(np.argsort(first + r.random(n) * .02)) / max(1, n - 1)      # like tiles: what is born first lies over what is born further on
         for i in range(n):
-            u, v = roots(r, (i + .5) / n); X, nx, wh = s.h.at(u, v); s.dots.append((u, v)); k0 = np.argmin(np.linalg.norm(G - X, axis=1)[:max(2, int(m * top))]) / (m - 1); h = np.clip((X - at(G, k0)) @ at(B, k0) / max(a(k0), .5), -1, 1); lay = r.random() ** .7; long = r.random() < .45
+            u, v = born[i]; X, nx, wh = s.h.at(u, v); s.dots.append((u, v)); k0 = first[i]; h = np.clip((X - at(G, k0)) @ at(B, k0) / max(a(k0), .5), -1, 1); lay = .6 * (1 - rank[i]) + .4 * r.random() ** .7; long = r.random() < .45
             t1 = min(1, k0 + (1 - k0) * (r.uniform(.9, 1) if long else r.uniform(*reach))); t1 = max(t1, min(1, k0 + 9 / L[-1])); t = np.linspace(k0, t1, rows); far = np.linalg.norm(X - at(G, k0) - at(B, k0) * h * a(k0)); g = np.clip((np.interp(t, tt, L) - k0 * L[-1]) / max(join, far * 2.2), 0, 1); g = g * g * (3 - 2 * g); hh = h * (1 - .25 * lay) + r.normal(0, .10); hh = hh * (1 - wax * ramp(.4, 1, t)); A = np.array([a(x) for x in t]); D = np.array([b(x) for x in t]); out_ = lay * np.sqrt(np.clip(1 - .8 * hh ** 2, 0, 1)) * arch
             Q = at(G, t) + at(B, t) * (hh * A)[:, None] + at(N, t) * (out_ * D)[:, None]; Q += at(B, t) * (loose * lay * np.sin(t * 9 + r.random() * 6.3) * ramp(k0 + .1, 1, t))[:, None]; Q = (X - nx * .5) * (1 - g)[:, None] + Q * g[:, None]
             for q in range(1, rows):                       # nothing goes into the skin
                 p, mm, _, d = s.h.near(Q[q]); fl = min(.35 + lay * .8, .2 + q * .3)
                 if d < fl: Q[q] = p + mm * fl
-            f = unit(at(N, t) * np.sqrt(np.clip(1 - hh ** 2 * .75, .15, 1))[:, None] + at(B, t) * hh[:, None] * .9) if np.ndim(hh) else unit(at(N, t) * np.sqrt(max(.15, 1 - hh ** 2 * .75)) + at(B, t) * hh * .9); f = unit(f * g[:, None] + nx * (1 - g)[:, None]); fc = unit(f + np.cross(at(T, t), f) * r.normal(0, s.roll))
-            cell = 'punta' if t1 > .93 and ends else cells[r.integers(len(cells))]; ww = w * r.uniform(.75, 1.25); s.add(Q, fc, ww, cell, s.tone((u, v)), wh, ao=(ao0 + (1 - ao0) * lay) * np.interp(np.linspace(0, 1, rows), [0, .3, 1], [.62, .95, 1.05]), taper=(.75, 1, .5) if cell != 'punta' else (.8, 1, .75), depth=depth0 + lay, v=(0, 1), curl=.45)
+            f = unit(at(N, t) * np.sqrt(np.clip(1 - hh ** 2 * .75, .15, 1))[:, None] + at(B, t) * hh[:, None] * .9) if np.ndim(hh) else unit(at(N, t) * np.sqrt(max(.15, 1 - hh ** 2 * .75)) + at(B, t) * hh * .9); f = unit(f * g[:, None] + nx * (1 - g)[:, None]); fc = unit(f + np.cross(at(T, t), f) * r.normal(0, s.roll * .5))
+            cell = 'punta' if t1 > .93 and ends else cells[r.integers(len(cells))]; ww = w * r.uniform(.75, 1.25); s.add(Q, fc, ww, cell, s.tone((u, v)) * shade, wh, ao=(ao0 + (1 - ao0) * lay) * np.interp(np.linspace(0, 1, rows), [0, .3, 1], [.8, .97, 1.05]), fade=(0, .2), taper=(.5, 1, .28) if cell != 'punta' else (.55, 1, .3), depth=depth0 + lay, v=(0, 1), curl=.28)
         if wild: # a few hairs that would not be combed
             for i in range(int(wild)):
                 u, v = roots(r, r.random()); X, nx, wh = s.h.at(u, v); k0 = np.argmin(np.linalg.norm(G - X, axis=1)[:max(2, int(m * top))]) / (m - 1); t1 = min(1, k0 + (1 - k0) * r.uniform(.35, .95)); t = np.linspace(k0, t1, rows); h = r.uniform(-1, 1); g = np.clip((t - k0) * L[-1] / join, 0, 1); e = np.linspace(0, 1, rows); Q = at(G, t) + at(B, t) * (h * np.array([a(x) for x in t]) * (1.05 + .5 * e))[:, None] + at(N, t) * (np.array([b(x) for x in t]) * (.9 + .5 * e * r.random()) + .5)[:, None]; Q = X * (1 - g)[:, None] + Q * g[:, None]; s.add(Q, unit(at(N, t) + at(B, t) * h * .5), w * r.uniform(1, 1.6), 'pelos', s.tone((u, v)), wh, fade=(0, .25), depth=depth0 + 2 + r.random(), curl=.2)
+    def core(s, G, N, B, a, b, cols, rows, t0, t1, depth=-.5, cell='ondas', ao=.62, shade=1.0):
+        """What is under the locks of a body: one combed sheet along its guide, so that the skin does not show between them."""
+        cols, rows = (cols + 2, rows * 2) if FINE else (cols, rows); t = np.linspace(t0, t1, rows); tt = np.linspace(0, 1, len(G)); at = lambda X: np.stack([np.interp(t, tt, X[:, k]) for k in range(3)], -1); A, D = np.array([a(x) for x in t]), np.array([b(x) for x in t]); X, NN, R = [], [], []
+        for h in np.linspace(-1, 1, cols):
+            Q = at(G) + at(B) * (h * A * .82)[:, None] + at(N) * (D * .55 * np.sqrt(1 - .9 * h * h))[:, None]
+            for i in range(rows):
+                p, m, _, d = s.h.near(Q[i])
+                if d < .3: Q[i] = p + m * .3
+            X.append(Q); NN.append(unit(at(N) * np.sqrt(1 - .75 * h * h) + at(B) * h * .9)); R.append(s.h.near(Q[0])[2])
+        c = s.tone() * shade; T = unit(np.gradient(at(G), axis=0)); q = np.linspace(.05, .95, cols); e = np.linspace(0, 1, rows)
+        for k in range(cols - 1): s.L.append(dict(P=np.stack([X[k], X[k + 1]], 1), N=np.stack([NN[k], NN[k + 1]], 1), T=T, cell=cell, v=(.03, .97), col=c, ao=np.full(rows, ao), a=ramp(-.02, .22, e), root=R[k], roots=(R[k], R[k + 1]), depth=depth + k * 1e-4, flip=False, bone=0, pull=.6, across=(q[k], q[k + 1])))
     def grow(s, region, n, w, rows, L, want, lift, d0=None, cells=('mata', 'mata2', 'corto'), ao=(.5, 1), turn=.25, grav=0, depth=lambda uv, k: k, dark=.6, fade=(0, .2), curl=.4, flat=None, dots=True):
         """Hair that simply grows: region(r, k) gives the root, L(uv) its length, want(x, s, uv) where it is going, lift(uv, layer, s) how far off the skin."""
         r = s.r
@@ -123,7 +136,7 @@ def moustache(b, on, free, a, d, n, w, rows, wax=0, reach=(.5, 1), shorts=(44, 7
         b.body(G, N, prof(*a), prof(*d), R, pick(*n), pick(*w), pick(*rows), reach=reach, wax=wax, top=top, wild=pick(*wild), loose=loose, cells=cells, arch=arch)
 
 
-def goatee(b, on, free, a, d, half, n, w, rows, v=(.444, .484), soul=.25, wax=.4, reach=(.5, 1), top=.7, wild=(8, 1), shorts=(40, 6), L=8, join=9, loose=0):
+def goatee(b, on, free, a, d, half, n, w, rows, v=(.444, .484), soul=.25, wax=.4, reach=(.5, 1), top=.7, wild=(20, 2), shorts=(40, 6), L=8, join=9, loose=0):
     """A beard on the chin alone, with the tuft under the lip."""
     G, N = b.guide(on, free); R = lambda r, k: (.5 + r.uniform(-1, 1) * .006, r.uniform(.4235, .440)) if r.random() < soul else (.5 + np.clip(r.normal(0, .5), -1, 1) * half, r.uniform(*v))
     b.grow(R, pick(*shorts), pick(2.4, 4.6), 3, lambda uv: L, lambda x, t, uv: unit(np.array([-.35 * np.sign(uv[0] - .5) * min(1, abs(uv[0] - .5) * 60), -1, .15])), lambda uv, l, t: -.1 + (.6 + 2 * l) * t ** .8, flat=True, cells=('corto', 'mata2', 'raiz') if FINE else ('mata2', 'corto'), depth=lambda uv, l: -1 + l * .3, ao=(.5, .85))
@@ -160,32 +173,32 @@ def who(f): WHO[f.__name__] = f; return f
 
 @who
 def donjuan():                                                    # waxed, and up in two points; a goatee as sharp as his tongue
-    b = Beard(Head(src, 'h_m1'), [0x3a2416, 0x2c1b10, 0x4a3020], seed=5)
+    b = Beard(Head(src, 'h_donjuan'), [0x3a2416, 0x2c1b10, 0x4a3020], seed=5)
     moustache(b, [(.003, .379, .8), (.018, .3795, 1.6), (.034, .3865, 1.8), (.050, .3945, 1.8)], [(7, .5, -4), (7, 3.5, -4), (6, 7, -2), (3, 8, 0), (.5, 6, 1)], (0, 3.4, .15, 5, .38, 4.2, .6, 2.2, .8, 1.1, 1, .3), (0, .9, .15, 2.4, .4, 2.7, .6, 2.0, .8, 1.1, 1, .3), (62, 10), (2.3, 4.6), (9, 6), wax=.75, reach=(.45, .95), top=.5)
-    goatee(b, [(0, .428, .3), (0, .438, 1.4), (0, .455, 2.4), (0, .472, 3.2)], [(0, -8, .5), (0, -8, -.5), (0, -6, 0)], (0, 2.4, .2, 4, .42, 9, .65, 5.4, .85, 2.2, 1, .5), (0, .8, .25, 2.4, .5, 5, .75, 3.6, 1, .5), .021, (60, 13), (2.5, 5), (8, 5), wax=.5)
+    goatee(b, [(0, .428, .3), (0, .438, 1.4), (0, .455, 2.4), (0, .472, 3.2)], [(0, -8, .5), (0, -8, -.5), (0, -6, 0)], (0, 2.4, .2, 4, .42, 9, .65, 5.4, .85, 2.2, 1, .5), (0, .8, .25, 2.4, .5, 5, .75, 3.6, 1, .5), .021, (60, 19), (2.5, 3.8), (8, 5), wax=.5)
     return b
 
 
 @who
 def murillo():                                                    # the small one of the self-portraits, and a tuft under the lip
-    b = Beard(Head(src, 'h_m0'), [0x3e2a1c, 0x322014, 0x523826], seed=7)
+    b = Beard(Head(src, 'h_murillo'), [0x3e2a1c, 0x322014, 0x523826], seed=7)
     moustache(b, [(.003, .3795, .7), (.018, .3805, 1.4), (.034, .3885, 1.5), (.049, .3965, 1.5)], [(5, -1, -4), (5, 1, -4), (3, 2.5, -2)], (0, 2.8, .2, 4.0, .5, 3.4, .75, 1.9, 1, .3), (0, .8, .2, 2.0, .5, 2.0, .8, 1.1, 1, .3), (50, 9), (2.1, 4.4), (8, 6), wax=.35, reach=(.4, .9), L=6)
-    goatee(b, [(0, .426, .3), (0, .436, 1.3), (0, .452, 2.4), (0, .468, 2.8)], [(0, -5, .3), (0, -4, 0)], (0, 2.6, .25, 3.4, .55, 8, .8, 5, 1, 1), (0, .8, .3, 2, .6, 3.4, 1, .6), .017, (44, 9), (2.3, 4.8), (7, 5), v=(.448, .476), soul=.4, wax=.2)
+    goatee(b, [(0, .426, .3), (0, .436, 1.3), (0, .452, 2.4), (0, .468, 2.8)], [(0, -5, .3), (0, -4, 0)], (0, 2.6, .25, 3.4, .55, 8, .8, 5, 1, 1), (0, .8, .3, 2, .6, 3.4, 1, .6), .017, (44, 15), (2.3, 3.5), (7, 5), v=(.448, .476), soul=.4, wax=.2)
     return b
 
 
 @who
 def valdesleal():                                                 # hangs, and nobody has combed it for days
-    b = Beard(Head(src, 'h_m10'), [0x5a4c40, 0x4a3e36, 0x6c5f54], grey=.16, seed=11, spread=.24)
+    b = Beard(Head(src, 'h_valdesleal'), [0x5c4433, 0x46342a, 0x74593f], grey=.12, seed=11, spread=.24)
     moustache(b, [(.003, .379, .8), (.018, .381, 1.8), (.036, .391, 2.0), (.054, .404, 2.0), (.064, .420, 2.0)], [(1.5, -7, 1), (0, -7, 1), (-1, -5, 0)], (0, 3.2, .2, 5.4, .5, 5, .75, 3.6, 1, .8), (0, 1, .2, 2.8, .5, 3, .8, 2.2, 1, .5), (62, 10), (2.4, 4.8), (9, 6), reach=(.4, 1), low=.002, loose=.7, wild=(18, 2), cells=('ondas', 'medio', 'grueso'))
-    goatee(b, [(0, .427, .3), (0, .438, 1.6), (0, .455, 3), (0, .474, 4.2)], [(0, -11, 1), (.8, -11, 0), (-.5, -9, -1), (0, -7, 0)], (0, 3, .2, 5, .4, 12, .65, 9.5, .85, 5, 1, 1.4), (0, 1, .25, 3, .5, 7, .8, 5, 1, 1), .027, (80, 15), (2.6, 5.4), (9, 6), v=(.442, .490), soul=.2, wax=.15, loose=1.4, wild=(18, 2), reach=(.45, 1))
+    goatee(b, [(0, .427, .3), (0, .438, 1.6), (0, .455, 3), (0, .474, 4.2)], [(0, -11, 1), (.8, -11, 0), (-.5, -9, -1), (0, -7, 0)], (0, 3, .2, 5, .4, 12, .65, 9.5, .85, 5, 1, 1.4), (0, 1, .25, 3, .5, 7, .8, 5, 1, 1), .027, (80, 24), (2.6, 3.8), (9, 6), v=(.442, .490), soul=.2, wax=.15, loose=1.4, wild=(18, 2), reach=(.45, 1))
     return b
 
 
 @who
 def aguador():                                                    # short and grizzled, of one who shaves on Sundays
-    b = Beard(Head(src, 'h_m13'), [0x6a5e52, 0x4c4138, 0x877a6c], grey=.2, seed=13, spread=.10); b.paint = .8
-    beard(b, lambda uv: 10 + 6 * (abs(uv[0] - .5) < .06) - 3 * (abs(uv[0] - .5) > .15), lambda uv: 2.6 + 3 * (1 - ramp(.02, .09, abs(uv[0] - .5))), (40, 8), (3.0, 6), (4, 3), cells=('claro', 'pelos'), coat=((230, 64), (6, 9), lambda uv: 9 + 4 * (abs(uv[0] - .5) < .06), .35))
+    b = Beard(Head(src, 'h_aguador'), [0x7d6a55, 0x5c4c3e, 0x9c8a70], grey=.22, seed=13, spread=.10); b.paint = .8
+    beard(b, lambda uv: 10 + 6 * (abs(uv[0] - .5) < .06) - 3 * (abs(uv[0] - .5) > .15), lambda uv: 2.6 + 3 * (1 - ramp(.02, .09, abs(uv[0] - .5))), (40, 0), (3.0, 6), (4, 3), cells=('claro', 'pelos'), soul=(14, 0), coat=((230, 70), (6, 9), lambda uv: 9 + 4 * (abs(uv[0] - .5) < .06), .35))
     b.paint = .2; b.spread = .24
     moustache(b, [(.003, .378, .8), (.018, .380, 1.8), (.036, .391, 2.0), (.054, .405, 1.8), (.062, .418, 1.6)], [(0, -4, 0), (-.5, -4, 0)], (0, 3.6, .2, 5.6, .6, 5, 1, 2.0), (0, 1, .2, 2.8, .6, 2.6, 1, 1), (56, 10), (2.4, 4.8), (7, 5), reach=(.35, .9), low=.002, loose=.6, wild=(14, 2), cells=('ondas', 'medio'))
     return b
@@ -193,9 +206,9 @@ def aguador():                                                    # short and gr
 
 @who
 def manara():                                                     # a gentleman of Calatrava: combed outwards, and a long point on the chin
-    b = Beard(Head(src, 'h_m6'), [0x8a8278, 0x6e665e, 0xa29a90], grey=.25, seed=17)
+    b = Beard(Head(src, 'h_manara'), [0x8f8475, 0x73685c, 0xaca08f], grey=.25, seed=17)
     moustache(b, [(.003, .379, .8), (.018, .380, 1.6), (.035, .3885, 1.8), (.051, .399, 1.8)], [(6, -4, -4), (6, -3, -5), (5, 0, -3), (2, 2, -1)], (0, 3, .2, 4.6, .5, 4, .75, 2.2, 1, .4), (0, .9, .2, 2.4, .5, 2.6, .8, 1.5, 1, .3), (56, 10), (2.3, 4.6), (9, 6), wax=.45, reach=(.45, .95))
-    goatee(b, [(0, .427, .3), (0, .438, 1.5), (0, .455, 2.6), (0, .473, 3.6)], [(0, -11, 1), (0, -12, 0), (0, -11, -1), (0, -8, -.5)], (0, 2.5, .2, 4, .4, 10, .6, 7.4, .82, 3.6, 1, .6), (0, .9, .25, 2.6, .5, 6, .8, 3.4, 1, .6), .023, (74, 14), (2.5, 5.2), (10, 6), wax=.45, wild=(10, 1))
+    goatee(b, [(0, .427, .3), (0, .438, 1.5), (0, .455, 2.6), (0, .473, 3.6)], [(0, -11, 1), (0, -12, 0), (0, -11, -1), (0, -8, -.5)], (0, 2.5, .2, 4, .38, 9.5, .58, 6.6, .8, 2.6, 1, .25), (0, .9, .25, 2.6, .5, 6, .8, 2.6, 1, .3), .023, (84, 24), (2.2, 3.4), (10, 6), wax=.3, wild=(26, 2), loose=.8, reach=(.4, 1))
     return b
 
 
@@ -216,15 +229,15 @@ def ortiz():                                                      # thick, trimm
 
 @who
 def sereno():                                                     # of walrus: it has frozen many nights
-    b = Beard(Head(src, 'h_grey'), [0xa49c90, 0x857d72, 0xbab2a6], grey=.3, seed=29, spread=.10); b.paint = .75
-    beard(b, lambda uv: 8, lambda uv: 2.0, (30, 6), (3.0, 6), (3, 3), cells=('claro', 'pelos'), coat=((230, 64), (6, 9), lambda uv: 8.5, .35)); b.paint = 0; b.spread = .16
+    b = Beard(Head(src, 'h_grey'), [0x8a8173, 0x6e665a, 0x9a9182], grey=.2, seed=29, spread=.10); b.paint = .75
+    beard(b, lambda uv: 8, lambda uv: 2.0, (30, 0), (3.0, 6), (3, 3), cells=('claro', 'pelos'), coat=((230, 70), (6, 9), lambda uv: 8.5, .35)); b.paint = 0; b.spread = .16
     moustache(b, [(.003, .376, 1.2), (.018, .378, 3.4), (.036, .388, 4), (.055, .403, 3.6), (.066, .421, 3.2)], [(1.5, -7, .5), (.5, -7, .5), (-.5, -5, 0)], (0, 5.4, .2, 8, .6, 7, .85, 4.6, 1, 1.4), (0, 1.6, .2, 4.4, .6, 5.0, .85, 3.4, 1, 1), (80, 14), (2.7, 5.6), (9, 6), reach=(.35, .95), top=.75, low=.003, wild=(4, 0), L=11, down=.9, loose=.6, cells=('ondas', 'grueso', 'medio'))
     return b
 
 
 @who
 def irving():                                                     # the whiskers of a romantic, brushed forwards
-    b = Beard(Head(src, 'h_m12'), [0x3e2a1c, 0x2f1f15, 0x523a28], seed=31, spread=.2)
+    b = Beard(Head(src, 'h_irving'), [0x2b1d14, 0x20160f, 0x3b291c], seed=31, spread=.2)
     burns(b, [(.165, .27), (.196, .29), (.200, .335), (.206, .375), (.206, .425), (.185, .452), (.150, .450), (.136, .428), (.150, .400), (.166, .365), (.170, .32)], lambda uv: 13 + 8 * ramp(.36, .43, uv[1]), lambda uv: 3.4 + 4.5 * ramp(.35, .43, uv[1]), (150, 26), (3.2, 7.5), (6, 4), fwd=.28, cells=('mata', 'ondas', 'claro', 'medio'), curly=.4, coat=((130, 34), (6, 10)))
     return b
 
@@ -246,7 +259,7 @@ fall_ = lambda q, a, b: a + b * ramp(.55, .95, abs(q))          # the strands fr
 
 @who
 def maese():                                                      # white, and combed in two points
-    b = Beard(Head(src, 'h_maese'), [0xaea698, 0x989083, 0xbbb3a5], seed=41, spread=.08); b.paint = .1; b.roll = .1
+    b = Beard(Head(src, 'h_maese'), [0x8d8576, 0x7b7365, 0x9d9585], seed=41, spread=.08); b.paint = .1; b.roll = .1
     tip = lambda s, w=0: np.array([s * (25 + w), -174, 142.])
     def aim(q, k=1.0):
         s = 1 if q > 0 else -1; m = abs(q)
@@ -258,7 +271,7 @@ def maese():                                                      # white, and c
         b.mantle(CHEEK, lambda q: fall_(q, 32, 22), lambda q: th * (.55 + .45 * (abs(q) < .7)), flow, lambda q: aim(q, k), pick(42, 22), pick(10, 7), cell=('grueso', 'ondas')[i], reps=pick(13, 7), ao=(ao * .7, ao), depth=-4 + i, shift=.4 * i)
     for s in (1, -1):
         G, N = b.guide([(.022, .450, 5), (.027, .466, 10)], [(1, -13, 5), (1, -14, 10), (0, -14, 13), (-1, -13, 12), (-1.5, -8, 7)], side=s)
-        b.body(G, N, prof(0, 10, .25, 16, .5, 13, .75, 7, 1, .8), prof(0, 5, .3, 9, .6, 8, .8, 5, 1, .8), patch([(0, .446), (.03, .443), (.07, .432), (.10, .445), (.10, .475), (.05, .49), (0, .49)], s), pick(38, 8), pick(3.4, 6), pick(9, 7), reach=(.5, 1), wax=.35, top=.3, join=16, wild=pick(10, 2), loose=1.0, cells=('ondas', 'medio', 'claro'), depth0=2, ao0=.7)
+        b.body(G, N, prof(0, 10, .25, 16, .5, 13, .75, 7, 1, .8), prof(0, 5, .3, 9, .6, 8, .8, 5, 1, .8), patch([(0, .446), (.03, .443), (.07, .432), (.10, .445), (.10, .475), (.05, .49), (0, .49)], s), pick(38, 8), pick(3.4, 6), pick(9, 7), reach=(.5, 1), wax=.35, top=.3, join=16, wild=pick(10, 2), loose=1.0, cells=('ondas', 'medio', 'claro'), depth0=2, ao0=.7, core=None)
     beard(b, lambda uv: 20 + 16 * ramp(.33, .43, uv[1]), lambda uv: 6 + 6 * ramp(.36, .47, uv[1]), (64, 12), (3.4, 7), (7, 4), coat=((110, 30), (6, 10), lambda uv: 12, .95), want=flow, cells=('ondas', 'medio', 'claro'), depth0=2, poly=JAW)
     moustache(b, [(.003, .377, 1.2), (.018, .379, 3), (.036, .389, 3.6), (.055, .404, 4.2), (.066, .423, 6)], [(2, -9, 2), (1.5, -10, 2), (.5, -9, 1)], (0, 4.6, .2, 7, .5, 6.6, .8, 4, 1, .9), (0, 1.8, .2, 4.4, .5, 4.8, .8, 3, 1, .7), (64, 13), (3, 5.4), (9, 7), wax=.3, reach=(.4, 1), top=.65, low=.003, L=10, down=.7, wild=(12, 1), cells=('ondas', 'grueso', 'medio'))
     return b
@@ -266,7 +279,7 @@ def maese():                                                      # white, and c
 
 @who
 def candao():                                                     # three plaits, with a padlock on each
-    b = Beard(Head(src, 'h_candao'), [0xaba292, 0x8f8779, 0xbeb6a6, 0x7c7468], seed=43, spread=.10); b.paint = .12; b.roll = .1; at = [(-27, -122, 88), (0, -126, 99), (27, -122, 88)]
+    b = Beard(Head(src, 'h_candao'), [0x8b8272, 0x746c5e, 0x9a9180, 0x665e52], seed=43, spread=.10); b.paint = .12; b.roll = .1; at = [(-27, -122, 88), (0, -126, 99), (27, -122, 88)]
     for q, P in enumerate(at): b.plait(np.array(P, float), np.array([(q - 1) * 5, -205, 6.]), (12.5, 11, 8.5), 1 + q * 3, turns=4.5)
     def aim(q, k=1.0):
         m = abs(q); s = 1 if q > 0 else -1

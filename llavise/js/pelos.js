@@ -5,8 +5,10 @@ const STEP = 0.5 / 32767, HEAD = { f: [0, 1.615, 0.012], m: [0, 1.685, 0.035] };
 
 // ------------------------------------------------------------------ how hair answers light (people.js surface(), kind 'pelo')
 /** Instead of the picture's colour: the strands are grey, and the colour is each lock's own. */
-export const STRANDS = `vec4 tx = texture2D( map, vMapUv ); strand0 = tx.r; diffuseColor.a *= clamp( tx.a * 1.45 - 0.04, 0.0, 1.0 );`;
-export const HAIR = `hairK = 1.0; roughnessFactor = 0.6; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.45 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0; }`;
+export const STRANDS = `vec4 tx = texture2D( map, vMapUv ); strand0 = tx.r; diffuseColor.a *= clamp( tx.a * 1.45 - 0.04, 0.0, 1.0 );
+ { float rz = vColor.a, h = 0.75 * vn( vec3( vMapUv.x * 520.0, 3.0, 1.0 ) ); diffuseColor.a *= smoothstep( h, h + 0.25, rz ) / max( rz, 0.02 ); }`;
+export const HAIR = `hairK = 1.0; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.3 * pale; roughnessFactor = 0.72 + 0.2 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0;
+ vec2 fq = vMapUv * vec2( 520.0, 5.0 ); float fw = 1.0 - smoothstep( 0.35, 1.1, fwidth( fq.x ) ), fn = vn( vec3( fq, 2.0 ) ) - 0.5; diffuseColor.rgb *= 1.0 + ( 0.75 + 0.35 * pale ) * fw * fn; strand = clamp( strand + 0.5 * fw * fn, 0.0, 1.0 ); normal = bumpN( normal, clamp( vec2( dFdx( fn ), dFdy( fn ) ) * 0.00012 * fw, -0.0002, 0.0002 ), faceDirection ); }`;
 /** The skin under it. bm: how thick the shaven hairs are, how much light is left. */
 const SKIN = `#ifdef PIEL
  { vec2 bq = ( vMapUv - uCaja.xy ) / ( uCaja.zw - uCaja.xy ); if ( bq.x > 0.0 && bq.x < 1.0 && bq.y > 0.0 && bq.y < 1.0 && eyeK < 0.5 ) { vec3 bm = texture2D( uPiel, bq ).rgb; vec2 vl = texture2D( uVello, vMapUv * 30.0 ).rg; float c = bm.r * skinK, h = smoothstep( 1.0 - c, 1.4 - c, vl.r ) * smoothstep( 0.0, 0.3, c );
