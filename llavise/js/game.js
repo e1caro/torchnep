@@ -130,11 +130,11 @@ export class Game {
       /** Wait for the player to get to a place. */
       async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
       /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
-      async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand' } = {}) {
+      async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand', when = null, from = null } = {}) {   // when: it can only be used while this holds (standing on the right side of a gate); from: where to stand for it
         let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Mirar', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
         it.enabled = true; let used = false; const old = it.use; it.use = () => { used = true; };
-        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: it.pos, it };
-        try { await G.poll(() => used, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
+        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: from ? G.pt(from) : it.pos, it };
+        try { await G.poll(() => { if (when) it.enabled = !!when(); return used; }, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
       },
       /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off). */
       thing(id, at, label, fn, { r = 2.1, once = false, icon = 'hand' } = {}) { const old = w.it(id); if (old) { const i = w.interactables.indexOf(old); if (i >= 0) w.interactables.splice(i, 1); } const it = w.interact(id, G.pt(at), { label, r, icon }); it.use = async () => { if (once) it.enabled = false; try { await fn(g); } catch (e) { if (e !== CANCEL) console.error(e); } }; return it; },
@@ -347,7 +347,7 @@ export class Game {
     if (b.stall > 14 && typeof h.pos !== 'function') { b.still = 7; b.stall = 0; b.best = 1e9; }
     if (b.still > 6) { this.note(`BOT WARP ${pl.pos.toArray().map(v => v.toFixed(1))} -> ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))} (no way on foot?)`); this.botWarps++; pl.teleport(V(tgt.x, tgt.y + 0.3, tgt.z)); b.still = 0; b.path = null; }
     const near = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
-    if (h.type === 'use' && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
+    if (h.type === 'use' && h.it.enabled !== false && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
     if (h.type === 'door' && near < 1.7 && !h.busy) { h.busy = true; this.useThing({ door: h.door, id: h.id }).then(() => { h.busy = false; }); }
   }
 }
