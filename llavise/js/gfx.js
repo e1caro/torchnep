@@ -429,7 +429,7 @@ export class Gfx {
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(); let p = null; juntaTodo(this.scene);
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([Promise.all([p, cuece(r, true)]), new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
+    await Promise.race([Promise.all([p, cuece(r, 350)]), new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {

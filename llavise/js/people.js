@@ -805,7 +805,7 @@ export function makePerson(kind, opts = {}) {
   }
   for (const { p, sway } of worn) { const m = PELOS.wear(p, [bones[id.Head], ...sway.map(i => gear.sk.bones[i])], [inv[id.Head], ...sway.map(i => gear.sk.boneInverses[i])], SPH, D.pelos.fine); if (p.dict) faces.push(m); body.add(m); own.push(m.skeleton); }
   const byI = new Map(gear?.sway.map(s => [s.i, s])), held = n => gear?.held.find(x => x.held === n)?.b, hb = held('held'), hbR = held('heldR'), spins = gear?.held.filter(x => x.held === 'spin') ?? [], carry = props?.carry ?? def.carry;
-  const shade = [def.head, def.body, props?.key, ...(def.extra || []).map(e => e[0]), ...worn.map(x => x.p.name)].join(); SOMBRA.pide(shade, body.children.filter(x => x.isSkinnedMesh), { thin: ['hair'], without: props?.bones.flatMap((b, i) => b.held ? [i] : []), arms: [id['L UpperArm'] - 0.5, id['L Finger4'] + 2.5, id['R UpperArm'] - 0.5, id['R Finger4'] + 2.5] }); // the shade everything casts on everything else
+  const shade = SOMBRA.pide([def.head, def.body, props?.key, ...(def.extra || []).map(e => e[0]), ...worn.map(x => x.p.name)].join(), body.children.filter(x => x.isSkinnedMesh), { thin: ['hair'], without: props?.bones.flatMap((b, i) => b.held ? [i] : []), arms: [id['L UpperArm'] - 0.5, id['L Finger4'] + 2.5, id['R UpperArm'] - 0.5, id['R Finger4'] + 2.5] }); // the shade everything casts on everything else
   const palm = {}; for (const s of ['L', 'R']) palm[s] = rig.wp[id[s + ' Finger2']].clone().sub(rig.wp[id[s + ' Hand']]).multiplyScalar(1.05);
 
   // ---- motion
