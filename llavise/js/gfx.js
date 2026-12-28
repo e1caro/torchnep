@@ -261,7 +261,8 @@ export class Gfx {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('size', new THREE.BufferAttribute(size, 1));
     const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
-      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, 220.0); }`,
+      // the halo is capped at a fifth of the picture's height whatever the resolution, and thins out when the lens is right beside the lamp, so a small screen is not whited out
+      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, min(220.0, px*0.4)); }`,
       fragmentShader: `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
     glow.frustumCulled = false; glow.renderOrder = 5; this.world.add(glow);
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -368,6 +369,9 @@ export class Gfx {
       const fl = 1 + 0.06 * Math.sin(this.time * 9 + (u.ph ?? 0)) + 0.04 * Math.sin(this.time * 23.7 + (u.ph ?? 0) * 3);
       p.intensity = u.lamp >= 0 ? (u.base ?? 12) * u.k * fl * this.mood.lampI : 0;
     }
+    // lamps hung close together (a doorway with three lanterns) would burn a white wall out: each gives less the more neighbours it has within four metres
+    for (const p of P) { let n = 0; if (p.intensity) for (const q of P) if (q.intensity && q.position.distanceToSquared(p.position) < 16) n++; p.userData.den = n; }
+    for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
   render(dt) {
