@@ -639,7 +639,9 @@ export function makeMaterials(opts = {}) {
   const SZ = { ultra: [2048, 2048, 1024], high: [2048, 1024, 512], med: [1024, 1024, 512], low: [512, 512, 256] }[opts.quality ?? 'high'] ?? [2048, 1024, 512];
   const t0 = performance.now(), [wide, big, half] = SZ, small = Math.max(128, half >> 1), aniso = opts.anisotropy ?? 4, M = {}, texs = [], times = {}, deep = opts.relief ?? (opts.quality === 'ultra' || (opts.quality ?? 'high') === 'high');
   const GT = grainTex(aniso); texs.push(GT);
-  const tex = (data, n, metres, srgb) => { const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / metres); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t); return t; };
+  const tex = (data, n, metres, srgb) => { const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / metres); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t);
+    t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: n, height: n }; };   // on the graphics card now: let the copy in memory go
+    return t; };
   const put = (name, s, p = {}, rich = null) => {
     const w = METRES[name], N = s.N, { tilt = 0, bump = 1, ...rest } = p;
     if (!s.nt) { const d = normals(s.H, N, w, s.ID, tilt, bump); if (s.F) for (let i = 0; i < s.F.length; i++) d[i * 4 + 3] = s.F[i];

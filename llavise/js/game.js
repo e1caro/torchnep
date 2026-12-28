@@ -67,6 +67,8 @@ export class Game {
       this.resuming = true; await ch.setup?.(g); for (let i = 0; i <= ix; i++) await ch.beats[i].setup?.(g); this.resuming = false;
       const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null);
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
+      await eng.people?.peopleReady?.(6000);   // the cast's images are decoded when someone first wears them: wait for those of this scene, so nobody appears late
+      if (tok !== this.token) return;
       this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
       eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
