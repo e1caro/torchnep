@@ -80,7 +80,7 @@ export default {
 const bg = p => { p?.catch?.(() => {}); };
 
 const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '',
-  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Neverwhere»', 'Neil Gaiman · la idea de una ciudá debajo de la ciudá'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], '',
+  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Rinconete y Cortadillo»', 'Miguel de Cervantes, 1613'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], ['El cuélebre', 'de Asturias, y perdón por la calor'], ['Neil Gaiman', 'por las ganas de mirar debajo'], '',
   '# El plano', ['Las calles y las casas de Sevilla', '© OpenStreetMap contributors, Overture Maps Foundation · ODbL'], '',
   '# Las personas', ['Microsoft Rocketbox', 'avatares y movimientos · © 2020 Microsoft · licencia MIT'], '',
   '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], '',

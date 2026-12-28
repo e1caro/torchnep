@@ -7,10 +7,20 @@ VAR fin_visto = true
 VAR fin_encarna = true
 VAR fin_tieso = false
 VAR fin_trust = 0
+// Lo que se trae de antes. Si no está, hay rama para eso.
+VAR encarna_hombro = false
+VAR fe_vida = false
+VAR extramuros = ""
 
 === casa ===
 Las diez de la mañana de un martes de agosto. Treinta y seis grados. Pasa el del butano.
-{ fin_end == "open": Espe: Antes yo salía, pegaba un tirón y ya está. Ahora no me quedo tranquila. | Espe: No vengo a quedarme. Vengo a ver si me dejé algo encendío. }
+{ fin_visto:
+    Espe: Siete ramos, una corona del gremio y el casero, que me quiere cobrar el bombín. Resucitar es carísimo.
+    Espe: Y antes yo salía, pegaba un tirón y ya está. Ahora no me quedo tranquila.
+- else:
+    Espe: Hay dos daneses durmiendo en mi casa. Les he arreglao la cisterna y les he dejao el café puesto.
+    Espe: Van a poner que tiene encanto. Pero se dejan la puerta abierta, las criaturas, y así no se puede.
+}
 -> END
 
 === casa_cerrada ===
@@ -20,29 +30,28 @@ Espe: Con Dios, puerta.
 
 === manolo ===
 { fin_visto:
-    Manolo: ¡Niña! ¿Tú dónde te metes? Que llevas un mes sin bajar la basura.
-    Espe: ...¿Usté me ve?
-    Manolo: Con esa chaqueta te ven desde Dos Hermanas.
+    Manolo: ¡La madre que...! ¡Espe! ¡Que te dábamos por muerta! ¡Con esquela y to!
+    Espe: Po mira. Y la comunidá la tengo pagá.
+    { fe_vida: Espe: Si no te fías, fe de vida. Con su sello. No mires quién la firma. }
+    Manolo: Yo dije que era de trabajar. La Charo, que de la calor. ¿De qué era, al final?
+    Espe: De un error de copia.
+    Manolo: Ya decía yo. ...¿Y la corona, eso lo devuelven? Que pusimos a doce euros.
 - else:
-    { fin_end == "shut":
-        Manolo: Qué fresquito ha pasao, ¿no?
-        Espe: Soy yo, Manolo. De na.
-    - else:
-        Manolo: ¿Quién echa la llave en el cinco? Si en el cinco no vive... ¿Quién vivía en el cinco?
-        Espe: Me escribí en el libro que no era, Manolo. Con mi letra y to.
-        Manolo: ...Buenos días. Por si acaso.
-    }
+    Manolo: ¡Que te lo juro, Charo! Las cuatro menos veinte, sin llaves y en calzoncillos. Y digo yo, por decir: «Espe, ábreme». Y la puerta, clac.
+    Espe: Lo pidió por favor. A la tercera.
+    Manolo: Y en la mesa, un papel. «Cuarenta euros más el desplazamiento».
+    Espe: Y la comunidá, Manolo. Que también venía en el papel.
 }
 -> END
 
 === moto ===
-{ fin_end == "open": Espe: Hola, guapa. Te han echao del depósito: no sabían a quién cobrarle. Siete multas, y las siete a nombre de nadie. | Espe: Hola, guapa. Del depósito a la acera, y con un cartel. «Se vende». Pide más, hija. }
+{ fin_visto: Espe: Hola, guapa. Te han echao del depósito. «Titular: fallecida», y al lao, a boli: «po no». Siete multas. Esas no se mueren. | Espe: Hola, guapa. «La de la difunta», te han puesto. Te han dejao un clavel en el retrovisor y una multa debajo. }
 { fin_wish:
-- "home": Espe: Pedí volver a casa. Me lo dieron al pie de la letra, y la letra se acababa en la puerta. De ahí pacá voy yo andando.
+- "home": { fin_visto: Espe: Pedí volver a casa y que me vieran. Que me saluden, eso me lo he trabajao yo. | Espe: Pedí volver a casa y que me vieran. Anoche me vio un taxi. Libre. Y no paró. }
 - "madeja":
     El hilo de la muñeca da dos tironcitos. # sfx:key_jingle
     { fin_end == "open": Espe: ...Dos es que está bien. | Espe: Que ya voy, pesá. A salvo sí, pero con una prisa... }
-- "truth": Espe: Una llamada, tres y cuarenta de la madrugá, número oculto. Ya sé quién eres. ...Borrar. # sfx:ui_ok
+- "truth": Espe: Una llamada, las cuatro menos veinte, número oculto. Ya sé quién era usté, Maese. ...Guardar contacto. # sfx:ui_ok
 - else:
     No hay ni una nube. Y le cae una gota en la nariz. Una. Huele a hierba y a manzana. # sfx:splash
     Espe: ...Me presta.
@@ -64,7 +73,7 @@ Remedios: No pide dinero. Pide que lo miren. Yo voy por las tardes y lo miro un 
 -> END
 = cerrada
 Espe: Que no fumo, Remedios. ¿Qué tal el cura?
-Remedios: Le he puesto una rebeca. Lleva tres noches sin apagarme na.
+Remedios: Le he puesto una rebeca. Lleva tres días sin apagarme na. Tres. Con sus noches.
 Remedios: Ayer me preguntó que cómo me llamaba. Quinientos años apuntando, y es la primera vez que lo pregunta.
 -> END
 
@@ -77,15 +86,21 @@ Ortiz: ¿Qué pies?
 
 === encarna ===
 { fin_visto:
-    Encarna: ¡Espe! ¡Hija, que se te enfría! Con cebolla, y al que no le guste, que se vaya a Madrí.
+    Encarna: ¡Espe! ¡Ay, Espe! ¡Siéntate, que me da algo! ¡Un mes poniéndole la cena a las ánimas, y era pa ti!
+    Encarna: Con cebolla, y al que no le guste, que se vaya a Madrí.
+    { encarna_hombro: Encarna: ...¿Y mi Antonio? | Espe: Encarna, que ya puedes dejar de llorar en la maceta. }
+    { encarna_hombro: Espe: Que el perejil, con menos agua. | Encarna: Si es que se me ha acostumbrao. }
+    { encarna_hombro: Encarna: Ese es él. }
     { fin_encarna: Encarna: La puerta va como la seda. ¿Te debo algo? | Encarna: La puerta, regular. Le doy una patá y me hace caso. ¿Te debo algo? }
     Espe: Sí. No me lo pagues nunca.
 - else:
-    La Encarna pone un plato en el poyete. Le pone un tenedor al lao. Mira la plaza, que está vacía.
-    { fin_encarna: Encarna: No sé pa quién es. Pero le debo una, eso sí que lo sé. | Encarna: No sé pa quién es. Me ha dao por ahí, y ya van cuatro martes. }
-    { fin_end == "shut": Espe: Pa las dos, Encarna. Que la otra no había comío tortilla en ochocientos años. | Espe: Pa mí, Encarna. Es pa mí. }
-    Encarna: Que aproveche.
-    Lo dice pal aire. Y se queda tan contenta.
+    La Encarna pone un plato en el poyete. Le pone un tenedor al lao. No mira la plaza. No le hace falta.
+    Encarna: Y caliente, ¿eh? Que esa niña cena fatal.
+    { encarna_hombro: Espe: Que dice tu Antonio que el perejil, con menos agua. }
+    { encarna_hombro: La Encarna tiene la regadera encima de la maceta. La deja en el suelo, despacito. }
+    { fin_encarna: Encarna: Y la puerta va como la seda. Lo digo por si alguien pregunta. | Encarna: Y la puerta, regular. Lo digo por si alguien pasa una noche, con las herramientas. }
+    { fin_end == "shut": Espe: Somos dos, Encarna. Y la otra no la había probao en ochocientos años. | Espe: Mañana te la miro. }
+    Encarna: Que aproveche, hija.
 }
 -> END
 
@@ -99,8 +114,10 @@ Al Tieso se le mueve algo en la cara. En otro sería una sonrisa. En él es una 
 Tieso: Buenos días, doña Esperanza. No lo diga usté mu alto, que se gasta.
 { fin_tieso: Tieso: Sus llaves. Con la venia, se las enseño, pa que vea que las tengo limpias. # sfx:key_jingle | Tieso: Le guardo el recibo. Por el otro lao, sirve. }
 { fin_tieso: Espe: Quédeselas. Me dijo usté algo que no fuera a recuperar, y yo cumplo. | Espe: Y yo le guardo a usté el sitio. }
+{ extramuros == "blanco": Tieso: Esta mañana subió uno de levita, preguntando en inglés por la calle Jamerdana. Nació en ella. Le he dejao el felpudo un rato. }
 Tieso: Tenga. Cinco céntimos. Por las molestias. # sfx:coin
-Espe: ...Esta vez los cojo.
+Espe: ...No le doy las gracias.
+Tieso: Se lo agradezco.
 -> END
 
 === nino ===
@@ -109,7 +126,7 @@ Espe: ¡Buenos días, Niño! # auto:2
 -> END
 
 === muro ===
-El Callejón del Agua. Un muro. Esta mañana han pasao por aquí cuatrocientas personas, y no lo ha mirao ninguna.
+{ fin_visto: El Callejón del Agua. Un muro. Esta mañana han pasao por aquí cuatrocientas personas, y no lo ha mirao ninguna. | El Callejón del Agua. Un muro. Alguien ha escrito en la cal, a lápiz: «Espe, ábreme». Y debajo, con otra letra: «A mí me abrió». }
 Espe: Hola, bonita.
 -> END
 
@@ -118,13 +135,13 @@ Espe: Hola, bonita.
 = abierta
 Por el ojo de la cerradura sale una mijita de fresco. Huele a cera. Mu lejos, un órgano. Y unas llaves que andan descalzas.
 Madeja: ...¿Quién es?
-Espe: Cuarenta euros más el desplazamiento.
+Espe: Cerrajería Bravo. Vengo a cobrar.
 Al otro lao no contesta nadie. Y luego, una risa. A la primera.
 -> END
 = cerrada
 Madeja: Espe. Que sube el río.
-Espe: Ya voy. Estoy diciendo adiós.
-Madeja: ¿A quién?
-Espe: A nadie. ...A tos.
-Madeja: Deja encajao. Y tráete la tortilla.
+Espe: Ya voy. Estoy cerrando.
+Madeja: ¿Eso no lo hago yo?
+Espe: Por este lao, no. Y a las cuatro menos veinte abro otra vez.
+Madeja: Po deja encajao. Y tráete la tortilla, que tu abuela no se fía.
 -> END

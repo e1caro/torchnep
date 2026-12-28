@@ -112,7 +112,7 @@ Lucero: A las manos no se les habla de usté.
 { fin_offer: Lucero: Se lo ofrecimos en el castillo y se lo ofrecemos ahora, que somos gente de palabra. Por partidas. | Lucero: Y no le pedimos que lo haga de balde. Nuestro agradecimiento va por partidas. }
 { fin_wish:
 - "home":
-    Lucero: Partida primera, su casa. Usté la pidió, allá abajo, y se la dieron. Pero llama usté a la puerta de enfrente y la vecina se santigua. Nosotros ponemos que no se santigüe.
+    Lucero: Partida primera, su casa. Usté la pidió, allá abajo, y que la vieran. Se lo dieron tal cual: la verán, y se santiguarán. Nosotros ponemos que la saluden.
     Espe: Eso ha sío un golpe bajo. Eso son cuarenta euros.
 - "madeja":
     Lucero: Partida primera, ella. Usté pidió que estuviera a salvo, y lo está. No hay filo que la toque. ¿Y quién la acompaña? A salvo se puede estar muy sola.
