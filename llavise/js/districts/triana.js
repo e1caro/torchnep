@@ -13,7 +13,25 @@ import { boxGeo } from '../world.js';
 import { houseRow, vault, stall, clutter } from './lib.js';
 import { buildReal, framed, closeStreet } from './real.js';
 import { callejon, CASTLE_H } from './callejon.js';
+import { lienzo, rotula } from '../rotulo.js';
 import PLAN from './triana_plan.js';
+
+/** The tile picture of the shrine: Justa and Rufina holding the tower, as whoever never met them painted them. */
+function retablo() {
+  const c = lienzo(192, 384, g => {
+    const B = '#1f4f9c', O = '#c8862c', L = '#f3ecd8', P = '#e8c9a4', V = '#4f7d4a', M = '#7a3f7c'; g.fillStyle = L; g.fillRect(0, 0, 192, 384); g.lineJoin = g.lineCap = 'round';
+    const sky = g.createLinearGradient(0, 20, 0, 260); sky.addColorStop(0, '#9cc0e4'); sky.addColorStop(1, '#f3ecd8'); g.fillStyle = sky; g.fillRect(14, 14, 164, 300); g.fillStyle = '#c9a86a'; g.fillRect(14, 292, 164, 30);
+    const blob = (p, col, w = 2) => { g.beginPath(); p.forEach(([x, y, a, b], i) => i ? (a == null ? g.lineTo(x, y) : g.quadraticCurveTo(x, y, a, b)) : g.moveTo(x, y)); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = B; g.lineWidth = w; g.stroke(); };
+    blob([[80, 292], [81, 112], [111, 112], [112, 292]], O); blob([[84, 112], [84, 84], [108, 84], [108, 112]], O); blob([[88, 84], [89, 62], [103, 62], [104, 84]], O); blob([[91, 62], [96, 44], [101, 62]], O); g.strokeStyle = B; g.lineWidth = 2; for (let y = 126; y < 280; y += 24) { g.strokeRect(86, y, 7, 14); g.strokeRect(99, y, 7, 14); } g.beginPath(); g.moveTo(96, 44); g.lineTo(96, 30); g.lineTo(104, 35); g.stroke();
+    const saint = (x, s, robe, cloak, scared) => { const X = u => x + u * s;
+      blob([[X(-20), 306], [X(-24), 230, X(-12), 176], [X(12), 176], [X(26), 230, X(22), 306]], robe); blob([[X(-22), 300], [X(-32), 220, X(-14), 172], [X(2), 178], [X(-12), 240, X(-6), 300]], cloak); blob([[X(8), 190], [X(26), 184], [X(38), 176], [X(38), 186], [X(26), 198], [X(10), 206]], P);
+      g.beginPath(); g.arc(x, 152, 27, 0, 7); g.fillStyle = '#f2cf63'; g.fill(); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); blob([[X(-17), 176], [X(-22), 128, x, 126], [X(22), 128, X(17), 176]], '#5a3a22'); g.beginPath(); g.ellipse(x, 154, 12.5, 16, 0, 0, 7); g.fillStyle = P; g.fill(); g.strokeStyle = B; g.lineWidth = 1.5; g.stroke();
+      for (const k of [-5, 5]) { g.beginPath(); g.arc(x + k, 151, scared ? 3.6 : 1.7, 0, 7); g.fillStyle = scared ? '#fff' : B; g.fill(); g.stroke(); if (scared) { g.beginPath(); g.arc(x + k, 151, 1.3, 0, 7); g.fillStyle = B; g.fill(); } } g.beginPath(); if (scared) g.ellipse(x, 162, 2.6, 4, 0, 0, 7); else g.arc(x, 158, 4.5, 0.3, 2.8); g.stroke(); };
+    saint(48, 1, V, M, true); saint(144, -1, M, O, false); for (const [x, y] of [[36, 312], [60, 316], [132, 316], [158, 312]]) { blob([[x - 6, y - 12], [x - 13, y, x - 6, y + 9], [x + 6, y + 9], [x + 13, y, x + 6, y - 12]], '#b9673a', 1.6); }
+    rotula(g, 16, 326, 160, 46, [{ t: 'SS. JUSTA Y RUFINA', mano: 'romana', col: B }, { t: 'ALFARERAS', mano: 'romana', col: B }], {});
+    g.strokeStyle = B; g.lineWidth = 7; g.strokeRect(8, 8, 176, 368); g.strokeStyle = O; g.lineWidth = 2; g.strokeRect(14, 14, 164, 356); g.strokeStyle = 'rgba(70,60,45,.55)'; g.lineWidth = 1.4; for (let x = 48; x < 192; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 384); g.stroke(); } for (let y = 48; y < 384; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(192, y); g.stroke(); }
+  }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.36), new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, color: 0xa8a8a8 })), o = new THREE.Group(); o.add(m); return o;
+}
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e, FIRE = 0xff8a3c, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -75,6 +93,7 @@ export default {
     const H = w.handles = { map: PLAN, F, segs: [], jars: {}, ropa: [], tin: [], carried: [], cerco: [] };
 
     // ---------- small tools ----------
+    const pt = (n, x, z, yaw = 0, y = 0) => w.point(n, x, z, y, yaw);
     const row = (ax, az, bx, bz, f, o = {}) => houseRow(w, ax, az, bx, bz, f, { depth: 4.5, each: 5.8, lantern: false, lit: 0.12, floors: 2, style: 'triana', seed: ++seed, ...o });
     const tune = (part, { cold = false, k = 1.1, range = 8 } = {}) => { for (const l of part.userData.lights ?? []) { l.color = cold ? COLD : WARM; l.intensity = k; l.range = range; } if (cold) part.traverse(o => { if (o.isMesh && o.material === M.vidrio) o.material = coldGlass; }); return part; };
     const wallLamp = (x, z, rot, o = {}) => w.add(tune(P.farol({ kind: 'wall' }), o), x, z, rot, o.y ?? 2.75);
@@ -155,6 +174,10 @@ export default {
     { const cx = 20.4, cz = -86.2, cyl = (mat, r0, r1, h, y, n = 8) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, n), M[mat]); m.position.y = y + h / 2; m.rotation.y = Math.PI / 8; g.add(m); w.add(g, cx, cz, 0); };
       w.box('ladrillo', [3, 4.6, 3], [cx, 2.3, cz]); put('azulejoB', [3.06, 1, 3.06], [cx, 0.5, cz]); put('piedra', [3.4, 0.22, 3.4], [cx, 4.7, cz]); cyl('ladrillo', 1.15, 1.15, 3, 4.8); cyl('piedra', 1.35, 1.35, 0.16, 7.8); cyl('azulejoA', 0.42, 1.25, 1.1, 7.95); cyl('ladrillo', 0.42, 0.42, 1.2, 9.05); cyl('azulejoB', 0.02, 0.5, 0.8, 10.25); put('hierro', [0.05, 0.9, 0.05], [cx, 11.4, cz]); put('hierro', [0.4, 0.05, 0.05], [cx, 11.55, cz]);
       put('madera', [0.06, 2.3, 1.2], [cx + 1.52, 1.15, cz]); w.add(tune(P.vela({ n: 4, seed: 6 }), { k: 0.8, range: 7 }), cx + 1.9, cz + 1, 0, 0.02); w.sign('Capilla del Carmen', cx + 1.55, 3.1, cz, 90, { w: 1, h: 0.36 }); }
+
+    // at the corner of the parapet, just off the bridge: the bollard on which Rodrigo de Triana keeps his eye in
+    w = framed(W, 41.22, -101.85, -22.2); { const g = new THREE.Group(), c = (r0, r1, h, y) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), M.hierro); o.position.y = y; g.add(o); }; c(0.25, 0.31, 0.1, 0.05); c(0.17, 0.22, 0.5, 0.34); c(0.29, 0.2, 0.12, 0.64); c(0.27, 0.29, 0.05, 0.72); w.add(g, 0, 0.78); w.blocker([0.6, 1.1, 0.6], [0, 0.55, 0.78]); const r = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 6, 20), M.cuerda), q = new THREE.Group(); r.rotation.x = Math.PI / 2; q.add(r); for (const y of [0.32, 0.39, 0.46]) w.add(q.clone(), 0, 0.78, y * 90, y); }
+    w.add(P.cesta({ seed: 17 }), 1.25, 0.85, 30); w.add(tune(P.farol({ kind: 'post' }), { k: 0.8 }), -2.3, 0.9, 0); pt('rodrigo', 0, 0.78, 180, 0.745); pt('rodPie', 0, 0.78, 0, 0.6); pt('rodEspe', -0.7, 2.25, 165); pt('rodCam', 1.7, 4.4, 0, 1.35); pt('rodMira', -0.25, 0.6, 0, 1.75);
 
     // ---------- Plaza del Altozano ----------
     w = F.B; for (const s of [-1, 1]) { w.box('ladrillo', [0.4, 0.95, 7.2], [5.7, 0.47, s * 5.4]); put('piedra', [0.56, 0.12, 7.2], [5.7, 1, s * 5.4]); w.box('piedra', [0.6, 1.5, 0.6], [5.7, 0.75, s * 1.95]); w.lamp([5.7, 1.75, s * 1.95], { color: WARM, intensity: 0.8, range: 8 }); w.add(P.vela({ n: 3, seed: 8 + s }), 5.7, s * 1.95, 0, 1.5); }
@@ -256,7 +279,12 @@ export default {
     w = W; wallLamp(-82.2, 24, 90, { k: 0.8 }); wallLamp(-85.2, -20, 90, { k: 0.8 }); w.add(P.farol({ kind: 'post' }), -86, -52, 0); w.add(P.naranjo({ seed: 45, h: 4.8 }), -88.5, -49, 0); for (const [x, z] of [[-77.6, 14.2], [-81.6, 28.6], [-73.6, -20.4], [-85, -14]]) tinaja(x, z); clutter(w, -90.6, -58.4, { n: 4, kinds: ['caja', 'barril'], seed: 13 });
     w = F.N; w.box('cal', [5.95, 8, 0.5], [-20, 4, -53.85]); put('almagra', [5.95, 1, 0.05], [-20, 0.5, -53.58]); put('albero', [6, 0.18, 0.7], [-20, 8, -53.8]);
     // the shrine of the potters' saints, where the Niño sits
-    w.box('ladrillo', [1.9, 1.0, 0.5], [-20, 0.5, -53.35]); w.add(U.arch({ span: 1.3, h: 1.9, depth: 0.4, kind: 'round', mat: 'ladrillo', columns: false }), -20, -53.35, 0, 1); put('azulejoB', [1.3, 1.9, 0.1], [-20, 1.95, -53.44]); put('ceramica', [0.5, 1.0, 0.06], [-20, 1.75, -53.36]); w.add(tune(P.vela({ n: 5, seed: 31 }), { k: 0.9, range: 8 }), -20, -53.22, 0, 1.0); w.add(P.cantaro({ kind: 'cantaro', seed: 14 }), -19.3, -52.9, 0); w.add(P.cantaro({ kind: 'cantaro', seed: 15 }), -20.8, -52.9, 0);
+    w.box('ladrillo', [1.9, 1.0, 0.5], [-20, 0.5, -53.35]); w.add(U.arch({ span: 1.3, h: 1.9, depth: 0.4, kind: 'round', mat: 'ladrillo', columns: false }), -20, -53.35, 0, 1); put('azulejoB', [1.3, 1.9, 0.1], [-20, 1.95, -53.44]); put('ceramica', [0.74, 1.42, 0.05], [-20, 1.83, -53.375]); w.add(retablo(), -20, -53.34, 0, 1.83); w.add(tune(P.vela({ n: 5, seed: 31 }), { k: 0.5, range: 6 }), -20, -53.2, 0, 1.0); w.add(P.cantaro({ kind: 'cantaro', seed: 14 }), -19.3, -52.9, 0); w.add(P.cantaro({ kind: 'cantaro', seed: 15 }), -20.8, -52.9, 0);
+    // beside it, the two sisters in person, unloading: what they sell is jugs
+    { const ox = -15.4, oz = -52.55; w.box('maderaClara', [1.9, 0.08, 1.0], [ox, 0.66, oz]); for (const s of [-1, 1]) { put('madera', [1.95, 0.22, 0.05], [ox, 0.78, oz + s * 0.5]); w.box('madera', [0.07, 0.62, 0.07], [ox + s * 0.8, 0.31, oz + 0.3]); put('madera', [0.8, 0.06, 0.06], [ox + 1.3, 0.72, oz + s * 0.42]); }
+      const rueda = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), M.madera); rueda.add(aro); for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.03), M.madera); r.rotation.z = i * Math.PI / 4; rueda.add(r); } w.add(rueda, ox - 0.1, oz + 0.56, 0, 0.36); w.add(rueda.clone(), ox - 0.1, oz - 0.56, 0, 0.36);
+      [[-0.7, 0.2], [-0.35, -0.2], [0.02, 0.22], [0.4, -0.16], [0.72, 0.2]].forEach(([x, z], i) => w.add(P.cantaro({ kind: i % 3 === 1 ? 'cantaro' : 'botijo', seed: 21 + i }), ox + x, oz + z, i * 70, 0.7)); for (const [x, z, i] of [[-17.4, -52.7, 1], [-17.75, -52.35, 2], [-13.3, -52.8, 3]]) w.add(P.cantaro({ kind: 'botijo', seed: 30 + i }), x, z, i * 60); w.lamp([ox, 2.6, oz + 1.0], { color: WARM, intensity: 0.7, range: 6 });
+      pt('justa', -16.65, -51.75, 20); pt('rufina', -14.35, -51.6, -20); pt('sanEspe', -15.9, -50.25, 165); pt('sanCam', -12.6, -48.9, 0, 1.6); pt('sanMira', -16.2, -52.1, 0, 1.1); pt('sanBCam', -20.35, -51.35, 0, 1.8); pt('sanTeja', -20, -53.34, 0, 1.75); }
     wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w = F.C; ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) w.box('madera', [0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false });
     w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, -0.316); H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');
     tinaja(-3.9, -58.9); tinaja(-4.9, -59.4); tinaja(-12.9, -59.4); clutter(w, -12.6, -48.8, { n: 3, kinds: ['caja', 'barril'], seed: 41 }); cascotes(-9, -55, 7);
@@ -274,7 +302,7 @@ export default {
     F.Z.pickup('tile', -11.9, 20.2, 1.75, { codex: 'tile_ceramica', n: 6 }); F.Q.pickup('tile', -28.2, -11.6, 0, { codex: 'tile_barcas', n: 3 });
 
     // ---------- named places ----------
-    const pt = (n, x, z, yaw = 0, y = 0) => w.point(n, x, z, y, yaw); w = F.B;
+    w = F.B;
     pt('start', 57, 0.2, -90); pt('startM', 58, -0.9, -90); pt('startG', 58.2, 1.4, -90); pt('camStart', 52.4, 2.6, 0, 1.9); pt('puente', 45.6, 0, -90); pt('hueco', 33.2, 0, -90); pt('grumete', 34.7, -2.5, 20); pt('torno', 33.5, -2.9, 180); pt('huecoM', 35.6, 0.7, -90); pt('huecoG', 38, 0, -90); pt('medio', 22, 0, -90);
     pt('plaza', 2.6, 0.4, -90); pt('plazaG', -0.4, -2.6, -90); w = F.A; pt('altozano', -3, 0.6, -90); pt('camCastillo', -4.6, 1.9, 0, 1.8); W.point('lookCastillo', 13, -58, 12); w = F.Z; pt('zahraIn', -6, 15.4, 0); pt('zahra', -3.4, 18.9, -60); pt('banco', -4.4, 21.2, 0); pt('madZ', -7.6, 19.4, 90);
     w = W; pt('carroIn', -13.2, 0.3, -90); pt('carroFin', -36.4, 0, -90); pt('puerta2', -35.4, -2.4, 180); pt('guardia', -42.4, 1.6, 90); pt('camCalle', -12.8, -1.8, 0, 1.7);

@@ -9,7 +9,7 @@ import * as THREE from 'three';
 //   from, to, fov, move   the first picture (see g.shot); from null: the talk frames itself from the start
 //   stand, face           where the player walks to, and what she looks at from there; both may be left out
 //   r                     2.2   how near the label shows
-//   visit                 16    how far the test player goes out of its way for it ({ r, door }: it is behind that door)
+//   visit                 16    how far the test player goes out of its way for it ({ r, door, sec }: it is behind that door; sec: before it gives up)
 //   before, after         run just before the first line and after the last, inside the scene
 export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, move = [0.03, 0, 0.02], stand = null, face = at, r = 2.2, visit = 16, before = null, after = null, icon } = {}) {
   const it = g.thing(knot, at, label, () => g.cine(async () => {

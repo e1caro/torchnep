@@ -363,9 +363,9 @@ Espe: Enga. Este no.
 
 === padilla ===
 Una dama en el agua hasta los hombros, con la toca puesta, leyendo un pliego que no se moja.
-Padilla: Salid. Y cerrad, que entra corriente. # cam:auto
+Padilla: Salid. Y cerrad, que entra corriente.
 Espe: Perdone usté, señora. ¿Es usté doña María? ¿La del rey?
-Padilla: Seis siglos ha que me lo preguntan por ese orden.
+Padilla: Seis siglos ha que me lo preguntan por ese orden. # cam:auto
 Espe: ...¿Es usté doña María, y ya está?
 Padilla: Esa soy. Sentaos, que venís corrida. En el agua no.
 Espe: Arriba cuentan que los caballeros se bebían el agua de su baño.
