@@ -6,6 +6,7 @@ import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.j
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
 import { Ritmo } from './ritmo.js';
+import { huesos } from './huesos.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
@@ -51,7 +52,7 @@ async function start(saved) {
     const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
     eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
     // a named actor is dressed by its id where the people module knows it (remedios, paqui, ortiz...), whatever kind the script asked for
-    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return c; };
+    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return params.get('huesos') === '0' ? c : huesos(c); };
     eng.player = new Player(eng, eng.makeChar('espe', {})); eng.player.kind = 'espe'; eng.player.height = eng.player.char?.height ?? 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     (await import('./tiendas.js')).install(eng);   // shops and taverns
@@ -97,7 +98,7 @@ async function start(saved) {
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
-    gfx.update(dt, player.vis); if (!covered) gfx.render(dt); input.endFrame();
+    gfx.update(dt, player.vis); if (!covered) { eng.actors.turns.before(eng.actors.list); gfx.render(dt); eng.actors.turns.after(); } input.endFrame();
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const real = fpsN / fpsT, fps = real * Math.max(1, 60 / pace.rate); fpsT = fpsN = 0;   // against what was asked for: 30 of 30 is as good as 60 of 60
       if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {

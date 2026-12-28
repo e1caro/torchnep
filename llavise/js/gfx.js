@@ -6,6 +6,7 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
+import { quieto } from './quieto.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -154,7 +155,7 @@ export class Gfx {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
-    this.scene.add(this.world, this.actors, this.camera);
+    this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
