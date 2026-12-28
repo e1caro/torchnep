@@ -92,11 +92,11 @@ export class Game {
   }
 
   async build(dist, ch) {
-    const eng = this.eng; eng.gfx.hold = performance.now(); eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
+    const eng = this.eng; eng.steps?.splice(60); eng.steps?.push([Math.round(performance.now()), 'build ' + dist.id]); eng.gfx.hold = performance.now(); eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
     this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();   // the level before goes, all of it: its pictures, its solid boxes, its paths
     for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
     const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;
-    const solids = w.solids(dist.id, ch.variant); await dist.build(w, ch.variant ?? null, this); await solids; w.finalize(); eng.gfx.early?.();
+    const solids = w.solids(dist.id, ch.variant); await dist.build(w, ch.variant ?? null, this); await solids; eng.steps?.push([Math.round(performance.now()), 'finalize']); w.finalize(); eng.gfx.early?.(); eng.steps?.push([Math.round(performance.now()), 'people']);
     for (const a of w.folkAreas) eng.actors.folk(a, w.moodName === 'day' || w.moodName === 'dawn' || w.moodName === 'night');
     for (const p of w.pickups) if (p.kind !== 'orange' && this.state.taken[w.id + '/' + p.id]) { p.taken = true; if (p.mesh) p.mesh.visible = false; }   // what she took stays taken, also after a retry; oranges grow back
     for (const id in w.doors) { const d = w.doors[id]; if (d.locked && d.opts.duende && this.state.flags['open_' + w.id + '_' + id]) d.locked = false; }   // a side door she once opened needs no picking again, and pays no second time

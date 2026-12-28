@@ -10,6 +10,7 @@ Everything is drawn or modelled by these scripts: no photographs, no bought or d
 | Rooms behind the windows | `ventanas.sh` | `assets/props/ventanas.webp` |
 | Lantern, bracket, lamp post, barrel, chair, pot, jars, basket, crate, table, fountain | `enseres.sh work out`, then `node enseres.mjs out/enseres.json assets/props/enseres.glb` | `assets/props/enseres*` |
 | Things held or seen from half a metre: crates, barrel, lamp, candles, oranges, jugs, pots, lost tiles | `bash enseres2.sh WORK` (two minutes) | `assets/props/enseres2*`, for phones `assets/props/s/enseres2*` |
+| What lies on the stalls: plates, bowls, books, rugs (in modules that `alfombra` of `js/objetos.js` sews), keys, clocks, gramophone, cage, trunk, suitcase, bear, shoes, umbrellas, knives | `bash enseres3.sh WORK` (three minutes) | `assets/props/enseres3*`, for phones `assets/props/s/enseres3*` (meshes gzipped: `_l.glbz`) |
 
 ## How it reads
 - `_n` is an OpenGL normal map. `_r` of a surface: R height (or where it flakes), G roughness, B sky light. `_r` of `puertas` and `enseres`: R light, G roughness, B metal.

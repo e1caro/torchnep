@@ -29,7 +29,7 @@ def madera(claro, oscuro, gris=(148, 140, 126), vieja=0.5, anillos=190, sucio=(5
             pc, resto = V_(pintura[0]), pintura[1]; k = sst(0.5 - 0.09, 0.5 + 0.09, resto + 0.42 * fbm(P3(x * 7 + s, y * 26, z * 26), 1, 5) - 0.42 * canto(c, 110, 420) - 0.35 * raja + 0.12); C = mix(C, pc * (0.9 + 0.14 * man + 0.05 * fib)[..., None], k)
         else: k = 0 * x
         C = mix(C, np.minimum(claro * 1.12, 235), 0.38 * canto(c, 120, 420) * (1 - k) * sst(-0.3, 0.3, man)); hc = 0 * x
-        if c.x.get('rotulo'): C = mix(C, V(34, 28, 26), c.x['rotulo'](L) * np.clip(0.86 - 0.35 * poro - 0.5 * sst(0.0, 0.5, v2), 0.1, 1))
+        if c.x.get('rotulo'): C = mix(C, V(34, 28, 26), c.x['rotulo'](L) * (c.x['cara'](c.S) == 0) * np.clip(0.86 - 0.35 * poro - 0.5 * sst(0.0, 0.5, v2), 0.1, 1))
         if len(c.x.get('clavos', ())):
             cara = c.x['cara'](c.S) == 0
             for nx, ny in c.x['clavos']: d = np.hypot(x - nx, y - ny); C = mix(C, V(58, 36, 24), 0.62 * gau(np.hypot((x - nx) * 0.32, y - ny), 0.0052) * cara); k1 = (1 - sst(0.003, 0.0042, d)) * cara; C = mix(C, V(30, 26, 25), k1); hc = hc - 0.0007 * gau(d, 0.0062) * cara

@@ -21,7 +21,8 @@ const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
 const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az'); s.style.setProperty('--k', TESELA[name]); return s; };   // the same four as fired tiles
 /** The photograph of a chapter's tile; raw: as it stands before its glaze, for a chapter not reached. */
-export function emblema(id, raw = false) { const i = hasTile(id) ? { ch12b: 12, ch03b: 13 }[id] ?? +id.slice(2) - 1 : -1; if (!(i >= 0)) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
+const SITIO = { ch12b: 12, ch03b: 13, ch05b: 14 };   // the place of the later ones in assets/ui/emblemas.webp (five across, four down)
+export function emblema(id, raw = false) { const i = hasTile(id) ? SITIO[id] ?? +id.slice(2) - 1 : -1; if (!(i >= 0)) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
 /** The wall behind the title, one photograph for each shape of screen (index.html shows the same one while the game loads): its size, then the middle and
  *  the width of the street sign in parts of it, and the part of what does not fit that is cut off on the left and above (object-position in ui.css). */
 const MUROS = { muro: [1920, 1080, 0.325, 0.215, 0.40, 0.2, 0.1], muro_v: [1080, 2280, 0.5, 0.15, 0.86, 0.5, 0], muro_l: [2000, 900, 0.275, 0.30, 0.42, 0, 0.3] }, V_TALL = '(orientation: portrait)', V_LOW = '(orientation: landscape) and (max-height: 480px)';

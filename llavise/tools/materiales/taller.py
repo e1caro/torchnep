@@ -55,12 +55,15 @@ def celdas(p, f):
 
 
 # ───────── lines ─────────
+FRENO = 0      # n: next to a short side, a long one bends no further than n times the short one (without it a rod that follows a small ring swells or thins); enseres2.py was drawn without
+
+
 def spline(P, n=24):
     """A smooth line through the points; points close together and far apart may follow each other without it making loops."""
     P = np.asarray(P, float)
     if len(P) < 3: return P
     d = np.maximum(np.linalg.norm(np.diff(P, axis=0), axis=1), 1e-9)[:, None]; v = np.diff(P, axis=0) / d; m = np.concatenate([v[:1], (v[:-1] * d[1:] + v[1:] * d[:-1]) / (d[1:] + d[:-1]), v[-1:]]); t = np.linspace(0, 1, n, endpoint=False)[:, None]; o = []
-    for i in range(len(P) - 1): o.append((2 * t ** 3 - 3 * t ** 2 + 1) * P[i] + (t ** 3 - 2 * t ** 2 + t) * d[i] * m[i] + (3 * t ** 2 - 2 * t ** 3) * P[i + 1] + (t ** 3 - t ** 2) * d[i] * m[i + 1])
+    for i in range(len(P) - 1): a, b = (min(d[i], FRENO * d[j]) if FRENO and 0 <= j < len(d) else d[i] for j in (i - 1, i + 1)); o.append((2 * t ** 3 - 3 * t ** 2 + 1) * P[i] + (t ** 3 - 2 * t ** 2 + t) * a * m[i] + (3 * t ** 2 - 2 * t ** 3) * P[i + 1] + (t ** 3 - t ** 2) * b * m[i + 1])
     return np.concatenate(o + [P[-1:]])
 
 
@@ -149,7 +152,7 @@ class Cosa:
                 s.parche(Fc, b, a, mat, dd, k=k * testa, eco=eco and f'{eco}t{sg}', sem=sm, ocul=ocul, **{**dict(cara=lambda S: np.full(np.shape(S), 4), veta=0, caja=(l, w, t)), **x})
 
     def disco(s, R, mat, D=None, G=None, r1=0.0, **x):
-        """A round lid lying at y 0, looking up; the paint is laid flat on it."""
+        """A round lid lying at y 0, looking up; the paint is laid flat on it. rr: {level: rings, as parts of R} where G is not flat; lados: {level: sides}, to meet an edge."""
         GG = G or (lambda p: p)
         def F(S, T): a, b = S - R, T - R; h = np.hypot(a, b); q = np.minimum(1, R / np.maximum(h, 1e-9)); return GG(np.stack([a * q, np.zeros(np.shape(S)), -b * q], -1))
         return s.parche(F, 2 * R, 2 * R, mat, (lambda S, T, p: D(p)) if D else None, disco=(R, r1), **x)
@@ -188,7 +191,7 @@ def malla(i, q, fino):
     """The mesh of a patch at level q: (s, t) of its points, triangles."""
     dev, ang = NIVEL[q]; dev *= fino; ang = ang
     if i.disco:
-        R, r1 = i.disco; n = int(np.clip(math.ceil(PI / math.acos(max(0.2, 1 - dev / R))), 8, 72)); rr = [R, *(R * k for k in ({'u': (0.8, 0.55, 0.3), 'f': (0.7, 0.35)}.get(q, ()) if i.D else ()))]; a = np.arange(n) / n * TAU; ST = np.concatenate([np.stack([R + r * np.cos(a), R + r * np.sin(a)], -1) for r in rr] + [[[R, R]]]); t = []
+        R, r1 = i.disco; n = i.x['lados'][q] if 'lados' in i.x else int(np.clip(math.ceil(PI / math.acos(max(0.2, 1 - dev / R))), 8, 72)); rr = [R, *(R * k for k in (i.x['rr'][q] if 'rr' in i.x else {'u': (0.8, 0.55, 0.3), 'f': (0.7, 0.35)}.get(q, ()) if i.D else ()))]; a = np.arange(n) / n * TAU; ST = np.concatenate([np.stack([R + r * np.cos(a), R + r * np.sin(a)], -1) for r in rr] + [[[R, R]]]); t = []
         for k in range(len(rr) - 1): t += [(k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n) for j in range(n)] + [(k * n + j, (k + 1) * n + (j + 1) % n, (k + 1) * n + j) for j in range(n)]
         k = len(rr) - 1; t += [(k * n + j, k * n + (j + 1) % n, len(ST) - 1) for j in range(n)]; return ST, np.array(t)
     nd = lambda L: int(np.clip(L / 0.0004, 60, 1400)); s, t = np.linspace(0, i.su, nd(i.su)), np.linspace(0, i.sv, nd(i.sv)); S, T = i.ns.get(q), i.nt.get(q)
