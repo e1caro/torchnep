@@ -1,6 +1,7 @@
 # The title and chapter plates of Llavisé as photographs: fired tiles on a lime-washed Sevillian wall, one light per chapter.
 #   blender -b --factory-startup -P pared.py -- <maps> <out> <name,name|all> [w=1920] [h=1080] [samples=384]
-# maps: folder written by export.mjs. Portrait (h > w) uses the narrow plaques. Writes <out>/<name>.png. Everything is modelled here; nothing is downloaded.
+# maps: folder written by export.mjs. Portrait (h > w) uses the narrow plaques. Writes <out>/<name>.png, and <name>.json: where the blank course above the
+# name fell in the picture (four corners, in fractions of it) and how many half tiles it has; bandas.py puts those in js/placas.js. Everything is modelled here; nothing is downloaded.
 import bpy, json, math, os, random, sys
 import numpy as np
 from mathutils import Vector, Matrix
@@ -18,6 +19,7 @@ MOODS = {
     'ch01': dict(wall=LIME, old=OCHRE, dado=RED, world=((.05, .07, .17), .6), farol=52, key=((.42, .55, 1), 420, 3.4, -5, 4.4, 'reja', 1, .04), pot=1),
     'ch02': dict(wall=LIME, old=(.62, .60, .55), dado=OCHRE, world=((.42, .58, .9), .55), farol=0, key=((1, .80, .55), 4000, -4.6, -5, 3.9, 'hojas', 1, .03), pot=1),
     'ch03': dict(wall=OCHRE, old=LIME, dado=RED, world=((.20, .12, .16), .55), farol=30, key=((1, .74, .48), 2300, 4.4, -5, 4.2, 'toldo', 1, .06), pot=1),
+    'ch03b': dict(wall=(.56, .60, .62), old=STONE, dado=(.05, .11, .20), world=((.03, .06, .15), .6), farol=34, key=((.44, .60, 1), 1250, 3.4, -5, 4.8, 'hojas', 1, .04), under=((.28, .62, .92), 46), pot=0),
     'ch04': dict(wall=(.52, .55, .60), old=STONE, dado=(.10, .12, .17), world=((.04, .07, .17), .5), farol=0, key=((.40, .56, 1), 1500, 3.6, -5, 4.8, 'reja', .8, .03), candle=(-.95, .62, 13), pot=0),
     'ch05': dict(wall=(.66, .52, .40), old=STONE, dado=(.10, .30, .32), world=((.05, .16, .17), .6), farol=0, key=((1, .86, .62), 4200, 1.4, -4.6, 5.4, 'estrellas', 1, .02), under=((.25, .85, .80), 15), pot=0),
     'ch06': dict(wall=STONE, old=LIME, dado=(.20, .15, .11), world=((.06, .05, .09), .5), farol=0, key=((1, .95, .88), 1500, 4.2, -5, 4.4, 'vidriera', 1, .035), candle=(-.8, .42, 22), name=95, pot=0),
@@ -596,6 +598,12 @@ def shoot(name):
     S.render.image_settings.file_format = 'PNG'
     S.render.filepath = os.path.abspath(os.path.join(OUT, name + '.png'))
     bpy.ops.render.render(write_still=True)
+    o, u = D.objects[src], json.load(open(os.path.join(MAPS, src + '.json')))['units']
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    k, B = pw / u[0], 34                        # the border of rotuloSVG is 34 wide and the course 50 high, in the units of its drawing
+    q = [world_to_camera_view(S, c, o.matrix_world @ Vector(((x - u[0] / 2) * k, -.013, (u[1] / 2 - y) * k))) for x, y in ((B, B), (u[0] - B, B), (u[0] - B, B + 50), (B, B + 50))]
+    json.dump(dict(cells=round((u[0] - 2 * B) / 50), quad=[[round(p.x, 5), round(1 - p.y, 5)] for p in q]), open(os.path.join(OUT, name + '.json'), 'w'))
 
 
 p = bpy.context.preferences.addons['cycles'].preferences

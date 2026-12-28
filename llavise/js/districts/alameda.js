@@ -6,10 +6,18 @@
 //   (-8, -158)     the sereno's island, with his hut
 //   (8.5, -80.5)   an island where the first kiosk of today stands; (9.5, -291) another, where the northern one does
 //   (-16, -396)    the two columns of the lions, on dry land at the north end
-//   the way in     (46, -103) Calle Niño Perdido, from the side of La Feria: it comes out at the water with the columns across the lagoon, 100 m away
-// Causeways of planks cross where the streets of the two sides face each other. Not in the data: where the columns stand is measured from pictures of
-// the place, not surveyed; the houses at the south end (z 37) follow the real line but the file stops short of them.
-// w.handles: map, statues { hercules, cesar, leon1, leon2 }, boats, patrolBoats, floats, tick(dt, camera). The chapter calls tick for ever.
+//   the way in     (46, -103) Calle Niño Perdido, from the side of La Feria: it comes out at the water, with the columns 100 m away across it, and there
+//                  the sereno has his jetty and his boat (18, -94). On foot nobody gets over from this side: the planks are broken.
+//   (2.6, -9)      the ford: a shallow beside the mole, where the drum of a third column rolls north to south (H.drum) and becomes the step to
+//   (5.2, -4.8)    the stump of that column, too high to climb without it, with Caesar's strongbox on top
+//   (-21.8, 4)     El Husillo: the brick mouth of the buried arm of the river, a channel that goes in under the square, southwards. The way out
+// Causeways of planks cross where the streets of the two sides face each other; three of them rise in a hump that a boat passes under.
+// Not in the data: where the columns stand is measured from pictures of the place, not surveyed; the houses at the south end (z 37) follow the real
+// line but the file stops short of them. A husillo is a sluice of the old drains, and the Alameda had them; where this one stands is ours.
+// w.handles: map, statues { hercules, cesar, leon1, leon2 }, boats, patrolBoats, floats, tick(dt, camera), boat(x, z, deg, o), lantern(boat, cold),
+// ferry (the sereno's boat), chasers (the grinders' boat), put(boat, x, z, heading), routes { ida, huida } (curves: the crossing, and the flight to the Husillo),
+// drum { x, z, v, push, set(z), step(dt) }, reeds [{ x, z, r }] where a boat is hidden, trunks: the drowned poplars [x, z].
+// The chapter calls tick for ever.
 import * as THREE from 'three';
 import { vault, stall, clutter, houseRow, wallRun } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
@@ -23,6 +31,7 @@ const wob = (z, s) => 0.7 * sin(z * 0.23 + s) + 0.5 * sin(z * 0.61 + s * 2.3) + 
 // the shores: [z, x] from south to north
 const WEST = [[4, -26], [-20, -28.5], [-57, -26], [-100, -29.5], [-160, -31], [-230, -33.5], [-300, -34.5], [-360, -33], [-386, -31]];
 const EAST = [[4, 9], [-22, 10.5], [-34, 16.5], [-55, 21.5], [-100, 22.5], [-160, 27], [-205, 27.5], [-250, 29], [-300, 27.5], [-337, 26.5], [-360, 11.5], [-386, -5]];
+const CX = -21.8, CW = 1.8, CZ = 17;      // the channel under the square: its middle, half its width, how far south it goes
 const Z0 = 4, Z1 = -386, xw = z => at(WEST, z) + wob(z, 1), xe = z => at(EAST, z) + wob(z, 5);
 
 // ---------- geometry
@@ -37,7 +46,8 @@ function lagoon() {
   const r = [], n = 96; for (let i = 0; i <= n; i++) { const z = Z0 + (Z1 - Z0) * i / n; r.push([xw(z), z]); }
   for (let i = 1; i < 6; i++) { const t = i / 6; r.push([xw(Z1) + (xe(Z1) - xw(Z1)) * t, Z1 - 0.8 * sin(t * PI) + wob(t * 30, 2) * 0.3]); }
   for (let i = n; i >= 0; i--) { const z = Z0 + (Z1 - Z0) * i / n; r.push([xe(z), z]); }
-  for (let i = 1; i < 9; i++) { const t = i / 9; r.push([xe(Z0) + (xw(Z0) - xe(Z0)) * t, Z0 + wob(t * 34, 3) * 0.35]); } return r;
+  const S = []; for (let i = 1; i < 9; i++) { const t = i / 9; S.push([xe(Z0) + (xw(Z0) - xe(Z0)) * t, Z0 + wob(t * 34, 3) * 0.35]); }
+  r.push(...S.filter(p => p[0] > CX + CW + 0.3), [CX + CW, Z0], [CX + CW, CZ], [CX - CW, CZ], [CX - CW, Z0], ...S.filter(p => p[0] < CX - CW - 0.3)); return r;      // the channel goes in here
 }
 /** A round island: outline. */
 const isle = (x, z, rx, rz, seed, n = 18) => Array.from({ length: n }, (_, i) => { const a = i / n * PI * 2, k = 1 + 0.07 * sin(a * 3 + seed) + 0.05 * sin(a * 5 + seed * 2); return [x + cos(a) * rx * k, z - sin(a) * rz * k]; });
@@ -48,8 +58,8 @@ function plan(map, L) {
   for (const [x0, z0, x1, z1] of map.cells) {
     const n = max(1, ceil((z1 - z0) / 2));
     for (let i = 0; i < n; i++) {
-      const a = z0 + (z1 - z0) * i / n, b = z0 + (z1 - z0) * (i + 1) / n, m = (a + b) / 2; if (m > Z0 || m < Z1) { cells.push([x0, a, x1, b]); continue; }
-      const w = xw(m), e = xe(m); if (x1 <= w || x0 >= e) cells.push([x0, a, x1, b]); else { if (x0 < w - 0.05) cells.push([x0, a, w, b]); if (x1 > e + 0.05) cells.push([e, a, x1, b]); }
+      const a = z0 + (z1 - z0) * i / n, b = z0 + (z1 - z0) * (i + 1) / n, m = (a + b) / 2; if (m > CZ || m < Z1) { cells.push([x0, a, x1, b]); continue; }
+      const w = m > Z0 ? CX - CW : xw(m), e = m > Z0 ? CX + CW : xe(m); if (x1 <= w || x0 >= e) cells.push([x0, a, x1, b]); else { if (x0 < w - 0.05) cells.push([x0, a, w, b]); if (x1 > e + 0.05) cells.push([e, a, x1, b]); }
     }
   }
   // strips one above the other that are as wide as each other become one
@@ -87,7 +97,7 @@ function top(w, ring, mat, y = 0.004) {
 }
 
 /**
- * Walks of planks on posts. Each: { p: [[x, z], ...], w, rope (default true), gap: [[from, to]] broken stretches, in metres from the start }.
+ * Walks of planks on posts. Each: { p: [[x, z], ...], w, rope (default true), gap: [[from, to]] broken stretches, in metres from the start, skip: [[from, to]] the same but left clean, for a hump }.
  * All are laid at once, so that the ropes open where two of them meet. dry(x, z): there is land there.
  */
 function decks(w, list, dry) {
@@ -95,22 +105,38 @@ function decks(w, list, dry) {
   const on = (x, z, not, grow = 0) => segs.some(q => { if (q.d === not) return false; const t = (x - q.a[0]) * q.dx + (z - q.a[1]) * q.dz, o = abs((x - q.a[0]) * q.dz - (z - q.a[1]) * q.dx); return t > -grow && t < q.L + grow && o < q.W / 2 + grow; });
   const R = rng(97);
   for (const q of segs) {
-    const { a, L, W, dx, dz, d } = q, rot = atan2(dx, dz) / RAD, P = (t, o) => [a[0] + dx * t - dz * o, a[1] + dz * t + dx * o], broken = t => (d.gap ?? []).some(g => q.s + t > g[0] && q.s + t < g[1]);
+    const { a, L, W, dx, dz, d } = q, rot = atan2(dx, dz) / RAD, P = (t, o) => [a[0] + dx * t - dz * o, a[1] + dz * t + dx * o], left = t => (d.skip ?? []).some(g => q.s + t > g[0] && q.s + t < g[1]), broken = t => left(t) || (d.gap ?? []).some(g => q.s + t > g[0] && q.s + t < g[1]);
     // what holds you
     const hold = (f, t) => { if (t - f > 0.5) { const [x, z] = P((f + t) / 2, 0); w.blocker([W, 0.3, t - f], [x, DECK - 0.15, z], rot); } };
     let t0 = -0.3; for (let t = 0; t < L + 0.3; t += 0.2) { const b = broken(t); if (b && t0 != null) { hold(t0, t); t0 = null; } else if (!b && t0 == null) t0 = t; } if (t0 != null) hold(t0, L + 0.3);
-    for (let t = 0.15; t < L + 0.1; t += 0.31) { if (broken(t) && R() < 0.86) continue; const [x, z] = P(t, R.range(-0.05, 0.05)), k = broken(t); w.box(R() < 0.3 ? 'maderaClara' : 'madera', [W + R.range(-0.02, 0.16), 0.055, 0.27], [x, DECK - 0.028 + R.range(-0.006, 0.006) - (k ? 0.12 : 0), z], rot + R.range(-1.4, 1.4) * (k ? 9 : 1), { collide: false, shadow: false }); }
-    for (const o of [-1, 1]) { const [x, z] = P(L / 2, o * (W / 2 - 0.22)); if (!d.gap) w.box('madera', [0.12, 0.14, L], [x, DECK - 0.13, z], rot, { collide: false, shadow: false }); }
+    for (let t = 0.15; t < L + 0.1; t += 0.31) { if (left(t) || (broken(t) && R() < 0.86)) continue; const [x, z] = P(t, R.range(-0.05, 0.05)), k = broken(t); w.box(R() < 0.3 ? 'maderaClara' : 'madera', [W + R.range(-0.02, 0.16), 0.055, 0.27], [x, DECK - 0.028 + R.range(-0.006, 0.006) - (k ? 0.12 : 0), z], rot + R.range(-1.4, 1.4) * (k ? 9 : 1), { collide: false, shadow: false }); }
+    for (const o of [-1, 1]) { const [x, z] = P(L / 2, o * (W / 2 - 0.22)); if (!d.gap && !d.skip) w.box('madera', [0.12, 0.14, L], [x, DECK - 0.13, z], rot, { collide: false, shadow: false }); }
     // posts, ropes, and the rail nobody sees
     if (d.rope === false) continue; const n = max(1, Math.round(L / 2.6));
     for (const o of [-1, 1]) {
       const ok = t => { const [x, z] = P(t, o * (W / 2 + 0.1)); return !on(x, z, d, 0.3) && !dry(x, z) && !broken(t); };
-      for (let i = 0; i <= n; i++) { const t = L * i / n, [x, z] = P(t, o * (W / 2 + 0.05)); if (!on(x, z, d, 0.12) && !(i === n && q.s + L < d.p.length)) w.box('madera', [0.13, 0.95 - BED + R.range(-0.05, 0.08), 0.13], [x, (0.95 + BED) / 2, z], rot + R.range(-8, 8), { collide: false }); if (i < n && ok(t + L / n / 2) && ok(t + 0.3) && ok(t + L / n - 0.3)) for (const [u, sag] of [[0.25, 0.05], [0.75, 0.05]]) { const [rx, rz] = P(t + L / n * u, o * (W / 2 + 0.05)); w.box('cuerda', [0.035, 0.035, L / n / 2 + 0.02], [rx, 0.86 - sag, rz], rot, { collide: false, tilt: [(u < 0.5 ? 1 : -1) * 0.075, 0], shadow: false }); } }
+      for (let i = 0; i <= n; i++) { const t = L * i / n, [x, z] = P(t, o * (W / 2 + 0.05)); if (!left(t) && !on(x, z, d, 0.12) && !(i === n && q.s + L < d.p.length)) w.box('madera', [0.13, 0.95 - BED + R.range(-0.05, 0.08), 0.13], [x, (0.95 + BED) / 2, z], rot + R.range(-8, 8), { collide: false }); if (i < n && ok(t + L / n / 2) && ok(t + 0.3) && ok(t + L / n - 0.3)) for (const [u, sag] of [[0.25, 0.05], [0.75, 0.05]]) { const [rx, rz] = P(t + L / n * u, o * (W / 2 + 0.05)); w.box('cuerda', [0.035, 0.035, L / n / 2 + 0.02], [rx, 0.86 - sag, rz], rot, { collide: false, tilt: [(u < 0.5 ? 1 : -1) * 0.075, 0], shadow: false }); } }
       let f = null; for (let t = 0; t <= L + 0.01; t += 0.4) { const g = t < L - 0.1 && ok(t + 0.2); if (g && f == null) f = t; if (!g && f != null) { const [x, z] = P((f + t) / 2, o * (W / 2 + 0.08)); w.blocker([0.16, 1.3, t - f + 0.1], [x, 0.7, z], rot, { nav: false }); f = null; } }
     }
     for (const g of d.gap ?? []) for (const e of g) { const t = e - q.s; if (t > 0 && t < L) { const [x, z] = P(t + (e === g[0] ? 0.12 : -0.12), 0); w.blocker([W, 1.3, 0.16], [x, 0.7, z], rot, { nav: false }); w.box('madera', [W, 0.12, 0.08], [x, 0.75, z], rot, { collide: false }); } }
   }
   return on;
+}
+
+/** A hump in a walk, for a boat to pass under: its middle, the way it runs (degrees), half its length, how much it rises, its width. */
+function hump(w, x, z, rot, half, rise, W) {
+  const r = rot * RAD, dx = sin(r), dz = cos(r), Y = t => DECK + rise * cos(PI / 2 * min(1, abs(t) / half)) ** 2, n = 2 * ceil(half / 0.75), at = (t, o) => [x + dx * t + dz * o, z + dz * t - dx * o];
+  for (let i = 0; i < n; i++) {
+    const a = -half + 2 * half * i / n, b = a + 2 * half / n, y0 = Y(a), y1 = Y(b), L = hypot(b - a, y1 - y0), k = atan2(y1 - y0, b - a), m = (a + b) / 2, y = (y0 + y1) / 2, [mx, mz] = at(m, 0);
+    w.addBox([W, 0.14, L + 0.05], [mx, y - 0.07 * cos(k), mz], r, [-k, 0, 0]);      // what holds you
+    for (const o of [-1, 1]) {
+      const [ex, ez] = at(m, o * (W / 2 - 0.12)), [rx, rz] = at(m, o * (W / 2 + 0.05)), [bx, bz] = at(m, o * (W / 2 + 0.08)); w.box('madera', [0.12, 0.2, L + 0.03], [ex, y - 0.15, ez], rot, { collide: false, tilt: [-k, 0] });
+      w.box('cuerda', [0.035, 0.035, L], [rx, y + 0.8 - 0.05 * (i % 2), rz], rot, { collide: false, shadow: false, tilt: [-k, 0] }); w.blocker([0.16, 1.4, L + 0.1], [bx, y + 0.65, bz], rot, { nav: false });
+    }
+  }
+  for (let t = -half + 0.14, i = 0; t < half; t += 0.3, i++) { const k = atan2(Y(t + 0.1) - Y(t - 0.1), 0.2), [px, pz] = at(t, 0); w.box(i % 4 ? 'madera' : 'maderaClara', [W + 0.1, 0.05, 0.26], [px, Y(t) - 0.02, pz], rot, { collide: false, shadow: false, tilt: [-k, 0] }); }
+  for (const t of [-half, -half * 0.62, half * 0.62, half]) for (const o of [-1, 1]) { const [px, pz] = at(t, o * (W / 2 + 0.05)), y = Y(t) + 0.95; w.box('madera', [0.15, y - BED, 0.15], [px, (y + BED) / 2, pz], rot, { collide: false }); }
+  for (const t of [-half * 0.62, half * 0.62]) { const [px, pz] = at(t, 0); w.box('madera', [W, 0.14, 0.14], [px, Y(t) - 0.32, pz], rot, { collide: false }); }
 }
 
 // ---------- the poplars
@@ -147,9 +173,16 @@ function juncos(w, seed, n = 15) {
 }
 
 let shared = null;
+/** A beam of light falling through dust: brightest in the middle, gone at the edges and at the foot. */
+function beamTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), d = x.createImageData(64, 128);
+  for (let j = 0; j < 128; j++) for (let i = 0; i < 64; i++) { const v = 1 - j / 127, u = (i + 0.5) / 32 - 1, w = 0.52 + 0.42 * (1 - v), e = max(0, 1 - (u / w) ** 2), k = e * e * (0.35 + 0.65 * v) * min(1, (1 - v) * 9) * min(1, v * 7) * (0.93 + 0.07 * sin(u * 23 + v * 3)); d.data.set([255 * k, 255 * k, 255 * k, 255], (j * 64 + i) * 4); }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function mats(gfx) {
   if (shared) return shared; const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true };
-  return shared = { float: new THREE.PointsMaterial({ map: gfx.glowTex, color: 0xffa24a, size: 0.95, ...add }), wick: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.9, 0.8) }), paper: ['#ffb45e', '#ff8a4a', '#ffd9a0', '#ff6a50'].map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.9 })), glowC: new THREE.SpriteMaterial({ map: gfx.glowTex, color: 0xfff1d0, ...add, fog: false }), glassC: new THREE.MeshStandardMaterial({ color: COLD, emissive: COLD, emissiveIntensity: 3, roughness: 0.3 }) };
+  const map = typeof document === 'undefined' ? null : beamTex(), beam = color => new THREE.MeshBasicMaterial({ map, color, side: THREE.DoubleSide, ...add, fog: false });
+  return shared = { beam: beam(0x4a63a0), beam2: beam(0x2e4170), float: new THREE.PointsMaterial({ map: gfx.glowTex, color: 0xffa24a, size: 0.95, ...add }), wick: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.9, 0.8) }), paper: ['#ffb45e', '#ff8a4a', '#ffd9a0', '#ff6a50'].map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.9 })), glowC: new THREE.SpriteMaterial({ map: gfx.glowTex, color: 0xfff1d0, ...add, fog: false }), glowW: new THREE.SpriteMaterial({ map: gfx.glowTex, color: 0xffb45e, ...add, fog: false }), disc: new THREE.PlaneGeometry(21, 21).rotateX(-PI / 2), poolC: new THREE.MeshBasicMaterial({ map: gfx.poolTex, color: 0x8f8a74, ...add }), poolW: new THREE.MeshBasicMaterial({ map: gfx.poolTex, color: 0x8a5a24, ...add }), glassW: new THREE.MeshStandardMaterial({ color: WARM, emissive: WARM, emissiveIntensity: 3, roughness: 0.3 }), glassC: new THREE.MeshStandardMaterial({ color: COLD, emissive: COLD, emissiveIntensity: 3, roughness: 0.3 }) };
 }
 
 export default {
@@ -158,11 +191,11 @@ export default {
     const L = lagoon(), raw = await loadMap('alameda'), map = plan(raw, L), { K, U, P, M } = w, U2 = w.eng.U2, S = mats(w.eng.gfx), H = w.handles = { map, statues: {}, boats: [], patrolBoats: [], points: {} };
     const put = (mat, size, pos, rot = 0, o = {}) => w.box(mat, size, pos, rot, { collide: false, ...o }), R = rng(41);
     w.mood('below', { fogDensity: 0.0088, fog: 0x101a40, hemi: 0.72, keyI: 0.75 }); w.surface = 'step_sand';
-    vault(w, -58, -424, 56, 46, { y: 26, seed: 83, grates: 13 });
+    vault(w, -58, -424, 56, 46, { y: 26, seed: 83, grates: 13 }); const rays = w.shafts.splice(0).map(q => [q.pos.x, q.pos.z]);      // drawn below, with the others
 
     // ---------- the lagoon ----------
-    const water = w.water(-37, Z1 - 2, 32, Z0 + 1.2, YW, { reflect: true, ripple: 0.07, flow: 0.05, color: 0x0a1626 });
-    w.box('piedraHumeda', [72, 0.3, Z0 - Z1 + 6], [-2.5, BED - 0.12, (Z0 + Z1) / 2], 0, { nav: false, shadow: false });
+    const water = w.water(-37, Z1 - 2, 32, CZ, YW, { reflect: true, ripple: 0.07, flow: 0.05, color: 0x0a1626 });
+    w.box('piedraHumeda', [72, 0.3, CZ - Z1 + 6], [-2.5, BED - 0.12, (CZ + Z1) / 2], 0, { nav: false, shadow: false });
     H.water = water;
 
     // ---------- the real plan ----------
@@ -178,9 +211,10 @@ export default {
     // ---------- the walks of planks ----------
     const walks = [
       { p: [[AX, 5.2], [AX, -1.2]], w: 3.6 },                                                       // from the south bank to the mole
-      { p: [[AX, -8.8], [AX, -151]], w: 2.4 },                                                      // the avenue
-      { p: [[-27.5, -54], [-18, -52.5], [AX, -53.5], [6, -52], [22.6, -55]] },                      // Santa Ana
-      { p: [[24, -103.5], [13, -98], [9.5, -87.5]] }, { p: [[1.8, -82], [AX, -84], [-19, -89], [-30, -94]] },   // Niño Perdido, by the island, to Leonor Dávalos
+      { p: [[AX, -8.8], [AX, -151]], w: 2.4, skip: [[51.5, 61.9]] },                                // the avenue
+      { p: [[-27.5, -54], [AX, -53.5], [6, -52], [22.6, -55]], skip: [[4.6, 15], [36.9, 47.3]], gap: [[47.6, 49.9]] },      // Santa Ana, broken at the far bank
+      { p: [[24, -103.5], [13, -98], [9.5, -87.5]] }, { p: [[1.8, -82], [AX, -84], [-19, -89], [-30, -94]], gap: [[2.2, 6.6]] },   // Niño Perdido, by the island, broken, to Leonor Dávalos
+      { p: [[23.6, -95.4], [17.6, -94]] },                                                          // the sereno's jetty
       { p: [[-32.5, -161.5], [-21, -160], [-15, -158.5]] }, { p: [[-0.8, -156.5], [12, -153], [28.5, -151]] },  // Urraca Osorio, by the sereno's
       { p: [[AX, -165.5], [AX - 0.5, -207.5]] }, { p: [[-34.2, -198.5], [-20, -204], [AX - 0.5, -207.5], [10, -210], [29, -212.8]] },   // Arias Montano to Vulcano
       { p: [[AX - 0.5, -207.5], [-9.5, -248], [2, -272], [6, -284]], gap: [[22, 31]] },                     // the avenue goes on, broken, to the northern island
@@ -189,9 +223,11 @@ export default {
     const onDeck = decks(w, walks, dry), open = (x, z) => onDeck(x, z, null, 0.12);
     shore(w, L, 1, open); for (const r of [I1, I2, I3]) { shore(w, r, -1, open, { drop: 1.1 }); top(w, r, 'tierra', 0.004); }
 
+    hump(w, AX, -65.5, 0, 5.2, 1.5, 2.4); { const q = (a, b, s) => { const d = [b[0] - a[0], b[1] - a[1]], L = hypot(...d); hump(w, a[0] + d[0] / L * s, a[1] + d[1] / L * s, atan2(...d) / RAD, 5.2, 1.5, 1.9); }; q([-27.5, -54], [AX, -53.5], 9.8); q([6, -52], [22.6, -55], 42.1 - 19.51 - 14.08); }
+
     // ---------- the columns ----------
     { const g = { x: (mole[0][0] + mole[1][0]) / 2, z: -5 }, step = (e, y) => w.box('piedra', [19 - e * 2, 0.34, 9.2 - e * 2], [g.x, y - 0.17, g.z]);
-      w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, open, { stone: true });
+      w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, (x, z) => open(x, z) || (x > -0.7 && x < 1.3 && z < -9) || (x > 1 && z > -6.4 && z < -3.2), { stone: true });      // open at the ford: the steps, and the gap before the stump
       for (const [k, s] of [['hercules', -1], ['cesar', 1]]) {
         const x = g.x + s * 4.7, z = g.z, y = 0.36, r = 0.6, h = 9.4;
         w.box('piedra', [3, 0.3, 3], [x, y + 0.15, z]); w.box('piedra', [2.5, 0.3, 2.5], [x, y + 0.45, z]); w.box('piedra', [1.94, 1.9, 1.94], [x, y + 1.55, z]); put('piedra', [2.24, 0.16, 2.24], [x, y + 0.68, z]); put('piedra', [2.2, 0.12, 2.2], [x, y + 2.4, z]); put('piedra', [2.4, 0.14, 2.4], [x, y + 2.52, z]);
@@ -201,11 +237,49 @@ export default {
         // a brazier at the foot of each, towards the water
         for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; put('hierro', [0.1, 0.8, 0.1], [bx, y + 0.4, bz]); put('hierro', [0.62, 0.16, 0.62], [bx, y + 0.86, bz], 45); put('llama', [0.3, 0.24, 0.3], [bx, y + 1.02, bz], 20, { shadow: false }); put('llama', [0.16, 0.42, 0.16], [bx, y + 1.12, bz], 50, { shadow: false }); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
       }
-      // the strongbox at Caesar's foot, and what is left of a third shaft
-      w.box('madera', [1.1, 0.62, 0.66], [g.x + 8.0, 0.67, g.z + 1.2], -8); for (const o of [-0.36, 0, 0.36]) put('hierro', [0.07, 0.66, 0.7], [g.x + 8 + o * cos(8 * RAD), 0.67, g.z + 1.2 + o * sin(8 * RAD)], -8); w.point('arca', g.x + 7.9, g.z - 0.1, null, 0);
     }
-    // on the south bank, an empty plinth like the other two, and beside it the drum of a column that never got up
-    { const x = -17.5, z = 7.6; w.box('piedra', [2.5, 0.3, 2.5], [x, 0.15, z], 6); w.box('piedra', [1.94, 1.2, 1.94], [x, 0.9, z], 6); put('piedra', [2.2, 0.14, 2.2], [x, 1.55, z], 6); const c = new THREE.CylinderGeometry(0.6, 0.6, 1.7, 20); c.rotateZ(PI / 2); const g = new THREE.Group(); g.add(new THREE.Mesh(c, M.marmol)); w.add(g, x + 3.4, z + 0.5, 24, 0.56); w.blocker([1.7, 1.15, 1.1], [x + 3.4, 0.57, z + 0.5], 24); w.point('plinto', x, z + 2.2, null, 180); w.point('tambor', x + 3.6, z + 2, null, 180); }
+
+    // ---------- the ford, the drum that rolls and the stump of the third column ----------
+    { const FB = -0.8, X0 = -1.2, X1 = 7.4, ZN = -17.6, ZS = -1.6, X = 2.65, r = 0.62, sill = -9.2, up = z => 0.17 * Math.exp(-(((z - sill) / 1.15) ** 2)), B = rng(77);
+      w.box('piedraHumeda', [X1 - X0, 0.9, ZS - ZN], [(X0 + X1) / 2, FB - 0.45, (ZN + ZS) / 2]);
+      for (let i = 0; i < 7; i++) { const z = sill - 1.5 + i * 0.5; w.box('piedra', [2.5, 0.2, 0.52], [X, FB + up(z) - 0.1, z], B.range(-3, 3), { collide: false }); } w.blocker([2.5, 0.2, 1.5], [X, FB + 0.02, sill]);      // a sill of old paving: once over it, the drum goes down by itself
+      for (let i = 0; i < 3; i++) w.box('piedra', [1.7, 0.8, 0.62], [0.35, -0.6 - i * 0.3, -9.9 - i * 0.6]);                                                       // steps down from the mole
+      for (const [sx, sz, x, z] of [[0.2, ZS - ZN, X1, (ZN + ZS) / 2], [X1 - X0, 0.2, (X0 + X1) / 2, ZN], [0.2, -9.6 - ZN, X0, (ZN - 9.6) / 2], [X1 - 1.5, 0.2, (X1 + 1.5) / 2, ZS]]) w.blocker([sx, 4, sz], [x, 1, z], 0, { nav: false });
+      for (let i = 0; i < 46; i++) { const e = i % 3, x = e === 0 ? X1 - B.range(0, 0.5) : e === 1 ? B.range(X0, X1) : X0 + B.range(0, 0.4), z = e === 1 ? ZN + B.range(0, 0.5) : B.range(ZN, e ? -11 : ZS); w.box(i % 4 ? 'piedraHumeda' : 'piedra', [B.range(0.3, 0.9), B.range(0.3, 0.62), B.range(0.3, 0.8)], [x, FB + 0.12, z], B.range(0, 90), { collide: false, tilt: [B.range(-0.3, 0.3), B.range(-0.3, 0.3)] }); }
+      // the stump: a plinth like the other two, its shaft broken off short
+      const PX = 5.2, PZ = -4.8, T = 1.2; put('piedraHumeda', [3.1, 0.5, 3.1], [PX, FB + 0.1, PZ]); w.box('piedra', [2.8, T - FB, 2.8], [PX, (T + FB) / 2, PZ]); put('piedra', [2.98, 0.14, 2.98], [PX, T - 0.09, PZ]); put('piedra', [2.98, 0.12, 2.98], [PX, FB + 0.55, PZ]);
+      { const g = new THREE.CylinderGeometry(0.56, 0.6, 1.5, 22, 5), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.7) a.setY(i, 0.62 + 0.24 * sin(atan2(a.getZ(i), a.getX(i)) + 0.6) + 0.07 * sin(a.getX(i) * 17 + a.getZ(i) * 11)); g.computeVertexNormals(); const m = new THREE.Group(); m.add(new THREE.Mesh(g, M.marmol)); w.add(m, PX + 0.72, PZ + 0.72, 0, T + 0.75); w.blocker([1.05, 1.5, 1.05], [PX + 0.72, T + 0.75, PZ + 0.72]); }
+      { const x = PX + 0.1, z = PZ - 0.78, y = T + 0.31; w.box('madera', [1.1, 0.62, 0.66], [x, y, z], 4); put('maderaClara', [1.16, 0.09, 0.72], [x, y + 0.33, z], 4); for (const o of [-0.4, 0, 0.4]) put('hierro', [0.07, 0.72, 0.74], [x + o, y + 0.04, z - o * 0.07], 4); put('bronce', [0.2, 0.22, 0.05], [x + 0.01, y + 0.05, z + 0.36], 4); }
+      w.point('arca', PX + 0.05, PZ + 0.1, T, 180); w.point('plinto', 1.0, PZ, null, 90); w.point('vado', 0.35, -13.4, FB, 160); w.point('tambor', X, -16.3, FB, 0); w.point('cam_tambor', -0.7, -12.2, 1.9);
+      // the drum. A box that only this moves stands for it in the physics
+      const D = new THREE.Group(), c = new THREE.CylinderGeometry(r, r, 1.9, 26, 1), e = c.attributes.position; for (let i = 0; i < e.count; i++) if (e.getY(i) > 0.9) e.setY(i, 0.86 + 0.09 * sin(e.getX(i) * 9 + e.getZ(i) * 5)); c.rotateZ(PI / 2); c.computeVertexNormals(); D.add(new THREE.Mesh(c, M.marmol)); for (const o of [-0.86, 0.7]) { const k = new THREE.TorusGeometry(r, 0.045, 5, 26); k.rotateY(PI / 2); k.translate(o, 0, 0); D.add(new THREE.Mesh(k, M.piedra)); } const dowel = new THREE.BoxGeometry(0.06, 0.2, 0.2); dowel.translate(-0.9, 0, 0); D.add(new THREE.Mesh(dowel, M.hierro));
+      D.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); w.root.add(D);
+      const kin = w.phys?.addKinematic?.([1.9, r * 2 - 0.04, 1.0], V(X, FB + r, -13.9), new THREE.Quaternion()), P2 = V(), Q0 = new THREE.Quaternion(), drum = H.drum = { x: X, r, z: 0, v: 0, push: 0, from: -13.9, to: PZ, there: false, hit: false, group: D,
+        /** Put it somewhere at once. */
+        set(z) { this.z = z; this.v = 0; this.there = z >= this.to - 0.01; this.pose(0); },
+        pose(dt) { D.position.set(X, FB + r + up(this.z), this.z); D.rotation.x = (this.z - this.from) / r; P2.copy(D.position); if (kin) dt ? w.phys.moveKinematic(kin, P2, Q0, dt) : w.phys.setKinematic(kin, P2, Q0); },
+        /** push: -1 .. 1, how hard somebody leans on it, towards +z. It is slow to start, climbs the sill, and if you let go before the top it comes back. */
+        step(dt) {
+          if (this.there || !(dt > 0)) return; const g = (up(this.z + 0.05) - up(this.z - 0.05)) / 0.1, still = abs(this.v) < 0.03 && abs(this.push * 2.3 - g * 9) < 0.35; this.v = still ? 0 : this.v + dt * (this.push * 2.3 - g * 9 - 1.35 * this.v - 0.3 * Math.sign(this.v));
+          this.z += this.v * dt; if (this.z < this.from) { this.z = this.from; this.v = max(0, this.v); } if (this.z >= this.to) { this.z = this.to; this.v = 0; this.there = this.hit = true; } this.pose(dt);
+        } };
+      drum.set(drum.from);
+    }
+
+    // ---------- El Husillo: where the buried arm of the river goes in under the square ----------
+    { const x0 = CX - CW, x1 = CX + CW, za = Z0 - 0.8, len = CZ - za, zm = (CZ + za) / 2, sp = 0.35, R0 = CW, R1 = R0 + 0.42, N = 12, top = 2.6, G = [], T = [], g = new THREE.Group();
+      for (const x of [x0 - 0.45, x1 + 0.45]) { w.box('ladrillo', [0.9, top - BED, len], [x, (top + BED) / 2, zm]); put('piedraHumeda', [0.96, 0.5, len], [x, -0.42, zm]); }
+      const out = a => { const k = min(2.7 / max(1e-3, abs(cos(a))), (top - sp) / max(1e-3, sin(a))); return [CX + cos(a) * k, sp + sin(a) * k]; };      // from the arch to the edge of the front
+      for (let i = 0; i < N; i++) { const a = PI * i / N, b = PI * (i + 1) / N, p = (t, q, z) => [CX + cos(t) * q, sp + sin(t) * q, z], oa = out(a), ob = out(b);
+        quad(G, T, p(a, R0, za), p(b, R0, za), p(b, R0, CZ), p(a, R0, CZ), [a * 2, 0], [b * 2, 0], [b * 2, len / 2], [a * 2, len / 2]);
+        quad(G, T, p(a, R1, za - 0.07), p(b, R1, za - 0.07), p(b, R0, za - 0.07), p(a, R0, za - 0.07), [a * 2, 0.5], [b * 2, 0.5], [b * 2, 0.2], [a * 2, 0.2]);
+        quad(G, T, p(a, R1, za - 0.02), p(b, R1, za - 0.02), [...ob, za - 0.02], [...oa, za - 0.02], ...[p(a, R1, 0), p(b, R1, 0), ob, oa].map(q => [q[0] / 2, q[1] / 2])); }
+      const lad = M.ladrillo.clone(); lad.side = THREE.DoubleSide; g.add(new THREE.Mesh(geo(G, T), lad)); w.add(g, 0, 0);
+      w.box('ladrillo', [5.4, 0.7, len], [CX, top + 0.15, zm]); put('piedra', [5.8, 0.2, len + 0.3], [CX, top + 0.56, zm]); put('ladrillo', [4.2, 0.9, 0.5], [CX, top + 1.1, za + 0.3]); put('piedra', [4.5, 0.16, 0.66], [CX, top + 1.6, za + 0.3]);
+      put('piedraHumeda', [5.4, 4, 0.3], [CX, 0.6, CZ + 0.16]); w.blocker([5.4, 5, 0.3], [CX, 1, CZ + 0.16]); const dark = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 4), new THREE.MeshBasicMaterial({ color: 0x010204 })); dark.position.set(CX, 0.6, CZ - 0.05); dark.rotation.y = PI; w.root.add(dark);
+      put('hierro', [3.2, 0.5, 0.07], [CX, 1.72, za + 0.5]); for (let i = -5; i < 6; i++) put('hierro', [0.05, 0.62, 0.05], [CX + i * 0.28, 1.5, za + 0.5]);      // the gate of the sluice, drawn up
+      w.add(P.farol({ kind: 'wall' }), CX - 2.35, za - 0.03, 180, 0); w.sign('El Husillo', CX, top + 1.1, za + 0.03, 180, { w: 1.7, h: 0.5, style: 'azulejo' });
+      w.point('canal', CX, za - 2, YW, 0); w.point('cam_canal', CX + 5.4, za - 9.5, 1.6); w.point('husillo', -17.4, 6.4, null, -110); }
     w.point('mole', AX, -5, null, 180); w.point('sur', AX, 9, null, 180); w.point('mirador', AX, -30, null, 0);
 
     // ---------- the lions, at the north end ----------
@@ -214,34 +288,43 @@ export default {
         w.add(P.farol({ kind: 'post2' }), x + s * 2.6, z + 2.4, 0); }
       w.point('leones', g.x, g.z + 7, null, 180); }
 
+    // ---------- where the boats go ----------
+    const line = (P3, o) => new THREE.CatmullRomCurve3(P3.map(([x, z]) => V(x, 0, z)), !!o?.closed, 'centripetal'), routes = H.routes = {
+      ida: line([[15.3, -93], [16.6, -86], [17.7, -78.5], [15.8, -70], [14.6, -62], [14.2, -53.5], [12.6, -45], [9.7, -35], [9.5, -25], [6.4, -20.4], [1.6, -19.8], [-2.6, -16.4], [-4.3, -11.6]]),
+      huida: line([[-4.3, -11.6], [-2.4, -16.6], [2.4, -21.4], [6.2, -29], [10.4, -41], [14.2, -53.5], [13.4, -61], [8, -66], [0, -66.4], [AX, -65.5], [-14, -64.4], [-17.4, -60], [-17.7, -53.6], [-18.6, -44], [-20.6, -30], [-21.8, -14], [-21.8, 0], [-21.8, CZ - 2]]) }, L2 = routes.huida.getLength();
+    H.reeds = [[17.7, -78, 2.5], [14.2, -53.5, 2.1], [13, -47, 2.3], [9.5, -26, 2.5]].map(([x, z, r]) => ({ x, z, r }));      // the second is not reeds: it is the shade under the hump
+
     // ---------- trees ----------
     const mouths = [[31, -103], [22, -22], [-40, -54], [-44, -104], [-48, -161], [-48, -200], [44, -213], [-46, -250], [42, -282], [44, -314], [-46, -312], [-47, -375], [30, -365]], clear = (x, z, r) => !mouths.some(m => hypot(x - m[0], z - m[1]) < r) && !onDeck(x, z, null, 1.1);
-    let nt = 0; const tree = (x, z, o) => { nt++; w.add(alamo(w, { h: R.range(9.5, 12.5), seed: 1 + nt % 6, ...o }), x, z, R.range(0, 360)); };
-    // none on the west bank from z -28 to -56: from the mouth of Santa Ana the two columns are seen whole
-    for (let z = 0; z > -384; z -= 8.4) { const far = z < -190; for (const [x, d] of [[xw(z) - 2.6, 1], [xe(z) + 2.6, 1]]) if (clear(x, z, 5.5) && !(x < 0 && z < -28 && z > -56)) tree(x + R.range(-0.4, 0.4), z + R.range(-0.8, 0.8), { lod: far }); if (z % 2 > -1.3 && xw(z) > -29.5 && clear(-36, z, 7) && z < -8 && z > -30) tree(xw(z) - 7.8, z - 4, { lod: true }); }
-    for (let z = -16; z > -148; z -= 11) for (const s of [-1, 1]) { const x = AX + s * 4.6; if (!onDeck(x, z, null, 1.2) && !isles.some(r => inside(r, x, z))) w.add(alamo(w, { h: R.range(7, 9.5), seed: 11 + (nt++ % 5), bare: true }), x + R.range(-0.3, 0.3), z, R.range(0, 360)); }
-    for (const [x, z] of [[3, -118], [16, -128], [-22, -122], [-20, -70], [14, -66], [15, -178], [-22, -226], [16, -240], [-20, -270], [-4, -330], [8, -322], [-22, -345], [-14, -366]]) w.add(alamo(w, { h: R.range(5, 8), seed: 11 + (nt++ % 5), bare: true }), x, z, R.range(0, 360));
+    let nt = 0; const drowned = (x, z, o) => { (H.trunks ??= []).push([x, z]); w.add(alamo(w, { bare: true, ...o }), x, z, R.range(0, 360)); }, tree = (x, z, o) => { nt++; w.add(alamo(w, { h: R.range(9.5, 12.5), seed: 1 + nt % 6, ...o }), x, z, R.range(0, 360)); };
+    // none on the west bank from z -28 to -56, nor on the east one from -66 to -98: from the mouths of Santa Ana and Niño Perdido the two columns are seen whole
+    for (let z = 0; z > -384; z -= 8.4) { const far = z < -190; for (const [x, d] of [[xw(z) - 2.6, 1], [xe(z) + 2.6, 1]]) if (clear(x, z, 5.5) && !(x < 0 && z < -28 && z > -56) && !(x > 0 && z < -66 && z > -98)) tree(x + R.range(-0.4, 0.4), z + R.range(-0.8, 0.8), { lod: far }); if (z % 2 > -1.3 && xw(z) > -29.5 && clear(-36, z, 7) && z < -8 && z > -30) tree(xw(z) - 7.8, z - 4, { lod: true }); }
+    for (let z = -16; z > -148; z -= 11) for (const s of [-1, 1]) { const x = AX + s * 4.6; if (!(s > 0 && z > -20) && !onDeck(x, z, null, 1.2) && !isles.some(r => inside(r, x, z))) drowned(x + R.range(-0.3, 0.3), z, { h: R.range(7, 9.5), seed: 11 + (nt++ % 5) }); }
+    for (const [x, z] of [[3, -118], [16, -128], [-22, -122], [-20.5, -70], [7.6, -65], [15, -178], [-22, -226], [16, -240], [-20, -270], [-4, -330], [8, -322], [-22, -345], [-14, -366]]) drowned(x, z, { h: R.range(5, 8), seed: 11 + (nt++ % 5) });
+    // in the way of the flight, and clear of the crossing: how far along, and how much to the side
+    for (const [s, o] of [[13, 1.5], [21, -1.1], [29.5, 1.2], [36.5, -1.5], [68, -1.2], [75.5, 1.1], [83, -0.9], [110, 1.2], [119, -1.1], [127, 0.9], [135, -1.3]]) { const u = s / L2, p = routes.huida.getPointAt(u), t = routes.huida.getTangentAt(u); drowned(p.x - t.z * o, p.z + t.x * o, { h: R.range(3.6, 6.5), seed: 11 + (nt++ % 5) }); }
+    H.reeds.forEach((q, k) => { if (k !== 1) for (let i = 0; i < 24; i++) { const a = i * 2.4, r = q.r * (0.25 + 0.8 * R()); w.add(juncos(w, i % 9, 20), q.x + cos(a) * r, q.z + sin(a) * r, R.range(0, 360), YW + 0.5); } });
     for (const [x, z] of [[12.5, -84.5], [4.6, -75.6], [-12.4, -163], [13, -296], [5.5, -286.5]]) tree(x, z, { h: 10.5 });
     for (let i = 0; i < 330; i++) { const e = i % 2, z = Z0 - 3 - R() * (Z0 - Z1 - 8), x = e ? xe(z) - R.range(0.1, 1.5) : xw(z) + R.range(0.1, 1.5); if (!onDeck(x, z, null, 0.8)) w.add(juncos(w, i % 9, z < -200 ? 10 : 16), x, z, R.range(0, 360), YW + 0.4); }
     for (const r of [I1, I2, I3]) r.forEach((p, i) => { if (i % 2 && !onDeck(p[0], p[1], null, 1)) w.add(juncos(w, i, 15), p[0], p[1], i * 40, YW + 0.42); });
 
     // ---------- lanterns ----------
     const post = (x, z, r = 0, kind = 'post') => w.add(P.farol({ kind }), x, z, r);
-    for (const [x, z] of [[28.6, -98.6], [28.4, -109.4], [16.8, -29.5], [-35, -49.5], [-37.6, -59.5], [-36, -20], [-36, 6], [14.6, 12], [-20, 14], [4, 16], [-34, -96], [33, -72], [-38, -130], [34, -135], [-39, -167], [36, -168], [-40, -205], [33, -205], [-41, -245], [36, -262], [-41, -290], [34, -300], [-41, -330], [-41, -365], [24, -352], [-24, -390], [-3, -388]]) if (!onDeck(x, z, null, 0.6)) post(x, z, 0);
+    for (const [x, z] of [[28.6, -98.6], [28.4, -109.4], [16.8, -29.5], [-35, -49.5], [-37.6, -59.5], [-36, -20], [-36, 6], [14.6, 12], [-15.8, 18.5], [4, 16], [-34, -96], [33, -72], [-38, -130], [34, -135], [-39, -167], [36, -168], [-40, -205], [33, -205], [-41, -245], [36, -262], [-41, -290], [34, -300], [-41, -330], [-41, -365], [24, -352], [-24, -390], [-3, -388]]) if (!onDeck(x, z, null, 0.6)) post(x, z, 0);
     post(5.6, -86.2); post(-13.6, -155.2); post(5, -295);
     // on the avenue, a lantern on every other tree: low, warm, two by two towards the columns
     for (let z = -27; z > -148; z -= 22) for (const s of [-1, 1]) { const x = AX + s * 1.42; put('madera', [0.12, 2.5, 0.12], [x, 1.15, z], 0); put('hierro', [0.5, 0.05, 0.05], [x - s * 0.2, 2.35, z]); w.add(P.farol({ kind: 'hanging' }), x - s * 0.02, z, 0, 0.0); }
 
     // ---------- the eve of the feast, on the west bank and before the columns ----------
     const kinds = ['fruta', 'ceramica', 'telas', 'perdidos', 'llaves', 'antiguedades'];
-    [[-36.6, -12, 90], [-37.2, -26, 90], [-37, -38, 90], [-18, 12.6, 180], [0.5, 13.4, 180], [-29, 17, 140]].forEach(([x, z, r], i) => { const h = stall(w, kinds[i % 6], x, z, r, 40 + i); H['stall' + i] = h; w.point('puesto' + i, ...(p => [p.x, p.z])(h.anchor('front') ?? V(x + sin(r * RAD) * 1.8, 0, z + cos(r * RAD) * 1.8)), null, r + 180); });
+    [[-36.6, -12, 90], [-37.2, -26, 90], [-37, -38, 90], [-13.8, 12.6, 180], [0.5, 13.4, 180], [-29, 17, 140]].forEach(([x, z, r], i) => { const h = stall(w, kinds[i % 6], x, z, r, 40 + i); H['stall' + i] = h; w.point('puesto' + i, ...(p => [p.x, p.z])(h.anchor('front') ?? V(x + sin(r * RAD) * 1.8, 0, z + cos(r * RAD) * 1.8)), null, r + 180); });
     stall(w, 'fruta', 12.4, -76.8, -120, 51); stall(w, 'antiguedades', 32.2, -88, -90, 52);
     // paper lanterns on strings, from tree to tree
     const string = (a, b, n, sag = 0.7) => { const d = b.clone().sub(a), L = d.length(), G = new THREE.Group(), C = a.clone().add(b).multiplyScalar(0.5), pt = t => a.clone().addScaledVector(d, t).add(V(0, -sag * 4 * t * (1 - t), 0)); for (let i = 0; i < 6; i++) { const p = pt(i / 6), q = pt((i + 1) / 6), c = new THREE.CylinderGeometry(0.012, 0.012, p.distanceTo(q), 3, 1, true); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), q.clone().sub(p).normalize())); const m = p.add(q).multiplyScalar(0.5).sub(C); c.translate(m.x, m.y, m.z); G.add(new THREE.Mesh(c, M.cuerda)); }
       for (let i = 0; i < n; i++) { const p = pt((i + 0.5) / n).sub(C), s = new THREE.SphereGeometry(0.13, 7, 5); s.scale(1, 0.86, 1); s.translate(p.x, p.y - 0.15, p.z); G.add(new THREE.Mesh(s, S.paper[i % 4])); } w.add(G, C.x, C.z, 0, C.y); };
-    for (const [x0, z0, x1, z1] of [[-31, -8, -37.5, -19], [-31, -22, -37.5, -33], [-31.5, -40, -38, -28], [-24, 9, -14, 16], [-14, 16, -3, 10], [-3, 10, 7, 17], [-30, 8, -24, 20]]) string(V(x0, 4.1, z0), V(x1, 4.1, z1), 9);
+    for (const [x0, z0, x1, z1] of [[-31, -8, -37.5, -19], [-31, -22, -37.5, -33], [-31.5, -40, -38, -28], [-17.5, 9, -14, 16], [-14, 16, -3, 10], [-3, 10, 7, 17], [-30, 8, -24, 20]]) string(V(x0, 4.1, z0), V(x1, 4.1, z1), 9);
     clutter(w, -33, -44.5, { n: 4, seed: 3 }); clutter(w, 27.5, -92, { n: 3, seed: 5 }); clutter(w, 10, 14.5, { n: 4, kinds: ['cesta', 'cantaro', 'caja'], seed: 7 });
-    for (const [x, z] of [[-24, 18], [7.5, 19]]) { w.add(P.mesa({}), x, z, 0); w.add(P.silla({ seed: 2 }), x - 0.9, z + 0.1, 90); w.add(P.silla({ seed: 3 }), x + 0.9, z + 0.3, -100); w.add(P.candil({}), x, z, 0, 0.76); }
+    for (const [x, z] of [[-24, 21], [7.5, 19]]) { w.add(P.mesa({}), x, z, 0); w.add(P.silla({ seed: 2 }), x - 0.9, z + 0.1, 90); w.add(P.silla({ seed: 3 }), x + 0.9, z + 0.3, -100); w.add(P.candil({}), x, z, 0, 0.76); }
 
     // ---------- the first island: a kiosk of water and aniseed; the northern one: a fountain ----------
     { const x = 9.4, z = -80.5; w.box('azulejoB', [2.6, 1.05, 1.9], [x, 0.53, z], 12); put('marmol', [2.9, 0.08, 2.2], [x, 1.1, z], 12); for (const [a, b] of [[-1.2, -0.85], [1.2, -0.85], [-1.2, 0.85], [1.2, 0.85]]) put('hierro', [0.09, 1.7, 0.09], [x + a * cos(12 * RAD) + b * sin(12 * RAD), 1.95, z - a * sin(12 * RAD) + b * cos(12 * RAD)], 12); const g = new THREE.Group(), c = new THREE.ConeGeometry(2.5, 1.1, 8, 1); g.add(new THREE.Mesh(c, M.zinc ?? M.teja)); const e = new THREE.CylinderGeometry(2.5, 2.5, 0.16, 8, 1, true); e.translate(0, -0.6, 0); g.add(new THREE.Mesh(e, M.albero)); const t = new THREE.SphereGeometry(0.16, 8, 6); t.translate(0, 0.62, 0); g.add(new THREE.Mesh(t, M.bronce)); w.add(g, x, z, 12, 3.35); for (let i = 0; i < 4; i++) w.add(P.cantaro({ kind: i % 2 ? 'botijo' : 'cantaro', seed: i }), x - 0.9 + i * 0.55, z + 0.2 - i * 0.12, i * 60, 1.14); w.add(P.farol({ kind: 'hanging' }), x, z, 0, 0.25); w.point('quiosco', 6.6, -80.2, null, 90); w.point('aguador', x + 1.9, z - 0.6, null, -90); }
@@ -257,11 +340,17 @@ export default {
     const hull = () => { const q = U2.quay({ len: 20 }), b = q.getObjectByName('boat'); b.removeFromParent(); b.position.set(0, 0, 0); b.userData.dynamic = true; const g = new THREE.Group(); g.add(b); return g; };
     const boat = (x, z, r, o = {}) => { const g = new THREE.Group(), b = hull().children[0]; b.name = 'hull'; g.add(b); g.position.set(x, YW + 0.12, z); g.rotation.y = r * RAD; g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); w.root.add(g); const B = { g, x, z, r, ph: x * 1.7 + z, ...o }; H.boats.push(B); return B; };
     boat(AX + 3.6, 1.7, 12); boat(-24.5, -8, 80); boat(20, -60.5, 20); boat(19.6, -100.6, -60); boat(-1.6, -91.5, 40); boat(-17.6, -163.5, 95); boat(2.6, -164, -30); boat(-29.4, -204.5, 70); boat(24, -207.5, 100); boat(0.8, -297, 25); boat(-26, -380, 60); boat(-12.2, -41, 84);
-    // two boats of the Office, each with a cold light on a pole, up and down the water on either side of the avenue
-    for (const [x, z0, z1, ph] of [[7, -20, -47, 0], [-19, -96, -152, 2], [14, -108, -146, 4], [-20, -212, -292, 1]]) {
-      const B = boat(x, z0, 90, { path: [x, z0, z1], v: 1.1, u: ph * 9 }), p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.3, 6), M.madera), l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.3, 6), S.glassC), c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 6), M.hierro), s = new THREE.Sprite(S.glowC);
-      p.position.set(2.2, 1.2, 0); l.position.set(2.2, 2.45, 0); c.position.set(2.2, 2.68, 0); s.position.copy(l.position); s.scale.setScalar(2.6); B.g.add(p, l, c, s); B.lamp = l; H.patrolBoats.push(B);
-    }
+    /** A lantern on a pole at the bow. cold: the Office's; warm: anybody else's; out: no light. The lamp it carries moves with it and gives the player away. */
+    const lantern = H.lantern = (B, kind = 'cold', at = 2.2) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.3, 6), M.madera), l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.3, 6), kind === 'cold' ? S.glassC : kind === 'warm' ? S.glassW : M.hierro), c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 6), M.hierro);
+      p.position.set(at, 1.2, 0); l.position.set(at, 2.45, 0); c.position.set(at, 2.68, 0); B.g.add(p, l, c); if (kind === 'out') return B;
+      const s = new THREE.Sprite(kind === 'cold' ? S.glowC : S.glowW), pool = new THREE.Mesh(S.disc, kind === 'cold' ? S.poolC : S.poolW); s.position.copy(l.position); s.scale.setScalar(2.6); pool.position.y = -0.09; pool.renderOrder = 2; B.g.add(s, pool); B.glow = [s, pool]; B.lamp = { pos: V(B.x, 2, B.z), color: kind === 'cold' ? COLD : WARM, intensity: 1.5, range: 15, ground: YW }; B.head = l; return B; };
+    const lamps = []; H.put = (B, x, z, heading) => { B.g.position.x = x; B.g.position.z = z; B.yaw = B.g.rotation.y = heading - PI / 2; };
+    // the boats of the Office go round and round: two where the player has to cross, three farther off
+    for (const [cx, cz, rx, rz, v, u] of [[8.6, -64.6, 8.8, 5, 1.15, 0.05], [6.6, -36, 8.2, 8.6, 1.25, 0.55], [-19.5, -124, 5, 27, 1.1, 0.2], [14, -127, 5.5, 18, 1, 0.7], [-20, -250, 6, 38, 1.1, 0.4]]) {
+      const c = line(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * PI * 2; return [cx + rx * cos(a), cz + rz * sin(a)]; }), { closed: true }); c.arcLengthDivisions = 300; const B = lantern(boat(cx + rx, cz, 90, { track: c, L: c.getLength(), v, d: 0 })); B.d = u * B.L; H.patrolBoats.push(B); lamps.push(B); }
+    { const f = H.ferry = lantern(boat(15.3, -93, 0), 'out'), p = routes.ida.getPointAt(0), t = routes.ida.getTangentAt(0); H.put(f, p.x, p.z, atan2(t.x, t.z)); const pole = f.pole = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 4.2, 7), M.maderaClara); m.position.y = -1.0; pole.add(m); pole.position.set(-2.1, 1.35, 0.55); f.g.add(pole);
+      const g = H.chasers = lantern(boat(-24, -34, 100), 'warm'); lamps.push(g); g.g.visible = false; g.lamp.intensity = 0; }
     H.boatSeat = (b, t = 0.2) => b.g.localToWorld(V(t, 0.25, 0));
 
     // ---------- little lights on the water, for the eve ----------
@@ -271,8 +360,10 @@ export default {
 
     // ---------- the statues, and light on them ----------
     for (const [k, file, x, yaw] of [['hercules', 'hercules', 1, 172], ['cesar', 'cesar', 1, 188], ['leon1', 'leon', 1, 0], ['leon2', 'leon', -1, 0]]) { const s = await loadStatue(file), p = H.points[k]; if (!s) continue; s.group.position.copy(p); s.group.rotation.y = yaw * RAD; s.group.scale.setScalar(file === 'leon' ? 1.15 : 1.22); if (x < 0) s.group.scale.x *= -1; s.light(0.5); w.root.add(s.group); H.statues[k] = s; }
-    // the light of Above falls on the two on their columns, thin threads of it on the water
-    for (const k of ['hercules', 'cesar']) { const p = H.points[k]; w.shaft([p.x, 25.5, p.z], { r: 2.6, h: 25.2, color: 0x212d4c }); } for (const [x, z] of [[-19, -68], [11, -124], [-15, -190], [6, -250]]) w.shaft([x, 25, z], { r: 1.1 });
+    // The light of Above falls on the two on their columns, and in thin threads on the water. Not w.shaft: seen from the far bank those are solid as pillars and
+    // hide what they light. These are sheets that turn to the camera and stand a little behind the statue, so it shows dark or pale against them.
+    { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); H.beams = [];
+      for (const [x, z, wd, k] of [[H.points.hercules.x, -5, 6.4, 1], [H.points.cesar.x, -5, 6.4, 1], ...[[-19, -68], [11, -124], [-15, -190], [6, -250], ...rays.filter(([x, z]) => hypot(x - AX, z + 5) > 20)].map(([x, z]) => [x, z, 2.6, 0.5])]) { const m = new THREE.Mesh(g, k === 1 ? S.beam : S.beam2); m.position.set(x, YW, z); m.scale.set(wd, 26, 1); m.userData.at = [x, z, k === 1 ? 2.2 : 0]; m.castShadow = m.receiveShadow = false; m.renderOrder = 3; w.root.add(m); H.beams.push(m); if (k < 1) w.lamp([x, 1.6, z], { color: 0x9db8ff, intensity: 0.7, range: 7 }); } }
 
     // ---------- names on the corners ----------
     const sign = (t, x, z, r, y = 3) => w.sign(t, x, y, z, r, { w: 1.25, h: 0.44, style: 'azulejo' });
@@ -288,7 +379,10 @@ export default {
     let t = 0; const q = V(); H.tick = (dt, cam = w.eng.gfx.camera?.position) => {
       t += dt; const F = H.floats, a = F.pts.geometry.attributes.position; F.base.forEach(([x, z, ph], i) => { const y = YW + 0.05 + 0.012 * sin(t * 1.3 + ph), dx = 0.12 * sin(t * 0.21 + ph), dz = 0.12 * cos(t * 0.17 + ph * 2); a.setXYZ(i, x + dx, y + 0.11, z + dz); F.cup.setMatrixAt(i, F.m.makeTranslation(x + dx, y, z + dz)); F.wick.setMatrixAt(i, F.m.makeTranslation(x + dx, y + 0.07, z + dz)); }); a.needsUpdate = F.cup.instanceMatrix.needsUpdate = F.wick.instanceMatrix.needsUpdate = true;
       for (const b of H.boats) { b.g.position.y = YW + 0.12 + 0.02 * sin(t * 0.9 + b.ph); b.g.rotation.z = 0.018 * sin(t * 0.7 + b.ph); b.g.rotation.x = 0.022 * sin(t * 1.05 + b.ph * 2);
-        if (b.path) { const [x, z0, z1] = b.path, L = abs(z1 - z0), u = (b.u += dt * b.v) % (2 * L), k = u < L ? u : 2 * L - u, d = u < L ? -1 : 1, turn = min(1, min(k, L - k) / 3), yaw = d < 0 ? PI / 2 : -PI / 2; b.g.position.x = x + 1.2 * sin(k * 0.12 + b.ph); b.g.position.z = z0 - k; b.yaw ??= yaw; let e = yaw - b.yaw; while (e > PI) e -= 2 * PI; while (e < -PI) e += 2 * PI; b.yaw += e * (1 - Math.exp(-dt * 0.6)); b.g.rotation.y = b.yaw; } }
+        if (b.track && !b.held) { b.d = (b.d + dt * b.v) % b.L; b.track.getPointAt(b.d / b.L, q); b.g.position.x = q.x; b.g.position.z = q.z; b.track.getTangentAt(b.d / b.L, q); b.g.rotation.y = b.yaw = atan2(q.x, q.z) - PI / 2; }
+        if (b.lamp && b.g.visible) b.head.getWorldPosition(b.lamp.pos); }
+      if (w.done && !H.lit) { H.lit = true; for (const b of lamps) w.lamps.push(b.lamp); }      // after the level is closed: these move, and a halo painted on the ground would stay behind
+      if (cam) for (const m of H.beams) { const [x, z, back] = m.userData.at, a = atan2(cam.x - x, cam.z - z); m.rotation.y = a; m.position.x = x - sin(a) * back; m.position.z = z - cos(a) * back; }
       if (cam) for (const s of [H.statues.hercules, H.statues.cesar]) if (s && !s.busy) { q.copy(cam); const d = hypot(q.x - AX, q.z + 5); if (d < 60) s.look(q, dt, 0.5); }
     };
     H.tick(0);

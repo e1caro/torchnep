@@ -26,7 +26,7 @@ const logo = () => art('', logoSVG().svg).firstChild;
 const narrow = () => innerWidth < 700;
 const plaque = (cls, text, o = {}) => put(el('h2', cls), rotulo(text, { cols: narrow() ? 9 : 14, ...o }));   // a heading in tiles
 const paras = (parent, text) => { for (const t of String(text ?? '').split(/\n+/)) if (t.trim()) parent.append(el('p', '', t.trim())); return parent; };
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) || 1; };
 const reduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
@@ -226,7 +226,7 @@ export class UI {
       for (const c of chapters) {
         const act = ACTS.find(a => c.n <= a.to) ?? ACTS.at(-1); let grid = grids.get(act);
         if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); p.append(put(el('section', 'act'), h, grid)); }
-        const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'); b.innerHTML = tile(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked);
+        const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'); b.innerHTML = tile(hasTile(c.id) ? c.id : 'ch03', !c.unlocked);
         put(b, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), put(t, c.unlocked ? losa(c.title, { cols: 9 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
       }
       put(p, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));

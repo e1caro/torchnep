@@ -3,6 +3,7 @@ export const CHAPTERS = [
   { id: 'ch01', title: 'La calor', load: () => import('./ch01.js') },
   { id: 'ch02', title: 'Nadie', load: () => import('./ch02.js') },
   { id: 'ch03', title: 'El Jueves', load: () => import('./ch03.js') },
+  { id: 'ch03b', title: 'La Alameda', load: () => import('./ch03b.js') },   // the number a chapter shows is its place in this list, not its id
   { id: 'ch04', title: 'La Calle de la Muerte', load: () => import('./ch04.js') },
   { id: 'ch05', title: 'Los Baños', load: () => import('./ch05.js') },
   { id: 'ch06', title: 'Maese Pérez', load: () => import('./ch06.js') },
