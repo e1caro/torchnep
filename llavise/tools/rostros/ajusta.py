@@ -35,6 +35,11 @@ def marks_today(h):
     return out
 
 
+def way():
+    """From men to women: the middle of the 14 women of the street less that of the 16 men, all fitted to ICT (what the fit gets wrong is the same in both, and goes)."""
+    z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sexo.npz')); return z['f'] - z['m']
+
+
 def wing(I, k):
     f = np.arange(9409); P = I.mean[f]; tip = I.mean[I.lm[30]]; q = f[(np.abs(P[:, 1] - tip[1]) < 12) & (np.abs(P[:, 0]) < 24) & (P[:, 2] > tip[2] - 27)]; return q[np.argmax(I.mean[q][:, 0] * (1 if k == 35 else -1))]
 
@@ -45,9 +50,9 @@ def skin_of(h):
     keep = h.skin & (hair[v, u] < 90) & ~((np.abs(P[:, 0]) > 66) & (P[:, 2] < -45)) & (P[:, 1] > -125) & (P[:, 2] > -110); return P[keep], N[keep] / np.linalg.norm(N[keep], axis=1, keepdims=True)
 
 
-def fit(I, h, lam=1., rounds=14, limit=2.2, say=True, lean=None):
+def fit(I, h, lam=1., rounds=14, limit=2.2, say=True, lean=None, sex=0.):
     """lam: how strongly held near the middle. lean: {shape: (where, how strongly)}, what we know of the person that the old head does not tell: her sex, her age."""
-    mu, stiff = np.zeros(100), np.full(100, lam * 4.)
+    mu, stiff = sex * way(), np.full(100, lam * 4.)
     for k, (a, b) in (lean or {}).items(): mu[k], stiff[k] = a, b * 4.
     Q, Nq = skin_of(h); tree = cKDTree(Q); T = I.tris('face')
     face = np.arange(9409); face = face[np.linalg.norm(I.mean[face] - [0, 15, 90], axis=1) < 115]; ear = (np.abs(I.mean[face][:, 0]) > 70) & (I.mean[face][:, 2] < 45); face = face[~ear & (I.mean[face][:, 1] > -100)]

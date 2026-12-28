@@ -67,6 +67,9 @@ class Ict:
     def of(s, V, k): a, b = s.R[k]; return V[a:b]
     def tris(s, *k):
         f = np.concatenate([np.arange(*s.FACES[x]) for x in k]) if k else np.arange(len(s.q)); q = s.q[f]; t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); return t[(t[:, 0] != t[:, 2]) & (t[:, 1] != t[:, 2])]
+    def cut(s, t):
+        """The tips of the shoulders do not come: which triangles stay."""
+        P = s.mean[t]; return ~((P[..., 1] < -112) & (np.abs(P[..., 0]) > 80)).any(1)
     def shape(s, w, V=None): return (s.mean if V is None else V) + np.tensordot(w, s.I[:len(w)], 1)
 
 
@@ -88,8 +91,8 @@ def clay_ict(I, V, skip=('wetL', 'wetR', 'blendL', 'blendR', 'occL', 'occR')):
     T, M = [], []
     for k, m in dict(face=0, head=0, mouth=4, sockL=0, sockR=0, gums=4, teeth=3, scleraL=1, scleraR=1, lashL=5, lashR=5).items():
         if k in skip: continue
-        t = I.tris(k); q = np.full(len(t), m)
-        if m == 1: a = V[slice(*((21451, 22221) if k[-1] == 'L' else (23021, 23791)))]; c = (a.min(0) + a.max(0)) / 2; e = V[t].mean(1) - c; q[(np.hypot(e[:, 0], e[:, 1]) < 6.2) & (e[:, 2] > 0)] = 2
+        t = I.tris(k); t = t[I.cut(t)]; q = np.full(len(t), m)
+        if m == 1: a = V[slice(*((21451, 22221) if k[-1] == 'L' else (23021, 23791)))]; c = (a.min(0) + a.max(0)) / 2; e = V[t].mean(1) - c; q[(np.hypot(e[:, 0], e[:, 1]) < 5.8) & (e[:, 2] > 0)] = 2
         T.append(t); M.append(q)
     return V, np.concatenate(T), np.concatenate(M)
 
@@ -98,3 +101,19 @@ def save_clay(f, **shapes):
     o = {'names': list(shapes)}
     for n, (v, t, m) in shapes.items(): o[n + '_v'], o[n + '_t'], o[n + '_m'] = v.astype(F32), t.astype(np.int32), m.astype(np.int8)
     np.savez(f, **o)
+
+
+def glb(f):
+    """The meshes of a plain GLB (no compression): {node name: dict(POSITION, indices, JOINTS_0, ...)} and the names of the joints of each."""
+    import struct
+    b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]; T = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; K = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16)
+    def acc(i):
+        a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = np.dtype(T[a['componentType']]); k = K[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', t.itemsize * k)
+        x = np.stack([np.frombuffer(B, t, k, o + st * r) for r in range(a['count'])]) if st != t.itemsize * k else np.frombuffer(B, t, a['count'] * k, o).reshape(-1, k)
+        return x / np.iinfo(t).max if a.get('normalized') else x
+    out = {}
+    for nd in J['nodes']:
+        if 'mesh' not in nd: continue
+        for i, p in enumerate(J['meshes'][nd['mesh']]['primitives']):
+            d = {k: acc(v) for k, v in p['attributes'].items()}; d['indices'] = acc(p['indices']).reshape(-1, 3).astype(int); d['joints'] = [J['nodes'][q]['name'] for q in J['skins'][nd['skin']]['joints']] if 'skin' in nd else None; out[nd.get('name', '?') + ('' if not i else f'_{i}')] = d
+    return out
