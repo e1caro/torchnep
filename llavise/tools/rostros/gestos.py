@@ -10,7 +10,7 @@ for s in 'LR':
     G['blink' + s] = side(s, eyeBlink=1.)
     G['smile' + s] = side(s, mouthSmile=.62, mouthDimple=.12, cheekSquint=.42, eyeSquint=.18, mouthUpperUp=.10)
     G['frown' + s] = side(s, mouthFrown=.85, mouthShrugLower=.16, mouthStretch=.10)
-    G['brow' + s] = side(s, browDown=.80, eyeSquint=.22, noseSneer=.10, cheekSquint=.12)
+    G['brow' + s] = side(s, browDown=1.15, eyeSquint=.32, noseSneer=.22, cheekSquint=.15)
     G['squint' + s] = side(s, eyeSquint=.9, cheekSquint=.45); G['wide' + s] = side(s, eyeWide=1.); G['cheek' + s] = side(s, cheekSquint=1.); G['sneer' + s] = side(s, noseSneer=.8, mouthUpperUp=.35); G['outerUp' + s] = side(s, browOuterUp=1.)
 G['jaw'] = dict(jawOpen=.42)
 G['aa'] = dict(jawOpen=.52, **both('mouthUpperUp', .16), **both('mouthLowerDown', .32), **both('mouthStretch', .05))
