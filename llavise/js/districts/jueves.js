@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { alley, wallRun, vault, stall, clutter } from './lib.js';
 import { escribe, lienzo } from '../rotulo.js';
+import { funde } from '../objetos.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const COLD = 0xfff1d0, AWAY = -1000;
@@ -291,7 +292,7 @@ function lettering(w, text, W, H, x, y, z) {
 function lanternMesh(w, mat, k = 1) {
   const G = new THREE.Group(), f = w.M.hierro, b = (m, s, p) => { const q = new THREE.Mesh(new THREE.BoxGeometry(...s), m); q.position.set(...p); G.add(q); };
   b(mat, [0.2, 0.32, 0.2], [0, 0, 0]); b(f, [0.28, 0.04, 0.28], [0, -0.18, 0]); b(f, [0.3, 0.05, 0.3], [0, 0.18, 0]); b(f, [0.18, 0.08, 0.18], [0, 0.24, 0]); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b(f, [0.025, 0.34, 0.025], [x * 0.115, 0, z * 0.115]);
-  b(f, [0.03, 0.14, 0.03], [0, 0.33, 0]); b(f, [0.1, 0.03, 0.03], [0, 0.36, 0]); G.scale.setScalar(k); return G;
+  b(f, [0.03, 0.14, 0.03], [0, 0.33, 0]); b(f, [0.1, 0.03, 0.03], [0, 0.36, 0]); G.scale.setScalar(k); return funde(G);
 }
 
 /** One of the Office's watching lanterns: hangs on a chain from a bracket, can be put out. */
@@ -305,7 +306,7 @@ function eye(w, x, y, z) {
 function post(w, x, z) {
   const g = new THREE.Group(), f = w.M.hierro, pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 2.5, 7), f); pole.position.y = 1.25; g.add(pole);
   for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 5), f), a = i * 2.094; l.position.set(Math.sin(a) * 0.22, 0.28, Math.cos(a) * 0.22); l.rotation.set(-Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7); g.add(l); }
-  const mat = mats(w).cold.clone(), l = lanternMesh(w, mat, 1.1); l.position.y = 2.7; g.add(l); g.position.set(x, AWAY, z); w.root.add(g);
+  const mat = mats(w).cold.clone(), l = lanternMesh(w, mat, 1.1); l.position.y = 2.7; g.add(l); funde(g); g.position.set(x, AWAY, z); w.root.add(g);
   return { g, mat, x, z, pos: new THREE.Vector3(x, 2.7, z), lamp: w.lamp([x, AWAY, z], { color: COLD, intensity: 0.95, range: 9 }), out: false, up: false };
 }
 
