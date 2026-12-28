@@ -427,9 +427,9 @@ export class Gfx {
   early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(this.scene, this.camera); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
   /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
   async warm() {
-    const r = this.renderer, was = r.getRenderTarget(); let p = null; juntaTodo(this.scene);
+    const r = this.renderer, was = r.getRenderTarget(), step = t => this.steps?.push([Math.round(performance.now()), t]); let p = null; step('warm'); juntaTodo(this.scene);
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([Promise.all([p, cuece(r, 350)]), new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
+    await Promise.race([Promise.all([p, cuece(r, 350)]), new Promise(ok => setTimeout(ok, 15000))]); step('send'); this.send(); step('ready'); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
