@@ -145,6 +145,7 @@ export class Gfx {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
+    r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
@@ -405,6 +406,8 @@ export class Gfx {
     for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
+  /** The shaders of the place, asked for as soon as it stands: the driver makes them while its people are being dressed. warm() asks for the rest and waits. */
+  early() { const r = this.renderer, was = r.getRenderTarget(); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(this.scene, this.camera); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
   /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(); let p = null;

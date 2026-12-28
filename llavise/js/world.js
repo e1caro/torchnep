@@ -8,7 +8,7 @@ import { Q, clamp, damp, rng } from './core.js';
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
-import { plainOf } from './fino.js';
+import { plainOf, moved } from './fino.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
@@ -44,7 +44,8 @@ export class World {
     /** One static mesh into the bucket of its material: step 0 drawn from near and from far, 1 only from near, 2 only from far and in the shadows. */
     const lay = (o, W, step, mid = null) => {
       const mat = o.material; if (!o.isMesh || !o.geometry?.attributes?.position || !mat || o.visible === false) return;
-      let g = o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone();   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
+      const M = _m.multiplyMatrices(M4, W), q = o.geometry.attributes.normal && moved(o.geometry, M); if (touch && step < 2 && q) this.tacto.mesh(touch, o.geometry, mat, W);
+      let g = q || (o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone());   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -52,7 +53,7 @@ export class World {
       if (!mat.vertexColors && g.attributes.color) g.deleteAttribute('color');
       if (g.attributes.color && g.attributes.color.itemSize !== 3) { const c = g.attributes.color, a = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
       g.morphAttributes = {}; g.clearGroups();
-      if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W));
+      if (!q) { if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W)); }
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
       g.mid = mid; b.geos[step].push(g);
     };
