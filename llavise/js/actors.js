@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import * as YUKA from 'yuka';
 import * as CH from './chars.js';
 const makeCharacter = CH.makeCharacter, makeSierpe = (o) => (CH.makeCuelebre ?? CH.makeSierpe)(o);
-import { clamp, damp, dampAngle, dist2, ev, rng } from './core.js';
+import { clamp, damp, dampAngle, dist2, ev, rng, Q } from './core.js';
+const SHADE = { low: 13 * 13, med: 24 * 24 }, casters = root => { const L = []; root.traverse(m => { if (m.isMesh && m.castShadow) L.push(m); }); return L; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const STILL = new Set(['cabeza', 'susona']);
@@ -73,6 +74,8 @@ export class Actor {
     this.vis.x = damp(this.vis.x, this.pos.x, 16, dt); this.vis.z = damp(this.vis.z, this.pos.z, 16, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
     this.place(); if (this.pose) this.poseT += dt;
     const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
+    const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
+    if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
     if (far < 55 * 55 || this.important) this.char.update(dt, { speed: this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, turn: 0 });
   }
   get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }

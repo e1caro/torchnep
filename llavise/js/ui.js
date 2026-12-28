@@ -371,7 +371,7 @@ export class UI {
 
   // ------------------------------------------------------------------ dialogue
   line(speaker, text, { side = null, auto = 0 } = {}) {
-    this._endLine(); const w = who(speaker); text = String(text ?? '');
+    this._endLine(); this._stale = false; const w = who(speaker); text = String(text ?? '');
     this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this.dlName.textContent = w.name; this.dlg.style.setProperty('--who', w.color);
     this.dlText.hidden = false; this.dlText.classList.toggle('narr', !w.name); this.dlMore.classList.remove('on'); this._idle = 0; this.dlText.setAttribute('aria-label', (w.name ? w.name + ': ' : '') + text);
     if (this.eng.fast) { this.dlShown.textContent = text; this.dlRest.textContent = ''; return new Promise(r => setTimeout(r, 12)); }
@@ -384,7 +384,7 @@ export class UI {
     if (!l.done) { l.done = true; l.n = l.text.length; this.dlShown.textContent = l.text; this.dlRest.textContent = ''; this.dlMore.classList.toggle('on', !l.auto); }
     else { this._sfx('ui_move'); this._endLine(); }
   }
-  lineOff() { this._endLine(); this.dlg.classList.remove('on'); this.dlShown.textContent = ''; this.dlRest.textContent = ''; }
+  lineOff() { this._endLine(); this.dlg.classList.remove('on'); this._stale = true; }   // the words stay while the box fades out; they are cleared when the box is next used
   _lineTick(dt, inp) {
     const l = this._line;
     if (l && !this._paused) {
@@ -403,7 +403,7 @@ export class UI {
     if (!this._line && !this._choice && this.dlg.classList.contains('on')) { this._idle += dt; if (this._idle > 0.4) this.lineOff(); }
   }
   choice(labels) {
-    labels = (labels ?? []).map(String); this._endLine();
+    labels = (labels ?? []).map(String); this._endLine(); if (this._stale) { this._stale = false; this.dlShown.textContent = ''; this.dlRest.textContent = ''; }
     if (this.eng.fast || !labels.length) return Promise.resolve(clamp(this.eng.botChoice?.(labels) ?? 0, 0, Math.max(0, labels.length - 1)));
     return new Promise(res => {
       this.dlg.classList.add('on'); this.dlMore.classList.remove('on'); this.dlText.hidden = !(this.dlShown.textContent || this.dlRest.textContent); if (this.dlText.hidden) this.dlName.textContent = '';
