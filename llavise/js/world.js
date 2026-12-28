@@ -11,6 +11,7 @@ import { Tacto, touchables } from './solido.js';
 import { plainOf } from './fino.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
+const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
 
 export class World {
   constructor(eng) {
@@ -176,18 +177,18 @@ export class World {
       return;
     }
     const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
-    for (const k of ['normal', 'uv', 'color']) A[k]?.onUpload(dropArray);   // once the graphics card holds them the copies in memory go (positions stay, for the odd ray cast)
+    const keep = RAYS || this.keepShapes; for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
     const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
     const step = list.some(b => b.geos[2].length) ? { near: true, cast: true, box: new THREE.Box3(), meshes: [] } : null;
     list.forEach((b, k) => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } if (i1 === i0) { meshes.push(null); return; }
       const g = geo(i0, b1, v0, v1); if (step) { step.box.union(g.boundingBox); step.meshes.push({ g, near: [i0, b1 - i0], far: [f0, i1 - f0] }); } for (const n in A) g.setAttribute(n, A[n]);
-      const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = leanRay;
+      const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = keep ? leanRay : () => {};
       this.root.add(m); meshes.push(m); });
-    if (step) this.steps.push(step);
-    const n = list.filter(solid).length; if (n < 2) return;
-    const v1 = r.ranges[n * 3 - 1][1], g = geo(...r.shadow, 0, v1); g.setAttribute('position', A.position);
+    if (step) this.steps.push(step); const n = list.filter(solid).length, v1 = n ? r.ranges[n * 3 - 1][1] : 0, [s0, sn] = r.shadow, g = n < 2 ? null : geo(s0, sn, 0, v1);
+    r.P = r.N = r.U = r.C = r.I = null;   // the little functions below live as long as the place does, and would keep all this with them
+    if (!g) return; g.setAttribute('position', A.position);
     const sh = new THREE.Mesh(g, SHADOW_ONLY); sh.name = 'shadow'; sh.castShadow = true; sh.matrixAutoUpdate = false; sh.raycast = () => {};
-    sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(r.shadow[0], step?.cast ? 0 : r.shadow[1]);   // nothing of it in the picture, all of it in the shadow map
+    sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(s0, step?.cast ? 0 : sn);   // nothing of it in the picture, all of it in the shadow map
     for (let k = 0; k < n; k++) if (meshes[k]) meshes[k].castShadow = false; this.root.add(sh); if (step) step.solids = meshes.slice(0, n).filter(Boolean);
   }
 
@@ -216,8 +217,8 @@ export class World {
   // ---------- running ----------
   /** Cells near the camera are drawn with their fine shapes, the others with the plain ones, and nearly all the shadows too. A long lens brings a cell nearer. */
   stepDetail(all = false) {
-    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, top = (Q.detail ?? 1) > 3;
-    const far = this.nearAt ?? NEAR ?? (top ? 36 : 16), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
+    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, lod = Q.detail ?? 1, top = lod > 3;
+    const far = this.nearAt ?? NEAR ?? (top ? 36 : lod > 2 ? 16 : Q.level === 'low' ? 8 : 12), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
     for (const s of this.steps) { const d = s.box.distanceToPoint(c.position) * zoom, near = d < far + (s.near && far ? 3 : 0), cast = near && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
   }
   drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...(near ? m.near : m.far)); }

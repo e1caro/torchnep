@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Q } from './core.js';
 import { numerosDeCasa } from './rotulo.js';
-import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium, plain, twofold } from './fino.js';
+import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium, plain, half, level, twofold } from './fino.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
@@ -145,7 +145,9 @@ class Builder {
 }
 
 // On high and ultra (Q.detail over 1) every part is drawn by the finer builder of fino.js; below, by the one above.
-const Fine = finer(Builder), builder = () => fine() ? new Fine() : new Builder(), SEG = n => fine() ? Math.round(n * (Q.detail >= 5 ? 4 : 2.6)) : n;
+const Fine = finer(Builder), builder = () => fine() ? new Fine() : new Builder(), SEG = n => fine() ? Math.round(n * (Q.detail >= 5 ? 4 : half() ? 1.5 : 2.6)) : n;
+/** Is this to be drawn fine? On a phone only what a hand could reach. */
+const rich = (b, y) => b.fino && (!half() || b.near(y) > 0);
 // ---------------------------------------------------------------------------------------------------------------
 // 2D helpers for openings
 // ---------------------------------------------------------------------------------------------------------------
@@ -189,7 +191,7 @@ function reveal(b, mat, path, z0, z1, closed = false) {
 }
 // Raised band round an opening. Front face at z + proud, outer edge chamfered when bev > 0.
 function band(b, mat, path, width, z, proud, { bev = 0, closed = false, back = z, thin = false } = {}) {
-  if (b.fino) return fineBand(b, mat, path, width, z, proud, { closed, back, thin });
+  if (rich(b, path[0][1])) return fineBand(b, mat, path, width, z, proud, { closed, back, thin });
   if (thin) proud = 0.014;
   const O = offsetPath(path, width, closed), I = bev ? offsetPath(path, width - bev, closed) : O, zf = z + proud, zo = bev ? z + proud * 0.35 : zf, n = path.length;
   for (let i = 1; i < n + (closed ? 1 : 0); i++) { const j = i - 1, k = i % n; if (Math.hypot(path[k][0] - path[j][0], path[k][1] - path[j][1]) < 1e-5) continue;
@@ -218,16 +220,16 @@ function card(b, mat, x, y, z, nx, ny, nz, s, r) { // one folded leaf or petal, 
 }
 // A sprig from the leaf sheet: a square of side s that faces (nx, ny, nz), lit as if it were part of a round crown.
 function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7, up = 0.35) {
-  if (b.fino) { const q = [nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean], l = Math.hypot(...q) || 1; b.tris += fineSprig(b._b('hojas'), cell, x, y, z, nx, ny, nz, s, q.map(v => v / l), roll, up); return; }
+  if (b.fino && !half()) { const q = [nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean], l = Math.hypot(...q) || 1; b.tris += fineSprig(b._b('hojas'), cell, x, y, z, nx, ny, nz, s, q.map(v => v / l), roll, up); return; }
   const n = new THREE.Vector3(nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean).normalize(), a = new THREE.Vector3(0, 1, 0).cross(n); if (a.lengthSq() < 1e-3) a.set(1, 0, 0); a.normalize(); const c = new THREE.Vector3().crossVectors(n, a), C = Math.cos(roll) * s / 2, S = Math.sin(roll) * s / 2;
   const N = [nx, ny + up, nz], P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * C - j * S, v = i * S + j * C; return [x + a.x * u + c.x * v, y + a.y * u + c.y * v, z + a.z * u + c.z * v]; }), X = cell % 4, Y = 3 - (cell >> 2), e = 0.004;
   b.poly('hojas', P, [N, N, N, N], [[X + e, Y + e], [X + 1 - e, Y + e], [X + 1 - e, Y + 1 - e], [X + e, Y + 1 - e]].map(q => [q[0] / 4, q[1] / 4]));
 }
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
 function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5, trail = null) {
-  if (SHEET && b.fino && PIECES) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
+  if (SHEET && b.fino && PIECES && !half()) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
     const g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, F, x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.6, way: trail && [trail[0], trail[1]] }); b.tris += (g.ni - t0) / 3; return; }
-  if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
+  if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino && !half() ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino && !half() ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino && !half() ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
     const a = r() * Math.PI * 2, e = Math.asin(r() * 1.7 - 0.7), c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c, k = 0.8 + r() * 0.35;
@@ -246,7 +248,7 @@ function vine(b, x0, x1, h, t, r) {
     for (const t of T) { const k = t.map(j => q[j]), cu = (k[0][0] + k[1][0] + k[2][0]) / 3, cv = (k[0][1] + k[1][1] + k[2][1]) / 3; const P = k.map(([a, c]) => G[a][c]), Q = k.map(([a, c]) => N[a][c]); if (SHEET) b.poly('hojas', P, Q, [[2.1, 3.1], [2.9, 3.1], [2.5, 3.9]].map(e => [e[0] / 4, e[1] / 4])); else b.poly(drift(cu, cv) + (r() - 0.5) * 1.1 > 0.45 ? 'flor' : 'hoja', P, Q); } }
   const at = (u, v) => { const i = Math.min(n - 1, Math.floor(u)), m = Math.min(4, Math.floor(v)), fu = u - i, fv = v - m, L = A => [0, 1, 2].map(k => (A[i][m][k] * (1 - fu) + A[i + 1][m][k] * fu) * (1 - fv) + (A[i][m + 1][k] * (1 - fu) + A[i + 1][m + 1][k] * fu) * fv); return [L(G), L(N)]; };
   if (SHEET) {
-    for (let i = 0, q = n * (b.fino ? 26 : 9); i < q; i++) { const u = ((i * 0.618034) % 1) * n, v = 0.9 + r() * 4.05, [p, m] = at(u, v), o = r() * 0.07; sprig(b, drift(u, v) + (r() - 0.5) * 1.4 > -0.35 ? CELL.bugan : CELL.buganL, p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, b.fino ? 0.24 + r() * 0.18 : 0.36 + r() * 0.2, r, undefined, 1.0); }
+    for (let i = 0, q = n * (b.fino && !half() ? 26 : 9); i < q; i++) { const u = ((i * 0.618034) % 1) * n, v = 0.9 + r() * 4.05, [p, m] = at(u, v), o = r() * 0.07; sprig(b, drift(u, v) + (r() - 0.5) * 1.4 > -0.35 ? CELL.bugan : CELL.buganL, p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, b.fino && !half() ? 0.24 + r() * 0.18 : 0.36 + r() * 0.2, r, undefined, 1.0); }
     for (let i = 1; i < n; i++) { const g = G[i][5], l = 1 + Math.floor(r() ** 2 * 4); for (let q = 0; q < l; q++) sprig(b, (i + q) % 3 ? CELL.bugan : CELL.buganL, g[0] + (r() - 0.5) * 0.12, g[1] - 0.04 - q * 0.17, g[2] + 0.03, 0, 0.1, 1, 0.36 - q * 0.05, r); }
     return;
   }
@@ -282,7 +284,7 @@ function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from t
 }
 // Row of round tiles running down a slope from A = [y, z] to B = [y, z] (B is the eave), whitewashed mortar at the ends.
 function tiles(b, x0, x1, A, B, per = 0.29, cap = 'cal') {
-  if (b.fino) return fineTiles(b, x0, x1, A, B, per, cap);
+  if (b.fino && !half()) return fineTiles(b, x0, x1, A, B, per, cap);
   const n = Math.max(1, Math.round((x1 - x0) / per)), p = (x1 - x0) / n, dy = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dy, dz), s = Math.sign(dz) || 1, ny = Math.abs(dz) / l, nz = -dy * s / l * 1, h = p * 0.34;
   const prof = [[0.06, 0, -0.85, 0.45], [0.27, h, -0.45, 0.9], [0.73, h, 0.45, 0.9], [0.94, 0, 0.85, 0.45]];
   for (let i = 0; i < n; i++) {
@@ -323,7 +325,7 @@ function windowDress(b, { x = 0, y0, w, h, z, depth = 0.2, kind = 'gap', trim = 
   reveal(b, wall, path, zp, z + (trim ? thin ? 0.014 : 0.05 : 0) - (b.fino && trim ? wear(trim) * 0.75 : 0), true);
   pane(b, lit ? 'vidrio' : 'negro', path, zp + 0.005);
   // glazing bars: warm light cut into panes
-  if (muntins && b.fino) { const f = 0.045, z0 = zp + 0.006, z1 = zp + 0.034, ar = kind === 'gap', top = ar ? y1 - f : y1 - (kind === 'arch' ? a * 0.05 : 0); if (ar) { b.box('madera', x - a, y0, z0, x - a + f, y1, z1, 'bl'); b.box('madera', x + a - f, y0, z0, x + a, y1, z1, 'br'); b.box('madera', x - a + f, y1 - f, z0, x + a - f, y1, z1, 'blrt'); b.box('madera', x - a + f, y0, z0, x + a - f, y0 + f * (door ? 5 : 1.5), z1, 'blru'); }
+  if (muntins && rich(b, y0)) { const f = 0.045, z0 = zp + 0.006, z1 = zp + 0.034, ar = kind === 'gap', top = ar ? y1 - f : y1 - (kind === 'arch' ? a * 0.05 : 0); if (ar) { b.box('madera', x - a, y0, z0, x - a + f, y1, z1, 'bl'); b.box('madera', x + a - f, y0, z0, x + a, y1, z1, 'br'); b.box('madera', x - a + f, y1 - f, z0, x + a - f, y1, z1, 'blrt'); b.box('madera', x - a + f, y0, z0, x + a - f, y0 + f * (door ? 5 : 1.5), z1, 'blru'); }
     b.box('madera', x - 0.034, y0 + (ar ? f : 0), z0, x + 0.034, top, z1 + 0.002, 'btu'); b.box('madera', x - 0.012, y0 + (ar ? f : 0), z1, x + 0.012, top, z1 + 0.014, 'btu'); for (const g of door ? [0.3, 0.52, 0.74] : [0.36, 0.68]) for (const s of [-1, 1]) b.box('madera', s < 0 ? x - a + (ar ? f : 0) : x + 0.034, y0 + h * g - 0.013, z0, s < 0 ? x - 0.034 : x + a - (ar ? f : 0), y0 + h * g + 0.013, z1 - 0.006, 'blr'); }
   else if (muntins) { const zz = zp + 0.03, q = (xa, ya, xb, yb) => b.poly('madera', [[xa, ya, zz], [xb, ya, zz], [xb, yb, zz], [xa, yb, zz]]), top = kind === 'gap' ? y1 : y1 - (kind === 'arch' ? a * 0.05 : 0); q(x - 0.035, y0, x + 0.035, top); if (kind === 'gap' && crown === 'full') { q(x - a, y0, x - a + 0.05, y1); q(x + a - 0.05, y0, x + a, y1); q(x - a, y1 - 0.05, x + a, y1); } for (const f of door ? [0.3, 0.66] : [0.5]) q(x - a, y0 + h * f - 0.02, x + a, y0 + h * f + 0.02); if (door) q(x - a, y0, x + a, y0 + h * 0.18); }
   if (trim) band(b, trim, sill || door ? path : [...path, path[0]], tw, z, 0.05, { bev: kind === 'gap' && bev ? 0.035 : 0, back, thin });
@@ -343,7 +345,7 @@ function balcony(b, { x = 0, y, w = 2.2, depth = 0.8, z, pots = 3, r, tile = 'az
   b.poly('piedra', [[x - h - 0.05, y, zf + 0.05], [x + h + 0.05, y, zf + 0.05], [x + h + 0.05, y, z], [x - h - 0.05, y, z]]);
   for (const s of [-1, 1]) { const X = x + s * (h + 0.05), q = [[X, y - 0.13, z], [X, y - 0.13, zf - 0.06], [X, y - 0.05, zf + 0.03], [X, y, zf + 0.05], [X, y, z]]; b.poly('piedra', s < 0 ? q : q.reverse()); }
   b.poly(tile, [[x - h - 0.05, y - 0.13, z], [x + h + 0.05, y - 0.13, z], [x + h + 0.05, y - 0.13, zf - 0.06], [x - h - 0.05, y - 0.13, zf - 0.06]]); // tiled underside, the thing you see from the street
-  if (brackets && b.fino) for (const s of [-1, 1]) { b.push(x + s * (h - 0.16), y - 0.13, z, -Math.PI / 2); const D = depth, n = b.near(-0.3) - b.far, g = b._b('hierro'), i0 = g.ni; // forged brackets: a strap that swells out to carry the slab, and two scrolls in its elbow
+  if (brackets && b.fino && !half()) for (const s of [-1, 1]) { b.push(x + s * (h - 0.16), y - 0.13, z, -Math.PI / 2); const D = depth, n = b.near(-0.3) - b.far, g = b._b('hierro'), i0 = g.ni; // forged brackets: a strap that swells out to carry the slab, and two scrolls in its elbow
     b.box('hierro', 0, -0.52, -0.02, 0.018, 0, 0.02, 'l'); b.box('hierro', 0.018, -0.02, -0.02, D - 0.05, 0, 0.02, 't'); tube(g, flow([[0.012, -0.47], [D * 0.2, -0.41], [D * 0.44, -0.27], [D * 0.62, -0.12], [D - 0.07, -0.03]], n > 0 ? 3 : 2).map(p => [p[0], p[1], 0]), 0.011, 0.02, n > 0 ? 6 : 4); b.tris += (g.ni - i0) / 3;
     b.ribbon('hierro', scroll(0.135, -0.135, 0.105, 1.15, -Math.PI / 2, 1, 9, 0.3), 0, 0.022); if (n > 0) b.ribbon('hierro', scroll(D * 0.5, -0.085, 0.06, 1.0, -Math.PI * 0.9, 1, 7, 0.35), 0, 0.018); b.pop(); }
   else if (brackets) for (const s of [-1, 1]) { const X = x + s * (h - 0.16); b.push(X, y - 0.13, z, -Math.PI / 2);
@@ -353,13 +355,13 @@ function balcony(b, { x = 0, y, w = 2.2, depth = 0.8, z, pots = 3, r, tile = 'az
     b.pop(); }
   const n = Math.min(16, Math.max(4, Math.round(w / gap))), ns = slim ? 2 : Math.max(2, Math.round(depth / 0.22)), y0 = y + 0.03, y1 = y + rh;
   // on the fine levels every house has its smith: bars that belly out over the street, turned balusters, or scrolls between straight bars
-  const smith = b.fino && full && !slim ? b.smith ?? dice(x, y, w) : 1, belly = smith < 0.4 ? 0.13 : 0, lathe = smith >= 0.4 && smith < 0.75, out = yy => { const t = (yy - y - 0.1) / 0.66; return t <= 0 || t >= 1 ? 0 : belly * Math.sin(Math.PI * t ** 0.72) ** 1.25; };
+  const smith = b.fino && !half() && full && !slim ? b.smith ?? dice(x, y, w) : 1, belly = smith < 0.4 ? 0.13 : 0, lathe = smith >= 0.4 && smith < 0.75, out = yy => { const t = (yy - y - 0.1) / 0.66; return t <= 0 || t >= 1 ? 0 : belly * Math.sin(Math.PI * t ** 0.72) ** 1.25; };
   if (belly || lathe) { const g = b._b('hierro'), i0 = g.ni, lod = b.near(y + 0.5) - b.far, s = lod > 1 ? 8 : lod > 0 ? 5 : 4, T = lod > 0 ? [0.1, 0.16, 0.24, 0.33, 0.43, 0.54, 0.65, 0.76] : [0.1, 0.2, 0.34, 0.52, 0.76], rod = (X, Z, dx, dz) => { if (lathe) return lod > 0 ? g.put(baluster(lod), X, y0, Z, 1, y1 - y0, 1) : tube(g, [[X, y0, Z], [X, y1, Z]], 0.009, 0.009, 4, { caps: false }); tube(g, [[X, y0, Z], ...T.map(t => { const o = out(y + t); return [X + dx * o, y + t, Z + dz * o]; }), [X, y1, Z]], 0.0085, 0.0085, s, { caps: false }); };
     for (let i = 1; i < n; i++) rod(x - h + w * i / n, zf - 0.02, 0, 1); for (let i = 1; i < ns; i++) for (const q of [-1, 1]) rod(x + q * h, zf - 0.02 - (depth - 0.02) * i / ns, q, 0); if (belly) { for (const q of [-1, 1]) rod(x + q * h, zf - 0.02, q * 0.8, 0.8); const Y = y + 0.36, o = out(Y) + 0.012, X = h + o, Z = zf - 0.02 + o; tube(g, [[x - X, Y, z], [x - X, Y, Z - o], [x - h - o * 0.8, Y, Z - o * 0.2], [x - h, Y, Z], [x + h, Y, Z], [x + h + o * 0.8, Y, Z - o * 0.2], [x + X, Y, Z - o], [x + X, Y, z]], 0.006, 0.011, lod > 1 ? 8 : 5, { up: [0, 1, 0], caps: false }); } else for (const q of [-1, 1]) b.bar('hierro', x + q * h, y, y1, zf - 0.02, 0.03); b.tris += (g.ni - i0) / 3; }
   else for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
   if (!belly && !lathe) for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
-  if (b.fino) { const g = b._b('hierro'), i0 = g.ni, zr = zf - 0.02, n = b.near(y1) - b.far, q = 0.02, P = [[x - h, y1, z], [x - h, y1, zr - q], [x - h + q * 0.3, y1, zr - q * 0.3], [x - h + q, y1, zr], [x + h - q, y1, zr], [x + h - q * 0.3, y1, zr - q * 0.3], [x + h, y1, zr - q], [x + h, y1, z]]; tube(g, P, 0.026, 0.015, n > 1 ? 12 : 8, { up: [0, 1, 0], caps: false }); tube(g, P.map(p => [p[0], p[1] - 0.02, p[2]]), 0.014, 0.012, 4, { up: [0, 1, 0], caps: false }); b.tris += (g.ni - i0) / 3; } // the hand rail, round on top, goes round the corners in one piece
-  for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), ...(b.fino ? [] : [[y1, 0.02]])]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
+  if (b.fino && !half()) { const g = b._b('hierro'), i0 = g.ni, zr = zf - 0.02, n = b.near(y1) - b.far, q = 0.02, P = [[x - h, y1, z], [x - h, y1, zr - q], [x - h + q * 0.3, y1, zr - q * 0.3], [x - h + q, y1, zr], [x + h - q, y1, zr], [x + h - q * 0.3, y1, zr - q * 0.3], [x + h, y1, zr - q], [x + h, y1, z]]; tube(g, P, 0.026, 0.015, n > 1 ? 12 : 8, { up: [0, 1, 0], caps: false }); tube(g, P.map(p => [p[0], p[1] - 0.02, p[2]]), 0.014, 0.012, 4, { up: [0, 1, 0], caps: false }); b.tris += (g.ni - i0) / 3; } // the hand rail, round on top, goes round the corners in one piece
+  for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), ...(b.fino && !half() ? [] : [[y1, 0.02]])]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
   if (!slim) { // cast knots half way up, and a frieze of rings under the hand rail
     if (!lathe) for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016 + out(y + 0.5), 0.026, 0.062);
     if (smith >= 0.75 && smith < 1) for (let i = 0; i < n; i += 2) { const X = x - h + w * (i + 0.5) / n, a = Math.min(0.036, w / n * 0.27); for (const s of [-1, 1]) { const P = scroll(0, 0, a, 0.95, Math.PI / 2, -1, 6, 0.35); b.ribbon('hierro', [...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.62 + q]).reverse(), ...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.38 - q])], zf - 0.02, 0.014, false); } }
@@ -391,8 +393,8 @@ function cierro(b, { x, y, w, h, z, depth = 0.62, lit, trim, tile, slim = false 
 }
 // A leaf of the joiner's sheet laid over an outline (or the box x0..x1, y0..y1) in the plane z; s: which way it looks; flip: mirrored.
 function joinery(b, cell, x0, x1, y0, y1, z, s = 1, flip = false, path = null) {
-  if (b.fino && LEAVES?.[cell]) return relief(b, LEAVES[cell], cell, x0, x1, y0, y1, z, s, flip, !!path, b.close ? 3 : b.near(y0) - b.far, b.lock);
-  if (b.fino) { const p = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; rim(b, 'madera', p, z, 0.005, s); path = offsetPath(p, 0.005, true); }
+  if (LEAVES?.[cell] && rich(b, y0)) return relief(b, LEAVES[cell], cell, x0, x1, y0, y1, z, s, flip, !!path, b.close ? 3 : b.near(y0) - b.far, b.lock);
+  if (rich(b, y0)) { const p = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; rim(b, 'madera', p, z, 0.005, s); path = offsetPath(p, 0.005, true); }
   const q = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], P = s > 0 ? q : q.slice().reverse(), e = 0.003;
   b.poly('puertas', P.map(p => [p[0], p[1], z]), null, P.map(p => { const f = (p[0] - x0) / (x1 - x0), u = (s > 0) !== flip ? f : 1 - f; return [(cell % 4 + e + u * (1 - 2 * e)) / 4, ((cell >> 2) + e / 2 + (p[1] - y0) / (y1 - y0) * (1 - e)) / 2]; }));
 }
@@ -566,12 +568,17 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   info.height = yt; return info;
 }
 // Garnish is thinned out until the house fits its budget; the composition does not change.
-const PLENTY = { low: 1, med: 1.5 }; // times the triangles the districts allow a house
+const PLENTY = { low: 1, med: 1.5 }, WHOLE = new Map(); // times the triangles the districts allow a house
+/** A house within its budget, drawn plain. Gives it back with how much of it there was room for. */
+function within(b, o) {
+  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i, d; for (const detail of known !== undefined ? [known] : [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); d = detail; if (t.tris <= o.budget) break; }
+  if (level() === 2) WHOLE.set(key, d); return { t, i, d, o };
+}
 function house(b, o = {}) {
-  if (fine() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
-  if (plain() && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
-  o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i; for (const detail of [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); if (t.tris <= o.budget) break; }
-  b.absorb(t); return i;
+  if (half() && !o.probe) { const h = within(b, o), t = builder(); t.m.copy(b.m); const i = houseOnce(t, { ...h.o, detail: h.d }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
+  if (fine() && !half() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
+  if (plain() && level() > 2 && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
+  const { t, i } = within(b, o); b.absorb(t); return i;
 }
 function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // ridge along X, slopes to front and back
   const a = w / 2, z = d / 2, R = y + 0.05 + z * pitch, e = [y + 0.05 - over * pitch, z + over], th = 0.05;
@@ -579,7 +586,7 @@ function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // 
   b.poly('ladrillo', [[-a, e[0] - th, e[1]], [a, e[0] - th, e[1]], [a, e[0], e[1]], [-a, e[0], e[1]]]); b.poly('cal', [[-a, y + 0.05 - th, z], [a, y + 0.05 - th, z], [a, e[0] - th, e[1]], [-a, e[0] - th, e[1]]]);
   for (const s of [-1, 1]) { const q = [[s * a, y, z], [s * a, y, -z], [s * a, y + 0.05, -z], [s * a, R, 0], [s * a, y + 0.05, z]]; b.poly('cal', s > 0 ? q : q.reverse()); const v = [[s * a, e[0] - th, e[1]], [s * a, y + 0.05 - th, z], [s * a, y + 0.05, z], [s * a, e[0], e[1]]]; b.poly('cal', s > 0 ? v : v.reverse()); }
   tiles(b, -a, a, [e[0] + 0.62 * pitch + 0.0, e[1] - 0.62], [e[0] + 0.0, e[1] + 0.04], per);
-  if (b.fino) return fineRidge(b, -a, a, R - 0.05, 0.13);
+  if (b.fino && !half()) return fineRidge(b, -a, a, R - 0.05, 0.13);
   const c = [[-0.15, -0.08], [-0.085, 0.075], [0.085, 0.075], [0.15, -0.08]]; for (let i = 1; i < 4; i++) { const [za, ya] = c[4 - i], [zb, yb] = c[3 - i]; b.poly('teja', [[-a, R + ya, za], [a, R + ya, za], [a, R + yb, zb], [-a, R + yb, zb]]); }
 }
 
@@ -632,7 +639,7 @@ function wall(b, { w = 6, h = 3.5, t = 0.4, mat = 'cal', zocalo = null, zocaloH 
 function ridgeTiles(b, x0, x1, h, z, per = 0.31) {
   const e = z + 0.12, r = h + 0.03 + e * 0.6; for (const s of [1, -1]) { tiles(b, x0, x1, [r, 0], [h + 0.03, s * e], per); const q = [[x0, h + 0.03, s * e], [x1, h + 0.03, s * e], [x1, r, 0], [x0, r, 0]]; b.poly('teja', s > 0 ? q : q.reverse()); }
   b.poly('cal', [[x0, h + 0.025, -e], [x1, h + 0.025, -e], [x1, h + 0.025, e], [x0, h + 0.025, e]]); for (const s of [-1, 1]) { const X = s < 0 ? x0 : x1, q = [[X, h, e], [X, h, -e], [X, r, 0]]; b.poly('cal', s > 0 ? q : q.reverse()); }
-  if (b.fino) return fineRidge(b, x0, x1, r + 0.01, 0.1);
+  if (b.fino && !half()) return fineRidge(b, x0, x1, r + 0.01, 0.1);
   const c = [[0.1, 0.03], [0.06, 0.12], [-0.06, 0.12], [-0.1, 0.03]]; for (let i = 1; i < 4; i++) b.poly('teja', [[x0, r + c[i - 1][1], c[i - 1][0]], [x1, r + c[i - 1][1], c[i - 1][0]], [x1, r + c[i][1], c[i][0]], [x0, r + c[i][1], c[i][0]]]);
 }
 

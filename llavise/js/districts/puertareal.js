@@ -64,7 +64,7 @@ export default {
   id: 'puertareal', name: 'La Puerta Real', music: 'final', room: 0.55,
   async build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = { ranks: [], city: [], braseros: [], focos: [] };
-    w.mood('below', { fogDensity: 0.013, hemi: 0.75, keyI: 0.7 }); w.surface = 'step_stone';
+    w.mood('below', { fogDensity: 0.013, hemi: 0.75, keyI: 0.7 }); w.surface = 'step_stone'; w.keepShapes = true;   // the last chapter casts a ray on the wall to hang a poster
     // glass of our own, so that this place can go dark or light up without touching any other
     const frio = H.frio = new THREE.MeshStandardMaterial({ name: 'frioPR', color: 0xfff6e4, emissive: 0xe6eeff, emissiveIntensity: 5, roughness: 0.2 }), calido = H.calido = M.vidrio.clone(); calido.emissiveIntensity = 0.06; for (const m of [frio, calido]) m.userData = { own: true };
     const glass = part => { part.traverse(o => { if (o.isMesh) o.material = o.material === M.vidrio ? calido : o.material.name === 'luzFria' ? frio : o.material; }); return part; };
