@@ -274,10 +274,9 @@ function garland(w, ax, az, bx, bz, y, n) { const at = rope(w, [ax, y, az], [bx,
 
 /** Goods on a cloth on the ground, as the real Jueves is set out. */
 function blanket(w, x, z, s) {
-  const P = w.P, r = k => ((Math.sin(s * 37.7 + k * 12.99) * 43758.5) % 1 + 1) % 1; w.box(s % 2 ? 'almagra' : 'tela', [1.9, 0.024, 1.3], [x, 0.03, z], r(0) * 16 - 8, { collide: false });
+  const P = w.P, r = k => ((Math.sin(s * 37.7 + k * 12.99) * 43758.5) % 1 + 1) % 1; w.add(P.manta({ kind: s % 2 ? 'lana' : 'jarapa', seed: s }), x, z, r(0) * 16 - 8);
   const it = [() => P.cantaro({ kind: 'botijo', seed: s }), () => P.cesta({ seed: s, fruit: false }), () => P.cantaro({ kind: 'lebrillo', seed: s + 1 }), () => P.candil({}), () => P.vela({ n: 3, seed: s })];
   for (let i = 0; i < 4; i++) w.add(it[(s + i) % 5](), x - 0.68 + i * 0.45, z - 0.3 + r(i + 1) * 0.6, r(i + 5) * 360, 0.04);
-  w.box(s % 2 ? 'madera' : 'ceramica', [0.3, 0.06, 0.22], [x + 0.3, 0.07, z + 0.42], 30 * r(9), { collide: false }); w.box('maderaClara', [0.26, 0.05, 0.2], [x + 0.3, 0.125, z + 0.42], 50 * r(8), { collide: false });
 }
 
 /** Painted cloth with lettering, hung from a rope; readable from both sides. */

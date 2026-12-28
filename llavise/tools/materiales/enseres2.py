@@ -187,8 +187,12 @@ def azulejo(v):
 
 
 PIEZAS = dict(caja=lambda: [caja(0), caja(1), caja(2)], barril=barril, candil=candil, vela=lambda: [vela(i) for i in range(5)], naranja=lambda: [naranja(0), naranja(1)], cantaro=lambda: [cantaro(), cantaro(True)], botijo=lambda: [botijo(), botijo(True)], lebrillo=lebrillo, tinaja=tinaja, tiesto=tiesto, tiestillo=tiestillo, azulejo=lambda: azulejo(0) + azulejo(1))
-if __name__ == '__main__':
+def horno(PIEZAS, nombre):
+    """What every sheet does when it is run: the pieces asked for, or all; --rapido at half size, --monta into the game (the large sheet, and a small one for phones)."""
     import time; A = [a for a in sys.argv[1:] if not a.startswith('--')]; out = A[0]; que = A[1].split(',') if len(A) > 1 else list(PIEZAS); rap = '--rapido' in sys.argv; t = time.time(); C = []
     for q in que: r = PIEZAS[q](); C += r if isinstance(r, list) else [r]
-    hornea(C, 2048 if rap else 4096, out, 'enseres2', pad=4 if rap else 6, spp=48 if rap else 192, sombra='--sin-sombra' not in sys.argv); guarda(out, 'enseres2', out, 2048 if rap else 4096); print(f'{time.time() - t:.0f} s')
-    if '--monta' in sys.argv: A = AQUI + '/../../assets/props'; guarda(out, 'enseres2', A, 4096); guarda(out, 'enseres2', A + '/s', 1024, cal=(80, 80, 76))      # the game's own: the large sheet, and a small one for phones
+    hornea(C, 2048 if rap else 4096, out, nombre, pad=4 if rap else 6, spp=48 if rap else 192, sombra='--sin-sombra' not in sys.argv); guarda(out, nombre, out, 2048 if rap else 4096); print(f'{time.time() - t:.0f} s')
+    if '--monta' in sys.argv: A = AQUI + '/../../assets/props'; guarda(out, nombre, A, 4096); guarda(out, nombre, A + '/s', 1024, cal=(80, 80, 76))      # the game's own: the large sheet, and a small one for phones
+
+
+if __name__ == '__main__': horno(PIEZAS, 'enseres2')
