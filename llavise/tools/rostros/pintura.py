@@ -111,7 +111,7 @@ def folds(C, g, seed):
     e = a.get('entrecejo', 0); cut([(6.5, 14), (7.5, 22), (9.5, 31), (10, 36)], e, .95); cut([(3, 15), (3.5, 22), (3, 29)], e * .35, .7); cut([(-8, 7.5), (0, 6), (8, 7.5)], e * .7, .9, both=False); cut([(-7, 2.5), (0, 1.5), (7, 2.5)], e * .4, .7, both=False)
     p = a.get('patas', 0)
     for i in range(7): t = np.radians(42 - 16 * i + r.uniform(-4, 4)); l = r.uniform(11, 21); x0, y0 = 50 + r.uniform(-1, 2), -1 - i * 1.1; cut([(x0, y0), (x0 + l * .5 * np.cos(t), y0 + l * .5 * np.sin(t) + .6), (x0 + l * np.cos(t), y0 + l * np.sin(t) - .8)], p * r.uniform(.5, 1), r.uniform(.5, .8), jit=.3)
-    o = a.get('ojera', 0); cut([(17, -8), (23, -12.5), (31, -14.5), (40, -11.5), (46, -7)], o, 1.0, lip=.5); cut([(16, -9), (21, -17), (29, -22.5), (38, -22)], o * .75, 1.8, lip=.4)
+    o, b = a.get('ojera', 0), a.get('ojera_w', 1); cut([(17, -8), (23, -12.5), (31, -14.5), (40, -11.5), (46, -7)], o, 1.0 * b, lip=.5 / b); cut([(16, -9), (21, -17), (29, -22.5), (38, -22)], o * .75, 1.8 * b, lip=.4 / b)
     for i in range(6): x = r.uniform(18, 42); cut([(x, -8 - r.uniform(0, 4)), (x + 4, -10 - r.uniform(0, 5)), (x + 9, -9.5 - r.uniform(0, 5))], (o * .22 + .012), .45, jit=.3)
     n = a.get('naso', 0); cut([(15.5, -40), (20.5, -46), (26, -55), (30, -65), (31, -74)], n, 1.5, lip=.55, taper=(.2, .45)); cut([(17, -41), (22, -48), (28, -58)], n * .3, .7)
     b = a.get('boca', 0); cut([(26, -73), (29, -79), (29.5, -87), (27, -95)], b, 1.2, lip=.5); cut([(-15, -89), (-7, -87), (0, -86.5), (7, -87), (15, -89)], b * .8 + .06, 1.8, both=False, lip=.3)
@@ -128,10 +128,10 @@ def paint(name, C, P=None, say=True):
     # what the photographs give: pores, small marks, the way colour wanders; never their light
     hi = np.ones((C.S, C.S, 3), F32); mid = np.ones_like(hi); got = np.zeros((C.S, C.S), F32)
     for d in s['foto']:
-        z = np.load(f'{TALLER}/foto/{d}.npz'); c = z['c'].astype(F32); ok = z['ok'] & on; b = blur(c, 14, ok); h1 = np.clip(c / np.maximum(b, 1e-3), .55, 1.5); b2 = blur(c, 95, ok); m1 = np.clip(b / np.maximum(b2, 1e-3), .6, 1.6); l = m1 @ A3(.2126, .7152, .0722); m1 = (m1 / l[..., None]) ** .8 * (l ** .22)[..., None]; w = np.clip(nd.distance_transform_edt(ok) / 40, 0, 1).astype(F32) * (1 - got); hi += (h1 - 1) * w[..., None]; mid += (m1 - 1) * w[..., None]; got += w
+        z = np.load(f'{TALLER}/foto/{d}.npz'); c = z['c'].astype(F32); ok = z['ok'] & on; b = blur(c, 14, ok); h1 = np.clip(c / np.maximum(b, 1e-3), .55, 1.5); b2 = blur(c, 95, ok); m1 = np.clip(b / np.maximum(b2, 1e-3), .6, 1.6); l = m1 @ A3(.2126, .7152, .0722); m1 = (m1 / l[..., None]) ** .8 * (l ** .22)[..., None]; w = np.clip((nd.distance_transform_edt(ok) - 16) / 40, 0, 1).astype(F32) * (1 - got); hi += (h1 - 1) * w[..., None]; mid += (m1 - 1) * w[..., None]; got += w
     grey = hi @ A3(.2126, .7152, .0722); k = 1 - got; n1 = C.noise(.45, seed + 1); hi += (k * .035 * n1)[..., None]; keep = s.get('grano', 1.); near = 1 - np.minimum(step(17.5, 21, C.ball) + step(0, 5, y), step(17, 26, C.ball) * step(8, 3, y) + step(4, 10, y))      # not round the eyes: the old lids are elsewhere
     lipz = np.clip(C.lips, 0, 1); soft = (1 - .96 * np.maximum(near, step(.1, .8, blur(lipz, 5)))); band = np.exp(-((ax - 32) / 27) ** 6 - ((y - 19.5) / 9.5) ** 4) * (zc > -20); hi = 1 + (np.where(hi < 1, hi, 1 + (hi - 1) * .6) - 1) * (keep * soft * (1 - .9 * band))[..., None]; mid = 1 + (mid - 1) * (1 - .6 * band)[..., None];      # their brows stay behind
-    mid = 1 + (mid - 1) * soft[..., None]
+    mid = 1 + (mid - 1) * (soft * (1 - .9 * C.blob((0, -52, 30), (16, 8, 14))))[..., None]      # nor the shade under their noses
     col = np.ones_like(hi) * A3(*s['tono']); col *= mid * hi; tint = lambda m, c: col.__imul__(1 + (A3(*c) - 1) * np.clip(m, 0, 1.5)[..., None]); lay = lambda m, c: col.__iadd__((A3(*c) - col) * np.clip(m, 0, 1)[..., None])
     B = C.blob; r = s['rojo']; red = (1.05, .80, .76)
     tint((.9 * B((0, -36, 48), (13, 12, 18)) + .7 * B((12, -42, 32), (6, 6, 12)) + .62 * B((37, -27, 16), (19, 14, 22)) + .4 * B((0, -98, 25), (15, 9, 16)) + .25 * B((0, 45, 25), (40, 22, 30))) * r * (1 + .25 * C.noise(4, seed + 2)), red); ear = (ax > 71) * step(-20, -40, zc) * (y > -45); C.ear = blur(ear.astype(F32), 6); tint(C.ear * .9 * r, (1.04, .76, .72))
@@ -142,10 +142,15 @@ def paint(name, C, P=None, say=True):
     if s.get('sol'): tint(s['sol'] * (B((0, -20, 40), (40, 26, 40)) + .7 * B((0, 50, 25), (45, 22, 40)) + .5 * step(-135, -165, y)), (1.02, .84, .78)); tint(C.spots(60, 1.5, B((45, 20, 10), (40, 40, 40)) + .4 * step(20, 60, y), seed + 7) * s['sol'], (.66, .52, .44))
     if s.get('pecas'): n, k = s['pecas']; f = C.spots(n, .42, (B((25, -22, 25), (24, 13, 40)) + .8 * B((0, -20, 40), (16, 12, 30)) + .12) * (C.ball > 17), seed + 8); lay(f * k, np.array(s['tono']) * A3(.56, .42, .34)); f2 = C.spots(n // 2, .28, (B((30, -20, 25), (34, 22, 40)) + .15) * (C.ball > 17), seed + 9); lay(f2 * k * .7, np.array(s['tono']) * A3(.62, .5, .42))
     H = np.zeros((C.S, C.S), F32); lun = C.spots(s.get('lunares', 6), .62, (zc > -30) * (C.ball > 18) * (lipz < .1) * 1., seed + 10, spread=.3)
-    for a, b, r in s.get('marcas', ()): lun = np.maximum(lun, np.exp(-((C.X[..., 0] - a) ** 2 + (C.X[..., 1] - b) ** 2) / r ** 2) ** 1.5 * (C.X[..., 2] > 0) * C.face)      # moles that belong to somebody
+    for a, b, r, *h in s.get('marcas', ()): q = np.exp(-((C.X[..., 0] - a) ** 2 + (C.X[..., 1] - b) ** 2) / r ** 2) ** 1.5 * (C.X[..., 2] > 0) * C.face; lun = np.maximum(lun, q); H += q * (h[0] if h else 0)      # moles that belong to somebody, some of them raised (mm)
     lay(lun * .8, (.085, .042, .028)); H += lun * .12
+    if s.get('viruelas'): n, k = s['viruelas']; pit = C.spots(n, .85, (B((38, -30, 14), (18, 18, 24)) + .5 * B((0, 40, 25), (35, 14, 30)) + .35 * B((40, -70, 8), (16, 16, 26))) * (C.ball > 21) * (lipz < .05), seed + 13, spread=.35); H -= pit * k; tint(pit * .5, (.93, .84, .80))      # pocks
     # lips
     q = C.noise(.55, seed + 11); along = np.exp(-((x / 24) ** 4)); ang = np.interp(ax, [0, 26], [0, 26]); lines = lipcracks(C, seed + 12); lc = np.array(s['labios'], F32); full = lipz * (1 - .35 * step(-6, 0, np.abs(y + 70) * -1 - 0) * 0); lay(full * s.get('labio_k', .78), lc); tint(lipz * lines * .55, (.76, .70, .70)); tint(lipz * np.clip(q, 0, 2) * .3, (1.08, 1.04, 1.04)); tint(np.exp(-((y + 70 + .012 * x * x * .0) / 1.6) ** 2) * lipz * .8, (.72, .55, .55)); rim = np.clip(blur(lipz, 7) * (1 - lipz) * 3, 0, 1); tint(rim * .35, (1.05, 1.04, 1.03))
+    m = s.get('pintada')      # who paints: lids, cheeks, line of the eye, lipstick a little beyond the lip
+    if m:
+        e = np.exp(-((ax - 32) / 16) ** 4) * step(-1, 2.5, y) * step(m.get('hasta', 15), 8, y) * (zc > -8) * (.86 + .14 * C.noise(.5, seed + 71)); c, k = m['parpado']; lay(e * k, c); c, k = m['colorete']; r0 = B((47, -30, 6), (17, 10, 26)); tint(r0 * k, c)
+        out = step(.10, .34, blur(lipz, m.get('fuera', 5))) * step(9, 12, zc + 0 * x); lay(out * (1 - lipz) * m.get('carmin', .8), np.array(s['labios'], F32) * 1.06); rag = C.ball; lay(step(18.5, 17.7, rag) * step(16.7, 17.1, rag) * (step(-1.5, 1, y) + .55 * step(1, -1.5, y) * step(26, 42, ax)) * m.get('raya', .7), (.018, .013, .013))
     # hidden or wet places
     d = C.ball; wet = step(17.2, 16.0, d); tint(step(18.6, 16.6, d) * .8, (1.02, .76, .74)); lay(wet * .8, (.50, .235, .20)); nost = B((6.5, -44, 30), (4.6, 4.2, 8)) * step(.2, -.6, C.n[..., 1]) + step(35, 25, zc) * B((6, -40, 24), (6, 8, 10)); tint(nost, (.62, .36, .32)); inn = (np.abs(y + 70) < 9) * step(12, 6, zc) * (ax < 24) * 1.; lay(inn, (.28, .10, .09))
     # beard, shaven
@@ -234,7 +239,9 @@ def eye(C, col, rough, s, seed):
         p = (np.array(p) * EC[2] + EC[:2]) * S - [a[0], b[0]]; im = Image.new('L', (r.shape[1] * 2, r.shape[0] * 2)); ImageDraw.Draw(im).line([tuple(q * 2) for q in p], fill=int(g.uniform(60, 170)), width=int(g.choice([1, 1, 2, 3]))); vein = np.maximum(vein, np.asarray(im.resize(r.shape[::-1], Image.BOX), F32) / 255)
     w += (A3(.45, .10, .08) - w) * (vein * s.get('ojo_rojo', .5) * 1.1).clip(0, .8)[..., None]; ir = np.array(s['iris'], F32); q = np.linspace(-np.pi, np.pi, 2049)[:-1]; fib = np.zeros_like(r, F32)
     for sz, k in ((2.2, .5), (5, .5), (14, .4)): e = nd.gaussian_filter1d(g.standard_normal(2048), sz, mode='wrap'); e /= e.std(); fib += k * np.interp(t + .10 * np.sin(r * 30 + 3 * np.interp(t, q, e)), q, e)
-    c = ir * np.clip(1 + .42 * fib, .25, 2.2)[..., None]; col_ring = np.exp(-((r - .235 - .012 * fib) / .045) ** 2); c = c * (1 + .7 * col_ring)[..., None] * (1 + (A3(1.25, 1.0, .7) - 1) * step(.36, .2, r)[..., None]); c *= (1 - .72 * step(.37, .5, r))[..., None]; c *= (1 - .97 * step(.18, .155, r + .004 * fib))[..., None]; k = step(.525, .475, r)[..., None]; o = w * (1 - k) + c * k; o *= (1 - .35 * np.exp(-((r - .515) / .03) ** 2))[..., None]; col[sl] = o; rough[sl] = np.where(r < .56, .05, .14)
+    c = ir * np.clip(1 + .42 * fib, .25, 2.2)[..., None]; col_ring = np.exp(-((r - .235 - .012 * fib) / .045) ** 2); c = c * (1 + .7 * col_ring)[..., None] * (1 + (A3(1.25, 1.0, .7) - 1) * step(.36, .2, r)[..., None]); c *= (1 - .72 * step(.37, .5, r))[..., None]; c *= (1 - .97 * step(.18, .155, r + .004 * fib))[..., None]; k = step(.525, .475, r)[..., None]
+    if s.get('velo'): m = s['velo'] * (1 - .55 * step(.30, .48, r)) * (.93 + .07 * n(.6, 3)); c = c + (A3(.40, .43, .43) - c) * m[..., None]      # cataracts: milk over iris and pupil
+    o = w * (1 - k) + c * k; o *= (1 - .35 * np.exp(-((r - .515) / .03) ** 2))[..., None]; col[sl] = o; rough[sl] = np.where(r < .56, .05, .14)
 
 
 if __name__ == '__main__':
