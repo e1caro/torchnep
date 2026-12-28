@@ -2,9 +2,9 @@
 //   Test helpers (only with ?bot): &end=open|shut picks the ending; &flags=wish:home,registro:written sets what earlier chapters leave.
 import * as THREE from 'three';
 import { params } from '../core.js';
-import { lienzo } from '../rotulo.js';
+import { lienzo, letrerillo } from '../rotulo.js';
 import { pegatina } from '../pegatinas.js';
-import { encuentro, onBody, frente } from './encuentro.js';
+import { encuentro, onBody, frente, gafas, inHand } from './encuentro.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
 const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
@@ -225,7 +225,7 @@ async function maeseFalls(g) {
   await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('down'); await g.wait(2.2); });
 }
 async function openEnd(g) {
-  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.music('organo'); await g.say('sigue'); });
+  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.actor('maese')?.hide(true); g.music('organo'); await g.say('sigue'); });
   await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -41.4]), PI / 2); mad.teleport(g.pt([0.6, UP, -41.4]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; g.music('adios'); await g.say('adios_madeja');
   g.objective('Pasa', 'calle'); mad.stop(); mad.face(g.pt('umbral')); await g.reach('calle', { r: 2.6 }); g.objective(null);
   await g.cine(async () => { mad.teleport(g.pt([0, UP, -49.4]), PI); g.player.teleport(far(g, 0, -57.6), TH); g.shot(far(g, 1.5, -61.6, UP + 1.6), [0, UP + 1.8, -48], { fov: 44 }); await g.wait(1.4); g.door('real').close(false); g.sfx('stone_move', 'umbral'); await g.wait(4.2); mad.hide(true); g.shake(0.4); g.loop('organ_wind', false); g.music('silence', { sec: 0 }); await g.say('detras', { free: true, cam: 'keep' }); await g.wait(1.6); });
@@ -241,7 +241,7 @@ async function shutEnd(g) {
     await g.say('avise'); g.music('st_shut'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(7.2, UP + 1.55, -46.9); g.world.root.updateMatrixWorld(true); const hit = new THREE.Raycaster(new THREE.Vector3(at.x, at.y, -41), new THREE.Vector3(0, 0, -1), 0, 9).intersectObject(g.world.root, true).find(h => h.object.isMesh && h.object.visible && h.distance > 2.5); if (hit) at.z = hit.point.z + 0.025; g.world.points.camCartel = new THREE.Vector3(at.x + 0.5, at.y + 0.05, at.z + 1.9); g.world.points.cartelL = at.clone();
     if (w) { w.position.copy(at); g.world.root.add(w); } g.actor('paqui')?.teleport(g.pt([at.x - 0.75, UP, at.z + 0.75]), PI * 0.8); g.shot('camCartel', 'cartelL', { fov: 32 }); await g.wait(1.4); if (w) { bg(tween(g, 0.9, k => { w.position.y = at.y - 1.6 * k; w.rotation.z = k * 1.2; }).then(() => { w.visible = false; })); g.sfx('edict'); } card = tarjeta(g); card.position.copy(at).add(new THREE.Vector3(0, 0, 0.03)); g.world.root.add(card); await g.say('cartel');
   });
-  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); g.music('organo'); await g.say('sigue'); g.music('adios'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
+  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); g.music('organo'); familia(g); g.actor('maese')?.hide(true); await g.say('sigue'); g.music('adios'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
 }
 /** A locksmith's card, on the nail where the edict was. */
 function tarjeta(g) {
@@ -293,4 +293,32 @@ function duenas(g) {
   const it = encuentro(g, 'duenas', '@senor', 'Sentarse un momento', { from: 'senorCam', to: 'senorMira', fov: 42, r: 2.3, visit: 20,
     async before() { await g.walk('senorEspe', { r: 0.3 }); const s = g.pt('senorAsiento'), m = g.actor('madeja'); m?.stop(); m?.teleport(g.pt('senorMadeja'), g.pt('senorMadeja').yaw); sits = true; pl.frozen = true; pl.setPose('sit'); bg(g.until(() => { if (!sits) return true; pl.teleport(s, s.yaw); return false; }, { timeout: 1e9, label: 'seat' })); },
     async after() { await g.wait(1.6); sits = false; g.actor('madeja')?.follow(pl); pl.setPose(null); pl.teleport(g.pt('senorEspe'), g.pt('senorEspe').yaw); pl.frozen = false; } }); it.stand = g.pt('senorEspe');
+}
+/** Those who come in by the other twelve, the morning the gate stays shut: the great-grandmother in her chair, two aunts who do not speak, Madeja's mother, the gentleman in the frock coat, and somebody small with a paper bag. */
+function familia(g) {
+  if (g.actor('abuela')) return; const w = g.world, M = w.M, V = (x, y, z) => new THREE.Vector3(x, y, z), P = (n, x, y, z) => { w.points[n] = V(x, y, z); }, far1 = (x, z, yaw) => Object.assign(V(x, 0, z), { yaw }), step = n => (g.flag('fin_llega') ?? 0) >= n; g.flag('fin_llega', 0); g.flag('fin_blanco', 0);
+  P('camVienen', 1.35, 1.95, -16.2); P('vienenL', -0.35, 0.95, -8); P('camSilla', 2.25, 1.5, -14.2); P('camHija', 1.55, UP + 1.6, -40.3); P('camMadre', -0.15, UP + 1.62, -44.75); P('madreL', 1.75, UP + 1.15, -40.8); P('camAbuela', -2.35, UP + 1.3, -41.5); P('abuelaL', -0.15, UP + 1.14, -42.45); P('camBlanco', -1.3, UP + 1.6, -45.0); P('blancoL', -3.6, UP + 1.0, -39.0);
+  // up the street: four pairs of hands' worth of family, on their own feet but one
+  const calle = [['bisa', 'folk', { seed: 4686, sex: 'f', name: 'La bisabuela', pose: 'sit' }, 0, -6.6], ['mozo1', 'folk', { seed: 1140, sex: 'm', name: 'Mozo' }, 0, -7.8], ['mozo2', 'folk', { seed: 44, sex: 'm', name: 'Mozo' }, 0, -5.4], ['tia1', 'folk', { seed: 253, sex: 'f', name: 'Una tía' }, -2.1, -8.2], ['tia2', 'folk', { seed: 1969, sex: 'f', name: 'La otra tía' }, 1.9, -6.9], ['llega1', 'folk', { seed: 6, sex: 'm', name: 'Uno que vuelve' }, -1.1, -3.4], ['llega2', 'folk', { seed: 18, sex: 'f', name: 'Una que vuelve' }, 1.0, -2.6]];
+  const gente = calle.map(([id, kind, o, x, z]) => { const a = g.spawn(id, kind, far1(x, z, PI), { ...o, solid: false, fixed: id === 'bisa' }); if (a) a.solid = false; return a; });
+  const silla = new THREE.Group(), palo = new THREE.CylinderGeometry(0.022, 0.022, 2.7, 8).rotateX(PI / 2), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = new THREE.Mesh(palo, M.madera); b.position.set(k * 0.27, 0.36, 0); b.castShadow = true; silla.add(b); } silla.visible = false; w.root.add(silla);
+  for (const a of gente) a?.hide(true);
+  // Madeja's mother, the gentleman, and the one with the bag
+  const ma = g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }), ab = g.spawn('abuela', 'folk', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, sex: 'f', above: true, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'folk', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 817, sex: 'm', name: 'Blanco White' }) : null;
+  for (const a of [ma, ab, bl]) a?.hide(true);
+  if (ab) {      // small, a headscarf tied under the chin, glasses, and the paper bag of the convent
+    ab.char.root.scale.setScalar(0.93); ab.height *= 0.93;
+    const lun = new THREE.CanvasTexture(lienzo(64, 64, x => { x.fillStyle = '#26324a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#e8e2d2'; for (const [a, b] of [[16, 16], [48, 48]]) { x.beginPath(); x.arc(a, b, 6.5, 0, 7); x.fill(); } })); lun.colorSpace = THREE.SRGBColorSpace; lun.wrapS = lun.wrapT = THREE.RepeatWrapping; lun.repeat.set(11, 6); const pn = new THREE.MeshStandardMaterial({ map: lun, roughness: 0.95, side: THREE.DoubleSide }), geo = new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0.98, PI - 0.98).rotateX(PI / 2), v = geo.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), low = max(0, -y - 0.35); const a = Math.atan2(x, y), pl = 1 + 0.035 * sin(a * 11 + z * 4) * min(1, max(0, 0.55 - z)); v.setXYZ(i, x * (0.112 + low * 0.03) * pl, y * 0.138 * pl - low * 0.05, z * (z < 0 ? 0.15 : 0.13) - low * 0.03); } geo.computeVertexNormals(); const p = new THREE.Group(), k = new THREE.Mesh(geo, pn); k.castShadow = true; p.add(k); for (const e of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.1, 8), pn); c.scale.z = 0.45; c.position.set(e * 0.024, -0.175, 0.075); c.rotation.set(-0.25, 0, e * 0.42); p.add(c); } { const t = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 14, 1, true), pn); t.scale.z = 0.3; t.rotation.x = PI + 0.22; t.position.set(0, -0.155, -0.118); t.castShadow = true; p.add(t); } onBody(g, 'abuela', p, [0, 0.085, 0.008], 'Head', { own: true });
+    onBody(g, 'abuela', gafas(M, M.plata), [0, 0.086, 0.118], 'Head', { own: true });
+    const kraft = new THREE.MeshStandardMaterial({ color: 0xb58a58, roughness: 0.95 }), et = new THREE.CanvasTexture(lienzo(256, 256, x => { x.fillStyle = '#b58a58'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#5a2a1c'; x.lineWidth = 5; x.beginPath(); x.arc(128, 128, 88, 0, 7); x.stroke(); x.fillStyle = '#5a2a1c'; x.fillRect(122, 62, 12, 52); x.fillRect(106, 76, 44, 11); letrerillo(x, 72, 120, 112, 34, 'SANTA', { mano: 'romana', col: '#5a2a1c' }); letrerillo(x, 78, 156, 100, 34, 'INÉS', { mano: 'romana', col: '#5a2a1c' }); })); et.colorSpace = THREE.SRGBColorSpace;
+    const b = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.08), [kraft, kraft, kraft, kraft, new THREE.MeshStandardMaterial({ map: et, roughness: 0.95 }), new THREE.MeshStandardMaterial({ map: et, roughness: 0.95 })]), d = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.045, 0.035), kraft); c.position.y = 0.17; d.position.y = 0.05; c.castShadow = true; b.add(c, d); inHand(g, 'abuela', b, 0.03); }
+  const A = id => g.actor(id), D = [false, false, false, false]; let mz = 0;
+  bg(g.until(() => {
+    if (step(1) && !D[0]) { D[0] = true; for (const a of gente) a?.hide(false); silla.visible = true; gente.forEach((a, i) => { if (a && i) bg(a.walkTo(V(calle[i][3], 0, calle[i][4] - 4.6), { speed: 0.8, wait: false })); }); gente[0]?.setTalk?.(true); }
+    if (D[0] && silla.visible) { const a = A('mozo1'), b = A('mozo2'), q = A('bisa'); if (a && b && q) { mz = (a.pos.z + b.pos.z) / 2; const x = (a.pos.x + b.pos.x) / 2, y = 0.44 + 0.012 * sin(g.time * 6); silla.position.set(x, y, mz); silla.rotation.y = PI; q.pos.set(x, y + 0.02, mz); q.vis.copy(q.pos); q.yaw = PI; q.char.root.position.copy(q.pos); q.char.root.rotation.y = PI; g.eng.gfx.subject = q; } }
+    if (step(2) && !D[1]) { D[1] = true; for (const a of gente) a?.hide(true); silla.visible = false; g.eng.gfx.subject = ma; if (ma) { ma.hide(false); bg(ma.walkTo(V(1.75, UP, -41.75), { speed: 1.25, wait: false })); } }
+    if (step(3) && !D[2]) { D[2] = true; for (const a of gente) a?.hide(true); silla.visible = false; if (bl) { bl.hide(false); bg((async () => { for (let i = 0; i < 3 && !g.flag('fin_blanco'); i++) { await bl.walkTo(V(-3.1, UP, -40.2), { speed: 1.9 }); if (i < 2 && !g.flag('fin_blanco')) await bl.walkTo(V(-4.4, UP, -37.8), { speed: 1.9 }); } })()); } }
+    if (g.flag('fin_blanco') === 1 && bl) { g.flag('fin_blanco', 2); bl.stop(); bl.face(g.player.pos); }
+    if (step(4) && !D[3]) { D[3] = true; for (const a of gente) a?.hide(true); silla.visible = false; ab?.hide(false); if (bl) bl.hide(true); return true; }
+    return false; }, { timeout: 1e9, label: 'family' }));
 }
