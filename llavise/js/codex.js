@@ -13,5 +13,6 @@ import c09 from './codex/ch09.js';
 import c10 from './codex/ch10.js';
 import c11 from './codex/ch11.js';
 import c12 from './codex/ch12.js';
+import ct from './codex/tiendas.js';
 const seen = new Set();
-export const CODEX = [base, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12].flat().filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
+export const CODEX = [base, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, ct].flat().filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));

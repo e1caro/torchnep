@@ -145,7 +145,7 @@ def tube(P, r, seg=8, n=16, flat=1.0, cap=True):
 class Piece:
     """o: the dense mesh in its place; tris: what is left of it in the game; node: which part of the dish it belongs to, vA_B = seen from A bites eaten until B."""
     def __init__(s, o, mat, tris, node='v0_9', cage=None):
-        s.o, s.tris, s.node, s.cage = o, tris, node, cage
+        s.o, s.tris, s.node, s.cage, s.hoja = o, tris, node, cage, None   # hoja: n leaves of n faces share one chart of the picture (else each would get half a pixel)
         if mat is not None:
             o.data.materials.clear()
             for m in (mat if isinstance(mat, (list, tuple)) else [mat]): o.data.materials.append(m.m)
@@ -176,14 +176,17 @@ def bite(o, at_, r, n=7, seed=1, mat=None, arc=2.4, yaw=0.0, tall=3.0):
     W = V.copy(); W[:, 2] *= tall * 0.36 / 0.8; cut.append(mesh('c', W * r * 0.8 + np.array(at_), F)); far = V.copy(); far[:, 2] *= tall * 0.36 / 1.0; cut.append(mesh('c', far * r * 1.0 - np.array([cos(yaw) * r * 0.55, sin(yaw) * r * 0.55, 0]) + np.array(at_), F))
     for c in cut:
         if mat is not None: c.data.materials.append(mat.m)
-        keep, full = o.data.copy(), volume(o)
+        keep, full, last = o.data.copy(), volume(o), None
         for solver, nudge in (('MANIFOLD', 0), ('EXACT', 0), ('MANIFOLD', 0.0004), ('EXACT', 0.0007)):      # a solver now and then loses the whole piece: look, and try again
             if nudge: c.data.transform(Matrix.Translation((nudge, nudge * 0.7, nudge * 0.3)))
             m = o.modifiers.new('b', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = solver
             if hasattr(m, 'material_mode'): m.material_mode = 'TRANSFER'
-            pick(o); bpy.ops.object.modifier_apply(modifier='b'); v = volume(o)
-            if 0.45 * full < v < 1.02 * full: break
-            o.data = keep.copy()
+            pick(o)
+            try: bpy.ops.object.modifier_apply(modifier='b')
+            except RuntimeError: o.modifiers.remove(m); continue      # this solver will not take an open mesh
+            v = volume(o)
+            if 0.45 * full < v < 1.02 * full or (last is not None and abs(v - last) < 0.04 * full and v < full): break
+            last = v; o.data = keep.copy()
         bpy.data.objects.remove(c, do_unlink=True)
     a = o.data.attributes['rest']; co = np.empty(len(o.data.vertices) * 3, 'f'); return o
 
@@ -207,7 +210,12 @@ def serve(name, pieces, out, px=1024, npx=None, opx=512, ao=0.8, aodist=0.05, th
         for p, q in zip(pieces, low):
             s = scale_uv(p)
             if s != 1: d = q.data.uv_layers.active.data; a = np.empty(len(d) * 2, 'f'); d.foreach_get('uv', a); d.foreach_set('uv', a * s)
-    pick(*low); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=0.004, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+    for p, q in zip(pieces, low):
+        if not p.hoja: continue
+        me = q.data; uv = me.uv_layers.active.data; o0 = next(l for a, l in zip(pieces, low) if not a.hoja and len(l.data.polygons) > 20).data; k = 4 * math.sqrt(sum(abs(sum((o0.uv_layers.active.data[f.loop_indices[i]].uv - o0.uv_layers.active.data[f.loop_indices[0]].uv).cross(o0.uv_layers.active.data[f.loop_indices[i + 1]].uv - o0.uv_layers.active.data[f.loop_indices[0]].uv) for i in range(1, f.loop_total - 1))) / 2 for f in o0.polygons) / sum(f.area for f in o0.polygons))
+        for f in me.polygons:
+            for c, l in enumerate(f.loop_indices): t = f.index % p.hoja; uv[l].uv = ((0, .5, 1, .5)[c] * 0.017 * k, (t * 1.2 + (.5, 1, .5, 0)[c]) * 0.0035 * k)
+    pick(*low); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=0.004, rotate=True, merge_overlap=any(p.hoja for p in pieces)); bpy.ops.object.mode_set(mode='OBJECT')
     # dense and light meshes set apart, piece from piece, so that no ray finds its neighbour
     H, L = [], []
     for i, (p, q) in enumerate(zip(pieces, low)):

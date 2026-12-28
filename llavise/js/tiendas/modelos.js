@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/three-addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../vendor/three-addons/libs/meshopt_decoder.module.js';
 import { Q } from '../core.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new Map(), WAIT = new Map(), BASE = new URL('../../assets/tiendas/', import.meta.url);
 export const foto = n => new URL(n + '.webp', BASE).href;
@@ -23,6 +24,8 @@ export function carga(names) {
 export const hay = n => C.has(n);
 /** The light copy: { geo, mat } for a builder. */
 export const ligera = n => { const m = C.get(n); return m && { geo: m.P.get('lod') ?? [...m.P.values()][0], mat: m.mat }; };
+/** The whole thing at its first bite, in one mesh: for the piece that stands nearest the glass. */
+export const enteros = n => { const m = C.get(n); if (!m) return null; m.uno ??= mergeGeometries([...m.P].filter(([k]) => k !== 'lod' && !/^[vr][1-9]/.test(k)).map(([, g]) => { const q = g.index ? g.toNonIndexed() : g; return q; })); return { geo: m.uno, mat: m.mat }; };
 /** The whole thing, in parts that can be hidden: a group with .bite(k). */
 export function plato(n) {
   const m = C.get(n), g = new THREE.Group(); if (!m) return null; const parts = [];

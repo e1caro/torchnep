@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxGeo } from '../world.js';
 import { rng } from '../core.js';
 import { paintLetter, INK } from '../azulejo.js';
+import { ligera, enteros } from './modelos.js';
 
 const { PI, sin, cos, max, min, hypot } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), ONE = V(1, 1, 1);
@@ -22,7 +23,7 @@ export class B {
   /** Everything fn puts stands at x, y, z, turned by ry (radians) and scaled. */
   at(x, y, z, ry, fn, s = 1) { this.st.push(this.top.clone().multiply(_m.compose(V(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), V(s, s, s)))); fn(this); this.st.pop(); return this; }
   put(mat, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) {
-    let m = typeof mat === 'string' ? this.M[mat] : mat; if (!m) throw new Error('no material ' + mat); if (this.dentro && m.isMeshStandardMaterial && !m.transparent && !(m.emissiveIntensity > 0.02 && m.emissive?.getHex())) m = calida(m, this.dentro);
+    let m = typeof mat === 'string' ? this.M[mat] : mat; if (!m) throw new Error('no material ' + mat); if (m.name.startsWith('pieza:')) m = calida(m, Math.max(0.12, (this.dentro ?? 0) * 1.5), 0xffd6a8); else if (this.dentro && m.isMeshStandardMaterial && !m.transparent && !(m.emissiveIntensity > 0.02 && m.emissive?.getHex())) m = calida(m, this.dentro);
     let q = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); q.morphAttributes = {}; q.clearGroups();
     q.applyMatrix4(_m.compose(V(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), typeof s === 'number' ? V(s, s, s) : V(...s))); q.applyMatrix4(this.top); (this.l.get(m) ?? this.l.set(m, []).get(m)).push(q); return this;
   }
@@ -137,4 +138,34 @@ export function pisoAlto(b, K, w, { y0 = 4.4, y1 = 7.6, mat = 'cal', trim = 'alb
   const e = w / n, ow = 1.15, oh = 2.05, yb = y0 + 0.2; let px = -w / 2; for (let i = 0; i < n; i++) { const c = -w / 2 + e * (i + 0.5); b.box(mat, c - ow / 2 - px, y1 - y0, depth, (px + c - ow / 2) / 2, y0, -depth / 2); b.box(mat, ow, y1 - yb - oh, depth, c, yb + oh, -depth / 2); b.box(mat, ow, yb - y0, depth, c, y0, -depth / 2); px = c + ow / 2; const g = K.window({ w: ow, h: oh, balcony: true, reja: false, shutters: true, lit: lit.includes(i), seed: seed + i * 7, trim }); g.userData = {}; b.add(g, c, yb, 0); }
   b.box(mat, w / 2 - px, y1 - y0, depth, (px + w / 2) / 2, y0, -depth / 2); b.box(trim, w + 0.1, 0.16, 0.5, 0, y1 - 0.02, -0.12); b.box(trim, w + 0.16, 0.08, 0.6, 0, y1 + 0.14, -0.1); b.box(mat, w, 0.7, 0.24, 0, y1 + 0.2, -0.16); b.box(trim, w + 0.06, 0.08, 0.34, 0, y1 + 0.9, -0.16); b.col(w, y1 - y0 + 0.9, depth, 0, y0, -depth / 2, 0, false); return b;
 }
+// ------------------------------------------------------------------ rooms and fronts
+/** The wall of a front with its holes. huecos: [{ x, w, y0, y1 }] from left to right (y0 = 0 for a door). Solid, 0.34 thick, plastered inside with `dentro`. */
+export function frente(b, w, h, huecos, { mat = 'cal', dentro = 'albero', t = 0.34, zocalo = null, alto = 0.9, umbral = 'piedra' } = {}) {
+  const seg = (x0, x1, y0, y1) => { if (x1 - x0 < 0.02 || y1 - y0 < 0.02) return; b.solid(mat, x1 - x0, y1 - y0, t, (x0 + x1) / 2, y0, -t / 2); const k = b.dentro; b.dentro = 0.1; b.box(dentro, x1 - x0, y1 - y0, 0.02, (x0 + x1) / 2, y0, -t - 0.01); b.dentro = k; if (zocalo && y0 < 0.1) b.box(zocalo, x1 - x0, min(alto, y1), 0.03, (x0 + x1) / 2, 0, 0.015); };
+  let px = -w / 2; for (const q of [...huecos].sort((a, c) => a.x - c.x)) { seg(px, q.x - q.w / 2, 0, h); seg(q.x - q.w / 2, q.x + q.w / 2, q.y1, h); if (q.y0 > 0.02) seg(q.x - q.w / 2, q.x + q.w / 2, 0, q.y0); else b.box(umbral, q.w + 0.2, 0.03, t + 0.3, q.x, -0.014, -t / 2 + 0.05); px = q.x + q.w / 2; } seg(px, w / 2, 0, h); return b;
+}
+/** The room behind a front: floor, three walls and ceiling, with their colliders. zocalo: tiles or boards up to `alto`. */
+export function sala(b, w, d, h, { suelo = 'barro', pared = 'albero', zocalo = null, alto = 1.2, cenefa = 'madera', techo = 'madera', vigas = 0, t = 0.34 } = {}) {
+  b.dentro ||= 0.1; b.box(suelo, w - 0.1, 0.4, d - t + 0.05, 0, -0.39, -(d + t) / 2); b.col(w, 0.5, d, 0, -0.49, -d / 2); b.box(techo, w, 0.06, d - t, 0, h, -(d + t) / 2); b.col(w, 0.2, d, 0, h, -d / 2, 0, false);
+  const wall = (len, x, z, ry) => b.at(x, 0, z, ry, () => { b.box(pared, len, h, 0.2, 0, 0, -0.1); b.col(len, h + 0.5, 0.2, 0, 0, -0.1); if (zocalo) { b.box(zocalo, len, alto, 0.03, 0, 0.09, 0.015); if (cenefa) b.box(cenefa, len, 0.06, 0.055, 0, alto + 0.08, 0.025); b.box(cenefa ?? 'madera', len, 0.1, 0.045, 0, 0, 0.02); } });
+  wall(w, 0, -d + 0.2, 0); wall(d - t, -w / 2 + 0.2, -(d + t) / 2 + 0.1, PI / 2); wall(d - t, w / 2 - 0.2, -(d + t) / 2 + 0.1, -PI / 2); for (let i = 0; i < vigas; i++) b.box('madera', 0.13, 0.18, d - t - 0.2, -w / 2 + 0.5 + i * (w - 1) / max(1, vigas - 1), h - 0.18, -(d + t) / 2); return b;
+}
+/** Marble or metal on a carcass: a counter of length l along x, its front to +z. */
+export function mostrador(b, l, { h = 1.05, d = 0.62, cuerpo = 'madera', tapa = 'marmol', panel = null, rodapie = 'negro', vuelo = 0.07, paneles = 0 } = {}, x = 0, y = 0, z = 0, ry = 0) {
+  return b.at(x, y, z, ry, () => { b.box(cuerpo, l, h - 0.05, d, 0, 0, 0); b.box(rodapie, l - 0.02, 0.09, 0.02, 0, 0, d / 2 + 0.003); b.box(tapa, l + 0.06, 0.05, d + vuelo * 2, 0, h - 0.05, 0); b.col(l, h, d + vuelo, 0, 0, 0); if (panel && !paneles) b.box(panel, l - 0.12, h - 0.3, 0.02, 0, 0.14, d / 2 + 0.008); for (let i = 0; i < paneles; i++) { const e = l / paneles, X = -l / 2 + e * (i + 0.5); if (panel) b.box(panel, e - 0.16, h - 0.36, 0.016, X, 0.17, d / 2 + 0.008); for (const s of [-1, 1]) { b.box(cuerpo, 0.035, h - 0.32, 0.03, X + s * (e / 2 - 0.08), 0.15, d / 2 + 0.012); b.box(cuerpo, e - 0.13, 0.035, 0.03, X, s < 0 ? 0.13 : h - 0.2, d / 2 + 0.012); } } });
+}
+/** Shelves against a wall (its face at z = 0, looking +z). Gives back the heights of the boards. */
+export function estante(b, l, ys, { d = 0.3, mat = 'madera', fondo = null, lados = true, techo = null, div = 0 } = {}, x = 0, z = 0, ry = 0, y = 0) {
+  b.at(x, y, z, ry, () => { const y0 = min(...ys) - 0.02, y1 = techo ?? max(...ys) + 0.42; if (fondo) b.box(fondo, l, y1 - y0, 0.02, 0, y0, 0.01); for (const q of ys) b.box(mat, l, 0.028, d, 0, q - 0.028, d / 2); if (lados) for (const s of [-1, 1]) b.box(mat, 0.035, y1 - y0, d + 0.02, s * l / 2, y0, d / 2); for (let i = 1; i < div; i++) b.box(mat, 0.028, y1 - y0, d, -l / 2 + i * l / div, y0, d / 2); if (techo) { b.box(mat, l + 0.1, 0.07, d + 0.08, 0, techo, d / 2); b.box(mat, l + 0.18, 0.035, d + 0.14, 0, techo + 0.07, d / 2); } }); return ys;
+}
+/** One of the sculpted goods, its light copy (or a chosen one whole), stood at x, y, z. */
+/** What is sold in a paper cone stands in a ring of wire. */
+const CONOS = { boquerones: 1, altramuces: 1 };
+export const percha = (b, s = 1) => { const m = liso(0xb4b6b4, 0.3, 0.7), P = [], q = i => { const t = i / 20 * 2 * PI; return [cos(t) * 0.0285 * s, 0.074 * s, sin(t) * 0.0285 * s]; }; for (let i = 0; i <= 20; i++) P.push(q(i)); b.put(m, tube(P, 0.0016 * s, 40, 5), 0, 0, 0); for (let i = 0; i < 3; i++) { const t = i * 2.094 + 0.4, c = cos(t), k = sin(t); b.rod(m, [c * 0.029 * s, 0.074 * s, k * 0.029 * s], [c * 0.036 * s, 0.001, k * 0.036 * s], 0.0016 * s, 5); } };
+export function pieza(b, n, x, y, z, ry = 0, s = 1, rx = 0, rz = 0, entera = false) { if (CONOS[n] && !rx && !rz) b.at(x, y, z, ry, () => percha(b, s)); const g = entera ? enteros(n) : ligera(n); if (g) b.put(g.mat, g.geo, x, y, z, rx, ry, rz, s); return b; }
+/** A chair and what sits on it: returns the seat for whoever comes. */
+export const asiento = (cx, cz, yaw, dist = 0.5, y = 0, extra = {}) => { const a = yaw * PI / 180, f = [sin(a), cos(a)], x = cx + f[0] * 0.2, z = cz + f[1] * 0.2; return { x, y, z, yaw, mesa: [x + f[0] * dist * 0.62, y + 0.752, z + f[1] * dist * 0.62], sal: [cx - f[0] * 0.1 + f[1] * 0.75, cz - f[1] * 0.1 - f[0] * 0.75], ...extra }; };
+export const limpia = g => { g.userData = {}; return g; };
+/** Light behind glass: a strip lamp under a shelf that shows but costs no lamp. */
+export const tira = (b, w, x, y, z, ry = 0) => b.at(x, y, z, ry, () => b.box('vidrio', w, 0.012, 0.02, 0, 0, 0));
 export { quad, V, INK };

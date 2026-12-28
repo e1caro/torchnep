@@ -140,9 +140,12 @@ def roll(parts, bites, node_of, crumb):
             if B: again(o, kfn)
             p = Piece(o, None, int(tri * (1 if i == 0 else 0.8 if i == 1 else 0.55)), node_of(i)); p.mats = mats; P.append(p)
     return P
-def napkin(s=0.075, z=0.0065, seed=2):
-    V, F = grid(40, 40)
-    for v in V: x, y = v[0], v[1]; e = max(abs(x), abs(y)); v[:] = (x * s, y * s, z + 0.0016 * fb((x, y, 0), 1.4, 3, seed) + 0.011 * SM(0.72, 1.15, math.hypot(x, y) * 0.86) + 0.0012 * abs(sin(x * 9 + y * 2)) * SM(0.5, 1, e))
+def plate_top(r, k=1.0):
+    """Height of the upper face of the plate at a radius: what lies on it has to follow it."""
+    top = [(q[0] * k, q[1] * k) for q in PLATE]; i = max(range(len(top)), key=lambda j: top[j][0]); up = sorted(top[i:]); return float(np.interp(r, [q[0] for q in up], [q[1] for q in up]))
+def napkin(s=0.068, z=0.0, seed=2, k=1.0):
+    V, F = grid(44, 44); s = min(s, 0.07)
+    for v in V: x, y = v[0], v[1]; e = max(abs(x), abs(y)); r = math.hypot(x, y) * s; v[:] = (x * s, y * s, plate_top(r, k) + 0.0011 + 0.0012 * (1 + fb((x, y, 0), 1.4, 3, seed)) * SM(0.2, 0.7, e) + 0.0022 * abs(sin(x * 9 + y * 2)) * SM(0.55, 1, e) + 0.004 * SM(1.15, 1.42, math.hypot(x, y)))
     return at(mesh('papel', V, F), (0, 0, 0), (0, 0, 0.5))
 def pringa():
     cru, mig, pri, pat = corteza('#bf7630', '#7c4218', 0.45), miga(0.25), pringue(), patata(); L, W, H = 0.098, 0.058, 0.024; hb, hm = 0.013, 0.0115
@@ -201,10 +204,10 @@ def cube_bits(n, cx, cy, rr, z, s, mat, node, seed, h=0.0, tri=36):
 
 def adobo():
     """Dogfish out of its marinade, floured and fried: rough cubes on a sheet of brown paper."""
-    m, pa, li = rebozado('#d58f34', '#9c5418', '#5f2c0c'), papel(), crema('#e8cf4a', '#dcb92c', rough=0.3); P = [plate(1.0), Piece(napkin(0.082, 0.0066, 5), pa, 330)]; r = random.Random(4); spots = [(-0.036, 0.02, 0), (-0.008, 0.034, 0), (0.026, 0.028, 0), (0.042, -0.004, 0), (0.018, -0.03, 0), (-0.016, -0.034, 0), (-0.042, -0.012, 0), (0.002, 0.002, 0), (-0.018, 0.012, 1), (0.016, 0.012, 1), (0.018, -0.012, 1), (-0.014, -0.014, 1), (0.0, 0.0, 2)]
+    m, pa, li = rebozado('#e2a448', '#b06a20', '#70380f'), papel(), crema('#e8cf4a', '#dcb92c', rough=0.3); P = [plate(1.0), Piece(napkin(0.082, 0.0066, 5), pa, 330)]; r = random.Random(4); spots = [(-0.036, 0.02, 0), (-0.008, 0.034, 0), (0.026, 0.028, 0), (0.042, -0.004, 0), (0.018, -0.03, 0), (-0.016, -0.034, 0), (-0.042, -0.012, 0), (0.002, 0.002, 0), (-0.018, 0.012, 1), (0.016, 0.012, 1), (0.018, -0.012, 1), (-0.014, -0.014, 1), (0.0, 0.0, 2)]
     for i, (x, y, l) in enumerate(spots):
         V, F = cube(18); k = []; sx, sy, sz = (r.uniform(0.0105, 0.0145) for _ in range(3)); sz *= 0.85
-        for j, v in enumerate(V): u = Vector(v).normalized(); q = Vector(v).lerp(u * 1.18, 0.5); n = fb(q, 1.7, 5, i); w = fb(q, 5, 3, i + 9); q *= 1 + 0.11 * n + 0.05 * w; V[j] = (q.x * sx, q.y * sy, q.z * sz); k.append(0.5 + 0.9 * w)
+        for j, v in enumerate(V): u = Vector(v).normalized(); q = Vector(v).lerp(u * 1.18, 0.62); n = fb(q, 1.25, 5, i); w = fb(q, 5, 3, i + 9); q *= 1 + 0.26 * n + 0.07 * w; V[j] = (q.x * sx, q.y * sy, q.z * sz); k.append(0.5 + 0.9 * w)
         P.append(Piece(at(mesh('taco', V, F, np.clip(k, 0, 1)), (x, y, 0.02 + l * 0.0155), (r.uniform(-0.5, 0.5), r.uniform(-0.5, 0.5), r.uniform(0, 6))), m, 230, f'v0_{[4, 4, 3, 3, 9, 4, 2, 9, 2, 1, 3, 1, 1][i] if i not in (4, 7) else 4}'))
     V, F = [], []
     for i in range(33):
@@ -232,7 +235,10 @@ def salmorejo():
         for v in V: a = math.atan2(v[1], v[0]); t = max(abs(v[0]), abs(v[1])); w = 0.0009 * sin(t * 15 + a * 1.0) * (1 - t); v[:] = (cos(a) * t * r, sin(a) * t * r, z + w + 0.0012 * SM(0.9, 1, t))
         P.append(Piece(mesh('sopa', V, F), so, 210, node))
     P += cube_bits(17, 0.012, 0.01, 0.017, 0.0415, 0.0068, hu, 'v0_1', 3, 0.004) + cube_bits(8, 0.014, 0.012, 0.015, 0.0435, 0.006, ye, 'v0_1', 5, 0.003) + cube_bits(15, -0.018, -0.008, 0.015, 0.0412, 0.0062, ja, 'v0_1', 7, 0.0035) + cube_bits(7, 0.0, 0.0, 0.02, 0.0338, 0.0062, hu, 'v1_2', 8) + cube_bits(6, -0.006, -0.004, 0.02, 0.0338, 0.006, ja, 'v1_2', 9)
-    T, G = tube([(cos(a) * r, sin(a) * r, 0.0392) for a, r in [(3.6, 0.045), (4.3, 0.04), (5.0, 0.043), (5.7, 0.036), (6.4, 0.041)]], 0.0017, 8, 40, 0.5); P.append(Piece(mesh('aceite', T, G), ac, 90, 'v0_1')); return P, dict(thumb=(46, 10, 0.98))
+    r = random.Random(6)
+    for i in range(15):
+        a, d, w = 3.3 + i * 0.235 + r.uniform(-0.05, 0.05), 0.04 + 0.006 * sin(i * 1.7), r.uniform(0.0022, 0.0058); V, F, k = blob(w, i, 0.22, 1.1, 0.16, 3); P.append(Piece(at(mesh('aceite', V, F), (cos(a) * d, sin(a) * d, 0.0389), (0, 0, a + 1.57), (1.9, 1, 1)), ac, 40, 'v0_1'))
+    return P, dict(thumb=(46, 10, 0.98))
 def ensaladilla():
     """Potato, prawns and mayonnaise, with little bread sticks planted in it."""
     ma, za, gu, gam, pim, pic = crema('#f6ebcb', '#ecd9a6', [('#e07a2c', 95, 0.1), ('#6f9a3a', 120, 0.08)], 0.2, 70, 0.0016), crema('#e07a2c', '#c65f1a', rough=0.3), verde('#6f9a3a', '#4f7a26'), crema('#f0a088', '#dd6f55', rough=0.25), crema('#c22a18', '#8f160c', rough=0.16), corteza('#cf9040', '#8e5420', 0.3)
@@ -275,16 +281,19 @@ def serranito():
     return P, dict(thumb=(32, 18, 0.95), views=[(30, 18, 0.72, 0), (14, -10, 0.5, 0), (32, 40, 0.6, 1), (32, 40, 0.6, 2)])
 def boquerones():
     """Anchovies floured and fried whole, held by the tail, in a cone of brown paper."""
-    m, pa = rebozado('#e3b25a', '#b87a2a', '#74421a'), Mat('estraza'); n = pa.noise(260, 4); pa.done(pa.mix(m_step(pa), pa.mix(pa.noise(22, 4), '#c9a472', '#b58c58'), '#8a6234'), 0.85, pa.add(n, pa.mul(pa.noise(18, 2), 0.7)), 0.0006); P = []; V, F = [], []; N, K = 72, 26
+    m, pa = rebozado('#f0cc84', '#d69c4a', '#96602a'), Mat('estraza'); n = pa.noise(260, 4); pa.done(pa.mix(m_step(pa), pa.mix(pa.noise(22, 4), '#c9a472', '#b58c58'), '#8a6234'), 0.85, pa.add(n, pa.mul(pa.noise(18, 2), 0.7)), 0.0006); P = []; V, F = [], []; N, K = 72, 26
     for i in range(N + 1):
         a = i / N * TAU * 1.12
         for j in range(K + 1): t = j / K; r = 0.004 + 0.036 * t + 0.0008 * a; z = 0.118 * t + (0.013 * sin(a * 1.0 + 0.6) + 0.004 * fb((cos(a), sin(a), 0), 2, 2, 3)) * t ** 3; w = 1 + 0.03 * fb((cos(a) * 2, sin(a) * 2, t * 3), 1.2, 3, 1); V.append((cos(a) * r * w, sin(a) * r * w, z))
     F = [[i * (K + 1) + j, (i + 1) * (K + 1) + j, (i + 1) * (K + 1) + j + 1, i * (K + 1) + j + 1] for i in range(N) for j in range(K)]; o = mesh('cucurucho', V, F); apply(o, 'SOLIDIFY', thickness=0.0007); tilt = (0, 0, 0); P.append(Piece(o, pa, 620)); r = random.Random(6)
-    for i in range(16):
-        a = i * 2.4; d = 0.027 * math.sqrt((i + 0.4) / 16); L = r.uniform(0.075, 0.09); c = r.uniform(-0.3, 0.3); B = [(-0.5, 0.0), (-0.3, 0.004 * c * 4), (0, 0.008 * c * 2), (0.3, 0.003), (0.5, -0.004 * c)]; prof = lambda u: 0.0062 * (0.25 + 0.75 * SM(0, 0.18, u)) * (1 - 0.8 * SM(0.45, 0.86, u)) + 0.0058 * SM(0.86, 1.0, u)
-        T, G = tube([(x * L, y, 0) for x, y in B], prof, 14, 30, 0.55); k = [0.35 + 0.5 * abs(fb(v, 130, 3, i)) + 0.35 * SM(0.36 * L, 0.5 * L, v[0]) for v in T]
-        for v in T: q = fb(v, 170, 4, i) * 0.0009; v += np.array([0, q, q])
-        lean = 0.3 + 0.5 * d / 0.027; o = mesh('boqueron', T, G, np.clip(k, 0, 1)); at(o, (0, 0, 0), (r.uniform(0, 6), 0, 0)); at(o, (0, 0, 0), (0, -PI / 2 + lean * 0.75, 0)); at(o, (cos(a) * d * 1.05, sin(a) * d * 1.05, 0.116 + r.uniform(-0.008, 0.01)), (0, 0, a)); P.append(Piece(o, m, 150, f'v0_{[4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1][i]}'))
+    for i in range(15):
+        a = i * 2.4; d = 0.026 * math.sqrt((i + 0.4) / 15); L = r.uniform(0.074, 0.088); c = r.uniform(-1, 1); n, K = 34, 16; T, G, k = [], [], []
+        for q in range(n + 1):
+            u = q / n; x = (u - 0.5) * L; bend = c * 0.006 * sin(u * PI); body = SM(0, 0.16, u) ** 0.6 * (1 - 0.74 * SM(0.42, 0.84, u)); fan = SM(0.85, 0.98, u); ry = 0.0078 * body * (1 - fan) + fan * 0.0072; rz = 0.005 * body * (1 - fan) + fan * 0.00095
+            for w in range(K): t = w / K * TAU; y = cos(t) * ry; T.append([x - fan * 0.0042 * (1 - min(1, abs(cos(t)) * 1.25)) * SM(0.9, 1, u), y + bend, sin(t) * rz]); k.append(0.3 + 0.45 * SM(0.9, 1.0, u) + 0.3 * SM(0.12, 0.0, u) + 0.35 * max(0, fb((x, y, sin(t) * rz), 150, 3, i)))
+        G = [(q * K + w, q * K + (w + 1) % K, (q + 1) * K + (w + 1) % K, (q + 1) * K + w) for q in range(n) for w in range(K)] + [tuple(range(K))[::-1], tuple(n * K + w for w in range(K))]; T = np.array(T)
+        for q, v in enumerate(T): e = fb(v, 190, 4, i) * 0.0011 * (1 - 0.6 * (q // K > n * 0.88)); v += np.array([0, e, e])
+        lean = 0.12 + 0.62 * d / 0.026; o = mesh('boqueron', T, G, np.clip(k, 0, 1)); at(o, (0, 0, 0), (r.uniform(0, 6), 0, 0)); at(o, (0, 0, 0), (0, -PI / 2 + lean * 0.75, 0)); at(o, (cos(a) * d * 1.05, sin(a) * d * 1.05, 0.114 + r.uniform(-0.01, 0.01)), (0, 0, a)); P.append(Piece(o, m, 190, f'v0_{[4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1][i]}'))
     return P, dict(thumb=(28, 20, 0.98))
 def m_step(m): return m.mul(m.step(m.noise(26, 4), 0.55, 0.68), 0.75)
 def jamon_colgado():
