@@ -16,7 +16,7 @@ export const STRANDS = `vec4 tx = texture2D( map, vMapUv );
 export const HAIR = `hairK = 1.0; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; }
 #ifdef HACES
  smoothN = normalize( vNormal ); normal = smoothN; hairT = normalize( hairT + cross( smoothN, hairT ) * haz.x * 0.16 ); strand = clamp( 0.16 + 0.78 * strand0 + 0.08 * haz.y, 0.0, 1.0 ); roughnessFactor = 0.74;
- { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ); hairK = 0.85 - 0.25 * pale; diffuseColor.rgb *= ( mix( 0.56, 0.70, pale ) + mix( 0.86, 0.58, pale ) * strand0 ) * ( 1.0 + 0.11 * haz.y ) * mix( vec3( 1.0 ), vec3( 1.10, 0.98, 0.86 ), 0.5 + 0.5 * haz.y ); }
+ { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ); hairK = 0.85 - 0.25 * pale; hairL = mix( vec3( 0.36, 0.44, 0.54 ), vec3( 0.8 ), pale ); diffuseColor.rgb *= ( mix( 0.56, 0.70, pale ) + mix( 0.86, 0.58, pale ) * strand0 ) * ( 1.0 + 0.11 * haz.y ) * mix( vec3( 1.0 ), vec3( 1.10, 0.98, 0.86 ), 0.5 + 0.5 * haz.y ); }
 #else
  strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.3 * pale; roughnessFactor = 0.72 + 0.2 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0;
  vec2 fq = vMapUv * vec2( 520.0, 5.0 ); float fw = 1.0 - smoothstep( 0.35, 1.1, fwidth( fq.x ) ), fn = vn( vec3( fq, 2.0 ) ) - 0.5; diffuseColor.rgb *= 1.0 + ( 0.75 + 0.35 * pale ) * fw * fn; strand = clamp( strand + 0.5 * fw * fn, 0.0, 1.0 ); normal = bumpN( normal, clamp( vec2( dFdx( fn ), dFdy( fn ) ) * 0.00012 * fw, -0.0002, 0.0002 ), faceDirection ); }
