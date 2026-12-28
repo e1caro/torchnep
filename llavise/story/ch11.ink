@@ -531,7 +531,7 @@ Y al otro lao del río, una detrás de otra, los faroles fríos se vuelven pa ac
 
 === elcano ===
 Dieciocho hombres descalzos, en fila, cada uno con una vela. Son las únicas luces calientes de to el muelle. # face:elcano:espe
-Elcano: Vela para usted. Descalza ponga. Luego, hablar.
+Elcano: Vela para usted. Descalza ponga. Luego, hablar. # cam:auto
 Espe: ¿Yo? Si yo vengo a abrir la cadena.
 Elcano: Vuelto usted ha. Eso, o volver quiere. En la cara se ve.
 Espe: ...A mí me han dao por muerta. ¿A ustedes también?
@@ -540,28 +540,28 @@ Espe: ¿Y cómo se hace? Volver.
 Elcano: En orden. Primero, gracias dar. Descalzo, con vela, a Santa María de la Victoria. Aquí al lado, en Triana. Después, cobrar. # codex:elcano
 Espe: ¿Y si lo primero que quiero es cobrar?
 Elcano: Sueldo todavía me deben. Cinco siglos hace. Vela coja, coja.
-Le pone una vela en la mano. La mira, le mira los calcetines, uno de cada color, y no dice na.
-Elcano: Y otra cosa. Cuando de lejos vuelva, a la gente la mano no dé. Los hombros, dé. Se creen mejor.
+Le pone una vela en la mano. La mira, le mira los calcetines, uno de cada color, y no dice na. # flag:c11_vela:1 # shot:pies:pies:40
+Elcano: Y otra cosa. Cuando de lejos vuelva, a la gente la mano no dé. Los hombros, dé. Se creen mejor. # cam:auto
 -> END
 
 === bonifaz ===
 Bonifaz: ¡Atrás, atrás todo el mundo! Esa cadena la rompí yo. Año cuarenta y ocho. Con dos naos y viento de popa.
-Espe: ¿Y qué hace puesta?
+Espe: ¿Y qué hace puesta? # cam:auto
 Bonifaz: ...La volvieron a poner.
-Lleva un escudo en el pecho con un barco, una torre y una cadena rota. Lo saca lustroso de tanto pasarle la manga.
-Bonifaz: ¡Ramón Bonifaz, de Burgos! Almirante. Allí no hay mar, ya lo sé, me lo dicen todos.
+Lleva un escudo en el pecho con un barco, una torre y una cadena rota. Lo saca lustroso de tanto pasarle la manga. # shot:esc:esc:30
+Bonifaz: ¡Ramón Bonifaz, de Burgos! Almirante. Allí no hay mar, ya lo sé, me lo dicen todos. # cam:auto
 Espe: Yo no la quiero rompía. La quiero abierta. Pa que no se vuelva a poner sola.
 Bonifaz: Abierta. ¿Y no hace ruido?
 Espe: Un clic.
-Bonifaz: Qué lástima. Pues mire: canta por el centro, pero cede por la punta. Donde se enrolla. Eso lo aprendí tarde, y con el barco encima. # codex:bonifaz
+Bonifaz: Qué lástima. Pues mire: canta por el centro, pero cede por la punta. Donde se enrolla. Eso lo aprendí tarde, y con el barco encima. # codex:bonifaz # shot:pta:pta:44
 -> END
 
 === mutamid ===
 Por el agua que ya corre viene una barca, río arriba. Dentro, un rey sin corona, con el turbante deshecho y una hebra de grillete en el tobillo. # face:mutamid:espe
-Mutamid: Señora de amarillo. ¿Esto que se mueve es mi río?
+Mutamid: Señora de amarillo. ¿Esto que se mueve es mi río? # cam:auto
 Espe: Desde hace un ratito.
-Mutamid: Salí de aquí preso, en un barco, y la gente lloraba en las dos orillas. Escribí que aquello no se me olvidaría. Fue lo único que me dejaron llevarme.
-Espe: ¿Y ha vuelto usté remando?
+Mutamid: Salí de aquí preso, en un barco, y la gente lloraba en las dos orillas. Escribí que aquello no se me olvidaría. Fue lo único que me dejaron llevarme. # shot:gril:gril:36
+Espe: ¿Y ha vuelto usté remando? # cam:auto
 Mutamid: Un rey no rema. Un rey se deja llevar, y procura que sea hacia casa. # codex:mutamid
 { barro: Espe: Me dieron un recao pa usté. Una señora en los Baños, con los brazos llenos de barro hasta el codo. | Mutamid: ¿No habrá visto usted a una mujer con los pies llenos de barro? Una vez se le antojó pisarlo, como las de la orilla. }
 { barro: Mutamid: ¿Está enfadada? | Espe: Lo siento. No la he visto. }
