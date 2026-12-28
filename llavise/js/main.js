@@ -54,7 +54,7 @@ async function start(saved) {
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;
   addEventListener('resize', () => gfx.resize());
-  ev.on('quality', () => { setQuality(opts.quality); gfx.resize(); });
+  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); });
   ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
   ev.on('finished', async () => { playing = false; if (eng.bot) return; if (window.__muestra) await ui._confirm('Hasta aquí llega la prueba', 'Lo que viene después está en el juego entero, en el ordenador.', 'Elegir otro capítulo', null); title(); });
@@ -86,10 +86,10 @@ async function start(saved) {
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
     gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
-    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto') {
+    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
       if (fps < (gfx.up ? 36 : 27) && gfx.scale > (gfx.up ? 0.6 : 0.7)) { gfx.scale = Math.max(gfx.up ? 0.6 : 0.7, gfx.scale - (fps < 24 ? 0.2 : 0.1)); gfx.resize(); }
-      else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); gfx.resize(); }
+      else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); if (isTouch) { gfx.lighter(); store.set('lento', 1); } gfx.resize(); }   // a phone remembers it: the next time it starts light
       else if (fps > 55 && gfx.scale < 1) { gfx.scale = Math.min(1, gfx.scale + 0.05); gfx.resize(); } } eng.fps = fps; }
   }
   requestAnimationFrame(frame);
