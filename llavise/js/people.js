@@ -1066,7 +1066,8 @@ export function makePerson(kind, opts = {}) {
     for (const x of spins) { x.a = (x.a ?? 0) + (x.rate > 0 ? S.v * hs / (0.35 * ws) : 4) * dt; x.b.quaternion.setFromAxisAngle(X, x.a % TAU); } swayStep(dt, s.wind?.isVector3 ? s.wind : null);
     if (gear.lamp) { const L = gear.lamp; L.t += dt; let k = L.level === 1 ? 1.7 : 1, red = 0; if (L.level > 1) { const p = (L.t * 2) % 1, q = (p % 0.5) * 2; red = p < 0.5 ? 1 : 0; k = 1.3 * (0.35 + 0.65 * smooth(0.02, 0.1, q) * (1 - smooth(0.72, 0.96, q))); } if (red) { L.g.color.setRGB(0.95 * k, 0.004, 0.006); L.hm.color.setRGB(0.8 * k, 0.004, 0.006); } else { L.g.color.setRGB(3.6 * k, 4.6 * k, 6 * k); L.hm.color.setRGB(0.26 * k, 0.34 * k, 0.5 * k); } L.sp.scale.setScalar(L.level > 1 ? 1.5 : L.level ? 1.2 : 0.95); } };
   let glowMat = null;
-  const C = { root: outer, height: def.h, head, handR, flame: null, kind, realistic: true, update, tela,
+  const C = { root: outer, height: def.h, head, handR, flame: null, kind, realistic: true, update, tela, cut() { if (mar) mar.fresh = true; },   // cut: put somewhere else, however near: she stands there at once and does not finish the step she was in
+   
     /** One of the acts of assets/people/moves.json, once: 'startle', 'shrug', 'bow', 'nod', 'lunge'... False if there is no such act. */
     act: act1,
     setGlow(k) { if (!glowMat) { if (!k) return; const h = meshes.find(m => m.name === 'head'); if (!h) return; if (h.material.userData.uni) { h.material.userData.uni.uGlow.value = max(0, k); return; } glowMat = h.material.clone(); glowMat.name = 'head'; glowMat.userData.glow = { value: 0 }; surface(glowMat, 'head'); h.material = glowMat; } glowMat.userData.glow.value = max(0, k); },
