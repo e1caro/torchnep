@@ -137,7 +137,7 @@ export default {
       async run(g) {
         g.music('giralda'); g.objective('Sigue bajando', 'l14'); aside(g, 'cuenta_mitad'); await g.reach('l14', { r: 1.6 });
         g.objective('Mira en el cuarto', 'store'); await g.reach('store', { r: 1.8 });
-        const h = g.actor('hamete'); h.face(g.player.pos); h.setPose('hold'); await g.cine(() => g.say('hamete')); h.setPose(null); g.world.handles.met = true; const it = g.world.it('hamete'); if (it) it.enabled = true; g.codex('almuedano'); g.codex('campanas');
+        const h = g.actor('hamete'); h.face(g.player.pos); await g.cine(() => g.say('hamete')); g.world.handles.met = true; const it = g.world.it('hamete'); if (it) it.enabled = true; g.codex('almuedano'); g.codex('campanas');
       } },
 
     // 6. The fallen ramp, and the bell stage down the core

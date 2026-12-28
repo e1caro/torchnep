@@ -98,7 +98,7 @@ Benítez: ¡Ruido en el hueco! ¡Artículo cuarto: to ruido se persigue hacia ab
 -> END
 
 === hamete ===
-Un cuarto lleno de campanas envueltas en paño negro, ca una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta te apunta con un megáfono. # face:hamete:espe
+Un cuarto lleno de campanas envueltas en paño negro, ca una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta, y un megáfono en la mano. # face:hamete:espe
 Hamete: (mu bajito, por el megáfono apagao) Buenas noches.
 Espe: ¿Por qué habla usté así?
 Hamete: Porque está prohibío lo otro. Hamete, almuédano, año mil ciento noventa y ocho. Yo estrené esta torre. Subía en burro. Ojú, el burro, qué esaborío.

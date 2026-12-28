@@ -297,8 +297,8 @@ Apoya la frente en la madera, como el que escucha detrás de una puerta. Y ya no
 
 === sigue ===
 Y el órgano sigue tocando. # shot:camTubos:camTubosL:50
-Madeja: No hay nadie en las teclas. # shot:camCae:@madeja:34
-Espe: Sí que hay.
+Madeja: No hay nadie en las teclas. # shot:camTres:@madeja:34
+Espe: Sí que hay. # shot:camEspe2:@espe:32
 -> END
 
 === adios_madeja ===

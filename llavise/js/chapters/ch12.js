@@ -221,7 +221,7 @@ async function maeseFalls(g) {
 }
 async function openEnd(g) {
   const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); await g.say('sigue'); });
-  await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -44]), PI / 2); mad.teleport(g.pt([0.6, UP, -44]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; await g.say('adios_madeja');
+  await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -41.4]), PI / 2); mad.teleport(g.pt([0.6, UP, -41.4]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; await g.say('adios_madeja');
   g.objective('Pasa', 'calle'); mad.stop(); mad.face(g.pt('umbral')); await g.reach('calle', { r: 2.6 }); g.objective(null);
   await g.cine(async () => { mad.teleport(g.pt([0, UP, -49.4]), PI); g.player.teleport(g.pt([0, UP, -57.6]), 0); g.shot([1.5, UP + 1.6, -61.6], [0, UP + 1.8, -48], { fov: 44 }); await g.wait(1.4); g.door('real').close(false); g.sfx('stone_move', 'umbral'); await g.wait(4.2); mad.hide(true); g.shake(0.4); g.loop('organ_wind', false); await g.say('detras', { free: true, cam: 'keep' }); await g.wait(1.6); });
 }
@@ -236,7 +236,7 @@ async function shutEnd(g) {
     await g.say('avise'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(6.4, UP + 1.55, -47.1); g.world.points.camCartel = new THREE.Vector3(6.7, UP + 1.6, -45.2); g.world.points.cartelL = at.clone();
     if (w) { w.position.copy(at); g.world.root.add(w); } g.actor('paqui')?.teleport(g.pt([5.2, UP, -46.2]), PI * 0.8); g.shot('camCartel', 'cartelL', { fov: 32 }); await g.wait(1.4); if (w) { bg(tween(g, 0.9, k => { w.position.y = at.y - 1.6 * k; w.rotation.z = k * 1.2; }).then(() => { w.visible = false; })); g.sfx('edict'); } card = tarjeta(g); card.position.copy(at).add(new THREE.Vector3(0, 0, 0.03)); g.world.root.add(card); await g.say('cartel');
   });
-  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); await g.say('sigue'); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
+  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); await g.say('sigue'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
 }
 /** A locksmith's card, on the nail where the edict was. */
 function tarjeta(g) {
