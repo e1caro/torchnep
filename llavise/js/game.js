@@ -59,7 +59,8 @@ export class Game {
       await eng.gfx.fadeOut(eng.fast ? 0.05 : 0.5); ui.hud(false); ui.objective(null); ui.prompt(null); this.clearMarkers(); eng.cam.release(); this.inShot = false; this.inCine = 0; eng.gfx.setBars(false);
       const ch = (await meta.load()).default; if (tok !== this.token) return; this.chapter = ch; ch.id = meta.id; ch.title = ch.title ?? meta.title;
       const dist = (await DISTRICTS[ch.district]()).default; if (tok !== this.token) return;
-      ui.loading?.(true, ch.title, ch.id);
+      ui.loading?.(true, ch.title, ch.id, ch.sub);
+      if (!eng.fast) { await ui.plateReady; if (tok !== this.token) return; }
       await this.build(dist, ch); if (tok !== this.token) return;
       try { await eng.story.load(ch.ink ?? ch.id); } catch (e) { console.warn('story', e.message); }
       const g = this.api(tok); this.g = g;
@@ -69,10 +70,11 @@ export class Game {
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
       await eng.people?.peopleReady?.(6000);   // the cast's images are decoded when someone first wears them: wait for those of this scene, so nobody appears late
       if (tok !== this.token) return;
+      if (ix === 0 && !eng.fast) { await ui.plateHold?.(); if (tok !== this.token) return; }
       this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
       eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
-      if (ix === 0 && !eng.fast) ui.title(ch.title, ch.sub ?? '', null, ch.id);
+      if (ix === 0 && !eng.fast && !ui.plateOn) ui.title(ch.title, ch.sub ?? '', null, ch.id);
       for (; ix < ch.beats.length; ix++) {
         const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
         if (ix !== first) await b.setup?.(g);

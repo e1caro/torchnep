@@ -96,7 +96,7 @@ export class UI {
     for (const n of [this.modals, this.dlg]) n.addEventListener('contextmenu', e => e.preventDefault());
     this.barkEl = el('div'); this.barkEl.id = 'barks'; this.barks = [];
     this.loadEl = el('div'); this.loadEl.id = 'loading'; this.loadEl.setAttribute('role', 'status');
-    put(this.loadEl, put(el('div', 'ld'), this.loadTile = el('div', 'ld-tile'), this.loadT = el('div', 'ld-t'), put(el('div', 'ld-d'), ...Array.from({ length: 7 }, () => el('i'))), el('div', 'ld-k', 'Un momentito…')));
+    put(this.loadEl, this.loadPic = el('div', 'ld-foto'), put(this.loadInfo = el('div', 'ld-info'), this.loadAct = el('div', 'ld-act'), this.loadSub = el('div', 'ld-sub')), put(el('div', 'ld'), this.loadTile = el('div', 'ld-tile'), this.loadT = el('div', 'ld-t'), put(el('div', 'ld-d'), ...Array.from({ length: 7 }, () => el('i'))), el('div', 'ld-k', 'Un momentito…')));
     put(this.root, hud, this.barkEl, this.left, this.tcard, this.dlg, this.modals, this.loadEl);
     this.bootEl = byId('boot'); this.bootFill = byId('boot-fill'); this.bootLabel = byId('boot-label');
   }
@@ -107,7 +107,20 @@ export class UI {
 
   // ------------------------------------------------------------------ loading
   /** The screen between chapters. id: the chapter being opened, for its tile. */
-  loading(on, title, id = null) { if (on) { this.loadTile.innerHTML = tile(id); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
+  loading(on, title, id = null, sub = '') { if (on) { this._plate(id, title, sub); this.loadTile.innerHTML = tile(id); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
+  /** The chapter's photograph (assets/placas, made by tools/pared) behind the loading screen; without it the drawn tiles stay. */
+  _plate(id, title, sub) {
+    const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
+    this.loadAct.textContent = ch.act ? `${ch.act.name}: ${ch.act.title}` : ''; this.loadSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => el(i ? 'i' : 'b', '', t)));
+    const pic = document.createElement('picture'), v = document.createElement('source'), img = new Image(); v.media = '(orientation: portrait)'; v.srcset = `assets/placas/${id}_v.webp`; img.alt = title ?? '';
+    this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = done; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
+    img.src = `assets/placas/${id}.webp`; pic.append(v, img); this.loadPic.append(pic);
+  }
+  /** Leaves the chapter's photograph up long enough to be read; any key or tap goes on. */
+  plateHold(sec = 3.4) {
+    const left = this.plateOn ? sec * 1000 - (performance.now() - this._plateT) : 0; if (left <= 0) return Promise.resolve();
+    return new Promise(r => { const go = () => { clearTimeout(t); removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); r(); }, t = setTimeout(go, left); addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); });
+  }
   boot(p, label) { this.bootEl?.style.setProperty('--p', clamp(p).toFixed(3)); if (label != null && this.bootLabel) this.bootLabel.textContent = label; }
   bootDone() { this.boot(1); this.bootEl?.classList.add('gone'); }
 

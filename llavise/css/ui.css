@@ -58,6 +58,11 @@ svg { display: block; }
 .t-run::before { content: ''; position: absolute; left: var(--sx); top: -1px; bottom: 0; width: var(--sw); background: var(--brass); border-radius: 0 0 6px 6px; }
 #boot { position: fixed; inset: 0; z-index: 100; background: var(--night); transition: opacity 1.1s ease, visibility 0s linear 1.1s; }
 #boot::before { content: ''; position: absolute; inset: 0; background: var(--lace) 0 0 / 96px 96px; opacity: .3; -webkit-mask-image: linear-gradient(100deg, transparent 22%, #000 90%); mask-image: linear-gradient(100deg, transparent 22%, #000 90%); }
+#boot .b-foto { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; } #boot .b-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#boot.foto .b-foto { opacity: 1; } #boot .b-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .86), rgba(7, 10, 34, 0) 36%); }
+#boot.foto .t-col { width: auto; margin: 0; padding: 0; } #boot.foto .logo { display: none; } #boot.foto .t-run { position: absolute; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: calc(clamp(20px, 5vw, 84px) + var(--sar, 0px)); bottom: calc(4vh + var(--sab)); height: auto; gap: 6px; padding: 0 0 16px; text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
+#boot.foto .t-run::before { left: 0; right: 0; top: auto; width: auto; height: 4px; border-radius: 2px; background: rgba(239, 231, 214, .22); } #boot.foto #boot-fill { left: 0; top: auto; width: 100%; height: 4px; border-radius: 2px; transform: scaleX(var(--p, 0)); transform-origin: left; }
+#boot.foto :is(.boot-sub, .boot-label, .boot-foot) { padding-left: 0; }
 #boot.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 #boot .t-col { position: relative; height: 100%; }
 #boot .az-t { opacity: clamp(0, calc(var(--p, 0) * (var(--n) + 2) - var(--i)), 1); transition: opacity .5s; }   /* the tiles take their glaze one by one */
@@ -173,6 +178,13 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 #barks { position: absolute; inset: 0; overflow: hidden; }
 #loading { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s linear .35s; background: var(--lace) 50% 50% / 96px 96px, var(--night); background-blend-mode: screen; }
 #loading.on { opacity: 1; visibility: visible; transition: opacity .35s; }
+/* with the chapter's photograph: it fills the screen, and act, place and hour stand at its foot */
+.ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; animation: foto 14s ease-out both; }
+.ld-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .82), rgba(7, 10, 34, 0) 34%); }
+.ld-info { z-index: 2; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: 20px; bottom: calc(5vh + var(--sab)); text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
+.ld-act { font-size: clamp(17px, 1.7vw, 22px); font-style: italic; color: #e6dcc6; } .ld-sub { display: flex; flex-wrap: wrap; gap: 0 .7em; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.3; color: #fff8ea; } .ld-sub b { font-weight: 600; } .ld-sub i { color: #f3dcae; }
+#loading.foto { transition: opacity .9s, visibility 0s linear .9s; } #loading.on, #loading.foto.on { transition: opacity .22s, visibility 0s; } #loading.on :is(.ld-foto, .ld-info) { transition-duration: .28s; } #loading.foto :is(.ld-foto, .ld-info) { opacity: 1; } #loading.foto .ld { opacity: 0; }
+@keyframes foto { from { transform: scale(1.04); } }
 #loading::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 48%, #0b1030 30%, rgba(11, 16, 48, .72)); }
 .ld { position: relative; display: grid; justify-items: center; text-align: center; padding: 0 20px; }
 .ld-tile { width: clamp(120px, min(36vw, 34vh), 220px); box-shadow: 0 0 0 3px var(--grout); } .ld-tile:empty { display: none; }
@@ -409,6 +421,6 @@ input[type=range]::-moz-range-thumb { width: 32px; height: 32px; background: var
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .roll { animation: none !important; position: static; padding-top: 30px; }
-  .ld-d i { animation: none !important; }
+  .ld-d i { animation: none !important; } .ld-foto img { animation: none !important; }
   .credits-scr { overflow: auto; }
 }
