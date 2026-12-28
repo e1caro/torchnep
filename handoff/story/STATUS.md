@@ -1,5 +1,10 @@
 # Llavisé — story stream: STATUS for the successor
 
+**28 December 2026: the player said yes** to the whole proposal («sí, aunque luego añadiremos más cosas»), so every
+recommendation of 10.1 stands, and `llavise/STORY.md` is now the new bible. Phase 2 is under way, in this order:
+the thirteen existing scripts, the Alameda (`ch03b`), then the other new chapters and the encounters.
+
+
 Written by the script helper on 2026-12-28, just before the project moved from the cloud container to the
 player's own PCs. Everything a new writer needs is in this file; nothing else of mine exists outside the
 repository. Read it together with `llavise/STORY.md` (the OLD bible, see section 1).
