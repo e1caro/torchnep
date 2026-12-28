@@ -137,7 +137,7 @@ void cloth( inout vec3 N, inout vec3 c, float k, float fold, float fd, vec4 ch, 
 export function surface(m, kind, extra) { // kind: head | hair | pelo | body | props
   const tela = m.userData.tela ??= new THREE.Vector4(...TELAS.pano), full = rico();
   const strands = kind === 'hair' || kind === 'pelo', code = {
-    pelo: PELOS.HAIR,
+    pelo: PELOS.HAIR, gorro: PELOS.CLOTH,
     head: `skinK = 1.0; vec2 fu = vMapUv; eyeK = step( 0.205, fu.x ) * step( fu.x, 0.345 ) * step( 0.845, fu.y ); float mouthK = ( 1.0 - eyeK ) * step( fu.x, 0.23 ) * step( 0.605 + 0.75 * max( 0.0, fu.x - 0.13 ), fu.y );
       #ifdef USE_ROUGHNESSMAP
       hairK = texelRoughness.r * ( 1.0 - eyeK ) * ( 1.0 - mouthK );
