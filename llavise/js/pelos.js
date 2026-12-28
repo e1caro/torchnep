@@ -5,10 +5,23 @@ const STEP = 0.5 / 32767, HEAD = { f: [0, 1.615, 0.012], m: [0, 1.685, 0.035] };
 
 // ------------------------------------------------------------------ how hair answers light (people.js surface(), kind 'pelo')
 /** Instead of the picture's colour: the strands are grey, and the colour is each lock's own. */
-export const STRANDS = `vec4 tx = texture2D( map, vMapUv ); strand0 = tx.r; diffuseColor.a *= clamp( tx.a * 1.45 - 0.04, 0.0, 1.0 );
+export const STRANDS = `vec4 tx = texture2D( map, vMapUv );
+ #ifdef HACES
+ strand0 = clamp( ( tx.g - 0.19 ) / 0.62, 0.0, 1.0 ); haz = vec2( tx.r - tx.g, tx.b - tx.g ) / 0.19;
+ #else
+ strand0 = tx.r;
+ #endif
+ diffuseColor.a *= clamp( tx.a * 1.45 - 0.04, 0.0, 1.0 );
  { float rz = vColor.a, h = 0.75 * vn( vec3( vMapUv.x * 520.0, 3.0, 1.0 ) ); diffuseColor.a *= smoothstep( h, h + 0.25, rz ) / max( rz, 0.02 ); }`;
-export const HAIR = `hairK = 1.0; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.3 * pale; roughnessFactor = 0.72 + 0.2 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0;
- vec2 fq = vMapUv * vec2( 520.0, 5.0 ); float fw = 1.0 - smoothstep( 0.35, 1.1, fwidth( fq.x ) ), fn = vn( vec3( fq, 2.0 ) ) - 0.5; diffuseColor.rgb *= 1.0 + ( 0.75 + 0.35 * pale ) * fw * fn; strand = clamp( strand + 0.5 * fw * fn, 0.0, 1.0 ); normal = bumpN( normal, clamp( vec2( dFdx( fn ), dFdy( fn ) ) * 0.00012 * fw, -0.0002, 0.0002 ), faceDirection ); }`;
+export const HAIR = `hairK = 1.0; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; }
+#ifdef HACES
+ smoothN = normalize( vNormal ); normal = smoothN; hairT = normalize( hairT + cross( smoothN, hairT ) * haz.x * 0.16 ); strand = clamp( 0.16 + 0.78 * strand0 + 0.08 * haz.y, 0.0, 1.0 ); roughnessFactor = 0.74;
+ { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ); hairK = 0.85 - 0.25 * pale; diffuseColor.rgb *= ( mix( 0.56, 0.70, pale ) + mix( 0.86, 0.58, pale ) * strand0 ) * ( 1.0 + 0.11 * haz.y ) * mix( vec3( 1.0 ), vec3( 1.10, 0.98, 0.86 ), 0.5 + 0.5 * haz.y ); }
+#else
+ strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.3 * pale; roughnessFactor = 0.72 + 0.2 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0;
+ vec2 fq = vMapUv * vec2( 520.0, 5.0 ); float fw = 1.0 - smoothstep( 0.35, 1.1, fwidth( fq.x ) ), fn = vn( vec3( fq, 2.0 ) ) - 0.5; diffuseColor.rgb *= 1.0 + ( 0.75 + 0.35 * pale ) * fw * fn; strand = clamp( strand + 0.5 * fw * fn, 0.0, 1.0 ); normal = bumpN( normal, clamp( vec2( dFdx( fn ), dFdy( fn ) ) * 0.00012 * fw, -0.0002, 0.0002 ), faceDirection ); }
+#endif
+`;
 /** What hats are made of. The third picture: how much light gets there, roughness, and which stuff: 0 leather, .25 ribbon, .5 plush, .75 felt, 1 woven cloth. */
 export const CLOTH = `{ float kd = texelRoughness.b, wo = smoothstep( 0.86, 0.95, kd ), fe = smoothstep( 0.62, 0.70, kd ) * ( 1.0 - wo ), ri = smoothstep( 0.10, 0.18, kd ) * smoothstep( 0.40, 0.32, kd ), pl = smoothstep( 0.40, 0.47, kd ) * smoothstep( 0.68, 0.58, kd ), le = smoothstep( 0.18, 0.10, kd ), ro = roughnessFactor; vec3 q = vBp;
  fuzzK = 0.85 * wo + fe + 0.6 * pl;
@@ -33,16 +46,16 @@ let VELLO; function vello() { // shaven hairs, a tile of some 25 mm: r where one
 const flat = a => { const s = a.itemSize, w = a.data?.stride ?? s, d = a.offset ?? 0, A = a.data?.array ?? a.array; if (w === s && !d && A.length === a.count * s) return A; const o = new A.constructor(a.count * s); for (let i = 0; i < a.count; i++) for (let c = 0; c < s; c++) o[i * s + c] = A[i * w + d + c]; return o; };
 /** people: { surface, stock, imageOf } of people.js. fine: the dense set. */
 export async function load(gl, url, people, fine) {
-  const g = await gl.loadAsync(url), P = new Map(), J = g.parser.json, mats = new Map(), L = []; let hair = null;
+  const g = await gl.loadAsync(url), P = new Map(), J = g.parser.json, mats = new Map(), L = [], locks = {};
   g.scene.traverse(x => { if (!x.isMesh) return; const e = x.userData, m = x.material, b = x.geometry, A = b.attributes, name = x.userData.name ?? x.name, q = flat(A.position), n = A.position.count, pos = new Float32Array(n * 3), fem = /^(espe|madeja|remedios|paqui|encarna|seno|vieja|tejedora)/.test(name), c = HEAD[fem ? 'f' : 'm']; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = q[i * 3 + k] * STEP * (e.k ?? 1) + c[k];
     const o = new THREE.BufferGeometry().setIndex(b.index).setAttribute('position', new THREE.BufferAttribute(pos, 3)); for (const [k, v] of Object.entries(A)) if (!/position|_bone|_peso/.test(k)) o.setAttribute(k === '_hdir' ? 'hdir' : k, k === 'normal' ? new THREE.BufferAttribute(three(flat(v)), 3, true) : v); const J4 = new Uint8Array(n * 4), W4 = new Uint8Array(n * 4); if (A._bone) { J4.set(flat(A._bone)); W4.set(flat(A._peso)); } else for (let i = 0; i < n; i++) W4[i * 4] = 255; o.setAttribute('skinIndex', new THREE.BufferAttribute(J4, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(W4, 4, true));
-    if (b.morphAttributes.position) { o.morphAttributes.position = b.morphAttributes.position; o.morphTargetsRelative = true; } if (e.lods) o.userData.lods = e.lods; let mat; if (m.name === 'mechones') mat = hair ??= strands(m, people, L); else mat = mats.get(m) ?? mats.set(m, cloth(m, people)).get(m);
-    if (hair === mat && Array.isArray(mat)) { o.addGroup(0, b.index.count, 0); o.addGroup(0, b.index.count, 1); } P.set(name, { name, fem, geo: o, mat, dict: x.morphTargetDictionary, hair: m.name === 'mechones', swing: e.swing, ring: e.ring, hunde: e.hunde, clip: e.clip, hood: e.hood, spots: e.spots, stock: mat.userData?.stock, piel: e.piel && { ...e.piel, blob: people.imageOf(g.parser, J.images.find(i => i.name === name + '_piel')) } }); });
+    if (b.morphAttributes.position) { o.morphAttributes.position = b.morphAttributes.position; o.morphTargetsRelative = true; } if (e.lods) o.userData.lods = e.lods; let mat; const lock = /^(mechones|cabello)$/.test(m.name); if (lock) mat = locks[m.name] ??= strands(m, people, L); else mat = mats.get(m) ?? mats.set(m, cloth(m, people)).get(m);
+    if (Array.isArray(mat)) { o.addGroup(0, b.index.count, 0); o.addGroup(0, b.index.count, 1); } P.set(name, { name, fem, geo: o, mat, dict: x.morphTargetDictionary, hair: lock, rostro: e.rostro, swing: e.swing, ring: e.ring, hunde: e.hunde, clip: e.clip, hood: e.hood, spots: e.spots, stock: mat.userData?.stock, piel: e.piel && { ...e.piel, blob: people.imageOf(g.parser, J.images.find(i => i.name === name + '_piel')) } }); });
   const S = people.stock(L, 'pelos'); S.geos = []; for (const p of P.values()) p.stock ??= S; return { P, stock: S, fine }; }
 const three = a => { const n = a.length / 4, o = new a.constructor(n * 3); for (let i = 0; i < n; i++) { o[i * 3] = a[i * 4]; o[i * 3 + 1] = a[i * 4 + 1]; o[i * 3 + 2] = a[i * 4 + 2]; } return o; };
 // Hair is drawn twice: first what is solid, which hides what is behind it, then all of it once more, softly, for the loose ends.
 function strands(m, { surface }, L) {
-  const mk = o => { const k = new THREE.MeshStandardMaterial({ map: m.map, vertexColors: true, side: THREE.DoubleSide, roughness: 0.6, metalness: 0, ...o }); k.name = 'hair'; k.map.colorSpace = THREE.NoColorSpace; k.map.anisotropy = 4; surface(k, 'pelo'); return k; }, soft = mk({ transparent: true, depthWrite: false, alphaTest: 0.02 }); L.push({ name: 'pelo', material: soft, geometry: null });
+  const mk = o => { const k = new THREE.MeshStandardMaterial({ map: m.map, vertexColors: true, side: THREE.DoubleSide, roughness: 0.6, metalness: 0, ...o }); k.name = 'hair'; k.map.colorSpace = THREE.NoColorSpace; k.map.anisotropy = 4; if (m.name === 'cabello') k.defines.HACES = ''; surface(k, 'pelo'); return k; }, soft = mk({ transparent: true, depthWrite: false, alphaTest: 0.02 }); L.push({ name: 'pelo', material: soft, geometry: null });
   return [mk({ alphaTest: 0.62 }), soft]; }
 // A hat has its own pictures, and they are only opened while somebody wears it.
 function cloth(m, { surface, stock }) {
@@ -52,8 +65,8 @@ function cloth(m, { surface, stock }) {
 /** The skin of a head as it is under piece p: a copy of its material that also reads the painted hair and shade. */
 const SKINS = new Map(); export function skinUnder(mat, p) {
   const key = mat.uuid + p.name; if (SKINS.has(key)) return SKINS.get(key); const c = mat.clone(), t = new THREE.Texture(); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; const u = { uPiel: { value: t }, uVello: { value: vello() }, uCaja: { value: new THREE.Vector4(...p.piel.box) }, uPelo: { value: new THREE.Color(...p.piel.col) }, uCuero: { value: new THREE.Color(...(p.piel.bare ?? [0.35, 0.2, 0.13])) } };
-  createImageBitmap(p.piel.blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(b => { t.image = b; t.needsUpdate = true; }, () => 0); c.name = mat.name; c.userData = { glow: mat.userData.glow }; c.emissiveMap = null; c.emissive.setHex(0); c.emissiveIntensity = 1; c.defines = { ...mat.defines, PIEL: '' };
-  c.onBeforeCompile = s => { mat.onBeforeCompile(s); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPiel, uVello; uniform vec4 uCaja; uniform vec3 uPelo, uCuero;').replace('#include <lights_physical_fragment>', SKIN + '#include <lights_physical_fragment>'); }; c.customProgramCacheKey = () => 'llavise-head-piel'; SKINS.set(key, c); return c; }
+  createImageBitmap(p.piel.blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(b => { t.image = b; t.needsUpdate = true; }, () => 0); c.name = mat.name; c.userData = p.rostro ? { ...mat.userData } : { glow: mat.userData.glow }; c.emissiveMap = null; c.emissive.setHex(0); c.emissiveIntensity = 1; c.defines = { ...mat.defines, PIEL: '' };
+  const was = mat.onBeforeCompile; c.onBeforeCompile = (s, r) => { was.call(mat, s, r); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPiel, uVello; uniform vec4 uCaja; uniform vec3 uPelo, uCuero;').replace('#include <lights_physical_fragment>', SKIN + '#include <lights_physical_fragment>'); }; const own = mat.customProgramCacheKey(); c.customProgramCacheKey = () => p.rostro ? own + '-piel' : 'llavise-head-piel'; if (p.rostro) { c.userData.base = c.onBeforeCompile; c.userData.baseKey = c.customProgramCacheKey; } SKINS.set(key, c); return c; }
 /** The heads carry their hair as a shell in their own skin: it goes in, once for each mesh, by what the piece says, and the locks are combed over it. */
 export function sink(geo, p) {
   if (!p.hunde || geo.userData.sunk) return; geo.userData.sunk = p.name; const { n, k, b } = p.hunde, H = Uint8Array.from(atob(b), c => c.charCodeAt(0)), P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv;

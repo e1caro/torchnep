@@ -43,7 +43,7 @@ export function move(g, I, m) {
 
 const SUITS = new Map();
 /** A beard, a moustache, a head of hair of js/pelos.js on this new face (hats stay where they are: PELOS.fit takes the skull in under them). */
-export function suit(p, I) { if (!I || !p.hair) return p; const k = p.name + I.boca; let q = SUITS.get(k); if (!q) { const g = new THREE.BufferGeometry(), o = p.geo; g.index = o.index; for (const n in o.attributes) if (n !== 'sombra') g.attributes[n] = o.attributes[n]; g.morphAttributes = o.morphAttributes; g.morphTargetsRelative = o.morphTargetsRelative; g.userData = o.userData; g.name = o.name; for (const c of o.groups) g.addGroup(c.start, c.count, c.materialIndex); move(g, I); SUITS.set(k, q = { ...p, geo: g }); } return q; }
+export function suit(p, I) { if (!I || !p.hair || p.rostro) return p; const k = p.name + I.boca; let q = SUITS.get(k); if (!q) { const g = new THREE.BufferGeometry(), o = p.geo; g.index = o.index; for (const n in o.attributes) if (n !== 'sombra') g.attributes[n] = o.attributes[n]; g.morphAttributes = o.morphAttributes; g.morphTargetsRelative = o.morphTargetsRelative; g.userData = o.userData; g.name = o.name; for (const c of o.groups) g.addGroup(c.start, c.count, c.materialIndex); move(g, I); SUITS.set(k, q = { ...p, geo: g }); } return q; }
 
 // ------------------------------------------------------------------ what the vertex shader does more
 const DECL = lash => `
