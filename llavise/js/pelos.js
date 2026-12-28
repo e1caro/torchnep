@@ -40,10 +40,13 @@ function cloth(m, { surface }, L) { return m; }
 
 // ------------------------------------------------------------------ wearing
 /** The skin of a head as it is under piece p: a copy of its material that also reads the painted hair and shade. */
+const paint = s => { if (!s.fragmentShader.includes('uVello')) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPiel, uVello; uniform vec4 uCaja; uniform vec3 uPelo, uCuero;').replace('#include <lights_physical_fragment>', SKIN + '#include <lights_physical_fragment>'); };
+/** A head with nothing painted, in the same shader (js/juntos.js). */
+export const under = s => { Object.assign(s.uniforms, { uPiel: { value: vello() }, uVello: { value: vello() }, uCaja: { value: new THREE.Vector4(2, 2, 3, 3) }, uPelo: { value: new THREE.Color() }, uCuero: { value: new THREE.Color() } }); paint(s); };
 const SKINS = new Map(); export function skinUnder(mat, p) {
   const key = mat.uuid + p.name; if (SKINS.has(key)) return SKINS.get(key); const c = mat.clone(), t = new THREE.Texture(); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; const u = { uPiel: { value: t }, uVello: { value: vello() }, uCaja: { value: new THREE.Vector4(...p.piel.box) }, uPelo: { value: new THREE.Color(...p.piel.col) }, uCuero: { value: new THREE.Color(...(p.piel.bare ?? [0.35, 0.2, 0.13])) } };
   createImageBitmap(p.piel.blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(b => { t.image = b; t.needsUpdate = true; }, () => 0); c.name = mat.name; c.userData = { glow: mat.userData.glow }; c.emissiveMap = null; c.emissive.setHex(0); c.emissiveIntensity = 1; c.defines = { ...mat.defines, PIEL: '' };
-  c.onBeforeCompile = s => { mat.onBeforeCompile(s); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPiel, uVello; uniform vec4 uCaja; uniform vec3 uPelo, uCuero;').replace('#include <lights_physical_fragment>', SKIN + '#include <lights_physical_fragment>'); }; c.customProgramCacheKey = () => 'llavise-head-piel'; SKINS.set(key, c); return c; }
+  c.onBeforeCompile = s => { mat.onBeforeCompile(s); Object.assign(s.uniforms, u); paint(s); }; c.customProgramCacheKey = () => 'llavise-head-piel'; SKINS.set(key, c); return c; }
 /** The heads carry their hair as a shell in their own skin: it goes in, once for each mesh, by what the piece says, and the locks are combed over it. */
 export function sink(geo, p) {
   if (!p.hunde || geo.userData.sunk) return; geo.userData.sunk = p.name; const { n, k, b } = p.hunde, H = Uint8Array.from(atob(b), c => c.charCodeAt(0)), P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv;
