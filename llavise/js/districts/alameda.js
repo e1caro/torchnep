@@ -233,7 +233,7 @@ export default {
 
     // ---------- the columns ----------
     { const g = { x: (mole[0][0] + mole[1][0]) / 2, z: -5 }, step = (e, y) => w.box('piedra', [19 - e * 2, 0.34, 9.2 - e * 2], [g.x, y - 0.17, g.z]);
-      w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, (x, z) => open(x, z) || (x > -0.7 && x < 1.3 && z < -9) || (x > 1 && z > -6.4 && z < -3.2), { stone: true });      // open at the ford: the steps, and the gap before the stump
+      w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, (x, z) => open(x, z) || (x > -0.8 && x < 1.8 && z < -9) || (x > 1 && (z < -8.4 || z > -6.4 && z < -3.2)), { stone: true });      // open at the ford: the steps, and the gap before the stump
       for (const [k, s] of [['hercules', -1], ['cesar', 1]]) {
         const x = g.x + s * 4.7, z = g.z, y = 0.36, r = 0.6, h = 9.4;
         w.box('piedra', [3, 0.3, 3], [x, y + 0.15, z]); w.box('piedra', [2.5, 0.3, 2.5], [x, y + 0.45, z]); w.box('piedra', [1.94, 1.9, 1.94], [x, y + 1.55, z]); put('piedra', [2.24, 0.16, 2.24], [x, y + 0.68, z]); put('piedra', [2.2, 0.12, 2.2], [x, y + 2.4, z]); put('piedra', [2.4, 0.14, 2.4], [x, y + 2.52, z]);
