@@ -27,12 +27,12 @@ export async function cargaFormas(M, small) {
   const g = small ? await unzip(at('s/formas_l.glbz')).then(b => gl.parseAsync(b, '')) : await gl.loadAsync(at('formas_f.glb')); if (!M.formas) Object.defineProperty(M, 'formas', { value: {} });
   g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, G = new THREE.BufferGeometry(), f = (a, k, by = 1, less = 0) => { const out = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = (a.getComponent(i, j) - less) * by; return new THREE.BufferAttribute(out, k); };
     G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2, 8, 0.25)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld);
-    const [, name, mat, lv] = /^(.+?)[._]?((?:maderaClara|madera|hierro|bronce|oro|plata|piedra|marmol|barro|cal|negro|cuero|cuerda))_(.)$/.exec(o.name) ?? []; if (name) ((M.formas[name] ??= {})[mat] ??= {})[lv] = G; });
+    const [, name, mat, lv] = /^(.+?)[._]?((?:maderaClara|madera|hierro|bronce|oro|plata|piedra|marmol|barro|cal|negro|cuerda|hoja|ceramica|vidrio|ladrillo|losa|tronco))_(.)$/.exec(o.name) ?? []; if (name) ((M.formas[name] ??= {})[mat] ??= {})[lv] = G; });
 }
 /** put(b, name, x, y, z, rx, ry, rz, s, { step, as }): a shape of tools/sculta into a builder; step 1 a level lighter, as { madera: M.maderaClara } other materials for its parts. false: not loaded. */
 export function formas(M) {
-  const F = M.formas ?? {}; return { has: n => !!F[n], put(b, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, { step = 0, as = {} } = {}) { const o = F[n]; if (!o) return false; const L = level() <= 2 ? plain() || level() < 2 ? 'l' : 'ml' : plain() ? 'ml' : 'fml';
-    for (const [m, g] of Object.entries(o)) { const k = [...L].filter(c => g[c]), q = g[k[min(step, k.length - 1)]]; if (q) b.add(as[m] ?? M[m], q.clone(), x, y, z, rx, ry, rz, s); } return true; } };
+  const F = M.formas ?? {}; return { has: n => !!F[n], size(n) { const B = new THREE.Box3(), q = new THREE.Box3(); for (const g of Object.values(F[n] ?? {})) { const e = g.f ?? g.m ?? g.l; e.computeBoundingBox(); B.union(q.copy(e.boundingBox)); } return B; }, put(b, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, { step = 0, as = {} } = {}) { const o = F[n]; if (!o) return false; const L = level() <= 2 ? plain() || level() < 2 ? 'l' : 'ml' : plain() ? 'ml' : 'fml';
+    for (const [m, g] of Object.entries(o)) { const k = [...L].filter(c => g[c]), q = g[k[min(step, k.length - 1)]]; if (q && (as[m] ?? M[m])) b.add(as[m] ?? M[m], q.clone(), x, y, z, rx, ry, rz, s); } return true; } };
 }
 
 const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fml' };   // from the best to the lightest; what a level lacks is left out

@@ -426,6 +426,29 @@ export function makeProps(M) {
   P.arca = ({ w = 1.3, d = 0.6, h = 0.62 } = {}) => {   // tools/sculta/arca.sculta
     const b = new Build(); b.col(w, h, d, 0, h / 2, 0); if (!FM.put(b, 'arca', 0, 0, 0, 0, 0, 0, [w / 1.4, h / 0.66, d / 0.62])) { b.add(M.madera, box(w, h * 0.66, d), 0, h * 0.33, 0); b.add(M.madera, tube([[-w / 2, h * 0.66, 0], [w / 2, h * 0.66, 0]], h * 0.34, 10, { cap: true })); } return b.group('arca');
   };
+  /** Any shape of tools/sculta by its name, standing as its file says. s: its size; as: other materials for its parts ({ bronce: 'hierro' }); step 1: a level lighter; solid: a box as big as it is, [w, h, d] of your own, or none. */
+  P.forma = (name, { s = 1, as = {}, step = 0, solid = false } = {}) => {
+    const b = new Build(); FM.put(b, name, 0, 0, 0, 0, 0, 0, s, { step, as: Object.fromEntries(Object.entries(as).map(([k, m]) => [k, M[m] ?? m])) });
+    if (solid) { if (Array.isArray(solid)) b.col(...solid, 0, solid[1] / 2, 0); else { const B = FM.size(name); if (!B.isEmpty()) b.col((B.max.x - B.min.x) * s, (B.max.y - B.min.y) * s, (B.max.z - B.min.z) * s, (B.max.x + B.min.x) / 2 * s, (B.max.y + B.min.y) / 2 * s, (B.max.z + B.min.z) / 2 * s); } } return b.group(name);
+  };
+  /** One board, a x c x e, about its middle, with its edges eased (low: plain): its grain runs along it and never shows a seam. i picks its plank. */
+  const tabla = (a, c, e, i = 0, r = 0.004, pw = 0.14) => {
+    const g = half() || plain() ? box(a, c, e) : cuboid(a, c, e, r), U = g.attributes.uv; let m = 0.001; for (let k = 0; k < U.count; k++) m = max(m, abs(U.getX(k))); const q = min(1, 0.42 * pw / m), o = ((i * 5) % 8 + 0.5) * pw; for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * q + o, U.getY(k) + i * 0.37); return g;
+  };
+  /** A shop's counter, w x h x d, its front to +Z, its foot on y 0: a plinth, bays of raised panels between posts, a moulding, a top (marmol, madera or plata) that stands out, and with rail a brass bar for the feet. Solid. */
+  P.mostrador = ({ w = 2, h = 1, d = 0.6, top = 'marmol', mat = 'madera', rail = false, bays = 0 } = {}) => {
+    const b = new Build(), W = M[mat], n = bays || max(2, round(w / 0.64)), pw = mat === 'madera' ? 0.14 : 0.12, D = d / 2, T = 0.038, H = h - T; let k = 0; b.col(w, h, d, 0, h / 2, 0);
+    if (plain()) { b.add(W, box(w - 0.03, H, d - 0.03), 0, H / 2, 0); b.add(M[top], box(w + 0.05, T, d + 0.05), 0, h - T / 2, 0); return b.group('mostrador'); }
+    const put = (a, c, e, x, y, z, ry = 0, r = 0.004) => b.add(W, tabla(a, c, e, ++k, r, pw), x, y, z, 0, ry, 0);
+    put(w - 0.05, 0.1, d - 0.06, 0, 0.05, 0, 0, 0.006); put(w - 0.036, 0.018, d - 0.045, 0, 0.109, 0, 0, 0.007); put(w - 0.1, H - 0.14, d - 0.12, 0, 0.1 + (H - 0.14) / 2, -0.01);
+    const side = (L, m, ry, z) => b.at(0, 0, 0, 0, ry, 0, 1, () => { const lo = 0.119, hi = H - 0.052, ph = hi - lo, s = 0.07, bay = (L - s) / m; for (let i = 0; i <= m; i++) put(s, ph, 0.05, -L / 2 + s / 2 + i * bay, lo + ph / 2, z - 0.027);
+      for (let i = 0; i < m; i++) { const x = -L / 2 + s / 2 + (i + 0.5) * bay, q = bay - s - 0.001; put(q, 0.08, 0.04, x, lo + 0.04, z - 0.032); put(q, 0.065, 0.04, x, hi - 0.0325, z - 0.032); const y = (lo + 0.08 + hi - 0.065) / 2, qh = ph - 0.146; put(q - 0.016, qh - 0.016, 0.012, x, y, z - 0.046, 0, 0.005); put(q - 0.09, qh - 0.09, 0.022, x, y, z - 0.04, 0, half() ? 0 : 0.012); } });
+    side(w - 0.03, n, 0, D - 0.005); for (const s of [-1, 1]) side(d - 0.06, 1, s * PI / 2, w / 2 - 0.012);
+    put(w - 0.012, 0.022, d - 0.02, 0, H - 0.041, 0, 0, 0.008); put(w + 0.012, 0.03, d + 0.008, 0, H - 0.015, 0, 0, 0.011);
+    if (top === 'madera' || top === 'maderaClara') { const m = max(2, round(d / 0.2)); for (let i = 0; i < m; i++) b.add(M[top], tabla(w + 0.06, T, (d + 0.06) / m - 0.002, 40 + i, 0.006, top === 'madera' ? 0.14 : 0.12), 0, h - T / 2, (i + 0.5 - m / 2) * (d + 0.06) / m); } else b.add(M[top], half() ? box(w + 0.07, T, d + 0.07) : cuboid(w + 0.07, T, d + 0.07, 0.01), 0, h - T / 2, 0);
+    if (rail) { b.add(M.oro, tube([[-w / 2 + 0.04, 0.17, D + 0.13], [w / 2 - 0.04, 0.17, D + 0.13]], 0.019, half() ? 7 : 16, { cap: true })); for (let i = 0; i <= n; i += 2) { const x = -w / 2 + 0.05 + i * (w - 0.1) / n; b.add(M.oro, tube([[x, 0.2, D - 0.01], [x, 0.2, D + 0.06], [x, 0.17, D + 0.13]], 0.011, half() ? 5 : 10)); if (!half()) b.add(M.oro, new THREE.CylinderGeometry(0.03, 0.033, 0.012, 18), x, 0.2, D, PI / 2); } }
+    return b.group('mostrador');
+  };
   /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
   P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1 } = {}) => {
     const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M.madera, low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
