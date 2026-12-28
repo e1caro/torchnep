@@ -1,8 +1,8 @@
 // Compiles every story/*.ink to story/*.json with inkjs and reports errors.  node tools/build_story.mjs
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), { Compiler, CompilerOptions } = await import(join(root, 'vendor/inkjs/ink-full.mjs'));
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), { Compiler, CompilerOptions } = await import(pathToFileURL(join(root, 'vendor/inkjs/ink-full.mjs')));
 let bad = 0, lines = 0, words = 0;
 for (const f of readdirSync(join(root, 'story')).filter(f => f.endsWith('.ink')).sort()) {
   const src = readFileSync(join(root, 'story', f), 'utf8'), errs = [];
