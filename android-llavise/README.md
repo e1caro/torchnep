@@ -26,7 +26,7 @@ La app mira al abrirse `publicado/version.json` de esta rama en GitHub. Si el n�
 3. Commit de `publicado/` y `git push`. Desde ese momento la ofrecen todos los móviles que tengan la app (GitHub tarda hasta cinco minutos).
 
 Solo hay que hacer e instalar una app nueva si cambia la parte de Java: entonces se sube `SHELL` en `build.py`.
-La lista va firmada y cada fichero se comprueba. Una versión que falla dos veces al arrancar se tira y vuelve la de dentro de la app.
+La lista va firmada y cada fichero se comprueba. Una versión que falla tres veces al arrancar se tira y vuelve la de dentro de la app.
 
 ## Probarlo
 

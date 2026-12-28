@@ -10,7 +10,7 @@
     var u = ui(); if (!u || !hay) return;
     if (!(await u._confirm('Hay una versión nueva: ' + hay.nombre, text(), 'Bajarla ahora', 'Luego'))) return;
     var p = u._panel('Bajando la ' + hay.nombre), t = document.createElement('p'), b = document.createElement('div'), i = document.createElement('i'); t.className = 'p-text'; t.textContent = 'Esto tarda un ratito. Cuando termine, el juego arranca solo.';
-    b.style.cssText = 'height:14px;margin:18px 0 8px;border-radius:7px;background:#0006;overflow:hidden'; i.style.cssText = 'display:block;height:100%;width:2%;background:#d99a35;transition:width .3s'; b.append(i); p.b.append(t, b); bar = { i: i, s: u._push(p, { back: function () {} }) }; N.baja();
+    t.style.marginTop = '14px'; b.style.cssText = 'height:14px;margin:18px 0 8px;border-radius:7px;background:#0006;overflow:hidden'; i.style.cssText = 'display:block;height:100%;width:2%;background:#d99a35;transition:width .3s'; b.append(i); p.b.append(t, b); bar = { i: i, s: u._push(p, { back: function () {} }) }; N.baja();
   }
   window.__fono = {
     get hay() { return !!hay; },
