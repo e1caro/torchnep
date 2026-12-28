@@ -15,10 +15,10 @@ from scipy.ndimage import gaussian_filter, percentile_filter
 
 SRC, OUT = sys.argv[1:3]
 # name: (quality, size as a part of the render, fade of the shadow at the border in px; None = the piece fills its picture)
-WALL = {'muro': 74, 'muro_v': 72, 'muro_l': 74, 'cal': 70, 'cal_v': 70, 'nogal': 70, 'laton': 72}
-FULL = {'atlas': 84, 'tinta': 86, 'marco_azulejo': 84}
-CUT = {'losa': 86, 'losa_on': 86, 'emblemas': 82, 'bizcochos': 78, 'iconos': 86, 'estrella': 88, 'insignia': 88, 'perilla': 88, 'palanca_on': 88, 'palanca_off': 88, 'carril': 86, 'carril_lleno': 86, 'placa': 84,
-       'aro': 86, 'aro_on': 86, 'marco_laton': 82, 'cartel': 78, 'carta': 78, 'tira': 82, 'etiqueta': 80, 'libro': 78, 'libro_v': 78, 'llaves': 84, 'barra': 82, 'gancho': 86,
+WALL = {'muro': 90, 'muro_v': 88, 'muro_l': 90, 'cal': 86, 'cal_v': 84, 'nogal': 82, 'laton': 86}
+FULL = {'atlas': 84, 'tinta': 86, 'marco_azulejo': 84, 'tramos': 88}
+CUT = {'visor': 86, 'ganzua': 90, 'losa': 86, 'losa_on': 86, 'emblemas': 82, 'bizcochos': 78, 'iconos': 86, 'estrella': 88, 'insignia': 88, 'perilla': 88, 'palanca_on': 88, 'palanca_off': 88, 'carril': 86, 'carril_lleno': 86, 'placa': 84,
+       'aro': 86, 'aro_on': 86, 'marco_laton': 82, 'cartel': 86, 'carta': 86, 'tira': 82, 'etiqueta': 80, 'libro': 86, 'libro_v': 86, 'llaves': 84, 'barra': 82, 'gancho': 86,
        **{f'boton_{c}{s}': 86 for c in ('azul', 'miel', 'blanco') for s in ('', '_p', '_on')}}
 OPEN = {'marco_laton': (), 'libro_v': ('l',), 'carril': (), 'carril_lleno': ()}   # borders where the piece itself touches the edge
 

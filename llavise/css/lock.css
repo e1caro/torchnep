@@ -1,62 +1,77 @@
-/* Lock picking (js/lock.js). The lever is the left hand, the picture and the pad under it the right one. */
+/* Lock picking (js/lock.js): a walnut board with a tiled border, the lock seen through a brass window, and a column of glazed tiles for the other hand.
+   The pieces are photographs in assets/ui (tools/horno_blender.py). The lever is the left hand, the picture and the pad under it the right one. */
 .lk-scr { touch-action: none; overflow: hidden; }
-.lk { --lev: 84px; display: grid; gap: 8px 12px; padding: 14px 16px 14px; overflow: hidden; touch-action: none; cursor: pointer;
-  width: min(940px, 100%, calc((100dvh - 262px) * 2.133 + 150px)); grid-template: 'head head' auto 'time time' auto 'lev cv' auto 'ear hint' auto / var(--lev) minmax(0, 1fr); }
-.lk-head { grid-area: head; display: flex; align-items: center; gap: 12px; min-width: 0; }
-.lk-names { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+.lk { --lev: 98px; display: grid; gap: 12px 18px; padding: calc(var(--band) + 12px) calc(var(--band) + 16px) calc(var(--band) + 8px); overflow: hidden; touch-action: none; cursor: pointer; filter: none; box-shadow: 8px 14px 24px rgba(0, 0, 0, .6);
+  width: min(980px, 100%, calc((100dvh - 330px) * 2.133 + 212px)); grid-template: 'head head' auto 'time time' auto 'lev cv' auto 'ear hint' auto 'keys keys' auto / var(--lev) minmax(0, 1fr); }
+.lk-head { grid-area: head; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.lk-names { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
 .lk-title { max-width: 100%; line-height: 0; } .lk-title .rotulo { --t: 32px; } .lk-title .losa { --t: 34px; }
-.lk-kind { font-size: 20px; font-style: italic; color: #f5c468; white-space: nowrap; }
-.lk .btn { flex: none; min-height: 42px; padding: 2px 14px 3px; font-size: 18px; white-space: nowrap; }
-.lk .lk-q { margin-left: auto; width: 42px; padding: 0; font-size: 21px; }
-.lk-watch { display: none; flex: none; padding: 3px 10px 4px; font-size: 16px; font-style: italic; border: 1px solid rgba(157, 184, 255, .4); color: var(--grate); }
+.lk-kind { font-size: 20px; font-style: italic; font-weight: 650; color: #ffe6b8; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); white-space: nowrap; }
+.lk .btn { flex: none; min-height: 44px; min-width: 0; padding: 4px 16px 6px; font-size: 18px; white-space: nowrap; }
+.lk .lk-q { margin-left: auto; width: 46px; padding: 0 0 2px; font-size: 21px; }
+/* words that change stand on a small blued plate with a thread of brass */
+.lk-watch, .lk-hint, .lk-foot { position: relative; isolation: isolate; } :is(.lk-watch, .lk-hint, .lk-foot)::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 15px solid transparent; border-image: url(../assets/ui/placa.webp) 50 fill / 15px stretch; }
+.lk-watch { display: none; flex: none; padding: 9px 16px 11px; font-size: 16px; font-style: italic; color: #cfdcff; }
 .lk-watch.on { display: block; }
-.lk-watch.near { color: var(--lantern); border-color: var(--lantern); }
-.lk-watch.suspect, .lk-watch.lured, .lk-watch.search { color: #0b1030; background: var(--lantern); border-color: var(--lantern); }
-.lk-watch.chase { color: #fff; background: #b3301c; border-color: #ff8a6a; }
-.lk-picks { display: flex; gap: 5px; flex: none; }
+.lk-watch.near, .lk-watch.lured { color: var(--lantern); } .lk-watch.suspect, .lk-watch.search { color: #ffcf6b; font-weight: 700; } .lk-watch.chase { color: #ff9c80; font-weight: 700; }
+.lk-watch.chase::before { filter: drop-shadow(0 0 6px #ff4a24); }
+.lk-picks { display: flex; gap: 0; flex: none; }
 .lk-picks[hidden] { display: none; }
-.lk-picks i { width: 5px; height: 24px; border-radius: 3px 3px 1px 1px; background: linear-gradient(#e6eaf0 0 55%, #8a5c37 55%); }
-.lk-picks i:last-child { transform: rotate(calc(var(--bend, 0) * 24deg)); filter: hue-rotate(calc(var(--bend, 0) * -40deg)) saturate(calc(1 + var(--bend, 0) * 5)); }
-.lk-time { grid-area: time; height: 10px; background: var(--bisque); box-shadow: 0 0 0 1px #7d725f; }
+.lk-picks i { width: 19px; height: 44px; margin-right: -3px; background: url(../assets/ui/ganzua.webp) center / contain no-repeat; }
+.lk-picks i:last-child { transform: rotate(calc(var(--bend, 0) * 24deg)); filter: sepia(var(--bend, 0)) saturate(calc(1 + var(--bend, 0) * 4)) hue-rotate(calc(var(--bend, 0) * -25deg)); }
+/* time and noise: a brass groove that empties or fills with star tiles */
+.lk-time, .lk-ear b { position: relative; display: block; height: 22px; --v: 1; } .lk-time { grid-area: time; }
 .lk-time[hidden] { display: none; }
-.lk-time i { display: block; height: 100%; background: linear-gradient(#f7cb74, #d99a35 55%, #b87a22); transform-origin: left; }
-.lk-time.hot i { background: #ff5a36; }
-.lk-cv { grid-area: cv; display: block; width: 100%; aspect-ratio: 640 / 300; background: linear-gradient(rgba(9, 14, 46, .3), rgba(9, 14, 46, .3)), var(--cenefa) 0 0 / 44px 44px; box-shadow: 0 0 0 2px #d99a35; }
-.lk-hint { grid-area: hint; min-height: 2.7em; display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(18px * var(--ts)); line-height: 1.3; color: var(--cal); }
-.lk-hint, .lk-hint b { white-space: pre-wrap; } .lk-hint { display: block; padding-top: 4px; } .lk-hint b { color: var(--lantern); }
-.lk-ear { grid-area: ear; padding-top: 6px; font-size: 16px; font-style: italic; line-height: 1.1; color: var(--dim); }
-.lk-ear i { display: block; height: 9px; margin-top: 4px; background: linear-gradient(#b7cdf6, #6f93d8); transform: scaleX(0); transform-origin: left; }
-.lk-ear i.hot { background: #ff5a36; }
+:is(.lk-time, .lk-ear b)::before { content: ''; position: absolute; inset: 0; border: 0 solid transparent; border-width: 0 19px; border-image: url(../assets/ui/carril.webp) 0 60 fill / 0 19px stretch; }
+:is(.lk-time, .lk-ear b) i { position: absolute; inset: 0 6px; background: url(../assets/ui/carril_tramo.webp) 0 0 / 25.1px 22px repeat-x; clip-path: inset(0 calc(100% * (1 - var(--v))) 0 0 round 6px); }
+.lk-time.hot i, .lk-ear i.hot { filter: hue-rotate(145deg) saturate(1.6) brightness(1.15); }
+.lk-cv { grid-area: cv; display: block; width: 100%; aspect-ratio: 640 / 300; background: #050406; }
+.lk-marco { grid-area: cv; position: relative; z-index: 1; margin: -13px; pointer-events: none; border: 20px solid transparent; border-image: url(../assets/ui/visor.webp) 50 / 20px stretch; }
+.lk-hint { grid-area: hint; min-height: 3.5em; display: block; align-content: center; padding: 11px 20px 10px; text-align: center; font-size: calc(18px * var(--ts)); line-height: 1.3; color: var(--cal); margin-top: 6px; }
+.lk-hint, .lk-hint b { white-space: pre-wrap; } .lk-hint b { color: var(--lantern); }
+.lk-ear { grid-area: ear; padding-top: 12px; font-size: 16px; font-style: italic; line-height: 1.1; color: #f0e2c6; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.lk-ear b { margin-top: 5px; }
 .lk-pad { display: none; }
+/* the first lesson: which keys or fingers, under the picture the whole time */
+.lk-foot { grid-area: keys; margin: 0; padding: 10px 20px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; font-size: calc(17px * var(--ts)); line-height: 1.3; color: #f3e8d2; text-align: center; } .lk-foot b { color: var(--lantern); }
+.lk-foot span { transition: opacity .25s; } .lk-foot span.off { opacity: .8; }
+.lk.lesson { width: min(980px, 100%, calc((100dvh - 392px) * 2.133 + 212px)); }
 
 .lk-lev { grid-area: lev; position: relative; display: flex; flex-direction: column; min-height: 0; cursor: ns-resize; touch-action: none; }
-.lk-lev { padding-bottom: 16px; }
-.lk-lev.auto { opacity: .45; pointer-events: none; }
-.lk-lname { padding-bottom: 6px; text-align: center; font-size: 19px; font-style: italic; color: #f5c468; }
-.lk-track { position: relative; flex: 1; min-height: 120px; margin: 0 8px; background: var(--bisque); box-shadow: 0 0 0 2px var(--grout), 0 0 0 4px #d99a35; }
-.lk-zone { position: absolute; left: 0; right: 0; display: grid; place-items: center; font-size: 17px; font-weight: 650; font-style: italic; color: #fff6e2; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); background: repeating-linear-gradient(0deg, rgba(30, 24, 14, .55) 0 2px, rgba(255, 255, 255, .2) 2px 4px, transparent 4px 28px), #a9634a; box-shadow: inset 0 2px 0 rgba(20, 16, 10, .6); overflow: hidden; }
-/* the gauge is a column of tiles: green glaze where the hand is right, cobalt where it is light, red where it is too much, honey for the pull */
-.lk-zone.ok { background: repeating-linear-gradient(0deg, rgba(30, 24, 14, .55) 0 2px, rgba(255, 255, 255, .2) 2px 4px, transparent 4px 28px), linear-gradient(90deg, #3f9a70, #23754f 60%, #1a5c3d); } .lk-zone.soft { background: repeating-linear-gradient(0deg, rgba(30, 24, 14, .55) 0 2px, rgba(255, 255, 255, .2) 2px 4px, transparent 4px 28px), linear-gradient(90deg, #3a69bd, #1f4794 60%, #17397f); } .lk-zone.hot { background: repeating-linear-gradient(0deg, rgba(30, 24, 14, .55) 0 2px, rgba(255, 255, 255, .2) 2px 4px, transparent 4px 28px), linear-gradient(90deg, #c4543a, #98301f 60%, #7c2415); } .lk-zone.pull { background: repeating-linear-gradient(0deg, rgba(30, 24, 14, .55) 0 2px, rgba(255, 255, 255, .2) 2px 4px, transparent 4px 28px), linear-gradient(90deg, #e9b352, #c5852a 60%, #a66d1e); }
+.lk-lev.auto { opacity: .5; pointer-events: none; }
+.lk-lname { padding-bottom: 12px; text-align: center; font-size: 19px; font-style: italic; font-weight: 700; line-height: 1; color: #ffedc8; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .9); }
+.lk-track { position: relative; flex: 1; min-height: 120px; margin: 0 11px; background: #120b06; }
+.lk-track::after { content: ''; position: absolute; inset: -13px; z-index: 1; pointer-events: none; border: 20px solid transparent; border-image: url(../assets/ui/visor.webp) 50 / 20px stretch; }
+/* a column of glazed tiles: green where the hand is right, cobalt where it is light, red where it is too much, honey for the pull, bare clay for nothing */
+.lk-zone { --k: 4; position: absolute; left: 0; right: 0; display: grid; place-items: center; font-size: 16.5px; letter-spacing: -.01em; font-weight: 700; font-style: italic; color: #fff8ea; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 5px rgba(0, 0, 0, .7); background: url(../assets/ui/tramos.webp) calc(var(--k) * 25%) 0 / 500% 28px repeat-y; overflow: hidden; }
+.lk-zone.ok { --k: 0; } .lk-zone.soft { --k: 1; } .lk-zone.hot { --k: 2; } .lk-zone.pull { --k: 3; color: #2a1503; text-shadow: 0 1px 0 rgba(255, 236, 190, .5); }
 .lk-zone.here span { opacity: 0; }
-.lk-knob { position: absolute; left: -11px; right: -11px; height: 30px; margin-bottom: -15px; display: grid; place-items: center; font-size: 17px; font-style: italic; line-height: 1; font-weight: 700; color: var(--ink); border-radius: 3px; background: var(--glaze-w); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px #d99a35, 0 3px 9px rgba(0, 0, 0, .7); pointer-events: none; }
-.lk-knob.hot { background: linear-gradient(#ffe9df, #ffb294); color: #7c2415; } .lk-knob.pull { background: var(--glaze-h); color: #221503; }
+.lk-knob { position: absolute; z-index: 2; isolation: isolate; left: -14px; right: -14px; height: 36px; margin-bottom: -18px; padding-bottom: 2px; display: grid; place-items: center; font-size: 17px; font-style: italic; line-height: 1; font-weight: 700; color: var(--ink); pointer-events: none; }
+.lk-knob::before { content: ''; position: absolute; inset: -4px; z-index: -1; border: 16px solid transparent; border-image: url(../assets/ui/boton_blanco_on.webp) 56 fill / 16px stretch; }
+.lk-knob.hot { color: #7c1f10; } .lk-knob.pull { color: #221503; } .lk-knob.pull::before { border-image-source: url(../assets/ui/boton_miel_on.webp); }
 
-.lk-card { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 16px max(20px, 8%); overflow: auto; background: linear-gradient(rgba(11, 17, 50, .97), rgba(11, 17, 50, .97)), var(--lace); cursor: default; }
+/* how it is done: a sheet of paper laid over the board */
+.lk-card { position: absolute; inset: 4px; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 8px max(12px, 5%); overflow: auto; color: var(--tinta); cursor: default; border: 38px solid transparent; border-image: url(../assets/ui/cartel.webp) 116 fill / 58px stretch; }
 .lk-card h3 { margin: 0; line-height: 0; } .lk-card h3 .rotulo { --t: 42px; }
-.lk-card ol { margin: 0; padding: 0; list-style: none; counter-reset: k; max-width: 58ch; display: grid; gap: 10px; font-size: 20px; line-height: 1.3; } .lk-card li { counter-increment: k; position: relative; padding-left: 46px; } .lk-card li::before { content: counter(k); position: absolute; left: 0; top: -4px; width: 34px; height: 34px; display: grid; place-items: center; background: var(--insignia) center / contain; color: #fff; font-size: 17px; font-weight: 700; } .lk-card b { color: var(--lantern); }
-.lk-keys { margin: 2px 0; max-width: 64ch; padding: 8px 14px; font-size: 18px; text-align: center; background: rgba(70, 104, 190, .22); box-shadow: inset 0 0 0 1px rgba(143, 180, 232, .3); }
+.lk-card ol { margin: 0; padding: 0; list-style: none; counter-reset: k; max-width: 58ch; display: grid; gap: 12px; font-size: 20px; line-height: 1.3; } .lk-card li { counter-increment: k; position: relative; padding-left: 50px; }
+.lk-card li::before { content: counter(k); position: absolute; left: 0; top: -6px; width: 40px; height: 40px; display: grid; place-items: center; background: var(--insignia) center / contain; color: #fff; font-size: 17px; font-weight: 700; } .lk-card b { color: #8c2413; }
+.lk-keys { margin: 2px 0; max-width: 64ch; padding: 10px 4px 2px; font-size: 18px; text-align: center; border-top: 1px solid rgba(91, 58, 28, .5); }
 
 /* a phone held sideways: every pixel of height goes to the lock */
 @media (max-height: 480px) and (orientation: landscape) {
-  .lk-scr { padding-top: 4px; padding-bottom: 4px; } .lk { width: min(100%, calc((100dvh - 138px) * 2.133 + 150px)); --lev: 84px; gap: 4px 10px; padding: 6px 12px 6px; }
-  .lk-title .losa { --t: 25px; } .lk-kind { font-size: 17px; } .lk-hint { min-height: 1.4em; padding-top: 0; font-size: 16px; } .lk-ear { padding-top: 0; font-size: 14px; } .lk-ear i { height: 5px; margin-top: 1px; } .lk .btn { min-height: 36px; padding: 0 7px 1px; } .lk .lk-q { width: 36px; padding: 0; }
-  .lk-card h3 .rotulo { --t: 27px; } .lk-card { gap: 7px; padding: 10px 6%; } .lk-card ol { font-size: 16px; gap: 4px; } .lk-keys { font-size: 15px; padding: 5px 12px; }
+  .lk-scr { padding-top: 2px; padding-bottom: 2px; } .lk, .lk.lesson { --band: 12px; width: min(100%, calc((100dvh - 166px) * 2.133 + 174px)); --lev: 94px; gap: 5px 16px; padding: 17px 24px 13px; }
+  .lk-title .losa { --t: 25px; } .lk-kind { font-size: 17px; } .lk-hint { min-height: 2.2em; padding: 6px 14px 6px; margin-top: 8px; font-size: 16px; } .lk-ear { padding-top: 9px; font-size: 14px; } .lk-ear b { height: 16px; margin-top: 1px; } .lk-ear b i { background-size: 18.3px 16px; }
+  .lk .btn { min-height: 44px; padding: 0 12px 2px; } .lk .lk-q { width: 44px; padding: 0; } .lk-picks i { width: 16px; height: 36px; } .lk-watch { padding: 6px 12px 7px; } .lk-lname { font-size: 16px; padding-bottom: 9px; } .lk-time { height: 14px; } .lk-time i { background-size: 16px 14px; }
+  .lk-card h3 .rotulo { --t: 27px; } .lk-card { inset: 0; gap: 7px; padding: 0 4%; border-width: 26px; } .lk-card ol { font-size: 16px; gap: 4px; } .lk-card li { padding-left: 38px; } .lk-card li::before { width: 30px; height: 30px; top: -4px; font-size: 14px; } .lk-keys { font-size: 15px; padding: 5px 4px 0; }
+  .lk-foot { padding: 4px 14px 5px; font-size: 14.5px; gap: 0 18px; margin-top: 2px; } .lk.lesson { width: min(100%, calc((100dvh - 200px) * 2.133 + 174px)); }
 }
 /* a phone held upright: the picture on top, both thumbs under it */
 @media (orientation: portrait) and (max-width: 760px) {
-  .lk { width: 100%; height: 100%; padding: 12px 10px; gap: 10px; --lev: 88px; grid-template: 'head head' auto 'time time' auto 'cv cv' auto 'ear hint' auto 'lev pad' minmax(0, 1fr) / var(--lev) minmax(0, 1fr); }
-  .lk-head { flex-wrap: wrap; gap: 8px 10px; } .lk-names { flex-basis: 100%; } .lk-watch { order: -1; } .lk-picks { flex: 1; } .lk-title .rotulo { width: min(100%, 34px * var(--w)); }
-  .lk-hint { min-height: 3.9em; font-size: calc(18px * var(--ts)); } .lk-lev { max-height: 440px; }
-  .lk-pad { font-style: italic; grid-area: pad; display: grid; place-items: end center; max-height: 440px; padding: 0 10px 44px; text-align: center; font-size: 16px; color: var(--dim); border: 1px dashed rgba(239, 231, 214, .24); background: radial-gradient(ellipse at 50% 30%, rgba(255, 180, 94, .1), transparent 70%); }
-  .lk-card { padding: 20px; } .lk-card ol { font-size: 19px; gap: 14px; }
+  .lk, .lk.lesson { --band: 16px; width: 100%; height: 100%; padding: 26px 26px 24px; gap: 12px; --lev: 96px; grid-template: 'head head' auto 'time time' auto 'cv cv' auto 'hint hint' auto 'keys keys' auto 'ear ear' auto 'lev pad' minmax(0, 1fr) / var(--lev) minmax(0, 1fr); }
+  .lk-head { flex-wrap: wrap; gap: 8px 14px; } .lk-names { flex-basis: 100%; } .lk-watch { order: -1; } .lk-picks { flex: 1; } .lk-title .rotulo { width: min(100%, 34px * var(--w)); }
+  .lk-cv, .lk-marco { margin-left: -10px; margin-right: -10px; } .lk-cv { width: calc(100% + 20px); } .lk-marco { margin: -9px -19px; border-width: 16px; border-image-width: 16px; }
+  .lk-hint { min-height: 5.1em; margin-top: 4px; font-size: calc(18px * var(--ts)); } .lk-lev { max-height: 440px; } .lk-foot { flex-direction: column; font-size: calc(16px * var(--ts)); gap: 3px; }
+  .lk-ear { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 0; } .lk-ear b { margin: 0; }
+  .lk-pad { font-style: italic; grid-area: pad; display: grid; place-items: end center; max-height: 440px; padding: 0 10px 40px; text-align: center; font-size: 17px; color: #f0e2c6; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); border-radius: 6px; box-shadow: inset 3px 5px 12px rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 220, 170, .16); background: rgba(10, 5, 2, .38); }
+  .lk-card { padding: 6px 2px; border-width: 34px 28px; } .lk-card ol { font-size: 19px; gap: 16px; }
 }

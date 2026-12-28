@@ -882,11 +882,42 @@ def cal(name='cal'):
     shoot(name)
 
 
+def visor():
+    """The brass rim round the picture of a lock."""
+    stage(120, 120, 2.5)
+    m = brass(.5, .35)
+    shape([rrect(5, 5, 115, 115, 6), rrect(17, 17, 103, 103, 2)], 0, 10, m, 3.4)
+    shape([rrect(15.4, 15.4, 104.6, 104.6, 2), rrect(18.6, 18.6, 101.4, 101.4, 1)], 0, 6, brass(.9, .7), 1.2)
+    for x, y in ((11, 11), (109, 11), (11, 109), (109, 109)):
+        shape([star(x, y, 6.4)], 9, 2.6, brass(1, .8), .8)
+    shoot('visor')
+
+
+def tramos():
+    """Five small glazed tiles, to lay one on another in the gauges of the locks: right, light, too much, pull, nothing."""
+    stage(5 * 56, 28, 3)
+    shape([rrect(-9, -9, 5 * 56 + 9, 37)], -6, 6, plain('lechada', (.20, .155, .105), .95), .1)
+    for i, m in enumerate((glaze('g_verde', (.006, .058, .024)), glaze('g_cobalto', (.007, .027, .135)), glaze('g_rojo', (.145, .014, .007)), glaze('g_miel', (.52, .24, .018)), plain('g_barro', (.150, .062, .034), .85))):
+        for j in (-1, 0, 1):
+            shape([rrect(i * 56 + 1, j * 28 + 1.1, i * 56 + 55, j * 28 + 26.9, 2.2)], 0, 6, m, 1.7)
+    shoot('tramos')
+
+
+def ganzua():
+    """A pick, as many as are left: spring steel in a rosewood handle with a brass collar."""
+    stage(26, 60, 4)
+    steel = plain('acero', (.62, .63, .66), .26, 1.0)
+    rod([(12, 34, 5), (12, 13, 5)] + [(17 - 5 * math.cos(a), 11.5 - 5.5 * math.sin(a), 5) for a in (i / 10 * 1.75 for i in range(11))], 1.3, steel)
+    P['lathe']([(r / 100, h / 100) for r, h in ((0, 24.4), (2.5, 24.4), (2.9, 23.8), (2.9, 21), (2.5, 20.4), (0, 20.4))], brass(.8, .6), at(12, 55, 5), 48)
+    P['lathe']([(r / 100, h / 100) for r, h in ((0, 20.6), (2.7, 20.6), (3.4, 19), (3.7, 15), (3.3, 10), (3.1, 6), (3.6, 2.4), (3.0, .6), (0, 0))], plain('palisandro', (.115, .030, .014), .32, 0, .8), at(12, 55, 5), 48)
+    shoot('ganzua')
+
+
 BOT = {f'boton_{c}' + ('_' + s if s else ''): (lambda c=c, s=s: boton(c, s)) for c in ('azul', 'miel', 'blanco') for s in ('', 'p', 'on')}
 ALL = {'atlas': atlas, 'tinta': tinta, 'losa': losa, 'losa_on': lambda: losa(True), 'emblemas': emblemas, 'bizcochos': lambda: emblemas(True), 'iconos': iconos, **BOT, 'estrella': estrella, 'insignia': insignia,
        'perilla': perilla, 'palanca_on': lambda: palanca(True), 'palanca_off': lambda: palanca(False), 'carril': lambda: carril(False), 'carril_lleno': lambda: carril(True), 'placa': placa, 'aro': lambda: aro(False), 'aro_on': lambda: aro(True),
        'marco_azulejo': marco_azulejo, 'marco_laton': marco_laton, 'nogal': nogal, 'laton': laton, 'cartel': cartel, 'carta': carta, 'tira': tira, 'etiqueta': etiqueta, 'libro': libro, 'libro_v': lambda: libro(True),
-       'llaves': llaves, 'barra': barra, 'gancho': gancho, 'muro': lambda: fachada('muro'), 'muro_v': lambda: fachada('muro_v'), 'muro_l': lambda: fachada('muro_l'), 'cal': cal, 'cal_v': lambda: cal('cal_v')}
+       'llaves': llaves, 'barra': barra, 'gancho': gancho, 'muro': lambda: fachada('muro'), 'muro_v': lambda: fachada('muro_v'), 'muro_l': lambda: fachada('muro_l'), 'visor': visor, 'tramos': tramos, 'ganzua': ganzua, 'cal': cal, 'cal_v': lambda: cal('cal_v')}
 
 p = bpy.context.preferences.addons['cycles'].preferences
 p.compute_device_type = 'OPTIX'

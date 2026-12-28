@@ -10,6 +10,7 @@
 // Every lock of BOOK without the 3D world. ?id=ch01/postigo opens one at once; &skill=2 &notes &guards &fresh (forget the cards already seen) &nocard.
 import * as THREE from 'three';
 const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+for (const e of doc.querySelectorAll('[src^=assets], [srcset^=assets]')) for (const a of ['src', 'srcset']) if (e.hasAttribute(a)) e.setAttribute(a, '../' + e.getAttribute(a));
 for (const id of ['boot', 'touch', 'ui']) document.body.append(document.importNode(doc.getElementById(id), true)); document.getElementById('boot').remove();
 const { params, store } = await import('../js/core.js'), { Input } = await import('../js/player.js'), { UI } = await import('../js/ui.js'), { BOOK, FAMILY } = await import('../js/lock.js'), { PINS, TIME } = await import('./lock_pins.js'), { audio } = await import('../js/audio.js');
 const input = new Input(document.getElementById('c')); let armed = false;
