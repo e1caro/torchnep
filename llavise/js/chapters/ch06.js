@@ -113,7 +113,7 @@ export default {
       async run(g) {
         const w = g.world, H = w.handles, G = g.eng.game, m = g.actor('madeja');
         g.objective('La trompetería: quita la cinta de la puerta de al lao', 'fuelle'); await g.use('cintaF', { at: 'fuelle', label: 'Quitar la cinta' }); cinta(g, 'fuelle'); g.door('fuelle').open();
-        g.objective('Sube a la sala del fuelle', 'vIn'); await g.reach('vIn', { r: 1.9 }); await g.cine(async () => { g.shot('vCam', '@player', { fov: 60, move: [0, 0, 0.04] }); await g.say('fuelle', { cam: 'keep' }); });
+        g.objective('Sube a la sala del fuelle', 'vIn'); await g.reach('vIn', { r: 1.9 }); await g.cine(async () => { g.walk('vIn').catch(() => {}); g.shot('vCam', '@player', { fov: 60, move: [0, 0, 0.04] }); await g.say('fuelle', { cam: 'keep' }); });
         m.stop(); m.walkTo(g.pt('vMad'), { wait: false }); H.busyV = true; const lx = H.palanca.rotation.x;
         for (let won = false; !won;) {
           let aire = 0, pull = -9, low = false; const P = 1.9, alto = () => 0.5 + 0.5 * Math.cos(g.time * Math.PI * 2 / P), bars = () => '●'.repeat(Math.round(aire * 5)) + '○'.repeat(5 - Math.round(aire * 5));

@@ -199,7 +199,7 @@ export default {
     put(P.cantaro({ kind: 'tinaja', seed: 3 }), 22, 3, 0.7); put(P.barril({ seed: 2 }), 8, 3, 0.7); put(P.silla({ seed: 5 }), 30, 2.9, 1, 200);
     // the store of wrapped bells
     for (const [x, z, r] of [[4.6, 1.2, 0.62], [4.7, 2.8, 0.5], [4.5, 4.3, 0.7], [3.1, 6.7, 0.46], [1.8, 6.8, 0.38], [0.8, 6.7, 0.44], [4.6, 6.4, 0.6], [3.4, 5.6, 0.3]]) put(wrapped(M, r), 14, x, z, x * 80);
-    for (const l of put(P.farol({ kind: 'hanging' }), 14, 2.6, 3.8, 0, 3.05).lights) l.intensity = 0.28; put(P.mesa({}), 14, 0.8, 4.6, 90); for (const l of put(P.vela({ n: 4, seed: 3 }), 14, 0.8, 4.5, 0, 0.76).lights) l.intensity = 0.25; { const a = R[14](1.9, 4.6), b = R[14](2.6, 2.6); w.point('hamete', a[0], a[2], a[1], ROT(14) + 200); w.point('store', b[0], b[2], b[1], ROT(14)); const c1 = R[14](0.7, 2.8), c2 = R[14](0.75, 5.7); w.point('carga1', c1[0], c1[2], c1[1]); w.point('carga2', c2[0], c2[2], c2[1]); }
+    for (const l of put(P.farol({ kind: 'hanging' }), 14, 2.6, 3.8, 0, 3.05).lights) l.intensity = 0.28; put(P.mesa({}), 14, 0.8, 4.6, 90); for (const l of put(P.vela({ n: 4, seed: 3 }), 14, 0.8, 4.5, 0, 0.76).lights) l.intensity = 0.25; { const a = R[14](3.4, 4.3), b = R[14](2.6, 2.6); w.point('hamete', a[0], a[2], a[1], ROT(14) + 200); w.point('store', b[0], b[2], b[1], ROT(14)); const c1 = R[14](0.7, 2.8), c2 = R[14](0.75, 5.7); w.point('carga1', c1[0], c1[2], c1[1]); w.point('carga2', c2[0], c2[2], c2[1]); }
     const cargas = ['carga1', 'carga2'].map(n => { const q = w.points[n], g = wrapped(M, 0.3); g.userData.colliders = []; const G = new THREE.Group(); G.add(...g.children); G.position.copy(q); w.root.add(G); return G; });
     // the optional locked cupboard, in the room off landing 19
     { const p = new Part(M), sx = z => -(W + T + z), al = 4.25 - W; for (const [a, b] of [[0, 1.15], [2.25, 3.6]]) p.box('cal', 0.75, 3.1, b - a, -(al + 0.4), 1.55, sx((a + b) / 2), { solid: true }); p.box('cal', 0.75, 1, 1.1, -(al + 0.4), 2.6, sx(1.7), { solid: true }); for (const y of [0.5, 1.1, 1.6]) p.box('madera', 0.5, 0.05, 1.1, -(al + 0.5), y, sx(1.7)); w.add(p.done('alacena'), at(19, 0, 0)[0], at(19, 0, 0)[2], ROT(19), Y(19));
@@ -208,6 +208,7 @@ export default {
     { const q = on(20, 0.25); w.door('reja', reja(M), q[0], q[2], ROT(20) + 180, { y: q[1], locked: true, script: true, pins: 4, kind: 'bronce', title: 'La reja de la rampa veintiuna', swing: 1.45 }); }
     // the stage in the core
     const stage = andamio(M), box = { y: Y(14) - 1 - 0.0 }; stage.position.set(0, box.y, 0); w.root.add(stage);
+    for (const y of [box.y, box.y - 4]) w.navBoxes.push({ size: [9.2, 0.2, 2.2], pos: [0, y - 0.1, 0], quat: new THREE.Quaternion() });   // where the stage hangs before and after the ride: people may cross it
     for (const y of [Y(6) + 3, Y(28)]) { w.box('madera', [8.4, 0.3, 0.3], [0, y, -3.2], 0, { collide: false }); w.box('madera', [0.3, 0.3, 8.4], [3.2, y - 0.3, 0], 0, { collide: false }); }
     w.box('madera', [8.6, 0.35, 0.35], [0, TOP + 0.6, 0], 0, { collide: false }); w.box('piedraHumeda', [8.6, 0.4, 8.6], [0, Y(35) - 0.2, 0], 0); w.box('piedra', [9, 0.4, 9], [0, TOP + 5.2, 0], 0, { nav: false });
     w.lamp([0, Y(35) + 3, 0], { color: 0x9db8ff, intensity: 0.6, range: 9 });

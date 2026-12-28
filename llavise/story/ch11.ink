@@ -285,7 +285,7 @@ Madeja: Con Dios, reja. ...Y con Dios, señor. Que descanse.
 -> END
 
 === espeque ===
-Espe: Cuatro pasadores, y de bronce. Esta es de las tuyas, Colás.
+Espe: Cuatro pasadores, y de bronce. Esta es de las tuyas, Colás. # auto:4
 Colás: ¡De la flota de mil quinientos ochenta y siete! ¡La puso mi capitán el día que dijeron que venía el inglés! ¡Y el inglés tiró pa Cádiz! # auto:4
 -> END
 

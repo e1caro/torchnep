@@ -58,7 +58,7 @@ Espe: A caballo. Y yo con los calcetines chorreando.
 -> END
 
 === torre_abierta ===
-Espe: Enga, bonita, que te han puesto una cinta y ni has cenao. Ea. ¿Ves? # sfx:lock_open
+Espe: Enga, bonita, que te han puesto una cinta y ni has cenao. Ea. ¿Ves? # sfx:lock_open # auto:4
 Quinto: Yo no he visto na. Estaba contando nubes. No hay nubes. Cero. Mira, eso sí me ha salío. # auto:5
 -> END
 
