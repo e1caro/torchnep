@@ -39,13 +39,26 @@ def ao(L, p, H):
     a = np.load(f + '.npy').astype(F32); return nd.zoom(a, L.S // 1024, order=1)
 
 
+def lash_line(L, p, I, S):
+    """Phones have no lashes: the edge of the lids is painted dark, more towards the temple, so that a shut eye ends in a line. -> strength 0..1, S x S"""
+    from PIL import ImageDraw
+    from vuelca import lash_roots
+    from scipy.spatial import cKDTree
+    k = np.flatnonzero((L.uv[:, 0] < .72) & (L.uv[:, 1] < .72)); near = cKDTree(p.fP[k]); o = np.zeros((S, S), F32); up, lo = (.85, .30) if p.fem else (.60, .18)
+    for (sg, top), ids in lash_roots(I).items():
+        d, j = near.query(p.V[ids], 8); w = 1 / (d + .05)[..., None]; q = (L.uv[k[j]] * w).sum(1) / w.sum(1) * S * 4; q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; n = len(q) - 1; im = Image.new('L', (S * 4, S * 4)); D = ImageDraw.Draw(im)
+        for i in range(n): u = (i + .5) / n; D.line([tuple(q[i]), tuple(q[i + 1])], fill=int(255 * min(1, .45 + .8 * u) * (up if top else lo)), width=round((9 + 9 * u) if top else 6))
+        o = np.maximum(o, np.asarray(im.resize((S, S), Image.BOX), F32) / 255)
+    return blur(o, .6)
+
+
 def pictures(L, name, I=None):
     d = f'{TALLER}/piel/{name}'; p = Persona(name, I); H = np.load(d + '/h.npy'); c = lin(np.asarray(Image.open(d + '/c.png')) / 255.); ro = np.asarray(Image.open(d + '/g.png'), F32) / 255; A = ao(L, p, H); z = L.zone; X = None
     dp = L.of(p.fP)[..., 2]; inner = np.clip(.18 + .82 * step(-20, 26, dp), 0, 1); A = np.where((z >= 2) & (z <= 4), np.maximum(A * .5, inner * np.where(z == 4, 1, .75)), A); A = np.where(z == 5, np.maximum(A, .7), A); eye = np.zeros((S, S), bool); eye[int(.279 * S):int(.4685 * S), int(.7265 * S):int(.99 * S)] = True; A = np.where(eye, 1, np.where(L.on, A, 1.)); A = np.where(L.on, A, L.spread(A)); A[eye] = 1; A = blur(A, 1.2)
     Hs = L.spread(H); cav = np.clip(1 + (Hs - blur(Hs, 9)) * 9, 0, 1); cav = np.where(L.on & ~eye, cav, 1)
     n = normalmap(L, p, H); near = nd.distance_transform_edt(~L.on, return_distances=False, return_indices=True); n = n[tuple(near)]; n[eye] = (0, 0, 1)
     sv = lambda x, f: Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{f}.png'); sv(srgb(c), 'color'); sv(n * .5 + .5, 'normal'); arc = np.stack([A, ro, cav], -1); sv(arc, 'arc')
-    n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); sv(srgb(down(c, 2)), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
+    n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); mc = down(c, 2); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
 
 
 if __name__ == '__main__':
