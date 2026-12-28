@@ -81,7 +81,7 @@ function faroles(g) {
     sigue(w, Object.values(F).map(f => f.lamp));
     if (!w.tramo || g.bot || w.pillada || g.eng.game.failing) { seen = 0; return false; }
     const pl = g.player, dentro = ['t7', 't6', 't5'].some(k => flat(pl.pos, _r.set(T[k].x, 0, T[k].z)) < 2.35); let hit = false; if (!dentro && pl.pos.y > ALTO - 1 && pl.control) for (const k in F) { const f = F[k]; if (f.on && Math.abs(f.q.y - ALTO) < 1.5 && flat(f.q, pl.pos) < f.r * 1.05) hit = true; }
-    if (hit && !seen) { g.sfx('watch', pl.pos); g.bark('@player', '...!', 0.8); } seen = hit ? seen + dt : Math.max(0, seen - dt * 1.5); g.eng.game.tension = clamp(seen * 1.4); if (seen > 0.62) { seen = 0; pillada(g).catch(() => {}); } return false;
+    if (hit && !seen) { g.sfx('watch', pl.pos); g.bark('@player', '...!', 0.8); } seen = hit ? seen + dt : Math.max(0, seen - dt * 1.5); g.eng.game.tension = clamp(seen * 2); if (seen > 0.44) { seen = 0; pillada(g).catch(() => {}); } return false;
   });
 }
 /** Seen on the walk: they send her back to the last tower she was in. Nobody is arrested for being on a wall. */
@@ -183,7 +183,7 @@ export default {
           await g.use('sello', { at: [H.mesas[n].x, 0.9, H.mesas[n].z + 0.45], label: `Sellar: ${CASILLAS[n]}`, r: 1.45, from: 'frente' + (n + 1), when: () => S.st === 'lee' && S.i !== n && S.left > 0.9 && !S.mal });
           const pl = g.player; g.hold(true); pl.faceTo = PI; pl.setPose('pick'); S.quieto = true; const t = H.mesas[n].sello, y0 = t.position.y, x0 = t.position.x; let k = 0, baja = false; tick(g, 'stamp', dt => { k += dt; t.position.y = y0 + (baja ? 0 : 0.16 * sst(k * 1.4)); t.position.x = x0 - 0.16 * sst(k * 1.4); return baja && k > 9; });
           await aside(g, 'sello' + (n + 1)); baja = true; t.position.y = y0; P.pon(n); g.sfx('stab', t.position, { vol: 0.35 }); g.shake(0.08); S.n = n + 1; S.fresco = true; S.quieto = false; S.left = Math.min(Math.max(S.left, 2.2), 2.6); pl.setPose(null); pl.faceTo = null; g.hold(false);
-          if (S.n === 3 || g.bot) continue; await g.until(() => S.st === 'lee' && S.left < 8 && S.left > 2.7 || S.otra, { timeout: 14, label: 'the clerk moves on' }).catch(() => {}); S.otra = false;
+          if (S.n === 3 || g.bot) continue; g.objective('Apártate de la mesa, que se levanta', 'colaEspe'); await g.until(() => S.st === 'lee' && S.left < 8 && S.left > 2.7 || S.otra, { timeout: 14, label: 'the clerk moves on' }).catch(() => {}); S.otra = false;
         }
         await g.until(() => S.st === 'lee', { timeout: 12 }).catch(() => {}); S.vivo = false; A.stop(); A.face(g.player.pos);
         g.objective('Entrega el papel, ya con sus tres sellos', '@aduanero'); await g.use('entrega', { at: H.mesas[S.i] ? [H.mesas[S.i].x, 0.9, H.mesas[S.i].z + 0.4] : '@aduanero', label: 'Entregar el papel', r: 1.9, from: 'frente' + (S.i + 1) });
@@ -222,7 +222,7 @@ export default {
           if (G.candilOn && g.time > libre && n < 5 && !g.bot) { _r.set(pl.pos.x + Math.sin(pl.yaw) * 0.9, 1.1, pl.pos.z + Math.cos(pl.yaw) * 0.9); const p = P.find(q => !visto.has(q) && Math.abs(q.pos.x - CASA) > 2.2 && flat(q.pos, _r) < 0.95); if (p) { visto.add(p); n++; libre = g.time + 7; aside(g, 'frio'); } } return false;
         });
         if (g.bot) { await g.reach([30, 0, -5.6], { r: 2.5, marker: false }); G.candilOn = true; }
-        await g.use('bisagras', { at: [CASA + 0.45, 1.1, BARB + 0.2], label: 'Mirar las bisagras', r: 1.7, marker: false, from: 'puerta_casa', when: () => H.gozne > 0.45 }); g.music('silence');
+        await g.use('bisagras', { at: [CASA + 0.45, 1.1, BARB + 0.2], label: 'Mirar las bisagras', r: 1.7, marker: false, from: 'puerta_casa', when: () => H.gozne > 0.45 }); dicho = true; g.music('silence');
         await g.cine(async () => { m.stop(); g.hold(true); m.walkTo(g.pt('puertaMad'), { wait: false }); if (m.pos.distanceTo(pl.pos) > 5) { const q = g.pt('puerta_casa'); m.teleport(V(q.x + 4, 0, q.z + 1), -PI / 2); m.walkTo(g.pt('puertaMad'), { wait: false }); } await g.walk('puerta_casa', { r: 0.35 }); mira(g, V(CASA + 0.4, 0, BARB)); { const t0 = g.time; await g.until(() => m.pos.distanceTo(g.pt('puertaMad')) < 0.7 || g.time - t0 > 5, { label: 'she stands by her door' }); } await g.wait(0.3); m.face(V(CASA + 0.4, 0, BARB)); await g.say('bisagras'); }); viva = false; G.candilOn = false; g.hudCounts?.();
       } },
 
