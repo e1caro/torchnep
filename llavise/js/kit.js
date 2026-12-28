@@ -228,8 +228,8 @@ function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7
 }
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
 function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5, trail = null) {
-  if (SHEET && b.fino && PIECES && !half()) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
-    const g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, F, x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.6, way: trail && [trail[0], trail[1]] }); b.tris += (g.ni - t0) / 3; return; }
+  if (SHEET && b.fino && PIECES && rich(b, y)) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
+    const g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, F, x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: half() ? 0.5 : n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.72, way: trail && [trail[0], trail[1]] }); b.tris += half() ? leaves + flowers : (g.ni - t0) / 3; return; }   // a phone's house pays for it what the plain clump costs, and keeps the rest of its dress
   if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino && !half() ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino && !half() ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino && !half() ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
@@ -258,8 +258,20 @@ function vine(b, x0, x1, h, t, r) {
   }
   for (let i = 1; i < n; i++) { const g = G[i][5], l = 2 + Math.floor(r() ** 2 * 7); for (let q = 0; q < l; q++) card(b, q % 3 === 1 ? 'hoja' : 'flor', g[0] + (r() - 0.5) * 0.1, g[1] - 0.02 - q * 0.075, g[2] + 0.02, 0, 0.1, 1, 0.1 - q * 0.007, r); } // trailing ends
 }
+/** A rain pipe on the wall plane z: lengths of clay set one in the mouth of the next (or of painted zinc, soldered in rings), held by iron hoops, its foot of cast iron with a shoe that throws the water on the street. */
+function downpipe(b, m, x, z, H) {
+  const zc = z + 0.085, n = b.fino ? b.near(0.5) - b.far : 0; b.box(m, x - 0.09, H - 0.36, z + 0.02, x + 0.09, H - 0.2, z + 0.17, 'b');
+  if (n < 1) { b.lathe(m, x, 0.95, zc, [[0.045, 0], [0.045, H - 1.3]], 5); b.lathe('hierro', x, 0.12, zc, [[0.052, 0], [0.052, 0.85]], 5); return; }
+  const paid = b.tris, k = n > 1 ? 14 : 9, clay = m === 'barro', L = clay ? 0.62 : 1.15, top = H - 0.3, near = Math.min(top, n > 1 ? 4.6 : 3.4);
+  let y = 0.93; for (; y < near - 0.2; y += L) { const e = Math.min(L, top - y), w = clay ? 0.0565 : 0.0495; b.lathe(m, x, y, zc, clay ? [[0.043, 0], [0.043, e - 0.085], [0.047, e - 0.075], [w, e - 0.062], [w, e - 0.012], [w - 0.003, e - 0.003], [0.043, e]] : [[0.044, 0], [0.044, e - 0.03], [w, e - 0.024], [w, e - 0.008], [0.044, e]], k); }
+  if (y < top) b.lathe(m, x, y, zc, [[0.044, 0], [0.044, top - y]], 7);
+  for (let h = clay ? 1.42 : 1.5; h < near; h += clay ? 1.24 : 1.15) { b.lathe('hierro', x, h, zc, [[0.045, 0], [0.051, 0.002], [0.051, 0.028], [0.045, 0.03]], k); for (const s of [-1, 1]) b.box('hierro', x + (s < 0 ? -0.085 : 0.044), h, z, x + (s < 0 ? -0.044 : 0.085), h + 0.03, z + 0.012, 'b'); }
+  b.lathe('hierro', x, 0.2, zc, [[0.049, 0], [0.049, 0.62], [0.052, 0.63], [0.063, 0.645], [0.064, 0.72], [0.066, 0.735], [0.066, 0.76], [0.058, 0.765], [0.046, 0.75]], k); b.lathe('hierro', x, 0.36, zc, [[0.049, 0], [0.055, 0.006], [0.055, 0.02], [0.049, 0.026]], k);
+  const g = b._b('hierro'); if (g.v) tube(g, [[x, 0.215, zc], [x, 0.15, zc + 0.006], [x, 0.1, zc + 0.035], [x, 0.075, zc + 0.08], [x, 0.066, zc + 0.125], [x, 0.0655, zc + 0.127], [x, 0.0665, zc + 0.09]], 0.049, 0.049, k, { up: [1, 0, 0], caps: false, taper: t => t > 0.8 ? 0.86 : 1 });
+  b.tris = paid + 40;
+}
 function pot(b, x, y, z, s, r, rich = true, trail = null) {
-  b.lathe('barro', x, y, z, b.fino && b.near(y) - b.far > 0 ? [[0, 0], [0.066 * s, 0], [0.072 * s, 0.01 * s], [0.098 * s, 0.14 * s], [0.12 * s, 0.146 * s], [0.128 * s, 0.158 * s], [0.13 * s, 0.186 * s], [0.124 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s], [0, 0.168 * s]] : [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
+  if (PIECES?.tiesto && b.fino && b.near(y) - b.far > (s > 1.5 ? 0 : 1)) { b.mesh('enseres', PIECES.tiesto_l ?? PIECES.tiesto, x, y, z, s * 0.4167, r() * 6.28); } else b.lathe('barro', x, y, z, b.fino && b.near(y) - b.far > 0 ? [[0, 0], [0.066 * s, 0], [0.072 * s, 0.01 * s], [0.098 * s, 0.14 * s], [0.12 * s, 0.146 * s], [0.128 * s, 0.158 * s], [0.13 * s, 0.186 * s], [0.124 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s], [0, 0.168 * s]] : [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
   clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0, trail);
 }
 function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from the wall plane z, farol hung from its tip
@@ -451,7 +463,7 @@ const STYLES = {
   triana: { wall: ['cal', 'cal', 'cal', 'almagra', 'albero'], trim: ['almagra', 'albero', 'almagra', 'albero', 'cal'], base: ['azulejoC', 'azulejoB', 'azulejoC', 'azulejoA', 'azulejoB'], teja: 0.3, crest: ['curve', 'step', 'flat'], cierro: 0.4, arch: 0.2, fin: 'azulejoB', soberado: 0.15 },
   feria: { wall: ['cal', 'cal', 'albero', 'cal', 'cal'], trim: ['almagra', 'ladrillo', 'albero', 'ladrillo', 'albero'], base: ['almagra', 'azulejoB', 'piedra', 'albero', 'almagra'], teja: 0.5, crest: ['step', 'flat', 'flat'], cierro: 0.25, arch: 0.3, fin: 'azulejoB', soberado: 0.5 },
 };
-function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1, seen = null, again = null } = {}) {
+function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1, seen = null, again = null, probe = false } = {}) {
   const S = STYLES[style] ?? STYLES.santacruz, r = rng(seed * 7 + style.length * 101), z = d / 2, a = w / 2, H = floors * STOREY + Math.max(0, r.range(-0.15, 0.6)), info = { anchors: {} };
   if (b.fino) b.smith = dice(seed, w, 4.4); LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
   const wall = r.pick(S.wall); let trim = r.pick(S.trim), base = r.pick(S.base);
@@ -465,6 +477,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   const nb = Math.max(1, Math.min(w > 9 && floors < 3 ? 4 : 3, Math.round(w / r.range(1.95, 2.6)))), edge = 0.22, bw = (w - edge * 2) / nb, bx = i => -a + edge + bw * (i + 0.5);
   const di = !door ? -1 : nb === 3 && r.chance(0.55) ? 1 : Math.floor(r() * nb), dArch = r.chance(S.arch), dw = Math.min(r.range(1.2, 1.6), bw - 0.42), dh = dArch ? 2.8 : r.range(2.35, 2.6);
   const ww = Math.max(0.7, Math.min(r.range(0.95, 1.2), bw - 0.62)), opens = [], jobs = [];
+  if (probe) { if (di >= 0) info.anchors.door = b.world(bx(di), 0.03, z); return info; }   // only asked where its door would be
   const L = () => r.chance(lit);
   // ground floor
   const gy = 1.12, gh = r.range(1.5, 1.7);
@@ -551,7 +564,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
     }
   }
   // --- rain pipe down one party wall ---
-  if (r.chance(0.8) && detail > 0.1) { const x = a - 0.09, m = r.pick(['cal', 'barro', 'barro']); b.lathe(m, x, 0.95, z + 0.085, [[0.045, 0], [0.045, H - 1.3]], 5); b.lathe('hierro', x, 0.12, z + 0.085, [[0.052, 0], [0.052, 0.85]], 5); b.box(m, x - 0.09, H - 0.36, z + 0.02, x + 0.09, H - 0.2, z + 0.17, 'b'); }
+  const wet = r.chance(0.8), phone = Q.level === 'low'; if (wet && detail > 0.1) { const x = a - 0.09, m = r.pick(['cal', 'barro', 'barro']); downpipe(b, m, x, z, H); } else if (wet && phone) { const t = b.tris; downpipe(b, 'cal', a - 0.09, z, H); b.tris = t; }   // on a phone the bare houses keep their pipe and the pot at their door, outside their budget
 
   // --- windows, then balconies, garnish as the budget allows ---
   let big = jobs.filter(j => !j.sillrun).length; jobs.sort((p, q) => p.pri - (p.bal ? 0.5 : 0) - q.pri + (q.bal ? 0.5 : 0));
@@ -565,7 +578,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   // --- a tile picture with its own little roof, on a blank stretch of wall ---
   if (left() > 90 && style !== 'feria' && nb > 1) for (let i = 1; i < nb; i++) { const x = (bx(i - 1) + bx(i)) / 2, gap = bw - ww - 0.3; if (gap < 0.85 || !r.chance(0.6)) continue; const s = Math.min(0.3, gap / 2 - 0.12), y = STOREY + 1.35; if (jobs.some(j => j.bal && Math.abs(j.x - x) < j.w / 2 + 0.25)) continue; b.box(tile, x - s, y - s * 1.25, z, x + s, y + s * 1.25, z + 0.03, 'b'); band(b, 'ladrillo', [[x - s, y - s * 1.25], [x - s, y + s * 1.25], [x + s, y + s * 1.25], [x + s, y - s * 1.25]], 0.06, z, 0.045, { closed: true }); tiles(b, x - s - 0.1, x + s + 0.1, [y + s * 1.25 + 0.24, z], [y + s * 1.25 + 0.13, z + 0.24], 0.2); break; }
   // --- pots along the foot of the wall ---
-  if (left() > 110 && r.chance(0.5)) { const x = di >= 0 ? bx(di) + (bx(di) > 0 ? -1 : 1) * (dw / 2 + 0.45) : -a + 0.5; if (Math.abs(x) < a - 0.25) pot(b, x, 0, z + 0.3, 1.7, r); }
+  const rest = left() > 110; if ((rest || phone) && r.chance(0.5)) { const x = di >= 0 ? bx(di) + (bx(di) > 0 ? -1 : 1) * (dw / 2 + 0.45) : -a + 0.5, t = b.tris; if (Math.abs(x) < a - 0.25) pot(b, x, 0, z + 0.3, 1.7, r); if (!rest) b.tris = t; }
   info.height = yt; return info;
 }
 // Garnish is thinned out until the house fits its budget; the composition does not change.
@@ -574,15 +587,21 @@ const PLENTY = { low: 1, med: 1.5 }, WHOLE = new Map(); // times the triangles t
 function within(b, o) {
   const q = Q.detail; Q.detail = 1; try { return fits(b, o); } finally { Q.detail = q; }   // measured with the few-sided shapes, whatever is drawn afterwards
 }
-function fits(b, o) {
-  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i, d, seen; for (const detail of known !== undefined ? [known] : [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail, seen: seen = [] }); d = detail; if (t.tris <= o.budget) break; }
-  WHOLE.set(key, d); return { t, i, d, o, seen };
+const STEPS = [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0];
+function fits(b, o) {   // the richest of STEPS that keeps to the budget. The less garnish the fewer triangles, so the bare house is asked first (most of a phone's are) and the rest by halves
+  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key), drawn = new Map(); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) };
+  const draw = k => { let h = drawn.get(k); if (h) return h; const t = new Builder(), seen = [], d = STEPS[k]; t.m.copy(b.m); t.thrifty = d < 0.5; const i = houseOnce(t, { ...o, detail: d, seen }); drawn.set(k, h = { t, i, d, o, seen }); return h; }, ok = k => draw(k).t.tris <= o.budget;
+  let k = known; if (k === undefined) { let a = 0; k = 7; if (ok(7)) while (a < k) { const m = (a + k) >> 1; if (ok(m)) k = m; else a = m + 1; } WHOLE.set(key, k); }
+  return draw(k);
 }
+const KEPT = new Map();   // the last houses measured: on a phone that drawing is also the one seen from far away, asked for a moment later
+const keep = (k, t) => { KEPT.set(k, t); if (KEPT.size > 24) KEPT.delete(KEPT.keys().next().value); }, kept = k => { const t = KEPT.get(k); KEPT.delete(k); return t; };
 function house(b, o = {}) {
-  if (half() && !o.probe) { const h = within(b, o), t = builder(); t.m.copy(b.m); t.thrifty = h.t.thrifty; const i = houseOnce(t, { ...h.o, detail: h.d, again: h.seen }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
+  if (o.probe && fine()) return houseOnce(b, o);
+  if (half() && !o.probe) { const h = within(b, o), t = builder(); keep(JSON.stringify([o, Q.level]), h); t.m.copy(b.m); t.thrifty = h.t.thrifty; const i = houseOnce(t, { ...h.o, detail: h.d, again: h.seen }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
   if (fine() && !half() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
   if (plain() && level() > 2 && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
-  const { t, i } = within(b, o); b.absorb(t); return i;
+  const h = plain() && kept(JSON.stringify([o, Q.level])), { t, i } = h && h.t.m.equals(b.m) ? h : within(b, o); b.absorb(t); return i;
 }
 function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // ridge along X, slopes to front and back
   const a = w / 2, z = d / 2, R = y + 0.05 + z * pitch, e = [y + 0.05 - over * pitch, z + over], th = 0.05;

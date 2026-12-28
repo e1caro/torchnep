@@ -449,11 +449,13 @@ function paintMadera(N, W, np, seed, base, o) {
   }
   return s;
 }
+/** The bark of an orange tree: grey and nearly smooth, drawn tight, with thin cracks that open along the trunk, corky warts, and lichen in pale round spots. (Twice as long as wide would be its grain: x goes round the trunk, y up.) */
 function paintTronco(N) {
-  const s = sheet(N), { C, H, R } = s, { A, B, G, S } = fields(N), m = N - 1;
+  const s = sheet(N), { C, H, R } = s, { A, B, G } = fields(N), m = N - 1, at = (F, x, y) => F[(y & m) * N + (x & m)], q = N / 1024;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
-    const a = A[i], b = B[i], gr = G[i], w = (a * 40 | 0) + (b * 9 | 0), s1 = S[(y & m) * N + (x + w & m)], ridge = 1 - Math.abs(s1 * 2 - 1), pl = sstep(0.35, 0.8, ridge), li = sstep(0.62, 0.72, B[(x & m) * N + (y + 60 & m)] * 0.8 + a * 0.2) * 0.3, v = 0.62 + (1 - pl) * 0.5 + (gr - 0.5) * 0.22 + (b - 0.5) * 0.3, p = i * 4;
-    C[p] = 92 * v + (134 - 92 * v) * li; C[p + 1] = 74 * v + (136 - 74 * v) * li; C[p + 2] = 56 * v + (108 - 56 * v) * li; C[p + 3] = 255; H[i] = (1 - pl) * 0.006 + b * 0.004 + gr * 0.0012; R[i] = 0.9 + (gr - 0.5) * 0.1;
+    const a = A[i], b = B[i], gr = G[i], w = (b - 0.5) * 46 * q | 0, l = at(B, (x + w) * 3, y >> 1), l2 = at(B, (x + w) * 5 + 311, y), long = 1 - Math.abs(l * 2 - 1), crack = sstep(0.93, 0.995, long) * sstep(0.35, 0.6, a), fine = sstep(0.9, 1, 1 - Math.abs(l2 * 2 - 1)) * 0.4, wart = sstep(0.8, 0.9, at(B, x * 4 + 97, y * 4 + 31)) * 0.7,
+      li = sstep(0.67, 0.78, at(B, x * 3 + 401, y * 2 + 173) * 0.7 + at(B, x * 7, y * 7) * 0.3) * sstep(0.45, 0.7, a) * (0.35 + 0.5 * gr), v = 0.84 + (a - 0.5) * 0.34 + (b - 0.5) * 0.24 + (gr - 0.5) * 0.16 + (l - 0.5) * 0.14 - crack * 0.42 - fine * 0.2 + wart * 0.14, p = i * 4;
+    C[p] = 110 * v + (146 - 110 * v) * li; C[p + 1] = 96 * v + (148 - 96 * v) * li; C[p + 2] = 78 * v + (122 - 78 * v) * li; C[p + 3] = 255; H[i] = b * 0.003 + l * 0.002 + wart * 0.0025 + li * 0.0012 - crack * 0.004 - fine * 0.0012 + gr * 0.0006; R[i] = 0.86 + (gr - 0.5) * 0.12 + li * 0.06;
   }
   return s;
 }
@@ -860,7 +862,7 @@ export function makeMaterials(opts = {}) {
   let ready = Promise.resolve();
   if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048, top = opts.quality !== 'low' && opts.quality !== 'med', fino = top || !!opts.fine; texs.push(ND);
     const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', opts.quality === 'low' ? 256 : sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', { low: 512, med: 1024 }[opts.quality] ?? 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', opts.quality === 'low' ? 256 : 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
-      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), ...['enseres2', 'enseres3'].map(n => cargaObjetos(M, pic, n, !fino ? 1024 : top ? 4096 : 2048, !fino)), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M)].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
+      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), ...['enseres2', 'enseres3', 'enseres4'].map(n => cargaObjetos(M, pic, n, !fino ? 1024 : top ? 4096 : 2048, !fino)), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M)].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
     ready = carve(M, carved, { pic, quality: opts.quality ?? 'high', dress: k => { const c = CARVED[k]; weather(M[k], c, { metres: METRES[k], grainTex: GT, ground: ND, brick: M.ladrillo, relief: deep ? c.relief ?? 0 : 0, fine: opts.quality !== 'low' }); M[k].needsUpdate = true; } })
       .then(async bad => { await Promise.all(rest); if (bad.length) { only = new Set(bad); paint(); } M.info.carved = +(performance.now() - t0).toFixed(0); }); }
   Object.defineProperty(M, 'ready', { value: ready });
