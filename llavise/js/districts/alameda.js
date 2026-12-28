@@ -87,6 +87,20 @@ function shore(w, ring, land, open, { stone = false, drop = 1.5 } = {}) {
   }
 }
 
+/** The sides of the cavern: bare rock in big soft folds, darker towards the roof. They take no shadows: the edge of the shadow map drew a straight wedge across them. */
+function rock(w, x0, z0, x1, z1, h) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), low = new THREE.Color(0x2a3556), high = new THREE.Color(0x0b1024), c = new THREE.Color();
+  for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) {
+    const L = hypot(bx - ax, bz - az), n = ceil(L / 3.2), m = 9, dx = (bx - ax) / L, dz = (bz - az) / L, P = [], C = [], I = [];
+    for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) {
+      const s = i / n * L, y = k / m * h - 1.5, X = ax + dx * s, Z = az + dz * s, f = sin(X * 0.21 + Z * 0.17 + y * 0.12) * 0.9 + sin(X * 0.53 - Z * 0.47 + y * 0.31 + 2) * 0.5 + sin(X * 1.3 + Z * 1.1 - y * 0.9) * 0.22, d = i === 0 || i === n ? 0 : 0.9 + f + (k / m) ** 3 * 5;      // it leans in under the roof
+      P.push(X - dz * d, y, Z + dx * d); c.copy(low).lerp(high, min(1, (k / m) * 1.15)).multiplyScalar(1 + f * 0.16); C.push(c.r, c.g, c.b);
+      if (i < n && k < m) { const a = i * (m + 1) + k, b = a + m + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    const o = new THREE.Mesh(g, mat); o.matrixAutoUpdate = false; w.root.add(o); w.blocker([L + 2, h, 1.5], [(ax + bx) / 2, h / 2 - 1, (az + bz) / 2], atan2(-(bz - az), bx - ax) / RAD, { nav: false });
+  }
+}
+
 /** A flat top for an island, and boxes to stand on: strips across it, one every 0.8 m. */
 function top(w, ring, mat, y = 0.004) {
   const c = ring.reduce((s, p) => [s[0] + p[0] / ring.length, s[1] + p[1] / ring.length], [0, 0]), sh = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(...p)), []), P = [], U = [];
@@ -197,7 +211,7 @@ export default {
     const L = lagoon(), raw = await loadMap('alameda'), map = plan(raw, L), { K, U, P, M } = w, U2 = w.eng.U2, S = mats(w.eng.gfx), H = w.handles = { map, statues: {}, boats: [], patrolBoats: [], points: {} };
     const put = (mat, size, pos, rot = 0, o = {}) => w.box(mat, size, pos, rot, { collide: false, ...o }), R = rng(41);
     w.mood('below', { fogDensity: 0.0088, fog: 0x101a40, hemi: 0.72, keyI: 0.75 }); w.surface = 'step_sand';
-    vault(w, -58, -424, 56, 46, { y: 26, seed: 83, grates: 13 }); const rays = w.shafts.splice(0).map(q => [q.pos.x, q.pos.z]);      // drawn below, with the others
+    vault(w, -58, -424, 56, 46, { y: 26, seed: 83, grates: 13, walls: false }); rock(w, -58, -424, 56, 46, 30); const rays = w.shafts.splice(0).map(q => [q.pos.x, q.pos.z]);      // drawn below, with the others
 
     // ---------- the lagoon ----------
     const water = w.water(-37, Z1 - 2, 32, CZ, YW, { reflect: true, ripple: 0.07, flow: 0.05, color: 0x0a1626 });
