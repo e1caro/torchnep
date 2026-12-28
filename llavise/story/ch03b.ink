@@ -18,7 +18,7 @@ Sereno: Al del laurel. ¿Y al del garrote no? Mire usté que como visite a uno y
 Espe: ¿Se llevan mal?
 Sereno: No se hablan desde que los subieron. Cuatro siglos y medio, a nueve pasos, sin mirarse. Como dos cuñaos en una mudanza.
 Espe: ¿Y el pasaje a cómo está?
-Sereno: Yo no cobro en maravedíes. Yo cobro en chismes. Antes me sabía a qué hora volvía ca uno, y con quién. Ahora no vuelve nadie, y está uno seco.
+Sereno: Yo no cobro en maravedíes. Yo cobro en chismes. Antes me sabía a qué hora volvía cada uno, y con quién. Ahora no vuelve nadie, y está uno seco.
 * [Lo del Lagarto]
     Espe: El Lagarto lleva encima unas calabazas desde mil doscientos sesenta. Y no se atreve a entregarlas.
     Sereno: ¡De la infanta! ¡Lo sabía! ¡Si se le nota en el turbante!
@@ -200,7 +200,7 @@ Sereno: Al plinto que está en el agua. Rodando. Y sin salpicar, que los colorao
 -> END
 
 === leones ===
-Dos columnas más finas y dos leones, ca uno abrazao a su escudo. Miran al sur, a la espalda de los otros dos.
+Dos columnas más finas y dos leones, cada uno abrazao a su escudo. Miran al sur, a la espalda de los otros dos.
 León Uno: ¡Alto!
 León Dos: ¡Quién osa!
 León Uno: «Quién osa» lo decía yo.
@@ -237,7 +237,7 @@ César: La tenía Bruto.
 -> END
 
 === plano ===
-Un pergamino como una sábana de matrimonio. Sevilla vista desde arriba, con la muralla alrededor, y de ca puerta, una raya que se va. # sfx:page # codex:el_plano
+Un pergamino como una sábana de matrimonio. Sevilla vista desde arriba, con la muralla alrededor, y de cada puerta, una raya que se va. # sfx:page # codex:el_plano
 Espe: Esto es un cuadro de luces. Doce interruptores y el general.
 Madeja: Esto es mi casa. Mi madre las decía en este orden, mientras me peinaba. Yo me creía que era una canción.
 Madeja: Macarena, a Mérida y parriba, hasta los hielos. Córdoba, a Córdoba. Esa es fácil.

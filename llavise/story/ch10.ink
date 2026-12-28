@@ -363,7 +363,7 @@ Cuélebre: Leído y conforme.
     Voz: «Que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano».
     Espe: Ese es. Pero lo que suena detrás no es la línea. Eso son tubos. # music:organo
     Cuélebre: Hay más, delante. Llamólos por orden de la guía.
-    Voz: «Perdone usté la hora». «Perdone usté, es por una chiquilla». «Perdone usté». Y ca vez, uno que cuelga. Trece. # sfx:phone
+    Voz: «Perdone usté la hora». «Perdone usté, es por una chiquilla». «Perdone usté». Y cada vez, uno que cuelga. Trece. # sfx:phone
     Voz: «Alabao sea Dios. Contesta una». # wait:0.8
     Espe: «Número no le veo, hija». Y no se lo veía. No ve. «Ella está sonando»...
     Espe: Maese Pérez. Y yo le cobré diez euros por la poesía.

@@ -1,6 +1,7 @@
 // Capítulo 8b — La Caridad. La casa que recibe, el libro de los que llegan y un papel firmao por el peor hombre del mundo.
 // Escrito en andaluz, según la guía de STORY.md. Las variables se guardan solas en el juego.
 VAR fe_vida = false
+VAR murillo_visto = false
 VAR registro = "none"
 VAR mercy_ortiz = false
 
@@ -142,8 +143,13 @@ Murillo: Bartolomé, pa servirla. Los de los pobres son míos. Bueno: los huecos
 Murillo: Yo, que pa ir a Madrí me tuvieron que empujar. Y mis cuadros, con abrigo.
 Valdés Leal: Los míos no se los llevó nadie. # wait:0.8
 Murillo: Hombre, es que el tuyo quita las ganas de cenar.
-Espe: ¿Usté no tendrá una tumba en mi plaza? En la de Santa Cruz.
-Murillo: ¡Ahí debajo estoy! O estaba. Tiraron la iglesia y no me encuentra nadie. Si me ve usté, avise.
+{ murillo_visto:
+    Espe: ¿Se encontró usté?
+    Murillo: ¡La del callejón! No. Voy ya por Mateos Gago. Si me ve usté, avise.
+- else:
+    Espe: ¿Usté no tendrá una tumba en mi plaza? En la de Santa Cruz.
+    Murillo: ¡Ahí debajo estoy! O estaba. Tiraron la iglesia y no me encuentra nadie. Si me ve usté, avise.
+}
 Benítez: Santa Bárbara bendita... ¡La sacristía está cerrá, mi alguacil! ¡Por dentro! # auto:3.4
 Valdés Leal: Esa no va con llave. Va con la balanza. En este plato, «ni más». En este otro, «ni menos». El día que se quede derecha, se abre. No se ha quedao nunca.
 Murillo: Porque le echas sermones. Échale pan.

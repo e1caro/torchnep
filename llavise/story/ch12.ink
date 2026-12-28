@@ -399,7 +399,7 @@ Lejos cede una madera. Y otra. Y otra. Hasta doce. # sfx:gate_creak
 Espe: ¿Quién está abriendo eso? # shot:camEspe2:@espe:32
 Madeja: Nadie. Es por la mañana. # shot:camEspe2:@madeja:34
 Viene gente por toas las calles. Con maletas, con mulos, con el abrigo puesto. A una señora mu vieja la traen en una silla, y viene dando órdenes. # shot:camFila:camFilaL:52
-Madeja: Mi bisabuela. Y aquellas dos, ca una por una acera, son mis tías. Todavía no se hablan.
+Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Todavía no se hablan.
 { tren == "aviso":
     Y una que anda mu derecha, mirando pa tos laos, como quien se dejó algo en la lumbre. Se para. # shot:camTres:@madeja:34
     Madeja: No me he movío, mamá.

@@ -65,9 +65,9 @@ Quinto: Yo no he visto na. Estaba contando nubes. No hay nubes. Cero. Mira, eso 
 -> END
 
 === galeria ===
-Un pozo cuadrao de ladrillo, setenta metros pa abajo. Y dando vueltas por la paré, una rampa y otra rampa y otra. En ca esquina, un farol blanco.
+Un pozo cuadrao de ladrillo, setenta metros pa abajo. Y dando vueltas por la paré, una rampa y otra rampa y otra. En cada esquina, un farol blanco.
 Espe: Madre mía. Es una lavadora. Una lavadora de ladrillo.
-Madeja: Han apagao los faroles de las rampas y han puesto uno de ellos en ca descansillo. Pa que nadie doble una esquina sin que lo vean.
+Madeja: Han apagao los faroles de las rampas y han puesto uno de ellos en cada descansillo. Pa que nadie doble una esquina sin que lo vean.
 Espe: Po entonces la cosa es fácil. En las rampas, a oscuras. En las esquinas, deprisa. Y cuando suba alguien, nos metemos donde quepamos.
 Madeja: Por fuera hay cuartos colgaos. Mi bisabuela decía que eran pa guardar los caballos cansaos.
 Espe: Y si hace falta que miren pa otro lao, una naranja por el hueco. Setenta metros de naranja. Eso tiene que sonar a gloria.
@@ -100,7 +100,7 @@ Benítez: ¡Ruido en el hueco! ¡Artículo cuarto: to ruido se persigue hacia ab
 -> END
 
 === hamete ===
-Un cuarto lleno de campanas envueltas en paño negro, ca una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta, y un megáfono en la mano. # face:hamete:espe
+Un cuarto lleno de campanas envueltas en paño negro, cada una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta, y un megáfono en la mano. # face:hamete:espe
 Hamete: (mu bajito, por el megáfono apagao) Buenas noches.
 Espe: ¿Por qué habla usté así?
 Hamete: Porque está prohibío lo otro. Hamete, almuédano, año mil ciento noventa y ocho. Yo estrené esta torre. Subía en burro. Ojú, el burro, qué esaborío.
@@ -327,7 +327,7 @@ Los cuatro heraldos se miran. Uno escupe en las manos.
 -> END
 
 === hernando ===
-Un señor con anteojos y una pluma en ca oreja le pasa el deo al lomo de una fila de libros que no se acaba. # face:hernando:espe
+Un señor con anteojos y una pluma en cada oreja le pasa el deo al lomo de una fila de libros que no se acaba. # face:hernando:espe
 Hernando: Quince mil trescientos sesenta y nueve. Falta uno. ¿Ha devuelto vuestra merced todo lo que le prestaron?
 Espe: ¿A mí quién me ha prestao na?
 Hernando: Eso dicen todos. Hernando Colón, para servirla. Los quise tener todos: los buenos, los malos y las coplas de ciego. Y en cada uno apunté dónde lo compré, qué día y cuánto me costó. # codex:hernando_colon

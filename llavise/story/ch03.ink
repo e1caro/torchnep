@@ -2,6 +2,7 @@
 VAR ortiz_lied = false
 VAR giganta_debt = false
 VAR trato_con_medida = false
+VAR pendon_abre = false
 
 === reveal ===
 Espe: Cuarenta y siete, cuarenta y ocho... No mires pabajo. No mires pabajo. ...Ya he mirao.
@@ -423,4 +424,55 @@ Espe: ...La Alameda. Yo he vomitao en la Alameda.
 A Madeja le entra la risa, sola, tapándose la boca con los dedos azules.
 Madeja: «Con las llaves dentro». Ahora lo he cogío.
 Al fondo se acaba la calle, y donde tenía que haber otra calle hay un brillo negro que se mueve. Encima del brillo, mu altos, dos señores de piedra que no se hablan.
+-> END
+
+// ---------- optional encounters
+
+=== aguador ===
+Un hombre con dos cántaros y una copa de cristal fino. En el fondo de la copa hay un higo. # codex:aguador
+Aguador: Agua fresca. Lleva higo, que le quita lo malo.
+Espe: ¿Lo malo de qué?
+Aguador: Del agua. Del higo no me han dao queja.
+Espe: ¿Y usté cuándo se murió, si no es mucho preguntar?
+Aguador: Yo no. El oficio. Pusieron los grifos, bajó el oficio, y bajé yo detrás con los cántaros. Aquí viene a parar to lo que se deja de hacer.
+Espe: ¿Y sois muchos?
+Aguador: El lañador, el de los colchones, el que arreglaba paraguas. El mes pasao bajó un videoclub. Entero. Con uno dentro que iba a devolver una cinta.
+Espe: ...¿Cerrajeros?
+Aguador: Todavía no ha bajao ninguno. Bebe, anda.
+Está fría. Sabe a barro y a julio. # sfx:step_water # give:duende:1
+Aguador: Y la copa me la devuelves. Que una vez me la pintaron y desde entonces está mu creída.
+-> END
+
+=== pendon ===
+Tres tejedores con un pendón verde más viejo que los tres, delante de una puerta con candao. # codex:pendon_verde
+Tejedor: ¡Pan! ...Perdone usté. Es que si no se grita cada dos por tres, se enfría.
+Tejedora: Quinientos años con el pendón en lo alto. A mí ya no me baja el brazo.
+Espe: ¿Y ahí dentro qué hay?
+Tejedor: Trigo. Del año veintiuno.
+Espe: ¿Del veintiuno de quién?
+Tejedora: De Carlos Quinto. El pan se puso a precio de anillo. Lo pedimos por las buenas y no se enteraron. Así que sacamos el pendón de la iglesia, y se enteraron.
+Tejedor: Y esta puerta la íbamos a abrir el jueves.
+Espe: Pero si hoy es jueves.
+Tejedora: Po eso mismo le digo yo a él.
+* [Abrirles el candao]
+    Espe: Quítense de la luz. Esto son tres pernos y mu mala leche.
+    ~ pendon_abre = true
+* [Hoy no, que me buscan]
+    Espe: Hoy no puedo. Que a mí también me buscan.
+    Tejedora: Ah. Po bienvenía. Si te cansas de correr, aquí se grita sentao.
+- -> END
+
+=== pendon_abierto ===
+El candao cae. Dentro hay un costal de trigo. Uno. Y un cartelito: «Reservao». # sfx:lock_open
+Tejedor: ...Uno.
+Tejedora: Uno es uno. De ahí salen cuarenta roscas.
+Tejedor: ¿Y ahora qué se grita?
+Tejedora: Ahora se grita «gracias». Venga.
+Tejedor: ¡Gracias! # wait:0.7
+Tejedor: ...Me ha salío flojito.
+Espe: De no usarla.
+-> END
+
+=== pendon_no ===
+Tejedora: Déjalo, hija. Si ha aguantao quinientos años, aguanta hasta el jueves. # auto:3.4
 -> END
