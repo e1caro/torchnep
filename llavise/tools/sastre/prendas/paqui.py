@@ -16,7 +16,7 @@ def blusa(C):
     tirilla(G, C, dict(peso=.22, ku=1500, kv=1500, ks=200, b=(3e-5, 3e-5), mu=.35, g=.0014), alto=.040)
     def oculta(k, P): return (np.abs(P[:, 0]) > .125) | (P[:, 1] < 1.09) if k[:3] == 'del' else P[:, 1] < G.med['yb'] - .05 if k[:3] == 'esp' else np.zeros(len(P), bool)
     G.meta = dict(oculta=oculta, capas=[], color=(.60, .54, .42), dobladillo=[], sin_costura=['del_i.centro', 'del_d.centro', 'cuello.fin', 'cuello.ini'], relieve=lambda G, k, P: plancha(P[:, 0]) - .0006 * np.exp(-((np.abs(P[:, 0]) - .016) / .0012) ** 2) if k[:3] == 'del' else np.zeros(len(P)), piel=.004, niveles=NIVELES, dens=lambda n: lambda P: np.full(len(P), .8),
-        etapas=[dict(h=.018), dict(h=.011), dict(h=.0075)], clase='', orden=0, telas=[dict(tela='saten', color='ddd0b2')]); return G
+        etapas=[dict(h=.018), dict(h=.011), dict(h=.0075)], clase='', orden=0, adornos=lambda G, F, i: ad.lazo(F, i, 'del_i', (.0006, G.med['yc'] - .002), [(.0006, y) for y in np.linspace(G.med['yc'] - .004, 1.20, 9)], ala=.066, ancho=.046, cae=.62), telas=[dict(tela='saten', color='ddd0b2')]); return G
 
 
 def falda(C):
@@ -42,7 +42,7 @@ def chaqueta(C):
     def relieve(G, k, P):
         h = np.zeros(len(P)); x, y = P[:, 0] * (1 if k[-1] == 'i' else -1), P[:, 1]
         if k[:3] == 'del':
-            u = P[:, 0]; v = np.clip((y - (ro - .27)) / .02, 0, 1) * np.clip((ro - y) / .01, 0, 1); h += v * (plancha(u) + .0016 / (1 + np.exp(np.clip((u - .021) / .0006, -50, 50))) - .0003 * np.exp(-((u - .014) / .0011) ** 2))   # the right front laps over the left one and its edge falls 2 cm past the middle
+            u = P[:, 0]; v = np.clip((y - (ro - .27)) / .02, 0, 1) * np.clip((ro - y) / .01, 0, 1); h += v * (plancha(u) + .0016 * np.exp(-np.maximum(.021 - u, 0) / .012) / (1 + np.exp(np.clip((u - .021) / .0006, -50, 50))) - .0003 * np.exp(-((u - .014) / .0011) ** 2))   # the right front laps over the left one and its edge falls 2 cm past the middle
             for cx, cy in bol:   # pocket flaps
                 a, b = x - cx, y - cy - (x - cx) * .10; t = np.maximum(np.abs(a) - .066, np.maximum(-b - .046, b)); h += .0017 / (1 + np.exp(np.clip(t / .0007, -50, 50))) - .0005 * np.exp(-((t + .006) / .0011) ** 2) - .0010 * np.exp(-((b - .003) / .0014) ** 2) * (np.abs(a) < .070)
         if k[:6] == 'solapa': h += -.0005 * np.exp(-((cKDTree(reparte(G.p[k].borde('canto'), 300)).query(P)[0] - .007) / .0012) ** 2)

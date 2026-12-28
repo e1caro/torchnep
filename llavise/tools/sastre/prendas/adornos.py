@@ -69,3 +69,23 @@ def correa(F, i, piezas, guia, sube=.0035, ancho=.026, grueso=.0032, zona=0, heb
         j = np.abs(l / l[-1] - hebilla).argmin(); q = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float); A = q * [a + .0065, .0150]; B = q * [a - .0005, .0085]; al = grueso + .0022; f = lambda Q, z: P[j] + b[j] * Q[:, :1] + t3[j] * Q[:, 1:] + n[j] * z; k = np.arange(4); g = (k + 1) % 4; d3 = un(b[j] * A[:, :1] + t3[j] * A[:, 1:]); X = np.vstack([f(A, al), f(B, al), f(A, al), f(A, 0)]); N = np.vstack([un(n[j] + .35 * d3), un(n[j] - .35 * d3), d3, d3]); tr = np.vstack([np.c_[k, g, g + 4], np.c_[k, g + 4, k + 4], np.c_[k + 8, g + 8, g + 12], np.c_[k + 8, g + 12, k + 12]])
         c = np.cross(X[tr[:, 1]] - X[tr[:, 0]], X[tr[:, 2]] - X[tr[:, 0]]); m = (c * N[tr].sum(1)).sum(1) < 0; tr[m] = tr[m][:, ::-1]; o.append(dict(X=X, N=N, T=tr, V=np.repeat(V[j:j + 1], 16, 0), uv1=np.tile(A, (4, 1)), p=np.array([p[j]] * 16, object), zona=zh))
     return o
+
+
+def malla_de(P, cierra=False):
+    """triangles of a grid of points (rows, columns)"""
+    r, h = P.shape[:2]; e = (np.arange(r - 1)[:, None] * h + np.arange(h - 1)).ravel(); return np.vstack([np.c_[e, e + 1, e + h + 1], np.c_[e, e + h + 1, e + h]])
+
+
+def lazo(F, i, k, c, cuelga, ala=.088, ancho=.052, cola=(.135, .165), zona=0, cae=.35):
+    """a soft bow: two loops, two ends and the knot. c: place of piece k where it is tied; cuelga: places down the cloth that the ends lie on"""
+    X, N, _, _ = [q[0] for q in base(F, k, c)]; n = N * [1, .3, 1]; n /= np.linalg.norm(n); Y = np.array([0, 1., 0]); U = np.cross(Y, n); U /= np.linalg.norm(U); c0 = X + n * .012; o = []; un = lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
+    ns, nw = [(13, 6), (8, 3), (5, 2)][i]; s = np.linspace(0, 1, ns); w = np.linspace(-.5, .5, nw); S, W = np.meshgrid(s, w, indexing='ij')
+    for lado in (1, -1):
+        a = np.sin(np.pi * S) ** .75; an = .017 + (ancho - .017) * np.sin(np.pi * S) ** .6; out = ala * a * (1 + .10 * W * lado); prof = .017 * np.cos(np.pi * S) * np.abs(np.cos(np.pi * S)) ** -.35 * (.45 + .75 * np.sin(np.pi * S)); arruga = .0030 * np.cos(W * 2 * np.pi * 2.1 + lado) * (1 - a) ** .6 * np.sign(.5 - S + 1e-9); d = un(U * lado - Y * (cae + .06 * lado)); e = un(np.cross(n, d) * lado); e = e * np.sign(e @ Y)
+        P = c0 + d * (out + .004)[..., None] + e * (W * an)[..., None] + n * (prof + arruga)[..., None]; q = une(P.reshape(-1, 3), malla_de(P), np.broadcast_to(n, (P.size // 3, 3)) * np.sign(.5 - S).reshape(-1, 1), np.repeat(np.atleast_2d(c), P.size // 3, 0), k, zona, np.stack([W * .06 + .1 * lado, S * 2 * ala], -1).reshape(-1, 2)); o.append(q)
+    cu = np.asarray(cuelga, float); B, Nb, _, _ = base(F, k, cu); lb = np.r_[0, np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=1))]; nr = [(9, 5), (5, 3), (3, 2)][i]
+    for lado, L in zip((1, -1), cola):
+        v, x = np.linspace(0, 1, nr[0]), np.linspace(-.5, .5, nr[1]); V, Xx = np.meshgrid(v, x, indexing='ij'); l = V * L + Xx * .45 * ancho * lado * np.clip(V * 3 - 2, 0, 1); ce = lambda f, q: np.stack([np.interp(q, lb, f[:, z]) for z in range(3)], -1); an = np.interp(v, [0, .2, 1], [.016, .032, ancho * 1.05])[:, None]; pl = .0048 * np.cos(Xx * 2 * np.pi * 1.25 + .8 * lado) * (1 - .45 * V)
+        P = ce(B, l) + ce(Nb, l) * (.0085 + pl + .008 * np.exp(-V / .12))[..., None] + U * (lado * (.007 + .026 * V) + Xx * an)[..., None]; VV = np.stack([np.interp(l, lb, cu[:, z]) for z in (0, 1)], -1).reshape(-1, 2); o.append(une(P.reshape(-1, 3), malla_de(P), np.broadcast_to(n, (P.size // 3, 3)), VV, k, zona, np.stack([Xx * an + .3 * lado, -V * L], -1).reshape(-1, 2)))
+    m, q = [(10, 6), (7, 4), (5, 3)][i]; t, f = np.meshgrid(np.arange(m + 1) / m * 2 * np.pi, np.linspace(-1, 1, q) * np.pi / 2 * .98, indexing='ij'); R = 1 + .10 * np.sin(3 * t + 2 * f); P = c0 + n * .004 + U * (R * np.cos(f) * np.cos(t) * .0125)[..., None] + n * (R * np.cos(f) * np.sin(t) * .0135)[..., None] + Y * (np.sin(f) * .0165)[..., None]; o.append(une(P.reshape(-1, 3), malla_de(P), (P - c0 - n * .004).reshape(-1, 3), np.repeat(np.atleast_2d(c), P.size // 3, 0), k, zona, np.stack([t * .012, f * .016], -1).reshape(-1, 2)))
+    return o
