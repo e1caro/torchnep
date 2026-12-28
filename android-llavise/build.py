@@ -20,7 +20,7 @@ ENV = Path.home() / "android-dev" / "env.sh"
 KEY = Path.home() / ".android" / "debug.keystore"
 BASH = "C:/Program Files/Git/bin/bash.exe" if Path("C:/Program Files/Git/bin/bash.exe").exists() else "bash"
 SHELL = 1  # raise it when the game needs something new from the Java side: older apps then leave that version alone
-DENSE = ("h_espe.glb", "b_jacket.glb", "lista.json", *(f"h_{n}.glb" for n in (  # of the dense people for computers a phone uses the heads of the cast: FINE in js/main.js
+DENSE = ("h_espe.glb", "b_jacket.glb", "lista.json", "cara.bin", *(f"h_{n}.glb" for n in (  # of the dense people for computers a phone uses the heads of the cast: FINE in js/main.js
     "madeja maese inq remedios paqui nino seno encarna candao grey irving donjuan murillo valdesleal aguador manara tejedora tejedor1 tejedor2 tieso vieja amolao chiflo ortiz of1 of2 of3 beanie wood").split()))
 
 
