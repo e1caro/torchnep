@@ -22,7 +22,17 @@ TIPOS = {
 }
 
 
+HOMBRERAS = {'paqui_h': ('paqui', .024, .020)}   # the same person with shoulder pads on, only to cut and drape a jacket: (type, metres up, metres outwards)
+
+
+def hombrera(X, C, sube, sale):
+    """square shoulders: the slope from the neck is filled up to a nearly level line and the top of the arm goes out"""
+    tr = C.grupo('Head', 'Hand', 'Finger', 'Forearm') < .3; sv = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); ax = np.abs(X[:, 0]); g = np.arange(.05, .30, .01); top = np.array([X[tr & (np.abs(ax - q) < .009)][:, 1].max() for q in g]); t = np.interp(ax, g, top); y0 = np.interp(.085, g, top); linea = y0 - .10 * (ax - .085) + sube * .3
+    f = sv(.075, .16, ax) * (1 - sv(.225, .32, ax)); w = sv(t - .13, t - .015, X[:, 1]) * tr; Y = X.copy(); Y[:, 1] += f * w * np.clip(linea - t, 0, sube * 2.2); Y[:, 0] += np.sign(X[:, 0]) * sale * sv(.13, .20, ax) * (1 - sv(.23, .34, ax)) * w; return Y
+
+
 def cambia(ent, tipo, sal):
+    pad = HOMBRERAS.get(tipo); tipo = pad[0] if pad else tipo
     d = dict(np.load(ent, allow_pickle=False)); C = Cuerpo(ent, 'reposo'); X = C.V0.astype(float).copy(); K = vecinos(C.F, len(X)); mujer = X[:, 1].max() < 1.77
     fin = np.clip(1 - 2.2 * C.grupo('Head', 'Hand', 'Finger', 'Foot', 'Toe', 'Neck', 'Eye', 'Jaw'), 0, 1); bra = np.clip(C.grupo('UpperArm', 'Forearm'), 0, 1); pie = np.clip(C.grupo('Thigh', 'Calf'), 0, 1); y = X[:, 1]
     if mujer: # the bob she wears would hold a collar or a shawl away from the neck: the skull only
@@ -40,6 +50,7 @@ def cambia(ent, tipo, sal):
     n = N.copy(); t = (1 - bra) * np.clip((y - .85) / .1, 0, 1); n[:, 1] *= 1 - .8 * t; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); X = X + n * a[:, None]; s = (np.clip(np.abs(a) / .01, 0, 1) * fin)[:, None]
     for _ in range(6): X = X + .5 * s * (K @ X - X); X = X - .52 * s * (K @ X - X)
     X[:, 0] = np.where(pie > .5, np.sign(X[:, 0]) * np.maximum(np.abs(X[:, 0]), .004), X[:, 0])   # thighs may touch, not cross
+    if pad: X = hombrera(X, C, *pad[1:]); X = X + .3 * (K @ X - X) * (y > 1.25)[:, None]
     d['V'] = X; np.savez_compressed(sal, **d); c = Cuerpo(sal, 'reposo'); print(tipo, 'girth bust / waist / belly / hip', *[round(c.talle(v), 3) for v in (1.22, 1.10, 1.02, .92)])
 
 

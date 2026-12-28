@@ -1,11 +1,12 @@
-# The picture of real strands for heads of hair, brows and lashes (cabello.py).   blender -b --factory-startup -P haces.py -- <out folder> [size=2048]   then   python haces.py <out folder>
+# The picture of real strands for heads of hair, brows and lashes (cabello.py).   blender -b --factory-startup -P haces.py -- <out folder> [size=2048] [rizos]   then   python haces.py <out folder> [rizos]
 # A card is some eleven millimetres wide and carries two hundred hairs at nearly their true thickness, gathered in small tufts that stand one before the other: from far away the tufts are still seen, from near each hair.
 # Two renders: luz (how much sky reaches each hair, times its own tone) and dato (which way it runs, which tuft it is of). The second step puts them into one picture:
-#   green: light of the strand, 0..1      red - green: how it leans across the card (tangent sideways / along, times .25, limit 1)      blue - green: the tuft's own number, -.25 .. .25      alpha: how much of the pixel is hair
+#   green: light of the strand, 0..1      red - green: how it leans across the card (tangent sideways / along, up to .25; in the picture of curls up to 2.5)      blue - green: the tuft's own number, -.25 .. .25      alpha: how much of the pixel is hair
 # The difference lies in the colour, which a WebP keeps at half the size, and the fine drawing in the grey, which it keeps whole.
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from celdas import HACES as CELLS
+from celdas import HACES, RIZOS
+CURLY = 'rizos' in sys.argv; CELLS = RIZOS if CURLY else HACES; LEAN = 2.5 if CURLY else .25      # how much lean the picture can tell
 try: import bpy
 except ImportError: bpy = None
 
@@ -18,7 +19,7 @@ def pack(d):
         for _ in range(7): f, g = gaussian_filter(x * (w > .2), s), gaussian_filter((w > .2).astype(float), s); k = m < .5; o = np.where(k & (g > .02), f / np.maximum(g, 1e-6), o); m = np.where(k & (g > .02), 1, m); s *= 1.9
         return np.where(m > .5, o, .4)
     L = fill(L, A); p = np.percentile(L[A > .8], [2, 99]); L = np.clip((L - p[0]) / (p[1] - p[0]), 0, 1) * .62 + .19; F = np.clip((fill(Q[..., 0], A) - .5) * 2, -1, 1) * .19; I = (fill(Q[..., 1], A) - .5) * .38
-    im = np.stack([L + F, L, L + I, A], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/haces.png'); print('hair in the picture', A.mean().round(3), 'light', np.percentile(L[A > .5], [5, 50, 95]).round(2))
+    im = np.stack([L + F, L, L + I, A], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{"rizos" if CURLY else "haces"}.png'); print('hair in the picture', A.mean().round(3), 'light', np.percentile(L[A > .5], [5, 50, 95]).round(2))
 
 
 def draw(d, size):
@@ -30,11 +31,31 @@ def draw(d, size):
             k = r.choice(tufts, p=thick); q = np.clip(c[k] * spread + r.normal(0, .75 / tufts ** .8), -spread, spread); a = r.random() ** 1.5 * back; b = np.clip(end[k] - r.random() ** 2 * short * .5, a + .1, 1); y = np.linspace(a, b, N); s = (y - a) / (b - a); al = r.random() < lone
             pull = np.clip((y - .08) / .8, 0, 1) ** 1.2 * (0 if al else conv); x = q + (c[k] * spread - q) * pull; x = x * (1 - tip * np.clip((y - .25) / .75, 0, 1) ** 1.6); x += wave * (np.sin(y * 5.2 + ph[k, 0]) + .45 * np.sin(y * 11 + ph[k, 1])) * (.25 + .75 * y); m = loose * (2.4 if al else 1); x += m * (np.sin(y * r.uniform(3, 7) + r.random() * 6.3) * .7 + np.sin(y * r.uniform(9, 17) + r.random() * 6.3) * .25) * (.15 + y); x += fan * q * y + bow * y * y
             X = cx + np.clip(x, -1.0, 1.0) * half; Y = -(v0 + y * H * .985 + .006 * H); Z = (z[k] * dep + r.random() * .22 + (.30 if al else 0)) * .6 + .25 * (1 - (x / 1.0) ** 2); dx = np.gradient(X) / np.maximum(np.abs(np.gradient(Y)), 1e-6)
-            L.append(np.stack([X, Y, Z], 1)); R.append(rad * r.uniform(.75, 1.3) * np.interp(s, [0, .04, .7, 1], [.7, 1, .9, thin])); T.append(np.full(N, np.clip(.56 + .20 * (own[k] - .5) + r.normal(0, .13), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / .25, 0, 1), np.full(N, own[k] * .8 + .2 * r.random()), Z], 1))
-    lock('denso', 330, 17, conv=.45, tip=.12, short=.14, dep=.8); lock('denso2', 300, 13, conv=.6, tip=.22, wave=.06, short=.22, dep=.9); lock('mechon', 230, 10, conv=.75, tip=.45, wave=.07, short=.35, back=.05, dep=.9); lock('mechon2', 200, 8, conv=.8, tip=.6, wave=.10, short=.4, back=.06, loose=.05, dep=.9)
-    lock('ralo', 95, 12, conv=.5, tip=.2, wave=.10, short=.45, back=.10, loose=.08, lone=.3); lock('punta', 190, 6, conv=.85, tip=.93, wave=.05, short=.45, back=.04, dep=.9); lock('sueltos', 13, 7, conv=.2, tip=.0, wave=.20, short=.55, back=.18, loose=.16, lone=.7, rad=.0052, thin=.4); lock('sueltos2', 8, 6, conv=.2, tip=.1, wave=.28, short=.5, back=.2, loose=.22, lone=.8, rad=.0050, thin=.4)
-    lock('corto', 80, 18, conv=.3, tip=.15, wave=.05, short=.65, back=.35, loose=.06, lone=.3, rad=.0052, thin=.15); lock('ceja', 46, 14, conv=.15, tip=.1, wave=.03, short=.6, back=.42, loose=.05, lone=.4, rad=.0092, thin=.08, bow=.16); lock('pestana', 17, 7, conv=.55, tip=.0, wave=.0, short=.35, back=.0, loose=.015, lone=.1, rad=.0125, thin=.08, fan=.12)
-    lock('casco', 700, 40, conv=.2, tip=0, short=.05, back=.0, spread=1.0, rad=.0065, side=False); lock('casco', 500, 40, conv=.2, tip=0, short=.8, back=.8, spread=1.0, rad=.0065, side=False)
+            L.append(np.stack([X, Y, Z], 1)); R.append(rad * r.uniform(.75, 1.3) * np.interp(s, [0, .04, .7, 1], [.7, 1, .9, thin])); T.append(np.full(N, np.clip(.56 + .20 * (own[k] - .5) + r.normal(0, .13), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / LEAN, 0, 1), np.full(N, own[k] * .8 + .2 * r.random()), Z], 1))
+    def coil(cell, n, bands, turns, amp, flat=.34, uneven=.12, free=.12, tip=.35, short=.2, back=.0, rad=.0050, first=.10, slack=.5, dep=.5, side=0, thin=.3):
+        """A lock wound round nothing, as a telephone cord. bands: the flat bundles it is made of, each a little out of step; flat: how wide the bundle lies along the axis, in turns; free: how many hairs left the bundle and curl on their own; slack: how unlike one turn is to the next; side: how far apart the axes of the bundles stand."""
+        u0, v0, u1, v1 = CELLS[cell]; W, H, cx = u1 - u0, v1 - v0, (u0 + u1) / 2; half = W * .47; M = int(26 * turns) + 12; ph = r.uniform(-.5, .5, bands) * (1.0 if side == 0 else 6.3); ax = np.linspace(-1, 1, bands) * side + r.normal(0, .02, bands); own = r.random(bands); g = np.linspace(0, 1, M); end = 1 - short * r.random(bands) * .7; dr = [np.sin(g * r.uniform(5, 9) + r.random() * 6.3) * slack + np.sin(g * r.uniform(11, 17) + r.random() * 6.3) * slack * .5 for _ in range(bands)]; am = [1 + .22 * np.sin(g * r.uniform(8, 16) + r.random() * 6.3) for _ in range(bands)]; wa = [.10 * np.sin(g * r.uniform(3, 6) + r.random() * 6.3) for _ in range(bands)]
+        for i in range(n):
+            k = r.integers(bands); al = r.random() < free; d = r.uniform(-1, 1) * flat; a = r.random() ** 2 * back; b = np.clip(end[k] - r.random() ** 2 * short * .6, a + .15, 1); y = np.linspace(a, b, M); s = (y - a) / (b - a); at = lambda q: np.interp(y, g, q); f = 6.283 * (turns * y + (r.normal(0, .16) if al else 0)) + ph[k] + at(dr[k]) + (r.uniform(.2, .9) * np.sin(y * r.uniform(6, 14) + r.random() * 6.3) if al else r.normal(0, .10)); A = amp * at(am[k]) * max(.3, 1 + r.normal(0, uneven * (2.2 if al else 1))) * (first + (1 - first) * np.clip(y / .10, 0, 1)) * (1 - tip * np.clip((s - .72) / .28, 0, 1)); x = ax[k] + at(wa[k]) + A * np.sin(f) + .02 * np.sin(y * 40 + r.random() * 6.3); Z = A * np.cos(f)
+            Y = -(v0 + np.clip(y * .965 + .012 + d / turns * np.clip(s / .06, 0, 1) * np.clip((1 - s) / .05, .2, 1), .001, .998) * H); X = cx + np.where(np.abs(x) > .72, np.sign(x) * (.72 + .27 * np.tanh((np.abs(x) - .72) / .27)), x) * half; Z = Z * half + (own[k] - .5) * dep * .3 + r.random() * .05; q = np.stack([X, Y, Z], 1); t = np.gradient(q, axis=0); dx = t[:, 0] / np.maximum(np.abs(t[:, 1]), 1e-6) * -np.sign(t[:, 1] + 1e-9)
+            L.append(q); R.append(rad * r.uniform(.75, 1.3) * np.interp(s, [0, .04, .8, 1], [.7, 1, .9, thin])); T.append(np.full(M, np.clip(.56 + .20 * (own[k] - .5) + r.normal(0, .12), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / LEAN, 0, 1), np.full(M, own[k] * .8 + .2 * r.random()), Z], 1))
+    if CURLY:
+        coil('muelle', 330, 3, 7.5, .56, flat=.30, free=.10, slack=.55); coil('muelle2', 280, 4, 6.2, .58, flat=.26, free=.16, slack=.8, uneven=.16, short=.3); coil('onda', 330, 5, 3.3, .40, flat=.16, free=.10, slack=.9, side=.30, short=.35, tip=.6, uneven=.2)
+        coil('espuma', 170, 11, 8.5, .34, flat=.18, free=.5, slack=1.6, side=.55, short=.5, back=.12, uneven=.3); coil('sueltos', 15, 9, 6, .34, flat=.1, free=.8, slack=1.6, side=.5, short=.6, back=.25, uneven=.3, rad=.0056)
+        coil('anillo', 60, 3, 1.5, .62, flat=.16, free=.2, slack=.5, short=.4, tip=.55, rad=.0056); coil('anillo2', 46, 4, 1.1, .55, flat=.14, free=.3, slack=.7, side=.25, short=.5, tip=.5, rad=.0056); coil('casco', 520, 26, 5, .16, flat=.2, free=.3, slack=1.5, side=.86, short=.1, back=.05, rad=.0062)
+    else:
+        lock('denso', 330, 17, conv=.45, tip=.12, short=.14, dep=.8); lock('denso2', 300, 13, conv=.6, tip=.22, wave=.06, short=.22, dep=.9); lock('mechon', 230, 10, conv=.75, tip=.45, wave=.07, short=.35, back=.05, dep=.9); lock('mechon2', 200, 8, conv=.8, tip=.6, wave=.10, short=.4, back=.06, loose=.05, dep=.9)
+        lock('ralo', 95, 12, conv=.5, tip=.2, wave=.10, short=.45, back=.10, loose=.08, lone=.3); lock('punta', 190, 6, conv=.85, tip=.93, wave=.05, short=.45, back=.04, dep=.9); lock('sueltos', 13, 7, conv=.2, tip=.0, wave=.20, short=.55, back=.18, loose=.16, lone=.7, rad=.0052, thin=.4); lock('sueltos2', 8, 6, conv=.2, tip=.1, wave=.28, short=.5, back=.2, loose=.22, lone=.8, rad=.0050, thin=.4)
+        lock('corto', 80, 18, conv=.3, tip=.15, wave=.05, short=.65, back=.35, loose=.06, lone=.3, rad=.0052, thin=.15)
+        lock('casco', 700, 40, conv=.2, tip=0, short=.05, back=.0, spread=1.0, rad=.0065, side=False); lock('casco', 500, 40, conv=.2, tip=0, short=.8, back=.8, spread=1.0, rad=.0065, side=False)
+        # a coat of short hair, one over the other like fur; it goes on where it ends: what leaves below comes in above
+        u0, v0, u1, v1 = CELLS['rapado']; W, H = u1 - u0, v1 - v0; n = 1500
+        for i in range(n):
+            y0, x0, l = r.random() * H, u0 + r.uniform(.02, .98) * W, r.uniform(.45, .85); g = np.linspace(0, 1, 14); le = r.normal(.07 * np.sin(x0 * 9 + y0 * 5), .07); X = x0 + le * l * g + r.normal(0, .035) * g ** 2; Y = y0 + l * g; Z = .05 + .30 * g + r.random() * .10; own = r.random()
+            for up in (0, H):
+                m = (Y - up > 0) & (Y - up < H) & (X > u0) & (X < u1)
+                if m.sum() < 3: continue
+                L.append(np.stack([X, -(v0 + Y - up), Z], 1)[m]); R.append((.0060 * r.uniform(.8, 1.3) * np.interp(g, [0, .7, 1], [1, .9, .3]))[m]); T.append(np.full(m.sum(), np.clip(.54 + r.normal(0, .15), .18, 1.0))); G.append(np.stack([np.full(14, np.clip(.5 + .5 * le / LEAN, 0, 1)), np.full(14, own), Z], 1)[m])
     c = bpy.data.hair_curves.new('pelo'); c.add_curves([len(x) for x in L]); c.attributes['position'].data.foreach_set('vector', np.concatenate(L).astype('f4').ravel())
     for k, v in (('radius', R), ('tono', T)): (c.attributes.get(k) or c.attributes.new(k, 'FLOAT', 'POINT')).data.foreach_set('value', np.concatenate(v).astype('f4'))
     c.attributes.new('dato', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.concatenate(G).astype('f4').ravel()); o = bpy.data.objects.new('pelo', c); S.collection.objects.link(o)
@@ -48,5 +69,5 @@ def draw(d, size):
     print('hairs', len(L))
 
 
-if bpy: a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[0], exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); draw(a[0], int((a + ['2048'])[1]))
+if bpy: a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[0], exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); draw(a[0], int(([x for x in a[1:] if x.isdigit()] + ['2048'])[0]))
 else: pack(sys.argv[1])
