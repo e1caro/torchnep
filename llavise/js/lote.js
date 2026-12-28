@@ -25,7 +25,7 @@ export class Lote {
   take(list, r, { casts, solid, step, pieces }) {
     const col = r.C ? 1 : 0, c = { id: this.cells.length, col, box: new THREE.Box3(), step, sun: null, d: 0, nv: r.P.length / 3, ni: r.I.length, v: 0, i: 0, fine: [] }; this.cells.push(c); this.pools[col].push({ c, r }); let n = 0;
     list.forEach((b, k) => { if (solid(b)) n++; const q = pieces[k]; if (!q) return; const key = b.mat.uuid + (col ? '|c' : ''); let m = this.mats.get(key); if (!m) this.mats.set(key, m = { mat: b.mat, col, blocks: [], casts: false });
-      box(_b, r.P, q.v0, q.v1); const B = { c, at: q.at, x: [_b.min.x, _b.min.y, _b.min.z, _b.max.x, _b.max.y, _b.max.z], dark: casts(b) && !solid(b), id: this.blocks = (this.blocks ?? 0) + 1 }; if (B.dark) m.casts = true; m.blocks.push(B); c.box.union(_b); if (solid(b)) c.fine.push(B); });
+      box(_b, r.P, q.v0, q.v1); const B = { c, at: q.at, x: [_b.min.x, _b.min.y, _b.min.z, _b.max.x, _b.max.y, _b.max.z], s: ball(_b, r.P, q.v0, q.v1), dark: casts(b) && !solid(b), id: this.blocks = (this.blocks ?? 0) + 1 }; if (B.dark) m.casts = true; m.blocks.push(B); c.box.union(_b); if (solid(b)) c.fine.push(B); });
     if (n && r.shadow[1]) c.sun = r.shadow;
   }
 
@@ -51,13 +51,13 @@ export class Lote {
   /** Only for tests, with ?lote=2 in the address: the place is there in both ways, and this changes from one to the other. */
   old(on) { this.off = on; for (const m of this.twins) m.visible = on; if (on) { this.all(false); for (const g of this.guests.values()) this.out(g); } else this.settle(); }
 
-  /** The pieces that this camera sees. plain: only the simple shapes (mirrors); cut: nothing beyond so many metres. */
-  cull(cam, { plain = false, cut = 1e9 } = {}) {
+  /** The pieces that this camera sees. plain: only the simple shapes; keep(x, y, z, radius): who is worth drawing (mirrors, js/gfx.js). */
+  cull(cam, { plain = false, keep = null } = {}) {
     if (!this.done || this.off) return; planes(cam); const S = this.seen, { x, y, z } = _v.setFromMatrixPosition(cam.matrixWorld), H = this.hides, lens = (cam.fov ?? 55) / 55; if (!plain) this.eye = [x, y, z, lens]; S.length = 0;
-    for (const c of this.cells) { const a = c.box.min, b = c.box.max; if (!inside(a.x, a.y, a.z, b.x, b.y, b.z)) continue; const dx = Math.max(a.x - x, 0, x - b.x), dy = Math.max(a.y - y, 0, y - b.y), dz = Math.max(a.z - z, 0, z - b.z); c.d = dx * dx + dy * dy + dz * dz; if (c.d > cut * cut) continue; let i = S.length; while (i > 0 && S[i - 1].d > c.d) { S[i] = S[i - 1]; i--; } S[i] = c; }
+    for (const c of this.cells) { const a = c.box.min, b = c.box.max; if (!inside(a.x, a.y, a.z, b.x, b.y, b.z)) continue; const dx = Math.max(a.x - x, 0, x - b.x), dy = Math.max(a.y - y, 0, y - b.y), dz = Math.max(a.z - z, 0, z - b.z); c.d = dx * dx + dy * dy + dz * dz; let i = S.length; while (i > 0 && S[i - 1].d > c.d) { S[i] = S[i - 1]; i--; } S[i] = c; }
     for (const m of this.mats.values()) { const L = m.list, n = S.length, back = m.mat.transparent; L.clear(); for (let i = 0; i < n; i++) { const c = S[back ? n - 1 - i : i], b = m.by.get(c.id);   // what is seen through goes from far to near
-       if (!b || H && !H(b.id)) continue; const q = b.x; if (!inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); }
-      if (m.guests) for (const g of m.guests) { const q = g.x; if (!this.on[g.k] || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const d2 = apart(q, x, y, z); if (d2 > cut * cut) continue; const w = g.o.doble, i = g.slot.i; if (!w) { L.put(i, g.ni); continue; } const e = g.o.matrixWorld.elements; if (!plain && Math.hypot(e[12] - x, e[13] - y, e[14] - z) * lens < w.D) L.put(i, w.a); else L.put(i + w.a, w.b); }   // near and far shapes: as aligera (js/objetos.js)
+       if (!b || H && !H(b.id)) continue; const q = b.x, s = b.s; if (keep && !keep(s[0], s[1], s[2], s[3]) || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); }
+      if (m.guests) for (const g of m.guests) { const q = g.x; if (!this.on[g.k] || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; if (keep) { const s = round(g); if (!keep(s[0], s[1], s[2], s[3])) continue; } const w = g.o.doble, i = g.slot.i; if (!w) { L.put(i, g.ni); continue; } const e = g.o.matrixWorld.elements, dx = e[12] - x, dy = e[13] - y, dz = e[14] - z; if (Math.sqrt(dx * dx + dy * dy + dz * dz) * lens < w.D) L.put(i, w.a); else L.put(i + w.a, w.b); }   // near and far shapes: as aligera (js/objetos.js)
       m.mesh.visible = L.n > 0; }
   }
   /** The pieces whose shadow can fall in the map of this light. */
@@ -96,7 +96,7 @@ export class Lote {
       x = A.normal.getX(i); y = A.normal.getY(i); z = A.normal.getZ(i); let d = N[0] * x + N[3] * y + N[6] * z, e = N[1] * x + N[4] * y + N[7] * z, f = N[2] * x + N[5] * y + N[8] * z; const l = 1 / (Math.hypot(d, e, f) || 1); T.N[k] = d * l; T.N[k + 1] = e * l; T.N[k + 2] = f * l; T.U[i * 2] = A.uv ? A.uv.getX(i) : 0; T.U[i * 2 + 1] = A.uv ? A.uv.getY(i) : 0; if (col) { const c = A.color; T.C[k] = c ? c.getX(i) : 1; T.C[k + 1] = c ? c.getY(i) : 1; T.C[k + 2] = c ? c.getZ(i) : 1; } }
     const I = q.index; for (let i = 0; i < ni; i++) T.I[i] = s.v + (I ? I.getX(i) : i); if (turn) for (let i = 0; i + 2 < ni; i += 3) { const t = T.I[i + 1]; T.I[i + 1] = T.I[i + 2]; T.I[i + 2] = t; }   // a mirrored thing shows its other side
     const was = gl.getParameter(gl.VERTEX_ARRAY_BINDING); gl.bindVertexArray(null); for (const [k, n] of [['P', 3], ['N', 3], ['U', 2], ['C', 3]]) if (R.b[k]) { gl.bindBuffer(gl.ARRAY_BUFFER, R.b[k]); gl.bufferSubData(gl.ARRAY_BUFFER, s.v * n * 4, T[k], 0, nv * n); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.b.I); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, s.i * 4, T.I, 0, ni); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindVertexArray(was);
-    const m = g.m = this.of(o.material, col, o.receiveShadow); g.mat = o.material; g.geo = q; g.ver = A.position.version; g.ni = ni; g.mask = o.layers.mask; o.layers.mask = AWAY; g.in = true; (m.guests ??= new Set()).add(g);
+    const m = g.m = this.of(o.material, col, o.receiveShadow); g.mat = o.material; g.geo = q; g.ver = A.position.version; g.ni = ni; g.s = null; g.mask = o.layers.mask; o.layers.mask = AWAY; g.in = true; (m.guests ??= new Set()).add(g);
     if (simple(o.material)) g.sun = this.sun[col]; else { if (!m.shadow) { const L = new List(8), s = this.geo[col].mesh(this.geo[col].all, m.mat, L, 'lote_sombra'); s.castShadow = true; s.visible = false; s.onBeforeShadow = take(L); this.dark.push(m.shadow = { s, L, blocks: [], guests: [] }); } g.sun = m.shadow.guests; } g.sun.push(g);
   }
   /** It is drawn by itself again. */
@@ -113,8 +113,10 @@ function fits(o) {
 }
 /** Whether its shadow is the shadow of its shape, no more: it goes with all the others. */
 const simple = m => m.side === THREE.FrontSide && !m.alphaTest && m.shadowSide == null && !m.displacementMap && !m.alphaMap;
-/** From a box to a point, squared. */
-const apart = (q, x, y, z) => { const a = Math.max(q[0] - x, 0, x - q[3]), b = Math.max(q[1] - y, 0, y - q[4]), c = Math.max(q[2] - z, 0, z - q[5]); return a * a + b * b + c * c; };
+/** The ball round a piece, as three.js makes it: the middle of its box, and how far its farthest corner is. */
+function ball(b, A, v0, v1) { const x = (b.min.x + b.max.x) / 2, y = (b.min.y + b.max.y) / 2, z = (b.min.z + b.max.z) / 2; let m = 0; for (let k = v0 * 3, n = v1 * 3; k < n; k += 3) { const a = A[k] - x, c = A[k + 1] - y, d = A[k + 2] - z, e = a * a + c * c + d * d; if (e > m) m = e; } return [x, y, z, Math.sqrt(m)]; }
+/** And round a thing where it stands. */
+function round(g) { if (g.s) return g.s; const o = g.o, q = o.geometry; if (!q.boundingSphere) q.computeBoundingSphere(); _v.copy(q.boundingSphere.center).applyMatrix4(o.matrixWorld); return g.s = [_v.x, _v.y, _v.z, q.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis()]; }
 const SHADOW_ONLY = new THREE.MeshBasicMaterial({ name: 'shadowOnly', colorWrite: false, depthWrite: false, fog: false });
 function box(b, A, v0, v1) { let a = 1e9, c = 1e9, d = 1e9, e = -1e9, f = -1e9, h = -1e9; for (let k = v0 * 3, n = v1 * 3; k < n; k += 3) { const x = A[k], y = A[k + 1], z = A[k + 2]; if (x < a) a = x; if (x > e) e = x; if (y < c) c = y; if (y > f) f = y; if (z < d) d = z; if (z > h) h = z; } b.min.set(a, c, d); b.max.set(e, f, h); }
 function planes(cam) { F.setFromProjectionMatrix(_s.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); F.planes.forEach((p, i) => { P[i * 4] = p.normal.x; P[i * 4 + 1] = p.normal.y; P[i * 4 + 2] = p.normal.z; P[i * 4 + 3] = p.constant; }); }
