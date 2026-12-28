@@ -125,7 +125,7 @@ const LIT = THREE.ShaderChunk.lights_physical_pars_fragment
 	}
 	if ( hairK > 0.01 ) { vec3 h = normalize( Ld + geometryViewDir ); float a = dot( normalize( hairT + smoothN * 0.10 ), h ), b = dot( normalize( hairT - smoothN * 0.16 ), h ), k = saturate( sNL * 0.7 + 0.3 ) * hairK * ( 0.15 + 1.3 * strand * strand ) * min( dotNL * 4.0 + 0.15, 1.0 );
 		#ifdef LOCKS
-		k *= 1.1;
+		k *= 1.7;
 		#endif
 		reflectedLight.directSpecular += Lc * k * ( 0.045 * pow( max( 1.0 - a * a, 0.0 ), 70.0 ) + material.diffuseColor * 1.1 * pow( max( 1.0 - b * b, 0.0 ), 22.0 ) ); dif = mix( dif, vec3( saturate( ( sNL + 0.25 ) / 1.25 ) ), 0.6 * hairK ); }
 	if ( fuzzK > 0.01 ) { float rim = pow( 1.0 - nv, 3.0 ); dif = mix( dif, vec3( saturate( ( rawNL + 0.12 ) / 1.12 ) ), fuzzK ); reflectedLight.directDiffuse += fuzzK * rim * saturate( rawNL * 0.7 + 0.3 ) * saturate( dotNL * 5.0 + 0.1 ) * Lc * RECIPROCAL_PI * ( material.diffuseColor * 1.1 + 0.012 ); }
@@ -171,7 +171,7 @@ function surface(m, kind, extra) { // kind: head | hair | body | props
       if ( mouthK > 0.5 ) { roughnessFactor = 0.3; diffuseColor.rgb *= vec3( 0.62, 0.52, 0.44 ); }`,
     hair: `hairK = 1.0; roughnessFactor = 0.7;
       #ifdef LOCKS
-      { vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition ); vec2 ux = dFdx( vMapUv ), uy = dFdy( vMapUv ); vec3 t = py * ux.x - px * uy.x; float tl = length( t ); if ( tl > 1e-12 ) hairT = t / tl; } strand = clamp( dot( diffuseColor.rgb, vec3( 0.333 ) ) / LOCKS, 0.0, 1.0 ); normal = normalize( mix( smoothN, normal, 0.25 ) );
+      { vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition ); vec2 ux = dFdx( vMapUv ), uy = dFdy( vMapUv ); vec3 t = py * ux.x - px * uy.x; float tl = length( t ); if ( tl > 1e-12 ) hairT = t / tl; } strand = clamp( dot( diffuseColor.rgb, vec3( 0.333 ) ) / LOCKS, 0.0, 1.0 ); diffuseColor.rgb *= vec3( 0.62, 0.55, 0.50 ); normal = normalize( mix( smoothN, normal, 0.25 ) );
       #else
       float st = vn( vec3( ( vBp.x + vBp.y * 0.12 ) * 1500.0, vBp.y * 22.0, vBp.z * 1500.0 ) ), lk = vn( vBp * vec3( 70.0, 8.0, 70.0 ) ); strand = st * 0.6 + lk * 0.4; diffuseColor.rgb = diffuseColor.rgb * ( 0.45 + 0.8 * st + 0.35 * lk ) + vec3( 0.0065, 0.0045, 0.0035 ) * st; normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0004, -0.0006, 0.0006 ), faceDirection );
       #endif
