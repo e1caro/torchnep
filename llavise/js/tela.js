@@ -4,9 +4,9 @@
 // Lengths are those of the figure in its rest pose, before it is scaled; what moves is worked out in the world, in metres and seconds.
 import * as THREE from 'three';
 const { min, max, abs, sqrt, hypot, floor, ceil, round, sin, cos, exp } = Math, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-/** knots: how many a whole person may have. near: how many people are worked out in full; the others get a cheap swing. reach: past this many metres, always the cheap one. beat: worked out every so many frames, and what is drawn goes half way each frame. sub: seconds of one small step. */
-export const TELA = { on: true, knots: 150, near: 6, reach: 22, beat: 1, sub: 1 / 120, ms: 0, runs: 0 };
-export const small = () => { TELA.knots = 45; TELA.near = 3; TELA.reach = 12; TELA.beat = 2; TELA.sub = 1 / 60; };
+/** knots: how many a whole person may have. near: how many people are worked out in full; the others get a cheap swing. reach: past this many metres, always the cheap one. beat: worked out every so many frames, and what is drawn goes half way each frame. sub: seconds of one small step. part: how much of the time all the cloth together may take (0.09: 1.5 ms of a frame at 60 a second; 1: no limit). */
+export const TELA = { on: true, knots: 150, near: 6, reach: 22, beat: 1, sub: 1 / 120, part: 1, ms: 0, runs: 0 };
+export const small = () => { TELA.knots = 45; TELA.near = 3; TELA.reach = 12; TELA.beat = 2; TELA.sub = 1 / 60; TELA.part = 0.09; };
 
 /** Stands in a skeleton where a knot goes. */
 export const DUMMY = new THREE.Bone(), ONE = new THREE.Matrix4();
@@ -67,8 +67,9 @@ function sticks(rest) { const S = []; for (const [a, b, r, q, k] of LIMBS) if (r
 export const toStick = (p, A, B) => { const dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, t = clamp(((p[0] - A.x) * dx + (p[1] - A.y) * dy + (p[2] - A.z) * dz) / (dx * dx + dy * dy + dz * dz + 1e-9)); return [hypot(p[0] - A.x - t * dx, p[1] - A.y - t * dy, p[2] - A.z - t * dz), t]; };
 
 // ------------------------------------------------------------------ who is worked out in full
-const ALL = new Set(); let ranked = 0;
-function rank(now) { if (now - ranked < 250) return; ranked = now; const L = [...ALL].filter(c => now - c.drawn < 700 && c.dist < TELA.reach).sort((a, b) => a.dist * (a.full ? 0.85 : 1) - b.dist * (b.full ? 0.85 : 1)); const S = new Set(L.slice(0, TELA.near)); for (const c of ALL) c.full = S.has(c); }
+const ALL = new Set(); let ranked = 0, spent = 0, most = 99, over = 0, room = 0;
+// when the cloth takes more than its part of the time twice running, the farthest of those worked out in full gets the cheap swing; with room to spare for some seconds, one more is let in
+function rank(now) { if (now - ranked < 250) return; const gap = now - ranked, part = spent / gap; ranked = now; spent = 0; const L = [...ALL].filter(c => now - c.drawn < 700 && c.dist < TELA.reach).sort((a, b) => a.dist * (a.full ? 0.85 : 1) - b.dist * (b.full ? 0.85 : 1)); const n = min(L.length, most = min(most, TELA.near)); if (gap < 1000 && n) { over = part > TELA.part ? over + 1 : 0; room = part * (n + 1) / n < TELA.part * 0.7 ? room + gap : 0; if (over > 1) { most = max(1, n - 1); over = room = 0; } else if (room > 4000 && most < TELA.near) { most++; room = 0; } } const S = new Set(L.slice(0, most)); for (const c of ALL) c.full = S.has(c); }
 
 const _m = new THREE.Matrix4(), GO = 0.6;
 export class Cloth {
@@ -110,15 +111,16 @@ export class Cloth {
     const now = performance.now(); this.drawn = now; const R = this.root.matrixWorld, r = R.elements, q = this.old.elements, w = this.seen.elements; if (!this.lag && !this.fresh && r[12] === w[12] && r[13] === w[13] && r[14] === w[14] && r[0] === w[0] && r[2] === w[2]) return;
     rank(now); const lag = this.lag + this.wait, dt = min(lag, TELA.beat > 1 ? 0.07 : 0.05); this.lag = 0; this.seen.copy(R); this.body(); const { x, s1, s0, v, K, y, lay } = this, full = this.full && TELA.on, j = hypot(r[12] - q[12], r[13] - q[13], r[14] - q[14]), turn = r[0] * q[0] + r[2] * q[2], warp = !this.fresh && (j > max(0.6, 13 * dt) || turn < 0.55 || !dt && (j > 0 || turn < 1 - 1e-9));
     // on a phone the cloth is worked out in one frame and only goes on to where it was going in the next
-    if (TELA.beat > 1 && this.was === true && full && this.f >= 1 && !this.fresh && !warp && (this.odd = !this.odd)) { this.wait = lag; for (let k = 0; k < K * 3; k++) y[k] = s1[k] + lay[k]; this.write(y); TELA.ms += performance.now() - now; return; }
+    if (TELA.beat > 1 && this.was === true && full && this.f >= 1 && !this.fresh && !warp && (this.odd = !this.odd)) { this.wait = lag; for (let k = 0; k < K * 3; k++) y[k] = s1[k] + lay[k]; this.write(y); this.paid(now); return; }
     this.wait = 0; let jump = warp || this.fresh || this.was !== true;
     if (this.fresh) { x.set(s1); s0.set(s1); this.cap0.set(this.cap); } else { if (warp) { this.carry(this.old, R); this.cap0.set(this.cap); s0.set(s1); } this.vx = dt ? (r[12] - q[12]) / dt : 0; this.vy = dt ? (r[13] - q[13]) / dt : 0; this.vz = dt ? (r[14] - q[14]) / dt : 0; if (warp) this.vx = this.vy = this.vz = 0; else if (this.was === true && dt) this.along(q, r); } this.old.copy(R);
     this.f = clamp(this.f + (full ? 1 : -1) * dt / 0.35); if (this.fresh && full) this.f = 1;
-    if (this.f <= 0 && !full) { this.cheap(dt); this.fresh = false; TELA.ms += performance.now() - now; return; }
+    if (this.f <= 0 && !full) { this.cheap(dt); this.fresh = false; this.paid(now); return; }
     if (this.was !== true) { this.was = true; for (let k = 0; k < K * 3; k++) { if (!this.fresh) x[k] = this.s[k] ?? s1[k]; } for (let k = 0; k < K; k++) { v[k * 3] = (this.vx || 0) * (1 - GO); v[k * 3 + 1] = 0; v[k * 3 + 2] = (this.vz || 0) * (1 - GO); } }
-    if (this.fresh) { this.fresh = false; this.settle(); } else if (this.asleep(dt)) for (let k = 0; k < K * 3; k++) x[k] = s1[k] + this.off[k]; else if (dt > 0) this.step(dt, clamp(round(dt / TELA.sub), 1, 5));
-    s0.set(s1); this.cap0.set(this.cap); if (TELA.beat > 1) { for (let k = 0; k < K * 3; k++) { const d = x[k] - s1[k]; y[k] = s1[k] + (jump ? d : (d + lay[k]) / 2); lay[k] = d; } this.write(y); } else this.write(x); TELA.ms += performance.now() - now; TELA.runs++;
+    const first = this.fresh; if (first) { this.fresh = false; this.settle(); } else if (this.asleep(dt)) for (let k = 0; k < K * 3; k++) x[k] = s1[k] + this.off[k]; else if (dt > 0) this.step(dt, clamp(round(dt / TELA.sub), 1, 5));
+    s0.set(s1); this.cap0.set(this.cap); if (TELA.beat > 1) { for (let k = 0; k < K * 3; k++) { const d = x[k] - s1[k]; y[k] = s1[k] + (jump ? d : (d + lay[k]) / 2); lay[k] = d; } this.write(y); } else this.write(x); this.paid(now, first); TELA.runs++;
   }
+  paid(now, first) { const t = performance.now() - now; TELA.ms += t; if (!first) spent += t; }
   // when it gets nowhere for a while the cloth is left as it lies, and only breathes with the body; a step, a turn, or a limb that touches it wakes it
   asleep(dt) { const { v, x, s1, off, cap, was0, used } = this, go = hypot(this.vx || 0, this.vy || 0, this.vz || 0);
     if (this.ref) { let far = go > 0.05 || this.gust > 0.6; for (let i = 0; i < cap.length && !far; i++) if (i % 7 < 6 && used[(i / 7) | 0] && abs(cap[i] - this.ref[i]) > 0.025) far = true; if (!far) return true; this.ref = null; this.calm = this.idle = 0; v.fill(0); return false; }
