@@ -2,6 +2,8 @@
 // choose; and four bells that change the wind.
 import * as THREE from 'three';
 import { ROT } from '../districts/giralda.js';
+import { encuentro, onBody, frente } from './encuentro.js';
+import { lienzo, letrerillo } from '../rotulo.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.4 }, FOLLOW = { dist: 1.5, speed: 5.4 }, COLD = 0xeaf0ff, HALF = Math.PI;
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -63,6 +65,35 @@ function ring(g, n, k) {
 }
 const chasers = g => { pair(g, 'farol5', 'farol6', ['pie', 't1', 't6', 't5', 't4', 't3', 't2', 'terraza'].map(n => g.pt(n))); };
 
+// ---------- who else is about (optional) ----------
+/** The Admiral on his suitcase, with his five journeys since he died, and the four bronze heralds who carry him. */
+function colon(g) {
+  const M = g.eng.M, tapa = g.world.handles.tapa; g.spawn('colon', 'folk', 'colon', { seed: 12901, sex: 'm', name: 'El de la maleta', fixed: true, pose: 'sit' });
+  [['VALLADOLID\n1506', 'pluma', '#7a1f16', -0.15, 1.33, -0.2], ['SEVILLA\n1509', 'bastarda', '#1f3f7a', 0.13, 1.35, 0.16], ['STO. DOMINGO\n1544', 'plantilla', '#1d1510', -0.01, 1.27, 0.08], ['LA HABANA\n1796', 'brocha', '#0f5a4a', 0.16, 1.21, -0.14], ['SEVILLA\n1899', 'romana', '#1f3f7a', -0.14, 1.19, 0.2]].forEach(([t, mano, col, x, y, r], i) => {
+    const c = lienzo(160, 96, k => { k.fillStyle = ['#e6d5a8', '#d8c8a0', '#e2cf9a', '#efe3c4', '#e6dcc0'][i]; k.fillRect(0, 0, 160, 96); k.strokeStyle = col; k.lineWidth = 4; k.strokeRect(5, 5, 150, 86); letrerillo(k, 14, 12, 132, 72, t, { mano, col }); }), q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace;
+    const o = new THREE.Group(), e = new THREE.Mesh(new THREE.PlaneGeometry(0.115, 0.07), new THREE.MeshStandardMaterial({ map: q, roughness: 0.9, side: THREE.DoubleSide })), h = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.07, 4), M.cuerda); h.position.set(0, 0.065, -0.006); o.add(e, h); o.rotation.set(-0.15, x * 1.4, r); onBody(g, 'colon', o, [x, y, frente(g, 'colon', x, y) + 0.014]);
+  });
+  const bronce = M.bronce.clone(); bronce.color?.multiplyScalar(0.8); [7753, 6037, 9469, 21481].forEach((seed, i) => { const id = 'heraldo' + i, a = g.spawn(id, 'folk', id, { seed, sex: 'm', name: 'Un heraldo', fixed: true, pose: i % 2 ? 'listen' : null }); a.char?.root.traverse(o => { if (o.isMesh) o.material = bronce; }); });
+  let open = 0; tick(g, 'tapa', dt => { const to = g.flag('c9_caja') ? 1 : 0; if (open !== to) { open = Math.max(0, Math.min(1, open + Math.sign(to - open) * dt * 2.2)); tapa.rotation.x = -open * 1.9; } if (g.flag('c9_heraldos')) { g.flag('c9_heraldos', 0); [1, 0, 3, 2].forEach((j, i) => { const a = g.actor('heraldo' + i); a?.setPose(null); a?.face(g.pt('heraldo' + j)); }); } });
+  encuentro(g, 'colon', '@colon', 'Abrir la caja', { stand: 'colEspe', from: 'colCam', to: 'colMira', fov: 46, r: 2.6, visit: 18 });
+}
+/** His son Hernando, who stayed at home and bought every book there was: one is missing. */
+function hernando(g) {
+  const M = g.eng.M; g.spawn('hernando', 'folk', 'hernando', { seed: 17893, sex: 'm', name: 'El de los libros', fixed: true, pose: 'point' });
+  const oro = M.oro, gafas = new THREE.Group(), cr = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, roughness: 0.05 }); for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.0215, 0.0026, 6, 24), oro); t.position.x = s * 0.032; const v = new THREE.Mesh(new THREE.CircleGeometry(0.0205, 18), cr); v.position.x = s * 0.032; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.1, 5), oro); p.rotation.x = Math.PI / 2; p.position.set(s * 0.058, 0.003, -0.05); gafas.add(t, v, p); } const pu = new THREE.Mesh(new THREE.TorusGeometry(0.0105, 0.002, 5, 12, Math.PI), oro); gafas.add(pu); onBody(g, 'hernando', gafas, [0, 0.086, 0.118], 'Head', { own: true });
+  const plumon = new THREE.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9, side: THREE.DoubleSide }); for (const s of [-1, 1]) { const f = new THREE.Group(), G = new THREE.BufferGeometry(), V = [], n = 10; for (let i = 0; i <= n; i++) { const y = i / n, w = 0.017 * Math.sin(Math.PI * Math.min(1, y * 0.92 + 0.04)), b = -0.035 * y * y; V.push(-w, y * 0.17 + 0.05, b, w, y * 0.17 + 0.05, b); } const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setIndex(I); G.computeVertexNormals(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0012, 0.12, 5), plumon); f.add(new THREE.Mesh(G, plumon), c); f.rotation.set(-0.95, s * 0.35, -s * 0.3); onBody(g, 'hernando', f, [s * 0.082, 0.075, 0.0], 'Head', { own: true }); }
+  encuentro(g, 'hernando', '@hernando', 'Hablar con el de los libros', { stand: 'herEspe', from: 'herCam', to: 'herMira', fov: 44, r: 2.6, visit: 18, after() { g.actor('hernando').setPose('point').face(Math.PI); } });
+}
+/** The three things that hang from the nave's ceiling, and the place their friend left. They swing; they stop when they hear of him. */
+function colgaos(g) {
+  const C = g.world.handles.colg, S = {}; for (const k in C) S[k] = g.world.swingers.find(s => s.o === C[k]);
+  tick(g, 'colgaos', dt => { const f = g.flag('c9_colg') ?? 0; for (const k in S) { const s = S[k]; if (!s) continue; const to = k === 'hueco' ? (f === 2 ? 0.05 : 0.008) : f === 1 ? 0.001 : f === 2 ? 0.012 : 0.03; s.amp += (to - s.amp) * Math.min(1, dt * 1.6); } });
+  encuentro(g, 'colgaos', 'techo', 'Mirar pal techo', { stand: 'colgEspe', face: 'colgMira', from: 'colgCam', to: 'colgMira', fov: 62, r: 2.4, visit: 14, after() { g.flag('c9_colg', 0); } });
+}
+/** Justa and Rufina with their hands on the tower, while the bells shake it. The same two of chapter 7. */
+const sostienen = g => { if (g.actor('justa')) return; g.spawn('justa', 'folk', 'justa', { seed: 2943, sex: 'f', name: 'Justa', fixed: true, pose: 'point' }); g.spawn('rufina', 'folk', 'rufina', { seed: 18387, sex: 'f', name: 'Rufina', fixed: true, pose: 'point' }); };
+const QUIEN = ['colon', 'hernando', 'heraldo0', 'heraldo1', 'heraldo2', 'heraldo3'];
+
 // ---------- the chapter ----------
 export default {
   title: 'La Giralda', sub: 'Patio de los Naranjos de Abajo · la víspera', district: 'giralda', music: 'giralda', start: 'start',
@@ -81,7 +112,7 @@ export default {
   beats: [
     // 1. The patio
     { id: 'patio', at: 'start',
-      setup(g) { madeja(g, [-21, 45, 76]); },
+      setup(g) { madeja(g, [-21, 45, 76]); colon(g); hernando(g); colgaos(g); },
       async run(g) {
         await g.cine(async () => { g.shot([-26.2, 46.6, 69.5], '@player', { fov: 42, move: [0.04, 0, 0.04] }); await g.wait(1); g.release(); await g.say('llegada'); g.codex('patio_naranjos'); });
         g.thing('edicto', 'edicto', 'Leer el edicto', () => g.say('edicto'), { once: true, r: 1.9 });
@@ -94,7 +125,7 @@ export default {
 
     // 2. The gallery at the head, and the first look down
     { id: 'galeria', at: 'torreFuera',
-      setup(g) { g.door('torre').open(); untape(g); madeja(g, 'torreFuera'); },
+      setup(g) { g.door('torre').open(); untape(g); madeja(g, 'torreFuera'); for (const k of ['colon', 'hernando', 'colgaos']) { const it = g.world.it(k); if (it) it.enabled = false; } g.despawn(...QUIEN); },
       async run(g) {
         g.objective('Entra en la torre', 'brocal'); await g.reach('brocal', { r: 1.6 });
         await g.cine(async () => { g.shot([1.2, 47.4, 4.0], [-1.4, 20, -1.5], { fov: 62, move: [-0.12, 0, 0] }); g.sfx('wind_gust'); await g.wait(1.5); await g.say('galeria', { cam: 'keep' }); g.codex('giralda'); });
@@ -229,11 +260,11 @@ export default {
 
     // 11. Two more: one to climb to, one to catch on the swing
     { id: 'campanas2', at: 'rope0',
-      setup(g) { unwrap(g, 2); unwrap(g, 0); madeja(g, 'frenteM').stop(); giganta(g, TURN[2]); if (g.resuming) chasers(g); },
+      setup(g) { unwrap(g, 2); unwrap(g, 0); madeja(g, 'frenteM').stop(); giganta(g, TURN[2]); if (g.resuming) chasers(g); sostienen(g); },
       async run(g) {
         const w = g.world, pl = g.player; g.music('inquisicion'); g.actor('madeja').stop();
         g.objective('Campana de levante: sube por el andamio de fuera', 'andamio'); await g.reach('andamioPie', { r: 2, marker: false }); await g.reach('andamio', { r: 1.3 });
-        await g.use('tela', { at: 'andamio', label: 'Arrancar el paño', r: 1.8 }); unwrap(g, 1); g.sfx('pot_smash', 'andamio', { vol: 0.3 }); await g.wait(0.6); await g.use('empuja', { at: 'andamio', label: 'Empujar la campana', r: 1.8 }); pl.setPose('throw'); ring(g, 3, 1); await g.wait(0.5); pl.setPose(null); aside(g, 'suena3');
+        await g.use('tela', { at: 'andamio', label: 'Arrancar el paño', r: 1.8 }); unwrap(g, 1); g.sfx('pot_smash', 'andamio', { vol: 0.3 }); await g.wait(0.6); await g.use('empuja', { at: 'andamio', label: 'Empujar la campana', r: 1.8 }); pl.setPose('throw'); ring(g, 3, 1); await g.wait(0.5); pl.setPose(null); aside(g, 'suena3').then(() => g.wait(3)).then(() => aside(g, 'justa_rufina')).catch(() => {});
         // the west bell is dead weight: pull when it comes towards you, four times, and it goes over
         g.objective('Campana de poniente: tira cuando venga pa ti', 'rope3'); await g.reach('rope3', { r: 1.8 }); g.toast('Tira solo cuando la soga venga. A destiempo, pierdes el vuelo.', { sec: 5 });
         const s = swing(g, 3), side = () => Math.sin(w.t * 1.3 + (s?.ph ?? 0)) > 0.45; let n = 0, lastPull = -9; const pull = () => { if (w.t - lastPull < 1.8) return; lastPull = w.t; if (side()) { n++; g.sfx('gate_creak', 'rope3'); g.sfx('bell', 'rope3', { vol: 0.15 + n * 0.12 }); g.shake(0.06 * n); } else { n = Math.max(0, n - 1); g.sfx('pin_fail', 'rope3'); } };
@@ -244,7 +275,7 @@ export default {
 
     // 12. The wind turns
     { id: 'levante', at: 'frente',
-      setup(g) { for (const k of [0, 1, 2, 3]) unwrap(g, k); madeja(g, 'frenteM').stop(); giganta(g, HALF); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' }); },
+      setup(g) { for (const k of [0, 1, 2, 3]) unwrap(g, k); madeja(g, 'frenteM').stop(); giganta(g, HALF); g.despawn('justa', 'rufina'); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' }); },
       async run(g) {
         const m = g.actor('madeja'), B = g.actor('giganta'); g.safe(true); gutter(g, 0, true); g.music('titulo', { now: true }); g.loop('wind', true, 'pivot'); for (const e of g.actors.enemies) e.stun(8);
         await g.wait(1.2); await g.fadeOut(0.5); g.despawn('farol5', 'farol6'); g.place('frente', 0); m.stop().teleport(g.pt('frenteM'), HALF); B.face(1.9);
