@@ -11,19 +11,19 @@ V3, M3, F, I = wp.vec3, wp.mat33, wp.float32, wp.int32
 
 # weight kg/m2, strength N/m along weft and thread and in shear, bending N m (weft, thread), friction, thickness m
 TELAS = dict(
-    pano=dict(peso=.42, ku=1300, kv=1600, ks=260, b=(1.1e-4, 1.4e-4), mu=.45, g=.0022),       # heavy woollen cloth: cassock, long cape
-    lana=dict(peso=.27, ku=1100, kv=1400, ks=140, b=(3.2e-5, 4.5e-5), mu=.4, g=.0014),         # fine wool
-    lino=dict(peso=.18, ku=1500, kv=1700, ks=120, b=(4.5e-5, 6e-5), mu=.4, g=.001),
+    pano=dict(peso=.42, ku=1300, kv=1600, ks=260, b=(4.5e-5, 6e-5), mu=.45, g=.0022),       # heavy woollen cloth: cassock, long cape
+    lana=dict(peso=.27, ku=1100, kv=1400, ks=140, b=(1.8e-5, 2.4e-5), mu=.4, g=.0014),         # fine wool
+    lino=dict(peso=.18, ku=1500, kv=1700, ks=120, b=(3e-5, 4e-5), mu=.4, g=.001),
     camisa=dict(peso=.13, ku=1300, kv=1500, ks=90, b=(1.6e-5, 2.2e-5), mu=.35, g=.0008),
-    seda=dict(peso=.11, ku=900, kv=1100, ks=45, b=(6e-6, 8e-6), mu=.22, g=.0007),
-    terciopelo=dict(peso=.36, ku=1000, kv=1300, ks=130, b=(6e-5, 8e-5), mu=.5, g=.002),
-    vaquero=dict(peso=.40, ku=2200, kv=2600, ks=420, b=(1.2e-4, 2.2e-4), mu=.45, g=.0014),
-    sarga=dict(peso=.29, ku=1900, kv=2200, ks=300, b=(7e-5, 1.1e-4), mu=.42, g=.0011),         # cotton twill: work trousers
+    seda=dict(peso=.11, ku=900, kv=1100, ks=45, b=(4e-6, 6e-6), mu=.22, g=.0007),
+    terciopelo=dict(peso=.36, ku=1000, kv=1300, ks=130, b=(4e-5, 5e-5), mu=.5, g=.002),
+    vaquero=dict(peso=.40, ku=2200, kv=2600, ks=420, b=(6e-5, 1.1e-4), mu=.45, g=.0014),
+    sarga=dict(peso=.29, ku=1900, kv=2200, ks=300, b=(3e-5, 5e-5), mu=.42, g=.0011),         # cotton twill: work trousers
     lona=dict(peso=.30, ku=2300, kv=2500, ks=620, b=(2.0e-4, 2.4e-4), mu=.4, g=.0016),         # coated canvas: work jacket
     punto=dict(peso=.17, ku=130, kv=240, ks=70, b=(7e-6, 9e-6), mu=.45, g=.0011),              # jersey: T-shirt
     canale=dict(peso=.34, ku=70, kv=420, ks=110, b=(4e-5, 9e-5), mu=.5, g=.003),               # ribbed knit: cuffs and waistbands, socks
     cuello=dict(peso=.55, ku=2600, kv=2600, ks=1000, b=(1.6e-3, 1.6e-3), mu=.4, g=.002),       # collar with its interlining
-    muceta=dict(peso=.46, ku=1300, kv=1600, ks=230, b=(8e-5, 1.1e-4), mu=.5, g=.0022),         # wool lined with silk
+    muceta=dict(peso=.46, ku=1300, kv=1600, ks=230, b=(6e-5, 8e-5), mu=.5, g=.0022),         # wool lined with silk
     cuero=dict(peso=.75, ku=4000, kv=4000, ks=1500, b=(6e-4, 6e-4), mu=.5, g=.002),
 )
 

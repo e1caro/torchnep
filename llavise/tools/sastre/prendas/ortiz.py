@@ -32,22 +32,90 @@ def sotana(C):
 def muceta(C):
     """the short cape: two fronts and two backs joined by a seam that runs over the shoulder and down the arm, cut round so that it sits, then flares"""
     G = Prenda('ortiz_muceta'); R = Ronda(C, 1.24, d=.035, techo=1.25, brazos=True)
-    dl = [('centro', [(0, 1.150), (0, 1.462)]), ('cuello', [(0, 1.462), (.046, 1.470), (.084, 1.495), (.104, 1.540)]), ('hombro', [(.104, 1.540), (.17, 1.517), (.235, 1.468), (.30, 1.375), (.385, 1.215)]), ('bajo', [(.385, 1.215), (.30, 1.182), (.16, 1.156), (0, 1.150)])]
-    es = [('centro', [(0, 1.150), (0, 1.520)]), ('cuello', [(0, 1.520), (.055, 1.526), (.104, 1.546)]), ('hombro', [(.104, 1.546), (.17, 1.523), (.235, 1.474), (.30, 1.38), (.385, 1.217)]), ('bajo', [(.385, 1.217), (.30, 1.182), (.16, 1.156), (0, 1.150)])]
+    dl = [('centro', [(0, 1.150), (0, 1.476)]), ('cuello', [(0, 1.476), (.044, 1.483), (.079, 1.505), (.098, 1.542)]), ('hombro', [(.098, 1.542), (.17, 1.519), (.24, 1.470), (.31, 1.375), (.41, 1.212)]), ('bajo', [(.41, 1.212), (.31, 1.180), (.16, 1.156), (0, 1.150)])]
+    es = [('centro', [(0, 1.150), (0, 1.520)]), ('cuello', [(0, 1.520), (.052, 1.526), (.098, 1.546)]), ('hombro', [(.098, 1.546), (.17, 1.524), (.24, 1.475), (.31, 1.38), (.41, 1.214)]), ('bajo', [(.41, 1.214), (.31, 1.180), (.16, 1.156), (0, 1.150)])]
     for s, m in (('i', 1), ('d', -1)): G.pieza(f'del_{s}', dl if m > 0 else espejo(dl), None, 'muceta'); G.pieza(f'esp_{s}', espejo(es) if m > 0 else es, None, 'muceta')
     for n in ('del_i', 'esp_i', 'esp_d', 'del_d'): R.mete(G.p[n])
     R.pon()
     for s in 'id': G.cose(f'del_{s}.hombro', f'esp_{s}.hombro')
-    G.cose('del_i.centro', 'del_d.centro'); G.cose('esp_i.centro', 'esp_d.centro'); G.meta = dict(capas=['ortiz_sotana', 'ortiz_manteo'], color=(.42, .03, .035), dobladillo=['bajo'], sobre=.003); return G
+    G.cose('del_i.centro', 'del_d.centro'); G.cose('esp_i.centro', 'esp_d.centro')
+    def sujeto(G, M, X, C): I, P = cose_cuello(G, M, C, [('esp_i', 'cuello', 0, 1), ('del_i', 'cuello', 2, 1), ('esp_d', 'cuello', -1e-9, -1), ('del_d', 'cuello', -2, -1)], alza=.020, detras=1.532, delante=1.484, x0=.098); I, P = np.concatenate(I), np.vstack(P); u, j = np.unique(I, return_index=True); return u, P[j], 1.
+    G.meta = dict(capas=['ortiz_sotana', 'ortiz_manteo'], color=(.42, .03, .035), dobladillo=['bajo'], sobre=.003, sujeto=[sujeto], bultos=[axila(1), axila(-1, 1.0, ('Head', 'Hand', 'Finger'))]); return G
+
+
+def hombros(C, m, w, alza=.012, x0=.104):
+    """along the top of the shoulder (m: 1 left, -1 right), at a length w from the point that is x0 away from the middle, lifted off the body"""
+    X = C.X[(C.grupo('Head', 'Hand', 'Finger', 'Forearm') < .3) & (C.X[:, 1] > 1.25)]; o = []
+    for q in np.arange(x0, .25, .01):
+        z = X[np.abs(X[:, 0] - m * q) < .012]
+        if len(z): t = z[z[:, 1] > z[:, 1].max() - .004].mean(0); o.append([m * q, t[1] + alza, t[2]])
+    o = np.array(o); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]; return np.stack([np.interp(w, L, o[:, k]) for k in range(3)], 1)
+
+
+def axila(m, abajo=1.10, fuera=('Head', 'Hand', 'Finger', 'Forearm')):
+    """what a heavy cape rests on between the arm and the chest: hull of half the trunk and the upper arm"""
+    def f(C):
+        from scipy.spatial import ConvexHull
+        k = (C.grupo(*fuera) < .3) & (C.X[:, 1] > abajo) & (C.X[:, 1] < 1.40) & (C.X[:, 0] * m > .02); P = C.X[k]; H = ConvexHull(P); T = H.simplices.copy(); n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); r = (n * H.equations[:, :3]).sum(1) < 0; T[r] = T[r][:, ::-1]; return P, T
+    return f
+
+
+def ruedo(C, u, alza=.014, delante=1.462, detras=1.526, x0=.104):
+    """round the base of the neck: u = 0 at the nape, 1 at the point of the left shoulder, 2 at the hollow of the throat; negative on the right"""
+    u = np.asarray(u, float); m = np.where(u < 0, -1, 1); v = np.abs(u); X = C.X[(C.grupo('Head', 'Hand', 'Finger', 'Forearm') < .3)]; o = np.zeros((len(u), 3)); z = X[(np.abs(X[:, 0]) < .025)]
+    zb = z[np.abs(z[:, 1] - detras) < .012, 2].min() - alza; zf = z[np.abs(z[:, 1] - delante) < .012, 2].max() + alza
+    for q in (1, -1):
+        k = m == q; h = hombros(C, q, [0.], x0=x0)[0]; f = v[k] * np.pi / 2; at = f <= np.pi / 2; c = np.abs(np.cos(f)); o[k] = np.c_[h[0] * np.sin(f), np.where(at, detras, delante) * c ** 1.4 + h[1] * (1 - c ** 1.4), np.where(at, zb, zf) * c + h[2] * (1 - c)]
+    return o
+
+
+def cose_cuello(G, M, C, tramos, **k):
+    """which points of the neck edge go where: tramos = [(piece, edge, u at its inner end, u at its outer end)]"""
+    I, P = [], []
+    for n, e, u0, u1 in tramos:
+        i = M['I'][n, e]; v = M['V'][i]; w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))]; w = w / w[-1]; w = w if abs(v[0, 0]) < abs(v[-1, 0]) else 1 - w; I.append(M['W'][i]); P.append(ruedo(C, u0 + (u1 - u0) * w, **k))
+    return I, P
 
 
 def manteo(C):
-    """the long cape: less than half a circle of heavy cloth, held at the neck, open in front, falling behind the arms. It starts spread out flat (its true lengths, nothing squeezed) and falls"""
-    G = Prenda('ortiz_manteo'); r0, L, T = .135, 1.34, 2.55; t = T / 2; nk = C.J['Neck']; c = np.array([nk[0] - .004, 1.538, nk[2] - .006]); arc = lambda r, a, b, n=9: [(r * np.sin(x), -r * np.cos(x)) for x in np.linspace(a, b, n)]; pend = .30  # slope of the cone it starts as
-    def pon(P):
-        r = np.hypot(P[:, 0], P[:, 1]); a = np.arctan2(P[:, 0], -P[:, 1]); th = np.pi + a / np.cos(pend); q = r * np.cos(pend); return np.c_[c[0] + np.sin(th) * q, c[1] - (r - r0) * np.sin(pend) - .02 * (np.abs(a) / t) ** 2, c[2] + np.cos(th) * q]
-    for s, m in (('d', 1), ('i', -1)):
-        b = [('centro', [(0, -r0), (0, -r0 - L)]), ('bajo', arc(r0 + L, 0, t)), ('frente', [((r0 + L) * np.sin(t), -(r0 + L) * np.cos(t)), (r0 * np.sin(t), -r0 * np.cos(t))]), ('cuello', arc(r0, t, 0))]; G.pieza(f'media_{s}', b if m > 0 else espejo(b), pon, 'pano')
-    G.cose('media_d.centro', 'media_i.centro')
-    def cuello(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'media_{s}', 'cuello']] for s in 'id'])); return i, X[i], 1.
-    G.meta = dict(capas=['ortiz_sotana'], color=(.30, .012, .02), dobladillo=['bajo', 'frente'], sobre=.003, sujeto=[cuello], cae=260, quita=('Forearm', 'Hand', 'Finger')); return G
+    """the long cape: four panels cut close over the shoulder blades and flared from there; held at the nape and along the shoulders, open in front, falling behind the arms"""
+    G = Prenda('ortiz_manteo'); R = Ronda(C, 1.24, d=.045, techo=1.25, brazos=True); y0 = .15
+    cen = [('centro', [(-.20, y0 + .015), (-.085, .6), (-.012, 1.05), (0, 1.22), (0, 1.520)]), ('cuello', [(0, 1.520), (.055, 1.526), (.104, 1.546)]), ('hombro', [(.104, 1.546), (.16, 1.526)]), ('costura', [(.16, 1.526), (.172, 1.36), (.176, 1.22), (.192, 1.05), (.275, .6), (.40, y0 + .02)]), ('bajo', [(.40, y0 + .02), (.10, y0), (-.20, y0 + .015)])]
+    lat = [('costura', [(-.22, y0 + .02), (-.10, .6), (-.016, 1.05), (0, 1.22), (.002, 1.36), (0, 1.526)]), ('hombro', [(0, 1.526), (.04, 1.507), (.078, 1.474)]), ('frente', [(.078, 1.474), (.125, 1.36), (.155, 1.22), (.19, 1.05), (.30, .6), (.42, y0 + .035)]), ('bajo', [(.42, y0 + .035), (.10, y0 + .005), (-.22, y0 + .02)])]
+    hue = [('a', [(0, y0), (.32, y0)]), ('b', [(.32, y0), (.17, 1.2), (.17, 1.55)]), ('c', [(.17, 1.55), (0, 1.55)]), ('d', [(0, 1.55), (0, y0)])]; H = {}
+    for s, m in (('i', 1), ('d', -1)):
+        H[s] = Pieza('hueco', hue if m > 0 else espejo(hue), None, 'pano')   # the open front, only to keep the place
+        for n, b in (('cen', cen), ('lat', lat)): G.pieza(f'{n}_{s}', espejo(b) if m > 0 else b, None, 'pano')
+    for P in (H['i'], G.p['lat_i'], G.p['cen_i'], G.p['cen_d'], G.p['lat_d'], H['d']): R.mete(P)
+    R.pon(); G.cose('cen_i.centro', 'cen_d.centro')
+    for s in 'id': G.cose(f'cen_{s}.costura', f'lat_{s}.costura')
+    def sujeto(G, M, X, C):
+        I, P = cose_cuello(G, M, C, [('cen_i', 'cuello', 0, 1), ('cen_d', 'cuello', -1e-9, -1)])
+        for s, m in (('i', 1), ('d', -1)):
+            for n, w0 in (('cen', 0), ('lat', largo(G.p[f'cen_{s}'].borde('hombro')))): i = M['I'][f'{n}_{s}', 'hombro']; v = np.abs(M['V'][i]); w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))]; I.append(M['W'][i]); P.append(hombros(C, m, w0 + (w if v[0, 0] < v[-1, 0] else w[-1] - w)))
+        I, P = np.concatenate(I), np.vstack(P); u, j = np.unique(I, return_index=True); return u, P[j], 1.
+    G.meta = dict(capas=['ortiz_sotana'], color=(.30, .012, .02), dobladillo=['bajo', 'frente'], sobre=.003, sujeto=[sujeto], cae=200, quita=('Forearm', 'Hand', 'Finger')); return G
+
+
+def faja(C):
+    """black silk sash: a wide band laid in flat folds round the waist, tied on the left in front; two ends hang from the knot"""
+    G = Prenda('ortiz_faja'); y, al, h = 1.018, .115, .175; q, L, g = C.anillo(y, False, .014); t = L[-1]; n = 4; hondo = .5 * (h ** 2 - al ** 2) ** .5 / n; u0 = np.interp(.42, g, L)   # where the knot is, as a length along the waist from the front
+    def pon(P): # flat folds: the height of the band zigzags in and out while it goes down
+        a = (P[:, 0] + u0) % t; f = P[:, 1] / h; z = np.abs((f * n) % 1. - .5) * 2; N = np.c_[np.interp(a, L, q[:, 0]), np.interp(a, L, q[:, 1])]; c = np.array([0, C.J['Spine2'][2]]); d = N - c; d /= np.linalg.norm(d, axis=1, keepdims=True); N = N + d * (z * hondo)[:, None]; return np.c_[N[:, 0], y + (f - .5) * al, N[:, 1]]
+    G.pieza('banda', [('bajo', [(0, 0), (t, 0)]), ('fin', [(t, 0), (t, h)]), ('alto', [(t, h), (0, h)]), ('ini', [(0, h), (0, 0)])], pon, 'seda'); G.cose('banda.ini', 'banda.fin')
+    k = np.array([np.interp(u0, L, q[:, 0]), y, np.interp(u0, L, q[:, 1])]); d = np.array([k[0], 0, k[2] - C.J['Spine2'][2]]); d /= np.linalg.norm(d); e = np.array([d[2], 0, -d[0]])   # knot: place, outwards, sideways
+    def cabo(largo_, gx, giro, sal):
+        def pon(P):
+            f = np.clip(-P[:, 1] / .10, 0, 1); w = .30 + .55 * f; z = np.cos(P[:, 0] / .18 * 2 * np.pi * 3) * .011 * (1 - .4 * f); s = -P[:, 1]; return k + e * (gx + P[:, 0] * w + s * giro)[:, None] + d * (sal + .022 + z + .17 * np.clip(s, 0, .5))[:, None] + np.array([0, 1., 0]) * (-.012 - s * .98)[:, None]
+        return pon
+    for n_, l, gx, gi, sal in (('cabo_a', .37, -.016, -.10, .036), ('cabo_b', .30, .022, .22, .0)): b = .09; G.pieza(n_, [('alto', [(b, 0), (-b, 0)]), ('izq', [(-b, 0), (-b * 1.05, -l)]), ('bajo', [(-b * 1.05, -l), (b * 1.05, -l)]), ('der', [(b * 1.05, -l), (b, 0)])], cabo(l, gx, gi, sal), 'seda')
+    def nudo(P): a = P[:, 1] / .13 * np.pi; r = .034; return k + e * (P[:, 0] * (.40 + .25 * np.cos(a)) + .004 * np.cos(P[:, 0] / .10 * 2 * np.pi * 2.5))[:, None] + d * (.006 + r * np.cos(a) + .005 * np.cos(P[:, 0] / .10 * 2 * np.pi * 2.5))[:, None] + np.array([0, 1., 0]) * (r * 1.15 * np.sin(a))[:, None]
+    G.pieza('nudo', [('bajo', [(-.05, -.065), (.05, -.065)]), ('der', [(.05, -.065), (.05, .065)]), ('alto', [(.05, .065), (-.05, .065)]), ('izq', [(-.05, .065), (-.05, -.065)])], nudo, 'seda')
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][n]] for n in (('cabo_a', 'alto'), ('cabo_b', 'alto'), ('nudo', 'alto'), ('nudo', 'bajo'))])); return i, X[i], 3.
+    def muelles(G, M, X): # stitches that keep the folds of the band at their height
+        v = M['V'][M['TV'][M['pz'] == 0]].reshape(-1, 2); w = M['T'][M['pz'] == 0].ravel(); w, j = np.unique(w, return_index=True); v = v[j]; from scipy.spatial import cKDTree; K = cKDTree(v); a, b, r = [], [], []
+        for f in range(n): m = np.flatnonzero(np.abs(v[:, 1] - (f + .0) * h / n) < h / n * .22); dd, o = K.query(v[m] + [0, h / n]); z = dd < h / n * .25; a.append(w[m[z]]); b.append(w[o[z]]); r.append(np.full(z.sum(), al / n))
+        a, b, r = map(np.concatenate, (a, b, r)); return np.c_[a, b], r, np.full(len(a), 6. if len(X) > 9000 else 12.)
+    def bulto(C): # what fills the knot
+        a, b = np.meshgrid(np.linspace(0, 2 * np.pi, 25)[:-1], np.linspace(0, np.pi, 13)[1:-1]); S = np.c_[(np.cos(a) * np.sin(b)).ravel(), np.cos(b).ravel(), (np.sin(a) * np.sin(b)).ravel()]; from scipy.spatial import ConvexHull; T = ConvexHull(S).simplices.copy(); nn = np.cross(S[T[:, 1]] - S[T[:, 0]], S[T[:, 2]] - S[T[:, 0]]); m = (nn * S[T].mean(1)).sum(1) < 0; T[m] = T[m][:, ::-1]; return k + (S[:, :1] * .020) * e + (S[:, 1:2] * .032) * np.array([0, 1., 0]) + (S[:, 2:] * .026) * d, T
+    G.meta = dict(capas=['ortiz_sotana'], color=(.018, .017, .02), dobladillo=['bajo'], sobre=.002, sujeto=[sujeto], muelles=muelles, bultos=[bulto], propio0=True, quita=('Forearm', 'Hand', 'Finger'), etapas=[dict(h=.013), dict(h=.0085), dict(h=.0055)], goma=lambda G, M: np.c_[np.where(M['pz'] == 0, .985, 1.), np.ones(len(M['pz']))]); return G
