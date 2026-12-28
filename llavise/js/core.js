@@ -34,6 +34,9 @@ export const store = {
   load(obj) { for (const k in obj || {}) { mem[k] = obj[k]; try { localStorage.setItem('llavise.' + k, JSON.stringify(obj[k])); } catch (e) { /* memory only */ } } },
 };
 
+/** A spring that never overshoots, exact for any length of frame: v = [value, speed]; half: seconds to get half way. After Daniel Holden's spring.h (orangeduck/Motion-Matching, MIT). */
+export function spring(v, goal, half, dt) { const y = 1.3862944 / (half + 1e-5), a = v[0] - goal, b = v[1] + a * y, e = Math.exp(-y * dt); v[0] = e * (a + b * dt) + goal; v[1] = e * (v[1] - b * y * dt); return v[0]; }
+
 export const params = new URLSearchParams(location.search);
 export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
 

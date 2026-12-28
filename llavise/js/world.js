@@ -129,7 +129,7 @@ export class World {
     for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes);
-    this.nav.build(this.navBoxes, { maxAgents: 110 });
+    this.nav.build(this.navBoxes, { maxAgents: 140 });
     for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
     // doors: a moved box follows each one
     for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, _q.identity()); d.open = d.target; this.poseDoor(d, 1); }
