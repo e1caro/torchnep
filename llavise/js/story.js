@@ -11,9 +11,10 @@ export const CAST = {
   espe: 'Espe', madeja: 'Madeja', lagarto: 'El Lagarto', giganta: 'La Giganta', amolao: 'Don Amolao', chiflo: 'El Chiflo', vieja: 'La Vieja del Candil',
   mateo: 'Mateo', cabeza: 'La Cabeza del Rey', susona: 'Susona', cuelebre: 'El Cuélebre', paqui: 'Paqui', folk: '',
   maese: 'Maese Pérez', lucero: 'Fray Lucero', tieso: 'El Tieso', remedios: 'La Remedios', ortiz: 'Alguacil Ortiz', benitez: 'Familiar Benítez',
+  hercules: 'Hércules', cesar: 'Julio César', sereno: 'El Sereno', leonuno: 'León Uno', leondos: 'León Dos',
 };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|don|dona|fray) (?=\S)/, m => m === 'fray ' ? 'fray' : '').replace(/[^a-z0-9]/g, '');
-const ALIAS = { juan: 'donjuan', viejadelcandil: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo', maeseperez: 'maese', fraylucero: 'lucero', inquisidor: 'lucero', sierpe: 'cuelebre', delospeines: 'ninadelospeines', alguacilortiz: 'ortiz', alguacil: 'ortiz', familiarbenitez: 'benitez' };
+const ALIAS = { juan: 'donjuan', viejadelcandil: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo', maeseperez: 'maese', fraylucero: 'lucero', inquisidor: 'lucero', sierpe: 'cuelebre', delospeines: 'ninadelospeines', alguacilortiz: 'ortiz', alguacil: 'ortiz', familiarbenitez: 'benitez', juliocesar: 'cesar', serenodelaalameda: 'sereno' };
 
 export class StoryBook {
   constructor(eng) { this.eng = eng; this.books = {}; }
@@ -85,6 +86,7 @@ export class StoryBook {
    * whatever fills the picture nearer than the speaker. The camera stays where it is while the same person goes on.
    */
   frame(speaker, listener, turning = false) {
+    const own = speaker.film ?? listener?.film; if (own) return own(speaker, listener);      // someone who does not stand where people stand (the statues on their columns) brings their own framing
     const eng = this.eng, P = eng.phys, V3 = THREE.Vector3, h = speaker.height ?? 1.7, b = Math.max(1, h / 1.8), s = speaker.head.clone(); if (h < 1.2) s.y = speaker.vis.y + h * 0.6; if (speaker.kind === 'cabeza') s.y = speaker.vis.y + h * 0.4;   // a stone head: its face, not its crown
     const other = listener && listener !== speaker ? listener : null, yaw = speaker.yaw ?? 0, l = other ? other.head : null, d = l ? new V3(l.x - s.x, 0, l.z - s.z) : new V3(); let len = d.length();
     if (len < 0.5) { d.set(Math.sin(yaw), 0, Math.cos(yaw)); len = l ? 1 : 2.4; } d.normalize(); const top = Math.max(s.y, l && Math.abs(l.y - s.y) < 1 ? l.y : s.y), R = Math.min(len + 1.5, Math.max(2.6, h * 1.6)), wide = h > 3, face = turning ? d.clone() : new V3(Math.sin(yaw), 0, Math.cos(yaw));

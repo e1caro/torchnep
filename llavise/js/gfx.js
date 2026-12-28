@@ -241,7 +241,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -318,13 +318,14 @@ export class Gfx {
     q.x = (Math.sign(cp.x) + pe[8]) / pe[0]; q.y = (Math.sign(cp.y) + pe[9]) / pe[5]; q.z = -1; q.w = (1 + pe[10]) / pe[14];
     cp.multiplyScalar(2 / cp.dot(q)); pe[2] = cp.x; pe[6] = cp.y; pe[10] = cp.z + 1 - 0.003; pe[14] = cp.w;
     const r = this.renderer, vis = this.waters.map(w => w.visible), au = r.shadowMap.autoUpdate, glow = this.glow?.visible;
+    const skip = (this.mirrorSkip?.(camPos) ?? []).filter(o => o.visible); skip.forEach(o => o.visible = false);      // what a level does not want to pay for twice
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
     // The cut of the mirror takes the place of the far plane, so three keeps everything behind her too: leave out what the mist hides (nine tenths gone), and what would be a few pixels in moving water.
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
     r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); for (const o of off) o.visible = true; off.length = 0;
-    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
+    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
   /**

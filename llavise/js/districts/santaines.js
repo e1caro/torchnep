@@ -24,7 +24,7 @@ function plan(map) {
   const fronts = map.fronts.filter(([, x, z]) => fit(x, z)).map(([k, x, z, w, yaw, ...o]) => [k, ...at(x, z), w, yaw - 90, ...o])
     .filter(([k, x, z]) => k !== 'end' && !(z < 20 && x > -14.6 && x < 13.6) && !(x < -26.6 && x > -34.5 && z < 24));      // the church and its wall; the nuns' larder
   const buildings = map.buildings.map(b => ({ ...b, p: ring(b.p) })).filter(b => { const x = b.p.map(p => p[0]), z = b.p.map(p => p[1]), q = [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]; return hit(q, [-36, 27, 38, 68]) && q[1] > 16; });
-  return { ...map, at: at(...map.at), floor: map.floor.map(ring), cells, fronts, buildings, streets: [], signs: map.signs.filter(([, x, z]) => fit(x, z, 0)).map(([n, x, z, yaw]) => [n, ...at(x, z), yaw - 90]) };
+  return { ...map, rot: map.rot - 90, at: at(...map.at), floor: map.floor.map(ring), cells, fronts, buildings, streets: [], signs: map.signs.filter(([, x, z]) => fit(x, z, 0)).map(([n, x, z, yaw]) => [n, ...at(x, z), yaw - 90]) };
 }
 /** The builder in the frame where the local place (lx, lz) lies at (x, z), turned by rot. */
 const stand = (w, lx, lz, x, z, rot) => { const c = Math.cos(rot * RAD), q = Math.sin(rot * RAD); return framed(w, x - lx * c - lz * q, z + lx * q - lz * c, rot); };

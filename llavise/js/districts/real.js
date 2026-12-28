@@ -75,6 +75,7 @@ function sides(ring, y0, y1, mat, ox, oz) {
  */
 export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1300, styles = ['santacruz', 'santacruz', 'santacruz', 'triana'], ends = true, signs = true, paving = 'adoquin', kerb = 'losa', gutter = 'losa', trees = true, skip = null, wallH = 8, doors = [] } = {}) {
   const { K, U, P, M } = w, out = [], part = () => new THREE.Group();
+  if (w.root) w.root.userData.plan ??= { map, at: w.at?.(0, 0) ?? null, turn: w.turn ?? 0 };      // where this level lies on the real plan: js/plano.js shows the player there
   // --- the ground: one drawing, and rectangles for the physics and the nav mesh
   const [X, Z] = map.at, g = part(); g.add(flat(map.floor, 0.004, M[paving], X, Z)); w.add(g, X, Z);
   for (const [a, b, c, d] of map.cells) w.blocker([c - a, 0.5, d - b], [(a + c) / 2, -0.25, (b + d) / 2]);

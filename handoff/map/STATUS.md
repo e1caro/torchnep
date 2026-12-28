@@ -74,19 +74,18 @@ Pitfalls met:
 DONE: `openPlano(eng)` returns a promise that ends when it is closed; `planoOpen()`. Real blocks, streets with names, river, gardens, landmarks; a
 layer Above and one Below; the places of the story appear as their chapters are reached; where the player stands; wheel, drag, pinch, list of
 places, Escape. Checked by itself (`tools/map/plano.mjs`) at 1280 x 720 and 390 x 800, twice: no errors, closes. Looks: `frames/plan_screen.jpg`.
-NOT DONE:
-1. **Nothing opens it.** Wire a key and a button in `js/ui.js` or `js/game.js`. `ui.js` listens for keys on the window first, so it must ignore them
-   while `planoOpen()` is true. The plan does not pause the game: the caller must.
-2. It was styled before the player asked for azulejos and eight-pointed stars; it takes the variables of `ui.css`, but check it against the new menus.
-3. Never opened inside the running game, never on a real phone, never with a gamepad.
-4. The Alameda is in `sevilla.json` but has no line in `LUGARES` (plano.js): it is left out until it has a chapter.
-5. The last label fix (pin labels hidden when they would sit under "Estás aquí") was not looked at in a picture.
+WIRED (28 December, afternoon): **M**, "Plano" in the pause menu and "Plano" in the journal open it (`_plano()` in `js/ui.js`). It lies over an empty screen of the
+menu stack, so the game is paused and the mouse is free; `ui.js` leaves the keyboard alone while `planoOpen()`; Escape or M close only the plan, and whatever was under it
+stays. Gamepad: stick, triggers, cross down the list, Y the other city, B closes (`planoPad`, never tried with a real one). It wears the menus' tiles (`rotulo`, `.btn`, `--cenefa`).
+"Estás aquí" is now the exact spot in every district, with an arrow where the player looks: `buildReal` leaves the level's map on `w.root.userData.plan`; checked headless in
+all eleven districts (fronts turned back to latitude and longitude lie 0.00 m from the original map). A place marked `quiet` in `LUGARES` is listed only once visited.
+Checked in the running game with `handoff/map/plano_juego.mjs`: ch04 at 1280 x 720 with keys, ch02 at 412 x 915 and ch07 at 1280 x 720 with touch (tap, pinch, drag, list): paused, no errors.
+Never on a real phone.
 
 ## Left, in order
 1. Fetch the raw data while the release is online (above).
-2. Wire the plan (1 above) and look at it in the game.
-3. Credits in the game: `CREDITS` in `js/ui.js` needs "© OpenStreetMap contributors, Overture Maps Foundation · ODbL". The licence asks for it. It is in
-   ch12b's closing credits and in the README already.
+2. (done) The plan opens in the game.
+3. (done) Credits: `CREDITS` in `js/ui.js`, ch12b's closing credits and the README all carry the OpenStreetMap / Overture line.
 4. Play Santa Cruz by hand on a real GPU at `q=high`: nobody has. Look at: the camera in the narrow streets (one test frame had it pressed against a wall
    at 8x), the title view in Calle Susona, the corral's shut gate, the plain end of the Plaza de la Alianza by night after the last change.
 5. A level for the Alameda when the story has its chapter.

@@ -4,6 +4,7 @@
 import base from './codex/base.js';
 import c02 from './codex/ch02.js';
 import c03 from './codex/ch03.js';
+import c03b from './codex/ch03b.js';
 import c04 from './codex/ch04.js';
 import c05 from './codex/ch05.js';
 import c06 from './codex/ch06.js';
@@ -14,4 +15,4 @@ import c10 from './codex/ch10.js';
 import c11 from './codex/ch11.js';
 import c12 from './codex/ch12.js';
 const seen = new Set();
-export const CODEX = [base, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12].flat().filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
+export const CODEX = [base, c02, c03, c03b, c04, c05, c06, c07, c08, c09, c10, c11, c12].flat().filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
