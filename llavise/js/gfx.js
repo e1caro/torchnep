@@ -8,6 +8,7 @@ import { Nitido } from './nitido.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
 import { cuece } from './sombra.js';
+import { habla } from './habla.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -314,7 +315,7 @@ export class Gfx {
 
   // A flat sheet of water. opts.reflect asks for real mirror reflections (one sheet per district, where the quality level allows).
   addWater(x0, z0, x1, z1, y, opts = {}) {
-    const g = new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0), 1, 1).rotateX(-Math.PI / 2);
+    const g = (opts.round ? new THREE.CircleGeometry(Math.abs(x1 - x0) / 2, 40) : new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0), 1, 1)).rotateX(-Math.PI / 2);
     const mat = new THREE.ShaderMaterial({ vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true,
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { tNoise: { value: null }, tRefl: { value: null }, useRefl: { value: 0 }, time: { value: 0 }, ripple: { value: opts.ripple ?? 0.5 }, flow: { value: opts.flow ?? 1 },
         deep: { value: C(opts.color ?? 0x06141c) }, skyCol: { value: C(this.mood.horizon).lerp(C(this.mood.top), 0.4) }, camPos: { value: V() }, reflMatrix: { value: new THREE.Matrix4() } }]) });
@@ -374,13 +375,7 @@ export class Gfx {
 
   update(dt, focus) {
     this.time += dt;
-    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5 - 2.6 * this.pK;
-      const sub = this.subject, h = sub?.head, near = h && h.distanceTo(c.position) < 11; this.pK += ((near ? 1 : 0) - this.pK) * Math.min(1, dt * 5); if (this.pK < 0.01) this.pK = 0;
-      if (near) { const dx = c.position.x - h.x, dz = c.position.z - h.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, big = Math.max(1, (sub.height ?? 1.7) / 1.8);   // u: from the face towards the lens
-        this.pKey.position.set(h.x + (ux * 1.0 + uz * 1.25) * big, h.y + 0.65 * big, h.z + (uz * 1.0 - ux * 1.25) * big); this.pRim.position.set(h.x - (ux * 1.0 + uz * 0.85) * big, h.y + 0.7 * big, h.z - (uz * 1.0 - ux * 0.85) * big);
-        this.pKey.distance = 7 * big; this.pRim.distance = 5 * big; }
-      this.pKey.intensity = this.pK * (day ? 1.4 : 4.2); this.pRim.intensity = this.pK * (day ? 2.2 : 5.5);
-      const k = day ? 0 : 1; if (k !== this.fillK) { this.fillK = k; for (const m of this.fillMats) m.emissiveIntensity = k; } }
+    if (this.hero) habla(this, dt, focus);
     const sp = this.fadeSpeed * dt;
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); } if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); }
     this.grade.uniforms.get('fade').value = this.fade;

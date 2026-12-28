@@ -50,11 +50,21 @@ def lids(I, X, E, top, low):
     return X, left
 
 
+def shut(I, X):
+    """A mouth at rest is closed: whatever was pushed, the lips meet."""
+    for _ in range(4):
+        up, lo = X[I.lm[[61, 62, 63]]].mean(0), X[I.lm[[65, 66, 67]]].mean(0); g = up[1] - lo[1] + .12
+        if g < .05: break
+        m = (up + lo) / 2; d = X[:9409] - m; w = np.exp(-(d[:, 0] / 24) ** 4 - (np.maximum(np.abs(d[:, 1]) - g / 2, 0) / 4.5) ** 2) * step(-26, -14, d[:, 2]); X = X.copy(); X[:9409, 1] -= np.sign(d[:, 1]) * w * np.minimum(g / 2, np.abs(d[:, 1]))
+    return X
+
+
 def shape(I, name, say=True):
     g = GENTE[name]; h = Hoy(name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where'])
     X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook'])); X = bust(I, X, h, g['neck'])
     E = {k: v @ f['R'].T * f['s'] for k, v in I.E.items()}
     for k, v in g['mix'].items(): X = X + E[k] * v
+    X = shut(I, X)
     X, left = lids(I, X, E, *g['lids']); f['cierre'] = left; return X, E, f, h
 
 
