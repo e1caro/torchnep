@@ -20,7 +20,7 @@ who('espe', sex=1.35, lean={1: (-.5, 9), 2: (-.35, 9)}, lam=7, soft=170, most=3.
     arrugas=dict(frente=.05, entrecejo=.07, patas=.07, ojera=.16, naso=.13, boca=.05, labio=.03, cuello=.10),
     piel=dict(foto=('espe', 'f0'), tono=(.335, .216, .140), rojo=.80, ojeras=.75, manchado=1.35, pecas=(620, .55), lunares=7, labios=(.300, .084, .062), labio_k=.82, venas=.10, seco=.03, iris=(.046, .020, .0085), ojo_rojo=.5, poros=.045, poro=.13, dientes=(.66, .58, .45),
         cejas=dict(linea=[(9.5, 15.5), (17, 19.5), (28, 23.0), (40, 24.0), (51, 19.5), (58, 14)], alto=9.0, n=950, largo=8.6, color=(.026, .0145, .0095), sombra=.62, dentro=.42, grueso=.85, fuerza=1.),
-        pelo=dict(color=(.020, .013, .010), linea=([0, 20, 40, 52, 60, 66, 72, 80], [71, 68, 60, 48, 32, 12, -8, -14]), nuca=-118)))
+        pelo=dict(color=(.020, .013, .010), linea=([0, 20, 40, 52, 60, 66], [71, 68, 60, 48, 32, 12]))))
 
 # Alguacil Ortiz, sergeant of the familiares, near sixty. Two centuries of sun through the cracks of the vault, and of pipas. Would rather not.
 who('ortiz', sex=-.35, lean={1: (-1.0, 4), 2: (1.7, 6)}, lam=3, soft=100, neck=1.05, eye=.97, lids=(2.3, -.4), crook=1.7,
@@ -33,7 +33,7 @@ who('ortiz', sex=-.35, lean={1: (-1.0, 4), 2: (1.7, 6)}, lam=3, soft=100, neck=1
         barba=dict(color=(.075, .066, .060), fondo=(.125, .098, .085), k=1.0, largo=1.0, n=15000, grueso=.75, canas=(.46, .44, .41)),
         cejas=dict(linea=[(8.5, 14.5), (17, 18.5), (28, 21), (40, 21), (51, 17), (59, 10)], alto=12., n=1050, largo=11., color=(.030, .024, .020), sombra=.6, dentro=.8, grueso=.95, fuerza=1., desigual=1.2),
         cicatrices=[dict(p=[(-49, -30), (-44, -40), (-41, -52)], w=.7, h=.25)],
-        pelo=dict(color=(.026, .021, .019), linea=([0, 14, 30, 44, 55, 63, 70, 80], [82, 80, 72, 62, 46, 20, -14, -20]), nuca=-116, k=.94, calva=.93, atras=1., bulto=.12, ralo=12, canas=.6)))
+        pelo=dict(color=(.026, .021, .019), linea=([0, 14, 30, 44, 55, 63], [82, 80, 72, 62, 46, 20]), patilla=(-34, 13), nuca=-96, k=.94, calva=.93, atras=1., bulto=.12, ralo=12, canas=.6)))
 
 
 # Madeja Llavisé, last of the house still inside the walls. Looks nineteen and is not. Long bones, brows that nearly meet, eyes a little too big for the face, as in the portraits of the Fayum.
@@ -44,7 +44,7 @@ who('madeja', sex=1.35, lean={1: (-.6, 9), 2: (-.9, 9)}, lam=5, soft=140, most=4
     arrugas=dict(frente=.02, entrecejo=.04, patas=.02, ojera=.10, naso=.06, boca=.03, labio=.02, cuello=.05),
     piel=dict(foto=('madeja', 'f3'), tono=(.360, .232, .158), rojo=.62, ojeras=.85, manchado=1.0, pecas=(60, .3), lunares=5, labios=(.290, .070, .062), labio_k=.86, venas=.12, seco=.03, iris=(.030, .015, .008), ojo_rojo=.35, poros=.035, poro=.10, dientes=(.68, .61, .49),
         cejas=dict(linea=[(5.5, 14.5), (17, 18.0), (28, 22.5), (41, 24.0), (52, 19.0), (59, 12.5)], alto=8.6, n=1150, largo=8.8, color=(.016, .0115, .0105), sombra=.62, dentro=.62, grueso=.9, fuerza=1.),
-        pelo=dict(color=(.012, .010, .010), linea=([0, 20, 40, 52, 60, 66, 72, 80], [66, 65, 58, 45, 28, 8, -10, -16]), nuca=-118)))
+        pelo=dict(color=(.012, .010, .010), linea=([0, 20, 40, 52, 60, 66], [66, 65, 58, 45, 28, 9]))))
 
 # Don Juan Tenorio, whoever he was. It was a beautiful face for a very long time, and there are signs of use: he has not slept, he has smiled to one side for four hundred years, and a husband got as far as the cheek.
 who('donjuan', sex=-.55, lean={1: (-.9, 7), 2: (.25, 7)}, lam=5, soft=130, most=5., marks=.4, where=[((50, -80, 0), (30, 30, 45), .4)], neck=1.0, eye=1.0, lids=(2.6, .3), crook=1.2,
@@ -55,4 +55,4 @@ who('donjuan', sex=-.55, lean={1: (-.9, 7), 2: (.25, 7)}, lam=5, soft=130, most=
         barba=dict(color=(.050, .042, .038), fondo=(.135, .105, .092), k=.8, largo=.8, n=14000, grueso=.7, canas=(.30, .28, .26)),
         cejas=dict(linea=[(8.5, 12.5), (18, 17.5), (29, 22.5), (42, 23.5), (52, 18.5), (59, 11.5)], alto=10., n=1000, largo=9.6, color=(.022, .016, .013), sombra=.6, dentro=.7, grueso=.9, fuerza=1., desigual=.6),
         cicatrices=[dict(p=[(-52, -30), (-45, -41), (-39, -54), (-36, -62)], w=.8, h=.25)],
-        pelo=dict(color=(.018, .013, .011), linea=([0, 14, 30, 44, 55, 63, 70, 80], [76, 73, 66, 57, 42, 18, -14, -20]), nuca=-116, k=.9)))
+        pelo=dict(color=(.018, .013, .011), linea=([0, 14, 30, 44, 55, 63], [76, 73, 66, 57, 42, 18]), patilla=(-36, 12), nuca=-96, k=.9)))
