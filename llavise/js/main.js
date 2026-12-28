@@ -18,7 +18,7 @@ async function start(saved) {
   setQuality(params.get('q') || opts.quality);
   if (isTouch) document.body.classList.add('touch');
   // what will be wanted is asked for now, all at once, and not one file after another as each is reached
-  if (!window.__muestra) for (const f of 'player gfx phys nav fx mats objetos fino kit monu monu2 props pegatinas people densa pelos audio marks actors story game chars world solido encuadre tiendas districts/lib districts/real districts/santacruz districts/santacruz_morning'.split(' ')) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${f}.js`, import.meta.url).href; document.head.append(l); }
+  if (!window.__muestra) for (const f of 'player gfx phys nav fx mats astc astc_lista objetos fino kit monu monu2 props pegatinas people densa pelos audio marks actors story game chars world solido encuadre tiendas districts/lib districts/real districts/santacruz districts/santacruz_morning'.split(' ')) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${f}.js`, import.meta.url).href; document.head.append(l); }
   const canvas = document.getElementById('c');
   const { Input, Player, CameraRig } = await import('./player.js');
   eng.input = new Input(canvas);

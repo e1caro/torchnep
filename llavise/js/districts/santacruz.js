@@ -66,7 +66,7 @@ export default {
     w.point('a1mid', -44, 18.7); w.point('plazaB', -7.5, 26); w.point('remedios', 4.9, 27.6, null, -102); B.point('neighbour', 8.6, -50, null, -90);
     w.point('a2mid', -36.1, -18); w.point('wall', -45, -53.2, null, 180); w.point('madeja', -43.4, -53.9, null, 160); w.point('plazaC', -45, -46);
     w.point('grinders', -2, -49.6, null, -90); w.point('grindersC', -38.5, -48.2, null, -90);
-    w.point('inside', -45, -58.2, null, 180); w.point('hide', -53.3, -67, null, 90); w.point('hide2', -36.7, -67, null, -90); w.point('pool', -45, -69, null, 180);
+    w.point('inside', -45, -58.2, null, 180); w.point('hide', -53.3, -67, null, 90); w.point('hide2', -36.7, -67, null, -90); w.point('pool', -43, -69, null, 180);
     w.point('gate', gp.x, gp.z + 3.2, null, 180); w.point('gateLock', gp.x, gp.z + 1.4, 1.2);
     D.point('home', -52.3, -3.3, null, -90); w.point('plazaD', -11.8, -33); w.point('a3mid', -62.2, -20); w.point('a4mid', -24, -28.2); w.point('a5mid', 1.3, 58); w.point('plazaE', 9, 101);
     w.zone('patio', -56, -91, -34, -55.8); w.zone('dark', -56.5, -80, -51, -60);
