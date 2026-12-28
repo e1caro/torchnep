@@ -308,7 +308,7 @@ export function makeProps(M) {
   const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
-  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (PZ[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
+  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && (!half() || /^farol$|^brazo/.test(n)) && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (M.piezas[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };

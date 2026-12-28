@@ -450,7 +450,7 @@ const STYLES = {
   triana: { wall: ['cal', 'cal', 'cal', 'almagra', 'albero'], trim: ['almagra', 'albero', 'almagra', 'albero', 'cal'], base: ['azulejoC', 'azulejoB', 'azulejoC', 'azulejoA', 'azulejoB'], teja: 0.3, crest: ['curve', 'step', 'flat'], cierro: 0.4, arch: 0.2, fin: 'azulejoB', soberado: 0.15 },
   feria: { wall: ['cal', 'cal', 'albero', 'cal', 'cal'], trim: ['almagra', 'ladrillo', 'albero', 'ladrillo', 'albero'], base: ['almagra', 'azulejoB', 'piedra', 'albero', 'almagra'], teja: 0.5, crest: ['step', 'flat', 'flat'], cierro: 0.25, arch: 0.3, fin: 'azulejoB', soberado: 0.5 },
 };
-function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1 } = {}) {
+function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1, seen = null, again = null } = {}) {
   const S = STYLES[style] ?? STYLES.santacruz, r = rng(seed * 7 + style.length * 101), z = d / 2, a = w / 2, H = floors * STOREY + Math.max(0, r.range(-0.15, 0.6)), info = { anchors: {} };
   if (b.fino) b.smith = dice(seed, w, 4.4); LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
   const wall = r.pick(S.wall); let trim = r.pick(S.trim), base = r.pick(S.base);
@@ -458,7 +458,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   if (wall === 'almagra' || wall === 'albero') trim = 'cal';
   const tile = base.startsWith('azulejo') ? base : style === 'triana' ? 'azulejoC' : 'azulejoA', lampTris = lamp ? 75 : 0;
   const teja = r.chance(S.teja), ph = teja ? 0 : r.range(0.75, 1.05), slope = r.range(0.28, 0.4);
-  const start = b.tris, left = () => (budget - b.tris + start) * detail;
+  let asked = 0; const start = b.tris, left = () => { const n = again ? again[asked++] : (budget - b.tris + start) * detail; seen?.push(n); return n; };   // again: the answers of another drawing of this house, so that both hang out the same pots
 
   // --- bays ---
   const nb = Math.max(1, Math.min(w > 9 && floors < 3 ? 4 : 3, Math.round(w / r.range(1.95, 2.6)))), edge = 0.22, bw = (w - edge * 2) / nb, bx = i => -a + edge + bw * (i + 0.5);
@@ -571,11 +571,14 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
 const PLENTY = { low: 1, med: 1.5 }, WHOLE = new Map(); // times the triangles the districts allow a house
 /** A house within its budget, drawn plain. Gives it back with how much of it there was room for. */
 function within(b, o) {
-  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i, d; for (const detail of known !== undefined ? [known] : [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); d = detail; if (t.tris <= o.budget) break; }
-  if (level() === 2) WHOLE.set(key, d); return { t, i, d, o };
+  const q = Q.detail; Q.detail = 1; try { return fits(b, o); } finally { Q.detail = q; }   // measured with the few-sided shapes, whatever is drawn afterwards
+}
+function fits(b, o) {
+  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i, d, seen; for (const detail of known !== undefined ? [known] : [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail, seen: seen = [] }); d = detail; if (t.tris <= o.budget) break; }
+  WHOLE.set(key, d); return { t, i, d, o, seen };
 }
 function house(b, o = {}) {
-  if (half() && !o.probe) { const h = within(b, o), t = builder(); t.m.copy(b.m); const i = houseOnce(t, { ...h.o, detail: h.d }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
+  if (half() && !o.probe) { const h = within(b, o), t = builder(); t.m.copy(b.m); t.thrifty = h.t.thrifty; const i = houseOnce(t, { ...h.o, detail: h.d, again: h.seen }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
   if (fine() && !half() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
   if (plain() && level() > 2 && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
   const { t, i } = within(b, o); b.absorb(t); return i;

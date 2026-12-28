@@ -16,12 +16,14 @@ export const level = () => flat ? asked : Q.detail ?? 1;
 export const plain = () => flat > 0;
 /** On the fine levels: part -> { made: what it was built of, make: builds it again in plain shapes }. js/world.js draws the plain one far away. */
 export const plainOf = new WeakMap();
+/** Do f(part, plain) to a part whose corners are moved after it was built: now, and to its plain version when that is made (then plain is true). */
+export function both(part, f) { f(part, false); const t = plainOf.get(part); if (t) (t.after ??= []).push(f); }
 /** Every part of a builder can be made twice, fine and plain. What a district changed in the fine one after it was built (lamps put out, a piece taken away or made loose) is changed in the plain one too. */
 export function twofold(K) {
   const again = (f, a, g, was) => { const d = Q.detail; let q; asked = d; Q.detail = 1; flat++; try { q = f(...a); } finally { Q.detail = d; flat--; } if (!q?.isObject3D) return null;
     const now = new Set(), other = new Map(), gone = new Set(); g.traverse(n => now.add(n));
     for (const [n, m, dyn] of was) { if (!now.has(n)) { if (n.name) gone.add(n.name); continue; } if (n.userData.dynamic && !dyn) n.traverse(c => { if (c.isMesh) other.set(c.material, null); }); if (n.isMesh && (n.material !== m || !n.visible)) other.set(m, n.visible ? n.material : null); }
-    const out = []; q.traverse(n => { if (n !== q && gone.has(n.name)) out.push(n); else if (n.isMesh && other.has(n.material)) { const m = other.get(n.material); if (m) n.material = m; else n.visible = false; } }); for (const n of out) n.removeFromParent(); return q; };
+    const out = []; q.traverse(n => { if (n !== q && gone.has(n.name)) out.push(n); else if (n.isMesh && other.has(n.material)) { const m = other.get(n.material); if (m) n.material = m; else n.visible = false; } }); for (const n of out) n.removeFromParent(); for (const h of plainOf.get(g)?.after ?? []) h(q, true); return q; };
   for (const k in K) if (typeof K[k] === 'function') { const f = K[k]; K[k] = (...a) => { const g = f(...a); if (g?.isObject3D && fine()) { const was = []; g.traverse(n => was.push([n, n.material, !!n.userData.dynamic])); plainOf.set(g, { made: new Set(was.map(w => w[0])), make: () => again(f, a, g, was) }); } return g; }; }
   return K;
 }
