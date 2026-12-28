@@ -52,7 +52,12 @@ export function junta(m) {
   else if (!own) fill(m); else m.map ??= white();
   if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true; m.needsUpdate = true;
 }
-const comun = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;'); };
+/** The flat colours of the shops (js/tiendas/kit.js) give back their own colour; how much, the red of their little palette says. */
+export const comun = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+	totalEmissiveRadiance *= vColor.rgb;
+	#ifdef USE_ROUGHNESSMAP
+	totalEmissiveRadiance *= texelRoughness.r;
+	#endif`); };
 /** All the materials under an object. */
 export function juntaTodo(o) { if (!juntos()) return; o.traverse(x => { const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) if (!q._junto) junta(q); }); }
 // whatever comes on stage later passes through here before it is drawn for the first time
