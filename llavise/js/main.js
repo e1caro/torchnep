@@ -16,19 +16,22 @@ async function start(saved) {
   Object.assign(opts, store.get('opts', {}));
   setQuality(params.get('q') || opts.quality);
   if (isTouch) document.body.classList.add('touch');
+  // what will be wanted is asked for now, all at once, and not one file after another as each is reached
+  if (!window.__muestra) for (const f of 'player gfx phys nav fx mats objetos fino kit monu monu2 props pegatinas people densa pelos audio marks actors story game chars world solido encuadre tiendas districts/lib districts/real districts/santacruz districts/santacruz_morning'.split(' ')) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${f}.js`, import.meta.url).href; document.head.append(l); }
   const canvas = document.getElementById('c');
   const { Input, Player, CameraRig } = await import('./player.js');
   eng.input = new Input(canvas);
-  const ui = eng.ui = new UI(eng); ui.boot(0.02, 'Encendiendo los faroles');
+  const ui = eng.ui = new UI(eng); eng.steps = []; { const say = ui.boot.bind(ui); ui.boot = (p, t) => { eng.steps.push([Math.round(performance.now()), t]); say(p, t); }; } ui.boot(0.02, 'Encendiendo los faroles');   // eng.steps: when each step of the start began, to see where the time goes
   const tick = () => new Promise(r => setTimeout(r, 16));
   let audio = null;
   eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
-    const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
+    const gfx = eng.gfx = new Gfx(canvas); gfx.steps = eng.steps; gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
+    const jolt = loadJolt(), paths = loadRecast(); jolt.catch(() => 0); paths.catch(() => 0);   // they are made ready beside us while the walls are painted
     const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, fine: Q.detail > 2, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; gfx.ask(Object.values(eng.M)); ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
-    await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
-    await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
+    await jolt; eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
+    await paths; eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
     eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Sacando chispas (Effekseer)'); await tick();
     eng.fx = new Fx(gfx); if (!isTouch) await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
