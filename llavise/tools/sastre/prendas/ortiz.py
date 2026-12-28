@@ -58,27 +58,29 @@ def sotana(C, faja=(.946, 1.084), de='ortiz', baja=0., color='6d1013'):
         suelto=lambda B, C: np.where(np.isin(B['p'].astype(str), ['manga_i', 'manga_d', 'vuelta_i', 'vuelta_d', 'cuello_i', 'cuello_d']), 0, suave(.965, .74, B['X'][:, 1]))); return G
 
 
-def muceta(C, de='ortiz', capas=('ortiz_sotana', 'ortiz_manteo'), cerrada=False, cuello=True, baja=0., color='96393a', tela='pano'):
+def muceta(C, de='ortiz', capas=('ortiz_sotana', 'ortiz_manteo'), cerrada=False, cuello=True, baja=0., color='96393a', tela='pano', sobre=.003):
     """the short cape: two fronts and two backs joined by a seam that runs over the shoulder and down the arm; open in front, edge to edge, held by one clasp, or buttoned all the way (cerrada); a small collar turned down over it"""
     capas = list(capas); G = Prenda(f'{de}_muceta'); dy = alza_(C); R = Ronda(C, 1.24, d=.035, techo=1.25, brazos=True, dy=dy)
     dl = [('abierto', [(-.022, 1.150), (-.009, 1.30), (0, 1.398)]), ('broche', [(0, 1.398), (0, 1.452)]), ('cuello', [(0, 1.452), (.052, 1.454), (.095, 1.482), (.106, 1.542)]), ('hombro', [(.106, 1.542), (.15, 1.523), (.205, 1.483), (.265, 1.424), (.33, 1.350), (.402, 1.258)]), ('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (-.022, 1.150)])]
     es = [('centro', [(0, 1.150), (0, 1.510)]), ('cuello', [(0, 1.510), (.050, 1.512), (.088, 1.526), (.106, 1.546)]), ('hombro', [(.106, 1.546), (.15, 1.525), (.205, 1.485), (.265, 1.425), (.33, 1.350), (.402, 1.258)]), ('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (0, 1.150)])]
     if cerrada: dl = [('broche', [(-.026, 1.150), (-.011, 1.30), (0, 1.452)])] + dl[2:4] + [('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (-.026, 1.150)])]
-    dl, es = ([(k, [(x, y - baja * min(1, max(0, 1.45 - y) / .2)) for x, y in p]) for k, p in ancha(b, C, a, [(1.15, .33), (1.30, .33), (1.45, .3)])] for b, a in ((dl, .3), (es, .2)))
+    def baja_(x, y): a = .664 * min(1, abs(x) / .402); return x + baja * np.sin(a) * (1 if x > 0 else 0), y - baja * np.cos(a)   # longer the way the cloth runs, down in the middle and along the arm at the seam: lowered straight down, the seam would leave the arm and the cape would sag at the neck
+    B = {(x, y) for b in (dl, es) for k, p in b if k == 'bajo' for x, y in p}; dl, es = ([(k, [baja_(*q) if q in B else q for q in p]) for k, p in b] for b in (dl, es))
+    dl, es = (ancha(b, C, a, [(1.15, .33), (1.30, .33), (1.45, .3)]) for b, a in ((dl, .3), (es, .2)))
     for s, m in (('i', 1), ('d', -1)): G.pieza(f'del_{s}', dl if m > 0 else espejo(dl), None, 'muceta'); G.pieza(f'esp_{s}', espejo(es) if m > 0 else es, None, 'muceta')
     for n in ('del_i', 'esp_i', 'esp_d', 'del_d'): R.mete(G.p[n])
     R.pon()
     for s in 'id': G.cose(f'del_{s}.hombro', f'esp_{s}.hombro')
     G.cose('del_i.broche', 'del_d.broche'); G.cose('esp_i.centro', 'esp_d.centro'); al_cuello = lambda C, u: cuello_de(C, capas[0], u, .011, -.003, capas[1:]) if hasattr(C, 'puesto') else ruedo(C, u)
     def sujeto(G, M, X, C):
-        I, P = cose_cuello(G, M, C, [('esp_i', 'cuello', 0, 1), ('del_i', 'cuello', 2, 1), ('esp_d', 'cuello', -1e-9, -1), ('del_d', 'cuello', -2, -1)], de=al_cuello); k = [np.full(len(i), 1.5 * 7 / max(len(i), 7)) for i in I]
+        I, P = cose_cuello(G, M, C, [('esp_i', 'cuello', 0, 1), ('del_i', 'cuello', 2, 1), ('esp_d', 'cuello', -1e-9, -1), ('del_d', 'cuello', -2, -1)], de=al_cuello); k = [np.full(len(i), (4. if cerrada else 1.5) * 7 / max(len(i), 7)) for i in I]   # buttoned all round it can creep to one side: held harder
         I, P, k = np.concatenate(I), np.vstack(P), np.concatenate(k); u, j = np.unique(I, return_index=True); return u, P[j], k[j]
-    ojal = np.array([[np.interp(y, [1.15, 1.30, 1.452], [-.026, -.011, 0]) , y - baja * min(1, (1.45 - y) / .2)] for y in np.arange(1.436 - .042 * cuello, 1.165, -.034)])
+    ojal = np.array([[np.interp(y, [1.15, 1.30, 1.452], [-.026, -.011, 0]) , y] for y in np.arange(1.436 - .042 * cuello, 1.165 - baja, -.034)])
     def encima(G, F, i, M, X):
         o = [solapa(F, G, M, ['del_i.cuello', 'esp_i.cuello', 'esp_d.cuello', 'del_d.cuello'], .038, niv=i)] if cuello else []
         if cerrada: return o + ([botones(F, 'del_i', ojal, r=.0072, alto=.0042, zona=1, lados=(8, 5)[i])] if i < 2 else [])
         return o + ([botones(F, f'del_{s}', np.array([[m * .013, 1.404]]), r=.0085, alto=.0055, zona=1, lados=(12, 6)[i]) for s, m in (('i', 1), ('d', -1))] + [botones(F, 'del_i', np.array([[0, 1.404]]), r=.0062, alto=.0035, zona=1, lados=(8, 4)[i])] if i < 2 else [])
-    G.meta = dict(capas=capas, color=(.42, .03, .035), dobladillo=['bajo'] + ([] if cerrada else ['abierto']), sobre=.003, sujeto=[sujeto], bultos=[axila(1, 1.10 + dy), axila(-1, 1.10 + dy)], propio0=True, clava=True, clase='esclavina', orden=3, telas=[dict(tela=tela, color=color), dict(tela='saten', color=color) if cerrada else dict(tela='metal', color='c8a85a')], pesos=pesos_capa(dy), extras=encima,
+    G.meta = dict(capas=capas, color=(.42, .03, .035), dobladillo=['bajo'] + ([] if cerrada else ['abierto']), sobre=sobre, sujeto=[sujeto], bultos=[axila(1, 1.10 + dy), axila(-1, 1.10 + dy)], propio0=True, clava=True, clase='esclavina', orden=3, telas=[dict(tela=tela, color=color), dict(tela='saten', color=color) if cerrada else dict(tela='metal', color='c8a85a')], pesos=pesos_capa(dy), extras=encima,
         niveles=[(.017, .021), (.034, .042), (.07, .09)], dens=lambda n: (lambda P: np.interp(P[:, 1], [1.38, 1.47], [1, .65])),
         suelto=lambda B, C: suave(.10, .30, np.hypot(B['X'][:, 0], B['X'][:, 2] - C.J['Neck'][2]) + np.maximum(0, C.J['Neck'][1] - .02 - B['X'][:, 1]) * .9)); return G
 
