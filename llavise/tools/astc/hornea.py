@@ -7,7 +7,7 @@
 import sys, os, re, json, time, zlib, hashlib, numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); sys.path.insert(0, HERE); Image.MAX_IMAGE_PIXELS = None
-A = os.path.join(ROOT, 'assets'); OUT = os.path.join(A, 'astc'); LIST = os.path.join(ROOT, 'js', 'astc_lista.js'); WAY = 3      # WAY: goes up when the encoder changes what it writes
+A = os.path.join(ROOT, 'assets'); OUT = os.path.join(A, 'astc'); LIST = os.path.join(ROOT, 'js', 'astc_lista.js'); WAY = 4      # WAY: goes up when the encoder changes what it writes
 
 # name as the game asks for it (without the s/ of the small ones), pixels on low, pixels on medium, points to a block, colour
 T = []
@@ -47,7 +47,7 @@ def worst(a, b, vis, n=32):
     """The worst square of n points: a mean would hide a word that has been spoilt."""
     e = (((a.astype(np.float32) - b) ** 2) * vis).mean(-1); h, w = e.shape; n = min(n, h, w); return 10 * np.log10(65025 / max(e[:h - h % n, :w - w % n].reshape(h // n, n, w // n, n).mean((1, 3)).max(), 1e-3))
 # a bigger block is taken where the whole picture stays above so many dB and its worst corner above so many, up to a block of so many points. Normals are held tighter: a slanting light shows the squares
-ENOUGH = {'normal': (39, 29, 6), 'rough': (35, 26, 8), 'colour': (43, 34, 8)}; THRIFT = 4
+ENOUGH = {'normal': (39, 29, 6), 'rough': (35, 26, 8), 'colour': (43, 34, 8)}; THRIFT = 8
 def main():
     old = {}
     if os.path.exists(LIST): t = open(LIST, encoding='utf8').read(); old = json.loads(t[t.index('{'):t.rindex('}') + 1])

@@ -10,7 +10,8 @@ A phone keeps each point of a texture in 4 bytes unless it is given in a form th
 | `pintado.mjs` | opens the game and saves what it paints by itself at every start (tiles, clay, metals, cloth, the sheet of trinkets, the goods of the market) |
 | `prueba.py` | encodes a few pictures and prints the error |
 
-4 x 4 for normals, tiles, lettering and leaves; 6 x 6 for the rest. Where a bigger block keeps the whole picture above 44 dB and its worst corner above 37, that one is used.
+4 x 4 for normals, tiles and lettering, 5 x 5 for leaves; 6 x 6 for the rest. Where a bigger block keeps the whole picture, and its worst corner of 32 points, above the figures in `ENOUGH`, that one is used.
+`THRIFT` says how much error a saved bit is worth: the encoder then prefers blocks that zip well, and the app gets about a third smaller for 1 to 2 dB. Raise `WAY` when either changes, so that all are made again.
 
 ## After a picture or a painter changes
 A baked picture carries a key: of its WebP file, or of the code that paints it. If the painter's code changes, the game paints it by itself, as before, and says so in the console.
