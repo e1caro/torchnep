@@ -264,7 +264,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -347,7 +347,7 @@ export class Gfx {
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    this.inMirror?.(true); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
+    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, cut }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
@@ -359,7 +359,7 @@ export class Gfx {
     const r = this.renderer, K = this._peek ??= { rt: new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), cam: new THREE.PerspectiveCamera(fov, w / h, 0.08, 16), mat: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), px: new Uint8Array(w * h * 4), out: new Float32Array(w * h) }, c = K.cam;
     c.fov = fov; c.position.copy(from); c.lookAt(to); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     const off = [this.sky, this.glow, this.pools, this.shaftMesh, ...this.waters, ...hide].filter(o => o?.visible), S = this.scene, bg = S.background, au = r.shadowMap.autoUpdate, col = r.getClearColor(new THREE.Color()), al = r.getClearAlpha(), rt = r.getRenderTarget();
-    for (const o of off) o.visible = false; S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
+    for (const o of off) o.visible = false; this.lote?.cull(c); S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
     try { r.setRenderTarget(K.rt); r.clear(); r.render(S, c); r.readRenderTargetPixels(K.rt, 0, 0, w, h, K.px); }
     finally { r.setRenderTarget(rt); r.setClearColor(col, al); S.overrideMaterial = null; S.background = bg; r.shadowMap.autoUpdate = au; for (const o of off) o.visible = true; }
     const { near: n, far: f } = c, P = K.px; for (let i = 0, k = 0; i < K.out.length; i++, k += 4) { const d = (P[k] + P[k + 1] / 256 + P[k + 2] / 65536) / 256; K.out[i] = n * f / (f - (f - n) * d); }
@@ -433,8 +433,8 @@ export class Gfx {
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
-    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate) L.push([o, { ...o.geometry.drawRange }]); });
-    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
+    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate && o.visible) L.push([o, { ...o.geometry.drawRange }]); });
+    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } this.lote?.all(true); r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
     finally { for (const [o, d] of L) { o.frustumCulled = true; o.geometry.setDrawRange(d.start, d.count); } r.setRenderTarget(was); }
   }
 
@@ -442,8 +442,8 @@ export class Gfx {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
-    if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
-    this.composer.render(dt);
+    this.lote?.rest(); if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
+    this.lote?.cull(this.camera); this.composer.render(dt);
   }
 }
 
