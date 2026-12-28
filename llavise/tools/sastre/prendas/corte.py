@@ -39,7 +39,7 @@ class Horma:
 
     def pega(s, P, d):
         """nearest place of the stand, d off it"""
-        t, w, _ = cerca(P, s.X, s.F, 16); f = (s.X[s.F[t]] * w[..., None]).sum(1); n = (s.N[s.F[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); return f + n * (d[:, None] if np.ndim(d) else d)
+        t, w, _ = cerca(P, s.X, s.F, 16); f = (s.X[s.F[t]] * w[..., None]).sum(1); n = (s.N[s.F[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); return P + n * (d - ((P - f) * n).sum(1))[:, None]   # along the normal only, so that points never fall together
 
     def linea(s, pts, d, n=40, suelta=False):
         P = pasos(curva(np.asarray(pts, float)), n)
@@ -72,13 +72,15 @@ def aplana(X, T, Y, veces=80):
 
 class Parche:
     """abajo and arriba run from the left side to the right one, izq and der from below to above (seen from outside the body, thread upwards)"""
-    def __init__(s, abajo, der, arriba, izq, nu=26, nv=34, d=None, H=None, relaja=25, puntos=None):
+    def __init__(s, abajo, der, arriba, izq, nu=26, nv=34, d=None, H=None, relaja=25, puntos=None, plano=True):
         s.b = {}; s.nu, s.nv = nu, nv; A, D, R, Z = [s.lado(q, n, k) for q, n, k in ((abajo, nu, 'abajo'), (der, nv, 'der'), (arriba, nu, 'arriba'), (izq, nv, 'izq'))]
         if puntos is None:
             u, v = np.linspace(0, 1, nu + 1)[None, :, None], np.linspace(0, 1, nv + 1)[:, None, None]; P = (1 - v) * A[None] + v * R[None] + (1 - u) * Z[:, None] + u * D[:, None] - ((1 - u) * (1 - v) * A[0] + u * (1 - v) * A[-1] + (1 - u) * v * R[0] + u * v * R[-1]); P[0], P[-1], P[:, 0], P[:, -1] = A, R, Z, D
             for k in range(relaja if H else 0): q = P[1:-1, 1:-1]; m = (P[:-2, 1:-1] + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:]) / 4; m = q + .7 * (m - q); P[1:-1, 1:-1] = H.pega(m.reshape(-1, 3), d).reshape(m.shape)
         else: P = puntos
-        s.P = P; i = np.arange((nu + 1) * (nv + 1)).reshape(nv + 1, nu + 1); a, b, c, e = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); alt = ((np.arange(nv)[:, None] + np.arange(nu)[None]) % 2).ravel() == 0; s.T = np.vstack([np.c_[a, b, c][alt], np.c_[a, c, e][alt], np.c_[a, b, e][~alt], np.c_[b, c, e][~alt]]); s.X = P.reshape(-1, 3)
+        s.P = P
+        if not plano: return
+        i = np.arange((nu + 1) * (nv + 1)).reshape(nv + 1, nu + 1); a, b, c, e = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); alt = ((np.arange(nv)[:, None] + np.arange(nu)[None]) % 2).ravel() == 0; s.T = np.vstack([np.c_[a, b, c][alt], np.c_[a, c, e][alt], np.c_[a, b, e][~alt], np.c_[b, c, e][~alt]]); s.X = P.reshape(-1, 3)
         x = np.c_[np.zeros(nv + 1), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)]; x -= x[:, nu // 2:nu // 2 + 1]; y = np.vstack([np.zeros(nu + 1), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)]); y -= y[nv // 2:nv // 2 + 1]; s.Y, s.r = aplana(s.X, s.T, np.c_[x.ravel(), y.ravel()]); s.i = i
 
     def lado(s, q, n, k):
@@ -114,12 +116,22 @@ class Parche:
         def pon(P): i, w = donde(Y, T, P * [lado, 1]); w = w / w.sum(1, keepdims=True); return (X[T[i]] * w[..., None]).sum(1) * [lado, 1, 1]
         b = s.bordes(); return G.pieza(nombre, b if lado > 0 else espejo(b), pon, tela, **k)
 
+    def plano(s, P):
+        """places of space (as it was cut) -> places on the flat pattern"""
+        t, w, _ = cerca(np.asarray(P, float), s.P.reshape(-1, 3), s.T, 16); return (s.Y[s.T[t]] * w[..., None]).sum(1)
+
     def informe(s, n): a = np.percentile(s.r, [0, 50, 100]); return f'{n}: laid flat keeps {a[0]:.3f} to {a[2]:.3f} of its lengths'
 
 
 def cuenta(q, n):
     """how Parche shares n steps among the lines of a side"""
     l = np.array([largo(np.asarray(p)) for _, p in q]); m = np.maximum(1, np.round(l / l.sum() * n)).astype(int); m[np.argmax(m)] += n - m.sum(); return m
+
+
+def busca(M, n, Q):
+    """the welded point of piece n nearest to each place Q of its pattern"""
+    from scipy.spatial import cKDTree
+    o, m = M['of'][n]; return M['W'][o + cKDTree(M['V'][o:o + m]).query(Q)[1]]
 
 
 class Manga:
@@ -146,3 +158,28 @@ class Manga:
 def eje(J, S, n=60):
     """middle line of an arm from the shoulder to the wrist, smooth at the elbow"""
     h, c, u = J[S + '_UpperArm'], J[S + '_Forearm'], J[S + '_Hand']; return pasos(curva([h, (h + c) / 2, c, (c + u) / 2, u]), n)
+
+
+# ---- bodies of our own, from the common one
+PIERNA = np.array([  # height, centre x, half width, front z, back z: a man's leg in stockings
+    (.560, .104, .066, .084, -.060), (.500, .108, .058, .076, -.052), (.450, .109, .0545, .064, -.054), (.400, .110, .0555, .054, -.066), (.350, .111, .0560, .045, -.073), (.300, .112, .0520, .037, -.069), (.250, .1135, .0445, .030, -.058),
+    (.200, .115, .0375, .025, -.050), (.160, .116, .0335, .023, -.047), (.130, .1165, .0330, .024, -.048), (.105, .117, .0365, .030, -.053), (.080, .117, .0380, .040, -.056), (.040, .117, .0380, .055, -.056)])
+
+
+def anillo_pierna(y, a, d=0.):
+    """the left leg at height y, a: angle from the front (0) towards the outside (pi/2)"""
+    k = np.argsort(PIERNA[:, 0]); from scipy.interpolate import PchipInterpolator as I
+    cx, w, f, b = [I(PIERNA[k, 0], PIERNA[k, i])(np.clip(y, .04, .56)) for i in (1, 2, 3, 4)]; s, c = np.sin(a), np.cos(a); p = 2.25; h = (f - b) / 2 + d; q = (np.abs(s) ** p + np.abs(c) ** p) ** (-1 / p); med = .004 * np.exp(-((y - np.where(s < 0, .335, .375)) / .05) ** 2); return np.stack([cx + s * q * (w + d + med), y + 0 * s, (f + b) / 2 + c * q * h], -1)
+
+
+def piernas(X, W, nombres):
+    """legs of the common body (they were taken from men in trousers) made into legs"""
+    X = X.copy(); g = W[:, [i for i, n in enumerate(nombres) if any(q in n for q in ('Thigh', 'Calf', 'Foot'))]].sum(1); y = X[:, 1]; k = np.flatnonzero((g > .5) & (y < .57) & (y > .075)); P = X[k] * [1, 1, 1]; m = np.sign(P[:, 0]); P[:, 0] *= m; c = anillo_pierna(P[:, 1], 0 * m + np.pi / 2); f = anillo_pierna(P[:, 1], 0 * m); a = np.arctan2(P[:, 0] - np.interp(P[:, 1], PIERNA[::-1, 0], PIERNA[::-1, 1]), P[:, 2] - c[:, 2]); Q = anillo_pierna(P[:, 1], a); t = (suave(.56, .49, P[:, 1]) * suave(.078, .105, P[:, 1]))[:, None]; P = P * (1 - t) + Q * t; P[:, 0] *= m; X[k] = P; return X
+
+
+def cuerpo_nuevo(de, a, f=piernas):
+    d = dict(np.load(de, allow_pickle=False)); d['V'] = f(d['V'].astype(float), d['W'].astype(float), [str(x) for x in d['names']]); np.savez_compressed(a, **d)
+
+
+if __name__ == '__main__':
+    import sys; cuerpo_nuevo(*sys.argv[1:3])
