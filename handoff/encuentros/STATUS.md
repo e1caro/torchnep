@@ -3,7 +3,7 @@
 Lists followed: `handoff/story/HOOKS_A.md` and `handoff/story/HOOKS_B.md`. All of them are staged, and also "People the endings speak of". Left out by order: `rio_toros`. Chapters 2 and 3 belong to the main session.
 
 ## How one is made
-`js/chapters/encuentro.js`: `encuentro(g, knot, at, label, { from, to, fov, move, stand, face, r, visit, before, after, icon })`, called from a short function per encounter in the chapter file. Same file: `inHand`, `onBody`, `enBrazo`, `gafas`, `frente`.
+`js/chapters/encuentro.js`: `encuentro(g, knot, at, label, { from, to, fov, move, stand, face, r, visit, before, after, icon })`, called from a short function per encounter in the chapter file. For somebody who sits in a long habit, `manta(g, id, color)` in `ch06.js` lays a rug over the knees (the trousers of the street people come through a habit when they sit). Same file: `inHand`, `onBody`, `enBrazo`, `gafas`, `frente`.
 `visit` (metres, or `{ r, door, sec }`) makes the test player go and play it; the bot's last line says `seen <knots>`. An encounter without `visit` is not tested by anybody.
 
 | Chapter | Encounters (knots) |
@@ -29,8 +29,9 @@ Lists followed: `handoff/story/HOOKS_A.md` and `handoff/story/HOOKS_B.md`. All o
 
 ## Checked on 28 December (desktop PC)
 - Test player on low, speed 8: chapters 4 to 12 done, 0 warps, 0 errors, every encounter seen. Chapter 12 with both endings, with and without the two flags.
-- `&guia=1`: no LOST in these scenes. LOST in chapter 7 (two) and chapter 10 (`huida`, `portales`, with 5 warps) are outside them; the version without the encounters was not run to compare.
-- `dialogos.mjs` on chapters 4 to 12, flagged pictures looked at. Chapter 11 was cut by its time limit, and chapter 12 was run before the family scene, which was looked at line by line with another script. Flagged and left as they are: the traveller of chapter 4 a little close, Espe with her back turned reading «Vida», Bonifaz' picture of the drum.
+- The same runs once more after the main branch came in (39da568, denser bodies and street things): clean again, chapter 10 without its warps. With the new bodies looked at again on high: coronel, estatua, olavide, colon, elcano, bonifaz, mutamid, duenas. The other encounters were last looked at before that merge.
+- `&guia=1` (before that merge): no LOST in these scenes. LOST in chapter 7 (two) and chapter 10 (`huida`, `portales`, with 5 warps) are outside them; the version without the encounters was not run to compare.
+- `dialogos.mjs` on chapters 4 to 12, flagged pictures looked at. Run before that merge. Chapter 11 was cut by its time limit, and chapter 12 was run before the family scene, which was looked at line by line with another script. Flagged and left as they are: the traveller of chapter 4 a little close, Espe with her back turned reading «Vida», Bonifaz' picture of the drum.
 - `node tools/recorre_story.mjs`: nothing to report.
 
 ## Not checked, not done
