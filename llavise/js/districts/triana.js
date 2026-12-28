@@ -14,6 +14,7 @@ import { houseRow, vault, stall, clutter } from './lib.js';
 import { buildReal, framed, closeStreet } from './real.js';
 import { callejon, CASTLE_H } from './callejon.js';
 import PLAN from './triana_plan.js';
+import { Q } from '../core.js';
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e, FIRE = 0xff8a3c, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -195,10 +196,10 @@ export default {
     wallLamp(-20.4, 2.62, 180, { cold: true, k: 1.1, range: 9 }); wallLamp(-27.6, -13.2, 0, { cold: true, k: 1.1, range: 9 }); wallLamp(-33.6, 2.98, 180, { cold: true, k: 1.1, range: 9 }); w.lamp([-41.8, 2.4, 1.6], { color: COLD, intensity: 1.5, range: 11 });
     w.add(P.maceta({ kind: 'floor', seed: 6 }), -19, 2.1, 0); w.add(P.maceta({ kind: 'floor', seed: 9 }), -29.4, 2.6, 0); tinaja(-24, 2.1); tinaja(-23.1, 2.05); w.add(P.silla({ seed: 9 }), -17.6, 2, 160); cascotes(-31.5, 0.6, 8); cascotes(-22, -1.2, 7);
     const carro = (name) => { // a handcart with its load of jars: bed at 0.62, handles to +x, 2.2 long and 1.5 wide
-      const m = new Merge(M); m.box('madera', [2.1, 0.08, 1.1], [0, 0.66, 0]); for (const z of [-0.52, 0.52]) { m.box('madera', [3.3, 0.09, 0.09], [0.5, 0.58, z]); m.box('maderaClara', [2.0, 0.34, 0.05], [0, 0.9, z]); } for (const x of [-1.0, 1.0]) m.box('maderaClara', [0.05, 0.34, 1.05], [x, 0.9, 0]); for (const z of [-0.4, 0.4]) m.box('madera', [0.08, 0.6, 0.08], [0.95, 0.3, z]);
-      m.mesh('hierro', new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), [-0.25, 0.46, 0], [Math.PI / 2, 0, 0]);
+      const m = new Merge(M), fino = Q.detail > 1; if (fino) m.add(P.carreta()); else { m.box('madera', [2.1, 0.08, 1.1], [0, 0.66, 0]); for (const z of [-0.52, 0.52]) { m.box('madera', [3.3, 0.09, 0.09], [0.5, 0.58, z]); m.box('maderaClara', [2.0, 0.34, 0.05], [0, 0.9, z]); } for (const x of [-1.0, 1.0]) m.box('maderaClara', [0.05, 0.34, 1.05], [x, 0.9, 0]); for (const z of [-0.4, 0.4]) m.box('madera', [0.08, 0.6, 0.08], [0.95, 0.3, z]);
+      m.mesh('hierro', new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), [-0.25, 0.46, 0], [Math.PI / 2, 0, 0]); }
       let q = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 60 + q++ }), [-0.74 + i * 0.49, 0.7, -0.33 + j * 0.33], q * 1.3, 1.12); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 80 + q++ }), [-0.5 + i * 0.49, 1.16, -0.17 + j * 0.34], q, 1.05);
-      const g = m.group(name), rueda = s => { const r = new Merge(M); r.mesh('madera', new THREE.TorusGeometry(0.42, 0.04, 6, 22), [0, 0, 0]); r.mesh('hierro', new THREE.TorusGeometry(0.455, 0.018, 5, 22), [0, 0, 0]); r.mesh('madera', new THREE.CylinderGeometry(0.09, 0.09, 0.16, 10), [0, 0, 0], [Math.PI / 2, 0, 0]); for (let i = 0; i < 6; i++) r.box('maderaClara', [0.04, 0.8, 0.035], [0, 0, 0], [0, 0, i * Math.PI / 6]); const o = r.group('rodaja'); o.position.set(-0.25, 0.46, s * 0.68); g.add(o); return o; };
+      const g = m.group(name), rueda = s => { const r = new Merge(M); if (fino) r.add(P.rueda({ r: 0.473 })); else { r.mesh('madera', new THREE.TorusGeometry(0.42, 0.04, 6, 22), [0, 0, 0]); r.mesh('hierro', new THREE.TorusGeometry(0.455, 0.018, 5, 22), [0, 0, 0]); r.mesh('madera', new THREE.CylinderGeometry(0.09, 0.09, 0.16, 10), [0, 0, 0], [Math.PI / 2, 0, 0]); for (let i = 0; i < 6; i++) r.box('maderaClara', [0.04, 0.8, 0.035], [0, 0, 0], [0, 0, i * Math.PI / 6]); } const o = r.group('rodaja'); o.position.set(-0.25, 0.46, s * 0.68); g.add(o); return o; };
       g.userData.ruedas = [rueda(-1), rueda(1)]; return g;
     };
     H.carro = w.add(live(carro('carro')), 0, 0, 0).dyn('carro'); H.carro.position.set(-15.6, 0, 0);
