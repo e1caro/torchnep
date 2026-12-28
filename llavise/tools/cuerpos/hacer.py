@@ -3,6 +3,7 @@
 import traceback
 from denso import *
 from manos import Hands
+from caras import clean
 Image.MAX_IMAGE_PIXELS = None
 MEN = set('flannel marinero flares frock genoa guardia habit hoody ropilla sotana sotanal sotanao tail three vest'.split())
 sexof = lambda name: 'm' if name[2:] in MEN or re.match(r'b_m\d', name) else 'f'
@@ -37,6 +38,7 @@ def bake(d, p, S, N1, N2, nm, scale, L0, fine=None, calm=None):
 def part(src, dst, name, k, tex_n=2048):
     t = time.time(); M = json.load(open(f'{src}/{name}/meta.json')); kind = name[0]; hero = not re.match(r'[hb]_[fm]\d', name); tmp = f'{dst}/{name}/tmp_{k}'; out = f'{dst}/{name}'; p = load(f'{src}/{name}', k); m = M[k]; rd = lambda x: np.asarray(Image.open(f'{src}/{name}/{k}_{x}.png')); nt = len(p.idx)
     body, head = k == 'body', k == 'head'; hair = not (body or head); goal = (250000 if hero else 130000) if body else (230000 if hero else 120000) if head else min(nt * 9, 90000); K = int(np.clip(round(np.sqrt(goal / nt)), 2, 7)); d = subdivide(p, K); scale = (1.7 if re.match(r'b_sotana|b_guardia', name) else 1.3) if body else .85
+    if k == 'hair' and os.path.exists(f'fino/{name}/meta.json'): return fine_hair(out, name)
     if hair: return dense_hair(d, p, M, k, src, dst, name, hero)
     if body:                                                                                    # ribbed collars and the like, already modelled thread by thread, stay as they are
         w, fi = weld(p.pos); c = islands(len(fi), w[p.idx])[w[d.low[:, 0]]]; e = np.linalg.norm(p.pos[d.low[:, 0]] - p.pos[d.low[:, 1]], axis=1); e = np.minimum(e, np.linalg.norm(p.pos[d.low[:, 1]] - p.pos[d.low[:, 2]], axis=1)); n = np.bincount(c); fine_ = np.array([n[i] > 700 and np.median(e[c == i]) < .0032 for i in range(len(n))]) & (np.array([np.abs(p.pos[d.low[c == i, 0], 0]).max(initial=0) for i in range(len(n))]) < .3); left = fine_[c]; leave(d, left)
@@ -65,17 +67,32 @@ def part(src, dst, name, k, tex_n=2048):
     if body: w = st(H.x0, H.x0 + .02, abs(d.pos[:, 0]))[:, None]; ext = np.column_stack([d.nrm * .012 * 2 * w, d.pos * .8 * w]); lock = np.zeros(len(d.pos), np.uint8); lock[np.unique(d.corner[left])] = 1
     L, E = build_lods(d, goals, tmp, extra=ext, lock=lock); d.pos, d.nrm = q[0], q[1]; big = grow(nm, tex_n); pic, (on, P), bad = bake(d, p, tex_n, N1, N2, big, scale, L[0], fine, calm if head else None); os.makedirs(out, exist_ok=True); Image.fromarray(pic).save(f'{out}/{k}_n.png', compress_level=2)
     c = grow(rd('c')[..., :3], tex_n).astype(F32)
+    if head: c = clean(name, c, p).astype(F32)
     if body:
         C = c.reshape(-1, 3).copy(); i = abs(P[:, 0]) > H.x0 + .01; i = np.nonzero(i)[0]; w = C[on[i]]; skin = (w[:, 0] > w[:, 2] * 1.18) & (w.mean(1) > 60); ti = np.ones((len(i), 3)); ti[skin] = H.tint(P[i][skin]); C[on[i]] = np.clip(w * ti, 0, 255); c = C.reshape(c.shape)
-    Image.fromarray(np.uint8(c + .5)).save(f'{out}/{k}_c.png', compress_level=2)
+    c = Image.fromarray(np.uint8(c + .5)); s0 = rd('c').shape[0]; c = c if s0 >= tex_n else c.resize((s0, s0), Image.LANCZOS); c.save(f'{out}/{k}_c.png', compress_level=2)     # a small picture blown up holds nothing new: it stays small, only its relief is finer
     if 'r' in m['tex']: Image.open(f'{src}/{name}/{k}_r.png').save(f'{out}/{k}_r.png')
     J, W = top4(d.w); r = Part(); r.pos, r.nrm, r.uv, r.J, r.W = d.pos2, d.nrm2, d.uv, J[d.pid], W[d.pid]; r.idx = np.vstack(L); r.col = d.col; r.morph = {a: x[d.pid] for a, x in d.morph.items()}; s = 0; lods = []
     for (n, e), l in zip(E, L): lods.append([s, len(l) * 3, e]); s += len(l) * 3
     save(r, out, k, m['tex'], {**{x: m[x] for x in ('name', 'rects', 'alpha') if x in m}, **rects, 'lods': lods}); print(name, k, 'x', K, len(d.idx), '->', [(a, round(b * 1000, 2)) for a, b in E], 'vertices', len(np.unique(r.idx)), f'pixels without place {bad:.3f}', round(time.time() - t, 1), 's', flush=True)
 
+def fine_hair(out, name):
+    """Locks of pelo_fino.py: the fine ones, the old ones, and the old ones with fewer triangles."""
+    import shutil; from types import SimpleNamespace
+    s = f'fino/{name}'; m = json.load(open(s + '/meta.json'))['hair']; r = load(s, 'hair'); a, b = [np.asarray(r.idx).reshape(-1)[i:i + n].reshape(-1, 3) for i, n, _ in m['lods']]; v0 = b.min(); d = SimpleNamespace(pos=r.pos[v0:], nrm=r.nrm[v0:], uv=r.uv[v0:], idx=b - v0); L, E = build_lods(d, [len(b), 4000], f'{out}/tmp_hair'); os.makedirs(out, exist_ok=True)
+    L = [a, L[0] + v0, L[1] + v0]; r.idx = np.vstack(L); E = [0, m['lods'][1][2], max(E[1][1], .006)]; s0 = 0; lods = []
+    for l, e in zip(L, E): lods.append([s0, len(l) * 3, e]); s0 += len(l) * 3
+    shutil.copy(s + '/hair_c.png', f'{out}/hair_c.png'); save(r, out, 'hair', m['tex'], {**{x: m[x] for x in ('name', 'alpha') if x in m}, 'lods': lods}); print(name, 'fine hair', [(len(l), e) for l, e in zip(L, E)], flush=True)
+
 def dense_hair(d, p, M, k, src, dst, name, hero):
     import shutil
-    out = f'{dst}/{name}'; os.makedirs(out, exist_ok=True); m = M[k]; J, W = top4(d.w); N = np.zeros((len(d.P), 3)); r = Part(); r.pos, r.nrm, r.uv, r.J, r.W, r.col = d.pos, d.nrm, d.uv, J[d.pid], W[d.pid], d.col; r.morph = {a: x[d.pid] for a, x in d.morph.items()}; tmp = f'{out}/tmp_{k}'; n = len(d.idx); goals = [min(n, 40000 if hero else 6000), min(n, 12000 if hero else 2000), min(n, 4000 if hero else 800)]; L, E = build_lods(d, goals, tmp); r.idx = np.vstack(L); s = 0; lods = []
+    out = f'{dst}/{name}'; os.makedirs(out, exist_ok=True); m = M[k]; J, W = top4(d.w); N = np.zeros((len(d.P), 3)); r = Part(); r.pos, r.nrm, r.uv, r.J, r.W, r.col = d.pos, d.nrm, d.uv, J[d.pid], W[d.pid], d.col; r.morph = {a: x[d.pid] for a, x in d.morph.items()}; tmp = f'{out}/tmp_{k}'; n = len(d.idx); goals = [min(n, 40000 if hero else 6000), min(n, 12000 if hero else 2000), min(n, 4000 if hero else 800)]; L, E = build_lods(d, goals, tmp)
+    # locks of hair are loose strips, which reducing does not like: the old strips, flat, are the best second level
+    off = np.linalg.norm(d.pos - sum(p.pos[d.src[:, i]] * d.share[:, i:i + 1] for i in range(3)), axis=1); e = float(np.percentile(off, 98)); old = d.corner
+    for i in range(1, len(L)):
+        if len(L[i]) > len(old) * 1.05 or E[i][1] > e * 2 and len(old) < goals[i] * 1.8: L[i] = old; E[i] = [len(old), round(e, 5)]
+    if e < 2e-4: L, E = [old], [[len(old), 0]]                                                   # flat strips gain nothing from more triangles
+    r.idx = np.vstack(L); s = 0; lods = []
     for (q, e), l in zip(E, L): lods.append([s, len(l) * 3, e]); s += len(l) * 3
     for x in m['tex']: shutil.copy(f'{src}/{name}/{k}_{x}.png', f'{out}/{k}_{x}.png')
     save(r, out, k, m['tex'], {**{x: m[x] for x in ('name', 'rects', 'alpha') if x in m}, 'lods': lods}); print(name, k, len(d.idx), '->', E, flush=True)
