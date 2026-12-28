@@ -15,3 +15,11 @@ The player: "centrate primero en esculpir los modelos de los personajes principa
 - The game half shuts the eyes of whoever is `blind` (0.42) and narrows those of whoever is `stern`: do not shut them again in the sculpt.
 - Creases with `bulge` need the blended side and place along the line (see `Head.line`), or the fold cuts the skin like a scratch.
 - Red on cheeks and noses: under 0.8 in `rubor`, or they look like clowns.
+- `pelo.py` lies on the OLD hair (originals, `hair_*`): put it back in the folder before combing Espe or Madeja again.
+- Hair in locks is lit with the `LOCKS` define of `js/people.js` (how bright the brightest strands of the picture are): the picture is painted light and
+  the shader darkens it, so that the shine can follow the strands. Too light and it turns grey under the violet light of Below: check in ch03.
+- Eyes shut over the ball only if the ball leaves room: `h.ballS` (Paqui .925). Check with every change of `eyeS`.
+
+## Checked on 28 December
+All fifteen in the game's own light, front, three quarters and by a lamp; mouth open, oh, ee, smile, shut eyes and frown on all fifteen (`window.__people.draw()` in
+`tests/people.html` draws again after morphs are set by hand); chapters 1, 2, 3, 4, 6, 10 played by the test player on high with them. Not seen on a real phone.
