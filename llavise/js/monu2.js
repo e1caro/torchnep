@@ -30,6 +30,8 @@ class B {
   flat(mat, pts, idx, n) { const g = this.buf(mat), [t, b] = this.plane(n), k = pts.map(p => this.vert(g, p, n, p.dot(t), p.dot(b))); for (const i of idx) g.i.push(k[i]); }
   quad(mat, a, b, c, d) { let n = b.clone().sub(a).cross(d.clone().sub(a)); if (n.lengthSq() < 1e-12) n = c.clone().sub(b).cross(d.clone().sub(b)); this.flat(mat, [a, b, c, d], [0, 1, 2, 0, 2, 3], n.normalize()); }
   tri(mat, a, b, c) { this.flat(mat, [a, b, c], [0, 1, 2], b.clone().sub(a).cross(c.clone().sub(a)).normalize()); }
+  // a ready geometry (M.piezas) of another sheet, scaled by s
+  piece(mat, q, x = 0, y = 0, z = 0, s = 1) { const g = this.buf(mat), P = q.attributes.position, N = q.attributes.normal, U = q.attributes.uv, k = g.p.length / 3; for (let i = 0; i < P.count; i++) this.vert(g, V(P.getX(i) * s + x, P.getY(i) * s + y, P.getZ(i) * s + z), V(N.getX(i), N.getY(i), N.getZ(i)), U.getX(i), U.getY(i)); for (const i of q.index.array) g.i.push(k + i); }
   // axis box: x, z centre, y bottom. skip: letters of the faces to leave out (l r d u b f)
   box(mat, x, y, z, sx, sy, sz, skip = '') { const a = x - sx / 2, b = x + sx / 2, c = y, d = y + sy, e = z - sz / 2, f = z + sz / 2, s = k => !skip.includes(k);
     if (s('f')) this.quad(mat, V(a, c, f), V(b, c, f), V(b, d, f), V(a, d, f)); if (s('b')) this.quad(mat, V(b, c, e), V(a, c, e), V(a, d, e), V(b, d, e));
@@ -81,7 +83,7 @@ class B {
   lamp(x, y, z, o = {}) { const p = V(x, y, z).applyMatrix4(this.m); this.lights.push({ pos: [p.x, p.y, p.z], color: 0xffb45e, intensity: 1, range: 9, ...o }); }
   mark(name, x, y, z) { this.anchors[name] = V(x, y, z).applyMatrix4(this.m).toArray(); }
   done(name) { const G = new THREE.Group(); G.name = name;
-    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); b.setIndex(g.i);
+    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); if (this.M[mat].vertexColors) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.p.length).fill(1), 3)); b.setIndex(g.i);
       const m = new THREE.Mesh(b, this.M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; G.add(m); }
     Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G; }
 }
@@ -244,7 +246,7 @@ function chandelier(b, x, y, z, R, n, yTop, mat = 'hierro') { b.at(x, y, z, 0, (
   for (let i = 0; i < n; i++) { const a = i / n * PI * 2, X = Math.sin(a) * (R + 0.03), Z = Math.cos(a) * (R + 0.03); b.loft(mat, [[[0.01, 0.03], [0.06, 0.07]], [[0.06, 0.07], [0.05, 0.07], [0, 0.055]]], 7, X, Z); candle(b, X, 0.06, Z, 0.14 + (i * 7 % 5) * 0.018, 0.016); }
   const J = Math.min(1.1, (yTop - y) * 0.6); for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + PI / 4; chainRun(b, mat, V(Math.sin(a) * R, 0.05, Math.cos(a) * R), V(0, J, 0), 0.02, 0.13, 0.01); } b.loft(mat, [[[0, J - 0.06], [0.05, J], [0, J + 0.07]]], 6); rod(b, mat, V(0, J, 0), V(0, yTop - y, 0), 0.014, 0.014, 5); }); b.lamp(x, y + 0.25, z, { intensity: 1.5, range: 12 }); }
 // six-sided street lantern; glass is the emissive material
-function farol(b, x, y, z, s = 1, glass = 'vidrio', mat = 'hierro') { b.with(M4().makeScale(s, s, s).setPosition(x, y, z), () => { b.loft(mat, [[[0, 0], [0.1, 0.02], [0.115, 0.05]]], 6); b.loft(glass, [[[0.09, 0.05], [0.13, 0.33]]], 6); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; rod(b, mat, V(Math.sin(a) * 0.098, 0.04, Math.cos(a) * 0.098), V(Math.sin(a) * 0.138, 0.34, Math.cos(a) * 0.138), 0.009, 0.009, 4); } b.loft(mat, [[[0.12, 0.33], [0.16, 0.34]], [[0.16, 0.34], [0.09, 0.43], [0.05, 0.46]], [[0.06, 0.46], [0.07, 0.5], [0.02, 0.54], [0.012, 0.58]]], 6); }); }
+function farol(b, x, y, z, s = 1, glass = 'vidrio', mat = 'hierro') { b.with(M4().makeScale(s, s, s).setPosition(x, y, z), () => { const L = mat === 'hierro' && b.M.piezas?.farol_l; if (L) { const q = 0.66; b.piece('enseres', L, 0, 0, 0, q); b.loft(glass, [[[0.108 * q * Math.SQRT2, 0.13 * q], [0.184 * q * Math.SQRT2, 0.495 * q]]], 4); return; } b.loft(mat, [[[0, 0], [0.1, 0.02], [0.115, 0.05]]], 6); b.loft(glass, [[[0.09, 0.05], [0.13, 0.33]]], 6); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; rod(b, mat, V(Math.sin(a) * 0.098, 0.04, Math.cos(a) * 0.098), V(Math.sin(a) * 0.138, 0.34, Math.cos(a) * 0.138), 0.009, 0.009, 4); } b.loft(mat, [[[0.12, 0.33], [0.16, 0.34]], [[0.16, 0.34], [0.09, 0.43], [0.05, 0.46]], [[0.06, 0.46], [0.07, 0.5], [0.02, 0.54], [0.012, 0.58]]], 6); }); }
 // a frame with vertical iron bars, y0..y1
 function bars(b, x0, x1, y0, y1, z, { gap = 0.13, r = 0.013, rails = [0.12, 0.5, 0.88], mat = 'hierro', frame = true } = {}) { const n = Math.max(1, Math.round((x1 - x0) / gap)); for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n); b.loft(mat, [[[r, y0], [r, y1]]], 6, x, z); } for (const t of rails) cbox(b, mat, (x0 + x1) / 2, lerp(y0, y1, t) - 0.022, z, x1 - x0, 0.044, r * 3.4, 0.004); if (frame) { mir(s => cbox(b, mat, s > 0 ? x1 - 0.02 : x0 + 0.02, y0, z, 0.05, y1 - y0, 0.04, 0.005)); for (const y of [y0, y1 - 0.05]) cbox(b, mat, (x0 + x1) / 2, y, z, x1 - x0, 0.05, 0.04, 0.005); } }
 // the cross of the Holy Office, hewn from two green logs: total height h, foot at y
@@ -365,7 +367,7 @@ function printed(M, X, ...names) { let O = PRINT.get(M); if (!O) PRINT.set(M, O 
 
 
 export function makeMonu2(M) {
-  const U = {}, X = Object.assign({}, M, ownMaterials(M));
+  const U = {}, X = Object.assign({}, M, ownMaterials(M)); Object.defineProperty(X, 'piezas', { value: M.piezas });
   const finish = (b, name, kids = []) => { const G = b.done(name); for (const k of kids) k(G); return G; };
 
   // ---------------------------------------------------------------- the organ of Maese Pérez

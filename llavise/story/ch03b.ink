@@ -153,7 +153,7 @@ Hércules: ¿Y bien? He estado mirando una nube. No hay nubes. ¿Y bien?
 = paz
 ~ columnas = "paz"
 Hércules: ...Se mojaban. Yo no volví a mirar, y se mojaban.
-El cuello de piedra cruje como un portón. Por primera vez desde 1574, Hércules mira a su derecha. # sfx:gate_creak
+El cuello de piedra cruje como un portón. Por primera vez desde 1574, Hércules mira a su derecha. # sfx:stone_move
 Hércules: ¡Eh! ¡El del muro!
 César: ...César escucha.
 Hércules: Te quedó derecho.

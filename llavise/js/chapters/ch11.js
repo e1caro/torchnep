@@ -20,7 +20,7 @@ const PICKET = { chairs: { remedios: [31.6, 32.3, 170], nino: [33.4, 32.9, 180],
 const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'tieso' ? 'tieso' : 'mendigo', PICKET[where][id], { name: NAMES[id], pose: where === 'chairs' ? 'sit' : null }); };
 /** The crowd of every century, at the root of the mole. The two old debts come only if they are owed. */
 function crowd(g) {
-  stand(g, 'publio', 'folk', [15.2, 2.6, 60], { seed: 21, sex: 'm', name: 'Publio' }); stand(g, 'yoni', 'folk', [16.8, 3.2, 40], { seed: 88, sex: 'm', name: 'El Yoni' }); stand(g, 'colas', 'folk', [18.4, 2.4, 20], { seed: 47, sex: 'm', name: 'Colás' }); stand(g, 'anselmo', 'folk', [13.4, 3.0, 70], { seed: 64, sex: 'm', name: 'Don Anselmo' });
+  stand(g, 'publio', 'folk', [15.4, 3.9, 60], { seed: 21, sex: 'm', name: 'Publio' }); stand(g, 'yoni', 'folk', [16.8, 3.2, 40], { seed: 88, sex: 'm', name: 'El Yoni' }); stand(g, 'colas', 'folk', [18.4, 2.4, 20], { seed: 47, sex: 'm', name: 'Colás' }); stand(g, 'anselmo', 'folk', [13.4, 3.0, 70], { seed: 64, sex: 'm', name: 'Don Anselmo' });
   stand(g, 'rocio', 'folk', [11.4, 4.4, 80], { seed: 34, sex: 'f', name: 'Rocío' }); gone(g, 'lagarto'); stand(g, 'lagarto', 'lagarto', [12, 2.4, 80], { name: 'El Lagarto' });
   if (has(g, 'c11_giganta')) stand(g, 'giganta', 'giganta', [9.6, 6.2, 90], { name: 'La Giganta' }); if (has(g, 'c11_mateo')) stand(g, 'mateo', 'mateo', [19.6, 6.4, 180], { name: 'Mateo' });
 }
@@ -93,7 +93,7 @@ const ERRANDS = {
 
 export default {
   title: 'La Cadena', sub: 'El Arenal de Abajo · la víspera', district: 'arenal', music: 'arenal', start: 'start',
-  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Prenda! ¡Presupuesto aceptao!»', chiflo: 'Una nota. Mu larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
+  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Parte cursao, señora! ¡Con dos testigos y un chiflo!»', chiflo: 'Una nota. Mu larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
 
   setup(g) {
     const w = g.world, H = w.handles, F = g.eng.game.state.flags, pl = g.player; let last = g.time;
@@ -166,7 +166,7 @@ export default {
         const inside = () => [o, b].every(e => e.pos.x > 29.6 && Math.abs(e.pos.z + 14) < 2.2);
         g.objective('Espera en lo oscuro a que entren los dos', null); await g.until(inside, { label: 'both on the jetty', timeout: 60, bot: () => { G.hint ??= { type: 'reach', pos: g.pt('oscuro') }; } }); G.hint = null; await talk;
         g.objective('Hazle la seña a Madeja'); await useOne(g, { reja: { at: 'rueda', label: 'La seña', ok: inside, no: 'Todavía no están los dos dentro.' } }, { label: 'gate' }); g.objective(null);
-        await g.cine(async () => { m.stop(); m.teleport(V(26, 0, -15.6), Math.PI / 2); g.door('pantalan').close(false); g.shot([25, 2.2, -18], [33, 1, -14], { fov: 50 }); await g.wait(0.8); benched(g); await g.say('campana_cierra'); });
+        await g.cine(async () => { m.stop(); m.teleport(V(26, 0, -15.6), Math.PI / 2); g.door('pantalan').close(false); g.shot([23.2, 1.9, -14.3], [33, 1.1, -14], { fov: 50 }); await g.wait(0.8); benched(g); await g.say('campana_cierra'); });
         m.follow(pl, FOLLOW);
       } },
 

@@ -18,7 +18,14 @@ export class World {
   }
 
   // ---------- building ----------
-  mood(name, over) { this.gfx.setMood(name, over); this.moodName = name; }
+  mood(name, over) { this.gfx.setMood(name, over); this.moodName = name; this.daylight(); }
+  /** By day the lamps are out (their glass is glass, no halo hangs round them) and the sun comes through the leaves, which at night it cannot. */
+  daylight() {
+    const day = this.gfx.mood.keyI > 2, g = this.M.vidrio; if (!g) return;
+    const was = g.userData.lit ??= { color: g.color.getHex(), k: g.emissiveIntensity }; g.color.setHex(day ? 0x9fa8a4 : was.color); g.emissiveIntensity = day ? 0 : was.k;
+    if (this.gfx.glow) this.gfx.glow.visible = !day; if (this.gfx.pools) this.gfx.pools.visible = !day;
+    for (const m of this.leaves ?? []) { if (day && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; } m.emissive.setHex(day ? 0x8f9a44 : 0); }
+  }
 
   /** Place a part built by K, U or P. Returns a handle: anchor(name) -> world Vector3, dyn(name) -> the live moving child, lights, group. */
   add(part, x = 0, z = 0, rotDeg = 0, y = 0) {
@@ -118,6 +125,7 @@ export class World {
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map();
     for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (b.mat.vertexColors ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
+    this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
     for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes);
@@ -134,7 +142,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
-    this.done = true;
+    this.daylight(); this.done = true;
   }
 
   buildPool(list) {

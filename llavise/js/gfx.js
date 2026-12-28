@@ -16,8 +16,9 @@ export const MOODS = {
     exposure: 1.2, bloom: 0.95, bloomThreshold: 0.9, tint: 0xffffff, sat: 1.05, contrast: 1.05, shadowTint: 0xbcc8ff, highTint: 0xffeed6, vignette: 0.4, env: [0x1c2450, 0x2a1c12, 0xffb45e], envI: 0.5, lampI: 1 },
   dawn: { sky: 'day', top: 0x6f93c8, horizon: 0xf2c9a0, ground: 0x7a6a55, fog: 0xe6c8a8, fogDensity: 0.006, hemiSky: 0xb9cdf0, hemiGround: 0x9a7a4a, hemi: 0.9, key: 0xffd9a8, keyI: 2.4, keyDir: [0.8, 0.45, 0.3],
     exposure: 0.95, bloom: 0.5, bloomThreshold: 1.0, tint: 0xfff4e6, sat: 0.92, contrast: 1.0, shadowTint: 0xcfd8ff, highTint: 0xfff2dc, vignette: 0.3, env: [0xa9c4ee, 0xc9a060, 0xffffff], envI: 0.8, lampI: 0.15 },
-  day: { sky: 'day', top: 0x3f7fd0, horizon: 0xcfe2f5, ground: 0x8a7a60, fog: 0xd8e4f0, fogDensity: 0.0035, hemiSky: 0xbfd8ff, hemiGround: 0xb08a4a, hemi: 1.1, key: 0xfff0d8, keyI: 3.4, keyDir: [-0.45, 1, 0.5],
-    exposure: 0.9, bloom: 0.45, bloomThreshold: 1.05, tint: 0xffffff, sat: 1.08, contrast: 1.04, shadowTint: 0xd0dcff, highTint: 0xfff6e4, vignette: 0.26, env: [0x9fc2ee, 0xc9a060, 0xffffff], envI: 0.9, lampI: 0 },
+  // ten in the morning in August: a white sun that burns the lime, shade that is still full of light, warm where the walls throw it back
+  day: { sky: 'day', top: 0x0f4cb4, horizon: 0xa9cbea, ground: 0xb89a6a, fog: 0xf0e8da, fogDensity: 0.0032, hemiSky: 0xe2e6ee, hemiGround: 0xf0b468, hemi: 1.6, key: 0xffeacb, keyI: 16, keyDir: [0.55, 1, 0.38],
+    exposure: 1.25, bloom: 0.5, bloomThreshold: 1.05, tint: 0xffffff, sat: 1.18, contrast: 1.12, shadowTint: 0xf2eefc, highTint: 0xfff8ea, vignette: 0.16, env: [0xd2dcea, 0xeab060, 0xffffff], envI: 0.85, lampI: 0 },
   cistern: { sky: 'none', top: 0x020308, horizon: 0x04060c, ground: 0x020308, fog: 0x061018, fogDensity: 0.03, hemiSky: 0x1c3040, hemiGround: 0x0a0c08, hemi: 0.4, key: 0x8fc8d8, keyI: 0.35, keyDir: [-0.2, 1, 0.1],
     exposure: 1.35, bloom: 1.1, bloomThreshold: 0.85, tint: 0xf2fbff, sat: 1.0, contrast: 1.08, shadowTint: 0xa8d0e0, highTint: 0xfff0d8, vignette: 0.5, env: [0x0c1820, 0x0a0c08, 0xffb45e], envI: 0.35, lampI: 1 },
 };
@@ -318,6 +319,21 @@ export class Gfx {
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
     r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null);
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
+  }
+
+  /**
+   * How a camera at `from` looking at `to` would see the world, as a small picture of distances in metres (w x h, the first row at the bottom):
+   * for choosing a place for the camera. It sees what the eye sees, also the parts that have no solid box. hide: roots to leave out.
+   */
+  peek(from, to, fov, hide = [], w = 48, h = 27) {
+    const r = this.renderer, K = this._peek ??= { rt: new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), cam: new THREE.PerspectiveCamera(fov, w / h, 0.08, 16), mat: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), px: new Uint8Array(w * h * 4), out: new Float32Array(w * h) }, c = K.cam;
+    c.fov = fov; c.position.copy(from); c.lookAt(to); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    const off = [this.sky, this.glow, this.pools, this.shaftMesh, ...this.waters, ...hide].filter(o => o?.visible), S = this.scene, bg = S.background, au = r.shadowMap.autoUpdate, col = r.getClearColor(new THREE.Color()), al = r.getClearAlpha(), rt = r.getRenderTarget();
+    for (const o of off) o.visible = false; S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
+    try { r.setRenderTarget(K.rt); r.clear(); r.render(S, c); r.readRenderTargetPixels(K.rt, 0, 0, w, h, K.px); }
+    finally { r.setRenderTarget(rt); r.setClearColor(col, al); S.overrideMaterial = null; S.background = bg; r.shadowMap.autoUpdate = au; for (const o of off) o.visible = true; }
+    const { near: n, far: f } = c, P = K.px; for (let i = 0, k = 0; i < K.out.length; i++, k += 4) { const d = (P[k] + P[k + 1] / 256 + P[k + 2] / 65536) / 256; K.out[i] = n * f / (f - (f - n) * d); }
+    return K.out;
   }
 
   fadeOut(sec = 0.6, color = 0x000000) { this.grade.uniforms.get('fadeColor').value.set(color); this.fadeTo = 1; this.fadeSpeed = 1 / Math.max(0.01, sec); return new Promise(r => { this._fadeDone = r; }); }

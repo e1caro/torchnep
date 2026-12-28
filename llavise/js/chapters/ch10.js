@@ -166,7 +166,8 @@ export default {
         g.objective('Al portal de enfrente', 'd2'); await g.reach('d2', { r: 1.5 });
         // it comes by, and looks in
         g.objective('Quédate quieta'); g.sfx('heartbeat', '@player'); S.slow = 1; const d2 = g.pt('d2'), hid = () => Math.hypot(p.x - d2.x, p.z - d2.z) < 2.4;
-        await g.until(() => hid() && Math.abs(b.pos.z - d2.z) < 5.5 && (d2.z - b.pos.z) * S.dir > 0, { timeout: 55, bot: () => {}, label: 'the eye' });
+        let still = g.time;   // after 55 s in the doorway it is let go by, so that nobody waits for ever; walking off starts the count again
+        await g.until(() => { if (!hid()) { still = g.time; return false; } return g.time - still > 55 || Math.abs(b.pos.z - d2.z) < 5.5 && (d2.z - b.pos.z) * S.dir > 0; }, { bot: () => {}, label: 'the eye' });
         await g.cine(async () => { g.shot([d2.x - 1, 1.75, d2.z + 0.7], [cx(d2.z), 1.6, d2.z - 0.6], { fov: 58, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
         S.slow = 0; g.objective('Otro portal más', 'd3'); await g.reach('d3', { r: 1.5 });
         await aside(g, 'ojo3'); g.objective('La boca de la alcantarilla, pabajo', 'exit5');
@@ -178,7 +179,7 @@ export default {
       setup(g) { g.mood('cistern', SEWER); beast(g).hide(true); madeja(g, 'ramp'); g.door('gateB').close(); g.door('gateD').open(); },
       async run(g) {
         const b = beast(g), p = g.player.pos, H = g.world.doors, wheel = id => H[id].h.anchor('wheel') ?? H[id].h.anchor('stand') ?? H[id].lock, near = V(); b.y = 1; b.killR = 0; g.eng.audio?.room?.(0.8);
-        const wB = wheel('gateB'), wD = wheel('gateD'), at = w => [w.x, Y + 1, w.z]; near.copy(wB);
+        const wB = wheel('gateB'), wD = wheel('gateD'), stand = id => H[id].h.anchor('stand') ?? H[id].lock, at = w => [w.x, Y + 1, w.z]; near.copy(wB);
         await g.reach('rampB', { r: 1.8 }); g.music('sigilo'); await g.cine(() => g.say('alcantarilla'));
         // it comes up out of the water in the long arm, goes round the corner, down this arm, and under again
         const LOOP = [[57, Y, 14], [57, Y, 27], [51, Y, 29], [44, Y, 29], [39, Y - 5, 29], [20, Y - 6, 29], [-30, Y - 6, 29]]; let way, mode = 'loop', seen = -9;
@@ -200,15 +201,16 @@ export default {
         g.objective('A la hornacina, y espera', 'n2'); await g.reach('n2', { r: 1.5 }); mode = 'in';
         g.objective('Espera a que pase la cola');
         await g.until(() => b.pos.z > 38 && b.s.points.every(q => q.z > 36.2 || q.y < Y - 1), { timeout: 55, bot: () => {}, label: 'the tail' });
-        g.objective('¡Baja la compuerta!', at(wB)); await g.use('volanteB2', { at: at(wB), label: 'Bajar la compuerta', r: 2.4, icon: 'gear' });
+        g.objective('¡Baja la compuerta!', at(wB)); await g.use('volanteB2', { at: at(wB), label: 'Bajar la compuerta', r: 2.4, icon: 'gear', from: stand('gateB'), when: () => p.z < 34.05 || p.x < 52 });   // from under the gate, or behind it, she would shut herself in with it
         g.door('gateB').close(); await aside(g, 'cierra1');
-        g.objective('Sigue el canal, hasta la segunda', at(wD)); await g.until(() => p.z < 10, { timeout: 55, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('cMid').clone().setZ(6) }; }, label: 'the long arm' });
+        g.objective('Sigue el canal, hasta la segunda', at(wD)); await g.until(() => p.z < 10, { bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('cMid').clone().setZ(6) }; }, label: 'the long arm' });
         g.eng.game.hint = null;
         // it lifts the sluice with its nose
         g.door('gateB').open(false); g.sfx('gate_slam', wB); g.sfx('roar', wB); g.music('sierpe_furia'); aside(g, 'rompe'); mode = 'none'; thread(b, [[57, Y + 1, 84], [57, Y + 1, 60], [57, Y + 1, 40]]); b.dir.set(0, 0, -1);
         let shut = false; const after = tick(g, () => { b.killR = shut ? 0 : 1.8; const gap = b.pos.z - p.z; b.mood = 'charge'; b.path = null; b.rt = 1e9; b.target = V(57, Y, shut || p.z < -2.4 ? Math.max(2.2, p.z) : p.z - 1); b.max = shut && b.pos.z < 4 ? 0 : clamp(4.8 + gap * 0.17, 5, 9); }, 'last run');
         g.objective('¡Pasa y baja la segunda!', at(wD));
-        await g.use('volanteD', { at: at(wD), label: '¡Bajar la compuerta!', r: 2.6, icon: 'gear' }); shut = true; life();
+        await g.use('volanteD', { at: at(wD), label: '¡Bajar la compuerta!', r: 2.6, icon: 'gear', from: stand('gateD'), when: () => p.z < -2.55 });   // only once she is through shut = true; life();
+        const md = g.actor('madeja'); if (md && md.pos.z > -3) md.teleport(V(55.4, Y, -4.6), Math.PI);   // she comes through with her, however far behind she was
         g.door('gateD').close(); g.sfx('gate_slam', wD); g.shake(0.6); g.music('bed');
         await g.until(() => b.pos.z < 6, { timeout: 8, bot: () => {}, label: 'nose' }).catch(e => { if (!/TIMEOUT/i.test(String(e?.message ?? e))) throw e; });
         await g.cine(() => g.say('cierra2')); after(); b.hide(true); b.target = null;

@@ -43,12 +43,14 @@ function gutter(g, sec, forever = false) {
 // ---------- the tower's own rules ----------
 function rules(g) {
   const w = g.world, H = w.handles, pl = g.player; let fell = false;
-  H.kin = g.eng.phys.addKinematic([7.9, 0.2, 2.6], { x: 0, y: H.stage.position.y - 0.1, z: 0 });
+  // the planks, and the ropes along both sides of them: they hold her in, or one wrong step on the stage is seventy metres
+  H.kin = STAGE.map(([size, x, y, z]) => g.eng.phys.addKinematic(size, { x, y: H.stage.position.y + y, z }));
   tick(g, 'core', () => { if (!fell && !g.bot && pl.vel.y < -9 && w.inZone('torre', pl.pos)) { fell = true; g.fail('Setenta metros de hueco. Las naranjas suenan a gloria. Tú, no tanto.'); } });
   // on a spiral, somebody a whole turn above looks near: bring Madeja down
   tick(g, 'turns', () => { const m = g.actor('madeja'); if (m?.mode === 'follow' && m.agent && Math.abs(m.pos.y - pl.pos.y) > 3.6) { const c = g.eng.nav.closest(new THREE.Vector3(pl.pos.x - Math.sin(pl.yaw) * 1.8, pl.pos.y, pl.pos.z - Math.cos(pl.yaw) * 1.8), { x: 2, y: 1.2, z: 2 }); if (c) { m.agent.teleport(c); m.pos.set(c.x, c.y, c.z); m.vis.copy(m.pos); } } });
 }
-function stageTo(g, y) { const H = g.world.handles; H.stage.position.y = y; g.eng.phys.setKinematic(H.kin, { x: 0, y: y - 0.1, z: 0 }, H.stage.quaternion); }
+const STAGE = [[[7.9, 0.2, 2.6], 0, -0.1, 0], [[7.9, 1.5, 0.12], 0, 0.75, 1.3], [[7.9, 1.5, 0.12], 0, 0.75, -1.3]];
+function stageTo(g, y, dt = 0) { const H = g.world.handles, P = g.eng.phys; H.stage.position.y = y; STAGE.forEach(([, x, dy, z], i) => { const p = { x, y: y + dy, z }; if (dt) P.moveKinematic(H.kin[i], p, H.stage.quaternion, dt); else P.setKinematic(H.kin[i], p, H.stage.quaternion); }); }
 const bellOf = (g, k) => g.world.handles.bel.dyn('bell' + k), wrapOf = (g, k) => bellOf(g, k)?.getObjectByName('wrap' + k), swing = (g, k) => g.world.swingers.find(s => s.o === bellOf(g, k));
 /** The cloth comes off and falls. */
 function unwrap(g, k) { const o = wrapOf(g, k); if (!o || !o.visible) return; if (g.resuming) { o.visible = false; return; } g.sfx('wings', 'rope' + k); let v = 0; const y0 = o.position.y; tick(g, 'cloth', dt => { v += dt * 9; o.position.y -= v * dt; o.scale.multiplyScalar(1 - 0.5 * dt); if (o.position.y < y0 - 2.6) { o.visible = false; return true; } }); }
@@ -160,7 +162,7 @@ export default {
         // down they go: everything on the planks goes with them
         const y0 = H.stage.position.y, y1 = y0 - 4, riders = []; g.despawn('madeja'); const m = g.spawn('madeja', 'madeja', 'tablaM', { fixed: true }); riders.push(m); if (mateo) riders.push(mateo);
         g.objective(null); g.hold(true); g.shot([-3.5, y0 + 3.2, -3.4], '@player', { fov: 58, move: [0.05, -0.36, 0] }); g.sfx('gate_creak', 'tabla'); g.shake(0.2); const talk = aside(g, 'bajando');
-        const t0 = g.time, RIDE = g.bot ? 4 : 13; let k = 0, last = t0; await g.until(() => { const dt = Math.max(1 / 60, g.time - last); last = g.time; k = Math.min(1, (g.time - t0) / RIDE); const y = y0 + (y1 - y0) * k; H.stage.position.y = y; g.eng.phys.moveKinematic(H.kin, { x: 0, y: y - 0.1, z: 0 }, H.stage.quaternion, dt); for (const a of riders) { a.pos.y = y; a.vis.y = y; } if (!mateo) H.cargas.forEach(c => { c.position.y = y; }); return k >= 1; }, { timeout: 60, label: 'ride' });
+        const t0 = g.time, RIDE = g.bot ? 4 : 13; let k = 0, last = t0; await g.until(() => { const dt = Math.max(1 / 60, g.time - last); last = g.time; k = Math.min(1, (g.time - t0) / RIDE); const y = y0 + (y1 - y0) * k; stageTo(g, y, dt); for (const a of riders) { a.pos.y = y; a.vis.y = y; } if (!mateo) H.cargas.forEach(c => { c.position.y = y; }); return k >= 1; }, { timeout: 60, label: 'ride' });
         stageTo(g, y1); if (pl.pos.y < y1 - 0.3 || flat(pl.pos, { x: 0, z: 0 }) > 4.2) g.place([2.2, y1, 0]); g.sfx('crate', '@player'); g.shake(0.25); await talk; g.release(); g.hold(false);
         g.despawn('madeja'); madeja(g, 'bajo'); g.objective('Sigue bajando', 'bajo'); await g.reach([-3.4, y1, 0], { r: 1, marker: false }); await g.reach('bajo', { r: 1.2 });
         g.objective('Sigue bajando', 'l17'); await g.reach('l17', { r: 1.6 });
@@ -210,7 +212,7 @@ export default {
         g.objective('Entra en el campanario', 'frente'); await g.reach('pie', { r: 1.6, marker: false });
         await g.cine(async () => { g.shot([9, -20.5, 11], [0, -20.6, 25], { fov: 58, move: [-0.16, 0.03, 0] }); await g.wait(3.4); });
         await g.reach('frente', { r: 1.5 }); m.stop(); m.walkTo(g.pt('frenteM'), { speed: 2.4, wait: false });
-        await g.cine(async () => { g.player.faceTo = 0; g.shot([2.7, -23.2, 20.6], '@giganta', { fov: 44, move: [-0.03, 0, 0] }); g.sfx('gate_creak', 'pivot'); await g.wait(1.6); g.release(); m.face(B.pos); await g.say('giganta'); g.codex('giraldillo'); });
+        await g.cine(async () => { g.player.faceTo = 0; g.shot([0.2, -23.9, 20.2], '@giganta', { fov: 46, move: [-0.03, 0, 0] }); g.sfx('gate_creak', 'pivot'); await g.wait(1.6); g.release(); m.face(B.pos); await g.say('giganta'); g.codex('giraldillo'); });
       } },
 
     // 10. Two bells: one to cut, one to wind free

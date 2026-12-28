@@ -93,7 +93,8 @@ export class Player {
     const accel = this.grounded ? (tgt.lengthSq() > 0.01 ? 14 : 18) : 3.5;
     this.wish.x = damp(this.wish.x, tgt.x, accel, dt); this.wish.z = damp(this.wish.z, tgt.z, accel, dt);
     // soft push away from people, so the player cannot walk through them
-    for (const a of eng.actors?.list ?? []) { if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz), r = (a.radius ?? 0.35) + 0.33; if (d < r && d > 0.001 && Math.abs(this.pos.y - a.pos.y) < 1.6) { const k = (r - d) / r * 5; this.wish.x += dx / d * k; this.wish.z += dz / d * k; } }
+    for (const a of eng.actors?.list ?? []) { if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz), r = (a.radius ?? 0.35) + 0.33; if (a.mode === 'follow' && a.target === this) { if (d < r + 0.12 && Math.abs(this.pos.y - a.pos.y) < 1.6) this.makeWay(a, dx, dz, tgt, dt); }   // a companion never bars a doorway: she steps aside, and leans on nobody
+      else if (d < r && d > 0.001 && Math.abs(this.pos.y - a.pos.y) < 1.6) { const k = (r - d) / r * 5; this.wish.x += dx / d * k; this.wish.z += dz / d * k; } }
     this.coyote = this.grounded ? 0.12 : Math.max(0, this.coyote - dt);
     if (can && input.take('jump')) this.jumpBuf = 0.14; else this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (this.auto?.jump) { this.jumpBuf = 0.14; this.auto.jump = false; }
@@ -117,6 +118,15 @@ export class Player {
     }
   }
 
+  /** Walking into a companion: she slips past to the side she is nearer to, and behind the player if there is no room beside. */
+  makeWay(a, dx, dz, tgt, dt) {
+    const sp = Math.hypot(tgt.x, tgt.z); a.wayT = (a.wayT ?? 0) - dt; if (sp < 0.3 || a.wayT > 0 || !a.agent || (dx * tgt.x + dz * tgt.z) > 0) return;   // only when heading at her
+    const ux = tgt.x / sp, uz = tgt.z / sp, s = -dx * uz + dz * ux > 0 ? 1 : -1, nav = this.eng.nav;
+    for (const [f, k] of [[0.5, s * 1.0], [0.5, -s * 1.0], [-1.1, s * 0.5], [-1.1, -s * 0.5], [-1.4, 0]]) {
+      const x = this.pos.x + ux * f + uz * k, z = this.pos.z + uz * f - ux * k, c = nav.closest(V(x, this.pos.y, z), { x: 0.35, y: 1, z: 0.35 });
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.3) { a.setSpeed(3.2); a.agent.requestMoveTarget(c); a.think = 0.7; a.wayT = 0.35; return; } }
+  }
+
   // every rendered frame
   update(dt) {
     this.vis.x = damp(this.vis.x, this.pos.x, 30, dt); this.vis.z = damp(this.vis.z, this.pos.z, 30, dt); this.vis.y = damp(this.vis.y, this.pos.y, this.grounded ? 18 : 40, dt);
@@ -129,12 +139,38 @@ export class Player {
 }
 
 export class CameraRig {
-  constructor(eng) { this.eng = eng; this.cam = eng.gfx.camera; this.yaw = 0; this.pitch = 0.22; this.dist = 4.4; this.cur = 4.4; this.shoulder = 0.42; this.mode = 'follow'; this.fov = 55; this.pos = V(); this.tgt = V(); this.cine = null; this.aim = 0; this.zoomTo = 4.4; }
+  constructor(eng) { this.eng = eng; this.cam = eng.gfx.camera; this.yaw = 0; this.pitch = 0.22; this.dist = 4.4; this.cur = 4.4; this.shoulder = 0.42; this.side = 1; this.sideK = 1; this.sideT = 0; this.sw = 0; this.swing = 0; this.lookT = 0; this.mode = 'follow'; this.fov = 55; this.pos = V(); this.tgt = V(); this.cine = null; this.aim = 0; this.zoomTo = 4.4; }
   snap(yaw) { this.yaw = yaw + Math.PI; this.pitch = 0.2; this.cur = this.dist; this.fresh = true; }
 
   // Hold a fixed shot: from and to are Vector3 (or functions returning one, for a moving subject).
-  shot(from, to, { fov = 42, cut = true, move = null, dur = 0 } = {}) { this.mode = 'cine'; this.cine = { from, to, fov, t: 0, move, dur }; if (cut) this.fresh = true; }
+  shot(from, to, { fov = 42, cut = true, move = null, dur = 0 } = {}) { this.show(); this.mode = 'cine'; this.cine = { from, to, fov, t: 0, move, dur }; if (cut) this.fresh = true; }
   release() { if (this.mode !== 'follow') { this.mode = 'follow'; this.cine = null; this.fresh = true; } }
+
+  /** Free length of a line from a to b, up to `far`: the level's solids, and doors that are shut (those are not part of it). */
+  free(a, b, far) {
+    const hit = this.eng.phys.raycast(a, b, { staticOnly: true }); let m = hit ? hit.dist : Infinity; const doors = this.eng.world?.doors, L = a.distanceTo(b);
+    for (const id in doors) { const d = doors[id]; if (!d.box || !d.kin || d.open > 0.5 || Math.abs(d.box.c.x - a.x) > far + 2 || Math.abs(d.box.c.z - a.z) > far + 2) continue;
+      let t0 = 0, t1 = 1; for (const [k, i] of [['x', 0], ['y', 1], ['z', 2]]) { const h = d.box.size[i] / 2, v = b[k] - a[k], o = d.box.c[k] - a[k]; if (Math.abs(v) < 1e-6) { if (Math.abs(o) > h) { t0 = 2; break; } continue; } const p = (o - h) / v, q = (o + h) / v; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
+      if (t0 > 0.001 && t0 <= t1) m = Math.min(m, t0 * L); }
+    return m;
+  }
+  /** How far back the camera can stand in a direction: the least of five lines, so that no corner of the lens is in the wall. */
+  room(pivot, dir, right, want) {
+    let m = want; for (const [x, y] of [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.15], [0, -0.12]]) m = Math.min(m, this.free(pivot, pivot.clone().addScaledVector(dir, want + 0.3).addScaledVector(right, x).setY(pivot.y + dir.y * (want + 0.3) + y), want) - 0.26);
+    if (m < want - 0.3) {   // a post or a column, clear on both sides of it and behind: it may cross the picture, the camera does not dive in for it
+      const at = (d, x) => pivot.clone().addScaledVector(dir, d).addScaledVector(right, x), end = at(want, 0), mid = Math.min(want, m + 0.4); let clear = this.free(end, pivot, want) > 0.55;
+      for (const x of [0.6, -0.6]) if (clear) { const q = at(mid, x), e = at(want, x); clear = this.free(pivot, q, mid) > pivot.distanceTo(q) - 0.05 && (want - mid < 0.2 || this.free(q, e, want) > want - mid - 0.05); }
+      if (clear) return -Math.max(0.4, m);
+    }
+    return Math.max(0.4, m);
+  }
+  /** The turn (radians) that gives the camera the most room for the least turning, or 0 when it is well where it is. */
+  wayOut(head, want) {
+    const cy = Math.cos(this.pitch), at = o => { const y = this.yaw + o, e = V(head.x + Math.sin(y) * cy * (want + 0.3), head.y + Math.sin(this.pitch) * (want + 0.3), head.z + Math.cos(y) * cy * (want + 0.3)); return Math.min(1, (this.free(head, e, want) - 0.26) / want); };
+    const pl = this.eng.player, run = pl.speed > 0.6, now = at(0); if (now > 0.62) return 0; let best = 0, bs = now + 0.12;
+    for (const o of [0.3, 0.6, 0.95, 1.3, 1.7]) for (const s of [1, -1]) { const k = at(o * s) - o * 0.17 + (this.swing * s > 0 ? 0.08 : 0) + (run ? 0.3 * (Math.cos(this.yaw + o * s - pl.yaw - Math.PI) - Math.cos(this.yaw - pl.yaw - Math.PI)) : 0); if (k > bs) { bs = k; best = o * s; } } return best;
+  }
+  show() { if (this.hid) { this.hid = false; this.eng.player.char.root.visible = true; } }
 
   update(dt, player, input) {
     const cam = this.cam, eng = this.eng;
@@ -147,26 +183,43 @@ export class CameraRig {
       if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); return;
     }
     eng.gfx.setFocus?.(null);
+    const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt), want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25);
+    const head = V(player.vis.x, player.vis.y + 1.5, player.vis.z);
+    if (this.fresh && eng.world?.done) { this.swing = this.sw = 0; this.yaw += this.wayOut(head, want); this.sideK = this.side; }   // after a cut nobody sees it turn: start where there is room
     if (input && player.control) {
       const s = 0.0023 * opts.sens; this.yaw -= input.look.x * s; this.pitch = clamp(this.pitch + input.look.y * s * (opts.invertY ? -1 : 1), -0.9, 1.25);
       // when nobody is steering the camera, it drifts behind the direction of travel
       this.idle = (input.look.x || input.look.y) ? 0 : (this.idle ?? 0) + dt;
       if (this.idle > 2.2 && player.speed > 2.5) this.yaw = dampAngle(this.yaw, player.yaw + Math.PI, 0.9, dt);
     }
-    const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt);
-    const head = V(player.vis.x, player.vis.y + 1.5, player.vis.z);
+    // a few times a second: is there a wall behind the camera, and one at the shoulder?
+    this.lookT -= dt; if (this.lookT <= 0) {
+      this.lookT = 0.14; this.swing = (this.idle ?? 9) > 0.6 && aim < 0.1 ? this.wayOut(head, want) : 0;
+      const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw), to = k => this.free(head, V(head.x + rx * k, head.y, head.z + rz * k), 2), R = to(1.05), L = to(-1.05);
+      if (this.side > 0) { if (R < 0.9 && L > 1.05) { this.side = -1; this.sideT = 0; } } else { this.sideT = R > 1.05 ? this.sideT + 0.14 : 0; if (this.sideT > 1.2 || L < 0.7 && R > L) this.side = 1; }
+    }
+    // it swings to the freer side slowly, and slower still while she walks, because the way she goes turns with it; pressed on a wall it does not wait
+    this.sw = damp(this.sw, clamp(this.swing * 2.2, -1.5, 1.5) * (player.speed > 0.6 ? 0.4 : 1) * (1 + 4 * clamp((1.9 - this.cur) / 0.8)), 5, dt); if (Math.abs(this.sw) > 0.002) this.yaw += this.sw * dt;
+    this.sideK = damp(this.sideK, this.side, 3.2, dt);
     const cy = Math.cos(this.pitch), dir = V(Math.sin(this.yaw) * cy, Math.sin(this.pitch), Math.cos(this.yaw) * cy);
-    const right = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    const sh = this.shoulder + aim * 0.25, pivot = head.clone().addScaledVector(right, sh);
+    const right = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)), near = 1 - clamp((this.cur - 0.5) / 1.1);
+    const sh = (this.shoulder + aim * 0.25 + near * 0.12) * this.sideK, out = V(right.x * Math.sign(sh || 1), 0, right.z * Math.sign(sh || 1)), pivot = head.clone();
     // the shoulder offset must not push the pivot into a wall
-    const hs = eng.phys.raycast(head, pivot, { staticOnly: true }); if (hs) pivot.copy(head).addScaledVector(right, Math.max(0, hs.dist - 0.15));
-    const want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25), end = pivot.clone().addScaledVector(dir, want + 0.3);
-    const hit = eng.phys.raycast(pivot, end, { staticOnly: true }); const free = hit ? Math.max(0.5, hit.dist - 0.3) : want;
-    this.cur = free < this.cur ? damp(this.cur, free, 30, dt) : damp(this.cur, free, 4, dt);
+    pivot.addScaledVector(out, Math.min(Math.abs(sh), Math.max(0, this.free(head, head.clone().addScaledVector(out, Math.abs(sh) + 0.3), 1) - 0.3))); pivot.y += near * 0.22;   // close behind her it looks over the shoulder, not into the hair
+    let free = this.room(pivot, dir, right, want); this.thinT = free < 0 ? (this.thinT ?? 0) + dt : 0; const post = free < 0 && (this.thinT < 1.2 || !!this.swing); free = post ? want : Math.abs(free);
+    // where she will be in a third of a second, and what is in the way there: it starts to come in before the corner does
+    const hv = this.hv ??= V(); if (this.fresh || !this.lastHead || this.lastHead.distanceTo(head) > 1) { hv.set(0, 0, 0); this.yv = 0; } else if (dt > 0) { hv.lerp(head.clone().sub(this.lastHead).divideScalar(dt), 1 - Math.exp(-8 * dt)); let dy = this.yaw - this.lastYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yv = damp(this.yv ?? 0, clamp(dy / dt, -3, 3), 8, dt); }
+    (this.lastHead ??= V()).copy(head); this.lastYaw = this.yaw; let soon = free, later = null;
+    for (const T of [0.18, 0.36]) { const y2 = this.yaw + this.yv * T, piv = pivot.clone().addScaledVector(hv, T); if (hv.length() * T + Math.abs(this.yv * T) < 0.05 || this.free(pivot, piv, 3) < pivot.distanceTo(piv) + 0.1) break; const r = this.room(piv, V(Math.sin(y2) * cy, dir.y, Math.cos(y2) * cy), V(Math.cos(y2), 0, -Math.sin(y2)), want); soon = Math.min(soon, r > 0 ? r : want); later = later == null ? (r > 0 ? r : want) : Math.min(later, r > 0 ? r : want); }
+    // the jamb of a door at the edge of the picture, she herself in sight: gone again before the camera could come in and go out
+    const pass = !post && !this.fresh && later > free + 0.8 && free < this.cur - 0.4 && (this.passT ?? 0) < 0.3 && this.free(pivot, this.pos, 5) > pivot.distanceTo(this.pos) - 0.02; this.passT = free < this.cur - 0.4 ? (this.passT ?? 0) + dt : 0; if (pass) free = soon = Math.min(want, later);
+    this.cur = free < this.cur ? damp(this.cur, free, 26, dt) : soon < this.cur ? damp(this.cur, soon, 13, dt) : damp(this.cur, soon, 3.5, dt);
     const p = pivot.clone().addScaledVector(dir, this.cur);
-    if (this.fresh) { this.pos.copy(p); this.fresh = false; } else this.pos.lerp(p, 1 - Math.exp(-24 * dt));
+    if (this.fresh) { this.cur = free; this.pos.copy(pivot).addScaledVector(dir, free); this.fresh = false; } else this.pos.lerp(p, 1 - Math.exp(-24 * dt));
+    if (!post && !pass) { const L = pivot.distanceTo(this.pos), f = L > 0.05 ? this.free(pivot, this.pos, 5) : Infinity; if (f < L) this.pos.lerpVectors(pivot, this.pos, Math.max(0.1, f - 0.12, L - 38 * dt) / L); }   // on the far side of a wall: in, quickly, but not in one leap
+    const close = this.cur < (this.hid ? 0.72 : 0.55); if (close && !this.hid && player.char.root.visible) { this.hid = true; player.char.root.visible = false; } else if (!close) this.show();
     cam.position.copy(this.pos); cam.lookAt(pivot.clone().addScaledVector(dir, -6).setY(pivot.y - Math.sin(this.pitch) * 6 + 0.1));
-    const f = lerp(55 + clamp((player.speed - 4.5) * 2.5, 0, 6), 46, aim); this.fov = damp(this.fov, f, 6, dt);
+    const f = lerp(55 + clamp((player.speed - 4.5) * 2.5, 0, 6), 46, aim) + near * 6; this.fov = damp(this.fov, f, 6, dt);
     if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     this.forward = dir.clone().negate(); this.right = right;
   }

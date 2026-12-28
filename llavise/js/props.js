@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
+import { tintPiece } from './mats.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -155,7 +156,7 @@ function leaf(x, px, py, a, len, w, dark, light, rib) {
 }
 
 // Leaf atlas, 4 x 4 cells of 512 px, alpha-tested. One material for everything that grows, and shawl fringes.
-const LEAF = { bright: 0, mid: 1, dense: 2, azahar: 3, bugan: 4, geraR: 5, palm: 6, fringe: 7, geraP: 8, dark: 9, geraL: 10, buganL: 11, fruta: 12 };
+const LEAF = { bright: 0, mid: 1, dense: 2, azahar: 3, bugan: 4, geraR: 5, palm: 6, fringe: 7, geraP: 8, dark: 9, geraL: 10, buganL: 11, fruta: 12, colgante: 13, aspidistra: 14, helecho: 15 };
 function leafMaterial(wind) {
   const K = atlasK(), S = 512, W = 4 * S * K, H = 4 * S * K, [cv, x] = canvas(W, H), R = rng(11), base = []; x.scale(K, K);
   const cell = (i, bg, f) => { base[i] = bg; x.save(); x.beginPath(); x.rect((i % 4) * S, floor(i / 4) * S, S, S); x.clip(); x.translate((i % 4) * S + S / 2, floor(i / 4) * S + S / 2); f(); x.restore(); };
@@ -291,12 +292,13 @@ function keyGeo(k, L, { bow = 8, sides = 3 } = {}) {
 
 // ------------------------------------------------------------------ the builders
 export function makeProps(M) {
-  const wind = { value: 0 }, lazy = f => { let v; return () => v || (v = f()); };
-  const HO = lazy(() => leafMaterial(wind)), GE = lazy(goodsMaterial), KE = lazy(keyMaterial), cache = new Map();
+  const wind = M.hojas?.userData.wind ?? { value: 0 }, lazy = f => { let v; return () => v || (v = f()); };
+  const HO = lazy(() => M.hojas ?? leafMaterial(wind)), GE = lazy(goodsMaterial), KE = lazy(keyMaterial), cache = new Map();
   const memo = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
   const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
+  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, PZ[n].clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
@@ -325,11 +327,12 @@ export function makeProps(M) {
       const s = k * R.r(0.6, 0.78), c = d.y < -0.35 ? LEAF.dark : d.y < 0.1 ? (R() < 0.18 ? LEAF.fruta : R() < 0.6 ? LEAF.mid : LEAF.dark) : R() < 0.05 ? LEAF.azahar : R() < 0.07 ? LEAF.fruta : R() < 0.55 ? LEAF.bright : LEAF.mid;
       card(b, c, p, f, roll, s, s, N);
     }
-    const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.07)); }
-    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.08, i < 5); });
+    const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.0)); }
+    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.054, i < 5); });
+    for (let i = 0; i < nf * 1.4; i++) { const y = R.r(-0.75, 0.55), q = sqrt(1 - y * y), a = R() * TAU, p = place(V(sin(a) * q, y, cos(a) * q), R.r(0.86, 0.98)); fruit(b, p.x, p.y, p.z, R.r(0.046, 0.054)); }   // the rest of the crop, half hidden
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), 0, 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w)); }
     b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
-    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.082, 1)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
+    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
   P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, 1), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
@@ -341,13 +344,13 @@ export function makeProps(M) {
       const g = sheet(2, s, (u, v) => { const [r, y, e] = pts[round(v * s)], o = (u - 0.5) * 2, w = o * W * (v < 0.05 ? 0.5 : 1), dr = -abs(o) * W * 0.42; const rr = r - sin(e) * dr; return [T.x + sin(a) * rr + cos(a) * w, T.y + 0.12 + y + cos(e) * dr, T.z + cos(a) * rr - sin(a) * w]; }), N = g.attributes.normal; if (N.getY(4) < 0 && up > -0.2) for (let j = 0; j < N.count; j++) N.setXYZ(j, -N.getX(j), -N.getY(j), -N.getZ(j)); b.add(HO(), leafCell(g, LEAF.palm)); }
     b.col(0.45, top, 0.45, 0, top / 2, 0); return b.group('palmera');
   };
-  const pot = (b, x, y, z, r, h, mat, seg = 9) => b.add(mat, lathe([[r * 0.68, 0], [r * 0.95, h * 0.78], [r * 1.08, h * 0.8], [r * 1.08, h], [r * 0.9, h], [r * 0.85, h * 0.86], [0, h * 0.88]], seg), x, y, z);
+  const pot = (b, x, y, z, r, h, mat, seg = 9) => (mat === CLAY && piece(b, 'tiesto', x, y, z, 0, x * 7, 0, [r / 0.278, h / 0.48, r / 0.278])) || b.add(mat, lathe([[r * 0.68, 0], [r * 0.84, h * 0.42], [r * 0.95, h * 0.77], [r * 1.06, h * 0.79], [r * 1.1, h * 0.87], [r * 1.07, h * 0.98], [r * 0.98, h], [r * 0.9, h * 0.97], [r * 0.85, h * 0.86], [0, h * 0.88]], seg + 4), x, y, z);
   const geranium = (b, x, y, z, r, R, n, cell, droop = 0) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), e = lerp(1.25, -0.25 - droop, i / n), d = V(sin(a) * cos(e), sin(e), cos(a) * cos(e)), s = r * R.r(1.15, 1.5), p = V(x, y, z).addScaledVector(d, r * 0.78); const f = d.clone().add(V(R.r(-0.4, 0.4), R.r(-0.2, 0.5), R.r(-0.4, 0.4))).normalize(); card(b, i % 4 === 3 ? LEAF.geraL : cell, p, f, R() * TAU, s, s, d.clone().add(V(0, 0.4, 0)).normalize()); } };
   P.maceta = ({ kind = 'floor', seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), F = [LEAF.geraR, LEAF.geraP], mats = [CLAY, CLAY, M.azulejoA, M.ceramica];
     if (kind === 'wall') { b.add(M.hierro, torus(0.112, 0.007, 12, 3, 'xz'), 0, 0, 0.14); b.add(M.hierro, box(0.03, 0.14, 0.012), 0, -0.03, 0.006); b.add(M.hierro, rod([0, -0.09, 0.01], [0, -0.005, 0.05], 0.005, 3)); pot(b, 0, -0.14, 0.14, 0.108, 0.18, R.pick(mats), 10); geranium(b, 0, 0.09, 0.15, 0.19, R, 17, F[R.i(2)], 0.7); }
     else if (kind === 'row') { const n = 4; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.33 + R.r(-0.03, 0.03), s = R.r(0.9, 1.12); pot(b, x, 0, 0, 0.1 * s, 0.17 * s, mats[(i + seed) % 4], 7); geranium(b, x, 0.22 * s, 0, 0.15 * s, R, 11, F[(i + seed) % 2], 0.4); } }
-    else { b.add(CLAY, lathe([[0.17, 0], [0.18, 0.05], [0.16, 0.07], [0.26, 0.32], [0.25, 0.4], [0.3, 0.42], [0.3, 0.48], [0.255, 0.48], [0.24, 0.44], [0, 0.45]], 12)); geranium(b, 0, 0.66, 0, 0.36, R, 38, F[seed % 2 | 0], 0.25); b.col(0.5, 0.5, 0.5, 0, 0.25, 0); }
+    else { if (!piece(b, 'tiesto')) b.add(CLAY, lathe([[0.2, 0], [0.205, 0.035], [0.178, 0.045], [0.168, 0.06], [0.212, 0.19], [0.24, 0.29], [0.252, 0.37], [0.25, 0.4], [0.272, 0.407], [0.292, 0.42], [0.3, 0.445], [0.292, 0.472], [0.272, 0.48], [0.255, 0.475], [0.246, 0.44], [0, 0.45]], 28)); geranium(b, 0, 0.66, 0, 0.36, R, 38, F[seed % 2 | 0], 0.25); b.col(0.5, 0.5, 0.5, 0, 0.25, 0); }
     return b.group('maceta');
   };
   P.buganvilla = ({ w = 3, h = 2.5, seed = 1 } = {}) => {
@@ -363,6 +366,7 @@ export function makeProps(M) {
   // Lantern: y = 0 at its foot, 0.88 tall
   const lantern = (b, { ring = false } = {}) => {
     const q = Math.SQRT2, sq = { flat: true, phase: PI / 4 };
+    if (piece(b, 'farol')) { b.add(M.vidrio, lathe([[0.108 * q, 0.13], [0.184 * q, 0.495]], 4, sq)); if (ring) b.add(M.hierro, torus(0.035, 0.007, 8, 3), 0, 0.885, 0); b.light(0, 0.32, 0); return; }
     b.add(M.hierro, lathe([[0.05, 0], [0.045, 0.06], [0.125 * q, 0.1], [0.125 * q, 0.125]], 4, sq));
     b.add(M.vidrio, lathe([[0.108 * q, 0.125], [0.186 * q, 0.5]], 4, sq));
     for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2, s = sin(a), c = cos(a), r0 = 0.113 * q, r1 = 0.191 * q; b.add(M.hierro, rod([s * r0, 0.12, c * r0], [s * r1, 0.5, c * r1], 0.013, 3)); b.add(M.hierro, lathe([[0.02, 0], [0, 0.085]], 3), s * 0.21 * q, 0.535, c * 0.21 * q); const a2 = a + PI / 2, m = 0.17 * q; b.add(M.hierro, rod([s * m, 0.405, c * m], [sin(a2) * m, 0.405, cos(a2) * m], 0.007, 3)); }
@@ -374,17 +378,20 @@ export function makeProps(M) {
     const b = new Build();
     if (kind === 'post' || kind === 'post2') {
       const two = kind === 'post2';
+      if (!piece(b, 'farola')) {
       b.add(M.hierro, lathe([[0.2, 0], [0.2, 0.12], [0.155, 0.17], [0.13, 0.5], [0.16, 0.56], [0.155, 0.61], [0.085, 0.72]], 8));
       b.add(M.hierro, lathe([[0.082, 0.7], [0.055, 2.62]], 14, { flat: true, rmod: s => s % 2 ? 0.7 : 1.12 }));
-      b.add(M.hierro, lathe([[0.05, 2.58], [0.088, 2.64], [0.088, 2.7], [0.042, 2.8], [0.038, 3.16], [0.07, 3.21], [0.036, 3.33]], 6));
+      b.add(M.hierro, lathe([[0.05, 2.58], [0.088, 2.64], [0.088, 2.7], [0.042, 2.8], [0.038, 3.16], [0.07, 3.21], [0.036, 3.33]], 6)); }
       if (two) { for (const s of [-1, 1]) { b.add(M.hierro, tube(smooth([[0, 2.72, 0], [s * 0.2, 2.62, 0], [s * 0.5, 2.68, 0], [s * 0.6, 2.95, 0], [s * 0.6, 3.05, 0]], 7), 0.022, 4)); b.add(M.hierro, tube(smooth([[s * 0.04, 3.05, 0], [s * 0.26, 3.06, 0], [s * 0.34, 2.9, 0], [s * 0.24, 2.82, 0], [s * 0.2, 2.9, 0]], 7), 0.013, 3)); b.at(s * 0.6, 3.03, 0, 0, 0, 0, 1, lantern); } b.add(M.hierro, lathe([[0.05, 3.3], [0.07, 3.4], [0.02, 3.5], [0, 3.72]], 6)); }
       else { b.add(M.hierro, rod([-0.3, 3.02, 0], [0.3, 3.02, 0], 0.013, 4)); for (const s of [-1, 1]) b.add(M.hierro, lathe([[0, -0.03], [0.03, 0], [0, 0.03]], 4), s * 0.31, 3.02, 0); b.at(0, 3.3, 0, 0, 0, 0, 1.08, lantern); }
       b.col(0.34, 3.2, 0.34, 0, 1.6, 0); b.ud.anchors.base = [0, 0, 0];
     } else if (kind === 'wall') { // origin: the middle of the wall plate
+      if (!piece(b, 'brazo')) {
       b.add(M.hierro, plate([[-0.05, -0.34], [0, -0.4], [0.05, -0.34], [0.05, 0.12], [0, 0.18], [-0.05, 0.12]], 0.018), 0, 0, 0.009);
       const sc = (...p) => p.map(([z, y]) => [0, y, z]);
       b.add(M.hierro, tube(smooth(sc([0.01, 0.06], [0.2, 0.075], [0.36, 0.06], [0.5, 0.06]), 5), 0.016, 4)); b.add(M.hierro, tube(smooth(sc([0.02, -0.3], [0.2, -0.27], [0.36, -0.12], [0.35, 0.0], [0.26, 0.02], [0.2, -0.05], [0.24, -0.1]), 14), 0.013, 4)); b.add(M.hierro, tube(smooth(sc([0.03, -0.1], [0.1, -0.13], [0.15, -0.06], [0.1, 0.0], [0.06, -0.04]), 8), 0.009, 3));
-      b.add(M.hierro, lathe([[0, -0.06], [0.03, -0.02], [0.02, 0.05], [0.045, 0.09]], 6), 0, 0.02, 0.5); b.at(0, 0.09, 0.5, 0, 0, 0, 0.9, lantern);
+      b.add(M.hierro, lathe([[0, -0.06], [0.03, -0.02], [0.02, 0.05], [0.045, 0.09]], 6), 0, 0.02, 0.5); }
+      b.at(0, 0.09, 0.5, 0, 0, 0, 0.9, lantern);
     } else { // hanging: origin is the hook; the lantern swings from it
       b.add(M.hierro, lathe([[0.05, -0.03], [0.05, 0]], 6)); b.add(M.hierro, torus(0.025, 0.006, 6, 3), 0, -0.045, 0); const L = new Build(); L.m.makeTranslation(0, -1.48, 0);
       for (let i = 0; i < 7; i++) { const g = torus(0.028, 0.0055, 4, 3); L.stack.push(L.m); L.m = new THREE.Matrix4(); L.add(M.hierro, g, 0, -0.09 - i * 0.092, 0, 0, i % 2 ? PI / 2 : 0, 0, [0.7, 1.9, 1]); L.m = L.stack.pop(); }
@@ -405,9 +412,9 @@ export function makeProps(M) {
 
   // ---------------- crates, pottery, bar furniture
   const crate = (b, w, h, d, mat = M.maderaClara) => { const t = 0.014; for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { b.add(mat, box(w, h * 0.27, t), 0, h * (0.16 + i * 0.335), s * (d / 2 - t / 2)); b.add(mat, box(t, h * 0.27, d - 2 * t, { skip: 'zZ' }), s * (w / 2 - t / 2), h * (0.16 + i * 0.335), 0); } } for (const x of [-1, 1]) for (const z of [-1, 1]) b.add(mat, box(0.03, h * 0.98, 0.03, { skip: 'y' }), x * (w / 2 - 0.03), h / 2, z * (d / 2 - 0.03)); b.add(mat, box(w - 0.02, 0.012, d - 0.02), 0, 0.012, 0); };
-  P.caja = ({ seed = 1 } = {}) => { const b = new Build(), R = rng(seed), w = R.r(0.5, 0.62), h = R.r(0.34, 0.44), d = 0.42; crate(b, w, h, d, R() < 0.5 ? M.maderaClara : M.madera); for (let i = 0; i < 3; i++) b.add(M.maderaClara, box(w - 0.03, 0.012, d * 0.3, { skip: 'y' }), 0, h - 0.004, (i - 1) * d * 0.325); b.ud.body = { shape: 'box', size: [w, h, d], mass: 8 }; return b.group('caja'); };
-  P.barril = () => { const b = new Build(), r = y => 0.25 + 0.065 * sin(PI * y / 0.88); const Y = [0, 0.2, 0.44, 0.68, 0.88]; b.add(M.madera, lathe([...Y.map(y => [r(y), y]), [r(0.88) - 0.025, 0.88], [r(0.88) - 0.03, 0.85], [0, 0.85]], 14)); for (const y of [0.03, 0.22, 0.6, 0.79]) b.add(M.hierro, lathe([[r(y) + 0.001, y], [r(y) + 0.008, y], [r(y + 0.05) + 0.008, y + 0.05], [r(y + 0.05) + 0.001, y + 0.05]], 14)); b.add(M.maderaClara, lathe([[0.028, 0], [0.022, 0.03], [0, 0.03]], 6), 0, 0.44, 0.31, PI / 2); b.ud.body = { shape: 'cyl', size: [0.315, 0.88], mass: 25 }; return b.group('barril'); };
-  P.cesta = ({ fruit: ff = true, seed = 1 } = {}) => { const b = new Build(), R = rng(seed); b.add(M.cuerda, lathe([[0, 0.004], [0.16, 0], [0.225, 0.13], [0.24, 0.25], [0.26, 0.262], [0.245, 0.28], [0.22, 0.265], [0.2, 0.15], [0, 0.14]], 13)); for (const s of [-1, 1]) b.add(M.cuerda, tube(smooth([[s * 0.24, 0.26, -0.08], [s * 0.28, 0.35, -0.04], [s * 0.28, 0.35, 0.04], [s * 0.24, 0.26, 0.08]], 5), 0.013, 4)); if (ff) { for (let i = 0; i < 6; i++) fruit(b, sin(i * TAU / 6) * 0.135, 0.255 + R() * 0.015, cos(i * TAU / 6) * 0.135, 0.078); fruit(b, 0.01, 0.325, 0.01, 0.08); } b.ud.body = { shape: 'cyl', size: [0.26, 0.28], mass: 4 }; return b.group('cesta'); };
+  P.caja = ({ seed = 1 } = {}) => { const b = new Build(), R = rng(seed), w = R.r(0.5, 0.62), h = R.r(0.34, 0.44), d = 0.42; if (!piece(b, 'caja', 0, 0, 0, 0, seed % 2 ? PI : 0, 0, [w / 0.56, h / 0.39, d / 0.42])) { crate(b, w, h, d, R() < 0.5 ? M.maderaClara : M.madera); for (let i = 0; i < 3; i++) b.add(M.maderaClara, box(w - 0.03, 0.012, d * 0.3, { skip: 'y' }), 0, h - 0.004, (i - 1) * d * 0.325); } b.ud.body = { shape: 'box', size: [w, h, d], mass: 8 }; return b.group('caja'); };
+  P.barril = () => { const b = new Build(); if (piece(b, 'barril', 0, 0, 0, 0, 0.7)) { b.ud.body = { shape: 'cyl', size: [0.315, 0.88], mass: 25 }; return b.group('barril'); } const r = y => 0.25 + 0.065 * sin(PI * y / 0.88); const Y = [0, 0.2, 0.44, 0.68, 0.88]; b.add(M.madera, lathe([...Y.map(y => [r(y), y]), [r(0.88) - 0.025, 0.88], [r(0.88) - 0.03, 0.85], [0, 0.85]], 14)); for (const y of [0.03, 0.22, 0.6, 0.79]) b.add(M.hierro, lathe([[r(y) + 0.001, y], [r(y) + 0.008, y], [r(y + 0.05) + 0.008, y + 0.05], [r(y + 0.05) + 0.001, y + 0.05]], 14)); b.add(M.maderaClara, lathe([[0.028, 0], [0.022, 0.03], [0, 0.03]], 6), 0, 0.44, 0.31, PI / 2); b.ud.body = { shape: 'cyl', size: [0.315, 0.88], mass: 25 }; return b.group('barril'); };
+  P.cesta = ({ fruit: ff = true, seed = 1 } = {}) => { const b = new Build(), R = rng(seed); if (!piece(b, 'cesto')) b.add(M.cuerda, lathe([[0, 0.004], [0.16, 0], [0.225, 0.13], [0.24, 0.25], [0.26, 0.262], [0.245, 0.28], [0.22, 0.265], [0.2, 0.15], [0, 0.14]], 13)); else b.add(M.cuerda, lathe([[0.2, 0.12], [0, 0.12]], 10)); if (!M.piezas) for (const s of [-1, 1]) b.add(M.cuerda, tube(smooth([[s * 0.24, 0.26, -0.08], [s * 0.28, 0.35, -0.04], [s * 0.28, 0.35, 0.04], [s * 0.24, 0.26, 0.08]], 5), 0.013, 4)); if (ff) { for (let i = 0; i < 6; i++) fruit(b, sin(i * TAU / 6) * 0.135, 0.255 + R() * 0.015, cos(i * TAU / 6) * 0.135, 0.078); fruit(b, 0.01, 0.325, 0.01, 0.08); } b.ud.body = { shape: 'cyl', size: [0.26, 0.28], mass: 4 }; return b.group('cesta'); };
   const potShape = {
     cantaro: [[0, 0], [0.085, 0], [0.09, 0.02], [0.15, 0.13], [0.165, 0.22], [0.14, 0.31], [0.07, 0.375], [0.052, 0.41], [0.055, 0.45], [0.075, 0.475], [0.06, 0.475], [0.04, 0.44], [0, 0.4]],
     botijo: [[0, 0], [0.075, 0], [0.07, 0.02], [0.13, 0.09], [0.145, 0.155], [0.125, 0.215], [0.06, 0.255], [0.022, 0.265], [0, 0.27]],
@@ -415,21 +422,22 @@ export function makeProps(M) {
     tinaja: [[0, 0], [0.2, 0], [0.22, 0.03], [0.4, 0.38], [0.47, 0.72], [0.43, 1.02], [0.29, 1.22], [0.25, 1.27], [0.3, 1.32], [0.3, 1.36], [0.22, 1.35], [0.2, 1.24], [0, 1.15]],
   };
   const pottery = (b, kind, x, y, z, s, ry, mat, seg = 12) => b.at(x, y, z, 0, ry, 0, s, () => {
-    const pr = potShape[kind]; b.add(mat, lathe(pr, seg));
+    if ((kind === 'tinaja' || kind === 'cantaro') && mat === CLAY && piece(b, kind)) return; const pr = potShape[kind]; b.add(mat, lathe(pr, seg));
     if (kind === 'cantaro') b.add(mat, tube(smooth([[0, 0.43, 0.052], [0, 0.44, 0.13], [0, 0.36, 0.165], [0, 0.27, 0.152]], 5), 0.015, 4, { cap: true }));
     if (kind === 'botijo') { b.add(mat, tube(smooth([[0, 0.2, -0.105], [0, 0.32, -0.06], [0, 0.335, 0.03], [0, 0.215, 0.105]], 6), 0.014, 4)); b.add(mat, lathe([[0.026, 0], [0.018, 0.05], [0.027, 0.07], [0.014, 0.07]], 6), 0, 0.215, 0.09, 0.9); b.add(mat, lathe([[0.02, 0], [0.009, 0.075], [0, 0.075]], 5), 0, 0.225, -0.07, -0.65); }
     if (kind === 'lebrillo') { const g = lathe([[0.232, 0.149], [0.129, 0.028], [0, 0.0225]], seg); b.add(GE(), inCell(uvXY(g, 0.47, 0.47, 0.5, 0.5, 'xz'), 4)); }
   });
   P.cantaro = ({ kind = 'cantaro', seed = 1 } = {}) => { const b = new Build(), R = rng(seed), s = kind === 'tinaja' ? 1 : R.r(0.92, 1.12); pottery(b, kind, 0, 0, 0, s, seed * 1.3, kind === 'tinaja' || kind === 'cantaro' ? CLAY : R() < 0.5 ? M.ceramica : CLAY, kind === 'tinaja' ? 14 : 12);
-    if (kind === 'tinaja') { b.add(M.cuerda, torus(0.262, 0.016, 14, 4, 'xz'), 0, 1.245, 0); b.col(0.8, 1.35, 0.8, 0, 0.675, 0); } else { const [r, h] = { cantaro: [0.165, 0.475], botijo: [0.145, 0.33], lebrillo: [0.265, 0.155] }[kind]; b.ud.body = { shape: 'cyl', size: [r * s, h * s], mass: 3 }; if (kind === 'cantaro') b.add(M.azulejoA, lathe([[0.152, 0.13], [0.1665, 0.2], [0.1675, 0.22], [0.166, 0.235]], 12), 0, 0, 0, 0, seed * 1.3, 0, s); } return b.group(kind); };
+    if (kind === 'tinaja') { if (!M.piezas) b.add(M.cuerda, torus(0.262, 0.016, 14, 4, 'xz'), 0, 1.245, 0); b.col(0.8, 1.35, 0.8, 0, 0.675, 0); } else { const [r, h] = { cantaro: [0.165, 0.475], botijo: [0.145, 0.33], lebrillo: [0.265, 0.155] }[kind]; b.ud.body = { shape: 'cyl', size: [r * s, h * s], mass: 3 }; if (kind === 'cantaro' && !M.piezas) b.add(M.azulejoA, lathe([[0.152, 0.13], [0.1665, 0.2], [0.1675, 0.22], [0.166, 0.235]], 12), 0, 0, 0, 0, seed * 1.3, 0, s); } return b.group(kind); };
   P.silla = ({ seed = 1 } = {}) => {
     const b = new Build(), t = ['green', 'red', 'navy', 'mustard'][floor(seed) % 4], A = (p, q, r = 0.015, s = 4) => b.add(GE(), tint(rod(p, q, r, s, true), t)), w = 0.19, d = 0.18;
+    if (PZ.silla) { b.add(M.enseres, tintPiece(PZ.silla, [0x3f7a4c, 0xa8382c, 0x2f4f86, 0xc08a2c][floor(seed) % 4])); b.col(0.42, 0.47, 0.42, 0, 0.235, 0); b.ud.anchors.seat = [0, 0.46, 0]; return b.group('silla'); }
     for (const s of [-1, 1]) { A([s * w, 0, d], [s * w, 0.47, d], 0.018); A([s * w * 0.92, 0, -d - 0.02], [s * w * 0.95, 0.45, -d], 0.018); A([s * w * 0.95, 0.44, -d], [s * w * 0.95, 0.94, -d - 0.07], 0.018); A([s * w, 0.18, d], [s * w * 0.93, 0.18, -d], 0.01, 3); A([s * w, 0.3, d], [s * w * 0.93, 0.3, -d], 0.01, 3); }
     A([-w, 0.24, d], [w, 0.24, d], 0.011, 3); A([-w, 0.33, d], [w, 0.33, d], 0.011, 3); for (const [y, h] of [[0.6, 0.05], [0.72, 0.05], [0.86, 0.09]]) b.add(GE(), tint(box(w * 1.86, h, 0.014), t), 0, y, -d - (y - 0.45) * 0.14, -0.14); flowerDot(b, 0, 0.86, -d - 0.048);
     const g = sheet(4, 4, (u, v) => [(u - 0.5) * 0.41, 0.462 - 0.022 * sin(PI * u) * sin(PI * v), (0.5 - v) * 0.4], 0.41, 0.4); b.add(M.cuerda, g); for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.cuerda, tube([[-0.2, 0.452, 0.193], [0.2, 0.452, 0.193]], 0.016, 4))); b.col(0.42, 0.47, 0.42, 0, 0.235, 0); b.ud.anchors.seat = [0, 0.46, 0]; return b.group('silla');
   };
   const flowerDot = (b, x, y, z) => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; b.add(GE(), tint(plate([[0, 0], [0.012, 0.012], [0.024, 0], [0.012, -0.012]], 0), i ? 'white' : 'pink'), x, y, z + 0.008, -0.14, 0, a); } };
-  P.mesa = ({ r = 0.45 } = {}) => { const b = new Build(); b.add(M.marmol, lathe([[0, 0.715], [r - 0.02, 0.715], [r, 0.722], [r, 0.74], [r - 0.006, 0.746], [0, 0.746]], 20)); b.add(M.oro, lathe([[r + 0.001, 0.718], [r + 0.004, 0.72], [r + 0.004, 0.736], [r + 0.001, 0.738]], 20)); b.add(M.hierro, lathe([[0.05, 0.05], [0.025, 0.12], [0.022, 0.3], [0.038, 0.34], [0.022, 0.38], [0.022, 0.62], [0.09, 0.71]], 7)); for (let i = 0; i < 3; i++) b.at(0, 0, 0, 0, i * TAU / 3, 0, 1, () => b.add(M.hierro, tube(smooth([[0, 0.2, 0.015], [0, 0.17, 0.13], [0, 0.06, 0.22], [0, 0.015, 0.31]], 5), 0.017, 4, { cap: true }))); b.col(r * 1.7, 0.75, r * 1.7, 0, 0.375, 0); b.ud.anchors.top = [0, 0.746, 0]; return b.group('mesa'); };
+  P.mesa = ({ r = 0.45 } = {}) => { const b = new Build(); if (!piece(b, 'mesa', 0, 0, 0, 0, 0, 0, [r / 0.45, 1, r / 0.45])) { b.add(M.marmol, lathe([[0, 0.715], [r - 0.02, 0.715], [r, 0.722], [r, 0.74], [r - 0.006, 0.746], [0, 0.746]], 20)); b.add(M.oro, lathe([[r + 0.001, 0.718], [r + 0.004, 0.72], [r + 0.004, 0.736], [r + 0.001, 0.738]], 20)); b.add(M.hierro, lathe([[0.05, 0.05], [0.025, 0.12], [0.022, 0.3], [0.038, 0.34], [0.022, 0.38], [0.022, 0.62], [0.09, 0.71]], 7)); for (let i = 0; i < 3; i++) b.at(0, 0, 0, 0, i * TAU / 3, 0, 1, () => b.add(M.hierro, tube(smooth([[0, 0.2, 0.015], [0, 0.17, 0.13], [0, 0.06, 0.22], [0, 0.015, 0.31]], 5), 0.017, 4, { cap: true }))); } b.col(r * 1.7, 0.75, r * 1.7, 0, 0.375, 0); b.ud.anchors.top = [0, 0.746, 0]; return b.group('mesa'); };
 
   // ---------------- cloth
   const garment = (b, kind, x, y, cell, R, isTint) => { // hung from y, in the plane z = 0
@@ -470,11 +478,11 @@ export function makeProps(M) {
       for (let i = 0; i < 6; i++) b.at(-0.8 + i * 0.32, 0, 0.62, -0.18, 0, 0, 1, () => b.add(GE(), inCell(box(0.2, 0.2, 0.014, { unit: true, skip: 'z' }), G_.tile + i), 0, 0.1, 0.12));
     },
     perdidos(b, R) {
-      b.add(M.cuerda, tube([[-1.16, 2.1, 0.6], [-0.5, 2.02, 0.6], [0.5, 2.02, 0.6], [1.16, 2.1, 0.6]], 0.005, 3));
+      b.add(M.cuerda, tube([[-1.16, 2.36, 0.6], [-0.5, 2.29, 0.6], [0.5, 2.29, 0.6], [1.16, 2.36, 0.6]], 0.005, 3));
       const GL = [[-0.045, 0], [0.045, 0], [0.048, 0.07], [0.09, 0.1], [0.098, 0.14], [0.078, 0.15], [0.052, 0.125], [0.052, 0.2], [0.03, 0.215], [0.02, 0.16], [0.012, 0.235], [-0.01, 0.235], [-0.014, 0.16], [-0.03, 0.22], [-0.052, 0.205], [-0.055, 0.1]];
-      ['red', 'navy', 'mustard', 'pink', 'black', 'olive', 'white'].forEach((t, i) => { const x = -0.95 + i * 0.32, y = 2.03 + 0.05 * (i === 0 || i === 6); b.add(GE(), tint(plate(GL.map(([a, c]) => [a * (i % 2 ? 1.15 : -1.15), -c * 1.15]).map(q => q), 0.018), t), x, y, 0.6, 0, R.r(-0.4, 0.4), R.r(-0.1, 0.1)); });
+      ['red', 'navy', 'mustard', 'pink', 'black', 'olive', 'white'].forEach((t, i) => { const x = -0.95 + i * 0.32, y = 2.3 + 0.045 * (i === 0 || i === 6); b.add(GE(), tint(plate(GL.map(([a, c]) => [a * (i % 2 ? 1.15 : -1.15), -c * 1.15]).map(q => q), 0.018), t), x, y, 0.6, 0, R.r(-0.4, 0.4), R.r(-0.1, 0.1)); });
       for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) picture(b, G_.photo + (i * 3 + r) % 8, R.r(0.24, 0.32), R.r(0.28, 0.36), -0.95 + i * 0.38, 1.78 - r * 0.42 + R.r(-0.03, 0.03), -0.7, 0, 0); b.add(M.madera, box(2.3, 1.0, 0.03), 0, 1.58, -0.74);
-      for (let i = 0; i < 26; i++) b.add(GE(), inCell(quad(0.085, 0.085), G_.tag), -1.1 + i * 0.088, 2.085 + R.r(-0.03, 0), 0.66 + R.r(-0.02, 0.02), R.r(-0.1, 0.1), R.r(-0.5, 0.5), R.r(-0.25, 0.25));
+      for (let i = 0; i < 26; i++) b.add(GE(), inCell(quad(0.085, 0.085), G_.tag), -1.1 + i * 0.088, 2.35 + R.r(-0.03, 0), 0.66 + R.r(-0.02, 0.02), R.r(-0.1, 0.1), R.r(-0.5, 0.5), R.r(-0.25, 0.25));
       b.at(-0.68, TOP, 0.2, 0, 0.18, 0, 1, () => { b.add(GE(), inCell(box(0.6, 0.38, 0.17, { unit: true }), G_.suitcase), 0, 0.19, 0); b.add(M.madera, tube(smooth([[-0.07, 0.38, 0], [-0.05, 0.42, 0], [0.05, 0.42, 0], [0.07, 0.38, 0]], 5), 0.009, 4)); });
       bear(b, -0.6, TOP + 0.385, 0.2, 0.9); // sits on the suitcase
       b.at(-0.16, TOP, 0.4, 0, 0.5, 0, 1, () => shoe(b, 'red')); b.at(0.1, TOP, 0.38, 0, -0.3, 0, 1.45, () => shoe(b, 'brown'));

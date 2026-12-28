@@ -4,17 +4,19 @@ VAR mercy_ortiz = false
 VAR by_ear = false
 VAR giganta_forgiven = false
 VAR c09_cuenta = 0
+VAR fe_vida = false
+VAR maravedis = false
 
 === llegada ===
 # sfx:splash
-Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas.
+{ fe_vida: Espe: Secas. De la Caridad salimos secas. «Por la cañería llegan ustedes antes». Por una fuente, Madeja. Como las ranas. | Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas. }
 Madeja: Es el Patio de los Naranjos. Aquí se lavaban los pies antes de rezar. Mi gente lo hizo. # sfx:key_jingle
 Espe: Po yo ya voy lavá hasta el año que viene. Agua, frío y evasión: esto no lo cubre ni el seguro.
 Madeja: Una, dos, tres... nueve. Siguen siendo nueve. La que hace diez está abajo del to. Se la tragó la Giganta en tiempos de mi bisabuela, pa que no la cogiera nadie.
 Espe: La Giganta. La que en Triana se apartó y le dejó el paso a la Suprema. Esa.
-Madeja: No se apartó. Se volvió. No es lo mismo.
+Madeja: No se apartó. Se volvió. Llevaba toa la noche diciéndolo.
 Espe: A mí me esposaron igual.
-Madeja: Mientras tengan las campanas liás, el viento sopla pal lao del Oficio. Y ella va donde va el viento. Hay que tocarlas. Las cuatro.
+Madeja: Las liaron la noche de los faroles, pa que la Misa no tuviera con qué acabar. Y mientras estén liás, el viento sopla pal lao del Oficio, y ella con él. Hay que tocarlas. Las cuatro.
 Espe: O sea: me fugo de comisaría, y lo primero que hago es ponerme a tocar las campanas. Discreta que soy.
 -> END
 
@@ -58,7 +60,7 @@ Espe: A caballo. Y yo con los calcetines chorreando.
 -> END
 
 === torre_abierta ===
-Espe: Enga, bonita, que te han puesto una cinta y ni has cenao. Ea. ¿Ves? # sfx:lock_open
+Espe: Enga, bonita, que te han puesto una cinta y ni has cenao. Ea. ¿Ves? # sfx:lock_open # auto:4
 Quinto: Yo no he visto na. Estaba contando nubes. No hay nubes. Cero. Mira, eso sí me ha salío. # auto:5
 -> END
 
@@ -73,7 +75,7 @@ Espe: Y si hace falta que miren pa otro lao, una naranja por el hueco. Setenta m
 
 === mirador1 ===
 Espe: Espérate. Cucha. ¿To eso es la ciudá? # auto:3
-Madeja: To eso. Los que están arriba y los que se han ido cayendo. Las luces blancas son de ellos. Hace un mes no había ninguna. # auto:5
+Madeja: To eso. To lo que Arriba han ido dando por perdío, que es más que lo que les queda. Las luces blancas son de ellos. Cuando yo era chica no había ninguna. # auto:6
 Espe: ...Vámonos, que me pongo tonta. Van dos rampas. # auto:3
 Madeja: Una. Esta es la una. # auto:2.5
 -> END
@@ -136,6 +138,7 @@ Mateo: Las gracias, al nío. Son tres huevos y la madre. To suma.
 === carga_una ===
 Espe: Una. Pesa como un lavavajillas. # auto:2.5
 -> END
+
 === carga_dos ===
 Espe: Y dos. Cien euros la mudanza, y eso porque no hay ascensor. Porque el ascensor es esto. # auto:4
 -> END
@@ -188,9 +191,9 @@ Espe: Hay cuartos a la vuelta de dos esquinas. Y donde no haya cuarto, lo oscuro
 Madeja se para en el arco. La ciudá está ahora por encima. # face:madeja:espe
 Madeja: Mi madre me trajo una vez a esta ventana. Me dijo: esto es to lo que tú cierras. Y me pareció mu poco trabajo.
 Espe: ¿Y ahora?
-Madeja: Ahora no sé si cierro pa que no entren, o pa que no se note que no queda nadie dentro.
-* [Queda alguien]
-    Espe: Quedas tú. Y un romano con un pito. Y yo, mientras no me seque.
+Madeja: Ahora miro lo de fuera. La muralla acaba allí, y ella está del otro lao. Ca vez que cierro una puerta me da por pensar a cuál de las dos estoy dejando en la calle.
+* [Te está oyendo]
+    Espe: Con lo que chilla tu familia pa cerrar una puerta, tu madre te está oyendo. Tu madre y Utrera.
 * [Cierra lo que haga falta]
     Espe: Tú cierra lo que haga falta. Que yo ya voy detrás haciendo lo otro.
     Madeja: ...Has dicho «lo otro».
@@ -210,10 +213,10 @@ Cuatro arcos, cuatro campanas liás en paño negro. En medio, encima de un gozne
 Giganta: Sopla de poniente: no tendrían que haber venío. # sfx:gate_creak
 Espe: Buenas noches. Yo también me alegro.
 Giganta: Perdón por la espalda. No la elijo.
-Espe: Mira, eso te quería yo preguntar. Lo que no se elige. Porque a mí en Triana me llevaron presa por un sitio que estabas tú guardando.
+Espe: Mira, eso te quería yo preguntar. Porque a mí en Triana me diste tú la espalda, y por esa espalda me llevaron presa.
 Giganta: Sí. Rolé.
 Espe: ¿Ya está? ¿«Rolé»?
-Giganta: Soy una veleta. Me hicieron en mil quinientos sesenta y ocho pa que señalara de dónde viene el viento. Lo señalo. No me hicieron pa tener razón.
+Giganta: Soy una veleta. Me hicieron en mil quinientos sesenta y ocho pa que señalara de dónde viene el viento. Lo señalo. No me hicieron pa tener razón. Cuando me vuelvo es que viene algo: pa eso sirvo.
 El bronce gira medio palmo, chirría, y se para. Tres palomas giran con ella. # sfx:gate_creak
 Giganta: Fuera. ...No se van. Llevo cuatro siglos y medio diciéndoselo.
 Madeja: ¿Te pagaron?
@@ -255,12 +258,13 @@ Madeja: ¡Queda la de poniente! ¡Esa no está atá, Espe! ¡Pesa! ¡Hay que cog
 
 === levante ===
 La cuarta campana. Los faroles se encogen, se ponen azules de frío, y se apagan. Por la escalera del aire sube algo que huele a romero y a tierra caliente. # sfx:wind_gust
+En la ciudá se abre una ventana. Luego, trece. Alguien, en la calle, pregunta qué hora es. No lo había preguntao nadie en toa la noche.
 Giganta: Sopla de levante. # sfx:gate_creak
 Gira. Cuatrocientos cincuenta años de bronce dan la vuelta despacio, y por primera vez esta noche le ves la cara. # face:giganta:espe
 Giganta: Sopla de levante: hola.
 Espe: Hola, guapa.
 Giganta: ¿Dónde están los del farol? Ya no me caen bien.
-Tose. Suena a olla vacía. Tose otra vez, y le cae en el escudo una llave de bronce con dos dedos de verdín. # sfx:coin
+Tose. Suena a olla vacía. Tose otra vez, y le cae en el escudo una llave de bronce con dos deos de verdín. # sfx:coin
 Giganta: Tomen. Perdón por las babas. Son aceite.
 Madeja: ...Diez. De trece, me faltan tres. # sfx:key_jingle
 Giganta: En Triana hice mal. Con aquel viento hice bien. Con este, mal. Este es el que me gusta a mí. Dime tú qué se hace con eso.
@@ -276,7 +280,7 @@ Giganta: En Triana hice mal. Con aquel viento hice bien. Con este, mal. Este es 
     Giganta: ¿Cuánto es?
     Espe: Una. Cuando yo te llame, vienes. Sople lo que sople.
     Giganta: Sople lo que sople. Eso no lo he hecho nunca. ...Apúntamelo.
-- Giganta: Les debo una. Lo digo ahora, que sopla bien. Que se me quede escrito.
+- Giganta: Les debo un viento. Lo digo ahora, que sopla bien. Que se me quede escrito.
 Madeja le mira el hilo del deo, y le hace otro nudo. # face:madeja:giganta
 Madeja: Escrito.
 Giganta: Las dos que faltan están debajo de la calle Sierpes. Las tiene el que duerme ahí.
@@ -297,4 +301,59 @@ Madeja: Espe. La trampilla. Está cerrá.
 Espe: Eso tiene arreglo. ¿Y luego la cierras tú?
 Madeja: Luego la cierro yo. Con Dios, Giganta.
 Giganta: Con Dios. No me vuelvo: ya estoy vuelta.
+-> END
+
+=== justa_rufina ===
+Justa: ¡Quilla, que se mueve! ¡Aprieta! # auto:3
+Rufina: ¡Si estoy apretando! ¡Que en el terremoto pesaba menos! # auto:3.5
+Justa: ¡No mires pa abajo! ¡Y la muchacha, que toque, que toque! # auto:3.5
+-> END
+
+=== colon ===
+Un caballero sentao encima de una maleta, con cinco etiquetas de viaje colgás de la capa. A su lao, cuatro heraldos de bronce se frotan los hombros. # face:colon:espe
+Colón: Signora. Usted abre, se le ve en las manos. Ábrame questo y mire si estoy dentro.
+Espe: ¿Y usté no lo sabe?
+Colón: Con tanta mudanza, uno pierde cosas. Valladolid, Sevilla, Santo Domingo, La Habana y otra vez Sevilla. He viajado más de muerto que de vivo. Y con mejor comida.
+Espe le da media vuelta a una caja de plomo. Se asoma. # sfx:lock_open
+Espe: Hay... una mijita. ¿Esto es to?
+Colón: Poco, pero estoy. Cierre, cierre, que me vuelo. # sfx:lock_shut # codex:sepulcro_colon
+Espe: ¿Y usté de dónde es? Que no le pillo el acento.
+Colón: Del mar.
+Espe: ¿Y antes del mar?
+Colón: De la orilla.
+{ maravedis: Espe: Hay un vigía en Triana que dice que la tierra la vio él. Y que los diez mil maravedís los cobró usté. | Espe: Vamos, que no lo va usté a decir. }
+{ maravedis: Colón: ...¿Oye usted qué viento? Precioso, el viento. ¡Heraldos! ¡Arriba, que nos mudamos! | Colón: Signora, llevan cinco siglos preguntándolo en ocho idiomas. Si lo digo, ¿quién va a venir a verme? }
+Los cuatro heraldos se miran. Uno escupe en las manos.
+-> END
+
+=== hernando ===
+Un señor con anteojos y una pluma en ca oreja le pasa el deo al lomo de una fila de libros que no se acaba. # face:hernando:espe
+Hernando: Quince mil trescientos sesenta y nueve. Falta uno. ¿Ha devuelto vuestra merced todo lo que le prestaron?
+Espe: ¿A mí quién me ha prestao na?
+Hernando: Eso dicen todos. Hernando Colón, para servirla. Los quise tener todos: los buenos, los malos y las coplas de ciego. Y en cada uno apunté dónde lo compré, qué día y cuánto me costó. # codex:hernando_colon
+Espe: Eso es una factura.
+Hernando: ¡Eso es una factura! Cinco siglos esperando que alguien lo entendiera.
+Espe: ¿Y el de la maleta es familia?
+Hernando: Mi padre. Él descubre. Yo ordeno. Alguien tenía que quedarse en casa.
+Espe: ...En segundo de la ESO saqué un libro del instituto. «Cerraduras y candados». No lo he devuelto.
+Hernando se quita la pluma de la oreja derecha. La mira mucho rato.
+Hernando: ¿Lo ha leído?
+Espe: Me sé hasta las erratas.
+Hernando: Entonces, devuelto. Quince mil trescientos setenta. # sfx:page
+-> END
+
+=== colgaos ===
+Del techo de la nave cuelgan un colmillo de elefante, un bocao y una vara. Entre el colmillo y el bocao hay un hueco de cuatro metros, con las cadenas puestas. # sfx:gate_creak
+Colmillo: Niña. ¿Tú has visto a un cocodrilo con turbante?
+Espe: En las Gradas. Me ha dao una carta.
+Los tres dejan de columpiarse.
+Bocado: ¿La ha soltao?
+Espe: Con acuse de recibo. Pa cuando haya camino.
+Vara: Setecientos sesenta y tantos años con ella en el bolsillo. Y se ponía a llorar cuando la tocaba, y decía que era de la humedá.
+Colmillo: Veníamos tos en el mismo barco, a pedir la mano de una infanta. Dijeron que no. A nosotros nos colgaron, y tan a gusto: se ve entrar a la gente.
+Espe: ¿Y el bocao de quién es? Porque caballo de ese tamaño no hay.
+Bocado: De la jirafa. No preguntes por la jirafa.
+Las cadenas vacías se mueven solas. En la nave no corre aire. # sfx:gate_creak
+Vara: Dile que aquí tiene el sitio. Que no lo ha cogío nadie.
+Colmillo: Y que el «no» no era suyo, hija. Que él na más que lo traía.
 -> END

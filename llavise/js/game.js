@@ -66,7 +66,7 @@ export class Game {
       const g = this.api(tok); this.g = g;
       let ix = Math.max(0, ch.beats.findIndex(b => b.id === beatId)); this.beatIx = ix; const first = ix;
       this.resuming = true; await ch.setup?.(g); for (let i = 0; i <= ix; i++) await ch.beats[i].setup?.(g); this.resuming = false;
-      const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null);
+      const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null); this.graceTo = this.time + 4;
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
       await eng.people?.peopleReady?.(6000);   // the cast's images are decoded when someone first wears them: wait for those of this scene, so nobody appears late
       if (tok !== this.token) return;
@@ -90,12 +90,14 @@ export class Game {
   }
 
   async build(dist, ch) {
-    const eng = this.eng; eng.actors.clear(); eng.actors.safe = false; eng.fx.stopAll();   // safe mode never outlives the chapter that set it this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();
+    const eng = this.eng; eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
+    this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();   // the level before goes, all of it: its pictures, its solid boxes, its paths
     for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
     const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;
     await dist.build(w, ch.variant ?? null, this); w.finalize();
     for (const a of w.folkAreas) eng.actors.folk(a, w.moodName === 'day' || w.moodName === 'dawn' || w.moodName === 'night');
-    for (const p of w.pickups) if (p.keep && this.state.taken[p.id]) { p.taken = true; if (p.mesh) p.mesh.visible = false; }
+    for (const p of w.pickups) if (p.kind !== 'orange' && this.state.taken[w.id + '/' + p.id]) { p.taken = true; if (p.mesh) p.mesh.visible = false; }   // what she took stays taken, also after a retry; oranges grow back
+    for (const id in w.doors) { const d = w.doors[id]; if (d.locked && d.opts.duende && this.state.flags['open_' + w.id + '_' + id]) d.locked = false; }   // a side door she once opened needs no picking again, and pays no second time
     this.candil.intensity = 0; this.candilOn = false;
   }
 
@@ -128,11 +130,11 @@ export class Game {
       /** Wait for the player to get to a place. */
       async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
       /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
-      async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand' } = {}) {
+      async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand', when = null, from = null } = {}) {   // when: it can only be used while this holds (standing on the right side of a gate); from: where to stand for it
         let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Mirar', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
         it.enabled = true; let used = false; const old = it.use; it.use = () => { used = true; };
-        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: it.pos, it };
-        try { await G.poll(() => used, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
+        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: from ? G.pt(from) : it.pos, it };
+        try { await G.poll(() => { if (when) it.enabled = !!when(); return used; }, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
       },
       /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off). */
       thing(id, at, label, fn, { r = 2.1, once = false, icon = 'hand' } = {}) { const old = w.it(id); if (old) { const i = w.interactables.indexOf(old); if (i >= 0) w.interactables.splice(i, 1); } const it = w.interact(id, G.pt(at), { label, r, icon }); it.use = async () => { if (once) it.enabled = false; try { await fn(g); } catch (e) { if (e !== CANCEL) console.error(e); } }; return it; },
@@ -170,7 +172,7 @@ export class Game {
       give(kind, n = 1, { quiet = false, name = null } = {}) { G.give(kind, n, quiet, name); },
       has: (kind, n = 1) => (G.state.inv[kind] ?? 0) >= n || G.state.items.includes(kind),
       take(kind, n = 1) { if (kind in G.state.inv) G.state.inv[kind] = Math.max(0, G.state.inv[kind] - n); else { const i = G.state.items.indexOf(kind); if (i >= 0) G.state.items.splice(i, 1); } G.hudCounts(); },
-      flag(name, val) { if (val === undefined) return G.state.flags[name]; G.state.flags[name] = val; return val; },
+      flag(name, val) { const F = G.state.flags; if (val === undefined) return F[name]; F[name] = name === 'keys' ? Math.max(F.keys ?? 0, val) : val; return F[name]; },   // keys are never taken back, also not by playing an early chapter again
       codex(id) { G.codex(id); },
       /** The lock game. o: { pins, kind: 'hierro' | 'bronce' | 'plata' | 'abajo', title, reverse, time, id }. id: its line in BOOK (js/lock.js), which sets the type of lock and the difficulty. Resolves true when it opens. */
       async lockpick(o = {}) {
@@ -187,7 +189,7 @@ export class Game {
       shake(k = 0.3) { if (opts.shake) eng.gfx.shake = k; },
       noise(at, r = 12) { A.noise(G.pt(at), r); },
       /** Enemies cannot catch the player while this is on (scripted chases that must not fail, safe rooms). */
-      safe(on = true) { A.safe = on; },
+      safe(on = true) { if (G.wish && !on) G.graceTo = G.time + 2.5; G.wish = !!on; G.guard(); },
       fail(text) { G.caught({ text }); return new Promise(() => {}); },
       shop: () => G.shop(tok),
       ending: (t, b) => wrap(ui.ending(t, b)), credits: (l) => wrap(ui.credits(l)),
@@ -197,10 +199,19 @@ export class Game {
   }
 
   async sayKnot(g, knot, o = {}, tok) {
-    const eng = this.eng, pl = eng.player, free = o.free === true, was = pl.control;
-    if (!free) { pl.control = false; if (!this.inCine) eng.gfx.setBars(true); eng.ui.prompt(null); }
+    const eng = this.eng, pl = eng.player, free = o.free === true;
+    if (!free) { this.talks++; this.guard(); pl.control = false; if (!this.inCine) eng.gfx.setBars(true); eng.ui.prompt(null); }
     try { await eng.story.run(this.chapter.ink ?? this.chapter.id, knot, g, o); g.check(); }
-    finally { if (!free && tok === this.token) { if (!this.inCine) { eng.gfx.setBars(false); pl.control = true; } } }
+    finally { if (!free && tok === this.token) { this.talks = Math.max(0, this.talks - 1); if (!this.inCine) { eng.gfx.setBars(false); pl.control = true; } } }
+  }
+  /**
+   * Nobody is caught while the script asks for it, while a scene has the controls, nor in the first moments after a talk or a new start:
+   * and if a pursuer happens to stand on top of her just then, not until they have walked on (or six seconds more).
+   */
+  guard() {
+    const A = this.eng.actors, p = this.eng.player.pos; if (this.talks > 0) this.graceTo = Math.max(this.graceTo, this.time + 2.5); let on = this.wish || this.time < this.graceTo;
+    if (!on && A.safe && this.time < this.graceTo + 6) on = A.enemies.some(e => !e.passive && !e.hidden && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 4 && Math.abs(e.pos.y - p.y) < 2);
+    A.safe = on;
   }
   // a tag on an ink line
   tag(g, k, a, b, c) {
@@ -211,7 +222,7 @@ export class Game {
       case 'pose': return void who(a)?.setPose(b || null);
       case 'face': return void who(a)?.face?.(b ? this.pt(b[0] === '@' || eng.world.points[b] ? b : '@' + b) : null);
       case 'look': { const t = who(a); if (t) t.look = b ? this.pt(b[0] === '@' ? b : '@' + b, true) : null; return; }
-      case 'shot': return void g.shot(a, b, c ? { fov: +c } : {});
+      case 'shot': return void g.shot(eng.world.points[a + 'Cam'] ? a + 'Cam' : a, b, c ? { fov: +c } : {});
       case 'wait': return g.wait(+a || 1);
       case 'shake': return void g.shake(+a || 0.3);
       case 'fx': return void g.fx(a, b ?? '@player');
@@ -251,7 +262,7 @@ export class Game {
   /** Fixed step: the player's body, thrown things. */
   step(dt) {
     const eng = this.eng, pl = eng.player; if (!eng.world?.done) return;
-    this.time += dt; this.state.time += dt; this.pump();
+    this.time += dt; this.state.time += dt; this.guard(); this.pump();
     if (eng.bot) this.botStep(dt);
     for (let i = this.thrown.length - 1; i >= 0; i--) {
       const t = this.thrown[i]; t.t += dt; if (!t.h.alive) { this.thrown.splice(i, 1); continue; }
@@ -281,7 +292,8 @@ export class Game {
     pl.aiming = free && this.state.inv.orange > 0 && inp.down('throw'); if (free && this.wasAim && !inp.down('throw')) this.throwOrange(); this.wasAim = pl.aiming;
     // the candil: light to see by, and to be seen by
     if (free && this.state.flags.candil && inp.take('lamp')) { this.candilOn = !this.candilOn; eng.audio?.sfx(this.candilOn ? 'candil_on' : 'candil_off'); this.hudCounts(); }
-    this.candil.intensity = damp(this.candil.intensity, this.candilOn ? 26 : 0, 8, dt); this.candil.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.45, pl.vis.y + 1.25, pl.vis.z + Math.cos(pl.yaw) * 0.45);
+    this.candilK = damp(this.candilK ?? 0, this.candilOn ? 1 : 0, 8, dt); this.candil.intensity = this.candilK * (26 - 22 * (eng.gfx.pK ?? 0));   // in a close shot it would burn out the face it lights
+    this.candil.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.45, pl.vis.y + 1.25, pl.vis.z + Math.cos(pl.yaw) * 0.45);
     if (this.candilOn) pl.light = Math.max(pl.light, 0.72 - 0.12 * (this.state.up.aceite ?? 0));
     pl.noiseK = 1 - 0.3 * (this.state.up.suela ?? 0);
     // HUD
@@ -305,7 +317,7 @@ export class Game {
     else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Azulejo perdío ${s.tiles.length} de ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
     else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'Una llave'); }
     else this.give(p.kind, 1, false, p.opts.name);
-    p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') { p.keep = true; s.taken[p.id] = 1; } eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
+    p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') s.taken[eng.world.id + '/' + p.id] = 1; eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
     p.opts.onTake?.(this.g);
   }
   throwOrange() {
@@ -335,7 +347,7 @@ export class Game {
     if (b.stall > 14 && typeof h.pos !== 'function') { b.still = 7; b.stall = 0; b.best = 1e9; }
     if (b.still > 6) { this.note(`BOT WARP ${pl.pos.toArray().map(v => v.toFixed(1))} -> ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))} (no way on foot?)`); this.botWarps++; pl.teleport(V(tgt.x, tgt.y + 0.3, tgt.z)); b.still = 0; b.path = null; }
     const near = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
-    if (h.type === 'use' && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
+    if (h.type === 'use' && h.it.enabled !== false && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
     if (h.type === 'door' && near < 1.7 && !h.busy) { h.busy = true; this.useThing({ door: h.door, id: h.id }).then(() => { h.busy = false; }); }
   }
 }

@@ -37,7 +37,7 @@ export default {
     testFlags(g); const o = inherit(g); if (g.flag('ending') === undefined) g.flag('ending', testEnd()); const end = g.flag('ending') === 'shut' ? 'shut' : 'open'; g.flag('fin_end', end);
     g.flag('fin_visto', end === 'open' && o.reg !== 'written' && (o.wish === 'home' || o.reg === 'struck' || !o.reg)); const seen = g.flag('fin_visto');
     const P = g.world.points; P.puertaCasa = at(-15.5, -36.2, -PI / 2); P.sill = at(-17.05, 33.4); P.sillStand = at(-16, 33.4, -PI / 2); P.manolo = at(-13.5, -31.1, -PI * 0.7); P.sol = at(-10.6, 30, PI * 0.1); P.nino = at(-1.1, 22.9, 0.8 - PI); P.tiesoE = at(14.1, 118.7, 0.3 + PI); P.muroL = at(-43.7, -51.2);
-    dress(g); g.mood('day', { keyI: 4.6, hemi: 1.35, key: 0xffe8c4 }); g.loop('cicadas', true, 'plazaB'); g.loop('crowd', true, 'plazaB'); thread(g, end === 'open' ? 2 : 1);
+    dress(g); g.mood('day'); g.loop('cicadas', true, 'plazaB'); g.loop('crowd', true, 'plazaB'); thread(g, end === 'open' ? 2 : 1);
     blind(g.spawn('manolo', 'folk', 'manolo', { above: true, sex: 'm', seed: 14, name: 'Manolo', fixed: true }), !seen); blind(g.spawn('encarna', 'folk', 'neighbour', { above: true, sex: 'f', seed: 9, name: 'Encarna' }), !seen);
     g.spawn('remedios', 'mendigo', 'remedios', { pose: 'sit', fixed: true }); g.spawn('nino', 'mendigo', 'nino', { fixed: true }); g.spawn('tieso', 'tieso', 'tiesoE', { fixed: true });
     if (end === 'open') g.spawn('jubilado', 'folk', 'sol', { above: true, sex: 'm', seed: 52, name: 'Ortiz', pose: 'sit', fixed: true });
@@ -80,7 +80,7 @@ export default {
 const bg = p => { p?.catch?.(() => {}); };
 
 const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '',
-  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Neverwhere»', 'Neil Gaiman · la idea de una ciudá debajo de la ciudá'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], '',
+  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Rinconete y Cortadillo»', 'Miguel de Cervantes, 1613'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], ['El cuélebre', 'de Asturias, y perdón por la calor'], ['Neil Gaiman', 'por las ganas de mirar debajo'], '',
   '# El plano', ['Las calles y las casas de Sevilla', '© OpenStreetMap contributors, Overture Maps Foundation · ODbL'], '',
   '# Las personas', ['Microsoft Rocketbox', 'avatares y movimientos · © 2020 Microsoft · licencia MIT'], '',
   '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], '',
