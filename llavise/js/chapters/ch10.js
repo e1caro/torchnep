@@ -128,7 +128,7 @@ export default {
           g.shot(S(1.7, 9.4, 1.5), S(0, 19, 1.7), { fov: 48, cut: true }); await g.say('despierta', { cam: 'keep' });
           g.shot(S(1.2, 15.5, 1.1), () => b.pos, { fov: 50, cut: true }); b.mood = 'charge'; g.sfx('roar', b.pos); await g.wait(1.7);
         });
-        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9;
+        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9; g.player.breath.full(); g.player.breath.k = 0.4;   // with that behind her there is more wind than she knew of
         g.objective('¡Corre! Busca una grieta donde no quepa', 'crackW'); g.toast('Las casas se cierran. Pasa por el lao que quede libre.', { sec: 5 });
         // it gives no more than it must, and never less than a scare
         const chase = tick(g, () => {
@@ -144,7 +144,7 @@ export default {
         await g.reach('crack', { r: 1.6, marker: false }); near();
         g.shake(0.7); g.sfx('roar', b.pos); g.music('bed');
         const said = aside(g, 'grieta'); g.objective('Sal por el otro lao de la grieta', 'crackE');
-        await g.reach('crackE', { r: 1.4 }); await said; chase(); b.hide(true); clearFolds(g);
+        await g.reach('crackE', { r: 1.4 }); g.player.breath.k = 1; await said; chase(); b.hide(true); clearFolds(g);
       } },
 
     { id: 'portales', at: 'crackE',
