@@ -179,7 +179,11 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 #loading { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s linear .35s; background: var(--lace) 50% 50% / 96px 96px, var(--night); background-blend-mode: screen; }
 #loading.on { opacity: 1; visibility: visible; transition: opacity .35s; }
 /* with the chapter's photograph: it fills the screen, and act, place and hour stand at its foot */
-.ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; animation: foto 14s ease-out both; }
+.ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ld-foto .f { position: absolute; inset: 0; isolation: isolate; animation: foto 14s ease-out both; }
+/* the number, painted on the blank tiles of the photograph: cobalt that takes the light of the tile under it, with a thread of shade where the glaze gathers round the stroke */
+.ld-num { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; } .ld-num .t { fill: #17397f; stroke: #17397f; stroke-width: 3; stroke-linejoin: round; opacity: .93; } .ld-num .s { fill: none; stroke: #3b3a52; stroke-width: 9; stroke-linejoin: round; opacity: .16; }
+.ld-num.v { display: none; } @media (orientation: portrait) { .ld-num.v { display: block; } .ld-num.h { display: none; } }
 .ld-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .82), rgba(7, 10, 34, 0) 34%); }
 .ld-info { z-index: 2; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: 20px; bottom: calc(5vh + var(--sab)); text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
 .ld-act { font-size: clamp(17px, 1.7vw, 22px); font-style: italic; color: #e6dcc6; } .ld-sub { display: flex; flex-wrap: wrap; gap: 0 .7em; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.3; color: #fff8ea; } .ld-sub b { font-weight: 600; } .ld-sub i { color: #f3dcae; }
@@ -459,6 +463,6 @@ input[type=range]::-moz-range-thumb { width: 48px; height: 48px; background: url
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .roll { animation: none !important; position: static; padding-top: 30px; }
-  .ld-d i { animation: none !important; opacity: 1; } .ld-foto img { animation: none !important; } .llave:focus .k { animation: none !important; }
+  .ld-d i { animation: none !important; opacity: 1; } .ld-foto .f { animation: none !important; } .llave:focus .k { animation: none !important; }
   .credits-scr { overflow: auto; }
 }

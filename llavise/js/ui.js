@@ -7,6 +7,7 @@ import { openLock } from './lock.js';
 import { hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
 import { rotulo, losa, losaSVG, foto, FOTOS } from './azulejo.js';
 import { openPlano, planoOpen, planoPad } from './plano.js';
+import { numero } from './placas.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -117,7 +118,7 @@ export class UI {
     this.loadAct.textContent = ch.act ? `${ch.act.name}: ${ch.act.title}` : ''; this.loadSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => el(i ? 'i' : 'b', '', t)));
     const pic = document.createElement('picture'), v = document.createElement('source'), img = new Image(); v.media = '(orientation: portrait)'; v.srcset = `assets/placas/${id}_v.webp`; img.alt = title ?? '';
     this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = done; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
-    img.src = `assets/placas/${id}.webp`; pic.append(v, img); this.loadPic.append(pic);
+    img.src = `assets/placas/${id}.webp`; pic.append(v, img); const f = el('div', 'f'); f.innerHTML = numero(id, ch.epilogue ? '' : 'Capítulo ' + (ROMAN[ch.n] ?? ch.n)); f.prepend(pic); this.loadPic.append(f);
   }
   /** Leaves the chapter's photograph up long enough to be read; any key or tap goes on. */
   plateHold(sec = 3.4) {

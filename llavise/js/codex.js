@@ -4,6 +4,7 @@
 import base from './codex/base.js';
 import c02 from './codex/ch02.js';
 import c03 from './codex/ch03.js';
+import c03b from './codex/ch03b.js';
 import c04 from './codex/ch04.js';
 import c05 from './codex/ch05.js';
 import c06 from './codex/ch06.js';

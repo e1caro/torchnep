@@ -78,6 +78,7 @@ export class StoryBook {
 
   // An over-the-shoulder frame of whoever speaks, past the one who listens.
   frame(speaker, listener) {
+    const own = speaker.film ?? listener?.film; if (own) return own(speaker, listener);      // someone who does not stand where people stand (the statues on their columns) brings their own framing
     const eng = this.eng, s = speaker.head.clone(); if (speaker.height < 1.2) s.y = speaker.vis.y + speaker.height * 0.6;
     const l = listener && listener !== speaker ? listener.head.clone() : s.clone().add(new THREE.Vector3(Math.sin(speaker.yaw ?? 0), 0, Math.cos(speaker.yaw ?? 0)).multiplyScalar(2.4));
     const d = l.clone().sub(s); d.y = 0; let len = d.length(); if (len < 0.5) { d.set(Math.sin(speaker.yaw ?? 0), 0, Math.cos(speaker.yaw ?? 0)); len = 1; } d.normalize();
