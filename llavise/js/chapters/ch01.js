@@ -2,7 +2,7 @@
 // This file is also the pattern the other chapters follow: see ENGINE.md.
 export default {
   title: 'La calor', sub: 'Barrio de Santa Cruz · las cuatro menos veinte de la madrugá', district: 'santacruz', variant: 'night', music: 'arriba_noche', start: 'start',
-  caught: { amolao: 'Don Amolao se toca el ala del sombrero. «Un placer hacer negocios.»', chiflo: 'Lo último que oyes es un chiflo de afilaor.' },
+  caught: { amolao: 'Don Amolao se toca el ala del sombrero. «Vista. Apuntá. Y muchas gracias.»', chiflo: 'Lo último que oyes es un chiflo de afilador, mu contento.' },
 
   // people who are in the district for the whole chapter
   setup(g) {
@@ -103,7 +103,7 @@ export default {
       async run(g) {
         const m = g.actor('madeja');
         await g.say('after');
-        g.objective('Ayuda a Madeja a llegar a la puerta', 'inside');
+        g.objective('Vuelve con Madeja a la puerta del muro', 'inside');
         await g.reach('inside', { r: 3 });
         await g.cine(async () => {
           m.stop(); await m.walkTo(g.pt('inside')); m.face(Math.PI * 0); g.shot([-42.6, 1.7, -60.4], '@madeja', { fov: 36 });

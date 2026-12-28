@@ -1,11 +1,11 @@
-// Capítulo 3 — El Jueves. Abajo: el mercao que siempre es jueves. En andaluz, según la guía de STORY.md.
+// Capítulo 3 — El Jueves. Abajo: el mercao que siempre es jueves, lleno de gente que iba de paso. En andaluz, según la guía de STORY.md.
 VAR ortiz_lied = false
 VAR giganta_debt = false
 VAR trato_con_medida = false
 
 === reveal ===
 Espe: Cuarenta y siete, cuarenta y ocho... No mires pabajo. No mires pabajo. ...Ya he mirao.
-Espe: Eso de arriba son raíces. Son los naranjos, vistos por debajo. Apunta, Espe. Cosas que no existen, número ocho.
+Espe: Eso de arriba son raíces. Son los naranjos, vistos por debajo. Apunta, Espe. Cosas que no existen, número siete.
 Espe: Y eso es un mercao. Bueno. Un mercao lo entiende cualquiera.
 -> END
 
@@ -30,7 +30,7 @@ Rocío: ¡Angustias! ¡Que dice que esta mañana no era jueves!
 Angustias: ¡Jueves! ¡Tol día! ¿Y de cadera cuánto tiene?
 * [¿Y mañana?]
     Espe: Po mañana será viernes, digo yo.
-    Rocío: De eso no trabajo, miarma. Ni yo ni nadie.
+    Rocío: De eso no trabajo, miarma. Ni yo ni nadie. Yo venía a vender dos cajas y volverme a Carmona. ¡Y mira!
 * [¿Y ayer?]
     Espe: ¿Y ayer?
     Rocío: Jueves, chiquilla. ¿Qué iba a ser ayer?
@@ -64,11 +64,13 @@ Angustias: Una palabra de honor no necesita tirantes. Si se cae, no era de honor
 -> END
 
 === peines ===
-Niña de los Peines: ¡No te vendo! No me mires así, que no te vendo.
+La de los Peines: No canto.
 Espe: Pero si no he dicho na.
-Niña de los Peines: Tú tienes pelo. Mis peines son pa calvos na más. Un calvo sabe lo que vale un peine, y no te lo digo como amenaza.
+La de los Peines: Tos dicen lo mismo. «Niña, cántame algo por tangos». Que yo vendo peines. La que canta es otra, y vive en la Alameda.
+Espe: ¿Y a cómo son los peines?
+La de los Peines: A ti no te vendo, que tienes pelo. Los míos son pa calvos na más. Un calvo sabe lo que vale un peine.
 Espe: ¿Y los calvos pa qué lo quieren?
-Niña de los Peines: Por si acaso, hija. A eso se le llama esperanza. La chaqueta te la cambio por este broche, que es de cuando los visigodos. No, tampoco. Vete.
+La de los Peines: Por si acaso, hija. A eso se le llama esperanza. La chaqueta te la cambio por este broche, que es de cuando los visigodos. No, tampoco. Vete.
 -> END
 
 === loteria ===
@@ -116,17 +118,19 @@ Paqui: Chaqueta amarilla, una. Con señora dentro. ¿Tiene usté el resguardo?
 Espe: Oiga. Que yo no soy un objeto perdío.
 Paqui: Eso dicen tos. ¿Has visto mis gafas?
 Espe: Lleva usté seis colgás.
-Paqui: Esas son de otra gente. A ver. A ti se te ha perdío... to. Uy, quilla. A ti se te ha perdío to. Nombre.
+Paqui: Esas son de otra gente. A ver, reina. ¿Difunta de cuándo?
+Espe: De ninguna fecha. A mí me han dao por muerta esta madrugá, y es un error.
+Paqui: Aquí to el mundo es un error, corazón. Nombre.
 Espe: Esperanza.
 Paqui: La esperanza se pierde una jartá. Tres baldas tengo. ¿Esperanza qué más?
 Espe: Bravo. Cerrajera. De Santa Cruz.
-Paqui: ¡Haberlo dicho! Si te tengo aquí desde la madrugá, estorbando. # sfx:crate # flag:caja_vista:1
+Paqui: ¡Haberlo dicho! Si te tengo aquí desde la madrugá, estorbando. Qué prisa se han dao tus vecinos. # sfx:crate # flag:caja_vista:1
 Una caja de zapatos, del treinta y ocho, amarrá con guita. De la guita cuelga una etiqueta.
 -> END
 
 === paqui_caja ===
-Espe: Eso... eso soy yo.
-Paqui: Enterita, ¿eh? El nombre, el portal, el buenos días de las vecinas. Que aquí viene gente por medio apellío.
+Espe: «Efectos de la difunta». Eso es mi casa. Eso es mi casa en una caja de zapatos.
+Paqui: Lo que Arriba se da por perdío, baja. Lo bueno se lo queda la vecina.
 Espe: Démela usté.
 Paqui: Dame tú el resguardo.
 * [No tengo resguardo]
@@ -137,8 +141,8 @@ Paqui: Dame tú el resguardo.
     Paqui: Y se te sale to por la plaza, y luego búscate tú a gatas. Enga, valiente.
 - Paqui: Que no es por malaje, cariño. Que la semana pasá di un tío sin resguardo, y era el de otra.
 Espe: ¿Y quién da los resguardos?
-Paqui: El que te perdió. Quita el codo, que te etiqueto el codo.
-Espe: Vengo buscando a una chiquilla. Madeja. Con un boquete en el costao.
+Paqui: El que te apuntó. Quita el codo, que te etiqueto el codo.
+Espe: Vengo buscando a una chiquilla. Madeja. Descalza y con muchas llaves.
 La Paqui deja de etiquetar. Los ocho relojes que lleva en los brazos están paraos, y aun así se nota.
 Paqui: Ese hilo colorao de la muñeca. Tápatelo con mi etiqueta, que como lo vea la Suprema nos precinta el puesto.
 Espe: La Suprema. Esa es la del archivo, ¿no?
@@ -155,7 +159,7 @@ Paqui: Con duende te apaño las ganzúas, los zapatos y hasta el brazo. La chaqu
 
 === hilo ===
 Un carrete de hilo. Dos puestos más allá, un hombre con toga y bufanda del Betis lleva un rato con la boca abierta en mitá de una frase.
-Espe: Se puede perder de verdá. Número nueve.
+Espe: Se puede perder de verdá. Número ocho.
 -> END
 
 === norte ===
@@ -202,34 +206,38 @@ Tío del Candao: Esa puerta del callejón es mía. Llave no tiene. No la hice, p
 - -> END
 
 === madeja ===
-Madeja duerme de pie, apoyá en la puerta de un trastero. Lleva el costao cosío con lana colorá, a punto de cruz. # sfx:key_jingle
-Espe: Quilla. ¿Eso es un zurcío?
-Madeja: Me lo ha hecho la Niña de los Peines. Dijo que era un siete. Yo conté trece puntos.
-Espe: ¿Te duele?
-Madeja: Na más que cuando me enfado. Ahora mismo me duele muchísimo.
-Madeja: Te dije que me olvidaras.
-Espe: Y lo intenté, pero se me coló to el mundo. No me ve nadie, Madeja. Mi casa tiene otra cerradura y yo estoy en una caja de zapatos, en el puesto de la Paqui.
+Madeja duerme de pie, apoyá en la puerta de un trastero. El siete del abrigo está cosío con lana colorá, a punto de cruz. # sfx:key_jingle
+Espe: Quilla. ¿Quién te ha zurcío?
+Madeja: La de los peines. Dijo que era un siete. Yo conté trece puntos.
+Madeja: ...Espe. Te dije que te ibas a tu casa.
+Espe: Y me fui. Y tenía una esquela en la puerta. Y un lazo negro. Y estoy en una caja de zapatos, en el puesto de la Paqui.
 Madeja: ¿Cabes entera?
 Espe: Es una... Sí. Enterita, por lo visto.
-Madeja: Lo siento, Espe. Pero has bajao, y de aquí no se sube. No hay más que una puerta que suba, la Puerta Real, y está cerrá.
-Espe: Po menos mal que no conocemos a ninguna cerrajera.
-Madeja: Sí conocemos. Eres tú.
-Espe: Era broma, hija.
-Madeja: Ah. Ya me reiré. Son trece puertas y yo tengo una llave. Me faltan doce.
+Madeja: Entonces ya eres de aquí. Bienvenía.
+Espe: ¡Que no, Madeja! ¡Que yo no me he muerto!
+Madeja: Ni tú ni nadie. Mírala, a la Rocío. ¿Tú la ves muerta? Arriba nos dan por muertos, bajamos, y a seguir. Y el que se cansa de Sevilla se va a otra.
+Espe: ¿A otra qué?
+Madeja: A otra ciudá. Toas tienen la suya debajo. Cádiz. Lisboa. Londres, que dicen que es mu húmeda. Por eso hay tanta gente en el mercao. Iban de paso.
+Espe: ¿Y por qué no se van?
+Madeja: Porque las puertas están cerrás. Doce puertas, doce caminos. Las cerró mi familia una noche de riá, como siempre, y a la mañana se tenían que abrir solas. Pero no hubo mañana.
+Espe se sienta en el escalón. En su oficio, a eso se le llama un aviso gordo.
+Espe: Tienes a una ciudá entera en la calle. Con las llaves dentro.
+Madeja: Nunca lo había oído decir así.
+Espe: ¿Y pa subir yo? Pa que me crean viva, digo.
+Madeja: Pa eso hay una más. La trece. La Puerta Real. Esa no va a ningún lao: va parriba. Y pa llegar a ella hacen falta las otras doce llaves. Yo tengo una.
 Se le ha soltao una hebra colorá de la trenza. Sin preguntar, te la está amarrando al otro brazo.
 * [Po las buscamos]
-    Espe: Doce. Peores semanas he tenío.
-    Madeja: Eso no es verdá.
-    Espe: No. Pero da gusto decirlo.
-* [Yo lo que quiero es mi caja]
-    Espe: Madeja, yo lo que quiero es mi caja.
+    Espe: Once me faltan a mí en el llavero y vivo tan tranquila. Las buscamos.
+    Madeja: Son once, sí. ...Has contao tú antes que yo.
+* [Yo lo que quiero es que me borren]
+    Espe: Madeja, yo lo que quiero es que me quiten de una lista.
     Madeja: Ya lo sé. Por eso vas a venir conmigo.
 - Madeja: La primera está en la Calle de la Muerte.
-Espe: Claro. En la calle Alegría no iba a estar.
-Madeja: No. Esa pilla más lejos.
-Madeja: Y hace falta escolta, que los afiladores no se han ido. En las Gradas hay quien la alquila. Vive de que le deban.
-Espe: ¿Cómo se llama?
-Madeja: Lo has llamao mil veces, tocando madera.
+Espe: Claro. En la calle Vida no iba a estar.
+Madeja: La calle Vida está al lao. Pero allí no hay puerta.
+Madeja: Y las demás no sé dónde caen. Mi madre se lo sabía de memoria, y a mí me quedaba grande. Hay un plano. Lo tiene el que hizo la muralla.
+Espe: ¿Y ese señor dónde para?
+Madeja: En la Alameda. Pero antes hace falta un salvoconducto, que tú no tienes papeles. Y de eso, en las Gradas hay quien entiende. Lo has llamao mil veces, tocando madera.
 -> END
 
 === condenao ===
@@ -237,49 +245,54 @@ Madeja: Con Dios, arco. # auto:2.2
 Espe: ¿Lo has cerrao tú? # auto:2.2
 Madeja: No. Pero está condenao, y nadie le dice na. # auto:3.4
 Espe: Condenao de tapiao. # auto:2.4
-Madeja: Condenao de condenao. Lo juzgaron. Da a la Calle de la Muerte, pero hay que entrar por la otra punta, por donde miran. # auto:5
+Madeja: Condenao de condenao. Lo juzgaron, por dejar pasar. Por ahí se salía a la laguna. # auto:5
 -> END
 
 === lagarto ===
 Espe: Aquí no hay nadie. Esto me da mal fario. Lagarto, lagarto...
 Algo largo se descuelga del techo, se sacude el traje de lino y se endereza el turbante. # sfx:lagarto
 Lagarto: Servidor. # codex:el_lagarto
-Espe: ¡Ojú! ...Número diez. Un cocodrilo con turbante.
-Lagarto: Embajador, prenda. Del Sultán de Egipto ante el rey don Alfonso, desde mil doscientos sesenta. Inmunidá diplomática, y un hambre que no veas. ¿Tú no serás dentista?
+Espe: ¡Ojú! ...Número nueve. Un cocodrilo con turbante.
+Lagarto: Embajador, prenda. Del Sultán de Egipto ante el rey don Alfonso, desde mil doscientos sesenta. Decano del cuerpo diplomático, inmunidá, y un hambre que no veas. ¿Tú no serás dentista?
 Espe: Cerrajera.
 Lagarto: Po no me mires la boca. ¿Y esa chaqueta? El Lagarto ha comío guiris con más gusto.
-Madeja: Necesitamos a la Giganta. Hasta los Baños, por la Calle de la Muerte.
-Lagarto: Qué sitio más alegre. ¿Y qué trae la última Llavisé? ¿Y qué trae la que abre? Dame fuego, anda, que con estas uñas no hay manera.
-Espe: Traigo un destornillador y media caja de ibuprofeno.
-Lagarto: Dinero no, que se gasta. Un favorcito por un favorcito. Y pa empezar, una señal.
-Lagarto: Mirar parriba, con arte. Tres faroles blancos. Los puso la Suprema, pa vigilar al Lagarto mientras trabaja. ¡Al Lagarto! ¡Con inmunidá!
+Madeja: Ella no tiene papeles. Y tenemos que cruzar el control.
+Lagarto: Ni ella ni media plaza. Aquel es de Lisboa. Aquella iba a Fez, a una boda. El de la peluca bajó a comprar tabaco. Tos bajo mi techo. El Lagarto no cobra: el Lagarto ampara. Dame fuego, anda, que con estas uñas no hay manera.
+Espe: ¿Y a usté qué le trajo?
+Lagarto: Una boda también. La del Sultán con la infanta. El Lagarto venía de regalo.
+Espe: ¿Y qué dijo la infanta?
+Lagarto: ...Hablemos de tu salvoconducto. Mirar parriba, con arte. Tres faroles blancos. Los puso la Suprema, pa vigilar esta embajada. ¡Esta! ¡Con inmunidá!
 Espe: ¿Y quiere usté que se los desenrosque?
-Lagarto: El Lagarto quiere que haya un accidente. Naranjas, hay. Puntería, ya veremos.
+Lagarto: El Lagarto, oficialmente, no quiere na. Extraoficialmente, naranjas hay. Puntería, ya veremos.
 -> END
 
 === lagarto_trato ===
 Lagarto: Ole. A media luz el Lagarto gana mucho. De noventa años no me echas.
-Lagarto: ¡Giganta! Baja, reina, que te sale trabajo.
-Giganta: Sopla de poniente: no me gustan. # walk:giganta:gigantaB # codex:la_giganta
+Giganta: Se ha movío el aire. # walk:giganta:gigantaB # codex:la_giganta
 Espe: Esa es la veleta. Esa es la veleta de la Giralda.
+Giganta: Hace mucho que aquí no sopla na. Y hoy, en un rato, dos veces. Una puerta en la calle y otra en el corral. ¿Has sío tú?
+Espe: Yo he abierto un trastero, señora.
 La Giganta se da la vuelta, chirriando, y le sigue hablando a la paré. # sfx:gate_creak
-Giganta: Perdón por la espalda. Ha rolao a levante: me caen bien.
-Espe: ¿Y si vuelve a cambiar?
+Giganta: Perdón por la espalda. Voy contigo. Donde tú abres, corre el aire.
+Espe: ¿Y si cambia?
 Giganta: Me volveré yo. Lo digo ya, pa que luego no duela. Soy una veleta. ¿Me quita alguien esta paloma?
-Lagarto: Honrá como ninguna, y así de cara. Tú te la llevas, y tú le debes al Lagarto un favorcito. Uno. Sin fecha y sin medida.
-* [Con fecha y con medida]
+Lagarto: Honrá como ninguna, y así de cara. Bueno. El Lagarto te firma un salvoconducto. Y tú le llevas al Lagarto una carta.
+Espe: ¿Adónde?
+Lagarto: A Egipto. Cuando haya camino. Son setecientos sesenta y tantos años de retraso, así que correr, no corras.
+* [Con acuse de recibo]
     ~ trato_con_medida = true
-    Espe: Con fecha y con medida, que yo hago presupuestos.
-    Lagarto: Fecha, jueves. Medida, lo que quepa por una puerta. Qué esaboría eres, prenda. Me encantas.
-* [Trato hecho]
-    Espe: Trato hecho.
-    Madeja: Espe, no le des la...
-    Espe: ¿La qué?
+    Espe: Con acuse de recibo, que yo soy mu formal pa los repartos.
+    Lagarto: Con acuse de recibo. Qué esaboría eres, prenda. Me encantas.
+* [Eso está hecho]
+    Espe: Eso está hecho.
+    Lagarto: Eso dijo el Lagarto en mil doscientos sesenta.
 - ~ giganta_debt = true
-El Lagarto te coge la mano y se echa a llorar. Dos lágrimas gordas, que caen justas en un botecito. Le pone el tapón y te lo enseña. # sfx:splash
+Espe: ¿Y qué pone la carta?
+Lagarto: Una palabra na más. «No». La dijo la infanta, y el Lagarto no ha tenío valor de llevarla.
+El Lagarto se echa a llorar. Dos lágrimas gordas, que caen justas en un botecito. Le pone el tapón y te lo enseña. # sfx:splash
 Lagarto: Sellao. Lágrima de cocodrilo, legítima. A quince el bote, si quieres otra.
-Espe: Acabo de deberle algo a un cocodrilo.
-Madeja: A un embajador. ...¿Eso ha sío una broma mía?
+Espe: Me acaba de contratar un cocodrilo.
+Madeja: Un embajador. ...¿Eso ha sío una broma mía?
 Espe: Casi, hija. Casi.
 -> END
 
@@ -297,28 +310,29 @@ Ortiz: Benítez. Primero, «buenas noches». Es el artículo uno.
 El otro lleva la teja colorá echá pa trás y la espada donde no le estorbe pa comer pipas.
 Ortiz: Buenas noches, señoras. Alguacil Ortiz. Documentación, haga usté el favor. ¿Una pipa? # codex:el_santo_oficio
 Espe: ¿Del Santo Oficio? ¿La Inquisición? Si eso lo cerraron. En mil ochocientos treinta y tantos.
-Ortiz: Aquí no ha llegao el escrito. La ventanilla abre mañana. Mañana también me jubilo yo, fíjese.
-Ortiz: La cédula, señora. Un papel que dice que usté existe. Yo lo sello, usté pasa, y a mí me siguen doliendo los pies.
+Ortiz: Y aquí estamos. Como usté, señora. Al que cierran Arriba, abre Abajo. Yo me jubilo mañana, fíjese.
+Espe: Tengo un salvoconducto. De un embajador.
+Ortiz: Está mojao. ...Está llorao. Mu bonito, señora. Pero esto lo que certifica es que el Lagarto está triste. Yo necesito la cédula. Un papel que diga que está usté muerta en condiciones.
 * [Decirle la verdá]
     ~ ortiz_lied = false
-    Espe: No tengo. Hasta ayer yo existía sin papeles y nadie me puso una pega.
-    Ortiz: ...Pues se lo agradezco. No sabe usté el papeleo que da una mentira.
+    Espe: No tengo. Es que no estoy muerta. Es un error.
+    Ortiz: ...Pues se lo agradezco. No sabe usté el papeleo que da una mentira. Y lo del error lo dicen tos, pero usté lo dice con otra cara.
 * [Decirle que está en la caja de la Paqui]
     ~ ortiz_lied = false
     Espe: Está donde la Paqui, en una caja de zapatos. Me falta el resguardo.
     Ortiz: Es lo más raro que me han dicho hoy. Y lo peor es que es verdá. Formulario de verdá rara, por triplicao.
 * [Inventarte un nombre]
     ~ ortiz_lied = true
-    Espe: Encarnación Vega, pa servirle. Costurera. La cédula me la he dejao en mi casa.
+    Espe: Encarnación Vega, pa servirle. Costurera. Difunta de tifus. La cédula me la he dejao en mi casa.
     Ortiz: Costurera. Con esa chaqueta. Lo apunto, y mire usté que aquí lo apuntao se queda. Espero que exista, por el bien de ella.
 - Benítez le pone un sello al papel. Luego otro a la mesa. Luego otro a Ortiz. # sfx:crate
-Ortiz: Quien no está escrito no está, señora. Le hago un volante pal castillo y allí la apuntan.
+Ortiz: Sin cédula no está usté ni viva ni muerta, señora, y eso a la Suprema la pone mu nerviosa. Le hago un volante pal castillo y allí la arreglan.
 Espe: ¿Y la gente vuelve del castillo?
 Ortiz se come una pipa mu despacio.
 Ortiz: ...Los volantes vuelven.
 Benítez: Mi alguacil. A la otra le suena el abrigo. A llaves.
 Ortiz: Benítez, límpiame el farol una mijita. Allí. Lejos.
-Benítez: ¡Es la Llavisé! ¡Y la otra es la que abre! ¡Tiene usté derecho a confesar! ¡To lo que calle podrá ser utilizao en su contra! ¡Usté también, barrera!
+Benítez: ¡Es la Llavisé! ¡Y la otra es la del parte de los afiladores! ¡La que abre! ¡Tiene usté derecho a confesar! ¡To lo que calle podrá ser utilizao en su contra! ¡Usté también, barrera!
 Ortiz: ...Con lo bien que íbamos. Formulario de susto, Benítez. Por triplicao.
 -> END
 
@@ -356,7 +370,7 @@ Dentro hay una sola. «Mi vecino abre la ventana. Lo sé porque yo abro la mía�
 === plan ===
 Espe: Doscientas ganzúas a la cintura y suenan como un paso de palio. Tú agárrate las llaves.
 Madeja: Las llevo agarrás de trece en trece. Se han repartío por la calle. Nos queda el arco.
-Espe: El condenao.
+Espe: El condenao. El de la laguna.
 Madeja: No lo vigila nadie, porque nadie le puede hacer lo otro.
 Espe: Dilo.
 Madeja: No.
@@ -367,7 +381,7 @@ Espe: Po nosotras procedemos más ligero.
 
 === resuello ===
 Tío del Candao: Pasa, que no te he visto en mi vida. ¡La barba ni la mires! # auto:3.4
-Espe: Se está poniendo de moda, lo de no verme. # auto:2.8
+Espe: En mi vida no, pero en mi entierro va a estar to el mundo. # auto:3.2
 -> END
 
 === ortiz_claro ===
@@ -403,9 +417,10 @@ Del otro lao se oye un sello contra la madera. Uno, dos y tres. # sfx:crate
 Giganta: Sopla de aquí: han tardao ustedes.
 Espe: ¿Y tú por dónde has pasao?
 Giganta: Por arriba. Con catorce palomas.
-Espe: Así que esta es la Calle de la Muerte.
-Madeja: Habla bajito. Aquí hay quien escucha.
+Espe: Aquí huele a agua. A agua pará.
+Madeja: Es la laguna. Arriba la secaron, hace mucho, y pusieron árboles y bares.
+Espe: ...La Alameda. Yo he vomitao en la Alameda.
 A Madeja le entra la risa, sola, tapándose la boca con los dedos azules.
-Madeja: «No conocemos a ninguna cerrajera». Ahora lo he cogío.
-Al fondo, encima de un dintel, hay un azulejo con un clavel fresco. Y desde el azulejo, algo blanco las está mirando.
+Madeja: «Con las llaves dentro». Ahora lo he cogío.
+Al fondo se acaba la calle, y donde tenía que haber otra calle hay un brillo negro que se mueve. Encima del brillo, mu altos, dos señores de piedra que no se hablan.
 -> END

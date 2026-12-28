@@ -1,7 +1,7 @@
 // The campaign: which chapters exist, in what order, and which district each is built in.
 export const CHAPTERS = [
   { id: 'ch01', title: 'La calor', load: () => import('./ch01.js') },
-  { id: 'ch02', title: 'Nadie', load: () => import('./ch02.js') },
+  { id: 'ch02', title: 'No somos nadie', load: () => import('./ch02.js') },
   { id: 'ch03', title: 'El Jueves', load: () => import('./ch03.js') },
   { id: 'ch04', title: 'La Calle de la Muerte', load: () => import('./ch04.js') },
   { id: 'ch05', title: 'Los Baños', load: () => import('./ch05.js') },
