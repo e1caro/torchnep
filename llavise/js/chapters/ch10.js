@@ -166,8 +166,8 @@ export default {
         g.objective('Al portal de enfrente', 'd2'); await g.reach('d2', { r: 1.5 });
         // it comes by, and looks in
         g.objective('Quédate quieta'); g.sfx('heartbeat', '@player'); S.slow = 1; const d2 = g.pt('d2'), hid = () => Math.hypot(p.x - d2.x, p.z - d2.z) < 2.4;
-        await g.until(() => hid() && Math.abs(b.pos.z - d2.z) < 9 && (d2.z - b.pos.z) * S.dir > 0, { timeout: 55, bot: () => {}, label: 'the eye' });
-        await g.cine(async () => { g.shot([d2.x - 0.9, 1.5, d2.z + 0.5 * S.dir], () => V(b.pos.x - 0.5, b.pos.y + 0.4, b.pos.z), { fov: 52, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
+        await g.until(() => hid() && Math.abs(b.pos.z - d2.z) < 5.5 && (d2.z - b.pos.z) * S.dir > 0, { timeout: 55, bot: () => {}, label: 'the eye' });
+        await g.cine(async () => { g.shot([d2.x - 1, 1.75, d2.z + 0.7], [19, 1.6, d2.z - 0.6], { fov: 58, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
         S.slow = 0; g.objective('Otro portal más', 'd3'); await g.reach('d3', { r: 1.5 });
         await aside(g, 'ojo3'); g.objective('La boca de la alcantarilla, pabajo', 'exit5');
         if (g.eng.bot) await g.reach([20, 0, 27.5], { r: 1.5, marker: false });   // clear of the foot of the doorway
