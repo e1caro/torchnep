@@ -7,6 +7,7 @@
 // Not on any plan: what is inside the blocks (the Corral del Candao; the passage and Corral de los Relojes between Feria and Palacios Malaver) and the stair.
 import * as THREE from 'three';
 import { alley, wallRun, vault, stall, clutter } from './lib.js';
+import { escribe, lienzo } from '../rotulo.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const COLD = 0xfff1d0, AWAY = -1000;
@@ -281,9 +282,9 @@ function blanket(w, x, z, s) {
 
 /** Painted cloth with lettering, hung from a rope; readable from both sides. */
 function lettering(w, text, W, H, x, y, z) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * H / W); const g = c.getContext('2d'), h = c.height; g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 1024, h); g.fillStyle = '#8c2a1e'; g.fillRect(0, 0, 1024, h * 0.09); g.fillRect(0, h * 0.91, 1024, h * 0.09);
+  const c = lienzo(1024, Math.round(1024 * H / W), (g, W1, h) => { g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 1024, h); g.fillStyle = '#8c2a1e'; g.fillRect(0, 0, 1024, h * 0.09); g.fillRect(0, h * 0.91, 1024, h * 0.09);
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(70,45,20,${Math.random() * 0.08})`; g.fillRect(Math.random() * 1024, Math.random() * h, 3 + Math.random() * 40, 2); }
-  g.fillStyle = '#5a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(h * 0.62)}px "Ibarra Real Nova", Georgia, serif`; g.fillText(text, 512, h * 0.52);
+  const q = escribe(g, text, 512, h * 0.76, h * 0.5, { mano: 'bodega', col: '#7a1f16', esp: 10, max: 760, sombra: { x: 8, y: 8, col: '#c98f2c' }, gasto: 'tela', k: 0.8, corre: 0.25 }); for (const s of [-1, 1]) for (const [d, z] of [[0, 0.42], [66, 0.26]]) escribe(g, '✦', 512 + s * (q / 2 + 60 + d), h * (0.5 + z / 2), h * z, { col: '#7a1f16', gasto: 'tela' }); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
   for (const s of [0, Math.PI]) { const geo = new THREE.PlaneGeometry(W, H, 16, 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.7 * (s ? -1 : 1)) * 0.07 * (s ? -1 : 1) + 0.006); geo.computeVertexNormals(); const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = s; q.castShadow = !s; q.receiveShadow = true; w.root.add(q); }
 }

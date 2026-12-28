@@ -8,6 +8,8 @@
 // Most of it is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
 import * as THREE from 'three';
 import { vault, stall, clutter } from './lib.js';
+import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
+import { rng } from '../core.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const RAD = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z), COLD = 0xfff1d0;
@@ -65,11 +67,13 @@ function barrel(w, x0, z0, x1, z1, y, { mat = 'piedraHumeda', rib = 'piedra', ev
   for (let z = -L / 2; z < L / 2 + 0.1; z += L / Math.round(L / every)) kids.push(new THREE.Mesh(rg.clone().translate(0, 0, z - 0.18), w.M[rib]));
   w.add(partOf(kids), cx, (z0 + z1) / 2, 0, y); w.blocker([x1 - x0, 0.3, L], [cx, y + r + 0.2, (z0 + z1) / 2], 0, { nav: false });
 }
-/** A short plate of text painted on something. */
-function label(text, sx, sy, { bg = '#d8cba6', fg = '#2a1a10', px = 128 } = {}) {
-  const c = document.createElement('canvas'); c.width = Math.round(px * sx / sy); c.height = px; const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = fg; x.lineWidth = px * 0.04; x.strokeRect(px * 0.05, px * 0.05, c.width - px * 0.1, c.height - px * 0.1); }
-  const L = text.split('\n'); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = px * 0.72 / L.length; x.font = `bold ${f}px Georgia, serif`; const wide = Math.max(...L.map(s => x.measureText(s).width)); if (wide > c.width * 0.88) { f *= c.width * 0.88 / wide; x.font = `bold ${f}px Georgia, serif`; } L.forEach((s, i) => x.fillText(s, c.width / 2, c.height * (i + 0.5) / L.length + (L.length > 1 ? (0.5 - (i + 0.5) / L.length) * px * 0.2 : 0)));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
+/** A short plate of text painted on something, in the hand mano (js/rotulo.js). */
+const PLACAS = new Map();   // the same words on the same plate are painted once
+function label(text, sx, sy, { bg = '#d8cba6', fg = '#2a1a10', px = 128, mano = 'romana', marca = true, ...o } = {}) {
+  const key = [text, sx.toFixed(2), sy, bg, fg, px, mano].join('|'); let t = PLACAS.get(key); if (!t) {
+  const c = lienzo(Math.round(px * sx / sy), px, (x, W, H) => { if (bg) { x.fillStyle = bg; x.fillRect(0, 0, W, H); gasta(x, 'nube', 0.22, 160, rng(text.length), 'source-atop', '#5a4020'); if (marca) marco(x, px * 0.06, px * 0.06, W - px * 0.12, H - px * 0.12, px * 0.035, fg, { semilla: text }); }
+  const m = marca ? 0.17 : 0.1; const a = marca ? Math.max(W * 0.05, H * 0.15) : W * 0.03; letrerillo(x, a, px * m, W - 2 * a, px * (1 - 2 * m), text, { mano, col: fg, gasto: mano === 'plantilla' ? 'sello' : 'madera', k: 0.5, alto: 0.72, ...o }); });
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; PLACAS.set(key, t); } return new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
 }
 const tag = (w, text, sx, sy, x, y, z, rot, o) => { const m = label(text, sx, sy, o); m.position.set(x, y, z); m.rotation.y = rot * RAD; w.root.add(m); return m; };
 /** The Office's lantern on its pole: white, cold, and it looks at you. */
@@ -106,7 +110,7 @@ export default {
     { const g = new THREE.Group(), cy = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.05, 20, 1, false, 0.5, Math.PI * 2 - 1.0), M.madera), sh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.04, 20), M.maderaClara), top = sh.clone(); top.position.y = 0.5; sh.position.y = -0.02; g.add(cy, sh, top); g.name = 'torno'; g.userData.dynamic = true; g.traverse(o => o.userData.dynamic = true); const h = w.add(partOf([g]), 10.2, 15.86, 0, 1.42); H.torno = h.dyn('torno'); }
     tag(w, 'AVE MARÍA PURÍSIMA\nLlamar una vez. Con una basta.', 1.3, 0.4, 10.2, 2.42, tz + 0.1, 0, { bg: '#e9e2cf', fg: '#1d3a6a' }); w.add(P.farol({ kind: 'wall' }), 8.6, 16.02, 0, 3.0); w.sign('Calle Doña María Coronel', -9.6, 3.1, 16.06, 0); w.sign('Convento de Santa Inés', 11.9, 3.1, 16.06, 0);
     // the Office's post at the church door: nobody at the desk
-    w.add(tune(U2.checkpoint(), 0.8, true), -5.4, 19.4, 0); tag(w, 'VUELVO EN DIEZ MINUTOS\nSevilla, a 9 de julio de 1834', 1.0, 0.34, -7.7, 1.02, 20.29, 14, {});
+    w.add(tune(U2.checkpoint(), 0.8, true), -5.4, 19.4, 0); tag(w, 'VUELVO EN DIEZ MINUTOS\nSevilla, a 9 de julio de 1834', 1.0, 0.34, -7.7, 1.02, 20.29, 14, { mano: 'bastarda' });
     w.point('paqui', 15.6, 26.4, 0, 178); { const s = stall(w, 'perdidos', 15.6, 25.6, 178, 4), k = s.anchor('keeper'); if (k) pt('paqui', k.x, k.z, 0, 178); }
     w.add(P.farol({ kind: 'post2' }), -8.8, 25.2, 0); w.add(P.farol({ kind: 'post' }), 5.2, 21.2, 0); w.add(P.farol({ kind: 'post' }), 22, 20, 0); w.add(P.farol({ kind: 'post' }), -23.6, 22.2, 0); w.add(U.fountain({ kind: 'patio' }), -16, 23, 0);
     [[9.2, 24.8], [-11.4, 25], [20.4, 25.4], [28, 20.2]].forEach(([x, z], i) => w.add(P.naranjo({ seed: 105 + i, h: 4.2 + (i % 3) * 0.35 }), x, z, i * 77));
@@ -149,9 +153,9 @@ export default {
     const rp = H.plomos = w.add(pw, RP, 6, -90), plate = loc(rp, 0, 0.03, 0.7); H.fuelleP = rp.dyn('fuelle'); H.plate = plate;
     w.box('hierro', [1.96, 0.03, 1.96], [plate.x, 0.035, plate.z], 0, { collide: false }); w.box('bronce', [1.8, 0.03, 1.8], [plate.x, 0.045, plate.z], 0, { collide: false }); w.box('madera', [1.66, 0.03, 1.66], [plate.x, 0.055, plate.z], 0, { collide: false });
     H.pesas = PLOMOS.map((n, i) => { const [lx, lz] = [[-1.9, 2.7], [1.75, 2.9], [-2.2, -0.45], [2.2, -0.7]][i], s = [0.56, 0.64, 0.74, 0.8][i], hh = [0.5, 0.54, 0.6, 0.64][i], p = loc(rp, lx, 0.04, lz), g = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(s, hh - 0.06, s), M.hierro), rim = new THREE.Mesh(new THREE.BoxGeometry(s + 0.03, 0.05, s + 0.03), M.bronce), r2 = rim.clone(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 6, 16), M.hierro); body.position.y = hh / 2; rim.position.y = 0.04; r2.position.y = hh - 0.04; ring.position.y = hh + 0.05; g.add(body, rim, r2, ring);
-      for (let k = 0; k < 4; k++) { const q = label(String(n), 0.3, 0.3, { bg: '#cdb56c' }); q.position.set(Math.sin(k * Math.PI / 2) * (s / 2 + 0.006), hh / 2, Math.cos(k * Math.PI / 2) * (s / 2 + 0.006)); q.rotation.y = k * Math.PI / 2; g.add(q); } const top = label(String(n), 0.3, 0.3, { bg: '#cdb56c' }); top.rotation.x = -Math.PI / 2; top.rotation.z = -Math.PI / 2; top.position.set(0, hh + 0.002, s * 0.0); g.add(top); ring.visible = false;
+      for (let k = 0; k < 4; k++) { const q = label(String(n), 0.3, 0.3, { bg: '#cdb56c', tallado: { luz: 'rgba(255,240,190,.8)', hondo: 'rgba(40,26,6,.6)' } }); q.position.set(Math.sin(k * Math.PI / 2) * (s / 2 + 0.006), hh / 2, Math.cos(k * Math.PI / 2) * (s / 2 + 0.006)); q.rotation.y = k * Math.PI / 2; g.add(q); } const top = label(String(n), 0.3, 0.3, { bg: '#cdb56c', tallado: { luz: 'rgba(255,240,190,.8)', hondo: 'rgba(40,26,6,.6)' } }); top.rotation.x = -Math.PI / 2; top.rotation.z = -Math.PI / 2; top.position.set(0, hh + 0.002, s * 0.0); g.add(top); ring.visible = false;
       g.userData.body = { shape: 'box', size: [s, hh, s], mass: 7 + n * 0.7, friction: 0.08, restitution: 0.02 }; w.dyn(g, p.x, p.z, 0, 0.05, { kind: 'pesa' }); return { n, l: w.loose[w.loose.length - 1], home: V(p.x, 0.05 + hh / 2, p.z) }; });
-    tag(w, 'EL FUELLE PIDE TRECE\nni más ni menos', 1.8, 0.5, ...loc(rp, 0, 3.0, -2.95).toArray(), -90, {}); const seal = (h, name, x, y, z, rot, k = 0.62) => { const s = w.add(borrow(w, 'seal', 'seal', name, k), 0, 0, 0), p = h ? loc(h, x, y, z) : V(x, y, z), o = s.dyn(name); o.position.copy(p); o.rotation.y = rot * RAD; return o; };
+    tag(w, 'EL FUELLE PIDE TRECE\nni más ni menos', 1.8, 0.5, ...loc(rp, 0, 3.0, -2.95).toArray(), -90, { mano: 'brocha' }); const seal = (h, name, x, y, z, rot, k = 0.62) => { const s = w.add(borrow(w, 'seal', 'seal', name, k), 0, 0, 0), p = h ? loc(h, x, y, z) : V(x, y, z), o = s.dyn(name); o.position.copy(p); o.rotation.y = rot * RAD; return o; };
     H.seals = [seal(rp, 'sello1', 0, 1.7, -2.72, -90)]; { const p = rp.anchor('wheel'); pt('pRueda', p.x - 0.9, p.z, 0, 90); H.ruedaP = p; } { const p = loc(rp, -3.0, 0, 3.2); pt('pPalanca', p.x, p.z, 0.03); w.box('madera', [0.1, 1.2, 0.1], [p.x, 0.6, p.z], 0, { collide: false }); w.box('bronce', [0.34, 0.08, 0.08], [p.x, 1.2, p.z], 0, { collide: false }); }
     { const c = loc(rp, 0, 0, 3); pt('pIn', c.x, c.z, 0.03, 90); const q = loc(rp, 2.9, 2.5, 3.3); pt('pCam', q.x, q.z, q.y); const m = loc(rp, 2.9, 0, 3.2); pt('pMad', m.x, m.z, 0.03, 90); } duende(...(p => [p.x, p.z])(loc(rp, 3.2, 0, 2.6)), 0.03);
 
@@ -198,10 +202,10 @@ export default {
     pt('sIn', cx, rs.z + 3.2, 0.03, 180); pt('sTask', cx, rs.z - 1.8, 0.03, 180); pt('sMad', cx - 1.5, rs.z - 0.3, 0.03, 160); pt('sOrt', cx, rs.z + 3.6, 0.03, 180); pt('sCam1', cx + 2.6, rs.z + 1.6, 2.2); pt('sSello', cx, rs.z - 3.2, 1.7); pt('sCam2', cx - 0.7, rs.z - 2.5, 1.7); pt('sCam3', cx + 0.6, rs.z - 1.4, 1.75); duende(cx + 3.2, rs.z + 3.8, 0.03);
 
     // ===== police order: a notice on each stop's door and white tape across it, to be torn once =====
-    const cinta = (id, x, y, z, rot, wide) => { const g = new THREE.Group(); for (const [t, dy] of [[0.16, 0.25], [-0.13, -0.3]]) for (const f of [0, Math.PI]) { const m = label('SANTO OFICIO · NO PASAR · SANTO OFICIO', wide, 0.13, { bg: '#f1efe6', fg: '#173a2a' }); m.rotation.set(0, f, f ? -t : t); m.position.set(0, dy, f ? -0.008 : 0.008); g.add(m); } g.position.set(x, y, z); g.rotation.y = rot * RAD; w.root.add(g); (H.cintas ??= {})[id] = g; }, PR = 'PRECINTAO POR EL\nSANTO OFICIO\nReunión no autorizá', ed = { bg: '#efe8d2', fg: '#1b1b1b' };
+    const cinta = (id, x, y, z, rot, wide) => { const g = new THREE.Group(); for (const [t, dy] of [[0.16, 0.25], [-0.13, -0.3]]) for (const f of [0, Math.PI]) { const m = label('SANTO OFICIO · NO PASAR · SANTO OFICIO', wide, 0.13, { bg: '#f1efe6', fg: '#173a2a', mano: 'plantilla', marca: false }); m.rotation.set(0, f, f ? -t : t); m.position.set(0, dy, f ? -0.008 : 0.008); g.add(m); } g.position.set(x, y, z); g.rotation.y = rot * RAD; w.root.add(g); (H.cintas ??= {})[id] = g; }, PR = 'PRECINTAO POR EL\nSANTO OFICIO\nReunión no autorizá', ed = { bg: '#efe8d2', fg: '#1b1b1b' };
     for (const [id, s, z] of [['plomos', 1, 6], ['fuelle', 1, 0], ['tubos', -1, 6], ['claustro', -1, -6]]) { cinta(id, s * 7.32, 1.35, z, -s * 90, 1.62); tag(w, PR, 0.56, 0.42, s * 7.48, 1.75, z + 1.02, -s * 90, ed); }
     tag(w, PR, 0.7, 0.52, cx + 1.25, 1.7, Z0 + 0.19, 0, ed); { const o = U2.cordon?.({ len: 4 }); if (o) w.add(o, -9.6, 17.6, 0); const b = U2.buzon?.(); if (b) w.add(b, -11.6, 16.5, 0); const f = U2.patrolChair?.(); if (f) w.add(f, -10.4, 21.6, 60); }
-    { const o = U2.wanted?.({ stage: 3 }); if (o) w.add(o, 2.35, 15.7, 0, 1.7); else tag(w, 'SE BUSCA\nCERRAJERA', 0.7, 0.9, 2.3, 1.7, 15.68, 0, ed); pt('cartel', 2.35, 17.2, 0, 180); pt('cartelP', 2.35, 15.8, 1.7); pt('carCam', 3.3, 17.5, 1.75); }
+    { const o = U2.wanted?.({ stage: 3 }); if (o) w.add(o, 2.35, 15.7, 0, 1.7); else tag(w, 'SE BUSCA\nCERRAJERA', 0.7, 0.9, 2.3, 1.7, 15.68, 0, { ...ed, mano: 'bodega' }); pt('cartel', 2.35, 17.2, 0, 180); pt('cartelP', 2.35, 15.8, 1.7); pt('carCam', 3.3, 17.5, 1.75); }
     // the alarm of the Office's lanterns, red and white by turns, for when they come: outside the door and against the high windows
     H.alarma = [[-0.6, 3.2, 16.6], [0.6, 3.2, 16.6], [-5.2, 8.6, 9], [5.2, 8.6, 9], [5.2, 8.6, -3], [-5.2, 8.6, -3]].map((p, i) => w.lamp(p, { color: i % 2 ? COLD : 0xff2a18, intensity: 0, range: 14 }));
 

@@ -21,7 +21,7 @@ const FORMAS = [[[0, 0], [0.06, 0], [0.11, 0.08], [0.115, 0.15], [0.07, 0.24], [
 const vasija = (b, k, mat, x, y, z, s = 1) => b.put(mat, lathe(FORMAS[k % 4], 16), x, y, z, 0, k, 0, s);
 
 export const granada = chica({
-  id: 'granada', lado: -1, semilla: 14, desnuda: true, teja: 0.29, mad: 0x1f4a6a, mad2: 0x2f6a8c, zocalo: 'azulejoB', repisa: 0.62, rotulo: 'LA GRANADA', sub: 'AZULEJOS · BÚCAROS · PLATOS', cristal: null, luz: 0xffb060, k: 0.62, brillo: 0.1, largo: 2.0, sala: { pared: 'albero', suelo: 'losa', vigas: 5, zocalo: 'azulejoB', alto: 1.0, cenefa: null }, pared: 'cal', piso: { trim: 'albero' }, mostrador: { cuerpo: 'azulejoA', panel: null, tapa: 'madera' },
+  id: 'granada', lado: -1, semilla: 14, desnuda: true, teja: 0.29, mad: 0x1f4a6a, mad2: 0x2f6a8c, zocalo: 'azulejoB', repisa: 0.62, rotulo: 'LA GRANADA', sub: 'AZULEJOS · BÚCAROS · PLATOS', letras: { mano: 'bodega' }, cristal: null, luz: 0xffb060, k: 0.62, brillo: 0.1, largo: 2.0, sala: { pared: 'albero', suelo: 'losa', vigas: 5, zocalo: 'azulejoB', alto: 1.0, cenefa: null }, pared: 'cal', piso: { trim: 'albero' }, mostrador: { cuerpo: 'azulejoA', panel: null, tapa: 'madera' },
   escaparate(b, { wx, ww, y }) {
     for (const [k, h] of [[0, 0.02], [1, 0.24]]) b.box('madera', ww - 0.12, 0.03, 0.26, wx, y + h, -0.5 - k * 0.27); const n = Math.round(ww / 0.36); for (let i = 0; i < n; i++) { const x = wx - ww / 2 + (i + 0.5) * ww / n; disco(b, i, 0.155, x, y + 0.45, -0.82, -0.14); if (i % 2) pieza(b, 'bucaro', x, y + 0.05, -0.5, i, 1, 0, 0, i === 3); else pieza(b, 'azulejo', x, y + 0.13, -0.5, 0, 1.15, 1.28, 0, i === 2); }
   },
