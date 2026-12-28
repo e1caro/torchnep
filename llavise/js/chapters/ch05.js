@@ -50,7 +50,7 @@ const slab = (g, mat, [x, y, z]) => { const o = new THREE.Mesh(new THREE.BoxGeom
 /** Optional: doña María de Padilla in the pool, up to her shoulders, reading. */
 function padilla(g) {
   if (g.actor('padilla')) return; g.spawn('padilla', 'folk', 'padAgua', { seed: 1280, sex: 'f', name: 'Doña María', fixed: true, pose: 'point' });
-  const sheet = new THREE.Group(), leaf = slab(g, 'cal', [0.2, 0.28, 0.004]); leaf.position.y = 0.12; sheet.add(leaf); inHand(g, 'padilla', sheet, 0.04);
+  const sheet = new THREE.Group(), leaf = slab(g, 'cal', [0.15, 0.21, 0.003]); leaf.position.y = 0.1; sheet.add(leaf); inHand(g, 'padilla', sheet, 0.04);
   encuentro(g, 'padilla', 'padilla', 'Hablar con la dama del agua', { stand: 'padEspe', face: 'padMira', from: 'padCam', to: 'padMira', fov: 38, r: 2.4, visit: 14 });
 }
 /** Optional, behind the locked door of the store: Itimad, treading her mud. */
