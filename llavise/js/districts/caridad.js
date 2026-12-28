@@ -21,7 +21,7 @@ export default {
   id: 'caridad', name: 'Hospital de la Santa Caridad', music: 'mendigos', room: 0.55,
   build(w) {
     const { K, P, M, U } = w, H = w.handles = { church: [], ward: [] }, deco = { collide: false }, box = (m, sx, sy, sz, x, y, z, r = 0, o) => w.box(m, [sx, sy, sz], [x, y, z], r, o);
-    w.mood('below', { fogDensity: 0.013, hemi: 0.6 }); w.surface = 'step_stone';
+    w.mood('below', { fogDensity: 0.011, hemi: 0.5, hemiSky: 0x5a4a58, hemiGround: 0x33200f, fog: 0x141428, keyI: 0.4 }); w.surface = 'step_stone';
     // A wall along x (at z = c) or along z (at x = c), from a to b, with openings [middle, width, height, sill = floor].
     const wall = (axis, c, a, b, y, h, gaps = [], { t = T, mat = 'cal', floor = 'losa', nav = true } = {}) => {
       const put = (p, q, y0, y1) => { if (q - p < 0.02 || y1 - y0 < 0.02) return; const L = q - p, m = (p + q) / 2; w.box(mat, axis === 'x' ? [L, y1 - y0, t] : [t, y1 - y0, L], axis === 'x' ? [m, (y0 + y1) / 2, c] : [c, (y0 + y1) / 2, m], 0, { nav }); };
@@ -48,13 +48,13 @@ export default {
       w.add(K.window({ w: 1.6, h: 2.5, balcony: true, reja: false, lit: true, seed: 4 }), -0.6, 37.5, -90, 5.5);
       // local frame: x along the street (towards +z), y up, z out into the street
       o.at(-0.6, 0, 6.7, -PI / 2, o => {
-        const W = 6.85, E = (y, h, k = 1) => { o.run(Y, [[W, 0], [-W, 0]].map(p => [p[0], 0]).reverse(), [[0, 0], [0.06 * k, 0.02], [0.08 * k, h * 0.3], [0.16 * k, h * 0.42], [0.18 * k, h * 0.7], [0.3 * k, h * 0.86], [0.32 * k, h], [0, h]], { y }); };
+        const W = 6.85, E = (y, h, k = 1) => { o.run(Y, [[W, 0], [-W, 0]], [[0, 0], [0.06 * k, 0.02], [0.08 * k, h * 0.3], [0.16 * k, h * 0.42], [0.18 * k, h * 0.7], [0.3 * k, h * 0.86], [0.32 * k, h], [0, h]], { y }); };
         o.box('piedra', 0, 0, 0.06, W * 2, 0.9, 0.14, 'db'); E(5.7, 0.75); E(11.3, 0.8, 1.2);
         for (const x of [-6.35, -2.95, 2.95, 6.35]) { o.box(Y, x, 0.9, 0.05, 0.62, 4.8, 0.12, 'b'); o.box(C, x, 1.0, 0.1, 0.42, 4.5, 0.06, 'b'); o.box(Y, x, 6.45, 0.05, 0.56, 4.85, 0.1, 'b'); o.box(C, x, 6.6, 0.09, 0.36, 4.5, 0.05, 'b'); }
         // the great door between its two columns
         for (const s of [-1, 1]) { o.box('marmol', s * 1.98, 0, 0.42, 0.62, 1.15, 0.62, 'd'); o.column(s * 1.98, 0.42, 1.15, 3.75, 0.2, { solid: false }); o.solid(s * 1.98, 0, 0.42, 0.7, 5, 0.7);
           // a saint in his niche
-          o.surf(C, 10, 1, (u, v) => { const a = PI * (1 - u); return [s * 4.65 + Math.cos(a) * 0.62, 1.7 + v * 2.2, 0.02 - Math.sin(a) * 0.5]; }, { su: 1.6, sv: 2.2 }).surf(Y, 10, 5, (u, v) => { const a = PI * (1 - u), b = v * PI / 2; return [s * 4.65 + Math.cos(a) * 0.62 * Math.cos(b), 3.9 + Math.sin(b) * 0.62, 0.02 - Math.sin(a) * 0.5 * Math.cos(b)]; }, { su: 1.6, sv: 1 });
+          o.surf(C, 10, 1, (u, v) => { const a = PI * (1 - u); return [s * 4.65 + Math.cos(a) * 0.62, 1.7 + v * 2.2, 0.02 - Math.sin(a) * 0.5]; }, { su: 1.6, sv: 2.2, flip: true }).surf(Y, 10, 5, (u, v) => { const a = PI * (1 - u), b = v * PI / 2; return [s * 4.65 + Math.cos(a) * 0.62 * Math.cos(b), 3.9 + Math.sin(b) * 0.62, 0.02 - Math.sin(a) * 0.5 * Math.cos(b)]; }, { su: 1.6, sv: 1, flip: true });
           for (const q of [-1, 1]) o.box(Y, s * 4.65 + q * 0.76, 1.55, 0.07, 0.2, 2.5, 0.14, 'b'); o.box(Y, s * 4.65, 1.4, 0.16, 1.9, 0.2, 0.34, 'b'); o.box(Y, s * 4.65, 4.62, 0.12, 1.9, 0.22, 0.26, 'b'); }
         o.box('marmol', 0, 4.9, 0.36, 4.9, 0.42, 0.75); o.box('marmol', 0, 5.32, 0.36, 5.2, 0.14, 0.95); for (const s of [-1, 1]) o.box(Y, s * 1.55, 0, 0.05, 0.26, 4.4, 0.12, 'b'); o.box(Y, 0, 4.4, 0.05, 3.36, 0.3, 0.12, 'b');
         // the upper body: a window with its iron balcony between Santiago and San Jorge
@@ -64,14 +64,14 @@ export default {
       // the attic: Charity between Faith and Hope, with its scrolls and its pediment
       box(C, 1, 6.2, 8.8, 0, 15.05, 6.7); o.at(-0.5, 0, 6.7, -PI / 2, o => {
         panel(o, 'caridad', 0, 12.45, 2.5, 3.9); panel(o, 'fe', -2.9, 12.5, 1.75, 3.0); panel(o, 'esperanza', 2.9, 12.5, 1.75, 3.0); for (const x of [-4.1, -1.75, 1.75, 4.1]) { o.box(Y, x, 12.1, 0.05, 0.42, 5.1, 0.12, 'b'); o.box(C, x, 12.25, 0.1, 0.26, 4.8, 0.05, 'b'); }
-        o.run(Y, [[-4.5, 0], [4.5, 0]], [[0, 0], [0.1, 0.04], [0.12, 0.3], [0.34, 0.55], [0.36, 0.7], [0, 0.7]], { y: 17.3 });
+        o.run(Y, [[4.5, 0], [-4.5, 0]], [[0, 0], [0.1, 0.04], [0.12, 0.3], [0.34, 0.55], [0.36, 0.7], [0, 0.7]], { y: 17.3 });
         for (const s of [-1, 1]) { const P2 = i => { const t = i / 16; return [s * (4.4 + 2.3 * t), 12.1 + 4.3 * (1 - t) ** 2.2, 0]; }; for (let i = 0; i < 16; i++) { const a = P2(i), b = P2(i + 1), f = [a, b, [b[0], 12.1, 0], [a[0], 12.1, 0]]; if (s > 0) f.reverse(); o.quad(C, ...f.map(p => [p[0], p[1], -0.1])); o.quad(Y, ...(s > 0 ? [a, b, b, a] : [b, a, a, b]).map((p, k) => [p[0], p[1] + 0.05, k < 2 ? 0.12 : -0.9])); o.quad(Y, ...(s > 0 ? [[a[0], a[1] - 0.16, 0.12], [b[0], b[1] - 0.16, 0.12], [b[0], b[1] + 0.05, 0.12], [a[0], a[1] + 0.05, 0.12]] : [[b[0], b[1] - 0.16, 0.12], [a[0], a[1] - 0.16, 0.12], [a[0], a[1] + 0.05, 0.12], [b[0], b[1] + 0.05, 0.12]])); }
           o.surf(Y, 26, 1, (u, v) => { const a = -PI / 2 + u * PI * 3.4, r = 0.62 * (1 - u * 0.75); return [s * (6.2 + Math.cos(a) * r), 12.75 + Math.sin(a) * r, 0.16 - v * 0.9]; }, { su: 4, sv: 0.9, flip: s > 0 }); o.lathe('azulejoB', s * 6.4, 12.1, -0.5, [[0.3, 0], [0.34, 0.12], [0.2, 0.3], [0.14, 0.9], [0.24, 1.05], [0.3, 1.3], [0.2, 1.6], [0.0, 1.95]], 12); }
         for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const q = t => { const a = t * PI / 2; return [s * 4.3 * Math.cos(a), 18.0 + 1.55 * Math.sin(a)]; }, a = q(i / 12), b = q((i + 1) / 12), A = [a, b]; if (s < 0) A.reverse(); o.quad(Y, [A[0][0], A[0][1] - 0.3, 0.3], [A[0][0], A[0][1], 0.36], [A[1][0], A[1][1], 0.36], [A[1][0], A[1][1] - 0.3, 0.3]).quad(Y, [A[0][0], A[0][1], 0.36], [A[0][0], A[0][1], -0.5], [A[1][0], A[1][1], -0.5], [A[1][0], A[1][1], 0.36]).quad(C, [A[0][0], 18, 0.05], [A[0][0], A[0][1] - 0.2, 0.05], [A[1][0], A[1][1] - 0.2, 0.05], [A[1][0], 18, 0.05]); }
         o.box('hierro', 0, 19.5, 0, 0.07, 1.7, 0.07).box('hierro', 0, 20.6, 0, 0.8, 0.07, 0.07);
       });
       // the brick front: a stone foot, string courses, the door's frame, a cornice, the attic with two pinnacles
-      o.at(-0.6, 0, 31.85, -PI / 2, o => { const L = 18.45; o.box('piedra', -4.3 - 3.2, 0, 0.05, 21.9, 0.8, 0.12, 'b').box('piedra', 13, 0, 0.05, 10.9, 0.8, 0.12, 'b'); for (const [y, k] of [[4.9, 0.6], [8.9, 1]]) o.run('almagra', [[-L, 0], [L, 0]], [[0, 0], [0.08 * k, 0.04], [0.1 * k, 0.2], [0.26 * k, 0.36], [0.28 * k, 0.5], [0, 0.5]], { y });
+      o.at(-0.6, 0, 31.85, -PI / 2, o => { const L = 18.45; o.box('piedra', -4.3 - 3.2, 0, 0.05, 21.9, 0.8, 0.12, 'b').box('piedra', 13, 0, 0.05, 10.9, 0.8, 0.12, 'b'); for (const [y, k] of [[4.9, 0.6], [8.9, 1]]) o.run('almagra', [[L, 0], [-L, 0]], [[0, 0], [0.08 * k, 0.04], [0.1 * k, 0.2], [0.26 * k, 0.36], [0.28 * k, 0.5], [0, 0.5]], { y });
         const D = 5.65; for (const s of [-1, 1]) { o.box('piedra', D + s * 1.62, 0, 0.08, 0.6, 4.1, 0.2, 'b'); o.box('almagra', D + s * 1.62, 4.1, 0.1, 0.72, 0.2, 0.26, 'b'); } o.box('piedra', D, 3.7, 0.08, 2.64, 0.4, 0.2, 'b'); o.box('almagra', D, 4.3, 0.14, 4.3, 0.24, 0.34, 'b'); });
       o.put();
       w.door('calle', K.door({ w: 2.44, h: 3.66, kind: 'studded', t: 0.9, frame: 'piedra' }), 0, 37.5, -90, { script: true });
@@ -155,7 +155,7 @@ export default {
       beams(o, X0, 14, 10.8, 30, false); beams(q, X0, 30, 10.8, 45.15, false); beams(o, 10.8, 14, X1, 16.65, true); beams(o, 10.8, 28.25, X1, 30.9, true); beams(q, 10.8, 42.5, X1, 45.15, true);
       const up = (b, axis, c, a0, a1, side) => { const t = 0.48, m = (a0 + a1) / 2, L = a1 - a0; w.box('cal', axis === 'x' ? [L, 3.9, t] : [t, 3.9, L], axis === 'x' ? [m, top + 1.95, c] : [c, top + 1.95, m], 0, { nav: false }); };
       for (const z of [16.65, 28.25, 30.9, 42.5]) up(o, 'x', z, 10.8, X1); up(o, 'z', 10.8, 16.4, 28.5); up(q, 'z', 10.8, 30.65, 42.75);
-      const bands = (b, x0, z0, x1, z1) => { const p = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; b.run('albero', p, [[0, 0], [0.05, 0.02], [0.07, 0.12], [0.16, 0.2], [0.17, 0.3], [0, 0.3]], { closed: true, y: top - 0.05 }); b.run('albero', p, [[0, 0], [0.06, 0.03], [0.08, 0.2], [0.24, 0.36], [0.26, 0.5], [0, 0.5]], { closed: true, y: 8.5 }); b.run('teja', p, [[0, 0.5], [0.55, 0.42], [0.55, 0.5], [0, 0.72]], { closed: true, y: 8.5 }); };
+      const bands = (b, x0, z0, x1, z1) => { const p = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]; b.run('albero', p, [[0, 0], [0.05, 0.02], [0.07, 0.12], [0.16, 0.2], [0.17, 0.3], [0, 0.3]], { closed: true, y: top - 0.05 }); b.run('albero', p, [[0, 0], [0.06, 0.03], [0.08, 0.2], [0.24, 0.36], [0.26, 0.5], [0, 0.5]], { closed: true, y: 8.5 }); b.run('teja', p, [[0, 0.5], [0.55, 0.42], [0.55, 0.5], [0, 0.72]], { closed: true, y: 8.5 }); };
       bands(o, 11.04, 16.89, 22.4, 28.01); bands(q, 11.04, 31.14, 22.4, 42.26);
       // the brown balconies upstairs, one over each arch
       const win = (x, z, r, s) => w.add(K.window({ w: 1.25, h: 2.3, balcony: true, reja: false, shutters: false, lit: s % 3 === 0, seed: s, pots: s % 4 === 1 }), x, z, r, 5.85); let s = 1;
@@ -163,7 +163,7 @@ export default {
       // the blind wall of the ward: tall barred windows, and the blue tile pictures brought from an older house
       for (const [z, n] of [[19.0, 'jose'], [22.45, 'moises'], [25.9, 'jonas'], [33.3, 'abraham'], [36.7, 'sanson'], [40.1, 'david']]) o.at(22.4, 0, z, -PI / 2, o => panel(o, n, 0, 1.15, 2.1, 2.9)); for (const z of [20.72, 24.18, 35, 38.4]) w.add(K.window({ w: 0.95, h: 2.4, lit: true, shutters: false, seed: z, pots: false }), 22.4, z, -90, 1.5);
       fountain(o, 16.6, 22.45, 'fe'); fountain(q, 16.6, 36.7, 'caridad'); o.put(); q.put();
-      w.water(15.2, 21.05, 18, 23.85, 0.62); w.water(15.2, 35.3, 18, 38.1, 0.62);
+      
       // the zaguán, from the street door to the first gallery
       w.ground('losa', 0.6, 34.4, X0, 40.6, 0); wall('x', 34.1, 0, X0 - 0.6, 0, 5.4, []); wall('x', 40.9, 0, X0 - 0.6, 0, 5.4, []); w.box('maderaClara', [7, 0.2, 6.8], [3.6, 5.0, 37.5], 0, { nav: false }); const z = new Obra(w, 3.6, 37.5); for (let i = 0; i < 11; i++) z.box('madera', 0.75 + i * 0.63, 4.68, 37.5, 0.15, 0.22, 6.2, 'u'); for (const e of [34.4, 40.6]) z.box('azulejoA', 3.75, 0, e + (e < 37 ? 0.02 : -0.02), 6.3, 1.45, 0.04, 'db').box('albero', 3.75, 1.45, e + (e < 37 ? 0.03 : -0.03), 6.3, 0.1, 0.06); z.put();
       const hang = (x, z, y, k = 0.8, r = 8) => { const g = P.farol({ kind: 'hanging' }); g.userData.lights = []; w.add(g, x, z, 0, y); return candle(H.ward, x, y - 0.75, z, { intensity: k, range: r }); };
@@ -172,7 +172,7 @@ export default {
       const we = new Obra(w, 9.2, 25); we.lathe('ladrillo', 9.05, 0, 24.6, [[0.62, 0], [0.62, 0.12], [0.62, 0.12], [0.55, 0.14], [0.55, 0.78], [0.55, 0.78], [0.64, 0.8], [0.64, 0.92], [0.64, 0.92], [0.42, 0.92], [0.42, 0.92], [0.42, 0.1]], 20).lathe('negro', 9.05, 0.3, 24.6, [[0.42, 0], [0, 0.01]], 16).solid(9.05, 0, 24.6, 1.2, 0.92, 1.2); we.tube('hierro', [[8.55, 0.9, 24.6], [8.55, 2.0, 24.6], [9.05, 2.35, 24.6], [9.55, 2.0, 24.6], [9.55, 0.9, 24.6]], 0.022).lathe('hierro', 9.05, 2.12, 24.6, [[0.1, 0], [0.1, 0.06], [0, 0.06]], 10); we.put(); w.sign('Calle del Ataúd', 7.53, 2.55, 24.6, 90, { w: 0.8, h: 0.34 });
       for (const [x, z, k] of [[11.6, 17.5, 1], [21.6, 17.5, 2], [11.6, 27.3, 3], [21.6, 31.8, 4], [11.6, 31.8, 5], [21.6, 41.6, 6], [11.6, 41.6, 7], [8.0, 32.5, 8], [8.0, 18.2, 9]]) w.add(P.maceta({ kind: 'floor', seed: k }), x, z, k * 40);
     }
-    function fountain(o, x, z, who) { const oct = r => Array.from({ length: 8 }, (_, i) => { const a = -(i + 0.5) / 8 * 2 * PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }); o.run('piedra', oct(1.55), [[0.18, 0], [0.18, 0.14], [0.02, 0.2], [-0.02, 0.5], [0.12, 0.62], [0.14, 0.76], [-0.16, 0.76], [-0.16, 0.1]], { closed: true }); o.solid(x, 0, z, 2.9, 0.75, 2.9); o.lathe('piedra', x, 0, z, [[0.5, 0], [0.5, 0.3], [0.34, 0.42], [0.3, 0.95], [0.46, 1.1], [0.5, 1.2], [0.5, 1.2], [0, 1.2]], 8); H['pie_' + who] = [x, 1.2, z]; o.solid(x, 0, z, 0.9, 2.6, 0.9); }
+    function fountain(o, x, z, who) { const oct = r => Array.from({ length: 8 }, (_, i) => { const a = -(i + 0.5) / 8 * 2 * PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }); o.run('piedra', oct(1.55), [[0.18, 0], [0.18, 0.14], [0.02, 0.2], [-0.02, 0.5], [0.12, 0.62], [0.14, 0.76], [-0.16, 0.76], [-0.16, 0.1]], { closed: true }); o.lathe(POND, x, 0.6, z, [[1.42, 0], [0, 0.001]], 8, { a0: PI / 8, a1: 2 * PI + PI / 8 }); o.solid(x, 0, z, 2.9, 0.75, 2.9); o.lathe('piedra', x, 0, z, [[0.5, 0], [0.5, 0.3], [0.34, 0.42], [0.3, 0.95], [0.46, 1.1], [0.5, 1.2], [0.5, 1.2], [0, 1.2]], 8); H['pie_' + who] = [x, 1.2, z]; o.solid(x, 0, z, 0.9, 2.6, 0.9); }
 
     // ================================================================ the ward: twelve beds and a pot of soup
     function ward() {
@@ -230,7 +230,7 @@ export default {
       roofs(0.6, 0.6, 37.9, 13.2, 13.4); roofs(7, 13.6, 10.8, 45.7, 9.1); roofs(10.8, 13.6, 22.6, 16.6, 9.1); roofs(10.8, 28.3, 22.6, 30.9, 9.1); roofs(10.8, 42.5, 22.6, 45.7, 9.1); roofs(0.6, 13.4, 7, 50.3, 9.4); roofs(22.4, 19.4, 60.6, 32, 9.4); w.box('cal', [0.6, 3, 12.6], [22.7, 8, 25.7], 0, { nav: false }); w.box('cal', [38, 3, 0.6], [41.6, 8, 31.7], 0, { nav: false });
       o.lathe('ladrillo', 26.2, 13.5, CZ, [[5.2, 0], [5.2, 2.2], [5.4, 2.3], [5.4, 2.5]], 8).lathe('azulejoB', 26.2, 16, CZ, [[5.2, 0], [4.9, 1.4], [4.1, 2.7], [2.7, 3.8], [1.1, 4.4], [0.9, 4.4]], 24).lathe('cal', 26.2, 20.3, CZ, [[0.9, 0], [0.9, 1.7], [1.1, 1.8], [0.7, 2.4], [0, 3.1]], 8);
       const X = 34, Z = -0.6; o.box('ladrillo', X, 13, 2.2, 3.4, 8, 3.4, 'd').box('albero', X, 20.6, 2.2, 3.8, 0.4, 3.8); for (const s of [-1, 1]) for (const [dx, dz, sx, sz] of [[0, 1.72, 1.2, 0.06], [1.72, 0, 0.06, 1.2]]) o.box('negro', X + s * dx, 17.2, 2.2 + s * dz, sx, 2.4, sz); o.box('azulejoA', X, 21, 2.2, 2.6, 1.4, 2.6).lathe('azulejoB', X, 22.4, 2.2, [[1.7, 0], [1.3, 1.2], [0.5, 2.6], [0.12, 3.4], [0.2, 3.6], [0, 3.9]], 8); o.put();
-      vault(w, -24, -22, 82, 68, { y: 30, grates: 0, walls: false, seed: 11 }); for (const [x, z] of [[14.2, 19.4], [18.4, 39.4], [60.8, 11.6]]) w.shaft([x, 24, z]);
+      vault(w, -24, -22, 82, 68, { y: 30, grates: 0, walls: false, seed: 11 });
     }
 
     function points() {
@@ -240,4 +240,4 @@ export default {
     function things() {}
   },
 };
-const A0 = 1.2, B0 = 12.6;
+const A0 = 1.2, B0 = 12.6, POND = new THREE.MeshStandardMaterial({ name: 'estanque', color: 0x0c2230, roughness: 0.06, metalness: 0.1 });
