@@ -13,7 +13,9 @@ def sujeta(G, M, S, X, C):
 
 def drapea(C, G, prev, h=6.5, anda=False, mira=1):
     et = G.meta.get('etapas') or [dict(h=.022), dict(h=.011), dict(h=h / 1000)]; x = None; t0 = time.time(); fino = G.meta.get('fino', {})
-    capas = [(C.X, C.F, .0015)] + [(p['X'], p['T'], G.meta.get('sobre', .0025)) for p in prev]
+    quita = G.meta.get('quita')   # limbs this garment must not catch on
+    def deja(X, T): return T if not quita else T[C.pesos(X[T].mean(1))[0][:, [i for i, n in enumerate(C.nombres) if any(q in n for q in quita)]].sum(1) < .5]
+    capas = [(C.X, deja(C.X, C.F), .0015)] + [(p['X'], deja(p['X'], p['T']), G.meta.get('sobre', .0025), .025) for p in prev]
     for k, e in enumerate(et):
         M = G.malla(e['h']); X = M['X'] if x is None else pasa(M0, x, M); M['X'] = X; tela = [p.tela for p in G.p.values()]
         S = Cose(M, tela, capas, goma=G.meta['goma'](G, M) if 'goma' in G.meta else None, pliegue=G.meta.get('pliegue'), muelles=G.meta['muelles'](G, M, X) if 'muelles' in G.meta else None, comp=G.meta.get('comp', .35)); sujeta(G, M, S, X, C); print(f"{G.n}  h {e['h'] * 1000:.1f} mm  {len(X)} points {len(M['T'])} triangles", flush=True); kf = G.meta.get('kf', 30.)

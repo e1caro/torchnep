@@ -100,14 +100,16 @@ def k_inercia(x: wp.array(dtype=V3), y: wp.array(dtype=V3), m: wp.array(dtype=F)
 
 
 @wp.kernel
-def k_cuerpo(mesh: wp.uint64, x: wp.array(dtype=V3), x0: wp.array(dtype=V3), mv: wp.array(dtype=V3), ar: wp.array(dtype=F), g: wp.array(dtype=F), extra: F, k: F, mu: wp.array(dtype=F), alc: F, f: wp.array(dtype=V3), P: wp.array(dtype=M3), C: wp.array(dtype=M3)):
+def k_cuerpo(mesh: wp.uint64, x: wp.array(dtype=V3), x0: wp.array(dtype=V3), mv: wp.array(dtype=V3), bo: wp.array(dtype=F), ar: wp.array(dtype=F), g: wp.array(dtype=F), extra: F, k: F, mu: wp.array(dtype=F), alc: F, f: wp.array(dtype=V3), P: wp.array(dtype=M3), C: wp.array(dtype=M3)):
     i = wp.tid(); q = wp.mesh_query_point_sign_normal(mesh, x[i], alc)
     if not q.result: return
     p = wp.mesh_eval_position(mesh, q.face, q.u, q.v); d = x[i] - p; l = wp.length(d)
     if l < 1e-7: return
     n = d / l * q.sign; s = l * q.sign; h = g[i] + extra
     if s >= h: return
-    kk = k * ar[i]; fn = kk * (h - s); nn = wp.outer(n, n); me = wp.mesh_get(mesh); w = V3(q.u, q.v, 1. - q.u - q.v); vb = mv[me.indices[q.face * 3]] * w[0] + mv[me.indices[q.face * 3 + 1]] * w[1] + mv[me.indices[q.face * 3 + 2]] * w[2]
+    me = wp.mesh_get(mesh); w = V3(q.u, q.v, 1. - q.u - q.v)
+    if bo[me.indices[q.face * 3]] * w[0] + bo[me.indices[q.face * 3 + 1]] * w[1] + bo[me.indices[q.face * 3 + 2]] * w[2] > .98: return   # past an open edge (hem, cuff) there is no inside: without this the edge sucks the cloth in
+    kk = k * ar[i]; fn = kk * (h - s); nn = wp.outer(n, n); vb = mv[me.indices[q.face * 3]] * w[0] + mv[me.indices[q.face * 3 + 1]] * w[1] + mv[me.indices[q.face * 3 + 2]] * w[2]
     ut = (x[i] - x0[i]) - vb; ut = ut - n * wp.dot(n, ut); c = mu[i] * wp.min(fn, kk * h) / wp.max(wp.length(ut), 2e-4); T = (wp.identity(n=3, dtype=F) - nn) * c
     f[i] += n * fn - ut * c; M = nn * kk + T; P[i] += M; C[i] += M
 
@@ -200,7 +202,7 @@ class Cose:
         vi, vj = anillos(T, n); s.vi, s.vj = ar(vi, I), ar(vj, I); z3 = lambda: wp.zeros(n, dtype=V3, device=dev); zm = lambda: wp.zeros(n, dtype=M3, device=dev)
         s._x = ar(X, V3); s.v, s.y, s.x0, s.f, s.r, s.z, s.p, s.q, s.dx = [z3() for _ in range(9)]; s.P, s.C, s.R = zm(), zm(), zm(); t3 = lambda: wp.zeros(len(T), dtype=V3, device=dev); s.nu, s.nv, s.gu, s.gv = t3(), t3(), t3(), t3(); s.H = wp.zeros(len(T), dtype=wp.vec4, device=dev); s.a, s.b = [wp.zeros(1, dtype=wp.float64, device=dev) for _ in range(2)]
         s.fijo = wp.zeros(n, dtype=wp.vec4, device=dev); s.kf = 0.; s.propia = wp.Mesh(points=ar(X, V3), indices=ar(T.ravel(), I)); s.capas = []
-        for q in capas: XX, TT, h = q[:3]; s.capas.append(dict(m=wp.Mesh(points=ar(XX, V3), indices=ar(TT.ravel(), I)), mv=wp.zeros(len(XX), dtype=V3, device=dev), h=h, a=None, alc=q[3] if len(q) > 3 else .06))
+        for q in capas: XX, TT, h = q[:3]; s.capas.append(dict(m=wp.Mesh(points=ar(XX, V3), indices=ar(TT.ravel(), I)), mv=wp.zeros(len(XX), dtype=V3, device=dev), bo=ar(orilla(TT, len(XX)), F), h=h, a=None, alc=q[3] if len(q) > 3 else .06))
         s.nm = 0
         if muelles is not None and len(muelles[0]): s.nm = len(muelles[0]); s.ms, s.ml = ar(muelles[0], wp.vec2i), ar(np.c_[muelles[1], muelles[2]], wp.vec2); s.mH = wp.zeros(s.nm, dtype=M3, device=dev)
         s.G = {}
@@ -214,7 +216,7 @@ class Cose:
         L = lambda k, n, *a: wp.launch(k, dim=n, inputs=list(a), device=s.d); n = s.n; L(k_pred, n, s._x, s.v, dt, g, s.y, s.x0)
         for it in range(nw):
             L(k_inercia, n, s._x, s.y, s.m, dt, s.f, s.P, s.C, s.fijo, s.kf); L(k_estira, len(s.T), s._x, s.T, s.D, s.A, s.K, s.S, s.cf, s.f, s.nu, s.nv, s.gu, s.gv, s.H, s.P); L(k_dobla, s.nE, s._x, s.Ew, s.Q, s.kb, s.rc, s.f, s.P)
-            for c in s.capas: L(k_cuerpo, n, c['m'].id, s._x, s.x0, c['mv'], s.ar, s.g, c['h'] + extra, kc, s.mu, c['alc'], s.f, s.P, s.C)
+            for c in s.capas: L(k_cuerpo, n, c['m'].id, s._x, s.x0, c['mv'], c['bo'], s.ar, s.g, c['h'] + extra, kc, s.mu, c['alc'], s.f, s.P, s.C)
             if s.nm: L(k_muelle, s.nm, s._x, s.ms, s.ml, s.f, s.P, s.mH, zm)
             if propio: L(k_copia3, n, s._x, s.propia.points); s.propia.refit(); L(k_roce, n, s.propia.id, s._x, s.g, s.ar, kc * .5, s.vi, s.vj, s.f, s.P, s.C, s.x0, .3)
             L(k_inv, n, s.P, s.R); L(k_ini, n, s.f, s.r, s.dx); L(k_mul, n, s.R, s.r, s.z); wp.copy(s.p, s.z); s.a.zero_(); L(k_dot, n, s.r, s.z, s.a)
@@ -243,6 +245,11 @@ class Cose:
     def tension(s):
         """stretch along weft and thread of each triangle"""
         x = s.x(); D = s.D.numpy(); a, b = x[s.T0[:, 1]] - x[s.T0[:, 0]], x[s.T0[:, 2]] - x[s.T0[:, 0]]; return np.linalg.norm(a * D[:, :1] + b * D[:, 2:3], axis=1), np.linalg.norm(a * D[:, 1:2] + b * D[:, 3:4], axis=1)
+
+
+def orilla(T, n):
+    """1 at the points on an open edge"""
+    E = np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); u, c = np.unique(E, axis=0, return_counts=True); o = np.zeros(n, np.float32); o[u[c == 1]] = 1; return o
 
 
 def bisagras(T, U, pz, P, A):

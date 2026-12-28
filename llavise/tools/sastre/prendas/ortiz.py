@@ -42,13 +42,12 @@ def muceta(C):
 
 
 def manteo(C):
-    """the long cape: less than half a circle of heavy cloth, held at the neck, open in front, falling behind the arms"""
-    G = Prenda('ortiz_manteo'); r0, L, T = .15, 1.36, 2.75; t = T / 2; nk = C.J['Neck']; c = np.array([nk[0] - .004, 1.53, nk[2] - .004]); arc = lambda r, a, b, n=9: [(r * np.sin(x), -r * np.cos(x)) for x in np.linspace(a, b, n)]; ab = 1.42  # half of the angle it covers round the neck, from behind
-    H = [C.anillo(y, True, .05) for y in (1.0, 1.1, 1.2, 1.3, 1.4)]; an = np.linspace(0, 2 * np.pi, 181); far = lambda q, g: np.interp(an, g, np.hypot(q[:, 0] - c[0], q[:, 1] - c[2])); rr = np.max([far(q, np.maximum.accumulate(np.unwrap(np.arctan2(q[:, 0] - c[0], q[:, 1] - c[2])))) for q, l, g in H], 0)
-    def pon(P): # from the neck out over the shoulders, then straight down behind the arms
-        r = np.hypot(P[:, 0], P[:, 1]) - r0; a = np.arctan2(P[:, 0], -P[:, 1]) / t; th = np.pi + a * ab; R = np.interp(th % (2 * np.pi), an, rr); out = np.clip(r / (R - .09), 0, 1); q = .09 + (R - .09) * out + np.maximum(r - (R - .09), 0) * .10; return np.c_[c[0] + np.sin(th) * q, c[1] - .03 * np.abs(a) - .05 * out - np.maximum(r - (R - .09), 0) * .985, c[2] + np.cos(th) * q]
+    """the long cape: less than half a circle of heavy cloth, held at the neck, open in front, falling behind the arms. It starts spread out flat (its true lengths, nothing squeezed) and falls"""
+    G = Prenda('ortiz_manteo'); r0, L, T = .135, 1.34, 2.55; t = T / 2; nk = C.J['Neck']; c = np.array([nk[0] - .004, 1.538, nk[2] - .006]); arc = lambda r, a, b, n=9: [(r * np.sin(x), -r * np.cos(x)) for x in np.linspace(a, b, n)]; pend = .30  # slope of the cone it starts as
+    def pon(P):
+        r = np.hypot(P[:, 0], P[:, 1]); a = np.arctan2(P[:, 0], -P[:, 1]); th = np.pi + a / np.cos(pend); q = r * np.cos(pend); return np.c_[c[0] + np.sin(th) * q, c[1] - (r - r0) * np.sin(pend) - .02 * (np.abs(a) / t) ** 2, c[2] + np.cos(th) * q]
     for s, m in (('d', 1), ('i', -1)):
         b = [('centro', [(0, -r0), (0, -r0 - L)]), ('bajo', arc(r0 + L, 0, t)), ('frente', [((r0 + L) * np.sin(t), -(r0 + L) * np.cos(t)), (r0 * np.sin(t), -r0 * np.cos(t))]), ('cuello', arc(r0, t, 0))]; G.pieza(f'media_{s}', b if m > 0 else espejo(b), pon, 'pano')
     G.cose('media_d.centro', 'media_i.centro')
     def cuello(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'media_{s}', 'cuello']] for s in 'id'])); return i, X[i], 1.
-    G.meta = dict(capas=['ortiz_sotana'], color=(.30, .012, .02), dobladillo=['bajo', 'frente'], sobre=.003, sujeto=[cuello], cae=170); return G
+    G.meta = dict(capas=['ortiz_sotana'], color=(.30, .012, .02), dobladillo=['bajo', 'frente'], sobre=.003, sujeto=[cuello], cae=260, quita=('Forearm', 'Hand', 'Finger')); return G
