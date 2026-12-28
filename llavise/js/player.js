@@ -93,7 +93,8 @@ export class Player {
     const accel = this.grounded ? (tgt.lengthSq() > 0.01 ? 14 : 18) : 3.5;
     this.wish.x = damp(this.wish.x, tgt.x, accel, dt); this.wish.z = damp(this.wish.z, tgt.z, accel, dt);
     // soft push away from people, so the player cannot walk through them
-    for (const a of eng.actors?.list ?? []) { if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz), r = (a.radius ?? 0.35) + 0.33; if (d < r && d > 0.001 && Math.abs(this.pos.y - a.pos.y) < 1.6) { const k = (r - d) / r * 5; this.wish.x += dx / d * k; this.wish.z += dz / d * k; } }
+    for (const a of eng.actors?.list ?? []) { if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz), r = (a.radius ?? 0.35) + 0.33; if (a.mode === 'follow' && a.target === this) { if (d < r + 0.12 && Math.abs(this.pos.y - a.pos.y) < 1.6) this.makeWay(a, dx, dz, tgt, dt); }   // a companion never bars a doorway: she steps aside, and leans on nobody
+      else if (d < r && d > 0.001 && Math.abs(this.pos.y - a.pos.y) < 1.6) { const k = (r - d) / r * 5; this.wish.x += dx / d * k; this.wish.z += dz / d * k; } }
     this.coyote = this.grounded ? 0.12 : Math.max(0, this.coyote - dt);
     if (can && input.take('jump')) this.jumpBuf = 0.14; else this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (this.auto?.jump) { this.jumpBuf = 0.14; this.auto.jump = false; }
@@ -115,6 +116,15 @@ export class Player {
       if (this.safe && this.safeIn === eng.world && !(this.rescued > 0)) { this.rescued = 1; console.warn('fell out of the world at', this.pos.x.toFixed(1), this.pos.z.toFixed(1), 'put back at', this.safe.x.toFixed(1), this.safe.y.toFixed(1), this.safe.z.toFixed(1)); this.teleport(this.safe); this.vel.set(0, 0, 0); }
       else ev.emit('fell');
     }
+  }
+
+  /** Walking into a companion: she slips past to the side she is nearer to, and behind the player if there is no room beside. */
+  makeWay(a, dx, dz, tgt, dt) {
+    const sp = Math.hypot(tgt.x, tgt.z); a.wayT = (a.wayT ?? 0) - dt; if (sp < 0.3 || a.wayT > 0 || !a.agent || (dx * tgt.x + dz * tgt.z) > 0) return;   // only when heading at her
+    const ux = tgt.x / sp, uz = tgt.z / sp, s = -dx * uz + dz * ux > 0 ? 1 : -1, nav = this.eng.nav;
+    for (const [f, k] of [[0.5, s * 1.0], [0.5, -s * 1.0], [-1.1, s * 0.5], [-1.1, -s * 0.5], [-1.4, 0]]) {
+      const x = this.pos.x + ux * f + uz * k, z = this.pos.z + uz * f - ux * k, c = nav.closest(V(x, this.pos.y, z), { x: 0.35, y: 1, z: 0.35 });
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.3) { a.setSpeed(3.2); a.agent.requestMoveTarget(c); a.think = 0.7; a.wayT = 0.35; return; } }
   }
 
   // every rendered frame
