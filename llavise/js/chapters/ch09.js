@@ -212,7 +212,7 @@ export default {
         g.objective('Entra en el campanario', 'frente'); await g.reach('pie', { r: 1.6, marker: false });
         await g.cine(async () => { g.shot([9, -20.5, 11], [0, -20.6, 25], { fov: 58, move: [-0.16, 0.03, 0] }); await g.wait(3.4); });
         await g.reach('frente', { r: 1.5 }); m.stop(); m.walkTo(g.pt('frenteM'), { speed: 2.4, wait: false });
-        await g.cine(async () => { g.player.faceTo = 0; g.shot([2.7, -23.2, 20.6], '@giganta', { fov: 44, move: [-0.03, 0, 0] }); g.sfx('gate_creak', 'pivot'); await g.wait(1.6); g.release(); m.face(B.pos); await g.say('giganta'); g.codex('giraldillo'); });
+        await g.cine(async () => { g.player.faceTo = 0; g.shot([0.2, -23.9, 20.2], '@giganta', { fov: 46, move: [-0.03, 0, 0] }); g.sfx('gate_creak', 'pivot'); await g.wait(1.6); g.release(); m.face(B.pos); await g.say('giganta'); g.codex('giraldillo'); });
       } },
 
     // 10. Two bells: one to cut, one to wind free

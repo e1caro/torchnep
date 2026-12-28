@@ -210,6 +210,7 @@ export default {
         let shut = false; const after = tick(g, () => { b.killR = shut ? 0 : 1.8; const gap = b.pos.z - p.z; b.mood = 'charge'; b.path = null; b.rt = 1e9; b.target = V(57, Y, shut || p.z < -2.4 ? Math.max(2.2, p.z) : p.z - 1); b.max = shut && b.pos.z < 4 ? 0 : clamp(4.8 + gap * 0.17, 5, 9); }, 'last run');
         g.objective('¡Pasa y baja la segunda!', at(wD));
         await g.use('volanteD', { at: at(wD), label: '¡Bajar la compuerta!', r: 2.6, icon: 'gear', from: stand('gateD'), when: () => p.z < -2.55 });   // only once she is through shut = true; life();
+        const md = g.actor('madeja'); if (md && md.pos.z > -3) md.teleport(V(55.4, Y, -4.6), Math.PI);   // she comes through with her, however far behind she was
         g.door('gateD').close(); g.sfx('gate_slam', wD); g.shake(0.6); g.music('bed');
         await g.until(() => b.pos.z < 6, { timeout: 8, bot: () => {}, label: 'nose' }).catch(e => { if (!/TIMEOUT/i.test(String(e?.message ?? e))) throw e; });
         await g.cine(() => g.say('cierra2')); after(); b.hide(true); b.target = null;

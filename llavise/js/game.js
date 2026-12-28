@@ -222,7 +222,7 @@ export class Game {
       case 'pose': return void who(a)?.setPose(b || null);
       case 'face': return void who(a)?.face?.(b ? this.pt(b[0] === '@' || eng.world.points[b] ? b : '@' + b) : null);
       case 'look': { const t = who(a); if (t) t.look = b ? this.pt(b[0] === '@' ? b : '@' + b, true) : null; return; }
-      case 'shot': return void g.shot(a, b, c ? { fov: +c } : {});
+      case 'shot': return void g.shot(eng.world.points[a + 'Cam'] ? a + 'Cam' : a, b, c ? { fov: +c } : {});
       case 'wait': return g.wait(+a || 1);
       case 'shake': return void g.shake(+a || 0.3);
       case 'fx': return void g.fx(a, b ?? '@player');
