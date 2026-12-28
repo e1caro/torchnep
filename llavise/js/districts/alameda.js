@@ -272,7 +272,7 @@ export default {
     // ---------- the statues, and light on them ----------
     for (const [k, file, x, yaw] of [['hercules', 'hercules', 1, 172], ['cesar', 'cesar', 1, 188], ['leon1', 'leon', 1, 0], ['leon2', 'leon', -1, 0]]) { const s = await loadStatue(file), p = H.points[k]; if (!s) continue; s.group.position.copy(p); s.group.rotation.y = yaw * RAD; s.group.scale.setScalar(file === 'leon' ? 1.15 : 1.22); if (x < 0) s.group.scale.x *= -1; s.light(0.5); w.root.add(s.group); H.statues[k] = s; }
     // the light of Above falls on the two on their columns, thin threads of it on the water
-    for (const k of ['hercules', 'cesar']) { const p = H.points[k]; w.shaft([p.x, 25.5, p.z], { r: 2.6, h: 25.2, color: 0x33436c }); } for (const [x, z] of [[-19, -68], [11, -124], [-15, -190], [6, -250]]) w.shaft([x, 25, z], { r: 1.1 });
+    for (const k of ['hercules', 'cesar']) { const p = H.points[k]; w.shaft([p.x, 25.5, p.z], { r: 2.6, h: 25.2, color: 0x212d4c }); } for (const [x, z] of [[-19, -68], [11, -124], [-15, -190], [6, -250]]) w.shaft([x, 25, z], { r: 1.1 });
 
     // ---------- names on the corners ----------
     const sign = (t, x, z, r, y = 3) => w.sign(t, x, y, z, r, { w: 1.25, h: 0.44, style: 'azulejo' });

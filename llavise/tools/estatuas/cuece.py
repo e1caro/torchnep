@@ -5,6 +5,7 @@
 # below and in front, cold from above and behind, so that a statue reads from across the water however few lamps the game can light.
 import bpy, sys, os, math, json, time
 import numpy as np
+import openvdb as vdb
 
 A = sys.argv[sys.argv.index('--') + 1:]
 SRC, NAME, OUT = A[:3]
@@ -117,19 +118,61 @@ def stone(light):
     return m
 
 
+# ---------------------------------------------------------------- the body under the light model
+CLOSE = dict(cuerpo=.007, cabeza=.004, brazo=.003)        # metres: folds and gaps narrower than twice this are closed; the bake paints them back
+VOX = dict(cuerpo=.003, cabeza=.002, brazo=.002)
+
+
+def islands(f, n):
+    """For each point, the lowest number of a point joined to it."""
+    r = np.arange(n)
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]]])
+    while True:
+        a, b = r[e[:, 0]], r[e[:, 1]]
+        m = a != b
+        if not m.any():
+            return r
+        lo, hi = np.minimum(a[m], b[m]), np.maximum(a[m], b[m])
+        np.minimum.at(r, hi, lo)
+        while True:
+            q = r[r]
+            if (q == r).all():
+                break
+            r = q
+
+
+def body(p, f, r, h):
+    """The sculpture swollen by r and shrunk by r again: no folds, nothing inside. Cutting the sculpture itself leaves broken facets in every fold."""
+    X = vdb.createLinearTransform(voxelSize=h)
+    for iso in (r, -r):
+        G = vdb.FloatGrid.createLevelSetFromPolygons(p.astype(np.float32), triangles=f.astype(np.uint32), transform=X, halfWidth=r / h + 3)
+        p, t, q = G.convertToPolygons(iso, 0.)
+        f = np.concatenate([t.reshape(-1, 3), q[:, [0, 1, 2]], q[:, [0, 2, 3]]]).astype(np.int64)
+        vol = np.einsum('ij,ij->i', p[f[:, 0]], np.cross(p[f[:, 1]], p[f[:, 2]]))
+        if vol.sum() < 0:
+            f = f[:, ::-1].copy(); vol = -vol
+        k = islands(f, len(p))[f[:, 0]]                                                   # walls of closed hollows face inwards: out with them, and with crumbs
+        v = np.bincount(k, vol, len(p))
+        f = f[v[k] > v.max() * 1e-3]
+        u, j = np.unique(f, return_inverse=True)
+        p, f = p[u], j.reshape(-1, 3)
+    return p.astype(np.float64), f
+
+
 # ---------------------------------------------------------------- load, cut down, unwrap
 high, low = {}, {}
 for k in PARTS:
     z = np.load(f'{SRC}/{NAME}_{k}.npz')
     high[k] = mesh('hi_' + k, z['p'], z['f'])
-    o = mesh('lo_' + k, z['p'], z['f'])
+    bp, bf = body(z['p'], z['f'], CLOSE[k], VOX[k])
+    o = mesh('lo_' + k, bp, bf)
     only(o)
-    if len(z['f']) > 500000:                                                              # in two goes: the first one evens the grid of the sculpture
-        m = o.modifiers.new('d', 'DECIMATE'); m.ratio = 240000 / len(z['f']); bpy.ops.object.modifier_apply(modifier='d')
+    if len(bf) > 500000:                                                                  # in two goes: the first one evens the grid
+        m = o.modifiers.new('d', 'DECIMATE'); m.ratio = 240000 / len(bf); bpy.ops.object.modifier_apply(modifier='d')
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio, m.use_collapse_triangulate = TRIS[k] / len(o.data.polygons), True
     bpy.ops.object.modifier_apply(modifier='d')
     low[k] = o
-    say(k, len(z['f']), '->', len(o.data.polygons))
+    say(k, len(z['f']), '->', len(bf), '->', len(o.data.polygons))
     import bmesh
     b = bmesh.new(); b.from_mesh(o.data)                                                  # nobody sees the bottom of the plinth
     bmesh.ops.delete(b, geom=[t for t in b.faces if t.normal.z < -.9 and max(v.co.z for v in t.verts) < -.060], context='FACES')
@@ -158,9 +201,9 @@ bpy.ops.object.mode_set(mode='OBJECT')
 say('unwrapped')
 
 # ---------------------------------------------------------------- bake
-S.render.bake.use_selected_to_active, S.render.bake.cage_extrusion, S.render.bake.max_ray_distance = True, .012, .035
-S.render.bake.margin, S.render.bake.margin_type, S.render.bake.use_clear = 10, 'EXTEND', False
-IM = {k: bpy.data.images.new(k, SIZE, SIZE, alpha=False, float_buffer=k == 'luz') for k in ('normal', 'color', 'luz')}
+S.render.bake.use_selected_to_active, S.render.bake.cage_extrusion, S.render.bake.max_ray_distance = True, .014, .045
+S.render.bake.margin, S.render.bake.margin_type, S.render.bake.use_clear = 0, 'EXTEND', False
+IM = {k: bpy.data.images.new(k, SIZE, SIZE, alpha=False, float_buffer=k != 'normal') for k in ('normal', 'hit', 'color', 'luz')}
 IM['normal'].colorspace_settings.name = 'Non-Color'
 IM['normal'].generated_color = (.5, .5, 1, 1)
 stoneC, stoneL = stone(False), stone(True)
@@ -181,14 +224,40 @@ def lights():
         o.rotation_euler = Vector((-d[0], d[1], d[2])).to_track_quat('Z', 'Y').to_euler() if False else Vector((d[0], -d[1], d[2])).to_track_quat('Z', 'Y').to_euler()
 
 
-for pas in ('normal', 'color', 'luz'):
+def pixels(im):
+    x = np.empty(SIZE * SIZE * 4, np.float32); im.pixels.foreach_get(x)
+    return x.reshape(SIZE, SIZE, 4)
+
+
+def heal(x, ok, n=48):
+    """Paints the pixels that the bake missed, and the empty ones between the pieces, from their neighbours."""
+    x = np.where(ok[..., None], x, 0.)
+    w = ok.astype(np.float32)
+    for _ in range(n):
+        a, b = np.zeros_like(x), np.zeros_like(w)
+        for ax in (0, 1):
+            for d in (1, -1):
+                a += np.roll(x, d, ax); b += np.roll(w, d, ax)
+        new = (w == 0) & (b > 0)
+        if not new.any():
+            break
+        x[new] = a[new] / b[new][:, None]; w[new] = 1
+    x[w == 0] = x[ok].mean(0)
+    return x
+
+
+white = bpy.data.materials.new('white'); white.use_nodes = True
+_n = white.node_tree.nodes; _e = _n.new('ShaderNodeEmission'); _e.inputs[0].default_value = (1, 1, 1, 1)
+white.node_tree.links.new(_e.outputs[0], next(n for n in _n if n.type == 'OUTPUT_MATERIAL').inputs[0])
+ok = None
+for pas in ('normal', 'hit', 'color', 'luz'):
     tex.image = IM[pas]
-    S.cycles.samples = {'normal': 8, 'color': 48, 'luz': 128}[pas]
+    S.cycles.samples = {'normal': 8, 'hit': 1, 'color': 48, 'luz': 128}[pas]
     if pas == 'luz':
         lights()
         bg.inputs[0].default_value, bg.inputs[1].default_value = (.10, .14, .30, 1), .55
     for k in PARTS:
-        high[k].data.materials.clear(); high[k].data.materials.append(stoneL if pas == 'luz' else stoneC)
+        high[k].data.materials.clear(); high[k].data.materials.append(stoneL if pas == 'luz' else white if pas == 'hit' else stoneC)
     for o in low.values():
         o.hide_render = True
     for k in PARTS:
@@ -198,22 +267,31 @@ for pas in ('normal', 'color', 'luz'):
         only(high[k], low[k])
         if pas == 'normal':
             bpy.ops.object.bake(type='NORMAL', normal_space='TANGENT')
-        elif pas == 'color':
+        elif pas in ('hit', 'color'):
             bpy.ops.object.bake(type='EMIT')
         else:
             bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT', 'COLOR'})
         low[k].hide_render = True
-    im = IM[pas]
-    if pas == 'luz':                                                                     # soft shoulder, sRGB
-        x = np.empty(SIZE * SIZE * 4, np.float32); im.pixels.foreach_get(x)
-        x = x.reshape(-1, 4)
-        x[:, :3] = np.clip(1 - np.exp(-x[:, :3] * 1.25), 0, 1)
-        g = bpy.data.images.new('luz8', SIZE, SIZE, alpha=False)
-        x[:, :3] = np.where(x[:, :3] < .0031308, x[:, :3] * 12.92, 1.055 * np.maximum(x[:, :3], 1e-9) ** (1 / 2.4) - .055)
-        x[:, 3] = 1
-        g.pixels.foreach_set(x.ravel()); im = g
-    im.filepath_raw, im.file_format = f'{os.path.abspath(D)}/{pas}.png', 'PNG'
-    im.save()
+    if pas == 'normal':
+        continue
+    if pas == 'hit':                                                                     # good where a ray met the sculpture from outside
+        nor, hit = pixels(IM['normal']), pixels(IM['hit'])[..., 0] > .5
+        ok = hit & (nor[..., 2] > .55)
+        say('baked', round(float(ok.sum() / max(1, hit.sum())), 4), 'of the painted pixels are good')
+        x, name = heal(nor[..., :3], ok), 'normal'
+        x = x * 2 - 1
+        x = x / np.maximum(np.linalg.norm(x, axis=2, keepdims=True), 1e-6) * .5 + .5
+    else:
+        x, name = heal(pixels(IM[pas])[..., :3], ok), pas
+        if pas == 'luz':                                                                 # soft shoulder
+            x = np.clip(1 - np.exp(-x * 1.25), 0, 1)
+        x = np.where(x < .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
+    g = bpy.data.images.new(name + '8', SIZE, SIZE, alpha=False)
+    if name == 'normal':
+        g.colorspace_settings.name = 'Non-Color'
+    g.pixels.foreach_set(np.dstack([np.clip(x, 0, 1), np.ones((SIZE, SIZE))]).astype(np.float32).ravel())
+    g.filepath_raw, g.file_format = f'{os.path.abspath(D)}/{name}.png', 'PNG'
+    g.save()
     say(pas)
 
 # ---------------------------------------------------------------- arrays for mete.mjs: corners shared where point, normal and place in the picture are the same
