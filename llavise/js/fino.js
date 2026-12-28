@@ -1,6 +1,6 @@
-// Llavisé — the fine shapes. On the high levels (Q.detail 3 and 5) the kit, the props and the monuments are drawn with these instead of
+// Llavisé — the fine shapes. On med, high and ultra (Q.detail 3 and 5) the kit, the props and the monuments are drawn with these instead of
 // their own few-sided ones: boxes with worn edges, turned profiles, round forged iron, thick roof tiles, curved leaves.
-// Low and med (Q.detail 1) never come in here: there every part keeps, triangle for triangle, the shapes it always had.
+// Low, and med on a phone (Q.detail 1), never come in here: there every part keeps, triangle for triangle, the shapes it always had.
 // Nothing here changes what a part means: same outer sizes, same materials, uvs in metres, userData untouched.
 import * as THREE from 'three';
 import { Q } from './core.js';

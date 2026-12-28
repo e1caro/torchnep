@@ -4,7 +4,7 @@
 // INDEX: the small files that travel together, and in which of paquetes/<name>.txt; a package is let go a while after its last use.
 (() => {
   const INDEX = /*INDEX*/{}, BASE = new URL('.', document.baseURI).href, open = new Map(), TYPE = { webp: 'image/webp', json: 'application/json' };
-  const key = url => { try { const u = new URL(url, document.baseURI); u.search = u.hash = ''; return u.href.startsWith(BASE) ? decodeURIComponent(u.href.slice(BASE.length)) : null; } catch (e) { return null; } };
+  const key = url => { try { const u = new URL(url, document.baseURI); u.search = u.hash = ''; if (u.href.startsWith(BASE)) return decodeURIComponent(u.href.slice(BASE.length)); const m = /\/((?:assets|story|vendor)\/.*)$/.exec(u.pathname); return m && decodeURIComponent(m[1]); } catch (e) { return null; } };
   const raw = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
   const packed = async k => {
     const name = INDEX[k]; let p = open.get(name); if (!p) { p = { ready: realFetch(BASE + 'paquetes/' + name + '.txt').then(r => { if (!r.ok) throw new Error(r.status + ' ' + name); return r.json(); }) }; p.ready.catch(() => open.delete(name)); open.set(name, p); }

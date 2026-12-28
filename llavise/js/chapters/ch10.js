@@ -128,12 +128,13 @@ export default {
           g.shot(S(1.7, 9.4, 1.5), S(0, 19, 1.7), { fov: 48, cut: true }); await g.say('despierta', { cam: 'keep' });
           g.shot(S(1.2, 15.5, 1.1), () => b.pos, { fov: 50, cut: true }); b.mood = 'charge'; g.sfx('roar', b.pos); await g.wait(1.7);
         });
-        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9; g.player.breath.full(); g.player.breath.k = 0.4;   // with that behind her there is more wind than she knew of
+        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9; g.player.breath.full(); g.player.breath.k = 0.32;   // with that behind her there is more wind than she knew of
         g.objective('¡Corre! Busca una grieta donde no quepa', 'crackW'); g.toast('Las casas se cierran. Pasa por el lao que quede libre.', { sec: 5 });
         // it gives no more than it must, and never less than a scare
         const chase = tick(g, () => {
           const p = g.player.pos, gap = b.pos.distanceTo(p); if (H.inCrack(p)) { b.killR = 0; b.mood = 'charge'; b.max = 6; b.target = H.crackStop; return; }
-          charge(b, g.player, clamp(4.7 + (gap - 6) * 0.3, 4.9, 9)); for (const f of H.folds) if (f.state === 1 && Math.hypot(b.pos.x - f.cx, b.pos.z - f.cz) < 4) smashFront(g, f);
+          const spent = g.player.breath.tired > 0 || g.player.breath.whole < 1;   // out of breath she cannot outrun it: it slows to break a house down, close enough to feel it
+          charge(b, g.player, spent ? clamp((gap - 3.4) * 1.3, 0.6, 5.2) : clamp(4.7 + (gap - 6) * 0.3, 4.9, 9)); for (const f of H.folds) if (f.state === 1 && Math.hypot(b.pos.x - f.cx, b.pos.z - f.cz) < 4) smashFront(g, f);
         }, 'chase');
         const near = tick(g, () => { const p = g.player.pos; for (const f of H.folds) { if (f.state) continue; const dx = f.cx - p.x, dz = f.cz - p.z, ahead = dx * f.ux + dz * f.uz; if (Math.abs(dx * f.uz - dz * f.ux) > 7) continue; if (ahead > 0 && ahead < 10.5) foldFront(g, f); } }, 'fronts');
         // round the free side of each front
