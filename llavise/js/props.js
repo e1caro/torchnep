@@ -6,7 +6,7 @@ import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
-import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas } from './objetos.js';
+import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -449,9 +449,24 @@ export function makeProps(M) {
     if (rail) { b.add(M.oro, tube([[-w / 2 + 0.04, 0.17, D + 0.13], [w / 2 - 0.04, 0.17, D + 0.13]], 0.019, half() ? 7 : 16, { cap: true })); for (let i = 0; i <= n; i += 2) { const x = -w / 2 + 0.05 + i * (w - 0.1) / n; b.add(M.oro, tube([[x, 0.2, D - 0.01], [x, 0.2, D + 0.06], [x, 0.17, D + 0.13]], 0.011, half() ? 5 : 10)); if (!half()) b.add(M.oro, new THREE.CylinderGeometry(0.03, 0.033, 0.012, 18), x, 0.2, D, PI / 2); } }
     return b.group('mostrador');
   };
+  /** A plain bench, w long, h high, d deep: a thick seat of one or two boards, two feet cut from a board with a notch, a rail between them pegged through. Solid. */
+  P.banca = ({ w = 1.6, h = 0.46, d = 0.38, mat = 'madera', seed = 1 } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, n = d > 0.34 ? 2 : 1, T = 0.045; let k = seed * 5; b.col(w, h, d, 0, h / 2, 0); if (plain()) { b.add(W, box(w, T, d), 0, h - T / 2, 0); for (const s of [-1, 1]) b.add(W, box(T, h - T, d * 0.8), s * w * 0.36, (h - T) / 2, 0); return b.group('banca'); }
+    for (let i = 0; i < n; i++) b.add(W, tabla(w - 0.006 * (i % 2), T, d / n - 0.003, ++k, 0.006, pw), 0, h - T / 2, (i + 0.5 - n / 2) * d / n);
+    for (const s of [-1, 1]) { const x = s * w * 0.36, H = h - T - 0.001; for (const q of [-1, 1]) b.add(W, tabla(0.042, H, d * 0.3, ++k, 0.005, pw), x, H / 2, q * d * 0.25, q * -0.05); b.add(W, tabla(0.044, H * 0.45, d * 0.3, ++k, 0.003, pw), x, H * 0.775, 0); b.add(W, tabla(0.05, 0.06, 0.03, ++k, 0.004, pw), x + s * 0.045, H * 0.6, 0); }
+    b.add(W, tabla(w * 0.72 - 0.046, 0.075, 0.03, ++k, 0.004, pw), 0, (h - T - 0.001) * 0.6, 0); return b.group('banca');
+  };
+  /** Rope laid down in a coil, r wide, n turns of thickness t, with its loose end on the ground. Not solid. */
+  const ropes = new Map(), hilo = (P, r) => cabo(P, r, plain() || half() ? { sides: 6 } : Q.level === 'med' ? { sides: 8, step: 0.7 } : { sides: 11, step: 0.5 });
+  P.soga = ({ r = 0.46, n = 6, t = 0.05, seed = 1 } = {}) => {
+    const b = new Build(), key = [r, n, t, seed, plain(), Q.detail, Q.level].join(); if (!ropes.has(key)) { const R = rng(seed * 17 + 3), k = plain() || half() ? 14 : 28, A = [], w = Array.from({ length: n + 2 }, () => R.r(-0.03, 0.03)); for (let i = 0; i <= n * k; i++) { const a = i / k * TAU, j = i / k, f = j - floor(j), q = r + w[floor(j)] * (1 - f) + w[floor(j) + 1] * f + (floor(j) % 2 ? -t * 0.5 : 0); A.push([cos(a) * q, t + max(0, j - 0.6) * t * 1.62, sin(a) * q]); } for (let i = 1; i < 7; i++) A.unshift([r + 0.05 * i * i * 0.35, t, -0.13 * i - 0.01 * i * i * (seed % 3)]); ropes.set(key, hilo(A, t)); }
+    b.add(M.cuerda, ropes.get(key)); return b.group('soga');
+  };
+  /** A rope hung from a to b ([x, y, z]), t thick, sag deep in the middle. Not solid. */
+  P.cabo = ({ a, b: e, t = 0.02, sag = 0.1 } = {}) => { const b = new Build(), n = sag ? (plain() || half() ? 6 : 16) : 1; b.add(M.cuerda, hilo(Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return [0, 1, 2].map(j => a[j] + (e[j] - a[j]) * k - (j === 1 ? sag * 4 * k * (1 - k) : 0)); }), t)); return b.group('cabo'); };
   /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
-  P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1 } = {}) => {
-    const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M.madera, low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
+  P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1, mat = 'madera' } = {}) => {
+    const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M[mat], low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
     if (plain()) { b.add(W, box(w, h, d), 0, h / 2, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('cajon'); }
     const board = (a, c, e, x, y, z, rz = 0) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.004), U = g.attributes.uv, o = R() * 3, q = R() * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + q); b.add(W, g, x, y, z, 0, 0, rz); }, t = 0.022, n = max(3, round(h / 0.15));
     b.add(M.hierro, box(w - t * 3, h - 0.03, d - t * 3), 0, h / 2, 0);   // the dark between the boards

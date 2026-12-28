@@ -91,11 +91,8 @@ export default {
     const PZ = [13.4, 10.9, 8.4, 5.9, 3.4];
     PZ.forEach((z, i) => {
       const g = new THREE.Group(), L = 1.3 + i * 0.42, r = 0.2 + i * 0.045;
-      const tube = mesh(new THREE.CylinderGeometry(r, r, L, 18, 1, true), M.plata, 0, 1.35 + L / 2, 0.06), foot = mesh(new THREE.CylinderGeometry(r, r * 0.35, 0.5, 18), M.plata, 0, 1.1, 0.06), rim = mesh(new THREE.TorusGeometry(r, 0.03, 8, 20).rotateX(Math.PI / 2), M.bronce, 0, 1.35 + L, 0.06);
-      const lipIn = mesh(new THREE.BoxGeometry(r * 1.3, 0.12, 0.05), M.negro, 0, 1.48, r + 0.05), lipUp = mesh(new THREE.BoxGeometry(r * 1.5, 0.22, 0.03), M.plata, 0, 1.68, r + 0.07);
-      const bed = mesh(new THREE.BoxGeometry(0.95, 0.24, 0.7), M.piedra, 0, 0.72, 0), wind = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.62, 10), M.bronce, 0, 0.32, 0.12), plate = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20).rotateX(Math.PI / 2), M.bronce, 0, 0.72, 0.37);
-      const tap = new THREE.Group(); tap.name = 'grifo' + i; tap.userData.dynamic = true; tap.position.set(0, 0.72, 0.42); tap.add(mesh(new THREE.BoxGeometry(0.44, 0.07, 0.05), M.bronce), mesh(new THREE.BoxGeometry(0.07, 0.44, 0.05), M.bronce), mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 20), M.hierro));
-      g.add(tube, foot, rim, lipIn, lipUp, bed, wind, plate, tap); const h = O.add(g, -55.7, z, 90); 
+      const cana = P.forma('tubo'), kr = r / 0.29, kl = (L + 0.5) / 2.64; cana.scale.set(kr, kl, kr); cana.position.set(0, 0.85 - 0.85 * kl, 0.06);
+      const tap = P.forma('volante'); tap.name = 'grifo' + i; tap.userData.dynamic = true; tap.position.set(0, 0.72, 0.47); g.add(cana, P.forma('valvula'), tap); const h = O.add(g, -55.7, z, 90); 
       const glow = new THREE.Sprite(S.glowW.clone()); glow.material.userData.shared = true; { const [gx, gz] = O.at(-55.2, z); glow.position.set(gx, 1.5, gz); } glow.scale.setScalar(0.01); w.root.add(glow);
       H.pipes.push({ at: O.at(-54.9, z), tap: h.dyn('grifo' + i), glow, k: 0, turn: 0 }); O.point('tubo' + i, -54.6, z, null, -90);
     });
@@ -105,7 +102,7 @@ export default {
 
     // ---------- the way in, by the foot of Calle Postigo del Carbón ----------
     houseRow(E, -28, 43, -38, 43, 180, { depth: 3.2, seed: 71, lit: 0.2, lantern: false, floors: 2 }); houseRow(E, -42, 43, -52, 43, 180, { depth: 3.2, seed: 74, lit: 0.2, lantern: false, floors: 2 });
-    E.add(K.arquillo({ span: 4.1, h: 3.6, depth: 1.4, seed: 5, lit: false }), -40, 43.8, 180); E.box('negro', [4.6, 4, 0.3], [-40, 2, 45.2]);
+    E.add(K.arquillo({ span: 4.1, h: 3.6, depth: 1.4, seed: 5, lit: false }), -40, 43.8, 180); { const n = mesh(new THREE.PlaneGeometry(4.6, 4), new THREE.MeshBasicMaterial({ color: 0x05060b }), 0, 2, 0), g = new THREE.Group(); g.add(n); E.add(g, -40, 45.05, 180); E.blocker([4.6, 4, 0.3], [-40, 2, 45.2]); }   // the night at the back of the arch: it gives nothing back
     stall(E, 'perdidos', -33.2, 35.4, -90, 4); E.point('paqui', -32.5, 35.4, null, -90); E.add(P.farol({ kind: 'post' }), -36, 40, 0);
     w.add(P.palmera({ h: 7 }), -44, 33, 40); w.add(P.palmera({ h: 6 }), -36.5, 14.6, 200);
     E.add(U.well?.({}) ?? P.cantaro({}), -47.5, 32, 0); E.add(P.mesa({}), -51.6, 37.4, 0); E.add(P.silla({ seed: 2 }), -52.6, 37.4, 90); E.add(P.silla({ seed: 3 }), -50.7, 37.8, -110);
@@ -131,14 +128,14 @@ export default {
     // ribs of a galley nobody finished, on their slip, and the stalls of the Jueves that have set up between them
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) nput('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]); N.blocker([8.4, 2.0, 2.4], [6.6, 1, 26]);
     stall(N, 'telas', -21.4, 29.6, 180, 3); stall(N, 'ceramica', -13, 21.9, 0, 5); stall(N, 'llaves', -14.4, 29.7, 180, 8); stall(N, 'antiguedades', 11.4, 30, 180, 6); stall(N, 'fruta', -2, 21.9, 0, 9);
-    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
+    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.add(P.cajon({ w: 1.5, h: 1.1, d: 1.0, seed: 2, mat: 'maderaClara' }), x, z, y); N.add(P.cajon({ w: 1.1, h: 0.8, d: 0.8, seed: 3 }), x + 0.1, z, y + 12, 1.1); }
     clutter(N, -18.5, 21.6, { n: 3, kinds: ['cesta', 'caja'], seed: 12 }); clutter(N, 14.6, 28.6, { n: 3, kinds: ['barril', 'cantaro'], seed: 14 });
 
     // ---------- lamps that can be put out ----------
     const lamp = (id, x, y, z, { cold = false, k = 1.15, range = 9, ground = 0, body = 'hang', drop = 0.9 } = {}) => {
       const g = new THREE.Group(), glass = mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.26, 8), cold ? S.glassC : S.glassW); g.position.set(x, y, z);
-      g.add(glass, mesh(new THREE.ConeGeometry(0.17, 0.14, 8), M.hierro, 0, 0.2, 0), mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 8), M.hierro, 0, -0.15, 0));
-      if (body === 'hang') g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, drop, 5), M.hierro, 0, 0.26 + drop / 2, 0)); else { put('hierro', [0.09, y - ground, 0.09], [x, ground + (y - ground) / 2 - 0.1, z]); put('hierro', [0.36, 0.12, 0.36], [x, ground + 0.06, z]); w.blocker([0.3, 2, 0.3], [x, ground + 1, z]); }
+      glass.rotation.y = Math.PI / 8; const jaula = P.forma('farolillo'); w.add(jaula, x, z, 0, y); g.add(glass);
+      if (body === 'hang') g.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, drop - 0.1, 6), M.hierro, 0, 0.31 + drop / 2, 0)); else { const p = P.forma('poste'); p.scale.y = (y - ground - 0.18) / 2.92; const o = new THREE.Group(); o.add(p); w.add(o, x, z, 0, ground); w.blocker([0.3, 2, 0.3], [x, ground + 1, z]); }
       const glow = new THREE.Sprite(cold ? S.glowC : S.glowW); glow.scale.setScalar(1.5 * k); g.add(glow);
       const pool = mesh(new THREE.PlaneGeometry(range * 0.95, range * 0.95).rotateX(-Math.PI / 2), cold ? S.poolC : S.poolW, x, ground + 0.035, z); pool.renderOrder = 2; w.root.add(g, pool);
       const at = V(x, y, z), L = { id, at, on: true, lamp: { pos: at.clone(), color: cold ? COLD : WARM, intensity: k, range, ground }, set(on) { L.on = on; glass.material = on ? (cold ? S.glassC : S.glassW) : S.glassOff; glow.visible = pool.visible = on; L.lamp.intensity = on ? k : 0; L.lamp.pos.copy(at); if (!on) L.lamp.pos.y = -999; for (const p of gfx.pool ?? []) { p.userData.lamp = -1; p.userData.next = -1; p.userData.k = 0; } } };
@@ -149,17 +146,17 @@ export default {
     lamp('m0', 19.2, 3.1, -7.6, { body: 'post', cold: true, k: 1.3, range: 8.5 }); lamp('m1', 25.8, 3.1, -21.4, { body: 'post', cold: true, k: 1.3, range: 8.5 });
 
     // ---------- the cargo yard: a maze a person can hide in ----------
-    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { const a = rot * RAD, c = Math.cos(a), n = Math.sin(a); w.box(sd++ % 2 ? 'maderaClara' : 'madera', [s, s * 0.86, s], [x, y + s * 0.43, z], rot); for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('madera', [0.12, s * 0.88, 0.12], [x + (c * ox + n * oz) * (s / 2 - 0.04), y + s * 0.44, z + (-n * ox + c * oz) * (s / 2 - 0.04)], rot); for (const h of [0.08, 0.78]) put('madera', [s + 0.05, 0.1, s + 0.05], [x, y + s * h, z], rot); };
+    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { w.add(P.cajon({ w: s, h: s * 0.86, d: s, seed: 1 + sd % 3, ...(sd++ % 2 ? { mat: 'maderaClara' } : {}) }), x, z, rot, y); };
     const pile = (x, z, rot = 0) => { crate(x - 0.72, z, 1.35, rot); crate(x + 0.72, z + 0.1, 1.3, rot + 6); crate(x + 0.05, z, 1.15, rot - 12, 1.16); };
     for (const [x, z, r] of [[-25.6, 9.2, 4], [-19.4, 13.2, 90], [-14.6, 8.4, -8], [-8.2, 13.6, 10], [-3.6, 8.2, 84], [2.4, 10.8, -4], [8.6, 7.6, 94], [11.8, 13.6, 0], [-23.4, 20.2, 8], [-13.2, 20.6, -6], [1.2, 20.8, 90], [11.6, 20.4, 4]]) pile(x, z, r);
     for (const [x, z] of [[-22.2, 7], [-11.6, 11], [-0.4, 13.6], [5.4, 6.4], [14.6, 9.4]]) { const r = sd++; w.add(P.barril({ seed: r }), x, z, 0); w.add(P.barril({ seed: r + 1 }), x + 0.68, z + 0.12, 40); w.add(P.barril({ seed: r + 2 }), x + 0.3, z + 0.62, 80); w.blocker([1.35, 0.95, 1.2], [x + 0.33, 0.47, z + 0.28]); }
-    const coil = (x, z, y = 0) => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) g.add(mesh(new THREE.TorusGeometry(0.46 - (i % 2) * 0.05, 0.05, 6, 22).rotateX(Math.PI / 2), M.cuerda, 0, 0.05 + i * 0.085, 0)); w.add(g, x, z, 0, y); };
+    const coil = (x, z, y = 0) => { w.add(P.soga({ seed: 1 + (sd++ % 3) }), x, z, (x * 71) % 360, y); };
     for (const [x, z] of [[-17, 5.6], [-5.6, 16.4], [9.4, 16.6], [16, 16.2], [19.4, 2.6], [30.4, 5.4]]) coil(x, z);
     // anchors, out of the river and never wanted again
-    const anchor = (x, z, rot, lean = 1.25) => { const g = new THREE.Group(), a = new THREE.Group(); a.add(mesh(new THREE.BoxGeometry(0.16, 2.6, 0.16), M.hierro, 0, 1.3, 0), mesh(new THREE.BoxGeometry(0.22, 0.24, 2.1), M.madera, 0, 2.35, 0), mesh(new THREE.TorusGeometry(0.95, 0.09, 8, 18, Math.PI * 0.86).rotateZ(Math.PI * 1.07), M.hierro, 0, 0.95, 0), mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 14), M.hierro, 0, 2.78, 0)); for (const s of [-1, 1]) { const f = mesh(new THREE.ConeGeometry(0.2, 0.5, 4), M.hierro, s * 0.93, 0.82, 0); f.rotation.z = s * 0.35; a.add(f); } a.rotation.x = -lean; a.position.y = 0.3; g.add(a); w.add(g, x, z, rot); w.blocker([1.5, 0.7, 2.6], [x - Math.sin(rot * RAD) * 1.3, 0.35, z - Math.cos(rot * RAD) * 1.3], rot); };
+    const anchor = (x, z, rot, lean = 1.25) => { const g = new THREE.Group(), a = new THREE.Group(); a.add(P.forma('ancla')); a.rotation.x = -lean; a.position.y = 0.3; g.add(a); w.add(g, x, z, rot); w.blocker([1.5, 0.7, 2.6], [x - Math.sin(rot * RAD) * 1.3, 0.35, z - Math.cos(rot * RAD) * 1.3], rot); };
     anchor(-29.4, 12.6, 30); anchor(14.4, 4.9, 80); anchor(38.4, 8, -40); anchor(-55, 8.6, 60); anchor(-86, 24, -20); pile(-82, 9.5, 10); crate(-79.2, 10.4, 1.2, 30); pile(-56, 17.5, 80); coil(-57.8, 5.4); coil(-66, 21);
     // the crane, and a net of cargo hanging from it since 1717
-    w.box('madera', [0.5, 6.4, 0.5], [28.6, 3.2, 3.2]); put('madera', [0.3, 0.3, 6.6], [28.6, 6.2, 0.4], 0, { tilt: [0.12, 0] }); put('madera', [0.2, 0.2, 3.4], [28.6, 4.9, 1.9], 0, { tilt: [0.86, 0] }); put('cuerda', [0.05, 3.6, 0.05], [28.6, 4.7, -2.4]); put('maderaClara', [1.1, 0.9, 1.1], [28.6, 2.5, -2.4], 20); put('cuerda', [1.16, 0.05, 1.16], [28.6, 2.9, -2.4], 20);
+    w.add(P.forma('grua', { solid: [0.6, 6.4, 0.6] }), 28.6, 3.2, 0); { const c = P.cajon({ w: 1.1, h: 0.9, d: 1.1, mat: 'maderaClara' }); c.userData.colliders = []; w.add(c, 28.6, -2.5, 20, 2.0); const q = V(28.6, 2.95, -2.5); for (let i = 0; i < 4; i++) { const a = (20 + 45 + i * 90) * RAD, x = q.x + Math.sin(a) * 0.79, z = q.z + Math.cos(a) * 0.79; w.add(P.cabo({ a: [q.x, 3.0, q.z], b: [x, 2.91, z], t: 0.018, sag: -0.02 }), 0, 0, 0, 0); w.add(P.cabo({ a: [x, 2.91, z], b: [x, 1.98, z], t: 0.018, sag: 0 }), 0, 0, 0, 0); } }
     clutter(w, -21, 4.9, { n: 3, kinds: ['cesta', 'barril'], seed: 21 }); clutter(w, 1, 6.4, { n: 4, kinds: ['caja', 'cesta', 'orange'], seed: 23 }); clutter(w, 12.6, 10.4, { n: 3, kinds: ['barril', 'caja'], seed: 27 });
 
     // ---------- a ship of the Indies run, in the still water behind the mole ----------
@@ -187,9 +184,9 @@ export default {
     for (const [x, z] of [[18.9, -1.2], [26.1, -1.2], [18.9, -27], [26.1, -27]]) { w.box('piedra', [0.5, 0.9, 0.5], [x, 0.45, z]); put('hierro', [0.54, 0.06, 0.54], [x, 0.7, z]); }
     pile(24.9, -5.2, 90); pile(19.6, -11.9, 0); crate(25.6, -10.6, 1.2, 8); pile(23.3, -17.2, 4); crate(19.3, -20.4, 1.35, -6); crate(19.4, -20.3, 1, 20, 1.16); coil(25.7, -25.2); coil(24.9, -8.3);
     // the jetty on its east side, with the fog bell at the end of it and a gate to shut
-    w.box('madera', [12, 0.24, 3.0], [33, -0.12, -14]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) w.box('madera', [0.26, 3.9, 0.26], [28.4 + i * 2.5, -1.25, -14 + s * 1.42], 0, { nav: false }); for (const s of [-1, 1]) { w.blocker([12, 1.5, 0.2], [33, 0.75, -14 + s * 1.45], 0, { nav: false }); put('cuerda', [12, 0.05, 0.05], [33, 0.62, -14 + s * 1.42]); } w.blocker([0.2, 1.5, 3], [38.9, 0.75, -14], 0, { nav: false });
+    w.box('madera', [12, 0.24, 3.0], [33, -0.12, -14]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) w.box('madera', [0.26, 3.9, 0.26], [28.4 + i * 2.5, -1.25, -14 + s * 1.42], 0, { nav: false }); for (const s of [-1, 1]) { w.blocker([12, 1.5, 0.2], [33, 0.75, -14 + s * 1.45], 0, { nav: false }); for (let i = 0; i < 4; i++) w.add(P.cabo({ a: [28.4 + i * 2.5, 0.64, -14 + s * 1.42], b: [30.9 + i * 2.5, 0.64, -14 + s * 1.42], t: 0.026, sag: 0.09 }), 0, 0, 0, 0); } w.blocker([0.2, 1.5, 3], [38.9, 0.75, -14], 0, { nav: false });
     { const c = P.compuerta({ w: 2.6, h: 2.8 }); c.userData.colliders = c.userData.colliders.filter(q => q.name !== 'panel'); w.door('pantalan', c, 27.6, -14, 90, { script: true, open: true, lift: 2.6, speed: 5, sfx: 'stone_move' }); }
-    w.add(P.campana({ r: 0.46 }), 37.6, -14, 90); w.box('madera', [1.6, 0.46, 0.4], [35.2, 0.23, -15.1]); w.point('campana', 36.4, -14, null, 90); w.point('banco', 35.2, -14.5, null, 0); w.zone('pantalan', 28.6, -15.6, 39, -12.4);
+    w.add(P.campana({ r: 0.46 }), 37.6, -14, 90); w.add(P.banca({ w: 1.6, h: 0.46, d: 0.4 }), 35.2, -15.1, 0); w.point('campana', 36.4, -14, null, 90); w.point('banco', 35.2, -14.5, null, 0); w.zone('pantalan', 28.6, -15.6, 39, -12.4);
     put('hierro', [0.08, 2.2, 0.08], [26.4, 1.1, -19.4]); put('cuerda', [0.03, 1.5, 0.03], [26.36, 1.3, -19.34]); w.point('cordel', 25.8, -19.2, null, 90); w.point('rueda', 26.0, -16.6, null, 40);
 
     // ---------- the capstan house ----------
@@ -198,7 +195,7 @@ export default {
     w.add(U.arch({ span: 5.6, h: 3.7, depth: 0.8, kind: 'round', mat: 'ladrillo' }), HX - 5, HZ, 90); w.add(K.roof({ w: 11.4, d: 9.4, kind: 'teja' }), HX, HZ, 0, 4.4); w.box('madera', [10.4, 0.16, 8], [HX, 4.3, HZ], 0, { nav: false });
     H.capstan = w.add(U2.capstan(), HX - 0.9, HZ, 90, 0.04); w.add(P.candil(), HX + 4.4, HZ - 1.6, -90, 1.5); put('piedra', [0.4, 0.1, 0.5], [HX + 4.5, 1.44, HZ - 1.6]);
     const lk = H.capstan.anchor('lock'), ca = H.capstan.anchor('chain'); w.point('cerrojo', lk.x, lk.z, lk.y); w.point('torno', lk.x + 1.0, lk.z, null, -90); w.point('casa', HX + 3.1, HZ + 1.2, null, -90); w.point('puertaCasa', HX + 2.6, HZ + 5.9, null, 0); w.point('casaM', 23.7, -31.7, null, 180);
-    crate(HX + 3.9, HZ - 3.1, 0.9, 12); w.add(P.barril({}), HX - 3.6, HZ - 3.1, 0); coil(HX - 3.4, HZ + 2.9);
+    w.add(P.arca({ w: 1.2, d: 0.62, h: 0.66 }), HX + 3.8, HZ - 3.2, 8); w.add(P.barril({}), HX - 3.6, HZ - 3.1, 0); coil(HX - 3.4, HZ + 2.9);
     w.blocker([4.6, 1.3, 1.1], [HX - 3.7, 0.65, HZ]);
     // the chain: from the ring on the tower to the drum
     const ta = V(QX, 0.86, QZ - 0.6), d = ca.clone().sub(ta), len = Math.hypot(d.x, d.z); const ch = w.add(U2.chain({ len, sag: 2.3 }), ta.x, ta.z, Math.atan2(-d.x, -d.z) / RAD, ta.y); H.chain = chainRig(ch.dyn('links')); w.point('cadenaMid', (ta.x + ca.x) / 2, (ta.z + ca.z) / 2, -1.1);

@@ -35,6 +35,16 @@ export function formas(M) {
     for (const [m, g] of Object.entries(o)) { const k = [...L].filter(c => g[c]), q = g[k[min(step, k.length - 1)]]; if (q && (as[m] ?? M[m])) b.add(as[m] ?? M[m], q.clone(), x, y, z, rx, ry, rz, s); } return true; } };
 }
 
+/** Laid rope along the points P (they are followed as they come), r its half thickness: three strands that wind round each other, their hollows deep enough to be seen. sides 6: plain and light. */
+export function cabo(P, r, { sides = 12, step = 0.6, lay = 7 } = {}) {
+  const V = P.map(p => new THREE.Vector3(...p)), pos = [], nor = [], uv = [], idx = [], T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), q = new THREE.Vector3(), L = [0], fine = sides > 7; for (let i = 1; i < V.length; i++) L.push(L[i - 1] + V[i].distanceTo(V[i - 1]));
+  const all = L.at(-1), n = fine ? Math.max(2, Math.round(all / (r * step))) : V.length - 1, at = (d, o) => { let i = 1; while (i < V.length - 1 && L[i] < d) i++; return o.copy(V[i - 1]).lerp(V[i], (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])); }, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { const d = fine ? all * i / n : L[i]; at(d, c); T.copy(at(Math.min(all, d + r), a)).sub(at(Math.max(0, d - r), b)).normalize(); if (!i) N.set(0, 1, 0).cross(T).lengthSq() < 0.01 ? N.set(1, 0, 0) : N.set(0, 1, 0); N.addScaledVector(T, -N.dot(T)).normalize(); B.crossVectors(T, N);
+    for (let j = 0; j <= sides; j++) { const t = j / sides * 6.2832, w = 3 * (t - 6.2832 * d / (r * lay)), k = fine ? 1 - 0.2 * Math.pow(0.5 - 0.5 * Math.cos(w), 1.6) : 0.93, s = fine ? 0.62 * Math.sin(w) * 0.5 : 0; q.set(0, 0, 0).addScaledVector(N, Math.cos(t)).addScaledVector(B, Math.sin(t)); pos.push(c.x + q.x * r * k, c.y + q.y * r * k, c.z + q.z * r * k); a.copy(q).addScaledVector(N, Math.sin(t) * s).addScaledVector(B, -Math.cos(t) * s).normalize(); nor.push(a.x, a.y, a.z); uv.push(j / sides * 6.2832 * r, d); } }
+  const w = sides + 1; for (let i = 0; i < n; i++) for (let j = 0; j < sides; j++) { const k = i * w + j; idx.push(k, k + 1, k + w + 1, k, k + w + 1, k + w); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+
 const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fml' };   // from the best to the lightest; what a level lacks is left out
 /** What a builder of js/props.js uses: has(name); geo(name, o); put(b, name, x, y, z, rx, ry, rz, s, o). o: step 1 a thing small or hardly looked at (one level lighter), tint a colour for what may be painted, tone [r, g, b] over everything. */
 export function objetos(M) {
