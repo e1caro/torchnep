@@ -11,7 +11,7 @@
 //   Lagarto (z 8..23), the covered walk between the patio and the tower's door · the Puerta del Perdon (z 63) · Calle Alemanes with
 //   the cathedral's steps, and the mouths of Hernando Colon, Alvarez Quintero, Argote de Molina and Placentines
 import * as THREE from 'three';
-import { stall, clutter, vault } from './lib.js';
+import { stall, clutter, vault, alacena } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
 import { rng } from '../core.js';
 
@@ -272,7 +272,7 @@ export default {
     stall(G, 'perdidos', fx - 9.6, fz + 4.9, 90);
     G.point('start', fx + 1.2, fz + 11.9, 0, 180); G.point('fuente', fx + 1.8, fz + 2.9, 0, 180); w.point('quinto', dx - 1.7, pz0 + 2.4, gy, 20); w.point('torreFuera', dx, pz0 + 2.2, gy, 180); w.point('torreDentro', dx, pz0 - 1.6, gy, 180); G.point('paqui', fx - 10.7, fz + 4.9, 0, 90);
     w.folk(6, -40, 26, -8, 58, { y: gy, speed: 0.9 }); w.folk(5, -72, 12, -62, 80, { y: gy, speed: 0.9 });
-    G.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), X1 - 0.5, 30.5, -90, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5 });
+    G.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), X1 - 0.5, 30.5, -90, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5, swing: -1.6 }); alacena(G, X1 - 0.5, 30.5, -90, { kind: 'cubos', wide: 1.15, h: 2.25, d: 0.33 });
 
     // ================= the terrace at the foot, and the belfry =================
     const by = Y(35), bz = 25, tx = 17, tz0 = 8.3, tz1 = 42;

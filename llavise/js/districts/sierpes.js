@@ -10,7 +10,7 @@
 // Shops of every century are pressed into the coils. What the chapter animates, and the places it reckons with, are left in w.handles.
 import * as THREE from 'three';
 import * as CH from '../chars.js';
-import { vault, stall, clutter } from './lib.js';
+import { vault, stall, clutter, alacena } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
 import { loadMap, buildReal, framed } from './real.js';
@@ -114,7 +114,7 @@ export default {
     const sombreros = { mat: 'albero', floor: 'maderaClara', lintel: 'cal', trim: 'azulejoA', light: { intensity: 0.5 }, fit(L, wd) {   // 1929, shut in a hurry: and a cupboard with a good lock
       const felt = ['#1a1a1c', '#5a4632', '#c8b48a', '#38424e'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 })), g = G(); for (let i = 0; i < 8; i++) { const m = felt[i % 4], x = -wd / 2 + 0.9 + (i % 4) * 0.8, y = i < 4 ? 1.35 : 2.05; for (const [r, h2, dy] of [[0.24, 0.02, 0], [0.13, 0.17, 0.09]]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r, h2, 14), m); q.position.set(x, y + dy, 0); g.add(q); } } L.add(g, 0, -3.4);
       for (const y of [1.3, 2.0]) L.box('madera', [3.4, 0.05, 0.5], -wd / 2 + 2.1, y, -3.4, { collide: false }); L.box('madera', [2.6, 1.0, 0.6], -1.2, 0.5, -2.2); sign(L, 'SOMBREROS\npa quien haya perdío la cabeza', 0, 4.25, { w: 4.2, h: 0.95, bg: '#f0e6cc', fg: '#1c3a5a', mano: 'bodega', debajo: 'ligada', sombra: { x: 4, y: 5, col: '#c9a86a' } });
-      const [x, z] = L.at(1.7, -3.4); w.door('armario', K.door({ w: 1.1, h: 2.2, kind: 'plank', frame: 'madera' }), x, z, L.f, { locked: true, pins: 4, kind: 'bronce', title: 'El armario del sombrerero', duende: 6, swing: -1.5 }); } };
+      const [x, z] = L.at(1.7, -3.4); w.door('armario', K.door({ w: 1.1, h: 2.2, kind: 'plank', frame: 'madera' }), x, z, L.f, { locked: true, pins: 4, kind: 'bronce', title: 'El armario del sombrerero', duende: 6, swing: -1.5 }); alacena(w, x, z, L.f, { kind: 'sombreros', wide: 1.05, h: 2.15, d: 0.33 }); } };
 
     // ================= Entre Cárceles, and the foot of Sierpes: the mouth of the street, taped off =================
     shop(carve(8.5, 141, 7), 7, cambista);

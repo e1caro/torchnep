@@ -91,4 +91,16 @@ export function clutter(w, x, z, { n = 4, r = 1.2, kinds = ['caja', 'barril', 'c
   const R = rng(seed * 29 + 1); for (let i = 0; i < n; i++) { const k = R.pick(kinds), a = R() * 6.283, d = R() * r, part = k === 'cantaro' ? w.P.cantaro({ kind: R.pick(['cantaro', 'botijo', 'lebrillo']), seed: i + seed }) : k === 'orange' ? w.P.orange() : w.P[k]({ seed: seed + i }); w.dyn(part, x + Math.cos(a) * d, z + Math.sin(a) * d, R() * 360); }
 }
 
+/** What is behind a cupboard door: a back of dark boards, two shelves and the things on them. It goes where the door goes; the inside is d deep, behind it. kind 'cubos' | 'sombreros'. */
+export function alacena(w, x, z, rotDeg, { kind = 'cubos', wide = 1.1, h = 2.2, d = 0.32, y = 0, front = 0, seed = 1 } = {}) {
+  const g = new THREE.Group(), r = rng(seed * 31 + 5), M = w.M, put = (m, geo, px, py, pz, ry = 0, rx = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(px, py, pz - front); q.rotation.set(rx, ry, 0); g.add(q); return q; };
+  put(M.madera, new THREE.BoxGeometry(wide + 0.1, h, 0.03), 0, h / 2, -d); const S = kind === 'cubos' ? [0.02, 0.86, 1.52] : [0.02, 0.62, 1.12, 1.62]; for (const s of S.slice(1)) put(M.maderaClara, new THREE.BoxGeometry(wide, 0.035, d - 0.04), 0, s, -d / 2);
+  const felt = ['#1a1a1c', '#5a4632', '#c8b48a', '#38424e', '#5c1f24'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+  for (const s of S) for (let i = 0, n = kind === 'cubos' ? 3 : 2; i < n; i++) { const px = (i - (n - 1) / 2) * (wide / n) + r.range(-0.02, 0.02), pz = -d / 2 + r.range(-0.01, 0.01);
+    if (kind === 'cubos') { const k = r.range(0.88, 1.04), a = 0.13 * k, b = 0.1 * k, t = 0.27 * k, m = i % 3 === 1 ? M.hierro : M.maderaClara, over = s > 1 && i === 2;   // a pail: its wall, its bottom, two hoops and the handle
+      const q = new THREE.Group(), add = (mt, geo, py) => { const o = new THREE.Mesh(geo, mt); o.position.y = py; q.add(o); return o; }; add(m, new THREE.LatheGeometry([[b * 0.9, 0.012], [b, 0], [a, t], [a - 0.012, t], [b - 0.012, 0.02], [0.001, 0.02]].map(v => new THREE.Vector2(...v)), 18), 0); add(m, new THREE.CylinderGeometry(b, b, 0.01, 18), 0.006); for (const [v, e] of [[0.22, 0], [0.78, 0]]) { const o = add(M.hierro, new THREE.TorusGeometry(b + (a - b) * v + 0.002, 0.006, 5, 22), t * v); o.rotation.x = Math.PI / 2; } const o = add(M.hierro, new THREE.TorusGeometry(a, 0.005, 5, 16, Math.PI), t - 0.01); o.rotation.x = 1.25; o.rotation.z = Math.PI; o.rotation.order = 'ZXY';
+      q.position.set(px, s + 0.018 + (over ? t : 0), pz - front); q.rotation.set(over ? Math.PI : 0, r.range(-0.5, 0.5), 0); g.add(q); }
+    else { const m = felt[r.int(0, felt.length - 1)], a = 0.15; put(m, new THREE.CylinderGeometry(a, a, 0.014, 24), px, s + 0.03, pz); put(m, new THREE.LatheGeometry([[0.001, 0.13], [0.07, 0.125], [0.082, 0.1], [0.088, 0]].map(v => new THREE.Vector2(...v)), 22), px, s + 0.034, pz); put(M.negro, new THREE.CylinderGeometry(0.0895, 0.091, 0.028, 22, 1, true), px, s + 0.052, pz); } }
+  g.userData.colliders = []; return w.add(g, x, z, rotDeg, y);
+}
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);

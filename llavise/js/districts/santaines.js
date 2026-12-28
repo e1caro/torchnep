@@ -128,16 +128,17 @@ export default {
 
     // ===== the nave =====
     const nave = U2.nave(), T6 = [[1, 6], [1, 0], [-1, 6], [-1, -6]];
-    carve(nave, (x, y, z, m) => { const a = Math.abs(x); if (m === M.albero && a > 7.7) return true; if (y < -0.06) return false; if (m === M.cal || a < 6.02 || a > 7.95 || y < 0.045 || y > 4.5) return false; return T6.some(([s, c]) => s * x > 0 && Math.abs(z - c) < 1.68); });
+    carve(nave, (x, y, z, m) => { const a = Math.abs(x); if (m === M.albero && a > 7.7) return true; if (m === M.almagra && a > 7.3 && T6.some(([s, c]) => s * x > 0 && Math.abs(z - c) < 2.4)) return true;   // the painted back of the chapel hid the doorway: the wall below is the one that is seen
+      if (y < -0.06) return false; if (m === M.cal || a < 6.02 || a > 7.95 || y < 0.045 || y > 4.5) return false; return T6.some(([s, c]) => s * x > 0 && Math.abs(z - c) < 1.68); });
     nave.userData.colliders = nave.userData.colliders.filter(c => { const [x, y, z] = c.pos, [sx, sy, sz] = c.size; if (sy < 0.32 && y < 0 && sx > 11) return false; if (Math.abs(x) > 6.7 && sy > 1) return !T6.some(([s, q]) => s * x > 0 && Math.abs(z - q) < 0.4); return true; });
     for (const c of nave.userData.colliders) if (Math.abs(c.pos[0] - 4.07) < 0.03 && c.size[0] < 0.1) c.nav = false; slope(w, 4.75, -6.08, 0, 2.2, 4.47, 5.44, 0, 0.2);
     tune(nave, 0.62); const nv = H.nave = w.add(nave, 0, 0, 0); H.slab = nv.dyn('slab');
-    w.box('piedra', [0.5, 0.26, 1.9], [-6.25, 0.13, -5.9]); slope(w, -6.45, -5.9, -90, 2.1, 0.5, 0.95, 0, 0.06);   // a step from the presbytery down to the cloister door
+    w.box('piedra', [0.5, 0.236, 1.9], [-6.25, 0.118, -5.9]); slope(w, -6.45, -5.9, -90, 2.1, 0.5, 0.95, 0, 0.06);   // a step from the presbytery down to the cloister door
     // the floor, with the crypt mouth left out of it and its steps
     const slab = (x0, z0, x1, z1) => w.blocker([x1 - x0, 0.3, z1 - z0], [(x0 + x1) / 2, -0.12, (z0 + z1) / 2]); slab(-6, 6.55, 6, 15.7); slab(-6, -15, 6, 5.45); slab(-6, 5.45, -0.8, 6.55); slab(0.8, 5.45, 6, 6.55);
     for (let i = 0; i < 7; i++) { const top = -0.25 - i * 0.27; w.blocker([0.24, 0.5, 1.1], [-0.8 + 0.115 + i * 0.23, top - 0.25, 6]); } for (const [sx, sz, x, z] of [[0.1, 1.2, 0.86, 6], [0.1, 1.2, -0.86, 6], [1.8, 0.1, 0, 5.4], [1.8, 0.1, 0, 6.6]]) w.blocker([sx, 2.3, sz], [x, -1.45, z], 0, { nav: false });
     w.door('iglesia', portal(w), 0, 14.86, 0, { locked: true, script: true, pins: 3, kind: 'bronce', title: 'El portón de Santa Inés', swing: 1.5, inward: false });
-    for (const [s, zc] of T6) { w.box('cal', [0.34, 4.5, 1.05], [s * 7.68, 2.25, zc - 1.225]); w.box('cal', [0.34, 4.5, 1.05], [s * 7.68, 2.25, zc + 1.225]); w.box('cal', [0.34, 2.0, 1.44], [s * 7.68, 3.5, zc]); }
+    for (const [s, zc] of T6) { w.box('almagra', [0.34, 6.2, 1.05], [s * 7.68, 3.1, zc - 1.225]); w.box('almagra', [0.34, 6.2, 1.05], [s * 7.68, 3.1, zc + 1.225]); w.box('almagra', [0.34, 3.7, 1.44], [s * 7.68, 4.35, zc]); }
     const chapelDoor = (id, s, z, o) => w.door(id, K.door({ w: 1.4, h: 2.5, t: 0.4, frame: 'piedra' }), s * 7.68, z, s > 0 ? -90 : 90, { script: true, ...o });
     chapelDoor('plomos', 1, 6, { locked: true, pins: 2, kind: 'hierro', title: 'La sala de los plomos' }); chapelDoor('fuelle', 1, 0, {}); chapelDoor('tubos', -1, 6, {}); chapelDoor('claustro', -1, -6, { locked: true, pins: 3, kind: 'bronce', title: 'La puerta del claustro' });
     for (const [t, s, z] of [['FLAUTADO', 1, 6], ['TROMPETA', 1, 0], ['NASARDOS', -1, 6], ['VOZ HUMANA', -1, -6]]) tag(w, t, 1.2, 0.26, s * 7.47, 3.0, z, -s * 90, { bg: '#c9b27a' });
