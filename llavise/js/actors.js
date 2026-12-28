@@ -7,6 +7,7 @@ import * as CH from './chars.js';
 const makeCharacter = CH.makeCharacter, makeSierpe = (o) => (CH.makeCuelebre ?? CH.makeSierpe)(o);
 import { clamp, damp, dampAngle, dist2, ev, rng, Q } from './core.js';
 import { Turnos } from './turnos.js';
+import { lejos } from './lejos.js';
 const SHADE = { low: 13 * 13, med: 24 * 24 }, casters = root => { const L = []; root.traverse(m => { if (m.isMesh && m.castShadow) L.push(m); }); return L; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -245,6 +246,6 @@ export class Actors {
   alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
   /** Before each step of the crowd: where everyone was, to draw between the two. */
   mark() { for (const a of this.list) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
-  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); }
+  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
   clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
 }
