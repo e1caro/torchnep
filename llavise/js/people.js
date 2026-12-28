@@ -37,14 +37,14 @@ const CAST = {
   encarna: () => ({ s: 'f', head: 'encarna', body: 'guatine', h: 1.58, w: 1.08, cheer: 0.1, dress: 'encarna', carry: 'pole' }),
   tiodelcandao: () => ({ s: 'm', head: 'candao', body: 'genoa', h: 1.74, w: 1.06, stoop: 0.05, dress: 'tiodelcandao' }),
   sereno: () => ({ s: 'm', head: 'grey', body: 'frock', h: 1.74, w: 1.03, stoop: 0.09, cheer: 0.15, dress: 'sereno', carry: 'pole' }),
-  irving: () => ({ s: 'm', head: 'm12', body: 'frock', h: 1.75, cheer: 0.18, dress: 'irving', carry: 'hold' }),
-  donjuan: () => ({ s: 'm', head: 'm1', body: 'ropilla', h: 1.8, stern: 0.12, dress: 'donjuan' }),
-  murillo: () => ({ s: 'm', head: 'm0', body: 'ropilla', h: 1.68, w: 1.12, cheer: 0.25, dress: 'murillo', carry: 'hold' }),
-  valdesleal: () => ({ s: 'm', head: 'm10', body: 'ropilla', h: 1.74, w: 0.96, stoop: 0.08, stern: 0.4, dress: 'valdesleal', carry: 'hold' }),
-  aguador: () => ({ s: 'm', head: 'm13', body: 'm11', h: 1.72, stoop: 0.05, dress: 'aguador', carry: 'hold' }),
-  manara: () => ({ s: 'm', head: 'm6', body: 'ropilla', h: 1.8, w: 0.9, stoop: 0.07, stern: 0.15, dress: 'manara', carry: 'pole' }),
-  tejedora: () => ({ s: 'f', head: 'f3', body: 'f3', h: 1.61, w: 1.04, stern: 0.12, dress: 'tejedora', carry: 'pole' }),
-  tejedor: o => ({ s: 'm', head: ['m9', 'm7'][abs(floor(o?.seed ?? 0)) % 2], body: 'ropilla', h: 1.69 + (abs(floor(o?.seed ?? 0)) % 2) * 0.05, w: 1.02, dress: 'tejedor' }),
+  irving: () => ({ s: 'm', head: 'irving', body: 'frock', h: 1.75, cheer: 0.18, dress: 'irving', carry: 'hold' }),
+  donjuan: () => ({ s: 'm', head: 'donjuan', body: 'ropilla', h: 1.8, stern: 0.12, dress: 'donjuan' }),
+  murillo: () => ({ s: 'm', head: 'murillo', body: 'ropilla', h: 1.68, w: 1.12, cheer: 0.25, dress: 'murillo', carry: 'hold' }),
+  valdesleal: () => ({ s: 'm', head: 'valdesleal', body: 'ropilla', h: 1.74, w: 0.96, stoop: 0.08, stern: 0.4, dress: 'valdesleal', carry: 'hold' }),
+  aguador: () => ({ s: 'm', head: 'aguador', body: 'm11', h: 1.72, stoop: 0.05, dress: 'aguador', carry: 'hold' }),
+  manara: () => ({ s: 'm', head: 'manara', body: 'ropilla', h: 1.8, w: 0.9, stoop: 0.07, stern: 0.15, dress: 'manara', carry: 'pole' }),
+  tejedora: () => ({ s: 'f', head: 'tejedora', body: 'f3', h: 1.61, w: 1.04, stern: 0.12, dress: 'tejedora', carry: 'pole' }),
+  tejedor: o => ({ s: 'm', head: ['tejedor1', 'tejedor2'][abs(floor(o?.seed ?? 0)) % 2], body: 'ropilla', h: 1.69 + (abs(floor(o?.seed ?? 0)) % 2) * 0.05, w: 1.02, dress: 'tejedor' }),
   tieso: () => ({ s: 'm', head: 'tieso', body: 'tail', h: 1.8, w: 0.93, stiff: 0.92, ground: true, dress: 'tieso', carry: 'under' }),
   vieja: () => ({ s: 'f', head: 'vieja', body: 'toca', h: 1.42, stoop: 0.24, slow: 0.75, dress: 'vieja' }),
   amolao: () => ({ s: 'm', head: 'amolao', body: 'three', h: 2.1, w: 0.86, stoop: 0.06, dress: 'amolao', carry: 'push', tic: 'moustache' }),
@@ -259,7 +259,7 @@ function surface(m, kind, extra) { // kind: head | hair | pelo | body | props
   if (kind === 'pelo') m.defines = { ...m.defines, LOCKS: '1.0' }; m.defines = { ...m.defines, HANDX: '0.555', FUZZ: '1.0', FOLD: '0.35', TINT: 'vec3( 1.0 )', FAB: FABRIC.twill, ROUGH: '0.88', IRIS: '0.65', KNIT: CELLS.indexOf('knit') + '.0', HIDE: CELLS.indexOf('leather') + '.0' }; m.customProgramCacheKey = () => 'llavise-' + kind; return m;
 }
 const FABRIC = { twill: 'vec4( 0.85, 0.0, 0.15, 0.0 ), 34.0, 0.00022', linen: 'vec4( 0.0, 0.0, 1.0, 0.0 ), 30.0, 0.00022', knit: 'vec4( 1.0, 0.0, 0.0, 1.0 ), 17.0, 0.0005', nylon: 'vec4( 0.0, 0.0, 1.0, 1.0 ), 52.0, 0.000035' }, WEARS = [[/jacket/, 'nylon', 0.52], [/hoody|flannel|marinero|guatine|toca/, 'linen', 0.9], [/vest|luto|flares|aljuba/, 'linen', 0.86], [/hombreras/, 'knit', 0.6], [/three|tail/, 'twill', 0.78]];
-const CARVED = /^h_(espe|madeja|maese|inq|remedios|paqui|encarna|seno|vieja|nino|tieso|candao|amolao|chiflo|ortiz)$/; // heads of tools/esculpir, which bring their own irises
+const CARVED = /^h_(espe|madeja|maese|inq|remedios|paqui|encarna|seno|vieja|nino|tieso|candao|amolao|chiflo|ortiz|irving|donjuan|murillo|valdesleal|aguador|manara|tejedora|tejedor[12])$/; // heads of tools/esculpir, which bring their own irises
 const LOCKS = { h_espe: 0.085, h_madeja: 0.055, h_seno: 0.15, h_tieso: 0.45 }; // hair combed in locks by tools/esculpir/pelo.py: how bright its brightest strands are
 const HEAVY = /^(b_sotana|b_guardia|a_manteo)/, LIGHT = /^b_(jacket|genoa|three|flares|marinero)/;
 // which way the hairs of a lock run, from root to tip, at each vertex: worked out from each triangle alone, the shine came out in flat slates
@@ -686,12 +686,12 @@ function dabs(K, A, Y, n, off, C, o = {}) { for (let i = 0; i < n; i++) { const 
 const PAINTS = [0xb8322a, 0x2f4f8a, 0xd8a83a, 0xe8e2d0, 0x6a3a22, 0x3f6a4a, 0x8a5a7a, 0xd88a6a];
 /** The flat, wide linen collar of the 1640s, edged with lace */
 function valona(K, c = 0xeae4d4, w = 0.17) { K.plate = 0.098; // it lies on the shoulders: at each distance from the neck, the height where whatever is worn reaches that far
-  const S = K.rig.wp[K.rig.id.Neck], N = 72, M = 9, Y = [], R = [], len = (w - 0.074) * 1.75; for (let i = 0; i < N; i++) { const a = i / N * TAU, at = y => max(0.074, K.R(a, y, { hull: true }), K.atop(a, y)), C = []; let y = K.y(1.575), r = 0.074, s = 0; while (y > 1.3 && at(y - 0.003) < 0.0745) y -= 0.003; for (; s < len && r < w && y > 1.2;) { C.push([y, r, s]); y -= 0.0015; const q = min(at(y), w); s += hypot(q - r, 0.0015); r = q; } C.push([y, r, s]); let k = 0; for (let j = 0; j <= M; j++) { while (k < C.length - 1 && C[k][2] < s * j / M) k++; (Y[j] ??= [])[i] = C[k][0]; (R[j] ??= [])[i] = C[k][1]; } }
+  const S = K.rig.wp[K.rig.id.Neck], N = 72, M = 9, Y = [], R = [], len = (w - 0.074) * 1.75; for (let i = 0; i < N; i++) { const a = i / N * TAU, at = y => max(0.074, K.R(a, y, { hull: true }), K.atop(a, y)), C = []; let y = K.y(1.575) - 0.034 * smooth(0.1, 1, cos(a)), r = 0.074, s = 0; while (y > 1.3 && at(y - 0.003) < 0.0745) y -= 0.003; for (const l = len * (1 - 0.42 * smooth(0.1, 1, cos(a))); s < l && r < w && y > 1.2;) { C.push([y, r, s]); y -= 0.0015; const q = min(at(y), w); s += hypot(q - r, 0.0015); r = q; } C.push([y, r, s]); let k = 0; for (let j = 0; j <= M; j++) { while (k < C.length - 1 && C[k][2] < s * j / M) k++; (Y[j] ??= [])[i] = C[k][0]; (R[j] ??= [])[i] = C[k][1]; } }
   const soft = A => A.map(L => L.map((_, i) => { let s = 0; for (let k = -4; k <= 4; k++) s += L[(i + k + N) % N]; return s / 9; })), y2 = soft(Y), r2 = soft(R);
   const P = (a, v, d = 0) => { const q = clamp(v) * M, j = min(floor(q), M - 1), f = q - j, e = ((a / TAU * N) % N + N) % N, i = floor(e), g = e - i, h = (A, k) => mix(A[k][i], A[k][(i + 1) % N], g), y = mix(h(y2, j), h(y2, j + 1), f) + 0.006 + d - 0.006 * smooth(0.12, 0, v), r = mix(h(r2, j), h(r2, j + 1), f) + 0.005 + d; return V(sin(a) * r, y, S.z * (1 - v) * 0.6 + cos(a) * r); };
   const L = (v0, v1, d0, d1, o) => K.grid(72, o.n, (u, v) => { const a = -PI + u * TAU, k = mix(v0, v1, v), d = mix(d0, d1, v), p = P(a, k, d), n = P(a + 0.04, k, d).sub(P(a - 0.04, k, d)).cross(P(a, k - 0.04, d).sub(P(a, k + 0.04, d))).normalize(); return { at: p.toArray(), n: n.toArray() }; }, { r: 0.85, c, ...o });
   L(0, 0.86, 0, 0, { n: 10, t: 'plain' }); L(0.86, 1, -0.0005, -0.0015, { n: 2, t: 'lace', rep: [14, 1], r: 0.9 }); L(0.86, 0.8, 0, -0.004, { n: 1, t: 'plain', g: 0.7 }); // the linen, its lace, and the hem turned under
-  K.add(lathe([[0.071, 0.012], [0.0745, 0.0], [0.0755, -0.02]], 40), { c, r: 0.85, t: 'plain', b: 'Neck', at: [0, S.y + 0.02, S.z * 0.6 + 0.004], rot: [0.22, 0, 0], s: [1, 1, 1.03] }); }
+  K.add(lathe([[0.071, 0.012], [0.0745, 0.0], [0.0755, -0.02]], 40), { c, r: 0.85, t: 'plain', b: 'Neck', at: [0, S.y + 0.012, S.z * 0.6 + 0.004], rot: [0.34, 0, 0], s: [1, 1, 1.03] }); }
 
 // Washington Irving, 1828: beaver hat, a white stock up to the ears, and the notebook in which he is making Seville up
 DRESS.irving = K => { const h = K.hc, y = v => K.y(v), LINEN = { c: 0xf1ede2, t: 'plain', r: 0.75 };
@@ -830,7 +830,7 @@ DRESS.tejedora = K => { const h = K.hc, y = v => K.y(v), LIN = { c: 0xcdc3a6, t:
   flag(0, 1, 0, 1, 36, 16, { c: GREEN, t: 'wool', rep: [6, 4] }, 0); flag(0.02, 0.97, 0.04, 0.17, 36, 2, { c: 0xd8b45a, t: 'kufic', rep: [6, 1] }, 0.002); flag(0.02, 0.97, 0.83, 0.96, 36, 2, { c: 0xd8b45a, t: 'kufic', rep: [6, 1] }, 0.002);
   { const C = D(0.5, 0.5); for (let i = 0; i < 2; i++) flag(0.36 + i * 0.02, 0.62 - i * 0.02, 0.3, 0.7, 2, 2, { c: i ? 0x6a2430 : 0xb79a55, t: 'burlap', rep: [1, 1] }, 0.003 + i * 0.0015); }      // a patch on a patch
   K.carry = 'pole'; };
-DRESS.tejedor = (K, o) => { const y = v => K.y(v), n = abs(floor(o?.seed ?? 0)) % 2, c = [0x4a5a7a, 0x8a7440][n], LIN = { c: 0xd2c8ac, t: 'burlap', r: 0.95 };
+DRESS.tejedor = (K, o) => { K.plate = 0.098; const y = v => K.y(v), n = abs(floor(o?.seed ?? 0)) % 2, c = [0x4a5a7a, 0x8a7440][n], LIN = { c: 0xd2c8ac, t: 'burlap', r: 0.95 };
   robe(K, { c, y1: y([0.52, 0.46][n]), flare: 0.1, nu: 64, nv: 8, off: 0.034 }); for (const s of [1, -1]) { K.sleeve(s, -0.05, 0.72, 0.092, 0.084, { c, t: 'wool', r: 0.95, nv: 3, nu: 16, puff: 0.01 }); K.sleeve(s, 0.7, 1.97, 0.072, 0.056, { ...LIN, nv: 8, nu: 16, rep: [2, 4] }); }
   K.belt(1.02, 0.045, { ...HIDE, off: 0.054, hull: true, nu: 40 }); golilla(K, 0xd2c8ac, 0.1);
   { const P = K.on(0.62, y(1.0), 0.066, { hull: true }).at; K.add(sph(0.03, 12, 8), { ...WOOD, c: 0xa97a48, at: P, rot: [0, 0.62, 0.5], s: [0.55, 3.3, 0.5] }); K.add(cyl(0.011, 0.011, 0.07, 8), { c: 0x2f7a45, t: 'wool', r: 1, at: [P[0] + 0.006, P[1], P[2] + 0.012], rot: [0, 0.62, 0.5] }); }      // his shuttle, with green thread still in it
