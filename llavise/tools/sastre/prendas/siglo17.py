@@ -17,12 +17,12 @@ TELAS['jubon'] = dict(peso=.34, ku=1700, kv=1900, ks=330, b=(9e-5, 1.2e-4), mu=.
 
 
 BASE = dict(n='', pano=('terciopelo', '5a0f1e'), manga=('saten', '6e1526'), boton=('saten', 'b08a3c'), media=('punto', '7a1a2c'), lino=('lino', 'e9e2d2'), capa=('terciopelo', '480c1b'), rico=True, faltan=(), manga_r=1., tela_manga='jubon', cruz=None, botones=13, r_boton=.0068, lado=6,
-            falda=1., vuelo=1., valona=.108, vuelta=.090, encaje=True, capa_de=.98, capa_a=np.pi + 1.05, capa_l=.66, capa_corte=3.45, tela_ropa='ropilla', tela_capa='capa')   # what each person changes
+            falda=1., vuelo=1., valona=.108, vuelta=.090, encaje=True, capa_de=.98, capa_a=np.pi + 1.05, capa_l=.66, capa_corte=3.45, ala=.046, tela_ropa='ropilla', tela_capa='capa')   # what each person changes
 
 
-def talle(C, H, d=.011, pico=1.045, lado=1.085, atras=1.092, hombro=.196, cuello=(.073, 1.546), pit=1.490, nuca=1.538):
+def talle(C, H, d=.011, pico=1.045, lado=1.085, atras=1.092, hombro=.196, cuello=(.073, 1.546), pit=1.490, nuca=1.538, axila=1.305):
     """the seams of a fitted body, person's left: shoulder and side seams lie towards the back, the waist dips to a point in front"""
-    L = {}; l = lambda p, n=40, s=d: H.linea(p, s, n); hc, ht = (cuello[0], cuello[1], -.022), (hombro, 1.470, -.056); ax = (.170, 1.305, -.012); ci = (.150, lado, -.052); pi, nu = (0, pit, .09), (0, nuca, -.10)
+    L = {}; l = lambda p, n=40, s=d: H.linea(p, s, n); hc, ht = (cuello[0], cuello[1], -.022), (hombro, 1.470, -.056); ax = (.170, axila, -.012); ci = (.150, lado, -.052); pi, nu = (0, pit, .09), (0, nuca, -.10)
     L['cuello_d'] = l([pi, (.045, pit + .009, .075), (.072, pit + .034, .035), hc]); L['cuello_e'] = l([nu, (.040, nuca + .002, -.092), (.066, nuca + .008, -.062), hc]); L['hombro'] = l([hc, (.135, 1.512, -.045), ht])
     L['sisa_d'] = l([ht, (.182, 1.44, .012), (.158, 1.385, .058), (.158, 1.335, .052), ax], 60); L['sisa_e'] = l([ht, (.184, 1.43, -.085), (.168, 1.37, -.098), (.166, 1.325, -.068), ax], 60)
     L['costado'] = l([ci, (.155, 1.19, -.045), ax]); L['centro_d'] = l([(0, pico, .14), (0, 1.2, .14), (0, 1.36, .13), pi]); L['centro_e'] = l([(0, atras, -.11), (0, 1.25, -.11), (0, 1.42, -.12), nu])
@@ -146,9 +146,15 @@ def ropilla(C, E):
     # skirts: each laps over the one behind it
     F = {}; S = [('tal1', L['talle_d'], 0, wd, .150 * E['falda'], .16), ('tal2', L['talle_d'], wd, 1, .145 * E['falda'], .24), ('tal3', L['talle_e'], 1, we, .140 * E['falda'], .26), ('tal4', L['talle_e'], we, 0, .140 * E['falda'], .22)]
     for i, (n, W, a, b, l, ab) in enumerate(S): P = faldilla(H, W, a, b, l, ab, (0 if i == 0 else .020, .020 if i < 3 else 0), (.000 if i == 0 else -.001, .007 if i < 3 else 0)); P[-1] = pasos(tramo(W, a, b), P.shape[1] - 1); F[n] = Parche([('bajo', P[0])], [('filo_t', P[:, -1])], [('alto', P[-1])], [('filo_d', P[:, 0])] if i else [('filo_d', P[:7, 0]), ('junta', P[6:, 0])], P.shape[1] - 1, P.shape[0] - 1, puntos=P).hilo('medio')
-    # wings: a crescent over the head of the sleeve
-    f = np.r_[np.linspace(no[0], 0, 13), np.linspace(0, -no[1], 13)[1:]]; A = M.aro(f); ax = M.e[12] - M.e[0]; ax /= np.linalg.norm(ax); c0 = M.e[0]; o = A - c0; o -= (o @ ax)[:, None] * ax; o /= np.linalg.norm(o, axis=1, keepdims=True); w = .052 * np.clip(np.sin(np.pi * np.linspace(0, 1, 25)), 0, 1) ** .55 + .004; q = np.linspace(1, 0, 6); P = np.stack([HB.aparta(A + (ax * .90 + o * .42) * (w * z)[:, None], .010 * min(1, z * 4)) + o * (.004 * min(1, z * 4)) for z in q]); P[-1] = A
-    al = Parche([('filo', P[0])], [('t', P[:, -1])], [('sisa_d', A[:13]), ('sisa_e', A[12:])], [('d', P[:, 0])], 24, 5, puntos=P).hilo('medio')
+    # wings: a crescent over the head of the sleeve. Cut with the arms down, lying on the sleeve with its free edge a finger's breadth off, and only then taken to the rest pose: cut there, with the arms out, they stood up like horns when the arms came down
+    f = np.r_[np.linspace(no[0], 0, 13), np.linspace(0, -no[1], 13)[1:]]; an = E['ala'] * np.clip(np.sin(np.pi * np.linspace(0, 1, 25)), 0, 1) ** .55 + .004; q = np.linspace(1, 0, 6); Mg = M(f, np.linspace(0, .30, 31)); Wg = C.pesos(Mg.reshape(-1, 3))[0].reshape(31, 25, -1)
+    for _ in range(8): Wg[1:-1] = .5 * Wg[1:-1] + .25 * (Wg[2:] + Wg[:-2]); Wg[:, 1:-1] = .5 * Wg[:, 1:-1] + .25 * (Wg[:, 2:] + Wg[:, :-2])
+    Wg /= Wg.sum(2, keepdims=True); C2 = brazos_abajo(C); Q = C2.piel(Mg.reshape(-1, 3), Wg.reshape(-1, Wg.shape[2]), C2.M).reshape(Mg.shape); n = np.cross(np.gradient(Q, axis=1), np.gradient(Q, axis=0)); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-12; n *= np.sign((n * (Q - Q.mean(1, keepdims=True))).sum(2).mean())
+    P = np.zeros((6, 25, 3)); Pe = P.copy(); W = np.zeros((6, 25, Wg.shape[2]))   # Pe: where it waits, farther off than it is cut, so that the first coarse fall does not take it through the sleeve
+    for k in range(25):
+        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q[:, k], axis=0), axis=1))]
+        for r_, z in enumerate(q): g = lambda V: np.array([np.interp(an[k] * z, l, V[:, k, i]) for i in range(V.shape[2])]); P[r_, k] = g(Q) + g(n) * (.0015 * min(1, z * 5) + .0060 * z ** 1.5); Pe[r_, k] = P[r_, k] + g(n) * .014 * z ** .7; W[r_, k] = g(Wg)
+    al = Parche([('filo', P[0])], [('t', P[:, -1])], [('sisa_d', P[-1, :13]), ('sisa_e', P[-1, 12:])], [('d', P[:, 0])], 24, 5, puntos=P).hilo('medio'); al.X = C2.desnuda(Pe.reshape(-1, 3), W.reshape(-1, W.shape[2])); A = M.aro(f); al.X[-25:] = A
     # standing collar, stiff, a little closer above than below
     q = np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]); m = cuenta([('a', L['cuello_d']), ('b', L['cuello_e'])], 24); B = np.vstack([pasos(L['cuello_d'], m[0]), pasos(L['cuello_e'][::-1], m[1])[1:]]); cn = np.array([0, 0, -.004]); r = B - cn; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); P = np.stack([B + np.array([0, 1., 0]) * z * .046 - r * z * .006 for z in np.linspace(0, 1, 6)]); P[:, 0, 0] = 0; P[:, -1, 0] = 0; P[1:] = HB.aparta(P[1:].reshape(-1, 3), .006).reshape(P[1:].shape); P[:, 0, 0] = 0; P[:, -1, 0] = 0
     cu = Parche([('a_d', pasos(L['cuello_d'], m[0])), ('a_e', pasos(L['cuello_e'][::-1], m[1]))], [('nuca', P[:, -1])], [('alto', P[-1])], [('frente', P[:, 0])], 24, 5, puntos=P).hilo('medio')
@@ -168,7 +174,7 @@ def ropilla(C, E):
         if k[:6] == 'cuello': h += r2(P, m)
         for e in dict(ftal=('filo_d', 'filo_t', 'bajo'), ala_=('filo',), cuel=('alto',)).get(k[:4], ()): h += cordon(*cerca(b[e], P)) if E['rico'] else pespunte(*cerca(b[e], P))
         return h
-    G.meta = dict(capas=[E['n'] + '_calzon'], color=(.20, .012, .03), dobladillo=['puno'], propio0=True, tope0=.006, cae=120, etapas=[dict(h=.013), dict(h=.009), dict(h=.007)], relieve=relieve, clase='fija', orden=1,
+    G.meta = dict(capas=[E['n'] + '_calzon'], color=(.20, .012, .03), dobladillo=['puno'], propio0=True, tope0=.006, cae=120, etapas=[dict(h=.013), dict(h=.009), dict(h=.007)], relieve=relieve, clase='fija', orden=1, capa=lambda k: int(k[:3] == 'ala'),
         telas=[tj(E['pano']), tj(E['manga']), tj(E['boton'])], zona=lambda B: np.char.startswith(B['p'].astype(str), 'manga').astype(int)); G.puestos, G.tela_boton = [('del_i', b, E['r_boton']) for i, b in enumerate(G.botones) if i not in E['faltan']], 2
     if E['cruz']: y = G.botones[3][1]; x = np.interp(y, *(np.asarray(ce)[np.argsort(np.asarray(ce)[:, 1])].T[::-1])); G.parches = [('del_i', calatrava(.040) + [x + .075, y], len(G.meta['telas']))]; G.meta['telas'].append(tj(E['cruz']))
     return G
@@ -250,7 +256,7 @@ def ferreruelo(C, E):
 def persona(C, E, *partes):
     """all that somebody wears and does not swing, as one garment for hace.py (drape the parts first)"""
     from remata import une
-    return une(E['n'], [p(C, E) for p in partes])
+    return une(E['n'], [p(C, E) for p in partes], media=tj(E['media']), primero=min(2, len(partes) - 1))   # the ropilla's cloth goes first in the list. The feet of the stockings are added at the end; shoes: zapatos.py
 
 
 def dibujo(M, que, cuerpo='hombre'):

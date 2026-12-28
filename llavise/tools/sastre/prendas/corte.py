@@ -55,6 +55,18 @@ class Horma:
         t, w, _ = cerca(P, s.X, s.F, 16); f = (s.X[s.F[t]] * w[..., None]).sum(1); n = (s.N[s.F[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); h = ((P - f) * n).sum(1); return P + n * np.maximum(d - h, 0)[:, None]
 
 
+def cae_recto(C, desde=1.34, z0=-.005):
+    """for Horma(llena=...): under the fullest place of each side the stand goes straight down, as loose cloth does; never in again"""
+    g = C.grupo(*BRAZO) < .5
+    def f(X):
+        X = X.copy(); k = np.flatnonzero(g & (X[:, 1] < desde) & (X[:, 1] > .25)); r = np.hypot(X[k, 0], X[k, 2] - z0); a = np.arctan2(X[k, 0], X[k, 2] - z0); na, ny = 48, 56; ia = np.round((a + np.pi) / (2 * np.pi) * na).astype(int) % na; iy = np.clip(((desde - X[k, 1]) / (desde - .25) * ny).astype(int), 0, ny - 1); R = np.zeros((ny, na)); np.maximum.at(R, (iy, ia), r)
+        for _ in range(3): R = np.maximum(R, .5 * (np.roll(R, 1, 1) + np.roll(R, -1, 1)))
+        R = np.maximum.accumulate(R, 0)
+        for _ in range(4): R = .5 * R + .25 * (np.roll(R, 1, 1) + np.roll(R, -1, 1)); R[1:-1] = .5 * R[1:-1] + .25 * (R[2:] + R[:-2])
+        fa = (a + np.pi) / (2 * np.pi) * na; fy = np.clip((desde - X[k, 1]) / (desde - .25) * ny - .5, 0, ny - 1.001); i0, j0 = np.floor(fa).astype(int), np.floor(fy).astype(int); u, v = fa - i0, fy - j0; i0 %= na; i1 = (i0 + 1) % na; q = (R[j0, i0] * (1 - u) + R[j0, i1] * u) * (1 - v) + (R[j0 + 1, i0] * (1 - u) + R[j0 + 1, i1] * u) * v; t = suave(desde, desde - .10, X[k, 1]); e = 1 + t * np.maximum(q / np.maximum(r, 1e-6) - 1, 0); X[k, 0] *= e; X[k, 2] = z0 + (X[k, 2] - z0) * e; return X
+    return f
+
+
 def aplana(X, T, Y, veces=80):
     """lays a piece of surface flat with the least stretch (as rigid as possible, from the start Y): flat points, worst and middle stretch"""
     a, b, c = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; e = b - a; l = np.linalg.norm(e, axis=1); e /= l[:, None]; f = c - a; px = (f * e).sum(1); py = np.linalg.norm(f - px[:, None] * e, axis=1); R = np.stack([np.zeros((len(T), 2)), np.c_[l, 0 * l], np.c_[px, py]], 1)
@@ -177,9 +189,29 @@ def piernas(X, W, nombres):
     X = X.copy(); g = W[:, [i for i, n in enumerate(nombres) if any(q in n for q in ('Thigh', 'Calf', 'Foot'))]].sum(1); y = X[:, 1]; k = np.flatnonzero((g > .5) & (y < .57) & (y > .075)); P = X[k] * [1, 1, 1]; m = np.sign(P[:, 0]); P[:, 0] *= m; c = anillo_pierna(P[:, 1], 0 * m + np.pi / 2); f = anillo_pierna(P[:, 1], 0 * m); a = np.arctan2(P[:, 0] - np.interp(P[:, 1], PIERNA[::-1, 0], PIERNA[::-1, 1]), P[:, 2] - c[:, 2]); Q = anillo_pierna(P[:, 1], a); t = (suave(.56, .49, P[:, 1]) * suave(.078, .105, P[:, 1]))[:, None]; P = P * (1 - t) + Q * t; P[:, 0] *= m; X[k] = P; return X
 
 
+def barriga(X, W, nombres, sale=.075, y0=1.06):
+    """a stout man: belly, flanks and chest filled out; legs as in piernas"""
+    X = piernas(X, W, nombres); g = W[:, [i for i, n in enumerate(nombres) if any(q in n for q in ('Pelvis', 'Spine', 'Thigh', 'Clavicle'))]].sum(1); y = X[:, 1]; b = np.exp(-((y - y0) / np.where(y > y0, .175, .105)) ** 2) * g * suave(.76, .86, y); f = X[:, 2] - .01; a = np.arctan2(X[:, 0], f)
+    d = b * sale * np.where(np.cos(a) > 0, .42 + .58 * np.clip(np.cos(a), 0, 1) ** 1.5, .42 - .12 * -np.cos(a)); r = np.hypot(X[:, 0], f) + 1e-9; X[:, 0] += X[:, 0] / r * d; X[:, 2] += f / r * d; return X
+
+
+def brazos_abajo(C, g=34.):
+    """the same body with its arms lowered g degrees, as people stand in the game: what sits on the shoulder is cut there and taken back to rest with C2.desnuda"""
+    import copy
+    D = copy.copy(C); M = np.tile(np.eye(4), (len(C.nombres), 1, 1)); nom = [n.replace('Bip01_', '') for n in C.nombres]
+    for l, m in (('L', -1), ('R', 1)):
+        i = nom.index(l + '_UpperArm'); a = np.radians(g) * m; R = np.eye(4); R[:2, :2] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]; c = C.rest[i][:3, 3]; R[:3, 3] = c - R[:3, :3] @ c; baja = {i}
+        for j in range(len(nom)):   # the bone and all that hangs from it
+            k = j
+            while k >= 0 and k not in baja and C.par[k] != k: k = int(C.par[k])
+            if k in baja: baja.add(j)
+        for j in baja: M[j] = R
+    return D.pon(M)
+
+
 def cuerpo_nuevo(de, a, f=piernas):
     d = dict(np.load(de, allow_pickle=False)); d['V'] = f(d['V'].astype(float), d['W'].astype(float), [str(x) for x in d['names']]); np.savez_compressed(a, **d)
 
 
 if __name__ == '__main__':
-    import sys; cuerpo_nuevo(*sys.argv[1:3])
+    import sys; cuerpo_nuevo(*sys.argv[1:3], *([globals()[sys.argv[3]]] if len(sys.argv) > 3 else []))   # in.npz out.npz [barriga]

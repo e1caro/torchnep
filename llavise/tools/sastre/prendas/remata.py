@@ -6,28 +6,30 @@ import sys, os, json, copy
 import numpy as np
 
 
-def une(nombre, Gs, sale=None):
+def une(nombre, Gs, sale=None, media=None, primero=0):
     from patron import Prenda, donde
     sale = sale or (sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']); G = Prenda(nombre); de = {}; telas = []; q = {k: [] for k in ('X', 'T', 'TV', 'V', 'W', 'pz')}; noms = []; nx = nv = 0; bot = []; par = []; base = []
+    def tl_(z): return telas.index(z) if z in telas else telas.append(z) or len(telas) - 1   # each cloth once in the list
+    tl_(Gs[primero].meta['telas'][0])
     for i, g in enumerate(Gs):
-        z = np.load(f'{sale}/{g.n}.npz'); f = chr(97 + i); T = z['T']; X = z['X']
+        mp = np.array([tl_(t) for t in g.meta['telas']]); base.append(mp); z = np.load(f'{sale}/{g.n}.npz'); f = chr(97 + i); T = z['T']; X = z['X']
         for k, p in g.p.items(): p = copy.copy(p); p.n = f'{f}_{k}'; G.p[p.n] = p; de[p.n] = (g, k)
         for a, b, inv in g.c: G.c.append(([f'{f}_{a[0]}', a[1]], [f'{f}_{b[0]}', b[1]], inv))
         q['X'].append(X); q['T'].append(T + nx); q['TV'].append(z['TV'] + nv); q['V'].append(z['V']); q['W'].append(z['W'] + nx); q['pz'].append(z['pz'] + len(noms)); ns = [str(n) for n in z['piezas']]
         for k, P, r in getattr(g, 'puestos', []):
-            t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=len(telas) + g.tela_boton))
+            t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=int(mp[g.tela_boton])))
         for k, P, tl in getattr(g, 'parches', []):   # something flat sewn on: an outline on the pattern
-            Q, tr = relleno(np.asarray(P, float)); t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], Q); c = X[T[t[j]]]; n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); par.append(dict(p=(c * w[..., None]).sum(1).tolist(), n=n.tolist(), u=Q.tolist(), t=tr.tolist(), tela=len(telas) + tl))
-        noms += [f'{f}_{n}' for n in ns]; nx += len(X); nv += len(z['V']); base.append(len(telas)); telas += g.meta['telas']
+            Q, tr = relleno(np.asarray(P, float)); t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], Q); c = X[T[t[j]]]; n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); par.append(dict(p=(c * w[..., None]).sum(1).tolist(), n=n.tolist(), u=Q.tolist(), t=tr.tolist(), tela=int(mp[tl])))
+        noms += [f'{f}_{n}' for n in ns]; nx += len(X); nv += len(z['V'])
     np.savez(f'{sale}/{nombre}.npz', piezas=np.array(noms), **{k: np.concatenate(v) for k, v in q.items()}); idx = {id(g): i for i, g in enumerate(Gs)}
     def relieve(_, k, P): g, k0 = de[k]; f = g.meta.get('relieve'); return f(g, k0, P) if f else np.zeros(len(P))
     def zona(B):
         o = np.zeros(len(B['p']), int); p = B['p'].astype(str)
-        for i, g in enumerate(Gs): m = np.char.startswith(p, chr(97 + i) + '_'); o[m] = base[i] + (g.meta['zona'](dict(p=np.array([s[2:] for s in p[m]]), V=B['V'][m], X=B['X'][m])) if 'zona' in g.meta else 0)
+        for i, g in enumerate(Gs): m = np.char.startswith(p, chr(97 + i) + '_'); o[m] = base[i][g.meta['zona'](dict(p=np.array([s[2:] for s in p[m]]), V=B['V'][m], X=B['X'][m])) if 'zona' in g.meta else 0]
         os.makedirs(f'{sale}/{nombre}', exist_ok=True); oc = np.zeros(len(p), bool); cp = np.zeros(len(p), np.uint8)   # for the second half: what is hidden, and how far out each point lies
-        for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = g.meta['oculta'](k0, B['X'][m]) if 'oculta' in g.meta else False; cp[m] = g.meta.get('capa', 0)
+        for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = g.meta['oculta'](k0, B['X'][m]) if 'oculta' in g.meta else False; ca = g.meta.get('capa', 0); cp[m] = ca(k0) if callable(ca) else ca
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); zona.i += 1; return o
-    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par), open(f'{sale}/{nombre}/botones.json', 'w'))
+    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
     if len(Gs) == 1 and 'suelto' in Gs[0].meta: G.meta['suelto'] = lambda B, C: Gs[0].meta['suelto'](B, C)
     return G
@@ -48,7 +50,7 @@ def boton(p, n, r, lados, llano):
 
 def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
-    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par = bot['botones'], bot['parches']; im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, pie = bot['botones'], bot['parches'], bot.get('pies'); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp = r('oculta', bool, 1), r('capa', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
         T = T[~oc[T].all(1)]; D['pos'] = D['pos'] + D['nor'] * (cp * (.0014, .0034, .007)[i])[:, None].astype(np.float32); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; arbol = cKDTree(D['pos'])
@@ -59,6 +61,7 @@ def remata(d):
         for b in par:   # it takes weights and looseness from the cloth under it
             X, N, u, t = [np.array(b[q]) for q in 'pnut']; k = arbol.query(X)[1]; c = D['col'][k].copy(); c[:, 1] = 255; c[:, 2] = b['tela'] * 16 + 8; T = np.vstack([T, t + len(D['pos'])]); ex = np.ptp(u, 0).max()
             for a, v in dict(pos=X + N * (.0016, .005, .010)[i], nor=N, uv0=liso + (u - u.mean(0)) / ex * 12 / R, uv1=u, col=c, jo=D['jo'][k], we=D['we'][k]).items(): D[a] = np.vstack([D[a], v.astype(D[a].dtype)])
+        if pie is not None: import zapatos; T = zapatos.pies(D, T, i, meta['huesos'], liso, R, pie)
         for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
         T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons")
     json.dump(meta, open(d + '/meta.json', 'w'))
