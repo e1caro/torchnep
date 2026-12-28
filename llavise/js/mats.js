@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { cargaObjetos } from './objetos.js';
 import { juntos } from './juntos.js';
+import { astc, hayAstc, huella, pintados, apunta, trae } from './astc.js';
 
 /** Metres covered by one copy of each pattern (square). */
 export const METRES = {
@@ -756,6 +757,7 @@ async function carve(M, names, { pic, quality, dress }) {
 function pictures(aniso, texs) {
   const got = new Map(), O = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   return (file, size, w, srgb) => { const k = file + (srgb ? '|s' : ''); if (!got.has(k)) got.set(k, (async () => {
+    const c = await astc(file, size, srgb); if (c) { if (w) { c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.setScalar(1 / w); } c.anisotropy = w ? aniso : Math.min(4, aniso); texs.push(c); return c; }
     const r = await fetch(new URL(`../assets/${file}.webp`, import.meta.url)); if (!r.ok) throw new Error(`${file}: ${r.status}`); const b = await r.blob(); let im = await createImageBitmap(b, O); if (im.width > size) { const a = im; im = await createImageBitmap(b, { ...O, resizeWidth: size, resizeHeight: Math.round(size * a.height / a.width), resizeQuality: 'high' }); a.close(); }
     const t = new THREE.Texture(im); t.flipY = false; if (w) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / w); } t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = w ? aniso : Math.min(4, aniso); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t);
     const n = im.width, h = im.height; t.onUpdate = () => { t.onUpdate = null; im.close(); t.image = { data: null, width: n, height: h }; }; return t; })()); return got.get(k); };
@@ -803,24 +805,34 @@ function roomGlass(m, rooms, lit) {
 }
 
 // ───────────────────────────── the export ─────────────────────────────
+const TOOLS = [octave, fbm, fields, blur, normals, roughMetal, courses, brush, stamp, glaze, tileGrid, METRES && JSON.stringify(METRES)];   // what the painters share: if it changes, what was baked is out of date
 export function makeMaterials(opts = {}) {
   // sizes in pixels of one copy of a pattern. wide: the patterns that cover 2.4 m or more (whitewash, plaster, stone, flags), which
   // would otherwise have the fewest pixels to the metre; big: the other main surfaces; half and small: the rest
   const SZ = { ultra: [2048, 2048, 1024], high: [2048, 1024, 512], med: [1024, 512, 512], low: [512, 512, 256] }[opts.quality ?? 'high'] ?? [2048, 1024, 512];   // med: the 1024 px sheets were 220 MB on the graphics card; brick, setts, tiles and wood at 512 still have 320 to 850 px to the metre
   const t0 = performance.now(), [wide, big, half] = SZ, small = Math.max(128, half >> 1), aniso = opts.anisotropy ?? 4, M = {}, texs = [], times = {}, deep = opts.relief ?? (opts.quality === 'ultra' || (opts.quality ?? 'high') === 'high');
-  const GT = grainTex(aniso); texs.push(GT);
+  const GT = grainTex(aniso); texs.push(GT); const later = [];
   const tex = (data, n, metres, srgb) => { const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / metres); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t);
     t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: n, height: n }; };   // on the graphics card now: let the copy in memory go
     return t; };
   const put = (name, s, p = {}, rich = null) => {
-    const w = METRES[name], N = s.N, { tilt = 0, bump = 1, ...rest } = p;
+    const w = METRES[name]; let own = null;
+    if (Array.isArray(s)) {   // [painter, points]: a phone finds it painted (js/astc.js)
+      const [paint, N] = s, key = huella(paint, ...TOOLS); if (hayAstc('pintado/' + name)) { const mat = M[name] ??= new THREE.MeshStandardMaterial({ name });
+        later.push(pintados(key, [name, N, true], [name + '_n', N], [name + '_r', N >> 1]).then(T => { if (!T) { put(name, paint(N), p, rich); return; } for (const t of T) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / w); t.anisotropy = aniso; texs.push(t); } wear(mat, T[0], T[1], T[2], T.metal, p, rich, w); })); return mat; }
+      s = paint(N); own = key; }
+    const N = s.N, { tilt = 0, bump = 1 } = p;
     if (!s.nt) { const d = normals(s.H, N, w, s.ID, tilt, bump); if (s.F) for (let i = 0; i < s.F.length; i++) d[i * 4 + 3] = s.F[i];
       else { let lo = Infinity, hi = -Infinity; const H = s.H; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h < lo) lo = h; if (h > hi) hi = h; } const k = 255 / (hi - lo || 1); for (let i = 0; i < H.length; i++) d[i * 4 + 3] = (H[i] - lo) * k; s.depth = Math.min(0.05, hi - lo); }   // height, for relief
       s.nt = tex(d, N, w); }
-    const mat = M[name] ?? new THREE.MeshStandardMaterial({ name }); Object.assign(mat, { roughness: 1, metalness: 0, map: tex(s.C, N, w, true), normalMap: s.nt, roughnessMap: s.rt ?? (s.rt = tex(roughMetal(s.R, s.Me, N), N >> 1, w)), needsUpdate: true }); mat.setValues(rest);
-    if (s.Me) { mat.metalness = 1; mat.metalnessMap = mat.roughnessMap; }
-    if (rich) enrich(mat, { ...rich, grainTex: GT, gscale: w / 0.3, relief: deep && rich.relief && s.depth ? rich.relief * s.depth / w : 0 });
-    M[name] = mat; return mat;
+    if (!s.rt) s.rt = tex(roughMetal(s.R, s.Me, N), N >> 1, w); if (own) { apunta(name, own, s.C, N, N, { s: 1 }); apunta(name + '_n', own, s.nt.image.data, N, N, { solid: 1 }); apunta(name + '_r', own, s.rt.image.data, N >> 1, N >> 1, s.Me ? { m: 1 } : {}); }
+    return wear(M[name] ?? new THREE.MeshStandardMaterial({ name }), tex(s.C, N, w, true), s.nt, s.rt, !!s.Me, p, rich, w, s.depth);
+  };
+  const wear = (mat, map, normalMap, roughnessMap, metal, { tilt, bump, ...rest }, rich, w, depth = 0) => {
+    Object.assign(mat, { roughness: 1, metalness: 0, map, normalMap, roughnessMap, needsUpdate: true }); mat.setValues(rest);
+    if (metal) { mat.metalness = 1; mat.metalnessMap = mat.roughnessMap; }
+    if (rich) enrich(mat, { ...rich, grainTex: GT, gscale: w / 0.3, relief: deep && rich.relief && depth ? rich.relief * depth / w : 0 });
+    return M[mat.name] = mat;
   };
   let last = performance.now(); const lap = n => { const t = performance.now(); times[n] = +(t - last).toFixed(1); last = t; }, D = THREE.DoubleSide;
   // the main surfaces come carved from files (assets/mat); the painter does the rest, and those too if the files are not there
@@ -834,20 +846,20 @@ export function makeMaterials(opts = {}) {
     if (want('piedra') || want('piedraHumeda')) { const s = paintPiedra(wide), rich = { macro: 0.24, mscale: 0.27, rough: 0.05, grain: 0.6, relief: 1 }; want('piedra') && put('piedra', s, { tilt: 0.02 }, rich); s.C = s.C2; s.R = s.R2; s.rt = null; want('piedraHumeda') && put('piedraHumeda', s, {}, { ...rich, macro: 0.25, rough: 0.16 }); } lap('piedra+humeda');
     want('adoquin') && put('adoquin', paintAdoquin(big), { tilt: 0.06 }, { macro: 0.18, mscale: 0.21, rough: 0.14, grain: 0.6, relief: 1.2 }); lap('adoquin');
     want('losa') && put('losa', paintLosa(wide), { tilt: 0.012 }, { macro: 0.12, mscale: 0.29, rough: 0.12, grain: 0.5, relief: 1 }); lap('losa');
-    want('barro') && put('barro', paintBarro(big), { tilt: 0.02 }, { macro: 0.14, mscale: 0.23, rough: 0.12, grain: 0.45, relief: 1 }); lap('barro');
-    want('azulejoA') && put('azulejoA', paintAzulejoA(big), { tilt: 0.012 }, { macro: 0.07, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.07 }); lap('azulejoA');
-    want('azulejoB') && put('azulejoB', paintAzulejoB(big), { tilt: 0.04 }, { macro: 0.08, mscale: 0.19, rough: 0.05 }); lap('azulejoB');
-    want('azulejoC') && put('azulejoC', paintAzulejoC(big), { tilt: 0.012 }, { macro: 0.06, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.05 }); lap('azulejoC');
+    want('barro') && put('barro', [paintBarro, big], { tilt: 0.02 }, { macro: 0.14, mscale: 0.23, rough: 0.12, grain: 0.45, relief: 1 }); lap('barro');
+    want('azulejoA') && put('azulejoA', [paintAzulejoA, big], { tilt: 0.012 }, { macro: 0.07, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.07 }); lap('azulejoA');
+    want('azulejoB') && put('azulejoB', [paintAzulejoB, big], { tilt: 0.04 }, { macro: 0.08, mscale: 0.19, rough: 0.05 }); lap('azulejoB');
+    want('azulejoC') && put('azulejoC', [paintAzulejoC, big], { tilt: 0.012 }, { macro: 0.06, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.05 }); lap('azulejoC');
     want('yeso') && put('yeso', paintYeso(big), {}, { macro: 0.1, mscale: 0.19, rough: 0.05, grain: 0.25 }); lap('yeso');
     want('teja') && put('teja', paintTeja(big), { tilt: 0.04 }, { macro: 0.18, mscale: 0.23, rough: 0.04, grain: 0.45, relief: 1 }); lap('teja');
 
     want('tierra') && put('tierra', paintTierra(big), {}, { macro: 0.12, mscale: 0.23, detail: 0.5, dscale: 3.7, grain: 0.6 });
     want('madera') && put('madera', paintMadera(big, METRES.madera, 8, 51, [80, 51, 33], { vary: 0.34, knots: 0.6, wave: 30, rings: 9, ring: 0.14, crack: 0.8, relief: 1, rough: 0.62 }), { tilt: 0.02 }, { macro: 0.14, mscale: 0.27, rough: 0.08, grain: 0.3 });
     want('maderaClara') && put('maderaClara', paintMadera(big, METRES.maderaClara, 8, 57, [176, 134, 88], { vary: 0.22, knots: 0.7, wave: 24, rings: 11, ring: 0.12, crack: 0.45, relief: 0.8, rough: 0.76 }), { tilt: 0.02 }, { macro: 0.12, mscale: 0.27, rough: 0.05, grain: 0.3 });
-    want('tronco') && put('tronco', paintTronco(half)); lap('tierra+wood');
-    want('hierro') && put('hierro', paintHierro(half), { metalness: 0.85 }); want('bronce') && put('bronce', paintBronce(half), {}, { macro: 0.16, mscale: 0.29, rough: 0.08 }); want('oro') && put('oro', paintOro(half), { metalness: 1, tilt: 0.03 }); want('plata') && put('plata', paintPlata(half), { metalness: 1 }); want('marmol') && put('marmol', paintMarmol(half), {}, { macro: 0.05, mscale: 0.31, rough: 0.03 }); lap('metals+marble');
-    want('toldo') && put('toldo', paintToldo(half), { side: D }, { macro: 0.1, mscale: 0.27 }); want('tela') && put('tela', paintTela(half), { side: D }, { macro: 0.12, mscale: 0.21 }); want('hoja') && put('hoja', paintHoja(half), { side: D }, { macro: 0.2, mscale: 0.31 }); lap('cloth+leaf');
-    want('cuerda') && put('cuerda', paintCuerda(small)); want('ceramica') && put('ceramica', paintCeramica(small)); want('negro') && put('negro', paintNegro(small)); want('naranja') && put('naranja', paintNaranja(small), { emissive: 0xf08a1c, emissiveIntensity: 0.06 }); want('flor') && put('flor', paintFlor(small), { side: D });
+    want('tronco') && put('tronco', [paintTronco, half]); lap('tierra+wood');
+    want('hierro') && put('hierro', paintHierro(half), { metalness: 0.85 }); want('bronce') && put('bronce', paintBronce(half), {}, { macro: 0.16, mscale: 0.29, rough: 0.08 }); want('oro') && put('oro', [paintOro, half], { metalness: 1, tilt: 0.03 }); want('plata') && put('plata', [paintPlata, half], { metalness: 1 }); want('marmol') && put('marmol', paintMarmol(half), {}, { macro: 0.05, mscale: 0.31, rough: 0.03 }); lap('metals+marble');
+    want('toldo') && put('toldo', [paintToldo, half], { side: D }, { macro: 0.1, mscale: 0.27 }); want('tela') && put('tela', [paintTela, half], { side: D }, { macro: 0.12, mscale: 0.21 }); want('hoja') && put('hoja', [paintHoja, half], { side: D }, { macro: 0.2, mscale: 0.31 }); lap('cloth+leaf');
+    want('cuerda') && put('cuerda', [paintCuerda, small]); want('ceramica') && put('ceramica', [paintCeramica, small]); want('negro') && put('negro', [paintNegro, small]); want('naranja') && put('naranja', [paintNaranja, small], { emissive: 0xf08a1c, emissiveIntensity: 0.06 }); want('flor') && put('flor', [paintFlor, small], { side: D });
     FIELDS = {}; POOL = {}; // the noise and the work buffers are not needed any more
   };
   paint();
@@ -860,7 +872,7 @@ export function makeMaterials(opts = {}) {
   let ready = Promise.resolve();
   if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048, top = opts.quality !== 'low' && opts.quality !== 'med', fino = top || !!opts.fine; texs.push(ND);
     const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', opts.quality === 'low' ? 256 : sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', { low: 512, med: 1024 }[opts.quality] ?? 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', opts.quality === 'low' ? 256 : 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
-      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), ...['enseres2', 'enseres3'].map(n => cargaObjetos(M, pic, n, !fino ? 1024 : top ? 4096 : 2048, !fino)), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M)].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
+      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), ...['enseres2', 'enseres3'].map(n => cargaObjetos(M, pic, n, !fino ? 1024 : top ? 4096 : 2048, !fino)), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M), trae(opts.quality === 'low'), ...later].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
     ready = carve(M, carved, { pic, quality: opts.quality ?? 'high', dress: k => { const c = CARVED[k]; weather(M[k], c, { metres: METRES[k], grainTex: GT, ground: ND, brick: M.ladrillo, relief: deep ? c.relief ?? 0 : 0, fine: opts.quality !== 'low' }); M[k].needsUpdate = true; } })
       .then(async bad => { await Promise.all(rest); if (bad.length) { only = new Set(bad); paint(); } M.info.carved = +(performance.now() - t0).toFixed(0); }); }
   Object.defineProperty(M, 'ready', { value: ready });

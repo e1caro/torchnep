@@ -5,6 +5,7 @@ import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect,
 import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
+import { puedeAstc } from './astc.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
@@ -148,7 +149,7 @@ const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; 
 export class Gfx {
   constructor(canvas) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; puedeAstc(r);
     r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.scene = new THREE.Scene();

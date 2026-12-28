@@ -6,6 +6,7 @@ import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
+import { huella, toma, apunta } from './astc.js';
 import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
@@ -236,6 +237,7 @@ const TINT = { cream: 0, aqua: 1, black: 2, lemon: 3, red: 4, navy: 5, pink: 6, 
 const TINTS = ['#e6d8b4', '#6fae9e', '#18171b', '#e8b81e', '#8c2018', '#22376e', '#d9799b', '#5b3520', '#c98d26', '#6f7440', '#7ba6c9', '#f3efe6', '#7d8086', '#a9713f', '#56304f', '#2f6b4c'];
 const SIGNS = [['LLAVES', 'de lo perdido y lo cerrado', '#8c2f22', '#f3dfae'], ['TRIANA', 'loza y cacharro', '#f3efe2', '#1f4fa3'], ['COSAS PERDIDAS', 'pregunte por la suya', '#2b4260', '#fbe7b8'], ['MANTONES', 'telas · flecos', '#56304f', '#f4c9d8'], ['NARANJAS', 'agrias y dulces', '#1f5a3a', '#f6a53a'], ['ANTIGÜEDADES', 'lo que ya no suena', '#4d2f1c', '#ffd87c'], ['AFILADOR', 'cuchillos · tijeras', '#1c1c20', '#e2ded2']];
 function goodsMaterial() {
+  const key = huella(goodsMaterial, tileFrame, motif, flower, leaf, esmalta, escribe, marca), ready = toma(key, 'generos'), wear = map => new THREE.MeshStandardMaterial({ map, roughness: 0.62, side: THREE.DoubleSide, name: 'generos' }); if (ready) { ready[0].anisotropy = 4; return wear(ready[0]); }      // a phone finds it painted (js/astc.js)
   const K = atlasK() * nitidez(), S = 256, [c, x] = canvas(2048 * K, 2048 * K), R = rng(5); x.scale(K, K);
   const cell = (i, bg, f, w = 1) => { x.save(); x.beginPath(); x.rect((i % 8) * S, floor(i / 8) * S, S * w, S); x.clip(); x.translate((i % 8) * S, floor(i / 8) * S); x.fillStyle = bg; x.fillRect(0, 0, S * w, S); f(); x.restore(); };
   for (let i = 0; i < 8; i++) cell(i, '#f1ecdc', () => { // plates of Triana
@@ -268,7 +270,7 @@ function goodsMaterial() {
     const t = m1 === 'ligada' ? a[0] + a.slice(1).toLowerCase() : a; escribe(x, t, 256, y1, h1, { mano: m1, col: fg, max: 420, gasto: 'madera', k: 0.6, giro, ...o }); escribe(x, m2 === 'romana' ? b.toUpperCase() : b, 256, 205, h2, { mano: m2, col: i === 0 ? '#e9b64a' : i === 3 ? '#f2d58c' : fg, max: 400, gasto: 'madera', k: 0.4 });
   }));
   sign(7, '#14161c', '#ffc53a', () => { marca(x, 256, 104, 370, { col: '#f6ecd0', llave: '#f2b92c', sombra: '#8c1c14' }); escribe(x, 'Cerrajera', 190, 222, 46, { mano: 'ligada', col: '#f2b92c', giro: -0.04 }); escribe(x, '24 H', 392, 222, 50, { mano: 'bodega', col: '#fff', max: 120 }); });
-  const t = tex(c); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, side: THREE.DoubleSide, name: 'generos' });
+  apunta('_generos', key, c, c.width, c.height, { s: 1 }); return wear(tex(c));
 }
 const inCell = (g, i, w = 1) => { const U = g.attributes.uv, c = i % 8, r = floor(i / 8), e = 0.012; for (let k = 0; k < U.count; k++) U.setXY(k, (c + e + min(1, max(0, U.getX(k))) * (w - 2 * e)) / 8, 1 - (r + 1 - e - min(1, max(0, U.getY(k))) * (1 - 2 * e)) / 8); return g; };
 const HEX = t => TINTS[TINT[t] ?? t];   // the same colours, for what js/objetos.js may paint
