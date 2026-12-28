@@ -6,6 +6,7 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
+import { cuece } from './sombra.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -428,7 +429,7 @@ export class Gfx {
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(); let p = null; juntaTodo(this.scene);
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
+    await Promise.race([Promise.all([p, cuece(r, true)]), new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
@@ -440,7 +441,7 @@ export class Gfx {
   render(dt) {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
-    this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
+    cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
     this.composer.render(dt);
   }
