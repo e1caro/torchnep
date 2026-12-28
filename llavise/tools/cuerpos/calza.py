@@ -88,7 +88,7 @@ def dress(name, src, dst, scale=1.3):
         for g in shoe_mesh(S, R, px, sg, nu=L.get('nu', 15), m=L.get('m', 26)): parts.append((g['pos'], g['nrm'], g['uv'], g['F'], g['J'], g['W'])); add += len(g['F'])
         key = 'upperL' if sg > 0 else 'upperR'
         if key in wants:                                                                            # the normals of the carved upper against the low one
-            g = shoe_mesh(S, R, px, sg, nu=L.get('nu', 15), m=L.get('m', 26))[0]; tri, bar = raster(g['uv'], g['F'], px, pad=3.0); k = np.nonzero(tri >= 0)[0]; T, B, n = frames(g['pos'], g['nrm'], g['uv'], g['F'], tri[k], bar[k]); x, y_, w, h = R[key]; yy = np.clip(k // px - y_, 0, h - 1); xx = np.clip(k % px - x, 0, w - 1); want = turn(wants[key][1][yy, xx], sg); s = encode(want, T, B, n); s[:, :2] /= scale; s /= np.linalg.norm(s, axis=1, keepdims=True); nm.reshape(-1, 3)[k] = np.clip((s + 1) * 127.5, 0, 255)
+            g = shoe_mesh(S, R, px, sg, nu=L.get('nu', 15), m=L.get('m', 26))[0]; tri, bar = raster(g['uv'], g['F'], px, pad=3.0); k = np.nonzero(tri >= 0)[0]; T, B, n = frames(g['pos'], g['nrm'], g['uv'], g['F'], tri[k], bar[k]); x, y_, w, h = R[key]; yy = np.clip(k // px - y_, 0, h - 1); xx = np.clip(k % px - x, 0, w - 1); want = turn(wants[key][1][yy, xx], sg); s = encode(want, T, B, n); s[:, 0] /= scale; s[:, 1] /= -scale; s /= np.linalg.norm(s, axis=1, keepdims=True); nm.reshape(-1, 3)[k] = np.clip((s + 1) * 127.5, 0, 255)
     o = 0; q = Part(); q.morph = {}; q.col = None; ks = zip(*parts); P, N, UV, FF, J, W = ks; off = np.cumsum([0] + [len(a) for a in P]); q.pos, q.nrm, q.uv, q.J, q.W = [np.concatenate(a) for a in (P, N, UV, J, W)]; q.idx = np.concatenate([f + o for f, o in zip(FF, off)]); used = np.unique(q.idx); mp = np.full(len(q.pos), -1); mp[used] = np.arange(len(used)); q.idx = mp[q.idx]
     for a in ('pos', 'nrm', 'uv', 'J', 'W'): setattr(q, a, getattr(q, a)[used])
     d = f'{dst}/{name}'; shutil.rmtree(d, ignore_errors=True); save(q, d, 'body', ['c', 'n'], dict(rects={k: [v[0] / px, v[1] / px, (v[0] + v[2]) / px, (v[1] + v[3]) / px] for k, v in R.items()})); Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).save(d + '/body_c.png', compress_level=3); Image.fromarray(np.clip(nm, 0, 255).round().astype(np.uint8)).save(d + '/body_n.png', compress_level=3); print(name, 'shoes', add, 'was', n0, 'body', len(q.idx), 'lowest', q.pos[:, 1].min().round(4), {k: [round(a, 4) for a in v] for k, v in json.load(open(d + '/meta.json'))['body']['rects'].items()})
@@ -96,7 +96,7 @@ def dress(name, src, dst, scale=1.3):
 def lay(img, a, x, y, m=3):
     h, w = a.shape[:2]; e = np.pad(a, ((m, m), (m, m), (0, 0)), mode='edge'); y0, x0 = max(0, y - m), max(0, x - m); y1, x1 = min(img.shape[0], y + h + m), min(img.shape[1], x + w + m); img[y0:y1, x0:x1] = e[y0 - y + m:y1 - y + m, x0 - x + m:x1 - x + m]
 def bump(H, dx, dy, scale):
-    gy, gx = np.gradient(H); n = np.stack([-gx / dx / scale, -gy / dy / scale, np.ones_like(H)], -1); n /= np.linalg.norm(n, axis=2, keepdims=True); return (n + 1) * 127.5
+    gy, gx = np.gradient(H); n = np.stack([-gx / dx / scale, gy / dy / scale, np.ones_like(H)], -1); n /= np.linalg.norm(n, axis=2, keepdims=True); return (n + 1) * 127.5
 if __name__ == '__main__':
     src, dst = sys.argv[1:3]
     for n in (sys.argv[3].split(',') if len(sys.argv) > 3 else LOOK): dress(n, src, dst)
