@@ -62,7 +62,7 @@ const RIG_H = { f: 1.735, m: 1.795 }, WALK_V = { f: 1.214, m: 1.012 };
 const D = { ready: false, parts: new Map(), clips: {}, moves: {}, rig: {}, mats: new Map() };
 const BASE = new URL('../assets/people/', import.meta.url);
 /** Of these passers-by, the ones already loaded: all of them on a computer, a few on a phone (o.folk). */
-const here = (L, s) => { const H = L.filter(i => D.parts.has(`b_${s}${i}`) && D.parts.has(`h_${s}${i}`)); return H.length ? H : L; };
+const here = (L, s) => { const H = L.filter(i => D.parts.has(`b_${s}${i}`) && D.parts.has(`h_${s}${i}`)); return H.length || L === DARK[s] ? (H.length ? H : L) : here(DARK[s], s); };
 function partsOf(kinds, few = 0, turn = 0) {
   const P = new Set(), add = d => { if (d.head !== 'nadie') P.add('h_' + d.head); P.add('b_' + d.body); for (const [e] of d.extra || []) P.add('a_' + e); };
   for (const k of kinds) if (k === 'folk') for (const s of ['f', 'm']) for (const i of few ? Array.from({ length: few }, (_, j) => DARK[s][(turn * 3 + j * 2) % DARK[s].length]) : [...DARK[s], ...FAIR[s]]) P.add(`h_${s}${i}`).add(`b_${s}${i}`); else for (let s = 0; s < (k === 'familiar' ? 42 : 4); s++) add(CAST[k]({ seed: s }));

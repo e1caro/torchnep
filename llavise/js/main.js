@@ -34,7 +34,7 @@ async function start(saved) {
     try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket'] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
       // on a phone each chapter brings its own cast and forgets the one before (js/reparto.js); a computer has room for everybody at once
       if (isTouch || params.has('reparto')) { const { REPARTO } = await import('./reparto.js'); let turn = 0; eng.cast = async (id, step) => { const only = REPARTO[id]; await PP.loadPeople(step, { ...size, only: only ? ['espe', 'folk', ...only] : undefined, folk: only ? 5 : 0, turn: turn++, drop: true }); }; }
-      await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), eng.cast ? { ...size, only: ['espe'] } : size); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
+      await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), eng.cast ? { ...size, only: ['espe', 'folk'], folk: 3 } : size); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
     ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
