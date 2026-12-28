@@ -1,0 +1,15 @@
+# Garment files: assets/ropa/<name>.glb
+
+Agreed between sastre (makes them) and cuerpos (moves them), 28 December 2026. It replaces what PLAN_REAL.md says about `nudos`, `hilos` and `fijos`: those are not in the files. `js/tela.js` cuts the knots itself from the mesh (150 on a PC, 45 on a phone, one simulation for all levels).
+
+Rest pose, joint names and metres of `base.md`.
+
+1. One skinned mesh per garment (cassock, shoulder cape, long cape, sash). `JOINTS_0`/`WEIGHTS_0` only, four influences, for every vertex, as if the cloth were held by the body: a skirt hangs from Pelvis, Thigh and Calf, blended smoothly across the middle; capes from Spine2, plus UpperArm where they lie over the arm. These weights serve the held part, people far away, and as the place the cloth may not stray far from.
+2. Vertex colour: r = looseness, exactly 0 on the fixed lines (cassock at and above the sash, cape under the collar and clasp, sash down to its knot), rising smoothly to 1 within 15 to 25 cm below. g = shade of the folds (AO). b = which fabric.
+3. `extras` on each mesh: `{ clase: 'falda' | 'capa' | 'esclavina' | 'cinta', orden: 0, 1, 2... }`, from the inside out. `falda`: the legs stay inside it. A higher `orden` is kept outside the lower ones.
+4. Colliders are capsules by joint name (Thigh, Calf, Foot, UpperArm, Forearm, Hand, L and R; Pelvis to Spine2; the shoulder line). Only for something bulky (buckle, scabbard): `choques: [[joint, [x,y,z], [x,y,z], radius], ...]`, rest pose, metres.
+5. Single sheets, no thickness: both faces are drawn. The hem is turned in 1 cm and its stitched line is in the normals. No lid closing a skirt from below, no second inner skin.
+6. Levels of detail are separate meshes `<garment>_1`, `<garment>_2` with the same rest shape.
+7. Draped with the arms of the rest pose, but cut with the width for arms down. A cape may also bring its shape with the arms down, as a morph target `brazos_abajo` (optional).
+
+From PLAN_REAL.md, still in force: UV0 = the baked picture, UV1 = the flat pattern in metres; pictures are the normal of the folds and AO only, WebP, no colour and no light in them; budgets.
