@@ -1,6 +1,7 @@
 // Chapter 3 — El Jueves. The market of Below: its rules, its lost property, a debt, a paper she does not have, and the raid.
 import * as THREE from 'three';
 import { BLOWN_OUT } from '../districts/jueves.js';
+import { escribe, lienzo } from '../rotulo.js';
 
 const KEEPERS = [ // id, place, seed, sex, name
   ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'La de los Peines'],
@@ -48,15 +49,15 @@ function props(g) {
 }
 
 // ---------- the Office is the police: its tape, its poster of her, its patrol car (from the second monument set when it has them)
-function printed(w, m, h, draw, px = 512) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext('2d'), c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide })); q.receiveShadow = true; return q; }
+function printed(w, m, h, draw, px = 512) { const c = lienzo(px, Math.round(px * h / w), draw), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide })); q.receiveShadow = true; return q; }
 function police(g) {
   const w = g.world; if (w._police) return w._police; const U2 = g.eng.U2 ?? {}, put = (o, x, y, z, rot = 0) => { if (!o?.isObject3D) return null; o.position.set(x, y, z); o.rotation.y = rot * Math.PI / 180; w.root.add(o); return o; };
-  const tape = (len, x, z, rot) => put(U2.cordon?.({ len }), x, 0, z, rot) ?? put(printed(len, 1, 0.11, (c, W, H) => { c.fillStyle = '#efece2'; c.fillRect(0, 0, W, H); c.fillStyle = '#16181c'; c.font = `bold ${H * 0.72}px sans-serif`; c.textBaseline = 'middle'; const s = 'SANTO OFICIO · NO PASAR   '; for (let u = 6; u < W; u += c.measureText(s).width) c.fillText(s, u, H * 0.54); }, 2048), x, 1.05, z, rot);
+  const tape = (len, x, z, rot) => put(U2.cordon?.({ len }), x, 0, z, rot) ?? put(printed(len, 1, 0.11, (c, W, H) => { c.fillStyle = '#efece2'; c.fillRect(0, 0, W, H); for (let u = 6, i = 0; u < W; i++) u += H * 0.7 + escribe(c, 'SANTO OFICIO · NO PASAR', u, H * 0.8, H * 0.56, { mano: 'plantilla', col: '#16181c', al: 'izq', semilla: i, gasto: 'sello', k: 0.5 }); }, 2048), x, 1.05, z, rot);
   const poster = (x, y, z, rot) => put(U2.wanted?.({ stage: 1 }), x, y, z, rot) ?? put(printed(0.62, 1, 0.86, (c, W, H) => {
-    c.fillStyle = '#d9cca6'; c.fillRect(0, 0, W, H); c.fillStyle = c.strokeStyle = '#1b1712'; c.textAlign = 'center'; c.font = `bold ${W * 0.17}px serif`; c.fillText('SE BUSCA', W / 2, H * 0.15); c.lineWidth = 5; c.lineCap = 'round';
+    c.fillStyle = '#d9cca6'; c.fillRect(0, 0, W, H); c.fillStyle = c.strokeStyle = '#1b1712'; escribe(c, 'SE BUSCA', W / 2, H * 0.16, W * 0.13, { mano: 'bodega', col: '#1b1712', max: W * 0.86, gasto: 'papel' }); c.lineWidth = 5; c.lineCap = 'round';
     const l = (...p) => { c.beginPath(); c.moveTo(p[0] * W, p[1] * H); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i] * W, p[i + 1] * H); c.stroke(); };
     c.beginPath(); c.ellipse(W * 0.5, H * 0.4, W * 0.15, H * 0.15, 0.12, 0, 7); c.stroke(); for (let i = 0; i < 12; i++) l(0.35 + i * 0.026, 0.3, 0.34 + i * 0.029, 0.24 + (i % 3) * 0.012); c.fillRect(W * 0.43, H * 0.37, 11, 11); c.fillRect(W * 0.55, H * 0.385, 17, 9); l(0.5, 0.39, 0.53, 0.43, 0.49, 0.43); l(0.42, 0.455, 0.49, 0.445, 0.57, 0.46); l(0.45, 0.49, 0.56, 0.485);
-    c.fillStyle = '#c99a1c'; c.beginPath(); c.moveTo(W * 0.24, H * 0.72); c.lineTo(W * 0.33, H * 0.57); c.lineTo(W * 0.68, H * 0.57); c.lineTo(W * 0.78, H * 0.72); c.fill(); c.fillStyle = '#1b1712'; c.font = `bold ${W * 0.085}px serif`; c.fillText('POR ABRIR', W / 2, H * 0.81); c.font = `${W * 0.055}px serif`; c.fillText('Chaqueta amarilla. Reincidente.', W / 2, H * 0.875); c.fillText('Se gratificará por triplicado.', W / 2, H * 0.93);
+    c.fillStyle = '#c99a1c'; c.beginPath(); c.moveTo(W * 0.24, H * 0.72); c.lineTo(W * 0.33, H * 0.57); c.lineTo(W * 0.68, H * 0.57); c.lineTo(W * 0.78, H * 0.72); c.fill(); const L = { mano: 'bastarda', col: '#1b1712', max: W * 0.86 }; escribe(c, 'POR ABRIR', W / 2, H * 0.81, W * 0.068, { ...L, mano: 'bodega' }); escribe(c, 'Chaqueta amarilla. Reincidente.', W / 2, H * 0.875, W * 0.044, L); escribe(c, 'Se gratificará por triplicado.', W / 2, H * 0.93, W * 0.044, L);
   }), x, y, z, rot);
   const chair = put(U2.patrolChair?.(), 2.7, 0, 30, 180);
   // the cloths the stallholders drop over their stalls
@@ -73,7 +74,7 @@ function saco(w) { // a sack of wheat, tied at the neck, with a card
   const G = new THREE.Group(), pr = [[0.001, 0], [0.2, 0.005], [0.27, 0.06], [0.3, 0.2], [0.292, 0.38], [0.262, 0.54], [0.19, 0.66], [0.085, 0.725], [0.07, 0.755], [0.1, 0.8], [0.15, 0.86], [0.13, 0.862], [0.001, 0.79]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(new THREE.SplineCurve(pr).getPoints(40), 40), P = geo.attributes.position;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), n = y > 0.6 ? 0.012 * Math.sin(a * 11) * Math.min(1, (y - 0.6) * 9) : 0.014 * Math.sin(a * 3 + y * 7) + 0.008 * Math.sin(a * 5 - y * 12), r = Math.hypot(x, z) || 1; P.setXYZ(i, x + x / r * n, y, z * 0.86 + z / r * n); } geo.computeVertexNormals();
   const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d'); k.fillStyle = '#b49a6c'; k.fillRect(0, 0, 256, 256); for (let i = 0; i < 256; i += 4) { k.fillStyle = `rgba(70,50,24,${0.16 + 0.12 * ((i * 7) % 5) / 5})`; k.fillRect(i, 0, 1.6, 256); k.fillStyle = `rgba(255,236,190,${0.1 + 0.1 * ((i * 3) % 7) / 7})`; k.fillRect(0, i, 256, 1.6); } const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(5, 3); map.anisotropy = 4;
-  const s = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 1, side: THREE.DoubleSide })), t = new THREE.Mesh(new THREE.TorusGeometry(0.079, 0.012, 8, 24), w.M.cuerda); t.position.y = 0.742; t.rotation.x = Math.PI / 2; t.scale.y = 0.9; const card = printed(0.27, 1, 0.13, (q, W, H) => { q.fillStyle = '#e8dcbc'; q.fillRect(0, 0, W, H); q.strokeStyle = '#3a2c1c'; q.lineWidth = 6; q.strokeRect(8, 8, W - 16, H - 16); q.fillStyle = '#7a1c18'; q.textAlign = 'center'; q.font = `italic bold ${H * 0.42}px Georgia, serif`; q.fillText('Reservao', W / 2, H * 0.64); }); card.position.set(0.02, 0.6, 0.245); card.rotation.set(-0.42, 0.05, 0.07);
+  const s = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 1, side: THREE.DoubleSide })), t = new THREE.Mesh(new THREE.TorusGeometry(0.079, 0.012, 8, 24), w.M.cuerda); t.position.y = 0.742; t.rotation.x = Math.PI / 2; t.scale.y = 0.9; const card = printed(0.27, 1, 0.13, (q, W, H) => { q.fillStyle = '#e8dcbc'; q.fillRect(0, 0, W, H); q.strokeStyle = '#3a2c1c'; q.lineWidth = 6; q.strokeRect(8, 8, W - 16, H - 16); escribe(q, 'Reservao', W / 2, H * 0.66, H * 0.4, { mano: 'ligada', col: '#7a1c18', max: W * 0.84, giro: -0.05, gasto: 'papel', k: 0.6 }); }); card.position.set(0.02, 0.6, 0.245); card.rotation.set(-0.42, 0.05, 0.07);
   for (const m of [s, t]) { m.castShadow = m.receiveShadow = true; } G.add(s, t, card); return G;
 }
 function encuentros(g) {
@@ -195,7 +196,7 @@ export default {
         await g.use('candao', { at: 'f_candao', label: 'Hablar con el Tío del Candao', r: 2 }); await g.say('candao');
         g.world.doors.corral.opts.script = false; g.objective('Abre la puerta que nadie abre', 'corral');
         await g.through('corral'); g.bark('@tiodelcandao', '¡La ha abierto! ¡Que la ha abierto! ¡Mi barba!', 4); g.sfx('lock_open');
-        g.objective('Busca a Madeja', '@madeja'); await g.reach('corral', { r: 2.2, marker: false });
+        g.objective('Busca a Madeja', '@madeja'); await g.until(() => [g.pt('corral'), g.actor('madeja').pos].some((q, i) => Math.hypot(q.x - g.player.pos.x, q.z - g.player.pos.z) < (i ? 3.2 : 2.2)), { label: 'madeja', bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.actor('madeja').pos }; } }); g.eng.game.hint = null;
         const m = g.actor('madeja'); m.face(g.player.pos); g.music('hilo'); await g.say('madeja');
         g.sfx('lock_open', 'atajo'); open(g, 'atajo'); follow(g, '@madeja');
       } },
@@ -247,7 +248,7 @@ export default {
         // two of them come after her; the others stay with La Giganta
         const b = g.enemy('benitez', 'familiar', [6.9, 0, -41.4], { ...BENITEZ, run: 5.1, sight: 20, route: ['q3', 'q4'] }), f = g.enemy('fam1', 'familiar', [0.9, 0, -42], { seed: 11, run: 4.9, sight: 20, route: ['q2', 'q1'] });
         W.carry = { benitez: 1, fam1: 1, ortiz: 1 }; for (const e of [b, f]) { e.setPassive(true); g.wait(1.6).then(() => { e.setPassive(false); e.aware = 1; e.last = g.player.pos.clone(); e.fsm.changeTo('chase'); }).catch(() => {}); }
-        g.music('persecucion'); g.objective('¡Corre! Al corral de los relojes, en la calle Feria', 'x2'); g.toast('Mantén Mayús pa correr.', { sec: 3 });
+        g.music('persecucion'); g.objective('¡Corre! Al corral de los relojes, en la calle Feria', 'x2'); g.toast(g.ui.touch ? 'Toca las flechas pa correr.' : 'Mantén Mayús pa correr.', { sec: 3 });
         const off = () => { w.it('vuelcoA').enabled = w.it('vuelcoB').enabled = false; };
         for (const [id, x] of [['vuelcoA', -0.95], ['vuelcoB', 3.85]]) g.thing(id, [x, 0, -12.4], 'Volcar los barriles', () => {
           for (const l of H.barrels) { const h = l.handle; if (h?.alive && Math.abs(h.mesh.position.x - x) < 2) g.eng.phys.setVelocity(h, { x: (Math.random() - 0.5) * 2, y: 2, z: -4.5 }, { x: -9, y: 0, z: 1 }); }

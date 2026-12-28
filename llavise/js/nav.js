@@ -35,10 +35,10 @@ export class Nav {
   randomAround(p, r) { if (!this.ok) return null; const s = this.query.findRandomPointAroundCircle(p, r); return s.success ? s.randomPoint : null; }
   random() { if (!this.ok) return null; const s = this.query.findRandomPoint(); return s.success ? s.randomPoint : null; }
 
-  addAgent(p, { radius = 0.32, height = 1.75, speed = 1.6, accel = 9, separation = 1.2, quality = 2 } = {}) {
+  addAgent(p, { radius = 0.32, height = 1.75, speed = 1.6, accel = 9, separation = 1.2, quality = 2, flags = null } = {}) {
     if (!this.ok) return null;
     const at = this.closest(p) ?? p;
-    return this.crowd.addAgent(at, { radius, height, maxSpeed: speed, maxAcceleration: accel, collisionQueryRange: radius * 8, pathOptimizationRange: radius * 30, separationWeight: separation, obstacleAvoidanceType: quality });
+    return this.crowd.addAgent(at, { radius, height, maxSpeed: speed, maxAcceleration: accel, collisionQueryRange: radius * 8, pathOptimizationRange: radius * 30, separationWeight: separation, obstacleAvoidanceType: quality, ...(flags == null ? {} : { updateFlags: flags }) });
   }
   removeAgent(a) { if (a && this.crowd) try { this.crowd.removeAgent(a); } catch (e) { /* already gone */ } }
   update(dt) { if (this.crowd) this.crowd.update(dt); }

@@ -1,0 +1,9 @@
+{"credit": "The 100STYLE Dataset - Ian Mason (CC BY 4.0), changed: put on another skeleton, cut and thinned; Microsoft Rocketbox (MIT)",
+ "bvh": "estilos", "rb": "volcado", "cuts": "estilos/Frame_Cuts.csv",
+ "styles": {"espe": {"with": ["giros_f"]}, "neutral": {"with": ["giros_m"]}},
+ "takes": {
+  "espe": [{"f": "rb:f_walk_neutral_02", "cyc": 1}, {"f": "rb:f_walk_fast_01", "cyc": 1}, {"f": "rb:f_walk_fast_02", "cyc": 1}, {"f": "rb:f_walk_fast_03", "cyc": 1}, {"f": "rb:f_walk_slow_02", "cyc": 1}, {"f": "rb:f_run_neutral_01", "cyc": 1}, {"f": "rb:f_run_neutral", "cyc": 1}, {"f": "rb:f_run_fast_01", "cyc": 1}, {"f": "rb:f_walk_start"}, {"f": "rb:f_walk_stop", "rest": 1}, {"f": "rb:f_run_start"}, {"f": "rb:f_run_stop", "rest": 1}, {"f": "rb:f_walk_to_run"}, {"f": "rb:f_run_to_walk"}],
+  "giros_f": [{"f": "rb:f_turn_left_60", "rest": 1}, {"f": "rb:f_turn_left_90", "rest": 1}, {"f": "rb:f_turn_left_120", "rest": 1}, {"f": "rb:f_turn_left_180", "rest": 1}, {"f": "rb:f_turn_left_60_to_walk"}, {"f": "rb:f_turn_left_120_to_walk"}, {"f": "rb:f_turn_left_180_to_walk"}],
+  "neutral": [{"f": "bvh:Neutral_FW"}, {"f": "bvh:Neutral_FR"}, {"f": "bvh:Neutral_TR1"}, {"f": "bvh:Neutral_ID"}],
+  "giros_m": [{"f": "rb:m_turn_left_60", "rest": 1}, {"f": "rb:m_turn_left_90", "rest": 1}, {"f": "rb:m_turn_left_120", "rest": 1}, {"f": "rb:m_turn_left_180", "rest": 1}]
+ }}

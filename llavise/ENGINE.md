@@ -298,6 +298,18 @@ name, and flags the game already has are copied in before a knot runs. Tags afte
 Writing: andaluz, STORY.md's voices and manías. Aim for 80 to 130 spoken lines a chapter. Give choices that show who Espe is;
 a few should set flags that a later chapter reads (list the ones you add in your report).
 
+### Who looks at whom, and from where (`js/encuadre.js`)
+You do not have to place a camera for a talk. While a knot runs, the speaker and the one spoken to turn to each other,
+and each line gets a shot that shows the speaker's face and, if there is room, both of them, always from the same side.
+`# shot:` is for showing a thing or a place: it lasts one line and then the talk is framed again.
+
+## Everything solid (`js/solido.js`, `tools/solid.mjs`)
+Parts bring their own collision boxes. Whatever they do not cover and stands between 0.34 and 1.62 m above the ground
+gets boxes worked out from what is drawn, kept in `assets/solid/<district>_<variant>.json` (low, med) and `.fino.json`
+(high, ultra). **After building or moving anything run** `node tools/solid.mjs` (one minute; `--check` says what is out of date).
+A box that would cut the way to a point, a door or a pickup is left out and printed as "taken out".
+Add `&solid=live` to the address to work them out while the game loads, `&solid=0` to play without them.
+
 ## What a finished chapter has
 
 1. A district that looks like its real place, lit, closed, with collectibles and at least one optional corner.
@@ -322,3 +334,25 @@ Paqui's lost-property stall follows Espe ("it is wherever you last lost somethin
 `stall(w, 'perdidos', ...)` near the start of your district with Paqui (`g.spawn('paqui', 'folk', ..., {
 seed: 7, name: 'Paqui' })`) and `g.thing('shop', '@paqui', 'Comprar', () => g.shop())` in the chapter `setup`,
 so the player can spend duende in every chapter.
+
+## Breath (js/aliento.js)
+Running spends five tiles, one each 1.7 s (half as fast while someone hunts her), and they come back while she walks. With none left she goes at 2.6 m/s for 4 s. `player.breath.k` makes them last longer in a scene (chapter 10 uses 0.32), `player.breath.full()` gives them all back. Scripted walks and the test player do not spend it; `?bot=..&aliento=1` makes the test player pay too. A chase must slow down while `breath.tired > 0`, or nobody gets away.
+
+## What comes ready made (`tools/hornea.sh`)
+Some things that the game can work out by itself at every start come ready in files, because a phone needs seconds for them:
+
+| File | What it is | Made from |
+|---|---|---|
+| `assets/astc/*.astc`, `js/astc_lista.js` | textures as a phone's card reads them, a quarter to a ninth of the memory (`js/astc.js`, `tools/astc/LEEME.md`) | the pictures of `assets/mat` and `assets/props`, and what `js/mats.js`, `piel.js`, `people.js` and `props.js` paint |
+| `assets/alcance.bin` | how far each body and head reaches, which clothes are laid on (`js/alcance.js`) | the meshes of `assets/people` |
+
+The three go together: `assets/astc`, `assets/alcance.bin` and `js/astc_lista.js`. Each piece carries a number made from what it came from. If that has changed, the game works the piece out on the spot, as before, and says so in the console with a line that begins with `astc:` or `alcance:`.
+Nothing breaks, but it is slower: after changing a body, a head, a picture or a painter, run
+
+    bash tools/hornea.sh
+
+and commit what it leaves. It makes again only what has changed. A picture (WebP) is the exception: the game cannot see that it has changed, so do not forget it.
+`?astc=0` in the address makes a phone read the WebP pictures. A computer always does: its card has no ASTC.
+
+## What each quality draws
+low, and med on a phone: the light shapes (`Q.detail` 1). med on a computer: the fine shapes of js/fino.js near the camera and the plain ones beyond 16 m, dense people, dense street pieces. high and ultra: the same with bigger pictures and more sides.

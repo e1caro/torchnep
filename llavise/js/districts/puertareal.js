@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { houseRow, vault, clutter } from './lib.js';
 import { loadMap, buildReal, framed } from './real.js';
 import { rng } from '../core.js';
+import { loadStatue } from '../estatuas.js';
 
 const COLD = 0xeaf0ff, UP = 1.2, TERR = 2.4;                 // heights of the esplanade and of the organ's terrace
 const VX0 = -38, VX1 = 38, VZ0 = -50, VZ1 = 44, VY = 27;     // the vault
@@ -64,7 +65,7 @@ export default {
   id: 'puertareal', name: 'La Puerta Real', music: 'final', room: 0.55,
   async build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = { ranks: [], city: [], braseros: [], focos: [] };
-    w.mood('below', { fogDensity: 0.013, hemi: 0.75, keyI: 0.7 }); w.surface = 'step_stone';
+    w.mood('below', { fogDensity: 0.013, hemi: 0.75, keyI: 0.7 }); w.surface = 'step_stone'; w.keepShapes = true;   // the last chapter casts a ray on the wall to hang a poster
     // glass of our own, so that this place can go dark or light up without touching any other
     const frio = H.frio = new THREE.MeshStandardMaterial({ name: 'frioPR', color: 0xfff6e4, emissive: 0xe6eeff, emissiveIntensity: 5, roughness: 0.2 }), calido = H.calido = M.vidrio.clone(); calido.emissiveIntensity = 0.06; for (const m of [frio, calido]) m.userData = { own: true };
     const glass = part => { part.traverse(o => { if (o.isMesh) o.material = o.material === M.vidrio ? calido : o.material.name === 'luzFria' ? frio : o.material; }); return part; };
@@ -144,6 +145,14 @@ export default {
     const halo = w.lamp([0, UP + 2.1, -39.2], { color: COLD, intensity: 0.8, range: 8 }); if (halo) halo.halo = true;   // Lucero's own light: the chapter carries it about with him
     H.velas = []; for (const [x, z] of [[-2.7, 26.2], [6.6, 28.6], [-11.6, 4.2], [2.9, 1.6]]) { const h = w.add(P.vela({ n: 6, seed: z | 0 }), x, z, 0); for (const l of h.lights) l.k = l.intensity *= 0.55; }
 
+    // ---------- two who also wait, in the mouth of the side street ----------
+    { const s = H.hercules = await loadStatue('hercules'); w.point('hercules', 6.9, 28.75, 0, -100); w.point('golesEspe', 4.75, 29.3, 0, 78); w.blocker([1.3, 2.6, 1.15], [6.9, 1.3, 28.75], -100); w.lamp([5.0, 2.7, 30.5], { intensity: 0.7, range: 6.5 });
+      if (s) { s.group.position.set(6.9, 0.02, 28.75); s.group.rotation.y = -100 * Math.PI / 180; s.group.scale.setScalar(1.18); s.light(0.18); w.root.add(s.group); } }
+    { const x = 17.3, z = 30.35, limon = new THREE.MeshStandardMaterial({ color: 0xf0cf32, roughness: 0.55 }); limon.userData.own = true;      // a stone that fell off something, a candle, and lemons nobody has asked about
+      w.box('piedra', [1.95, 0.46, 0.62], [x + 0.15, 0.22, z], 2); w.box('piedra', [0.7, 0.3, 0.5], [x + 1.6, 0.13, z - 0.05], -14); w.add(P.vela({ n: 2, seed: 4 }), x + 1.55, z - 0.05, 0, 0.28);
+      for (const [a, b, c, r2] of [[x + 0.06, 0.49, z - 0.02, 0.3], [x + 0.14, 0.485, z + 0.1, 1.9], [x + 0.3, 0.04, z - 0.72, 2.5]]) { const m = new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.048], [0.009, -0.043], [0.026, -0.03], [0.034, 0], [0.026, 0.03], [0.009, 0.043], [0.001, 0.05]].map(p => new THREE.Vector2(...p)), 12).rotateZ(Math.PI / 2), limon); m.position.set(a, b, c); m.rotation.y = r2; m.castShadow = true; w.root.add(m); }
+      w.point('senor', x - 0.42, z - 0.06, 0, 172); w.point('senorAsiento', x + 0.68, z - 0.06, 0, 190); w.point('senorEspe', x + 0.6, z - 0.85, 0, -140); w.point('senorCam', x - 2.3, z - 1.5, 1.3); w.point('senorMira', x + 0.05, z - 0.1, 0.85); w.point('senorMadeja', x - 4.4, z - 1.1, 0, 80); }
+
     // ---------- behind the gate: tonight ----------
     w.ground('losa', -3.6, -53, 3.6, -46, UP);
     { const far = Object.create(w); far.add = (p, x = 0, z = 0, r2 = 0, y = 0) => lejos.add(p, x, z + 50, r2, y); far.ground = (m, a, b, c, d, y) => lejos.ground(m, a, b + 50, c, d + 50, y); far.blocker = (q, p, r2, o2) => lejos.blocker(q, [p[0], p[1], p[2] + 50], r2, o2);
@@ -158,7 +167,7 @@ export default {
     for (const [x, z] of [[-2.3, 35.4], [11.2, 30.4], [-21.8, 4.4], [-26, 2], [-18.6, -4.6], [-15.4, -14]]) w.pickup('orange', x, z);
 
     // ---------- people who drift, and named places ----------
-    w.folk(4, -2, 25, 5, 37, { speed: 0.7 }); w.folk(5, 8, 28, 22, 30, { speed: 0.7 });
+    w.folk(8, -2, 25, 5, 37, { speed: 0.7 });   // none of them in the side street: whoever waits there wants quiet
     const pt = (n, x, z, y, yaw = 0) => w.point(n, x, z, y, yaw);
     pt('start', 0, 35, 0, 180); pt('madejaStart', 1.5, 35.8, 0, 180); pt('camEntrada', 3.4, 38.4, 3.1); pt('camVia', -1.6, 30, 2.6);
     pt('cabecera', 0, 18, 0, 180); pt('viaMedia', 0, 0, 0, 180); pt('gradas', 0, -20, 0, 180); pt('alto', 0, -30, UP, 180); pt('candado', 0, -45.9, UP, 180); pt('candadoM', 1.7, -45.4, UP, 200);

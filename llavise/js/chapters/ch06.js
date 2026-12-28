@@ -2,6 +2,7 @@
 // work to get them back: push weights, pump a bellows and run, cross the dark between watching lanterns, pass a patrol.
 import * as THREE from 'three';
 import { JUSTO } from '../districts/santaines.js';
+import { encuentro, inHand, onBody } from './encuentro.js';
 
 const FOLLOW = { dist: 1.7, speed: 4.6 }, SEMI = [2, 4, 5, 7, 9, 11, 12, 14], tone = i => Math.pow(2, SEMI[i] / 12), BUENO = 1;   // the niche with the key
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
@@ -41,6 +42,38 @@ function ojos(g) {
 }
 const gente = g => { const c = [['sisebuta', 'gente1', 41, 'f', 'Sisebuta'], ['toni', 'gente4', 52, 'f', 'Toñi'], ['eulogio', 'gente2', 63, 'm', 'Eulogio'], ['remigio', 'gente3', 74, 'm', 'Remigio']]; for (const [id, at, seed, sex, name] of c) g.spawn(id, 'folk', at, { seed, sex, name, fixed: true }); };
 
+// ---------- who else is in the house ----------
+const bit = (g, mat, [x, y, z], [px, py, pz] = [0, 0, 0]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), g.eng.M[mat]); o.position.set(px, py, pz); return o; };
+/** Optional: the nuns' errand woman, who knows who comes to the Mass and what for; and three of those who come. */
+function demandadera(g) {
+  g.spawn('demandadera', 'folk', 'demandadera', { seed: 5517, sex: 'f', name: 'La demandadera', fixed: true }); g.spawn('marques', 'folk', 'marques', { seed: 577, sex: 'm', name: 'Un marqués', fixed: true }); g.spawn('abrigo', 'folk', 'abrigo', { seed: 1942, sex: 'f', name: 'Una del abrigo', fixed: true });
+  g.spawn('cruces', 'folk', 'cruces', { seed: 1305, sex: 'm', name: 'Un caballero', fixed: true }); const c = new THREE.Group(); for (const [x, y, s] of [[-0.07, 0.06, 1], [0.05, 0.05, 0.8], [-0.02, -0.05, 0.9], [0.08, -0.06, 0.7], [-0.1, -0.06, 0.7]]) c.add(bit(g, 'oro', [0.016 * s, 0.08 * s, 0.01], [x, y, 0]), bit(g, 'oro', [0.055 * s, 0.016 * s, 0.01], [x, y + 0.012, 0])); onBody(g, 'cruces', c, [0, 1.27, 0.17]);
+}
+const oidDemandadera = g => encuentro(g, 'demandadera', '@demandadera', 'Escuchar', { stand: 'demEspe', from: 'demCam', to: 'demMira', fov: 44, visit: 9 });
+/** Optional, up by the bellows: the daughter of Maese Pérez, whom he does not know to be there. Nothing plays but the wind of the organ. */
+function hija(g) {
+  if (g.actor('novicia')) return; g.spawn('novicia', 'folk', 'novicia', { seed: 2463, sex: 'f', name: 'La novicia', fixed: true, pose: 'point' }); const p = new THREE.Group(); p.add(bit(g, 'cal', [0.12, 0.13, 0.015], [0, 0.1, 0.02])); inHand(g, 'novicia', p, 0.03);
+  encuentro(g, 'hija', '@novicia', 'Hablar bajito', { stand: 'novEspe', from: 'novCam', to: 'novMira', fov: 46, visit: 16, before() { g.music('silence', { sec: 40 }); }, after() { g.actor('novicia').setPose('point'); g.music('bed'); } });
+}
+/** A wool rug over the knees of somebody who sits: from the lap over the knees down to the instep, its sides hanging. Cut once to where the legs are, when the pose has settled. */
+function manta(g, id, color) {
+  const a = g.actor(id), root = a?.char?.root, B = n => root.getObjectByName('Bip01_' + n), J = root && [B('L_Calf'), B('R_Calf'), B('L_Foot'), B('R_Foot')]; if (!J || J.some(b => !b)) return; let t0 = null;
+  tick(g, 'the rug on her knees', () => {
+    if (g.actor(id) !== a) return true; t0 ??= g.time; if (g.time - t0 < 0.8) return false; root.updateWorldMatrix(true, true); const [kl, kr, fl, fr] = J.map(b => root.worldToLocal(b.getWorldPosition(new THREE.Vector3()))), ky = Math.max(kl.y, kr.y), kz = Math.max(kl.z, kr.z), fy = Math.min(fl.y, fr.y), fz = Math.max(fl.z, fr.z), cx = (kl.x + kr.x) / 2, w = Math.abs(kl.x - kr.x) / 2 + 0.15;
+    const L = new THREE.CatmullRomCurve3([[ky + 0.19, 0.14], [ky + 0.168, kz * 0.5], [ky + 0.13, kz - 0.01], [ky + 0.03, kz + 0.1], [ky - 0.14, Math.max(kz, fz) + 0.12], [fy + 0.03, Math.max(kz, fz) + 0.15]].map(([y, z]) => new THREE.Vector3(0, y, z))), geo = new THREE.PlaneGeometry(2, 1, 36, 30), v = geo.attributes.position, p = new THREE.Vector3();
+    for (let i = 0; i < v.count; i++) { const u = v.getX(i), t = 0.5 - v.getY(i), e = Math.max(0, Math.abs(u) - 0.68) / 0.32, low = Math.max(0, t - 0.5) * 2; L.getPointAt(t, p); const fold = Math.sin(u * 13 + t * 2) * 0.012 * (0.35 + low); v.setXYZ(i, cx + u * w * (1 - e * 0.1 + low * 0.08), p.y - (1 - low) * e * e * 0.16 + fold * (1 - low), p.z - low * e * e * 0.12 + fold * low); }
+    geo.computeVertexNormals(); const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, envMapIntensity: 0.4, side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; root.add(o); return true; });
+}
+/** Optional, in the corner of the cloister once the patrol has gone: doña María Coronel, veiled to the chin, by the door she had made. */
+function coronel(g) {
+  if (g.actor('coronel')) return; g.spawn('coronel', 'folk', 'coronel', { seed: 3178, sex: 'f', name: 'Doña María Coronel', fixed: true, pose: 'sit' });
+  // the veil: black wool over the head and the face, down to the chin, in folds that open downwards
+  const P = [[0.001, 0.175], [0.05, 0.172], [0.095, 0.15], [0.125, 0.105], [0.137, 0.05], [0.142, -0.01], [0.15, -0.07], [0.165, -0.125], [0.185, -0.17]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(P, 48), v = geo.attributes.position;
+  for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = Math.max(0, 0.12 - y) / 0.29, q = Math.atan2(x, z), r = 1 + k * (0.07 * Math.sin(q * 9) + 0.05 * Math.sin(q * 5 + 1.3)); v.setXYZ(i, x * r, y - (z > 0 ? 0 : k * 0.05), z * r * 1.14); } geo.computeVertexNormals();
+  const veil = new THREE.Group(), o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x17141a, roughness: 1, metalness: 0, envMapIntensity: 0.3, side: THREE.DoubleSide })); o.castShadow = true; veil.add(o); onBody(g, 'coronel', veil, [0, 0.07, 0.02], 'Head', { own: true }); manta(g, 'coronel', 0x2b211c);
+  encuentro(g, 'coronel', '@coronel', 'Acercarse', { stand: 'coroEspe', from: 'coroCam', to: 'coroMira', fov: 42, visit: 24, before() { g.music('silence', { sec: 60 }); }, after() { g.music('organo'); } });
+}
+
 export default {
   title: 'Maese Pérez', sub: 'Santa Inés de Abajo · la víspera', district: 'santaines', music: 'claustro', start: 'start',
   caught: { familiar: '«Queda usté detenía por alteración del orden y por ruido de llaves.»' },
@@ -53,18 +86,18 @@ export default {
     g.thing('mesa', [-7.7, 1, 20.3], 'Leer el cartelito', () => g.say('mesa'), { r: 2.2, once: true });
     g.thing('gente', '@sisebuta', 'Preguntar', () => g.say('gente'), { r: 2.2, once: true }); g.thing('cosme', '@eulogio', 'Hablar con el sacristán', () => g.say('cosme'), { r: 2.2, once: true });
     g.loop('organ_wind', true, 'maese'); g.flag('organ_stops', g.flag('organ_stops') ?? 0);
-    tick(g, 'bellows', () => { const s = 0.9 + 0.1 * Math.sin(g.time * 1.7); if (!H.busyV) H.fuelleV.scale.y = s; return false; });
+    tick(g, 'bellows', () => { const s = 0.9 + 0.1 * Math.sin(g.time * 1.7); H.fuelleR.scale.y = s; if (!H.busyV) H.fuelleV.scale.y = s; return false; });
   },
 
   beats: [
     { id: 'llegada', at: 'start',
-      setup(g) { madeja(g, 'sMadeja'); },
+      setup(g) { madeja(g, 'sMadeja'); demandadera(g); },
       async run(g) {
         const gi = g.actor('giganta'), m = g.actor('madeja');
         await g.cine(async () => { m.stop(); gi.face(g.player.pos); g.shot('calleCam', '@player', { fov: 48, move: [0.03, 0, 0.05] }); await g.wait(1.5); await g.say('llegada'); }); m.follow(g.player, FOLLOW);
         gi.walkTo(g.pt('gig1'), { speed: 2.2, wait: false });
         g.objective('Sube la calle hasta la iglesia', 'plaza'); await g.reach('plaza', { r: 3 });
-        await g.cine(async () => { g.shot('plaCam', 'plaLook', { fov: 58, move: [-0.08, 0, -0.1] }); await g.say('plaza', { cam: 'keep' }); }); g.codex('santaines');
+        await g.cine(async () => { g.shot('plaCam', 'plaLook', { fov: 58, move: [-0.08, 0, -0.1] }); await g.say('plaza', { cam: 'keep' }); }); g.codex('santaines'); oidDemandadera(g);
         g.objective('Llama al torno de las monjas', 'torno'); await g.use('torno', { at: 'tornoP', label: 'Llamar al torno', r: 2.3 });
         await g.cine(async () => {
           m.stop(); m.walkTo(g.pt('madTorno'), { wait: false }); await g.walk('torno'); g.player.faceTo = Math.PI; g.shot('torCam', 'tornoP', { fov: 46, move: [0.03, 0, -0.03] });
@@ -72,7 +105,7 @@ export default {
         });
         m.follow(g.player, FOLLOW); g.give('bollitos', 1, { name: 'Bollitos de Santa Inés, pal ciego' });
         g.objective('Entra en la iglesia. El pestillo baila', 'iglesia'); const talk = aside(g, 'porton'); await pick(g, 'iglesia'); await talk;
-        await g.reach('dentro', { r: 2 });
+        await g.reach('dentro', { r: 2 }); g.world.it('demandadera').enabled = false; g.despawn('demandadera', 'marques', 'cruces', 'abrigo');
       } },
 
     { id: 'maese', at: 'dentro',
@@ -128,7 +161,7 @@ export default {
       } },
 
     { id: 'nasardos', at: 'capE2',
-      setup(g) { g.door('fuelle').open(); cinta(g, 'fuelle'); roto(g, 2); madeja(g, 'capE2'); },
+      setup(g) { g.door('fuelle').open(); cinta(g, 'fuelle'); roto(g, 2); madeja(g, 'capE2'); hija(g); },
       async run(g) {
         const m = g.actor('madeja'), G = g.eng.game; g.objective('Los nasardos: la puerta de enfrente', g.world.doors.tubos.lock); await g.use('cintaT', { at: g.world.doors.tubos.lock, label: 'Quitar la cinta' }); cinta(g, 'tubos'); g.door('tubos').open();
         g.objective('Entra en la sala de los tubos', 'tIn'); await g.reach('tIn', { r: 1.6 }); g.music('sigilo');
@@ -164,7 +197,7 @@ export default {
       } },
 
     { id: 'cripta', at: 'capW2',
-      setup(g) { roto(g, 4); g.flag('organ_stops', 4); g.despawn('ortiz'); g.door('voz').open(); madeja(g, 'capW2'); },
+      setup(g) { roto(g, 4); g.flag('organ_stops', 4); g.despawn('ortiz'); g.door('voz').open(); g.door('claustro').open(); cinta(g, 'claustro'); madeja(g, 'capW2'); coronel(g); },
       async run(g) {
         const m = g.actor('madeja'), M = g.actor('maese'), w = g.world, H = w.handles, G = g.eng.game;
         g.music('organo'); g.objective('Vuelve con Maese Pérez', 'lTop'); await g.reach('pie', { r: g.eng.bot ? 0.8 : 2, marker: false }); await g.reach('lTop', { r: 1.9 });   // the test player must step onto the stair, not walk beside it

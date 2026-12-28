@@ -1,13 +1,15 @@
 // Monuments of Sevilla de Abajo: arches, the palace court, the cistern, the lost gates, columns, wells, the Giralda, the sky of roots.
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
+import { colours } from './juntos.js';
+import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 // ------------------------------------------------------------------ geometry collector
-class B {
+class Base {
   constructor(M) { this.M = M; this.g = new Map(); this.m = new THREE.Matrix4(); this.st = []; this.col = []; this.lights = []; this.anchors = {}; }
   at(x, y, z, ry, fn) { const m = new THREE.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z); return this.with(m, fn); }
   with(m, fn) { const o = this.m; this.m = o.clone().multiply(m); fn(this); this.m = o; return this; }
@@ -74,14 +76,16 @@ class B {
   lamp(x, y, z, o = {}) { const p = V(x, y, z).applyMatrix4(this.m); this.lights.push({ pos: [p.x, p.y, p.z], color: 0xffb45e, intensity: 1, range: 9, ...o }); }
   mark(name, x, y, z) { this.anchors[name] = V(x, y, z).applyMatrix4(this.m).toArray(); }
   done(name) { const G = new THREE.Group(); G.name = name;
-    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); if (this.M[mat].vertexColors) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.p.length).fill(1), 3)); b.setIndex(g.i);
+    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); if (colours(this.M[mat])) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.p.length).fill(1), 3)); b.setIndex(g.i);
       const m = new THREE.Mesh(b, this.M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; G.add(m); }
     Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G; }
 }
 
+let Fino; function B(M) { return fine() ? new (Fino ??= finerMonu(Base))(M) : new Base(M); }   // on high and ultra the same calls draw finer shapes
+
 // ------------------------------------------------------------------ arch curves (springing at y = 0, left to right)
 function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
-  const a = span / 2;
+  const a = span / 2, fino = fine() && !phone(); if (fino) segs = archSegs(segs, span);
   if (kind === 'horseshoe') { const r = a * 1.13, cy = Math.sqrt(r * r - a * a), s0 = Math.asin(cy / r);
     const off = (m, n = segs) => range(n + 1, i => { const t = PI + s0 - i / n * (PI + 2 * s0); return [Math.cos(t) * (r + m), cy + Math.sin(t) * (r + m)]; });
     return { pieces: [off(0)], rise: cy + r, off, inside: (x, y, m = 0) => Math.hypot(x, y - cy) < r + m }; }
@@ -94,6 +98,7 @@ function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
   const cusp = range(lobes + 1, k => { const t = s[s.length - 1] * k / lobes; let i = 1; while (i < s.length - 1 && s[i] < t) i++; const f = (t - s[i - 1]) / (s[i] - s[i - 1]); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; });
   let top = 0; const pieces = range(lobes, k => { const [x0, y0] = cusp[k], [x1, y1] = cusp[k + 1], ch = Math.hypot(x1 - x0, y1 - y0), h = ch * 0.4, r = (h * h + ch * ch / 4) / (2 * h), nx = -(y1 - y0) / ch, ny = (x1 - x0) / ch, cx = (x0 + x1) / 2 + nx * (h - r), cy = (y0 + y1) / 2 + ny * (h - r), A = Math.asin(Math.min(1, ch / 2 / r)), half = h > r ? PI - A : A;
     return range(lobeSegs + 1, i => { const t = -half + 2 * half * i / lobeSegs, x = cx + nx * Math.cos(t) * r + (x1 - x0) / ch * Math.sin(t) * r, y = cy + ny * Math.cos(t) * r + (y1 - y0) / ch * Math.sin(t) * r; top = Math.max(top, y); return [x, Math.max(0, y)]; }); });
+  if (fino) { const n = lobeSegs * 2; pieces.forEach((q, k) => { const [x0, y0] = cusp[k], [x1, y1] = cusp[k + 1], ch = Math.hypot(x1 - x0, y1 - y0), h = ch * 0.4, r = (h * h + ch * ch / 4) / (2 * h), tx = (x1 - x0) / ch, ty = (y1 - y0) / ch, cx = (x0 + x1) / 2 - ty * (h - r), cy = (y0 + y1) / 2 + tx * (h - r), A = Math.asin(Math.min(1, ch / 2 / r)), half = h > r ? PI - A : A; pieces[k] = range(n + 1, i => { const t = -half + 2 * half * i / n; return [cx - ty * Math.cos(t) * r + tx * Math.sin(t) * r, Math.max(0, cy + tx * Math.cos(t) * r + ty * Math.sin(t) * r)]; }); }); }   // rounder lobes, the same height
   const d = sag * 1.12; return { pieces, rise: top, off: (m, n = segs) => base.off(m + d, n), inside: (x, y, m = 0) => base.inside(x, y, m + d) };
 }
 const join = pieces => pieces.reduce((a, p) => a.concat(a.length ? p.slice(1) : p), []);
@@ -101,6 +106,7 @@ const lift = (pts, y, x = 0) => pts.map(p => [p[0] + x, p[1] + y]);
 
 // the carved net of Almohad stucco: two families of ogee lines
 function sebka(b, mat, x0, x1, y0, y1, z, { cw = 0.44, ch = 0.66, w = 0.055, rel = 0.03, segs = 3, keep = () => true, flat = false } = {}) {
+  if (b.fino && !flat && b.near(y0, x0, z)) segs *= 2;
   const nx = Math.max(1, Math.round((x1 - x0) / cw)), ny = Math.max(1, Math.round((y1 - y0) / ch)); cw = (x1 - x0) / nx; ch = (y1 - y0) / ny;
   for (let j = 0; j < ny * 2; j++) for (let i = 0; i <= nx * 2; i++) { if ((i + j) % 2) continue;
     for (const s of [-1, 1]) { if (i + s < 0 || i + s > nx * 2) continue;
@@ -111,18 +117,20 @@ function sebka(b, mat, x0, x1, y0, y1, z, { cw = 0.44, ch = 0.66, w = 0.055, rel
 
 // wedge stones round an arch, every second one proud of the wall
 function voussoirs(b, matA, matB, c, y, z, { n = 15, t = 0.34, rel = 0.035, per = 2, x = 0 } = {}) {
+  const worn = b.fino && b.near(y, x, z); if (worn) per *= 2;
   const inn = lift(c.off(0, n * per), y, x), out = lift(c.off(t, n * per), y, x), N = Math.floor((inn.length - 1) / per);
-  for (let k = 0; k < N; k++) { const a = inn.slice(k * per, k * per + per + 1), o = out.slice(k * per, k * per + per + 1), odd = k % 2 === 0, zz = z + (odd ? rel : rel * 0.35), ring = a.concat(o.slice().reverse());
+  for (let k = 0; k < N; k++) { const a = inn.slice(k * per, k * per + per + 1), o = out.slice(k * per, k * per + per + 1), odd = k % 2 === 0, zz = z + (odd ? rel : rel * 0.35), ring = a.concat(o.slice().reverse()); if (worn) { slab(b, odd ? matA : matB, ring, z, zz, wear(odd ? matA : matB)); continue; }
     b.poly(odd ? matA : matB, ring, zz, 1); if (odd) b.edges(matA, ring, z, zz, true); else b.edge(matB, a, z, zz); } }
 
 // plain stone archivolt: stepped proud rings, [[from, to, relief], ...]
-const archivolt = (b, mat, c, y, z, steps) => { for (const [t0, t1, rel] of steps) { const i = lift(c.off(t0), y), o = lift(c.off(t1), y).reverse(), ring = i.concat(o); b.poly(mat, ring, z + rel, 1); if (!t0) b.edge(mat, i, z, z + rel); b.edge(mat, o, z, z + rel); b.edges(mat, [i[i.length - 1], o[0]], z, z + rel); b.edges(mat, [o[o.length - 1], i[0]], z, z + rel); } };
+const archivolt = (b, mat, c, y, z, steps) => { for (const [t0, t1, rel] of steps) { const i = lift(c.off(t0), y), o = lift(c.off(t1), y).reverse(), ring = i.concat(o); if (b.fino && b.near(y, 0, z)) { slab(b, mat, ring, z, z + rel); continue; } b.poly(mat, ring, z + rel, 1); if (!t0) b.edge(mat, i, z, z + rel); b.edge(mat, o, z, z + rel); b.edges(mat, [i[i.length - 1], o[0]], z, z + rel); b.edges(mat, [o[o.length - 1], i[0]], z, z + rel); } };
 
 // a wall panel with an arched opening: front, back, intrados. x0..x1 wide, from y0 to y1
 function archPanel(b, mat, x0, x1, y0, y1, c, cx, spring, zb, zf, { holes = [], back = true, front = true, soffit = mat, foot = null } = {}) {
   const arc = lift(join(c.pieces), spring, cx), L = arc[0], R = arc[arc.length - 1]; let ring;
   if (foot === null) ring = [[x0, y0], [L[0], y0], ...(spring > y0 + 1e-4 ? arc : arc.slice(1, -1)), [R[0], y0], [x1, y0], [x1, y1], [x0, y1]]; else ring = [[x0, y0], [cx - foot, y0], ...(spring > y0 + 1e-4 ? [[cx - foot, spring]] : []), ...(Math.abs(L[0] - cx + foot) < 1e-3 ? arc.slice(1, -1) : arc), ...(spring > y0 + 1e-4 ? [[cx + foot, spring]] : []), [cx + foot, y0], [x1, y0], [x1, y1], [x0, y1]];
-  if (front) b.poly(mat, ring, zf, 1, holes); if (back) b.poly(mat, ring, zb, -1);
+  if (b.fino && foot === null && b.near(y0, cx, zf)) { const A = arris(b, mat, [[L[0], y0], ...arc, [R[0], y0]], front ? zf : null, back ? zb : null), out = [[x0, y0], ...A.out, [x1, y0], [x1, y1], [x0, y1]]; if (front) b.poly(mat, out, zf, 1, holes); if (back) b.poly(mat, out, zb, -1); if (front) zf -= A.r; if (back) zb += A.r; }   // the edge of the opening is worn round
+  else { if (front) b.poly(mat, ring, zf, 1, holes); if (back) b.poly(mat, ring, zb, -1); }
   for (const p of c.pieces) b.edge(soffit, lift(p, spring, cx), zb, zf);
   const f = foot ?? (R[0] - cx); if (spring > y0 + 1e-4) { b.edge(soffit, [[cx - f, y0], [cx - f, spring]], zb, zf); b.edge(soffit, [[cx + f, spring], [cx + f, y0]], zb, zf); }
   if (f - (cx - L[0]) > 1e-3) { b.edge(soffit, [[cx - f, spring], L], zb, zf); b.edge(soffit, [R, [cx + f, spring]], zb, zf); }
@@ -130,18 +138,18 @@ function archPanel(b, mat, x0, x1, y0, y1, c, cx, spring, zb, zf, { holes = [], 
 
 // arched recess in a wall facing +Z. Returns its outline, to be passed as a hole to the wall's poly
 function recess(b, mat, cx, y0, w, h, depth, z, kind = 'round', { segs = 14, floor = mat, back = mat } = {}) {
-  const c = curve(kind, w, { segs }), sp = y0 + h - c.rise, arc = lift(join(c.pieces), sp, cx), ring = [[cx - w / 2, y0], ...arc, [cx + w / 2, y0]];
+  const c = curve(kind, w, { segs }), sp = y0 + h - c.rise, arc = lift(join(c.pieces), sp, cx), ring = [[cx - w / 2, y0], ...arc, [cx + w / 2, y0]]; let out = ring; const z1 = z; if (b.fino && b.near(y0, cx, z)) { const A = arris(b, mat, ring, z, null, true); out = A.out; z -= A.r; }
   for (const p of c.pieces) b.edge(mat, lift(p, sp, cx), z - depth, z); b.edge(mat, [[cx - w / 2, y0], [cx - w / 2, sp]], z - depth, z); b.edge(mat, [[cx + w / 2, sp], [cx + w / 2, y0]], z - depth, z); b.edge(floor, [[cx + w / 2, y0], [cx - w / 2, y0]], z - depth, z);
-  b.poly(back, ring, z - depth, 1); return ring; }
+  b.poly(back, ring, z1 - depth, 1); return out; }
 
 // ------------------------------------------------------------------ columns
 // draws a column from y to y + h (h includes base and capital). lod 0 full, 1 light, 2 far
-function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) {
+function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) { const near = b.fino ? b.near(y + h * 0.7, x, z) : 0; if (near && lod === 1) lod = 0;
   if (kind === 'pier') { b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
   const Y = k => y + k; let G;
   if (kind === 'roman') { const cap = r * 2.5, b0 = r * 0.55; b.box(mat, x, y, z, r * 2.9, b0, r * 2.9, 'd');
     G = [[[r * 1.4, Y(b0)], [r * 1.46, Y(b0 + r * 0.16)], [r * 1.34, Y(b0 + r * 0.3)]], [[r * 1.16, Y(b0 + r * 0.42)], [r * 1.26, Y(b0 + r * 0.54)], [r * 1.12, Y(b0 + r * 0.66)]], [[r * 1.04, Y(b0 + r * 0.66)], [r, Y(b0 + r)], [r * 0.985, y + h * 0.38], [r * 0.86, y + h - cap - r * 0.16]], [[r * 0.98, y + h - cap - r * 0.16], [r * 0.98, y + h - cap]], [[r * 0.88, y + h - cap], [r * 0.98, y + h - cap + r * 0.7], [r * 1.22, y + h - cap + r * 0.98]], [[r * 0.96, y + h - cap + r * 0.9], [r * 1.06, y + h - cap + r * 1.5, 0.2], [r * 1.36, y + h - r * 0.42, 0.7]]];
-    b.loft(mat, G, seg, x, z); b.box(mat, x, y + h - r * 0.42, z, r * 2.9, r * 0.42, r * 2.9);
+    b.loft(mat, G, seg, x, z); b.box(mat, x, y + h - r * 0.42, z, r * 2.9, r * 0.42, r * 2.9); if (near) return acanthus(b, mat, x, y + h - cap, z, r, cap);
     if (!lod) for (let i = 0; i < 8; i++) { const a = i * PI / 4, up = i % 2; b.at(x + Math.sin(a) * r * 0.9, y + h - cap, z + Math.cos(a) * r * 0.9, a, () => { const l = up ? r * 1.95 : r * 1.1, w = r * 0.38, z0 = r * (up ? 0.12 : 0.1), z1 = r * (up ? 0.34 : 0.2), z2 = r * (up ? 0.7 : 0.36);
       b.quad(mat, V(-w, 0, z0 * 0.6), V(w, 0, z0 * 0.6), V(w * 0.9, l * 0.75, z1), V(-w * 0.9, l * 0.75, z1)); b.quad(mat, V(-w * 0.9, l * 0.75, z1), V(w * 0.9, l * 0.75, z1), V(w * 0.45, l, z2), V(-w * 0.45, l, z2)); b.quad(mat, V(-w * 0.45, l, z2), V(w * 0.45, l, z2), V(w * 0.3, l * 0.84, z2 + r * 0.07), V(-w * 0.3, l * 0.84, z2 + r * 0.07)); b.quad(mat, V(-w * 0.45, l, z2), V(-w * 0.45, l, 0), V(w * 0.45, l, 0), V(w * 0.45, l, z2)); }); } return; }
   // nasrid: cylindrical lower capital, cubic upper, a stack of thin collars, slender shaft
@@ -150,10 +158,11 @@ function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, se
   if (lod === 1) { b.loft(mat, [[[r * 1.4, Y(p)], [r * 1.12, Y(p + r * 0.62)]], [[r, Y(p + r * 0.62)], [r * 0.9, c0 - r * 0.32]], [[r * 1.06, c0 - r * 0.32], [r * 1.06, c0]], [[r * 0.98, c0], [r * 1.04, c0 + cap * 0.4]], [[r * 1.0, c0 + cap * 0.4, 0.8], [r * 1.24, c0 + cap * 0.5, 1], [r * 1.46, c0 + cap * 0.84, 1]]], seg, x, z); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); return; }
   G = [[[r * 1.36, Y(p)], [r * 1.38, Y(p + r * 0.28)], [r * 1.12, Y(p + r * 0.62)]], [[r * 1.02, Y(p + r * 0.62)], [r * 0.9, c0 - r * (lod ? 0.35 : 1.1)]]];
   if (!lod) G.push([[r * 0.98, c0 - r * 1.1], [r * 0.98, c0 - r * 0.95]], [[r * 0.9, c0 - r * 0.95], [r * 0.9, c0 - r * 0.7]], [[r * 0.98, c0 - r * 0.7], [r * 0.98, c0 - r * 0.55]], [[r * 0.89, c0 - r * 0.55], [r * 0.89, c0 - r * 0.3]]);
+  if (near) { G.push([[r * 1.06, c0 - r * 0.32], [r * 1.06, c0], [r * 0.9, c0]]); b.loft(mat, G, seg, x, z); nasrid(b, mat, x, c0, z, r, cap * 0.845); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); return; }
   G.push([[r * 1.06, c0 - r * 0.32], [r * 1.06, c0]], [[r * 0.95, c0], [r * 1.04, c0 + cap * 0.3, 0.1], [r * 1.2, c0 + cap * 0.42, 0.35]], [[r * 1.12, c0 + cap * 0.42, 0.8], [r * 1.24, c0 + cap * 0.62, 0.95], [r * 1.46, c0 + cap * 0.84, 1]]);
   b.loft(mat, G, seg, x, z); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); }
 
-const merlon = (b, mat, x, y, z, s = 0.62, h = 0.78, capMat = mat, lod = 0) => { b.box(mat, x, y, z, s, h, s, lod ? 'du' : 'd'); const c = s * (lod ? 1 : 1.2) / 2, t = y + h + (lod ? 0 : 0.09); if (!lod) b.box(capMat, x, y + h, z, c * 2, 0.09, c * 2, 'u');
+const merlon = (b, mat, x, y, z, s = 0.62, h = 0.78, capMat = mat, lod = 0) => { const least = b.least; if (b.fino && !lod) b.least = 1; b.box(mat, x, y, z, s, h, s, lod ? 'du' : 'd'); const c = s * (lod ? 1 : 1.2) / 2, t = y + h + (lod ? 0 : 0.09); if (!lod) b.box(capMat, x, y + h, z, c * 2, 0.09, c * 2, 'u'); if (b.fino) b.least = least;
   const A = V(x, t + s * 0.72, z), q = [V(x - c, t, z + c), V(x + c, t, z + c), V(x + c, t, z - c), V(x - c, t, z - c)]; for (let i = 0; i < 4; i++) b.tri(capMat, q[i], q[(i + 1) % 4], A); };
 // a row of merlons from x0 to x1
 const crenels = (b, mat, x0, x1, y, z, o = {}) => { const { s = 0.62, h = 0.78, gap = 0.55, cap = mat, lod = 0 } = o, n = Math.max(2, Math.round((x1 - x0 + gap) / (s + gap))); for (let i = 0; i < n; i++) merlon(b, mat, x0 + s / 2 + (x1 - x0 - s) * i / (n - 1), y, z, s, h, cap, lod); };
@@ -161,6 +170,7 @@ const ringZ = (b, mat, x, y, z, R, r, n = 12, sides = 4) => b.tube(mat, range(n 
 // a tiled eave: x0..x1 along X, high edge at (yh, zh), low edge at (yl, zl); rolls of tile every 0.27 m
 function eave(b, x0, x1, yh, zh, yl, zl, { mitre0 = 0, mitre1 = 0, pitch = 0.27 } = {}) { const n = Math.round((x1 - x0) / pitch), L = x1 - x0;
   // mitre: how far the low edge is shortened at that end (inner corners of a court)
+  if (b.fino && !phone()) { b.quad('teja', V(x0 + mitre0, yl + 0.015, zl), V(x1 - mitre1, yl + 0.015, zl), V(x1, yh + 0.015, zh), V(x0, yh + 0.015, zh)); const l = Math.hypot(yh - yl, zh - zl), cut = mitre0 || mitre1 ? x => Math.min(mitre0 ? (x - x0) / mitre0 * l : 1e9, mitre1 ? (x1 - x) / mitre1 * l : 1e9) : null; tiles(b, x0, x1, [yh + 0.02, zh], [yl + 0.02, zl], pitch, 'cal', cut); return; }
   b.grid('teja', range(n * 2 + 1, i => { const t = i / (n * 2), up = i % 2 ? 0.1 : 0; return [V(x0 + mitre0 + (L - mitre0 - mitre1) * t, yl + up, zl), V(x0 + L * t, yh + up, zh)]; })); }
 
 // a gallery front along X, looking to +Z, centred on z = 0. widths: bay widths
@@ -227,7 +237,7 @@ export function makeMonu(M) {
     b.mark('top', 0, H, 0); return b.done('arcade'); };
 
   // ---------------------------------------------------------------- the palace court
-  U.patio = ({ w = 22, d = 34, kind = 'polylobed', pool = true, upper = true, entry = true, gateGap = 0, gateH = 6.2, sink = 0.8, wallH = 12.4, darkSide = 0 } = {}) => { const b = new B(M);   // darkSide: -1 or 1 leaves that side's gallery without lanterns
+  U.patio = ({ w = 22, d = 34, kind = 'polylobed', pool = true, upper = true, entry = true, gateGap = 0, gateH = 6.2, sink = 0.7, wallH = 12.4, darkSide = 0 } = {}) => { const b = new B(M);   // darkSide: -1 or 1 leaves that side's gallery without lanterns
     const g = 3.3, ow = w - 2 * g, X = w / 2, Z = d / 2, zS = Z - g, od = zS + Z, zc = (zS - Z) / 2, sp = 2.95, top = 5.75, hh = 3.0, H = top + 0.12 + (upper ? hh : 0), T = 0.55, dado = 1.75;
     // rhythm: a wide middle bay, an even number of narrower ones round it
     const rhythm = L => { const mid = 3.9, n = Math.max(2, Math.round((L - mid) / 3.3 / 2) * 2), s = (L - mid) / n; return range(n + 1, i => i === n / 2 ? mid : s); };
@@ -277,11 +287,11 @@ export function makeMonu(M) {
       const basin = (x0, x1, z0, z1, dep, mat, lip, arcs) => { const L = z1 - z0, W = x1 - x0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; for (const [x, z, ry, len] of [[x0, cz, PI / 2, L], [x1, cz, -PI / 2, L], [cx, z0, 0, W], [cx, z1, PI, W]]) b.at(x, 0, z, ry, () => { b.quad(mat, V(-len / 2, -dep, 0), V(len / 2, -dep, 0), V(len / 2, 0, 0), V(-len / 2, 0, 0)); b.box('marmol', 0, -0.05, -0.09, len + 0.44, 0.11, 0.3, 'd');
         if (arcs && len > 3) { const n = Math.round(len / 1.1), s = len / n, rr = s * 0.72; for (let i = 0; i < n; i++) { const c = -len / 2 + s * (i + 0.5); b.ribbon('cal', range(9, k => { const a = PI - k / 8 * PI; return [Math.min(len / 2, Math.max(-len / 2, c + Math.cos(a) * rr)), -dep + 0.02 + Math.sin(a) * (dep - 0.13)]; }), 0.07, 0.03, 0, true); } } }); };
       basin(-pw / 2, pw / 2, pz0, pz1, 0.7, 'azulejoA');
-      const edge = (cx, cz, sx, sz) => { for (const s of [-1, 1]) { b.solid(cx + s * (sx / 2 + 0.08), 0, cz, 0.24, 0.5, sz + 0.4); b.solid(cx, 0, cz + s * (sz / 2 + 0.08), sx, 0.5, 0.24); } }; edge(0, gc, pw, pl);
-      for (const s of [-1, 1]) { const a = Math.min(s * bed0, s * bed1), c = Math.max(s * bed0, s * bed1); b.floor('tierra', R(a, c, zz0, zz1), -sink); if (sink > 0.2) basin(a, c, zz0, zz1, sink, 'ladrillo', 0, true); edge((a + c) / 2, gc, c - a, gl); const n = 4; for (let i = 0; i < n; i++) b.mark(`tree${i * 2 + (s > 0 ? 1 : 0)}`, (a + c) / 2, -sink, zz0 + gl * (i + 0.5) / n); }
+      // what is stood on is what is seen: the paving is solid only where there is paving, and each hole has its own bottom. It was one slab under everything, and she walked on air over the beds and on the water.
+      const slab = (x0, x1, z0, z1, y = 0) => b.solid((x0 + x1) / 2, y - 1, (z0 + z1) / 2, x1 - x0, 1, z1 - z0), XX = X + T, ZZ = Z + T; slab(-XX, XX, -ZZ, zz0); slab(-XX, XX, zz1, ZZ); for (const s of [-1, 1]) { const q = (a, c, z0, z1, y) => slab(Math.min(s * a, s * c), Math.max(s * a, s * c), z0, z1, y); q(bed1, XX, zz0, zz1); q(pw / 2, bed0, zz0, zz1); q(bed0, bed1, zz0, zz1, -sink); } slab(-pw / 2, pw / 2, zz0, pz0); slab(-pw / 2, pw / 2, pz1, zz1); slab(-pw / 2, pw / 2, pz0, pz1, -0.7);
+      for (const s of [-1, 1]) { const a = Math.min(s * bed0, s * bed1), c = Math.max(s * bed0, s * bed1); b.floor('tierra', R(a, c, zz0, zz1), -sink); if (sink > 0.2) basin(a, c, zz0, zz1, sink, 'ladrillo', 0, true); const n = 4; for (let i = 0; i < n; i++) b.mark(`tree${i * 2 + (s > 0 ? 1 : 0)}`, (a + c) / 2, -sink, zz0 + gl * (i + 0.5) / n); }
       b.mark('pool', 0, -0.12, gc); b.poolRect = { w: pw, d: pl, y: -0.12 };
-    } else b.floor('marmol', R(-ow / 2 - 0.3, ow / 2 + 0.3, -Z, zS + 0.3), 0);
-    b.solid(0, -1, 0, w + 2 * T, 1, d + 2 * T);
+    } else { b.floor('marmol', R(-ow / 2 - 0.3, ow / 2 + 0.3, -Z, zS + 0.3), 0); b.solid(0, -1, 0, w + 2 * T, 1, d + 2 * T); }
     for (const s of [-1, 1]) b.solid(s * (X + T / 2), 0, 0, T, yo, d + 2 * T); if (entry) { for (const s of [-1, 1]) b.solid(s * (X + 1.15) / 2, 0, Z + T / 2, X - 1.15, yo, T); b.solid(0, 3.4, Z + T / 2, 2.3, yo - 3.4, T); } else b.solid(0, 0, Z + T / 2, w, yo, T);
     // hanging lanterns under the galleries
     const lamp = (x, z) => { b.box('hierro', x, 3.72, z, 0.02, top - 0.42 - 3.72, 0.02, 'ud'); b.loft('vidrio', [[[0.09, 3.28], [0.15, 3.5], [0.1, 3.64]]], 6, x, z); b.loft('bronce', [[[0, 3.2], [0.1, 3.28]], [[0.16, 3.62], [0.05, 3.74], [0.02, 3.78]]], 6, x, z); b.lamp(x, 3.3, z, { intensity: 1.3, range: 10 }); };
@@ -398,9 +408,9 @@ export function makeMonu(M) {
   // ---------------------------------------------------------------- small pieces
   U.niche = ({ w = 1.6, h = 2.4, mat = 'piedra' } = {}) => { const b = new B(M), t = 0.36, X = w / 2 + t, y0 = 0.62, D = 0.75, H = y0 + h + 0.72, z = D / 2, c = curve('round', w, { segs: 24 }), sp = y0 + h - c.rise;
     // half-round apse with a scallop shell for a ceiling
-    const ring = [[-w / 2, y0], ...lift(c.off(0), sp), [w / 2, y0]]; b.poly(mat, [[-X, 0], [X, 0], [X, H], [-X, H]], z, 1, [ring]); const n = 16, a = w / 2, dz = Math.min(a, D - 0.08) / a;
+    const ring = [[-w / 2, y0], ...lift(c.off(0), sp), [w / 2, y0]]; b.poly(mat, [[-X, 0], [X, 0], [X, H], [-X, H]], z, 1, [ring]); const n = b.fino ? 64 : 16, nj = b.fino ? (c.pieces[0].length - 1) / 2 : 6, a = w / 2, dz = Math.min(a, D - 0.08) / a;
     b.grid(mat, range(n + 1, i => { const q = PI - i / n * PI; return [V(Math.cos(q) * a, y0, z - Math.sin(q) * a * dz), V(Math.cos(q) * a, sp, z - Math.sin(q) * a * dz)]; })); 
-    b.grid(mat, range(n + 1, i => { const q = PI - i / n * PI; return range(7, j => { const e = j / 6 * PI / 2, k = 1 - (i % 2 ? 0.07 * Math.sin(e * 2) + 0.05 * Math.cos(e) * (j > 0) : 0), x = Math.cos(q), s = Math.sin(q); return V(x * a * Math.cos(e) * k, sp + Math.sin(e) * a * (0.02 + 0.98 * k), z - s * Math.cos(e) * a * dz * k); }); }));
+    b.grid(mat, range(n + 1, i => { const q = PI - i / n * PI; return range(nj + 1, j => { const e = j / nj * PI / 2, k = 1 - (b.fino ? 0.5 - 0.5 * Math.cos(i / n * 16 * PI) : i % 2) * (0.07 * Math.sin(e * 2) + 0.05 * Math.cos(e) * (b.fino ? Math.min(1, e * 5) : j > 0)), x = Math.cos(q), s = Math.sin(q); return V(x * a * Math.cos(e) * k, sp + Math.sin(e) * a * (0.02 + 0.98 * k), z - s * Math.cos(e) * a * dz * k); }); }));
     b.floor(mat, range(n + 1, i => { const q = PI - i / n * PI; return [Math.cos(q) * a, z - Math.sin(q) * a * dz]; }).reverse(), y0); 
     b.edge(mat, [[X, 0], [X, H]], -z, z); b.edge(mat, [[-X, H], [-X, 0]], -z, z); b.edge(mat, [[X, H], [-X, H]], -z, z); b.poly(mat, [[-X, 0], [X, 0], [X, H], [-X, H]], -z, -1);
     b.box(mat, 0, 0, z + 0.03, X * 2 + 0.06, 0.24, 0.1, 'b'); b.box(mat, 0, y0 - 0.17, z + 0.12, w + 0.5, 0.17, 0.26, 'b'); for (const s of [-1, 1]) { b.box(mat, s * (w / 2 + t / 2), y0, z + 0.03, t - 0.1, sp - y0 - 0.13, 0.06, 'b'); b.box(mat, s * (w / 2 + t / 2), sp - 0.13, z + 0.05, t, 0.13, 0.12, 'b'); } archivolt(b, mat, c, sp, z, [[0, 0.12, 0.05], [0.12, 0.26, 0.09]]); b.box(mat, 0, H - 0.16, z + 0.07, X * 2 + 0.14, 0.16, 0.16, 'b'); b.box(mat, 0, H, 0.06, X * 2 + 0.26, 0.09, D + 0.24);
@@ -409,13 +419,15 @@ export function makeMonu(M) {
   U.fountain = ({ kind = 'patio' } = {}) => { const b = new B(M); let pool;
     if (kind === 'wall') { const W = 2.4, H = 2.7, z = -0.2, c = curve('polylobed', 1.6, { lobes: 7, lobeSegs: 4 }), sp = 1.45; b.box('cal', 0, 0, -0.35, W, H, 0.3, 'd'); b.box('azulejoA', 0, 0.55, z + 0.01, W - 0.3, H - 0.85, 0.03, 'b'); archPanel(b, 'yeso', -W / 2, W / 2, 0.55, H - 0.02, c, 0, sp, z, z + 0.14, { back: false, foot: 0.8 }); b.edge('yeso', [[W / 2, 0.55], [W / 2, H]], z, z + 0.14); b.edge('yeso', [[-W / 2, H], [-W / 2, 0.55]], z, z + 0.14); b.ribbon('yeso', lift(c.off(0.06, 18), sp), 0.08, 0.04, z + 0.14); b.box('azulejoB', 0, H - 0.24, z + 0.15, W, 0.14, 0.03, 'bud'); b.box('yeso', 0, H - 0.05, -0.26, W + 0.16, 0.1, 0.56);
       const w = 2.0, dd = 0.95, zc = z + 0.14 + dd / 2, t = 0.15, hb = 0.6; for (const [x, zz, sx, sz] of [[0, zc + dd / 2 - t / 2, w, t], [-w / 2 + t / 2, zc - t / 2, t, dd - t], [w / 2 - t / 2, zc - t / 2, t, dd - t]]) { b.box('azulejoC', x, 0, zz, sx, hb, sz, 'du'); b.box('marmol', x, hb, zz, sx + 0.07, 0.07, sz + 0.07); } b.floor('azulejoB', [[-w / 2, zc - dd / 2], [w / 2, zc - dd / 2], [w / 2, zc + dd / 2], [-w / 2, zc + dd / 2]], 0.2);
-      b.with(new THREE.Matrix4().makeRotationX(PI / 2).setPosition(0, 1.35, z + 0.025), () => b.loft('bronce', [[[0.15, 0], [0.12, 0.05], [0, 0.07]]], 12)); b.tube('bronce', [V(0, 1.35, z + 0.05), V(0, 1.36, z + 0.2), V(0, 1.31, z + 0.27)], 0.022, 6); b.mark('jet', 0, 1.3, z + 0.28); pool = { w: w - 2 * t, d: dd - t, y: 0.52, pos: [0, 0.52, zc - t / 2] }; b.solid(0, 0, -0.35, W, H, 0.3); b.solid(0, 0, zc, w, 0.67, dd); }
+      b.with(new THREE.Matrix4().makeRotationX(PI / 2).setPosition(0, 1.35, z + 0.025), () => b.loft('bronce', [[[0.15, 0], [0.12, 0.05], [0, 0.07]]], 12)); b.tube('bronce', [V(0, 1.35, z + 0.05), V(0, 1.36, z + 0.2), V(0, 1.31, z + 0.27)], 0.022, 6); b.mark('jet', 0, 1.3, z + 0.28); pool = { w: w - 2 * t, d: dd - t, y: 0.52, pos: [0, 0.52, zc - t / 2] }; b.solid(0, 0, -0.35, W, H, 0.3); for (const [x, zz, sx, sz] of [[0, zc + dd / 2 - t / 2, w, t], [-w / 2 + t / 2, zc - t / 2, t, dd - t], [w / 2 - t / 2, zc - t / 2, t, dd - t]]) b.solid(x, 0, zz, sx, 0.67, sz); b.solid(0, 0, zc - t / 2, w - 2 * t, 0.2, dd - t); }
     else { if (M.piezas?.fuente) b.piece('enseres', M.piezas.fuente); else { b.loft('marmol', [[[1.32, 0, 0.0], [1.32, 0.1]], [[1.32, 0.1], [1.2, 0.1]], [[1.2, 0.1], [1.16, 0.22], [1.22, 0.36], [1.26, 0.4]], [[1.26, 0.4], [1.26, 0.45]], [[1.26, 0.45], [1.1, 0.45]], [[1.1, 0.45], [1.02, 0.28], [0.6, 0.2], [0, 0.2]]], 32);
       // upper cup with a gadrooned bowl
-      b.loft('marmol', [[[0.17, 0.2], [0.13, 0.3], [0.08, 0.5], [0.1, 0.62], [0.07, 0.68]], [[0.07, 0.68], [0.3, 0.76], [0.44, 0.88]], [[0.44, 0.88], [0.4, 0.88]], [[0.4, 0.88], [0.24, 0.81], [0.05, 0.8]], [[0.05, 0.8], [0.045, 0.98], [0.06, 1.02], [0.02, 1.08], [0, 1.08]]], 16); } b.loft('azulejoA', [[[1.75, 0.012], [1.34, 0.013]]], 32); b.mark('jet', 0, 1.09, 0); pool = { r: 1.08, w: 2.16, d: 2.16, y: 0.4, round: true, pos: [0, 0.4, 0] }; b.solid(0, 0, 0, 2.3, 0.45, 2.3); b.solid(0, 0.45, 0, 0.6, 0.6, 0.6); }
+      b.loft('marmol', [[[0.17, 0.2], [0.13, 0.3], [0.08, 0.5], [0.1, 0.62], [0.07, 0.68]], [[0.07, 0.68], [0.3, 0.76], [0.44, 0.88]], [[0.44, 0.88], [0.4, 0.88]], [[0.4, 0.88], [0.24, 0.81], [0.05, 0.8]], [[0.05, 0.8], [0.045, 0.98], [0.06, 1.02], [0.02, 1.08], [0, 1.08]]], 16); } b.loft('azulejoA', [[[1.75, 0.012], [1.34, 0.013]]], 32); b.mark('jet', 0, 1.09, 0); pool = { r: 1.08, w: 2.16, d: 2.16, y: 0.4, round: true, pos: [0, 0.4, 0] }; 
+      // solid as it is seen: a round rim one can stand on, a basin to step down into, the cup on its foot. It was one block, and she could walk on the water.
+      for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.with(new THREE.Matrix4().makeRotationY(a), () => b.solid(0, 0, 1.17, 0.66, 0.45, 0.2)); } b.solid(0, 0, 0, 1.9, 0.2, 1.9); b.solid(0, 0.2, 0, 0.62, 0.86, 0.62); }
     const G = b.done('fountain'); G.userData.pool = pool; return G; };
 
-  U.well = () => { const b = new B(M); b.loft('piedra', [[[1.05, 0], [1.05, 0.14]], [[1.05, 0.14], [0.74, 0.14]], [[0.74, 0.14], [0.7, 0.7]], [[0.8, 0.7], [0.82, 0.82]], [[0.82, 0.82], [0.54, 0.82]], [[0.54, 0.82], [0.54, 0.05]]], 20); b.loft('negro', [[[0.54, 0.05], [0, 0.05]]], 20); b.loft('azulejoB', [[[0.725, 0.34], [0.712, 0.56]]], 20);
+  U.well = () => { const b = new B(M); b.loft('piedra', [[[1.05, 0], [1.05, 0.14]], [[1.05, 0.14], [0.74, 0.14]], [[0.74, 0.14], [0.7, 0.7]], [[0.8, 0.7], [0.82, 0.82]], [[0.82, 0.82], [0.54, 0.82]], [[0.54, 0.82], [0.54, 0.05]]], 20); b.loft('negro', [[[0.54, 0.05], [0, 0.05]]], 20); b.loft('azulejoB', [[[0.727, 0.335], [0.741, 0.34]], [[0.741, 0.34], [0.726, 0.56]], [[0.726, 0.56], [0.71, 0.565]]], 20);
     // iron arch with a scroll, pulley, rope and bucket
     const p = [V(-0.68, 0.8, 0), V(-0.68, 1.75, 0), ...range(11, i => { const a = PI - i / 10 * PI; return V(Math.cos(a) * 0.68, 1.85 + Math.sin(a) * 0.55, 0); }), V(0.68, 1.75, 0), V(0.68, 0.8, 0)]; b.tube('hierro', p, 0.028, 5); for (const s of [-1, 1]) b.tube('hierro', range(9, i => { const a = i / 8 * PI * 1.6; return V(s * (0.56 - Math.sin(a) * 0.12 * (1 - i / 14)), 1.75 - Math.cos(a) * 0.14 * (1 - i / 14), 0); }), 0.014, 4); b.tube('hierro', [V(0, 2.4, 0), V(0, 2.55, 0), V(0, 2.72, 0)], t => 0.03 * (1.1 - t), 4); b.box('hierro', -0.13, 2.5, 0, 0.26, 0.03, 0.03); b.box('hierro', 0.07, 2.5, 0, 0.26, 0.03, 0.03);
     b.tube('hierro', [V(0, 2.4, 0), V(0, 2.18, 0)], 0.014, 4); b.with(new THREE.Matrix4().makeRotationX(PI / 2).setPosition(0, 2.08, -0.03), () => b.loft('madera', [[[0.0, 0], [0.13, 0]].reverse(), [[0.13, 0], [0.1, 0.03], [0.13, 0.06]], [[0.13, 0.06], [0, 0.06]]].map((g, i) => i ? g : g.slice().reverse()), 12)); b.tube('cuerda', [V(0.11, 2.08, 0), V(0.11, 1.32, 0)], 0.011, 4); b.tube('cuerda', [V(-0.11, 2.08, 0), V(-0.12, 1.3, 0), V(-0.3, 0.84, 0.3), V(-0.56, 0.86, 0.42)], 0.011, 4);
@@ -447,7 +459,7 @@ export function makeMonu(M) {
       const big = 0.7 + r() * 0.7, m = 4; for (let k = 0; k < m; k++) { const q = k / m * PI * 2 + r(), o = 0.3 + r() * 0.5; root(V(x + Math.cos(q) * o, sky(x, z) + 0.5, z + Math.sin(q) * o), V(Math.cos(q) * 0.55, -0.8, Math.sin(q) * 0.55).normalize(), (k ? 2.5 + r() * 3 : 5.5 + r() * 3) * big, (k ? 0.17 : 0.3) * big + 0.05, k ? 3 : 4, k ? 4 : 5, k === 0 ? 2 : k === 1 ? 1 : 0); } }
     holes.forEach(([x, z], i) => { const yy = sky(x, z) - 0.75, R = 0.95; b.loft('hierro', [[[R + 0.2, yy], [R + 0.2, yy + 1.2]], [[R, yy], [R + 0.2, yy]]], 12, x, z); b.loft('hierro', [[[R, yy + 0.3], [R, yy]]], 12, x, z); b.floor('cal', range(12, k => [x + Math.cos(k / 12 * PI * 2) * R, z + Math.sin(k / 12 * PI * 2) * R]), yy + 0.28, [], -1); for (let k = -2; k <= 2; k++) { const l = 2 * Math.sqrt(R * R - (k * 0.33) ** 2); b.box('hierro', x + k * 0.33, yy + 0.02, z, 0.09, 0.08, l, 'ufb'); } b.box('hierro', x, yy + 0.01, z, 2 * R, 0.08, 0.12, 'ulr'); b.mark(`grate${i}`, x, yy - 0.05, z); b.lamp(x, yy - 2.6, z, { color: 0x9db8ff, intensity: 1.6, range: 14 }); });
     return b.done('rootsCeiling'); };
-  return U;
+  return twofold(U);
 }
 
 // ------------------------------------------------------------------ for tests/preview.html

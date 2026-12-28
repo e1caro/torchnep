@@ -1,6 +1,7 @@
 // Chapter 4 — La Calle de la Muerte. Stealth proper: four guarded stretches with quiet corners between them,
 // Susona's door, the first gate, with its key left in mid-turn, and the Inquisitor General in person, with an offer.
 import * as THREE from 'three';
+import { encuentro, inHand } from './encuentro.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.35 };
 const FOLLOW = { dist: 1.5, speed: 4.2 };
@@ -68,6 +69,23 @@ const gone = (g, ...ids) => g.despawn(...ids);
 const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
 /** Lines over play: never let two run at once. */
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' });
+/** Optional: the three Roman columns, who all talk at once. */
+const marmoles = g => encuentro(g, 'marmoles', 'marmoles', 'Mirar las columnas', { stand: 'marmolesEspe', from: 'marmolesACam', to: 'marmolesTop', fov: 58, r: 2.6 });
+/** An old house key, 17 cm: the ring at 0, the bit at the end of +Y. */
+const oldKey = M => { const k = new THREE.Group(), m = (geo, x, y) => { const o = new THREE.Mesh(geo, M.hierro); o.position.set(x, y, 0); o.castShadow = true; k.add(o); }; m(new THREE.TorusGeometry(0.02, 0.0045, 6, 16), 0, 0); m(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), 0, 0.09); m(new THREE.BoxGeometry(0.03, 0.028, 0.006), 0.017, 0.143); m(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 8), 0, 0.03); return k; };
+/** Optional: the man from Salonica before the door his family was put out of, with its key. Madeja turns it for him. */
+function sefardi(g) {
+  if (g.actor('viajero') && !g.resuming) return;
+  const a = g.spawn('viajero', 'folk', 'sefardi', { seed: 7714, sex: 'm', name: 'El viajero', fixed: true, pose: 'point' }), palm = inHand(g, 'viajero', oldKey(g.eng.M)), q = g.pt('sefCerradura'), lock = new THREE.Group(), key = oldKey(g.eng.M);
+  key.rotation.x = -Math.PI / 2; key.position.z = 0.1; lock.add(key); lock.position.copy(q); lock.rotation.y = q.yaw; lock.visible = false; g.world.root.add(lock);
+  encuentro(g, 'sefardi', '@viajero', 'Hablar', { stand: 'sefEspe', from: 'sefACam', to: 'sefMira', fov: 36, async before() {
+    const m = g.actor('madeja'); m.stop(); m.walkTo(g.pt('sefMad0'), { wait: false }).then(() => m.face(a.pos), () => {});
+    const turn = async () => { await g.until(() => m.pose === 'point', { timeout: 1e9, label: 'her hand' }); await g.until(() => m.pose !== 'point', { timeout: 1e9, label: 'the key goes in' }); palm.visible = false; lock.visible = true; const t0 = g.time; await g.until(() => { const u = Math.min(1, Math.max(0, (g.time - t0 - 0.5) / 1.5)); lock.rotation.z = -2 * Math.PI * u * u * (3 - 2 * u); return u >= 1; }, { label: 'a whole turn' }); };
+    turn().catch(() => {});
+  }, after() { palm.visible = true; lock.visible = false; a.setPose(null); g.actor('madeja').follow(g.player, FOLLOW); } });
+}
+/** Optional: the tile of Calle Vida, next door to the Calle de la Muerte. */
+const vida = g => { if (!g.world.it('vida') || g.resuming) encuentro(g, 'vida', 'vida', 'Leer el azulejo', { stand: 'vidaEspe', from: 'vidaCam', to: 'vidaTeja', fov: 34, r: 1.8 }); };
 const keyGone = g => { const k = g.world.handles.key; if (k) k.visible = false; };
 
 export default {
@@ -86,6 +104,7 @@ export default {
     g.thing('cartel', 'cartel', 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
     if (H.siren) { const i = g.world.lamps.indexOf(H.siren); g.until(() => { H.siren.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.siren, i); if (H.beacon) H.beacon.visible = H.siren.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
     g.loop('drips', true, 'plaza1'); g.loop('fountain', true, 'fuente');
+    marmoles(g);
   },
 
   beats: [
@@ -124,13 +143,14 @@ export default {
         g.music('bed'); g.calm();
         await g.reach('plaza1', { r: 3, marker: false });
         await g.say('plazuela');
+        sefardi(g); vida(g);
         g.toast('Si a alguien le queda algo que decir, está sentao a la puerta de la capilla.', { sec: 5 });
         g.objective('Sigue la calle, pa la derecha', 'bocaB');
         await g.reach('bocaB', { r: 2.4 });
       } },
 
     { id: 'calle2', at: 'bocaB',
-      setup(g) { madeja(g, 'bocaB'); },
+      setup(g) { madeja(g, 'bocaB'); sefardi(g); vida(g); },
       async run(g) {
         g.music('sigilo'); g.objective('Pasa el puesto de control', 'finB');
         const talk = aside(g, 'susurro2');

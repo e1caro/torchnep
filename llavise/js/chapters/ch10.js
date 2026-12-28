@@ -1,6 +1,8 @@
 // Chapter 10 — Sierpes. The street is a serpent. It is never a fight: run, hide, shut water behind it, lend it a light.
 // Then it can be spoken to, and that is worse: it grants one wish, exactly as worded.
 import * as THREE from 'three';
+import { encuentro, onBody, frente, gafas, enBrazo } from './encuentro.js';
+import { lienzo, letrerillo } from '../rotulo.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), Y = -3;
 const FOLLOW = { dist: 1.5, speed: 7 };
@@ -63,6 +65,44 @@ function settle(g) {
 const lendCandil = (g, on) => { g.flag('candil', on); if (!on) g.eng.game.candilOn = false; g.eng.game.hudCounts(); };
 const clearFolds = g => { for (const f of g.world.handles.folds) { if (f.kin) { g.eng.phys.removeKinematic(f.kin); f.kin = null; } f.state = 0; f.o.rotation.y = f.base; f.o.visible = true; } };
 
+// ---------- the optional encounters ----------
+/** The prisoner of the Royal Prison: he stands in a cellar under the street, and all anybody sees of him is a right hand. */
+function carcel(g) {
+  if (g.actor('voz')) return; const L = g.world.handles.reja, a = g.spawn('voz', 'folk', 'voz', { seed: 40, sex: 'm', name: 'La mano', fixed: true }), eng = g.eng, E = g.player; let n = 0, m = 0, st = 0, t0 = 0; g.flag('c10_papel', 0);
+  const at = (x, z, y) => { const [p, q] = L.at(x, z); return V(p, y, q); }, papel = new THREE.Group();
+  { const c = lienzo(128, 180, x => { x.fillStyle = '#efe7d0'; x.fillRect(0, 0, 128, 180); letrerillo(x, 12, 10, 104, 26, 'ALBARÁN', { mano: 'plantilla', col: '#7a1f16' }); x.fillStyle = 'rgba(40,30,20,.5)'; for (let i = 0; i < 8; i++) x.fillRect(14, 50 + i * 14, 60 + (i * 37) % 42, 3); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const p = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.21), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, side: THREE.DoubleSide })); p.position.set(0, 0.17, 0.01); papel.add(p); }
+  // no face to film: the grating from the street, or she from behind the bars
+  const mira = at(0.14, 4, 0.17), baja = V(), pon = (z, y) => { baja.copy(at(0.13, z, y)); a.pos.copy(baja); a.vis.copy(baja); }; pon(-1.3, -2.7);      // down in his cellar until he puts his arm out
+  Object.defineProperty(a, 'talk', { get: () => false, set() {} }); Object.defineProperty(a, 'look', { get: () => mira, set() {} });      // no gestures, and the arm goes straight out
+  a.film = sp => {
+    if (sp === a) { const [p, q, fov] = [[at(0.78, 1.0, 0.5), at(0.02, 0, 0.26), 34], [at(-1.5, 2.3, 0.95), at(0.12, 0.2, 0.42), 38]][n++ % 2]; eng.cam.shot(p, q, { fov, cut: true, move: V(0, 0.01, 0) }); return true; }
+    if (sp !== E) return false; const h = at(0.02, 1.0, 1.14); if (m++ % 2 === 0) eng.cam.shot(at(0, -0.14, 0.26), h.add(V(0, -0.06, 0)), { fov: 50, cut: true }); else eng.cam.shot(at(-1.0, 0.42, 0.95), h.add(V(0, -0.05, 0)), { fov: 38, cut: true }); return true; };
+  // 1: she has the paper out. 2: the arm comes through the bars, takes it between two fingers, and goes in again with it
+  const da = (who, y) => { papel.rotation.z = Math.PI; papel.position.y = y; who.char.handR?.add(papel); };
+  tick(g, (dt, t) => { const f = g.flag('c10_papel') ?? 0, u = t - t0; if (f > st && f < 3) { st = f; t0 = t; if (f === 1) da(E, 0); if (f === 2) a.setPose('point'); return; } if (st < 2) return;
+    if (st === 2) { pon(-1.3 + 0.76 * ease(clamp((u - 0.3) / 0.7, 0, 1)), -1.2); if (u > 1.25) { st = 3; da(a, -0.02); g.sfx('page', 'reja'); } } else if (st === 3) { pon(-0.54 - 0.76 * ease(clamp((u - 2.3) / 0.9, 0, 1)), -1.2); if (u > 3.3) { st = 4; papel.removeFromParent(); a.setPose(null); pon(-1.3, -2.7); } } }, 'albaran');
+  encuentro(g, 'carcel', 'reja', 'Agacharse a la reja', { stand: 'rejaEspe', from: 'carcelCam', to: 'carcelMira', face: 'voz', fov: 42, r: 2.2, visit: { r: 26, sec: 40 }, async before() { const m = g.actor('madeja'); if (m) { m.stop(); m.walkTo(g.pt('rejaMadeja'), { wait: false })?.catch?.(() => {}); } g.walk('rejaEspe', { r: 0.3 }).then(() => E.setPose('kneel')).catch(() => {}); }, after() { E.setPose(null); papel.removeFromParent(); g.actor('madeja')?.follow(E, FOLLOW); } });
+}
+/** Four gentlemen at a wake: one of the table, and nobody dares to tell him. */
+function tertulia(g) {
+  if (g.actor('senordelpuro')) return; const M = g.eng.M, luto = new THREE.MeshStandardMaterial({ color: 0x0c0b0e, roughness: 0.95, side: THREE.DoubleSide });
+  for (const [id, n, seed, name] of [['senordelpuro', 'puro', 5369, 'El señor del puro'], ['senordelbaston', 'baston', 1937, 'El señor del bastón'], ['senordeloslentes', 'lentes', 78, 'El señor de los lentes'], ['senorquecalla', 'cuarto', 1794, 'El que calla']]) {
+    g.spawn(id, 'folk', 't_' + n, { seed, sex: 'm', name, fixed: true, pose: 'sit' }); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.078, 0.085, 18, 1, true).rotateX(Math.PI / 2), luto); enBrazo(g, id, b, 'L', 0.62); }
+  const puro = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0065, 0.1, 10).rotateX(Math.PI / 2), M.madera), e = new THREE.Mesh(new THREE.SphereGeometry(0.0084, 8, 6), new THREE.MeshStandardMaterial({ color: 0x4a4644, emissive: 0xff4a10, emissiveIntensity: 1.3 })); c.position.z = 0.05; e.position.z = 0.101; puro.add(c, e); puro.rotation.set(0.12, 0.5, 0); onBody(g, 'senordelpuro', puro, [0.018, 0.02, 0.112], 'Head', { own: true });
+  onBody(g, 'senordeloslentes', gafas(M), [0, 0.086, 0.118], 'Head', { own: true });
+  encuentro(g, 'tertulia', 'tertulia', 'Preguntar quién es el muerto', { stand: 'tertEspe', from: 'tertCam', to: 'tertMira', face: 'tertulia', fov: 48, r: 3.4, visit: 18 });
+}
+/** The guild of locksmiths, who make them and will not have them opened: leather over the padlocks while she is about. */
+function cerrajeria(g) {
+  if (g.actor('conde')) return; const H = g.world.handles, tapa = H.mandiles; g.flag('c10_mandil', 0); g.flag('c10_oido', 0);
+  for (const [id, at, seed, name] of [['conde', 'conde', 3021, 'El maestro Conde'], ['maestro1', 'maestro1', 304, 'Un maestro'], ['maestro2', 'maestro2', 2680, 'Otro maestro']]) {
+    const a = g.spawn(id, 'folk', at, { seed, sex: 'm', name, fixed: true }), k = (a.height ?? 1.75) / 1.75, m = new THREE.Group(), p = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.46, 20, 4, true, -0.62, 1.24), H.cuero); p.position.z = -0.25; m.add(p); for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.3, 0.008), H.cuero); t.position.set(s * 0.095, 0.34, -0.045); t.rotation.set(-0.28, 0, -s * 0.12); m.add(t); }
+    onBody(g, id, m, [0, 1.1 * k, frente(g, id, 0, 1.12 * k, 0.17) + 0.02], 'Spine2'); }
+  const suyo = H.candao(1.25, 'bronce'); suyo.position.set(0, 0.1, 0.03); let k = 0, oye = 0;
+  tapa.visible = false; tick(g, dt => { const f = g.flag('c10_mandil') === 1 ? 1 : 0; k += Math.sign(f - k) * Math.min(Math.abs(f - k), dt * 2.2); tapa.visible = k > 0.01; tapa.scale.z = 0.05 + 0.95 * ease(k); const o = g.flag('c10_oido') ?? 0; if (o !== oye) { oye = o; const a = g.actor('maestro1'); if (a) { a.setPose(o ? 'listen' : null); if (o) a.char.handR?.add(suyo); else suyo.removeFromParent(); } } }, 'mandiles');
+  encuentro(g, 'cerrajeria', '@conde', 'Hablar con los maestros', { stand: 'cerEspe', from: 'cerCam', to: 'cerMira', fov: 52, r: 3.4, visit: 18, before() { g.safe(true); }, after() { g.safe(!!g.bot); } });
+}
+
 export default {
   title: 'Sierpes', sub: 'Sevilla de Abajo · la víspera', district: 'sierpes', music: 'sierpes', start: 'start',
   caught: { sierpe: 'El Cuélebre te ha puesto una etiqueta. «Cerrajera. Hoy.»' },
@@ -87,7 +127,7 @@ export default {
 
   beats: [
     { id: 'entrada', at: 'start',
-      setup(g) { g.mood('below'); madeja(g, g.world.handles.S.at(1.8, 81.5)); },
+      setup(g) { g.mood('below'); madeja(g, g.world.handles.S.at(1.8, 81.5)); carcel(g); tertulia(g); },
       async run(g) {
         await g.cine(async () => { g.shot('camStart', g.world.handles.S.at(0, 62, 4.2), { fov: 46, move: [0.04, 0, -0.03] }); await g.say('llegada'); });
         g.codex('calle_sierpes'); g.objective('Métete en Sierpes, por detrás de la cinta', 'cinta');
@@ -95,7 +135,7 @@ export default {
       } },
 
     { id: 'respira', at: 'cinta',
-      setup(g) { g.mood('below'); madeja(g, g.world.handles.S.at(1.6, 67.6)); g.world.handles.restos.visible = false; },
+      setup(g) { g.mood('below'); madeja(g, g.world.handles.S.at(1.6, 67.6)); g.world.handles.restos.visible = false; carcel(g); tertulia(g); },
       async run(g) {
         const H = g.world.handles, z = { s: 0 }, bot = g.eng.bot, S = (x, z, y = 0) => H.S.at(x, z, y);
         // six seconds a breath: the way through is wide for somewhat more than half of it
@@ -119,7 +159,7 @@ export default {
       } },
 
     { id: 'huida', at: 'resto',
-      setup(g) { g.mood('below'); clearFolds(g); beast(g).hide(true); madeja(g, g.world.handles.S.at(1.6, 15.6)); g.world.handles.restos.visible = true; },
+      setup(g) { g.mood('below'); clearFolds(g); g.despawn('voz', 'senordelpuro', 'senordelbaston', 'senordeloslentes', 'senorquecalla'); for (const k of ['carcel', 'tertulia']) { const it = g.world.it(k); if (it) it.enabled = false; } beast(g).hide(true); madeja(g, g.world.handles.S.at(1.6, 15.6)); g.world.handles.restos.visible = true; },
       async run(g) {
         const b = beast(g), H = g.world.handles, F = Object.fromEntries(H.folds.map(f => [f.id, f])), S = (x, z, y = 0) => H.S.at(x, z, y); b.killR = 0; b.y = 1.25;
         await g.reach('wake', { r: 1.8 }); g.music('sierpe_furia');
@@ -128,12 +168,13 @@ export default {
           g.shot(S(1.7, 9.4, 1.5), S(0, 19, 1.7), { fov: 48, cut: true }); await g.say('despierta', { cam: 'keep' });
           g.shot(S(1.2, 15.5, 1.1), () => b.pos, { fov: 50, cut: true }); b.mood = 'charge'; g.sfx('roar', b.pos); await g.wait(1.7);
         });
-        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9;
+        madeja(g, S(1.4, 9)); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9; g.player.breath.full(); g.player.breath.k = 0.32;   // with that behind her there is more wind than she knew of
         g.objective('¡Corre! Busca una grieta donde no quepa', 'crackW'); g.toast('Las casas se cierran. Pasa por el lao que quede libre.', { sec: 5 });
         // it gives no more than it must, and never less than a scare
         const chase = tick(g, () => {
           const p = g.player.pos, gap = b.pos.distanceTo(p); if (H.inCrack(p)) { b.killR = 0; b.mood = 'charge'; b.max = 6; b.target = H.crackStop; return; }
-          charge(b, g.player, clamp(4.7 + (gap - 6) * 0.3, 4.9, 9)); for (const f of H.folds) if (f.state === 1 && Math.hypot(b.pos.x - f.cx, b.pos.z - f.cz) < 4) smashFront(g, f);
+          const spent = g.player.breath.tired > 0 || g.player.breath.whole < 1;   // out of breath she cannot outrun it: it slows to break a house down, close enough to feel it
+          charge(b, g.player, spent ? clamp((gap - 3.4) * 1.3, 0.6, 5.2) : clamp(4.7 + (gap - 6) * 0.3, 4.9, 9)); for (const f of H.folds) if (f.state === 1 && Math.hypot(b.pos.x - f.cx, b.pos.z - f.cz) < 4) smashFront(g, f);
         }, 'chase');
         const near = tick(g, () => { const p = g.player.pos; for (const f of H.folds) { if (f.state) continue; const dx = f.cx - p.x, dz = f.cz - p.z, ahead = dx * f.ux + dz * f.uz; if (Math.abs(dx * f.uz - dz * f.ux) > 7) continue; if (ahead > 0 && ahead < 10.5) foldFront(g, f); } }, 'fronts');
         // round the free side of each front
@@ -144,7 +185,7 @@ export default {
         await g.reach('crack', { r: 1.6, marker: false }); near();
         g.shake(0.7); g.sfx('roar', b.pos); g.music('bed');
         const said = aside(g, 'grieta'); g.objective('Sal por el otro lao de la grieta', 'crackE');
-        await g.reach('crackE', { r: 1.4 }); await said; chase(); b.hide(true); clearFolds(g);
+        await g.reach('crackE', { r: 1.4 }); g.player.breath.k = 1; await said; chase(); b.hide(true); clearFolds(g);
       } },
 
     { id: 'portales', at: 'crackE',
@@ -220,7 +261,7 @@ export default {
     { id: 'candil', at: 'ringIn',
       setup(g) {
         g.mood('below', DEEP); lendCandil(g, true); madeja(g, 'ringIn'); tail(g, false); for (const k of ['hookN', 'hookS']) { const L = g.world.handles.hookL[k]; L.intensity = 0.001; L.mesh.visible = false; }
-        const b = beast(g); b.y = 1.25; b.killR = 0; thread(b, g.world.handles.lure.nest, 'sleep'); b.sleep();
+        const b = beast(g); b.y = 1.25; b.killR = 0; thread(b, g.world.handles.lure.nest, 'sleep'); b.sleep(); cerrajeria(g);
       },
       async run(g) {
         const b = beast(g), H = g.world.handles, p = g.player.pos; g.music('sigilo'); g.eng.audio?.room?.(0.5);
@@ -230,7 +271,7 @@ export default {
         let hung = null, way = null, stay = 0, phase = 'sleep', inNow = false;
         const hang = async k => {
           if (hung || phase !== 'sleep') return; hung = k; phase = 'go'; const L = H.hookL[k]; L.mesh.visible = true; L.intensity = 1.1; lendCandil(g, false); g.sfx('candil_on', k); aside(g, 'colgado');
-          for (const q of ['hookN', 'hookS']) { const it = g.world.it(q); if (it) it.enabled = false; }
+          for (const q of ['hookN', 'hookS', 'cerrajeria']) { const it = g.world.it(q); if (it) it.enabled = false; }
           b.mood = 'prowl'; way = swim(b, k === 'hookN' ? N : S, 6.2); tail(g, true); g.objective(k === 'hookN' ? 'Dale la vuelta por el otro lao, por el sur' : 'Dale la vuelta por el otro lao, por el norte', 'umbral'); };
         const back = () => { const L = H.hookL[hung]; L.mesh.visible = false; L.intensity = 0.001; lendCandil(g, true); hung = null; phase = 'sleep'; b.sleep(); g.toast('Se ha acostao otra vez. El candil te lo ha dejao en el bolsillo.', { sec: 4 }); arm(); };
         const arm = () => { for (const k of ['hookN', 'hookS']) g.thing(k, g.pt(k).clone().setY(1), 'Colgar el candil', () => hang(k), { r: 2.2 }); g.objective('Cuelga el candil en un gancho, lejos de la puerta', 'hookN'); };

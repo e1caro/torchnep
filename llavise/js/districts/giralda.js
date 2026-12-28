@@ -11,9 +11,11 @@
 //   Lagarto (z 8..23), the covered walk between the patio and the tower's door · the Puerta del Perdon (z 63) · Calle Alemanes with
 //   the cathedral's steps, and the mouths of Hernando Colon, Alvarez Quintero, Argote de Molina and Placentines
 import * as THREE from 'three';
-import { stall, clutter, vault } from './lib.js';
-import { loadMap, buildReal, closeStreet } from './real.js';
+import { stall, clutter, vault, alacena } from './lib.js';
+import { loadMap, buildReal, closeStreet, firme } from './real.js';
 import { rng } from '../core.js';
+import { both } from '../fino.js';
+import { lienzo, escribe } from '../rotulo.js';
 
 export const TOP = 45, RISE = 2, LEN = 9, WID = 3, FLIGHTS = 35;
 export const Y = j => TOP - RISE * j;
@@ -126,7 +128,7 @@ function room(w, j, side, { d = 3.6, l = 5.2, mat = 'cal' } = {}) {
 /** Take a bite out of a finished part: triangles and colliders whose middle is inside the box go. */
 function bite(part, lo, hi) {
   const inb = (x, y, z) => x > lo[0] && x < hi[0] && y > lo[1] && y < hi[1] && z > lo[2] && z < hi[2]; part.userData.colliders = part.userData.colliders.filter(c => !inb(...c.pos));
-  for (const o of part.children) { if (!o.isMesh || !o.geometry.index) continue; const P = o.geometry.attributes.position, I = o.geometry.index.array, k = []; for (let i = 0; i < I.length; i += 3) { const m = f => (P[f](I[i]) + P[f](I[i + 1]) + P[f](I[i + 2])) / 3; if (!inb(m('getX'), m('getY'), m('getZ'))) k.push(I[i], I[i + 1], I[i + 2]); } o.geometry.setIndex(k); }
+  both(part, part => { for (const o of part.children) { if (!o.isMesh || !o.geometry.index) continue; const P = o.geometry.attributes.position, I = o.geometry.index.array, k = []; for (let i = 0; i < I.length; i += 3) { const m = f => (P[f](I[i]) + P[f](I[i + 1]) + P[f](I[i + 2])) / 3; if (!inb(m('getX'), m('getY'), m('getZ'))) k.push(I[i], I[i + 1], I[i + 2]); } o.geometry.setIndex(k); } });
 }
 /** The iron gate across a ramp: two leaves of bars. */
 function reja(M) {
@@ -172,12 +174,33 @@ function turned(map, x0, z0, deg) {
 }
 /** The part of a ring where x <= lim. */
 const upTo = (ring, lim) => { const o = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], a = p[0] <= lim, b = q[0] <= lim; if (a) o.push(p); if (a !== b) { const t = (lim - p[0]) / (q[0] - p[0]); o.push([lim, p[1] + (q[1] - p[1]) * t]); } }); return o; };
+// ---------- what the optional scenes of the patio need ----------
+const chapa = (geo, mat) => { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o; };
+/** Several geometries as one mesh. */
+function junta(geos, mat) { const P = [], N = [], I = []; let n = 0; for (const g of geos) { const p = g.attributes.position, q = g.attributes.normal, ix = g.index; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(q.getX(i), q.getY(i), q.getZ(i)); } for (let i = 0; i < ix.count; i++) I.push(ix.getX(i) + n); n += p.count; } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); b.setIndex(I); return chapa(b, mat); }
+/** The links of a chain that hangs from (x, 0, 0) down to -len. */
+const eslabones = (len, x = 0, k = 1) => Array.from({ length: Math.ceil(len / (0.085 * k)) }, (_, i) => new THREE.TorusGeometry(0.036 * k, 0.0085 * k, 4, 8).scale(0.72, 1.35, 1).rotateY(i % 2 ? Math.PI / 2 : 0).translate(x, -0.05 * k - i * 0.085 * k, 0));
+/** What hangs in the Nave del Lagarto, each thing from its own beam, so that it can swing: the tusk, the empty place, the giraffe's bit, the rod. */
+function colgao(M, kind) {
+  const g = new THREE.Group(), hueso = new THREE.MeshStandardMaterial({ color: 0xd9cba6, roughness: 0.45 }), L = 2.0; g.name = 'colgao_' + kind; g.userData.dynamic = true;
+  if (kind === 'colmillo') { g.add(junta([...eslabones(L - 0.05, -0.5), ...eslabones(L - 0.05, 0.42)], M.hierro)); const c = new THREE.CatmullRomCurve3([[-0.95, 0.1], [-0.5, -0.12], [0, -0.18], [0.45, -0.08], [0.82, 0.2], [0.98, 0.5]].map(([x, y]) => new THREE.Vector3(x, y - L, 0))), t = new THREE.TubeGeometry(c, 36, 1, 14), p = t.attributes.position; for (let i = 0; i <= 36; i++) { const o = c.getPointAt(i / 36), r = 0.1 * Math.pow(1 - i / 37, 0.55); for (let j = 0; j <= 14; j++) { const n = i * 15 + j; p.setXYZ(n, o.x + (p.getX(n) - o.x) * r, o.y + (p.getY(n) - o.y) * r, o.z + (p.getZ(n) - o.z) * r); } } t.computeVertexNormals(); g.add(chapa(t, hueso)); for (const x of [-0.5, 0.42]) { const a = chapa(new THREE.TorusGeometry(0.105, 0.016, 6, 18), M.hierro); a.position.set(x, -L - 0.11, 0); a.rotation.y = Math.PI / 2; g.add(a); } }
+  if (kind === 'hueco') g.add(junta([...eslabones(L + 0.15, -2), ...eslabones(L + 0.15, 2)], M.hierro), ...[-2, 2].map(x => { const a = chapa(new THREE.TorusGeometry(0.17, 0.022, 7, 22), M.hierro); a.position.set(x, -L - 0.36, 0); return a; }));
+  if (kind === 'bocado') { g.add(junta([...eslabones(L - 0.3, -0.42), ...eslabones(L - 0.3, 0.42)], M.hierro)); for (const x of [-0.42, 0.42]) { const c = new THREE.CatmullRomCurve3([[0, 0.34], [0.05, 0.12], [0, 0], [-0.07, -0.22], [0.03, -0.5], [0.15, -0.6]].map(([z, y]) => new THREE.Vector3(x, y - L, z))); g.add(chapa(new THREE.TubeGeometry(c, 26, 0.03, 9), M.hierro)); for (const [y, r] of [[0.3, 0.085], [-0.62, 0.06]]) { const a = chapa(new THREE.TorusGeometry(r, 0.015, 6, 18), M.bronce); a.position.set(x, y - L, y < 0 ? 0.17 : 0); a.rotation.y = Math.PI / 2; g.add(a); } const b = chapa(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 18), M.bronce); b.position.set(x + Math.sign(x) * 0.03, -L, 0); b.rotation.z = Math.PI / 2; g.add(b); } const m = new THREE.CatmullRomCurve3([[-0.42, 0], [-0.2, 0.01], [0, 0.15], [0.2, 0.01], [0.42, 0]].map(([x, y]) => new THREE.Vector3(x, y - L, 0))); g.add(chapa(new THREE.TubeGeometry(m, 26, 0.036, 10), M.hierro)); }
+  if (kind === 'vara') { g.add(junta([...eslabones(L + 0.1, -0.5), ...eslabones(L + 0.1, 0.5)], M.hierro)); const v = chapa(new THREE.CylinderGeometry(0.022, 0.028, 1.9, 12), M.madera); v.position.y = -L - 0.12; v.rotation.z = Math.PI / 2 + 0.03; g.add(v); for (const [x, r] of [[-0.97, 0.05], [0.96, 0.04]]) { const b = chapa(new THREE.SphereGeometry(r, 14, 10), M.plata); b.position.set(x, -L - 0.12 - x * 0.03, 0); g.add(b); } }
+  const o = new THREE.Group(); o.add(g); return o;
+}
+/** Hernando's shelf: four rows of spines, painted, that go on for as long as the wall does. */
+function lomos(len, h) {
+  const c = lienzo(1024, 768, g => { let a = 77; const r = () => (a = (a * 16807) % 2147483647) / 2147483647; g.fillStyle = '#120c08'; g.fillRect(0, 0, 1024, 768); const T = ['#6b2f22', '#7d5a35', '#a4814f', '#4a3323', '#2f4438', '#8b7650', '#5b2030', '#c4ae82', '#33394f', '#8f4a26'];
+    for (let f = 0; f < 4; f++) { const y = f * 192 + 180; for (let x = 6; x < 1016;) { const w = 9 + r() * 20, hh = 112 + r() * 46; if (x + w > 1018) break; if (r() < 0.03) { x += w * 1.4; continue; } g.save(); g.translate(x, y); if (r() < 0.05) g.rotate(0.09); g.fillStyle = T[r() * T.length | 0]; g.fillRect(0, -hh, w - 1.5, hh); const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, 'rgba(0,0,0,.55)'); l.addColorStop(0.35, 'rgba(255,240,210,.16)'); l.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = l; g.fillRect(0, -hh, w - 1.5, hh); g.fillStyle = 'rgba(224,184,96,.8)'; for (const q of [0.12, 0.3, 0.72, 0.9]) if (r() < 0.75) g.fillRect(1, -hh * q, w - 3.5, 1.6); if (w > 16 && r() < 0.6) { g.fillStyle = 'rgba(236,222,186,.9)'; g.fillRect(2, -hh * 0.62, w - 5, 17); g.fillStyle = 'rgba(40,24,12,.8)'; for (let i = 0; i < 3; i++) g.fillRect(4, -hh * 0.62 + 3 + i * 4.6, w - 10 - r() * 4, 1.5); } g.restore(); x += w; } g.fillStyle = '#5a3c22'; g.fillRect(0, y, 1024, 12); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y + 9, 1024, 3); } }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(len / 3, 1); t.anisotropy = 8;
+  const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.PlaneGeometry(len, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }))); return o;
+}
 const TOWER = [10.4, 2.73], TURN = 165.954, CUT = -40;
 
 export default {
   id: 'giralda', name: 'La Giralda', music: 'giralda', room: 0.55,
   async build(w) {
-    const { U, P } = w, U2 = w.eng.U2, M = w.M;
+    const { U, P } = w, U2 = w.eng.U2, M = w.M, H9 = {};
     w.mood('below', { fogDensity: 0.013 }); w.surface = 'step_stone';
     if (!M.vidrioFrio) { M.vidrioFrio = M.vidrio.clone(); M.vidrioFrio.name = 'vidrioFrio'; M.vidrioFrio.emissive = new THREE.Color(COLD); if (M.vidrioFrio.color) M.vidrioFrio.color.set(0xf4f8ff); }
 
@@ -225,7 +248,7 @@ export default {
     const gy = y0, G = raised(w, gy), pz0 = 8.3, dx = 2.2, whole = turned(await loadMap('giralda'), ...TOWER, TURN);
     // Calle Alemanes and the mouths of its side streets; the rest of the plan (the squares east of the cathedral) lies over the hollow and is left out
     const map = { ...whole, floor: [upTo(whole.floor[0], CUT)], cells: [], fronts: whole.fronts.filter(f => f[1] < CUT && !(f[0] === 'yard' && f[1] > -62)), signs: whole.signs.filter(q => q[1] < CUT), streets: whole.streets.filter(q => q.p.every(p => p[0] < CUT)), buildings: whole.buildings.filter(q => q.n !== 'Catedral de Sevilla' && q.p.every(p => p[0] < CUT - 6)) };
-    buildReal(G, map, { lit: 0.3, detail: 340 }); for (const [x, z, sx, sz] of whole.cells) if (x < CUT) G.blocker([sx, 0.5, sz], [x, -0.25, z], TURN);
+    buildReal(G, map, { lit: 0.3, detail: 340 }); for (const [x, z, sx, sz] of whole.cells) if (x < CUT) firme(G, sx, sz, x, z, TURN);
     closeStreet(G, CUT, -7.6, 14.8, -90, 5, 0.3); G.sign('Calle Alemanes', -73.78, 2.75, 24, 90); G.sign('Calle Alemanes', -73.9, 2.75, 72, 90);
     // one floor of rock under all of it, open round the tower
     w.box('piedraHumeda', [66, 1.1, 96], [-24.5, gy - 1.06, 55.9], 0, { collide: false }); w.box('piedraHumeda', [54, 2.4, 124], [-84, gy - 1.75, 46], 0, { collide: false }); w.box('piedraHumeda', [22, 2.4, 22], [-47, gy - 1.75, -5], 0, { collide: false });
@@ -260,19 +283,33 @@ export default {
     G.add(U.arch({ span: 5, h: 9, depth: 1, kind: 'pointed', mat: 'piedra' }), -3, 50, -90); G.add(U.arch({ span: 3.8, h: 7.4, depth: 0.8, kind: 'pointed', mat: 'albero' }), -3.1, 50, -90); G.box('madera', [0.2, 6.8, 3.6], [-3, 3.4, 50]); for (const y of [1, 2.4, 3.8]) G.box('hierro', [0.05, 0.12, 3.5], [-3.13, y, 50], 0, { collide: false });
     G.box('albero', [X1 - X0 + 7, 13, 0.8], [(X0 + X1) / 2 - 3, 6.5, Z1 + 0.4]); for (const x of [-40, -31, -16, -7]) G.box('piedra', [1.2, 12, 0.6], [x, 6, Z1 - 0.1], 0, { nav: false }); for (const x of [-35.5, -11.5]) { G.add(U.arch({ span: 3, h: 5.4, kind: 'round', mat: 'piedra' }), x, Z1 - 0.2, 180); G.box('cal', [3, 5, 0.1], [x, 2.5, Z1 - 0.05], 0, { collide: false }); } G.add(U.arch({ span: 4, h: 6.6, kind: 'round', mat: 'piedra' }), fx, Z1 - 0.2, 180); G.box('madera', [3.8, 5.6, 0.2], [fx, 2.8, Z1 - 0.05]);
     G.sign('Patio de los Naranjos', -29.2, 3.2, Z0 + 0.08, 0, { w: 1.5, h: 0.44 }); G.sign('Nave del Lagarto', -1.4, 3.1, pz0 + 0.5, 0, { w: 1.2, h: 0.4 });
-    // the two chains his crocodile hung from: he is out, on embassy
-    for (const z of [10.8, 13.8]) G.box('hierro', [0.05, 2.2, 0.05], [-7.5, 5.3, z], 0, { collide: false }); G.box('hierro', [0.09, 0.09, 3.4], [-7.5, 4.2, 12.3], 0, { collide: false });
+    // what hangs from the beams, and the place of the crocodile between the tusk and the bit: he is out, on embassy
+    H9.colg = {}; for (const [k, x] of [['colmillo', -11.7], ['hueco', -7.9], ['bocado', -3.9], ['vara', -1.6]]) { const o = H9.colg[k] = G.add(colgao(M, k), x, 12.3, 0, 6.5).dyn('colgao_' + k); w.swingers.push({ o, ph: x, amp: k === 'hueco' ? 0.008 : 0.03, kick: 0 }); }
+    G.lamp([-8, 2.7, 13.2], { intensity: 0.5, range: 9 }); G.point('colgEspe', -7.6, 14.9, 0, 180); G.point('colgMira', -7.2, 12.3, 4.0); G.point('colgCam', -8.2, 19.6, 1.3); G.point('techo', -7.6, 14.2, 0); for (const [k, x, dx2] of [['colm', -11.7, 1.5], ['hueco', -7.9, 0.9], ['boca', -3.9, -1.3], ['vara', -1.6, -1.2]]) { k === 'hueco' ? G.point('huecoCam', -9.3, 19.2, 1.2) : G.point(k + 'Cam', x + dx2, 15.2, 2.1); G.point(k + 'Mira', x, 12.3, k === 'boca' ? 4.25 : 4.35); }
+    // don Hernando's library along the church's wall: thirty metres of shelf, the last bay of it with books of its own and one place empty
+    { const x0 = -44, x1 = -15, L = x1 - x0, h = 2.56, zf = 9.12; G.box('madera', [L, h + 0.12, 0.3], [(x0 + x1) / 2, (h + 0.12) / 2, zf - 0.17]); G.add(lomos(L, h), (x0 + x1) / 2, zf, 0, h / 2 + 0.06); G.box('madera', [L + 0.16, 0.1, 0.44], [(x0 + x1) / 2, h + 0.17, zf - 0.12], 0, { nav: false }); for (let x = x0; x <= x1 + 0.1; x += L / 10) G.box('madera', [0.09, h + 0.12, 0.38], [x, (h + 0.12) / 2, zf - 0.13], 0, { collide: false });
+      const q = rng(9), mats = ['almagra', 'madera', 'tela', 'barro', 'tierra', 'negro']; for (let f = 0; f < 4; f++) for (let x = x1 - 0.1; x > x1 - 2.8;) { const d = 0.035 + q() * 0.045, hh = 0.36 + q() * 0.14, y = 0.105 + f * 0.64; x -= d; if (f === 2 && x < -16.35 && x > -16.47) { G.box('cal', [0.05, 0.13, 0.004], [x, y + 0.075, zf + 0.055], 12, { collide: false }); continue; } G.box(mats[q() * 6 | 0], [d - 0.004, hh, 0.12], [x + d / 2, y + hh / 2, zf + 0.02 + q() * 0.02], 0, { collide: false }); if (q() < 0.3) G.box('cal', [d * 0.6, 0.07, 0.003], [x + d / 2, y + hh + 0.02, zf + 0.05], 0, { collide: false }); }
+      for (let f = 0; f < 4; f++) G.box('madera', [2.9, 0.035, 0.16], [x1 - 1.45, 0.085 + f * 0.64, zf + 0.06], 0, { collide: false });
+      G.add(P.mesa({}), -13.7, 9.75, 90); G.add(P.vela({ n: 4, seed: 12 }), -13.75, 9.45, 0, 0.76); G.box('cal', [0.34, 0.05, 0.46], [-13.65, 0.79, 10.05], 14, { collide: false }); G.box('almagra', [0.3, 0.09, 0.4], [-13.75, 0.805, 9.05], -20, { collide: false }); G.lamp([-14.6, 1.75, 10.2], { intensity: 0.75, range: 7 });
+      G.point('hernando', -16.4, 9.95, 0, 180); G.point('herEspe', -15.7, 11.3, 0, 200); G.point('herCam', -13.6, 11.8, 1.75); G.point('herMira', -17.3, 9.7, 1.35); }
     // trees in rows, with the little channels that water them; the fountain where it has always been
     const CX = [-40, -34.2, -28.6, -18.6, -13, -7.4], ch = (ax, az, bx, bz) => { G.box('piedra', [Math.max(0.26, bx - ax), 0.02, Math.max(0.26, bz - az)], [(ax + bx) / 2, 0.006, (az + bz) / 2], 0, { collide: false }); };
     for (const z of [29, 38, 47, 56, 71, 80, 89]) { ch(-42, z, -6.6, z); w.water(-42, z - 0.09, -6.6, z + 0.09, gy + 0.024); for (const x of CX) { if (x === CX[0] && z === 71 || x === CX[1] && z === 71) continue; G.box('barro', [1.3, 0.05, 1.3], [x, 0.012, z], 0, { collide: false }); G.add(P.naranjo({ seed: Math.abs(Math.round(x * 3 + z)), h: 4 + (Math.round(z) % 4) * 0.25, fruit: 7 }), x, z, x * 40 + z * 17); } } for (const x of [-37.1, -10.2]) ch(x, 29, x, 89);
     G.add(U.fountain({ kind: 'patio' }), fx, fz, 0);
+    // the Admiral's things: the bier his four heralds have put down, his suitcase, and the lead box with what there is of him
+    { const x = -14.1, z = 66.1; for (const s of [-1, 1]) { G.box('madera', [3.5, 0.09, 0.09], [x, 0.56, z + s * 0.36], 0, { collide: false }); for (const q of [-0.95, 0.95]) G.box('madera', [0.08, 0.54, 0.08], [x + q, 0.27, z + s * 0.36], 0, { collide: false }); } G.box('madera', [2.2, 0.06, 0.86], [x, 0.62, z]); G.box('tela', [1.5, 0.02, 1.0], [x + 0.3, 0.662, z], 0, { collide: false }); for (const s of [-1, 1]) { G.box('tela', [1.5, 0.3, 0.015], [x + 0.3, 0.52, z + s * 0.5], 0, { collide: false }); G.box('oro', [1.5, 0.03, 0.02], [x + 0.3, 0.385, z + s * 0.5], 0, { collide: false }); }
+      const plomo = new THREE.MeshStandardMaterial({ color: 0x6d7278, roughness: 0.55, metalness: 0.55 }), caja = new THREE.Group(), tapa = new THREE.Group(), pl = (o, a, b2, c, X, Y2, Z2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, b2, c), plomo); m.position.set(X, Y2, Z2); m.castShadow = true; o.add(m); }; pl(caja, 0.5, 0.02, 0.32, 0, 0.01, 0); for (const s of [-1, 1]) { pl(caja, 0.5, 0.24, 0.018, 0, 0.12, s * 0.151); pl(caja, 0.018, 0.24, 0.32, s * 0.241, 0.12, 0); } pl(tapa, 0.53, 0.025, 0.35, 0, 0.012, 0.165);
+      const letras = lienzo(256, 128, g => { g.fillStyle = '#777c82'; g.fillRect(0, 0, 256, 128); escribe(g, 'D. DE LA A.', 128, 62, 34, { mano: 'romana', col: '#2c2f33' }); escribe(g, 'Per. Ate.', 128, 106, 28, { mano: 'romana', col: '#2c2f33' }); }), lt = new THREE.CanvasTexture(letras); lt.colorSpace = THREE.SRGBColorSpace; const fr = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.17), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.6, metalness: 0.3 })); fr.position.set(0, 0.125, 0.162); caja.add(fr); const polvo = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.035, 12), M.yeso); polvo.position.set(0.02, 0.035, 0); caja.add(polvo);
+      tapa.name = 'tapa'; tapa.userData.dynamic = true; tapa.position.set(0, 0.24, -0.165); caja.add(tapa); H9.tapa = G.add(caja, -15.5, 66.1, -24, 0.65).dyn('tapa');
+      G.box('madera', [0.86, 0.42, 0.36], [-17.35, 0.21, 66.35], -28); for (const k of [-0.26, 0.26]) G.box('tierra', [0.06, 0.44, 0.38], [-17.35 + k * 0.883, 0.215, 66.35 + k * 0.469], -28, { collide: false }); G.box('bronce', [0.1, 0.07, 0.02], [-17.263, 0.3, 66.516], -28, { collide: false }); G.lamp([-16.1, 2.3, 68.3], { intensity: 0.5, range: 6 });
+      G.point('colon', -17.3, 66.45, 0, -28); G.point('colEspe', -16.3, 67.55, 0, 215); G.point('colCam', -18.6, 70.0, 1.55); G.point('colMira', -15.7, 65.9, 0.95); G.point('cajaCam', -15.78, 66.95, 1.9); G.point('heraCam', -16.9, 68.6, 1.7); G.point('heraMira', -13.2, 65.6, 1.15); G.point('cajaMira', -15.5, 66.1, 0.72); [[-12.1, 66.95, -110], [-11.9, 65.3, -70], [-13.7, 64.75, -20], [-15.7, 64.7, 10]].forEach(([a, b2, r], i) => G.point('heraldo' + i, a, b2, 0, r)); }
     for (const [x, z] of [[-31.4, 56], [-15.8, 56], [-31.4, 71], [-15.8, 71], [-23.6, 38], [-37, 42], [-23.6, 89]]) { G.add(P.farol({ kind: 'post2' }), x, z, 0); G.lamp([x, 3.1, z], { intensity: 1, range: 13 }); }
     for (const x of [-1.2, 5.6, -11, -24, -37]) G.add(P.farol({ kind: 'wall' }), x, pz0 + 0.5, 0, 3); for (const z of [34, 50, 78, 92]) G.add(P.farol({ kind: 'wall' }), X0 - 5.6, z, 90, 3); for (const [x, z] of [[0.95, 31], [-3.3, 46], [0.3, 80]]) G.add(P.farol({ kind: 'wall' }), x, z, -90, 3);
     for (const [x, z] of [[-73.6, 14], [-73.9, 44], [-73.7, 78]]) G.lamp([x + 1.2, 3.2, z], { intensity: 0.8, range: 11 }); clutter(G, -70.5, 50, { n: 4, kinds: ['caja', 'cesta', 'barril'], seed: 4 }); stall(G, 'fruta', -71.6, 30, 90);
     stall(G, 'perdidos', fx - 9.6, fz + 4.9, 90);
     G.point('start', fx + 1.2, fz + 11.9, 0, 180); G.point('fuente', fx + 1.8, fz + 2.9, 0, 180); w.point('quinto', dx - 1.7, pz0 + 2.4, gy, 20); w.point('torreFuera', dx, pz0 + 2.2, gy, 180); w.point('torreDentro', dx, pz0 - 1.6, gy, 180); G.point('paqui', fx - 10.7, fz + 4.9, 0, 90);
     w.folk(6, -40, 26, -8, 58, { y: gy, speed: 0.9 }); w.folk(5, -72, 12, -62, 80, { y: gy, speed: 0.9 });
-    G.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), X1 - 0.5, 30.5, -90, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5 });
+    G.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), X1 - 0.5, 30.5, -90, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5, swing: -1.6 }); alacena(G, X1 - 0.5, 30.5, -90, { kind: 'cubos', wide: 1.15, h: 2.25, d: 0.33 });
 
     // ================= the terrace at the foot, and the belfry =================
     const by = Y(35), bz = 25, tx = 17, tz0 = 8.3, tz1 = 42;
@@ -293,6 +330,7 @@ export default {
     for (const [x, z] of [[-10, 14], [10, 14], [-11, 36], [11, 36]]) { w.box('hierro', [0.09, 2.5, 0.09], [x, by + 1.25, z], 0); const p = new Part(M); lantern(p, 0, 0, 0); w.add(p.done('l'), x, z, 0, by + 2.55); w.lamp([x, by + 2.5, z], { color: COLD, intensity: 0.95, range: 10 }); }
     const crate = (x, z, s) => { w.add(P.caja({ seed: s }), x, z, s * 20, by); w.add(P.caja({ seed: s + 3 }), x + 0.62, z + 0.1, s * 33, by); w.add(P.caja({ seed: s + 5 }), x + 0.3, z, s * 12, by + 0.42); w.add(P.caja({ seed: s + 6 }), x + 0.3, z, s * 12, by + 0.84); }; crate(-9, 22, 2); crate(9.8, 27, 4); crate(-6.4, 33, 6); crate(4, 13, 8);
     for (const [n, x, z] of [['t1', -10, 12], ['t2', 10, 12], ['t3', 12.5, 24], ['t4', 11, 37], ['t5', -11, 37], ['t6', -12.5, 24], ['pie', -1.9, 9.8], ['terraza', 0, 15]]) w.point(n, x, z, by, z < bz ? 0 : 180);
+    w.point('justa', 3.72, bz + 5.55, by, 176); w.point('rufina', 4.5, bz + 5.5, by, 188); w.lamp([3.8, by + 2.4, bz + 6.8], { intensity: 0.5, range: 5 });
     w.point('abajo', -1.9, 6, by, 0); w.point('vista', 12, 12, by + 3.2);
 
     // ================= everything outside =================
@@ -316,6 +354,6 @@ export default {
     const carried = []; for (let i = 0; i < 4; i++) carried.push(w.lamp([0, -60 - i, 0], { color: COLD, intensity: 0, range: 8 }));
 
     w.zone('torre', -7.6, -7.6, 7.6, 7.6); w.zone('hueco', -4.1, -4.1, 4.1, 4.1);
-    w.handles = { map, cinta: () => cinta?.dyn?.('tape'), bel: B, stage, cargas, carried, R };
+    w.handles = { ...H9, map, cinta: () => cinta?.dyn?.('tape'), bel: B, stage, cargas, carried, R };
   },
 };

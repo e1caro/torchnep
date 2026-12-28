@@ -25,7 +25,8 @@ sun.position.set(-6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048,
 const sc = sun.shadow.camera; sc.left = sc.bottom = -16; sc.right = sc.top = 16; sc.far = 60; scene.add(sun);
 if (light !== 'day') { const p = new THREE.PointLight(0xffb45e, 30, 16, 1.8); p.position.set(2.2, 2.8, 2.6); p.castShadow = false; scene.add(p);
   const p2 = new THREE.PointLight(0xffb45e, 12, 12, 1.8); p2.position.set(-3, 2.2, 1.5); scene.add(p2); }
-let M; try { M = (await import('../js/mats.js')).makeMaterials({ quality: 'high' }); } catch (e) { console.log('mats.js not used: ' + String(e).slice(0, 120)); M = (await import('./mats_stub.js')).makeMaterials(); }
+const lv = q.get('q'); if (lv) (await import('../js/core.js')).setQuality(lv);   // q=high, ultra...: the shapes of that level
+let M; try { M = (await import('../js/mats.js')).makeMaterials({ quality: lv ?? 'high' }); if (lv) await M.ready; } catch (e) { console.log('mats.js not used: ' + String(e).slice(0, 120)); M = (await import('./mats_stub.js')).makeMaterials(); }
 if (!q.has('noground')) { const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.adoquin ?? new THREE.MeshStandardMaterial({ color: 0x6f6a66 })); g.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 80); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g); }
 const m = await import(`../js/${mod}.js`);
 let obj = await m.demo(THREE, M, view, q);

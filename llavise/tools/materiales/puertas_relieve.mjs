@@ -1,0 +1,13 @@
+// node puertas_relieve.mjs dir out.glb     the leaves of puertas_relieve.py as meshes: hojaI_f for the eye at half a metre (ultra), hojaI_m (high),
+// hojaI_l across the street. x 0..1, y 0..2 as the sheet has them, z the relief in metres. Positions alone: uv and normal follow from them.
+import { createRequire } from 'module'; import fs from 'fs'; const rq = createRequire('C:/Users/javic/Apps/llavise-tools/'), { NodeIO, Document } = rq('@gltf-transform/core'), { ALL_EXTENSIONS } = rq('@gltf-transform/extensions'), { meshopt } = rq('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier: S } = rq('meshoptimizer');
+const [dir, out] = process.argv.slice(2), d = new Document(), b = d.createBuffer(), sc = d.createScene(); await MeshoptEncoder.ready; await S.ready;
+for (let i = 0; i < 8; i++) {
+  const H = new Float32Array(new Uint8Array(fs.readFileSync(`${dir}/hoja${i}.f32`)).buffer), W = Math.sqrt(H.length / 2), R = W * 2, nx = W + 1, ny = R + 1, P = new Float32Array(nx * ny * 3), I = new Uint32Array(W * R * 6), at = (x, y) => H[Math.min(R - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+  for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k += 3) { P[k] = x / W; P[k + 1] = y / R * 2; P[k + 2] = (at(x, y) + at(x - 1, y) + at(x, y - 1) + at(x - 1, y - 1)) / 4 * 3; }      // depth counts three times when choosing what to keep
+  for (let y = 0, k = 0; y < R; y++) for (let x = 0; x < W; x++) { const a = y * nx + x; I.set([a, a + 1, a + nx + 1, a, a + nx + 1, a + nx], k); k += 6; }
+  let prev = I; for (const [n, T] of [['f', [4600, 5200, 3000, 3400, 3600, 3600, 1500, 3600][i]], ['m', [2000, 2000, 1100, 1300, 1300, 1300, 560, 1300][i]], ['l', [420, 420, 260, 380, 300, 300, 180, 300][i]]]) {
+    const [J, err] = S.simplify(prev, P, 3, T * 3, 0.05, []); const [map, nu] = S.compactMesh ? S.compactMesh(J) : [null, 0]; const Q = new Float32Array(nu * 3); for (let v = 0; v < map.length; v++) if (map[v] !== 0xffffffff) { Q[map[v] * 3] = P[v * 3]; Q[map[v] * 3 + 1] = P[v * 3 + 1]; Q[map[v] * 3 + 2] = P[v * 3 + 2] / 3; }
+    const A = (t, a) => d.createAccessor().setType(t).setArray(a).setBuffer(b); sc.addChild(d.createNode(`hoja${i}_${n}`).setMesh(d.createMesh(`hoja${i}_${n}`).addPrimitive(d.createPrimitive().setAttribute('POSITION', A('VEC3', Q)).setIndices(A('SCALAR', J))))); console.log(i, n, J.length / 3, 'tris', nu, 'corners, error', (err * 1000).toFixed(2)); }
+}
+await d.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14 })); const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); await io.write(out, d); console.log(fs.statSync(out).size >> 10, 'KB');

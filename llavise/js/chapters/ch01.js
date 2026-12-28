@@ -8,7 +8,8 @@ export default {
   setup(g) {
     g.spawn('remedios', 'mendigo', 'remedios', { seed: 3, pose: 'sit', name: 'La Remedios' });
     g.spawn('tieso', 'tieso', 'tieso', { pose: 'sit' });
-    g.loop('cicadas', true); g.loop('fountain', true, 'plazaB');
+    g.loop('grillos', true);   // twenty to four at night: crickets, the cicadas sleep
+    g.loop('fountain', true, 'plazaB');
     g.thing('moto', 'moto', 'La moto', () => g.say('moto'), { r: 1.8 });
     g.thing('tieso', '@tieso', 'Hablar', () => g.say('tieso_asleep'), { once: true });
   },
@@ -23,7 +24,7 @@ export default {
         g.toast(g.ui.hintMove ?? 'Muévete con WASD y mira con el ratón.', { sec: 6 });
         g.objective('Busca la puerta del Callejón del Agua', 'plazaB');
         await g.reach('a1mid', { r: 4, marker: false });
-        g.toast('Mantén Mayús pa correr.', { sec: 4 });
+        g.toast((g.ui.touch ? 'Toca las flechas pa correr.' : 'Mantén Mayús pa correr.') + ' Los azulejos son tu aliento: andando se recomponen.', { sec: 6 });
         await g.reach('plazaB', { r: 6, marker: false });
       } },
 
@@ -44,8 +45,9 @@ export default {
     { id: 'remedios', at: 'plazaB',
       setup(g) { g.despawn('encarna'); },
       async run(g) {
-        g.objective('Busca la puerta del Callejón del Agua', 'wall');
-        await g.reach('remedios', { r: 3.2, marker: false });
+        g.bark('remedios', '¡Chss! ¡Miarma! ¡Ven pacá!');   // she sits off the straight way to the wall: the arrow has to go to her, or nobody meets her
+        g.objective('A ver qué quiere la mujer que pide en la plaza', '@remedios');
+        await g.reach('@remedios', { r: 3.2 });
         await g.say('remedios'); g.music('st_knock');
         g.codex('porteros');
       } },
@@ -83,7 +85,7 @@ export default {
       },
       async run(g) {
         const m = g.actor('madeja'); m.follow(g.player, { dist: 1.4, speed: 2.4 });
-        await g.reach('inside', { r: 2.5, marker: false });
+        g.objective('Entra, corre', 'inside'); await g.reach('inside', { r: 2.5 });
         await g.say('inside');
         g.music('sigilo'); g.objective('Sal de la luz', 'hide');
         // now they hunt: seen is caught
