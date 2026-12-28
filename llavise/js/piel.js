@@ -149,7 +149,26 @@ float gH; vec2 detP( vec3 p, float k, vec4 ch ) { vec3 dx = dFdx( p ) * k, dy = 
 void cloth( inout vec3 N, inout vec3 c, float k, float fold, float fd, vec4 ch, float sc, float amp ) { vec3 q = vBp; float a = vn( q * vec3( 17.0, 2.6, 17.0 ) + vn( q * 6.0 ) * 1.4 ), b = vn( q * vec3( 43.0, 8.0, 43.0 ) + 9.0 ), h = a * a * 0.0075 * fold + b * 0.0017 * fold; vec2 g = clamp( vec2( dFdx( h ), dFdy( h ) ), -0.004, 0.004 ); g += detP( q, sc, ch ) * amp; N = bumpN( N, g, fd ); c *= mix( 1.0, 0.72 + 0.5 * gH, clamp( amp * 5000.0, 0.0, 1.0 ) );
 	float wide = vn( q * 4.3 + 3.0 ), l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c *= mix( 1.0, ( 0.66 + 0.5 * a ) * ( 0.9 + 0.2 * b ), 0.85 * min( fold, 1.0 ) ); c = mix( c, vec3( l ) * vec3( 1.05, 0.98, 0.9 ), k * ( 0.05 + 0.13 * wide * wide ) ); c *= mix( 1.0, 0.86 + 0.26 * wide, k ); float dust = k * 0.42 * smoothstep( 0.34, 0.04, q.y + 0.12 * vn( q * 11.0 ) ); c = mix( c, vec3( 0.105, 0.082, 0.058 ), dust ); pelusaC = sqrt( max( c, vec3( 0.0004 ) ) ) * ( 0.75 + 0.5 * gH ); }
 `;
-export function surface(m, kind, extra) { // kind: head | hair | pelo | body | props
+// ------------------------------------------------------------------ lashes, wet line and shade of the lids: one see-through mesh on the new heads (handoff/personajes/CABEZAS.md)
+// u 0..1 lashes (whole part of v: the row, 0 and 1 above, 2 below; the rest: 0 root, 1 tip), 1..2 the wet line, 2..3 the shade of the lids on the ball. uPest: length above, 0 woman .. 1 man, thickness.
+// Every hair darkens a pixel by as much of it as it covers, never more: from afar the row melts into a soft line and nothing glitters. Lashes do not shine; the wet line does nothing else.
+const PESTANA = `float clase = floor( vPu.x ), raiz = 0.0;
+	if ( clase < 0.5 ) { float row = floor( vPu.y ), low = step( 1.5, row ), v = clamp( ( vPu.y - row - 0.02 ) / 0.96, 0.0, 1.0 ), x = vPu.x * mix( mix( 46.0, 41.0, row ), 30.0, low ), aa = max( fwidth( x ), 1e-3 ), al = 0.0, top = mix( uPest.x, 0.72, low ), fat = mix( 0.120, 0.040, low ) * mix( uPest.z, 1.0, 0.4 * low ), c0 = floor( x );
+		for ( float i = -3.0; i <= 3.0; i ++ ) { float c = c0 + i, tuft = floor( ( c + row ) / 2.6 ), h = hs( c + 91.0 * row ), h2 = hs( c * 1.7 + 11.0 + row ), h3 = hs( tuft * 3.1 + row * 7.0 ), L = max( top * mix( 0.60, 1.0, h ), 0.05 ), px = mix( c + 0.5 + ( h2 - 0.5 ) * 0.8, ( tuft + 0.5 ) * 2.6 - row + ( h3 - 0.5 ) * 0.8, 0.55 * v ) + ( h - 0.5 ) * 1.1 * v * v, w = fat * max( 1.0 - v / L, 0.0 ) * step( low * 0.22, hs( tuft * 5.3 + 2.0 ) ); al += max( min( x + 0.5 * aa, px + w ) - max( x - 0.5 * aa, px - w ), 0.0 ) / aa; }
+		al = mix( al, 2.0 * fat * max( 1.0 - v / ( 0.8 * top ), 0.0 ), smoothstep( 2.0, 4.0, aa ) );   // more hairs in a pixel than are counted: their mean
+		diffuseColor = vec4( mix( vec3( 0.011, 0.0072, 0.0055 ), vec3( 0.070, 0.040, 0.025 ), smoothstep( 0.0, 0.8, v ) * mix( 0.22, 1.0, low ) ), min( al * ( 1.0 + mix( 1.1, 0.6, low ) * ( 1.0 - v ) ), 1.0 ) * smoothstep( 0.0, 0.10, vPu.x ) * smoothstep( 1.0, 0.93, vPu.x ) * mix( 1.0, mix( 0.45, 0.20, uPest.y ), low ) ); }
+	else if ( clase < 1.5 ) { float m = ( vPu.y - 0.5 ) / 0.26; diffuseColor = vec4( vec3( 0.30, 0.17, 0.14 ), 0.07 * exp( - m * m ) ); raiz = exp( - m * m ); }
+	else { float v = clamp( vPu.y, 0.0, 1.0 ); diffuseColor = vec4( 0.030, 0.012, 0.010, 0.50 * smoothstep( 0.55, 0.0, v ) + 0.08 + 0.18 * smoothstep( 0.75, 1.0, v ) ); }
+	if ( diffuseColor.a < 0.004 ) discard;`;
+function pestana(m) {
+  Object.assign(m, { transparent: true, depthWrite: false, metalness: 0, roughness: 0.08, envMapIntensity: 1 }); m.onBeforeCompile = s => { s.uniforms.uPest ??= { value: new THREE.Vector3(1, 0, 1) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPu;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPu = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPu; uniform vec3 uPest; float hs( float x ) { return fract( sin( x * 127.1 + 3.7 ) * 43758.5453 ); }').replace('#include <map_fragment>', PESTANA).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clase > 0.5 && clase < 1.5 ? 0.08 : 1.0;')
+      .replace('#include <opaque_fragment>', 'if ( raiz > 0.0 ) { vec3 br = min( totalSpecular * raiz, vec3( 1.5 ) ); float a1 = clamp( diffuseColor.a + dot( br, vec3( 0.333 ) ), 0.004, 1.0 ); outgoingLight = ( totalDiffuse * diffuseColor.a + br ) / a1; diffuseColor.a = a1; } else outgoingLight = totalDiffuse;\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'llavise-pestana'; return m;
+}
+export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) | pestana | hair | pelo | gorro (js/pelos.js) | body | props
+  if (kind === 'pestana') return pestana(m);
   const tela = m.userData.tela ??= new THREE.Vector4(...TELAS.pano), full = rico();
   const strands = kind === 'hair' || kind === 'pelo', code = {
     pelo: PELOS.HAIR, gorro: PELOS.CLOTH,
