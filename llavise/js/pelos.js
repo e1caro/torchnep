@@ -69,3 +69,5 @@ const FIT = new Map(); export function fit(geo, p, S, skin) {
 /** One mesh for piece p on this person. bones: the head, then those that swing. */
 export function wear(p, bones, inverses, sphere, dense) {
   const m = new THREE.SkinnedMesh(p.geo, p.mat); m.name = p.hair ? 'hair' : 'gorro'; m.bind(new THREE.Skeleton(bones, inverses), new THREE.Matrix4()); m.boundingSphere = sphere; m.castShadow = dense || !p.hair; m.receiveShadow = true; if (p.dict) { m.morphTargetInfluences = Object.keys(p.dict).map(() => 0); m.morphTargetDictionary = p.dict; } return m; }
+/** Nobody misses the shade of a hat from afar: beyond twelve metres it throws none. */
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(); export function far(m, root, d = 12) { const was = m.onBeforeRender, cast = m.castShadow; if (cast) m.onBeforeRender = (r, sc, cam, g, mt, gr) => { was.call(m, r, sc, cam, g, mt, gr); if (cam.isPerspectiveCamera) m.castShadow = _a.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(_b.setFromMatrixPosition(root.matrixWorld)) < d * d; }; }
