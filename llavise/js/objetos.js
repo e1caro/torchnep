@@ -3,7 +3,7 @@
 // far away, and what a phone draws at hand) and l (far away on a phone; phones also have their own small sheet, assets/props/s, and their meshes gzipped: _l.glbz).
 import * as THREE from 'three';
 import { Q } from './core.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fine, half, plain, level, plainOf, Malla, dice, cuboid, wear } from './fino.js';
 
 const { min } = Math;
@@ -124,4 +124,28 @@ export function gastada(name, [w, h, d], pos) {
   const g = cuboid(w, h, d, Math.min(wear(name) * (long > 0.5 ? 1.3 : 1), thin * 0.28)), U = g.attributes.uv, N = g.attributes.normal, P = g.attributes.position, a = dice(pos[0], pos[1], pos[2]) * 3, c = dice(pos[2], pos[0], pos[1]) * 3;
   for (let i = 0; i < U.count; i++) if (wood) U.setXY(i, U.getX(i) + a, U.getY(i) + c); else if (Math.abs(N.getX(i)) > 0.5) U.setXY(i, P.getZ(i), P.getY(i)); else if (Math.abs(N.getY(i)) > 0.5) U.setXY(i, P.getX(i), P.getZ(i)); else U.setXY(i, P.getX(i), P.getY(i));
   return g;
+}
+
+/** Smooth noise -1..1 in space. */
+function ruido(x, y, z, k) { const i = Math.floor(x), j = Math.floor(y), l = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - l), q = (a, b, c) => dice(i + a + k * 7, j + b - k * 3, l + c + k), m = (a, b, t) => a + (b - a) * t;
+  return m(m(m(q(0, 0, 0), q(1, 0, 0), u), m(q(0, 1, 0), q(1, 1, 0), u), v), m(m(q(0, 0, 1), q(1, 0, 1), u), m(q(0, 1, 1), q(1, 1, 1), u), v), w) * 2 - 1; }
+/** A squared stone that fell from a wall, w x h x d round its middle: its edges worn, a corner or two broken off along rough planes, its faces not quite flat. cuts: how many breaks. */
+export function sillarRoto(w, h, d, seed = 1, { cuts = 2, grano = 1 } = {}) {
+  const H = [w / 2, h / 2, d / 2], r = Math.min(0.03, Math.min(w, h, d) * 0.12), n = plain() ? 1 : half() ? 2 : Q.detail >= 5 ? 9 : 6, D = k => dice(seed, k * 1.7, 0.9), P = [], U = [], I = [], C = [];
+  for (let k = 0; k < cuts; k++) { const s = [D(k + 1) < 0.5 ? -1 : 1, D(k + 11) < (k ? 0.5 : 0.15) ? -1 : 1, D(k + 21) < 0.5 ? -1 : 1], v = s.map((q, i) => q * (0.35 + D(k * 3 + i + 31)) / H[i]), l = Math.hypot(...v), N = v.map(q => q / l), far = N.reduce((a, q, i) => a + Math.abs(q) * H[i], 0); C.push([N, far * (k ? 0.74 + 0.16 * D(k + 41) : 0.58 + 0.2 * D(k + 41))]); }
+  const g1 = L => { const o = [-L, -L + r]; for (let i = 1; i < n; i++) o.push((-1 + 2 * i / n) * (L - r)); o.push(L - r, L); return plain() ? [-L, L] : o; }, a0 = D(61) * 3, b0 = D(62) * 3;
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const p = (a + 1) % 3, q = (a + 2) % 3, A = g1(H[p]), B = g1(H[q]), i0 = P.length / 3; for (const y of B) for (const x of A) { const t = [0, 0, 0]; t[a] = s * H[a]; t[p] = x; t[q] = y; const inn = t.map((c, i) => Math.max(-H[i] + r, Math.min(H[i] - r, c))), e = t.map((c, i) => c - inn[i]), l = Math.hypot(...e) || 1; let o = inn.map((c, i) => c + e[i] / l * r); const uv = a === 0 ? [o[2], o[1]] : a === 1 ? [o[0], o[2]] : [o[0], o[1]];
+      if (!plain()) { const k = ruido(o[0] * 5 + seed, o[1] * 5, o[2] * 5, 1) * 0.011 * grano; o = o.map((c, i) => c + e[i] / l * k); }
+      for (const [N, c] of C) { const m = N[0] * o[0] + N[1] * o[1] + N[2] * o[2] - c; if (m > 0) { const k = plain() ? 0 : (ruido(o[0] * 7, o[1] * 7 + seed, o[2] * 7, 2) * 0.55 + ruido(o[0] * 19, o[1] * 19, o[2] * 19 + seed, 3) * 0.3) * 0.045 * Math.min(1, m * 22) * grano; o = o.map((x, i) => x - N[i] * (m - k)); } } P.push(...o); U.push(uv[0] + a0, uv[1] + b0); }
+    for (let j = 0; j < B.length - 1; j++) for (let i = 0; i < A.length - 1; i++) { const c = i0 + j * A.length + i, m = A.length; if (s > 0) I.push(c, c + 1, c + m + 1, c, c + m + 1, c + m); else I.push(c, c + m + 1, c + 1, c, c + m, c + m + 1); } }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); g = toCreasedNormals(g, 0.62); return mergeVertices(g, 1e-4);
+}
+/** A blanket over a bed: w across (X), l along (Z), hanging down by `cae` at both sides and at the foot (+Z); y 0 is the top of the mattress. One uv square to every `paso` metres, so that a woven pattern keeps its size. */
+export function colcha(w, l, cae, seed = 1, paso = 0.5) {
+  const g = new Malla(4096), low = plain() || half(), k = low ? 2 : 6, f = seed * 1.3, along = l + cae, across = w + cae * 2, nu = Math.max(1, Math.round(across / paso)), nv = Math.max(1, Math.round(along / paso)), R = 0.05;
+  const bend = (t, L) => { const m = Math.abs(t) - L; if (m <= -R) return [t, 0]; const s = Math.sign(t), q = R * Math.PI / 2, a = Math.min(1, (m + R) / q) * Math.PI / 2; return m + R <= q ? [s * (L - R + Math.sin(a) * R), -(1 - Math.cos(a)) * R] : [s * L, -R - (m + R - q)]; };
+  const at = (a, b) => { const x0 = (a - 0.5) * across, z0 = b * along - l / 2, [x, yx] = bend(x0, w / 2), [z, yz] = z0 > 0 ? bend(z0, l / 2) : [z0, 0], hang = Math.min(1, -(yx + yz) / 0.15), y = Math.max(yx, -cae) + Math.max(yz, -cae), fold = 0.016 * Math.sin((yx < yz ? z0 : x0) * 17 + f) * hang + 0.008 * Math.sin((yx < yz ? z0 : x0) * 31 + f * 2) * hang, top = (1 - hang) * (0.012 * Math.sin(x0 * 5 + f) * Math.sin(z0 * 3.4 + f * 1.7) + 0.005 * Math.sin(x0 * 13 + z0 * 9 + f));
+    return [x + (yx < -R ? Math.sign(x0) * (0.012 + fold) : 0), Math.max(y, -cae) + top + 0.01 + (hang > 0.9 ? 0.012 * Math.sin(x0 * 9 + z0 * 7 + f) : 0), z + (yz < -R ? 0.012 + fold : 0)]; };
+  const e = 0.002; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const i0 = g.nv; g.room((k + 1) * (k + 1), k * k * 6); for (let b = 0; b <= k; b++) for (let a = 0; a <= k; a++) { const u = (i + a / k) / nu, v = (j + b / k) / nv, p = at(u, v), q = at(u + e, v), r = at(u, v + e), A = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], B = [r[0] - p[0], r[1] - p[1], r[2] - p[2]]; g.v(...p, B[1] * A[2] - B[2] * A[1], B[2] * A[0] - B[0] * A[2], B[0] * A[1] - B[1] * A[0], a / k, b / k); } g.grid(i0, k + 1, k + 1, true); }
+  return g.geometry();
 }

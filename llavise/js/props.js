@@ -6,7 +6,7 @@ import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
-import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo } from './objetos.js';
+import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -443,6 +443,26 @@ export function makeProps(M) {
     B(I, 0.13, 0.15, 0.007, 0, hb - 0.1, d / 2 + 0.003, 0.002); B(I, 0.05, 0.13, 0.012, 0, hb - 0.015, d / 2 + 0.016, 0.004); if (fineHere) { b.add(M.negro, cuboid(0.009, 0.026, 0.004, 0.001), 0.0, hb - 0.125, d / 2 + 0.007); for (const x of [-1, 1]) for (const y of [-0.035, -0.165]) nail(x * 0.053, hb + y, d / 2 + 0.006, 0, PI / 2);
       for (const s of [-1, 1]) { const g = new Malla(512); fineTube(g, flow([[s * (w / 2), hb * 0.68, -0.075], [s * (w / 2 + 0.028), hb * 0.66, -0.07], [s * (w / 2 + 0.034), hb * 0.52, -0.045], [s * (w / 2 + 0.034), hb * 0.52, 0.045], [s * (w / 2 + 0.028), hb * 0.66, 0.07], [s * (w / 2), hb * 0.68, 0.075]], 4), 0.0075, 0.0075, 8); b.add(I, g.geometry()); for (const z of [-0.075, 0.075]) B(I, 0.006, 0.05, 0.05, s * (w / 2 - 0.002), hb * 0.68, z, 0.002); } }
     return b.group('arca');
+  };
+  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. Not solid by itself. */
+  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6 } = {}) => {
+    const b = new Build(), R = rng(seed * 7 + 3), wet = [M.piedraHumeda, M.piedra];
+    // each stone lies on those that fell before it: the first ones round the foot, the last ones on top
+    const laid = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
+      let x = 0, z = 0, y = 9; for (let q = 0; q < 7; q++) { const a = R() * TAU, d = sqrt(R()) * (1 - t * 0.5), X = sin(a) * d * max(0.1, rx - k * 0.55), Z = cos(a) * d * max(0.1, rz - k * 0.55); let Y = 0; for (const [u, v, r, top] of laid) if (Math.hypot(u - X, v - Z) < (r + k * 0.5) * 0.85) Y = max(Y, top - 0.06); if (Y + d * 0.3 < y + Math.hypot(x / rx, z / rz) * 0.3) { x = X; z = Z; y = Y; } }   // it rolls to where it lies lowest
+      y = min(y, h * 0.8); const tilt = y ? 0.34 : 0.14; laid.push([x, z, k * 0.5, y + H * 0.86]);
+      b.add(wet[R() < mojado ? 0 : 1], sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), x, y + H * 0.42, z, R.r(-tilt, tilt), R() * TAU, R.r(-tilt, tilt)); }
+    if (!plain()) for (let i = 0; i < (half() ? 6 : 26); i++) { const a = R() * TAU, d = R.r(0.8, 1.12), k = R.r(0.04, 0.15); b.add(wet[R() < mojado ? 0 : 1], sillarRoto(k * 1.4, k * 0.7, k, seed * 57 + i, { cuts: 2, grano: 0.35 }), sin(a) * rx * d, k * 0.22, cos(a) * rz * d, R.r(-0.3, 0.3), R() * TAU, R.r(-0.3, 0.3)); }
+    return b.group('escombros');
+  };
+  /** A narrow bed: turned posts, boards, a straw mattress, sheet, pillow and a striped blanket. Its head to -Z, standing on y 0. Solid. tela: the cell of the stalls' sheet the blanket is cut from. */
+  P.cama = ({ w = 0.95, l = 1.95, seed = 1, tela = G_.stripe + 4 } = {}) => {
+    const b = new Build(), W = M.madera, H = 0.36, low = plain() || half(), post = (x, z, h) => b.add(W, low ? box(0.06, h, 0.06) : lathe([[0.024, 0], [0.032, 0.012], [0.026, 0.05], [0.034, 0.09], [0.034, 0.12], [0.03, 0.13], [0.03, H + 0.03], [0.034, H + 0.04], [0.026, H + 0.07], [0.032, (H + h) / 2], [0.024, h - 0.09], [0.034, h - 0.075], [0.02, h - 0.06], [0.034, h - 0.03], [0.026, h - 0.006], [0, h]], 24), x, low ? h / 2 : 0, z), X = w / 2 + 0.03, Z = l / 2 + 0.03, B = (a, c, e, x, y, z) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.006), U = g.attributes.uv, o = dice(x, y, z) * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + o * 1.3); b.add(W, g, x, y, z); };
+    for (const s of [-1, 1]) { post(s * X, -Z, 1.02); post(s * X, Z, 0.62); B(0.028, 0.13, l, s * X, H - 0.05, 0); } B(w, 0.13, 0.028, 0, H - 0.05, Z); B(w, 0.2, 0.024, 0, H + 0.02, -Z); B(w, 0.11, 0.024, 0, 0.84, -Z); if (!low) for (let i = 1; i < 6; i++) b.add(W, lathe([[0.009, H + 0.1], [0.014, H + 0.2], [0.009, 0.62], [0.013, 0.7], [0.009, 0.8]], 14), (i / 6 - 0.5) * w, 0, -Z); B(w, 0.02, l, 0, H - 0.02, 0);
+    const pad = (a, c, e, k, r0) => { const g = new Malla(1024), n = low ? 4 : 14, m = low ? 3 : 10; for (const s of [1, -1]) { const i0 = g.nv; g.room((n + 1) * (m + 1), n * m * 6); for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / m * 2 - 1, U = Math.sign(u) * (1 - (1 - abs(u)) ** 1.5), V = Math.sign(v) * (1 - (1 - abs(v)) ** 1.5), q = (max(0, 1 - abs(U) ** r0) * max(0, 1 - abs(V) ** r0)) ** 0.36, y = c / 2 * q * s * (1 + 0.05 * sin(U * 6 + k) * sin(V * 5 + k * 2)); g.v(U * a / 2 * (1 - 0.03 * V * V), y, V * e / 2 * (1 - 0.03 * U * U), U ** 9 * 1.5 + U * 0.25, s * (0.3 + q), V ** 9 * 1.5 + V * 0.25, (U + 1) / 2, (V + 1) / 2); } g.grid(i0, m + 1, n + 1, s > 0); } return inCell(g.geometry(), G_.linen); };
+    b.add(GE(), pad(w - 0.01, 0.17, l - 0.02, seed, 8), 0, H + 0.07, 0); b.add(GE(), pad(w * 0.72, 0.15, 0.36, seed + 3, 3), 0.01, H + 0.205, -l / 2 + 0.23, -0.12, 0.05);
+    const q = l * 0.72, C = colcha(w + 0.02, q, low ? 0.2 : 0.24, seed, 0.32); b.add(GE(), inCell(C, tela), 0, H + 0.172, l / 2 - q / 2 + 0.012); b.add(GE(), inCell(doblada(w + 0.05, 0.035, 0.2, seed + 2, true), G_.linen), 0, H + 0.166, l / 2 - q + 0.03);
+    b.col(w + 0.1, 0.55, l + 0.1, 0, 0.275, 0); return b.group('cama');
   };
   /** A broom of palm leaf, standing on its straw at (0, 0), its stick straight up; lean it with a parent. */
   P.escoba = ({ h = 1.42, seed = 1 } = {}) => {

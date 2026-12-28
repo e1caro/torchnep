@@ -108,8 +108,7 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
-  let s = seed * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = Math.sqrt(r()), k = 0.35 + r() * 0.55, y = (1 - d) * h * r(); w.box(r() < 0.6 ? 'piedraHumeda' : 'piedra', [k * 1.3, k, k * 0.9], [x + Math.cos(a) * d * (rx - k / 2), y + k * 0.35, z + Math.sin(a) * d * (rz - k / 2)], r() * 90, { tilt: [r() * 0.7 - 0.35, r() * 0.7 - 0.35], collide: false }); }
+  w.add(w.P.escombros({ rx, rz, h, seed }), x, z, 0);
   w.blocker([rx * 2, 2.4, rz * 2], [x, 1.2, z]);
 }
 
@@ -288,9 +287,9 @@ export default {
     w.box('barro', [8.6, 0.4, 11.6], [-8.4, F - 0.2, -38.5]); const lime = { mat: 'cal', trim: 'cal', y: F };
     masonry(w, -12.6, -44.3, -4.2, -44.3, 3.4, lime); masonry(w, -4.2, -32.7, -12.6, -32.7, 3.4, lime); masonry(w, -4.2, -44.6, -4.2, -32.4, 3.4, { ...lime, holes: [{ c: 6.6, w: 1.3, sp: 2.35, flat: true }] });
     for (const z of [-43.98, -33.02]) w.box('almagra', [8.4, 0.9, 0.04], [-8.4, F + 0.45, z], 0, { collide: false }); w.box('madera', [8.6, 0.16, 11.6], [-8.4, F + 3.35, -38.5]); for (let i = 0; i < 8; i++) w.box('maderaClara', [8.2, 0.2, 0.18], [-8.4, F + 3.18, -43.2 + i * 1.35], 0, { collide: false });
-    w.add(P.mesa({}), -9.6, -35.4, 0, F); w.add(P.silla({ seed: 2 }), -10.6, -35.2, 80, F); w.add(P.silla({ seed: 5 }), -8.7, -36.0, -120, F); w.add(P.candil(), -9.6, -35.4, 40, F + 0.746); w.box('madera', [2.1, 0.5, 1.0], [-5.6, F + 0.25, -42.9]); w.box('tela', [2.0, 0.16, 0.95], [-5.6, F + 0.56, -42.9]);
+    w.add(P.mesa({}), -9.6, -35.4, 0, F); w.add(P.silla({ seed: 2 }), -10.6, -35.2, 80, F); w.add(P.silla({ seed: 5 }), -8.7, -36.0, -120, F); w.add(P.candil(), -9.6, -35.4, 40, F + 0.746); w.add(P.cama({ seed: 2 }), -5.62, -43.35 + 0.02, 90, F);
     for (const y of [1.5, 1.05]) w.box('madera', [3.4, 0.07, 0.34], [-8.6, F + y, -43.75], 0, { collide: false }); for (let i = 0; i < 6; i++) if (i % 2) w.add(P.candil(), -9.9 + i * 0.52, -43.72, i * 9, F + 1.53); else w.add(P.cantaro({ kind: 'botijo', seed: i + 1 }), -9.9 + i * 0.52, -43.75, i * 50, F + 1.085);
-    w.add(P.vela({ n: 7, seed: 4 }), -11.9, -34.0, 0, F); w.add(P.vela({ n: 5, seed: 8 }), -5.2, -33.5, 0, F); w.add(P.maceta({ kind: 'floor', seed: 9 }), -11.9, -36.0, 0, F); w.lamp([-8.6, F + 2.6, -38.4], { intensity: 0.8, range: 8 }); w.lamp([-11.6, F + 2.3, -38.9], { intensity: 1.3, range: 7 }); w.box('tela', [2.6, 0.03, 3.4], [-8.6, F + 0.015, -38.6], 0, { collide: false });
+    w.add(P.vela({ n: 7, seed: 4 }), -11.9, -34.0, 0, F); w.add(P.vela({ n: 5, seed: 8 }), -5.2, -33.5, 0, F); w.add(P.maceta({ kind: 'floor', seed: 9 }), -11.9, -36.0, 0, F); w.lamp([-8.6, F + 2.6, -38.4], { intensity: 0.8, range: 8, halo: false }); w.lamp([-11.6, F + 2.3, -38.9], { intensity: 1.3, range: 7, halo: false }); w.add(P.manta({ kind: 'lana', seed: 4 }), -8.7, -38.2, 84, F + 0.012); w.add(P.manta({ kind: 'tela', seed: 2 }), -7.0, -39.5, 12, F + 0.012); w.add(P.arca({ w: 1.15, d: 0.5, h: 0.56, seed: 5 }), -11.0, -33.45 + 0.02, 180, F);
     // the door that is not shown: behind a skin of whitewash
     w.door('oculta', K.door({ w: 1.3, h: 2.35, kind: 'plank', frame: 'piedra', t: 0.6 }), -4.2, -38, -90, { y: F, locked: true, script: true, inward: true, swing: 1.6 });
     const skin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 3.0), M.cal); skin.position.set(-4.56, F + 1.6, -38); skin.receiveShadow = true; w.root.add(skin);
