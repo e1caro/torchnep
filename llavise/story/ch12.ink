@@ -94,15 +94,15 @@ Espe: Tanto muerto pa abrir una puerta. Haber llamao a un cerrajero. ...Ah.
 Lucero: En 1834 nos cerraron la jefatura, ahí arriba. Con un papel. Y después hicieron algo peor. Se olvidaron.
 Lucero: No venimos a quemar a nadie, hija mía. Queremos la jurisdicción. Patrullar. Pedir los papeles. Que una madre vea un farol en la esquina y duerma tranquila.
 Espe: Arriba ya hay policía, padre. Con coche.
-Lucero: ¿Y mira? Nosotros miramos. Es la única caridad que no se acaba.
+Lucero: ¿Y mira? Nosotros miramos. Es la única caridá que no se acaba.
 Al pasar junto a un brasero, dos dedos con guante blanco. El fuego se apaga, y él ni se interrumpe. # sfx:hiss # flag:fin_snuff:1
-Lucero: Está escrito en la llave. «Dios abrirá, rey entrará.» Dios abrirá. Tú na más eres la mano.
+Lucero: Está escrito en la llave. «Dios abrirá, rey entrará.» Dios abrirá. Tú no eres más que la mano.
 Espe: ...Me acaba usté de tutear.
 Lucero: A las manos no se les habla de usté.
 { fin_offer: Lucero: Se lo ofrecimos en el castillo y se lo ofrecemos ahora, que somos gente de palabra. Por partidas. | Lucero: Y no le pedimos que lo haga de balde. Nuestro agradecimiento va por partidas. }
 { fin_wish:
 - "home":
-    Lucero: Partida primera, su casa. Usté la pidió, allá abajo, y se la dieron. ¿Quién la espera dentro? Nosotros ponemos a la vecina. Uno que diga «buenas tardes, Espe».
+    Lucero: Partida primera, su casa. Usté la pidió, allá abajo, y se la dieron. ¿Quién la espera dentro? Nosotros ponemos a la vecina. Alguien que diga «buenas tardes, Espe».
     Espe: Eso ha sío un golpe bajo. Eso son cuarenta euros.
 - "madeja":
     Lucero: Partida primera, ella. Usté pidió que estuviera a salvo, y lo está. No hay filo que la toque. ¿Y quién la acompaña? A salvo se puede estar muy sola.
@@ -169,7 +169,7 @@ Los faroles fríos tiemblan. Y uno por uno, se ponen amarillos, como la ventana 
 Familiar: ...Yo era pregonero. En tiempos de Felipe II. Tenía una voz preciosa. # shot:camFila:@f2:36
 Ortiz: ¿Las doce y uno? Benítez, ¿qué día es? # shot:camOrtiz:@ortiz:34
 Tieso: Florencio Cano, pa servirles. Con la venia. Hacía tiempo que no me lo ponía. # shot:camTieso:@tieso:34
-Madeja: Madeja. La hija de la que cerraba. De cuando esto era Isbilia. # shot:camEspe:@madeja:36
+Madeja: Madeja. La hija de la que cerraba. De cuando esto era Isbiliya. # shot:camEspe:@madeja:36
 Espe: Esperanza Bravo. De Santa Cruz. De ahora. ...Po sí que hacía falta decirlo. # shot:camEspe:@espe:34
 -> END
 
@@ -263,7 +263,7 @@ Espe: Fíate. Que yo he estao ahí arriba sin que me vea nadie. Y él no lo sabe
 Entra calor. Calor de agosto, de asfalto, de las cuatro menos veinte de la madrugá. # shot:camAbre:camAbreL:50
 Lucero: Sevilla. En pie, hijos míos. Con luz. # shot:camMarcha:@lucero:40
 Cabeza: Nos, no. # shot:camRey:reyL:28
-Lucero: Majestad. «Rey entrará.» Está escrito.
+Lucero: Majestá. «Rey entrará.» Está escrito.
 Cabeza: Nos hemos entrado ya. No valió la pena.
 -> END
 
@@ -320,7 +320,7 @@ Madeja: No los tengo.
 Espe: Mejor. Me los debes. A mí el que me debe algo no se me olvida.
 Madeja: Con Dios, Espe.
 Espe: Eso se lo dices tú a las puertas. A mí dime lo otro.
-Madeja abre la boca. La cierra. Trece llaves le tiemblan en el bajo del vestío.
+Madeja abre la boca. La cierra. Doce llaves le tiemblan en el bajo del vestío.
 Madeja: ...Abre, Espe. # wait:0.6
 -> END
 
@@ -353,7 +353,7 @@ Espe: No. Pon la mano.
 === avise ===
 Espe y Madeja: ¡Ya avisé! # sfx:gate_slam # shake:0.5
 Y en toa Sevilla de Abajo, una por una, contestan las otras doce. # sfx:bell_toll
-Lucero: Majestad. Queda el rey. Ordene que la derriben. # shot:camLucero2:@lucero:36
+Lucero: Majestá. Queda el rey. Ordene que la derriben. # shot:camLucero2:@lucero:36
 Cabeza: ¿Entrar? Nos hemos entrado ya. No valió la pena. # shot:camRey:reyL:28
 Lucero: Entonces nosotros... Este Santo Oficio... # shot:camLucero2:@lucero:32
 Espe: ¿Quiénes, padre?

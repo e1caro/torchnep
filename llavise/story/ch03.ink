@@ -85,12 +85,12 @@ Quinto: ¡Garum fresco! Bueno, fresco. ¡Garum! Lo moderno, señora, es el garum
 Macarena: Lo moderno es el monorraíl, Quinto. Te lo he dicho cuarenta veces.
 Quinto: Tú tienes un billete. El tren no lo ha visto nadie.
 Macarena: ¡Que está al llegar! Expo Noventa y Dos, bienvenida al futuro. ¿Le estampo el pasaporte?
-Quinto: Hispalis ya tenía alcantarillas cuando lo tuyo era un melonar.
+Quinto: Híspalis ya tenía alcantarillas cuando lo tuyo era un melonar.
 * [Darle la razón al romano]
     Espe: Hombre, las alcantarillas son un puntazo.
     Quinto: ¿Lo ves? Y la señora entiende, que va vestía de obra pública.
 * [Darle la razón a la voluntaria]
-    Espe: Yo de chica monté en ese monorraíl.
+    Espe: Mi madre montó en ese monorraíl. Tiene la foto en el pasillo.
     Macarena: ¡Lo sabía! ¿Y adónde llegaba? ¡No, no me lo diga! Mañana lo veo yo.
 - Quinto y Macarena se cambian el sitio de la silla sin mirarse. Se nota que llevan treinta años cenando juntos.
 -> END
@@ -141,8 +141,8 @@ Paqui: El que te perdió. Quita el codo, que te etiqueto el codo.
 Espe: Vengo buscando a una chiquilla. Madeja. Con un boquete en el costao.
 La Paqui deja de etiquetar. Los ocho relojes que lleva en los brazos están paraos, y aun así se nota.
 Paqui: Ese hilo colorao de la muñeca. Tápatelo con mi etiqueta, que como lo vea la Suprema nos precinta el puesto.
-Espe: ¿La Suprema qué es, policía?
-Paqui: Peor. Con archivo.
+Espe: La Suprema. Esa es la del archivo, ¿no?
+Paqui: Esa. Y lo que entra en su archivo no sale ni con resguardo.
 Paqui: Yo lo que sé no lo vendo. Lo cambio. Hoy uno ha perdío el hilo, otra ha perdío el norte, y un señor mu serio ha perdío los papeles.
 Espe: Ya. Yo llevo así toa la semana.
 Paqui: Que no, quilla. Que los han perdío. Que estarán por el suelo. Tráemelos y hablamos.
@@ -207,13 +207,13 @@ Espe: Quilla. ¿Eso es un zurcío?
 Madeja: Me lo ha hecho la Niña de los Peines. Dijo que era un siete. Yo conté trece puntos.
 Espe: ¿Te duele?
 Madeja: Na más que cuando me enfado. Ahora mismo me duele muchísimo.
-Madeja: Le dije que me olvidara usté.
+Madeja: Te dije que me olvidaras.
 Espe: Y lo intenté, pero se me coló to el mundo. No me ve nadie, Madeja. Mi casa tiene otra cerradura y yo estoy en una caja de zapatos, en el puesto de la Paqui.
-Madeja: ¿Cabe usté entera?
+Madeja: ¿Cabes entera?
 Espe: Es una... Sí. Enterita, por lo visto.
-Madeja: Lo siento, Espe. Pero ha bajao usté, y de aquí no se sube. No hay más que una puerta que suba, la Puerta Real, y está cerrá.
+Madeja: Lo siento, Espe. Pero has bajao, y de aquí no se sube. No hay más que una puerta que suba, la Puerta Real, y está cerrá.
 Espe: Po menos mal que no conocemos a ninguna cerrajera.
-Madeja: Sí conocemos. Es usté.
+Madeja: Sí conocemos. Eres tú.
 Espe: Era broma, hija.
 Madeja: Ah. Ya me reiré. Son trece puertas y yo tengo una llave. Me faltan doce.
 Se le ha soltao una hebra colorá de la trenza. Sin preguntar, te la está amarrando al otro brazo.
@@ -223,13 +223,13 @@ Se le ha soltao una hebra colorá de la trenza. Sin preguntar, te la está amarr
     Espe: No. Pero da gusto decirlo.
 * [Yo lo que quiero es mi caja]
     Espe: Madeja, yo lo que quiero es mi caja.
-    Madeja: Ya lo sé. Por eso va usté a venir conmigo.
+    Madeja: Ya lo sé. Por eso vas a venir conmigo.
 - Madeja: La primera está en la Calle de la Muerte.
 Espe: Claro. En la calle Alegría no iba a estar.
 Madeja: No. Esa pilla más lejos.
 Madeja: Y hace falta escolta, que los afiladores no se han ido. En las Gradas hay quien la alquila. Vive de que le deban.
 Espe: ¿Cómo se llama?
-Madeja: Lo ha llamao usté mil veces, tocando madera.
+Madeja: Lo has llamao mil veces, tocando madera.
 -> END
 
 === condenao ===
@@ -273,7 +273,7 @@ Lagarto: Honrá como ninguna, y así de cara. Tú te la llevas, y tú le debes a
     Lagarto: Fecha, jueves. Medida, lo que quepa por una puerta. Qué esaboría eres, prenda. Me encantas.
 * [Trato hecho]
     Espe: Trato hecho.
-    Madeja: Espe, no le dé usté la...
+    Madeja: Espe, no le des la...
     Espe: ¿La qué?
 - ~ giganta_debt = true
 El Lagarto te coge la mano y se echa a llorar. Dos lágrimas gordas, que caen justas en un botecito. Le pone el tapón y te lo enseña. # sfx:splash
@@ -285,7 +285,7 @@ Espe: Casi, hija. Casi.
 
 === camino ===
 Giganta: Rola a norte: mal sitio, ese. # auto:3
-Madeja: Es el control. No corra usté, y no mienta si no hace falta. # auto:3.6
+Madeja: Es el control. No corras, y no mientas si no hace falta. # auto:3.6
 Espe: ¿El control de qué? # auto:2
 Madeja: De quién hay. # auto:2
 -> END
@@ -342,7 +342,7 @@ Ortiz: ...Pégalo, hijo. Pégalo. Qué pies, Señor. # auto:3
 === cartel ===
 SE BUSCA, pone. Debajo hay un dibujo hecho con mucha fe.
 Espe: Eso es un huevo con pelos.
-Madeja: Pone que es usté.
+Madeja: Pone que eres tú.
 Espe: Me han puesto una oreja sola.
 Madeja: La otra estará en el archivo. La chaqueta la han clavao.
 -> END
@@ -386,7 +386,7 @@ Ortiz: Haga usté el favor de ponerse en la luz, que yo me jubilo mañana. # aut
 
 === arco ===
 Espe: Enga, bonita, que no te hago na. ¿Tú cuánto tiempo llevas sin que te toque nadie?
-Madeja: ¿Le está hablando usté a la puerta?
+Madeja: ¿Le estás hablando a la puerta?
 Espe: Tú les dices adiós.
 Madeja: Eso es educación.
 -> END
@@ -404,7 +404,7 @@ Giganta: Sopla de aquí: han tardao ustedes.
 Espe: ¿Y tú por dónde has pasao?
 Giganta: Por arriba. Con catorce palomas.
 Espe: Así que esta es la Calle de la Muerte.
-Madeja: Hable usté bajito. Aquí hay quien escucha.
+Madeja: Habla bajito. Aquí hay quien escucha.
 A Madeja le entra la risa, sola, tapándose la boca con los dedos azules.
 Madeja: «No conocemos a ninguna cerrajera». Ahora lo he cogío.
 Al fondo, encima de un dintel, hay un azulejo con un clavel fresco. Y desde el azulejo, algo blanco las está mirando.

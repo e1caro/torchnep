@@ -17,7 +17,7 @@ Ortiz: Profesión.
 Espe: Cerrajera.
 Ortiz: ...Benítez, pon «sus labores», que me da fatiga.
 Benítez: ¡Ya he puesto «peligrosísima», mi alguacil! ¡Tiene usté derecho a confesar! ¡To lo que calle podrá ser utilizao en su contra!
-Ortiz: Doscientas ganzúas: a la bolsa, prueba uno. Un candil: prueba dos. Las naranjas se las queda, que no hay bolsa pa fruta. # sfx:key_jingle
+Ortiz: Doscientas ganzúas: a la bolsa, prueba dos. Un candil: prueba tres. Las naranjas se las queda, que no hay bolsa pa fruta. # sfx:key_jingle
 Espe: ¿Y Madeja?
 Ortiz: En otra ventanilla. El deo aquí, haga usté el favor. Quema una mijita.
 -> END
@@ -121,7 +121,7 @@ Voz: Gracias, hijos míos. Ya seguimos nosotros.
 === juicio1 ===
 La sala huele a cera fría y a papel carbón. En un lao, alguien escribe a máquina to lo que se dice. Y lo que no. # sfx:page
 Benítez: ¡En pie! ¡Ah, que ya está de pie! ¡Muchas gracias!
-Lucero: Gracias por su sinceridad, hija mía. # sfx:page
+Lucero: Gracias por su sinceridá, hija mía. # sfx:page
 Espe: Todavía no he abierto la boca.
 Lucero: Ha abierto otra cosa. Siéntese, si quiere. ¿Tiene sed? ¿Le molesta la luz?
 Espe: Esas dos velas de ahí no. Las demás, sí.

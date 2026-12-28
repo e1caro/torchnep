@@ -35,7 +35,7 @@ SE BUSCA. Por apertura con agravantes. Chaqueta amarilla, ganzúas, contestona.
 Espe: ...
 Espe: Madeja. En este sí que me parezco.
 Madeja: Te han puesto hasta el lápiz de la oreja.
-Espe: En el primero tenía cara de pan. ¿Quién me está dibujando a mí tan de cerca?
+Espe: En el de los Baños tenía cara de pan. ¿Quién me está dibujando a mí tan de cerca?
 Madeja: Tápate con la capucha.
 Espe: No tengo capucha.
 Madeja: Po tápate con la cara de pan.
@@ -64,7 +64,7 @@ Madeja: Te toca a ti. Si no contestas bien, no da ni la hora.
   ~ torno_dijo = "bravo"
   Espe: Buenas. Cerrajería Bravo, veinticuatro horas. La puerta de la iglesia, que está cerrá.
   Sor Quiteria: Claro que está cerrá, hija. Es un convento de clausura. Si estuviera abierto sería un bar.
-- Madeja: Hermana Quiteria. Soy la del Llavisé.
+- Madeja: Hermana Quiteria. Soy la de la Llavisé.
 Sor Quiteria: Uy. La niña de las llaves. Yo entré en el torno en mil trescientos setenta y cuatro, y no he visto una cara desde entonces, pero a tu gente la conozco por el tintineo.
 Sor Quiteria: Han venío los de la Suprema y me han precintao al músico. Reunión no autorizá, dicen. Cuatro gatos esperando una Misa. ¡Cuatro gatos, y de los cuatro solo uno era gato!
 Sor Quiteria: La llave no os la puedo dar, que me la requisaron. Pero os puedo decir que el portón tiene un pestillo que baila, y que yo soy sorda de este oído. Del otro estoy oyendo la radio.
@@ -121,7 +121,7 @@ Maese Pérez: No ponga usté el dedo en esa tecla, hija mía, que esa no suena.
 Madeja: La Vieja del Candil dice que una orden se da con la boca. Que alguien la habrá oío.
 Maese Pérez: ...
 Maese Pérez: Eso está en la voz humana. Es un registro: cuatro filas de tubos, y la última habla. Habla con to lo que ha entrao por ella. Y yo no se lo puedo tocar, porque me lo han cerrao.
-Maese Pérez: Cuatro precintos. El flautao, la trompetería, los nasardos y la voz humana. Vino la pareja, mu educaos. «Reunión no autorizá con agravante de belleza», ponía el papel. Eso último me gustó.
+Maese Pérez: Cuatro precintos. El flautao, la trompetería, los nasardos y la voz humana. Vino la pareja, mu educaos. «Reunión no autorizada con agravante de belleza», me leyeron. Eso último me gustó.
 Espe: O sea, cuatro puertas cerrás y cuatro lacres. Eso son ciento sesenta euros más el desplazamiento.
 Maese Pérez: Más el desplazamiento, sí. Desde el veintiuno. Eso también se le oye.
 Maese Pérez: ¿Usté cómo abre, hija? ¿Con los dedos?
@@ -289,7 +289,7 @@ Espe: Nada. Suena a caja de zapatos. # auto:2.2
 # sfx:organ_note
 Espe: Esta. Esta canta. Hola, guapa.
 # sfx:key_jingle
-Madeja: La de Carmona. Le falta un diente. Se lo partió mi tía en una discusión.
+Madeja: La del Osario. Le falta un diente. Se lo partió mi tía en una discusión.
 Madeja: Tres.
 Espe: Quedan nueve. Cuando empezó esto eran más, así que vamos de rebajas.
 Madeja: Quedan diez. La trece no tiene, pero yo la cuento. Es de mala educación no contarla.
@@ -309,11 +309,11 @@ Maese Pérez: Tiene usté razón. Siéntese. Es corto. Eso es lo peor que tiene:
 Primero no es música. Es una calle: agua en un caño, una chicharra, un postigo.
 Luego, dos pares de pasos. Una rueda de afilar. Una flauta que baja la escala y se calla.
 Y luego una voz. No está enfadá. Es una voz que da las gracias.
-Fray Lucero: Os agradecemos la puntualidá. Es la casa de la palmera, la del aldabón gastao. Nos consta que cenan a las diez.
+Fray Lucero: Les agradecemos la puntualidá. Es la casa de la palmera, la del aldabón gastado. Nos consta que cenan a las diez.
 Fray Lucero: Este Santo Oficio pidió las llaves por escrito, en tres ocasiones. La señora contestó que las puertas no son de nadie, y que ella solo las cuida. Lo dijo con mucha educación. Lo hemos hecho constar.
-Fray Lucero: No queremos ruido, ni queremos crueldá. Que sea ligero. A los mayores, primero, pa que no tengan que verlo.
+Fray Lucero: No queremos ruido, ni queremos crueldá. Que sea ligero. A los mayores, primero, para que no tengan que verlo.
 Una flauta pregunta algo. Una nota, y otra más chica.
-Fray Lucero: No. A la niña, no. La niña sabrá cerrar, y alguien tendrá que quedar pa que alguien venga a buscarla.
+Fray Lucero: No. A la niña, no. La niña sabrá cerrar, y alguien tendrá que quedar para que alguien venga a buscarla.
 Fray Lucero: Nosotros esperaremos fuera, con la luz. Que nadie muera a oscuras. Nos parece lo mínimo.
 Se oye una puerta. Se oye una mano plana en la madera.
 Una voz de mujer: Con Dios.

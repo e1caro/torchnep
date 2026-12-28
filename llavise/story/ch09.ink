@@ -15,7 +15,7 @@ Espe: La Giganta. La que en Triana se apartó y le dejó el paso a la Suprema. E
 Madeja: No se apartó. Se volvió. No es lo mismo.
 Espe: A mí me esposaron igual.
 Madeja: Mientras tengan las campanas liás, el viento sopla pal lao del Oficio. Y ella va donde va el viento. Hay que tocarlas. Las cuatro.
-Espe: O sea: me fugo de comisaría, y a la media hora me pongo a tocar las campanas. Discreta que soy.
+Espe: O sea: me fugo de comisaría, y lo primero que hago es ponerme a tocar las campanas. Discreta que soy.
 -> END
 
 === paqui ===
@@ -40,7 +40,7 @@ Delante de la torre hay una cinta blanca, un hombre con túnica romana y un silb
 Quinto: Treinta y cuatro. ¡Clic! No me hablen ustedes, que se me va. ...Ya se me ha ido. # sfx:pin_set
 Espe: Perdone. ¿Esto está cerrao?
 Quinto: Precintao. Por la autoridá. Quinto, pa servirla. Año ciento treinta, cantero. Yo vine con las piedras: cogieron mi lápida pa los cimientos y yo venía pegao.
-Espe: ¿Quinto porque era usté el quinto?
+Espe: Otro Quinto. ¿Usté también por ser el quinto?
 Quinto: El tercero. Mi padre tampoco contaba bien.
 Madeja: ¿Y qué cuenta usté?
 Quinto: Las rampas, hija. Toas las noches, desde hace mil y pico años las piedras y ochocientos las rampas. Y no me ha salío nunca el mismo número. Ayer, treinta y seis. Antié, treinta y cuatro. Esta tablilla la tengo borrá de borrar.
@@ -217,7 +217,7 @@ Giganta: Soy una veleta. Me hicieron en mil quinientos sesenta y ocho pa que se�
 El bronce gira medio palmo, chirría, y se para. Tres palomas giran con ella. # sfx:gate_creak
 Giganta: Fuera. ...No se van. Llevo cuatro siglos y medio diciéndoselo.
 Madeja: ¿Te pagaron?
-Giganta: No. Me trajeron un papel. Una citación. «Preséntese usté del lao que corresponda.» Con sello. Y el viento venía de allí. ¿Quién discute con un sello y con el viento?
+Giganta: No. Me trajeron un papel. Una citación. «Preséntese usted del lado que corresponda.» Con sello. Y el viento venía de allí. ¿Quién discute con un sello y con el viento?
 Espe: Yo. Tos los días.
 Giganta: Ya. A mí eso me gusta de ti. Cuando sopla de levante me gusta mucho. Ahora, un poco na más.
 Madeja: Te até un hilo.
@@ -239,7 +239,7 @@ Espe: La del norte está liá con cuerda: se corta. La del sur la tienen amarrá
 === suena1 ===
 Giganta: Sopla de... No. Sopla de poniente. Pero me lo he pensao. # auto:4
 Benítez: ¡Una campana! ¡Una campana sin licencia! ¡A la terraza! # auto:3.5
-Espe: Doscientas llaves, dos horquillas y una campana. Esto en la vida laboral no lo pongo. # auto:3.5
+Espe: Doscientas ganzúas, dos horquillas y una campana. Esto en la vida laboral no lo pongo. # auto:3.5
 -> END
 
 === suena2 ===

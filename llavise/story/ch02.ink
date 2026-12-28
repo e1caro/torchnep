@@ -66,13 +66,13 @@ Espe: ...Mira qué graciosos.
 -> END
 
 === turista ===
-Turista: ¡Ay! Perdón, perdón, perdona...
-Turista: ¿...Perdona?
+Turista: Oh! Sorry! Perdón, perdón, señora...
+Turista: ...¿Señora? ¿Hola?
 Espe: Na, mujer, si iba yo como las locas detrás de...
-Acompañante: ¿Tú con quién hablas, Mari Carmen?
-Turista: Que me he chocao con alguien. Te lo juro. Con un hombro. ¡En Écija estas cosas no pasan!
-Acompañante: En Écija a esta hora no hay nadie en la calle. Y aquí tampoco. Anda, bebe agua.
-Turista: Po le he pedío perdón a nadie. Qué fatiga más grande.
+Acompañante: Maggie, darling. ¿Con quién tú hablas?
+Turista: Yo he chocado con una persona, Colin. Con un... shoulder. ¡Un hombro! En Leeds esto no pasa.
+Acompañante: En Leeds no hay este sol. Aquí no hay nadie. Nobody. Bebe agua, por favor.
+Turista: Yo he dicho «perdón» a nadie. Oh, dear. Qué... ¿vergüenza?
 Espe: A nadie, no. A Esperanza Bravo, veintinueve años, de aquí a la vuelta.
 Espe: ...Y no me oye. No es que pase de mí. Es que no me oye.
 -> END
@@ -100,9 +100,9 @@ Espe: De memoria me sé tres números. Qué vergüenza de siglo.
 + {not c} [Llamar al 112]
     ~ c = true
     # sfx:phone
-    Voz: Emergencias, dígame. ...Dígame. Si no puede hablar, dé usté un golpe.
+    Voz: Emergencias, dígame. ...Dígame. Si no puede hablar, dé usted un golpe.
     Espe: ¡Un golpe! ¡Y dos! ¡Y los que hagan falta! # sfx:crate
-    Voz: ...Na. No hay nadie. Cuelgo.
+    Voz: ...Nada. No hay nadie. Cuelgo.
     Espe: Sí hay.
 - ~ n = n + 1
 { n < 2: -> marca }
@@ -236,11 +236,11 @@ Un gorrión se asoma por arriba del sombrero, la mira y se vuelve a meter.
 
 === tieso ===
 Tieso: Con la venia. Siéntese usté. Hacia atrás y de golpe, que es como se hace.
-Espe: Estoy bien de pie. Usté es el Tieso. Me dijo anoche que le iba a hacer falta.
-Tieso: Le dije que yo le iba a hacer falta a usté. No es lo mismo, y quiero que conste. ¡Usté se calla, Eufemio! # sfx:key_jingle
+Espe: Estoy bien de pie. Usté es el Tieso. La Remedios dice que le voy a hacer falta.
+Tieso: Dirá que yo le voy a hacer falta a usté. No es lo mismo, y quiero que conste. ¡Usté se calla, Eufemio! # sfx:key_jingle
 Dentro del sombrero, un gorrión se calla.
 Espe: He llamao a las tres tapas.
-Tieso: Ya la he oío. ¿La manda la Remedios? Buena mujer, un poquito moderna. Tenga, cinco céntimos por la molestia. No me dé las gracias, que me voy. # sfx:coin
+Tieso: Ya la he oío. La Remedios: buena mujer, un poquito moderna. Tenga, cinco céntimos por la molestia. No me dé las gracias, que me voy. # sfx:coin
 Espe: Aquí pone mil ochocientos setenta y nueve.
 Tieso: Está nueva.
 Espe: ¿Y me da usté una propina a mí?

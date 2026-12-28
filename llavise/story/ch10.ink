@@ -68,7 +68,7 @@ Cosme: Usté, joven, que viene de fuera. ¿Existe o no existe?
 Rivero: ¡Las once, y dos dentro! ¡Entra la pareja!
 Cárdenas: Compañero, que esta calle tiene cinta.
 Rivero: La cinta es pa el público. Hemos visto pasar una chaqueta amarilla. Cédula, espá, farol, y pa dentro. Por el libro.
-Madeja: Póngase usté aquí, Espe. Detrás de los libros.
+Madeja: Ponte aquí, Espe. Detrás de los libros.
 Rivero: ¡Alto, pared! ¡Santo Oficio! Documentación, haga usté el favor.
 Cárdenas: Rivero. La pared ha dicho que no con la cabeza.
 Rivero: Las paredes no tienen cabeza. Apunta: resistencia. Y abierta en horario de cierre. Ciento veinte reales. # sfx:page
@@ -77,7 +77,7 @@ Cárdenas: Rivero. Que esta sí tiene.
 
 === restos ===
 Dos capirotes colorados. Una espá ropera. Un libro de multas abierto por la última hoja, con la tinta fresca.
-Espe: «Denunciao: la calle. Motivo: abierta». ...Y ahí se acaba la letra.
+Espe: «Denunciado: la calle. Motivo: abierta». ...Y ahí se acaba la letra.
 Madeja: Ni una gota. Ni un botón. Se los ha llevao enteros, y con mucho cuidao.
 Espe: Eso no me tranquiliza na, Madeja. Eso es peor.
 -> END
@@ -92,13 +92,13 @@ Josele: Miedo da la gente que no rebobina. Lo de ahí es un señor mayor, que ro
 -> END
 
 === aire ===
-Madeja: Lleva la cuenta usté. Yo en cuanto pase de trece me pongo nerviosa. # auto:3.5
+Madeja: Lleva la cuenta tú. Yo en cuanto pase de trece me pongo nerviosa. # auto:3.5
 Espe: Coge aire... Suelta. Ahora. Enga, bonita, que no te hago na. # auto:3.5
 -> END
 
 === despierta ===
 Espe: Ya está. Esto ha sío un callejón estrecho y mucha guasa. Una calle no se...
-Madeja: Espe. No se vuelva usté.
+Madeja: Espe. No te vuelvas.
 Espe: ...¿Qué hay?
 Madeja: La calle. Se está volviendo ella.
 Espe: Ojú. ¡Corre! # shake:0.4 # sfx:roar
@@ -127,7 +127,7 @@ Espe: ...¿De dónde es ese acento? # auto:2.6
 
 === alcantarilla ===
 Espe: Ladrillo. Agua. Y olor a mar que se ha cansao. Esto ya parece mi trabajo.
-Madeja: El agua va donde encuentra hueco, y él va con el agua. Le gusta fría. Mire el volante de esa compuerta.
+Madeja: El agua va donde encuentra hueco, y él va con el agua. Le gusta fría. Mira el volante de esa compuerta.
 Espe: Levanto la compuerta, el agua se va por ahí, y el bicho detrás. Y cuando haya pasao entero, la bajo.
 Madeja: Entero, Espe. Con la cola. Que no me gusta cerrar encima de nadie.
 -> END
@@ -155,9 +155,9 @@ Espe: Las dos llaves están detrás de él. Vamos, antes de que encuentre las ga
 
 === nido ===
 Espe: Está dormío delante de la puerta. Encima de la puerta. Él es la puerta.
-Madeja: Mire cómo mueve la cabeza cuando brilla usté el candil. Dormío y to. La luz la sigue.
+Madeja: Mira cómo mueve la cabeza cuando brilla el candil. Dormío y to. La luz la sigue.
 Espe: Como mi vecina con las obras. Po se lo dejo colgao en una punta y le damos la vuelta por la otra.
-Madeja: Es el candil de la Vieja. Sin él no va usté a ver na.
+Madeja: Es el candil de la Vieja. Sin él no vas a ver na.
 Espe: Ver, ya veo bastante. Cuarenta metros de bicho veo.
 -> END
 
@@ -194,9 +194,9 @@ Cuélebre: {Anda, pregunta. Preguntar ye gratis. Lo que cuesta ye pedir.|¿Qué 
     Cuélebre: Aquí cuando llueve ye noticia. Allí ye lunes. Y la niebla, que quita de ver lo que sobra. Y que alguien diga «ye» y nun mire tol mundo.
     -> menu
 * [¿Y los de la Suprema?]
-    Cuélebre: ¿Los de colorao? Quisieron multame. Por abiertu. Dijéronme: «Tiene usté la boca abierta, caballero, y eso necesita licencia». Bostezaba, ho.
+    Cuélebre: ¿Los de coloráu? Quisieron multame. Por abiertu. Dijéronme: «Tiene usté la boca abierta, caballero, y eso necesita licencia». Bostezaba, ho.
     Cuélebre: Vienen de dos en dos. Yo nun los como. Archívolos.
-    Espe: Una pareja ha entrao esta tarde.
+    Espe: Una pareja ha entrao hace un rato.
     Cuélebre: Ehí los tienes. «Hoy. Dos, extraviaos». Están encantaos: nun hay que patrullar.
     -> menu
 * [¿Qué es lo más raro que tiene?]
@@ -211,7 +211,7 @@ Cuélebre: {Anda, pregunta. Preguntar ye gratis. Lo que cuesta ye pedir.|¿Qué 
 -> END
 
 === hoy ===
-Rivero: Buenas tardes. No podemos atenderla. Estamos archivaos.
+Rivero: Buenas noches. No podemos atenderla. Estamos archivaos.
 Cárdenas: Nos ha dao queso. Y nos ha puesto un número, Rivero. ¡Un número de verdá! ¡En la Jefatura llevo sesenta años esperando número!
 Espe: ¿Los saco?
 Rivero: Haga usté el favor de no tocar. Que estamos por fecha.
@@ -226,13 +226,13 @@ Espe: Una comisaría entera, y ordená. Si lo ve Ortiz, se echa a llorar.
 Una caja de zapatos, del treinta y ocho, amarrá con guita. «BRAVO, E. No reclamá en plazo».
 Espe: Eh. Que a mí esto lo tenía la Paqui.
 Cuélebre: Caducó el resguardo. Pasó a mí. Ehí dentro va tu nombre, el buenos días de la escalera y un dentista el jueves.
-Madeja: No la toque usté todavía. Si se le cae, se pierde. Y si se pierde aquí, no hay otro sitio.
+Madeja: No la toques todavía. Si se te cae, se pierde. Y si se pierde aquí, no hay otro sitio.
 -> END
 
 === llaves_casa ===
-{ tieso_toll == "keys": Un llavero con cuatro llaves y un llavín del buzón. Las tuyas. Las que se quedó el Tieso. | Un llavero con cuatro llaves. No sabes por qué, pero te caben en la mano como si fueran tuyas. }
-Espe: Hola, bonitas. ...Mira, la del trastero. Nunca supe si abría.
-Cuélebre: Un peaje pagáu ye un peaje. El Tieso nun las quiso guardar él. Dijo que le daba pena velas colgaes.
+{ tieso_toll == "keys": Un llavero con cuatro llaves, contando la chica del buzón. Las tuyas. Las que se quedó el Tieso. | Un llavero con cuatro llaves. No sabes por qué, pero te caben en la mano como si fueran tuyas. }
+Espe: Hola, bonitas. ...Mira, la que nunca supe de qué era.
+Cuélebre: Un peaje pagáu ye un peaje: son del Tieso. Tráemelas de cuando en cuando, pa que les quite el óxidu. Nun las toques, guaja.
 -> END
 
 === nino_frasco ===
@@ -251,7 +251,7 @@ Cuélebre: Un peaje pagáu ye un peaje. El Tieso nun las quiso guardar él. Dijo
 === bolas ===
 Cuatro bolas de oro, de mayor a menor. «Giralda. Año 1356. Temblor». # sfx:bell_small
 Madeja: Mi abuelo las vio puestas. Decía que a la torre, sin ellas, se le había quedao cara de no llevar sombrero.
-Cuélebre: Rodaron calle abajo toa la noche. Fue la última vez que me levanté corriendo por algo.
+Cuélebre: Rodaron calle abajo tola noche. Fue la última vez que me levanté corriendo por algo.
 -> END
 
 === cinta ===
@@ -267,9 +267,9 @@ Cuélebre: La última. Nun la abro, porque aquí nadie sabe echala. Uno sirvióm
     ~ c10_sidra = true
     Espe: Esto lo he visto yo en la tele. El brazo parriba, el vaso pabajo, y mirar pa otro lao. # sfx:splash
     La mitá va al suelo. La otra mitá hace espuma. El Cuélebre no respira. La calle entera no respira.
-    Cuélebre: ...Lo del suelo ye pa la tierra. Eso ta bien. Eso ta mu bien. ¿Quién te enseñó, nin?
+    Cuélebre: ...Lo del suelo ye pa la tierra. Eso ta bien. Eso ta mui bien. ¿Quién te enseñó, nin?
     Espe: Nadie. Me ha temblao el pulso.
-    Cuélebre: Po que te tiemble siempre. # give:duende:4 # sfx:wish
+    Cuélebre: Pues que te tiemble siempre. # give:duende:4 # sfx:wish
 * [Dejarla cerrada]
     Espe: Yo esto no lo toco. Con mi pulso, la echo toda en los zapatos.
     Cuélebre: Eso ya ye saber más que los otros.
@@ -280,7 +280,7 @@ Madeja se aparta sin que nadie se lo diga. Se pone de cara a la pared, se tapa l
 Cuélebre: Bien criada, la guaja. Un deseo ajeno nun se oye.
 Cuélebre: Escucha las condiciones. Uno solo. En voz alta. Y dásete lo que digas. Nun lo que quieras: lo que digas. Yo eso aprendílo a disgustos.
 Espe: La letra chica.
-Cuélebre: Aquí toa la letra ye grande, miarma. Lo que pasa ye que la gente lee deprisa. # sfx:heartbeat
+Cuélebre: Aquí tola letra ye grande, miarma. Lo que pasa ye que la gente lee deprisa. # sfx:heartbeat
 Cuélebre: ¿Qué quier Esperanza Bravo?
 -> elegir
 = elegir
@@ -297,18 +297,18 @@ Cuélebre: ¿Qué quier Esperanza Bravo?
     Espe: Que a Madeja no le pase na malo.
     Cuélebre: «A Madeja». Una. «No le pase». De ahora en adelante, sin fecha: eso ye mucho tiempo. «Na malo».
     Cuélebre: «Na» ye ancho y «malo» ye estrecho. ¿Malo pa quién? Un catarro ye malo. Un disgusto ye malo. Querer a alguien, según el día, ye malísimo.
-    Cuélebre: A salvo ye un sitio mu pequeñín, guaja. Lo sé yo, que llevo seiscientos años a salvo.
+    Cuélebre: A salvo ye un sitio mui pequeñín, guaja. Lo sé yo, que llevo seiscientos años a salvo.
 * [«Quiero saber quién me llamó aquella noche»]
     ~ c10_leido = "truth"
     Espe: Las cuatro menos veinte. Una puerta que no abre. Quiero saber quién me llamó.
     Cuélebre: «Quiero saber». Saber nun se devuelve: nun tengo balda pa eso. «Quién». Un nombre. «Me llamó». A ti, por teléfono.
     Cuélebre: Pones quién. Nun pones por qué. Nun pones por qué a ti. Avísote.
     Espe: El porqué ya me lo imagino.
-    Cuélebre: Nun, nin. Tú el quién imagínaslo. Por eso te tiembla la voz.
+    Cuélebre: Nun, nin. El quién ya te lo dijeron a la cara, y nun acabaste de creelo. Por eso te tiembla la voz.
 * [No pedir nada]
     ~ c10_leido = "none"
     Espe: ...Na.
-    Cuélebre: ¿«Na», de pedir na? ¿O «na», de que lo estás pensando?
+    Cuélebre: ¿«Na», de pedir nada? ¿O «na», de que lo estás pensando?
     Espe: Na de na. Dos llaves y tan amigos. Cada vez que alguien aquí me da algo, luego me falta otra cosa.
     El Cuélebre se quita las gafas. Tarda un rato, porque son dos vidrieras. # sfx:stone_move
     Cuélebre: «Na de na». Dos veces. Léolo, y nun le encuentro la trampa.
@@ -344,30 +344,30 @@ Cuélebre: Leído y conforme.
 === concede ===
 { wish:
 - "home":
-    Cuélebre: Concedío. La casa, entera. Si faltara un azulejo, vienes y reclamas.
+    Cuélebre: Concedíu. La casa, entera. Si faltara un azulejo, vienes y reclamas.
     La caja de zapatos se desata sola. Huele a tu escalera: a lejía, a café y a la planta de la del segundo.
     Espe: Es mi portal. ...Y suena la tele de alguien.
     Espe: Oiga. ¿Y dentro, quién hay?
     Cuélebre: Eso nun lo pusiste, guaja.
 - "madeja":
-    Cuélebre: Concedío. Desde ahora. Nun la toca filo, ni agua, ni mal de ojo.
+    Cuélebre: Concedíu. Desde ahora. Nun la toca filo, ni agua, ni mal de ojo.
     El hilo colorao que Madeja te amarró en la muñeca da un tirón chico, como quien prueba un nudo. # sfx:key_jingle
     Espe: No se lo diga usté. 
-    Cuélebre: Yo nun digo na. Pero un día va a querer que le pase algo. Y a ver quién se lo explica.
+    Cuélebre: Yo nun digo nada. Pero un día va a querer que le pase algo. Y a ver quién se lo explica.
     Espe: ...Eso ha sonao a que me tenía que haber callao.
 - "truth":
-    Cuélebre: Concedío. Las llamadas también se pierden. Esta téngola en la balda de hoy.
+    Cuélebre: Concedíu. Las llamadas también se pierden. Esta téngola en la balda de hoy.
     Amolao: «Una puerta que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano». # sfx:phone
     Espe: Ese es el afilador. El alto. Con la voz tapá con un pañuelo.
-    Cuélebre: Y esto cayósele del bolsillo. Orden de trabajo, por triplicao. «Tráigase a la que abre. La niña, de reclamo». Tinta mu negra, letra mu limpia.
+    Cuélebre: Y esto cayósele del bolsillo. Orden de trabajo, por triplicao. «Tráigase a la que abre. La niña, de reclamo». Tinta mui negra, letra mui limpia.
     Espe: «Fray Lucero. Conforme».
-    Espe: Me lo sabía. Me lo sabía desde lo de los caños del órgano. Y tenerlo en la mano pesa el doble.
+    Espe: Me lo sabía. Me lo dijeron a la cara en el castillo. Y tenerlo en la mano pesa el doble.
     Cuélebre: Saber quién, ya lo sabes. Lo otro que te está rondando, eso nun lo preguntaste.
 - else:
-    Cuélebre: Seiscientos años. Papas de paso, almirantes, un torero. Tos pidieron. Hasta el que vino a matame pidió.
+    Cuélebre: Seiscientos años. Papas de paso, almirantes, un torero. Toos pidieron. Hasta el que vino a matame pidió.
     Cuélebre: Entonces nun te lo concedo: dígotelo. Allá arriba, cuando algo te guste y nun haya que devolvelo, dizse «me presta».
     Espe: Me presta.
-    Cuélebre: Ta mal dicho. Pero ta mu bien.
+    Cuélebre: Ta mal dicho. Pero ta mui bien.
     Le cae a Espe una gota en la nariz. Una. Huele a hierba y a manzana. Arriba no hay más que raíces. # sfx:splash
 }
 -> END
@@ -375,7 +375,7 @@ Cuélebre: Leído y conforme.
 === llaves ===
 Madeja: Mil trescientos trece. ¿Puedo volverme ya?
 Espe: Vuélvete. Ya está.
-{ wish == "madeja": Madeja: ¿Por qué me mira usté así? | Madeja: ¿Qué ha pedío usté? No. No me lo diga. Se le ha puesto cara de factura. }
+{ wish == "madeja": Madeja: ¿Por qué me miras así? | Madeja: ¿Qué has pedío? No. No me lo digas. Se te ha puesto cara de factura. }
 Cuélebre: Doscientos seis. Mil doscientos cuarenta y ocho. Toma, Llavisé. La grande gastóla tu bisabuela de tanto cerrar. # sfx:key_jingle
 Madeja: Once. Doce. ...Nadie me había dao una llave. Siempre las he tenío que recoger del suelo.
 Madeja le amarra un hilo colorao al Cuélebre en la punta de la barba. No le pregunta. Tiene que hacerlo de puntillas. # pose:madeja:pick

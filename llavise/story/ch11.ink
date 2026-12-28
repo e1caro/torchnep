@@ -35,14 +35,14 @@ Paqui: Miarma, yo me pongo donde se pierde algo. Y mira que he recogío cosas, �
 -> END
 
 === vista ===
-Madeja: Mire usté enfrente. # shot:camLejos:mirLejos:42
+Madeja: Mira enfrente. # shot:camLejos:mirLejos:42
 Al otro lao del agua, encima del murallón, viene una fila de faroles fríos. Sotanas colorás, alabardas, varas, sillas de mano, un furgón. No se oye ni una bota.
-Lucero: Les habla el Santo Oficio. Por su seguridá, permanezcan en sus casas y no abran na. Circulen. Gracias por su colaboración. # auto:6.5
+Lucero: Les habla el Santo Oficio. Por su seguridá, permanezcan en sus casas y no abran nada. Circulen. Gracias por su colaboración. # auto:6.5
 Espe: Con to los respetos, eso es la policía entera.
 Madeja: La Suprema, de punta a punta. Trece por trece, y los que sobran llevan al rey. Van a la Puerta Real. Esta noche.
-Cabeza: Condenamos este río, por parao. Y a este mosquito. ¿Nadie va a rascarnos la nariz? # shot:camRey:@cabeza:34 # auto:6
+Cabeza: Condenamos este río, por parado. Y a este mosquito. ¿Nadie va a rascarnos la nariz? # shot:camRey:@cabeza:34 # auto:6
 Espe: La cabeza esa. La llevan en paso y to. # shot:camLejos:mirLejos:42
-Madeja: Rey ya tienen. Llaves tengo yo doce, y la que falta está en la puerta. Les falta usté.
+Madeja: Rey ya tienen. Llaves tengo yo doce, y la que falta está en la puerta. Les faltas tú.
 Espe: Po que esperen sentaos. ¿Y nosotras a quién tenemos?
 Madeja: ...No lo sé. Nunca lo he preguntao.
 Espe: Po se pregunta. Mira: allí los que piden, ahí los que venden, y ese muro está roncando en sol.
@@ -131,13 +131,13 @@ Seño: Nueve y medio. El medio que falta es por fumar.
 
 === jueves ===
 De una viga cuelga un embajador, cabeza abajo, de lino blanco y con turbante de seda. Está llorando dentro de un botecito.
-Lagarto: ¡Doña Loreto! El Lagarto le quitó a usté una suegra de encima en mil seiscientos veinte. ¿Se acuerda? Po el farol. Un favorcito.
+Lagarto: ¡Doña Rocío! El Lagarto le quitó a usté una suegra de encima en mil setecientos noventa. ¿Se acuerda? Po el farol. Un favorcito.
 Rocío: ¡Que ya voy, hombre! Mil favores le debíamos entre tos. Los está cobrando de golpe.
 Espe: ¿Y usté qué hace ahí arriba?
 Lagarto: Pensar, prenda. El Lagarto lleva ocho siglos guardando favores como el que guarda papel de regalo. Y esta noche se los gasta tos en una cosa que no se vende.
 Espe: ¿En cuál?
 Lagarto: En lo oscuro. Que cuando esos miren pa acá no haya Jueves, ni Arenal, ni nadie enseñando una cédula. Y no me mires los dientes, que me pongo malo.
-Rocío: Pero nadie quiere apagar el primero. La cigarrera dice que después del romano. El romano, que después de los de la Expo. Y los de la Expo tienen una reunión.
+Rocío: Pero nadie quiere apagar el primero. La de las telas dice que después del romano. El romano, que después de los de la Expo. Y los de la Expo tienen una reunión.
 Espe: O sea, que la primera soy yo. Como siempre. ¿Cuántos faroles?
 Lagarto: Siete. Y la pareja entra por poniente en cuanto el Lagarto acabe de llorar. Le quedan dos lágrimas. # sfx:splash
 -> END
@@ -167,7 +167,7 @@ Lagarto: Esta no se vende.
 
 === maese ===
 El muro respira. Cinco tubos de órgano salen de la piedra, y del más gordo sale una voz con carraspera. # sfx:organ_note # shot:camMaese:mirMaese:46
-Maese: ¿Hija? La conozco por el paso. Anda usté en tres por cuatro y con un calcetín de ca color.
+Maese: ¿Hija? La conozco por el paso. Anda usté en tres por cuatro y con arena en los calcetines.
 Espe: Maese Pérez. ¿Dónde está usté?
 Maese: En mi banqueta, en Santa Inés. No puedo levantarme: es un constipao que se me ha alargao. Pero el órgano llega hasta ahí. Llega hasta donde haya quien escuche.
 Madeja: Maese, van a la Puerta Real.
@@ -212,7 +212,7 @@ Van llegando al muelle sin luz, tentando la paré. Los que venden, los que piden
 Espe: Ojú. ¿Han venío tos?
 Madeja: Trece por trece. Y los que sobran.
 Un señor en toga, con una bufanda verdiblanca, pasa el dedo por una tablilla de cera. # cam:auto
-Publio: Publio, de Hispalis, siglo segundo. De cadenas sé un rato: las hacía mi cuñao. La vuelta de más adentro es nuestra. No me la rayes.
+Publio: Publio, de Híspalis, siglo segundo. De cadenas sé un rato: las hacía mi cuñao. La vuelta de más adentro es nuestra. No me la rayes.
 Yoni: ¡Quilla, qué chaqueta más guapa! El Yoni, del ochenta y cuatro. Yo traigo el loro. ¡Seis pilas gordas!
 Colás: Loro, el mío, que es de Cartagena de Indias. Nicolás, grumete, mil quinientos ochenta y siete. De cabrestantes, lo que usté mande.
 Anselmo: Anselmo Rivas, ingeniero de la Exposición. La del veintinueve, naturalmente. El último candao de esa cadena lo puse yo. Le pido a usté perdón: era joven y creía en el progreso.
@@ -267,7 +267,7 @@ Madeja: No. Es lo que se grita cuando viene la policía.
 Benítez: ¡Farol nueve! ¡Procedemos al muelle! ...¡No contesta nadie, mi alguacil!
 Madeja: Al final del pantalán hay una campana de niebla, y el cordel llega hasta aquí. Un farol no deja nunca un ruido sin mirar. # shot:camPantalan:campana:46
 Espe: Y cuando estén los dos dentro...
-Madeja: Cuando estén los dos dentro, me hace usté la seña y yo hago lo mío.
+Madeja: Cuando estén los dos dentro, me haces la seña y yo hago lo mío.
 -> END
 
 === campana_suena ===
@@ -312,14 +312,14 @@ Remedios: ¡Chiquilla! ¡Una calá! ¡Uno se ha dao la vuelta! ¡Vinagre, y pa l
 === espeque_vuelta ===
 Colás: ¡Ese es! ¡Métalo en el agujero y dígale algo bonito! # auto:3
 Espe: Quieta, morena. Que esto es un momentito. # sfx:stone_move
-Madeja: Usté le habla más a los hierros que a la gente.
+Madeja: Tú les hablas más a los hierros que a la gente.
 Espe: Los hierros no me dicen que ya me llamarán.
 -> END
 
 === tercera ===
 Madeja: Esta es de mi siglo. La hizo un herrero de Isbiliya que le tenía miedo al norte.
 Espe: ¿Y qué me aconsejas?
-Madeja: Que no la fuerce. Está cerrá por pena, no por hierro. Cuente usté hasta trece y suba con ella.
+Madeja: Que no la fuerces. Está cerrá por pena, no por hierro. Cuenta hasta trece y sube con ella.
 -> END
 
 === barriles ===
@@ -348,7 +348,7 @@ Maese: Hija. Está en re. Yo le aguanto el acorde, y usté sube por él como por
 Espe: Seis. Ojú, seis. Y se me mueven.
 Madeja: Espe.
 Espe: Qué.
-Madeja: Mi madre decía que esto no lo podía hacer nadie. No decía que no se debiera. ...Dígame usté cómo se dice.
+Madeja: Mi madre decía que esto no lo podía hacer nadie. No decía que no se debiera. ...Dime cómo se dice.
 Espe: Abrir, Madeja. Se dice abrir.
 -> END
 
@@ -375,7 +375,7 @@ Cuélebre: Guaja. Oyóse desde l'Alameda. Clin, clin, clin, y luego nada. Esi na
 Espe: Yo cumplo, bicho. Cuarenta euros más el desplazamiento.
 Cuélebre: «Que alguien abra el río.» Cláusula única. ¿Alguien? Alguien. ¿Abrió? Abrió. ¿El río? El río. Conforme, y sin tachones.
 Madeja: Adiós, señor. Que tenga usté frío.
-Cuélebre: Ay, nina. Qué cosa más bien dicha. Voy pal Mar Cuajada, onde van los cuélebres vieyos a escuchar llover. El tesoro queda ordenáu, por fechas. Y el hielo, pa quien faga la sidra.
+Cuélebre: Ay, nina. Qué cosa más bien dicha. Voy pa la Mar Cuajada, onde van los cuélebres vieyos a escuchar llover. El tesoro queda ordenáu, por fechas. Y el hielo, pa quien faga la sidra.
 -> END
 
 === regalo ===
@@ -396,9 +396,9 @@ Cuélebre: Adiós, Sevilla. Prestóme. # sfx:wings
 Entre la lluvia, detrás de la carga, suena un chiflo. # sfx:chiflo
 Espe: No.
 Madeja: Sí.
-{ wish == "truth": Espe: Esos fueron los que me llamaron. Las cuatro menos veinte. «Es una urgencia, prenda, tráigase usté el juego completo.» | Espe: Con toa la policía enfrente, y los secretas vienen por detrás. }
+{ wish == "truth": Espe: Esos fueron los que me llamaron. Las cuatro menos veinte. «Una puerta que no abre. Se paga en mano.» | Espe: Con toa la policía enfrente, y los secretas vienen por detrás. }
 Amolao: ¡Señoras! ¡Últimas horas en el establecimiento! ¡Este servidor ya no trabaja por encargo! ¡Esta visita es de pura vocación, y de carácter testamental!
-{ c11_rage: Madeja: Esta vez no me agarre usté. | Madeja: Yo conté los pasos de mi madre por la escalera hasta que dejaron de sonar. Los que venían detrás eran esos. }
+{ c11_rage: Madeja: Esta vez no me agarres. | Madeja: Yo conté los pasos de mi madre por la escalera hasta que dejaron de sonar. Los que venían detrás eran esos. }
 Espe: Escúchame. Esta noche no se muere nadie más. Ni ellos. Que luego hay que verlos por aquí toa la eternidá.
 Espe: ¿Qué es lo que ese hombre no puede dejar en paz?
 Madeja: ...Una cosa roma.
@@ -457,7 +457,7 @@ Amolao: No nos esperen ustedes levantás.
 === almacen_cerrado ===
 Madeja: ¡Ya avisé! # sfx:door_slam
 Madeja se queda con la mano en la puerta. No le dice con Dios.
-{ c11_rage: Madeja: Mi madre se llamaba Zahra. Mi hermana, Luna. Mis dos tías, las dos Aixa. Afilen ustedes con eso. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
+{ c11_rage: Madeja: Mi madre se llamaba Zahra. Mi hermana, Luna. Mis tías, Amparo y las dos Aixa. Afilen ustedes con eso. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
 Espe: ¿Y si acaban?
 Madeja: Cuando lleguen a la última, la primera ya se ha oxidao. Lo tengo contao.
 Del otro lao se oye la piedra, y un chiflo que le lleva el compás. # sfx:chiflo
@@ -476,12 +476,12 @@ Nadie contesta. Se han vuelto tos pa la otra orilla.
 
 === puerta_real ===
 Madeja: Han llegao. # shot:camReal:real:30
-Lucero: Hemos llegao, hija mía. No hay prisa. La puerta está cerrá, y usté no sabe pasar de largo. # auto:6
+Lucero: Hemos llegado, hija mía. No hay prisa. La puerta está cerrada, y usté no sabe pasar de largo. # auto:6
 Cabeza: Nos hemos entrado ya por ahí. No valía la pena. Condenamos esta puerta, por pesada. # auto:6 # shot:camReal2:@cabeza:40
 Espe: ¿Esa es? ¿La trece? # shot:camCantil:@espe:34
 Madeja: La Puerta Real. «Dios abrirá, rey entrará.» No tiene ojo y no tiene pestillo.
 Espe: Entonces no pueden.
-Madeja: Entonces la están esperando a usté.
+Madeja: Entonces te están esperando a ti.
 { arenal_toll:
 - "cafe": Espe: ¿Sabes qué? Iba a decir que me tomaba un café. Y no sé a qué huele.
 - "primera": Espe: No me acuerdo de la primera que abrí. A ver si me va a hacer falta pa la última.
@@ -492,7 +492,7 @@ Maese: Hija. Han parao de andar. ¿Lo oye usté? Es la hora de afinar. # sfx:org
     Espe: Enga. Que no se diga que hice esperar a un cliente.
 + [Un minuto más, aquí]
     Espe: Un minuto. Que en mi vida había visto llover sin que la gente saliera corriendo.
-    Madeja: Un minuto. Yo se lo cuento. Son sesenta. Cuatro treces y ocho.
+    Madeja: Un minuto. Yo te lo cuento. Son sesenta. Cuatro treces y ocho.
 - Madeja le coge el hilo colorao de la muñeca y le hace otro nudo encima.
 Madeja: Espe. ¿Lo de la abuela y la rebeca era una broma?
 Espe: No, hija. Me parece que no.

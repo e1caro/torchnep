@@ -44,7 +44,7 @@ Remedios: ¿Tienes fuego, miarma? ¿O un cigarrito? Un Ideales, si puede ser.
 Espe: De esos ya no hay, señora. Tengo un euro y un dolor de cabeza.
 Remedios: Pal dolor de cabeza, una rodaja de papa en cada sien y un pañuelo bien apretao. Y el euro me lo quedo yo. # sfx:coin
 Remedios: Tú eres la nieta de la Esperanza. La misma barbilla. Tu abuela tampoco hacía caso.
-Espe: Mi abuela murió en el noventa y dos, señora.
+Espe: Mi abuela murió en el dos mil seis, señora.
 Remedios: Antié, como quien dice. Tú vas pa la muralla.
 Espe: Yo voy a una puerta.
 Remedios: Eso he dicho. Esa no la abras, hija.

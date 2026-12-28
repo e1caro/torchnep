@@ -10,7 +10,7 @@ Espe: Po si nos cogen, decimos que somos las del gas.
 Madeja: Nosotras no somos las del gas.
 Espe: Ya lo sé, hija. Era un decir. ¿Y la Giganta? No me digas que se ha quedao con la bulla.
 Giganta: ¡Sopla de levante! ¡Aquí arriba! ¡Perdonen ustedes que les dé la espalda! # look:madeja:@giganta
-Espe: Dos metros y medio de bronce, en un tejao. «Cosas que no existen», número treinta y siete. ¿Dónde estamos?
+Espe: Dos metros y medio de bronce, en un tejao. «Cosas que no existen», número doce. ¿Dónde estamos?
 Madeja: En la Calle de la Muerte. Arriba le cambiaron el nombre porque daba fatiga vivir en ella. Aquí abajo los nombres no se dejan.
 Madeja: Son cincuenta y dos puertas. Cuatro treces. Toas cerrás desde la misma noche. Y al final hay una que es mía, y está de la otra manera.
 Espe: ¿Abierta?
@@ -34,7 +34,7 @@ Benítez: ¿Y si echan a correr, mi alguacil?
 Ortiz: No se corre, Benítez. Se procede. Y póngase la venera del derecho.
 Benítez: ¡A la orden! ¿Y les leo los derechos a las puertas?
 Ortiz: ...Salúdelas, y vamos que nos vamos. En pareja, y sin pelearse, que mañana cobro la pensión y quiero llegar vivo. # walk:ortiz:ortizFuera
-Madeja: Mañana. Lleva trescientos años cobrándola mañana. Escúchame, que la regla es corta. El Oficio ve con sus faroles. Fuera de la luz no eres nadie. # shot:camRegla:@madeja:34
+Madeja: Mañana. Lleva doscientos años cobrándola mañana. Escúchame, que la regla es corta. El Oficio ve con sus faroles. Fuera de la luz no eres nadie. # shot:camRegla:@madeja:34
 Espe: Eso lo llevo yo practicando desde ayer.
 Madeja: Ve por lo oscuro y ve despacio. Si corres, te oyen. Y si te alumbran, te han visto, y lo que se ve aquí abajo se juzga.
 Espe: ¿Y si hay uno plantao en medio?
@@ -83,7 +83,7 @@ Penas: Y en el jardín hay dos arcos y un pozo. Si el del farol va pa un lao, t�
 
 === cartel ===
 Un papel con sello del Santo Oficio: SE BUSCA, por abrir. Alguien te ha dibujao. Esta vez mirándote.
-Espe: En el del Jueves parecía un botijo con flequillo. Aquí me han sacao los aros y to.
+Espe: En el del Jueves parecía un huevo con pelos. Aquí me han sacao los aros y to.
 Madeja: Está más parecía. Eso es que alguien les cuenta.
 Espe: ¿Y cuánto dan? «Se gratificará por triplicado». Ni el precio ponen. Qué poca vergüenza.
 Madeja: Quítalo sin romperlo. Romper es... lo otro.
@@ -200,14 +200,14 @@ Voz: Lo es, hija mía. Baje usté el farol, familiar, que las está cegando.
 === lucero1 ===
 Un fraile altísimo, sin una mancha, con gafas ahumás de juez antiguo. A la espalda, quince velas que arden en blanco y no calientan. # sfx:page
 A los faroles se les pone la espalda recta de golpe. Uno se traga una pipa.
-Lucero: Gracias por su sinceridad, hija mía.
+Lucero: Gracias por su sinceridá, hija mía.
 Espe: Si no he dicho na.
 Lucero: Por la que nos va a tener. Descansen, hijos míos. Circulen. Díganle al alguacil Ortiz que ha hecho un buen trabajo, y que se siente.
 -> END
 
 === lucero2 ===
 Mira la hora en un reloj de pulsera. El reloj está parao. A él le vale.
-Lucero: Perdónenlos. Es por su seguridá, y a veces la seguridá es muy mal educada. Somos fray Lucero, al cuidado del Santo Oficio de esta ciudad. # walk:lucero:lucVela
+Lucero: Perdónenlos. Es por su seguridá, y a veces la seguridá es muy mal educada. Somos fray Lucero, al cuidado del Santo Oficio de esta ciudá. # walk:lucero:lucVela
 Mientras habla, coge la llama de una vela entre dos dedos, como quien quita una pelusa. Se apaga.
 Espe: Oiga. Que esa vela se la habrá puesto alguien a alguien.
 Lucero: A Amparo, sí. Se las cambiamos cada noche. La cera caliente mancha la piedra, y a ella le gustaba esta piedra muy limpia.

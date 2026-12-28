@@ -79,7 +79,7 @@ Ortiz: ¿Qué pies?
 { fin_visto:
     Encarna: ¡Espe! ¡Hija, que se te enfría! Con cebolla, y al que no le guste, que se vaya a Madrí.
     { fin_encarna: Encarna: La puerta va como la seda. ¿Te debo algo? | Encarna: La puerta, regular. Le doy una patá y me hace caso. ¿Te debo algo? }
-    Espe: Sí. No me lo pague usté nunca.
+    Espe: Sí. No me lo pagues nunca.
 - else:
     La Encarna pone un plato en el poyete. Le pone un tenedor al lao. Mira la plaza, que está vacía.
     { fin_encarna: Encarna: No sé pa quién es. Pero le debo una, eso sí que lo sé. | Encarna: No sé pa quién es. Me ha dao por ahí, y ya van cuatro martes. }
