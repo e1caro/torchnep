@@ -138,7 +138,7 @@ class Build {
     f(this); this.m = this.stack.pop(); return this;
   }
   pt(x, y, z) { return V(x, y, z).applyMatrix4(this.m).toArray(); }
-  light(x, y, z, intensity = 1, range = 9, color = WARM) { this.ud.lights.push({ pos: this.pt(x, y, z), color, intensity, range }); }
+  light(x, y, z, intensity = 1, range = 9, color = WARM, glow = null) { this.ud.lights.push({ pos: this.pt(x, y, z), color, intensity, range, ...(glow && { glow: this.pt(...glow) }) }); }   // glow: where its halo is seen, if not where its light comes from
   col(sx, sy, sz, x, y, z, rotY = 0) { this.ud.colliders.push({ type: 'box', size: [sx, sy, sz], pos: [x, y, z], rotY }); }
   group(name) {
     const G = new THREE.Group(); G.name = name;
@@ -422,6 +422,28 @@ export function makeProps(M) {
     { const k = G.nv; G.room(sides + 2, sides * 3); G.v(0, 0, 0, 0, -1, 0, 0, 0); for (let i = 0; i <= sides; i++) { const a = i / sides * TAU, q = r - 0.012 + pie; G.v(cos(a) * q, 0.001, sin(a) * q, 0, -1, 0, cos(a) * q * 1.4, sin(a) * q * 1.4); } for (let i = 0; i < sides; i++) G.t(k, k + 1 + i, k + 2 + i); }
     b.add(M.marmol, G.geometry()); return b.group('tambor');
   };
+  /** A chest of planks with a round lid, bound in iron: w along X, its front to +Z, standing on y 0. Solid. */
+  P.arca = ({ w = 1.3, d = 0.6, h = 0.62, seed = 1 } = {}) => {
+    const b = new Build(), y0 = 0.07, hb = h * 0.66, rl = h - hb, fineHere = !plain() && !half(), n = fineHere ? 4 : 1, t = 0.022, F = k => dice(k, seed, 3.3), W = M.madera, I = M.hierro, B = (mat, a, c, e, x, y, z, r = 0.004, rx = 0) => b.add(mat, plain() ? box(a, c, e) : cuboid(a, c, e, r), x, y, z, rx);
+    b.col(w, h, d, 0, h / 2, 0); const grain = g => { const U = g.attributes.uv, a = F(b.parts.size + g.id % 97) * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + a, U.getY(i) + a * 1.7); return g; };
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const c = (hb - y0) / n; b.add(W, grain(plain() ? box(w, c, t) : cuboid(w - 0.004, c - 0.003, t, 0.004)), 0, y0 + c * (i + 0.5), s * (d / 2 - t / 2) + (fineHere ? (F(i * 3 + s) - 0.5) * 0.004 : 0)); b.add(W, grain(plain() ? box(t, c, d - 2 * t) : cuboid(t, c - 0.003, d - 2 * t, 0.004)), s * (w / 2 - t / 2 - 0.006), y0 + c * (i + 0.5), 0); }
+    b.add(W, box(w - 0.03, 0.02, d - 0.03), 0, y0 + 0.01, 0); b.add(W, box(w - 0.05, 0.01, d - 0.05), 0, hb - 0.006, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) B(W, 0.075, y0 + 0.02, 0.075, x * (w / 2 - 0.05), (y0 + 0.02) / 2, z * (d / 2 - 0.05), 0.008);   // feet
+    // the lid: staves on a curve, and the two round ends
+    const m = fineHere ? 9 : half() ? 6 : 4, A = PI, at = (k, r) => { const a = A * (1 - k); return [cos(a) * r[0], sin(a) * r[1]]; }, R0 = [d / 2 + 0.012, rl], arc = (r, k0, k1, q) => Array.from({ length: q + 1 }, (_, i) => at(k0 + (k1 - k0) * i / q, r));
+    const strip = (mat, r0, r1, x0, x1, k0, k1, q, u) => { const G = new Malla(256), O = arc(r0, k0, k1, q), N = O.map(([z, y]) => { const c = z / (r0[0] ** 2), e = y / (r0[1] ** 2), l = hypot(c, e) || 1; return [c / l, e / l]; }), base = G.nv; G.room((q + 1) * 2 + 8, q * 6 + 24); O.forEach(([z, y], i) => { for (const x of [x0, x1]) G.v(x, hb + y, z, 0, N[i][1], N[i][0], i / q * (k1 - k0) * 1.4 + u, x); }); for (let i = 0; i < q; i++) G.q(base + i * 2, base + i * 2 + 2, base + i * 2 + 3, base + i * 2 + 1);
+      for (const [x, s] of [[x0, -1], [x1, 1]]) { const I0 = arc(r1, k0, k1, q), v = G.nv; G.room((q + 1) * 2, q * 6); O.forEach(([z, y], i) => { G.v(x, hb + y, z, s, 0, 0, z, y); G.v(x, hb + I0[i][1], I0[i][0], s, 0, 0, I0[i][0], I0[i][1]); }); for (let i = 0; i < q; i++) s > 0 ? G.q(v + i * 2, v + i * 2 + 2, v + i * 2 + 3, v + i * 2 + 1) : G.q(v + i * 2, v + i * 2 + 1, v + i * 2 + 3, v + i * 2 + 2); }
+      for (const [i, s] of [[0, 1], [q, -1]]) { const I0 = arc(r1, k0, k1, q)[i], o = O[i], v = G.nv, nx = N[i][1] * s, ny = -N[i][0] * s; G.room(4, 6); for (const [p, x] of [[o, x0], [o, x1], [I0, x1], [I0, x0]]) G.v(x, hb + p[1], p[0], 0, ny, nx, x, p[1]); s > 0 ? G.q(v, v + 1, v + 2, v + 3) : G.q(v, v + 3, v + 2, v + 1); }
+      b.add(mat, G.geometry()); };
+    for (let i = 0; i < m; i++) strip(W, R0, [R0[0] - t, R0[1] - t], -w / 2 - 0.01, w / 2 + 0.01, (i + (fineHere ? 0.012 : 0)) / m, (i + 1 - (fineHere ? 0.012 : 0)) / m, fineHere ? 3 : 1, F(i + 40) * 3);
+    { const G = new Malla(128), q = fineHere ? 24 : 8, O = arc([R0[0] - t, R0[1] - t], 0, 1, q); for (const s of [-1, 1]) { const v = G.nv; G.room(q + 2, q * 3); G.v(s * (w / 2 - 0.012), hb, 0, s, 0, 0, 0, 0); for (const [z, y] of O) G.v(s * (w / 2 - 0.012), hb + y, z, s, 0, 0, y, z); for (let i = 0; i < q; i++) s > 0 ? G.t(v, v + 1 + i, v + 2 + i) : G.t(v, v + 2 + i, v + 1 + i); } b.add(W, G.geometry()); }
+    // iron: three bands that go over the lid and down the front, corners, hinges' nails, the lock and two handles
+    const X = [-w * 0.34, 0, w * 0.34], nail = (x, y, z, r, tilt) => { if (fineHere) b.add(I, lathe([[0.0105, 0], [0.0095, 0.004], [0.005, 0.007], [0, 0.0078]], 8), x, y, z, tilt); };
+    for (const x of X) { const e = 0.026; strip(I, [R0[0] + 0.004, R0[1] + 0.004], R0, x - e, x + e, 0.02, 0.98, fineHere ? 26 : 6, x); if (x) for (const s of [-1, 1]) { B(I, e * 2, hb - y0 - 0.02, 0.005, x, (hb + y0) / 2, s * (d / 2 + 0.002), 0.0015); for (const y of [y0 + 0.05, (hb + y0) / 2, hb - 0.05]) nail(x, y, s * (d / 2 + 0.004), 0, s * PI / 2); } for (const k of [0.09, 0.3, 0.5, 0.7, 0.91]) { const [z, y] = at(k, [R0[0] + 0.003, R0[1] + 0.003]); nail(x, hb + y, z, 0, Math.atan2(z / R0[0] ** 2, y / R0[1] ** 2)); } }
+    for (const x of [-1, 1]) for (const s of [-1, 1]) { B(I, 0.055, hb - y0, 0.005, x * (w / 2 - 0.024), (hb + y0) / 2, s * (d / 2 + 0.002), 0.0015); B(I, 0.005, hb - y0, 0.055, x * (w / 2 - 0.003), (hb + y0) / 2, s * (d / 2 - 0.024), 0.0015); for (const y of [y0 + 0.04, (hb + y0) / 2, hb - 0.04]) nail(x * (w / 2 - 0.028), y, s * (d / 2 + 0.004), 0, s * PI / 2); }
+    B(I, 0.13, 0.15, 0.007, 0, hb - 0.1, d / 2 + 0.003, 0.002); B(I, 0.05, 0.13, 0.012, 0, hb - 0.015, d / 2 + 0.016, 0.004); if (fineHere) { b.add(M.negro, cuboid(0.009, 0.026, 0.004, 0.001), 0.0, hb - 0.125, d / 2 + 0.007); for (const x of [-1, 1]) for (const y of [-0.035, -0.165]) nail(x * 0.053, hb + y, d / 2 + 0.006, 0, PI / 2);
+      for (const s of [-1, 1]) { const g = new Malla(512); fineTube(g, flow([[s * (w / 2), hb * 0.68, -0.075], [s * (w / 2 + 0.028), hb * 0.66, -0.07], [s * (w / 2 + 0.034), hb * 0.52, -0.045], [s * (w / 2 + 0.034), hb * 0.52, 0.045], [s * (w / 2 + 0.028), hb * 0.66, 0.07], [s * (w / 2), hb * 0.68, 0.075]], 4), 0.0075, 0.0075, 8); b.add(I, g.geometry()); for (const z of [-0.075, 0.075]) B(I, 0.006, 0.05, 0.05, s * (w / 2 - 0.002), hb * 0.68, z, 0.002); } }
+    return b.group('arca');
+  };
   /** A broom of palm leaf, standing on its straw at (0, 0), its stick straight up; lean it with a parent. */
   P.escoba = ({ h = 1.42, seed = 1 } = {}) => {
     const b = new Build(), g = new Malla(4096), F = rng(seed + 5), n = plain() ? 0 : half() ? 26 : 150, W = M.maderaClara;
@@ -508,15 +530,15 @@ export function makeProps(M) {
     return b.group('farol');
   };
   const candil = b => {
-    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.17, 0.09, 0.55, 6); return; }
+    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.46, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]); return; }
     b.add(M.oro, lathe([[0.062, 0], [0.066, 0.01], [0.03, 0.02], [0.013, 0.035], [0.01, 0.07], [0.02, 0.08], [0.012, 0.09], [0.02, 0.105]], 9));
     b.add(M.oro, deform(lathe([[0, 0.1], [0.04, 0.105], [0.058, 0.128], [0.052, 0.142], [0.018, 0.15], [0.012, 0.168], [0, 0.172]], 10), v => { if (v.z > 0.015) { v.x *= max(0.25, 1 - (v.z - 0.015) * 14); v.z *= 1 + 0.75 * min(1, v.z * 18); } }));
-    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.17, 0.09, 0.55, 6);
+    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.46, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]);
   };
   P.candil = () => { const b = new Build(); candil(b); b.ud.anchors.grip = [0, 0.13, -0.1]; b.ud.anchors.flame = [0, 0.155, 0.088]; return b.group('candil'); };
   P.vela = ({ n = 5, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed + n), put = []; for (let i = 0; i < n; i++) { let x, z, k = 0; do { x = R.r(-0.06, 0.06) * sqrt(n); z = R.r(-0.035, 0.035) * sqrt(n); } while (k++ < 30 && put.some(q => hypot(q[0] - x, q[1] - z) < 0.062)); put.push([x, z]); const r = R.r(0.019, 0.028), h = R.r(0.05, 0.2); if (OB.has('vela0')) { const H = [0.062, 0.105, 0.142, 0.172, 0.2], v = H.reduce((a, q, k) => abs(q - h) < abs(H[a] - h) ? k : a, 0), W = [0.0275, 0.0225, 0.026, 0.0205, 0.0235][v]; OB.put(b, 'vela' + v, x, i * 0.0003, z, 0, (i * 2.4 + seed) % TAU, 0, [r / W, h / H[v], r / W], { step: n > 3 ? 1 : 0, tone: tono(i + seed * 7, 0.1), mat: M.cera }); flame(b, x, h - 0.001, z, R.r(0.8, 1.05)); continue; } b.add(M.ceramica, lathe([[r * 1.9, 0], [r * 1.15, 0.009], [r, h * 0.72], [r * 1.12, h * 0.9], [r * 0.95, h], [0, h - 0.006]], 6, { phase: R() * 3 }), x, 0, z); b.add(M.negro, rod([x, h - 0.006, z], [x, h + 0.012, z], 0.0018, 3)); flame(b, x, h + 0.006, z, R.r(0.8, 1.05)); }
-    b.light(0, 0.24, 0, 0.35 + 0.08 * n, 6); return b.group('vela');
+    b.light(0, 0.5, 0, 0.35 + 0.08 * n, 6, WARM, [0, 0.22, 0]); return b.group('vela');   // the light hangs a little over the flames: a lamp in the flame itself burns the table white
   };
 
   // ---------------- crates, pottery, bar furniture
