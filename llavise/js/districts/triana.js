@@ -135,7 +135,7 @@ export default {
       for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', new THREE.CylinderGeometry(0.045, 0.06, 1.15, 7), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => V(x, y - (q % 2 ? 0 : 0.09), z))), 18, 0.022, 5), [0, 0, 0]); }
       for (const z of [-1.0, 1.0]) m.mesh('hierro', new THREE.TorusGeometry(0.1, 0.022, 5, 12), [L / 2, -0.26, z], [0, Math.PI / 2, 0]);
       const h = w.add(live(m.group('seg')), X0 + i * L, 0, 0), g = h.dyn('seg'); H.segs.push(g);
-      const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5 }); if (i === 4) H.gapLamp = l;
+      const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5, glow: [X0 + i * L, -0.08, -s * 2.78] }); if (i === 4) H.gapLamp = l;
     }
     for (const s of [-1, 1]) { if (s < 0) { w.blocker([25.8, 1.05, 0.14], [18.9, 0.52, -1.62], 0, { nav: false }); w.blocker([10.7, 1.05, 0.14], [42.35, 0.52, -1.62], 0, { nav: false }); } else w.blocker([8 * L, 1.05, 0.14], [6 + 4 * L, 0.52, 1.62], 0, { nav: false }); }
     // the Grumete's barge, moored to the bridge: his whole world, and the winch
