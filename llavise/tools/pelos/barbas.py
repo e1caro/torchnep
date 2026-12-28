@@ -9,9 +9,9 @@ mix = lambda a, b, t: a + (b - a) * t
 
 class Beard(Locks):
     def __init__(s, head, col, grey=0, seed=3, spread=.16):
-        super().__init__(head, seed); s.col = [lin(c) for c in (col if isinstance(col, (list, tuple)) else [col])]; s.grey = grey; s.spread = spread; s.dots = []; s.extra = []; s.paint = 0; s.swing = []
+        super().__init__(head, seed); s.col = [lin(c) for c in (col if isinstance(col, (list, tuple)) else [col])]; s.grey = grey; s.spread = spread; s.dots = []; s.extra = []; s.paint = 0; s.roll = .2; s.swing = []
     def tone(s, uv=None):
-        c = s.col[s.r.integers(len(s.col))]; c = np.array([.62, .60, .57]) if s.r.random() < s.grey else c
+        c = s.col[s.r.integers(len(s.col))]; c = c * .45 + np.array([.26, .25, .235]) if s.r.random() < s.grey else c
         if s.paint and uv is not None: c = c * (1 - s.paint) + s.h.tint(*uv) * s.paint
         return c * np.exp(s.r.normal(0, s.spread))
     def guide(s, on, free=(), n=60, side=1):
@@ -30,33 +30,53 @@ class Beard(Locks):
             for q in range(1, rows):                       # nothing goes into the skin
                 p, mm, _, d = s.h.near(Q[q]); fl = min(.35 + lay * .8, .2 + q * .3)
                 if d < fl: Q[q] = p + mm * fl
-            f = unit(at(N, t) * np.sqrt(np.clip(1 - hh ** 2 * .75, .15, 1))[:, None] + at(B, t) * hh[:, None] * .9) if np.ndim(hh) else unit(at(N, t) * np.sqrt(max(.15, 1 - hh ** 2 * .75)) + at(B, t) * hh * .9); f = unit(f * g[:, None] + nx * (1 - g)[:, None]); fc = unit(f + np.cross(at(T, t), f) * r.normal(0, .35 if FINE else .22))
+            f = unit(at(N, t) * np.sqrt(np.clip(1 - hh ** 2 * .75, .15, 1))[:, None] + at(B, t) * hh[:, None] * .9) if np.ndim(hh) else unit(at(N, t) * np.sqrt(max(.15, 1 - hh ** 2 * .75)) + at(B, t) * hh * .9); f = unit(f * g[:, None] + nx * (1 - g)[:, None]); fc = unit(f + np.cross(at(T, t), f) * r.normal(0, s.roll))
             cell = 'punta' if t1 > .93 and ends else cells[r.integers(len(cells))]; ww = w * r.uniform(.75, 1.25); s.add(Q, fc, ww, cell, s.tone((u, v)), wh, ao=(ao0 + (1 - ao0) * lay) * np.interp(np.linspace(0, 1, rows), [0, .3, 1], [.62, .95, 1.05]), taper=(.75, 1, .5) if cell != 'punta' else (.8, 1, .75), depth=depth0 + lay, v=(0, 1), curl=.45)
         if wild: # a few hairs that would not be combed
             for i in range(int(wild)):
-                u, v = roots(r, r.random()); X, nx, wh = s.h.at(u, v); k0 = np.argmin(np.linalg.norm(G - X, axis=1)[:max(2, int(m * top))]) / (m - 1); t1 = min(1, k0 + (1 - k0) * r.uniform(.35, .95)); t = np.linspace(k0, t1, rows); h = r.uniform(-1, 1); g = np.clip((t - k0) * L[-1] / join, 0, 1); e = np.linspace(0, 1, rows); Q = at(G, t) + at(B, t) * (h * np.array([a(x) for x in t]) * (1.05 + .5 * e))[:, None] + at(N, t) * (np.array([b(x) for x in t]) * (.9 + .5 * e * r.random()) + .5)[:, None]; Q = X * (1 - g)[:, None] + Q * g[:, None]; s.add(Q, unit(at(N, t) + at(B, t) * h * .5), w * r.uniform(1, 1.6), 'pelos' if r.random() < .5 else 'claro', s.tone((u, v)) * 1.1, wh, fade=(0, .25), depth=depth0 + 2 + r.random(), curl=.2)
-    def grow(s, region, n, w, rows, L, want, lift, d0=None, cells=('mata', 'mata2', 'corto'), ao=(.5, 1), turn=.25, grav=0, depth=lambda uv, k: k, layer=1.0, fade=(0, .2), sink=.0):
+                u, v = roots(r, r.random()); X, nx, wh = s.h.at(u, v); k0 = np.argmin(np.linalg.norm(G - X, axis=1)[:max(2, int(m * top))]) / (m - 1); t1 = min(1, k0 + (1 - k0) * r.uniform(.35, .95)); t = np.linspace(k0, t1, rows); h = r.uniform(-1, 1); g = np.clip((t - k0) * L[-1] / join, 0, 1); e = np.linspace(0, 1, rows); Q = at(G, t) + at(B, t) * (h * np.array([a(x) for x in t]) * (1.05 + .5 * e))[:, None] + at(N, t) * (np.array([b(x) for x in t]) * (.9 + .5 * e * r.random()) + .5)[:, None]; Q = X * (1 - g)[:, None] + Q * g[:, None]; s.add(Q, unit(at(N, t) + at(B, t) * h * .5), w * r.uniform(1, 1.6), 'pelos', s.tone((u, v)), wh, fade=(0, .25), depth=depth0 + 2 + r.random(), curl=.2)
+    def grow(s, region, n, w, rows, L, want, lift, d0=None, cells=('mata', 'mata2', 'corto'), ao=(.5, 1), turn=.25, grav=0, depth=lambda uv, k: k, dark=.6, fade=(0, .2), curl=.4, flat=None, dots=True):
         """Hair that simply grows: region(r, k) gives the root, L(uv) its length, want(x, s, uv) where it is going, lift(uv, layer, s) how far off the skin."""
         r = s.r
         for i in range(n):
-            uv = region(r, (i + .5) / n); X, nx, wh = s.h.at(*uv); s.dots.append(uv); lay = r.random(); l = L(uv) * r.uniform(.72, 1.15); W = lambda x, t: want(x, t, uv); d = unit((W(X, 0) if d0 is None else d0(X, uv)) + nx * .35 + r.normal(0, .12, 3)); Q, N = s.fall(X, nx, d, W, l, lambda t: lift(uv, lay, t), turn=turn, grav=grav); k = np.linspace(0, len(Q) - 1, rows); Q = np.stack([np.interp(k, np.arange(len(Q)), Q[:, j]) for j in range(3)], 1); N = unit(np.stack([np.interp(k, np.arange(len(N)), N[:, j]) for j in range(3)], 1)); T = unit(np.gradient(Q, axis=0)); N = unit(N + np.cross(T, N) * r.normal(0, .3 if FINE else .2))
-            s.add(Q, N, w * r.uniform(.75, 1.3), cells[r.integers(len(cells))], s.tone(uv), wh, ao=mix(ao[0], ao[1], lay) * np.interp(np.linspace(0, 1, rows), [0, .35, 1], [.6, .95, 1.05]), taper=(.85, 1, .6), depth=depth(uv, lay), fade=fade, curl=.4)
+            uv = region(r, (i + .5) / n); X, nx, wh = s.h.at(*uv); s.dots.append(uv) if dots else None; lay = r.random(); l = L(uv) * r.uniform(.72, 1.15); W = lambda x, t: want(x, t, uv); d = unit((W(X, 0) if d0 is None else d0(X, uv)) + nx * .35 + r.normal(0, .12, 3)); tw = r.normal(0, .18); Q, N = s.lie(X, nx, lambda x, t: (lambda v: v + np.cross(nx, v) * tw)(W(x, t)), l, lambda t: lift(uv, lay, t)) if flat or flat is None and l < 17 else s.fall(X, nx, d, W, l, lambda t: lift(uv, lay, t), turn=turn, grav=grav); k = np.linspace(0, len(Q) - 1, rows); Q = np.stack([np.interp(k, np.arange(len(Q)), Q[:, j]) for j in range(3)], 1); N = unit(np.stack([np.interp(k, np.arange(len(N)), N[:, j]) for j in range(3)], 1)); T = unit(np.gradient(Q, axis=0)); N = unit(N + np.cross(T, N) * r.normal(0, s.roll))
+            s.add(Q, N, w * r.uniform(.75, 1.3), cells[r.integers(len(cells))], s.tone(uv), wh, ao=mix(ao[0], ao[1], lay) * np.interp(np.linspace(0, 1, rows), [0, .35, 1], [dark, (1 + dark) / 2 + .15, 1.05 if dark < 1 else 1]), taper=(.85, 1, .6), depth=depth(uv, lay), fade=fade, curl=curl)
     def plait(s, top, way, width, bone, turns=5, links=3, L=75, tie=(.93,)):
         """Three strands that cross, hanging from `top` along `way`. width: at the top, the middle and the end. It hangs from `links` bones of its own, `bone` the first."""
-        n = int(turns * pick(10, 4)) + 1; k = pick(7, 3); t = np.linspace(0, 1, n); way = np.asarray(way, float); C = top + way * t[:, None]; r = np.interp(t, [0, .5, .92, .95, 1], [width[0], width[1], width[2], width[2] * .55, width[2] * .75]); ln = np.linalg.norm(way); o = [s.h.near(top)[2]] * 3
+        n = int(turns * 9) + 1 if FINE else 9; k = pick(6, 4); t = np.linspace(0, 1, n); way = np.asarray(way, float); C = top + way * t[:, None]; r = np.interp(t, [0, .5, .92, .95, 1], [width[0], width[1], width[2], width[2] * .55, width[2] * .75]); ln = np.linalg.norm(way); o = [s.h.near(top)[2]] * 3
         for i in range(links): s.swing.append(dict(at=[float(x) for x in top + way * i / links], len=ln / links, parent=-1 if i == 0 else len(s.swing) - 1))
+        if not FINE:                                           # one half pipe with the picture of a plait on it
+            T = unit(np.gradient(C, axis=0)); c = s.tone(); bn = np.minimum(bone + np.clip(t * links - .5, 0, links - 1), bone + links - 1); ph = np.linspace(-1, 1, k) * np.pi * .56; rr = np.interp(t, [0, .5, 1], width) * 1.02; ring = [C + np.stack([np.sin(a) * rr, 0 * rr, (np.cos(a) * .8 - .25) * rr], 1) for a in ph]; rn = [np.tile([np.sin(a), 0, np.cos(a)], (n, 1)) for a in ph]; q = np.linspace(0, 1, k)
+            for j in range(k - 1): s.L.append(dict(P=np.stack([ring[j], ring[j + 1]], 1), N=np.stack([rn[j], rn[j + 1]], 1), T=T, cell='trenza', v=(0, 1), col=c, ao=np.tile([.45 if j == 0 else 1., .45 if j == k - 2 else 1.], (n, 1)), a=np.ones(n), root=o[0], depth=-3, flip=False, bone=bn, pull=0, across=(q[j], q[j + 1])))
+            return
         for q in range(3):
             f = lambda t: np.stack([np.interp(t, np.linspace(0, 1, n), r) * .62 * np.sin(2 * np.pi * (turns * t + q / 3)), 0 * t, np.interp(t, np.linspace(0, 1, n), r) * .36 * np.sin(4 * np.pi * (turns * t + q / 3))], 1); X = C + f(t); T = unit(np.gradient(X, axis=0)); face = unit(np.array([0, 0, 1.]) - T * T[:, 2:3]); side = np.cross(T, face); fat = r[:, None] * np.array([.50, .46]); ring = []; rn = []; ra = []
             for a in np.linspace(-1, 1, k): e = a * np.pi * (.92 if FINE else .60); p = side * np.sin(e) * fat[:, :1] + face * np.cos(e) * fat[:, 1:]; ring.append(X + p); rn.append(unit(side * np.sin(e) / fat[:, :1] + face * np.cos(e) / fat[:, 1:])); ra.append(np.clip(.45 + .55 * (f(t)[:, 2] + p[:, 2]) / (r * .75), .22, 1.05))
             c = s.tone(); bn = np.minimum(bone + np.clip(t * links - .5, 0, links - 1), bone + links - 1)
             for j in range(k - 1): s.L.append(dict(P=np.stack([ring[j], ring[j + 1]], 1), N=np.stack([rn[j], rn[j + 1]], 1), T=T, cell='grueso', v=(0, 1), col=c, ao=np.stack([ra[j], ra[j + 1]], 1), a=np.ones(n), root=o[q], depth=-3, flip=False, bone=bn, pull=0, across=(j / (k - 1), (j + 1) / (k - 1)), along=t * turns * .9 + q * .37))
+    def mantle(s, line, L, thick, want, aim, cols, rows, cell='ondas', reps=5, ao=(.8, 1), depth=-1, shift=0, tips=(.05, 1), bulge=0, side=0, hug=False):
+        """A sheet of combed hair, from a line on the skin (sideways, down) to wherever each of its strands is going: the body of a big beard, on which loose locks are laid. aim(q): where strand q (-1 at one ear, 1 at the other) ends, or nothing."""
+        line = np.array(line, float); full = line * [side, 1] if side else np.array([(-a, v) for a, v in line[::-1]] + [tuple(x) for x in line[1 if line[0, 0] == 0 else 0:]]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(full, axis=0), axis=1))]; q = np.linspace(-1, 1, cols); a = (q + 1) / 2 * d[-1]; G, R, NN = [], [], []
+        for k in range(cols):
+            uv = np.array([np.interp(a[k], d, full[:, 0]) + .5, np.interp(a[k], d, full[:, 1])]); X, nx, wh = s.h.at(*uv); s.dots.append(tuple(uv)); lf = lambda t: .4 + thick(q[k]) * ramp(0, .7, t); Q, _ = s.lie(X, nx, lambda x, t: want(x, t, uv), L(q[k]), lf, 24) if hug else s.fall(X, nx, unit(want(X, 0, uv) + nx * .5), lambda x, t: want(x, t, uv), L(q[k]), lf); T = aim(q[k]) if aim else None
+            if T is not None: T = np.asarray(T, float); m = Q[-1] * .45 + T * .55 + np.array([0, 0, bulge]); Q = curve([Q[0], Q[6], Q[12], Q[18], m, T], 40)
+            Q = curve(Q[:: max(1, len(Q) // 10)] if T is None else Q[::4].tolist() + [Q[-1]], rows)
+            for i in range(1, rows):
+                p, mm, _, dd = s.h.near(Q[i]); fl = min(.4 + i * .5, thick(q[k]) * .6)
+                if dd < fl: Q[i] = p + mm * fl
+            G.append(Q); R.append(wh)
+        G = np.array(G); du = np.gradient(G, axis=0); dv = np.gradient(G, axis=1); N = unit(np.cross(dv, du)); f = np.sign((N * (G - np.array([0, -70, 20.]))).sum(-1).mean()); N = N * f; T = unit(dv); c = s.tone(); t = np.linspace(0, 1, rows); u = (np.arange(cols) / (cols - 1) * reps + shift); tri = lambda x: .06 + .88 * np.abs((x % 2) - 1)
+        for k in range(cols - 1): s.L.append(dict(P=np.stack([G[k], G[k + 1]], 1), N=np.stack([N[k], N[k + 1]], 1), T=unit(T[k] + T[k + 1]), cell=cell, v=tips, col=c, ao=np.stack([mix(ao[0], ao[1], ramp(0, .5, t))] * 2, 1), a=ramp(-.05, .16, t), root=R[k], roots=(R[k], R[k + 1]), depth=depth + k * 1e-4, flip=False, bone=0, pull=.6, across=(tri(u[k]), tri(u[k + 1]))))
     def stubble(s, poly, k=1.0, soft=.006): s.extra.append((np.array(poly, float), k, soft))
+    def under(s, poly, k=.9, soft=.007):
+        """The skin darkens under a whole patch, on both sides."""
+        for q in (1, -1): s.stubble([(q * a, v) for a, v in poly], k, soft)
     def skin(s, size=256, dot=.0045, gain=1.0, reach=10, dark=.75):
         """What is painted on the skin under it: how thick the shaven hair is, and how much light is lost."""
         g = (np.arange(size) + .5) / size; U, V = np.meshgrid(BOX[0] + (BOX[2] - BOX[0]) * g, BOX[1] + (BOX[3] - BOX[1]) * g); R = np.zeros((size, size)); n = len(s.dots)
         for u, v in s.dots: R += np.exp(-((U - u) ** 2 + (V - v) ** 2) / (2 * dot ** 2))
         R = np.clip(R / (np.percentile(R[R > .05], 60) if (R > .05).any() else 1) * gain, 0, 1) if n else R
-        for p, k, soft in s.extra: R = np.maximum(R, k * inside(p, U, V, soft))
+        for p, k, soft in s.extra: R = np.maximum(R, k * inside(p + [.5, 0], U, V, soft))
         A = s.arrays(); m = 96; a = shade(s.h, (A['pos'], A['idx']), BOX, size=m, rays=28, reach=reach, strength=dark); x = np.clip((np.arange(size) + .5) / size * m - .5, 0, m - 1.001); i = x.astype(int); f = x - i; a = (a[i] * (1 - f)[:, None] + a[i + 1] * f[:, None]); a = a[:, i] * (1 - f) + a[:, i + 1] * f; return np.stack([R, a, np.zeros_like(R)], -1)
 
 
@@ -99,31 +119,39 @@ def moustache(b, on, free, a, d, n, w, rows, wax=0, reach=(.5, 1), shorts=(44, 7
     for s in (1, -1):
         G, N = b.guide(on, free, side=s); T = unit(np.gradient(G, axis=0)); R = lip(s, end=end, low=low)
         def want(x, t, uv): i = min(np.argmin(((G - x) ** 2).sum(1)), 40); return unit(T[i] + np.array([0, -down - .5 * (uv[1] < .378), 0]))
-        b.grow(R, pick(*shorts), pick(2.2, 4.4), 3, lambda uv: L, want, lambda uv, l, t: .25 + (.4 + 1.5 * l) * t, cells=('corto', 'mata2', 'raiz', 'corto') if FINE else ('mata2', 'corto'), depth=lambda uv, l: -1 + l * .3, ao=(.55, .85))
+        b.grow(R, pick(*shorts), pick(2.2, 4.4), 3, lambda uv: L, want, lambda uv, l, t: -.1 + (.5 + 1.6 * l) * t ** .8, flat=True, cells=('corto', 'mata2', 'raiz', 'corto') if FINE else ('mata2', 'corto'), depth=lambda uv, l: -1 + l * .3, ao=(.55, .85))
         b.body(G, N, prof(*a), prof(*d), R, pick(*n), pick(*w), pick(*rows), reach=reach, wax=wax, top=top, wild=pick(*wild), loose=loose, cells=cells, arch=arch)
 
 
 def goatee(b, on, free, a, d, half, n, w, rows, v=(.444, .484), soul=.25, wax=.4, reach=(.5, 1), top=.7, wild=(8, 1), shorts=(40, 6), L=8, join=9, loose=0):
     """A beard on the chin alone, with the tuft under the lip."""
     G, N = b.guide(on, free); R = lambda r, k: (.5 + r.uniform(-1, 1) * .006, r.uniform(.4235, .440)) if r.random() < soul else (.5 + np.clip(r.normal(0, .5), -1, 1) * half, r.uniform(*v))
-    b.grow(R, pick(*shorts), pick(2.4, 4.6), 3, lambda uv: L, lambda x, t, uv: unit(np.array([-.35 * np.sign(uv[0] - .5) * min(1, abs(uv[0] - .5) * 60), -1, .15])), lambda uv, l, t: .25 + (.5 + 2 * l) * t, cells=('corto', 'mata2', 'raiz') if FINE else ('mata2', 'corto'), depth=lambda uv, l: -1 + l * .3, ao=(.5, .85))
+    b.grow(R, pick(*shorts), pick(2.4, 4.6), 3, lambda uv: L, lambda x, t, uv: unit(np.array([-.35 * np.sign(uv[0] - .5) * min(1, abs(uv[0] - .5) * 60), -1, .15])), lambda uv, l, t: -.1 + (.6 + 2 * l) * t ** .8, flat=True, cells=('corto', 'mata2', 'raiz') if FINE else ('mata2', 'corto'), depth=lambda uv, l: -1 + l * .3, ao=(.5, .85))
     b.body(G, N, prof(*a), prof(*d), R, pick(*n), pick(*w), pick(*rows), reach=reach, wax=wax, top=top, wild=pick(*wild), join=join, loose=loose)
 
 
 FULL = [(0, .447), (.03, .443), (.052, .432), (.062, .408), (.10, .408), (.135, .390), (.160, .355), (.175, .315), (.197, .315), (.205, .36), (.206, .42), (.196, .455), (.165, .488), (.12, .508), (.06, .525), (0, .532)]
 
 
-def beard(b, L, thick, n, w, rows, poly=FULL, want=None, cells=('mata', 'mata2', 'corto'), ao=(.42, 1), turn=.25, soul=(14, 3), depth0=0, fade=(0, .18)):
+def beard(b, L, thick, n, w, rows, poly=FULL, want=None, cells=('mata', 'mata2', 'corto'), ao=(.42, 1), turn=.25, soul=(14, 3), depth0=0, fade=(0, .18), coat=None):
     """A beard that follows the jaw. L(uv): how long; thick(uv): how far its outside is from the skin. Laid like tiles: the lower ones first."""
     def W(x, t, uv): s = np.sign(uv[0] - .5); f = ramp(.02, .10, abs(uv[0] - .5)); return unit(np.array([-.15 * s * (1 - f) + s * .02, -1, .30 * f + .12 - .2 * (uv[1] > .49)]))
-    b.grow(patch(poly), pick(*n), pick(*w), pick(*rows), L, want or W, lambda uv, l, t: .3 + thick(uv) * (.2 + .8 * l) * ramp(0, .75, t), cells=cells, depth=lambda uv, l: depth0 + l + (1 - uv[1]) * 1.5, ao=ao, turn=turn, fade=fade)
+    if coat: b.under(poly, coat[3]); b.grow(patch(poly), pick(*coat[0]), pick(*coat[1]), 3, coat[2], want or W, lambda uv, l, t: -.15 + min(2.6, thick(uv) * .5) * (.25 + .75 * l) * t ** .8, cells=('vello',), flat=True, dots=False, depth=lambda uv, l: depth0 - 2 + l, ao=(.95, 1), dark=1, curl=.05, turn=.15, fade=(0, .15))
+    b.grow(patch(poly), pick(*n), pick(*w), pick(*rows), L, want or W, lambda uv, l, t: .3 + thick(uv) * (.2 + .8 * l) * ramp(0, .75, t), cells=cells, depth=lambda uv, l: depth0 + l + (1 - uv[1]) * 1.5, ao=ao, turn=turn, fade=fade, dots=not coat)
     b.grow(patch([(0, .4235), (.010, .4235), (.013, .435), (0, .445)]), pick(*soul), pick(2.4, 5), pick(4, 3), lambda uv: 9, lambda x, t, uv: np.array([0, -1, .25]), lambda uv, l, t: .3 + 2 * l * t, depth=lambda uv, l: depth0 + 2 + l)
 
 
-def burns(b, poly, L, thick, n, w, rows, fwd=.25, cells=('mata', 'mata2', 'corto'), curly=0):
+def burns(b, poly, L, thick, n, w, rows, fwd=.25, cells=('mata', 'mata2', 'corto'), curly=0, coat=((90, 26), (5.5, 9))):
     """Whiskers in front of the ears."""
+    b.roll = .08
     def W(x, t, uv): return unit(np.array([0, -1, fwd]) + curly * np.array([0, .4 * np.sin(t * 7 + uv[0] * 900), .6 * np.sin(t * 6 + uv[1] * 700)]))
-    b.grow(patch(poly), pick(*n), pick(*w), pick(*rows), L, W, lambda uv, l, t: .3 + thick(uv) * (.15 + .85 * l) * ramp(0, .6, t), cells=cells, depth=lambda uv, l: l + (1 - uv[1]) * 2, ao=(.5, 1))
+    P = np.array(poly); v0, v1 = P[:, 1].min(), P[:, 1].max(); G = lambda v: sorted(P[i, 0] + (P[(i + 1) % len(P), 0] - P[i, 0]) * (v - P[i, 1]) / (P[(i + 1) % len(P), 1] - P[i, 1]) for i in range(len(P)) if (P[i, 1] > v) != (P[(i + 1) % len(P), 1] > v))
+    for s in (1, -1):                                          # sheets laid like tiles, the lowest first
+        for i, f in enumerate((.62, .40, .20, .03) if FINE else (.55, .28, .03)):
+            v = v0 + (v1 - v0) * f; g = G(v); a, c = g[0] + .002, g[-1] - .002; l = max(L((.5 + a, v)) * 2, (v1 - v0) * (520 if FINE else 600) * pick(.25, .27) * 1.9)
+            b.mantle([(a, v + .004), ((a + c) / 2, v - .002), (c, v + .002)], lambda q: l * (1 - .22 * q * q + .08 * np.sin(q * 9 + i)), lambda q: (thick((.5 + a, v)) * .55 + .3 * i) * (1 - .45 * q * q), W, None, pick(9, 5), pick(8, 5), cell=('ondas', 'medio', 'ondas', 'grueso')[i], reps=2, ao=(.6, .95), depth=-2 + i, shift=.37 * i, side=s, hug=True)
+    b.under(poly, .95); b.grow(patch(poly), pick(*coat[0]), pick(*coat[1]), 3, lambda uv: L(uv) * .7, W, lambda uv, l, t: -.15 + (.6 + 1.4 * l) * t ** .8, cells=('vello',), flat=True, dots=False, depth=lambda uv, l: l - 3, ao=(.8, 1), dark=.9, curl=.1, fade=(0, .1))
+    b.grow(patch(poly), pick(*n), pick(*w), pick(*rows), L, W, lambda uv, l, t: .3 + thick(uv) * (.15 + .85 * l) * ramp(0, .6, t), cells=cells, depth=lambda uv, l: l + (1 - uv[1]) * 2, ao=(.6, 1), dark=.8, curl=.25)
 
 
 WHO = {}
@@ -156,8 +184,9 @@ def valdesleal():                                                 # hangs, and n
 
 @who
 def aguador():                                                    # short and grizzled, of one who shaves on Sundays
-    b = Beard(Head(src, 'h_m13'), [0x6a5e52, 0x4c4138, 0x877a6c], grey=.2, seed=13, spread=.28); b.paint = .35
-    beard(b, lambda uv: 10 + 6 * (abs(uv[0] - .5) < .06) - 3 * (abs(uv[0] - .5) > .15), lambda uv: 3.2 + 4 * (1 - ramp(.02, .09, abs(uv[0] - .5))), (300, 58), (3.2, 7.4), (4, 3))
+    b = Beard(Head(src, 'h_m13'), [0x6a5e52, 0x4c4138, 0x877a6c], grey=.2, seed=13, spread=.10); b.paint = .8
+    beard(b, lambda uv: 10 + 6 * (abs(uv[0] - .5) < .06) - 3 * (abs(uv[0] - .5) > .15), lambda uv: 2.6 + 3 * (1 - ramp(.02, .09, abs(uv[0] - .5))), (40, 8), (3.0, 6), (4, 3), cells=('claro', 'pelos'), coat=((230, 64), (6, 9), lambda uv: 9 + 4 * (abs(uv[0] - .5) < .06), .35))
+    b.paint = .2; b.spread = .24
     moustache(b, [(.003, .378, .8), (.018, .380, 1.8), (.036, .391, 2.0), (.054, .405, 1.8), (.062, .418, 1.6)], [(0, -4, 0), (-.5, -4, 0)], (0, 3.6, .2, 5.6, .6, 5, 1, 2.0), (0, 1, .2, 2.8, .6, 2.6, 1, 1), (56, 10), (2.4, 4.8), (7, 5), reach=(.35, .9), low=.002, loose=.6, wild=(14, 2), cells=('ondas', 'medio'))
     return b
 
@@ -173,8 +202,8 @@ def manara():                                                     # a gentleman 
 @who
 def amolao():                                                     # a hand and a half from tip to tip, honed like his razors
     b = Beard(Head(src, 'h_amolao'), [0x2c211c, 0x1f1714, 0x3a2c25], seed=19); b.stubble([(-.075, .385), (.075, .385), (.12, .42), (.14, .47), (.08, .52), (-.08, .52), (-.14, .47), (-.12, .42)], .16, .03)
-    moustache(b, [(.003, .378, 1), (.018, .379, 2.4), (.034, .386, 3), (.050, .394, 3)], [(12, -2, -5), (15, 0, -6), (15, 5, -6), (12, 11, -3), (4, 12, 1), (-4, 8, 3), (-6, 2, 2)], (0, 4, .1, 6.4, .3, 6, .5, 4, .7, 2.2, .88, 1.0, 1, .35), (0, 1.4, .1, 4.4, .3, 5, .5, 3.6, .7, 2.1, .88, 1.0, 1, .35), (84, 12), (2.5, 5), (16, 10), wax=.85, reach=(.35, .9), top=.3, L=8, wild=(6, 1), low=.001)
-    burns(b, [(.172, .27), (.196, .285), (.200, .33), (.200, .39), (.185, .425), (.168, .415), (.176, .36), (.172, .31)], lambda uv: 12, lambda uv: 3.0, (110, 16), (2.6, 6), (5, 3))
+    moustache(b, [(.003, .378, 1), (.018, .379, 2.4), (.034, .386, 3), (.050, .394, 3)], [(12, -2, -5), (15, 0, -6), (15, 5, -6), (12, 11, -3), (4, 12, 1), (-4, 8, 3), (-6, 2, 2)], (0, 4, .1, 6.4, .3, 6, .5, 4, .7, 2.2, .88, 1.0, 1, .35), (0, 1.4, .1, 4.4, .3, 5, .5, 3.6, .7, 2.1, .88, 1.0, 1, .35), (54, 11), (3, 5.2), (13, 9), wax=.85, reach=(.35, .9), top=.3, L=8, wild=(6, 1), low=.001)
+    burns(b, [(.172, .27), (.196, .285), (.200, .33), (.200, .39), (.185, .425), (.168, .415), (.176, .36), (.172, .31)], lambda uv: 12, lambda uv: 3.0, (60, 10), (3, 7), (5, 3), cells=('mata', 'corto', 'claro'), coat=((80, 26), (5, 9)))
     return b
 
 
@@ -187,50 +216,67 @@ def ortiz():                                                      # thick, trimm
 
 @who
 def sereno():                                                     # of walrus: it has frozen many nights
-    b = Beard(Head(src, 'h_grey'), [0xa49c90, 0x857d72, 0xbab2a6], grey=.3, seed=29, spread=.2); b.paint = .15
-    beard(b, lambda uv: 8, lambda uv: 2.2, (190, 34), (3.0, 7.6), (3, 3), cells=('corto', 'mata2', 'raiz')); b.paint = 0
-    moustache(b, [(.003, .376, 1.2), (.018, .378, 3.4), (.036, .388, 4), (.055, .403, 3.6), (.066, .421, 3.2)], [(1.5, -7, .5), (.5, -7, .5), (-.5, -5, 0)], (0, 5.4, .2, 8, .6, 7, .85, 4.6, 1, 1.4), (0, 2.2, .2, 5.4, .6, 5.6, .85, 3.6, 1, 1), (100, 14), (2.7, 5.6), (9, 6), reach=(.35, .95), top=.75, low=.003, wild=(16, 2), L=11, down=.9, loose=.6, cells=('ondas', 'grueso', 'medio'))
+    b = Beard(Head(src, 'h_grey'), [0xa49c90, 0x857d72, 0xbab2a6], grey=.3, seed=29, spread=.10); b.paint = .75
+    beard(b, lambda uv: 8, lambda uv: 2.0, (30, 6), (3.0, 6), (3, 3), cells=('claro', 'pelos'), coat=((230, 64), (6, 9), lambda uv: 8.5, .35)); b.paint = 0; b.spread = .16
+    moustache(b, [(.003, .376, 1.2), (.018, .378, 3.4), (.036, .388, 4), (.055, .403, 3.6), (.066, .421, 3.2)], [(1.5, -7, .5), (.5, -7, .5), (-.5, -5, 0)], (0, 5.4, .2, 8, .6, 7, .85, 4.6, 1, 1.4), (0, 1.6, .2, 4.4, .6, 5.0, .85, 3.4, 1, 1), (80, 14), (2.7, 5.6), (9, 6), reach=(.35, .95), top=.75, low=.003, wild=(4, 0), L=11, down=.9, loose=.6, cells=('ondas', 'grueso', 'medio'))
     return b
 
 
 @who
 def irving():                                                     # the whiskers of a romantic, brushed forwards
     b = Beard(Head(src, 'h_m12'), [0x3e2a1c, 0x2f1f15, 0x523a28], seed=31, spread=.2)
-    burns(b, [(.165, .27), (.196, .29), (.200, .335), (.206, .375), (.206, .425), (.185, .452), (.150, .450), (.136, .428), (.150, .400), (.166, .365), (.170, .32)], lambda uv: 13 + 8 * ramp(.36, .43, uv[1]), lambda uv: 3.4 + 4.5 * ramp(.35, .43, uv[1]), (230, 34), (2.9, 6.6), (6, 4), fwd=.55, cells=('mata', 'mata2', 'ondas', 'corto'), curly=.5)
+    burns(b, [(.165, .27), (.196, .29), (.200, .335), (.206, .375), (.206, .425), (.185, .452), (.150, .450), (.136, .428), (.150, .400), (.166, .365), (.170, .32)], lambda uv: 13 + 8 * ramp(.36, .43, uv[1]), lambda uv: 3.4 + 4.5 * ramp(.35, .43, uv[1]), (150, 26), (3.2, 7.5), (6, 4), fwd=.28, cells=('mata', 'ondas', 'claro', 'medio'), curly=.4, coat=((130, 34), (6, 10)))
     return b
 
 
 @who
 def chiflo():                                                     # two short brushes, and the thin moustache of a singer of coplas
     b = Beard(Head(src, 'h_chiflo'), [0x2a211d, 0x201917, 0x3a2f2a], seed=37)
-    burns(b, [(.165, .235), (.190, .27), (.205, .30), (.208, .35), (.206, .385), (.176, .392), (.180, .35), (.172, .30)], lambda uv: 11, lambda uv: 3.0, (130, 18), (2.7, 6.2), (5, 3))
+    burns(b, [(.165, .235), (.190, .27), (.205, .30), (.208, .35), (.206, .385), (.176, .392), (.180, .35), (.172, .30)], lambda uv: 11, lambda uv: 3.0, (70, 12), (3, 7), (5, 3), cells=('mata', 'corto', 'claro'), coat=((90, 28), (5, 9)))
     moustache(b, [(.006, .3845, .5), (.02, .3850, .9), (.036, .391, 1.0), (.052, .399, 1.0)], [(3, -2, -2), (2, -1, -1)], (0, 1.2, .25, 2.0, .7, 1.7, 1, .4), (0, .6, .3, 1.1, .7, 1.0, 1, .3), (34, 7), (1.7, 3.4), (7, 5), wax=.3, shorts=(10, 2), L=4, reach=(.4, .9), wild=(3, 0))
     return b
 
 
+CHEEK = [(0, .446), (.025, .4445), (.046, .438), (.060, .420), (.072, .408), (.10, .407), (.135, .389), (.160, .354), (.176, .312), (.194, .306)]      # where a full beard begins, from the chin to the ear
+LOW = [(0, .485), (.05, .480), (.10, .462), (.15, .430), (.180, .385), (.200, .340)]                                              # and where what covers the edge of the jaw does
+JAW = [(0, .446), (.03, .443), (.05, .435), (.062, .410), (.10, .407), (.135, .389), (.160, .354), (.176, .312), (.198, .312), (.205, .36), (.206, .42), (.196, .455), (.170, .497), (.13, .525), (.06, .545), (0, .548)]
+def flow(x, t, uv): u = abs(uv[0] - .5); f = ramp(.03, .11, u) * (1 - .85 * ramp(.125, .175, u)); return unit(np.array([-np.sign(uv[0] - .5) * .32 * f, -1, .34 * f + .12 * (1 - ramp(.12, .18, u))]))
+fall_ = lambda q, a, b: a + b * ramp(.55, .95, abs(q))          # the strands from beside the ear have the whole jaw to come down
+
+
 @who
 def maese():                                                      # white, and combed in two points
-    b = Beard(Head(src, 'h_maese'), [0xd2ccc0, 0xb4aea2, 0xe4dfd4], grey=.2, seed=41, spread=.14); b.paint = .1
-    F = {}
+    b = Beard(Head(src, 'h_maese'), [0xaea698, 0x989083, 0xbbb3a5], seed=41, spread=.08); b.paint = .1; b.roll = .1
+    tip = lambda s, w=0: np.array([s * (25 + w), -174, 142.])
+    def aim(q, k=1.0):
+        s = 1 if q > 0 else -1; m = abs(q)
+        if m > .66: return None
+        if m < .10: return [q * 95, -136 + 60 * m, 112]
+        w = (m - .38) / .28; return tip(s) * k + np.array([s * w * 7 * k, 15 * abs(w) ** 1.5, -7 * abs(w)]) + (1 - k) * np.array([s * 26, -128, 104])
+    b.mantle(LOW, lambda q: 34 - 10 * ramp(.6, 1, abs(q)), lambda q: 4 + 2 * (1 - abs(q)), lambda x, t, uv: np.array([0, -1, .05]), None, pick(30, 15), pick(8, 5), cell='grueso', reps=pick(11, 7), ao=(.45, .75), depth=-6)
+    for i, (th, ao, k) in enumerate(((5, .62, 1.0), (10, 1, .93))):
+        b.mantle(CHEEK, lambda q: fall_(q, 32, 22), lambda q: th * (.55 + .45 * (abs(q) < .7)), flow, lambda q: aim(q, k), pick(42, 22), pick(10, 7), cell=('grueso', 'ondas')[i], reps=pick(13, 7), ao=(ao * .7, ao), depth=-4 + i, shift=.4 * i)
     for s in (1, -1):
-        G, N = b.guide([(.020, .452, 3), (.024, .470, 6), (.027, .486, 8)], [(1.5, -14, 3), (1.5, -16, 1), (.5, -17, 0), (-1.5, -16, 0), (-2.5, -13, 1)], side=s); F[s] = G
-        b.body(G, N, prof(0, 9, .2, 15, .4, 15.5, .6, 11.5, .8, 6.5, 1, 1.2), prof(0, 3, .2, 8, .4, 11, .6, 9, .8, 5.5, 1, 1), patch([(0, .446), (.03, .443), (.07, .432), (.105, .445), (.115, .485), (.07, .518), (0, .525)], s), pick(150, 22), pick(3.2, 7), pick(12, 8), reach=(.45, 1), wax=.35, top=.45, join=16, wild=pick(16, 2), loose=1.2, cells=('ondas', 'grueso', 'medio'))
-    def to(x, t, uv): s = 1 if uv[0] > .5 else -1; g = F[s][26]; d = unit(g - x); f = ramp(.03, .13, abs(uv[0] - .5)); return unit(np.array([0, -1, .28]) * (1.1 - .5 * t) + d * (.35 + .5 * t))
-    beard(b, lambda uv: 20 + 22 * ramp(.33, .43, uv[1]), lambda uv: 4 + 8 * ramp(.36, .47, uv[1]), (230, 38), (3.4, 8), (7, 5), want=to, cells=('ondas', 'mata', 'medio'), depth0=1, poly=[(.045, .438), (.060, .409), (.10, .408), (.135, .390), (.160, .355), (.175, .312), (.197, .312), (.205, .36), (.206, .42), (.196, .455), (.165, .488), (.12, .505), (.08, .47)])
-    moustache(b, [(.003, .377, 1.2), (.018, .379, 3), (.036, .389, 3.6), (.055, .404, 3.6), (.066, .423, 4)], [(2.5, -9, 1), (1.5, -10, 1), (0, -9, 0)], (0, 4.6, .2, 7, .5, 6.6, .8, 4, 1, .9), (0, 1.8, .2, 4.4, .5, 4.8, .8, 3, 1, .7), (90, 13), (2.6, 5.4), (10, 7), wax=.3, reach=(.4, 1), top=.65, low=.003, L=10, down=.7, wild=(12, 1), cells=('ondas', 'grueso', 'medio'))
+        G, N = b.guide([(.022, .450, 5), (.027, .466, 10)], [(1, -13, 5), (1, -14, 10), (0, -14, 13), (-1, -13, 12), (-1.5, -8, 7)], side=s)
+        b.body(G, N, prof(0, 10, .25, 16, .5, 13, .75, 7, 1, .8), prof(0, 5, .3, 9, .6, 8, .8, 5, 1, .8), patch([(0, .446), (.03, .443), (.07, .432), (.10, .445), (.10, .475), (.05, .49), (0, .49)], s), pick(38, 8), pick(3.4, 6), pick(9, 7), reach=(.5, 1), wax=.35, top=.3, join=16, wild=pick(10, 2), loose=1.0, cells=('ondas', 'medio', 'claro'), depth0=2, ao0=.7)
+    beard(b, lambda uv: 20 + 16 * ramp(.33, .43, uv[1]), lambda uv: 6 + 6 * ramp(.36, .47, uv[1]), (64, 12), (3.4, 7), (7, 4), coat=((110, 30), (6, 10), lambda uv: 12, .95), want=flow, cells=('ondas', 'medio', 'claro'), depth0=2, poly=JAW)
+    moustache(b, [(.003, .377, 1.2), (.018, .379, 3), (.036, .389, 3.6), (.055, .404, 4.2), (.066, .423, 6)], [(2, -9, 2), (1.5, -10, 2), (.5, -9, 1)], (0, 4.6, .2, 7, .5, 6.6, .8, 4, 1, .9), (0, 1.8, .2, 4.4, .5, 4.8, .8, 3, 1, .7), (64, 13), (3, 5.4), (9, 7), wax=.3, reach=(.4, 1), top=.65, low=.003, L=10, down=.7, wild=(12, 1), cells=('ondas', 'grueso', 'medio'))
     return b
 
 
 @who
 def candao():                                                     # three plaits, with a padlock on each
-    b = Beard(Head(src, 'h_candao'), [0xcfc7b8, 0xa79f92, 0xe2dbce, 0x8a8175], grey=.1, seed=43, spread=.16); b.paint = .12; at = [(-27, -121, 88), (0, -124, 99), (27, -121, 88)]
-    for q, P in enumerate(at):
-        P = np.array(P, float); b.plait(P, np.array([(q - 1) * 5, -205, 6.]), (12.5, 11, 8.5), 1 + q * 3, turns=4.5)
-        s = q - 1; G = curve([P + [-s * 2, 32, -8], P + [0, 16, 1], P + [0, 3, 2], P + [0, -7, 1.5]], 60); N = np.tile([s * .35, 0, 1.], (60, 1))
-        b.body(G, unit(N), prof(0, 15, .4, 15, .75, 9.5, 1, 8), prof(0, 5, .4, 9, .8, 9, 1, 7.5), patch([(0, .446), (.022, .444), (.026, .49), (.022, .525), (0, .53)]) if not s else patch([(.018, .446), (.05, .436), (.10, .44), (.115, .485), (.07, .518), (.02, .525)], s), pick(84, 15), pick(3.2, 7.2), pick(8, 6), reach=(.86, 1), top=.5, join=12, ends=False, cells=('ondas', 'grueso'), wild=pick(8, 1))
-    def to(x, t, uv): s = 1 if uv[0] > .5 else -1; g = np.array([s * 27, -112, 90.]); return unit(np.array([0, -1, .28]) * (1.1 - .6 * t) + unit(g - x) * (.35 + .6 * t))
-    beard(b, lambda uv: 18 + 20 * ramp(.33, .43, uv[1]), lambda uv: 4 + 8 * ramp(.36, .47, uv[1]), (230, 38), (3.4, 8), (7, 5), want=to, cells=('ondas', 'mata', 'medio'), depth0=1, poly=[(.045, .438), (.060, .409), (.10, .408), (.135, .390), (.160, .355), (.175, .312), (.197, .312), (.205, .36), (.206, .42), (.196, .455), (.165, .488), (.12, .505), (.08, .47)])
-    moustache(b, [(.003, .377, 1.2), (.018, .379, 3), (.036, .389, 3.6), (.054, .402, 3.4), (.066, .418, 3.4)], [(4, -6, 0), (4, -4, -1), (3, 0, -1), (1, 3, 0)], (0, 4.6, .2, 7.2, .5, 6.6, .8, 3.6, 1, .8), (0, 1.8, .2, 4.6, .5, 4.8, .8, 2.8, 1, .7), (90, 13), (2.6, 5.4), (10, 7), wax=.4, reach=(.4, 1), top=.65, low=.003, L=10, down=.7, wild=(10, 1), cells=('ondas', 'grueso', 'medio'))
+    b = Beard(Head(src, 'h_candao'), [0xaba292, 0x8f8779, 0xbeb6a6, 0x7c7468], seed=43, spread=.10); b.paint = .12; b.roll = .1; at = [(-27, -122, 88), (0, -126, 99), (27, -122, 88)]
+    for q, P in enumerate(at): b.plait(np.array(P, float), np.array([(q - 1) * 5, -205, 6.]), (12.5, 11, 8.5), 1 + q * 3, turns=4.5)
+    def aim(q, k=1.0):
+        m = abs(q); s = 1 if q > 0 else -1
+        if m > .82: return None
+        c, w = (np.array(at[1], float), q / .20) if m < .20 else (np.array(at[1 + s], float), s * (m - .51) / .31); return c + np.array([w * 8.5, -5 - 3 * (1 - abs(w)), 8 * np.sqrt(max(0, 1 - w * w)) - 1]) * k
+    b.mantle(LOW, lambda q: 34 - 10 * ramp(.6, 1, abs(q)), lambda q: 4 + 2 * (1 - abs(q)), lambda x, t, uv: np.array([0, -1, .05]), None, pick(30, 15), pick(8, 5), cell='grueso', reps=pick(11, 7), ao=(.45, .75), depth=-6)
+    for i, (th, ao) in enumerate(((4, .6), (9, 1))):
+        b.mantle(CHEEK, lambda q: fall_(q, 28, 24), lambda q: th * (.55 + .45 * (abs(q) < .7)), flow, aim, pick(42, 22), pick(10, 7), cell=('grueso', 'ondas')[i], reps=pick(13, 7), ao=(ao * .7, ao), depth=-4 + i, shift=.4 * i, tips=(.05, .7), bulge=3)
+    beard(b, lambda uv: 18 + 14 * ramp(.33, .43, uv[1]), lambda uv: 5 + 6 * ramp(.36, .47, uv[1]), (64, 12), (3.4, 7), (7, 4), coat=((110, 30), (6, 10), lambda uv: 12, .95), want=flow, cells=('ondas', 'medio', 'claro'), depth0=2, poly=JAW)
+    moustache(b, [(.003, .377, 1.2), (.018, .379, 3), (.036, .389, 3.6), (.054, .402, 3.8), (.066, .418, 4.6)], [(4, -6, 0), (4, -4, -1), (3, 0, -1), (1, 3, 0)], (0, 4.6, .2, 7.2, .5, 6.6, .8, 3.6, 1, .8), (0, 1.8, .2, 4.6, .5, 4.8, .8, 2.8, 1, .7), (64, 13), (3, 5.4), (9, 7), wax=.4, reach=(.4, 1), top=.65, low=.003, L=10, down=.7, wild=(10, 1), cells=('ondas', 'grueso', 'medio'))
     return b
 
 

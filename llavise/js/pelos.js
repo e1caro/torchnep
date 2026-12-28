@@ -6,11 +6,11 @@ const STEP = 0.5 / 32767, HEAD = { f: [0, 1.615, 0.012], m: [0, 1.685, 0.035] };
 // ------------------------------------------------------------------ how hair answers light (people.js surface(), kind 'pelo')
 /** Instead of the picture's colour: the strands are grey, and the colour is each lock's own. */
 export const STRANDS = `vec4 tx = texture2D( map, vMapUv ); strand0 = tx.r; diffuseColor.a *= clamp( tx.a * 1.45 - 0.04, 0.0, 1.0 );`;
-export const HAIR = `hairK = 1.0; roughnessFactor = 0.6; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; diffuseColor.rgb *= 0.30 + 1.45 * strand0;`;
+export const HAIR = `hairK = 1.0; roughnessFactor = 0.6; { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( strand0 * 1.25, 0.0, 1.0 ); smoothN = normalize( vNormal ); normal = smoothN; { float pale = smoothstep( 0.06, 0.42, dot( diffuseColor.rgb, vec3( 0.333 ) ) ), ct = mix( 1.45, 0.62, pale ); hairK = 0.75 - 0.45 * pale; diffuseColor.rgb *= 1.03 - 0.5 * ct + ct * strand0; }`;
 /** The skin under it. bm: how thick the shaven hairs are, how much light is left. */
 const SKIN = `#ifdef PIEL
  { vec2 bq = ( vMapUv - uCaja.xy ) / ( uCaja.zw - uCaja.xy ); if ( bq.x > 0.0 && bq.x < 1.0 && bq.y > 0.0 && bq.y < 1.0 && eyeK < 0.5 ) { vec3 bm = texture2D( uPiel, bq ).rgb; vec2 vl = texture2D( uVello, vMapUv * 30.0 ).rg; float c = bm.r * skinK, h = smoothstep( 1.0 - c, 1.4 - c, vl.r ) * smoothstep( 0.0, 0.3, c );
-   diffuseColor.rgb = mix( diffuseColor.rgb, uPelo * ( 0.6 + 0.8 * vl.g ), max( h * 0.72, c * c * 0.5 ) ); roughnessFactor = mix( roughnessFactor, 0.8, c ); oilK *= 1.0 - c; diffuseColor.rgb *= pow( vec3( max( bm.g, 0.02 ) ), vec3( 0.85, 1.05, 1.12 ) ); } }
+   diffuseColor.rgb = mix( diffuseColor.rgb, uPelo * ( 0.6 + 0.8 * vl.g ), max( h * 0.75, c * c * 0.68 ) ); roughnessFactor = mix( roughnessFactor, 0.8, c ); oilK *= 1.0 - c; diffuseColor.rgb *= pow( vec3( max( bm.g, 0.02 ) ), vec3( 0.85, 1.05, 1.12 ) ); } }
 #endif
 `;
 let VELLO; function vello() { // shaven hairs, a tile of some 25 mm: r where one is and how soon it shows, g its tone

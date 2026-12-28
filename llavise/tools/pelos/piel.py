@@ -37,7 +37,7 @@ class Head:
     def near(s, x):
         p, n, f, d = s.tree.find_nearest(Vector(x)); p = np.array(p); w = s.share(f, p, s.P); m = unit(w @ s.N[s.F[f]]); return p, m, (f, w), d * (1 if (x - p) @ np.array(n) >= 0 else -1)
     def move(s, where, m): f, w = where; return w @ s.M[m][s.F[f]] if m in s.M else np.zeros(3)
-    def tint(s, u, v, r=2):
+    def tint(s, u, v, r=9):
         """The colour painted on the skin there (linear)."""
         if not hasattr(s, 'img'):
             import bpy
@@ -62,17 +62,36 @@ class Locks:
             d = unit(d * (1 - turn) + unit(W) * turn + np.array([0, -grav * t, 0])); x = x + d * ds; p, m, _, dist = s.h.near(x); floor = min(goal, .25 + 1.2 * t * goal + i * .12)
             if dist < floor: x = p + m * floor
             out.append(x.copy()); loc = unit(loc * .6 + m * .4); nn.append(loc)
+        out = np.array(out)
+        for _ in range(5): out[1:-1] = out[1:-1] * .5 + (out[2:] + out[:-2]) * .25
+        return out, np.array(nn)
+    def lie(s, root, nrm, want, L, lift, n=12):
+        """A short hair that lies on the skin and follows it, lifting towards the tip."""
+        p, m = root, nrm; ds = L / (n - 1); out, nn = [], []; d = None
+        for i in range(n):
+            t = i / (n - 1); out.append(p + m * lift(t)); nn.append(m); w = want(p, t); w = unit(w - m * (w @ m)); d = w if d is None else unit(d * .5 + w * .5); q, k, _, _ = s.h.near(p + d * ds); p = q; m = unit(m * .5 + k * .5)
         return np.array(out), np.array(nn)
     def arrays(s):
         """One mesh, inner locks first, with what every expression does to it."""
         L = sorted(s.L, key=lambda l: l['depth']); P, N, T, U, C, I, B, o = [], [], [], [], [], [], [], 0; M = {m: [] for m in TALK if m in s.h.M}
         for l in L:
             n = len(l['P']); u0, v0, u1, v1 = np.array(CELLS[l['cell']]) / 8; e = (u1 - u0) * .03; u0, u1 = (u1 - e, u0 + e) if l['flip'] else (u0 + e, u1 - e); V = v0 + (v1 - v0) * np.linspace(l['v'][0], l['v'][1], n) * .996 + .002; Q = l['P'].reshape(-1, 3); P.append(Q); N.append(l['N'].reshape(-1, 3)); T.append(np.repeat(l['T'], 2, 0)); A = l['ao'] if l['ao'].ndim == 2 else np.repeat(l['ao'][:, None], 2, 1)
-            if 'across' in l: a, c = l['across']; V = v0 + (v1 - v0) * (.04 + .42 * np.abs((l['along'] % 2) - 1)); u0, u1 = u0 + (u1 - u0) * (.06 + .88 * a), u0 + (u1 - u0) * (.06 + .88 * c)     # part of a strand of a plait: solid hair, there and back
+            A = A ** (1 - .55 * min(1, l['col'].mean() * 1.8))                # white hair lets the light through
+            if 'across' in l and 'along' not in l: a, c = l['across']; u0, u1 = u0 + (u1 - u0) * a, u0 + (u1 - u0) * c
+            elif 'across' in l: a, c = l['across']; V = v0 + (v1 - v0) * (.04 + .42 * np.abs((l['along'] % 2) - 1)); u0, u1 = u0 + (u1 - u0) * (.06 + .88 * a), u0 + (u1 - u0) * (.06 + .88 * c)     # part of a strand of a plait: solid hair, there and back
             U.append(np.stack([np.tile([u0, u1], n), np.repeat(V, 2)], 1)); C.append(np.c_[l['col'] * A.reshape(-1, 1), np.repeat(l['a'], 2)]); B.append(np.repeat(np.broadcast_to(np.asarray(l['bone'], float), n), 2)); k = np.arange(n - 1) * 2 + o; I.append(np.stack([k, k + 1, k + 2, k + 1, k + 3, k + 2], 1).reshape(-1, 3)); o += n * 2
             R = {m: s.h.move(l['root'], m) for m in M}
             if not l['pull']:
                 for m in M: M[m].append(np.tile(R[m], (n * 2, 1)))
+                continue
+            if 'roots' in l:                                                  # a piece of a sheet of hair: each side with its own root, so that the pieces stay together
+                D = {m: np.zeros((n, 2, 3)) for m in M}
+                for k in (0, 1):
+                    Rk = {m: s.h.move(l['roots'][k], m) for m in M}
+                    for i in range(n):
+                        _, _, w, d = s.h.near(l['P'][i, k]); c = np.exp(-(max(d, 0) / 6) ** 2) * l['pull'] * min(1, i / (n * .25)) if s.holds(s.h.uv(w)) else 0
+                        for m in M: D[m][i, k] = Rk[m] * (1 - c) + (s.h.move(w, m) * c if c > .01 else 0)
+                for m in M: M[m].append(D[m].reshape(-1, 3))
                 continue
             mid = l['P'].mean(1); c = []; S = []
             for i, q in enumerate(mid):
