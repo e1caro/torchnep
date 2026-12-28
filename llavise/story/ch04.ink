@@ -297,7 +297,7 @@ Tres columnas romanas en un hoyo, sin na encima que aguantar. Hablan las tres a 
 Columnas: Quieta ahí. ¿Tú qué sujetas?
 Espe: ¿Yo? Un negocio. Regular.
 Columnas: Nosotras, na. El techo se cayó hace una pila de siglos, y nadie nos ha dicho que descansemos.
-Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a ca una.
+Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a cada una.
 Columnas: ¿Tú vienes de allí? ¿Cómo están?
 { columnas:
 - "paz": Espe: Están bien. Los dos señores ya se hablan.

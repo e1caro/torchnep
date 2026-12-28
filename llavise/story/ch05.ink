@@ -196,7 +196,7 @@ Madeja: Dígalo usté to. Sin guardarse na.
 Vieja: Faroles. Blancos. Un candil tiembla, porque tiene miedo, como las personas. Aquellos no temblaban. Fueron derechos a tu casa, que no tiene número, y no le preguntaron a nadie.
 Vieja: No les hacía falta. Delante iban dos con una rueda, uno largo y uno corto. El largo señaló la puerta y se quitó el sombrero. Eso me dio coraje. El sombrero.
 Madeja: ...Las tijeras. Mi madre decía que les diéramos las tijeras, aunque cortaran.
-Vieja: Y las fueron sacando. A ca una por su puerta, entre dos luces. A tu bisabuela, por la del Arenal, en su silla y dando órdenes. A tu abuela, por la de Jerez. Se paró a barrer el escalón.
+Vieja: Y las fueron sacando. A cada una por su puerta, entre dos luces. A tu bisabuela, por la del Arenal, en su silla y dando órdenes. A tu abuela, por la de Jerez. Se paró a barrer el escalón.
 Vieja: A tu tía Amparo, por la de Carmona, y no la dejaron acabar la vuelta. A las dos Aixas, por la del Osario y por la de Córdoba, que como no se hablaban, les dio lo mismo. Y a tu hermana Luna, por la del Sol. Ni queriendo. # wait:0.8
 Espe: Madeja.
 Madeja: Estoy bien. No. No estoy bien. Siga usté.
