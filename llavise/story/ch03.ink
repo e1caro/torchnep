@@ -400,7 +400,7 @@ Espe: La madre que parió a la chaqueta. # auto:2.2
 Madeja: ¡Ya avisé! # door:muerte:close # sfx:lock_shut
 Madeja: Con Dios, arco. Y gracias.
 Del otro lao se oye un sello contra la madera. Uno, dos y tres. # sfx:crate
-Giganta: Sopla de aquí: habéis tardao.
+Giganta: Sopla de aquí: han tardao ustedes.
 Espe: ¿Y tú por dónde has pasao?
 Giganta: Por arriba. Con catorce palomas.
 Espe: Así que esta es la Calle de la Muerte.

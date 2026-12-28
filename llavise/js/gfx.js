@@ -223,7 +223,7 @@ export class Gfx {
   fillFigure(root, k = 0.06) {
     root?.traverse?.(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
       if (!m.isMeshStandardMaterial || m.userData.fill || this.fillMats.has(m)) continue; if (m.emissiveMap || (m.emissive && m.emissive.getHex() !== 0) || m.transparent && m.blending !== THREE.NormalBlending) { m.userData.fill = 'own'; continue; }
-      if (!m.map) { m.userData.fill = 'none'; continue; }   // figures coloured per vertex would only go flat and pale
+      if (!m.map || m.vertexColors) { m.userData.fill = 'none'; continue; }   // figures coloured per vertex would only go flat and pale
       m.userData.fill = true; m.emissiveMap = m.map; m.emissive.setRGB(k * m.color.r, k * m.color.g, k * 1.12 * m.color.b); m.emissiveIntensity = this.fillK; m.needsUpdate = true; this.fillMats.add(m); } });
   }
   setLamps(lamps) {

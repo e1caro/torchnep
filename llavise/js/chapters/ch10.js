@@ -1,0 +1,275 @@
+// Chapter 10 — Sierpes. The street is a serpent. It is never a fight: run, hide, shut water behind it, lend it a light.
+// Then it can be spoken to, and that is worse: it grants one wish, exactly as worded.
+import * as THREE from 'three';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), Y = -3;
+const FOLLOW = { dist: 1.5, speed: 7 };
+const SEWER = { exposure: 1.4 }, DEEP = { fog: 0x0a2028, fogDensity: 0.02, hemiSky: 0x24505a, shadowTint: 0xa8dce0 };
+
+// ---------- small tools ----------
+/** Something that happens every step for as long as the beat lives. Returns a switch to stop it. */
+function tick(g, fn, label = 'tick') { let on = true, t = g.time; g.until(() => { if (!on) return true; const n = g.time, dt = Math.min(0.1, Math.max(0, n - t)); t = n; if (dt > 0) fn(dt, n); return false; }, { timeout: 1e9, label }).catch(() => {}); return () => { on = false; }; }
+const beast = g => g.world.handles.beast;
+const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
+const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' }).catch(() => {});
+const lit = g => g.eng.game.candilOn;
+
+/** Lay the body along a line of [x, y, z], head last, without anyone seeing it get there. */
+function thread(b, pts, mood = 'prowl') {
+  const cv = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal'), n = Math.max(20, Math.round(cv.getLength() / 0.6)), P = cv.getSpacedPoints(n), d = V();
+  b.s.update(0.016, V(P[0].x, P[0].y + 40, P[0].z), V(0, 0, 1), mood);   // a jump, so that the old trail is forgotten
+  for (let i = 0; i <= n; i++) { d.copy(P[Math.min(n, i + 1)]).sub(P[Math.max(0, Math.min(n, i + 1) - 1)]).setY(0).normalize(); b.s.update(0.016, P[i], d, mood); }
+  b.pos.copy(P[n]); b.dir.copy(d); b.speed = 0; b.target = null; b.path = null; b.mood = mood; b.hide(false);
+}
+/** Swim along a list of [x, y, z] in straight lines (y is the floor under it), looping or not. */
+function swim(b, pts, speed, { i = 0, loop = false } = {}) {
+  const r = { i, done: false, speed, step() {
+    if (r.done) return; const p = pts[r.i], q = b.pos; if (Math.hypot(p[0] - q.x, p[2] - q.z) < 2.6) { r.i++; if (r.i >= pts.length) { if (loop) r.i = 0; else { r.done = true; b.target = null; return; } } }
+    const t = pts[r.i]; b.mood = 'prowl'; b.target = V(t[0], t[1], t[2]); b.max = r.speed; b.rt = 1e9; b.path = null; } };
+  return r;
+}
+const charge = (b, at, speed) => { if (b.mood !== 'charge' || !b.path) b.rt = Math.min(b.rt, 0.2); b.mood = 'charge'; b.target = at; b.max = speed; };
+/** Its body is a wall that moves: it shoulders the player aside. */
+function shoulder(g, b) {
+  tick(g, dt => { if (b.hidden) return; const p = g.player.pos; for (const q of b.s.points) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d < 1.3 && d > 0.01 && Math.abs(p.y + 0.9 - q.y) < 1.8) { const k = (1.3 - d) * 60 * dt; g.player.wish.x += dx / d * k; g.player.wish.z += dz / d * k; } } }, 'shoulder');
+}
+/** The Cuélebre as somebody who can speak: a stand-in the story book can film. */
+function voice(g, b) {
+  const p = { id: 'cuelebre', kind: 'cuelebre', height: 4.6, speed: 0, yaw: Math.PI / 2, pos: V(), vis: V(), head: V(), talk: false, setTalk(v) { p.talk = v; }, setPose() {}, face() {}, stop() {}, hide() {}, walkTo() { return Promise.resolve(); }, dispose() {} };
+  g.actors.by.cuelebre = p; let k = 0;
+  tick(g, dt => { p.head.copy(b.pos); p.head.y += 0.15; p.pos.copy(b.pos); p.pos.y -= b.y; p.vis.copy(p.pos); p.yaw = Math.atan2(b.dir.x, b.dir.z); k = p.talk ? 0.12 + 0.14 * Math.abs(Math.sin(g.time * 7.3) * Math.sin(g.time * 2.9)) : k * (1 - Math.min(1, dt * 8)); }, 'voice');
+  const up = b.s.update; b.s.update = (...a) => { up(...a); if (b.s.jaw) b.s.jaw.rotation.x += k; };
+}
+/** Fold a shop front out across the street, like a drawer. */
+function foldFront(g, f) {
+  if (f.state) return; f.state = 1; g.sfx('stone_move', [f.x, 2, f.z]); g.shake(0.25); const t0 = g.time;
+  const quat = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), f.rot * Math.PI / 180);
+  g.until(() => { const k = Math.min(1, (g.time - t0) / 1.15); f.k = k; f.o.rotation.y = f.base + f.to * ease(k); if (k < 1) return false;
+    const p = g.player.pos; if (Math.hypot(p.x - f.cx, p.z - f.cz) < 3.6) return false;
+    f.kin = g.eng.phys.addKinematic(f.size, V(f.cx, 3.5, f.cz), quat); g.sfx('gate_slam', [f.cx, 1, f.cz]); return true; }, { timeout: 1e9, label: 'fold' }).catch(() => {});
+}
+function smashFront(g, f) { if (f.state !== 1) return; f.state = 2; g.eng.phys.removeKinematic(f.kin); f.kin = null; f.o.visible = false; g.burst([f.cx, 1.8, f.cz], { n: 60, color: 0xc8a878, speed: 5, life: 1.2, gravity: 6 }); g.sfx('crate', [f.cx, 1, f.cz]); g.shake(0.45); }
+/** The coil that shuts the door of the hoard. */
+function tail(g, open) {
+  const T = g.world.handles.tail; T.want = open ? 1 : 0;
+  if (!T.on) { T.on = true; T.pos0 = T.o.position.x; T.open = T.want; tick(g, dt => { const d = T.want - T.open; T.open += Math.sign(d) * Math.min(Math.abs(d), dt * 0.4); T.o.position.x = T.pos0 + 8.2 * ease(T.open); T.o.visible = T.open < 0.99; const shut = T.open < 0.35; if (shut && !T.kin) T.kin = g.eng.phys.addKinematic(T.size, V(...T.pos), null); if (!shut && T.kin) { g.eng.phys.removeKinematic(T.kin); T.kin = null; } }, 'tail'); }
+}
+/** In the hoard: round the ice, and its head out towards whoever comes in. */
+function settle(g) {
+  const b = beast(g), C = g.world.handles.hoard, pts = []; b.killR = 0; b.y = 1.25;
+  for (let a = -388; a <= -42; a += 14) { const r = a * Math.PI / 180; pts.push([C.x + Math.cos(r) * 7.9, 1.1, C.z + Math.sin(r) * 7.9]); }
+  pts.push([C.x + 7.0, 1.7, C.z - 2.9], [C.x + 8.2, 2.5, C.z - 0.8], [C.x + 9.9, 2.9, C.z]); thread(b, pts); b.dir.set(1, 0, 0); b.pos.set(C.x + 9.9, 2.9, C.z);
+}
+const lendCandil = (g, on) => { g.flag('candil', on); if (!on) g.eng.game.candilOn = false; g.eng.game.hudCounts(); };
+const clearFolds = g => { for (const f of g.world.handles.folds) { if (f.kin) { g.eng.phys.removeKinematic(f.kin); f.kin = null; } f.state = 0; f.o.rotation.y = f.base; f.o.visible = true; } };
+
+export default {
+  title: 'Sierpes', sub: 'Sevilla de Abajo · la víspera', district: 'sierpes', music: 'abajo', start: 'start',
+  caught: { sierpe: 'El Cuélebre te ha puesto una etiqueta. «Cerrajera. Hoy.»' },
+
+  setup(g) {
+    const H = g.world.handles;
+    if ((g.flag('keys') ?? 0) < 10) g.flag('keys', 10); lendCandil(g, true);
+    const b = H.beast = g.serpent({ length: 44, segments: 52, radius: 0.9, speed: 5, killR: 1.9, fan: true }); b.hide(true); shoulder(g, b); voice(g, b);
+    // people of the street, each from a different century and none of them only from that one
+    g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' });
+    let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
+    for (const [id, name, seed] of [['vibio', 'Vibio', 41], ['baltasar', 'Baltasar', 23], ['cosme', 'Don Cosme', 31], ['ildefonso', 'Don Ildefonso', 35], ['josele', 'Josele', 52]]) g.spawn(id, 'folk', id, { seed, name, fixed: true, pose: id === 'cosme' || id === 'ildefonso' ? 'sit' : null });
+    g.thing('vibio', '@vibio', 'Hablar', () => g.say('vibio'), { r: 3 });
+    g.thing('baltasar', '@baltasar', 'Hablar', () => g.say('baltasar'), { r: 3.2 });
+    g.thing('cafe', 'cafeF', 'Meterse en la discusión', () => g.say('cafe'), { r: 2.2, once: true });
+    g.thing('josele', '@josele', 'Hablar', () => g.say('josele'), { r: 3.2 });
+    g.thing('silla', 'silla', 'Mirar la silla de mano', () => g.say('silla'), { r: 2.4, once: true });
+    // the walls breathe
+    tick(g, (dt, t) => { H.breath.forEach((c, i) => { c.o.scale.z = 1 + 0.07 * Math.sin(t * 1.05 + i * 0.7); }); }, 'breath');
+    tail(g, false); g.loop('drips', true, 'cMid');
+  },
+
+  beats: [
+    { id: 'entrada', at: 'start',
+      setup(g) { g.mood('below'); madeja(g, [2, 0, 71]); },
+      async run(g) {
+        await g.cine(async () => { g.shot('camStart', [0, 4.5, 52], { fov: 46, move: [0.04, 0, -0.03] }); await g.say('llegada'); });
+        g.codex('calle_sierpes'); g.objective('Métete en Sierpes, por detrás de la cinta', 'cinta');
+        await g.reach('cinta', { r: 1.8 });
+      } },
+
+    { id: 'respira', at: 'cinta',
+      setup(g) { g.mood('below'); madeja(g, [3.2, 0, 56]); g.world.handles.restos.visible = false; },
+      async run(g) {
+        const H = g.world.handles, z = { s: 0 }, bot = g.eng.bot;
+        // six seconds a breath: the way through is wide for somewhat more than half of it
+        tick(g, (dt, t) => { const u = (t % 6) / 6, s = z.s = u < 0.55 ? 0 : u < 0.68 ? (u - 0.55) / 0.13 : u < 0.88 ? 1 : 1 - (u - 0.88) / 0.12; for (const p of H.pinch) p.o.position.z = p.z + 1.05 * ease(s); }, 'pinch');
+        g.objective('Baja por la calle', 'pinchS'); g.sfx('hiss', 'pinchN');
+        await g.reach([1.6, 0, 40], { r: 4 });
+        g.spawn('rivero', 'familiar', 'patrolA', { seed: 13, name: 'Rivero' }); g.spawn('cardenas', 'familiar', 'patrolB', { seed: 6, name: 'Cárdenas' });
+        g.music('inquisicion');
+        await g.cine(async () => {
+          g.actor('madeja').walkTo(V(3.4, 0, 41.2), { wait: false }); const a = g.actor('rivero'), c = g.actor('cardenas'); a.face(V(0, 0, 20)); c.face(V(0, 0, 20));
+          await g.walk([2.7, 0, 41]); await g.say('patrulla');
+          g.shot([2.4, 2.1, 40.5], [0, 1.6, 26], { fov: 44, cut: true }); a.walkTo(V(-0.3, 0, 27), { wait: false }); c.walkTo(V(0.5, 0, 28.5), { wait: false }); await g.wait(1.8);
+          g.shake(0.5); g.sfx('rush', 'pinchN'); g.sfx('stone_move', 'pinchN'); await g.wait(0.6); g.despawn('rivero', 'cardenas'); g.sfx('pot_smash', 'pinchN'); await g.wait(1.4);
+        });
+        H.restos.visible = true; madeja(g, [3.2, 0, 41.4]); g.music('abajo');
+        g.objective('Pasa cuando la calle suelte el aire', 'pinchN');
+        await g.reach('pinchS', { r: 2 }); aside(g, 'aire'); g.toast('Cuando coge aire, no se cabe. Espera a que lo suelte y corre.', { sec: 6 });
+        let spat = -9; const stop = tick(g, (dt, t) => { const p = g.player.pos; if (bot || z.s < 0.75 || t - spat < 1.5 || Math.abs(p.x) > 2.2 || p.z < 20 || p.z > 30.4) return; spat = t; const back = p.z > 22.5; g.place(back ? 'pinchS' : 'pinchN'); g.shake(0.5); g.sfx('rush', '@player'); g.toast(back ? 'La calle te ha escupío. Con educación, pero te ha escupío.' : 'Has salío como un hueso de aceituna.', { sec: 3 }); }, 'spit');
+        await g.reach('pinchN', { r: 2 }); stop();
+        await g.reach('resto', { r: 2 }); await g.say('restos');
+      } },
+
+    { id: 'huida', at: 'resto',
+      setup(g) { g.mood('below'); clearFolds(g); beast(g).hide(true); madeja(g, [1.6, 0, 15.6]); g.world.handles.restos.visible = true; },
+      async run(g) {
+        const b = beast(g), H = g.world.handles, F = Object.fromEntries(H.folds.map(f => [f.id, f])); b.killR = 0; b.y = 1.25;
+        await g.reach('wake', { r: 1.8 }); g.music('cuelebre');
+        await g.cine(async () => {
+          thread(b, [[0, 1.2, 74], [0, 1.2, 50], [0, 1.3, 36], [0, 1.5, 29], [0, 1.9, 26]]); b.dir.set(0, 0, -1);
+          g.shot([1.7, 1.5, 9.4], [0, 1.7, 19], { fov: 48, cut: true }); await g.say('despierta', { cam: 'keep' });
+          g.shot([1.2, 1.1, 15.5], () => b.pos, { fov: 50, cut: true }); b.mood = 'charge'; g.sfx('roar', b.pos); await g.wait(1.7);
+        });
+        madeja(g, [1.4, 0, 9]); g.player.yaw = Math.PI; g.eng.cam.snap(Math.PI); b.killR = 1.9;
+        g.objective('¡Corre! Busca una grieta donde no quepa', 'crackW'); g.toast('Las casas se cierran. Pasa por el lao que quede libre.', { sec: 5 });
+        // it gives no more than it must, and never less than a scare
+        const chase = tick(g, () => {
+          const p = g.player.pos, gap = b.pos.distanceTo(p); if (p.x > 5.2 && p.z < -17) { b.killR = 0; b.mood = 'charge'; b.max = 6; b.target = V(1.6, 0, -19); return; }
+          charge(b, g.player, clamp(4.7 + (gap - 6) * 0.3, 4.9, 9)); for (const f of H.folds) if (f.state === 1 && Math.hypot(b.pos.x - f.cx, b.pos.z - f.cz) < 4) smashFront(g, f);
+        }, 'chase');
+        const near = tick(g, () => { const p = g.player.pos; for (const f of H.folds) { if (f.state) continue; const west = f.z > 0, leg = west ? p.z > -1 && p.z < 11 : p.z < -13; if (!leg) continue; const ahead = west ? p.x - f.cx : f.cx - p.x; if (ahead > 0 && ahead < 10.5) foldFront(g, f); } }, 'fronts');
+        // round the free side of each front
+        const free = f => V(f.cx, 0, f.z > 0 ? (f.cz > 5 ? 2.2 : 7.8) : (f.cz > -19 ? -21.8 : -16.2));
+        const run = [V(0, 0, 4.5), ...['a', 'b', 'c'].map(k => F[k]).sort((p, q) => q.cx - p.cx).map(free), V(-41, 0, 3), V(-41, 0, -17), ...['e', 'd', 'g'].map(k => F[k]).sort((p, q) => p.cx - q.cx).map(free)];
+        const goal = g.pt('crackW'); g.eng.game.setGoal(goal);
+        if (g.eng.bot) for (const p of run) await g.reach(p, { r: 1.6, marker: false });
+        await g.reach('crack', { r: 1.6, marker: false }); near();
+        g.shake(0.7); g.sfx('roar', b.pos); g.music('abajo');
+        const said = aside(g, 'grieta'); g.objective('Sal por el otro lao de la grieta', 'crackE');
+        await g.reach('crackE', { r: 1.4 }); await said; chase(); b.hide(true); clearFolds(g);
+      } },
+
+    { id: 'portales', at: 'crackE',
+      setup(g) { g.mood('below'); beast(g).hide(true); madeja(g, 'crackE'); },
+      async run(g) {
+        const b = beast(g), p = g.player.pos, S = { slow: 0, seen: 0, dir: -1, hold: 0 }; b.y = 1.35; g.music('sigilo');
+        const inside = () => p.x < 13.95 || p.x > 24.05, end = d => V(19, 0, d < 0 ? -92 : 102);
+        const start = d => { S.dir = d; thread(b, d < 0 ? [[19, 1.35, 100], [19, 1.35, 56]] : [[19, 1.35, -92], [19, 1.35, -44]]); };
+        start(-1);
+        tick(g, (dt, t) => {
+          b.killR = inside() ? 0 : 1.9; const ahead = (p.z - b.pos.z) * S.dir, far = lit(g) ? 24 : 15, sees = !inside() && ahead > -1 && ahead < far;
+          if (sees && p.z > -24 && p.z < 34) { if (t - S.seen > 4) { g.sfx('roar', b.pos); g.shake(0.3); } S.seen = t; charge(b, V(clamp(p.x, 15.6, 22.4), 0, p.z), 8.2); return; }
+          if (t - S.seen < 1.2 && S.seen) { b.max = 2; return; }
+          b.mood = 'prowl'; b.target = end(S.dir); b.path = null; b.rt = 1e9; const q = Math.abs(b.pos.z - p.z); b.max = S.slow && q < 7 ? 2.1 : 6.4;
+          if (S.dir < 0 ? b.pos.z < -78 : b.pos.z > 88) start(-S.dir);
+        }, 'patrol');
+        aside(g, 'ojo'); g.objective('De portal en portal, sin que te vea', 'd1'); g.toast('Va y viene. Métete en un portal cuando venga; crúzale por detrás.', { sec: 6 });
+        await g.reach('d1', { r: 1.5 });
+        g.objective('Al portal de enfrente', 'd2'); await g.reach('d2', { r: 1.5 });
+        // it comes by, and looks in
+        g.objective('Quédate quieta'); g.sfx('heartbeat', '@player'); S.slow = 1; const d2 = g.pt('d2'), hid = () => Math.hypot(p.x - d2.x, p.z - d2.z) < 2.4;
+        await g.until(() => hid() && Math.abs(b.pos.z - d2.z) < 9 && (d2.z - b.pos.z) * S.dir > 0, { timeout: 55, bot: () => {}, label: 'the eye' });
+        await g.cine(async () => { g.shot([d2.x - 0.9, 1.5, d2.z + 0.5 * S.dir], () => V(b.pos.x - 0.5, b.pos.y + 0.4, b.pos.z), { fov: 52, cut: true }); await g.say('ojo2', { cam: 'keep' }); });
+        S.slow = 0; g.objective('Otro portal más', 'd3'); await g.reach('d3', { r: 1.5 });
+        await aside(g, 'ojo3'); g.objective('La boca de la alcantarilla, pabajo', 'exit5');
+        await g.reach('exit5', { r: 1.5 }); b.hide(true); b.target = null;
+      } },
+
+    { id: 'compuertas', at: 'ramp',
+      setup(g) { g.mood('cistern', SEWER); beast(g).hide(true); madeja(g, 'ramp'); g.door('gateB').close(); g.door('gateD').open(); },
+      async run(g) {
+        const b = beast(g), p = g.player.pos, H = g.world.doors, wheel = id => H[id].h.anchor('wheel') ?? H[id].h.anchor('stand') ?? H[id].lock, near = V(); b.y = 1; b.killR = 0; g.eng.audio?.room?.(0.8);
+        const wB = wheel('gateB'), wD = wheel('gateD'), at = w => [w.x, Y + 1, w.z]; near.copy(wB);
+        await g.reach('rampB', { r: 1.8 }); g.music('sigilo'); await g.cine(() => g.say('alcantarilla'));
+        // it comes up out of the water in the long arm, goes round the corner, down this arm, and under again
+        const LOOP = [[57, Y, 14], [57, Y, 27], [51, Y, 29], [44, Y, 29], [39, Y - 5, 29], [20, Y - 6, 29], [-30, Y - 6, 29]]; let way, mode = 'loop', seen = -9;
+        const rise = () => { thread(b, [[57, Y - 6, -46], [57, Y - 6, -14], [57, Y - 4, -4]]); way = swim(b, LOOP, 5.4); };
+        const niche = () => p.x < 38 || (p.x < 52 && Math.abs(p.z - 29) > 4.5); rise();
+        const life = tick(g, (dt, t) => {
+          const q = b.pos, deep = q.y < Y - 1; b.killR = niche() || deep ? 0 : 1.8; if (mode === 'none') return;
+          if (mode === 'loop' && !niche() && !deep && p.y < -2) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz), front = (dx * b.dir.x + dz * b.dir.z) / (d || 1); if (d < (lit(g) ? 18 : 12) && front > 0.45) { if (t - seen > 4) g.sfx('roar', q); seen = t; charge(b, V(p.x, Y, p.z), 7.6); return; } }
+          if (mode === 'loop' && t - seen < 1.1) { b.max = 2; return; }
+          way.step(); if (way.done && mode === 'loop') rise();
+        }, 'water beast');
+        g.objective('Llega al volante de la primera compuerta', at(wB)); g.toast('En las hornacinas no cabe. Espera a que pase y ve detrás de la cola.', { sec: 6 });
+        await g.use('volanteB', { at: at(wB), label: 'Levantar la compuerta', r: 2.4, icon: 'gear' });
+        g.sfx('gate_creak', wB); g.door('gateB').open(false); g.shake(0.3); aside(g, 'agua'); g.sfx('rush', wB);
+        // now the water, and it, go into the basin
+        mode = 'none'; b.killR = 0; thread(b, [[57, Y - 6, -46], [57, Y - 6, -14], [57, Y - 4, -4]]);
+        const ring = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5; ring.push([57 - Math.cos(a) * 5, Y, 48 - Math.sin(a) * 6]); }
+        const IN = [[57, Y, 12], [57, Y, 27], [57, Y, 38], [57, Y, 41], ...ring, ...ring, ...ring]; way = swim(b, IN, 7); 
+        g.objective('A la hornacina, y espera', 'n2'); await g.reach('n2', { r: 1.5 }); mode = 'in';
+        g.objective('Espera a que pase la cola');
+        await g.until(() => b.pos.z > 38 && b.s.points.every(q => q.z > 36.2 || q.y < Y - 1), { timeout: 55, bot: () => {}, label: 'the tail' });
+        g.objective('¡Baja la compuerta!', at(wB)); await g.use('volanteB2', { at: at(wB), label: 'Bajar la compuerta', r: 2.4, icon: 'gear' });
+        g.door('gateB').close(); await aside(g, 'cierra1');
+        g.objective('Sigue el canal, hasta la segunda', at(wD)); await g.until(() => p.z < 10, { timeout: 55, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('cMid').clone().setZ(6) }; }, label: 'the long arm' });
+        g.eng.game.hint = null;
+        // it lifts the sluice with its nose
+        g.door('gateB').open(false); g.sfx('gate_slam', wB); g.sfx('roar', wB); g.music('cuelebre'); aside(g, 'rompe'); mode = 'none'; thread(b, [[57, Y + 1, 84], [57, Y + 1, 60], [57, Y + 1, 40]]); b.dir.set(0, 0, -1);
+        let shut = false; const after = tick(g, () => { b.killR = shut ? 0 : 1.8; const gap = b.pos.z - p.z; b.mood = 'charge'; b.path = null; b.rt = 1e9; b.target = V(57, Y, shut || p.z < -2.4 ? Math.max(2.2, p.z) : p.z - 1); b.max = shut && b.pos.z < 4 ? 0 : clamp(4.8 + gap * 0.17, 5, 9); }, 'last run');
+        g.objective('¡Pasa y baja la segunda!', at(wD));
+        await g.use('volanteD', { at: at(wD), label: '¡Bajar la compuerta!', r: 2.6, icon: 'gear' }); shut = true; life();
+        g.door('gateD').close(); g.sfx('gate_slam', wD); g.shake(0.6); g.music('abajo');
+        await g.until(() => b.pos.z < 6, { timeout: 8, bot: () => {}, label: 'nose' }).catch(e => { if (!/TIMEOUT/i.test(String(e?.message ?? e))) throw e; });
+        await g.cine(() => g.say('cierra2')); after(); b.hide(true); b.target = null;
+        g.objective('Sube por el otro lao', 'ringIn'); await g.reach('cExit', { r: 2, marker: false }); await g.reach('ringIn', { r: 2 });
+      } },
+
+    { id: 'candil', at: 'ringIn',
+      setup(g) {
+        g.mood('below', DEEP); lendCandil(g, true); madeja(g, 'ringIn'); tail(g, false); for (const k of ['hookN', 'hookS']) { const L = g.world.handles.hookL[k]; L.intensity = 0.001; L.mesh.visible = false; }
+        const b = beast(g); b.y = 1.25; b.killR = 0; thread(b, [[11, 1.2, -36], [9, 1.2, -44], [10, 1.2, -58], [13, 1.2, -60], [13, 1.2, -46], [11, 1.2, -53]], 'sleep'); b.sleep();
+      },
+      async run(g) {
+        const b = beast(g), H = g.world.handles, p = g.player.pos; g.music('sigilo'); g.eng.audio?.room?.(0.5);
+        await g.cine(async () => { g.shot([17, 3.4, -42], [10, 1.4, -53], { fov: 52, cut: true, move: [-0.05, 0, -0.05] }); await g.say('nido', { cam: 'keep' }); });
+        // it goes round the houses to the light, by the side the lamp is on, and comes home by the other
+        const N = [[11, 0, -65], [24, 0, -65], [35.5, 0, -64.5]], S = [[11, 0, -41], [24, 0, -41], [35.5, 0, -43]], E = [[37, 0, -53]], home = [11, 0, -53];
+        let hung = null, way = null, stay = 0, phase = 'sleep', inNow = false;
+        const hang = async k => {
+          if (hung || phase !== 'sleep') return; hung = k; phase = 'go'; const L = H.hookL[k]; L.mesh.visible = true; L.intensity = 1.1; lendCandil(g, false); g.sfx('candil_on', k); aside(g, 'colgado');
+          for (const q of ['hookN', 'hookS']) { const it = g.world.it(q); if (it) it.enabled = false; }
+          b.mood = 'prowl'; way = swim(b, k === 'hookN' ? N : S, 6.2); tail(g, true); g.objective(k === 'hookN' ? 'Dale la vuelta por el otro lao, por el sur' : 'Dale la vuelta por el otro lao, por el norte', 'umbral'); };
+        const back = () => { const L = H.hookL[hung]; L.mesh.visible = false; L.intensity = 0.001; lendCandil(g, true); hung = null; phase = 'sleep'; b.sleep(); g.toast('Se ha acostao otra vez. El candil te lo ha dejao en el bolsillo.', { sec: 4 }); arm(); };
+        const arm = () => { for (const k of ['hookN', 'hookS']) g.thing(k, g.pt(k).clone().setY(1), 'Colgar el candil', () => hang(k), { r: 2.2 }); g.objective('Cuelga el candil en un gancho, lejos de la puerta', 'hookN'); };
+        const life = tick(g, dt => { b.killR = phase === 'sleep' || inNow ? 0 : 1.8; if (phase === 'sleep') return; way.step(); if (!way.done) return;
+          if (phase === 'go') { phase = 'look'; stay = 15; b.mood = 'prowl'; } else if (phase === 'look') { stay -= dt; if (stay < 0) { phase = 'home'; way = swim(b, hung === 'hookN' ? [...E, ...[...S].reverse(), home] : [...E, ...[...N].reverse(), home], 4.6); g.sfx('stone_move', b.pos); } } else if (phase === 'home') { tail(g, false); back(); } }, 'lure');
+        arm();
+        if (g.eng.bot) { await g.reach('hookN', { r: 1.8 }); await hang('hookN'); await g.reach('ringE', { r: 2 }); await g.reach('ringS', { r: 2 }); await g.reach('ringSW', { r: 2.5 }); }
+        await g.reach('umbral', { r: 1.6, marker: false }); inNow = true; life(); for (const k of ['hookN', 'hookS']) { const it = g.world.it(k); if (it) it.enabled = false; }
+      } },
+
+    { id: 'tesoro', at: 'umbral',
+      setup(g) {
+        g.mood('below', DEEP); madeja(g, 'umbral'); tail(g, true); settle(g); lendCandil(g, true); for (const k of ['hookN', 'hookS']) { const L = g.world.handles.hookL[k]; L.intensity = 0.001; L.mesh.visible = false; }
+        g.spawn('rivero', 'familiar', 'fam1', { seed: 13, name: 'Rivero', fixed: true, pose: 'sit' }).face(g.pt('ask')); g.spawn('cardenas', 'familiar', 'fam2', { seed: 6, name: 'Cárdenas', fixed: true, pose: 'sit' }).face(g.pt('ask'));
+      },
+      async run(g) {
+        g.music('cuelebre'); g.objective('Entra', 'hoardIn'); await g.reach('hoardIn', { r: 1.6 });
+        await g.cine(async () => { g.actor('madeja').walkTo(g.pt('madAsk'), { wait: false }); await g.walk('ask'); g.player.faceTo = -Math.PI / 2; await g.say('hola'); });
+        madeja(g, 'madAsk');
+        const see = (id, at, label, knot, r = 2.3) => g.thing(id, at, label, () => g.say(knot), { r, once: true });
+        see('xCaja', 'xCaja', 'La caja de zapatos', 'caja'); see('xLlaves', 'xLlaves', 'Un llavero', 'llaves_casa'); see('xNino', 'xNino', 'Un frasco', 'nino_frasco'); see('xBolas', 'xBolas', 'Cuatro bolas de oro', 'bolas'); see('xCinta', 'xCinta', 'Una cinta de vídeo', 'cinta'); see('xSidra', 'xSidra', 'Una botella', 'sidra');
+        const C = g.world.handles.hoard, a = 336 * Math.PI / 180; see('xOficio', [C.x + Math.cos(a) * 16.6, 1.2, C.z + Math.sin(a) * 16.6], 'La balda del Santo Oficio', 'oficio', 1.7); see('hoy', 'fam1', 'Hablar', 'hoy');
+        g.toast('Mira lo que quieras. Está to por fecha.', { sec: 5 }); g.objective('Habla con el Cuélebre cuando estés lista', 'ask');
+        await g.use('hablar', { at: [-9, 1.2, -53], label: 'Hablar con el Cuélebre', r: 2.3, icon: 'talk' });
+        await g.cine(async () => { await g.walk('ask'); await g.say('preguntas'); });
+      } },
+
+    { id: 'deseo', at: 'ask',
+      setup(g) { g.mood('below', DEEP); madeja(g, 'madAsk'); },
+      async run(g) {
+        const b = beast(g), H = g.world.handles; g.music('cuelebre');
+        await g.cine(async () => {
+          g.actor('madeja').stop(); g.player.faceTo = -Math.PI / 2; g.shot('camHoard', '@cuelebre', { fov: 50, move: [0.02, 0, -0.02] }); await g.wait(1.2);
+          await g.say('deseo'); if (!['home', 'madeja', 'truth', 'none'].includes(g.flag('wish'))) g.flag('wish', 'none');
+          // the granting: everything in the hoard holds its breath
+          g.shot('camWide', '@cuelebre', { fov: 54, cut: true, move: [0, 0.05, -0.05] }); b.mood = 'grant'; g.sfx('wish', '@player'); g.shake(0.25); g.burst([-10, 1.4, -53], { n: 70, color: g.flag('wish') === 'none' ? 0xbfe8f0 : 0xffd890, speed: 2.2, life: 2.6, gravity: -0.5 }); await g.wait(3);
+          await g.say('concede'); b.mood = 'prowl'; await g.wait(0.8);
+          const m = g.actor('madeja'); await m.walkTo(g.pt('madAsk')); m.face(b.pos); await g.say('llaves');
+          g.flag('keys', 12); g.eng.game.hudCounts(); g.sfx('key', '@player'); g.codex('cuelebre'); await g.say('favor');
+        });
+        void H; madeja(g, 'madAsk'); g.flag('cuelebre_favor', true); g.objective('Sal por la balda de mañana', 'hoardIn');
+        await g.reach('hoardIn', { r: 1.8 }); await g.fadeOut(1);
+      } },
+  ],
+};

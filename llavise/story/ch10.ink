@@ -167,8 +167,8 @@ Madeja: Se mueve. Por el otro lao, Espe. Por el otro lao. # auto:3
 -> END
 
 === hola ===
-Madeja: Trece... veintiséis... treinta y nueve... Espe. Está to. Está to lo que se ha perdío. # shot:camHoard:head:52
-Cuélebre: Por orden y por fecha. Lo antiguo a la izquierda, lo de hoy a la derecha. Nun me lo revolváis, que luego nun hay dios que lo encuentre. # shot:camHoard:head:52
+Madeja: Trece... veintiséis... treinta y nueve... Espe. Está to. Está to lo que se ha perdío. # shot:camHoard:@cuelebre:52
+Cuélebre: Por orden y por fecha. Lo antiguo a la izquierda, lo de hoy a la derecha. Nun me lo revolváis, que luego nun hay dios que lo encuentre. # shot:camHoard:@cuelebre:52
 Cuélebre: Buenas noches. O víspera. Esto ye tuyo, guaja: dejástelo colgáu en una farola. # sfx:spark
 La punta de la cola te pone el candil en la mano. Lo ha llenao de aceite.
 Espe: ...¿Nos ha estao usté persiguiendo pa devolvernos el candil?
