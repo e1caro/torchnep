@@ -312,7 +312,7 @@ export class Gfx {
 
   // A flat sheet of water. opts.reflect asks for real mirror reflections (one sheet per district, where the quality level allows).
   addWater(x0, z0, x1, z1, y, opts = {}) {
-    const g = new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0), 1, 1).rotateX(-Math.PI / 2);
+    const g = (opts.round ? new THREE.CircleGeometry(Math.abs(x1 - x0) / 2, 40) : new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0), 1, 1)).rotateX(-Math.PI / 2);
     const mat = new THREE.ShaderMaterial({ vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true,
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { tNoise: { value: null }, tRefl: { value: null }, useRefl: { value: 0 }, time: { value: 0 }, ripple: { value: opts.ripple ?? 0.5 }, flow: { value: opts.flow ?? 1 },
         deep: { value: C(opts.color ?? 0x06141c) }, skyCol: { value: C(this.mood.horizon).lerp(C(this.mood.top), 0.4) }, camPos: { value: V() }, reflMatrix: { value: new THREE.Matrix4() } }]) });
