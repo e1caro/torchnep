@@ -1,7 +1,7 @@
 // Monuments of Sevilla de Abajo: arches, the palace court, the cistern, the lost gates, columns, wells, the Giralda, the sky of roots.
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
-import { fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -456,7 +456,7 @@ export function makeMonu(M) {
       const big = 0.7 + r() * 0.7, m = 4; for (let k = 0; k < m; k++) { const q = k / m * PI * 2 + r(), o = 0.3 + r() * 0.5; root(V(x + Math.cos(q) * o, sky(x, z) + 0.5, z + Math.sin(q) * o), V(Math.cos(q) * 0.55, -0.8, Math.sin(q) * 0.55).normalize(), (k ? 2.5 + r() * 3 : 5.5 + r() * 3) * big, (k ? 0.17 : 0.3) * big + 0.05, k ? 3 : 4, k ? 4 : 5, k === 0 ? 2 : k === 1 ? 1 : 0); } }
     holes.forEach(([x, z], i) => { const yy = sky(x, z) - 0.75, R = 0.95; b.loft('hierro', [[[R + 0.2, yy], [R + 0.2, yy + 1.2]], [[R, yy], [R + 0.2, yy]]], 12, x, z); b.loft('hierro', [[[R, yy + 0.3], [R, yy]]], 12, x, z); b.floor('cal', range(12, k => [x + Math.cos(k / 12 * PI * 2) * R, z + Math.sin(k / 12 * PI * 2) * R]), yy + 0.28, [], -1); for (let k = -2; k <= 2; k++) { const l = 2 * Math.sqrt(R * R - (k * 0.33) ** 2); b.box('hierro', x + k * 0.33, yy + 0.02, z, 0.09, 0.08, l, 'ufb'); } b.box('hierro', x, yy + 0.01, z, 2 * R, 0.08, 0.12, 'ulr'); b.mark(`grate${i}`, x, yy - 0.05, z); b.lamp(x, yy - 2.6, z, { color: 0x9db8ff, intensity: 1.6, range: 14 }); });
     return b.done('rootsCeiling'); };
-  return U;
+  return twofold(U);
 }
 
 // ------------------------------------------------------------------ for tests/preview.html

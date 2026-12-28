@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Q } from './core.js';
 import { numerosDeCasa } from './rotulo.js';
-import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium } from './fino.js';
+import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium, plain, twofold } from './fino.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
@@ -225,7 +225,8 @@ function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7
 }
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
 function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5, trail = null) {
-  if (SHEET && b.fino && PIECES) { const red = r() < 0.6, g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, () => r(), x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.6, way: trail && [trail[0], trail[1]] }); b.tris += (g.ni - t0) / 3; return; }
+  if (SHEET && b.fino && PIECES) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
+    const g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, F, x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.6, way: trail && [trail[0], trail[1]] }); b.tris += (g.ni - t0) / 3; return; }
   if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
@@ -568,6 +569,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
 const PLENTY = { low: 1, med: 1.5 }; // times the triangles the districts allow a house
 function house(b, o = {}) {
   if (fine() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
+  if (plain() && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
   o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i; for (const detail of [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); if (t.tris <= o.budget) break; }
   b.absorb(t); return i;
 }
@@ -710,7 +712,7 @@ export function makeKit(M) {
     const F = (m, x0, x1, y = 0) => b.poly(m, [[x0, y, 0], [x1, y, 0], [x1, y, -len], [x0, y, -len]]), a = width / 2 + 0.26; F('losa', -a, -width / 2 + 0.42, 0.012); F('losa', width / 2 - 0.42, a, 0.012); F('losa', -0.16, 0.16, 0.012); F('adoquin', -width / 2 + 0.42, -0.16, 0.012); F('adoquin', 0.16, width / 2 - 0.42, 0.012); b.collide(width + 0.6, 0.2, len, 0, -0.088, -len / 2);
     return done(b, 'alley', { start: [0, 0, 0], end: [0, 0, -len], ...(archZ !== null ? { arch: [0, 0, -archZ] } : {}), ...doors });
   };
-  return K;
+  return twofold(K);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
