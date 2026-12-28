@@ -35,7 +35,7 @@ export default {
         await g.reach('@encarna', { r: 2.6 });
         await g.say('neighbour');
         g.player.setPose('kneel');
-        let ok = false; while (!ok) ok = await g.lockpick({ pins: 2, kind: 'hierro', title: 'La puerta de Encarna' });
+        let ok = false; while (!ok) ok = await g.lockpick({ pins: 2, kind: 'hierro', title: 'La puerta de Encarna', id: 'ch01/encarna' });
         g.player.setPose(null); g.sfx('door_open', '@encarna'); g.give('duende', 2, { name: 'Encarna te debe una (+2 de duende)' });
         await g.say('neighbour_done');
         e.walkTo(g.pt('neighbour').clone().add({ x: 1.6, y: 0, z: 0 })).then(() => e.hide());
@@ -68,7 +68,7 @@ export default {
         for (;;) {
           await g.reach('wall', { r: 2.2, marker: false });
           g.player.faceTo = Math.PI; g.player.setPose('kneel');
-          const ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'Una puerta que no está', time: 45 });
+          const ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'Una puerta que no está', time: 45, id: 'ch01/postigo' });
           g.player.setPose(null); g.player.faceTo = null;
           if (ok) break;
           if (g.actor('amolao').pos.distanceTo(g.player.pos) < 9) await g.fail('El chiflo se calla, justo detrás tuya.');

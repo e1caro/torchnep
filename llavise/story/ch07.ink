@@ -194,7 +194,7 @@ Espe: No me digas esas cosas a oscuras, Madeja, que estoy trabajando. Vente, bon
 Úrsula: Pasen, pasen. No me levanto, que tardo. Salí con el miriñaque en mil ochocientos cincuenta y dos, a ver el puente nuevo, y al volver habían encogío las puertas. # face:ursula:espe
 Alemán: En Alemania las puertas son más anchas. # face:aleman:espe
 Chándal, gafas ahumás, cinta en el pelo y una maleta de cartón de mil novecientos setenta y cuatro. Sin deshacer.
-Úrsula: Cuatro años en Düsseldorf. Y lleva cincuenta volviendo.
+Úrsula: El Alemán, le decimos. Cuatro años en Düsseldorf, y lleva cincuenta volviendo.
 Giganta: Sopla de poniente: buen patio. Perdón por los geranios. # shot:corralIn:@giganta:44
 Úrsula: Con poniente se puede tender. El malo es el levante, que aquí viene de la Jefatura: pone la ropa perdía de ceniza, y detrás de la ceniza vienen ellos. # cam:auto
 Úrsula: Mire usté las sábanas y no me mire a mí. Cuando cambian de lao, ya es tarde.

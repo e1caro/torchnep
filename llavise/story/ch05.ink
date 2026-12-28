@@ -12,7 +12,7 @@ Espe: Ojú, qué fresquito. Yo aquí me empadrono.
 Madeja: Habla bajo. Son los Baños de Doña María. El agua lo repite to.
 Espe: ¿Los del Alcázar? Esos los tengo yo vistos. Una bóveda, un estanque y cuarenta guiris haciendo cola.
 Madeja: Eso es arriba, que se acaban. Aquí abajo no se acaban.
-Espe: Cosas que no existen, número diecinueve: el sótano del sótano. ¿Y la vieja esa vive aquí? Po tendrá los huesos como pa escurrirlos.
+Espe: Cosas que no existen, número doce: el sótano del sótano. ¿Y la vieja esa vive aquí? Po tendrá los huesos como pa escurrirlos.
 Madeja: Mi madre le traía aceite pal candil, una vez al año. A mí no me dejó venir nunca. Decía que a esa mujer se le debe la verdá, y que la verdá gasta mucho aceite.
 { trust_lucero == 2: Espe: Bueno. Tenemos cédula, tenemos recao y tenemos un cura que se preocupa. Peores avisos he cogío yo. | Espe: Bueno. Una cédula prestá y un recao de un señor demasiao educao. Peores avisos he cogío yo. Pocos. }
 -> END
@@ -126,7 +126,7 @@ Espe: ...Po habrá que darle algo que escuchar. En la otra punta.
 
 === ventana ===
 Espe: Quilla. # shot:hCam:hLook:42
-Espe: Hay una casa. Hay una casa en mitá del agua, con sus macetas y to. Número veinte.
+Espe: Hay una casa. Hay una casa en mitá del agua, con sus macetas y to. Número trece.
 Madeja: Y la ventana encendía. Seiscientos años, y no se ha apagao ni una noche.
 Vieja: ¡Ustedes! ¡Las del agua! ¿Venís a mirar o a subir? # shot:hCam:@vieja:18
 Espe: ¡Buenas noches, señora! ¿Usté es la Vieja del Candil?

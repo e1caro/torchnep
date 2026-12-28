@@ -191,7 +191,7 @@ function blanket(w, x, z, s) {
 function lettering(w, text, W, H, x, y, z) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * H / W); const g = c.getContext('2d'), h = c.height; g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 1024, h); g.fillStyle = '#8c2a1e'; g.fillRect(0, 0, 1024, h * 0.09); g.fillRect(0, h * 0.91, 1024, h * 0.09);
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(70,45,20,${Math.random() * 0.08})`; g.fillRect(Math.random() * 1024, Math.random() * h, 3 + Math.random() * 40, 2); }
-  g.fillStyle = '#5a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${Math.round(h * 0.62)}px Sevillana, Georgia, serif`; g.fillText(text, 512, h * 0.52);
+  g.fillStyle = '#5a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(h * 0.62)}px Texturina, Georgia, serif`; g.fillText(text, 512, h * 0.52);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
   for (const s of [0, Math.PI]) { const geo = new THREE.PlaneGeometry(W, H, 16, 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.7 * (s ? -1 : 1)) * 0.07 * (s ? -1 : 1) + 0.006); geo.computeVertexNormals(); const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = s; q.castShadow = !s; q.receiveShadow = true; w.root.add(q); }
 }

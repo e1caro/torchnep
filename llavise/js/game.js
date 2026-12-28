@@ -59,7 +59,7 @@ export class Game {
       await eng.gfx.fadeOut(eng.fast ? 0.05 : 0.5); ui.hud(false); ui.objective(null); ui.prompt(null); this.clearMarkers(); eng.cam.release(); this.inShot = false; this.inCine = 0; eng.gfx.setBars(false);
       const ch = (await meta.load()).default; if (tok !== this.token) return; this.chapter = ch; ch.id = meta.id; ch.title = ch.title ?? meta.title;
       const dist = (await DISTRICTS[ch.district]()).default; if (tok !== this.token) return;
-      ui.loading?.(true, ch.title);
+      ui.loading?.(true, ch.title, ch.id);
       await this.build(dist, ch); if (tok !== this.token) return;
       try { await eng.story.load(ch.ink ?? ch.id); } catch (e) { console.warn('story', e.message); }
       const g = this.api(tok); this.g = g;
@@ -72,7 +72,7 @@ export class Game {
       this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
       eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
-      if (ix === 0 && !eng.fast) ui.title(`${meta.n ?? CHAPTERS.indexOf(meta) + 1}. ${ch.title}`, ch.sub ?? '');
+      if (ix === 0 && !eng.fast) ui.title(ch.title, ch.sub ?? '', null, ch.id);
       for (; ix < ch.beats.length; ix++) {
         const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
         if (ix !== first) await b.setup?.(g);
@@ -100,7 +100,7 @@ export class Game {
   restart() { if (!this.state.chapter) return; this.play(this.state.chapter, this.state.beat); }
   quit() { this.token++; this.hint = null; this.chapter = null; this.eng.ui.inGame = false; this.eng.ui.hud(false); ev.emit('title'); }
   async caught(d) {
-    if (this.failing || !this.chapter || this.eng.bot || this.immune) return; this.failing = true; const eng = this.eng, tok = ++this.token;
+    if (this.failing || !this.chapter || this.eng.bot || this.immune) return; this.failing = true; const eng = this.eng, tok = ++this.token; eng.ui._lp?.finish(false);
     this.state.caught++; eng.player.control = false; eng.audio?.sfx('caught'); eng.gfx.hurt = 1;
     const text = d?.text ?? this.chapter.caught?.[d?.by ?? d?.actor?.kind] ?? (d?.by === 'fall' ? 'Lo oscuro de debajo de la ciudá no tiene suelo.' : d?.by === 'sierpe' ? 'El Cuélebre se queda con to lo que pilla.' : 'Visto, y por lo tanto juzgao.');
     const arrest = !d?.by && d?.actor?.police;   // the Holy Office is the police: they arrest
@@ -170,8 +170,13 @@ export class Game {
       take(kind, n = 1) { if (kind in G.state.inv) G.state.inv[kind] = Math.max(0, G.state.inv[kind] - n); else { const i = G.state.items.indexOf(kind); if (i >= 0) G.state.items.splice(i, 1); } G.hudCounts(); },
       flag(name, val) { if (val === undefined) return G.state.flags[name]; G.state.flags[name] = val; return val; },
       codex(id) { G.codex(id); },
-      /** The lock game. o: { pins, kind: 'hierro' | 'bronce' | 'plata' | 'abajo', title, reverse, time }. Resolves true when it opens. */
-      async lockpick(o = {}) { pl.control = false; ui.prompt(null); eng.audio?.duck?.(0.5); try { return await wrap(ui.lockpick({ skill: (G.state.up.ganzua ?? 0) + (G.state.flags.by_ear ? 1 : 0), notes: !!G.state.flags.by_ear, ...o })); } finally { eng.audio?.duck?.(1); if (!G.inCine && tok === G.token) pl.control = true; } },
+      /** The lock game. o: { pins, kind: 'hierro' | 'bronce' | 'plata' | 'abajo', title, reverse, time, id }. id: its line in BOOK (js/lock.js), which sets the type of lock and the difficulty. Resolves true when it opens. */
+      async lockpick(o = {}) {
+        pl.control = false; ui.prompt(null); eng.audio?.duck?.(0.5);
+        // with a pursuer about, the world does not stop for the lock: they walk, they hear it, and they may come
+        const near = () => A.enemies.filter(e => !e.passive && !e.deaf && e.pos.distanceTo(pl.pos) < 28), live = !A.safe && near().length > 0;
+        if (live) o = { ...o, pause: false, onNoise: r => { if (!A.safe) A.noise(pl.pos, r); }, watch: () => { const S = near().map(e => e.state); return ['chase', 'suspect', 'search', 'lured'].find(s => S.includes(s)) ?? (near().some(e => e.pos.distanceTo(pl.pos) < 14) ? 'near' : null); } };
+        try { return await wrap(ui.lockpick({ skill: (G.state.up.ganzua ?? 0) + (G.state.flags.by_ear ? 1 : 0), notes: !!G.state.flags.by_ear, ...o })); } finally { eng.audio?.duck?.(1); if (!G.inCine && tok === G.token) pl.control = true; } },
       door(id) { const d = w.doors[id]; if (!d) console.warn('no door', id); return { open: (instant = G.resuming) => { if (d) { if (!d.target && !instant) eng.audio?.sfx(d.opts.sfx ?? 'door_open', { pos: d.pos }); d.locked = false; w.setDoor(id, true, instant); } }, close: (instant = G.resuming) => { if (d) { if (d.target && !instant) eng.audio?.sfx('door_close', { pos: d.pos }); w.setDoor(id, false, instant); } }, lock: () => { if (d) d.locked = true; }, unlock: () => { if (d) d.locked = false; }, get isOpen() { return !!d?.target; }, get pos() { return d?.lock; } }; },
       /** Wait until the player has got that door open (picking it if it is locked). */
       async through(id, { marker = true } = {}) { const d = w.doors[id]; if (!d) return; if (marker) G.setGoal(d.lock, '', 'door'); G.hint = { type: 'door', pos: d.lock, door: d, id }; await G.poll(() => !!d.target, { label: 'door ' + id }, tok); G.hint = null; if (marker) G.setGoal(null); },
@@ -287,7 +292,7 @@ export class Game {
     const eng = this.eng, g = this.g, pl = eng.player;
     if (t.door) {
       const d = t.door; pl.faceTo = Math.atan2(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z);
-      try { if (d.locked) { if (d.opts.needs && !g.has(d.opts.needs)) { eng.ui.toast(d.opts.needsText ?? 'Así no se abre.'); eng.audio?.sfx('lock_slip'); return; } pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title }); pl.setPose(null); if (!ok) return; d.locked = false; this.state.flags['open_' + eng.world.id + '_' + t.id] = true; if (d.opts.duende) this.give('duende', d.opts.duende, false, `+${d.opts.duende} duende`); }
+      try { if (d.locked) { if (d.opts.needs && !g.has(d.opts.needs)) { eng.ui.toast(d.opts.needsText ?? 'Así no se abre.'); eng.audio?.sfx('lock_slip'); return; } pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title, id: eng.world.id + '/' + t.id }); pl.setPose(null); if (!ok) return; d.locked = false; this.state.flags['open_' + eng.world.id + '_' + t.id] = true; if (d.opts.duende) this.give('duende', d.opts.duende, false, `+${d.opts.duende} duende`); }
         g.door(t.id).open(false); d.opts.onOpen?.(g); } catch (e) { if (e !== CANCEL) console.error(e); } finally { pl.faceTo = null; if (pl.pose === 'kneel') pl.setPose(null); }
     } else { eng.audio?.sfx('ui_ok'); const r = t.use?.(); if (r?.then) { pl.control = false; try { await r; } catch (e) { if (e !== CANCEL) console.error(e); } if (!this.inCine) pl.control = true; } }
   }

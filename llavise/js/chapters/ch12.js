@@ -88,7 +88,7 @@ async function all(g, list, label) {
 /** The last lock, one verse at a time, against the organ. */
 async function verse(g, pins, title) {
   g.objective('Escucha el órgano y ponle los pasadores a la trece', 'candado'); await g.use('trece', { at: 'candadoU', label: 'Poner el oído', r: 2.2 }); g.player.setPose('kneel');
-  while (!await g.lockpick({ pins, kind: 'abajo', title, notes: true, pause: false, seed: 1300 + pins })) { g.player.setPose(null); await g.use('trece', { at: 'candadoU', label: 'Poner el oído otra vez', r: 2.2 }); g.player.setPose('kneel'); }
+  while (!await g.lockpick({ pins, kind: 'abajo', title, notes: true, pause: false, seed: 1300 + pins, id: 'ch12/' + pins })) { g.player.setPose(null); await g.use('trece', { at: 'candadoU', label: 'Poner el oído otra vez', r: 2.2 }); g.player.setPose('kneel'); }
   g.player.setPose(null); g.sfx('organ_chord'); g.shake(0.15); g.objective(null);
 }
 const mass = g => { g.music('organo'); g.loop('organ_wind', true, 'teclas'); };
@@ -228,7 +228,7 @@ async function openEnd(g) {
 async function shutEnd(g) {
   const mad = g.actor('madeja'), luc = g.actor('lucero'); mad.stop(); g.player.teleport(g.pt([0, UP, -46.2]), PI); mad.teleport(g.pt([0.9, UP, -45.6]), PI); luc.stop(); luc.teleport(g.pt([-2.6, UP, -42.6]), PI * 0.85);
   await g.cine(async () => { g.shot('camOido', '@espe', { fov: 28 }); await g.wait(1); await g.say('adios_arriba'); });
-  g.player.setPose('kneel'); mad.setPose('hold'); while (!await g.lockpick({ pins: 5, kind: 'abajo', title: 'Con la mano de las dos', reverse: true, notes: true, pause: false, seed: 1313 })) await g.wait(0.3); g.player.setPose(null); mad.setPose(null);
+  g.player.setPose('kneel'); mad.setPose('hold'); while (!await g.lockpick({ pins: 5, kind: 'abajo', title: 'Con la mano de las dos', reverse: true, notes: true, pause: false, seed: 1313, id: 'ch12/cerrar' })) await g.wait(0.3); g.player.setPose(null); mad.setPose(null);
   await g.cine(async () => {
     g.player.teleport(g.pt([-0.4, UP, -44.8]), 0); mad.teleport(g.pt([0.7, UP, -44.8]), 0); luc.teleport(g.pt([-1.6, UP, -39.6]), PI); g.spawn('remedios', 'mendigo', [-3, UP, -36.4]); g.shot([1, UP + 1.6, -41.4], [0, UP + 1.9, -46], { fov: 46, move: [0, 0, 0.12] }); await g.wait(0.6);
     // he sits on the step, and there is somebody there already with a folding chair

@@ -144,6 +144,7 @@ Benítez: ¿Quién ha apagao eso? ¡Apagón sin licencia! ¡Mi alguacil! ¿Eso c
 
 === maese ===
 Maese: Buenas noches, hija. Viene usté en fa sostenío. Y corriendo.
+Maese: Y no me he levantao, que conste. Me han traío sentao, con banqueta y to, como a un paso.
 Espe: Maese. La puerta quiere música. La suya.
 Maese: Quiere la de esta noche. La Misa del Gallo. La que no acabé. Me dio un mareo, al alzar, y me quedé con las manos puestas.
 * [Decírselo]
@@ -163,8 +164,8 @@ Encima de la puerta, la aguja da un paso. Suena como cuando se parte el pan. # s
 A Lucero le suena algo en la muñeca. Un tictac. Se la tapa con la otra mano. # shot:camLucero:@lucero:30
 Rocío: ¡Rocío Vargas! ¡Que yo tenía apellío! ¡Puesto once, y mi madre antes que yo! # shot:camGente:@rocio:40
 Blanca: Blanca. Vine a la Exposición del veintinueve con este sombrero, y perdí el tranvía. # shot:camGente2:@blanca:38
-Ginés: Ginés, de la flota de Indias. Mil quinientos ochenta. El loro también es Ginés. # shot:camGente3:@gines:38
-{ fin_mateo: Mateo: Mateo me pusieron luego. Yo me llamaba Lucio. De Híspalis. Se me había ido. # shot:camMateo:@mateo:36 }
+Ginés: Ginés, calafate de la flota de Indias. Mil quinientos ochenta. Huelo a brea, usté perdone. # shot:camGente3:@gines:38
+{ fin_mateo: Mateo: Mateo me pusieron luego. Yo me llamaba Flavio. De Híspalis. Se me había ido. # shot:camMateo:@mateo:36 }
 Los faroles fríos tiemblan. Y uno por uno, se ponen amarillos, como la ventana de una cocina. # shot:camFila:camFilaL:48 # flag:fin_temblor:1
 Familiar: ...Yo era pregonero. En tiempos de Felipe II. Tenía una voz preciosa. # shot:camFila:@f2:36
 Ortiz: ¿Las doce y uno? Benítez, ¿qué día es? # shot:camOrtiz:@ortiz:34

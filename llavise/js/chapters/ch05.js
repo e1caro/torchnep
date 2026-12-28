@@ -169,7 +169,7 @@ export default {
         m.stop(); m.face(g.pt('s1')); g.door('s1').close(false); g.sfx('stone_move', 's1'); await g.wait(1.0); g.shake(0.3); m.follow(g.player, FOLLOW); const talk = aside(g, 'golpe');
         flood(g, 'low', 0.25, 0.006); g.objective('Cruza la sala larga', 'l2'); await g.reach('l2', { r: 2.6 }); await talk; aside(g, 'firmada');
         g.objective('Sal por la otra compuerta', 's2lock'); await g.reach('s2lock', { r: 1.7 }); await g.say('candao2');
-        let ok = false; while (!ok) { g.player.setPose('kneel'); ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'El candao de la cadena', time: 50 }); g.player.setPose(null); if (!ok) { g.toast('El agua sube. Otra vez.'); await g.wait(0.6); } }
+        let ok = false; while (!ok) { g.player.setPose('kneel'); ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'El candao de la cadena', time: 50, id: 'ch05/cadena' }); g.player.setPose(null); if (!ok) { g.toast('El agua sube. Otra vez.'); await g.wait(0.6); } }
         g.sfx('lock_open', 's2lock'); d2.open(false); g.sfx('stone_move', 's2lock'); await g.say('suelta2');
         g.objective('¡Pasa!', 'u1'); await g.reach('u1', { r: 2.2 });
       } },

@@ -116,7 +116,7 @@ Madeja: Po es un oficio mu peligroso, Espe. Esta noche alguien te ha llamao. Y y
 
 === gate ===
 Madeja: Esa es la Puerta de la Carne. Estuvo al final de tu calle hasta los tiempos de tu tatarabuela. Ahora está aquí.
-Madeja: Su llave es la única que no se llevaron. Una, de trece.
+Madeja: Su llave es la única que me queda. Una, de trece.
 * [¿Qué hay detrás?]
     Madeja: Abajo. To lo que Sevilla ha olvidao. Los de Híspalis, los de Isbiliya, los del veintinueve, los de la Expo. Tos a la vez, y ninguno se ha enterao de que lo suyo se acabó.
 * [¿Quiénes eran esos dos?]

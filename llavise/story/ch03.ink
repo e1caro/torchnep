@@ -5,7 +5,7 @@ VAR trato_con_medida = false
 
 === reveal ===
 Espe: Cuarenta y siete, cuarenta y ocho... No mires pabajo. No mires pabajo. ...Ya he mirao.
-Espe: Eso de arriba son raíces. Son los naranjos, vistos por debajo. Apunta, Espe. Cosas que no existen, número nueve.
+Espe: Eso de arriba son raíces. Son los naranjos, vistos por debajo. Apunta, Espe. Cosas que no existen, número ocho.
 Espe: Y eso es un mercao. Bueno. Un mercao lo entiende cualquiera.
 -> END
 
@@ -155,7 +155,7 @@ Paqui: Con duende te apaño las ganzúas, los zapatos y hasta el brazo. La chaqu
 
 === hilo ===
 Un carrete de hilo. Dos puestos más allá, un hombre con toga y bufanda del Betis lleva un rato con la boca abierta en mitá de una frase.
-Espe: Se puede perder de verdá. Número diez.
+Espe: Se puede perder de verdá. Número nueve.
 -> END
 
 === norte ===
@@ -244,11 +244,11 @@ Madeja: Condenao de condenao. Lo juzgaron. Da a la Calle de la Muerte, pero hay 
 Espe: Aquí no hay nadie. Esto me da mal fario. Lagarto, lagarto...
 Algo largo se descuelga del techo, se sacude el traje de lino y se endereza el turbante. # sfx:lagarto
 Lagarto: Servidor. # codex:el_lagarto
-Espe: ¡Ojú! ...Número once. Un cocodrilo con turbante.
+Espe: ¡Ojú! ...Número diez. Un cocodrilo con turbante.
 Lagarto: Embajador, prenda. Del Sultán de Egipto ante el rey don Alfonso, desde mil doscientos sesenta. Inmunidá diplomática, y un hambre que no veas. ¿Tú no serás dentista?
 Espe: Cerrajera.
 Lagarto: Po no me mires la boca. ¿Y esa chaqueta? El Lagarto ha comío guiris con más gusto.
-Madeja: Necesitamos a la Giganta. Hasta la Calle de la Muerte.
+Madeja: Necesitamos a la Giganta. Hasta los Baños, por la Calle de la Muerte.
 Lagarto: Qué sitio más alegre. ¿Y qué trae la última Llavisé? ¿Y qué trae la que abre? Dame fuego, anda, que con estas uñas no hay manera.
 Espe: Traigo un destornillador y media caja de ibuprofeno.
 Lagarto: Dinero no, que se gasta. Un favorcito por un favorcito. Y pa empezar, una señal.

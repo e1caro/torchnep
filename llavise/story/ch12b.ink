@@ -36,7 +36,7 @@ Espe: Con Dios, puerta.
 -> END
 
 === moto ===
-{ fin_end == "open": Espe: Hola, guapa. Siete multas. Y las siete a nombre de nadie. | Espe: Hola, guapa. Te han puesto un cartel. «Se vende». Pide más, hija. }
+{ fin_end == "open": Espe: Hola, guapa. Te han echao del depósito: no sabían a quién cobrarle. Siete multas, y las siete a nombre de nadie. | Espe: Hola, guapa. Del depósito a la acera, y con un cartel. «Se vende». Pide más, hija. }
 { fin_wish:
 - "home": Espe: Pedí volver a casa. Me lo dieron al pie de la letra, y la letra se acababa en la puerta. De ahí pacá voy yo andando.
 - "madeja":

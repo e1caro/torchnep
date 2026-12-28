@@ -246,6 +246,7 @@ Cuélebre: Un peaje pagáu ye un peaje: son del Tieso. Tráemelas de cuando en c
 - else: Un frasco vacío con una etiqueta: «Reservao».
     Espe: Po a mí no me lo reserve.
 }
+{ nino_toll != "": La plata se la cosió el Niño en el traje. Aquí ha venío a parar lo otro: lo que Espe echa en falta. }
 -> END
 
 === bolas ===
@@ -303,8 +304,8 @@ Cuélebre: ¿Qué quier Esperanza Bravo?
     Espe: Las cuatro menos veinte. Una puerta que no abre. Quiero saber quién me llamó.
     Cuélebre: «Quiero saber». Saber nun se devuelve: nun tengo balda pa eso. «Quién». Un nombre. «Me llamó». A ti, por teléfono.
     Cuélebre: Pones quién. Nun pones por qué. Nun pones por qué a ti. Avísote.
-    Espe: El porqué ya me lo imagino.
-    Cuélebre: Nun, nin. El quién ya te lo dijeron a la cara, y nun acabaste de creelo. Por eso te tiembla la voz.
+    Espe: El porqué ya me lo dijeron. Con mucha educación.
+    Cuélebre: Dijéronte el suyo, guaja. Y el quién imagínaslo: por eso te tiembla la voz.
 * [No pedir nada]
     ~ c10_leido = "none"
     Espe: ...Na.
@@ -361,7 +362,7 @@ Cuélebre: Leído y conforme.
     Espe: Ese es el afilador. El alto. Con la voz tapá con un pañuelo.
     Cuélebre: Y esto cayósele del bolsillo. Orden de trabajo, por triplicao. «Tráigase a la que abre. La niña, de reclamo». Tinta mui negra, letra mui limpia.
     Espe: «Fray Lucero. Conforme».
-    Espe: Me lo sabía. Me lo dijeron a la cara en el castillo. Y tenerlo en la mano pesa el doble.
+    Espe: Me lo olía. Desde el castillo me lo olía. Y tenerlo en la mano pesa el doble.
     Cuélebre: Saber quién, ya lo sabes. Lo otro que te está rondando, eso nun lo preguntaste.
 - else:
     Cuélebre: Seiscientos años. Papas de paso, almirantes, un torero. Toos pidieron. Hasta el que vino a matame pidió.

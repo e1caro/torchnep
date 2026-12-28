@@ -38,7 +38,7 @@ const FOE = { sight: 10, fov: 95, run: 4.9, speed: 1.5, wait: 2, leash: 30 };
 async function lock(g, n, o, again) {
   if (g.flag('c11_lock') >= n) return; const pl = g.player; let ok = false;
   g.objective(o.title, 'torno'); await g.reach('torno', { r: 1.5, marker: false }); g.objective(null);
-  while (!ok) { pl.faceTo = -Math.PI / 2; pl.setPose('kneel'); ok = await g.lockpick({ notes: true, ...o }); pl.setPose(null); if (!ok) { g.sfx('pin_fail', 'cerrojo'); if (again) await aside(g, again); else { g.toast('Otra vez. Oye los pitones: cuando la nota queda limpia, ahí es.'); await g.wait(0.8); } } }
+  while (!ok) { pl.faceTo = -Math.PI / 2; pl.setPose('kneel'); ok = await g.lockpick({ notes: true, id: 'ch11/' + n, ...o }); pl.setPose(null); if (!ok) { g.sfx('pin_fail', 'cerrojo'); if (again) await aside(g, again); else { g.toast('Otra vez. Oye los pitones: cuando la nota queda limpia, ahí es.'); await g.wait(0.8); } } }
   pl.faceTo = null; g.flag('c11_lock', n); g.sfx('lock_open', 'cerrojo'); g.shake(0.12);
 }
 /** Watch it stand and wait for whichever thing the player uses. things: { key: { at, label, ok?, no? } }. pick(): the key the test player goes for. */
@@ -93,7 +93,7 @@ const ERRANDS = {
 
 export default {
   title: 'La Cadena', sub: 'El Arenal de Abajo · la víspera', district: 'arenal', music: 'abajo', start: 'start',
-  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Prenda! ¡Presupuesto aceptao!»', chiflo: 'Una nota. Muy larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
+  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Prenda! ¡Presupuesto aceptao!»', chiflo: 'Una nota. Mu larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
 
   setup(g) {
     const w = g.world, H = w.handles, F = g.eng.game.state.flags, pl = g.player; let last = g.time;
@@ -165,7 +165,7 @@ export default {
         for (const [e, x, z] of [[o, 36, -14.2], [b, 34, -13.7]]) { e.route = [V(x, 0, z)]; e.ri = 0; e.waitAt = 1e9; e.walkSpeed = 2.5; e.aware = 0; e.fsm.changeTo('patrol'); k++; }
         const inside = () => [o, b].every(e => e.pos.x > 29.6 && Math.abs(e.pos.z + 14) < 2.2);
         g.objective('Espera en lo oscuro a que entren los dos', null); await g.until(inside, { label: 'both on the jetty', timeout: 60, bot: () => { G.hint ??= { type: 'reach', pos: g.pt('oscuro') }; } }); G.hint = null; await talk;
-        g.objective('Hazle la seña a la Madeja'); await useOne(g, { reja: { at: 'rueda', label: 'La seña', ok: inside, no: 'Todavía no están los dos dentro.' } }, { label: 'gate' }); g.objective(null);
+        g.objective('Hazle la seña a Madeja'); await useOne(g, { reja: { at: 'rueda', label: 'La seña', ok: inside, no: 'Todavía no están los dos dentro.' } }, { label: 'gate' }); g.objective(null);
         await g.cine(async () => { m.stop(); m.teleport(V(26, 0, -15.6), Math.PI / 2); g.door('pantalan').close(false); g.shot([25, 2.2, -18], [33, 1, -14], { fov: 50 }); await g.wait(0.8); benched(g); await g.say('campana_cierra'); });
         m.follow(pl, FOLLOW);
       } },
@@ -248,7 +248,7 @@ export default {
           await g.cine(async () => {
             const [A, C] = swap(-6.6, 25, -5, 24, 0); g.place([-10, 0, 29.8], Math.PI / 2); m.stop(); m.teleport(V(-3.6, 0, 30.8), Math.PI); g.shot([-9.4, 2, 27.6], [-5.8, 1.2, 31.6], { fov: 54 }); const s = g.say('cebo_almacen', { cam: 'keep' }); A.walkTo(V(-6, 0, 33.6), { speed: 2.4, wait: false }); C.walkTo(V(-7, 0, 34.6), { speed: 2.6, wait: false }); await s; gone(g, 'amolao', 'chiflo'); stand(g, 'amolao', 'amolao', [-5.6, 34.4, 180], { name: 'Don Amolao' }); stand(g, 'chiflo', 'chiflo', [-7.2, 35, 90], { name: 'El Chiflo', pose: 'sit' }); g.shot([-5.6, 1.9, 29.4], [-6.2, 1.1, 36], { fov: 50 }); await g.say('almacen', { cam: 'keep' });
           });
-          g.objective('Hazle la seña a la Madeja'); await g.use('sena', { at: 'almacenP', label: 'La seña', r: 2.6 }); g.objective(null);
+          g.objective('Hazle la seña a Madeja'); await g.use('sena', { at: 'almacenP', label: 'La seña', r: 2.6 }); g.objective(null);
           await g.cine(async () => { g.shot([-8.6, 1.8, 28.4], [-5, 1.3, 32], { fov: 50 }); g.door('almacen').close(false); g.sfx('door_slam', 'almacen'); g.shake(0.3); await g.wait(0.7); g.door('almacen').lock(); await g.say('almacen_cerrado'); }); gone(g, 'amolao', 'chiflo'); g.flag('grinders', 'almacen'); g.codex('afiladores_rio');
         }
         g.safe(g.bot); m.follow(pl, FOLLOW);

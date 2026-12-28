@@ -14,7 +14,7 @@ const maese = g => g.spawn('maese', 'maese', 'maese', { name: 'Maese Pérez', po
 /** Work a lock that belongs to the story: the player uses it, picks it, and may leave it and come back. */
 async function pick(g, id, o = {}) {
   const d = g.world.doors[id], pl = g.player;
-  for (;;) { await g.use('cerradura_' + id, { at: d.lock, label: 'Forzar la cerradura' }); pl.faceTo = Math.atan2(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z); pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title, ...o }); pl.setPose(null); pl.faceTo = null; if (ok) break; }
+  for (;;) { await g.use('cerradura_' + id, { at: d.lock, label: 'Forzar la cerradura' }); pl.faceTo = Math.atan2(d.lock.x - pl.pos.x, d.lock.z - pl.pos.z); pl.setPose('kneel'); const ok = await g.lockpick({ pins: d.opts.pins ?? 3, kind: d.opts.kind ?? 'hierro', title: d.opts.title, id: g.world.id + '/' + id, ...o }); pl.setPose(null); pl.faceTo = null; if (ok) break; }
   g.door(id).open();
 }
 const cinta = (g, id) => { const c = g.world.handles.cintas[id]; if (c.visible) { c.visible = false; if (!g.resuming) { g.sfx('page', c.position); g.burst([c.position.x, c.position.y, c.position.z], { n: 12, color: 0xf1efe6, speed: 1.4, life: 0.8 }); } } };
@@ -39,7 +39,7 @@ function ojos(g) {
     return false;
   });
 }
-const gente = g => { const c = [['sisebuta', 'gente1', 41, 'f', 'Sisebuta'], ['toni', 'gente4', 52, 'f', 'Toñi'], ['cosme', 'gente2', 63, 'm', 'Cosme'], ['remigio', 'gente3', 74, 'm', 'Remigio']]; for (const [id, at, seed, sex, name] of c) g.spawn(id, 'folk', at, { seed, sex, name, fixed: true }); };
+const gente = g => { const c = [['sisebuta', 'gente1', 41, 'f', 'Sisebuta'], ['toni', 'gente4', 52, 'f', 'Toñi'], ['eulogio', 'gente2', 63, 'm', 'Eulogio'], ['remigio', 'gente3', 74, 'm', 'Remigio']]; for (const [id, at, seed, sex, name] of c) g.spawn(id, 'folk', at, { seed, sex, name, fixed: true }); };
 
 export default {
   title: 'Maese Pérez', sub: 'Santa Inés de Abajo · la víspera', district: 'santaines', music: 'abajo', start: 'start',
@@ -51,7 +51,7 @@ export default {
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     g.thing('cartel', 'cartelP', 'Mirar el cartel', () => g.say('cartel'), { r: 2.3, once: true });
     g.thing('mesa', [-7.7, 1, 20.3], 'Leer el cartelito', () => g.say('mesa'), { r: 2.2, once: true });
-    g.thing('gente', '@sisebuta', 'Preguntar', () => g.say('gente'), { r: 2.2, once: true }); g.thing('cosme', '@cosme', 'Hablar con el sacristán', () => g.say('cosme'), { r: 2.2, once: true });
+    g.thing('gente', '@sisebuta', 'Preguntar', () => g.say('gente'), { r: 2.2, once: true }); g.thing('cosme', '@eulogio', 'Hablar con el sacristán', () => g.say('cosme'), { r: 2.2, once: true });
     g.loop('organ_wind', true, 'maese'); g.flag('organ_stops', g.flag('organ_stops') ?? 0);
     tick(g, 'bellows', () => { const s = 0.9 + 0.1 * Math.sin(g.time * 1.7); if (!H.busyV) H.fuelleV.scale.y = s; return false; });
   },
@@ -86,7 +86,7 @@ export default {
           g.shot('lCam', '@maese', { fov: 44, move: [0.05, 0, -0.03] }); await g.wait(1.4); g.release(); await g.say('maese1');
         });
         M.setPose('play'); g.take('bollitos'); g.codex('maese');
-        for (;;) { g.objective('Abre el secreto del órgano, de oído', 'secretoLock'); await g.use('secreto', { at: 'secretoLock', label: 'Escuchar la cerradura', r: 2.2 }); if (!g.lesson) { g.lesson = true; await g.say('leccion'); } g.player.setPose('kneel'); const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'El secreto', notes: true }); g.player.setPose(null); if (ok) break; }
+        for (;;) { g.objective('Abre el secreto del órgano, de oído', 'secretoLock'); await g.use('secreto', { at: 'secretoLock', label: 'Escuchar la cerradura', r: 2.2 }); if (!g.lesson) { g.lesson = true; await g.say('leccion'); } g.player.setPose('kneel'); const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'El secreto', notes: true, id: 'ch06/secreto' }); g.player.setPose(null); if (ok) break; }
         g.flag('by_ear', true); await g.say('leccion2'); m.follow(g.player, FOLLOW); g.toast('Ahora los pitones suenan. Cuando la nota queda limpia, está en su sitio.', { sec: 6 });
       } },
 
@@ -156,7 +156,7 @@ export default {
       setup(g) { g.door('claustro').open(); cinta(g, 'claustro'); g.despawn('ortiz', 'benitez', 'farol'); g.door('voz').open(); madeja(g, 'sIn'); },
       async run(g) {
         const m = g.actor('madeja'); g.door('voz').close(); g.music('piedra'); await g.cine(async () => { g.shot('sCam1', 'sSello', { fov: 52, move: [-0.05, 0, -0.05] }); await g.say('voz', { cam: 'keep' }); });
-        for (;;) { g.objective('Abre el lacre de la voz humana, de oído', 'sSello'); await g.use('lacreV', { at: g.pt('sTask').clone().setY(1.2), label: 'Escuchar el lacre', r: 2.2 }); g.player.setPose('hold'); const ok = await g.lockpick({ pins: 5, kind: 'abajo', title: 'La voz humana', notes: true }); g.player.setPose(null); if (ok) break; }
+        for (;;) { g.objective('Abre el lacre de la voz humana, de oído', 'sSello'); await g.use('lacreV', { at: g.pt('sTask').clone().setY(1.2), label: 'Escuchar el lacre', r: 2.2 }); g.player.setPose('hold'); const ok = await g.lockpick({ pins: 5, kind: 'abajo', title: 'La voz humana', notes: true, id: 'ch06/voz_humana' }); g.player.setPose(null); if (ok) break; }
         await g.cine(async () => {
           lacre(g, 4); put(g, 'madeja', 'sMad'); m.face(g.pt('sSello')); g.shot('sCam2', '@madeja', { fov: 34, move: [0.02, 0, 0.02] }); await g.say('voces', { cam: 'keep' }); await g.wait(2); g.codex('vozhumana');
           g.door('voz').open(false); const o = g.spawn('ortiz', 'familiar', 'sOrt', { name: 'Alguacil Ortiz', seed: 3 }); g.player.faceTo = 0; m.face(o.pos); o.face(g.player.pos); g.release(); await g.say('ortiz'); await g.fadeOut(0.5); g.despawn('ortiz'); await g.fadeIn(0.6);
@@ -177,7 +177,7 @@ export default {
         let found = false, fails = 0, busy = false, nt = g.time + 1; tick(g, 'horn', () => { if (found) return true; if (g.time > nt && !busy) { nt = g.time + 4.2; g.sfx('organ_note', 'bocinaP', { pitch: tone(4), vol: 0.8 }); } return false; });
         const its = H.nichos.map((n, i) => g.thing('nicho' + i, n.pos, `Escuchar la caja: ${n.n}`, async () => { busy = true; g.sfx('organ_note', n.pos, { pitch: i === BUENO ? tone(4) : tone([0, 2, 6, 1, 7, 3][i % 6]) * 0.75, vol: i === BUENO ? 0.9 : 0.45 }); await g.wait(1); busy = false; nt = g.time + 1.2; if (i === BUENO) found = true; else if (++fails === 1) await g.say('nicho_mal'); else if (fails === 4) { g.toast('Fíjate en las primeras cajas, a la derecha.', { sec: 5 }); g.objective('Busca la caja que suena como la bocina', H.nichos[3].pos); } }, { r: 1.7 }));
         g.objective('Busca la caja que suena igual que la bocina'); await g.until(() => found, { label: 'niche', bot: () => { if (!G.hint) G.hint = { type: 'use', pos: its[BUENO].pos, it: its[BUENO] }; } }); G.hint = null; for (const i of its) i.enabled = false;
-        await g.cine(async () => { m.stop(); g.release(); await g.say('nicho_bien'); }); g.flag('keys', 3); g.give('key', 1, { name: 'La tercera llave: la Puerta de Carmona' }); G.hudCounts(); m.follow(g.player, FOLLOW);
+        await g.cine(async () => { m.stop(); g.release(); await g.say('nicho_bien'); }); g.flag('keys', 3); g.give('key', 1, { name: 'La tercera llave: la Puerta Osario' }); G.hudCounts(); m.follow(g.player, FOLLOW);
         g.objective('Vuelve arriba con Maese Pérez', 'crUp'); await g.use('subir', { at: g.pt('crUp').clone().setY(-11.2), label: 'Subir a la iglesia', r: 2.2 }); await g.fadeOut(0.7);
       } },
 

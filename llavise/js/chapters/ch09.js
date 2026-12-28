@@ -86,7 +86,7 @@ export default {
         g.objective('Busca la puerta de la torre', 'quinto'); await g.reach('quinto', { r: 3 });
         const q = g.actor('quinto'); q.face(g.player.pos); await g.cine(() => g.say('quinto'));
         g.objective('Fuerza la puerta de la torre', 'torre'); await g.reach('torreFuera', { r: 1.7 }); g.player.faceTo = HALF;
-        g.player.setPose('kneel'); let ok = false; while (!ok) ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'La puerta de la torre' }); g.player.setPose(null); g.player.faceTo = null;
+        g.player.setPose('kneel'); let ok = false; while (!ok) ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'La puerta de la torre', id: 'giralda/torre' }); g.player.setPose(null); g.player.faceTo = null;
         g.door('torre').open(false); untape(g); await aside(g, 'torre_abierta');
       } },
 
@@ -177,7 +177,7 @@ export default {
         g.objective('Fuerza la reja antes de que lleguen', 'reja');
         for (let left = mercy ? 80 : 45; ;) {
           await g.reach('reja', { r: 1.9, marker: false }); const t0 = g.time; g.player.faceTo = ROT(20) * Math.PI / 180; g.player.setPose('kneel');
-          const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'La reja de la rampa veintiuna', time: Math.max(12, Math.round(left)) }); g.player.setPose(null); g.player.faceTo = null; if (ok) break;
+          const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'La reja de la rampa veintiuna', id: 'giralda/reja', time: Math.max(12, Math.round(left)) }); g.player.setPose(null); g.player.faceTo = null; if (ok) break;
           left -= Math.max(8, g.time - t0); if (left <= 0) await g.fail('«Señora. La reja. Las manos. Y tiene usté derecho a confesar.»'); g.toast(`Te quedan unos ${Math.round(left)} segundos.`, { sec: 3 });
         }
         g.door('reja').open(false); g.sfx('gate_creak', 'reja'); g.objective('¡Pa dentro!', 'f20'); await g.reach('f20', { r: 1.5 });

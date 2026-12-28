@@ -94,7 +94,7 @@ export default {
         g.objective('Cruza el puente de barcas', 'hueco'); await g.reach('puente', { r: 3 }); const talk = aside(g, 'veleta');
         g.objective('Cruza el puente de barcas', 'hueco'); await g.reach('hueco', { r: 2.2 }); await talk; g.actor('grumete').face(g.player.pos); await g.say('hueco');
         g.objective('Abre el candao del torno', 'torno'); let ok = false;
-        while (!ok) { await g.use('torno', { at: 'torno', label: 'Forzar el candao', r: 1.9 }); g.player.setPose('kneel'); ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'El candao de «Por obras»' }); g.player.setPose(null); }
+        while (!ok) { await g.use('torno', { at: 'torno', label: 'Forzar el candao', r: 1.9 }); g.player.setPose('kneel'); ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'El candao de «Por obras»', id: 'ch07/obras' }); g.player.setPose(null); }
         const H = g.world.handles, drum = H.torno?.dyn('drum');
         await g.cine(async () => {
           g.sfx('lock_open', 'torno'); g.shot([37.5, 3.4, 3.6], [29.4, -0.3, 2.5], { fov: 56 }); g.sfx('gate_creak', 'torno'); const say = g.say('barca'), t0 = g.time;
@@ -219,7 +219,7 @@ export default {
       async run(g) {
         const w = g.world, H = w.handles, pl = g.player, m = g.actor('madeja'), B = g.actor('giganta'); g.music('abajo');
         g.objective('Llega al postigo', 'postigo'); await g.reach('postigo', { r: 1.9 }); m.stop(); m.walkTo(g.pt('madP'), { wait: false }); await g.say('postigo');
-        let ok = false; while (!ok) { pl.setPose('kneel'); ok = await g.lockpick({ pins: 5, kind: 'plata', title: 'El postigo de San Jorge' }); pl.setPose(null); if (!ok) await g.use('cerradura', { at: 'postigo', label: 'Otra vez', r: 2.4 }); }
+        let ok = false; while (!ok) { pl.setPose('kneel'); ok = await g.lockpick({ pins: 5, kind: 'plata', title: 'El postigo de San Jorge', id: 'triana/postigo' }); pl.setPose(null); if (!ok) await g.use('cerradura', { at: 'postigo', label: 'Otra vez', r: 2.4 }); }
         const cast = [['ortiz', 'ortizL', { seed: 11, char: { rank: 'alguacil' }, name: 'Alguacil Ortiz' }], ['benitez', 'benitezP', { seed: 3, name: 'Benítez' }], ...['fA', 'fB', 'fC', 'fD', 'fE', 'fF'].map((p, i) => ['cia' + i, p, { seed: 20 + i * 3 }])];
         await g.cine(async () => {
           g.sfx('lock_open', 'postigo'); await g.say('clic'); g.music('inquisicion');

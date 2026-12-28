@@ -6,7 +6,9 @@
 <meta name="claude:search" content="Llavisé: una aventura en tercera persona por la ciudá que hay debajo de Sevilla. Abre cerraduras, ve por lo oscuro, busca las trece puertas perdidas y decide quién pasa.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1030">
+<link rel="preload" href="fonts/texturina-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/lock.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js","three/examples/jsm/postprocessing/Pass.js":"./vendor/three-Pass.js","postprocessing":"./vendor/postprocessing/postprocessing.js","n8ao":"./vendor/n8ao/N8AO.js","jolt":"./vendor/jolt/jolt-physics.wasm-compat.js","@recast-navigation/core":"./vendor/recast/core.mjs","@recast-navigation/wasm":"./vendor/recast/wasm-compat.js","@recast-navigation/generators":"./vendor/recast/generators.mjs","yuka":"./vendor/yuka/yuka.module.js","inkjs":"./vendor/inkjs/ink-full.mjs","nipplejs":"./vendor/nipplejs/nipplejs.mjs","@tweenjs/tween.js":"./vendor/tween/tween.esm.js"}}</script>
 </head>
 <body>
@@ -14,16 +16,16 @@
 
 <!-- Loading screen: shown by the page itself, before any script has run. All text the player reads is andaluz (see STORY.md). -->
 <div id="boot" role="status" aria-live="polite">
-  <div class="boot-glow"></div>
-  <div class="boot-mid">
-    <div class="wordmark">Llavisé</div>
-    <div class="boot-sub">una historia de la Sevilla de Abajo</div>
-    <div class="azu boot-azu"></div>
-    <div class="boot-bar"><i id="boot-fill"></i></div>
-    <div class="boot-label" id="boot-label">Abriendo los postigos…</div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 2535 1030"><g transform="translate(0 1010) scale(1 -1)"><g fill="var(--lg-w,#f4ecdb)"><path transform="translate(0)" d="M221 556Q214 491 214 434Q213 377 215 326Q217 274 217 225Q217 194 209 175Q201 156 186 142Q170 129 145 115L147 109L453 92Q464 81 464 65L423 -14Q353 -5 304 2Q256 8 224 12Q192 15 174 17Q155 19 145 19Q133 19 110 16Q88 12 62 7Q36 2 11 -4L-2 5L9 73Q40 82 56 94Q72 106 77 124Q82 143 82 173Q82 193 80 222Q79 250 76 282Q73 314 71 346Q69 378 68 406Q67 434 68 453Q78 472 97 495Q116 518 140 540Q165 562 190 579ZM264 94V540Q264 549 270 572Q277 595 285 618L317 611V151Q317 145 310 130Q304 114 293 94ZM453 409H383L369 522Q359 526 347 530Q335 533 322 536Q310 538 299 538Q292 538 287 538Q282 538 278 537L285 618Q289 619 293 620Q297 620 301 620Q318 620 346 617Q375 614 407 610Q439 606 465 603Z"/><path transform="translate(620)" d="M176 -11Q125 -11 92 8Q60 26 45 58Q30 90 30 129Q30 152 34 176Q39 201 50 225L162 179Q159 171 158 159Q156 147 156 136Q156 114 164 98Q172 82 195 82Q202 82 216 88Q229 93 246 102Q263 112 280 122V66Q261 52 238 34Q215 16 198 2Q180 -11 176 -11ZM50 225 270 253V197L150 170ZM59 378 81 462Q113 464 146 466Q179 467 210 466Q241 466 267 462Q282 460 303 444Q324 428 344 405Q365 382 378 359Q392 336 392 321V76L431 61V8Q408 4 380 0Q353 -5 331 -8Q309 -11 303 -11Q300 -11 291 -3Q282 5 274 14Q267 23 267 27V63L262 72V302Q262 332 252 344Q243 357 217 359Q200 360 174 360Q149 360 122 360Q96 359 74 358Z"/><path transform="translate(1054)" d="M161 -11Q159 -11 151 -6Q143 -1 143 -1L41 382L-1 394V448Q-1 448 16 451Q33 454 56 458Q79 461 98 464Q117 467 121 467Q124 467 134 460Q144 453 154 445Q164 437 165 432L215 199L228 114H239L308 388L246 395V455Q246 455 260 456Q274 458 296 460Q317 461 339 462Q361 464 377 466Q393 467 396 467Q399 467 406 458Q414 449 420 438Q427 428 427 423L296 7Q296 7 284 5Q271 3 252 0Q232 -2 212 -4Q192 -7 178 -9Q164 -11 161 -11Z"/><path transform="translate(1483)" d="M108 -11Q104 -11 92 -2Q81 6 72 16Q62 26 62 29V382L23 394V447Q23 447 40 450Q58 453 82 456Q106 460 126 464Q147 467 151 467Q155 467 164 458Q174 450 182 440Q191 430 191 426V74L230 61V9Q230 9 214 6Q197 3 174 0Q151 -4 132 -8Q113 -11 108 -11ZM52 628Q52 630 63 640Q74 650 90 662Q105 674 117 683Q129 692 132 692Q137 692 150 682Q162 672 175 657Q188 642 198 630Q207 617 206 612L200 587Q199 583 188 574Q177 564 162 552Q148 541 136 533Q123 525 119 525Q114 525 102 536Q90 546 77 560Q64 574 56 587Q47 600 48 604Z"/><path transform="translate(1738)" d="M233 -11Q221 -11 196 -10Q171 -9 140 -7Q108 -5 78 -2Q48 0 28 2L31 161H95L116 83Q132 78 152 72Q173 66 192 63Q210 60 219 60Q225 60 230 66Q235 73 238 83Q241 93 241 102Q241 119 230 130Q219 142 197 155Q175 168 142 186Q98 211 74 232Q49 252 40 274Q31 296 31 324Q31 337 32 350Q33 364 37 375Q46 387 62 403Q79 419 98 433Q116 447 132 457Q148 467 158 467Q171 467 195 466Q219 465 247 464Q275 463 300 462Q326 460 342 458L339 322H267L260 377Q256 379 242 382Q227 385 210 388Q192 390 178 392Q163 395 158 395Q152 395 148 391Q145 387 144 380Q142 374 142 365Q142 348 155 334Q168 320 186 310Q205 299 219 290Q240 278 265 263Q290 248 313 232Q336 215 350 195Q365 175 365 152Q365 140 364 124Q362 108 357 96Q350 83 334 64Q319 46 300 29Q282 12 264 0Q246 -11 233 -11Z"/><path transform="translate(2120)" d="M164 217Q164 168 176 138Q188 109 206 96Q224 83 240 83Q242 83 259 84Q276 85 300 86Q324 87 347 88Q370 89 384 89V34Q369 30 344 22Q319 14 292 7Q266 0 244 -6Q223 -11 215 -11Q161 -11 119 14Q77 38 54 86Q30 134 30 203Q30 251 38 294Q45 337 55 359Q64 371 88 389Q111 407 139 424Q167 442 191 454Q215 467 226 467Q284 467 322 447Q361 427 381 375Q401 323 399 224L111 194V248L272 276Q272 331 262 363Q251 395 224 398Q218 399 208 399Q198 399 191 396Q180 389 172 342Q164 294 164 217ZM172 518 136 561 276 705 344 641 341 602Q318 589 288 574Q259 559 228 545Q198 531 172 518Z"/></g><g fill="var(--lg-k,#e0a63c)"><path fill-rule="evenodd" d="M514 640V700C488 690 452 706 448 742C376 742 352 826 408 862C376 930 452 986 504 946C514 1010 582 1010 592 946C644 986 720 930 688 862C744 826 720 742 648 742C644 706 608 690 582 700V640zM548 790a54 54 0 0 1 54 54a54 54 0 0 1 -108 0a54 54 0 0 1 54 -54z"/><path d="M514 -20h68V650h-68z"/><path d="M490 632h116v22h-116zM500 594h96v20h-96z"/></g></g></symbol></svg>
+  <div class="t-col">
+    <svg class="logo" viewBox="0 0 2535 1030" role="img" aria-label="Llavisé"><use href="#logo"/></svg>
+    <div class="t-run">
+      <i id="boot-fill"></i>
+      <div class="boot-sub">una historia de la Sevilla de Abajo</div>
+      <div><div class="boot-label" id="boot-label">Abriendo los postigos…</div><div class="boot-foot">Mejor con auriculares</div></div>
+      <noscript><div class="boot-label">Llavisé necesita JavaScript pa funcionar.</div></noscript>
+    </div>
   </div>
-  <div class="boot-foot">Mejor con auriculares</div>
-  <noscript><div class="boot-label">Llavisé necesita JavaScript pa funcionar.</div></noscript>
 </div>
 
 <!-- Touch controls: the stick zone on the left, the camera drag area on the right, buttons above both. -->

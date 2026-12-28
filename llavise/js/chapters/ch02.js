@@ -51,19 +51,8 @@ const sentao = (g, who, knot = who) => g.cine(async () => {
   g.shot(cam, look, { fov: 47, move: [-0.015, 0, 0] }); await g.say(knot);
 });
 
-/** Her own front door: the lock game, with pins that will not have her. The first pin sets; the others slide away from the pick. */
-async function refusal(g) {
-  let over = false, slips = 0, hot = 0, t0 = g.time;
-  const p = g.lockpick({ pins: 5, kind: 'bronce', title: 'Tu casa', pause: false }).finally(() => { over = true; });
-  const w = g.until(() => {
-    if (over) return true; const L = g.ui._lp; if (!L) return false; const a = L.P[L.idx], room = L.zone / 2 + 0.09;
-    if (L.idx > 0 && L.lift > 0.05 && Math.abs(a.need - L.lift) < room) { a.need = a.need >= L.lift ? L.lift + room : L.lift - room; if (a.need > 0.94) a.need = max(0.2, L.lift - room - 0.12); }
-    if (L.P.some(x => x.bad > 0.75)) { if (g.time > hot) { slips++; hot = g.time + 0.5; } }
-    if (slips >= 5 || g.time - t0 > 45) L.finish(false);
-    return false;
-  }, { label: 'refusal' });
-  await p; await w;
-}
+/** Her own front door: the first pin sets, the others slide away from the pick (refuse, in js/lock.js), and it ends in no. */
+async function refusal(g) { await g.lockpick({ pins: 5, kind: 'bronce', title: 'Tu casa', pause: false, time: 60, id: 'ch02/casa' }); }
 
 /** Three knocks, from Espe's boot or from underneath. */
 async function knocks(g, at, below) { for (let i = 0; i < 3; i++) { g.sfx(below ? 'barrel' : 'crate', at, { pitch: below ? 0.5 : 0.8, vol: below ? 1 : 0.7 }); if (below) g.shake(0.05); await g.wait(below ? 0.45 : 0.32); } }
@@ -242,7 +231,7 @@ export default {
         await g.reach('@tieso', { r: 3, marker: false });
         g.music('mendigos'); await sentao(g, 'tieso'); g.flag('tieso_toll', 'keys'); g.codex('tieso'); g.codex('puerta_perdon');
         const how = g.flag('tieso_pago'), what = how === 'anilla' ? 'Las llaves de una casa. La anilla, no: la interesada se queda con el hueco.' : how === 'nombradas' ? 'Cuatro llaves: portal, casa, buzón y una que no se sabe. La que no se sabe, con mucho sentimiento.' : 'Las llaves de una casa, sin contar, a petición de la interesada.';
-        await g.letter('Recibo', `RECIBÍO de NADIE, vecina de Santa Cruz:\n\n${what}\n\nEn concepto de peaje. No se admiten devoluciones ni lágrimas.\n\nFirmao: El Tieso. (Hay una huella de gorrión.)`);
+        await g.letter('Recibo', `RECIBÍ de NADIE, vecina de Santa Cruz:\n\n${what}\n\nEn concepto de peaje. No se admiten devoluciones ni lágrimas.\n\nFirmado: El Tieso. (Hay una huella de gorrión.)`);
         await g.say('recibo');
       } },
 

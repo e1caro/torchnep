@@ -10,7 +10,7 @@ VAR torno_dijo = ""
 # sfx:door_slam
 Madeja: Con Dios, Baños.
 Espe: Tengo agua en sitios que no tienen nombre. ¿Esto es Santa Inés?
-Madeja: La calle de Santa Inés. La iglesia es la del fondo. Las monjas llevan aquí desde el siglo catorce, y no han salío ni a por pan.
+Madeja: La calle Doña María Coronel. La iglesia del fondo es Santa Inés. Las monjas llevan aquí desde el siglo catorce, y no han salío ni a por pan.
 La Giganta: Sopla de los tubos: yo ahí no entro.
 Espe: ¿Por los hombros o por los principios?
 La Giganta: Por el aire. Ese órgano tira del viento de media ciudá, y yo soy una veleta. Como entre, me pongo a dar vueltas y os saco la pila bautismal por el tejao.
@@ -101,9 +101,9 @@ Toñi: Lleva así desde que me senté.
 
 === cosme ===
 Un hombre con peluca empolvá y pantalones de chándal le pasa la gamuza a un candelero apagao.
-Cosme: Cosme Ruiz, sacristán, pa servirle. Desde el terremoto. Se cayó la araña, dije «ahora lo recojo», y aquí estoy.
+Eulogio: Eulogio Cano, sacristán, pa servirle. Desde el terremoto. Se cayó la araña, dije «ahora lo recojo», y aquí estoy.
 Espe: ¿Y los papeles esos de las puertas?
-Cosme: Precintos. Mil perdones, pero no se pueden tocar. Yo lo digo porque tengo que decirlo. Ahora, que si usté los toca, yo ahora mismo me voy a poner a limpiar este candelero por la otra cara.
+Eulogio: Precintos. Mil perdones, pero no se pueden tocar. Yo lo digo porque tengo que decirlo. Ahora, que si usté los toca, yo ahora mismo me voy a poner a limpiar este candelero por la otra cara.
 -> END
 
 === maese1 ===
@@ -138,8 +138,8 @@ Maese Pérez: Calle, que la está usté ofendiendo.
 === leccion2 ===
 # sfx:organ_chord
 Maese Pérez: ¡Ahí! ¿Lo ha oío usté? Do, mi, sol y un poquito de óxido.
-Espe: Lo he oío. Me cago en to, lo he oío. Quince años en el oficio, y me estaban cantando.
-Madeja: Cosas que no existen, número veintiuno.
+Espe: Lo he oío. Me cago en to, lo he oío. Diez años en el oficio, y me estaban cantando.
+Madeja: Cosas que no existen, número catorce.
 Espe: No. Esto existe. Esto lo que pasa es que no me lo habían dicho.
 Maese Pérez: Ande, vaya. El flautao y la trompeta están al levante. Los nasardos y la voz, al poniente, por el claustro. Yo la espero aquí. Ocho compases, o los que hagan falta.
 ~ by_ear = true
@@ -191,7 +191,7 @@ Madeja: Se ha enterao el barrio. Vamos ligero. # auto:2.7
 === tubos ===
 Espe: Tres faroles, y ni un guardia.
 Madeja: Lo ponen así cuando faltan agentes. El farol mira, y lo que ve va al expediente. Se cierran un momento pa parpadear.
-Espe: Vamos, una cámara. Cosas que no existen, número veintidós: el radar.
+Espe: Vamos, una cámara. Cosas que no existen, número catorce: el radar.
 Maese Pérez: Hija, por ese tubo la oigo. Se cierran a compás. Tres tiempos de noche y tres de luz. Métase entre los tubos cuando toque luz, que yo la tapo.
 -> END
 
@@ -292,7 +292,7 @@ Espe: Esta. Esta canta. Hola, guapa.
 Madeja: La del Osario. Le falta un diente. Se lo partió mi tía en una discusión.
 Madeja: Tres.
 Espe: Quedan nueve. Cuando empezó esto eran más, así que vamos de rebajas.
-Madeja: Quedan diez. La trece no tiene, pero yo la cuento. Es de mala educación no contarla.
+Madeja: Quedan diez. La trece no durmió aquí nunca, pero yo la cuento. Es de mala educación no contarla.
 -> END
 
 === arriba ===
@@ -354,7 +354,7 @@ Maese Pérez: Otra se la tragó la señora de bronce que tienen ustedes en la pl
 Espe: ¿La Giganta? ¿Y no ha dicho na?
 Maese Pérez: Le dará vergüenza. Le tintinea cuando se gira. Y las dos últimas las tiene el Cuélebre, debajo de to. A ese no lo oigo. A ese lo noto en los pies.
 Espe: Tres nuestras, una, cinco, una y dos. Doce. ¿Y la trece?
-Maese Pérez: La Puerta Real no tuvo llave nunca. Ahí pone el tubo, y no suena. Un silencio mu bien afinao.
+Maese Pérez: La de la Puerta Real no salió nunca de su puerta. Ahí pone el tubo, y no suena. Un silencio mu bien afinao.
 -> END
 
 === llaman ===
@@ -362,7 +362,7 @@ Maese Pérez: La Puerta Real no tuvo llave nunca. Ahí pone el tubo, y no suena.
 Una voz fuera: ¡Santo Oficio! ¡Abran!
 Maese Pérez: Esa matraca está un cuartito de tono baja.
 Benítez: ¡Abran, hagan ustedes el favor! ¡Tienen derecho a confesar! ¡To lo que callen podrá ser utilizao en su contra!
-Cosme: ¡Ya va! ¡Que no encuentro la llave! ¡Desde el terremoto!
+Eulogio: ¡Ya va! ¡Que no encuentro la llave! ¡Desde el terremoto!
 Maese Pérez: Váyanse por la cripta. Tiene una puerta que da al río, y el río da a Triana. Yo me quedo. Tengo a esta gente esperando la Misa desde hace siglos, y ahora que me la sé entera...
 Espe: Véngase usté. Lo van a detener.
 Maese Pérez: ¿A mí? ¿Por qué? ¿Por tocar? ¿Y qué me van a hacer, hija? ¿Darme un disgusto?
@@ -393,7 +393,7 @@ Madeja: ¡Ya avisé!
 
 === final ===
 Arriba, el órgano vuelve a empezar. Desde el principio. Esta vez no se queda a medias.
-Espe: Cosas que no existen, número veintitrés. Un río debajo de un convento.
+Espe: Cosas que no existen, número quince. Un río debajo de un convento.
 Madeja: Es el de siempre. Lo que pasa es que lo taparon.
 { madeja_rage == "held": Madeja: Gracias por no soltarme. | Madeja: Eso que has dicho. Lo de la puerta. ¿Me lo pones por escrito? }
 { madeja_rage == "held": Espe: Me has dejao el brazo pa llevarlo al Virgen del Rocío. De na. | Espe: Con membrete. Cerrajería Bravo, veinticuatro horas. }

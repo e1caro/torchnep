@@ -10,7 +10,7 @@ Espe: Po si nos cogen, decimos que somos las del gas.
 Madeja: Nosotras no somos las del gas.
 Espe: Ya lo sé, hija. Era un decir. ¿Y la Giganta? No me digas que se ha quedao con la bulla.
 Giganta: ¡Sopla de levante! ¡Aquí arriba! ¡Perdonen ustedes que les dé la espalda! # look:madeja:@giganta
-Espe: Dos metros y medio de bronce, en un tejao. «Cosas que no existen», número doce. ¿Dónde estamos?
+Espe: Dos metros y medio de bronce, en un tejao. «Cosas que no existen», número once. ¿Dónde estamos?
 Madeja: En la Calle de la Muerte. Arriba le cambiaron el nombre porque daba fatiga vivir en ella. Aquí abajo los nombres no se dejan.
 Madeja: Son cincuenta y dos puertas. Cuatro treces. Toas cerrás desde la misma noche. Y al final hay una que es mía, y está de la otra manera.
 Espe: ¿Abierta?

@@ -136,11 +136,11 @@ Espe: Abrir es mi oficio.
 Lucero: Exacto. Consta una puerta en Santa Cruz, a las cuatro de la mañana, que llevaba siglos cerrada. Constan otras. Consta una celda, hace un rato, con una cuchara. Es usté muy buena. Se lo decimos de corazón.
 Espe: ¿Y a los que mataron a la familia de Madeja, a esos cuándo les toca número?
 Lucero: Ellos también trabajan aquí. De paisano. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
-Amolao: Señorita. Un placer sin mella. Permítame que le recite una cosita. # pose:amolao
-Amolao: «Una puerta que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano».
-Espe: ...Esa voz. La llamada eras tú.
-Amolao: Con un pañuelito en el auricular. La telefonía es una ciencia muy palpitaria. # sfx:flute
-Amolao: Dice el Chiflo que lo siente mucho. Yo traduzco: que cuarenta euros le parecieron baratos.
+Amolao: Señorita. Un placer sin mella. Aquí servidor y el Chiflo: personal laboral, con sus trienios. # pose:amolao
+Amolao: Afilamos, vigilamos y llevamos recaos. Con mucha discrecionalidá.
+Espe: ¿Recaos? ¿Qué recaos?
+Amolao: Los que nos mandan, señorita. La mensajería es una ciencia muy palpitaria. # sfx:flute
+Amolao: Dice el Chiflo que lo siente mucho. Yo traduzco: que no ha sentío na en su vida.
 Lucero: Gracias, hijo mío. Afile usté fuera. # hide:amolao # hide:chiflo
 -> END
 
@@ -279,8 +279,8 @@ Espe escribe en la vuelta del número 1481. La cera de la vela cae sola encima, 
 
 === rey_puerta ===
 Espe: Ya que estamos con puertas. La Puerta Real. Lucero la quiere abierta. ¿Con qué llave?
-Cabeza: Con ninguna. Dice la piedra: «Dios abrirá, rey entrará». Leed a la letra, que es como se lee.
-Espe: Dios abrirá. O sea, que no hay llave. Que hace falta alguien que abra.
+Cabeza: Con ninguna que gire. La suya lo lleva escrito: «Dios abrirá, rey entrará». Leed a la letra, que es como se lee.
+Espe: Dios abrirá. O sea, que la llave no abre. Que hace falta alguien que abra.
 Cabeza: Una mano. Y luego un rey que entre el primero. Por eso nos tienen a Nos aquí, con velas y sin conversación. No somos su rey: somos su billete.
 Espe: ¿Y usté quiere entrar?
 Cabeza: Nos hemos entrado ya, una vez, a caballo. Había moscas. Condenamos a las moscas.

@@ -1,0 +1,3 @@
+// how many parts each lock has (3 when not listed) and the seconds its call site allows; only the tests read this
+export const PINS = { 'ch01/encarna': 2, 'ch01/postigo': 3, 'ch02/casa': 5, 'ch03/arco': 4, 'jueves/muerte': 4, 'muerte/atajoA': 2, 'muerte/alacena': 4, 'banos/almacen': 4, 'santaines/plomos': 2, 'ch06/secreto': 4, 'ch06/voz_humana': 5, 'santaines/rio': 4, 'triana/postigo': 5, 'castillo/lacres': 4, 'ch08/mateo': 4, 'giralda/reja': 4, 'giralda/alacena': 4, 'sierpes/armario': 4, 'arenal/aduana': 4, 'ch11/2': 4, 'ch11/3': 5, 'ch11/4': 6, 'ch12/3': 3, 'ch12/4': 4, 'ch12/5': 5, 'ch12/cerrar': 5 };
+export const TIME = { 'ch01/postigo': 45, 'ch03/arco': 55, 'ch05/cadena': 50, 'giralda/reja': 45, 'ch11/1': 60, 'ch11/2': 60, 'ch11/3': 70, 'ch11/4': 100 };

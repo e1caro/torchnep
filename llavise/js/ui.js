@@ -3,6 +3,8 @@
 // Every word the player reads is andaluz as spoken in Seville, in the lighter form of STORY.md (pa, na, to, -ao, -á, -ío, verdá): clear first.
 import * as THREE from 'three';
 import { clamp, damp, lerp, ev, opts, saveOpts, isTouch, rng } from './core.js';
+import { openLock } from './lock.js';
+import { tile, hasTile, chapterInfo, ACTS, KNOT, KEY } from './emblems.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -17,6 +19,8 @@ const ICON = {   // fixed drawings, 24 x 24, stroked in the current colour
   lock: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${ICON[name] ?? ''}</svg>`; return s; };   // only the fixed table above, never data
+const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
+const logo = () => art('', '<svg class="logo" viewBox="0 0 2535 1030" role="img" aria-label="Llavisé"><use href="#logo"/></svg>').firstChild;
 const paras = (parent, text) => { for (const t of String(text ?? '').split(/\n+/)) if (t.trim()) parent.append(el('p', '', t.trim())); return parent; };
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -35,16 +39,9 @@ function who(speaker) {
   return id ? { name: CAST[id][0], color: CAST[id][1], voice: id } : { name: String(speaker).trim(), color: '#efe7d6', voice: 'folk' };
 }
 
-const LOCKS = {
-  hierro: { name: 'Cerradura de hierro', zone: 0.27, speed: 0.72, drift: 0, body: ['#474a55', '#1c1d24'], plug: ['#8b8f9b', '#4b4e58'], glow: '255,180,94' },
-  bronce: { name: 'Cerradura de bronce', zone: 0.21, speed: 0.9, drift: 0, body: ['#94703c', '#45321a'], plug: ['#c79e55', '#7b5f31'], glow: '255,180,94' },
-  plata: { name: 'Cerradura de plata', zone: 0.165, speed: 1.08, drift: 0, body: ['#aab3c0', '#4f5662'], plug: ['#e3e8ee', '#939ba7'], glow: '255,200,120' },
-  abajo: { name: 'Cerradura de Abajo', zone: 0.15, speed: 1.18, drift: 0.07, body: ['#2f7566', '#0f2b27'], plug: ['#5aa48c', '#22503f'], glow: '63,214,194' },
-};
 const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '', '# Hecho con', 'three.js', 'Jolt Physics', 'Recast Navigation', 'Effekseer', 'postprocessing', 'N8AO', 'Tone.js', 'Yuka', 'inkjs', 'nipplejs', 'tween.js', '',
-  '# Tipografías', ['Sevillana', 'Brownfox'], ['Alegreya Sans', 'Huerta Tipográfica'], '', '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', '', '', 'Ya avisé.'];
+  '# Tipografías', ['Texturina', 'Guillermo Torres, Omnibus-Type'], ['Grenze Gotisch', 'Renata Polastri, Omnibus-Type'], '', '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', '', '', 'Ya avisé.'];
 
-const SCALE = [2, 4, 5, 7, 9, 11, 12, 14].map(st => Math.pow(2, st / 12));   // D dorian up from C4, as frequency ratios: what a lock sings with notes: true
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
 export class UI {
@@ -57,7 +54,7 @@ export class UI {
     this.build(); this.applyOpts();
     addEventListener('keydown', e => this._key(e), true); addEventListener('keyup', e => this._keyup(e), true);
     addEventListener('pointerdown', () => this._gesture(), true);
-    addEventListener('blur', () => { if (this._lp) this._lp.pointer = this._lp.key = false; });
+    addEventListener('blur', () => { this._lp?.blur(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.playing) this.openPause(); });
     ev.on('lock', locked => { if (!locked && this.playing && !this.touch && performance.now() - this._selfUnlock > 600) this.openPause(); });
     ev.on('opts', () => this.applyOpts());
@@ -82,7 +79,7 @@ export class UI {
     // top left column: the objective, the stealth meter on touch screens (the stick has the bottom corner), then notices
     this.left = el('div'); this.left.id = 'left'; put(this.left, this.objEl, this.touch ? this.stEl : null, this.toastEl);
     put(hud, this.awEl, this.markEl, counts, this.touch ? null : this.stEl, this.promptEl);
-    this.tcard = el('div'); this.tcard.id = 'tcard'; put(this.tcard, put(el('div', 'tc'), this.tcSub = el('div', 'tc-sub'), this.tcT = el('div', 'tc-t'), el('div', 'azu')));
+    this.tcard = el('div'); this.tcard.id = 'tcard'; put(this.tcard, put(el('div', 'tc'), this.tcTile = el('div', 'tc-tile'), put(el('div', 'tc-w'), this.tcCh = el('div', 'tc-ch'), this.tcAct = el('div', 'tc-act'), this.tcT = el('div', 'tc-t'), this.tcSub = el('div', 'tc-sub'))));
     // dialogue
     this.dlg = el('div'); this.dlg.id = 'dlg'; const box = el('div', 'dl-box');
     this.dlName = el('div', 'dl-name'); this.dlText = el('div', 'dl-text'); put(this.dlText, this.dlShown = el('span'), this.dlRest = el('span', 'rest')); this.dlMore = el('div', 'dl-more'); this.chEl = el('div', 'dl-choices');
@@ -95,7 +92,7 @@ export class UI {
     for (const n of [this.modals, this.dlg]) n.addEventListener('contextmenu', e => e.preventDefault());
     this.barkEl = el('div'); this.barkEl.id = 'barks'; this.barks = [];
     this.loadEl = el('div'); this.loadEl.id = 'loading'; this.loadEl.setAttribute('role', 'status');
-    put(this.loadEl, put(el('div', 'ld'), this.loadT = el('div', 'ld-t'), el('div', 'ld-k', 'Un momentito…'), put(el('div', 'ld-d'), el('i'), el('i'), el('i'))));
+    put(this.loadEl, put(el('div', 'ld'), this.loadTile = el('div', 'ld-tile'), this.loadT = el('div', 'ld-t'), art('ld-d', KEY), el('div', 'ld-k', 'Un momentito…')));
     put(this.root, hud, this.barkEl, this.left, this.tcard, this.dlg, this.modals, this.loadEl);
     this.bootEl = byId('boot'); this.bootFill = byId('boot-fill'); this.bootLabel = byId('boot-label');
   }
@@ -105,9 +102,9 @@ export class UI {
   _hover(e) { if (e.pointerType && e.pointerType !== 'mouse') return; const t = e.target.closest?.('button, input'); if (t && !t.disabled && t !== document.activeElement) this._focus(t); }
 
   // ------------------------------------------------------------------ loading
-  /** The small card between chapters. */
-  loading(on, title) { if (on) { this.loadT.textContent = title ?? ''; this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
-  boot(p, label) { if (this.bootFill) this.bootFill.style.width = (clamp(p) * 100).toFixed(1) + '%'; if (label != null && this.bootLabel) this.bootLabel.textContent = label; }
+  /** The screen between chapters. id: the chapter being opened, for its tile. */
+  loading(on, title, id = null) { if (on) { this.loadTile.innerHTML = tile(id); this.loadT.textContent = title ?? ''; this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
+  boot(p, label) { if (this.bootFill) this.bootFill.style.setProperty('--p', clamp(p).toFixed(3)); if (label != null && this.bootLabel) this.bootLabel.textContent = label; }
   bootDone() { this.boot(1); this.bootEl?.classList.add('gone'); }
 
   // ------------------------------------------------------------------ the stack of menu screens
@@ -162,7 +159,7 @@ export class UI {
   _key(e) {
     this._gesture();
     const L = this._lp, c = e.code;
-    if (L) { e.stopPropagation(); if (c === 'Space' || c === 'Enter' || c === 'KeyE') { L.key = true; e.preventDefault(); } else if (c === 'Escape') L.finish(false); return; }
+    if (L && this.stack.at(-1)?.el.contains(L.panel)) { e.stopPropagation(); return L.onKey(e, true); }
     const scope = this._scope();
     if (!scope) { if (this._line && !this._line.auto && (c === 'Enter' || c === 'Space') && !e.repeat) this._advance(); return; }
     e.stopPropagation(); const top = this.stack.at(-1);
@@ -177,7 +174,7 @@ export class UI {
     else if (this._choice && !this.stack.length && /^(Digit|Numpad)[1-9]$/.test(c)) { const i = +c.slice(-1) - 1; if (i < this._choice.n) this._choice.done(i); }
   }
   _keyup(e) {
-    const c = e.code; if (this._lp && (c === 'Space' || c === 'Enter' || c === 'KeyE')) this._lp.key = false;
+    const c = e.code; this._lp?.onKey(e, false);
     if (this._scope() && c === 'Space') e.preventDefault();
   }
   _panel(title, sub, cls = '') { const p = el('div', 'panel ' + cls); if (title) p.append(el('h2', 'p-title', title)); if (sub) p.append(el('div', 'p-sub', sub)); if (title) p.append(el('div', 'azu p-azu')); return p; }
@@ -193,22 +190,28 @@ export class UI {
   menu({ canContinue = false, chapters = [], version = '', credits = null } = {}) {
     if (this.eng.fast) return Promise.resolve({ action: canContinue ? 'continue' : 'new' });
     return new Promise(res => {
-      const col = el('div', 't-col'), list = el('nav', 'mlist'), done = r => { this._pop(s); res(r); };
-      put(col, el('div', 'wordmark', 'Llavisé'), el('div', 't-tag', 'Sevilla tiene otra ciudá debajo. Alguien se ha dejao las puertas abiertas.'), el('div', 'azu'), list);
+      const col = el('div', 't-col'), run = el('div', 't-run'), list = el('nav', 'mlist'), done = r => { this._pop(s); res(r); };
+      put(col, logo(), put(run, el('div', 't-tag', 'Sevilla tiene otra ciudá debajo. Alguien se ha dejao las puertas abiertas.'), list));
       if (canContinue) list.append(this._btn('mbtn', 'Seguir pa\'lante', () => done({ action: 'continue' }), { def: true }));
       list.append(this._btn('mbtn', 'Partida nueva', async () => { if (canContinue && !(await this._confirm('¿Empezar de cero?', 'Se pierde to lo guardao.'))) return; done({ action: 'new' }); }));
       const ch = this._btn('mbtn', 'Capítulos', async () => { const id = await this._chapters(chapters); if (id != null) done({ action: 'chapter', chapter: id }); }); ch.disabled = !chapters.some(c => c.unlocked); list.append(ch);
       list.append(this._btn('mbtn', 'Códice', () => this._codex()), this._btn('mbtn', 'Ajustes', () => this._settings()), this._btn('mbtn', 'Créditos', () => this.credits(credits ?? CREDITS)));
       if (window.__desktop) list.append(this._btn('mbtn', 'Salir al escritorio', () => { try { window.__desktop.quit(); } catch (e) { /* the shell is gone already */ } }));   // the PC build only
-      const wrap = put(el('div', 't-wrap'), col, el('div', 't-foot', version ? String(version) : ''));
+      const wrap = put(el('div', 't-wrap'), col, put(art('t-foot', KNOT), version ? el('span', '', String(version)) : null));
       const s = this._push(wrap, { cls: 'title-scr', scrim: 'clear' });
     });
   }
   _chapters(chapters) {
     return new Promise(res => {
-      const p = this._panel('Capítulos', 'Vuelve a jugar uno desde el principio', 'wide'), grid = el('div', 'chapters'), done = v => { this._pop(s); res(v); };
-      for (const c of chapters) { const b = this._btn('chap', null, () => done(c.id)); put(b, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), el('span', 't', c.unlocked ? c.title : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b); }
-      put(p, grid, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));
+      const p = this._panel('Capítulos', 'Vuelve a jugar uno desde el principio', 'wide'), grids = new Map(), done = v => { this._pop(s); res(v); };
+      const last = chapters.filter(c => c.unlocked).at(-1);
+      for (const c of chapters) {
+        const act = ACTS.find(a => c.n <= a.to) ?? ACTS.at(-1); let grid = grids.get(act);
+        if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); p.append(put(el('section', 'act'), h, grid)); }
+        const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'); b.innerHTML = tile(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked);
+        put(b, put(t, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), c.unlocked ? c.title : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
+      }
+      put(p, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));
       const s = this._push(p, { pause: this._paused, back: () => done(null) });
     });
   }
@@ -234,7 +237,7 @@ export class UI {
     const s = this._push(p, { pause: true, back: close });
   }
   _settings() {
-    const p = this._panel('Ajustes'), rows = el('div', 'rows'), close = () => this._pop(s), save = () => { saveOpts(); try { this.eng.audio?.setVolumes?.({ master: opts.master, music: opts.music, sfx: opts.sfx }); } catch (e) { /* no sound yet */ } };
+    const p = this._panel('Ajustes', null, 'set'), rows = el('div', 'rows'), close = () => this._pop(s), save = () => { saveOpts(); try { this.eng.audio?.setVolumes?.({ master: opts.master, music: opts.music, sfx: opts.sfx }); } catch (e) { /* no sound yet */ } };
     const row = (label, hint, ctl) => { const l = el('label', '', label); if (hint) l.append(el('small', '', hint)); rows.append(put(el('div', 'row'), l, put(el('div', 'ctl'), ...ctl))); };
     const seg = (label, hint, key, choices, after) => { const g = el('div', 'seg'); for (const [val, name] of choices) { const b = this._btn('', name, () => { opts[key] = val; for (const x of g.children) x.classList.toggle('on', x === b); save(); after?.(); }); b.classList.toggle('on', opts[key] === val); g.append(b); } row(label, hint, [g]); };
     const slider = (label, key, min, max, step, fmt) => { const r = el('input'), v = el('span', 'val'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = opts[key]; r.setAttribute('aria-label', label);
@@ -302,8 +305,11 @@ export class UI {
     const t = el('div', 'toast', text); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, (this.eng.fast ? 0.3 : sec) * 1000);
   }
-  title(text, sub, sec = 3.2) {
-    this.tcT.textContent = text ?? ''; this.tcSub.textContent = sub ?? ''; this.tcSub.style.display = sub ? '' : 'none';
+  /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
+  title(text, sub, sec = null, id = null) {
+    const ch = chapterInfo(id); sec ??= ch ? 4.4 : 3.2; this.tcard.classList.toggle('plate', !!ch); this.tcard.classList.toggle('plain', !ch); this.tcTile.innerHTML = ch ? tile(id) : '';
+    this.tcCh.textContent = !ch ? '' : ch.epilogue ? 'Epílogo' : 'Capítulo ' + ROMAN[ch.n]; this.tcAct.textContent = ch?.act ? `${ch.act.name}: ${ch.act.title}` : '';
+    this.tcT.textContent = text ?? ''; this.tcSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map(t => el('span', '', t)));
     if (this.eng.fast) return new Promise(r => setTimeout(r, 20));
     this.tcard.classList.add('on');
     return new Promise(r => setTimeout(() => { this.tcard.classList.remove('on'); setTimeout(r, 700); }, sec * 1000));
@@ -414,103 +420,8 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ lock picking
-  lockpick({ pins = 4, kind = 'hierro', title = null, reverse = false, skill = 0, time = 0, seed = null, pause = true, notes = false } = {}) {
-    if (this.eng.fast) return new Promise(r => setTimeout(() => r(true), 20));
-    if (this._lp) this._lp.finish(false);
-    return new Promise(res => {
-      const K = LOCKS[kind] ?? LOCKS.hierro, n = clamp(pins | 0, 1, 7), r = rng(seed ?? hash(`${title}|${kind}|${n}|${reverse}`));
-      const P = Array.from({ length: n }, () => ({ need: r.range(0.36, 0.8), speed: K.speed * r.range(0.84, 1.2), ph: r() * 6.28, y: 0, led: reverse ? 1 : 0, flash: 0, bad: 0 }));
-      const p = el('div', 'panel lp'), cv = el('canvas'), bar = el('div', 'lp-time'), fill = el('i'), pips = el('div', 'lp-pips'), hint = el('div', 'lp-hint'); bar.append(fill); bar.hidden = !(time > 0);
-      for (let i = 0; i < n; i++) pips.append(el('i'));
-      const L = this._lp = { K, n, P, zone: Math.min(0.44, K.zone * (1 + 0.2 * Math.max(0, skill))), reverse, notes, cur: 0, idx: reverse ? n - 1 : 0, lift: reverse ? 1 : 0, was: false, armed: false, pointer: false, key: false, t: 0, time, left: time, done: 0, cv, ctx: cv.getContext('2d'), fill, pips, panel: p, res,
-        finish: ok => { if (this._lp !== L) return; this._lp = null; this._pop(s); res(!!ok); } };
-      put(p, put(el('div', 'lp-top'), el('div', 'lp-title', title ?? (reverse ? 'Echa la llave' : 'Abre la cerradura')), el('div', 'lp-kind', K.name + (reverse ? ' · cerrando' : ''))), bar, cv,
-        put(el('div', 'lp-bot'), hint, pips, this._btn('btn', 'Dejarlo', () => L.finish(false), { sfx: 'ui_back' })));
-      const how = this.touch ? 'Mantén pulsao' : this._dev === 'pad' ? 'Mantén A' : 'Mantén Espacio o el ratón';
-      put(hint, el('b', '', how), document.createTextNode(reverse ? ' pa bajar el pasador y suelta en la marca.' : ' pa subir el pasador y suelta en la marca.'));
-      const s = this._push(p, { pause, cls: 'lp-scr', back: () => L.finish(false) }); document.activeElement?.blur?.();
-      s.el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; L.pointer = true; try { s.el.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } e.preventDefault(); });
-      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.el.addEventListener(t, () => { L.pointer = false; });
-      this._lpDraw(L);
-    });
-  }
-  _lpTick(dt, inp) {
-    const L = this._lp, K = L.K, n = L.n, rev = L.reverse, rest = rev ? 1 : 0; L.t += dt;
-    for (let i = 0; i < n; i++) { const p = L.P[i], st = this._lpState(L, i); p.flash = Math.max(0, p.flash - dt * 3.2); p.bad = Math.max(0, p.bad - dt * 3); p.led = damp(p.led, st === 'ledge' ? 1 : 0, 22, dt); if (st !== 'active') p.y = damp(p.y, 0, 18, dt); }
-    if (L.done) { L.done += dt; if (L.done > 0.95) return L.finish(true); return this._lpDraw(L); }
-    if (L.time > 0) { L.left -= dt; L.fill.style.transform = `scaleX(${clamp(L.left / L.time).toFixed(3)})`; if (L.left <= 0) { this._sfx(L.notes ? 'organ_wrong' : 'lock_slip'); return L.finish(false); } }
-    if (inp?.take?.('menuBack')) return L.finish(false);
-    const hold = L.pointer || L.key || !!inp?.down?.('use') || !!inp?.down?.('jump') || !!inp?.down?.('fire'), p = L.P[L.idx];
-    const zc = p.need + (K.drift ? Math.sin(L.t * 3.6 + p.ph) * K.drift : 0); L.zc = zc;
-    if (!L.armed) { if (!hold) L.armed = true; L.lift = damp(L.lift, rest, 14, dt); }
-    else if (hold) { L.lift += (rev ? -1 : 1) * p.speed * dt; if (L.lift >= 1.02 || L.lift <= -0.02) { L.lift = clamp(L.lift); this._lpSlip(L); } }
-    else if (L.was) { const gone = Math.abs(L.lift - rest); if (gone < 0.07) L.lift = rest; else if (Math.abs(L.lift - zc) <= L.zone / 2) this._lpSet(L); else this._lpSlip(L); }
-    else L.lift = damp(L.lift, rest, 16, dt);
-    L.was = hold && L.armed; if (this._lp === L) { L.P[L.idx].y = L.lift; this._lpDraw(L); }
-  }
-  // 'ledge': the driver pin is caught above the shear line (that pin is open). 'rest': it bridges the line (shut). Pins left of the active one are open in both modes.
-  _lpState(L, i) { if (L.done) return L.reverse ? 'rest' : 'ledge'; return i === L.idx ? 'active' : i < L.idx ? 'ledge' : 'rest'; }
-  _lpPips(L) { [...L.pips.children].forEach((x, i) => x.classList.toggle('on', i < L.cur)); }
-  _lpSet(L) {
-    const p = L.P[L.idx]; p.flash = 1; L.cur++; if (L.notes) this._sfx('organ_note', { pitch: SCALE[Math.min(L.cur, SCALE.length) - 1] }); else this._sfx('lock_set'); this._buzz(14); this._lpPips(L); L.was = false; L.armed = false;
-    if (L.cur >= L.n) { L.done = 0.0001; setTimeout(() => this._sfx('lock_open'), 160); if (L.reverse) p.y = 0; return; }
-    if (L.reverse) p.y = 0; L.idx += L.reverse ? -1 : 1; L.lift = L.reverse ? 1 : 0; L.P[L.idx].y = L.lift;
-  }
-  _lpSlip(L) {
-    const p = L.P[L.idx]; p.bad = 1; this._sfx(L.notes ? 'organ_wrong' : 'lock_slip'); this._buzz(40); L.armed = false; L.was = false;
-    if (!reduced) { L.panel.classList.remove('shake'); void L.panel.offsetWidth; L.panel.classList.add('shake'); }
-    if (L.cur > 0) { L.cur--; L.idx += L.reverse ? 1 : -1; L.P[L.idx].bad = 0.7; this._lpPips(L); }
-    L.lift = L.reverse ? 1 : 0; if (!L.reverse) p.y = Math.min(p.y, 0.5);
-  }
-  _buzz(ms) { try { if (this.touch) navigator.vibrate?.(ms); } catch (e) { /* not allowed */ } }
-  _lpDraw(L) {
-    const cv = L.cv, c = L.ctx, cw = cv.clientWidth || 600, dpr = Math.min(2, devicePixelRatio || 1), W = 600, H = 276, pw = Math.round(cw * dpr), ph = Math.round(cw * H / W * dpr);
-    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
-    const K = L.K, n = L.n, SY = 150, T = 50, x0 = 118, x1 = 584, span = 392, cxOf = i => 174 + (i + 0.5) * span / n, w = Math.min(30, span / n * 0.5), e = L.done ? clamp(L.done / 0.7) : 0, ee = e * e * (3 - 2 * e), glow = K.glow;
-    const rr = (x, y, ww, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
-    const grad = (xa, ya, xb, yb, ...st) => { const g = c.createLinearGradient(xa, ya, xb, yb); for (let i = 0; i < st.length; i += 2) g.addColorStop(st[i], st[i + 1]); return g; };
-    c.setTransform(pw / W, 0, 0, pw / W, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = 'round'; c.lineJoin = 'round';
-    c.fillStyle = grad(0, 0, 0, H, 0, '#0c1034', 1, '#05061a'); c.fillRect(0, 0, W, H);
-    // the case
-    rr(x0, 24, x1 - x0, 230, 9); c.fillStyle = grad(0, 24, 0, 254, 0, K.body[0], 1, K.body[1]); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.65)'; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 + 9, 26.5); c.lineTo(x1 - 9, 26.5); c.stroke();
-    for (const [bx, by] of [[x0 + 14, 38], [x1 - 14, 38], [x0 + 14, 242], [x1 - 14, 242]]) { c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(bx, by, 4.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.arc(bx - 1, by - 1, 2, 0, 7); c.fill(); }
-    // the plug (the part that turns), its face on the left, the keyway through it
-    c.fillStyle = grad(0, SY, 0, SY + 86, 0, K.plug[0], 1, K.plug[1]); c.fillRect(x0 - 9, SY, x1 - x0 - 12, 86); c.fillStyle = `rgba(${glow},${(0.3 * ee).toFixed(3)})`; c.fillRect(x0 - 9, SY, x1 - x0 - 12, 86);
-    c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x0 - 9, SY, 5, 86); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.5; c.strokeRect(x0 - 9, SY, x1 - x0 - 12, 86);
-    const kh = 20 * (1 - (L.reverse ? 0 : 0.8 * ee)); c.fillStyle = '#06070f'; c.fillRect(x0 - 9, 208 - kh / 2, x1 - x0 - 40, kh);
-    // pin chambers
-    for (let i = 0; i < n; i++) { const x = cxOf(i); c.fillStyle = '#080912'; c.fillRect(x - w / 2 - 2.5, 36, w + 5, SY - 36); c.fillStyle = '#0b0c16'; c.fillRect(x - w / 2 - 2.5, SY, w + 5, 198 - SY + 1); }
-    // shear line
-    c.setLineDash([5, 5]); c.strokeStyle = 'rgba(239,231,214,.42)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 - 9, SY); c.lineTo(x1 - 21, SY); c.stroke(); c.setLineDash([]);
-    // pins
-    for (let i = 0; i < n; i++) {
-      const p = L.P[i], x = cxOf(i), st = this._lpState(L, i), by0 = SY + p.need * T, len = 204 - by0, by = by0 - p.y * T, kTop = by, tip = kTop + len, dB = lerp(by, SY - 1.5, p.led), dT = dB - 34, hw = w / 2;
-      c.strokeStyle = '#9aa1ad'; c.lineWidth = 1.6; c.beginPath(); const coils = 7; for (let k = 0; k <= coils; k++) { const yy = lerp(40, dT, k / coils), xx = x + (k % 2 ? hw - 4 : -hw + 4); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke();
-      rr(x - hw, dT, w, 34, 3); c.fillStyle = grad(x - hw, 0, x + hw, 0, 0, '#7b808b', 0.35, '#dfe3ea', 1, '#6b707a'); c.fill(); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.stroke();
-      c.beginPath(); c.moveTo(x - hw, kTop); c.lineTo(x + hw, kTop); c.lineTo(x + hw, tip - 8); c.lineTo(x, tip); c.lineTo(x - hw, tip - 8); c.closePath(); c.fillStyle = grad(x - hw, 0, x + hw, 0, 0, '#8f6c22', 0.35, '#f0cf78', 1, '#7c5c1a'); c.fill(); c.stroke();
-      if (st === 'ledge' && p.led > 0.5) { c.strokeStyle = `rgba(${glow},.95)`; c.lineWidth = 2.5; c.shadowColor = `rgba(${glow},1)`; c.shadowBlur = 10; c.beginPath(); c.moveTo(x - hw - 2, SY - 0.5); c.lineTo(x + hw + 2, SY - 0.5); c.stroke(); c.shadowBlur = 0; }
-      if (L.reverse && st === 'rest') { c.fillStyle = 'rgba(255,120,70,.9)'; c.shadowColor = 'rgba(255,120,70,1)'; c.shadowBlur = 9; c.beginPath(); c.moveTo(x, SY - 5); c.lineTo(x + 5, SY); c.lineTo(x, SY + 5); c.lineTo(x - 5, SY); c.closePath(); c.fill(); c.shadowBlur = 0; }
-      if (st === 'active' && !L.done) { c.fillStyle = '#fff'; c.shadowColor = `rgba(${glow},1)`; c.shadowBlur = 8; for (const sgn of [-1, 1]) { c.beginPath(); c.moveTo(x + sgn * (hw + 4), by); c.lineTo(x + sgn * (hw + 13), by - 5.5); c.lineTo(x + sgn * (hw + 13), by + 5.5); c.closePath(); c.fill(); } c.shadowBlur = 0; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - hw, by); c.lineTo(x + hw, by); c.stroke(); }
-      if (p.flash > 0) { c.fillStyle = `rgba(255,236,190,${(p.flash * 0.6).toFixed(3)})`; c.fillRect(x - hw - 8, 34, w + 16, 172); }
-      if (p.bad > 0) { c.fillStyle = `rgba(255,60,40,${(p.bad * 0.42).toFixed(3)})`; c.fillRect(x - hw - 8, 34, w + 16, 172); }
-    }
-    // the light: where the notch has to be when you let go
-    if (!L.done) { c.globalCompositeOperation = 'lighter'; const a = L.P[L.idx], x = cxOf(L.idx), zy = SY - ((L.zc ?? a.need) - a.need) * T, hh = L.zone / 2 * T, pulse = 0.82 + 0.18 * Math.sin(L.t * 5);
-      c.fillStyle = grad(0, zy - hh - 9, 0, zy + hh + 9, 0, `rgba(${glow},0)`, 0.28, `rgba(${glow},${(0.34 * pulse).toFixed(3)})`, 0.5, `rgba(${glow},${(0.6 * pulse).toFixed(3)})`, 0.72, `rgba(${glow},${(0.34 * pulse).toFixed(3)})`, 1, `rgba(${glow},0)`);
-      c.fillRect(x - w / 2 - 16, zy - hh - 9, w + 32, hh * 2 + 18); c.strokeStyle = `rgba(${glow},.95)`; c.lineWidth = 1.5; for (const yy of [zy - hh, zy + hh]) { c.beginPath(); c.moveTo(x - w / 2 - 16, yy); c.lineTo(x + w / 2 + 16, yy); c.stroke(); } c.globalCompositeOperation = 'source-over'; }
-    // the tension wrench and the pick
-    const a = L.P[L.idx], ax = cxOf(L.idx), ox = ee * 190, tipY = 204 - a.y * T + 4, sh = 213 - a.y * 5;
-    c.strokeStyle = '#3c4049'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0 + 40, 215); c.lineTo(x0 - 20, 215); c.lineTo(x0 - 26 - ee * 10, 272); c.stroke();
-    c.strokeStyle = '#5b3a22'; c.lineWidth = 11; c.beginPath(); c.moveTo(-12 - ox, 262); c.lineTo(58 - ox, 240); c.stroke(); c.strokeStyle = '#7a5231'; c.lineWidth = 3; c.beginPath(); c.moveTo(-10 - ox, 258); c.lineTo(56 - ox, 237); c.stroke();
-    for (const [col, lw] of [['#2a2d34', 5], ['#c9ced6', 2.6]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(56 - ox, 240); c.lineTo(x0 - 12 - ox, 212); c.lineTo(ax - 11 - ox, sh); c.quadraticCurveTo(ax - ox, sh + 1, ax - ox, tipY); c.stroke(); }
-    // the face of the lock, seen from the front
-    const fx = 58, fy = 96; c.beginPath(); c.arc(fx, fy, 40, 0, 7); c.fillStyle = grad(fx, fy - 40, fx, fy + 40, 0, K.body[0], 1, K.body[1]); c.fill(); c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 2; c.stroke();
-    c.beginPath(); c.arc(fx, fy, 35, 0, 7); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.stroke();
-    c.beginPath(); c.arc(fx, fy, 23, 0, 7); c.fillStyle = grad(fx, fy - 23, fx, fy + 23, 0, K.plug[0], 1, K.plug[1]); c.fill(); c.strokeStyle = 'rgba(0,0,0,.6)'; c.stroke();
-    c.save(); c.translate(fx, fy); c.rotate((L.reverse ? 1 - ee : ee) * Math.PI / 2); c.fillStyle = '#06070f'; rr(-3.5, -15, 7, 30, 2); c.fill(); c.beginPath(); c.arc(0, -9, 6, 0, 7); c.fill(); c.restore();
-    if (ee > 0) { c.fillStyle = `rgba(${glow},${(0.16 * Math.sin(ee * Math.PI)).toFixed(3)})`; c.fillRect(0, 0, W, H); }
-  }
+  /** The lock game itself is js/lock.js (options there); it draws, listens and ticks through this._lp. Resolves true when it opens. */
+  lockpick(o = {}) { return openLock(this, o); }
 
   // ------------------------------------------------------------------ cards
   _card(build, { pause = true, scrim = '', cls = '' } = {}) {
@@ -546,7 +457,8 @@ export class UI {
     if (this.eng.fast) return Promise.resolve();
     return new Promise(res => {
       const wrap = el('div'), roll = el('div', 'roll'); let over = false; const done = () => { if (over) return; over = true; this._pop(s); res(); };
-      for (const l of lines) { if (Array.isArray(l)) roll.append(put(el('p', '', l[0]), el('small', '', l[1]))); else if (!l) roll.append(el('p', 'gap')); else if (l.startsWith('# ')) roll.append(el('h4', '', l.slice(2))); else roll.append(el(l === 'Llavisé' ? 'div' : 'p', l === 'Llavisé' ? 'wordmark' : '', l)); }
+      for (const l of lines) { if (Array.isArray(l)) roll.append(put(el('p', '', l[0]), el('small', '', l[1]))); else if (!l) roll.append(el('p', 'gap')); else if (l.startsWith('# ')) roll.append(el('h4', '', l.slice(2))); else roll.append(l === 'Llavisé' ? logo() : el('p', '', l)); }
+      roll.append(art('', KNOT).firstChild);
       roll.style.animationDuration = Math.max(16, lines.length * 1.25) + 's'; roll.addEventListener('animationend', done);
       put(wrap, roll, el('div', 'skip', this.touch ? 'Toca pa saltar' : 'Pulsa una tecla pa saltar')); wrap.style.cssText = 'position:absolute;inset:0';
       const s = this._push(wrap, { pause: this._paused, scrim: 'black', cls: 'credits-scr', anyKey: done }); s.el.addEventListener('click', done);
@@ -558,8 +470,8 @@ export class UI {
   update() {
     const now = performance.now(), dt = Math.min(0.1, (now - this._last) / 1000), inp = this.eng.input; this._last = now;
     const dev = inp?.lastDevice ?? (this.touch ? 'touch' : 'keys'); if (dev !== this._dev) { this._dev = dev; this._glyph(); }
-    if (this._lp) this._lpTick(dt, inp);
-    else if (this.modal) {
+    if (this._lp) this._lp.tick(dt, inp);
+    if (this.modal && !(this._lp && this.stack.at(-1)?.el.contains(this._lp.panel))) {
       if (inp) {
         const top = this.stack.at(-1);
         if (top?.anyKey) { if (inp.take('ok') | inp.take('menuBack') | inp.take('menu') | inp.take('use')) top.anyKey(); }

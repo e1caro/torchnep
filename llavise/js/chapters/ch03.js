@@ -264,7 +264,7 @@ export default {
         b.walkTo(g.pt('arcoPlaza'), { speed: 0.55, wait: false }); f.walkTo(g.pt('arcoMouth'), { speed: 0.6, wait: false });
         for (;;) {
           await g.reach('arco', { r: 2.2, marker: false }); g.player.faceTo = Math.PI; g.player.setPose('kneel');
-          let ok; try { ok = await g.lockpick({ pins: 4, kind: 'abajo', title: 'Un arco condenao', time: 55 }); } finally { g.player.setPose(null); g.player.faceTo = null; }
+          let ok; try { ok = await g.lockpick({ pins: 4, kind: 'abajo', title: 'Un arco condenao', time: 55, id: 'ch03/arco' }); } finally { g.player.setPose(null); g.player.faceTo = null; }
           if (ok) break; if (b.pos.distanceTo(g.player.pos) < 7) await g.fail('La luz blanca te da en la espalda. En la chaqueta, pa ser exactos.');
         }
         g.door('muerte').open(); g.sfx('lock_open'); g.objective('¡Pa dentro!', 'dentro'); m.follow(g.player, { dist: 1.1, speed: 6 }); g.spawn('giganta', 'giganta', 'dentroG');

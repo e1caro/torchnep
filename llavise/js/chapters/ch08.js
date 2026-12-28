@@ -239,7 +239,7 @@ export default {
           if (g.flag('freed_mateo') && m.hidden) return;
           await truce(g, async () => { if (!talked) { talked = true; await g.say('mateo'); g.codex('hombre_piedra'); } });
           g.noise('honda', 26); g.sfx('key_jingle', 'cadena');                      // the chain is loud: they come and look
-          g.player.setPose('kneel'); let ok = false; try { ok = await g.lockpick({ pins: 4, kind: 'plata', title: 'La cadena de Mateo' }); } finally { g.player.setPose(null); } if (!ok) return;
+          g.player.setPose('kneel'); let ok = false; try { ok = await g.lockpick({ pins: 4, kind: 'plata', title: 'La cadena de Mateo', id: 'ch08/mateo' }); } finally { g.player.setPose(null); } if (!ok) return;
           it.enabled = false;
           await truce(g, () => g.cine(async () => { g.shot('camMateo', '@mateo', { fov: 40 }); await g.say('mateo_libre'); await g.fadeOut(0.6); m.hide(true); await g.fadeIn(0.8); }));
           g.flag('freed_mateo', true); g.toast('Mateo va camino del agua. A su paso.', { sec: 4 });

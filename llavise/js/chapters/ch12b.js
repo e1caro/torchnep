@@ -49,7 +49,7 @@ export default {
       async run(g) {
         await g.cine(async () => { g.shot([-47.6, 1.7, 1.6], [-52.4, 1.5, -2], { fov: 44, move: [-0.1, 0, -0.08] }); await g.wait(1.4); await g.say('casa'); });
         g.objective('Echa la llave de tu casa'); await g.use('casa', { at: V(-52.7, 1.1, -2), label: 'Echar la llave', r: 2.2 }); g.objective(null); g.player.setPose('kneel');
-        while (!await g.lockpick({ pins: 3, kind: 'bronce', title: 'Tu casa', reverse: true, pause: false })) await g.wait(0.2); g.player.setPose(null); g.sfx('lock_shut'); await g.say('casa_cerrada');
+        while (!await g.lockpick({ pins: 3, kind: 'bronce', title: 'Tu casa', reverse: true, pause: false, id: 'ch12b/casa' })) await g.wait(0.2); g.player.setPose(null); g.sfx('lock_shut'); await g.say('casa_cerrada');
         const m = g.actor('manolo'); m.face(g.player.pos); await g.wait(0.4); await g.say('manolo'); g.objective('Ve a ver a la moto', 'moto'); await g.reach('moto', { r: 2.4 }); g.objective(null);
       } },
     { id: 'moto', at: 'moto',
@@ -85,5 +85,5 @@ const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '',
   '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], '',
   '# Lo que pesa y lo que anda', ['Jolt Physics (JoltPhysics.js)', '© Jorrit Rouwe y colaboradores · MIT'], ['recast-navigation-js', '© Isaac Mason · MIT'], ['Yuka', '© sus autores · MIT'], '',
   '# Lo que se dice y lo que suena', ['inkjs / ink', '© sus autores e inkle Ltd. · MIT'], ['Tone.js', '© Yotam Mann · MIT'], ['nipplejs', '© Yoann Moinet · MIT'], '',
-  '# Las letras', ['Sevillana', 'Brownfox · SIL OFL'], ['Alegreya Sans', 'Huerta Tipográfica · SIL OFL'], '',
+  '# Las letras', ['Texturina', 'Guillermo Torres, Omnibus-Type · SIL OFL'], ['Grenze Gotisch', 'Renata Polastri, Omnibus-Type · SIL OFL'], '',
   '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', 'y a quien le da los buenos días al de la puerta', '', '', 'Ya avisé.'];

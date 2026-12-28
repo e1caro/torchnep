@@ -48,6 +48,7 @@ con su licencia.
 
 | Para qué | Biblioteca | Licencia |
 | --- | --- | --- |
+| Plano de Sevilla: calles, casas y plazas (`assets/map/`) | © OpenStreetMap contributors, [Overture Maps Foundation](https://overturemaps.org) | ODbL 1.0 |
 | Dibujo en 3D | [three.js](https://github.com/mrdoob/three.js) r180 | MIT |
 | Física y colisiones | [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) (WebAssembly) | MIT |
 | Caminos de los personajes y multitudes | [Recast Navigation](https://github.com/isaac-mason/recast-navigation-js) (WebAssembly) | MIT |
@@ -60,6 +61,8 @@ con su licencia.
 | Palanca táctil | [nipplejs](https://github.com/yoannmoinet/nipplejs) | MIT |
 | Transiciones | [tween.js](https://github.com/tweenjs/tween.js) | MIT |
 | Las personas: cuerpos, caras, esqueletos y movimientos | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), muy retocados (`assets/people/LICENSES.md`) | MIT |
+| Letra de títulos y textos | [Texturina](https://github.com/Omnibus-Type/Texturina), de Guillermo Torres, Omnibus-Type (`fonts/OFL-Texturina.txt`) | SIL OFL 1.1 |
+| Las letras del logotipo, redibujadas | [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch), de Renata Polastri, Omnibus-Type | SIL OFL 1.1 |
 | Descompresión de modelos | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 
 De la lista de la que salió el encargo, Jolt, Recast y Effekseer están dentro. **Terrain3D** y **Voxel Tools** no:

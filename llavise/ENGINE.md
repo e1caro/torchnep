@@ -237,7 +237,7 @@ await g.fadeOut(sec); await g.fadeIn(sec); g.shake(0.3); g.mood('below', overrid
 g.give('orange' | 'duende' | 'key' | '<item name>', n, { name: 'Texto del aviso' }); g.has(kind, n); g.take(kind, n)
 g.flag('name'); g.flag('name', value)    // read / write a saved flag (the ink VARs of the same name follow)
 g.codex('id')                            // unlock a codex entry (add it to js/codex/chNN.js)
-const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'Texto', time: 40, reverse: false })   // the lock game
+const ok = await g.lockpick({ pins: 4, kind: 'bronce', title: 'Texto', time: 40, reverse: false, id: 'ch03/arco' })   // the lock game; id is its line in BOOK (js/lock.js): type and difficulty
 g.door(id).open() / .close() / .lock() / .unlock() / .isOpen
 g.fx('seal' | 'hit' | 'impact' | 'light' | 'water' | 'arrow', at, { scale }); g.burst(at, { n, color, speed, life })
 g.sfx(name, at?); g.music(theme); g.loop(name, on, at?)

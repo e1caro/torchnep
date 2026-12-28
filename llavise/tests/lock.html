@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>cerraduras</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="../css/ui.css"><link rel="stylesheet" href="../css/lock.css">
+<script>if (new URLSearchParams(location.search).has('touch')) window.ontouchstart = null;</script>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","nipplejs":"../vendor/nipplejs/nipplejs.mjs"}}</script>
+<style>#pick { position: fixed; inset: 0; z-index: 1; overflow: auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-content: start; } #pick button { padding: 6px 10px; background: #1b2350; border: 1px solid #d9a23f; }</style>
+</head><body><canvas id="c"></canvas><div id="pick"></div>
+<script src="../vendor/tone/Tone.js"></script>
+<script type="module">
+// Every lock of BOOK without the 3D world. ?id=ch01/postigo opens one at once; &skill=2 &notes &guards &fresh (forget the cards already seen) &nocard.
+import * as THREE from 'three';
+const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+for (const id of ['boot', 'touch', 'ui']) document.body.append(document.importNode(doc.getElementById(id), true)); document.getElementById('boot').remove();
+const { params, store } = await import('../js/core.js'), { Input } = await import('../js/player.js'), { UI } = await import('../js/ui.js'), { BOOK, FAMILY } = await import('../js/lock.js'), { PINS, TIME } = await import('./lock_pins.js'), { audio } = await import('../js/audio.js');
+const input = new Input(document.getElementById('c')); let armed = false;
+const eng = { input, gfx: { camera: new THREE.PerspectiveCamera() }, player: { pos: new THREE.Vector3() }, audio, onGesture: () => { if (!armed) { armed = true; audio.init?.(); } } };
+const ui = eng.ui = new UI(eng); window.ui = ui; window.log = [];
+if (params.has('fresh')) store.set('locks', {}); if (params.has('nocard')) store.set('locks', Object.fromEntries(Object.keys(FAMILY).map(k => [k, 1])));
+(function loop() { requestAnimationFrame(loop); input.frame(); ui.update(1 / 60); input.endFrame(); })();
+const KIND = { pines: 'bronce', guardas: 'hierro', palancas: 'plata', candao: 'hierro', oido: 'bronce', cadena: 'abajo', trece: 'abajo' };
+window.open1 = async id => { const guards = params.has('guards') || (BOOK[id].d === 2 && BOOK[id].family === 'guardas'); const r = await ui.lockpick({ id, pins: +(params.get('pins') ?? PINS[id] ?? 3), kind: params.get('kind') ?? KIND[BOOK[id].family], title: id, time: TIME[id] ?? 0, skill: +(params.get('skill') ?? 0), notes: params.has('notes'), reverse: /cerrar|12b/.test(id), onNoise: m => window.log.push(+m.toFixed(1)), watch: guards ? () => ui._lp?.sim.t % 8 > 6 ? 'lured' : 'near' : null }); window.result = r; return r; };
+for (const id in BOOK) { const b = document.createElement('button'); b.textContent = `${id} · ${BOOK[id].family} ${BOOK[id].d}`; b.onclick = () => window.open1(id); document.getElementById('pick').append(b); }
+if (params.get('id')) window.open1(params.get('id')); window.__ready = true;
+</script></body></html>

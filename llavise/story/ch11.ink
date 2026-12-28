@@ -112,9 +112,9 @@ Los gorriones de la chistera se asoman a ver qué paga.
     Espe: El café de mi cocina. A las siete, con la ventana abierta y la radio del vecino.
     Tieso: ¿El café o el olor?
     Espe: ...El olor. Ojú, qué barato. Qué caro.
-+ [La primera cerradura que abrí]
++ [El primer candao que abrí]
     ~ arenal_toll = "primera"
-    Espe: La primera que abrí. El candao de la bici de mi primo. Ocho años tenía yo. Hacía un ruidito...
+    Espe: El primero que abrí. El de la bici de mi primo. Ocho años tenía yo. Hacía un ruidito...
     Tieso: Dígame el ruidito.
     Espe: Hacía... hacía... Ojú. Ya no está.
 + [El mosqueo que traigo desde el primer día]
@@ -214,7 +214,7 @@ Madeja: Trece por trece. Y los que sobran.
 Un señor en toga, con una bufanda verdiblanca, pasa el dedo por una tablilla de cera. # cam:auto
 Publio: Publio, de Híspalis, siglo segundo. De cadenas sé un rato: las hacía mi cuñao. La vuelta de más adentro es nuestra. No me la rayes.
 Yoni: ¡Quilla, qué chaqueta más guapa! El Yoni, del ochenta y cuatro. Yo traigo el loro. ¡Seis pilas gordas!
-Colás: Loro, el mío, que es de Cartagena de Indias. Nicolás, grumete, mil quinientos ochenta y siete. De cabrestantes, lo que usté mande.
+Colás: ¿Loro? Eso es un arca con voces. Nicolás, gaviero, mil quinientos ochenta y siete. De cabrestantes, lo que usté mande.
 Anselmo: Anselmo Rivas, ingeniero de la Exposición. La del veintinueve, naturalmente. El último candao de esa cadena lo puse yo. Le pido a usté perdón: era joven y creía en el progreso.
 Seño: Un nueve, don Anselmo. Por lo de perdón. # auto:2.6
 Espe: O sea, que son cuatro cerraduras.
@@ -291,11 +291,11 @@ Colás: ¡De la flota de mil quinientos ochenta y siete! ¡La puso mi capitán e
 
 === espeque_falta ===
 Espe: Dos. ¿Y por qué no gira? # sfx:lock_open
-Colás: ¡Porque le falta el espeque! ¡El palo! ¡Sin palo no hay cabrestante, eso lo sabe hasta el loro! # auto:3.4
+Colás: ¡Porque le falta el espeque! ¡El palo! ¡Sin palo no hay cabrestante, eso lo sabe hasta un paje! # auto:3.4
 Madeja: Lo vi al lao de la grúa. En la otra punta del muelle.
 Espe: Con tres faroles en medio.
 Yoni: ¡Quilla! ¡Te he dejao el loro a mitá de muelle, detrás de las cajas! ¡Tú dale al play y quítate! # auto:4
-Colás: ¡El mío no se deja! # auto:2
+Colás: ¡Eso no es un loro! # auto:2
 -> END
 
 === radio ===
@@ -457,7 +457,7 @@ Amolao: No nos esperen ustedes levantás.
 === almacen_cerrado ===
 Madeja: ¡Ya avisé! # sfx:door_slam
 Madeja se queda con la mano en la puerta. No le dice con Dios.
-{ c11_rage: Madeja: Mi madre se llamaba Zahra. Mi hermana, Luna. Mis tías, Amparo y las dos Aixa. Afilen ustedes con eso. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
+{ c11_rage: Madeja: Mi madre se llamaba Maryam. Mi hermana, Luna. Mis tías, Amparo y las dos Aixa. Afilen ustedes con eso. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
 Espe: ¿Y si acaban?
 Madeja: Cuando lleguen a la última, la primera ya se ha oxidao. Lo tengo contao.
 Del otro lao se oye la piedra, y un chiflo que le lleva el compás. # sfx:chiflo
@@ -484,7 +484,7 @@ Espe: Entonces no pueden.
 Madeja: Entonces te están esperando a ti.
 { arenal_toll:
 - "cafe": Espe: ¿Sabes qué? Iba a decir que me tomaba un café. Y no sé a qué huele.
-- "primera": Espe: No me acuerdo de la primera que abrí. A ver si me va a hacer falta pa la última.
+- "primera": Espe: No me acuerdo del primer candao que abrí. A ver si me va a hacer falta pa la última puerta.
 - else: Espe: Es raro. Se me ha quitao el mosqueo. Lo que había debajo era peor. Era pena.
 }
 Maese: Hija. Han parao de andar. ¿Lo oye usté? Es la hora de afinar. # sfx:organ_note
