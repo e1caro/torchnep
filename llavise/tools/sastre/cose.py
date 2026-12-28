@@ -198,6 +198,7 @@ class Cose:
         d1, d2 = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]; det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; A = .5 * np.abs(det); Di = np.stack([d2[:, 1], -d2[:, 0], -d1[:, 1], d1[:, 0]], 1) / det[:, None]   # rows: d/du, d/dv of the two edges
         s.D = ar(Di, wp.vec4); s.A = ar(A, F); s.K = ar(np.array([[P[i]['ku'], P[i]['kv'], P[i]['ks']] for i in pz], np.float32), V3); s.S = ar(np.ones((len(T), 2)) if goma is None else goma, wp.vec2); s.T = ar(T, wp.vec3i)
         ma = np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['peso'] for i in pz]) / 3, 3), n); av = np.bincount(T.ravel(), np.repeat(A / 3, 3), n); s.m = ar(ma, F); s.ar = ar(av, F); s.g = ar(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['g'] for i in pz]) / 3, 3), n) / av, F); s.mu = ar(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['mu'] for i in pz]) / 3, 3), n) / av, F)
+        L_ = np.linalg.norm(U - np.roll(U, 1, 1), axis=2).mean(1); s.gr = ar(np.maximum(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['g'] for i in pz]) / 3, 3), n) / av, .17 * np.bincount(T.ravel(), np.repeat(L_ * A / 3, 3), n) / av), F)   # a coarse mesh keeps its layers further apart, or it slips between its own points
         s.E, Q, kb, s.par = bisagras(T, U, pz, P, A); s.kb = ar(kb * escala_b, F); s.nE = len(s.E); s.Ew = ar(s.E, wp.vec4i); s.Q = ar(Q, wp.vec4); s.rc = ar(np.zeros(s.nE) if pliegue is None else pliegue(s, X, T, U, pz), F); s.cf = comp
         vi, vj = anillos(T, n); s.vi, s.vj = ar(vi, I), ar(vj, I); z3 = lambda: wp.zeros(n, dtype=V3, device=dev); zm = lambda: wp.zeros(n, dtype=M3, device=dev)
         s._x = ar(X, V3); s.v, s.y, s.x0, s.f, s.r, s.z, s.p, s.q, s.dx = [z3() for _ in range(9)]; s.P, s.C, s.R = zm(), zm(), zm(); t3 = lambda: wp.zeros(len(T), dtype=V3, device=dev); s.nu, s.nv, s.gu, s.gv = t3(), t3(), t3(), t3(); s.H = wp.zeros(len(T), dtype=wp.vec4, device=dev); s.a, s.b = [wp.zeros(1, dtype=wp.float64, device=dev) for _ in range(2)]
@@ -218,7 +219,7 @@ class Cose:
             L(k_inercia, n, s._x, s.y, s.m, dt, s.f, s.P, s.C, s.fijo, s.kf); L(k_estira, len(s.T), s._x, s.T, s.D, s.A, s.K, s.S, s.cf, s.f, s.nu, s.nv, s.gu, s.gv, s.H, s.P); L(k_dobla, s.nE, s._x, s.Ew, s.Q, s.kb, s.rc, s.f, s.P)
             for c in s.capas: L(k_cuerpo, n, c['m'].id, s._x, s.x0, c['mv'], c['bo'], s.ar, s.g, c['h'] + extra, kc, s.mu, c['alc'], s.f, s.P, s.C)
             if s.nm: L(k_muelle, s.nm, s._x, s.ms, s.ml, s.f, s.P, s.mH, zm)
-            if propio: L(k_copia3, n, s._x, s.propia.points); s.propia.refit(); L(k_roce, n, s.propia.id, s._x, s.g, s.ar, kc * .5, s.vi, s.vj, s.f, s.P, s.C, s.x0, .3)
+            if propio: L(k_copia3, n, s._x, s.propia.points); s.propia.refit(); L(k_roce, n, s.propia.id, s._x, s.gr, s.ar, kc * .5, s.vi, s.vj, s.f, s.P, s.C, s.x0, .3)
             L(k_inv, n, s.P, s.R); L(k_ini, n, s.f, s.r, s.dx); L(k_mul, n, s.R, s.r, s.z); wp.copy(s.p, s.z); s.a.zero_(); L(k_dot, n, s.r, s.z, s.a)
             for j in range(cg):
                 L(k_diag, n, s.p, s.C, s.q); L(k_estira_H, len(s.T), s.p, s.T, s.D, s.A, s.K, s.nu, s.nv, s.gu, s.gv, s.H, s.q); L(k_dobla_H, s.nE, s.p, s.Ew, s.Q, s.kb, s.q)

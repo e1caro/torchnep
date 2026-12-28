@@ -199,7 +199,7 @@ def tubo(linea, radio, ref, largo0=0., giro=0., ancho=None):
 class Ronda:
     """Pieces that stand side by side round the trunk, in order from the front centre to the person's left. Each takes, at every height, the arc its width asks for,
     on a ring as long as all of them together: a skirt waits as a cone, a bodice as a tube. Above `sisa` (the armhole) the pieces stay upright."""
-    def __init__(s, C, sisa, d=.02, techo=1.3, brazos=False, suelo=0.): s.C, s.sisa, s.d, s.techo, s.br, s.suelo = C, sisa, d, techo, brazos, suelo; s.L = []
+    def __init__(s, C, sisa, d=.02, techo=1.3, brazos=False, suelo=0., dy=0.): s.dy = dy; s.C, s.sisa, s.d, s.techo, s.br, s.suelo = C, sisa, d, techo, brazos, suelo; s.L = []
     def mete(s, P): s.L.append(P); return s
     def ancho(s, poly, y):
         a, b = poly, np.roll(poly, -1, 0); lo, hi = np.full(len(y), 9.), np.full(len(y), -9.)
@@ -211,13 +211,13 @@ class Ronda:
         ys = np.linspace(min(p.poly[:, 1].min() for p in s.L), s.sisa, 80); E = [s.ancho(p.poly, np.clip(ys, p.poly[:, 1].min() + 1e-4, p.poly[:, 1].max())) for p in s.L]; W = np.array([h - l for l, h in E]); A = np.vstack([0 * W[:1], np.cumsum(W, 0)]); tot = A[-1]; cero = s.k0 if hasattr(s, 'k0') else 0
         G = []
         for y, t in zip(ys, tot):
-            q, L, ang = s.C.anillo(max(min(y, s.techo), s.suelo), s.br, s.d); d = s.d + max(0., (t - L[-1]) / (2 * np.pi)); q, L, ang = s.C.anillo(max(min(y, s.techo), s.suelo), s.br, round(d, 4)); G.append((q, L))
+            q, L, ang = s.C.anillo(max(min(y, s.techo), s.suelo) + s.dy, s.br, s.d); d = s.d + max(0., (t - L[-1]) / (2 * np.pi)); q, L, ang = s.C.anillo(max(min(y, s.techo), s.suelo) + s.dy, s.br, round(d, 4)); G.append((q, L))
         for i, p in enumerate(s.L):
             def f(P, i=i):
                 y = np.clip(P[:, 1], ys[0], ys[-1]); u = (P[:, 0] - np.interp(y, ys, E[i][0]) + np.interp(y, ys, A[i]) - np.interp(y, ys, s.cero(ys, E, A))) / np.interp(y, ys, tot); k = np.clip(np.searchsorted(ys, y) - 1, 0, len(ys) - 2); t = (y - ys[k]) / (ys[k + 1] - ys[k]); out = np.zeros((len(P), 3))
                 for m, w in ((k, 1 - t), (k + 1, t)):
                     for j in np.unique(m): z = m == j; q, L = G[j]; a = (u[z] % 1.) * L[-1]; out[z, 0] += w[z] * np.interp(a, L, q[:, 0]); out[z, 2] += w[z] * np.interp(a, L, q[:, 1])
-                out[:, 1] = P[:, 1]; return out
+                out[:, 1] = P[:, 1] + s.dy; return out
             p.pone = f
     def cero(s, ys, E, A):
         """the way along the ring where the front centre is: x = 0 of the first piece"""
@@ -227,12 +227,19 @@ class Ronda:
 def espejo(bordes): return [(n, [(-x, y) for x, y in p]) for n, p in bordes]
 
 
-def copa(sd, st, ancho, alto=None, facil=1.05):
-    """the cap of a sleeve for an armhole whose front measures sd and back st: height found so that the cap is `facil` times the armhole. Front at x < 0"""
-    def curvas(H):
-        w = ancho / 2; d = curva([(-w, 0), (-w * .72, H * .16), (-w * .47, H * .52), (-w * .22, H * .88), (0, H)]); t = curva([(0, H), (w * .26, H * .9), (w * .55, H * .55), (w * .78, H * .2), (w, 0)]); return d, t
-    a, b = .02, .26
-    for _ in range(40): H = (a + b) / 2; d, t = curvas(H); (a, b) = (a, H) if largo(d) + largo(t) > facil * (sd + st) else (H, b)
+def copa(sd, st, ancho, facil=1.05):
+    """the cap of a sleeve for an armhole whose front measures sd and back st: height and place of the crown found so that front and back are both `facil` times their side of the armhole. Front at x < 0. Gives height, front curve, back curve"""
+    w = ancho / 2
+    def curvas(H, e): a, b = w + e, w - e; return curva([(-w, 0), (-w + a * .28, H * .16), (-w + a * .53, H * .52), (-w + a * .78, H * .88), (e, H)]), curva([(e, H), (e + b * .26, H * .9), (e + b * .55, H * .55), (e + b * .78, H * .2), (w, 0)])
+    lo, hi = .01, .35; e = 0.
+    for _ in range(40):
+        H = (lo + hi) / 2; a, b = -w * .7, w * .7
+        for _k in range(30):
+            e = (a + b) / 2; d, t = curvas(H, e)
+            if largo(d) / sd > largo(t) / st: b = e
+            else: a = e
+        if largo(d) + largo(t) > facil * (sd + st): hi = H
+        else: lo = H
     return H, d, t
 
 
