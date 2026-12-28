@@ -6,6 +6,7 @@ import { clamp, damp, lerp, ev, opts, saveOpts, isTouch, rng } from './core.js';
 import { openLock } from './lock.js';
 import { tile, hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
 import { rotulo, losa, logoSVG } from './azulejo.js';
+import { openPlano, planoOpen, planoPad } from './plano.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -174,7 +175,7 @@ export class UI {
     return b;
   }
   _key(e) {
-    this._gesture();
+    this._gesture(); if (planoOpen()) return;      // the plan has the keyboard to itself
     const L = this._lp, c = e.code;
     if (L && this.stack.at(-1)?.el.contains(L.panel)) { e.stopPropagation(); return L.onKey(e, true); }
     const scope = this._scope();
@@ -237,11 +238,13 @@ export class UI {
   openPause() {
     if (this.modal || this.eng.fast) return;
     const p = this._panel('Pausa'), list = el('nav', 'mlist'), close = () => this._pop(s);
-    list.append(this._btn('mbtn', 'Seguir', close, { def: true }), this._btn('mbtn', 'Diario', () => this._journal()), this._btn('mbtn', 'Ajustes', () => this._settings()),
+    list.append(this._btn('mbtn', 'Seguir', close, { def: true }), this._btn('mbtn', 'Diario', () => this._journal()), this._btn('mbtn', 'Plano', () => this._plano()), this._btn('mbtn', 'Ajustes', () => this._settings()),
       this._btn('mbtn', 'Volver al último punto', async () => { if (await this._confirm('¿Volver atrás?', 'Vuelves al último punto guardao.')) { close(); ev.emit('restart'); } }),
       this._btn('mbtn', 'Salir al menú', async () => { if (await this._confirm('¿Salir al menú?', 'La partida se queda guardá en el último punto.')) { close(); ev.emit('quit'); } }));
     p.append(list); const s = this._push(p, { pause: true, back: close });
   }
+  /** The plan of Seville (js/plano.js) over an empty screen of the stack, which pauses the game and lets the mouse go. */
+  async _plano() { if (planoOpen() || this.eng.fast) return; const s = this._push(el('div'), { pause: true }); this._sfx('page'); try { await openPlano(this.eng); } catch (e) { console.warn('plano', e); this.toast('El plano no se deja abrir ahora mismo.'); } this._pop(s); }
   _journal() {
     const p = this._panel('Diario'), close = () => this._pop(s);
     if (this._objective) put(p, put(el('div', 'j-obj'), el('b', '', 'Ahora'), el('span', '', this._objective)));
@@ -250,7 +253,7 @@ export class UI {
     if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`, 'c-orange'); if (c.duende != null) row('duende', `${c.duende} de duende`, 'c-duende');
     if (c.tilesTotal) row('tile', `${c.tiles ?? 0} de ${c.tilesTotal} azulejos perdíos`, 'c-tile'); if (c.keys) row('key', `${c.keys} de las trece llaves`, 'c-key');
     if (jc.children.length) p.append(jc);
-    p.append(put(el('div', 'p-foot'), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
+    p.append(put(el('div', 'p-foot'), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Plano', () => this._plano()), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
     const s = this._push(p, { pause: true, back: close });
   }
   _settings() {
@@ -489,6 +492,7 @@ export class UI {
   update() {
     const now = performance.now(), dt = Math.min(0.1, (now - this._last) / 1000), inp = this.eng.input; this._last = now;
     const dev = inp?.lastDevice ?? (this.touch ? 'touch' : 'keys'); if (dev !== this._dev) { this._dev = dev; this._glyph(); }
+    if (planoOpen()) { planoPad(inp, dt); inp?.edges?.clear(); }
     if (this._lp) this._lp.tick(dt, inp);
     if (this.modal && !(this._lp && this.stack.at(-1)?.el.contains(this._lp.panel))) {
       if (inp) {
@@ -497,7 +501,7 @@ export class UI {
         else { if (inp.take('navUp')) this._nav(0, -1); if (inp.take('navDown')) this._nav(0, 1); if (inp.take('navLeft')) this._nav(-1, 0); if (inp.take('navRight')) this._nav(1, 0);
           if (inp.take('ok')) this._activate(); else if (inp.take('menuBack') | inp.take('menu')) this._back(); }
       }
-    } else if (this.playing && inp) { if (inp.take('menu')) this.openPause(); else if (inp.take('journal')) this._journal(); }
+    } else if (this.playing && inp) { if (inp.take('menu')) this.openPause(); else if (inp.take('journal')) this._journal(); else if (inp.take('map')) this._plano(); }
     this._lineTick(dt, inp);
     const cam = this.eng.gfx?.camera; if (cam && (this.hudOn || this.barks.length)) this._view.copy(cam.matrixWorld).invert();
     if (this.hudOn) this._hudTick(dt);

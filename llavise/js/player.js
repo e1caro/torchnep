@@ -10,7 +10,7 @@ export class Input {
   constructor(canvas) {
     this.canvas = canvas; this.keys = new Set(); this.move = { x: 0, y: 0 }; this.look = { x: 0, y: 0 }; this.edges = new Set(); this.held = new Set();
     this.locked = false; this.enabled = true; this.touch = isTouch; this.pad = null; this.padPrev = []; this.stick = { x: 0, y: 0 }; this.lookTouch = null; this.lastDevice = isTouch ? 'touch' : 'keys';
-    const map = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'use', Enter: 'use', KeyF: 'throw', KeyQ: 'lamp', Escape: 'menu', KeyP: 'menu', Tab: 'journal', KeyC: 'walk', KeyR: 'whistle' };
+    const map = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'use', Enter: 'use', KeyF: 'throw', KeyQ: 'lamp', Escape: 'menu', KeyP: 'menu', Tab: 'journal', KeyM: 'map', KeyC: 'walk', KeyR: 'whistle' };
     addEventListener('keydown', e => { const a = map[e.code]; if (!a) return; if (e.target?.tagName === 'INPUT' && e.code !== 'Escape') return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!this.keys.has(a)) this.edges.add(a); this.keys.add(a); this.lastDevice = 'keys'; });
     addEventListener('keyup', e => { const a = map[e.code]; if (a) this.keys.delete(a); });
     addEventListener('blur', () => this.keys.clear());

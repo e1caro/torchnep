@@ -1,32 +1,37 @@
 /* The plan of Seville (js/plano.js). Fonts and colours come from the interface's own variables. */
 .plano { position: fixed; inset: 0; z-index: 60; display: grid; grid-template: auto 1fr / 1fr minmax(15rem, 19rem); color: var(--cal, #efe7d6); background: var(--deep, #05071a); font-family: var(--text, inherit); opacity: 0; transition: opacity .25s; pointer-events: auto; }
 .plano.on { opacity: 1; }
-.plano header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: calc(.7rem + var(--sat, 0px)) calc(1.1rem + var(--sar, 0px)) .7rem calc(1.1rem + var(--sal, 0px)); border-bottom: 1px solid var(--line, rgba(217, 162, 63, .55)); }
-.plano h2 { margin: 0; font: 600 1.5rem/1.1 var(--title, inherit); color: var(--albero, #d9a23f); }
+.plano header { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: calc(.7rem + var(--sat, 0px)) calc(1.1rem + var(--sar, 0px)) calc(.7rem + 14px) calc(1.1rem + var(--sal, 0px)); }
+.plano header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--cenefa) 0 0 / 14px 14px; }      /* a row of star tiles between the plan and its heading */
+.plano h2 { margin: 0; --t: 25px; line-height: 0; }
 .plano header p { margin: 0; flex: 1 1 14rem; color: var(--dim, rgba(239, 231, 214, .62)); font-size: .95rem; }
 .plano-map { position: relative; overflow: hidden; min-width: 0; min-height: 0; cursor: grab; touch-action: none; }
 .plano-map.drag { cursor: grabbing; }
 .plano-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline-offset: -3px; }
-.plano button { min-width: 2.75rem; min-height: 2.75rem; padding: .3rem .8rem; border: 1px solid var(--line, rgba(217, 162, 63, .55)); background: var(--night, #0b1030); color: inherit; font: inherit; cursor: pointer; }
-.plano button:hover, .plano button[aria-pressed="true"] { background: var(--albero, #d9a23f); color: var(--deep, #05071a); }
+.plano button { min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; }      /* the look is .btn of ui.css */
+.plano .btn { padding: .3rem .95rem .4rem; }
+.plano .btn:hover { filter: brightness(1.12); }
 .plano button:focus-visible, .plano canvas:focus-visible { outline: 3px solid var(--lantern, #ffb45e); outline-offset: 2px; }
 .plano canvas:focus-visible { outline-offset: -3px; }
 .plano-layers { display: flex; }
-.plano-layers button + button { border-left: 0; }
-.plano-zoom { position: absolute; right: .8rem; bottom: calc(.8rem + var(--sab, 0px)); display: grid; gap: .35rem; }
-.plano-zoom button { font-size: 1.3rem; line-height: 1; padding: 0; }
+.plano-layers button + button { margin-left: 2px; }
+.plano-zoom { position: absolute; right: .8rem; bottom: calc(.8rem + var(--sab, 0px)); display: grid; gap: .5rem; }
+.plano-zoom .btn { font-size: 1.3rem; line-height: 1; padding: 0 0 .1rem; }
 .plano-credit { position: absolute; left: calc(.6rem + var(--sal, 0px)); bottom: calc(.4rem + var(--sab, 0px)); margin: 0; font-size: .72rem; color: var(--cal, #efe7d6); background: rgba(5, 7, 26, .72); padding: .1rem .4rem; pointer-events: none; }
 .plano-list { margin: 0; padding: .4rem 0 calc(.6rem + var(--sab, 0px)); list-style: none; overflow-y: auto; border-left: 1px solid var(--hair, rgba(239, 231, 214, .14)); touch-action: pan-y; }
+.plano-list button:hover { background: rgba(217, 162, 63, .2); }
 .plano-list button { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0 .5rem; width: 100%; padding: .5rem calc(1rem + var(--sar, 0px)) .5rem 1rem; border: 0; background: none; text-align: left; }
 .plano-list i { grid-row: span 2; width: .85rem; height: .85rem; margin-top: .25rem; transform: rotate(45deg); border: 2px solid var(--pin, var(--grate, #9db8ff)); }
 .plano-list .seen i { background: var(--pin, var(--grate, #9db8ff)); }
 .plano-list .here i { --pin: var(--orange, #f08a1c); background: var(--pin); }
 .plano-list small { color: var(--dim, rgba(239, 231, 214, .62)); font-size: .85rem; }
-.plano-list button:hover small { color: inherit; }
 @media (max-width: 760px), (orientation: portrait) {
   .plano { grid-template: auto 1fr minmax(6rem, 28%) / 1fr; }
   .plano header p { display: none; }
-  .plano h2 { flex: 1; font-size: 1.2rem; }
+  .plano header { gap: .5rem .6rem; padding-left: calc(.7rem + var(--sal, 0px)); padding-right: calc(.7rem + var(--sar, 0px)); }
+  .plano h2 { flex: 1; --t: 15px; }
+  .plano .btn { padding-left: .7rem; padding-right: .7rem; font-size: 18px; }
+  .plano-zoom { bottom: calc(2.2rem + var(--sab, 0px)); }
   .plano-list { border-left: 0; border-top: 1px solid var(--line, rgba(217, 162, 63, .55)); }
 }
 @media (prefers-reduced-motion: reduce) { .plano { transition: none; } }
