@@ -1,0 +1,145 @@
+{
+ "pano": {
+  "mide": [
+   0.1181,
+   0.122
+  ],
+  "rugosa": 0.811,
+  "varia": 0.075,
+  "mapa_r": true,
+  "de": "caban",
+  "i": 0
+ },
+ "lana": {
+  "mide": [
+   0.0907,
+   0.1024
+  ],
+  "rugosa": 0.665,
+  "varia": 0.027,
+  "mapa_r": false,
+  "de": "terlenka",
+  "i": 1
+ },
+ "espiga": {
+  "mide": [
+   0.135,
+   0.1162
+  ],
+  "rugosa": 0.861,
+  "varia": 0.034,
+  "mapa_r": false,
+  "de": "poly_wool_herringbone",
+  "i": 2
+ },
+ "lino": {
+  "mide": [
+   0.1036,
+   0.1108
+  ],
+  "rugosa": 0.718,
+  "varia": 0.063,
+  "mapa_r": true,
+  "de": "rough_linen",
+  "i": 3
+ },
+ "terciopelo": {
+  "mide": [
+   0.1187,
+   0.1126
+  ],
+  "rugosa": 0.726,
+  "varia": 0.063,
+  "mapa_r": true,
+  "de": "velour_velvet",
+  "i": 4
+ },
+ "saten": {
+  "mide": [
+   0.0718,
+   0.0841
+  ],
+  "rugosa": 0.496,
+  "varia": 0.02,
+  "mapa_r": false,
+  "de": "crepe_satin",
+  "i": 5
+ },
+ "vaquero": {
+  "mide": [
+   0.0904,
+   0.0809
+  ],
+  "rugosa": 0.789,
+  "varia": 0.033,
+  "mapa_r": false,
+  "de": "denim_fabric_05",
+  "i": 6
+ },
+ "sarga": {
+  "mide": [
+   0.0801,
+   0.0974
+  ],
+  "rugosa": 0.789,
+  "varia": 0.039,
+  "mapa_r": false,
+  "de": "denim_fabric_04",
+  "i": 7
+ },
+ "punto": {
+  "mide": [
+   0.0895,
+   0.0722
+  ],
+  "rugosa": 0.802,
+  "varia": 0.029,
+  "mapa_r": false,
+  "de": "cotton_jersey",
+  "i": 8
+ },
+ "canale": {
+  "mide": [
+   0.0825,
+   0.0791
+  ],
+  "rugosa": 0.663,
+  "varia": 0.038,
+  "mapa_r": false,
+  "de": "jogging_melange",
+  "i": 9
+ },
+ "cuero": {
+  "mide": [
+   0.176,
+   0.1771
+  ],
+  "rugosa": 0.661,
+  "varia": 0.165,
+  "mapa_r": true,
+  "de": "brown_leather",
+  "i": 10
+ },
+ "lona": {
+  "mide": [
+   0.0867,
+   0.0997
+  ],
+  "rugosa": 0.808,
+  "varia": 0.013,
+  "mapa_r": false,
+  "de": "stretch_poplin",
+  "i": 11
+ },
+ "brocado": {
+  "mide": [
+   0.253,
+   0.384
+  ],
+  "rugosa": 0.716,
+  "varia": 0.034,
+  "mapa_r": false,
+  "de": "floral_jacquard",
+  "i": 12
+ }
+}

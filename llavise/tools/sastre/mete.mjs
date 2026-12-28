@@ -1,0 +1,29 @@
+// What hace.py wrote -> assets/ropa/<garment>.glb, and assets/ropa/movil/<garment>.glb for phones (the two lighter levels, smaller picture).
+//   node mete.mjs <folder of drapes> <assets/ropa> garment,garment...      run it where node_modules has gltf-transform, meshoptimizer and sharp
+// Format: handoff/personajes/ROPA.md
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { pathToFileURL } from 'url';
+const rq = createRequire(path.join(process.cwd(), 'x.js')), im = n => import(pathToFileURL(rq.resolve(n))), pick = m => m.default?.NodeIO || m.default?.reorder || m.default?.EXTTextureWebP || m.default?.MeshoptEncoder ? m.default : m;
+const { NodeIO, Document } = pick(await im('@gltf-transform/core')), { ALL_EXTENSIONS, EXTMeshoptCompression, EXTTextureWebP } = pick(await im('@gltf-transform/extensions')), { reorder, quantize } = pick(await im('@gltf-transform/functions')), { MeshoptDecoder, MeshoptEncoder } = pick(await im('meshoptimizer')), sharp = (await im('sharp')).default;
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), [src, dst, names] = process.argv.slice(2);
+// 4x4 matrices, columns first, rotation and place only
+const inv = m => { const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0], t = [m[12], m[13], m[14]]; return [...r, ...[0, 1, 2].map(i => -(r[i] * t[0] + r[i + 4] * t[1] + r[i + 8] * t[2])), 1]; };
+const mul = (a, b) => { const o = Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const lin = h => [0, 2, 4].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+
+for (const name of names.split(',')) for (const [out, niv, lado, qn, qa] of [[dst, [0, 1, 2], 0, 86, 70], [dst + '/movil', [1, 2], 1024, 80, 0]]) {
+  const dir = `${src}/${name}`, meta = JSON.parse(fs.readFileSync(dir + '/meta.json')), d = new Document(), b = d.createBuffer(), sc = d.createScene(); d.createExtension(EXTTextureWebP).setRequired(true); d.getRoot().getAsset().generator = 'Llavisé: tools/sastre'; fs.mkdirSync(out, { recursive: true });
+  const rd = (k, T) => { const f = fs.readFileSync(`${dir}/${k}.bin`); return new T(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength)); }, A = (t, a) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
+  // the bones it uses and those above them, with the names of rigs.json
+  const usa = new Set(); for (const i of niv) { const J = rd(i + '_jo', Uint8Array), W = rd(i + '_we', Uint8Array); J.forEach((j, k) => W[k] && usa.add(j)); } for (const j of [...usa]) for (let p = j; p >= 0; p = meta.padre[p]) usa.add(p);
+  const L = [...usa].sort((a, b) => a - b), de = new Map(L.map((j, i) => [j, i])), nodos = L.map(j => { const p = meta.padre[j], m = p >= 0 ? mul(inv(meta.rest[p]), meta.rest[j]) : meta.rest[j]; return d.createNode(meta.huesos[j].replaceAll('_', ' ')).setMatrix(m); }); L.forEach((j, i) => { const p = meta.padre[j]; if (p >= 0) nodos[de.get(p)].addChild(nodos[i]); else sc.addChild(nodos[i]); });
+  const piel = d.createSkin(name).setSkeleton(nodos[de.get(L.find(j => meta.padre[j] < 0))]).setInverseBindMatrices(A('MAT4', Float32Array.from(L.flatMap(j => inv(meta.rest[j]))))); nodos.forEach(n => piel.addJoint(n));
+  const tex = async (k, q, w, pone = x => x) => d.createTexture(`${name}_${k}`).setMimeType('image/webp').setImage(await pone(sharp(`${dir}/${k}.png`).resize(w || null)).webp({ quality: q, effort: 6, smartSubsample: true }).toBuffer()), mat = d.createMaterial(name).setRoughnessFactor(.9).setMetallicFactor(0).setDoubleSided(true).setBaseColorFactor([...lin(meta.telas?.[0]?.color ?? '808080'), 1]).setNormalTexture(await tex('n', qn, lado));
+  if (qa) mat.setOcclusionTexture(await tex('ao', qa, 1024));   // half the size: shade has no sharp edges. Phones take it from the vertex colour
+  const tris = [], extras = { clase: meta.clase, orden: meta.orden, telas: meta.telas, ...(meta.choques ? { choques: meta.choques } : {}) };
+  for (const i of niv) {
+    const n = i ? `${name}_${i}` : name, idx = rd(i + '_idx', Uint32Array), pos = rd(i + '_pos', Float32Array), w = rd(i + '_we', Uint8Array), jo = rd(i + '_jo', Uint8Array).map((j, k) => w[k] ? de.get(j) : 0);
+    const pr = d.createPrimitive().setMaterial(mat).setIndices(A('SCALAR', pos.length / 3 < 65536 ? Uint16Array.from(idx) : idx)).setAttribute('POSITION', A('VEC3', pos)).setAttribute('NORMAL', A('VEC3', rd(i + '_nor', Float32Array))).setAttribute('TEXCOORD_0', A('VEC2', rd(i + '_uv0', Float32Array))).setAttribute('TEXCOORD_1', A('VEC2', rd(i + '_uv1', Float32Array))).setAttribute('COLOR_0', A('VEC4', rd(i + '_col', Uint8Array)).setNormalized(true)).setAttribute('JOINTS_0', A('VEC4', jo)).setAttribute('WEIGHTS_0', A('VEC4', w).setNormalized(true));
+    sc.addChild(d.createNode(n).setMesh(d.createMesh(n).addPrimitive(pr).setExtras(extras)).setSkin(piel)); tris.push(idx.length / 3); }
+  await d.transform(reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(NORMAL|TEXCOORD_0)$/, quantizeNormal: 10, quantizeTexcoord: 14 })); d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  const bin = await io.writeBinary(d), im_ = d.getRoot().listTextures().map(t => `${t.getName().slice(name.length + 1)} ${(t.getImage().byteLength / 1024).toFixed(0)}`); fs.writeFileSync(`${out}/${name}.glb`, bin); console.log(`${out.endsWith('movil') ? 'phone' : 'PC   '} ${name}: ${tris.join(' / ')} triangles, ${L.length} bones, ${(bin.length / 1024).toFixed(0)} KB (pictures: ${im_.join(', ')} KB)`);
+}
