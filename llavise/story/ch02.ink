@@ -4,6 +4,7 @@ VAR helped_encarna = true
 VAR tieso_toll = ""
 VAR tieso_pago = ""
 VAR encarna_hombro = false
+VAR murillo_visto = false
 
 === despertar ===
 Espe: Madeja. Quilla, son las... Ojú. Las nueve y pico.
@@ -362,4 +363,46 @@ Espe: ¡Que la comunidá la tengo pagá, Manolo! ¡Que el que la debe eres tú!
 === corral_b ===
 Vecino: ¿Tú no notas como un fresquito?
 Vecina: Es la Espe, que ha pasao. Santíguate. Y devuélveme el ventilador.
+-> END
+
+// ---------- optional encounters: the only ones in the quarter who look her in the face, and she does not wonder why
+
+=== irving ===
+En el portal, un señor con chistera apunta cosas en una libreta. Levanta la vista. Es el primero que la mira en toa la mañana. # codex:irving
+Irving: Muy buenos días tenga usted, señorita. ¿Ha descansado bien en el suelo?
+Espe: De escándalo. ¿Usté es el del piso turístico?
+Irving: Con encanto, sí, señora. Vine para unas semanas. En mil ochocientos veintiocho.
+Espe: ...Ya. Como to el mundo. Vienen pa el puente y se quedan.
+Irving: Permítame una pregunta de oficio. ¿Es usted leyenda, vecina o aparición? Lo llevo en columnas.
+Espe: Cerrajera.
+Irving: Cerrajera. Magnífico. La pondré en apariciones, a lápiz.
+Irving: Y no se disguste si hoy la saludan poco. Al principio cuesta. Después se ahorra uno muchísima conversación.
+Espe: ¿Cómo dice?
+Irving: Buenos días, señorita. Se los doy dos veces. Por si acaso. # wait:0.6
+-> END
+
+=== donjuan ===
+Un caballero con capa y pluma, pegao a la pared, vigila la bocacalle como quien espera a un cobrador. # codex:don_juan
+Don Juan: Hablad bajito, os lo ruego. ¿Sigue la estatua en su puesto?
+Espe: ¿Qué estatua?
+Don Juan: La de Refinadores. Bronce, capa, espada y mal gesto.
+Espe: Hombre. Pero esa es de usté. Lo pone abajo.
+Don Juan: Por eso la temo, dama. Convidé a una estatua un día, y vino. Y se sentó. Y a esa la conozco yo: esa no espera a que inviten.
+Espe: Oiga, ¿y usté por qué me ve?
+Don Juan: Las muertas sois mi descanso. Ninguna se me ha muerto luego.
+Espe: Yo no estoy muerta.
+Don Juan: Yo tampoco lo creía. Y ya ves: van siete óperas.
+-> END
+
+=== murillo_sc ===
+~ murillo_visto = true
+Un señor redondo, con la bata llena de pintura, va contando pasos por el callejón. Se para. Mira el suelo. # codex:murillo_sc
+Murillo: Cuarenta y tres. Tampoco. Con permiso, hija: levante usté el pie.
+Espe: ¿Se le ha perdío algo?
+Murillo: Yo. Me enterraron ahí al lao, en Santa Cruz, cuando la plaza era iglesia. Luego vinieron los franceses, la tiraron, y pusieron la plaza. Con cuatro rosales. Con mu buena intención.
+Espe: ¿Y no sabe usté por dónde cae?
+Murillo: Por debajo. Empecé en medio de la plaza, y mire por dónde voy.
+Espe: ¿Y el día que se encuentre?
+Murillo: Me doy los buenos días, y a cenar. # wait:0.5
+Murillo: Usté tiene cara de que hoy tampoco la encuentra nadie. ...Pero yo la estoy viendo, ¿eh? Pa las caras tengo ojo.
 -> END

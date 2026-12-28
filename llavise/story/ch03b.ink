@@ -18,7 +18,7 @@ Sereno: Al del laurel. ¿Y al del garrote no? Mire usté que como visite a uno y
 Espe: ¿Se llevan mal?
 Sereno: No se hablan desde que los subieron. Cuatro siglos y medio, a nueve pasos, sin mirarse. Como dos cuñaos en una mudanza.
 Espe: ¿Y el pasaje a cómo está?
-Sereno: Yo no cobro en maravedíes. Yo cobro en chismes. Antes me sabía a qué hora volvía ca uno, y con quién. Ahora no vuelve nadie, y está uno seco.
+Sereno: Yo no cobro en maravedíes. Yo cobro en chismes. Antes me sabía a qué hora volvía cada uno, y con quién. Ahora no vuelve nadie, y está uno seco.
 * [Lo del Lagarto]
     Espe: El Lagarto lleva encima unas calabazas desde mil doscientos sesenta. Y no se atreve a entregarlas.
     Sereno: ¡De la infanta! ¡Lo sabía! ¡Si se le nota en el turbante!
@@ -42,14 +42,20 @@ Espe: ¿Pero no íbamos callaos? # auto:3
 Sereno: Si no canto la hora, sospechan. # auto:3.4
 Madeja: Barca. Con farol. A la izquierda. # auto:3.4
 Sereno: A los juncos. Agáchense ustedes. Y la chaqueta, más. # auto:4
+-> END
+= junco
 Familiar: ¡Alto! ¿Quién va? # auto:3
 Sereno: ¡Un junco! # auto:2.6
 Familiar: ¡Siga usté, junco! # auto:3.4
+-> END
+= voz
 De mu lejos, por encima del agua, llega una voz de mujer. Canta por tangos, despacio, pa ella sola. # auto:5
 Espe: ¿Quién es? # auto:2.6
 Sereno: La que canta. Chitón, que eso es gloria. # auto:4.4
 Madeja: No viene de ningún lao. Viene de tos. # auto:4
 Sereno: Cuando se calla, se oye crecer el agua. # auto:4
+-> END
+= cerca
 Espe: Qué grandes son. Desde la calle parecían de belén. # auto:4
 Sereno: Primero al del garrote. Al otro déjenlo pal final, que le gusta creerse que es por importancia. # auto:5
 -> END
@@ -153,9 +159,9 @@ Hércules: ¿Y bien? He estado mirando una nube. No hay nubes. ¿Y bien?
 = paz
 ~ columnas = "paz"
 Hércules: ...Se mojaban. Yo no volví a mirar, y se mojaban.
-El cuello de piedra cruje como un portón. Por primera vez desde 1574, Hércules mira a su derecha. # sfx:stone_move
+El cuello de piedra cruje como un portón. Por primera vez desde 1574, Hércules mira a su derecha. # sfx:stone_move # look:hercules:cesar
 Hércules: ¡Eh! ¡El del muro!
-César: ...César escucha.
+César: ...César escucha. # look:cesar:hercules
 Hércules: Te quedó derecho.
 César: ...El sitio estaba bien elegido. César no lo dijo en su día. No encontró el momento.
 Espe: Cuatro siglos y medio. Pa dos frases.
@@ -163,13 +169,13 @@ Madeja: Y cortas.
 -> fin
 = guerra
 ~ columnas = "guerra"
-Hércules: ¡EH! ¡TÚ! ¡ALBAÑIL! # shake:0.4
-César: ¡César no es albañil! ¡César es el promotor!
+Hércules: ¡EH! ¡TÚ! ¡ALBAÑIL! # shake:0.4 # look:hercules:cesar
+César: ¡César no es albañil! ¡César es el promotor! # look:cesar:hercules
 Hércules: ¡Trece puertas y ni una ventana!
 César: ¡Gato!
 Hércules: ¡Calvo!
 Se hace un silencio. Hasta el agua se ha quedao mirando.
-César: ...El laurel es un honor. No es por eso.
+César: ...El laurel es un honor. No es por eso. # look:hercules # look:cesar
 Espe: Bueno. Hablarse, lo que es hablarse, se hablan.
 César: ¡Que abran el arca! ¡Que ese vea de una vez lo que es una puerta!
 -> fin
@@ -177,8 +183,8 @@ César: ¡Que abran el arca! ¡Que ese vea de una vez lo que es una puerta!
 ~ columnas = "tablas"
 Hércules: ¿Así lo ha dicho? ¿Con esa cara?
 Espe: Yo no tengo otra.
-Hércules: ¡Eh! ¡Tú! ¿Esta criatura da bien los recados?
-César: César iba a preguntar lo mismo. César le nota poca entrega.
+Hércules: ¡Eh! ¡Tú! ¿Esta criatura da bien los recados? # look:hercules:cesar
+César: César iba a preguntar lo mismo. César le nota poca entrega. # look:cesar:hercules
 Hércules: Eso me parecía.
 Espe: ¿Perdonen?
 Madeja: Espe. Calla. Se están hablando.
@@ -200,7 +206,7 @@ Sereno: Al plinto que está en el agua. Rodando. Y sin salpicar, que los colorao
 -> END
 
 === leones ===
-Dos columnas más finas y dos leones, ca uno abrazao a su escudo. Miran al sur, a la espalda de los otros dos.
+Dos columnas más finas y dos leones, cada uno abrazao a su escudo. Miran al sur, a la espalda de los otros dos.
 León Uno: ¡Alto!
 León Dos: ¡Quién osa!
 León Uno: «Quién osa» lo decía yo.
@@ -237,8 +243,8 @@ César: La tenía Bruto.
 -> END
 
 === plano ===
-Un pergamino como una sábana de matrimonio. Sevilla vista desde arriba, con la muralla alrededor, y de ca puerta, una raya que se va. # sfx:page # codex:el_plano
-Espe: Esto es un cuadro de luces. Doce interruptores y el general.
+Un pergamino como una sábana de matrimonio. Sevilla vista desde arriba, con la muralla alrededor, y de cada puerta, una raya que se va. # sfx:page # codex:el_plano # shot:cam_plano:plano:44
+Espe: Esto es un cuadro de luces. Doce interruptores y el general. # cam:auto
 Madeja: Esto es mi casa. Mi madre las decía en este orden, mientras me peinaba. Yo me creía que era una canción.
 Madeja: Macarena, a Mérida y parriba, hasta los hielos. Córdoba, a Córdoba. Esa es fácil.
 Madeja: La del Sol, a Levante, y en barco hasta Alejandría.
@@ -249,8 +255,8 @@ Espe: A la de la boda le pillaba aquí al lao.
 Madeja: Arenal, a La Habana y a Lima, y hay que echarse comida. Triana, a Lisboa. San Juan, a Londres, que es mu húmeda. Y la Barqueta, río arriba, hasta que se acabe el río.
 Espe: Doce. Y esta, que la raya no va pa ningún lao.
 Madeja: Esa se sale del papel.
-La raya número trece empieza en su puerta y a los dos dedos se para. El que la dibujaba levantó la pluma. Más arriba, sola, hay una gota de tinta.
-César: César hizo las puertas para entrar. Doce dan a la tierra. Esa ya estaba.
+La raya número trece empieza en su puerta y a los dos dedos se para. El que la dibujaba levantó la pluma. Más arriba, sola, hay una gota de tinta. # shot:cam_plano:plano:26
+César: César hizo las puertas para entrar. Doce dan a la tierra. Esa ya estaba. # cam:auto
 Madeja: Y tos los del mercao siguen ahí por culpa de doce nudos.
 César: Hay quien usa la muralla de César para que no salga nadie. Es coger la cuchara por el lado de la sopa.
 Espe: Madeja. ¿De cuántas tienes llave?
@@ -298,15 +304,21 @@ Espe: ¿Que se traga qué?
 -> END
 
 === huida ===
-Amolao: ¡No corran, señoras, que la multa es la misma! # auto:3
-Sereno: ¡A la izquierda! # auto:2
-Espe: ¿Qué izquierda? # auto:2
-Sereno: ¡La otra! # auto:2
+Amolao: ¡No corran, señoras, que la multa es la misma! # auto:2.6
+Sereno: ¡A la izquierda! # auto:1.8
+Espe: ¿Qué izquierda? # auto:1.8
+Sereno: ¡La otra! # auto:1.8
+-> END
+= puente
 Madeja: ¡Agacharse! # auto:2.4
 Espe: ¡La barca la quiero yo con techo! # auto:3
+-> END
+= rema
 Amolao: ¡Dice mi socio que la de amarillo rema fatal! # sfx:chiflo # auto:3.4
 Espe: ¡Si no estoy remando! # auto:2.4
 Madeja: ¡Que nos cogen! # auto:2.2
+-> END
+= oscuro
 Hércules: ¡Por el medio no, criatura! ¡Por un lado! # auto:3
 Sereno: ¡Por ahí! ¡Por lo oscuro! ¡Cabezas abajo! # auto:3
 -> END
@@ -318,7 +330,7 @@ Espe: ¿Y qué llevamos encima?
 Sereno: Trajano. La Campana. Sierpes. Van ustedes por debajo de los escaparates.
 Sereno: Una norma. De aquí a la plaza no se canta, no se silba y no se tiran monedas.
 Espe: ¿Y eso por qué?
-Algo mu grande pasa por debajo. Se levanta la proa. Se levanta la barca entera. Y al final, con muchísimo cuidao, se baja la popa. # shake:0.5 # sfx:splash
+Algo mu grande pasa por debajo. Se levanta la proa. Se levanta la barca entera. Y al final, con muchísimo cuidao, se baja la popa. # flag:c03b_pasa # shake:0.5 # sfx:splash
 Madeja: He contao hasta trece, y todavía estaba pasando.
 Espe: Eso ha sío una corriente.
 Sereno: Eso digo yo siempre.

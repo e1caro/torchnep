@@ -6,6 +6,8 @@ import { clamp, damp, lerp, ev, opts, saveOpts, isTouch, rng } from './core.js';
 import { openLock } from './lock.js';
 import { hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
 import { rotulo, losa, losaSVG, foto, FOTOS } from './azulejo.js';
+import { openPlano, planoOpen, planoPad } from './plano.js';
+import { numero } from './placas.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -25,7 +27,7 @@ const MUROS = { muro: [1920, 1080, 0.325, 0.215, 0.40, 0.2, 0.1], muro_v: [1080,
 const narrow = () => innerWidth < 700;
 const plaque = (cls, text, o = {}) => put(el('h2', cls), rotulo(text, { cols: narrow() ? 9 : 14, ...o }));   // a heading in tiles
 const paras = (parent, text) => { for (const t of String(text ?? '').split(/\n+/)) if (t.trim()) parent.append(el('p', '', t.trim())); return parent; };
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) || 1; };
 const reduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
@@ -116,7 +118,7 @@ export class UI {
     this.loadAct.textContent = ch.act ? `${ch.act.name}: ${ch.act.title}` : ''; this.loadSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => el(i ? 'i' : 'b', '', t)));
     const pic = document.createElement('picture'), v = document.createElement('source'), img = new Image(); v.media = '(orientation: portrait)'; v.srcset = `assets/placas/${id}_v.webp`; img.alt = title ?? '';
     this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = done; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
-    img.src = `assets/placas/${id}.webp`; pic.append(v, img); this.loadPic.append(pic);
+    img.src = `assets/placas/${id}.webp`; pic.append(v, img); const f = el('div', 'f'); f.innerHTML = numero(id, ch.epilogue ? '' : 'Capítulo ' + (ROMAN[ch.n] ?? ch.n)); f.prepend(pic); this.loadPic.append(f);
   }
   /** Leaves the chapter's photograph up long enough to be read; any key or tap goes on. */
   plateHold(sec = 3.4) {
@@ -176,7 +178,7 @@ export class UI {
     return b;
   }
   _key(e) {
-    this._gesture();
+    this._gesture(); if (planoOpen()) return;      // the plan has the keyboard to itself
     const L = this._lp, c = e.code;
     if (L && this.stack.at(-1)?.el.contains(L.panel)) { e.stopPropagation(); return L.onKey(e, true); }
     const scope = this._scope();
@@ -241,7 +243,7 @@ export class UI {
         const act = ACTS.find(a => c.n <= a.to) ?? ACTS.at(-1); let grid = grids.get(act);
         if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); body.append(put(el('section', 'act'), h, grid)); }
         const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'), num = ROMAN[c.n] ?? String(c.n ?? ''); b.setAttribute('aria-label', `Capítulo ${num}: ${c.unlocked ? c.title : 'todavía no has llegao'}`);
-        put(b, put(el('span', 'e'), emblema(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked), el('span', 'n', num)), put(t, c.unlocked ? losa(c.title, { cols: 11 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
+        put(b, put(el('span', 'e'), emblema(hasTile(c.id) ? c.id : c.id.slice(0, 4), !c.unlocked), el('span', 'n', num)), put(t, c.unlocked ? losa(c.title, { cols: 11 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
       }
       put(p, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));
       const s = this._push(p, { pause: this._paused, back: () => done(null), cls: 'cap-scr', scrim: 'clear' });
@@ -252,11 +254,13 @@ export class UI {
   openPause() {
     if (this.modal || this.eng.fast) return;
     const p = this._panel('Pausa', null, 'nogal pausa'), list = el('nav', 'mlist'), close = () => this._pop(s);
-    list.append(this._btn('mbtn', 'Seguir', close, { def: true }), this._btn('mbtn', 'Diario', () => this._journal()), this._btn('mbtn', 'Ajustes', () => this._settings()),
+    list.append(this._btn('mbtn', 'Seguir', close, { def: true }), this._btn('mbtn', 'Diario', () => this._journal()), this._btn('mbtn', 'Plano', () => this._plano()), this._btn('mbtn', 'Ajustes', () => this._settings()),
       this._btn('mbtn', 'Volver al último punto', async () => { if (await this._confirm('¿Volver atrás?', 'Vuelves al último punto guardao.')) { close(); ev.emit('restart'); } }),
       this._btn('mbtn', 'Salir al menú', async () => { if (await this._confirm('¿Salir al menú?', 'La partida se queda guardá en el último punto.')) { close(); ev.emit('quit'); } }));
     this._llavero(list); p.b.append(list); const s = this._push(p, { pause: true, back: close });
   }
+  /** The plan of Seville (js/plano.js) over an empty screen of the stack, which pauses the game and lets the mouse go. */
+  async _plano() { if (planoOpen() || this.eng.fast) return; const s = this._push(el('div'), { pause: true }); this._sfx('page'); try { await openPlano(this.eng); } catch (e) { console.warn('plano', e); this.toast('El plano no se deja abrir ahora mismo.'); } this._pop(s); }
   _journal() {
     const p = el('div', 'panel libro diario'), a = el('div', 'lb-i'), d = el('div', 'lb-d'), close = () => this._pop(s), jc = el('div', 'j-counts'), c = this._counts, got = this.cx.got.size, all = this.cx.entries.length; put(p, a, d);
     put(a, plaque('p-title', 'Diario'), put(el('div', 'j-obj'), el('b', '', 'Ahora'), el('span', '', this._objective ?? 'Na por ahora.')));
@@ -264,7 +268,7 @@ export class UI {
     if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`); if (c.duende != null) row('duende', `${c.duende} de duende`);
     if (c.tilesTotal) row('tile', `${c.tiles ?? 0} de ${c.tilesTotal} azulejos perdíos`); if (c.keys) row('key', `${c.keys} de las trece llaves`);
     if (jc.children.length) put(d, el('div', 'j-k', 'Lo que llevas'), jc);
-    d.append(put(Object.assign(el('div', 'p-foot'), { style: 'margin-top:auto' }), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
+    d.append(put(Object.assign(el('div', 'p-foot'), { style: 'margin-top:auto' }), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Plano', () => this._plano()), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
     const s = this._push(p, { pause: true, back: close, cls: 'lb-scr' });
   }
   _settings() {
@@ -501,6 +505,7 @@ export class UI {
   update() {
     const now = performance.now(), dt = Math.min(0.1, (now - this._last) / 1000), inp = this.eng.input; this._last = now;
     const dev = inp?.lastDevice ?? (this.touch ? 'touch' : 'keys'); if (dev !== this._dev) { this._dev = dev; this._glyph(); }
+    if (planoOpen()) { planoPad(inp, dt); inp?.edges?.clear(); }
     if (this._lp) this._lp.tick(dt, inp);
     if (this.modal && !(this._lp && this.stack.at(-1)?.el.contains(this._lp.panel))) {
       if (inp) {
@@ -509,7 +514,7 @@ export class UI {
         else { if (inp.take('navUp')) this._nav(0, -1); if (inp.take('navDown')) this._nav(0, 1); if (inp.take('navLeft')) this._nav(-1, 0); if (inp.take('navRight')) this._nav(1, 0);
           if (inp.take('ok')) this._activate(); else if (inp.take('menuBack') | inp.take('menu')) this._back(); }
       }
-    } else if (this.playing && inp) { if (inp.take('menu')) this.openPause(); else if (inp.take('journal')) this._journal(); }
+    } else if (this.playing && inp) { if (inp.take('menu')) this.openPause(); else if (inp.take('journal')) this._journal(); else if (inp.take('map')) this._plano(); }
     this._lineTick(dt, inp);
     const cam = this.eng.gfx?.camera; if (cam && (this.hudOn || this.barks.length)) this._view.copy(cam.matrixWorld).invert();
     if (this.hudOn) this._hudTick(dt);

@@ -1,6 +1,7 @@
 // Capítulo 8b — La Caridad. La casa que recibe, el libro de los que llegan y un papel firmao por el peor hombre del mundo.
 // Escrito en andaluz, según la guía de STORY.md. Las variables se guardan solas en el juego.
 VAR fe_vida = false
+VAR murillo_visto = false
 VAR registro = "none"
 VAR mercy_ortiz = false
 
@@ -40,7 +41,7 @@ Madeja: Cuando toca la campanilla, cierran los ojos y rezan. Son buenísimos. Se
 
 === bajarse_fin ===
 La comitiva dobla la esquina, con sus velas, su campanilla y las andas vacías. No se ha enterao nadie. # shot:camCortejo:cortejo:46
-Bernardo: Hermano, esta pesa ca vez menos.
+Bernardo: Hermano, esta pesa cada vez menos.
 Facundo: Eso es de tanto rezarle.
 Espe: Ea. Ya me pueden enterrar tranquilos. # cam:auto
 -> END
@@ -78,7 +79,7 @@ Espe: ¿Eso es una tumba?
 Mañara: La mía. Lea, lea, que la redacté yo.
 Espe: «Aquí yacen los huesos y cenizas del peor hombre que ha habido en el mundo». ...¿Y qué barre usté?
 Mañara: Las cenizas. To los días. Y no sale na. # codex:manara
-Mañara: Escribí un libro, hija. Que somos polvo. Que somos gusanos. Un gusano en ca página. Me traen aquí, abro los ojos, y to el mundo estupendamente. Tres siglos y medio llevo con la cara colorá.
+Mañara: Escribí un libro, hija. Que somos polvo. Que somos gusanos. Un gusano en cada página. Me traen aquí, abro los ojos, y to el mundo estupendamente. Tres siglos y medio llevo con la cara colorá.
 Espe: Qué corte.
 Mañara: Ni un gusano. Lo tengo mirao.
 Espe: Yo vengo de mi entierro. Del tercero.
@@ -98,7 +99,7 @@ Mañara: Ese título es mío. Está en piedra.
 Espe: Ese fraile me ha apuntao por difunta. Con su hora y to.
 Mañara: En Triana apuntan a los que hay que dar por muertos. Aquí apuntamos a los que llegan. Son dos libros. Y yo daría un brazo por que dijeran lo mismo.
 Espe: ¿Y el de usté se puede ver?
-Mañara: Está en la sacristía, en un arca de tres llaves. Una ca hermano, pa que no la pueda abrir uno solo. La de Bernardo está con la campanilla. La de Facundo, en la sopa.
+Mañara: Está en la sacristía, en un arca de tres llaves. Una cada hermano, pa que no la pueda abrir uno solo. La de Bernardo está con la campanilla. La de Facundo, en la sopa.
 Espe: ¿Y la suya?
 Mañara: La tiré al río, por no caer en la tentación. Y no me acuerdo de cuál era.
 Tres golpes en la puerta de la calle. Mu educaos. # sfx:crate
@@ -142,8 +143,13 @@ Murillo: Bartolomé, pa servirla. Los de los pobres son míos. Bueno: los huecos
 Murillo: Yo, que pa ir a Madrí me tuvieron que empujar. Y mis cuadros, con abrigo.
 Valdés Leal: Los míos no se los llevó nadie. # wait:0.8
 Murillo: Hombre, es que el tuyo quita las ganas de cenar.
-Espe: ¿Usté no tendrá una tumba en mi plaza? En la de Santa Cruz.
-Murillo: ¡Ahí debajo estoy! O estaba. Tiraron la iglesia y no me encuentra nadie. Si me ve usté, avise.
+{ murillo_visto:
+    Espe: ¿Se encontró usté?
+    Murillo: ¡La del callejón! No. Voy ya por Mateos Gago. Si me ve usté, avise.
+- else:
+    Espe: ¿Usté no tendrá una tumba en mi plaza? En la de Santa Cruz.
+    Murillo: ¡Ahí debajo estoy! O estaba. Tiraron la iglesia y no me encuentra nadie. Si me ve usté, avise.
+}
 Benítez: Santa Bárbara bendita... ¡La sacristía está cerrá, mi alguacil! ¡Por dentro! # auto:3.4
 Valdés Leal: Esa no va con llave. Va con la balanza. En este plato, «ni más». En este otro, «ni menos». El día que se quede derecha, se abre. No se ha quedao nunca.
 Murillo: Porque le echas sermones. Échale pan.
@@ -230,7 +236,7 @@ Mañara: «Y con hambre». Esto en Triana se llama fe de vida. Falta un testigo 
     Le pinta una calavera chica, con su sombra. Se lo piensa, y le pone un lacito.
     Valdés Leal: Es que está usté viva. Algo hay que hacer.
 - Espe: ¿Y esto vale?
-Mañara: Aquí, pa reírse un rato. Arriba, el día que alguien la mire a la cara y le diga su nombre, será verdá. Un papel no hace verdá na, hija. Le guarda el sitio. # give:fe de vida:1 # flag:fe_vida:true # codex:fe_vida
+Mañara: Aquí, pa reírse un rato. Arriba, el día que alguien la mire a la cara y le diga su nombre, será verdá. Un papel no hace verdá na, hija. Le guarda el sitio. # give:fe de vida:1 # codex:fe_vida
 ~ fe_vida = true
 Espe dobla el papel y se lo guarda donde llevaba las llaves de su casa.
 Eusebio: Perdonen ustedes. ¿De esos me haría usté otro? # sfx:crate
@@ -262,7 +268,7 @@ Mañara: Y al salir písenme la losa, hagan el favor. Las dos. Con ganas.
 -> END
 
 === caneria ===
-Madeja: «Hermano, esta pesa ca vez menos». ...Ah. Porque no estabas. # auto:4.5
+Madeja: «Hermano, esta pesa cada vez menos». ...Ah. Porque no estabas. # auto:4.5
 Espe: Llevo media hora esperándola, Madeja. # auto:2.6
 Madeja: Es que he comío mucho. # auto:2.4
 -> END

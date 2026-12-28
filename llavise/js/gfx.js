@@ -164,7 +164,7 @@ export class Gfx {
     this.pKey = new THREE.PointLight(0xffe4c4, 0, 7, 1.6); this.pRim = new THREE.PointLight(0xa9c6ff, 0, 5, 1.6); this.scene.add(this.pKey, this.pRim); this.subject = null; this.pK = 0;
     this.fillMats = new Set(); this.fillK = 1;
     this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
-    this.scene.fog = new THREE.FogExp2(0x10163a, 0.02);
+    this.scene.fog = new THREE.FogExp2(0x10163a, 0.02); this.scene.matrixWorldAutoUpdate = false;   // render() does it
 
     const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
       uniforms: { top: { value: C(0) }, horizon: { value: C(0) }, ground: { value: C(0) }, bodyDir: { value: V(0, 1, 0) }, bodyCol: { value: C(0xffffff) }, kind: { value: 2 }, t: { value: 0 } } }));
@@ -187,7 +187,7 @@ export class Gfx {
     this.ao = null;
     if (Q.ao) {
       try {
-        const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 4, 4);
+        const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 4, 4); ao.autoDetectTransparency = false;   // left on, it turns transparencyAware on by itself at the first glass or glow, and draws the whole scene and its shadows twice more every frame
         Object.assign(ao.configuration, { aoRadius: 1.4, distanceFalloff: 1.0, intensity: 2.6, halfRes: Q.aoHalf, transparencyAware: false, color: new THREE.Color(0x05060f) });
         ao.setQualityMode(Q.level === 'high' ? 'Medium' : 'Low');
         composer.addPass(ao);
@@ -241,7 +241,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -260,7 +260,7 @@ export class Gfx {
     const n = lamps.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), c = new THREE.Color();
     lamps.forEach((l, i) => { pos.set([l.pos.x, l.pos.y, l.pos.z], i * 3); c.set(l.color ?? 0xffb45e); col.set([c.r, c.g, c.b], i * 3); size[i] = (l.intensity ?? 1) * 1.0; });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('size', new THREE.BufferAttribute(size, 1));
-    const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,   // adds light and leaves alpha alone: later passes read it, and every halo showed its square
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
       // the halo is capped at a fifth of the picture's height whatever the resolution, and thins out when the lens is right beside the lamp, so a small screen is not whited out
       vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, min(220.0, px*0.4)); }`,
@@ -306,6 +306,8 @@ export class Gfx {
 
   renderReflection() {
     const R = this.reflect, cam = this.camera; if (!R) return;
+    // the mirror is not in the picture: nothing to draw (it keeps the last one)
+    const fr = this._fr ??= new THREE.Frustum(); (this._pm ??= new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(this._pm); if (!fr.intersectsObject(R.mesh)) return;
     const camPos = V().setFromMatrixPosition(cam.matrixWorld); if (camPos.y <= R.y + 0.05) return;
     const n = V(0, 1, 0), p0 = V(camPos.x, R.y, camPos.z), rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
     const view = p0.clone().sub(camPos).reflect(n).negate().add(p0);
@@ -316,9 +318,14 @@ export class Gfx {
     q.x = (Math.sign(cp.x) + pe[8]) / pe[0]; q.y = (Math.sign(cp.y) + pe[9]) / pe[5]; q.z = -1; q.w = (1 + pe[10]) / pe[14];
     cp.multiplyScalar(2 / cp.dot(q)); pe[2] = cp.x; pe[6] = cp.y; pe[10] = cp.z + 1 - 0.003; pe[14] = cp.w;
     const r = this.renderer, vis = this.waters.map(w => w.visible), au = r.shadowMap.autoUpdate, glow = this.glow?.visible;
+    const skip = (this.mirrorSkip?.(camPos) ?? []).filter(o => o.visible); skip.forEach(o => o.visible = false);      // what a level does not want to pay for twice
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
-    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null);
-    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
+    // The cut of the mirror takes the place of the far plane, so three keeps everything behind her too: leave out what the mist hides (nine tenths gone), and what would be a few pixels in moving water.
+    const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
+    const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
+    const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
+    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); for (const o of off) o.visible = true; off.length = 0;
+    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
   /**
@@ -392,7 +399,7 @@ export class Gfx {
 
   render(dt) {
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
-    this.renderer.info.reset();
+    this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
     this.composer.render(dt);
   }

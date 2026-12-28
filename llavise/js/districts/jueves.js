@@ -182,6 +182,9 @@ export default {
     w.sign('Corral del Candao', -18.72, 3.4, 7.8, 90);
     // Calle Guadiana: nobody's street at this hour
     clutter(w, -29, 9.5, { n: 3, kinds: ['caja', 'barril'], seed: 51, r: 0.7 }); clutter(w, -23.6, -9.6, { n: 3, kinds: ['caja', 'cesta'], seed: 52, r: 0.6 }); w.add(P.maceta({ kind: 'floor', seed: 53 }), -29.4, -6, 0); w.add(P.maceta({ kind: 'floor', seed: 54 }), -29.3, 1.4, 0); w.add(P.tendedero({ len: 6, seed: 55 }), -26.6, -3, 0, 5.6); w.add(P.tendedero({ len: 6, seed: 56 }), -26.4, -15, 0, 5.2); w.add(P.farol({ kind: 'wall' }), -30.6, -13.4, 86, 3.2);
+    // the city's granary (el pósito), shut since 1521: a brick gate built against the front of a house, and three people before it
+    w.add(K.wall({ w: 2.9, h: 3.5, t: 0.34, mat: 'ladrillo', coping: 'flat', openings: [{ x: 0, w: 1.7, h: 2.5 }] }), -29.62, -28.6, 90); w.door('posito', K.door({ w: 1.7, h: 2.5, kind: 'studded' }), -29.62, -28.6, 90, { locked: true, script: true, pins: 3, kind: 'hierro', title: 'El pósito', swing: 1.95 });
+    w.sign('Pósito del pan', -29.43, 2.98, -28.6, 90, { w: 1.5, h: 0.34 }); w.lamp([-28.1, 2.9, -26.3], { color: 0xffb45e, intensity: 0.75, range: 8 }); w.add(P.farol({ kind: 'wall' }), -29.75, -26.3, 90, 2.9);
     // the arch: a piece of the old wall with a postigo in it, and what is behind
     for (const s of [-1, 1]) A.add(U.cityWall({ len: 2.7, h: 7.5, towers: 0 }), -32.4 + s * 5.3, -39.1, 0);
     A.door('muerte', U.gate({ kind: 'postigo', opening: 1.9 }), -32.4, -39.1, 0, { locked: true, pins: 4, kind: 'abajo', script: true, inward: true, title: 'Un arco condenao' });

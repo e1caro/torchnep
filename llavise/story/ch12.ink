@@ -105,7 +105,7 @@ Lucero: Nosotros salimos en la Gaceta. No llevó flores nadie.
 Lucero: No venimos a quemar a nadie, hija mía. Queremos la jurisdicción. Patrullar. Pedir los papeles. Que una madre vea un farol en la esquina y duerma tranquila.
 Espe: Arriba ya hay policía, padre. Con coche.
 Lucero: ¿Y mira? Nosotros miramos. Es la única caridá que no se acaba.
-Al pasar junto a un brasero, dos dedos con guante blanco. El fuego se apaga, y él ni se interrumpe. # sfx:hiss # flag:fin_snuff:1
+Al pasar junto a un brasero, dos deos con guante blanco. El fuego se apaga, y él ni se interrumpe. # sfx:hiss # flag:fin_snuff:1
 Lucero: Está escrito en la llave. «Dios abrirá, rey entrará.» Dios abrirá. Tú no eres más que la mano.
 Espe: ...Me acaba usté de tutear.
 Lucero: A las manos no se les habla de usté.
@@ -193,7 +193,7 @@ Maese: Primera estrofa. Corra, hija, que a los setenta compases yo me canso. # a
 
 === uno_hecho ===
 Lucero: Gracias, hijos míos. Por su seguridá: ya está bien de música. # shot:camLucero:@lucero:38
-Va de brasero en brasero. Dos dedos. Dos dedos. Se apagan como si nadie los hubiera encendío nunca. # sfx:hiss
+Va de brasero en brasero. Dos deos. Dos deos. Se apagan como si nadie los hubiera encendío nunca. # sfx:hiss
 Madeja: ¡Espe, la lumbre! ¡Que sin lumbre se le hielan los tubos! # cam:auto
 Espe: Que yo abro puertas. Que no llevo la calefacción.
 -> END
@@ -211,7 +211,7 @@ Lagarto: ¡Inmunidá diplomática! ¡Este brasero es suelo de Egipto! ¡Desde 12
 === dos_hecho ===
 Lucero: Entonces empezaremos por el otro lado. # shot:camLucero:@lucero:36
 No va pa los braseros. Va pa la gente.
-Pone dos dedos en la frente de Rocío, con mucho cuidao. No le hace daño. Le apaga el nombre. # shot:camSop:@rocio:36 # sfx:hiss
+Pone dos deos en la frente de Rocío, con mucho cuidao. No le hace daño. Le apaga el nombre. # shot:camSop:@rocio:36 # sfx:hiss
 Después, el de los relojes. Se le callan tos de golpe. # shot:camSop2:@custodio:36 # sfx:hiss
 Y después uno de los suyos. Benítez estaba llorando con la música, y eso no tiene formulario. # shot:camSop3:@benitez:36 # sfx:hiss
 Paqui: ¡A mí no se me pierde nadie! ¡Que los tengo etiquetaos! ...¡Mis gafas! ¡Que no veo lo que he puesto! ¡Dilo tú, Espe! # shot:camPaqui2:@paqui:34
@@ -284,7 +284,7 @@ Cabeza: Nos hemos entrado ya. No valió la pena.
 
 === nariz ===
 Cabeza: Y que alguien nos rasque la nariz, por el amor de Dios. # shot:camRey:reyL:28
-La Giganta alarga un dedo de bronce. Uno. Despacito. # shot:camRey2:@giganta:44
+La Giganta alarga un deo de bronce. Uno. Despacito. # shot:camRey2:@giganta:44
 Cabeza: Nos... Oh. Absolvemos. Absolvemos a todo el mundo. # shot:camRey:reyL:26
 -> END
 
@@ -399,7 +399,7 @@ Lejos cede una madera. Y otra. Y otra. Hasta doce. # sfx:gate_creak
 Espe: ¿Quién está abriendo eso? # shot:camEspe2:@espe:32
 Madeja: Nadie. Es por la mañana. # shot:camEspe2:@madeja:34
 Viene gente por toas las calles. Con maletas, con mulos, con el abrigo puesto. A una señora mu vieja la traen en una silla, y viene dando órdenes. # shot:camFila:camFilaL:52
-Madeja: Mi bisabuela. Y aquellas dos, ca una por una acera, son mis tías. Todavía no se hablan.
+Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Todavía no se hablan.
 { tren == "aviso":
     Y una que anda mu derecha, mirando pa tos laos, como quien se dejó algo en la lumbre. Se para. # shot:camTres:@madeja:34
     Madeja: No me he movío, mamá.

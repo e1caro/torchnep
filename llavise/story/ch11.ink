@@ -65,7 +65,7 @@ Remedios: En persona y con lo que le queda de chistera, hija. ¿Tienes fuego? Yo
 Niño: Yo he venío porque salió cara. Y le he dicho a la cara que era una cobarde, y ha salío cara otra vez. # sfx:coin
 Seño: «He venío». Un nueve. Un punto menos por la postura. Derecho, Niño, que tienes setenta años.
 { cabildo:
-- "todos": Tieso: El cabildo salió por aclamación, señora. El resto está repartío por la muralla, ca uno con su silla. Aquí venimos la junta directiva.
+- "todos": Tieso: El cabildo salió por aclamación, señora. El resto está repartío por la muralla, cada uno con su silla. Aquí venimos la junta directiva.
 - "justos": Tieso: El cabildo salió por un voto, señora. Estamos los justos. Al que falta le he traío la silla, pa que le dé vergüenza.
 - else: Tieso: Las sillas son del gremio. Con respaldo, que esto va pa largo.
 }
@@ -109,7 +109,7 @@ Remedios: Por la reja de la alcantarilla lo que se cuela es la luz fría. Se me 
 = escalera
 Seño: Queda la escalera del agua. Por ahí desembarcan, con el papel por delante. # shot:camEscalera:escalera:46
 * [La Remedios]
-    Remedios: Yo les doy un remedio a ca uno, y se curan, y pasan. Eso no te viene bien.
+    Remedios: Yo les doy un remedio a cada uno, y se curan, y pasan. Eso no te viene bien.
     -> escalera
 * [Con un papel, la Seño]
     Espe: ¿Usté les ha visto la ortografía a los formularios?
@@ -225,7 +225,7 @@ Maese: Solo cuando paro, niña. Así que no paro.
 === dos_mas ===
 Madeja: Uno. # auto:1.6
 Espe: ¿Qué haces con el hilo? # auto:2
-Madeja: Un nudo por ca uno que viene. Pa contarlos a la vuelta. # auto:3.4
+Madeja: Un nudo por cada uno que viene. Pa contarlos a la vuelta. # auto:3.4
 -> END
 
 === uno_mas ===
@@ -237,7 +237,7 @@ Madeja: ...Ah. Porque dicen que venían y no venían. # auto:3
 Van llegando al muelle sin luz, tentando la paré. Los que venden, los que piden, los que se ahogaron aquí mismo con la paga de las Indias en el bolsillo. # shot:camGente:mirGente:54
 Espe: Ojú. ¿Han venío tos?
 Madeja: Trece por trece. Y los que sobran.
-Un señor en toga, con una bufanda verdiblanca, pasa el dedo por una tablilla de cera. # cam:auto
+Un señor en toga, con una bufanda verdiblanca, pasa el deo por una tablilla de cera. # cam:auto
 Publio: Publio, de Híspalis, siglo segundo. De cadenas sé un rato: las hacía mi cuñao. La vuelta de más adentro es nuestra. No me la rayes.
 Yoni: ¡Quilla, qué chaqueta más guapa! El Yoni, del ochenta y cuatro. Yo traigo el loro. ¡Seis pilas gordas!
 Colás: ¿Loro? Eso es un arca con voces. Nicolás, gaviero, mil quinientos ochenta y siete. De cabrestantes, lo que usté mande.
@@ -261,7 +261,7 @@ Mateo: Buenas noches. Siento el retraso. He tirao por la Puerta de Triana y resu
 Espe: Hace siglo y medio, Mateo. ¿Usté ha venío andando?
 Mateo: Arrastrándome, con dignidá. No me tengas lástima: me duelen las rodillas, y no tengo. ¿Dónde estorbo más?
 Publio: ¡Paisano! ¿Tú no eras el de la esquina, el que no se arrodillaba?
-Mateo: Y sigo. Cuidao con el nido, que hay tres huevos.
+Mateo: Y sigo. Cuidao con el nío, que hay tres huevos.
 -> END
 
 === nadie_mas ===
@@ -349,14 +349,14 @@ Madeja: Que no la fuerces. Está cerrá por pena, no por hierro. Cuenta hasta tr
 -> END
 
 === barriles ===
-Espe: Tres. Ya no me sé el nombre de los dedos. # sfx:lock_open
+Espe: Tres. Ya no me sé el nombre de los deos. # sfx:lock_open
 Lucero: Al muelle de la cadena: disuélvanse. Esto que hacen ustedes es abrir. Agradecemos de antemano su sinceridá. # auto:5.5
 Remedios: ¡Tres calás! ¡Cuatro! ¡Que me quedo sin cigarro! ¡Los de las alabardas! # shot:camCarga:mSur:46 # sfx:matraca
 Lagarto: ¡Inmunidá diplomática, desde mil doscientos sesenta! ¡A ver quién le pide la cédula al Lagarto! ...Este no era dentista, ¿no? # auto:5
-Remedios: ¡A ti lo que te hace falta es una guantá, hijo! ¡Toma! ¡Una ca ocho horas! # sfx:splat # auto:3.6
+Remedios: ¡A ti lo que te hace falta es una guantá, hijo! ¡Toma! ¡Una cada ocho horas! # sfx:splat # auto:3.6
 { c11_giganta: Giganta: Sopla de aquí: agarrarse las tejas. # sfx:wind_gust # auto:3 }
 { c11_mateo: Mateo: Yo me he puesto en medio de la boca. Por este lao no pasa ni un recibo. # auto:3.4 }
-Colás: ¡Los barriles! ¡Dos cabos, uno a ca lao! ¡Suéltelos usté cuando los tenga en mitá del muelle! # auto:4
+Colás: ¡Los barriles! ¡Dos cabos, uno a cada lao! ¡Suéltelos usté cuando los tenga en mitá del muelle! # auto:4
 -> END
 
 === barriles_fin ===
@@ -463,8 +463,9 @@ El Chiflo se sienta. Mira el cabo. Te mira a ti. Se le llenan los carrillos de a
 Espe: Yo también tengo un oficio, don Amolao. Yo suelto. # sfx:rush
 Amolao: ¡Señora! ¡Que nos movemos! ¡Que este hombre no sabe nadar y yo estreno botines!
 Madeja: ¿Adónde los lleva?
-Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos. Y son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte.
-Ca vez más chico, ca vez más lejos, llega un chiflo. Es la de siempre, pero alegre. # sfx:chiflo
+Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos.
+{ tren == "carmen": Espe: Y son los segundos que salen de Sevilla desde aquella noche. La primera fue una señora, y con billete. | Espe: Y son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte. }
+Ca vez más chico, cada vez más lejos, llega un chiflo. Es la de siempre, pero alegre. # sfx:chiflo
 Madeja: Así era. Así me la tocaba a mí, los jueves.
 Amolao: ¡Dice que gracias! ...¡Dice que esto nos lo van a pagar! ¡Dice las dos cosas! # auto:4
 { c11_rage: Madeja: Yo quería otra cosa. ...No. Yo quería a mi madre. No es la misma cosa. | Madeja: Con Dios, no. Con el río. }
@@ -495,7 +496,7 @@ Madeja: Así era. Así me la tocaba a mí, los jueves.
 === muelle_final ===
 La lluvia afloja. El río, no. El río pasa cantando bajito, como el que se va a su casa. # shot:camGente:mirGente:54
 Remedios: Ven pa acá, que estás chorreando. Siete rebecas, coge la que quieras. La de debajo es de tu abuela. Me la dejó pa un ratito. # cam:auto
-{ c11_mateo: Mateo: El nido está bien. Lo digo por si alguien iba a preguntar. }
+{ c11_mateo: Mateo: El nío está bien. Lo digo por si alguien iba a preguntar. }
 { c11_giganta: Giganta: No sopla. Es la primera vez. No sé qué pienso. Se descansa. }
 Lagarto: El Lagarto lleva un siglo con este puro. ¿Nadie tiene fuego? Con estas uñas...
 La Remedios le arrima la colilla. El puro se enciende, por fin. El Lagarto tose tres veces, mu digno. # sfx:lagarto
@@ -529,7 +530,7 @@ Y al otro lao del río, una detrás de otra, los faroles fríos se vuelven pa ac
 -> END
 
 === elcano ===
-Dieciocho hombres descalzos, en fila, ca uno con una vela. Son las únicas luces calientes de to el muelle. # face:elcano:espe
+Dieciocho hombres descalzos, en fila, cada uno con una vela. Son las únicas luces calientes de to el muelle. # face:elcano:espe
 Elcano: Vela para usted. Descalza ponga. Luego, hablar.
 Espe: ¿Yo? Si yo vengo a abrir la cadena.
 Elcano: Vuelto usted ha. Eso, o volver quiere. En la cara se ve.
@@ -539,7 +540,7 @@ Espe: ¿Y cómo se hace? Volver.
 Elcano: En orden. Primero, gracias dar. Descalzo, con vela, a Santa María de la Victoria. Aquí al lado, en Triana. Después, cobrar. # codex:elcano
 Espe: ¿Y si lo primero que quiero es cobrar?
 Elcano: Sueldo todavía me deben. Cinco siglos hace. Vela coja, coja.
-Le pone una vela en la mano. La mira, le mira los calcetines, uno de ca color, y no dice na.
+Le pone una vela en la mano. La mira, le mira los calcetines, uno de cada color, y no dice na.
 Elcano: Y otra cosa. Cuando de lejos vuelva, a la gente la mano no dé. Los hombros, dé. Se creen mejor.
 -> END
 

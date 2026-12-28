@@ -34,6 +34,7 @@ programa aparte, `Llavise.exe`, que se explica en `../desktop-llavise/README.md`
 | Candil | `Q` | botón |
 | Silbar | `R` | botón |
 | Diario | `Tab` | botón |
+| Plano de Sevilla | `M` | en la pausa o en el diario |
 | Pausa y ajustes | `Esc` o `P` | botón |
 
 También se puede jugar con mando.
