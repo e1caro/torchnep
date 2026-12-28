@@ -15,6 +15,8 @@ const VE = { ao: 'vec3( aoV * aoV )', bent: 'vSo.xyz * 0.5 + 0.5', color: 'diffu
 export const BANDA = { value: 0 };
 // fibres that catch light: how many, how loose they lie (low: only at the very edge, high: a broad bloom), how much it shines like satin, how far light creeps round
 export const TELAS = { lana: [0.62, 0.62, 0, 0.14], pano: [0.45, 0.5, 0, 0.10], lino: [0.28, 0.45, 0, 0.06], algodon: [0.34, 0.5, 0, 0.07], terciopelo: [1.5, 0.36, 0, 0.1], raso: [0.12, 0.3, 1, 0.04], punto: [0.75, 0.66, 0, 0.18], cuero: [0.04, 0.3, 0, 0], encerado: [0.14, 0.42, 0.12, 0.05] };
+// how the sewn cloth of js/ropa.js looks from two metres away, where its threads are too small to see: how it creases, how uneven its yarn is, how much the ridges are worn pale, how much of the plain shine it keeps
+export const GESTO = { pano: [0.35, 0.10, 0, 0.22], lana: [0.45, 0.16, 0, 0.26], espiga: [0.4, 0.22, 0, 0.24], lino: [1.25, 0.26, 0.04, 0.32], terciopelo: [0.5, 0.05, 0, 0.12], saten: [0.45, 0, 0, 1], vaquero: [0.75, 0.26, 0.16, 0.34], sarga: [0.7, 0.15, 0.08, 0.34], punto: [0.4, 0.14, 0, 0.2], canale: [0.4, 0.2, 0, 0.2], cuero: [0.9, 0, 0.18, 1.3], lona: [0.8, 0.18, 0.08, 0.36], brocado: [0.4, 0, 0, 1] };
 // the cells of the painted atlas of js/people.js, by name
 export const CELLS = 'plain wool burlap wood metal board coir hair kufic fringe scarfG scarfR coin medal clock lottery patchKey patchName patchMoto slate tortoise straw leather wax expo newspaper knit eyeEx book rust feather roses stripes tartan crack monorail tape flowers parrot fur keyFlat label wicker lace cross ermine venera stitch satin'.split(' '); const cell = n => CELLS.indexOf(n) + '.0', v4 = n => `vec4( ${TELAS[n].map(x => x.toFixed(3)).join(', ')} )`;
 
@@ -62,7 +64,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	if ( fuzzK > 0.01 ) {
 		float wr = saturate( ( nl + telaK.w ) / ( 1.0 + telaK.w ) ); dif = mix( dif, vec3( wr * ( 0.62 + 0.38 * wr ) * oc ), fuzzK );   // steeper than a plain wall: creases stay in full light
 		vec3 pelusa = fuzzK * telaK.x * pelusaC * ( 1.0 - 0.6 * dotNL * nv ); float ia = 1.0 / max( telaK.y * telaK.y, 0.02 ), D = ( 2.0 + ia ) * pow( max( 1.0 - nh * nh, 0.0078125 ), ia * 0.5 ) * 0.15915494, Vn = min( 0.25 / max( dotNL + nv - dotNL * nv, 0.05 ), 1.0 );
-		reflectedLight.directSpecular += Lc * dotNL * oc * pelusa * D * Vn; dif *= 1.0 - 0.45 * fuzzK * telaK.x; esp *= 1.0 - 0.7 * fuzzK * ( 1.0 - telaK.z );
+		reflectedLight.directSpecular += Lc * dotNL * oc * pelusa * D * Vn; dif *= 1.0 - 0.45 * fuzzK * telaK.x; esp *= brilloK < 0.0 ? 1.0 - 0.7 * fuzzK * ( 1.0 - telaK.z ) : brilloK;
 		if ( telaK.z > 0.01 ) { float th = dot( hairT, hv ), s2 = max( 1.0 - th * th, 1e-4 ); reflectedLight.directSpecular += Lc * dotNL * oc * fuzzK * telaK.z * ( material.diffuseColor * 1.1 + 0.035 ) * ( pow( s2, 60.0 ) * 0.9 + pow( s2, 14.0 ) * 0.35 ) * smoothstep( 0.45, 0.95, nh ); }
 	}
 	if ( bandaK > 0.01 ) { float r = saturate( dot( geometryViewDir, Ld ) ); reflectedLight.directSpecular += bandaK * Lc * dotNL * ( 0.25 * pow( max( r, 1e-4 ), 6.0 ) + 1.4 * pow( max( r, 1e-4 ), 90.0 ) ); }
@@ -70,7 +72,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 #else
 	if ( skinK > 0.01 ) { vec3 q = mix( vec3( sNL ), vec3( nl ), vec3( 0.35, 0.72, 0.85 ) ), w = vec3( 0.60, 0.40, 0.30 ), f = clamp( q + w, vec3( 0.0 ), w + w ); dif = mix( dif, ( f * f * vec3( 0.4167, 0.625, 0.8333 ) + max( q - w, 0.0 ) ) * oc, skinK ); dif += thinK * smoothstep( -0.55, 0.20, dot( bentN, Ld ) ) * vec3( 0.16, 0.035, 0.014 ) * saturate( - sNL ); }
 	if ( hairK > 0.01 ) { vec3 h = normalize( Ld + geometryViewDir ); float b = dot( normalize( hairT - smoothN * 0.10 ), h ); reflectedLight.directSpecular += Lc * oc * saturate( sNL * 0.7 + 0.3 ) * hairK * ( 0.15 + 1.6 * strand * strand ) * ( material.diffuseColor * 1.5 + 0.018 ) * hairL * pow( max( 1.0 - b * b, 1e-4 ), 28.0 ); dif = mix( dif, vec3( saturate( ( sNL + 0.25 ) / 1.25 ) * oc ), 0.6 * hairK ); esp *= 1.0 - 0.8 * hairK; }
-	if ( fuzzK > 0.01 ) { float g = 1.0 - nv; float wr = saturate( ( nl + telaK.w ) / ( 1.0 + telaK.w ) ); dif = mix( dif, vec3( wr * ( 0.62 + 0.38 * wr ) * oc ), fuzzK ); reflectedLight.directDiffuse += Lc * fuzzK * telaK.x * pelusaC * ( g * g * g * 0.24 * saturate( nl * 0.7 + 0.3 ) * oc ); esp *= 1.0 - 0.7 * fuzzK; }
+	if ( fuzzK > 0.01 ) { float g = 1.0 - nv; float wr = saturate( ( nl + telaK.w ) / ( 1.0 + telaK.w ) ); dif = mix( dif, vec3( wr * ( 0.62 + 0.38 * wr ) * oc ), fuzzK ); reflectedLight.directDiffuse += Lc * fuzzK * telaK.x * pelusaC * ( g * g * g * 0.24 * saturate( nl * 0.7 + 0.3 ) * oc ); esp *= brilloK < 0.0 ? 1.0 - 0.7 * fuzzK : brilloK; }
 	if ( bandaK > 0.01 ) reflectedLight.directSpecular += bandaK * Lc * dotNL * 0.8 * pow4( saturate( dot( geometryViewDir, Ld ) ) );
 #endif
 	reflectedLight.directSpecular += dotNL * oc * esp * Lc * BRDF_GGX( Ld, geometryViewDir, geometryNormal, material );
@@ -94,7 +96,7 @@ LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `v
 const LUZ = `
 varying vec4 vSo; uniform vec4 uTela; uniform float uBanda;
 float skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
-float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0; vec3 bentN = vec3( 0.0, 0.0, 1.0 ), pelusaC = vec3( 0.0 ), irisN = vec3( 0.0, 0.0, 1.0 ); vec4 telaK = vec4( 0.6, 0.55, 0.0, 0.15 );
+float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0, brilloK = -1.0; vec3 bentN = vec3( 0.0, 0.0, 1.0 ), pelusaC = vec3( 0.0 ), irisN = vec3( 0.0, 0.0, 1.0 ); vec4 telaK = vec4( 0.6, 0.55, 0.0, 0.15 );
 // how much of a lamp in direction L gets here: the open part of the sky seen from this point is taken for a cone around bentN
 float abierto( vec3 L ) { float ca = sqrt( max( 1.0 - aoV, 0.0 ) ), c = dot( bentN, L ); return mix( 1.0, 0.16 + 0.84 * smoothstep( ca - 0.70, ca + 0.05, c ), smoothstep( 1.0, 0.86, aoV ) ); }
 // skin under blue light: the eye takes the colour of the place for white, a camera does not
