@@ -23,12 +23,12 @@ def tiras(G, hem, front, neck, nuca, puno, monta=.04):
     def canto(i, mas):   # up the front edge to the shoulder seam
         a = y0 + hem[i] + mas; z = ph(hd, neck[i] + mas); y = np.linspace(a, z[1], 15); q = np.c_[fx(i, y, mas), y]; w = sv((y - z[1] + .07) / .07); q[:, 0] += w * (z[0] - q[-1, 0]); q[-1] = z; return q
     cu = reparte(b['e']['cuello'], 10)
-    def cogote(i, mas): t = np.linspace(0, 1, len(cu))[:, None]; w = sv(t); z = ph(he, neck[i] + mas); return cu + (1 - w) * np.array([0, -(nuca[i] + mas)]) + w * (z - cu[-1])
+    def cogote(i, mas): t = np.linspace(0, 1, len(cu))[:, None]; w = sv(t); z = ph(he, neck[i] + mas); q = cu + (1 - w) * np.array([0, -(nuca[i] + mas)]) + w * (z - cu[-1]); q[:, 1] -= (q[1, 1] - q[0, 1]) / (q[1, 0] - q[0, 0]) * q[:, 0] * (1 - np.clip(q[:, 0] / .07, 0, 1)) ** 2; return q   # level at the middle of the back
     ym = b['m']['boca'][:, 1].max(); mt = b['m']['dentro_t']
     for i in range(n):
         A, B = canto(i, 0.), canto(i + 1, monta); hA, hB = A[0, 1], B[0, 1]; s0, s1 = [(float(linea(b['d'][sd], y + su)), float(y + su)) for y in (hA, hB)]; A[0, 1] += su * (A[0, 0] / s0[0]) ** 2; B[0, 1] += su * (B[0, 0] / s1[0]) ** 2; fr = [('bajo', [s0] + orla(s0[0], hA, s0[0] * .96, A[0, 0])[1:-1] + T([A[0]])), ('canto', T(A)), ('homb', T([A[-1], B[-1]])), ('raya', T(B[::-1])), ('raya2', T([B[0]]) + orla(s1[0], hB, B[0, 0], s1[0] * .96)[1:-1] + [s1]), ('lado', T([s1, s0]))]
         k0, k1 = [(float(linea(b['e'][sd], y + su)), float(y + su)) for y in (hA, hB)]; hs = [('bajo', [k0] + orla(k0[0], hA, k0[0] * .96, 0)[1:-1] + T([(0, hA)])), ('medio', T([(0, hA), (0, hB)])), ('raya', T([(0, hB)]) + orla(k1[0], hB, 0, k1[0] * .96)[1:-1] + [k1]), ('lado', T([k1, k0]))]
-        P, Q = cogote(i, 0.), cogote(i + 1, monta); nu = [('canto', T(P)), ('homb', T([P[-1], Q[-1]])), ('raya', T(Q[::-1])), ('medio', T([Q[0], P[0]]))]
+        P, Q = cogote(i, 0.), cogote(i + 1, .013); Q[-1] = ph(he, neck[i + 1] + monta); nu = [('canto', T(P)), ('homb', T([P[-1], Q[-1]])), ('raya', T(Q[::-1])), ('medio', T([Q[0], P[0]]))]
         y1, y2 = ym + puno[i], ym + puno[i + 1] + monta; w1, w2 = float(linea(mt, y1)), float(linea(mt, y2)); mg = [('raya', T([(-w2, y2), (w2, y2)])), ('t', T([(w2, y2), (w1, y1)])), ('boca', T([(w1, y1), (-w1, y1)])), ('d', T([(-w1, y1), (-w2, y2)]))]
         for s in 'id':
             k = s == 'i'; f = lambda q, si: q if si else [(o, esp(z)) for o, z in q]

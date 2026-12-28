@@ -65,7 +65,7 @@ def rebecas(C):
     D = rebecas_dentro(C); L = cp.tiras(D, HEM, FRENTE, CUELLO, NUCA, PUNO); med = L.med; y0, yc, ym, su = med['bajo'], med['yc'], med['ym'], med['sube']; med6 = GRUESO * N; num = cp.numero
     w6 = {k: float(abs(L.p[f'{k}#{N}'].b[-1][1][0, 0])) for k in ('del_i', 'esp_i')}; prop = lambda k, i, y: L.med['ld'] if k[:3] == 'del' else L.med['le']
     lado = {k: dict(D.p[k].b).get('costado2', dict(D.p[k].b)['costado']) for k in ('del_i', 'esp_d')}
-    from scipy.spatial import cKDTree; nucas = [cKDTree(reparte(med['cogote'](m, 0.), 80)) for m in range(N + 1)]
+    from scipy.spatial import cKDTree; nucas = [cKDTree(np.vstack([q, q * [-1, 1]])) for q in (reparte(med['cogote'](m, 0.), 80) for m in range(N + 1))]
     def bordes(k, P):
         """distances of places of a piece to the edges of its garment: hem (or cuff), front edge, nape; the next garment's; inside is positive"""
         i = num(k); y = P[:, 1]; x = np.abs(P[:, 0]); far = np.full(len(P), 9.); j = min(i + 1, N)
@@ -102,10 +102,10 @@ def rebecas(C):
     def mueve(F, k, V, i):
         """from the drape to where garment j of the pile lies"""
         j = num(k); lift = (.0025, .0045, .0080)[i]
-        if j == N: h = bordes(k, V)[0]; m = k[:5] == 'manga'; a = .050 if m else .055; return F(k, V, F.N)[0] * (lift + .0055 * np.exp(-((h - a - .030) / .028) ** 2) - .0012 * np.exp(-((h - a) / .010) ** 2))[:, None]
-        return F(k, V, F.D)[0] * (j / N) + F(k, V, F.N)[0] * lift
+        if j == N: h, _, u, _ = bordes(k, V); lift = lift + (.0010, .0035, .0070)[i] * np.exp(-(u / .06) ** 2); m = k[:5] == 'manga'; a = .050 if m else .055; return F(k, V, F.N)[0] * (lift + .0055 * np.exp(-((h - a - .030) / .028) ** 2) - .0012 * np.exp(-((h - a) / .010) ** 2) + med6 * (0, .15, .4)[i])[:, None]
+        return F(k, V, F.D)[0] * (j / N * (1, 1.15, 1.4)[i]) + F(k, V, F.N)[0] * lift
     def sombra(k, P): n = bordes(k, P)[3]; return np.where(n > 0, 1 - .55 * np.exp(-np.maximum(n, 0) / .0055), .45) if num(k) < N else np.ones(len(P))
     def drape(d): q = dict(np.load(f'{d}/remedios_rebecas_dentro.npz')); Y = cp.pila(q, med6); return dict(cp.doble(q, Y), D=np.vstack([Y - q['X']] * 2))
     ps = pesos_falda(1.0, .84); L.n = 'remedios_rebecas'
-    L.meta = dict(capas=[], drape=drape, de=lambda k: f"{k.split('#')[0]}:{int(num(k) == N)}", mueve=mueve, sombra=sombra, relieve=relieve, dobladillo=['bajo', 'canto', 'boca'], niveles=NIVELES, dens=lambda n: (lambda P: np.where(bordes(n, P)[3] < 0, 1.6, .95) * (.62 if n[-1] == 'n' else 1) * (np.interp(P[:, 1], [med['yf'] - .20, med['yf'] - .10], [1, .52]) if n[:3] == 'del' else 1)) if num(n) < N else (lambda P: np.interp(P[:, 1], [med['yf'] - .16, med['yf'] - .08], [1, .7]) if n[:5] != 'manga' else np.full(len(P), 1.)), clase='falda', orden=2, zona=lambda B: np.array([num(k) for k in B['p']], float),
+    L.meta = dict(capas=[], drape=drape, de=lambda k: f"{k.split('#')[0]}:{int(num(k) == N)}", mueve=mueve, sombra=sombra, relieve=relieve, dobladillo=[], lisa=['bajo', 'canto', 'boca', 'centro', 'medio', 'homb', 'lado'], niveles=NIVELES, dens=lambda n: (lambda P: np.where(bordes(n, P)[3] < 0, 1.6, .95) * (.62 if n[-1] == 'n' else 1) * (np.interp(P[:, 1], [med['yf'] - .20, med['yf'] - .10], [1, .52]) if n[:3] == 'del' else 1)) if num(n) < N else (lambda P: np.interp(P[:, 1], [med['yf'] - .16, med['yf'] - .08], [1, .7]) if n[:5] != 'manga' else np.full(len(P), 1.)), clase='falda', orden=2, zona=lambda B: np.array([num(k) for k in B['p']], float),
         telas=[dict(tela='tricot', color=c) for c in COLORES] + [dict(tela='cuero', color='2e221a', relieve=.12, brillo=.38), dict(tela='cuero', color='b9b09c', relieve=.12, brillo=.30), dict(tela='cuero', color='6a5032', relieve=.12, brillo=.38)], adornos=adorno, pesos=lambda G, F, C: ps(SimpleNamespace(p=dict.fromkeys(F.nom)), F, C), suelto=lambda B, C: suave(1.0, .50, B['X'][:, 1]) * np.array([not k.startswith('manga') for k in B['p']])); return L
