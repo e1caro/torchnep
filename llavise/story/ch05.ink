@@ -363,43 +363,43 @@ Espe: Enga. Este no.
 
 === padilla ===
 Una dama en el agua hasta los hombros, con la toca puesta, leyendo un pliego que no se moja.
-Padilla: Salid. Y cerrad, que entra corriente.
+Padilla: Salid. Y cerrad, que entra corriente. # cam:auto
 Espe: Perdone usté, señora. ¿Es usté doña María? ¿La del rey?
-Padilla: Seis siglos ha que me lo preguntan por ese orden. # shot:padC:padCara:30
-Espe: ...¿Es usté doña María, y ya está? # shot:padB:padEspeCara:40
-Padilla: Esa soy. Sentaos, que venís corrida. En el agua no. # shot:padC:padCara:30
-Espe: Arriba cuentan que los caballeros se bebían el agua de su baño. # shot:pad:padMira:38
-Padilla: Por contentar al rey. Bebían todos, y a todos les sabía a gloria. Sabía a pies. # shot:padC:padCara:28
+Padilla: Seis siglos ha que me lo preguntan por ese orden.
+Espe: ...¿Es usté doña María, y ya está?
+Padilla: Esa soy. Sentaos, que venís corrida. En el agua no.
+Espe: Arriba cuentan que los caballeros se bebían el agua de su baño.
+Padilla: Por contentar al rey. Bebían todos, y a todos les sabía a gloria. Sabía a pies.
 Padilla: Uno hubo que no quiso. «Señor», le dijo, «no sea que, probada la salsa, se me antoje la perdiz». Y el rey rio, y la corte rio.
-Espe: ¿Y usté? # shot:padB:padEspeCara:36
-Padilla: La perdiz era yo. # shot:padC:padCara:22
+Espe: ¿Y usté?
+Padilla: La perdiz era yo.
 Espe mira la puerta de la sala. No tiene ni un mal pestillo. Se saca uno del bolsillo y lo pone. Por dentro. # sfx:lock_shut # shot:pad:padMira:38
-Padilla: ¿Esto qué es? # shot:padC:padCara:30
-Espe: Que ahora se cierra desde ahí. Usté sabrá a quién. # shot:padB:padEspeCara:36
-Padilla: Seis siglos de versos, señora, y es lo primero que me regalan. # shot:padC:padCara:26
+Padilla: ¿Esto qué es? # cam:auto
+Espe: Que ahora se cierra desde ahí. Usté sabrá a quién.
+Padilla: Seis siglos de versos, señora, y es lo primero que me regalan.
 -> END
 
 === itimad ===
 Una señora descalza, con la seda remangá y barro hasta las rodillas. El barro huele a canela, a clavo y a almizcle. # codex:itimad
-Itimad: Acercaos sin miedo. Mancha, pero mancha bien.
-Espe: ¿Eso es barro? Si huele a pestiño. # shot:itiB:itiEspeCara:36
-Itimad: Vi un día a unas mujeres pisar barro a la orilla del río, y lloré de envidia. Yo había sido una de ellas. Mi esposo, que era rey, me mandó hacer este. # shot:itiC:itiCara:34
-Espe: A mí por mi cumpleaños me regalan calcetines. # shot:itiB:itiEspeCara:36
-Itimad: Años después reñimos. Le dije que con él no había visto un solo día bueno. No alzó la voz. «¿Ni el día del barro?», me dijo. # wait:0.8 # shot:iti:itiMira:42
-Itimad: Y me callé. Fue lo peor que le he hecho. # shot:itiC:itiCara:26
-Itimad: Lo desterraron, y hace versos por esos caminos. Si lo encontráis antes que yo, decidle que ese sí. Él sabrá. # shot:itiC:itiCara:30
+Itimad: Acercaos sin miedo. Mancha, pero mancha bien. # cam:auto
+Espe: ¿Eso es barro? Si huele a pestiño.
+Itimad: Vi un día a unas mujeres pisar barro a la orilla del río, y lloré de envidia. Yo había sido una de ellas. Mi esposo, que era rey, me mandó hacer este.
+Espe: A mí por mi cumpleaños me regalan calcetines.
+Itimad: Años después reñimos. Le dije que con él no había visto un solo día bueno. No alzó la voz. «¿Ni el día del barro?», me dijo. # wait:0.8
+Itimad: Y me callé. Fue lo peor que le he hecho.
+Itimad: Lo desterraron, y hace versos por esos caminos. Si lo encontráis antes que yo, decidle que ese sí. Él sabrá.
 ~ barro = true
-Espe: «Ese sí.» ¿Y ya está? # shot:itiB:itiEspeCara:36
-Itimad: Lleva nueve siglos esperándolo. No lo hagáis más largo. # shot:iti:itiMira:42
+Espe: «Ese sí.» ¿Y ya está?
+Itimad: Lleva nueve siglos esperándolo. No lo hagáis más largo.
 -> END
 
 === canos ===
 Un hombre con capa de hule, botas hasta la ingle y un nivel de burbuja al cuello, como un escapulario. Tiene la oreja pegá a un caño. # codex:canos_carmona
-Cañero: Chsss. Cuatro leguas de agua, y ni una gota fuera de su sitio. ¿Ustedes sois de Emasesa? # shot:canosC:canosCara:38
-Espe: Autónoma. # shot:canosD:canosEllas:46
-Cañero: Po pisar por el filo. Setecientos cuarenta años trayendo agua, y en el doce los tiraron. Que estorbaban, dijeron. ¿A usté le estorba el agua? # shot:canosC:canosCara:38
-Espe: Yo llevo desde la Alameda con ella en los calcetines. # shot:canosD:canosEllas:46
+Cañero: Chsss. Cuatro leguas de agua, y ni una gota fuera de su sitio. ¿Ustedes sois de Emasesa? # cam:auto
+Espe: Autónoma.
+Cañero: Po pisar por el filo. Setecientos cuarenta años trayendo agua, y en el doce los tiraron. Que estorbaban, dijeron. ¿A usté le estorba el agua?
+Espe: Yo llevo desde la Alameda con ella en los calcetines.
 Madeja: ¿Por aquí se llega a la Macarena?
-Cañero: Por lo alto de la muralla, to seguío, y agacharse en las almenas, que andan los faroles. Y si por el camino veis un grifo abierto, lo cerráis, hacerme el favor. # shot:canosC:canosCara:38
+Cañero: Por lo alto de la muralla, to seguío, y agacharse en las almenas, que andan los faroles. Y si por el camino veis un grifo abierto, lo cerráis, hacerme el favor.
 Madeja: Eso siempre. # shot:canos:canosMira:40
 -> END

@@ -24,8 +24,9 @@ export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, 
 /** Put a small thing in somebody's right hand: its +Y runs along the fingers. at: how far along it the hand closes, in metres. */
 export function inHand(g, id, thing, at = 0, [x, z] = [0, 0]) { const h = g.actor(id)?.char?.handR; if (!h) return thing; thing.rotation.z = Math.PI; thing.position.set(x, at, z); h.add(thing); return thing; }
 
-/** Hang a small thing on somebody: at [x, y, z] in metres of their own (y from the feet, z forward), and it moves with that bone from then on. */
-export function onBody(g, id, thing, [x, y, z], bone = 'Spine2') {
+/** Hang a small thing on somebody: at [x, y, z] in metres of their own (y from the feet, or from the bone itself with { own }; z forward). It moves with that bone from then on. */
+export function onBody(g, id, thing, [x, y, z], bone = 'Spine2', { own = false } = {}) {
   const a = g.actor(id), root = a?.char?.root, b = root?.getObjectByName('Bip01_' + bone); if (!b) return thing; root.updateWorldMatrix(true, true);
+  if (own) { const q = root.worldToLocal(b.getWorldPosition(new THREE.Vector3())); x += q.x; y += q.y; z += q.z; }
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), thing.quaternion, thing.scale).premultiply(root.matrixWorld); m.premultiply(b.matrixWorld.clone().invert()).decompose(thing.position, thing.quaternion, thing.scale); b.add(thing); return thing;
 }
