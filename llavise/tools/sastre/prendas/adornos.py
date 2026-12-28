@@ -50,3 +50,22 @@ def nudo(F, i, k, junto, cuelga, ancho=.056, alto=.040, fondo=.034, cola=(.235, 
         if i < 2:   # and the fringe of its tip
             m_ = (9, 4)[i]; g = np.linspace(.55, 1, m_); ro = np.array([np.interp(g, v, ce[:, z]) for z in range(3)]).T + U * lado * (np.interp(g, v, W) * .5)[:, None]; d = U * lado * .35 - Y; d /= np.linalg.norm(d); an = (.0028, .007)[i]; l = .075; P = np.stack([ro - U * an, ro + U * an, ro + d * l - U * an * .6, ro + d * l + U * an * .6], 1).reshape(-1, 3); e = np.arange(m_) * 4; tr = np.vstack([np.c_[e, e + 1, e + 3], np.c_[e, e + 3, e + 2]]); o.append(une(P, tr, np.broadcast_to(n, P.shape), np.repeat(np.atleast_2d(cu[-1]) * [lado, 1], len(P), 0), k, zona, np.stack([np.tile([-an, an, -an, an], m_), -np.repeat(g * L, 4) - np.tile([0, 0, l, l], m_)], 1)))
     return o
+
+
+def correa(F, i, piezas, guia, sube=.0035, ancho=.026, grueso=.0032, zona=0, hebilla=None, zh=0, tramos=(34, 15, 8), nombre=lambda k: k):
+    """a strap pulled tight over the cloth of `piezas` (names in the drape), along a rough line of points in space whose two ends stay where they are. hebilla: share of its length where the buckle sits.
+    nombre: from the piece of the drape to the piece of the light mesh that carries it"""
+    from cuerpo import cerca; t = np.concatenate([F.de[k] for k in piezas]); pt = np.concatenate([np.full(len(F.de[k]), j) for j, k in enumerate(piezas)]); S = F.X + F.N * sube; T = F.T[t]
+    L = lambda P: np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; igual = lambda P, n: np.stack([np.interp(np.linspace(0, 1, n), L(P) / L(P)[-1], P[:, k]) for k in range(3)], 1); P = igual(np.asarray(guia, float), 90); aire = .0015
+    for r in range(160):
+        P[1:-1] += .5 * ((P[:-2] + P[2:]) / 2 - P[1:-1]); h, w, _ = cerca(P, S, T); c = (S[T[h]] * w[..., None]).sum(1); n = (F.N[T[h]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); d = ((P - c) * n).sum(1); m = (d < aire) & (np.arange(90) > 0) & (np.arange(90) < 89); P[m] += n[m] * (aire - d[m])[:, None]
+        if r % 20 == 19: P = igual(P, 90)
+    P = igual(P, tramos[i] + 1); l = L(P); h, w, _ = cerca(P, S, T); n = (F.N[T[h]] * w[..., None]).sum(1); t3 = np.gradient(P, axis=0); t3 /= np.linalg.norm(t3, axis=1, keepdims=True)
+    for _ in range(3): n[1:-1] = n[1:-1] * .5 + (n[:-2] + n[2:]) * .25
+    n -= t3 * (n * t3).sum(1)[:, None]; n /= np.linalg.norm(n, axis=1, keepdims=True); b = np.cross(t3, n); V = (F.V[F.TV[t[h]]] * w[..., None]).sum(1); p = np.array([nombre(piezas[j]) for j in pt[h]], object); a = ancho / 2; un = lambda q: q / np.linalg.norm(q, axis=1, keepdims=True); s = len(P); e = np.arange(s - 1)
+    cap = [(-a, grueso, un(n - .5 * b), -a), (a, grueso, un(n + .5 * b), a)] + ([(-a, -.001, un(-b + .1 * n), -a - grueso), (a, -.001, un(b + .1 * n), a + grueso)] if i == 0 else []); X = np.vstack([P + b * x + n * z for x, z, _, _ in cap]); N = np.vstack([q for _, _, q, _ in cap]); U = np.vstack([np.c_[np.full(s, u), -l] for _, _, _, u in cap])
+    cara = lambda A, B: np.vstack([np.c_[e + A * s, e + B * s, e + B * s + 1], np.c_[e + A * s, e + B * s + 1, e + A * s + 1]]); tr = np.vstack([cara(0, 1)] + ([cara(2, 0), cara(1, 3)] if i == 0 else [])); g = np.cross(X[tr[:, 1]] - X[tr[:, 0]], X[tr[:, 2]] - X[tr[:, 0]]); m = (g * N[tr].sum(1)).sum(1) < 0; tr[m] = tr[m][:, ::-1]; o = [dict(X=X, N=N, T=tr, V=np.tile(V, (len(cap), 1)), uv1=U, p=np.tile(p, len(cap)), zona=zona)]
+    if hebilla is not None and i < 2:   # its buckle: a flat frame
+        j = np.abs(l / l[-1] - hebilla).argmin(); q = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float); A = q * [a + .0065, .0150]; B = q * [a - .0005, .0085]; al = grueso + .0022; f = lambda Q, z: P[j] + b[j] * Q[:, :1] + t3[j] * Q[:, 1:] + n[j] * z; k = np.arange(4); g = (k + 1) % 4; d3 = un(b[j] * A[:, :1] + t3[j] * A[:, 1:]); X = np.vstack([f(A, al), f(B, al), f(A, al), f(A, 0)]); N = np.vstack([un(n[j] + .35 * d3), un(n[j] - .35 * d3), d3, d3]); tr = np.vstack([np.c_[k, g, g + 4], np.c_[k, g + 4, k + 4], np.c_[k + 8, g + 8, g + 12], np.c_[k + 8, g + 12, k + 12]])
+        c = np.cross(X[tr[:, 1]] - X[tr[:, 0]], X[tr[:, 2]] - X[tr[:, 0]]); m = (c * N[tr].sum(1)).sum(1) < 0; tr[m] = tr[m][:, ::-1]; o.append(dict(X=X, N=N, T=tr, V=np.repeat(V[j:j + 1], 16, 0), uv1=np.tile(A, (4, 1)), p=np.array([p[j]] * 16, object), zona=zh))
+    return o
