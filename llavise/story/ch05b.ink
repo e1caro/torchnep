@@ -151,12 +151,12 @@ Espe: El candil. Y ligerito, que esto se ve desde Camas.
 -> END
 
 === bisagras ===
-La llama se para en una. Tiene el aldabón gastao, y no tiene número.
+La llama se para en una. Tiene el aldabón gastao, y no tiene número. # shot:camCasa:lookCasa:46
 Espe: Esta. Bisagras de las buenas. Y engrasás. Con aceite de esta semana.
 Madeja: ...
 Espe: ¿Madeja?
-Madeja: Ese bollo de abajo es mío. De la frente. Tenía dos años. # wait:1.2
-Espe: ¿Esta es la puerta de tu casa?
+Madeja: Ese bollo de abajo es mío. De la frente. Tenía dos años. # shot:camBollo:lookBollo:34 # wait:1.2
+Espe: ¿Esta es la puerta de tu casa? # cam:auto
 Madeja: Sí.
 Espe: Clavos no le quedan. Se los han sacao por el otro lao, uno por uno, y con mucho cuidao.
 Madeja: Mi madre dice que los clavos son de flojos.
@@ -171,7 +171,7 @@ Madeja: Tira pa ti, y luego parriba. Se atranca cuando va a llover. # auto:3.2
 
 === blanco1 ===
 Se corre el ventanillo. Al otro lao hay un paraguas abierto. # sfx:door_creak # shot:camVentanillo:@blancowhite:38
-El paraguas se levanta. Debajo hay un caballero de levita, negra cuando era nueva. # codex:blanco_white
+El paraguas se levanta. Debajo hay un caballero de levita, negra cuando era nueva. # pose:blancowhite:hold # codex:blanco_white
 Blanco White: Good evening. Buenas noches. Perdonen que no lo cierre: ahí dentro hace falta licencia, y me estoy dando el gusto.
 Espe: Si no está lloviendo.
 Blanco White: En Liverpool, esa frase no la ha dicho nadie.
@@ -227,10 +227,10 @@ Madeja: ¿Está mu alto?
 Espe: Cuatro metros. Tira fuerte y no pienses.
 Madeja: ¿Y si no hay nadie?
 Espe: Hay un señor con un paraguas. Peor no va a ser. # pose:madeja
-La madeja pasa por encima de las puertas, colorá, soltando hilo. No se la oye caer. # sfx:throw # wait:1.6
-El hilo se tensa solo. Un tirón. Y luego trece, chiquititos. # wait:1
-Cuando vuelve la punta, trae un nudo: una lazá doble, mu apretá, con el cabo escondío. # sfx:pin_set
-Espe: Eso no es de marinero.
+La madeja pasa por encima de las puertas, colorá, soltando hilo. No se la oye caer. # shot:camHilo:lookHilo:58 # pose:madeja:throw # sfx:throw # wait:1.6
+El hilo se tensa solo. Un tirón. Y luego trece, chiquititos. # pose:madeja:point # wait:1
+Cuando vuelve la punta, trae un nudo: una lazá doble, mu apretá, con el cabo escondío. # pose:madeja:hold # sfx:pin_set
+Espe: Eso no es de marinero. # cam:auto
 Madeja: Eso es de mi casa. Así se atan las llaves. # wait:0.8
 -> END
 
@@ -261,8 +261,8 @@ Espe: ¡Madeja, recoge!
 Amolao: Dice mi socio que es lana. ¡Lana merina! ¡A real el palmo! ¡Saca las tijeras, hijo, que esto es un corte y no lo nota nadie!
 Madeja: Esas tijeras son las de mi casa.
 Amolao: ¡Y mire usté cómo se las tenemos, señorita! ¡Ni una mella!
-El Chiflo tiene el hilo entre las dos hojas. Mira a Madeja. Cierra la mano. El hilo sigue entero. # face:chiflo:madeja # wait:1.2
-Amolao: ¿Cómo que no cortan? ¡Si las afilaste tú el jueves! # sfx:flute
+El Chiflo tiene el hilo entre las dos hojas. Mira a Madeja. Cierra la mano. El hilo sigue entero. # shot:camTijera:@chiflo:36 # face:chiflo:madeja # pose:chiflo:point # wait:1.2
+Amolao: ¿Cómo que no cortan? ¡Si las afilaste tú el jueves! # cam:auto # sfx:flute
 Amolao: ...Dice que está disgustadísimo. # wait:0.8
 Amolao: ¡Faroles! ¡Aquí, a la valla! ¡Que lo que no corta mi socio lo cortará la autoridá!
 -> END
@@ -278,32 +278,32 @@ Madeja: Me dijo: no te muevas de tu sitio hasta que yo vuelva. # wait:0.8
 Madeja: No me dijo: vente. Dijo: hasta que yo vuelva. Y pa que vuelva...
 Espe: Hay que abrir.
 Madeja: Hay que hacer lo otro. Sí.
-Quita el deo. Le cuesta más que tirar de un cerrojo. # cam:auto
+Quita el deo. Le cuesta más que tirar de un cerrojo. # pose:madeja # cam:auto
 El del canario: Perdonen. Si ustedes no van a pasar, me toca a mí. # face:delcanario:espe
 A él lo traen dos faroles. En el ventanillo sigue el paraguas. A Espe le queda una ganzúa buena, y tiempo pa una cosa.
 * [Atrancar el torno. «De aquí no echan a nadie más.»]
     ~ extramuros = "torno"
     Espe: De aquí no echan a nadie más.
-    La ganzúa entra entre dos dientes, y se parte. Al torno le da hipo. Y se clava. # sfx:pin_fail # shake:0.2
-    Aduanero: ¡Avería en la mesa tres! ¡Que venga la mesa uno!
+    La ganzúa entra entre dos dientes, y se parte. Al torno le da hipo. Y se clava. # shot:camDiente:lookDiente:40 # pose:delcanario:point # sfx:pin_fail # shake:0.2
+    Aduanero: ¡Avería en la mesa tres! ¡Que venga la mesa uno! # shot:camAveria:@aduanero:44
     Se levanta corriendo. Y viene. # walk:aduanero:mesa1
-    El del canario: ¿Entonces me puedo ir a mi casa?
+    El del canario: ¿Entonces me puedo ir a mi casa? # cam:auto # pose:delcanario
     Espe: Silbando.
     El del canario: ...¿Entero?
     Espe: Entero, miarma.
-    En el ventanillo, el paraguas se inclina, como un sombrero.
+    En el ventanillo, el paraguas se inclina, como un sombrero. # shot:camVentanillo:@blancowhite:38 # pose:blancowhite:bow
     Blanco White: Well done. Por mí no se apuren. Tengo mucha práctica en no entrar.
 * [Abrirle a uno. «¡El del paraguas, corra!»]
     ~ extramuros = "blanco"
     Espe: ¡El del paraguas, corra!
-    La puerta de la casa de Madeja se mueve por primera vez desde aquella noche. Un palmo. Dos. No chirría. # sfx:lock_open
-    Un caballero entra de lao, cierra el paraguas y se queda con un pie en el aire.
+    La puerta de la casa de Madeja se mueve por primera vez desde aquella noche. Un palmo. Dos. No chirría. # shot:camAbre:lookAbre:46 # sfx:lock_open # door:casa:open # wait:1.4
+    Un caballero entra de lao, cierra el paraguas y se queda con un pie en el aire. # pose:blancowhite:hold # wait:1.6
     Blanco White: ¿Ya?
     Espe: Ya.
     Blanco White: Pues no noto nada. ...Oh, dear. # wait:0.8
-    Blanco White: Lo noto todo.
-    Madeja: Con Dios, puerta. # sfx:door_slam
-    Detrás, el torno hace clac. Una vez. Al canario se le oye ya por fuera. # sfx:gate_slam # wait:1.2
+    Blanco White: Lo noto todo. # wait:0.6
+    Madeja: Con Dios, puerta. # cam:auto # door:casa:close # sfx:door_slam
+    Detrás, el torno hace clac. Una vez. Al canario se le oye ya por fuera. # shot:camClac:lookClac:44 # pose:delcanario:point # sfx:gate_slam # wait:1.6
     Espe: ...
     Madeja: Había tiempo pa una cosa.
     Espe: Ya lo sé.
