@@ -79,7 +79,7 @@ async function start(saved) {
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     cam.update(dt, player, run && playing && !ui.modal ? input : null);
-    gfx.update(dt, player.vis); gfx.render(dt); input.endFrame();
+    gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto') {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
