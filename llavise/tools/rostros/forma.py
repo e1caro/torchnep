@@ -28,13 +28,6 @@ def grow(I, X, k):
     return X
 
 
-def neck(I, X, k, y0=-112, y1=-185):
-    """A thinner or thicker neck, about its own middle at every height."""
-    P = X[:11248]; n = (P[:, 1] < y0 + 12) & (P[:, 1] > -235); d = np.zeros_like(P); ys = np.arange(-230, -90, 10); c = []
-    for y in ys: q = P[n & (np.abs(P[:, 1] - y) < 9) & (np.abs(P[:, 0]) < 60)]; c.append(q[:, 2].mean() if len(q) else -70)
-    m = np.interp(P[:, 1], ys, c); w = step(y0 + 12, y0 - 16, P[:, 1] + .45 * np.clip(-P[:, 2] - 20, 0, 60)) * step(y1 - 30, y1 + 10, P[:, 1]); d[:, 0] = P[:, 0] * (k - 1) * w; d[:, 2] = (P[:, 2] - m) * (k - 1) * w; X = X.copy(); X[:11248] += d; return X
-
-
 def crook(seed, k):
     """Nobody's two halves are alike: soft moves of one side alone, 1 to 3 mm."""
     r = np.random.default_rng(seed); at = [((31, 20, 22), (18, 9, 14)), ((44, -22, 10), (15, 12, 18)), ((24, -65, 22), (11, 9, 14)), ((52, -80, 0), (18, 18, 26)), ((0, -108, 22), (18, 12, 18)), ((0, -34, 42), (12, 12, 16)), ((18, -40, 30), (8, 8, 12)), ((40, 45, 10), (26, 22, 26)), ((0, -14, 32), (9, 12, 15))]
@@ -46,14 +39,25 @@ def crook(seed, k):
     return o
 
 
+def lids(I, X, E, top, low):
+    """How the eye stands open: the upper lid covers `top` mm of the iris, the lower one `low` (0 touches it, less than 0 shows white). -> X, and how much of a blink is left to do (left, right)."""
+    left = []
+    for c, sd in zip(eyes(X), 'LR'):
+        P = X[:9409] - c; r = np.linalg.norm(P, axis=1); near = (np.abs(P[:, 0]) < 14) & (P[:, 2] > 8) & (np.abs(P[:, 1]) < 14) & (r < 22); mid = near & (np.abs(P[:, 0]) < 3.2); d = E['eyeBlink_' + sd]; q = E['eyeSquint_' + sd]; yu, yl = P[mid & (P[:, 1] > 0)][:, 1].min(), P[mid & (P[:, 1] < 0)][:, 1].max(); ref = X - c; up = step(-1.5, 1.5, ref[:, 1] - (yu + yl) / 2)
+        def gap(t, s): Y = P + d[:9409] * (t * up[:9409])[:, None] + q[:9409] * (s * (1 - up[:9409]))[:, None]; m = mid & (P[:, 1] > 0); n = mid & (P[:, 1] < 0); return Y[m][:, 1].min(), Y[n][:, 1].max()
+        ts = np.linspace(-.5, 1.3, 91); g = np.array([gap(t, 0)[0] for t in ts]); t = np.interp(-(6 - top), -g, ts); ss = np.linspace(-1.5, 2.5, 81); g2 = np.array([gap(0, s)[1] for s in ss]); s = np.interp(-6 + low, g2, ss)
+        X = X + d * (t * up)[:, None] + q * (s * (1 - up))[:, None]; yl2 = gap(t, s)[1]; tc = np.interp(-(yl2 - .1), -g, ts); left.append(tc - t); print(f'  lid {sd}: was {yu:.1f} {yl:.1f} -> blink {t:.2f} squint {s:.2f}, closes at {tc - t:.2f}')
+    return X, left
+
+
 def shape(I, name, say=True):
     g = GENTE[name]; h = Hoy(name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where'])
-    X = bust(I, X, h); X = neck(I, X, g['neck']); X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook']))
+    X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook'])); X = bust(I, X, h, g['neck'])
     E = {k: v @ f['R'].T * f['s'] for k, v in I.E.items()}
     for k, v in g['mix'].items(): X = X + E[k] * v
-    return X, E, f, h
+    X, left = lids(I, X, E, *g['lids']); f['cierre'] = left; return X, E, f, h
 
 
 if __name__ == '__main__':
     I = Ict(); os.makedirs(TALLER + '/forma', exist_ok=True)
-    for n in sys.argv[1].split(','): X, E, f, h = shape(I, n); np.savez(f'{TALLER}/forma/{n}.npz', V=X.astype(F32), w=f['w'], s=f['s'], R=f['R'], t=f['t'], o=h.o)
+    for n in sys.argv[1].split(','): X, E, f, h = shape(I, n); np.savez(f'{TALLER}/forma/{n}.npz', V=X.astype(F32), w=f['w'], s=f['s'], R=f['R'], t=f['t'], o=h.o, cierre=f['cierre'])

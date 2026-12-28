@@ -48,16 +48,44 @@ def body(sex):
     n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{n}.glb")['cuerpo_debajo']; P = g['POSITION'].astype(float); return P, normals(P, g['indices'])
 
 
-def bust(I, X, h, soft=34., rounds=6):
+@__import__('functools').lru_cache(None)
+def ring(sex):
+    """The edge where head and body meet, the same for all of one sex: points of the common mesh (their numbers in malla.npz), where each lies on the body (metres), its normal, and the weights of the body there (in the order of rigs.json)."""
+    z = np.load(TALLER + '/malla.npz'); i = np.flatnonzero(z['t'] > 0); a, b, t = z['a'][i], z['b'][i], z['t'][i][:, None]; I = Ict(); o = Hoy('espe' if sex else 'ortiz').o; p = ((I.mean[a] * (1 - t) + I.mean[b] * t) - [0, 36.0158, 79.823]) * (1. if sex else 1.02)
+    B, N = body(sex); q = p / 1000 + o
+    n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{n}.glb")['cuerpo_debajo']; T = g['indices']; J = rigs()['f']['joints']; W = np.zeros((len(B), 80)); m = np.array([J.index(x) if x in J else 0 for x in g['joints']]); np.add.at(W, (np.arange(len(B))[:, None], m[g['JOINTS_0'].astype(int)]), g['WEIGHTS_0'])
+    c, f, w = nearest(B, T, q); return i, c, unit((N[T[f]] * w[..., None]).sum(1)), (W[T[f]] * w[..., None]).sum(1)
+
+
+unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def nearest(V, T, q, k=24):
+    """Nearest point of a mesh: where, which triangle, its three shares."""
+    t = cKDTree(V[T].mean(1)); j = t.query(q, k=k)[1]; A, B, C = (V[T[j]][:, :, i] for i in range(3)); p = q[:, None]; ab, ac, ap = B - A, C - A, p - A; d = lambda x, y: (x * y).sum(-1); d00, d01, d11, d20, d21 = d(ab, ab), d(ab, ac), d(ac, ac), d(ap, ab), d(ap, ac); D = np.maximum(d00 * d11 - d01 * d01, 1e-20); v, w = (d11 * d20 - d01 * d21) / D, (d00 * d21 - d01 * d20) / D
+    inside = (v >= 0) & (w >= 0) & (v + w <= 1); cand = [np.stack([1 - v - w, v, w], -1)]
+    s = np.clip(d20 / np.maximum(d00, 1e-20), 0, 1); cand.append(np.stack([1 - s, s, 0 * s], -1)); s = np.clip(d21 / np.maximum(d11, 1e-20), 0, 1); cand.append(np.stack([1 - s, 0 * s, s], -1)); bc = C - B; s = np.clip(d(p - B, bc) / np.maximum(d(bc, bc), 1e-20), 0, 1); cand.append(np.stack([0 * s, 1 - s, s], -1))
+    S = np.stack(cand, 2); P = S[..., :1] * A[:, :, None] + S[..., 1:2] * B[:, :, None] + S[..., 2:] * C[:, :, None]; e = np.linalg.norm(P - p[:, :, None], axis=-1); e[:, :, 0] = np.where(inside, e[:, :, 0], 1e9); r = np.arange(len(q)); f = e.reshape(len(q), -1).argmin(1); a, b = f // 4, f % 4; return P[r, a, b], j[r, a], S[r, a, b]
+
+
+def neck(P, k, y0=-112, y1=-185):
+    """A thinner or thicker neck, about its own middle at every height. P: points of skin."""
+    n = (P[:, 1] < y0 + 12) & (P[:, 1] > -235); d = np.zeros_like(P); ys = np.arange(-230, -90, 10); c = []
+    for y in ys: q = P[n & (np.abs(P[:, 1] - y) < 9) & (np.abs(P[:, 0]) < 60)]; c.append(q[:, 2].mean() if len(q) else -70)
+    m = np.interp(P[:, 1], ys, c); w = step(y0 + 12, y0 - 16, P[:, 1] + .45 * np.clip(-P[:, 2] - 20, 0, 60)) * step(y1 - 25, y1 + 12, P[:, 1]) * step(95, 65, np.abs(P[:, 0])); d[:, 0] = P[:, 0] * (k - 1) * w; d[:, 2] = (P[:, 2] - m) * (k - 1) * w; return P + d
+
+
+def bust(I, X, h, thin=1., soft=34., rounds=6):
     """Neck and breast go where the neck of today went, for the clothes are cut round it; what is further out lies just under the body's own surface."""
     n = 11248; T = I.tris('face', 'head'); E = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); w = 1 / np.maximum(np.linalg.norm(X[E[:, 0]] - X[E[:, 1]], axis=1), .5); A = sp.coo_matrix((np.r_[w, w], (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); L = sp.diags(np.asarray(A.sum(1)).ravel()) - A
     ar = np.zeros(n); a = np.linalg.norm(np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]), axis=1) / 6
     for k in range(3): np.add.at(ar, T[:, k], a)
     B = L.T @ sp.diags(1 / np.maximum(ar, .05)) @ L; P0 = X[:n]; P, N = h.pos, h.nrm / np.linalg.norm(h.nrm, axis=1, keepdims=True); hair = np.asarray(Image.open(h.dir + '/head_r.png').convert('RGB').resize((512, 512)))[..., 0]; u, v = np.clip(h.uv.T * 511, 0, 511).astype(int)
-    k = h.skin & (P[:, 1] < -108) & ((hair[v, u] < 90) | (P[:, 1] < -150)); t1 = cKDTree(P[k]); Q1, N1 = P[k], N[k]; b, bn = body(h.fem); Q2 = (b - h.o) * 1000 - 4 * bn; k = (Q2[:, 1] < -140) & (Q2[:, 1] > -420); Q2, N2 = Q2[k], bn[k]; t2 = cKDTree(Q2)
+    k = h.skin & (P[:, 1] < -108) & ((hair[v, u] < 90) | (P[:, 1] < -150)); Q1, N1 = neck(P[k], thin), N[k]; t1 = cKDTree(Q1); X = X.copy(); X[:n] = neck(X[:n], thin); P0 = X[:n]; b, bn = body(h.fem); Q2 = (b - h.o) * 1000 - 1.5 * bn; k = (Q2[:, 1] < -140) & (Q2[:, 1] > -420); Q2, N2 = Q2[k], bn[k]; t2 = cKDTree(Q2)
     chin = X[I.lm[8]]; free = step(-92, -135, P0[:, 1] + .35 * np.minimum(0, P0[:, 2] + 60) * 0 - (chin[1] + 100)); d = np.zeros((n, 3))      # the jaw does not move
+    z = np.load(TALLER + '/malla.npz'); ri, rc = ring(h.fem)[:2]; m0 = len(ri); G = sp.csr_matrix((np.r_[1 - z['t'][ri], z['t'][ri]], (np.r_[np.arange(m0), np.arange(m0)], np.r_[z['a'][ri], z['b'][ri]])), (m0, n)); rt = (rc - h.o) * 1000 - G @ P0; GG = 300. * (G.T @ G); gt = 300. * (G.T @ rt)      # the edge lies on the body
     for it in range(rounds):
         Y = P0 + d; M = normals(Y, T); s, j = t1.query(Y, k=8); ok = np.einsum('ijk,ik->ij', N1[j], M) > .3; s = np.where(ok, s, 1e3); b = np.argmin(s, 1); r = np.arange(n); g1 = s[r, b] < 16; c, m = Q1[j[r, b]], N1[j[r, b]]
         s2, j2 = t2.query(Y); g2 = ~g1 & (Y[:, 1] < -165); c = np.where(g2[:, None], Q2[j2], c); m = np.where(g2[:, None], N2[j2], m); W = ar * free * (g1 * 1. + g2 * .6); t = np.einsum('ij,ij->i', m, c - P0)
-        R = sp.bmat([[sp.diags(W * m[:, a] * m[:, q]) for q in range(3)] for a in range(3)]); H = sp.block_diag([soft ** 2 * B] * 3) + R + sp.diags(np.tile((1 - free) ** 2 * 300 + .004, 3)); d = factorized(H.tocsc())(np.concatenate([W * m[:, a] * t for a in range(3)])).reshape(3, n).T
+        R = sp.bmat([[sp.diags(W * m[:, a] * m[:, q]) for q in range(3)] for a in range(3)]); H = sp.block_diag([soft ** 2 * B] * 3) + R + sp.diags(np.tile((1 - free) ** 2 * 300 + .004, 3)) + sp.block_diag([GG] * 3); d = factorized(H.tocsc())(np.concatenate([W * m[:, a] * t + gt[:, a] for a in range(3)])).reshape(3, n).T
     out = X.copy(); out[:n] += d; return out
