@@ -46,7 +46,7 @@ const gone = (g, ...ids) => g.despawn(...ids);
 
 export default {
   title: 'Los Baños', sub: 'Debajo del Alcázar de Abajo · la víspera', district: 'banos', music: 'banos', start: 'start',
-  caught: { amolao: '«Queda usté detenía, prenda. Tiene derecho a confesar, a factura y a una pasá de regalo.»', chiflo: 'Una escala mu triste, y luego na.' },
+  caught: { amolao: '«Oída, vista y apuntá. Espérese usté ahí, prenda, que el farol ya viene.»', chiflo: 'Una escala mu triste. Y al final de la escala, un farol.' },
 
   setup(g) {
     water(g); hidden(g); flooding(g);
@@ -95,7 +95,7 @@ export default {
         await g.say('orden');
         g.thing('mesa', [12.4, 0.8, -10.2], 'Mirar la mesa', () => g.say('mesa'), { once: true, r: 2.4 });
         g.music('bed'); g.objective('Pasa a la sala de poniente', 'aljibe'); await g.reach('rW', { r: 2.6 }); await g.say('candao');
-        g.toast('En la galería de levante han estao los afilaores. Lo mismo se han dejao algo.', { sec: 5 });
+        g.toast('En la galería de levante han estao los afiladores. Lo mismo se han dejao algo.', { sec: 5 });
         await g.through('aljibe');
       } },
 
