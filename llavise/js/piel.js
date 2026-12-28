@@ -11,8 +11,8 @@ THREE.MeshStandardMaterial.prototype.defaultAttributeValues = { sombra: [0, 0, 0
 export const rico = () => params.has('rico') ? params.get('rico') !== '0' : Q.level !== 'low' && !isTouch;
 // ?ve=ao | bent | color | n | curva | dif | esp: one part of the sum alone, to look at
 const VE = { ao: 'vec3( aoV * aoV )', bent: 'vSo.xyz * 0.5 + 0.5', color: 'diffuseColor.rgb', n: 'normal * 0.5 + 0.5', curva: 'vec3( curvK / 6.0 )', dif: 'reflectedLight.directDiffuse + reflectedLight.indirectDiffuse', esp: 'reflectedLight.directSpecular + reflectedLight.indirectSpecular', dir: 'reflectedLight.directDiffuse', ind: 'reflectedLight.indirectDiffuse' }[params.get('ve')];
-/** How strongly the tape on Espe's jacket answers her own head lamp (js/gfx.js sets it). */
-export const BANDA = { value: 0 };
+/** How strongly the tape on Espe's jacket sends light back to where it came from: seen from beside a lamp it lights up, and the light that goes with the camera (gfx.hero) is always one. */
+export const BANDA = { value: 1 };
 // fibres that catch light: how many, how loose they lie (low: only at the very edge, high: a broad bloom), how much it shines like satin, how far light creeps round
 export const TELAS = { lana: [0.62, 0.62, 0, 0.14], pano: [0.45, 0.5, 0, 0.10], lino: [0.28, 0.45, 0, 0.06], algodon: [0.34, 0.5, 0, 0.07], terciopelo: [1.5, 0.36, 0, 0.1], raso: [0.12, 0.3, 1, 0.04], punto: [0.75, 0.66, 0, 0.18], cuero: [0.04, 0.3, 0, 0], encerado: [0.14, 0.42, 0.12, 0.05] };
 // how the sewn cloth of js/ropa.js looks from two metres away, where its threads are too small to see: how it creases, how uneven its yarn is, how much the ridges are worn pale, how much of the plain shine it keeps
@@ -67,7 +67,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 		reflectedLight.directSpecular += Lc * dotNL * oc * pelusa * D * Vn; dif *= 1.0 - 0.45 * fuzzK * telaK.x; esp *= brilloK < 0.0 ? 1.0 - 0.7 * fuzzK * ( 1.0 - telaK.z ) : brilloK;
 		if ( telaK.z > 0.01 ) { float th = dot( hairT, hv ), s2 = max( 1.0 - th * th, 1e-4 ); reflectedLight.directSpecular += Lc * dotNL * oc * fuzzK * telaK.z * ( material.diffuseColor * 1.1 + 0.035 ) * ( pow( s2, 60.0 ) * 0.9 + pow( s2, 14.0 ) * 0.35 ) * smoothstep( 0.45, 0.95, nh ); }
 	}
-	if ( bandaK > 0.01 ) { float r = saturate( dot( geometryViewDir, Ld ) ); reflectedLight.directSpecular += bandaK * Lc * dotNL * ( 0.25 * pow( max( r, 1e-4 ), 6.0 ) + 1.4 * pow( max( r, 1e-4 ), 90.0 ) ); }
+	if ( bandaK > 0.01 ) { float r = saturate( dot( geometryViewDir, Ld ) ); reflectedLight.directSpecular += bandaK * Lc * dotNL * ( 0.75 * pow( max( r, 1e-4 ), 5.0 ) + 0.7 * pow( max( r, 1e-4 ), 60.0 ) ); }
 	if ( irisK > 0.01 ) { dif = mix( dif, vec3( ( 0.30 + 1.5 * pow2( saturate( 0.5 + 0.5 * dot( irisN, Ld ) ) ) * saturate( sNL * 1.4 + 0.25 ) ) * oc ), irisK ); }
 #else
 	if ( skinK > 0.01 ) { vec3 q = mix( vec3( sNL ), vec3( nl ), vec3( 0.35, 0.72, 0.85 ) ), w = vec3( 0.60, 0.40, 0.30 ), f = clamp( q + w, vec3( 0.0 ), w + w ); dif = mix( dif, ( f * f * vec3( 0.4167, 0.625, 0.8333 ) + max( q - w, 0.0 ) ) * oc, skinK ); dif += thinK * smoothstep( -0.55, 0.20, dot( bentN, Ld ) ) * vec3( 0.16, 0.035, 0.014 ) * saturate( - sNL ); }
@@ -228,6 +228,9 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       vec4 zCh = zSock || zKnit ? vec4( 1.0, 0.0, 0.0, 1.0 ) : zLeg ? vec4( 0.8, 0.0, 0.2, 0.0 ) : vec4( 0.25, 0.0, 0.75, 0.0 ); float zSc = zSock || zKnit ? 26.0 : zLeg ? 30.0 : 44.0, zAmp = ( zSock || zKnit ? 0.00036 : zLeg ? 0.0002 : 0.00012 ) * ( 1.0 - zTape ), zR = mix( zSock || zKnit ? 1.0 : zLeg ? 0.92 : 0.80, 0.42, zTape );
       #endif
       fuzzK = ( 1.0 - hand ) * ( 1.0 - shoe ) * FUZZ;
+      #ifdef ESPE
+      bandaK = zTape * uBanda; fuzzK *= 1.0 - zTape; diffuseColor.rgb *= 1.0 - 0.3 * zTape;
+      #endif
       if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; curvK += 2.7 * step( 0.5, hand ); normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); if ( uHand.w > 0.01 ) normal = bumpN( normal, detP( vBp, 34.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00022 * uHand.w * skinK, faceDirection ); }
       roughnessFactor = mix( roughnessFactor, mix( SHOE_G, 0.86, sole ), shoe ); if ( hand < 0.5 && shoe < 0.5 ) { cloth( normal, diffuseColor.rgb, FUZZ, FOLD, faceDirection, FAB ); roughnessFactor = clamp( ROUGH + 0.25 * ( 0.5 - gH ), 0.2, 1.0 ); }
       if ( shoe > 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00012, faceDirection ); }
