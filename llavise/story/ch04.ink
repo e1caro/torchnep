@@ -23,7 +23,7 @@ Madeja: ...De la otra manera.
 === paqui ===
 Paqui: ¡Quieta! La muñeca. # sfx:page
 Permanente, sombra azul y unas hombreras que no caben en el siglo. Te ata una etiqueta antes de que digas buenas noches.
-Espe: Paqui. ¿Tú no estabas en el Jueves?
+Espe: Paqui. ¿Usté no estaba en el Jueves?
 Paqui: Yo estoy donde tú pierdas algo, miarma. «Cerrajera, una, mojá.» ¿Tiene usté el resguardo? ¿Y mis gafas, las ha visto usté?
 Espe: Lleva seis puestas.
 Paqui: Esas son de otros.
