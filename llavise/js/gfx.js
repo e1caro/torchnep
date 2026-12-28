@@ -134,7 +134,8 @@ const WATER_FS = /* glsl */`
 
 const SHAFT_FS = /* glsl */`
   varying vec3 vN; varying vec3 vV; varying float vH; uniform vec3 color; uniform float strength, time;
-  void main() { float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float g = smoothstep(0.0, 0.25, vH) * (0.35 + 0.65 * vH);
+  void main() { float d = length(vV), e = dot(normalize(vN), vV / d), edge = e * e * e * e * (0.12 + 0.88 * smoothstep(1.5, 16.0, d));   // no outline, and no wall of light when it is near
+    float g = smoothstep(0.0, 0.25, vH) * (0.35 + 0.65 * vH);
     gl_FragColor = vec4(color * strength * edge * g, 1.0); }`;
 const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; attribute float h01;
   void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; vH = h01; gl_Position = projectionMatrix * mv; }`;
@@ -172,7 +173,7 @@ export class Gfx {
     this.pmrem = new THREE.PMREMGenerator(r);
 
     // lamp glow sprites and pools of light on the ground: one draw each for the whole district
-    this.glowTex = radialTexture(64, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.45)'], [0.6, 'rgba(255,255,255,0.1)'], [1, 'rgba(255,255,255,0)']]);
+    this.glowTex = radialTexture(128, Array.from({ length: 17 }, (_, i) => [i / 16, `rgba(255,255,255,${((1 - i / 16) ** 3).toFixed(4)})`]));   // it dies out slowly: with a straight fall every lamp hung in a disc
     this.poolTex = radialTexture(128, [[0, 'rgba(255,255,255,0.9)'], [0.35, 'rgba(255,255,255,0.4)'], [0.75, 'rgba(255,255,255,0.08)'], [1, 'rgba(255,255,255,0)']]);
     this.noiseTex = noiseTexture(128);
     this.setupPost();
@@ -284,7 +285,7 @@ export class Gfx {
     }
     const merged = mergeSimple(geos);
     const m = this.shaftMesh = new THREE.Mesh(merged, new THREE.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-      uniforms: { color: { value: C(list[0].color ?? 0x9db8ff) }, strength: { value: 0.16 }, time: { value: 0 } } }));
+      uniforms: { color: { value: C(list[0].color ?? 0x9db8ff) }, strength: { value: 0.21 }, time: { value: 0 } } }));
     m.renderOrder = 4; this.world.add(m);
   }
 
