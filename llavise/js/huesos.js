@@ -49,7 +49,7 @@ export class Huesos {
   world() { if (this.stale) this.work(); const e = this.body.matrixWorld.elements, w = this.at ??= new Float64Array(17).fill(NaN); let same = w[16] === this.times; for (let i = 0; i < 16; i++) if (w[i] !== e[i]) { same = false; w[i] = e[i]; } if (same) return; w[16] = this.times; for (let i = 0; i < this.n; i++) this.lift(i); }   // each cloth asks for them (js/tela.js): once is enough
   /** What stands for the visit of three.js to the group: the group itself, its skins, and what hangs from a bone (a lantern, a paper in the hand). */
   place(force) {
-    const b = this.body, W = b.matrixWorld; if (!force && !(b.visible && (b.parent?.visible ?? true))) return;   // put aside while the picture is drawn (js/turnos.js)
+    const b = this.body, W = b.matrixWorld; if (!force) for (let o = b; o; o = o.parent) if (!o.visible) return;   // put aside while the picture is drawn (js/turnos.js): the figure, or a group above it
     if (b.matrixAutoUpdate) b.updateMatrix(); b.parent ? W.multiplyMatrices(b.parent.matrixWorld, b.matrix) : W.copy(b.matrix); b.matrixWorldNeedsUpdate = false;
     if (!this.hung) { this.hung = []; this.bones.forEach((o, i) => { const L = o.children.filter(c => !c.isBone); if (L.length) this.hung.push([i, L]); }); this.rest = b.children.filter(o => !o.isBone && !o.isSkinnedMesh); this.skins = b.children.filter(o => o.isSkinnedMesh); }
     for (const s of this.skins) { s.matrixWorld.copy(W); if (s.bindMode === 'attached') s.bindMatrixInverse.copy(W).invert(); }
