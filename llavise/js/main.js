@@ -31,7 +31,10 @@ async function start(saved) {
     eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
     // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
     ui.boot(0.72, 'Llamando a la gente'); await tick();
-    try { const PP = await import('./people.js'); await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: !isTouch } : {}); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
+    try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: !isTouch } : {};
+      // on a phone each chapter brings its own cast and forgets the one before (js/reparto.js); a computer has room for everybody at once
+      if (isTouch || params.has('reparto')) { const { REPARTO } = await import('./reparto.js'); let turn = 0; eng.cast = async (id, step) => { const only = REPARTO[id]; await PP.loadPeople(step, { ...size, only: only ? ['espe', 'folk', ...only] : undefined, folk: only ? 5 : 0, turn: turn++, drop: true }); }; }
+      await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), eng.cast ? { ...size, only: ['espe'] } : size); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
     ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
