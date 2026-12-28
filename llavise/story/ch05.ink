@@ -272,8 +272,8 @@ Amolao: ¡Y nosotros, prenda! ¡Y nosotros! ¡Firmá por la mismita mano! # auto
 -> END
 
 === firmada ===
-Espe: ¿Tú has oío lo que ha dicho?
-{ named_lucero: Madeja: Lo he oío. No me lo digas otra vez. Todavía no. | Madeja: Que tienen cédula. De la misma mano. Eso es que... Corre, Espe. Luego. Corre. }
+Espe: ¿Tú has oío lo que ha dicho? # auto:2.5
+{ named_lucero: Madeja: Lo he oío. No me lo digas otra vez. Todavía no. | Madeja: Que tienen cédula. De la misma mano. Eso es que... Corre, Espe. Luego. Corre. } # auto:5
 -> END
 
 === candao2 ===

@@ -257,7 +257,9 @@ export default {
       },
       async run(g) {
         const w = g.world, m = g.actor('madeja'), o = g.actor('ortiz');
-        g.objective('Vuelve al arco condenao', 'arco'); free(g, 'resuello'); await g.reach('a2', { r: 3, marker: false });
+        g.objective('Vuelve al arco condenao', 'arco'); free(g, 'resuello');
+        const a2 = g.pt('a2'), by = ['a2', 'arcoIn', 'arcoPlaza'].map(n => g.pt(n)), at = g.player.pos;   // down the alley from the corral, or round by the square
+        await g.until(() => by.some(q => Math.hypot(at.x - q.x, at.z - q.z) < 3), { label: 'a2', bot: () => { g.eng.game.hint ??= { type: 'reach', pos: a2 }; } }); g.eng.game.hint = null;
         if (g.flag('ortiz_lied')) { free(g, 'ortiz_busca'); await g.reach('arco', { r: 2.4 }); o.setPassive(true); o.walkTo(g.pt('arcoMouth'), { speed: 3, wait: false }); }
         else { await g.reach('arcoIn', { r: 2.6, marker: false }); await g.say('ortiz_claro'); o.face(Math.PI / 2); g.objective('Abre el arco mientras cuenta', 'arco'); await g.reach('arco', { r: 2.4 }); }
         await g.say('arco');
