@@ -3,6 +3,7 @@ Lengths in millimetres from the point between the two eyeballs: x to the person'
 import json, os
 from functools import lru_cache
 import numpy as np
+from PIL import Image
 
 TALLER = os.environ.get('ROSTROS', 'C:/Users/javic/Apps/llavise-taller/caras')
 GENTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/people'))
