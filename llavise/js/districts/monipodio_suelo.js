@@ -63,7 +63,7 @@ export async function makeSuelo(w, { rect, wet, y = 0.012, room }) {
         float k = F * smoothstep( 0.05, 0.6, gWet ); outgoingLight = outgoingLight * ( 1.0 - k * 0.85 ) + R * k * 1.15; }
       #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'suelo' + Q.level;
+  mat.customProgramCacheKey = () => 'suelo' + Q.level; mat.addEventListener('dispose', dropTex);      // the level goes: its pictures go too
   const RW = rect.x1 - rect.x0, RD = rect.z1 - rect.z0, g = new THREE.PlaneGeometry(RW, RD, 1, 1).rotateX(-Math.PI / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) { const X = p.getX(i), Z = p.getZ(i); uv.setXY(i, X / 2.24, -Z / 2.24); }
   const mesh = new THREE.Mesh(g, mat); mesh.position.set((rect.x0 + rect.x1) / 2, y, (rect.z0 + rect.z1) / 2); mesh.receiveShadow = true; mesh.name = 'suelo'; gfx.world.add(mesh); gfx.waters.push(mesh);
   const S = { mesh, mat, U, on(v) { U.useRefl.value = v && gfx.reflect ? 1 : 0; if (gfx.reflect) { U.tRefl.value = gfx.reflect.rt.texture; U.texel.value.set(1 / gfx.reflect.rt.width, 1 / gfx.reflect.rt.height); } } };

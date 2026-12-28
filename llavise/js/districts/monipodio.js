@@ -22,7 +22,8 @@ import { vault, stall, houseRow, wallRun } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
 import { boxGeo } from '../world.js';
 import { rng, Q } from '../core.js';
-import { makeSuelo, dropTex } from './monipodio_suelo.js';
+import { makeSuelo } from './monipodio_suelo.js';
+import { cosas } from './monipodio_cosas.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, { sin, cos, hypot, atan2, max, min, abs, PI, floor } = Math, TAU = PI * 2;
 export const PATIO = { x0: 12.6, z0: 18.8, x1: 24.4, z1: 29.8 }, WET = { x0: 14.3, z0: 20.5, x1: 22.7, z1: 28.1 }, MID = [18.5, 24.3], WELL = [8.4, 43.9], UP = 3.2, AZ = 3.5, DEEP = -8.2, RC = 6.3;
@@ -31,7 +32,7 @@ const WARM = 0xffb45e, COLD = 0xfff1d0;
 export default {
   id: 'monipodio', name: 'El patio de Monipodio', music: 'mendigos', room: 0.25,
   async build(w, variant, game) {
-    const { K, U, P, M } = w, gfx = w.gfx, H = w.handles = { variant }, map = await loadMap('monipodio'), R = rng(1613);
+    const { K, U, P, M } = w, gfx = w.gfx, H = w.handles = { variant }, map = await loadMap('monipodio'), R = rng(1613); R.r = R.range; R.i = n => floor(R() * n);
     w.mood('below', { fogDensity: 0.016 }); w.surface = 'step_stone';
     const put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), raw = (g, m, x = 0, z = 0, r = 0, y = 0) => { const o = new THREE.Group(); o.add(new THREE.Mesh(g, typeof m === 'string' ? M[m] : m)); return w.add(o, x, z, r, y); };
 
@@ -140,16 +141,122 @@ export default {
     H.espejo = where => { if (!H.river) return; const p = where === 'patio'; gfx.reflect = p ? H.patioMirror : H.river; S.on(p); H.where = where; };
     // people walk round the wet part, never over it: it is a hole in the nav mesh, not a wall
     w.navBoxes.push({ size: [WET.x1 - WET.x0 + 0.02, 2.5, WET.z1 - WET.z0 + 0.02], pos: [cx, 1.25, ZD], quat: new THREE.Quaternion() });
-    camara(w, H);
-    poblar(w, H, R);
+    H.cosas = await cosas(w); camara(w, H); poblar(w, H, R);
 
     // ---------- places ----------
     const pt = (n, x, z, y = null, r = 0) => w.point(n, x, z, y, r);
     pt('start', 0.3, 46.2, 0, 180); pt('madejaStart', 1.2, 47.4, 0, 180); pt('boca', 0.3, 48.4, 0, 180); pt('puerta_m', 0.7, ZD, 0, 90); pt('mirilla', 2.0, ZD, 1.15, 90); pt('tileTroya', 1.2, 10.4, 0, -90);
-    pt('zaguan', 9.6, ZD, 0, 90); pt('orilla', 13.3, 25.5, 0, 90); pt('entra', 12.9, ZD, 0, 90); pt('mesaExamen', 20.0, 19.62, 0, 180); pt('estampa', 17.75, 19.4, 0, 180); pt('banco', 23.75, ZD, 0.45, -90); pt('bancoS', 23.35, ZD, 0, 90); pt('rincon_c', 23.0, 28.6, 0, 135); pt('escaleraM', 13.9, 30.4, 0, 90); pt('arribaM', 20.7, 28.9, UP, 180);
-    pt('bajaM', 13.4, 19.75, 0, 90); pt('postigo_m', 23.55, 19.5, 0, 180); pt('camBanco', 13.4, ZD + 0.1, 1.45, 90); pt('tejado1', 9.2, 28.9, AZ, 0); pt('tejado2', 9.3, 35.7, AZ, 0); pt('tejado3', 10.4, 39.4, AZ, 0); pt('bajadaP', 13.6, 47.0, 0, -90); pt('pozo', WELL[0] + 1.6, WELL[1] - 0.6, 0, -110); pt('barca', 23.6, -7.7, 0, 180); pt('paqui', -6.6, 38.4, 0, 90);
+    pt('zaguan', 9.6, ZD, 0, 90); pt('orilla', 13.3, 25.5, 0, 90); pt('entra', 12.9, ZD, 0, 90); pt('mesaExamen', 18.95, 19.95, 0, 180); pt('estampa', 17.75, 19.4, 0, 180); pt('banco', 23.75, ZD, 0.45, -90); pt('bancoS', 23.35, ZD, 0, 90); pt('rincon_c', 23.0, 28.6, 0, 135); pt('escaleraM', 13.9, 30.4, 0, 90); pt('arribaM', 20.7, 28.9, UP, 180);
+    pt('bajaM', 13.4, 19.75, 0, 90); pt('postigo_m', 23.55, 19.5, 0, 180); pt('camBanco', 13.4, ZD + 0.1, 1.45, 90); pt('tejado1', 9.2, 28.9, AZ, 0); pt('tejado2', 9.3, 35.7, AZ, 0); pt('tejado3', 10.4, 39.4, AZ, 0); pt('bajadaP', 13.6, 47.0, 0, -90); pt('pozo', WELL[0] + 1.6, WELL[1] - 0.6, 0, -110); pt('barca', 23.6, -7.7, 0, 180); pt('paqui', -7.5, 38.35, 0, 62);
   },
 };
 
-function camara(w, H) {}
-function poblar(w, H, R) {}
+// ---------- under the well: a round dry room, with folding chairs ----------
+function camara(w, H) {
+  const [X, Z] = WELL, { M, P, K } = w, C = H.cosas, put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), Y = DEEP, low = Q.level === 'low', SG = low ? 32 : 56;
+  /** A turned wall seen from inside: rows of [radius, height], bricks in metres. */
+  const giro = (mat, R, seg = SG) => { const g = new THREE.LatheGeometry(R.map(([r, y]) => new THREE.Vector2(r, y)), seg), u = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal, ix = g.index.array; let L = 0; const v = R.map((q, i) => (i ? L += hypot(q[0] - R[i - 1][0], q[1] - R[i - 1][1]) : 0)), rm = max(...R.map(q => q[0])); for (let i = 0; i <= seg; i++) for (let j = 0; j < R.length; j++) u.setXY(i * R.length + j, i / seg * TAU * rm, v[j]); for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]]; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); return w.add(new THREE.Group().add(new THREE.Mesh(g, M[mat])), X, Z, 0, Y); };
+  giro('piedraHumeda', [[RC, 0], [RC, 1.02]]); giro('piedra', [[RC, 1.02], [RC - 0.1, 1.04], [RC - 0.12, 1.12], [RC - 0.02, 1.2]]); giro('ladrillo', [[RC, 1.2], [RC, 3.45]]);
+  giro('piedra', [[RC, 3.45], [RC - 0.16, 3.5], [RC - 0.2, 3.62], [RC - 0.08, 3.72]]); giro('ladrillo', [[RC - 0.08, 3.72], [5.9, 4.35], [5.2, 4.95], [4.2, 5.42], [3.0, 5.72], [1.8, 5.86], [0.86, 5.92]]); giro('piedra', [[0.86, 5.92], [0.72, 5.86], [0.62, 5.92], [0.62, 6.1]], 24); giro('piedraHumeda', [[0.62, 6.1], [0.62, 7.7]], 24);
+  { const m = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fb4ff, fog: false })); m.material.userData.own = true; m.position.set(X, Y + 7.66, Z); w.root.add(m); H.boca = m; }
+  // the floor: brick on edge in rings round a stone
+  { const g = new THREE.CircleGeometry(RC, SG).rotateX(-PI / 2), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), -p.getZ(i)); w.add(new THREE.Group().add(new THREE.Mesh(g, M.losa)), X, Z, 0, Y); w.addBox([RC * 2, 0.5, RC * 2], [X, Y - 0.25, Z]); }
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; w.blocker([2.1, 5, 0.5], [X + sin(a) * (RC + 0.12), Y + 2.5, Z + cos(a) * (RC + 0.12)], a / RAD); }
+  // twelve piers, and in the bays blind arches with the marks of who sat there: numbers scratched in fives
+  const N = 12, ox = new THREE.Vector3(); for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * TAU, r = RC - 0.14; w.add(new THREE.Group().add(new THREE.Mesh(boxGeo(0.46, 2.3, 0.34), M.piedra)), X + sin(a) * r, Z + cos(a) * r, a / RAD + 180, Y + 2.3); put('piedra', [0.56, 0.12, 0.44], [X + sin(a) * r, Y + 1.13, Z + cos(a) * r], a / RAD); put('piedra', [0.6, 0.14, 0.46], [X + sin(a) * r, Y + 3.42, Z + cos(a) * r], a / RAD);
+    // ribs of the dome
+    if (!low || i % 2) { const pts = [[RC - 0.16, 3.7], [5.78, 4.32], [5.1, 4.88], [4.12, 5.34], [2.95, 5.64], [1.75, 5.78], [0.84, 5.84]].map(([q, y]) => new THREE.Vector3(sin(a) * q, y, cos(a) * q)), t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.11, 5); w.add(new THREE.Group().add(new THREE.Mesh(t, M.piedra)), X, Z, 0, Y); } }
+  // the way in and out: north, three steps up into the dark
+  const zn = Z - RC; put('negro', [1.5, 2.5, 0.1], [X, Y + 1.25, zn + 0.1]); for (const s of [-1, 1]) put('piedra', [0.3, 2.5, 0.4], [X + s * 0.88, Y + 1.25, zn + 0.16]); w.add(K.arquillo ? new THREE.Group().add(new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.17, 6, 14, PI), M.piedra)) : null, X, zn + 0.18, 0, Y + 2.45); { const g = new THREE.CircleGeometry(0.8, 16, 0, PI), m = new THREE.Mesh(g, M.negro); w.add(new THREE.Group().add(m), X, zn + 0.17, 0, Y + 2.45); }
+  for (let i = 0; i < 2; i++) put('piedraHumeda', [1.44, 0.17 * (i + 1), 0.3], [X, Y + 0.085 * (i + 1), zn + 0.5 - i * 0.26]);
+  // in the middle the jar, on a mill stone, with a candle in its mouth
+  { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.26, 28), M.piedra)); w.add(g, X, Z, 0, Y + 0.13); w.addBox([1.0, 0.8, 1.0], [X, Y + 0.4, Z]); }
+  C.put('cantaroRoto', X, Y + 0.26, Z, 200, { k: 1.5 });
+  { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.3, 10), M.yeso), f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 7), M.llama); c.position.y = 0.1; f.position.y = 0.29; g.add(c, f); w.add(g, X, Z, 0, Y + 0.26 + 0.54); } H.vela = w.lamp([X, Y + 1.24, Z], { color: 0xffb060, intensity: 1.35, range: 10.5 });
+  // chairs: two rings open at the north; at the south, he who presides
+  const T = [0xe8e0cc, 0x7fa7b8, 0xb8c79a, 0xd8b06a, 0xc98a74]; H.sillas = []; let k = 0;
+  const silla = (a, r, o = {}) => { const x = X + sin(a) * r, z = Z + cos(a) * r, yaw = a / RAD + 180 + (o.turn ?? ((k * 37) % 13 - 6)); C.put('silla', x, Y, z, yaw, { tint: T[(k * 3 + 1) % 5] }); H.sillas.push({ x, z, yaw, r }); k++; w.addBox([0.42, 0.9, 0.42], [x, Y + 0.45, z], yaw * RAD); };
+  for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) silla(s * (38 + i * 24.5) * RAD, 3.15); for (let i = 0; i < 7; i++) silla(s * (27 + i * 20.5) * RAD, 4.62); }
+  for (const [a, t] of [[172, 14], [176, 28]]) C.put('silla', X + sin(a * RAD) * 5.7 * 0.98 + 1.5, Y + 0.02, Z + cos(a * RAD) * 5.7, 90, { lean: [t, 0], tint: 0xb8c79a });      // two that were left folded against the wall
+  // what they brought, along the wall
+  for (const [a, f] of [[62, () => P.caja({ seed: 4 })], [112, () => P.cesta({ fruit: false, seed: 3 })], [236, () => P.barril()], [250, () => P.cantaro({ kind: 'botijo', seed: 5 })], [298, () => P.caja({ seed: 9 })]]) { const p = f(); p.userData = { ...p.userData, colliders: [] }; w.add(p, X + sin(a * RAD) * 5.72, Z + cos(a * RAD) * 5.72, a, Y); }
+  w.shaft([X, Y + 7.6, Z - 0.02], { r: 0.75, h: 7.4 }); w.pickup('tile', X - 5.2, Z + 1.4, Y, { codex: 'tile_tagarete', n: 5 }); w.pickup('duende', X + 5.3, Z - 1.6, Y); w.pickup('duende', X + 1.2, Z + 5.5, Y);
+  const pt = (n, x, z, y, r) => w.point(n, X + x, Z + z, Y + y, r); pt('fondo', 0, -4.6, 0, 0); pt('fondoM', 1.25, -4.9, 0, 0); pt('cantaro', 0, 0.3, 0.86, 0); pt('camCabildo', 1.5, -5.4, 2.65, 0); pt('presi', 0, 4.35, 0, 180); pt('salida', 0, -5.6, 0, 180); pt('habla', 0, -1.7, 0, 0); pt('hablaM', 1.15, -2.3, 0, -15); pt('vota', -0.2, -1.05, 0, 0);
+}
+
+// ---------- everything that is put in it ----------
+function poblar(w, H, R) {
+  const { M, P, U, K } = w, C = H.cosas, gfx = w.gfx, low = Q.level === 'low', put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), lamp = (x, y, z, k, r, c = WARM) => w.lamp([x, y, z], { color: c, intensity: k, range: r }), { x0, z0, x1, z1 } = PATIO, ZD = 24.3, N = (p, o = {}) => { p.userData = { ...p.userData, colliders: [], ...o }; return p; };
+  // --- the paper path: newspapers all the way round, two abreast, and into the passage
+  const L = [], sh = (x, z, r) => L.push({ x: x + R.r(-0.05, 0.05), z: z + R.r(-0.05, 0.05), r: r + R.r(-0.22, 0.22) + (R() < 0.5 ? PI : 0), cell: R.i(4), y: 0.013 + (L.length % 5) * 0.0018 }), px = [WET.x0 - 0.37, WET.x0 - 0.9], dz = 0.53;
+  for (let z = WET.z0 - 0.4; z < WET.z1 + 0.5; z += dz) { sh(WET.x0 - 0.33, z, PI / 2); if (R() < 0.86) sh(WET.x0 - 0.93, z + 0.2, PI / 2); sh(WET.x1 + 0.33, z + 0.1, PI / 2); if (R() < 0.8) sh(WET.x1 + 0.92, z, PI / 2); }
+  for (let x = WET.x0 + 0.2; x < WET.x1; x += dz) { sh(x, WET.z0 - 0.33, 0); if (R() < 0.84) sh(x + 0.2, WET.z0 - 0.94, 0); sh(x + 0.1, WET.z1 + 0.33, 0); if (R() < 0.84) sh(x, WET.z1 + 0.93, 0); }
+  for (let x = 9.9; x < x0 + 0.4; x += 0.6) { sh(x, ZD + 0.28, PI / 2); if (R() < 0.7) sh(x + 0.2, ZD - 0.3, PI / 2); } for (const z of [19.6, 19.1]) sh(23.6, z, 0);
+  C.papeles(L, WET);
+  // --- the middle: the pot of basil, alone on the shining floor
+  C.put('maceta', MID[0], 0.014, MID[1], 30, { k: 1.25, solid: [0.4, 0.4, 0.4] }); albahaca(w, MID[0], 0.31, MID[1], 0.27, R);
+  // --- east: the bench under the lamp, and the book on it
+  C.put('banco', 23.72, 0.012, ZD, -90, { solid: [1.5, 0.46, 0.36] }); H.libro = C.free('libro'); H.libro.position.set(23.72, 0.47, ZD - 0.42); H.libro.rotation.y = -PI / 2 + 0.12; w.root.add(H.libro);
+  // --- north: the print of the Virgin between the two mouths, her alms and her holy water, and Pipota's taper
+  const vx = 17.55, wz = z0 + 0.02; { const g = C.hoja(4, 0.5, 0.697, 2, 0.002, 1).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); w.add(G, vx, wz + 0.012, 0, 1.72); for (const [a, b, x, y] of [[0.6, 0.05, 0, 0.375], [0.6, 0.05, 0, -0.375], [0.05, 0.8, 0.278, 0], [0.05, 0.8, -0.278, 0]]) put('madera', [a, b, 0.045], [vx + x, 1.72 + y, wz + 0.02]); }
+  put('madera', [0.86, 0.04, 0.2], [vx, 1.12, wz + 0.1]); for (const s of [-1, 1]) put('madera', [0.04, 0.14, 0.14], [vx + s * 0.34, 1.04, wz + 0.07]); C.put('esportilla', vx - 0.62, 1.42, wz, 0); C.put('almofia', vx + 0.66, 1.02, wz + 0.19, 0, { k: 0.95 }); put('piedra', [0.3, 0.07, 0.2], [vx + 0.66, 1.0, wz + 0.1]);
+  w.add(P.vela({ n: 3, seed: 2 }), vx - 0.05, wz + 0.1, 0, 1.14); H.cirio = lamp(vx, 1.55, wz + 0.95, 0.6, 6, 0xffa850); { const g = C.hoja(5, 0.42, 0.585, 2, 0.004, 3).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); G.rotation.z = 0.03; w.add(new THREE.Group().add(G), x0 + 0.02, 22.1, 90, 1.62); }
+  // --- south-west: the jar with a small jar on it
+  C.put('cantaroRoto', 13.05, 0.012, 27.5, 40, { solid: [0.4, 0.75, 0.4] }); C.put('jarrillo', 13.05, 0.40, 27.5, -60); w.add(N(P.cantaro({ kind: 'botijo', seed: 4 })), 12.98, 28.15, 20, 0.012); C.put('esterar', 13.0, 0.012, 21.4, 90); w.addBox([0.3, 0.3, 0.9], [13.0, 0.15, 21.4]);
+  // the pail of the one who mops, by the edge
+  H.cubo = C.free('cubo'); H.cubo.position.set(14.02, 0.012, 26.3); H.cubo.rotation.y = 0.7; w.root.add(H.cubo); { const m = new THREE.Mesh(new THREE.CircleGeometry(0.148, 20).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b5a4c, roughness: 0.06, metalness: 0.1 })); m.material.userData.own = true; m.position.y = 0.235; H.cubo.add(m); }
+  // --- the corner of the man with the papers: a chair, a crate for a table, a stub of candle
+  w.add(N(P.silla({ seed: 1 })), 23.55, 28.95, -135, 0.012); w.add(P.caja({ seed: 6 }), 24.0, 28.1, 8, 0.012); { const G = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(C.hoja(3, 0.2, 0.28, 1, 0.003, i, 1), C.papel); m.position.set(-0.08 + i * 0.03, 0.003 * i, i * 0.03); m.rotation.y = i * 0.5; G.add(m); } w.add(G, 24.0, 28.1, 0, 0.42); } w.add(P.vela({ n: 1, seed: 5 }), 24.13, 27.98, 0, 0.42); lamp(23.95, 0.95, 28.05, 0.55, 3.6, 0xffa850);
+  // --- the barrel where one is examined
+  w.add(P.barril(), 19.55 - 0.6, z0 + 0.42, 0, 0.012); H.mesa = [18.95, 0.9, z0 + 0.42];
+  // --- the low room: swords and shields on four nails, the chest, mats
+  const lz = 14.24; for (const [x, a] of [[14.75, 7], [15.55, -6]]) C.put('espada', x, 1.98, lz, 0, { lean: [3, a] }); for (const x of [14.35, 16.05]) C.put('broquel', x, 1.62, lz, 0, { k: 1.05 }); for (const x of [14.35, 14.75, 15.55, 16.05]) put('hierro', [0.02, 0.02, 0.07], [x, x === 14.35 || x === 16.05 ? 1.84 : 2.0, lz]);
+  C.put('arca', 20.3, 0.01, 14.72, 0, { solid: [1.2, 0.56, 0.6] }); C.put('estera', 15.0, 0.01, 15.6, 4); C.put('estera', 17.5, 0.01, 15.3, -86); C.put('estera', 19.2, 0.01, 16.9, 8); C.put('esterar', 21.45, 0.01, 16.2, 84); C.put('esterar', 21.4, 0.22, 16.3, 97); for (const [s, x] of [['camisa', 20.1], ['pano', 20.6]]) { const m = C.free(s, s === 'pano' ? 0x9a4a3c : 0xd8cfb8); m.rotation.x = -PI / 2 + 0.25; m.position.set(x, 0.42, 14.5); m.scale.setScalar(0.5); w.root.add(m); }
+  w.add(P.vela({ n: 3, seed: 8 }), 17.3, lz + 0.06, 0, 1.3); put('madera', [0.4, 0.04, 0.16], [17.3, 1.28, lz + 0.06]); lamp(17.0, 1.9, 15.3, 0.6, 6.4, 0xffa850);
+  // --- pots along the walls of the courtyard and up the stair, as in every courtyard of this city
+  for (const [x, z, r, s] of [[12.62, 21.0, 90, 3], [12.62, 26.4, 90, 8], [24.38, 22.2, -90, 5], [24.38, 26.3, -90, 6], [16.5, z1 - 0.02, 180, 2], [18.6, z1 - 0.02, 180, 7], [20.9, z0 + 0.02 + 2.4, 0, 9]].slice(0, 6)) for (const y of [1.55, 2.15]) if ((s + y * 20) % 3 | 0) w.add(P.maceta({ kind: 'wall', seed: s + y }), x, z, r, y);
+  for (const [x, z, s] of [[24.05, 21.5, 2], [13.0, 29.2, 5], [22.0, 29.45, 4]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0, 0.012); w.add(P.maceta({ kind: 'row', seed: 6 }), WET.x1 + 0.05, 22.6, 90, UP + 1.0); w.add(P.maceta({ kind: 'row', seed: 9 }), 17.0, WET.z1 + 0.08, 0, UP + 1.0);
+  // --- the washing: two lines from wall to wall and a short one, over the wet floor
+  const W1 = 0xf2ece0, W2 = 0xe6dcc6, AZUL = 0x8fa6b8, ROJO = 0xa8443a, OCRE = 0xcaa25e; H.ropa = [
+    C.tender([16.3, 5.15, z0 + 0.05], [16.3, 5.0, z1 + 1.35], 0.34, [['sabana', W1, 0.16], ['camisa', W2, 0.16], ['calzon', W1, 0.12], ['media', ROJO, 0.07], ['media', ROJO, 0.14], ['pano', AZUL, 0.12], ['camisa', W1]], 2.2),
+    C.tender([20.3, 4.95, z0 + 0.05], [20.3, 5.1, z1 + 1.35], 0.36, [['calzon', W2, 0.14], ['sabanab', W1, 0.16], ['media', 0x4a5a52, 0.06], ['media', 0x4a5a52, 0.12], ['camisa', OCRE, 0.16], ['sabana', W2, 0.12], ['pano', W1]], 2.5),
+    C.tender([x0 - 0.3, 5.5, 27.1], [WET.x1 + 0.06, 5.35, 22.4], 0.3, [['pano', ROJO, 0.1], ['pano', W1, 0.1], ['camisa', W1, 0.2], ['media', W2, 0.06], ['media', W2, 1.3], ['pano', OCRE, 0.1], ['calzon', W1]], 2.0)];
+  put('madera', [0.1, 2.5, 0.1], [x0 - 0.32, 4.4, 27.1]);
+  // --- the street: the wet step, crates, pots; the manhole they come out of
+  w.water(0.35, 23.2, 1.75, 25.6, 0.014, {}); w.add(P.tapaNo8do(), 0.3, 47.6, 12, 0.006); w.add(P.maceta({ kind: 'floor', seed: 3 }), 1.72, 26.1, 0); w.add(P.maceta({ kind: 'floor', seed: 8 }), 1.72, 22.2, 0); w.add(P.maceta({ kind: 'wall', seed: 4 }), 2.0, 26.9, -90, 1.7); w.add(P.maceta({ kind: 'wall', seed: 7 }), 2.0, 21.5, -90, 1.9);
+  for (const [p, x, z, r] of [[P.caja({ seed: 3 }), 1.6, 31.2, 10], [P.caja({ seed: 5 }), 1.55, 31.85, 80], [P.barril(), 1.62, 35.6, 0], [P.cantaro({ kind: 'tinaja', seed: 2 }), -1.0, 34.0, 0], [P.cantaro({ kind: 'cantaro', seed: 7 }), -1.05, 33.1, 40], [P.caja({ seed: 8 }), -1.1, 19.0, 0]]) w.add(p, x, z, r);
+  C.put('esterar', 1.62, 0, 18.4, 0, { lean: [0, 0] }); C.put('fregona', 1.86, 1.2, 25.35, 0, { lean: [-3, 5] }); C.put('mirilla', 2.0 - 0.03, 1.16, ZD, -90, { k: 0.9 });
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.12), M.negro); H.negroMirilla = w.add(new THREE.Group().add(m), 1.985, ZD, -90, 1.16); }
+  stall(w, 'perdidos', -8.6, 37.7, 62); lamp(-7.4, 2.4, 38.6, 0.7, 6);
+  w.pickup('tile', 1.35, 10.2, 0, { codex: 'tile_troya', n: 2 });
+  for (const [x, z, y] of [[-1.0, 28.6, 0], [1.3, 14.6, 0], [0.4, 5.2, 0], [21.2, 17.7, 0.02], [13.3, 21.6, UP], [3.4, 18.4, AZ], [3.2, 39.6, AZ], [5.0, 46.2, 0]]) w.pickup('duende', x, z, y);
+  for (const [x, z, y] of [[4.2, 28.8, AZ], [11.6, 19.6, AZ], [12.4, 37.0, AZ]]) w.pickup('orange', x, z, y);
+  // --- the yard and its well; the roofs
+  const well = U.well(); w.add(well, WELL[0], WELL[1], 20); w.add(P.maceta({ kind: 'floor', seed: 11 }), 5.0, 41.4, 0); w.add(P.barril(), 4.6, 44.6, 0); w.add(P.tendedero?.({ len: 4.4, seed: 3 }) ?? new THREE.Group(), 9.4, 41.6, 0); w.add(P.caja({ seed: 12 }), 11.9, 46.6, 14); lamp(8.4, 3.4, 47.0, 0.55, 6.5);
+  { const f = P.farol({ kind: 'wall' }); f.userData.lights = []; w.add(f, 8.4, 47.15, 180, 3.6); }
+  for (const [x, z, y, s] of [[3.2, 28.9, AZ, 4], [11.9, 24.8, AZ, 6], [4.0, 39.8, AZ, 7]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0, y); w.add(N(P.silla({ seed: 3 })), 4.4, 20.2, 130, AZ); C.put('estera', 5.4, AZ, 21.4, 30); w.add(P.cantaro({ kind: 'botijo', seed: 9 }), 4.7, 21.0, 0, AZ);
+  // the ridge: a row of tiles over the tiled roof; the third from the left (seen from the north) is loose
+  H.tejas = []; for (let i = 0; i < 7; i++) { const g = new THREE.CylinderGeometry(0.105, 0.125, 0.44, 9, 1, true, -PI / 2, PI).rotateZ(PI / 2).rotateX(PI / 2 * 0), o = new THREE.Mesh(g, M.teja); o.material.side === THREE.DoubleSide; const h = new THREE.Group(); h.add(o); h.position.set(8.12 + i * 0.4, AZ + 1.0, 33); h.rotation.z = (R() - 0.5) * 0.05; h.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); w.root.add(h); H.tejas.push(h); }
+  // --- the boat of the cousin
+  if (w.eng.U2?.quay) { const q = w.eng.U2.quay({ len: 6 }), b = q.getObjectByName('boat'); if (b) { b.removeFromParent(); b.userData = {}; b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); const g = H.barca = new THREE.Group(); g.add(b); g.position.set(23.6, -1.15, -10.3); w.root.add(g); } } put('piedraHumeda', [2.2, 0.5, 0.9], [23.6, -0.62, -9.2]); lamp(24.9, 1.9, -7.6, 0.6, 6.5); { const f = P.farol({ kind: 'wall' }); f.userData.lights = []; w.add(f, 25.7, -8.4, -90, 1.9); }
+
+  // ---------- what goes on by itself ----------
+  const seen = { pools: null }, C0 = new THREE.Color(0), inP = l => l.pos.x > x0 - 1 && l.pos.x < x1 + 0.4 && l.pos.z > z0 - 0.4 && l.pos.z < z1 + 1.4 && l.pos.y < 7, base = { ...gfx.mood }, zone = { k: -1, want: 0, sub: -1 }; let t = 0;
+  H.zona = { patio: { hemi: base.hemi * 0.62, keyI: base.keyI * 0.42 }, pozo: { hemi: base.hemi * 0.5, keyI: 0.02 } };
+  H.tick = dt => { t += dt; C.time.value += dt; H.suelo.tick(dt); H.suelo.U.time.value += dt;
+    // the discs of light that the engine lays under each lamp are for dry stone: here the floor itself shines
+    if (gfx.pools && gfx.pools !== seen.pools) { seen.pools = gfx.pools; gfx.lamps.forEach((l, i) => { if (inP(l) || l.pos.y < -3) gfx.pools.setColorAt(i, C0); }); gfx.pools.instanceColor.needsUpdate = true; }
+    // flames
+    H.cirio.intensity = 0.6 + 0.05 * sin(t * 9.1) * sin(t * 5.3); H.vela.intensity = 1.35 + 0.09 * sin(t * 8.3) * sin(t * 3.7);
+    // darker inside than in the street, so that the lamp and the taper are what one sees by
+    const p = w.eng.gfx.camera.position, sub = p.y < -1.5 ? 1 : 0, inside = sub || (p.x > 2.4 && p.x < x1 + 0.2 && p.z > 14 && p.z < z1 + 1.4 && p.y < 7 && !(p.x < x0 && p.y > UP)) ? 1 : 0; zone.want = inside; const d = zone.want - (zone.k < 0 ? zone.want : zone.k); const k = zone.k < 0 ? zone.want : zone.k + Math.sign(d) * min(abs(d), dt * 1.6);
+    if (k !== zone.k || sub !== zone.sub) { const T = sub ? H.zona.pozo : H.zona.patio, q = sub ? 1 : k; zone.k = k; zone.sub = sub; if (gfx.moodName === 'below') { gfx.mood.hemi = base.hemi + (T.hemi - base.hemi) * q; gfx.mood.keyI = base.keyI + (T.keyI - base.keyI) * q; gfx.applyMood(); } }
+    if (H.barca) { H.barca.position.y = -1.15 + 0.03 * sin(t * 0.9); H.barca.rotation.z = 0.02 * sin(t * 0.7); }
+  };
+}
+/** A bush of basil: a tight ball of small leaves. */
+function albahaca(w, x, y, z, r, R) {
+  const m = w.M.hojas; if (!m) return; const G = [], n = Q.level === 'low' ? 46 : 90, g0 = PI * (3 - Math.sqrt(5)), q = new THREE.Quaternion(), f = V(0, 0, 1), d = V();
+  for (let i = 0; i < n; i++) { const u = 1 - (i + 0.5) / n * 1.45, s = Math.sqrt(max(0, 1 - u * u)), a = i * g0; d.set(sin(a) * s, u, cos(a) * s); const g = new THREE.PlaneGeometry(r * 0.62, r * 0.62), U = g.attributes.uv, c = i % 3 ? 0 : 1, W = 0.25; for (let k = 0; k < 4; k++) U.setXY(k, (c % 4 + 0.03 + U.getX(k) * 0.94) * W, 1 - (Math.floor(c / 4) + 0.03 + (1 - U.getY(k)) * 0.94) * W); q.setFromUnitVectors(f, d); g.applyQuaternion(q); g.rotateY(0); g.translate(x + d.x * r * 0.86, y + r * 0.42 + d.y * r * 0.86, z + d.z * r * 0.86); const nn = g.attributes.normal; for (let k = 0; k < 4; k++) nn.setXYZ(k, d.x, d.y * 0.8 + 0.25, d.z); G.push(g); }
+  const o = new THREE.Group(); for (const g of G) o.add(new THREE.Mesh(g, m)); w.add(o, 0, 0);
+}
