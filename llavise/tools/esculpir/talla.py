@@ -35,7 +35,7 @@ class Head:
         h = s.h = s.parts['head']; s.P0 = h['pos'].copy(); u, v = h['uv'].T
         s.ball = (u > .20) & (u < .352) & (v > .843) & (np.linalg.norm((np.abs(s.P0) - [31, 0, 0]) , axis=1) < 24)                                  # the eyeballs, both on one patch of the picture
         s.mouth = ~s.ball & (u < .235) & (v > .60 + .75 * np.maximum(0, u - .13)); s.skin = ~(s.ball | s.mouth)
-        s.ops, s.eyeS, s.eyeR, s.eyeT, s.mix = [], [1, 1], [0, 0], [np.zeros(3), np.zeros(3)], {}
+        s.ops, s.eyeS, s.ballS, s.eyeR, s.eyeT, s.mix = [], [1, 1], 1, [0, 0], [np.zeros(3), np.zeros(3)], {}
         # what is in front, looking at the face: a table of depths to lay a line of (x, y) on the skin
         k = s.skin; s.front = cKDTree(s.P0[k][s.P0[k][:, 2] > -45][:, :2]); s.frontP = s.P0[k][s.P0[k][:, 2] > -45]
 
@@ -83,7 +83,7 @@ class Head:
             new = s.warp(q)
             if p is h:
                 for i, sg in enumerate((1, -1)):                                      # the ball itself: moved, turned and scaled as a solid
-                    o = b & (h['pos'][:, 0] * sg > 0); c = np.array([sg * s.ex, 0, 0.]); T = s.field(c[None])[0] + s.eyeT[i]; new[o] = (h['pos'][o] - c) * s.eyeS[i] + c + T; h.setdefault('eyeMove', []).append(T)
+                    o = b & (h['pos'][:, 0] * sg > 0); c = np.array([sg * s.ex, 0, 0.]); T = s.field(c[None])[0] + s.eyeT[i]; new[o] = (h['pos'][o] - c) * s.eyeS[i] * s.ballS + c + T; h.setdefault('eyeMove', []).append(T)
             for k, v in p['morph'].items():
                 rest = 1 - (s.mix.get(k, 0) if k.startswith('blink') else 0); v[:] = s.warp(q + v * rest) - s.warp(q)
                 if p is h: v[b] = 0

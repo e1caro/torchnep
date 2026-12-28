@@ -148,7 +148,7 @@ def remedios(h):
 def paqui(h):
     """Paqui, lost property, 1985. Round and quick; brows plucked to a surprise, rouge, blue lids, a mouth painted a size too big."""
     h.nose(bump=-1.6, drop=-1.8, out=-1.0, tip=1.5, wide=2.0).push((45, -36, 12), (17, 18, 20), (4.6, 0, 3.6)).push((44, -72, 6), (17, 16, 26), (4.0, 0, 1.5)).push((0, -92, 24), (14, 10, 15), (0, 2.4, 1.0)).push((0, -60, 34), (20, 9, 10), (0, 0, 2.6)).push((25, -60, 22), (8, 7, 11), (1.6, 1.2, 0)).push((0, -112, 6), (24, 12, 20), (0, -2.5, 4))
-    h.eyeS = [1.07, 1.07]; h.eyeR = [1.5, 1.5]; h.mix = dict(blinkL=.05, blinkR=.05, browUp=.22, smileL=.12, smileR=.08); h.shape().open(); h.mouthY = -60
+    h.eyeS = [1.0, 1.0]; h.ballS = .925; h.eyeR = [1.5, 1.5]; h.mix = dict(browUp=.22, smileL=.12, smileR=.08); h.shape().open(); h.mouthY = -60
     frente(h, (30, 40), .16, 1.3, gaps=.5); patas(h, .24, .8, 5, 14); ojera(h, .8, .14); naso(h, .42, 3.2, 1.2, (32, -56)); boca(h, .18, -60, .6, .12); h.grain(.045, .05)
     h.colour(); piel(h, .30, (1.18, .98, .84), (1.10, 1.06, 1.03)); h.tint(h.blob((48, -25), (18, 11, 22)) + h.blob((-48, -25), (18, 11, 22)), (1.06, .76, .80)); cuenca(h, .4); lid = np.exp(-(((np.abs(h.Q[:, 0]) - 31) / 14) ** 2) - ((h.Q[:, 1] - 8.6) / 4.2) ** 2) * (h.Q[:, 1] > 1); h.lay_on(lid * .52, (.17, .33, .66)); h.shade(.75).lay_on(h.lips() * .72, (.66, .07, .20)); h.R[:, 1] -= .18 * h.lips(); limpia(h, .85).brow([(13, 14.5), (23, 20), (34, 24), (45, 21.5), (54, 14)], 260, 4.6, 1.5, (.07, .04, .03), up=.30); p = h.blob((-24, -50), (1.1, 1.1, 3)); h.lay_on(p * 1.3, (.07, .035, .03)); h.iris((.16, .08, .03), .5)
     return h
