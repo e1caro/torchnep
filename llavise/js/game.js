@@ -333,7 +333,8 @@ export class Game {
   // ---------- the test player ----------
   /** The optional scene near by that nobody has played yet (thing(..., { visit })), as a hint: the door in front of it first. */
   detour() {
-    const w = this.eng.world, p = this.eng.player.pos, it = w.interactables.find(t => t.visit && t.enabled && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < (t.visit.r ?? t.visit) && Math.abs(t.pos.y - p.y) < 3); if (!it) return null;
+    const w = this.eng.world, p = this.eng.player.pos, D = this.aside ??= { it: null, till: 0, off: new Set() }; if (D.it && (!D.it.enabled || this.time > D.till || !w.interactables.includes(D.it))) { D.off.add(D.it); D.it = null; }   // once she has set out for it she does not think twice; 25 s, and it is given up
+    const it = D.it ?? w.interactables.find(t => t.visit && t.enabled && !D.off.has(t) && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < (t.visit.r ?? t.visit) && Math.abs(t.pos.y - p.y) < 3); if (!it) return null; if (D.it !== it) { D.it = it; D.till = this.time + 25; }
     const id = it.visit.door, door = w.doors[id]; return door && !door.target ? it.first ??= { type: 'door', pos: door.lock, door, id } : it.hint ??= { type: 'use', pos: it.stand ?? it.pos, it };
   }
   botStep(dt) {

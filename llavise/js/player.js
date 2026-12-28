@@ -122,15 +122,16 @@ export class Player {
 
   /**
    * Nobody is made of air. What of her step goes into a person is taken out of it and turned along them, so she slides round; whoever already
-   * overlaps is eased apart. Someone who has barred the way for over a second gives a little (never to the middle), so that no doorway is lost.
+   * overlaps is eased apart. Someone who has barred the way for over a second gives a little, and lets her by altogether if it goes on, so that no doorway is lost.
    */
   people(tgt, dt) {
     const go = this.go.copy(this.wish), eng = this.eng, L = eng.actors?.list ?? [];
     for (const a of L) {
       if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz); if (d > 1.3 || Math.abs(this.pos.y - a.pos.y) > 1.6) { if (a.barT) a.barT = 0; continue; }
-      const mate = a.mode === 'follow' && a.target === this, talk = this.room && !this.pose && !this.control && this.room.with.has(a), full = (a.radius ?? 0.35) + 0.3; if (talk && d < this.room.r && d >= full) { const k = Math.min(0.7, (this.room.r - d) * 5) / Math.max(d, 0.01); go.x += dx * k; go.z += dz * k; }   // nobody holds a talk nose to nose if (mate && d < full + 0.15) this.makeWay(a, dx, dz, tgt, dt);
+      const mate = a.mode === 'follow' && a.target === this, talk = this.room && !this.pose && !this.control && this.room.with.has(a), full = (a.radius ?? 0.35) + 0.3; if (talk && d < this.room.r && d >= full) { const k = Math.min(0.7, (this.room.r - d) * 5) / Math.max(d, 0.01); go.x += dx * k; go.z += dz * k; }   // nobody holds a talk nose to nose
+      if (mate && d < full + 0.15) this.makeWay(a, dx, dz, tgt, dt);
       const nx = d > 0.001 ? dx / d : Math.sin(this.yaw), nz = d > 0.001 ? dz / d : Math.cos(this.yaw), into = -(go.x * nx + go.z * nz); a.barT = d < full + 0.06 && into > 0.6 ? (a.barT ?? 0) + dt : Math.max(0, (a.barT ?? 0) - dt * 0.5);
-      const r = full - 0.24 * clamp((a.barT - (mate ? 0.5 : 1.1)) / 0.4); if (d > r) continue;
+      const r = full - 0.24 * clamp((a.barT - (mate ? 0.5 : 1.1)) / 0.4) - 0.34 * clamp((a.barT - (mate ? 1.2 : 2.6)) / 0.5); if (d > r) continue;   // on a narrow stair two people can shut each other in: in the end she gets by
       if (into > 0) { go.x += nx * into; go.z += nz * into; const side = Math.sign(go.x * -nz + go.z * nx) || (a.side ??= Math.random() < 0.5 ? 1 : -1), k = into * 0.65 * side; go.x += -nz * k; go.z += nx * k; }
       const out = Math.min(2.6, (r - d) * 9); go.x += nx * out; go.z += nz * out;
     }
