@@ -15,7 +15,7 @@ def vestido(C):
     pretina(G, C, 'cuello', y, al, W, ['del_i.bajo', 'esp_i.bajo', 'esp_d.bajo', 'del_d.bajo'], ab, reparto=[q, .5 - q, .5 - q, q])
     ym = G.p['manga_i'].borde('boca')[:, 1].max(); yb = G.med['yb']
     def oculta(k, P): return P[:, 1] > ym + .07 if k in ('manga_i', 'manga_d') else np.abs(P[:, 0]) > .115 if k[:3] == 'del' else P[:, 1] < yb - .06 if k[:3] == 'esp' else np.zeros(len(P), bool)   # never seen under the cardigans
-    G.meta = dict(oculta=oculta, capas=[], color=NEGRO, pliegue=dobla_en(G, ('cuello',)), encima=cuello_encima(G), piel=.0055, dobladillo=['ruedo', 'filo', 'canto', 'pd', 'pi'], relieve=lambda G, k, P: tapeta(G, k, P, y + .055, G.med['hoyo'] + G.med['ef'] * .8 - .035, 6), propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], niveles=NIVELES, dens=lambda n: (lambda P: np.full(len(P), .5)) if n == 'cuello' else (lambda P: np.interp(P[:, 1], [-.36, -.28, -.20, -.12, 0, .08], [1, .7, .7, 1, .8, .6])) if n[:7] in ('manga_i', 'manga_d') else (lambda P: np.interp(P[:, 1], [1.05, 1.10, 1.35, 1.46], [1, .9, .8, .45])), clase='falda', orden=0, telas=[dict(tela='lana', color='2a282d')], pesos=pesos_falda(y - .03, y - .16), suelto=suelta(.99, .60)); return G
+    G.meta = dict(oculta=oculta, capas=[], color=NEGRO, pliegue=dobla_en(G, ('cuello',)), encima=cuello_encima(G), piel=.0055, dobladillo=['ruedo', 'filo', 'canto', 'pd', 'pi'], relieve=lambda G, k, P: tapeta(G, k, P, y + .055, G.med['hoyo'] + G.med['ef'] * .8 - .035, 6), propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], niveles=NIVELES, dens=lambda n: (lambda P: np.full(len(P), .5)) if n == 'cuello' else (lambda P: np.interp(P[:, 1], [-.36, -.28, -.20, -.12, 0, .08], [1, .7, .7, 1, .8, .6])) if n[:7] in ('manga_i', 'manga_d') else (lambda P: np.interp(P[:, 1], [1.05, 1.10, 1.35, 1.46], [1, .9, .8, .45])), clase='falda', orden=0, telas=[dict(tela='lana', color='2a282d')], pesos=pesos_falda(1.04, .90), suelto=suelta(.84, .46)); return G
 
 
 NIVELES = [(.0145, .034), (.036, .08), (.07, .16)]
@@ -35,7 +35,7 @@ def manton(C):
     def prieto(G, M): l = np.hypot(*M['U'].mean(1).T) - a; return np.repeat(np.interp(l, [0, .03, .09], [.90, .93, 1.])[:, None], 2, 1)
     def adorno(G, F, i): e = [q(T, l) for l in (.01, caja * .5, caja - .01)]; return ad.fleco(G, F, i, 'manton', ['orilla_d', 'orilla_i'], largo_=.085) + ad.nudo(F, i, 'manton', e + [(-x, y) for x, y in e], [q(T - g(4), l) for l in (caja, .10, .125)])
     G.meta = dict(capas=['remedios_vestido'], color=(.026, .025, .027), dobladillo=['orilla_d', 'orilla_i'], sobre=.003, muelles=nudo, propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], goma=prieto, niveles=NIVELES, dens=lambda n: lambda P: np.interp(np.hypot(P[:, 0], P[:, 1]) - a, [0, .05, .16], [.8, .9, 1.]), clase='falda', orden=1, telas=[dict(tela='tricot', color='332f31', relieve=.7)], adornos=adorno,
-        pesos=pesos_falda(1.04, .90), suelto=lambda B, C: suave(.99, .60, B['X'][:, 1])); return G
+        pesos=pesos_falda(1.04, .90), suelto=lambda B, C: suave(.80, .44, B['X'][:, 1])); return G
 
 
 # ---- the seven cardigans
@@ -102,10 +102,10 @@ def rebecas(C):
     def mueve(F, k, V, i):
         """from the drape to where garment j of the pile lies"""
         j = num(k); lift = (.0025, .0045, .0080)[i]
-        if j == N: h, _, u, _ = bordes(k, V); lift = lift + (.0010, .0035, .0070)[i] * np.exp(-(u / .06) ** 2); m = k[:5] == 'manga'; a = .050 if m else .055; return F(k, V, F.N)[0] * (lift + .0055 * np.exp(-((h - a - .030) / .028) ** 2) - .0012 * np.exp(-((h - a) / .010) ** 2) + med6 * (0, .15, .4)[i])[:, None]
+        if j == N: h, _, u, _ = bordes(k, V); lift = lift + (.0028, .0042, .0070)[i] * np.exp(-(u / .06) ** 2); m = k[:5] == 'manga'; a = .050 if m else .055; return F(k, V, F.N)[0] * (lift + .0055 * np.exp(-((h - a - .030) / .028) ** 2) - .0012 * np.exp(-((h - a) / .010) ** 2) + med6 * (0, .15, .4)[i])[:, None]
         return F(k, V, F.D)[0] * (j / N * (1, 1.15, 1.4)[i]) + F(k, V, F.N)[0] * lift
     def sombra(k, P): n = bordes(k, P)[3]; return np.where(n > 0, 1 - .55 * np.exp(-np.maximum(n, 0) / .0055), .45) if num(k) < N else np.ones(len(P))
     def drape(d): q = dict(np.load(f'{d}/remedios_rebecas_dentro.npz')); Y = cp.pila(q, med6); return dict(cp.doble(q, Y), D=np.vstack([Y - q['X']] * 2))
-    ps = pesos_falda(1.0, .84); L.n = 'remedios_rebecas'
+    ps = pesos_falda(1.04, .90); L.n = 'remedios_rebecas'
     L.meta = dict(capas=[], drape=drape, de=lambda k: f"{k.split('#')[0]}:{int(num(k) == N)}", mueve=mueve, sombra=sombra, relieve=relieve, dobladillo=[], sin_costura=[f'{k}.{e}' for k in L.p for e, _ in L.p[k].b if e in ('bajo', 'canto', 'boca', 'centro', 'medio', 'homb', 'lado')], niveles=NIVELES, dens=lambda n: (lambda P: np.where(bordes(n, P)[3] < 0, 1.6, .95) * (.62 if n[-1] == 'n' else 1) * (np.interp(P[:, 1], [med['yf'] - .20, med['yf'] - .10], [1, .52]) if n[:3] == 'del' else 1)) if num(n) < N else (lambda P: np.interp(P[:, 1], [med['yf'] - .16, med['yf'] - .08], [1, .7]) if n[:5] != 'manga' else np.full(len(P), 1.)), clase='falda', orden=2, zona=lambda B: np.array([num(k) for k in B['p']], float),
-        telas=[dict(tela='tricot', color=c) for c in COLORES] + [dict(tela='cuero', color='2e221a', relieve=.12, brillo=.38), dict(tela='cuero', color='b9b09c', relieve=.12, brillo=.30), dict(tela='cuero', color='6a5032', relieve=.12, brillo=.38)], adornos=adorno, pesos=lambda G, F, C: ps(SimpleNamespace(p=dict.fromkeys(F.nom)), F, C), suelto=lambda B, C: suave(1.0, .50, B['X'][:, 1]) * np.array([not k.startswith('manga') for k in B['p']])); return L
+        telas=[dict(tela='tricot', color=c) for c in COLORES] + [dict(tela='cuero', color='2e221a', relieve=.12, brillo=.38), dict(tela='cuero', color='b9b09c', relieve=.12, brillo=.30), dict(tela='cuero', color='6a5032', relieve=.12, brillo=.38)], adornos=adorno, pesos=lambda G, F, C: ps(SimpleNamespace(p=dict.fromkeys(F.nom)), F, C), suelto=lambda B, C: suave(.92, .45, B['X'][:, 1]) * np.array([not k.startswith('manga') for k in B['p']])); return L
