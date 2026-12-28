@@ -18,7 +18,7 @@ android {
     sourceSets["main"].assets.srcDirs("build/juego")
     androidResources {
         ignoreAssetsPattern = "!.git"
-        noCompress += listOf("glb", "webp", "mp3", "woff2", "efkefc", "efkmodel", "efkmat", "wasm") // packed already: read faster as they are
+        noCompress += listOf("glb", "glbz", "webp", "mp3", "woff2", "efkefc", "efkmodel", "efkmat", "wasm") // packed already: read faster as they are
     }
 
     buildTypes {
