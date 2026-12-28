@@ -323,7 +323,7 @@ Madeja: Escucha.
 Abajo, mu lejos, una madera que cede. Y otra. Y otra. Hasta doce. No las ha tocao nadie. # sfx:gate_creak
 Espe: ¿Quién está abriendo eso?
 Madeja: La mañana. ...Mi madre estará ya en el camino, Espe. Y alguien tiene que estar en la puerta. La otra vez estaba yo debajo de la mesa.
-Espe: Y la mía está de luto en agosto, con cuarenta grados. Eso hay que quitárselo ya.
+Espe: Y la mía está de luto en agosto, con cuarenta graos. Eso hay que quitárselo ya.
 Madeja: Po pasa. Arriba todavía es de noche, así que esta la cierro yo. Cuando les amanezca, se abre sola.
 Espe: ¿Toas las mañanas?
 Madeja: Pa eso se cierra una puerta, Espe. Pa que mañana haya algo que abrir.
@@ -355,7 +355,7 @@ Espe: Con Dios, puerta. ...Y tú, hasta luego. # auto:3.4
 === cerrar ===
 Espe: Madeja. Dame la mano. La de cerrar. Yo sé hacer una cosa na más. Enséñame la otra.
 Lucero: Hija mía. Piénselo. Detrás de esa madera está su casa. Y su madre, de luto. # shot:camLucero2:@lucero:36
-Espe: Ya. Con cuarenta grados. ...A ver cómo se lo explico.
+Espe: Ya. Con cuarenta graos. ...A ver cómo se lo explico.
 -> END
 
 === adios_arriba ===

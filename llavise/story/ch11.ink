@@ -105,6 +105,7 @@ Remedios: Por la reja de la alcantarilla lo que se cuela es la luz fría. Se me 
 * [La Remedios]
     Remedios: ¿Encima de una reja, con este reúma y siete rebecas? Dame un cigarro y me lo pienso. Ya me lo he pensao. No.
     -> reja
+* -> escalera
 = escalera
 Seño: Queda la escalera del agua. Por ahí desembarcan, con el papel por delante. # shot:camEscalera:escalera:46
 * [La Remedios]
@@ -115,6 +116,7 @@ Seño: Queda la escalera del agua. Por ahí desembarcan, con el papel por delant
     La Seño saca el tintero de la República y le sopla el polvo.
     Seño: «Por triplicado.» ¡Con de! ¡En mi escalera! De aquí no pasa uno sin copiarlo cien veces como Dios manda.
     -> peaje
+* -> peaje
 
 === peaje ===
 Tieso: Colocaos. Y ahora, con la venia, el peaje. Algo que no vaya usté a recuperar. Dinero no, que se me vuela por el sombrero. # cam:auto
@@ -148,7 +150,8 @@ Rocío: ¡Que ya voy, hombre! Quiere to el Jueves a oscuras. Dice que es una cos
 Espe: ¿Y usté qué hace ahí arriba?
 Lagarto: Pensar, prenda. Que desde que soltó la carta el Lagarto no pesa na. Mira: donde hay luz, manda el Oficio. Eso es suyo, con sus sellos. Pero lo oscuro, ¿de quién es?
 Espe: De nadie.
-Lagarto: Po ya no. El Lagarto declara embajada to lo que esté sin luz. El Jueves, el Arenal y el que vaya por dentro. Esta noche no hay en Sevilla a quién pedirle la cédula, porque son tos egipcios. Y no me mires los dientes, que me pongo malo.
+Lagarto: Po ya no. El Lagarto declara embajada to lo que esté sin luz. El Jueves, el Arenal y el que vaya por dentro.
+Lagarto: Esta noche no hay en Sevilla a quién pedirle la cédula. Son tos egipcios. Y no me mires los dientes, que me pongo malo.
 Rocío: Pero nadie quiere apagar el primero. La de las telas dice que después del romano. El romano, que después de los de la Expo. Y los de la Expo tienen una reunión.
 Espe: O sea, que la primera soy yo. Como siempre. ¿Cuántos faroles?
 Lagarto: Siete. Y la pareja entra por poniente en cuanto el Lagarto acabe de llorar. Le quedan dos lágrimas. # sfx:splash
@@ -249,7 +252,7 @@ Publio: Y la nuestra, la del fondo. Como en to.
 # sfx:wind_gust
 Giganta: Sopla de poniente: con ustedes.
 Espe: ¡Giganta! De cara y to.
-{ giganta_forgiven: Giganta: Me perdonaste. Las veletas no sabemos qué hacer con eso. He traío catorce palomas. | Giganta: Debo una. Vengo a pagarla. Si rola, me sujetáis. Si rola mucho, perdón por la espalda. }
+{ giganta_forgiven: Giganta: Me perdonaste. Las veletas no sabemos qué hacer con eso. He traío catorce palomas. | Giganta: Debo una. Vengo a pagarla. Si rola, me sujetan. Si rola mucho, perdón por la espalda. }
 Colás: ¡Viento en el muelle! ¡Desde mil setecientos diecisiete no teníamos viento!
 -> END
 
@@ -490,7 +493,7 @@ Madeja: Así era. Así me la tocaba a mí, los jueves.
 -> END
 
 === muelle_final ===
-La lluvia afloja. El río no: el río pasa cantando bajito, como el que se va a su casa. # shot:camGente:mirGente:54
+La lluvia afloja. El río, no. El río pasa cantando bajito, como el que se va a su casa. # shot:camGente:mirGente:54
 Remedios: Ven pa acá, que estás chorreando. Siete rebecas, coge la que quieras. La de debajo es de tu abuela. Me la dejó pa un ratito. # cam:auto
 { c11_mateo: Mateo: El nido está bien. Lo digo por si alguien iba a preguntar. }
 { c11_giganta: Giganta: No sopla. Es la primera vez. No sé qué pienso. Se descansa. }

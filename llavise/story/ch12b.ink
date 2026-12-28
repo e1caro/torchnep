@@ -13,7 +13,7 @@ VAR fe_vida = false
 VAR extramuros = ""
 
 === casa ===
-Las diez de la mañana de un martes de agosto. Treinta y seis grados. Pasa el del butano.
+Las diez de la mañana de un martes de agosto. Treinta y seis graos. Pasa el del butano.
 { fin_visto:
     Espe: Siete ramos, una corona del gremio y el casero, que me quiere cobrar el bombín. Resucitar es carísimo.
     Espe: Y antes yo salía, pegaba un tirón y ya está. Ahora no me quedo tranquila.

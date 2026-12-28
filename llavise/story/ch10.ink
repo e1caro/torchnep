@@ -49,7 +49,7 @@ Baltasar: Fe de erratas: donde dice «la mata», léase «la vio, y corrió como
 -> END
 
 === cafe ===
-Dos hombres discuten en una mesa de mármol. Llevan así desde 1900. Detrás, la pared del café sube y baja.
+Dos hombres discuten en una mesa de mármol. Llevan así desde 1900. Detrás, la paré del café sube y baja.
 Cosme: La serpiente no existe, don Ildefonso. Es una metáfora. La calle es larga y tiene curvas.
 Ildefonso: Don Cosme, que se le está moviendo a usté la silla.
 Cosme: Eso es el tranvía.
@@ -70,21 +70,21 @@ Rivero: ¡Las once, y dos dentro! ¡Entra la pareja!
 Cárdenas: Compañero, que esta calle tiene cinta.
 Rivero: La cinta es pa el público. Hemos visto pasar una chaqueta amarilla. Cédula, espá, farol, y pa dentro. Por el libro.
 Madeja: Ponte aquí, Espe. Detrás de los libros.
-Rivero: ¡Alto, pared! ¡Santo Oficio! Documentación, haga usté el favor.
+Rivero: ¡Alto ahí, la paré! ¡Santo Oficio! Documentación, haga usté el favor.
 Cárdenas: Rivero. La pared ha dicho que no con la cabeza.
 Rivero: Las paredes no tienen cabeza. Apunta: resistencia. Y abierta en horario de cierre. Ciento veinte reales. # sfx:page
 Cárdenas: Rivero. Que esta sí tiene.
 -> END
 
 === restos ===
-Dos capirotes colorados. Una espá ropera. Un libro de multas abierto por la última hoja, con la tinta fresca.
+Dos capirotes coloraos. Una espá ropera. Un libro de multas abierto por la última hoja, con la tinta fresca.
 Espe: «Denunciado: la calle. Motivo: abierta». ...Y ahí se acaba la letra.
 Madeja: Ni una gota. Ni un botón. Se los ha llevao enteros, y con mucho cuidao.
 Espe: Eso no me tranquiliza na, Madeja. Eso es peor.
 -> END
 
 === josele ===
-Un muchacho con melena por detrás y corta por delante apunta con un mando a la pared de escamas.
+Un muchacho con melena por detrás y corta por delante apunta con un mando a la paré de escamas.
 Josele: Tira pa dentro... y pausa. Suelta... y play. ¿Lo ves, prima? Es una cinta. Coge aire, no pases. Echa el aire, pasa.
 Espe: ¿Tú llevas aquí mucho tiempo?
 Josele: Espérate, rebobino. Desde el ochenta y seis. Me falta una cinta desde el ochenta y siete, y yo no cierro hasta que me la devuelvan. Con recargo.
@@ -278,7 +278,7 @@ Cuélebre: La última. Nun la abro, porque aquí nadie sabe echala. Uno sirvióm
 - -> END
 
 === deseo ===
-Madeja se aparta sin que nadie se lo diga. Se pone de cara a la pared, se tapa los oídos y empieza a contar por treces. # walk:madeja:hoardIn
+Madeja se aparta sin que nadie se lo diga. Se pone de cara a la paré, se tapa los oídos y empieza a contar por treces. # walk:madeja:hoardIn
 Cuélebre: Bien criada, la guaja. Un deseo ajeno nun se oye.
 Cuélebre: Escucha las condiciones. Uno solo. En voz alta. Y dásete lo que digas. Nun lo que quieras: lo que digas. Yo eso aprendílo a disgustos.
 Espe: La letra chica.
@@ -295,7 +295,7 @@ Cuélebre: ¿Qué quier Esperanza Bravo?
     Cuélebre: Eso ya ye pedir por otros. Y los otros nun tan aquí.
 * [«Que a Madeja no le pase na malo»]
     ~ c10_leido = "madeja"
-    Espe mira pa la pared. Madeja va por ciento diecisiete. Espe baja la voz.
+    Espe mira pa la paré. Madeja va por ciento diecisiete. Espe baja la voz.
     Espe: Que a Madeja no le pase na malo.
     Cuélebre: «A Madeja». Una. «No le pase». De ahora en adelante, sin fecha: eso ye mucho tiempo. «Na malo».
     Cuélebre: «Na» ye ancho y «malo» ye estrecho. ¿Malo pa quién? Un catarro ye malo. Un disgusto ye malo. Querer a alguien, según el día, ye malísimo.
