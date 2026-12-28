@@ -46,7 +46,7 @@ export class Huesos {
   }
   /** Bone i in the world. */
   lift(i) { const L = this.L, a = i * 12; _m.set(L[a], L[a + 3], L[a + 6], L[a + 9], L[a + 1], L[a + 4], L[a + 7], L[a + 10], L[a + 2], L[a + 5], L[a + 8], L[a + 11], 0, 0, 0, 1); this.bones[i].matrixWorld.multiplyMatrices(this.body.matrixWorld, _m); }
-  world() { if (this.stale) this.work(); for (let i = 0; i < this.n; i++) this.lift(i); }
+  world() { if (this.stale) this.work(); const e = this.body.matrixWorld.elements, w = this.at ??= new Float64Array(17).fill(NaN); let same = w[16] === this.times; for (let i = 0; i < 16; i++) if (w[i] !== e[i]) { same = false; w[i] = e[i]; } if (same) return; w[16] = this.times; for (let i = 0; i < this.n; i++) this.lift(i); }   // each cloth asks for them (js/tela.js): once is enough
   /** What stands for the visit of three.js to the group: the group itself, its skins, and what hangs from a bone (a lantern, a paper in the hand). */
   place(force) {
     const b = this.body, W = b.matrixWorld; if (!force && !(b.visible && (b.parent?.visible ?? true))) return;   // put aside while the picture is drawn (js/turnos.js)
