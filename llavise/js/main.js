@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
+// the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
+const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
 const STEP = 1 / 60;
 const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') || !!window.__muestra || !!window.__fono };
@@ -31,7 +33,7 @@ async function start(saved) {
     eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
     // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
     ui.boot(0.72, 'Llamando a la gente'); await tick();
-    try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket'] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
+    try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket', ...(window.__fono && (navigator.deviceMemory ?? 4) > 4 ? FINE : [])] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
       // on a phone each chapter brings its own cast and forgets the one before (js/reparto.js); a computer has room for everybody at once
       if (isTouch || params.has('reparto')) { const { REPARTO } = await import('./reparto.js'); let turn = 0; eng.cast = async (id, step) => { const only = REPARTO[id]; await PP.loadPeople(step, { ...size, only: only ? ['espe', 'folk', ...only] : undefined, folk: only ? 5 : 0, turn: turn++, drop: true }); }; }
       await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), eng.cast ? { ...size, only: ['espe', 'folk'], folk: 3 } : size); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
