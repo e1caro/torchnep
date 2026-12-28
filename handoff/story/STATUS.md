@@ -109,7 +109,7 @@ the ink as committed in `6a1f584`.
 | 6 | "Who hired the killers / who made the call" as the mystery, answered late | the `truth` wish (`ch10.ink` 302–363, `ch11.ink` 23, `ch12b.ink` 45) | **A/B** | The question stays (it is a good wish) but the answer changes: **Maese Pérez called**, through the organ pipes (section 4.3) |
 | 7 | A legendary bodyguard hired at the market who has her own hunt and betrays the party | La Giganta (the Giraldillo): hired through the Lagarto at El Jueves (`ch03.ink` 254–269), turns at the Baños (`ch05.ink` 324 «El Lagarto pagó hasta esta puerta»), `ch07.ink` 23 | **B** | Keep the Giganta (she is the weather vane of the Giralda: ours). Remove hire and betrayal: she follows the draught of every door Espe opens, and when she turns she is *signalling the wind*, which she says beforehand |
 | 8 | A trickster lord who deals only in favours owed, with his life hidden elsewhere | El Lagarto «un favorcito por un favorcito» (`ch03.ink` 254, 269; `ch11.ink` 134; `ch12.ink` 58) | **B** | Keep the crocodile, his voice, tears and third person (the player loves him). Replace the *favour economy*: he is the oldest stranded ambassador (the Sultan's gift of 1260) and deals in what embassies deal in: safe-conducts, asylum, protocol, and the answer he never dared take home |
-| 9 | The travelling market under truce, where no one may harm another | El Jueves as hub (ch03) | **C/B** | El Jueves is a real weekly market in calle Feria since the thirteenth century, fixed, with no truce. Keep; make sure no line speaks of a truce or of the market "moving" (none found by eye; grep `tregua` when rewriting) |
+| 9 | The travelling market under truce, where no one may harm another | El Jueves as hub (ch03) | **C/B** | El Jueves is a real weekly market in calle Feria since the thirteenth century, fixed, with no truce. Keep; make sure no line speaks of a truce or of the market "moving" (none: a search for «tregua» in the ink finds nothing) |
 | 10 | A dark crossing that takes one of the party | not found in ours (ch04 Calle de la Muerte is a stealth street with Susona's skull) | **C** | Nothing to remove. Do not add one |
 | 11 | An ordeal that a religious order sets for a key it keeps | ch06 has the convent's turn and the sacristan; no ordeal of the self | **C** | Keep as is. The new Caridad chapter must *not* become an ordeal for a key (it gives a paper, by a puzzle and a theft) |
 | 12 | The beast in the labyrinth that must be killed | the Cuélebre is talked to, granted and freed, never fought | **C** | Keep. He is ours and Asturias's |
@@ -892,3 +892,135 @@ others my advice is the same: they have lived in Seville longer than anybody; le
 
 Also left alone, because they are painted into textures and not text: the doormat «BIENVENÍO» and
 Paqui's handwritten labels.
+
+---------------------------------------------------------------------------------------------------------
+
+## 10. Open decisions, contradictions and leftovers
+
+### 10.1 For the player to decide (ask before Phase 2; my recommendation is given with each)
+
+1. **The spine itself** (4.2). Nothing of it has been shown to the player. Recommended: show the six
+   sentences of the hand-back report and the list of new chapters, and start only on a yes.
+2. **Nobody dies in this story.** The Llavisés are banished, the grinders inform, Maese "leaves".
+   Recommended: yes; it follows from the player's own lore.
+3. **Maese Pérez made the call.** Recommended: yes. It makes him the main character the player asked for.
+4. **Five new chapters and their order** (6.0); whether to build them all, and which first. Recommended:
+   Alameda first (the player named it), then Caridad, Monipodio, the station, the Macarena.
+5. **Three unnamed presences of recently dead people** (4.5; knots `rio_toros`, `duenas`, the voice in
+   the Alameda), and the renaming of the stall-holder labelled «Niña de los Peines». Recommended: keep the
+   voice and the gentleman, drop the man at the river, rename the stall-holder.
+6. **The credit to the novel** (`js/chapters/ch12b.js` line 83). Recommended: once the story is ours, change
+   the line to a thanks that claims no borrowing that is no longer there, for example «Neil Gaiman · por
+   las ganas de mirar debajo», and add the real sources: Bécquer (already there), Cervantes, the legends
+   of Seville, the Asturian cuélebre.
+7. **The epilogue in which Espe becomes a legend of Seville** when she is not believed alive (4.4).
+   Recommended: yes.
+8. **Whether the ancients of Below keep speaking sevillano** (section 9). Recommended: yes.
+9. **Espe's grandmother.** The script says she died in 2006 (`ch01.ink` 47; `ch06.ink` 61, the bollitos of
+   Santa Inés). Under the lore she is alive somewhere Below, and a player will ask. Recommended: one line
+   in ch03 when Espe learns the rule («¿Dos mil seis? Esa habrá cogío puerta. Las abuelas no paran»), and,
+   in the shut ending, an old woman among the first through the gates with a paper bag from the convent:
+   «Niña. ¿Tú has comío?» She is invented, so no care rule applies.
+
+### 10.2 Points of the design that the successor must check against the built chapters before writing
+
+- **ch04, the first gate.** The ink already has «Era la de mi tía Amparo. Le hicieron... lo otro, con
+  ella agarrá a la llave. Y la llave no la han podío sacar» (line 172) and «La llave de mi tía. ¿La tengo
+  que entregar?» (220). The device of 4.3 (dragged from the gate in mid-turn; the key will not come out
+  until a Llavisé finishes the turn) was designed to fit exactly this: «lo otro» becomes «la sacaron».
+- **Susona's father** (`ch04.ink` 110–130: «Los quemaron… que nadie se siente en la silla de mi padre»).
+  The burning of 1481 is history and stays. Under the lore he lives Below and has never come to her door.
+  That is worth two lines and must be written gravely, not explained away.
+- **ch02**: read every knot for a line that only makes sense as erasure (someone else living in her flat,
+  a neighbour who has never heard of her). Under the wake reading nobody has forgotten her.
+- **Words of death Below**: a count of lines with muert-, matar, morir, difunt- gives ch01 1, ch02 2,
+  ch03 5, ch04 6, ch05 2, ch06 1, ch08 1, ch09 1, ch10 1, ch12 2. Review each: Above people "die" (that
+  is what Above believes); Below nobody says that anybody died Below.
+- **No truce** is mentioned anywhere in the ink (checked by search for «tregua»). Keep it so.
+- **Flags reach the ink by name**: `js/story.js` (lines 35–42) copies every ink global variable to the
+  game flags and back. A new flag works as soon as each ink file that reads it declares `VAR name = ""`
+  (or `false`), which also gives the "not set" branch for old saves.
+- **Scale of the statues** in ch03b: whether `g.spawn` takes a scale is not known to me; ask the owner of
+  `js/people.js`.
+- **Facts marked (?)** in sections 6 and 7, and every coordinate.
+- The order of ch10b and ch10c is the reverse of what I first told the coordinator (station, then
+  patio). Reason for the change: Triana first by the buried river, then the Porteros open the postern on
+  to the strip where the station is, and the station supplies the clock for ch11.
+
+### 10.3 Left over from the first two passes (all reported to the coordinator, none resolved)
+
+- **Ginés** (`js/chapters/ch12.js` line 64, seed 1140) still carries the parrot prop on his model, though
+  since pass 2 the parrot is Colás's «arca con voces». A seed that does not select the parrot is needed
+  (I suggested 997; never seen on screen).
+- **`js/lock.js`** (not mine to edit) has interface text outside the conventions: «Muy fuerte» twice
+  (about lines 243 and 254) → «Mu fuerte»; «La Madeja lleva el aire.» (about 356) → «Madeja lleva el
+  aire.»; «pon el dedo» (about 518) → «pon el deo». The lock work has moved on since: search for the
+  strings, not the line numbers.
+- **Street names to check on the real map**: «callejón de los relojes» (`js/chapters/ch03.js` about line
+  215: invented); «La calle de Santa Inés» (`story/ch06.ink` line 13: the convent is on calle Doña María
+  Coronel); «El postigo de San Jorge» (`js/chapters/ch07.js` about line 225); «la calle Alegría»
+  (`story/ch03.ink` line 228: a joke; replace with calle Vida, encounter `vida`).
+- **Two men called Cosme**: I renamed the sacristan of ch06 to Eulogio Cano (speaker `Eulogio:`, actor
+  `eulogio` in `js/chapters/ch06.js`; the knot is still called `cosme`) and kept the Cosme of ch10,
+  whose actor id doubles as a spawn point in `js/districts/sierpes.js`.
+- The codex still describes the grinders as secret police who kill (`js/codex/` entries for Amolao and
+  Chiflo; the bible calls Amolao "Killer for hire" and the Giganta "Bodyguard"): to be rewritten with 5.1.
+- Nothing in the script was ever played by me. Both passes were checked by compiling the ink and by the
+  module check only. The test player (section 11) was never run on any chapter after my edits.
+
+---------------------------------------------------------------------------------------------------------
+
+## 11. What is left, in order, and how to work
+
+### 11.1 Phase 2, in order
+
+1. Player's yes on 10.1.
+2. **`llavise/STORY.md` first**: replace "The world" opening and rule 1 with 4.1; the cast notes with
+   5.1; "What really happened" with 4.3; the chapter list with 5.3 and section 6 (seventeen chapters);
+   add the care rules and the voices of section 9. Everybody else works from the bible.
+3. Tell the coordinator at once what other streams need (section 8, "new work for other streams"), so
+   that districts and cast can start while the ink is rewritten.
+4. Ink of the existing chapters, in play order, one file at a time: ch01, ch02, ch03, ch04, ch05, ch06,
+   ch07, ch08, ch09, ch10, ch11, ch12, ch12b. After each file: build, module check, and a read of the
+   file from top to bottom as a player would hear it.
+5. Codex (`js/codex/*.js`) and the strings in `js/chapters/*.js` and `index.js`, by exact replacement.
+6. Ink and beat outline of ch03b; then ch08b, ch10b, ch10c, ch05b. Hand each outline to the coordinator.
+7. Encounter knots (section 7), each with its hook written out for the owner of the chapter script.
+8. Link lines between chapters (6.0).
+9. README, credits.
+10. Test player on every chapter; then a full read-through for continuity: counts of keys, who knows
+    what when (5.4), names, and the conventions of section 9.
+
+### 11.2 Rules that keep the script from breaking the game
+
+- Knot names, tags (`# auto`, `# auto:3.4`, `# wait:0.8`, `# shot:…`, `# sfx:…`), variables and the
+  order of choices are read by the chapter scripts. Change words, not structure. A new knot is safe; a
+  renamed or removed one is not.
+- **Speaker labels become actor ids.** `js/story.js` line 15 lowercases the label, strips accents, strips
+  a leading `el`, `la`, `don`, `doña` (and joins `fray`), and drops everything but letters and digits;
+  line 16 holds an alias table (for example `viejadelcandil → vieja`, `rey → cabeza`, `maeseperez →
+  maese`, `fraylucero → lucero`). A new speaker needs a label that normalises to its actor's id, or an
+  alias, or the line is spoken by nobody on screen. `build_story.mjs` counts as speech only labels of at
+  most 28 characters that begin with a capital.
+- In `.js` files, edit only the text inside string literals, by exact replacement asserted to match once.
+  Other streams are in the same files.
+- Do not touch `js/ui.js`, `css/`, `js/audio.js`, `js/lock.js`, `js/districts/`, `js/people.js`,
+  `js/chars.js`: report what they need to their owners.
+
+### 11.3 Tools
+
+- Build the dialogue: in `llavise/`, `node tools/build_story.mjs`. It compiles every `story/*.ink` to
+  `story/*.json` (files sort by name, so `ch03b` falls after `ch03`), prints `ok` or `FAIL` per file and
+  the totals, and exits non-zero on any failure. Needs only Node; works on Windows as it is.
+- Module check: `handoff/tools/chk.sh` parses every game script as an ES module and prints `modules
+  checked`. It has the Linux path `/home/user/torchnep/llavise` written in: change it to the checkout's
+  path and run it from Git Bash, or run the same `node --input-type=module --check < file` loop in
+  PowerShell.
+- Test player: `handoff/tools/run.mjs` (with `slot.sh`) drives a headless browser through one chapter
+  with `?bot=chNN&speed=8&q=low` against a local server on port 8801 and writes screenshots and a log.
+  In the container it took about ten minutes a chapter and I never ran it. On a PC with a graphics card
+  simply play the chapter. The paths inside both scripts are Linux paths under
+  `/tmp/claude-0/s/125024575263/scratchpad/`: see `handoff/tools/` and `handoff/HANDOFF.md` for what the
+  coordinator changed.
+- Nothing external has to be fetched again for the story. For the facts marked (?), a reference work or
+  the city's own pages; the map data is in `llavise/tools/map/`.

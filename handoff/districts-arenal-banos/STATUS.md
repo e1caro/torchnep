@@ -45,3 +45,52 @@ street they lie under:
 The street is laid by `street()` with `raised()` (buildReal has no height option) and `clip()` (buildReal always paves the whole
 `map.floor`, which here would cut through the halls at y 2.52). The story still calls them Baños de Doña María (Alcázar); the sign outside says
 Reina Mora. No codex entry was added for the Reina Mora. The chapter gains one short walk and one new line, 'Baja a los Baños'.
+
+## State of the tree: BOTH districts are converted
+Files changed: `llavise/js/districts/arenal.js`, `llavise/js/districts/banos.js`, and exact edits in `llavise/js/chapters/ch11.js` and
+`ch05.js` (other people's music and lock edits are in those two files as well: never put an old copy back whole).
+
+### Checked (28 Dec, software renderer, `q=low`, speed 8)
+- `chk.sh`: "modules checked", nothing broken.
+- Chapter 11, test player from the start: `done:true`, warps 0, no errors, empty bot log, all beats.
+- Chapter 5, test player from the start: every beat reached, warps 0, no errors. The word `done` was NOT printed: the last status line is in
+  beat `giganta` at 313 s, then the runner stopped by itself with the closing fade on screen. It only stops early when
+  the chapter is done or on an exception, and no exception was logged, so it is read as finished. Run it once more to be sure.
+- Frames: `frames/arenal_new_*` beside `arenal_old_*` (old = before), `frames/arenal_plan_top.png` (solids from above; taken before the last
+  trims), `frames/banos_new_*`, `frames/bot_runs.jpg`. The `arenal_new_*` frames are also from before the trims (a fourth quay and garden trees
+  were taken out, cargo was added by the tower).
+
+### Not checked
+- No `q=med` or `q=high` frame of either district, no real GPU, no human play.
+- Loading a save in the middle of chapter 5 or 11, and the test player from the last beat.
+- Chapter 11's other endings: the storeroom choice (`almacen`, whose coordinates I moved; the test player picks the boat, `bote`), and the Giganta
+  and Mateo debts. Try `eng.game.botPick = 'almacen'`.
+- The Baños have no "before" frames (the halls did not change), and the new wall signs inside the halls were not looked at.
+- Not walked: the alley behind the nave, the passage to the Postigo square, the new pickups, the lost azulejo now at (-80.4, 40.6).
+
+## Left, in order
+1. The unchecked list above, first the `almacen` ending and mid-chapter loads.
+2. Triangles. ENGINE.md says about 350k. Opening view of the Arenal: 468k before, 674k in the first version, not measured from the same camera after
+   the trims; the run showed 370k to 820k, and 963k at the final fade with the whole crowd. There is no "before" run to compare that with.
+   Baños: 295k to 640k. I never saw counts in the millions here (reported elsewhere, from a shared file).
+3. Optional: turn the galería de los cántaros by 6 degrees to follow García Ramos; a codex entry for the Reina Mora baths and the Torre del Oro;
+   the player's position on the city plan (`js/plano.js` only does it for Santa Cruz; the Arenal exposes `w.handles.map` and `w.handles.plan`,
+   the Baños `w.handles.map` with z shifted -2.9).
+4. The wide ground west of the nave and the dark wall at x -101 are plain.
+
+## Pitfalls
+- `buildReal` always draws the whole `map.floor` at y 0.004 and has no height: pass your own floor, or wrap the builder.
+- `framed()` does not turn `sign`: signs in world coordinates. Its `ground` works at any angle, `water` and `zone` only at right angles.
+- In the Arenal plan the river edge comes as "yard" walls: they are filtered out, or a garden wall would stand along the quay.
+- `w.dyn` and `pickup` with y null look for the ground from above; under a roof give the height (see `w.pendingY` at the end of arenal.js).
+
+## Tools (`tools/`)
+- `view.mjs <port> <chapter> <beat> <outdir> <tag> <quality> name:x,y,z:tx,ty,tz[:fov] ... [top]`: free-camera frames; `top` writes the solids as
+  JSON, `top.py <json> <png> x0 z0 x1 z1 <px per metre>` draws them (needs Pillow). Needs Node with Playwright on NODE_PATH and the game
+  served over HTTP. On a real GPU remove the `--use-angle=swiftshader` and `--enable-unsafe-swiftshader` flags.
+- `count.js`: expression for `probe.mjs` meant to count triangles per part; never ran to the end.
+- `edit_arenal.py`, `edit_banos.py`: how the files were made from `before/`. Already applied, Linux paths inside: for reading only.
+- `chapter05.py apply|undo <ch05.js>`: my edits in chapter 5 alone. Its undo was written but not run.
+- `before/`: the two districts, their chapters and codex files as I found them.
+
+Nothing external to fetch: the map files are in the repository (`assets/map/LICENSE.md`, OpenStreetMap / Overture, ODbL).
