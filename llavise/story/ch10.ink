@@ -71,7 +71,7 @@ Cárdenas: Compañero, que esta calle tiene cinta.
 Rivero: La cinta es pa el público. Hemos visto pasar una chaqueta amarilla. Cédula, espá, farol, y pa dentro. Por el libro.
 Madeja: Ponte aquí, Espe. Detrás de los libros.
 Rivero: ¡Alto ahí, la paré! ¡Santo Oficio! Documentación, haga usté el favor.
-Cárdenas: Rivero. La pared ha dicho que no con la cabeza.
+Cárdenas: Rivero. La paré ha dicho que no con la cabeza.
 Rivero: Las paredes no tienen cabeza. Apunta: resistencia. Y abierta en horario de cierre. Ciento veinte reales. # sfx:page
 Cárdenas: Rivero. Que esta sí tiene.
 -> END

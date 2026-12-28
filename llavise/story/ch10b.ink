@@ -34,7 +34,7 @@ Madeja: No la sé. Mi madre decía que era una cosa que no le dice nadie a uno q
 + [«Buenas noches, hombre. ¿Y usté aquí solo?»]
     El ojo se queda quieto. Luego se pone brillante. # wait:0.8
     Tagarete: ...Es esa. # sfx:lock_open # door:monipodio:open
-    Tagarete: Tagarete, pa servirla. Centinela. Y arroyo. Me enterraron por debajo de media Sevilla, y todavía no me había dao las buenas noches nadie. # codex:porteros
+    Tagarete: Tagarete, pa servirla. Centinela. Y arroyo. Me enterraron por debajo de media Sevilla, y todavía no me había dao las buenas noches nadie. # codex:casa_porteros
 -> END
 
 === patio ===
@@ -51,7 +51,7 @@ Cortadillo: Y esto. Y el metro. Y un caramelo. Perdone, es que si no practico se
 Pipota: ¿Tienes suelto pa una velita, hija? Es pa santa Lucía, la de la vista. Pa que no nos vean.
 Maniferro: Choca.
 Espe le da la mano. Se arrepiente. La de él es de hierro. # sfx:steel
-Monipodio: Sean ustedes bienvenías a esta santa casa, donde se vive en popa y soledá.
+Monipodio: Sean ustedes bienvenidas a esta santa casa, donde se vive en popa y soledá.
 Rinconete: Pompa y solemnidad.
 Monipodio: Eso he dicho.
 Madeja: Señor Monipodio. El Oficio va a la Puerta Real esta noche, con llaves o sin llaves. Venimos a pedirles las puertas chicas.
@@ -241,7 +241,8 @@ Tieso: Queda aprobao. Mañana, silla. ...Hoy, silla. Usté me entiende.
 
 === postigo_m ===
 Monipodio las acompaña hasta un postigo de tablas. Por la orilla. # sfx:gate_creak
-Monipodio: Por ahí salen ustedes a la vía. Y si ven a los dos de la rueda, les dicen que la plaza del chico sigue sin cubrir. La del tío, no.
+Monipodio: Ahí tienen la barca de un primo mío. Los deja en la otra orilla, en la vía del tren. Cobra, pero no sabe contar.
+Monipodio: Y si ven a los dos de la rueda, les dicen que la plaza del chico sigue sin cubrir. La del tío, no.
 Cortadillo: Esto también es de vuesa merced. Y el hilo de la muñeca, no se lo he podido quitar. Está atado por dentro.
 Espe: Lo hizo una profesional.
 Madeja se pone como la grana. # face:madeja:espe
