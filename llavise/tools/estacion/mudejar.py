@@ -22,17 +22,18 @@ def dovelas(r0, r1, yc, baja, n, z, t, d=0.0, mats=('dovela', 'dovelar'), hondo=
         p, q = e[i + 1] + 0.004 / r0, e[i] - (0.004 / r0 if i else 0); s = 2 if q - p > 0.12 else 1; L = [(r1 * math.cos(x), yc + r1 * math.sin(x)) for x in np.linspace(p, q, s + 1)] + [(r0 * math.cos(x), yc + r0 * math.sin(x)) for x in np.linspace(q, p, s + 1)]; O.pon(chapa([(max(x, 0), y) for x, y in L], t + hondo, z + t - (t + hondo) / 2, 'z'), mats[i % 2], **E)
 def dientes(x0, x1, y, z, paso=0.2, w=0.1, h=0.16, t=0.12, m='rojo'):
     n = int(round((x1 - x0) / paso)); [O.pon(caja((x0 + (i + 0.5) * (x1 - x0) / n, y, z + t / 2), (w, h, t)), m, **E) for i in range(n)]
-def sebka(x1, y0, y1, a, b, z, t=0.045, w=0.05, m='dovelar', x0=0.0):
-    k0, k1 = int(x0 // a) - 1, int(x1 // a) + 2
-    for k in range(k0, k1):
+def sebka(x1, y0, y1, a, b, z, t=0.045, w=0.05, m='dovelar', x0=0.0, fuera=None):       # the net of brick: two families of wavy lines that kiss; fuera (yc, r) keeps it out of the arch
+    for k in range(int(x0 // a) - 1, int(x1 // a) + 2):
         for sg in (-1, 1):
-            Y = np.linspace(y0, y1, int((y1 - y0) / b * 8) + 1); P = [(k * a + sg * a / 2 * (0.5 + 0.5 * math.cos(PI * (y - y0) / b) * abs(math.cos(PI * (y - y0) / b)) ** -0.25 if abs(math.cos(PI * (y - y0) / b)) > 1e-3 else k * a + sg * a / 4 - k * a) + 0 * k, y) for y in Y]; P = [(p if isinstance(p, tuple) else p) for p in P]; run = []
+            run = []; c = lambda y: math.cos(PI * (y - y0) / b)
+            P = [(k * a + sg * a / 2 * (0.5 + 0.5 * math.copysign(abs(c(y)) ** 0.75, c(y))), y) for y in np.linspace(y0, y1, int((y1 - y0) / b * 8) + 1)]
             for p in P + [(1e9, 0)]:
-                if x0 - 1e-6 <= p[0] <= x1 + 1e-6: run.append(p)
+                if x0 - 1e-6 <= p[0] <= x1 + 1e-6 and not (fuera and p[1] > 0 and math.hypot(p[0], p[1] - fuera[0]) < fuera[1]): run.append(p)
                 else:
                     if len(run) > 1: O.pon(cinta(run, w, t, z), m, fino=True, **E)
                     run = []
-def estrella(x, y, r, z, m='blanco', t=0.012): O.pon(chapa([(x + (r if i % 2 == 0 else r * 0.74) * math.cos(i * PI / 8 + PI / 8 * 0), y + (r if i % 2 == 0 else r * 0.74) * math.sin(i * PI / 8)) for i in range(16)], t, z + t / 2, 'z'), m, fino=True, **E)
+def estrella(x, y, r, z, m='blanco', t=0.012):
+    I = range(16) if x else range(-4, 5); O.pon(chapa([(max(x + (r if i % 2 == 0 else r * 0.74) * math.cos(i * PI / 8), 0) , y + (r if i % 2 == 0 else r * 0.74) * math.sin(i * PI / 8)) for i in I], t, z + t / 2, 'z'), m, fino=True, **E)
 def marco(x1, y0, y1, w, t, z, m='dovela'):         # the square frame of an arch, half of it
     O.pon(cinta([(x1, y0), (x1, y1), (0, y1)], w, t, z), m, **E)
 def almena(x, y, w, z0, z1, m='rojo', h=0.3, pasos=3):
@@ -60,7 +61,7 @@ def fachada():
     # ---------- a bay of the corner pavilions: 4.5 wide, two storeys
     O.pieza('pabellon', 0.9); W = 2.25; h = herradura(1.0, 2.55, 0.42); h2 = [(0.62 + 0.40 * math.cos(t), 7.75 + 0.40 * math.sin(t)) for t in np.linspace(-0.5, PI + 0.5, 15)]; w2 = [(h2[0][0], 6.35)] + h2 + [(h2[-1][0], 6.35)]; muro(W, 10.6, h, 0.6, 0.0, 'crema', holes=[w2])
     O.pon(media((0, 0.42, 0.0), (0, 0, 0)), 'piedra', **E) if False else O.pon(caja(((h[0][0] + W) / 2, 0.42, 0.04), (W - h[0][0], 0.84, 0.10)), 'piedra', **E); O.pon(caja((W - 0.2, 5.0, 0.05), (0.4, 8.5, 0.13)), 'rojo', **E); dovelas(1.0, 1.32, 2.55, 0.42, 8, 0.0, 0.05); O.pon(cil((h[0][0] + 0.09, 0.84, 0.03), (h[0][0] + 0.09, 2.1, 0.03), 0.06, n=8), 'piedra', **E); O.pon(caja((h[0][0] + 0.12, 2.14, 0.0), (0.26, 0.08, 0.16)), 'dovela', **E)
-    marco(1.52, 0.84, 4.75, 0.10, 0.07, 0.0, 'dovelar'); fondo = [(0, 4.70), (1.46, 4.70), (1.46, 2.2)] + [(1.34 * math.cos(t), 2.55 + 1.34 * math.sin(t)) for t in np.linspace(-0.26, PI / 2, 12)]; O.pon(chapa(fondo, 0.012, 0.008, 'z'), 'rojo', fino=True, **E); sebka(1.46, 3.02, 4.70, 0.292, 0.28, 0.012, 0.045, 0.045, 'dovela')
+    marco(1.52, 0.84, 4.75, 0.10, 0.07, 0.0, 'dovelar'); fondo = [(0, 4.70), (1.46, 4.70), (1.46, 2.2)] + [(1.34 * math.cos(t), 2.55 + 1.34 * math.sin(t)) for t in np.linspace(-0.26, PI / 2, 12)]; O.pon(chapa(fondo, 0.012, 0.008, 'z'), 'rojo', fino=True, **E); sebka(1.46, 3.02, 4.70, 0.292, 0.28, 0.012, 0.045, 0.045, 'dovela', fuera=(2.55, 1.35))
     for y in (4.95, 9.55): O.pon(media((0, y - 0.1, 0.05), (2 * W, 0.1, 0.12)), 'dovelar', **E); dientes(0, W, y + 0.04, 0.0, 0.1875, 0.09, 0.15, 0.13); O.pon(media((0, y + 0.17, 0.1), (2 * W, 0.11, 0.24)), 'dovela', **E); O.pon(media((0, y + 0.26, 0.12), (2 * W, 0.07, 0.30)), 'piedra', **E)
     O.pon(media((0, 5.72, 0.01), (2.9, 0.62, 0.05)), 'cobalto', **E); [estrella(x, 5.72, 0.2, 0.035) for x in (0, 0.62, 1.24)]; [estrella(x, 5.72, 0.08, 0.043, 'miel') for x in (0, 0.62, 1.24)]; marco(1.5, 5.40, 6.06, 0.07, 0.06, 0.0)
     O.pon(cinta(w2, 0.11, 0.055, 0.0), 'dovelar', **E); marco(1.5, 6.25, 8.75, 0.09, 0.06, 0.0); sebka(1.45, 8.26, 8.70, 0.29, 0.22, 0.0, 0.04, 0.04, 'dovelar'); O.pon(cil((0, 6.35, 0.02), (0, 7.5, 0.02), 0.07, n=8), 'piedra'); O.pon(media((0, 6.27, 0.06), (2.6, 0.1, 0.2)), 'piedra', **E); O.pon(chapa([(0.24, 9.05), (1.3, 9.05), (1.3, 9.30), (0.24, 9.30)], 0.03, 0.015, 'z'), 'verdeazul', **E)
@@ -84,7 +85,7 @@ def nave():
     O.pon(caja((W - 0.36, 4.9, 0.12), (0.72, 7.9, 0.28)), 'rojo', **E); [O.pon(caja((W - 0.36, y, 0.125), (0.76, 0.16, 0.31)), 'dovela', **E) for y in (1.55, 2.55, 3.55, 4.55, 5.55)]; O.pon(caja((W - 0.38, 0.35, 0.14), (0.80, 0.7, 0.34)), 'piedra', **E); O.pon(caja((W - 0.38, 0.95, 0.13), (0.78, 0.5, 0.30)), 'cobalto', **E)
     x0 = h[0][0]; O.pon(caja(((x0 + W - 0.72) / 2, 0.14, 0.03), (W - 0.72 - x0, 0.28, 0.1)), 'piedra', **E); O.pon(caja(((x0 + W - 0.72) / 2, 0.80, 0.012), (W - 0.72 - x0, 1.04, 0.05)), 'cobalto', **E); xs = np.linspace(x0 + 0.14, W - 0.86, 4); [estrella(x, y, 0.105, 0.036) for x in xs for y in (0.52, 0.80, 1.08)]; [estrella(x, y, 0.045, 0.044, 'miel') for x in xs for y in (0.52, 0.80, 1.08)]; O.pon(caja(((x0 + W - 0.72) / 2, 1.36, 0.03), (W - 0.72 - x0, 0.09, 0.1)), 'dovelar', **E)
     O.pon(cil((x0 + 0.12, 0.28, 0.04), (x0 + 0.12, 2.55, 0.04), 0.085, n=10), 'piedra', **E); O.pon(caja((x0 + 0.15, 2.64, 0.0), (0.36, 0.16, 0.26)), 'dovela', **E); marco(2.52, 1.42, 6.15, 0.12, 0.07, 0.0, 'dovela')
-    fondo = [(0, 6.08), (2.45, 6.08), (2.45, 2.9)] + [((r + 0.47) * math.cos(t), yc + (r + 0.47) * math.sin(t)) for t in np.linspace(-0.18, PI / 2, 14)]; O.pon(chapa(fondo, 0.012, 0.008, 'z'), 'verdeazul', fino=True, **E); sebka(2.45, 3.2, 6.08, 0.35, 0.36, 0.010, 0.05, 0.06, 'dovelar')
+    fondo = [(0, 6.08), (2.45, 6.08), (2.45, 2.9)] + [((r + 0.47) * math.cos(t), yc + (r + 0.47) * math.sin(t)) for t in np.linspace(-0.18, PI / 2, 14)]; O.pon(chapa(fondo, 0.012, 0.008, 'z'), 'verdeazul', fino=True, **E); sebka(2.45, 3.2, 6.08, 0.35, 0.36, 0.010, 0.05, 0.06, 'dovelar', fuera=(yc, r + 0.5))
     O.pon(media((0, 6.32, 0.05), (2 * W, 0.12, 0.14)), 'dovelar', **E); dientes(0, W - 0.72, 6.48, 0.0, 0.23, 0.11, 0.18, 0.13); O.pon(media((0, 6.64, 0.1), (2 * W, 0.12, 0.26)), 'dovela', **E)
     O.pon(cinta(v, 0.14, 0.06, 0.0), 'dovelar', **E); O.pon(cil((0, 6.95, 0.03), (0, 8.05, 0.03), 0.085, n=10), 'piedra', **E); O.pon(media((0, 6.88, 0.05), (2.5, 0.12, 0.2)), 'piedra', **E); marco(1.32, 6.8, 8.85, 0.09, 0.05, 0.0, 'dovela'); O.pon(rev([(0.0, 0), (0.24, 0), (0.24, 0.03), (0.17, 0.05), (0.17, 0.01), (0, 0.01)], (2.05, 7.9, 0.0), (0, 0, 1), 16), 'dovelar', **E); estrella(2.05, 7.9, 0.15, 0.012, 'cobalto', 0.02)
     O.pon(media((0, 9.02, 0.04), (2 * W, 0.1, 0.12)), 'dovelar', **E); dientes(0, W - 0.72, 9.17, 0.0, 0.23, 0.11, 0.18, 0.15); O.pon(media((0, 9.38, 0.12), (2 * W, 0.24, 0.30)), 'dovela', **E); O.pon(caja((W - 0.36, 8.6, 0.28), (0.72, 0.5, 0.56)), 'dovela', **E); O.pon(caja((W - 0.36, 8.25, 0.18), (0.6, 0.3, 0.36)), 'dovelar', **E)
