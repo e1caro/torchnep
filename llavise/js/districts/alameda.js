@@ -101,6 +101,18 @@ function rock(w, x0, z0, x1, z1, h) {
   }
 }
 
+/** The old verse of the Puerta de Jerez, half on each pedestal: capitals cut in the marble, dark inside, with the lower edge catching the light. */
+const VERSE = { hercules: ['HÉRCVLES', 'ME EDIFICÓ'], cesar: ['IVLIO CÉSAR', 'ME CERCÓ', 'DE MVROS Y', 'TORRES ALTAS'] };
+function carved(who) {
+  const T = VERSE[who], c = document.createElement('canvas'), W = c.width = 512, H = c.height = 432, x = c.getContext('2d'), R = rng(who.length), size = T.length > 2 ? 74 : 92, lead = size * 1.12, top = H / 2 - (T.length - 1) / 2 * lead;
+  const text = (col, dx, dy) => { x.fillStyle = col; T.forEach((t, i) => x.fillText(t, W / 2 + dx, top + i * lead + dy, W - 56)); };
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${size}px 'Ibarra Real Nova', Georgia, serif`; try { x.letterSpacing = '3px'; } catch (e) { /* older browsers: closer together */ }
+  text('rgba(255,248,230,.75)', 1.5, 3); text('rgba(48,36,26,.92)', 0, 0); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${R() * 0.5})`; x.beginPath(); x.arc(R() * W, R() * H, R() * 5, 0, 7); x.fill(); }      // worn in places
+  x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(60,46,32,.55)'; x.lineWidth = 3; x.strokeRect(16, 16, W - 32, H - 32);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+}
+
 /** A flat top for an island, and boxes to stand on: strips across it, one every 0.8 m. */
 function top(w, ring, mat, y = 0.004) {
   const c = ring.reduce((s, p) => [s[0] + p[0] / ring.length, s[1] + p[1] / ring.length], [0, 0]), sh = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(...p)), []), P = [], U = [];
@@ -246,12 +258,13 @@ export default {
     hump(w, AX, -65.5, 0, 5.2, 1.5, 2.4); { const q = (a, b, s) => { const d = [b[0] - a[0], b[1] - a[1]], L = hypot(...d); hump(w, a[0] + d[0] / L * s, a[1] + d[1] / L * s, atan2(...d) / RAD, 5.2, 1.5, 1.9); }; q([-27.5, -54], [AX, -53.5], 9.8); q([6, -52], [22.6, -55], 42.1 - 19.51 - 14.08); }
 
     // ---------- the columns ----------
+    try { await document.fonts?.load("700 92px 'Ibarra Real Nova'", 'HÉRCVLES'); } catch (e) { /* the serif of the system */ }
     { const g = { x: (mole[0][0] + mole[1][0]) / 2, z: -5 }, step = (e, y) => w.box('piedra', [19 - e * 2, 0.34, 9.2 - e * 2], [g.x, y - 0.17, g.z]);
       w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, (x, z) => open(x, z) || (x > -0.8 && x < 1.8 && z < -9) || (x > 1 && (z < -8.4 || z > -6.4 && z < -3.2)), { stone: true });      // open at the ford: the steps, and the gap before the stump
       for (const [k, s] of [['hercules', -1], ['cesar', 1]]) {
         const x = g.x + s * 4.7, z = g.z, y = 0.36, r = 0.6, h = 9.4;
         w.box('piedra', [3, 0.3, 3], [x, y + 0.15, z]); w.box('piedra', [2.5, 0.3, 2.5], [x, y + 0.45, z]); w.box('piedra', [1.94, 1.9, 1.94], [x, y + 1.55, z]); put('piedra', [2.24, 0.16, 2.24], [x, y + 0.68, z]); put('piedra', [2.2, 0.12, 2.2], [x, y + 2.4, z]); put('piedra', [2.4, 0.14, 2.4], [x, y + 2.52, z]);
-        for (const q of [-1, 1]) { put('marmol', [1.36, 1.16, 0.05], [x, y + 1.56, z + q * 0.98]); for (let i = 0; i < 6; i++) put('hierro', [i === 5 ? 0.5 : 1.08 - (i * 7 % 3) * 0.09, 0.055, 0.012], [x - (i === 5 ? 0.24 : 0), y + 1.98 - i * 0.165, z + q * 1.008]); }
+        for (const q of [-1, 1]) { put('marmol', [1.36, 1.16, 0.05], [x, y + 1.56, z + q * 0.98]); const cut = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), carved(k)); cut.position.set(x, y + 1.56, z + q * 1.008); cut.rotation.y = q > 0 ? 0 : PI; cut.name = 'inscripcion'; w.root.add(cut); }
         const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.74, 0.3, 1.5], [x, y0 + h + 0.15, z]);
         H.points[k] = V(x, y0 + h + 0.3, z); w.point('col_' + k[0], x, z - 2.6, null, 0); w.point('cam_' + k, x + s * -2.6, z - 9, 2.2);
         // a brazier at the foot of each, towards the water

@@ -13,7 +13,7 @@ const LUGARES = {
   santacruz: { ch: ['ch01', 'ch02', 'ch12b'], up: true, name: 'Barrio de Santa Cruz', note: 'Tu casa, tu moto y las tapas del nudo' },
   patio: { ch: ['ch01'], up: true, name: 'El patio', note: 'Aquí el plano dice que no hay na' },
   jueves: { ch: ['ch03'], name: 'El Jueves', note: 'Debajo de la calle Feria' },
-  alameda: { ch: ['ch03b', 'alameda'], name: 'La Alameda de Hércules', note: 'Abajo sigue siendo laguna' },
+  alameda: { ch: ['ch03b'], name: 'La Alameda de Hércules', note: 'Abajo sigue siendo laguna' },
   muerte: { ch: ['ch04'], name: 'La Calle de la Muerte', note: 'Arriba le pusieron Susona' },
   banos: { ch: ['ch05'], name: 'Los Baños', note: 'Debajo de la calle Baños' },
   santaines: { ch: ['ch06'], name: 'Santa Inés', note: 'El órgano de Maese Pérez' },
