@@ -54,7 +54,7 @@ export class World {
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [], shadow: o.userData.noShadow !== true });
       b.geos.push(g);
     });
-    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
+    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
       if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
       mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
     if (holder.children.length) this.root.add(holder);
@@ -123,9 +123,9 @@ export class World {
   sign(text, x, y, z, rotDeg = 0, opts = {}) { const p = this.P.placa?.({ text, ...opts }); if (p) this.add(p, x, z, rotDeg, y); }
 
   // ---------- finishing ----------
-  /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json. */
+  /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
@@ -137,7 +137,7 @@ export class World {
     this.buckets.clear();
     this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
     this.nav.build(this.navBoxes, { maxAgents: 140 });
-    if (this.tacto) { this.missing = touchables(this.tacto.missing(this.boxes, this.phys), this.nav); this.tacto = null; }
+    if (this.tacto) { const D = Object.values(this.doors); this.missing = touchables(this.tacto.missing(this.boxes, this.phys), this.nav).filter(b => !D.some(d => Math.abs(d.pos.y - b.pos[1]) < 2 && Math.hypot(d.pos.x - b.pos[0], d.pos.z - b.pos[2]) < 0.6));   /* a doorway stays free: the leaf brings its own box and takes it away when it opens */ this.tacto = null; }
     for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
     // doors: a moved box follows each one
     for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, _q.identity()); d.open = d.target; this.poseDoor(d, 1); }
