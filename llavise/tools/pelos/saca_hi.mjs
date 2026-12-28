@@ -1,0 +1,12 @@
+// The heads as the game draws them on a computer: the light mesh with the relief of the dense set put back (js/densa.js), as plain arrays next to those of tools/esculpir/saca.mjs.
+//   node saca_hi.mjs <people folder> <unpacked light heads> <out> name,name...      needs the node modules of the work folder: copy it next to them
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer'; import fs from 'fs'; import { pathToFileURL } from 'url';
+const [src, light, out, names] = process.argv.slice(2), D = await import(pathToFileURL(src + '/../../js/densa.js')); await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+for (const name of names.split(',')) {
+  const d = await io.read(`${src}/hi/${name}.glb`), dir = `${out}/${name}`, meta = JSON.parse(fs.readFileSync(`${light}/${name}/meta.json`)), info = {}; fs.mkdirSync(dir, { recursive: true });
+  for (const n of d.getRoot().listNodes()) { const p = n.getMesh()?.listPrimitives()[0], key = n.getName(); if (!p) continue; const at = p.getAttribute('_AT'); if (!at || !meta[key]) { info[key] = 'whole'; continue; }
+    const L = (f, T = Float32Array) => { const x = fs.readFileSync(`${light}/${name}/${key}_${f}.bin`); return new T(x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength)); }, put = (f, a) => fs.writeFileSync(`${dir}/${key}_${f}.bin`, Buffer.from(a.buffer)), g = L('pos'), ex = p.getExtras();
+    const b = D.base({ pos: g, nrm: L('nrm'), J: Uint8Array.from(L('joints')), W: Uint8Array.from(L('weights'), x => Math.round(x * 255)), idx: L('idx', Uint32Array) }, at.getArray(), ex.k), P = D.places(b), r = p.getAttribute('_RELIEF')?.getArray(), pos = new Float32Array(P.length); for (let i = 0; i < pos.length; i++) pos[i] = (P[i] + (r ? r[i] : 0)) * D.STEP;
+    put('pos', pos); const N = p.getAttribute('NORMAL'), nn = new Float32Array(pos.length), e = []; for (let i = 0; i < N.getCount(); i++) { N.getElement(i, e); nn.set(e, i * 3); } put('nrm', nn); put('uv', D.blend(b, L('uv'), 2)); const [s, c] = ex.lods[0]; put('idx', Uint32Array.from(p.getIndices().getArray().slice(s, s + c)));
+    for (const m of meta[key].morphs) put('m_' + m, Float32Array.from(D.moves(b, L('m_' + m)) ?? new Int16Array(pos.length), x => x / 32767)); info[key] = `${pos.length / 3} points, ${c / 3} triangles`; }
+  fs.writeFileSync(`${dir}/meta.json`, JSON.stringify(meta)); console.log(name, JSON.stringify(info)); }

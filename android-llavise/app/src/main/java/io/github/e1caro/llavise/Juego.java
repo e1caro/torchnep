@@ -41,7 +41,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * The files of the game, and its new versions.
  * The app carries a whole game (assets/, with its list in base.json: path, sha256 and size of every file). A new version is another list, version.json,
  * signed with the key of this app: only the files that changed are fetched, each is checked against its sum, and the new list takes the place of the old one
- * in a single step. A version that does not start twice in a row is thrown away, and the one inside the app comes back.
+ * in a single step. A version that does not start three times in a row is thrown away (three, because the player may close the game while it loads), and the one inside the app comes back.
  */
 final class Juego {
     interface Aviso {
@@ -69,7 +69,7 @@ final class Juego {
         File f = new File(dir, LISTA), tries = new File(dir, "intentos");
         if (f.isFile()) try (InputStream in = new FileInputStream(f)) {
             JSONObject l = new JSONObject(text(in));
-            if (l.getInt("codigo") <= base.getInt("codigo") || tries.length() >= 2) throw new IOException("old, or it does not start"); // the app itself is newer, or this version broke
+            if (l.getInt("codigo") <= base.getInt("codigo") || tries.length() >= 3) throw new IOException("old, or it does not start"); // the app itself is newer, or this version broke
             for (Iterator<String> i = l.getJSONObject("ficheros").keys(); i.hasNext(); ) {
                 String p = i.next();
                 if (!own(l, p) && !object(sha(l, p)).isFile()) throw new IOException("not whole: " + p);
@@ -82,6 +82,23 @@ final class Juego {
             f.delete();
             tries.delete();
             now = base;
+            sound();
+        }
+    }
+
+    /** After a version that broke: a file that is not what its name says goes away, or the next version would find it and trust it. */
+    private void sound() {
+        File[] all = objects.listFiles();
+        if (all != null) for (File o : all) {
+            try (InputStream in = new FileInputStream(o)) {
+                MessageDigest d = MessageDigest.getInstance("SHA-256");
+                byte[] part = new byte[65536];
+                for (int n; (n = in.read(part)) > 0; ) d.update(part, 0, n);
+                if (o.getName().equals(hex(d.digest()))) continue;
+            } catch (Exception e) {
+                // cannot be read: away with it
+            }
+            o.delete();
         }
     }
 
@@ -150,7 +167,11 @@ final class Juego {
     /** Asks for the newest list. Answers {nombre, novedades, mb, datos} when there is one, or null. */
     JSONObject look() throws Exception {
         String home = c.getString(R.string.casa) + "/" + c.getString(R.string.rama) + "/android-llavise/publicado/";
-        byte[] list = get(home + LISTA, 4_000_000), sig = get(home + "version.sig", 10_000);
+        byte[] both = get(home + "version.txt", 4_000_000); // the signature is its first line: in two files, one of them could be an old copy
+        int cut = 0;
+        while (cut < both.length && both[cut] != '\n') cut++;
+        if (cut == both.length) throw new IOException("not a list of ours");
+        byte[] sig = java.util.Arrays.copyOf(both, cut), list = java.util.Arrays.copyOfRange(both, cut + 1, both.length);
         java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
         s.initVerify(CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(mine())));
         s.update(list);
@@ -255,8 +276,12 @@ final class Juego {
     }
 
     private static String sum(byte[] b) throws Exception {
+        return hex(MessageDigest.getInstance("SHA-256").digest(b));
+    }
+
+    private static String hex(byte[] sum) {
         StringBuilder s = new StringBuilder();
-        for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) s.append(String.format("%02x", x));
+        for (byte x : sum) s.append(String.format("%02x", x));
         return s.toString();
     }
 

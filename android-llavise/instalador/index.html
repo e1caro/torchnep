@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llavisé</title>
+<!-- The only page of the small app: it fetches the whole game the first time, by the same road as a new version. -->
+<style>
+  @font-face { font-family: Ibarra; src: url(fonts/ibarra-real-nova-latin-wght-normal.woff2); font-weight: 400 700; }
+  @font-face { font-family: Ibarra; src: url(fonts/ibarra-real-nova-latin-wght-italic.woff2); font-style: italic; font-weight: 400 700; }
+  html, body { margin: 0; height: 100%; background: #0b1030; color: #efe7d6; font-family: Ibarra, Georgia, serif; overflow: hidden; user-select: none; -webkit-tap-highlight-color: transparent; }
+  img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 30%; }
+  html::after { content: ''; position: fixed; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .94), rgba(7, 10, 34, .55) 34%, rgba(7, 10, 34, 0) 62%); }
+  main { position: fixed; z-index: 1; left: max(5vw, 40px); right: max(5vw, 40px); bottom: 18px; display: flex; align-items: flex-end; gap: 28px; }
+  div { flex: 1; } h1 { margin: 0; font-size: 21px; font-weight: 600; color: #f2b45a; } p { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
+  button { font: 600 19px Ibarra, Georgia, serif; min-height: 52px; padding: 0 26px; border: 2px solid #7d5316; border-radius: 6px; background: #d9a14a; color: #22150a; } button:active { background: #f0bd68; } [hidden] { display: none; }
+  i { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(239, 231, 214, .2); } i::after { content: ''; position: absolute; inset: 0; background: #e0a63c; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .3s; }
+</style>
+</head>
+<body>
+<img src="assets/ui/muro_l.webp" alt="Llavisé">
+<main><div role="status" aria-live="polite"><h1 id="h">Buscando el juego…</h1><p id="t">Solo hace falta conexión esta vez.</p></div><button id="b" hidden></button></main><i></i>
+<script>
+  var N = window.LlaviseFono, h = document.getElementById('h'), t = document.getElementById('t'), b = document.getElementById('b'), mb = 0, busy = false;
+  function say(a, c, label, act) { h.textContent = a; t.textContent = c; b.hidden = !label; b.textContent = label || ''; b.onclick = act || null; }
+  function look() { say('Buscando el juego…', 'Solo hace falta conexión esta vez.'); N.mira(true); }
+  function go() { busy = true; document.body.style.setProperty('--p', 0); say('Bajando el juego', 'De ' + mb + ' MB, llevas 0. No cierres la app.'); N.baja(); }
+  window.__fono = {
+    bordes: function () {}, atras: function () { return false; },
+    nueva: function (n) { mb = n.mb; say('Falta bajar el juego: ' + mb + ' MB', n.datos ? 'Ahora mismo estás tirando de los datos, no de wifi.' : 'Es solo la primera vez. Después se juega sin conexión.', 'Bajarlo ahora', go); },
+    nada: function (ok) { say(ok ? 'Esta app se ha quedao vieja' : 'No hay manera de dar con el juego', ok ? 'Hace falta instalar una más nueva.' : 'Mira si tienes conexión y prueba otra vez.', ok ? '' : 'Probar otra vez', look); },
+    va: function (k) { if (!busy) return; document.body.style.setProperty('--p', k / 100); t.textContent = k < 100 ? 'De ' + mb + ' MB, llevas ' + Math.round(mb * k / 100) + '. No cierres la app.' : 'Colocándolo to en su sitio…'; },
+    falla: function () { busy = false; say('Se ha cortao', 'Lo que ya está bajao se queda: sigue por donde iba.', 'Seguir bajando', look); }
+  };
+  look();
+</script>
+</body>
+</html>

@@ -33,13 +33,13 @@ function fill(m) {
 }
 
 // The people (js/people.js) carry their numbers as defines: where the hand begins, how the cloth is woven, which part of the picture is shoe.
-const SIZE = { HANDX: 1, FUZZ: 1, FOLD: 1, TINT: 3, ROUGH: 1, IRIS: 1, LOCKS: 1, SHOE_G: 1, SHOE_K: 1, SHOE_L: 4, SHOE_R: 4, SHOE_W: 4, SHOE_T: 4, HAND_L: 4, HAND_R: 4 }, KIND = [, 'float', 'vec2', 'vec3', 'vec4'];
+const SIZE = { HANDX: 1, FUZZ: 1, FOLD: 1, TINT: 3, ROUGH: 1, IRIS: 1, IRIS_R: 1, LOCKS: 1, SHOE_G: 1, SHOE_K: 1, SHOE_L: 4, SHOE_R: 4, SHOE_W: 4, SHOE_T: 4, HAND_L: 4, HAND_R: 4 }, KIND = [, 'float', 'vec2', 'vec3', 'vec4'];
 const numbers = s => (String(s).replace(/vec\d/g, '').match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/gi) ?? []).map(Number), literal = s => !/[a-z]/i.test(String(s).replace(/vec\d/g, '').replace(/\de-?\d/gi, ''));
 function people(m) {
   const D = m.defines, U = {}, dec = [], put = (name, v) => { const n = v.length; U['j' + name] = { value: n === 1 ? v[0] : new THREE['Vector' + n](...v) }; dec.push(`uniform ${KIND[n]} j${name};`); return 'j' + name; };
   for (const k in SIZE) if (k in D && literal(D[k])) { let v = numbers(D[k]); if (v.length === 1 && SIZE[k] > 1) v = Array(SIZE[k]).fill(v[0]); if (v.length === SIZE[k]) D[k] = put(k, v); }
   if (literal(D.FAB)) { const v = numbers(D.FAB); if (v.length === 6) D.FAB = `${put('FABC', v.slice(0, 4))}, ${put('FABS', v.slice(4))}.x, jFABS.y`; }
-  const own = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = s => { own.call(m, s); Object.assign(s.uniforms, U); s.fragmentShader = dec.join('\n') + '\n' + s.fragmentShader; }; m.customProgramCacheKey = () => key + '|j';
+  const own = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = s => { own.call(m, s); Object.assign(s.uniforms, U); s.fragmentShader = dec.filter(d => !s.fragmentShader.includes(d)).join('\n') + '\n' + s.fragmentShader; }; m.customProgramCacheKey = () => key + '|j';
 }
 
 /** Makes a material ready to share its program. Once for each. */
