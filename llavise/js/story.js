@@ -44,17 +44,20 @@ export class StoryBook {
     try { story.ChoosePathString(knot); } catch (e) { console.warn('ink: no knot', id, knot); return; }
     // mode: 'auto' frames whoever speaks; 'keep' leaves the scene's own shot for as long as it shows the one who speaks (a shot of a thing gets one line), and frames them after that
     let mode = G.inShot ? 'keep' : cam, spoke = [], prev = null, fresh = true, took = null, count = 0; const PL = eng.player, plano = this.plano, NEAR = 9, held = new Set(), near = a => a && !a.hidden && a.pos.distanceTo(PL.pos) < NEAR && Math.abs(a.pos.y - PL.pos.y) < 4;
+    // whoever is far but talks with somebody there, or stands in her sight, is seen too, as in two pictures of a telephone call; a voice from behind a wall is not
+    const afar = a => a && !a.hidden && a.pos.distanceTo(PL.pos) < 45 && ((prev && prev !== PL && prev !== a && prev.pos.distanceTo(a.pos) < NEAR) || crowd.some(b => b !== a && b.pos.distanceTo(a.pos) < 6) || !eng.phys.raycast(PL.head, a.head, { staticOnly: true }));
+    const crowd = free ? [] : this.cast(story, knot).map(k => k === 'espe' ? null : eng.actors.get(k)).filter(a => a && !a.hidden && !near(a));
     const here = free ? [] : this.cast(story, knot).map(k => k === 'espe' ? PL : eng.actors.get(k)).filter(a => a === PL || near(a)), others = here.filter(a => a !== PL);
     if (!free) { plano.strike(); PL.room = others.length ? { with: new Set(others), r: 1.15 } : null; }
     // the picture for this line. voice: whoever speaks is not here (a telephone, a tube): then it is she who is seen, listening
-    const picture = (a, b, open) => { if (free || eng.fast === 'blind') return; const own = mode === 'keep'; if (own && !took && (plano.seen(a) || (fresh && G.inShot))) return; const was = own && !took && G.inShot && eng.cam.mode === 'cine' ? eng.cam.cine : null; if (plano.frame(a, b, { open }) && own) took ??= { was }; };
+    const picture = (a, b, open) => { if (free || eng.fast === 'blind') return; const own = mode === 'keep'; if (own && !took && (plano.seen(a) || (G.inShot && (fresh === 'tag' || (fresh && (eng.cam.cine?.t ?? 9) < 1))))) return; const was = own && !took && G.inShot && eng.cam.mode === 'cine' ? eng.cam.cine : null; if (plano.frame(a, b, { open }) && own) took ??= { was }; };
     const talkOff = () => { for (const a of spoke) a.setTalk?.(false), a.talk = false; spoke = []; };
     me.quiet = talkOff;
     try {
       for (;;) {
         while (story.canContinue) {
           const raw = story.Continue().trim(), tags = story.currentTags ?? []; let auto = 0;
-          for (const t of tags) { const [k, a, b, c] = t.split(':').map(s => s.trim()); if (k === 'auto') auto = +a || 2.5; else if (k === 'cam') { mode = a === 'free' ? 'keep' : a; took = null; } else { const r = G.tag(g, k, a, b, c); if (k === 'shot') { mode = 'keep'; fresh = true; took = null; plano.reset(); } if (k === 'face' || k === 'look') held.add((a === 'espe' ? PL : eng.actors.get(a))); if (r?.then) { await r; g.check(); if (me.stop) return; } } }
+          for (const t of tags) { const [k, a, b, c] = t.split(':').map(s => s.trim()); if (k === 'auto') auto = +a || 2.5; else if (k === 'cam') { mode = a === 'free' ? 'keep' : a; took = null; } else { const r = G.tag(g, k, a, b, c); if (k === 'shot') { mode = 'keep'; fresh = 'tag'; took = null; plano.reset(); } if (k === 'face' || k === 'look') held.add((a === 'espe' ? PL : eng.actors.get(a))); if (r?.then) { await r; g.check(); if (me.stop) return; } } }
           if (!raw) continue;
           const m = /^([^:]{1,28}):\s+(.*)$/s.exec(raw); let who = '', text = raw, key = null;
           if (m && !/^(https?|\d+)$/.test(m[1])) { who = m[1].trim(); text = m[2]; key = ALIAS[norm(who)] ?? norm(who); }
@@ -62,11 +65,11 @@ export class StoryBook {
           const actor = key === 'espe' ? eng.player : (key ? eng.actors.get(key) : null);
           if (actor) { actor.talk = true; spoke.push(actor); eng.gfx.subject = actor; }
           // They talk to somebody: to whoever spoke before, and else to her; she, to whoever is to speak next.
-          let to = null; if (actor && !free) { to = prev && prev !== actor && near(prev) && prev.pos.distanceTo(actor.pos) < NEAR ? prev : actor === PL ? others[0] ?? null : near(actor) ? PL : null; this.pair = { who: actor, other: to }; }
+          let to = null; if (actor && !free) { to = prev && prev !== actor && near(prev) && prev.pos.distanceTo(actor.pos) < NEAR ? prev : actor === PL ? others[0] ?? null : near(actor) ? PL : crowd.find(b => b !== actor && b.pos.distanceTo(actor.pos) < 6) ?? null; this.pair = { who: actor, other: to }; }
           if (to) {
             if (!held.has(actor)) plano.turn(actor, to); if (!held.has(to)) plano.turn(to, actor); for (const a of here) if (a !== actor && a !== to && !held.has(a)) plano.turn(a, actor, 0.9);
           }
-          if (key && (!actor || (actor !== PL && !near(actor) && !actor.film))) { if (!free && key !== 'espe') picture(PL, null, false); } else if (actor) picture(actor, to, count === 0); else if (!count && others.length && mode === 'auto') picture(others[0], PL, true);
+          if (key && (!actor || (actor !== PL && !near(actor) && !actor.film && !afar(actor)))) { if (!free && key !== 'espe') picture(PL, null, false); } else if (actor) picture(actor, to, count === 0); else if (!count && others.length && mode === 'auto') picture(others[0], PL, true);
           count++; fresh = false; held.clear();
           // and eyes follow whoever speaks, wherever they go
           if (actor) { const at = () => actor.head; for (const a of eng.actors.list) if (!a.isFolk && a !== actor && a.pos.distanceTo(actor.pos) < NEAR) a.look = at; if (actor !== PL) { if (near(actor)) PL.look = at; } actor.look = to ? () => to.head : actor.look; prev = actor; }

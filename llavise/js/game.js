@@ -201,9 +201,9 @@ export class Game {
 
   async sayKnot(g, knot, o = {}, tok) {
     const eng = this.eng, pl = eng.player, free = o.free === true;
-    if (!free) { this.talks++; this.guard(); pl.control = false; if (!this.inCine) eng.gfx.setBars(true); eng.ui.prompt(null); }
+    if (!free) { this.talks++; this.guard(); pl.control = false; if (!this.inCine) { eng.gfx.setBars(true); eng.ui.hud(false); } eng.ui.prompt(null); }
     try { await eng.story.run(this.chapter.ink ?? this.chapter.id, knot, g, o); g.check(); }
-    finally { if (!free && tok === this.token) { this.talks = Math.max(0, this.talks - 1); if (!this.inCine) { eng.gfx.setBars(false); pl.control = true; } } }
+    finally { if (!free && tok === this.token) { this.talks = Math.max(0, this.talks - 1); if (!this.inCine && !this.talks) { eng.gfx.setBars(false); eng.ui.hud(true); pl.control = true; } } }
   }
   /**
    * Nobody is caught while the script asks for it, while a scene has the controls, nor in the first moments after a talk or a new start:
