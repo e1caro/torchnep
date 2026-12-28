@@ -56,6 +56,10 @@ function sides(ring, y0, y1, mat, ox, oz) {
   return mesh(pos, nor, uv, mat);
 }
 
+/** Solid ground that is also drawn. The paving of a plan is one drawing and its solid ground is another, made of rectangles that reach a little further:
+ *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there. */
+export function firme(w, sx, sz, x, z, rot = 0, mat = 'adoquin') { w.blocker([sx, 0.5, sz], [x, -0.25, z], rot); w.box(mat, [sx, 0.02, sz], [x, -0.05, z], rot, { collide: false, edge: false, shadow: false }); }
+
 /**
  * Streets, façades, blocks, signs and colliders of a map file. (The file's fields: tools/map/README.md.)
  *   lit     0.3     share of lit windows; 0 by day
@@ -80,7 +84,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
   if (w.root) w.root.userData.plan ??= { map, at: w.at?.(0, 0) ?? null, turn: w.turn ?? 0 };      // where this level lies on the real plan: js/plano.js shows the player there
   // --- the ground: one drawing, and rectangles for the physics and the nav mesh
   const [X, Z] = map.at, g = part(); g.add(flat(map.floor, 0.004, M[paving], X, Z)); w.add(g, X, Z);
-  for (const [a, b, c, d] of map.cells) w.blocker([c - a, 0.5, d - b], [(a + c) / 2, -0.25, (b + d) / 2]);
+  for (const [a, b, c, d] of map.cells) firme(w, c - a, d - b, (a + c) / 2, (b + d) / 2, 0, paving);
   if (gutter) for (const s of map.streets) if (s.n && s.w < 5.5) for (let i = 1; i < s.p.length; i++) { const [a, b] = [s.p[i - 1], s.p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (L > 0.6 && inside(map.floor[0], mx, mz)) w.box(gutter, [L + 0.1, 0.04, 0.3], [mx, -0.004, mz], Math.atan2(-(b[1] - a[1]), b[0] - a[0]) / RAD, { collide: false, shadow: false }); }
   // --- what stands round it
   let lamp = 0, lx = 1e9, lz = 1e9;
