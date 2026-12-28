@@ -104,8 +104,8 @@ class Isla: pass
 
 
 class Cosa:
-    """k: pixels to the metre wanted in the sheet. fino: things seen from very near (0.5) or large (2) keep other tolerances. suelo: it stands on a floor, which darkens its foot."""
-    def __init__(s, nombre, k=750, fino=1.0, suelo=True): s.nombre, s.k, s.fino, s.suelo, s.I, s.T, s.eco, s.tin, s.sem = nombre, k, fino, suelo, [], np.eye(4), {}, 0, 0.0
+    """k: pixels to the metre wanted in the sheet. fino: things seen from very near (0.5) or large (2) keep other tolerances. suelo: it stands on a floor, which darkens its foot. lejos: how much coarser still its two light meshes may be."""
+    def __init__(s, nombre, k=750, fino=1.0, suelo=True, lejos=1.0): s.lejos = lejos; s.nombre, s.k, s.fino, s.suelo, s.I, s.T, s.eco, s.tin, s.sem = nombre, k, fino, suelo, [], np.eye(4), {}, 0, 0.0
 
     def parche(s, F, su, sv, mat, D=None, k=1.0, wrap=False, ns=None, nt=None, uni=False, eco=None, disco=None, sem=None, ocul=(), pao=0.003, **x):
         """F(S, T) -> (..., 3) in the frame of s.T. ns, nt: {level: list of places}; uni: equal steps along s. eco: a name; the second patch with that name borrows the paint of the first.
@@ -290,7 +290,7 @@ def hornea(cosas, N, out, nombre, pad=6, spp=192, dist=0.22, hilos=10, sombra=Tr
             p, n, u, k, d, v0 = [], [], [], [], [], 0
             for i in c.I:
                 if q in i.ocul: continue
-                ST, t = malla(i, q, c.fino); w = base(i, ST[:, 0], ST[:, 1]); o = i.org or i; uv = np.stack([o.x0 + (o.h * (1 - ST[:, 1] / i.sv) if o.r else o.w * ST[:, 0] / i.su), o.y0 + (o.w * ST[:, 0] / i.su if o.r else o.h * ST[:, 1] / i.sv)], -1) / N
+                ST, t = malla(i, q, c.fino * (c.lejos if q in 'ml' else 1)); w = base(i, ST[:, 0], ST[:, 1]); o = i.org or i; uv = np.stack([o.x0 + (o.h * (1 - ST[:, 1] / i.sv) if o.r else o.w * ST[:, 0] / i.su), o.y0 + (o.w * ST[:, 0] / i.su if o.r else o.h * ST[:, 1] / i.sv)], -1) / N
                 a = w[0][t]; ok = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) > 1e-10; t = t[ok]; t = t[:, ::-1] if i.esp else t; p.append(w[0]); n.append(w[3]); u.append(uv); k.append(t + v0); d.append(np.full(len(ST), i.tin)); v0 += len(ST)
             p, n, u, k, d = (np.concatenate(z) for z in (p, n, u, k, d)); J[f'{c.nombre}_{q}'] = dict(p=np.round(p, 5).ravel().tolist(), n=np.round(n, 4).ravel().tolist(), u=np.round(u, 6).ravel().tolist(), t=d.astype(int).tolist(), i=k.ravel().tolist())
         print('COSA', c.nombre, ' '.join(f"{q} {len(J[f'{c.nombre}_{q}']['i']) // 3}" for q in niveles), f'{min(i.k for i in c.I) * g:.0f}..{max(i.k for i in c.I) * g:.0f} px/m', flush=True)

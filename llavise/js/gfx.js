@@ -6,6 +6,8 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
+import { cuece } from './sombra.js';
+import { habla } from './habla.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -372,13 +374,7 @@ export class Gfx {
 
   update(dt, focus) {
     this.time += dt;
-    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5 - 2.6 * this.pK;
-      const sub = this.subject, h = sub?.head, near = h && h.distanceTo(c.position) < 11; this.pK += ((near ? 1 : 0) - this.pK) * Math.min(1, dt * 5); if (this.pK < 0.01) this.pK = 0;
-      if (near) { const dx = c.position.x - h.x, dz = c.position.z - h.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, big = Math.max(1, (sub.height ?? 1.7) / 1.8);   // u: from the face towards the lens
-        this.pKey.position.set(h.x + (ux * 1.0 + uz * 1.25) * big, h.y + 0.65 * big, h.z + (uz * 1.0 - ux * 1.25) * big); this.pRim.position.set(h.x - (ux * 1.0 + uz * 0.85) * big, h.y + 0.7 * big, h.z - (uz * 1.0 - ux * 0.85) * big);
-        this.pKey.distance = 7 * big; this.pRim.distance = 5 * big; }
-      this.pKey.intensity = this.pK * (day ? 1.4 : 4.2); this.pRim.intensity = this.pK * (day ? 2.2 : 5.5);
-      const k = day ? 0 : 1; if (k !== this.fillK) { this.fillK = k; for (const m of this.fillMats) m.emissiveIntensity = k; } }
+    if (this.hero) habla(this, dt, focus);
     const sp = this.fadeSpeed * dt;
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); } if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); }
     this.grade.uniforms.get('fade').value = this.fade;
@@ -426,9 +422,9 @@ export class Gfx {
   early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(this.scene, this.camera); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
   /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
   async warm() {
-    const r = this.renderer, was = r.getRenderTarget(); let p = null; juntaTodo(this.scene);
+    const r = this.renderer, was = r.getRenderTarget(), step = t => this.steps?.push([Math.round(performance.now()), t]); let p = null; step('warm'); juntaTodo(this.scene);
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
+    await Promise.race([Promise.all([p, cuece(r, 350)]), new Promise(ok => setTimeout(ok, 15000))]); step('send'); this.send(); step('ready'); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
@@ -440,7 +436,7 @@ export class Gfx {
   render(dt) {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
-    this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
+    cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
     this.composer.render(dt);
   }
