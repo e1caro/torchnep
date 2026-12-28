@@ -18,27 +18,30 @@ const choca = (a, da, b, db) => { const Q4 = ([x, z, w, y], d) => { const s = Ma
 export class Tiendas {
   constructor(eng) { this.eng = eng; this.aqui = []; this.comensal = new Comensal(eng); this.talega = new Talega(this); this.boton = null; this.pulsao = false; this.voz = null; this.auto = null; this.n = 0; this.luces = []; }
   get st() { return this.eng.game.state.tiendas ??= { bag: {}, ef: {}, comido: {} }; }
-  de(dist) { return Object.entries(SITIOS).filter(([, s]) => s.dist === dist); }
+  /** The places of a district; en: the chapters in which one is there, when not in all. */
+  de(dist) { return Object.entries(SITIOS).filter(([, s]) => s.dist === dist && (!s.en || s.en.includes(this.cap))); }
 
   // ---------- building ----------
   /** The models a district's shops need, before it is built. */
   async prepara(dist) {
     // Sierpes: the coils of the serpent stand on fronts of the plan and are thicker than a wall. Those that would come through a shop stay a house, which is one wall thick.
     if (dist === 'sierpes') for (const f of (await loadMap(dist))?.fronts ?? []) for (const [, s] of this.de(dist)) if (Math.hypot(f[1] - s.at[0], f[2] - s.at[1]) < 18 && f[3] > 1.9 && choca([...s.at, s.w - 0.3, s.yaw], s.hondo ?? 6, [f[1], f[2], f[3] + 0.7, f[4]], 4.4)) { const own = Math.abs(((f[4] - s.yaw + 540) % 360) - 180) < 4; f[0] = 'house'; f[5] = Math.min(f[5], own ? 3.4 : 0.5); }
-    this.aqui = []; this.frentes = []; this.luces = []; return carga([...new Set(this.de(dist).flatMap(([, s]) => [...(s.carta ?? []).filter(k => !COMIDA[k].vaso).map(k => COMIDA[k].model ?? k), ...(s.vende ?? []), ...(s.modelos ?? [])]))]);
+    for (const T of this.aqui) if (T.suena) for (const [n] of T.info.sonido) this.eng.audio?.loop(n, false); this.aqui = []; this.frentes = []; this.luces = []; return carga([...new Set(this.de(dist).flatMap(([, s]) => [...(s.carta ?? []).filter(k => !COMIDA[k].vaso).map(k => COMIDA[k].model ?? k), ...(s.vende ?? []), ...(s.modelos ?? [])]))]);
   }
   /** Cut the shops' stretches out of a plan's street fronts and build them there. Gives back the plan without them. */
   plan(w, map) {
     const id = this.eng.world?.id; let F = map.fronts; if (!F?.length) return map; this.frentes = [...(this.frentes ?? []), ...F];
     for (const [k, s] of this.de(id)) {
       if (this.aqui.some(q => q.k === k)) continue; const [x, z] = s.at, fx = Math.sin(s.yaw * RAD), fz = Math.cos(s.yaw * RAD), out = []; let hit = 0;
-      for (const f of F) { const [kind, X, Z, W, yaw] = f, off = (X - x) * fx + (Z - z) * fz, u = (X - x) * fz - (Z - z) * fx, turn = Math.abs(((yaw - s.yaw + 540) % 360) - 180), a = u - W / 2, b = u + W / 2;
+      if (!s.libre) for (const f of F) { const [kind, X, Z, W, yaw] = f, off = (X - x) * fx + (Z - z) * fz, u = (X - x) * fz - (Z - z) * fx, turn = Math.abs(((yaw - s.yaw + 540) % 360) - 180), a = u - W / 2, b = u + W / 2;
         if (turn > (s.giro ?? 3) || Math.abs(off) > (s.fondo ?? 0.6) || b < -s.w / 2 + 0.02 || a > s.w / 2 - 0.02) { out.push(f); continue; } hit++;
         for (const [c, d] of [[a, -s.w / 2], [s.w / 2, b]]) if (d - c > 0.06) { const m = (c + d) / 2 - u; out.push([kind === 'end' ? 'house' : kind, X + m * fz, Z - m * fx, d - c, yaw, f[5], f[6], (f[7] ?? 1) + 3]); } }
-      if (!hit) continue; F = out.map(f => f[5] > 0.6 && Math.hypot(f[1] - x, f[2] - z) < 16 && choca([x, z, s.w - 0.3, s.yaw], s.hondo ?? 6, [f[1], f[2], f[3], f[4]], f[5]) ? Object.assign([...f], { 5: 0.5 }) : f);   // no neighbour's back room inside the shop
+      if (!hit && !s.libre) continue; F = s.libre ? F : out.map(f => f[5] > 0.6 && Math.hypot(f[1] - x, f[2] - z) < 16 && choca([x, z, s.w - 0.3, s.yaw], s.hondo ?? 6, [f[1], f[2], f[3], f[4]], f[5]) ? Object.assign([...f], { 5: 0.5 }) : f);   // no neighbour's back room inside the shop
       const at = (lx, lz, y = 0) => V(x + fz * lx + fx * lz, y, z - fx * lx + fz * lz), L = { x, z, yaw: s.yaw, w: s.w, at, add: (part, lx = 0, lz = 0, r = 0, y = 0) => { const p = at(lx, lz), h = w.add(part, p.x, p.z, s.yaw + r, y); (part.userData?.lights ?? []).forEach((l, i) => { if (l.dentro && h?.lights[i]) this.luces.push(h.lights[i]); }); return h; }, point: (n, lx, lz) => { const p = at(lx, lz); return w.point(n, p.x, p.z); } };
       try { this.aqui.push({ k, s, L, info: s.build(w, L) ?? {}, on: false }); } catch (e) { console.error('tiendas:', k, e); }
     }
+    // what other hands leave lying about on that pavement goes a door further on
+    const D = this.aqui.filter(T => T.s.despeja); if (D.length && !w._despejao) { w._despejao = true; const dyn = w.dyn.bind(w); w.dyn = (part, X, Z, ...r) => { for (const { s } of D) { const dx = X - s.at[0], dz = Z - s.at[1], a = s.yaw * RAD, off = dx * Math.sin(a) + dz * Math.cos(a), u = dx * Math.cos(a) - dz * Math.sin(a); if (off > 0 && off < 1.8 && Math.abs(u) < s.w / 2 + 0.2) return part; } return dyn(part, X, Z, ...r); }; }
     return F === map.fronts ? map : { ...map, fronts: F };
   }
 
@@ -69,7 +72,7 @@ export class Tiendas {
       if (seat) await siéntate(seat); else { pl.faceTo = T.dueno ? Math.atan2(T.dueno.pos.x - pl.pos.x, T.dueno.pos.z - pl.pos.z) : pl.yaw; } this.dice(T, s.hola, 3.4); await g.wait(eng.fast ? 0.1 : 0.9);
       for (;;) {
         const id = await this.carta(T, first ? s.sub : null); first = false; if (!id) break; const D = COMIDA[id], C = COSAS[id]; if (!this.paga(this.precio((D ?? C).cost))) { this.dice(T, s.sin); continue; }
-        if (this.tiene('labia')) this.gasta('labia'); if (C) { this.talega.mete(id); this.dice(T, C.dice ?? s.toma ?? ['Que lo disfrutes, mi arma.', 'Eso está hecho. Cuídamelo.', 'Buena elección. Se nota el gusto.']); eng.ui.toast(`${C.n}: en la talega`, { sec: 2.6, sfx: 'pickup' }); eng.game.save(); if (eng.fast) break; await g.wait(0.7); continue; }
+        if (this.tiene('labia')) this.gasta('labia'); if (C) { T.info.vende?.(T, this, id); this.talega.mete(id); this.dice(T, C.dice ?? s.toma ?? ['Que lo disfrutes, mi arma.', 'Eso está hecho. Cuídamelo.', 'Buena elección. Se nota el gusto.']); eng.ui.toast(`${C.n}: en la talega`, { sec: 2.6, sfx: 'pickup' }); eng.game.save(); if (eng.fast) break; await g.wait(0.7); continue; }
         if (!sat) await siéntate(libre()); await this.comensal.come(g, id, sat, this); const f = V(Math.sin(sat.yaw), 0, Math.cos(sat.yaw)), r = V(-f.z, 0, f.x); g.shot(sat.p.clone().addScaledVector(f, sat.pie ? -1.5 : 2.3).addScaledVector(r, sat.pie ? 1.6 : -0.9).setY(sat.p.y + 1.45), sat.p.clone().setY(sat.p.y + (sat.pie ? 1.15 : 0.8)), { fov: 40 });
         this.st.comido[id] = (this.st.comido[id] ?? 0) + 1; this.efecto(D.ef, id, D.t); if (s.codex) g.codex(s.codex); g.codex(id); s.trasComer?.(g, T, this, id); eng.game.save(); if (eng.fast) break; await g.wait(1.3); this.dice(T, s.otra); await g.wait(0.8);
       }
@@ -112,7 +115,7 @@ export class Tiendas {
   /** After the game's own update. */
   paso(dt) {
     const eng = this.eng, pl = eng.player, ui = eng.ui; if (!eng.world?.done || !eng.game.chapter) return;
-    if ((this.tt = (this.tt ?? 0) - dt) < 0) { this.tt = 0.5; if (!eng.fast || this.auto) for (const T of this.aqui) if (T.centro) { const d = Math.hypot(T.centro.x - pl.pos.x, T.centro.z - pl.pos.z); if (d < 27) this.puebla(T, true); else if (d > 40) this.puebla(T, false); } this.pinta(); }
+    if ((this.tt = (this.tt ?? 0) - dt) < 0) { this.tt = 0.5; if (!eng.fast || this.auto) for (const T of this.aqui) if (T.centro) { const d = Math.hypot(T.centro.x - pl.pos.x, T.centro.z - pl.pos.z); if (d < 27) this.puebla(T, true); else if (d > 40) this.puebla(T, false); for (const [n, p, v] of T.info.sonido ?? []) { const on = d < 19; if (on !== !!T.suena) eng.audio?.loop(n, on, { pos: T.L.at(p[0], p[2], p[1]), vol: v }); } if (T.info.sonido) T.suena = d < 19; } this.pinta(); }
     const E = eng.game.state.tiendas?.ef; if (E && pl.control && !ui.modal) for (const k in E) if (EFECTOS[k]?.t) { E[k].t -= dt; if (E[k].t <= 0) { delete E[k]; ui.toast(`Se te ha pasao: ${EFECTOS[k].n}`); } }
     if (this.boton) { ui.prompt(this.boton); if (eng.input.take('use') || eng.input.take('jump')) this.pulsao = true; }
     if (this.tiene('callao')) pl.noiseK *= 0.75; this.talega.paso(dt); for (const T of this.aqui) if (T.on) T.info.paso?.(dt, T, this);
@@ -122,7 +125,7 @@ export class Tiendas {
 
 export function install(eng) {
   const T = eng.tiendas = new Tiendas(eng), G = eng.game, P = eng.phys, ui = eng.ui, css = document.head.appendChild(document.createElement('link')); css.rel = 'stylesheet'; css.href = new URL('../css/tiendas.css', import.meta.url).href;
-  const build = G.build.bind(G); G.build = async (dist, ch) => { try { await T.prepara(dist.id); } catch (e) { console.warn('tiendas', e); } await build(dist, ch); if (T.luces.length) { for (const l of T.luces) l.ground = -80; eng.gfx.setLamps(eng.world.lamps); } const W = eng.world, la = W?.lightAt?.bind(W); if (la) W.lightAt = p => la(p) * T.talega.luz(); };   // a lamp indoors throws no round pool of light over the steps and through the walls
+  const build = G.build.bind(G); G.build = async (dist, ch) => { T.cap = ch?.id ?? null; try { await T.prepara(dist.id); } catch (e) { console.warn('tiendas', e); } await build(dist, ch); if (T.luces.length) { for (const l of T.luces) l.ground = -80; eng.gfx.setLamps(eng.world.lamps); } const W = eng.world, la = W?.lightAt?.bind(W); if (la) W.lightAt = p => la(p) * T.talega.luz(); };   // a lamp indoors throws no round pool of light over the steps and through the walls
   const api = G.api.bind(G); G.api = tok => { const g = api(tok); try { T.abre(g); } catch (e) { console.error('tiendas', e); } return g; };
   const update = G.update.bind(G); G.update = dt => { update(dt); T.paso(dt); };
   const char = eng.player.char, cu = char.update.bind(char); char.update = (dt, s) => { cu(dt, s); T.comensal.paso(dt); };
