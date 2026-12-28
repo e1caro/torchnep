@@ -108,10 +108,11 @@ export default {
     // 1. Booked
     { id: 'ficha', at: 'mostrador',
       setup(g) {
-        g.take('ganzuas'); g.take('sentencia'); g.flag('candil', false); g.flag('keys_taken', true); if (!g.flag('keys')) g.flag('keys', 4); g.flag('ch8_rosario', false); g.flag('ch8_turno', false);
+        g.take('ganzuas'); g.take('sentencia'); g.flag('candil', false); g.flag('keys_taken', true); if (!g.flag('keys')) g.flag('keys', 4);
         ortiz(g, 'ortizD'); benitez(g, 'benitezD'); g.spawn('retratista', 'familiar', 'retratista', { seed: 27, name: 'Retratista' });
       },
       async run(g) {
+        g.flag('ch8_rosario', false); g.flag('ch8_turno', false);   // only when the chapter really begins: a retry later on keeps the number she took
         await g.cine(async () => { g.shot('camFicha', [-17.5, 1.3, 24.6], { fov: 56, move: [-0.1, -0.03, 0] }); await g.wait(2.6); g.release(); await g.say('ficha1'); g.codex('castillo_triana'); });
         g.objective('Pon el deo en el lacre', 'mostrador'); await g.use('lacre', { at: 'mostrador', label: 'Poner el deo en el lacre', r: 2 });
         g.sfx('hiss', '@player'); g.fx('seal', '@player', { scale: 0.4 }); g.shake(0.1);

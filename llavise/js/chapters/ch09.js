@@ -86,7 +86,7 @@ export default {
         g.objective('Busca la puerta de la torre', 'quinto'); await g.reach('quinto', { r: 3 });
         const q = g.actor('quinto'); q.face(g.player.pos); await g.cine(() => g.say('quinto'));
         g.objective('Fuerza la puerta de la torre', 'torre'); await g.reach('torreFuera', { r: 1.7 }); g.player.faceTo = HALF;
-        g.player.setPose('kneel'); let ok = false; while (!ok) ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'La puerta de la torre', id: 'giralda/torre' }); g.player.setPose(null); g.player.faceTo = null;
+        g.player.setPose('kneel'); let ok = false; while (!ok) { ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'La puerta de la torre', id: 'giralda/torre' }); if (!ok) { g.player.setPose(null); await g.use('otravez', { at: 'torreFuera', label: 'Probar otra vez', r: 2.2 }); g.player.setPose('kneel'); } } g.player.setPose(null); g.player.faceTo = null;
         g.door('torre').open(false); untape(g); await aside(g, 'torre_abierta');
       } },
 

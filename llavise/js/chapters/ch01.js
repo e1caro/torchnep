@@ -35,7 +35,7 @@ export default {
         await g.reach('@encarna', { r: 2.6 });
         await g.say('neighbour');
         g.player.setPose('kneel');
-        let ok = false; while (!ok) ok = await g.lockpick({ pins: 2, kind: 'hierro', title: 'La puerta de Encarna', id: 'ch01/encarna' });
+        let ok = false; while (!ok) { ok = await g.lockpick({ pins: 2, kind: 'hierro', title: 'La puerta de Encarna', id: 'ch01/encarna' }); if (!ok) { g.player.setPose(null); await g.use('otravez', { at: '@encarna', label: 'Probar otra vez', r: 2.8 }); g.player.setPose('kneel'); } }   // leaving the lock gives the game back (pause, menu) until she tries again
         g.player.setPose(null); g.sfx('door_open', '@encarna'); g.give('duende', 2, { name: 'Encarna te debe una (+2 de duende)' });
         await g.say('neighbour_done');
         e.walkTo(g.pt('neighbour').clone().add({ x: 1.6, y: 0, z: 0 })).then(() => e.hide());

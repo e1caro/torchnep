@@ -167,7 +167,7 @@ export default {
       setup(g) { roto(g, 4); g.flag('organ_stops', 4); g.despawn('ortiz'); g.door('voz').open(); madeja(g, 'capW2'); },
       async run(g) {
         const m = g.actor('madeja'), M = g.actor('maese'), w = g.world, H = w.handles, G = g.eng.game;
-        g.music('organo'); g.objective('Vuelve con Maese Pérez', 'lTop'); await g.reach('pie', { r: g.eng.bot ? 0.8 : 2, marker: false });   // the test player must step onto the stair, not walk beside it await g.reach('lTop', { r: 1.9 });
+        g.music('organo'); g.objective('Vuelve con Maese Pérez', 'lTop'); await g.reach('pie', { r: g.eng.bot ? 0.8 : 2, marker: false }); await g.reach('lTop', { r: 1.9 });   // the test player must step onto the stair, not walk beside it
         await g.cine(async () => {
           put(g, 'madeja', 'lMad'); m.face(M.pos); await g.walk('lEspe'); g.player.faceTo = Math.atan2(M.pos.x - g.player.pos.x, M.pos.z - g.player.pos.z); await g.say('vuelta'); M.setPose('play'); g.sfx('organ_chord'); g.shake(0.4);
           g.shot([2.6, 1.9, 9.4], [-0.4, 0.2, 6], { fov: 50, move: [-0.04, 0.05, 0] }); const t0 = g.time; tick(g, 'slab', () => { const k = Math.min(1, Math.max(0, (g.time - t0 - 2.5) / 4)); abrirLosa(g, k * k * (3 - 2 * k)); return k >= 1; }); await g.say('toca', { cam: 'keep' }); await g.until(() => H.slab.position.x < H.x0 - 1.7, { label: 'slab' }); abrirLosa(g);

@@ -29,19 +29,26 @@ export class StoryBook {
   has(id, knot) { try { return !!this.books[id]?.KnotContainerWithName(knot.split('.')[0]); } catch (e) { return false; } }
 
   /** Play a knot to its end. g is the chapter's script API. */
-  async run(id, knot, g, { cam = 'auto' } = {}) {
+  async run(id, knot, g, { cam = 'auto', free = false } = {}) {
     const eng = this.eng, ui = eng.ui, G = eng.game, story = await this.load(id); g.check();
     // the game's flags are the ink variables of the same name
     const vars = story.variablesState, names = [...(vars._globalVariables?.keys?.() ?? [])];
+    const keep = () => { for (const n of names) { try { const v = vars[n]; if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') G.state.flags[n] = v; } catch (e) { /* skip lists */ } } };
+    // One conversation at a time: ink keeps one place in the story and the screen one line. An aside (free) never interrupts a scene:
+    // it is dropped. A scene takes the floor from an aside, which stops where it is. A scene that finds another scene waits for it.
+    while (this.live && !this.live.free && !this.live.stop) { if (free) return; await this.live.done.catch(() => {}); g.check(); }
+    if (this.live && !this.live.stop) { this.live.stop = true; this.live.quiet(); keep(); ui._endLine?.(); }
+    let end; const me = this.live = { free, stop: false, done: new Promise(r => { end = r; }), quiet: () => {} };
     for (const n of names) if (n in G.state.flags) { try { vars[n] = G.state.flags[n]; } catch (e) { /* type changed */ } }
     try { story.ChoosePathString(knot); } catch (e) { console.warn('ink: no knot', id, knot); return; }
     let mode = G.inShot ? 'keep' : cam, lastOther = null, speaker = null, spoke = [];
     const talkOff = () => { for (const a of spoke) a.setTalk?.(false), a.talk = false; spoke = []; };
+    me.quiet = talkOff;
     try {
       for (;;) {
         while (story.canContinue) {
           const raw = story.Continue().trim(), tags = story.currentTags ?? []; let auto = 0;
-          for (const t of tags) { const [k, a, b, c] = t.split(':').map(s => s.trim()); if (k === 'auto') auto = +a || 2.5; else if (k === 'cam') mode = a === 'free' ? 'keep' : a; else { const r = G.tag(g, k, a, b, c); if (k === 'shot') mode = 'keep'; if (r?.then) { await r; g.check(); } } }
+          for (const t of tags) { const [k, a, b, c] = t.split(':').map(s => s.trim()); if (k === 'auto') auto = +a || 2.5; else if (k === 'cam') mode = a === 'free' ? 'keep' : a; else { const r = G.tag(g, k, a, b, c); if (k === 'shot') mode = 'keep'; if (r?.then) { await r; g.check(); if (me.stop) return; } } }
           if (!raw) continue;
           const m = /^([^:]{1,28}):\s+(.*)$/s.exec(raw); let who = '', text = raw, key = null;
           if (m && !/^(https?|\d+)$/.test(m[1])) { who = m[1].trim(); text = m[2]; key = ALIAS[norm(who)] ?? norm(who); }
@@ -52,17 +59,19 @@ export class StoryBook {
           // the others look at whoever is speaking
           if (actor) { for (const a of eng.actors.list) if (!a.isFolk && a !== actor && a.pos.distanceTo(actor.pos) < 9) a.look = actor.head; if (actor !== eng.player) { eng.player.look = actor.head; } else if (lastOther) eng.player.look = lastOther.head; }
           eng.audio?.duck?.(0.6);
-          await ui.line(key && CAST[key] !== undefined ? CAST[key] : who, text, { who: key, auto: auto || undefined, narration: !who }); g.check();
+          await ui.line(key && CAST[key] !== undefined ? CAST[key] : who, text, { who: key, auto: auto || undefined, narration: !who }); g.check(); if (me.stop) return;
         }
         talkOff();
         const ch = story.currentChoices; if (!ch.length) break;
-        const i = ch.length === 1 && ch[0].text === '' ? 0 : await ui.choice(ch.map(c => c.text)); g.check();
+        const i = ch.length === 1 && ch[0].text === '' ? 0 : await ui.choice(ch.map(c => c.text)); g.check(); if (me.stop) return;
         story.ChooseChoiceIndex(Math.max(0, Math.min(ch.length - 1, i)));
       }
     } finally {
-      talkOff(); eng.gfx.subject = null; ui.lineOff?.(); eng.audio?.duck?.(1); eng.player.look = null; for (const a of eng.actors.list) if (!a.enemy) a.look = null;
-      for (const n of names) { try { const v = vars[n]; if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') G.state.flags[n] = v; } catch (e) { /* skip lists */ } }
-      if (mode === 'auto' && !G.inShot) eng.cam.release();
+      talkOff(); end();
+      if (this.live === me) {   // still ours: put the stage back. An aside that a scene stopped leaves the scene's stage alone
+        this.live = null; eng.gfx.subject = null; ui.lineOff?.(); eng.audio?.duck?.(1); eng.player.look = null; for (const a of eng.actors.list) if (!a.enemy) a.look = null;
+        keep(); if (mode === 'auto' && !G.inShot) eng.cam.release();
+      }
     }
   }
 

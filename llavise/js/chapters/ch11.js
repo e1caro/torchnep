@@ -45,7 +45,7 @@ async function lock(g, n, o, again) {
 async function useOne(g, things, { pick = null, r = 2.2, label = 'choose' } = {}) {
   const G = g.eng.game, its = {}; let got = null;
   for (const k in things) { const t = things[k]; its[k] = g.thing('u_' + k, t.at, t.label, () => { if (t.ok && !t.ok()) { g.toast(t.no ?? 'Todavía no.', { sec: 2.2 }); return; } got = k; }, { r }); if (t.mark !== false) g.ui.marker('u_' + k, () => its[k].pos.clone().setY(its[k].pos.y + 1.2), { label: t.label, kind: 'item' }); }
-  try { return await g.until(() => got, { label, timeout: 240, bot: () => { const k = pick ? pick() : Object.keys(things)[0]; if (k == null) { G.hint = null; return; } if (G.hint?.it !== its[k]) G.hint = { type: 'use', pos: its[k].pos, it: its[k] }; } }).then(() => got); }
+  try { return await g.until(() => got, { label, timeout: g.bot ? 240 : 0, bot: () => { const k = pick ? pick() : Object.keys(things)[0]; if (k == null) { G.hint = null; return; } if (G.hint?.it !== its[k]) G.hint = { type: 'use', pos: its[k].pos, it: its[k] }; } }).then(() => got); }
   finally { G.hint = null; for (const k in its) { its[k].enabled = false; g.ui.marker('u_' + k, null); const i = g.world.interactables.indexOf(its[k]); if (i >= 0) g.world.interactables.splice(i, 1); } }
 }
 
@@ -82,7 +82,7 @@ const ERRANDS = {
       const its = H.pipes.map((p, k) => g.thing('grifo' + k, V(-54.9, 0.6, p.z), 'Abrir el grifo', () => { if (i > 0 && k === seq[i - 1] || hits.length) return; hits.push(k); H.note(k); H.pipes[k].turn += Math.PI / 2; g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); }, { r: 1.5 })), re = g.thing('otravez', 'maese', 'Oírlo otra vez', () => { hits.push(-1); }, { r: 1.4 });
       await sing(); g.objective('Abre los grifos en el orden de Maese Pérez');
       while (i < seq.length) {
-        await g.until(() => hits.length, { label: 'pipes', timeout: 240, bot: () => { const it = its[seq[i]]; if (G.hint?.it !== it) G.hint = { type: 'use', pos: it.pos, it }; } }); G.hint = null; const k = hits.shift();
+        await g.until(() => hits.length, { label: 'pipes', timeout: g.bot ? 240 : 0, bot: () => { const it = its[seq[i]]; if (G.hint?.it !== it) G.hint = { type: 'use', pos: it.pos, it }; } }); G.hint = null; const k = hits.shift();
         if (k === seq[i]) i++; else { i = 0; if (k >= 0) { miss++; g.sfx('organ_wrong', 'tubo' + k); await aside(g, 'maese_mal'); } hits = []; await sing(); }
       }
       for (const it of [...its, re]) it.enabled = false; await g.wait(0.7); if (seq.length === 3) await aside(g, 'maese_otra');
@@ -130,7 +130,7 @@ export default {
           g.objective(left.length === 3 ? 'Junta a la ciudá: los que piden, los que venden y el muro que suena' : `Junta a la ciudá: ${left.map(k => ERRANDS[k].label.toLowerCase()).join(' y ')}`);
           for (const k of left) { const p = g.pt(ERRANDS[k].at); ui.marker('e_' + k, () => V(p.x, p.y + 2, p.z), { label: ERRANDS[k].label }); }
           let k = null; const h = { type: 'reach', pos: g.pt(ERRANDS[left[0]].at) };
-          await g.until(() => { k = left.find(q => flat(g.player.pos, g.pt(ERRANDS[q].at)) < 3.4); return !!k; }, { label: 'errand', timeout: 600, bot: () => { if (G.hint !== h) G.hint = h; } }); G.hint = null;
+          await g.until(() => { k = left.find(q => flat(g.player.pos, g.pt(ERRANDS[q].at)) < 3.4); return !!k; }, { label: 'errand', timeout: g.bot ? 600 : 0, bot: () => { if (G.hint !== h) G.hint = h; } }); G.hint = null;
           for (const q of left) ui.marker('e_' + q, null); g.objective(null); await ERRANDS[k].run(g); g.flag('c11_' + k, true); G.save(); g.music('mendigos');
           col.go(0.34 + 0.05 * (4 - left.length), 0.006); if (left.length === 3) aside(g, 'dos_mas'); else if (left.length === 2) aside(g, 'uno_mas');
         }
@@ -140,7 +140,7 @@ export default {
       setup(g) { const H = g.world.handles; H.dark(/^[ny]/); if (g.resuming) { picket(g, 'quay'); H.column.set(0.5); } madeja(g, 'gente'); },
       async run(g) {
         g.music('abajo'); const debts = has(g, 'c11_giganta') || has(g, 'c11_mateo');
-        g.objective('Ve al muelle de la cadena', 'gente'); await g.until(() => flat(g.player.pos, g.pt('gente')) < 9, { label: 'quay', timeout: 200, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('gente') }; } }); g.eng.game.hint = null; g.objective(null);
+        g.objective('Ve al muelle de la cadena', 'gente'); await g.until(() => flat(g.player.pos, g.pt('gente')) < 9, { label: 'quay', timeout: g.bot ? 200 : 0, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('gente') }; } }); g.eng.game.hint = null; g.objective(null);
         await g.cine(async () => {
           await g.fadeOut(0.5); picket(g, 'quay'); crowd(g); for (const id of ['giganta', 'mateo']) g.actor(id)?.hide(true); g.place([19.4, 0, 4.4], -Math.PI / 2); const m = g.actor('madeja'); m.stop(); m.teleport(V(20.2, 0, 5.8), -Math.PI / 2); await g.fadeIn(0.6);
           await g.say('gente');

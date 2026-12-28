@@ -88,7 +88,7 @@ export class Game {
   }
 
   async build(dist, ch) {
-    const eng = this.eng; eng.actors.clear(); eng.fx.stopAll(); this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();
+    const eng = this.eng; eng.actors.clear(); eng.actors.safe = false; eng.fx.stopAll();   // safe mode never outlives the chapter that set it this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();
     for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
     const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;
     await dist.build(w, ch.variant ?? null, this); w.finalize();
