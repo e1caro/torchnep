@@ -23,7 +23,7 @@ export class Game {
   get hasSave() { return !!this.state.chapter; }
   save() { this.state.time = Math.round(this.state.time); store.set('save', this.state); }
   newGame() { this.state = FRESH(); this.save(); this.eng.ui.setCodex?.(CODEX, this.state.codex); }
-  chapterList() { return CHAPTERS.map((c, i) => ({ id: c.id, n: i + 1, title: c.title, unlocked: i === 0 || this.state.done.includes(CHAPTERS[i - 1].id) || this.state.done.includes(c.id) || this.state.chapter === c.id || !!this.eng.unlockAll })); }
+  chapterList() { return CHAPTERS.filter(c => !c.hidden).map((c, i) => ({ id: c.id, n: i + 1, title: c.title, unlocked: i === 0 || this.state.done.includes(CHAPTERS[i - 1].id) || this.state.done.includes(c.id) || this.state.chapter === c.id || !!this.eng.unlockAll })); }
 
   // ---------- time, waiting ----------
   sleep(sec, tok = this.token) { return new Promise((res, rej) => this.sleepers.push({ at: this.time + sec, res, rej, tok })); }

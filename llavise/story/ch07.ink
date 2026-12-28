@@ -27,13 +27,13 @@ Giganta: Iré pallá. Fuera, paloma. # auto:3
 -> END
 
 === hueco ===
-Falta una barca. Donde tenía que estar hay cinco metros de agua negra. Al lao, en una gabarra, un muchacho con jubón de marinero remendao y manguitos de flotar, de plástico naranja.
+Falta una barca. Donde tenía que estar hay cinco metros de agua negra. Al lao, en una gabarra, un muchacho con jubón, golilla y un loro en el hombro.
 Grumete: ¡Alto! ¿Eso que traen ustedes detrás es la mar? # face:grumete:espe
 Espe: Es una puerta, chiquillo.
 Grumete: Menos mal. Me enrolé en la flota de Indias en mil quinientos ochenta y siete y me mareé en la tabla de subir. Embarco mañana.
 Espe: ¿Y la barca que falta?
 Grumete: La ha soltao la Suprema. Le echaron un candao al torno y un papel que pone «Por obras».
-Un loro, desde el palo: ¡por obras!
+El loro lo repite. «Por obras.»
 * [Ese candao lo abro yo]
     Espe: Ese candao son cuarenta euros más el desplazamiento.
     Grumete: Tengo tres granos de cacao, un bono del monorraíl y el loro.
@@ -122,7 +122,7 @@ Zahra: Quinientos años de vecinos llevamos con ellos, y ni una vez han traío u
 Zahra: ¡Cuidao! Que pisas a Antonio. # face:zahra:espe
 Espe: ¿A quién?
 Zahra: Al lebrillo. Pídele perdón, que es mu sentío.
-Una aljuba almohade, de cuando se hizo la torre, y encima la chaqueta de un chándal del ochenta y dos. En los bolsillos, estrellas de barro.
+Una aljuba almohade, de cuando se hizo la torre, y una gorra del Mundial del ochenta y dos. En los bolsillos, estrellas de barro.
 Zahra: ¡Uy, tú eres del doce, como yo! Aquí son tos del dieciocho, del veinte... Gente nueva. # face:zahra:madeja
 Espe: Señora, buscamos un cántaro con una llave dentro. No sé cómo se llama. # face:zahra:espe
 Zahra le tapa las orejas a Antonio con las dos manos.
@@ -161,7 +161,7 @@ Familiar: Un carro. Viene un carro. ¿Formulario de carro? No me quedan. No lo h
 Lucio: Siete mil cuatrocientas once. Siete mil cuatrocientas doce...
 Espe: Buenas noches.
 Lucio: ...¡Me cago en los idus! Una. # sfx:crate # face:lucio:espe
-Túnica de cuando esto era Híspalis, botas de agua y una tablilla de cera donde pasa las cuentas con un deo, parriba y pabajo.
+Toga de cuando esto era Híspalis, corona de laurel y una tablilla de cera donde pasa las cuentas con un deo, parriba y pabajo.
 Lucio: Dos mil años contando ánforas. Una vez iba por nueve mil, y va y tiembla la tierra. Mil setecientos cincuenta y cinco.
 Espe: ¿Y no se le caen? Es que acaban en punta.
 Lucio: ¡El ánfora se clava! Lo que tiene el culo plano es un mueble. Y el vidriao ese, una moda. Como el cero.
@@ -193,7 +193,7 @@ Espe: No me digas esas cosas a oscuras, Madeja, que estoy trabajando. Vente, bon
 === corral ===
 Úrsula: Pasen, pasen. No me levanto, que tardo. Salí con el miriñaque en mil ochocientos cincuenta y dos, a ver el puente nuevo, y al volver habían encogío las puertas. # face:ursula:espe
 Alemán: En Alemania las puertas son más anchas. # face:aleman:espe
-Pantalón de campana, sandalias con calcetines y una maleta de cartón de mil novecientos setenta y cuatro. Sin deshacer.
+Chándal, gafas ahumás, cinta en el pelo y una maleta de cartón de mil novecientos setenta y cuatro. Sin deshacer.
 Úrsula: Cuatro años en Düsseldorf. Y lleva cincuenta volviendo.
 Giganta: Sopla de poniente: buen patio. Perdón por los geranios. # shot:corralIn:@giganta:44
 Úrsula: Con poniente se puede tender. El malo es el levante, que aquí viene de la Jefatura: pone la ropa perdía de ceniza, y detrás de la ceniza vienen ellos. # cam:auto
@@ -218,7 +218,7 @@ Giganta: ...Pesa.
 
 === lanas ===
 Lañas: ¿Quién ha roto algo? He oío romper. # sfx:door_creak # face:lanas:espe
-Guardapolvo de lino y canotié, de cuando la Exposición del veintinueve. Lleva grapás las gafas, los zapatos y dos dientes.
+Traje de lino y canotié, de cuando la Exposición del veintinueve. Lleva grapaos los zapatos, el reloj y dos dientes.
 Espe: Na. Todavía. Buscamos un cántaro que está en sus hornos.
 Lañas: Llévate el que quieras. Pero entero. Prométeme que no me rompes ninguno.
 Madeja: Espe. Que aquí una promesa es una cosa. # face:madeja:espe

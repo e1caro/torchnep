@@ -1,0 +1,114 @@
+name: desktop-llavise
+
+# Builds the desktop program of the game Llavisé (desktop-llavise/: the whole game in one Windows .exe) and runs the
+# real .exe on Windows, where it checks itself (tests/selftest.js): the game starts, reads nothing from the network,
+# keeps its save, and its own test player plays chapter 1. Nothing is released: the .exe and a picture of its window
+# are attached to the workflow run as artifacts.
+
+on:
+  push:
+    branches: [master, "claude/**", "ccr-**"]
+    paths: ["desktop-llavise/**", "llavise/**", ".github/workflows/desktop-llavise.yml"]
+  pull_request:
+    branches: [master]
+    paths: ["desktop-llavise/**", "llavise/**", ".github/workflows/desktop-llavise.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-llavise-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop-llavise/go.mod
+          cache-dependency-path: desktop-llavise/go.sum
+
+      - name: Compile the story (every chapter's dialogue)
+        run: node llavise/tools/build_story.mjs
+
+      - name: Build Llavise.exe
+        run: python3 desktop-llavise/build.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Llavise-windows
+          path: desktop-llavise/dist/Llavise.exe
+          if-no-files-found: error
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Llavise-windows
+          path: dist
+
+      - name: Run the program and let it check itself
+        shell: pwsh
+        run: |
+          "sha256 " + (Get-FileHash dist\Llavise.exe -Algorithm SHA256).Hash.ToLower()
+          New-Item -ItemType Directory -Force shots | Out-Null
+          function Play($mode) {
+            $log = Join-Path $PWD "selftest-$mode.log"
+            $env:LLAVISE_SELFTEST = $log
+            $env:LLAVISE_SELFTEST_MODE = $mode
+            $p = Start-Process -FilePath dist\Llavise.exe -PassThru
+            $null = $p.Handle
+            Start-Sleep -Seconds 6
+            if (-not $p.HasExited) { "window title: " + (Get-Process -Id $p.Id).MainWindowTitle }
+            # The runner has no graphics card: the game draws in software there, so it is given a long time.
+            if (-not $p.WaitForExit(1200000)) { Stop-Process -Id $p.Id -Force; if (Test-Path $log) { Get-Content $log }; throw "the $mode check did not finish" }
+            if (Test-Path $log) { Get-Content $log } else { throw "the program wrote no log (exit code $($p.ExitCode))" }
+            if ($p.ExitCode -ne 0) { throw "the $mode check failed (exit code $($p.ExitCode))" }
+          }
+          Play "full"
+          # Closed: the window's own storage is deleted, as it was lost on a person's computer. Opened again, the saved
+          # game must come back from saved.json, the program's own copy.
+          $edge = { @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -match 'Llavise' }).Count }
+          for ($i = 0; $i -lt 30 -and (& $edge) -gt 0; $i++) { Start-Sleep -Seconds 1 }
+          $data = Join-Path $env:APPDATA 'Llavise'
+          "saved.json: " + $(if (Test-Path "$data\saved.json") { (Get-Item "$data\saved.json").Length.ToString() + " bytes" } else { "missing" })
+          Remove-Item -Recurse -Force "$data\EBWebView\Default\Local Storage" -ErrorAction Stop
+          "the window's storage was deleted"
+          Play "restart"      # closed and opened again: the saved game must still be there
+
+      - name: A picture of the window as a person gets it
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Remove-Item Env:LLAVISE_SELFTEST -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath dist\Llavise.exe -PassThru
+          Start-Sleep -Seconds 60
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          $bmp.Save((Join-Path $PWD "shots\window.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          Stop-Process -Id $p.Id -Force
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-logs
+          path: selftest-*.log
+          if-no-files-found: ignore

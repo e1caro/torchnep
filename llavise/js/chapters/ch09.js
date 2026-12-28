@@ -8,6 +8,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' }).catch(() => {});
 const tick = (g, label, fn) => { let last = g.time; g.until(() => { const t = g.time, dt = t - last; last = t; return fn(dt) === true; }, { timeout: 1e9, label }).catch(() => {}); };
 const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
+const untape = g => { const t = g.world.handles.cinta(); if (t) t.visible = false; };
 const giganta = (g, yaw) => { const a = g.spawn('giganta', 'giganta', 'pivot', { name: 'La Giganta', fixed: true, yaw }); a.face(yaw); return a; };
 const pair = (g, a, b, route, k = 0) => [a, b].forEach((id, i) => g.enemy(id, 'familiar', route[(k + i) % route.length], { ...EYES, seed: 6 + i * 8 + k, name: 'Familiar', route: k ? [...route.slice(k), ...route.slice(0, k)] : route, wait: 2.4 + i * 0.3 }));
 
@@ -84,12 +85,12 @@ export default {
         const q = g.actor('quinto'); q.face(g.player.pos); await g.cine(() => g.say('quinto'));
         g.objective('Fuerza la puerta de la torre', 'torre'); await g.reach('torreFuera', { r: 1.7 }); g.player.faceTo = HALF;
         g.player.setPose('kneel'); let ok = false; while (!ok) ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'La puerta de la torre' }); g.player.setPose(null); g.player.faceTo = null;
-        g.door('torre').open(false); await aside(g, 'torre_abierta');
+        g.door('torre').open(false); untape(g); await aside(g, 'torre_abierta');
       } },
 
     // 2. The gallery at the head, and the first look down
     { id: 'galeria', at: 'torreFuera',
-      setup(g) { g.door('torre').open(); madeja(g, 'torreFuera'); },
+      setup(g) { g.door('torre').open(); untape(g); madeja(g, 'torreFuera'); },
       async run(g) {
         g.objective('Entra en la torre', 'brocal'); await g.reach('brocal', { r: 1.6 });
         await g.cine(async () => { g.shot([1.2, 47.4, 4.0], [-1.4, 20, -1.5], { fov: 62, move: [-0.12, 0, 0] }); g.sfx('wind_gust'); await g.wait(1.5); await g.say('galeria', { cam: 'keep' }); g.codex('giralda'); });

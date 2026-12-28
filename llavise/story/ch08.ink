@@ -40,7 +40,7 @@ Ortiz: Eso es otro formulario.
 # sfx:door_slam
 Espe: ¡Que tengo la moto en doble fila!
 Gaspar: Fe de erratas, señora: donde dice «tengo», debe decir «tuve».
-En la celda de enfrente, un hombre con jubón de 1559, las manos negras de tinta hasta el codo y unas gafas de pasta de 1974. # face:gaspar:espe
+En la celda de enfrente, un hombre con golilla de 1559, los deos negros de tinta, una cinta en el pelo y unas gafas de sol de 1974. # face:gaspar:espe
 Espe: Ojú. ¿Y usté quién es?
 Gaspar: Maese Gaspar, impresor. Dentro por abrir libros que venían cerraos. Me queman mañana.
 Espe: ...Lo siento, maese.
@@ -200,7 +200,7 @@ Espe: Y el candil. En este sitio, encenderlo es como tocar el timbre. Guardaíto
 -> END
 
 === loli ===
-En una celda con la puerta de par en par, una muchacha con uniforme de voluntaria de la Expo y pendientes visigodos señala el pasillo con las dos manos. # face:loli:espe
+En una celda con la puerta de par en par, una muchacha con el chándal de voluntaria de la Expo, su gorra y una bufanda del Sevilla señala el pasillo con las dos manos. # face:loli:espe
 Loli: ¡Bienvenida! ¡Hola! ¿Le puedo ayudar en algo?
 Espe: Quilla, que tienes la puerta abierta. ¿Por qué no te vas?
 Loli: Estoy de servicio. No ha venío el relevo. Me metieron por abrirle un plano a un señor de Osaka que buscaba la salida.

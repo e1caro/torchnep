@@ -12,6 +12,7 @@ export const CHAPTERS = [
   { id: 'ch10', title: 'Sierpes', load: () => import('./ch10.js') },
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
   { id: 'ch12', title: 'Dios abrirá', load: () => import('./ch12.js') },
+  { id: 'ch12b', n: 'Epílogo', title: 'Agosto', hidden: true, load: () => import('./ch12b.js') },   // played after ch12; not listed in the menu
 ];
 export const DISTRICTS = {
   santacruz: () => import('../districts/santacruz.js'), jueves: () => import('../districts/jueves.js'), muerte: () => import('../districts/muerte.js'),

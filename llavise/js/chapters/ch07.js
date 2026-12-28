@@ -46,6 +46,8 @@ function world(g) {
 }
 const shatter = (g, at, n = 22) => { g.sfx('pot_smash', at); g.burst([at.x, at.y + 0.3, at.z], { n, color: 0xa8623c, speed: 2.8, life: 0.7 }); };
 
+// Neighbours' seeds are picked for what they wear (people.js: the body of one century, the head of another, in the hands a third).
+
 // ---------- things put right for whoever loads in the middle ----------
 const wall = (g, key, size, pos) => { const H = g.world.handles; return H[key] ??= g.eng.phys.addKinematic(size, V(...pos), qy(0)); };
 const unwall = (g, key) => { const k = g.world.handles[key]; if (k) g.eng.phys.setKinematic(k, V(0, -60, 0), qy(0)); };
@@ -78,7 +80,7 @@ export default {
     world(g); marks(g); H.jars.esc4.visible = false; poseCart(g, -15.6);
     wall(g, 'kGap', [0.4, 2.4, 3.4], [32.1, 1.1, 0]); wall(g, 'kBar', [0.3, 2.4, 3], [3.6, 1.2, 0]); wall(g, 'kCar', [2.4, 1.9, 1.5], [-15.6, 0.95, 0]);
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
-    folk(g, 'grumete', 'grumete', 23, 'm', 'Grumete'); folk(g, 'zahra', 'zahra', 34, 'f', 'Zahra');
+    folk(g, 'grumete', 'grumete', 1668, 'm', 'Grumete'); folk(g, 'zahra', 'zahra', 1364, 'f', 'Zahra');
     g.spawn('guardia', 'familiar', 'guardiaC', { seed: 5, name: 'Familiar' }); g.spawn('guardia2', 'familiar', 'guardia2', { seed: 8, name: 'Familiar' });
     g.thing('cartel', 'cartel', 'Mirar el cartel', () => g.say('cartel'), { r: 2, once: true });
     g.loop('river', true, [27, 0, 0]);
@@ -155,7 +157,7 @@ export default {
       } },
 
     { id: 'cuenta', at: 'lucioIn',
-      setup(g) { g.despawn('familiar', 'giganta'); g.player.hiddenFrom = null; if (g.resuming) { poseCart(g, g.pt('carroFin').x); g.eng.phys.setKinematic(g.world.handles.kCar, V(g.pt('carroFin').x, 0.95, 0), qy(0)); } madeja(g, 'lucioIn'); folk(g, 'lucio', 'lucio', 48, 'm', 'Lucio'); men2(g); },
+      setup(g) { g.despawn('familiar', 'giganta'); g.player.hiddenFrom = null; if (g.resuming) { poseCart(g, g.pt('carroFin').x); g.eng.phys.setKinematic(g.world.handles.kCar, V(g.pt('carroFin').x, 0.95, 0), qy(0)); } madeja(g, 'lucioIn'); folk(g, 'lucio', 'lucio', 1082, 'm', 'Lucio'); men2(g); },
       async run(g) {
         const G = g.eng.game, m = g.actor('madeja'), foes = ['benitez', 'fam1'].map(g.actor), H = g.world.handles; for (const e of foes) e.setPassive(true);
         await g.cine(async () => { m.stop(); m.walkTo(g.pt('madL'), { wait: false }); await g.say('cuenta'); }); for (const e of foes) e.setPassive(false); g.music('sigilo'); m.follow(g.player, { dist: 1.3, speed: 3.6 });
@@ -170,7 +172,7 @@ export default {
     { id: 'corral', at: 'corralIn',
       setup(g) {
         const H = g.world.handles; g.despawn('benitez', 'fam1', 'lucio'); H.jars.j4.visible = false; if (g.resuming) g.door('corral').open(); madeja(g, 'corralIn'); giganta(g, 'gigantaC', { fixed: true, pose: null });
-        folk(g, 'ursula', 'ursula', 57, 'f', 'Doña Úrsula'); folk(g, 'aleman', 'aleman', 63, 'm', 'El Alemán'); folk(g, 'lanas', 'lanasC', 71, 'm', 'El Lañas');
+        folk(g, 'ursula', 'ursula', 1422, 'f', 'Doña Úrsula'); folk(g, 'aleman', 'aleman', 1438, 'm', 'El Alemán'); folk(g, 'lanas', 'lanasC', 793, 'm', 'El Lañas');
       },
       async run(g) {
         const m = g.actor('madeja'), B = g.actor('giganta'); g.eng.game.candilOn = false; g.music('triana'); g.objective('Habla con los vecinos', 'corralC'); await g.reach('corralC', { r: 2 }); g.door('corral').close(false); B.face(g.player.pos);
@@ -180,7 +182,7 @@ export default {
       } },
 
     { id: 'horno', at: 'hornoIn',
-      setup(g) { if (g.resuming) g.door('horno').open(); thread(g); g.despawn('ursula', 'aleman', 'giganta'); madeja(g, 'hornoIn'); g.spawn('lanas', 'folk', 'lanasH', { seed: 71, sex: 'm', name: 'El Lañas', fixed: true, move: true }); men3(g); },
+      setup(g) { if (g.resuming) g.door('horno').open(); thread(g); g.despawn('ursula', 'aleman', 'giganta'); madeja(g, 'hornoIn'); g.spawn('lanas', 'folk', 'lanasH', { seed: 793, sex: 'm', name: 'El Lañas', fixed: true, move: true }); men3(g); },
       async run(g) {
         const w = g.world, G = g.eng.game, pl = g.player, m = g.actor('madeja'), L = g.actor('lanas'), foes = ['benitez', 'fam2', 'fam3'].map(g.actor), H = w.handles; for (const e of foes) e.setPassive(true);
         g.door('horno').close(false); await g.cine(async () => { await g.say('horno'); }); for (const e of foes) e.setPassive(false); g.music('sigilo'); m.follow(pl, { dist: 1.3, speed: 3.6 });

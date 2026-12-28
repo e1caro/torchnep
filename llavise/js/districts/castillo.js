@@ -221,9 +221,10 @@ export default {
     pt('reflexion', -26.4, 26, 0, 180); pt('ortizRef', -26.5, 22.3, 0, 0); pt('reja', -27.4, 26.1, 0); pt('camRef', -24.8, 28.1, 2.3);
     pt('desague', -27, 27, L, 90); pt('rosario2', -24.4, 27.6, L, -120); pt('decomisos', -20.4, 27, L, 90); pt('mesaGanzuas', -17, 28.3, L, 180); pt('trasDecomisos', -17, 35.4, L, 180);
     pt('pas1', -34.2, 35.8, L); pt('pas2', -24, 35.8, L); pt('pas3', -11, 35.8, L); pt('escAbajo', -9, 34.8, L); pt('escArriba', -9, 24.8, 0, 180);
+    w.lamp([-28.7, L + 1.9, 54.4], { intensity: 0.7, range: 5 });
     pt('honda', -30, 39.4, L, 0); pt('loli', B.anchor('lock3').x - 1.4, h3.z, L, 90); pt('loliFuera', -29.5, B.anchor('lock3').z, L); pt('mateo', -30, 56, L + 0.3, 180); pt('anteMateo', -30, 53.9, L, 0); pt('cadena', -30, 54.8, L + 0.5); pt('camMateo', -27.2, 52.4, L + 2.2);
     pt('gal1', -28, 21.2); pt('gal2', -13, 21.2); pt('gal3', 6, 21.2); pt('corr1', -12.5, 17); pt('corr2', -12.5, -4); pt('boca', -12.5, 8);
-    const hd = N.anchor('head'), ask = N.anchor('ask'); pt('rey', hd.x, hd.z, hd.y, 90); pt('anteRey', ask.x + 0.3, ask.z, 0, -90); pt('camRey', -20.6, 9.7, 2.5); pt('camRey2', -23.4, 6.9, 1.75); pt('capilla', -16.5, 8);
+    const hd = N.anchor('head'), ask = N.anchor('ask'); pt('rey', hd.x, hd.z, hd.y, 90); w.lamp([hd.x + 1.5, hd.y + 0.35, hd.z + 0.5], { intensity: 0.7, range: 5 }); pt('anteRey', ask.x + 0.3, ask.z, 0, -90); pt('camRey', -20.6, 9.7, 2.5); pt('camRey2', -23.4, 6.9, 1.75); pt('capilla', -16.5, 8);
     pt('patio', -12.5, -8.4, 0, 180); pt('pat1', -16, -12); pt('pat2', -15, -28); pt('pat3', -4, -21.6); pt('pat4', 11, -17.4); pt('pat5', 3, -11); pt('pat6', 15.5, -29.4); pt('pat7', 16.6, -13.6); pt('pat8', -6, -10.4);
     pt('barrera', 0.2, -27.6, 0, 180); pt('benitezB', 0.4, -31.4, 0, 0); pt('anteRegistro', 0, -33, 0, 180); pt('registro', 0, -36.6, 0, 180); pt('llavesR', -4.4, -38.6, 0, -90); { const s = H.libro.anchor('stand'); pt('libro', s.x, s.z + 0.05, 0.35, 180); } pt('camLibro', 1.6, -40.6, 2.9); pt('camLibro2', 0.75, -42.4, 2.35); pt('libroMira', 0, -43.6, 1.55);
     pt('ortizM', 18.6, -27, 0, -90); pt('pared', 19.2, -30, 1.5); pt('ortizPared', 18.4, -30.2, 0, 150); pt('madeja', 24.6, -27, 0, -90); pt('anteMadeja', 22.9, -27, 0, 90); pt('camMadeja', 21.6, -24.4, 2.0); pt('camMadeja2', 26.8, -29.6, 1.8);

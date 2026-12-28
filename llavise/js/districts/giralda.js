@@ -244,7 +244,7 @@ export default {
     const paper = (x, y, z, rot, s) => { const e = U2.wanted?.({ stage: 4, seed: s }); if (e) w.add(e, x, z, rot, y); };
     for (const j of [2, 5, 9, 13, 20, 27, 31, 33]) { const q = at(j, -1.08, -W + 0.03, 1.55); paper(q[0], q[1], q[2], ROT(j), j); }
     paper(-0.4, gy + 1.65, pz0 + 0.5, 0, 1); w.point('edicto', -0.4, pz0 + 1.6, gy, 180); paper(-4.2, by + 1.6, 7.98, 0, 4);
-    const tape = U2.cordon?.({ len: 3.4 }); if (tape) { tape.userData.colliders = []; const h = w.add(tape, dx, pz0 + 1.5, 0, gy); void h; }
+    let cinta = null; const tape = U2.cordon?.({ len: 3.4 }); if (tape) { tape.traverse(o => { delete o.userData.collider; }); cinta = w.add(tape, dx, pz0 + 1.5, 0, gy); }
     { const p = new Part(M); for (const x of [-1.32, 1.32]) { p.box('madera', 0.12, 1.1, 0.12, x, 0.55, 0); p.box('madera', 0.12, 0.1, 0.6, x, 0.05, 0); } for (let i = 0; i < 9; i++) p.box(i % 2 ? 'cal' : 'almagra', 0.08, 0.32, 0.08, 1.32 - i * 0.04, 1.2 + i * 0.31, 0.02, {}); const q = at(9, 0, 1.25); w.add(p.done('barrera'), q[0], q[2], ROT(9), q[1]); w.point('puesto', at(9, 0.2, 0)[0], at(9, 0.2, 0)[2], q[1], ROT(9) - 90); w.point('ruido', on(10, 5)[0], on(10, 5)[2], on(10, 5)[1], ROT(10)); const c = at(8, 0.3, 0.6, 1.9); w.point('camControl', c[0], c[2], c[1]); }
     { const q = at(6, -0.95, -1.0); w.add(P.cesta({ seed: 4 }), q[0], q[2], 20, q[1]); for (const [a, b, h] of [[0, 0, 0.3], [0.13, 0.08, 0.28], [-0.1, 0.1, 0.29]]) w.add(P.orange(), q[0] + a, q[2] + b, 0, q[1] + h - 0.08); w.point('cesta', q[0], q[2], q[1]); }
     w.point('borde', 4.6, 0, Y(14) - 1, -90); w.point('tabla', 2.2, 0, Y(14) - 1, -90); w.point('tablaM', 0.6, 0.6, Y(14) - 1, 90); w.point('mateo', -2.9, 0, Y(14) - 1, 90); w.point('bajo', -4.9, 0, Y(16) - 1, -90);
@@ -257,6 +257,6 @@ export default {
     const carried = []; for (let i = 0; i < 4; i++) carried.push(w.lamp([0, -60 - i, 0], { color: COLD, intensity: 0, range: 8 }));
 
     w.zone('torre', -7.6, -7.6, 7.6, 7.6); w.zone('hueco', -4.1, -4.1, 4.1, 4.1);
-    w.handles = { bel: B, stage, cargas, carried, R };
+    w.handles = { cinta: () => cinta?.dyn?.('tape'), bel: B, stage, cargas, carried, R };
   },
 };

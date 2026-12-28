@@ -1,5 +1,5 @@
 // Capítulo 11 — La Cadena. La ciudá entera en un muelle, la cerradura más vieja de Sevilla y un río con ganas de irse.
-// Escrito en andaluz, según la guía de STORY.md. Las opciones son «+» pa que sigan ahí si se repite la escena.
+// Escrito en andaluz, según la guía de STORY.md. 
 VAR keys = 12
 VAR wish = ""
 VAR tieso_toll = ""
@@ -83,26 +83,26 @@ Madeja: El postigo no tiene tranca. Se la llevaron en mil ochocientos sesenta y 
     -> postigo
 = reja
 Remedios: Por la reja de la alcantarilla lo que se cuela es la luz fría. Se me mete en los huesos. Pa eso, romero. # shot:camReja:reja:46
-+ [El Niño, que le brillan las monedas]
+* [La Seño]
+    Seño: La luz no se corrige. Se corrige al que alumbra. Un seis.
+    -> reja
+* [El Niño, que le brillan las monedas]
     Espe: Niño, ¿tú te pones ahí encima y me das vueltas?
     Niño: ¿Que la luz me dé a mí y yo se la devuelva? ¡Con intereses! Llevo duros de cinco reyes y de un señor con bigote.
     -> escalera
-+ [La Seño]
-    Seño: La luz no se corrige. Se corrige al que alumbra. Un seis.
-    -> reja
-+ [La Remedios]
+* [La Remedios]
     Remedios: ¿Encima de una reja, con este reúma y siete rebecas? Dame un cigarro y me lo pienso. Ya me lo he pensao. No.
     -> reja
 = escalera
 Seño: Queda la escalera del agua. Por ahí desembarcan, con el papel por delante. # shot:camEscalera:escalera:46
-+ [Con un papel, la Seño]
+* [La Remedios]
+    Remedios: Yo les doy un remedio a ca uno, y se curan, y pasan. Eso no te viene bien.
+    -> escalera
+* [Con un papel, la Seño]
     Espe: ¿Usté les ha visto la ortografía a los formularios?
     La Seño saca el tintero de la República y le sopla el polvo.
     Seño: «Por triplicado.» ¡Con de! ¡En mi escalera! De aquí no pasa uno sin copiarlo cien veces como Dios manda.
     -> peaje
-+ [La Remedios]
-    Remedios: Yo les doy un remedio a ca uno, y se curan, y pasan. Eso no te viene bien.
-    -> escalera
 
 === peaje ===
 Tieso: Colocaos. Y ahora, con la venia, el peaje. Algo que no vaya usté a recuperar. Dinero no, que se me vuela por el sombrero. # cam:auto

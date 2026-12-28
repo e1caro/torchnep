@@ -119,7 +119,6 @@ export default {
     const nz = 14.35; put('azulejoA', [0.06, 1.0, 0.86], [53.97, 1.78, nz]); for (const s of [-1, 1]) put('ladrillo', [0.16, 1.1, 0.1], [53.93, 1.8, nz + s * 0.46]);
     put('piedra', [0.34, 0.08, 1.16], [53.86, 1.26, nz]); put('teja', [0.42, 0.07, 1.24], [53.84, 2.42, nz], 0, { tilt: [0, 0.3] });
     w.sign('Susona', 53.93, 1.43, nz, -90, { w: 0.44, h: 0.17 }); w.add(tune(P.candil(), { k: 0.4, range: 6 }), 53.72, nz + 0.4, -90, 1.3); w.add(P.maceta({ kind: 'floor', seed: 6 }), 53.6, 12.8, 0);
-    put('hoja', [0.02, 0.02, 0.26], [53.78, 1.315, nz - 0.16], 14); for (const [a, b, c] of [[0, 0, 0], [0.03, 0.02, 20], [-0.02, 0.03, 50]]) put('flor', [0.075, 0.05, 0.075], [53.78 + a, 1.325 + b * 0.6, nz - 0.32 + b], c);   // today's carnation
     w.point('susona', 53.93, nz, 1.54, -90);
     w.add(P.naranjo({ seed: 71, h: 4.9 }), 42.6, 21.6, 0); w.add(P.naranjo({ seed: 72, h: 4.6 }), 42.4, 10.6, 0); w.add(P.naranjo({ seed: 73, h: 4.4 }), 51.6, 21.8, 0); w.add(U.fountain({ kind: 'wall' }), 52, 8.3, 0);
     wallLamp(40.02, 11.6, 90, { k: 0.9, range: 7 }); w.sign('Calle Susona', 54.0, 2.75, 12.0, -90, { w: 0.8, h: 0.34 }); w.sign('Calle de la Muerte', 40.02, 2.6, 21.5, 90, { w: 0.9, h: 0.36 }); flags(53.1, 8.9, 54, 23.1); flags(40, 23.1, 44, 24); flags(40, 8, 44, 8.9); flags(50, 8, 53.1, 8.9);

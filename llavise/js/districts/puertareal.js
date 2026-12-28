@@ -119,6 +119,7 @@ export default {
     for (const [k, x, z, a, s] of [['perdidos', 13.6, 25, -90, 3], ['fruta', -14, 24.5, 90, 4], ['antiguedades', 19, 8, -90, 5], ['llaves', 23, -9, -90, 6], ['ceramica', -18, 33, 90, 7]]) { const h = w.add(glass(P.puesto({ kind: k, seed: s })), x, z, a); for (const l of h.lights) { l.k = l.intensity; l.intensity = 0; H.city.push(l); } }
     w.add(P.toldoCalle?.({ len: 12, width: 9, y: 5.2 }), 24, 30, 0);
     for (const [x, z, a] of [[16.4, 20.5, 200], [17.3, 21, 160], [-16.6, 20, 40], [-10, 12.4, 90], [11.4, 10.6, -90]]) w.add(P.silla({ seed: x | 0 }), x, z, a);
+    const halo = w.lamp([0, UP + 2.1, -39.2], { color: COLD, intensity: 0.8, range: 8 }); if (halo) halo.halo = true;   // Lucero's own light: the chapter carries it about with him
     H.velas = []; for (const [x, z] of [[-9.4, 26], [10.6, 27.5], [-13, 9], [20.5, 14]]) { const h = w.add(P.vela({ n: 6, seed: z | 0 }), x, z, 0); for (const l of h.lights) l.k = l.intensity *= 0.55; }
 
     // ---------- behind the gate: tonight ----------

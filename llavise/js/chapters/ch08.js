@@ -259,7 +259,7 @@ export default {
         await truce(g, async () => {
           gone(g, 'farol1', 'farol2'); g.music('cabeza'); g.objective('Acércate a la reja', 'anteRey'); await g.reach('anteRey', { r: 1.3 });
           await g.cine(async () => {
-            g.player.faceTo = -Math.PI / 2; g.shot('camRey', 'rey', { fov: 44, move: [-0.12, -0.02, -0.03] }); await g.wait(2); g.release();
+            g.player.faceTo = -Math.PI / 2; g.shot('camRey', '@cabeza', { fov: 40, move: [-0.12, -0.02, -0.03] }); await g.wait(2); g.release();
             await g.say('rey'); g.give('sentencia', 1, { name: 'Una sentencia del Rey, a la letra' }); g.codex('rey_don_pedro');
             await g.say('rey_puerta'); g.codex('dios_abrira');
           });
