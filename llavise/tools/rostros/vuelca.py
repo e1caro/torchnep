@@ -9,27 +9,57 @@ from malla import EC, profile
 from piel_foto import lay, lin
 
 OUT = TALLER + '/sal'; os.makedirs(OUT, exist_ok=True)
-PEST = dict(lash=('lashL', 'lashR'), wet=('wetL', 'wetR'), occ=('occL', 'occR'))
+PEST = dict(wet=('wetL', 'wetR'), occ=('occL', 'occR'))
 
 
+def lash_roots(I):
+    """The edge of each lid where lashes grow, from the nose outwards: 19 points. -> {(side, upper): numbers of ICT points}"""
+    o = {}
+    for nm, sg in (('lashL', 1), ('lashR', -1)):
+        a, b = I.FACES[nm]; q = I.q[a:b].ravel(); u = I.uv[I.tq[a:b].ravel()] % 1
+        for up, top in ((1, .988), (0, .486)):
+            k = np.abs(u[:, 1] - top) < .012; ids, w = np.unique(q[k], return_index=True); o[sg, up] = ids[np.argsort(u[k][w, 0] * sg)]
+    return o
+
+
+# rows of lashes: upper lid?, how much shorter, how far behind the first (mm), and their length (mm) from the nose outwards. One row below: two of ICT's three made a doll of everybody
+ROWS = ((1, 1., 0., (4., 5.6, 7., 7., 5.8)), (1, .84, .45, (4., 5.6, 7., 7., 5.8)), (0, 1., 0., (1.5, 1.9, 2.8, 3.5, 2.6)))
+
+
+def hang(V, C, R, long=1.):
+    """Lashes from their roots: the upper ones leave the lid level and curve up, and turn with it when it closes; the lower ones go out and a little down. V: points of ICT in mm, C: middle of each eyeball."""
+    o = []
+    for e, sg in ((0, 1), (1, -1)):
+        for up, k, off, L in ROWS:
+            P = V[R[sg, up]]; t = np.gradient(P, axis=0); t = unit(t); h = P - C[e]; h[:, 1] = 0; h = unit(h); el = np.degrees(np.arctan2(P[:, 1] - C[e][1], np.linalg.norm((P - C[e])[:, [0, 2]], axis=1))); u = np.linspace(0, 1, len(P)); l = np.interp(u, np.linspace(0, 1, 5), L) * k * long; n = 5 if up else 3; s = np.linspace(0, 1, n); y = np.array([0, 1., 0]); q = P + (np.array([0, off, off * .3]) if off else 0); o.append(q)
+            for i in range(1, n): m = (s[i] + s[i - 1]) / 2; f = np.radians(.8 * el - 14 - 7 * (off > 0) + 68 * m if up else .5 * el - 34 + 20 * m); d = unit(np.cos(f)[:, None] * h + np.sin(f)[:, None] * y + ((u - .38) * (.9 if up else .7))[:, None] * t); q = q + d * (l * (s[i] - s[i - 1]))[:, None]; o.append(q)
+    return np.concatenate(o)
+
+
+@lru_cache(None)
 def pestana(I):
-    """The see-through mesh: shadow of the lids, wet line, lashes, in this order of drawing. -> ICT point of each vertex, uv, triangles"""
-    ids, V, U, T = {}, [], [], []; cards = (.988, .822, .656, .486, .32, .154)      # ICT keeps three rows of lashes for each lid, one above the other on the picture: the root is at the top of its row
-    for kind, names in (('occ', PEST['occ']), ('wet', PEST['wet']), ('lash', PEST['lash'])):
+    """The see-through mesh: shadow of the lids, wet line, lashes, in this order of drawing. -> uv, triangles, and what gives the places: f(points of ICT, middles of the eyes)"""
+    ids, V, U, T = {}, [], [], []
+    for kind, names in (('occ', PEST['occ']), ('wet', PEST['wet'])):
         for nm in names:
             a, b = I.FACES[nm]
             for q, tq in zip(I.q[a:b], I.tq[a:b]):
                 k = []
                 for v, t in zip(q, tq):
-                    u, w = I.uv[t]; u = u % 1; w = w % 1
-                    if kind == 'lash': r = int(np.argmin([abs(c - .07 - w) for c in cards])); uv = (.02 + ((u % .5) * 2 - .02) / .956 * .92 + .013 * (r % 3), min(max((cards[r] - w) / .14, 0), 1) + 2 * (r > 2))
-                    else: uv = ((1 if kind == 'wet' else 2) + .002 + u * .996, 1 - w)
-                    key = (int(v), round(uv[0], 4), round(uv[1], 4))
+                    u, w = I.uv[t] % 1; uv = ((1 if kind == 'wet' else 2) + .002 + u * .996, 1 - w); key = (int(v), round(uv[0], 4), round(uv[1], 4))
                     if key not in ids: ids[key] = len(V); V.append(int(v)); U.append(uv)
                     k.append(ids[key])
                 for o in ((0, 1, 2), (0, 2, 3)):
                     if len({k[i] for i in o}) == 3: T.append([k[i] for i in o])
-    return np.array(V), np.array(U), np.array(T)
+    V = np.array(V); R = lash_roots(I); at = len(V)
+    for e in range(2):
+        for r, (up, *_) in enumerate(ROWS):
+            n, m = (5 if up else 3), 19
+            for i in range(n): U += [(.004 + .992 * c / (m - 1), r + .02 + .96 * i / (n - 1)) for c in range(m)]
+            for i in range(n - 1):
+                for c in range(m - 1): a = at + i * m + c; T += [[a, a + 1, a + m], [a + 1, a + m + 1, a + m]]
+            at += n * m
+    return np.array(U), np.array(T), lambda X, C: np.concatenate([X[V], hang(X, C, R)])
 
 
 def weights(sex):
@@ -93,11 +123,11 @@ def save(quien, **k):
 def common(I):
     z = np.load(TALLER + '/malla.npz'); m, nb, use = int(z['m']), int(z['nb']), z['use']; M = I.mean - [0, 36.0158, 79.823]; at = lambda V: V[z['fa']] * (1 - z['ft'])[:, None] + V[z['fb']] * z['ft'][:, None]; P = at(M); same = z['same']; T = np.concatenate([z['fina_' + k] for k in ('face', 'head', 'mouth', 'gums', 'teeth', 'caruncula')])
     def nrm(P): n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); q = np.zeros((same.max() + 1, 3)); [np.add.at(q, same[T[:, i]], n) for i in range(3)]; return unit(q)[same]
-    N0 = nrm(P); D, DN = [], []; pv, pu, pt = pestana(I); PD = []; pad = np.zeros((2 * nb, 3))
-    for k in ALL: d = delta(I, k); q = at(d); q[z['ft'] > 0] = 0; D.append(np.concatenate([q[use], pad])); DN.append(np.concatenate([(nrm(P + q) - N0)[use], pad])); PD.append(d[pv])
+    N0 = nrm(P); D, DN = [], []; pu, pt, pf = pestana(I); PD = []; mid = np.array([[31.16, 0, 0], [-31.16, 0, 0]]); pq = pf(M, mid); pad = np.zeros((2 * nb, 3))
+    for k in ALL: d = delta(I, k); q = at(d); q[z['ft'] > 0] = 0; D.append(np.concatenate([q[use], pad])); DN.append(np.concatenate([(nrm(P + q) - N0)[use], pad])); PD.append(pf(M + d, mid) - pq)
     D, DN, PD = np.array(D), np.array(DN), np.array(PD); st = np.abs(D).max() / 32767; ps = np.abs(PD).max() / 32767; thin, lips, wet = features(I, z); e = np.zeros(2 * nb); ras = np.stack([np.r_[thin[use], e], np.r_[lips[use], e], np.r_[wet[use], e]], 1); lods = [z[f'lod{i}'].astype(np.uint32) for i in range(5)]
     (jf, wf), (jm, wm) = weights(True), weights(False)
-    q = dict(n=m + 2 * nb, m=m, nb=nb, names=ALL, first=len(FIRST), step=float(st), pstep=float(ps), files={**save('comun', uv=z['uv'].astype(F32), ras=ras.astype(F32), low=np.r_[(P[use][:, 1] < np.where(P[use][:, 2] < -95, -158, -176)).astype(np.uint8), np.zeros(2 * nb, np.uint8)], jf=jf, wf=wf, jm=jm, wm=wm, d=np.round(D / st).astype(np.int16), dn=np.round(np.clip(DN, -1, 1) * 127).astype(np.int8), puv=pu.astype(F32), pt=pt.astype(np.uint32), pd=np.round(PD / ps).astype(np.int16), **{f'lod{i}': x for i, x in enumerate(lods)})}); json.dump(q, open(OUT + '/comun.json', 'w')); print('common', q['n'], 'points,', len(ALL), 'moves, lashes', len(pv), len(pt))
+    q = dict(n=m + 2 * nb, m=m, nb=nb, names=ALL, first=len(FIRST), step=float(st), pstep=float(ps), files={**save('comun', uv=z['uv'].astype(F32), ras=ras.astype(F32), low=np.r_[(P[use][:, 1] < np.where(P[use][:, 2] < -95, -158, -176)).astype(np.uint8), np.zeros(2 * nb, np.uint8)], jf=jf, wf=wf, jm=jm, wm=wm, d=np.round(D / st).astype(np.int16), dn=np.round(np.clip(DN, -1, 1) * 127).astype(np.int8), puv=pu.astype(F32), pt=pt.astype(np.uint32), pd=np.round(PD / ps).astype(np.int16), **{f'lod{i}': x for i, x in enumerate(lods)})}); json.dump(q, open(OUT + '/comun.json', 'w')); print('common', q['n'], 'points,', len(ALL), 'moves, lashes', len(pu), len(pt))
 
 
 def change(p, old, new, n=90):
@@ -108,10 +138,10 @@ def change(p, old, new, n=90):
 
 
 def person(I, name):
-    p = Persona(name, I); z = p.z; X = lay(I, name)[1] if False else None; hoy = Hoy(name); from ajusta import fit, place; from amolda import bend; f = fit(I, hoy, 1.5, say=False); X = bend(I, bend(I, place(I, f), hoy, soft=60, reach=14., most=9.), hoy, soft=22, reach=14., most=14.); t = z['ft'][:, None]; old = X[z['fa']] * (1 - t) + X[z['fb']] * t; pv = pestana(I)[0]; o = p.o; P = p.P / 1000 + o; Q = p.V[pv] / 1000 + o; pt = pestana(I)[2]; QN = normals(Q, pt); cur = np.r_[np.clip(curvature(p)[p.use] * 2, 0, 1), np.full(2 * p.nb, .13)]
+    p = Persona(name, I); z = p.z; X = lay(I, name)[1] if False else None; hoy = Hoy(name); from ajusta import fit, place; from amolda import bend; f = fit(I, hoy, 1.5, say=False); X = bend(I, bend(I, place(I, f), hoy, soft=60, reach=14., most=9.), hoy, soft=22, reach=14., most=14.); t = z['ft'][:, None]; old = X[z['fa']] * (1 - t) + X[z['fb']] * t; pu, pt, pf = pestana(I); o = p.o; P = p.P / 1000 + o; Q = pf(p.V, np.array([c for c, k in p.ojos])) / 1000 + o; QN = normals(Q, pt); cur = np.r_[np.clip(curvature(p)[p.use] * 2, 0, 1), np.full(2 * p.nb, .13)]
     col = lin(np.asarray(Image.open(f'{TALLER}/piel/{name}/c.png')) / 255.); ck = [(int(u * 2048), int(v * 2048)) for u, v in ((.255, .335), (.465, .335), (.36, .20))]; mean = np.mean([col[v - 20:v + 20, u - 20:u + 20].mean((0, 1)) for u, v in ck], 0)
     from gente import GENTE
-    g = GENTE[name]; j = dict(fem=bool(p.fem), files=save(name, p=P.astype(F32), n=p.N.astype(F32), q=Q.astype(F32), qn=QN.astype(F32), cur=cur.astype(F32)), eyes=[(c / 1000 + o).tolist() for c, k in p.ojos], ball=[k for c, k in p.ojos], s=p.s, cierre=p.cierre.tolist(), iris=list(g['piel']['iris']), edad=g.get('edad', .3), barba=[*g['piel']['barba']['color'], g['piel']['barba']['k']] if g['piel'].get('barba') else None, skin=mean.tolist(), cambio=np.round(change(p, old, p.fP), 5).tolist(), mouth=((p.V[I.lm[62]] + p.V[I.lm[66]]) / 2000 + o).tolist(), lobes=[(p.fP[int(np.argmin(np.linalg.norm(p.fP[:, :] - q, axis=1)))] / 1000 + o).tolist() for q in lobes(p)]); json.dump(j, open(f'{OUT}/{name}.json', 'w')); print(name, 'dumped; skin', np.round(mean, 3), 'closes', np.round(p.cierre, 2))
+    g = GENTE[name]; j = dict(fem=bool(p.fem), files=save(name, p=P.astype(F32), n=p.N.astype(F32), q=Q.astype(F32), qn=QN.astype(F32), cur=cur.astype(F32)), eyes=[(c / 1000 + o).tolist() for c, k in p.ojos], ball=[k for c, k in p.ojos], s=p.s, cierre=p.cierre.tolist(), iris=list(g['piel']['iris']), edad=g.get('edad', .3), pest=list(g.get('pest', (1., 0., 1.) if p.fem else (.72, .55, .62))), barba=[*g['piel']['barba']['color'], g['piel']['barba']['k']] if g['piel'].get('barba') else None, skin=mean.tolist(), cambio=np.round(change(p, old, p.fP), 5).tolist(), mouth=((p.V[I.lm[62]] + p.V[I.lm[66]]) / 2000 + o).tolist(), lobes=[(p.fP[int(np.argmin(np.linalg.norm(p.fP[:, :] - q, axis=1)))] / 1000 + o).tolist() for q in lobes(p)]); json.dump(j, open(f'{OUT}/{name}.json', 'w')); print(name, 'dumped; skin', np.round(mean, 3), 'closes', np.round(p.cierre, 2))
 
 
 def lobes(p):
