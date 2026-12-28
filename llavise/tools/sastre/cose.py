@@ -23,6 +23,7 @@ TELAS = dict(
     punto=dict(peso=.17, ku=130, kv=240, ks=70, b=(7e-6, 9e-6), mu=.45, g=.0011),              # jersey: T-shirt
     canale=dict(peso=.34, ku=70, kv=420, ks=110, b=(4e-5, 9e-5), mu=.5, g=.003),               # ribbed knit: cuffs and waistbands, socks
     cuello=dict(peso=.55, ku=2600, kv=2600, ks=1000, b=(1.6e-3, 1.6e-3), mu=.4, g=.002),       # collar with its interlining
+    raso=dict(peso=.26, ku=1400, kv=1600, ks=150, b=(5e-5, 7e-5), mu=.35, g=.0012),              # silk satin, double: sashes, ribbons
     muceta=dict(peso=.46, ku=1300, kv=1600, ks=230, b=(6e-5, 8e-5), mu=.5, g=.0022),         # wool lined with silk
     cuero=dict(peso=.75, ku=4000, kv=4000, ks=1500, b=(6e-4, 6e-4), mu=.5, g=.002),
 )
@@ -199,8 +200,8 @@ class Cose:
         s.D = ar(Di, wp.vec4); s.A = ar(A, F); s.K = ar(np.array([[P[i]['ku'], P[i]['kv'], P[i]['ks']] for i in pz], np.float32), V3); s.S = ar(np.ones((len(T), 2)) if goma is None else goma, wp.vec2); s.T = ar(T, wp.vec3i)
         ma = np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['peso'] for i in pz]) / 3, 3), n); av = np.bincount(T.ravel(), np.repeat(A / 3, 3), n); s.m = ar(ma, F); s.ar = ar(av, F); s.g = ar(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['g'] for i in pz]) / 3, 3), n) / av, F); s.mu = ar(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['mu'] for i in pz]) / 3, 3), n) / av, F)
         L_ = np.linalg.norm(U - np.roll(U, 1, 1), axis=2).mean(1); s.gr = ar(np.maximum(np.bincount(T.ravel(), np.repeat(A * np.array([P[i]['g'] for i in pz]) / 3, 3), n) / av, .17 * np.bincount(T.ravel(), np.repeat(L_ * A / 3, 3), n) / av), F)   # a coarse mesh keeps its layers further apart, or it slips between its own points
-        s.E, Q, kb, s.par = bisagras(T, U, pz, P, A); s.kb = ar(kb * escala_b, F); s.nE = len(s.E); s.Ew = ar(s.E, wp.vec4i); s.Q = ar(Q, wp.vec4); s.rc = ar(np.zeros(s.nE) if pliegue is None else pliegue(s, X, T, U, pz), F); s.cf = comp
-        vi, vj = anillos(T, n); s.vi, s.vj = ar(vi, I), ar(vj, I); z3 = lambda: wp.zeros(n, dtype=V3, device=dev); zm = lambda: wp.zeros(n, dtype=M3, device=dev)
+        s.E, Q, kb, s.par = bisagras(T, U, pz, P, A); s.kb = ar(kb * escala_b, F); s.kb0 = kb * escala_b; s.nE = len(s.E); s.Ew = ar(s.E, wp.vec4i); s.Q = ar(Q, wp.vec4); s.rc = ar(np.zeros(s.nE) if pliegue is None else pliegue(s, X, T, U, pz), F); s.cf = comp
+        vi, vj = anillos(T, n, M.get('hoja')); s.vi, s.vj = ar(vi, I), ar(vj, I); z3 = lambda: wp.zeros(n, dtype=V3, device=dev); zm = lambda: wp.zeros(n, dtype=M3, device=dev)
         s._x = ar(X, V3); s.v, s.y, s.x0, s.f, s.r, s.z, s.p, s.q, s.dx = [z3() for _ in range(9)]; s.P, s.C, s.R = zm(), zm(), zm(); t3 = lambda: wp.zeros(len(T), dtype=V3, device=dev); s.nu, s.nv, s.gu, s.gv = t3(), t3(), t3(), t3(); s.H = wp.zeros(len(T), dtype=wp.vec4, device=dev); s.a, s.b = [wp.zeros(1, dtype=wp.float64, device=dev) for _ in range(2)]
         s.fijo = wp.zeros(n, dtype=wp.vec4, device=dev); s.kf = 0.; s.propia = wp.Mesh(points=ar(X, V3), indices=ar(T.ravel(), I)); s.capas = []
         for q in capas: XX, TT, h = q[:3]; s.capas.append(dict(m=wp.Mesh(points=ar(XX, V3), indices=ar(TT.ravel(), I)), mv=wp.zeros(len(XX), dtype=V3, device=dev), bo=ar(orilla(TT, len(XX)), F), h=h, a=None, alc=q[3] if len(q) > 3 else .06))
@@ -243,6 +244,10 @@ class Cose:
         for c in s.capas: c['a'] = None; c['mv'].zero_()
         return s
 
+    def plancha(s, X, z, k=1.):
+        """a fold pressed with the iron: the edges z of the mesh (mask over s.E) want the angle they have in the shape X, k times as firmly as the cloth bends"""
+        x = np.asarray(X)[s.E]; v = (s.Q.numpy()[..., None] * x).sum(1); n = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]) + np.cross(x[:, 3] - x[:, 0], x[:, 1] - x[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20); s.rc.assign(np.where(z, (v * n).sum(1), s.rc.numpy())); s.kb.assign(np.where(z, s.kb0 * k, s.kb.numpy()))
+
     def tension(s):
         """stretch along weft and thread of each triangle"""
         x = s.x(); D = s.D.numpy(); a, b = x[s.T0[:, 1]] - x[s.T0[:, 0]], x[s.T0[:, 2]] - x[s.T0[:, 0]]; return np.linalg.norm(a * D[:, :1] + b * D[:, 2:3], axis=1), np.linalg.norm(a * D[:, 1:2] + b * D[:, 3:4], axis=1)
@@ -263,7 +268,9 @@ def bisagras(T, U, pz, P, A):
     k = 3. / (A[ta] + A[tb]) * .5 * (bw(ta, ang) + bw(tb, ang)); return np.stack([i0, i1, T[ta, o[a]], T[tb, o[b]]], 1), Q, k, (ta, tb)
 
 
-def anillos(T, n):
-    """neighbours of each point as far as two edges away"""
+def anillos(T, n, hoja=None):
+    """neighbours of each point as far as two edges away: they do not count as touching. hoja: sheet of each point (-1 on the seams); points of two sheets do touch, however near the seam (a collar turned down over its garment)"""
     from scipy.sparse import coo_matrix
-    E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); A = coo_matrix((np.ones(2 * len(E), np.int32), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); B = (A @ A + A).tocsr(); B.sort_indices(); return B.indptr, B.indices
+    E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); A = coo_matrix((np.ones(2 * len(E), np.int32), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); B = (A @ A + A).tocsr()
+    if hoja is not None: B = B.tocoo(); k = (hoja[B.row] == hoja[B.col]) | (hoja[B.row] < 0) | (hoja[B.col] < 0); B = coo_matrix((B.data[k], (B.row[k], B.col[k])), (n, n)).tocsr()
+    B.sort_indices(); return B.indptr, B.indices
