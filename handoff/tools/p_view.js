@@ -1,0 +1,3 @@
+(async () => { const e = window.__llavise, T = Date.now(); while (!(e.world?.done && e.game.chapter && e.game.state.beat) && Date.now() - T < 300000) await new Promise(r => setTimeout(r, 500));
+  await new Promise(r => setTimeout(r, __WAIT__)); e.gfx.fade = e.gfx.fadeTo = 0; e.ui.hud?.(false); __EXTRA__; await new Promise(r => setTimeout(r, 2500)); e.gfx.fade = e.gfx.fadeTo = 0;
+  return { waited: Math.round((Date.now() - T) / 1000), mats: e.M.info.ms | 0, tris: e.gfx.renderer.info.render.triangles, calls: e.gfx.renderer.info.render.calls, beat: e.game.state.beat ?? null, pos: e.player.pos.toArray().map(v => +v.toFixed(1)), fps: e.fps ?? null }; })()

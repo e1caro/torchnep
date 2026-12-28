@@ -1,0 +1,13 @@
+[status 20s] {"ch":"ch06","beat":null,"t":1,"pos":[0,0,0],"light":0.63,"calls":260,"tris":492298,"warps":0,"log":[]}
+[status 59s] {"fps":10.4,"ch":"ch06","beat":"llegada","t":15,"pos":[4.1,0,22.5],"light":0.8,"calls":465,"tris":636931,"warps":0,"log":[]}
+[status 81s] {"fps":10,"ch":"ch06","beat":"maese","t":32,"pos":[3.2,4.5,-10],"light":1,"calls":223,"tris":627924,"warps":0,"log":[]}
+[status 104s] {"fps":10,"ch":"ch06","beat":"flautado","t":45,"pos":[2.7,4.5,-12.4],"light":1,"calls":246,"tris":661740,"warps":0,"log":[]}
+[status 126s] {"fps":10,"ch":"ch06","beat":"trompeteria","t":63,"pos":[17.6,2.4,-10.2],"light":0.27,"calls":147,"tris":453026,"warps":0,"log":[]}
+[status 148s] {"fps":10,"ch":"ch06","beat":"nasardos","t":80,"pos":[-23.3,0,2.4],"light":0.11,"calls":133,"tris":382012,"warps":0,"log":[]}
+[status 170s] {"fps":10,"ch":"ch06","beat":"claustro","t":96,"pos":[-14.9,0,-11.6],"light":0.15,"calls":154,"tris":708975,"warps":0,"log":[]}
+[status 193s] {"fps":10,"ch":"ch06","beat":"cripta","t":115,"pos":[-3.7,0.3,-4.8],"light":0.86,"calls":498,"tris":699055,"warps":0,"log":[]}
+[status 216s] {"fps":10,"ch":"ch06","beat":"cripta","t":132,"pos":[4.6,0,6],"light":0.9,"calls":369,"tris":632917,"warps":0,"log":[]}
+[status 238s] {"fps":10,"ch":"ch06","beat":"lavoz","t":149,"pos":[1.4,4.5,-11.3],"light":1,"calls":272,"tris":676695,"warps":0,"log":[]}
+[status 261s] {"fps":10,"ch":"ch06","beat":"huida","t":163,"pos":[4.5,4.5,-8.4],"light":1,"calls":237,"tris":644063,"warps":0,"log":[]}
+[status 284s] {"fps":10,"ch":"ch06","beat":"huida","t":184,"pos":[-7.9,-15,-13.1],"light":0.83,"calls":149,"tris":522364,"warps":0,"log":[]}
+[status 306s] {"done":true,"fps":10,"ch":"ch06","beat":"huida","t":206,"pos":[-8,-15,-12.6],"light":0.8,"calls":124,"tris":487929,"warps":0,"log":[],"report":{"log":[],"warps":0,"time":189,"chapter":"ch06"}}

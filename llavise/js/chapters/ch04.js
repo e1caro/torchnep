@@ -71,7 +71,7 @@ const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' });
 const keyGone = g => { const k = g.world.handles.key; if (k) k.visible = false; };
 
 export default {
-  title: 'La Calle de la Muerte', sub: 'Sevilla de Abajo · la víspera', district: 'muerte', music: 'abajo', start: 'start',
+  title: 'La Calle de la Muerte', sub: 'Sevilla de Abajo · la víspera', district: 'muerte', music: 'muerte', start: 'start',
 
   setup(g) {
     carryLanterns(g);
@@ -81,11 +81,11 @@ export default {
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' });
     let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     g.thing('penas', '@penas', 'Hablar', () => g.say('penas'), { r: 2.2 });
-    g.thing('llamar', [2.9, 0, 40.6], 'Llamar a la puerta', () => g.say('llamar'), { r: 1.7, once: true });
+    g.thing('llamar', 'llamar', 'Llamar a la puerta', () => g.say('llamar'), { r: 1.7, once: true });
     const H = g.world.handles;
-    g.thing('cartel', [1.95, 0, 9.0], 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
+    g.thing('cartel', 'cartel', 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
     if (H.siren) { const i = g.world.lamps.indexOf(H.siren); g.until(() => { H.siren.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.siren, i); if (H.beacon) H.beacon.visible = H.siren.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
-    g.loop('drips', true, 'plaza1'); g.loop('fountain', true, [0, 0, 15.8]);
+    g.loop('drips', true, 'plaza1'); g.loop('fountain', true, 'fuente');
   },
 
   beats: [
@@ -121,7 +121,7 @@ export default {
     { id: 'plazuela', at: 'finA',
       setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); menB(g); madeja(g, 'plaza1'); },
       async run(g) {
-        g.music('abajo'); g.calm();
+        g.music('bed'); g.calm();
         await g.reach('plaza1', { r: 3, marker: false });
         await g.say('plazuela');
         g.toast('Si a alguien le queda algo que decir, está sentao a la puerta de la capilla.', { sec: 5 });
@@ -140,13 +140,13 @@ export default {
     { id: 'susona', at: 'finB',
       setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); madeja(g, 'finB'); },
       async run(g) {
-        g.music('abajo'); g.objective('Acércate a la casa de la calavera', 'anteSusona');
+        g.music('bed'); g.objective('Acércate a la casa de la calavera', 'anteSusona');
         await g.reach('plaza2', { r: 4, marker: false });
         await g.cine(async () => {
           const m = g.actor('madeja'); m.stop(); m.walkTo(g.pt('madSusona'), { wait: false });
           g.shot('camS3', '@susona', { fov: 40, move: [0.04, 0, 0.03] });
           const said = g.say('llama'); await g.walk('anteSusona'); g.player.faceTo = Math.PI / 2; await said; g.codex('susona');
-          await g.say('cuenta');
+          g.music('hilo'); await g.say('cuenta');
         });
       } },
 
@@ -155,7 +155,7 @@ export default {
       async run(g) {
         const d = g.world.doors.susona, m = g.actor('madeja');
         g.door('susona').open(); g.music('sigilo');
-        const o = g.spawn('ortiz', 'familiar', 'ortizS0', { seed: 11, char: { rank: 'alguacil' }, name: 'Alguacil Ortiz' }), b = g.spawn('benitez', 'familiar', g.pt('ortizS0').clone().add({ x: -1.2, y: 0, z: 1.2 }), { seed: 3, name: 'Benítez' }), f = g.spawn('familiar', 'familiar', g.pt('ortizS0').clone().add({ x: -1.6, y: 0, z: -1 }), { seed: 6 });
+        const o = g.spawn('ortiz', 'familiar', 'ortizS0', { seed: 11, char: { rank: 'alguacil' }, name: 'Alguacil Ortiz' }), b = g.spawn('benitez', 'familiar', 'benS0', { seed: 3, name: 'Benítez' }), f = g.spawn('familiar', 'familiar', 'famS0', { seed: 6 });
         await g.say('patrulla');
         o.walkTo(g.pt('ortizS'), { speed: 0.95, wait: false }); b.walkTo(g.pt('benitezS'), { speed: 0.95, wait: false }); f.walkTo(g.pt('famS'), { speed: 0.95, wait: false });
         m.walkTo(g.pt('madDentro'), { speed: 3, wait: false });
@@ -168,13 +168,13 @@ export default {
           for (const [a, p] of [[o, 'ortizS'], [b, 'benitezS'], [f, 'famS']]) { a.stop(); a.teleport(g.pt(p)); } o.face(g.pt('susona')); b.face(g.pt('susona'));
           g.shot('camCasa', '@player', { fov: 46, move: [-0.08, 0, -0.03] }); await g.fadeIn(0.5); await g.wait(1.8);
           g.sfx('heartbeat'); g.shot('camR1', '@ortiz', { fov: 34 }); await g.wait(0.8);
-          await g.say('rendija');
+          g.music('silence', { sec: 0 }); await g.say('rendija');
           o.walkTo(g.pt('ortizSfuera'), { wait: false }); f.walkTo(g.pt('ortizSfuera'), { wait: false }); await g.wait(1.2); b.walkTo(g.pt('ortizSfuera'), { wait: false }); await g.wait(3.5);
         });
         gone(g, 'ortiz', 'benitez', 'familiar'); g.door('susona').open(); m.follow(g.player, FOLLOW);
         g.objective('Sal cuando quieras', 'umbral');
         await g.reach('umbral', { r: 1.6 });
-        await g.say('despues');
+        g.music('hilo'); await g.say('despues');
       } },
 
     { id: 'calle3', at: 'umbral',
@@ -185,7 +185,7 @@ export default {
         g.objective('Llega al portalito del final de la calle', 'bolsa');
         const talk = aside(g, 'susurro3');
         // the courtyard and the lane behind it come out past the doorway: that counts too
-        await g.until(() => { const p = g.player.pos, q = g.pt('bolsa'); return Math.hypot(p.x - q.x, p.z - q.z) < 2.4 || p.z < -30.5; }, { label: 'end of C', timeout: g.bot ? 60 : 0, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('bolsa') }; } });
+        await g.until(() => { const p = g.player.pos, q = g.pt('bolsa'); return Math.hypot(p.x - q.x, p.z - q.z) < 2.4 || g.world.inZone('patio', p); }, { label: 'end of C', timeout: g.bot ? 60 : 0, bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.pt('bolsa') }; } });
         g.eng.game.hint = null; await talk;
       } },
 
@@ -209,7 +209,7 @@ export default {
           m.setPose('point'); g.sfx('key_jingle', 'mirKey'); await g.wait(0.7);
           g.release(); g.shot([47.6, 2.1, -43.4], [47, 3.4, -53], { fov: 52, move: [0, 0.05, -0.12] });
           g.door('carmona').close(); g.sfx('stone_move', 'mirKey'); g.shake(0.25); await g.wait(1.9); g.sfx('gate_slam', 'mirKey'); g.shake(0.5);
-          await g.say('avisado'); g.sfx('bell_toll'); g.fx('seal', 'mirKey'); keyGone(g); m.setPose(null);
+          await g.say('avisado'); g.music('st_shut'); g.sfx('bell_toll'); g.fx('seal', 'mirKey'); keyGone(g); m.setPose(null);
           g.flag('keys', 2); g.eng.game.hudCounts(); g.sfx('key_jingle', '@madeja'); g.toast('La llave de Carmona ya está en la argolla: dos de trece'); g.codex('puerta_carmona');
           await g.wait(1.6);
           // everyone within a mile has heard that
@@ -226,7 +226,7 @@ export default {
         if (g.resuming) { g.spawn('familiar', 'familiar', 'fam1', { seed: 6 }); g.spawn('fam3', 'familiar', 'fam2', { seed: 17 }); }
       },
       async run(g) {
-        g.music('inquisicion');
+        g.music('juicio');
         const L = g.spawn('lucero', 'inquisidor', 'lucero0', { name: 'Fray Lucero' }), l1 = g.spawn('luz1', 'familiar', g.pt('lucero0').clone().add({ x: -1, y: 0, z: 1.2 }), { seed: 31 }), l2 = g.spawn('luz2', 'familiar', g.pt('lucero0').clone().add({ x: 1.2, y: 0, z: 1.4 }), { seed: 32 }), m = g.actor('madeja');
         await g.cine(async () => {
           m.walkTo(g.pt('madL'), { wait: false }); await g.walk('espeL'); g.player.faceTo = 0; m.face(0);
@@ -249,13 +249,13 @@ export default {
         g.despawn('giganta'); g.spawn('giganta', 'giganta', 'giganta2'); g.spawn('madeja', 'madeja', 'madL', { pose: null });
       },
       async run(g) {
-        g.music('abajo'); const m = g.actor('madeja'), G = g.actor('giganta'); m.follow(g.player, FOLLOW); G.follow(g.player, { dist: 3.4, speed: 4.4 });
+        g.music('bed'); const m = g.actor('madeja'), G = g.actor('giganta'); m.follow(g.player, FOLLOW); G.follow(g.player, { dist: 3.4, speed: 4.4 });
         g.actor('lucero')?.face(g.pt('banos'));
         g.objective('Baja a los Baños', 'banos');
         await g.reach('banos', { r: 2 });
         await g.say('vamos');
         await g.cine(async () => {
-          m.stop(); m.walkTo(g.pt('banosFin'), { wait: false }); g.shot([55.6, 1.9, -40.4], [60.4, 1.3, -42.6], { fov: 44 });
+          m.stop(); m.walkTo(g.pt('banosFin'), { wait: false }); g.shot([64.35, 1.9, -40.4], [69.15, 1.3, -42.6], { fov: 44 });
           await g.wait(0.8); g.sfx('splash', 'banosFin'); const step = g.walk('banosFin'); await g.wait(1.6);
           // back at the gate, a light that stands and watches
           g.shot([43.6, 1.7, -50.6], '@lucero', { fov: 34, move: [0.05, 0, 0.03] }); await g.wait(2.6); await g.fadeOut(1.6); await step;

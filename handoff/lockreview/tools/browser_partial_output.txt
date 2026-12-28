@@ -1,0 +1,14 @@
+portrait geo: {"vw":412,"vh":839,"scr":{"x":0,"y":7,"w":412,"h":839},"panel":{"x":12,"y":19,"w":388,"h":815},"head":{"x":38,"y":47,"w":336,"h":120},"cv":{"x":38,"y":187,"w":336,"h":158},"lev":{"x":38,"y":435,"w":88,"h":371},"track":{"x":46,"y":466,"w":72,"h":324},"pad":{"x":136,"y":435,"w":238,"h":371},"hint":{"x":136,"y":355,"w":238,"h":70},"ear":{"x":38,"y":355,"w":88,"h":70},"q":{"x":237,"y":125,"w":42,"h":42},"quit":{"x":289,"y":125,"w":85,"h":42},"touch":true}
+lever held: 0.53
+two thumbs: pin 0 pushed while lever held: {"T":0.53,"cur":0,"down":true,"y":0.23,"hint":"Ese baila: no es el que agarra."}
+lever finger slid 180 px off the lever: {"T":0.48,"down":true}
+pad finger up, lever still held: {"T":0.48,"down":false}
+PORTRAIT FAILED cdpSession.send: Target page, context or browser has been closed
+SMALL FAILED browser.newContext: Protocol error (Target.createBrowserContext): Failed to create browser context.
+LANDSCAPE FAILED browser.newContext: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-si
+DESKTOP FAILED browser.newContext: Target page, context or browser has been closed
+done in 162 s
+exit 0

@@ -1,16 +1,33 @@
-// Santa Inés, Below. The convent church and its organ, whose pipes run out through the walls and under every street.
-//   calle (south) -> plaza -> nave (door z = 15) -> loft with the organ (z = -13.8, y = 4.5)
+// Santa Inés, Below, on the real plan of Calle Doña María Coronel (assets/map/santaines.json; tools/map says how it is made). The convent church
+// and its organ, whose pipes run out through the walls and under every street. The church, cloister and crypt are hand-built and keep the coordinates
+// they were written in; it is the map that is turned a quarter and moved, so that they stand on the convent's own ground, the block west of the street:
+//   Calle San Felipe (south, from the door of the Baños) -> Calle Doña María Coronel, which runs along x in front of the church -> nave (door z = 15) -> loft with the organ (z = -13.8, y = 4.5)
 //   east side:  chapel z 6 -> sala de los plomos (weights);  chapel z 0 -> pasillo, stairs -> sala del fuelle (wind, y = 2.38)
 //   west side:  chapel z 6 -> sala de los tubos (a dark walk between pipes, watched);  chapel z -6 -> claustro -> sala de la voz (the sealed valve)
 //   under the nave: the crypt (y = -12) and, by an iron door, a stair to the buried river (y = -15)
 // Most of it is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
 import * as THREE from 'three';
-import { plaza, alleyFrom, vault, stall, clutter, wallRun } from './lib.js';
+import { vault, stall, clutter } from './lib.js';
+import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const RAD = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z), COLD = 0xfff1d0;
 export const WIND_Y = 2.38, CR = -12, RIO = -15.04;
 /** The loose weights of the sala de los plomos, in arrobas. The bellows wants exactly 13. */
 export const PLOMOS = [2, 4, 6, 7], JUSTO = 13;
+
+// ---------- the real plan, seen from the church: the end of Calle San Felipe comes to (0, 27), straight across the street from its door ----------
+const OX = 22.4, OZ = -3.5, at = (x, z) => [OZ - z, x + OX];
+const PLAY = [[-8, -41.5, 7.2, 36.5], [4.5, -6.5, 41, 8]];                                  // map metres: the street, Calle San Felipe
+function plan(map) {
+  const ring = r => r.map(p => at(p[0], p[1])), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], cells = [], fit = (x, z, m = 1) => PLAY.some(r => x > r[0] - m && x < r[2] + m && z > r[1] - m && z < r[3] + m);
+  for (const c of map.cells) for (const r of PLAY) if (hit(c, r)) { const a = at(Math.max(c[0], r[0]), Math.min(c[3], r[3])), b = at(Math.min(c[2], r[2]), Math.max(c[1], r[1])); cells.push([a[0], a[1], b[0], b[1]]); }
+  const fronts = map.fronts.filter(([, x, z]) => fit(x, z)).map(([k, x, z, w, yaw, ...o]) => [k, ...at(x, z), w, yaw - 90, ...o])
+    .filter(([k, x, z]) => k !== 'end' && !(z < 20 && x > -14.6 && x < 13.6) && !(x < -26.6 && x > -34.5 && z < 24));      // the church and its wall; the nuns' larder
+  const buildings = map.buildings.map(b => ({ ...b, p: ring(b.p) })).filter(b => { const x = b.p.map(p => p[0]), z = b.p.map(p => p[1]), q = [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]; return hit(q, [-36, 27, 38, 68]) && q[1] > 16; });
+  return { ...map, at: at(...map.at), floor: map.floor.map(ring), cells, fronts, buildings, streets: [], signs: map.signs.filter(([, x, z]) => fit(x, z, 0)).map(([n, x, z, yaw]) => [n, ...at(x, z), yaw - 90]) };
+}
+/** The builder in the frame where the local place (lx, lz) lies at (x, z), turned by rot. */
+const stand = (w, lx, lz, x, z, rot) => { const c = Math.cos(rot * RAD), q = Math.sin(rot * RAD); return framed(w, x - lx * c - lz * q, z + lx * q - lz * c, rot); };
 
 // ---------- small tools ----------
 const partOf = (kids, colliders = [], lights = []) => { const g = new THREE.Group(); for (const k of kids) g.add(k); g.userData = { colliders, lights, anchors: {} }; return g; };
@@ -69,19 +86,20 @@ function portal(w) {
 
 export default {
   id: 'santaines', name: 'Santa Inés de Abajo', music: 'abajo', room: 0.75,
-  build(w) {
-    const { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = {};
+  async build(w) {
+    const map = plan(await loadMap('santaines')), { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = {};
     w.mood('below'); w.surface = 'step_stone';
     { const nav = w.nav ?? w.eng.nav, bake = nav.build; nav.build = function (boxes, o) { delete nav.build; return bake.call(nav, boxes, { ...o, ch: 0.1, climb: 0.45 }); }; }   // finer heights for the nav mesh: the loft stair is steep
     const pt = (n, x, z, y = 0, yaw = 0) => w.point(n, x, z, y, yaw), duende = (x, z, y = 0, n = 1) => w.pickup('duende', x, z, y, { n }), orange = (x, z, y = 0) => w.pickup('orange', x, z, y), fa = (x, z, rot, y = 2.7) => w.add(tune(P.farol({ kind: 'wall' }), 0.8), x, z, rot, y);
     const loc = (h, x, y, z) => V(x, y, z).applyMatrix4(h.matrix);
 
     // ===== the street and the square =====
-    vault(w, -38, -42, 34, 66, { y: 24, grates: 7, seed: 12 });
-    const sq = plaza(w, 0, 27, 13, 11, { sides: { n: null, s: { mouth: 0 }, e: { mouth: 27 } }, seed: 21, trees: 4, lit: 0.4 });
-    alleyFrom(w, sq, 's', 0, 20, { seed: 17, lit: 0.4 }); alleyFrom(w, sq, 'e', 27, 12, { seed: 23, lit: 0.25 });
-    // where they come from: the door of the Baños
-    w.ground('adoquin', -7, 61, 7, 64); wall(w, -7, 61.4, 7, 61.4, 7, { mat: 'piedraHumeda', t: 0.5, gaps: [{ c: 7, w: 1.7, h: 2.8 }] }); w.door('banos', K.door({ w: 1.7, h: 2.8, t: 0.5, frame: 'piedra', kind: 'iron' }), 0, 61.4, 180, { locked: true, script: true });
+    vault(w, -38, -42, 41, 70, { y: 24, grates: 7, seed: 12 });
+    buildReal(w, map, { lit: 0.38, ends: false, trees: false, gutter: null, hero: [[0, 27, 11], [-16, 22, 8]], detail: 560, full: 1100, styles: ['santacruz', 'santacruz', 'triana'] });
+    H.map = map; { const [ax, az] = at(0.75, -38.4), [bx, bz] = at(2.7, 33); closeStreet(w, ax, az, 11.6, -90, 7, 0.3); closeStreet(w, bx, bz, 5, 90, 9, 0.3); }      // Doña María Coronel goes on behind its gates, to Gerona and to San Pedro
+    w.ground('adoquin', -14.4, 15.4, 14.2, 18.4, 0.0); for (const x of [-7.3, 7.3]) w.blocker([1.6, 7, 0.5], [x, 3.5, 15.6], 0, { nav: false }); for (const [x, z] of [[-13.85, 17], [13.85, 16.8]]) { w.box('albero', [0.5, 7.2, 3], [x, 3.6, z]); w.box('teja', [0.8, 0.12, 3.2], [x, 7.26, z], 0, { collide: false }); }
+    // where they come from: the door of the Baños, at the far end of Calle San Felipe
+    const B = stand(w, 0, 61.4, ...at(40, 5), -24.05); wall(B, -1.6, 61.4, 1.6, 61.4, 7, { mat: 'piedraHumeda', t: 0.5, gaps: [{ c: 1.6, w: 1.7, h: 2.8 }] }); B.door('banos', K.door({ w: 1.7, h: 2.8, t: 0.5, frame: 'piedra', kind: 'iron' }), 0, 61.4, 180, { locked: true, script: true }); B.blocker([3.4, 7, 0.4], [0, 3.5, 61.7]);
     // the convent wall either side of the church, with the torno
     for (const s of [-1, 1]) { wall(w, s < 0 ? -13.6 : 7.7, 15.75, s < 0 ? -7.7 : 13.6, 15.75, 7.2, { mat: 'albero', t: 0.5 }); w.box('ladrillo', [6, 0.3, 0.66], [s * 10.6, 7.3, 15.75], 0, { collide: false }); w.box('teja', [6, 0.12, 0.9], [s * 10.6, 7.5, 15.75], 0, { collide: false }); }
     const tz = 16.02; w.box('piedra', [1.5, 0.16, 0.3], [10.2, 0.82, tz + 0.06], 0, { collide: false }); w.box('piedra', [1.5, 0.2, 0.2], [10.2, 2.0, tz], 0, { collide: false }); for (const s of [-1, 1]) w.box('piedra', [0.2, 1.3, 0.2], [10.2 + s * 0.65, 1.42, tz], 0, { collide: false }); w.box('negro', [1.1, 1.1, 0.04], [10.2, 1.42, tz - 0.0], 0, { collide: false });
@@ -89,14 +107,15 @@ export default {
     tag(w, 'AVE MARÍA PURÍSIMA\nLlamar una vez. Con una basta.', 1.3, 0.4, 10.2, 2.42, tz + 0.1, 0, { bg: '#e9e2cf', fg: '#1d3a6a' }); w.add(P.farol({ kind: 'wall' }), 8.6, 16.02, 0, 3.0); w.sign('Calle Doña María Coronel', -9.6, 3.1, 16.06, 0); w.sign('Convento de Santa Inés', 11.9, 3.1, 16.06, 0);
     // the Office's post at the church door: nobody at the desk
     w.add(tune(U2.checkpoint(), 0.8, true), -5.4, 19.4, 0); tag(w, 'VUELVO EN DIEZ MINUTOS\nSevilla, a 9 de julio de 1834', 1.0, 0.34, -7.7, 1.02, 20.29, 14, {});
-    w.point('paqui', 8.6, 33.4, 0, -125); { const s = stall(w, 'perdidos', 8.6, 33.0, -125, 4), k = s.anchor('keeper'); if (k) pt('paqui', k.x, k.z, 0, -125); }
-    w.add(P.farol({ kind: 'post2' }), -8.6, 24.5, 0); w.add(P.farol({ kind: 'post' }), 5.2, 21.2, 0); w.add(P.farol({ kind: 'post' }), -3, 35.8, 0); w.add(U.fountain({ kind: 'patio' }), 0, 28.5, 0);
-    w.add(P.mesa({}), -9.4, 31.6); w.add(P.silla({ seed: 3 }), -10.2, 31.4, 80); w.add(P.silla({ seed: 5 }), -8.6, 31.9, -100); w.add(P.silla({ seed: 6 }), 11.6, 17.4, -20); w.add(P.maceta({ kind: 'floor', seed: 3 }), 7.9, 16.6); w.add(P.maceta({ kind: 'floor', seed: 6 }), 12.6, 16.6); clutter(w, -11.4, 36, { n: 3, seed: 4, kinds: ['caja', 'barril', 'cesta'] });
-    w.shaft([-4, 23, 25]); w.shaft([5, 23, 44]); w.shaft([-22, 23, -14], { r: 1.6 }); w.shaft([23, 23, 27]);
-    // the side street: a blind end, and the convent's sweet store
-    w.ground('adoquin', 27.8, 23, 33, 31); wall(w, 28.6, 20, 28.6, 34, 6, { mat: 'cal', t: 0.4, gaps: [{ c: 7, w: 1.3, h: 2.5 }] }); w.door('dulces', K.door({ w: 1.3, h: 2.5, t: 0.4, kind: 'plank' }), 28.6, 27, -90, { locked: true, pins: 3, kind: 'bronce', title: 'La despensa de las monjas', duende: 4 });
-    wall(w, 28.6, 25, 32.6, 25, 3.4, { mat: 'cal' }); wall(w, 28.6, 29, 32.6, 29, 3.4, { mat: 'cal' }); wall(w, 32.4, 25, 32.4, 29, 3.4, { mat: 'cal' }); w.box('madera', [4, 0.2, 4.4], [30.6, 3.4, 27]); w.lamp([30.6, 2.6, 27], { intensity: 0.8, range: 6 }); w.add(P.vela({ n: 4 }), 31.8, 28.4, 0); w.dyn(P.cesta({ seed: 5 }), 31.6, 25.8, 0, 0); w.dyn(P.caja({ seed: 7 }), 30.2, 28.3, 20, 0); w.dyn(P.caja({ seed: 8 }), 31.0, 28.2, 80, 0); duende(31.4, 27, 0, 2); w.pickup('tile', 24.5, 27.6, 0, { codex: 'tile_coronel', n: 3 });
-    w.folk(5, -10, 20, 10, 36, {}); duende(-11.6, 18); duende(11.4, 36.6); duende(-1, 52); orange(-6, 33); orange(4.6, 24.6); orange(-7.4, 28);
+    w.point('paqui', 15.6, 26.4, 0, 178); { const s = stall(w, 'perdidos', 15.6, 25.6, 178, 4), k = s.anchor('keeper'); if (k) pt('paqui', k.x, k.z, 0, 178); }
+    w.add(P.farol({ kind: 'post2' }), -8.8, 25.2, 0); w.add(P.farol({ kind: 'post' }), 5.2, 21.2, 0); w.add(P.farol({ kind: 'post' }), 22, 20, 0); w.add(P.farol({ kind: 'post' }), -23.6, 22.2, 0); w.add(U.fountain({ kind: 'patio' }), -16, 23, 0);
+    [[9.2, 24.8], [-11.4, 25], [20.4, 25.4], [28, 20.2]].forEach(([x, z], i) => w.add(P.naranjo({ seed: 105 + i, h: 4.2 + (i % 3) * 0.35 }), x, z, i * 77));
+    w.add(P.mesa({}), -4.6, 25.4); w.add(P.silla({ seed: 3 }), -5.4, 25.2, 80); w.add(P.silla({ seed: 5 }), -3.8, 25.7, -100); w.add(P.silla({ seed: 6 }), 11.6, 17.4, -20); w.add(P.maceta({ kind: 'floor', seed: 3 }), 7.9, 16.6); w.add(P.maceta({ kind: 'floor', seed: 6 }), 12.6, 16.6); clutter(w, -20.4, 25.4, { n: 3, seed: 4, kinds: ['caja', 'barril', 'cesta'], r: 0.8 }); clutter(w, 31.6, 24.6, { n: 3, seed: 6, kinds: ['caja', 'cesta'], r: 0.8 });
+    w.shaft([-4, 23, 24]); w.shaft([-2, 23, 44]); w.shaft([-22, 23, -14], { r: 1.6 }); w.shaft([25, 23, 22.5]); w.sign('Calle Doña María Coronel', 3.4, 3.1, 27.0, 180);
+    // the convent's sweet store, down the street: a door in the nuns' own wall
+    const D = stand(w, 28.6, 27, ...at(-0.12, 27.05), 100.6); D.ground('adoquin', 28.2, 23.4, 33, 30.6, -0.002); wall(D, 28.8, 22.9, 28.8, 31.1, 6, { mat: 'albero', t: 0.4, gaps: [{ c: 4.1, w: 1.3, h: 2.5 }] }); D.door('dulces', K.door({ w: 1.3, h: 2.5, t: 0.4, kind: 'plank' }), 28.6, 27, -90, { locked: true, pins: 3, kind: 'bronce', title: 'La despensa de las monjas', duende: 4 });
+    wall(D, 28.95, 25, 32.6, 25, 3.4, { mat: 'cal' }); wall(D, 28.95, 29, 32.6, 29, 3.4, { mat: 'cal' }); wall(D, 32.4, 25, 32.4, 29, 3.4, { mat: 'cal' }); D.box('madera', [3.6, 0.2, 4.4], [30.75, 3.4, 27]); D.lamp([30.6, 2.6, 27], { intensity: 0.8, range: 6 }); D.add(P.vela({ n: 4 }), 31.8, 28.4, 0); D.dyn(P.cesta({ seed: 5 }), 31.6, 25.8, 0, 0); D.dyn(P.caja({ seed: 7 }), 30.2, 28.3, 20, 0); D.dyn(P.caja({ seed: 8 }), 31.0, 28.2, 80, 0); D.pickup('duende', 31.4, 27, 0, { n: 2 }); w.pickup('tile', 32.4, 19, 0, { codex: 'tile_coronel', n: 3 });
+    w.folk(5, -12, 19, 18, 25, {}); duende(-11.6, 18.2); duende(11.4, 26.2); duende(...at(28, 0)); orange(-6.6, 24); orange(4.6, 24.6); orange(-10.2, 23.8);
 
     // ===== the nave =====
     const nave = U2.nave(), T6 = [[1, 6], [1, 0], [-1, 6], [-1, -6]];
@@ -205,7 +224,7 @@ export default {
 
     // officers at the door; the street; the ones who have been waiting for the Mass
     pt('oA', -0.7, 13.4, 0.03, 180); pt('oB', 0.8, 13.6, 0.03, 180); pt('oC', 0, 14.2, 0.03, 180);
-    pt('start', 0, 58.6, 0, 180); pt('sMadeja', 1.4, 59.6, 0, 180); pt('gig0', -1.6, 60.2, 0, 180); pt('gig1', -3.4, 22.6, 0, 150); pt('plaza', 0, 35, 0, 180); pt('plaCam', 1.0, 37.2, 1.8); pt('plaLook', 0, 15, 5.2); pt('torno', 10.2, 17.3, 0, 180); pt('tornoP', 10.2, 16.2, 1.45); pt('torCam', 8.2, 18.6, 1.8); pt('madTorno', 11.4, 17.9, 0, 200); pt('fuera', 1.0, 18.8, 0, 180); pt('calleCam', 1.0, 54.6, 1.5);
+    B.point('start', 0, 58.4, 0, 180); B.point('sMadeja', 0.65, 59.7, 0, 180); B.point('gig0', -0.45, 60.2, 0, 180); pt('gig1', -3.4, 22.6, 0, 150); pt('plaza', 0, 27.4, 0, 180); pt('plaCam', 0.8, 26.9, 1.8); pt('plaLook', 0, 15, 5.2); pt('torno', 10.2, 17.3, 0, 180); pt('tornoP', 10.2, 16.2, 1.45); pt('torCam', 8.2, 18.6, 1.8); pt('madTorno', 11.4, 17.9, 0, 200); pt('fuera', 1.0, 18.8, 0, 180); B.point('calleCam', 0.75, 54.4, 1.5);
     pt('gente1', -2.6, 9.7, 0.03, 180); pt('gente2', 2.9, 8.1, 0.03, 180); pt('gente3', -3.2, 4.0, 0.03, 180); pt('gente4', -1.75, 11.2, 0.03, 160);
   },
 };

@@ -17,7 +17,7 @@ export default {
     { id: 'call', at: 'start',
       async run(g) {
         await g.cine(async () => {
-          g.shot([-0.6, 1.5, 1.2], '@player', { fov: 36, move: [0.05, 0, 0] });
+          g.shot([-70.7, 1.5, 15.5], '@player', { fov: 36, move: [0.05, 0, 0] });
           await g.wait(1.6); await g.say('call');
         });
         g.toast(g.ui.hintMove ?? 'Muévete con WASD y mira con el ratón.', { sec: 6 });
@@ -38,7 +38,7 @@ export default {
         let ok = false; while (!ok) { ok = await g.lockpick({ pins: 2, kind: 'hierro', title: 'La puerta de Encarna', id: 'ch01/encarna' }); if (!ok) { g.player.setPose(null); await g.use('otravez', { at: '@encarna', label: 'Probar otra vez', r: 2.8 }); g.player.setPose('kneel'); } }   // leaving the lock gives the game back (pause, menu) until she tries again
         g.player.setPose(null); g.sfx('door_open', '@encarna'); g.give('duende', 2, { name: 'Encarna te debe una (+2 de duende)' });
         await g.say('neighbour_done');
-        e.walkTo(g.pt('neighbour').clone().add({ x: 1.6, y: 0, z: 0 })).then(() => e.hide());
+        e.walkTo(g.pt('neighbour').clone().add({ x: -1.6, y: 0, z: 0 })).then(() => e.hide());
       } },
 
     { id: 'remedios', at: 'plazaB',
@@ -46,7 +46,7 @@ export default {
       async run(g) {
         g.objective('Busca la puerta del Callejón del Agua', 'wall');
         await g.reach('remedios', { r: 3.2, marker: false });
-        await g.say('remedios');
+        await g.say('remedios'); g.music('st_knock');
         g.codex('porteros');
       } },
 
@@ -55,15 +55,15 @@ export default {
       async run(g) {
         g.objective('Busca la puerta del Callejón del Agua', 'wall');
         await g.reach('plazaC', { r: 5.5, marker: false });
-        g.music('sigilo');
+        g.music('silence', { sec: 0 });
         await g.cine(async () => {
           g.shot([-42.2, 1.5, -49.6], 'postigo', { fov: 34 });
           await g.say('wall');
         });
         // the grinders come down the alley; the lock has to be open before they turn the corner
         g.spawn('amolao', 'amolao', 'grinders', { move: true }).walkTo(g.pt('grindersC'), { speed: 1.15, wait: false });
-        g.spawn('chiflo', 'chiflo', g.pt('grinders').clone().add({ x: 1.2, y: 0, z: 0.8 }), { move: true }).walkTo(g.pt('grindersC').clone().add({ x: 0.5, y: 0, z: 1 }), { speed: 1.15, wait: false });
-        g.loop('grind', true, '@amolao');
+        g.spawn('chiflo', 'chiflo', g.pt('grinders').clone().add({ x: 1.2, y: 0, z: -0.6 }), { move: true }).walkTo(g.pt('grindersC').clone().add({ x: 0.5, y: 0, z: -0.9 }), { speed: 1.15, wait: false });
+        g.music('sigilo'); g.loop('grind', true, '@amolao');
         g.objective('Abre la puerta antes de que te vean', 'postigo');
         for (;;) {
           await g.reach('wall', { r: 2.2, marker: false });
@@ -73,19 +73,19 @@ export default {
           if (ok) break;
           if (g.actor('amolao').pos.distanceTo(g.player.pos) < 9) await g.fail('El chiflo se calla, justo detrás tuya.');
         }
-        g.door('postigo').open(); g.sfx('lock_open'); g.loop('grind', false);
+        g.door('postigo').open(); g.sfx('lock_open'); g.music('st_key'); g.loop('grind', false);
       } },
 
     { id: 'hide', at: 'inside',
       setup(g) {
         g.door('postigo').open(); g.spawn('madeja', 'madeja', 'inside', { pose: null, follow: { dist: 1.4, speed: 2.2 } });
-        if (g.resuming) { g.spawn('amolao', 'amolao', 'grindersC'); g.spawn('chiflo', 'chiflo', g.pt('grindersC').clone().add({ x: 0.5, y: 0, z: 1 })); }
+        if (g.resuming) { g.spawn('amolao', 'amolao', 'grindersC'); g.spawn('chiflo', 'chiflo', g.pt('grindersC').clone().add({ x: 0.5, y: 0, z: -0.9 })); }
       },
       async run(g) {
         const m = g.actor('madeja'); m.follow(g.player, { dist: 1.4, speed: 2.4 });
         await g.reach('inside', { r: 2.5, marker: false });
         await g.say('inside');
-        g.objective('Sal de la luz', 'hide');
+        g.music('sigilo'); g.objective('Sal de la luz', 'hide');
         // now they hunt: seen is caught
         const route = ['inside', 'pool', 'gate', 'hide2', 'pool', 'inside'];
         g.despawn('amolao', 'chiflo');
@@ -107,16 +107,16 @@ export default {
         await g.reach('inside', { r: 3 });
         await g.cine(async () => {
           m.stop(); await m.walkTo(g.pt('inside')); m.face(Math.PI * 0); g.shot([-42.6, 1.7, -60.4], '@madeja', { fov: 36 });
-          await g.wait(0.6); await g.say('shut'); g.codex('llavise');
+          await g.wait(0.6); await g.say('shut'); g.music('st_shut'); g.codex('llavise');
         });
         m.follow(g.player, { dist: 1.6, speed: 2.4 });
-        g.objective('Sigue a Madeja hasta la puerta grande', 'gate');
+        g.music('hilo'); g.objective('Sigue a Madeja hasta la puerta grande', 'gate');
         await g.reach('gate', { r: 3.5 });
         await g.cine(async () => {
           m.stop(); m.walkTo(g.pt('gateLock'), { wait: false });
           g.shot([-38.5, 2.4, -78.2], 'gateLock', { fov: 44, move: [-0.1, 0.02, 0] });
           await g.wait(1.2); await g.say('gate'); g.flag('keys', 1); g.codex('puertas');
-          await g.fadeOut(2.2); await g.wait(0.8); await g.say('sleep', { cam: 'keep' });
+          await g.fadeOut(2.2); await g.wait(0.8); g.music('st_end'); await g.say('sleep', { cam: 'keep' });
         });
       } },
   ],

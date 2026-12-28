@@ -1,6 +1,7 @@
 // Props of Llavisé: orange trees, lamps, the Thursday market, pottery, signs, keys. Procedural geometry only.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Q } from './core.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -140,7 +141,11 @@ function moving(parent, b, name, x = 0, y = 0, z = 0) { // a child that the game
 // ------------------------------------------------------------------ painting
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; return [c, x]; };
 const SERIF = '"Times New Roman", "Liberation Serif", Georgia, serif';
-function tex(c, srgb = true) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function tex(c, srgb = true) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.tex === 'low' ? 4 : 8; const w = c.width, h = c.height;
+  t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: w, height: h }; c.width = c.height = 1; };   // on the graphics card now: let the canvas go (as mats.js does with its own)
+  return t; }
+/** Pixels of an atlas per pixel of its design: the low level paints the leaf and goods sheets at half size. */
+const atlasK = () => Q.tex === 'low' ? 0.5 : 1;
 function speckle(x, w, h, n, a, R) { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${a * R()})`; const s = R.r(0.5, 0.012 * w + 1); x.fillRect(R() * w, R() * h, s, s); } }
 function flower(x, cx, cy, r, petal, eye, n = 5) { x.fillStyle = petal; for (let i = 0; i < n; i++) { const a = i / n * TAU; x.beginPath(); x.ellipse(cx + cos(a) * r * 0.55, cy + sin(a) * r * 0.55, r * 0.5, r * 0.34, a, 0, TAU); x.fill(); } x.fillStyle = eye; x.beginPath(); x.arc(cx, cy, r * 0.24, 0, TAU); x.fill(); }
 function leafShape(x, len, w) { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(len * 0.25, -w, len * 0.7, -w * 0.8, len, 0); x.bezierCurveTo(len * 0.7, w * 0.8, len * 0.25, w, 0, 0); }
@@ -152,7 +157,7 @@ function leaf(x, px, py, a, len, w, dark, light, rib) {
 // Leaf atlas, 4 x 4 cells of 512 px, alpha-tested. One material for everything that grows, and shawl fringes.
 const LEAF = { bright: 0, mid: 1, dense: 2, azahar: 3, bugan: 4, geraR: 5, palm: 6, fringe: 7, geraP: 8, dark: 9, geraL: 10, buganL: 11, fruta: 12 };
 function leafMaterial(wind) {
-  const S = 512, W = 4 * S, H = 4 * S, [, x] = canvas(W, H), R = rng(11), base = [];
+  const K = atlasK(), S = 512, W = 4 * S * K, H = 4 * S * K, [cv, x] = canvas(W, H), R = rng(11), base = []; x.scale(K, K);
   const cell = (i, bg, f) => { base[i] = bg; x.save(); x.beginPath(); x.rect((i % 4) * S, floor(i / 4) * S, S, S); x.clip(); x.translate((i % 4) * S + S / 2, floor(i / 4) * S + S / 2); f(); x.restore(); };
   const greens = [['#1e4d22', '#37722b', '#7ba04c'], ['#163c1e', '#265a26', '#527f3c'], ['#0d2616', '#143619', '#22492a']];
   const cluster = k => { // sprigs of alternate leaves, laid over each other, dark ones first
@@ -174,8 +179,9 @@ function leafMaterial(wind) {
   cell(6, [70, 110, 50], () => { for (let i = 0; i < 25; i++) { const t = i / 24, y = 246 - t * 420, l = 250 * sin(PI * min(1, 0.16 + t * 0.62)) ** 0.8 * (1 - t * 0.25); for (const s of [-1, 1]) leaf(x, 0, y, s > 0 ? -0.55 - t * 0.5 : PI + 0.55 + t * 0.5, l, 6.2, s > 0 ? '#3f6b30' : '#4d7d38', s > 0 ? '#5b8b42' : '#6b9b4c'); } x.strokeStyle = '#a89a55'; x.lineWidth = 11; x.beginPath(); x.moveTo(0, 256); x.lineTo(0, -120); x.stroke(); });
   cell(7, [230, 220, 195], () => { for (let half = 0; half < 2; half++) { const y0 = half * 256 - 256; for (let i = 0; i < 43; i++) { const px = i * 12 - 254; x.strokeStyle = half ? (i % 2 ? '#1b1a20' : '#2a2830') : (i % 2 ? '#efe4c8' : '#d8c9a4'); x.lineWidth = 6.5; x.beginPath(); const nx = px + (i % 2 ? 6 : -6); x.moveTo(px, y0); x.lineTo(nx, y0 + 46); x.lineTo(nx + R.r(-5, 5), y0 + R.r(205, 240)); x.stroke(); } } });
   const src = x.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H * 4); // flip, and give clear pixels a leaf colour so mip levels keep no dark fringe
-  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const s = (y * W + i) * 4, d = ((H - 1 - y) * W + i) * 4, a = src[s + 3], c = a < 40 ? base[floor(y / S) * 4 + floor(i / S)] : null; out[d] = c ? c[0] : src[s]; out[d + 1] = c ? c[1] : src[s + 1]; out[d + 2] = c ? c[2] : src[s + 2]; out[d + 3] = a; }
-  const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const s = (y * W + i) * 4, d = ((H - 1 - y) * W + i) * 4, a = src[s + 3], c = a < 40 ? base[floor(y / (S * K)) * 4 + floor(i / (S * K))] : null; out[d] = c ? c[0] : src[s]; out[d + 1] = c ? c[1] : src[s + 1]; out[d + 2] = c ? c[2] : src[s + 2]; out[d + 3] = a; }
+  const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; cv.width = cv.height = 1;
+  t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: W, height: H }; };   // 16 MB that only the graphics card needs
   const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.36, side: THREE.DoubleSide, roughness: 0.8, envMapIntensity: 0.6, name: 'hojas' });
   m.onBeforeCompile = s => { // both faces keep the crown's round normals; a breath of wind
     s.uniforms.uWind = wind;
@@ -219,7 +225,7 @@ const TINT = { cream: 0, aqua: 1, black: 2, lemon: 3, red: 4, navy: 5, pink: 6, 
 const TINTS = ['#e6d8b4', '#6fae9e', '#18171b', '#e8b81e', '#8c2018', '#22376e', '#d9799b', '#5b3520', '#c98d26', '#6f7440', '#7ba6c9', '#f3efe6', '#7d8086', '#a9713f', '#56304f', '#2f6b4c'];
 const SIGNS = [['LLAVES', 'de lo perdido y lo cerrado', '#8c2f22', '#f3dfae'], ['TRIANA', 'loza y cacharro', '#f3efe2', '#1f4fa3'], ['COSAS PERDIDAS', 'pregunte por la suya', '#26384f', '#f0dcae'], ['MANTONES', 'telas · flecos', '#56304f', '#f4c9d8'], ['NARANJAS', 'agrias y dulces', '#1f5a3a', '#f6a53a'], ['ANTIGÜEDADES', 'lo que ya no suena', '#3b2618', '#d4a73a'], ['AFILADOR', 'cuchillos · tijeras', '#1c1c20', '#e2ded2']];
 function goodsMaterial() {
-  const S = 256, [c, x] = canvas(2048, 2048), R = rng(5);
+  const K = atlasK(), S = 256, [c, x] = canvas(2048 * K, 2048 * K), R = rng(5); x.scale(K, K);
   const cell = (i, bg, f, w = 1) => { x.save(); x.beginPath(); x.rect((i % 8) * S, floor(i / 8) * S, S * w, S); x.clip(); x.translate((i % 8) * S, floor(i / 8) * S); x.fillStyle = bg; x.fillRect(0, 0, S * w, S); f(); x.restore(); };
   for (let i = 0; i < 8; i++) cell(i, '#f1ecdc', () => { // plates of Triana
     const a = [BLUE, GRN, BLUE, '#b5662a', NAVY, GRN, BLUE, '#8c2f22'][i], b = [YEL, ORA, '#5f8fd6', GRN, YEL, BLUE, ORA, YEL][i]; x.translate(128, 128);
@@ -288,9 +294,12 @@ export function makeProps(M) {
   const wind = { value: 0 }, lazy = f => { let v; return () => v || (v = f()); };
   const HO = lazy(() => leafMaterial(wind)), GE = lazy(goodsMaterial), KE = lazy(keyMaterial), cache = new Map();
   const memo = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
+  const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
+  // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
+  P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
 
   // A leaf card standing at p, facing d, with shading normal n
   const card = (b, cell, p, d, roll, w, h, n) => {
@@ -548,7 +557,7 @@ export function makeProps(M) {
   const crackle = (x, W, H, R, n) => { x.strokeStyle = 'rgba(90,80,60,.13)'; x.lineWidth = 1; for (let i = 0; i < n; i++) { let px = R() * W, py = R() * H, a = R() * TAU; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { a += R.r(-0.7, 0.7); px += cos(a) * 16; py += sin(a) * 16; x.lineTo(px, py); } x.stroke(); } };
   P.placa = ({ text = 'Calle Susona', w = 0.7, h = 0.3, style = 'calle' } = {}) => {
     const mat = memo(`placa|${text}|${w}|${h}|${style}`, () => {
-      const k = min(1500, 2048 / max(w, h)), W = round(w * k), H = round(h * k), [c, x] = canvas(W, H), [bc, y] = canvas(W >> 1, H >> 1), R = rng(text.length * 7 + text.charCodeAt(0)), nx = max(1, round(w / 0.14)), ny = max(1, round(h / 0.14)), tw = W / nx, th = H / ny, blue = '#17397f', u = 0.01 * k;
+      const k = min(SIGN_PX[Q.tex] ?? 1500, 2048 / max(w, h)), W = round(w * k), H = round(h * k), [c, x] = canvas(W, H), [bc, y] = canvas(W >> 1, H >> 1), R = rng(text.length * 7 + text.charCodeAt(0)), nx = max(1, round(w / 0.14)), ny = max(1, round(h / 0.14)), tw = W / nx, th = H / ny, blue = '#17397f', u = 0.01 * k;
       const azul = style === 'azulejo'; y.scale(0.5, 0.5);
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const l = R.r(-4, 4); x.fillStyle = `rgb(${242 + l},${238 + l},${224 + l * 1.5})`; x.fillRect(i * tw, j * th, tw + 1, th + 1); const g = x.createRadialGradient((i + 0.4) * tw, (j + 0.35) * th, 2, (i + 0.5) * tw, (j + 0.5) * th, tw * 0.8); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(150,140,110,.13)'); x.fillStyle = g; x.fillRect(i * tw, j * th, tw, th); }
       const m = u * 1.3, B = u * (azul ? 4.6 : 2.4); // border

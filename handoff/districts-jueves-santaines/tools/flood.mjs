@@ -1,0 +1,7 @@
+// flood the ground floor from a point with rays at knee and chest height: anywhere a player could walk out into the void
+import { w, eng } from './mysim.mjs'; const st = (process.env.FROM ?? process.argv[4]).split(','), S = 0.4, seen = new Map(), bad = []; const P = eng.phys;
+const q = st.map(n => { const p = w.points[n]; return [Math.round(p.x / S), Math.round(p.z / S), p.y]; }); for (const [a, b, y] of q) seen.set(a + ',' + b, y);
+while (q.length) { const [a, b, y] = q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + i) + ',' + (b + j); if (seen.has(k)) continue; const A = { x: a * S, z: b * S }, B = { x: (a + i) * S, z: (b + j) * S }; let hit = false; for (const h of [0.55, 1.1, 1.6]) if (P.raycast({ ...A, y: y + h }, { ...B, y: y + h }, { staticOnly: true })) { hit = true; break; } if (hit) continue; const g = P.groundY(B.x, B.z, y + 0.6, y - 4); seen.set(k, g ?? 0); if (g == null || g < y - 1.8) { bad.push([B.x.toFixed(1), B.z.toFixed(1), g?.toFixed(1)].join(' ')); continue; } q.push([a + i, b + j, g]); } }
+let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const k of seen.keys()) { const [a, b] = k.split(',').map(v => v * S); x0 = Math.min(x0, a); x1 = Math.max(x1, a); z0 = Math.min(z0, b); z1 = Math.max(z1, b); }
+console.log('flood cells', seen.size, 'x', x0.toFixed(1), x1.toFixed(1), 'z', z0.toFixed(1), z1.toFixed(1), 'void:', bad.length, bad.filter(b => !process.env.ZMAX || +b.split(' ')[1] < +process.env.ZMAX).slice(0, 60).join(' | '));
+process.exit(0);

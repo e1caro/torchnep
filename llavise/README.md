@@ -61,8 +61,9 @@ con su licencia.
 | Palanca táctil | [nipplejs](https://github.com/yoannmoinet/nipplejs) | MIT |
 | Transiciones | [tween.js](https://github.com/tweenjs/tween.js) | MIT |
 | Las personas: cuerpos, caras, esqueletos y movimientos | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), muy retocados (`assets/people/LICENSES.md`) | MIT |
-| Letra de títulos y textos | [Texturina](https://github.com/Omnibus-Type/Texturina), de Guillermo Torres, Omnibus-Type (`fonts/OFL-Texturina.txt`) | SIL OFL 1.1 |
-| Las letras del logotipo, redibujadas | [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch), de Renata Polastri, Omnibus-Type | SIL OFL 1.1 |
+| Los andares y los gestos nuevos | Hechos en [Blender](https://www.blender.org) con `tools/anim/`; los ciclos de caminar y correr mezclan los de [Gait Motion](https://github.com/na-bey/gait-motion) | MIT |
+| Letra de los textos | [Ibarra Real Nova](https://github.com/googlefonts/ibarrareal), de José María Ribagorda (`fonts/OFL-IbarraRealNova.txt`) | SIL OFL 1.1 |
+| Las letras de los azulejos, redibujadas (`js/letras.js`) | [Vidaloka](https://fonts.google.com/specimen/Vidaloka), de Cyreal (`fonts/OFL-Vidaloka.txt`) | SIL OFL 1.1 |
 | Descompresión de modelos | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 
 De la lista de la que salió el encargo, Jolt, Recast y Effekseer están dentro. **Terrain3D** y **Voxel Tools** no:

@@ -1,0 +1,26 @@
+[status 20s] {"ch":"ch12","beat":null,"t":1,"pos":[0,0,35],"light":0.26,"calls":466,"tris":543231,"warps":0,"log":[]}
+[status 47s] {"fps":10.7,"ch":"ch12","beat":"vispera","t":13,"pos":[0,0,35],"light":0.08,"calls":539,"tris":1134673,"warps":0,"log":[]}
+[status 76s] {"fps":10,"ch":"ch12","beat":"oferta","t":25,"pos":[0,1.2,-35.4],"light":0.14,"calls":224,"tris":537458,"warps":0,"log":[]}
+[status 100s] {"fps":10,"ch":"ch12","beat":"oferta","t":36,"pos":[0,1.2,-45.9],"light":0.56,"calls":167,"tris":455868,"warps":0,"log":[]}
+[status 124s] {"fps":10,"ch":"ch12","beat":"faroles","t":51,"pos":[-17.1,0,-17.7],"light":0.5,"calls":185,"tris":436286,"warps":0,"log":[]}
+[status 147s] {"fps":10,"ch":"ch12","beat":"misa","t":66,"pos":[0,1.2,-35.4],"light":0.08,"calls":229,"tris":1011618,"warps":0,"log":[]}
+[status 171s] {"fps":10,"ch":"ch12","beat":"candado2","t":80,"pos":[11,1.2,-42.3],"light":0.72,"calls":215,"tris":676474,"warps":0,"log":[]}
+[status 194s] {"fps":10,"ch":"ch12","beat":"candado2","t":92,"pos":[13.2,1.2,-31.8],"light":0.67,"calls":335,"tris":873310,"warps":0,"log":[]}
+[status 217s] {"fps":10,"ch":"ch12","beat":"eleccion","t":104,"pos":[0,1.2,-46.2],"light":0.53,"calls":219,"tris":773740,"warps":0,"log":[]}
+[status 241s] {"fps":10,"ch":"ch12","beat":"eleccion","t":114,"pos":[-1.6,1.2,-36.5],"light":0.1,"calls":512,"tris":1047759,"warps":0,"log":[]}
+[status 265s] {"fps":10,"ch":"ch12","beat":"cruce","t":128,"pos":[-1.7,1.2,-57.6],"light":0.18,"calls":486,"tris":1061297,"warps":0,"log":[]}
+[status 288s] {"fps":10,"ch":"ch12b","beat":"casa","t":143,"pos":[-15.5,0,-36.2],"light":1,"calls":457,"tris":729515,"warps":0,"log":[]}
+[warning] [ch12b/casa] BOT WARP -15.5,0.0,-36.2 -> -73.4,-0.0,19.7 (no way on foot?)
+[status 311s] {"fps":10,"ch":"ch12b","beat":"moto","t":158,"pos":[-39.5,0,17.7],"light":1,"calls":668,"tris":874875,"warps":1,"log":["[ch12b/casa] BOT WARP -15.5,0.0,-36.2 -> -73.4,-0.0,19.7 (no way on foot?)"]}
+[warning] [ch12b/moto] BOT WARP -39.5,-0.0,17.7 -> 4.9,-0.0,27.6 (no way on foot?)
+[status error] Error: page.evaluate: Target page, context or browser has been closed
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Target page, context or browser has been closed
+    at /tmp/claude-0/s/125024575263/scratchpad/tools/run.mjs:17:11 {
+  log: []
+}
+
+Node.js v22.24.0

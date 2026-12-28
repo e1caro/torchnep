@@ -87,7 +87,7 @@ const yardAlarm = g => {
 };
 
 export default {
-  title: 'El Santo Oficio', sub: 'Castillo de San Jorge, Jefatura · la víspera', district: 'castillo', music: 'inquisicion', start: 'mostrador',
+  title: 'El Santo Oficio', sub: 'Castillo de San Jorge, Jefatura · la víspera', district: 'castillo', music: 'castillo', start: 'mostrador',
   caught: { amolao: 'Don Amolao te mira la chaqueta. «Qué lástima de hilván.»', chiflo: 'Una escala mu triste, justo detrás tuya.' },
 
   setup(g) {
@@ -168,7 +168,7 @@ export default {
         await g.cine(async () => {
           await g.fadeOut(0.5); g.door('entrevista').close(true); g.place('sillaEspe', Math.PI); g.player.setPose('sit');
           for (const [id, p] of [['ortiz', 'ortizE'], ['benitez', 'benitezE']]) { const a = g.actor(id); a.teleport(g.pt(p), 0); a.face(g.player.pos); }
-          cue(g, 'ch8_flexo', async () => { snuff(g, H.flexo); await g.wait(0.6); H.puntos.visible = true; g.music('inquisicion'); g.shot('camCelosia', 'celosia', { fov: 38, move: [0.04, 0, 0] }); });
+          cue(g, 'ch8_flexo', async () => { snuff(g, H.flexo); await g.wait(0.6); H.puntos.visible = true; g.music('juicio'); g.shot('camCelosia', 'celosia', { fov: 38, move: [0.04, 0, 0] }); });
           g.shot('camEnt', [-25.6, 1.1, 16.5], { fov: 52, move: [0.06, 0, 0] }); await g.fadeIn(1); await g.wait(1.8); g.release();
           await g.say('entrevista'); g.player.setPose(null);
         });
@@ -191,7 +191,7 @@ export default {
           g.shot('camVela', '@lucero', { fov: 40, move: [0, 0, 0.12] }); await g.wait(0.8); g.release();
           await g.say('juicio3'); L.face(g.player.pos);
           g.shot('camEspe', '@player', { fov: 30, move: [0.02, 0, 0.01] }); await g.wait(1.6); g.release();
-          await g.say('oferta'); await g.fadeOut(1.4);
+          g.music('silence', { sec: 0 }); await g.say('oferta'); await g.fadeOut(1.4);
         });
       } },
 
@@ -220,7 +220,7 @@ export default {
     { id: 'decomisos', at: 'desague',
       setup(g) { drain(g); gone(g, 'ortiz'); off(g, 'puertaRef'); g.spawn('rosario', 'folk', 'rosario2', { seed: 226, sex: 'f', name: 'Rosario' }); shop(g, 'rosario2', 2); },
       async run(g) {
-        g.music('abajo'); g.actor('rosario').face(g.player.pos);
+        g.music('bed'); g.actor('rosario').face(g.player.pos);
         g.objective('Sigue la tubería', 'rosario2'); await g.reach('rosario2', { r: 2.2 }); await g.say('rosario2'); g.flag('ch8_rosario', true);
         g.objective('Busca tus ganzúas en Decomisos', 'mesaGanzuas');
         await g.use('mesa', { at: 'mesaGanzuas', label: 'Coger la bolsa de pruebas', r: 1.7 });
@@ -242,7 +242,7 @@ export default {
           g.noise('honda', 26); g.sfx('key_jingle', 'cadena');                      // the chain is loud: they come and look
           g.player.setPose('kneel'); let ok = false; try { ok = await g.lockpick({ pins: 4, kind: 'plata', title: 'La cadena de Mateo', id: 'ch08/mateo' }); } finally { g.player.setPose(null); } if (!ok) return;
           it.enabled = false;
-          await truce(g, () => g.cine(async () => { g.shot('camMateo', '@mateo', { fov: 40 }); await g.say('mateo_libre'); await g.fadeOut(0.6); m.hide(true); await g.fadeIn(0.8); }));
+          await truce(g, () => g.cine(async () => { g.shot('camMateo', '@mateo', { fov: 40 }); await g.say('mateo_libre'); g.music('st_key'); await g.fadeOut(0.6); m.hide(true); await g.fadeIn(0.8); }));
           g.flag('freed_mateo', true); g.toast('Mateo va camino del agua. A su paso.', { sec: 4 });
         };
         const it = g.thing('cadena', 'cadena', 'Hablar con el hombre de piedra', chain, { r: 1.9 });
@@ -290,7 +290,7 @@ export default {
         g.flag('keys', 9); g.flag('keys_taken', false); g.give('duende', 0, { quiet: true }); await g.say('llaves'); g.toast('Nueve llaves de trece', { sec: 4 });
         g.objective('Mira el libro', 'libro'); await g.use('libro', { at: 'libro', label: 'Leer el libro', r: 1.6 });
         await g.cine(async () => {
-          g.player.faceTo = Math.PI; g.shot('camLibro', 'libroMira', { fov: 44, move: [-0.05, -0.05, -0.08] }); await g.wait(2.4); g.shot('camLibro2', 'libroMira', { fov: 38 }); await g.say('libro', { cam: 'keep' });
+          g.player.faceTo = Math.PI; g.shot('camLibro', 'libroMira', { fov: 44, move: [-0.05, -0.05, -0.08] }); await g.wait(2.4); g.shot('camLibro2', 'libroMira', { fov: 38 }); g.music('silence', { sec: 0 }); await g.say('libro', { cam: 'keep' });
         });
         g.sfx('alert'); g.music('sigilo'); aside(g, 'alarma'); g.objective('Busca a Madeja', 'anteRegistro'); await g.reach('anteRegistro', { r: 1.8 });
       } },
@@ -310,12 +310,12 @@ export default {
         else g.toast('Ortiz está en el hueco. Una naranja, o por detrás, pegá a la paré.', { sec: 6 });
         await g.reach('anteMadeja', { r: 1.8 });
         await truce(g, async () => { gone(g, 'ortiz'); g.actor('madeja').face(g.player.pos);
-          await g.cine(async () => { g.shot('camMadeja', '@madeja', { fov: 44, move: [0.06, 0, 0.02] }); await g.wait(1.8); g.release(); await g.say('madeja1'); g.shot('camMadeja2', '@madeja', { fov: 34 }); await g.wait(0.8); g.release(); await g.say('madeja2'); }); });
+          await g.cine(async () => { g.shot('camMadeja', '@madeja', { fov: 44, move: [0.06, 0, 0.02] }); await g.wait(1.8); g.release(); g.music('hilo'); await g.say('madeja1'); g.shot('camMadeja2', '@madeja', { fov: 34 }); await g.wait(0.8); g.release(); await g.say('madeja2'); }); });
       } },
 
     // 12. Run
     { id: 'bajada', at: 'anteMadeja',
-      setup(g) { gone(g, 'ortiz', 'benitez', 'farol3', 'farol4', 'farol5'); madeja(g, 'madeja'); g.enemy('amolao', 'amolao', 'pat6', { route: ['hueco', 'pat7', 'pat4'], sight: 13, run: 5.2, speed: 2, wait: 1.2 }); man(g, 'farol5', 'pat3', { route: ['pat4', 'pat7', 'pat3'], wait: 1.4 }); },
+      setup(g) { g.door('callejon').open(); gone(g, 'ortiz', 'benitez', 'farol3', 'farol4', 'farol5'); madeja(g, 'madeja'); g.enemy('amolao', 'amolao', 'pat6', { route: ['hueco', 'pat7', 'pat4'], sight: 13, run: 5.2, speed: 2, wait: 1.2 }); man(g, 'farol5', 'pat3', { route: ['pat4', 'pat7', 'pat3'], wait: 1.4 }); },
       async run(g) {
         g.music('afiladores'); g.loop('grind', true, '@amolao'); g.objective('Baja al río', 'bocaPostigo'); aside(g, 'bajada');
         await g.reach('bocaPostigo', { r: 2 }); g.objective('Baja al río', 'pieEsc'); await g.reach('escPost', { r: 1.8, marker: false }); await g.reach('pieEsc', { r: 2 }); g.loop('grind', false);
@@ -351,7 +351,7 @@ export default {
     { id: 'rio', at: 'fueraPost',
       setup(g) { gone(g, 'lucero', 'amolao', 'mateo'); g.door('postigo').close(true); madeja(g, g.pt('fueraPost').clone().add({ x: 1.3, y: 0, z: 0.8 })); g.loop('river', true, 'rio'); },
       async run(g) {
-        g.music('abajo'); g.objective('Río abajo', 'rio'); const talk = aside(g, 'rio'); await g.reach('rio', { r: 2 }); await talk;
+        g.music('hilo'); g.objective('Río abajo', 'rio'); const talk = aside(g, 'rio'); await g.reach('rio', { r: 2 }); await talk;
         await g.cine(async () => { g.shot('camRio', '@player', { fov: 40, move: [0.05, 0.06, 0] }); await g.wait(2.2); await g.fadeOut(1.8); g.loop('river', false); });
       } },
   ],

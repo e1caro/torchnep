@@ -256,8 +256,28 @@ gate_slam, key_jingle, pick_orange, throw, splat, pot_smash, barrel, crate, coin
 bell_small, chiflo (the grinder's flute), grind, alert, lost, caught, hiss, roar, splash, rush, wind_gust,
 heartbeat, quest, chapter, stone_move, spark, lagarto, organ_note, organ_chord, organ_wrong, bell_toll,
 staff, wish, wings, edict. Loops: water, fountain, crowd, wind, grind, cicadas, drips, river, organ_wind.
-Music: menu, arriba_noche, nadie, jueves, abajo, sigilo, afiladores, banos, piedra, triana, giralda,
-cuelebre, cabeza, final, organo, inquisicion, mendigos.
+
+Music. The sheet of who plays where, beat by beat, is `tools/music/CUES.md`; the pieces and the player are in
+`tools/music/` and `js/audio.js`. The chapter's `music` is the **bed**: a playlist that goes on under everything.
+A script only says where the drama leaves it:
+
+```js
+g.music('hilo')                       // a scene: takes over, and hands back to the bed when this beat ends
+g.music('organo', { hold: true })     // ... or when another cue is asked for
+g.music('bed')                        // hand back now
+g.music('silence', { sec: 9 })        // nothing for nine seconds, then the bed; { sec: 0 } is until the beat ends
+g.music('st_key')                     // a stinger over whatever plays
+g.music('titulo', { now: true })      // do not wait for the phrase to end (also { fade: seconds }, { level: 0..1.2 })
+```
+
+- Places (they change the bed): menu, cuaderno, arriba_noche, nadie, jueves, abajo, muerte, banos, claustro, triana,
+  castillo, giralda, sierpes, arenal, final, agosto.
+- Scenes: titulo (the theme), hilo (Madeja, loss, the bond), organo (Maese Pérez), mendigos (the beggars' gate),
+  piedra (a gate is shut), juicio and cabeza (Lucero, quiet), inquisicion (the march), cuelebre (it speaks), sigilo
+  (hiding), adios (farewell), bulla (a comic rush). Urgent, they cut in: persecucion, afiladores, sierpe_furia.
+- Stingers: st_reveal, st_key, st_shut, st_loss, st_end, st_joke, st_knock. st_seen plays by itself.
+- By themselves: strings and a pulse come in with suspicion, nearness and pursuit; the music steps back while people
+  talk; calm changes wait for the end of a phrase. `g.audio.cueLog` lists what played, when, and in which beat.
 
 ### Dialogue: `story/chNN.ink`
 

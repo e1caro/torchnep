@@ -1,0 +1,53 @@
+[
+ {
+  "id": "giralda/reja",
+  "w": 1280,
+  "h": 720,
+  "out": "handoff/lock3d/frames/p1.png",
+  "pic": "handoff/lock3d/frames/p1c.png",
+  "pose": "const b=s.order; s.P[b[0]].set=true;s.P[b[0]].y=s.P[b[0]].need;s.got=1;s.cur=b[1];s.down=true;s.want=.4;s.P[b[1]].felt=2;s.P[b[1]].y=.3;s.T=.5;L.setT(.5);s.turn=.08"
+ },
+ {
+  "id": "ch01/encarna",
+  "w": 390,
+  "h": 844,
+  "dpr": 2,
+  "q": "low",
+  "touch": 1,
+  "out": "handoff/lock3d/frames/p2.png",
+  "pose": "s.cur=1;s.down=true;s.want=.3;s.P[1].felt=2;s.P[1].y=.25;s.T=.55;L.setT(.55);s.fresh=1"
+ },
+ {
+  "id": "sierpes/armario",
+  "w": 1280,
+  "h": 720,
+  "e": 0.9,
+  "out": "handoff/lock3d/frames/p3.png",
+  "pic": "handoff/lock3d/frames/p3c.png",
+  "pose": "for(const p of s.P){p.set=true;p.y=p.need} s.T=.4;s.done=true;s.turn=.2"
+ },
+ {
+  "id": "jueves/muerte",
+  "out": "handoff/lock3d/frames/g1.png",
+  "pic": "handoff/lock3d/frames/g1c.png",
+  "pose": "const f=(k,st)=>{};s.cur=0;s.T=.3;L.setT(.3);s.pass=1;s.G[0].seen=true;s.a=1.97;s.hit=1;s.down=true;s.dep=.62;for(let d=.3;d<.63;d+=.03)s.soot.push({i:1,d});for(let d=.4;d<.6;d+=.03)s.soot.push({i:0,d});if(s.G[1].teeth[0])s.G[1]['t'+s.G[1].teeth[0]]=1;s.G[1].seenB=true;"
+ },
+ {
+  "id": "ch11/3",
+  "out": "handoff/lock3d/frames/g2.png",
+  "pic": "handoff/lock3d/frames/g2c.png",
+  "pose": "const f=(k,st)=>{};s.cur=0;s.T=.3;L.setT(.3);s.pass=1;s.G[0].seen=true;s.a=1.97;s.hit=1;s.down=true;s.dep=.62;for(let d=.3;d<.63;d+=.03)s.soot.push({i:1,d});for(let d=.4;d<.6;d+=.03)s.soot.push({i:0,d});if(s.G[1].teeth[0])s.G[1]['t'+s.G[1].teeth[0]]=1;s.G[1].seenB=true;s.G[1].seen=true"
+ },
+ {
+  "id": "jueves/corral",
+  "out": "handoff/lock3d/frames/c1.png",
+  "pic": "handoff/lock3d/frames/c1c.png",
+  "pose": "s.pull=true;s.T=1;s.P[0].set=true;s.got=1;s.P[1].y=.3;s.P[1].fly=true;s.pow=.6;s.last=.5"
+ },
+ {
+  "id": "muerte/alacena",
+  "out": "handoff/lock3d/frames/l1.png",
+  "pic": "handoff/lock3d/frames/l1c.png",
+  "pose": "s.T=.5;L.setT(.5);s.P[0].y=s.P[0].g;s.P[0].known=true;s.P[0].inn=true;s.cur=1;s.down=true;s.want=.4;s.P[1].y=.3;s.P[1].known=true;s.bolt=.06"
+ }
+]

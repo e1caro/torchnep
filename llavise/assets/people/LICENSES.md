@@ -4,11 +4,12 @@
 | --- | --- | --- |
 | Every head, body and garment (`h_*.glb`, `b_*.glb`, `a_*.glb`), the skeletons (`rigs.json`) and the motion clips (`anims_*.glb`) | Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox | MIT, Copyright (c) 2020 Microsoft |
 | The glTF conversion they were taken from | rocketbox-threejs v0.3.0, https://github.com/ch-bas/rocketbox-threejs (converted avatars released under the Rocketbox licence; its own code, not used here, is MIT) | MIT |
+| The new clips (`moves_*.glb`, `moves.json`) | made for this game in Blender with `tools/anim/`; hips, trunk and arms of the gaits mix the Rocketbox walk with cycles from Gait Motion, https://github.com/na-bey/gait-motion (unchanged copy with its notice in `tools/anim/gait_motion/`) | MIT (both) |
 | `vendor/three-addons/` (GLTFLoader, BufferGeometryUtils) | three.js 0.180.0, https://www.npmjs.com/package/three | MIT, Copyright (c) 2010-2025 three.js authors |
 | `vendor/three-addons/libs/meshopt_decoder.module.js` | meshoptimizer, https://github.com/zeux/meshoptimizer (copy shipped with three.js) | MIT, Copyright (c) 2016-2024 Arseny Kapoulkine |
 
 Changes made for Llavisé: heads and bodies separated and recombined, textures recoloured, aged, soiled and resized, coats and the
-hooded mantle lengthened and refitted, a beard added, garments of several centuries recut from them, face shapes reduced to 15, clips reduced to 10 per skeleton.
+hooded mantle lengthened and refitted, a beard added, garments of several centuries recut from them, face shapes reduced to 15, clips reduced to 7 per skeleton, skin weights softened at the armpits and in the skirts (`tools/anim/weights.mjs`).
 Hats, tools, lamps, badges and every other prop, and their painted atlas, are made in code in `js/people.js`; no outside source.
 Not affiliated with or endorsed by Microsoft.
 

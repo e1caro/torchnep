@@ -1,0 +1,6 @@
+BEFORE=1 MI=1|low_title_before_mi|?q=low|8000|
+X=1 MI=1|low_title_after|?q=low|8000|after_low_title.png
+BEFORE=1 EXPR=PH|low_ch10_before|?ch=ch10&beat=respira&fast=1&q=low|10000|before_low_ch10.png
+X=1 EXPR=PH MI=1|low_ch10_after|?ch=ch10&beat=respira&fast=1&q=low|10000|after_low_ch10.png
+BEFORE=1 EXPR=PH|low_ch03_before|?ch=ch03&fast=1&q=low|10000|before_low_ch03.png
+X=1 EXPR=PH|low_ch03_after|?ch=ch03&fast=1&q=low|10000|after_low_ch03.png

@@ -62,9 +62,11 @@ export default {
 
   beats: [
     { id: 'llegada', at: 'start',
-      setup(g) { madeja(g, [1.3, 0, 40.8]); },
+      setup(g) { madeja(g, [1.1, 2.52, 75.4]); },
       async run(g) {
-        await g.cine(async () => { g.shot([2.9, 1.7, 36.6], '@player', { fov: 42, move: [-0.05, 0, 0.03] }); await g.say('llegada'); g.codex('banos'); });
+        // down the real Calle Baños to the door, which shuts behind them
+        const calle = g.door('calle'); calle.unlock(); calle.open(true); g.objective('Baja a los Baños', 'boca'); await g.reach('boca', { r: 1.8 }); g.objective(null);
+        await g.cine(async () => { await g.fadeOut(0.4); const m = g.actor('madeja'); m.stop(); g.place('dentro'); m.teleport(g.pt([1.3, 0, 40.8])); calle.close(false); calle.lock(); g.fadeIn(0.5).catch(() => {}); g.shot([2.9, 1.7, 36.6], '@player', { fov: 42, move: [-0.05, 0, 0.03] }); await g.say('llegada'); g.codex('banos'); m.follow(g.player, FOLLOW); });
         g.objective('Entra en los Baños', 'h1in'); await g.reach('h1in', { r: 2.2 });
         await g.cine(async () => { await g.say('leccion'); });
         g.toast('C: andar despacito. En el agua se te oye siempre.', { sec: 7 });
@@ -77,7 +79,7 @@ export default {
     { id: 'rotonda', at: 'rS',
       setup(g) { madeja(g, 'rS'); if (g.resuming) g.door('aljibe').open(true); },
       async run(g) {
-        g.door('aljibe').open(true); g.music('afiladores'); g.objective(null); await g.reach('rS', { r: 2.6, marker: false });
+        g.door('aljibe').open(true); g.music('sigilo'); g.objective(null); await g.reach('rS', { r: 2.6, marker: false });
         const a = g.spawn('amolao', 'amolao', 'qMesa', { name: 'Don Amolao', move: true }), c = g.spawn('chiflo', 'chiflo', [16, 0, -7], { name: 'El Chiflo', move: true }), m = g.actor('madeja');
         await g.cine(async () => { a.walkTo(g.pt('qIn'), { speed: 1, wait: false }); await g.say('alto'); });
         m.stop(); m.walkTo(g.pt([-8.1, 0, 0.3]), { speed: 2, wait: false });
@@ -92,7 +94,7 @@ export default {
         gone(g, 'amolao', 'chiflo'); g.door('aljibe').close(false); g.door('aljibe').lock(); g.sfx('gate_slam', 'rW'); g.shake(0.15); await g.wait(1.2); m.follow(pl, FOLLOW);
         await g.say('orden');
         g.thing('mesa', [12.4, 0.8, -10.2], 'Mirar la mesa', () => g.say('mesa'), { once: true, r: 2.4 });
-        g.music('banos'); g.objective('Pasa a la sala de poniente', 'aljibe'); await g.reach('rW', { r: 2.6 }); await g.say('candao');
+        g.music('bed'); g.objective('Pasa a la sala de poniente', 'aljibe'); await g.reach('rW', { r: 2.6 }); await g.say('candao');
         g.toast('En la galería de levante han estao los afilaores. Lo mismo se han dejao algo.', { sec: 5 });
         await g.through('aljibe');
       } },
@@ -124,7 +126,7 @@ export default {
     { id: 'vieja', at: 'hIn',
       setup(g) { gone(g, 'chiflo'); madeja(g, 'hIn'); },
       async run(g) {
-        g.music('piedra'); const m = g.actor('madeja'), V = g.actor('vieja'), G = g.eng.game; V.face(g.pt('hIn'));
+        g.music('hilo'); const m = g.actor('madeja'), V = g.actor('vieja'), G = g.eng.game; V.face(g.pt('hIn'));
         await g.cine(async () => { await g.say('ventana'); });
         g.objective('Sube a la casa de la ventana', 'hStair'); await g.reach('hStair', { r: 1.8 }); g.setGoal?.(null); g.objective('Sube a la casa de la ventana', 'vDoor'); await g.reach('vDoor', { r: 1.4 });
         await g.cine(async () => {
@@ -135,10 +137,10 @@ export default {
         g.flag('candil', true); if (!g.has('candil')) g.give('candil', 1, { name: 'El candil de la Vieja' }); G.hudCounts();
         g.objective('Enciende el candil (Q) y acércate a la paré de la mesa', 'vRey');
         await g.until(() => G.candilOn && flat(g.player.pos, g.pt('vRey')) < 3, { label: 'king', bot: () => { G.candilOn = true; G.hint ??= { type: 'reach', pos: g.pt('vRey') }; } }); G.hint = null; g.objective(null);
-        g.sfx('wish', 'vRey', { vol: 0.5 }); g.hold(true); g.shot([-8.0, 5.1, -37.2], [-9.6, 5.6, -33.1], { fov: 44, move: [-0.05, 0, 0.05] }); await g.wait(2.6); g.release(); await g.say('encendio');
+        g.sfx('wish', 'vRey', { vol: 0.5 }); g.hold(true); g.shot([-8.0, 5.1, -37.2], [-9.6, 5.6, -33.1], { fov: 44, move: [-0.05, 0, 0.05] }); await g.wait(2.6); g.release(); await g.say('encendio'); g.music('st_reveal');
         await g.cine(async () => {
-          g.music('banos'); m.walkTo(g.pt('vMadeja'), { wait: false }); await g.walk('vEspe'); g.player.faceTo = Math.atan2(-1.8, 0.5); m.face(V.pos); g.shot('vCam', '@vieja', { fov: 32, move: [-0.03, 0, 0.02] });
-          await g.say('testigo'); m.setPose(null); await g.say('mitades');
+          g.music('bed'); m.walkTo(g.pt('vMadeja'), { wait: false }); await g.walk('vEspe'); g.player.faceTo = Math.atan2(-1.8, 0.5); m.face(V.pos); g.shot('vCam', '@vieja', { fov: 32, move: [-0.03, 0, 0.02] });
+          await g.say('testigo'); m.setPose(null); g.music('hilo'); await g.say('mitades');
         });
       } },
 
@@ -180,7 +182,7 @@ export default {
         const m = g.actor('madeja'), d = g.world.doors.s2, pl = g.player; g.music('afiladores');
         await g.cine(async () => {
           m.stop(); await Promise.race([m.walkTo(g.pt('s2wheel'), { speed: 3 }), g.wait(2.5)]); m.face(g.pt('s2lock')); g.shot([58.8, 1.9, -17.6], [56, 1.3, -22.6], { fov: 48 });
-          const talk = g.say('avise'); await g.wait(0.9); d.target = 0.34; g.sfx('stone_move', 's2lock'); g.shake(0.35); await talk;
+          const talk = g.say('avise'); await g.wait(0.9); d.target = 0.34; g.sfx('stone_move', 's2lock'); g.shake(0.35); await talk; g.music('st_shut');
         });
         const foe = { hear: 2, sight: 12, run: 3.3, speed: 1.6, catchR: 0.95 }, E = [g.enemy('amolao', 'amolao', [55.6, 0, -25.6], { name: 'Don Amolao', ...foe }), g.enemy('chiflo', 'chiflo', [57, 0, -26.4], { name: 'El Chiflo', ...foe, run: 3 })];
         m.follow(pl, { dist: 1.2, speed: 5 }); let over = false; const t0 = g.time;
@@ -201,7 +203,7 @@ export default {
           await g.say('suelta');
           B.setPose(null); await g.fadeOut(0.12); B.teleport(g.pt('gigante2')); pl.faceTo = Math.PI; m.face(Math.PI); g.shot([56.6, 5.7, 24.6], [56.2, 5.9, 18.6], { fov: 52 }); await g.fadeIn(0.12);
           g.door('giganta').close(false); g.sfx('stone_move', 'gigante'); await g.wait(0.9); g.sfx('gate_slam', 'gigante'); g.shake(0.6); g.burst([56.2, 4.5, 19.2], { n: 40, color: 0x9a9488, speed: 3, life: 0.9 });
-          gone(g, 'amolao', 'chiflo'); g.world.flood.low.rate = 0; g.sfx('wind_gust', 'gigante2'); g.music('abajo'); await g.wait(1.6);
+          gone(g, 'amolao', 'chiflo'); g.world.flood.low.rate = 0; g.sfx('wind_gust', 'gigante2'); g.music('bed'); await g.wait(1.6);
           await g.walk('eEnd'); pl.faceTo = g.pt('eEnd').yaw; m.face(pl.pos); B.face(Math.PI / 2); g.release(); await g.say('despues');
           await g.wait(1); await g.fadeOut(1.4);
         });

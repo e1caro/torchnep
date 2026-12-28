@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, ev, opts, saveOpts, isTouch, rng } from './core.js';
 import { openLock } from './lock.js';
-import { tile, hasTile, chapterInfo, ACTS, KNOT, KEY } from './emblems.js';
+import { tile, hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
+import { rotulo, losa, logoSVG } from './azulejo.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -20,7 +21,9 @@ const ICON = {   // fixed drawings, 24 x 24, stroked in the current colour
 };
 const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${ICON[name] ?? ''}</svg>`; return s; };   // only the fixed table above, never data
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
-const logo = () => art('', '<svg class="logo" viewBox="0 0 2535 1030" role="img" aria-label="Llavisé"><use href="#logo"/></svg>').firstChild;
+const logo = () => art('', logoSVG().svg).firstChild;
+const narrow = () => innerWidth < 700;
+const plaque = (cls, text, o = {}) => put(el('h2', cls), rotulo(text, { cols: narrow() ? 9 : 14, ...o }));   // a heading in tiles
 const paras = (parent, text) => { for (const t of String(text ?? '').split(/\n+/)) if (t.trim()) parent.append(el('p', '', t.trim())); return parent; };
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -40,7 +43,8 @@ function who(speaker) {
 }
 
 const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '', '# Hecho con', 'three.js', 'Jolt Physics', 'Recast Navigation', 'Effekseer', 'postprocessing', 'N8AO', 'Tone.js', 'Yuka', 'inkjs', 'nipplejs', 'tween.js', '',
-  '# Tipografías', ['Texturina', 'Guillermo Torres, Omnibus-Type'], ['Grenze Gotisch', 'Renata Polastri, Omnibus-Type'], '', '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', '', '', 'Ya avisé.'];
+  '# El plano', ['Las calles y las casas de Sevilla', '© OpenStreetMap contributors, Overture Maps Foundation · ODbL'], '',
+  '# Tipografías', ['Ibarra Real Nova', 'José María Ribagorda'], ['Vidaloka, en los azulejos', 'Cyreal'], '', '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', '', '', 'Ya avisé.'];
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
@@ -79,7 +83,7 @@ export class UI {
     // top left column: the objective, the stealth meter on touch screens (the stick has the bottom corner), then notices
     this.left = el('div'); this.left.id = 'left'; put(this.left, this.objEl, this.touch ? this.stEl : null, this.toastEl);
     put(hud, this.awEl, this.markEl, counts, this.touch ? null : this.stEl, this.promptEl);
-    this.tcard = el('div'); this.tcard.id = 'tcard'; put(this.tcard, put(el('div', 'tc'), this.tcTile = el('div', 'tc-tile'), put(el('div', 'tc-w'), this.tcCh = el('div', 'tc-ch'), this.tcAct = el('div', 'tc-act'), this.tcT = el('div', 'tc-t'), this.tcSub = el('div', 'tc-sub'))));
+    this.tcard = el('div'); this.tcard.id = 'tcard'; put(this.tcard, put(el('div', 'tc'), this.tcTile = el('div', 'tc-tile'), put(el('div', 'tc-w'), this.tcAct = el('div', 'tc-act'), this.tcT = el('div', 'tc-t'), this.tcSub = el('div', 'tc-sub'))));
     // dialogue
     this.dlg = el('div'); this.dlg.id = 'dlg'; const box = el('div', 'dl-box');
     this.dlName = el('div', 'dl-name'); this.dlText = el('div', 'dl-text'); put(this.dlText, this.dlShown = el('span'), this.dlRest = el('span', 'rest')); this.dlMore = el('div', 'dl-more'); this.chEl = el('div', 'dl-choices');
@@ -92,7 +96,7 @@ export class UI {
     for (const n of [this.modals, this.dlg]) n.addEventListener('contextmenu', e => e.preventDefault());
     this.barkEl = el('div'); this.barkEl.id = 'barks'; this.barks = [];
     this.loadEl = el('div'); this.loadEl.id = 'loading'; this.loadEl.setAttribute('role', 'status');
-    put(this.loadEl, put(el('div', 'ld'), this.loadTile = el('div', 'ld-tile'), this.loadT = el('div', 'ld-t'), art('ld-d', KEY), el('div', 'ld-k', 'Un momentito…')));
+    put(this.loadEl, put(el('div', 'ld'), this.loadTile = el('div', 'ld-tile'), this.loadT = el('div', 'ld-t'), put(el('div', 'ld-d'), ...Array.from({ length: 7 }, () => el('i'))), el('div', 'ld-k', 'Un momentito…')));
     put(this.root, hud, this.barkEl, this.left, this.tcard, this.dlg, this.modals, this.loadEl);
     this.bootEl = byId('boot'); this.bootFill = byId('boot-fill'); this.bootLabel = byId('boot-label');
   }
@@ -103,8 +107,8 @@ export class UI {
 
   // ------------------------------------------------------------------ loading
   /** The screen between chapters. id: the chapter being opened, for its tile. */
-  loading(on, title, id = null) { if (on) { this.loadTile.innerHTML = tile(id); this.loadT.textContent = title ?? ''; this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
-  boot(p, label) { if (this.bootFill) this.bootFill.style.setProperty('--p', clamp(p).toFixed(3)); if (label != null && this.bootLabel) this.bootLabel.textContent = label; }
+  loading(on, title, id = null) { if (on) { this.loadTile.innerHTML = tile(id); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
+  boot(p, label) { this.bootEl?.style.setProperty('--p', clamp(p).toFixed(3)); if (label != null && this.bootLabel) this.bootLabel.textContent = label; }
   bootDone() { this.boot(1); this.bootEl?.classList.add('gone'); }
 
   // ------------------------------------------------------------------ the stack of menu screens
@@ -177,7 +181,7 @@ export class UI {
     const c = e.code; this._lp?.onKey(e, false);
     if (this._scope() && c === 'Space') e.preventDefault();
   }
-  _panel(title, sub, cls = '') { const p = el('div', 'panel ' + cls); if (title) p.append(el('h2', 'p-title', title)); if (sub) p.append(el('div', 'p-sub', sub)); if (title) p.append(el('div', 'azu p-azu')); return p; }
+  _panel(title, sub, cls = '') { const p = el('div', 'panel ' + cls); if (title) p.append(plaque('p-title', title)); if (sub) p.append(el('div', 'p-sub', sub)); if (title) p.append(el('div', 'azu p-azu')); return p; }
   _confirm(title, text, yes = 'Sí', no = 'No') {
     return new Promise(res => {
       const p = this._panel(title), done = v => { this._pop(s); res(v); }; if (text) p.append(el('p', 'p-text', text));
@@ -209,7 +213,7 @@ export class UI {
         const act = ACTS.find(a => c.n <= a.to) ?? ACTS.at(-1); let grid = grids.get(act);
         if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); p.append(put(el('section', 'act'), h, grid)); }
         const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'); b.innerHTML = tile(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked);
-        put(b, put(t, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), c.unlocked ? c.title : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
+        put(b, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), put(t, c.unlocked ? losa(c.title, { cols: 9 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
       }
       put(p, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));
       const s = this._push(p, { pause: this._paused, back: () => done(null) });
@@ -261,7 +265,7 @@ export class UI {
   openCodex(id) { if (!this.eng.fast) this._codex(id); }
   _codex(startId = null) {
     const { entries, got } = this.cx, p = el('div', 'panel codex'), list = el('div', 'cx-list'), page = el('div', 'cx-page');
-    p.append(put(el('div', 'cx-head'), el('h2', 'p-title', 'Códice'), el('div', 'p-sub', `Llevas ${got.size} de ${entries.length}`), el('div', 'azu p-azu')));
+    p.append(put(el('div', 'cx-head'), plaque('p-title', 'Códice'), el('div', 'p-sub', `Llevas ${got.size} de ${entries.length}`), el('div', 'azu p-azu')));
     const kinds = [['legend', 'Leyendas'], ['person', 'Gente'], ['place', 'Lugares']], btns = new Map(); let sel = null;
     const show = (e, b) => {
       sel = e; for (const x of btns.values()) x.classList.toggle('sel', x === b); page.replaceChildren(); page.scrollTop = 0;
@@ -308,8 +312,9 @@ export class UI {
   /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
   title(text, sub, sec = null, id = null) {
     const ch = chapterInfo(id); sec ??= ch ? 4.4 : 3.2; this.tcard.classList.toggle('plate', !!ch); this.tcard.classList.toggle('plain', !ch); this.tcTile.innerHTML = ch ? tile(id) : '';
-    this.tcCh.textContent = !ch ? '' : ch.epilogue ? 'Epílogo' : 'Capítulo ' + ROMAN[ch.n]; this.tcAct.textContent = ch?.act ? `${ch.act.name}: ${ch.act.title}` : '';
-    this.tcT.textContent = text ?? ''; this.tcSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map(t => el('span', '', t)));
+    const top = !ch ? '' : ch.epilogue ? 'Epílogo' : 'Capítulo ' + ROMAN[ch.n]; this.tcAct.textContent = ch?.act ? `${ch.act.name}: ${ch.act.title}` : '';
+    this.tcT.replaceChildren(...(text ? [rotulo(text, { top, cols: narrow() ? 8 : 12 })] : []));
+    this.tcSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => i || !ch ? el('i', '', t) : losa(t, { cols: narrow() ? 16 : 99 })));
     if (this.eng.fast) return new Promise(r => setTimeout(r, 20));
     this.tcard.classList.add('on');
     return new Promise(r => setTimeout(() => { this.tcard.classList.remove('on'); setTimeout(r, 700); }, sec * 1000));
@@ -378,12 +383,13 @@ export class UI {
   // ------------------------------------------------------------------ dialogue
   line(speaker, text, { side = null, auto = 0 } = {}) {
     this._endLine(); this._stale = false; const w = who(speaker); text = String(text ?? '');
-    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this.dlName.textContent = w.name; this.dlg.style.setProperty('--who', w.color);
+    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this._name(w.name, w.color); this.dlg.style.setProperty('--who', w.color);
     this.dlText.hidden = false; this.dlText.classList.toggle('narr', !w.name); this.dlMore.classList.remove('on'); this._idle = 0; this.dlText.setAttribute('aria-label', (w.name ? w.name + ': ' : '') + text);
     if (this.eng.fast) { this.dlShown.textContent = text; this.dlRest.textContent = ''; return new Promise(r => setTimeout(r, 12)); }
     this.dlShown.textContent = ''; this.dlRest.textContent = text;
     return new Promise(res => { this._line = { text, n: 0, shown: 0, hold: 0, voice: w.voice, blip: 0, done: false, auto, wait: 0, res, t0: performance.now() }; });
   }
+  _name(name, color) { if (this._named === name + color) return; this._named = name + color; this.dlName.replaceChildren(...(name ? [losa(name, { band: color })] : [])); }   // who speaks: a slab with their colour round it
   _endLine() { const l = this._line; if (!l) return; this._line = null; this.dlMore.classList.remove('on'); this._idle = 0; l.res(); }
   _advance(force = false) {
     const l = this._line, now = performance.now(); if (!l) return; if (!force && (now - this._advAt < 140 || now - l.t0 < 160)) return; this._advAt = now;
@@ -412,7 +418,7 @@ export class UI {
     labels = (labels ?? []).map(String); this._endLine(); if (this._stale) { this._stale = false; this.dlShown.textContent = ''; this.dlRest.textContent = ''; }
     if (this.eng.fast || !labels.length) return Promise.resolve(clamp(this.eng.botChoice?.(labels) ?? 0, 0, Math.max(0, labels.length - 1)));
     return new Promise(res => {
-      this.dlg.classList.add('on'); this.dlMore.classList.remove('on'); this.dlText.hidden = !(this.dlShown.textContent || this.dlRest.textContent); if (this.dlText.hidden) this.dlName.textContent = '';
+      this.dlg.classList.add('on'); this.dlMore.classList.remove('on'); this.dlText.hidden = !(this.dlShown.textContent || this.dlRest.textContent); if (this.dlText.hidden) this._name('');
       const done = i => { this.chEl.replaceChildren(); this.chEl.classList.remove('gap'); this._choice = null; this._idle = 0; this._sync(); this._relock(); res(i); };
       this.chEl.replaceChildren(...labels.map((t, i) => put(this._btn('ch', null, () => done(i)), el('b', '', String(i + 1)), el('span', '', t)))); this.chEl.classList.toggle('gap', !this.dlText.hidden);
       this._choice = { done, n: labels.length }; this._sync(); this._focus(this.chEl.firstChild, false);
@@ -429,13 +435,13 @@ export class UI {
     return new Promise(res => { const done = v => { this._pop(s); res(v); }, node = build(done), s = this._push(node, { pause, scrim, cls, back: node._back ? () => node._back() : null }); });
   }
   caught(text, title, foot) {
-    return this._card(done => { const c = el('div', 'card'); put(c, el('div', 'big', title ?? 'Te han visto, quilla'), el('div', 'azu')); paras(c, text ?? 'Te han cogío.'); if (foot) paras(c, foot); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Otra vez', () => done(), { def: true }))); return c; }, { scrim: 'red' });
+    return this._card(done => { const c = el('div', 'card'); put(c, plaque('big', title ?? 'Te han visto, quilla', { ink: '#8c2f22', cols: narrow() ? 9 : 12 }), el('div', 'azu')); paras(c, text ?? 'Te han cogío.'); if (foot) paras(c, foot); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Otra vez', () => done(), { def: true }))); return c; }, { scrim: 'red' });
   }
   letter(title, body) {
     return this._card(done => { const c = el('div', 'letter'); if (title) c.append(el('h3', '', title)); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn', 'Guardar', () => done(), { def: true, sfx: 'page' }))); c._back = done; this._sfx('page'); return c; });
   }
   ending(title, body) {
-    return this._card(done => { const c = el('div', 'card end'); put(c, el('div', 'big', title ?? 'Fin'), el('div', 'azu')); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Seguir', () => done(), { def: true }))); return c; }, { pause: false, scrim: 'black' });
+    return this._card(done => { const c = el('div', 'card end'); put(c, plaque('big', title ?? 'Fin', { cols: narrow() ? 9 : 12 }), el('div', 'azu')); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Seguir', () => done(), { def: true }))); return c; }, { pause: false, scrim: 'black' });
   }
   async shop({ items = [], duende = 0, title = 'El Jueves', sub = 'Lo que compra tu duende' } = {}) {
     const bought = []; if (this.eng.fast) return bought; let purse = duende;

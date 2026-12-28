@@ -42,7 +42,7 @@ function ojos(g) {
 const gente = g => { const c = [['sisebuta', 'gente1', 41, 'f', 'Sisebuta'], ['toni', 'gente4', 52, 'f', 'Toñi'], ['eulogio', 'gente2', 63, 'm', 'Eulogio'], ['remigio', 'gente3', 74, 'm', 'Remigio']]; for (const [id, at, seed, sex, name] of c) g.spawn(id, 'folk', at, { seed, sex, name, fixed: true }); };
 
 export default {
-  title: 'Maese Pérez', sub: 'Santa Inés de Abajo · la víspera', district: 'santaines', music: 'abajo', start: 'start',
+  title: 'Maese Pérez', sub: 'Santa Inés de Abajo · la víspera', district: 'santaines', music: 'claustro', start: 'start',
   caught: { familiar: '«Queda usté detenía por alteración del orden y por ruido de llaves.»' },
 
   setup(g) {
@@ -155,7 +155,7 @@ export default {
     { id: 'vozhumana', at: 'sIn',
       setup(g) { g.door('claustro').open(); cinta(g, 'claustro'); g.despawn('ortiz', 'benitez', 'farol'); g.door('voz').open(); madeja(g, 'sIn'); },
       async run(g) {
-        const m = g.actor('madeja'); g.door('voz').close(); g.music('piedra'); await g.cine(async () => { g.shot('sCam1', 'sSello', { fov: 52, move: [-0.05, 0, -0.05] }); await g.say('voz', { cam: 'keep' }); });
+        const m = g.actor('madeja'); g.door('voz').close(); g.music('hilo'); await g.cine(async () => { g.shot('sCam1', 'sSello', { fov: 52, move: [-0.05, 0, -0.05] }); await g.say('voz', { cam: 'keep' }); });
         for (;;) { g.objective('Abre el lacre de la voz humana, de oído', 'sSello'); await g.use('lacreV', { at: g.pt('sTask').clone().setY(1.2), label: 'Escuchar el lacre', r: 2.2 }); g.player.setPose('hold'); const ok = await g.lockpick({ pins: 5, kind: 'abajo', title: 'La voz humana', notes: true, id: 'ch06/voz_humana' }); g.player.setPose(null); if (ok) break; }
         await g.cine(async () => {
           lacre(g, 4); put(g, 'madeja', 'sMad'); m.face(g.pt('sSello')); g.shot('sCam2', '@madeja', { fov: 34, move: [0.02, 0, 0.02] }); await g.say('voces', { cam: 'keep' }); await g.wait(2); g.codex('vozhumana');
@@ -177,7 +177,7 @@ export default {
         let found = false, fails = 0, busy = false, nt = g.time + 1; tick(g, 'horn', () => { if (found) return true; if (g.time > nt && !busy) { nt = g.time + 4.2; g.sfx('organ_note', 'bocinaP', { pitch: tone(4), vol: 0.8 }); } return false; });
         const its = H.nichos.map((n, i) => g.thing('nicho' + i, n.pos, `Escuchar la caja: ${n.n}`, async () => { busy = true; g.sfx('organ_note', n.pos, { pitch: i === BUENO ? tone(4) : tone([0, 2, 6, 1, 7, 3][i % 6]) * 0.75, vol: i === BUENO ? 0.9 : 0.45 }); await g.wait(1); busy = false; nt = g.time + 1.2; if (i === BUENO) found = true; else if (++fails === 1) await g.say('nicho_mal'); else if (fails === 4) { g.toast('Fíjate en las primeras cajas, a la derecha.', { sec: 5 }); g.objective('Busca la caja que suena como la bocina', H.nichos[3].pos); } }, { r: 1.7 }));
         g.objective('Busca la caja que suena igual que la bocina'); await g.until(() => found, { label: 'niche', bot: () => { if (!G.hint) G.hint = { type: 'use', pos: its[BUENO].pos, it: its[BUENO] }; } }); G.hint = null; for (const i of its) i.enabled = false;
-        await g.cine(async () => { m.stop(); g.release(); await g.say('nicho_bien'); }); g.flag('keys', 3); g.give('key', 1, { name: 'La tercera llave: la Puerta Osario' }); G.hudCounts(); m.follow(g.player, FOLLOW);
+        await g.cine(async () => { m.stop(); g.release(); await g.say('nicho_bien'); g.music('st_key'); }); g.flag('keys', 3); g.give('key', 1, { name: 'La tercera llave: la Puerta Osario' }); G.hudCounts(); m.follow(g.player, FOLLOW);
         g.objective('Vuelve arriba con Maese Pérez', 'crUp'); await g.use('subir', { at: g.pt('crUp').clone().setY(-11.2), label: 'Subir a la iglesia', r: 2.2 }); await g.fadeOut(0.7);
       } },
 
@@ -187,8 +187,8 @@ export default {
         const m = g.actor('madeja'), M = g.actor('maese'), w = g.world, H = w.handles, pl = g.player; g.objective(null);
         await g.cine(async () => {
           await g.fadeOut(0.1); g.place('lEspe'); put(g, 'madeja', 'lMad'); m.face(M.pos); pl.faceTo = Math.atan2(M.pos.x - pl.pos.x, M.pos.z - pl.pos.z); M.setPose('listen'); await g.fadeIn(0.8); await g.say('arriba');
-          M.setPose('play'); g.music('cabeza'); g.shot('lCam3', 'tubos', { fov: 46, move: [0, 0.03, 0.02] }); await g.wait(2); await g.say('lavoz', { cam: 'keep' }); m.setPose('kneel'); g.shot('lCam2', '@madeja', { fov: 32, move: [-0.02, 0, -0.02] }); await g.wait(3.5); m.setPose(null); g.release();
-          await g.say('rabia'); if (g.flag('madeja_rage') === 'held') pl.setPose(null); await g.wait(1); await g.say('llaves');
+          M.setPose('play'); g.music('silence', { sec: 0 }); g.shot('lCam3', 'tubos', { fov: 46, move: [0, 0.03, 0.02] }); await g.wait(2); await g.say('lavoz', { cam: 'keep' }); m.setPose('kneel'); g.shot('lCam2', '@madeja', { fov: 32, move: [-0.02, 0, -0.02] }); await g.wait(3.5); m.setPose(null); g.release();
+          g.music('hilo'); await g.say('rabia'); if (g.flag('madeja_rage') === 'held') pl.setPose(null); await g.wait(1); await g.say('llaves');
         });
       } },
 
@@ -205,7 +205,7 @@ export default {
         g.objective('Baja al río', g.world.points.rio); await g.reach(g.world.points.rio, { r: 2 });
         await g.cine(async () => {
           put(g, 'madeja', [-2.9, -12, -3.2]); m.face(g.pt([-2.9, -12, -4.2])); g.shot([-1.2, -10.1, -1.2], '@madeja', { fov: 40 }); g.door('rio').close(false); await g.say('rio2', { cam: 'keep' }); await g.fadeOut(0.5);
-          g.music('triana'); g.place(g.world.points.rio); put(g, 'madeja', 'rioMad'); m.face(g.player.pos); g.player.faceTo = Math.PI; g.shot('rioCam2', 'rioCam', { fov: 58, move: [-0.1, 0, 0] }); await g.fadeIn(0.8); await g.wait(2.5); g.release(); await g.say('final');
+          g.music('organo'); g.place(g.world.points.rio); put(g, 'madeja', 'rioMad'); m.face(g.player.pos); g.player.faceTo = Math.PI; g.shot('rioCam2', 'rioCam', { fov: 58, move: [-0.1, 0, 0] }); await g.fadeIn(0.8); await g.wait(2.5); g.release(); await g.say('final');
           m.walkTo(g.pt('rioFin'), { speed: 1.5, wait: false }); g.shot('rioCam2', 'rioFin', { fov: 44, move: [0, 0.06, 0] }); await g.walk('rioFin'); await g.fadeOut(1.2);
         });
       } },

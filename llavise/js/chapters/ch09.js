@@ -79,9 +79,9 @@ export default {
   beats: [
     // 1. The patio
     { id: 'patio', at: 'start',
-      setup(g) { madeja(g, [2.6, 45, 38]); },
+      setup(g) { madeja(g, [-21, 45, 76]); },
       async run(g) {
-        await g.cine(async () => { g.shot([-2.6, 46.6, 31.5], '@player', { fov: 42, move: [0.04, 0, 0.04] }); await g.wait(1); g.release(); await g.say('llegada'); g.codex('patio_naranjos'); });
+        await g.cine(async () => { g.shot([-26.2, 46.6, 69.5], '@player', { fov: 42, move: [0.04, 0, 0.04] }); await g.wait(1); g.release(); await g.say('llegada'); g.codex('patio_naranjos'); });
         g.thing('edicto', 'edicto', 'Leer el edicto', () => g.say('edicto'), { once: true, r: 1.9 });
         g.objective('Busca la puerta de la torre', 'quinto'); await g.reach('quinto', { r: 3 });
         const q = g.actor('quinto'); q.face(g.player.pos); await g.cine(() => g.say('quinto'));
@@ -244,7 +244,7 @@ export default {
     { id: 'levante', at: 'frente',
       setup(g) { for (const k of [0, 1, 2, 3]) unwrap(g, k); madeja(g, 'frenteM').stop(); giganta(g, HALF); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' }); },
       async run(g) {
-        const m = g.actor('madeja'), B = g.actor('giganta'); g.safe(true); gutter(g, 0, true); g.music('organo'); g.loop('wind', true, 'pivot'); for (const e of g.actors.enemies) e.stun(8);
+        const m = g.actor('madeja'), B = g.actor('giganta'); g.safe(true); gutter(g, 0, true); g.music('titulo', { now: true }); g.loop('wind', true, 'pivot'); for (const e of g.actors.enemies) e.stun(8);
         await g.wait(1.2); await g.fadeOut(0.5); g.despawn('farol5', 'farol6'); g.place('frente', 0); m.stop().teleport(g.pt('frenteM'), HALF); B.face(1.9);
         await g.cine(async () => {
           g.player.faceTo = 0; g.shot([-1.5, -22.6, 19.4], '@giganta', { fov: 46, move: [0.05, 0.01, 0] }); await g.fadeIn(0.8); g.wait(2.2).then(() => { B.face(HALF); g.shake(0.2); }).catch(() => {});
@@ -253,7 +253,7 @@ export default {
         });
         g.music('giralda'); m.follow(g.player, FOLLOW); g.objective('Sal por la trampilla', 'hatch'); await g.reach('hatch', { r: 1.7 });
         await g.cine(async () => {
-          const q = g.actor('quinto'); q.teleport(g.pt([-0.3, -24.95, 20.9])); q.face(g.player.pos); m.stop(); await g.say('salida'); q.setPose(null);
+          const q = g.actor('quinto'); q.teleport(g.pt([-0.3, -24.95, 20.9])); q.face(g.player.pos); m.stop(); await g.say('salida'); g.music('st_end'); q.setPose(null);
           g.sfx('lock_open'); g.sfx('door_creak'); await g.fadeOut(1.6); g.loop('wind', false); g.sfx('gate_slam'); await g.wait(1.2);
         });
       } },

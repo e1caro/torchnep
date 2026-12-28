@@ -84,41 +84,48 @@ export function makeRegadera() {
   add(new THREE.CylinderGeometry(0.085, 0.095, 0.2, 20), 0, -0.16, 0.06); add(new THREE.CylinderGeometry(0.012, 0.018, 0.3, 10), 0, -0.1, 0.25, 1.0); add(new THREE.CylinderGeometry(0.045, 0.014, 0.05, 14), 0, -0.01, 0.385, 1.0); add(new THREE.TorusGeometry(0.075, 0.008, 6, 18, PI), 0, -0.07, 0.05); return g;
 }
 
-export function buildMorning(w) {
+/** The corral de vecinos off Plaza de los Venerables, open by day, with a locked store room in it. w is the frame it was drawn in. */
+export function buildCorral(w) {
   const P = w.P, K = w.K;
-  // the wall is only a wall this morning
-  w.add(w.U.cityWall({ len: 7.8, h: 8, towers: 0 }), -45, -55.1, 0);
-
-  // the corral de vecinos east of the moto's square, its gate open by day, and a locked store room in it
   const corral = plaza(w, 20.4, 0, 6, 6, { sides: { w: { mouth: 0 }, s: null }, seed: 23, trees: 1, lit: 0, floors: 2, mat: 'barro' });
   wallRun(w, 14.4, 6.2, 17.9, 6.2, { h: 3.2, t: 0.4, zocalo: 'almagra' }); wallRun(w, 19.2, 6.2, 26.4, 6.2, { h: 3.2, t: 0.4, zocalo: 'almagra' }); w.box('cal', [1.3, 0.7, 0.4], [18.55, 2.85, 6.2]);
   w.door('trastero', K.door({ w: 1.3, h: 2.5, kind: 'plank' }), 18.55, 6.2, 180, { locked: true, pins: 3, kind: 'hierro', title: 'El trastero del corral', duende: 4 });
   w.ground('barro', 16.6, 6, 20.5, 9.4); w.box('cal', [0.3, 3.2, 3.2], [16.7, 1.6, 7.9]); w.box('cal', [0.3, 3.2, 3.2], [20.4, 1.6, 7.9]); w.box('cal', [4, 3.2, 0.3], [18.55, 1.6, 9.4]); w.box('madera', [4.1, 0.16, 3.4], [18.55, 3.24, 7.9]);
-  w.lamp([18.55, 2.6, 8], { intensity: 0.7, range: 6 }); w.pickup('tile', 19.4, 8.5, null, { codex: 'tile_juderia', n: 3 }); w.add(P.caja({ seed: 4 }), 17.4, 8.7, 12); w.add(P.barril({}), 17.4, 7.3, 0); w.add(P.cantaro({ kind: 'tinaja' }), 19.7, 7.2, 0);
+  w.lamp([18.55, 2.6, 8], { intensity: 0.7, range: 6 }); w.pickup('tile', 19.4, 8.5, 0, { codex: 'tile_juderia', n: 3 }); w.add(P.caja({ seed: 4 }), 17.4, 8.7, 12); w.add(P.barril({}), 17.4, 7.3, 0); w.add(P.cantaro({ kind: 'tinaja' }), 19.7, 7.2, 0);
   w.add(w.U.well(), 21.6, -1.6, 0); w.add(P.tendedero({ len: 5, seed: 3 }), 22.5, 3.1, 0, 2.5); w.add(P.mesa({}), 17.4, -3.2, 0); w.add(P.silla({ seed: 6 }), 16.6, -3.2, 90); w.add(P.silla({ seed: 7 }), 18.3, -3.2, -90);
   for (const [x, z, s] of [[15.2, 5.2, 1], [16.4, 5.5, 4], [20.6, 5.5, 6], [25.7, 5.3, 2], [25.6, -5.2, 3], [15.2, -5.2, 5]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, s * 40); w.add(P.buganvilla({ w: 4, h: 2.4 }), 23, 5.95, 180, 3.2);
   w.pickup('duende', 25.2, -4.2); w.pickup('duende', 25.2, 4.4); w.point('corral', 20.4, 0); w.point('vecina', 16.62, -3.2, null, 90); w.point('vecino', 18.28, -3.2, null, -90);
+  return corral;
+}
+
+/** What the morning adds. F: the frames of santacruz.js (each scene in the coordinates it was written in). */
+export function buildMorning(w, F) {
+  const P = w.P, { B, E, K } = F;
+  // the wall is only a wall this morning
+  w.add(w.U.cityWall({ len: 7.8, h: 8, towers: 0 }), -45, -55.1, 0);
+  const corral = buildCorral(K);
 
   // the three covers that are doorbells, and the fourth that opens
-  for (const [n, x, z] of [['tapaA', -3.4, 1.2], ['tapaD', -45.4, 2.2], ['tapaC', -47.4, -49.2]]) { w.add(P.tapaNo8do({}), x, z, 0, 0.012); w.point(n, x, z); }
-  const hole = makeHole(w, 43, -50.2);
+  for (const [n, x, z] of [['tapaA', -66.6, 14.6], ['tapaD', -9.3, -30.7], ['tapaC', -46.2, -48.6]]) { w.add(P.tapaNo8do({}), x, z, 0, 0.012); w.point(n, x, z); }
+  const hole = makeHole(w, ...E.at(43, -50.2)); hole.root.rotation.y = Math.PI;
 
-  // morning life: awnings over the alleys, washing, a café opening
-  w.add(P.toldoCalle({ len: 9, width: 3, y: 5.4, seed: 2 }), 0, -20, 0); w.add(P.toldoCalle({ len: 9, width: 3, y: 5.6, seed: 5 }), -23, -46, 90); w.add(P.toldoCalle({ len: 8, width: 3, y: 5.4, seed: 8 }), 22, -46, 90);
-  w.add(P.tendedero({ len: 5, seed: 2 }), -43, 6.2, 0, 2.6); w.add(P.mesa({}), 5.4, -53.2, 0); w.add(P.silla({ seed: 11 }), 6.2, -53, -100); w.add(P.silla({ seed: 12 }), 4.6, -53.4, 80);
+  // morning life: awnings over the streets, washing, a café opening
+  w.add(P.toldoCalle({ len: 9, width: 3, y: 5.4, seed: 2 }), -45, 18.6, 90); w.add(P.toldoCalle({ len: 9, width: 2.6, y: 5.6, seed: 5 }), -1.5, -4, 0); w.add(P.toldoCalle({ len: 8, width: 2.8, y: 5.4, seed: 8 }), 1.4, 58, 0);
+  w.add(P.tendedero({ len: 5, seed: 2 }), -12.3, -38.9, 0, 2.9); w.add(P.mesa({}), -13.6, 45.2, 0); w.add(P.silla({ seed: 11 }), -12.8, 45.4, -100); w.add(P.silla({ seed: 12 }), -14.4, 45, 80);
   // Encarna's pots and her sill with the plate on it
-  for (const [z, s] of [[-51.9, 2], [-51.1, 5], [-48.7, 7]]) w.add(P.maceta({ kind: 'floor', seed: s }), 9.35, z, s * 30); w.box('piedra', [0.42, 0.75, 1.1], [9.55, 0.375, -47.3]);
+  for (const [z, s] of [[-51.9, 2], [-51.1, 5], [-48.7, 7]]) B.add(P.maceta({ kind: 'floor', seed: s }), 9.35, z, s * 30); B.box('piedra', [0.42, 0.75, 1.1], [9.55, 0.375, -47.3]);
   const plate = new THREE.Group(), c = own(new THREE.MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.25 })), t = own(new THREE.MeshStandardMaterial({ color: 0xd9a540, roughness: 0.7 })), dish = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.02, 28), c), tort = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.035, 28), t);
-  tort.position.y = 0.026; dish.castShadow = tort.castShadow = true; plate.add(dish, tort); plate.position.set(9.5, 0.762, -47.3); w.root.add(plate);
-  for (const [x, z] of [[-8.4, -54.6], [-38.4, -40.2], [36.2, -39.4], [-38.2, 6.6]]) w.pickup('duende', x, z);
+  const [px, pz] = B.at(9.5, -47.3); tort.position.y = 0.026; dish.castShadow = tort.castShadow = true; plate.add(dish, tort); plate.position.set(px, 0.762, pz); w.root.add(plate);
+  for (const [x, z] of [[3.4, 45], [-43.6, -42.4], [17, 98.6], [-8.6, -38.6]]) w.pickup('duende', x, z);
 
   // people who go about their morning. They keep off the truck's way.
-  w.folk(5, 1.5, -55, 9, -38.5, { above: true }); w.folk(3, -9, -55, -2.5, -49, { above: true }); w.folk(4, -52, -7, -38, 7, { above: true }); w.folk(6, 36, -53, 50, -39, { above: true }); w.folk(2, -7, -3, -3, 7, { above: true });
+  w.folk(5, -14, 38, -6, 46, { above: true }); w.folk(3, -13, 28, -8, 34, { above: true }); w.folk(3, -15, -37, -9, -31, { above: true }); w.folk(6, -1, 97, 16, 116, { above: true }); w.folk(2, -77, 19, -73, 21.6, { above: true });
 
-  w.point('despertar', -45, -53.5, null, 0); w.point('camHilo', -44.1, -52.5, 1.05); w.point('muroV', -45, -53.8, 0.1); w.point('choque', -10.3, -46, null, -90); w.point('turista', -15.5, -46, null, 90); w.point('acomp', -17.2, -45.6, null, 90);
-  w.point('gruista', -0.4, 0.9, null, 90); w.point('senora', -1.6, -42.6); w.point('senora2', -8.6, -41.4);
-  // the truck's road: out of the moto's square, up the alley, round the fountain, west down the Callejón del Agua
-  const road = new THREE.CatmullRomCurve3([[1.0, 1.4], [0.9, -1.5], [0.35, -5], [0, -9], [0, -20], [0, -31], [-0.1, -35.6], [-1.3, -38], [-4.3, -39.9], [-7.2, -42.6], [-9.4, -45.2], [-12.4, -46], [-18, -46], [-26, -46], [-33, -46]].map(([x, z]) => V(x, 0, z)), false, 'centripetal');
-  for (const l of w.lamps) if (l.pos.z < 6.5 || l.pos.x < 16) l.intensity *= 0.06;     // the street lamps are out (not the one in the store room)
-  return { grua: makeGrua(w), felpudo: makeFelpudo(w, 43.1, -49.35, 0.08), hole, plate, road, corral };
+  w.point('despertar', -45, -53.5, null, 0); w.point('camHilo', -44.1, -52.5, 1.05); w.point('muroV', -45, -53.8, 0.1); w.point('choque', 6.6, 17.2, null, 143); w.point('turista', 11.6, 8, null, -37); w.point('acomp', 12.3, 5, null, -37);
+  w.point('gruista', -70.4, 15.7, null, 0); w.point('senora', -1.2, 25.4); w.point('senora2', 0.6, 19.6);
+  // the truck's road: out of Venerables, along Calle Gloria, round the fountain of Doña Elvira, and away by the Callejón del Agua
+  const road = new THREE.CatmullRomCurve3([[-70.9, 17.1], [-67.5, 17.3], [-62.5, 18], [-57, 18.5], [-47, 18.8], [-36, 18.5], [-31.8, 17.5], [-28, 16.7], [-20, 16.2], [-15.2, 17.4], [-11.2, 20.6], [-6, 22.4], [-0.5, 20.8], [5, 17.6], [8.6, 14.8], [10.6, 11.4], [11.6, 6], [13.2, -2], [14.9, -12], [15.1, -20]].map(([x, z]) => V(x, 0, z)), false, 'centripetal');
+  for (const l of w.lamps) if (Math.hypot(l.pos.x + 67.5, l.pos.z - 3.6) > 3) l.intensity *= 0.06;     // the street lamps are out (not the one in the store room)
+  const [fx, fz] = E.at(43.1, -49.35);
+  return { grua: makeGrua(w), felpudo: makeFelpudo(w, fx, fz, Math.PI + 0.08), hole, plate, road, corral };
 }

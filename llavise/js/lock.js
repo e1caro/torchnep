@@ -10,6 +10,7 @@
 // The simulations know nothing of the DOM, so tests/lock_solve.mjs can play them all in node.
 // BOOK, below, sets type and difficulty of every lock in the game. All text the player reads is andaluz (STORY.md).
 import { clamp, damp, lerp, rng, store } from './core.js';
+import { rotulo, losa } from './azulejo.js';
 
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const SCALE = [0, 2, 3, 5, 7, 9, 10, 12].map(s => s + 2);          // D dorian, in semitones above C4
@@ -20,7 +21,7 @@ export const BOOK = {
   'ch01/encarna': { family: 'pines', d: 1, lesson: true, types: 'nn', picks: 5 },
   'ch01/postigo': { family: 'pines', d: 1, types: 'nsn', timeK: 2 },
   'santacruz/postigo': { family: 'pines', d: 1, types: 'nsn' },
-  'santacruz_morning/trastero': { family: 'pines', d: 2, types: 'nrs' },
+  'santacruz/trastero': { family: 'pines', d: 2, types: 'nrs' },
   'ch02/casa': { family: 'pines', d: 2, types: 'nnnnn', refuse: true },
   'jueves/trastero': { family: 'candao', d: 1 },
   'jueves/corral': { family: 'candao', d: 2 },
@@ -295,7 +296,7 @@ class Cadena extends Lock {
   static zones = [[0, 0.5, 'soft', 'Trabajar'], [0.5, 0.72, 'off', ''], [0.72, 1, 'ok', 'Aguantar']];
   static how = ['La cadena tiene el río entero tirando. Viene **a golpes de agua**, y la tercera ola siempre es la gorda.', 'Entre ola y ola, afloja el torno y **empuja el perno** que tiemble. Tiene un diente a la mitá: ahí descansa.', 'Cuando se te venga la ola, **suelta la ganzúa y aguanta el torno** arriba. Si no, se te cierra un eslabón, o te quedas sin ganzúa.'];
   constructor(o, env) { super(o, env); this.grips = true; this.picks = 4 + (o.skill > 1 ? 1 : 0); this.order = P_shuffle(o.n, o.r); this.P = Array.from({ length: o.n }, () => ({ q: 0, set: false, flash: 0, bad: 0 })); this.wave = 0; this.k = 0; this.next(); this.pull = 0; this.jolt = 0; }
-  next() { this.k++; this.big = this.k % 3 === 0; this.slack = Math.max(2.3, 3.7 - 0.18 * this.got) * (this.k === 1 ? 1.5 : 1) * (1 + 0.05 * this.o.skill); this.ph = 0; this.judged = false; this.rung = false; }
+  next() { this.k++; this.big = this.k % 3 === 0; this.slack = Math.max(2.3, 3.7 - 0.18 * this.got) * (this.k === 1 ? 1.5 : 1) * (1 + 0.05 * this.o.skill + 0.1 * (this.o.ease ?? 0)); this.ph = 0; this.judged = false; this.rung = false; }
   base() { return 0; }
   get bind() { return this.order.find(i => !this.P[i].set) ?? -1; }
   /** 0..1: how near the wave is, then 1..2 while it lasts */
@@ -314,7 +315,7 @@ class Cadena extends Lock {
     if (this.down && this.want > 0.04 && this.gap <= 0 && !p.set) {
       if (this.cur !== b) { if (p.bad <= 0) { p.bad = 0.4; e.sfx('pin_tick', 0.6, 1.4); this.say('Ese va suelto. Busca el que tiembla.', 1.4); } }
       else if (T > 0.5) { this.say('Con el torno apretao no corre. Afloja.', 0.6); this.strain(0.5 * T, dt); }
-      else { const was = p.q; p.q += dt * (0.3 + 0.05 * this.o.skill) * (this.want > 0.3 ? 1 : 0.6); if (((was * 10) | 0) !== ((p.q * 10) | 0)) e.sfx('pin_tick', 0.6, 0.7 + p.q * 0.5); if (was < 0.5 && p.q >= 0.5) { e.sfx('pin_set', 0.7, 0.7); e.buzz(14); p.flash = 0.5; }
+      else { const was = p.q; p.q += dt * (0.3 + 0.05 * this.o.skill + 0.04 * (this.o.ease ?? 0)) * (this.want > 0.3 ? 1 : 0.6); if (((was * 10) | 0) !== ((p.q * 10) | 0)) e.sfx('pin_tick', 0.6, 0.7 + p.q * 0.5); if (was < 0.5 && p.q >= 0.5) { e.sfx('pin_set', 0.7, 0.7); e.buzz(14); p.flash = 0.5; }
         if (p.q >= 1) { p.q = 1; p.set = true; p.flash = 1; this.got++; e.sfx('pin_set', 1.2, 0.6); e.note(SCALE[(this.got - 1) % 8], 0.8); e.buzz(26); this.say(this.got >= this.n ? '' : 'Un eslabón menos.'); if (this.got >= this.n) this.win(); } }
     } else if (!p.set && p.q > 0 && p.q !== 0.5) p.q = p.q > 0.5 ? Math.max(0.5, p.q - dt * 0.25) : Math.max(0, p.q - dt * 0.25);
   }
@@ -363,7 +364,7 @@ const LEVER = { pines: 'Tensión', guardas: 'Giro', palancas: 'Tensión', candao
 export function makeLock(o, env, fails = 0) {
   const b = BOOK[o.id] ?? {}, family = o.family ?? b.family ?? (o.notes ? 'oido' : BY_KIND[o.kind] ?? 'guardas'), n = clamp((o.pins ?? 4) | 0, 1, 7), d = clamp(o.d ?? b.d ?? 2, 1, 5);
   const seed = o.seed ?? hash(`${o.id}|${o.title}|${n}`), sim = new FAMILY[family]({ n, d, skill: Math.max(0, o.skill ?? 0), r: rng(seed), types: o.types ?? b.types ?? 'nsrsnsr'.slice(0, n), lesson: o.lesson ?? b.lesson, refuse: o.refuse ?? b.refuse, reverse: !!o.reverse, notes: !!o.notes, ease: Math.min(3, fails), picks: b.picks }, env);
-  sim.family = family; sim.time = (o.time ?? 0) * (b.timeK ?? 1); return sim;
+  sim.family = family; sim.time = (o.time ?? 0) * (b.timeK ?? 1) * (1 + 0.2 * Math.min(3, fails)); return sim;
 }
 
 // ===================================================================== pictures (640 x 300, scaled to fit)
@@ -379,17 +380,22 @@ function kit(c, M) {
     halo(x, y, r, a, col = M.glow) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); },
     brass: (x, hw) => k.g(x - hw, 0, x + hw, 0, 0, '#7d5c1c', 0.35, '#f3d480', 0.6, '#c79a42', 1, '#6d4f16'), steel: (x, hw) => k.g(x - hw, 0, x + hw, 0, 0, '#5f6570', 0.35, '#e6eaf0', 0.6, '#a5abb6', 1, '#555b66'),
     plate(x, y, w, h) { k.rr(x, y, w, h, 10); k.fs(k.g(0, y, 0, y + h, 0, M.body[0], 1, M.body[1]), 'rgba(0,0,0,.7)', 2); k.rr(x + 4, y + 4, w - 8, h - 8, 7); k.fs(null, 'rgba(255,255,255,.12)', 1);
-      for (const [bx, by] of [[x + 13, y + 13], [x + w - 13, y + 13], [x + 13, y + h - 13], [x + w - 13, y + h - 13]]) { c.beginPath(); c.arc(bx, by, 4.5, 0, 7); k.fs('rgba(0,0,0,.5)', 'rgba(255,255,255,.16)', 1); k.line([[bx - 2.6, by - 2], [bx + 2.6, by + 2]], 'rgba(255,255,255,.3)', 1.2); } },
-    dial(a, hole = true) { const x = 95, y = 118; c.beginPath(); c.arc(x, y, 64, 0, 7); k.fs(k.g(x, y - 64, x, y + 64, 0, M.body[0], 1, M.body[1]), 'rgba(0,0,0,.7)', 2); c.beginPath(); c.arc(x, y, 57, 0, 7); k.fs(null, 'rgba(255,255,255,.14)', 1); for (let i = 0; i < 24; i++) { const t = i / 24 * 6.283; k.line([[x + Math.cos(t) * 52, y + Math.sin(t) * 52], [x + Math.cos(t) * (i % 6 ? 49 : 44), y + Math.sin(t) * (i % 6 ? 49 : 44)]], 'rgba(239,231,214,.3)', 1); }
+      for (const [bx, by] of [[x + 4, y + 4], [x + w - 4, y + 4], [x + 4, y + h - 4], [x + w - 4, y + h - 4]]) { k.star(bx, by + 1, 11, 'rgba(0,0,0,.5)'); k.star(bx, by, 10, '#d99a35'); k.star(bx, by, 6, '#f1ecdd'); k.star(bx, by, 3.4, '#17397f'); } },   // brass star bosses
+    /** An eight-pointed star, the mark of the whole interface. */
+    star(x, y, r, fill, a = 0) { c.beginPath(); for (let i = 0; i < 16; i++) { const t = a + i * Math.PI / 8, q = i % 2 ? r * 0.765 : r; c.lineTo(x + q * Math.sin(t), y - q * Math.cos(t)); } c.closePath(); c.fillStyle = fill; c.fill(); },
+    /** The face of the lock: a glazed plate with a cobalt star, the metal plug turning in the middle. */
+    dial(a, hole = true) { const x = 95, y = 118; c.beginPath(); c.arc(x, y, 65, 0, 7); k.fs(k.g(x - 40, y - 60, x + 40, y + 60, 0, '#fffdf6', 0.5, '#f1ecdd', 1, '#cfc6ae'), '#7d725f', 2); c.beginPath(); c.arc(x, y, 60.5, 0, 7); k.fs(null, '#d99a35', 2.6); k.star(x, y, 57, '#17397f'); for (let i = 0; i < 8; i++) { const t = (i + 0.5) * Math.PI / 4; k.star(x + Math.cos(t) * 52.5, y + Math.sin(t) * 52.5, 4.2, '#23754f'); }
       c.beginPath(); c.arc(x, y, 38, 0, 7); k.fs(k.g(x - 20, y - 38, x + 20, y + 38, 0, M.plug[0], 1, M.plug[1])); c.save(); c.translate(x, y); c.rotate(a); if (hole) { k.rr(-5, -8, 10, 32, 2); c.fillStyle = '#05060f'; c.fill(); c.beginPath(); c.arc(0, -10, 9, 0, 7); c.fill(); } k.line([[0, -35], [0, -29]], `rgba(${M.glow},.95)`, 3); c.restore(); },
     /** The pick, from the handle at the lower left to its tip, bowed by how hard it is being strained. */
     pick(x, y, bend, out = 0, base = 236) { const o = out * 260, b = bend * 26, col = bend > 0.66 ? '#ff7a52' : bend > 0.33 ? '#ffc27a' : '#d5dae2'; c.save(); c.translate(-o, 0); k.line([[-10, 292], [70, 262]], '#4b2e1a', 14); k.line([[-10, 288], [68, 259]], '#8a5c37', 4); for (const [cl, lw] of [['#14161c', 6.5], [col, 3.4]]) { c.strokeStyle = cl; c.lineWidth = lw; c.beginPath(); c.moveTo(70, 262); c.quadraticCurveTo(150, base + 6 + b * 1.6, x - 14, base + b * 0.3); c.quadraticCurveTo(x, base, x, y); c.stroke(); } c.restore(); },
     flash(p, x, w, y = 32, h = 226) { if (p.flash > 0) { c.fillStyle = `rgba(255,232,180,${p.flash * 0.45})`; c.fillRect(x - w, y, w * 2, h); } if (p.bad > 0) { c.fillStyle = `rgba(255,62,40,${p.bad * 0.36})`; c.fillRect(x - w, y, w * 2, h); } },
-    point(x, y) { k.glow(`rgba(${M.glow},1)`, 8, () => { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 7, y + 9); c.lineTo(x + 7, y + 9); c.lineTo(x, y); c.closePath(); c.fill(); }); },
+    point(x, y) { k.glow(`rgba(${M.glow},1)`, 8, () => k.star(x, y + 6, 10.5, '#f5c468')); k.star(x, y + 6, 6, '#f1ecdd'); k.star(x, y + 6, 3.4, '#17397f'); },
     label(t, x, y, col = 'rgba(239,231,214,.6)', size = 22) { c.font = `italic 700 ${size}px ${font()}`; c.textAlign = 'center'; c.fillStyle = col; c.fillText(t, x, y); },
   };
   return k;
 }
+/** The lock as an object (js/lock3d.js), fetched beforehand; null where there is no page or it did not load, and then the drawings below are used. */
+const SOLID = typeof document === 'undefined' ? null : import('./lock3d.js').catch(e => { console.warn('lock3d', e); return null; });
 let _font; const font = () => _font ??= getComputedStyle(document.body).fontFamily || 'serif';
 const DRAW = {
   pines(s, k, e) {
@@ -491,18 +497,20 @@ export function openLock(ui, o = {}) {
     const id = o.id ?? o.title ?? 'x', sfx = (n, vol = 1, pitch = 1) => ui._sfx(n, { vol, pitch }), M = METAL[o.kind] ?? METAL.hierro, touch = !!ui.touch; let hush = 1, loud = 0, shook = 0;
     const env = { sfx, note: (st, vol) => sfx('organ_note', vol, PITCH(st)), buzz: ms => { try { navigator.vibrate?.(ms); } catch (e) { /* not allowed */ } }, shake: () => { shook = 1; }, noise: m => { m *= hush; loud = Math.max(loud, m); o.onNoise?.(m); } };
     const sim = makeLock({ ...o, id }, env, fails.get(id) ?? 0), F = sim.constructor, cv = el('canvas', 'lk-cv'), ctx = cv.getContext('2d'), K = new Set(); hush = 1 - 0.13 * Math.min(4, sim.skill);
-    const p = el('div', 'panel lk lk-' + sim.family), head = el('div', 'lk-head'), title = el('div', 'lk-title', o.title ?? (o.reverse ? 'Echa la llave' : 'Abre la cerradura')), kind = el('div', 'lk-kind', NAMES[sim.family]), watch = el('div', 'lk-watch'), picks = el('div', 'lk-picks'), bar = el('div', 'lk-time'), fill = el('i'), hint = el('div', 'lk-hint'), ear = el('div', 'lk-ear'), earI = el('i');
+    const p = el('div', 'panel lk lk-' + sim.family), head = el('div', 'lk-head'), name = o.title ?? (o.reverse ? 'Echa la llave' : 'Abre la cerradura'), title = el('div', 'lk-title'), kind = el('div', 'lk-kind', NAMES[sim.family]), watch = el('div', 'lk-watch'), picks = el('div', 'lk-picks'), bar = el('div', 'lk-time'), fill = el('i'), hint = el('div', 'lk-hint'), ear = el('div', 'lk-ear'), earI = el('i');
     const lev = el('div', 'lk-lev'), track = el('div', 'lk-track'), knob = el('div', 'lk-knob'), lname = el('div', 'lk-lname', LEVER[sim.family]), pad = el('div', 'lk-pad', touch ? { guardas: 'Mueve la llave por aquí', candao: 'Mantén y suelta', trece: 'Toca los pasadores' }[sim.family] ?? 'Arrastra pa arriba' : '');
     lev.setAttribute('role', 'slider'); lev.setAttribute('aria-label', LEVER[sim.family]); lev.setAttribute('aria-valuemin', '0'); lev.setAttribute('aria-valuemax', '100'); hint.setAttribute('aria-live', 'polite'); picks.setAttribute('aria-label', 'Ganzúas');
     for (const [a, b, c, name] of F.zones) { const z = el('div', 'lk-zone ' + c); z.style.bottom = a * 100 + '%'; z.style.height = (b - a) * 100 + '%'; if (name) z.append(el('span', '', name)); track.append(z); } track.append(knob); lev.append(lname, track); if (sim.auto) lev.classList.add('auto');
     ear.append(el('span', '', 'Ruido'), earI); bar.append(fill); bar.hidden = !(sim.time > 0);
     const help = ui._btn('btn lk-q', '?', () => intro(true)), quit = ui._btn('btn', 'Dejarlo', () => L.finish(false), { sfx: 'ui_back' }); help.setAttribute('aria-label', 'Cómo va'); for (const b of [help, quit]) b.tabIndex = -1;
-    const names = el('div', 'lk-names'); names.append(title, kind); head.append(names, watch, picks, help, quit); p.append(head, bar, lev, cv, pad, hint, ear);
-    let T = 0, want = 0, x = 0.5, down = false, lastX = 0.5, dragY = null, base = 0, padId = null, levId = null, spring = false, card = null, left = sim.time, over = 0, wt = 0, last = [];
-    const L = { sim, panel: p, res, finish: ok => { if (ui._lp !== L) return; ui._lp = null; if (!ok && (sim.lost || left < 0)) fails.set(id, (fails.get(id) ?? 0) + 1); if (ok) fails.delete(id); ui._pop(s); res(!!ok); }, tick, onKey, blur: () => { K.clear(); lift(); spring = false; padId = levId = null; }, setT: v => { T = clamp(v); } };
+    const names = el('div', 'lk-names'); title.append(name.length > 18 || innerHeight < 480 ? losa(name, { cols: innerWidth < 700 ? 22 : 99 }) : rotulo(name, { cols: innerWidth < 700 ? 12 : 99 })); names.append(title, kind); head.append(names, watch, picks, help, quit); p.append(head, bar, lev, cv, pad, hint, ear);
+    let T = 0, want = 0, x = sim.grips ? (Math.floor((sim.n - 1) / 2) + 0.5) / sim.n : 0.5, down = false, lastX = 0.5, dragY = null, base = 0, padId = null, levId = null, spring = false, card = null, left = sim.time, over = 0, wt = 0, last = [];
+    let view = SOLID ? undefined : null; const bye = () => { view?.dispose(); view = null; };   // undefined: still on its way
+    const L = { sim, panel: p, res: v => { bye(); res(v); }, finish: ok => { if (ui._lp !== L) return; ui._lp = null; ok ||= sim.done; if (!ok && (sim.lost || left < 0 || sim.t > 40)) fails.set(id, (fails.get(id) ?? 0) + 1); if (ok) fails.delete(id); ui._pop(s); bye(); res(!!ok); }, tick, onKey, blur: () => { K.clear(); lift(); spring = false; padId = levId = null; }, setT: v => { T = clamp(v); } };
     ui._lp = L; const s = ui._push(p, { pause: o.pause ?? true, cls: 'lk-scr', back: () => L.finish(false) }); document.activeElement?.blur?.();
 
-    const RANGE = () => cv.getBoundingClientRect().height * (sim.family === 'oido' ? 0.95 : 0.62), toX = cx => { const r = cv.getBoundingClientRect(); return clamp(((cx - r.left) / r.width * W - X0) / XW); };
+    SOLID?.then(m => { if (ui._lp === L) L.view = view = m?.makeView(sim, { gfx: ui.eng.gfx, kind: o.kind, held: () => ui._lp === L && ui.paused }) ?? null; });
+    const RANGE = () => Math.max(250, cv.getBoundingClientRect().height) * (sim.family === 'oido' ? 0.95 : 0.62), toX = cx => { const r = cv.getBoundingClientRect(); return clamp(((cx - r.left) / r.width * W - X0) / XW); };
     function grip() { if (down || sim.done || sim.lost) return; if (sim.grips) sim.cur = clamp(Math.round(x * sim.n - 0.5), 0, sim.n - 1); down = true; base = sim.base(); want = sim.family === 'pines' ? Math.max(0.09, base) : base; sim.x = x; sim.press(); }
     function lift() { if (!down) return; down = false; dragY = null; want = 0; sim.release(); }
     function hold(on) { s.pause = on || (o.pause ?? true); ui._sync(); }                 // nobody walks up on you while you read
@@ -513,14 +521,14 @@ export function openLock(ui, o = {}) {
       card = el('div', 'lk-card'); const list = el('ol'); for (const t of F.how) { const li = el('li'); rich(li, t); list.append(li); } const G = sim.family === 'guardas', C = !!F.spring, keys = el('p', 'lk-keys');
       rich(keys, touch ? (sim.family === 'trece' ? '**Un pulgar** en la palanca del aire y **el otro** en los pasadores.' : C ? '**Pulgar izquierdo:** mantén la palanca pa tirar del arco. **Derecho:** mantén y suelta pa golpear.' : `**Pulgar izquierdo:** la palanca. **Derecho:** ${G ? 'mueve la llave a los laos.' : 'pon el deo debajo de uno y arrastra pa arriba.'}`)
         : C ? '**W** o **botón derecho:** tirar del arco. **Espacio** o **ratón:** mantén y suelta pa golpear.' : `**W / S** o **la rueda:** ${LEVER[sim.family].toLowerCase()}. ${G ? '**A / D** o **mover el ratón:** la llave.' : sim.family === 'trece' ? `**1 a ${sim.n}** o **clic:** cada pasador.` : '**Ratón:** apunta, pulsa y arrastra pa arriba. **A / D y Espacio:** lo mismo, con teclas.'}`);
-      card.append(el('h3', '', NAMES[sim.family]), list, keys, ui._btn('btn warm', 'Enga', closeCard)); p.append(card); hold(true);
+      const h3 = el('h3'); h3.append(rotulo(NAMES[sim.family])); card.append(h3, list, keys, ui._btn('btn warm', 'Enga', closeCard)); p.append(card); hold(true);
     }
     // Fingers come as pointer events. The mouse comes as mouse events, because a second button pressed while the first is held gives no pointerdown.
     const pid = e => e.pointerType && e.pointerType !== 'mouse' ? e.pointerId : 'mouse', mouse = e => pid(e) === 'mouse';
     function press(e) {
       if (e.target.closest?.('button') || card) return; e.preventDefault(); if (sim.done || sim.lost) return; const k = pid(e), hold = n => { if (k !== 'mouse') try { n.setPointerCapture(k); } catch (err) { /* a synthetic pointer */ } };
       if (e.button === 2) { spring = true; return; } if (e.button) return; if (lev.contains(e.target)) { levId = k; hold(lev); return setLev(e); }
-      if (padId != null) return; padId = k; hold(s.el); x = toX(e.clientX); grip(); dragY = e.clientY;
+      if (padId != null) { if (!sim.free) return; lift(); } padId = k; hold(s.el); x = toX(e.clientX); grip(); dragY = e.clientY;
     }
     s.el.addEventListener('pointerdown', e => { if (!mouse(e)) press(e); }); s.el.addEventListener('mousedown', press);
     const setLev = e => { if (sim.auto) return; if (F.spring) { spring = true; return; } const r = track.getBoundingClientRect(); T = clamp((r.bottom - e.clientY) / r.height); };
@@ -532,9 +540,9 @@ export function openLock(ui, o = {}) {
 
     const PUSH = ['Space', 'Enter', 'KeyE', 'ArrowUp'];
     function onKey(e, on) {
-      const c = e.code; if (!on) { K.delete(c); if (PUSH.includes(c) && padId == null && !PUSH.some(q => K.has(q))) lift(); if (/^(Digit|Numpad)[1-7]$/.test(c) && sim.free) lift(); return; }
-      if (c === 'Tab' || c.startsWith('Arrow') || c === 'Space') e.preventDefault(); if (e.repeat) return; if (c === 'Escape') return card ? closeCard() : L.finish(false); if (card) { if (c === 'Enter' || c === 'Space') closeCard(); return; }
-      K.add(c); if (sim.free && /^(Digit|Numpad)[1-7]$/.test(c)) { const i = +c.slice(-1) - 1; if (i < sim.n) { lift(); x = (i + 0.5) / sim.n; grip(); } return; }
+      const c = e.code; if (!on) { K.delete(c); if (PUSH.includes(c) && padId == null && !PUSH.some(q => K.has(q))) lift(); if (sim.free && c === L.dk) { L.dk = null; lift(); } return; }
+      if (c === 'Tab' || c.startsWith('Arrow') || c === 'Space') e.preventDefault(); if (e.repeat) return; if (c === 'Escape') return card ? closeCard() : L.finish(false); if (card) { if (c === 'Enter' || c === 'Space') { e.preventDefault(); closeCard(); } return; }
+      K.add(c); if (sim.free && /^(Digit|Numpad)[1-7]$/.test(c)) { const i = +c.slice(-1) - 1; if (i < sim.n) { lift(); x = (i + 0.5) / sim.n; grip(); L.dk = c; } return; }
       if (PUSH.includes(c)) { e.preventDefault(); grip(); } else if (!down || !sim.grips) step(c === 'KeyD' || c === 'ArrowRight' ? 1 : c === 'KeyA' || c === 'ArrowLeft' ? -1 : 0);
     }
     function step(d) { if (d && sim.family !== 'guardas') { const i = clamp(Math.round(x * sim.n - 0.5) + d, 0, sim.n - 1); x = (i + 0.5) / sim.n; } }
@@ -543,7 +551,7 @@ export function openLock(ui, o = {}) {
       const P = a => !!inp?.held?.has?.('pad:' + a), take = a => !!inp?.take?.(a); if (take('menuBack')) return card ? closeCard() : L.finish(false); const ok = take('ok'); if (card) { if (ok) closeCard(); return paint(); }
       if (take('navLeft')) step(-1); if (take('navRight')) step(1); if (P('jump') && !L.pd) { L.pd = true; grip(); } else if (!P('jump') && L.pd) { L.pd = false; lift(); }
       const key = down && dragY == null, side = (K.has('KeyD') || K.has('ArrowRight') ? 1 : 0) - (K.has('KeyA') || K.has('ArrowLeft') ? 1 : 0) + (sim.family === 'guardas' ? inp?.look && inp.lastDevice === 'pad' ? inp.move.x : 0 : 0);
-      if (sim.family === 'guardas' && side) x = clamp(clamp(x, sim.dep - 0.06, sim.dep + 0.06) + side * 0.5 * dt); if (key) want = Math.min(1.1, want + (RATE[sim.family] ?? 1) * dt); if (K.has('ArrowDown') || K.has('KeyX')) { if (!down && (sim.family === 'oido' || sim.family === 'palancas')) { grip(); L.low = true; } if (L.low) want = Math.max(0, want - ((RATE[sim.family] ?? 1) * (key ? 2 : 1)) * dt); } else if (L.low) { L.low = false; lift(); }
+      if (sim.family === 'guardas' && side) x = clamp(clamp(x, sim.dep - 0.06, sim.dep + 0.06) + side * 0.5 * dt); if (key) want = Math.min(1.1, want + (RATE[sim.family] ?? 1) * (sim.clean > 0 ? 0.25 : 1) * dt); if (K.has('ArrowDown') || K.has('KeyX')) { if (!down && (sim.family === 'oido' || sim.family === 'palancas')) { grip(); L.low = true; } if (L.low) want = Math.max(0, want - ((RATE[sim.family] ?? 1) * (key ? sim.clean > 0 ? 0.5 : 2 : 1)) * dt); } else if (L.low) { L.low = false; lift(); }
       if (F.spring) { const on = spring || K.has('KeyW') || K.has('ShiftLeft') || K.has('ShiftRight') || P('throw'); T = clamp(T + (on ? 12 : -9) * dt); } else if (!sim.auto) { const d = (K.has('KeyW') || P('throw') ? 1 : 0) - (K.has('KeyS') || P('run') ? 1 : 0); T = clamp(T + d * (sim.family === 'cadena' || sim.family === 'trece' ? 1.8 : 0.85) * dt); } else T = sim.wind;
       for (let q = Math.min(dt, 0.1); q > 1e-4; q -= 1 / 60) { sim.step(Math.min(q, 1 / 60), { T, x, want, down }); if (sim.gap > 0 && down) { if (dragY != null) { base = 0; want = 0; } else want = 0; if (!sim.o.refuse) lift(); } }
       if (sim.time > 0 && !sim.done && !sim.lost) { left -= dt; fill.style.transform = `scaleX(${clamp(left / sim.time).toFixed(3)})`; bar.classList.toggle('hot', left < 12); if (left <= 0) { sfx('pin_fail', 1, 0.7); return L.finish(false); } }
@@ -552,8 +560,8 @@ export function openLock(ui, o = {}) {
     }
     function paint() {
       const cw = cv.clientWidth || 600, dpr = Math.min(2, devicePixelRatio || 1), pw = Math.round(cw * dpr), ph = Math.round(cw * H / W * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
-      const c = ctx, sh = opts_shake() ? shook * Math.sin(sim.t * 80) * 4 : 0; c.setTransform(pw / W, 0, 0, pw / W, sh, 0); c.clearRect(-9, 0, W + 18, H); c.lineCap = 'round'; c.lineJoin = 'round'; const g = c.createRadialGradient(330, 130, 20, 330, 150, 420); g.addColorStop(0, '#1b2148'); g.addColorStop(1, '#05061a'); c.fillStyle = g; c.fillRect(-9, 0, W + 18, H);
-      const u = sim.done ? clamp(over / 0.7) : 0, e = u * u * (3 - 2 * u), k = kit(c, M); DRAW[sim.family](sim, k, e); if (e > 0) { c.fillStyle = `rgba(${M.glow},${(0.22 * Math.sin(e * Math.PI)).toFixed(3)})`; c.fillRect(-9, 0, W + 18, H); }
+      const c = ctx, sh = opts_shake() ? shook * Math.sin(sim.t * 80) * 4 : 0; c.setTransform(pw / W, 0, 0, pw / W, sh, 0); c.clearRect(-9, 0, W + 18, H); c.lineCap = 'round'; c.lineJoin = 'round'; const g = c.createRadialGradient(330, 130, 20, 330, 150, 420); g.addColorStop(0, 'rgba(22,28,66,.9)'); g.addColorStop(1, 'rgba(8,10,34,.8)'); c.fillStyle = g; c.fillRect(-9, 0, W + 18, H);
+      const u = sim.done ? clamp(over / 0.7) : 0, e = u * u * (3 - 2 * u), k = kit(c, M); let solid = false; if (view === undefined) { c.fillStyle = '#050406'; c.fillRect(-9, 0, W + 18, H); } else if (view) try { view.paint(ctx, pw, ph, e, sh); solid = true; } catch (err) { console.warn('lock3d: back to the drawing', err); L.view = null; bye(); } if (view === null) DRAW[sim.family](sim, k, e); if (e > 0 && !solid) { c.fillStyle = `rgba(${M.glow},${(0.22 * Math.sin(e * Math.PI)).toFixed(3)})`; c.fillRect(-9, 0, W + 18, H); }
       knob.style.bottom = (T * 100).toFixed(1) + '%'; const Z = F.zones.find(z => T <= z[1]) ?? F.zones.at(-1); if (last[0] !== Z[2]) { last[0] = Z[2]; knob.className = 'lk-knob ' + Z[2]; knob.textContent = Z[3]; F.zones.forEach((z, i) => track.children[i].classList.toggle('here', z === Z)); } const v = Math.round(T * 100); if (last[1] !== v) { last[1] = v; lev.setAttribute('aria-valuenow', v); lev.setAttribute('aria-valuetext', Z[3]); }
       const NP = Math.max(0, sim.picks); if (last[2] !== NP) { last[2] = NP; picks.replaceChildren(...Array.from({ length: NP }, () => el('i'))); picks.hidden = sim.family === 'trece' || sim.family === 'candao'; } picks.style.setProperty('--bend', sim.stress.toFixed(2)); earI.style.transform = `scaleX(${clamp(loud / 14).toFixed(3)})`; earI.className = loud > 8 ? 'hot' : '';
       rich(hint, sim.done ? (o.reverse ? 'Cerrá.' : 'Abierta.') : sim.hint());

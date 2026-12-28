@@ -1,0 +1,15 @@
+[status 20s] {"ch":"ch03","beat":null,"t":1,"pos":[0,0,0],"light":0.6,"calls":531,"tris":584599,"warps":0,"log":[]}
+[status 50s] {"fps":10.7,"ch":"ch03","beat":"reglas","t":13,"pos":[1.1,0,27.8],"light":0.98,"calls":330,"tris":524776,"warps":0,"log":[]}
+[status 74s] {"fps":10,"ch":"ch03","beat":"paqui","t":26,"pos":[3.7,0,18.9],"light":1,"calls":313,"tris":615045,"warps":0,"log":[]}
+[status 98s] {"fps":10,"ch":"ch03","beat":"paqui","t":38,"pos":[-10.5,0,-23.6],"light":1,"calls":269,"tris":591580,"warps":0,"log":[]}
+[status 120s] {"fps":10,"ch":"ch03","beat":"encargo","t":48,"pos":[3.6,0,-20.2],"light":0.77,"calls":394,"tris":726815,"warps":0,"log":[]}
+[status 145s] {"fps":10,"ch":"ch03","beat":"encargo","t":62,"pos":[-10.2,0,-23.7],"light":1,"calls":490,"tris":852117,"warps":0,"log":[]}
+[status 169s] {"fps":10,"ch":"ch03","beat":"candao","t":73,"pos":[0.4,0,8.9],"light":1,"calls":295,"tris":625133,"warps":0,"log":[]}
+[status 192s] {"fps":10,"ch":"ch03","beat":"lagarto","t":87,"pos":[-25,0,-6.7],"light":0.16,"calls":218,"tris":421415,"warps":0,"log":[]}
+[status 215s] {"fps":10,"ch":"ch03","beat":"lagarto","t":102,"pos":[13.8,1.5,-30.4],"light":0.82,"calls":481,"tris":970723,"warps":0,"log":[]}
+[status 239s] {"fps":10,"ch":"ch03","beat":"lagarto","t":116,"pos":[14.2,1.5,-29.3],"light":0.77,"calls":524,"tris":951103,"warps":0,"log":[]}
+[status 262s] {"fps":10,"ch":"ch03","beat":"cedula","t":129,"pos":[3.8,0,-40.2],"light":0.92,"calls":196,"tris":651582,"warps":0,"log":[]}
+[status 286s] {"fps":10,"ch":"ch03","beat":"redada","t":141,"pos":[6.7,0,7.8],"light":0.1,"calls":423,"tris":636858,"warps":0,"log":[]}
+[status 309s] {"fps":10,"ch":"ch03","beat":"sombra","t":157,"pos":[-4.7,0,4.5],"light":0.54,"calls":346,"tris":665774,"warps":0,"log":[]}
+[status 332s] {"fps":10,"ch":"ch03","beat":"arco","t":174,"pos":[-36.2,0,-54.3],"light":0.09,"calls":736,"tris":784373,"warps":0,"log":[]}
+[status 355s] {"done":true,"fps":10,"ch":"ch03","beat":"arco","t":188,"pos":[-36.2,0,-54.3],"light":0.08,"calls":675,"tris":805260,"warps":0,"log":[],"report":{"log":[],"warps":0,"time":179,"chapter":"ch03"}}

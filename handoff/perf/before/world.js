@@ -1,0 +1,195 @@
+// A district is described by placing parts (houses, arches, stalls, trees...). This file turns that description into
+// a world: static meshes merged per material, one physics body for the solid parts, a nav mesh, lamps, doors,
+// loose things, pickups and named places.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Q, clamp, damp, rng } from './core.js';
+
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
+const UP = new THREE.Vector3(0, 1, 0);
+const CELL = 36;
+
+export class World {
+  constructor(eng) {
+    Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
+    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
+    this.root = new THREE.Group(); this.gfx.world.add(this.root);
+  }
+
+  // ---------- building ----------
+  mood(name, over) { this.gfx.setMood(name, over); this.moodName = name; }
+
+  /** Place a part built by K, U or P. Returns a handle: anchor(name) -> world Vector3, dyn(name) -> the live moving child, lights, group. */
+  add(part, x = 0, z = 0, rotDeg = 0, y = 0) {
+    if (!part) return null;
+    const rot = rotDeg * Math.PI / 180, M4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), _q.setFromAxisAngle(UP, rot).clone(), _s);
+    part.updateMatrixWorld(true);
+    const holder = new THREE.Group(); holder.applyMatrix4(M4); const live = {};
+    const dynRoots = [];
+    part.traverse(o => { if (o !== part && (o.userData.dynamic || o.isInstancedMesh || o.isPoints || o.isLine || o.isSprite || o.isLight || (o.isMesh && Array.isArray(o.material)))) { let p = o.parent, inside = false; while (p && p !== part) { if (dynRoots.includes(p)) { inside = true; break; } p = p.parent; } if (!inside) dynRoots.push(o); } });
+    const isUnder = (o) => { let p = o; while (p && p !== part) { if (dynRoots.includes(p)) return true; p = p.parent; } return false; };
+    const cell = Math.floor(x / CELL) + ':' + Math.floor(z / CELL);
+    part.traverse(o => {
+      if (!o.isMesh || isUnder(o) || !o.geometry?.attributes?.position) return;
+      const mat = o.material; if (!mat || o.visible === false) return;
+      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      if (mat.vertexColors && !g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+      if (!mat.vertexColors && g.attributes.color) g.deleteAttribute('color');
+      if (g.attributes.color && g.attributes.color.itemSize !== 3) { const c = g.attributes.color, a = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
+      g.morphAttributes = {}; g.clearGroups();
+      g.applyMatrix4(_m.multiplyMatrices(M4, o.matrixWorld));
+      const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [], shadow: o.userData.noShadow !== true });
+      b.geos.push(g);
+    });
+    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); o.removeFromParent();
+      if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
+      mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
+    if (holder.children.length) this.root.add(holder);
+    const ud = part.userData || {};
+    for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
+    const lights = [];
+    for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; this.lamps.push(lamp); lights.push(lamp); }
+    const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
+    if (ud.pool) { const c = anchors.pool ?? new THREE.Vector3(x, y + (ud.pool.y ?? 0), z), swap = Math.abs(Math.sin(rot)) > 0.7, w = swap ? ud.pool.d : ud.pool.w, d = swap ? ud.pool.w : ud.pool.d; const wy = y + (ud.pool.y ?? c.y - y); this.water(c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, wy, { reflect: w * d > 60 }); }
+    for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k) && part.name !== 'furgon') this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
+    this.bounds.expandByPoint(_v.set(x, y, z));
+    return { anchors, anchor: (n) => anchors[n]?.clone() ?? null, dyn: (n) => live[n] ?? null, live, lights, holder, matrix: M4, x, y, z, rot, part };
+  }
+
+  addBox(size, pos, rotY = 0, rot = null, nav = true) {
+    const quat = rot ? new THREE.Quaternion().setFromEuler(_e.set(rot[0], rot[1] + rotY, rot[2], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotY);
+    const b = { size: [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])], pos: [...pos], quat }; this.boxes.push(b); if (nav) this.navBoxes.push(b); return b;
+  }
+  /** An invisible wall or floor. */
+  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
+
+  /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
+  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true } = {}) {
+    const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
+    g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
+    const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
+    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [], shadow }); b.geos.push(g.toNonIndexed());
+    if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
+    this.bounds.expandByPoint(_v.set(...pos));
+  }
+  /** Paving between two corners, top at y. */
+  ground(mat, x0, z0, x1, z1, y = 0, opts = {}) { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); this.box(mat, [w, 0.5, d], [(x0 + x1) / 2, y - 0.25, (z0 + z1) / 2], 0, opts); }
+  /** A slope the player and everyone else can walk: from (x, z) at height y rising `rise` over `len` in the direction rotDeg. */
+  ramp(mat, w, len, rise, x, z, rotDeg = 0, y = 0) {
+    const ang = Math.atan2(rise, len), L = Math.hypot(len, rise), r = rotDeg * Math.PI / 180;
+    const cx = x - Math.sin(r) * len / 2, cz = z - Math.cos(r) * len / 2;
+    this.box(mat, [w, 0.3, L], [cx, y + rise / 2 - 0.15 * Math.cos(ang), cz], rotDeg, { tilt: [ang, 0] });
+  }
+  water(x0, z0, x1, z1, y, opts = {}) { const m = this.gfx.addWater(x0, z0, x1, z1, y, opts); this.waters.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), y, mesh: m }); return m; }
+  lamp(pos, { color = 0xffb45e, intensity = 1, range = 9 } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; this.lamps.push(l); return l; }
+  shaft(pos, { r = 1.3, h = null, color = 0x9db8ff } = {}) { this.shafts.push({ pos: new THREE.Vector3(...pos), r, h, color }); }
+  /** A named place. y is found from the ground when left out. */
+  point(name, x, z, y = null, yaw = 0) { const p = new THREE.Vector3(x, y ?? 0, z); p.yaw = yaw * Math.PI / 180; this.points[name] = p; if (y == null) this.pendingY.push(p); return p; }
+  zone(name, x0, z0, x1, z1) { this.zones[name] = { x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1) }; }
+  inZone(name, p) { const z = this.zones[name]; return !!z && p.x >= z.x0 && p.x <= z.x1 && p.z >= z.z0 && p.z <= z.z1; }
+  /** Wandering people in a rectangle. */
+  folk(n, x0, z0, x1, z1, opts = {}) { this.folkAreas.push({ n: Math.max(1, Math.round(n * Q.crowd)), x0, z0, x1, z1, ...opts }); }
+
+  /** A thing physics can knock about (a part with userData.body). */
+  dyn(part, x, z, rotDeg = 0, y = null, opts = {}) { this.loose.push({ part, x, z, rot: rotDeg * Math.PI / 180, y, opts }); return part; }
+
+  /** A door or gate with moving leaves ('leaf', or 'leafL' and 'leafR'). opts: locked, pins, kind, label, swing (radians). */
+  door(id, part, x, z, rotDeg = 0, opts = {}) {
+    const h = this.add(part, x, z, rotDeg, opts.y ?? 0); const leaves = ['leaf', 'leafL', 'leafR', 'panel'].map(n => h.dyn(n)).filter(Boolean);
+    const d = { id, h, leaves, open: 0, target: opts.open ? 1 : 0, locked: !!opts.locked, opts, swing: opts.swing ?? 1.75, base: leaves.map(l => l.name === 'panel' ? l.position.y : l.rotation.y), kin: null, box: null, pos: new THREE.Vector3(x, opts.y ?? 0, z) };
+    if (leaves.length) { const bb = new THREE.Box3(); h.holder.updateMatrixWorld(true); for (const l of leaves) bb.expandByObject(l); const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()); d.box = { size: [Math.max(sz.x, 0.25), sz.y, Math.max(sz.z, 0.25)], c }; }
+    d.lock = h.anchor('lock') ?? d.pos.clone().setY((opts.y ?? 0) + 1.1);
+    this.doors[id] = d; return d;
+  }
+  /** Something to pick up by walking into it: kind 'orange' | 'duende' | 'tile' | 'key' | 'oil'. */
+  pickup(kind, x, z, y = null, opts = {}) { const p = { kind, pos: new THREE.Vector3(x, y ?? 0, z), opts, taken: false, mesh: null, id: opts.id ?? `${kind}:${Math.round(x * 2)}:${Math.round(z * 2)}` }; if (y == null) this.pendingY.push(p.pos); this.pickups.push(p); return p; }
+  /** Something to use with the interact key. use() may be async. */
+  interact(id, pos, { label = 'Look', r = 2, use = null, enabled = true, icon = 'hand', y = 1.2 } = {}) { const p = Array.isArray(pos) ? new THREE.Vector3(...pos) : pos.clone(); const it = { id, pos: p, label, r, use, enabled, icon, y }; this.interactables.push(it); return it; }
+  it(id) { return this.interactables.find(i => i.id === id); }
+  sign(text, x, y, z, rotDeg = 0, opts = {}) { const p = this.P.placa?.({ text, ...opts }); if (p) this.add(p, x, z, rotDeg, y); }
+
+  // ---------- finishing ----------
+  finalize() {
+    // merged static meshes
+    for (const b of this.buckets.values()) {
+      let g; try { g = mergeGeometries(b.geos, false); } catch (e) { g = null; }
+      if (!g) { console.warn('could not merge', b.mat.name, b.geos.length); continue; }
+      for (const x of b.geos) x.dispose();
+      const m = new THREE.Mesh(g, b.mat), mat = b.mat; m.castShadow = b.shadow && !mat.transparent && !(mat.emissiveIntensity > 1.5); m.receiveShadow = true; m.matrixAutoUpdate = false;
+      this.root.add(m);
+    }
+    this.buckets.clear();
+    this.phys.addStatic(this.boxes);
+    this.nav.build(this.navBoxes, { maxAgents: 110 });
+    for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
+    // doors: a moved box follows each one
+    for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, _q.identity()); d.open = d.target; this.poseDoor(d, 1); }
+    // loose things
+    for (const l of this.loose) this.spawnLoose(l);
+    // lamps, pools of light, shafts
+    for (const l of this.lamps) l.ground = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14) ?? (l.pos.y - 3);
+    this.gfx.setLamps(this.lamps);
+    for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); this.lamps.push({ pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }); }
+    if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
+    for (const p of this.pickups) this.makePickup(p);
+    this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
+    this.done = true;
+  }
+
+  spawnLoose(l) {
+    const b = l.part.userData.body || { shape: 'box', size: [0.4, 0.4, 0.4], mass: 4 };
+    let size = b.size, shape = b.shape;
+    if (shape === 'cyl' && size.length === 3) size = [size[0] / 2, size[1]];        // tolerate [diameter, height, diameter]
+    const half = shape === 'sphere' ? size[0] : shape === 'cyl' ? size[1] / 2 : size[1] / 2;
+    const y = l.y ?? (this.phys.groundY(l.x, l.z, 50, -30) ?? 0);
+    const g = new THREE.Group(); g.add(l.part); l.part.position.set(0, 0, 0); g.position.set(l.x, y, l.z); g.rotation.y = l.rot;
+    g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } }); this.root.add(g);
+    const h = this.phys.addDynamic(g, { shape, size, mass: b.mass ?? 4, pos: g.position, quat: g.quaternion, offsetY: half, tag: l.opts.tag ?? null, friction: b.friction ?? 0.7, restitution: b.restitution ?? 0.15 });
+    h.kind = l.opts.kind ?? null; h.breakable = l.opts.breakable ?? false; h.onBreak = l.opts.onBreak ?? null; l.handle = h; return h;
+  }
+
+  makePickup(p) {
+    const P = this.P; let m = null;
+    if (p.kind === 'orange') m = P.orange?.({});
+    else if (p.kind === 'tile') m = P.azulejoPerdido?.({ n: p.opts.n ?? 0 });
+    else if (p.kind === 'key') m = P.llaveGrande?.({ kind: p.opts.metal ?? 'hierro' });
+    if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(p.kind === 'duende' ? 0.11 : 0.14, 0), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: p.kind === 'duende' ? 0xffb45e : 0x3fd6c2, emissiveIntensity: 3, roughness: 0.3 })); m.material.userData.own = true; }
+    const g = new THREE.Group(); g.add(m); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : 0.9; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
+    if (p.kind !== 'orange') this.lamps.length < 400 && p.kind === 'tile' && this.lamps.push({ pos: g.position.clone(), color: 0x3fd6c2, intensity: 0.35, range: 4, ground: p.pos.y });
+  }
+
+  // ---------- running ----------
+  poseDoor(d, dt) {
+    d.leaves.forEach((l, i) => { if (l.name === 'panel') l.position.y = d.base[i] + d.open * (d.opts.lift ?? 2.6); else l.rotation.y = d.base[i] + d.open * d.swing * (l.name === 'leafR' ? -1 : 1) * (d.opts.inward ? -1 : 1); });
+    if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, _q.identity()); } }
+  }
+  setDoor(id, open, instant = false) { const d = this.doors[id]; if (!d) return; d.target = open ? 1 : 0; if (instant) { d.open = d.target; this.poseDoor(d, 1); } }
+
+  update(dt, playerPos) {
+    this.t += dt;
+    for (const id in this.doors) { const d = this.doors[id]; if (d.open !== d.target) { d.open = Math.abs(d.target - d.open) < 0.004 ? d.target : damp(d.open, d.target, d.opts.speed ?? 3.2, dt); this.poseDoor(d, dt); } }
+    for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
+    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange') { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
+    for (let i = this.phys.bodies.length - 1; i >= 0; i--) { const h = this.phys.bodies[i]; if (h.fell) { this.root.remove(h.mesh); this.phys.remove(h); } }
+  }
+
+  /** How lit a place is, 0 (dark) to 1 (under a lamp). */
+  lightAt(p) { let s = 0; for (const l of this.lamps) { const d = l.pos.distanceTo(p), r = (l.range ?? 9) * 0.85; if (d < r) s += (l.intensity ?? 1) * (1 - d / r) ** 2; } const base = { day: 1, dawn: 0.85, night: 0.14, below: 0.08, cistern: 0.04 }[this.moodName] ?? 0.1; return clamp(base + s * 1.1); }
+  waterAt(p) { for (const w of this.waters) if (p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1 && p.y < w.y + 0.25 && p.y > w.y - 2.5) return w; return null; }
+
+  dispose() { this.gfx.clearWorld(); this.interactables.length = 0; }
+}
+
+// A box whose UVs are in metres on every face.
+export function boxGeo(w, h, d) {
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position;
+  for (let i = 0; i < uv.count; i++) {
+    const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i));
+    if (nx > 0.5) uv.setXY(i, p.getZ(i), p.getY(i)); else if (ny > 0.5) uv.setXY(i, p.getX(i), p.getZ(i)); else uv.setXY(i, p.getX(i), p.getY(i));
+  }
+  return g;
+}

@@ -2,9 +2,17 @@
 //   zaguán (dry) -> sala primera (a U.cistern) -> rotonda (a pool under a star-pierced dome) -> aljibe (a forest of piers)
 //   -> galería de los cántaros (dry) -> sala del candil (the Vieja's window above the water, her house up a stair)
 //   -> covachas (dark cells, marks that only the candil shows) -> sala larga -> antesala -> sala última -> escalera de la Giganta.
-// Everything is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
+// On the plan of Seville (assets/map/banos.json, moved 2.9 m north: map z = level z + 2.9) the way in is the real street, and the halls lie
+// under the streets they are signed with:
+//   Calle Baños at the corner of Calle Jesús de la Vera-Cruz, with the round end of Calle Juan Carrero Rodríguez (z 50..85, paved at y 2.52)
+//   the door of the Baños de la Reina Mora, where the map has them (z 50), and the stair down to the zaguán
+//   sala primera and rotonda = Calle Baños, from Calle Miguel Cid (z 26) up to Calle San Vicente (z -30)
+//   galería de los cántaros = Calle García Ramos · covachas = the crossing of Baños and San Vicente · sala larga = Calle San Vicente
+//   the Giganta's stair comes up at Calle Miguel Cid again (z 26). Aljibe, levante and the last hall are under the blocks between.
+// Everything past that door is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
 import * as THREE from 'three';
 import { stall } from './lib.js';
+import { loadMap, buildReal, closeStreet } from './real.js';
 
 const RAD = Math.PI / 180, DEPTH = 1, WATER = -0.22;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -133,15 +141,53 @@ function dome(w, x, y, z, a) {
   w.add(partOf(list), x, z, 0, y); w.blocker([2 * a, 0.4, 2 * a], [x, y + 4.4, z], 0, { nav: false });
 }
 
+// ---------- the street above the door, from the plan ----------
+const MZ = -2.9, UP = 2.52;       // level z = map z + MZ; the street is paved at y UP
+/** The world builder raised by dy (and moved by dz): what buildReal lays at y 0 comes out up there. */
+function raised(w, dz, dy) {
+  const f = Object.create(w), at = p => [p[0], p[1] + dy, p[2] + dz];
+  f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z + dz, r, y + dy); f.box = (m, s, p, r = 0, o) => w.box(m, s, at(p), r, o); f.blocker = (s, p, r = 0, o) => w.blocker(s, at(p), r, o);
+  f.sign = (t, x, y, z, r = 0, o) => w.sign(t, x, y + dy, z + dz, r, o); f.dyn = (p, x, z, r = 0, y = 0, o) => w.dyn(p, x, z + dz, r, y + dy, o); f.pickup = (k, x, z, y = 0, o) => w.pickup(k, x, z + dz, y + dy, o); f.lamp = (p, o) => w.lamp(at(p), o); f.point = (n, x, z, yaw = 0) => w.point(n, x, z + dz, dy, yaw);
+  return f;
+}
+/** A polygon cut to the rectangle x0..x1, z0..z1. */
+function clip(ring, x0, z0, x1, z1) {
+  for (const [k, v, s] of [[0, x0, 1], [0, x1, -1], [1, z0, 1], [1, z1, -1]]) { const out = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], a = (p[k] - v) * s, b = (q[k] - v) * s; if (a >= 0) out.push(p); if (a * b < 0) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); ring = out; }
+  return ring;
+}
+function street(w, map) {
+  const { K, P } = w, S = raised(w, MZ, UP), X0 = -13.4, Z0 = 53, X1 = 23, Z1 = 88.2, cells = [];
+  for (const [a, b, c, d] of map.cells) { const q = [Math.max(a, X0 - 1), Math.max(b, Z0), Math.min(c, X1 + 1), Math.min(d, Z1)]; if (q[2] > q[0] && q[3] > q[1]) cells.push(q); }
+  const fronts = map.fronts.filter(([k, x, z]) => x > -13.4 && x < X1 && z > Z0 && !(k === 'house' && x < -2 && z > 56 && z < 57)).map(f => f[1] < 23 && f[1] > 21.5 && f[0] === 'house' ? [...f] : f);
+  buildReal(S, { ...map, at: [0, 0], floor: [clip(map.floor[0], X0, Z0, X1, Z1)], cells, fronts, buildings: [], streets: [], signs: [] }, { lit: 0.35, hero: [[0, 60, 12]], signs: false, gutter: null, trees: false });
+  closeStreet(S, X0, 79.8, 11, 90, 5, 0.3); closeStreet(S, X1, 82.9, 3.6, -90, 7, 0.3);
+  // the little round end of Juan Carrero Rodríguez is cut where the baths begin
+  S.box('cal', [6.4, 4, 0.4], [20, 2, Z0 + 0.1]); S.box('almagra', [6.4, 1, 0.46], [20, 0.5, Z0 + 0.1], 0, { collide: false }); S.blocker([6.4, 9, 0.4], [20, 4.5, Z0 + 0.1]);
+  // the front of the baths, across the street
+  masonry(w, -2.6, 50.5, 6.9, 50.5, 11, { t: 0.4, mat: 'cal', trim: 'albero', holes: [{ c: 2.6, w: 1.5, y0: UP, sp: 4.95, flat: true }] });
+  for (const [x, l] of [[-1.72, 1.5], [3.9, 5.7]]) { S.box('azulejoB', [l, 1.2, 0.06], [x, 0.6, 53.63], 0, { collide: false }); S.box('albero', [l, 0.12, 0.12], [x, 1.26, 53.64], 0, { collide: false }); }
+  S.box('albero', [9.7, 0.3, 0.7], [2.15, 4.6, 53.5], 0, { collide: false }); S.box('albero', [9.7, 0.35, 0.8], [2.15, 8.4, 53.5], 0, { collide: false }); S.add(K.window({ lit: true, seed: 5 }), 4.2, 53.62, 0, 1.6); for (const x of [0, 4.2]) S.add(K.window({ lit: x > 0, seed: 7 + x }), x, 53.62, 0, 5.3);
+  S.sign('Baños de la Reina Mora', 0, 3.3, 53.66, 0, { w: 1.5, h: 0.5 }); S.sign('Calle Baños', -1.98, 2.75, 60.6, 90); S.sign('Calle Jesús de la Vera-Cruz', -4.4, 2.75, 77.8, 0, { w: 1.1, h: 0.4 }); S.sign('Calle Teodosio', 4.6, 2.75, 84.6, 180); S.sign('Calle Juan Carrero Rodríguez', 3.7, 2.75, 56.74, 180, { w: 1.1, h: 0.4 });
+  S.add(P.farol({ kind: 'wall' }), -1.55, 53.62, 0, 2.7); S.add(P.farol({ kind: 'post' }), -3.6, 83.2, 0); S.add(P.farol({ kind: 'post' }), 18.6, 60, 0); S.add(P.naranjo({ seed: 44, h: 4.4 }), 19.6, 56.6, 30);
+  S.add(P.maceta({ kind: 'floor', seed: 3 }), 1.4, 54.1); S.add(P.maceta({ kind: 'floor', seed: 6 }), 5.9, 54.2); S.pickup('duende', 20.6, 58.6); S.pickup('orange', 18.4, 57.2);
+  // the vault of roots over it, and dark stone all round
+  w.add(w.U.rootsCeiling({ w: 52, d: 50, y: 18, seed: 23, grates: 2 }), 5, 68, 0); w.shaft([5, 17.4, 68], { r: 0.9 });
+  for (const [sx, sy, sz, x, y, z] of [[1.4, 22, 46, -21, 11, 68], [1.4, 22, 46, 30, 11, 68], [52, 22, 1.4, 5, 11, 91], [19, 22, 1, -11.5, 11, 45.2], [28, 22, 1, 16, 11, 45.2], [4.2, 15, 1, 0, 14, 45.2]]) w.box('piedraHumeda', [sx, sy, sz], [x, y, z], 0, { nav: false });
+  S.point('start', 0.1, 79.4, 180); S.point('boca', 0, 55.4, 180);
+}
+
 export default {
   id: 'banos', name: 'Los Baños', music: 'banos', room: 1,
-  build(w) {
+  async build(w) {
+    const map = await loadMap('banos');
     const { K, U, P, M } = w, U2 = w.eng.U2;
     w.mood('cistern', { hemi: 1.5, hemiSky: 0x3f6480, fogDensity: 0.015, envI: 0.65 }); w.surface = 'step_stone';
     const fa = (x, z, rot, y = 2.7) => w.add(P.farol({ kind: 'wall' }), x, z, rot, y), hang = (x, y, z) => w.add(P.farol({ kind: 'hanging' }), x, z, 0, y);
     const cold = (x, y, z, o = {}) => { w.shaft([x, y, z], { r: o.r ?? 1.1 }); w.lamp([x, y - 1.2, z], { color: 0x9db8ff, intensity: o.i ?? 1.5, range: o.range ?? 11 }); };
     const duende = (x, z, y = 0) => w.pickup('duende', x, z, y), orange = (x, z) => w.pickup('orange', x, z, 0), pt = (n, x, z, yaw = 0, y = 0) => w.point(n, x, z, y, yaw);
     const jar = (x, z, seed, kind = 'cantaro') => w.dyn(P.cantaro({ kind, seed }), x, z, x * 53 + z * 31, 0, { kind: 'jar' });
+
+    street(w, map);
 
     // ===== Zaguán: dry, brick and lime, the last of the street. x -7..7, z 29.9..43
     deck(w, 'losa', -7.6, 29.2, 7.6, 43.6);
@@ -151,11 +197,13 @@ export default {
     groin(w, -7, 29.9, 7, 43, { nx: 3, nz: 3, sp: 2.7, rise: 2.0, mat: 'ladrillo', pier: 'nasrid', pierR: 0.17 });
     // the stair they came down, and its door
     flight(w, 0, 46, 180, { w: 2.4, steps: 14, rise: 0.18, run: 0.32 }); w.ground('losa', -1.5, 48.2, 1.5, 50.4, 2.52);
-    masonry(w, -1.5, 43.5, -1.5, 50, 6, q); masonry(w, 1.5, 50, 1.5, 43.5, 6, q); w.box('ladrillo', [3.6, 0.4, 7], [0, 5.9, 46.8]); masonry(w, -1.8, 50, 1.8, 50, 6, q);
+    masonry(w, -1.5, 43.5, -1.5, 50, 6, q); masonry(w, 1.5, 50, 1.5, 43.5, 6, q); w.box('ladrillo', [3.6, 0.4, 7], [0, 5.9, 46.8]); masonry(w, -1.8, 50, 1.8, 50, 6, { ...q, holes: [{ c: 1.8, w: 1.4, y0: UP, sp: UP + 2.4, flat: true }] });
     w.door('calle', K.door({ w: 1.4, h: 2.4, kind: 'studded', frame: 'piedra' }), 0, 49.65, 180, { y: 2.52, locked: true, script: true }); w.lamp([0, 4.9, 48.4], { intensity: 0.7, range: 6 });
     hang(0, 4.6, 36.5); fa(-7, 33, 90); fa(7, 40.5, -90);
     const shop = stall(w, 'perdidos', 4.9, 34.6, -90), kp = shop.anchor('keeper') ?? V(6, 0, 34.6); pt('paqui', kp.x, kp.z, -90);
     w.add(P.maceta({ kind: 'floor', seed: 3 }), -6.2, 42.2); w.add(P.maceta({ kind: 'floor', seed: 8 }), 6.2, 42.2); w.sign('Baños de Doña María', -2.6, 2.1, 29.98, 0);
+    // the streets these halls lie under
+    w.sign('Calle Baños', 2.7, 2.5, 2.04, 180); w.sign('Calle García Ramos', -42.97, 2.0, -31, 90, { w: 0.9, h: 0.34 }); w.sign('Calle San Vicente', 18.38, 2.0, -27, -90, { w: 0.9, h: 0.34 }); w.sign('Calle San Vicente', 51.24, 2.5, -27.2, 90, { w: 0.9, h: 0.34 }); w.sign('Calle Miguel Cid', 53.4, 7.2, 25.96, 180, { w: 0.9, h: 0.34 });
     w.dyn(P.caja({ seed: 4 }), -5.9, 31.2, 12, 0); w.dyn(P.barril(), -6.2, 32.3, 0, 0); w.dyn(P.cesta({ seed: 2 }), -5.2, 31.0, 0, 0); duende(-6.2, 37.5);
 
     // ===== Sala primera: x ±5, z 3.5..28.5. The west walk has fallen in: quiet is the way by the east, short is straight through the water
@@ -278,7 +326,7 @@ export default {
     const R = w.gfx.reflect; if (R) for (const s of w.gfx.waters) { if (s === R.mesh) continue; const u = s.material.uniforms; u.tRefl.value = R.rt.texture; u.useRefl.value = 1; u.reflMatrix = R.mesh.material.uniforms.reflMatrix; }
 
     // ===== named places
-    pt('start', 0, 41.6, 180); pt('zaguan', 0, 35.6, 180); pt('cola1', -3.4, 31.4, 180); pt('cola2', -3.7, 33, 180); pt('h1in', 0, 27.4, 180); pt('h1mid', 0, 16, 180); pt('h1out', 0, 4.5, 180); pt('h1cam', -3.9, 27.8, 0, 2.3); pt('h1look', 0.8, 6, 0, 1.4);
+    pt('dentro', 0, 41.6, 180); pt('zaguan', 0, 35.6, 180); pt('cola1', -3.4, 31.4, 180); pt('cola2', -3.7, 33, 180); pt('h1in', 0, 27.4, 180); pt('h1mid', 0, 16, 180); pt('h1out', 0, 4.5, 180); pt('h1cam', -3.9, 27.8, 0, 2.3); pt('h1look', 0.8, 6, 0, 1.4);
     pt('rS', 0, 0.9, 180); pt('rHide', -7.2, 0.4, 150); pt('rNE', 6.7, -13.6, -90); pt('rNW', -6.7, -13.6, 0); pt('rE', 7.4, Rz, -90); pt('rW', -7.0, Rz, -90); pt('qIn', 12.6, Rz, -90); pt('qMesa', 14.2, -8.6, -90);
     pt('aIn', -11, Rz, -90); pt('aNE', -11.2, -16.8); pt('aN', -26.1, -16.8, 180); pt('aNW', -40.9, -16.6, 180); pt('aSW', -40.9, 1.2, 90); pt('aS', -26.1, 3); pt('aSE', -11.4, 3); pt('aMid', -27.25, Rz); pt('aW', -41, Rz); pt('aOut', -39.85, -19.6, 180);
     pt('gIn', -39.85, -20.2, 180); pt('gMid', -41.4, -29); pt('gFar', -41.2, -40.6, 90); pt('gChiflo', -38.4, -36.2, 0); pt('gEnd', -37.9, -38, 90); pt('gLure', -41.8, -26);
@@ -289,6 +337,6 @@ export default {
     pt('l1', 23.3, -29.7, 90); pt('lMid', 34.8, -29.7, 90); pt('l2', 48.6, -29.7, 90); pt('antesala', 56.2, -29.7, 0); pt('s2lock', 56.2, -23.9, 0); pt('u1', 56.2, -20.2, 0); pt('uMid', 56.2, -10.8); pt('u2', 56.2, 0.6, 0);
     pt('eFoot', 56.2, 5.2, 0); pt('eTop', 56.2, 15.4, 0, T); pt('gigante', 54.6, 17.2, 180, T); pt('gigante2', 53.4, 21.2, 100, T); pt('eIn', 56.2, 21.4, 180, T); pt('eEnd', 57.2, 22.6, 200, T); pt('eCam', 59.4, 24.8, 0, T + 2.2); pt('eCam2', 53.2, 12.2, 0, 4.6);
     w.zone('sala1', -5.2, 3.2, 5.2, 28.8); w.zone('rotonda', -9, -16, 9, 2.2); w.zone('aljibe', -42.7, -18, -9.6, 4.2); w.zone('ultima', 51, -24, 61.4, 2.4);
-    w.handles = { tape: !!tape, poster: !!poster, floods, skin, F, T, h1, h3, h4 };
+    w.handles = { map, tape: !!tape, poster: !!poster, floods, skin, F, T, h1, h3, h4 };
   },
 };

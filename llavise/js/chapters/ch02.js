@@ -45,7 +45,7 @@ function truck(g) {
 }
 
 /** Talking to somebody who sits on the ground: the usual dialogue camera frames standing heads, so these talks have a low two-shot of their own. */
-const SENTAOS = { remedios: [[-6.5, 0, -44.5], [-4.9, 1.35, -41.0], [-7.4, 0.72, -43.8]], tieso: [[39.0, 0, -51.5], [42.6, 1.35, -49.6], [39.7, 0.72, -52.4]] };
+const SENTAOS = { remedios: [[2.97, 0, 28.52], [2.13, 1.35, 24.76], [3.99, 0.72, 28.02]], tieso: [[15.3, 0, 117.8], [11.7, 1.35, 115.9], [14.6, 0.72, 118.7]] };
 const sentao = (g, who, knot = who) => g.cine(async () => {
   const [at, cam, look] = SENTAOS[who], a = g.actor(who).pos; g.place(at, Math.atan2(a.x - at[0], a.z - at[2]));
   g.shot(cam, look, { fov: 47, move: [-0.015, 0, 0] }); await g.say(knot);
@@ -75,7 +75,7 @@ export default {
     H(g).truck = null; truck(g).show(false);
     g.thing('tieso_pronto', '@tieso', 'Hablar', () => g.say('tieso_pronto'));
     blind(g, 'vecina', 'vecina', 16, 'Vecina'); blind(g, 'vecino', 'vecino', 24, 'Vecino');
-    let told = false; g.thing('corral', [17.5, 0, -2.3], 'Escuchar a los vecinos', async () => { await g.say(told ? 'corral_b' : 'corral_a'); if (!told) g.codex('corral'); told = true; }, { r: 2.4 });
+    let told = false; g.thing('corral', [-77.8, 0, 4.6], 'Escuchar a los vecinos', async () => { await g.say(told ? 'corral_b' : 'corral_a'); if (!told) g.codex('corral'); told = true; }, { r: 2.4 });
     murmurs(g).catch(() => {});
   },
 
@@ -95,14 +95,14 @@ export default {
       setup(g) {
         const T = truck(g); T.place(0); T.show(true); const { moto, rig } = H(g).grua;
         moto.position.set(-1.55, 0, -1.5); moto.rotation.set(0, -0.25, 0); rig(V(-1.5, 0.98, -1.75));     // on the ground beside the truck, already on the hook
-        blind(g, 'gruista', [3.7, 0, 1.3], 24, 'Gruista').face(-PI / 2);
+        blind(g, 'gruista', [-70.8, 0, 19.8], 24, 'Gruista').face(PI);
       },
       async run(g) {
         const T = truck(g), { moto, rig, BED } = H(g).grua, a = g.actor('gruista');
         g.objective('Vete pa la moto, donde la dejaste anoche', 'moto');
         await g.reach('moto', { r: 7.5, marker: false });
         await g.cine(async () => {
-          g.place([5.6, 0, 3.6], -PI / 2); g.shot([6.9, 1.75, 5.3], [1.9, 1.15, 1.6], { fov: 50, move: [-0.04, 0.01, -0.03] });
+          g.place([-73.1, 0, 21.7], PI); g.shot([-74.6, 1.75, 22.5], [-71.1, 1.15, 18], { fov: 50, move: [0.03, 0.01, -0.04] });
           const from = moto.position.clone(), yaw = moto.rotation.y;
           const lift = tween(g, 9, k => { const up = ease(k / 0.35), over = ease((k - 0.35) / 0.35), dn = ease((k - 0.72) / 0.28); moto.position.set(from.x + (BED.x - from.x) * over, from.y + 1.15 * up - (1.15 - BED.y) * dn, from.z + (BED.z - from.z) * over); moto.rotation.set(0, yaw * (1 - over), sin(k * 22) * 0.05 * (1 - dn) * up); rig(V(moto.position.x, moto.position.y + 1, moto.position.z - 0.25)); });
           lift.catch(() => {}); await g.wait(1.2); await g.say('grua'); await lift; T.load(); g.sfx('crate', T.root.position.clone(), { pitch: 0.7 });
@@ -110,19 +110,19 @@ export default {
         g.objective('Haz que te mire', '@gruista');
         await tries(g, [
           { id: 'habla', at: '@gruista', label: 'Hablarle', knot: 'g_habla', r: 1.8 },
-          { id: 'claxon', at: [2.6, 0, -0.6], label: 'Tocar el claxon', knot: 'g_claxon', r: 1.5, before: async () => { g.sfx('organ_wrong', [1, 1, 0], { pitch: 1.5 }); g.shake(0.08); a.face(T.root.position.clone().setZ(-0.5)); await g.wait(0.9); } },
-          { id: 'delante', at: [0.9, 0, -2.2], label: 'Ponerte delante', knot: 'g_delante', r: 1.7, before: () => { g.player.faceTo = 0; } },
-          { id: 'cajon', at: [1.0, 0, 4.5], label: 'Abrir el cajón de la moto', knot: 'g_cajon', r: 1.8, before: async () => { g.sfx('door_creak', [1, 1, 3.5], { pitch: 1.6 }); await g.wait(0.5); } },
+          { id: 'claxon', at: [-68.9, 0, 18.7], label: 'Tocar el claxon', knot: 'g_claxon', r: 1.5, before: async () => { g.sfx('organ_wrong', [-69.5, 1, 17.1], { pitch: 1.5 }); g.shake(0.08); a.face(T.root.position.clone().setX(-69)); await g.wait(0.9); } },
+          { id: 'delante', at: [-67.3, 0, 17], label: 'Ponerte delante', knot: 'g_delante', r: 1.7, before: () => { g.player.faceTo = -PI / 2; } },
+          { id: 'cajon', at: [-74, 0, 17.1], label: 'Abrir el cajón de la moto', knot: 'g_cajon', r: 1.8, before: async () => { g.sfx('door_creak', [-73, 1, 17.1], { pitch: 1.6 }); await g.wait(0.5); } },
         ], 2, 'gruista');
-        g.player.faceTo = null; a.face(-PI / 2);
+        g.player.faceTo = null; a.face(PI);
         await g.say('g_arranca'); g.despawn('gruista');
       } },
 
     { id: 'carrera', at: 'moto',
       setup(g) { g.despawn('gruista'); const T = truck(g); T.load(); T.place(0); T.show(true); },
       async run(g) {
-        const T = truck(g), G = g.eng.game, V1 = () => T.root.position.clone(), stop = T.nearest(-4.3, -39.9);
-        g.sfx('door_slam', V1()); g.music('sigilo');
+        const T = truck(g), G = g.eng.game, V1 = () => T.root.position.clone(), stop = T.nearest(-6, 22.4);
+        g.sfx('door_slam', V1()); g.music('bulla');
         g.objective('¡Que se llevan la moto! Corre detrás de la grúa');
         g.ui.marker('goal', () => V1().setY(2.7), { label: '', kind: 'goal' });
         // it keeps just ahead: near it hurries, far away it dawdles. It stops when a lady crosses by the fountain
@@ -139,13 +139,13 @@ export default {
         const away = T.drive(T.len, () => 6.3); away.then(() => T.show(false), () => {});
         await g.reach('choque', { r: 2.2, marker: false }); g.ui.marker('goal', null);
         await g.cine(async () => {
-          const t = g.actor('turista'), c = g.actor('acompanante'); g.place('choque', -PI / 2); g.shot([-7.6, 1.65, -44.1], [-11, 1.4, -46.1], { fov: 44, move: [-0.03, 0, 0] });
-          c.walkTo(V(-12.9, 0, -45.3), { speed: 1.6, wait: false }); await t.walkTo(V(-11.05, 0, -46), { speed: 2 });
-          g.sfx('crate', '@player', { vol: 0.5 }); g.shake(0.25); g.player.setPose('hurt'); g.music('nadie'); await g.wait(0.9); g.player.setPose(null);
+          const t = g.actor('turista'), c = g.actor('acompanante'); g.place('choque', 2.5); g.shot([3.5, 1.65, 18.2], [7.1, 1.4, 16.7], { fov: 44, move: [0.02, 0, -0.02] });
+          c.walkTo(V(7.6, 0, 14.9), { speed: 1.6, wait: false }); await t.walkTo(V(7.1, 0, 16.6), { speed: 2 });
+          g.sfx('crate', '@player', { vol: 0.5 }); g.shake(0.25); g.player.setPose('hurt'); g.music('silence', { sec: 9 }); await g.wait(0.9); g.player.setPose(null);
           await g.say('turista');
-          c.walkTo(V(-5, 0, -50.4), { speed: 1.5, wait: false }); await g.wait(0.6);
+          c.walkTo(V(-4, 0, 40), { speed: 1.5, wait: false }); await g.wait(0.6);
         });
-        const area = { x0: -9, z0: -55, x1: -2.5, z1: -49 }; for (const id of ['turista', 'acompanante']) g.actor(id).wander(area); g.actor('senora')?.wander({ x0: 2, z0: -55, x1: 9, z1: -39 }, { speed: 0.7 });
+        const area = { x0: -13, z0: 38, x1: -5, z1: 46 }; for (const id of ['turista', 'acompanante']) g.actor(id).wander(area); g.actor('senora')?.wander({ x0: -13, z0: 26, x1: 0, z1: 36 }, { speed: 0.7 });
         await away; T.show(false);
       } },
 
@@ -166,18 +166,18 @@ export default {
         ], 2, 'casa');
         g.objective('Abre tu puerta', 'home');
         await g.use('cerradura', { at: 'home', label: 'Forzar tu propia cerradura', r: 1.7 });
-        await g.say('cerradura'); g.music('sigilo');
+        await g.say('cerradura'); g.music('silence', { sec: 0 });
         g.player.faceTo = -PI / 2; g.player.setPose('kneel'); await refusal(g);
         await g.cine(async () => {
           g.sfx('lock_shut', 'home', { pitch: 0.7 }); g.shot([home.x + 2.6, 0.95, home.z + 1.9], '@player', { fov: 36, move: [0.03, 0.01, 0.02] });
-          await g.wait(1.4); g.music('nadie'); await g.say('cerradura_no'); g.player.setPose(null);
+          await g.wait(1.4); g.music('hilo'); await g.say('cerradura_no'); g.player.setPose(null);
         });
         g.player.faceTo = null; g.codex('nadie');
       } },
 
     { id: 'encarna', at: 'plazaD',
       setup(g) {
-        const had = g.actor('encarna'), e = blind(g, 'encarna', [8.55, 0, -50], 41, 'Encarna'); e.face(PI / 2);
+        const had = g.actor('encarna'), e = blind(g, 'encarna', [-16.05, 0, 36], 41, 'Encarna'); e.face(-PI / 2);
         if (!had) { const r = makeRegadera(); e.char.handR?.add(r); }
       },
       async run(g) {
@@ -186,20 +186,20 @@ export default {
         await g.reach('@encarna', { r: 3.4, marker: false }); g.bark('encarna', '¡Puri! ¡Bebe, reina, que estás seca!');
         g.objective('Haz que la Encarna te vea', '@encarna');
         await tries(g, [
-          { id: 'e_saluda', at: [7.7, 0, -50.1], label: 'Saludarla', knot: 'e_saluda', r: 1.4 },
-          { id: 'e_agua', at: [8.7, 0, -48.6], label: 'Ponerte delante de la maceta', knot: 'e_agua', r: 1.2 },
-          { id: 'e_gato', at: [8.7, 0, -52.7], label: 'Hablarle al gato de la ventana', knot: 'e_gato', r: 1.4 },
+          { id: 'e_saluda', at: [-15.2, 0, 36.1], label: 'Saludarla', knot: 'e_saluda', r: 1.4 },
+          { id: 'e_agua', at: [-16.2, 0, 34.6], label: 'Ponerte delante de la maceta', knot: 'e_agua', r: 1.2 },
+          { id: 'e_gato', at: [-16.2, 0, 38.7], label: 'Hablarle al gato de la ventana', knot: 'e_gato', r: 1.4 },
         ], 2, 'encarna');
         g.spawn('remedios', 'mendigo', 'remedios', { seed: 3, pose: 'sit', name: 'La Remedios' });
         await g.cine(async () => {
-          g.place([7.35, 0, -48.9], 0.9); g.shot([5.9, 1.65, -45.3], [9, 1.25, -47.7], { fov: 42, move: [0.03, 0, -0.02] });
-          await e.walkTo(V(8.6, 0, -47.5), { speed: 1.3 }); e.face(PI / 2); g.player.faceTo = 0.75; await g.wait(0.7);
-          await g.say('tortilla'); H(g).plate.visible = false; await e.walkTo(V(8.9, 0, -50.6), { speed: 1 }); g.sfx('door_slam', '@encarna', { vol: 0.6 });
+          g.place([-14.85, 0, 34.9], -2.24); g.shot([-13.4, 1.65, 31.3], [-16.5, 1.25, 33.7], { fov: 42, move: [-0.03, 0, 0.02] });
+          await e.walkTo(V(-16.1, 0, 33.5), { speed: 1.3 }); e.face(-PI / 2); g.player.faceTo = -2.39; await g.wait(0.7);
+          await g.say('tortilla'); H(g).plate.visible = false; await e.walkTo(V(-16.4, 0, 36.6), { speed: 1 }); g.sfx('door_slam', '@encarna', { vol: 0.6 });
         });
         g.despawn('encarna'); g.player.faceTo = null;
       } },
 
-    { id: 'remedios', at: [6.6, 0, -48.6],
+    { id: 'remedios', at: [-14.1, 0, 34.6],
       setup(g) { g.despawn('encarna'); H(g).plate.visible = false; g.spawn('remedios', 'mendigo', 'remedios', { seed: 3, pose: 'sit', name: 'La Remedios' }); },
       async run(g) {
         await g.wait(1.4); g.bark('remedios', '¡Cerrajera! ¡Que se te va a quedar cara de pared!', 4.5); g.sfx('coin', '@remedios');
@@ -220,7 +220,7 @@ export default {
           if (!marked && !busy && left.size && g.time - t0 > 70) { marked = true; const p = g.pt([...left.keys()].sort((a, b) => g.pt(a).distanceTo(g.player.pos) - g.pt(b).distanceTo(g.player.pos))[0]); g.ui.marker('goal', () => V(p.x, p.y + 1.2, p.z), { label: '', kind: 'item' }); }
           return last && !busy && g.pt(last).distanceTo(g.player.pos) < 4.2;                      // the third one does not wait for her
         }, { label: 'tapas', timeout: g.bot ? 300 : 0, bot: () => { if (!busy) G.hint = hints[[...left.keys()][0]]; } });
-        G.hint = null; its[last].enabled = false; g.ui.marker('goal', null); g.music('sigilo');
+        G.hint = null; its[last].enabled = false; g.ui.marker('goal', null); g.music('silence', { sec: 0 });
         await knocks(g, last, true); await g.say('tapa3', { free: true, cam: 'keep' });
       } },
 
@@ -241,22 +241,22 @@ export default {
         g.objective('Levanta al Tieso. No se dobla', '@tieso');
         await g.use('palanca', { at: '@tieso', label: 'Hacer palanca con el Tieso', r: 2.2 });
         await sentao(g, 'tieso', 'palanca'); g.shake(0.12); t.setPose(null);
-        t.walkTo(V(42.05, 0, -50.9), { speed: 1.3, wait: false });
+        t.walkTo(V(12.25, 0, 117.2), { speed: 1.3, wait: false });
         g.objective('Baja por la puerta chica', 'cover');
         await g.use('tapa', { at: 'cover', label: 'Mirar la tapa', r: 1.9 });
         await g.cine(async () => {
-          g.place([43.3, 0, -48.9], PI); g.shot([46.3, 1.7, -47.1], [42.9, 1.0, -50.3], { fov: 42, move: [-0.04, 0, -0.01] });
-          await t.walkTo(V(42.05, 0, -50.9), { speed: 1.5 }); t.face(V(43.1, 0, -49.5)); mat.visible = true; await g.wait(0.6); await g.say('bajada');
-          g.shot([44.7, 1.5, -48.7], [42.8, 0.35, -50.3], { fov: 40, move: [0.02, 0.01, 0.02] }); await g.wait(0.5);
+          g.place([11, 0, 115.2], 0); g.shot([8, 1.7, 113.4], [11.4, 1.0, 116.6], { fov: 42, move: [0.04, 0, 0.01] });
+          await t.walkTo(V(12.25, 0, 117.2), { speed: 1.5 }); t.face(V(11.2, 0, 115.8)); mat.visible = true; await g.wait(0.6); await g.say('bajada');
+          g.shot([9.6, 1.5, 115], [11.5, 0.35, 116.6], { fov: 40, move: [-0.02, 0.01, -0.02] }); await g.wait(0.5);
           hole.visible = true; g.sfx('stone_move', 'cover');
           await tween(g, 1.8, k => { const e = ease(k); lid.position.set(-0.98 * e, 0.022 + 0.07 * sin(PI * min(1, e * 1.4)), 0.14 * e); lid.rotation.z = 0.1 * sin(PI * e); lid.rotation.y = 0.5 * e; });
-          g.shot([46.1, 1.75, -48.2], [42.7, 1.1, -50.2], { fov: 42, move: [-0.03, 0, -0.02] }); await g.wait(0.4); await g.say('abierta');
+          g.shot([8.2, 1.75, 114.5], [11.6, 1.1, 116.5], { fov: 42, move: [0.03, 0, 0.02] }); await g.wait(0.4); await g.say('abierta');
           // down she goes: the disc of dark hides whatever is under it
-          g.shot([44.5, 2.7, -48.2], [43, 0.25, -50.2], { fov: 40, move: [-0.05, 0.03, -0.05] });
+          g.shot([9.8, 2.7, 114.5], [11.3, 0.25, 116.5], { fov: 40, move: [0.05, 0.03, 0.05] });
           await g.walk('cover', { r: 0.12 }); let sink = 0; const up = pl.update; pl.update = function (dt) { up.call(this, dt); this.char.root.position.y -= sink; };
           try {
             g.sfx('step_stone', 'cover'); await tween(g, 3.6, k => { const s = k * 5, i = Math.floor(s); sink = 1.95 * (i + ease((s - i) * 1.6)) / 5; });
-            g.music('abajo'); await g.fadeOut(1.4); await g.say('oscuro', { cam: 'keep' }); g.sfx('stone_move', 'cover'); await g.wait(1.1); g.sfx('gate_slam', 'cover'); await g.wait(2.2);
+            g.music('silence', { sec: 0 }); await g.fadeOut(1.4); g.music('st_reveal'); await g.say('oscuro', { cam: 'keep' }); g.sfx('stone_move', 'cover'); await g.wait(1.1); g.sfx('gate_slam', 'cover'); await g.wait(2.2);
           } finally { pl.update = up; delete pl.update; }
         });
       } },

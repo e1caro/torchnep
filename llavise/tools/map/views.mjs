@@ -1,0 +1,10 @@
+// Looks at a place in the running game from chosen spots (needs playwright). node tools/map/views.mjs <url> <outPrefix> name:x,y,z:tx,ty,tz[:fov] ...
+// e.g. node tools/map/views.mjs "http://localhost:8801/?ch=ch12b&beat=plaza&q=high" shots/d alia:5,1.6,97:15,11,125:60
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [url, out, ...V] = process.argv.slice(2);
+const b = await chromium.launch({ headless: !process.env.HEADED, args: ['--ignore-gpu-blocklist', '--enable-webgl', ...(process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []), '--autoplay-policy=no-user-gesture-required'] });
+const p = await b.newPage({ viewport: { width: 960, height: 540 } }); let ne = 0; p.on('pageerror', e => ne++ < 3 && console.log('[error]', String(e).slice(0, 300))); p.on('console', m => m.type() === 'error' && console.log(m.text().slice(0, 300)));
+await p.goto(url); await p.waitForFunction('(()=>{const e=window.__llavise;return e?.world?.done&&e.game?.state?.beat||window.__error})()', null, { timeout: 280000 }); await p.waitForTimeout(3000);
+await p.evaluate(() => { const e = window.__llavise; e.game.token++; e.ui.hud?.(false); document.getElementById('ui').style.display = 'none'; e.gfx.fade = e.gfx.fadeTo = 0; const u = e.cam.update.bind(e.cam); e.cam.update = (...a) => { u(...a); const v = window.__v; if (v) { const c = e.gfx.camera; c.position.set(...v[0]); c.fov = v[2] ?? 55; c.updateProjectionMatrix(); c.lookAt(...v[1]); c.updateMatrixWorld(); } e.gfx.fade = e.gfx.fadeTo = 0; }; });
+for (const s of V) { const [n, a, t, f] = s.split(':'); await p.evaluate(([a, t, f]) => { window.__v = [a.split(',').map(Number), t.split(',').map(Number), f ? +f : 55]; const e = window.__llavise, q = window.__v[0]; e.player.teleport?.({ x: q[0], y: 0, z: q[2] }, 0); e.player.char.root.visible = false; }, [a, t, f]); await p.waitForTimeout(6000); await p.screenshot({ path: `${out}_${n}.png`, timeout: 200000 }); console.log(n, await p.evaluate('[__llavise.gfx.renderer.info.render.triangles, __llavise.gfx.renderer.info.render.calls]')); }
+await b.close();

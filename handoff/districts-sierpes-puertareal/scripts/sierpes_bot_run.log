@@ -1,0 +1,14 @@
+[status 20s] {"ch":"ch10","beat":null,"t":1,"pos":[0,0,0],"light":0.38,"calls":436,"tris":603676,"warps":0,"log":[]}
+[status 49s] {"fps":10.4,"ch":"ch10","beat":"respira","t":15,"pos":[-10.1,0,97.3],"light":0.34,"calls":518,"tris":651274,"warps":0,"log":[]}
+[status 74s] {"fps":10,"ch":"ch10","beat":"huida","t":30,"pos":[-18.4,0,59],"light":0.75,"calls":592,"tris":821113,"warps":0,"log":[]}
+[status 96s] {"fps":10,"ch":"ch10","beat":"huida","t":49,"pos":[-71.2,0,-6.7],"light":0.56,"calls":355,"tris":713436,"warps":0,"log":[]}
+[status 118s] {"fps":10,"ch":"ch10","beat":"portales","t":67,"pos":[-4.5,0,21],"light":0.55,"calls":399,"tris":650510,"warps":0,"log":[]}
+[warning] [ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)
+[status 141s] {"fps":10,"ch":"ch10","beat":"compuertas","t":91,"pos":[41.6,-3.3,30.3],"light":0.04,"calls":78,"tris":316214,"warps":1,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)"]}
+[status 162s] {"fps":10,"ch":"ch10","beat":"compuertas","t":114,"pos":[54.9,-3.3,21.1],"light":0.08,"calls":77,"tris":357047,"warps":1,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)"]}
+[status 184s] {"fps":10,"ch":"ch10","beat":"compuertas","t":133,"pos":[53.7,-3,-1.6],"light":0.05,"calls":291,"tris":474385,"warps":1,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)"]}
+[warning] [ch10/compuertas] BOT WARP 53.7,-2.7,-1.6 -> 53.4,-3.0,-25.0 (no way on foot?)
+[status 206s] {"fps":10,"ch":"ch10","beat":"candil","t":152,"pos":[37.3,0,-68.5],"light":0.58,"calls":436,"tris":793572,"warps":2,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)","[ch10/compuertas] BOT WARP 53.7,-2.7,-1.6 -> 53.4,-3.0,-25.0 (no way on foot?)"]}
+[status 229s] {"fps":10,"ch":"ch10","beat":"tesoro","t":170,"pos":[-14.9,0,-66],"light":0.15,"calls":218,"tris":806437,"warps":2,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)","[ch10/compuertas] BOT WARP 53.7,-2.7,-1.6 -> 53.4,-3.0,-25.0 (no way on foot?)"]}
+[status 252s] {"fps":10,"ch":"ch10","beat":"deseo","t":184,"pos":[-15.7,0,-66],"light":0.16,"calls":216,"tris":806411,"warps":2,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)","[ch10/compuertas] BOT WARP 53.7,-2.7,-1.6 -> 53.4,-3.0,-25.0 (no way on foot?)"]}
+[status 275s] {"fps":10,"ch":"ch10","beat":"deseo","t":198,"pos":[-12.7,0,-66],"light":0.14,"calls":217,"tris":827162,"warps":2,"log":["[ch10/compuertas] BOT WARP 26.5,0.0,29.0 -> 36.4,-3.0,29.0 (no way on foot?)","[ch10/compuertas] BOT WARP 53.7,-2.7,-1.6 -> 53.4,-3.0,-25.0 (no way on foot?)"]}

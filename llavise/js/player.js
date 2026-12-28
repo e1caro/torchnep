@@ -122,7 +122,7 @@ export class Player {
     this.vis.x = damp(this.vis.x, this.pos.x, 30, dt); this.vis.z = damp(this.vis.z, this.pos.z, 30, dt); this.vis.y = damp(this.vis.y, this.pos.y, this.grounded ? 18 : 40, dt);
     const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw;
     if (this.pose) this.poseT += dt; this.landed = Math.max(0, this.landed - dt);
-    this.char.update(dt, { speed: this.speed, grounded: this.grounded, vy: this.vel.y, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: 0.3 + this.speed * 0.08 });
+    this.char.update(dt, { speed: this.speed, grounded: this.grounded, vy: this.vel.y, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: 0.3 + this.speed * 0.08, sneak: !!this.slow, ground: this.grounded ? this.floor ??= (x, z, y) => { const h = this.eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; } : null });
     this.light = this.eng.world ? damp(this.light, this.eng.world.lightAt(V(this.pos.x, this.pos.y + 1, this.pos.z)), 5, dt) : 1;
   }
   get head() { return V(this.vis.x, this.vis.y + 1.55, this.vis.z); }

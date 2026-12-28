@@ -1,0 +1,5 @@
+import { createRequire } from 'module'; const { chromium, devices } = createRequire(import.meta.url)('playwright'); const b=await chromium.launch({args:['--use-angle=swiftshader']});
+for(const a of process.argv.slice(2)){const [id,d,card,t='']=a.split(':');const c=await b.newContext(d==='d'?{viewport:{width:1280,height:720}}:{...devices[d==='p'?'Pixel 7':'Pixel 7 landscape'],deviceScaleFactor:1.5});const p=await c.newPage();p.on('pageerror',e=>console.log(a,String(e).slice(0,300)));
+await p.goto('http://localhost:8801/tests/lock.html?id='+id+(card==='card'?'&fresh':'&nocard')+(d==='d'?'':'&touch=1'));await p.waitForFunction('window.__ready');if(t)await p.evaluate(t=>{ui._lp.finish(false);const [i,...r]=t.split('|');ui.lockpick({id:document.location.search.match(/id=([^&]+)/)[1],pins:4,kind:'bronce',title:t})},t);await p.waitForTimeout(700);
+if(card!=='card'){if(d==='d'){await p.keyboard.down('KeyW');await p.waitForTimeout(450);await p.keyboard.up('KeyW');}await p.waitForTimeout(400);}
+await p.screenshot({path:`final2/cerradura_${id.replace(/\W/g,'_')}_${card==='card'?'ficha_':''}${d}.png`});await c.close();}await b.close();

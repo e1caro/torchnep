@@ -1,12 +1,17 @@
-// Calle Sierpes, Below: the street that is a serpent. It winds inwards, and gets colder and greener as it goes:
-//   plaza (0, 66), taped off by the Holy Office -> the street north (x 0, z 58..0), pinched at z 20..30 where the walls
-//   breathe -> west (z 5) -> north (x -41) -> back east (z -19): the chase -> a crack -> the long street of doorways
-//   (x 19, z -24..34) -> down to the brick sewer (y -3): west arm A (z 29), basin B (57, 48), long arm C (x 57,
-//   z 24..-30) with two sluices -> up to the ring of coils round (24, -53) -> the hoard, a round chamber at (-22, -53).
-// Shops of every century are pressed into the coils. What the chapter animates is left in w.handles.
+// Calle Sierpes, Below: the street that is a serpent, on its real plan (assets/map/sierpes.json, laid so that Sierpes runs along z and
+// north is -z). It gets colder and greener as it goes in:
+//   Calle Entre Cárceles, the little square of the Royal Prison (z 139..155), and the foot of Sierpes -> the tape (z 124.6) -> Sierpes north;
+//   where it narrows by the café (z 76..86) the walls breathe -> the corner of Sagasta and Jovellanos (z 61) -> Jovellanos west -> Tetuán
+//   north: the chase -> Pasaje del Ateneo, two and a half metres wide: the crack -> back out in Sierpes (z -8), the stretch of the
+//   doorways, south to z 49 -> a drain in its east side -> the brick sewer under the block between Sierpes and Cuna (y -3; on no plan):
+//   west arm A (z 29), basin B (57, 48), long arm C (x 57, z 24..-30) with two sluices -> up into Calle Cerrajería (z -40) -> the ring of
+//   coils: Cerrajería, Sierpes, Rivero and the Callejón Almirante Torralva, joined to Cerrajería by a burrow (x 36) -> through the west
+//   side of Sierpes (z -66) into the hoard, a round chamber at (-29, -66) inside the block of Sierpes, Rioja and Tetuán.
+// Shops of every century are pressed into the coils. What the chapter animates, and the places it reckons with, are left in w.handles.
 import * as THREE from 'three';
 import * as CH from '../chars.js';
 import { vault, stall, clutter } from './lib.js';
+import { loadMap, buildReal, framed } from './real.js';
 
 const RAD = Math.PI / 180, TEAL = 0x54e0cc;
 const signMats = new Map();
@@ -26,7 +31,7 @@ export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', 
 
 export default {
   id: 'sierpes', name: 'Calle Sierpes', music: 'abajo', room: 0.5,
-  build(w) {
+  async build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2; let seed = 40; const H = w.handles = { breath: [], folds: [], pinch: [] };
     w.mood('below'); w.surface = 'step_stone';
     const put = w.point.bind(w); w.point = (n, x, z, y = null, yaw = 0) => put(n, x, z, y ?? 0, yaw);   // roofs overhang the passages: never look for the floor from above
@@ -43,16 +48,25 @@ export default {
     };
     const breathe = (cx, cz, f, len, o = {}) => { const b = coil(cx, cz, f, len, { ...o, live: true }); H.breath.push(b); return b; };
 
-    /** Fill a side of a street from a to b with fronts looking the way f says. Items: ['h', width, floors] house, ['c', width] coil, ['C', width] a coil that breathes, ['s', width, shop], ['n', width, name] a doorway to hide in, ['f', width, id, hinge] a front that folds. */
-    const side = (ax, az, bx, bz, f, list) => {
-      const Ltot = Math.hypot(bx - ax, bz - az), sc = Ltot / list.reduce((s, i) => s + i[1], 0), ux = (bx - ax) / Ltot, uz = (bz - az) / Ltot; let t = 0;
-      for (const [kind, w0, arg, arg2] of list) {
-        const wd = w0 * sc, cx = ax + ux * (t + wd / 2), cz = az + uz * (t + wd / 2); t += wd; const L = local(cx, cz, f);
-        if (kind === 'h') L.add(K.house({ w: wd, d: 4, floors: arg ?? 2, style: 'feria', seed: ++seed, lit: 0.22, lantern: arg2 ?? seed % 2 === 0 }), 0, -2);
-        else if (kind === 'c') coil(cx, cz, f, wd); else if (kind === 'C') breathe(cx, cz, f, wd);
-        else if (kind === 's') shop(L, wd, arg); else if (kind === 'n') doorway(L, wd, arg); else if (kind === 'f') fold(L, wd, arg, arg2);
-      }
+    // ---------- the real plan ----------
+    const map = await loadMap('sierpes'), ring0 = map.floor; let fronts = map.fronts.map(f => [...f]);
+    /** x of the west and east walls of Sierpes at z. */
+    const span = z => { const X = -7.9 + (59.96 - z) * 0.1347, xs = []; for (const r of ring0) for (let i = 0; i < r.length; i++) { const [a, b] = r[i], [c, d] = r[(i + 1) % r.length]; if ((b > z) !== (d > z)) xs.push(a + (z - b) / (d - b) * (c - a)); } return [Math.max(...xs.filter(x => x < X)), Math.min(...xs.filter(x => x > X))]; };
+    const mid = z => { const [a, b] = span(z); return (a + b) / 2; };
+    const axes = f => [Math.cos(f[4] * RAD), -Math.sin(f[4] * RAD), Math.sin(f[4] * RAD), Math.cos(f[4] * RAD)];      // along the wall, out of it
+    /** The façade nearest to (x, z): its frame, with lx 0 at the spot itself. */
+    const wall = (x, z) => { let best = null, D = 1e9; for (const f of fronts) { if (f[3] < 1.7) continue; const [ux, uz, nx, nz] = axes(f), s = (x - f[1]) * ux + (z - f[2]) * uz, p = (x - f[1]) * nx + (z - f[2]) * nz, d = Math.hypot(Math.max(0, Math.abs(s) - f[3] / 2), p); if (d < D) { D = d; const c = Math.max(-f[3] / 2, Math.min(f[3] / 2, s)); best = { f, x: f[1] + ux * c, z: f[2] + uz * c }; } } best.f.keep = true; return best; };
+    /** Clear wd metres of real wall round (x, z) for something of ours, moving along the wall if it has to. Returns the frame in front of it. */
+    const carve = (x, z, wd) => {
+      const q = wall(x, z), [ux, uz, nx, nz] = axes(q.f), on = f => f[4] === q.f[4] && Math.abs((f[1] - q.x) * nx + (f[2] - q.z) * nz) < 0.12, s = f => (f[1] - q.x) * ux + (f[2] - q.z) * uz; let lo = s(q.f) - q.f[3] / 2, hi = s(q.f) + q.f[3] / 2;
+      for (let more = true; more;) { more = false; for (const f of fronts) if (on(f)) { const a = s(f) - f[3] / 2, b = s(f) + f[3] / 2; if (b > hi + 0.01 && a < hi + 0.3) { hi = b; more = true; } if (a < lo - 0.01 && b > lo - 0.3) { lo = a; more = true; } } }
+      if (hi - lo < wd - 0.3) console.warn('sierpes: no room for', wd, 'at', x, z, (hi - lo).toFixed(1)); const c = Math.max(lo + wd / 2, Math.min(hi - wd / 2, 0)), a = c - wd / 2, b = c + wd / 2, next = [];
+      for (const f of fronts) { if (!on(f)) { next.push(f); continue; } const f0 = s(f) - f[3] / 2, f1 = s(f) + f[3] / 2; if (f1 <= a || f0 >= b) { next.push(f); continue; } for (const [t0, t1] of [[f0, a], [b, f1]]) if (t1 - t0 > 0.12) { const g = [...f], m = (t0 + t1) / 2; g[1] = q.x + ux * m; g[2] = q.z + uz * m; g[3] = t1 - t0; g.keep = true; next.push(g); } }
+      fronts = next; return local(q.x + ux * c, q.z + uz * c, q.f[4]);
     };
+    const S = framed(w, -6.13, 56.2, -7.15);      // Sierpes between the prison and Sagasta: (0, 0) near the corner, the street along z
+    H.S = { at: (x, z, y = 0) => { const [a, b] = S.at(x, z); return new THREE.Vector3(a, y, b); }, inv: p => { const c = Math.cos(S.turn * RAD), s = Math.sin(S.turn * RAD), dx = p.x + 6.13, dz = p.z - 56.2; return { x: dx * c - dz * s, z: dx * s + dz * c }; } };
+
     /** An open-fronted shop, four metres deep. o.fit(L, wd, h) puts its things in. */
     const shop = (L, wd, o) => {
       const h = o.h ?? 3.4, top = 7.2; L.box(o.floor ?? 'losa', [wd, 0.5, 4.2], 0, -0.23, -1.9); L.box(o.mat, [wd, top, 0.3], 0, top / 2, -3.9); for (const s of [-1, 1]) L.box(o.mat, [0.35, top, 4], s * (wd / 2 - 0.175), top / 2, -2);
@@ -70,10 +84,11 @@ export default {
       const part = G(); part.add(piv); const h = L.add(part, dir * wd / 2, 0), o = h.dyn('fold' + id), [hx, hz] = L.at(dir * wd / 2, 0), [ex, ez] = L.at(dir * wd / 2, wd / 2);
       H.folds.push({ id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd });
     };
-    const street = (x0, z0, x1, z1, mat = 'adoquin') => w.ground(mat, x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4);
-    const toldo = (x, z, len, width, along = 'z', y = 6.3) => w.add(P.toldoCalle({ len, width, y, seed: ++seed }), x, z, along === 'z' ? 0 : 90);
+    const toldo = (x, z, len, width, rot = 0, y = 6.3) => w.add(P.toldoCalle({ len, width, y, seed: ++seed }), x, z, rot);
     const sign = (L, text, lx, y, o, lz = 0.05) => L.add(letrero(text, o), lx, lz, 0, y);
     const wallLamp = (x, z, f, y = 3.1, o = {}) => { const p = P.farol({ kind: 'wall' }); for (const l of p.userData.lights ?? []) Object.assign(l, { range: 8 }, o); w.add(p, x, z, f, y); };
+    /** A lamp on the real wall nearest to (x, z). */
+    const farol = (x, z, o) => { const q = wall(x, z), [, , nx, nz] = axes(q.f); wallLamp(q.x + nx * 0.05, q.z + nz * 0.05, q.f[4], 3.1, o); };
 
     // ================= the shops, a century each =================
     const cambista = { mat: 'piedra', floor: 'marmol', lintel: 'marmol', trim: 'marmol', h: 3.6, fit(L, wd) {      // Hispalis, about the year 200
@@ -100,63 +115,64 @@ export default {
       for (const y of [1.3, 2.0]) L.box('madera', [3.4, 0.05, 0.5], -wd / 2 + 2.1, y, -3.4, { collide: false }); L.box('madera', [2.6, 1.0, 0.6], -1.2, 0.5, -2.2); sign(L, 'SOMBREROS\npa quien haya perdío la cabeza', 0, 4.25, { w: 4.2, h: 0.95, bg: '#f0e6cc', fg: '#1c3a5a', font: 'Futura, Century Gothic, sans-serif' });
       const [x, z] = L.at(1.7, -3.4); w.door('armario', K.door({ w: 1.1, h: 2.2, kind: 'plank', frame: 'madera' }), x, z, L.f, { locked: true, pins: 4, kind: 'bronce', title: 'El armario del sombrerero', duende: 6, swing: -1.5 }); } };
 
-    // ================= the plaza: the mouth of the street, taped off =================
-    street(-10, 58, 10, 74);
-    side(-10, 74, 10, 74, 180, [['h', 7], ['c', 6], ['h', 7]]); side(-10, 58, -10, 74, 90, [['s', 7, cambista], ['h', 9, 2, true]]); side(10, 74, 10, 58, -90, [['h', 6, 2, false], ['C', 10]]);
-    side(-10, 58, -5, 58, 0, [['h', 5]]); side(5, 58, 10, 58, 0, [['h', 5]]);
-    stall(w, 'perdidos', 7, 67, -90, 4); w.point('paqui', 7.9, 67, null, -90); w.point('paquiF', 4.6, 67, null, 90);
-    w.sign('Calle Sierpes', -6.6, 3.3, 58.06, 0, { w: 1.1, h: 0.46 }); w.add(P.farol({ kind: 'post2' }), -5.4, 65.5, 0); w.add(P.farol({ kind: 'post' }), 4.6, 72.4, 0);
-    clutter(w, -7.4, 71.5, { n: 4, kinds: ['caja', 'cesta'], seed: 6 }); w.add(P.silla({ seed: 2 }), 7.6, 63.4, -70); w.folk(2, -6, 62, 3, 72, { speed: 0.9 });
+    // ================= Entre Cárceles, and the foot of Sierpes: the mouth of the street, taped off =================
+    shop(carve(8.5, 141, 7), 7, cambista);
+    { const q = wall(-5.1, 148.6), L = local(q.x, q.z, q.f[4]), [sx, sz] = L.at(0, 1.5); stall(w, 'perdidos', sx, sz, L.f, 4); L.point('paqui', 0, 0.55); L.point('paquiF', 0, 3.9, 180); }
+    w.add(P.farol({ kind: 'post2' }), 9.5, 151.5, 0); w.add(P.farol({ kind: 'post' }), -19.3, 138.6, 0); w.add(P.farol({ kind: 'post' }), 1.2, 141.6, 0);
+    w.sign('Calle Sierpes', ...(() => { const q = wall(-19.6, 136), [ux, uz, nx, nz] = axes(q.f); return [q.x + nx * 0.06, 3.3, q.z + nz * 0.06, q.f[4]]; })(), { w: 1.1, h: 0.46 });
+    clutter(w, 12.8, 152, { n: 4, kinds: ['caja', 'cesta'], seed: 6 }); w.add(P.silla({ seed: 2 }), 5.6, 143.2, 10); w.folk(2, -3, 144, 13, 153, { speed: 0.9 });
+    // the Royal Prison stood here; the stone is where Cervantes has his today
+    w.box('piedra', [1.5, 0.3, 1.5], [2.6, 0.15, 151.4], 20); w.box('marmol', [0.85, 1.5, 0.85], [2.6, 1.05, 151.4], 20); w.add(letrero('CÁRCEL REAL\nAquí se engendró un libro', { w: 0.8, h: 0.5, bg: '#d9d0bc', fg: '#3a2a20', frame: false }), 2.6 + 0.4 * Math.sin(200 * RAD), 151.4 + 0.4 * Math.cos(200 * RAD), 200, 1.2); for (const s of [-1, 1]) w.box('hierro', [0.07, 0.9, 0.07], [2.6 + s * 0.2, 2.25, 151.4], 20, { collide: false }); w.box('hierro', [0.62, 0.07, 0.07], [2.6, 2.5, 151.4], 20, { collide: false });
     // the tape, layer on layer; somebody has left a way round at the right-hand end
-    const cinta = (x0, y0, x1, y1, z, sag) => { const L = Math.hypot(x1 - x0, y1 - y0), m = letrero('SANTO OFICIO · NO PASAR · SANTO OFICIO · NO PASAR', { w: L, h: 0.13, bg: '#d8d6c8', fg: '#1a3a2a', font: 'Arial Narrow, Arial, sans-serif', frame: false, both: true }).children[0], g = new THREE.PlaneGeometry(L, 0.13, 16, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / L * 2; p.setY(i, p.getY(i) - sag * (1 - u * u)); p.setZ(i, 0.05 * Math.sin(u * 5)); } g.computeVertexNormals(); const q = new THREE.Mesh(g, m.material), o = G(); q.rotation.z = Math.atan2(y1 - y0, x1 - x0); q.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); o.add(q); w.add(o, 0, z); };
-    for (const x of [-4.6, -1.3, 1.9]) { w.box('madera', [0.13, 1.35, 0.13], [x, 0.67, 57.2]); w.box('madera', [0.5, 0.08, 0.5], [x, 0.04, 57.2], 0, { collide: false }); }
-    for (const [a, b, c, d, z, s] of [[-4.9, 1.2, 1.9, 1.15, 57.3, 0.1], [-4.8, 0.95, 1.9, 1.05, 57.12, 0.16], [-4.6, 1.3, -1.3, 0.6, 57.27, 0.05], [-1.3, 1.25, 1.9, 0.75, 57.32, 0.12], [-4.6, 0.6, 1.9, 0.8, 57.24, 0.2], [1.9, 1.0, 3.6, 0.07, 57.2, 0.05]]) cinta(a, b, c, d, z, s);
-    w.blocker([6.9, 2, 0.4], [-1.45, 1, 57.2]);
-    { const c = U2.cordon?.({ len: 4 }); if (c) w.add(c, -7.4, 60.2, 0); }
-    w.add(letrero('EDICTO\nCalle cerrá por obra\nhasta mañana', { w: 0.8, h: 0.62, bg: '#cfc7a8', fg: '#3a3a30' }), -1.3, 57.3, 0, 1.75); w.box('madera', [0.06, 0.8, 0.06], [-1.3, 1.5, 57.2], 0, { collide: false });
-    { const c = U2.wanted?.({ stage: 4 }); if (c) w.add(c, -8.4, 58.1, 0, 1.5); }
-    { let c = U2.patrolChair?.(); if (!c) { c = G(); const add = (m, s, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(...s), M[m]); b.position.set(x, y, z); c.add(b); }; add('negro', [1.0, 1.7, 1.2], 0, 1.1, 0); add('madera', [1.1, 0.1, 1.3], 0, 1.98, 0); add('vidrio', [0.6, 0.5, 0.03], 0, 1.5, 0.61); for (const s of [-1, 1]) add('madera', [0.07, 0.07, 4], s * 0.56, 0.85, 0); add('hierro', [0.22, 0.05, 0.22], 0, 2.05, 0); const t = letrero('SANTO OFICIO', { w: 0.8, h: 0.16, bg: '#0a0c10', fg: '#e8e8e0', frame: false }); t.position.set(0, 0.95, 0.57); c.add(t); c.userData.colliders = [{ size: [1.2, 2, 2.6], pos: [0, 1, 0] }]; } w.add(c, -3.2, 60.4, 68); }
-    H.rojo = w.lamp([-3.2, 2.7, 60.4], { color: 0xff3a22, intensity: 0.8, range: 8 });
-    w.point('silla', -2.4, 61.4); w.point('cinta', 3.5, 57.4, null, 180);
+    const cinta = (x0, y0, x1, y1, z, sag) => { const L = Math.hypot(x1 - x0, y1 - y0), m = letrero('SANTO OFICIO · NO PASAR · SANTO OFICIO · NO PASAR', { w: L, h: 0.13, bg: '#d8d6c8', fg: '#1a3a2a', font: 'Arial Narrow, Arial, sans-serif', frame: false, both: true }).children[0], g = new THREE.PlaneGeometry(L, 0.13, 16, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / L * 2; p.setY(i, p.getY(i) - sag * (1 - u * u)); p.setZ(i, 0.05 * Math.sin(u * 5)); } g.computeVertexNormals(); const q = new THREE.Mesh(g, m.material), o = G(); q.rotation.z = Math.atan2(y1 - y0, x1 - x0); q.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); o.add(q); S.add(o, 0, z); };
+    for (const x of [-2.75, -1.0, 0.8]) { S.box('madera', [0.13, 1.35, 0.13], [x, 0.67, 69]); S.box('madera', [0.5, 0.08, 0.5], [x, 0.04, 69], 0, { collide: false }); }
+    for (const [a, b, c, d, z, s] of [[-2.9, 1.2, 0.8, 1.15, 69.1, 0.1], [-2.8, 0.95, 0.8, 1.05, 68.92, 0.16], [-2.75, 1.3, -1, 0.6, 69.07, 0.05], [-1, 1.25, 0.8, 0.75, 69.12, 0.08], [-2.75, 0.6, 0.8, 0.8, 69.04, 0.16], [0.8, 1.0, 2.3, 0.07, 69, 0.05]]) cinta(a, b, c, d, z, s);
+    S.blocker([4.4, 2, 0.4], [-1.3, 1, 69]);
+    { const c = U2.cordon?.({ len: 4 }); if (c) w.add(c, 11.2, 147.2, 75); }
+    S.add(letrero('EDICTO\nCalle cerrá por obra\nhasta mañana', { w: 0.8, h: 0.62, bg: '#cfc7a8', fg: '#3a3a30' }), -1, 69.1, 0, 1.75); S.box('madera', [0.06, 0.8, 0.06], [-1, 1.5, 69], 0, { collide: false });
+    { const c = U2.wanted?.({ stage: 4 }), q = wall(-19.2, 134.4), [, , nx, nz] = axes(q.f); if (c) w.add(c, q.x + nx * 0.08, q.z + nz * 0.08, q.f[4], 1.5); }
+    { let c = U2.patrolChair?.(); if (!c) { c = G(); const add = (m, s, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(...s), M[m]); b.position.set(x, y, z); c.add(b); }; add('negro', [1.0, 1.7, 1.2], 0, 1.1, 0); add('madera', [1.1, 0.1, 1.3], 0, 1.98, 0); add('vidrio', [0.6, 0.5, 0.03], 0, 1.5, 0.61); for (const s of [-1, 1]) add('madera', [0.07, 0.07, 4], s * 0.56, 0.85, 0); add('hierro', [0.22, 0.05, 0.22], 0, 2.05, 0); const t = letrero('SANTO OFICIO', { w: 0.8, h: 0.16, bg: '#0a0c10', fg: '#e8e8e0', frame: false }); t.position.set(0, 0.95, 0.57); c.add(t); c.userData.colliders = [{ size: [1.2, 2, 2.6], pos: [0, 1, 0] }]; } w.add(c, 4.2, 147, 100); }
+    H.rojo = w.lamp([4.2, 2.7, 147], { color: 0xff3a22, intensity: 0.8, range: 8 });
+    w.point('silla', 4.6, 149); S.point('cinta', 1.9, 69.2, null, 180);
 
-    // ================= the street north =================
-    street(-5, 0, 5, 58);
-    side(5, 58, 5, 0, -90, [['h', 6], ['C', 8], ['s', 7, imprenta], ['h', 5, 3], ['c', 11], ['s', 7, video], ['h', 5], ['c', 9]]);
-    side(-5, 10, -5, 58, 90, [['h', 6], ['h', 5, 3], ['c', 13], ['s', 7.4, cafe], ['C', 9], ['h', 6]]);
-    for (const [z, l] of [[50, 9], [40, 9], [9, 9]]) toldo(0, z, l, 9.4);
-    for (const [x, z, f] of [[-4.95, 54, 90], [4.95, 36, -90], [-4.95, 28.6, 90], [4.95, 6.4, -90], [-4.95, 12, 90]]) wallLamp(x, z, f);
+    // ================= Sierpes north, from the tape to Sagasta =================
+    shop(carve(...S.at(3, 57.5), 7), 7, imprenta); shop(carve(...S.at(3, 40), 7), 7, video); shop(carve(-17.2, 94.6, 7.4), 7.4, cafe);
+    for (const [z, l] of [[61, 8], [49, 9], [13, 7]]) { const [x, zz] = S.at(0, z); toldo(x, zz, l, 5.6, S.turn); }
+    for (const [x, z] of [[-3, 65], [3, 47.5], [3, 33.4], [-3, 14], [3, 9.5]]) farol(...S.at(x, z));
     // the pinch: two coils lean in from the sides and breathe
-    for (const s of [-1, 1]) { const f = s < 0 ? 90 : -90, b = coil(s * 1.55, 25, f, 10, { live: true, back: 1.9, collide: false }); H.pinch.push({ ...b, s }); w.blocker([3.3, 8, 10], [s * 3.45, 4, 25]); for (const z of [19.7, 30.3]) { w.box('ladrillo', [3.5, 5.2, 0.9], [s * 3.5, 2.6, z]); w.box('piedra', [3.6, 0.3, 1.1], [s * 3.5, 5.3, z], 0, { collide: false }); } }
-    w.zone('pinch', -1.9, 20.6, 1.9, 29.4); w.point('pinchS', 0, 32.4, null, 180); w.point('pinchN', 0, 17, null, 180); w.lamp([0, 4.6, 31.8], { intensity: 0.7, range: 7 }); w.lamp([0, 4.6, 18], { color: TEAL, intensity: 0.5, range: 7 });
-    clutter(w, 3.6, 49.8, { n: 3, kinds: ['caja', 'barril'], seed: 11 }); clutter(w, -3.6, 15, { n: 2, kinds: ['caja', 'cantaro'], seed: 14 }); w.add(P.rejilla({}), 0.5, 37, 0, 0.01);
-    w.point('patrolA', -0.7, 35.6, null, 180); w.point('patrolB', 0.8, 36.4, null, 180); w.point('patrolEnd', 0, 12, null, 180); w.point('resto', 0.6, 14.4); w.point('sale', 0, 52, null, 180);
+    for (const s of [-1, 1]) { const f = s < 0 ? 90 : -90, [px, pz] = S.at(s * 1.55, 25), b = coil(px, pz, f + S.turn, 10, { live: true, back: 1.9, collide: false }); H.pinch.push({ ...b, s }); S.blocker([3.3, 8, 10], [s * 3.45, 4, 25]); for (const z of [19.7, 30.3]) { S.box('ladrillo', [3.5, 5.2, 0.9], [s * 3.5, 2.6, z]); S.box('piedra', [3.6, 0.3, 1.1], [s * 3.5, 5.3, z], 0, { collide: false }); } }
+    S.point('pinchS', 0, 32.4, null, 180); S.point('pinchN', 0, 17, null, 180); S.lamp([0, 4.6, 31.8], { intensity: 0.7, range: 7 }); S.lamp([0, 4.6, 18], { color: TEAL, intensity: 0.5, range: 7 });
+    clutter(w, ...S.at(1.9, 63.5), { n: 2, r: 0.5, kinds: ['caja', 'barril'], seed: 11 }); clutter(w, ...S.at(-1.9, 12.6), { n: 2, r: 0.4, kinds: ['caja', 'cantaro'], seed: 14 }); S.add(P.rejilla({}), 0.5, 37, 0, 0.01);
+    S.point('patrolA', -0.7, 35.6, null, 180); S.point('patrolB', 0.8, 36.4, null, 180); S.point('patrolEnd', 0, 12, null, 180); S.point('resto', 0.6, 14.4); S.point('sale', 0, 62, null, 180);
 
-    // ================= the chase: west, north, east =================
-    street(-46, 0, 5, 10); street(-46, -24, -36, 0); street(-46, -24, 5, -14);
-    side(-36, 0, 5, 0, 0, [['c', 3], ['f', 5.6, 'a', 1], ['h', 6], ['c', 14.4], ['f', 5.6, 'b', 1], ['h', 6.4]]);
-    side(-5, 10, -46, 10, 180, [['h', 6], ['c', 7], ['f', 5.6, 'c', -1], ['h', 5.4], ['c', 11], ['h', 6]]);
-    side(-46, 10, -46, -24, 90, [['c', 12], ['h', 6, 3], ['C', 10], ['h', 6]]);
-    side(-36, 0, -36, -14, -90, [['h', 6], ['c', 8]]);
-    side(5, -14, -36, -14, 180, [['h', 6], ['c', 9], ['f', 5.6, 'e', 1], ['h', 6], ['c', 14.4]]);
-    side(-46, -24, 5, -24, 0, [['h', 6], ['c', 12], ['f', 5.6, 'd', -1], ['h', 6], ['c', 8], ['f', 5.6, 'g', -1], ['h', 7.8]]);
-    side(5, -14, 5, -18, -90, [['h', 4]]); side(5, -20, 5, -24, -90, [['h', 4]]); w.box('ladrillo', [4, 5, 2.4], [7, 5.5, -19], 0, { nav: false });
-    for (const [x, z, l] of [[-12, 5, 9], [-30, 5, 8], [-24, -19, 9], [-4, -19, 8]]) toldo(x, z, l, 9.4, 'x');
-    for (const [x, z, f] of [[-3, 0.05, 0], [-20.5, 0.05, 0], [-29, 9.95, 180], [-45.9, 2, 90], [-45.9, -12, 90], [-20, -23.9, 0], [-4, -14.1, 180], [-37.5, -14.1, 180]]) wallLamp(x, z, f, 3.1, { intensity: 0.85 });
-    w.point('k1', 0, 4.5, null, 180); w.point('wake', 0, 13, null, 180);
-    clutter(w, -26, 8.6, { n: 3, kinds: ['caja', 'barril', 'cesta'], seed: 21 }); clutter(w, -43.6, -7, { n: 3, kinds: ['caja', 'cesta'], seed: 22 }); clutter(w, -31, -15.6, { n: 3, kinds: ['barril', 'caja'], seed: 23 });
-    // the crack
-    { const x0 = 4.8, x1 = 14.2, z = -19, wd = 1.7, h = 3; w.ground('ladrillo', x0, z - wd / 2 - 0.3, x1, z + wd / 2 + 0.3, 0.01); for (const s of [-1, 1]) w.box('ladrillo', [x1 - x0, h + 0.4, 0.5], [(x0 + x1) / 2, h / 2, z + s * (wd / 2 + 0.25)]); w.box('ladrillo', [x1 - x0, 0.5, wd + 1], [(x0 + x1) / 2, h + 0.25, z], 0, { nav: false }); }
-    w.point('crackW', 3.4, -19, null, 90); w.point('crack', 9.5, -19, null, 90); w.point('crackE', 12.6, -19, null, 90); w.lamp([9.5, 2.5, -19], { intensity: 0.35, range: 5 });
+    // ================= the chase: Jovellanos west, Tetuán north =================
+    /** A front that will fold out across the way. ux, uz: which way one runs past it. The free spot past its end goes to fx, fz. */
+    const front = (id, x, z, wd, dir, ux, uz) => { const L = carve(x, z, wd); fold(L, wd, id, dir); const f = H.folds.at(-1), [fx, fz] = L.at(dir * wd / 2, wd + 1.35); Object.assign(f, { ux, uz, fx, fz }); };
+    front('a', -53, 58.3, 3.4, 1, -1, 0); front('b', -63.5, 64.8, 3.4, -1, -1, 0);
+    front('c', -71.6, 50.5, 4.4, -1, 0, -1); front('d', -77.5, 32, 4.4, 1, 0, -1); front('e', -68.4, 14.5, 4.4, -1, 0, -1); front('g', -76.5, -2, 4.4, 1, 0, -1);
+    for (const [x, z, l, r] of [[-15, 59.6, 6, 90], [-56, 61.4, 7, 90], [-74.3, 40, 9, -3.8], [-73, 12, 9, 0]]) toldo(x, z, l, r === 90 ? 5.4 : 7.4, r);
+    for (const [x, z] of [[-10.5, 56.6], [-20, 57.4], [-42, 60.2], [-69.5, 58.2], [-79, 52], [-69, 30.5], [-76.6, 14], [-68.3, 2], [-76.4, -14]]) farol(x, z, { intensity: 0.85 });
+    S.point('k1', 0, 4.5, null, 180); S.point('wake', 0, 13, null, 180);
+    H.run = [[-7, 60.6], [-18, 58.9], [-27.5, 58.6], [-33, 63.2], [-41, 63.6], 'a', 'b', [-75.4, 61], 'c', 'd', 'e', 'g', [-72.5, -14.5]];
+    clutter(w, -46, 66.8, { n: 3, kinds: ['caja', 'barril', 'cesta'], seed: 21 }); clutter(w, -26.8, 54, { n: 3, r: 0.9, kinds: ['caja', 'cesta'], seed: 22 }); clutter(w, -64.5, 24.4, { n: 3, kinds: ['barril', 'caja'], seed: 23 });
+    // the crack: Pasaje del Ateneo, with a roof where it starts and where it ends
+    for (const [ax, az, bx, bz] of [[-66, -18.9, -56, -18.4], [-24, -11.7, -2.6, -7.9]]) { const l = Math.hypot(bx - ax, bz - az), r = Math.atan2(-(bz - az), bx - ax) / RAD; w.box('ladrillo', [l, 0.5, 3.6], [(ax + bx) / 2, 3.3, (az + bz) / 2], r, { nav: false }); for (const x of [0, 1]) w.box('piedra', [0.4, 0.4, 3], [ax + (bx - ax) * x, 2.95, az + (bz - az) * x], r, { nav: false }); }
+    w.point('crackW', -69, -18.8, null, 90); w.point('crack', -60, -18.5, null, 90); w.point('crackE', -4.2, -8.2, null, 90); for (const [x, z, k] of [[-60, -18.5, 0.35], [-44, -15.8, 0.45], [-27, -12.4, 0.4], [-7, -8.7, 0.35]]) w.lamp([x, 2.6, z], { intensity: k, range: 6 });
+    H.inCrack = p => p.x > -65 && p.x < 0 && p.z < -4; H.crackStop = new THREE.Vector3(-68.6, 0, -18.8);
 
-    // ================= the long street of doorways =================
-    street(14, -34, 24, 44);
-    side(14, -14, 14, 34, 90, [['h', 6], ['c', 9], ['h', 6, 3], ['n', 5, 'd2'], ['c', 8], ['C', 14]]); side(14, -24, 14, -20, 90, [['h', 4]]); side(14, -18, 14, -14, 90, [['h', 4]]); w.box('ladrillo', [2.6, 5, 2.4], [12.6, 5.5, -19], 0, { nav: false });
-    side(24, 27.8, 24, -24, -90, [['n', 5, 'd3'], ['h', 6], ['c', 8], ['s', 7, sombreros], ['h', 6], ['n', 5, 'd1'], ['c', 14.8]]); side(24, 34, 24, 30.2, -90, [['h', 3.8]]); w.box('ladrillo', [3.4, 4.6, 3.4], [25.7, 5.3, 29], 0, { nav: false });
-    for (const [z, l] of [[-8, 9], [10, 9], [24, 8]]) toldo(19, z, l, 9.4, 'z', 6.8);
-    for (const [x, z, f, k] of [[14.05, -11, 90, 0.8], [23.95, 1.6, -90, 0.8], [14.05, 17, 90, 0.8], [23.95, 32, -90, 0.7]]) wallLamp(x, z, f, 3.1, { intensity: k, color: 0xe8d090 });
-    // its burrows, at both ends
-    for (const [z, f] of [[-24, 0], [34, 180]]) { const L = local(19, z, f); L.add(U.arch({ span: 8.2, h: 6.6, depth: 1.2, kind: 'round', mat: 'ladrillo', columns: false, alfiz: false }), 0, -0.3); for (const s of [-1, 1]) L.box('ladrillo', [1, 9, 10], s * 5.1, 4.5, -5.4); L.box('ladrillo', [11, 1.4, 10], 0, 7.8, -5.4, { nav: false }); L.box('negro', [10, 8, 0.4], 0, 4, -10.2); }
-    w.point('s5N', 19, -31); w.point('s5S', 19, 41); w.zone('s5', 14.1, -34, 23.9, 44); w.point('exit5', 25.4, 29, null, 90);
+    // ================= Sierpes again: the stretch of the doorways =================
+    doorway(carve(2.4, 9.8, 5), 5, 'd1'); doorway(carve(-6.6, 23.5, 5), 5, 'd2'); shop(carve(0.6, 24.6, 7), 7, sombreros); doorway(carve(-1.3, 35.6, 5), 5, 'd3');
+    for (const [z, l] of [[-1, 8], [17, 8], [41, 7]]) toldo(mid(z), z, l, 6, -7.5, 6.8);
+    for (const [x, z, k] of [[-3.6, 2, 0.8], [1.2, 18.6, 0.8], [-8.2, 33, 0.8], [-3.6, 47, 0.7]]) farol(x, z, { intensity: k, color: 0xe8d090 });
+    // its burrows, at both ends, and its flank across the street behind them
+    H.s5 = { n: -13.5, s: 49.5, mid, span, inside: p => { const [a, b] = span(Math.max(-13, Math.min(49, p.z))); return p.x < a - 0.02 || p.x > b + 0.02; } };
+    for (const [z, f] of [[H.s5.n, 0], [H.s5.s, 180]]) { const [a, b] = span(z), wd = b - a, L = local((a + b) / 2, z, f - 6), op = Math.min(5, wd - 0.8); L.add(U.arch({ span: op, h: 5.6, depth: 1.2, kind: 'round', mat: 'ladrillo', columns: false, alfiz: false }), 0, -0.3); for (const s of [-1, 1]) L.box('ladrillo', [1.4, 9, 3.2], s * (op / 2 + 0.6), 4.5, -1.9); L.box('ladrillo', [wd + 1.5, 3.4, 3.2], 0, 7.3, -1.9, { nav: false }); L.box('negro', [wd + 1, 8, 0.4], 0, 4, -3.4); }
+    coil(-7.7, 56.6, -6.5, 7.4);
+    w.point('s5N', mid(-12), -12); w.point('s5S', mid(48), 48);
+    // the drain: a way through the wall and along behind the houses, to the ramp
+    { const L = carve(-2.4, 41.3, 3.4); w.ground('ladrillo', -2.7, 39.9, 26.9, 42.7, 0.01); w.ground('ladrillo', 24.1, 30, 26.9, 41, 0.01); for (const s of [-1, 1]) L.box('ladrillo', [0.8, 6.8, 1.2], s * 1.45, 3.4, -0.6); L.box('ladrillo', [3.6, 3.8, 1.2], 0, 4.9, -0.6, { nav: false }); L.box('piedra', [2.4, 0.3, 0.3], 0, 3.0, 0.05, { collide: false });
+      w.box('ladrillo', [26, 3.4, 0.5], [11, 1.5, 39.7]); w.box('ladrillo', [29, 3.4, 0.5], [12.6, 1.5, 42.9]); w.box('ladrillo', [0.5, 3.4, 9.4], [23.9, 1.5, 35.1]); w.box('ladrillo', [0.5, 3.4, 12.8], [27.1, 1.5, 36.8]); w.box('ladrillo', [29.5, 0.5, 3.8], [12.4, 3.3, 41.3], 0, { nav: false }); w.box('ladrillo', [3.8, 0.5, 11], [25.5, 3.3, 34.6], 0, { nav: false });
+      w.lamp([9, 2.6, 41.3], { intensity: 0.45, range: 7 }); w.lamp([25.5, 2.6, 40.6], { intensity: 0.5, range: 7 }); const [ex, ez] = L.at(0, -1.7), [ox, oz] = L.at(0, 1.9); w.point('exit5', ex, ez, null, 90); w.point('exit5Out', ox, oz, null, 90); }
 
     // ================= the brick sewer of the legend =================
     const Y = -3, brick = 'ladrillo', CH = Y - 0.28, wet = { flow: 2.4, ripple: 0.8, color: 0x0a2420 };
@@ -171,7 +187,7 @@ export default {
       T.box(brick, [wd, 0.5, L], 0, Y + sp + a + 0.4, 0, { nav: false }); const p = T.at(-a + 2, -L / 2), q = T.at(a - 2, L / 2); w.water(p[0], p[1], q[0], q[1], Y - 0.1, wet);
     };
     // the way down
-    w.ground(brick, 23.8, 27.6, 27, 30.4, 0.01); w.ramp(brick, 2.4, 11, 3, 37, 29, 90, Y); w.ground(brick, 36.6, 27.6, 38, 30.4, Y); for (const s of [-1, 1]) w.box(brick, [13.4, 7.2, 0.6], [31, 0.1, 29 + s * 1.5]); w.box(brick, [13.4, 0.5, 3.6], [31, 3.1, 29], 0, { nav: false });
+    w.ground(brick, 23.9, 27.5, 27, 30.5, 0.01); w.box(brick, [0.6, 3.4, 4], [23.7, 1.5, 29]); w.box(brick, [3.4, 3.4, 0.6], [25.3, 1.5, 27.3]); w.box(brick, [3.8, 0.5, 3.6], [25.5, 3.3, 29], 0, { nav: false }); w.ramp(brick, 2.4, 11, 3, 37, 29, 90, Y); w.ground(brick, 36.6, 27.6, 38, 30.4, Y); w.box(brick, [13.4, 7.2, 0.6], [31, 0.1, 27.5]); w.box(brick, [10.6, 7.2, 0.6], [32.4, 0.1, 30.5]); w.box(brick, [13.4, 0.5, 3.6], [31, 3.1, 29], 0, { nav: false });
     w.lamp([31, 1.9, 29], { intensity: 0.7, range: 7 }); w.point('ramp', 26, 29, null, 90); w.point('rampB', 36.4, 29, Y, 90);
     // A, the west arm, with two niches in its south wall
     tunnel(37, 29, 52, 29, { gaps: { r: [[4.2, 6], [11.4, 13.2]], l: [[4.2, 6], [11.4, 13.2]] } });
@@ -191,28 +207,31 @@ export default {
     // C, the long arm, and the way up out of it
     tunnel(57, 24, 57, -30, { gaps: { r: [[47.4, 50.6]] } }); w.box(brick, [10.6, 11, 0.8], [57, Y + 5, -30.4]);
     w.ground(brick, 50.6, -26.8, 53.2, -23.2, Y); w.ramp(brick, 3.2, 12, 3, 51, -25, 90, Y); w.ground(brick, 35.6, -26.8, 39.4, -23.2); for (const s of [-1, 1]) { const x0 = s < 0 ? 39.2 : 35.6; w.box(brick, [52.2 - x0, 7.4, 0.6], [(52.2 + x0) / 2, 0.2, -25 + s * 1.9]); } w.box(brick, [17, 0.5, 4.4], [44, 3.4, -25], 0, { nav: false });
-    w.ground(brick, 35.8, -36.4, 39.4, -26.4); w.box(brick, [0.6, 4.4, 13.6], [35.6, 1.8, -29.8]); w.box(brick, [0.6, 4.4, 9.4], [39.4, 1.8, -31.6]); w.box(brick, [4.4, 0.5, 10], [37.5, 3.4, -31.4], 0, { nav: false }); w.lamp([44, 1.9, -25], { color: TEAL, intensity: 0.7, range: 8 }); w.lamp([37.5, 2.6, -33], { color: TEAL, intensity: 0.5, range: 6 });
+    w.ground(brick, 35.8, -40.6, 39.4, -26.4); w.box(brick, [0.6, 4.4, 17.2], [35.5, 1.8, -31.6]); w.box(brick, [0.6, 4.4, 12.6], [39.5, 1.8, -33.2]); w.box(brick, [4.6, 0.5, 13.6], [37.5, 3.4, -33.2], 0, { nav: false }); for (const s of [-1, 1]) w.box(brick, [1, 7, 1.6], [37.5 + s * 2.1, 3.5, -39.3], -6); w.box(brick, [5, 3.4, 1.6], [37.5, 5.2, -39.3], -6, { nav: false }); w.lamp([44, 1.9, -25], { color: TEAL, intensity: 0.7, range: 8 }); w.lamp([37.5, 2.6, -33], { color: TEAL, intensity: 0.5, range: 6 });
     for (const [x, z, f, k] of [[45.5, 24.55, 0, 0.9], [61.45, 14, -90, 0.9], [52.55, 5, 90, 0.9], [61.45, -9, -90, 0.8], [52.55, -19, 90, 0.8]]) wallLamp(x, z, f, Y + 2.4, { intensity: k, range: 9 });
     w.lamp([57, Y + 4.8, 48], { color: TEAL, intensity: 1.1, range: 14 }); w.lamp([57, Y + 5.6, 29], { color: 0x9db8ff, intensity: 0.9, range: 12 });
     for (const [n, x, z, yaw] of [['j', 57, 29, 0], ['b0', 57, 48, 0], ['cN', 57, -26, 180], ['cMid', 57, 11, 180], ['aW', 45, 29, 90], ['dN', 57, -5.6, 0], ['dIn', 57, -4.4, 180], ['cExit', 53.4, -25, -90], ['ramp2', 44, -25, -90]]) w.point(n, x, z, n === 'ramp2' ? null : Y, yaw);
-    w.point('ringIn', 37.5, -34.5, null, 180);
+    w.point('ringIn', 37.5, -38.2, null, 180);
 
-    // ================= the ring =================
-    street(6, -70, 42, -36, 'piedraHumeda'); const k2 = { k: 1.9, back: 1.8 };
-    const long = (ax, az, bx, bz, f, n, live = []) => { const L = Math.hypot(bx - ax, bz - az) / n; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; (live.includes(i) ? breathe : coil)(ax + (bx - ax) * t, az + (bz - az) * t, f, L + 0.2, k2); } };
-    long(6, -70, 42, -70, 0, 3, [1]); long(42, -70, 42, -36, -90, 3, [1]); long(35.4, -36, 6, -36, 180, 3, [0]); w.box(brick, [3.2, 9, 2], [40.9, 4.5, -35.4]); w.box(brick, [4.4, 6, 1.4], [37.5, 6.4, -35.4], 0, { nav: false }); w.box(brick, [1.2, 9, 2], [35.2, 4.5, -35.4]);
-    coil(6, -63, 90, 13.5, k2); coil(6, -43, 90, 13.8, k2);
-    side(16, -46, 32, -46, 0, [['h', 6], ['h', 5, 3], ['h', 5]]); side(32, -46, 32, -60, 90, [['h', 7], ['h', 7]]); side(32, -60, 16, -60, 180, [['h', 5], ['h', 6, 3], ['h', 5]]); side(16, -60, 16, -46, -90, [['h', 7, 3], ['h', 7]]); w.box('piedraHumeda', [8, 7, 6], [24, 3.5, -53]);
-    { const T = coil(5.4, -53, 90, 7.4, { ...k2, live: true, back: 1.4, collide: false }); H.tail = { ...T, open: 0, size: [3.4, 9, 7], pos: [4.2, 4.5, -53] }; } w.zone('ringW', 6, -62, 16, -43);
+    // ================= the ring: Cerrajería, Sierpes, Rivero, Almirante Torralva =================
+    for (const [x0, z0, x1, z1] of [[-2, -84, 7.4, -40], [7.3, -47, 42, -38], [7.3, -82, 42, -75], [31.4, -76, 42, -46]]) w.box('piedraHumeda', [x1 - x0, 0.04, z1 - z0], [(x0 + x1) / 2, -0.012, (z0 + z1) / 2], 0, { collide: false, shadow: false });
+    const k2 = { k: 1.9, back: 1.8 };
+    coil(2.8, -41.6, 198, 8.4, k2); coil(2.6, -83.4, 0, 10.4, k2);
+    { const T = coil(-1.6, -66, 90, 7.4, { ...k2, live: true, back: 1.4, collide: false }); H.tail = { ...T, open: 0, size: [3.4, 9, 7], pos: [-2.8, 4.5, -66] }; }
+    H.hookL = {};
     const hook = (x, z, rot, name) => { const L = local(x, z, rot); L.box('hierro', [0.12, 2.7, 0.12], 0, 1.35, 0); L.box('hierro', [0.09, 0.09, 0.8], 0, 2.6, 0.35, { collide: false }); L.box('piedra', [0.7, 0.25, 0.7], 0, 0.12, 0); const [hx, hz] = L.at(0, 0.7); w.point(name, hx, hz, 0); H.hookL[name] = w.lamp([hx, 2.3, hz], { intensity: 0.001, range: 13 }); const c = P.candil(); c.userData = {}; c.name = 'c' + name; c.userData.dynamic = true; const g = G(); g.add(c); H.hookL[name].mesh = w.add(g, hx, hz, 0, 2.05).dyn('c' + name); H.hookL[name].mesh.visible = false; };
-    H.hookL = {}; hook(40.2, -67.6, -45, 'hookN'); hook(39.8, -44, -90, 'hookS'); w.lamp([12, 5, -53], { color: TEAL, intensity: 0.8, range: 12 }); w.lamp([24, 5.4, -40.6], { color: TEAL, intensity: 0.45, range: 9 }); w.lamp([24, 5.4, -65.4], { color: TEAL, intensity: 0.45, range: 9 }); wallLamp(32.05, -49, 90, 3.1, { intensity: 0.6 }); wallLamp(20.5, -45.9, 0, 3.1, { intensity: 0.6 });
-    for (const [n, x, z] of [['nest', 11, -53], ['ringS', 24, -41], ['ringE', 37, -53], ['ringNE', 37, -65], ['ringN', 24, -65], ['ringNW', 11, -65], ['ringSW', 11, -41], ['tailDoor', 7.4, -53]]) w.point(n, x, z);
+    hook(40.2, -79.4, -90, 'hookN'); hook(40.4, -41, -90, 'hookS'); w.lamp([2.8, 5, -66], { color: TEAL, intensity: 0.8, range: 12 }); w.lamp([20, 5.4, -43], { color: TEAL, intensity: 0.45, range: 9 }); w.lamp([20, 5.4, -78.4], { color: TEAL, intensity: 0.45, range: 9 }); w.lamp([36, 4.6, -58], { color: TEAL, intensity: 0.4, range: 9 }); for (const [x, z] of [[14, -46.6], [33.2, -54], [24, -75.8]]) farol(x, z, { intensity: 0.6 });
+    for (const [n, x, z] of [['nest', 2.8, -66], ['ringS', 20, -43], ['ringE', 36, -58], ['ringNE', 35, -78], ['ringN', 20, -78.4], ['ringNW', 2.4, -78], ['ringSW', 4.6, -45.6], ['tailDoor', 0.4, -66]]) w.point(n, x, z);
+    H.lure = { N: [[2.6, 0, -77], [10, 0, -78.5], [22, 0, -78.4], [34.2, 0, -78]], S: [[3.6, 0, -49], [6.5, 0, -45.2], [20, 0, -43.2], [34.6, 0, -41.8]], E: [[36, 0, -60]], home: [2.8, 0, -66], nest: [[1.6, 1.2, -93], [1, 1.2, -80], [0.7, 1.2, -58.5], [2.6, 1.2, -54.6], [5, 1.2, -57.5], [4.9, 1.2, -71], [3.1, 1.2, -74], [2.6, 1.2, -66]] };
+    // the cross of the locksmiths, that stood where Cerrajería leaves Sierpes
+    { const L = local(7.9, -46.4, 40), v = (x, y, h) => L.box('hierro', [0.05, h, 0.05], x, y, 0, { collide: false }), h = (x, y, l) => L.box('hierro', [l, 0.05, 0.05], x, y, 0, { collide: false }); L.box('piedra', [0.8, 0.5, 0.8], 0, 0.25, 0); L.box('piedra', [0.5, 0.7, 0.5], 0, 0.85, 0); for (const s of [-1, 1]) { v(s * 0.11, 2.3, 2.2); for (const y of [2.72, 2.94]) h(s * 0.4, y, 0.6); for (const [x, y] of [[0.7, 2.83], [0.25, 3.15], [0.25, 2.5], [0.25, 1.8]]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 5, 14), M.hierro), g = G(); r.position.set(s * x, y, 0); g.add(r); L.add(g, 0, 0); } } for (let i = 0; i < 5; i++) h(0, 1.35 + i * 0.42, 0.22); }
 
-    // ================= the hoard =================
-    const C = { x: -22, z: -53, R: 19.6 }; H.hoard = C; const pol = (deg, r) => [C.x + Math.cos(deg * RAD) * r, C.z + Math.sin(deg * RAD) * r], inward = a => -90 - a;
-    w.ground('piedraHumeda', C.x - 21, C.z - 21, C.x + 21, C.z + 21); w.ground('piedraHumeda', -2, -56, 7, -50); for (const s of [-1, 1]) w.box('piedraHumeda', [8.4, 8, 1], [2.6, 4, -53 + s * 3.4]);
+    // ================= the hoard, behind the west side of Sierpes =================
+    carve(-1.3, -66, 7.6);
+    const C = { x: -29, z: -66, R: 19.6 }; H.hoard = C; const pol = (deg, r) => [C.x + Math.cos(deg * RAD) * r, C.z + Math.sin(deg * RAD) * r], inward = a => -90 - a;
+    w.ground('piedraHumeda', C.x - 21, C.z - 21, C.x + 21, C.z + 21); w.ground('piedraHumeda', -9, -69, -0.6, -63); for (const s of [-1, 1]) w.box('piedraHumeda', [8.4, 8, 1], [-4.9, 4, -66 + s * 3.4]);
     const nC = 13; for (let i = 0; i < nC; i++) { const a = 12 + (i + 0.5) * 336 / nC, [x, z] = pol(a, C.R + 0.4); (i % 4 === 1 ? breathe : coil)(x, z, inward(a), 2 * Math.PI * (C.R + 1.2) * (336 / 360) / nC + 0.7, { k: 2.1, back: 1.4 }); }
-    for (const s of [-1, 1]) w.box(brick, [1.6, 11, 2.2], [-2.4, 5.5, -53 + s * 3.9]); w.box(brick, [1.6, 3, 9.8], [-2.4, 9.6, -53], 0, { nav: false });
+    for (const s of [-1, 1]) w.box(brick, [1.6, 11, 2.2], [-9.4, 5.5, -66 + s * 3.9]); w.box(brick, [1.6, 3, 9.8], [-9.4, 9.6, -66], 0, { nav: false });
     // three heaps, and between them shelves by date, clockwise from the door
     for (const [i, a] of [[0, 62], [1, 180], [2, 290]]) { const [x, z] = pol(a, 14.4), h = w.add(U2.hoard({ r: 3.4, seed: 3 + i * 5 }), x, z, inward(a)); if (!i) H.heap = h; }
     const shelf = (a, title, fill, r = 17.4) => { const [x, z] = pol(a, r), L = local(x, z, inward(a)); for (const s of [-1, 1]) L.box('madera', [0.12, 2.6, 0.7], s * 1.6, 1.3, 0); for (const y of [0.4, 1.15, 1.9]) L.box('madera', [3.2, 0.07, 0.7], 0, y, 0, { collide: false }); L.block([3.3, 2.6, 0.75], 0, 1.3, 0); L.add(letrero(title, { w: Math.min(2.9, 0.5 + title.length * 0.18), h: 0.42, bg: '#e9e2cc', fg: '#1c2a24' }), 0, 0.33, 0, 2.55); fill(L); };
@@ -222,7 +241,7 @@ export default {
     const grana = new THREE.MeshStandardMaterial({ color: 0x9c1420, roughness: 0.9 });
     const capirote = () => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.75, 14, 1), grana); m.position.y = 0.375; const n = letrero(String(100 + (seed = (seed * 7 + 5) % 899)), { w: 0.14, h: 0.09, bg: '#7a0f18', fg: '#f0e8d8', frame: false }); n.position.set(0, 0.2, 0.09); const g = G(); g.add(m, n); return g; };
     shelf(336, 'SANTO OFICIO', L => { const cold = new THREE.MeshStandardMaterial({ color: 0xdfe9ff, emissive: 0x9fb8ff, emissiveIntensity: 0.9 }); for (let i = 0; i < 6; i++) L.add(capirote(), -1.3 + i * 0.52, 0, i * 9 - 20, 1.94); for (let i = 0; i < 6; i++) { const g = G(), a = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2), cold), b = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.14, 4).rotateY(Math.PI / 4), M.hierro); a.position.y = 0.16; b.position.y = 0.38; g.add(a, b); L.add(g, -1.3 + i * 0.52, 0, i * 20, 1.19); } for (let i = 0; i < 22; i++) L.box(i % 2 ? 'plata' : 'bronce', [0.08, 0.1, 0.05], -1.4 + i * 0.133, 0.49, 0.15 * (i % 3 - 1), { collide: false }); for (let i = 0; i < 4; i++) L.box('plata', [0.03, 1.5, 0.03], -1.2 + i * 0.8, 0.95, 0.42, { collide: false }); L.lamp(0, 2.2, 1, { color: 0xbcd0ff, intensity: 0.5, range: 5 }); });
-    H.restos = (() => { const g = G(), c = capirote(); c.rotation.z = 1.4; c.position.y = 0.17; const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.3), M.almagra); b.position.set(0.7, 0.03, 0.3); b.rotation.y = 0.5; const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 1), M.plata), q0 = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 14), M.hierro); e.position.set(-0.5, 0.04, 0.4); e.rotation.y = 0.9; q0.position.set(-0.86, 0.07, 0.12); g.add(c, b, e, q0); const q = G(); q.name = 'restos'; q.userData.dynamic = true; q.add(g); const o = G(); o.add(q); return w.add(o, 0.3, 14.6, 20).dyn('restos'); })(); H.restos.visible = false;
+    H.restos = (() => { const g = G(), c = capirote(); c.rotation.z = 1.4; c.position.y = 0.17; const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.3), M.almagra); b.position.set(0.7, 0.03, 0.3); b.rotation.y = 0.5; const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 1), M.plata), q0 = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 14), M.hierro); e.position.set(-0.5, 0.04, 0.4); e.rotation.y = 0.9; q0.position.set(-0.86, 0.07, 0.12); g.add(c, b, e, q0); const q = G(); q.name = 'restos'; q.userData.dynamic = true; q.add(g); const o = G(); o.add(q); return S.add(o, 0.3, 14.6, 20).dyn('restos'); })(); H.restos.visible = false;
     // plinths for what the player will look at
     const plinth = (name, a, r, part, y = 0.9, s = 1) => { const [x, z] = pol(a, r), L = local(x, z, inward(a)); L.box('marmol', [0.7, y, 0.7], 0, y / 2, 0); part.userData = {}; part.scale.setScalar(s); const g = G(); g.add(part); L.add(g, 0, 0, 0, y); w.lamp([x, y + 1.6, z], { intensity: 0.4, range: 4 }); w.point(name, x, z, y + 0.3); };
     { const g = G(); let y = 0; for (const r of [0.34, 0.27, 0.2, 0.13]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M.oro); y += r; m.position.y = y; y += r + 0.03; g.add(m); } plinth('xBolas', 118, 14.6, g, 0.7); }
@@ -235,15 +254,28 @@ export default {
     // the ice, the size of a chapel; its body lies round it
     H.ice = ice(w, C.x, C.z); w.blocker([7, 9, 8.6], [C.x, 4.5, C.z]); for (const [dx, y, dz, k, c] of [[5.2, 4.4, 3, 1.3, 0x8ff0e8], [-5, 4, -3, 1.2, TEAL], [0, 5, 8.8, 0.8, TEAL], [0, 5, -8.8, 0.8, TEAL]]) w.lamp([C.x + dx, y, C.z + dz], { color: c, intensity: k, range: 14 });
     for (let i = 0; i < 16; i++) { const [x, z] = pol(i * 22.5, 7.9); w.blocker([3.3, 3, 2.2], [x, 1.5, z], 90 - i * 22.5); }
-    w.point('umbral', 1.5, -53, null, -90); w.point('hoardIn', -4.6, -53, null, -90); w.point('ask', -8.2, -53, null, -90); w.point('madAsk', -7.2, -55, null, -80); w.point('head', C.x + 9.8, C.z, null, 90); w.zone('hoard', C.x - 20, C.z - 20, C.x + 20, C.z + 20); w.point('camHoard', -5.6, -49.8, 2.3); w.point('camWide', -5.4, -46.4, 6.2);
+    w.point('umbral', -5.5, -66, null, -90); w.point('hoardIn', -11.6, -66, null, -90); w.point('ask', -15.2, -66, null, -90); w.point('madAsk', -14.2, -68, null, -80); w.point('head', C.x + 9.8, C.z, null, 90); w.zone('hoard', C.x - 20, C.z - 20, C.x + 20, C.z + 20); w.point('camHoard', -12.6, -62.8, 2.3); w.point('camWide', -12.4, -59.4, 6.2);
+
+    // ================= the real houses, and between them coils =================
+    const gone = f => f[2] < -17 && f[2] > -38.6 && f[1] < 7 && f[1] > -15 || f[2] < -38 && f[2] > -42 && f[1] < 2 || f[2] < -83.2 || (f[2] > 50 && f[2] < 56.4 && f[1] > -11.2 && f[1] < -2.5);      // what no one can see
+    let since = 0, metres = 0; const rest = [], near = (f, l) => l.some(([x, z, r]) => Math.hypot(f[1] - x, f[2] - z) < r), square = [[4, 147, 15]];
+    for (const f of fronts) {
+      const [kind, x, z, W, yaw, d] = f; if (gone(f)) continue;
+      if ((kind === 'end' || kind === 'yard') && W > 1.9) {
+        if (near(f, square)) { const n = Math.max(1, Math.round(W / 5.6)), [ux, uz] = axes(f); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * W - W / 2; rest.push(['house', x + ux * t, z + uz * t, W / n, yaw, 5, 2 + (i + (x | 0)) % 2, f[7] + i * 13]); } }
+        else if (W > 3.3) coil(x, z, yaw, W + 0.7); else rest.push(f); continue; }
+      since += W; if (kind === 'house' && !f.keep && W > 3.8 && d >= 3.5 && since > 17 && metres < 120 && !near(f, square)) { since = 0; metres += W; (H.breath.length < 14 && f[7] % 2 ? breathe : coil)(x, z, yaw, W); continue; }
+      rest.push(f);
+    }
+    buildReal(w, { ...map, fronts: rest, buildings: [], signs: map.signs.filter(s => !(s[2] > -39 && s[2] < -20) && s[0] !== 'Calle Rioja') }, { lit: 0.22, styles: ['feria', 'feria', 'santacruz', 'triana'], hero: [[4, 147, 16], [-16, 137, 9], [-14, 94, 10], [-10, 60, 8]], detail: 520 });
 
     // ================= vault, extras =================
-    vault(w, -52, -78, 74, 80, { y: 23, seed: 12, grates: 8 });
-    for (const [x, z, y] of [[0, 64, 20], [-41, 5, 20], [19, 5, 20], [24, -41, 20], [-22, -40, 21], [-33, -60, 21]]) w.shaft([x, y, z]);
-    w.pickup('tile', -44.4, 8.4, null, { codex: 'tile_toldos', n: 1 }); w.pickup('tile', ...pol(180, 10.4), null, { codex: 'tile_yamur', n: 2 });
-    for (const [x, z] of [[-8.4, 72.4], [8.2, 60.4], [3.6, 16], [-44.4, -22.4], [12.2, 8.4], [40.6, -38], [8, -68.6], pol(108, 13.4), pol(250, 14)]) w.pickup('duende', x, z);
-    w.pickup('duende', 53.5, 18, Y); for (const [x, z] of [[-3.6, 60], [3.8, 41], [-3.7, 13]]) w.pickup('orange', x, z);
-    w.point('start', 0.6, 71.5, null, 180); w.point('camStart', 3.4, 74.4, 2.3);
+    vault(w, -92, -100, 74, 166, { y: 23, seed: 12, grates: 9 });
+    for (const [x, z, y] of [[5, 148, 20], [-15, 97, 20], [-75, 60, 20], [-73, 6, 20], [-1.6, 13, 20], [5, -45, 20], [-29, -53, 21], [-40, -73, 21]]) w.shaft([x, y, z]);
+    w.pickup('tile', -81.6, 41.3, null, { codex: 'tile_toldos', n: 1 }); w.pickup('tile', ...pol(180, 10.4), null, { codex: 'tile_yamur', n: 2 });
+    for (const [x, z] of [[13.4, 145.2], [-23.4, 128.8], [-27.2, 53.4], [-43.6, 66.6], [8.4, 4.8], [40.6, -64.6], [29.2, -39.8], pol(108, 13.4), pol(250, 14)]) w.pickup('duende', x, z);
+    w.pickup('duende', 53.5, 18, Y); for (const [x, z] of [[-1.8, 143.2], S.at(-1.8, 52), S.at(-1.6, 11)]) w.pickup('orange', x, z);
+    S.point('start', 0.4, 83, null, 180); S.point('camStart', 1.6, 86.2, 2.3);
   },
 };
 

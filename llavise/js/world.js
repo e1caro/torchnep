@@ -33,7 +33,7 @@ export class World {
     part.traverse(o => {
       if (!o.isMesh || isUnder(o) || !o.geometry?.attributes?.position) return;
       const mat = o.material; if (!mat || o.visible === false) return;
-      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      let g = o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone();   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -72,7 +72,7 @@ export class World {
     const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
-    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [], shadow }); b.geos.push(g.toNonIndexed());
+    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [], shadow }); b.geos.push(g);
     if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
@@ -114,14 +114,11 @@ export class World {
 
   // ---------- finishing ----------
   finalize() {
-    // merged static meshes
-    for (const b of this.buckets.values()) {
-      let g; try { g = mergeGeometries(b.geos, false); } catch (e) { g = null; }
-      if (!g) { console.warn('could not merge', b.mat.name, b.geos.length); continue; }
-      for (const x of b.geos) x.dispose();
-      const m = new THREE.Mesh(g, b.mat), mat = b.mat; m.castShadow = b.shadow && !mat.transparent && !(mat.emissiveIntensity > 1.5); m.receiveShadow = true; m.matrixAutoUpdate = false;
-      this.root.add(m);
-    }
+    // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
+    // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
+    const pools = new Map();
+    for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (b.mat.vertexColors ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
+    for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes);
     this.nav.build(this.navBoxes, { maxAgents: 110 });
@@ -138,6 +135,32 @@ export class World {
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
     this.done = true;
+  }
+
+  buildPool(list) {
+    const casts = b => b.shadow && !b.mat.transparent && !(b.mat.emissiveIntensity > 1.5);
+    const solid = b => casts(b) && b.mat.side === THREE.FrontSide && !b.mat.alphaTest && b.mat.shadowSide == null && !b.mat.displacementMap && !b.mat.alphaMap && b.mat.visible !== false;
+    list.sort((a, b) => solid(b) - solid(a));
+    const col = !!list[0].mat.vertexColors, r = mergePool(list.map(b => b.geos), col);
+    if (!r) {   // a part with odd attributes: as it always was, one mesh to a material, corners not shared
+      for (const b of list) { let g; try { g = mergeGeometries(b.geos.map(x => x.index ? x.toNonIndexed() : x), false); } catch (e) { g = null; }
+        if (!g) { console.warn('could not merge', b.mat.name, b.geos.length); continue; }
+        for (const x of b.geos) x.dispose(); b.geos.length = 0;
+        const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; this.root.add(m); }
+      return;
+    }
+    const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
+    for (const k of ['normal', 'uv', 'color']) A[k]?.onUpload(dropArray);   // once the graphics card holds them the copies in memory go (positions stay, for the odd ray cast)
+    const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
+    list.forEach((b, k) => { const [v0, v1, i0, i1] = r.ranges[k]; for (const x of b.geos) x.dispose(); b.geos.length = 0; if (i1 === i0) { meshes.push(null); return; }
+      const g = geo(i0, i1, v0, v1); for (const n in A) g.setAttribute(n, A[n]);
+      const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = leanRay;
+      this.root.add(m); meshes.push(m); });
+    const n = list.filter(solid).length; if (n < 2) return;
+    const [, v1, , i1] = r.ranges[n - 1], g = geo(0, i1, 0, v1); g.setAttribute('position', A.position);
+    const sh = new THREE.Mesh(g, SHADOW_ONLY); sh.name = 'shadow'; sh.castShadow = true; sh.matrixAutoUpdate = false; sh.raycast = () => {};
+    sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(0, i1);   // nothing of it in the picture, all of it in the shadow map
+    for (let k = 0; k < n; k++) if (meshes[k]) meshes[k].castShadow = false; this.root.add(sh);
   }
 
   spawnLoose(l) {
@@ -181,7 +204,7 @@ export class World {
   lightAt(p) { let s = 0; for (const l of this.lamps) { const d = l.pos.distanceTo(p), r = (l.range ?? 9) * 0.85; if (d < r) s += (l.intensity ?? 1) * (1 - d / r) ** 2; } const base = { day: 1, dawn: 0.85, night: 0.14, below: 0.08, cistern: 0.04 }[this.moodName] ?? 0.1; return clamp(base + s * 1.1); }
   waterAt(p) { for (const w of this.waters) if (p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1 && p.y < w.y + 0.25 && p.y > w.y - 2.5) return w; return null; }
 
-  dispose() { this.gfx.clearWorld(); this.interactables.length = 0; }
+  dispose() { this.gfx.clearWorld(); this.interactables.length = 0; this.P?.release?.(); }
 }
 
 // A box whose UVs are in metres on every face.
@@ -193,3 +216,25 @@ export function boxGeo(w, h, d) {
   }
   return g;
 }
+
+// The static parts of one cell, material after material (groups: one list of geometries to a material), merged into one pool of corners
+// with their indices kept. Every part must have plain float position, normal and uv; colours are filled white where a part has none.
+function mergePool(groups, col) {
+  let nv = 0, ni = 0; const plain = (a, n) => a && a.isBufferAttribute && !a.isInterleavedBufferAttribute && a.itemSize === n && a.array instanceof Float32Array;
+  for (const geos of groups) for (const g of geos) { const a = g.attributes; if (!plain(a.position, 3) || !plain(a.normal, 3) || !plain(a.uv, 2) || (col && a.color && !plain(a.color, 3))) return null; nv += a.position.count; ni += g.index ? g.index.count : a.position.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = col ? new Float32Array(nv * 3).fill(1) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), ranges = []; let v = 0, i = 0;
+  for (const geos of groups) { const v0 = v, i0 = i;
+    for (const g of geos) { const a = g.attributes, n = a.position.count; P.set(a.position.array.subarray(0, n * 3), v * 3); N.set(a.normal.array.subarray(0, n * 3), v * 3); U.set(a.uv.array.subarray(0, n * 2), v * 2); if (C && a.color) C.set(a.color.array.subarray(0, n * 3), v * 3);
+      if (g.index) { const x = g.index.array, c = g.index.count; for (let k = 0; k < c; k++) I[i + k] = x[k] + v; i += c; } else { for (let k = 0; k < n; k++) I[i + k] = v + k; i += n; } v += n; }
+    ranges.push([v0, v, i0, i]); }
+  return { P, N, U, C, I, ranges };
+}
+/** Bounds of the corners v0..v1 of a pool: each mesh is culled by its own stretch, not by the whole pool. */
+function bound(g, P, v0, v1) {
+  const b = g.boundingBox = new THREE.Box3(), s = g.boundingSphere = new THREE.Sphere(); for (let k = v0; k < v1; k++) b.expandByPoint(_v.set(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]));
+  b.getCenter(s.center); let d = 0; for (let k = v0; k < v1; k++) { const x = P[k * 3] - s.center.x, y = P[k * 3 + 1] - s.center.y, z = P[k * 3 + 2] - s.center.z; d = Math.max(d, x * x + y * y + z * z); } s.radius = Math.sqrt(d);
+}
+function dropArray() { this.array = null; }
+const _meshRay = THREE.Mesh.prototype.raycast, SHADOW_ONLY = new THREE.MeshBasicMaterial({ name: 'shadowOnly', colorWrite: false, depthWrite: false, fog: false });
+/** A ray cast on a mesh whose normals and uvs are no longer in memory: it answers with the point and the face alone. */
+function leanRay(rc, hits) { const a = this.geometry.attributes, keep = { ...a }; for (const k in a) if (!a[k].array) delete a[k]; try { _meshRay.call(this, rc, hits); } finally { Object.assign(a, keep); } }

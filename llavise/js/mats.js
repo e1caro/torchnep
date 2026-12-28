@@ -636,7 +636,7 @@ function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale =
 export function makeMaterials(opts = {}) {
   // sizes in pixels of one copy of a pattern. wide: the patterns that cover 2.4 m or more (whitewash, plaster, stone, flags), which
   // would otherwise have the fewest pixels to the metre; big: the other main surfaces; half and small: the rest
-  const SZ = { ultra: [2048, 2048, 1024], high: [2048, 1024, 512], med: [1024, 1024, 512], low: [512, 512, 256] }[opts.quality ?? 'high'] ?? [2048, 1024, 512];
+  const SZ = { ultra: [2048, 2048, 1024], high: [2048, 1024, 512], med: [1024, 512, 512], low: [512, 512, 256] }[opts.quality ?? 'high'] ?? [2048, 1024, 512];   // med: the 1024 px sheets were 220 MB on the graphics card; brick, setts, tiles and wood at 512 still have 320 to 850 px to the metre
   const t0 = performance.now(), [wide, big, half] = SZ, small = Math.max(128, half >> 1), aniso = opts.anisotropy ?? 4, M = {}, texs = [], times = {}, deep = opts.relief ?? (opts.quality === 'ultra' || (opts.quality ?? 'high') === 'high');
   const GT = grainTex(aniso); texs.push(GT);
   const tex = (data, n, metres, srgb) => { const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / metres); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t);

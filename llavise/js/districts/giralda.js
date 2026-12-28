@@ -4,8 +4,15 @@
 // Flight j (0..34) runs from landing j down to landing j + 1; Y(j) = 45 - 2j. Seen from above the way down goes clockwise:
 // flight 0 is on the west side, then north, east, south. Part space is U2's: a flight climbs towards -Z with the core at -X.
 // Three stretches, in the order the real tower was built: Roman stones at the head, the Almohad shaft, the belfry of 1568.
+//
+// What lies round its head is the real plan (assets/map/giralda.json), turned so that the tower's real footprint (14 m a side, by the
+// north-east corner of the cathedral) stands on (0, 0) with its sides on the axes: +z is the real west, -x the real north. So, at y 45:
+//   the Patio de los Naranjos (x -45..1, z 23..101), its fountain where it stands, the arcades on its north and east sides · the Nave del
+//   Lagarto (z 8..23), the covered walk between the patio and the tower's door · the Puerta del Perdon (z 63) · Calle Alemanes with
+//   the cathedral's steps, and the mouths of Hernando Colon, Alvarez Quintero, Argote de Molina and Placentines
 import * as THREE from 'three';
-import { stall, clutter, wallRun } from './lib.js';
+import { stall, clutter, vault } from './lib.js';
+import { loadMap, buildReal, closeStreet } from './real.js';
 import { rng } from '../core.js';
 
 export const TOP = 45, RISE = 2, LEN = 9, WID = 3, FLIGHTS = 35;
@@ -148,9 +155,28 @@ function city(w) {
   return p.done('city');
 }
 
+// ---------- the real plan ----------
+/** The world builder, y0 metres higher. */
+function raised(w, y0) {
+  const f = Object.create(w), up = p => [p[0], p[1] + y0, p[2]];
+  f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z, r, y + y0); f.box = (m, s, p, r = 0, o) => w.box(m, s, up(p), r, o); f.blocker = (s, p, r = 0, o) => w.blocker(s, up(p), r, o);
+  f.lamp = (p, o) => w.lamp(up(p), o); f.point = (n, x, z, y = 0, yaw = 0) => w.point(n, x, z, (y ?? 0) + y0, yaw); f.pickup = (k, x, z, y = 0, o) => w.pickup(k, x, z, (y ?? 0) + y0, o);
+  f.dyn = (p, x, z, r = 0, y = 0, o) => w.dyn(p, x, z, r, (y ?? 0) + y0 + 0.3, o); f.door = (id, p, x, z, r = 0, o = {}) => w.door(id, p, x, z, r, { ...o, y: (o.y ?? 0) + y0 }); f.water = (a, b, c, d, y, o) => w.water(a, b, c, d, y + y0, o);
+  return f;
+}
+/** A map file turned by deg and moved so that its (x, z) lies at (0, 0); toReal and fromReal go on working. cells become [x, z, sx, sz], to be laid turned by deg. */
+function turned(map, x0, z0, deg) {
+  const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD), P = ([x, z]) => [(x - x0) * c + (z - z0) * s, -(x - x0) * s + (z - z0) * c], [ox, oz] = P(map.at);
+  return { ...map, rot: map.rot + deg, at: [ox, oz], floor: map.floor.map(r => r.map(P)), cells: map.cells.map(([a, b, d, e]) => [...P([(a + d) / 2, (b + e) / 2]), d - a, e - b]), fronts: map.fronts.map(([k, x, z, W, yaw, ...r]) => [k, ...P([x, z]), W, yaw + deg, ...r]),
+    signs: map.signs.map(([n, x, z, yaw]) => [n, ...P([x, z]), yaw + deg]), streets: map.streets.map(q => ({ ...q, p: q.p.map(P) })), buildings: map.buildings.map(b => ({ ...b, p: b.p.map(P) })) };
+}
+/** The part of a ring where x <= lim. */
+const upTo = (ring, lim) => { const o = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], a = p[0] <= lim, b = q[0] <= lim; if (a) o.push(p); if (a !== b) { const t = (lim - p[0]) / (q[0] - p[0]); o.push([lim, p[1] + (q[1] - p[1]) * t]); } }); return o; };
+const TOWER = [10.4, 2.73], TURN = 165.954, CUT = -40;
+
 export default {
   id: 'giralda', name: 'La Giralda', music: 'giralda', room: 0.55,
-  build(w) {
+  async build(w) {
     const { U, P } = w, U2 = w.eng.U2, M = w.M;
     w.mood('below', { fogDensity: 0.013 }); w.surface = 'step_stone';
     if (!M.vidrioFrio) { M.vidrioFrio = M.vidrio.clone(); M.vidrioFrio.name = 'vidrioFrio'; M.vidrioFrio.emissive = new THREE.Color(COLD); if (M.vidrioFrio.color) M.vidrioFrio.color.set(0xf4f8ff); }
@@ -194,26 +220,58 @@ export default {
     w.box('piedra', [3, 5, 0.4], [6, y0 + 2.2, 4.3], 0, { nav: false });
     w.add(P.farol({ kind: 'wall' }), 5.5, 7.86, 180, y0 + 2.5); w.point('brocal', 0.4, 5.4, y0, 180); w.point('galeria', 0, 6.1, y0, -90);
 
+    // ================= round the head of the tower: the real plan =================
+    const gy = y0, G = raised(w, gy), pz0 = 8.3, dx = 2.2, whole = turned(await loadMap('giralda'), ...TOWER, TURN);
+    // Calle Alemanes and the mouths of its side streets; the rest of the plan (the squares east of the cathedral) lies over the hollow and is left out
+    const map = { ...whole, floor: [upTo(whole.floor[0], CUT)], cells: [], fronts: whole.fronts.filter(f => f[1] < CUT && !(f[0] === 'yard' && f[1] > -62)), signs: whole.signs.filter(q => q[1] < CUT), streets: whole.streets.filter(q => q.p.every(p => p[0] < CUT)), buildings: whole.buildings.filter(q => q.n !== 'Catedral de Sevilla' && q.p.every(p => p[0] < CUT - 6)) };
+    buildReal(G, map, { lit: 0.3, detail: 340 }); for (const [x, z, sx, sz] of whole.cells) if (x < CUT) G.blocker([sx, 0.5, sz], [x, -0.25, z], TURN);
+    closeStreet(G, CUT, -7.6, 14.8, -90, 5, 0.3); G.sign('Calle Alemanes', -73.78, 2.75, 24, 90); G.sign('Calle Alemanes', -73.9, 2.75, 72, 90);
+    // one floor of rock under all of it, open round the tower
+    w.box('piedraHumeda', [66, 1.1, 96], [-24.5, gy - 1.06, 55.9], 0, { collide: false }); w.box('piedraHumeda', [54, 2.4, 124], [-84, gy - 1.75, 46], 0, { collide: false }); w.box('piedraHumeda', [22, 2.4, 22], [-47, gy - 1.75, -5], 0, { collide: false });
+    vault(G, -110, -32, 15, 112, { y: 21, seed: 19, grates: 7 }); w.box('piedraHumeda', [26, 0.6, 16], [0, gy + 13.2, 1], 0, { nav: false });
+
+    // the cathedral on Calle Alemanes: its wall, and the steps with their Roman columns and chains
+    const N = -55.5, wall = (mat, ax, az, bx, bz, h, t = 0.8) => { const L = Math.hypot(bx - ax, bz - az), r = Math.atan2(-(bz - az), bx - ax) / RAD; G.box(mat, [L + 0.1, h, t], [(ax + bx) / 2, h / 2, (az + bz) / 2], r); return r; };
+    const CD = 63, sd = 5; wall('albero', N + 0.4, 6.5, N + 0.4, CD - sd, 11); wall('albero', N + 0.4, CD + sd, N + 0.4, 92, 11); wall('albero', N, 6.5, -8, 6.5, 11);
+    for (let z = 10; z < 90; z += 7) if (Math.abs(z - CD) > 6) { G.box('ladrillo', [0.7, 11.6, 1.2], [N - 0.1, 5.8, z]); for (let k = 0; k < 3; k++) G.box('ladrillo', [0.6, 0.5, 2 - k * 0.6], [N + 0.4, 11.25 + k * 0.5, z + 3.5], 0, { collide: false }); }
+    [[-60, 0.12], [-59.5, 0.24], [-59, 0.36]].forEach(([x, h]) => G.box('piedra', [N - x, h, 86], [(x + N) / 2, h / 2, 44.6])); G.box('piedra', [CUT - N, 0.16, 5.6], [(N + CUT) / 2, 0.08, 3.7]);
+    for (let z = 4, i = 0; z < 88; z += 4.6, i++) { if (Math.abs(z - CD) < 3) continue; G.add(U.column({ h: 2.1, kind: 'roman', r: 0.2 }), -59.75, z, 0, 0.16); if (z + 4.6 < 88 && Math.abs(z + 4.6 - CD) >= 3) for (let k = 0; k < 6; k++) { const y = q => 1.6 - 0.62 * (1 - (q / 3 - 1) ** 2), a = y(k), b = y(k + 1), l = 4.6 / 6; G.box('hierro', [0.06, 0.07, Math.hypot(l, b - a)], [-59.75, (a + b) / 2 + 0.16, z + (k + 0.5) * l], 0, { collide: false, tilt: [-Math.atan2(b - a, l), 0] }); } }
+    // the Puerta del Perdon: out of the patio to the street
+    G.door('perdon', U2.churchDoor({ kind: 'perdon' }), N + 0.5, CD, -90, { open: true, inward: true, y: 0.02 }); G.ground('losa', N - 0.4, CD - 2.6, -44.8, CD + 2.6, 0.01); G.box('piedra', [3, 0.3, 4.4], [N - 1.2, 0.22, CD]);
+    for (const s of [-1, 1]) { G.box('albero', [4, 7.6, 0.8], [-52.6, 3.8, CD + s * 2.9]); G.add(P.farol({ kind: 'wall' }), -53, CD + s * 2.48, s > 0 ? 180 : 0, 3); } G.box('madera', [5, 0.3, 6.6], [-52.6, 7.6, CD], 0, { nav: false }); G.sign('Puerta del Perdón', -44.35, 6.1, CD, 90, { w: 1.4, h: 0.44 });
+
     // ================= the Patio de los Naranjos =================
-    const pz0 = 8.3, pz1 = 40, px = 17, gy = y0; w.ground('losa', -px - 0.5, pz0 - 0.4, px + 0.5, pz1 + 0.5, gy); w.box('piedraHumeda', [2 * px + 12, 1.1, pz1 - pz0 + 8], [0, gy - 1.06, (pz0 + pz1) / 2 + 3.6], 0, { collide: false });
-    // north: the wall of the church and the tower's door, its first courses made of Roman stones
-    const dx = 2.2, W0 = (a, b, mat = 'ladrillo') => { w.box(mat, [b - a, 13, 0.8], [(a + b) / 2, gy + 6.5, pz0]); w.box('piedra', [b - a, 2.2, 0.95], [(a + b) / 2, gy + 1.1, pz0], 0, { collide: false }); }; W0(-px - 1, dx - 0.95); W0(dx + 0.95, px + 1); w.box('ladrillo', [1.9, 10.3, 0.8], [dx, gy + 7.85, pz0]);
+    const X0 = -45, X1 = 1.4, Z0 = 23, Z1 = 101, fx = -23.6, fz = 63.5; G.ground('losa', X0 - 6, pz0 - 0.4, 8.4, Z1 + 0.5);
+    // the church's wall and the tower's door, its first courses made of Roman stones
+    const W0 = (a, b, mat = 'ladrillo') => { w.box(mat, [b - a, 13, 0.8], [(a + b) / 2, gy + 6.5, pz0]); w.box('piedra', [b - a, 2.2, 0.95], [(a + b) / 2, gy + 1.1, pz0], 0, { collide: false }); }; W0(X0 - 6, dx - 0.95); W0(dx + 0.95, 8.6); w.box('ladrillo', [1.9, 10.3, 0.8], [dx, gy + 7.85, pz0]);
     w.door('torre', w.K.door({ w: 1.9, h: 2.7, kind: 'studded', frame: 'piedra' }), dx, pz0 + 0.12, 0, { y: gy, locked: true, script: true, pins: 3, kind: 'hierro', title: 'La puerta de la torre' }); w.add(U.arch({ span: 3, h: 4.6, kind: 'horseshoe', mat: 'albero' }), dx, pz0 + 0.55, 0, gy);
-    for (const x of [-13, -8, -3, 8, 13]) { w.box('piedra', [1.1, 9, 0.9], [x, gy + 4.5, pz0 + 0.6]); w.box('piedra', [0.7, 2.6, 0.7], [x, gy + 10.2, pz0 + 0.6], 0, { collide: false }); }
     w.add(P.placa({ text: 'Giralda de Abajo' }), dx + 2.6, pz0 + 0.45, 0, gy + 2.3);
-    // east and west: horseshoe arcades with a dark walk behind; south: the way they came in, shut
-    for (const s of [-1, 1]) { for (const c of [15.2, 28.4]) w.add(U.arcade({ bays: 4, span: 2.8, h: 4.4, kind: 'horseshoe' }), s * (px - 2.6), c + 2.4, -s * 90, gy); w.box('albero', [0.8, 11, pz1 - pz0 + 2], [s * (px + 0.4), gy + 5.5, (pz0 + pz1) / 2]); w.box('teja', [3.4, 0.3, pz1 - pz0], [s * (px - 1.3), gy + 5.4, (pz0 + pz1) / 2], 0, { tilt: [0, s * 0.18], nav: false }); }
-    w.box('albero', [2 * px + 2, 11, 0.8], [0, gy + 5.5, pz1 + 0.4]); w.add(U.arch({ span: 3.6, h: 5.6, kind: 'horseshoe', mat: 'piedra' }), 0, pz1 - 0.15, 180, gy); w.box('madera', [3.6, 5, 0.2], [0, gy + 2.5, pz1 - 0.05]);
-    w.add(U.rootsCeiling({ w: 48, d: 46, y: 15, seed: 19, grates: 4 }), 0, 24, 0, gy); w.box('piedraHumeda', [44, 0.6, 14], [0, gy + 13.2, 2], 0, { nav: false });
-    // trees in rows, with the little channels that water them; the fountain in the middle
-    for (const z of [15, 21, 30, 36]) { w.box('piedra', [24, 0.02, 0.26], [0, gy + 0.006, z], 0, { collide: false }); w.water(-12, z - 0.09, 12, z + 0.09, gy + 0.024); for (const x of [-10, -5, 5, 10]) { if (x === -10 && z === 30) continue; w.box('barro', [1.3, 0.05, 1.3], [x, gy + 0.012, z], 0, { collide: false }); w.add(P.naranjo({ seed: Math.abs(x * 3 + z), h: 4 + (z % 4) * 0.25 }), x, z, x * 40 + z * 17, gy); } }
-    w.add(U.fountain({ kind: 'patio' }), 0, 25.5, 0, gy);
-    for (const [x, z] of [[-7.5, 18], [7.5, 18], [-7.5, 33], [7.5, 33]]) { w.add(P.farol({ kind: 'post2' }), x, z, 0, gy); w.lamp([x, gy + 3.1, z], { intensity: 1, range: 13 }); }
-    for (const [x, s] of [[-1.2, 1], [5.6, 1]]) w.add(P.farol({ kind: 'wall' }), x, pz0 + 0.5, 0, gy + 3); for (const z of [14, 26, 37]) for (const s of [-1, 1]) w.add(P.farol({ kind: 'wall' }), s * px, z, -s * 90, gy + 3);
-    stall(w, 'perdidos', -9.6, 30.4, 90);
-    w.point('start', 1.2, 37.4, gy, 180); w.point('fuente', 1.8, 28.4, gy, 180); w.point('quinto', dx - 1.7, pz0 + 2.4, gy, 20); w.point('torreFuera', dx, pz0 + 2.2, gy, 180); w.point('torreDentro', dx, pz0 - 1.6, gy, 180); w.point('paqui', -10.7, 30.4, gy, 90);
-    w.folk(5, -8, 12, 8, 37, { y: gy, speed: 0.9 });
-    w.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), px - 0.15, 36.2, -90, { y: gy, locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5 });
+    // the arcades: the east side in two rows with the Nave del Lagarto behind, the north side in one with the Puerta del Perdon in its middle
+    const arc = (n, x, z, r) => G.add(U.arcade({ bays: n, span: 4.2, h: 5.6, kind: 'horseshoe', mat: 'ladrillo' }), x, z, r);
+    arc(6, X0 + 12.6, Z0 - 0.3, 0); arc(5, X0 + 35.7, Z0 - 0.3, 0); arc(6, X0 + 12.6, 15.6, 0); arc(6, X0 + 37.8, 15.6, 0); arc(8, X0 - 0.3, Z0 + 18.8, 90); arc(8, X0 - 0.3, Z1 - 17.2, 90);
+    G.add(U.arch({ span: 4.4, h: 7, depth: 0.7, kind: 'horseshoe', mat: 'ladrillo' }), X0 - 0.3, CD, 90);
+    G.box('madera', [59.4, 0.3, 15.2], [X0 + 23.7, 6.75, 15.6], 0, { nav: false }); G.box('madera', [6.6, 0.3, Z1 - Z0], [X0 - 3.2, 6.75, (Z0 + Z1) / 2], 0, { nav: false }); for (let x = X0; x < 8; x += 2.6) G.box('madera', [0.24, 0.3, 14.6], [x, 6.5, 15.6], 0, { collide: false }); for (let z = Z0 + 2; z < Z1; z += 2.6) G.box('madera', [5.8, 0.3, 0.24], [X0 - 3.2, 6.5, z], 0, { collide: false });
+    G.box('teja', [X1 - X0, 0.3, 3.4], [(X0 + X1) / 2, 7.1, Z0 - 1.4], 0, { tilt: [0.18, 0], nav: false, collide: false }); G.box('teja', [3.4, 0.3, Z1 - Z0], [X0 - 1.7, 7.1, (Z0 + Z1) / 2], 0, { tilt: [0, -0.18], nav: false, collide: false });
+    wall('albero', X0 - 6, Z0 - 15, X0 - 6, CD - 2.6, 8); wall('albero', X0 - 6, CD + 2.6, X0 - 6, Z1, 8); wall('ladrillo', 8.4, pz0, 8.4, Z0, 8); wall('piedra', 8.6, Z0, X1, Z0, 15);
+    // the cathedral on the south side (its real outline, with the great door nobody finished) and the Sagrario on the west
+    const S = [[X1, Z0], [1.2, 37.3], [-2.1, 38], [-2.8, 39.9], [-5, 40.8], [-4.9, 43.1], [-2.7, 44.2], [-2.9, 55.8], [-5.1, 56.8], [-5.2, 59], [-3, 60], [-2.4, 61.8], [0.8, 62.7], [0.4, Z1]];
+    for (let i = 1; i < S.length; i++) { wall('piedra', S[i - 1][0] + 0.4, S[i - 1][1], S[i][0] + 0.4, S[i][1], 15); G.box('albero', [1.3, 1, 1.3], [S[i][0] + 0.3, 0.5, S[i][1]], 0, { nav: false }); G.box('piedra', [0.9, 16.5, 0.9], [S[i][0] + 0.4, 8.25, S[i][1]], 0, { nav: false }); }
+    G.add(U.arch({ span: 5, h: 9, depth: 1, kind: 'pointed', mat: 'piedra' }), -3, 50, -90); G.add(U.arch({ span: 3.8, h: 7.4, depth: 0.8, kind: 'pointed', mat: 'albero' }), -3.1, 50, -90); G.box('madera', [0.2, 6.8, 3.6], [-3, 3.4, 50]); for (const y of [1, 2.4, 3.8]) G.box('hierro', [0.05, 0.12, 3.5], [-3.13, y, 50], 0, { collide: false });
+    G.box('albero', [X1 - X0 + 7, 13, 0.8], [(X0 + X1) / 2 - 3, 6.5, Z1 + 0.4]); for (const x of [-40, -31, -16, -7]) G.box('piedra', [1.2, 12, 0.6], [x, 6, Z1 - 0.1], 0, { nav: false }); for (const x of [-35.5, -11.5]) { G.add(U.arch({ span: 3, h: 5.4, kind: 'round', mat: 'piedra' }), x, Z1 - 0.2, 180); G.box('cal', [3, 5, 0.1], [x, 2.5, Z1 - 0.05], 0, { collide: false }); } G.add(U.arch({ span: 4, h: 6.6, kind: 'round', mat: 'piedra' }), fx, Z1 - 0.2, 180); G.box('madera', [3.8, 5.6, 0.2], [fx, 2.8, Z1 - 0.05]);
+    G.sign('Patio de los Naranjos', -29.2, 3.2, Z0 + 0.08, 0, { w: 1.5, h: 0.44 }); G.sign('Nave del Lagarto', -1.4, 3.1, pz0 + 0.5, 0, { w: 1.2, h: 0.4 });
+    // the two chains his crocodile hung from: he is out, on embassy
+    for (const z of [10.8, 13.8]) G.box('hierro', [0.05, 2.2, 0.05], [-7.5, 5.3, z], 0, { collide: false }); G.box('hierro', [0.09, 0.09, 3.4], [-7.5, 4.2, 12.3], 0, { collide: false });
+    // trees in rows, with the little channels that water them; the fountain where it has always been
+    const CX = [-40, -34.2, -28.6, -18.6, -13, -7.4], ch = (ax, az, bx, bz) => { G.box('piedra', [Math.max(0.26, bx - ax), 0.02, Math.max(0.26, bz - az)], [(ax + bx) / 2, 0.006, (az + bz) / 2], 0, { collide: false }); };
+    for (const z of [29, 38, 47, 56, 71, 80, 89]) { ch(-42, z, -6.6, z); w.water(-42, z - 0.09, -6.6, z + 0.09, gy + 0.024); for (const x of CX) { if (x === CX[0] && z === 71 || x === CX[1] && z === 71) continue; G.box('barro', [1.3, 0.05, 1.3], [x, 0.012, z], 0, { collide: false }); G.add(P.naranjo({ seed: Math.abs(Math.round(x * 3 + z)), h: 4 + (Math.round(z) % 4) * 0.25, fruit: 7 }), x, z, x * 40 + z * 17); } } for (const x of [-37.1, -10.2]) ch(x, 29, x, 89);
+    G.add(U.fountain({ kind: 'patio' }), fx, fz, 0);
+    for (const [x, z] of [[-31.4, 56], [-15.8, 56], [-31.4, 71], [-15.8, 71], [-23.6, 38], [-37, 42], [-23.6, 89]]) { G.add(P.farol({ kind: 'post2' }), x, z, 0); G.lamp([x, 3.1, z], { intensity: 1, range: 13 }); }
+    for (const x of [-1.2, 5.6, -11, -24, -37]) G.add(P.farol({ kind: 'wall' }), x, pz0 + 0.5, 0, 3); for (const z of [34, 50, 78, 92]) G.add(P.farol({ kind: 'wall' }), X0 - 5.6, z, 90, 3); for (const [x, z] of [[0.95, 31], [-3.3, 46], [0.3, 80]]) G.add(P.farol({ kind: 'wall' }), x, z, -90, 3);
+    for (const [x, z] of [[-73.6, 14], [-73.9, 44], [-73.7, 78]]) G.lamp([x + 1.2, 3.2, z], { intensity: 0.8, range: 11 }); clutter(G, -70.5, 50, { n: 4, kinds: ['caja', 'cesta', 'barril'], seed: 4 }); stall(G, 'fruta', -71.6, 30, 90);
+    stall(G, 'perdidos', fx - 9.6, fz + 4.9, 90);
+    G.point('start', fx + 1.2, fz + 11.9, 0, 180); G.point('fuente', fx + 1.8, fz + 2.9, 0, 180); w.point('quinto', dx - 1.7, pz0 + 2.4, gy, 20); w.point('torreFuera', dx, pz0 + 2.2, gy, 180); w.point('torreDentro', dx, pz0 - 1.6, gy, 180); G.point('paqui', fx - 10.7, fz + 4.9, 0, 90);
+    w.folk(6, -40, 26, -8, 58, { y: gy, speed: 0.9 }); w.folk(5, -72, 12, -62, 80, { y: gy, speed: 0.9 });
+    G.door('capilla', w.K.door({ w: 1.2, h: 2.3, kind: 'plank' }), X1 - 0.5, 30.5, -90, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto de los cubos', duende: 5 });
 
     // ================= the terrace at the foot, and the belfry =================
     const by = Y(35), bz = 25, tx = 17, tz0 = 8.3, tz1 = 42;
@@ -250,13 +308,13 @@ export default {
     w.point('borde', 4.6, 0, Y(14) - 1, -90); w.point('tabla', 2.2, 0, Y(14) - 1, -90); w.point('tablaM', 0.6, 0.6, Y(14) - 1, 90); w.point('mateo', -2.9, 0, Y(14) - 1, 90); w.point('bajo', -4.9, 0, Y(16) - 1, -90);
     // things to find
     let np = 0; const pk = (kind, p, o) => w.pickup(kind, p[0], p[2], p[1], { id: 'giralda:' + kind + np++, ...o }), O = 'orange', D = 'duende';
-    for (const p of [[3, gy, 17], [-4, gy, 19.5], [6, gy, 28.5], [-3, gy, 34], on(6, 2), on(6, 7), on(7, 1), on(7, 1.8, 0.8), at(6, 0.9, 0.6), on(12, 5), on(20, 6), at(21, 0, 0), R[22](2, 2.4), on(26, 6), [-13, by, 30], [13, by, 18]]) pk(O, p);
-    for (const p of [[-15.4, gy, 12], [15.3, gy, 24], R[3](2.4, 4.6), R[8](2.2, 3), at(11, 0.8, -0.8), R[10](2.6, 4.4), R[24](2.6, 4.4), at(29, 0.8, -0.8), R[30](1, 4.6), [15.5, by, 40.5], [-15.5, by, 9.5]]) pk(D, p);
+    for (const p of [[-21, gy, 52], [-28, gy, 46], [-17.6, gy, 66.5], [-26.6, gy, 72], [-66, gy, 40], [-10, gy, 33], on(6, 2), on(6, 7), on(7, 1), on(7, 1.8, 0.8), at(6, 0.9, 0.6), on(12, 5), on(20, 6), at(21, 0, 0), R[22](2, 2.4), on(26, 6), [-13, by, 30], [13, by, 18]]) pk(O, p);
+    for (const p of [[-43.4, gy, 11.5], [-48.6, gy, 96], [-94, gy, 63], [-57.5, gy + 0.36, 82], R[3](2.4, 4.6), R[8](2.2, 3), at(11, 0.8, -0.8), R[10](2.6, 4.4), R[24](2.6, 4.4), at(29, 0.8, -0.8), R[30](1, 4.6), [15.5, by, 40.5], [-15.5, by, 9.5]]) pk(D, p);
     pk('tile', R[14](1.0, 7.0 - 0.9), { codex: 'tile_justa', n: 3 }); pk('tile', R[24](2.7, 2.6), { codex: 'tile_rampas', n: 5 });
     // lanterns the familiares carry: laid down here so the renderer has a light for each, moved by the chapter
     const carried = []; for (let i = 0; i < 4; i++) carried.push(w.lamp([0, -60 - i, 0], { color: COLD, intensity: 0, range: 8 }));
 
     w.zone('torre', -7.6, -7.6, 7.6, 7.6); w.zone('hueco', -4.1, -4.1, 4.1, 4.1);
-    w.handles = { cinta: () => cinta?.dyn?.('tape'), bel: B, stage, cargas, carried, R };
+    w.handles = { map, cinta: () => cinta?.dyn?.('tape'), bel: B, stage, cargas, carried, R };
   },
 };

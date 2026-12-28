@@ -1,0 +1,622 @@
+{
+ "f": {
+  "amble": {
+   "slide": 1.1,
+   "slide95": 2.0,
+   "sink": 0.7,
+   "knee": 1.3,
+   "turn": 287,
+   "close": 0.0
+  },
+  "walk": {
+   "slide": 3.2,
+   "slide95": 6.5,
+   "sink": 0.6,
+   "knee": 3.2,
+   "turn": 570,
+   "close": 0.0
+  },
+  "brisk": {
+   "slide": 4.0,
+   "slide95": 8.2,
+   "sink": 0.6,
+   "knee": 8.3,
+   "turn": 793,
+   "close": 0.0
+  },
+  "jog": {
+   "slide": 2.7,
+   "slide95": 9.3,
+   "sink": 0.4,
+   "knee": 15.8,
+   "turn": 1247,
+   "close": 0.0
+  },
+  "run": {
+   "slide": 3.7,
+   "slide95": 10.3,
+   "sink": 1.6,
+   "knee": 24.1,
+   "turn": 1571,
+   "close": 0.0
+  },
+  "sprint": {
+   "slide": 2.3,
+   "slide95": 6.9,
+   "sink": 0.0,
+   "knee": 24.9,
+   "turn": 1852,
+   "close": 0.0
+  },
+  "sneak": {
+   "slide": 1.1,
+   "slide95": 6.3,
+   "sink": 0.0,
+   "knee": 2.7,
+   "turn": 415,
+   "close": 0.0
+  },
+  "turn": {
+   "slide": 0.6,
+   "slide95": 2.1,
+   "sink": 0.9,
+   "knee": 1.4,
+   "turn": 215,
+   "close": 0.0
+  },
+  "old": {
+   "slide": 0.0,
+   "slide95": 3.8,
+   "sink": 0.1,
+   "knee": 2.5,
+   "turn": 361,
+   "close": 0.0
+  },
+  "march": {
+   "slide": 4.0,
+   "slide95": 7.1,
+   "sink": 0.6,
+   "knee": 4.5,
+   "turn": 559,
+   "close": 0.0
+  },
+  "quick": {
+   "slide": 2.3,
+   "slide95": 3.9,
+   "sink": 0.6,
+   "knee": 6.2,
+   "turn": 753,
+   "close": 0.0
+  },
+  "heavy": {
+   "slide": 4.6,
+   "slide95": 7.6,
+   "sink": 0.5,
+   "knee": 2.9,
+   "turn": 445,
+   "close": 0.0
+  },
+  "tired": {
+   "slide": 1.4,
+   "slide95": 3.3,
+   "sink": 0.2,
+   "knee": 1.7,
+   "turn": 304,
+   "close": 0.0
+  },
+  "strut": {
+   "slide": 2.5,
+   "slide95": 4.7,
+   "sink": 0.5,
+   "knee": 4.1,
+   "turn": 542,
+   "close": 0.0
+  },
+  "kneel": {
+   "slide": 1.1,
+   "slide95": 44.0,
+   "sink": 35.3,
+   "knee": 0.7,
+   "turn": 339,
+   "close": null
+  },
+  "pick": {
+   "slide": 0.0,
+   "slide95": 44.5,
+   "sink": 35.4,
+   "knee": 0.7,
+   "turn": 382,
+   "close": null
+  },
+  "hold": {
+   "slide": 8.3,
+   "slide95": 24.0,
+   "sink": 15.2,
+   "knee": 1.0,
+   "turn": 980,
+   "close": null
+  },
+  "down": {
+   "slide": 0.5,
+   "slide95": 140.4,
+   "sink": 71.7,
+   "knee": 1.2,
+   "turn": 801,
+   "close": null
+  },
+  "hurt": {
+   "slide": 7.5,
+   "slide95": 39.3,
+   "sink": 45.2,
+   "knee": 2.0,
+   "turn": 1298,
+   "close": null
+  },
+  "startle": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 1085,
+   "close": null
+  },
+  "shrug": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 384,
+   "close": null
+  },
+  "bow": {
+   "slide": 21.7,
+   "slide95": 47.9,
+   "sink": 28.2,
+   "knee": 0.1,
+   "turn": 627,
+   "close": null
+  },
+  "nod": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 126,
+   "close": null
+  },
+  "shake": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 156,
+   "close": null
+  },
+  "open": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 402,
+   "close": null
+  },
+  "chop": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 943,
+   "close": null
+  },
+  "count": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 430,
+   "close": null
+  },
+  "heart": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 605,
+   "close": null
+  },
+  "dismiss": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 682,
+   "close": null
+  },
+  "beat": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 613,
+   "close": null
+  },
+  "beckon": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 792,
+   "close": null
+  },
+  "think": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 600,
+   "close": null
+  },
+  "crossed": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 539,
+   "close": null
+  },
+  "akimbo": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 394,
+   "close": null
+  },
+  "behind": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 586,
+   "close": null
+  },
+  "brow": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 1239,
+   "close": null
+  },
+  "stretch": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 472,
+   "close": null
+  }
+ },
+ "m": {
+  "amble": {
+   "slide": 1.1,
+   "slide95": 2.1,
+   "sink": 0.6,
+   "knee": 1.2,
+   "turn": 287,
+   "close": 0.0
+  },
+  "walk": {
+   "slide": 3.3,
+   "slide95": 6.6,
+   "sink": 0.5,
+   "knee": 4.9,
+   "turn": 656,
+   "close": 0.0
+  },
+  "brisk": {
+   "slide": 4.1,
+   "slide95": 8.4,
+   "sink": 0.6,
+   "knee": 7.0,
+   "turn": 859,
+   "close": 0.0
+  },
+  "jog": {
+   "slide": 2.7,
+   "slide95": 9.4,
+   "sink": 0.4,
+   "knee": 14.7,
+   "turn": 1120,
+   "close": 0.0
+  },
+  "run": {
+   "slide": 3.7,
+   "slide95": 10.5,
+   "sink": 1.6,
+   "knee": 20.7,
+   "turn": 1366,
+   "close": 0.0
+  },
+  "sprint": {
+   "slide": 2.4,
+   "slide95": 7.0,
+   "sink": 0.0,
+   "knee": 36.3,
+   "turn": 2254,
+   "close": 0.0
+  },
+  "sneak": {
+   "slide": 1.2,
+   "slide95": 6.4,
+   "sink": 0.0,
+   "knee": 3.1,
+   "turn": 456,
+   "close": 0.0
+  },
+  "turn": {
+   "slide": 0.7,
+   "slide95": 2.1,
+   "sink": 0.8,
+   "knee": 1.5,
+   "turn": 215,
+   "close": 0.0
+  },
+  "old": {
+   "slide": 0.0,
+   "slide95": 3.9,
+   "sink": 0.1,
+   "knee": 2.7,
+   "turn": 375,
+   "close": 0.0
+  },
+  "march": {
+   "slide": 4.1,
+   "slide95": 7.2,
+   "sink": 0.6,
+   "knee": 4.1,
+   "turn": 642,
+   "close": 0.0
+  },
+  "quick": {
+   "slide": 2.3,
+   "slide95": 4.0,
+   "sink": 0.6,
+   "knee": 8.1,
+   "turn": 820,
+   "close": 0.0
+  },
+  "heavy": {
+   "slide": 4.7,
+   "slide95": 7.7,
+   "sink": 0.6,
+   "knee": 3.1,
+   "turn": 432,
+   "close": 0.0
+  },
+  "tired": {
+   "slide": 1.4,
+   "slide95": 3.4,
+   "sink": 0.3,
+   "knee": 1.8,
+   "turn": 349,
+   "close": 0.0
+  },
+  "strut": {
+   "slide": 2.5,
+   "slide95": 4.8,
+   "sink": 0.5,
+   "knee": 3.7,
+   "turn": 610,
+   "close": 0.0
+  },
+  "kneel": {
+   "slide": 1.1,
+   "slide95": 44.2,
+   "sink": 35.6,
+   "knee": 0.8,
+   "turn": 450,
+   "close": null
+  },
+  "pick": {
+   "slide": 0.0,
+   "slide95": 44.6,
+   "sink": 35.6,
+   "knee": 0.8,
+   "turn": 450,
+   "close": null
+  },
+  "hold": {
+   "slide": 8.1,
+   "slide95": 23.7,
+   "sink": 15.3,
+   "knee": 1.0,
+   "turn": 908,
+   "close": null
+  },
+  "down": {
+   "slide": 0.5,
+   "slide95": 140.2,
+   "sink": 71.9,
+   "knee": 1.4,
+   "turn": 830,
+   "close": null
+  },
+  "hurt": {
+   "slide": 6.9,
+   "slide95": 38.1,
+   "sink": 45.0,
+   "knee": 2.0,
+   "turn": 1518,
+   "close": null
+  },
+  "startle": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 1091,
+   "close": null
+  },
+  "shrug": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 328,
+   "close": null
+  },
+  "bow": {
+   "slide": 21.2,
+   "slide95": 46.6,
+   "sink": 29.3,
+   "knee": 0.1,
+   "turn": 525,
+   "close": null
+  },
+  "nod": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 126,
+   "close": null
+  },
+  "shake": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 156,
+   "close": null
+  },
+  "open": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 475,
+   "close": null
+  },
+  "chop": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 951,
+   "close": null
+  },
+  "count": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 508,
+   "close": null
+  },
+  "heart": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 591,
+   "close": null
+  },
+  "dismiss": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 713,
+   "close": null
+  },
+  "beat": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 684,
+   "close": null
+  },
+  "beckon": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 503,
+   "close": null
+  },
+  "think": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 606,
+   "close": null
+  },
+  "crossed": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 471,
+   "close": null
+  },
+  "akimbo": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 302,
+   "close": null
+  },
+  "behind": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 484,
+   "close": null
+  },
+  "brow": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 1341,
+   "close": null
+  },
+  "stretch": {
+   "slide": null,
+   "slide95": null,
+   "sink": null,
+   "knee": 0,
+   "turn": 466,
+   "close": null
+  },
+  "garde": {
+   "slide": 0.4,
+   "slide95": 27.3,
+   "sink": 7.9,
+   "knee": 0.7,
+   "turn": 2426,
+   "close": null
+  },
+  "lunge": {
+   "slide": 4.4,
+   "slide95": 79.1,
+   "sink": 34.3,
+   "knee": 1.4,
+   "turn": 1924,
+   "close": null
+  },
+  "alert": {
+   "slide": 0.6,
+   "slide95": 21.5,
+   "sink": 7.1,
+   "knee": 0.6,
+   "turn": 661,
+   "close": null
+  }
+ }
+}

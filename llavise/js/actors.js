@@ -22,7 +22,9 @@ export class Actor {
     eng.gfx.actors.add(this.char.root);
     if (!this.fixed) this.agent = eng.nav.addAgent(this.pos, { speed: this.walkSpeed, radius: this.radius * 0.9 });
     if (this.agent) { const p = this.agent.position(); if (Math.hypot(p.x - pos.x, p.z - pos.z) < 2 && Math.abs(p.y - pos.y) < 2) this.pos.set(p.x, p.y, p.z); else { eng.nav.removeAgent(this.agent); this.agent = null; } }   // off the nav mesh: stand where put
-    this.vis.copy(this.pos); this.place();
+    this.vis.copy(this.pos); this.place(); this.lag = 0; this.tick = sys.list.length;
+    // the height of the floor under a sole, so that feet meet steps and slopes
+    this.floor = (x, z, y) => { const h = eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; };
   }
   place() { const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw; r.visible = !this.hidden; }
   teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } this.stop(); this.place(); return this; }
@@ -76,7 +78,9 @@ export class Actor {
     const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
     if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
-    if (far < 55 * 55 || this.important) this.char.update(dt, { speed: this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, turn: 0 });
+    // far people are posed every second or third frame: nobody can tell, and a market is mostly far people
+    this.lag += dt; const every = far < 20 * 20 ? 1 : far < 34 * 34 ? 2 : 3; if (++this.tick % every) return; const step = Math.min(0.1, this.lag); this.lag = 0;
+    if (far < 55 * 55 || this.important) this.char.update(step, { speed: this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
   get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
   dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); this.agent = null; }
@@ -125,7 +129,7 @@ export class Enemy extends Actor {
         if (e.aware > 0.4) e.fsm.changeTo('suspect');
       } }));
     this.fsm.add('suspect', new St({
-      enter: e => { halt(); e.say('?'); e.eng.audio?.sfx('alert_q', { pos: e.pos }); e.shout('suspect'); e.alarm(1); },
+      enter: e => { halt(); e.say('?'); e.char.act?.('startle', { w: 0.7 }); e.eng.audio?.sfx('alert_q', { pos: e.pos }); e.shout('suspect'); e.alarm(1); },
       run: e => { if (e.last) e.faceTo = Math.atan2(e.last.x - e.pos.x, e.last.z - e.pos.z); if (e.stT > 0.9 && e.last && !e.moving) { e.moving = true; e.faceTo = null; go(e.last, e.walkSpeed * 1.25); }
         if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 3 && e.aware < 0.12 && (!e.last || dist2(e.pos, e.last) < 1.5 || e.stT > 12)) e.fsm.changeTo('search'); },
       exit: e => { e.moving = false; } }));
@@ -141,10 +145,12 @@ export class Enemy extends Actor {
       run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.shout('calm'); e.alarm(0); e.fsm.changeTo('patrol'); } } }));
     this.fsm.add('stunned', new St({ enter: e => { halt(); e.setPose('hurt'); e.say('✶'); e.shout('stunned'); e.alarm(0); }, run: e => { if (e.stT > (e.stunFor ?? 3)) { e.setPose(null); e.aware = Math.max(e.aware, 0.6); e.fsm.changeTo('suspect'); } } }));
     this.fsm.add('lured', new St({ enter: e => { e.say('?'); e.shout('lured'); e.alarm(1); go(e.last, e.walkSpeed * 1.2); }, run: e => { if (e.aware >= 1) e.fsm.changeTo('chase'); else if ((e.last && dist2(e.pos, e.last) < 1.4 && e.stT > 2) || e.stT > 10) e.fsm.changeTo('search'); } }));
-    this.fsm.add('caught', new St({ enter: e => { e.shout('caught', 3); ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
+    this.fsm.add('caught', new St({ enter: e => { e.shout('caught', 3); if (e.police) e.char.act?.('lunge'); ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
     this.fsm.add('still', new St({ enter: e => halt(), run: () => {} }));
     this.fsm.changeTo(this.passive ? 'still' : 'patrol');
   }
+  /** What an officer's body says while standing: a hand on the hilt when something is not right, the blade up when they have you. */
+  get stance() { if (!this.police || this.speed > 0.25 || this.mode !== 'idle') return null; const f = this.fsm; return f.in('caught') || f.in('chase') ? 'garde' : f.in('suspect') || f.in('search') ? 'alert' : null; }
   say(mark) { this.mark = mark; this.markT = 2.2; }
   /** An officer says one of the lines for what they are doing (only officers talk, and only within earshot of the player). */
   shout(what, sec = 2.8) {
@@ -209,7 +215,7 @@ export class Serpent {
       const ty = (aim.y ?? t.y) + this.y; this.pos.y = damp(this.pos.y, ty, 3, dt);
     }
     this.speed = damp(this.speed, want, 2.5, dt); this.pos.addScaledVector(this.dir, this.speed * dt);
-    this.s.update(dt, this.pos, this.dir, this.mood);
+    this.s.update(dt, this.pos, this.dir, this.mood, this.target?.head ?? (pl && !pl.hidden && Math.hypot(pl.pos.x - this.pos.x, pl.pos.z - this.pos.z) < 26 ? pl.head : null));
     if (pl && this.mood !== 'sleep' && this.stunT <= 0 && !this.sys.safe && Math.hypot(pl.pos.x - this.pos.x, pl.pos.z - this.pos.z) < this.killR && Math.abs(pl.pos.y + 1 - this.pos.y) < 2.2) ev.emit('caught', { actor: this, by: 'sierpe' });
   }
   dispose() { this.eng.gfx.actors.remove(this.s.root); this.s.dispose(); }

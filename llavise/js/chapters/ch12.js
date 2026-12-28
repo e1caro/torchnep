@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { params } from '../core.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
-const WARM = 0xffb45e, H = g => g.world.handles, ease = t => t * t * (3 - 2 * t);
+const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
+  ease = t => t * t * (3 - 2 * t);
 
 // ---------- what earlier chapters left, read once and made plain (any of it may be missing) ----------
 export function testFlags(g) { if (!g.bot) return; for (const p of (params.get('flags') ?? '').split(',')) { const [k, v] = p.split(':'); if (k) g.flag(k, v === undefined || v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v); } }
@@ -52,9 +53,9 @@ function candles(g, left) {
 // ---------- places for the camera: in front of whoever they are named after, wherever that person now is ----------
 function cams(g) {
   const w = g.world, pts = w.points, at = (n, x, y, z) => { pts[n] = new THREE.Vector3(x, y, z); }, see = (n, id, d = 2.1, side = 0.55, up = 0.05) => { delete pts[n]; Object.defineProperty(pts, n, { configurable: true, enumerable: true, get() { const a = id === 'espe' ? g.player : g.actor(id); if (!a) return new THREE.Vector3(0, UP + 1.7, -34); const h = a.head, y = a.yaw; return new THREE.Vector3(h.x + sin(y) * d + cos(y) * side, h.y + up, h.z + cos(y) * d - sin(y) * side); } }); };
-  at('camRaja', 1.5, 2, 26); at('rajaL', 1, 25, -2); at('camMisa', -23.4, 5.2, -21.4); at('camMisaL', -33, 7.5, -29); at('camReloj', 1.6, 7.5, -36); pts.relojL = H(g).relojAt.clone(); at('camFila', 1.6, 2.7, 4); at('camFilaL', -6, 1.4, -14);
+  at('camRaja', 1.5, 2, 26); at('rajaL', 1, 25, -2); at('camMisa', -23.4, 5.2, -21.4); at('camMisaL', -33, 7.5, -29); at('camReloj', 1.6, 7.5, -36); pts.relojL = H(g).relojAt.clone(); at('camFila', 1.6, 2.7, 4); at('camFilaL', -3.4, 1.4, -14);
   at('camOrgano', -27.2, TERR + 2, -22.6); at('camOrgano2', -29.6, TERR + 1.75, -23.8); at('camTubos', -24.6, TERR + 1.7, -23); at('camTubosL', -34, TERR + 7, -28.5); at('camCae', -23.4, TERR + 1.9, -26.4);
-  at('camAbre', 1.2, UP + 1.7, -33.5); at('camAbreL', 0, UP + 4.4, -48); at('camMarcha', 3.6, UP + 1.7, -45.5); at('calleCam', -2.2, UP + 1.75, -73.4); at('calleCam2', 4.4, UP + 1.6, -72); at('calleL', -3.4, UP + 1, -64); at('cintaCam', 0.8, UP + 1.6, -80.5); at('cintaL', 0, UP + 0.9, -75.4); at('camEscalon', 0.5, UP + 0.95, -20.6); at('escalonL', -0.95, UP + 0.45, -24.8);
+  at('camAbre', 1.2, UP + 1.7, -33.5); at('camAbreL', 0, UP + 4.4, -48); at('camMarcha', 3.6, UP + 1.7, -45.5); pts.calleCam = far(g, -2.2, -73.4, UP + 1.75); pts.calleCam2 = far(g, 4.4, -72, UP + 1.6); pts.calleL = far(g, -3.4, -64, UP + 1); pts.cintaCam = far(g, 0.8, -80.5, UP + 1.6); pts.cintaL = far(g, 0, -75.4, UP + 0.9); at('camEscalon', 0.5, UP + 0.95, -20.6); at('escalonL', -0.95, UP + 0.45, -24.8);
   see('camRey', 'cabeza', 2, 0.35, -0.42); see('camRey2', 'cabeza', 3.6, 2.4, 0.5); Object.defineProperty(pts, 'reyL', { configurable: true, enumerable: true, get() { const a = g.actor('cabeza'); return a ? a.head.setY(a.vis.y + a.height * 0.45) : g.pt('rey'); } }); see('camTres', 'madeja'); see('camLucero', 'lucero', 2.3, 0.6, -0.1); see('camLucero2', 'lucero', 2.3, -0.6, -0.1);
   for (const [n, id] of [['camPaqui', 'paqui'], ['camPaqui2', 'paqui'], ['camOrtiz', 'ortiz'], ['camOrtiz2', 'ortiz'], ['camGente', 'rocio'], ['camGente2', 'blanca'], ['camGente3', 'gines'], ['camMateo', 'mateo'], ['camMateo2', 'mateo'], ['camTieso', 'tieso'], ['camTieso2', 'tieso'], ['camSeno', 'seno'], ['camNino', 'nino'], ['camSop', 'rocio'], ['camSop2', 'custodio'], ['camSop3', 'benitez']]) see(n, id, id === 'mateo' ? 2.8 : 2.1);
   see('camEspe', 'espe', 2.1, 0.7, 0); see('camEspe2', 'espe', 2.3, -0.9, 0); at('camOido', -2.1, UP + 1.6, -44.7);
@@ -62,18 +63,18 @@ function cams(g) {
 
 // ---------- people ----------
 const FOLK = [['rocio', 'f', 12, 'Rocío'], ['custodio', 'm', 44, 'Custodio'], ['blanca', 'f', 78, 'Blanca'], ['gines', 'm', 1140, 'Ginés']];
-const CROWD = [[-9.8, 11], [-13.8, 15.2], [12.6, 15.8], [14.6, 11], [-10.6, 1], [11.4, 0.6]];
+const CROWD = [[-3.6, 11.6], [-3.3, 15.4], [3.9, 13.8], [3.4, 6.4], [-8.9, 2.6], [2.6, 0.2]];
 const PUT = { tieso: ['tieso'], remedios: ['mendigo'], nino: ['mendigo'], seno: ['mendigo'], paqui: ['folk', { seed: 7, name: 'Paqui' }], lagarto: ['lagarto'], giganta: ['giganta'], mateo: ['mateo'] };
 const up1 = s => 'g' + s[0].toUpperCase() + s.slice(1);
 function people(g, high = false, move = false) {
-  const o = { move, fixed: true }, w = g.world, P = w.points; P.blanca ??= Object.assign(g.pt([-9.4, 0, 22.6]).clone(), { yaw: PI / 2 }); P.gines ??= Object.assign(g.pt([9.8, 0, 20.4]).clone(), { yaw: -PI / 2 }); P.gBlanca ??= Object.assign(g.pt([10.4, UP, -30.4]).clone(), { yaw: -PI / 3 }); P.gGines ??= Object.assign(g.pt([13, UP, -38.6]).clone(), { yaw: -PI / 2.4 });
+  const o = { move, fixed: true }, w = g.world, P = w.points; P.blanca ??= Object.assign(g.pt([-2.4, 0, 22.4]).clone(), { yaw: PI / 2 }); P.gines ??= Object.assign(g.pt([4.3, 0, 26]).clone(), { yaw: -PI / 2 }); P.gBlanca ??= Object.assign(g.pt([10.4, UP, -30.4]).clone(), { yaw: -PI / 3 }); P.gGines ??= Object.assign(g.pt([13, UP, -38.6]).clone(), { yaw: -PI / 2.4 });
   for (const id in PUT) { if (id === 'mateo' && !g.flag('fin_mateo')) continue; g.spawn(id, PUT[id][0], high ? up1(id) : id, { ...o, ...PUT[id][1] }); }
   for (const [id, sex, seed, name] of FOLK) g.spawn(id, 'folk', high ? up1(id) : id, { ...o, sex, seed, name });
   g.spawn('ortiz', 'familiar', high ? 'gOrtiz' : 'ortiz', { ...o, seed: 2 }); g.spawn('benitez', 'familiar', high ? 'gBenitez' : 'benitez', { ...o, seed: 3 });
   for (const id of ['lucero', 'ortiz', 'benitez', 'cabeza', 'maese', 'remedios', 'nino', 'seno', 'paqui', 'tieso']) { const a = g.actor(id); if (a) a.important = true; }
 }
 /** The parade: officers of the Office in two files, in their red, each beside a lantern. */
-function ranks(g) { for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1, z = 11.6 - (i >> 1) * 7.4; g.spawn('f' + (i + 1), 'familiar', Object.assign(new THREE.Vector3(s * 4.5, 0, z), { yaw: -s * PI / 2 }), { fixed: true, seed: 20 + i, name: 'Familiar' }); } }
+function ranks(g) { for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1, z = 11.6 - (i >> 1) * 7.4; g.spawn('f' + (i + 1), 'familiar', Object.assign(new THREE.Vector3(s < 0 ? -2.8 : 2.4, 0, z), { yaw: -s * PI / 2 }), { fixed: true, seed: 20 + i, name: 'Familiar' }); } }
 /** Someone extinguished: their colours stay, their head goes down. */
 const dim = (g, id, on) => g.actor(id)?.setPose(on ? 'kneel' : null);
 
@@ -87,11 +88,11 @@ async function all(g, list, label) {
 }
 /** The last lock, one verse at a time, against the organ. */
 async function verse(g, pins, title) {
-  g.objective('Escucha el órgano y ponle los pasadores a la trece', 'candado'); await g.use('trece', { at: 'candadoU', label: 'Poner el oído', r: 2.2 }); g.player.setPose('kneel');
+  g.music('organo', { hold: true }); g.objective('Escucha el órgano y ponle los pasadores a la trece', 'candado'); await g.use('trece', { at: 'candadoU', label: 'Poner el oído', r: 2.2 }); g.player.setPose('kneel');
   while (!await g.lockpick({ pins, kind: 'abajo', title, notes: true, pause: false, seed: 1300 + pins, id: 'ch12/' + pins })) { g.player.setPose(null); await g.use('trece', { at: 'candadoU', label: 'Poner el oído otra vez', r: 2.2 }); g.player.setPose('kneel'); }
   g.player.setPose(null); g.sfx('organ_chord'); g.shake(0.15); g.objective(null);
 }
-const mass = g => { g.music('organo'); g.loop('organ_wind', true, 'teclas'); };
+const mass = g => { g.music('organo', { hold: true }); g.loop('organ_wind', true, 'teclas'); };
 const together = g => { const m = g.actor('madeja'); if (m) { m.stop(); m.teleport(g.pt('frenteM')); m.face(g.pt('lucero')); } };
 
 export default {
@@ -132,7 +133,7 @@ export default {
         const l = g.actor('lucero');
         await g.cine(async () => {
           g.player.setPose(null); await g.fadeOut(0.3); g.place('frente'); together(g); g.shot([3.4, UP + 1.6, -31.6], [0, UP + 2.4, -41], { fov: 48, move: [-0.12, 0, -0.15] }); await g.fadeIn(0.4); await g.wait(1.2);
-          await g.say('lucero'); g.release(); bg(g.until(() => { if (!g.flag('fin_snuff')) return false; brasa(g, 1, false); return true; }, { timeout: 1e9, label: 'snuff' })); await g.say('razones'); brasa(g, 1, false); g.codex('dios_abrira'); g.codex('abolicion');
+          g.music('juicio'); await g.say('lucero'); g.release(); bg(g.until(() => { if (!g.flag('fin_snuff')) return false; brasa(g, 1, false); return true; }, { timeout: 1e9, label: 'snuff' })); await g.say('razones'); brasa(g, 1, false); g.codex('dios_abrira'); g.codex('abolicion');
         });
         bg(l.walkTo(g.pt('luceroB'))); g.objective('Mira la cerradura', 'candado'); g.actor('madeja')?.follow(g.player);
         await g.use('trece', { at: 'candadoU', label: 'Mirar la cerradura', r: 2.2 }); g.objective(null); g.player.setPose('kneel'); await g.wait(0.8); await g.say('primera'); g.player.setPose(null);
@@ -181,27 +182,27 @@ export default {
       setup(g) { if (g.resuming) clock(g, 15); g.spawn('lucero', 'inquisidor', 'luceroB', { move: true }); },
       async run(g) {
         clock(g, 15); await g.cine(async () => { g.actor('lucero').face(g.pt('alto')); await g.say('edicto'); g.actor('ortiz')?.setPose(null); await g.say('flojea'); });
-        await verse(g, 5, 'La trece · última estrofa'); await g.cine(async () => { g.player.setPose(null); g.player.teleport(g.pt('candado'), PI * 0.9); g.actor('madeja').teleport(g.pt('candadoM')); g.sfx('lock_open'); g.actor('lucero').face(g.player.pos); await g.wait(0.6); g.player.teleport(g.pt([0, UP, -44.6]), 0); g.actor('madeja').teleport(g.pt([1.5, UP, -44.4]), 0); await g.say('suelta'); });
+        await verse(g, 5, 'La trece · última estrofa'); await g.cine(async () => { g.player.setPose(null); g.player.teleport(g.pt('candado'), PI * 0.9); g.actor('madeja').teleport(g.pt('candadoM')); g.sfx('lock_open'); g.actor('lucero').face(g.player.pos); await g.wait(0.6); g.player.teleport(g.pt([0, UP, -44.6]), 0); g.actor('madeja').teleport(g.pt([1.5, UP, -44.4]), 0); g.music('silence', { sec: 0 }); await g.say('suelta'); });
       } },
 
     { id: 'eleccion', at: 'candado',
       async run(g) {
         g.objective('La puerta está quitá de llave. Tú dirás', 'candado'); await g.use('trece', { at: 'candadoU', label: 'Poner la mano en la puerta', r: 2.4 }); g.objective(null);
         const i = g.bot ? (testEnd() === 'shut' ? 1 : 0) : await g.choice(['Abrir', 'Echarle la llave']); const end = i ? 'shut' : 'open'; g.flag('ending', end); const mad = g.actor('madeja'), luc = g.actor('lucero');
-        if (end === 'shut') { await g.say('cerrar'); return; }
+        if (end === 'shut') { g.music('piedra'); await g.say('cerrar'); return; }
         await g.cine(async () => {
-          await g.say('abrir'); await g.fadeOut(0.3); g.place([-1.6, UP, -36.5], PI); mad.stop(); mad.teleport(g.pt([-3, UP, -36]), PI); luc.teleport(g.pt([1.6, UP, -41.5]), PI); g.shot('camAbre', 'camAbreL', { fov: 50 }); await g.fadeIn(0.3); g.door('real').open(false); g.shake(0.3); g.sfx('stone_move', 'real'); g.loop('cicadas', true, 'umbral'); await g.wait(3); await g.say('abre_ya');
+          g.music('inquisicion'); await g.say('abrir'); await g.fadeOut(0.3); g.place([-1.6, UP, -36.5], PI); mad.stop(); mad.teleport(g.pt([-3, UP, -36]), PI); luc.teleport(g.pt([1.6, UP, -41.5]), PI); g.shot('camAbre', 'camAbreL', { fov: 50 }); await g.fadeIn(0.3); g.door('real').open(false); g.shake(0.3); g.sfx('stone_move', 'real'); g.loop('cicadas', true, 'umbral'); await g.wait(3); await g.say('abre_ya');
           g.actor('giganta')?.teleport(g.pt([9.6, UP, -37.6]), -2.2); await g.say('nariz');
           // the march: the red files walk up into tonight
           const men = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'].map((id, k) => { g.despawn(id); return g.spawn(id, 'familiar', Object.assign(new THREE.Vector3((k % 2 ? 1 : -1) * 1.2, UP, -43 + (k >> 1) * 1.9), { yaw: PI }), { seed: 20 + k, name: 'Familiar' }); });
-          g.shot([4.6, UP + 1.5, -38], [0, UP + 1.6, -49], { fov: 50, move: [-0.2, 0.05, -0.2] }); g.sfx('staff'); bg(luc.walkTo(g.pt([0, UP, -64]), { speed: 1.5 })); men.forEach((m, k) => bg(m.walkTo(g.pt([(k % 2 ? 1 : -1) * 1.2, UP, -61 + (k >> 1) * 2]), { speed: 1.4 }))); await g.wait(6);
+          g.shot([4.6, UP + 1.5, -38], [0, UP + 1.6, -49], { fov: 50, move: [-0.2, 0.05, -0.2] }); g.sfx('staff'); bg(luc.walkTo(far(g, 0, -64), { speed: 1.5 })); men.forEach((m, k) => bg(m.walkTo(far(g, (k % 2 ? 1 : -1) * 1.2, -61 + (k >> 1) * 2), { speed: 1.4 }))); await g.wait(6);
           // the far side
-          await g.fadeOut(0.5); luc.stop(); luc.teleport(g.pt([0.3, UP, -69.5]), PI); men.forEach((m, k) => { m.stop(); m.teleport(g.pt([(k % 2 ? 1 : -1) * (1.7 + (k % 3) * 0.4), UP, -67.4 + (k >> 1) * 2.1]), PI); }); men[0].teleport(g.pt([-3.2, UP, -65.6]), PI); men[1].teleport(g.pt([3, UP, -76.6]), PI * 0.7);
-          const co = g.eng.U2?.cordon?.({ len: 7.4 }); if (co) g.world.add(co, 0, -75.4, 0, UP); const pair = [['chica', 'f', 21, -0.5], ['chico', 'm', 33, 0.6]].map(([id, sex, seed, x]) => { const a = g.spawn(id, 'folk', Object.assign(new THREE.Vector3(x, UP, -79.5), { yaw: 0 }), { above: true, sex, seed, solid: false, name: id === 'chica' ? 'Chica' : 'Chico' }); a.isFolk = true; return a; });
+          await g.fadeOut(0.5); luc.stop(); luc.teleport(far(g, 0.3, -69.5), PI + TH); men.forEach((m, k) => { m.stop(); m.teleport(far(g, (k % 2 ? 1 : -1) * (1.7 + (k % 3) * 0.4), -67.4 + (k >> 1) * 2.1), PI + TH); }); men[0].teleport(far(g, -3.2, -65.6), PI + TH); men[1].teleport(far(g, 3, -76.6), PI * 0.7 + TH);
+          const co = g.eng.U2?.cordon?.({ len: 7.4 }); if (co) { const q = far(g, 0, -75.4); g.world.add(co, q.x, q.z, 12.6, UP); } const pair = [['chica', 'f', 21, -0.5], ['chico', 'm', 33, 0.6]].map(([id, sex, seed, x]) => { const a = g.spawn(id, 'folk', Object.assign(far(g, x, -79.5), { yaw: TH }), { above: true, sex, seed, solid: false, name: id === 'chica' ? 'Chica' : 'Chico' }); a.isFolk = true; return a; });
           for (const m of [...men, luc]) { m.solid = false; if (m.agent) { g.eng.nav.removeAgent(m.agent); m.agent = null; } }                                                    // nobody steps round them: they are walked through
-          pair.forEach((a, k) => bg((async () => { await g.wait(3); await a.walkTo(g.pt([k - 0.5, UP, -56]), { speed: 1.15 }); })())); const mo = scooter(g); if (mo) bg((async () => { await g.wait(13); g.sfx('rush', [-3, UP, -66]); await tween(g, 2.6, k => { mo.position.z = -90 + 44 * k; }); mo.visible = false; })());
-          g.shot('calleCam', '@lucero', { fov: 46 }); await g.fadeIn(0.5); bg((async () => { await g.wait(17); for (let k = 14; k >= 0; k--) { candles(g, k); await g.wait(k > 4 ? 0.9 : 1.6); } })()); await g.say('lejos'); candles(g, 0); g.sfx('hiss'); g.shot([-0.6, UP + 2, -74], [0.4, UP + 1.6, -60], { fov: 42 }); await g.wait(0.6);
-          await g.fadeOut(1.2); g.despawn('lucero', 'chica', 'chico', ...men.map(m => m.id)); if (mo) mo.removeFromParent(); g.shot([-0.6, UP + 2, -74], [0.4, UP + 1.6, -60], { fov: 42 }); await g.fadeIn(0.8); await g.wait(2.2);
+          pair.forEach((a, k) => bg((async () => { await g.wait(3); await a.walkTo(far(g, k - 0.5, -56), { speed: 1.15 }); })())); const mo = scooter(g); if (mo) bg((async () => { await g.wait(13); g.sfx('rush', far(g, -3, -66)); await tween(g, 2.6, k => { mo.position.copy(far(g, -3.1, -90 + 38 * k)); }); mo.visible = false; })());
+          g.shot('calleCam', '@lucero', { fov: 46 }); await g.fadeIn(0.5); bg((async () => { await g.wait(17); for (let k = 14; k >= 0; k--) { candles(g, k); await g.wait(k > 4 ? 0.9 : 1.6); } })()); g.music('silence', { sec: 0 }); await g.say('lejos'); candles(g, 0); g.sfx('hiss'); g.shot(far(g, -0.6, -74, UP + 2), far(g, 0.4, -60, UP + 1.6), { fov: 42 }); await g.wait(0.6);
+          await g.fadeOut(1.2); g.despawn('lucero', 'chica', 'chico', ...men.map(m => m.id)); if (mo) mo.removeFromParent(); g.shot(far(g, -0.6, -74, UP + 2), far(g, 0.4, -60, UP + 1.6), { fov: 42 }); await g.fadeIn(0.8); await g.wait(2.2);
         });
       } },
 
@@ -214,29 +215,29 @@ export default {
 };
 
 /** A passing scooter for the far side of the gate, with somebody's legs on it. */
-function scooter(g) { const m = g.eng.P.moto?.({}); if (!m) return null; m.position.set(-3.1, UP, -90); m.rotation.y = 0; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.world.root.add(m); const a = g.spawn('motorista', 'folk', [-3.1, UP, -90], { above: true, seed: 47, pose: 'sit', solid: false, fixed: true }); a.isFolk = true; bg(g.until(() => { if (!m.parent) { g.despawn('motorista'); return true; } a.hide(!m.visible); a.pos.set(m.position.x, UP + 0.32, m.position.z - 0.1); a.vis.copy(a.pos); return false; }, { timeout: 1e9, label: 'moto' })); return m; }
+function scooter(g) { const m = g.eng.P.moto?.({}); if (!m) return null; m.position.copy(far(g, -3.1, -90)); m.rotation.y = TH; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.world.root.add(m); const a = g.spawn('motorista', 'folk', far(g, -3.1, -90), { above: true, seed: 47, pose: 'sit', solid: false, fixed: true }); a.isFolk = true; bg(g.until(() => { if (!m.parent) { g.despawn('motorista'); return true; } a.hide(!m.visible); a.pos.set(m.position.x, UP + 0.32, m.position.z - 0.1); a.vis.copy(a.pos); return false; }, { timeout: 1e9, label: 'moto' })); return m; }
 
 async function maeseFalls(g) {
-  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); await g.say('cae'); g.actor('maese')?.setPose('down'); await g.wait(2.2); });
+  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('down'); await g.wait(2.2); });
 }
 async function openEnd(g) {
-  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); await g.say('sigue'); });
-  await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -41.4]), PI / 2); mad.teleport(g.pt([0.6, UP, -41.4]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; await g.say('adios_madeja');
+  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.music('organo'); await g.say('sigue'); });
+  await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -41.4]), PI / 2); mad.teleport(g.pt([0.6, UP, -41.4]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; g.music('adios'); await g.say('adios_madeja');
   g.objective('Pasa', 'calle'); mad.stop(); mad.face(g.pt('umbral')); await g.reach('calle', { r: 2.6 }); g.objective(null);
-  await g.cine(async () => { mad.teleport(g.pt([0, UP, -49.4]), PI); g.player.teleport(g.pt([0, UP, -57.6]), 0); g.shot([1.5, UP + 1.6, -61.6], [0, UP + 1.8, -48], { fov: 44 }); await g.wait(1.4); g.door('real').close(false); g.sfx('stone_move', 'umbral'); await g.wait(4.2); mad.hide(true); g.shake(0.4); g.loop('organ_wind', false); await g.say('detras', { free: true, cam: 'keep' }); await g.wait(1.6); });
+  await g.cine(async () => { mad.teleport(g.pt([0, UP, -49.4]), PI); g.player.teleport(far(g, 0, -57.6), TH); g.shot(far(g, 1.5, -61.6, UP + 1.6), [0, UP + 1.8, -48], { fov: 44 }); await g.wait(1.4); g.door('real').close(false); g.sfx('stone_move', 'umbral'); await g.wait(4.2); mad.hide(true); g.shake(0.4); g.loop('organ_wind', false); g.music('silence', { sec: 0 }); await g.say('detras', { free: true, cam: 'keep' }); await g.wait(1.6); });
 }
 async function shutEnd(g) {
   const mad = g.actor('madeja'), luc = g.actor('lucero'); mad.stop(); g.player.teleport(g.pt([0, UP, -46.2]), PI); mad.teleport(g.pt([0.9, UP, -45.6]), PI); luc.stop(); luc.teleport(g.pt([-2.6, UP, -42.6]), PI * 0.85);
-  await g.cine(async () => { g.shot('camOido', '@espe', { fov: 28 }); await g.wait(1); await g.say('adios_arriba'); });
+  await g.cine(async () => { g.shot('camOido', '@espe', { fov: 28 }); await g.wait(1); g.music('hilo'); await g.say('adios_arriba'); });
   g.player.setPose('kneel'); mad.setPose('hold'); while (!await g.lockpick({ pins: 5, kind: 'abajo', title: 'Con la mano de las dos', reverse: true, notes: true, pause: false, seed: 1313, id: 'ch12/cerrar' })) await g.wait(0.3); g.player.setPose(null); mad.setPose(null);
   await g.cine(async () => {
     g.player.teleport(g.pt([-0.4, UP, -44.8]), 0); mad.teleport(g.pt([0.7, UP, -44.8]), 0); luc.teleport(g.pt([-1.6, UP, -39.6]), PI); g.spawn('remedios', 'mendigo', [-3, UP, -36.4]); g.shot([1, UP + 1.6, -41.4], [0, UP + 1.9, -46], { fov: 46, move: [0, 0, 0.12] }); await g.wait(0.6);
     // he sits on the step, and there is somebody there already with a folding chair
     const re = g.actor('remedios'); bg((async () => { await g.until(() => luc.pose === 'sit', { timeout: 1e9, label: 'sit' }); luc.setPose(null); if (luc.agent) { g.eng.nav.removeAgent(luc.agent); luc.agent = null; } luc.teleport(new THREE.Vector3(-0.4, 0.8, -24.45), 0); luc.setPose('sit'); re.teleport(g.pt([-1.6, UP, -25.2]), 0.35); re.setPose('sit'); candles(g, 3); g.shot('camEscalon', 'escalonL', { fov: 46 }); })());
-    await g.say('avise'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(7.2, UP + 1.55, -46.9); g.world.root.updateMatrixWorld(true); const hit = new THREE.Raycaster(new THREE.Vector3(at.x, at.y, -41), new THREE.Vector3(0, 0, -1), 0, 9).intersectObject(g.world.root, true).find(h => h.object.isMesh && h.object.visible && h.distance > 2.5); if (hit) at.z = hit.point.z + 0.025; g.world.points.camCartel = new THREE.Vector3(at.x + 0.5, at.y + 0.05, at.z + 1.9); g.world.points.cartelL = at.clone();
+    await g.say('avise'); g.music('st_shut'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(7.2, UP + 1.55, -46.9); g.world.root.updateMatrixWorld(true); const hit = new THREE.Raycaster(new THREE.Vector3(at.x, at.y, -41), new THREE.Vector3(0, 0, -1), 0, 9).intersectObject(g.world.root, true).find(h => h.object.isMesh && h.object.visible && h.distance > 2.5); if (hit) at.z = hit.point.z + 0.025; g.world.points.camCartel = new THREE.Vector3(at.x + 0.5, at.y + 0.05, at.z + 1.9); g.world.points.cartelL = at.clone();
     if (w) { w.position.copy(at); g.world.root.add(w); } g.actor('paqui')?.teleport(g.pt([at.x - 0.75, UP, at.z + 0.75]), PI * 0.8); g.shot('camCartel', 'cartelL', { fov: 32 }); await g.wait(1.4); if (w) { bg(tween(g, 0.9, k => { w.position.y = at.y - 1.6 * k; w.rotation.z = k * 1.2; }).then(() => { w.visible = false; })); g.sfx('edict'); } card = tarjeta(g); card.position.copy(at).add(new THREE.Vector3(0, 0, 0.03)); g.world.root.add(card); await g.say('cartel');
   });
-  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); await g.say('sigue'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
+  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); g.music('organo'); await g.say('sigue'); g.music('adios'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
 }
 /** A locksmith's card, on the nail where the edict was. */
 function tarjeta(g) {

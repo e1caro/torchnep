@@ -18,7 +18,6 @@ label{margin-right:14px}pre{white-space:pre-wrap;font:13px/1.35 ui-monospace,mon
 <h2>Loops</h2><div id="loops"></div>
 <h2>Voices</h2><div id="voices"></div>
 <pre id="log"></pre>
-<script src="../vendor/tone/Tone.js"></script>
 <script type="module">
 import { audio } from '../js/audio.js';
 const $ = id => document.getElementById(id), logEl = $('log');
@@ -28,12 +27,14 @@ $('start').onclick = () => audio.init();
 $('k').oninput = e => audio.intensity(+e.target.value);
 $('room').oninput = e => audio.room(+e.target.value);
 $('mv').oninput = e => audio.setVolumes({ music: +e.target.value });
-$('duck').onchange = e => audio.duck(e.target.checked ? 1 : 0);
+$('duck').onchange = e => audio.duck(e.target.checked ? 0.4 : 1);
 for (const id of ['none', ...audio.themes]) btn('themes', id, async () => { await audio.init(); audio.music(id); });
 for (const id of audio.sounds) btn('sounds', id, async () => { await audio.init(); audio.sfx(id); });
 btn('sounds', 'organ scale (pitch)', async () => { await audio.init(); [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2].forEach((p, i) => setTimeout(() => audio.sfx('organ_note', { pitch: p }), i * 280)); });
 for (const id of audio.loops) btn('loops', id, async b => { await audio.init(); const on = b.classList.toggle('on'); audio.loop(id, on); });
 for (const id of audio.voices) btn('voices', id, async () => { await audio.init(); let n = 0; const t = setInterval(() => { audio.voice(id); if (++n > 14) clearInterval(t); }, 60); });
+btn('themes', 'sigilo off/on', () => audio.sneak(1));
+setInterval(() => { const p = audio.piece; document.title = p ? `${p.id} ${p.t | 0}/${p.dur | 0}` : 'silence'; }, 500);
 (function raf() { requestAnimationFrame(raf); audio.update(1 / 60); })();
 
 // Automatic pass: every theme, sound, loop and voice once, with the peak after the limiter and before it.
@@ -44,8 +45,8 @@ if (new URLSearchParams(location.search).has('auto')) {
   try {
     await audio.init();
     if (!audio.ready) throw new Error('audio did not start');
-    const T = globalThis.Tone, ctx = T.getContext(), sr = ctx.sampleRate;
-    const mk = node => { const a = ctx.createAnalyser(); a.fftSize = 32768; T.connect(node, a); return { a, d: new Float32Array(32768), pk: 0, sq: 0, n: 0 }; };
+    const ctx = audio._nodes.ctx, sr = ctx.sampleRate;
+    const mk = node => { const a = ctx.createAnalyser(); a.fftSize = 32768; node.connect(a); return { a, d: new Float32Array(32768), pk: 0, sq: 0, n: 0 }; };
     const fin = mk(audio._nodes.fin), pre = mk(audio._nodes.out); let last = performance.now();
     const poll = () => { const now = performance.now(), m = Math.min(32768, Math.ceil((now - last) / 1000 * sr) + 512); last = now;
       for (const x of [fin, pre]) { x.a.getFloatTimeDomainData(x.d); for (let i = 32768 - m; i < 32768; i++) { const v = Math.abs(x.d[i]); if (v > x.pk) x.pk = v; x.sq += v * v; x.n++; } } };
@@ -66,7 +67,7 @@ if (new URLSearchParams(location.search).has('auto')) {
     }
     const part = q.get('part') || 'all';   // ?auto&part=music or ?auto&part=rest runs half of it
     if (part !== 'rest') for (const k of [0, 1]) { audio.intensity(k); await sleep(400);
-      for (const id of audio.themes) { try { audio.music(id, { fade: 0.15 }); await sleep(250); take(); await sleep(k ? 800 : 1150); line(k ? 'theme+danger' : 'theme', id, take()); } catch (e) { fails++; log(`FAIL theme ${id} ${e}`); } } }
+      for (const id of audio.themes) { try { audio.music(id, { fade: 0.15 }); await sleep(id === 'none' ? 50 : 1500); take(); await sleep(k ? 1500 : 2000); line(k ? 'theme+danger' : 'theme', id, take()); } catch (e) { fails++; log(`FAIL theme ${id} ${e}`); } } }
     audio.music('none', { fade: 0.1 }); audio.intensity(0); await sleep(900); take();
     if (part !== 'music') {
     for (const id of audio.sounds) { try { audio.sfx(id); await sleep(150); line('sound', id, take()); } catch (e) { fails++; log(`FAIL sound ${id} ${e}`); } }
@@ -74,7 +75,7 @@ if (new URLSearchParams(location.search).has('auto')) {
     for (const id of audio.loops) { try { audio.loop(id, true, { pos: { x: 2, y: 1, z: -1 } }); await sleep(450); line('loop', id, take()); audio.loop(id, false); } catch (e) { fails++; log(`FAIL loop ${id} ${e}`); } }
     for (const id of audio.voices) { try { for (let i = 0; i < 4; i++) { audio.voice(id); await sleep(55); } line('voice', id, take()); } catch (e) { fails++; log(`FAIL voice ${id} ${e}`); } }
     // organ_note takes its note from opts.pitch: measure the pitch that comes out
-    { const sp = ctx.createAnalyser(); sp.fftSize = 32768; sp.smoothingTimeConstant = 0; T.connect(audio._nodes.fin, sp); const bins = new Float32Array(sp.frequencyBinCount), got = []; let bad = false; await sleep(700);
+    { const sp = ctx.createAnalyser(); sp.fftSize = 32768; sp.smoothingTimeConstant = 0; audio._nodes.fin.connect(sp); const bins = new Float32Array(sp.frequencyBinCount), got = []; let bad = false; await sleep(700);
       for (const p of [1, 1.25, 1.5, 2]) { audio.sfx('organ_note', { pitch: p }); await sleep(520); sp.getFloatFrequencyData(bins); let bi = 0, bv = -1e9;
         for (let b = Math.floor(200 * 32768 / sr); b < Math.ceil(700 * 32768 / sr); b++) if (bins[b] > bv) { bv = bins[b]; bi = b; }
         const f = bi * sr / 32768; got.push(f.toFixed(1)); if (Math.abs(f / (261.63 * p) - 1) > 0.01) bad = true; await sleep(700); }

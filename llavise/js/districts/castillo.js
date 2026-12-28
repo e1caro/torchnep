@@ -2,17 +2,30 @@
 //   y 0   the upper cells (Espe's), the long gallery, the tribunal, the King's chapel, the yard, the Registro, the room without a door
 //   y -4  the dry drain, the confiscated goods, the lower passage, the deep cells and Mateo
 //   y -6  the drowned postern on the buried river
-// Everything is under a roof except the yard, so every point and pickup here gives its height (a ray from above would find the roof).
+// It stands on its real ground (castillo_plan.js): between the bridge, the river and the Callejon de la Inquisicion, under the market that covers it
+// now, with Calle San Jorge at -z and the river at +z. This is the plan of chapter 7 (triana_plan.js) seen from the other side: turned half round,
+// castle (x, z) = (-42.1 - X, -64.2 - Z). So the yard backs on the houses of Calle Castilla, the small door Espe opened in chapter 7 is in the wall at
+// (29, -2.6), and the way down to the river is the Callejon's own flight of steps, which runs there Above too. FRAMES moves what was drawn elsewhere.
+// Everything is under a roof except the yard and the Callejon, so every point and pickup here gives its height (a ray from above would find the roof).
 import * as THREE from 'three';
-import { vault } from './lib.js';
+import { vault, houseRow } from './lib.js';
+import { buildReal, framed, closeStreet } from './real.js';
+import { callejon } from './callejon.js';
+import PLAN from './castillo_plan.js';
 
 export const COLD = 0xe4ecff;
 const T = 0.6;                                         // thickness of the walls between rooms
 
+export const FRAMES = w => ({
+  P: framed(w, 7.8, 16, 0),            // the steps, the hall of the drowned postern and the culvert: the river end of the Callejon
+  C: framed(w, 27.1, -54.6, 180),      // the mouth of the Callejon, in chapter 7's metres
+});
+
 export default {
   id: 'castillo', name: 'Castillo de San Jorge', music: 'inquisicion', room: 0.7,
-  build(w) {
-    const { K, P, M } = w, U2 = w.eng.U2, H = w.handles = {};
+  build(W) {
+    let w = W;                                          // the frame being built in: every small builder below follows it
+    const { K, P, M } = W, U2 = W.eng.U2, F = FRAMES(W), H = W.handles = { map: PLAN, F };
     w.mood('below', { fogDensity: 0.016, hemi: 0.5 }); w.surface = 'step_stone';
 
     // ---------- small builders ----------
@@ -142,7 +155,7 @@ export default {
     // the stairs up from the passage to the gallery: x -10.3..-7.7, z 23.85..34
     // a flight of steps; the nav mesh gets a slope in their place (Recast takes steps this steep for ledges)
     const flight = (x, z, wd, steps, rise, run, y) => { const n = w.navBoxes.length; w.add(K.stairs({ w: wd, steps, rise, run, sides: false }), x, z, 0, y); w.navBoxes.length = n;
-      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [x, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
+      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); const [X, Z] = w.at ? w.at(x, z) : [x, z]; w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [X, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), Z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
     flight(-9, 30.8, 2.6, 20, 0.2, 0.32, L); box('losa', 2.6, 4.5, 3.75, -9, L / 2 - 0.25, 25.725);
     for (const x of [-10.6, -7.4]) box('piedra', T, 8.2, 10.15, x, -0.4, 28.925); box('piedra', 3.8, 4.1, T, -9, 1.65, 33.7); box('ladrillo', 3.8, 0.3, 10.2, -9, 3.6, 28.9, 0, { nav: false });
     lantern(-10.3, 25.2, 90, 0, { k: 0.45, range: 7, hy: 2.4 });
@@ -187,28 +200,41 @@ export default {
     w.point('hueco', 21, -27, 0, -90);
 
     // ---------- down to the drowned postern ----------
-    room(20.6, -12.7, 31, -9.3, { h: 4, n: [], e: [], s: [[29.5, 3, 4]] }); lantern(25.5, -12.7, 0, 0, { k: 0.8 });
-    const D = -6; flight(29.5, -4.05, 3, 30, 0.2, 0.31, D); box('losa', 3, 0.5, 0.7, 29.5, -0.25, -8.95);
-    for (const x of [27.7, 31.3]) box('piedraHumeda', T, 10.5, 10.2, x, -1.25, -4.2); box('ladrillo', 4.2, 0.3, 10.2, 29.5, 4.15, -4.2, 0, { nav: false }); w.ground('losa', 28, 0.5, 31, 0.9, D);
+    // through the thickness of the castle to the small door of chapter 7, from the inside
+    room(20.6, -12.7, 25.4, -1.1, { h: 4, n: [], s: [], e: [[-2.6, 2.5, 3]] }); wall('z', 20.3, -6, -0.5, 0, 4); lantern(22.6, -12.7, 0, 0, { k: 0.8 }); lantern(22.6, -1.1, 180, 0, { k: 0.45, range: 7 }); pier(21.2, -7.4, 0, 4, 0.7); pier(24.8, -7.4, 0, 4, 0.7); sign('Salida: no hay', 25.36, 2.9, -8.9, -90, 1.2, 0.34);
+    w = F.C; callejon(w, { id: 'callejon', door: { script: true, inward: true }, shut: false, north: 9, turn: false }); w = W;
+    // outside: Calle Castilla on its real line, taped off by the Office. Today's houses and market on the castle's own ground are left out: it stands there
+    buildReal(W, { ...PLAN, fronts: PLAN.fronts.map(f => [...f.slice(0, 6), Math.min(f[6], 3), f[7]]), buildings: PLAN.buildings.filter(b => !b.p.some(q => q[0] < 29.4 && q[1] > -51)).map(b => ({ ...b, f: Math.min(b.f, 3) })) }, { lit: 0.15, detail: 420, full: 900, trees: false, styles: ['triana', 'triana', 'santacruz'], hero: [[36, -10, 12]], skip: f => f.kind === 'yard' && (f.x > 51 || f.z < -49) });
+    closeStreet(W, 51.9, -11.8, 19.4, -90, 5, 0.3); closeStreet(W, 36.8, -50, 14.2, 0, 7, 0.3);
+    vault(W, 29.4, -51, 53, 8, { y: 24, grates: 2, walls: false, seed: 9 }); { const q = -30; for (const x of [32.6, 38, 43.2]) w.add(U2.cordon({ len: 5.2, seed: x | 0 }), x, q, 0); w.blocker([14.4, 4, 0.3], [37, 2, q], 0, { nav: false }); }
+    w.add(P.farol({ kind: 'post' }), 44.4, -13, 0); w.add(P.farol({ kind: 'post' }), 31.6, -24, 0); w.add(P.farol({ kind: 'post' }), 42, -38, 0); w.add(P.naranjo({ seed: 45, h: 4.8 }), 46.4, -15.2, 0); w.add(U2.patrolChair(), 34, -25.4, 80); w.add(U2.wanted({ stage: 4, seed: 9 }), 41.02, -0.5, -90, 1.4);
+    w = F.P;
+    const D = -6; flight(29.5, -4.05, 3, 30, 0.2, 0.31, D); box('losa', 3, 0.5, 1.5, 29.5, -0.25, -9.35);
+    // the Callejon goes down between the castle and the backs of the houses, open to the roots
+    for (const x of [27.7, 31.3]) box('piedraHumeda', T, 6.4, 10.2, x, -3.2, -4.2); box('albero', T, 15, 10.4, 27.7, 7.5, -4.2); box('cal', T, 8, 10.4, 31.3, 4, -4.2); box('almagra', 0.04, 1, 10.2, 30.98, 0.5, -4.2, 0, deco); box('barro', 1, 0.14, 10.4, 31.2, 8.05, -4.2, 0, deco); w.ground('losa', 28, 0.5, 31, 0.9, D);
+    for (const [z, y, l] of [[-7, 1.5, true], [-4.4, 4.2, false], [-1.8, 1.2, false], [-6.4, 4.4, false], [-1.4, 4.2, true]]) w.add(K.window({ w: 0.9, h: 1.3, reja: true, lit: l, seed: 5 + (z * -3 | 0), trim: 'albero' }), 31, z, -90, y);
+    for (let i = 0; i < 8; i++) box('barro', 0.03, 0.035, 10.2, 28.02, 1 + i * 1.6, -4.2, 0, deco); w.sign('Callejón de la Inquisición', 30.94, 2.9, -8.4, -90, { w: 1.1, h: 0.4 }); w.lamp([29.5, 3.4, -9.4], { intensity: 0.8, range: 8 });
     lantern(28, -3.6, 90, -3.2, { k: 0.6, range: 8 });
-    const dh = 6.4; w.ground('losa', 17, 1.5, 37, 9, D); wall('x', 1.2, 16.4, 37.6, D, dh, [[29.5, 3, 3.2]], { mat: 'piedraHumeda' }); box('piedraHumeda', 4.2, 3.9, T, 29.5, 2.3, 1.2);
+    const dh = 6.4; w.ground('losa', 17, 1.5, 37, 9, D); wall('x', 1.2, 16.4, 37.6, D, dh, [[29.5, 3, 3.2]], { mat: 'piedraHumeda' }); box('piedraHumeda', 4.2, 14.6, T, 29.5, 7.65, 1.2);
     w.ground('losa', 17, 9, 37, 9.7, D - 0.3); w.ground('piedraHumeda', 17, 9.7, 37, 19, D - 0.6);
     wall('z', 16.7, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' }); wall('z', 37.3, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' });
     wall('x', 19.3, 16.4, 37.6, D - 0.6, dh + 0.6, [[27, 5.55, 5.6]], { mat: 'piedraHumeda', floor: 'piedraHumeda' }); box('ladrillo', 21.2, 0.3, 18.7, 27, D + dh + 0.15, 10.2, 0, { nav: false });
     for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 34, D - 0.12, { reflect: true });
-    w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); for (const B2 of [w.boxes, w.navBoxes]) { const i = B2.findIndex(b => Math.abs(b.size[0] - 4) < 0.01 && Math.abs(b.size[2] - 0.2) < 0.01 && Math.abs(b.pos[2] - 19.3) < 0.01); if (i >= 0) B2.splice(i, 1); }   // the panel has its own moving box
-    { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); w.point('rueda', s.x, s.z, D - 0.6, 180); w.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
+    w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); for (const B2 of [w.boxes, w.navBoxes]) { const i = B2.findIndex(b => Math.abs(b.size[0] - 4) < 0.01 && Math.abs(b.size[2] - 0.2) < 0.01 && Math.abs(b.pos[2] - 35.3) < 0.01); if (i >= 0) B2.splice(i, 1); }   // the panel has its own moving box
+    { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); W.point('rueda', s.x, s.z, D - 0.6, 180); W.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
     lantern(17, 6, 90, D, { k: 0.7 }); lantern(37, 7.5, -90, D, { k: 0.7 }); for (let i = 0; i < 4; i++) w.dyn(P.barril({}), 18 + (i % 2) * 0.8, 2.4 + (i > 1 ? 0.8 : 0), 0, D); w.add(P.rejilla({}), 24, 8, 0, D + 0.02);
     // the buried river beyond
-    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); box('piedraHumeda', 13.2, 9, T, 27, D + 3.4, 36.2); w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11 }); w.shaft([27, D + 7.3, 31]);
+    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); box('piedraHumeda', 13.2, 9, T, 27, D + 3.4, 36.2); w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11 }); { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
+
+    w = W;
 
     // lanterns the men carry: moved every frame by the chapter
     H.carried = Array.from({ length: 6 }, (_, i) => w.lamp([-60 - i, -50, 60], { color: COLD, intensity: 0, range: 7 }));
 
     // ---------- things to find ----------
-    for (const [x, z, y] of [[-1.7, 37.6, 0], [-15.4, 28.2, L], [-20.2, 26, L], [-33.2, 35, L], [-13, 39.4, L], [-7, 20, 0], [-24, 4, 0], [-16.6, -9.4, 0], [-9.8, -15, 0], [3, -18.6, 0], [12.4, -9.4, 0], [-22.6, -26, 0], [23, -30, 0], [26, -10.2, 0]]) w.pickup('orange', x, z, y);
+    for (const [x, z, y] of [[-1.7, 37.6, 0], [-15.4, 28.2, L], [-20.2, 26, L], [-33.2, 35, L], [-13, 39.4, L], [-7, 20, 0], [-24, 4, 0], [-16.6, -9.4, 0], [-9.8, -15, 0], [3, -18.6, 0], [12.4, -9.4, 0], [-22.6, -26, 0], [23, -30, 0], [24.4, -11.6, 0]]) w.pickup('orange', x, z, y);
     w.pickup('tile', -22.4, 39.2, L, { codex: 'tile_mercado_triana', n: 3 }); w.pickup('tile', -25.4, -28.8, 0, { codex: 'tile_hombre_piedra', n: 5 });
-    for (const [x, z, y] of [[2.2, 39.9, 0], [-13.4, 40, L], [-34.8, 36.8, L], [-25.4, 12.6, 0], [18.6, -8.2, 0], [-18.4, -31.6, 0], [6.6, -46.4, 0], [35.6, 2.8, D]]) w.pickup('duende', x, z, y);
+    for (const [x, z, y] of [[2.2, 39.9, 0], [-13.4, 40, L], [-34.8, 36.8, L], [-25.4, 12.6, 0], [18.6, -8.2, 0], [-18.4, -31.6, 0], [6.6, -46.4, 0], [43.4, 18.8, D], [47.4, -4.4, 0]]) w.pickup('duende', x, z, y);
     w.pickup('duende', 6.2, 26, 0, { n: 3 });
 
     // ---------- named places ----------
@@ -228,8 +254,8 @@ export default {
     pt('patio', -12.5, -8.4, 0, 180); pt('pat1', -16, -12); pt('pat2', -15, -28); pt('pat3', -4, -21.6); pt('pat4', 11, -17.4); pt('pat5', 3, -11); pt('pat6', 15.5, -29.4); pt('pat7', 16.6, -13.6); pt('pat8', -6, -10.4);
     pt('barrera', 0.2, -27.6, 0, 180); pt('benitezB', 0.4, -31.4, 0, 0); pt('anteRegistro', 0, -33, 0, 180); pt('registro', 0, -36.6, 0, 180); pt('llavesR', -4.4, -38.6, 0, -90); { const s = H.libro.anchor('stand'); pt('libro', s.x, s.z + 0.05, 0.35, 180); } pt('camLibro', 1.6, -40.6, 2.9); pt('camLibro2', 0.75, -42.4, 2.35); pt('libroMira', 0, -43.6, 1.55);
     pt('ortizM', 18.6, -27, 0, -90); pt('pared', 19.2, -30, 1.5); pt('ortizPared', 18.4, -30.2, 0, 150); pt('madeja', 24.6, -27, 0, -90); pt('anteMadeja', 22.9, -27, 0, 90); pt('camMadeja', 21.6, -24.4, 2.0); pt('camMadeja2', 26.8, -29.6, 1.8);
-    pt('bocaPostigo', 21.6, -11, 0, 90); pt('escPost', 29.5, -9.9, 0, 0); pt('pieEsc', 29.5, 2.6, D, 0); pt('mateoP', 29.5, 0.7, D, 180); pt('salaPost', 27, 6, D, 0); pt('agua', 27, 12, D - 0.6, 0); pt('madejaP', 28.6, 15, D - 0.6, 180); pt('camPost', 34.5, 4, D + 3); pt('camPuerta', 24, 10, D + 2); pt('luceroP', 29.5, -1.8, -4.0, 0); pt('amolaoP', 29.5, -7.8, -0.5, 0); pt('camEsc', 28.7, 6.4, D + 1.9);
+    pt('bocaPostigo', 22.2, -11, 0, 90); pt('mediaBajada', 27, -2.6, 0, 90); w = F.P; pt('escPost', 29.5, -9.9, 0, 0); pt('pieEsc', 29.5, 2.6, D, 0); pt('mateoP', 29.5, 0.7, D, 180); pt('salaPost', 27, 6, D, 0); pt('agua', 27, 12, D - 0.6, 0); pt('madejaP', 28.6, 15, D - 0.6, 180); pt('camPost', 34.5, 4, D + 3); pt('camPuerta', 24, 10, D + 2); pt('luceroP', 29.5, -1.8, -4.0, 0); pt('amolaoP', 29.5, -7.8, -0.5, 0); pt('camEsc', 28.7, 6.4, D + 1.9);
     pt('postA', 20, 8, D); pt('postB', 34.6, 8, D); pt('fueraPost', 27, 22, D - 0.6, 0); pt('rio', 27, 31, D - 0.6, 0); pt('camRio', 23, 34, D + 1.4);
-    w.zone('cola', -20.9, 22.3, -13.1, 25.6); w.zone('patio', -20, -34, 20, -6.6);
+    w = W; w.zone('cola', -20.9, 22.3, -13.1, 25.6); w.zone('patio', -20, -34, 20, -6.6);
   },
 };
