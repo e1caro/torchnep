@@ -6,7 +6,7 @@ import sys, os, json, copy
 import numpy as np
 
 
-def une(nombre, Gs, sale=None, media=None, primero=0):
+def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: which of them swings and gives its class, weights and looseness to the file; the rest go with the body
     from patron import Prenda, donde
     sale = sale or (sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']); G = Prenda(nombre); de = {}; telas = []; q = {k: [] for k in ('X', 'T', 'TV', 'V', 'W', 'pz')}; noms = []; nx = nv = 0; bot = []; par = []; fle = []; base = []
     def tl_(z): return telas.index(z) if z in telas else telas.append(z) or len(telas) - 1   # each cloth once in the list
@@ -32,7 +32,15 @@ def une(nombre, Gs, sale=None, media=None, primero=0):
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); np.array([noms.index(k) for k in p], np.uint8).tofile(f'{sale}/{nombre}/{zona.i}_pieza.bin'); open(f'{sale}/{nombre}/piezas.txt', 'w').write(' '.join(noms)); zona.i += 1; return o
     zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
-    if len(Gs) == 1 and 'suelto' in Gs[0].meta: G.meta['suelto'] = lambda B, C: Gs[0].meta['suelto'](B, C)
+    if manda is None and len(Gs) == 1: manda = 0
+    if manda is not None:
+        g0 = Gs[manda]; G.meta.update({k: g0.meta[k] for k in ('niveles', 'clase', 'orden', 'choques') if k in g0.meta}); de_g0 = lambda p: np.array([de[k][0] is g0 for k in p]) if len(p) else np.zeros(0, bool)
+        if 'pesos' in g0.meta: # sleeves and collars keep the weights of the body: the functions know them by their name in their own garment
+            def pesos(G_, F, C): q = copy.copy(G_); q.p = {k: v for k, v in G_.p.items() if de[k][0] is g0 and not de[k][1].startswith(('manga', 'cuello'))}; return g0.meta['pesos'](q, F, C)
+            G.meta['pesos'] = pesos
+        if 'suelto' in g0.meta:
+            def suelto(B, C): p = B['p'].astype(str); m = de_g0(p); o = np.zeros(len(p)); o[m] = np.asarray(g0.meta['suelto'](dict(p=np.array([de[k][1] for k in p[m]]), V=B['V'][m], X=B['X'][m]), C)); return o
+            G.meta['suelto'] = suelto
     return G
 
 

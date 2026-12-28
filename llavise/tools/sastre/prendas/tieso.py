@@ -18,7 +18,7 @@ def tieso(C):
 
 def abrigo(C):
     from remata import une
-    return une('tieso_frac', [frac(C), solapas(C)])
+    return une('tieso_frac', [frac(C), solapas(C)], manda=0)
 
 
 if __name__ == '__main__': import sys; siglo17.dibujo(globals(), *sys.argv[1:])
