@@ -10,6 +10,7 @@
 //   badgeSign({ w = 1.6 })   enamel plate and blue lamp, child `lamp` (flash it with .visible); origin at the middle of its back; anchor lamp
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
+import { fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 import { escribe, lienzo, mano } from './rotulo.js';
 const XIL = mano('bodega', { w: 27, h: 0.4, an: 0.92, f: 0.5, bote: 1.6, gira: 1 }), LETRA = mano('bastarda', { el: 0.06, an: 0.86, nib: 14 });   // letters cut in wood for the big lines, and the clerk's round hand
 
@@ -18,7 +19,7 @@ const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 // ------------------------------------------------------------------ geometry collector
-class B {
+class Base {
   constructor(M) { this.M = M; this.g = new Map(); this.m = new THREE.Matrix4(); this.st = []; this.col = []; this.lights = []; this.anchors = {}; }
   at(x, y, z, ry, fn) { const m = new THREE.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z); return this.with(m, fn); }
   with(m, fn) { const o = this.m; this.m = o.clone().multiply(m); fn(this); this.m = o; return this; }
@@ -90,9 +91,11 @@ class B {
     Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G; }
 }
 
+let Fino; function B(M) { return fine() ? new (Fino ??= finerMonu(Base))(M) : new Base(M); }   // on high and ultra the same calls draw finer shapes
+
 // ------------------------------------------------------------------ arch curves (springing at y = 0, left to right)
 function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
-  const a = span / 2;
+  const a = span / 2, fino = fine(); if (fino) segs = archSegs(segs, span);
   if (kind === 'horseshoe') { const r = a * 1.13, cy = Math.sqrt(r * r - a * a), s0 = Math.asin(cy / r);
     const off = (m, n = segs) => range(n + 1, i => { const t = PI + s0 - i / n * (PI + 2 * s0); return [Math.cos(t) * (r + m), cy + Math.sin(t) * (r + m)]; });
     return { pieces: [off(0)], rise: cy + r, off, inside: (x, y, m = 0) => Math.hypot(x, y - cy) < r + m }; }
@@ -105,6 +108,7 @@ function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
   const cusp = range(lobes + 1, k => { const t = s[s.length - 1] * k / lobes; let i = 1; while (i < s.length - 1 && s[i] < t) i++; const f = (t - s[i - 1]) / (s[i] - s[i - 1]); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; });
   let top = 0; const pieces = range(lobes, k => { const [x0, y0] = cusp[k], [x1, y1] = cusp[k + 1], ch = Math.hypot(x1 - x0, y1 - y0), h = ch * 0.4, r = (h * h + ch * ch / 4) / (2 * h), nx = -(y1 - y0) / ch, ny = (x1 - x0) / ch, cx = (x0 + x1) / 2 + nx * (h - r), cy = (y0 + y1) / 2 + ny * (h - r), A = Math.asin(Math.min(1, ch / 2 / r)), half = h > r ? PI - A : A;
     return range(lobeSegs + 1, i => { const t = -half + 2 * half * i / lobeSegs, x = cx + nx * Math.cos(t) * r + (x1 - x0) / ch * Math.sin(t) * r, y = cy + ny * Math.cos(t) * r + (y1 - y0) / ch * Math.sin(t) * r; top = Math.max(top, y); return [x, Math.max(0, y)]; }); });
+  if (fino) { const n = lobeSegs * 2; pieces.forEach((q, k) => { const [x0, y0] = cusp[k], [x1, y1] = cusp[k + 1], ch = Math.hypot(x1 - x0, y1 - y0), h = ch * 0.4, r = (h * h + ch * ch / 4) / (2 * h), tx = (x1 - x0) / ch, ty = (y1 - y0) / ch, cx = (x0 + x1) / 2 - ty * (h - r), cy = (y0 + y1) / 2 + tx * (h - r), A = Math.asin(Math.min(1, ch / 2 / r)), half = h > r ? PI - A : A; pieces[k] = range(n + 1, i => { const t = -half + 2 * half * i / n; return [cx - ty * Math.cos(t) * r + tx * Math.sin(t) * r, Math.max(0, cy + tx * Math.cos(t) * r + ty * Math.sin(t) * r)]; }); }); }   // rounder lobes, the same height
   const d = sag * 1.12; return { pieces, rise: top, off: (m, n = segs) => base.off(m + d, n), inside: (x, y, m = 0) => base.inside(x, y, m + d) };
 }
 const join = pieces => pieces.reduce((a, p) => a.concat(a.length ? p.slice(1) : p), []);
@@ -112,6 +116,7 @@ const lift = (pts, y, x = 0) => pts.map(p => [p[0] + x, p[1] + y]);
 
 // the carved net of Almohad stucco: two families of ogee lines
 function sebka(b, mat, x0, x1, y0, y1, z, { cw = 0.44, ch = 0.66, w = 0.055, rel = 0.03, segs = 3, keep = () => true, flat = false } = {}) {
+  if (b.fino && !flat && b.near(y0, x0, z)) segs *= 2;
   const nx = Math.max(1, Math.round((x1 - x0) / cw)), ny = Math.max(1, Math.round((y1 - y0) / ch)); cw = (x1 - x0) / nx; ch = (y1 - y0) / ny;
   for (let j = 0; j < ny * 2; j++) for (let i = 0; i <= nx * 2; i++) { if ((i + j) % 2) continue;
     for (const s of [-1, 1]) { if (i + s < 0 || i + s > nx * 2) continue;
@@ -122,18 +127,20 @@ function sebka(b, mat, x0, x1, y0, y1, z, { cw = 0.44, ch = 0.66, w = 0.055, rel
 
 // wedge stones round an arch, every second one proud of the wall
 function voussoirs(b, matA, matB, c, y, z, { n = 15, t = 0.34, rel = 0.035, per = 2, x = 0 } = {}) {
+  const worn = b.fino && b.near(y, x, z); if (worn) per *= 2;
   const inn = lift(c.off(0, n * per), y, x), out = lift(c.off(t, n * per), y, x), N = Math.floor((inn.length - 1) / per);
-  for (let k = 0; k < N; k++) { const a = inn.slice(k * per, k * per + per + 1), o = out.slice(k * per, k * per + per + 1), odd = k % 2 === 0, zz = z + (odd ? rel : rel * 0.35), ring = a.concat(o.slice().reverse());
+  for (let k = 0; k < N; k++) { const a = inn.slice(k * per, k * per + per + 1), o = out.slice(k * per, k * per + per + 1), odd = k % 2 === 0, zz = z + (odd ? rel : rel * 0.35), ring = a.concat(o.slice().reverse()); if (worn) { slab(b, odd ? matA : matB, ring, z, zz, wear(odd ? matA : matB)); continue; }
     b.poly(odd ? matA : matB, ring, zz, 1); if (odd) b.edges(matA, ring, z, zz, true); else b.edge(matB, a, z, zz); } }
 
 // plain stone archivolt: stepped proud rings, [[from, to, relief], ...]
-const archivolt = (b, mat, c, y, z, steps) => { for (const [t0, t1, rel] of steps) { const i = lift(c.off(t0), y), o = lift(c.off(t1), y).reverse(), ring = i.concat(o); b.poly(mat, ring, z + rel, 1); if (!t0) b.edge(mat, i, z, z + rel); b.edge(mat, o, z, z + rel); b.edges(mat, [i[i.length - 1], o[0]], z, z + rel); b.edges(mat, [o[o.length - 1], i[0]], z, z + rel); } };
+const archivolt = (b, mat, c, y, z, steps) => { for (const [t0, t1, rel] of steps) { const i = lift(c.off(t0), y), o = lift(c.off(t1), y).reverse(), ring = i.concat(o); if (b.fino && b.near(y, 0, z)) { slab(b, mat, ring, z, z + rel); continue; } b.poly(mat, ring, z + rel, 1); if (!t0) b.edge(mat, i, z, z + rel); b.edge(mat, o, z, z + rel); b.edges(mat, [i[i.length - 1], o[0]], z, z + rel); b.edges(mat, [o[o.length - 1], i[0]], z, z + rel); } };
 
 // a wall panel with an arched opening: front, back, intrados. x0..x1 wide, from y0 to y1
 function archPanel(b, mat, x0, x1, y0, y1, c, cx, spring, zb, zf, { holes = [], back = true, front = true, soffit = mat, foot = null } = {}) {
   const arc = lift(join(c.pieces), spring, cx), L = arc[0], R = arc[arc.length - 1]; let ring;
   if (foot === null) ring = [[x0, y0], [L[0], y0], ...(spring > y0 + 1e-4 ? arc : arc.slice(1, -1)), [R[0], y0], [x1, y0], [x1, y1], [x0, y1]]; else ring = [[x0, y0], [cx - foot, y0], ...(spring > y0 + 1e-4 ? [[cx - foot, spring]] : []), ...(Math.abs(L[0] - cx + foot) < 1e-3 ? arc.slice(1, -1) : arc), ...(spring > y0 + 1e-4 ? [[cx + foot, spring]] : []), [cx + foot, y0], [x1, y0], [x1, y1], [x0, y1]];
-  if (front) b.poly(mat, ring, zf, 1, holes); if (back) b.poly(mat, ring, zb, -1);
+  if (b.fino && foot === null && b.near(y0, cx, zf)) { const A = arris(b, mat, [[L[0], y0], ...arc, [R[0], y0]], front ? zf : null, back ? zb : null), out = [[x0, y0], ...A.out, [x1, y0], [x1, y1], [x0, y1]]; if (front) b.poly(mat, out, zf, 1, holes); if (back) b.poly(mat, out, zb, -1); if (front) zf -= A.r; if (back) zb += A.r; }   // the edge of the opening is worn round
+  else { if (front) b.poly(mat, ring, zf, 1, holes); if (back) b.poly(mat, ring, zb, -1); }
   for (const p of c.pieces) b.edge(soffit, lift(p, spring, cx), zb, zf);
   const f = foot ?? (R[0] - cx); if (spring > y0 + 1e-4) { b.edge(soffit, [[cx - f, y0], [cx - f, spring]], zb, zf); b.edge(soffit, [[cx + f, spring], [cx + f, y0]], zb, zf); }
   if (f - (cx - L[0]) > 1e-3) { b.edge(soffit, [[cx - f, spring], L], zb, zf); b.edge(soffit, [R, [cx + f, spring]], zb, zf); }
@@ -141,18 +148,18 @@ function archPanel(b, mat, x0, x1, y0, y1, c, cx, spring, zb, zf, { holes = [], 
 
 // arched recess in a wall facing +Z. Returns its outline, to be passed as a hole to the wall's poly
 function recess(b, mat, cx, y0, w, h, depth, z, kind = 'round', { segs = 14, floor = mat, back = mat } = {}) {
-  const c = curve(kind, w, { segs }), sp = y0 + h - c.rise, arc = lift(join(c.pieces), sp, cx), ring = [[cx - w / 2, y0], ...arc, [cx + w / 2, y0]];
+  const c = curve(kind, w, { segs }), sp = y0 + h - c.rise, arc = lift(join(c.pieces), sp, cx), ring = [[cx - w / 2, y0], ...arc, [cx + w / 2, y0]]; let out = ring; const z1 = z; if (b.fino && b.near(y0, cx, z)) { const A = arris(b, mat, ring, z, null, true); out = A.out; z -= A.r; }
   for (const p of c.pieces) b.edge(mat, lift(p, sp, cx), z - depth, z); b.edge(mat, [[cx - w / 2, y0], [cx - w / 2, sp]], z - depth, z); b.edge(mat, [[cx + w / 2, sp], [cx + w / 2, y0]], z - depth, z); b.edge(floor, [[cx + w / 2, y0], [cx - w / 2, y0]], z - depth, z);
-  b.poly(back, ring, z - depth, 1); return ring; }
+  b.poly(back, ring, z1 - depth, 1); return out; }
 
 // ------------------------------------------------------------------ columns
 // draws a column from y to y + h (h includes base and capital). lod 0 full, 1 light, 2 far
-function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) {
+function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) { const near = b.fino ? b.near(y + h * 0.7, x, z) : 0; if (near && lod === 1) lod = 0;
   if (kind === 'pier') { b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
   const Y = k => y + k; let G;
   if (kind === 'roman') { const cap = r * 2.5, b0 = r * 0.55; b.box(mat, x, y, z, r * 2.9, b0, r * 2.9, 'd');
     G = [[[r * 1.4, Y(b0)], [r * 1.46, Y(b0 + r * 0.16)], [r * 1.34, Y(b0 + r * 0.3)]], [[r * 1.16, Y(b0 + r * 0.42)], [r * 1.26, Y(b0 + r * 0.54)], [r * 1.12, Y(b0 + r * 0.66)]], [[r * 1.04, Y(b0 + r * 0.66)], [r, Y(b0 + r)], [r * 0.985, y + h * 0.38], [r * 0.86, y + h - cap - r * 0.16]], [[r * 0.98, y + h - cap - r * 0.16], [r * 0.98, y + h - cap]], [[r * 0.88, y + h - cap], [r * 0.98, y + h - cap + r * 0.7], [r * 1.22, y + h - cap + r * 0.98]], [[r * 0.96, y + h - cap + r * 0.9], [r * 1.06, y + h - cap + r * 1.5, 0.2], [r * 1.36, y + h - r * 0.42, 0.7]]];
-    b.loft(mat, G, seg, x, z); b.box(mat, x, y + h - r * 0.42, z, r * 2.9, r * 0.42, r * 2.9);
+    b.loft(mat, G, seg, x, z); b.box(mat, x, y + h - r * 0.42, z, r * 2.9, r * 0.42, r * 2.9); if (near) return acanthus(b, mat, x, y + h - cap, z, r, cap);
     if (!lod) for (let i = 0; i < 8; i++) { const a = i * PI / 4, up = i % 2; b.at(x + Math.sin(a) * r * 0.9, y + h - cap, z + Math.cos(a) * r * 0.9, a, () => { const l = up ? r * 1.95 : r * 1.1, w = r * 0.38, z0 = r * (up ? 0.12 : 0.1), z1 = r * (up ? 0.34 : 0.2), z2 = r * (up ? 0.7 : 0.36);
       b.quad(mat, V(-w, 0, z0 * 0.6), V(w, 0, z0 * 0.6), V(w * 0.9, l * 0.75, z1), V(-w * 0.9, l * 0.75, z1)); b.quad(mat, V(-w * 0.9, l * 0.75, z1), V(w * 0.9, l * 0.75, z1), V(w * 0.45, l, z2), V(-w * 0.45, l, z2)); b.quad(mat, V(-w * 0.45, l, z2), V(w * 0.45, l, z2), V(w * 0.3, l * 0.84, z2 + r * 0.07), V(-w * 0.3, l * 0.84, z2 + r * 0.07)); b.quad(mat, V(-w * 0.45, l, z2), V(-w * 0.45, l, 0), V(w * 0.45, l, 0), V(w * 0.45, l, z2)); }); } return; }
   // nasrid: cylindrical lower capital, cubic upper, a stack of thin collars, slender shaft
@@ -161,10 +168,11 @@ function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, se
   if (lod === 1) { b.loft(mat, [[[r * 1.4, Y(p)], [r * 1.12, Y(p + r * 0.62)]], [[r, Y(p + r * 0.62)], [r * 0.9, c0 - r * 0.32]], [[r * 1.06, c0 - r * 0.32], [r * 1.06, c0]], [[r * 0.98, c0], [r * 1.04, c0 + cap * 0.4]], [[r * 1.0, c0 + cap * 0.4, 0.8], [r * 1.24, c0 + cap * 0.5, 1], [r * 1.46, c0 + cap * 0.84, 1]]], seg, x, z); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); return; }
   G = [[[r * 1.36, Y(p)], [r * 1.38, Y(p + r * 0.28)], [r * 1.12, Y(p + r * 0.62)]], [[r * 1.02, Y(p + r * 0.62)], [r * 0.9, c0 - r * (lod ? 0.35 : 1.1)]]];
   if (!lod) G.push([[r * 0.98, c0 - r * 1.1], [r * 0.98, c0 - r * 0.95]], [[r * 0.9, c0 - r * 0.95], [r * 0.9, c0 - r * 0.7]], [[r * 0.98, c0 - r * 0.7], [r * 0.98, c0 - r * 0.55]], [[r * 0.89, c0 - r * 0.55], [r * 0.89, c0 - r * 0.3]]);
+  if (near) { G.push([[r * 1.06, c0 - r * 0.32], [r * 1.06, c0], [r * 0.9, c0]]); b.loft(mat, G, seg, x, z); nasrid(b, mat, x, c0, z, r, cap * 0.845); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); return; }
   G.push([[r * 1.06, c0 - r * 0.32], [r * 1.06, c0]], [[r * 0.95, c0], [r * 1.04, c0 + cap * 0.3, 0.1], [r * 1.2, c0 + cap * 0.42, 0.35]], [[r * 1.12, c0 + cap * 0.42, 0.8], [r * 1.24, c0 + cap * 0.62, 0.95], [r * 1.46, c0 + cap * 0.84, 1]]);
   b.loft(mat, G, seg, x, z); b.box(mat, x, c0 + cap * 0.84, z, r * 3.2, cap * 0.16, r * 3.2); }
 
-const merlon = (b, mat, x, y, z, s = 0.62, h = 0.78, capMat = mat, lod = 0) => { b.box(mat, x, y, z, s, h, s, lod ? 'du' : 'd'); const c = s * (lod ? 1 : 1.2) / 2, t = y + h + (lod ? 0 : 0.09); if (!lod) b.box(capMat, x, y + h, z, c * 2, 0.09, c * 2, 'u');
+const merlon = (b, mat, x, y, z, s = 0.62, h = 0.78, capMat = mat, lod = 0) => { const least = b.least; if (b.fino && !lod) b.least = 1; b.box(mat, x, y, z, s, h, s, lod ? 'du' : 'd'); const c = s * (lod ? 1 : 1.2) / 2, t = y + h + (lod ? 0 : 0.09); if (!lod) b.box(capMat, x, y + h, z, c * 2, 0.09, c * 2, 'u'); if (b.fino) b.least = least;
   const A = V(x, t + s * 0.72, z), q = [V(x - c, t, z + c), V(x + c, t, z + c), V(x + c, t, z - c), V(x - c, t, z - c)]; for (let i = 0; i < 4; i++) b.tri(capMat, q[i], q[(i + 1) % 4], A); };
 // a row of merlons from x0 to x1
 const crenels = (b, mat, x0, x1, y, z, o = {}) => { const { s = 0.62, h = 0.78, gap = 0.55, cap = mat, lod = 0 } = o, n = Math.max(2, Math.round((x1 - x0 + gap) / (s + gap))); for (let i = 0; i < n; i++) merlon(b, mat, x0 + s / 2 + (x1 - x0 - s) * i / (n - 1), y, z, s, h, cap, lod); };
@@ -201,11 +209,11 @@ const aimY = (p, q) => M4().makeRotationFromQuaternion(new THREE.Quaternion().se
 const aimZ = (p, q, up = V(0, 1, 0)) => { const z = q.clone().sub(p).normalize(), x = up.clone().cross(z).normalize(); return M4().makeBasis(x, z.clone().cross(x), z).setPosition(p); };
 const beam = (b, mat, p, q, w, h, c = 0.012, up) => b.with(aimZ(p, q, up), () => cbox(b, mat, 0, -h / 2, p.distanceTo(q) / 2, w, h, p.distanceTo(q), c));
 const rod = (b, mat, p, q, r0, r1 = r0, seg = 6) => { const l = p.distanceTo(q); b.with(aimY(p, q), () => b.loft(mat, [[[0, 0], [r0, 0]], [[r0, 0], [r1, l]], [[r1, l], [0, l]]], seg)); };
-const stud = (b, mat, x, y, z, s) => { const A = V(x, y, z + s * 0.75), q = [V(x - s, y, z), V(x, y - s, z), V(x + s, y, z), V(x, y + s, z)]; for (let k = 0; k < 4; k++) b.tri(mat, q[k], q[(k + 1) % 4], A); };
-const plate = (b, mat, pts, z0, z1, back = false) => { b.poly(mat, pts, z1, 1); if (back) b.poly(mat, pts, z0, -1); b.edges(mat, pts, z0, z1, true); };
+const stud = (b, mat, x, y, z, s) => { if (b.fino && b.near(y, x, z) === 2) return fineStud(b, mat, x, y, z, 1, s * 0.9, s * 0.7); const A = V(x, y, z + s * 0.75), q = [V(x - s, y, z), V(x, y - s, z), V(x + s, y, z), V(x, y + s, z)]; for (let k = 0; k < 4; k++) b.tri(mat, q[k], q[(k + 1) % 4], A); };
+const plate = (b, mat, pts, z0, z1, back = false) => { if (b.fino && z1 > z0 && b.near(pts[0][1], pts[0][0], z1)) slab(b, mat, pts, z0, z1); else { b.poly(mat, pts, z1, 1); b.edges(mat, pts, z0, z1, true); } if (back) b.poly(mat, pts, z0, -1); };
 // moulding swept along a plan [[x, z], ...] with mitred corners. The outside is on the right hand of the walk; prof = [[out, y], ...] from the bottom up
 function cornice(b, mat, plan, prof, closed = false) { const n = plan.length, N = n - (closed ? 0 : 1), out = range(N, i => { const p = plan[i], q = plan[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; });
-  const mit = i => { const a = out[closed ? (i - 1 + N) % N : Math.max(0, i - 1)], c = out[closed ? i % N : Math.min(N - 1, i)], x = a[0] + c[0], z = a[1] + c[1], k = 2 / Math.max(0.3, x * x + z * z); return [x * k, z * k]; }, m = plan.map((p, i) => mit(i));
+  const mit = i => { const a = out[closed ? (i - 1 + N) % N : Math.max(0, i - 1)], c = out[closed ? i % N : Math.min(N - 1, i)], x = a[0] + c[0], z = a[1] + c[1], k = 2 / Math.max(0.3, x * x + z * z); return [x * k, z * k]; }, m = plan.map((p, i) => mit(i)); if (b.fino && prof.length > 2 && b.near(prof[0][1], plan[0][0], plan[0][1])) return runMould(b, mat, plan, prof, closed, out, m);
   const P = (i, k) => V(plan[i % n][0] + m[i % n][0] * prof[k][0], prof[k][1], plan[i % n][1] + m[i % n][1] * prof[k][0]);
   for (let i = 0; i < N; i++) for (let k = 0; k < prof.length - 1; k++) b.quad(mat, P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1)); }
 // classical cornice, height hh and projection d, starting at y
@@ -214,13 +222,13 @@ const plinthP = (y, hh, d) => [[d, y], [d, y + hh * 0.62], [d * 0.8, y + hh * 0.
 const rectPlan = (x0, x1, z0, z1) => [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
 const arcPlan = (cx, cz, r, n, a0 = -PI / 2, a1 = PI / 2, k = 1) => range(n + 1, i => { const a = lerp(a0, a1, i / n); return [cx + Math.sin(a) * r, cz + Math.cos(a) * r * k]; });
 // a parametric sheet: u to the right, v up as seen from its front
-function surf(b, mat, nu, nv, f, { flip = false, uv = null } = {}) { const g = b.buf(mat), P = range(nu + 1, i => range(nv + 1, j => f(i / nu, j / nv))), k = [];
+function surf(b, mat, nu, nv, f, { flip = false, uv = null } = {}) { if (b.fino && nu * nv < 800) { const p = f(0.5, 0); if (b.near(p.y, p.x, p.z)) { if (nu >= 6) nu *= 2; if (nv >= 6 && nv !== 7) nv *= 2; } } const g = b.buf(mat), P = range(nu + 1, i => range(nv + 1, j => f(i / nu, j / nv))), k = [];
   let U = [0]; for (let i = 1; i <= nu; i++) U[i] = U[i - 1] + P[i][nv >> 1].distanceTo(P[i - 1][nv >> 1]); let W = [0]; for (let j = 1; j <= nv; j++) W[j] = W[j - 1] + P[nu >> 1][j].distanceTo(P[nu >> 1][j - 1]);
   for (let i = 0; i <= nu; i++) { k[i] = []; for (let j = 0; j <= nv; j++) { let a = P[Math.min(nu, i + 1)][j].clone().sub(P[Math.max(0, i - 1)][j]), c = P[i][Math.min(nv, j + 1)].clone().sub(P[i][Math.max(0, j - 1)]); if (a.lengthSq() < 1e-10) { const q = j < nv / 2 ? j + 1 : j - 1; a = P[Math.min(nu, i + 1)][q].clone().sub(P[Math.max(0, i - 1)][q]); } if (c.lengthSq() < 1e-10) { const q = i < nu / 2 ? i + 1 : i - 1; c = P[q][Math.min(nv, j + 1)].clone().sub(P[q][Math.max(0, j - 1)]); } const n = a.cross(c).normalize(); if (flip) n.negate(); const t = uv ? uv(i / nu, j / nv) : [U[i], W[j]]; k[i][j] = b.vert(g, P[i][j], n, t[0], t[1]); } }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [k[i][j], k[i + 1][j], k[i + 1][j + 1], k[i][j + 1]]; flip ? g.i.push(q[0], q[2], q[1], q[0], q[3], q[2]) : g.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); } }
 const cloth = (b, mat, x0, x1, y0, y1, z, { amp = 0.05, waves = 5, nu = waves * 4, nv = 3, gather = 0 } = {}) => surf(b, mat, nu, nv, (u, v) => V(lerp(x0, x1, 0.5 + (u - 0.5) * (1 - gather * v)), lerp(y0, y1, v) + Math.sin(u * waves * 6.28) * 0.012 * (1 - v), z + Math.sin(u * waves * 6.28 + v * 0.7) * amp * (1 - v * 0.55) + Math.sin(u * waves * 2.6 + 1) * amp * 0.5 * (1 - v)));
 // raised leaf: a ridge of changing width along a line on a wall facing +Z
-const leafLine = (b, mat, pts, wd, rel, z) => { const n = pts.length, g = b.buf(mat), N = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(n - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [-(c[1] - a[1]) / l, (c[0] - a[0]) / l]; });
+const leafLine = (b, mat, pts, wd, rel, z) => { if (b.fino && b.near(pts[0][1], pts[0][0], z)) pts = bow(pts, 2); const n = pts.length, g = b.buf(mat), N = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(n - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [-(c[1] - a[1]) / l, (c[0] - a[0]) / l]; });
   for (const s of [-1, 1]) { const k = pts.map((p, i) => { const w = wd(i / (n - 1)) / 2, nn = V(N[i][0] * s * 0.9, N[i][1] * s * 0.9, 0.75); return [b.vert(g, V(p[0] + N[i][0] * w * s, p[1] + N[i][1] * w * s, z), nn, p[0], p[1]), b.vert(g, V(p[0], p[1], z + rel * Math.min(1, w * 14 + 0.25)), V(N[i][0] * s * 0.35, N[i][1] * s * 0.35, 1), p[0], p[1] + w)]; }); for (let i = 0; i < n - 1; i++) { const q = [k[i][0], k[i + 1][0], k[i + 1][1], k[i][1]]; s < 0 ? g.i.push(q[0], q[1], q[2], q[0], q[2], q[3]) : g.i.push(q[0], q[2], q[1], q[0], q[3], q[2]); } } };
 // carved baroque scroll: a stem that curls in, with leaves breaking from its back. It fills w by h from (x, y); sx mirrors it
 function scroll(b, mat, x, y, z, w, h, sx = 1, rel = 0.05, leaves = 5) { const S = 13, P = t => { const a = -2.0 + t * 7.4, r = 0.5 * (1 - t) ** 0.8 + 0.05; return [x + sx * w * (0.52 + Math.cos(a) * r * 0.95), y + h * (0.5 + Math.sin(a) * r)]; }, k = Math.min(w, h);
@@ -233,7 +241,7 @@ function panel(b, mat, x0, x1, y0, y1, z, { m = 0.09, d = 0.045, bead = 'oro', f
 const turned = (b, mat, x, y, z, h, r, seg = 8) => b.loft(mat, [[[r, y], [r, y + h * 0.08]], [[r, y + h * 0.08], [r * 0.55, y + h * 0.1], [r * 0.95, y + h * 0.24], [r * 0.9, y + h * 0.36], [r * 0.42, y + h * 0.52]], [[r * 0.42, y + h * 0.52], [r * 0.8, y + h * 0.53]], [[r * 0.8, y + h * 0.53], [r * 0.8, y + h * 0.56]], [[r * 0.8, y + h * 0.56], [r * 0.42, y + h * 0.58], [r * 0.72, y + h * 0.74], [r * 0.45, y + h * 0.9], [r, y + h * 0.92]], [[r, y + h * 0.92], [r, y + h]]], seg, x, z);
 const spindle = (b, mat, x, y, z, h, r, seg = 5) => b.loft(mat, [[[r, y], [r * 0.5, y + h * 0.1], [r, y + h * 0.3], [r * 0.45, y + h * 0.55], [r * 0.95, y + h * 0.72], [r * 0.5, y + h * 0.92], [r, y + h]]], seg, x, z);
 // twisted column with base and leafy capital
-function salomon(b, mat, x, y, z, h, r, turns = 4, seg = 8) { const y0 = y + r * 1.4, y1 = y + h - r * 2.6, n = turns * 5; b.loft(mat, [[[r * 1.5, y], [r * 1.5, y + r * 0.4]], [[r * 1.5, y + r * 0.4], [r * 1.2, y + r * 0.7], [r * 1.35, y + r], [r, y0]]], seg, x, z);
+function salomon(b, mat, x, y, z, h, r, turns = 4, seg = 8) { const y0 = y + r * 1.4, y1 = y + h - r * 2.6, n = turns * (b.fino ? 12 : 5); if (b.fino) seg = Math.max(seg, 14); b.loft(mat, [[[r * 1.5, y], [r * 1.5, y + r * 0.4]], [[r * 1.5, y + r * 0.4], [r * 1.2, y + r * 0.7], [r * 1.35, y + r], [r, y0]]], seg, x, z);
   b.grid(mat, range(seg + 1, i => { const a = -i / seg * PI * 2; return range(n + 1, j => { const t = j / n, q = t * turns * PI * 2, e = Math.min(1, t * 8, (1 - t) * 8), rr = r * (0.8 - t * 0.12); return V(x + Math.cos(a) * rr + Math.cos(q) * r * 0.3 * e, lerp(y0, y1, t), z + Math.sin(a) * rr + Math.sin(q) * r * 0.3 * e); }); }), { closed: true });
   b.loft(mat, [[[r * 0.95, y1], [r * 0.95, y1 + r * 0.25]], [[r * 0.75, y1 + r * 0.25], [r * 0.9, y1 + r * 1.1], [r * 1.35, y1 + r * 1.9]], [[r * 0.9, y1 + r * 1.2], [r * 1.05, y1 + r * 1.7, 0.4], [r * 1.5, y1 + r * 2.2, 0.8]]], seg, x, z); b.box(mat, x, y1 + r * 2.15, z, r * 2.9, r * 0.45, r * 2.9); }
 // wax candle with flame
@@ -295,7 +303,7 @@ function ownMaterials(M) { if (CACHE.has(M)) return CACHE.get(M); const O = {}, 
   mk('arcilla', 0xa5623f, 0.88, 0, nm('ceramica', 0.5)); mk('vidriado', 0x1f6a4c, 0.18, 0, nm('ceramica', 0.4)); mk('loza', 0xe6dfcd, 0.2, 0, nm('ceramica', 0.3)); mk('cobaltoV', 0x1f3f8f, 0.18, 0, nm('ceramica', 0.4)); mk('brasa', 0x1c0602, 1, 0, { emissive: 0xff4208, emissiveIntensity: 2.1 }); mk('luzFria', 0xfff6e4, 0.2, 0, { emissive: 0xfff1d0, emissiveIntensity: 5 }); mk('pizarra', 0x3b4650, 0.3, 0.05, nm('piedraHumeda', 0.6)); mk('vidriera', 0x223456, 0.25, 0.1, { emissive: 0x2d4b92, emissiveIntensity: 0.55 }); mk('plumaB', 0xe9e2cf, 0.8, 0, D);
   if (typeof document === 'undefined') { for (const n of ['escrito', 'estandarte', 'retablo', 'letreros', 'lema', 'tesoro', 'no8do']) mk(n, 0xb8a888, 0.9, 0, D); CACHE.set(M, O); return O; }
   mk('escrito', 0xffffff, 0.88, 0, { ...D, map: canvas(256, 360, (g, w, h) => { const r = rng(4); g.fillStyle = '#dccb9e'; g.fillRect(0, 0, w, h); speckle(g, w, h, 90, '#8a6a34', r, 40); g.strokeStyle = '#8c2f22'; g.lineWidth = 1; g.strokeRect(24, 22, w - 48, h - 44); escribe(g, 'S', 32, 62, 34, { mano: 'gotica', mayus: '#8c2f22', col: '#8c2f22', al: 'izq' }); scribble(g, 62, 26, w - 96, 40, 2, r); scribble(g, 32, 70, w - 66, 230, 13, r); scribble(g, 120, 306, 90, 24, 1, r, 2.4); }) });
-  mk('estandarte', 0xffffff, 0.92, 0, { ...D, ...nm('tela', 0), map: canvas(384, 512, (g, w, h) => { const r = rng(9); g.fillStyle = '#121016'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#1d1a22' : '#0a090c'; g.globalAlpha = 0.25; g.fillRect(r() * w, 0, 1 + r() * 2, h); } g.globalAlpha = 1; g.strokeStyle = '#8f7434'; g.lineWidth = 5; g.strokeRect(16, 16, w - 32, h - 32); g.lineWidth = 1.5; g.strokeRect(26, 26, w - 52, h - 52); g.lineWidth = 3; g.beginPath(); g.ellipse(w / 2, h * 0.45, 128, 168, 0, 0, 7); g.stroke(); armsOf(g, w, h, w / 2, h * 0.45, 1.32); for (const [t, y] of [['EXVRGE · DOMINE', 0.866], ['ET · IVDICA', 0.922]]) escribe(g, t, w / 2, h * y, 19, { col: '#c29c50', max: w - 84, gasto: 'tela', k: 0.6, canto: '#5e4517' }); speckle(g, w, h, 60, '#000', r, 40); }) });
+  mk('estandarte', 0xffffff, 0.92, 0, { ...D, ...nm('tela', 0), map: canvas(384, 512, (g, w, h) => { const r = rng(9); g.fillStyle = '#121016'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#1d1a22' : '#0a090c'; g.globalAlpha = 0.25; g.fillRect(r() * w, 0, 1 + r() * 2, h); } g.globalAlpha = 1; g.strokeStyle = '#8f7434'; g.lineWidth = 5; g.strokeRect(16, 16, w - 32, h - 32); g.lineWidth = 1.5; g.strokeRect(26, 26, w - 52, h - 52); g.lineWidth = 3; g.beginPath(); g.ellipse(w / 2, h * 0.45, 128, 168, 0, 0, 7); g.stroke(); armsOf(g, w, h, w / 2, h * 0.45, 1.32); for (const [t, y] of [['EXVRGE · DOMINE', 0.866], ['ET · IVDICA', 0.922]]) escribe(g, t, w / 2, h * y, 21, { col: '#ecc877', max: w - 84, gasto: 'tela', k: 0.4, canto: '#7c5c22' }); speckle(g, w, h, 60, '#000', r, 40); }) });
   mk('retablo', 0xffffff, 0.6, 0, { map: canvas(256, 384, (g, w, h) => { const r = rng(21), q = g.createRadialGradient(w / 2, h * 0.34, 10, w / 2, h * 0.45, h * 0.6); q.addColorStop(0, '#8a6428'); q.addColorStop(0.45, '#3c2614'); q.addColorStop(1, '#120b08'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#c69a44'; g.beginPath(); g.arc(w / 2, h * 0.26, 34, 0, 7); g.fill(); g.fillStyle = '#2a1408'; g.beginPath(); g.arc(w / 2, h * 0.26, 29, 0, 7); g.fill(); g.fillStyle = '#1d2c55'; g.beginPath(); g.moveTo(w / 2, h * 0.17); g.bezierCurveTo(w * 0.7, h * 0.2, w * 0.66, h * 0.4, w * 0.8, h * 0.92); g.lineTo(w * 0.2, h * 0.92); g.bezierCurveTo(w * 0.34, h * 0.4, w * 0.3, h * 0.2, w / 2, h * 0.17); g.fill(); g.fillStyle = '#6d1d1a'; g.beginPath(); g.moveTo(w * 0.42, h * 0.36); g.lineTo(w * 0.58, h * 0.36); g.lineTo(w * 0.64, h * 0.9); g.lineTo(w * 0.36, h * 0.9); g.fill(); g.fillStyle = '#b98a62'; g.beginPath(); g.ellipse(w / 2, h * 0.265, 15, 20, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w * 0.47, h * 0.47, 7, 17, 0.5, 0, 7); g.ellipse(w * 0.53, h * 0.47, 7, 17, -0.5, 0, 7); g.fill(); g.strokeStyle = '#0b0705'; g.lineWidth = 4; for (let i = 0; i < 12; i++) { g.globalAlpha = 0.35; g.beginPath(); g.moveTo(w * (0.36 + r() * 0.28), h * 0.42); g.quadraticCurveTo(w * (0.3 + r() * 0.4), h * 0.7, w * (0.25 + r() * 0.5), h * 0.92); g.stroke(); } g.globalAlpha = 1; speckle(g, w, h, 160, '#000', r, 26); speckle(g, w, h, 40, '#d8a850', r, 8); }) });
   mk('letreros', 0xffffff, 0.22, 0, { map: canvas(512, 512, (g, w, h) => { const T = ['CALLE DEL AIRE', 'C. SIERPES', 'PLAZA PERDIDA', 'C. DE LA MAR']; T.forEach((s, i) => { const y = i * 128; g.fillStyle = '#f1ead8'; g.fillRect(0, y, w, 128); g.strokeStyle = '#1f4fa3'; g.lineWidth = 9; g.strokeRect(10, y + 10, w - 20, 108); g.lineWidth = 2; g.strokeRect(20, y + 20, w - 40, 88); escribe(g, s, w / 2, y + 81, 36, { col: '#16336e', max: w - 80, nube: 0.3, sombra: { x: 2.2, y: 2.4, col: 'rgba(60,100,190,.3)', suelta: 1 } }); g.strokeStyle = 'rgba(80,70,50,.5)'; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(k * 128, y); g.lineTo(k * 128, y + 128); g.stroke(); } }); }) });
   mk('lema', 0xffffff, 0.9, 0, { map: canvas(1024, 96, (g, w, h) => { const r = rng(6); g.fillStyle = '#a3937a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 300, '#4a4030', r, 22); speckle(g, w, h, 200, '#d9cdb0', r, 16); escribe(g, 'REY · DON · PEDRO · EL · JVSTICIERO', w / 2, 69, 44, { col: '#5c4f3c', max: w - 60, tallado: { luz: 'rgba(238,226,196,.85)', hondo: 'rgba(28,20,12,.6)' } }); g.fillStyle = '#a3937a'; for (let i = 0; i < 70; i++) { g.globalAlpha = 0.3 + r() * 0.5; g.beginPath(); g.ellipse(r() * w, r() * h, 3 + r() * 14, 2 + r() * 7, r() * 3, 0, 7); g.fill(); } }) });

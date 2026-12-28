@@ -255,16 +255,15 @@ export default {
     { id: 'tapas', at: 'plazaB',
       setup(g) { g.thing('remedios', '@remedios', 'Preguntarle otra vez', () => sentao(g, 'remedios', 'remedios_otra')); },
       async run(g) {
-        const G = g.eng.game, left = new Map(TAPAS), its = {}, hints = {}; let n = 0, busy = false, last = null, t0 = g.time, marked = false;
+        const G = g.eng.game, left = new Map(TAPAS), its = {}, hints = {}; let n = 0, busy = false, last = null;
         const say = () => g.objective(`Da tres golpes en cada tapa del nudo: ${[...left.values()].join(', ')}`);
-        const ring = async id => { if (busy || !left.has(id)) return; busy = true; its[id].enabled = false; G.hint = null; try { await knocks(g, id, false); await g.wait(n ? 0.2 : 1.3); await knocks(g, id, true); left.delete(id); n++; if (left.size) say(); if (left.size === 1) last = [...left.keys()][0]; g.say('tapa' + n, { free: true, cam: 'keep' }).catch(() => {}); t0 = g.time; marked = false; g.ui.marker('goal', null); } finally { busy = false; } };
+        const ring = async id => { if (busy || !left.has(id)) return; busy = true; its[id].enabled = false; G.hint = null; try { await knocks(g, id, false); await g.wait(n ? 0.2 : 1.3); await knocks(g, id, true); left.delete(id); n++; if (left.size) say(); if (left.size === 1) last = [...left.keys()][0]; g.say('tapa' + n, { free: true, cam: 'keep' }).catch(() => {}); } finally { busy = false; } };
         for (const [id] of TAPAS) { its[id] = g.thing(id, id, 'Dar tres golpes con el pie', () => ring(id), { r: 1.4 }); hints[id] = { type: 'use', pos: its[id].pos, it: its[id] }; }
         say(); if (g.bot) await visita(g, ['irving', 'murillo', 'donjuan']);
         await g.until(() => {
-          if (!marked && !busy && left.size && g.time - t0 > 70) { marked = true; const p = g.pt([...left.keys()].sort((a, b) => g.pt(a).distanceTo(g.player.pos) - g.pt(b).distanceTo(g.player.pos))[0]); g.ui.marker('goal', () => V(p.x, p.y + 1.2, p.z), { label: '', kind: 'item' }); }
           return last && !busy && g.pt(last).distanceTo(g.player.pos) < 4.2;                      // the third one does not wait for her
-        }, { label: 'tapas', timeout: g.bot ? 300 : 0, bot: () => { if (!busy) G.hint = hints[[...left.keys()][0]]; } });
-        G.hint = null; its[last].enabled = false; g.ui.marker('goal', null); g.music('silence', { sec: 0 });
+        }, { label: 'tapas', timeout: g.bot ? 300 : 0, after: 50, help: () => [...left.keys()].map(k => g.pt(k)).sort((a, b) => a.distanceTo(g.player.pos) - b.distanceTo(g.player.pos))[0], bot: () => { if (!busy) G.hint = hints[[...left.keys()][0]]; } });
+        G.hint = null; its[last].enabled = false; G.setGoal(null); g.music('silence', { sec: 0 });
         await knocks(g, last, true); await g.say('tapa3', { free: true, cam: 'keep' });
       } },
 

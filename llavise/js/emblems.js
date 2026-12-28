@@ -41,6 +41,6 @@ export const KEY = '<svg class="ikey" viewBox="0 0 120 40" aria-hidden="true"><p
 // the chapters in the order they are played; the number a chapter shows is its place here, so one more in the middle moves the rest on
 const PLAYED = CHAPTERS.filter(c => !c.hidden).map(c => c.id), upTo = id => PLAYED.indexOf(id) + 1;
 /** to: the number of the last chapter of the act. */
-export const ACTS = [{ n: 1, name: 'Acto primero', title: 'Arriba, y la caída', to: upTo('ch03b') }, { n: 2, name: 'Acto segundo', title: 'Las llaves', to: upTo('ch08') }, { n: 3, name: 'Acto tercero', title: 'La puerta', to: PLAYED.length }];
+export const ACTS = [{ n: 1, name: 'Acto primero', title: 'Arriba, y la caída', to: upTo('ch03b') || PLAYED.length }, { n: 2, name: 'Acto segundo', title: 'Las llaves', to: upTo('ch08') || PLAYED.length }, { n: 3, name: 'Acto tercero', title: 'La puerta', to: PLAYED.length }];
 /** 'ch03' -> { n: 3, act } ; the epilogue has neither number nor act. */
 export function chapterInfo(id) { if (id === 'ch12b') return { n: 0, epilogue: true, act: null }; const n = upTo(id); return n ? { n, epilogue: false, act: ACTS.find(a => n <= a.to) ?? null } : null; }

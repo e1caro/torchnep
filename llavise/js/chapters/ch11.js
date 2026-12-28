@@ -164,7 +164,7 @@ export default {
         for (let i = 0; i < 3; i++) g.wait(i * 0.9).then(() => g.sfx('bell', 'campana')).catch(() => {}); const talk = aside(g, 'campana_suena'); let k = 0;
         for (const [e, x, z] of [[o, 36, -14.2], [b, 34, -13.7]]) { e.route = [V(x, 0, z)]; e.ri = 0; e.waitAt = 1e9; e.walkSpeed = 2.5; e.aware = 0; e.fsm.changeTo('patrol'); k++; }
         const inside = () => [o, b].every(e => e.pos.x > 29.6 && Math.abs(e.pos.z + 14) < 2.2);
-        g.objective('Espera en lo oscuro a que entren los dos', null); await g.until(inside, { label: 'both on the jetty', timeout: 60, bot: () => { G.hint ??= { type: 'reach', pos: g.pt('oscuro') }; } }); G.hint = null; await talk;
+        g.objective('Espera en lo oscuro a que entren los dos', 'oscuro'); await g.until(inside, { label: 'both on the jetty', timeout: 60, bot: () => { G.hint ??= { type: 'reach', pos: g.pt('oscuro') }; } }); G.hint = null; await talk;
         g.objective('Hazle la seña a Madeja'); await useOne(g, { reja: { at: 'rueda', label: 'La seña', ok: inside, no: 'Todavía no están los dos dentro.' } }, { label: 'gate' }); g.objective(null);
         await g.cine(async () => { m.stop(); m.teleport(V(26, 0, -15.6), Math.PI / 2); g.door('pantalan').close(false); g.shot([23.2, 1.9, -14.3], [33, 1.1, -14], { fov: 50 }); await g.wait(0.8); benched(g); await g.say('campana_cierra'); });
         m.follow(pl, FOLLOW);

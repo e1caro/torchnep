@@ -27,7 +27,7 @@ export class Game {
 
   // ---------- time, waiting ----------
   sleep(sec, tok = this.token) { return new Promise((res, rej) => this.sleepers.push({ at: this.time + sec, res, rej, tok })); }
-  poll(fn, { timeout = 0, bot = null, label = '' } = {}, tok = this.token) { return new Promise((res, rej) => this.polls.push({ fn, res, rej, tok, t0: this.time, timeout, bot, label })); }
+  poll(fn, { timeout = 0, bot = null, label = '', help = null, after = 45 } = {}, tok = this.token) { return new Promise((res, rej) => this.polls.push({ fn, res, rej, tok, t0: this.time, timeout, bot, label, help, after })); }
   pump() {
     for (let i = this.sleepers.length - 1; i >= 0; i--) { const s = this.sleepers[i]; if (s.tok !== this.token) { this.sleepers.splice(i, 1); s.rej(CANCEL); } else if (this.time >= s.at) { this.sleepers.splice(i, 1); s.res(); } }
     for (let i = this.polls.length - 1; i >= 0; i--) {
@@ -128,12 +128,12 @@ export class Game {
       // --- telling the player what to do
       objective(text, at = null) { G.objText = text; ui.objective(text); G.setGoal(at); },
       /** Wait for the player to get to a place. */
-      async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
+      async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p, own: true }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
       /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
       async use(id, { at = null, label = null, r = 2.1, marker = true, icon = 'hand', when = null, from = null } = {}) {   // when: it can only be used while this holds (standing on the right side of a gate); from: where to stand for it
         let it = w.it(id); const made = !it; if (!it) it = w.interact(id, G.pt(at ?? id), { label: label ?? 'Mirar', r, icon }); else { it.label = label ?? it.label; if (at) it.pos.copy(G.pt(at)); }
         it.enabled = true; let used = false; const old = it.use; it.use = () => { used = true; };
-        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: from ? G.pt(from) : it.pos, it };
+        if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: from ? G.pt(from) : it.pos, it, own: true };
         try { await G.poll(() => { if (when) it.enabled = !!when(); return used; }, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
       },
       /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off).
@@ -242,6 +242,18 @@ export class Game {
 
   setGoal(at, label = '', kind = 'goal') { const ui = this.eng.ui; if (at == null) { ui.marker('goal', null); this.goal = null; return; } const p = this.live(at); this.goal = p; ui.marker('goal', typeof p === 'function' ? p : () => V(p.x, p.y + 1.6, p.z), { label, kind }); }
   clearMarkers() { this.eng.ui.marker('goal', null); this.goal = null; }
+  /**
+   * Nobody is left without knowing where to go. An objective with no mark on the screen gets one by itself after a while: where until(..., { help, after })
+   * says, or else the place or the thing the chapter is waiting for (reach and use with marker: false). It goes when the objective changes.
+   */
+  helpStep(dt) {
+    const ui = this.eng.ui, H = this.helpS ??= { t: 0, key: null, on: false }, p = this.polls.findLast(q => q.tok === this.token && q.help), h = p ?? (this.hint?.own ? this.hint : null);
+    if (H.on && this.goal !== H.on) { H.on = false; H.t = 0; }   // the chapter has put its own arrow since
+    if (H.key !== h || H.text !== this.objText) { H.key = h; H.text = this.objText; H.t = 0; if (H.on) { this.setGoal(null); H.on = false; } return; }
+    if (H.on || !h || !this.objText || this.goal || ui.marks.size || ui.modal || !this.eng.player.control) return;
+    if ((H.t += dt) < (this.guia ? 2 : p ? p.after : 45)) return;
+    const at = p ? p.help() : h.pos; if (at) { this.setGoal(at); H.on = this.goal; }
+  }
   hudCounts() { const s = this.state; this.eng.ui.counts({ oranges: s.inv.orange, duende: s.inv.duende, tiles: s.tiles.length, tilesTotal: CODEX.filter(c => c.tile).length, keys: s.flags.keys ?? 0, candil: !!s.flags.candil, candilOn: this.candilOn }); }
   give(kind, n = 1, quiet = false, name = null) {
     const s = this.state, eng = this.eng;
@@ -264,7 +276,7 @@ export class Game {
   step(dt) {
     const eng = this.eng, pl = eng.player; if (!eng.world?.done) return;
     this.time += dt; this.state.time += dt; this.guard(); this.pump();
-    if (eng.bot) this.botStep(dt);
+    this.helpStep(dt); if (eng.bot) this.botStep(dt);
     for (let i = this.thrown.length - 1; i >= 0; i--) {
       const t = this.thrown[i]; t.t += dt; if (!t.h.alive) { this.thrown.splice(i, 1); continue; }
       const p = t.h.mesh.position, v = eng.phys.velocityOf(t.h, t.v);
@@ -333,7 +345,8 @@ export class Game {
   // ---------- the test player ----------
   /** The optional scene near by that nobody has played yet (thing(..., { visit })), as a hint: the door in front of it first. */
   detour() {
-    const w = this.eng.world, p = this.eng.player.pos, it = w.interactables.find(t => t.visit && t.enabled && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < (t.visit.r ?? t.visit) && Math.abs(t.pos.y - p.y) < 3); if (!it) return null;
+    const w = this.eng.world, p = this.eng.player.pos, D = this.aside ??= { it: null, till: 0, off: new Set() }; if (D.it && (!D.it.enabled || this.time > D.till || !w.interactables.includes(D.it))) { D.off.add(D.it); D.it = null; }   // once she has set out for it she does not think twice; 25 s (or visit.sec), and it is given up
+    const it = D.it ?? w.interactables.find(t => t.visit && t.enabled && !D.off.has(t) && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < (t.visit.r ?? t.visit) && Math.abs(t.pos.y - p.y) < 3); if (!it) return null; if (D.it !== it) { D.it = it; D.till = this.time + (it.visit.sec ?? 25); }
     const id = it.visit.door, door = w.doors[id]; return door && !door.target ? it.first ??= { type: 'door', pos: door.lock, door, id } : it.hint ??= { type: 'use', pos: it.stand ?? it.pos, it };
   }
   botStep(dt) {
@@ -344,7 +357,8 @@ export class Game {
     // &guia=1: she walks where the arrow on the screen says and not where the game is waiting for her, as a person does. Standing there with nothing happening is a fault of the chapter.
     if ((this.guia ??= /[?&]guia=1/.test(location.search)) && !h.it?.visit && b.lost < 5) {
       const g = typeof this.goal === 'function' ? this.goal() : this.goal, say = why => { b.lost = 9; b.path = null; b.t = 0; this.note(`BOT LOST ${why}: the game waits for a ${h.type}${h.it ? ' ' + h.it.id : ''} at ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))}, ${Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z).toFixed(1)} m from her, objective «${this.objText ?? ''}»`); };
-      if (!g) { if ((b.lost += dt) >= 3) say('no arrow'); }
+      if (!g && [...eng.ui.marks.values()].some(m => { const q = typeof m.pos === 'function' ? m.pos() : m.pos; return q && Math.hypot(q.x - tgt.x, q.z - tgt.z) < 3; })) b.lost = 0;   // a mark of the chapter's own
+      else if (!g) { if ((b.lost += dt) >= 3) say('no arrow'); }
       else { if (Math.hypot(g.x - pl.pos.x, g.z - pl.pos.z) < 1.3 && Math.hypot(g.x - tgt.x, g.z - tgt.z) > 1) { b.lost += dt; if (b.lost >= 3) say('at the end of the arrow'); } if (b.lost < 5) tgt = g; }
     }
     b.t -= dt; if (b.t <= 0 || !b.path) { b.t = 0.5; const a = nav.closest(pl.pos), c = nav.closest(tgt); b.path = a && c ? nav.path(a, c) : null; b.i = 1;
@@ -352,6 +366,7 @@ export class Game {
       if (b.path?.length) { const e = b.path[b.path.length - 1]; if (Math.hypot(e.x - tgt.x, e.z - tgt.z) > 1.2) b.path.push(tgt); } }
     let aim = tgt; if (b.path && b.path.length > 1) { while (b.i < b.path.length - 1 && Math.hypot(b.path[b.i].x - pl.pos.x, b.path[b.i].z - pl.pos.z) < 0.7) b.i++; aim = b.path[Math.min(b.i, b.path.length - 1)]; }
     const dx = aim.x - pl.pos.x, dz = aim.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; pl.auto = { x: dx / d, y: dz / d, run: true, bot: true };
+    const cam = eng.cam; if (cam.mode === 'follow' && d > 0.5) { const t = Math.atan2(dx, dz) + Math.PI - cam.yaw, w = Math.atan2(Math.sin(t), Math.cos(t)); cam.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, w)); }   // and she looks where she goes, as a person does with the mouse
     if (pl.pos.distanceTo(b.ref) > 0.6) { b.ref.copy(pl.pos); b.still = 0; } else b.still += dt;
     if (b.still > 1.2 && b.still < 1.3) pl.auto.jump = true;
     // no nearer after a long while (walking in circles) counts as stuck too
