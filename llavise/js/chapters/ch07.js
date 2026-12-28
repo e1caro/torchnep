@@ -156,6 +156,7 @@ export default {
           g.eng.phys.moveKinematic(k, V(c.position.x, 0.95, 0), qy(0), dt || 1 / 60);
           if (!said && c.position.x < -22) { said = true; aside(g, 'carro_va'); } return c.position.x <= end + 0.05;
         }, { label: 'cart', timeout: 900, bot: () => { const G = g.eng.game; if (G.hint?.type !== 'reach') G.hint = { type: 'reach', pos: () => V(c.position.x + 0.5, 0, 0) }; } }); g.eng.game.hint = null;
+        if (c.position.x > end + 0.05) { poseCart(g, end); g.eng.phys.moveKinematic(k, V(end, 0.95, 0), qy(0), 1 / 60); }   // a quarter of an hour at it: somebody has pushed it the rest of the way
         g.objective('¡Adentro, por la puerta de la izquierda!', 'puerta2'); await g.reach('lucioIn', { r: 1.7 }); pl.hiddenFrom = null;
       } },
 
