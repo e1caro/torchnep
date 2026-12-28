@@ -1,0 +1,60 @@
+# The grinder's board, 2.2 x 0.74 m: his knives, a cleaver, a ham knife, a bread saw, a sickle, open razors and shears, each on its hook. Z up, front to -Y, middle of the board at 0
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def steel(m) = m | mat("plata_liso",color=(0.75,0.76,0.78),metallic=1,roughness=0.3)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def horn(m) = m | mat("maderaClara",color=(0.6,0.45,0.28),roughness=0.6)
+S = 16 if LOD==0 else 6
+# board: four planks, two battens behind, a rail with a moulded edge that carries the hooks
+_t = [box(2.2-0.01*sin(i*5),0.024,0.172,at=(0.004*sin(i*9),0.012,-0.2625+0.175*i)) for i in range(4)]
+_t = [bevel(m,sharp,0.004,segs=2) for m in _t] if LOD==0 else _t
+def rail(z) = extrude2d([(0,-0.016),(-0.018,-0.016),(-0.024,-0.008),(-0.024,0.004),(-0.016,0.01),(-0.012,0.016),(0,0.016)] if LOD<2 else [(0,-0.016),(-0.022,-0.016),(-0.022,0.012),(0,0.016)],-1.1,1.1,plane="yz") | move(0,0,z)
+tablero = wood(union(_t + [rail(0.3)] + [box(0.07,0.02,0.66,at=(x,0.034,0)) for x in [-0.9,0.9]]))
+# a blade lofted down its length from (depth, back, edge, thickness): flat faces and a ground edge
+def sec(b,e,t) = [(b,-t/2),(e+(b-e)*0.38,-t/2),(e,-0.0002),(e,0.0002),(e+(b-e)*0.38,t/2),(b,t/2)]
+def blade(P) = loft([(-z,sec(b,e,t)) for (z,b,e,t) in P])
+# handle: two scales over the tang, swelling to the butt; h long, w wide
+def grip(h,w) = loft([(-z*h,ellipse2d(w/2*k,0.0095*q,segs=S)) for (z,k,q) in ([(0,0.55,0.5),(0.03,0.86,0.86),(0.1,1.05,1),(0.28,0.98,1.05),(0.5,0.84,1),(0.72,0.9,0.98),(0.93,0.98,0.9),(1,0.94,0.78)] if LOD==0 else [(0,0.7,0.8),(0.3,1,1),(0.6,0.85,1),(1,0.94,0.85)])])
+def bolster(h,w) = box(w*0.96,0.021,0.014,at=(0,0,-h-0.004)) | bevel(all,0.003) if LOD==0 else box(w*0.96,0.021,0.014,at=(0,0,-h-0.004))
+_cook = [(0.11,-0.014,0.03,0.0034),(0.125,-0.015,0.033,0.0034),(0.25,-0.013,0.031,0.003),(0.33,-0.009,0.022,0.0024),(0.375,-0.002,0.009,0.0016),(0.39,0.003,0.0045,0.0008)]
+_bone = [(0.105,-0.011,0.015,0.003),(0.15,-0.01,0.009,0.003),(0.2,-0.009,0.007,0.0026),(0.255,-0.006,0.004,0.002),(0.275,-0.001,0.0004,0.0008)]
+_ham = [(0.115,-0.012,0.014,0.0028),(0.3,-0.0115,0.013,0.0025),(0.43,-0.011,0.0115,0.002),(0.455,-0.006,0.007,0.0016),(0.462,-0.001,0.002,0.001)]
+_pare = [(0.095,-0.009,0.011,0.0024),(0.14,-0.0085,0.0105,0.0022),(0.175,-0.004,0.006,0.0016),(0.188,0.0005,0.0015,0.0008)]
+_cleave = [(0.12,-0.02,0.024,0.006),(0.13,-0.03,0.06,0.006),(0.3,-0.03,0.062,0.005),(0.306,-0.026,0.058,0.005)]
+_bread = [(0.115,-0.014,0.013,0.0028),(0.33,-0.014,0.013,0.0024),(0.352,-0.012,0.005,0.0018)]
+_shape = [_cook,_bone,_ham,_pare,_bread,_cook,_pare,_bone]
+_hl = [0.115,0.11,0.12,0.1,0.12,0.115,0.1,0.11]
+_hw = [0.03,0.026,0.027,0.022,0.028,0.03,0.022,0.026]
+_x = [-0.98,-0.84,-0.7,-0.56,-0.42,0.42,0.6,0.86]
+_k = range(8)
+_teeth = [cyl(0.0045,0.02,segs=6,axis=y,at=(0.0155,0,-0.13-i*0.0085)) for i in range(23)]
+_bl = [blade(_shape[i]) for i in _k]
+_bl2 = [_bl[4] | cut(union(_teeth)) if LOD==0 else _bl[4]]
+_all = [(_bl2[0] if i==4 else _bl[i]) | rot(0,4*sin(i*3.1),0) | move(_x[i],-0.034-0.002*(i%2),0.285) for i in _k]
+# the cleaver, with the hole it hangs from, and the sickle, one thin crescent
+_cl = [blade(_cleave) | cut(cyl(0.008,0.05,segs=S,axis=y,at=(-0.012,0,-0.285))) | move(-0.24,-0.036,0.285)]
+def hoz(k,o) = (0.104+0.118*cos(pi*(1+1.16*k))*o, 0.045+0.15*sin(pi*(1+1.16*k))*o)
+_n = 22 if LOD==0 else 9
+_hz = [extrude2d([hoz(i/_n,1.0) for i in range(_n+1)] + [hoz(1-i/_n,0.985-0.17*sin(pi*(0.1+0.88*(1-i/_n)))) for i in range(1,_n+1)],-0.0012,0.0012,plane="xz") | move(0,-0.036,0.112)]
+# shears: two blades crossed on a screw, rings of iron
+def half(s) = union([loft([(0.0,sec(-0.009,0.009,0.004)),(-0.07,sec(-0.007,0.007,0.0036)),(-0.15,sec(-0.001,0.002,0.0016))]), box(0.011,0.005,0.05,at=(0,0,0.022))]) | rot(0,s*9,0)
+_sh = [half(s) | move(x,-0.033-0.0022*s,z) for (x,z) in [(0.31,0.2),(0.74,0.2)] for s in [-1,1]]
+aceros = steel(union(_all + _cl + _hz + _sh))
+_gr = [grip(_hl[i],_hw[i]) | rot(0,4*sin(i*3.1),0) | move(_x[i],-0.034-0.002*(i%2),0.285) for i in _k]
+cachas = wood(union([_gr[i] for i in [0,2,4,5,7]] + [grip(0.125,0.034) | move(-0.24,-0.036,0.285)] + [revolve([(0,-0.13),(0.013,-0.128),(0.0165,-0.11),(0.0125,-0.07),(0.0145,-0.03),(0.011,-0.004),(0.008,0),(0,0)],segs=S) | move(-0.015,-0.036,0.281)]))
+cuerno = horn(union([_gr[i] for i in [1,3,6]]))
+_ring = [torus(0.019,0.0042,segs=S+6,rings=8 if LOD==0 else 4) | rot(90,0,0) | scale(1,1,1.3) | move(x+s*0.024,-0.034,z+0.066) for (x,z) in [(0.31,0.2),(0.74,0.2)] for s in [-1,1]]
+_bo = [bolster(_hl[i],_hw[i]) | rot(0,4*sin(i*3.1),0) | move(_x[i],-0.034-0.002*(i%2),0.285) for i in _k]
+_hooks = [arc_tube(center=(0,-0.03,0),rx=0.012,rz=0.014,start=-180,end=20,r=0.0022) | move(x,0,0.3) for x in _x + [-0.24,-0.015,0.286,0.334,0.716,0.764]]
+_riv = [cyl(0.0032,0.0225,segs=9,axis=y) | move(0,0,-_hl[i]*q) | rot(0,4*sin(i*3.1),0) | move(_x[i],-0.034-0.002*(i%2),0.285) for i in _k for q in [0.25,0.52,0.8]]
+_scr = [cyl(0.006,0.014,segs=12,axis=y,at=(x,-0.033,0.197)) for x in [0.31,0.74]]
+herrajes = iron(union(_ring + _bo + _scr + (_hooks + _riv if LOD==0 else [])))
+# second row: small knives and a file pushed behind a strip that is tacked to the board between one and the next
+_x2 = [-0.88,-0.78,-0.6,-0.5,-0.33,-0.12,0.24,0.54,0.7,0.95]
+_s2 = [_pare,_bone,_pare,_bone,_pare,_bone,_pare,_bone,_pare,_pare]
+_j = range(10)
+menores = steel(union([blade(_s2[i]) | scale(0.86,1,0.86) | rot(0,5*sin(i*2.3+1),0) | move(_x2[i],-0.01,-0.095) for i in _j] + [loft([(0,rect2d(0.022,0.004)),(-0.15,rect2d(0.018,0.0035)),(-0.18,rect2d(0.008,0.002))]) | move(0.07,-0.007,-0.16)]))
+mangos = wood(union([grip(0.085,0.024) | rot(0,5*sin(i*2.3+1),0) | move(_x2[i],-0.012,-0.095) for i in _j] + [revolve([(0,-0.001),(0.009,0),(0.012,0.02),(0.0135,0.06),(0.01,0.085),(0,0.09)],segs=S) | move(0.07,-0.013,-0.16)]))
+_xs = [-1.08] + [(_x2[i]+_x2[i+1])/2 for i in range(5)] + [-0.02,0.15,0.39,0.62,0.83,1.08]
+_kx = [-0.88,-0.78,-0.6,-0.5,-0.33,-0.12,0.07,0.24,0.54,0.7,0.95]
+tira = horn(union([extrude2d([(_xs[i],-0.001),(_xs[i]+0.01,-0.0045),(_kx[i]-0.016,-0.0165),(_kx[i]+0.016,-0.0165),(_xs[i+1]-0.01,-0.0045),(_xs[i+1],-0.001)],-0.205,-0.178) for i in range(11)]))
+tachuelas = iron(union([sphere(0.0045,segs=8,rings=4) | scale(1,0.7,1) | move(x,-0.0035,-0.1915) for x in _xs] if LOD==0 else [box(0.005,0.005,0.005,at=(_xs[0],-0.003,-0.19))]))

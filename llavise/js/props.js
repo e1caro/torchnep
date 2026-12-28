@@ -6,7 +6,7 @@ import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
-import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha } from './objetos.js';
+import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -323,7 +323,7 @@ export function makeProps(M) {
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
   const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && (!half() || /^farol$|^brazo/.test(n)) && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (M.piezas[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
-  const OB = objetos(M);   // the things seen from half a metre (js/objetos.js)
+  const OB = objetos(M), FM = formas(M);   // the things seen from half a metre (js/objetos.js)
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
@@ -423,26 +423,8 @@ export function makeProps(M) {
     b.add(M.marmol, G.geometry()); return b.group('tambor');
   };
   /** A chest of planks with a round lid, bound in iron: w along X, its front to +Z, standing on y 0. Solid. */
-  P.arca = ({ w = 1.3, d = 0.6, h = 0.62, seed = 1 } = {}) => {
-    const b = new Build(), y0 = 0.07, hb = h * 0.66, rl = h - hb, fineHere = !plain() && !half(), n = fineHere ? 4 : 1, t = 0.022, F = k => dice(k, seed, 3.3), W = M.madera, I = M.hierro, B = (mat, a, c, e, x, y, z, r = 0.004, rx = 0) => b.add(mat, plain() ? box(a, c, e) : cuboid(a, c, e, r), x, y, z, rx);
-    b.col(w, h, d, 0, h / 2, 0); const grain = g => { const U = g.attributes.uv, a = F(b.parts.size + g.id % 97) * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + a, U.getY(i) + a * 1.7); return g; };
-    for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const c = (hb - y0) / n; b.add(W, grain(plain() ? box(w, c, t) : cuboid(w - 0.004, c - 0.003, t, 0.004)), 0, y0 + c * (i + 0.5), s * (d / 2 - t / 2) + (fineHere ? (F(i * 3 + s) - 0.5) * 0.004 : 0)); b.add(W, grain(plain() ? box(t, c, d - 2 * t) : cuboid(t, c - 0.003, d - 2 * t, 0.004)), s * (w / 2 - t / 2 - 0.006), y0 + c * (i + 0.5), 0); }
-    b.add(W, box(w - 0.03, 0.02, d - 0.03), 0, y0 + 0.01, 0); b.add(W, box(w - 0.05, 0.01, d - 0.05), 0, hb - 0.006, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) B(W, 0.075, y0 + 0.02, 0.075, x * (w / 2 - 0.05), (y0 + 0.02) / 2, z * (d / 2 - 0.05), 0.008);   // feet
-    // the lid: staves on a curve, and the two round ends
-    const m = fineHere ? 9 : half() ? 6 : 4, A = PI, at = (k, r) => { const a = A * (1 - k); return [cos(a) * r[0], sin(a) * r[1]]; }, R0 = [d / 2 + 0.012, rl], arc = (r, k0, k1, q) => Array.from({ length: q + 1 }, (_, i) => at(k0 + (k1 - k0) * i / q, r));
-    const strip = (mat, r0, r1, x0, x1, k0, k1, q, u) => { const G = new Malla(256), O = arc(r0, k0, k1, q), N = O.map(([z, y]) => { const c = z / (r0[0] ** 2), e = y / (r0[1] ** 2), l = hypot(c, e) || 1; return [c / l, e / l]; }), base = G.nv; G.room((q + 1) * 2 + 8, q * 6 + 24); O.forEach(([z, y], i) => { for (const x of [x0, x1]) G.v(x, hb + y, z, 0, N[i][1], N[i][0], i / q * (k1 - k0) * 1.4 + u, x); }); for (let i = 0; i < q; i++) G.q(base + i * 2, base + i * 2 + 2, base + i * 2 + 3, base + i * 2 + 1);
-      for (const [x, s] of [[x0, -1], [x1, 1]]) { const I0 = arc(r1, k0, k1, q), v = G.nv; G.room((q + 1) * 2, q * 6); O.forEach(([z, y], i) => { G.v(x, hb + y, z, s, 0, 0, z, y); G.v(x, hb + I0[i][1], I0[i][0], s, 0, 0, I0[i][0], I0[i][1]); }); for (let i = 0; i < q; i++) s > 0 ? G.q(v + i * 2, v + i * 2 + 2, v + i * 2 + 3, v + i * 2 + 1) : G.q(v + i * 2, v + i * 2 + 1, v + i * 2 + 3, v + i * 2 + 2); }
-      for (const [i, s] of [[0, 1], [q, -1]]) { const I0 = arc(r1, k0, k1, q)[i], o = O[i], v = G.nv, nx = N[i][1] * s, ny = -N[i][0] * s; G.room(4, 6); for (const [p, x] of [[o, x0], [o, x1], [I0, x1], [I0, x0]]) G.v(x, hb + p[1], p[0], 0, ny, nx, x, p[1]); s > 0 ? G.q(v, v + 1, v + 2, v + 3) : G.q(v, v + 3, v + 2, v + 1); }
-      b.add(mat, G.geometry()); };
-    for (let i = 0; i < m; i++) strip(W, R0, [R0[0] - t, R0[1] - t], -w / 2 - 0.01, w / 2 + 0.01, (i + (fineHere ? 0.012 : 0)) / m, (i + 1 - (fineHere ? 0.012 : 0)) / m, fineHere ? 3 : 1, F(i + 40) * 3);
-    { const G = new Malla(128), q = fineHere ? 24 : 8, O = arc([R0[0] - t, R0[1] - t], 0, 1, q); for (const s of [-1, 1]) { const v = G.nv; G.room(q + 2, q * 3); G.v(s * (w / 2 - 0.012), hb, 0, s, 0, 0, 0, 0); for (const [z, y] of O) G.v(s * (w / 2 - 0.012), hb + y, z, s, 0, 0, y, z); for (let i = 0; i < q; i++) s > 0 ? G.t(v, v + 1 + i, v + 2 + i) : G.t(v, v + 2 + i, v + 1 + i); } b.add(W, G.geometry()); }
-    // iron: three bands that go over the lid and down the front, corners, hinges' nails, the lock and two handles
-    const X = [-w * 0.34, 0, w * 0.34], nail = (x, y, z, r, tilt) => { if (fineHere) b.add(I, lathe([[0.0105, 0], [0.0095, 0.004], [0.005, 0.007], [0, 0.0078]], 8), x, y, z, tilt); };
-    for (const x of X) { const e = 0.026; strip(I, [R0[0] + 0.004, R0[1] + 0.004], R0, x - e, x + e, 0.02, 0.98, fineHere ? 26 : 6, x); if (x) for (const s of [-1, 1]) { B(I, e * 2, hb - y0 - 0.02, 0.005, x, (hb + y0) / 2, s * (d / 2 + 0.002), 0.0015); for (const y of [y0 + 0.05, (hb + y0) / 2, hb - 0.05]) nail(x, y, s * (d / 2 + 0.004), 0, s * PI / 2); } for (const k of [0.09, 0.3, 0.5, 0.7, 0.91]) { const [z, y] = at(k, [R0[0] + 0.003, R0[1] + 0.003]); nail(x, hb + y, z, 0, Math.atan2(z / R0[0] ** 2, y / R0[1] ** 2)); } }
-    for (const x of [-1, 1]) for (const s of [-1, 1]) { B(I, 0.055, hb - y0, 0.005, x * (w / 2 - 0.024), (hb + y0) / 2, s * (d / 2 + 0.002), 0.0015); B(I, 0.005, hb - y0, 0.055, x * (w / 2 - 0.003), (hb + y0) / 2, s * (d / 2 - 0.024), 0.0015); for (const y of [y0 + 0.04, (hb + y0) / 2, hb - 0.04]) nail(x * (w / 2 - 0.028), y, s * (d / 2 + 0.004), 0, s * PI / 2); }
-    B(I, 0.13, 0.15, 0.007, 0, hb - 0.1, d / 2 + 0.003, 0.002); B(I, 0.05, 0.13, 0.012, 0, hb - 0.015, d / 2 + 0.016, 0.004); if (fineHere) { b.add(M.negro, cuboid(0.009, 0.026, 0.004, 0.001), 0.0, hb - 0.125, d / 2 + 0.007); for (const x of [-1, 1]) for (const y of [-0.035, -0.165]) nail(x * 0.053, hb + y, d / 2 + 0.006, 0, PI / 2);
-      for (const s of [-1, 1]) { const g = new Malla(512); fineTube(g, flow([[s * (w / 2), hb * 0.68, -0.075], [s * (w / 2 + 0.028), hb * 0.66, -0.07], [s * (w / 2 + 0.034), hb * 0.52, -0.045], [s * (w / 2 + 0.034), hb * 0.52, 0.045], [s * (w / 2 + 0.028), hb * 0.66, 0.07], [s * (w / 2), hb * 0.68, 0.075]], 4), 0.0075, 0.0075, 8); b.add(I, g.geometry()); for (const z of [-0.075, 0.075]) B(I, 0.006, 0.05, 0.05, s * (w / 2 - 0.002), hb * 0.68, z, 0.002); } }
-    return b.group('arca');
+  P.arca = ({ w = 1.3, d = 0.6, h = 0.62 } = {}) => {   // tools/sculta/arca.sculta
+    const b = new Build(); b.col(w, h, d, 0, h / 2, 0); if (!FM.put(b, 'arca', 0, 0, 0, 0, 0, 0, [w / 1.4, h / 0.66, d / 0.62])) { b.add(M.madera, box(w, h * 0.66, d), 0, h * 0.33, 0); b.add(M.madera, tube([[-w / 2, h * 0.66, 0], [w / 2, h * 0.66, 0]], h * 0.34, 10, { cap: true })); } return b.group('arca');
   };
   /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
   P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1 } = {}) => {
@@ -724,7 +706,7 @@ export function makeProps(M) {
     },
     afilador(b, R) {
       b.at(0.05, 0, 0.35, 0, PI / 2 - 0.25, 0, 1, () => bicycle(b)); // the grinder's bicycle, up on its stand
-      b.at(-0.0, 0, -0.62, 0, 0, 0, 1, () => { b.add(M.madera, box(2.2, 0.7, 0.03), 0, 1.6, -0.1); for (let i = 0; i < 13; i++) { const x = -1.0 + i * 0.165; if (i % 4 === 3) scissors(b, x, 1.84, -0.06, R.r(0.8, 1.1)); else knife(b, x, 1.9 - (i % 3) * 0.02, -0.07, R.r(0.24, 0.4), i); } for (let i = 0; i < 9; i++) knife(b, -0.95 + i * 0.24, 1.46, -0.07, R.r(0.16, 0.24), i + 3); });
+      if (!FM.put(b, 'cuchillos', 0, 1.62, -0.7)) b.at(-0.0, 0, -0.62, 0, 0, 0, 1, () => { b.add(M.madera, box(2.2, 0.7, 0.03), 0, 1.6, -0.1); for (let i = 0; i < 13; i++) { const x = -1.0 + i * 0.165; if (i % 4 === 3) scissors(b, x, 1.84, -0.06, R.r(0.8, 1.1)); else knife(b, x, 1.9 - (i % 3) * 0.02, -0.07, R.r(0.24, 0.4), i); } for (let i = 0; i < 9; i++) knife(b, -0.95 + i * 0.24, 1.46, -0.07, R.r(0.16, 0.24), i + 3); });
       b.at(1.25, 0, 0.75, 0, -0.4, 0, 1, () => { if (!OB.put(b, 'caja1', 0, 0, 0, 0, 0, 0, [0.45 / 0.56, 0.41 / 0.39, 0.34 / 0.42])) { crate(b, 0.45, 0.4, 0.34); b.add(M.maderaClara, box(0.44, 0.02, 0.33), 0, 0.4, 0); } if (!OB.put(b, 'asperon', -0.04, 0.41, 0.04, 0, 0.3)) b.add(M.piedra, box(0.24, 0.05, 0.08), -0.04, 0.435, 0.04, 0, 0.3); panflute(b, 0.02, 0.415, -0.09); }); b.at(-1.28, 0, 0.7, 0, 0.5, 0, 1, () => { if (OB.put(b, 'cubo')) { ['black', 'plum', 'navy'].forEach((t, i) => OB.put(b, 'paraguas', 0.05 * i - 0.05, 0.02, 0.02 * (i - 1), 0.1 - i * 0.1, i * 2, 0.14 - i * 0.14, 0.95, { tint: HEX(t) })); return; } b.add(M.plata, lathe([[0.12, 0], [0.15, 0.24], [0.155, 0.25], [0.14, 0.24], [0, 0.2]], 10)); ['black', 'plum', 'navy'].forEach((t, i) => b.at(0.03 * i - 0.03, 0.02, 0, 0.1 - i * 0.12, 0, 0.12 - i * 0.12, 1, () => { b.add(GE(), tint(lathe([[0.006, 0.05], [0.032, 0.4], [0.008, 0.6]], 6), t)); b.add(M.maderaClara, rod([0, 0.58, 0], [0, 0.76, 0], 0.01, 4, true)); })); });
     },
   };
