@@ -13,12 +13,14 @@ export const CHAPTERS = [
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
   { id: 'ch12', title: 'Dios abrirá', load: () => import('./ch12.js') },
   { id: 'ch12b', n: 'Epílogo', title: 'Agosto', hidden: true, load: () => import('./ch12b.js') },   // played after ch12; not listed in the menu
+  { id: 'alameda', n: 'Prueba', title: 'La Alameda de Hércules', hidden: true, load: () => import('./alameda.js') },   // a walk to try the level, only by address: ?ch=alameda. No story yet
 ];
 export const DISTRICTS = {
   santacruz: () => import('../districts/santacruz.js'), jueves: () => import('../districts/jueves.js'), muerte: () => import('../districts/muerte.js'),
   banos: () => import('../districts/banos.js'), santaines: () => import('../districts/santaines.js'), triana: () => import('../districts/triana.js'),
   castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
+  alameda: () => import('../districts/alameda.js'),
 };
 // Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
 export const UPGRADES = [
