@@ -150,7 +150,7 @@ export class Gfx {
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
     this.scene.add(this.world, this.actors, this.camera);
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
-    this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null;
+    this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); this.scene.add(this.hemi);
     const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0;
@@ -200,7 +200,14 @@ export class Gfx {
     this.grade = new GradeEffect(); this.finish = new FinishEffect();
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
     composer.addPass(this.finalPass = new EffectPass(this.camera, this.bloom, this.grade, this.tone, this.finish));
-    this.applyMood();
+    this.applyMood(); this.warmPost();
+  }
+
+  /** The shaders of the picture's finish, asked for at the very start: the driver makes them while the rest of the game loads. */
+  warmPost() {
+    const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), last = this.finalPass.fullscreenMaterial, seen = new Set(), geo = new THREE.PlaneGeometry(2, 2);
+    const look = (o, deep) => { if (!o || typeof o !== 'object' || seen.has(o) || ArrayBuffer.isView(o)) return; seen.add(o); if (o.isMaterial) { if (o !== last) S.add(new THREE.Mesh(geo, o)); return; } if (deep > 0 && !o.isObject3D && !o.isTexture && !o.isWebGLRenderer && !(o instanceof Node)) for (const v of o instanceof Map ? o.values() : Object.values(o)) look(v, deep - 1); };
+    try { for (const p of this.composer.passes) if (p !== this.renderPass) look(p, 4); r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera); S.clear(); S.add(new THREE.Mesh(geo, last)); r.setRenderTarget(null); r.compile(S, this.camera); } catch (e) { console.warn('shaders of the finish:', e.message); } finally { r.setRenderTarget(was); }
   }
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
@@ -325,7 +332,7 @@ export class Gfx {
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); for (const o of off) o.visible = true; off.length = 0;
+    this.inMirror?.(true); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
@@ -398,7 +405,15 @@ export class Gfx {
     for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
+  /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
+  async warm() {
+    const r = this.renderer, was = r.getRenderTarget(); let p = null;
+    try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
+    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.hold = 0;
+  }
+
   render(dt) {
+    if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();

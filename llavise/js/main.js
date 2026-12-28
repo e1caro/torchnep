@@ -60,7 +60,7 @@ async function start(saved) {
   async function title() {
     input.unlock(); input.wantLock = false;
     if (!eng.world?.done || game.chapter) { try { game.token++; game.chapter = null; const d = (await (await import('./chapters/index.js')).DISTRICTS.santacruz()).default; await game.build(d, { variant: 'title' }); const p = eng.world.points.title ?? eng.world.points.start ?? new THREE.Vector3(); player.teleport(p, p.yaw ?? 0); const a = eng.world.points.titleCam ?? p.clone().add(new THREE.Vector3(0, 2.2, 7)), b = eng.world.points.titleLook ?? p.clone().add(new THREE.Vector3(0, 2.4, -6)); cam.shot(a.clone().setY(a.y + (eng.world.points.titleCam ? 0 : 0)), b, { fov: 40, move: new THREE.Vector3(0.05, 0.012, 0) }); player.char.root.visible = !!eng.world.points.title; } catch (e) { console.error('title scene', e); } }
-    audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
+    await gfx.warm(); audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
     let r; do r = await ui.menu({ canContinue: game.hasSave, chapters: game.chapterList(), version: '1.0' });
     while (r.action === 'chapter' && game.state.beat && !(await ui._confirm('¿Empezar este capítulo?', 'La partida sigue desde ahí y se pierde el punto por donde ibas. Las llaves, los azulejos y el duende no se pierden.')));   // it is the one save there is
     eng.onGesture(); player.char.root.visible = true; if (!isTouch) { input.wantLock = true; input.lock(); }

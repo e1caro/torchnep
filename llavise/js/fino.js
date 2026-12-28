@@ -7,6 +7,20 @@ import { Q } from './core.js';
 
 /** Are we drawing fine? Ask at the moment of building, the level may change between chapters. */
 export const fine = () => (Q.detail ?? 1) > 1;
+let flat = 0;
+/** Are we making the plain version of a part that also has a fine one? */
+export const plain = () => flat > 0;
+/** On the fine levels: part -> { made: what it was built of, make: builds it again in plain shapes }. js/world.js draws the plain one far away. */
+export const plainOf = new WeakMap();
+/** Every part of a builder can be made twice, fine and plain. What a district changed in the fine one after it was built (lamps put out, a piece taken away or made loose) is changed in the plain one too. */
+export function twofold(K) {
+  const again = (f, a, g, was) => { const d = Q.detail; let q; Q.detail = 1; flat++; try { q = f(...a); } finally { Q.detail = d; flat--; } if (!q?.isObject3D) return null;
+    const now = new Set(), other = new Map(), gone = new Set(); g.traverse(n => now.add(n));
+    for (const [n, m, dyn] of was) { if (!now.has(n)) { if (n.name) gone.add(n.name); continue; } if (n.userData.dynamic && !dyn) n.traverse(c => { if (c.isMesh) other.set(c.material, null); }); if (n.isMesh && (n.material !== m || !n.visible)) other.set(m, n.visible ? n.material : null); }
+    const out = []; q.traverse(n => { if (n !== q && gone.has(n.name)) out.push(n); else if (n.isMesh && other.has(n.material)) { const m = other.get(n.material); if (m) n.material = m; else n.visible = false; } }); for (const n of out) n.removeFromParent(); return q; };
+  for (const k in K) if (typeof K[k] === 'function') { const f = K[k]; K[k] = (...a) => { const g = f(...a); if (g?.isObject3D && fine()) { const was = []; g.traverse(n => was.push([n, n.material, !!n.userData.dynamic])); plainOf.set(g, { made: new Set(was.map(w => w[0])), make: () => again(f, a, g, was) }); } return g; }; }
+  return K;
+}
 /** 1 on high, 1.4 on ultra: what a count of segments is multiplied by. */
 const K = () => Q.detail >= 5 ? 1.4 : 1;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2;
@@ -256,7 +270,7 @@ export function rim(b, mat, path, z, r, s = 1) {
 }
 /** A leaf of the joiner's sheet with its real relief (R: M.relieve[cell]) over the box x0..x1, y0..y1 in the plane z. s: which way it looks; flip: mirrored; arch: its head is a half circle; n: how near. */
 export function relief(b, R, cell, x0, x1, y0, y1, z, s, flip, arch, n, lock = null) {   // lock: [x, y] of a plate nailed over it, no stud under that
-  const { P, I } = (Q.detail >= 5 ? n >= 2 ? R.f : n === 1 ? R.m : R.l : n > 2 ? R.f : n === 2 ? R.m : R.l), g = b._b('puertas'), nv = P.length / 3, k = g.nv, W = x1 - x0, H = y1 - y0, X = cell % 4, Y = cell >> 2, e = 0.003, mirror = (s > 0) === flip, r = W / 2, cy = y1 - r, cx = (x0 + x1) / 2; g.room(nv, I.length);
+  const { P, I } = (Q.detail >= 5 ? n >= 2 ? R.f : n === 1 ? R.m : R.l : n >= 2 ? R.m : R.l), g = b._b('puertas'), nv = P.length / 3, k = g.nv, W = x1 - x0, H = y1 - y0, X = cell % 4, Y = cell >> 2, e = 0.003, mirror = (s > 0) === flip, r = W / 2, cy = y1 - r, cx = (x0 + x1) / 2; g.room(nv, I.length);
   for (let i = 0; i < nv; i++) { let u = P[i * 3], v = P[i * 3 + 1] / 2, h = P[i * 3 + 2], x = x0 + (mirror ? 1 - u : u) * W, y = y0 + v * H; if (lock && Math.abs(x - lock[0]) < 0.085 && Math.abs(y - lock[1]) < 0.13) h = Math.min(h, 0.001); if (arch && y > cy) { const d = Math.hypot(x - cx, y - cy); if (d > r) { x = cx + (x - cx) / d * r; y = cy + (y - cy) / d * r; h = -0.012; u = (x - x0) / W; if (mirror) u = 1 - u; v = (y - y0) / H; } } g.v(x, y, z + s * h, 0, 0, s, (X + e + u * (1 - 2 * e)) / 4, (Y + e / 2 + v * (1 - e)) / 2); }
   for (let i = 0; i < I.length; i += 3) if (flip) g.t(k + I[i], k + I[i + 2], k + I[i + 1]); else g.t(k + I[i], k + I[i + 1], k + I[i + 2]); b.tris += I.length / 3;
 }
@@ -409,7 +423,7 @@ export function tread(b, mat, x0, y0, z0, x1, y1, z1, ends = true, dip = 0.016) 
 }
 /** Kerb stones laid end to end along X from x0 to x1, each worn and settled in its own way; their backs at z0, their faces at z1. */
 export function kerb(b, mat, x0, x1, z0, z1, top, seed = 1) {
-  let x = x0, i = 0; while (x < x1 - 0.05) { let l = 0.62 + 0.5 * dice(i, seed, 3); if (x1 - x - l < 0.35) l = x1 - x; const h = top + (dice(i, seed, 5) - 0.4) * 0.014, z = z1 + (dice(i, seed, 7) - 0.5) * 0.024, a = (dice(i, seed, 9) - 0.5) * 0.012; b.push(x + l / 2, 0, 0, a); tread(b, mat, -l / 2 + 0.004, -0.02, z0, l / 2 - 0.004, h, z, true, 0.006 * dice(i, seed, 11)); b.pop(); x += l; i++; }
+  let x = x0, i = 0; if (plain()) { b.box(mat, x0, -0.02, z0, x1, top - 0.004, z1, 'bk'); return; } while (x < x1 - 0.05) { let l = 0.62 + 0.5 * dice(i, seed, 3); if (x1 - x - l < 0.35) l = x1 - x; const h = top + (dice(i, seed, 5) - 0.4) * 0.014, z = z1 + (dice(i, seed, 7) - 0.5) * 0.024, a = (dice(i, seed, 9) - 0.5) * 0.012; b.push(x + l / 2, 0, 0, a); tread(b, mat, -l / 2 + 0.004, -0.02, z0, l / 2 - 0.004, h, z, true, 0.006 * dice(i, seed, 11)); b.pop(); x += l; i++; }
 }
 /** A baluster of turned iron, 1 m high. */
 export const baluster = n => stamp('balaustre' + n + Q.detail, m => turn(m, 0, 0, 0, [[0.0085, 0], [0.0085, 0.1], [0.0155, 0.108], [0.0155, 0.126], [0.0085, 0.136], [0.0105, 0.2], [0.0185, 0.29], [0.0125, 0.4], [0.008, 0.458], [0.0155, 0.468], [0.0155, 0.488], [0.008, 0.498], [0.0095, 0.62], [0.013, 0.7], [0.009, 0.81], [0.0085, 1]], { sides: n > 1 ? Math.round(9 * K()) : n > 0 ? 6 : 5, sub: 1, r: 0, u: 0.05 }));

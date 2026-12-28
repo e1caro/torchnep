@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
 import { tintPiece } from './mats.js';
-import { fine, Malla, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
+import { fine, plain, twofold, Malla, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 
@@ -308,7 +308,7 @@ export function makeProps(M) {
   const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
-  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, PZ[n].clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
+  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (PZ[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
@@ -349,7 +349,7 @@ export function makeProps(M) {
     if (green) { crown(green, rng(seed + 31), C.toArray(), [rx, ry, rx], k, LEAF, M.hojas && M.enseres, hang); b.add(HO(), green.geometry()); }
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), 0, 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w)); }
     b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
-    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
+    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit' + Q.detail, () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
   P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, Q.level === 'low' ? 1 : 2), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
@@ -515,7 +515,7 @@ export function makeProps(M) {
   const picture = (b, i, w, h, x, y, z, rx = 0, ry = 0) => { b.add(M.madera, box(w, h, 0.022, { skip: 'Z' }), x, y, z, rx, ry); b.at(x, y, z, rx, ry, 0, 1, () => b.add(GE(), inCell(quad(w, h), i), 0, 0, 0.0112)); };
   const goods = {
     llaves(b, R) {
-      const one = (k, l) => { if (!fine()) return keyCard(k, l); const g = memo('llave' + k % 8, () => keyGeo(k, 0.25, { bow: 11, sides: 5 })).clone(), s = l * 3.92; g.scale(s, s, s); return g; }, metal = k => fine() ? k % 4 === 1 ? M.bronce : k % 4 === 3 ? M.oro : M.hierro : KE();
+      const one = (k, l) => { if (!fine()) return keyCard(k, l); const g = memo('llave' + k % 8 + Q.detail, () => keyGeo(k, 0.25, { bow: 11, sides: 5 })).clone(), s = l * 3.92; g.scale(s, s, s); return g; }, metal = k => fine() ? k % 4 === 1 ? M.bronce : k % 4 === 3 ? M.oro : M.hierro : KE();
       const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const k = R.i(8); b.add(metal(k + i), one(k, R.r(l0, l1)), lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)); } };
       b.add(GE(), tint(sheet(12, 1, (u, v) => [(u - 0.5) * 2.3, lerp(0.9, 2.55, v), -0.755 + 0.012 * sin(u * 40)]), 'cream')); for (const [y, n] of [[2.3, 40], [1.97, 42], [1.64, 42], [1.31, 38]]) { b.add(M.hierro, rod([-1.14, y + 0.01, -0.72], [1.14, y + 0.01, -0.72], 0.008, 3)); row(n, -1.1, 1.1, y, -0.72, -0.72, 0.22, 0.34); }
       for (const s of [-1, 1]) { b.add(M.hierro, rod([s * 1.16, 2.1, -0.7], [s * 1.16, 2.1, 0.66], 0.008, 3)); row(20, s * 1.16, s * 1.16, 2.09, -0.6, 0.58, 0.17, 0.32, PI / 2); }
@@ -723,7 +723,7 @@ export function makeProps(M) {
     const wy = T + 0.95, R = 0.42; b.add(M.hierro, torus(R, 0.032, 22, 5), 0, wy, 0.42); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + 0.26; b.add(M.hierro, rod([cos(a) * 0.06, wy + sin(a) * 0.06, 0.42], [cos(a) * R, wy + sin(a) * R, 0.42], 0.02, 4)); b.add(M.maderaClara, rod([cos(a) * R, wy + sin(a) * R, 0.42], [cos(a) * (R + 0.15), wy + sin(a) * (R + 0.15), 0.42], 0.022, 5, true)); } b.add(M.bronce, lathe([[0.09, 0], [0.08, 0.05], [0.03, 0.08], [0, 0.085]], 9), 0, wy, 0.4, PI / 2); b.add(M.hierro, rod([0, wy, 0.44], [0, wy, -0.25], 0.04, 6)); for (const s of [-1, 1]) b.add(M.hierro, plate([[-0.2, -0.5], [0.2, -0.5], [0.07, 0.07], [-0.07, 0.07]], 0.05), 0, wy, s * 0.22); b.add(M.hierro, rod([-w * 0.3, wy - 0.12, 0], [w * 0.3, wy - 0.12, 0], 0.03, 6)); for (const s of [-1, 1]) { b.add(M.hierro, lathe([[0.03, -0.05], [0.13, -0.05], [0.13, 0.05], [0.03, 0.05]], 12, { flat: true, rmod: i => i % 2 ? 0.8 : 1.05 }), s * w * 0.22, wy - 0.12, 0.12, 0, 0, PI / 2); b.add(M.hierro, box(0.06, 0.5, 0.4), s * w * 0.3, wy - 0.25, 0); }
     b.ud.colliders.push({ type: 'box', size: [w, h, 0.14], pos: [0, h / 2, 0], rotY: 0, name: 'panel' }); const G = b.group('compuerta'); moving(G, D, 'panel'); Object.assign(G.userData.anchors, { lock: [0, h * 0.5, 0.12], wheel: [0, wy, 0.45], front: [0, 0, 1.2] }); return G;
   };
-  return P;
+  return twofold(P);
 }
 
 // ------------------------------------------------------------------ preview
