@@ -9,7 +9,7 @@ const own = m => { m.userData.own = true; return m; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /** Nine in the morning in summer: the sun already high over the roofs, warm on the walls, blue in the shade. */
-export const MORNING = { top: 0x4f8ad0, horizon: 0xf3dcc0, fog: 0xecd9c0, fogDensity: 0.0045, hemi: 1.75, hemiSky: 0xc9dcf5, keyI: 4.4, keyDir: [0.62, 0.85, 0.42], exposure: 1.18, sat: 1.04, envI: 1.1, shadowTint: 0xe2e6ff };
+export const MORNING = { top: 0x1c56b4, horizon: 0xc9d3e0, fog: 0xf0dcc0, fogDensity: 0.0042, hemi: 1.7, hemiSky: 0xdfe4f0, hemiGround: 0xf0b468, key: 0xffdcae, keyI: 12, keyDir: [0.75, 0.7, 0.42], exposure: 1.2, bloomThreshold: 1.05, sat: 1.14, contrast: 1.08, envI: 0.9, env: [0xc6d4ea, 0xe0a860, 0xffffff], shadowTint: 0xeeeaff, highTint: 0xfff4e0, vignette: 0.2 };
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 

@@ -321,6 +321,21 @@ export class Gfx {
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
   }
 
+  /**
+   * How a camera at `from` looking at `to` would see the world, as a small picture of distances in metres (w x h, the first row at the bottom):
+   * for choosing a place for the camera. It sees what the eye sees, also the parts that have no solid box. hide: roots to leave out.
+   */
+  peek(from, to, fov, hide = [], w = 48, h = 27) {
+    const r = this.renderer, K = this._peek ??= { rt: new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), cam: new THREE.PerspectiveCamera(fov, w / h, 0.08, 16), mat: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), px: new Uint8Array(w * h * 4), out: new Float32Array(w * h) }, c = K.cam;
+    c.fov = fov; c.position.copy(from); c.lookAt(to); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    const off = [this.sky, this.glow, this.pools, this.shaftMesh, ...this.waters, ...hide].filter(o => o?.visible), S = this.scene, bg = S.background, au = r.shadowMap.autoUpdate, col = r.getClearColor(new THREE.Color()), al = r.getClearAlpha(), rt = r.getRenderTarget();
+    for (const o of off) o.visible = false; S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
+    try { r.setRenderTarget(K.rt); r.clear(); r.render(S, c); r.readRenderTargetPixels(K.rt, 0, 0, w, h, K.px); }
+    finally { r.setRenderTarget(rt); r.setClearColor(col, al); S.overrideMaterial = null; S.background = bg; r.shadowMap.autoUpdate = au; for (const o of off) o.visible = true; }
+    const { near: n, far: f } = c, P = K.px; for (let i = 0, k = 0; i < K.out.length; i++, k += 4) { const d = (P[k] + P[k + 1] / 256 + P[k + 2] / 65536) / 256; K.out[i] = n * f / (f - (f - n) * d); }
+    return K.out;
+  }
+
   fadeOut(sec = 0.6, color = 0x000000) { this.grade.uniforms.get('fadeColor').value.set(color); this.fadeTo = 1; this.fadeSpeed = 1 / Math.max(0.01, sec); return new Promise(r => { this._fadeDone = r; }); }
   fadeIn(sec = 0.8) { this.fadeTo = 0; this.fadeSpeed = 1 / Math.max(0.01, sec); return new Promise(r => { this._fadeDone = r; }); }
   setBars(on) { this.barsTo = on ? 0.105 : 0; }

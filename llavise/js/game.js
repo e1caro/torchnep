@@ -282,7 +282,8 @@ export class Game {
     pl.aiming = free && this.state.inv.orange > 0 && inp.down('throw'); if (free && this.wasAim && !inp.down('throw')) this.throwOrange(); this.wasAim = pl.aiming;
     // the candil: light to see by, and to be seen by
     if (free && this.state.flags.candil && inp.take('lamp')) { this.candilOn = !this.candilOn; eng.audio?.sfx(this.candilOn ? 'candil_on' : 'candil_off'); this.hudCounts(); }
-    this.candil.intensity = damp(this.candil.intensity, this.candilOn ? 26 : 0, 8, dt); this.candil.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.45, pl.vis.y + 1.25, pl.vis.z + Math.cos(pl.yaw) * 0.45);
+    this.candilK = damp(this.candilK ?? 0, this.candilOn ? 1 : 0, 8, dt); this.candil.intensity = this.candilK * (26 - 22 * (eng.gfx.pK ?? 0));   // in a close shot it would burn out the face it lights
+    this.candil.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.45, pl.vis.y + 1.25, pl.vis.z + Math.cos(pl.yaw) * 0.45);
     if (this.candilOn) pl.light = Math.max(pl.light, 0.72 - 0.12 * (this.state.up.aceite ?? 0));
     pl.noiseK = 1 - 0.3 * (this.state.up.suela ?? 0);
     // HUD
