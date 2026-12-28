@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Q } from './core.js';
 import { numerosDeCasa } from './rotulo.js';
-import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice } from './fino.js';
+import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium } from './fino.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
@@ -224,7 +224,8 @@ function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7
   b.poly('hojas', P, [N, N, N, N], [[X + e, Y + e], [X + 1 - e, Y + e], [X + 1 - e, Y + 1 - e], [X + e, Y + 1 - e]].map(q => [q[0] / 4, q[1] / 4]));
 }
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
-function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5) {
+function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5, trail = null) {
+  if (SHEET && b.fino && PIECES) { const red = r() < 0.6, g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, () => r(), x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.6, way: trail && [trail[0], trail[1]] }); b.tris += (g.ni - t0) / 3; return; }
   if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
@@ -253,9 +254,9 @@ function vine(b, x0, x1, h, t, r) {
   }
   for (let i = 1; i < n; i++) { const g = G[i][5], l = 2 + Math.floor(r() ** 2 * 7); for (let q = 0; q < l; q++) card(b, q % 3 === 1 ? 'hoja' : 'flor', g[0] + (r() - 0.5) * 0.1, g[1] - 0.02 - q * 0.075, g[2] + 0.02, 0, 0.1, 1, 0.1 - q * 0.007, r); } // trailing ends
 }
-function pot(b, x, y, z, s, r, rich = true) {
-  b.lathe('barro', x, y, z, b.fino ? [[0, 0], [0.066 * s, 0], [0.072 * s, 0.01 * s], [0.098 * s, 0.14 * s], [0.12 * s, 0.146 * s], [0.128 * s, 0.158 * s], [0.13 * s, 0.186 * s], [0.124 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s], [0, 0.168 * s]] : [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
-  clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0);
+function pot(b, x, y, z, s, r, rich = true, trail = null) {
+  b.lathe('barro', x, y, z, b.fino && b.near(y) - b.far > 0 ? [[0, 0], [0.066 * s, 0], [0.072 * s, 0.01 * s], [0.098 * s, 0.14 * s], [0.12 * s, 0.146 * s], [0.128 * s, 0.158 * s], [0.13 * s, 0.186 * s], [0.124 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s], [0, 0.168 * s]] : [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
+  clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0, trail);
 }
 function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from the wall plane z, farol hung from its tip
   if (PIECES?.farol_l) { // the sculpted one, in the same space: on a wall it stands on its bracket, else it hangs
@@ -309,6 +310,7 @@ function rejaBox(b, x, y0, y1, z, w, proud, crown = true, maxBars = 9) { // the 
   for (let i = 1; i <= ns; i++) { const zz = z + proud * i / (ns + 1); b.bar('hierro', x - h, y0, y1, zz, 0.02, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.02, '+x'); }
   for (const y of rails) { b.box('hierro', x - h - 0.012, y - 0.013, zf - 0.016, x + h + 0.012, y + 0.013, zf + 0.017, 'blr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - 0.012, y - 0.013, z, x + s * h + 0.012, y + 0.013, zf + 0.012, s < 0 ? 'bfur' : 'bful'); }
   if (maxBars > 6) for (let i = 0; i <= n; i++) b.knot('hierro', x - h + w * i / n, rails[1], zf + 0.002, 0.027, 0.052); // cast knots where the bars cross
+  if (b.fino && crown && maxBars > 6 && b.near(y0) - b.far > 1 && (b.smith ?? 1) < 0.5) { const Y = rails[1], a = Math.min(0.05, w / n * 0.33), H = Math.min(0.17, (y1 - y0) * 0.1); for (let i = 0; i < n; i++) { const X = x - h + w * (i + 0.5) / n, s = i % 2 ? 1 : -1, P = scroll(0, 0, a, 0.9, Math.PI / 2, -s, 5, 0.35); b.ribbon('hierro', [...P.map(([p, q]) => [X + p * 0.8, Y + H + q]).reverse(), ...P.map(([p, q]) => [X - p * 0.8, Y - H - q + 0.0])], zf, 0.015, false); } } // a band of S scrolls over the middle rail
   if (crown) { // two scrolls and a spear, the copete
     const r = Math.min(0.13, w * 0.12), y = y1 - 0.02;
     for (const s of [-1, 1]) { const p = scroll(0, 0, r, 0.95, Math.PI, -1, 6, 0.35).map(([px, py]) => [x + s * (px * 1.25 + r * 1.65), y + py * 0.9 + r * 0.35]); b.ribbon('hierro', [[x + s * 0.02, y - 0.02], ...p], zf, 0.022, false); b.ribbon('hierro', [[x + s * h * 0.98, y1 - 0.05], [x + s * h * 0.8, y1 + 0.05], [x + s * h * 0.58, y1 + 0.045]], zf, 0.02, false); }
@@ -349,18 +351,22 @@ function balcony(b, { x = 0, y, w = 2.2, depth = 0.8, z, pots = 3, r, tile = 'az
     if (full) b.ribbon('hierro', scroll(0.13, -0.13, 0.1, 0.9, -Math.PI / 2, 1, 6, 0.4), 0, 0.024);
     b.pop(); }
   const n = Math.min(16, Math.max(4, Math.round(w / gap))), ns = slim ? 2 : Math.max(2, Math.round(depth / 0.22)), y0 = y + 0.03, y1 = y + rh;
-  for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
-  for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
+  // on the fine levels every house has its smith: bars that belly out over the street, turned balusters, or scrolls between straight bars
+  const smith = b.fino && full && !slim ? b.smith ?? dice(x, y, w) : 1, belly = smith < 0.4 ? 0.13 : 0, lathe = smith >= 0.4 && smith < 0.75, out = yy => { const t = (yy - y - 0.1) / 0.66; return t <= 0 || t >= 1 ? 0 : belly * Math.sin(Math.PI * t ** 0.72) ** 1.25; };
+  if (belly || lathe) { const g = b._b('hierro'), i0 = g.ni, lod = b.near(y + 0.5) - b.far, s = lod > 1 ? 8 : lod > 0 ? 5 : 4, T = lod > 0 ? [0.1, 0.16, 0.24, 0.33, 0.43, 0.54, 0.65, 0.76] : [0.1, 0.2, 0.34, 0.52, 0.76], rod = (X, Z, dx, dz) => { if (lathe) return lod > 0 ? g.put(baluster(lod), X, y0, Z, 1, y1 - y0, 1) : tube(g, [[X, y0, Z], [X, y1, Z]], 0.009, 0.009, 4, { caps: false }); tube(g, [[X, y0, Z], ...T.map(t => { const o = out(y + t); return [X + dx * o, y + t, Z + dz * o]; }), [X, y1, Z]], 0.0085, 0.0085, s, { caps: false }); };
+    for (let i = 1; i < n; i++) rod(x - h + w * i / n, zf - 0.02, 0, 1); for (let i = 1; i < ns; i++) for (const q of [-1, 1]) rod(x + q * h, zf - 0.02 - (depth - 0.02) * i / ns, q, 0); if (belly) { for (const q of [-1, 1]) rod(x + q * h, zf - 0.02, q * 0.8, 0.8); const Y = y + 0.36, o = out(Y) + 0.012, X = h + o, Z = zf - 0.02 + o; tube(g, [[x - X, Y, z], [x - X, Y, Z - o], [x - h - o * 0.8, Y, Z - o * 0.2], [x - h, Y, Z], [x + h, Y, Z], [x + h + o * 0.8, Y, Z - o * 0.2], [x + X, Y, Z - o], [x + X, Y, z]], 0.006, 0.011, lod > 1 ? 8 : 5, { up: [0, 1, 0], caps: false }); } else for (const q of [-1, 1]) b.bar('hierro', x + q * h, y, y1, zf - 0.02, 0.03); b.tris += (g.ni - i0) / 3; }
+  else for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
+  if (!belly && !lathe) for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
   if (b.fino) { const g = b._b('hierro'), i0 = g.ni, zr = zf - 0.02, n = b.near(y1) - b.far, q = 0.02, P = [[x - h, y1, z], [x - h, y1, zr - q], [x - h + q * 0.3, y1, zr - q * 0.3], [x - h + q, y1, zr], [x + h - q, y1, zr], [x + h - q * 0.3, y1, zr - q * 0.3], [x + h, y1, zr - q], [x + h, y1, z]]; tube(g, P, 0.026, 0.015, n > 1 ? 12 : 8, { up: [0, 1, 0], caps: false }); tube(g, P.map(p => [p[0], p[1] - 0.02, p[2]]), 0.014, 0.012, 4, { up: [0, 1, 0], caps: false }); b.tris += (g.ni - i0) / 3; } // the hand rail, round on top, goes round the corners in one piece
   for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), ...(b.fino ? [] : [[y1, 0.02]])]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
   if (!slim) { // cast knots half way up, and a frieze of rings under the hand rail
-    for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016, 0.026, 0.062);
-    if (full) for (let i = 0; i < n; i++) { const X = x - h + w * (i + 0.5) / n, R = Math.min(0.043, w / n / 2 - 0.008); b.ribbon('hierro', Array.from({ length: 9 }, (_, k) => [X + Math.cos(k * Math.PI / 4) * R, y + rh - 0.075 - Math.sin(k * Math.PI / 4) * R]), zf - 0.012, 0.012, false); }
+    if (!lathe) for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016 + out(y + 0.5), 0.026, 0.062);
+    if (smith >= 0.75 && smith < 1) for (let i = 0; i < n; i += 2) { const X = x - h + w * (i + 0.5) / n, a = Math.min(0.036, w / n * 0.27); for (const s of [-1, 1]) { const P = scroll(0, 0, a, 0.95, Math.PI / 2, -1, 6, 0.35); b.ribbon('hierro', [...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.62 + q]).reverse(), ...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.38 - q])], zf - 0.02, 0.014, false); } }
+    if (full) for (let i = 0; i < n; i += 1 + (b.far ?? 0)) { const X = x - h + w * (i + 0.5) / n, R = Math.min(0.043, w / n / 2 - 0.008); b.ribbon('hierro', Array.from({ length: 9 }, (_, k) => [X + Math.cos(k * Math.PI / 4) * R, y + rh - 0.075 - Math.sin(k * Math.PI / 4) * R]), zf - 0.012, 0.012, false); }
   }
   if (full) for (const s of [-1, 1]) b.lathe('ceramica', x + s * h, y1 + 0.01, zf - 0.02, [[0.012, 0], [0.045, 0.05], [0, 0.11]], 4);
   for (let i = 0; i < pots; i++) { // half stand on the floor behind the bars, half hang outside from iron rings
-    const f = pots === 1 ? 0.3 : (i + 0.5) / pots, X = x - h + 0.2 + (w - 0.4) * f + (r() - 0.5) * 0.1; if (i % 2 === 0) pot(b, X, y + 0.42 + r() * 0.1, zf + 0.13, 1, r); else pot(b, X, y, zf - 0.2, 1.35, r);
-    
+    const f = pots === 1 ? 0.3 : (i + 0.5) / pots, X = x - h + 0.2 + (w - 0.4) * f + (r() - 0.5) * 0.1; if (i % 2 === 0) pot(b, X, y + 0.42 + r() * 0.1 + (belly ? 0.26 : 0), zf + 0.13, 1, r, true, [0, 1, dice(X, y, w) < 0.65 ? 0.2 + 0.4 * dice(y, X, w) : 0.08]); else pot(b, X, y, zf - 0.2, 1.35, r);
   }
 }
 function blind(b, x, y, w, z, zRail, yRail, drop) { // esparto blind, hung from the lintel and thrown over the rail
@@ -443,7 +449,7 @@ const STYLES = {
 };
 function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1 } = {}) {
   const S = STYLES[style] ?? STYLES.santacruz, r = rng(seed * 7 + style.length * 101), z = d / 2, a = w / 2, H = floors * STOREY + Math.max(0, r.range(-0.15, 0.6)), info = { anchors: {} };
-  LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
+  if (b.fino) b.smith = dice(seed, w, 4.4); LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
   const wall = r.pick(S.wall); let trim = r.pick(S.trim), base = r.pick(S.base);
   if (trim === wall) trim = wall === 'cal' ? 'albero' : 'cal'; if (base === wall) base = wall === 'albero' ? 'almagra' : S.base.find(m => m !== wall && m.startsWith('azulejo')) ?? 'albero';
   if (wall === 'almagra' || wall === 'albero') trim = 'cal';
@@ -517,7 +523,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
     else if (b.fino) b.box('madera', x - 0.03, 0.02, zl - 0.03, x + 0.03, leafH, zl + 0.012, 'bulrt'); // the rebate behind the joint of the two leaves
     if (kind !== 'plank' && dw >= 1.15) for (const s of [-1, 1]) leafBody(b, { x0: s < 0 ? x - dw / 2 : x + 0.008, x1: s < 0 ? x - 0.008 : x + dw / 2, y0: 0.02, y1: leafH, z: zl + (s > 0 && r.chance(0.0) ? 0.05 : 0), cell, flip: s > 0, studs: [2, kind === 'two' || detail < 0.7 ? (detail ? 4 : 3) : 5] });
     if (detail > 0 && !WOOD) ring(b, x + (dw > 1.15 ? 0.16 : dw * 0.32), 1.35, zl + 0.036, 0.065);
-    b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
+    b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); if (b.fino && !b.far) tread(b, 'piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, true, 0.02); else b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
     info.anchors.door = b.world(x, 0.03, z);
     // number tile beside the door
     const roomR = nb === 1 || di === nb - 1 ? a - (x + dw / 2) : bw, sN = roomR > 0.75 ? 1 : -1, nx = x + sN * (dw / 2 + 0.36), ny = 1.75; if (Math.abs(nx) < a - 0.14 && detail > 0) { b.box('marmol', nx - 0.1, ny - 0.1, z, nx + 0.1, ny + 0.1, z + 0.018, 'bf'); numero(b, 1 + Math.floor(r() * 48), nx, ny, z + 0.018, 0.1); }
@@ -661,7 +667,7 @@ export function makeKit(M) {
   K.floor = (o = {}) => { const b = builder(); floor(b, o); return done(b, 'floor'); };
   K.stairs = ({ w = 2, steps = 8, rise = 0.18, run = 0.3, mat = 'piedra', sides = true } = {}) => { // climbs towards -Z
     const b = builder(), D = steps * run, z0 = D / 2, a = w / 2;
-    for (let i = 0; i < steps; i++) { const y = i * rise, z = z0 - i * run; b.poly(mat, [[-a, y, z], [a, y, z], [a, y + rise - 0.045, z], [-a, y + rise - 0.045, z]]); b.box(mat, -a, y + rise - 0.045, z - run, a, y + rise, z + 0.03, sides ? 'blr' : 'b'); b.collide(w, y + rise, run, 0, (y + rise) / 2, z - run / 2); }
+    for (let i = 0; i < steps; i++) { const y = i * rise, z = z0 - i * run; b.poly(mat, [[-a, y, z], [a, y, z], [a, y + rise - 0.045, z], [-a, y + rise - 0.045, z]]); if (b.fino) tread(b, mat, -a, y + rise - 0.06, z - run, a, y + rise, z + 0.03, !sides, w > 1.2 ? 0.022 : 0.014); else b.box(mat, -a, y + rise - 0.045, z - run, a, y + rise, z + 0.03, sides ? 'blr' : 'b'); b.collide(w, y + rise, run, 0, (y + rise) / 2, z - run / 2); }
     const H = steps * rise; b.poly(mat, [[a, 0, -z0], [-a, 0, -z0], [-a, H, -z0], [a, H, -z0]]);
     if (sides) for (const s of [-1, 1]) { const xa = s < 0 ? -a - 0.22 : a, xb = xa + 0.22, k = 0.42; // whitewashed cheek walls with a stone cap
       b.poly('cal', [[xb, 0, z0 + 0.2], [xb, 0, -z0], [xb, H + k, -z0], [xb, k + rise * 0.3, z0], [xb, k, z0 + 0.2]]); b.poly('cal', [[xa, 0, -z0], [xa, 0, z0 + 0.2], [xa, k, z0 + 0.2], [xa, k + rise * 0.3, z0], [xa, H + k, -z0]]); b.poly('cal', [[xa, 0, z0 + 0.2], [xb, 0, z0 + 0.2], [xb, k, z0 + 0.2], [xa, k, z0 + 0.2]]); b.poly('cal', [[xb, 0, -z0], [xa, 0, -z0], [xa, H + k, -z0], [xb, H + k, -z0]]);
@@ -669,6 +675,8 @@ export function makeKit(M) {
       const n = 3; for (let i = 0; i < n; i++) { const zc = z0 - D * (i + 0.5) / n, y = H * (i + 1) / n + k; b.collide(0.22, y, D / n, (xa + xb) / 2, y / 2, zc); } }
     return done(b, 'stairs', { bottom: [0, 0, z0], top: [0, H, -z0] });
   };
+  /** Kerb stones, `len` along X, looking to +Z from the wall at z = 0. High and ultra only: null elsewhere (the caller lays its flat strip). */
+  K.bordillo = fine() ? ({ len = 6, width = 0.45, top = 0.03, mat = 'losa', seed = 1 } = {}) => { const b = builder(); kerb(b, mat, -len / 2, len / 2, 0, width, top, seed); const g = done(b, 'bordillo'); g.userData.noShadow = true; return g; } : null;
   K.arquillo = (o = {}) => { const b = builder(); arquillo(b, o); return done(b, 'arquillo'); };
   K.door = ({ w = 1.3, h = 2.5, kind = 'studded', frame = 'albero', arch = 'flat', t = 0.4 } = {}) => { // clear opening w x h, for a K.wall gap of the same size and thickness t
     const b = builder(), z = t / 2, path = openPath({ w, h, kind: arch === 'round' ? 'arch' : 'gap', seg: 8 }), lz = 0.02;

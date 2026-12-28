@@ -85,7 +85,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
   let lamp = 0, lx = 1e9, lz = 1e9;
   for (const [kind, x, z, W, yaw, d, fl, seed] of map.fronts) {
     const f = { kind, x, z, w: W, yaw, d, floors: fl, h: fl * STOREY }; if (skip?.(f)) continue; const fx = Math.sin(yaw * RAD), fz = Math.cos(yaw * RAD), back = t => [x - fx * t, z - fz * t], r = rng(seed * 7 + 5);
-    if (kerb && kind !== 'end') w.box(kerb, [W, 0.05, 0.45], [x + fx * 0.22, -0.003, z + fz * 0.22], yaw, { collide: false, shadow: false });
+    if (kerb && kind !== 'end') if (K.bordillo) { const g = K.bordillo({ len: W, width: 0.44, mat: kerb, seed }); g.traverse(o => { o.userData.noShadow = true; }); w.add(g, x, z, yaw); } else w.box(kerb, [W, 0.05, 0.45], [x + fx * 0.22, -0.003, z + fz * 0.22], yaw, { collide: false, shadow: false });
     if (kind === 'wall') { const [bx, bz] = back(1.18); w.add(U.cityWall({ len: W + 0.05, h: wallH, towers: 0 }), bx, bz, yaw); }
     else if (kind === 'yard' || (kind === 'end' && W < 1.9)) {
       const [bx, bz] = back(0.18); f.h = 3; if (W > 1.9) w.add(K.tapia({ w: W, h: 3, seed }), bx, bz, yaw); else w.box('cal', [W + 0.1, 3.3, 0.36], [bx, 1.65, bz], yaw);
