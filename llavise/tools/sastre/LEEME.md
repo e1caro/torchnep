@@ -30,7 +30,14 @@ In Git Bash, the picture (Blender, no window; `f,s,b,d,q,r,t`: front, left, back
 bash foto.sh ejemplo f,s,b,q 0,1.75 f ejemplo_falda
 ```
 
-Everything goes to `C:\Users\javic\Apps\llavise-tools\jobs\<name of the copy>\sale` (`SALE=` for another place). Several garments in one picture: list them all.
+Then the file of the game, in Git Bash from `C:\Users\javic\Apps\llavise-tools` (its `node_modules`), and how three.js shows it:
+
+```
+R=C:/Users/javic/github/<copy>/llavise; node $R/tools/sastre/mete.mjs jobs/<name of the copy>/sale $R/assets/ropa ejemplo_falda
+BASE=http://127.0.0.1:<your port> node ropa_foto.mjs out/<name>/falda.png "p=ejemplo_falda&cuerpo=f"      # &nivel=1  &malla  &que=suelto  &dobla=L_Thigh:-32,L_Calf:20
+```
+
+Drapes go to `C:\Users\javic\Apps\llavise-tools\jobs\<name of the copy>\sale` (`SALE=` for another place). Several garments in one picture: list them all.
 
 **One body per sex** serves everybody: garments are made in the unscaled space of the skeleton at rest and the game scales the person. The files are in `jobs\sastre\cuerpos` (`m` = Ortiz, `f` = Espe; only the head and shoes are theirs). Arms at rest hang about 45 degrees out, feet 24 cm apart. Drape there, but cut the width for arms down.
 
@@ -68,6 +75,9 @@ Limits: 3 minutes per drape, and 6 GB of the desktop's card for all tailors toge
 | `muelles` | stitches that hold two points at a distance (flat folds of a sash) |
 | `quita` | limbs it must not catch on, such as `('Forearm', 'Hand', 'Finger')` for a cape that falls behind the arms |
 | `bultos` | extra things it rests on: functions of the body that give points and triangles (knot of a sash, `axila` in `ortiz.py`: what a cape rests on between arm and chest) |
+| `dens` | where the light mesh needs more triangles: `lambda piece: lambda P: factor` (.55 = half the spacing). Shoulders, elbows, collars |
+| `niveles` | spacing of the three levels, across and along: `[(.018, .042), (.038, .085), (.075, .17)]` |
+| `rigor` | how much stiffer the cloth is in the first, coarse fall (25): folds form wide before they break up. 1 = off |
 | `propio0=True, tope0=.009, cae=200` | contact with itself from the first moment and a slower fall. For deep pleats and wide skirts; without it folds go through each other |
 | `sobre` | gap over the garment below, metres (.0025) |
 | `clase`, `orden`, `telas`, `suelto`, `pesos` | for the game, see `ROPA.md`. `suelto(B, C)`: 0 where it is held to 1 where it swings. `pesos_falda(y1, y0)` for skirts: body weights above y1, skirt weights below y0. Without `pesos` the garment follows the body |
@@ -114,6 +124,7 @@ A piece may also be given its own values as a dictionary with the same keys. The
 | dents and pockets in a skirt, layers that cross | folds went through each other at the coarse step | `propio0=True, tope0=.009, cae=200` |
 | mean speed at the end over 1 cm/s | it had not settled | `cae` higher |
 | wrinkles from the armpit to the neck | armhole too low, or front and back caps not balanced | raise the armhole; use `copa` |
+| the leg comes through when the thigh bends (`&dobla=`) | skirt weights start too low | `pesos_falda` with both heights further up |
 | body showing in small spots where it is tight | up to 1 mm of body between points at 7 mm | nothing: `hace.py` lifts it 3 mm |
 
 Sleeves with the arm bent, trousers, hoods and buttoned openings have not been made yet with this shop. The first to need something the tools lack: say so, and it goes in here.
