@@ -67,10 +67,11 @@ export default {
       const lipIn = mesh(new THREE.BoxGeometry(r * 1.3, 0.12, 0.05), M.negro, 0, 1.48, r + 0.05), lipUp = mesh(new THREE.BoxGeometry(r * 1.5, 0.22, 0.03), M.plata, 0, 1.68, r + 0.07);
       const bed = mesh(new THREE.BoxGeometry(0.95, 0.24, 0.7), M.piedra, 0, 0.72, 0), wind = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.62, 10), M.bronce, 0, 0.32, 0.12), plate = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20).rotateX(Math.PI / 2), M.bronce, 0, 0.72, 0.37);
       const tap = new THREE.Group(); tap.name = 'grifo' + i; tap.userData.dynamic = true; tap.position.set(0, 0.72, 0.42); tap.add(mesh(new THREE.BoxGeometry(0.44, 0.07, 0.05), M.bronce), mesh(new THREE.BoxGeometry(0.07, 0.44, 0.05), M.bronce), mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 20), M.hierro));
-      g.add(tube, foot, rim, lipIn, lipUp, bed, wind, plate, tap); const h = w.add(g, -55.7, z, 90); w.blocker([0.8, 2.4, 0.9], [-55.8, 1.2, z], 0, { nav: false });
+      g.add(tube, foot, rim, lipIn, lipUp, bed, wind, plate, tap); const h = w.add(g, -55.7, z, 90); 
       const glow = new THREE.Sprite(S.glowW.clone()); glow.material.userData.shared = true; glow.position.set(-55.2, 1.5, z); glow.scale.setScalar(0.01); w.root.add(glow);
       H.pipes.push({ z, tap: h.dyn('grifo' + i), glow, k: 0, turn: 0 }); w.point('tubo' + i, -54.6, z, null, -90);
     });
+    w.blocker([1.7, 2.4, 13.4], [-56.25, 1.2, 8.4]);
     w.add(P.farol({ kind: 'post' }), -52, 15.6, 0); w.point('maese', -52.6, 8.4, null, -90); w.point('camMaese', -50, 12.6, 2.0); w.point('mirMaese', -56, 7.2, 1.9);
     put('barro', [0.9, 0.16, 15], [-54.7, 0.0, 8.4]);
 

@@ -165,7 +165,7 @@ Rocío: ¡Rocío Vargas! ¡Que yo tenía apellío! ¡Puesto once, y mi madre ant
 Blanca: Blanca. Vine a la Exposición del veintinueve con este sombrero, y perdí el tranvía. # shot:camGente2:@blanca:38
 Ginés: Ginés, de la flota de Indias. Mil quinientos ochenta. El loro también es Ginés. # shot:camGente3:@gines:38
 { fin_mateo: Mateo: Mateo me pusieron luego. Yo me llamaba Lucio. De Híspalis. Se me había ido. # shot:camMateo:@mateo:36 }
-Los faroles fríos tiemblan. Y uno por uno, se ponen amarillos, como la ventana de una cocina. # shot:camFila:camFilaL:48
+Los faroles fríos tiemblan. Y uno por uno, se ponen amarillos, como la ventana de una cocina. # shot:camFila:camFilaL:48 # flag:fin_temblor:1
 Familiar: ...Yo era pregonero. En tiempos de Felipe II. Tenía una voz preciosa. # shot:camFila:@f2:36
 Ortiz: ¿Las doce y uno? Benítez, ¿qué día es? # shot:camOrtiz:@ortiz:34
 Tieso: Florencio Cano, pa servirles. Con la venia. Hacía tiempo que no me lo ponía. # shot:camTieso:@tieso:34

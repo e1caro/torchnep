@@ -52,7 +52,7 @@ function candles(g, left) {
 // ---------- places for the camera: in front of whoever they are named after, wherever that person now is ----------
 function cams(g) {
   const w = g.world, pts = w.points, at = (n, x, y, z) => { pts[n] = new THREE.Vector3(x, y, z); }, see = (n, id, d = 2.1, side = 0.55, up = 0.05) => { delete pts[n]; Object.defineProperty(pts, n, { configurable: true, enumerable: true, get() { const a = id === 'espe' ? g.player : g.actor(id); if (!a) return new THREE.Vector3(0, UP + 1.7, -34); const h = a.head, y = a.yaw; return new THREE.Vector3(h.x + sin(y) * d + cos(y) * side, h.y + up, h.z + cos(y) * d - sin(y) * side); } }); };
-  at('camRaja', 1.5, 2, 26); at('rajaL', 1, 25, -2); at('camMisa', -23.4, 5.2, -21.4); at('camMisaL', -33, 7.5, -29); at('camReloj', 1.4, 8, -34); pts.relojL = H(g).reloj.position?.clone?.() ?? H(g).reloj.anchor?.('x') ?? new THREE.Vector3(0, UP + 14, -47); at('camFila', 1.6, 2.7, 4); at('camFilaL', -6, 1.4, -14);
+  at('camRaja', 1.5, 2, 26); at('rajaL', 1, 25, -2); at('camMisa', -23.4, 5.2, -21.4); at('camMisaL', -33, 7.5, -29); at('camReloj', 1.6, 7.5, -36); pts.relojL = H(g).relojAt.clone(); at('camFila', 1.6, 2.7, 4); at('camFilaL', -6, 1.4, -14);
   at('camOrgano', -27.2, TERR + 2, -22.6); at('camOrgano2', -29.6, TERR + 1.75, -23.8); at('camTubos', -24.6, TERR + 1.7, -23); at('camTubosL', -34, TERR + 7, -28.5); at('camCae', -23.4, TERR + 1.9, -26.4);
   at('camAbre', 1.2, UP + 1.7, -33.5); at('camAbreL', 0, UP + 4.4, -48); at('camMarcha', 3.6, UP + 1.7, -45.5); at('calleCam', -2.2, UP + 1.75, -73.4); at('calleCam2', 4.4, UP + 1.6, -72); at('calleL', -3.4, UP + 1, -64); at('cintaCam', 0.8, UP + 1.6, -80.5); at('cintaL', 0, UP + 0.9, -75.4); at('camEscalon', 1.6, UP + 1.15, -33.6);
   see('camRey', 'cabeza', 2, 0.35, -0.42); see('camRey2', 'cabeza', 3.6, 2.4, 0.5); Object.defineProperty(pts, 'reyL', { configurable: true, enumerable: true, get() { const a = g.actor('cabeza'); return a ? a.head.setY(a.vis.y + a.height * 0.45) : g.pt('rey'); } }); see('camTres', 'madeja'); see('camLucero', 'lucero', 2.3, 0.6, -0.1); see('camLucero2', 'lucero', 2.3, -0.6, -0.1);
@@ -61,7 +61,7 @@ function cams(g) {
 }
 
 // ---------- people ----------
-const FOLK = [['rocio', 'f', 12, 'Rocío'], ['custodio', 'm', 44, 'Custodio'], ['blanca', 'f', 29, 'Blanca'], ['gines', 'm', 80, 'Ginés']];
+const FOLK = [['rocio', 'f', 12, 'Rocío'], ['custodio', 'm', 44, 'Custodio'], ['blanca', 'f', 78, 'Blanca'], ['gines', 'm', 139, 'Ginés']];
 const CROWD = [[-9.8, 11], [-13.8, 15.2], [12.6, 15.8], [14.6, 11], [-10.6, 1], [11.4, 0.6]];
 const PUT = { tieso: ['tieso'], remedios: ['mendigo'], nino: ['mendigo'], seno: ['mendigo'], paqui: ['folk', { seed: 7, name: 'Paqui' }], lagarto: ['lagarto'], giganta: ['giganta'], mateo: ['mateo'] };
 const up1 = s => 'g' + s[0].toUpperCase() + s.slice(1);
@@ -153,9 +153,9 @@ export default {
         await g.say('maese'); await g.cine(async () => {
           g.shot('camOrgano', 'teclas', { fov: 40 }); await g.wait(1.2); g.sfx('organ_note'); await g.wait(1.4); mass(g); g.sfx('organ_chord');
           bg(tween(g, 7, k => city(g, k)).then(() => { clock(g, 0); })); bg((async () => { await g.wait(9); clock(g, 0); await g.wait(8); clock(g, 1); })());
-          bg((async () => { await g.wait(g.bot ? 1 : 20); await tween(g, g.bot ? 2 : 16, k => cold(g, k)); })());
+          g.flag('fin_temblor', false); bg((async () => { await g.until(() => g.flag('fin_temblor'), { timeout: 1e9, label: 'temblor' }); if (H(g).tibio) return; H(g).tibio = true; await tween(g, 5, k => cold(g, k)); })());
           g.actor('madeja')?.teleport(g.pt('orgLink')); const was = g.player.pos.clone(); g.place('gradas'); g.player.teleport(g.pt('frente'), 0); g.actor('madeja')?.teleport(g.pt('frenteM'), 0); await g.say('misa'); void was; });
-        city(g, 1); g.sfx('bell_toll'); g.codex('misa_gallo');
+        g.flag('fin_temblor', true); clock(g, 1); g.sfx('bell_toll'); g.codex('misa_gallo');
       } },
 
     { id: 'candado1', at: 'frente',

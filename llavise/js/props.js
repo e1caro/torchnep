@@ -298,13 +298,13 @@ export function makeProps(M) {
     const g = leafCell(sheet(1, 1, (u, v) => V((u - 0.5) * w, (v - 0.5) * h, 0).applyQuaternion(q).add(p).toArray()), cell), N = g.attributes.normal; for (let i = 0; i < 4; i++) N.setXYZ(i, n.x, n.y, n.z); b.add(HO(), g);
   };
   const flame = (b, x, y, z, s = 1) => b.add(M.llama, lathe([[0, 0], [0.011, 0.012], [0.009, 0.026], [0, 0.056]], 5), x, y, z, 0, 0, 0, s);
-  const fruit = (b, x, y, z, r = 0.08, fine = false) => b.add(M.naranja, fine ? lathe([[0, -r], [r * 0.8, -r * 0.62], [r * 1.03, 0], [r * 0.8, r * 0.62], [0, r]].slice(fine === 'top' ? 1 : 0), fine === 'top' ? 6 : 7) : ball(r * 1.05), x, y, z, fine ? sin(x * 9) * 0.3 : x * 9, y * 7, fine ? sin(z * 9) * 0.3 : z * 5);
+  const fruit = (b, x, y, z, r = 0.08, fine = false) => b.add(M.naranja, fine === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, fine ? 2 : 1), x, y, z, fine ? sin(x * 9) * 0.3 : x * 9, y * 7, fine ? sin(z * 9) * 0.3 : z * 5);
 
   // ---------------- green things
   P.naranjo = ({ h = 4.5, seed = 1, fruit: nf = 14, alcorque = true, pick = 0 } = {}) => {
     const b = new Build(), R = rng(seed), k = h / 4.5, rx = 1.42 * k * R.r(0.94, 1.06), ry = 1.2 * k, cy = h - ry * 1.02, lean = V(R.r(-0.1, 0.1), 0, R.r(-0.1, 0.1)), C = V(lean.x, cy, lean.z), fork = cy - ry * 0.86;
-    b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 6));
-    const a0 = R() * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3 + R.r(-0.3, 0.3); b.add(M.tronco, tube([[lean.x * 0.8, fork - 0.07, lean.z * 0.8], [lean.x + sin(a) * 0.28 * k, fork + 0.32 * k, lean.z + cos(a) * 0.28 * k], [lean.x + sin(a) * 0.75 * k, fork + 0.85 * k, lean.z + cos(a) * 0.75 * k]], t => k * (0.07 - t * 0.035), 4)); }
+    b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 10));
+    const a0 = R() * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3 + R.r(-0.3, 0.3); b.add(M.tronco, tube([[lean.x * 0.8, fork - 0.07, lean.z * 0.8], [lean.x + sin(a) * 0.28 * k, fork + 0.32 * k, lean.z + cos(a) * 0.28 * k], [lean.x + sin(a) * 0.75 * k, fork + 0.85 * k, lean.z + cos(a) * 0.75 * k]], t => k * (0.07 - t * 0.035), 6)); }
     const f1 = R() * 9, f2 = R() * 9, wob = d => 1 + 0.075 * sin(d.x * 3.1 + f1) * cos(d.z * 2.7 + f2) + 0.06 * sin(d.y * 4.3 + d.x * 2 + f2);
     const place = (d, s) => { const w = wob(d) * s, y = d.y < 0 ? d.y * 0.8 : d.y; return V(d.x * rx * w, y * ry * w, d.z * rx * w).add(C); };
     const core = ball(1, 1); { const Q = core.attributes.position, d = V(0, 0, 0); for (let i = 0; i < Q.count; i++) { d.fromBufferAttribute(Q, i).normalize(); const p = place(d, 0.76); Q.setXYZ(i, p.x, p.y, p.z); } const g = core.toNonIndexed(), U = g.attributes.uv; for (let i = 0; i < U.count; i += 3) { const a = R() * TAU; for (let j = 0; j < 3; j++) U.setXY(i + j, 0.5 + 0.42 * cos(a + j * TAU / 3), 0.5 + 0.42 * sin(a + j * TAU / 3)); } g.setIndex([...Array(U.count).keys()]); b.add(HO(), leafCell(g, LEAF.dense)); }
@@ -317,7 +317,7 @@ export function makeProps(M) {
       card(b, c, p, f, roll, s, s, N);
     }
     const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.07)); }
-    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.08, i < 6); });
+    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.08, i < 5); });
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), 0, 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w)); }
     b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
     const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.082, 1)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });

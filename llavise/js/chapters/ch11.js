@@ -79,7 +79,7 @@ const ERRANDS = {
     for (const seq of [[0, 2, 1], [3, 1, 4, 0]]) {
       let i = 0, hits = [], miss = 0;
       const sing = async () => { g.hold(true); g.shot('camMaese', 'mirMaese', { fov: 52 }); await g.wait(0.5); for (const k of seq) { H.note(k); g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); await g.wait(0.85 + Math.min(0.5, miss * 0.15)); } g.release(); g.hold(false); };
-      const its = H.pipes.map((p, k) => g.thing('grifo' + k, V(-55.1, 1, p.z), 'Abrir el grifo', () => { if (i > 0 && k === seq[i - 1] || hits.length) return; hits.push(k); H.note(k); H.pipes[k].turn += Math.PI / 2; g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); }, { r: 1.5 })), re = g.thing('otravez', 'maese', 'Oírlo otra vez', () => { hits.push(-1); }, { r: 1.4 });
+      const its = H.pipes.map((p, k) => g.thing('grifo' + k, V(-54.9, 0.6, p.z), 'Abrir el grifo', () => { if (i > 0 && k === seq[i - 1] || hits.length) return; hits.push(k); H.note(k); H.pipes[k].turn += Math.PI / 2; g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); }, { r: 1.5 })), re = g.thing('otravez', 'maese', 'Oírlo otra vez', () => { hits.push(-1); }, { r: 1.4 });
       await sing(); g.objective('Abre los grifos en el orden de Maese Pérez');
       while (i < seq.length) {
         await g.until(() => hits.length, { label: 'pipes', timeout: 240, bot: () => { const it = its[seq[i]]; if (G.hint?.it !== it) G.hint = { type: 'use', pos: it.pos, it }; } }); G.hint = null; const k = hits.shift();

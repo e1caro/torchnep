@@ -76,7 +76,7 @@ export default {
     const g = w.door('real', glass(U.gate({ kind: 'real', w: 22, h: 18, opening: 6.4 })), 0, -48, 0, { y: UP, locked: true, script: true, inward: true, swing: 1.35, speed: 0.55, sfx: 'stone_move' });
     H.gateLamps = g.h.lights; for (const l of g.h.lights) l.intensity = 0;
     for (const s of [-1, 1]) w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), s * 24.6, -48.6, 0, s < 0 ? 0 : 0);
-    const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
+    const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); H.relojAt = new THREE.Vector3(n.x, n.y + 1.12, n.z + 0.3); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
     for (const s of [-1, 1]) w.box('piedraHumeda', [34, 34, 1.6], [s * 21.2, 15, -51]); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 2 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2], 0, { nav: false });
     vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);

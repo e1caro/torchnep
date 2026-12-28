@@ -88,7 +88,7 @@ export default {
       sign(L, 'BALTASAR · IMPRESSOR\nnuevas de mañana', 0, 4.3, { w: 4, h: 0.95, bg: '#e6d8b4', fg: '#3a1c10' }); L.point('baltasar', 0.5, -2.1); L.point('baltasarF', 0.4, 1.3, 180); } };
     const cafe = { mat: 'almagra', floor: 'azulejoB', lintel: 'madera', trim: 'oro', h: 3.7, light: { intensity: 1.1, range: 8 }, fit(L, wd) {   // 1900
       for (const [x, z] of [[-1.7, -1.9], [1.5, -2.2]]) L.add(P.mesa({}), x, z);
-      L.box('madera', [wd - 1, 1.1, 0.5], 0, 0.55, -3.45); L.box('vidrio', [wd - 1.4, 1.1, 0.05], 0, 2.3, -3.7, { collide: false }); for (let i = 0; i < 8; i++) L.box(i % 3 ? 'ceramica' : 'hoja', [0.1, 0.3, 0.1], -1.9 + i * 0.55, 1.27, -3.5, { collide: false });
+      L.box('madera', [wd - 1, 1.1, 0.5], 0, 0.55, -3.45); L.box('plata', [wd - 1.4, 1.1, 0.05], 0, 2.3, -3.7, { collide: false }); for (let i = 0; i < 8; i++) L.box(i % 3 ? 'ceramica' : 'hoja', [0.1, 0.3, 0.1], -1.9 + i * 0.55, 1.27, -3.5, { collide: false });
       sign(L, 'CAFÉ DE LA VÍSPERA', 0, 4.5, { w: 4.4, h: 0.72, bg: '#143026', fg: '#e8c878' }); L.point('cosme', -2.45, -1.75, 90); L.point('ildefonso', -0.95, -2.05, -90); L.point('cafeF', -0.4, 1.2, 180); } };
     const video = { mat: 'azulejoC', floor: 'losa', lintel: 'cal', trim: 'hierro', h: 3.2, light: { color: 0xff5fa8, intensity: 1.0, range: 7 }, fit(L, wd) {   // 1986
       const cols = ['#c23a2a', '#e0b030', '#2a6ac0', '#1a1a22', '#e8e0d0', '#2a8a5a', '#8a3aa0'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 })), tapes = G(), ys = [0.5, 0.95, 1.4, 1.85]; let n = 0;
@@ -243,7 +243,7 @@ export default {
     w.pickup('tile', -44.4, 8.4, null, { codex: 'tile_toldos', n: 1 }); w.pickup('tile', ...pol(180, 10.4), null, { codex: 'tile_yamur', n: 2 });
     for (const [x, z] of [[-8.4, 72.4], [8.2, 60.4], [3.6, 16], [-44.4, -22.4], [12.2, 8.4], [40.6, -38], [8, -68.6], pol(108, 13.4), pol(250, 14)]) w.pickup('duende', x, z);
     w.pickup('duende', 53.5, 18, Y); for (const [x, z] of [[-3.6, 60], [3.8, 41], [-3.7, 13]]) w.pickup('orange', x, z);
-    w.point('start', 0.6, 71.5, null, 180); w.point('camStart', 3.6, 73, 1.9);
+    w.point('start', 0.6, 71.5, null, 180); w.point('camStart', 3.4, 74.4, 2.3);
   },
 };
 
