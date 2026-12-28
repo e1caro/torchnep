@@ -22,13 +22,14 @@ export class Actor {
     eng.gfx.actors.add(this.char.root);
     if (!this.fixed) this.agent = eng.nav.addAgent(this.pos, { speed: this.walkSpeed, radius: this.radius * 0.9 });
     if (this.agent) { const p = this.agent.position(); if (Math.hypot(p.x - pos.x, p.z - pos.z) < 2 && Math.abs(p.y - pos.y) < 2) this.pos.set(p.x, p.y, p.z); else { eng.nav.removeAgent(this.agent); this.agent = null; } }   // off the nav mesh: stand where put
-    this.vis.copy(this.pos); this.place(); this.lag = 0; this.tick = sys.list.length;
+    if (!this.agent) { const c = eng.nav.closest(this.pos, { x: 0.45, y: 1, z: 0.45 }); if (c) this.block = eng.nav.addAgent(c, { speed: 0.01, radius: this.radius * 0.9, separation: 0, quality: 0, flags: 0 }); }   // whoever does not walk still stands in the way: the crowd goes round
+    this.vis.copy(this.pos); this.was = this.pos.clone(); this.place(); this.lag = 0; this.tick = sys.list.length;
     // the height of the floor under a sole, so that feet meet steps and slopes
     this.floor = (x, z, y) => { const h = eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; };
   }
   place() { const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw; r.visible = !this.hidden; }
-  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } this.stop(); this.place(); return this; }
-  hide(on = true) { this.hidden = on; this.char.root.visible = !on; return this; }
+  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } if (this.block) { const c = this.eng.nav.closest(p); if (c) this.block.teleport(c); } this.was.copy(this.pos); this.stop(); this.place(); return this; }
+  hide(on = true) { if (on !== this.hidden) for (const a of [this.agent, this.block]) if (a) try { a.updateParameters({ radius: on ? 0.01 : this.radius * 0.9, separationWeight: on || a === this.block ? 0 : 1.2 }); } catch (e) { /* gone */ } this.hidden = on; this.char.root.visible = !on; return this; }   // who is not there takes no room
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } return this; }
   face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
   lookAt(v) { this.look = v; return this; }
@@ -68,22 +69,23 @@ export class Actor {
     }
   }
 
-  update(dt, cam) {
+  update(dt, cam, k = 1) {
     this.t += dt; if (this.hidden) return;
     if (this.agent) { const p = this.agent.position(), v = this.agent.velocity(); this.pos.set(p.x, p.y, p.z); this.vel.set(v.x, 0, v.z); this.speed = Math.hypot(v.x, v.z); } else this.speed = 0;
-    this.brain(dt);
+    this.brain(dt); const y0 = this.yaw;
     if (this.speed > 0.3) this.yaw = dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 7, dt); else if (this.faceTo != null) this.yaw = dampAngle(this.yaw, this.faceTo, 6, dt);
-    this.vis.x = damp(this.vis.x, this.pos.x, 16, dt); this.vis.z = damp(this.vis.z, this.pos.z, 16, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
+    if (dt > 0) { const w = Math.abs(Math.atan2(Math.sin(this.yaw - y0), Math.cos(this.yaw - y0))) / dt; this.turning = damp(this.turning ?? 0, w > 0.5 ? w : 0, 12, dt); }   // whoever turns on the spot moves the feet to do it
+    const wx = this.agent ? this.was.x + (this.pos.x - this.was.x) * k : this.pos.x, wz = this.agent ? this.was.z + (this.pos.z - this.was.z) * k : this.pos.z; this.vis.x = damp(this.vis.x, wx, 20, dt); this.vis.z = damp(this.vis.z, wz, 20, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
     this.place(); if (this.pose) this.poseT += dt;
     const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
     if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
     // far people are posed every second or third frame: nobody can tell, and a market is mostly far people
     this.lag += dt; const every = far < 20 * 20 ? 1 : far < 34 * 34 ? 2 : 3; if (++this.tick % every) return; const step = Math.min(0.1, this.lag); this.lag = 0;
-    if (far < 55 * 55 || this.important) this.char.update(step, { speed: this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
+    if (far < 55 * 55 || this.important) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
   get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
-  dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); this.agent = null; }
+  dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); if (this.block) this.eng.nav.removeAgent(this.block); this.agent = this.block = null; }
 }
 
 // ---------- pursuers ----------
@@ -237,6 +239,8 @@ export class Actors {
   noise(p, r) { for (const a of this.list) if (a.enemy) a.noise(p, r); }
   /** The highest alarm among pursuers: 0 calm, up to 1 seen, 2 chased. */
   alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
-  update(dt) { this.time += dt; const cam = this.eng.gfx.camera.position; for (const a of this.list) a.update(dt, cam); for (const s of this.extra) s.update(dt); }
+  /** Before each step of the crowd: where everyone was, to draw between the two. */
+  mark() { for (const a of this.list) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
+  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); }
   clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
 }

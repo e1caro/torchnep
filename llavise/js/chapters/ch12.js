@@ -2,6 +2,8 @@
 //   Test helpers (only with ?bot): &end=open|shut picks the ending; &flags=wish:home,registro:written sets what earlier chapters leave.
 import * as THREE from 'three';
 import { params } from '../core.js';
+import { lienzo } from '../rotulo.js';
+import { pegatina } from '../pegatinas.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
 const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
@@ -241,7 +243,7 @@ async function shutEnd(g) {
 }
 /** A locksmith's card, on the nail where the edict was. */
 function tarjeta(g) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#f2c722'; x.fillRect(0, 0, 512, 300); x.fillStyle = '#17181c'; x.fillRect(0, 0, 512, 14); x.fillRect(0, 286, 512, 14); x.textAlign = 'center'; x.font = 'bold 56px sans-serif'; x.fillText('CERRAJERA', 256, 86); x.font = '34px sans-serif'; x.fillText('Espe Bravo · 24 horas', 256, 142); x.fillText('Abro y, si hace falta, cierro', 256, 190); x.font = 'bold 32px sans-serif'; x.fillText('40 € + desplazamiento', 256, 246);
+  const c = lienzo(512, 300, x => { x.scale(2, 2); pegatina(x, 'taller', { borde: 0, uso: 0.35 }); });
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.305), new THREE.MeshStandardMaterial({ map, roughness: 0.7, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.25 })); return m;
 }
 async function finish(g) {

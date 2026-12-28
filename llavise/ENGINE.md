@@ -298,6 +298,18 @@ name, and flags the game already has are copied in before a knot runs. Tags afte
 Writing: andaluz, STORY.md's voices and manías. Aim for 80 to 130 spoken lines a chapter. Give choices that show who Espe is;
 a few should set flags that a later chapter reads (list the ones you add in your report).
 
+### Who looks at whom, and from where (`js/encuadre.js`)
+You do not have to place a camera for a talk. While a knot runs, the speaker and the one spoken to turn to each other,
+and each line gets a shot that shows the speaker's face and, if there is room, both of them, always from the same side.
+`# shot:` is for showing a thing or a place: it lasts one line and then the talk is framed again.
+
+## Everything solid (`js/solido.js`, `tools/solid.mjs`)
+Parts bring their own collision boxes. Whatever they do not cover and stands between 0.34 and 1.62 m above the ground
+gets boxes worked out from what is drawn, kept in `assets/solid/<district>_<variant>.json` (low, med) and `.fino.json`
+(high, ultra). **After building or moving anything run** `node tools/solid.mjs` (one minute; `--check` says what is out of date).
+A box that would cut the way to a point, a door or a pickup is left out and printed as "taken out".
+Add `&solid=live` to the address to work them out while the game loads, `&solid=0` to play without them.
+
 ## What a finished chapter has
 
 1. A district that looks like its real place, lit, closed, with collectibles and at least one optional corner.

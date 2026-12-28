@@ -34,15 +34,18 @@ export const store = {
   load(obj) { for (const k in obj || {}) { mem[k] = obj[k]; try { localStorage.setItem('llavise.' + k, JSON.stringify(obj[k])); } catch (e) { /* memory only */ } } },
 };
 
+/** A spring that never overshoots, exact for any length of frame: v = [value, speed]; half: seconds to get half way. After Daniel Holden's spring.h (orangeduck/Motion-Matching, MIT). */
+export function spring(v, goal, half, dt) { const y = 1.3862944 / (half + 1e-5), a = v[0] - goal, b = v[1] + a * y, e = Math.exp(-y * dt); v[0] = e * (a + b * dt) + goal; v[1] = e * (v[1] - b * y * dt); return v[0]; }
+
 export const params = new URLSearchParams(location.search);
 export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
 
-// Quality levels. 'auto' picks one for the device and then lets the frame time move the render scale.
+// Quality levels. detail: how finely the world is modelled (1: the few-sided shapes phones can carry; over 1, js/fino.js draws them). 'auto' picks one for the device and then lets the frame time move the render scale.
 const LEVELS = {
-  ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra' },
-  high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high' },
-  med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med' },
-  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low' },
+  ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra', detail: 5 },
+  high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high', detail: 3 },
+  med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med', detail: 1 },
+  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low', detail: 1 },
 };
 export const Q = { level: 'med', ...LEVELS.med };
 /** The name the graphics card gives itself, or '' when the browser will not say. */

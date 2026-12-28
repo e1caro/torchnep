@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxGeo } from '../world.js';
 import { rng } from '../core.js';
 import { paintLetter, INK } from '../azulejo.js';
+import { escribe, lienzo, marco, mide } from '../rotulo.js';
 import { ligera, enteros } from './modelos.js';
 
 const { PI, sin, cos, max, min, hypot } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -22,10 +23,11 @@ export class B {
   get top() { return this.st.at(-1); }
   /** Everything fn puts stands at x, y, z, turned by ry (radians) and scaled. */
   at(x, y, z, ry, fn, s = 1) { this.st.push(this.top.clone().multiply(_m.compose(V(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), V(s, s, s)))); fn(this); this.st.pop(); return this; }
+  /** Flat colours are painted on the corners of what they cover, and share one material for each kind of shine: a shop has fifty colours and would else be drawn in fifty goes. */
   put(mat, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) {
-    let m = typeof mat === 'string' ? this.M[mat] : mat; if (!m) throw new Error('no material ' + mat); if (m.name.startsWith('pieza:')) m = calida(m, Math.max(0.12, (this.dentro ?? 0) * 1.5), 0xffd6a8); else if (this.dentro && m.isMeshStandardMaterial && !m.transparent && !(m.emissiveIntensity > 0.02 && m.emissive?.getHex())) m = calida(m, this.dentro);
+    let m = typeof mat === 'string' ? this.M[mat] : mat; if (!m) throw new Error('no material ' + mat); const pl = m.userData.plano; if (pl) m = comun(pl, this.dentro ?? 0); if (m.name.startsWith('pieza:')) m = calida(m, Math.max(0.12, (this.dentro ?? 0) * 1.5), 0xffd6a8); else if (!pl && this.dentro && m.isMeshStandardMaterial && !m.transparent && !(m.emissiveIntensity > 0.02 && m.emissive?.getHex())) m = calida(m, this.dentro);
     let q = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); q.morphAttributes = {}; q.clearGroups();
-    q.applyMatrix4(_m.compose(V(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), typeof s === 'number' ? V(s, s, s) : V(...s))); q.applyMatrix4(this.top); (this.l.get(m) ?? this.l.set(m, []).get(m)).push(q); return this;
+    q.applyMatrix4(_m.compose(V(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), typeof s === 'number' ? V(s, s, s) : V(...s))); q.applyMatrix4(this.top); if (pl) { const n = q.attributes.position.count, C = new Float32Array(n * 3), c = pl.c; for (let i = 0; i < n; i++) C.set(c, i * 3); q.setAttribute('color', new THREE.BufferAttribute(C, 3)); } (this.l.get(m) ?? this.l.set(m, []).get(m)).push(q); return this;
   }
   /** A block standing on y. */
   box(mat, w, h, d, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) { return this.put(mat, boxGeo(w, h, d), x, y + h / 2, z, rx, ry, rz); }
@@ -43,8 +45,11 @@ export class B {
 // ------------------------------------------------------------------ paint
 const cache = new Map(), memo = (k, f) => cache.get(k) ?? cache.set(k, f()).get(k);
 /** Flat paint over boards. */
-export const pint = (M, hex, rough = 0.42) => memo('pint' + hex + rough, () => new THREE.MeshStandardMaterial({ name: 'pint' + hex, color: hex, roughness: rough, normalMap: M.madera.normalMap, normalScale: new THREE.Vector2(0.7, 0.7) }));
-export const liso = (hex, rough = 0.5, metal = 0, o = {}) => memo('liso' + hex + rough + metal + JSON.stringify(o), () => new THREE.MeshStandardMaterial({ name: 'liso' + hex, color: hex, roughness: rough, metalness: metal, ...o }));
+export const pint = (M, hex, rough = 0.42) => memo('pint' + hex + rough, () => { const m = new THREE.MeshStandardMaterial({ name: 'pint' + hex, color: hex, roughness: rough, normalMap: M.madera.normalMap, normalScale: new THREE.Vector2(0.7, 0.7) }); m.userData.plano = { c: m.color.toArray(), r: cerca(rough, [0.3, 0.42]), m: 0, s: THREE.FrontSide, n: M.madera.normalMap }; return m; });
+export const liso = (hex, rough = 0.5, metal = 0, o = {}) => memo('liso' + hex + rough + metal + JSON.stringify(o), () => { const m = new THREE.MeshStandardMaterial({ name: 'liso' + hex, color: hex, roughness: rough, metalness: metal, ...o }), k = Object.keys(o); if (!k.length || (k.length === 1 && k[0] === 'side')) m.userData.plano = { c: m.color.toArray(), r: cerca(rough, [0.06, 0.15, 0.3, 0.42, 0.55, 0.75, 0.93]), m: cerca(metal, [0, 0.4, 0.85]), s: o.side ?? THREE.FrontSide }; return m; });
+const cerca = (v, l) => l.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+/** The one material for all flat colours of a shine; inside a lit room it gives back a little of whatever colour it carries. */
+const comun = (p, k) => { k = k ? cerca(k, [0.1, 0.16, 0.24, 0.32]) : 0; return memo(`comun${p.r}|${p.m}|${p.s}|${k}|${!!p.n}`, () => { const m = new THREE.MeshStandardMaterial({ name: `comun${p.r}|${p.m}|${k}`, vertexColors: true, roughness: p.r, metalness: p.m, side: p.s, ...(p.n ? { normalMap: p.n, normalScale: new THREE.Vector2(0.7, 0.7) } : {}) }); if (k) { m.emissive = new THREE.Color(0xffb070); m.emissiveIntensity = k; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;'); }; m.customProgramCacheKey = () => 'comun-dentro'; } return m; }); };
 /** The same material as it looks in a room full of lamps: a little of its own colour given back, warm. For insides, which the lamps of the street do not reach. */
 export const calida = (mat, k = 0.16, hue = 0xffb070) => memo('cal' + mat.uuid + k + hue, () => { const m = mat.clone(); m.name = mat.name + ':dentro'; m.emissive = new THREE.Color(hue).multiply(m.color); m.emissiveMap = m.map ?? null; m.emissiveIntensity = k; m.onBeforeCompile = mat.onBeforeCompile; m.customProgramCacheKey = mat.customProgramCacheKey; return m; });
 export const cristal = () => memo('cristal', () => { const m = new THREE.MeshStandardMaterial({ name: 'cristal', color: 0xe6f2ee, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 2.4 }); m.userData.noShadow = true; return m; });
@@ -52,35 +57,24 @@ export const liquido = (hex, op = 0.72) => memo('liq' + hex + op, () => { const 
 export const tela = (hex, both = true) => memo('tela' + hex, () => new THREE.MeshStandardMaterial({ name: 'tela' + hex, color: hex, roughness: 0.92, side: both ? THREE.DoubleSide : THREE.FrontSide }));
 /** A picture drawn once on a canvas. o: { rough, glow, alpha } */
 export function pintura(key, w, h, draw, o = {}) {
-  return memo('pic' + key, () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / o.repeat); }
+  return memo('pic' + key, () => { const c = lienzo(w, h, draw), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / o.repeat); }
     return new THREE.MeshStandardMaterial({ name: key.slice(0, 30), map: t, roughness: o.rough ?? 0.7, side: o.both ? THREE.DoubleSide : THREE.FrontSide, ...(o.alpha ? { transparent: true, alphaTest: 0.02, depthWrite: false } : {}), ...(o.cut ? { alphaTest: 0.5 } : {}), ...(o.glow ? { emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow } : {}) }); });
 }
 const quad = (w, h) => new THREE.PlaneGeometry(w, h);
 const dice = (s) => rng([...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7));
 
-// --- chalk: a hand that writes in capitals, one stroke after another (x 0..4, y 0..6 down; ~ bends the stroke)
-const T = { A: '0,6 2,0 4,6|.8,4 3.2,4', B: '0,0 0,6|~0,0 2.6,.1 3.2,1.4 2.4,2.8 0,3|~0,3 3,3.1 3.8,4.6 2.8,5.9 0,6', C: '~3.8,1 2.2,0 .4,1.6 .3,4.2 2,6 3.9,5', D: '0,0 0,6|~0,0 2.6,.4 3.8,2.8 2.8,5.4 0,6', E: '3.6,0 0,0 0,6 3.7,6|0,3 2.8,3', F: '3.6,0 0,0 0,6|0,3 2.7,3', G: '~3.8,1 2.2,0 .4,1.6 .3,4.2 2,6 3.8,5.2 3.9,3.4|3.9,3.4 2.3,3.4', H: '0,0 0,6|3.8,0 3.8,6|0,3 3.8,3', I: '1,0 1,6', J: '~2.6,0 2.6,4.4 1.6,6 0,5', K: '0,0 0,6|3.6,0 .1,3.4|1.2,2.6 3.8,6', L: '0,0 0,6 3.4,6', M: '0,6 .4,0 2.2,3.6 4,0 4.4,6', N: '0,6 0,0 3.8,6 3.8,0', 'Ñ': '0,6 0,0 3.8,6 3.8,0|~.8,-1.1 1.6,-1.7 2.4,-1 3.2,-1.6', O: '~2,0 .2,1.6 .2,4.4 2,6 3.9,4.4 3.9,1.6 2,0', P: '0,6 0,0|~0,0 2.8,.1 3.7,1.6 2.6,3.2 0,3.3', Q: '~2,0 .2,1.6 .2,4.4 2,6 3.9,4.4 3.9,1.6 2,0|2.4,4.4 4,6.4', R: '0,6 0,0|~0,0 2.8,.1 3.6,1.6 2.6,3.1 0,3.2|1.4,3.2 3.8,6', S: '~3.5,.9 2,0 .3,1 .8,2.6 3,3.5 3.5,5 1.8,6 0,5.1', T: '0,0 4,0|2,0 2,6', U: '~0,0 .1,4.4 1.9,6 3.7,4.4 3.8,0', V: '0,0 2,6 4,0', W: '0,0 1.1,6 2.4,1.6 3.8,6 5,0', X: '0,0 3.8,6|3.8,0 0,6', Y: '0,0 2,2.9 3.9,0|2,2.9 1.9,6', Z: '0,0 3.7,0 0,6 3.8,6',
-  0: '~1.8,0 .1,1.8 .1,4.4 1.8,6 3.4,4.4 3.4,1.8 1.8,0', 1: '.2,1.4 1.6,0 1.6,6', 2: '~.1,1.4 1.6,0 3.2,1.4 2.2,3.6 0,6|0,6 3.6,5.9', 3: '~.2,.8 1.8,0 3,1.4 1.4,2.8|~1.4,2.8 3.4,3.6 2.8,5.6 1,6 0,5.2', 4: '2.6,6 2.6,0 0,4.2 3.7,4.1', 5: '3.3,0 .4,0 .2,2.7|~.2,2.7 2.4,2.3 3.5,4.2 2,6 0,5.3', 6: '~3,.2 .8,1.9 .1,4.4 1.7,6 3.3,4.6 1.9,3 .2,4', 7: '0,0 3.6,0 1.3,6', 8: '~1.8,2.8 .4,1.4 1.8,0 3.1,1.4 1.8,2.8 .1,4.5 1.8,6 3.5,4.5 1.8,2.8', 9: '~3.2,1.9 1.7,3 .2,1.6 1.7,0 3.2,1.9 2.7,4.6 1,6',
-  '.': '.2,5.8 .4,6', ',': '.6,5.6 .1,6.9', ':': '.3,2.4 .5,2.6|.3,5.6 .5,5.8', '·': '.4,3 .7,3.2', '-': '.2,3.2 2.2,3.1', '!': '.6,0 .5,4.2|.5,5.7 .6,6', '¡': '.5,1.6 .4,7|.5,0 .6,.3', '?': '~0,1.2 1.6,0 3,1.2 1.5,3 1.5,4.4|1.5,5.7 1.6,6', '¿': '~3,5.2 1.4,7 0,5.4 1.5,3.6 1.5,2.4|1.5,.9 1.6,1.1', '/': '2.6,-.4 0,6.4', '(': '~1.4,-.4 .2,1.8 .2,4.4 1.4,6.6', ')': '~.2,-.4 1.4,1.8 1.4,4.4 .2,6.6', '½': '.2,1 .9,0 .9,2.6|3,0 .4,6|~2.2,4 3.2,3.4 3.8,4.2 2.2,6|2.2,6 4,6', '+': '1.6,1.6 1.6,4.8|0,3.2 3.2,3.2', "'": '.5,-.2 .3,1', '€': '~3.8,1 2.4,0 .9,1.6 .8,4.2 2.3,6 3.9,5.2|0,2.4 2.8,2.3|0,3.7 2.6,3.6', '«': '1.4,2 .2,3.4 1.4,4.8|2.8,2 1.6,3.4 2.8,4.8', '»': '.2,2 1.4,3.4 .2,4.8|1.6,2 2.8,3.4 1.6,4.8' };
-const ACC = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U' }, WID = { ' ': 2.2, I: 2, 1: 2.4, M: 4.4, W: 5, '.': 0.7, ',': 0.8, ':': 0.8, '·': 1, '!': 1, '¡': 1, '-': 2.4, J: 2.7, L: 3.4, '(': 1.6, ')': 1.6, "'": 0.8 }, gw = c => WID[c] ?? (ACC[c] === 'I' ? 2 : 3.9);
-export const tizaW = (s, h) => [...s.toUpperCase()].reduce((a, c) => a + gw(c) + 1.35, -1.35) * h / 6;
-/** Chalk writing: x the left edge, y the baseline, h the height of a capital. */
-export function tiza(ctx, text, x, y, h, col = '#f2efe4', R = dice(text), o = {}) {
-  const k = h / 6; ctx.save(); ctx.strokeStyle = col; ctx.lineCap = ctx.lineJoin = 'round'; let X = x; const j = a => (R() - 0.5) * a;
-  for (const c of text.toUpperCase()) { const base = ACC[c] ?? c, G = T[base]; const w = gw(c), y0 = y + j(0.5) * k, tilt = j(0.05) + (o.slant ?? -0.03);
-    if (G) { const S = G.split('|'); if (ACC[c] && c !== 'Ü') S.push(base === 'I' ? '.8,-.7 1.9,-2' : '1.8,-.7 2.9,-2'); if (c === 'Ü') S.push('.8,-1 1,-1', '2.8,-1 3,-1');
-      for (const s of S) { const bend = s[0] === '~', P = s.slice(bend ? 1 : 0).split(' ').map(p => { const [a, b] = p.split(',').map(Number), px = (a + j(0.22) + (6 - b) * -tilt * 2) * k, py = (b - 6 + j(0.22)) * k; return [X + px, y0 + py]; });
-        for (let pass = 0; pass < 2; pass++) { ctx.globalAlpha = pass ? 0.35 : 0.86; ctx.lineWidth = (o.w ?? 0.62) * k * (pass ? 1.7 : 1) * (0.9 + R() * 0.2); ctx.beginPath(); ctx.moveTo(...P[0]); if (bend && P.length > 2) { for (let i = 1; i < P.length - 1; i++) ctx.quadraticCurveTo(P[i][0] * 1.0, P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); ctx.lineTo(...P.at(-1)); } else for (const p of P.slice(1)) ctx.lineTo(...p); ctx.stroke(); } } }
-    X += (w + 1.35) * k; } ctx.restore(); return X;
-}
+// --- chalk: the hand is in js/rotulo.js
+export const tizaW = (s, h) => mide(s.toUpperCase(), h, { mano: 'tiza' });
+/** Chalk writing: x the left edge, y the baseline, h the height of a capital. Returns the right edge. */
+export const tiza = (ctx, text, x, y, h, col = '#f2efe4') => x + escribe(ctx, text.toUpperCase(), x, y, h, { mano: 'tiza', col, al: 'izq', gasto: 'tiza', k: 0.8 });
 const dust = (x, w, h, R, col) => { for (let i = 0; i < 26; i++) { x.globalAlpha = 0.02 + R() * 0.035; x.fillStyle = col; x.beginPath(); x.ellipse(R() * w, R() * h, w * (0.05 + R() * 0.2), h * (0.02 + R() * 0.08), R() * 3, 0, 7); x.fill(); } x.globalAlpha = 1; };
 /** A blackboard. lines: 'text' or ['dish', 'price'] or { t, c: colour, h: relative height, mid } */
 export function pizarra(b, lines, { w = 1.2, h = 1.6, px = 440, title = null, fg = '#f2efe4', frame = 'madera', key = '' } = {}, x = 0, y = 0, z = 0, ry = 0, rx = 0) {
   const m = pintura('piz' + key + title + JSON.stringify(lines) + w + h, Math.round(w * px), Math.round(h * px), (c, W, H) => {
     const R = dice(title + lines.length); c.fillStyle = '#1c2220'; c.fillRect(0, 0, W, H); dust(c, W, H, R, '#cfd6cf'); const pad = W * 0.055; let yy = pad;
     const rows = [...(title ? [{ t: title, c: '#ffd36a', h: 1.5, mid: 1, line: 1 }] : []), ...lines.map(l => typeof l === 'string' ? { t: l } : Array.isArray(l) ? { t: l[0], p: l[1], c: l[2] } : l)], sum = rows.reduce((a, r) => a + (r.h ?? 1) * 1.72, 0), u = Math.min((H - pad * 2) / sum, H * 0.12);
-    for (const r of rows) { let s = u * (r.h ?? 1); const full = W - pad * 2 - (r.p ? tizaW(String(r.p), s) + s * 0.8 : 0), tw = tizaW(r.t, s), q = min(1, full / tw), hh = s * q; const base = yy + s * 1.38, x0 = r.mid ? (W - tizaW(r.t, hh)) / 2 : pad; const e = tiza(c, r.t, x0, base, hh, r.c ?? fg, R);
-      if (r.p) { const pw = tizaW(String(r.p), s); tiza(c, String(r.p), W - pad - pw, base, s, '#ffd9a0', R); c.fillStyle = r.c ?? fg; c.globalAlpha = 0.5; for (let d = e + s * 0.2; d < W - pad - pw - s * 0.4; d += s * 0.42) c.fillRect(d, base - s * 0.08 + (R() - 0.5) * 2, s * 0.09, s * 0.09); c.globalAlpha = 1; }
+    for (const r of rows) { let s = u * (r.h ?? 1); const full = W - pad * 2 - (r.p != null ? tizaW(String(r.p), s) + s * 0.8 : 0), tw = tizaW(r.t, s), q = min(1, full / tw), hh = s * q; const base = yy + s * 1.38, x0 = r.mid ? (W - tizaW(r.t, hh)) / 2 : pad; const e = tiza(c, r.t, x0, base, hh, r.c ?? fg, R);
+      if (r.p != null) { const pw = tizaW(String(r.p), s); tiza(c, String(r.p), W - pad - pw, base, s, '#ffd9a0', R); c.fillStyle = r.c ?? fg; c.globalAlpha = 0.5; for (let d = e + s * 0.2; d < W - pad - pw - s * 0.4; d += s * 0.42) c.fillRect(d, base - s * 0.08 + (R() - 0.5) * 2, s * 0.09, s * 0.09); c.globalAlpha = 1; }
       if (r.line) { c.strokeStyle = r.c; c.globalAlpha = 0.7; c.lineWidth = s * 0.07; c.beginPath(); c.moveTo(x0, base + s * 0.36); c.quadraticCurveTo(W / 2, base + s * 0.5, W - x0, base + s * 0.3); c.stroke(); c.globalAlpha = 1; } yy += s * 1.72; } }, { rough: 0.92, glow: 0.3 });
   b.at(x, y, z, ry, () => { b.put(m, quad(w, h), 0, h / 2, 0.012, rx); const t = 0.05; if (frame) { for (const s of [-1, 1]) { b.put(frame, boxGeo(t, h + t * 2, 0.035), s * (w / 2 + t / 2), h / 2, 0.01, rx); b.put(frame, boxGeo(w, t, 0.035), 0, h / 2 + s * (h / 2 + t / 2), 0.01, rx); } } }); return b;
 }
@@ -96,11 +90,12 @@ export function azulejos(b, text, { t = 0.3, top = '', ink = INK.azul, band = '#
     if (up) { const s = 0.3, tw = [...top].length * 0.3; [...top].forEach((ch, i) => { if (ch !== ' ') paintLetter(c, ch, W / 2 - tw / 2 + (i + 0.5) * 0.3, B0 + up * 0.8, s, { ink, max: 0.28 }); }); } c.restore(); }, { rough: 0.16, glow });
   b.at(x, y, z, ry, () => { b.box('ladrillo', W * t, H * t, 0.03, 0, 0, 0); b.put(m, quad(W * t, H * t), 0, H * t / 2, 0.0165); }); return { w: W * t, h: H * t };
 }
-/** Serif lettering on a board or on glass, gilt if asked. */
-export function rotulo(b, text, { w = 3, h = 0.6, bg = '#143026', fg = '#e8c878', style = 'italic', weight = 700, line = true, rough = 0.4, glow = 0, sub = null } = {}, x = 0, y = 0, z = 0, ry = 0) {
-  const m = pintura('rot' + text + sub + w + h + bg + fg + style, min(1400, Math.round(w * 340)), Math.round(min(1400, Math.round(w * 340)) * h / w), (c, W, H) => {
-    if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } if (line) { c.strokeStyle = fg; c.lineWidth = H * 0.025; c.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84); }
-    const f = s => `${style} ${weight} ${s}px 'Ibarra Real Nova', Georgia, serif`; let s = H * (sub ? 0.5 : 0.66); c.font = f(s); s *= min(1, W * 0.88 / c.measureText(text).width); c.font = f(s); c.textAlign = 'center'; c.textBaseline = 'middle'; const y0 = H * (sub ? 0.4 : 0.53); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillText(text, W / 2 + s * 0.03, y0 + s * 0.04); const g = c.createLinearGradient(0, y0 - s / 2, 0, y0 + s / 2); g.addColorStop(0, fg); g.addColorStop(0.45, '#fff6d8'); g.addColorStop(0.55, fg); g.addColorStop(1, fg); c.fillStyle = g; c.fillText(text, W / 2, y0); if (sub) { let q = H * 0.19; c.font = f(q); q *= min(1, W * 0.84 / c.measureText(sub).width); c.font = f(q); c.fillStyle = fg; c.fillText(sub, W / 2, H * 0.78); } }, { rough, glow, alpha: !bg });
+/** Lettering on a board or on glass, with gold leaf unless oro is false. mano: the hand (js/rotulo.js); under it, sub in small capitals. */
+export function rotulo(b, text, { w = 3, h = 0.6, bg = '#143026', fg = '#e8c878', mano = 'ligada', oro = true, line = true, rough = 0.4, glow = 0, sub = null } = {}, x = 0, y = 0, z = 0, ry = 0) {
+  const m = pintura('rot' + text + sub + w + h + bg + fg + mano, min(1400, Math.round(w * 340)), Math.round(min(1400, Math.round(w * 340)) * h / w), (c, W, H) => {
+    if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } if (line) { marco(c, H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.028, fg, { esquina: 'muesca', semilla: text }); }
+    const suelta = mano === 'ligada', o = { mano, col: fg, oro, max: W * 0.86, sombra: { x: 4, y: 6, col: 'rgba(0,0,0,.6)' }, gasto: 'oro', k: 0.5 }; escribe(c, text, W / 2, H * (sub ? suelta ? 0.53 : 0.55 : suelta ? 0.68 : 0.7), H * (sub ? 0.36 : 0.42), o);
+    if (sub) escribe(c, sub.toUpperCase(), W / 2, H * 0.84, H * 0.115, { col: fg, max: W * 0.84, esp: 12, pelos: 0, gasto: 'oro', k: 0.4 }); }, { rough, glow, alpha: !bg });
   b.put(m, quad(w, h), x, y + h / 2, z, 0, ry); return b;
 }
 
@@ -127,7 +122,7 @@ export function copa(b, kind, x, y, z, full = 1) {
 export function globo(b, x, y, z, drop = 0.8, o = {}) { b.rod('hierro', [x, y, z], [x, y - drop, z], 0.008, 5); b.put(o.metal ?? 'bronce', lathe([[0, 0.12], [0.03, 0.11], [0.07, 0.06], [0.085, 0.03], [0.09, 0]], 12), x, y - drop - 0.06, z); b.put('vidrio', lathe([[0, -0.2], [0.06, -0.185], [0.105, -0.13], [0.115, -0.08], [0.1, -0.03], [0.07, 0]], 14), x, y - drop - 0.05, z); if (o.light !== false) b.light(x, y - drop - 0.2, z, { intensity: o.k ?? 1, range: o.range ?? 9, color: o.color ?? 0xffb45e }); return b; }
 /** An awning of striped cloth over the street. */
 export function toldo(b, w, out, y, z, cols = ['#f3ead2', '#1f5a3a'], drop = 0.55) {
-  const m = pintura('toldo' + cols, 256, 64, (c, W, H) => { cols.forEach((q, i) => { c.fillStyle = q; c.fillRect(i * W / cols.length, 0, W / cols.length + 1, H); }); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,30,20'},.05)`; c.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 9, 1); } }, { rough: 0.95, both: true }), n = Math.round(w / 0.36);
+  const m = pintura('toldo' + cols, 256, 64, (c, W, H) => { cols.forEach((q, i) => { c.fillStyle = q; c.fillRect(i * W / cols.length, 0, W / cols.length + 1, H); }); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,30,20'},.05)`; c.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 9, 1); } }, { rough: 0.95, both: true, repeat: 1 }), n = Math.round(w / 0.36);
   const g = sheet(n * 2, 3, (u, v) => [(u - 0.5) * w, y - drop * (1 - v) - 0.02 * Math.abs(sin(u * n * PI)) * (1 - v), z + out * (1 - v)]), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * n / 2); b.put(m, g);
   const f = sheet(n * 6, 1, (u, v) => { const q = (u * n) % 1; return [(u - 0.5) * w, y - drop - 0.02 * Math.abs(sin(u * n * PI)) - (1 - v) * (0.12 + 0.05 * sin(q * PI)), z + out + 0.01]; }), fu = f.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setX(i, fu.getX(i) * n / 2); b.put(m, f); b.rod('hierro', [-w / 2, y - drop, z + out], [w / 2, y - drop, z + out], 0.014, 5); for (const s of [-1, 1]) b.rod('hierro', [s * w / 2, y - drop, z + out], [s * w / 2, y - drop * 0.4, z], 0.011, 5); return b;
 }

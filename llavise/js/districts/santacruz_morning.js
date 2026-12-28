@@ -3,6 +3,7 @@
 // is only open by day, awnings, washing, breakfast tables.
 import * as THREE from 'three';
 import { plaza, wallRun } from './lib.js';
+import { escribe, lienzo } from '../rotulo.js';
 
 const { PI, sin, cos, atan2 } = Math;
 const own = m => { m.userData.own = true; return m; };
@@ -11,7 +12,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** Nine in the morning in summer: the sun already high over the roofs, warm on the walls, blue in the shade. */
 export const MORNING = { top: 0x1c56b4, horizon: 0xc9d3e0, fog: 0xf0dcc0, fogDensity: 0.0042, hemi: 1.7, hemiSky: 0xdfe4f0, hemiGround: 0xf0b468, key: 0xffdcae, keyI: 12, keyDir: [0.75, 0.7, 0.42], exposure: 1.2, bloomThreshold: 1.05, sat: 1.14, contrast: 1.08, envI: 0.9, env: [0xc6d4ea, 0xe0a860, 0xffffff], shadowTint: 0xeeeaff, highTint: 0xfff4e0, vignette: 0.2 };
 
-function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function canvasTex(w, h, draw) { const c = lienzo(w, h, draw), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
 /** A side profile (points [z, y]) extruded across x, with soft edges. */
 function profile(pts, width, bevel = 0.03) {
@@ -49,7 +50,7 @@ export function makeGrua(w) {
   // wheels
   const wheels = []; for (const z of [1.18, -1.42]) { for (const s of [-1, 1]) { const g = new THREE.Group(), t = new THREE.Mesh(cyl(0.3, 0.2, 28), rubber), h = new THREE.Mesh(cyl(0.17, 0.215, 18), steel); for (const m of [t, h]) { m.rotation.z = PI / 2; m.castShadow = true; g.add(m); } for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(box(0.225, 0.035, 0.035), black); b.position.set(0, sin(i * 1.257) * 0.1, cos(i * 1.257) * 0.1); g.add(b); } g.position.set(s * 0.65, 0.3, z); root.add(g); wheels.push(g); } put(cyl(0.05, 1.2), black, 0, 0.3, z, 0, 0, PI / 2); }
   // lettering on the doors
-  const sign = own(new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex(512, 128, (c, W) => { c.fillStyle = '#17355f'; c.textAlign = 'center'; c.font = '700 62px Georgia, serif'; c.fillText('GRÚA', W / 2, 58); c.font = '600 38px Georgia, serif'; c.fillText('SERVICIO MUNICIPAL', W / 2, 106); }) }));
+  const sign = own(new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex(512, 128, (c, W) => { escribe(c, 'GRÚA', W / 2, 66, 46, { mano: 'bodega', col: '#17355f', gasto: 'chapa', k: 0.4, sombra: { x: 6, y: 6, col: '#c79a2e' } }); escribe(c, 'SERVICIO MUNICIPAL', W / 2, 112, 26, { mano: 'palo', col: '#17355f', max: W - 30, gasto: 'chapa', k: 0.25, semilla: 3 }); }) }));
   for (const s of [-1, 1]) put(new THREE.PlaneGeometry(0.74, 0.185), sign, s * 0.743, 0.95, 1.06, 0, s * PI / 2).castShadow = false;
   // Espe's moto rides on the bed (in the truck's own space)
   const moto = w.P.moto({}); moto.traverse(n => { if (n.isMesh) n.castShadow = n.receiveShadow = true; }); root.add(moto);
@@ -74,7 +75,7 @@ function makeHole(w, x, z) {
 
 /** El Tieso's own doormat, for the way down. */
 function makeFelpudo(w, x, z, yaw) {
-  const tex = canvasTex(512, 300, (c, W, Hh) => { c.fillStyle = '#8a6a3c'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 9000; i++) { const l = 60 + Math.random() * 90; c.fillStyle = `rgba(${l + 50 | 0},${l + 14 | 0},${l * 0.55 | 0},.5)`; c.fillRect(Math.random() * W, Math.random() * Hh, 2, 5); } c.strokeStyle = '#3a2413'; c.lineWidth = 12; c.strokeRect(20, 20, W - 40, Hh - 40); c.fillStyle = '#2b190c'; c.textAlign = 'center'; c.font = '700 74px Georgia, serif'; c.fillText('BIENVENÍO', W / 2, Hh / 2 + 26); });
+  const tex = canvasTex(512, 300, (c, W, Hh) => { c.fillStyle = '#8a6a3c'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 9000; i++) { const l = 60 + Math.random() * 90; c.fillStyle = `rgba(${l + 50 | 0},${l + 14 | 0},${l * 0.55 | 0},.5)`; c.fillRect(Math.random() * W, Math.random() * Hh, 2, 5); } c.strokeStyle = '#3a2413'; c.lineWidth = 12; c.strokeRect(20, 20, W - 40, Hh - 40); escribe(c, 'BIENVENÍO', W / 2, Hh / 2 + 32, 62, { mano: 'plantilla', col: '#2b190c', max: W - 76, gasto: 'tela' }); });
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.025, 0.42), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }))); m.position.set(x, 0.02, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; m.visible = false; w.root.add(m); return m;
 }
 

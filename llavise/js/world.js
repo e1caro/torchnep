@@ -7,12 +7,14 @@ import { Q, clamp, damp, rng } from './core.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 const UP = new THREE.Vector3(0, 1, 0);
+import { Tacto, touchables } from './solido.js';
+const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36;
 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -36,7 +38,7 @@ export class World {
     const dynRoots = [];
     part.traverse(o => { if (o !== part && (o.userData.dynamic || o.isInstancedMesh || o.isPoints || o.isLine || o.isSprite || o.isLight || (o.isMesh && Array.isArray(o.material)))) { let p = o.parent, inside = false; while (p && p !== part) { if (dynRoots.includes(p)) { inside = true; break; } p = p.parent; } if (!inside) dynRoots.push(o); } });
     const isUnder = (o) => { let p = o; while (p && p !== part) { if (dynRoots.includes(p)) return true; p = p.parent; } return false; };
-    const cell = Math.floor(x / CELL) + ':' + Math.floor(z / CELL);
+    const cell = Math.floor(x / CELL) + ':' + Math.floor(z / CELL), touch = this.tacto?.part(part.name, M4); this.nParts++;
     part.traverse(o => {
       if (!o.isMesh || isUnder(o) || !o.geometry?.attributes?.position) return;
       const mat = o.material; if (!mat || o.visible === false) return;
@@ -48,11 +50,11 @@ export class World {
       if (!mat.vertexColors && g.attributes.color) g.deleteAttribute('color');
       if (g.attributes.color && g.attributes.color.itemSize !== 3) { const c = g.attributes.color, a = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
       g.morphAttributes = {}; g.clearGroups();
-      g.applyMatrix4(_m.multiplyMatrices(M4, o.matrixWorld));
+      if (touch) this.tacto.mesh(touch, g, mat, o.matrixWorld); g.applyMatrix4(_m.multiplyMatrices(M4, o.matrixWorld));
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [], shadow: o.userData.noShadow !== true });
       b.geos.push(g);
     });
-    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); o.removeFromParent();
+    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
       if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
       mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
     if (holder.children.length) this.root.add(holder);
@@ -79,6 +81,7 @@ export class World {
     const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
+    if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
     let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [], shadow }); b.geos.push(g);
     if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
@@ -120,6 +123,10 @@ export class World {
   sign(text, x, y, z, rotDeg = 0, opts = {}) { const p = this.P.placa?.({ text, ...opts }); if (p) this.add(p, x, z, rotDeg, y); }
 
   // ---------- finishing ----------
+  /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
+  async solids(id, variant) {
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
+  }
   finalize() {
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
@@ -128,8 +135,9 @@ export class World {
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
     for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
-    this.phys.addStatic(this.boxes);
-    this.nav.build(this.navBoxes, { maxAgents: 110 });
+    this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
+    this.nav.build(this.navBoxes, { maxAgents: 140 });
+    if (this.tacto) { const D = Object.values(this.doors); this.missing = touchables(this.tacto.missing(this.boxes, this.phys), this.nav).filter(b => !D.some(d => Math.abs(d.pos.y - b.pos[1]) < 2 && Math.hypot(d.pos.x - b.pos[0], d.pos.z - b.pos[2]) < 0.6));   /* a doorway stays free: the leaf brings its own box and takes it away when it opens */ this.tacto = null; }
     for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
     // doors: a moved box follows each one
     for (const id in this.doors) { const d = this.doors[id]; if (d.box) d.kin = this.phys.addKinematic(d.box.size, d.box.c, _q.identity()); d.open = d.target; this.poseDoor(d, 1); }

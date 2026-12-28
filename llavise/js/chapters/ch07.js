@@ -139,7 +139,7 @@ export default {
           note(g, it.pos, p); await g.wait(0.9); g.toast(text, { sec: 4 }); const c = await g.choice(['Es esta', 'Dejarla donde está']); if (c) return;
           await scale(); note(g, it.pos, p); await g.wait(0.7); if (bad) { g.sfx('organ_wrong', it.pos, { vol: 0.5 }); aside(g, bad); return; } done = true;
         }, { r: 1.7 }));
-        await g.until(() => done, { label: 'scale', timeout: 1200, bot: () => hint(g, heard ? L[1] : g.world.it('banco')) }); g.eng.game.hint = null; for (const it of [...L, g.world.it('banco')]) it.enabled = false;
+        await g.until(() => done, { label: 'scale', timeout: 1200, help: () => heard ? L[1].pos : g.world.it('banco').pos, after: 70, bot: () => hint(g, heard ? L[1] : g.world.it('banco')) }); g.eng.game.hint = null; for (const it of [...L, g.world.it('banco')]) it.enabled = false;
         sister(g); g.sfx('organ_chord', 'banco'); g.fx('light', 'banco'); z.face(g.player.pos); await g.say('familia');
       } },
 
@@ -199,7 +199,7 @@ export default {
         }, { r: 2.6 });
         tick(g, 'carried jar', () => { if (strike.enabled) strike.pos.set(pl.pos.x + 1.9, pl.pos.y + 1, pl.pos.z); });
         const T = H.tin.map((t, i) => thing(g, 't' + i, 't' + i, 'Escuchar esta tinaja', async it => { if (i === right) { found = true; return; } note(g, it.pos, 0.5 + i * 0.03); g.noise(it.pos, 5); await g.wait(0.6); g.toast(['Esta suena a vacío.', 'Esta suena a aceite.', 'Esta no quiere saber na.'][i % 3], { sec: 2.5 }); }, { r: 1.75 }));
-        await g.until(() => found, { label: 'jar', timeout: 1500, bot: () => hint(g, T[right]) }); G.hint = null; strike.enabled = false; for (const t of T) t.enabled = false;
+        await g.until(() => found, { label: 'jar', timeout: 1500, help: () => T[right].pos, after: 100, bot: () => hint(g, T[right]) }); G.hint = null; strike.enabled = false; for (const t of T) t.enabled = false;
         for (const e of foes) e.setPassive(true); G.candilOn = false; g.music('bed');
         await g.cine(async () => {
           const side = Math.atan2(mid[0] - jar.x, mid[2] - jar.z), to = (a, r) => g.eng.nav.closest(V(jar.x + Math.sin(side + a) * r, 0, jar.z + Math.cos(side + a) * r)) ?? pl.pos; await g.fadeOut(0.25); pl.teleport(to(0, 1.5)); m.stop(); m.teleport(to(-0.9, 2)); L.teleport(to(0.8, 1.9)); for (const a of [m, L]) a.face(jar); pl.yaw = Math.atan2(jar.x - pl.pos.x, jar.z - pl.pos.z); await g.fadeIn(0.25);

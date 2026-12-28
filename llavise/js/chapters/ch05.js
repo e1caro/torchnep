@@ -1,6 +1,7 @@
 // Chapter 5 — Los Baños. Water carries sound: wading is loud, the dry walks are quiet, and two grinders hunt by ear.
 // The witness at her window, the candil that shows what is hidden, and a long way out while the vaults fill.
 import * as THREE from 'three';
+import { encuentro, inHand, onBody } from './encuentro.js';
 
 const FOLLOW = { dist: 1.6, speed: 4.4 };
 const _v = new THREE.Vector3();
@@ -43,6 +44,31 @@ function flooding(g) {
 const flood = (g, k, y, rate) => { const l = g.world.flood[k]; if (g.resuming || l.y < -20) l.y = y; l.rate = rate; };
 const unveil = g => { const w = g.world; w.handles.skin.visible = false; const s = w.secrets.find(x => x.id === 'puerta'); s.gone = true; };
 const gone = (g, ...ids) => g.despawn(...ids);
+
+// ---------- who else is down here ----------
+const slab = (g, mat, [x, y, z]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), g.eng.M[mat]); o.castShadow = true; return o; };
+/** Optional: doña María de Padilla in the pool, up to her shoulders, reading. */
+function padilla(g) {
+  if (g.actor('padilla')) return; g.spawn('padilla', 'folk', 'padAgua', { seed: 1280, sex: 'f', name: 'Doña María', fixed: true, pose: 'point' });
+  const sheet = new THREE.Group(), leaf = slab(g, 'cal', [0.15, 0.21, 0.003]); leaf.position.y = 0.1; sheet.add(leaf); inHand(g, 'padilla', sheet, 0.04);
+  encuentro(g, 'padilla', 'padilla', 'Hablar con la dama del agua', { stand: 'padEspe', face: 'padMira', from: 'padCam', to: 'padMira', fov: 38, r: 2.4, visit: 14 });
+}
+/** Optional, behind the locked door of the store: Itimad, treading her mud. */
+function itimad(g) {
+  if (g.actor('itimad')) return; g.spawn('itimad', 'folk', 'itiBarro', { seed: 1177, sex: 'f', name: 'Itimad', fixed: true });
+  encuentro(g, 'itimad', 'itimad', 'Acercarse al barro', { stand: 'itiEspe', face: '@itimad', from: 'itiCam', to: 'itiMira', fov: 42, r: 2.4, visit: { r: 45, door: 'almacen' } });
+}
+/** The man who listens to the pipes: with him the chapter ends, and he says which way it goes on. */
+function canero(g) {
+  if (g.actor('canero')) return; g.spawn('canero', 'folk', 'canero', { seed: 15579, sex: 'm', name: 'El cañero', fixed: true, pose: 'listen' });
+  const level = new THREE.Group(), glass = slab(g, 'hoja', [0.05, 0.022, 0.03]); level.add(slab(g, 'oro', [0.2, 0.045, 0.022]), glass); onBody(g, 'canero', level, [0, 1.27, 0.2]);
+}
+async function canos(g) {
+  const m = g.actor('madeja'), c = g.actor('canero'), pl = g.player;
+  g.shot('canosCam', 'canosMira', { fov: 40, move: [0.05, 0, 0.03] }); m.walkTo(g.pt('canosMad'), { wait: false }).then(() => m.face(c.pos), () => {});
+  const there = g.walk('canosEspe', { r: 0.3 }).then(() => { pl.faceTo = Math.atan2(c.pos.x - pl.pos.x, c.pos.z - pl.pos.z); }); await g.say('canos'); await there; c.setPose('listen');
+  g.shot('canosBCam', 'canosFin', { fov: 46 }); m.walkTo(g.pt('canosSal'), { wait: false }); await g.wait(0.5); g.walk('canosSal').catch(() => {}); await g.wait(1.6);
+}
 
 export default {
   title: 'Los Baños', sub: 'Debajo del Alcázar de Abajo · la víspera', district: 'banos', music: 'banos', start: 'start',
@@ -93,6 +119,7 @@ export default {
         const talk = aside(g, 'amolaos'); await Promise.all([leg(a, 0.4), g.wait(1.2).then(() => leg(c, -0.4)), g.bot ? g.reach('rHide', { marker: false }) : null]); over = true; await listen; await talk;
         gone(g, 'amolao', 'chiflo'); g.door('aljibe').close(false); g.door('aljibe').lock(); g.sfx('gate_slam', 'rW'); g.shake(0.15); await g.wait(1.2); m.follow(pl, FOLLOW);
         await g.say('orden');
+        padilla(g); itimad(g);
         g.thing('mesa', [12.4, 0.8, -10.2], 'Mirar la mesa', () => g.say('mesa'), { once: true, r: 2.4 });
         g.music('bed'); g.objective('Pasa a la sala de poniente', 'aljibe'); await g.reach('rW', { r: 2.6 }); await g.say('candao');
         g.toast('En la galería de levante han estao los afiladores. Lo mismo se han dejao algo.', { sec: 5 });
@@ -192,7 +219,7 @@ export default {
       } },
 
     { id: 'giganta', at: 'eFoot',
-      setup(g) { gone(g, 'amolao', 'chiflo'); g.door('s2').open(); madeja(g, 'eFoot'); flood(g, 'low', 0.7, 0.01); g.spawn('giganta', 'giganta', 'gigante', { name: 'La Giganta', fixed: true, pose: 'hold' }); },
+      setup(g) { gone(g, 'amolao', 'chiflo'); g.door('s2').open(); madeja(g, 'eFoot'); flood(g, 'low', 0.7, 0.01); g.spawn('giganta', 'giganta', 'gigante', { name: 'La Giganta', fixed: true, pose: 'hold' }); canero(g); },
       async run(g) {
         const m = g.actor('madeja'), B = g.actor('giganta'), pl = g.player; g.safe(false);
         g.objective('Sube hasta la Giganta', 'eTop'); await g.reach('eTop', { r: 2.4 });
@@ -205,7 +232,7 @@ export default {
           g.door('giganta').close(false); g.sfx('stone_move', 'gigante'); await g.wait(0.9); g.sfx('gate_slam', 'gigante'); g.shake(0.6); g.burst([56.2, 4.5, 19.2], { n: 40, color: 0x9a9488, speed: 3, life: 0.9 });
           gone(g, 'amolao', 'chiflo'); g.world.flood.low.rate = 0; g.sfx('wind_gust', 'gigante2'); g.music('bed'); await g.wait(1.6);
           await g.walk('eEnd'); pl.faceTo = g.pt('eEnd').yaw; m.face(pl.pos); B.face(Math.PI / 2); g.release(); await g.say('despues');
-          await g.wait(1); await g.fadeOut(1.4);
+          await canos(g); await g.fadeOut(1.4);
         });
       } },
   ],

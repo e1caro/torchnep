@@ -68,7 +68,7 @@ async function start(saved) {
     playing = true; game.play(r.action === 'chapter' ? r.chapter : (r.action === 'new' ? null : game.state.chapter), r.action === 'continue' ? game.state.beat : null);
   }
 
-  function sim(h) { player.step(h, input, cam.yaw); eng.phys.step(h); eng.nav.update(h); game.step(h); }
+  function sim(h) { player.step(h, input, cam.yaw); eng.phys.step(h); eng.actors.mark(); eng.nav.update(h); game.step(h); }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -77,10 +77,10 @@ async function start(saved) {
     if (run) {
       if (eng.fast) { const n = +(params.get('speed') || 8); for (let i = 0; i < n; i++) sim(1 / 30); simDt = n / 30; }
       else { acc += dt; let n = 0; while (acc >= STEP && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
-      player.update(dt); eng.actors.update(simDt); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
+      const k = eng.fast ? 1 : clamp(acc / STEP); player.update(dt, k); eng.actors.update(simDt, k); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
-    cam.update(dt, player, run && playing && !ui.modal ? input : null);
+    eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
     gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto') {

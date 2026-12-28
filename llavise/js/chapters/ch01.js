@@ -44,8 +44,9 @@ export default {
     { id: 'remedios', at: 'plazaB',
       setup(g) { g.despawn('encarna'); },
       async run(g) {
-        g.objective('Busca la puerta del Callejón del Agua', 'wall');
-        await g.reach('remedios', { r: 3.2, marker: false });
+        g.bark('remedios', '¡Chss! ¡Miarma! ¡Ven pacá!');   // she sits off the straight way to the wall: the arrow has to go to her, or nobody meets her
+        g.objective('A ver qué quiere la mujer que pide en la plaza', '@remedios');
+        await g.reach('@remedios', { r: 3.2 });
         await g.say('remedios'); g.music('st_knock');
         g.codex('porteros');
       } },
@@ -83,7 +84,7 @@ export default {
       },
       async run(g) {
         const m = g.actor('madeja'); m.follow(g.player, { dist: 1.4, speed: 2.4 });
-        await g.reach('inside', { r: 2.5, marker: false });
+        g.objective('Entra, corre', 'inside'); await g.reach('inside', { r: 2.5 });
         await g.say('inside');
         g.music('sigilo'); g.objective('Sal de la luz', 'hide');
         // now they hunt: seen is caught

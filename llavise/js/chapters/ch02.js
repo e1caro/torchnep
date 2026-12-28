@@ -2,6 +2,8 @@
 // face, she tries everything and gets nowhere, then the beggars tell her where the way down is. No enemies: the opponent is a wake.
 import * as THREE from 'three';
 import { makeRegadera } from '../districts/santacruz_morning.js';
+import { escribe, lienzo, mano } from '../rotulo.js';
+const CUERPO = mano('bastarda', { el: 0, an: 0.88, nib: 17, ang: 0.45 });   // the upright round letter of a printer of cards
 
 const { PI, sin, cos, min, max } = Math;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
@@ -62,11 +64,11 @@ const MURMULLOS = ['No somos nadie.', 'Qué fresquito más bueno ha pasao.', 'De
 
 // ---------- the mourning at her own front door: the notice, a black ribbon and a wreath from the guild
 function luto(g) {
-  const w = g.world; if (w._luto) return; w._luto = true; const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 512; c.height = 700;
+  const w = g.world; if (w._luto) return; w._luto = true; const c = lienzo(512, 700, k => {
   k.fillStyle = '#f4f1e8'; k.fillRect(0, 0, 512, 700); k.strokeStyle = '#0c0c0e'; k.lineWidth = 26; k.strokeRect(13, 13, 486, 674); k.lineWidth = 3; k.strokeRect(38, 38, 436, 624);
-  k.fillStyle = '#0c0c0e'; k.fillRect(248, 62, 16, 84); k.fillRect(224, 84, 64, 16); k.textAlign = 'center';
-  const line = (t, y, s, f = '') => { k.font = `${f} ${s}px Georgia, serif`; k.fillText(t, 256, y); };
-  line('ESPERANZA', 212, 52, 'bold'); line('BRAVO GARCÍA', 266, 46, 'bold'); line('Cerrajera', 306, 28, 'italic'); line('Dejó de existir esta madrugada,', 372, 26); line('de repente', 406, 26); line('Sus vecinos, su moto', 466, 26); line('y demás familia', 498, 26); line('ruegan una oración por su alma', 530, 26); line('El velatorio, en el patio.', 596, 24, 'italic'); line('Se ruega no llamar al timbre.', 628, 24, 'italic');
+  k.fillStyle = '#0c0c0e'; k.fillRect(248, 62, 16, 84); k.fillRect(224, 84, 64, 16);
+  const line = (t, y, s, mano = CUERPO, o) => escribe(k, t, 256, y, s * 0.72, { mano, col: '#0c0c0e', max: 412, gasto: 'papel', k: 0.35, ...o });
+  line('ESPERANZA', 212, 56, 'romana'); line('BRAVO GARCÍA', 266, 50, 'romana'); line('Cerrajera', 308, 36, 'ligada'); line('Dejó de existir esta madrugada,', 372, 26); line('de repente', 406, 26); line('Sus vecinos, su moto', 466, 26); line('y demás familia', 498, 26); line('ruegan una oración por su alma', 530, 26); line('El velatorio, en el patio.', 596, 24, 'bastarda'); line('Se ruega no llamar al timbre.', 628, 24, 'bastarda'); });
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const h = g.pt('home'), wall = z => h.x - LUTO.back + LUTO.lean * z, turn = Math.atan(LUTO.lean), black = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.55, side: THREE.DoubleSide });
   const add = (geo, m, x, y, z, rx = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx, PI / 2 + turn, 0); q.castShadow = q.receiveShadow = true; w.root.add(q); return q; };
   add(new THREE.PlaneGeometry(0.42, 0.574), new THREE.MeshStandardMaterial({ map, roughness: 0.92 }), wall(LUTO.side) + 0.02, 1.62, h.z + LUTO.side);
@@ -93,12 +95,12 @@ function caras(g) {
   g.spawn('irving', 'irving', [-19.95, 0, -48.05], { name: 'Irving', fixed: true, yaw: PI + 0.5 }); g.spawn('donjuan', 'donjuan', [-79.05, 0, 22.3], { name: 'Don Juan', fixed: true, yaw: -1.2 }); g.spawn('murillo', 'murillo', [-54.6, 0, -49.3], { name: 'Murillo', yaw: -PI / 2 });
   for (const id in CARAS) { const it = g.thing(id, '@' + id, CARAS[id], async () => { it.enabled = false; st.busy = id; const a = g.actor(id); a.stop(); a.face(g.player.pos); try { await g.say(id === 'murillo' ? 'murillo_sc' : id); } finally { st.busy = null; st.done.add(id); a.face(id === 'irving' ? PI + 0.5 : id === 'donjuan' ? -1.2 : null); } }, { r: 2.3 }); }
   if (!w._lapida) {
-    const pr = (W, H, x, y, z, rx, ry, o, draw) => { const c = document.createElement('canvas'); c.width = o.px; c.height = Math.round(o.px * H / W); draw(c.getContext('2d'), c.width, c.height); const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const q = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, roughness: o.r ?? 0.55, transparent: !!o.clear, depthWrite: !o.clear, polygonOffset: !!o.clear, polygonOffsetFactor: -2 })); q.rotation.set(rx, ry, 0, 'YXZ'); q.position.set(x, y, z); q.receiveShadow = true; w.root.add(q); return q; };
+    const pr = (W, H, x, y, z, rx, ry, o, draw) => { const c = lienzo(o.px, Math.round(o.px * H / W), draw), map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const q = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, roughness: o.r ?? 0.55, transparent: !!o.clear, depthWrite: !o.clear, polygonOffset: !!o.clear, polygonOffsetFactor: -2 })); q.rotation.set(rx, ry, 0, 'YXZ'); q.position.set(x, y, z); q.receiveShadow = true; w.root.add(q); return q; };
     // the marble by the door where he lodged
     w._lapida = pr(0.6, 0.4, -21.2, 2.12, -47.335, 0, PI + 0.06, { px: 768, r: 0.38 }, (k, W, H) => { k.fillStyle = '#e9e4d8'; k.fillRect(0, 0, W, H); k.lineCap = 'round'; for (let i = 0; i < 26; i++) { k.strokeStyle = `rgba(96,100,108,${0.05 + 0.1 * ((i * 7) % 5) / 5})`; k.lineWidth = 1 + (i % 4) * 1.6; k.beginPath(); const y = (i * 61) % H; k.moveTo(-10, y); k.bezierCurveTo(W * 0.3, y + 60 - (i * 37) % 120, W * 0.6, y - 70 + (i * 53) % 140, W + 10, y + 30 - (i * 29) % 90); k.stroke(); }
-      k.strokeStyle = '#8c8676'; k.lineWidth = 5; k.strokeRect(22, 22, W - 44, H - 44); k.textAlign = 'center'; const T = (t, y, s) => { k.font = `${s}px Georgia, serif`; k.fillStyle = '#fffdf6'; k.fillText(t, W / 2 + 1.5, y + 2); k.fillStyle = '#2b2925'; k.fillText(t, W / 2, y); }; T('EN ESTE CALLEJÓN SE HOSPEDÓ', H * 0.27, 38); T('WASHINGTON IRVING', H * 0.5, 62); T('1828', H * 0.68, 50); T('Vino para unas semanas', H * 0.86, 32); for (const [x, y] of [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]]) { k.fillStyle = '#9a7a3c'; k.beginPath(); k.arc(x, y, 9, 0, 7); k.fill(); } });
+      k.strokeStyle = '#8c8676'; k.lineWidth = 5; k.strokeRect(22, 22, W - 44, H - 44); const T = (t, y, s) => escribe(k, t, W / 2, y, s * 0.7, { col: '#2b2925', max: W - 100, tallado: { luz: '#fffdf6', hondo: 'rgba(0,0,0,.55)' } }); T('EN ESTE CALLEJÓN SE HOSPEDÓ', H * 0.27, 38); T('WASHINGTON IRVING', H * 0.5, 62); T('1828', H * 0.68, 50); T('VINO PARA UNAS SEMANAS', H * 0.85, 30); for (const [x, y] of [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]]) { k.fillStyle = '#9a7a3c'; k.beginPath(); k.arc(x, y, 9, 0, 7); k.fill(); } });
     // the chalk of whoever counts his steps to himself: from the end of the lane, where the square of Santa Cruz is
-    pr(7.2, 0.62, -57.1, 0.034, -49.3, -PI / 2, PI, { px: 2048, r: 0.95, clear: true }, (k, W, H) => { k.strokeStyle = k.fillStyle = 'rgba(248,246,238,0.86)'; k.lineCap = 'round'; k.textAlign = 'center'; for (let i = 0; i < 9; i++) { const x = W * (i + 0.5) / 9, y = H * (0.4 + 0.12 * sin(i * 2.3)), s = 21; for (let r = 0; r < 3; r++) { k.lineWidth = 5 - r; k.globalAlpha = 0.45 + 0.2 * r; k.beginPath(); k.moveTo(x - s, y - s + r * 2); k.lineTo(x + s - r, y + s); k.moveTo(x + s, y - s - r); k.lineTo(x - s + r, y + s - r); k.stroke(); } k.globalAlpha = 0.9; k.font = 'italic 44px Georgia, serif'; k.fillText(String(35 + i), x + 6 * sin(i), y + 66); } });
+    pr(7.2, 0.62, -57.1, 0.034, -49.3, -PI / 2, PI, { px: 2048, r: 0.95, clear: true }, (k, W, H) => { k.strokeStyle = k.fillStyle = 'rgba(248,246,238,0.86)'; k.lineCap = 'round'; k.textAlign = 'center'; for (let i = 0; i < 9; i++) { const x = W * (i + 0.5) / 9, y = H * (0.4 + 0.12 * sin(i * 2.3)), s = 21; for (let r = 0; r < 3; r++) { k.lineWidth = 5 - r; k.globalAlpha = 0.45 + 0.2 * r; k.beginPath(); k.moveTo(x - s, y - s + r * 2); k.lineTo(x + s - r, y + s); k.moveTo(x + s, y - s - r); k.lineTo(x - s + r, y + s - r); k.stroke(); } k.globalAlpha = 1; escribe(k, 35 + i, x + 6 * sin(i), y + 70, 36, { mano: 'tiza', col: 'rgba(248,246,238,.92)', gasto: 'tiza', giro: 0.1 * sin(i * 3.1) }); } });
   }
   // he goes on counting, up and down, until somebody asks him
   (async () => { const X = i => -60.3 + i * 0.8; let n = 35, d = 1; for (;;) { const m = g.actor('murillo'); if (!m) return; if (st.busy || g.eng.game.inCine) { await g.wait(0.6); continue; } n += d; if (n > 43 || n < 36) { d = -d; n += d; await g.wait(1.6); } await m.walkTo(V(X(n - 35), 0, -49.3), { speed: 0.8, near: 0.18 }); if (g.player.control && m.pos.distanceTo(g.player.pos) < 7 && !st.busy) g.bark('murillo', n === 43 ? 'Cuarenta y tres. Tampoco.' : ({ 36: 'Treinta y seis', 37: 'Treinta y siete', 38: 'Treinta y ocho', 39: 'Treinta y nueve', 40: 'Cuarenta', 41: 'Cuarenta y uno', 42: 'Cuarenta y dos' })[n] + '...', 1.3); await g.wait(0.55); } })().catch(() => {});
@@ -253,16 +255,15 @@ export default {
     { id: 'tapas', at: 'plazaB',
       setup(g) { g.thing('remedios', '@remedios', 'Preguntarle otra vez', () => sentao(g, 'remedios', 'remedios_otra')); },
       async run(g) {
-        const G = g.eng.game, left = new Map(TAPAS), its = {}, hints = {}; let n = 0, busy = false, last = null, t0 = g.time, marked = false;
+        const G = g.eng.game, left = new Map(TAPAS), its = {}, hints = {}; let n = 0, busy = false, last = null;
         const say = () => g.objective(`Da tres golpes en cada tapa del nudo: ${[...left.values()].join(', ')}`);
-        const ring = async id => { if (busy || !left.has(id)) return; busy = true; its[id].enabled = false; G.hint = null; try { await knocks(g, id, false); await g.wait(n ? 0.2 : 1.3); await knocks(g, id, true); left.delete(id); n++; if (left.size) say(); if (left.size === 1) last = [...left.keys()][0]; g.say('tapa' + n, { free: true, cam: 'keep' }).catch(() => {}); t0 = g.time; marked = false; g.ui.marker('goal', null); } finally { busy = false; } };
+        const ring = async id => { if (busy || !left.has(id)) return; busy = true; its[id].enabled = false; G.hint = null; try { await knocks(g, id, false); await g.wait(n ? 0.2 : 1.3); await knocks(g, id, true); left.delete(id); n++; if (left.size) say(); if (left.size === 1) last = [...left.keys()][0]; g.say('tapa' + n, { free: true, cam: 'keep' }).catch(() => {}); } finally { busy = false; } };
         for (const [id] of TAPAS) { its[id] = g.thing(id, id, 'Dar tres golpes con el pie', () => ring(id), { r: 1.4 }); hints[id] = { type: 'use', pos: its[id].pos, it: its[id] }; }
         say(); if (g.bot) await visita(g, ['irving', 'murillo', 'donjuan']);
         await g.until(() => {
-          if (!marked && !busy && left.size && g.time - t0 > 70) { marked = true; const p = g.pt([...left.keys()].sort((a, b) => g.pt(a).distanceTo(g.player.pos) - g.pt(b).distanceTo(g.player.pos))[0]); g.ui.marker('goal', () => V(p.x, p.y + 1.2, p.z), { label: '', kind: 'item' }); }
           return last && !busy && g.pt(last).distanceTo(g.player.pos) < 4.2;                      // the third one does not wait for her
-        }, { label: 'tapas', timeout: g.bot ? 300 : 0, bot: () => { if (!busy) G.hint = hints[[...left.keys()][0]]; } });
-        G.hint = null; its[last].enabled = false; g.ui.marker('goal', null); g.music('silence', { sec: 0 });
+        }, { label: 'tapas', timeout: g.bot ? 300 : 0, after: 50, help: () => [...left.keys()].map(k => g.pt(k)).sort((a, b) => a.distanceTo(g.player.pos) - b.distanceTo(g.player.pos))[0], bot: () => { if (!busy) G.hint = hints[[...left.keys()][0]]; } });
+        G.hint = null; its[last].enabled = false; G.setGoal(null); g.music('silence', { sec: 0 });
         await knocks(g, last, true); await g.say('tapa3', { free: true, cam: 'keep' });
       } },
 

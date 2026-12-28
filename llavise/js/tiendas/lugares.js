@@ -4,6 +4,11 @@ import { sanEligio } from '../districts/sanEligio.js';
 import { confiteria } from './sitios/confiteria.js';
 import { adobo } from './sitios/adobo.js';
 import { pena } from './sitios/pena.js';
+import { cofrade } from './sitios/cofrade.js';
+import { brisa } from './sitios/brisa.js';
+import { granada } from './sitios/granada.js';
+import { torno } from './sitios/torno.js';
+import { rueda_ } from './sitios/rueda.js';
 
 /** What there is to say at the bar of a club: the matter of the double six, once for each turn it takes. */
 const charla = k => async (g, T, S) => {
@@ -43,5 +48,32 @@ export const SITIOS = {
     dist: 'sierpes', at: [-12.85, 132.87], yaw: -96.2, w: 6.91, nombre: 'Peña Nervión Viejo', sub: 'Roja, blanca y sin prisas', carta: ['cana', 'altramuces'], vende: ['bufanda_r'], codex: 'las_dos_penas',
     build: pena('rojo'), charla: charla('rojo'), pedir: 'Hablar con Rosario', sentarse: 'Sentarte', dueno: { id: 'rosario', kind: 'folk', name: 'Rosario', seed: 17, sex: 'f' }, gente: [[63, 'm'], [22, 'm'], [48, 'f'], [19, 'm']],
     hola: ['Buenas. Aquí se viene ya ganao de casa.', 'Pasa, que hay sitio. En la vitrina no, en la vitrina ya no cabe na.', '¿Vienes de enfrente? Se te nota en la cara de pena.'], otra: ['¿Otra? Por los viejos tiempos, que son todos.'], sin: 'Con eso no te llega. Pero míralo, que mirar es de señores.', adios: ['Con Dios. Y si te preguntan los de enfrente, ni los nombres.'], toma: ['Esa no destiñe. Los de enfrente dirán que sí.'],
+  },
+  // past the tape, where the street belongs to those who serve it
+  cofrade: {
+    dist: 'sierpes', at: [-17.03, 121.05], yaw: 78.7, w: 6.42, nombre: 'Cera y Penitencia', sub: 'Pa la Semana Santa. Aquí dura cincuenta y dos', vende: ['nazareno', 'medalla', 'alhucema', 'caramelo', 'capirote'], build: cofrade, pedir: 'Mirar qué hay',
+    dueno: { id: 'amargura', kind: 'folk', name: 'Amargura', seed: 24, sex: 'f' },
+    hola: ['¿Qué talla de capirote gastas? Eso se nota en la frente.', 'Huele bien, ¿verdá? Ese es el número siete. El ocho no lo vendo: llora la gente.', 'Pasa, hija. De penitencia no, de compras.'], sin: 'Con eso te enciendo una vela. Y la apagas tú.', adios: ['Con Dios. Y despacio, que no hay prisa: es Miércoles.', 'Si te sobra cera, me la traes.'], toma: ['Que haga un buen humo.', 'Llévalo derecho. Como en la fila.'],
+  },
+  brisa: {
+    dist: 'sierpes', at: [-11.42, 119.81], yaw: -96.2, w: 5.54, despeja: true, nombre: 'Doña Brisa', sub: 'Abanicos, mantones y peinetas. Se da aire gratis', vende: ['abanico', 'castanuelas', 'peineta', 'manton'], build: brisa, pedir: 'Mirar qué hay',
+    dueno: { id: 'brisa', kind: 'folk', name: 'Doña Brisa', seed: 14, sex: 'f' },
+    hola: ['Cierra, que hay corriente. La corriente la vendo.', '¿Pa la calor o pa disimular? Son abanicos distintos.', 'Tú eres de peineta. Se te ve en cómo miras las puertas.'], sin: 'Con eso te doy aire yo, desde aquí.', adios: ['Con Dios, y no lo cierres de golpe, que eso es que no.', 'Vuelve cuando refresque. Es broma: no refresca.'], toma: ['Con gracia, ¿eh? Que eso no lo vendo.', 'Te lo llevas con el seguro puesto: si te peleas, no pega.'],
+  },
+  // the potters of the other bank; its patrons were two sisters who sold pots
+  granada: {
+    dist: 'triana', at: [15.24, 7.39], yaw: 142.2, w: 5.95, nombre: 'La Granada', sub: 'Barro del río, y manos de aquí', vende: ['bucaro', 'azulejo'], build: granada, pedir: 'Mirar qué hay',
+    dueno: { id: 'rufina', kind: 'folk', name: 'Rufina', seed: 15, sex: 'f' },
+    hola: ['Pasa, y las manos en los bolsillos. Lo que se rompe, se llora.', 'Mi hermana Justa está con el horno. Yo atiendo, que tengo mejor carácter.', 'To lo que ves era orilla hace una semana.'], sin: 'Con eso te doy un tiesto. Roto.', adios: ['Con Dios. Y si se te cae, ni me lo cuentes.', 'Que lo disfrutes. Le he puesto mi nombre por debajo, pa que vuelva.'], toma: ['Llévalo como a un niño chico.', 'Ese suena bien. Dale con el nudillo: ¿ves? Canta.'],
+  },
+  // Above. On the morning when nobody sees Espe, the only one who serves her is the one who sees nobody
+  torno: {
+    dist: 'santacruz', at: [-33.96, -43.81], yaw: -92.6, w: 5.46, letrero: 2.12, nombre: 'El torno de las Calladas', sub: 'Se paga con lo que se tenga. No se mira', vende: ['yemas', 'mermelada', 'tortas', 'pestinos'], codex: 'dulces_torno', build: torno, pedir: 'Tocar la campanilla',
+    hola: ['Ave María Purísima. ¿Quién es? No me lo digas, que da lo mismo. ¿Qué te pongo?', 'Yo no te veo, hija. Ni a ti ni a nadie: es el oficio. Por eso atiendo a to el mundo.', 'Ave María Purísima. Tienes voz de no haber desayunao.'], sin: 'Con eso te rezo una, y corta.', adios: ['Con Dios, hija. Seas quien seas.', 'Hala. Y cierra la boca al salir, que es la norma de la casa.'], toma: ['Ahí va. Dale la vuelta y no asomes la mano, que muerde. Es broma. Creo.', 'Con manteca, con almíbar y con silencio.', 'Están contaos. Los conté yo, y me comí uno.'],
+  },
+  rueda: {
+    dist: 'jueves', at: [0.2, -27.5], yaw: 15, w: 3.4, libre: true, nombre: 'Calentitos La Rueda', sub: 'Se cortan con tijera y se comen con prisa', carta: ['calentitos', 'altramuces'], vende: ['romero', 'farolillo', 'alhucema'], codex: 'calentitos', build: rueda_, come: true, pedir: 'Pedir en el kiosco',
+    dueno: { id: 'trini', kind: 'folk', name: 'Trini', seed: 26, sex: 'f' }, gente: [[31, 'm'], [42, 'f']],
+    hola: ['¡Calentitos! Y no los llames de la otra manera, que te oigo.', '¿Rueda entera o media? Media es de cobarde.', 'Llévate romero, guapa, que no te cobro. Te cobro, pero barato.'], otra: ['¿Otra media? Que se enfría la rueda.', '¿Te corto otro?'], sin: 'Con eso te doy el papel, que también sabe.', adios: ['Con Dios. Y límpiate, que vas brillando.', 'Mañana más. Y ayer también.'], toma: ['Que te haga buen papel.', 'Eso vale más de lo que te he dicho.'],
   },
 };
