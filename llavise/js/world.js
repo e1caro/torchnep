@@ -216,8 +216,8 @@ export class World {
   // ---------- running ----------
   /** Cells near the camera are drawn with their fine shapes, the others with the plain ones, and nearly all the shadows too. A long lens brings a cell nearer. */
   stepDetail(all = false) {
-    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, top = (Q.detail ?? 1) > 3, far = this.nearAt ?? NEAR ?? (top ? 36 : 16), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // dark: from here on the fine shapes throw the shadow too; the eye does not tell
-   
+    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, top = (Q.detail ?? 1) > 3;
+    const far = this.nearAt ?? NEAR ?? (top ? 36 : 16), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
     for (const s of this.steps) { const d = s.box.distanceToPoint(c.position) * zoom, near = d < far + (s.near && far ? 3 : 0), cast = near && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
   }
   drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...(near ? m.near : m.far)); }
