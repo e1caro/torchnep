@@ -10,6 +10,7 @@
 //   ID optional piece number (tile, brick, sett): each piece is tilted a hair in the normal map
 // Rows run upwards (row 0 is v = 0), and everything wraps. UVs are metres: repeat = 1 / METRES[name].
 import * as THREE from 'three';
+import { cargaObjetos } from './objetos.js';
 
 /** Metres covered by one copy of each pattern (square). */
 export const METRES = {
@@ -726,7 +727,7 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
       { // the lip of the plaster: the step in the height turns the normal
         float lvE = 1.0 - smoothstep( 5.0, 14.0, length( vViewPosition ) ); if ( lvE > 0.0 ) {
         float lvHh = - 0.006 * lvBare - 0.012 * lvBite; vec2 lvDh = clamp( vec2( dFdx( lvHh ), dFdy( lvHh ) ), -0.01, 0.01 ) * lvE; vec3 lvSx = dFdx( - vViewPosition ), lvSy = dFdy( - vViewPosition ), lvR1 = cross( lvSy, normal ), lvR2 = cross( normal, lvSx ); float lvDet = dot( lvSx, lvR1 ) * faceDirection;
-        normal = normalize( abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ) ); } }` : ''))
+        vec3 lvN1 = abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ); float lvNl = dot( lvN1, lvN1 ); if ( lvNl > 0.0 ) normal = lvN1 * inversesqrt( lvNl ); } }` : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       reflectedLight.indirectDiffuse *= lvSky; reflectedLight.indirectSpecular *= mix( 1.0, lvSky, 0.7 ); reflectedLight.directSpecular *= 0.4 + 0.6 * lvSky;`);
   };
@@ -850,7 +851,7 @@ export function makeMaterials(opts = {}) {
   let ready = Promise.resolve();
   if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048, top = opts.quality !== 'low' && opts.quality !== 'med', fino = top || !!opts.fine; texs.push(ND);
     const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', opts.quality === 'low' ? 256 : sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', { low: 512, med: 1024 }[opts.quality] ?? 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', opts.quality === 'low' ? 256 : 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
-      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M)].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
+      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024, opts.quality === 'ultra' ? 'u' : fino ? 'f' : null), cargaObjetos(M, pic, 'enseres2', !fino ? 1024 : top ? 4096 : 2048, !fino), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); }), leaves(M)].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
     ready = carve(M, carved, { pic, quality: opts.quality ?? 'high', dress: k => { const c = CARVED[k]; weather(M[k], c, { metres: METRES[k], grainTex: GT, ground: ND, brick: M.ladrillo, relief: deep ? c.relief ?? 0 : 0, fine: opts.quality !== 'low' }); M[k].needsUpdate = true; } })
       .then(async bad => { await Promise.all(rest); if (bad.length) { only = new Set(bad); paint(); } M.info.carved = +(performance.now() - t0).toFixed(0); }); }
   Object.defineProperty(M, 'ready', { value: ready });

@@ -83,7 +83,7 @@ export class Fx {
       c[i * 4] = col[j]; c[i * 4 + 1] = col[j + 1]; c[i * 4 + 2] = col[j + 2]; c[i * 4 + 3] = a * 1.6; s[i] = size0[i];
     }
     const g = this.points.geometry; g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.size.needsUpdate = true;
-    this.points.material.uniforms.px.value = this.gfx.h * this.gfx.renderer.getPixelRatio();
+    this.points.material.uniforms.px.value = this.gfx.h * this.gfx.dpr;
   }
   stopAll() { this.ctx?.stopAll(); this.live.length = 0; this.life.fill(0); }
 }
