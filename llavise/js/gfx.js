@@ -6,11 +6,8 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 
-// A corner with no direction of its own (a sliver of a triangle) made a value that is not a number, and on the graphics of a phone the glow spread it into black squares. Now such a corner looks at the camera, and nothing that is not a number leaves a material.
-{ const C = THREE.ShaderChunk, put = (k, a, b) => { if (!C[k].includes(a)) return console.warn('gfx: three.js has changed:', k); C[k] = C[k].replace(a, b); };
-  put('normal_vertex', 'vNormal = normalize( transformedNormal );', 'vNormal = transformedNormal * inversesqrt( max( dot( transformedNormal, transformedNormal ), 1e-20 ) );');
-  put('normal_fragment_begin', 'vec3 normal = normalize( vNormal );', 'vec3 normal = dot( vNormal, vNormal ) > 1e-10 ? normalize( vNormal ) : vec3( 0.0, 0.0, 1.0 );');
-  C.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );\n'; }
+// Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
+THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const C = (hex) => new THREE.Color(hex);

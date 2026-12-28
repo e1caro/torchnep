@@ -727,7 +727,7 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
       { // the lip of the plaster: the step in the height turns the normal
         float lvE = 1.0 - smoothstep( 5.0, 14.0, length( vViewPosition ) ); if ( lvE > 0.0 ) {
         float lvHh = - 0.006 * lvBare - 0.012 * lvBite; vec2 lvDh = clamp( vec2( dFdx( lvHh ), dFdy( lvHh ) ), -0.01, 0.01 ) * lvE; vec3 lvSx = dFdx( - vViewPosition ), lvSy = dFdy( - vViewPosition ), lvR1 = cross( lvSy, normal ), lvR2 = cross( normal, lvSx ); float lvDet = dot( lvSx, lvR1 ) * faceDirection;
-        normal = normalize( abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ) ); } }` : ''))
+        vec3 lvN1 = abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ); float lvNl = dot( lvN1, lvN1 ); if ( lvNl > 0.0 ) normal = lvN1 * inversesqrt( lvNl ); } }` : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       reflectedLight.indirectDiffuse *= lvSky; reflectedLight.indirectSpecular *= mix( 1.0, lvSky, 0.7 ); reflectedLight.directSpecular *= 0.4 + 0.6 * lvSky;`);
   };
