@@ -10,6 +10,7 @@ export const CHAPTERS = [
   { id: 'ch08', title: 'El Santo Oficio', load: () => import('./ch08.js') },
   { id: 'ch09', title: 'La Giralda', load: () => import('./ch09.js') },
   { id: 'ch10', title: 'Sierpes', load: () => import('./ch10.js') },
+  { id: 'ch10b', title: 'El patio de Monipodio', load: () => import('./ch10b.js') },
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
   { id: 'ch12', title: 'Dios abrirá', load: () => import('./ch12.js') },
   { id: 'ch12b', n: 'Epílogo', title: 'Agosto', hidden: true, load: () => import('./ch12b.js') },   // played after ch12; not listed in the menu
@@ -19,6 +20,7 @@ export const DISTRICTS = {
   banos: () => import('../districts/banos.js'), santaines: () => import('../districts/santaines.js'), triana: () => import('../districts/triana.js'),
   castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
+  monipodio: () => import('../districts/monipodio.js'),
 };
 // Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
 export const UPGRADES = [
