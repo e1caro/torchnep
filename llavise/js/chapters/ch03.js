@@ -6,7 +6,7 @@ const KEEPERS = [ // id, place, seed, sex, name
   ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'Niña de los Peines'],
   ['astronomo', 'k_astronomo', 61, 'm', 'Astrónomo'], ['quinto', 'k_quinto', 66, 'm', 'Quinto'], ['macarena', 'k_macarena', 69, 'f', 'Macarena'], ['juanma', 'k_juanma', 74, 'm', 'Juanma'], ['pto6', 'k6', 66, 'f', ''], ['pto12', 'k12', 72, 'f', ''], ['pto13', 'k13', 77, 'm', ''], ['pto18', 'k18', 83, 'f', ''], ['pto20', 'k20', 89, 'm', ''],
 ];
-const HUDDLES = [[4.73, 12.82], [0.51, 15.84], [3.72, 1.75], [-10.2, -27.6], [-0.4, -17.2]];      // where people crouch together during the raid
+const HUDDLES = [[4.73, 12.82], [0.51, 15.84], [3.1, 1.1], [-10.2, -27.6], [-0.4, -17.2]];      // where people crouch together during the raid
 const WARM = l => !l.shaft && ![0xfff1d0, 0x9db8ff, 0x3fd6c2].includes(l.color);
 
 // ---------- the raid's light: lanterns that go with whoever carries them, and lanterns an orange can put out
