@@ -40,6 +40,12 @@ export function spring(v, goal, half, dt) { const y = 1.3862944 / (half + 1e-5),
 export const params = new URLSearchParams(location.search);
 export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
 
+// Signs, labels and sheets are painted on 2D canvases and then handed to WebGL. Left alone the browser paints them on the graphics card, starts a second renderer there for it, and stops everything to bring
+// back each picture that is read. In memory all of that is saved (in the Android emulator every shader made afterwards was thirty times slower as well). What is redrawn at every frame asks for the card itself: { willReadFrequently: false }.
+if (params.get('lienzo') ? params.get('lienzo') === '1' : isTouch) for (const C of [globalThis.HTMLCanvasElement, globalThis.OffscreenCanvas]) if (C) {
+  const own = C.prototype.getContext; C.prototype.getContext = function (kind, o) { return own.call(this, kind, kind === '2d' ? { willReadFrequently: true, ...o } : o); };
+}
+
 // Quality levels. detail: how finely the world is modelled by js/fino.js (2: phones, fine only at hand height; 3 and 5: fine all the way up; 1: the few-sided shapes it all began with). 'auto' picks one for the device and then lets the frame time move the render scale.
 const LEVELS = {
   ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra', detail: 5 },

@@ -74,7 +74,7 @@ async function show(eng) {
   (document.getElementById('ui') ?? document.body).append(root);
 
   // --- the view: s = pixels per metre, (x, y) = the metre in the middle
-  const g = cv.getContext('2d'), v = { x: me?.x ?? 150, y: me?.y ?? 0, s: 1 }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, south = me?.dir != null && Math.cos(me.dir) < 0.2; let W = 1, H = 1, D = 1, layer = 0, lift = 0, picked = null, raf = 0, anim = null, closed = false;
+  const g = cv.getContext('2d', { willReadFrequently: false }), v = { x: me?.x ?? 150, y: me?.y ?? 0, s: 1 }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, south = me?.dir != null && Math.cos(me.dir) < 0.2; let W = 1, H = 1, D = 1, layer = 0, lift = 0, picked = null, raf = 0, anim = null, closed = false;
   const fit = () => Math.min(W / 1500, H / 2000), X = x => (x - v.x) * v.s + W / 2, Y = y => (y - v.y) * v.s + H / 2;
   const bound = () => { v.s = clamp(v.s, Math.min(0.24, fit()), 7); v.x = clamp(v.x, d.box[0], d.box[2]); v.y = clamp(v.y, d.box[1], d.box[3]); };
   const draw = () => { if (!raf && !closed) raf = requestAnimationFrame(paint); };

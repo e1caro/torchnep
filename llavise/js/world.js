@@ -57,14 +57,16 @@ export class World {
       g.morphAttributes = {}; g.clearGroups();
       if (!q) { if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W)); }
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
-      g.mid = mid; b.geos[step].push(g);
+      g.mid = mid; b.geos[step].push(g); return g;
     };
     const twice = []; part.traverse(o => { const t = plainOf.get(o); if (t && !isUnder(o) && !twice.some(x => x.t.made.has(o))) twice.push({ o, t, mid: middle(o, M4) }); });   // parts with a fine and a plain version (js/fino.js, twofold)
     part.traverse(o => { if (o.isMesh && !isUnder(o)) { const w = twice.find(x => x.t.made.has(o)); lay(o, o.matrixWorld, w ? 1 : 0, w?.mid); } });
-    for (const { o, t, mid } of twice) { const q = t.make(); if (!q) continue; q.position.set(0, 0, 0); q.quaternion.identity(); q.scale.setScalar(1); q.updateMatrixWorld(true); const go = n => { if (n !== q && (n.userData.dynamic || n.isInstancedMesh || n.isPoints || n.isLine || n.isSprite || n.isLight || Array.isArray(n.material))) return; if (n.isMesh) lay(n, _m2.multiplyMatrices(o.matrixWorld, n.matrixWorld), 2, mid); n.children.forEach(go); }; go(q); }
+    const hangs = part.name === 'farol' && dynRoots.length === 1 && dynRoots[0].name === 'lantern' ? dynRoots[0] : null;   // a street lantern swings by itself only where one stands; from far it is one more thing of the block, and that is three draws less for each
+    for (const { o, t, mid } of twice) { const q = t.make(); if (!q) continue; q.position.set(0, 0, 0); q.quaternion.identity(); q.scale.setScalar(1); q.updateMatrixWorld(true); const go = n => { if (n !== q && !(hangs && n.isMesh && n.parent.name === 'lantern') && !(hangs && n.name === 'lantern') && (n.userData.dynamic || n.isInstancedMesh || n.isPoints || n.isLine || n.isSprite || n.isLight || Array.isArray(n.material))) return; if (n.isMesh) { const g = lay(n, _m2.multiplyMatrices(o.matrixWorld, n.matrixWorld), 2, mid); if (g && hangs && n.parent.name === 'lantern') g.twin = hangs; } n.children.forEach(go); }; go(q); }
     for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
       if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
       mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
+    if (hangs && (Q.detail ?? 1) <= 3) hangs.traverse(n => { n.castShadow = false; });   // its shape in the block throws the shadow
     if (holder.children.length) this.root.add(holder);
     const ud = part.userData || {};
     for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
@@ -183,7 +185,7 @@ export class World {
     const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
     const keep = RAYS || this.keepShapes; for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
     const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
-    const step = list.some(b => b.geos[2].length) ? { near: 3, cast: true, box: r.boxes, meshes: [] } : null;   // near: bit 0 one half of the cell, bit 1 the other
+    const step = list.some(b => b.geos[2].length) ? { near: 3, cast: true, box: r.boxes, meshes: [], loose: new Map(list.flatMap(b => b.geos[2].filter(g => g.twin).map(g => [g.twin, g.half ?? 0]))) } : null;   // near: bit 0 one half of the cell, bit 1 the other; loose: what stands in for its own far shape
     list.forEach((b, k) => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } if (i1 === i0) { meshes.push(null); return; }
       const g = geo(i0, b1, v0, v1); if (step) { const [n0, f0b, x0, xn] = r.halves[k], a1 = b1; step.meshes.push({ g, at: [[f0, i1 - f0], xn === -1 ? [i0, a1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, a1 + f0b - i0 - n0], [i0, a1 - i0]] }); } for (const n in A) g.setAttribute(n, A[n]);
       const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = keep ? leanRay : () => {};
@@ -223,9 +225,9 @@ export class World {
   stepDetail(all = false) {
     const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, lod = Q.detail ?? 1, top = lod > 3;
     const far = this.nearAt ?? NEAR ?? (top ? 36 : lod > 2 ? 16 : Q.level === 'low' ? 8 : 12), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
-    for (const s of this.steps) { let near = 0, d = 1e9; for (let h = 0; h < 2; h++) { if (s.box[h].isEmpty()) continue; const e = s.box[h].distanceToPoint(c.position) * zoom; d = Math.min(d, e); if (e < far + (s.near >> h & 1 && far ? 3 : 0)) near |= 1 << h; } const cast = near > 0 && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
+    this.fineAt = far; for (const s of this.steps) { let near = 0, d = 1e9; for (let h = 0; h < 2; h++) { if (s.box[h].isEmpty()) continue; const e = s.box[h].distanceToPoint(c.position) * zoom; d = Math.min(d, e); if (e < far + (s.near >> h & 1 && far ? 3 : 0)) near |= 1 << h; } const cast = near > 0 && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
   }
-  drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...m.at[near]); }
+  drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...m.at[near]); for (const [o, h] of s.loose) { const by = o.userData.by ??= new Map(); by.set(s, near >> h & 1); o.visible = [...by.values()].some(Boolean); } }
   poseDoor(d, dt) {
     d.leaves.forEach((l, i) => { if (l.name === 'panel') l.position.y = d.base[i] + d.open * (d.opts.lift ?? 2.6); else l.rotation.y = d.base[i] + d.open * d.swing * (l.name === 'leafR' ? -1 : 1) * (d.opts.inward ? -1 : 1); });
     if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, _q.identity()); } }
@@ -235,7 +237,8 @@ export class World {
   update(dt, playerPos) {
     this.t += dt; if (this.steps.length) this.stepDetail();
     for (const id in this.doors) { const d = this.doors[id]; if (d.open !== d.target) { d.open = Math.abs(d.target - d.open) < 0.004 ? d.target : damp(d.open, d.target, d.opts.speed ?? 3.2, dt); this.poseDoor(d, dt); } }
-    for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
+    for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); if (s.o.userData.by) { if (!s.o.visible) continue; s.full ??= s.amp; const e = s.o.parent.matrixWorld.elements, c = this.gfx.camera.position, f = this.fineAt; s.amp = s.full * clamp(2 - 2 * Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) / f, 0, 1); }   // it hangs still where the block takes its place
+       s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
     for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange') { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
     for (let i = this.phys.bodies.length - 1; i >= 0; i--) { const h = this.phys.bodies[i]; if (h.fell) { this.root.remove(h.mesh); this.phys.remove(h); } }
   }

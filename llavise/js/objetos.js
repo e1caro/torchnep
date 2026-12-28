@@ -21,11 +21,11 @@ export async function cargaObjetos(M, pic, name, size, small) {
     if (T) G.userData.tinta = Uint8Array.from({ length: n }, (_, i) => T.getX(i) > 0.5 ? 1 : 0); (M.objetos[o.name.slice(0, -2)] ??= { sheet: name })[o.name.at(-1)] = G; });
 }
 
-const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fmlu' };
+const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fml' };   // from the best to the lightest; what a level lacks is left out
 /** What a builder of js/props.js uses: has(name); geo(name, o); put(b, name, x, y, z, rx, ry, rz, s, o). o: step 1 a thing small or hardly looked at (one level lighter), tint a colour for what may be painted, tone [r, g, b] over everything. */
 export function objetos(M) {
   const O = M.objetos ?? {}, has = n => !!O[n], WHITE = [1, 1, 1];
-  const geo = (n, { step = 0, tint, tone } = {}) => { const o = O[n], L = level() <= 2 ? plain() || level() < 2 ? 'lmfu' : 'mlfu' : plain() ? 'mlfu' : STEPS[Q.level] ?? 'fmlu', k = [...L].filter(c => o[c]), g = o[k[min(step, k.length - 1)]] ?? o[k[0]], q = g.clone(), A = q.attributes.color.array, T = tint != null && g.userData.tinta, c = T && new THREE.Color(tint), t = tone ?? WHITE;
+  const geo = (n, { step = 0, tint, tone } = {}) => { const o = O[n], L = level() <= 2 ? plain() || level() < 2 ? 'l' : 'ml' : plain() ? 'ml' : STEPS[Q.level] ?? 'fml', k = [...L].filter(c => o[c]), g = o[k[min(step, k.length - 1)]] ?? o.m ?? o.l, q = g.clone(), A = q.attributes.color.array, T = tint != null && g.userData.tinta, c = T && new THREE.Color(tint), t = tone ?? WHITE;
     if (T || tone) for (let i = 0; i < A.length / 3; i++) { const p = T && T[i]; A[i * 3] = t[0] * (p ? c.r : 1); A[i * 3 + 1] = t[1] * (p ? c.g : 1); A[i * 3 + 2] = t[2] * (p ? c.b : 1); } return q; };
   const put = (b, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, o = {}) => { if (!O[n]) return false; b.add(o.mat ?? M[O[n].sheet], geo(n, o), x, y, z, rx, ry, rz, s); return true; };
   return { has, geo, put };
@@ -41,9 +41,16 @@ export function alfombra(b, M, OB, { kind = 'lana', seed = 1, y = 0.04 } = {}) {
   const sew = (name, cx, cz, turn, flat, step = 0) => { const g = OB.geo(name, { step, tone: WHITE_ }), P = g.attributes.position, N = g.attributes.normal, c = Math.cos(turn), s = Math.sin(turn); for (let i = 0; i < P.count; i++) { const px = P.getX(i), pz = P.getZ(i), x = cx + px * c + pz * s, z = cz - px * s + pz * c, h = up(x, z), e = 0.004, nx = N.getX(i), nz = N.getZ(i); P.setXYZ(i, x, y + h + P.getY(i), z); if (flat) { const gx = (up(x + e, z) - h) / e, gz = (up(x, z + e) - h) / e, l = Math.hypot(gx, 1, gz); N.setXYZ(i, -gx / l, 1 / l, -gz / l); } else N.setXYZ(i, nx * c + nz * s, N.getY(i), nz * c - nx * s); } b.add(M.enseres3, g); };
   const PI = Math.PI; if (kind === 'lana') { for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) sew('tapC', (i - 2) * L, (j - 1) * L, 0, true); for (let i = 0; i < 5; i++) for (const q of [-1, 1]) sew('tapB', (i - 2) * L, q * (Z - H / 2), q > 0 ? 0 : PI, true); for (let j = 0; j < 3; j++) for (const q of [-1, 1]) sew('tapB', q * (X - H / 2), (j - 1) * L, q * PI / 2, true); for (const p of [-1, 1]) for (const q of [-1, 1]) sew('tapE', p * (X - H / 2), q * (Z - H / 2), 0, true); }
   else for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) sew('tapJ', (i - 1.5) * 0.475, (j - 1.5) * L, 0, true);
-  const n = Math.round(W / H); for (let i = 0; i < n; i++) for (const q of [-1, 1]) sew('orillo', (i + 0.5) * W / n - X, q * (Z + 0.001), 0, false); for (let j = 0; j < 8; j++) for (const q of [-1, 1]) sew('fleco', q * X, (j - 3.5) * H, q > 0 ? 0 : PI, false, Q.level === 'med' ? 1 : 0); return true;
+  const n = Math.round(W / H); for (let i = 0; i < n; i++) for (const q of [-1, 1]) sew('orillo', (i + 0.5) * W / n - X, q * (Z + 0.001), 0, false); if (!plain()) for (let j = 0; j < 8; j++) for (const q of [-1, 1]) sew('fleco', q * X, (j - 3.5) * H, q > 0 ? 0 : PI, false, Q.level === 'med' ? 1 : 0); return true;
 }
 const WHITE_ = [1, 1, 1];
+
+/** The still meshes of a group that share a material, in one: a thing nailed together from a dozen pieces is one draw for each material, not a dozen. What has a name, children of its own or is hidden is left alone. */
+export function funde(G) {
+  const by = new Map(); G.traverse(o => { if (o.isMesh && !o.name && !o.children.length && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh && !o.userData.dynamic && !Array.isArray(o.material)) { const k = o.parent.uuid + o.material.uuid + o.castShadow; (by.get(k) ?? by.set(k, []).get(k)).push(o); } });
+  for (const L of by.values()) { if (L.length < 2) continue; const g = mergeGeometries(L.map(o => { o.updateMatrix(); const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const k in q.attributes) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q.applyMatrix4(o.matrix); })); if (!g) continue; const m = new THREE.Mesh(g, L[0].material), P = L[0].parent; m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; for (const o of L) o.removeFromParent(); P.add(m); }
+  return G;
+}
 
 /** A cloth folded in a pile, w by h by d, its foot at y 0: the round fold looks to +Z, the layers show at the sides. top: nothing lies on it, so it has its creases and hollows. uv 0..1 over the top. */
 export function doblada(w, h, d, seed = 1, top = true) {
@@ -81,9 +88,10 @@ export function panel(w, h, nx, ny, { t = 0.018, seed = 1, z0 = 0.004 } = {}) {
   return g.geometry();
 }
 /** A loose thing (one that can be knocked about) draws its fine shape from near and its plain one from far and in the shadows: both live in one geometry, one after the other. Call it once, when it is put in the world. */
+/* dark: on phones and on med a crate or an orange further than this throws no shadow of its own (a draw for each) */
 export function aligera(part, near = 0) {
-  const t = plainOf.get(part), q = t?.make(); if (!q) return part; const other = new Map(), D = (near || 9) * (Q.detail >= 5 ? 2 : 1); q.traverse(o => { if (o.isMesh && !o.userData.dynamic) other.set(o.material, o); });
-  const hook = (m, a, b) => { m.onBeforeRender = (R, S, C) => { const e = m.matrixWorld.elements, c = C.matrixWorld.elements, k = (C.fov ?? 55) / 55, on = Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]) * k < D; m.geometry.setDrawRange(on ? 0 : a, on ? a : b); }; m.onBeforeShadow = () => { m.geometry.setDrawRange(a, b); }; };
+  const t = plainOf.get(part), q = t?.make(); if (!q) return part; const other = new Map(), D = (near || 9) * (Q.detail >= 5 ? 2 : 1), dark = Q.level === 'low' ? 10 : Q.level === 'med' ? 18 : 0; q.traverse(o => { if (o.isMesh && !o.userData.dynamic) other.set(o.material, o); });
+  const hook = (m, a, b) => { m.onBeforeRender = (R, S, C) => { const e = m.matrixWorld.elements, c = C.matrixWorld.elements, k = (C.fov ?? 55) / 55, d = Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]) * k, on = d < D; m.geometry.setDrawRange(on ? 0 : a, on ? a : b); if (dark) m.castShadow = d < dark; }; m.onBeforeShadow = () => { m.geometry.setDrawRange(a, b); }; };
   const mine = []; part.traverse(o => { if (o.isMesh && !o.userData.dynamic) mine.push(o); });
   for (const m of mine) { const o = other.get(m.material); if (o) { other.delete(m.material); const ga = m.geometry, gb = o.geometry; if (!ga.index || !gb.index || Object.keys(ga.attributes).sort().join() !== Object.keys(gb.attributes).sort().join()) continue; const g = mergeGeometries([ga, gb]); if (!g) continue; m.geometry = g; hook(m, ga.index.count, gb.index.count); } else if (m.geometry.index) hook(m, m.geometry.index.count, 0); }
   for (const o of other.values()) if (o.geometry.index) { o.removeFromParent(); o.geometry = o.geometry.clone(); hook(o, 0, o.geometry.index.count); o.castShadow = o.receiveShadow = true; part.add(o); }
