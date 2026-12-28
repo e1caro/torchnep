@@ -196,7 +196,7 @@ export default {
         const x = g.x + s * 4.7, z = g.z, y = 0.36, r = 0.6, h = 9.4;
         w.box('piedra', [3, 0.3, 3], [x, y + 0.15, z]); w.box('piedra', [2.5, 0.3, 2.5], [x, y + 0.45, z]); w.box('piedra', [1.94, 1.9, 1.94], [x, y + 1.55, z]); put('piedra', [2.24, 0.16, 2.24], [x, y + 0.68, z]); put('piedra', [2.2, 0.12, 2.2], [x, y + 2.4, z]); put('piedra', [2.4, 0.14, 2.4], [x, y + 2.52, z]);
         for (const q of [-1, 1]) { put('marmol', [1.36, 1.16, 0.05], [x, y + 1.56, z + q * 0.98]); for (let i = 0; i < 6; i++) put('hierro', [i === 5 ? 0.5 : 1.08 - (i * 7 % 3) * 0.09, 0.055, 0.012], [x - (i === 5 ? 0.24 : 0), y + 1.98 - i * 0.165, z + q * 1.008]); }
-        const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.5, 0.3, 1.5], [x, y0 + h + 0.15, z]);
+        const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.74, 0.3, 1.5], [x, y0 + h + 0.15, z]);
         H.points[k] = V(x, y0 + h + 0.3, z); w.point('col_' + k[0], x, z - 2.6, null, 0); w.point('cam_' + k, x + s * -2.6, z - 9, 2.2);
         // a brazier at the foot of each, towards the water
         for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; put('hierro', [0.1, 0.8, 0.1], [bx, y + 0.4, bz]); put('hierro', [0.62, 0.16, 0.62], [bx, y + 0.86, bz], 45); put('llama', [0.3, 0.24, 0.3], [bx, y + 1.02, bz], 20, { shadow: false }); put('llama', [0.16, 0.42, 0.16], [bx, y + 1.12, bz], 50, { shadow: false }); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
@@ -204,6 +204,8 @@ export default {
       // the strongbox at Caesar's foot, and what is left of a third shaft
       w.box('madera', [1.1, 0.62, 0.66], [g.x + 8.0, 0.67, g.z + 1.2], -8); for (const o of [-0.36, 0, 0.36]) put('hierro', [0.07, 0.66, 0.7], [g.x + 8 + o * cos(8 * RAD), 0.67, g.z + 1.2 + o * sin(8 * RAD)], -8); w.point('arca', g.x + 7.9, g.z - 0.1, null, 0);
     }
+    // on the south bank, an empty plinth like the other two, and beside it the drum of a column that never got up
+    { const x = -17.5, z = 7.6; w.box('piedra', [2.5, 0.3, 2.5], [x, 0.15, z], 6); w.box('piedra', [1.94, 1.2, 1.94], [x, 0.9, z], 6); put('piedra', [2.2, 0.14, 2.2], [x, 1.55, z], 6); const c = new THREE.CylinderGeometry(0.6, 0.6, 1.7, 20); c.rotateZ(PI / 2); const g = new THREE.Group(); g.add(new THREE.Mesh(c, M.marmol)); w.add(g, x + 3.4, z + 0.5, 24, 0.56); w.blocker([1.7, 1.15, 1.1], [x + 3.4, 0.57, z + 0.5], 24); w.point('plinto', x, z + 2.2, null, 180); w.point('tambor', x + 3.6, z + 2, null, 180); }
     w.point('mole', AX, -5, null, 180); w.point('sur', AX, 9, null, 180); w.point('mirador', AX, -30, null, 0);
 
     // ---------- the lions, at the north end ----------
@@ -247,7 +249,7 @@ export default {
 
     // ---------- the sereno's hut ----------
     { const x = -5.6, z = -160.4, Y = 0; w.box('maderaClara', [3.4, 2.2, 0.14], [x, 1.1, z - 1.3]); w.box('maderaClara', [0.14, 2.2, 2.6], [x + 1.63, 1.1, z]); for (const o of [-1.2, 1.2]) w.box('maderaClara', [1.0, 2.2, 0.14], [x + o, 1.1, z + 1.3]); w.box('maderaClara', [0.14, 2.2, 1.0], [x - 1.63, 1.1, z - 0.8]); w.box('maderaClara', [0.14, 2.2, 0.7], [x - 1.63, 1.1, z + 0.95]); put('maderaClara', [0.14, 0.9, 1.0], [x - 1.63, 0.45, z + 0.1]); w.blocker([0.14, 2, 1], [x - 1.63, 1, z + 0.1]); w.blocker([1.4, 2.2, 0.14], [x, 1.1, z + 1.3]);
-      put('madera', [1.34, 2.05, 0.08], [x, 1.02, z + 1.27]); put('hierro', [0.05, 0.16, 0.05], [x + 0.5, 1.05, z + 1.34]); const g = new THREE.Group(), n = 26, p = [], u = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, r = 2.75 + (i % 3) * 0.07, r2 = 2.75 + ((i + 1) % 3) * 0.07; quad(p, u, [0.12 * cos(a), 1.9, 0.12 * sin(a)], [0.12 * cos(b), 1.9, 0.12 * sin(b)], [r2 * cos(b), -0.25 - (i % 2) * 0.05, r2 * sin(b)], [r * cos(a), -0.2 - (i % 2) * 0.05, r * sin(a)], [i / 6, 2], [(i + 1) / 6, 2], [(i + 1) / 6, 0], [i / 6, 0]); } const th = new THREE.Mesh(geo(p, u), M.esparto ?? M.cesta ?? M.maderaClara); g.add(th); w.add(g, x, z, 0, 2.25);
+      put('madera', [1.34, 2.05, 0.08], [x, 1.02, z + 1.27]); put('hierro', [0.05, 0.16, 0.05], [x + 0.5, 1.05, z + 1.34]); const g = new THREE.Group(), n = 26, p = [], u = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, r = 2.75 + (i % 3) * 0.07, r2 = 2.75 + ((i + 1) % 3) * 0.07; quad(p, u, [0.12 * cos(a), 1.9, 0.12 * sin(a)], [0.12 * cos(b), 1.9, 0.12 * sin(b)], [r2 * cos(b), -0.25 - (i % 2) * 0.05, r2 * sin(b)], [r * cos(a), -0.2 - (i % 2) * 0.05, r * sin(a)], [i / 6, 2], [(i + 1) / 6, 2], [(i + 1) / 6, 0], [i / 6, 0]); } const th = new THREE.Mesh(geo(p, u), M.cuerda); g.add(th); w.add(g, x, z, 0, 2.25);
       put('madera', [1.7, 0.08, 0.42], [x - 0.2, 0.46, z + 1.95]); for (const o of [-0.7, 0.7]) put('madera', [0.1, 0.44, 0.36], [x - 0.2 + o, 0.22, z + 1.95]); w.blocker([1.7, 0.5, 0.4], [x - 0.2, 0.25, z + 1.95]); put('madera', [0.045, 2.3, 0.045], [x + 1.35, 1.12, z + 1.52], 0, { tilt: [0.12, 0] }); put('hierro', [0.09, 0.34, 0.02], [x + 1.35, 2.38, z + 1.37], 0); w.add(P.farol({ kind: 'wall' }), x - 1.0, z + 1.4, 0, 0); if (P.llavero) w.add(P.llavero({ n: 13 }), x + 0.95, z + 1.4, 0, 1.5); w.add(P.barril({}), x + 2.3, z + 0.8, 0); w.add(P.cantaro({ kind: 'botijo', seed: 4 }), x + 2.3, z + 0.8, 40, 0.92);
       w.point('sereno', x - 1.6, z + 3.2, null, 20); w.point('garita', x, z + 3.4, null, 180); }
 
@@ -268,9 +270,9 @@ export default {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(g, S.float); pts.frustumCulled = cup.frustumCulled = wick.frustumCulled = false; cup.castShadow = wick.castShadow = false; w.root.add(pts, cup, wick); H.floats = { base, pts, cup, wick, m }; }
 
     // ---------- the statues, and light on them ----------
-    for (const [k, file, x, yaw] of [['hercules', 'hercules', 1, 172], ['cesar', 'cesar', 1, 188], ['leon1', 'leon', 1, 0], ['leon2', 'leon', -1, 0]]) { const s = await loadStatue(file), p = H.points[k]; if (!s) continue; s.group.position.copy(p); s.group.rotation.y = yaw * RAD; if (x < 0) s.group.scale.x *= -1; w.root.add(s.group); H.statues[k] = s; }
+    for (const [k, file, x, yaw] of [['hercules', 'hercules', 1, 172], ['cesar', 'cesar', 1, 188], ['leon1', 'leon', 1, 0], ['leon2', 'leon', -1, 0]]) { const s = await loadStatue(file), p = H.points[k]; if (!s) continue; s.group.position.copy(p); s.group.rotation.y = yaw * RAD; s.group.scale.setScalar(file === 'leon' ? 1.15 : 1.22); if (x < 0) s.group.scale.x *= -1; s.light(0.5); w.root.add(s.group); H.statues[k] = s; }
     // the light of Above falls on the two on their columns, thin threads of it on the water
-    for (const k of ['hercules', 'cesar']) { const p = H.points[k]; w.shaft([p.x, 25.5, p.z], { r: 2.5, h: 25.2, color: 0x9db8ff }); } for (const [x, z] of [[-19, -68], [11, -124], [-15, -190], [6, -250]]) w.shaft([x, 25, z], { r: 1.1 });
+    for (const k of ['hercules', 'cesar']) { const p = H.points[k]; w.shaft([p.x, 25.5, p.z], { r: 2.6, h: 25.2, color: 0x33436c }); } for (const [x, z] of [[-19, -68], [11, -124], [-15, -190], [6, -250]]) w.shaft([x, 25, z], { r: 1.1 });
 
     // ---------- names on the corners ----------
     const sign = (t, x, z, r, y = 3) => w.sign(t, x, y, z, r, { w: 1.25, h: 0.44, style: 'azulejo' });

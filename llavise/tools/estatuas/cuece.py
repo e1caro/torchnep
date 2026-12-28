@@ -130,10 +130,14 @@ for k in PARTS:
     bpy.ops.object.modifier_apply(modifier='d')
     low[k] = o
     say(k, len(z['f']), '->', len(o.data.polygons))
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data)                                                  # nobody sees the bottom of the plinth
+    bmesh.ops.delete(b, geom=[t for t in b.faces if t.normal.z < -.9 and max(v.co.z for v in t.verts) < -.060], context='FACES')
+    b.to_mesh(o.data); b.free()
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(68), keep_sharp_edges=False)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.mesh.normals_make_consistent(inside=False)
-    bpy.ops.uv.smart_project(angle_limit=math.radians(72), island_margin=0., area_weight=.6, correct_aspect=False)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(78), island_margin=0., area_weight=.6, correct_aspect=False)
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT')

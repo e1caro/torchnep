@@ -141,8 +141,37 @@ class Vol:
             out.append(F(math.sin(t) * (r0 + off), y(t), math.cos(t) * (r0 + off)))
         return np.array(out)
 
+    def solid(s, crack=.7):
+        """Fills the hollows that nobody can see: whatever the air outside cannot reach through a gap wider than about two cells."""
+        free = s.a > crack * s.h
+        air = np.zeros_like(free)
+        air[[0, -1]] = air[:, [0, -1]] = air[:, :, [0, -1]] = True
+        air &= free
+        n = 0
+        while True:                                                                      # the air runs along each axis, both ways, until it finds nothing new
+            for ax in range(3):
+                for way in (1, -1):
+                    A, F = (np.moveaxis(x, ax, 0)[::way] for x in (air, free))
+                    for i in range(1, len(A)):
+                        A[i] |= A[i - 1] & F[i]
+            m = int(air.sum())
+            if m == n:
+                break
+            n = m
+        for _ in range(2):                                                               # give back the skin of air that the crack took
+            g = air.copy()
+            for ax in range(3):
+                A, B = np.moveaxis(air, ax, 0), np.moveaxis(g, ax, 0)
+                B[1:] |= A[:-1]
+                B[:-1] |= A[1:]
+            air = g
+        hid = ~air & (s.a > -s.h)
+        s.a[hid] = np.float32(-s.h)
+        return int(hid.sum())
+
     def out(s, iso=0., adapt=0.):
         """Triangles of the surface: points, faces."""
+        s.solid()
         b = np.float32(3 * s.h)
         a = np.clip(s.a, -b, b)
         a[[0, -1]] = b
