@@ -25,7 +25,7 @@ export default {
   async build(w) {
     const O = await obra(w), { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = { O }, low = Q.level === 'low';
     w.mood('below', { fogDensity: 0.0125, fog: 0x080c22, sky: 'none' }); w.surface = 'step_stone';
-    { const nav = w.nav ?? w.eng.nav, bake = nav.build; nav.build = function (boxes, o) { delete nav.build; return bake.call(nav, boxes, { ...o, ch: 0.1, climb: 0.45 }); }; }   // the stairs of the wall are steep
+    w.navOpts = { ch: 0.1, climb: 0.45 };   // the stairs of the wall are steep
     const pt = (n, p, y = 0, yaw = 0) => w.point(n, p[0], p[1], y, yaw), C = MURO, hacia = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / PI;
 
     boveda(w);
@@ -38,7 +38,7 @@ export default {
     // ===== the wall =====
     const seg = (a, b, r0, r1, o) => { const [ux, uz, l] = dir(C[a], C[b]); return lienzo(w, O, [C[a][0] + ux * r0, C[a][1] + uz * r0], [C[b][0] - ux * r1, C[b][1] - uz * r1], o); };
     const T = {}, tow = (k, o) => { const i = ORDEN.indexOf(k), u = dir(C[ORDEN[i - 1]], C[k]), v = dir(C[k], C[ORDEN[i + 1]]), s = [u[0] + v[0], u[1] + v[1]], l = Math.hypot(...s); return T[k] = (k === 'tb' ? torreBlanca : torre)(w, O, C[k][0], C[k][1], s[0] / l, s[1] / l, o); };
-    H.lA = seg('arco', 't7', 6.0, 2.2, { huecos: [[11.5, 13.2]] }); H.lB = seg('t7', 't6', 2.2, 2.2); { const l = dir(C.t6, C.tb)[2] - 2.2 - 3.4; H.lC = seg('t6', 'tb', 2.2, 3.4, { huecos: [[l - 3.0, l]] }); } H.lD = seg('tb', 't5', 3.4, 2.2, { huecos: [[0, 3.0]] });
+    H.lA = seg('arco', 't7', 6.0, 2.2, { huecos: [[11.9, 13.6]] }); H.lB = seg('t7', 't6', 2.2, 2.2); { const l = dir(C.t6, C.tb)[2] - 2.2 - 3.4; H.lC = seg('t6', 'tb', 2.2, 3.4, { huecos: [[l - 3.0, l]] }); } H.lD = seg('tb', 't5', 3.4, 2.2, { huecos: [[0, 3.0]] });
     seg('t5', 't4', 2.2, 2.2); seg('t4', 't3', 2.2, 2.2); seg('t3', 't2', 2.2, 2.2); seg('t2', 't1', 2.2, 2.2); H.lZ = seg('t1', 'fin', 2.2, 0, { huecos: [[0.9, 2.9]] });
     tow('t7'); tow('t6'); tow('tb'); tow('t5', { este: 'ciega' }); tow('t4', { oeste: 'ciega', este: 'ciega' }); tow('t3', { oeste: 'ciega', este: 'ciega' }); tow('t2', { oeste: 'ciega', este: 'ciega' }); tow('t1', { oeste: 'ciega', este: 'ciega' }); H.T = T;
     // the Puerta de Córdoba, where they come up, and beyond it the wall that goes on round the city, with its gates
@@ -48,17 +48,17 @@ export default {
     for (const [i, s] of [[1, 1.15], [2, 1.15], [3, 1.15]]) { const [x, z] = lejos[i], [ux, uz] = dir(lejos[i - 1], lejos[i + 1]), f = torre(w, O, x, z, ux, uz, { lejos: true, sala: 4.6 }); torre(w, O, ...f.xz(-7.5, 0), ux, uz, { lejos: true }); w.box('negro', [2.6, 4.2, 0.1], f.p(0, 2.1, -4.36), f.deg, { collide: false, nav: false }); const g = new THREE.CylinderGeometry(1.3, 1.3, 0.1, 18, 1, false, 0, PI).rotateZ(PI / 2).rotateY(PI / 2); const G = new THREE.Group(); G.add(new THREE.Mesh(g.rotateY(0), M.negro)); w.add(G, ...f.xz(0, -4.36), f.deg, 4.2); H.puertasLejos.push(f); }
 
     // ===== the two stairs inside =====
-    const escalera = (f, a0, sentido, nombre) => {      // from the ground up to a0 along the wall; sentido: which way it climbs
-      const n = 33, run = 0.3, D = n * run, b = 2.32, ac = a0 - sentido * D / 2, [x, z] = f.xz(ac, b); w.add(K.stairs({ w: 1.5, steps: n, rise: ALTO / n, run, mat: 'ladrillo', sides: false }), x, z, f.deg + (sentido > 0 ? -90 : 90));
+    const escalera = (f, a0, sentido, run = 0.3) => {      // from the ground up to a0 along the wall; sentido: which way it climbs
+      const n = 33, D = n * run, b = 2.32, ac = a0 - sentido * D / 2, [x, z] = f.xz(ac, b); w.add(K.stairs({ w: 1.5, steps: n, rise: ALTO / n, run, mat: 'ladrillo', sides: false }), x, z, f.deg + (sentido > 0 ? -90 : 90));
       const B = new Barro(), col = []; for (let i = 0; i < 6; i++) { const a = a0 - sentido * D * (1 - (i + 0.5) / 6), h = ALTO * (i + 1) / 6 + 0.62; B.bloque([D / 6 + 0.02, h, 0.3], f.p(a, h / 2, b + 0.9), f.yaw, { skip: 'y' + (i < 5 ? 'xX' : ''), r: 0.04, amp: 0.02, top: h, seg: 0.8 }); col.push({ type: 'box', size: [D / 6, h, 0.3], pos: f.p(a, h / 2, b + 0.9), rotY: f.yaw }); } const L = 1.9; B.bloque([L, ALTO, 1.8], f.p(a0 + sentido * L / 2, ALTO / 2, b + 0.15), f.yaw, { skip: 'yY', amp: 0.03 }); col.push({ type: 'box', size: [L, ALTO, 1.8], pos: f.p(a0 + sentido * L / 2, ALTO / 2, b + 0.15), rotY: f.yaw }); B.pon(w, O.tapial, col);
       w.box('losa', [L, 0.08, 1.8], f.p(a0 + sentido * L / 2, ALTO, b + 0.15), f.deg, { collide: false }); for (const [s, c] of [[[L, 0.95, 0.24], [a0 + sentido * L / 2, ALTO + 0.47, b + 0.95]], [[0.24, 0.95, 1.7], [a0 + sentido * (L - 0.1), ALTO + 0.47, b + 0.05]]]) w.box('cal', s, f.p(...c), f.deg);
       w.blocker([D * 0.55, 3, 0.2], f.p(a0 - sentido * D * 0.72, 1.5, b + 0.95), f.deg, { nav: false }); return { pie: f.xz(a0 - sentido * (D + 0.9), b), alto: f.xz(a0 + sentido * 0.95, b), boca: f.xz(a0 + sentido * 0.95, 0.2), b, D };
     };
-    H.e1 = escalera(H.lZ, 2.9, -1, 'bajada'); H.e2 = escalera(H.lA, 11.4, 1, 'subida');
+    H.e1 = escalera(H.lZ, 2.9, -1); H.e2 = escalera(H.lA, 11.8, 1, 0.28);
 
     // the gate at the foot of the second stair, which a paper opens; and the tape that ends the walk at the other end of it
     { const G = new THREE.Group(), leaf = new THREE.Group(), f = H.lA, b = (sx, sy, sz, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), M.hierro); m.position.set(x, y, 0); leaf.add(m); }; leaf.name = 'leaf'; leaf.userData.dynamic = true; for (let i = 0; i <= 10; i++) b(0.022, 1.7, 0.022, 0.03 + i * 0.158, 0.95); for (const y of [0.16, 0.95, 1.72]) b(1.64, 0.045, 0.03, 0.82, y); G.add(leaf); const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.0, 0.09), M.hierro); post.position.set(-0.06, 1.0, 0); G.add(post); G.userData = { colliders: [], lights: [], anchors: { lock: [0.8, 1, 0.2] } };
-      const a = 11.4 - H.e2.D - 0.22, p = f.xz(a, H.e2.b - 0.82); w.door('adarve', G, p[0], p[1], f.deg - 90, { locked: true, script: true, swing: 1.5, sfx: 'door_open' }); w.add(letrero(1.5, 0.5, [{ t: 'ADARVE. SOLO CON PASE', s: 11.5, y: 18 }, { t: 'Subida por la mesa tres', s: 8, y: 34, mano: 'bastarda' }]), ...f.xz(a - 0.25, 1.62), f.deg, 2.3);
+      const a = 11.8 - H.e2.D - 0.22, p = f.xz(a, H.e2.b - 0.82); w.door('adarve', G, p[0], p[1], f.deg - 90, { locked: true, script: true, swing: 1.5, sfx: 'door_open' }); w.add(letrero(1.5, 0.5, [{ t: 'ADARVE. SOLO CON PASE', s: 11.5, y: 18 }, { t: 'Subida por la mesa tres', s: 8, y: 34, mano: 'bastarda' }]), ...f.xz(a - 0.25, 1.62), f.deg, 2.3);
       const g = H.lZ; w.add(U2.cordon({ len: 1.9, seed: 9 }), ...g.xz(0.75, 0.1), g.deg + 90, ALTO); w.add(letrero(1.5, 0.62, [{ t: 'ADARVE CORTADO', s: 13, y: 20, c: '#a02222' }, { t: 'Pases, abajo. En la Aduana', s: 9.5, y: 42, mano: 'bastarda' }]), ...g.xz(0.36, 0.1), g.deg + 90, ALTO + 1.6); }
 
     // ===== the arch =====
@@ -84,8 +84,8 @@ export default {
     });
     // the barrier across the arch, and past it the way out: planks to the turnstile
     { const G = new THREE.Group(), b = new THREE.Group(); b.name = 'barrera'; b.userData.dynamic = true; for (let i = 0; i < 9; i++) b.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.53, 10).rotateZ(PI / 2).translate(0.265 + i * 0.53, 0, 0), i % 2 ? M.verdeCruz : M.negro)); b.position.set(-2.35, 1.0, 0); G.add(b); G.userData = { colliders: [{ type: 'box', size: [5.5, 1.1, 0.2], pos: [0, 0.55, 0], rotY: 0, nav: false }], lights: [], anchors: {} }; H.barrera = w.add(G, 0, 2.0).dyn('barrera'); for (const x of [-2.45, 2.45]) { w.box('hierro', [0.16, 1.12, 0.16], [x, 0.56, 2.0]); } w.blocker([5.5, 3, 0.2], [0, 1.5, 1.6], 0, { nav: false }); }
-    { const g = new THREE.Group(); g.name = 'tablas'; g.userData.dynamic = true; const r = rng(5), gs = []; const tabla = (x, z, rot, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, h, 0.03), M.madera), u = m.geometry.attributes.uv, k = r() * 3; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.2 + k, u.getY(i) * h); m.position.set(x, h / 2, z); m.rotation.y = rot; m.rotation.z = r.range(-0.012, 0.012); g.add(m); gs.push(m); };
-      for (let z = -2.6; z > -7.3; z -= 0.215) for (const s of [-1, 1]) tabla(s * (1.0 + 0.25 * (z + 7.3) / 4.7), z, PI / 2, 2.75 + r.range(-0.1, 0.12)); for (let x = 1.35; x < 2.75; x += 0.215) for (const s of [-1, 1]) tabla(s * x, -2.55, 0, 2.9 + r.range(-0.1, 0.1)); for (let x = -0.95; x < 1; x += 0.215) tabla(x, -7.32, 0, 0.01); const G = new THREE.Group(); G.add(g); G.userData = { colliders: [], lights: [], anchors: {} }; H.tablas = w.add(G, 0, 0).dyn('tablas'); }
+    { const g = new THREE.Group(); g.name = 'panel_tablas'; g.userData.dynamic = true; const r = rng(5), gs = []; const tabla = (x, z, rot, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, h, 0.03), M.madera), u = m.geometry.attributes.uv, k = r() * 3; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.2 + k, u.getY(i) * h); m.position.set(x, h / 2, z); m.rotation.y = rot; m.rotation.z = r.range(-0.012, 0.012); g.add(m); gs.push(m); };
+      for (let z = -2.6; z > -7.3; z -= 0.215) for (const s of [-1, 1]) tabla(s * (1.0 + 0.25 * (z + 7.3) / 4.7), z, PI / 2, 2.75 + r.range(-0.1, 0.12)); for (let x = 1.35; x < 2.75; x += 0.215) for (const s of [-1, 1]) tabla(s * x, -2.55, 0, 2.9 + r.range(-0.1, 0.1)); for (let x = -0.95; x < 1; x += 0.215) tabla(x, -7.32, 0, 0.01); const G = new THREE.Group(); G.add(g); G.userData = { colliders: [], lights: [], anchors: {} }; H.tablas = w.add(G, 0, 0).dyn('panel_tablas'); }
     H.bajas = []; for (const s of [-1, 1]) { const h = w.add(U2.cordon({ len: 3.6, seed: 3 + s }), s * 1.5, -4.6, 90); H.bajas.push(...Object.values(h.live)); }
     // the turnstile
     { const [x, z] = TORNO, [rx, rz] = [x + 0.03, z]; cosa('reja', rx, 0, rz, 0); H.eje = viva('eje', rx, 0.02, rz); w.blocker([1.5, 2.4, 0.3], [x, 1.2, z - 0.2], 0, { nav: false }); globo(w, x + 1.35, z + 0.9, { h: 3.3, k: 0.95, range: 9 }); w.add(letrero(1.7, 0.42, [{ t: 'SALIDA SIN RETORNO', s: 14, y: 21, c: '#a02222', mano: 'plantilla' }]), x, z + 0.14, 0, 2.62); w.box('piedra', [1.5, 0.05, 1.7], [x, 0.0, z], 0, { collide: false }); for (const s of [-1, 1]) w.box('madera', [0.12, 4.0, 0.14], [x + s * 0.84, 2.0, z], 0); }
@@ -153,6 +153,7 @@ export default {
     const en = (f, n, a, b, yaw = 0, y = ALTO) => pt(n, f.xz(a, b), y, f.deg + yaw), LZ = dir(C.t1, C.fin)[2] - 2.2;
     en(H.lZ, 'start', LZ - 1.6, 0.1, -90); en(H.lZ, 'startMad', LZ - 0.9, -0.4, -90); en(H.lZ, 'mirador', LZ - 9.5, -0.45, 180); en(H.lZ, 'cortado', 1.0, 0.1, -90); pt('bajada', H.e1.alto, ALTO, H.lZ.deg - 90); pt('pie1', H.e1.pie, 0, H.lZ.deg - 90); pt('pie2', H.e2.pie, 0, 90); pt('subida', H.e2.alto, ALTO, 90);
     for (const k of ['t1', 't2', 't3', 't4', 't5', 't6', 't7']) pt(k, T[k].xz(0, 0.1), ALTO, T[k].deg + 90);
+    for (const k of ['t5', 't6']) pt('ante_' + k, T[k].xz(-3.05, 0.1), ALTO, T[k].deg + 90);      // before each lock: the arrow points here, on this side of the door
     pt('cola', [0.9, 10.4], 0, 180); pt('colaMad', [-0.6, 11.2], 0, 180); pt('plaza', [3.4, 12.4], 0, 200); pt('torno', [-0.35, -6.2], 0, 180); pt('tornoMad', [-0.55, -6.45], 0, 180); pt('tornoFuera', [-0.35, -9.4], 0, 180); en(T.t5, 'barbacana', -4.4, -3.6, -90, 0); en(T.t5, 'barbMad', -4.2, -4.9, -90, 0); pt('puerta_casa', [CASA + 0.45, BARB + 1.15], 0, 180); pt('puertaMad', [CASA + 1.35, BARB + 1.2], 0, 200); pt('valla', [6.2, -4.7], 0, 90); pt('puertasA', [16, BARB + 0.2], 1.4, 0);
     pt('fuera1', [CASA + 0.47, BARB - 0.95], 0, 0); pt('fuera2', [CASA - 1.5, BARB - 1.9], 0, 20); pt('amolaoP', [3.4, -4.6], 0, 90); pt('chifloP', [4.6, -5.4], 0, 90); pt('centro', [5.0, -4.4], 0, 180);
     // the cameras of the ink

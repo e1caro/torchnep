@@ -79,7 +79,7 @@ async function pillada(g) {
 /** A lock on the wall: she works it with the lantern coming back. */
 async function cerradura(g, id, knot, o) {
   const d = g.world.doors[id], pl = g.player; let dicho = null;
-  for (;;) { await g.use('cerradura_' + id, { at: d.lock, label: 'Forzar la cerradura', r: 1.7, when: () => !g.world.pillada }); mira(g, d.lock); pl.setPose('kneel'); if (!dicho) dicho = aside(g, knot); let ok = false; try { ok = await g.lockpick(o); } finally { pl.setPose(null); pl.faceTo = null; } if (ok) break; g.toast('El farol vuelve.', { sec: 2 }); }
+  for (;;) { await g.use('cerradura_' + id, { at: d.lock, label: 'Forzar la cerradura', r: 1.7, from: 'ante_' + id, marker: false, when: () => !g.world.pillada }); mira(g, d.lock); pl.setPose('kneel'); if (!dicho) dicho = aside(g, knot); let ok = false; try { ok = await g.lockpick(o); } finally { pl.setPose(null); pl.faceTo = null; } if (ok) break; g.toast('El farol vuelve.', { sec: 2 }); }
   g.door(id).open();
 }
 
@@ -182,16 +182,16 @@ export default {
       async run(g) {
         const w = g.world, H = w.handles, m = g.actor('madeja'), F = H.F, T = H.T; g.music('sigilo');
         g.objective('Sube al adarve', 'subida'); await g.reach('subida', { r: 1.5 }); g.objective('Entra en la torre', 't7'); await g.reach('t7', { r: 1.3 });
-        await g.cine(async () => { m.stop(); m.teleport(g.pt('t7Mad')); await g.walk('t7Espe'); mira(g, g.pt('t6')); m.face(g.pt('t6')); g.shot('camAdarve', 'lookAdarve', { fov: 52, move: [0.05, 0, 0] }); await g.say('adarve', { cam: 'keep' }); }); m.follow(g.player, FOLLOW);
-        w.tramo = 1; w.ultima = 't7'; w.haciaE = PI / 2; g.objective('Cruza a la otra torre cuando el farol mire al campo', () => w.doors.t6.lock); await cerradura(g, 't6', 'torre1', { pins: 3, kind: 'abajo', family: 'guardas', d: 3, title: 'La torre de las puertas', time: 60, id: 'ch05b/t6' });
+        await g.cine(async () => { m.stop(); m.teleport(g.pt('t7Mad')); await g.walk('t7Espe'); mira(g, g.pt('t6')); m.face(g.pt('t6')); g.shot('camAdarve', 'lookAdarve', { fov: 52, move: [0.05, 0, 0] }); await g.wait(3.4); g.release(); await g.say('adarve'); }); m.follow(g.player, FOLLOW);
+        w.tramo = 1; w.ultima = 't7'; w.haciaE = PI / 2; g.objective('Cruza a la otra torre cuando el farol mire al campo', 'ante_t6'); await cerradura(g, 't6', 'torre1', { pins: 3, kind: 'abajo', family: 'guardas', d: 3, title: 'La torre de las puertas', time: 60, id: 'ch05b/t6' });
         g.objective('Entra', 't6'); await g.reach('t6', { r: 1.4 }); w.ultima = 't6'; w.haciaE = T.t6.yaw + PI / 2;
         // the woman of the broom, for whoever stops at her window
         const to = g.thing('tomasa', 'galeria', 'Hablar con la mujer de la escoba', async () => {
           to.enabled = false; w.tramo = null; await g.cine(async () => { m.stop(); m.teleport(g.pt('galMad')); await g.walk('galeria'); mira(g, g.actor('tiatomasa').pos); m.face(g.actor('tiatomasa').pos); g.shot('camTomasa', '@tiatomasa', { fov: 46, move: [0, 0, 0] }); await g.wait(1.2); g.release(); await g.say('tomasa'); await g.fadeOut(0.6); g.sfx('splash', F.t5.at); g.place('puerta5', T.t5.yaw + PI / 2); m.teleport(g.pt('puerta5Mad')); F.t5.pon(false); await g.wait(0.7); await g.fadeIn(0.7); });
           m.follow(g.player, FOLLOW); g.toast('Al farol de la torre que viene le ha caío un cubo de agua. Desde una ventana.', { sec: 5 }); w.tomasa = true; w.tramo = 1;
         }, { r: 2.2, visit: 5 });
-        const tb = (async () => { await g.until(() => flat(g.player.pos, g.pt('galW')) < 2.2 || w.tomasa, { label: 'the gallery', timeout: 1e9 }); w.ultima = 'galW'; g.objective('La Torre Blanca no tiene farol. Tiene ventana', () => w.doors.t5.lock); })().catch(() => {}); void tb;
-        g.objective('Sigue por el adarve', () => w.doors.t5.lock); await cerradura(g, 't5', 'torre2', { pins: 4, kind: 'abajo', family: 'guardas', d: 4, title: 'La torre del Negociado', time: 75, id: 'ch05b/t5' });
+        const tb = (async () => { await g.until(() => flat(g.player.pos, g.pt('galW')) < 2.2 || w.tomasa, { label: 'the gallery', timeout: 1e9 }); w.ultima = 'galW'; g.objective('La Torre Blanca no tiene farol. Tiene ventana', 'ante_t5'); })().catch(() => {}); void tb;
+        g.objective('Sigue por el adarve', 'ante_t5'); await cerradura(g, 't5', 'torre2', { pins: 4, kind: 'abajo', family: 'guardas', d: 4, title: 'La torre del Negociado', time: 75, id: 'ch05b/t5' });
         to.enabled = false; g.objective('Entra', 't5'); await g.reach('t5', { r: 1.4 }); w.tramo = null; g.objective('Una trampilla. Por ahí se baja afuera', 'trampilla'); await g.use('trampilla', { at: g.pt('trampilla').clone().setY(ALTO + 0.4), label: 'Bajar', r: 1.9 });
         g.sfx('door_creak', 'trampilla'); await g.fadeOut(0.7);
       } },
