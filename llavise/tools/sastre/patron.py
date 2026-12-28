@@ -159,7 +159,7 @@ def pasa(M0, x0, M1):
 def donde(P, T, Q, k=10):
     """for each Q: a triangle of T that holds it (or the nearest) and its weights"""
     C = P[T].mean(1); D, I = cKDTree(C).query(Q, k=min(k, len(T))); I = I.reshape(len(Q), -1); a, b, c = P[T[I, 0]], P[T[I, 1]], P[T[I, 2]]; q = Q[:, None]
-    d = cruz(b - a, c - a); w1 = cruz(q - a, c - a) / d; w2 = cruz(b - a, q - a) / d; W = np.stack([1 - w1 - w2, w1, w2], -1); m = W.min(-1); best = m.argmax(1); r = np.arange(len(Q)); return I[r, best], np.clip(W[r, best], -.6, 1.6)
+    d = cruz(b - a, c - a); w1 = cruz(q - a, c - a) / d; w2 = cruz(b - a, q - a) / d; W = np.stack([1 - w1 - w2, w1, w2], -1); m = W.min(-1); best = m.argmax(1); r = np.arange(len(Q)); w = np.clip(W[r, best], -.6, 1.6); return I[r, best], w / w.sum(1, keepdims=True)
 
 
 # ---- where the pieces wait round the body
