@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const [chs, q = 'high', W = '1920', H = '1080'] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
-for (const ch of chs.split(',')) { const c = await b.newContext({ viewport: { width: +W, height: +H } }), p = await c.newPage(), t0 = Date.now(); await p.goto(`http://127.0.0.1:8812/?ch=${ch}&fast=1&q=${q}`);
+const ALL = []; for (const ch of chs.split(',')) { const c = await b.newContext({ viewport: { width: +W, height: +H } }), p = await c.newPage(), t0 = Date.now(); await p.goto(`http://127.0.0.1:8812/?ch=${ch}&fast=1&q=${q}`);
   try { await p.waitForFunction('window.__llavise?.world?.done && __llavise.game?.state?.beat && __llavise.gfx.fade < 0.5', null, { timeout: 170000 }); } catch (e) { console.log(ch, "did not load in 170 s"); await c.close(); continue; } await p.waitForTimeout(1500); const load = Date.now() - t0;
   const r = await p.evaluate(async () => { const e = __llavise, G = e.game, g = e.gfx, gl = g.renderer.getContext(), px = new Uint8Array(4); G.token++; G.inCine = 0; G.inShot = false; g.setBars(false); g.fadeIn(0.01); e.cam.release(); const I = g.renderer.info, S = g.scene, by = S.getObjectByName.bind(S);
     const mode = old => { if (g.ao) g.ao.configuration.transparencyAware = old; S.matrixWorldAutoUpdate = old; S.getObjectByName = old ? (() => undefined) : by; };
