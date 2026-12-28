@@ -108,8 +108,14 @@ seven kinds of lock with a tension lever and a pick (`js/lock.js`, 45 locks in t
 chapter card (one text family, Texturina), and two sense passes on the script. Verified by the automatic
 test player on chapters 1 and 2 only.
 
-After it, in the tree when this was written (see `git log` for what was finally committed): fixes from an
-independent review of dead ends (section 5, "dead ends"), and the work in progress of every stream below.
+Commit `66c74ca`: fixes from an independent review of dead ends (section 5, "dead ends"). The test player
+finished chapter 1 on it; its run of chapter 6 was cut short twice by the machine (no error up to the
+cloister), so the crypt-stairs fix has not been seen working. Not in the artifact yet when this was written
+(look at the artifact's version before assuming either way).
+
+Commit `b14a690` and whatever follows it: the work in progress of every stream below, as the helpers left it.
+The Windows .exe that CI builds from the head of the branch is therefore the work in progress, not a release.
+The last build known good is the one of `6a1f584`.
 
 ## 5. The streams: state and where to read more
 
@@ -118,15 +124,20 @@ touch that area. Short version:
 
 | Stream | Folder | State when handed over |
 |---|---|---|
-| Story rework: own spine, the player's lore, more legends, longer | `handoff/story/` | Audit and plan (phase 1) written or in writing; the ink is still mostly the old story. This is the largest job left and it drives new chapters, cast, levels and music. |
-| Music | `handoff/music/` | Renderer and note data in `llavise/tools/music/`, cue sheet `tools/music/CUES.md`, scene player in `js/audio.js`, calls in the chapter scripts. Nobody has listened to any of it. The player has the first tracks and has not yet said whether the new style is right. |
-| Interface | `handoff/ui/` | First pass released. Tile pass (Vidaloka lettering, `js/azulejo.js`) and the realistic pass: see its status. |
-| Lock look in 3D | `handoff/lock3d/` | Just begun: design notes. The released lock picture is 2D. |
-| Lock review | `handoff/lockreview/` | Findings on logic, touch input, difficulty and texts. |
-| Real street plan | `handoff/map/` | `tools/map/` builds `assets/map/<district>.json` from Overture data; `js/districts/real.js` builds a district from a map file; Santa Cruz (chapters 1, 2, 12b) converted or not: see its status. `assets/map/alameda.json` exists for the first new chapter. |
-| Districts Below on the real plan | `handoff/districts-*/` (five folders) | Ten districts in five pairs; each is either converted and running or put back as it was: read each status. The brief they worked from is `handoff/tools/BRIEF_districts.md`. |
-| Animation | `handoff/anim/` | Blender pipeline in `llavise/tools/anim/` (Gait Motion for locomotion). |
-| Phone memory and frame cost | `handoff/perf/` | Breakdown and changes: see its status. All figures were taken with software rendering: take them again. |
+| Story rework: own spine, the player's lore, more legends, longer | `handoff/story/` | Audit against the novel and the plan for the new spine are written there; the ink is still mostly the old story. This is the largest job left and it drives new chapters, cast, levels and music. Show the player the plan before rewriting at scale. |
+| Music | `handoff/music/` | Renderer and note data in `llavise/tools/music/`, cue sheet `tools/music/CUES.md`, scene player in `js/audio.js`, calls in all 13 chapter scripts, and a file for every cue in `assets/music/` (23 pieces, 3 layers, 8 stingers, 56 MB). Nobody has listened to any of it. The player was sent the title theme only and has not yet said whether the style is right. |
+| Interface | `handoff/ui/` | In the game: the tile pass (lettering after the street plaques in Vidaloka, `js/azulejo.js`, Ibarra Real Nova for text). The realistic pass ("the kiln", `handoff/ui/realista/`) is begun and outside the game; its latest version has never been run. |
+| Lock look in 3D | `handoff/lock3d/` | `js/lock3d.js` and four families are written and called by nobody; one frame was ever rendered. `handoff/lock3d/hook.mjs on` wires it into `js/lock.js`. The lock picture in the game is 2D. |
+| Lock review | `handoff/lockreview/` | Fourteen logic and input fixes are in `js/lock.js` (the solver still opens every lock); almost none was seen working in a browser. Open: the lesson never says which keys or fingers; two likely walls (`triana/postigo`, `ch11/3`); small touch targets. |
+| Real street plan | `handoff/map/` | `tools/map/` builds `assets/map/<district>.json` from Overture data; `js/districts/real.js` builds a district from a map file. Santa Cruz is on the real plan in its three variants (chapters 2 and 12b finished with the test player; chapter 1 reached its last beat without errors). The raw data is kept in `handoff/map/raw/` because its release will go offline. `assets/map/alameda.json` exists for the first new chapter; no level yet. The plan screen `js/plano.js` works alone and nothing opens it yet. |
+| Districts Below on the real plan | `handoff/districts-*/` (five folders) | All ten were converted. Tested with the test player on low quality: chapters 3 and 6 finished clean; chapter 12 (`end=open`) clean, `end=shut` never run; chapter 10 through every beat with 2 warps in `compuertas`, one fix not re-run; chapters 4, 5, 7, 8, 9, 11: read each status. One warp was seen in chapter 12b `casa` (Santa Cruz). Nobody has played any of them by hand or at high quality. The brief they worked from is `handoff/tools/BRIEF_districts.md`. |
+| Animation | `handoff/anim/` | In the game: 37 and 40 clips (`assets/people/moves_*.glb`), gaits blended by phase and speed, feet locked to the ground. Blender pipeline in `llavise/tools/anim/` (Gait Motion for locomotion). Only chapter 1 was run with it. Do not run `weights.mjs` again on the shipped bodies. |
+| Phone memory and frame cost | `handoff/perf/` | In the game: static geometry pooled per 36 m cell (`world.js`), canvases released after upload, smaller atlases on low. Target of 900 MB not reached. Never run on medium, high or a phone. All figures were taken with software rendering: take them again. |
+
+**A pitfall that cost three helpers an hour.** Since `world.js` pools geometry, every material of a cell shares
+one index buffer and draws its own range of it. A counter that reads `geometry.index.count` per mesh reports
+millions of triangles. Count `min(index.count - drawRange.start, drawRange.count) / 3`, skip materials named
+`shadowOnly`, or trust `renderer.info.render`. The real figures did not change.
 
 **Dead ends for a human player.** A reading review found defects the test player cannot see, because in
 fast mode every spoken line ends in 12 ms. Fixed in the tree: one conversation at a time in
@@ -188,6 +199,8 @@ expects; the world session builds the level and the chapter script from it.
   before the first update that contains them. Update the artifact only from a tree that runs.
 - **The phone:** the player plays on Android. Quality levels are in `js/core.js`; a phone browser kills a
   tab that grows too large. Check there, not only on the PC.
+
+The prompts the player was given to start each local session are in `handoff/PROMPT_LOCAL.md`.
 
 ## 8. First things to do
 

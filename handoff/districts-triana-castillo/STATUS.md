@@ -6,7 +6,14 @@ mood on top. Full brief: `tools/BRIEF_districts.md` (stealth distances, dark str
 window up to about 200 x 200 m, test player `done:true` with 0 warps). Later change from the coordinator: hand over now because the project moves
 to the player's PCs; each district must be converted and starting, or as it was before.
 
-@@RESULT@@
+## State: both converted and running
+- **Triana: converted and running.** Test player over the whole of chapter 7: `done:true`, 0 warps, no page errors (game time 160 s at speed 8, q=low).
+- **Castillo: converted and running, whole chapter not run.** Test player from beat `bajada` to the end (`bajada`, `postigo`, `rio`: everything whose
+  ground moved): `done:true`, 0 warps, no page errors. The beats before `bajada` were NOT replayed on the new file. Their coordinates did not
+  change and the headless check gives the same reachability as the old build, but run `?bot=ch08` once from the start.
+- The first run from `bajada` had 1 warp, and it was a real fault: the wheel that lifts the river gate had its point on the far side of the shut gate, so
+  a player could not have opened it. Fixed and run again. Cause: `h.anchor()` already gives world coordinates, so it needs `W.point`, not the framed `w.point`.
+- All game modules parse (`chk.sh`). The test player walks point to point: it does not judge whether the stealth is fair or whether a camera looks at a wall.
 
 ## Files
 In the game: `js/districts/triana.js`, `triana_plan.js` (generated), `castillo.js`, `castillo_plan.js` (generated),
@@ -57,8 +64,8 @@ Per frame, shadows included, q=low: 310k (Betis) to 917k (Altozano). Measured be
 Since then meshes share one index: count triangles with `geometry.drawRange` and skip meshes named `shadow`, or you get 26 million.
 
 ## Left, in order
-1. Whatever the results above leave open.
-2. Look at every beat on a real GPU at q=high: never done. No Castillo frame was looked at except as said above.
+1. Run chapter 8 from its start with the test player.
+2. Look at every beat on a real GPU at q=high: never done. For Castillo only six small test-player frames (passage, sluice, culvert) were looked at: Calle Castilla and the steps, never.
 3. Compare with the old build at the same beats: never done (the old one is git b0aed01 or `before/`).
 4. The Altozano and the walk under the castle look bare next to San Jorge: add cheap clutter. Four of the nine light shafts fall inside the castle and are wasted.
 5. Triangles in Triana (above).

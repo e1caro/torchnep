@@ -45,4 +45,5 @@ r("    // lanterns the men carry: moved every frame by the chapter\n","    w = W
 r("[23, -30, 0], [26, -10.2, 0]]","[23, -30, 0], [24.4, -11.6, 0]]"); r("[6.6, -46.4, 0], [35.6, 2.8, D]]","[6.6, -46.4, 0], [43.4, 18.8, D], [47.4, -4.4, 0]]")
 r("pt('bocaPostigo', 21.6, -11, 0, 90); pt('escPost'","pt('bocaPostigo', 22.2, -11, 0, 90); pt('mediaBajada', 27, -2.6, 0, 90); w = F.P; pt('escPost'")
 r("    w.zone('cola'","    w = W; w.zone('cola'")
+r("w.point('rueda', s.x","W.point('rueda', s.x"); r("w.point('ruedaMano', h.anchor","W.point('ruedaMano', h.anchor")
 open(p,'w').write(s)
