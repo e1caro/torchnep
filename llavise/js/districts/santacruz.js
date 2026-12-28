@@ -27,6 +27,7 @@ export default {
     // the Alcázar wall across the north of C, with the postigo in it
     w.add(U.cityWall({ len: 4.6, h: 8, towers: 0 }), -51.2, -55.1, 0); w.add(U.cityWall({ len: 4.6, h: 8, towers: 0 }), -38.8, -55.1, 0);
     if (!morning) w.door('postigo', U.gate({ kind: 'postigo', opening: 1.7 }), -45, -55.1, 0, { locked: true, pins: 3, kind: 'hierro', script: true, inward: true, title: 'Una puerta que no está' });
+    w.ground('piedra', -46.4, -56.0, -43.6, -54.3, 0.006);   // the threshold: the plaza's floor and the courtyard's do not meet under the wall, and she fell between them
     // the courtyard behind it, and in its far wall the first of the lost gates
     const pat = w.add(U.patio({ gateGap: 4.9, darkSide: -1 }), -45, -73.2, 0); const gp = pat.anchor('gate');
     w.door('carne', U.gate({ kind: 'real' }), gp.x, gp.z, 0, { locked: true, script: true, inward: true, swing: 1.4 });

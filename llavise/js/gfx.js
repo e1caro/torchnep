@@ -228,6 +228,7 @@ export class Gfx {
   }
   setLamps(lamps) {
     this.lamps = lamps;
+    for (const o of [this.glow, this.pools]) if (o) { this.world.remove(o); o.geometry.dispose(); o.material.dispose(); } this.glow = this.pools = null;   // called again when a level adds shafts or changes a lamp: replace, never pile up
     if (!lamps.length) return;
     const n = lamps.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), c = new THREE.Color();
     lamps.forEach((l, i) => { pos.set([l.pos.x, l.pos.y, l.pos.z], i * 3); c.set(l.color ?? 0xffb45e); col.set([c.r, c.g, c.b], i * 3); size[i] = (l.intensity ?? 1) * 1.0; });

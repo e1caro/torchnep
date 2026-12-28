@@ -5,6 +5,7 @@
 //   z 24..-30) with two sluices -> up to the ring of coils round (24, -53) -> the hoard, a round chamber at (-22, -53).
 // Shops of every century are pressed into the coils. What the chapter animates is left in w.handles.
 import * as THREE from 'three';
+import * as CH from '../chars.js';
 import { vault, stall, clutter } from './lib.js';
 
 const RAD = Math.PI / 180, TEAL = 0x54e0cc;
@@ -78,7 +79,7 @@ export default {
       for (const s of [-1, 1]) L.add(U.column({ h: 3.55, kind: 'roman', r: 0.2 }), s * (wd / 2 - 0.75), 0.35);
       L.box('piedra', [2.6, 0.95, 0.8], 0, 0.47, -1.5); L.box('marmol', [2.8, 0.08, 0.95], 0, 0.99, -1.5, { collide: false }); for (let i = 0; i < 7; i++) L.box(i % 3 ? 'bronce' : 'plata', [0.13, 0.05 + 0.04 * (i % 4), 0.13], -1.1 + i * 0.34, 1.06, -1.35 - 0.2 * (i % 2), { collide: false });
       sign(L, 'ARGENTARIVS', 0, 4.35, { w: 3.6, h: 0.62, bg: '#d9d0bc', fg: '#7a2318', font: 'Trajan Pro, Times New Roman, serif' }); sign(L, 'NO HAY SUELTO', 0, 0.55, { w: 1.5, h: 0.3, bg: '#e9e2cc', fg: '#222', font: 'Courier New, monospace' }, -1.09);
-      L.add(P.cantaro({ kind: 'tinaja' }), -2, -3); L.point('quinto', 0, -2.4); L.point('quintoF', 0, 1.2, 180); } };
+      L.add(P.cantaro({ kind: 'tinaja' }), -2, -3); L.point('vibio', 0, -2.4); L.point('vibioF', 0, 1.2, 180); } };
     const imprenta = { mat: 'cal', floor: 'barro', lintel: 'madera', trim: 'madera', fit(L, wd, h) {                 // 1605
       for (const s of [-1, 1]) L.box('madera', [0.22, 2.3, 0.3], -1 + s * 0.65, 1.15, -2.6); L.box('madera', [1.7, 0.26, 0.36], -1, 2.3, -2.6, { collide: false }); L.box('madera', [1.5, 0.2, 1.7], -1, 0.8, -2.2); L.box('hierro', [0.09, 0.9, 0.09], -1, 1.75, -2.6, { collide: false }); L.box('madera', [0.9, 0.12, 0.7], -1, 1.27, -2.6, { collide: false }); L.box('madera', [1.3, 0.07, 0.07], -0.55, 1.75, -2.45, { collide: false });
       const paper = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.95, side: THREE.DoubleSide }), g = G(); for (let j = 0; j < 2; j++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, wd - 1, 4).rotateZ(Math.PI / 2), M.cuerda); c.position.set(0, 0, -j * 1.1); g.add(c); for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), paper); p.position.set(-wd / 2 + 1 + i * (wd - 2) / 6, -0.26, -j * 1.1); p.rotation.y = 0.2 * Math.sin(i * 7 + j); g.add(p); } } L.add(g, 0, -1.1, 0, h - 0.5);
@@ -114,7 +115,7 @@ export default {
     w.add(letrero('EDICTO\nCalle cerrá por obra\nhasta mañana', { w: 0.8, h: 0.62, bg: '#cfc7a8', fg: '#3a3a30' }), -1.3, 57.3, 0, 1.75); w.box('madera', [0.06, 0.8, 0.06], [-1.3, 1.5, 57.2], 0, { collide: false });
     { const c = U2.wanted?.({ stage: 4 }); if (c) w.add(c, -8.4, 58.1, 0, 1.5); }
     { let c = U2.patrolChair?.(); if (!c) { c = G(); const add = (m, s, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(...s), M[m]); b.position.set(x, y, z); c.add(b); }; add('negro', [1.0, 1.7, 1.2], 0, 1.1, 0); add('madera', [1.1, 0.1, 1.3], 0, 1.98, 0); add('vidrio', [0.6, 0.5, 0.03], 0, 1.5, 0.61); for (const s of [-1, 1]) add('madera', [0.07, 0.07, 4], s * 0.56, 0.85, 0); add('hierro', [0.22, 0.05, 0.22], 0, 2.05, 0); const t = letrero('SANTO OFICIO', { w: 0.8, h: 0.16, bg: '#0a0c10', fg: '#e8e8e0', frame: false }); t.position.set(0, 0.95, 0.57); c.add(t); c.userData.colliders = [{ size: [1.2, 2, 2.6], pos: [0, 1, 0] }]; } w.add(c, -3.2, 60.4, 68); }
-    { const g = G(), m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.1), new THREE.MeshStandardMaterial({ color: 0x2a5aff, emissive: 0x2a6aff, emissiveIntensity: 4 })); m.position.y = 2.2; const q = G(); q.name = 'azul'; q.userData.dynamic = true; q.add(m); g.add(q); H.azul = w.add(g, -3.2, 60.4).dyn('azul'); H.azulL = w.lamp([-3.2, 2.7, 60.4], { color: 0x4a7aff, intensity: 0.8, range: 8 }); }
+    H.rojo = w.lamp([-3.2, 2.7, 60.4], { color: 0xff3a22, intensity: 0.8, range: 8 });
     w.point('silla', -2.4, 61.4); w.point('cinta', 3.5, 57.4, null, 180);
 
     // ================= the street north =================
@@ -131,7 +132,7 @@ export default {
 
     // ================= the chase: west, north, east =================
     street(-46, 0, 5, 10); street(-46, -24, -36, 0); street(-46, -24, 5, -14);
-    side(-36, 0, 5, 0, 0, [['c', 9], ['f', 5.6, 'a', 1], ['h', 6], ['c', 8.4], ['f', 5.6, 'b', 1], ['h', 6.4]]);
+    side(-36, 0, 5, 0, 0, [['c', 3], ['f', 5.6, 'a', 1], ['h', 6], ['c', 14.4], ['f', 5.6, 'b', 1], ['h', 6.4]]);
     side(-5, 10, -46, 10, 180, [['h', 6], ['c', 7], ['f', 5.6, 'c', -1], ['h', 5.4], ['c', 11], ['h', 6]]);
     side(-46, 10, -46, -24, 90, [['c', 12], ['h', 6, 3], ['C', 10], ['h', 6]]);
     side(-36, 0, -36, -14, -90, [['h', 6], ['c', 8]]);
@@ -148,8 +149,8 @@ export default {
 
     // ================= the long street of doorways =================
     street(14, -34, 24, 44);
-    side(14, -14, 14, 34, 90, [['h', 6], ['c', 9], ['n', 5, 'd2'], ['c', 8], ['h', 6, 3], ['C', 14]]); side(14, -24, 14, -20, 90, [['h', 4]]); side(14, -18, 14, -14, 90, [['h', 4]]); w.box('ladrillo', [2.6, 5, 2.4], [12.6, 5.5, -19], 0, { nav: false });
-    side(24, 27.8, 24, -24, -90, [['n', 5, 'd3'], ['h', 6], ['c', 8], ['s', 7, sombreros], ['n', 5, 'd1'], ['h', 6], ['c', 14.8]]); side(24, 34, 24, 30.2, -90, [['h', 3.8]]); w.box('ladrillo', [3.4, 4.6, 3.4], [25.7, 5.3, 29], 0, { nav: false });
+    side(14, -14, 14, 34, 90, [['h', 6], ['c', 9], ['h', 6, 3], ['n', 5, 'd2'], ['c', 8], ['C', 14]]); side(14, -24, 14, -20, 90, [['h', 4]]); side(14, -18, 14, -14, 90, [['h', 4]]); w.box('ladrillo', [2.6, 5, 2.4], [12.6, 5.5, -19], 0, { nav: false });
+    side(24, 27.8, 24, -24, -90, [['n', 5, 'd3'], ['h', 6], ['c', 8], ['s', 7, sombreros], ['h', 6], ['n', 5, 'd1'], ['c', 14.8]]); side(24, 34, 24, 30.2, -90, [['h', 3.8]]); w.box('ladrillo', [3.4, 4.6, 3.4], [25.7, 5.3, 29], 0, { nav: false });
     for (const [z, l] of [[-8, 9], [10, 9], [24, 8]]) toldo(19, z, l, 9.4, 'z', 6.8);
     for (const [x, z, f, k] of [[14.05, -11, 90, 0.8], [23.95, 1.6, -90, 0.8], [14.05, 17, 90, 0.8], [23.95, 32, -90, 0.7]]) wallLamp(x, z, f, 3.1, { intensity: k, color: 0xe8d090 });
     // its burrows, at both ends
@@ -202,8 +203,8 @@ export default {
     coil(6, -63, 90, 13.5, k2); coil(6, -43, 90, 13.8, k2);
     side(16, -46, 32, -46, 0, [['h', 6], ['h', 5, 3], ['h', 5]]); side(32, -46, 32, -60, 90, [['h', 7], ['h', 7]]); side(32, -60, 16, -60, 180, [['h', 5], ['h', 6, 3], ['h', 5]]); side(16, -60, 16, -46, -90, [['h', 7, 3], ['h', 7]]); w.box('piedraHumeda', [8, 7, 6], [24, 3.5, -53]);
     { const T = coil(5.4, -53, 90, 7.4, { ...k2, live: true, back: 1.4, collide: false }); H.tail = { ...T, open: 0, size: [3.4, 9, 7], pos: [4.2, 4.5, -53] }; } w.zone('ringW', 6, -62, 16, -43);
-    const hook = (x, z, rot, name) => { const L = local(x, z, rot); L.box('hierro', [0.12, 2.7, 0.12], 0, 1.35, 0); L.box('hierro', [0.09, 0.09, 0.8], 0, 2.6, 0.35, { collide: false }); L.box('piedra', [0.7, 0.25, 0.7], 0, 0.12, 0); const [hx, hz] = L.at(0, 0.7); w.point(name, hx, hz, 0); };
-    hook(40.2, -67.6, -45, 'hookN'); hook(39.8, -44, -90, 'hookS'); w.lamp([12, 5, -53], { color: TEAL, intensity: 0.8, range: 12 }); w.lamp([24, 5.4, -40.6], { color: TEAL, intensity: 0.45, range: 9 }); w.lamp([24, 5.4, -65.4], { color: TEAL, intensity: 0.45, range: 9 }); wallLamp(32.05, -49, 90, 3.1, { intensity: 0.6 }); wallLamp(20.5, -45.9, 0, 3.1, { intensity: 0.6 });
+    const hook = (x, z, rot, name) => { const L = local(x, z, rot); L.box('hierro', [0.12, 2.7, 0.12], 0, 1.35, 0); L.box('hierro', [0.09, 0.09, 0.8], 0, 2.6, 0.35, { collide: false }); L.box('piedra', [0.7, 0.25, 0.7], 0, 0.12, 0); const [hx, hz] = L.at(0, 0.7); w.point(name, hx, hz, 0); H.hookL[name] = w.lamp([hx, 2.3, hz], { intensity: 0.001, range: 13 }); const c = P.candil(); c.userData = {}; c.name = 'c' + name; c.userData.dynamic = true; const g = G(); g.add(c); H.hookL[name].mesh = w.add(g, hx, hz, 0, 2.05).dyn('c' + name); H.hookL[name].mesh.visible = false; };
+    H.hookL = {}; hook(40.2, -67.6, -45, 'hookN'); hook(39.8, -44, -90, 'hookS'); w.lamp([12, 5, -53], { color: TEAL, intensity: 0.8, range: 12 }); w.lamp([24, 5.4, -40.6], { color: TEAL, intensity: 0.45, range: 9 }); w.lamp([24, 5.4, -65.4], { color: TEAL, intensity: 0.45, range: 9 }); wallLamp(32.05, -49, 90, 3.1, { intensity: 0.6 }); wallLamp(20.5, -45.9, 0, 3.1, { intensity: 0.6 });
     for (const [n, x, z] of [['nest', 11, -53], ['ringS', 24, -41], ['ringE', 37, -53], ['ringNE', 37, -65], ['ringN', 24, -65], ['ringNW', 11, -65], ['ringSW', 11, -41], ['tailDoor', 7.4, -53]]) w.point(n, x, z);
 
     // ================= the hoard =================
@@ -216,10 +217,11 @@ export default {
     const shelf = (a, title, fill, r = 17.4) => { const [x, z] = pol(a, r), L = local(x, z, inward(a)); for (const s of [-1, 1]) L.box('madera', [0.12, 2.6, 0.7], s * 1.6, 1.3, 0); for (const y of [0.4, 1.15, 1.9]) L.box('madera', [3.2, 0.07, 0.7], 0, y, 0, { collide: false }); L.block([3.3, 2.6, 0.75], 0, 1.3, 0); L.add(letrero(title, { w: Math.min(2.9, 0.5 + title.length * 0.18), h: 0.42, bg: '#e9e2cc', fg: '#1c2a24' }), 0, 0.33, 0, 2.55); fill(L); };
     const kinds = [['cantaro', { kind: 'cantaro' }], ['cantaro', { kind: 'botijo' }], ['caja', {}], ['cesta', {}], ['barril', {}], ['vela', { n: 3 }], ['cantaro', { kind: 'lebrillo' }]];
     [['ANTES', 24], ['206', 40], ['712', 84], ['1248', 100], ['1356', 118], ['1503', 136], ['1649', 154], ['1755', 206], ['1868', 224], ['1929', 242], ['1961', 260], ['1992', 318]].forEach(([t, a], i) => shelf(a, t, L => { let r = i * 7 + 3; for (const y of [0.44, 1.19, 1.94]) for (let j = 0; j < 4; j++) { r = (r * 31 + 11) % 97; const [kn, o] = kinds[(r + (i < 4 ? 0 : 2)) % (y > 1.8 ? 2 : 7)]; if (kn === 'barril' && y > 1) continue; const q = P[kn]({ ...o, seed: r }); q.userData = {}; q.scale.setScalar(kn === 'barril' ? 0.6 : 0.75); const g = G(); g.add(q); L.add(g, -1.2 + j * 0.8, 0, r * 4, y); } }));
-    // the police have a shelf to themselves: hoods, lanterns, badges, whistles
-    const capirote = () => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.75, 14, 1), M.negro); m.position.y = 0.375; const n = letrero(String(100 + (seed = (seed * 7 + 5) % 899)), { w: 0.14, h: 0.09, bg: '#0a0a0c', fg: '#e8e8e0', frame: false }); n.position.set(0, 0.2, 0.09); const g = G(); g.add(m, n); return g; };
-    shelf(336, 'SANTO OFICIO', L => { const cold = new THREE.MeshStandardMaterial({ color: 0xdfe9ff, emissive: 0x9fb8ff, emissiveIntensity: 0.9 }); for (let i = 0; i < 6; i++) L.add(capirote(), -1.3 + i * 0.52, 0, i * 9 - 20, 1.94); for (let i = 0; i < 6; i++) { const g = G(), a = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2), cold), b = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.14, 4).rotateY(Math.PI / 4), M.hierro); a.position.y = 0.16; b.position.y = 0.38; g.add(a, b); L.add(g, -1.3 + i * 0.52, 0, i * 20, 1.19); } for (let i = 0; i < 22; i++) L.box(i % 2 ? 'plata' : 'bronce', [0.08, 0.1, 0.05], -1.4 + i * 0.133, 0.49, 0.15 * (i % 3 - 1), { collide: false }); L.lamp(0, 2.2, 1, { color: 0xbcd0ff, intensity: 0.5, range: 5 }); });
-    H.restos = (() => { const g = G(), c = capirote(); c.rotation.z = 1.4; c.position.y = 0.17; const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.3), M.almagra); b.position.set(0.7, 0.03, 0.3); b.rotation.y = 0.5; g.add(c, b); const q = G(); q.name = 'restos'; q.userData.dynamic = true; q.add(g); const o = G(); o.add(q); return w.add(o, 0.3, 14.6, 20).dyn('restos'); })(); H.restos.visible = false;
+    // the Office has a shelf to itself: scarlet hoods, lanterns, veneras, whistles, rapiers
+    const grana = new THREE.MeshStandardMaterial({ color: 0x9c1420, roughness: 0.9 });
+    const capirote = () => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.75, 14, 1), grana); m.position.y = 0.375; const n = letrero(String(100 + (seed = (seed * 7 + 5) % 899)), { w: 0.14, h: 0.09, bg: '#7a0f18', fg: '#f0e8d8', frame: false }); n.position.set(0, 0.2, 0.09); const g = G(); g.add(m, n); return g; };
+    shelf(336, 'SANTO OFICIO', L => { const cold = new THREE.MeshStandardMaterial({ color: 0xdfe9ff, emissive: 0x9fb8ff, emissiveIntensity: 0.9 }); for (let i = 0; i < 6; i++) L.add(capirote(), -1.3 + i * 0.52, 0, i * 9 - 20, 1.94); for (let i = 0; i < 6; i++) { const g = G(), a = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2), cold), b = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.14, 4).rotateY(Math.PI / 4), M.hierro); a.position.y = 0.16; b.position.y = 0.38; g.add(a, b); L.add(g, -1.3 + i * 0.52, 0, i * 20, 1.19); } for (let i = 0; i < 22; i++) L.box(i % 2 ? 'plata' : 'bronce', [0.08, 0.1, 0.05], -1.4 + i * 0.133, 0.49, 0.15 * (i % 3 - 1), { collide: false }); for (let i = 0; i < 4; i++) L.box('plata', [0.03, 1.5, 0.03], -1.2 + i * 0.8, 0.95, 0.42, { collide: false }); L.lamp(0, 2.2, 1, { color: 0xbcd0ff, intensity: 0.5, range: 5 }); });
+    H.restos = (() => { const g = G(), c = capirote(); c.rotation.z = 1.4; c.position.y = 0.17; const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.3), M.almagra); b.position.set(0.7, 0.03, 0.3); b.rotation.y = 0.5; const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 1), M.plata), q0 = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 14), M.hierro); e.position.set(-0.5, 0.04, 0.4); e.rotation.y = 0.9; q0.position.set(-0.86, 0.07, 0.12); g.add(c, b, e, q0); const q = G(); q.name = 'restos'; q.userData.dynamic = true; q.add(g); const o = G(); o.add(q); return w.add(o, 0.3, 14.6, 20).dyn('restos'); })(); H.restos.visible = false;
     // plinths for what the player will look at
     const plinth = (name, a, r, part, y = 0.9, s = 1) => { const [x, z] = pol(a, r), L = local(x, z, inward(a)); L.box('marmol', [0.7, y, 0.7], 0, y / 2, 0); part.userData = {}; part.scale.setScalar(s); const g = G(); g.add(part); L.add(g, 0, 0, 0, y); w.lamp([x, y + 1.6, z], { intensity: 0.4, range: 4 }); w.point(name, x, z, y + 0.3); };
     { const g = G(); let y = 0; for (const r of [0.34, 0.27, 0.2, 0.13]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M.oro); y += r; m.position.y = y; y += r + 0.03; g.add(m); } plinth('xBolas', 118, 14.6, g, 0.7); }
@@ -232,7 +234,6 @@ export default {
     // the ice, the size of a chapel; its body lies round it
     H.ice = ice(w, C.x, C.z); w.blocker([7, 9, 8.6], [C.x, 4.5, C.z]); for (const [dx, y, dz, k, c] of [[5.2, 4.4, 3, 1.3, 0x8ff0e8], [-5, 4, -3, 1.2, TEAL], [0, 5, 8.8, 0.8, TEAL], [0, 5, -8.8, 0.8, TEAL]]) w.lamp([C.x + dx, y, C.z + dz], { color: c, intensity: k, range: 14 });
     for (let i = 0; i < 16; i++) { const [x, z] = pol(i * 22.5, 7.9); w.blocker([3.3, 3, 2.2], [x, 1.5, z], 90 - i * 22.5); }
-    H.fan = sail(w, C.x + 5.4, C.z - 10.2);
     w.point('umbral', 1.5, -53, null, -90); w.point('hoardIn', -4.6, -53, null, -90); w.point('ask', -8.2, -53, null, -90); w.point('madAsk', -7.2, -55, null, -80); w.point('head', C.x + 9.8, C.z, null, 90); w.zone('hoard', C.x - 20, C.z - 20, C.x + 20, C.z + 20); w.point('camHoard', -5.6, -49.8, 2.3); w.point('camWide', -5.4, -46.4, 6.2);
 
     // ================= vault, extras =================
@@ -247,6 +248,7 @@ export default {
 
 /** The block of ice: rough, with a pitched top like a chapel's, and things caught in it. */
 function ice(w, x, z) {
+  if (CH.makeIceBlock) { const part = new THREE.Group(), b = CH.makeIceBlock({ w: 7, d: 8.6, h: 8.4 }); b.userData.dynamic = true; part.add(b); w.add(part, x, z); return b; }
   const g = new THREE.BoxGeometry(7, 7.4, 8.6, 9, 9, 11), p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const top = v.y > 3.6, k = Math.max(0, v.y / 3.7); if (top) v.y += 2.6 * (1 - Math.abs(v.x) / 3.5); const n = Math.sin(v.x * 2.3 + v.z * 1.7) * Math.cos(v.y * 1.9 + v.z) * 0.22 + Math.sin(v.y * 5 + v.x * 4) * 0.06; v.x *= 1 - 0.09 * k + n * 0.14; v.z *= 1 - 0.07 * k - n * 0.1; p.setXYZ(i, v.x, v.y, v.z); }
   const flat = g.toNonIndexed(); flat.computeVertexNormals();
@@ -254,11 +256,4 @@ function ice(w, x, z) {
   const part = new THREE.Group(), m = new THREE.Mesh(flat, mat); m.position.y = 3.7; m.name = 'hielo'; m.userData.dynamic = true; part.add(m); w.add(part, x, z);
   for (const [q, dx, dy, dz, r] of [['barril', 1.9, 1.4, 2.6, 40], ['silla', 1.9, 3.2, 0.6, 70], ['campana', 1.4, 4.0, -1.8, 20], ['caja', 2.3, 2.4, -0.8, 10]]) { const o = w.P[q]({ seed: 3 }); o.userData = {}; o.rotation.z = 0.5; const G = new THREE.Group(); G.add(o); w.add(G, x + dx, z + dz, r, dy); }
   return m;
-}
-/** Its paipái: a galleon's sail on a stump of mast, that it rocks with the end of its tail. */
-function sail(w, x, z) {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d'); q.fillStyle = '#cdbf9c'; q.fillRect(0, 0, 512, 512); for (let i = 0; i < 9; i++) { q.fillStyle = i % 2 ? 'rgba(90,70,40,.13)' : 'rgba(255,250,230,.12)'; q.fillRect(i * 57, 0, 57, 512); } q.fillStyle = 'rgba(130,40,30,.75)'; q.fillRect(226, 90, 60, 330); q.fillRect(106, 200, 300, 60); q.fillStyle = 'rgba(80,60,40,.5)'; q.fillRect(330, 330, 90, 80); q.fillRect(70, 60, 60, 50);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.PlaneGeometry(6, 5.4, 14, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 3, v = p.getY(i) / 2.7; p.setXYZ(i, p.getX(i) * (0.72 + 0.28 * (v * 0.5 + 0.5)), p.getY(i) - 0.5 * u * u, 0.7 * (1 - u * u) * (1 - v * v)); } g.computeVertexNormals();
-  const piv = new THREE.Group(); piv.name = 'paipai'; piv.userData.dynamic = true; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, side: THREE.DoubleSide })); m.position.y = 4.6; const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 7.6, 10), w.M.madera); mast.position.y = 3.8; const y1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.4, 8).rotateZ(Math.PI / 2), w.M.madera); y1.position.y = 6.9; piv.add(m, mast, y1);
-  const part = new THREE.Group(); part.add(piv); return w.add(part, x, z, 60).dyn('paipai');
 }

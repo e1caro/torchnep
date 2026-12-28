@@ -105,7 +105,7 @@ export default {
     for (const z of [-34.8, -20.4, -13.2]) w.handles.eyes.push(eye(w, 16.2, gy + ah - 0.35, z));      // the Office's three watching lanterns
 
     // ---------- the Holy Office's checkpoint in the north mouth
-    if (U2?.checkpoint) w.add(U2.checkpoint(), 4, -41.2, 0); else { w.add(P.mesa({}), 2, -41, 0); w.box('madera', [3, 0.12, 0.12], [5, 1, -41.4]); w.box('madera', [0.12, 1, 0.12], [3.6, 0.5, -41.4]); w.box('madera', [0.12, 1, 0.12], [6.4, 0.5, -41.4]); }
+    if (U2?.checkpoint) for (const l of w.add(U2.checkpoint(), 4, -41.2, 0).lights) l.intensity *= 0.4; else { w.add(P.mesa({}), 2, -41, 0); w.box('madera', [3, 0.12, 0.12], [5, 1, -41.4]); w.box('madera', [0.12, 1, 0.12], [3.6, 0.5, -41.4]); w.box('madera', [0.12, 1, 0.12], [6.4, 0.5, -41.4]); }
     w.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); if (U2?.banner) { w.add(U2.banner({ h: 4.4 }), 8.4, -42.6, -14); w.add(U2.banner({ h: 4.4 }), -0.6, -42.8, 12); }
     if (!U2?.checkpoint) for (const x of [2.4, 6.3]) w.lamp([x, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });      // the checkpoint brings its own lanterns
     // the Office's letterbox for denunciations, at the corner where the street meets the square

@@ -199,7 +199,7 @@ export default {
           P.drop(1);
           raided(g, [], true);
           // lanterns coming down the stair she came by
-          g.shot([-3, 5.6, 6], [0, 6, 50], { fov: 46, move: [0, 0.1, 0.6] });
+          g.shot([-2.4, 2.5, 16.5], [0, 5, 44], { fov: 50, move: [0.05, 0.02, 0.25] });
           const six = [0, 1, 2, 3, 4, 5].map(i => g.spawn('esc' + i, 'familiar', [i % 2 ? 1 : -1, 0, 41 + i * 1.7], { seed: 20 + i, fixed: true }));
           const yOf = z => z < 41.04 ? Math.max(0, Math.ceil((z - 32.4) / 0.36) * 0.2) : z < 44.24 ? 4.8 : Math.min(9.6, 4.8 + Math.ceil((z - 44.24) / 0.36) * 0.2), t0 = g.time;
           await g.until(() => { const s = g.time - t0; if (P.chair) { const k = Math.min(1, s / t(3.4)); P.chair.position.set(0.2, Math.abs(Math.sin(s * 9)) * 0.05 * (1 - k), 31 - 7.8 * (1 - (1 - k) ** 2)); } six.forEach((a, i) => { const z = 41 + i * 1.7 - s * 1.5; a.pos.set(i % 2 ? 1 : -1, yOf(z), z); a.yaw = a.faceTo = Math.PI; H.carried[6 + i].held = true; L.move(H.carried[6 + i], a.pos.x, a.pos.y + 1.3, z - 0.6, a.pos.y); }); return s > t(4); }, { label: 'stair' });

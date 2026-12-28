@@ -64,7 +64,7 @@ Gaspar: Errata. Donde dice «cobro», debe decir «me lo deben».
 -> END
 
 === rosario ===
-Por un boquete de la paré asoma una maleta de cartón. Detrás, una mujer de luto zurcío, del cuarenta y siete, con el abrigo cogío por un broche romano. # sfx:crate
+Por un boquete de la paré asoma una maleta de cartón. Detrás, una mujer del cuarenta y siete, con el delantal de flores encima del luto y un broche romano. # sfx:crate
 Rosario: Chiss. Rosario, la del Doble Fondo. Abrí un economato por la parte de atrás y aquí me ves. ¿Traes duende? Por encima te vendo una lima. Por debajo te digo que no me has visto.
 Espe: ¿Le quitaron a usté la maleta?
 Rosario: Me quitaron una. ¿Te lo envuelvo?
@@ -90,7 +90,7 @@ Ortiz: Lo sé, Benítez. Se la dejamos sin cerradura adrede. Fray Lucero quería
 Una máquina de coger número, colorá, de una caja de ahorros de 1983. Escupe un papelito. # sfx:coin
 Espe: El mil cuatrocientos ochenta y uno. ¿Por cuál van?
 Engracia: Por el uno.
-La última de la cola lleva peluca de 1740, un paraguas atao con cuerda y una tartera del ochenta y dos.
+La última de la cola lleva casaca y tricornio de 1740, y lee el periódico de pasao mañana.
 Engracia: Vengo a por la licencia pa abrir el paraguas. Póngase detrás y no se mueva, hija. A los de la cola no los mira nadie.
 -> END
 

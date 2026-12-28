@@ -77,7 +77,7 @@ export default {
     // the front desk of the Jefatura, in a recess of the gallery, with its queue and its take-a-number machine
     room(-20.9, 23.85, -13.1, 27.7, { h: 4.4, s: [], e: [], w: [] });
     const fd = H.desk = w.add(U2.frontDesk({ w: 5 }), -17, 25.6, 180); for (const k of ['clerk', 'queue0', 'queue1', 'queue2', 'queue3', 'number']) { const q = fd.anchor(k); w.point('fd_' + k, q.x, q.z, 0, k === 'clerk' ? 180 : 0); }
-    w.add(U2.badgeSign({ w: 1.6 }), -17, 23.2, 180, 4.15); lantern(-13.1, 25, -90, 0, { k: 0.55, hy: 3 });
+    w.add(U2.badgeSign({ w: 1.6 }), -17, 23.2, 180, 4.15); lantern(-13.1, 25, -90, 0, { k: 0.3, hy: 3 });
     [[-21.3, 1], [-20.5, 2], [-19.1, 3], [-16.4, 4], [-15.6, 4], [-14.8, 4]].forEach(([x, st], i) => w.add(U2.wanted({ stage: st, seed: i + 1 }), x, 19.27, 0, 1.25 + (i % 2) * 0.05)); w.add(U2.buzon(), -11, 22.8, 180);
     // steel by the door: a rack of rapiers, and the halberds of the guard at the way out to the yard
     { const rack = (x, z) => { for (const y of [0.35, 1.0]) box('madera', 1.5, 0.07, 0.16, x, y, z, 0, deco); for (const s of [-0.75, 0.75]) box('madera', 0.07, 1.1, 0.18, x + s, 0.55, z, 0, deco);
@@ -89,7 +89,7 @@ export default {
     w.door('entrevista', K.door({ w: 1.06, h: 2.16, kind: 'iron', t: T - 0.1 }), -25.7, 18.95, 180, { script: true, open: true, inward: true });
     box('hierro', 1.5, 0.06, 0.8, -25.7, 0.75, 16.5, 0, deco); for (const x of [-0.65, 0.65]) for (const z of [-0.32, 0.32]) box('hierro', 0.05, 0.75, 0.05, -25.7 + x, 0.37, 16.5 + z, 0, deco); w.blocker([1.5, 0.8, 0.8], [-25.7, 0.4, 16.5]);
     for (const [x, z, q] of [[-25.7, 17.35, 180], [-26.2, 15.6, 0], [-25.1, 15.55, 0]]) w.add(P.silla({ seed: 1 }), x, z, q);
-    box('negro', 0.16, 0.03, 0.16, -26.25, 0.8, 16.4, 0, deco); box('hierro', 0.025, 0.42, 0.025, -26.25, 1.0, 16.4, 0, deco); box('hierro', 0.3, 0.025, 0.025, -26.12, 1.21, 16.4, 0, deco); box('almagra', 0.14, 0.09, 0.14, -25.98, 1.17, 16.4, 0, deco); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 1, range: 7 });
+    box('negro', 0.16, 0.03, 0.16, -26.25, 0.8, 16.4, 0, deco); box('hierro', 0.025, 0.42, 0.025, -26.25, 1.0, 16.4, 0, deco); box('hierro', 0.3, 0.025, 0.025, -26.12, 1.21, 16.4, 0, deco); box('almagra', 0.14, 0.09, 0.14, -25.98, 1.17, 16.4, 0, deco); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 0.5, range: 6 });
     box('negro', 0.03, 1.1, 1.9, -22.64, 1.75, 16.6, 0, deco); for (let i = -9; i <= 9; i++) box('madera', 0.03, 1.1, 0.025, -22.7, 1.75, 16.6 + i * 0.1, 0, deco); for (let i = 0; i <= 11; i++) box('madera', 0.03, 0.025, 1.9, -22.72, 1.2 + i * 0.1, 16.6, 0, deco); for (const z of [-1, 1]) box('madera', 0.08, 1.3, 0.1, -22.7, 1.75, 16.6 + z, 0, deco); for (const y of [1.12, 2.38]) box('madera', 0.08, 0.1, 2.1, -22.7, y, 16.6, 0, deco);
     { const g = new THREE.Group(), q = new THREE.Group(); q.name = 'puntos'; q.userData.dynamic = true; for (let i = 0; i < 15; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), glass), t = (i - 7) / 7; m.position.set(0, 0.42 - Math.abs(t) * 0.55, t * 0.42); q.add(m); } g.add(q); H.puntos = w.add(g, -22.735, 16.6, 0, 1.75).dyn('puntos'); H.puntos.visible = false; }
     for (let i = 0; i < 5; i++) { const x = 5.2 + i * 0.62; if (i === 3) continue; box('naranja', 0.5, 0.05, 0.46, x, 0.46, 19.62, 0, deco); box('naranja', 0.5, 0.42, 0.05, x, 0.72, 19.4, 0, deco); } box('hierro', 3.1, 0.06, 0.1, 6.4, 0.38, 19.6, 0, deco); w.blocker([3.1, 0.5, 0.5], [6.4, 0.25, 19.6]);
@@ -132,9 +132,6 @@ export default {
     room(-23.6, 38.2, -21.2, 40, { y: L, h: 2.6, s: [], e: [], w: [] });
     for (const x of [-28, -19.6]) { pier(x, 34.3, L, 3.6, 0.7); pier(x, 37.3, L, 3.6, 0.7); }
 
-    // a slope along a flight of steps, for the nav mesh alone (Recast takes steps this steep for ledges)
-    const slope = (x, z, wd, steps, rise, run, y) => { const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.08, len); w.addBox([wd, 0.1, Math.hypot(len, H1) + 0.2], [x, y + H1 / 2 + 0.06, z], 0, [a, 0, 0]); w.boxes.pop(); };
-    slope(-9, 30.8, 2.6, 20, 0.2, 0.32, L);
     // the deep cells (their turnkey's end is on the passage) and Mateo's chamber: z 37.6..51.1, then to 58.7
     const B = H.cellsB = w.add(U2.cellBlock({ cells: 6 }), -30, 44.35, 180, L);
     for (let i = 0; i < 6; i++) leafDoor('honda' + i, B, 'door' + i, B.anchor('lock' + i), { script: true, open: i === 3 });
@@ -143,7 +140,10 @@ export default {
     w.water(-34.5, 57.2, -25.5, 58.7, L + 0.03, {});
 
     // the stairs up from the passage to the gallery: x -10.3..-7.7, z 23.85..34
-    w.add(K.stairs({ w: 2.6, steps: 20, rise: 0.2, run: 0.32, sides: false }), -9, 30.8, 0, L); box('losa', 2.6, 4.5, 3.75, -9, L / 2 - 0.25, 25.725);
+    // a flight of steps; the nav mesh gets a slope in their place (Recast takes steps this steep for ledges)
+    const flight = (x, z, wd, steps, rise, run, y) => { const n = w.navBoxes.length; w.add(K.stairs({ w: wd, steps, rise, run, sides: false }), x, z, 0, y); w.navBoxes.length = n;
+      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [x, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
+    flight(-9, 30.8, 2.6, 20, 0.2, 0.32, L); box('losa', 2.6, 4.5, 3.75, -9, L / 2 - 0.25, 25.725);
     for (const x of [-10.6, -7.4]) box('piedra', T, 8.2, 10.15, x, -0.4, 28.925); box('piedra', 3.8, 4.1, T, -9, 1.65, 33.7); box('ladrillo', 3.8, 0.3, 10.2, -9, 3.6, 28.9, 0, { nav: false });
     lantern(-10.3, 25.2, 90, 0, { k: 0.45, range: 7, hy: 2.4 });
 
@@ -188,7 +188,7 @@ export default {
 
     // ---------- down to the drowned postern ----------
     room(20.6, -12.7, 31, -9.3, { h: 4, n: [], e: [], s: [[29.5, 3, 4]] }); lantern(25.5, -12.7, 0, 0, { k: 0.8 });
-    const D = -6; w.add(K.stairs({ w: 3, steps: 30, rise: 0.2, run: 0.31, sides: false }), 29.5, -4.05, 0, D); box('losa', 3, 0.5, 0.7, 29.5, -0.25, -8.95); slope(29.5, -4.05, 3, 30, 0.2, 0.31, D);
+    const D = -6; flight(29.5, -4.05, 3, 30, 0.2, 0.31, D); box('losa', 3, 0.5, 0.7, 29.5, -0.25, -8.95);
     for (const x of [27.7, 31.3]) box('piedraHumeda', T, 10.5, 10.2, x, -1.25, -4.2); box('ladrillo', 4.2, 0.3, 10.2, 29.5, 4.15, -4.2, 0, { nav: false }); w.ground('losa', 28, 0.5, 31, 0.9, D);
     lantern(28, -3.6, 90, -3.2, { k: 0.6, range: 8 });
     const dh = 6.4; w.ground('losa', 17, 1.5, 37, 9, D); wall('x', 1.2, 16.4, 37.6, D, dh, [[29.5, 3, 3.2]], { mat: 'piedraHumeda' }); box('piedraHumeda', 4.2, 3.9, T, 29.5, 2.3, 1.2);
@@ -215,7 +215,7 @@ export default {
     const c3 = A.anchor('cell3'), c2 = A.anchor('cell2'), c5 = A.anchor('cell5'), h3 = B.anchor('cell3'), pt = (n, x, z, y = 0, yaw = 0) => w.point(n, x, z, y, yaw);
     pt('start', 2.7, 28.9, 0, -90); pt('celda', c3.x, c3.z, 0, -90); pt('gaspar', -2.35, 28.5, 0, 90); pt('rosario', 2.6, 26.1, 0, 0); pt('boquete', 2.7, 27.5, 0.8); pt('cuchara', 2.1, 28.9, 0); pt('bisagras', 1.75, 27.95, 0.9); pt('camCelda', 4.2, 29.5, 2.1); pt('camPasillo', -0.9, 33, 2.1);
     pt('ronda1', 0, 34.6); pt('ronda2', 0, 24.6); pt('fueraCelda', 0, 28.4); pt('ortiz1', 0, 25.4, 0, 0); pt('benitez1', 0.7, 24.4, 0, 0);
-    pt('mostrador', -17, 22.3, 0, 0); pt('retrato', -15.6, 20, 0, 0); pt('retratista', -15.6, 22.2, 0, 180); pt('ortizD', -18.6, 22.6, 0, 110); pt('benitezD', -18.9, 21.2, 0, 90); pt('camFicha', -12.9, 21.6, 2.2); pt('camRetrato', -16.5, 22.3, 1.75); pt('sitio', -13.9, 23.9, 0, 0); pt('puertaEnt', -25.7, 20.4, 0, 180); pt('dentroEnt', -25.7, 17.9, 0, 180); pt('sillaEspe', -25.7, 17.4, 0, 180); pt('ortizE', -26.4, 15.4, 0, 0); pt('benitezE', -24.7, 15.3, 0, 0); pt('camEnt', -28.6, 18.3, 2.2); pt('celosia', -22.7, 16.6, 1.85); pt('camCelosia', -25.6, 17.6, 1.6); pt('puertaSala', 0, 17.2, 0, 180);
+    pt('mostrador', -17, 22.3, 0, 0); pt('retrato', -15.6, 20, 0, 0); pt('retratista', -15.6, 22.2, 0, 180); pt('ortizD', -18.6, 22.6, 0, 110); pt('benitezD', -18.9, 21.2, 0, 90); pt('camFicha', -12.4, 20, 2.3); pt('camRetrato', -16.5, 22.3, 1.75); pt('sitio', -13.9, 23.9, 0, 0); pt('puertaEnt', -25.7, 20.4, 0, 180); pt('dentroEnt', -25.7, 17.9, 0, 180); pt('sillaEspe', -25.7, 17.75, 0, 180); pt('ortizE', -26.4, 15.4, 0, 0); pt('benitezE', -24.7, 15.3, 0, 0); pt('camEnt', -28.6, 18.3, 2.2); pt('celosia', -22.7, 16.6, 1.85); pt('camCelosia', -25.6, 17.6, 1.6); pt('puertaSala', 0, 17.2, 0, 180);
     pt('dock', 0, 9.9, 0.16, 180); pt('lucero', 0, 2.55, 0.6, 0); pt('lucVela1', -1.7, 2.5, 0.6, 180); pt('lucVela2', 1.7, 2.5, 0.6, 180); pt('lucDock', -0.5, 7.6, 0, 0); pt('escribiente', -4.6, 4.6, 0, 90); pt('guardia1', 3.9, 5.2, 0, -40); pt('guardia2', -3.6, 6.8, 0, 60); pt('ortizSala', 2.2, 12.2, 0, 180); pt('amolaoSala', 2.7, 8.6, 0, -120); pt('chifloSala', 3.8, 9.4, 0, -120);
     pt('camSala', 2.6, 15.6, 2.7); pt('camDock', -2.6, 4.2, 2.0); pt('camLucero', 1.3, 10.4, 1.9); pt('camVela', 3.0, 5.6, 2.2); pt('camOferta', 0.95, 8.9, 1.75); pt('camEspe', -1.6, 7.3, 1.75);
     pt('reflexion', -26.4, 26, 0, 180); pt('ortizRef', -26.5, 22.3, 0, 0); pt('reja', -27.4, 26.1, 0); pt('camRef', -24.8, 28.1, 2.3);

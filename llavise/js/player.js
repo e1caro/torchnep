@@ -108,7 +108,13 @@ export class Player {
     // footsteps and the noise they make
     if (this.grounded && this.speed > 0.5) { this.stepT -= dt * this.speed; if (this.stepT <= 0) { this.stepT = this.speed > 5 ? 2.5 : 1.75; const surf = water ? 'step_water' : (eng.world?.surface ?? 'step_stone'); eng.audio?.sfx(surf, { vol: clamp(this.speed / 6, 0.25, 0.9) }); if (water) eng.fx?.burst(V(this.pos.x, water.y, this.pos.z), { n: 6, color: 0x9fd8e8, speed: 1.6, life: 0.4, size: 0.04, gravity: 7 }); } }
     this.noise = Math.max(damp(this.noise, 0, 4, dt), (this.grounded ? (this.speed > 5 ? 11 : this.speed > 2.6 ? 6 : this.speed > 0.4 ? 1.8 : 0) : 0) * (this.noiseK ?? 1));
-    if (this.pos.y < -30) ev.emit('fell');
+    // The last place she stood. Dropping out of the bottom of the world is a hole in a level, which is our mistake and
+    // not hers: put her back there, once; only if that fails too is it a fall.
+    if (this.grounded && this.pos.y > -29) { this.rescued = 0; this.safeT = (this.safeT ?? 0) + dt; if (this.safeT > 0.4 || this.safeIn !== eng.world) { this.safeT = 0; this.safeIn = eng.world; (this.safe ??= this.pos.clone()).copy(this.pos); } }
+    if (this.pos.y < -30) {
+      if (this.safe && this.safeIn === eng.world && !(this.rescued > 0)) { this.rescued = 1; console.warn('fell out of the world at', this.pos.x.toFixed(1), this.pos.z.toFixed(1), 'put back at', this.safe.x.toFixed(1), this.safe.y.toFixed(1), this.safe.z.toFixed(1)); this.teleport(this.safe); this.vel.set(0, 0, 0); }
+      else ev.emit('fell');
+    }
   }
 
   // every rendered frame

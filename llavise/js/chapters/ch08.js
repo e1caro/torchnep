@@ -9,9 +9,9 @@ const FOLLOW = { dist: 1.5, speed: 4.8 };
 // ---------- lamps that move and lamps that go out ----------
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
 /** The renderer lays lamps out once. After changing a lamp's place or strength, tell it. */
-function relight(g, l, i = g.world.lamps.indexOf(l)) {
+function relight(g, l, i = g.world.lamps.indexOf(l), halo = true) {
   const gfx = g.eng.gfx, k = l.intensity, glow = gfx.glow?.geometry.attributes, pools = gfx.pools; if (!glow || i < 0 || i >= glow.position.count) return;
-  glow.position.setXYZ(i, l.pos.x, l.pos.y, l.pos.z); glow.size.setX(i, k); glow.position.needsUpdate = glow.size.needsUpdate = true;
+  glow.position.setXYZ(i, l.pos.x, l.pos.y, l.pos.z); glow.size.setX(i, halo ? k : 0); glow.position.needsUpdate = glow.size.needsUpdate = true;
   const h = Math.max(0.5, l.pos.y - (l.ground ?? 0)), r = Math.min(11, Math.max(2.5, h * 2.6)) * (0.8 + 0.4 * k);
   pools.setMatrixAt(i, _m.compose(_p.set(l.pos.x, (l.ground ?? 0) + 0.03, l.pos.z), _q, _s.set(r, 1, r))); pools.setColorAt(i, _c.set(l.color ?? COLD).multiplyScalar(0.55 * Math.min(1.2, Math.max(0.25, 3.5 / h)) * k));
   pools.instanceMatrix.needsUpdate = true; if (pools.instanceColor) pools.instanceColor.needsUpdate = true;
@@ -22,7 +22,8 @@ function carryLanterns(g) {
   const w = g.world, L = w.handles.carried, ix = L.map(l => w.lamps.indexOf(l));
   g.until(() => {
     const p = g.player.pos, men = g.actors.list.filter(a => (a.kind === 'familiar' || a.id === 'lucero') && !a.hidden).sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p));
-    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? 0.75 : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.vis.y; } relight(g, l, ix[n]); });
+    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.fsm ? 0.7 : 0.22) : 0;   // on patrol they light the floor; in a scene three together would blind the camera
+      if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.vis.y; } relight(g, l, ix[n], false); });
     return false;
   }, { timeout: 1e9, label: 'lanterns' }).catch(() => {});
 }
@@ -91,12 +92,12 @@ export default {
 
   setup(g) {
     carryLanterns(g); queue(g); g.loop('drips', true, 'desague');
-    g.spawn('gaspar', 'folk', 'gaspar', { seed: 62, sex: 'm', name: 'Maese Gaspar' });
-    g.spawn('loli', 'folk', 'loli', { seed: 92, sex: 'f', name: 'Loli' });
+    g.spawn('gaspar', 'folk', 'gaspar', { seed: 73, sex: 'm', name: 'Maese Gaspar' });
+    g.spawn('loli', 'folk', 'loli', { seed: 129, sex: 'f', name: 'Loli' });
     g.spawn('mateo', 'mateo', 'mateo', { fixed: true });
     g.spawn('cabeza', 'cabeza', 'rey', { fixed: true, solid: false });
     // the queue: it has not moved since 1740
-    g.spawn('cola1', 'folk', 'fd_queue0', { seed: 118, sex: 'm', fixed: true }); g.spawn('cola2', 'folk', 'fd_queue1', { seed: 33, sex: 'm', fixed: true }); g.spawn('engracia', 'folk', 'fd_queue3', { seed: 74, sex: 'f', fixed: true, name: 'Engracia' });
+    g.spawn('cola1', 'folk', 'fd_queue0', { seed: 118, sex: 'm', fixed: true }); g.spawn('cola2', 'folk', 'fd_queue1', { seed: 33, sex: 'm', fixed: true }); g.spawn('engracia', 'folk', 'fd_queue3', { seed: 126, sex: 'f', fixed: true, name: 'Engracia' });
     g.spawn('dormido', 'familiar', 'fd_clerk', { seed: 9, fixed: true });
     g.thing('loli', 'loliFuera', 'Hablar', () => g.say('loli'), { r: 1.9, once: true });
     g.thing('dormido', 'fd_queue0', 'Tocar el timbre', async () => { g.sfx('bell_small', 'fd_clerk'); await g.line('Funcionario', 'Zzz... Siguiente... Zzz... Falta una fotocopia...'); }, { r: 1.5, once: true });
@@ -110,7 +111,7 @@ export default {
         ortiz(g, 'ortizD'); benitez(g, 'benitezD'); g.spawn('retratista', 'familiar', 'retratista', { seed: 27, name: 'Retratista' });
       },
       async run(g) {
-        await g.cine(async () => { g.shot('camFicha', 'mostrador', { fov: 50, move: [-0.1, -0.03, 0] }); await g.wait(2.6); g.release(); await g.say('ficha1'); g.codex('castillo_triana'); });
+        await g.cine(async () => { g.shot('camFicha', [-17.5, 1.3, 24.6], { fov: 56, move: [-0.1, -0.03, 0] }); await g.wait(2.6); g.release(); await g.say('ficha1'); g.codex('castillo_triana'); });
         g.objective('Pon el deo en el lacre', 'mostrador'); await g.use('lacre', { at: 'mostrador', label: 'Poner el deo en el lacre', r: 2 });
         g.sfx('hiss', '@player'); g.fx('seal', '@player', { scale: 0.4 }); g.shake(0.1);
         g.objective('Ponte delante de la paré', 'retrato'); await g.reach('retrato', { r: 1.1 });
@@ -123,7 +124,7 @@ export default {
 
     // 2. Out of a cell with nothing: a spoon, three hinge pins, and a young man who loves his stamp
     { id: 'celda', at: 'start',
-      setup(g) { gone(g, 'ortiz', 'retratista'); benitez(g, 'ronda2', { move: true }); g.spawn('rosario', 'folk', 'rosario', { seed: 47, sex: 'f', name: 'Rosario' }); shop(g, 'boquete'); },
+      setup(g) { gone(g, 'ortiz', 'retratista'); benitez(g, 'ronda2', { move: true }); g.spawn('rosario', 'folk', 'rosario', { seed: 226, sex: 'f', name: 'Rosario' }); shop(g, 'boquete'); },
       async run(g) {
         g.place('start'); g.actor('benitez').teleport(g.pt('ronda2'));
         await g.cine(async () => {
@@ -215,7 +216,7 @@ export default {
 
     // 6. Seized goods: Rosario's other shop, the ring of picks, and the first lock she can pick
     { id: 'decomisos', at: 'desague',
-      setup(g) { drain(g); gone(g, 'ortiz'); off(g, 'puertaRef'); g.spawn('rosario', 'folk', 'rosario2', { seed: 47, sex: 'f', name: 'Rosario' }); shop(g, 'rosario2', 2); },
+      setup(g) { drain(g); gone(g, 'ortiz'); off(g, 'puertaRef'); g.spawn('rosario', 'folk', 'rosario2', { seed: 226, sex: 'f', name: 'Rosario' }); shop(g, 'rosario2', 2); },
       async run(g) {
         g.music('abajo'); g.actor('rosario').face(g.player.pos);
         g.objective('Sigue la tubería', 'rosario2'); await g.reach('rosario2', { r: 2.2 }); await g.say('rosario2'); g.flag('ch8_rosario', true);
