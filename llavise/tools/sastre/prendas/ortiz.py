@@ -8,19 +8,19 @@ def sotana(C):
     """cut in six long pieces from shoulder to hem: two fronts, two sides of the back, two centre backs; set-in sleeves, standing collar"""
     G = Prenda('ortiz_sotana'); R = Ronda(C, 1.255, d=.022, techo=1.28, dy=alza_(C)); lado = {}
     # narrow shoulders, fitted chest, plain front; at the back three deep pleats open from the waist (centre and both side seams)
-    del_ = [('centro', [(0, .075), (0, 1.447)]), ('cuello', [(0, 1.447), (.042, 1.455), (.080, 1.480), (.101, 1.530)]), ('hombro', [(.101, 1.530), (.184, 1.490)]), ('sisa', [(.184, 1.490), (.169, 1.42), (.173, 1.345), (.210, 1.278), (.272, 1.255)]), ('costado', [(.272, 1.255), (.246, 1.07), (.282, .93), (.365, .5), (.45, .10)]), ('bajo', [(.45, .10), (.22, .080), (0, .075)])]
+    del_ = [('centro', [(0, .075), (0, 1.447)]), ('cuello', [(0, 1.447), (.042, 1.455), (.080, 1.480), (.101, 1.530)]), ('hombro', [(.101, 1.530), (.172, 1.488)]), ('sisa', [(.172, 1.488), (.163, 1.42), (.171, 1.345), (.210, 1.278), (.272, 1.255)]), ('costado', [(.272, 1.255), (.246, 1.07), (.282, .93), (.365, .5), (.45, .10)]), ('bajo', [(.45, .10), (.22, .080), (0, .075)])]
     lat = [('costura', [(-.36, .115), (-.235, .5), (-.125, .85), (-.062, 1.01), (-.054, 1.09), (-.060, 1.36)]), ('sisa', [(-.060, 1.36), (-.05, 1.30), (-.005, 1.268), (.064, 1.255)]), ('costado', [(.064, 1.255), (.050, 1.07), (.068, .93), (.112, .5), (.16, .10)]), ('bajo', [(.16, .10), (-.08, .085), (-.36, .115)])]
-    esp = [('centro', [(-.27, .110), (-.165, .5), (-.072, .85), (-.006, 1.01), (0, 1.09), (0, 1.514)]), ('cuello', [(0, 1.514), (.055, 1.518), (.101, 1.536)]), ('hombro', [(.101, 1.536), (.189, 1.490)]), ('sisa', [(.189, 1.490), (.172, 1.43), (.168, 1.36)]), ('costura', [(.168, 1.36), (.114, 1.09), (.122, 1.01), (.185, .85), (.295, .5), (.42, .115)]), ('bajo', [(.42, .115), (.08, .088), (-.27, .110)])]
+    esp = [('centro', [(-.27, .110), (-.165, .5), (-.072, .85), (-.006, 1.01), (0, 1.09), (0, 1.514)]), ('cuello', [(0, 1.514), (.055, 1.518), (.101, 1.536)]), ('hombro', [(.101, 1.536), (.175, 1.490)]), ('sisa', [(.175, 1.490), (.167, 1.43), (.168, 1.36)]), ('costura', [(.168, 1.36), (.114, 1.09), (.122, 1.01), (.185, .85), (.295, .5), (.42, .115)]), ('bajo', [(.42, .115), (.08, .088), (-.27, .110)])]
     for s, m in (('i', 1), ('d', -1)): # i: the person's left (x grows to the left), d: right
         for n, b in (('del', del_), ('lat', [(k, [(-x, y) for x, y in p]) for k, p in lat]), ('esp', espejo(esp))): G.pieza(f'{n}_{s}', b if m > 0 else espejo(b), None, 'pano')
     for n in ('del_i', 'lat_i', 'esp_i', 'esp_d', 'lat_d', 'del_d'): R.mete(G.p[n])
     R.pon(); 
     for s in 'id': G.cose(f'del_{s}.costado', f'lat_{s}.costado'); G.cose(f'lat_{s}.costura', f'esp_{s}.costura'); G.cose(f'del_{s}.hombro', f'esp_{s}.hombro')
     G.cose('del_i.centro', 'del_d.centro'); G.cose('esp_i.centro', 'esp_d.centro')
-    sd = largo(G.p['del_i'].borde('sisa')); s1, s2 = largo(G.p['esp_i'].borde('sisa')), largo(G.p['lat_i'].borde('sisa')); W = .41; H, cd, ct = copa(sd, s1 + s2, W, facil=1.03); ca, cb = parte(ct, largo(ct) * s1 / (s1 + s2)); L = .668; muneca = .238
+    sd = largo(G.p['del_i'].borde('sisa')); s1, s2 = largo(G.p['esp_i'].borde('sisa')), largo(G.p['lat_i'].borde('sisa')); W = .45; H, cd, ct = copa(sd, s1 + s2, W, facil=1.0); ca, cb = parte(ct, largo(ct) * s1 / (s1 + s2)); L = .668; muneca = .238
     for s, m in (('i', 1), ('d', -1)):
-        S = 'L' if m > 0 else 'R'; J = C.J; h, c, u = J[S + '_UpperArm'], J[S + '_Forearm'], J[S + '_Hand']; eje = [h + (h - c) * .0, c, u + (u - c) * .12]; b = [('copa_d', cd), ('copa_a', ca), ('copa_b', cb), ('dentro_t', [(W / 2, 0), (.166, -.16), (.143, -.32), (muneca / 2, -(L - H))]), ('puno', [(muneca / 2, -(L - H)), (0, -(L - H) - .006), (-muneca / 2, -(L - H))]), ('dentro_d', [(-muneca / 2, -(L - H)), (-.143, -.32), (-.166, -.16), (-W / 2, 0)])]
-        b = [(k, [tuple(q) for q in p]) for k, p in b]; anc = lambda y: np.interp(y, [-(L - H), -.32, -.16, 0, H], [muneca, .286, .332, W, W]); G.pieza(f'manga_{s}', b if m > 0 else espejo(b), tubo(eje, lambda t: np.full(len(t), .066), (m * .86, .5, 0), largo0=.075, ancho=anc), 'pano')
+        S = 'L' if m > 0 else 'R'; J = C.J; h, c, u = J[S + '_UpperArm'], J[S + '_Forearm'], J[S + '_Hand']; eje = [h + (h - c) * .0, c, u + (u - c) * .12]; b = [('copa_d', cd), ('copa_a', ca), ('copa_b', cb), ('dentro_t', [(W / 2, 0), (.176, -.15), (.146, -.31), (muneca / 2, -(L - H))]), ('puno', [(muneca / 2, -(L - H)), (0, -(L - H) - .006), (-muneca / 2, -(L - H))]), ('dentro_d', [(-muneca / 2, -(L - H)), (-.146, -.31), (-.176, -.15), (-W / 2, 0)])]
+        b = [(k, [tuple(q) for q in p]) for k, p in b]; anc = lambda y: np.interp(y, [-(L - H), -.31, -.15, 0, H], [muneca, .292, .352, W, W]); G.pieza(f'manga_{s}', b if m > 0 else espejo(b), tubo(eje, lambda t: np.full(len(t), .066), (m * .86, .5, 0), largo0=.075, ancho=anc), 'pano')
         G.cose(f'manga_{s}.copa_d', f'del_{s}.sisa'); G.cose(f'manga_{s}.copa_a', f'esp_{s}.sisa'); G.cose(f'manga_{s}.copa_b', f'lat_{s}.sisa'); G.cose(f'manga_{s}.dentro_t', f'manga_{s}.dentro_d')
     # standing collar: a straight band a little shorter above than below
     n1, n2 = largo(G.p['del_i'].borde('cuello')), largo(G.p['esp_i'].borde('cuello')); al = .046; nk = C.J['Neck']; ctr = np.array([nk[0], nk[1] + .011, nk[2] + .008]); R0 = (n1 + n2) / np.pi
@@ -30,7 +30,7 @@ def sotana(C):
     G.cose('cuello_i.nuca', 'cuello_d.nuca'); 
     def goma(G, M):
         y = M['U'][:, :, 1].mean(1); tr = np.array([n[:3] in ('del', 'lat', 'esp') for n in G.p])[M['pz']]; k = np.clip(1 - np.abs(y - 1.03) / .065, 0, 1); k = np.minimum(k * 2, 1); return np.c_[1 - .15 * k * tr, np.ones(len(y))]
-    G.meta = dict(capas=[], color=(.36, .012, .018), dobladillo=['bajo', 'puno'], propio0=True, tope0=.009, cae=200, goma=goma, clase='falda', orden=0, telas=[dict(tela='pano', color='6d1013')], pesos=pesos_falda(1.00, .86),
+    G.meta = dict(capas=[], color=(.36, .012, .018), dobladillo=['bajo', 'puno'], propio0=True, tope0=.009, cae=200, goma=goma, clase='falda', orden=0, telas=[dict(tela='pano', color='6d1013')], pesos=pesos_falda(1.00, .86), dens=lambda n: (lambda P: np.full(len(P), .55)) if n[:3] == 'cue' else (lambda P: np.interp(P[:, 1], [-.36, -.28, -.20, -.12, 0, .08], [1, .62, .62, 1, .8, .55])) if n[:3] == 'man' else (lambda P: np.interp(P[:, 1], [1.0, 1.05, 1.30, 1.42], [1, .85, .85, .55])),
         suelto=lambda B, C: np.where(np.char.startswith(B['p'].astype(str), 'manga'), 0, suave(.965, .74, B['X'][:, 1]))); return G
 
 
