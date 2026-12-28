@@ -34,7 +34,7 @@ who('ortiz', sex=-.35, lean={1: (-1.0, 4), 2: (1.7, 6)}, lam=3, soft=100, neck=1
         barba=dict(color=(.075, .066, .060), fondo=(.125, .098, .085), k=1.0, largo=1.0, n=15000, grueso=.75, canas=(.46, .44, .41)),
         cejas=dict(linea=[(8.5, 14.5), (17, 18.5), (28, 21), (40, 21), (51, 17), (59, 10)], alto=12., n=1050, largo=11., color=(.030, .024, .020), sombra=.6, dentro=.8, grueso=.95, fuerza=1., desigual=1.2),
         cicatrices=[dict(p=[(-49, -30), (-44, -40), (-41, -52)], w=.7, h=.25)],
-        pelo=dict(color=(.026, .021, .019), linea=([0, 14, 30, 44, 55, 63], [82, 80, 72, 62, 46, 20]), patilla=(-34, 13), nuca=-96, k=.94, calva=.93, atras=1., bulto=.12, ralo=12, canas=.6)))
+        pelo=None))
 
 
 # Madeja Llavisé, last of the house still inside the walls. Looks nineteen and is not. Long bones, brows that nearly meet, eyes a little too big for the face, as in the portraits of the Fayum.

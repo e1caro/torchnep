@@ -58,7 +58,8 @@ def pictures(L, name, I=None):
     Hs = L.spread(H); cav = np.clip(1 + (Hs - blur(Hs, 9)) * 9, 0, 1); cav = np.where(L.on & ~eye, cav, 1)
     n = normalmap(L, p, H); near = nd.distance_transform_edt(~L.on, return_distances=False, return_indices=True); n = n[tuple(near)]; n[eye] = (0, 0, 1)
     sv = lambda x, f: Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{f}.png'); sv(srgb(c), 'color'); sv(n * .5 + .5, 'normal'); arc = np.stack([A, ro, cav], -1); sv(arc, 'arc')
-    n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); mc = down(c, 2); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
+    n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); xx, yy = np.abs(L.of(p.fP)[..., 0]), L.of(p.fP)[..., 1]; hole = step(.62, .25, A) * (z == 0) * step(18, 14, xx) * step(-24, -30, yy) * step(-56, -50, yy); mouth = np.where(z == 4, .16 + .84 * step(-6, 20, dp), np.where((z == 2) | (z == 3), .05 + .60 * step(-4, 27, dp), 1)) * (1 - .8 * hole)      # few triangles and no fine shade there: nostrils and the depth of the mouth are dark in the colour itself
+    mc = down(c * mouth[..., None], 2); arc[..., 0] *= np.where((z >= 2) & (z <= 4), mouth, 1); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
 
 
 if __name__ == '__main__':
