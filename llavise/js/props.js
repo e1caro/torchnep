@@ -309,7 +309,7 @@ export function makeProps(M) {
     const g = leafCell(sheet(1, 1, (u, v) => V((u - 0.5) * w, (v - 0.5) * h, 0).applyQuaternion(q).add(p).toArray()), cell), N = g.attributes.normal; for (let i = 0; i < 4; i++) N.setXYZ(i, n.x, n.y, n.z); b.add(HO(), g);
   };
   const flame = (b, x, y, z, s = 1) => b.add(M.llama, lathe([[0, 0], [0.011, 0.012], [0.009, 0.026], [0, 0.056]], 5), x, y, z, 0, 0, 0, s);
-  const fruit = (b, x, y, z, r = 0.08, fine = false) => b.add(M.naranja, fine === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, fine ? 2 : 1), x, y, z, fine ? sin(x * 9) * 0.3 : x * 9, y * 7, fine ? sin(z * 9) * 0.3 : z * 5);
+  const fruit = (b, x, y, z, r = 0.08, fine = false) => b.add(M.naranja, fine === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, fine || (r > 0.07 && Q.level !== 'low') ? 2 : 1), x, y, z, fine ? sin(x * 9) * 0.3 : x * 9, y * 7, fine ? sin(z * 9) * 0.3 : z * 5);
 
   // ---------------- green things
   P.naranjo = ({ h = 4.5, seed = 1, fruit: nf = 14, alcorque = true, pick = 0 } = {}) => {
@@ -335,7 +335,7 @@ export function makeProps(M) {
     const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
-  P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, 1), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
+  P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, Q.level === 'low' ? 1 : 2), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
   P.palmera = ({ h = 9, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), top = h - 1.1, bx = R.r(-0.35, 0.35), bz = R.r(-0.35, 0.35), T = V(bx, top, bz);
     b.add(M.tronco, tube(smooth([[0, -0.03, 0], [bx * 0.1, top * 0.4, bz * 0.1], [bx, top, bz]], 9), t => (t < 0.08 ? 0.27 : t > 0.93 ? 0.3 : 0.19 + 0.02 * sin(t * 40)), 7));
@@ -422,13 +422,14 @@ export function makeProps(M) {
     tinaja: [[0, 0], [0.2, 0], [0.22, 0.03], [0.4, 0.38], [0.47, 0.72], [0.43, 1.02], [0.29, 1.22], [0.25, 1.27], [0.3, 1.32], [0.3, 1.36], [0.22, 1.35], [0.2, 1.24], [0, 1.15]],
   };
   const pottery = (b, kind, x, y, z, s, ry, mat, seg = 12) => b.at(x, y, z, 0, ry, 0, s, () => {
-    if ((kind === 'tinaja' || kind === 'cantaro') && mat === CLAY && piece(b, kind)) return; const pr = potShape[kind]; b.add(mat, lathe(pr, seg));
+    if (PZ[kind] && mat === CLAY) { const g = PZ[kind].clone(), k = 0.9 + 0.1 * sin(x * 7 + z * 5 + ry * 3), C = g.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, 0.92 * k, 0.76 * k, 0.66 * k); b.add(M.enseres, g); return; }   // no two of the same firing
+    const pr = potShape[kind]; b.add(mat, lathe(pr, seg));
     if (kind === 'cantaro') b.add(mat, tube(smooth([[0, 0.43, 0.052], [0, 0.44, 0.13], [0, 0.36, 0.165], [0, 0.27, 0.152]], 5), 0.015, 4, { cap: true }));
     if (kind === 'botijo') { b.add(mat, tube(smooth([[0, 0.2, -0.105], [0, 0.32, -0.06], [0, 0.335, 0.03], [0, 0.215, 0.105]], 6), 0.014, 4)); b.add(mat, lathe([[0.026, 0], [0.018, 0.05], [0.027, 0.07], [0.014, 0.07]], 6), 0, 0.215, 0.09, 0.9); b.add(mat, lathe([[0.02, 0], [0.009, 0.075], [0, 0.075]], 5), 0, 0.225, -0.07, -0.65); }
     if (kind === 'lebrillo') { const g = lathe([[0.232, 0.149], [0.129, 0.028], [0, 0.0225]], seg); b.add(GE(), inCell(uvXY(g, 0.47, 0.47, 0.5, 0.5, 'xz'), 4)); }
   });
   P.cantaro = ({ kind = 'cantaro', seed = 1 } = {}) => { const b = new Build(), R = rng(seed), s = kind === 'tinaja' ? 1 : R.r(0.92, 1.12); pottery(b, kind, 0, 0, 0, s, seed * 1.3, kind === 'tinaja' || kind === 'cantaro' ? CLAY : R() < 0.5 ? M.ceramica : CLAY, kind === 'tinaja' ? 14 : 12);
-    if (kind === 'tinaja') { if (!M.piezas) b.add(M.cuerda, torus(0.262, 0.016, 14, 4, 'xz'), 0, 1.245, 0); b.col(0.8, 1.35, 0.8, 0, 0.675, 0); } else { const [r, h] = { cantaro: [0.165, 0.475], botijo: [0.145, 0.33], lebrillo: [0.265, 0.155] }[kind]; b.ud.body = { shape: 'cyl', size: [r * s, h * s], mass: 3 }; if (kind === 'cantaro' && !M.piezas) b.add(M.azulejoA, lathe([[0.152, 0.13], [0.1665, 0.2], [0.1675, 0.22], [0.166, 0.235]], 12), 0, 0, 0, 0, seed * 1.3, 0, s); } return b.group(kind); };
+    if (kind === 'tinaja') { if (!M.piezas) b.add(M.cuerda, torus(0.262, 0.016, 14, 4, 'xz'), 0, 1.245, 0); b.col(0.8, 1.35, 0.8, 0, 0.675, 0); } else { const [r, h] = { cantaro: [0.165, 0.475], botijo: [0.145, 0.33], lebrillo: [0.265, 0.155] }[kind]; b.ud.body = { shape: 'cyl', size: [r * s, h * s], mass: 3 }; if (kind === 'cantaro') b.add(M.azulejoA, PZ.cantaro ? lathe([[0.152, 0.128], [0.1672, 0.185], [0.1692, 0.21], [0.1682, 0.238]], 20) : lathe([[0.152, 0.13], [0.1665, 0.2], [0.1675, 0.22], [0.166, 0.235]], 12), 0, 0, 0, 0, seed * 1.3, 0, s); } return b.group(kind); };
   P.silla = ({ seed = 1 } = {}) => {
     const b = new Build(), t = ['green', 'red', 'navy', 'mustard'][floor(seed) % 4], A = (p, q, r = 0.015, s = 4) => b.add(GE(), tint(rod(p, q, r, s, true), t)), w = 0.19, d = 0.18;
     if (PZ.silla) { b.add(M.enseres, tintPiece(PZ.silla, [0x3f7a4c, 0xa8382c, 0x2f4f86, 0xc08a2c][floor(seed) % 4])); b.col(0.42, 0.47, 0.42, 0, 0.235, 0); b.ud.anchors.seat = [0, 0.46, 0]; return b.group('silla'); }
