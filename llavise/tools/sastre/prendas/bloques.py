@@ -8,6 +8,34 @@ from patron import *; from cuerpo import cerca
 LADOS = (('i', 1), ('d', -1))
 
 
+def vestida(C, *nombres):
+    """the body with what it already wears, to cut and to place what goes over it. `name+0.02`: made so much thicker. C.sale: folder of the drapes (the scripts set it); without it, the body alone"""
+    import copy, os; d = getattr(C, 'sale', None); L = []
+    for n in nombres:
+        n, _, g = n.partition('+')
+        if d and os.path.exists(f'{d}/{n}.npz'): q = np.load(f'{d}/{n}.npz'); L.append(dict(X=hinchada(C, n, float(g))(C)[0] if g else q['X'], T=q['T']))
+    if len(L) < len(nombres): print('   not draped yet, cut on the body alone:', nombres)
+    o = copy.copy(C); o._a = {}; X, F, W = [C.X], [C.F], [C.W]; n = len(C.X)
+    for q in L: X.append(q['X']); F.append(q['T'] + n); W.append(C.pesos(q['X'])[0]); n += len(q['X'])
+    from cuerpo import normales; o.X, o.F, o.W = np.vstack(X), np.vstack(F), np.vstack(W); o.N = normales(o.X, o.F); de = type(C).anillo
+    def anillo(y, brazos=False, d=.02):   # where the hull is flat in front its first point is any point of the flat: start at the middle
+        q = de(o, y, brazos, d)[0]; q = np.vstack([q[:-1], q[:1]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; m = len(L) - 1; k = [i for i in range(-m // 4, m // 4) if (q[i % m, 0] <= 0) != (q[(i + 1) % m, 0] <= 0)]; i = min(k, key=abs) if k else 0; a, b = q[i % m], q[(i + 1) % m]; t = -a[0] / (b[0] - a[0]) if k else 0; s0 = L[i % m] + t * np.linalg.norm(b - a); s = np.linspace(0, L[-1], len(L)); u = (s + s0) % L[-1]; r = np.c_[np.interp(u, L, q[:, 0]), np.interp(u, L, q[:, 1])]; w = np.unwrap(np.arctan2(r[:, 0], r[:, 1] - (o.J['Spine2'][2] if y > 1 else o.J['Pelvis'][2]))); return r, s, np.maximum.accumulate(w - w[0] + 1e-9 * np.arange(len(w)))
+    o.anillo = anillo; return o
+
+
+def hinchada(C, nombre, grueso):
+    """a drape made thicker, for G.meta['bultos']: what lies over a pile of garments that is not drawn whole rests on this. Less along the arm, where wool is pressed, than at the cuffs"""
+    def f(_):
+        from cuerpo import normales; from hace import alisa; q = np.load(f'{C.sale}/{nombre}.npz'); X, T = q['X'], q['T']; Y = X; g = np.full(len(X), grueso); nom = [str(n) for n in q['piezas']]
+        for i, n in enumerate(nom):
+            if n.startswith('manga'): o, m = q['of'][i]; v = q['V'][o:o + m, 1]; g[q['W'][o:o + m]] = grueso * np.interp(v, [v.min() + .15, v.min() + .27], [1, .62])
+        ax = [Y[q['W'][q['of'][i][0] + np.flatnonzero(np.abs(q['V'][q['of'][i][0]:q['of'][i].sum(), 1]) < .012)]] for i, n in enumerate(nom) if n.startswith('manga')]   # the armpits: wool on the arm and wool on the side press each other flat
+        for a in ax: a = a[a[:, 1].argmin()]; d = np.linalg.norm(Y - a, axis=1); g = g * np.interp(d, [.03, .16], [.25, 1])
+        for k in range(4): Y = alisa(Y + normales(Y, T) * g[:, None] / 4, T, 3)
+        return Y, T
+    return f
+
+
 class Medidas:
     """what a tailor writes down before cutting"""
     def __init__(s, C):
@@ -25,7 +53,7 @@ class Medidas:
 class Ruedo(Ronda):
     """Ronda for pieces whose hem is a curve: below `piso` they keep the width they have there"""
     def __init__(s, *a, piso=-9., **k): super().__init__(*a, **k); s.piso = piso
-    def ancho(s, poly, y): return super().ancho(poly, np.maximum(y, s.piso + 1e-4))
+    def ancho(s, poly, y): lo, hi = super().ancho(poly, np.maximum(y, s.piso + 1e-4)); return np.minimum(lo, 0), np.maximum(hi, 0)   # an open front keeps its gap: the empty part up to the middle counts
 
 
 def aparta(C, X, k=None, d=.010, todo=False):
@@ -49,34 +77,45 @@ def eje_brazo(C, s, n=9):
     return K
 
 
-def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, hombro=.115, caida=.036, cuello=.070, hoyo=None, nuca=None, sisa=None, holgura=.012, abierto=False, cruce=0., d=.022, delantero=.52, canesu=None, techo=1.27, y_ref=None, redondo=0., pinza=None):
+def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, hombro=.115, caida=.036, cuello=.070, hoyo=None, nuca=None, sisa=None, holgura=.012, abierto=False, cruce=0., d=.022, delantero=.52, canesu=None, techo=1.27, y_ref=None, redondo=0., pinza=None, quiebre=None, abrocha=0., lift=.012, pico=False, abre=0., sube=0.):
     """fronts and backs from hem to shoulder. pecho, cintura, cadera (at the hem): girths of the garment, ease included. hoyo, nuca: heights of the neckline on the body, front and back.
     pinza: depth of the dart from the side seam to the bust (None: what the body asks for, 0: none); without it the front armhole gapes.
+    quiebre: a jacket with lapels: `hoyo` is where the front breaks, from there a straight line folds to the neck; quiebre = length of its last part, where the collar is sewn (edges quiebre, cuello). abrocha: how far below the break the fronts are held together.
+    pico: neckline in V, straight from `hoyo` to the shoulder. abre: how much further from the middle an open front is at the hem.
+    sube: how much higher the hem is cut at the side seams than in the middle (a long open garment hangs lower there).
     abierto: fronts not joined; cruce: how much each front goes past the middle. redondo: how much the front corner of the hem is cut away"""
     M = Medidas(C); ys = sisa or M.axila - .025; yr = y_ref or max(bajo, y_cintura); xn = cuello; xs = cuello + hombro; top = M.alto(xn); ef, eb = [M.camino(max(xn, .075), yr, l) - (top - yr) for l in (1, -1)]; ef, eb = max(ef, 0) + holgura, max(eb, 0) + holgura
     hoyo = hoyo or top - .055; nuca = nuca or top - .006; z = lambda q: pecho * q / 2; f, b = z(delantero), z(1 - delantero); cadera = cadera or pecho; cintura = cintura or min(pecho, cadera) * .99 if y_cintura > bajo else None
     lf = lambda g: g * delantero / 2; lb = lambda g: g * (1 - delantero) / 2
     def costado(w): return [(w(pecho), ys)] + ([(w(cintura), y_cintura)] if y_cintura > bajo + .03 else []) + [(w(cadera), bajo)]
     yf, yb = top + ef, top + eb; c = -cruce
-    D = (max(0., (ef - eb) * .7) if ef - eb > .016 else 0.) if pinza is None else pinza; ysf = ys + D; yc = hoyo + ef * .75 if not D else hoyo + D + (ef - D) * .8; lf_ = lf(pecho); at = lambda y_: np.interp(y_, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, ys], [lf(cadera), lf(cintura), lf_] if y_cintura > bajo + .03 else [lf(cadera), lf_])
+    D = (max(0., (ef - eb) * .7) if ef - eb > .016 else 0.) if pinza is None else pinza; ysf = ys + D; yc = hoyo if quiebre or pico else hoyo + ef * .75 if not D else hoyo + D + (ef - D) * .8; lf_ = lf(pecho); at = lambda y_: np.interp(y_, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, ys], [lf(cadera), lf(cintura), lf_] if y_cintura > bajo + .03 else [lf(cadera), lf_])
     if D:
         yp = max(min(1.20 if M.mujer else 1.15, ys - .045), y_cintura + .04) if y_cintura > bajo - .03 else 1.2; pu = (max(.125, lf_ * .60), yp + D * .5 + .012); cos_ = [('costado', [(lf_, ysf), (at(yp), yp + D)]), ('pinza_a', [(at(yp), yp + D), pu]), ('pinza_b', [pu, (at(yp), yp)]), ('costado2', [(at(yp), yp)] + ([(lf(cintura), y_cintura)] if y_cintura > bajo + .03 else []) + [(lf(cadera), bajo)])]
     else: cos_ = [('costado', costado(lf))]
     fr = [('centro', [(c, bajo + redondo), (c, yc)]), ('cuello', [(c, yc), (max(c, 0) * .5 + xn * .45, yc + .006), (xn * .9, yc + (yf - yc) * .45), (xn, yf)]), ('hombro', [(xn, yf), (xs, yf - caida)]),
           ('sisa', [(xs, yf - caida), (xs - .017, (yf - caida) * .66 + ysf * .34), (xs - .013, (yf - caida) * .34 + ysf * .66), (xs + (f - xs) * .36, ysf + .022), (f, ysf)])] + cos_ + [('bajo', [(lf(cadera), bajo), (lf(cadera) * .45 + c * .55, bajo - .002), (c, bajo)] if not redondo else [(lf(cadera), bajo), (lf(cadera) * .45, bajo - .002), (c + redondo, bajo), (c + redondo * .3, bajo + redondo * .3), (c, bajo + redondo)])]
+    if pico: fr[1] = ('cuello', [(c, yc), (c + (xn - c) * .22, yc + (yf - yc) * .33), (c + (xn - c) * .60, yc + (yf - yc) * .70), (xn, yf)])
+    if abre: fr[0] = ('centro', [(c + abre, bajo), (c, yc)]); fr[-1] = ('bajo', [(lf(cadera), bajo), (lf(cadera) * .45 + (c + abre) * .55, bajo - .002), (c + abre, bajo)])
+    if quiebre:
+        A, B = np.array([c, yc]), np.array([xn, yf]); L = np.linalg.norm(B - A); u = (B - A) / L; m = np.array([u[1], -u[0]]); g = B - u * quiebre; medio = A + u * (L - quiebre) * .55 + m * .006; rol = [tuple(A), tuple(medio), tuple(g)]; fr[0:2] = ([('centro', [(c, bajo + redondo), (c, yc - abrocha)]), ('abrocha', [(c, yc - abrocha), (c, yc)])] if abrocha else [fr[0]]) + [('quiebre', rol), ('cuello', [tuple(g), (xn, yf)])]
     es = [('centro', [(0, bajo), (0, nuca + eb)]), ('cuello', [(0, nuca + eb), (xn * .55, nuca + eb + .002), (xn, yb)]), ('hombro', [(xn, yb), (xs + .004, yb - caida)]), ('sisa', [(xs + .004, yb - caida), (xs - .010, (yb - caida) * .62 + ys * .38), (xs - .006, (yb - caida) * .30 + ys * .70), (xs + (b - xs) * .40, ys + .020), (b, ys)]), *([('costado', [(b, ys), (np.interp(yp, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, bajo + 1e-6, ys], [lb(cadera), lb(cintura), b] if y_cintura > bajo + .03 else [lb(cadera), lb(cadera), b]), yp)]), ('costado2', [(np.interp(yp, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, bajo + 1e-6, ys], [lb(cadera), lb(cintura), b] if y_cintura > bajo + .03 else [lb(cadera), lb(cadera), b]), yp)] + ([(lb(cintura), y_cintura)] if y_cintura > bajo + .03 else []) + [(lb(cadera), bajo)])] if D else [('costado', costado(lb))]), ('bajo', [(lb(cadera), bajo), (lb(cadera) * .45, bajo - .002), (0, bajo)])]
-    R = Ruedo(C, ys, d=d, techo=techo, piso=bajo + redondo)
+    if sube:
+        for L_, w, c0 in ((fr, lf(cadera), c + abre), (es, lb(cadera), 0.)):
+            k = [n for n, _ in L_]; j = k.index('costado2' if D else 'costado'); q = list(L_[j][1]); q[-1] = (w, bajo + sube); L_[j] = (k[j], q); L_[k.index('bajo')] = ('bajo', [(float(x), float(bajo + sube * (x / w) ** 2 * (x > c0 + 1e-6))) for x in np.linspace(w, c0, 7)])
+    R = Ruedo(C, ys, d=d, techo=techo, piso=bajo + max(redondo, sube))
     for s, m in LADOS: G.pieza(f'del_{s}', fr if m > 0 else espejo(fr), None, tela); G.pieza(f'esp_{s}', espejo(es) if m > 0 else es, None, tela)
     for n in ('del_i', 'esp_i', 'esp_d', 'del_d'): R.mete(G.p[n])
     R.pon()
     def cierra(f, y0, yh, e=1., m=1): # above the armpit the pieces wait closed over the shoulder, as an arch
         def g(P):
-            X = f(P); ax = np.abs(P[:, 0]); h = yh - caida * np.clip((ax - xn) / hombro, -.3, 1.3); t = np.clip((P[:, 1] - y0) / (h - y0), 0, 1.02); k = t > 0; a = t * np.pi / 2; w = t ** 2 * (3 - 2 * np.minimum(t, 1)); xs_ = np.clip(ax, .05, .225); zs = np.polyval(M.hz, xs_); yt = M.alto(xs_) + .012; X[k] = np.c_[X[:, 0] * (1 - w) + m * P[:, 0] * w, y0 + (yt - y0) * np.sin(a), zs + (X[:, 2] - zs) * np.maximum(np.cos(a), 0) ** e][k]; return aparta(C, X, k)
+            X = f(P); ax = np.abs(P[:, 0]); h = yh - caida * np.clip((ax - xn) / hombro, -.3, 1.3); t = np.clip((P[:, 1] - y0) / (h - y0), 0, 1.02); k = t > 0; a = t * np.pi / 2; w = t ** 2 * (3 - 2 * np.minimum(t, 1)); xs_ = np.clip(ax, .05, .225); zs = np.polyval(M.hz, xs_); yt = M.alto(xs_) + lift; X[k] = np.c_[X[:, 0] * (1 - w) + m * P[:, 0] * w, y0 + (yt - y0) * np.sin(a), zs + (X[:, 2] - zs) * np.maximum(np.cos(a), 0) ** e][k]; return aparta(C, X, k)
         return g
     for s in 'id': G.p[f'del_{s}'].pone = cierra(G.p[f'del_{s}'].pone, ysf, yf); G.p[f'esp_{s}'].pone = cierra(G.p[f'esp_{s}'].pone, ys, yb, .5, -1)   # a back piece is drawn as seen from behind
     for s in 'id': G.cose(f'del_{s}.costado', f'esp_{s}.costado'); G.cose(f'del_{s}.hombro', f'esp_{s}.hombro'); D and (G.cose(f'del_{s}.costado2', f'esp_{s}.costado2'), G.cose(f'del_{s}.pinza_a', f'del_{s}.pinza_b', True))
     if not abierto: G.cose('del_i.centro', 'del_d.centro')
-    G.cose('esp_i.centro', 'esp_d.centro'); G.med = dict(M=M, ys=ys, yf=yf, yb=yb, xn=xn, xs=xs, ef=ef, eb=eb, hoyo=hoyo, nuca=nuca, top=top, bajo=bajo, D=D); return G
+    elif abrocha: G.cose('del_i.abrocha', 'del_d.abrocha')
+    G.cose('esp_i.centro', 'esp_d.centro'); G.med = dict(M=M, ys=ys, yf=yf, yb=yb, xn=xn, xs=xs, ef=ef, eb=eb, hoyo=hoyo, nuca=nuca, top=top, bajo=bajo, D=D, yc=yc, sube=sube, ld=lf(cadera), le=lb(cadera)); G.med.update(dict(rol=rol, u=u, m=m) if quiebre else {}); return G
 
 
 def manga(G, C, tela, ancho, boca, largo_, puno=None, alto=.05, facil=1.05, sube=None, codo=.95, tela_puno=None, r=None, frunce=None):
@@ -85,7 +124,7 @@ def manga(G, C, tela, ancho, boca, largo_, puno=None, alto=.05, facil=1.05, sube
     for s, m in LADOS:
         S = 'L' if m > 0 else 'R'; eje = eje_brazo(C, S); wm = W / 2 * codo * .5 + (W / 2 + (boca / 2 - W / 2) * .45) * .5
         b = [('copa_d', cd), ('copa_t', ct), ('dentro_t', [(W / 2, 0), (wm, ym), (boca / 2, y1)]), ('boca', [(boca / 2, y1), (0, y1 - .006), (-boca / 2, y1)]), ('dentro_d', [(-boca / 2, y1), (-wm, ym), (-W / 2, 0)])]; b = [(k, [tuple(q) for q in p]) for k, p in b]
-        anc = lambda y: np.interp(y, [y1, ym, 0, H], [boca, wm * 2, W, W]); G.pieza(f'manga_{s}', b if m > 0 else espejo(b), tubo(eje, lambda t: np.full(len(t), .06), (m * .86, .5, 0), largo0=sube, ancho=anc), tela)
+        anc = lambda y: np.interp(y, [y1, ym, 0, H], [boca, wm * 2, W, W]); G.pieza(f'manga_{s}', b if m > 0 else espejo(b), tubo(eje, lambda t: np.full(len(t), r or .06), (m * .86, .5, 0), largo0=sube, ancho=anc), tela)
         G.p[f'manga_{s}'].pone = lambda P, f=G.p[f'manga_{s}'].pone: aparta(C, f(P), None, .008, True)
         G.cose(f'manga_{s}.copa_d', f'del_{s}.sisa'); G.cose(f'manga_{s}.copa_t', f'esp_{s}.sisa'); G.cose(f'manga_{s}.dentro_t', f'manga_{s}.dentro_d')
         if puno:
@@ -121,6 +160,45 @@ def cuello_bebe(G, C, tela='cuello', ancho=.055, vuelo=.80, punta=.012, inclina=
     G.med['r0'] = r0; G.pieza('cuello', b, desde_escote(G, ESCOTE, lambda P: ((np.arctan2(P[:, 0], -P[:, 1]) + T) / tot, np.hypot(P[:, 0], P[:, 1]) - r0), inclina, C=C), tela)
     for s in 'id': G.cose(f'cuello.{s}1', f'del_{s}.cuello'); G.cose(f'cuello.{s}2', f'esp_{s}.cuello')
     return G
+
+
+def solapa(G, C, tela, ancho=.085, gorja=.036, baja=8., lejos=.016):
+    """lapels, cut as they are seen when folded: from the break up the roll line, along the gorge where the collar is sewn, the notch, the point and the outer edge"""
+    A, _, B = [np.array(q) for q in G.med['rol']]; u, m = G.med['u'], G.med['m']; L = np.linalg.norm(B - A); r = np.radians(baja); g = m * np.cos(r) - u * np.sin(r); T = lambda *q: [tuple(x) for x in q]; Q, P = B + g * gorja, B + g * ancho
+    b = [('quiebre', G.med['rol']), ('gorja', T(B, Q)), ('muesca', T(Q, P)), ('canto', T(P, A + u * L * .72 + m * ancho * .90, A + u * L * .36 + m * ancho * .52, A))]
+    for s, k in LADOS:
+        def pone(V, f=G.p[f'del_{s}'].pone, k=k): X = f(V); W = V * [k, 1]; h = np.clip(((W - A) @ m) / .02, 0, 1) * lejos; o = X - [0, 0, C.J['Spine2'][2]]; o[:, 1] = 0; o /= np.linalg.norm(o, axis=1, keepdims=True); return X + o * h[:, None]
+        G.pieza(f'solapa_{s}', b if k > 0 else espejo(b), pone, tela); G.cose(f'solapa_{s}.quiebre', f'del_{s}.quiebre')
+    return G
+
+
+def cuello_solapa(G, C, tela, ancho=.058, vuelo=.60, gorja=.036, pico=.020, inclina=-.62, d=.040):
+    """collar of a jacket: ring round the neck from gorge to gorge; its ends are sewn to the lapels as far as `gorja`, the rest is the notch"""
+    n1, n2 = [largo(G.p[k].borde('cuello')) for k in ('del_i', 'esp_i')]; N = 2 * (n1 + n2); tot = 2 * np.pi * vuelo; r0 = N / tot; q = lambda t, r: (r * np.sin(t), -r * np.cos(t)); T = tot / 2; tb = n2 / r0; k = np.linspace; r1 = r0 + ancho; e = pico / r1; arc = lambda a, b, r: [q(t, r) for t in k(a, b, 7)]
+    b = [('i1', arc(-T, -tb, r0)), ('i2', arc(-tb, 0, r0)), ('d2', arc(0, tb, r0)), ('d1', arc(tb, T, r0)), ('gorja_d', [q(T, r0), q(T, r0 + gorja)]), ('pico_d', [q(T, r0 + gorja), q(T - e * .25, r1 + .006)]), ('canto', [q(T - e * .25, r1 + .006)] + arc(T - e * 2.4, -T + e * 2.4, r1) + [q(-T + e * .25, r1 + .006)]), ('pico_i', [q(-T + e * .25, r1 + .006), q(-T, r0 + gorja)]), ('gorja_i', [q(-T, r0 + gorja), q(-T, r0)])]
+    G.med['r0'] = r0; G.pieza('cuello', b, desde_escote(G, ESCOTE, lambda P: ((np.arctan2(P[:, 0], -P[:, 1]) + T) / tot, np.hypot(P[:, 0], P[:, 1]) - r0), inclina, C=C, d=d), tela)
+    for s in 'id': G.cose(f'cuello.{s}1', f'del_{s}.cuello'); G.cose(f'cuello.{s}2', f'esp_{s}.cuello'); G.cose(f'cuello.gorja_{s}', f'solapa_{s}.gorja')
+    return G
+
+
+def solapa_encima(G, h=.003):
+    """for G.meta['encima']: lapels and collar lie on the jacket"""
+    A = np.array(G.med['rol'][0])
+    def f(k, P):
+        if k == 'cuello': return h * np.clip((np.hypot(P[:, 0], P[:, 1]) - G.med['r0']) / .012, 0, 1)
+        return h * np.clip(((P * [1 if k[-1] == 'i' else -1, 1] - A) @ G.med['m']) / .012, 0, 1) if k[:6] == 'solapa' else np.zeros(len(P))
+    return f
+
+
+def falda_tubo(G, C, tela, perfil, lado=.26, centro=.085, detras=.085, d=.014, baja=.004):
+    """fitted skirt of six panels: perfil = [(height, girth), ...] from the waist down. Gives the edges for pretina(abajo=)"""
+    Y = np.array([p[0] for p in perfil]); W = np.array([p[1] for p in perfil]); y1, y0 = Y[0], Y[-1]; c = [-centro, centro, lado, .5 - detras, .5 + detras, 1 - lado, 1 - centro]; R = Ruedo(C, y1, d=d, techo=1.2, suelo=.90, piso=y0)
+    for i in range(6):
+        k = (c[i + 1] - c[i]) / 2; lad = [(k * w, y) for y, w in zip(Y, W)]; a, b = lad[0][0], lad[-1][0]; al = [('alto', [(-a, y1), (a, y1)])] if i % 3 else [('alto_a', [(-a, y1), (0, y1)]), ('alto_b', [(0, y1), (a, y1)])]
+        R.mete(G.pieza(f'f{i}', al + [('fin', lad), ('ruedo', [(b, y0), (b * .5, y0 - baja * .75), (0, y0 - baja), (-b * .5, y0 - baja * .75), (-b, y0)]), ('ini', [(-x, y) for x, y in lad[::-1]])], None, tela))
+    R.pon()
+    for i in range(6): G.cose(f'f{i}.fin', f'f{(i + 1) % 6}.ini', True)
+    return [['f0.alto_b', 'f1.alto'], ['f2.alto', 'f3.alto_a'], ['f3.alto_b', 'f4.alto'], ['f5.alto', 'f0.alto_a']]
 
 
 def lista(e): return [e] if isinstance(e, str) else list(e)
@@ -191,8 +269,9 @@ def tapeta(G, k, P, y0, y1, n, encima=-1, ancho=.016, r=.0065, alto=.0012, punta
 
 class Casco:
     """what a shawl or a cape rests on: the hull of trunk and upper arms, walked down from the neck. at(theta, l): theta 0 at the back, growing to the person's right, pi in front; l = way down along the hull"""
-    def __init__(s, C, d=.03, abajo=.75, n=181):
-        X = C.X; nk = C.J['Neck']; k = (C.grupo('Head', 'Hand', 'Finger', 'Forearm') < .3) & (X[:, 1] < nk[1] + .02) & (X[:, 1] > abajo); H = ConvexHull(X[k]); N, o = H.equations[:, :3], H.equations[:, 3] - d; c = np.array([0, 0, nk[2]]); s.t = np.linspace(-np.pi, np.pi, n); y = np.linspace(nk[1] + .012 + d * .5, abajo - .2, 400); R = np.zeros((n, 400))
+    def __init__(s, C, d=.03, abajo=.75, n=181, arriba=None):
+        """arriba: a shawl tied round the waist: it starts at this height instead of the neck, and the arms do not count"""
+        X = C.X; nk = C.J['Neck'] if arriba is None else np.array([0, arriba, C.J['Pelvis'][2]]); k = (C.grupo('Head', 'Hand', 'Finger', 'Forearm', *(() if arriba is None else ('UpperArm',))) < .3) & (X[:, 1] < nk[1] + .02) & (X[:, 1] > abajo); H = ConvexHull(X[k]); N, o = H.equations[:, :3], H.equations[:, 3] - d; c = np.array([0, 0, nk[2]]); s.t = np.linspace(-np.pi, np.pi, n); y = np.linspace(nk[1] + .012 + d * .5, abajo - .2, 400); R = np.zeros((n, 400))
         for i, t in enumerate(s.t): u = np.array([-np.sin(t), 0, -np.cos(t)]); a = N @ u; m = a > 1e-6; R[i] = np.maximum.accumulate(np.maximum(((-o - N @ c)[m][:, None] - N[m][:, 1:2] * y[None]) / a[m][:, None], .02).min(0))
         s.P = np.stack([-np.sin(s.t)[:, None] * R, np.broadcast_to(y, R.shape), -np.cos(s.t)[:, None] * R + c[2]], -1); s.L = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(s.P, axis=1), axis=2), 1)], 1); s.l = np.linspace(0, .9, 361); s.Q = np.stack([np.stack([np.interp(s.l, s.L[i], s.P[i, :, j]) for j in range(3)], 1) for i in range(n)])
     def girth(s, l): q = s.at(s.t, np.full(len(s.t), l)); return np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
