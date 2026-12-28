@@ -158,6 +158,7 @@ const SURF = `
 varying vec3 vBp; varying vec3 vBn; uniform sampler2D uDet, uDet2; float skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 );
 float vh( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float vn( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( vh( i ), vh( i + vec3( 1, 0, 0 ) ), f.x ), mix( vh( i + vec3( 0, 1, 0 ) ), vh( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( vh( i + vec3( 0, 0, 1 ) ), vh( i + vec3( 1, 0, 1 ) ), f.x ), mix( vh( i + vec3( 0, 1, 1 ) ), vh( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+float inR( vec2 u, vec4 r ) { return step( r.x, u.x ) * step( u.x, r.z ) * step( r.y, u.y ) * step( u.y, r.w ); }
 vec3 bumpN( vec3 N, vec2 dH, float fd ) { vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), a = cross( sy, N ), b = cross( N, sx ); float det = dot( sx, a ) * fd; return normalize( abs( det ) * N - sign( det ) * ( dH.x * a + dH.y * b ) ); }
 vec2 detH( vec2 uv, vec4 ch ) { vec2 dx = dFdx( uv ), dy = dFdy( uv ); float h = dot( textureGrad( uDet, uv, dx, dy ), ch ); return vec2( dot( textureGrad( uDet, uv + dx, dx, dy ), ch ) - h, dot( textureGrad( uDet, uv + dy, dx, dy ), ch ) - h ); }
 float tap( vec2 u, vec2 a, vec2 b, vec4 ch ) { return ch.w > 0.5 ? dot( textureGrad( uDet2, u, a, b ).rgb, ch.rgb ) : dot( textureGrad( uDet, u, a, b ).rgb, ch.rgb ); }
@@ -185,9 +186,15 @@ function surface(m, kind, extra) { // kind: head | hair | body | props
       float st = vn( vec3( ( vBp.x + vBp.y * 0.12 ) * 1500.0, vBp.y * 22.0, vBp.z * 1500.0 ) ), lk = vn( vBp * vec3( 70.0, 8.0, 70.0 ) ); strand = st * 0.6 + lk * 0.4; diffuseColor.rgb = diffuseColor.rgb * ( 0.45 + 0.8 * st + 0.35 * lk ) + vec3( 0.0065, 0.0045, 0.0035 ) * st; normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0004, -0.0006, 0.0006 ), faceDirection );
       #endif
 `,
-    body: `diffuseColor.rgb *= mix( vec3( 1.0 ), TINT, step( diffuseColor.g * 2.5, diffuseColor.r ) ); float hand = smoothstep( HANDX, HANDX + 0.012, abs( vBp.x ) ) * smoothstep( 1.12, 1.08, vBp.y ), warm = smoothstep( 0.02, 0.10, diffuseColor.r - diffuseColor.b ) * step( diffuseColor.b * 1.02, diffuseColor.g ); skinK = hand * warm; float shoe = smoothstep( 0.13, 0.09, vBp.y ) * step( dot( diffuseColor.rgb, vec3( 0.33 ) ), 0.12 ) * step( diffuseColor.r - diffuseColor.g, 0.03 ); fuzzK = ( 1.0 - hand ) * ( 1.0 - shoe ) * FUZZ;
+    body: `diffuseColor.rgb *= mix( vec3( 1.0 ), TINT, step( diffuseColor.g * 2.5, diffuseColor.r ) ); float hand = smoothstep( HANDX, HANDX + 0.012, abs( vBp.x ) ) * smoothstep( 1.12, 1.08, vBp.y ), warm = smoothstep( 0.02, 0.10, diffuseColor.r - diffuseColor.b ) * step( diffuseColor.b * 1.02, diffuseColor.g ); skinK = hand * warm; 
+      #ifdef SHOE_L
+      float sole = max( inR( vMapUv, SHOE_W ), inR( vMapUv, SHOE_T ) ), shoe = max( sole, SHOE_K * max( inR( vMapUv, SHOE_L ), inR( vMapUv, SHOE_R ) ) );
+      #else
+      float sole = 0.0, shoe = smoothstep( 0.13, 0.09, vBp.y ) * step( dot( diffuseColor.rgb, vec3( 0.33 ) ), 0.12 ) * step( diffuseColor.r - diffuseColor.g, 0.03 );
+      #endif
+      fuzzK = ( 1.0 - hand ) * ( 1.0 - shoe ) * FUZZ;
       if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); }
-      roughnessFactor = mix( roughnessFactor, 0.42, shoe ); if ( hand < 0.5 && shoe < 0.5 ) { cloth( normal, diffuseColor.rgb, FUZZ, FOLD, faceDirection, FAB ); roughnessFactor = clamp( ROUGH + 0.25 * ( 0.5 - gH ), 0.2, 1.0 ); }
+      roughnessFactor = mix( roughnessFactor, mix( SHOE_G, 0.86, sole ), shoe ); if ( hand < 0.5 && shoe < 0.5 ) { cloth( normal, diffuseColor.rgb, FUZZ, FOLD, faceDirection, FAB ); roughnessFactor = clamp( ROUGH + 0.25 * ( 0.5 - gH ), 0.2, 1.0 ); }
       if ( shoe > 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00012, faceDirection ); }
       if ( hand > 0.5 && warm < 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00010, faceDirection ); roughnessFactor = 0.5; }`,
     props: `fuzzK = smoothstep( 0.62, 0.78, vPbr.x ) * ( 1.0 - step( 0.1, vPbr.y ) ) * ( 1.0 - min( vPbr.z * 4.0, 1.0 ) ); vec2 ce = floor( vMapUv * 8.0 ); float id = ( 7.0 - ce.y ) * 8.0 + ce.x; bool kn = id == KNIT; if ( fuzzK > 0.1 ) cloth( normal, diffuseColor.rgb, fuzzK, step( 0.815, vPbr.x ) * step( vPbr.x, 0.985 ), faceDirection, kn ? vec4( 1.0, 0.0, 0.0, 1.0 ) : vec4( 0.85, 0.0, 0.15, 0.0 ), kn ? 17.0 : 34.0, kn ? 0.00055 : 0.00022 ); else if ( id == HIDE ) { normal = bumpN( normal, detP( vBp, 24.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00009, faceDirection ); diffuseColor.rgb *= 0.75 + 0.4 * gH; roughnessFactor = clamp( roughnessFactor + 0.2 * ( 0.6 - gH ), 0.2, 1.0 ); }`
@@ -209,7 +216,8 @@ function finish(m, name, part) {
   m.name = name; m.envMapIntensity = 1; m.metalness = 0; for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 8;
   if (name === 'hair') { m.transparent = false; m.alphaToCoverage = true; m.alphaTest = 0.3; m.depthWrite = true; m.side = THREE.DoubleSide; surface(m, 'hair'); const k = LOCKS[part]; if (k) m.defines.LOCKS = k.toFixed(3); return m; }
   if (name === 'head') { m.userData.glow = { value: 0 }; m.normalScale.setScalar(0.85); surface(m, 'head'); if (CARVED.test(part)) m.defines.IRIS = '0.0'; return m; }
-  m.normalScale.setScalar(HEAVY.test(part) ? 1.7 : 1.3); surface(m, 'body'); if (HEAVY.test(part)) { m.defines.TINT = part === 'a_manteo' ? 'vec3( 0.4, 0.5, 0.5 )' : 'vec3( 0.62, 0.72, 0.72 )'; m.defines.FOLD = '0.75'; } if (LIGHT.test(part)) m.defines.FUZZ = '0.45'; if (/^b_f\d|^b_(aljuba|maestra|hombreras|guatine|luto|toca)/.test(part)) m.defines.HANDX = '0.535'; const f = WEARS.find(([e]) => e.test(part)); if (f) { m.defines.FAB = FABRIC[f[1]]; m.defines.ROUGH = String(f[2]); } return m;
+  m.normalScale.setScalar(HEAVY.test(part) ? 1.7 : 1.3); surface(m, 'body'); if (HEAVY.test(part)) { m.defines.TINT = part === 'a_manteo' ? 'vec3( 0.4, 0.5, 0.5 )' : 'vec3( 0.62, 0.72, 0.72 )'; m.defines.FOLD = '0.75'; } if (LIGHT.test(part)) m.defines.FUZZ = '0.45'; if (/^b_f\d|^b_(aljuba|maestra|hombreras|guatine|luto|toca)/.test(part)) m.defines.HANDX = '0.535'; const sh = m.userData.shoes; m.defines.SHOE_G = '0.42'; if (sh) { for (const [k, r] of [['L', sh.upperL], ['R', sh.upperR], ['W', sh.wall], ['T', sh.tread]]) m.defines['SHOE_' + k] = `vec4( ${r.map(x => x.toFixed(4)).join(', ')} )`; m.defines.SHOE_K = part === 'b_guatine' ? '0.0' : '1.0'; m.defines.SHOE_G = '0.52'; } // the flat shoes of tools/cuerpos/calza.py: leather and rubber by their place on the picture
+  const f = WEARS.find(([e]) => e.test(part)); if (f) { m.defines.FAB = FABRIC[f[1]]; m.defines.ROUGH = String(f[2]); } return m;
 }
 
 // ------------------------------------------------------------------ skeletons
