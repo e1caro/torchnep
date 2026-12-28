@@ -41,7 +41,7 @@ const SIDE = 0.34;      // the watchman stands off the middle, on the side of hi
 const pole = (H, t, k) => { const P = H.ferry.pole; if (P) P.rotation.z = -0.1 + 0.34 * k * sin(t * 2.4); };
 const sereno = (g, turn = 0, face = null) => { const a = g.spawn('sereno', 'sereno', [15, 0, -93], { fixed: true, name: 'El Sereno' }); g.world.handles.rig.put('sereno', g.world.handles.ferry, -2.3, SIDE, { turn, face }); return a; };
 /** The boat waits at the mole with its stern to it, and he with it. */
-const moored = g => { const H = g.world.handles; along(H, H.ferry, H.routes.huida, 0); sereno(g, PI); H.ferry.g.updateMatrixWorld(); };
+const moored = g => { const H = g.world.handles; along(H, H.ferry, H.routes.huida, 0); sereno(g, PI); H.rig.step(0); };      // at once: what is offered at his side takes its place from him
 /** Two officers in each of the two lantern boats. asFoes: the gauge of light and alarm works with them. */
 function crew(g, asFoes) {
   const H = g.world.handles; H.rig.drop('ofi2', 'ofi4'); g.despawn('ofi2', 'ofi4'); [['familiar', 0, 1.15, 9], ['ofi2', 0, -1.9, 14], ['ofi3', 1, 1.15, 5], ['ofi4', 1, -1.9, 21]].filter(q => asFoes || q[2] > 0).forEach(([id, i, t, seed]) => { g.despawn(id); const B = H.patrolBoats[i], o = { seed, fixed: true, passive: true, mute: true, name: 'Familiar' }, at = [B.g.position.x, 0, B.g.position.z];
@@ -56,11 +56,11 @@ function grinders(g) {
 function statues(g) {
   const H = g.world.handles, eng = g.eng, pl = g.player, A = eng.actors, S = {}, v = V(); let n = 0, m = 0;
   for (const [id, key, name] of [['hercules', 'hercules', 'Hércules'], ['cesar', 'cesar', 'César'], ['leonuno', 'leon1', 'León Uno'], ['leondos', 'leon2', 'León Dos']]) {
-    const st = H.statues[key], at = H.points[key], lion = key.startsWith('leon'), yaw = st?.group.rotation.y ?? PI, rest = st?.arm?.rotation.clone(), root = new THREE.Object3D();
+    const st = H.statues[key], at = H.points[key], lion = key.startsWith('leon'), tall = lion && st ? new THREE.Box3().setFromObject(st.group).max.y - at.y : 1.1, yaw = st?.group.rotation.y ?? PI, rest = st?.arm?.rotation.clone(), root = new THREE.Object3D();
     if (st) st.busy = true;
-    const a = S[id] = { id, kind: 'estatua', name, o: {}, pos: at.clone(), vis: at.clone(), yaw, height: lion ? 1.4 : 2.7, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.7 }, speed: 0,
+    const a = S[id] = { id, kind: 'estatua', name, o: {}, pos: at.clone(), vis: at.clone(), yaw, height: lion ? tall : 2.7, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.7 }, speed: 0,
       stop() { return this; }, setPose() { return this; }, setTalk(on) { this.talk = on; return this; }, face() { return this; }, hide() { return this; }, teleport() { return this; }, update() {}, dispose() {},
-      get head() { return st?.head ? st.head.getWorldPosition(V()).add(v.set(0, 0.24, 0)) : V(at.x, at.y + (lion ? 0.95 : 2.4), at.z); } };
+      get head() { return st?.head ? st.head.getWorldPosition(V()).add(v.set(0, 0.24, 0)) : V(at.x, at.y + (lion ? tall * 0.84 : 2.4), at.z); } };
     let hx = 0, hy = 0, turn = 0, tk = 0, was = null;
     a.live = dt => {      // the head, a nod while it talks, and the arm that helps
       if (!st?.head) return; const other = id === 'hercules' ? S.cesar : S.cesar === a ? S.hercules : null, col = g.flag('columnas'), at2 = a.look ?? (other && (col === 'paz' || col === 'tablas') ? other.head : null), slow = id === 'hercules' ? 0.75 : 1.1;
@@ -73,7 +73,7 @@ function statues(g) {
       if (sp === a) {
         if (pair && (a.look || g.flag('columnas'))) { const c = a.head.add(pair.head).multiplyScalar(0.5), near = m++ % 2 === 0;      // the two of them in one picture, and now and then one alone
           if (near) return void cam.shot(V(c.x + (F.x - c.x) * 0.3, c.y - 1.1, c.z - 8.2), V(c.x, c.y - 0.7, c.z), { fov: 52, cut: true, move: V(0, 0.03, 0) }), true; }
-        const [fw, sd, dy, ty, tx, fov] = lion ? [3, 1.5, 0, -0.1, 0.35, 34] : [[3.3, 1.5, -0.5, -0.22, 0.35, 34], [2.3, -1.25, -1.15, -0.02, -0.2, 40], [1.9, 2.1, 0.1, -0.12, 0.2, 30], [5.4, -2.6, -3.4, -0.75, -0.4, 34]][m++ % 4];
+        const [fw, sd, dy, ty, tx, fov] = lion ? [3.1, 1.6, 0.1, -0.3, 0.3, 36] : [[3.3, 1.5, -0.5, -0.22, 0.35, 34], [2.3, -1.25, -1.15, -0.02, -0.2, 40], [1.9, 2.1, 0.1, -0.12, 0.2, 30], [5.4, -2.6, -3.4, -0.75, -0.4, 34]][m++ % 4];
         cam.shot(F.clone().addScaledVector(f, fw).addScaledVector(r, side * sd).add(V(0, dy, 0)), F.clone().addScaledVector(r, side * tx).add(V(0, ty, 0)), { fov, cut: true, move: V(r.x * -0.04 * side, 0, r.z * -0.04 * side) }); return true; }
       if (sp !== pl) return false;
       const h = sp.head, c = V(a.pos.x - h.x, 0, a.pos.z - h.z).normalize(), q = V(c.z, 0, -c.x);
