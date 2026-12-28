@@ -23,7 +23,12 @@ function dress(g) {
   const dark = new THREE.Mesh(new THREE.ShapeGeometry(hole, 12), new THREE.MeshBasicMaterial({ color: 0x05060a })); plate.position.set(-45, 1.28, face + 0.006); dark.position.set(-45, 1.28, face + 0.0135); w.root.add(plate, dark); w.points.ojo = V(-45, 1.28, face); w.handles.ojo = dark;
 }
 /** The red thread, one turn or two, on her right wrist. */
-function thread(g, turns) { const h = g.player.char?.handR; if (!h || g.world.handles.hilo) return; const m = new THREE.MeshStandardMaterial({ color: 0xc01824, roughness: 0.8, emissive: 0x3a0206 }), t = g.world.handles.hilo = new THREE.Group(); for (let i = 0; i < turns; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0042, 6, 20), m); r.position.y = i * 0.013; t.add(r); } h.add(t); }
+function thread(g, turns) {
+  const h = g.player.char?.handR, hand = h?.parent, arm = hand?.parent; if (!arm?.isBone || g.world.handles.hilo) return; g.player.char.root.updateMatrixWorld(true);
+  const elbow = hand.worldToLocal(arm.getWorldPosition(V(0, 0, 0))).normalize(), m = new THREE.MeshStandardMaterial({ color: 0xc01824, roughness: 0.8, emissive: 0x3a0206 }), t = g.world.handles.hilo = new THREE.Group();   // the wrist is the hand's own bone; the thread goes round the line to the elbow
+  for (let i = 0; i < turns; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0036, 6, 22), m); r.position.z = 0.012 - i * 0.011; r.rotation.x = i * 0.12; t.add(r); }
+  t.position.copy(elbow).multiplyScalar(-0.022); t.quaternion.setFromUnitVectors(V(0, 0, 1), elbow); for (const o of [...hand.children]) if (o.name === 'hilo') hand.remove(o); t.name = 'hilo'; hand.add(t);
+}
 
 export default {
   title: 'Agosto', sub: 'Barrio de Santa Cruz · un martes, a las diez de la mañana', district: 'santacruz', variant: 'day', music: 'mendigos', start: 'puertaCasa', next: null,
