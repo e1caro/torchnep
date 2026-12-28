@@ -23,7 +23,7 @@ export default {
         g.toast(g.ui.hintMove ?? 'Muévete con WASD y mira con el ratón.', { sec: 6 });
         g.objective('Busca la puerta del Callejón del Agua', 'plazaB');
         await g.reach('a1mid', { r: 4, marker: false });
-        g.toast('Mantén Mayús pa correr.', { sec: 4 });
+        g.toast((g.ui.touch ? 'Toca las flechas pa correr.' : 'Mantén Mayús pa correr.') + ' Los azulejos son tu aliento: andando se recomponen.', { sec: 6 });
         await g.reach('plazaB', { r: 6, marker: false });
       } },
 

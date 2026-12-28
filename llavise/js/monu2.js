@@ -10,7 +10,7 @@
 //   badgeSign({ w = 1.6 })   enamel plate and blue lamp, child `lamp` (flash it with .visible); origin at the middle of its back; anchor lamp
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
-import { fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 import { escribe, lienzo, mano } from './rotulo.js';
 const XIL = mano('bodega', { w: 27, h: 0.4, an: 0.92, f: 0.5, bote: 1.6, gira: 1 }), LETRA = mano('bastarda', { el: 0.06, an: 0.86, nib: 14 });   // letters cut in wood for the big lines, and the clerk's round hand
 
@@ -95,7 +95,7 @@ let Fino; function B(M) { return fine() ? new (Fino ??= finerMonu(Base))(M) : ne
 
 // ------------------------------------------------------------------ arch curves (springing at y = 0, left to right)
 function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
-  const a = span / 2, fino = fine(); if (fino) segs = archSegs(segs, span);
+  const a = span / 2, fino = fine() && !phone(); if (fino) segs = archSegs(segs, span);
   if (kind === 'horseshoe') { const r = a * 1.13, cy = Math.sqrt(r * r - a * a), s0 = Math.asin(cy / r);
     const off = (m, n = segs) => range(n + 1, i => { const t = PI + s0 - i / n * (PI + 2 * s0); return [Math.cos(t) * (r + m), cy + Math.sin(t) * (r + m)]; });
     return { pieces: [off(0)], rise: cy + r, off, inside: (x, y, m = 0) => Math.hypot(x, y - cy) < r + m }; }
@@ -222,7 +222,7 @@ const plinthP = (y, hh, d) => [[d, y], [d, y + hh * 0.62], [d * 0.8, y + hh * 0.
 const rectPlan = (x0, x1, z0, z1) => [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
 const arcPlan = (cx, cz, r, n, a0 = -PI / 2, a1 = PI / 2, k = 1) => range(n + 1, i => { const a = lerp(a0, a1, i / n); return [cx + Math.sin(a) * r, cz + Math.cos(a) * r * k]; });
 // a parametric sheet: u to the right, v up as seen from its front
-function surf(b, mat, nu, nv, f, { flip = false, uv = null } = {}) { if (b.fino && nu * nv < 800) { const p = f(0.5, 0); if (b.near(p.y, p.x, p.z)) { if (nu >= 6) nu *= 2; if (nv >= 6 && nv !== 7) nv *= 2; } } const g = b.buf(mat), P = range(nu + 1, i => range(nv + 1, j => f(i / nu, j / nv))), k = [];
+function surf(b, mat, nu, nv, f, { flip = false, uv = null } = {}) { if (b.fino && nu * nv < 800) { const p = f(0.5, 0); if (b.near(p.y, p.x, p.z)) { if (!phone() && nu >= 6) nu *= 2; if (!phone() && nv >= 6 && nv !== 7) nv *= 2; } } const g = b.buf(mat), P = range(nu + 1, i => range(nv + 1, j => f(i / nu, j / nv))), k = [];
   let U = [0]; for (let i = 1; i <= nu; i++) U[i] = U[i - 1] + P[i][nv >> 1].distanceTo(P[i - 1][nv >> 1]); let W = [0]; for (let j = 1; j <= nv; j++) W[j] = W[j - 1] + P[nu >> 1][j].distanceTo(P[nu >> 1][j - 1]);
   for (let i = 0; i <= nu; i++) { k[i] = []; for (let j = 0; j <= nv; j++) { let a = P[Math.min(nu, i + 1)][j].clone().sub(P[Math.max(0, i - 1)][j]), c = P[i][Math.min(nv, j + 1)].clone().sub(P[i][Math.max(0, j - 1)]); if (a.lengthSq() < 1e-10) { const q = j < nv / 2 ? j + 1 : j - 1; a = P[Math.min(nu, i + 1)][q].clone().sub(P[Math.max(0, i - 1)][q]); } if (c.lengthSq() < 1e-10) { const q = i < nu / 2 ? i + 1 : i - 1; c = P[q][Math.min(nv, j + 1)].clone().sub(P[q][Math.max(0, j - 1)]); } const n = a.cross(c).normalize(); if (flip) n.negate(); const t = uv ? uv(i / nu, j / nv) : [U[i], W[j]]; k[i][j] = b.vert(g, P[i][j], n, t[0], t[1]); } }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [k[i][j], k[i + 1][j], k[i + 1][j + 1], k[i][j + 1]]; flip ? g.i.push(q[0], q[2], q[1], q[0], q[3], q[2]) : g.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); } }
@@ -917,7 +917,7 @@ export function makeMonu2(M) {
   // the plate over the station door: origin at the middle of the back of the plate
   U.badgeSign = ({ w = 1.6 } = {}) => { printed(M, X, 'jefatura', 'luzAzul', 'vidrioAzul', 'esmalteN'); const b = new B(X), h = w * 0.375, t = 0.035, s0 = w / 1.6; surf(b, 'jefatura', 16, 6, (u, v) => { const x = u * 2 - 1, y = v * 2 - 1; return V(x * w / 2, y * h / 2, t + 0.022 * s0 * (1 - x ** 6) * (1 - y ** 4)); }, { uv: (u, v) => [u, v] }); b.edges('esmalteN', [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], 0, t, true); b.ribbon('hierro', [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2], [-w / 2, -h / 2]], 0.022 * s0, 0.012, t, true); mir(s => mir(q => stud(b, 'bronce', s * (w / 2 - 0.05 * s0), q * (h / 2 - 0.05 * s0), t + 0.006, 0.013 * s0)));
     const ly = h / 2 + 0.17 * s0, lz = 0.3 * s0, k = 1.15 * s0; cbox(b, 'hierro', 0, ly - 0.02, 0.012, 0.12 * s0, 0.26 * s0, 0.024, 0.006); mir(q => stud(b, 'hierro', 0, ly + 0.11 * s0 + q * 0.09 * s0, 0.024, 0.014)); b.tube('hierro', [V(0, ly + 0.04 * s0, 0.02), V(0, ly - 0.03 * s0, 0.12 * s0), V(0, ly - 0.05 * s0, 0.24 * s0), V(0, ly, lz)], 0.013 * s0, 6); b.tube('hierro', [V(0, ly + 0.2 * s0, 0.02), V(0, ly + 0.12 * s0, 0.08 * s0), V(0, ly - 0.02 * s0, 0.13 * s0)], 0.008 * s0, 5); blueLamp(b, 0, ly, lz, k); b.lamp(0, ly + 0.15 * s0, lz + 0.45, BLUE); b.mark('lamp', 0, ly + 0.15 * s0, lz); return finish(b, 'badgeSign', [G => child(X, G, 'lamp', 0, ly, lz, blueLit(k))]); };
-  return U;
+  return twofold(U);
 }
 
 // ------------------------------------------------------------------ for tests/preview.html

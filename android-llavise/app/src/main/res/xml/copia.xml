@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the phone's own copy keeps the saved game, not the files of the updates -->
+<full-backup-content>
+    <exclude domain="file" path="juego" />
+</full-backup-content>

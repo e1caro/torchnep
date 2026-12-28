@@ -8,6 +8,7 @@ import { hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
 import { rotulo, losa, losaSVG, foto, FOTOS } from './azulejo.js';
 import { openPlano, planoOpen, planoPad } from './plano.js';
 import { numero } from './placas.js';
+import { Azulejos } from './aliento.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
@@ -20,7 +21,7 @@ const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
 const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az'); s.style.setProperty('--k', TESELA[name]); return s; };   // the same four as fired tiles
 /** The photograph of a chapter's tile; raw: as it stands before its glaze, for a chapter not reached. */
-export function emblema(id, raw = false) { const i = hasTile(id) ? id === 'ch12b' ? 12 : +id.slice(2) - 1 : -1; if (i < 0) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
+export function emblema(id, raw = false) { const i = hasTile(id) ? { ch12b: 12, ch03b: 13 }[id] ?? +id.slice(2) - 1 : -1; if (!(i >= 0)) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
 /** The wall behind the title, one photograph for each shape of screen (index.html shows the same one while the game loads): its size, then the middle and
  *  the width of the street sign in parts of it, and the part of what does not fit that is cut off on the left and above (object-position in ui.css). */
 const MUROS = { muro: [1920, 1080, 0.325, 0.215, 0.40, 0.2, 0.1], muro_v: [1080, 2280, 0.5, 0.15, 0.86, 0.5, 0], muro_l: [2000, 900, 0.275, 0.30, 0.42, 0, 0.3] }, V_TALL = '(orientation: portrait)', V_LOW = '(orientation: landscape) and (max-height: 480px)';
@@ -85,7 +86,7 @@ export class UI {
     this.markEl = el('div'); this.markEl.id = 'markers'; this.awEl = el('div'); this.awEl.id = 'awares';
     this.toastEl = el('div'); this.toastEl.id = 'toasts'; this.toastEl.setAttribute('role', 'status');
     // top left column: the objective, the stealth meter on touch screens (the stick has the bottom corner), then notices
-    this.left = el('div'); this.left.id = 'left'; put(this.left, this.objEl, this.touch ? this.stEl : null, this.toastEl);
+    this.left = el('div'); this.left.id = 'left'; put(this.left, this.objEl, this.touch ? this.stEl : null, this.toastEl); this.aliento = new Azulejos(); put(hud, this.aliento.el);
     put(hud, this.awEl, this.markEl, counts, this.touch ? null : this.stEl, this.promptEl);
     this.tcard = el('div'); this.tcard.id = 'tcard'; put(this.tcard, put(el('div', 'tc'), this.tcTile = el('div', 'tc-tile'), put(el('div', 'tc-w'), this.tcAct = el('div', 'tc-act'), this.tcT = el('div', 'tc-t'), this.tcSub = el('div', 'tc-sub'))));
     // dialogue
@@ -200,10 +201,10 @@ export class UI {
   }
   /** A panel of one of the materials of ui.css (nogal, laton, papel). What it holds goes in p.b, which scrolls when it does not fit; p itself holds the frame and the foot. */
   _panel(title, sub, cls = 'papel') { const p = el('div', 'panel ' + cls); p.append(p.b = el('div', 'p-b')); if (title) p.b.append(plaque('p-title', title)); if (sub) p.b.append(el('div', 'p-sub', sub)); return p; }
-  _confirm(title, text, yes = 'Sí', no = 'No') {
+  _confirm(title, text, yes = 'Sí', no = 'No') {   // no = null: one button only
     return new Promise(res => {
       const p = this._panel(title), done = v => { this._pop(s); res(v); }; if (text) p.b.append(Object.assign(el('p', 'p-text', text), { style: 'margin-top:20px' }));
-      p.b.append(put(el('div', 'p-foot'), this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true }), this._btn('btn warm', yes, () => done(true))));
+      p.b.append(put(el('div', 'p-foot'), ...(no ? [this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true })] : []), this._btn('btn warm', yes, () => done(true), no ? {} : { def: true })));
       const s = this._push(p, { pause: this._paused, back: () => done(false) });
     });
   }
@@ -215,10 +216,11 @@ export class UI {
       const col = el('div', 't-lado'), list = el('nav', 'mlist'), done = r => { removeEventListener('resize', fit); this._pop(s); res(r); };
       if (canContinue) list.append(this._btn('mbtn', 'Seguir pa\'lante', () => done({ action: 'continue' }), { def: true }));
       list.append(this._btn('mbtn', 'Partida nueva', async () => { if (canContinue && !(await this._confirm('¿Empezar de cero?', 'Se pierde to lo guardao.'))) return; done({ action: 'new' }); }));
-      const ch = this._btn('mbtn', 'Capítulos', async () => { const id = await this._chapters(chapters); if (id != null) done({ action: 'chapter', chapter: id }); }); ch.disabled = !chapters.some(c => c.unlocked); list.append(ch);
+      const demo = window.__muestra, ch = this._btn('mbtn', demo ? 'Elegir capítulo' : 'Capítulos', async () => { const id = await this._chapters(chapters); if (id != null) done({ action: 'chapter', chapter: id }); }); ch.disabled = !chapters.some(c => c.unlocked); demo ? list.prepend(ch) : list.append(ch);   // the sample (tools/pack.mjs) holds a few chapters, all of them open
       list.append(this._btn('mbtn', 'Códice', () => this._codex()), this._btn('mbtn', 'Ajustes', () => this._settings()), this._btn('mbtn', 'Créditos', () => this.credits(credits ?? CREDITS)));
+      if (window.__fono) list.append(this._btn('mbtn', 'Versión nueva', () => window.__fono.mira()));   // the app for Android (js/fono.js)
       if (window.__desktop) list.append(this._btn('mbtn', 'Salir al escritorio', () => { try { window.__desktop.quit(); } catch (e) { /* the shell is gone already */ } }));   // the PC build only
-      this._losas(list); put(col, el('div', 't-tag', 'Sevilla tiene otra ciudá debajo. Y alguien ha cerrao con las llaves dentro.'), list);
+      this._losas(list); put(col, el('div', 't-tag', demo ? `Versión de prueba, con los ${chapters.length} primeros capítulos. Elige el que quieras.` : 'Sevilla tiene otra ciudá debajo. Y alguien ha cerrao con las llaves dentro.'), list);
       const wall = el('picture', 't-muro'), img = new Image(), src = (media, name) => { const e = document.createElement('source'); e.media = media; e.srcset = `${FOTOS}${name}.webp`; return e; }; img.alt = 'Llavisé'; put(wall, src(V_TALL, 'muro_v'), src(V_LOW, 'muro_l'), img); img.src = FOTOS + 'muro.webp';
       const wrap = put(el('div', 't-wrap'), wall, col, put(art('t-foot', KNOT), version ? el('span', '', String(version)) : null)), fit = () => this._wall(wrap, list);
       const s = this._push(wrap, { cls: 'title-scr', scrim: 'clear' }); fit(); addEventListener('resize', fit);
@@ -386,6 +388,7 @@ export class UI {
     out.x = (nx * 0.5 + 0.5) * innerWidth; out.y = (-ny * 0.5 + 0.5) * innerHeight; out.ang = Math.atan2(-ny, nx); return on;
   }
   _hudTick(dt) {
+    const br = this.eng.player?.breath; if (br) this.aliento.tick(this._paused ? 0 : dt, br);
     const cam = this.eng.gfx?.camera; if (!cam) return; const o = this._o ??= {}, from = this.eng.player?.pos ?? cam.position;
     for (const m of this.marks.values()) {
       const p = typeof m.pos === 'function' ? m.pos() : m.pos; if (!p) { m.el.style.display = 'none'; continue; }

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, BlendFunction, DepthOfFieldEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
+import { Nitido } from './nitido.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const C = (hex) => new THREE.Color(hex);
@@ -150,7 +151,7 @@ export class Gfx {
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
     this.scene.add(this.world, this.actors, this.camera);
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
-    this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null;
+    this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); this.scene.add(this.hemi);
     const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0;
@@ -200,7 +201,15 @@ export class Gfx {
     this.grade = new GradeEffect(); this.finish = new FinishEffect();
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
     composer.addPass(this.finalPass = new EffectPass(this.camera, this.bloom, this.grade, this.tone, this.finish));
-    this.applyMood();
+    this.up = null; if (Q.screen) composer.addPass(this.up = new Nitido());   // phones: drawn small, shown sharp
+    this.applyMood(); this.warmPost();
+  }
+
+  /** The shaders of the picture's finish, asked for at the very start: the driver makes them while the rest of the game loads. */
+  warmPost() {
+    const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), last = this.finalPass.fullscreenMaterial, seen = new Set(), geo = new THREE.PlaneGeometry(2, 2);
+    const look = (o, deep) => { if (!o || typeof o !== 'object' || seen.has(o) || ArrayBuffer.isView(o)) return; seen.add(o); if (o.isMaterial) { if (o !== last) S.add(new THREE.Mesh(geo, o)); return; } if (deep > 0 && !o.isObject3D && !o.isTexture && !o.isWebGLRenderer && !(o instanceof Node)) for (const v of o instanceof Map ? o.values() : Object.values(o)) look(v, deep - 1); };
+    try { for (const p of this.composer.passes) if (p !== this.renderPass) look(p, 4); r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera); S.clear(); S.add(new THREE.Mesh(geo, last)); r.setRenderTarget(null); r.compile(S, this.camera); } catch (e) { console.warn('shaders of the finish:', e.message); } finally { r.setRenderTarget(was); }
   }
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
@@ -219,7 +228,7 @@ export class Gfx {
     this.scene.fog.color.set(m.fog); this.scene.fog.density = m.fogDensity; this.scene.background = C(m.fog);
     const g = this.grade.uniforms, f = this.finish.uniforms;
     g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
-    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = dark ? 0.02 : 0.03;
+    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
     this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold;
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
     const s = new THREE.Scene();
@@ -233,8 +242,12 @@ export class Gfx {
 
   resize() {
     const c = this.renderer.domElement, w = Math.max(2, c.clientWidth || innerWidth), h = Math.max(2, c.clientHeight || innerHeight);
-    const dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
-    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setSize(w, h, false);
+    const dpr = this.dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
+    if (this.up) {   // the canvas keeps the size of the screen; only what the scene is drawn on grows and shrinks, so nothing blinks
+      const r = this.renderer, out = Math.max(dpr, Math.min(devicePixelRatio || 1, Q.screen)), p = this.composer, W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr)), old = r.getSize(new THREE.Vector2());
+      if (r.getPixelRatio() !== out || old.x !== w || old.y !== h) { r.setPixelRatio(out); r.setSize(w, h, false); }
+      p.inputBuffer.setSize(W, H); p.outputBuffer.setSize(W, H); p.depthRenderTarget?.setSize(W, H); for (const x of p.passes) x.setSize(W, H);
+    } else { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setSize(w, h, false); }
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.w = w; this.h = h;
   }
 
@@ -325,7 +338,7 @@ export class Gfx {
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); for (const o of off) o.visible = true; off.length = 0;
+    this.inMirror?.(true); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
@@ -366,7 +379,7 @@ export class Gfx {
     this.sky.material.uniforms.t.value = this.time; this.sky.position.copy(this.camera.position); this.sky.scale.setScalar(this.camera.far * 0.9);
     if (this.shaftMesh) this.shaftMesh.material.uniforms.time.value = this.time;
     for (const w of this.waters) { w.material.uniforms.time.value = this.time; w.material.uniforms.camPos.value.copy(this.camera.position); }
-    if (this.glow) this.glow.material.uniforms.px.value = this.h * this.renderer.getPixelRatio() * 0.5;
+    if (this.glow) this.glow.material.uniforms.px.value = this.h * this.dpr * 0.5;
     if (focus) {
       // the key light and its shadow follow the player, snapped to texels so shadows do not swim
       const t = this.key.target.position, texel = 52 / (Q.shadow || 1024);
@@ -398,7 +411,21 @@ export class Gfx {
     for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
+  /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
+  async warm() {
+    const r = this.renderer, was = r.getRenderTarget(); let p = null;
+    try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
+    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0;
+  }
+  /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
+  send() {
+    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate) L.push([o, { ...o.geometry.drawRange }]); });
+    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
+    finally { for (const [o, d] of L) { o.frustumCulled = true; o.geometry.setDrawRange(d.start, d.count); } r.setRenderTarget(was); }
+  }
+
   render(dt) {
+    if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
     if (this.reflect && this.reflect.mesh.visible) this.renderReflection();

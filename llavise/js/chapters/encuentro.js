@@ -30,3 +30,23 @@ export function onBody(g, id, thing, [x, y, z], bone = 'Spine2', { own = false }
   if (own) { const q = root.worldToLocal(b.getWorldPosition(new THREE.Vector3())); x += q.x; y += q.y; z += q.z; }
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), thing.quaternion, thing.scale).premultiply(root.matrixWorld); m.premultiply(b.matrixWorld.clone().invert()).decompose(thing.position, thing.quaternion, thing.scale); b.add(thing); return thing;
 }
+
+/** How far forward somebody's clothes reach at that place of their front (metres of their own, as in onBody), so that a label can be pinned on them and not under them. */
+export function frente(g, id, x, y, z = 0.2) {
+  const root = g.actor(id)?.char?.root; if (!root) return z; root.updateWorldMatrix(true, true); const from = root.localToWorld(new THREE.Vector3(x, y, 1)), dir = root.localToWorld(new THREE.Vector3(x, y, 0)).sub(from).normalize();
+  let best = null; root.traverse(o => { if (!o.isMesh) return; const B = o.boundingSphere;      // all the people share one sphere: it is put aside, never recomputed
+    try { if (o.isSkinnedMesh) o.boundingSphere = null; const h = new THREE.Raycaster(from, dir, 0, 1).intersectObject(o, false)[0]; if (h && (best === null || h.distance < best)) best = h.distance; } catch (e) { /* a mesh that cannot be asked */ } if (o.isSkinnedMesh) o.boundingSphere = B; }); return best === null ? z : 1 - best;
+}
+
+/** A pair of round spectacles, to be hung on a head: onBody(g, id, gafas(M), [0, 0.086, 0.118], 'Head', { own: true }). */
+export function gafas(M, metal = M.oro) {
+  const o = new THREE.Group(), cr = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, roughness: 0.05 });
+  for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.0215, 0.0026, 6, 24), metal); t.position.x = s * 0.032; const v = new THREE.Mesh(new THREE.CircleGeometry(0.0205, 18), cr); v.position.x = s * 0.032; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.1, 5), metal); p.rotation.x = Math.PI / 2; p.position.set(s * 0.058, 0.003, -0.05); o.add(t, v, p); }
+  o.add(new THREE.Mesh(new THREE.TorusGeometry(0.0105, 0.002, 5, 12, Math.PI), metal)); return o;
+}
+
+/** A thing round somebody's arm, half way between shoulder and elbow: its own Z runs along the arm. */
+export function enBrazo(g, id, thing, side = 'L', k = 0.5) {
+  const root = g.actor(id)?.char?.root, b = root?.getObjectByName(`Bip01_${side}_UpperArm`), f = root?.getObjectByName(`Bip01_${side}_Forearm`); if (!b || !f) return thing;
+  thing.position.copy(f.position).multiplyScalar(k); thing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), f.position.clone().normalize()); b.add(thing); return thing;
+}

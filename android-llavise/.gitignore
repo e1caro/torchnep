@@ -1,0 +1,5 @@
+.gradle/
+build/
+app/build/
+device-out/
+local.properties

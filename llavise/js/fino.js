@@ -1,14 +1,34 @@
-// Llavisé — the fine shapes. On the high levels (Q.detail 3 and 5) the kit, the props and the monuments are drawn with these instead of
+// Llavisé — the fine shapes. On med, high and ultra (Q.detail 3 and 5) the kit, the props and the monuments are drawn with these instead of
 // their own few-sided ones: boxes with worn edges, turned profiles, round forged iron, thick roof tiles, curved leaves.
-// Low and med (Q.detail 1) never come in here: there every part keeps, triangle for triangle, the shapes it always had.
+// On a phone (Q.detail 2) only what stands at hand height, and with fewer sides; above the head every part keeps the shapes it always had.
 // Nothing here changes what a part means: same outer sizes, same materials, uvs in metres, userData untouched.
 import * as THREE from 'three';
 import { Q } from './core.js';
 
 /** Are we drawing fine? Ask at the moment of building, the level may change between chapters. */
 export const fine = () => (Q.detail ?? 1) > 1;
-/** 1 on high, 1.4 on ultra: what a count of segments is multiplied by. */
-const K = () => Q.detail >= 5 ? 1.4 : 1;
+/** The phone's half way: single bevels, 8 to 24 sides, and nothing of it over 3 m. */
+export const half = () => Q.detail === 2;
+let flat = 0, asked = 1;
+/** The level the part is being made for, also while its plain version is made. */
+export const level = () => flat ? asked : Q.detail ?? 1;
+/** Are we making the plain version of a part that also has a fine one? */
+export const plain = () => flat > 0;
+/** On the fine levels: part -> { made: what it was built of, make: builds it again in plain shapes }. js/world.js draws the plain one far away. */
+export const plainOf = new WeakMap();
+/** Do f(part, plain) to a part whose corners are moved after it was built: now, and to its plain version when that is made (then plain is true). */
+export function both(part, f) { f(part, false); const t = plainOf.get(part); if (t) (t.after ??= []).push(f); }
+/** Every part of a builder can be made twice, fine and plain. What a district changed in the fine one after it was built (lamps put out, a piece taken away or made loose) is changed in the plain one too. */
+export function twofold(K) {
+  const again = (f, a, g, was) => { const d = Q.detail; let q; asked = d; Q.detail = 1; flat++; try { q = f(...a); } finally { Q.detail = d; flat--; } if (!q?.isObject3D) return null;
+    const now = new Set(), other = new Map(), gone = new Set(); g.traverse(n => now.add(n));
+    for (const [n, m, dyn] of was) { if (!now.has(n)) { if (n.name) gone.add(n.name); continue; } if (n.userData.dynamic && !dyn) n.traverse(c => { if (c.isMesh) other.set(c.material, null); }); if (n.isMesh && (n.material !== m || !n.visible)) other.set(m, n.visible ? n.material : null); }
+    const out = []; q.traverse(n => { if (n !== q && gone.has(n.name)) out.push(n); else if (n.isMesh && other.has(n.material)) { const m = other.get(n.material); if (m) n.material = m; else n.visible = false; } }); for (const n of out) n.removeFromParent(); for (const h of plainOf.get(g)?.after ?? []) h(q, true); return q; };
+  for (const k in K) if (typeof K[k] === 'function') { const f = K[k]; K[k] = (...a) => { const g = f(...a); if (g?.isObject3D && fine()) { const was = []; g.traverse(n => was.push([n, n.material, !!n.userData.dynamic])); plainOf.set(g, { made: new Set(was.map(w => w[0])), make: () => again(f, a, g, was) }); } return g; }; }
+  return K;
+}
+/** 1 on high, 1.4 on ultra, 0.6 on a phone: what a count of segments is multiplied by. */
+const K = () => Q.detail >= 5 ? 1.4 : half() ? 0.6 : 1;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2;
 /** A number 0..1 that depends on the place alone, so that no builder's own dice are touched. */
 export function dice(x, y, z) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
@@ -96,7 +116,7 @@ export function finer(Builder) {
     constructor() { super(); this.fino = true; this.far = 0; }          // far: 1 for what is only seen from across a street
     _b(mat) { let b = this.buf.get(mat); if (!b) this.buf.set(mat, b = new Malla()); b.e = this.m.elements; return b; }
     /** 2 at hand, 1 above the head or across the street, 0 high up. */
-    near(y) { const h = this.m.elements[13] + y + this.far * 0.5, u = Q.detail >= 5 ? 1.3 : 1; return h < 3.05 * u ? 2 : h < 6.6 * u ? 1 : 0; }
+    near(y) { const h = this.m.elements[13] + y + this.far * 0.5, u = Q.detail >= 5 ? 1.3 : 1; if (half()) return h < 3.05 ? 1 : 0; return h < 3.05 * u ? 2 : h < 6.6 * u ? 1 : 0; }
     absorb(o) { for (const [k, s] of o.buf) this._b(k).absorb(s); this.tris += o.tris; this.colliders.push(...o.colliders); this.lights.push(...o.lights); }
     mesh(mat, g, x, y, z, s = 1, ry = 0) { const a = g.attributes, i = g.index.array; this._b(mat).put({ P: a.position.array, N: a.normal.array, U: a.uv.array, I: i, nv: a.position.count, ni: i.length }, x, y, z, s, s, s, ry); }
     poly(mat, P, N, U) {
@@ -110,7 +130,7 @@ export function finer(Builder) {
     box(mat, x0, y0, z0, x1, y1, z1, skip = '') { const t = block(this, mat, x0, y0, z0, x1, y1, z1, skip); if (t < 0) super.box(mat, x0, y0, z0, x1, y1, z1, skip); else this.tris += t; }
     // A moulding with its real profile: fillets, quarter rounds and ogees, edges knocked here and there when they are low enough.
     mould(mat, x0, x1, prof, caps = true) {
-      const y = prof[0][1], n = this.near(y); if (!n && this.far) return super.mould(mat, x0, x1, prof, caps);
+      const y = prof[0][1], n = this.near(y); if (!n && (this.far || half())) return super.mould(mat, x0, x1, prof, caps);
       const F = moulded(prof, wear(mat) * 0.6, n === 2 ? Math.round(5 * K()) : 3), b = this._b(mat), L = x1 - x0, chip = n === 2 && L > 0.3 ? CHIP[mat] ?? 0 : 0, nx = chip ? clamp(Math.round(L / ((Q.detail >= 5 ? 0.12 : 0.2) * (1 + this.far))), 1, 60) : 1, np = F.length, base = b.nv, e = this.m.elements, i0 = b.ni; b.room((nx + 1) * np, nx * np * 6);
       for (let i = 0; i <= nx; i++) { const end = i === 0 || i === nx, X = x0 + L * (end ? i : i + (dice(i, L, y) - 0.5) * 0.6) / nx, sway = end ? 0 : (dice(X, y, e[12] + e[14]) - 0.5) * 0.0024 * chip;
         for (let j = 0; j < np; j++) { const p = F[j]; let a = p.a + p.na * sway, c = p.b + p.nb * sway; if (chip && !end && p.k > 0) { const h = dice(X + e[12], p.c + y, e[14]); if (h > 1 - 0.14 * chip) { const w = Math.min(p.m, 0.012 * (0.3 + h * 37 % 1)); a += p.da * w; c += p.db * w; } } b.v(X, c, a, 0, p.nb, p.na, X, prof[0][1] + p.s); } }
@@ -120,17 +140,17 @@ export function finer(Builder) {
       this.tris += (b.ni - i0) / 3;
     }
     lathe(mat, x, y, z, prof, seg = 6, smooth = true, ph = 0) {
-      if (seg === 4 && !smooth) return super.lathe(mat, x, y, z, prof, seg, smooth, ph);        // four sides are meant: a lamp, a square foot
-      const n = this.near(y), R = Math.max(...prof.map(p => p[0])), clay = mat === 'barro'; this.tris += turn(this._b(mat), x, y, z, prof, { sides: sides(R, n - this.far), sub: n === 2 ? Math.round(3 * K()) : 1, r: n - this.far > 1 ? Math.min(0.006, R * 0.12, wear(mat)) : 0, ph, u: TAU * prof[1][0] * (clay ? 0.12 : 1), u0: clay ? 0.1 : 0, vk: clay ? 0.12 : 1, clay });
+      const n = this.near(y); if (seg === 4 && !smooth || !n && half()) return super.lathe(mat, x, y, z, prof, seg, smooth, ph);        // four sides are meant: a lamp, a square foot
+      const R = Math.max(...prof.map(p => p[0])), clay = mat === 'barro'; this.tris += turn(this._b(mat), x, y, z, prof, { sides: sides(R, n - this.far), sub: n === 2 ? Math.round(3 * K()) : 1, r: n - this.far > 1 ? Math.min(0.006, R * 0.12, wear(mat)) : 0, ph, u: TAU * prof[1][0] * (clay ? 0.12 : 1), u0: clay ? 0.1 : 0, vk: clay ? 0.12 : 1, clay });
     }
-    bar(mat, x, y0, y1, z, s = 0.018) { const n = this.near(y0) - this.far, k = n === 2 ? Q.detail >= 5 ? 10 : 8 : n === 1 ? 6 : 5, b = this._b(mat).room(k * 2 + 2, k * 6), r = s * 0.5, i = b.nv; for (let j = 0; j <= k; j++) { const a = j / k * TAU, c = Math.sin(a), d = Math.cos(a); b.v(x + c * r, y0, z + d * r, c, 0, d, a * r, y0); b.v(x + c * r, y1, z + d * r, c, 0, d, a * r, y1); } for (let j = 0; j < k; j++) { const a = i + j * 2; b.q(a, a + 2, a + 3, a + 1); } this.tris += k * 2; }
+    bar(mat, x, y0, y1, z, s = 0.018, out) { if (half() && !this.near(y0)) return super.bar(mat, x, y0, y1, z, s, out); const n = this.near(y0) - this.far, k = n === 2 ? Q.detail >= 5 ? 10 : 8 : n === 1 ? 6 : 5, b = this._b(mat).room(k * 2 + 2, k * 6), r = s * 0.5, i = b.nv; for (let j = 0; j <= k; j++) { const a = j / k * TAU, c = Math.sin(a), d = Math.cos(a); b.v(x + c * r, y0, z + d * r, c, 0, d, a * r, y0); b.v(x + c * r, y1, z + d * r, c, 0, d, a * r, y1); } for (let j = 0; j < k; j++) { const a = i + j * 2; b.q(a, a + 2, a + 3, a + 1); } this.tris += k * 2; }
     // a cast knot: collar, bead, collar
     knot(mat, x, y, z, r = 0.024, h = 0.05) {
-      const n = this.near(y) - this.far * 2, s = stamp('knot' + n + Q.detail, m => turn(m, 0, 0, 0, n === 2 ? [[0.42, -0.92], [0.66, -0.82], [0.44, -0.62], [0.8, -0.36], [1, 0], [0.8, 0.36], [0.44, 0.62], [0.66, 0.82], [0.42, 0.92]] : n === 1 ? [[0.4, -0.8], [0.75, -0.42], [1, 0], [0.75, 0.42], [0.4, 0.8]] : [[0.4, -0.8], [1, 0], [0.4, 0.8]], { sides: n === 2 ? Math.round(8 * Math.sqrt(K())) : n === 1 ? 6 : 5, sub: 1, r: 0, u: 1, vk: 1 })); this._b(mat).put(s, x, y, z, r, h * 0.62, r); this.tris += s.ni / 3;
+      if (half() && !this.near(y)) return super.knot(mat, x, y, z, r, h); const n = this.near(y) - this.far * 2, s = stamp('knot' + n + Q.detail, m => turn(m, 0, 0, 0, n === 2 ? [[0.42, -0.92], [0.66, -0.82], [0.44, -0.62], [0.8, -0.36], [1, 0], [0.8, 0.36], [0.44, 0.62], [0.66, 0.82], [0.42, 0.92]] : n === 1 ? [[0.4, -0.8], [0.75, -0.42], [1, 0], [0.75, 0.42], [0.4, 0.8]] : [[0.4, -0.8], [1, 0], [0.4, 0.8]], { sides: n === 2 ? Math.round(8 * Math.sqrt(K())) : n === 1 ? 6 : 5, sub: 1, r: 0, u: 1, vk: 1 })); this._b(mat).put(s, x, y, z, r, h * 0.62, r); this.tris += s.ni / 3;
     }
     // Forged strap following points in the XY plane: a round-shouldered bar, with an eye where it curls up on itself.
-    ribbon(mat, pts, z, w = 0.02) {
-      const Z = pts[pts.length - 1], n = this.near(pts[0][1]) - this.far, p = flow(pts, n >= 1 ? n === 2 ? Math.round(2.2 * K()) : Math.hypot(Z[0] - pts[0][0], Z[1] - pts[0][1]) < w ? 1 : 2 : 1), b = this._b(mat), i0 = b.ni; tube(b, p.map(q => [q[0], q[1], z]), w * 0.4, Math.max(0.0045, w * 0.3), n === 2 ? Q.detail >= 5 ? 8 : 6 : n === 1 ? 4 : 3);
+    ribbon(mat, pts, z, w = 0.02, two) {
+      if (half() && !this.near(pts[0][1])) return super.ribbon(mat, pts, z, w, two); const Z = pts[pts.length - 1], n = this.near(pts[0][1]) - this.far, p = flow(pts, n >= 1 ? n === 2 ? Math.round(2.2 * K()) : Math.hypot(Z[0] - pts[0][0], Z[1] - pts[0][1]) < w ? 1 : 2 : 1), b = this._b(mat), i0 = b.ni; tube(b, p.map(q => [q[0], q[1], z]), w * 0.4, Math.max(0.0045, w * 0.3), n === 2 ? Q.detail >= 5 ? 8 : 6 : n === 1 ? 4 : 3);
       let t = 0; for (let i = 2; i < pts.length; i++) { const a = Math.atan2(pts[i - 1][1] - pts[i - 2][1], pts[i - 1][0] - pts[i - 2][0]), c = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]); let d = c - a; d -= TAU * Math.round(d / TAU); t += d; }
       const E = pts[pts.length - 1], closed = Math.hypot(E[0] - pts[0][0], E[1] - pts[0][1]) < w; if (Math.abs(t) > 3.6 && !closed && n > 0) b.put(stamp('eye', m => ball(m, 0, 0, 0, 1, 1, 0.8, 8, 5)), E[0], E[1], z, w * 0.72);
       this.tris += (b.ni - i0) / 3;
@@ -186,7 +206,7 @@ export function block(self, mat, x0, y0, z0, x1, y1, z1, skip = '') {
 
 // ───────────────────────────── round things ─────────────────────────────
 /** How many sides a round thing of radius r has: none that can be seen from where it is seen. n: 2 near, 1, 0 far. */
-export function sides(r, n = 2) { const c = TAU * r, k = Q.detail >= 5 ? 1.35 : 1; return Math.round(n >= 2 ? clamp(5 + c / 0.055, 8, 36) * k : n === 1 ? clamp(5 + c / 0.1, 6, 22) * k : clamp(c / 0.09, 5, 14)); }
+export function sides(r, n = 2) { const c = TAU * r, k = Q.detail >= 5 ? 1.35 : 1; if (half() && n > 0) return Math.round(clamp(6 + c / 0.075, 7, 24)); return Math.round(n >= 2 ? clamp(5 + c / 0.055, 8, 36) * k : n === 1 ? clamp(5 + c / 0.1, 6, 22) * k : clamp(c / 0.09, 5, 14)); }
 /** A profile [[r, y], ...] turned round Y at (x, y, z), into a Malla. Gives back its triangles. */
 export function turn(b, x, y, z, prof, { sides: k = 12, sub = 3, r = 0.003, ph = 0, u = 1, u0 = 0, vk = 1, v0 = 0, clay = false, hard = null } = {}) {
   const F = turned(prof, r, sub, hard, Q.detail >= 5 ? 0.014 : 0.022), np = F.length, base = b.nv, t0 = b.ni; b.room((k + 1) * np, k * np * 6);
@@ -256,7 +276,7 @@ export function rim(b, mat, path, z, r, s = 1) {
 }
 /** A leaf of the joiner's sheet with its real relief (R: M.relieve[cell]) over the box x0..x1, y0..y1 in the plane z. s: which way it looks; flip: mirrored; arch: its head is a half circle; n: how near. */
 export function relief(b, R, cell, x0, x1, y0, y1, z, s, flip, arch, n, lock = null) {   // lock: [x, y] of a plate nailed over it, no stud under that
-  const { P, I } = (Q.detail >= 5 ? n >= 2 ? R.f : n === 1 ? R.m : R.l : n > 2 ? R.f : n === 2 ? R.m : R.l), g = b._b('puertas'), nv = P.length / 3, k = g.nv, W = x1 - x0, H = y1 - y0, X = cell % 4, Y = cell >> 2, e = 0.003, mirror = (s > 0) === flip, r = W / 2, cy = y1 - r, cx = (x0 + x1) / 2; g.room(nv, I.length);
+  const { P, I } = (Q.detail >= 5 ? n >= 2 ? R.f : n === 1 ? R.m : R.l : n >= 2 ? R.m : R.l), g = b._b('puertas'), nv = P.length / 3, k = g.nv, W = x1 - x0, H = y1 - y0, X = cell % 4, Y = cell >> 2, e = 0.003, mirror = (s > 0) === flip, r = W / 2, cy = y1 - r, cx = (x0 + x1) / 2; g.room(nv, I.length);
   for (let i = 0; i < nv; i++) { let u = P[i * 3], v = P[i * 3 + 1] / 2, h = P[i * 3 + 2], x = x0 + (mirror ? 1 - u : u) * W, y = y0 + v * H; if (lock && Math.abs(x - lock[0]) < 0.085 && Math.abs(y - lock[1]) < 0.13) h = Math.min(h, 0.001); if (arch && y > cy) { const d = Math.hypot(x - cx, y - cy); if (d > r) { x = cx + (x - cx) / d * r; y = cy + (y - cy) / d * r; h = -0.012; u = (x - x0) / W; if (mirror) u = 1 - u; v = (y - y0) / H; } } g.v(x, y, z + s * h, 0, 0, s, (X + e + u * (1 - 2 * e)) / 4, (Y + e / 2 + v * (1 - e)) / 2); }
   for (let i = 0; i < I.length; i += 3) if (flip) g.t(k + I[i], k + I[i + 2], k + I[i + 1]); else g.t(k + I[i], k + I[i + 1], k + I[i + 2]); b.tris += I.length / 3;
 }
@@ -399,7 +419,7 @@ export function trunk(g, P, r, k, seed = 1) {
 }
 /** A stone step that feet have worn for centuries: its nose is round and its middle lies lower. Front to +z; ends: close its two sides. */
 export function tread(b, mat, x0, y0, z0, x1, y1, z1, ends = true, dip = 0.016) {
-  const g = b._b(mat), t0 = g.ni, L = x1 - x0, n = clamp(Math.round(L / 0.16), 6, 26), r = Math.min(0.026, (y1 - y0) * 0.45), arc = 4, base = g.nv, np = arc + 3, e = b.m.elements, sd = [e[12] + x0, e[13] + y1, e[14] + z1]; g.room((n + 1) * np, n * (np - 1) * 6 + 60);
+  const g = b._b(mat), t0 = g.ni, L = x1 - x0, n = half() ? clamp(Math.round(L / 0.4), 2, 10) : clamp(Math.round(L / 0.16), 6, 26), r = Math.min(0.026, (y1 - y0) * 0.45), arc = half() ? 2 : 4, base = g.nv, np = arc + 3, e = b.m.elements, sd = [e[12] + x0, e[13] + y1, e[14] + z1]; g.room((n + 1) * np, n * (np - 1) * 6 + 60);
   const low = t => dip * Math.max(0, 1 - (2 * t - 1) ** 2) ** 1.4;
   for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + L * t, d = low(t), k = i % n ? (dice(sd[0] + i, sd[1], sd[2]) > 0.8 ? 0.011 : 0) * dice(i, sd[2], sd[0]) + 0.004 * dice(sd[2], i, sd[1]) : 0, nx = (low(Math.min(1, t + 0.02)) - low(Math.max(0, t - 0.02))) / (0.04 * L), Y = y1 - d - k * 0.6, Z = z1 - k; g.v(x, y0, Z, 0, 0, 1, x, y0);
     for (let j = 0; j <= arc; j++) { const a = j / arc * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); g.v(x, Y - r + r * s, Z - r + r * c, nx * s, s, c, x, Y - r + r * a); } g.v(x, y1 - d * 0.7, z0, nx, 1, 0, x, y1 + (z1 - z0)); }
@@ -409,7 +429,7 @@ export function tread(b, mat, x0, y0, z0, x1, y1, z1, ends = true, dip = 0.016) 
 }
 /** Kerb stones laid end to end along X from x0 to x1, each worn and settled in its own way; their backs at z0, their faces at z1. */
 export function kerb(b, mat, x0, x1, z0, z1, top, seed = 1) {
-  let x = x0, i = 0; while (x < x1 - 0.05) { let l = 0.62 + 0.5 * dice(i, seed, 3); if (x1 - x - l < 0.35) l = x1 - x; const h = top + (dice(i, seed, 5) - 0.4) * 0.014, z = z1 + (dice(i, seed, 7) - 0.5) * 0.024, a = (dice(i, seed, 9) - 0.5) * 0.012; b.push(x + l / 2, 0, 0, a); tread(b, mat, -l / 2 + 0.004, -0.02, z0, l / 2 - 0.004, h, z, true, 0.006 * dice(i, seed, 11)); b.pop(); x += l; i++; }
+  let x = x0, i = 0; if (plain()) { b.box(mat, x0, -0.02, z0, x1, top - 0.004, z1, 'bk'); return; } while (x < x1 - 0.05) { let l = 0.62 + 0.5 * dice(i, seed, 3); if (x1 - x - l < 0.35) l = x1 - x; const h = top + (dice(i, seed, 5) - 0.4) * 0.014, z = z1 + (dice(i, seed, 7) - 0.5) * 0.024, a = (dice(i, seed, 9) - 0.5) * 0.012; b.push(x + l / 2, 0, 0, a); tread(b, mat, -l / 2 + 0.004, -0.02, z0, l / 2 - 0.004, h, z, true, 0.006 * dice(i, seed, 11)); b.pop(); x += l; i++; }
 }
 /** A baluster of turned iron, 1 m high. */
 export const baluster = n => stamp('balaustre' + n + Q.detail, m => turn(m, 0, 0, 0, [[0.0085, 0], [0.0085, 0.1], [0.0155, 0.108], [0.0155, 0.126], [0.0085, 0.136], [0.0105, 0.2], [0.0185, 0.29], [0.0125, 0.4], [0.008, 0.458], [0.0155, 0.468], [0.0155, 0.488], [0.008, 0.498], [0.0095, 0.62], [0.013, 0.7], [0.009, 0.81], [0.0085, 1]], { sides: n > 1 ? Math.round(9 * K()) : n > 0 ? 6 : 5, sub: 1, r: 0, u: 0.05 }));
@@ -444,7 +464,7 @@ export function finerMonu(Base) {
     constructor(M) { super(M); this.fino = true; this.far = 0; this.least = 0; this.grain = false; this.tris = 0; this.mal = new Map(); }
     _b(mat) { let b = this.mal.get(mat); if (!b) { this.buf(mat); this.mal.set(mat, b = new Malla(256)); } b.e = this.m.elements; return b; }
     size() { const e = this.m.elements; return Math.hypot(e[0], e[1], e[2]); }
-    near(y, x = 0, z = 0) { const e = this.m.elements, h = e[1] * x + e[5] * y + e[9] * z + e[13] + this.far * 0.5, u = Q.detail >= 5 ? 1.3 : 1; return Math.max(this.least, h < 3.05 * u ? 2 : h < 6.6 * u ? 1 : 0); }
+    near(y, x = 0, z = 0) { const e = this.m.elements, h = e[1] * x + e[5] * y + e[9] * z + e[13] + this.far * 0.5, u = Q.detail >= 5 ? 1.3 : 1; if (half()) return h < 3.05 ? 1 : 0; return Math.max(this.least, h < 3.05 * u ? 2 : h < 6.6 * u ? 1 : 0); }
     box(mat, x, y, z, sx, sy, sz, skip = '') { if (sx < 0 || sy < 0 || sz < 0 || Math.abs(this.size() - 1) > 0.02 || block(this, mat, x - sx / 2, y, z - sz / 2, x + sx / 2, y + sy, z + sz / 2, skip.replace('u', 't').replace('d', 'u')) < 0) super.box(mat, x, y, z, sx, sy, sz, skip); }
     edges(mat, pts, z0, z1, close) { const P = close ? [...pts, pts[0]] : pts, n = P.length; let run = [P[0]]; for (let i = 1; i < n; i++) { run.push(P[i]); const a = P[i - 1], b = P[i], c = P[i + 1]; if (!c || ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / ((Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) * (Math.hypot(c[0] - b[0], c[1] - b[1]) || 1)) < 0.88) { this.edge(mat, run, z0, z1); run = [b]; } } }
     loft(mat, groups, seg = 12, x = 0, z = 0, ez = 1) {
@@ -483,7 +503,7 @@ export function finerMonu(Base) {
   };
 }
 /** How many segments an arch needs to look round: never fewer than it had. */
-export const archSegs = (segs, span) => segs > 40 ? segs : Math.max(segs, 2 * Math.round(clamp(Math.PI * span / 4 / (Q.detail >= 5 ? 0.035 : 0.055), segs / 2, segs * (Q.detail >= 5 ? 2 : 1.4))));
+export const archSegs = (segs, span) => segs > 40 || half() ? segs : Math.max(segs, 2 * Math.round(clamp(Math.PI * span / 4 / (Q.detail >= 5 ? 0.035 : 0.055), segs / 2, segs * (Q.detail >= 5 ? 2 : 1.4))));
 /** The front (and back) of a wall round an opening, with the arris worn. op: the opening, walked up, over and down. Gives back the outline the wall must leave free, and how much the lip takes. */
 export function arris(b, mat, op, zf, zb, closed = false) { op = clean(op, closed); const r = Math.min(0.016, wear(mat) * 1.25); if (zf !== null) lip(b, mat, op, zf, r, closed, 1); if (zb !== null) lip(b, mat, op, zb, r, closed, -1); return { out: aside(op, r, closed), r }; }
 /** A moulding that follows a plan [[x, z], ...], outside on the right hand; mit: its mitres, out: the outward direction of each stretch. */
@@ -500,7 +520,7 @@ function vein(b, mat, at, L, w, h) {
 }
 /** The carved capital of a Nasrid column: a drum bound by a band of loops, and over it a square block of leaves with a cone at each corner. From y up, h tall; r: the shaft. */
 export function nasrid(b, mat, x, y, z, r, h) {
-  const top = Q.detail >= 5, W = top ? 64 : 40, H = top ? 14 : 9, R = t => t < 0.36 ? 0.93 + 0.09 * t / 0.36 : t < 0.5 ? 1.02 + (t - 0.36) / 0.14 * 0.09 : 1.11 + (t - 0.5) / 0.5 * 0.33, S = t => t < 0.3 ? 0 : t < 0.52 ? (t - 0.3) / 0.22 * 0.85 : 0.85 + (t - 0.52) * 0.22;
+  const top = Q.detail >= 5, W = top ? 64 : half() ? 24 : 40, H = top ? 14 : half() ? 6 : 9, R = t => t < 0.36 ? 0.93 + 0.09 * t / 0.36 : t < 0.5 ? 1.02 + (t - 0.36) / 0.14 * 0.09 : 1.11 + (t - 0.5) / 0.5 * 0.33, S = t => t < 0.3 ? 0 : t < 0.52 ? (t - 0.3) / 0.22 * 0.85 : 0.85 + (t - 0.52) * 0.22;
   const at = (a, t) => { const C = Math.cos(-a), Z = Math.sin(-a), sq = 1 / Math.max(Math.abs(C), Math.abs(Z)), k = r * R(t) * (1 + (sq - 1) * S(t)); return new THREE.Vector3(x + C * k, y + t * h, z + Z * k); }, row = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
   b.grid(mat, row(W, i => row(H, t => at(i * TAU, t))), { closed: true }); const m = top ? 12 : 8;
   for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; vein(b, mat, at, row(m, t => { const g = Math.PI * (1.18 - 1.36 * t); return [a - Math.cos(g) * 0.31, 0.12 + Math.sin(g) * 0.17]; }), r * 0.13, r * 0.075); if (top) vein(b, mat, at, row(4, t => [a, 0.03 + t * 0.17]), t => r * 0.16 * Math.sin(0.35 + t * 2.6), r * 0.06); }
@@ -511,7 +531,7 @@ export function nasrid(b, mat, x, y, z, r, h) {
 }
 /** The leaves of a Roman capital: two crowns of acanthus that curl outwards, and a volute under each corner. */
 export function acanthus(b, mat, x, y, z, r, h) {
-  const top = Q.detail >= 5, nu = top ? 12 : 8, nv = top ? 14 : 9;
+  const top = Q.detail >= 5, nu = top ? 12 : half() ? 4 : 8, nv = top ? 14 : half() ? 6 : 9;
   for (const [n, ph, l, w, d0] of [[8, 0, 0.36, 0.41, 0.95], [8, 0.5, 0.62, 0.36, 0.93]]) for (let i = 0; i < n; i++) { const a = (i + ph) / n * TAU, sa = Math.sin(a), ca = Math.cos(a), L = h * l, c = r * 0.13;
     b.grid(mat, Array.from({ length: nu + 1 }, (_, p) => { const s = p / nu * 2 - 1; return Array.from({ length: nv + 1 }, (_, q) => { const t = q / nv, k = Math.min(1, t / 0.6), g = Math.max(0, t - 0.6) / 0.4 * 3.5, m = 1 - 0.45 * (g / 3.5) ** 2, u = s * r * w * (0.82 + 0.3 * Math.sin(k * 2.5)) * m, d = r * (d0 + 0.1 * k * k * (l > 0.5 ? 1.7 : 1)) + c * (1 - Math.cos(g)) + r * (0.035 * Math.cos(s * Math.PI * 3) * (1 - 0.5 * k) + 0.05 - 0.16 * s * s * s * s * (1 - g / 5)); return new THREE.Vector3(x + sa * d + ca * u, y + L * k + c * Math.sin(g), z + ca * d - sa * u); }); })); }
   for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * TAU, sa = Math.sin(a), ca = Math.cos(a), at = (d, e) => new THREE.Vector3(x + sa * d * r, y + e * h, z + ca * d * r), P = [at(1.0, 0.42), at(1.1, 0.62)]; for (let j = 0; j <= 12; j++) { const t = j / 12, g = Math.PI * (0.95 - 2.9 * t), q = 0.25 * (1 - 0.8 * t); P.push(at(1.5 + Math.cos(g) * q, 0.725 + Math.sin(g) * q * r / h)); } b.tube(mat, P, t => r * (0.09 - 0.045 * t), 7); }

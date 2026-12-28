@@ -12,9 +12,41 @@ import { vault, houseRow } from './lib.js';
 import { buildReal, framed, closeStreet } from './real.js';
 import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
+import { lienzo, escribe, letrerillo } from '../rotulo.js';
 
 export const COLD = 0xe4ecff;
 const T = 0.6;                                         // thickness of the walls between rooms
+
+/** A wisp of straw: n stalks of about `len` m that leave the origin along +Y and open by `spread`; flat ones lie on the floor. */
+export function paja(n, len, spread = 0.6, seed = 1, flat = 0) {
+  let a = seed * 9301 + 49297; const r = () => (a = (a * 1664525 + 1013904223) % 4294967296) / 4294967296, V = [], C = [], c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const q = r() * 6.283, L = len * (0.6 + 0.6 * r()), w = 0.0035 + 0.003 * r(); c.setHSL(0.115 + 0.02 * r(), 0.45, 0.42 + 0.2 * r());
+    const s = flat ? [Math.cos(q) * flat * Math.sqrt(r()), 0.006 + 0.03 * r(), Math.sin(q) * flat * Math.sqrt(r())] : [Math.cos(q) * 0.02, 0, Math.sin(q) * 0.02], k = r() * spread, t = r() * 6.283, d = flat ? [Math.cos(t), 0.12 * r(), Math.sin(t)] : [Math.sin(k) * Math.cos(q), Math.cos(k), Math.sin(k) * Math.sin(q)], e = s.map((v, j) => v + d[j] * L), o = [-d[2] * w, flat ? 0 : w, d[0] * w];
+    V.push(s[0] - o[0], s[1] - o[1], s[2] - o[2], s[0] + o[0], s[1] + o[1], s[2] + o[2], e[0], e[1], e[2]); for (let j = 0; j < 3; j++) C.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+  const o = new THREE.Group(); o.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }))); return o;
+}
+
+/** Olavide's plan of the lower floor, in chalk on the wall, to scale: 0.05 m to the metre. What he paces he draws. */
+function planoTiza() {
+  const W = 512, Hh = 384, k = 12.4, c = lienzo(W, Hh, g => {
+    const X = x => 40 + (x + 36) * k, Y = z => 26 + (z - 24) * 8.6; let a = 7; const r = () => (a = (a * 16807) % 2147483647) / 2147483647 - 0.5; g.lineCap = 'round';
+    const line = (x0, y0, x1, y1, w = 2.6) => { const n = Math.max(2, Math.hypot(x1 - x0, y1 - y0) / 7 | 0); for (let p = 0; p < 2; p++) for (let i = 0; i < n; i++) { g.strokeStyle = `rgba(240,240,230,${0.5 + r() * 0.5})`; g.lineWidth = w * (0.7 + r() * 0.5); g.beginPath(); g.moveTo(x0 + (x1 - x0) * i / n + r() * 1.6, y0 + (y1 - y0) * i / n + r() * 1.6); g.lineTo(x0 + (x1 - x0) * (i + 1) / n + r() * 1.6, y0 + (y1 - y0) * (i + 1) / n + r() * 1.6); g.stroke(); } };
+    const rm = (x0, z0, x1, z1) => { line(X(x0), Y(z0), X(x1), Y(z0)); line(X(x1), Y(z0), X(x1), Y(z1)); line(X(x1), Y(z1), X(x0), Y(z1)); line(X(x0), Y(z1), X(x0), Y(z0)); };
+    rm(-36, 34, -7.7, 37.6); rm(-22, 24, -12, 33.4); rm(-29.4, 25, -22.6, 29); rm(-10.3, 24, -7.7, 33.4); rm(-34.5, 51.1, -25.5, 58.7); for (let i = 0; i < 3; i++) { rm(-35, 38.6 + i * 4, -31.4, 42.2 + i * 4); rm(-28.6, 38.6 + i * 4, -25, 42.2 + i * 4); } rm(-16, 38.2, -12.4, 41); for (let i = 0; i < 7; i++) line(X(-10), Y(26 + i), X(-8), Y(26 + i), 1.6);
+    for (let i = 1; i < 7; i++) line(X(-36 + i * 4.2), Y(35.2), X(-36 + i * 4.2), Y(36.4), 2);
+    const t = (s, x, y, h, o = {}) => escribe(g, s, x, y, h, { mano: 'tiza', col: '#f1f0e6', ...o }); t('42 pasos', X(-22), Y(37), 15); t('EL PATIO', X(-2.4), Y(27), 15); t('el libro', X(-2.4), Y(30.4), 14); t('EL RÍO', X(-8), Y(55), 22); t('por aquí el agua', X(-9), Y(49), 14); t('ESCALA', X(-15), Y(44.2), 13); line(X(-20), Y(45.6), X(-10), Y(45.6), 3); for (let i = 0; i <= 2; i++) line(X(-20 + i * 5), Y(45), X(-20 + i * 5), Y(46.2), 2.4);
+    line(X(-24), Y(53), X(-14), Y(53), 2.2); line(X(-14), Y(53), X(-15), Y(52.2), 2.2); line(X(-14), Y(53), X(-15), Y(53.8), 2.2); for (let i = 0; i < 5; i++) { const y = Y(57 + i * 0.9); for (let x = X(-22); x < X(6); x += 22) { line(x, y, x + 9, y - 3, 1.5); line(x + 9, y - 3, x + 18, y, 1.5); } }
+  }), m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 4;
+  const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.8), new THREE.MeshStandardMaterial({ map: m, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }))); return o;
+}
+/** A chalk line across the floor, with its number. */
+function raya(n) {
+  const c = lienzo(128, 96, g => { g.lineCap = 'round'; for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(240,240,230,${0.35 + (i * 37 % 60) / 100})`; g.lineWidth = 5; g.beginPath(); g.moveTo(8 + (i * 13 % 9), 80 + (i * 7 % 5)); g.lineTo(118 - (i * 11 % 14), 78 + (i * 5 % 6)); g.stroke(); } escribe(g, String(n), 64, 58, 40, { mano: 'tiza', col: '#f1f0e6' }); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.54), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 })), o = new THREE.Group(); m.rotation.x = -Math.PI / 2; o.add(m); return o;
+}
 
 export const FRAMES = w => ({
   P: framed(w, 7.8, 16, 0),            // the steps, the hall of the drowned postern and the culvert: the river end of the Callejon
@@ -136,11 +168,16 @@ export default {
     for (let i = 0; i < 3; i++) w.dyn(P.barril({}), -12.7, 25.2 + i * 0.8, 0, L); w.dyn(P.cantaro({ kind: 'botijo' }), -13.6, 24.9, 0, L);
     w.add(P.moto({}), -13.7, 32, 60, L); w.add(P.silla({ seed: 1 }), -20.6, 25.4, 70, L);
     box('madera', 1.5, 0.85, 0.7, -17, L + 0.42, 27.4); H.llavero = w.add(P.llavero({ n: 13 }), -17.2, 27.4, 0, L + 1.42); w.add(P.candil({}), -16.5, 27.4, 20, L + 0.85); box('madera', 0.04, 0.75, 0.04, -17.2, L + 1.2, 27.25, 0, deco); box('madera', 0.04, 0.04, 0.3, -17.2, L + 1.5, 27.35, 0, deco);
+    // the friar of straw they burnt for want of the real one: on a chest, with his back to the shelf, and what falls off him on the floor
+    box('madera', 1.25, 0.4, 0.62, -19.3, L + 0.2, 29.98); box('maderaClara', 1.31, 0.07, 0.68, -19.3, L + 0.435, 29.98); for (const x of [-0.42, 0.42]) box('hierro', 0.05, 0.42, 0.64, -19.3 + x, L + 0.215, 29.98, 0, deco); w.add(paja(260, 0.2, 0, 5, 0.95), -19.3, 29.35, 0, L); w.add(paja(70, 0.16, 0, 9, 0.5), -18.2, 29.5, 0, L);
+    box('madera', 0.04, 0.62, 0.04, -20.8, L + 2.75, 28.7, 0, deco); w.add(P.candil({}), -20.8, 28.7, 40, L + 2.3); w.lamp([-20.7, L + 2.35, 28.55], { intensity: 0.85, range: 6 });
     lantern(-17, 33.4, 180, L, { k: 0.55, range: 7.5, hy: 2.5 }); sign('Decomisos', -15.2, L + 2.3, 33.36, 180);
     w.door('decomisos', K.door({ w: 1.56, h: 2.26, kind: 'plank', t: T - 0.1 }), -17, 33.7, 180, { y: L, locked: true, pins: 3, kind: 'hierro', title: 'Decomisos, por dentro', needs: 'ganzuas', needsText: 'Las ganzúas están ahí mismo, encima de la mesa.' });
 
     room(-36, 34, -7.7, 37.6, { y: L, h: 3.6, n: [[-17, 1.6, 2.3], [-9, 2.6, 3.6]], s: [[-30, 2.62, 3.6], [-14.2, 2.4, 2.6], [-22.4, 1.8, 2.4]], e: [], w: [] });
     lantern(-26, 34, 0, L, { hy: 2.6 }); lantern(-12.2, 34, 0, L, { hy: 2.6, k: 0.9 }); lantern(-34.6, 37.6, 180, L, { hy: 2.6, k: 0.8 });
+    // the passage, paced by don Pablo de Olavide: a line of chalk every seven steps, and at forty-two the plan of it all on the wall
+    for (let i = 1; i < 7; i++) w.add(raya(i * 7), -36 + i * 4.2, 36.55, 180, L + 0.012); w.add(planoTiza(), -10.4, 37.585, 180, L + 1.75);
     room(-16, 38.2, -12.4, 41, { y: L, h: 2.9, s: [], e: [], w: [] }); cabinets(-14.2, 40.6, 180, 6, L, 2);   // dark: a filing room without a lamp
     room(-23.6, 38.2, -21.2, 40, { y: L, h: 2.6, s: [], e: [], w: [] });
     for (const x of [-28, -19.6]) { pier(x, 34.3, L, 3.6, 0.7); pier(x, 37.3, L, 3.6, 0.7); }
@@ -219,12 +256,17 @@ export default {
     w.ground('losa', 17, 9, 37, 9.7, D - 0.3); w.ground('piedraHumeda', 17, 9.7, 37, 19, D - 0.6);
     wall('z', 16.7, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' }); wall('z', 37.3, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' });
     wall('x', 19.3, 16.4, 37.6, D - 0.6, dh + 0.6, [[27, 5.55, 5.6]], { mat: 'piedraHumeda', floor: 'piedraHumeda' }); box('ladrillo', 21.2, 0.3, 18.7, 27, D + dh + 0.15, 10.2, 0, { nav: false });
-    for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 34, D - 0.12, { reflect: true });
+    for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 62, D - 0.12, { reflect: true });
     w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); for (const B2 of [w.boxes, w.navBoxes]) { const i = B2.findIndex(b => Math.abs(b.size[0] - 4) < 0.01 && Math.abs(b.size[2] - 0.2) < 0.01 && Math.abs(b.pos[2] - 35.3) < 0.01); if (i >= 0) B2.splice(i, 1); }   // the panel has its own moving box
     { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); W.point('rueda', s.x, s.z, D - 0.6, 180); W.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
     lantern(17, 6, 90, D, { k: 0.7 }); lantern(37, 7.5, -90, D, { k: 0.7 }); for (let i = 0; i < 4; i++) w.dyn(P.barril({}), 18 + (i % 2) * 0.8, 2.4 + (i > 1 ? 0.8 : 0), 0, D); w.add(P.rejilla({}), 24, 8, 0, D + 0.02);
     // the buried river beyond
-    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); box('piedraHumeda', 13.2, 9, T, 27, D + 3.4, 36.2); w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11 }); { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
+    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); for (const s of [-1, 1]) box('piedraHumeda', 3.5, 9, T, 27 + s * 4.86, D + 3.4, 36.2); box('piedraHumeda', 6.4, 3.3, T, 27, D + 6.32, 36.2);
+    w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11, halo: false });
+    // the arch it leaves by, and the vault that goes on into the dark
+    w.add(w.U.arch({ span: 5, h: 4.6, depth: 0.9, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, 36.2, 180, D - 0.6); for (const x of [23.9, 30.1]) box('ladrillo', 0.6, 5.4, 26, x, D + 2, 49.6); box('ladrillo', 6.8, 0.4, 26, 27, D + 4.3, 49.6, 0, { nav: false }); w.ground('piedraHumeda', 24, 36, 30, 62.6, D - 0.6); box('negro', 6.8, 5.4, 0.3, 27, D + 2, 62.6);
+    for (const z of [42, 48, 54]) w.add(w.U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); w.blocker([5.4, 5, 0.3], [27, D + 1.9, 38]);
+    { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
 
     w = W;
 
@@ -246,6 +288,8 @@ export default {
     pt('camSala', 2.6, 15.6, 2.7); pt('camDock', -2.6, 4.2, 2.0); pt('camLucero', 1.3, 10.4, 1.9); pt('camVela', 3.0, 5.6, 2.2); pt('camOferta', 0.95, 8.9, 1.75); pt('camEspe', -1.6, 7.3, 1.75);
     pt('reflexion', -26.4, 26, 0, 180); pt('ortizRef', -26.5, 22.3, 0, 0); pt('reja', -27.4, 26.1, 0); pt('camRef', -24.8, 28.1, 2.3);
     pt('desague', -27, 27, L, 90); pt('rosario2', -24.4, 27.6, L, -120); pt('decomisos', -20.4, 27, L, 90); pt('mesaGanzuas', -17, 28.3, L, 180); pt('trasDecomisos', -17, 35.4, L, 180);
+    pt('estatua', -19.3, 29.72, L, 180); pt('estEspe', -18.75, 28.2, L, 0); pt('estCam', -17.2, 27.3, L + 1.65); pt('estMira', -19.3, 29.7, L + 0.95);
+    pt('olavide', -10.8, 36.75, L, -90); pt('olaIni', -12.6, 36.75, L, 90); pt('olaEspe', -12.1, 35.7, L, 90); pt('olaCam', -13.9, 35.0, L + 1.6); pt('olaMira', -10.9, 36.9, L + 1.25); pt('olaBCam', -10.4, 35.05, L + 1.7); pt('olaPlano', -10.4, 37.58, L + 1.75);
     pt('pas1', -34.2, 35.8, L); pt('pas2', -24, 35.8, L); pt('pas3', -11, 35.8, L); pt('escAbajo', -9, 34.8, L); pt('escArriba', -9, 24.8, 0, 180);
     H.quiet = [w.lamp([-28.4, L + 2.5, 54], { intensity: 1, range: 6 })];   // light without a halo: the candles are out of the picture
     pt('honda', -30, 39.4, L, 0); pt('loli', B.anchor('lock3').x - 1.4, h3.z, L, 90); pt('loliFuera', -29.5, B.anchor('lock3').z, L); pt('mateo', -30, 56, L + 0.3, 180); pt('anteMateo', -30, 53.9, L, 0); pt('cadena', -30, 54.8, L + 0.5); pt('camMateo', -27.2, 52.4, L + 2.2);

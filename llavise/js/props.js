@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
 import { tintPiece } from './mats.js';
-import { fine, Malla, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
+import { fine, half, plain, twofold, Malla, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 
@@ -31,7 +31,7 @@ function geo(p, n, u, idx) {
 }
 // Box centred on the origin. UVs in metres, or 0..1 per face with unit = true. skip: faces to leave out, any of 'xXyYzZ' (capital = positive side)
 function box(w, h, d, { unit = false, skip = '' } = {}) {
-  if (!unit && fine()) { const m = min(w, h, d); if (m >= 0.009) return cuboid(w, h, d, min(0.005, m * 0.22), skip); }
+  if (!unit && fine()) { const m = min(w, h, d); if (m >= (half() ? 0.018 : 0.009)) return cuboid(w, h, d, min(0.005, m * 0.22), skip); }
   const p = [], n = [], u = [], ix = [], x = w / 2, y = h / 2, z = d / 2;
   const f = (k, N, a, b, c, e, uw, vh) => { if (skip.includes(k)) return; const o = p.length / 3; p.push(...a, ...b, ...c, ...e); for (let i = 0; i < 4; i++) n.push(...N); if (unit) uw = vh = 1; u.push(0, 0, uw, 0, uw, vh, 0, vh); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); };
   f('Z', [0, 0, 1], [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z], w, h); f('z', [0, 0, -1], [x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z], w, h);
@@ -41,7 +41,7 @@ function box(w, h, d, { unit = false, skip = '' } = {}) {
 }
 // Profile [[r, y], ...] walked bottom to top on the outside (and down again on the inside). Creases by themselves at sharp corners.
 function lathe(pts, seg = 12, { flat = false, phase = 0, rmod = null, sx = 1, sz = 1 } = {}) {
-  if (!flat && !rmod && seg > 3 && fine()) { const R = max(...pts.map(q => q[0])), g = new Malla(256), u5 = Q.detail >= 5; turn(g, 0, 0, 0, pts, { sides: sidesOf(R, R < 0.03 ? 1 : 2), sub: R < 0.03 ? 1 : pts.length > 7 && !u5 ? 2 : 3, r: min(0.004, R * 0.07), ph: phase, u: TAU * R }); const q = g.geometry(); if (sx !== 1 || sz !== 1) q.scale(sx, 1, sz); return q; }
+  if (!flat && !rmod && seg > 3 && fine()) { const R = max(...pts.map(q => q[0])), g = new Malla(256), u5 = Q.detail >= 5; turn(g, 0, 0, 0, pts, { sides: sidesOf(R, R < 0.03 ? 1 : 2), sub: R < 0.03 || half() ? 1 : pts.length > 7 && !u5 ? 2 : 3, r: min(0.004, R * 0.07), ph: phase, u: TAU * R }); const q = g.geometry(); if (sx !== 1 || sz !== 1) q.scale(sx, 1, sz); return q; }
   const m = pts.length - 1, N = [], L = [0], p = [], n = [], u = [], ix = [];
   for (let i = 0; i < m; i++) { const dr = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = hypot(dr, dy) || 1e-6; N.push([dy / l, -dr / l]); L.push(L[i] + l); }
   const R = max(...pts.map(q => q[0]));
@@ -59,10 +59,10 @@ function lathe(pts, seg = 12, { flat = false, phase = 0, rmod = null, sx = 1, sz
   }
   return geo(p, n, u, ix);
 }
-function smooth(pts, n, closed = false) { return new THREE.CatmullRomCurve3(pts.map(q => q.isVector3 ? q : V(...q)), closed, 'centripetal').getPoints(fine() ? n * 2 : n); }
+function smooth(pts, n, closed = false) { return new THREE.CatmullRomCurve3(pts.map(q => q.isVector3 ? q : V(...q)), closed, 'centripetal').getPoints(half() ? Math.ceil(n * 1.4) : fine() ? n * 2 : n); }
 // Tube along points; r a number or f(t). phase rotates the section
 function tube(pts, r, sides = 6, { closed = false, cap = false } = {}) {
-  pts = pts.map(q => q.isVector3 ? q : V(...q)); if (fine()) { const R = typeof r === 'number' ? r : r(0.5); sides = max(sides, R < 0.004 ? 4 : R < 0.009 ? 5 : R < 0.018 ? 7 : R < 0.04 ? 9 : 12) + (Q.detail >= 5 ? 2 : 0); }
+  pts = pts.map(q => q.isVector3 ? q : V(...q)); if (half()) { const R = typeof r === 'number' ? r : r(0.5); sides = max(sides, R < 0.009 ? 4 : R < 0.018 ? 5 : R < 0.04 ? 7 : 10); } else if (fine()) { const R = typeof r === 'number' ? r : r(0.5); sides = max(sides, R < 0.004 ? 4 : R < 0.009 ? 5 : R < 0.018 ? 7 : R < 0.04 ? 9 : 12) + (Q.detail >= 5 ? 2 : 0); }
   if (closed && pts[0].distanceTo(pts[pts.length - 1]) > 1e-5) pts.push(pts[0].clone());
   const m = pts.length, T = pts.map((q, i) => closed && (i === 0 || i === m - 1) ? pts[1].clone().sub(pts[m - 2]).normalize() : pts[min(i + 1, m - 1)].clone().sub(pts[max(i - 1, 0)]).normalize());
   let nn = abs(T[0].y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0); const p = [], n = [], u = [], ix = [], R = i => typeof r === 'function' ? r(i / (m - 1)) : r;
@@ -77,11 +77,11 @@ function tube(pts, r, sides = 6, { closed = false, cap = false } = {}) {
   return geo(p, n, u, ix);
 }
 const rod = (a, b, r, sides = 4, cap = false) => tube([a, b], r, sides, { cap });
-const ringPts = (r, n, plane = 'xy') => Array.from({ length: n = fine() ? max(n, min(48, round(n * 1.8))) : n }, (_, i) => { const a = i / n * TAU, c = cos(a) * r, s = sin(a) * r; return plane === 'xy' ? V(c, s, 0) : plane === 'xz' ? V(c, 0, s) : V(0, c, s); });
+const ringPts = (r, n, plane = 'xy') => Array.from({ length: n = half() ? max(n, min(20, round(n * 1.4))) : fine() ? max(n, min(48, round(n * 1.8))) : n }, (_, i) => { const a = i / n * TAU, c = cos(a) * r, s = sin(a) * r; return plane === 'xy' ? V(c, s, 0) : plane === 'xz' ? V(c, 0, s) : V(0, c, s); });
 const torus = (r, t, n = 12, sides = 4, plane = 'xy') => tube(ringPts(r, n, plane), t, sides, { closed: true });
 // Sheet from f(u, v) -> [x, y, z]; UVs scaled to (us, vs)
 function sheet(nu, nv, f, us = 1, vs = 1) {
-  if (fine() && max(nu, nv) > 2) { const k = Q.detail >= 5 ? 4 : 3; if (nu > 1) nu *= k; if (nv > 1) nv *= k; }
+  if (fine() && max(nu, nv) > 2) { const k = Q.detail >= 5 ? 4 : half() ? nu * nv > 60 ? 1 : 2 : 3; if (nu > 1) nu *= k; if (nv > 1) nv *= k; }
   const p = [], u = [], ix = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...f(i / nu, j / nv)); u.push(i / nu * us, j / nv * vs); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; ix.push(a, a + 1, b + 1, a, b + 1, b); }
@@ -102,14 +102,14 @@ function loft(secs, sides = 10, { cap = true } = {}) {
 // Flat plate cut from a 2D outline [[x, y], ...] (holes: list of outlines), depth along Z, centred
 function plate(out, depth, holes = []) {
   const S = new THREE.Shape(out.map(q => new THREE.Vector2(...q))); holes.forEach(h => S.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(...q)))));
-  const bev = depth > 0.01 && fine() ? min(0.004, depth * 0.2) : 0;
+  const bev = depth > (half() ? 0.02 : 0.01) && fine() ? min(0.004, depth * 0.2) : 0;
   const g = depth ? new THREE.ExtrudeGeometry(S, bev ? { depth: depth - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 1, curveSegments: 1 } : { depth, bevelEnabled: false, curveSegments: 1 }) : new THREE.ShapeGeometry(S, 1);
   if (depth) g.translate(0, 0, bev - depth / 2);
   if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
   g.clearGroups(); return g;
 }
 function ball(r, detail = 0, exact = false) { // icosphere with smooth normals
-  if (fine() && detail < 2 && !exact) detail++;
+  if (fine() && detail < (half() ? 1 : 2) && !exact) detail++;
   const s = new THREE.IcosahedronGeometry(1, detail), P = s.attributes.position, p = [], n = [], u = [], ix = [], seen = new Map();
   for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], k = v.map(q => q.toFixed(3)).join(); if (!seen.has(k)) { seen.set(k, p.length / 3); p.push(v[0] * r, v[1] * r, v[2] * r); n.push(...v); u.push(Math.atan2(v[0], v[2]) * r, v[1] * r); } ix.push(seen.get(k)); }
   return geo(p, n, u, ix);
@@ -308,7 +308,7 @@ export function makeProps(M) {
   const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
-  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, PZ[n].clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
+  const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && (!half() || /^farol$|^brazo/.test(n)) && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (M.piezas[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
@@ -320,21 +320,21 @@ export function makeProps(M) {
   };
   const orb = (r, k) => { const g = new Malla(160); turn(g, 0, 0, 0, Array.from({ length: 8 }, (_, i) => { const a = (i / 7 - 0.5) * PI; return [i % 7 ? cos(a) * r * (i === 6 ? 0.94 : 1) : 0, sin(a) * r * 0.96]; }), { sides: k, sub: 1, r: 0, u: TAU * r }); return g.geometry(); };   // an orange, a little flat
   const flame = (b, x, y, z, s = 1) => b.add(M.llama, lathe([[0, 0], [0.011, 0.012], [0.009, 0.026], [0, 0.056]], 5), x, y, z, 0, 0, 0, s);
-  const fruit = (b, x, y, z, r = 0.08, top = false, k = 10) => b.add(M.naranja, fine() && r < 0.07 ? orb(r * 1.04, top ? 14 : k) : top === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, top || (r > 0.07 && Q.level !== 'low') ? 2 : 1), x, y, z, top ? sin(x * 9) * 0.3 : x * 9, y * 7, top ? sin(z * 9) * 0.3 : z * 5);
+  const fruit = (b, x, y, z, r = 0.08, top = false, k = 10) => b.add(M.naranja, fine() && !half() && r < 0.07 ? orb(r * 1.04, top ? 14 : k) : top === 'top' ? lathe([[r * 0.62, -r * 0.8], [r * 0.92, -r * 0.4], [r * 1.03, 0], [r * 0.92, r * 0.4], [r * 0.62, r * 0.8], [0, r]], 10) : ball(r * 1.04, top || (r > 0.07 && Q.level !== 'low') ? 2 : 1), x, y, z, top ? sin(x * 9) * 0.3 : x * 9, y * 7, top ? sin(z * 9) * 0.3 : z * 5);
 
   // ---------------- green things
   // On high and ultra a plant is one mesh of bent sprigs with single leaves and flowers standing out of it (single ones only with the sculpted sheet).
-  const lush = Q.detail >= 5 ? 1.55 : 1, unit = d => { const l = hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
+  const lush = Q.detail >= 5 ? 1.55 : 1, full = () => fine() && !half(), unit = d => { const l = hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
   const DIR = (R, d, k) => unit([d[0] + R.r(-k, k), d[1] + R.r(-k, k), d[2] + R.r(-k, k)]);
   P.naranjo = ({ h = 4.5, seed = 1, fruit: nf = 14, alcorque = true, pick = 0 } = {}) => {
     const b = new Build(), R = rng(seed), k = h / 4.5, rx = 1.42 * k * R.r(0.94, 1.06), ry = 1.2 * k, cy = h - ry * 1.02, lean = V(R.r(-0.1, 0.1), 0, R.r(-0.1, 0.1)), C = V(lean.x, cy, lean.z), fork = cy - ry * 0.86;
-    if (!fine()) b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 10));
-    const wood = fine() ? new Malla(2048) : null; if (wood) trunk(wood, flow([[0, -0.03, 0], [lean.x * -0.2, fork * 0.2, lean.z * -0.15], [lean.x * -0.4, fork * 0.5, lean.z * -0.3], [lean.x * 0.3, fork * 0.8, lean.z * 0.3], [lean.x * 0.8, fork + 0.05, lean.z * 0.8]], 4), t => 0.105 * k * (0.94 + 0.75 * max(0, 1 - t * 5) ** 1.6 + (t > 0.78 ? (t - 0.78) * 0.9 : 0)), Q.detail >= 5 ? 26 : 18, seed);
+    if (!full()) b.add(M.tronco, tube(smooth([[0, -0.02, 0], [lean.x * -0.4, fork * 0.45, lean.z * -0.3], [lean.x * 0.8, fork, lean.z * 0.8]], 4), t => 0.105 * k * (1.45 - 0.55 * min(1, t * 2.2)) * (t > 0.8 ? 1.12 : 1), 10));
+    const wood = full() ? new Malla(2048) : null; if (wood) trunk(wood, flow([[0, -0.03, 0], [lean.x * -0.2, fork * 0.2, lean.z * -0.15], [lean.x * -0.4, fork * 0.5, lean.z * -0.3], [lean.x * 0.3, fork * 0.8, lean.z * 0.3], [lean.x * 0.8, fork + 0.05, lean.z * 0.8]], 4), t => 0.105 * k * (0.94 + 0.75 * max(0, 1 - t * 5) ** 1.6 + (t > 0.78 ? (t - 0.78) * 0.9 : 0)), Q.detail >= 5 ? 26 : 18, seed);
     const a0 = R() * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3 + R.r(-0.3, 0.3); if (wood) { const s = sin(a), c = cos(a), X = lean.x, Z = lean.z; trunk(wood, flow([[X * 0.8, fork - 0.1, Z * 0.8], [X * 0.9 + s * 0.12 * k, fork + 0.13 * k, Z * 0.9 + c * 0.12 * k], [X + s * 0.32 * k, fork + 0.4 * k, Z + c * 0.32 * k], [X + s * 0.8 * k, fork + 0.95 * k, Z + c * 0.8 * k]], 3), t => k * (0.082 - t * 0.055), 10, seed + i); for (const q of [-0.8, 0.7]) trunk(wood, flow([[X + s * 0.32 * k, fork + 0.4 * k, Z + c * 0.32 * k], [X + sin(a + q * 0.5) * 0.55 * k, fork + 0.6 * k, Z + cos(a + q * 0.5) * 0.55 * k], [X + sin(a + q) * 0.95 * k, fork + 0.72 * k, Z + cos(a + q) * 0.95 * k]], 2), t => k * (0.036 - t * 0.022), 7, seed + q); continue; } b.add(M.tronco, tube([[lean.x * 0.8, fork - 0.07, lean.z * 0.8], [lean.x + sin(a) * 0.28 * k, fork + 0.32 * k, lean.z + cos(a) * 0.28 * k], [lean.x + sin(a) * 0.75 * k, fork + 0.85 * k, lean.z + cos(a) * 0.75 * k]], t => k * (0.07 - t * 0.035), 6)); }
     if (wood) b.add(M.tronco, wood.geometry());
     const f1 = R() * 9, f2 = R() * 9, wob = d => 1 + 0.075 * sin(d.x * 3.1 + f1) * cos(d.z * 2.7 + f2) + 0.06 * sin(d.y * 4.3 + d.x * 2 + f2);
     const place = (d, s) => { const w = wob(d) * s, y = d.y < 0 ? d.y * 0.8 : d.y; return V(d.x * rx * w, y * ry * w, d.z * rx * w).add(C); };
-    const green = fine() ? new Malla(8192) : null, hang = [], core = ball(1, 1, true); { const Q = core.attributes.position, d = V(0, 0, 0); for (let i = 0; i < Q.count; i++) { d.fromBufferAttribute(Q, i).normalize(); const p = place(d, green ? 0.5 : 0.76); Q.setXYZ(i, p.x, p.y, p.z); } const g = core.toNonIndexed(), U = g.attributes.uv; for (let i = 0; i < U.count; i += 3) { const a = R() * TAU; for (let j = 0; j < 3; j++) U.setXY(i + j, 0.5 + 0.42 * cos(a + j * TAU / 3), 0.5 + 0.42 * sin(a + j * TAU / 3)); } g.setIndex([...Array(U.count).keys()]); b.add(HO(), leafCell(g, LEAF.dense)); }
+    const green = full() ? new Malla(8192) : null, hang = [], core = ball(1, 1, true); { const Q = core.attributes.position, d = V(0, 0, 0); for (let i = 0; i < Q.count; i++) { d.fromBufferAttribute(Q, i).normalize(); const p = place(d, green ? 0.5 : 0.76); Q.setXYZ(i, p.x, p.y, p.z); } const g = core.toNonIndexed(), U = g.attributes.uv; for (let i = 0; i < U.count; i += 3) { const a = R() * TAU; for (let j = 0; j < 3; j++) U.setXY(i + j, 0.5 + 0.42 * cos(a + j * TAU / 3), 0.5 + 0.42 * sin(a + j * TAU / 3)); } g.setIndex([...Array(U.count).keys()]); b.add(HO(), leafCell(g, LEAF.dense)); }
     const n = 174, g = PI * (3 - sqrt(5));
     for (let i = 0; i < n; i++) {
       const y = 1 - (i + 0.5) / n * 1.93, q = sqrt(max(0, 1 - y * y)), a = i * g + R.r(-0.25, 0.25), d = V(sin(a) * q, y, cos(a) * q).normalize(), spike = i % 3 === 0, p = place(d, spike ? R.r(0.9, 1.01) : R.r(0.8, 0.95));
@@ -349,13 +349,13 @@ export function makeProps(M) {
     if (green) { crown(green, rng(seed + 31), C.toArray(), [rx, ry, rx], k, LEAF, M.hojas && M.enseres, hang); b.add(HO(), green.geometry()); }
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), 0, 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w)); }
     b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
-    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
+    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit' + Q.detail, () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
   P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, Q.level === 'low' ? 1 : 2), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
   P.palmera = ({ h = 9, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), top = h - 1.1, bx = R.r(-0.35, 0.35), bz = R.r(-0.35, 0.35), T = V(bx, top, bz);
-    if (fine()) { // a stem ringed by the scars of old fronds, a head of cut stalks, fronds that bend and are folded along their rib
+    if (full()) { // a stem ringed by the scars of old fronds, a head of cut stalks, fronds that bend and are folded along their rib
       const F = rng(seed + 5), wood = new Malla(4096), P = flow([[0, -0.05, 0], [bx * 0.03, top * 0.2, bz * 0.03], [bx * 0.2, top * 0.5, bz * 0.2], [bx * 0.55, top * 0.78, bz * 0.55], [bx, top, bz]], Q.detail >= 5 ? 26 : 16); trunk(wood, P, t => (t < 0.05 ? 0.3 - t * 1.6 : 0.215 + 0.03 * max(0, t - 0.85) / 0.15) + 0.014 * abs(((t * P.length * 0.5) % 1) - 0.5), Q.detail >= 5 ? 24 : 16, seed); turn(wood, bx, top - 0.35, bz, [[0.2, 0], [0.33, 0.2], [0.34, 0.42], [0.2, 0.6], [0, 0.72]], { sides: 18, sub: 2, r: 0.01, u: 2 });
       for (let i = 0; i < 44; i++) { const a = i * 2.39996, y = top - 0.32 + (i / 44) * 0.62, r = 0.3 - abs(i / 44 - 0.45) * 0.12; fineTube(wood, [[bx + sin(a) * (r - 0.06), y, bz + cos(a) * (r - 0.06)], [bx + sin(a) * (r + 0.05), y + 0.07, bz + cos(a) * (r + 0.05)], [bx + sin(a) * (r + 0.09), y + 0.17, bz + cos(a) * (r + 0.09)]], 0.045, 0.022, 5, { up: [0, 1, 0], taper: t => 1 - t * 0.35 }); } b.add(M.tronco, wood.geometry());
       const g = new Malla(4096), m = Q.detail >= 5 ? 12 : 9, n = Q.detail >= 5 ? 62 : 46, e0 = 0.012, C = LEAF.palm % 4, Rw = LEAF.palm >> 2;
@@ -372,7 +372,7 @@ export function makeProps(M) {
   };
   const pot = (b, x, y, z, r, h, mat, seg = 9) => (mat === CLAY && piece(b, 'tiesto', x, y, z, 0, x * 7, 0, [r / 0.278, h / 0.48, r / 0.278])) || b.add(mat, lathe([[r * 0.68, 0], [r * 0.84, h * 0.42], [r * 0.95, h * 0.77], [r * 1.06, h * 0.79], [r * 1.1, h * 0.87], [r * 1.07, h * 0.98], [r * 0.98, h], [r * 0.9, h * 0.97], [r * 0.85, h * 0.86], [0, h * 0.88]], seg + 4), x, y, z);
   const geranium = (b, x, y, z, r, R, n, cell, droop = 0) => {
-    if (fine()) { const g = new Malla(4096); for (let i = 0; i < n * 4; i++) R();   // the caller's dice roll on as they did
+    if (full()) { const g = new Malla(4096); for (let i = 0; i < n * 4; i++) R();   // the caller's dice roll on as they did
       fineGeranium(g, rng(x * 3.1 + z * 7.7 + r * 31 + cell), x, y, z, r, n, cell === LEAF.geraR, LEAF, M.hojas && M.enseres, { droop, trail: droop > 0.3 ? droop * 0.5 : 0, rim: r * 0.62, from: r * 0.32, way: droop > 0.6 ? [0, 1] : null, lod: r > 0.3 ? 2 : 1 }); b.add(HO(), g.geometry()); return; }
     for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), e = lerp(1.25, -0.25 - droop, i / n), d = V(sin(a) * cos(e), sin(e), cos(a) * cos(e)), s = r * R.r(1.15, 1.5), p = V(x, y, z).addScaledVector(d, r * 0.78); const f = d.clone().add(V(R.r(-0.4, 0.4), R.r(-0.2, 0.5), R.r(-0.4, 0.4))).normalize(); card(b, i % 4 === 3 ? LEAF.geraL : cell, p, f, R() * TAU, s, s, d.clone().add(V(0, 0.4, 0)).normalize()); } };
   P.maceta = ({ kind = 'floor', seed = 1 } = {}) => {
@@ -385,7 +385,7 @@ export function makeProps(M) {
   P.buganvilla = ({ w = 3, h = 2.5, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), n = round(min(190, 46 * sqrt(w * h))), f = [R() * 6, R() * 6];
     const reach = u => (0.45 + 0.3 * sin(u * 5 + f[0]) + 0.25 * sin(u * 11 + f[1])) * (1 - abs(u) ** 4 * 0.6);
-    if (fine()) { const g = new Malla(8192), F = rng(seed + 77), single = M.hojas && M.enseres, N1 = round(n * 1.9), m = lush > 1 ? 5 : 3;
+    if (full()) { const g = new Malla(8192), F = rng(seed + 77), single = M.hojas && M.enseres, N1 = round(n * 1.9), m = lush > 1 ? 5 : 3;
       const bunch = (c, X, Y, Z, N, S, d) => { sprig(g, c, X, Y, Z, ...N, S, d, F() * TAU, 0.05, F.r(0.1, 0.35)); if (!single) return;
         for (let j = 0; j < m; j++) { const a = F() * TAU, e = S * 0.46 * sqrt(F()), h = F.r(0.012, 0.04), x = X + cos(a) * e + d[0] * h, y = Y + sin(a) * e * 0.9 + d[1] * h, z = Z - (d[0] * cos(a) + d[1] * sin(a)) * e / max(0.4, d[2]) * 0.8 + d[2] * h; if (z < 0.02 && y < 0.2) continue; if (c === LEAF.bugan || j % 3 === 0) bract(g, x, y, z, unit([d[0] + F.r(-0.6, 0.6), d[1] + F.r(-0.3, 0.7), d[2]]), F.r(0.022, 0.031), F() * TAU, N); else oneLeaf(g, 'bugan', x, y, z, unit([F.r(-1, 1), F.r(-1, 0.3), F.r(0.2, 0.8)]), F.r(0.045, 0.065), F.r(-1, 1), N, 0.2, 0.3); } };
       for (let i = 0; i < N1; i++) { const u = ((i * 0.61803 + F() * 0.05) % 1) * 2 - 1, t = (i / N1) ** 0.85, len = h * max(0.25, reach(u)) * 1.15, y = 0.28 - t * (min(len, h) + 0.1) + F.r(-0.05, 0.05), z = 0.09 + 0.27 * sin(PI * min(1, t * 1.1 + 0.18)) * F.r(0.45, 1) * (0.85 + 0.3 * sin(u * 9 + f[0]) * sin(t * 7 + f[1])); if (y > 0.12 && z < 0) continue; bunch(F() < 0.42 ? LEAF.buganL : LEAF.bugan, u * w / 2 * 0.93 + F.r(-0.09, 0.09), y, z, unit([u * 0.3 + F.r(-0.3, 0.3), 0.35 - t * 0.3, 1]), F.r(0.32, 0.5) * (1 - t * 0.3), unit([F.r(-0.6, 0.6), F.r(-0.3, 0.6), 1])); }
@@ -515,9 +515,9 @@ export function makeProps(M) {
   const picture = (b, i, w, h, x, y, z, rx = 0, ry = 0) => { b.add(M.madera, box(w, h, 0.022, { skip: 'Z' }), x, y, z, rx, ry); b.at(x, y, z, rx, ry, 0, 1, () => b.add(GE(), inCell(quad(w, h), i), 0, 0, 0.0112)); };
   const goods = {
     llaves(b, R) {
-      const one = (k, l) => { if (!fine()) return keyCard(k, l); const g = memo('llave' + k % 8, () => keyGeo(k, 0.25, { bow: 11, sides: 5 })).clone(), s = l * 3.92; g.scale(s, s, s); return g; }, metal = k => fine() ? k % 4 === 1 ? M.bronce : k % 4 === 3 ? M.oro : M.hierro : KE();
-      const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const k = R.i(8); b.add(metal(k + i), one(k, R.r(l0, l1)), lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)); } };
-      b.add(GE(), tint(sheet(12, 1, (u, v) => [(u - 0.5) * 2.3, lerp(0.9, 2.55, v), -0.755 + 0.012 * sin(u * 40)]), 'cream')); for (const [y, n] of [[2.3, 40], [1.97, 42], [1.64, 42], [1.31, 38]]) { b.add(M.hierro, rod([-1.14, y + 0.01, -0.72], [1.14, y + 0.01, -0.72], 0.008, 3)); row(n, -1.1, 1.1, y, -0.72, -0.72, 0.22, 0.34); }
+      const one = (k, l) => { if (!fine()) return keyCard(k, l); const g = memo('llave' + k % 8 + Q.detail, () => keyGeo(k, 0.25, half() ? { bow: 6, sides: 3 } : { bow: 11, sides: 5 })).clone(), s = l * 3.92; g.scale(s, s, s); return g; }, metal = k => fine() ? k % 4 === 1 ? M.bronce : k % 4 === 3 ? M.oro : M.hierro : KE();
+      const row = (n, x0, x1, y, z0, z1, l0, l1, ry = 0, flat = false) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const k = R.i(8); b.add(flat ? KE() : metal(k + i), (flat ? keyCard : one)(k, R.r(l0, l1)), lerp(x0, x1, t) + R.r(-0.01, 0.01), y, lerp(z0, z1, t) + R.r(-0.025, 0.025), R.r(-0.06, 0.06), ry + R.r(-0.7, 0.7), R.r(-0.07, 0.07)); } };
+      b.add(GE(), tint(sheet(12, 1, (u, v) => [(u - 0.5) * 2.3, lerp(0.9, 2.55, v), -0.755 + 0.012 * sin(u * 40)]), 'cream')); for (const [y, n] of [[2.3, 40], [1.97, 42], [1.64, 42], [1.31, 38]]) { b.add(M.hierro, rod([-1.14, y + 0.01, -0.72], [1.14, y + 0.01, -0.72], 0.008, 3)); row(n, -1.1, 1.1, y, -0.72, -0.72, 0.22, 0.34, 0, half()); }   // on a phone the board at the back keeps its painted keys
       for (const s of [-1, 1]) { b.add(M.hierro, rod([s * 1.16, 2.1, -0.7], [s * 1.16, 2.1, 0.66], 0.008, 3)); row(20, s * 1.16, s * 1.16, 2.09, -0.6, 0.58, 0.17, 0.32, PI / 2); }
       row(32, -1.1, 1.1, 2.2, 0.64, 0.64, 0.14, 0.27); b.add(M.hierro, rod([-1.17, 2.21, 0.64], [1.17, 2.21, 0.64], 0.008, 3));
       for (const x of [-0.72, 0.05, 0.75]) { crateTray(b, x, TOP, 0.2, 0.58, 0.44); b.add(GE(), tint(box(0.55, 0.002, 0.42, { skip: 'yxXzZ' }), 'cream'), x, TOP + 0.037, 0.2); for (let i = 0; i < 22; i++) { const k = R.i(8); b.add(metal(k + i), one(k, R.r(0.17, 0.25)), x + R.r(-0.2, 0.2), TOP + 0.044 + i * 0.002, 0.2 + R.r(-0.1, 0.14), -PI / 2 + R.r(-0.05, 0.05), R() * TAU, 0); } }
@@ -606,11 +606,11 @@ export function makeProps(M) {
     const f0 = seed * 1.7 + ki, wrinkle = (u, t) => fine() ? 0.012 * sin(u * 31 + f0 + t * 2.5) * sin(PI * t) + 0.007 * sin(u * 67 - t * 5 + f0 * 2) * sin(PI * t) ** 0.5 : 0;
     if (fine()) { const bar = u => 0.012 + 0.004 * abs(sin(u * PI * 13)); b.add(M.toldo, sheet(17, 7, (u, v) => { if (v < 0.25) { const t = v * 4; return [(u - 0.5) * aw, lerp(front(u), hf + bar(u), t) - 0.02 * sin(PI * t) * rib(u) + wrinkle(u, t) * 0.5, lerp(z1, zf, t)]; } const t = (v - 0.25) / 0.75; return [(u - 0.5) * aw * (1 - 0.012 * sin(PI * t)), lerp(hf + bar(u), hb + 0.012, t) - sg * 1.25 * sin(PI * t) ** 0.9 * (0.25 + 0.75 * rib(u)) + wrinkle(u, t), lerp(zf, zb - 0.1, t)]; }, aw, 2.0)); }
     else b.add(M.toldo, sheet(8, 4, (u, v) => [(u - 0.5) * aw, v < 0.25 ? lerp(front(u), hf + 0.012, v * 4) : lerp(hf + 0.012, hb + 0.012, (v - 0.25) / 0.75) - sg * sin(PI * (v - 0.25) / 0.75) * rib(u), v < 0.25 ? lerp(z1, zf, v * 4) : lerp(zf, zb - 0.1, (v - 0.25) / 0.75)], aw, 2.0));
-    if (fine()) { const g = new Malla(512), poles = [[-W, hf - 0.03, zf], [W, hf - 0.03, zf], [-W, hb - 0.03, zb], [W, hb - 0.03, zb]]; for (const [x, y, z] of poles) for (let i = 0; i < 4; i++) { const t = i * 0.016 - 0.024, a = i % 2 ? 0.5 : -0.5; fineTube(g, Array.from({ length: 11 }, (_, k) => { const c = k / 10 * TAU; return [x + sin(c) * 0.043, y + t + sin(c + a) * 0.026, z + cos(c) * 0.043]; }), 0.008, 0.008, 5, { up: [0, 1, 0], closed: true }); }
+    if (fine()) { const g = new Malla(512), poles = [[-W, hf - 0.03, zf], [W, hf - 0.03, zf], [-W, hb - 0.03, zb], [W, hb - 0.03, zb]]; for (const [x, y, z] of poles) for (let i = 0; i < (half() ? 2 : 4); i++) { const t = i * 0.016 - 0.024, a = i % 2 ? 0.5 : -0.5; fineTube(g, Array.from({ length: half() ? 8 : 11 }, (_, k) => { const c = k / (half() ? 7 : 10) * TAU; return [x + sin(c) * 0.043, y + t + sin(c + a) * 0.026, z + cos(c) * 0.043]; }), 0.008, 0.008, half() ? 4 : 5, { up: [0, 1, 0], closed: true }); }
       for (const s of [-1, 1]) for (const [Y, Z] of [[ye, z1], [hf + 0.012, zf], [hb + 0.012, zb - 0.1]]) fineTube(g, flow([[s * aw / 2, Y, Z], [s * (aw / 2 - 0.05), Y - 0.09, Z - 0.02], [s * W, Y - 0.16, Z > zf ? zf + 0.05 : Z + 0.04]], 3), 0.005, 0.005, 5); b.add(M.cuerda, g.geometry()); }
-    const n = 13, w = aw / n; if (fine()) { const g = new Malla(2048), m = 8, k = 6; for (let i = 0; i < n; i++) { const y0 = front(i / n), y1 = front((i + 1) / n), base = g.nv, sway = 0.6 + 0.8 * abs(sin(i * 2.3 + f0)), at = (a, t) => { const d = (0.075 + 0.075 * sqrt(max(0, 1 - (2 * a - 1) ** 2))) * t; return [-aw / 2 + (i + a) * w, lerp(y0, y1, a) - d, z1 + 0.006 + (0.035 * sway * sin(PI * a + 0.3) - 0.016 + 0.012 * sin(a * 9 + i)) * t * t]; }; g.room((m + 1) * (k + 1), m * k * 6);
+    const n = 13, w = aw / n; if (fine()) { const g = new Malla(2048), m = half() ? 6 : 8, k = half() ? 2 : 6; for (let i = 0; i < n; i++) { const y0 = front(i / n), y1 = front((i + 1) / n), base = g.nv, sway = 0.6 + 0.8 * abs(sin(i * 2.3 + f0)), at = (a, t) => { const d = (0.075 + 0.075 * sqrt(max(0, 1 - (2 * a - 1) ** 2))) * t; return [-aw / 2 + (i + a) * w, lerp(y0, y1, a) - d, z1 + 0.006 + (0.035 * sway * sin(PI * a + 0.3) - 0.016 + 0.012 * sin(a * 9 + i)) * t * t]; }; g.room((m + 1) * (k + 1), m * k * 6);
         for (let r = 0; r <= k; r++) for (let c = 0; c <= m; c++) { const a = c / m, t = r / k, p = at(a, t), q = at(a + 0.02, t), s = at(a, t + 0.04), A = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], B = [s[0] - p[0], s[1] - p[1], s[2] - p[2]]; g.v(p[0], p[1], p[2], B[1] * A[2] - B[2] * A[1], B[2] * A[0] - B[0] * A[2], B[0] * A[1] - B[1] * A[0], (i + a) * w, p[1] - lerp(y0, y1, a)); } g.grid(base, k + 1, m + 1, true); }
-      b.add(M.toldo, g.geometry()); const c = new Malla(1024); fineTube(c, Array.from({ length: n * 8 + 1 }, (_, j) => { const i = min(n - 1, j / 8 | 0), a = j / 8 - i, sway = 0.6 + 0.8 * abs(sin(i * 2.3 + f0)); return [-aw / 2 + (i + a) * w, lerp(front(i / n), front((i + 1) / n), a) - 0.075 - 0.075 * sqrt(max(0, 1 - (2 * a - 1) ** 2)), z1 + 0.006 + 0.035 * sway * sin(PI * a + 0.3) - 0.016 + 0.012 * sin(a * 9 + i)]; }), 0.006, 0.006, 5); b.add(M.cuerda, c.geometry()); }   // every scallop moves by itself, corded along its edge
+      b.add(M.toldo, g.geometry()); const c = new Malla(1024); const st = half() ? 5 : 8; fineTube(c, Array.from({ length: n * st + 1 }, (_, j) => { const i = min(n - 1, j / st | 0), a = j / st - i, sway = 0.6 + 0.8 * abs(sin(i * 2.3 + f0)); return [-aw / 2 + (i + a) * w, lerp(front(i / n), front((i + 1) / n), a) - 0.075 - 0.075 * sqrt(max(0, 1 - (2 * a - 1) ** 2)), z1 + 0.006 + 0.035 * sway * sin(PI * a + 0.3) - 0.016 + 0.012 * sin(a * 9 + i)]; }), 0.006, 0.006, half() ? 3 : 5); b.add(M.cuerda, c.geometry()); }   // every scallop moves by itself, corded along its edge
     else { const p = [], u = [], ix = []; for (let i = 0; i < n; i++) { const o = p.length / 3, y0 = front(i / n), y1 = front((i + 1) / n); for (const [a, d] of [[0, 0], [0, 0.07], [0.22, 0.125], [0.5, 0.145], [0.78, 0.125], [1, 0.07], [1, 0]]) { p.push(-aw / 2 + (i + a) * w, lerp(y0, y1, a) - d, z1 + 0.012 * d * 10); u.push((i + a) * w, -d); } for (let k = 1; k < 6; k++) ix.push(o, o + k, o + k + 1); } b.add(M.toldo, geo(p, null, u, ix)); }
     if (!bike) {
       b.add(M.maderaClara, box(2.16, 0.035, 0.84), 0, TOP - 0.0175, 0.17); for (const x of [-0.85, 0.85]) for (const s of [-1, 1]) b.add(M.madera, rod([x, 0, 0.17 + s * 0.34], [x, TOP - 0.03, 0.17 + s * 0.08], 0.024, 4)); for (const x of [-0.85, 0.85]) b.add(M.madera, rod([x, 0.3, -0.05], [x, 0.3, 0.4], 0.016, 4));
@@ -723,7 +723,7 @@ export function makeProps(M) {
     const wy = T + 0.95, R = 0.42; b.add(M.hierro, torus(R, 0.032, 22, 5), 0, wy, 0.42); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + 0.26; b.add(M.hierro, rod([cos(a) * 0.06, wy + sin(a) * 0.06, 0.42], [cos(a) * R, wy + sin(a) * R, 0.42], 0.02, 4)); b.add(M.maderaClara, rod([cos(a) * R, wy + sin(a) * R, 0.42], [cos(a) * (R + 0.15), wy + sin(a) * (R + 0.15), 0.42], 0.022, 5, true)); } b.add(M.bronce, lathe([[0.09, 0], [0.08, 0.05], [0.03, 0.08], [0, 0.085]], 9), 0, wy, 0.4, PI / 2); b.add(M.hierro, rod([0, wy, 0.44], [0, wy, -0.25], 0.04, 6)); for (const s of [-1, 1]) b.add(M.hierro, plate([[-0.2, -0.5], [0.2, -0.5], [0.07, 0.07], [-0.07, 0.07]], 0.05), 0, wy, s * 0.22); b.add(M.hierro, rod([-w * 0.3, wy - 0.12, 0], [w * 0.3, wy - 0.12, 0], 0.03, 6)); for (const s of [-1, 1]) { b.add(M.hierro, lathe([[0.03, -0.05], [0.13, -0.05], [0.13, 0.05], [0.03, 0.05]], 12, { flat: true, rmod: i => i % 2 ? 0.8 : 1.05 }), s * w * 0.22, wy - 0.12, 0.12, 0, 0, PI / 2); b.add(M.hierro, box(0.06, 0.5, 0.4), s * w * 0.3, wy - 0.25, 0); }
     b.ud.colliders.push({ type: 'box', size: [w, h, 0.14], pos: [0, h / 2, 0], rotY: 0, name: 'panel' }); const G = b.group('compuerta'); moving(G, D, 'panel'); Object.assign(G.userData.anchors, { lock: [0, h * 0.5, 0.12], wheel: [0, wy, 0.45], front: [0, 0, 1.2] }); return G;
   };
-  return P;
+  return twofold(P);
 }
 
 // ------------------------------------------------------------------ preview

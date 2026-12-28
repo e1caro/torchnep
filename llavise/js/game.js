@@ -61,6 +61,7 @@ export class Game {
       const dist = (await DISTRICTS[ch.district]()).default; if (tok !== this.token) return;
       ui.loading?.(true, ch.title, ch.id, ch.sub);
       if (!eng.fast) { await ui.plateReady; if (tok !== this.token) return; }
+      if (eng.cast) { eng.actors.clear(); try { await eng.cast(ch.id); } catch (e) { console.warn('people: cast of', ch.id, e?.message ?? e); } if (tok !== this.token) return; }   // phones: who this chapter needs
       await this.build(dist, ch); if (tok !== this.token) return;
       try { await eng.story.load(ch.ink ?? ch.id); } catch (e) { console.warn('story', e.message); }
       const g = this.api(tok); this.g = g;
@@ -70,6 +71,7 @@ export class Game {
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
       await eng.people?.peopleReady?.(6000);   // the cast's images are decoded when someone first wears them: wait for those of this scene, so nobody appears late
       if (tok !== this.token) return;
+      await eng.gfx.warm(); if (tok !== this.token) return;
       if (ix === 0 && !eng.fast) { await ui.plateHold?.(); if (tok !== this.token) return; }
       this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
@@ -86,11 +88,11 @@ export class Game {
       const next = ch.next === null ? null : (ch.next ?? CHAPTERS[CHAPTERS.indexOf(meta) + 1]?.id);
       if (next) { this.state.chapter = next; this.state.beat = null; this.save(); return this.play(next); }
       this.state.chapter = CHAPTERS[0].id; this.state.beat = null; this.state.finished = true; this.save(); ev.emit('finished');
-    } catch (e) { if (e !== CANCEL) { console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('No se ha podío cargar este capítulo.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
+    } catch (e) { if (e !== CANCEL) { eng.gfx.hold = 0; console.error('chapter failed', e); this.note('FATAL ' + (e?.message ?? e)); ui.loading?.(false); ui.toast('No se ha podío cargar este capítulo.'); eng.gfx.fadeIn(0.3); ev.emit('broken', e); } }
   }
 
   async build(dist, ch) {
-    const eng = this.eng; eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
+    const eng = this.eng; eng.gfx.hold = performance.now(); eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
     this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();   // the level before goes, all of it: its pictures, its solid boxes, its paths
     for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
     const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;

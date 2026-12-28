@@ -1,7 +1,7 @@
 // Monuments of Sevilla de Abajo: arches, the palace court, the cistern, the lost gates, columns, wells, the Giralda, the sky of roots.
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
-import { fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -84,7 +84,7 @@ let Fino; function B(M) { return fine() ? new (Fino ??= finerMonu(Base))(M) : ne
 
 // ------------------------------------------------------------------ arch curves (springing at y = 0, left to right)
 function curve(kind, span, { segs = 28, lobes = 9, lobeSegs = 5, rise } = {}) {
-  const a = span / 2, fino = fine(); if (fino) segs = archSegs(segs, span);
+  const a = span / 2, fino = fine() && !phone(); if (fino) segs = archSegs(segs, span);
   if (kind === 'horseshoe') { const r = a * 1.13, cy = Math.sqrt(r * r - a * a), s0 = Math.asin(cy / r);
     const off = (m, n = segs) => range(n + 1, i => { const t = PI + s0 - i / n * (PI + 2 * s0); return [Math.cos(t) * (r + m), cy + Math.sin(t) * (r + m)]; });
     return { pieces: [off(0)], rise: cy + r, off, inside: (x, y, m = 0) => Math.hypot(x, y - cy) < r + m }; }
@@ -169,7 +169,7 @@ const ringZ = (b, mat, x, y, z, R, r, n = 12, sides = 4) => b.tube(mat, range(n 
 // a tiled eave: x0..x1 along X, high edge at (yh, zh), low edge at (yl, zl); rolls of tile every 0.27 m
 function eave(b, x0, x1, yh, zh, yl, zl, { mitre0 = 0, mitre1 = 0, pitch = 0.27 } = {}) { const n = Math.round((x1 - x0) / pitch), L = x1 - x0;
   // mitre: how far the low edge is shortened at that end (inner corners of a court)
-  if (b.fino) { b.quad('teja', V(x0 + mitre0, yl + 0.015, zl), V(x1 - mitre1, yl + 0.015, zl), V(x1, yh + 0.015, zh), V(x0, yh + 0.015, zh)); const l = Math.hypot(yh - yl, zh - zl), cut = mitre0 || mitre1 ? x => Math.min(mitre0 ? (x - x0) / mitre0 * l : 1e9, mitre1 ? (x1 - x) / mitre1 * l : 1e9) : null; tiles(b, x0, x1, [yh + 0.02, zh], [yl + 0.02, zl], pitch, 'cal', cut); return; }
+  if (b.fino && !phone()) { b.quad('teja', V(x0 + mitre0, yl + 0.015, zl), V(x1 - mitre1, yl + 0.015, zl), V(x1, yh + 0.015, zh), V(x0, yh + 0.015, zh)); const l = Math.hypot(yh - yl, zh - zl), cut = mitre0 || mitre1 ? x => Math.min(mitre0 ? (x - x0) / mitre0 * l : 1e9, mitre1 ? (x1 - x) / mitre1 * l : 1e9) : null; tiles(b, x0, x1, [yh + 0.02, zh], [yl + 0.02, zl], pitch, 'cal', cut); return; }
   b.grid('teja', range(n * 2 + 1, i => { const t = i / (n * 2), up = i % 2 ? 0.1 : 0; return [V(x0 + mitre0 + (L - mitre0 - mitre1) * t, yl + up, zl), V(x0 + L * t, yh + up, zh)]; })); }
 
 // a gallery front along X, looking to +Z, centred on z = 0. widths: bay widths
@@ -456,7 +456,7 @@ export function makeMonu(M) {
       const big = 0.7 + r() * 0.7, m = 4; for (let k = 0; k < m; k++) { const q = k / m * PI * 2 + r(), o = 0.3 + r() * 0.5; root(V(x + Math.cos(q) * o, sky(x, z) + 0.5, z + Math.sin(q) * o), V(Math.cos(q) * 0.55, -0.8, Math.sin(q) * 0.55).normalize(), (k ? 2.5 + r() * 3 : 5.5 + r() * 3) * big, (k ? 0.17 : 0.3) * big + 0.05, k ? 3 : 4, k ? 4 : 5, k === 0 ? 2 : k === 1 ? 1 : 0); } }
     holes.forEach(([x, z], i) => { const yy = sky(x, z) - 0.75, R = 0.95; b.loft('hierro', [[[R + 0.2, yy], [R + 0.2, yy + 1.2]], [[R, yy], [R + 0.2, yy]]], 12, x, z); b.loft('hierro', [[[R, yy + 0.3], [R, yy]]], 12, x, z); b.floor('cal', range(12, k => [x + Math.cos(k / 12 * PI * 2) * R, z + Math.sin(k / 12 * PI * 2) * R]), yy + 0.28, [], -1); for (let k = -2; k <= 2; k++) { const l = 2 * Math.sqrt(R * R - (k * 0.33) ** 2); b.box('hierro', x + k * 0.33, yy + 0.02, z, 0.09, 0.08, l, 'ufb'); } b.box('hierro', x, yy + 0.01, z, 2 * R, 0.08, 0.12, 'ulr'); b.mark(`grate${i}`, x, yy - 0.05, z); b.lamp(x, yy - 2.6, z, { color: 0x9db8ff, intensity: 1.6, range: 14 }); });
     return b.done('rootsCeiling'); };
-  return U;
+  return twofold(U);
 }
 
 // ------------------------------------------------------------------ for tests/preview.html

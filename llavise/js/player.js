@@ -2,9 +2,10 @@
 // character, and the third-person camera with its spring arm and its cinematic mode.
 import * as THREE from 'three';
 import * as nip from 'nipplejs';
+import { Breath, BREATH } from './aliento.js';
 import { clamp, damp, dampAngle, spring, lerp, isTouch, opts, ev, TAU, angDiff } from './core.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TIRES = /[?&]aliento=1/.test(location.search);
 
 export class Input {
   constructor(canvas) {
@@ -42,8 +43,8 @@ export class Input {
     pad?.addEventListener('pointerup', end); pad?.addEventListener('pointercancel', end);
     for (const b of document.querySelectorAll('[data-act]')) {
       const a = b.dataset.act;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); this.edges.add(a); this.held.add(a); b.classList.add('on'); this.lastDevice = 'touch'; });
-      const up = () => { this.held.delete(a); b.classList.remove('on'); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); this.edges.add(a); this.held.add(a); b.classList.add('on'); this.lastDevice = 'touch'; if (a === 'run') { this.runAt = performance.now(); if (this.latch) { this.latch = false; this.runAt = 0; } } });
+      const up = () => { this.held.delete(a); if (a === 'run' && this.runAt && performance.now() - this.runAt < 280) this.latch = true; this.runAt = 0; if (!(a === 'run' && this.latch)) b.classList.remove('on'); };   // a tap keeps her running until the stick is let go, so that the thumb is free to look around
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
     }
   }
@@ -63,7 +64,8 @@ export class Input {
     x += gx + this.stick.x; y += gy + this.stick.y; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     this.move.x = x; this.move.y = y;
   }
-  down(a) { return this.keys.has(a) || this.held.has(a) || this.held.has('pad:' + a); }
+  unlatch() { if (!this.latch) return; this.latch = false; document.querySelector('[data-act=run]')?.classList.remove('on'); }
+  down(a) { return (a === 'run' && this.latch) || this.keys.has(a) || this.held.has(a) || this.held.has('pad:' + a); }
   hit(a) { return this.edges.has(a); }
   take(a) { const h = this.edges.has(a); this.edges.delete(a); return h; }
   endFrame() { this.edges.clear(); this.look.x = this.look.y = 0; }
@@ -74,7 +76,7 @@ export class Player {
     this.eng = eng; this.char = char; this.body = eng.phys.addCharacter({ pos: V(0, 0.1, 0) });
     this.pos = this.body.pos; this.vis = V(); this.yaw = 0; this.vel = V(); this.wish = V(); this.speed = 0; this.grounded = true; this.airT = 0; this.coyote = 0; this.jumpBuf = 0; this.control = true;
     this.pose = null; this.poseT = 0; this.noise = 0; this.stepT = 0; this.landed = 0; this.light = 0; this.look = null; this.talk = false; this.frozen = false; this.pushT = 0; this.radius = 0.3; this.prev = this.pos.clone(); this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [this.yaw, 0]; this.go = V(); this.visY = [0, 0];
-    eng.gfx.actors.add(char.root);
+    this.breath = new Breath(); eng.gfx.actors.add(char.root);
   }
   teleport(p, yaw = this.yaw) { this.eng.phys.teleportCharacter(this.body, V(p.x, p.y + 0.05, p.z)); this.vis.copy(this.body.pos); this.prev.copy(this.body.pos); this.visY = [this.vis.y, 0]; this.sx = [0, 0]; this.sz = [0, 0]; this.sy = [yaw, 0]; this.yaw = yaw; this.wish.set(0, 0, 0); this.char.root.position.copy(this.vis); this.char.root.rotation.y = yaw; }
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } }
@@ -87,8 +89,10 @@ export class Player {
     let mx = can ? input.move.x : 0, my = can ? input.move.y : 0;
     if (this.auto) { mx = this.auto.x; my = this.auto.y; }       // the test bot and scripted walks steer here, in world space
     const mag = Math.min(1, Math.hypot(mx, my));
-    const run = (can && input.down('run')) || this.auto?.run, walk = opts.walk !== (can && input.keys.has('walk')) ;
-    const top = this.slow ? 1.5 : run ? 6.4 : (walk || mag < 0.55) ? 1.9 : 3.7;
+    // sprinting costs breath (js/aliento.js); scripted walks and the test player do not pay for it, unless the address says &aliento=1
+    const B = this.breath, free = this.auto && !(this.auto.bot && TIRES), ask = (can && input.down('run')) || this.auto?.run, run = ask && (free || B.can), walk = opts.walk !== (can && input.keys.has('walk')) ;
+    const top = this.slow ? 1.5 : run ? BREATH.top : (walk || mag < 0.55) ? 1.9 : B.tired > 0 && !free ? BREATH.slow : 3.7;
+    if (!free) this.breathe(dt, run && !this.slow && mag > 0.3 && this.speed > 3.9, input, mag);
     let wx, wz;
     if (this.auto) { wx = mx; wz = my; } else { const s = Math.sin(camYaw), c = Math.cos(camYaw); wx = mx * c - my * s; wz = -mx * s - my * c; }
     const tgt = V(wx, 0, wz); if (tgt.lengthSq() > 1) tgt.normalize(); tgt.multiplyScalar(top * (this.auto ? 1 : Math.max(mag, mag > 0 ? 0.35 : 0)));
@@ -118,6 +122,13 @@ export class Player {
     }
   }
 
+  /** The five tiles of her breath: what this step takes from them or gives back, and what is heard of it. */
+  breathe(dt, running, input, mag) {
+    const B = this.breath, a = this.eng.audio; if (input.latch) { this.stickT = mag > 0.2 ? 0 : (this.stickT ?? 0) + dt; if (this.stickT > 0.35 || B.tired > 0) input.unlatch(); }
+    if (running && (this.huntT = (this.huntT ?? 0) - dt) <= 0) { this.huntT = 0.3; this.hunted = !!this.eng.actors?.enemies.some(e => e.fsm?.in('chase')); }
+    const e = B.step(dt, running, this.speed < 0.3, this.hunted); if (!e) { if (B.tired > 0 && (this.pantT = (this.pantT ?? 0) - dt) <= 0) { this.pantT = 0.86; a?.sfx('jadeo', { vol: 0.25 + 0.5 * B.tired / BREATH.tired }); } return; }
+    if (e === 'back') a?.sfx('loseta_pone', { vol: 0.5 }); else { a?.sfx('loseta_cae', { vol: 0.75 }); if (e === 'out') this.pantT = 0.25; }
+  }
   turnTo(yaw, half, dt) { const v = this.sy; if (Math.abs(angDiff(v[0], this.yaw)) > 0.001) v[0] = this.yaw; let g = (yaw - v[0]) % TAU; if (g > Math.PI) g -= TAU; else if (g < -Math.PI) g += TAU; this.yaw = spring(v, v[0] + g, half, dt); }
 
   /**
@@ -203,7 +214,7 @@ export class CameraRig {
       if (c.move) from.addScaledVector(c.move, c.dur ? Math.min(c.t, c.dur) : c.t);
       if (this.fresh) { this.pos.copy(from); this.tgt.copy(to); this.fresh = false; } else { this.pos.lerp(from, 1 - Math.exp(-6 * dt)); this.tgt.lerp(to, 1 - Math.exp(-8 * dt)); }
       cam.position.copy(this.pos); cam.lookAt(this.tgt); this.fov = damp(this.fov, c.fov, 8, dt);
-      if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); return;
+      if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); this.lift(dt); return;
     }
     eng.gfx.setFocus?.(null);
     const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt), want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25);
@@ -233,6 +244,12 @@ export class CameraRig {
     cam.position.copy(this.pos); cam.lookAt(pivot.clone().addScaledVector(dir, -6).setY(pivot.y - Math.sin(pitch) * 6 + 0.1));
     const f = lerp(55 + clamp((player.speed - 4) * 2, 0, 4), 46, aim) + near * 3; this.fov = damp(this.fov, f, 3.5, dt);
     if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
-    this.forward = dir.clone().negate(); this.right = right;
+    this.forward = dir.clone().negate(); this.right = right; this.lift(dt);
+  }
+
+  /** On a phone laid down the box of a dialogue covers the lower third: the picture moves up a little while it is there, so that whoever talks is not behind it. */
+  lift(dt) {
+    const c = this.cam, W = innerWidth, H = innerHeight, on = H < 500 && W > H && document.getElementById('dlg')?.classList.contains('on'); this.up = damp(this.up ?? 0, on ? 0.12 : 0, 6, dt); if (this.up < 0.002) { if (c.view?.enabled) c.clearViewOffset(); return; }
+    c.setViewOffset(W, H, 0, this.up * H, W, H);
   }
 }
