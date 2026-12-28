@@ -10,8 +10,8 @@ H = lambda **k: {**B, **k}
 HABIT = {
   'amble':  H(py=.05, pr=.045, ty=.04, lean=.02, a0=-.03, a1=.15, e0=.2, e1=.1),
   'walk':   H(),
-  'brisk':  H(py=.12, pr=.075, ty=.12, lean=.055, a0=-.08, a1=.5, e0=.32, e1=.42, fist=.45),
-  'quick':  H(py=.115, pr=.085, ty=.115, lean=.05, a0=-.08, a1=.44, e0=.3, e1=.36, fist=.42),
+  'brisk':  H(py=.12, pr=.075, ty=.13, lean=.055, a0=-.1, a1=.42, e0=.34, e1=.36, fist=.48),
+  'quick':  H(py=.115, pr=.085, ty=.13, lean=.05, a0=-.1, a1=.35, e0=.3, e1=.3, fist=.45),
   'jog':    H(py=.1, pr=.06, pt=.03, ty=.17, lean=.12, a0=-.36, a1=.5, e0=1.42, e1=.2, out=.2, inn=.34, lag=.0, cl=.09, nod=.018, fist=.78, sway=.012),
   'run':    H(py=.12, pr=.055, pt=.035, ty=.22, lean=.17, a0=-.36, a1=.7, e0=1.4, e1=.38, out=.2, inn=.36, lag=-.01, cl=.12, nod=.02, fist=.85, sway=.009),
   'sprint': H(py=.14, pr=.05, pt=.035, ty=.26, lean=.24, a0=-.3, a1=.92, e0=1.3, e1=.55, out=.18, inn=.28, lag=-.015, cl=.14, nod=.02, fist=.7, sway=.007),
@@ -25,7 +25,7 @@ HABIT = {
 }
 # what changes in the feet of gait.py: legs that open less in front (over-reaching made her sit into every step), a pelvis that rides higher and vaults over the straight leg
 FEET = {
-  'walk': dict(drop=.006, bob=.02, zc=-.03, w=.062, off=.98, lift=.05), 'amble': dict(drop=.006, zc=-.015), 'brisk': dict(drop=.01, bob=.024, zc=-.05, w=.05, off=1.02, strike=.3),
+  'walk': dict(drop=.006, bob=.02, zc=-.03, w=.062, off=.98, lift=.05), 'amble': dict(drop=.0, zc=-.015, off=1.0), 'brisk': dict(drop=.01, bob=.024, zc=-.05, w=.05, off=1.02, strike=.3),
   'quick': dict(drop=.008, bob=.023, zc=-.045, w=.048, off=1.0, strike=.31), 'jog': dict(drop=.035, bob=.034, zc=-.1, strike=.1, lift=.12, w=.045), 'run': dict(drop=.04, bob=.036, zc=-.13, strike=.02, lift=.24, w=.035),
   'sprint': dict(drop=.045, bob=.034, zc=-.15, lift=.32, w=.03), 'march': dict(zc=-.03, drop=.006), 'strut': dict(zc=-.03, w=.03), 'heavy': dict(zc=-.02), 'tired': dict(zc=-.02),
 }
