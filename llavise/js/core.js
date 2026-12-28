@@ -76,5 +76,5 @@ export function setQuality(level) {
   return Q;
 }
 
-export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
+export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, fps: 60, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
 export function saveOpts() { store.set('opts', opts); ev.emit('opts', opts); }
