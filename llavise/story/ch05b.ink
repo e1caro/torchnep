@@ -233,7 +233,7 @@ Madeja: ¿Está mu alto?
 Espe: Cuatro metros. Tira fuerte y no pienses.
 Madeja: ¿Y si no hay nadie?
 Espe: Hay un señor con un paraguas. Peor no va a ser. # pose:madeja
-La madeja pasa por encima de las puertas, colorá, soltando hilo. No se la oye caer. # shot:camHilo:lookHilo:58 # pose:madeja:throw # sfx:throw # wait:1.6
+La madeja pasa por encima de las puertas, colorá, soltando hilo. No se la oye caer. # shot:camHilo:lookHilo:54 # pose:madeja:throw # sfx:throw # wait:1.6
 El hilo se tensa solo. Un tirón. Y luego trece, chiquititos. # pose:madeja:point # wait:1
 Cuando vuelve la punta, trae un nudo: una lazá doble, mu apretá, con el cabo escondío. # pose:madeja:bless # sfx:pin_set
 Espe: Eso no es de marinero. # cam:auto
@@ -253,8 +253,8 @@ Madeja: ¿Y mi hermana? ¿Y mis tías?
 Vecina: Cada una por fuera de la suya, por donde la echaron. Tu madre va de una en otra. Les lleva los recaos y les mira los cerrojos. Le da la vuelta a Sevilla como el que pasa lista.
 Espe: ¿Están las siete?
 Vecina: Las siete. La de la escoba da una guerra...
-Madeja cuenta con los deos, mu despacio. Llega a siete, y se le quedan las dos manos abiertas. # wait:1.4
-Vecina: ¿Le digo algo, cuando pase?
+Madeja cuenta con los deos, mu despacio. Llega a siete, y se le quedan las dos manos abiertas. # shot:camCuenta:lookCuenta:44 # pose:madeja:count # wait:1.4
+Vecina: ¿Le digo algo, cuando pase? # pose:madeja
 Madeja: Dígale usté que no me he movío de mi sitio.
 Vecina: ...Criatura. Que estás en la Macarena.
 Madeja: Po dígale que me he movío. Pero poco. # wait:1
