@@ -9,6 +9,7 @@ const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quater
 const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
 import { plainOf } from './fino.js';
+import { aligera } from './objetos.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 
@@ -197,7 +198,7 @@ export class World {
     if (shape === 'cyl' && size.length === 3) size = [size[0] / 2, size[1]];        // tolerate [diameter, height, diameter]
     const half = shape === 'sphere' ? size[0] : shape === 'cyl' ? size[1] / 2 : size[1] / 2;
     const y = l.y ?? (this.phys.groundY(l.x, l.z, 50, -30) ?? 0);
-    const g = new THREE.Group(); g.add(l.part); l.part.position.set(0, 0, 0); g.position.set(l.x, y, l.z); g.rotation.y = l.rot;
+    const g = new THREE.Group(); g.add(aligera(l.part)); l.part.position.set(0, 0, 0); g.position.set(l.x, y, l.z); g.rotation.y = l.rot;
     g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } }); this.root.add(g);
     const h = this.phys.addDynamic(g, { shape, size, mass: b.mass ?? 4, pos: g.position, quat: g.quaternion, offsetY: half, tag: l.opts.tag ?? null, friction: b.friction ?? 0.7, restitution: b.restitution ?? 0.15 });
     h.kind = l.opts.kind ?? null; h.breakable = l.opts.breakable ?? false; h.onBreak = l.opts.onBreak ?? null; l.handle = h; return h;
@@ -209,7 +210,7 @@ export class World {
     else if (p.kind === 'tile') m = P.azulejoPerdido?.({ n: p.opts.n ?? 0 });
     else if (p.kind === 'key') m = P.llaveGrande?.({ kind: p.opts.metal ?? 'hierro' });
     if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(p.kind === 'duende' ? 0.11 : 0.14, 0), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: p.kind === 'duende' ? 0xffb45e : 0x3fd6c2, emissiveIntensity: 3, roughness: 0.3 })); m.material.userData.own = true; }
-    const g = new THREE.Group(); g.add(m); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : 0.9; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
+    const g = new THREE.Group(); g.add(aligera(m, 6)); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : 0.9; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
     if (p.kind !== 'orange') this.lamps.length < 400 && p.kind === 'tile' && this.lamps.push({ pos: g.position.clone(), color: 0x3fd6c2, intensity: 0.35, range: 4, ground: p.pos.y });
   }
 
