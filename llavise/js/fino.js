@@ -4,6 +4,7 @@
 // Nothing here changes what a part means: same outer sizes, same materials, uvs in metres, userData untouched.
 import * as THREE from 'three';
 import { Q } from './core.js';
+import { colours } from './juntos.js';
 
 /** Are we drawing fine? Ask at the moment of building, the level may change between chapters. */
 export const fine = () => (Q.detail ?? 1) > 1;
@@ -175,7 +176,7 @@ export function finer(Builder) {
     }
     build(M, name) {
       const g = new THREE.Group(); g.name = name;
-      for (const [mat, b] of this.buf) { if (!b.ni) continue; const geo = b.geometry(); if (M[mat].vertexColors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.nv * 3).fill(1), 3)); const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m); }
+      for (const [mat, b] of this.buf) { if (!b.ni) continue; const geo = b.geometry(); if (colours(M[mat])) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.nv * 3).fill(1), 3)); const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m); }
       g.userData.colliders = this.colliders; g.userData.lights = this.lights; g.userData.anchors = {}; return g;
     }
   };
@@ -513,7 +514,7 @@ export function finerMonu(Base) {
       for (const [mat, g] of this.g) {
         const f = this.mal.get(mat), a = g.p.length / 3, nv = a + (f?.nv ?? 0), ni = g.i.length + (f?.ni ?? 0); if (!ni) continue; const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); P.set(g.p); N.set(g.n); U.set(g.t); I.set(g.i);
         if (f) { P.set(f.P.subarray(0, f.nv * 3), a * 3); U.set(f.U.subarray(0, f.nv * 2), a * 2); for (let i = 0; i < f.nv * 3; i += 3) { const x = f.N[i], y = f.N[i + 1], z = f.N[i + 2], l = Math.sqrt(x * x + y * y + z * z) || 1; N[a * 3 + i] = x / l; N[a * 3 + i + 1] = y / l; N[a * 3 + i + 2] = z / l; } for (let i = 0, k = g.i.length; i < f.ni; i++) I[k + i] = f.I[i] + a; }
-        const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (this.M[mat].vertexColors) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3).fill(1), 3)); b.setIndex(new THREE.BufferAttribute(I, 1));
+        const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (colours(this.M[mat])) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3).fill(1), 3)); b.setIndex(new THREE.BufferAttribute(I, 1));
         const m = new THREE.Mesh(b, this.M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; G.add(m);
       }
       Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G;
