@@ -3,7 +3,7 @@
 // and the other to the left: that, and nothing else, is what makes them look at each other. Whoever speaks stands off the middle with room in front of
 // the face, above the box with the text, with the shoulder of the one who listens at the other edge whenever there is place for it.
 import * as THREE from 'three';
-import { TAU, clamp } from './core.js';
+import { TAU, clamp, damp } from './core.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), STANDING = new Set([null, undefined, 'hold', 'listen', 'point']), STONE = new Set(['cabeza', 'susona', 'mateo', 'irving']);   // these do not turn: they are part of a wall, or of a plinth
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gap = (a, b) => Math.abs(((a - b) % TAU + TAU * 1.5) % TAU - Math.PI), towards = (a, b) => Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z);
@@ -23,6 +23,13 @@ export class Plano {
   strike() {
     for (const [a, S] of this.set) if (a.faceTo === S.mine) a.faceTo = S.faceTo ?? (a !== this.eng.player && a.mode === 'idle' ? S.yaw : null);
     this.set.clear(); this.eng.player.room = null; this.reset();
+  }
+
+  /** Every frame of a talk: the picture goes with whoever speaks if they walk, and when they have left it, or something has come between, it is cut to a new one. */
+  tick(dt) {
+    const L = this.last, cam = this.eng.cam; if (!L || cam.mode !== 'cine' || cam.cine !== L.cine) return; L.t += dt;
+    const h = this.face(L.who), h2 = L.two && L.mate ? this.face(L.mate) : null; for (const k of ['x', 'y', 'z']) { L.now[k] = damp(L.now[k], h[k], 7, dt); if (h2) L.now2[k] = damp(L.now2[k], h2[k], 7, dt); }
+    if ((L.look0 -= dt) > 0) return; L.look0 = 0.2; const lost = L.who.hidden || !this.seen(L.who); L.lost = lost ? L.lost + 0.2 : 0; if (L.lost > 0.35 && L.t > 0.9 && !L.who.hidden) { const t = L.tries ?? 0; if (t < 3 && this.frame(L.who, L.mate) && this.last) this.last.tries = t + 1; }
   }
 
   // ---------- the camera
@@ -55,8 +62,8 @@ export class Plano {
     const own = speaker.film ?? listener?.film; if (own) return own(speaker, listener);
     const eng = this.eng, P = eng.phys, h = speaker.height ?? 1.7, b = Math.max(1, h / 1.8), s = this.face(speaker), mate = listener && listener !== speaker && !listener.hidden && flat(listener.pos, speaker.pos) < 7 && Math.abs(listener.pos.y - speaker.pos.y) < 3 ? listener : null, l = mate ? this.face(mate) : null;
     const yaw = speaker.faceTo ?? speaker.yaw ?? 0, look = V(Math.sin(yaw), 0, Math.cos(yaw)), e = l ? V(l.x - s.x, 0, l.z - s.z) : look.clone(), len = l ? e.length() : 0; if (l && len < 0.3) return false; e.normalize(); const n = V(e.z, 0, -e.x);
-    const L = this.last, same = L && eng.cam.mode === 'cine' && eng.cam.cine === L.cine && L.s.distanceTo(L.who === speaker ? s : L.l ?? s) < 0.35;
-    if (same && !P.raycast(s, eng.cam.pos)) { if (L.who === speaker && L.mate === mate && L.look.dot(look) > 0.75) { this.lines++; return true; } if (L.two && L.who === mate && L.mate === speaker && this.lines < 2) { this.lines++; return true; } }   // the picture of both holds for the first question and its answer
+    const L = this.last, going = (speaker.speed ?? 0) > 0.4, same = L && eng.cam.mode === 'cine' && eng.cam.cine === L.cine && L.s.distanceTo(L.who === speaker ? s : L.l ?? s) < 0.35;
+    if (same && !going && !P.raycast(s, eng.cam.pos)) { if (L.who === speaker && L.mate === mate && L.look.dot(look) > 0.75) { this.lines++; return true; } if (L.two && L.who === mate && L.mate === speaker && this.lines < 2) { this.lines++; return true; } }   // the picture of both holds for the first question and its answer
     // the line between them, and the side of it on which the camera lives
     const pair = mate && [speaker, mate], ax = this.axis, side = ax && pair && pair.includes(ax.a) && pair.includes(ax.b) ? Math.sign(ax.n.dot(n)) || 1 : 0;
     // through a grille or out of a niche: a thin solid right before the face does not count, the look at the picture will say what it hides
@@ -69,7 +76,7 @@ export class Plano {
       if (q.z > 1 || Math.abs(q.x) > 0.8 || q.y > hi || q.y < lo) return; const off = Math.acos(clamp(v.dot(look), -1, 1)) * 57.3; k += Math.max(0, off - 52) / 60 * 0.6 + (off > 105 ? 0.8 : 0) + Math.abs(Math.log2(size / 0.15)) * 0.16;
       if (l) { const r = l.clone().project(c), dl = p.distanceTo(l), ls = 0.24 * Math.max(1, (mate.height ?? 1.7) / 1.8) / (dl * t), hit = P.raycast(l, p), vis = r.z < 1 && Math.abs(r.x) < 0.93 && r.y > lo - 0.1 && !(hit && hit.dist < dl - 0.3); k += vis ? 0 : len < 3 ? 0.4 : 0.16; if (vis && ls > 0.5) k += (ls - 0.5) * 1.5; if (r.z < 1 && dl < p.distanceTo(s) && Math.abs(r.x - q.x) < (ls * 0.62 + size * 0.5) / A && Math.abs(r.y - q.y) < ls + size) k += 1.6; if (dl < 0.42) k += 1; }
       const fx = (s.x - p.x) / dist, fz = (s.z - p.z) / dist; for (const a of people) { const px = a.vis.x - p.x, pz = a.vis.z - p.z, w = (px * fx + pz * fz) / dist; if (Math.abs(a.vis.y + (a.height ?? 1.7) / 2 - p.y) > 0.6 + (a.height ?? 1.7) / 2) continue; if (Math.hypot(px, pz) < 0.62) k += 0.9; else if (w > 0.05 && w < 0.95 && Math.abs(px * fz - pz * fx) < 0.34) k += 0.7; }
-      all.push({ c: k, p, to, fov, sgn, two: kind === 2, lat: right });
+      all.push({ c: k, p, to, fov, sgn, two: kind === 2, lat: right, xs: xw ? 0 : -dirX * xs });
     };
     for (const sg of [1, -1]) {
       if (l && len < 4.2) {
@@ -84,8 +91,10 @@ export class Plano {
     all.sort((x, y) => x.c - y.c); let best = null; for (const k of all.slice(0, 7)) { if (best && best.c <= k.c) break; k.c += this.clutter(k.p, k.to, s, k.fov, mate); if (!best || k.c < best.c) best = k; }
     if (!best) { this.last = null; return false; }
     if (pair && !side) { const sg = Math.sign(V(best.p.x - s.x, 0, best.p.z - s.z).dot(n)) || 1; this.axis = { a: speaker, b: mate, n: n.clone().multiplyScalar(sg) }; }
-    const ease = best.to.clone().sub(best.p).setY(0).normalize().multiplyScalar(0.018).addScaledVector(best.lat, 0.012 * (best.sgn || 1)); eng.cam.shot(best.p, best.to, { fov: best.fov, cut: true, move: ease, dur: 12 }); eng.cam.fov = best.fov;
-    this.last = { who: speaker, mate, s: s.clone(), l: l?.clone() ?? null, look, two: best.two, cine: eng.cam.cine }; this.lines = 0; eng.gfx.pK = 1; return true;   // the lights of a close shot are there from its first frame
+    // someone on the move: the lens turns with them
+    const now = s.clone(), now2 = l?.clone() ?? null, mid = V(), at = best.two && l ? () => this.aim(eng.cam.pos, mid.copy(now).add(now2).multiplyScalar(0.5), best.fov, 0, ys) : best.xs != null ? () => this.aim(eng.cam.pos, now, best.fov, best.xs, ys) : best.to; eng.cam.pos.copy(best.p);
+    const ease = best.to.clone().sub(best.p).setY(0).normalize().multiplyScalar(0.018).addScaledVector(best.lat, 0.012 * (best.sgn || 1)); eng.cam.shot(best.p, at, { fov: best.fov, cut: true, move: ease, dur: 12 }); eng.cam.fov = best.fov;
+    this.last = { who: speaker, mate, s: s.clone(), l: l?.clone() ?? null, look, two: best.two, cine: eng.cam.cine, now, now2, t: 0, look0: 0.2, lost: 0 }; this.lines = 0; eng.gfx.pK = 1; return true;   // the lights of a close shot are there from its first frame
   }
   /** What a picture from p loses to things nearer than the face at s: 0 for a clear view, 2 and more when the face itself is hidden. */
   clutter(p, aim, s, fov, mate) {
