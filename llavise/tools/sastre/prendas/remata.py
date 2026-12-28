@@ -1,0 +1,67 @@
+"""Finishing of a person's clothes. Two halves:
+une(name, [garments]): one garment for hace.py made of several that are already draped and do not swing: one mesh, one picture, each layer shades the next.
+python prendas/remata.py <folder of drapes>/<name>    after hace and before mete: takes away the cloth that other cloth hides, lifts the outer layers of the coarse levels, sews the buttons on.
+Asks of each garment, in its meta: telas, zona(B) (as for hace), oculta(piece, X) -> True where it is hidden, capa (how many layers it lies over), and G.puestos = [(piece, [x, y] on the pattern, radius)] buttons, G.tela_boton = place in telas"""
+import sys, os, json, copy
+import numpy as np
+
+
+def une(nombre, Gs, sale=None):
+    from patron import Prenda, donde
+    sale = sale or (sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']); G = Prenda(nombre); de = {}; telas = []; q = {k: [] for k in ('X', 'T', 'TV', 'V', 'W', 'pz')}; noms = []; nx = nv = 0; bot = []; par = []; base = []
+    for i, g in enumerate(Gs):
+        z = np.load(f'{sale}/{g.n}.npz'); f = chr(97 + i); T = z['T']; X = z['X']
+        for k, p in g.p.items(): p = copy.copy(p); p.n = f'{f}_{k}'; G.p[p.n] = p; de[p.n] = (g, k)
+        for a, b, inv in g.c: G.c.append(([f'{f}_{a[0]}', a[1]], [f'{f}_{b[0]}', b[1]], inv))
+        q['X'].append(X); q['T'].append(T + nx); q['TV'].append(z['TV'] + nv); q['V'].append(z['V']); q['W'].append(z['W'] + nx); q['pz'].append(z['pz'] + len(noms)); ns = [str(n) for n in z['piezas']]
+        for k, P, r in getattr(g, 'puestos', []):
+            t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=len(telas) + g.tela_boton))
+        for k, P, tl in getattr(g, 'parches', []):   # something flat sewn on: an outline on the pattern
+            Q, tr = relleno(np.asarray(P, float)); t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], Q); c = X[T[t[j]]]; n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); par.append(dict(p=(c * w[..., None]).sum(1).tolist(), n=n.tolist(), u=Q.tolist(), t=tr.tolist(), tela=len(telas) + tl))
+        noms += [f'{f}_{n}' for n in ns]; nx += len(X); nv += len(z['V']); base.append(len(telas)); telas += g.meta['telas']
+    np.savez(f'{sale}/{nombre}.npz', piezas=np.array(noms), **{k: np.concatenate(v) for k, v in q.items()}); idx = {id(g): i for i, g in enumerate(Gs)}
+    def relieve(_, k, P): g, k0 = de[k]; f = g.meta.get('relieve'); return f(g, k0, P) if f else np.zeros(len(P))
+    def zona(B):
+        o = np.zeros(len(B['p']), int); p = B['p'].astype(str)
+        for i, g in enumerate(Gs): m = np.char.startswith(p, chr(97 + i) + '_'); o[m] = base[i] + (g.meta['zona'](dict(p=np.array([s[2:] for s in p[m]]), V=B['V'][m], X=B['X'][m])) if 'zona' in g.meta else 0)
+        os.makedirs(f'{sale}/{nombre}', exist_ok=True); oc = np.zeros(len(p), bool); cp = np.zeros(len(p), np.uint8)   # for the second half: what is hidden, and how far out each point lies
+        for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = g.meta['oculta'](k0, B['X'][m]) if 'oculta' in g.meta else False; cp[m] = g.meta.get('capa', 0)
+        oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); zona.i += 1; return o
+    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par), open(f'{sale}/{nombre}/botones.json', 'w'))
+    G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
+    if len(Gs) == 1 and 'suelto' in Gs[0].meta: G.meta['suelto'] = lambda B, C: Gs[0].meta['suelto'](B, C)
+    return G
+
+
+def relleno(P, h=.006):
+    """an outline filled with triangles"""
+    from patron import dentro, reparte; from scipy.spatial import Delaunay
+    Q = np.vstack([P, P[:1]]); Q = reparte(Q, max(len(P), int(np.linalg.norm(np.diff(Q, axis=0), axis=1).sum() / h * 1.6)))[:-1]; g = np.stack(np.meshgrid(*[np.arange(P[:, i].min(), P[:, i].max(), h) for i in (0, 1)]), -1).reshape(-1, 2); g = g[dentro(g, P)]; d = np.linalg.norm(g[:, None] - Q[None], axis=2).min(1); V = np.vstack([Q, g[d > h * .5]]); T = Delaunay(V).simplices; T = T[dentro(V[T].mean(1), P)]; a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; s = (b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]; T[s < 0] = T[s < 0][:, ::-1]; return V, T[np.abs(s) > 1e-8]
+
+
+def boton(p, n, r, lados, llano):
+    """a small dome: places, normals, triangles"""
+    a = np.cross(n, [0, 1., 0]); a /= np.linalg.norm(a); b = np.cross(n, a); t = np.arange(lados) * 2 * np.pi / lados; c = np.outer(np.cos(t), a) + np.outer(np.sin(t), b); A = [(1., -.0010, .10)] + ([] if llano else [(.80, r * .42, .75)]); X = np.vstack([p + c * r * q + n * h for q, h, _ in A] + [p + n * r * .62]); N = np.vstack([c * (1 - z) + n * z for _, _, z in A] + [n]); N /= np.linalg.norm(N, axis=1, keepdims=True); T = []; j = (np.arange(lados) + 1) % lados; i = np.arange(lados)
+    for k in range(len(A) - 1): T += [np.c_[i, j, j + lados] + k * lados, np.c_[i, j + lados, i + lados] + k * lados]
+    T.append(np.c_[i + (len(A) - 1) * lados, j + (len(A) - 1) * lados, np.full(lados, len(X) - 1)]); T = np.vstack(T); m = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); mal = (m * N[T].sum(1)).sum(1) < 0; T[mal] = T[mal][:, ::-1]; return X, N, T, np.vstack([c * 0 + np.c_[np.cos(t), np.sin(t), t * 0] * q for q, _, _ in A] + [[0, 0, 0]])[:, :2]
+
+
+def remata(d):
+    from PIL import Image; from scipy.spatial import cKDTree
+    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par = bot['botones'], bot['parches']; im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    for i, nv in enumerate(meta['niveles']):
+        r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp = r('oculta', bool, 1), r('capa', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
+        T = T[~oc[T].all(1)]; D['pos'] = D['pos'] + D['nor'] * (cp * (.0014, .0034, .007)[i])[:, None].astype(np.float32); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; arbol = cKDTree(D['pos'])
+        if i < 2:
+            for b in bot:
+                p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
+                for a, v in dict(pos=X, nor=N, uv0=liso + q * 8 / R, uv1=q * b['r'], col=c, jo=np.repeat(D['jo'][k:k + 1], m, 0), we=np.repeat(D['we'][k:k + 1], m, 0)).items(): D[a] = np.vstack([D[a], v.astype(D[a].dtype)])
+        for b in par:   # it takes weights and looseness from the cloth under it
+            X, N, u, t = [np.array(b[q]) for q in 'pnut']; k = arbol.query(X)[1]; c = D['col'][k].copy(); c[:, 1] = 255; c[:, 2] = b['tela'] * 16 + 8; T = np.vstack([T, t + len(D['pos'])]); ex = np.ptp(u, 0).max()
+            for a, v in dict(pos=X + N * (.0016, .005, .010)[i], nor=N, uv0=liso + (u - u.mean(0)) / ex * 12 / R, uv1=u, col=c, jo=D['jo'][k], we=D['we'][k]).items(): D[a] = np.vstack([D[a], v.astype(D[a].dtype)])
+        for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
+        T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons")
+    json.dump(meta, open(d + '/meta.json', 'w'))
+
+
+if __name__ == '__main__': remata(sys.argv[1])
