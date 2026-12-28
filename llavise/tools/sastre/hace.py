@@ -91,9 +91,14 @@ class Hoja:
 class Fina:
     """the drape, asked by place on the pattern"""
     def __init__(s, q, C, G):
-        s.q = q; s.T, s.TV, s.V, s.W, s.pz = q['T'], q['TV'], q['V'], q['W'], q['pz']; s.nom = [str(x) for x in q['piezas']]; s.X = alisa(fuera(q['X'], C, G.meta.get('piel', .003)), s.T); s.N = normales(s.X, s.T); s.de = {n: np.flatnonzero(s.pz == i) for i, n in enumerate(s.nom)}
+        s.q = q; s.T, s.TV, s.V, s.W, s.pz = q['T'], q['TV'], q['V'], q['W'], q['pz']; s.nom = [str(x) for x in q['piezas']]; s.X = alisa(fuera(q['X'], C, G.meta.get('piel', .003)), s.T); s.N = normales(s.X, s.T); s.de = {n: np.flatnonzero(s.pz == i) for i, n in enumerate(s.nom)}; s.Tu, s.Tv = s.hilos()
+    def hilos(s):
+        """which way the weft and the thread run at each point of each piece, as long as they are stretched there"""
+        a, b = s.V[s.TV[:, 1]] - s.V[s.TV[:, 0]], s.V[s.TV[:, 2]] - s.V[s.TV[:, 0]]; d = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; p, q = s.X[s.T[:, 1]] - s.X[s.T[:, 0]], s.X[s.T[:, 2]] - s.X[s.T[:, 0]]; u, v = p * b[:, 1:] - q * a[:, 1:], q * a[:, :1] - p * b[:, :1]; o = []
+        for f in (u, v): g = np.zeros((len(s.V), 3)); [np.add.at(g, s.TV[:, k], f * np.sign(d)[:, None]) for k in range(3)]; o.append(g / np.maximum(np.bincount(s.TV.ravel(), np.repeat(np.abs(d), 3), len(s.V)), 1e-12)[:, None])
+        return o
     def __call__(s, n, P, *campos):
-        t = s.de[n]; i, w = donde(s.V, s.TV[t], P); T = s.T[t[i]]; return [(f[T] * (w[..., None] if f.ndim > 1 else w)).sum(1) for f in campos]
+        t = s.de[n]; i, w = donde(s.V, s.TV[t], P); return [(f[(s.TV if f is s.Tu or f is s.Tv else s.T)[t[i]]] * (w[..., None] if f.ndim > 1 else w)).sum(1) for f in campos]
 
 
 def nivel(G, F, h, dens=None):
@@ -124,7 +129,7 @@ def relieve(G, k, P, L):
     for q, tipo, e in L[k]:
         r = reparte(q, max(4, int(largo(q) / .0008))); s = np.linspace(0, largo(q), len(r)); D, i = cKDTree(r).query(P, distance_upper_bound=.02); m = np.isfinite(D); d, t = D[m], s[i[m]]; z = np.zeros(m.sum())
         punt = lambda c, paso=.0032, a=.00035: a * np.exp(-((d - c) / .0007) ** 2) * np.clip(np.sin(t / paso * 2 * np.pi) * 1.6 + .5, 0, 1) - a * 1.3 * np.exp(-((d - c) / .0016) ** 2)
-        if tipo == 'cose': z -= .0009 * np.exp(-(d / .0014) ** 2); z += .00035 * np.exp(-((d - .005) / .004) ** 2)
+        if tipo == 'cose': z -= .00055 * np.exp(-(d / .0019) ** 2); z += .0003 * np.exp(-((d - .006) / .004) ** 2)
         elif tipo == 'dobla': z += .0005 / (1 + np.exp((d - LIP) / .0006)); z += punt(LIP - .0015)
         h[m] += z
     if 'relieve' in G.meta: h += G.meta['relieve'](G, k, P)
@@ -144,9 +149,10 @@ def cuece(G, F, B, H, C, ao):
         if not len(m): continue
         P = V[m]; L = lip[m]; dn = np.zeros((len(m), 2))
         for c in (0, 1): d = np.zeros(2); d[c] = e * .5; dn[:, c] = (relieve(G, k, P + d, Lz) - relieve(G, k, P - d, Lz)) / e
-        nf, of = F(k, P, F.N, ao); eps = .003; xu, xv = (F(k, P + [eps, 0], F.X)[0] - F(k, P - [eps, 0], F.X)[0]) / (2 * eps), (F(k, P + [0, eps], F.X)[0] - F(k, P - [0, eps], F.X)[0]) / (2 * eps); nf /= np.linalg.norm(nf, axis=1, keepdims=True); nf = nf - dn[:, :1] * xu - dn[:, 1:] * xv; nf[L] = Nl[m][L]; of[L] *= .75; n_[m] = nf / np.linalg.norm(nf, axis=1, keepdims=True); o_[m] = of
+        nf, of, xu, xv = F(k, P, F.N, ao, F.Tu, F.Tv); nf /= np.linalg.norm(nf, axis=1, keepdims=True); nf = nf - dn[:, :1] * xu - dn[:, 1:] * xv; nf[L] = Nl[m][L]; of[L] *= .75; n_[m] = nf / np.linalg.norm(nf, axis=1, keepdims=True); o_[m] = of
     K = np.stack([Tx, Ty, Nl], 2); v = np.linalg.solve(K + np.eye(3) * 1e-9, n_[..., None])[..., 0]; v[:, 2] = np.maximum(v[:, 2], .12); v /= np.linalg.norm(v, axis=1, keepdims=True); IN = np.zeros((R, R, 3)); IN[..., 2] = 1; IO = np.ones((R, R)); IN[y, x] = v; IO[y, x] = o_; lleno = I >= 0
-    j = distance_transform_edt(~lleno, return_distances=False, return_indices=True); IN, IO = IN[j[0], j[1]], IO[j[0], j[1]]; back = (K @ v[..., None])[..., 0]; back /= np.linalg.norm(back, axis=1, keepdims=True); print('   picture: light and fine normals apart, median/99 %', np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip].__array__().round(1).tolist() and np.percentile(np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(1), 'deg; after the picture', np.percentile(np.degrees(np.arccos(np.clip((back * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(2), flush=True); return IN, IO
+    j = distance_transform_edt(~lleno, return_indices=True); m = (j[0] > 0) & (j[0] < 10); k = j[1][:, m]; IN[m], IO[m] = IN[k[0], k[1]], IO[k[0], k[1]]   # the edge spreads 10 points outwards, for the smaller copies of the picture; the rest stays flat and weighs nothing
+    back = (K @ v[..., None])[..., 0]; back /= np.linalg.norm(back, axis=1, keepdims=True); print('   picture: light and fine normals apart, median/99 %', np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip].__array__().round(1).tolist() and np.percentile(np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(1), 'deg; after the picture', np.percentile(np.degrees(np.arccos(np.clip((back * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(2), flush=True); return IN, IO
 
 
 def suave(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -173,7 +179,7 @@ def pesos_cuerpo(G, F, C, veces=30):
 def pesos_falda(y1, y0):
     """above y1 the body's own; from there to y0 it passes to a skirt: pelvis, thighs and calves, left and right melting into each other across the middle"""
     def f(G, F, C):
-        W = pesos_cuerpo(G, F, C); X = F.X; n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; tr = np.isin(np.array(F.nom)[np.array([F.pz[t] for t in primero(F)])], [k for k in G.p if not k.startswith(('manga', 'cuello'))]); y = X[:, 1]; ro = C.J['L_Calf'][1]; ca = C.J['L_Thigh'][1]; pel = 1 - .62 * suave(ca + .06, ro + .05, y); pan = suave(ro + .14, ro - .16, y); l = suave(-.13, .13, X[:, 0]); S = np.zeros_like(W); S[:, n['Pelvis']] = pel
+        W = pesos_cuerpo(G, F, C); X = F.X; n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; tr = np.isin(np.array(F.nom)[np.array([F.pz[t] for t in primero(F)])], [k for k in G.p if not k.startswith(('manga', 'cuello'))]); y = X[:, 1]; ro = C.J['L_Calf'][1]; ca = C.J['L_Thigh'][1]; pel = 1 - .93 * suave(ca + .08, ca - .16, y); pan = suave(ro + .14, ro - .16, y); l = suave(-.11, .11, X[:, 0]); S = np.zeros_like(W); S[:, n['Pelvis']] = pel
         for s, q in (('L', l), ('R', 1 - l)): S[:, n[f'{s}_Thigh']] += (1 - pel) * (1 - .8 * pan) * q; S[:, n[f'{s}_Calf']] += (1 - pel) * .8 * pan * q
         t = (suave(y1, y0, y) * tr)[:, None]; return W * (1 - t) + S * t
     return f
@@ -186,7 +192,8 @@ def primero(F):
 
 if __name__ == '__main__':
     cuerpo, que, d, out = sys.argv[1:5]; R = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; t0 = time.time(); C = Cuerpo(cuerpo, 'reposo'); mod, fn = que.split('.'); G = getattr(importlib.import_module(mod), fn)(C); q = np.load(f'{d}/{G.n}.npz'); F = Fina(q, C, G); o = f'{out}/{G.n}'; os.makedirs(o, exist_ok=True)
-    ao = oclusion(F.X, F.N, F.T, C.X, C.F); K = vecinos(F.T, len(ao)); ao = K @ ao; print(f'{G.n}: shade {ao.min():.2f}..{ao.max():.2f} mean {ao.mean():.2f}  {time.time() - t0:.0f} s', flush=True); H = Hoja(G, R); print(f'   picture {R}: {1000 / H.S:.2f} mm per point, {H.uso * 100:.0f} % used  {time.time() - t0:.0f} s', flush=True)
+    ao = oclusion(F.X, F.N, F.T, C.X, C.F); K = vecinos(F.T, len(ao)); ao = .22 + .78 * (K @ ao)   # the cloth throws some light back into its own folds
+    print(f'{G.n}: shade {ao.min():.2f}..{ao.max():.2f} mean {ao.mean():.2f}  {time.time() - t0:.0f} s', flush=True); H = Hoja(G, R); print(f'   picture {R}: {1000 / H.S:.2f} mm per point, {H.uso * 100:.0f} % used  {time.time() - t0:.0f} s', flush=True)
     meta = dict(nombre=G.n, clase=G.meta.get('clase', 'fija'), orden=G.meta.get('orden', 0), telas=G.meta.get('telas'), huesos=[n for n in C.nombres], rest=C.rest.swapaxes(1, 2).reshape(len(C.rest), 16).tolist(), padre=C.par.tolist(), niveles=[], mm=1000 / H.S)
     for i, h in enumerate(G.meta.get('niveles', [(.018, .042), (.038, .085), (.075, .17)])):
         B = nivel(G, F, h, G.meta.get('dens'))
