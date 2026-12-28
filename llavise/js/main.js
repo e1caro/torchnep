@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
+// the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
+const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
 const STEP = 1 / 60;
 const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') || !!window.__muestra || !!window.__fono };
@@ -31,7 +33,7 @@ async function start(saved) {
     eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
     // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
     ui.boot(0.72, 'Llamando a la gente'); await tick();
-    try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket'] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
+    try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket', ...(window.__fono && (navigator.deviceMemory ?? 4) > 4 ? FINE : [])] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
       // on a phone each chapter brings its own cast and forgets the one before (js/reparto.js); a computer has room for everybody at once
       if (isTouch || params.has('reparto')) { const { REPARTO } = await import('./reparto.js'); let turn = 0; eng.cast = async (id, step) => { const only = REPARTO[id]; await PP.loadPeople(step, { ...size, only: only ? ['espe', 'folk', ...only] : undefined, folk: only ? 5 : 0, turn: turn++, drop: true }); }; }
       await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), eng.cast ? { ...size, only: ['espe', 'folk'], folk: 3 } : size); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
@@ -54,7 +56,7 @@ async function start(saved) {
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;
   addEventListener('resize', () => gfx.resize());
-  ev.on('quality', () => { setQuality(opts.quality); gfx.resize(); });
+  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); });
   ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
   ev.on('finished', async () => { playing = false; if (eng.bot) return; if (window.__muestra) await ui._confirm('Hasta aquí llega la prueba', 'Lo que viene después está en el juego entero, en el ordenador.', 'Elegir otro capítulo', null); title(); });
@@ -86,10 +88,10 @@ async function start(saved) {
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
     gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
-    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto') {
+    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
       if (fps < (gfx.up ? 36 : 27) && gfx.scale > (gfx.up ? 0.6 : 0.7)) { gfx.scale = Math.max(gfx.up ? 0.6 : 0.7, gfx.scale - (fps < 24 ? 0.2 : 0.1)); gfx.resize(); }
-      else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); gfx.resize(); }
+      else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); if (isTouch) { gfx.lighter(); store.set('lento', 1); } gfx.resize(); }   // a phone remembers it: the next time it starts light
       else if (fps > 55 && gfx.scale < 1) { gfx.scale = Math.min(1, gfx.scale + 0.05); gfx.resize(); } } eng.fps = fps; }
   }
   requestAnimationFrame(frame);
