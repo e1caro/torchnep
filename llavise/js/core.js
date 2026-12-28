@@ -63,7 +63,10 @@ export function setQuality(level) {
     else if (/RTX|GTX 1[0-9]{3}|GTX (97|98)0|Radeon (RX|Pro)|Arc\(TM\) [AB]\d|Apple M\d/i.test(gpu)) l = 'ultra';   // a graphics card of its own
     else l = cores >= 6 ? 'high' : 'med';
   }
-  Object.assign(Q, LEVELS[l], { level: l, chosen: level }); if (isTouch && l === 'med') Q.detail = 2;   // a phone has the memory of a phone
+  Object.assign(Q, LEVELS[l], { level: l, chosen: level, screen: 0 });
+  if (isTouch && l === 'low') Q.msaa = 2;   // the sharp step follows the edges: they must not be saw teeth
+  if (isTouch && l === 'med') { Q.detail = 2; Q.maxDpr = 1.75; }   // a phone has the memory of a phone
+  if (params.has('screen') ? +params.get('screen') : isTouch && (l === 'low' || l === 'med')) Q.screen = +params.get('screen') || (l === 'low' ? 2 : 3);   // screen: how many points of the real screen the picture is shown at (js/nitido.js), however few it is drawn with
   return Q;
 }
 
