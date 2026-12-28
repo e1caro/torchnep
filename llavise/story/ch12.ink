@@ -426,7 +426,7 @@ Espe: Has tardao to la noche, hija. # wait:0.5
 
 === goles ===
 Un señor de piedra, grande como un ropero, con una piel de león por los hombros. Se ha bajao de su columna, y trae una paloma que no se ha enterao.
-Hércules: Esta puerta era mía.
+Hércules: Esta puerta era mía. # cam:auto
 Espe: ¿Esta no es la Real?
 Hércules: Después. Primero fue de Hércules. Luego, de Ércules. Luego, de Goles. La gente tiene prisa.
 { columnas:
@@ -443,7 +443,7 @@ Hércules: No, criatura. Había que llamar.
 
 === duenas ===
 Sentao en una piedra, un señor mayor con el abrigo mal abrochao y ceniza en la solapa. Tiene la mano en el bolsillo, encima de un papel arrugao.
-Señor: Perdone usted. En el patio de aquella casa había un limonero.
+Señor: Perdone usted. En el patio de aquella casa había un limonero. # cam:auto
 Espe: Y sigue. Yo le arreglé la cancela en marzo. Tenía limones.
 Señor: Ah. # wait:1
 -> END

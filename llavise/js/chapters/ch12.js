@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { params } from '../core.js';
 import { lienzo } from '../rotulo.js';
 import { pegatina } from '../pegatinas.js';
+import { encuentro, onBody, frente } from './encuentro.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
 const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
@@ -103,7 +104,7 @@ export default {
 
   setup(g) {
     testFlags(g); inherit(g); const w = g.world, h = H(g); cams(g); w.points.candadoU = new THREE.Vector3(0, UP + 0.9, -46.5);
-    g.spawn('madeja', 'madeja', 'madejaStart', { follow: true }); people(g); ranks(g);
+    g.spawn('madeja', 'madeja', 'madejaStart', { follow: true }); people(g); ranks(g); goles(g); duenas(g);
     g.spawn('lucero', 'inquisidor', 'lucero', { important: true, fixed: false }); g.spawn('cabeza', 'cabeza', 'rey', { solid: false }); g.spawn('maese', 'maese', 'maese', { pose: 'sit', fixed: true, name: 'Maese Pérez' });
     CROWD.forEach(([x, z], i) => { const a = g.spawn('c' + i, 'folk', Object.assign(new THREE.Vector3(x, 0, z), { yaw: x < 0 ? PI / 2 : -PI / 2 }), { fixed: true, seed: 60 + i * 5 }); a.isFolk = true; });
     // Lucero's own light goes where he goes
@@ -118,10 +119,11 @@ export default {
         const its = talk.map(([id, label]) => g.thing('t_' + id, '@' + id, label, () => g.say('v_' + id), { once: true, r: id === 'giganta' ? 3 : 2.1 }));
         await g.say('espera'); g.objective('Acércate a la puerta. La gente te está mirando', 'cabecera');
         if (g.bot) for (const [id] of talk) await g.say('v_' + id);
-        await g.reach('cabecera', { r: 2.6 }); for (const it of its) it.enabled = false; g.objective(null);
+        await g.reach('cabecera', { r: 2.6 }); for (const it of [...its, g.world.it('goles'), g.world.it('duenas')]) if (it) it.enabled = false; g.objective(null);
       } },
 
     { id: 'filas', at: 'cabecera',
+      setup(g) { for (const id of ['goles', 'duenas']) { const it = g.world.it(id); if (it) it.enabled = false; } },
       async run(g) {
         const o = g.actor('ortiz'), b = g.actor('benitez'); o.face(g.player.pos); b.face(g.player.pos);
         await g.say('cedula'); g.sfx('staff', 'ortiz'); o.face(-PI / 2); g.objective('Pasa entre las filas', 'gradas'); bg(g.say('filas', { free: true, cam: 'keep' }));
@@ -151,7 +153,7 @@ export default {
       } },
 
     { id: 'misa', at: 'teclado',
-      setup(g) { if (g.resuming) for (let i = 0; i < 3; i++) cover(g, i); g.despawn('e0', 'e1', 'e2'); people(g, true, true); },
+      setup(g) { if (g.resuming) for (let i = 0; i < 3; i++) cover(g, i); g.despawn('e0', 'e1', 'e2', 'senor'); people(g, true, true); },
       async run(g) {
         await g.say('maese'); await g.cine(async () => {
           g.shot('camOrgano', 'teclas', { fov: 40 }); await g.wait(1.2); g.sfx('organ_note'); await g.wait(1.4); mass(g); g.sfx('organ_chord');
@@ -250,4 +252,45 @@ async function finish(g) {
   const open = g.flag('ending') === 'open'; await g.fadeOut(1.4);
   await g.ending(open ? 'Dios abrirá' : '¡Ya avisé!', open ? 'La puerta se abrió, y el Santo Oficio subió a Sevilla con tos sus papeles en regla. Un vecino les chistó desde un balcón. Nadie les dijo na más.\n\nAbajo se hizo de día, y las otras doce se abrieron solas. La trece la cerró Madeja, que Arriba todavía era de noche. Espe se quedó por fuera, con dos hilos coloraos en la muñeca y sesenta y dos con cincuenta por cobrar.' : 'La puerta se cerró desde abajo, con dos manos. Y como ya era por la mañana, las otras doce se abrieron solas.\n\nEl Santo Oficio sigue en Triana. Ahora es una ventanilla, y la cola se mueve. Las Llavisé vuelven a ser ocho. Nueve, con la que abre.');
   const s = g.state; if (!s.done.includes('ch12')) s.done.push('ch12'); g.eng.game.save(); await g.goto('ch12b');
+}
+
+// ---------- the optional encounters ----------
+/** A town pigeon, settled, looking at nothing. Its head is a child that turns in jerks. */
+function paloma() {
+  const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), o = new THREE.Group(), add = (p, geo, mat, x, y, z, rx = 0, k = [1, 1, 1]) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); q.rotation.x = rx; q.scale.set(...k); q.castShadow = true; p.add(q); return q; }, gris = m(0x8d939c), ala = m(0x6b727c), cuello = m(0x4d6b62), S = new THREE.SphereGeometry(0.06, 16, 12), h = new THREE.Group();
+  add(o, S, gris, 0, 0.075, 0, -0.32, [0.95, 0.95, 1.65]); for (const s of [-1, 1]) { add(o, S, ala, s * 0.034, 0.083, -0.025, -0.2, [0.55, 0.72, 1.65]); add(o, new THREE.BoxGeometry(0.012, 0.05, 0.014), m(0x3a3f47), s * 0.063, 0.085, -0.05, 0.5); add(o, new THREE.CylinderGeometry(0.005, 0.005, 0.035, 5), m(0xb65a4a), s * 0.022, 0.018, 0.01); }
+  add(o, new THREE.BoxGeometry(0.055, 0.01, 0.11), ala, 0, 0.062, -0.13, -0.12); add(o, S, cuello, 0, 0.12, 0.068, 0.35, [0.58, 0.85, 0.58]); h.position.set(0, 0.165, 0.082); add(h, S, gris, 0, 0.008, 0, 0, [0.5, 0.5, 0.56]); add(h, new THREE.ConeGeometry(0.0085, 0.032, 7), m(0x33302e), 0, 0.002, 0.042, 1.75); for (const s of [-1, 1]) add(h, new THREE.SphereGeometry(0.0055, 7, 6), m(0xd9722a), s * 0.025, 0.013, 0.012); o.add(h); o.userData.cabeza = h; return o;
+}
+/** Hercules, down from his column of the Alameda, among those who wait. He is a statue that counts as a person: he has a head to look at and a way of being filmed. */
+function goles(g) {
+  const st = H(g).hercules, pl = g.player, A = g.eng.actors, cam = g.eng.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); if (!st?.head || A.get('hercules')) return;
+  const at = g.pt('hercules'), yaw = st.group.rotation.y, rest = st.arm?.rotation.clone(), root = new THREE.Object3D(), f = V(sin(yaw), 0, cos(yaw)), r = V(f.z, 0, -f.x), pal = paloma(); root.position.copy(at);
+  const a = { id: 'hercules', kind: 'estatua', name: 'Hércules', o: {}, pos: at.clone(), vis: at.clone(), yaw, height: 2.6, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.6 }, speed: 0,
+    stop() { return this; }, setPose() { return this; }, setTalk(on) { this.talk = on; return this; }, face() { return this; }, hide() { return this; }, teleport() { return this; }, update() {}, dispose() {}, get head() { return st.head.getWorldPosition(V()).add(V(0, 0.22, 0)); } };
+  // over her shoulder up to him, or past his arm down to her
+  let n = 0; a.film = sp => { const F = a.head, E = pl.head, d = V(E.x - at.x, 0, E.z - at.z).normalize(), q = V(d.z, 0, -d.x); if (sp === a) { if (n++ % 3 === 1) cam.shot(F.clone().addScaledVector(d, 2.0).addScaledVector(q, 0.7).add(V(0, -0.4, 0)), F.clone().add(V(0, 0.13, 0)), { fov: 37, cut: true, move: V(0, 0.02, 0) }); else cam.shot(E.clone().addScaledVector(d, 1.55).addScaledVector(q, 0.85).add(V(0, 0.05, 0)), F.clone().addScaledVector(q, 0.2).add(V(0, -0.42, 0)), { fov: 48, cut: true, move: V(0, 0.02, 0) }); return true; }
+    if (sp !== pl) return false; cam.shot(E.clone().addScaledVector(d, -2.05).addScaledVector(q, 1.0).add(V(0, 0.42, 0)), E.clone().addScaledVector(q, 0.12).add(V(0, -0.2, 0)), { fov: 40, cut: true, move: V(0, 0.02, 0) }); return true; };
+  A.by[a.id] = a; A.list.push(a);
+  // the pigeon goes on the highest place there is
+  { const b = new THREE.Box3(), p = V(), q = V(); let top = null; st.head.updateWorldMatrix(true, true); st.head.traverse(o => { if (!o.isMesh) return; const v = o.geometry.attributes.position; for (let i = 0; i < v.count; i += 2) { p.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld); if (!top || p.y > top.y) top = p.clone(); } }); void b; void q; if (top) { st.head.worldToLocal(top); const s = 1.25 / st.group.scale.x; pal.scale.setScalar(s); pal.position.copy(top); pal.position.y -= 0.012; pal.rotation.y = 0.9; st.head.add(pal); } }
+  let hx = 0, hy = 0, tk = 0, last = g.time, nt = 0, py = 0; bg(g.until(() => { const t = g.time, dt = min(0.1, max(0, t - last)); last = t; if (a.pos.distanceToSquared(pl.pos) > 900) return false; const E = pl.head, near = a.pos.distanceTo(pl.pos) < 5.5, F = a.head, dy = near ? max(-0.6, min(0.6, Math.atan2(sin(Math.atan2(E.x - F.x, E.z - F.z) - yaw), cos(Math.atan2(E.x - F.x, E.z - F.z) - yaw)))) : 0, k = 1 - Math.exp(-dt * 0.9); hy += (dy - hy) * k; hx += ((near ? 0.24 : 0) - hx) * k; tk += ((a.talk ? 1 : 0) - tk) * (1 - Math.exp(-dt * 5));
+    st.head.rotation.set(hx + tk * 0.035 * sin(t * 5.1) * sin(t * 1.7), hy + tk * 0.04 * sin(t * 1.3), 0, 'YXZ'); if (st.arm && rest) st.arm.rotation.set(rest.x + tk * 0.07 * sin(t * 2.1), rest.y, rest.z + tk * 0.05 * sin(t * 1.6 + 1)); if (t > nt) { nt = t + 0.4 + 1.8 * Math.random(); py = (Math.random() - 0.5) * 1.8; } pal.userData.cabeza.rotation.y += (py - pal.userData.cabeza.rotation.y) * min(1, dt * 22); return false; }, { timeout: 1e9, label: 'hercules' }));
+  const P = (n2, q) => { g.world.points[n2] = q; }; P('golesCam', V(1.5, 1.7, 31.7)); P('golesMira', V(6.3, 1.55, 28.9));
+  encuentro(g, 'goles', 'hercules', 'Hablar con el de piedra', { stand: 'golesEspe', from: 'golesCam', to: 'golesMira', face: 'hercules', fov: 46, r: 2.9, visit: 20 });
+}
+/** An old gentleman on a stone, who asks one thing. He has no name and nobody gives him one. */
+function duenas(g) {
+  if (g.actor('senor')) return; const a = g.spawn('senor', 'folk', 'senor', { fixed: true, seed: 187, sex: 'm', above: true, name: 'Un señor', pose: 'sit' }); if (!a) return; a.setPose('sit');
+  // ash on the lapel, two buttons that are not in line, and the paper his hand is on
+  const c = lienzo(64, 96, x => { x.clearRect(0, 0, 64, 96); for (let i = 0; i < 170; i++) { const u = (i * 0.618034) % 1, v = (i * 0.754878) % 1, d = Math.hypot(u - 0.5, (v - 0.45) * 0.9); if (d > 0.46) continue; x.globalAlpha = 0.75 * (1 - d * 1.9); x.fillStyle = i % 3 ? '#cfccc4' : '#a9a59c'; x.beginPath(); x.ellipse(u * 64, v * 96, 1.2 + (i % 5) * 0.8, 0.9 + (i % 3) * 0.7, i, 0, 7); x.fill(); } }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const put = (o, x, y, dz = 0.004) => { const q = new THREE.Group(); q.add(o); onBody(g, 'senor', q, [x, y, frente(g, 'senor', x, y) + dz], 'Spine2'); };
+  const ash = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.09), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 })); ash.rotation.set(-0.12, 0.25, 0.2); put(ash, 0.085, 1.33, 0.008);
+  const pap = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.09, 5, 4), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.95, side: THREE.DoubleSide })); { const v = pap.geometry.attributes.position; for (let i = 0; i < v.count; i++) v.setZ(i, 0.012 * sin(i * 2.4) + 0.008 * cos(i * 5.1)); pap.geometry.computeVertexNormals(); } pap.rotation.x = -PI / 2; g.world.root.add(pap); const p = new THREE.Vector3();
+  bg(g.until(() => { const b = a.char?.handR; if (g.actor('senor') !== a || !b) { pap.visible = false; return g.actor('senor') !== a; } b.getWorldPosition(p); pap.position.set(p.x + 0.01, p.y - 0.035, p.z); pap.rotation.z = a.yaw + 0.5; return false; }, { timeout: 1e9, label: 'paper' }));
+  // she sits down beside him, and they are seen from in front, side by side
+  let sits = false;
+  const pl = g.player, cam = g.eng.cam, S = g.pt('senor'), W = (x, y, z) => new THREE.Vector3(S.x + x, y, S.z + z); a.film = sp => { if (sp === a) cam.shot(W(1.15, 1.2, -2.0), W(0.34, 0.9, 0), { fov: 48, cut: true, move: new THREE.Vector3(-0.02, 0, 0) }); else if (sp === pl) cam.shot(W(-0.1, 1.2, -2.0), W(0.74, 0.9, 0), { fov: 48, cut: true, move: new THREE.Vector3(0.02, 0, 0) }); else return false; return true; };
+  const it = encuentro(g, 'duenas', '@senor', 'Sentarse un momento', { from: 'senorCam', to: 'senorMira', fov: 42, r: 2.3, visit: 20,
+    async before() { await g.walk('senorEspe', { r: 0.3 }); const s = g.pt('senorAsiento'), m = g.actor('madeja'); m?.stop(); m?.teleport(g.pt('senorMadeja'), g.pt('senorMadeja').yaw); sits = true; pl.frozen = true; pl.setPose('sit'); bg(g.until(() => { if (!sits) return true; pl.teleport(s, s.yaw); return false; }, { timeout: 1e9, label: 'seat' })); },
+    async after() { await g.wait(1.6); sits = false; g.actor('madeja')?.follow(pl); pl.setPose(null); pl.teleport(g.pt('senorEspe'), g.pt('senorEspe').yaw); pl.frozen = false; } }); it.stand = g.pt('senorEspe');
 }
