@@ -8,11 +8,11 @@ OUT=B+'pub/'; SPAN=.32
 # coef: shape of the donor (40 thick..44), thick/wide: of the palm, fing: of each finger, tips: how far past the last joint (m), and the rest is talla.py
 F_=[.0265,.0232,.0240,.0225,.0190]; M_=[.0290,.0250,.0258,.0244,.0208]
 KINDS=dict(
- espe=dict(sex='f',thick=.98,wide=.945,fing=[1,.98,.98,.98,.98],tips=F_,t=dict(joint=.85,tendon=.36,vein=.22,pad=1.,mound=1.,age=.1,slim=.3)),
- mujer=dict(sex='f',thick=1.01,wide=.98,fing=[1.03]*5,tips=F_,t=dict(joint=.7,tendon=.3,vein=.2,pad=1.1,mound=1.1,age=.2,slim=.2)),
+ espe=dict(sex='f',thick=.98,wide=.945,fing=[1,.98,.98,.98,.98],tips=F_,t=dict(joint=1.6,tendon=.55,vein=.22,pad=1.,mound=1.,age=.1,slim=.7)),
+ mujer=dict(sex='f',thick=1.01,wide=.98,fing=[1.03]*5,tips=F_,t=dict(joint=.95,tendon=.36,vein=.2,pad=1.1,mound=1.1,age=.2,slim=.2)),
  fina=dict(sex='f',thick=.93,wide=.90,fing=[.93,.90,.90,.90,.90],tips=[.0272,.0240,.0248,.0233,.0197],t=dict(joint=.6,tendon=.35,vein=.12,pad=.8,mound=.8,age=.0,slim=.35)),
  vieja=dict(sex='f',thick=.95,wide=.96,fing=[.98,.95,.95,.95,.96],tips=F_,t=dict(joint=1.6,tendon=.8,vein=.8,pad=.8,mound=.85,age=1.,slim=.65)),
- hombre=dict(sex='m',thick=1.14,wide=1.10,fing=[1.13,1.10,1.10,1.10,1.10],tips=M_,t=dict(joint=.95,tendon=.55,vein=.55,pad=1.,mound=1.1,age=.25,slim=.4)),
+ hombre=dict(sex='m',thick=1.14,wide=1.10,fing=[1.13,1.10,1.10,1.10,1.10],tips=M_,t=dict(joint=1.2,tendon=.6,vein=.55,pad=1.,mound=1.1,age=.25,slim=.45)),
  fuerte=dict(sex='m',thick=1.28,wide=1.20,fing=[1.28,1.27,1.27,1.27,1.27],tips=M_,t=dict(joint=1.2,tendon=.6,vein=.9,pad=1.5,mound=1.7,age=.5,slim=.35)),
  viejo=dict(sex='m',thick=1.06,wide=1.07,fing=[1.09,1.05,1.05,1.05,1.06],tips=M_,t=dict(joint=1.75,tendon=.85,vein=.95,pad=.8,mound=.8,age=1.,slim=.7)),
  fino=dict(sex='m',thick=1.03,wide=1.0,fing=[1.03,.99,.99,.99,.99],tips=[.0295,.0256,.0264,.0250,.0213],t=dict(joint=.9,tendon=.7,vein=.45,pad=.8,mound=.8,age=.15,slim=.55)),

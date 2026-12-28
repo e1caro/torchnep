@@ -11,6 +11,7 @@ If a file does not come, everybody keeps the old hands and the console says so.
 
 ## Who wears what
 `WHO` in `js/manos.js`, by the head: `[shape, grease, veins, years]`. From 0.55 years on, the old skin. Whoever is not there has the hands of any woman or any man (`ANY`).
+`TONE`: the colour of every face as seen without light, measured on pictures with `tools/manos/tono.py`; the hands and the bare forearms take it. The "skin" of `rigs.json` was up to three times too dark for some heads, so it is only used for a head that is not in the table. **After changing the picture of a head, measure it again** (`foto.mjs out/cara "<head>|v=<kind>&fov=14&dist=0.9&at=Head&oy=.05&ve=color"`, then `python tono.py out`).
 Shapes: `espe mujer fina vieja` (skeleton f), `hombre fuerte viejo fino gordo nino` (skeleton m).
 `GLOVES`: bodies with gloves and the colour of the leather. `ARMS`: bodies whose forearm shows and the colour of its skin above the wrist (`brazos.py`); the hand grows out of the arm there. A new body with bare arms, or with gloves, needs a line.
 
@@ -24,6 +25,9 @@ Shapes: `espe mujer fina vieja` (skeleton f), `hombre fuerte viejo fino gordo ni
 Every clip of today except nod and shake moves all the fingers, so nothing was added to the pose. If a clip comes without fingers, add this to the rest pose, turning each joint about its own z, + is closing (radians, joint 1, 2, 3):
 thumb 0.05 0.12 0.15 · index 0.16 0.26 0.14 · middle 0.22 0.32 0.17 · ring 0.28 0.38 0.20 · little 0.32 0.42 0.22
 These are proposed numbers: they have not been seen in the game.
+
+## Carrying with both arms
+`player.hug = true` puts the hands of Espe on the upper rope of something about 45 cm wide in front of her (`CARRY.brazos` in `js/people.js`): the small bells of chapter 9. She walks as before.
 
 ## How it is made
 The base is the left hand of MHR (Momentum Human Rig, Meta, Apache 2.0, release 1.2.2; text in `llavise/vendor/licencias`), changed: fitted to the joints of our skeletons, cut, carved again (pads, mounds, knuckles, nails, veins) and painted.
