@@ -193,7 +193,7 @@ export class Gfx {
       } catch (e) { console.warn('ambient occlusion off:', e.message); this.ao = null; }
     }
     this.dof = null;
-    if (Q.dof) { this.dof = new DepthOfFieldEffect(this.camera, { focusDistance: 0.02, focalLength: 0.05, bokehScale: 2.2, resolutionScale: 0.5 }); this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; composer.addPass(this.dofPass); }
+    if (Q.dof) { this.dof = new DepthOfFieldEffect(this.camera, { focusDistance: 4, focusRange: 7, bokehScale: 2.2, resolutionScale: 0.5 }); this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; composer.addPass(this.dofPass); }
     this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, intensity: 1, radius: 0.72, levels: Q.level === 'low' ? 5 : 7 });
     this.grade = new GradeEffect(); this.finish = new FinishEffect();
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
@@ -323,7 +323,7 @@ export class Gfx {
   fadeOut(sec = 0.6, color = 0x000000) { this.grade.uniforms.get('fadeColor').value.set(color); this.fadeTo = 1; this.fadeSpeed = 1 / Math.max(0.01, sec); return new Promise(r => { this._fadeDone = r; }); }
   fadeIn(sec = 0.8) { this.fadeTo = 0; this.fadeSpeed = 1 / Math.max(0.01, sec); return new Promise(r => { this._fadeDone = r; }); }
   setBars(on) { this.barsTo = on ? 0.105 : 0; }
-  setFocus(dist) { if (!this.dof) return; this.dofPass.enabled = dist != null; if (dist != null) this.dof.cocMaterial.focusDistance = clamp((dist - this.camera.near) / (this.camera.far - this.camera.near), 0, 1); }
+  setFocus(dist) { if (!this.dof) return; this.dofPass.enabled = dist != null; if (dist != null) { const m = this.dof.cocMaterial; m.focusDistance = dist; m.focusRange = Math.max(4, dist * 1.5); } }   // both in metres
 
   update(dt, focus) {
     this.time += dt;

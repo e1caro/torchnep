@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>horno</title><script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<body style="margin:0;background:#8d8577"><script type="module">
+// The kiln on its own: a few plaques, photographed.
+import * as THREE from 'three'; import { rotuloSVG, losaSVG } from '../js/azulejo.js'; import { tile } from '../js/emblems.js'; import { tiles, photograph, drop, canvas } from '../js/horno.js';
+const r = new THREE.WebGLRenderer(), go = async (o, W, x = {}) => { const t = performance.now(), pad = Math.round(W * 0.03), c = canvas(drop(photograph(r, await tiles({ svg: o.svg, w: o.W, h: o.H, rects: o.rects, W, pad, ...x })), pad)); c.title = (performance.now() - t).toFixed(0); console.log('ms', c.title); document.body.append(c); };
+const em = id => ({ svg: tile(id), W: 120, H: 120, rects: [[1, 1, 118, 118]] });
+await go(rotuloSVG('Llavisé', { seed: 8 }), 1150); await go(rotuloSVG('El Jueves', { top: 'Capítulo III' }), 900); await go(losaSVG('Sevilla de Abajo'), 420);
+for (const id of ['ch01', 'ch02', 'ch04', 'ch05']) await go(em(id), 220, { mono: 0.93 }); await go(em('ch09'), 220, { raw: true }); await go(losaSVG('Partida nueva'), 380); await go(rotuloSVG('Ajustes'), 420); window.__ready = true;
+</script>
