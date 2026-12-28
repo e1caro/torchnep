@@ -51,6 +51,20 @@ function plan(map) {
   return { ...map, cells, fronts, buildings, streets: [], signs: map.signs.filter(([, x, z]) => within(x, z, 0)) };
 }
 
+/** Where the lane behind the condemned arch comes out: the lagoon of the Alameda at night, and the two of stone on their columns. Only seen, from the end of the chapter. */
+function laguna(w, [x, z]) {
+  const G = new THREE.Group(), stone = w.M.piedra.clone(), put = (geo, m, px, py, pz) => { const q = new THREE.Mesh(geo, m); q.position.set(x + px, py, z + pz); G.add(q); return q; };
+  w.box('piedra', [5, 0.3, 0.6], [x, 0, z - 0.2], 0, { nav: false }); for (const s of [-1, 1]) w.box('cal', [4, 7, 7], [x + s * (s > 0 ? 3.8 : 4.3), 2.9, z - 3.4], 0, { nav: false });      // the last houses, with their feet in the water
+  stone.emissive = new THREE.Color(0x3a4a78); stone.emissiveIntensity = 0.55; w.water(x - 45, z - 110, x + 45, z - 0.4, -0.55, { ripple: 0.5 });
+  for (const s of [-1, 1]) {
+    const cx = s * 3.4, cz = -42; put(new THREE.BoxGeometry(2.4, 2.6, 2.4), stone, cx, 0.2, cz); const c = w.U.column({ h: 9, r: 0.52, kind: 'roman', mat: 'piedra' }); c.position.set(x + cx, 1.5, z + cz); G.add(c);
+    // a man of stone, small and far: cloak, shoulders, head, and what he holds
+    put(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 9), stone, cx, 11.6, cz); put(new THREE.SphereGeometry(0.46, 10, 8), stone, cx, 12.35, cz).scale.set(1.15, 0.7, 0.75); put(new THREE.SphereGeometry(0.24, 10, 8), stone, cx, 12.95, cz); const arm = put(new THREE.CylinderGeometry(0.1, 0.16, 1.5, 7), stone, cx + s * 0.62, 11.7, cz + 0.1); arm.rotation.z = s * (s < 0 ? 0.25 : -0.9);
+    w.shaft([x + cx, 40, z + cz], { r: 5, h: 40, color: 0x2c3c66 });
+  }
+  w.root.add(G);
+}
+
 export default {
   id: 'jueves', name: 'El Jueves', music: 'jueves', room: 0.35,
   async build(w, variant) {
@@ -59,7 +73,8 @@ export default {
     for (const m of [w.M.llama, w.M.vidrio]) if (m.userData.ei0) m.emissiveIntensity = m.userData.ei0;      // a raid may have left the flames low
     const pt = (name, x, z, yaw = 0, y = 0, f = w) => f.point(name, x, z, y, yaw), sign = (f, n, x, y, z, rot) => { const [a, b] = f.at(x, z); w.sign(n, a, y, b, rot + f.turn); };
 
-    vault(w, -47, -69, 43, 60, { y: 22, seed: 7, grates: 5 });
+    vault(w, -47, -69, 43, 60, { y: 22, seed: 7, grates: 5, walls: false });
+    for (const [ax, az, bx, bz] of [[-48, -69, -40.6, -69], [-31.8, -69, 44, -69], [43, -70, 43, 61], [44, 60, -48, 60], [-47, 61, -47, -70]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L, 26, 1.5], [(ax + bx) / 2, 12, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) * 180 / Math.PI, { nav: false }); }      // open where the lane comes out at the lagoon
     w.box('piedraHumeda', [90, 0.3, 129], [-2, -0.75, -4.5], 0, { collide: false });            // what shows between the roofs from the stair
 
     // ---------- the real streets. Lanterns and lit windows only where the market is: the way round and the clocks are left dark
@@ -170,9 +185,9 @@ export default {
     // the arch: a piece of the old wall with a postigo in it, and what is behind
     for (const s of [-1, 1]) A.add(U.cityWall({ len: 2.7, h: 7.5, towers: 0 }), -32.4 + s * 5.3, -39.1, 0);
     A.door('muerte', U.gate({ kind: 'postigo', opening: 1.9 }), -32.4, -39.1, 0, { locked: true, pins: 4, kind: 'abajo', script: true, inward: true, title: 'Un arco condenao' });
-    A.ground('adoquin', -34.6, -41.8, -30.2, -37.9, 0.016); { const [x, z] = [-32.4, -41.2]; A.add(K.alley({ len: 15, seed: 63, lit: 0, arch: false }), x, z, 0); wallRun(A, x - 4, z - 15.2, x + 4, z - 15.2, { h: 9, mat: 'piedraHumeda' }); }
+    A.ground('adoquin', -34.6, -41.8, -30.2, -37.9, 0.016); { const [x, z] = [-32.4, -41.2]; A.add(K.alley({ len: 15, seed: 63, lit: 0, arch: false }), x, z, 0); laguna(w, [x - 3.8, z - 26.1]); }
     for (const e of [-1, 1]) A.box('cal', [0.4, 6.5, 2.2], [-32.4 + e * 2.25, 3.25, -41.2]);
-    A.lamp([-32.4, 3.4, -53], { color: 0x9db8ff, intensity: 0.9, range: 10 }); A.box('azulejoB', [0.62, 0.62, 0.05], [-32.4, 2.9, -56.1], 0, { collide: false }); A.box('marmol', [0.24, 0.26, 0.06], [-32.4, 2.92, -56.07], 0, { collide: false }); A.box('madera', [1.5, 2.3, 0.1], [-32.4, 1.15, -56.1]);
+    A.lamp([-32.4, 3.4, -50], { color: 0x9db8ff, intensity: 0.8, range: 10 });
     A.add(P.cantaro({ kind: 'tinaja', seed: 9 }), -27.2, -29.5, 0); A.add(P.cantaro({ kind: 'tinaja', seed: 12 }), -27.1, -30.6, 50); clutter(A, -27.6, -36.4, { n: 3, kinds: ['caja', 'barril'], seed: 31, r: 0.7 }); clutter(A, -37.3, -36, { n: 3, kinds: ['caja'], seed: 33, r: 0.7 });
     A.add(P.farol({ kind: 'wall' }), -36.6, -38, 0, 3);
 

@@ -1,0 +1,34 @@
+<!DOCTYPE html><meta charset="utf-8"><title>horno: mapas</title><script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+// Raw maps (colour, relief, finish) of the glazed pieces of the interface, for tools/horno_blender.py. horno_export.mjs drives this page.
+import { rotuloSVG } from '../js/azulejo.js'; import { tile } from '../js/emblems.js'; import { tiles } from '../js/horno.js'; import { LETRAS } from '../js/letras.js';
+import { ATLAS, TINTA } from '../js/azulejo.js';
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const COB = '#17397f', OCR = '#d2a62e', CAL = '#f1ecdd', VER = '#23754f', n1 = v => v.toFixed(2);
+const star = (x, y, r, k = 0.765) => 'M' + Array.from({ length: 16 }, (_, i) => { const a = Math.PI / 8 * i, q = i % 2 ? r * k : r; return n1(x + q * Math.sin(a)) + ' ' + n1(y - q * Math.cos(a)); }).join('L') + 'z';
+const svg = (w, h, s) => `<svg viewBox="0 0 ${w} ${h}">${s}</svg>`;
+// the band of stars: two tiles by turns and a third at the corners. The kiln's ground is white, so every field is painted.
+const cen = (x, y, k) => { const [f, s1, s2, c] = [[COB, CAL, COB, OCR], [CAL, COB, CAL, VER], [OCR, CAL, COB, COB]][k], q = 5; return `<g transform="translate(${x} ${y})"><path fill="${f}" d="M.4 .4h23.2v23.2h-23.2z"/><path d="${star(12, 12, 11.3)}" fill="${s1}"/><path d="${star(12, 12, 6.8)}" fill="${s2}"/><path d="${star(12, 12, 4)}" fill="${k === 2 ? CAL : OCR}"/><path fill="${c}" d="M.4 .4h${q}L.4 ${q}zM23.6 .4v${q}L${24 - q} .4zM.4 23.6v-${q}L${q} 23.6zM23.6 23.6h-${q}l${q}-${q}z"/></g>`; };
+const ICONS = {   // what the player carries, painted on small tiles
+  naranja: `<path fill="#ee8622" d="M60 30a35 35 0 1 1-.1 0z"/><path fill="#1f7a5a" d="M60 32C58 14 74 6 92 9 90 26 78 34 60 32z"/><path fill="none" stroke="${COB}" stroke-width="4" d="M60 33q-3-10-11-15"/>`,
+  duende: `<path d="${star(60, 60, 44)}" fill="${OCR}"/><path d="${star(60, 60, 25)}" fill="${CAL}"/><path d="${star(60, 60, 14)}" fill="${COB}"/>`,
+  azulejo: `<path fill="${VER}" d="M22 22h76v76H22z"/><path fill="${CAL}" d="M60 26l34 34-34 34-34-34z"/><path d="${star(60, 60, 19)}" fill="${COB}"/>`,
+  llave: `<path fill="${COB}" fill-rule="evenodd" d="M38 34a25 25 0 0 1 24 19h46v14h-8v18H88V67h-8v12H69V67h-7A25 25 0 1 1 38 34zm0 13a12 12 0 1 0 .1 0z"/>`,
+};
+const WHAT = {
+  atlas: () => ({ ...rotuloSVG(ATLAS.join(' '), { cols: ATLAS[0].length, seed: 21 }), W_: ATLAS[0].length * 128 + 87, wear: 0.75 }),
+  tinta: () => { const { cols, cw, ch, base, h, text } = TINTA, R = Math.ceil(text.length / cols), W = cols * cw, H = R * ch; let s = '';
+    [...text].forEach((c, i) => { const g = LETRAS[c]; if (!g) return; const [w, top, , d] = g, k = h / 100, sy = -top > 112 ? k * 124 / -top : k, sx = k * 0.95; s += `<path d="${d}" fill="${COB}" stroke="${COB}" stroke-width="2.6" stroke-linejoin="round" transform="translate(${n1((i % cols + 0.5) * cw - w * sx / 2)} ${((i / cols | 0)) * ch + base}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})"/>`; });
+    return { svg: svg(W, H, s), W, H, rects: [[0, 0, W, H]], W_: W, wear: 0 }; },
+  losa: () => ({ svg: svg(300, 136, `<rect x="17" y="17" width="266" height="102" fill="none" stroke="${COB}" stroke-width="2.6"/>`), W: 300, H: 136, rects: [[0, 0, 300, 136]], W_: 900, wear: 0 }),
+  cenefa: () => { const n = 6; let s = '', rects = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = (x % (n - 1) === 0) && (y % (n - 1) === 0); s += cen(x * 24, y * 24, c ? 2 : (x + y) % 2); rects.push([x * 24 + 0.3, y * 24 + 0.3, 23.4, 23.4]); } return { svg: svg(144, 144, s), W: 144, H: 144, rects, W_: 144 * 6, unit: 24, wear: 0.7 }; },
+};
+for (const [n, d] of Object.entries(ICONS)) WHAT['i_' + n] = () => ({ svg: svg(120, 120, `<path fill="none" stroke="${COB}" stroke-width="4" d="M8 8h104v104H8z"/>` + d), W: 120, H: 120, rects: [[1, 1, 118, 118]], W_: 300, wear: 0 });
+for (const [n, g, l] of [['azul', [30, 68, 146], CAL], ['miel', [208, 162, 42], '#5a2f10'], ['blanco', [240, 235, 219], COB], ['verde', [36, 116, 80], CAL]]) WHAT['b_' + n] = () => ({ svg: svg(280, 120, `<rect x="11" y="11" width="258" height="98" fill="none" stroke="${l}" stroke-width="3"/>`), W: 280, H: 120, rects: [[0, 0, 280, 120]], W_: 840, ground: g, wear: 0.25 });
+window.names = [...Object.keys(WHAT), ...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b'].flatMap(c => ['e_ch' + c, 'r_ch' + c])];
+window.make = async n => {
+  const o = /^[er]_ch/.test(n) ? { svg: tile(n.slice(2)), W: 120, H: 120, rects: [[1, 1, 118, 118]], W_: 420, ...(n[0] === 'e' ? { mono: 0.93 } : { mono: 0.93, raw: true }) } : WHAT[n]();
+  const S = await tiles({ svg: o.svg, w: o.W, h: o.H, rects: o.rects, W: o.W_, pad: 0, seed: 1 + [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 1000, unit: o.unit ?? 100, wear: o.wear ?? 1, ...(o.mono ? { mono: o.mono } : {}), ...(o.raw ? { raw: true } : {}), ...(o.ground ? { ground: o.ground } : {}) });
+  return { w: S.W, h: S.H, units: [o.W, o.H], color: b64(new Uint8Array(S.c.buffer)), orm: b64(new Uint8Array(S.m.buffer)), coat: b64(new Uint8Array(S.coat.buffer)), height: b64(new Uint8Array(S.h.buffer)) };
+}; window.__ready = true;
+</script>

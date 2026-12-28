@@ -5,10 +5,12 @@ VAR helped_encarna = false
 === call ===
 # sfx:phone
 Espe: Cerrajería Bravo, veinticuatro horas. Son las cuatro menos veinte, miarma, así que más vale que sea una puerta.
-Voz: Una puerta que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano.
+Voz: Alabao sea Dios. Contesta una.
+Espe: Contesta una, sí, señor. ¿Qué le pasa a la puerta?
+Voz: Que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano.
 Espe: Cuarenta la apertura, veinte la nocturnidá y el desplazamiento aparte. ¿Qué número?
-Voz: Ya la verá usté.
-Espe: «Ya la verá usté». Ojú. Treinta y un grados a las cuatro de la mañana y me toca un poeta. Recargo por poesía: diez euros.
+Voz: Número no le veo, hija. Usté vaya, que ella está sonando.
+Espe: «Está sonando». Ojú. Treinta y un grados a las cuatro de la mañana y me toca un poeta. Recargo por poesía: diez euros.
 -> END
 
 === moto ===
@@ -49,7 +51,7 @@ Remedios: Antié, como quien dice. Tú vas pa la muralla.
 Espe: Yo voy a una puerta.
 Remedios: Eso he dicho. Esa no la abras, hija.
 Espe: Abrir es mi oficio. A mí me pagan pa eso.
-Remedios: Pagar, alguien paga. Lo que yo no he dicho es que te paguen a ti.
+Remedios: Pagar, alguien paga. Lo que yo no he dicho es que sea el cliente.
 Remedios: Ea. Ya avisé. Más no me dejan.
 -> END
 
@@ -64,17 +66,21 @@ Tieso: Y no ha perdío na. Guárdela. Y no me dé las gracias, que me descompong
 -> END
 
 === wall ===
-Espe: Callejón del Agua. Muro. Más muro. «Ya la verá usté».
-Espe: ...Eso es una cerradura. Hay una cerradura en la muralla del Alcázar y no hay puerta alrededor. No ni na. Cosas que no existen: una.
-Madeja: No. Por favor. Si la ves, no la toques.
-Espe: Eh. Eh, quilla, que estás sangrando. Eso es mucha... Estate quieta. Voy a llamar a una ambulancia.
-Madeja: No va a venir. A mí no me ven. Y a ti tampoco te van a ver, si te quedas.
+Una chiquilla descalza, tirá en el suelo, con un ojo pegao al pie de la muralla y un puñao de llaves en la mano.
+Espe: Buenas noches. ¿Tú eres la de la puerta que no abre?
+Madeja: Yo soy la que la ha cerrao. Salí un momento, porque la muralla estaba hablando sola. Y cerré. Se cierra siempre.
+Espe: Con las llaves dentro.
+Madeja: Con las llaves aquí. Doscientas. Cierran toas.
+Espe: ...¿Y qué puerta, miarma? Si esto es to muro.
+Espe: Uy. Eso es una cerradura. Hay una cerradura en la muralla del Alcázar y no hay puerta alrededor. No ni na. Cosas que no existen: una.
+Madeja: La ves. No la tenías que ver.
 # sfx:flute
 Espe: ¿Eso qué es? ¿Quién pasa pitando de afilador a las cuatro de la mañana?
-Madeja: Los que me han hecho esto. Llegan pronto. Siempre llegan pronto.
-Madeja: Esa puerta, yo na más que la sé cerrar. Lo otro no. Lo otro no lo hace nadie. Vete. Vete, por favor.
-* [Forzar la cerradura]
-    Espe: ¿«Lo otro»? Lo otro son cuarenta euros. Agárrate a la chaqueta y no te me mueras encima, que es de la empresa.
+Madeja: Dos que trabajan de noche. Si me cogen de este lao, me apuntan. Y si te cogen a ti haciéndole a una puerta... lo otro, te apuntan a ti, que es peor.
+Espe: ¿Que me apuntan adónde?
+Madeja: Vete. Yo na más que sé cerrarla. Lo otro no lo hace nadie.
+* [Lo otro son cuarenta euros]
+    Espe: Lo otro se llama abrir, y son cuarenta euros más la nocturnidá. Quita el ojo de ahí, que te lo vas a dejar.
 * [Las preguntas, luego]
     Espe: Luego me lo cuentas to. Dos veces. Despacito. Enga, bonita, que no te hago na... A ti no, quilla. A la cerradura.
 - -> END
@@ -87,18 +93,20 @@ Madeja: ¿Y hasta cuánto sabes contar? Fuera de la luz, corre. Ellos buscan con
 -> END
 
 === pass ===
-Amolao: Una cerrajera, del lao malo de un muro. ¿Lo hueles, Chiflo? Aceite tres en uno y buenas intenciones. Una clientela exquisita. # auto:5
-Amolao: Dice el Chiflo: sangre fresca en el escalón. Y yo le traduzco: paciencia. Un filo vale lo que vale su última pasá. # auto:5.5 # sfx:flute
-Amolao: ¡Chiquilla de las llaves! ¡Santo Oficio, brigada secreta! Presupuesto sin compromiso: na más queremos la argolla. Los deditos pueden venir con ella o no, a gusto de la clienta. Garantía de por vida. # auto:6
-Amolao: Dice que aquí no están. Rara vez se equivoca: es de una perspicuidá que da fatiga. Vámonos. El muro nos las guarda. # auto:5.5 # sfx:flute
+Amolao: Párate, Chiflo. ¿Tú has oído eso? Una cerradura que ha dicho que sí. Treinta años llevaba yo sin escuchar a ninguna. # auto:5.5
+Amolao: Dice el Chiflo: aceite tres en uno, recién echao. Y yo le traduzco: propina. Una que abre, Chiflo. ¿Tú sabes a cómo pagan una que abre? # auto:6 # sfx:flute
+Amolao: ¡Señorita! ¡Salga usté, si es tan amable, que na más es pa apuntarle el nombre! ¡Colaboración ciudadana! ¡Se afilan también tijeras! # auto:6
+Amolao: Dice que no están. Ni falta que hace, Chiflo: a la vuelta hay una moto celeste que pone «Bravo, cerrajería», y el teléfono. Es de una perspicuidá que da fatiga. Vámonos a dar el parte. # auto:6 # sfx:flute
 -> END
 
 === after ===
 Espe: Se han ido.
-Madeja: No se van nunca. Dan la vuelta.
+Madeja: Se han ido a contarlo. Es lo que hacen. Antes afilaban.
+Espe: ¿A contarlo a quién? ¿Qué he hecho yo?
+Madeja: Lo otro.
 Espe: ¿Y el canijo ese gordo, que no dice ni pío?
 Madeja: Habla to el rato, con el chiflo. El largo se lo traduce mal aposta.
-Madeja: Tengo que cerrarla. Ayúdame a levantarme.
+Madeja: Tengo que cerrarla. Dame la mano, que se me ha dormío una pierna. Llevo desde las doce con el ojo en el suelo.
 -> END
 
 === shut ===
@@ -106,32 +114,37 @@ Madeja: ¡Ya avisé! # sfx:lock_shut # door:postigo:close
 Madeja: Con Dios, puerta.
 Espe: ...Es un muro. Era una puerta y ahora es un muro. Y eso lo has hecho tú con una llave. Tres. ¿Y encima le dices adiós?
 Madeja: Se le dice siempre. Cerrar sin despedirse es de mala crianza.
-Madeja: Yo cierro. Es lo único que hacemos. Mi madre cerraba, y la suya, y así hasta dos treces y media de madres. Guardamos las trece puertas que Sevilla tiró, y cuando viene el río las cerramos y damos el aviso. Llave. Aviso. La Llavisé.
+Madeja: Yo cierro. Es lo único que hacemos en mi casa. Mi madre cerraba, y la suya, y así hasta dos treces y media de madres. Las trece puertas de la muralla. Cuando viene el río, las cerramos y damos el aviso. Llave. Aviso. La Llavisé.
 Espe: Las puertas las tiraron en mil ochocientos sesenta y tantos. Que yo hice un cursillo.
 Madeja: Arriba. Lo que se tira tiene que ir a alguna parte.
-Madeja: Yo soy Madeja. Soy la última. Y tú le has hecho lo otro a una puerta, que es una cosa que no puede hacer nadie.
+Madeja: Yo soy Madeja. Soy la que queda. Y tú le has hecho lo otro a una puerta, que eso allí de donde yo vengo no lo hace nadie. Las puertas se abren solas, por la mañana. Cuando había mañana.
 Espe: Abrir. Se dice abrir. Yo soy Espe, y abro cosas por cuarenta euros más el desplazamiento. No es ningún milagro, es un oficio.
-Madeja: Po es un oficio mu peligroso, Espe. Esta noche alguien te ha llamao. Y yo no he sío.
+Espe: Y hablando de oficio. Sesenta y dos con cincuenta. ¿Lo pagas tú o el señor que me llamó?
+Madeja: ¿Qué señor?
+Espe: El del teléfono. Uno mayor, mu educao.
+Madeja: Yo no he llamao a nadie, Espe. Yo no sé lo que es un teléfono.
 -> END
 
 === gate ===
 Madeja: Esa es la Puerta de la Carne. Estuvo al final de tu calle hasta los tiempos de tu tatarabuela. Ahora está aquí.
 Madeja: Su llave es la única que me queda. Una, de trece.
 * [¿Qué hay detrás?]
-    Madeja: Abajo. To lo que Sevilla ha olvidao. Los de Híspalis, los de Isbiliya, los del veintinueve, los de la Expo. Tos a la vez, y ninguno se ha enterao de que lo suyo se acabó.
+    Madeja: Abajo. To lo que Sevilla da por perdío. Los de Híspalis, los de Isbiliya, los del veintinueve, los de la Expo. Tos a la vez, y ninguno se ha enterao de que lo suyo se acabó.
 * [¿Quiénes eran esos dos?]
-    Madeja: Afiladores. Secretas del Santo Oficio, juramentaos pa la ocasión. No me preguntes qué oficio. Arriba lo cerrasteis. Abajo no se lo ha dicho nadie, y sigue poniendo multas.
-- Madeja: Tengo que bajar antes de que amanezca. Tú vete a tu casa y olvídame. La gente lo hace. Les sale solo.
-Espe: Tú no vas a ningún lao con ese boquete en el costao. Siéntate. Tengo un botiquín que na más lleva dos años caducao.
-Madeja: ...¿Por qué le has hecho lo otro?
-Espe: Porque lo has pedío por favor. Y deja de decir «lo otro», quilla, que parece otra cosa.
-Madeja: ¿Qué otra cosa?
-Espe: ...Na. Déjalo.
-Madeja le coge la muñeca a Espe y le ata un hilo de lana colorá. No pregunta.
+    Madeja: Afiladores. Ya no afila nadie, así que viven de contar lo que oyen. Se lo cuentan al Santo Oficio. Arriba lo cerraron ustedes. Abajo sigue poniendo multas.
+- Madeja: Tengo que bajar antes de que se haga de día. Y ese postigo no se puede volver a usar, que ya lo han oído.
+Espe: ¿Y a mí quién me paga?
+Madeja: ¿Cuánto se debe?
+Espe: Sesenta y dos con cincuenta. ...Mira, da igual. Siéntate, que tienes un siete en el abrigo de aquí a Coria.
+Madeja: Me lo pillé con la puerta. Al cerrar.
+Espe: Quilla, tú con las puertas...
+Madeja: ¿Qué te dijo el señor? El que te llamó.
+Espe: Que se pagaba en mano.
+Madeja se lo piensa. Le coge la mano a Espe y le ata a la muñeca un hilo de lana colorá.
 Espe: ¿Y esto?
-Madeja: Pa encontrarte. No te lo quites.
+Madeja: A cuenta. No te lo quites, que si no luego no sé a quién le debo.
 -> END
 
 === sleep ===
-Madeja: Lo siento, Espe. Me parece que te he costao algo. # auto:4.5
+Madeja: Lo siento, Espe. Me parece que te va a salir más caro a ti que a mí. # auto:4.5
 -> END

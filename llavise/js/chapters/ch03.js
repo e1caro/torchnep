@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BLOWN_OUT } from '../districts/jueves.js';
 
 const KEEPERS = [ // id, place, seed, sex, name
-  ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'Niña de los Peines'],
+  ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'La de los Peines'],
   ['astronomo', 'k_astronomo', 61, 'm', 'Astrónomo'], ['quinto', 'k_quinto', 66, 'm', 'Quinto'], ['macarena', 'k_macarena', 69, 'f', 'Macarena'], ['juanma', 'k_juanma', 74, 'm', 'Juanma'], ['pto6', 'k6', 66, 'f', ''], ['pto12', 'k12', 72, 'f', ''], ['pto13', 'k13', 77, 'm', ''], ['pto18', 'k18', 83, 'f', ''], ['pto20', 'k20', 89, 'm', ''],
 ];
 const HUDDLES = [[4.73, 12.82], [0.51, 15.84], [3.72, 1.75], [-10.2, -27.6], [-0.4, -17.2]];      // where people crouch together during the raid
@@ -133,7 +133,7 @@ export default {
         const p = props(g); g.until(() => g.flag('caja_vista'), { timeout: 900 }).then(() => { p.box.visible = true; }).catch(() => {});
         await g.say('paqui'); g.flag('caja_vista', 1); p.box.visible = true;
         await g.cine(async () => { g.shot(paquiBox(g.world, p.box.position.y + 0.55, 1.45, -0.75), paquiBox(g.world, p.box.position.y + 0.08), { fov: 34, move: [-0.05, -0.01, 0] }); g.music('st_loss'); await g.wait(2.2); });
-        await g.letter('La etiqueta', 'ESPERANZA BRAVO. Cerrajera.\nPerdía Arriba, la madrugá de la calor. Encontrá entera.\nContiene: un nombre, un portal, una moto, la gente que la conoce.\nLa chaqueta venía aparte.\n\nNo se entrega sin resguardo.');
+        await g.letter('La etiqueta', 'EFECTOS DE LA DIFUNTA.\nEsperanza Bravo, cerrajera. Santa Cruz. Dá por muerta la madrugá de la calor.\n\nContiene: un cepillo de dientes, media caja de ibuprofeno, tres tazas, un calcetín de cada, una foto de su madre en el monorraíl y un taladro que es del vecino.\nLa chaqueta la trae puesta la interesá.\n\nNo se entrega sin resguardo.');
         await g.say('paqui_caja'); await g.say('tienda'); await g.shop();
       } },
 

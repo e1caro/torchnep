@@ -1,5 +1,5 @@
-// Chapter 2 — Nadie. Above, the next morning. Nobody can see Espe: she tries everything and gets nowhere, then the
-// beggars tell her what she is and where the way down is. No enemies: the opponent is being ignored.
+// Chapter 2 — No somos nadie. Above, the next morning. Seville has given Espe up for dead: nobody looks a dead woman in the
+// face, she tries everything and gets nowhere, then the beggars tell her where the way down is. No enemies: the opponent is a wake.
 import * as THREE from 'three';
 import { makeRegadera } from '../districts/santacruz_morning.js';
 
@@ -8,7 +8,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const ease = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); };
 const H = g => g.world.handles;
 
-/** Someone who cannot see Espe. (The dialogue camera makes everyone near look at whoever speaks, except folk.) */
+/** Someone who will not look at the late Espe. (The dialogue camera makes everyone near look at whoever speaks, except folk.) */
 const HOMBRES = new Set(['vecino', 'gruista', 'acompanante']);
 function blind(g, id, at, seed, name, o = {}) { const a = g.spawn(id, 'folk', at, { seed, sex: HOMBRES.has(id) ? 'm' : 'f', above: true, name, ...o }); a.isFolk = true; return a; }
 
@@ -57,8 +57,30 @@ async function refusal(g) { await g.lockpick({ pins: 5, kind: 'bronce', title: '
 /** Three knocks, from Espe's boot or from underneath. */
 async function knocks(g, at, below) { for (let i = 0; i < 3; i++) { g.sfx(below ? 'barrel' : 'crate', at, { pitch: below ? 0.5 : 0.8, vol: below ? 1 : 0.7 }); if (below) g.shake(0.05); await g.wait(below ? 0.45 : 0.32); } }
 
-// what people say when Nobody walks past them
-const MURMULLOS = ['¿Tú has oío algo?', 'Qué fresquito más bueno ha pasao.', 'Juraría que aquí había alguien.', '¿Eso eran pasos?', 'Se me ha puesto la carne de gallina.', 'Huele a aceite de cerradura, ¿no?', 'Hoy no hay ni un alma por aquí.', '...¿Qué estaba diciendo yo?'];
+// what people say when the late Espe walks past them: nobody knows what she died of, and nobody doubts it
+const MURMULLOS = ['No somos nadie.', 'Qué fresquito más bueno ha pasao.', 'De un susto, me han dicho a mí.', 'Con lo joven que era.', 'Se me ha puesto la carne de gallina.', 'Huele a aceite de cerradura. Como olía ella.', 'De no comer. Eso fue de no comer.', 'A mí me abrió una vez el trastero. Una santa.'];
+
+// ---------- the mourning at her own front door: the notice, a black ribbon and a wreath from the guild
+function luto(g) {
+  const w = g.world; if (w._luto) return; w._luto = true; const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 512; c.height = 700;
+  k.fillStyle = '#f4f1e8'; k.fillRect(0, 0, 512, 700); k.strokeStyle = '#0c0c0e'; k.lineWidth = 26; k.strokeRect(13, 13, 486, 674); k.lineWidth = 3; k.strokeRect(38, 38, 436, 624);
+  k.fillStyle = '#0c0c0e'; k.fillRect(248, 62, 16, 84); k.fillRect(224, 84, 64, 16); k.textAlign = 'center';
+  const line = (t, y, s, f = '') => { k.font = `${f} ${s}px Georgia, serif`; k.fillText(t, 256, y); };
+  line('ESPERANZA', 212, 52, 'bold'); line('BRAVO GARCÍA', 266, 46, 'bold'); line('Cerrajera', 306, 28, 'italic'); line('Dejó de existir esta madrugada,', 372, 26); line('de repente', 406, 26); line('Sus vecinos, su moto', 466, 26); line('y demás familia', 498, 26); line('ruegan una oración por su alma', 530, 26); line('El velatorio, en el patio.', 596, 24, 'italic'); line('Se ruega no llamar al timbre.', 628, 24, 'italic');
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const h = g.pt('home'), wall = z => h.x - LUTO.back + LUTO.lean * z, turn = Math.atan(LUTO.lean), black = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.55, side: THREE.DoubleSide });
+  const add = (geo, m, x, y, z, rx = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx, PI / 2 + turn, 0); q.castShadow = q.receiveShadow = true; w.root.add(q); return q; };
+  add(new THREE.PlaneGeometry(0.42, 0.574), new THREE.MeshStandardMaterial({ map, roughness: 0.92 }), wall(LUTO.side) + 0.02, 1.62, h.z + LUTO.side);
+  // the bow: two loops, two tails and the knot, curved so that the light finds the folds. f(u, v) gives [along the door, up, out]
+  const strip = f => { const q = new THREE.PlaneGeometry(1, 1, 10, 6), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, ...f(P.getX(i) + 0.5, P.getY(i) + 0.5)); q.computeVertexNormals(); return add(q, black, wall(0) - LUTO.door + 0.03, 1.82, h.z); };
+  for (const s of [-1, 1]) {
+    strip((u, v) => { const w = 0.018 + 0.062 * sin(PI * min(1, u * 0.62 + 0.02)); return [s * 0.2 * u, (v - 0.5) * 2 * w + 0.035 * u, 0.012 + 0.05 * sin(PI * u) + 0.012 * sin(v * PI * 3)]; });
+    strip((u, v) => [s * (0.015 + 0.11 * u + (v - 0.5) * (0.05 + 0.05 * u)), -0.52 * u - (v < 0.5 ? v : 1 - v) * -0.05 * u - 0.02, 0.012 + 0.012 * sin(v * PI * 2 + u * 5)]);
+  }
+  add(new THREE.SphereGeometry(0.034, 12, 10), black, wall(0) - LUTO.door + 0.055, 1.82, h.z).scale.set(1, 1.15, 0.8);
+}
+/** Where the wall of her house is, seen from the point 'home': how far behind it, how much it leans per metre, how far along the notice hangs, and how deep the door sits. */
+const LUTO = { back: 0.794, lean: 0.053, side: 1.18, door: 0.16 };
+const ESQUELA = 'ESPERANZA BRAVO GARCÍA\nCerrajera\n\nDejó de existir esta madrugada, de repente, a las cuatro y pico, con las botas puestas.\n\nSus vecinos, su casero, su moto y demás familia lo participan con el natural sentimiento y ruegan una oración por su alma.\n\nEl velatorio, en el patio. Se ruega no llamar al timbre.';
 async function murmurs(g) {
   let i = 0; const heard = new Map();
   for (;;) { await g.wait(1); if (g.bot) await g.wait(5); if (g.eng.game.inCine || !g.player.control) continue; const f = g.actors.list.find(a => a.isFolk && /^folk/.test(a.id) && a.pos.distanceTo(g.player.pos) < 2.3 && !(heard.get(a.id) > g.time)); if (f) { heard.set(f.id, g.time + 90); g.bark(f.id, MURMULLOS[i++ % MURMULLOS.length]); await g.wait(9); } }
@@ -67,7 +89,7 @@ async function murmurs(g) {
 const TAPAS = [['tapaA', 'donde la moto'], ['tapaD', 'donde tu casa'], ['tapaC', 'donde el muro']];
 
 export default {
-  title: 'Nadie', sub: 'Barrio de Santa Cruz · las nueve y pico de la mañana', district: 'santacruz', variant: 'morning', music: 'nadie', start: 'despertar',
+  title: 'No somos nadie', sub: 'Barrio de Santa Cruz · las nueve y pico de la mañana', district: 'santacruz', variant: 'morning', music: 'nadie', start: 'despertar',
 
   setup(g) {
     g.spawn('tieso', 'tieso', 'tieso', { pose: 'sit' });
@@ -76,7 +98,7 @@ export default {
     g.thing('tieso_pronto', '@tieso', 'Hablar', () => g.say('tieso_pronto'));
     blind(g, 'vecina', 'vecina', 16, 'Vecina'); blind(g, 'vecino', 'vecino', 24, 'Vecino');
     let told = false; g.thing('corral', [-77.8, 0, 4.6], 'Escuchar a los vecinos', async () => { await g.say(told ? 'corral_b' : 'corral_a'); if (!told) g.codex('corral'); told = true; }, { r: 2.4 });
-    murmurs(g).catch(() => {});
+    murmurs(g).catch(() => {}); luto(g);
   },
 
   beats: [
@@ -157,7 +179,7 @@ export default {
         g.objective('Vete pa tu casa', 'home');
         await g.reach('home', { r: 3.4, marker: false });
         await g.use('llave', { at: 'home', label: 'Meter la llave', r: 1.6 }); g.sfx('pin_fail', 'home');
-        g.player.faceTo = -PI / 2; await g.say('llave'); g.player.faceTo = null;
+        g.player.faceTo = -PI / 2; await g.say('llave'); await g.letter('En tu portal', ESQUELA); await g.say('esquela'); g.player.faceTo = null;
         g.objective('Es tu casa. Compruébalo', 'home');
         await tries(g, [
           { id: 'buzon', at: V(home.x, 0, home.z + 2.3), label: 'Leer el buzón', knot: 'buzon', r: 1.3 },
@@ -182,9 +204,9 @@ export default {
       },
       async run(g) {
         const e = g.actor('encarna');
-        g.objective('Busca a la Encarna. Esa te conoce', '@encarna');
-        await g.reach('@encarna', { r: 3.4, marker: false }); g.bark('encarna', '¡Puri! ¡Bebe, reina, que estás seca!');
-        g.objective('Haz que la Encarna te vea', '@encarna');
+        g.objective('Busca a la Encarna. Esa te debe una tortilla', '@encarna');
+        await g.reach('@encarna', { r: 3.4, marker: false }); g.bark('encarna', '¡Puri! ¡Bebe, reina, que hoy hay disgusto!');
+        g.objective('Haz que la Encarna te mire', '@encarna');
         await tries(g, [
           { id: 'e_saluda', at: [-15.2, 0, 36.1], label: 'Saludarla', knot: 'e_saluda', r: 1.4 },
           { id: 'e_agua', at: [-16.2, 0, 34.6], label: 'Ponerte delante de la maceta', knot: 'e_agua', r: 1.2 },
@@ -202,7 +224,7 @@ export default {
     { id: 'remedios', at: [-14.1, 0, 34.6],
       setup(g) { g.despawn('encarna'); H(g).plate.visible = false; g.spawn('remedios', 'mendigo', 'remedios', { seed: 3, pose: 'sit', name: 'La Remedios' }); },
       async run(g) {
-        await g.wait(1.4); g.bark('remedios', '¡Cerrajera! ¡Que se te va a quedar cara de pared!', 4.5); g.sfx('coin', '@remedios');
+        await g.wait(1.4); g.bark('remedios', '¡Difunta! ¡Sí, tú! ¡La de la chaqueta!', 4.5); g.sfx('coin', '@remedios');
         g.objective('¿Quién te ha llamao?', '@remedios');
         await g.reach('@remedios', { r: 3, marker: false });
         g.music('mendigos'); await sentao(g, 'remedios'); g.codex('porteros'); g.codex('remedios');
@@ -231,7 +253,7 @@ export default {
         await g.reach('@tieso', { r: 3, marker: false });
         g.music('mendigos'); await sentao(g, 'tieso'); g.flag('tieso_toll', 'keys'); g.codex('tieso'); g.codex('puerta_perdon');
         const how = g.flag('tieso_pago'), what = how === 'anilla' ? 'Las llaves de una casa. La anilla, no: la interesada se queda con el hueco.' : how === 'nombradas' ? 'Cuatro llaves: portal, casa, buzón y una que no se sabe. La que no se sabe, con mucho sentimiento.' : 'Las llaves de una casa, sin contar, a petición de la interesada.';
-        await g.letter('Recibo', `RECIBÍ de NADIE, vecina de Santa Cruz:\n\n${what}\n\nEn concepto de peaje. No se admiten devoluciones ni lágrimas.\n\nFirmado: El Tieso. (Hay una huella de gorrión.)`);
+        await g.letter('Recibo', `RECIBÍ de Dª ESPERANZA BRAVO (q. e. p. d.), vecina de Santa Cruz:\n\n${what}\n\nEn concepto de peaje. No se admiten devoluciones ni lágrimas.\n\nFirmado: El Tieso. (Hay una huella de gorrión.)`);
         await g.say('recibo');
       } },
 
