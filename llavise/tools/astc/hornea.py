@@ -20,7 +20,7 @@ for k in 'cal albero almagra yeso ladrillo piedra piedraHumeda adoquin losa tier
 add('mat/puertas', 1024, 1024, 4, True); add('mat/puertas_n', 512, 1024, 4, False); add('mat/puertas_r', 256, 1024, 6, False)
 add('props/hojas', 1024, 2048, 5, True); add('props/hojas_n', 256, 1024, 6, False); add('props/ventanas', 512, 1024, 6, True)
 add('props/enseres', 1024, 1024, 4, True); add('props/enseres_n', 512, 1024, 4, False); add('props/enseres_r', 256, 512, 6, False)
-for k in ('enseres2', 'enseres3'): add('props/' + k, 1024, 1024, 4, True, 'props/s/' + k); add(f'props/{k}_n', 1024, 1024, 4, False, f'props/s/{k}_n'); add(f'props/{k}_r', 512, 512, 6, False, f'props/s/{k}_r')
+for k in ('enseres2', 'enseres3', 'enseres4'): add('props/' + k, 1024, 1024, 4, True, 'props/s/' + k); add(f'props/{k}_n', 1024, 1024, 4, False, f'props/s/{k}_n'); add(f'props/{k}_r', 512, 512, 6, False, f'props/s/{k}_r')
 
 to = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4); fro = lambda v: np.where(v <= 0.0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - 0.055)
 def chain(im, top, srgb):
