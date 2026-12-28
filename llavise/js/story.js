@@ -5,7 +5,7 @@
 //   # shot:camA:@madeja:40   # cam:auto   # cam:free   # wait:1.2   # shake:0.4   # fx:seal:gate   # auto:2.5
 //   # flag:name   # codex:id   # give:orange:2   # walk:madeja:door   # hide:chiflo   # show:chiflo   # door:gate:open
 import { Story, Compiler } from 'inkjs';
-import { Plano } from './plano.js';
+import { Plano } from './encuadre.js';
 
 export const CAST = {
   espe: 'Espe', madeja: 'Madeja', lagarto: 'El Lagarto', giganta: 'La Giganta', amolao: 'Don Amolao', chiflo: 'El Chiflo', vieja: 'La Vieja del Candil',
