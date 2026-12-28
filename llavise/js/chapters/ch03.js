@@ -196,7 +196,7 @@ export default {
         await g.use('candao', { at: 'f_candao', label: 'Hablar con el Tío del Candao', r: 2 }); await g.say('candao');
         g.world.doors.corral.opts.script = false; g.objective('Abre la puerta que nadie abre', 'corral');
         await g.through('corral'); g.bark('@tiodelcandao', '¡La ha abierto! ¡Que la ha abierto! ¡Mi barba!', 4); g.sfx('lock_open');
-        g.objective('Busca a Madeja', '@madeja'); await g.reach('corral', { r: 2.2, marker: false });
+        g.objective('Busca a Madeja', '@madeja'); await g.until(() => [g.pt('corral'), g.actor('madeja').pos].some((q, i) => Math.hypot(q.x - g.player.pos.x, q.z - g.player.pos.z) < (i ? 3.2 : 2.2)), { label: 'madeja', bot: () => { g.eng.game.hint ??= { type: 'reach', pos: g.actor('madeja').pos }; } }); g.eng.game.hint = null;
         const m = g.actor('madeja'); m.face(g.player.pos); g.music('hilo'); await g.say('madeja');
         g.sfx('lock_open', 'atajo'); open(g, 'atajo'); follow(g, '@madeja');
       } },
