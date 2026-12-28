@@ -8,7 +8,13 @@ VAR extramuros = ""
 Madeja: Con Dios, caño.
 Espe: ¿A los caños también les dices adiós?
 Madeja: A los caños, los primeros.
-Van por lo alto de la muralla, agachás detrás de las almenas. A la izquierda, tejaos. A la derecha, na. # shot:camAdarve0:lookFuera:58 # wait:1.6
+-> END
+
+=== adarve0_paseo ===
+Van por lo alto de la muralla, agachás detrás de las almenas. A la izquierda, tejaos. A la derecha, na.
+-> END
+
+=== adarve0_luces ===
 Espe: ¿Y la Giganta?
 Madeja: Aquí arriba se le mete el viento en el escudo. Va por la calle, de perfil.
 Espe: Esas puertas de ahí abajo...
@@ -38,8 +44,8 @@ Espe: Buenas noches. Nosotras no queremos salir. Queremos subir ahí, a lo alto.
 Aduanero: Al adarve se sube con pase. Y el pase lleva tres sellos. Entrada, en la mesa uno. Conforme, en la mesa dos. Salida, en la mesa tres.
 Espe: Po póngamelos usté.
 Aduanero: Yo soy la mesa uno. La mesa dos es otro negociao.
-Se levanta. Anda tres pasos. Se sienta en la mesa dos y se cambia los manguitos. # walk:aduanero:mesa2 # wait:1.4
-Aduanero: ¡El siguiente! ¿A usté quién la manda?
+Se levanta. Anda tres pasos. Se sienta en la mesa dos y se cambia los manguitos. # walk:aduanero:mesa2 # wait:0.8
+Aduanero: ¡El siguiente! ¿A usté quién la manda? # wait:2.4 # face:aduanero:espe
 Espe: ...Usté.
 Aduanero: ¿El de la mesa uno? Uy. Ese es mu particular. Que se lo selle él primero, y entonces hablamos.
 El del canario: Yo llevo tres vueltas. El de la mesa tres es el más simpático.

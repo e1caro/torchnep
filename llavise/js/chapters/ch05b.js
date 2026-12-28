@@ -61,9 +61,9 @@ function ventana(g, quien) {
   const cam = g.eng.cam, pl = g.player, m = g.actor('madeja'), P = g.eng.story.plano, X = CASA + 0.45, L = V(), S = { k: null, cine: null }; pl.film = null; if (m) m.film = null; if (!quien) return; let film = null;
   const pon = (k, p, to, fov, o) => { if (S.k === k && cam.mode === 'cine' && cam.cine === S.cine) return true; cam.shot(p, to, { fov, ...o }); S.k = k; S.cine = cam.cine; return true; };
   film = (who, to) => {
-    if (who === quien) return pon('dentro', V(X + 0.62, 1.60, BARB - 1.95), () => L.set(quien.head.x + 0.02, 1.43, quien.head.z), 27);
+    if (who === quien) return pon('dentro', V(X + 0.45, 1.60, BARB - 1.95), () => L.set(quien.head.x + 0.02, 1.43, quien.head.z), 27);
     if (who.pos.z < BARB) return pon(who.id, V(X, 1.54, BARB + 0.66), () => L.set(lerp(X, who.head.x, 0.7), who.head.y - 0.16, who.head.z), 44, { move: V(0, 0, -0.012) });
-    pl.film = m.film = null; S.k = null; try { return P.frame(who, to); } finally { pl.film = m.film = film; }      // the other one, who is inside too: as in any talk
+    pl.film = m.film = null; S.k = null; try { return P.frame(who, quien); } finally { pl.film = m.film = film; }      // the other one, who is inside too: as in any talk
   }; pl.film = film; if (m) m.film = film;
 }
 
@@ -160,10 +160,11 @@ export default {
     { id: 'llegada', at: 'start',
       setup(g) { madeja(g, 'startMad'); },
       async run(g) {
-        const m = g.actor('madeja'), G = g.eng.game;
+        const m = g.actor('madeja');
         await g.cine(async () => {
-          let fin = false; const andan = (async () => { await g.until(() => G.inShot || fin, { label: 'the shot of the walk', timeout: 90 }); if (fin) return; m.walkTo(g.pt('miradorMad'), { speed: 1.9, wait: false }); await g.walk('mirador'); mira(g, g.pt('lookFuera')); m.face(g.pt('lookFuera')); })().catch(() => {});
-          await g.say('adarve0'); fin = true; await andan;
+          // the talk, then the two of them walking, seen from far; and they talk again when they have got there
+          await g.say('adarve0'); const q = g.pt('mirador'), u = g.pt('start').clone().sub(q).setY(0).normalize(), y = Math.atan2(-u.x, -u.z); m.teleport(q.clone().addScaledVector(u, 6.3), y); g.player.teleport(q.clone().addScaledVector(u, 5.1), y);
+          g.shot('camAdarve0', 'lookFuera', { fov: 58, move: [0, 0.02, 0] }); m.walkTo(g.pt('miradorMad'), { speed: 1.9, wait: false }); const andan = g.walk('mirador').then(() => mira(g, g.pt('lookFuera'))); andan.catch(() => {}); await g.wait(1.2); await g.say('adarve0_paseo'); await andan; { const t0 = g.time; await g.until(() => m.mode !== 'walk' || g.time - t0 > 4, { label: 'she gets there' }); } m.face(g.pt('lookFuera')); g.release(); await g.say('adarve0_luces');
         });
         m.follow(g.player, FOLLOW); g.objective('La muralla está cortada. Baja por la escalera', 'bajada'); await g.reach('bajada', { r: 1.5 }); g.objective('Baja a la calle', 'pie1'); await g.reach('pie1', { r: 1.8 });
       } },
@@ -222,7 +223,7 @@ export default {
         });
         if (g.bot) { await g.reach([30, 0, -5.6], { r: 2.5, marker: false }); G.candilOn = true; }
         await g.use('bisagras', { at: [CASA + 0.45, 1.1, BARB + 0.2], label: 'Mirar las bisagras', r: 1.7, marker: false, from: 'puerta_casa', when: () => H.gozne > 0.45 }); g.music('silence');
-        await g.cine(async () => { m.stop(); g.hold(true); m.walkTo(g.pt('puertaMad'), { wait: false }); await g.walk('puerta_casa', { r: 0.35 }); mira(g, V(CASA + 0.4, 0, BARB)); await g.wait(0.3); m.face(V(CASA + 0.4, 0, BARB)); await g.say('bisagras'); }); viva = false; G.candilOn = false; g.hudCounts?.();
+        await g.cine(async () => { m.stop(); g.hold(true); m.walkTo(g.pt('puertaMad'), { wait: false }); if (m.pos.distanceTo(pl.pos) > 5) { const q = g.pt('puerta_casa'); m.teleport(V(q.x + 4, 0, q.z + 1), -PI / 2); m.walkTo(g.pt('puertaMad'), { wait: false }); } await g.walk('puerta_casa', { r: 0.35 }); mira(g, V(CASA + 0.4, 0, BARB)); { const t0 = g.time; await g.until(() => m.pos.distanceTo(g.pt('puertaMad')) < 0.7 || g.time - t0 > 5, { label: 'she stands by her door' }); } await g.wait(0.3); m.face(V(CASA + 0.4, 0, BARB)); await g.say('bisagras'); }); viva = false; G.candilOn = false; g.hudCounts?.();
       } },
 
     { id: 'ventanillo', at: 'puerta_casa',
@@ -244,7 +245,7 @@ export default {
       async run(g) {
         const H = g.world.handles, m = g.actor('madeja'), T = hilo(g), h = V(), Ve = g.actor('vecina'); g.music('hilo'); let t = -1, tir = -1, vivo = true, k0 = V();
         tick(g, 'thread', dt => {
-          if (!vivo) return true; if (m.pose === 'throw' && t < 0) { t = 0; k0.copy(mano(g, m, h)); sinMadeja(g, true); T.ov.visible = true; } if (t < 0) { T.ov.visible = m.pose === 'bless'; if (T.ov.visible) { T.ov.position.copy(mano(g, m, h)); T.ov.position.y += 0.06; } return false; } if (m.pose === 'point' && tir < 0) tir = 0; t += dt; mano(g, m, h);
+          if (!vivo) return true; if (m.pose === 'throw' && t < 0) { t = 0; k0.copy(mano(g, m, h)); sinMadeja(g, true); T.ov.visible = true; } if (t < 0) { T.ov.visible = m.pose === 'bless'; if (T.ov.visible) { T.ov.position.copy(mano(g, m, h)); T.ov.position.y -= 0.075; T.ov.rotation.set(0, m.yaw, PI / 2); } return false; } if (m.pose === 'point' && tir < 0) tir = 0; t += dt; mano(g, m, h);
           const F = V(CASA + 0.2, 0.25, BARB - 5), u = clamp(t / 1.55); if (u < 1) { const p = V(lerp(k0.x, F.x, u), lerp(k0.y, F.y, u) + 5.4 * 4 * u * (1 - u) * 0.72, lerp(k0.z, F.z, u)); T.ov.position.copy(p); T.ov.rotation.set(t * 9, t * 5, 0); T.mesh.visible = true; const q = []; for (let i = 0; i <= 6; i++) { const s = u * i / 6; q.push(V(lerp(h.x, F.x, s), lerp(lerp(h.y, k0.y, s), F.y, s) + 5.4 * 4 * s * (1 - s) * 0.72 - 0.25 * Math.sin(i / 6 * PI) * u, lerp(h.z, F.z, s))); } T.dibuja(q); return false; }
           T.ov.visible = false; let ten = 0.12; if (tir >= 0) { tir += dt; const i = tir < 0.7 ? sst(tir / 0.2) : 0.72 + 0.28 * Math.max(0, Math.sin((tir - 0.7) * PI * 2 / 0.27)) * (tir < 0.7 + 13 * 0.27 ? 1 : 0); ten = i; if (Math.floor((tir - 0.7) / 0.27) !== T.pul && tir > 0.7 && tir < 4.2) { T.pul = Math.floor((tir - 0.7) / 0.27); g.sfx('pin_tick', h, { vol: 0.4 }); } } tendido(g, h, { tension: clamp(ten) });
           if (m.pose === 'bless' && t > 3) T.nudo.visible = true; if (T.nudo.visible) { T.nudo.position.copy(h); T.nudo.position.y += 0.05; T.nudo.rotation.y = g.time * 0.4; } return false;
