@@ -5,7 +5,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from ruido import Campo, sst, rgb, mix, paso, hiladas
 
-METROS = dict(cal=3, albero=2.6, almagra=2.6, yeso=1.6, ladrillo=1.2, piedra=2.4, piedraHumeda=2.4, adoquin=3.2, losa=2.4, tierra=1.5, madera=1.12, maderaClara=.96, hierro=.4, bronce=.6, marmol=1.6, chino=1.2, teja=1.2)
+METROS = dict(puertas=4.0, cal=3, albero=2.6, almagra=2.6, yeso=1.6, ladrillo=1.2, piedra=2.4, piedraHumeda=2.4, adoquin=3.2, losa=2.4, tierra=1.5, madera=1.12, maderaClara=.96, hierro=.4, bronce=.6, marmol=1.6, chino=1.2, teja=1.2)
 
 
 def por(ID, n, C, *shape):
@@ -177,6 +177,52 @@ def marmol(N):
         f = C.warp(C.fbm(lo, hi, 1.0, ax=1.0, ay=0.6), wx + wx2, wy + wy2); v += np.exp(-(f / wd) ** 2) * a * sst(0.35, 0.8, C.u(0.8, 5, 1)); v += np.exp(-(f / (wd * 9)) ** 2) * a * 0.22
     cl = C.u(0.8, 10, 1); col = mix(rgb(226, 222, 214), rgb(210, 206, 199), cl); col = mix(col, rgb(142, 142, 146), np.clip(v, 0, 1) * 0.62); col = mix(col, rgb(208, 188, 156), sst(0.72, 1, C.u(1.2, 14, 0.9)) * 0.22); col *= (1 + C.fbm(150, 600, 0.1) * 0.008)[..., None]; H = C.fbm(2, 14, 1.2) * 0.00018 + C.fbm(100, 420, 0.1) * 0.00001 - np.maximum(C.fbm(40, 300, 0.3) - 2.2, 0) * 0.0002
     return dict(C=col, H=H, R=0.24 + 0.10 * C.u(3, 40, 0.8))
+
+
+def puertas(N):
+    """The joiner's sheet, 4 x 4 m: eight leaves of 1 x 2 m. Below: 0 boards with bronze studs, 1 panels in brown, 2 large panels in green,
+    3 small squares with nails; above, shutters: 4 louvres in green, 5 louvres in brown, 6 two panels in brown, 7 boards in old blue paint."""
+    C = Campo(N, 4.0, 83); q = N // 4; H = np.zeros((N, N), np.float32); hor = np.zeros((N, N), np.float32); met = np.zeros((N, N), np.float32); iron = np.zeros((N, N), np.float32); brd = np.zeros((N, N), np.float32); r = C.rng; a = (np.arange(q) + 0.5) / q; U = np.broadcast_to(a[None], (2 * q, q)).astype(np.float32); V = np.broadcast_to(((np.arange(2 * q) + 0.5) / q)[:, None], (2 * q, q)).astype(np.float32)
+    rect = lambda u0, u1, v0, v1: np.minimum(np.minimum(U - u0, u1 - U), np.minimum(V - v0, v1 - V)); P = np.interp
+    def bump(h, m, cu, cv, R, tall, petals=0, z=0.0, ring=0.0):      # a stud: a dome on a petalled rose
+        d = np.hypot(U - cu, V - cv); g = np.arctan2(V - cv, U - cu); e = R * (1 + (0.10 * np.cos(petals * g) if petals else 0)); w = d < e; k = np.where(w, tall * 0.42 * np.sqrt(np.clip(1 - (d / e) ** 2, 0, 1)) + tall * 0.58 * np.sqrt(np.clip(1 - (d / (R * 0.55)) ** 2, 0, 1)) + (0.0015 if petals else 0), 0); h[w] = np.maximum(h[w], (z + k)[w]); m[w] = 1
+    def knocker(h, m, cu, cv, R=0.055): bump(h, m, cu, cv, 0.034, 0.018, 8); d = np.abs(np.hypot(U - cu, V - (cv - R * 0.95)) - R); w = d < 0.0085; k = 0.012 + np.sqrt(np.clip(0.0085 ** 2 - d ** 2, 0, 1)); h[w] = np.maximum(h[w], k[w]); m[w] = 1; bump(h, m, cu, cv - R * 1.95, 0.016, 0.02)
+    def panel(h, hz, u0, u1, v0, v1, rise=0.010, field=True):      # moulding, sunk bed and raised field
+        d = rect(u0, u1, v0, v1); xs, hs = ([0, 0.004, 0.012, 0.022, 0.030, 0.034, 0.044, 0.085, 0.092], [0, 0.008, 0.012, 0.007, -0.002, -0.014, -0.014, -0.014 + rise, -0.014 + rise + 0.002]) if field else ([0, 0.004, 0.012, 0.022, 0.030], [0, 0.007, 0.010, 0.002, -0.012]); w = d > 0; h[w] = P(d, xs, hs)[w]; hz[w] = 0; e = (d > 0) & (d < 0.032) & (np.minimum(V - v0, v1 - V) < np.minimum(U - u0, u1 - U)); hz[e] = 1
+    def boards(h, b, n, gap=0.006, ph=0): t = U * n; i = np.floor(t); f = np.abs(t - i - 0.5) * 2; e = (1 - f) / n / 2; h += P(e, [0, gap * 0.5, gap * 1.6], [-0.010, -0.007, 0]) + (r.random(n)[i.astype(int) % n] - 0.5) * 0.003; b += i * 7.31 + ph
+    def louvre(h, hz, v0, v1, n, m=0.085): d = rect(m, 1 - m, v0, v1); w = d > 0; t = (V - v0) / (v1 - v0) * n; f = t - np.floor(t); s = P(f, [0, 0.06, 0.12, 0.86, 1.0], [-0.030, -0.004, 0.0, -0.024, -0.034]); h[w] = s[w]; hz[w] = 1
+    for i in range(8):
+        h = np.zeros((2 * q, q), np.float32); hz = np.zeros_like(h); m = np.zeros_like(h); fe = np.zeros_like(h); b = np.zeros_like(h)
+        if i == 0:
+            boards(h, b, 5)
+            for v in (0.10, 1.90): w = np.abs(V - v) < 0.055; h[w] = np.maximum(h[w], P(0.055 - np.abs(V - v), [0, 0.004, 0.055], [0, 0.007, 0.0085])[w]); fe[w] = 1; [bump(h, fe, u, v, 0.014, 0.012, 0, 0.008) for u in np.arange(0.1, 1, 0.2)]
+            [bump(h, m, u, v, 0.040, 0.020, 8) for v in (0.30, 0.56, 0.82, 1.08, 1.34, 1.60) for u in (0.14, 0.38, 0.62, 0.86) if not (v == 1.08 and u == 0.62)]; knocker(h, m, 0.62, 1.12)
+        if i == 1:
+            hz[(np.abs(V - 0.09) < 0.09) | (np.abs(V - 1.93) < 0.07)] = 1
+            for v0, v1, k in ((0.17, 0.62, 2), (0.71, 0.93, 1), (1.02, 1.47, 2), (1.56, 1.87, 1)):
+                hz[(V > v1) & (V < v1 + 0.09) & (U > 0.1) & (U < 0.9)] = 1; [panel(h, hz, *((0.10, 0.455) if j == 0 else (0.545, 0.90)), v0, v1) for j in range(2)] if k == 2 else panel(h, hz, 0.10, 0.90, v0, v1)
+            knocker(h, m, 0.5, 1.02 - 0.03, 0.045); [bump(h, m, u, v, 0.017, 0.012) for v in (0.665, 0.975, 1.515) for u in (0.05, 0.95)]
+        if i == 2:
+            hz[(np.abs(V - 0.09) < 0.09) | (np.abs(V - 1.93) < 0.07)] = 1; [(panel(h, hz, 0.12, 0.88, v0, v1, 0.012), hz.__setitem__((V > v1) & (V < v1 + 0.10) & (U > 0.12) & (U < 0.88), 1)) for v0, v1 in ((0.18, 0.74), (0.84, 1.06), (1.16, 1.86))]
+            w = rect(0.36, 0.64, 0.925, 0.985); k = P(w, [0, 0.003, 0.012, 0.014, 0.02], [0.0, 0.012, 0.012, 0.006, 0.005]); g = w > 0; h[g] = k[g]; m[g] = 1; bump(h, m, 0.93, 1.02, 0.026, 0.030); bump(h, m, 0.5, 1.5, 0.05, 0.022, 10)
+        if i == 3:
+            hz[(np.abs(V - 0.06) < 0.06)] = 1; us, vs = np.linspace(0.06, 0.94, 4), np.linspace(0.10, 1.94, 8)
+            for v0, v1 in zip(vs[:-1], vs[1:]):
+                hz[np.abs(V - v1) < 0.028] = 1
+                for u0, u1 in zip(us[:-1], us[1:]): d = rect(u0 + 0.027, u1 - 0.027, v0 + 0.027, v1 - 0.027); w = d > 0; h[w] = P(d, [0, 0.005, 0.012, 0.018, 0.09], [0, 0.004, -0.004, -0.012, 0.004])[w]; hz[w] = 0
+            [bump(h, m, u, v, 0.019, 0.016) for v in vs for u in us]; knocker(h, m, 0.94 - 0.293, vs[4], 0.05)
+        if i in (4, 5): hz[(np.abs(V - 0.05) < 0.05) | (np.abs(V - 1.95) < 0.05) | (np.abs(V - 0.98) < 0.045)] = 1; louvre(h, hz, 0.10, 0.935, 17); louvre(h, hz, 1.025, 1.90, 18); [bump(h, fe, u, v, 0.008, 0.004) for v in (0.05, 0.98, 1.95) for u in (0.04, 0.96)]
+        if i == 6: hz[(np.abs(V - 0.05) < 0.05) | (np.abs(V - 1.95) < 0.05) | (np.abs(V - 1.0) < 0.05)] = 1; panel(h, hz, 0.10, 0.90, 0.10, 0.95); panel(h, hz, 0.10, 0.90, 1.05, 1.90); bump(h, fe, 0.95, 1.0, 0.014, 0.02)
+        if i == 7:
+            boards(h, b, 6, 0.007, 40)
+            for v in (0.22, 1.0, 1.78): d = np.minimum(0.07 - np.abs(V - v), rect(0.02, 0.98, 0, 2)); w = d > 0; h[w] = P(d, [0, 0.005, 0.02], [0.004, 0.018, 0.020])[w]; hz[w] = 1; b[w] = v * 31; [bump(h, fe, u, v + dv, 0.008, 0.004, 0, 0.020) for u in np.arange(0.083, 1, 0.1667) for dv in (-0.035, 0.035)]
+        e = rect(0, 1, 0, 2); h += P(e, [0, 0.003, 0.007], [-0.014, -0.004, 0]) * (e < 0.007); y, x = (i // 4) * 2 * q, (i % 4) * q; s = np.s_[y:y + 2 * q, x:x + q]; H[s] = h; hor[s] = hz; met[s] = m; iron[s] = fe; brd[s] = b + i * 3.7
+    j = np.arange(4096); br = np.random.default_rng(5).random(4096).astype(np.float32); tone = br[(np.abs(brd) * 13.7).astype(np.int64) % 4096]; gv, gh = C.fbm(24, 260, 0.45, ay=0.035), C.fbm(24, 260, 0.45, ax=0.035); fig = lambda ax, ay: C.fbm(5, 40, 0.9, ax=ax, ay=ay); g = np.where(hor > 0.5, gh, gv); f2 = np.where(hor > 0.5, fig(0.06, 1), fig(1, 0.06)); wood = 1 - np.maximum(met, iron); cavity = C.blur(H, 0.010) - H; deep = np.clip(C.blur(cavity * wood, 0.002) / 0.006, -1, 1); crack = np.maximum(-g - 1.9, 0); H = H + wood * (g * 0.00018 - crack * 0.0010)
+    row, col_ = (C.y // 2).astype(int), (C.x // 1).astype(int); idx = row * 4 + col_; base = np.array([(84, 54, 33), (104, 66, 38), (30, 58, 42), (70, 45, 30), (44, 76, 50), (98, 64, 38), (112, 74, 44), (66, 92, 108)], np.float32)[idx]; painted = np.isin(idx, (2, 4, 7)).astype(np.float32)
+    raw = mix(rgb(118, 92, 66), rgb(150, 126, 98), C.u(20, 200, 0.5, ay=0.1)); c = base * (1 + (0.07 * f2 + 0.09 * np.clip(g, -2, 2) + (tone - 0.5) * 0.24) * (1 - painted * 0.72))[..., None]; c *= (1 + C.fbm(1.5, 12, 1.0) * 0.05)[..., None]
+    v2 = np.mod(C.y, 2); chip = sst(1.75, 2.15, C.fbm(6, 160, 0.6) + 0.9 * np.maximum(-deep, 0) + 1.0 * sst(0.45, 0.0, v2) * (row == 0) + (idx == 7) * 0.45) * painted * wood; H -= chip * 0.0004; c = mix(c, raw * (0.75 + 0.1 * g.clip(-2, 2))[..., None], chip * 0.9); worn = sst(0.25, 0.9, -deep) * (1 - painted) * wood; c = mix(c, c * 1.32 + 8, worn * 0.6); c = mix(c, rgb(30, 22, 17), np.clip(sst(0.1, 0.9, deep) * 0.62 + np.clip(crack, 0, 1) * 0.6, 0, 1) * wood)
+    foot = sst(0.42, 0.0, v2 + C.fbm(3, 40, 0.8) * 0.06) * (row == 0); c = mix(c, rgb(104, 88, 68), foot * 0.38 * wood); br_ = mix(rgb(120, 90, 50), rgb(172, 134, 78), sst(-1, 1.5, C.fbm(10, 160, 0.6) - deep)); br_ = mix(br_, rgb(62, 48, 32), sst(0.0, 0.8, C.blur(H, 0.006) / 0.02 - H / 0.02 + 0.2) * 0.5); c = mix(c, br_, met); c = mix(c, mix(rgb(44, 42, 42), rgb(88, 58, 38), sst(0.9, 2.2, C.fbm(10, 200, 0.6))), iron * (1 - met)); R = (0.50 + 0.10 * C.u(8, 90, 0.7) + painted * -0.06 + chip * 0.25 + worn * 0.05 + foot * 0.2) * wood + met * 0.40 + iron * (1 - met) * 0.58
+    return dict(C=c, H=H, R=R, M=met * 0.92)
 
 
 if __name__ == '__main__':

@@ -2,6 +2,9 @@
 // Conventions in DESIGN.md: metres, Y up, facing +Z, UVs in metres, shared materials from M (never cloned).
 import * as THREE from 'three';
 
+let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
+const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
+let WOOD = false, LOUVRE = 4; // the joiner's sheet (M.puertas): 0 studs, 1 panels, 2 green panels, 3 squares; 4, 5 louvres, 6 panels, 7 old boards. LOUVRE: the colour of the shutters of the house being built
 const CLAY = 0.1; // M.barro is a tiled floor: turned clay (pots, pipes) samples inside one plain tile of it
 const STOREY = 3.2, WARM = 0xffb45e;
 
@@ -175,7 +178,12 @@ function band(b, mat, path, width, z, proud, { bev = 0, closed = false, back = z
   }
   if (!closed && !thin) for (const [k, s] of [[0, 1], [n - 1, -1]]) { const q = [[...path[k], back], [...path[k], zf], [...O[k], zf], [...O[k], back]]; b.poly(mat, s > 0 ? q : q.reverse()); }
 }
-function pane(b, mat, path, z) { b.poly(mat, path.slice().reverse().map(p => [p[0], p[1], z])); }
+// Glass. The uv tells M.vidrio and M.negro which of the four rooms to show behind it (past 50 = a room, see mats.js); the picture is 1 x 1.9 m.
+function roomUV(x0, y0, w, h, cell) { const a = w / h * 1.9, su = Math.min(1, a / 1.45), sv = Math.min(1, 1.3 / a), v0 = (1 - sv) * 0.7, u0 = (1 - su) / 2; return (x, y) => [100 + (cell + 0.01 + 0.98 * (u0 + su * (x - x0) / w)) / 4, 0.004 + 0.992 * (v0 + sv * (y - y0) / h)]; }
+function pane(b, mat, path, z) {
+  const X = path.map(p => p[0]), Y = path.map(p => p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, U = roomUV(x0, y0, w, h, Math.floor(Math.abs(Math.sin(x0 * 12.9 + y0 * 78.2 + b.m.elements[12] * 3.7 + b.m.elements[14] * 9.1 + w * 5.3) * 43758.5) % 4)), q = path.slice().reverse();
+  b.poly(mat, q.map(p => [p[0], p[1], z]), null, q.map(p => U(p[0], p[1])));
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Small parts
@@ -187,8 +195,15 @@ function card(b, mat, x, y, z, nx, ny, nz, s, r) { // one folded leaf or petal, 
   const N = [nx * 0.6 + n.x, ny * 0.6 + n.y + 0.2, nz * 0.6 + n.z], P = [[-a.x * s, -a.y * s, -a.z * s], [-c.x * k, -c.y * k, -c.z * k], [a.x * s, a.y * s, a.z * s], [c.x * k, c.y * k, c.z * k]].map(p => [p[0] + x, p[1] + y, p[2] + z]);
   b.poly(mat, P, [N, N, N, N], [[0, 0], [s * 2, 0], [s * 2, s * 2], [0, s * 2]]);
 }
+// A sprig from the leaf sheet: a square of side s that faces (nx, ny, nz), lit as if it were part of a round crown.
+function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7, up = 0.35) {
+  const n = new THREE.Vector3(nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean).normalize(), a = new THREE.Vector3(0, 1, 0).cross(n); if (a.lengthSq() < 1e-3) a.set(1, 0, 0); a.normalize(); const c = new THREE.Vector3().crossVectors(n, a), C = Math.cos(roll) * s / 2, S = Math.sin(roll) * s / 2;
+  const N = [nx, ny + up, nz], P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * C - j * S, v = i * S + j * C; return [x + a.x * u + c.x * v, y + a.y * u + c.y * v, z + a.z * u + c.z * v]; }), X = cell % 4, Y = 3 - (cell >> 2), e = 0.004;
+  b.poly('hojas', P, [N, N, N, N], [[X + e, Y + e], [X + 1 - e, Y + e], [X + 1 - e, Y + 1 - e], [X + e, Y + 1 - e]].map(q => [q[0] / 4, q[1] / 4]));
+}
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
 function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5) {
+  if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * 0.5)), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * 0.6, y + ny * ry * 0.6, z + nz * rz * 0.6, nx, ny, nz, (rx + ry + rz) / 3 * (1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
     const a = r() * Math.PI * 2, e = Math.asin(r() * 1.7 - 0.7), c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c, k = 0.8 + r() * 0.35;
@@ -204,15 +219,20 @@ function vine(b, x0, x1, h, t, r) {
   }
   const N = G.map((c, i) => c.map((p, m) => { const a = G[Math.min(n, i + 1)][m], d = G[Math.max(0, i - 1)][m], e = c[Math.min(5, m + 1)], g = c[Math.max(0, m - 1)]; const v = new THREE.Vector3(g[0] - e[0], g[1] - e[1], g[2] - e[2]), u = new THREE.Vector3(a[0] - d[0], a[1] - d[1], a[2] - d[2]); return u.cross(v).normalize().toArray(); }));
   for (let i = 0; i < n; i++) for (let m = 0; m < 5; m++) { const q = [[i, m + 1], [i + 1, m + 1], [i + 1, m], [i, m]], T = (i + m) & 1 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]];
-    for (const t of T) { const k = t.map(j => q[j]), cu = (k[0][0] + k[1][0] + k[2][0]) / 3, cv = (k[0][1] + k[1][1] + k[2][1]) / 3; b.poly(drift(cu, cv) + (r() - 0.5) * 1.1 > 0.45 ? 'flor' : 'hoja', k.map(([a, c]) => G[a][c]), k.map(([a, c]) => N[a][c])); } }
+    for (const t of T) { const k = t.map(j => q[j]), cu = (k[0][0] + k[1][0] + k[2][0]) / 3, cv = (k[0][1] + k[1][1] + k[2][1]) / 3; const P = k.map(([a, c]) => G[a][c]), Q = k.map(([a, c]) => N[a][c]); if (SHEET) b.poly('hojas', P, Q, [[2.1, 3.1], [2.9, 3.1], [2.5, 3.9]].map(e => [e[0] / 4, e[1] / 4])); else b.poly(drift(cu, cv) + (r() - 0.5) * 1.1 > 0.45 ? 'flor' : 'hoja', P, Q); } }
   const at = (u, v) => { const i = Math.min(n - 1, Math.floor(u)), m = Math.min(4, Math.floor(v)), fu = u - i, fv = v - m, L = A => [0, 1, 2].map(k => (A[i][m][k] * (1 - fu) + A[i + 1][m][k] * fu) * (1 - fv) + (A[i][m + 1][k] * (1 - fu) + A[i + 1][m + 1][k] * fu) * fv); return [L(G), L(N)]; };
+  if (SHEET) {
+    for (let i = 0, q = n * 9; i < q; i++) { const u = ((i * 0.618034) % 1) * n, v = 0.9 + r() * 4.05, [p, m] = at(u, v), o = r() * 0.07; sprig(b, drift(u, v) + (r() - 0.5) * 1.4 > -0.35 ? CELL.bugan : CELL.buganL, p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, 0.36 + r() * 0.2, r, undefined, 1.0); }
+    for (let i = 1; i < n; i++) { const g = G[i][5], l = 1 + Math.floor(r() ** 2 * 4); for (let q = 0; q < l; q++) sprig(b, (i + q) % 3 ? CELL.bugan : CELL.buganL, g[0] + (r() - 0.5) * 0.12, g[1] - 0.04 - q * 0.17, g[2] + 0.03, 0, 0.1, 1, 0.36 - q * 0.05, r); }
+    return;
+  }
   for (let i = 0, q = n * 19; i < q; i++) { // flowers gather in drifts, leaves fill between
     const u = r() * n, v = 1.2 + r() * 3.8, [p, m] = at(u, v), fl = drift(u, v) > (r() < 0.75 ? 0.0 : -1.2), lf = drift(u, v) > 0.35, o = 0.02 + r() * 0.05; card(b, fl && !(lf && r() < 0.35) ? 'flor' : 'hoja', p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, 0.09 + r() * 0.05, r);
   }
   for (let i = 1; i < n; i++) { const g = G[i][5], l = 2 + Math.floor(r() ** 2 * 7); for (let q = 0; q < l; q++) card(b, q % 3 === 1 ? 'hoja' : 'flor', g[0] + (r() - 0.5) * 0.1, g[1] - 0.02 - q * 0.075, g[2] + 0.02, 0, 0.1, 1, 0.1 - q * 0.007, r); } // trailing ends
 }
 function pot(b, x, y, z, s, r, rich = true) {
-  b.lathe('barro', x, y, z, [[0.07 * s, 0], [0.105 * s, 0.15 * s], [0.125 * s, 0.2 * s]], 6, true, r());
+  b.lathe('barro', x, y, z, [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
   clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0);
 }
 function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from the wall plane z, farol hung from its tip
@@ -248,6 +268,7 @@ function tiles(b, x0, x1, A, B, per = 0.29, cap = 'cal') {
 // ---------------------------------------------------------------------------------------------------------------
 function shutter(b, x, y0, y1, z, w, ang, side, slats = 5) { // hinged at x; side -1 = left leaf. ang 0 = closed, opens outwards
   b.push(x, 0, z, side < 0 ? -ang : ang); const s = -side, t = 0.035, xa = Math.min(0, s * w), xb = Math.max(0, s * w);
+  if (WOOD) { const f = slats && ang > 1.6 ? -1 : 1; joinery(b, slats ? LOUVRE : 6, xa, xb, y0, y1, f * t / 2, f); b.box('madera', xa, y0, -t / 2, xb, y1, t / 2, (f > 0 ? 'f' : 'b') + (slats ? '' : 'tub' + (side < 0 ? 'l' : 'r'))); b.pop(); return; }
   b.box('madera', xa, y0, -t / 2, xb, y1, t / 2, slats ? '' : 'tub' + (side < 0 ? 'l' : 'r'));
   if (!slats) { b.pop(); return; }
   const m = 0.07, st = (y1 - y0 - m * 2) / slats; // louvres on the face that shows: tilted blades catch the light one by one
@@ -314,14 +335,26 @@ function cierro(b, { x, y, w, h, z, depth = 0.62, lit, trim, tile, slim = false 
   b.mould(trim, x - a - 0.08, x + a + 0.08, [[z, y - 0.5], [z + depth * 0.3, y - 0.42], [z + depth * 0.65, y - 0.2], [zf + 0.02, y - 0.12], [zf + 0.08, y - 0.1], [zf + 0.08, y]]);
   b.poly(trim, [[x - a - 0.08, y, zf + 0.08], [x + a + 0.08, y, zf + 0.08], [x + a + 0.08, y, z], [x - a - 0.08, y, z]]);
   const g = lit ? 'vidrio' : 'negro', py = y + 0.62;
-  b.box(g, x - a + 0.03, py, z, x + a - 0.03, y1 - 0.1, zi, 'btu'); b.box('madera', x - a, y, z, x + a, py, zf, 'btu'); b.box('madera', x - a, y1 - 0.14, z, x + a, y1, zf, 'bt');
+  { const k = Math.max(1, Math.round((w - 0.06) / 0.95)), W = (w - 0.06) / k, top = y1 - 0.1; for (let i = 0; i < k; i++) { const X = x - a + 0.03 + W * i; pane(b, g, [[X, py], [X, top], [X + W, top], [X + W, py]], zi); }
+    for (const s of [-1, 1]) { const U = roomUV(z, py, zi - z, top - py, (s + 1) / 2), X = x + s * (a - 0.03), q = [[X, py, zi], [X, py, z], [X, top, z], [X, top, zi]]; if (s < 0) q.reverse(); b.poly(g, q, null, q.map(p => U(p[2], p[1]))); } }
+  b.box('madera', x - a, y, z, x + a, py, zf, 'btu'); b.box('madera', x - a, y1 - 0.14, z, x + a, y1, zf, 'bt');
   b.box('madera', x - a - 0.02, py - 0.03, z, x + a + 0.02, py + 0.03, zf + 0.025, 'b');
   const n = Math.max(3, Math.round(w / 0.45)); for (let i = 0; i <= n; i++) { const X = x - a + 0.03 + (w - 0.06) * i / n, e = i % n ? 0.022 : 0.035; b.box('madera', X - e, py, zi, X + e, y1 - 0.14, zf + (i % n ? -0.01 : 0), i === 0 || i === n ? 'btu' : 'btu'); }
   if (!slim) for (let i = 0; i < n; i++) { const c = w / n, X = x - a + c * i; b.box('madera', X + 0.09, y + 0.12, zf, X + c - 0.09, py - 0.12, zf + 0.02, 'b'); }
   b.box('madera', x - a, y1 - 0.62, zi, x + a, y1 - 0.58, zf - 0.015, 'blr'); for (const s of [-1, 1]) b.box('madera', x + s * a - 0.03, py, z + depth * 0.45, x + s * a + 0.03, y1 - 0.14, z + depth * 0.45 + 0.05, 'btu');
   b.mould(trim, x - a - 0.1, x + a + 0.1, [[z, y1], [zf + 0.03, y1], [zf + 0.1, y1 + 0.07], [zf + 0.1, y1 + 0.1], [z, y1 + 0.24]]);
 }
-function leafBody(b, { x0, x1, y0, y1, z, t = 0.07, kind = 'studded', head = null, studs = [3, 5], both = false, backStuds = true }) { // a door leaf between x0 and x1
+// A leaf of the joiner's sheet laid over an outline (or the box x0..x1, y0..y1) in the plane z; s: which way it looks; flip: mirrored.
+function joinery(b, cell, x0, x1, y0, y1, z, s = 1, flip = false, path = null) {
+  const q = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], P = s > 0 ? q : q.slice().reverse(), e = 0.003;
+  b.poly('puertas', P.map(p => [p[0], p[1], z]), null, P.map(p => { const f = (p[0] - x0) / (x1 - x0), u = (s > 0) !== flip ? f : 1 - f; return [(cell % 4 + e + u * (1 - 2 * e)) / 4, ((cell >> 2) + e / 2 + (p[1] - y0) / (y1 - y0) * (1 - e)) / 2]; }));
+}
+function leafBody(b, { x0, x1, y0, y1, z, t = 0.07, kind = 'studded', head = null, studs = [3, 5], both = false, backStuds = true, cell = null, flip = false }) { // a door leaf between x0 and x1
+  if (WOOD && kind !== 'iron') {
+    const zf = z + t / 2, zb = z - t / 2, c = cell ?? (kind === 'plank' ? 7 : kind === 'postigo' ? 3 : 0), p = head?.slice().reverse(), top = head ? Math.max(...head.map(q => q[1])) : y1;
+    joinery(b, c, x0, x1, y0, top, zf, 1, flip, p); if (both) joinery(b, c, x0, x1, y0, top, zb, -1, flip, p);
+    if (head) reveal(b, 'madera', p, zb, zf, true); else b.box('madera', x0, y0, zb, x1, y1, zf, both ? 'fb' : 'fbu'); return;
+  }
   const w = x1 - x0, m = kind === 'iron' ? 'hierro' : 'madera', zf = z + t / 2, zb = z - t / 2, sides = both ? [1, -1] : [1];
   if (head) { const p = head; b.poly(m, p.slice().reverse().map(q => [q[0], q[1], zf])); if (both) b.poly(m, p.map(q => [q[0], q[1], zb])); reveal(b, m, p.slice().reverse(), zb, zf, true); }
   else b.box(m, x0, y0, zb, x1, y1, zf, both ? '' : 'bu');
@@ -370,6 +403,7 @@ const STYLES = {
 };
 function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1 } = {}) {
   const S = STYLES[style] ?? STYLES.santacruz, r = rng(seed * 7 + style.length * 101), z = d / 2, a = w / 2, H = floors * STOREY + Math.max(0, r.range(-0.15, 0.6)), info = { anchors: {} };
+  LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
   const wall = r.pick(S.wall); let trim = r.pick(S.trim), base = r.pick(S.base);
   if (trim === wall) trim = wall === 'cal' ? 'albero' : 'cal'; if (base === wall) base = wall === 'albero' ? 'almagra' : S.base.find(m => m !== wall && m.startsWith('azulejo')) ?? 'albero';
   if (wall === 'almagra' || wall === 'albero') trim = 'cal';
@@ -436,10 +470,10 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
       for (let i = 1; i < 6; i++) { const g = Math.PI * i / 6; b.ribbon('hierro', [[c[0] + Math.cos(g) * 0.12, c[1] + Math.sin(g) * 0.12], [c[0] + Math.cos(g) * R, c[1] + Math.sin(g) * R]], z - 0.17, 0.02, false); } b.ribbon('hierro', scroll(x, leafH, 0.13, 0.5, Math.PI, -1, 5, 1), z - 0.168, 0.025, false); b.ribbon('hierro', scroll(x, leafH, R * 0.66, 0.5, Math.PI, -1, 7, 1), z - 0.168, 0.02, false);
       b.box(fm === 'piedra' ? 'piedra' : 'madera', x - R, leafH - 0.05, z - 0.24, x + R, leafH + 0.04, z - 0.12, 'blr');
     } else if (r.chance(0.7)) b.mould(fm, x - dw / 2 - 0.27, x + dw / 2 + 0.27, [[z, dh + 0.16], [z + 0.08, dh + 0.17], [z + 0.17, dh + 0.27], [z + 0.17, dh + 0.31], [z, dh + 0.36]]);
-    const kind = r.pick(['studded', 'studded', 'plank', 'two']), zl = z - 0.18;
-    if (kind === 'plank' || dw < 1.15) leafBody(b, { x0: x - dw / 2, x1: x + dw / 2, y0: 0.02, y1: leafH, z: zl, kind: kind === 'two' ? 'studded' : kind, studs: [4, detail < 0.7 ? (detail ? 4 : 3) : 5] });
-    else for (const s of [-1, 1]) leafBody(b, { x0: s < 0 ? x - dw / 2 : x + 0.008, x1: s < 0 ? x - 0.008 : x + dw / 2, y0: 0.02, y1: leafH, z: zl + (s > 0 && r.chance(0.0) ? 0.05 : 0), studs: [2, kind === 'two' || detail < 0.7 ? (detail ? 4 : 3) : 5] });
-    if (detail > 0) ring(b, x + (dw > 1.15 ? 0.16 : dw * 0.32), 1.35, zl + 0.036, 0.065);
+    const kind = r.pick(['studded', 'studded', 'plank', 'two']), zl = z - 0.18, cell = kind === 'plank' ? 3 : kind === 'two' ? 2 : Math.floor(Math.abs(Math.sin(w * 31.7 + H * 7.3 + x * 3.1)) * 1.999);
+    if (kind === 'plank' || dw < 1.15) leafBody(b, { x0: x - dw / 2, x1: x + dw / 2, y0: 0.02, y1: leafH, z: zl, kind: kind === 'two' ? 'studded' : kind, cell, studs: [4, detail < 0.7 ? (detail ? 4 : 3) : 5] });
+    else for (const s of [-1, 1]) leafBody(b, { x0: s < 0 ? x - dw / 2 : x + 0.008, x1: s < 0 ? x - 0.008 : x + dw / 2, y0: 0.02, y1: leafH, z: zl + (s > 0 && r.chance(0.0) ? 0.05 : 0), cell, flip: s > 0, studs: [2, kind === 'two' || detail < 0.7 ? (detail ? 4 : 3) : 5] });
+    if (detail > 0 && !WOOD) ring(b, x + (dw > 1.15 ? 0.16 : dw * 0.32), 1.35, zl + 0.036, 0.065);
     b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
     info.anchors.door = b.world(x, 0.03, z);
     // number tile beside the door
@@ -549,6 +583,7 @@ function ridgeTiles(b, x0, x1, h, z, per = 0.31) {
 
 // ---------------------------------------------------------------------------------------------------------------
 export function makeKit(M) {
+  SHEET = !!M.hojas; WOOD = !!M.puertas;
   const done = (b, name, anchors) => { const g = b.build(M, name); Object.assign(g.userData.anchors, anchors); g.userData.tris = b.tris; return g; };
   const K = {};
   K.house = (o = {}) => { const b = new Builder(), i = house(b, o), g = done(b, 'house', i.anchors); g.userData.height = i.height; return g; };

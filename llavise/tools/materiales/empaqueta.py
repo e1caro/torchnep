@@ -1,6 +1,6 @@
 # From the carved surfaces to the maps of the game:  python empaqueta.py dir outDir NAME:SIZE[:SIZE_ORM] ...
 # NAME.webp  the colour; NAME_n.webp  the normal (OpenGL); NAME_r.webp  red the height (or the mask of the flakes), green the roughness,
-# blue the light of the sky (or the metal, where there is metal). Row 0 of a file is the TOP of the tile, as in any picture.
+# blue the light of the sky (or the metal, where there is metal); the sheet of the joiner has light, roughness, metal. Row 0 of a file is the TOP of the tile, as in any picture.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
@@ -25,6 +25,6 @@ for spec in sys.argv[3:]:
     lin = (C / 255) ** 2.2 * (0.45 + 0.55 * np.clip(up, 0, 1))[..., None]      # part of the shade of the joints goes in the colour: the sun does not wipe it out
     col = baja(lin, n) ** (1 / 2.2) * 255; nn = baja(normales(H, W / N), n)
     nn = (nn - 128) / 127; nn /= np.linalg.norm(nn, axis=-1, keepdims=True); nn = nn * 127 + 128
-    lo, hi = np.quantile(H, 0.002), np.quantile(H, 0.998); h = np.clip((H - lo) / (hi - lo), 0, 1); r3 = np.stack([z['m'] if 'm' in z else h * 255, z['R'], z['M'] if 'M' in z else up * 255], -1).astype(np.float32)
+    lo, hi = np.quantile(H, 0.002), np.quantile(H, 0.998); h = np.clip((H - lo) / (hi - lo), 0, 1); r3 = np.stack([up * 255, z['R'], z['M']], -1).astype(np.float32) if name == 'puertas' else np.stack([z['m'] if 'm' in z else h * 255, z['R'], z['M'] if 'M' in z else up * 255], -1).astype(np.float32)
     s = guarda(col, f'{out}/{name}.webp', 84, True) + guarda(nn, f'{out}/{name}_n.webp', 88, True) + guarda(baja(r3, nr), f'{out}/{name}_r.webp', 86, True); tot += s; print(f'{name} {n}/{nr} {s // 1024} KB  relief {(hi - lo) * 1000:.1f} mm  mean {col.reshape(-1, 3).mean(0).round().astype(int).tolist()}', flush=True)
 print('total', tot // 1024, 'KB')

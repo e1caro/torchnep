@@ -96,8 +96,8 @@ def celda(i):
         for x, y in ((-0.105, 0.03), (0.075, 0.10), (0.05, -0.115)): esfera(M, V(x, y, 0.055), 0.037, V(236, 122, 22), 0.5, 40, 0.004); esfera(M, V(x, y + 0.036, 0.06), 0.005, V(90, 110, 50), 0.7, 6); [ramita(M, V(x, y + 0.03, 0.05), V(math.cos(g), 0.6, 0.6), r, 3, VERDES[0]) for g in (0.4, 2.6)]
     elif i == 4: bugan(M, r, 0.235, 96, 60, MAG)
     elif i == 11: bugan(M, r, 0.24, 26, 130, MAG)
-    elif i == 5: geranio(M, r, 0.225, ROJO)
-    elif i == 8: geranio(M, r, 0.225, ROSA)
+    elif i == 5: geranio(M, r, 0.225, ROJO, 66, 14)
+    elif i == 8: geranio(M, r, 0.225, ROSA, 66, 14)
     elif i == 10: geranio(M, r, 0.24, ROJO, 96, 0)
     elif i == 13:     # ivy-leaved geranium that hangs
         for s in range(16): a = r.uniform(-0.2, 0.2); pts = [V(a, 0.24, r.uniform(-0.06, 0.02))]; [pts.append(pts[-1] + V(r.normal() * 0.010, -0.030, r.normal() * 0.006)) for _ in range(int(r.integers(9, 16)))]; M.tubo(pts, 0.0022, V(104, 116, 60), 5); [geranio_hoja(M, p + V(r.normal() * 0.02, 0, 0.01), unit(V(r.normal() * 0.5, 0.2, 1)), r.uniform(0.016, 0.028), r) for p in pts for _ in range(2)]; [cabezuela(M, pts[int(j)] + V(r.normal() * 0.02, 0, 0.03), unit(V(r.normal() * 0.4, 0, 1)), r, ROSA if s % 3 else ROJO, 0.022) for j in r.integers(2, len(pts), 2)]

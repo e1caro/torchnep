@@ -155,7 +155,7 @@ function leaf(x, px, py, a, len, w, dark, light, rib) {
 }
 
 // Leaf atlas, 4 x 4 cells of 512 px, alpha-tested. One material for everything that grows, and shawl fringes.
-const LEAF = { bright: 0, mid: 1, dense: 2, azahar: 3, bugan: 4, geraR: 5, palm: 6, fringe: 7, geraP: 8, dark: 9, geraL: 10, buganL: 11, fruta: 12 };
+const LEAF = { bright: 0, mid: 1, dense: 2, azahar: 3, bugan: 4, geraR: 5, palm: 6, fringe: 7, geraP: 8, dark: 9, geraL: 10, buganL: 11, fruta: 12, colgante: 13, aspidistra: 14, helecho: 15 };
 function leafMaterial(wind) {
   const K = atlasK(), S = 512, W = 4 * S * K, H = 4 * S * K, [cv, x] = canvas(W, H), R = rng(11), base = []; x.scale(K, K);
   const cell = (i, bg, f) => { base[i] = bg; x.save(); x.beginPath(); x.rect((i % 4) * S, floor(i / 4) * S, S, S); x.clip(); x.translate((i % 4) * S + S / 2, floor(i / 4) * S + S / 2); f(); x.restore(); };
@@ -291,8 +291,8 @@ function keyGeo(k, L, { bow = 8, sides = 3 } = {}) {
 
 // ------------------------------------------------------------------ the builders
 export function makeProps(M) {
-  const wind = { value: 0 }, lazy = f => { let v; return () => v || (v = f()); };
-  const HO = lazy(() => leafMaterial(wind)), GE = lazy(goodsMaterial), KE = lazy(keyMaterial), cache = new Map();
+  const wind = M.hojas?.userData.wind ?? { value: 0 }, lazy = f => { let v; return () => v || (v = f()); };
+  const HO = lazy(() => M.hojas ?? leafMaterial(wind)), GE = lazy(goodsMaterial), KE = lazy(keyMaterial), cache = new Map();
   const memo = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
   const SIGN_PX = { low: 640, med: 1000 };   // pixels to the metre of a painted street sign (1500 from high up)
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
@@ -325,11 +325,12 @@ export function makeProps(M) {
       const s = k * R.r(0.6, 0.78), c = d.y < -0.35 ? LEAF.dark : d.y < 0.1 ? (R() < 0.18 ? LEAF.fruta : R() < 0.6 ? LEAF.mid : LEAF.dark) : R() < 0.05 ? LEAF.azahar : R() < 0.07 ? LEAF.fruta : R() < 0.55 ? LEAF.bright : LEAF.mid;
       card(b, c, p, f, roll, s, s, N);
     }
-    const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.07)); }
-    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.08, i < 5); });
+    const sep = [], F = []; for (let i = 0; i < nf; i++) { const y = lerp(-0.86, 0.5, ((i * 0.618 + R() * 0.1) % 1) ** 1.3), q = sqrt(1 - y * y), a = i * TAU / nf * 1.0 + R.r(-0.2, 0.2) + (i % 2) * PI, d = V(sin(a) * q, y, cos(a) * q); F.push(place(d, 1.0)); }
+    F.sort((p, q) => p.y - q.y).forEach((p, i) => { b.ud.anchors['fruit' + i] = p.toArray(); if (i < pick) sep.push(p); else fruit(b, p.x, p.y, p.z, 0.054, i < 5); });
+    for (let i = 0; i < nf * 1.4; i++) { const y = R.r(-0.75, 0.55), q = sqrt(1 - y * y), a = R() * TAU, p = place(V(sin(a) * q, y, cos(a) * q), R.r(0.86, 0.98)); fruit(b, p.x, p.y, p.z, R.r(0.046, 0.054)); }   // the rest of the crop, half hidden
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), 0, 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w)); }
     b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
-    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.082, 1)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
+    const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit', () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
   P.orange = () => { const b = new Build(); b.add(M.naranja, ball(0.08, 1), 0, 0.08, 0); b.add(M.hoja, lathe([[0.012, 0], [0.006, 0.006], [0, 0.007]], 5), 0, 0.157, 0); b.ud.body = { shape: 'sphere', size: [0.08], mass: 0.2 }; return b.group('orange'); };
@@ -341,13 +342,13 @@ export function makeProps(M) {
       const g = sheet(2, s, (u, v) => { const [r, y, e] = pts[round(v * s)], o = (u - 0.5) * 2, w = o * W * (v < 0.05 ? 0.5 : 1), dr = -abs(o) * W * 0.42; const rr = r - sin(e) * dr; return [T.x + sin(a) * rr + cos(a) * w, T.y + 0.12 + y + cos(e) * dr, T.z + cos(a) * rr - sin(a) * w]; }), N = g.attributes.normal; if (N.getY(4) < 0 && up > -0.2) for (let j = 0; j < N.count; j++) N.setXYZ(j, -N.getX(j), -N.getY(j), -N.getZ(j)); b.add(HO(), leafCell(g, LEAF.palm)); }
     b.col(0.45, top, 0.45, 0, top / 2, 0); return b.group('palmera');
   };
-  const pot = (b, x, y, z, r, h, mat, seg = 9) => b.add(mat, lathe([[r * 0.68, 0], [r * 0.95, h * 0.78], [r * 1.08, h * 0.8], [r * 1.08, h], [r * 0.9, h], [r * 0.85, h * 0.86], [0, h * 0.88]], seg), x, y, z);
+  const pot = (b, x, y, z, r, h, mat, seg = 9) => b.add(mat, lathe([[r * 0.68, 0], [r * 0.84, h * 0.42], [r * 0.95, h * 0.77], [r * 1.06, h * 0.79], [r * 1.1, h * 0.87], [r * 1.07, h * 0.98], [r * 0.98, h], [r * 0.9, h * 0.97], [r * 0.85, h * 0.86], [0, h * 0.88]], seg + 4), x, y, z);
   const geranium = (b, x, y, z, r, R, n, cell, droop = 0) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), e = lerp(1.25, -0.25 - droop, i / n), d = V(sin(a) * cos(e), sin(e), cos(a) * cos(e)), s = r * R.r(1.15, 1.5), p = V(x, y, z).addScaledVector(d, r * 0.78); const f = d.clone().add(V(R.r(-0.4, 0.4), R.r(-0.2, 0.5), R.r(-0.4, 0.4))).normalize(); card(b, i % 4 === 3 ? LEAF.geraL : cell, p, f, R() * TAU, s, s, d.clone().add(V(0, 0.4, 0)).normalize()); } };
   P.maceta = ({ kind = 'floor', seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed), F = [LEAF.geraR, LEAF.geraP], mats = [CLAY, CLAY, M.azulejoA, M.ceramica];
     if (kind === 'wall') { b.add(M.hierro, torus(0.112, 0.007, 12, 3, 'xz'), 0, 0, 0.14); b.add(M.hierro, box(0.03, 0.14, 0.012), 0, -0.03, 0.006); b.add(M.hierro, rod([0, -0.09, 0.01], [0, -0.005, 0.05], 0.005, 3)); pot(b, 0, -0.14, 0.14, 0.108, 0.18, R.pick(mats), 10); geranium(b, 0, 0.09, 0.15, 0.19, R, 17, F[R.i(2)], 0.7); }
     else if (kind === 'row') { const n = 4; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.33 + R.r(-0.03, 0.03), s = R.r(0.9, 1.12); pot(b, x, 0, 0, 0.1 * s, 0.17 * s, mats[(i + seed) % 4], 7); geranium(b, x, 0.22 * s, 0, 0.15 * s, R, 11, F[(i + seed) % 2], 0.4); } }
-    else { b.add(CLAY, lathe([[0.17, 0], [0.18, 0.05], [0.16, 0.07], [0.26, 0.32], [0.25, 0.4], [0.3, 0.42], [0.3, 0.48], [0.255, 0.48], [0.24, 0.44], [0, 0.45]], 12)); geranium(b, 0, 0.66, 0, 0.36, R, 38, F[seed % 2 | 0], 0.25); b.col(0.5, 0.5, 0.5, 0, 0.25, 0); }
+    else { b.add(CLAY, lathe([[0.2, 0], [0.205, 0.035], [0.178, 0.045], [0.168, 0.06], [0.212, 0.19], [0.24, 0.29], [0.252, 0.37], [0.25, 0.4], [0.272, 0.407], [0.292, 0.42], [0.3, 0.445], [0.292, 0.472], [0.272, 0.48], [0.255, 0.475], [0.246, 0.44], [0, 0.45]], 28)); geranium(b, 0, 0.66, 0, 0.36, R, 38, F[seed % 2 | 0], 0.25); b.col(0.5, 0.5, 0.5, 0, 0.25, 0); }
     return b.group('maceta');
   };
   P.buganvilla = ({ w = 3, h = 2.5, seed = 1 } = {}) => {
