@@ -202,9 +202,9 @@ def valona(C, E):
     # down the outside of the standing collar, then out over the shoulders along the shortest way
     alto_, w = .040, E['valona']; filas = [B + r * .0035 + up * alto_ - r * .003, B + r * .005 + up * alto_ * .5, B + r * .009 + up * .016]; k = max(8, round(w / .006)); paso = w / k; p, t = filas[-1], r.copy(); an = np.linspace(0, 1, nu + 1)
     hol = .023 + .010 * suave(.98, .84, an) * suave(.06, .22, an); esq = 1 + .16 * (np.exp(-(an / .10) ** 2) + np.exp(-((1 - an) / .10) ** 2))
-    for i in range(k): q = H.pega(p + t * (paso * esq)[:, None], hol); t = q - p; [t.__setitem__(slice(1, -1), .5 * t[1:-1] + .25 * (t[2:] + t[:-2])) for _ in range(3)]; t[[0, -1]] = t[[1, -2]]; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
+    for i in range(k): q = H.pega(p + t * (paso * esq)[:, None], hol); q = .5 * (q + q[::-1] * [-1, 1, 1]); t = q - p; t[:, 0] *= 1 - .55 * np.exp(-(np.minimum(an, 1 - an) / .06) ** 2); [t.__setitem__(slice(1, -1), .5 * t[1:-1] + .25 * (t[2:] + t[:-2])) for _ in range(3)]; t[[0, -1]] = t[[1, -2]]; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
     F = np.stack(filas); P = np.stack([pasos(F[:, j], nv) for j in range(nu + 1)], 1)[::-1]; P = P.copy(); v = Parche([('bajo', P[0])], [('fin', P[:, -1])], [('cuello', P[-1])], [('ini', P[:, 0])], nu, nv, puntos=P).hilo('medio'); print('  ', v.informe('collar')); v.pieza(G, 'valona', 'almidon'); G.vista = dict(valona=v)
-    def sujeto(G, M, X, C): i = M['W'][M['I']['valona', 'cuello']]; return i, X[i], 1.
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I']['valona', e]] for e in ('cuello', 'ini', 'fin')[:3 if E.get('atada') else 1]])); return i, X[i], 1.     # atada: its strings are tied, so both front edges stay together
     G.meta = dict(capas=[E['n'] + '_ropilla'] + [E['n'] + '_ferreruelo'] * E['con_capa'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
 
 

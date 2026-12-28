@@ -80,8 +80,8 @@ def remata(d):
                 t = T0[(pi[T0] == noms.index(k)).all(1)]
                 if not len(t): continue
                 for b in [b for b in par if b['pieza'] == k and not (i == 2 and np.ptp(np.array(b['P']), 0).max() < .05)]:
-                    V, tr = relleno(b['P'], (.012, .05, .12)[i]); jj, w = donde(U, t, V); w = np.clip(w, 0, 1); w /= w.sum(1, keepdims=True); c = t[jj]; g = lambda a: (D[a][c].astype(float) * w[..., None]).sum(1); N = g('nor'); N /= np.linalg.norm(N, axis=1, keepdims=True); m = c[np.arange(len(c)), w.argmax(1)]; col = np.round(g('col')); col[:, 2] = b['tela'] * 16 + 8; TT.append(tr + nn); nn += len(V)
-                    for a, v in dict(pos=g('pos') + N * (.0013, .003, .006)[i], nor=N, uv0=g('uv0'), uv1=V, col=col, jo=D['jo'][m], we=D['we'][m]).items(): acc[a].append(v.astype(D[a].dtype))
+                    V, tr = relleno(b['P'], min((.012, .05, .12)[i], max(np.ptp(np.array(b['P']), 0).max() / (4, 2, 1)[i], .003))); jj, w = donde(U, t, V); w = np.clip(w, 0, 1); w /= w.sum(1, keepdims=True); c = t[jj]; g = lambda a: (D[a][c].astype(float) * w[..., None]).sum(1); N = g('nor'); N /= np.linalg.norm(N, axis=1, keepdims=True); m = c[np.arange(len(c)), w.argmax(1)]; col = np.round(g('col')); col[:, 2] = b['tela'] * 16 + 8; TT.append(tr + nn); nn += len(V)
+                    for a, v in dict(pos=g('pos') + N * (.0016, .003, .006)[i], nor=N, uv0=g('uv0'), uv1=V, col=col, jo=D['jo'][m], we=D['we'][m]).items(): acc[a].append(v.astype(D[a].dtype))
             if TT: T = np.vstack([T] + TT); D = {a: np.vstack([D[a]] + v) for a, v in acc.items()}
         for b in fle: # strands that leave the edge the way the cloth goes and are pulled down by their weight; the coarser the level, the fewer and wider
             from patron import donde, largo
