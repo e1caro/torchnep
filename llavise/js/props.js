@@ -397,6 +397,39 @@ export function makeProps(M) {
     else { if (!OB.put(b, 'tiesto', 0, 0, 0, 0, seed * 2.3, 0, 1, { tone: tono(seed, 0.16) }) && !piece(b, 'tiesto')) b.add(CLAY, lathe([[0.2, 0], [0.205, 0.035], [0.178, 0.045], [0.168, 0.06], [0.212, 0.19], [0.24, 0.29], [0.252, 0.37], [0.25, 0.4], [0.272, 0.407], [0.292, 0.42], [0.3, 0.445], [0.292, 0.472], [0.272, 0.48], [0.255, 0.475], [0.246, 0.44], [0, 0.45]], 28)); geranium(b, 0, 0.66, 0, 0.36, R, 38, F[seed % 2 | 0], 0.25, 0.64); b.col(0.5, 0.5, 0.5, 0, 0.25, 0); }
     return b.group('maceta');
   };
+  /** An iron railing of L metres along X, its foot at y 0: round bars through posts with a collar where each passes, a ball on top, a plate with its bolts below. */
+  P.baranda = ({ L = 3, h = 1.04, bars = [0.55, 1.02], paso = 1.6 } = {}) => {
+    const b = new Build(), n = max(1, round(L / paso)), poor = plain();
+    if (poor) { for (const y of bars) b.add(M.hierro, box(L, 0.042, 0.042), 0, y, 0); for (let i = 0; i <= n; i++) b.add(M.hierro, box(0.05, h, 0.05), (i / n - 0.5) * L, h / 2, 0); return b.group('baranda'); }
+    const g = new Malla(4096), k = half() ? 7 : 14, bar = (p, r) => fineTube(g, p, r, r, k, { caps: true });
+    for (const y of bars) { const P = [], m = half() ? n : n * 6; for (let i = 0; i <= m; i++) { const t = i / m, u = t * n % 1; P.push([(t - 0.5) * (L + 0.05), y - (half() ? 0 : 0.006 * sin(PI * u) * (0.6 + dice(floor(t * n), y, L))), 0]); } bar(P, y > 0.8 ? 0.023 : 0.017); }
+    for (let i = 0; i <= n; i++) { const x = (i / n - 0.5) * L; turn(g, x, 0, 0, [[0.024, 0], [0.024, 0.05], [0.034, 0.062], [0.034, 0.078], [0.021, 0.095], [0.021, h - 0.02], [0.03, h + 0.004], [0.016, h + 0.016], [0.031, h + 0.044], [0.024, h + 0.068], [0.001, h + 0.077]], { sides: half() ? 8 : 18, sub: half() ? 1 : 3 }); if (half()) continue;
+      for (const y of bars) for (const s of [-1, 1]) turn(g, x + s * 0.024, y - 0.028, 0, [[0.001, 0], [0.027, 0.003], [0.03, 0.028], [0.027, 0.053], [0.001, 0.056]], { sides: 14, sub: 2 });
+      b.add(M.hierro, cuboid(0.13, 0.012, 0.13, 0.003), x, 0.006, 0); for (const c of [-1, 1]) for (const e of [-1, 1]) turn(g, x + c * 0.047, 0.011, e * 0.047, [[0.011, 0], [0.011, 0.007], [0.005, 0.011], [0.001, 0.012]], { sides: 6, sub: 1 }); }
+    b.add(M.hierro, g.geometry()); return b.group('baranda');
+  };
+  /** A drum of a marble column, broken across: r its radius at the foot, h about its height, standing. Its top is as the stone parted, higher on one side, with a chip out of the edge. */
+  P.tambor = ({ r = 0.36, h = 0.7, seed = 1, roto = 0.09, pie = 0 } = {}) => {
+    const b = new Build(), n = plain() || half() ? 18 : 72, m = plain() || half() ? 2 : 16, d = (i, j) => dice(i, j, seed), a0 = d(3, 1) * TAU, chip = d(5, 2) * TAU, G = new Malla(4096), vn = (x, z, k) => { const i = floor(x), j = floor(z), u = x - i, v = z - j, U = u * u * (3 - 2 * u), W = v * v * (3 - 2 * v), q = (a, c) => dice(a + k * 17, c - k * 9, seed); return lerp(lerp(q(i, j), q(i + 1, j), U), lerp(q(i, j + 1), q(i + 1, j + 1), U), W) * 2 - 1; },
+      wave = (x, z) => { const X = x / r, Z = z / r, t = 0.62 * (X * cos(a0) + Z * sin(a0)) + 0.55 * vn(X * 1.1 + 3, Z * 1.1, 1), s = floor(t * 3 + 0.25 * vn(X * 3, Z * 3, 2)) / 3, f = t * 3 - floor(t * 3); return roto * (lerp(t, s, 0.55) + 0.16 * (1 - 2 * abs(vn(X * 2.7, Z * 2.7 + f, 3))) + 0.09 * vn(X * 6.1, Z * 6.1, 4) + 0.05 * vn(X * 15, Z * 15, 5)); };
+    const near = a => { const q = Math.atan2(sin(a - chip), cos(a - chip)); return Math.exp(-q * q * 7); }, top = (a, t) => h + wave(cos(a) * r * t, sin(a) * r * t) - near(a) * max(0, t - 0.55) * roto * 2.2, rad = (y, a) => r * (1 - 0.05 * y / h) * (1 - 0.012 * near(a + 2)), sides = n;
+    const P0 = [[0, 0.01], [0.012, 0], [0.55, 0], [0.93, 0], [1, 0.006]];   // hem, side, up to the broken lip
+    for (let j = 0; j < P0.length; j++) for (let i = 0; i <= sides; i++) { const a = i / sides * TAU, T = top(a, 1), y = j ? P0[j][0] * T : 0, q = rad(y, a) - P0[j][1] - (j === 4 ? 0.004 + 0.006 * d(i % sides, 9) : 0) + pie * max(0, 1 - y / 0.05); if (!i) G.room((sides + 1), sides * 6); G.v(cos(a) * q, y, sin(a) * q, cos(a), j ? j === 4 ? 0.35 : 0 : -0.6, sin(a), a / TAU * 2.2, y); }
+    for (let j = 0; j < P0.length - 1; j++) for (let i = 0; i < sides; i++) { const q = j * (sides + 1) + i; G.q(q, q + sides + 1, q + sides + 2, q + 1); }
+    const base = G.nv, e = 0.01; for (let j = 0; j <= m; j++) for (let i = 0; i <= sides; i++) { const t = 1 - j / m, a = i / sides * TAU, q = max(0.0005, (rad(top(a, 1), a) - 0.011) * t), H = (x, z) => { const T = hypot(x, z) / r; return top(Math.atan2(z, x), T); }, x = cos(a) * q, z = sin(a) * q, nx = (H(x - e, z) - H(x + e, z)) / (2 * e), nz = (H(x, z - e) - H(x, z + e)) / (2 * e), l = hypot(nx, 1, nz); if (!i) G.room(sides + 1, sides * 6); G.v(x, H(x, z) + (j && j < m ? 0.006 * (d(i % sides, j) - 0.5) : 0), z, nx / l, 1 / l, nz / l, x * 1.4, z * 1.4); }
+    for (let j = 0; j < m; j++) for (let i = 0; i < sides; i++) { const q = base + j * (sides + 1) + i; G.q(q, q + sides + 1, q + sides + 2, q + 1); }
+    { const k = G.nv; G.room(sides + 2, sides * 3); G.v(0, 0, 0, 0, -1, 0, 0, 0); for (let i = 0; i <= sides; i++) { const a = i / sides * TAU, q = r - 0.012 + pie; G.v(cos(a) * q, 0.001, sin(a) * q, 0, -1, 0, cos(a) * q * 1.4, sin(a) * q * 1.4); } for (let i = 0; i < sides; i++) G.t(k, k + 1 + i, k + 2 + i); }
+    b.add(M.marmol, G.geometry()); return b.group('tambor');
+  };
+  /** A broom of palm leaf, standing on its straw at (0, 0), its stick straight up; lean it with a parent. */
+  P.escoba = ({ h = 1.42, seed = 1 } = {}) => {
+    const b = new Build(), g = new Malla(4096), F = rng(seed + 5), n = plain() ? 0 : half() ? 26 : 150, W = M.maderaClara;
+    fineTube(g, plain() ? [[0, 0.3, 0], [0, h, 0]] : flow([[0, 0.3, 0], [0.006, h * 0.5, 0.004], [-0.003, h * 0.8, 0], [0.002, h, 0.002]], 4), 0.0125, 0.0125, plain() ? 5 : half() ? 7 : 14);
+    if (!n) { b.add(W, box(0.26, 0.26, 0.05), 0, 0.14, 0); b.add(W, g.geometry()); return b.group('escoba'); }
+    turn(g, 0, 0, 0, [[0.012, 0.27], [0.034, 0.29], [0.036, 0.34], [0.026, 0.4], [0.0135, 0.44]], { sides: half() ? 8 : 20, sub: 3 }); if (!half()) for (const y of [0.302, 0.314, 0.326, 0.372, 0.384]) { const q = y < 0.35 ? 0.0365 : 0.0305; fineTube(g, Array.from({ length: 21 }, (_, i) => [cos(i / 20 * TAU) * q, y + i * 0.0002, sin(i / 20 * TAU) * q]), 0.0035, 0.0035, 6, { closed: true }); }
+    for (let i = 0; i < n; i++) { const a = F() * TAU, t = sqrt(F()), x0 = cos(a) * 0.028 * t, z0 = sin(a) * 0.026 * t, sx = cos(a) * t * 0.145 + F.r(-0.012, 0.012), sz = sin(a) * t * 0.042 + F.r(-0.01, 0.01), y1 = F() < 0.12 ? F.r(0.02, 0.06) : F.r(0, 0.014), bend = F.r(-0.02, 0.03) + 0.018; fineTube(g, half() ? [[x0, 0.31, z0], [sx, y1, sz + bend]] : flow([[x0, 0.32, z0], [x0 + (sx - x0) * 0.42, 0.2, z0 + (sz - z0) * 0.5], [sx, y1, sz + bend]], 3), half() ? 0.0085 : 0.0042, half() ? 0.004 : 0.0017, half() ? 3 : 4, { taper: q => 1 - 0.55 * q, caps: false }); }
+    b.add(W, g.geometry()); return b.group('escoba');
+  };
   /** A clipped hedge, w x h x d standing on y 0 with its middle at (0, 0), in a kerb of bricks: a dark heart, leaves cut flat over it, the new shoots that came out since the last cut, thinner at the foot. Solid. */
   P.seto = ({ w = 4, d = 0.9, h = 1.9, seed = 1, bordillo = true } = {}) => {
     const b = new Build(), R = rng(seed + 400), F = rng(seed + 91), f = [R() * 6, R() * 6, R() * 6], green = full() ? new Malla(16384) : null, e = 0.09, y0 = 0.16;

@@ -9,7 +9,7 @@ const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quater
 const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
 import { plainOf, moved } from './fino.js';
-import { aligera } from './objetos.js';
+import { aligera, gastada } from './objetos.js';
 import { colours } from './juntos.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
@@ -87,17 +87,17 @@ export class World {
   blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
-  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true } = {}) {
+  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true } = {}) {
     const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
     if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
-    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); b.geos[0].push(g);
+    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
     if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
   /** Paving between two corners, top at y. */
-  ground(mat, x0, z0, x1, z1, y = 0, opts = {}) { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); this.box(mat, [w, 0.5, d], [(x0 + x1) / 2, y - 0.25, (z0 + z1) / 2], 0, opts); }
+  ground(mat, x0, z0, x1, z1, y = 0, opts = {}) { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); this.box(mat, [w, 0.5, d], [(x0 + x1) / 2, y - 0.25, (z0 + z1) / 2], 0, { edge: false, ...opts }); }
   /** A slope the player and everyone else can walk: from (x, z) at height y rising `rise` over `len` in the direction rotDeg. */
   ramp(mat, w, len, rise, x, z, rotDeg = 0, y = 0) {
     const ang = Math.atan2(rise, len), L = Math.hypot(len, rise), r = rotDeg * Math.PI / 180;
