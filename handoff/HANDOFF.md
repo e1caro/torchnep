@@ -197,6 +197,10 @@ expects; the world session builds the level and the chapter script from it.
   publish (slug above, `base_version` = the live version, paths relative to the game's root; files that no
   longer exist go in `remove`). New binary types (`.mp3` for the music) must be checked in `pack.mjs`
   before the first update that contains them. Update the artifact only from a tree that runs.
+  Since 28 December 2026 the artifact holds a sample of the first five chapters: `node tools/pack.mjs <folder> 5`
+  (all open, "Elegir capítulo" first, a card at the end). Limits of the host: 512 files in a version, 256 paths
+  (sent and removed together) and 64 MiB in one call, no `.glb .bin .efkefc .dat`; that is why small files travel
+  in `paquetes/`. The dense people (`assets/people/hi`) are left out unless `--hi` is given.
 - **The phone:** the player plays on Android. Quality levels are in `js/core.js`; a phone browser kills a
   tab that grows too large. Check there, not only on the PC.
 

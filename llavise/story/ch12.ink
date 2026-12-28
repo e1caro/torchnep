@@ -307,7 +307,7 @@ Abajo, la Misa llega al alzar. Al sitio donde se paró la otra vez. # shot:camOr
 Maese: Aquí fue. Hija... ¿cómo se oye?
 Espe: Se oye entera, Maese.
 Maese: Entonces no era un constipao.
-Apoya la frente en la madera, como el que escucha detrás de una puerta. Y ya no la levanta. # pose:maese:down
+Apoya la frente en la madera, como el que escucha detrás de una puerta. Y ya no la levanta. # pose:maese:rinde
 -> END
 
 === sigue ===

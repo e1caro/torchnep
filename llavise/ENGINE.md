@@ -334,3 +334,9 @@ Paqui's lost-property stall follows Espe ("it is wherever you last lost somethin
 `stall(w, 'perdidos', ...)` near the start of your district with Paqui (`g.spawn('paqui', 'folk', ..., {
 seed: 7, name: 'Paqui' })`) and `g.thing('shop', '@paqui', 'Comprar', () => g.shop())` in the chapter `setup`,
 so the player can spend duende in every chapter.
+
+## Breath (js/aliento.js)
+Running spends five tiles, one each 1.7 s (half as fast while someone hunts her), and they come back while she walks. With none left she goes at 2.6 m/s for 4 s. `player.breath.k` makes them last longer in a scene (chapter 10 uses 0.32), `player.breath.full()` gives them all back. Scripted walks and the test player do not spend it; `?bot=..&aliento=1` makes the test player pay too. A chase must slow down while `breath.tired > 0`, or nobody gets away.
+
+## What each quality draws
+low, and med on a phone: the light shapes (`Q.detail` 1). med on a computer: the fine shapes of js/fino.js near the camera and the plain ones beyond 16 m, dense people, dense street pieces. high and ultra: the same with bigger pictures and more sides.

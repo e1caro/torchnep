@@ -222,7 +222,7 @@ export default {
 function scooter(g) { const m = g.eng.P.moto?.({}); if (!m) return null; m.position.copy(far(g, -3.1, -90)); m.rotation.y = TH; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.world.root.add(m); const a = g.spawn('motorista', 'folk', far(g, -3.1, -90), { above: true, seed: 47, pose: 'sit', solid: false, fixed: true }); a.isFolk = true; bg(g.until(() => { if (!m.parent) { g.despawn('motorista'); return true; } a.hide(!m.visible); a.pos.set(m.position.x, UP + 0.32, m.position.z - 0.1); a.vis.copy(a.pos); return false; }, { timeout: 1e9, label: 'moto' })); return m; }
 
 async function maeseFalls(g) {
-  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('down'); await g.wait(2.2); });
+  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('rinde'); await g.wait(2.2); });
 }
 async function openEnd(g) {
   const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.actor('maese')?.hide(true); g.music('organo'); await g.say('sigue'); });

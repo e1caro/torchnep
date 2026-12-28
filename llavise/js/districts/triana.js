@@ -15,6 +15,7 @@ import { buildReal, framed, closeStreet } from './real.js';
 import { callejon, CASTLE_H } from './callejon.js';
 import { lienzo, rotula } from '../rotulo.js';
 import PLAN from './triana_plan.js';
+import { Q } from '../core.js';
 
 /** The tile picture of the shrine: Justa and Rufina holding the tower, as whoever never met them painted them. */
 function retablo() {
@@ -119,7 +120,7 @@ export default {
 
     // ---------- the real streets, the sky, the river ----------
     const river = f => f.kind === 'yard' && f.z < -84.9 && f.x > 20.5, EDGE = [];
-    const { fronts } = buildReal(W, { ...PLAN, fronts: PLAN.fronts.map(f => [...f.slice(0, 6), Math.min(f[6], f[2] > -20 && f[2] < -10 ? 2 : 3), f[7]]), buildings: PLAN.buildings.map(b => ({ ...b, f: Math.min(b.f, 3) })) }, { lit: 0.22, detail: 420, full: 1000, trees: false, styles: ['triana', 'triana', 'santacruz'], hero: [[-2, 3, 12], [-18, 3, 8], [-78, -34, 16], [14, -20, 12]],
+    const { fronts } = buildReal(W, { ...PLAN, fronts: PLAN.fronts.map(f => [...f.slice(0, 6), Math.min(f[6], f[2] > -20 && f[2] < -10 ? 2 : 3), f[7]]), buildings: PLAN.buildings.filter(b => !b.p.every(([x, z]) => x > -73 && x < -59 && z < -57)).map(b => ({ ...b, f: Math.min(b.f, 3) })) }, { lit: 0.22, detail: 420, full: 1000, trees: false, styles: ['triana', 'triana', 'santacruz'], hero: [[-2, 3, 12], [-18, 3, 8], [-78, -34, 16], [14, -20, 12]],
       skip: f => { if (river(f)) { EDGE.push(f); return true; } return f.kind === 'wall' || f.x < -93 || (f.d === 0.5 && Math.abs(f.x) < 9 && f.z > 2 && f.z < 3) || (f.kind === 'yard' && f.x < 20 && f.z < -80) || (f.kind === 'house' && Math.abs(f.x + 72.2) < 0.9 && Math.abs(f.z + 37.7) < 2); } });
     /** A street's ceramic sign on the real front nearest to a spot. */
     const letrero = (n, x, z) => { let b = null, d = 9; for (const f of fronts) { const q = Math.hypot(f.x - x, f.z - z); if (f.kind === 'house' && f.w > 2.2 && q < d) { d = q; b = f; } } if (!b) return console.warn('triana: no wall for', n); const a = b.yaw * RAD, o = b.w / 2 - 0.7; W.sign(n, b.x + Math.sin(a) * 0.06 + Math.cos(a) * o, 2.95, b.z + Math.cos(a) * 0.06 - Math.sin(a) * o, b.yaw, { w: 1, h: 0.38 }); };
@@ -153,7 +154,7 @@ export default {
       for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', new THREE.CylinderGeometry(0.045, 0.06, 1.15, 7), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => V(x, y - (q % 2 ? 0 : 0.09), z))), 18, 0.022, 5), [0, 0, 0]); }
       for (const z of [-1.0, 1.0]) m.mesh('hierro', new THREE.TorusGeometry(0.1, 0.022, 5, 12), [L / 2, -0.26, z], [0, Math.PI / 2, 0]);
       const h = w.add(live(m.group('seg')), X0 + i * L, 0, 0), g = h.dyn('seg'); H.segs.push(g);
-      const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5 }); if (i === 4) H.gapLamp = l;
+      const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5, glow: [X0 + i * L, -0.08, -s * 2.78] }); if (i === 4) H.gapLamp = l;
     }
     for (const s of [-1, 1]) { if (s < 0) { w.blocker([25.8, 1.05, 0.14], [18.9, 0.52, -1.62], 0, { nav: false }); w.blocker([10.7, 1.05, 0.14], [42.35, 0.52, -1.62], 0, { nav: false }); } else w.blocker([8 * L, 1.05, 0.14], [6 + 4 * L, 0.52, 1.62], 0, { nav: false }); }
     // the Grumete's barge, moored to the bridge: his whole world, and the winch
@@ -166,7 +167,7 @@ export default {
 
     // ---------- the Castle of San Jorge ----------
     // Its walls stand on the outline of the market that is over it now, and out to the water: the bridge side, the river side, the back (seen over the houses of San Jorge)
-    const CH = CASTLE_H; w = W; for (const z of [-86, -48.6]) w.add(U.cityWall({ len: 37.7, h: CH, towers: 3 }), 16.1, z, 90); for (const x of [-50, -5.4]) { w.add(U.cityWall({ len: 45, h: CH, towers: 2 }), x, -104, 180); put('piedraHumeda', [45, 2.8, 3.4], [x, -1.41, -104]); } w.add(U.cityWall({ len: 75, h: CH, towers: 3 }), -22.6, -29.4, 0);
+    const CH = CASTLE_H; w = W; for (const z of [-86, -48.6]) w.add(U.cityWall({ len: 37.7, h: CH, towers: 3 }), 16.32, z, 90); for (const x of [-50, -5.4]) { w.add(U.cityWall({ len: 45, h: CH, towers: 2 }), x, -104, 180); put('piedraHumeda', [45, 2.8, 3.4], [x, -1.41, -104]); } w.add(U.cityWall({ len: 75, h: CH, towers: 3 }), -22.6, -29.4, 0);
     w = F.C; callejon(w, { door: { script: true, locked: true, inward: true, pins: 5, kind: 'plata', title: 'El postigo de San Jorge' } }); H.dentro = w.lamp([0.6, 2.4, -52], { color: COLD, intensity: 0, range: 7 });
     w = W; for (const z of [-98, -73.5, -55, -36]) { w.lamp([18.7, 9, z], { color: COLD, intensity: 0.9, range: 9 }); put('hierro', [1.2, 0.06, 0.06], [18.1, 9.15, z]); } for (const x of [-10, -40]) { w.lamp([x, 9, -106.6], { color: COLD, intensity: 0.8, range: 9 }); put('hierro', [0.06, 0.06, 1.2], [x, 9.15, -106]); }
     if (U2.banner) for (const z of [-91.6, -60, -42]) w.add(U2.banner({ h: 4 }), 18.3, z, 90);
@@ -218,10 +219,10 @@ export default {
     wallLamp(-20.4, 2.62, 180, { cold: true, k: 1.1, range: 9 }); wallLamp(-27.6, -13.2, 0, { cold: true, k: 1.1, range: 9 }); wallLamp(-33.6, 2.98, 180, { cold: true, k: 1.1, range: 9 }); w.lamp([-41.8, 2.4, 1.6], { color: COLD, intensity: 1.5, range: 11 });
     w.add(P.maceta({ kind: 'floor', seed: 6 }), -19, 2.1, 0); w.add(P.maceta({ kind: 'floor', seed: 9 }), -29.4, 2.6, 0); tinaja(-24, 2.1); tinaja(-23.1, 2.05); w.add(P.silla({ seed: 9 }), -17.6, 2, 160); cascotes(-31.5, 0.6, 8); cascotes(-22, -1.2, 7);
     const carro = (name) => { // a handcart with its load of jars: bed at 0.62, handles to +x, 2.2 long and 1.5 wide
-      const m = new Merge(M); m.box('madera', [2.1, 0.08, 1.1], [0, 0.66, 0]); for (const z of [-0.52, 0.52]) { m.box('madera', [3.3, 0.09, 0.09], [0.5, 0.58, z]); m.box('maderaClara', [2.0, 0.34, 0.05], [0, 0.9, z]); } for (const x of [-1.0, 1.0]) m.box('maderaClara', [0.05, 0.34, 1.05], [x, 0.9, 0]); for (const z of [-0.4, 0.4]) m.box('madera', [0.08, 0.6, 0.08], [0.95, 0.3, z]);
-      m.mesh('hierro', new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), [-0.25, 0.46, 0], [Math.PI / 2, 0, 0]);
+      const m = new Merge(M), fino = Q.detail > 1; if (fino) m.add(P.carreta()); else { m.box('madera', [2.1, 0.08, 1.1], [0, 0.66, 0]); for (const z of [-0.52, 0.52]) { m.box('madera', [3.3, 0.09, 0.09], [0.5, 0.58, z]); m.box('maderaClara', [2.0, 0.34, 0.05], [0, 0.9, z]); } for (const x of [-1.0, 1.0]) m.box('maderaClara', [0.05, 0.34, 1.05], [x, 0.9, 0]); for (const z of [-0.4, 0.4]) m.box('madera', [0.08, 0.6, 0.08], [0.95, 0.3, z]);
+      m.mesh('hierro', new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), [-0.25, 0.46, 0], [Math.PI / 2, 0, 0]); }
       let q = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 60 + q++ }), [-0.74 + i * 0.49, 0.7, -0.33 + j * 0.33], q * 1.3, 1.12); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 80 + q++ }), [-0.5 + i * 0.49, 1.16, -0.17 + j * 0.34], q, 1.05);
-      const g = m.group(name), rueda = s => { const r = new Merge(M); r.mesh('madera', new THREE.TorusGeometry(0.42, 0.04, 6, 22), [0, 0, 0]); r.mesh('hierro', new THREE.TorusGeometry(0.455, 0.018, 5, 22), [0, 0, 0]); r.mesh('madera', new THREE.CylinderGeometry(0.09, 0.09, 0.16, 10), [0, 0, 0], [Math.PI / 2, 0, 0]); for (let i = 0; i < 6; i++) r.box('maderaClara', [0.04, 0.8, 0.035], [0, 0, 0], [0, 0, i * Math.PI / 6]); const o = r.group('rodaja'); o.position.set(-0.25, 0.46, s * 0.68); g.add(o); return o; };
+      const g = m.group(name), rueda = s => { const r = new Merge(M); if (fino) r.add(P.rueda({ r: 0.473 })); else { r.mesh('madera', new THREE.TorusGeometry(0.42, 0.04, 6, 22), [0, 0, 0]); r.mesh('hierro', new THREE.TorusGeometry(0.455, 0.018, 5, 22), [0, 0, 0]); r.mesh('madera', new THREE.CylinderGeometry(0.09, 0.09, 0.16, 10), [0, 0, 0], [Math.PI / 2, 0, 0]); for (let i = 0; i < 6; i++) r.box('maderaClara', [0.04, 0.8, 0.035], [0, 0, 0], [0, 0, i * Math.PI / 6]); } const o = r.group('rodaja'); o.position.set(-0.25, 0.46, s * 0.68); g.add(o); return o; };
       g.userData.ruedas = [rueda(-1), rueda(1)]; return g;
     };
     H.carro = w.add(live(carro('carro')), 0, 0, 0).dyn('carro'); H.carro.position.set(-15.6, 0, 0);

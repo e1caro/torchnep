@@ -49,7 +49,9 @@ def leave(d, m):
 def room(d, N, r=.012, k=28):
     """How far each point is from another layer of cloth, above or below it, or from the other side of a hem."""
     from scipy.spatial import cKDTree
-    use = np.unique(d.F); P = d.P[use]; D, I = cKDTree(P).query(P, k=k, distance_upper_bound=r, workers=-1); I = np.where(I == len(P), 0, I); v = P[I] - P[:, None]; h = np.abs((v * N[use][:, None]).sum(-1)); D = np.where(np.isfinite(D), D, 1); g = np.where(h > .5 * D, D, 1.0); g[:, 0] = 1; o = np.ones(len(d.P)); o[use] = g.min(1); return o
+    use = np.unique(d.F); P = d.P[use]; D, I = cKDTree(P).query(P, k=k, distance_upper_bound=r, workers=-1); I = np.where(I == len(P), 0, I); v = P[I] - P[:, None]; h = np.abs((v * N[use][:, None]).sum(-1)); D = np.where(np.isfinite(D), D, 1); g = np.where(h > .5 * D, D, 1.0); g[:, 0] = 1; g = g.min(1)
+    for _ in range(3): g = np.minimum(g, (g[I] + D).min(1))                                      # the rim of a hem has nothing above or below it, but what is next to it does
+    o = np.ones(len(d.P)); o[use] = g; return o
 
 def edges(F, n):
     E = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, c = np.unique(E, axis=0, return_counts=True); return u, c
