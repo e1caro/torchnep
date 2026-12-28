@@ -122,6 +122,11 @@ body.touch #prompt { bottom: calc(136px + var(--sab)); }
 .kc { position: relative; isolation: isolate; min-width: 36px; height: 36px; padding: 0 9px; display: grid; place-items: center; font-size: 20px; font-weight: 750; line-height: 1; color: var(--ink); }
 .kc::before { content: ''; position: absolute; inset: -4px; z-index: -1; border: 12px solid transparent; border-image: url(../assets/ui/boton_blanco.webp) 48 fill / 12px stretch; }
 .kc .ic { width: 20px; height: 20px; }
+/* her breath: five tiles that say CORRE (js/aliento.js). Out of sight while there is nothing to tell. */
+#aliento { position: absolute; left: calc(12px + var(--sal)); bottom: calc(108px + var(--sab)); width: 236px; height: 128px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; pointer-events: none; } #aliento.on { opacity: 1; transform: none; }
+#aliento canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .55)); }
+body.touch #aliento { left: auto; bottom: auto; right: calc(146px + var(--sar)); top: calc(10px + var(--sat)); width: 188px; height: 102px; }
+@media (orientation: portrait) { body.touch #aliento { right: calc(12px + var(--sar)); top: auto; bottom: calc(338px + var(--sab)); } }
 #stealth { position: absolute; left: calc(20px + var(--sal)); bottom: calc(20px + var(--sab)); display: flex; align-items: center; gap: 10px; opacity: 0; transition: opacity .3s; }
 #stealth.on { opacity: 1; }
 body.touch #stealth { position: static; display: none; }

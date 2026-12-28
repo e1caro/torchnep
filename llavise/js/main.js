@@ -6,7 +6,7 @@ import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.j
 import { UI } from './ui.js';
 
 const STEP = 1 / 60;
-const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') };
+const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') || !!window.__muestra };
 
 async function start(saved) {
   if (saved && typeof saved === 'object') store.load(saved);
