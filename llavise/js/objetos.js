@@ -1,5 +1,5 @@
 // The things a player holds at half a metre. Sculpted and painted by tools/materiales/enseres2.py (crates, lamps, candles, pots, tiles) and enseres3.py (what
-// lies on the stalls: plates, books, rugs, keys, a gramophone...), taller.py is the kit; each has one sheet, M.enseres2 and M.enseres3. Here they are loaded and put in place. Each has four meshes: u (high and ultra), f (medium), m (the same thing
+// lies on the stalls: plates, books, rugs, keys, a gramophone...), taller.py is the kit; enseres4.py is chairs, scooter, bicycle, bell, grindstone, covers of the street, washing and portraits; each has one sheet, M.enseres2, 3 and 4. Here they are loaded and put in place. Each has four meshes: u (high and ultra), f (medium), m (the same thing
 // far away, and what a phone draws at hand) and l (far away on a phone; phones also have their own small sheet, assets/props/s, and their meshes gzipped: _l.glbz).
 import * as THREE from 'three';
 import { Q } from './core.js';
