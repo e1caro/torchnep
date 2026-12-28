@@ -10,7 +10,7 @@
 //   badgeSign({ w = 1.6 })   enamel plate and blue lamp, child `lamp` (flash it with .visible); origin at the middle of its back; anchor lamp
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
-import { fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 import { escribe, lienzo, mano } from './rotulo.js';
 const XIL = mano('bodega', { w: 27, h: 0.4, an: 0.92, f: 0.5, bote: 1.6, gira: 1 }), LETRA = mano('bastarda', { el: 0.06, an: 0.86, nib: 14 });   // letters cut in wood for the big lines, and the clerk's round hand
 
@@ -917,7 +917,7 @@ export function makeMonu2(M) {
   // the plate over the station door: origin at the middle of the back of the plate
   U.badgeSign = ({ w = 1.6 } = {}) => { printed(M, X, 'jefatura', 'luzAzul', 'vidrioAzul', 'esmalteN'); const b = new B(X), h = w * 0.375, t = 0.035, s0 = w / 1.6; surf(b, 'jefatura', 16, 6, (u, v) => { const x = u * 2 - 1, y = v * 2 - 1; return V(x * w / 2, y * h / 2, t + 0.022 * s0 * (1 - x ** 6) * (1 - y ** 4)); }, { uv: (u, v) => [u, v] }); b.edges('esmalteN', [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], 0, t, true); b.ribbon('hierro', [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2], [-w / 2, -h / 2]], 0.022 * s0, 0.012, t, true); mir(s => mir(q => stud(b, 'bronce', s * (w / 2 - 0.05 * s0), q * (h / 2 - 0.05 * s0), t + 0.006, 0.013 * s0)));
     const ly = h / 2 + 0.17 * s0, lz = 0.3 * s0, k = 1.15 * s0; cbox(b, 'hierro', 0, ly - 0.02, 0.012, 0.12 * s0, 0.26 * s0, 0.024, 0.006); mir(q => stud(b, 'hierro', 0, ly + 0.11 * s0 + q * 0.09 * s0, 0.024, 0.014)); b.tube('hierro', [V(0, ly + 0.04 * s0, 0.02), V(0, ly - 0.03 * s0, 0.12 * s0), V(0, ly - 0.05 * s0, 0.24 * s0), V(0, ly, lz)], 0.013 * s0, 6); b.tube('hierro', [V(0, ly + 0.2 * s0, 0.02), V(0, ly + 0.12 * s0, 0.08 * s0), V(0, ly - 0.02 * s0, 0.13 * s0)], 0.008 * s0, 5); blueLamp(b, 0, ly, lz, k); b.lamp(0, ly + 0.15 * s0, lz + 0.45, BLUE); b.mark('lamp', 0, ly + 0.15 * s0, lz); return finish(b, 'badgeSign', [G => child(X, G, 'lamp', 0, ly, lz, blueLit(k))]); };
-  return U;
+  return twofold(U);
 }
 
 // ------------------------------------------------------------------ for tests/preview.html

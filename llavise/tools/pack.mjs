@@ -11,7 +11,7 @@ const SKIP = new Set(['tests', 'tools']), TEXT = new Set(['.glb', '.efkefc', '.e
 /** What travels together: things that are asked for at the same time. Never a picture that a page or a style sheet names: those do not go through fetch. */
 const BUNDLE = [[/^assets\/mat\/s\//, () => 'mat_s'], [/^assets\/mat\/([^/]+?)(_n|_r)?\.webp$/, m => 'mat_' + m[1]], [/^assets\/solid\/.*\.fino\.json$/, () => 'solid_fino'], [/^assets\/solid\//, () => 'solid'], [/^story\/.*\.json$/, () => 'story'],
   [/^assets\/map\/.*\.json$/, () => 'map'], [/^assets\/tiendas\/([a-z]).*\.glb$/, m => 'tiendas_' + (m[1] < 'c' ? 1 : m[1] < 'm' ? 2 : m[1] < 'q' ? 3 : 4)], [/^vendor\/effekseer\/fx\/.*\.(efkefc|efkmodel|efkmat)$/, () => 'fx'], [/^assets\/people\/[hb]_([fm]\d+)\.glb$/, m => 'gente_' + m[1]]];
-const packs = {}, index = {}, N = +process.argv[3] || 0, read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n'), LEFT = new Set(), REWRITE = {};
+const packs = {}, index = {}, HI = process.argv.includes('--hi'), N = +process.argv[3] || 0, read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n'), LEFT = new Set(), REWRITE = {};
 if (N) {   // a sample: what only the other chapters use stays out
   const src = read('js/chapters/index.js'), ids = [...src.matchAll(/^  \{ id: '(\w+)'/gm)].map(m => m[1]), keep = ids.slice(0, N), out = ids.slice(N); REWRITE['js/chapters/index.js'] = src.split('\n').filter(l => { const m = /^  \{ id: '(\w+)'.*load:/.exec(l); return !m || keep.includes(m[1]); }).join('\n');
   const need = new Set(), walk = f => { if (need.has(f)) return; need.add(f); for (const m of read(f).matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) { const q = join(dirname(f), m[1]).replace(/\\/g, '/'); if (/^js\/(chapters|districts)\//.test(q) && q !== 'js/chapters/index.js') walk(q); } };
@@ -29,7 +29,8 @@ rmSync(out, { recursive: true, force: true }); let n = 0, size = 0, packed = 0;
   for (const name of readdirSync(join(root, rel))) {
     if (name.startsWith('.') || (!rel && SKIP.has(name)) || /\.(md|ink)$/i.test(name)) continue;
     const p = join(rel, name), from = join(root, p); if (statSync(from).isDirectory()) { walk(p); continue; }
-    const url = p.replace(/\\/g, '/'); if (LEFT.has(url)) continue; const rule = BUNDLE.find(([rx]) => rx.test(url));
+    const url = p.replace(/\\/g, '/'); if (LEFT.has(url) || (!HI && url.startsWith('assets/people/hi/'))) continue;   // the dense people are 35 MB in a hundred files, for high and ultra: without them the light ones are used
+    const rule = BUNDLE.find(([rx]) => rx.test(url));
     if (rule) { const k = rule[1](url.match(rule[0])); (packs[k] ??= {})[url] = /\.json$/i.test(name) ? 't' + readFileSync(from, 'utf8').replace(/\r\n/g, '\n') : 'b' + readFileSync(from).toString('base64'); index[url] = k; continue; }
     mkdirSync(dirname(join(out, p)), { recursive: true });
     if (TEXT.has(extname(name).toLowerCase())) { const t = readFileSync(from).toString('base64'); writeFileSync(join(out, p + '.b64.txt'), t); size += t.length; packed++; }

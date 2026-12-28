@@ -23,7 +23,7 @@ async function start(saved) {
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
     const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
-    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, fine: Q.detail > 1, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
     await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
     await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
@@ -31,7 +31,7 @@ async function start(saved) {
     eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
     // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
     ui.boot(0.72, 'Llamando a la gente'); await tick();
-    try { const PP = await import('./people.js'); await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024 } : {}); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
+    try { const PP = await import('./people.js'); await PP.loadPeople(p => ui.boot(0.72 + 0.02 * p, 'Llamando a la gente'), Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: !isTouch } : {}); eng.people = PP; } catch (e) { console.warn('people: not loaded, using the built figures', e); }
     ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
@@ -60,7 +60,7 @@ async function start(saved) {
   async function title() {
     input.unlock(); input.wantLock = false;
     if (!eng.world?.done || game.chapter) { try { game.token++; game.chapter = null; const d = (await (await import('./chapters/index.js')).DISTRICTS.santacruz()).default; await game.build(d, { variant: 'title' }); const p = eng.world.points.title ?? eng.world.points.start ?? new THREE.Vector3(); player.teleport(p, p.yaw ?? 0); const a = eng.world.points.titleCam ?? p.clone().add(new THREE.Vector3(0, 2.2, 7)), b = eng.world.points.titleLook ?? p.clone().add(new THREE.Vector3(0, 2.4, -6)); cam.shot(a.clone().setY(a.y + (eng.world.points.titleCam ? 0 : 0)), b, { fov: 40, move: new THREE.Vector3(0.05, 0.012, 0) }); player.char.root.visible = !!eng.world.points.title; } catch (e) { console.error('title scene', e); } }
-    audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
+    await gfx.warm(); audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
     let r; do r = await ui.menu({ canContinue: game.hasSave, chapters: game.chapterList(), version: '1.0' });
     while (r.action === 'chapter' && game.state.beat && !(await ui._confirm('¿Empezar este capítulo?', 'La partida sigue desde ahí y se pierde el punto por donde ibas. Las llaves, los azulejos y el duende no se pierden.')));   // it is the one save there is
     eng.onGesture(); player.char.root.visible = true; if (!isTouch) { input.wantLock = true; input.lock(); }
