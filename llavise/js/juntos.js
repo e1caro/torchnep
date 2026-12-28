@@ -61,7 +61,7 @@ function people(m) {   // m may be a copy of one that is done already: then its 
   if (literal(D.FAB)) { const v = numbers(D.FAB); if (v.length === 6) D.FAB = `${put('FABC', v.slice(0, 4))}, ${put('FABS', v.slice(4))}.x, jFABS.y`; }
   const own = m.onBeforeCompile, k0 = m.customProgramCacheKey().replace(/\|j$/, ''), kind = same(m, own, k0), key = kind ? kind.key : k0; if (kind) { for (const [k, v] of Object.entries(kind.lacks(D))) if (!(k + '_' in D)) D[k + '_'] = put(k, [v]); for (const k of kind.quad) if (!(k in D)) D[k] = put(k, OUT); if (!('SHOE_K' in D) && kind.quad.length) D.SHOE_K = put('SHOE_K', [0]); if (!('ESPE' in D)) for (const k of kind.always) D[k] = ''; delete D[kind.drop]; m.emissiveMap ??= white(); if (kind.sides) cull(m); }
   if (/hair|pelo/.test(key)) solid(m); m.defines = Object.fromEntries(Object.entries(D).sort(([a], [b]) => a < b ? -1 : 1)); dec.sort();   // in one order, or the same text would be two shaders
-  m.onBeforeCompile = s => { own.call(m, s); if (kind) s.fragmentShader = kind.text(s, k0); Object.assign(s.uniforms, U); s.fragmentShader = dec.filter(d => !s.fragmentShader.includes(d)).join('\n') + '\n' + s.fragmentShader; }; m.customProgramCacheKey = () => key + '|j';
+  m.onBeforeCompile = (s, r) => { own.call(m, s, r); if (kind) s.fragmentShader = kind.text(s, k0); Object.assign(s.uniforms, U); s.fragmentShader = dec.filter(d => !s.fragmentShader.includes(d)).join('\n') + '\n' + s.fragmentShader; }; m.customProgramCacheKey = () => key + '|j';
 }
 
 /** Makes a material ready to share its program. Once for each. */

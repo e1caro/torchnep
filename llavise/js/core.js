@@ -35,6 +35,8 @@ export const store = {
 };
 
 /** A spring that never overshoots, exact for any length of frame: v = [value, speed]; half: seconds to get half way. After Daniel Holden's spring.h (orangeduck/Motion-Matching, MIT). */
+/** Half lives in seconds with which the player gets to the pace asked for, stops, and turns to where she goes. The walking engine (js/marcha.js) looks ahead with the same numbers. */
+export const PASO = { go: 0.13, stop: 0.11, turn: 0.1 };
 export function spring(v, goal, half, dt) { const y = 1.3862944 / (half + 1e-5), a = v[0] - goal, b = v[1] + a * y, e = Math.exp(-y * dt); v[0] = e * (a + b * dt) + goal; v[1] = e * (v[1] - b * y * dt); return v[0]; }
 
 export const params = new URLSearchParams(location.search);
@@ -76,5 +78,5 @@ export function setQuality(level) {
   return Q;
 }
 
-export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
+export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, fps: 60, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
 export function saveOpts() { store.set('opts', opts); ev.emit('opts', opts); }

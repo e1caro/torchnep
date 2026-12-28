@@ -1,0 +1,5 @@
+The 100STYLE Dataset - Ian Mason
+https://zenodo.org/records/8127870
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Changes made for this game: some of its styles only, cut, thinned from 60 to 30 pictures a second and to 22 joints, put on another skeleton, feet set down, stored in 16-bit numbers in assets/people/marcha.bin (tools/anim/capturas.py). The captures themselves are not in this repository.

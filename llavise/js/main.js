@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
+import { Ritmo } from './ritmo.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
@@ -60,10 +61,11 @@ async function start(saved) {
   } catch (e) { console.error(e); ui.boot(1, 'No ha arrancao: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
 
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
-  let playing = false, acc = 0, last = performance.now(), fpsT = 0, fpsN = 0, slow = 0;
-  addEventListener('resize', () => gfx.resize());
-  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); });
-  ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); }); ev.on('pause', on => audio?.pause?.(on));
+  let playing = false, acc = 0, fpsT = 0, fpsN = 0, slow = 0, still = 0;
+  const pace = eng.pace = new Ritmo(), limit = () => pace.setLimit(opts.fps ?? 60), wake = () => { still = 0; }; limit(); if (params.has('fps')) pace.setLimit(+params.get('fps'));   // still: how long the picture behind a pause has been the same
+  addEventListener('resize', () => { gfx.resize(); wake(); }); document.addEventListener('visibilitychange', wake); ev.on('pause', wake);
+  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); wake(); });
+  ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); limit(); wake(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
   ev.on('finished', async () => { playing = false; if (eng.bot) return; if (window.__muestra) await ui._confirm('Hasta aquí llega la prueba', 'Lo que viene después está en el juego entero, en el ordenador.', 'Elegir otro capítulo', null); title(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { audio?.pause?.(true); } else if (!ui.paused) audio?.pause?.(false); });
@@ -82,23 +84,27 @@ async function start(saved) {
   function sim(h) { player.step(h, input, cam.yaw); eng.phys.step(h); eng.actors.mark(); eng.nav.update(h); game.step(h); }
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!pace.due(now, eng.fast)) return;   // not every beat of a fast screen (js/ritmo.js)
+    const dt = Math.min(0.1, pace.dt);
     input.frame(); ui.update(dt);
+    // Behind the title and the list of chapters there is nothing to see, and behind a pause nothing moves: the picture that is there stays.
+    const covered = ui.covered || !innerWidth || !innerHeight; still = ui.paused && !eng.fast && gfx.fade === gfx.fadeTo ? still + dt : 0; if (!eng.fast && (covered || still > 0.7)) { audio?.update?.(dt); input.endFrame(); fpsT = fpsN = 0; return; }
     const run = eng.world?.done && !ui.paused; let simDt = 0;
     if (run) {
       if (eng.fast) { const n = +(params.get('speed') || 8); for (let i = 0; i < n; i++) sim(1 / 30); simDt = n / 30; }
-      else { acc += dt; let n = 0; while (acc >= STEP && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
+      else { acc += dt; let n = 0; while (acc >= STEP - 1e-6 && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
       const k = eng.fast ? 1 : clamp(acc / STEP); player.update(dt, k); eng.actors.update(simDt, k); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
-    gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
+    gfx.update(dt, player.vis); if (!covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
-    fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
+    fpsT += dt; fpsN++; if (fpsT > 4) { const real = fpsN / fpsT, fps = real * Math.max(1, 60 / pace.rate); fpsT = fpsN = 0;   // against what was asked for: 30 of 30 is as good as 60 of 60
+      if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
       if (fps < (gfx.up ? 36 : 27) && gfx.scale > (gfx.up ? 0.6 : 0.7)) { gfx.scale = Math.max(gfx.up ? 0.6 : 0.7, gfx.scale - (fps < 24 ? 0.2 : 0.1)); gfx.resize(); }
       else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); if (isTouch) { gfx.lighter(); store.set('lento', 1); } gfx.resize(); }   // a phone remembers it: the next time it starts light
-      else if (fps > 55 && gfx.scale < 1) { gfx.scale = Math.min(1, gfx.scale + 0.05); gfx.resize(); } } eng.fps = fps; }
+      else if (fps > 55 && gfx.scale < 1) { gfx.scale = Math.min(1, gfx.scale + 0.05); gfx.resize(); } } eng.fps = real; }
   }
   requestAnimationFrame(frame);
 
