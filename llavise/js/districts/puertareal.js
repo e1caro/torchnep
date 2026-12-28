@@ -46,7 +46,7 @@ function reloj(w) {
 function grieta(w) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const x = c.getContext('2d'), r = rng(31), gr = x.createLinearGradient(0, 0, 0, 1024); gr.addColorStop(0, '#0a1034'); gr.addColorStop(0.5, '#16245c'); gr.addColorStop(1, '#0b1440'); x.fillStyle = gr; x.fillRect(0, 0, 256, 1024);
   for (let i = 0; i < 260; i++) { const s = r() < 0.1 ? 2.4 : 0.7 + r() * 0.9; x.globalAlpha = 0.4 + r() * 0.6; x.fillStyle = r() < 0.2 ? '#ffe6c0' : '#eef3ff'; x.beginPath(); x.arc(r() * 256, r() * 1024, s, 0, 7); x.fill(); }
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshBasicMaterial({ map, fog: false, side: THREE.DoubleSide }); m.color.setScalar(2.1); m.userData.own = true;
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshBasicMaterial({ map, fog: false, side: THREE.DoubleSide }); m.color.setScalar(1.25); m.userData.own = true;
   const W = VX1 - VX0 + 8, D = VZ1 - VZ0 + 8, cz = (VZ0 + VZ1) / 2, sky = (px, pz) => { const q = Math.min(1.4, (2 * px / W) ** 2 + (2 * (pz - cz) / D) ** 2); return VY + 2.2 - 4.5 * q - 1.5; };
   const N = 44, pos = [], uv = [], ix = []; for (let i = 0; i <= N; i++) { const t = i / N, z = 26 - t * 70, mid = Math.sin(t * 5.2) * 2.6 + (r() - 0.5) * 1.5, wd = (0.25 + 2.1 * Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.8) * (0.65 + r() * 0.7); for (const s of [-1, 1]) { const px = mid + s * wd * (0.8 + r() * 0.4); pos.push(px, sky(px, z), z); uv.push(0.5 + s * wd * 0.12, t * 2.4 % 1000); } if (i < N) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
   map.wrapT = THREE.RepeatWrapping; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); const o = new THREE.Mesh(geo, m); o.frustumCulled = false; w.root.add(o); return o;
@@ -79,7 +79,7 @@ export default {
     const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
     for (const s of [-1, 1]) w.box('piedraHumeda', [34, 34, 1.6], [s * 21.2, 15, -51]); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 2 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2], 0, { nav: false });
-    vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 4, seed: 12, walls: false }); grieta(w); w.shaft([2.2, VY - 2, 4], { r: 1.6, color: 0xa9c0ff }); w.shaft([-1.4, VY - 4, -36], { r: 1.5, color: 0xa9c0ff });
+    vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);
 
     // ---------- the processional way ----------
     w.add(U.herculesColumns({ h: 13, gap: 13 }), 0, 24, 0);
@@ -87,6 +87,7 @@ export default {
     for (const [x, z] of [[-9, -46], [9, -45.4], [18, -44.5]]) w.add(U2.banner({ h: 6 }), x, z, 0, UP);
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) H.ranks.push(w.add(oficio(w, frio), s * 5.6, 14 - i * 5, 0).lights[0]);
     for (const [x, z] of [[-6.4, -29], [6.4, -29], [-6.4, -37], [16, -36], [16, -42]]) H.ranks.push(w.add(oficio(w, frio), x, z, 0, UP).lights[0]);
+    for (const s of [-1, 1]) H.ranks.push(w.add(oficio(w, frio, true), s * 5.4, -45.2, 0, UP).lights[0]);   // two tall ones at the gate itself
     const cp = w.add(glass(U2.checkpoint()), 6.6, 19.5, 180); for (const l of cp.lights) (l.color === 0xffb45e || l.color === 0xff8a3a ? H.city : H.ranks).push(l);
     for (const [i, x, z] of [[0, -9.4, -42.6], [1, -9.4, -27.6], [2, 9.4, -27.6], [3, 12.2, -43.4]]) { const b = w.add(brasero(w), x, z, 0, UP); H.braseros.push({ h: b, l: b.lights[0], f: b.dyn('llamas'), k: 1.5 }); w.point('brasa' + i, x, z + 1.05, UP, 180); w.interact('brasa' + i, [x, UP, z + 0.2], { label: 'Encender el brasero', r: 2.3, enabled: false }); }
 

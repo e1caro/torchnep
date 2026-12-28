@@ -242,7 +242,7 @@ export class UI {
       r.addEventListener('input', () => { opts[key] = +r.value; show(); save(); }); r.addEventListener('change', () => this._sfx('ui_move')); row(label, null, [r, v]); };
     const toggle = (label, hint, get, set) => { const b = this._btn('tog', null, () => { set(!get()); b.classList.toggle('on', !!get()); b.setAttribute('aria-pressed', String(!!get())); }); b.classList.toggle('on', !!get()); b.setAttribute('aria-label', label); row(label, hint, [b]); };
     const pct = v => Math.round(v * 100) + ' %', opt = k => [() => opts[k], v => { opts[k] = v; save(); }];
-    seg('Calidad', 'Automática se adapta a tu equipo', 'quality', [['auto', 'Automática'], ['high', 'Alta'], ['med', 'Media'], ['low', 'Baja']], () => ev.emit('quality', opts.quality));
+    seg('Calidad', 'Automática se adapta a tu equipo. Las texturas y las sombras cambian al volver a abrir el juego', 'quality', [['auto', 'Automática'], ['ultra', 'Ultra'], ['high', 'Alta'], ['med', 'Media'], ['low', 'Baja']], () => ev.emit('quality', opts.quality));
     slider('Brillo', 'bright', 0.6, 1.6, 0.05, pct);
     slider('Volumen general', 'master', 0, 1, 0.05, pct); slider('Música', 'music', 0, 1, 0.05, pct); slider('Efectos', 'sfx', 0, 1, 0.05, pct);
     slider('Sensibilidad de la cámara', 'sens', 0.3, 2.5, 0.1, v => v.toFixed(1).replace('.', ',') + '×');

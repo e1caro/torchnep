@@ -61,20 +61,42 @@ const SKY_VS = /* glsl */`varying vec3 vDir; void main() { vDir = normalize(posi
 const SKY_FS = /* glsl */`
   varying vec3 vDir; uniform vec3 top, horizon, ground, bodyDir, bodyCol; uniform float kind, t;
   float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+  // one star to a cell of a grid laid over the directions, drawn as a small round point somewhere inside its cell
+  vec2 stars(vec3 d, float cells, float cut, float size) {
+    vec3 g = floor(d * cells); float s = hash(g); if (s < cut) return vec2(0.0);
+    vec3 c = (g + 0.25 + 0.5 * vec3(hash(g + 1.3), hash(g + 2.7), hash(g + 4.1))) / cells;
+    float r = length(cross(d, normalize(c))), k = (s - cut) / (1.0 - cut);
+    return vec2(smoothstep(size * (0.55 + k), 0.0, r) * (0.3 + 0.7 * k), s);
+  }
   void main() {
     vec3 d = normalize(vDir); float h = d.y;
     vec3 col = mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.45));
     col = mix(col, ground, smoothstep(0.0, -0.25, h));
-    float b = max(dot(d, normalize(bodyDir)), 0.0);
-    if (kind < 0.5) {            // night Above: stars and a moon
-      vec3 g = floor(d * 190.0); float s = hash(g);
-      float tw = 0.7 + 0.3 * sin(t * 2.0 + s * 40.0);
-      col += vec3(0.9, 0.95, 1.0) * step(0.9975, s) * smoothstep(0.0, 0.25, h) * tw * 1.6;
-      col += bodyCol * (smoothstep(0.9993, 0.9996, b) * 3.0 + pow(b, 90.0) * 0.35 + pow(b, 8.0) * 0.06);
+    float b = max(dot(d, normalize(bodyDir)), 0.0), up = smoothstep(0.0, 0.22, h);
+    // high thin cloud, drifting: a sheet above the city seen in perspective
+    vec2 cp = d.xz / (max(h, 0.0) + 0.16) * 0.9 + vec2(t * 0.004, t * 0.0015);
+    float cl = fbm(cp * 1.3), cov = smoothstep(0.52, 0.8, cl + 0.12 * fbm(cp * 5.0)) * smoothstep(0.03, 0.3, h);
+    if (kind < 0.5) {            // night Above: stars, the river of stars, a moon, and cloud lit from below by the city
+      vec2 s1 = stars(d, 95.0, 0.9905, 0.0026), s2 = stars(d, 240.0, 0.9925, 0.0013);
+      float tw = 0.75 + 0.25 * sin(t * 2.3 + (s1.y + s2.y) * 60.0);
+      vec3 tint = mix(vec3(1.0, 0.86, 0.72), vec3(0.78, 0.88, 1.0), fract(s1.y * 91.0 + s2.y * 57.0));
+      col += tint * (s1.x * 2.6 + s2.x * 1.5) * tw * up * (1.0 - cov);
+      float band = exp(-pow(dot(d, normalize(vec3(0.42, 0.34, -0.84))) * 3.4, 2.0));
+      col += vec3(0.17, 0.2, 0.3) * band * (0.35 + fbm(d.xz * 7.0 + d.y * 3.0)) * 0.3 * up * (1.0 - cov);
+      vec3 m = normalize(bodyDir), mu = normalize(cross(m, vec3(0.0, 1.0, 0.0))), mv = cross(mu, m);
+      vec2 mp = vec2(dot(d, mu), dot(d, mv)) / 0.036; float mr = dot(mp, mp);
+      if (mr < 1.0 && b > 0.0) { float sea = smoothstep(0.42, 0.62, fbm(mp * 1.7 + 7.0)), limb = sqrt(1.0 - mr * 0.85); col = mix(col, bodyCol * (2.9 - sea * 0.9 + (fbm(mp * 6.0) - 0.5) * 0.5) * limb, smoothstep(1.0, 0.93, mr)); }
+      col += bodyCol * (pow(b, 90.0) * 0.35 + pow(b, 8.0) * 0.06) * (1.0 - 0.5 * cov);
       col += vec3(0.5, 0.28, 0.12) * pow(1.0 - clamp(h, 0.0, 1.0), 7.0) * 0.35;
-    } else if (kind < 1.5) {     // day
+      col = mix(col, horizon * 1.25 + vec3(0.035, 0.03, 0.045) + bodyCol * pow(b, 6.0) * 0.12, cov * 0.55);
+    } else if (kind < 1.5) {     // day: the sun, and a few high clouds with a bright edge towards it
       col += bodyCol * (smoothstep(0.9990, 0.9996, b) * 12.0 + pow(b, 200.0) * 1.2 + pow(b, 6.0) * 0.18);
       col += vec3(1.0, 0.9, 0.75) * pow(1.0 - clamp(h, 0.0, 1.0), 5.0) * 0.25;
+      vec3 lit = mix(vec3(0.93, 0.94, 0.98), vec3(1.0, 0.97, 0.9) * 1.15, 0.5 + 0.5 * pow(b, 3.0)), shade = mix(horizon, vec3(0.62, 0.66, 0.74), 0.5);
+      col = mix(col, mix(lit, shade, smoothstep(0.6, 0.95, cl) * 0.6), cov * 0.82);
     } else {                      // Below: the vault, with grates for stars
       vec3 g = floor(d * 26.0); float s = hash(g);
       vec3 cell = (g + 0.5) / 26.0; float near = 1.0 - smoothstep(0.0, 0.03, distance(d, normalize(cell)));
@@ -135,11 +157,15 @@ export class Gfx {
     this.scene.add(key, key.target);
     // a faint cool light that travels with the camera, so that whoever we follow is never a black cut-out in the dark
     this.hero = new THREE.PointLight(0xaebfe6, 0, 9, 1.4); this.scene.add(this.hero);
+    // two lights for whoever is speaking in a conversation shot: a soft warm key from beside the camera and a cool rim from behind,
+    // so that a face has shape instead of the flat look of a light on the lens. They stay in the scene, dark, when nobody speaks:
+    // the number of lights must not change, or every material is compiled again.
+    this.pKey = new THREE.PointLight(0xffe4c4, 0, 7, 1.6); this.pRim = new THREE.PointLight(0xa9c6ff, 0, 5, 1.6); this.scene.add(this.pKey, this.pRim); this.subject = null; this.pK = 0;
     this.fillMats = new Set(); this.fillK = 1;
     this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
     this.scene.fog = new THREE.FogExp2(0x10163a, 0.02);
 
-    const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
+    const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
       uniforms: { top: { value: C(0) }, horizon: { value: C(0) }, ground: { value: C(0) }, bodyDir: { value: V(0, 1, 0) }, bodyCol: { value: C(0xffffff) }, kind: { value: 2 }, t: { value: 0 } } }));
     sky.frustumCulled = false; sky.renderOrder = -10; this.scene.add(sky);
     this.pmrem = new THREE.PMREMGenerator(r);
@@ -300,7 +326,12 @@ export class Gfx {
 
   update(dt, focus) {
     this.time += dt;
-    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5;
+    if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5 - 2.6 * this.pK;
+      const sub = this.subject, h = sub?.head, near = h && h.distanceTo(c.position) < 11; this.pK += ((near ? 1 : 0) - this.pK) * Math.min(1, dt * 5); if (this.pK < 0.01) this.pK = 0;
+      if (near) { const dx = c.position.x - h.x, dz = c.position.z - h.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, big = Math.max(1, (sub.height ?? 1.7) / 1.8);   // u: from the face towards the lens
+        this.pKey.position.set(h.x + (ux * 1.0 + uz * 1.25) * big, h.y + 0.65 * big, h.z + (uz * 1.0 - ux * 1.25) * big); this.pRim.position.set(h.x - (ux * 1.0 + uz * 0.85) * big, h.y + 0.7 * big, h.z - (uz * 1.0 - ux * 0.85) * big);
+        this.pKey.distance = 7 * big; this.pRim.distance = 5 * big; }
+      this.pKey.intensity = this.pK * (day ? 1.4 : 4.2); this.pRim.intensity = this.pK * (day ? 2.2 : 5.5);
       const k = day ? 0 : 1; if (k !== this.fillK) { this.fillK = k; for (const m of this.fillMats) m.emissiveIntensity = k; } }
     const sp = this.fadeSpeed * dt;
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); } if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); }

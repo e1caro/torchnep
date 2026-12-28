@@ -39,16 +39,24 @@ export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').mat
 
 // Quality levels. 'auto' picks one for the device and then lets the frame time move the render scale.
 const LEVELS = {
+  ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra' },
   high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high' },
-  med: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med' },
-  low: { scale: 0.85, maxDpr: 1, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low' },
+  med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med' },
+  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low' },
 };
 export const Q = { level: 'med', ...LEVELS.med };
+/** The name the graphics card gives itself, or '' when the browser will not say. */
+function gpuName() {
+  try { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch (e) { return ''; }
+}
 export function setQuality(level) {
   let l = level;
   if (l === 'auto' || !LEVELS[l]) {
-    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
-    l = isTouch ? (cores >= 8 && mem >= 6 ? 'med' : 'low') : (cores >= 8 ? 'high' : 'med');
+    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4, gpu = Q.gpu ??= gpuName();
+    if (isTouch) l = cores >= 8 && mem >= 6 ? 'med' : 'low';
+    else if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu)) l = 'low';                                   // drawn by the processor
+    else if (/RTX|GTX 1[0-9]{3}|GTX (97|98)0|Radeon (RX|Pro)|Arc\(TM\) [AB]\d|Apple M\d/i.test(gpu)) l = 'ultra';   // a graphics card of its own
+    else l = cores >= 6 ? 'high' : 'med';
   }
   Object.assign(Q, LEVELS[l], { level: l, chosen: level });
   return Q;

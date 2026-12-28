@@ -91,6 +91,7 @@ export default {
   caught: { amolao: 'Don Amolao te mira la chaqueta. «Qué lástima de hilván.»', chiflo: 'Una escala mu triste, justo detrás tuya.' },
 
   setup(g) {
+    for (const l of g.world.handles.quiet) relight(g, l, undefined, false);
     carryLanterns(g); queue(g); g.loop('drips', true, 'desague');
     g.spawn('gaspar', 'folk', 'gaspar', { seed: 73, sex: 'm', name: 'Maese Gaspar' });
     g.spawn('loli', 'folk', 'loli', { seed: 129, sex: 'f', name: 'Loli' });
@@ -128,7 +129,7 @@ export default {
       async run(g) {
         g.place('start'); g.actor('benitez').teleport(g.pt('ronda2'));
         await g.cine(async () => {
-          g.player.setPose('down'); g.shot('camCelda', '@player', { fov: 46, move: [-0.05, -0.02, 0] }); g.sfx('door_slam'); await g.fadeIn(1); await g.wait(2);
+          g.player.setPose('down'); g.shot('camCelda', [2.6, 0.35, 28.8], { fov: 52, move: [-0.05, -0.02, 0] }); g.sfx('door_slam'); await g.fadeIn(1); await g.wait(2);
           g.player.setPose(null); g.release(); await g.say('despierta');
         });
         g.objective('Coge la cuchara', 'cuchara');
@@ -259,7 +260,7 @@ export default {
         await truce(g, async () => {
           gone(g, 'farol1', 'farol2'); g.music('cabeza'); g.objective('Acércate a la reja', 'anteRey'); await g.reach('anteRey', { r: 1.3 });
           await g.cine(async () => {
-            g.player.faceTo = -Math.PI / 2; g.shot('camRey', '@cabeza', { fov: 40, move: [-0.12, -0.02, -0.03] }); await g.wait(2); g.release();
+            g.player.faceTo = -Math.PI / 2; g.shot('camRey', g.pt('rey').clone().add({ x: 0, y: 0.45, z: 0 }), { fov: 36, move: [-0.12, -0.02, -0.03] }); await g.wait(2); g.release();
             await g.say('rey'); g.give('sentencia', 1, { name: 'Una sentencia del Rey, a la letra' }); g.codex('rey_don_pedro');
             await g.say('rey_puerta'); g.codex('dios_abrira');
           });

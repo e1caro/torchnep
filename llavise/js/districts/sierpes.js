@@ -29,6 +29,7 @@ export default {
   build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2; let seed = 40; const H = w.handles = { breath: [], folds: [], pinch: [] };
     w.mood('below'); w.surface = 'step_stone';
+    const put = w.point.bind(w); w.point = (n, x, z, y = null, yaw = 0) => put(n, x, z, y ?? 0, yaw);   // roofs overhang the passages: never look for the floor from above
     const G = () => new THREE.Group();
     /** A frame of reference in front of a wall: lx to its right, lz out of the wall. */
     const local = (cx, cz, f) => { const s = Math.sin(f * RAD), c = Math.cos(f * RAD); return { f, at: (lx, lz) => [cx + c * lx + s * lz, cz - s * lx + c * lz], add(part, lx, lz, rot = 0, y = 0) { const [x, z] = this.at(lx, lz); return w.add(part, x, z, f + rot, y); }, box(mat, size, lx, y, lz, o) { const [x, z] = this.at(lx, lz); w.box(mat, size, [x, y, z], f, o); }, block(size, lx, y, lz) { const [x, z] = this.at(lx, lz); w.blocker(size, [x, y, z], f); }, lamp(lx, y, lz, o) { const [x, z] = this.at(lx, lz); return w.lamp([x, y, z], o); }, point(n, lx, lz, yaw = 0, y = null) { const [x, z] = this.at(lx, lz); return w.point(n, x, z, y, f + yaw); } }; };

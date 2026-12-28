@@ -81,7 +81,7 @@ Espe: Esto me pasó a mí una vez en una comunión. Me había equivocao de saló
 
 === lucero ===
 Lucero: Gracias por venir, hija mía. Y gracias por su colaboración, que ha sido mucha.
-Cabeza: Condenamos esa escalera. Por empinada. Y que alguien nos rasque la nariz. # shot:camRey:@cabeza:30
+Cabeza: Condenamos esa escalera. Por empinada. Y que alguien nos rasque la nariz. # shot:camRey:reyL:30
 Cuatro familiares miran pal suelo. Seiscientos años lleva pidiéndolo.
 Madeja: Fray Lucero. Usté mandó matar a mi madre. # shot:camTres:@madeja:34
 Lucero: Sí. # cam:auto
@@ -262,15 +262,15 @@ Espe: Fíate. Que yo he estao ahí arriba sin que me vea nadie. Y él no lo sabe
 === abre_ya ===
 Entra calor. Calor de agosto, de asfalto, de las cuatro menos veinte de la madrugá. # shot:camAbre:camAbreL:50
 Lucero: Sevilla. En pie, hijos míos. Con luz. # shot:camMarcha:@lucero:40
-Cabeza: Nos, no. # shot:camRey:@cabeza:28
+Cabeza: Nos, no. # shot:camRey:reyL:28
 Lucero: Majestad. «Rey entrará.» Está escrito.
 Cabeza: Nos hemos entrado ya. No valió la pena.
 -> END
 
 === nariz ===
-Cabeza: Y que alguien nos rasque la nariz, por el amor de Dios. # shot:camRey:@cabeza:28
+Cabeza: Y que alguien nos rasque la nariz, por el amor de Dios. # shot:camRey:reyL:28
 La Giganta alarga un dedo de bronce. Uno. Despacito. # shot:camRey2:@giganta:44
-Cabeza: Nos... Oh. Absolvemos. Absolvemos a todo el mundo. # shot:camRey:@cabeza:26
+Cabeza: Nos... Oh. Absolvemos. Absolvemos a todo el mundo. # shot:camRey:reyL:26
 -> END
 
 === lejos ===
@@ -354,7 +354,7 @@ Espe: No. Pon la mano.
 Espe y Madeja: ¡Ya avisé! # sfx:gate_slam # shake:0.5
 Y en toa Sevilla de Abajo, una por una, contestan las otras doce. # sfx:bell_toll
 Lucero: Majestad. Queda el rey. Ordene que la derriben. # shot:camLucero2:@lucero:36
-Cabeza: ¿Entrar? Nos hemos entrado ya. No valió la pena. # shot:camRey:@cabeza:28
+Cabeza: ¿Entrar? Nos hemos entrado ya. No valió la pena. # shot:camRey:reyL:28
 Lucero: Entonces nosotros... Este Santo Oficio... # shot:camLucero2:@lucero:32
 Espe: ¿Quiénes, padre?
 Mira patrás. La policía entera lo está mirando a él. Lo han visto perder. # shot:camFila:camFilaL:44

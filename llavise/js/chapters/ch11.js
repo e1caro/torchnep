@@ -45,7 +45,7 @@ async function lock(g, n, o, again) {
 async function useOne(g, things, { pick = null, r = 2.2, label = 'choose' } = {}) {
   const G = g.eng.game, its = {}; let got = null;
   for (const k in things) { const t = things[k]; its[k] = g.thing('u_' + k, t.at, t.label, () => { if (t.ok && !t.ok()) { g.toast(t.no ?? 'Todavía no.', { sec: 2.2 }); return; } got = k; }, { r }); if (t.mark !== false) g.ui.marker('u_' + k, () => its[k].pos.clone().setY(its[k].pos.y + 1.2), { label: t.label, kind: 'item' }); }
-  try { return await g.until(() => got, { label, timeout: 240, bot: () => { const k = pick ? pick() : Object.keys(things)[0]; if (!k) { G.hint = null; return; } if (G.hint?.it !== its[k]) G.hint = { type: 'use', pos: its[k].pos, it: its[k] }; } }).then(() => got); }
+  try { return await g.until(() => got, { label, timeout: 240, bot: () => { const k = pick ? pick() : Object.keys(things)[0]; if (k == null) { G.hint = null; return; } if (G.hint?.it !== its[k]) G.hint = { type: 'use', pos: its[k].pos, it: its[k] }; } }).then(() => got); }
   finally { G.hint = null; for (const k in its) { its[k].enabled = false; g.ui.marker('u_' + k, null); const i = g.world.interactables.indexOf(its[k]); if (i >= 0) g.world.interactables.splice(i, 1); } }
 }
 
@@ -79,7 +79,7 @@ const ERRANDS = {
     for (const seq of [[0, 2, 1], [3, 1, 4, 0]]) {
       let i = 0, hits = [], miss = 0;
       const sing = async () => { g.hold(true); g.shot('camMaese', 'mirMaese', { fov: 52 }); await g.wait(0.5); for (const k of seq) { H.note(k); g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); await g.wait(0.85 + Math.min(0.5, miss * 0.15)); } g.release(); g.hold(false); };
-      const its = H.pipes.map((p, k) => g.thing('grifo' + k, V(-55.1, 1, p.z), 'Abrir el grifo', () => { hits.push(k); H.note(k); H.pipes[k].turn += Math.PI / 2; g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); }, { r: 1.5 })), re = g.thing('otravez', 'maese', 'Oírlo otra vez', () => { hits.push(-1); }, { r: 1.4 });
+      const its = H.pipes.map((p, k) => g.thing('grifo' + k, V(-55.1, 1, p.z), 'Abrir el grifo', () => { if (i > 0 && k === seq[i - 1] || hits.length) return; hits.push(k); H.note(k); H.pipes[k].turn += Math.PI / 2; g.sfx('organ_note', 'tubo' + k, { pitch: note[k] }); }, { r: 1.5 })), re = g.thing('otravez', 'maese', 'Oírlo otra vez', () => { hits.push(-1); }, { r: 1.4 });
       await sing(); g.objective('Abre los grifos en el orden de Maese Pérez');
       while (i < seq.length) {
         await g.until(() => hits.length, { label: 'pipes', timeout: 240, bot: () => { const it = its[seq[i]]; if (G.hint?.it !== it) G.hint = { type: 'use', pos: it.pos, it }; } }); G.hint = null; const k = hits.shift();
@@ -189,10 +189,10 @@ export default {
       setup(g) { gone(g, 'farol1', 'farol2', 'farol3'); madeja(g, 'casaM'); if (g.resuming) g.world.handles.column.set(0.7); else g.world.handles.column.go(0.7, 0.01); },
       async run(g) {
         const H = g.world.handles, pl = g.player, m = g.actor('madeja'), help = has(g, 'c11_giganta') ? 0.5 : 0; g.music('abajo'); m.stop();
-        if (!(g.flag('c11_lock') >= 3)) { await g.cine(async () => { pl.faceTo = -Math.PI / 2; g.shot([25.4, 2, -36.6], '@madeja', { fov: 44 }); await g.say('tercera'); }); await lock(g, 3, { pins: 5, kind: 'plata', title: 'El candao de Isbiliya', time: 70 }); }
+        if (!(g.flag('c11_lock') >= 3)) { await g.cine(async () => { pl.faceTo = -Math.PI / 2; g.shot([25.9, 1.7, -34.4], '@madeja', { fov: 44 }); await g.say('tercera'); }); await lock(g, 3, { pins: 5, kind: 'plata', title: 'El candao de Isbiliya', time: 70 }); }
         const wave = (i, xs) => xs.map((x, k) => g.enemy(`carga${i}${k}`, 'familiar', V(x, 0, -2 - k * 1.7), { ...FOE, seed: 3 + i * 5 + k, sight: 5, run: 3.6, speed: 2.4 - help, wait: 0, route: [V(x, 0, -24.4), V(24.8, 0, -31)] }));
         H.column.alarm = true; const A = wave(0, [20.4, 21.4]); for (const e of A) e.setPassive(true); await g.cine(async () => { await g.say('barriles'); await g.fadeOut(0.2); pl.teleport(g.pt('puertaCasa'), 0); await g.fadeIn(0.3); }); for (const e of A) e.setPassive(false);
-        g.music('inquisicion'); g.objective('Suelta los barriles cuando los tengas en mitá del muelle'); const waves = [A]; const t0 = g.time; tick(g, 'second wave', () => { if (!waves[1] && g.time - t0 > 6.5) waves[1] = wave(1, has(g, 'c11_mateo') ? [24.4] : [24.2, 25.2]); });
+        g.music('inquisicion'); g.objective('Suelta los barriles cuando los tengas en mitá del muelle'); const waves = [A]; const t0 = g.time; tick(g, 'second wave', () => { if (!waves[1] && g.time - t0 > 6.5) waves[1] = wave(1, has(g, 'c11_mateo') ? [24.4] : [24.2, 25.2]); for (const e of waves.flat()) if (!e.hidden && e.pos.z < -27.6 && !g.eng.actors.safe && e.state === 'patrol') { e.last = pl.pos.clone(); e.aware = 1; e.fsm.changeTo('chase'); } });
         const lane = i => (waves[i] ?? []).filter(e => !e.hidden && e.pos.z < -7 && e.pos.z > -27), left = new Set([0, 1]);
         while (left.size) {
           const T = {}; for (const i of left) T[i] = { at: 'cabo' + i, label: 'Soltar el cabo', ok: () => lane(i).length > 0, no: 'Todavía no. Que lleguen a la mitá.' };
@@ -201,7 +201,7 @@ export default {
           await g.wait(0.6);
         }
         g.objective(null); await g.wait(3); for (const id of ['carga00', 'carga01', 'carga10', 'carga11']) gone(g, id); H.column.alarm = false;
-        await g.cine(async () => { g.shot([22.6, 2.4, -30.6], [22, -0.4, -12], { fov: 52 }); await g.say('barriles_fin'); });
+        await g.cine(async () => { g.shot([22.6, 2.6, -29.2], [22, -0.2, -12], { fov: 56 }); await g.say('barriles_fin'); });
       } },
 
     { id: 'cadena', at: 'casa',

@@ -1,0 +1,6 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer';
+await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+for (const f of process.argv.slice(2)) { const d = await io.read(f), r = d.getRoot(); console.log('==', f.split('/').pop());
+ for (const n of r.listNodes()) if (n.getMesh()) for (const p of n.getMesh().listPrimitives()) console.log('  ', n.getName(), p.getMaterial()?.getName(), p.getMaterial()?.getAlphaMode(), 'tris', p.getIndices().getCount()/3, 'v', p.getAttribute('POSITION').getCount(), p.listSemantics().join(), 'morph', p.listTargets().length);
+ for (const t of r.listTextures()) console.log('   tex', t.getName(), t.getSize()?.join('x'), t.getImage().length);
+ if (process.argv.length < 4) { for (const n of r.listNodes()) console.log('   n', n.getName(), n.getTranslation().map(x=>+x.toFixed(3)).join(), '<', n.getParentNode()?.getName(), n.getWorldTranslation().map(x=>+x.toFixed(2)).join()); for (const a of r.listAnimations()) console.log('   a', a.getName(), a.listChannels().length); }}

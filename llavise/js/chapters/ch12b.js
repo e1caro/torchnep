@@ -77,6 +77,6 @@ const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '',
   '# Las personas', ['Microsoft Rocketbox', 'avatares y movimientos · © 2020 Microsoft · licencia MIT'], '',
   '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], '',
   '# Lo que pesa y lo que anda', ['Jolt Physics (JoltPhysics.js)', '© Jorrit Rouwe y colaboradores · MIT'], ['recast-navigation-js', '© Isaac Mason · MIT'], ['Yuka', '© sus autores · MIT'], '',
-  '# Lo que se dice y lo que suena', ['inkjs / ink', '© sus autores e inkle Ltd. · MIT'], ['Tone.js', '© Yotam Mann · MIT'], ['nipplejs', '© sus autores · MIT'], '',
+  '# Lo que se dice y lo que suena', ['inkjs / ink', '© sus autores e inkle Ltd. · MIT'], ['Tone.js', '© Yotam Mann · MIT'], ['nipplejs', '© Yoann Moinet · MIT'], '',
   '# Las letras', ['Sevillana', 'Brownfox · SIL OFL'], ['Alegreya Sans', 'Huerta Tipográfica · SIL OFL'], '',
   '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', 'y a quien le da los buenos días al de la puerta', '', '', 'Ya avisé.'];

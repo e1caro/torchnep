@@ -7,7 +7,9 @@ const EYES = { sight: 14, run: 5.2, speed: 1.4 }, FOLLOW = { dist: 1.5, speed: 5
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' }).catch(() => {});
 const tick = (g, label, fn) => { let last = g.time; g.until(() => { const t = g.time, dt = t - last; last = t; return fn(dt) === true; }, { timeout: 1e9, label }).catch(() => {}); };
-const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
+/** Hamete's megaphone, from an election van of 1979. */
+function megaphone(a) { let b = null; a.char.root.traverse(o => { if (!b && /(^|[ _])L[ _]?Hand$/i.test(o.name)) b = o; }); if (!b) return; const M = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.5, side: THREE.DoubleSide }), R = new THREE.MeshStandardMaterial({ color: 0xa8321f, roughness: 0.5 }), m = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.11, 0.24, 18, 1, true), M), k = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.09, 14), R); k.position.y = 0.15; m.add(c, k); a.megaphone = m; a.char.root.add(m); const p = new THREE.Vector3(), q = a.char.root; m.onBeforeRender = null; c.onBeforeRender = () => { b.getWorldPosition(p); q.worldToLocal(p); m.position.set(p.x, p.y + 0.02, p.z + 0.1); m.rotation.set(-1.5, 0, 0.1); m.updateMatrixWorld(); }; }
+const madeja = (g, at) => { let q = at; if (g.resuming) { const p = g.pt(at), y = p.yaw ?? 0, c = g.eng.nav.closest(new THREE.Vector3(p.x - Math.sin(y) + Math.cos(y) * 0.9, p.y, p.z - Math.cos(y) - Math.sin(y) * 0.9), { x: 1, y: 1, z: 1 }); if (c) q = [c.x, c.y, c.z]; } const m = g.spawn('madeja', 'madeja', q, { pose: null }); m.follow(g.player, FOLLOW); return m; };
 const untape = g => { const t = g.world.handles.cinta(); if (t) t.visible = false; };
 const giganta = (g, yaw) => { const a = g.spawn('giganta', 'giganta', 'pivot', { name: 'La Giganta', fixed: true, yaw }); a.face(yaw); return a; };
 const pair = (g, a, b, route, k = 0) => [a, b].forEach((id, i) => g.enemy(id, 'familiar', route[(k + i) % route.length], { ...EYES, seed: 6 + i * 8 + k, name: 'Familiar', route: k ? [...route.slice(k), ...route.slice(0, k)] : route, wait: 2.4 + i * 0.3 }));
@@ -67,8 +69,8 @@ export default {
   setup(g) {
     if ((g.flag('keys') ?? 0) < 9) { g.flag('keys', 9); g.eng.game.hudCounts(); }
     rules(g); carryLanterns(g);
-    g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); g.spawn('quinto', 'folk', 'quinto', { seed: 52, sex: 'm', name: 'Quinto' });
-    g.spawn('hamete', 'folk', 'hamete', { seed: 87, sex: 'm', name: 'Hamete' });
+    g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' });
+    g.spawn('hamete', 'folk', 'hamete', { seed: 85, sex: 'm', name: 'Hamete' }); megaphone(g.actor('hamete'));
     let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     g.loop('fountain', true, 'fuente');
     let more = false; g.thing('hamete', '@hamete', 'Hablar', async () => { if (g.world.handles.met && !more) { more = true; await g.say('hamete_mas'); } }).enabled = false;
@@ -158,7 +160,7 @@ export default {
         // down they go: everything on the planks goes with them
         const y0 = H.stage.position.y, y1 = y0 - 4, riders = []; g.despawn('madeja'); const m = g.spawn('madeja', 'madeja', 'tablaM', { fixed: true }); riders.push(m); if (mateo) riders.push(mateo);
         g.objective(null); g.hold(true); g.shot([-3.5, y0 + 3.2, -3.4], '@player', { fov: 58, move: [0.05, -0.36, 0] }); g.sfx('gate_creak', 'tabla'); g.shake(0.2); const talk = aside(g, 'bajando');
-        let k = 0; await g.until(() => { k = Math.min(1, k + (g.bot ? 0.008 : 1 / 60 / 11)); const y = y0 + (y1 - y0) * k, dt = g.eng.fast ? 1 / 30 : 1 / 60; H.stage.position.y = y; g.eng.phys.moveKinematic(H.kin, { x: 0, y: y - 0.1, z: 0 }, H.stage.quaternion, dt); for (const a of riders) { a.pos.y = y; a.vis.y = y; } if (!mateo) H.cargas.forEach(c => { c.position.y = y; }); return k >= 1; }, { timeout: 60, label: 'ride' });
+        const t0 = g.time, RIDE = g.bot ? 4 : 13; let k = 0, last = t0; await g.until(() => { const dt = Math.max(1 / 60, g.time - last); last = g.time; k = Math.min(1, (g.time - t0) / RIDE); const y = y0 + (y1 - y0) * k; H.stage.position.y = y; g.eng.phys.moveKinematic(H.kin, { x: 0, y: y - 0.1, z: 0 }, H.stage.quaternion, dt); for (const a of riders) { a.pos.y = y; a.vis.y = y; } if (!mateo) H.cargas.forEach(c => { c.position.y = y; }); return k >= 1; }, { timeout: 60, label: 'ride' });
         stageTo(g, y1); if (pl.pos.y < y1 - 0.3 || flat(pl.pos, { x: 0, z: 0 }) > 4.2) g.place([2.2, y1, 0]); g.sfx('crate', '@player'); g.shake(0.25); await talk; g.release(); g.hold(false);
         g.despawn('madeja'); madeja(g, 'bajo'); g.objective('Sigue bajando', 'bajo'); await g.reach([-3.4, y1, 0], { r: 1, marker: false }); await g.reach('bajo', { r: 1.2 });
         g.objective('Sigue bajando', 'l17'); await g.reach('l17', { r: 1.6 });
@@ -240,7 +242,7 @@ export default {
 
     // 12. The wind turns
     { id: 'levante', at: 'frente',
-      setup(g) { for (const k of [0, 1, 2, 3]) unwrap(g, k); madeja(g, 'frenteM').stop(); giganta(g, HALF); g.spawn('quinto', 'folk', 'quinto', { seed: 52, sex: 'm', name: 'Quinto' }); },
+      setup(g) { for (const k of [0, 1, 2, 3]) unwrap(g, k); madeja(g, 'frenteM').stop(); giganta(g, HALF); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' }); },
       async run(g) {
         const m = g.actor('madeja'), B = g.actor('giganta'); g.safe(true); gutter(g, 0, true); g.music('organo'); g.loop('wind', true, 'pivot'); for (const e of g.actors.enemies) e.stun(8);
         await g.wait(1.2); await g.fadeOut(0.5); g.despawn('farol5', 'farol6'); g.place('frente', 0); m.stop().teleport(g.pt('frenteM'), HALF); B.face(1.9);

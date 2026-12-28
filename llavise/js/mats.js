@@ -566,10 +566,48 @@ function paintFlor(N) {
  *   tiles  n: every tile on the wall (not just in the copy) gets its own lean and tone, so highlights break up without a rhythm
  * Works in uv space, so merged geometry is fine. If another system needs onBeforeCompile, call the previous one from it.
  */
-function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale = 5.3, tiles = 0, lean = 0.02, tone = 0.1, heal = null }) {
-  const f = x => Number(x).toFixed(4), key = `llavise|${macro}|${mscale}|${rough}|${detail}|${dscale}|${tiles}|${lean}|${tone}|${heal}`, paint = heal !== null && new THREE.Color(heal);
+/** A small sheet of fine grain that every surface shares: xy a normal, z a tone, w a roughness. It is what a wall or a sett has
+ *  left to show when the camera is a hand away from it, where its own texture has run out of pixels. */
+function grainTex(aniso) {
+  const N = 256, m = N - 1, a = fbm(N, 32, 32, 3, 911, 0.62), b = fbm(N, 64, 64, 2, 913, 0.6), d = new Uint8Array(N * N * 4);
+  const h = (x, y) => { const k = (y & m) * N + (x & m); return a[k] * 0.7 + b[k] * 0.3; };
+  for (let y = 0, p = 0; y < N; y++) for (let x = 0; x < N; x++, p += 4) {
+    const nx = (h(x - 1, y) - h(x + 1, y)) * 2.4, ny = (h(x, y - 1) - h(x, y + 1)) * 2.4, q = 127 / Math.sqrt(nx * nx + ny * ny + 1);
+    d[p] = 128 + nx * q; d[p + 1] = 128 + ny * q; d[p + 2] = h(x, y) * 255; d[p + 3] = b[y * N + x] * 255;
+  }
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
+}
+
+/** What the plain material lacks: slow changes of tone across a wall, tiles that each lean a hair, fine grain up close, and real
+ *  relief (the joints between setts and bricks hide behind the stones when seen along the street).
+ *  grain: strength of the shared grain sheet, gscale: its copies per copy of the pattern; relief: depth of the height map as a
+ *  fraction of the pattern's width (the height is in the alpha of the normal map). */
+function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale = 5.3, tiles = 0, lean = 0.02, tone = 0.1, heal = null, grain = 0, gscale = 6, grainTex: GT = null, relief = 0 }) {
+  const f = x => Number(x).toFixed(4), key = `llavise|${macro}|${mscale}|${rough}|${detail}|${dscale}|${tiles}|${lean}|${tone}|${heal}|${grain}|${gscale}|${relief}`, paint = heal !== null && new THREE.Color(heal);
+  if (!GT) grain = 0;
+  // with relief, every map is read a little to one side of where the surface says
+  const uv = n => relief ? `( v${n}Uv + lvOff )` : `v${n}Uv`, shift = c => relief ? c.replace(/\bv(Map|NormalMap|RoughnessMap|MetalnessMap|EmissiveMap)Uv\b/g, '( v$1Uv + lvOff )') : c, CH = THREE.ShaderChunk;
   mat.onBeforeCompile = sh => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    if (grain) sh.uniforms.lvGrain = { value: GT };
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${grain ? 'uniform sampler2D lvGrain;' : ''}
+      void main() {`).replace('#include <map_fragment>', `${relief ? `
+      vec2 lvOff = vec2( 0.0 );
+      {
+        // steep parallax: walk the view ray down through the height field (alpha of the normal map) and read every map where it lands
+        mat3 lvB = getTangentFrame( - vViewPosition, normalize( vNormal ) * ( gl_FrontFacing ? 1.0 : - 1.0 ), vNormalMapUv );
+        vec2 lvDx = dFdx( vNormalMapUv ), lvDy = dFdy( vNormalMapUv );
+        vec3 lvV = normalize( vViewPosition ) * lvB;
+        float lvK = 1.0 - smoothstep( 5.0, 13.0, length( vViewPosition ) );
+        if ( lvK > 0.0 && lvV.z > 0.03 ) {
+          float lvN = floor( mix( 14.0, 5.0, lvV.z ) ), lvL = 1.0 / lvN, lvD = 0.0;
+          vec2 lvS = - lvV.xy / max( lvV.z, 0.3 ) * ( ${f(relief)} * lvK * lvL ), lvP = vec2( 0.0 );
+          float lvH = 1.0 - textureGrad( normalMap, vNormalMapUv, lvDx, lvDy ).a, lvH0 = lvH, lvD0 = 0.0;
+          for ( int i = 0; i < 14; i ++ ) { if ( lvD >= lvH ) break; lvH0 = lvH; lvD0 = lvD; lvP += lvS; lvD += lvL; lvH = 1.0 - textureGrad( normalMap, vNormalMapUv + lvP, lvDx, lvDy ).a; }
+          float lvA = lvH - lvD, lvA0 = lvH0 - lvD0;
+          lvOff = lvP - lvS * clamp( lvA / ( lvA - lvA0 - 0.00001 ), 0.0, 1.0 );
+        }
+      }` : ''}
+      ${shift(CH.map_fragment)}
       diffuseColor.a = opacity;
       float lvM = texture2D( map, mat2( 0.8, 0.6, -0.6, 0.8 ) * vMapUv * ${f(mscale)} + 0.37 ).a - 0.5;
       ${paint ? `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${f(paint.r)}, ${f(paint.g)}, ${f(paint.b)} ), texture2D( normalMap, vNormalMapUv ).a * smoothstep( 0.1, 0.0, lvM ) );` : ''}
@@ -577,12 +615,18 @@ function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale =
       ${tiles ? `vec2 lvT = vMapUv * ${f(tiles)}; vec2 lvC = mod( floor( lvT ), 1021.0 );
       vec3 lvH = fract( sin( vec3( dot( lvC, vec2( 12.9898, 78.233 ) ), dot( lvC, vec2( 39.346, 11.135 ) ), dot( lvC, vec2( 73.156, 52.235 ) ) ) ) * 43758.5453 ) - 0.5;
       vec2 lvW = fwidth( lvT ); lvH *= 1.0 - smoothstep( 0.2, 0.8, max( lvW.x, lvW.y ) );
-      diffuseColor.rgb *= 1.0 + lvH.z * ${f(tone * 2)};` : ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      roughnessFactor = clamp( roughnessFactor + lvM * ${f(rough * 2)}, 0.05, 1.0 );`)
-      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', `
+      diffuseColor.rgb *= 1.0 + lvH.z * ${f(tone * 2)};` : ''}
+      ${grain ? `vec2 lvGw = fwidth( vMapUv * ${f(gscale)} ); float lvGf = ${f(grain)} * ( 1.0 - smoothstep( 0.1, 0.45, max( lvGw.x, lvGw.y ) ) );
+      vec4 lvG = texture2D( lvGrain, mat2( 0.96, 0.28, -0.28, 0.96 ) * ${uv('Map')} * ${f(gscale)} );
+      diffuseColor.rgb *= 1.0 + ( lvG.z - 0.5 ) * 0.3 * lvGf;` : ''}`)
+      .replace('#include <roughnessmap_fragment>', `${shift(CH.roughnessmap_fragment)}
+      roughnessFactor = clamp( roughnessFactor + lvM * ${f(rough * 2)}${grain ? ' + ( lvG.w - 0.5 ) * 0.22 * lvGf' : ''}, 0.05, 1.0 );`)
+      .replace('#include <metalnessmap_fragment>', shift(CH.metalnessmap_fragment))
+      .replace('#include <emissivemap_fragment>', shift(CH.emissivemap_fragment))
+      .replace('#include <normal_fragment_maps>', shift(CH.normal_fragment_maps).replace('mapN.xy *= normalScale;', `
       ${detail ? `vec2 lvN = texture2D( normalMap, vec2( -vNormalMapUv.y, vNormalMapUv.x ) * ${f(dscale)} + 0.21 ).xy * 2.0 - 1.0; mapN.xy += vec2( lvN.y, -lvN.x ) * ${f(detail)};` : ''}
       ${tiles ? `mapN.xy += lvH.xy * ${f(lean * 2)};` : ''}
+      ${grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
       mapN.xy *= normalScale;`));
   };
   mat.customProgramCacheKey = () => key;
@@ -590,35 +634,41 @@ function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale =
 
 // ───────────────────────────── the export ─────────────────────────────
 export function makeMaterials(opts = {}) {
-  const t0 = performance.now(), big = { high: 1024, med: 512, low: 256 }[opts.quality ?? 'high'] ?? 1024, half = big >> 1, small = Math.max(128, big >> 2), aniso = opts.anisotropy ?? 4, M = {}, texs = [], times = {};
+  // sizes in pixels of one copy of a pattern. wide: the patterns that cover 2.4 m or more (whitewash, plaster, stone, flags), which
+  // would otherwise have the fewest pixels to the metre; big: the other main surfaces; half and small: the rest
+  const SZ = { ultra: [2048, 2048, 1024], high: [2048, 1024, 512], med: [1024, 1024, 512], low: [512, 512, 256] }[opts.quality ?? 'high'] ?? [2048, 1024, 512];
+  const t0 = performance.now(), [wide, big, half] = SZ, small = Math.max(128, half >> 1), aniso = opts.anisotropy ?? 4, M = {}, texs = [], times = {}, deep = opts.relief ?? (opts.quality === 'ultra' || (opts.quality ?? 'high') === 'high');
+  const GT = grainTex(aniso); texs.push(GT);
   const tex = (data, n, metres, srgb) => { const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / metres); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t); return t; };
   const put = (name, s, p = {}, rich = null) => {
     const w = METRES[name], N = s.N, { tilt = 0, bump = 1, ...rest } = p;
-    if (!s.nt) { const d = normals(s.H, N, w, s.ID, tilt, bump); if (s.F) for (let i = 0; i < s.F.length; i++) d[i * 4 + 3] = s.F[i]; s.nt = tex(d, N, w); }
+    if (!s.nt) { const d = normals(s.H, N, w, s.ID, tilt, bump); if (s.F) for (let i = 0; i < s.F.length; i++) d[i * 4 + 3] = s.F[i];
+      else { let lo = Infinity, hi = -Infinity; const H = s.H; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h < lo) lo = h; if (h > hi) hi = h; } const k = 255 / (hi - lo || 1); for (let i = 0; i < H.length; i++) d[i * 4 + 3] = (H[i] - lo) * k; s.depth = Math.min(0.05, hi - lo); }   // height, for relief
+      s.nt = tex(d, N, w); }
     const mat = new THREE.MeshStandardMaterial({ name, color: 0xffffff, roughness: 1, metalness: 0, map: tex(s.C, N, w, true), normalMap: s.nt, roughnessMap: s.rt ?? (s.rt = tex(roughMetal(s.R, s.Me, N), N >> 1, w)), ...rest });
     if (s.Me) { mat.metalness = 1; mat.metalnessMap = mat.roughnessMap; }
-    if (rich) enrich(mat, rich);
+    if (rich) enrich(mat, { ...rich, grainTex: GT, gscale: w / 0.3, relief: deep && rich.relief && s.depth ? rich.relief * s.depth / w : 0 });
     M[name] = mat; return mat;
   };
   let last = performance.now(); const lap = n => { const t = performance.now(); times[n] = +(t - last).toFixed(1); last = t; }, D = THREE.DoubleSide;
-  fields(big); fields(half); fields(small); lap('noise');
+  fields(wide); fields(big); fields(half); fields(small); lap('noise');
 
-  put('cal', paintCal(big), {}, { macro: 0.07, mscale: 0.29, rough: 0.05, detail: 0.55, dscale: 5.3 }); lap('cal');
-  { const s = paintPlaster(big), rich = { macro: 0.12, mscale: 0.27, rough: 0.05, detail: 0.5, dscale: 4.7 }; put('albero', s, {}, { ...rich, heal: 0xd69f46 }); s.C = s.C2; put('almagra', s, {}, { ...rich, heal: 0x8d3427 }); } lap('albero+almagra');
-  put('ladrillo', paintLadrillo(big), { tilt: 0.03 }, { macro: 0.16, mscale: 0.23, rough: 0.04 }); lap('ladrillo');
-  { const s = paintPiedra(big), rich = { macro: 0.24, mscale: 0.27, rough: 0.05 }; put('piedra', s, { tilt: 0.02 }, rich); s.C = s.C2; s.R = s.R2; s.rt = null; put('piedraHumeda', s, {}, { ...rich, macro: 0.25, rough: 0.16 }); } lap('piedra+humeda');
-  put('adoquin', paintAdoquin(big), { tilt: 0.06 }, { macro: 0.18, mscale: 0.21, rough: 0.14 }); lap('adoquin');
-  put('losa', paintLosa(big), { tilt: 0.012 }, { macro: 0.12, mscale: 0.29, rough: 0.12 }); lap('losa');
-  put('barro', paintBarro(big), { tilt: 0.02 }, { macro: 0.14, mscale: 0.23, rough: 0.12 }); lap('barro');
+  put('cal', paintCal(wide), {}, { macro: 0.07, mscale: 0.29, rough: 0.05, detail: 0.45, dscale: 5.3, grain: 0.35 }); lap('cal');
+  { const s = paintPlaster(wide), rich = { macro: 0.12, mscale: 0.27, rough: 0.05, detail: 0.4, dscale: 4.7, grain: 0.4 }; put('albero', s, {}, { ...rich, heal: 0xd69f46 }); s.C = s.C2; put('almagra', s, {}, { ...rich, heal: 0x8d3427 }); } lap('albero+almagra');
+  put('ladrillo', paintLadrillo(big), { tilt: 0.03 }, { macro: 0.16, mscale: 0.23, rough: 0.04, grain: 0.55, relief: 1 }); lap('ladrillo');
+  { const s = paintPiedra(wide), rich = { macro: 0.24, mscale: 0.27, rough: 0.05, grain: 0.6, relief: 1 }; put('piedra', s, { tilt: 0.02 }, rich); s.C = s.C2; s.R = s.R2; s.rt = null; put('piedraHumeda', s, {}, { ...rich, macro: 0.25, rough: 0.16 }); } lap('piedra+humeda');
+  put('adoquin', paintAdoquin(big), { tilt: 0.06 }, { macro: 0.18, mscale: 0.21, rough: 0.14, grain: 0.6, relief: 1.2 }); lap('adoquin');
+  put('losa', paintLosa(wide), { tilt: 0.012 }, { macro: 0.12, mscale: 0.29, rough: 0.12, grain: 0.5, relief: 1 }); lap('losa');
+  put('barro', paintBarro(big), { tilt: 0.02 }, { macro: 0.14, mscale: 0.23, rough: 0.12, grain: 0.45, relief: 1 }); lap('barro');
   put('azulejoA', paintAzulejoA(big), { tilt: 0.012 }, { macro: 0.07, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.07 }); lap('azulejoA');
   put('azulejoB', paintAzulejoB(big), { tilt: 0.04 }, { macro: 0.08, mscale: 0.19, rough: 0.05 }); lap('azulejoB');
   put('azulejoC', paintAzulejoC(big), { tilt: 0.012 }, { macro: 0.06, mscale: 0.17, rough: 0.05, tiles: 4, lean: 0.028, tone: 0.05 }); lap('azulejoC');
-  put('yeso', paintYeso(big), {}, { macro: 0.1, mscale: 0.19, rough: 0.05 }); lap('yeso');
-  put('teja', paintTeja(big), { tilt: 0.04 }, { macro: 0.18, mscale: 0.23, rough: 0.04 }); lap('teja');
+  put('yeso', paintYeso(big), {}, { macro: 0.1, mscale: 0.19, rough: 0.05, grain: 0.25 }); lap('yeso');
+  put('teja', paintTeja(big), { tilt: 0.04 }, { macro: 0.18, mscale: 0.23, rough: 0.04, grain: 0.45, relief: 1 }); lap('teja');
 
-  put('tierra', paintTierra(half), {}, { macro: 0.12, mscale: 0.23, detail: 0.5, dscale: 3.7 });
-  put('madera', paintMadera(half, METRES.madera, 8, 51, [80, 51, 33], { vary: 0.34, knots: 0.6, wave: 30, rings: 9, ring: 0.14, crack: 0.8, relief: 1, rough: 0.62 }), { tilt: 0.02 }, { macro: 0.14, mscale: 0.27, rough: 0.08 });
-  put('maderaClara', paintMadera(half, METRES.maderaClara, 8, 57, [176, 134, 88], { vary: 0.22, knots: 0.7, wave: 24, rings: 11, ring: 0.12, crack: 0.45, relief: 0.8, rough: 0.76 }), { tilt: 0.02 }, { macro: 0.12, mscale: 0.27, rough: 0.05 });
+  put('tierra', paintTierra(big), {}, { macro: 0.12, mscale: 0.23, detail: 0.5, dscale: 3.7, grain: 0.6 });
+  put('madera', paintMadera(big, METRES.madera, 8, 51, [80, 51, 33], { vary: 0.34, knots: 0.6, wave: 30, rings: 9, ring: 0.14, crack: 0.8, relief: 1, rough: 0.62 }), { tilt: 0.02 }, { macro: 0.14, mscale: 0.27, rough: 0.08, grain: 0.3 });
+  put('maderaClara', paintMadera(big, METRES.maderaClara, 8, 57, [176, 134, 88], { vary: 0.22, knots: 0.7, wave: 24, rings: 11, ring: 0.12, crack: 0.45, relief: 0.8, rough: 0.76 }), { tilt: 0.02 }, { macro: 0.12, mscale: 0.27, rough: 0.05, grain: 0.3 });
   put('tronco', paintTronco(half)); lap('tierra+wood');
   put('hierro', paintHierro(half), { metalness: 0.85 }); put('bronce', paintBronce(half), {}, { macro: 0.16, mscale: 0.29, rough: 0.08 }); put('oro', paintOro(half), { metalness: 1, tilt: 0.03 }); put('plata', paintPlata(half), { metalness: 1 }); put('marmol', paintMarmol(half), {}, { macro: 0.05, mscale: 0.31, rough: 0.03 }); lap('metals+marble');
   put('toldo', paintToldo(half), { side: D }, { macro: 0.1, mscale: 0.27 }); put('tela', paintTela(half), { side: D }, { macro: 0.12, mscale: 0.21 }); put('hoja', paintHoja(half), { side: D }, { macro: 0.2, mscale: 0.31 }); lap('cloth+leaf');
@@ -627,10 +677,10 @@ export function makeMaterials(opts = {}) {
   M.llama = new THREE.MeshStandardMaterial({ name: 'llama', color: 0xffd08a, roughness: 1, metalness: 0, emissive: 0xffc06a, emissiveIntensity: 8 }); lap('small');
   FIELDS = {}; POOL = {}; // the noise and the work buffers are not needed any more
 
-  const ms = performance.now() - t0; console.log(`mats: ${Object.keys(M).length} materials at ${big}px in ${ms.toFixed(0)} ms`);
+  const ms = performance.now() - t0; console.log(`mats: ${Object.keys(M).length} materials at ${wide}/${big}/${half}px${deep ? ', with relief' : ''} in ${ms.toFixed(0)} ms`);
   // not enumerable, so that a loop over M sees materials only
   Object.defineProperty(M, 'dispose', { value() { for (const k in M) M[k].dispose(); for (const t of texs) t.dispose(); } });
-  Object.defineProperty(M, 'info', { value: { ms, times, size: big } });
+  Object.defineProperty(M, 'info', { value: { ms, times, size: big, wide, relief: deep } });
   return M;
 }
 

@@ -55,7 +55,7 @@ function cams(g) {
   at('camRaja', 1.5, 2, 26); at('rajaL', 1, 25, -2); at('camMisa', -23.4, 5.2, -21.4); at('camMisaL', -33, 7.5, -29); at('camReloj', 1.4, 8, -34); pts.relojL = H(g).reloj.position?.clone?.() ?? H(g).reloj.anchor?.('x') ?? new THREE.Vector3(0, UP + 14, -47); at('camFila', 1.6, 2.7, 4); at('camFilaL', -6, 1.4, -14);
   at('camOrgano', -27.2, TERR + 2, -22.6); at('camOrgano2', -29.6, TERR + 1.75, -23.8); at('camTubos', -24.6, TERR + 1.7, -23); at('camTubosL', -34, TERR + 7, -28.5); at('camCae', -23.4, TERR + 1.9, -26.4);
   at('camAbre', 1.2, UP + 1.7, -33.5); at('camAbreL', 0, UP + 4.4, -48); at('camMarcha', 3.6, UP + 1.7, -45.5); at('calleCam', -2.2, UP + 1.75, -73.4); at('calleCam2', 4.4, UP + 1.6, -72); at('calleL', -3.4, UP + 1, -64); at('cintaCam', 0.8, UP + 1.6, -80.5); at('cintaL', 0, UP + 0.9, -75.4); at('camEscalon', 1.6, UP + 1.15, -33.6);
-  see('camRey', 'cabeza', 1.9, 0.35, 0.05); see('camRey2', 'cabeza', 3.6, 2.4, 0.9); see('camTres', 'madeja'); see('camLucero', 'lucero', 2.3, 0.6, -0.1); see('camLucero2', 'lucero', 2.3, -0.6, -0.1);
+  see('camRey', 'cabeza', 2, 0.35, -0.42); see('camRey2', 'cabeza', 3.6, 2.4, 0.5); Object.defineProperty(pts, 'reyL', { configurable: true, enumerable: true, get() { const a = g.actor('cabeza'); return a ? a.head.setY(a.vis.y + a.height * 0.45) : g.pt('rey'); } }); see('camTres', 'madeja'); see('camLucero', 'lucero', 2.3, 0.6, -0.1); see('camLucero2', 'lucero', 2.3, -0.6, -0.1);
   for (const [n, id] of [['camPaqui', 'paqui'], ['camPaqui2', 'paqui'], ['camOrtiz', 'ortiz'], ['camOrtiz2', 'ortiz'], ['camGente', 'rocio'], ['camGente2', 'blanca'], ['camGente3', 'gines'], ['camMateo', 'mateo'], ['camMateo2', 'mateo'], ['camTieso', 'tieso'], ['camTieso2', 'tieso'], ['camSeno', 'seno'], ['camNino', 'nino'], ['camSop', 'rocio'], ['camSop2', 'custodio'], ['camSop3', 'benitez']]) see(n, id, id === 'mateo' ? 2.8 : 2.1);
   see('camEspe', 'espe', 2.1, 0.7, 0); see('camEspe2', 'espe', 2.3, -0.9, 0); see('camOido', 'espe', 1.5, 1.6, 0);
 }
@@ -123,7 +123,7 @@ export default {
         const o = g.actor('ortiz'), b = g.actor('benitez'); o.face(g.player.pos); b.face(g.player.pos);
         await g.say('cedula'); g.sfx('staff', 'ortiz'); o.face(-PI / 2); g.objective('Pasa entre las filas', 'gradas'); bg(g.say('filas', { free: true, cam: 'keep' }));
         const lines = [['f1', 'Haga usté el favor de pasar por en medio.'], ['c1', '¡Es la de la chaqueta amarilla! ¡La que abre!'], ['f4', 'La vista al frente, compañero.'], ['c2', '¡Quilla, no les abras!'], ['f5', '¿Esa es? Me la hacía más alta.'], ['c5', '¡O ábreles, que se vayan!'], ['f8', 'Bajo techo no se corre, señorita.']];
-        bg((async () => { for (const [id, t] of lines) { await g.until(() => g.player.pos.distanceTo(g.actor(id).pos) < 6.5, { timeout: 40, label: 'fila' }).catch(() => {}); if (g.player.pos.z > -20) g.bark('@' + id, t, 3); await g.wait(1.4); } })());
+        bg((async () => { for (const [id, t] of lines) { await g.until(() => g.player.pos.z < -19 || g.player.pos.distanceTo(g.actor(id)?.pos ?? g.player.pos) < 6.5, { timeout: 1e9, label: 'fila' }); if (g.player.pos.z < -19) return; g.bark('@' + id, t, 3); await g.wait(1.4); } })());
         await g.reach('gradas', { r: 2.6 }); g.objective('Sube los escalones', 'alto'); await g.reach('alto', { r: 2.4 }); g.objective(null);
       } },
 

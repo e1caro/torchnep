@@ -215,7 +215,7 @@ export default {
       } },
 
     { id: 'postigo', at: 'callejon',
-      setup(g) { madeja(g, 'callejon'); thread(g); giganta(g, 'gigantaP', { fixed: true }); g.flag('keys', 4); g.eng.game.hudCounts(); },
+      setup(g) { madeja(g, 'callejon'); giganta(g, 'gigantaP', { fixed: true }); thread(g); g.flag('keys', 4); g.eng.game.hudCounts(); },
       async run(g) {
         const w = g.world, H = w.handles, pl = g.player, m = g.actor('madeja'), B = g.actor('giganta'); g.music('abajo');
         g.objective('Llega al postigo', 'postigo'); await g.reach('postigo', { r: 1.9 }); m.stop(); m.walkTo(g.pt('madP'), { wait: false }); await g.say('postigo');
@@ -243,8 +243,8 @@ export default {
 
 /** Madeja's red thread on a bronze finger. It stays there. */
 function thread(g) {
-  const B = g.actor('giganta'); if (!B || B.hilo) return; if (g.resuming) g.flag('giganta_hilo', true); let hand = null; B.char.root.traverse(o => { if (!hand && /hand_?r|righthand|mano|hand/i.test(o.name)) hand = o; });
-  if (!hand) return; const r = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 6, 16), new THREE.MeshStandardMaterial({ color: 0xc01818, roughness: 0.8 })), s = hand.getWorldScale(V(1, 1, 1)); r.scale.setScalar(1 / Math.max(0.01, s.x)); hand.add(r); B.hilo = r;
+  const B = g.actor('giganta'); if (!B || B.hilo) return; if (g.resuming) g.flag('giganta_hilo', true); const hand = B.char.root.getObjectByName('faR') ?? B.char.root.getObjectByName('handR');
+  if (!hand) return; const r = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.006, 6, 16), new THREE.MeshStandardMaterial({ color: 0xc01818, roughness: 0.8 })), s = hand.getWorldScale(V(1, 1, 1)), d = B.char.root.getObjectByName('gaR')?.position; if (d && hand.name === 'faR') { r.quaternion.setFromUnitVectors(V(0, 0, 1), d.clone().normalize()); r.position.copy(d).multiplyScalar(0.55); } r.scale.setScalar(1 / Math.max(0.01, s.x)); hand.add(r); B.hilo = r;
 }
 /** Into the barred cart and through the door she opened herself; and who stays behind. */
 async function furgon(g) {

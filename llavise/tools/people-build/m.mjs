@@ -1,0 +1,3 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer';
+await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+let ref; for (const f of process.argv.slice(2)) { const d=await io.read(`src/rel/rocketbox-threejs-high/${f}.high.glb`); for(const s of d.getRoot().listSkins()){const j=s.listJoints().map(n=>n.getName()).join(); ref??=j; console.log(f,s.listJoints().length,j===ref)} if(f===process.argv[2]) console.log(d.getRoot().listMeshes()[0].getExtras().targetNames.join(' ')); }

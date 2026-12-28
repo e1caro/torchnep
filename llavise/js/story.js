@@ -47,7 +47,7 @@ export class StoryBook {
           if (m && !/^(https?|\d+)$/.test(m[1])) { who = m[1].trim(); text = m[2]; key = ALIAS[norm(who)] ?? norm(who); }
           talkOff();
           const actor = key === 'espe' ? eng.player : (key ? eng.actors.get(key) : null);
-          if (actor) { actor.talk = true; spoke.push(actor); speaker = actor; if (key !== 'espe') lastOther = actor; }
+          if (actor) { actor.talk = true; spoke.push(actor); speaker = actor; if (key !== 'espe') lastOther = actor; } eng.gfx.subject = actor ?? eng.gfx.subject;
           if (mode === 'auto' && actor) this.frame(actor, key === 'espe' ? lastOther : eng.player);
           // the others look at whoever is speaking
           if (actor) { for (const a of eng.actors.list) if (!a.isFolk && a !== actor && a.pos.distanceTo(actor.pos) < 9) a.look = actor.head; if (actor !== eng.player) { eng.player.look = actor.head; } else if (lastOther) eng.player.look = lastOther.head; }
@@ -60,7 +60,7 @@ export class StoryBook {
         story.ChooseChoiceIndex(Math.max(0, Math.min(ch.length - 1, i)));
       }
     } finally {
-      talkOff(); ui.lineOff?.(); eng.audio?.duck?.(1); eng.player.look = null; for (const a of eng.actors.list) if (!a.enemy) a.look = null;
+      talkOff(); eng.gfx.subject = null; ui.lineOff?.(); eng.audio?.duck?.(1); eng.player.look = null; for (const a of eng.actors.list) if (!a.enemy) a.look = null;
       for (const n of names) { try { const v = vars[n]; if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') G.state.flags[n] = v; } catch (e) { /* skip lists */ } }
       if (mode === 'auto' && !G.inShot) eng.cam.release();
     }
