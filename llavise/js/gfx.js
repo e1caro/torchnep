@@ -253,7 +253,7 @@ export class Gfx {
       m.userData.fill = true; m.emissiveMap = m.map; m.emissive.setRGB(k * m.color.r, k * m.color.g, k * 1.12 * m.color.b); m.emissiveIntensity = this.fillK; m.needsUpdate = true; this.fillMats.add(m); } });
   }
   setLamps(lamps) {
-    this.lamps = lamps;
+    this.lamps = lamps; for (const p of this.pool ?? []) if (p.userData.lamp >= lamps.length || p.userData.next >= lamps.length) { p.userData.lamp = p.userData.next = -1; p.userData.k = 0; p.intensity = 0; }   // a pool light may hold a number past the end of the new list
     for (const o of [this.glow, this.pools]) if (o) { this.world.remove(o); o.geometry.dispose(); o.material.dispose(); } this.glow = this.pools = null;   // called again when a level adds shafts or changes a lamp: replace, never pile up
     if (!lamps.length) return;
     const n = lamps.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), c = new THREE.Color();
@@ -363,7 +363,7 @@ export class Gfx {
     }
     for (const p of P) {
       const u = p.userData;
-      if (u.next !== u.lamp) { u.k = Math.max(0, u.k - dt * 5); if (u.k === 0) { u.lamp = u.next ?? -1; if (u.lamp >= 0) { const l = L[u.lamp]; p.position.copy(l.pos); p.color.set(l.color ?? 0xffb45e); p.distance = (l.range ?? 9) * 1.5; u.base = (l.intensity ?? 1) * 16; u.ph = Math.random() * 10; } } }
+      if (u.next !== u.lamp) { u.k = Math.max(0, u.k - dt * 5); if (u.k === 0) { u.lamp = u.next ?? -1; if (u.lamp >= 0 && !L[u.lamp]) u.lamp = u.next = -1; if (u.lamp >= 0) { const l = L[u.lamp]; p.position.copy(l.pos); p.color.set(l.color ?? 0xffb45e); p.distance = (l.range ?? 9) * 1.5; u.base = (l.intensity ?? 1) * 16; u.ph = Math.random() * 10; } } }
       else if (u.lamp >= 0) u.k = Math.min(1, u.k + dt * 4);
       const fl = 1 + 0.06 * Math.sin(this.time * 9 + (u.ph ?? 0)) + 0.04 * Math.sin(this.time * 23.7 + (u.ph ?? 0) * 3);
       p.intensity = u.lamp >= 0 ? (u.base ?? 12) * u.k * fl * this.mood.lampI : 0;

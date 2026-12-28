@@ -53,7 +53,7 @@ async function start(saved) {
   ev.on('quality', () => { setQuality(opts.quality); gfx.resize(); });
   ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
-  ev.on('finished', () => { playing = false; title(); });
+  ev.on('finished', () => { playing = false; if (!eng.bot) title(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { audio?.pause?.(true); } else if (!ui.paused) audio?.pause?.(false); });
 
   async function title() {
