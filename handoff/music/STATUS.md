@@ -1,7 +1,7 @@
 # Music of Llavisé: where it stands (28 December, 09:06 UTC)
 
-**Nobody has listened to any of this yet.** Every judgement below comes from measurements and logs. The first thing to do is to listen, starting with
-`llavise/assets/music/llavise.mp3`, and to ask the player.
+**The player listened to the 34 files on 28 December and approved them** («estan bbien, subelos para que la otra sesion los utilice»). The judgements
+below come from measurements and logs made before that.
 
 ## What the player asked for, in order (the later one wins)
 
