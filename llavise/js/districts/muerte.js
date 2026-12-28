@@ -59,7 +59,7 @@ export default {
     const VOID = [[105.6, -75, 108.8, -38], [92, -63.7, 106, -60.3], [105.6, -41.2, 117.4, -37.8], [114, -41, 117.4, -31], [106.4, 50.8, 113.8, 61.4], [40, 48.5, 56, 65.4], [35, 44.8, 51, 48.8], [69, -44.6, 75.4, -40.4]];
     const PLAY = [[92.3, -104, 116.2, -95], [80, -95.6, 116.2, -31], [83, -34, 133.4, 53], [83, 53, 119.4, 80], [54, -30, 100, 75], [24.4, -53, 70, -11], [25, -20, 37, 55.5]], inside = (R, x, z) => R.some(r => x > r[0] && x < r[2] && z > r[1] && z < r[3]);
     let fronts = plan.fronts.filter(f => inside(PLAY, f[1], f[2]) && !(f[0] === 'end' && f[2] < -53) && !(f[2] < -98 && f[1] > 102.4));
-    for (const g of [[107.2, -74.6, 1.5], [91.8, -62, 1.5], [115.6, -31.6, 1.4], [106.2, 55.8, 4.9], [56, 62.5, 1.55], [34.4, 46.8, 1.5], [68.8, -42.5, 1.6]]) fronts = gap(fronts, ...g);
+    for (const g of [[107.2, -74.6, 1.5], [91.8, -62, 1.5], [115.6, -31.6, 1.4], [106.2, 55.8, 4.9], [56, 62.5, 1.55], [34.4, 46.8, 1.5], [68.8, -42.5, 1.6], [91.7, -16.4, 1.35]]) fronts = gap(fronts, ...g);
     // a house gives up its depth rather than stand in somebody's lane
     for (const f of fronts) { const s = Math.sin(f[4] * RAD), c = Math.cos(f[4] * RAD); let d = f[5]; const hit = d => { for (let t = 0.3; t <= d; t += 0.35) for (let u = -0.48; u <= 0.49; u += 0.16) if (inside(VOID, f[1] - s * t + c * u * f[3], f[2] - c * t - s * u * f[3])) return true; return false; }; while (d > 0.5 && hit(d)) d -= 0.5; f[5] = Math.max(0.5, d); }
     // two passages have no house fronts, only walls: the roofed-over Calle Pimienta and the Apeadero
@@ -128,6 +128,16 @@ export default {
     w.add(U.fountain({ kind: 'patio' }), 102.6, -12.5, 0); w.point('fuente', 102.6, -12.5, 0);
     [[104.4, -17.6], [99.6, -7.6], [105.4, -7.4], [96, -14], [110.6, -21], [111, -10], [93, -3.6], [108.6, 0.4], [100.4, -22.6]].forEach(([x, z], i) => w.add(P.naranjo({ seed: 51 + i, h: 4.4 + (i % 3) * 0.3 }), x, z, i * 47));
     w.add(tune(P.farol({ kind: 'post' }), { k: 0.8, range: 9 }), 104.8, -19.6, 0); w.add(tune(P.farol({ kind: 'post' }), { k: 0.8, range: 9 }), 101.2, -5.2, 0); w.point('plaza1', 98.6, -21.6, 0, 0); w.point('bocaB', 97.2, 2, 0, 0);
+    // between two houses, a door that was shut in 1492 and never opened with its own key again: swept, with the broom still there, and the slot of the mezuzah in the jamb
+    F = framed(w, 91.7, -16.4, 71.44);
+    F.add(K.wall({ w: 2.72, h: 4.5, t: 0.5, mat: 'cal', zocalo: 'albero', zocaloH: 0.9, coping: 'teja', openings: [{ x: 0, w: 0.95, h: 1.95 }] }), 0, -0.18, 0); const vieja = F.add(K.door({ w: 0.95, h: 1.95, kind: 'plank', frame: 'piedra', t: 0.5 }), 0, -0.18, 0); F.box('negro', [2.6, 4.3, 0.1], [0, 2.15, -0.75]);
+    put('piedra', [1.5, 0.13, 0.5], [0, 0.065, 0.3]); put('negro', [0.035, 0.15, 0.02], [0.64, 1.5, 0.137], 0, { tilt: [0, 0.35] });
+    put('maderaClara', [0.03, 1.35, 0.03], [-0.98, 0.78, 0.2], 0, { tilt: [-0.14, 0.05] }); put('esparto' in M ? 'esparto' : 'maderaClara', [0.3, 0.3, 0.07], [-0.95, 0.16, 0.29], 0, { tilt: [-0.14, 0.05] });
+    F.add(P.maceta({ kind: 'floor', seed: 12 }), 1.12, 0.32, 40); wallLamp(-0.62, 0.08, 0, { k: 0.95, range: 7, y: 2.5 });
+    F.point('sefardi', -0.55, 1.05, 0, 150); F.point('sefEspe', 1.35, 1.75, 0, 240); F.point('sefMad0', -1.75, 2.0, 0, 140); F.point('sefMad1', 0.42, 0.98, 0, 180); F.point('sefACam', 2.7, 4.3, 1.5); F.point('sefMira', -0.1, 0.6, 1.25); F.point('sefCerrCam', -0.3, 0.68, 1.27); { const l = vieja.anchor('lock'); w.point('sefCerradura', l.x, l.z, l.y, 71.44); }
+    F = framed(w, 95.62, 4.76, 173.74);      // the tile of Calle Vida, at the very corner of the Calle de la Muerte, with a lamp that somebody keeps
+    { const l = F.at(0, 0.02); w.sign('Vida', l[0], 1.72, l[1], 173.74, { w: 0.42, h: 0.3 }); } put('ladrillo', [0.26, 0.05, 0.16], [-0.42, 1.38, 0.08]); { const c = P.candil(); c.userData.lights = []; F.add(c, -0.42, 0.09, 0, 1.4); F.lamp([-0.5, 1.75, 0.85], { color: WARM, intensity: 0.42, range: 5 }); } F.point('vida', 0, 0.5, 0, 180); F.point('vidaEspe', 0.25, 1.35, 0, 190); F.point('vidaCam', -0.95, 1.9, 1.72); F.point('vidaTeja', -0.05, 0, 1.68);
+    F = w;
     const chair = U2.patrolChair(); chair.userData.lights = []; w.add(chair, 104.4, 3.4, 86); const beacon = chair.getObjectByName('beacon'), siren = w.lamp([104.4, 2.5, 3.4], { color: 0xff4a32, intensity: 0.5, range: 7 });
 
     // ---------- Calle Susona: the checkpoint. Its cold lamps reach from wall to wall ----------

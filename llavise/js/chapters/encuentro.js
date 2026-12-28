@@ -18,3 +18,6 @@ export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, 
   if (stand) it.stand = g.pt(stand);      // the test player comes to the mark, not to the person
   return it;
 }
+
+/** Put a small thing in somebody's right hand: its +Y runs along the fingers. at: how far along it the hand closes, in metres. */
+export function inHand(g, id, thing, at = 0, [x, z] = [0, 0]) { const h = g.actor(id)?.char?.handR; if (!h) return thing; thing.rotation.z = Math.PI; thing.position.set(x, at, z); h.add(thing); return thing; }

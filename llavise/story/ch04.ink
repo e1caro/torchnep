@@ -287,8 +287,8 @@ Giganta: Eso es viento. # sfx:wind_gust
 // ---------- encuentros que se pueden pasar de largo (los ganchos, en handoff/story/HOOKS_A.md) ----------
 
 === vida ===
-Un azulejo de calle, chico: «Vida». # codex:calle_vida
-Espe: Mira tú. La calle Vida, al lao mismo de la Calle de la Muerte.
+Un azulejo de calle, chico, que pone «Vida». # codex:calle_vida
+Espe: Mira tú. La calle Vida, al lao mismo de la Calle de la Muerte. # cam:auto
 Madeja: Son vecinas. Se prestan la sal.
 -> END
 
@@ -314,17 +314,17 @@ Columnas: Si pasas, dales recuerdos. Diles que aquí siguen los dos boquetes. Qu
 
 === sefardi ===
 Un hombre mayor, con abrigo de viaje y un fez doblao en el bolsillo, delante de una puerta chica. Lleva una llave en la palma como quien lleva un pájaro.
-Espe: Buenas noches. ¿Se le ha atrancao? Soy cerrajera.
+Espe: Buenas noches. ¿Se le ha atrancao? Soy cerrajera. # cam:auto # pose:viajero
 Viajero: Buenas noches, sinyora. No kero ke me la avran. Kero ke la yave dé la vuelta. # codex:llave_juderia
 Viajero: Es la yave de muestra kaza. La tuvo mi madre, i la madre de mi madre. Kinyentos anyos en un kashón, en Salonik, embuelta en un panyo.
 Espe: Y ha venío usté desde Salónica con ella.
 Viajero: Kuando avia kamino. Yegí la notche antes de ke serraran. Agora no puedo tornar, i no me pesa.
-A Espe se le va la mano sola a las ganzúas. Mira la cerradura, mira la llave, y las suelta. # sfx:pin_set
-Espe: Esa cerradura no es de entonces, caballero. La habrán cambiao veinte veces.
-Viajero: Lo sé. I la puerta tambien. Ama la kaye es esta.
-Madeja: ¿Me deja usté? # pose:madeja:hold
-Madeja pone la mano encima de la de él. La llave entra donde no tenía que entrar, y da la vuelta entera. # sfx:lock_shut # pose:madeja
-Madeja: Ya está cerrá. Con su llave, y por el de la casa.
+A Espe se le va la mano sola a las ganzúas. Mira la cerradura, mira la llave, y las suelta. # sfx:pin_set # shot:sefCerr:sefCerradura:34
+Espe: Esa cerradura no es de entonces, caballero. La habrán cambiao veinte veces. # cam:auto
+Viajero: Lo sé. I la puerta tambien. Ama la kaye es esta. # walk:madeja:sefMad1
+Madeja: ¿Me deja usté? # pose:viajero:point # pose:madeja:point
+Madeja pone la mano encima de la de él. La llave entra donde no tenía que entrar, y da la vuelta entera. # sfx:lock_shut # pose:madeja # shot:sefCerr:sefCerradura:34
+Madeja: Ya está cerrá. Con su llave, y por el de la casa. # cam:auto # pose:viajero
 Viajero: Ansina la desharon eyos. Barrida, i serrada. ...Munchas grasias, ija.
-Por una vez en la vida, Espe no dice cuánto es.
+Por una vez en la vida, Espe no dice cuánto es. # shot:sefA:sefMira:36
 -> END
