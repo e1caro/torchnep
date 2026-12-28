@@ -23,7 +23,8 @@ export class Input {
     this.wantLock = false; this.dragLook = false;
     if (this.touch) this.setupTouch();
   }
-  lock() { try { const p = this.canvas.requestPointerLock?.(); p?.catch?.(() => { this.dragLook = true; }); } catch (e) { this.dragLook = true; } }
+  // A page driven by a test never takes the pointer: Chrome would hold the real mouse of the person at that computer inside the test's window, even with no window to see.
+  lock() { if (navigator.webdriver || /[?&]bot=/.test(location.search)) { this.dragLook = true; return; } try { const p = this.canvas.requestPointerLock?.(); p?.catch?.(() => { this.dragLook = true; }); } catch (e) { this.dragLook = true; } }
   unlock() { try { document.exitPointerLock?.(); } catch (e) { /* not locked */ } }
 
   setupTouch() {
