@@ -4,24 +4,24 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, ev, opts, saveOpts, isTouch, rng } from './core.js';
 import { openLock } from './lock.js';
-import { tile, hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
-import { rotulo, losa, logoSVG } from './azulejo.js';
+import { hasTile, chapterInfo, ACTS, KNOT } from './emblems.js';
+import { rotulo, losa, losaSVG, foto, FOTOS } from './azulejo.js';
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null && text !== '') e.textContent = text; return e; };
 const put = (parent, ...kids) => { for (const k of kids) if (k != null) parent.append(k); return parent; };
 const byId = (id) => document.getElementById(id);
 const ICON = {   // fixed drawings, 24 x 24, stroked in the current colour
-  orange: '<circle cx="12" cy="13.5" r="7" fill="currentColor" fill-opacity=".85"/><path d="M12 6.5C12 4.4 13.6 3 16 3c-.2 2.2-1.6 3.5-4 3.5z" stroke="#7fc98f" fill="#1f7a5a"/>',
-  duende: '<path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2-2.2 7.3-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor" stroke="none"/>',
-  tile: '<rect x="4" y="4" width="16" height="16"/><path d="M12 4l8 8-8 8-8-8z"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
-  key: '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21m-3 0v3.5M15 12v2.5"/>',
   hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-2.6 0-4-1-5.4-3.2L4 15.3a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${ICON[name] ?? ''}</svg>`; return s; };   // only the fixed table above, never data
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
-const logo = () => art('', logoSVG().svg).firstChild;
+const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az'); s.style.setProperty('--k', TESELA[name]); return s; };   // the same four as fired tiles
+/** The photograph of a chapter's tile; raw: as it stands before its glaze, for a chapter not reached. */
+export function emblema(id, raw = false) { const i = hasTile(id) ? id === 'ch12b' ? 12 : +id.slice(2) - 1 : -1; if (i < 0) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
+/** The wall behind the title, one photograph for each shape of screen (index.html shows the same one while the game loads): its size, then the middle and
+ *  the width of the street sign in parts of it, and the part of what does not fit that is cut off on the left and above (object-position in ui.css). */
+const MUROS = { muro: [1920, 1080, 0.325, 0.215, 0.40, 0.2, 0.1], muro_v: [1080, 2280, 0.5, 0.15, 0.86, 0.5, 0], muro_l: [2000, 900, 0.275, 0.30, 0.42, 0, 0.3] }, V_TALL = '(orientation: portrait)', V_LOW = '(orientation: landscape) and (max-height: 480px)';
 const narrow = () => innerWidth < 700;
 const plaque = (cls, text, o = {}) => put(el('h2', cls), rotulo(text, { cols: narrow() ? 9 : 14, ...o }));   // a heading in tiles
 const paras = (parent, text) => { for (const t of String(text ?? '').split(/\n+/)) if (t.trim()) parent.append(el('p', '', t.trim())); return parent; };
@@ -55,7 +55,7 @@ export class UI {
     this.stack = []; this.inGame = null; this.marks = new Map(); this.awares = []; this.hudOn = false; this._paused = false; this._line = null; this._choice = null; this._lp = null; this._idle = 0; this._advAt = 0;
     this._last = performance.now(); this._dev = null; this._view = new THREE.Matrix4(); this._selfUnlock = 0; this._objective = null; this._counts = {}; this.cx = { entries: [], got: new Set() };
     this._st = { on: false, light: 0, alert: 0, tl: 0, ta: 0 }; this._gestured = false; this._moveAt = 0;
-    this.build(); this.applyOpts();
+    this.build(); this.applyOpts(); for (const n of ['atlas', 'losa', 'tinta']) foto(n);
     addEventListener('keydown', e => this._key(e), true); addEventListener('keyup', e => this._keyup(e), true);
     addEventListener('pointerdown', () => this._gesture(), true);
     addEventListener('blur', () => { this._lp?.blur(); });
@@ -65,6 +65,8 @@ export class UI {
   }
   get modal() { return this.stack.length > 0 || !!this._choice; }
   get paused() { return this._paused; }
+  /** The top screen hides the picture of the game altogether: nothing needs drawing behind it. */
+  get covered() { const c = this.stack.at(-1)?.el.classList; return !!c && (c.contains('title-scr') || c.contains('cap-scr')); }
   // inGame: set true or false to say whether pausing and mouse capture apply; left null they follow the HUD (set it true for cutscenes that hide the HUD)
   get playing() { return (this.inGame ?? this.hudOn) && !this.modal && !this.eng.fast; }
 
@@ -73,10 +75,10 @@ export class UI {
     const hud = this.hudEl = el('div'); hud.id = 'hud';
     this.objEl = put(el('div', 'obj'), el('div', 'obj-k', 'Objetivo'), this.objT = el('div', 'obj-t'));
     const counts = el('div', 'counts'); this.cnt = {};
-    for (const [k, ic] of [['oranges', 'orange'], ['duende', 'duende'], ['tiles', 'tile'], ['keys', 'key']]) { const c = el('div', 'cnt c-' + ic), v = el('span', '', '0'), s = el('small'); put(c, icon(ic), v, s); c.hidden = true; counts.append(c); this.cnt[k] = { el: c, v, s, val: null }; }
+    for (const [k, ic] of [['oranges', 'orange'], ['duende', 'duende'], ['tiles', 'tile'], ['keys', 'key']]) { const c = el('div', 'cnt c-' + ic), v = el('span', '', '0'), s = el('small'); put(c, tesela(ic), v, s); c.hidden = true; counts.append(c); this.cnt[k] = { el: c, v, s, val: null }; }
     this.promptEl = el('div'); this.promptEl.id = 'prompt'; put(this.promptEl, this.promptK = el('span', 'kc'), this.promptT = el('span'));
     this.stEl = el('div'); this.stEl.id = 'stealth';
-    this.stEl.innerHTML = '<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="rgba(6,8,28,.74)" stroke="rgba(239,231,214,.25)"/><circle class="st-ring" cx="27" cy="27" r="24" fill="none" stroke="#ffb45e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 27 27)"/><path class="st-lid" fill="rgba(6,8,28,.6)" stroke="#efe7d6" stroke-width="1.8" stroke-linejoin="round"/><circle class="st-iris" cx="27" cy="27" r="5" fill="#ffb45e"/></svg>';
+    this.stEl.innerHTML = '<div class="st-ojo"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="rgba(9,10,22,.8)"/><circle class="st-ring" cx="27" cy="27" r="24" fill="none" stroke="#ffb45e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 27 27)"/><path class="st-lid" fill="rgba(6,8,28,.6)" stroke="#efe7d6" stroke-width="1.8" stroke-linejoin="round"/><circle class="st-iris" cx="27" cy="27" r="5" fill="#ffb45e"/></svg></div>';
     this.stRing = this.stEl.querySelector('.st-ring'); this.stLid = this.stEl.querySelector('.st-lid'); this.stIris = this.stEl.querySelector('.st-iris'); this.stEl.append(this.stL = el('div', 'st-l'));
     this.markEl = el('div'); this.markEl.id = 'markers'; this.awEl = el('div'); this.awEl.id = 'awares';
     this.toastEl = el('div'); this.toastEl.id = 'toasts'; this.toastEl.setAttribute('role', 'status');
@@ -107,7 +109,7 @@ export class UI {
 
   // ------------------------------------------------------------------ loading
   /** The screen between chapters. id: the chapter being opened, for its tile. */
-  loading(on, title, id = null, sub = '') { if (on) { this._plate(id, title, sub); this.loadTile.innerHTML = tile(id); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
+  loading(on, title, id = null, sub = '') { if (on) { this._plate(id, title, sub); this.loadTile.replaceChildren(...[emblema(id)].filter(Boolean)); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
   /** The chapter's photograph (assets/placas, made by tools/pared) behind the loading screen; without it the drawn tiles stay. */
   _plate(id, title, sub) {
     const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
@@ -194,11 +196,12 @@ export class UI {
     const c = e.code; this._lp?.onKey(e, false);
     if (this._scope() && c === 'Space') e.preventDefault();
   }
-  _panel(title, sub, cls = '') { const p = el('div', 'panel ' + cls); if (title) p.append(plaque('p-title', title)); if (sub) p.append(el('div', 'p-sub', sub)); if (title) p.append(el('div', 'azu p-azu')); return p; }
+  /** A panel of one of the materials of ui.css (nogal, laton, papel). What it holds goes in p.b, which scrolls when it does not fit; p itself holds the frame and the foot. */
+  _panel(title, sub, cls = 'papel') { const p = el('div', 'panel ' + cls); p.append(p.b = el('div', 'p-b')); if (title) p.b.append(plaque('p-title', title)); if (sub) p.b.append(el('div', 'p-sub', sub)); return p; }
   _confirm(title, text, yes = 'Sí', no = 'No') {
     return new Promise(res => {
-      const p = this._panel(title), done = v => { this._pop(s); res(v); }; if (text) p.append(el('p', 'p-text', text));
-      p.append(put(el('div', 'p-foot'), this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true }), this._btn('btn warm', yes, () => done(true))));
+      const p = this._panel(title), done = v => { this._pop(s); res(v); }; if (text) p.b.append(Object.assign(el('p', 'p-text', text), { style: 'margin-top:20px' }));
+      p.b.append(put(el('div', 'p-foot'), this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true }), this._btn('btn warm', yes, () => done(true))));
       const s = this._push(p, { pause: this._paused, back: () => done(false) });
     });
   }
@@ -207,78 +210,87 @@ export class UI {
   menu({ canContinue = false, chapters = [], version = '', credits = null } = {}) {
     if (this.eng.fast) return Promise.resolve({ action: canContinue ? 'continue' : 'new' });
     return new Promise(res => {
-      const col = el('div', 't-col'), run = el('div', 't-run'), list = el('nav', 'mlist'), done = r => { this._pop(s); res(r); };
-      put(col, logo(), put(run, el('div', 't-tag', 'Sevilla tiene otra ciudá debajo. Alguien se ha dejao las puertas abiertas.'), list));
+      const col = el('div', 't-lado'), list = el('nav', 'mlist'), done = r => { removeEventListener('resize', fit); this._pop(s); res(r); };
       if (canContinue) list.append(this._btn('mbtn', 'Seguir pa\'lante', () => done({ action: 'continue' }), { def: true }));
       list.append(this._btn('mbtn', 'Partida nueva', async () => { if (canContinue && !(await this._confirm('¿Empezar de cero?', 'Se pierde to lo guardao.'))) return; done({ action: 'new' }); }));
       const ch = this._btn('mbtn', 'Capítulos', async () => { const id = await this._chapters(chapters); if (id != null) done({ action: 'chapter', chapter: id }); }); ch.disabled = !chapters.some(c => c.unlocked); list.append(ch);
       list.append(this._btn('mbtn', 'Códice', () => this._codex()), this._btn('mbtn', 'Ajustes', () => this._settings()), this._btn('mbtn', 'Créditos', () => this.credits(credits ?? CREDITS)));
       if (window.__desktop) list.append(this._btn('mbtn', 'Salir al escritorio', () => { try { window.__desktop.quit(); } catch (e) { /* the shell is gone already */ } }));   // the PC build only
-      const wrap = put(el('div', 't-wrap'), col, put(art('t-foot', KNOT), version ? el('span', '', String(version)) : null));
-      const s = this._push(wrap, { cls: 'title-scr', scrim: 'clear' });
+      this._losas(list); put(col, el('div', 't-tag', 'Sevilla tiene otra ciudá debajo. Alguien se ha dejao las puertas abiertas.'), list);
+      const wall = el('picture', 't-muro'), img = new Image(), src = (media, name) => { const e = document.createElement('source'); e.media = media; e.srcset = `${FOTOS}${name}.webp`; return e; }; img.alt = 'Llavisé'; put(wall, src(V_TALL, 'muro_v'), src(V_LOW, 'muro_l'), img); img.src = FOTOS + 'muro.webp';
+      const wrap = put(el('div', 't-wrap'), wall, col, put(art('t-foot', KNOT), version ? el('span', '', String(version)) : null)), fit = () => this._wall(wrap, list);
+      const s = this._push(wrap, { cls: 'title-scr', scrim: 'clear' }); fit(); addEventListener('resize', fit);
     });
   }
+  /** Where the street sign of the photograph falls on this screen, and slabs of the size that fits under it (beside it on a phone laid down). */
+  _wall(wrap, list) {
+    const name = matchMedia(V_TALL).matches ? 'muro_v' : matchMedia(V_LOW).matches ? 'muro_l' : 'muro', [w, h, cx, cy, pw, ox, oy] = MUROS[name], W = innerWidth, H = innerHeight, k = Math.max(W / w, H / h), sw = pw * w * k, sh = sw * 168 / 768, x = (W - w * k) * ox + cx * w * k - sw / 2, y = (H - h * k) * oy + cy * h * k - sh / 2;
+    const set = (a, v) => wrap.style.setProperty(a, v.toFixed(1) + 'px'), low = name === 'muro_l', n = list.children.length, r = +list.dataset.w; set('--px', x); set('--py', y); set('--pw', sw); set('--ph', sh);
+    const tag = list.previousSibling.offsetHeight, g1 = H * 0.026, g2 = H * 0.026, room = low ? H - 26 : H * (name === 'muro_v' ? 0.9 : 0.965) - y - sh - tag - g1 - g2, each = room / n, wide = low ? W - x - sw - W * 0.05 - 34 : sw;
+    const slab = Math.min(each * 0.84, H * (name === 'muro_v' ? 0.066 : low ? 0.15 : 0.072), wide / r * 136 / 92), gap = Math.min(each - slab, slab * 0.3); set('--g1', g1); set('--g2', g2); set('--st', slab * 92 / 136); set('--gap', gap);
+  }
+  /** Turns the entries of a menu into glazed slabs, all of one width. */
+  _losas(list) { const bs = [...list.children], W = Math.max(...bs.map(b => losaSVG(b.textContent).W)) + 90; list.dataset.w = W / 92; bs.forEach((b, i) => { const t = b.textContent; b.replaceChildren(losa(t, { ancho: W })); b.setAttribute('aria-label', t); b.style.setProperty('--i', i); }); }
+  /** Turns the entries of a menu into keys on their hooks, each with its paper tag. */
+  _llavero(list) { list.className = 'llavero'; for (const b of list.children) { const t = b.textContent; b.className = 'llave'; b.replaceChildren(put(el('span', 'k'), el('span', 'tx', t))); } }
   _chapters(chapters) {
     return new Promise(res => {
-      const p = this._panel('Capítulos', 'Vuelve a jugar uno desde el principio', 'wide'), grids = new Map(), done = v => { this._pop(s); res(v); };
+      const p = el('div', 'cap'), body = el('div', 'p-b'), grids = new Map(), done = v => { this._pop(s); res(v); }; put(p, body); put(body, put(el('div', 'cap-h'), plaque('p-title', 'Capítulos'), el('div', 'p-sub', 'Vuelve a jugar uno desde el principio')));
       const last = chapters.filter(c => c.unlocked).at(-1);
       for (const c of chapters) {
         const act = ACTS.find(a => c.n <= a.to) ?? ACTS.at(-1); let grid = grids.get(act);
-        if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); p.append(put(el('section', 'act'), h, grid)); }
-        const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'); b.innerHTML = tile(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked);
-        put(b, el('span', 'n', ROMAN[c.n] ?? String(c.n ?? '')), put(t, c.unlocked ? losa(c.title, { cols: 9 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
+        if (!grid) { const h = el('div', 'act-h', act.name); h.append(el('small', '', act.title)); grids.set(act, grid = el('div', 'chapters')); body.append(put(el('section', 'act'), h, grid)); }
+        const b = this._btn('chap', null, () => done(c.id), { def: c === last }), t = el('span', 't'), num = ROMAN[c.n] ?? String(c.n ?? ''); b.setAttribute('aria-label', `Capítulo ${num}: ${c.unlocked ? c.title : 'todavía no has llegao'}`);
+        put(b, put(el('span', 'e'), emblema(hasTile(c.id) ? c.id : 'ch' + String(c.n).padStart(2, '0'), !c.unlocked), el('span', 'n', num)), put(t, c.unlocked ? losa(c.title, { cols: 11 }) : 'Todavía no has llegao')); b.disabled = !c.unlocked; grid.append(b);
       }
       put(p, put(el('div', 'p-foot'), this._btn('btn', 'Volver', () => done(null), { sfx: 'ui_back' })));
-      const s = this._push(p, { pause: this._paused, back: () => done(null) });
+      const s = this._push(p, { pause: this._paused, back: () => done(null), cls: 'cap-scr', scrim: 'clear' });
     });
   }
 
   // ------------------------------------------------------------------ pause, journal, settings, codex
   openPause() {
     if (this.modal || this.eng.fast) return;
-    const p = this._panel('Pausa'), list = el('nav', 'mlist'), close = () => this._pop(s);
+    const p = this._panel('Pausa', null, 'nogal pausa'), list = el('nav', 'mlist'), close = () => this._pop(s);
     list.append(this._btn('mbtn', 'Seguir', close, { def: true }), this._btn('mbtn', 'Diario', () => this._journal()), this._btn('mbtn', 'Ajustes', () => this._settings()),
       this._btn('mbtn', 'Volver al último punto', async () => { if (await this._confirm('¿Volver atrás?', 'Vuelves al último punto guardao.')) { close(); ev.emit('restart'); } }),
       this._btn('mbtn', 'Salir al menú', async () => { if (await this._confirm('¿Salir al menú?', 'La partida se queda guardá en el último punto.')) { close(); ev.emit('quit'); } }));
-    p.append(list); const s = this._push(p, { pause: true, back: close });
+    this._llavero(list); p.b.append(list); const s = this._push(p, { pause: true, back: close });
   }
   _journal() {
-    const p = this._panel('Diario'), close = () => this._pop(s);
-    if (this._objective) put(p, put(el('div', 'j-obj'), el('b', '', 'Ahora'), el('span', '', this._objective)));
-    const jc = el('div', 'j-counts'), c = this._counts, got = this.cx.got.size, all = this.cx.entries.length;
-    const row = (ic, txt, cls) => put(jc, put(el('div', 'cnt ' + cls), icon(ic), el('span', '', txt)));
-    if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`, 'c-orange'); if (c.duende != null) row('duende', `${c.duende} de duende`, 'c-duende');
-    if (c.tilesTotal) row('tile', `${c.tiles ?? 0} de ${c.tilesTotal} azulejos perdíos`, 'c-tile'); if (c.keys) row('key', `${c.keys} de las trece llaves`, 'c-key');
-    if (jc.children.length) p.append(jc);
-    p.append(put(el('div', 'p-foot'), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
-    const s = this._push(p, { pause: true, back: close });
+    const p = el('div', 'panel libro diario'), a = el('div', 'lb-i'), d = el('div', 'lb-d'), close = () => this._pop(s), jc = el('div', 'j-counts'), c = this._counts, got = this.cx.got.size, all = this.cx.entries.length; put(p, a, d);
+    put(a, plaque('p-title', 'Diario'), put(el('div', 'j-obj'), el('b', '', 'Ahora'), el('span', '', this._objective ?? 'Na por ahora.')));
+    const row = (ic, txt) => put(jc, put(el('div', 'cnt'), tesela(ic), el('span', '', txt)));
+    if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`); if (c.duende != null) row('duende', `${c.duende} de duende`);
+    if (c.tilesTotal) row('tile', `${c.tiles ?? 0} de ${c.tilesTotal} azulejos perdíos`); if (c.keys) row('key', `${c.keys} de las trece llaves`);
+    if (jc.children.length) put(d, el('div', 'j-k', 'Lo que llevas'), jc);
+    d.append(put(Object.assign(el('div', 'p-foot'), { style: 'margin-top:auto' }), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
+    const s = this._push(p, { pause: true, back: close, cls: 'lb-scr' });
   }
   _settings() {
-    const p = this._panel('Ajustes', null, 'set'), rows = el('div', 'rows'), close = () => this._pop(s), save = () => { saveOpts(); try { this.eng.audio?.setVolumes?.({ master: opts.master, music: opts.music, sfx: opts.sfx }); } catch (e) { /* no sound yet */ } };
-    const row = (label, hint, ctl) => { const l = el('label', '', label); if (hint) l.append(el('small', '', hint)); rows.append(put(el('div', 'row'), l, put(el('div', 'ctl'), ...ctl))); };
+    const p = this._panel('Ajustes', null, 'laton set'), rows = el('div', 'rows'), pares = el('div', 'pares'), close = () => this._pop(s), save = () => { saveOpts(); try { this.eng.audio?.setVolumes?.({ master: opts.master, music: opts.music, sfx: opts.sfx }); } catch (e) { /* no sound yet */ } };
+    const row = (label, hint, ctl, dest = rows) => { const l = el('label', '', label); if (hint) l.append(el('small', '', hint)); dest.append(put(el('div', 'row'), l, put(el('div', 'ctl'), ...ctl))); };
     const seg = (label, hint, key, choices, after) => { const g = el('div', 'seg'); for (const [val, name] of choices) { const b = this._btn('', name, () => { opts[key] = val; for (const x of g.children) x.classList.toggle('on', x === b); save(); after?.(); }); b.classList.toggle('on', opts[key] === val); g.append(b); } row(label, hint, [g]); };
-    const slider = (label, key, min, max, step, fmt) => { const r = el('input'), v = el('span', 'val'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = opts[key]; r.setAttribute('aria-label', label);
-      const show = () => { v.textContent = fmt(+r.value); r.style.setProperty('--v', ((+r.value - min) / (max - min) * 100).toFixed(1) + '%'); }; show();
-      r.addEventListener('input', () => { opts[key] = +r.value; show(); save(); }); r.addEventListener('change', () => this._sfx('ui_move')); row(label, null, [r, v]); };
-    const toggle = (label, hint, get, set) => { const b = this._btn('tog', null, () => { set(!get()); b.classList.toggle('on', !!get()); b.setAttribute('aria-pressed', String(!!get())); }); b.classList.toggle('on', !!get()); b.setAttribute('aria-label', label); row(label, hint, [b]); };
+    const slider = (label, key, min, max, step, fmt) => { const r = el('input'), v = el('span', 'val'), box = put(el('div', 'sl'), el('i'), el('i'), r); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = opts[key]; r.setAttribute('aria-label', label);
+      const show = () => { v.textContent = fmt(+r.value); box.style.setProperty('--v', ((+r.value - min) / (max - min)).toFixed(3)); }; show();
+      r.addEventListener('input', () => { opts[key] = +r.value; show(); save(); }); r.addEventListener('change', () => this._sfx('ui_move')); row(label, null, [box, v]); };
+    const toggle = (label, hint, get, set) => { const b = this._btn('tog', null, () => { set(!get()); b.classList.toggle('on', !!get()); b.setAttribute('aria-pressed', String(!!get())); }); b.classList.toggle('on', !!get()); b.setAttribute('aria-label', label); row(label, hint, [b], pares); };
     const pct = v => Math.round(v * 100) + ' %', opt = k => [() => opts[k], v => { opts[k] = v; save(); }];
     seg('Calidad', 'Automática se adapta a tu equipo. Las texturas y las sombras cambian al volver a abrir el juego', 'quality', [['auto', 'Automática'], ['ultra', 'Ultra'], ['high', 'Alta'], ['med', 'Media'], ['low', 'Baja']], () => ev.emit('quality', opts.quality));
     slider('Brillo', 'bright', 0.6, 1.6, 0.05, pct);
     slider('Volumen general', 'master', 0, 1, 0.05, pct); slider('Música', 'music', 0, 1, 0.05, pct); slider('Efectos', 'sfx', 0, 1, 0.05, pct);
     slider('Sensibilidad de la cámara', 'sens', 0.3, 2.5, 0.1, v => v.toFixed(1).replace('.', ',') + '×');
-    toggle('Invertir eje vertical', null, ...opt('invertY'));
     seg('Letra más grande', null, 'textSize', [[0.85, 'Chica'], [1, 'Normal'], [1.2, 'Grande'], [1.4, 'Enorme']], () => this.applyOpts());
-    toggle('Temblor de cámara', null, ...opt('shake')); toggle('Ir siempre andando', 'Mantén correr pa ir más deprisa', ...opt('walk'));
+    rows.append(pares); toggle('Invertir eje vertical', null, ...opt('invertY')); toggle('Temblor de cámara', null, ...opt('shake')); toggle('Ir siempre andando', 'Mantén correr pa ir más deprisa', ...opt('walk'));
     if (document.documentElement.requestFullscreen) toggle('Pantalla completa', null, () => !!document.fullscreenElement, v => { try { (v ? document.documentElement.requestFullscreen() : document.exitFullscreen())?.catch?.(() => {}); } catch (e) { /* not allowed here */ } });
-    put(p, rows, put(el('div', 'p-foot'), this._btn('btn', 'Listo', close, { sfx: 'ui_back' })));
+    put(p.b, rows); put(p, put(el('div', 'p-foot'), this._btn('btn', 'Listo', close, { sfx: 'ui_back' })));
     const s = this._push(p, { pause: this._paused, back: close });
   }
   setCodex(entries, unlockedIds) { this.cx = { entries: entries ?? [], got: new Set(unlockedIds ?? []) }; }
   codexUnlock(id) { const e = this.cx.entries.find(x => x.id === id); if (!e || this.cx.got.has(id)) return false; this.cx.got.add(id); this.toast('Entrada nueva: ' + e.title, { sec: 4, sfx: 'page' }); return true; }
   openCodex(id) { if (!this.eng.fast) this._codex(id); }
   _codex(startId = null) {
-    const { entries, got } = this.cx, p = el('div', 'panel codex'), list = el('div', 'cx-list'), page = el('div', 'cx-page');
-    p.append(put(el('div', 'cx-head'), plaque('p-title', 'Códice'), el('div', 'p-sub', `Llevas ${got.size} de ${entries.length}`), el('div', 'azu p-azu')));
+    const { entries, got } = this.cx, p = el('div', 'panel libro codex'), list = el('div', 'cx-list'), page = el('div', 'cx-page');
     const kinds = [['legend', 'Leyendas'], ['person', 'Gente'], ['place', 'Lugares']], btns = new Map(); let sel = null;
     const show = (e, b) => {
       sel = e; for (const x of btns.values()) x.classList.toggle('sel', x === b); page.replaceChildren(); page.scrollTop = 0;
@@ -295,8 +307,8 @@ export class UI {
     page.append(el('div', 'cx-empty', entries.length ? 'Elige una entrada.' : ''));
     const close = () => this._pop(s), back = () => { if (p.classList.contains('reading') && innerWidth <= 700) { p.classList.remove('reading'); this._focus(btns.get(sel?.id), false); } else close(); };
     const bk = this._btn('btn cx-back', 'Entradas', back, { sfx: 'ui_back' });
-    put(p, list, page, put(el('div', 'p-foot'), bk, this._btn('btn', 'Cerrar', close, { sfx: 'ui_back' })));
-    const s = this._push(p, { pause: this._paused, back });
+    put(p, put(el('div', 'lb-i'), plaque('p-title', 'Códice'), el('div', 'p-sub', `Llevas ${got.size} de ${entries.length}`), list), put(el('div', 'lb-d'), page), put(el('div', 'p-foot fijo'), bk, this._btn('btn', 'Cerrar', close, { sfx: 'ui_back' })));
+    const s = this._push(p, { pause: this._paused, back, cls: 'lb-scr' });
     const first = entries.find(e => e.id === startId) ?? (innerWidth > 700 ? entries.find(e => got.has(e.id)) : null);
     if (first) { show(first, btns.get(first.id)); this._focus(btns.get(first.id), false); } p.classList.toggle('reading', !!first && (innerWidth > 700 || startId != null));
   }
@@ -324,7 +336,7 @@ export class UI {
   }
   /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
   title(text, sub, sec = null, id = null) {
-    const ch = chapterInfo(id); sec ??= ch ? 4.4 : 3.2; this.tcard.classList.toggle('plate', !!ch); this.tcard.classList.toggle('plain', !ch); this.tcTile.innerHTML = ch ? tile(id) : '';
+    const ch = chapterInfo(id); sec ??= ch ? 4.4 : 3.2; this.tcard.classList.toggle('plate', !!ch); this.tcard.classList.toggle('plain', !ch); this.tcTile.replaceChildren(...[ch && emblema(id)].filter(Boolean));
     const top = !ch ? '' : ch.epilogue ? 'Epílogo' : 'Capítulo ' + ROMAN[ch.n]; this.tcAct.textContent = ch?.act ? `${ch.act.name}: ${ch.act.title}` : '';
     this.tcT.replaceChildren(...(text ? [rotulo(text, { top, cols: narrow() ? 8 : 12 })] : []));
     this.tcSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => i || !ch ? el('i', '', t) : losa(t, { cols: narrow() ? 16 : 99 })));
@@ -448,27 +460,27 @@ export class UI {
     return new Promise(res => { const done = v => { this._pop(s); res(v); }, node = build(done), s = this._push(node, { pause, scrim, cls, back: node._back ? () => node._back() : null }); });
   }
   caught(text, title, foot) {
-    return this._card(done => { const c = el('div', 'card'); put(c, plaque('big', title ?? 'Te han visto, quilla', { ink: '#8c2f22', cols: narrow() ? 9 : 12 }), el('div', 'azu')); paras(c, text ?? 'Te han cogío.'); if (foot) paras(c, foot); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Otra vez', () => done(), { def: true }))); return c; }, { scrim: 'red' });
+    return this._card(done => { const p = el('div', 'panel papel card'), c = el('div', 'p-b'); put(p, c); put(c, plaque('big', title ?? 'Te han visto, quilla', { ink: '#8c2f22', cols: narrow() ? 9 : 12 })); paras(c, text ?? 'Te han cogío.'); if (foot) paras(c, foot); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Otra vez', () => done(), { def: true }))); return p; }, { scrim: 'red' });
   }
   letter(title, body) {
-    return this._card(done => { const c = el('div', 'letter'); if (title) c.append(el('h3', '', title)); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn', 'Guardar', () => done(), { def: true, sfx: 'page' }))); c._back = done; this._sfx('page'); return c; });
+    return this._card(done => { const p = el('div', 'letter'), c = el('div', 'p-b'); put(p, c); if (title) c.append(el('h3', '', title)); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn', 'Guardar', () => done(), { def: true, sfx: 'page' }))); p._back = done; this._sfx('page'); return p; });
   }
   ending(title, body) {
-    return this._card(done => { const c = el('div', 'card end'); put(c, plaque('big', title ?? 'Fin', { cols: narrow() ? 9 : 12 }), el('div', 'azu')); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Seguir', () => done(), { def: true }))); return c; }, { pause: false, scrim: 'black' });
+    return this._card(done => { const p = el('div', 'panel papel card end'), c = el('div', 'p-b'); put(p, c); put(c, plaque('big', title ?? 'Fin', { cols: narrow() ? 9 : 12 })); paras(c, body); c.append(put(el('div', 'p-foot'), this._btn('btn warm', 'Seguir', () => done(), { def: true }))); return p; }, { pause: false, scrim: 'black' });
   }
   async shop({ items = [], duende = 0, title = 'El Jueves', sub = 'Lo que compra tu duende' } = {}) {
     const bought = []; if (this.eng.fast) return bought; let purse = duende;
     await this._card(done => {
-      const p = this._panel(title, sub), pv = el('span', '', String(purse)), list = el('div', 'shop-list'); p.append(put(el('div', 'shop-purse'), icon('duende'), pv, el('span', '', 'de duende')), list);
+      const p = this._panel(null, null, 'nogal tienda'), pv = el('span', '', String(purse)), list = el('div', 'shop-list'); put(p.b, put(el('div', 'cab'), plaque('p-title', title), el('div', 'p-sub', sub), put(el('div', 'shop-purse'), tesela('duende'), pv, el('span', '', 'de duende'))), list);
       const rows = items.map(it => {
         const b = this._btn('item', null, () => {
           if (it.owned || bought.includes(it.id)) return; if (purse < it.cost) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return this._sfx('lock_slip'); }
           purse -= it.cost; bought.push(it.id); pv.textContent = String(purse); this._sfx('pickup'); paint();
         }, { sfx: null }), cost = el('span', 'cost'); put(b, el('span', 'nm', it.name), cost, el('span', 'ds', it.desc), el('span', 'no', 'No te llega el duende')); list.append(b); return { it, b, cost };
       });
-      const paint = () => { for (const { it, b, cost } of rows) { const own = it.owned || bought.includes(it.id); b.classList.toggle('owned', own); b.classList.toggle('poor', !own && purse < it.cost); cost.replaceChildren(...(own ? [document.createTextNode('Ya lo tienes')] : [el('small', '', 'Comprar'), icon('duende'), document.createTextNode(String(it.cost))])); } }; paint();
+      const paint = () => { for (const { it, b, cost } of rows) { const own = it.owned || bought.includes(it.id); b.classList.toggle('owned', own); b.classList.toggle('poor', !own && purse < it.cost); cost.replaceChildren(...(own ? [document.createTextNode('Ya lo tienes')] : [el('small', '', 'Comprar'), tesela('duende'), document.createTextNode(String(it.cost))])); } }; paint();
       if (!items.length) list.append(el('p', 'p-text', 'Hoy no hay na que vender.'));
-      p.append(put(el('div', 'p-foot'), this._btn('btn', 'Listo', () => done(), { sfx: 'ui_back', def: !items.length }))); p._back = done; return p;
+      p.b.append(put(el('div', 'p-foot'), this._btn('btn', 'Listo', () => done(), { sfx: 'ui_back', def: !items.length }))); p._back = done; return p;
     });
     return bought;
   }
@@ -476,7 +488,7 @@ export class UI {
     if (this.eng.fast) return Promise.resolve();
     return new Promise(res => {
       const wrap = el('div'), roll = el('div', 'roll'); let over = false; const done = () => { if (over) return; over = true; this._pop(s); res(); };
-      for (const l of lines) { if (Array.isArray(l)) roll.append(put(el('p', '', l[0]), el('small', '', l[1]))); else if (!l) roll.append(el('p', 'gap')); else if (l.startsWith('# ')) roll.append(el('h4', '', l.slice(2))); else roll.append(l === 'Llavisé' ? logo() : el('p', '', l)); }
+      for (const l of lines) { if (Array.isArray(l)) roll.append(put(el('p', '', l[0]), el('small', '', l[1]))); else if (!l) roll.append(el('p', 'gap')); else if (l.startsWith('# ')) roll.append(el('h4', '', l.slice(2))); else roll.append(l === 'Llavisé' ? rotulo(l, { seed: 8 }) : el('p', '', l)); }
       roll.append(art('', KNOT).firstChild);
       roll.style.animationDuration = Math.max(16, lines.length * 1.25) + 's'; roll.addEventListener('animationend', done);
       put(wrap, roll, el('div', 'skip', this.touch ? 'Toca pa saltar' : 'Pulsa una tecla pa saltar')); wrap.style.cssText = 'position:absolute;inset:0';

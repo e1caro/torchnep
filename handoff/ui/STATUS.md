@@ -15,7 +15,7 @@ cobalt, locked ones unpainted biscuit. "In the world, not over it": the title pl
 (try two: a locksmith's key board with tags, or a column of small house-plaque tiles; keep the better); the chapter plate a real plaque the camera pushes in on.
 "Legibility first where people read". It must be the game's own renderer, never a second WebGL context while the game runs (`tests/ui.html` may use a fallback one).
 Interface bitmaps under about 24 MB decoded on quality low, freed when not shown.
-Division of work: another helper owns the INSIDE of the lock picture (real 3D). This stream owns `css/lock.css` and the panel round it. Do not touch the drawing code in `js/lock.js`.
+`handoff/ui/realista/` holds the first, unfinished version of the kiln: history, do not copy it back.
 
 ## DONE: passes 1 and 2 (in `llavise/`, this is what the game shows)
 - `js/azulejo.js`: `rotulo` (one capital per tile), `losa` (one slab), `logoSVG`, `paintLetter` (canvas). Outlines in `js/letras.js`, generated from Vidaloka by `handoff/ui/tools/mkletras.py`.
@@ -27,9 +27,7 @@ Division of work: another helper owns the INSIDE of the lock picture (real 3D). 
 
 Verified, all in headless Chromium with software rendering: `chk.sh` "modules checked"; `node tests/lock_solve.mjs` "all locks open"; real game title (PC, phone portrait and landscape), chapter 3 plate,
 dialogue, pause; about 20 screens in `tests/ui.html`; lock panels in `tests/lock.html` (pasadores, palancas, guardas, candao, de oido, la trece); keyboard navigation with reduced motion.
-NOT verified: a physical phone, a gamepad, the epilogue plate, plaques over a real daytime scene, the lock family "la cadena" after the restyle.
-
-Known small defects: "Automatica" is tight in its button on phones (settings); in the journal on phones the heading touches the "Ahora" box (add a margin above `.j-obj`).
+(Passes 1 and 2 are history: pass 3 below replaced their looks.)
 
 Left over from pass 1, in files of other streams (fonts Texturina and Grenze Gotisch are no longer shipped):
 - `js/chapters/ch12b.js` line ~89, credits: use `['Ibarra Real Nova', 'José María Ribagorda · SIL OFL'], ['Vidaloka, en los azulejos', 'Cyreal · SIL OFL']`.
@@ -37,33 +35,21 @@ Left over from pass 1, in files of other streams (fonts Texturina and Grenze Got
 - `js/props.js` `P.placa` (~549-566): draw its letters with `paintLetter` from `js/azulejo.js` instead of bold Times, one per 0.14 m tile, ochre band and star corners as in `rotuloSVG`.
 - `p/` and `desktop-llavise/frontend/` hold copies of the older interface: sync them.
 
-## STARTED: pass 3, realistic (nothing of it is in the game yet)
-Files in `handoff/ui/realista/`, same subfolders as `llavise/`; copy them back there to continue:
-- `js/horno.js`, "the kiln". `tiles({svg, w, h, rects, W, pad, seed, mono, raw})` turns a drawing into maps (relief in pixels, colour, occlusion/roughness/metal, glaze); `photograph(renderer, sheet)` lights them
-  once with MeshPhysicalMaterial + clearcoat into a render target and reads the picture back, saving and restoring the renderer's state; `drop()` adds the shadow on a clear ground; `maps()` gives textures for a
-  mesh in the world; `cool()` frees the lights. `mono: 0.93` paints an emblem all in cobalt; `raw: true` gives biscuit with the drawing scratched in.
-- `tests/horno.html`: plaques and emblems. `tools/horno.html` + `tools/horno.mjs`: fixed materials (lime wall, walnut, brass, paper, leather, glazed buttons, star boss, slider knob, switch on/off, slider slot, key,
-  star-and-cross frame) written to `llavise/assets/ui/*.webp`. The first set came to about 640 KB; not kept, run the script.
+## DONE: pass 3, photographed (this is what the game shows)
+Every surface of the interface is a still picture rendered in Blender/Cycles, light from the upper left, warm. Nothing is fired at run time.
+**How the pictures are made** (all under `llavise/tools/`):
+1. `horno_export.html/.mjs` runs the kiln (`js/horno.js`) in a headless browser and writes height, colour and glaze maps of the tiles, letters and engravings. 2. `horno_blender.py` builds the objects and renders them (orthographic,
+1 css px = 0.01 unit; pieces by name: muro, muro_v, cal, nogal, laton, papel, boton*, llaves, visor, tramos, ganzua...). 3. `horno_pack.py` cleans alpha and shadows and writes WebP into `llavise/assets/ui/` (48 files, 1.74 MB).
+`js/horno.js` and `tests/horno.html` are still needed: `tools/pared/export.html` uses the kiln too. `tools/horno.html/.mjs` were removed.
+**How they are used**: `css/ui.css` is edited by hand. `.panel` is a fixed frame (nine-slice on `::before`), `.p-b` inside it scrolls, `.p-foot` holds the buttons. `js/azulejo.js` composes `rotulo()` and `losa()` on a small canvas from the photographed
+letters (atlas, losa, tinta). Title screen: the plaque, a key and the options on one lime wall (`muro`, `muro_v` upright). Pause: labelled keys on an iron bar; **a new entry needs only `this._btn('mbtn', 'Plano', ...)`**, the key and tag come by themselves.
+Settings: engraved brass. Chapters: tiles on lime, biscuit when locked. Codex and journal: a notebook. Shop: papers pinned on walnut. Memory: at most about 10 MB decoded per background, one or two on screen, freed when hidden.
+The boot screen now uses `assets/ui/muro*.webp`, so `assets/placas/titulo*.webp` are not used by it any more. The title's 3D scene is fully hidden by the wall: `js/main.js` skips its rendering while `ui.covered` (one line), and the scene itself could be dropped to load faster.
 
-State: ran once. `frames/realista_*_primera_coccion.jpg` show that FIRST firing: the ceramic and the key convince; the faults seen were light too sepia, no visible gloss, brass too dark, brush streaks too
-regular and always horizontal, pixelated ink edges, the wall pattern repeating twice, the skull tile losing its cobalt ground. **All of these were then changed in the code, and that version has NEVER been run**: look at it first.
-Unmeasured properly: time per plaque (0.05-0.4 s each on an overloaded machine, 2.7 s for the first, which includes compiling the shader).
-
-### Design for the rest, in order
-1. Run and judge the corrected kiln; tune `studio()` and the tone curve in `photograph`.
-2. Bitmaps made at run time: a MutationObserver on `#ui` finds new `.rotulo` and `.tile` elements, fires them one per frame at their measured size (device ratio capped at 2, 1.5 on low), lays the canvas over the SVG
-   (which stays for layout and label) and fades it in. Cache by text and width; free unused ones above 24 MB (12 MB on low). `.rotulo` then drops its CSS shadow. Renderer: `eng.gfx.renderer`, or a lazily made one in `tests/ui.html`.
-3. Sliding gloss: one cheap CSS layer, a radial gradient fixed to the viewport, blended, moved by `--gx/--gy` from pointer or device tilt. Off with reduced motion.
-4. Fixed materials through `css/ui.css`: pause and shop on walnut with the star frame (`marco.webp`, 288 px, slice 96, `round`); settings on brass with dark engraved text, `carril`, `perilla`, `palanca_on/off`; codex on
-   paper with a leather border and ribbon, dark ink; chapter list on the lime wall; dialogue on a paper strip with a brass edge, dark ink; HUD keeps its dark ground with a brass edge. Buttons: border image, slice 36 fill
-   (240 x 144 with 12 px of shadow margin). Menu entries become small `losa` plaques, the brass star marking the chosen one. A white glazed button is still to be painted for the selected segment.
-5. `css/lock.css` in the same materials: gauge zones as glazed tiles, brass knob, how-to card on paper.
-6. Loading: a baked logo in two pictures, biscuit and glazed, the second uncovered tile by tile.
-7. Title in the world, new `js/fachada.js`: a wall slab standing in the title scene of Santa Cruz (`titleCam` -1.25, 1.5, 10.6 looking at -1.6, 3.6, -14, fov 40), about 2 m from the camera, over the left half (most of the width on a phone
-   held upright), with the plaque as a mesh using `maps()`, a key mesh, and the options as small plaque meshes. The DOM buttons stay on top, invisible, placed by projecting the meshes each frame, so keyboard, touch and labels
-   keep working. Never change the NUMBER of lights (every material would recompile): add a lamp to the district's list, or drive the idle `gfx.pKey`. Free its textures on leaving. Build the key-board variant too and compare.
-8. Chapter plate: the same plaque mesh, the camera pushing in.
-9. Before/after pairs: title (PC, phone portrait), chapter list, plate, pause, settings, codex, lock panel. "Before" is in `frames/`; more can be retaken with the tools below. Show the title pair to the player first.
+**Checked** (headless Chromium with the laptop's card, port 8813): every main screen at 1280x720, 1920x1080, 412x915 and 915x412 with the final pictures; contrast measured on pixels, 601 words in the menus and 239 in the locks:
+4.5:1 or more, except words that are dimmed or covered by an open screen, the gauge of "la trece" while it is switched off (2.5 to 4.4), and "La puerta" in the chapter list held sideways, a hair under 4.5 until the list is scrolled; no touch target under 44 px; keyboard through all menus; no running animation with reduced motion; in the real game: boot, title, chapter 3 card, HUD, pause and back (PC and phone upright).
+**Not checked**: a physical phone, a gamepad, the epilogue plate. Credits, ending, caught, letter, narration and barks were looked at with draft pictures only.
+**Not done**: sliding gloss with pointer or tilt; a plate the camera pushes in on for each chapter.
 
 ## Tools (`handoff/ui/tools/`)
 Need Node with playwright and the game served at http://localhost:8801 (`python -m http.server 8801` inside `llavise/`). On Windows replace the Chromium flag `--use-angle=swiftshader` (software) by `--use-angle=d3d11`. Create the output folders first.

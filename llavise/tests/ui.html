@@ -8,6 +8,7 @@
 // Throwaway page: the real UI over a painted stand-in for the game, one screen per ?s= value.
 import * as THREE from 'three';
 const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+for (const e of doc.querySelectorAll('[src^=assets], [srcset^=assets]')) for (const a of ['src', 'srcset']) if (e.hasAttribute(a)) e.setAttribute(a, '../' + e.getAttribute(a));
 for (const id of ['boot', 'touch', 'ui']) document.body.append(document.importNode(doc.getElementById(id), true));
 const { params, ev } = await import('../js/core.js'); const { Input } = await import('../js/player.js'); const { UI } = await import('../js/ui.js');
 const cv = document.getElementById('c'), g = cv.getContext('2d'), s = params.get('s') || 'menu', log = (...a) => console.log(...a);
