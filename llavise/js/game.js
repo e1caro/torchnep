@@ -126,7 +126,7 @@ export class Game {
       until: (fn, o) => G.poll(fn, o, tok),
 
       // --- telling the player what to do
-      objective(text, at = null) { ui.objective(text); G.setGoal(at); },
+      objective(text, at = null) { G.objText = text; ui.objective(text); G.setGoal(at); },
       /** Wait for the player to get to a place. */
       async reach(at, { r = 2.4, marker = true, label = '' } = {}) { const p = G.live(at); if (marker) G.setGoal(at, label); G.hint = { type: 'reach', pos: p }; await G.poll(() => { const q = typeof p === 'function' ? p() : p; return dist2(pl.pos, q) < r && Math.abs(pl.pos.y - q.y) < 3; }, { label: 'reach ' + at }, tok); G.hint = null; if (marker) G.setGoal(null); },
       /** Wait for the player to use something. Give `at` to make a new thing to use; otherwise id names a door or a thing the district made. */
@@ -339,8 +339,14 @@ export class Game {
   botStep(dt) {
     const eng = this.eng, pl = eng.player, h = this.hint && this.hint.type !== 'door' && this.detour() || this.hint, nav = eng.nav; if (!pl.control || eng.ui.modal) { if (pl.auto?.bot) pl.auto = null; return; }
     if (!h) { if (pl.auto?.bot) pl.auto = null; return; }
-    const tgt = typeof h.pos === 'function' ? h.pos() : h.pos, b = this.botS ??= { t: 0, path: null, i: 0, ref: V(), still: 0, key: null };
-    if (b.key !== h) { b.key = h; b.path = null; b.t = 0; b.still = 0; b.ref.copy(pl.pos); }
+    let tgt = typeof h.pos === 'function' ? h.pos() : h.pos; const b = this.botS ??= { t: 0, path: null, i: 0, ref: V(), still: 0, key: null };
+    if (b.key !== h) { b.key = h; b.path = null; b.t = 0; b.still = 0; b.ref.copy(pl.pos); b.lost = 0; }
+    // &guia=1: she walks where the arrow on the screen says and not where the game is waiting for her, as a person does. Standing there with nothing happening is a fault of the chapter.
+    if ((this.guia ??= /[?&]guia=1/.test(location.search)) && !h.it?.visit && b.lost < 5) {
+      const g = typeof this.goal === 'function' ? this.goal() : this.goal, say = why => { b.lost = 9; b.path = null; b.t = 0; this.note(`BOT LOST ${why}: the game waits for a ${h.type}${h.it ? ' ' + h.it.id : ''} at ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))}, ${Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z).toFixed(1)} m from her, objective «${this.objText ?? ''}»`); };
+      if (!g) { if ((b.lost += dt) >= 3) say('no arrow'); }
+      else { if (Math.hypot(g.x - pl.pos.x, g.z - pl.pos.z) < 1.3 && Math.hypot(g.x - tgt.x, g.z - tgt.z) > 1) { b.lost += dt; if (b.lost >= 3) say('at the end of the arrow'); } if (b.lost < 5) tgt = g; }
+    }
     b.t -= dt; if (b.t <= 0 || !b.path) { b.t = 0.5; const a = nav.closest(pl.pos), c = nav.closest(tgt); b.path = a && c ? nav.path(a, c) : null; b.i = 1;
       // a path that stops short (a door the nav mesh does not know is open): finish in a straight line
       if (b.path?.length) { const e = b.path[b.path.length - 1]; if (Math.hypot(e.x - tgt.x, e.z - tgt.z) > 1.2) b.path.push(tgt); } }
