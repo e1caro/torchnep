@@ -450,11 +450,13 @@ function paintMadera(N, W, np, seed, base, o) {
   }
   return s;
 }
+/** The bark of an orange tree: grey and nearly smooth, drawn tight, with thin cracks that open along the trunk, corky warts, and lichen in pale round spots. (Twice as long as wide would be its grain: x goes round the trunk, y up.) */
 function paintTronco(N) {
-  const s = sheet(N), { C, H, R } = s, { A, B, G, S } = fields(N), m = N - 1;
+  const s = sheet(N), { C, H, R } = s, { A, B, G } = fields(N), m = N - 1, at = (F, x, y) => F[(y & m) * N + (x & m)], q = N / 1024;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
-    const a = A[i], b = B[i], gr = G[i], w = (a * 40 | 0) + (b * 9 | 0), s1 = S[(y & m) * N + (x + w & m)], ridge = 1 - Math.abs(s1 * 2 - 1), pl = sstep(0.35, 0.8, ridge), li = sstep(0.62, 0.72, B[(x & m) * N + (y + 60 & m)] * 0.8 + a * 0.2) * 0.3, v = 0.62 + (1 - pl) * 0.5 + (gr - 0.5) * 0.22 + (b - 0.5) * 0.3, p = i * 4;
-    C[p] = 92 * v + (134 - 92 * v) * li; C[p + 1] = 74 * v + (136 - 74 * v) * li; C[p + 2] = 56 * v + (108 - 56 * v) * li; C[p + 3] = 255; H[i] = (1 - pl) * 0.006 + b * 0.004 + gr * 0.0012; R[i] = 0.9 + (gr - 0.5) * 0.1;
+    const a = A[i], b = B[i], gr = G[i], w = (b - 0.5) * 46 * q | 0, l = at(B, (x + w) * 3, y >> 1), l2 = at(B, (x + w) * 5 + 311, y), long = 1 - Math.abs(l * 2 - 1), crack = sstep(0.93, 0.995, long) * sstep(0.35, 0.6, a), fine = sstep(0.9, 1, 1 - Math.abs(l2 * 2 - 1)) * 0.4, wart = sstep(0.8, 0.9, at(B, x * 4 + 97, y * 4 + 31)) * 0.7,
+      li = sstep(0.67, 0.78, at(B, x * 3 + 401, y * 2 + 173) * 0.7 + at(B, x * 7, y * 7) * 0.3) * sstep(0.45, 0.7, a) * (0.35 + 0.5 * gr), v = 0.84 + (a - 0.5) * 0.34 + (b - 0.5) * 0.24 + (gr - 0.5) * 0.16 + (l - 0.5) * 0.14 - crack * 0.42 - fine * 0.2 + wart * 0.14, p = i * 4;
+    C[p] = 110 * v + (146 - 110 * v) * li; C[p + 1] = 96 * v + (148 - 96 * v) * li; C[p + 2] = 78 * v + (122 - 78 * v) * li; C[p + 3] = 255; H[i] = b * 0.003 + l * 0.002 + wart * 0.0025 + li * 0.0012 - crack * 0.004 - fine * 0.0012 + gr * 0.0006; R[i] = 0.86 + (gr - 0.5) * 0.12 + li * 0.06;
   }
   return s;
 }

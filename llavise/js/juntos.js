@@ -73,7 +73,13 @@ export function junta(m) {
   else if (!own) { if (fill(m)) { m._glow = +m.name.startsWith('comun'); m.onBeforeCompile = comun; m.customProgramCacheKey = () => 'comun-dentro'; cull(m); solid(m); } } else m.map ??= white();   // _glow: the flat colours of a lit room shine in their own colour
   if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true; m.needsUpdate = true;
 }
-function comun(s) { s.uniforms.jGlow = { value: this._glow }; s.fragmentShader = 'uniform float jGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= mix( vec3( 1.0 ), vColor.rgb, jGlow );'); }
+/** The flat colours of the shops (js/tiendas/kit.js) give back their own colour; how much, the red of their little palette says. _glow: 1 for those, 0 for whoever only shares their shader. */
+export function comun(s) { s.uniforms.jGlow = { value: this?._glow ?? 1 }; s.fragmentShader = 'uniform float jGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+	#ifdef USE_ROUGHNESSMAP
+	totalEmissiveRadiance *= mix( vec3( 1.0 ), vColor.rgb * texelRoughness.r, jGlow );
+	#else
+	totalEmissiveRadiance *= mix( vec3( 1.0 ), vColor.rgb, jGlow );
+	#endif`); }
 /** All the materials under an object. */
 export function juntaTodo(o) { if (!juntos()) return; o.traverse(x => { const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) if (!q._junto) junta(q); }); }
 // whatever comes on stage later passes through here before it is drawn for the first time
