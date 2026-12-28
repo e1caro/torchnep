@@ -145,7 +145,7 @@ export class World {
     for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
-    this.nav.build(this.navBoxes, { maxAgents: 140 });
+    this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts });
     if (this.tacto) { const D = Object.values(this.doors); this.missing = touchables(this.tacto.missing(this.boxes, this.phys), this.nav).filter(b => !D.some(d => Math.abs(d.pos.y - b.pos[1]) < 2 && Math.hypot(d.pos.x - b.pos[0], d.pos.z - b.pos[2]) < 0.6));   /* a doorway stays free: the leaf brings its own box and takes it away when it opens */ this.tacto = null; }
     for (const p of this.pendingY) { const gy = this.phys.groundY(p.x, p.z, 60, -30); if (gy != null) p.y = gy; }
     // doors: a moved box follows each one
