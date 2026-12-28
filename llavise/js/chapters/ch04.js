@@ -1,5 +1,5 @@
 // Chapter 4 — La Calle de la Muerte. Stealth proper: four guarded stretches with quiet corners between them,
-// Susona's door, the first lost gate, and a kind inquisitor.
+// Susona's door, the first gate, with its key left in mid-turn, and the Inquisitor General in person, with an offer.
 import * as THREE from 'three';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.35 };
@@ -240,7 +240,7 @@ export default {
           g.release(); await g.say('lucero3'); L.walkTo(g.pt('lucVela2'), { speed: 1.2 }).then(() => snuff(g, 1), () => {}); await g.wait(0.6);
         });
         g.flag('cedula', true); if (!g.has('cédula provisional')) g.give('cédula provisional', 1, { quiet: true });
-        g.toast('Cédula provisional: Esperanza Bravo, de paso', { sec: 5 });
+        g.toast('Cédula provisional: Esperanza Bravo, difunta en tránsito', { sec: 5 });
       } },
 
     { id: 'banos', at: 'espeL',

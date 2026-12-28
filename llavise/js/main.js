@@ -23,7 +23,7 @@ async function start(saved) {
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
     const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
-    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
     await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
     await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
@@ -80,7 +80,7 @@ async function start(saved) {
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     cam.update(dt, player, run && playing && !ui.modal ? input : null);
-    gfx.update(dt, player.vis); gfx.render(dt); input.endFrame();
+    gfx.update(dt, player.vis); if (!ui.covered) gfx.render(dt); input.endFrame();
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (playing && !eng.fast && opts.quality === 'auto') {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare

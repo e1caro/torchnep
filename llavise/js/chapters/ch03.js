@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BLOWN_OUT } from '../districts/jueves.js';
 
 const KEEPERS = [ // id, place, seed, sex, name
-  ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'Niña de los Peines'],
+  ['rocio', 'k_rocio', 12, 'f', 'Rocío'], ['angustias', 'k_angustias', 25, 'f', 'Angustias'], ['tiodelcandao', 'k_candao', 38, 'm', 'Tío del Candao'], ['custodio', 'k_custodio', 44, 'm', 'Custodio'], ['ninadelospeines', 'k_peines', 53, 'f', 'La de los Peines'],
   ['astronomo', 'k_astronomo', 61, 'm', 'Astrónomo'], ['quinto', 'k_quinto', 66, 'm', 'Quinto'], ['macarena', 'k_macarena', 69, 'f', 'Macarena'], ['juanma', 'k_juanma', 74, 'm', 'Juanma'], ['pto6', 'k6', 66, 'f', ''], ['pto12', 'k12', 72, 'f', ''], ['pto13', 'k13', 77, 'm', ''], ['pto18', 'k18', 83, 'f', ''], ['pto20', 'k20', 89, 'm', ''],
 ];
 const HUDDLES = [[4.73, 12.82], [0.51, 15.84], [3.1, 1.1], [-10.2, -27.6], [-0.4, -17.2]];      // where people crouch together during the raid
@@ -67,12 +67,46 @@ function police(g) {
   return w._police = { chair, drop, show(papers = true) { all.forEach(o => { o.visible = papers || !posters.includes(o); }); } };
 }
 
+// ---------- two encounters nobody sends her to: Velázquez's water-seller, and three weavers of 1521 before a shut granary
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function saco(w) { // a sack of wheat, tied at the neck, with a card
+  const G = new THREE.Group(), pr = [[0.001, 0], [0.2, 0.005], [0.27, 0.06], [0.3, 0.2], [0.292, 0.38], [0.262, 0.54], [0.19, 0.66], [0.085, 0.725], [0.07, 0.755], [0.1, 0.8], [0.15, 0.86], [0.13, 0.862], [0.001, 0.79]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(new THREE.SplineCurve(pr).getPoints(40), 40), P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), n = y > 0.6 ? 0.012 * Math.sin(a * 11) * Math.min(1, (y - 0.6) * 9) : 0.014 * Math.sin(a * 3 + y * 7) + 0.008 * Math.sin(a * 5 - y * 12), r = Math.hypot(x, z) || 1; P.setXYZ(i, x + x / r * n, y, z * 0.86 + z / r * n); } geo.computeVertexNormals();
+  const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d'); k.fillStyle = '#b49a6c'; k.fillRect(0, 0, 256, 256); for (let i = 0; i < 256; i += 4) { k.fillStyle = `rgba(70,50,24,${0.16 + 0.12 * ((i * 7) % 5) / 5})`; k.fillRect(i, 0, 1.6, 256); k.fillStyle = `rgba(255,236,190,${0.1 + 0.1 * ((i * 3) % 7) / 7})`; k.fillRect(0, i, 256, 1.6); } const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(5, 3); map.anisotropy = 4;
+  const s = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 1, side: THREE.DoubleSide })), t = new THREE.Mesh(new THREE.TorusGeometry(0.079, 0.012, 8, 24), w.M.cuerda); t.position.y = 0.742; t.rotation.x = Math.PI / 2; t.scale.y = 0.9; const card = printed(0.27, 1, 0.13, (q, W, H) => { q.fillStyle = '#e8dcbc'; q.fillRect(0, 0, W, H); q.strokeStyle = '#3a2c1c'; q.lineWidth = 6; q.strokeRect(8, 8, W - 16, H - 16); q.fillStyle = '#7a1c18'; q.textAlign = 'center'; q.font = `italic bold ${H * 0.42}px Georgia, serif`; q.fillText('Reservao', W / 2, H * 0.64); }); card.position.set(0.02, 0.6, 0.245); card.rotation.set(-0.42, 0.05, 0.07);
+  for (const m of [s, t]) { m.castShadow = m.receiveShadow = true; } G.add(s, t, card); return G;
+}
+function encuentros(g) {
+  const w = g.world, st = w._enc = { done: new Set() }, put = (o, x, z, y = 0, r = 0) => { o.position.set(x, y, z); o.rotation.y = r; w.root.add(o); return o; };
+  g.spawn('aguador', 'aguador', [-0.55, 0, -21.3], { name: 'Aguador', fixed: true, yaw: 0.35 });
+  g.spawn('tejedora', 'tejedora', [-27.7, 0, -26.75], { name: 'Tejedora', fixed: true, yaw: 1.25 }); g.spawn('tejedor', 'tejedor', [-27.9, 0, -29.75], { name: 'Tejedor', seed: 0, fixed: true, yaw: 1.75 }); g.spawn('tejedor2', 'tejedor', [-28.75, 0, -30.35], { name: 'Tejedor', seed: 1, fixed: true, yaw: 1.3 });
+  if (!w._encP) { const P = w.P; w._encP = [put(P.cantaro({ kind: 'cantaro', seed: 11 }), -1.05, -21.05, 0, 0.6), put(P.cantaro({ kind: 'cantaro', seed: 14 }), -1.2, -21.5, 0, 2.2)]; w._saco = put(saco(w), -29.5, -28.62, 0.02, Math.PI / 2 + 0.12); const dark = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.55), new THREE.MeshStandardMaterial({ color: 0x0c0907, roughness: 1, envMapIntensity: 0.1 })); put(dark, -29.775, -28.6, 1.27, Math.PI / 2); w._saco.visible = false; }
+  const ag = g.thing('aguador', '@aguador', 'Pedir un vaso de agua', async () => { ag.enabled = false; g.actor('aguador').face(g.player.pos); try { await g.say('aguador'); } finally { st.done.add('aguador'); g.actor('aguador')?.face(0.35); } }, { r: 2.2 });
+  const open = () => { w._saco.visible = true; g.door('posito').open(true); };
+  if (g.flag('pendon_hecho')) return open();
+  let asked = false, busy = false; const pe = g.thing('pendon', [-27.7, 0, -28.5], 'Preguntar qué piden', async () => {
+    if (busy) return; busy = true;
+    try {
+      if (!asked) { await g.say('pendon'); asked = true; pe.label = 'Abrirles el candao'; if (!g.flag('pendon_abre')) { await g.say('pendon_no'); st.done.add('pendon'); return; } }
+      let ok = false; await g.cine(async () => {
+        g.place([-28.75, 0, -28.55], -Math.PI / 2); g.player.setPose('kneel'); g.shot([-26.6, 1.7, -30.9], [-29.2, 1.0, -28.5], { fov: 44, move: [0, 0, 0.04] }); await g.wait(0.9);
+        try { ok = await g.lockpick({ pins: 3, kind: 'hierro', title: 'El pósito', id: 'ch03/posito' }); } finally { g.player.setPose(null); }
+        if (!ok) return; w._saco.visible = true; pe.enabled = false; g.flag('pendon_hecho', true); g.place([-28.45, 0, -27.8], -Math.PI / 2 - 0.55); g.door('posito').open(false); g.shot([-26.75, 1.85, -29.0], [-29.45, 0.78, -28.45], { fov: 47, move: [-0.07, -0.03, 0.01] }); await g.wait(1.6);
+        await g.say('pendon_abierto', { cam: 'keep' });
+      });
+      if (ok) { g.give('duende', 3); st.done.add('pendon'); } else await g.say('pendon_no');
+    } finally { busy = false; }
+  }, { r: 2.3 });
+}
+/** The test player goes to see them too. */
+async function visita(g, ids) { for (const id of ids) { const it = g.world.it(id); g.eng.game.hint = { type: 'use', pos: it.pos, it }; await g.until(() => g.world._enc.done.has(id), { label: 'encuentro ' + id, timeout: 120, bot: () => {} }); g.eng.game.hint = null; } }
+
 // ---------- how the market stands once the raid has begun
 function raided(g, posts, staged = false) {
   const w = g.world, L = w.lights; L.dark(); g.mood('below', BLOWN_OUT); for (const i of posts) L.plant(w.handles.posts[i]);
   for (const a of g.actors.list) if (a.isFolk) a.hide();
-  for (const [id] of KEEPERS) g.actor(id)?.hide(); g.despawn('paqui', 'lagarto', 'portero');
-  for (const id of ['afilador', 'angustias', 'peines', 'loteria', 'cintas', 'moderno', 'shop', 'cesto', 'portero']) { const it = w.it(id); if (it) it.enabled = false; }
+  for (const [id] of KEEPERS) g.actor(id)?.hide(); g.despawn('paqui', 'lagarto', 'portero', 'aguador', 'tejedora', 'tejedor', 'tejedor2');
+  for (const id of ['afilador', 'angustias', 'peines', 'loteria', 'cintas', 'moderno', 'shop', 'cesto', 'portero', 'aguador', 'pendon']) { const it = w.it(id); if (it) it.enabled = false; }
   HUDDLES.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) { const a = k * 2.1 + i; g.spawn(`corro${i}_${k}`, 'folk', [x + Math.sin(a) * 0.55, 0, z + Math.cos(a) * 0.55], { seed: 200 + i * 7 + k, pose: 'kneel', fixed: true, solid: false, yaw: a + Math.PI, name: '' }); } });
   g.player.hiddenFrom = (e) => g.eng.world === w && !e.fsm.in('chase') && g.player.speed < 2.4 && HUDDLES.some(([x, z]) => Math.hypot(g.player.pos.x - x, g.player.pos.z - z) < 1.35);
   const P = police(g); P.show(!staged); if (!staged) { P.drop(1); P.chair?.position.set(2.6, 0, 23.2); }
@@ -95,7 +129,7 @@ export default {
     g.spawn('portero', 'mendigo', 'portero', { seed: 5, pose: 'sit', name: 'Portero' });
     g.spawn('lagarto', 'lagarto', 'lagarto', { fixed: true }); g.spawn('giganta', 'giganta', 'giganta');
     g.spawn('ortiz', 'familiar', 'ortiz', ORTIZ); g.spawn('benitez', 'familiar', 'benitez', BENITEZ);
-    g.loop('crowd', true, 'calle'); g.loop('fountain', true, 'fuente'); props(g); lanterns(g);
+    g.loop('crowd', true, 'calle'); g.loop('fountain', true, 'fuente'); props(g); lanterns(g); encuentros(g);
     g.thing('portero', '@portero', 'Hablar', () => g.say('portero'), { once: true });
     for (const [id, label] of [['angustias', 'Mirar los vestíos'], ['peines', 'Mirar los peines'], ['afilador', 'Mirar el puesto'], ['cintas', 'Mirar las cintas'], ['moderno', 'Mediar en la discusión']]) g.thing(id, id === 'cintas' ? 'f_juanma' : id === 'moderno' ? 'f_quinto' : 'f_' + id, label, () => g.say(id), { once: true, r: 1.7 });
     g.thing('buzon', 'buzon', 'Mirar el buzón', () => g.say('buzon', { cam: 'keep' }), { once: true, r: 1.6 });
@@ -133,13 +167,14 @@ export default {
         const p = props(g); g.until(() => g.flag('caja_vista'), { timeout: 900 }).then(() => { p.box.visible = true; }).catch(() => {});
         await g.say('paqui'); g.flag('caja_vista', 1); p.box.visible = true;
         await g.cine(async () => { g.shot(paquiBox(g.world, p.box.position.y + 0.55, 1.45, -0.75), paquiBox(g.world, p.box.position.y + 0.08), { fov: 34, move: [-0.05, -0.01, 0] }); g.music('st_loss'); await g.wait(2.2); });
-        await g.letter('La etiqueta', 'ESPERANZA BRAVO. Cerrajera.\nPerdía Arriba, la madrugá de la calor. Encontrá entera.\nContiene: un nombre, un portal, una moto, la gente que la conoce.\nLa chaqueta venía aparte.\n\nNo se entrega sin resguardo.');
+        await g.letter('La etiqueta', 'EFECTOS DE LA DIFUNTA.\nEsperanza Bravo, cerrajera. Santa Cruz. Dá por muerta la madrugá de la calor.\n\nContiene: un cepillo de dientes, media caja de ibuprofeno, tres tazas, un calcetín de cada, una foto de su madre en el monorraíl y un taladro que es del vecino.\nLa chaqueta la trae puesta la interesá.\n\nNo se entrega sin resguardo.');
         await g.say('paqui_caja'); await g.say('tienda'); await g.shop();
       } },
 
     { id: 'encargo', at: 'f_paqui',
       setup(g) { props(g).box.visible = true; g.thing('shop', 'f_paqui', 'Comprar', () => g.shop(), { r: 1.8 }); },
       async run(g) {
+        if (g.bot) await visita(g, ['aguador', 'pendon']);
         const p = props(g); let n = 0; g.objective('Encuentra el hilo, el norte y los papeles (0 de 3)', null);
         const got = o => () => { o.visible = false; n++; g.objective(n < 3 ? `Encuentra el hilo, el norte y los papeles (${n} de 3)` : 'Llévaselo to a la Paqui', n < 3 ? null : 'f_paqui'); };
         await several(g, [

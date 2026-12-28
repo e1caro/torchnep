@@ -13,7 +13,7 @@ export const CAST = {
   maese: 'Maese Pérez', lucero: 'Fray Lucero', tieso: 'El Tieso', remedios: 'La Remedios', ortiz: 'Alguacil Ortiz', benitez: 'Familiar Benítez',
 };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|don|dona|fray) (?=\S)/, m => m === 'fray ' ? 'fray' : '').replace(/[^a-z0-9]/g, '');
-const ALIAS = { viejadelcandil: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo', maeseperez: 'maese', fraylucero: 'lucero', inquisidor: 'lucero', sierpe: 'cuelebre', alguacilortiz: 'ortiz', alguacil: 'ortiz', familiarbenitez: 'benitez' };
+const ALIAS = { juan: 'donjuan', viejadelcandil: 'vieja', cabezadelrey: 'cabeza', rey: 'cabeza', giraldillo: 'giganta', hombredepiedra: 'mateo', maeseperez: 'maese', fraylucero: 'lucero', inquisidor: 'lucero', sierpe: 'cuelebre', delospeines: 'ninadelospeines', alguacilortiz: 'ortiz', alguacil: 'ortiz', familiarbenitez: 'benitez' };
 
 export class StoryBook {
   constructor(eng) { this.eng = eng; this.books = {}; }

@@ -10,11 +10,12 @@
 // Every lock of BOOK without the 3D world. ?id=ch01/postigo opens one at once; &skill=2 &notes &guards &fresh (forget the cards already seen) &nocard.
 import * as THREE from 'three';
 const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+for (const e of doc.querySelectorAll('[src^=assets], [srcset^=assets]')) for (const a of ['src', 'srcset']) if (e.hasAttribute(a)) e.setAttribute(a, '../' + e.getAttribute(a));
 for (const id of ['boot', 'touch', 'ui']) document.body.append(document.importNode(doc.getElementById(id), true)); document.getElementById('boot').remove();
-const { params, store } = await import('../js/core.js'), { Input } = await import('../js/player.js'), { UI } = await import('../js/ui.js'), { BOOK, FAMILY } = await import('../js/lock.js'), { PINS, TIME } = await import('./lock_pins.js'), { audio } = await import('../js/audio.js');
+const { params, store, setQuality } = await import('../js/core.js'), { Input } = await import('../js/player.js'), { UI } = await import('../js/ui.js'), { BOOK, FAMILY } = await import('../js/lock.js'), { PINS, TIME } = await import('./lock_pins.js'), { audio } = await import('../js/audio.js');
 const input = new Input(document.getElementById('c')); let armed = false;
 const eng = { input, gfx: { camera: new THREE.PerspectiveCamera() }, player: { pos: new THREE.Vector3() }, audio, onGesture: () => { if (!armed) { armed = true; audio.init?.(); } } };
-const ui = eng.ui = new UI(eng); window.ui = ui; window.log = [];
+const ui = eng.ui = new UI(eng); window.ui = ui; window.log = []; setQuality(params.get('q') || 'high');
 if (params.has('fresh')) store.set('locks', {}); if (params.has('nocard')) store.set('locks', Object.fromEntries(Object.keys(FAMILY).map(k => [k, 1])));
 (function loop() { requestAnimationFrame(loop); input.frame(); ui.update(1 / 60); input.endFrame(); })();
 const KIND = { pines: 'bronce', guardas: 'hierro', palancas: 'plata', candao: 'hierro', oido: 'bronce', cadena: 'abajo', trece: 'abajo' };

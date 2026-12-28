@@ -5,6 +5,7 @@ VAR mercy_ortiz = false
 VAR nino_toll = ""
 VAR giganta_hilo = false
 VAR lanas_promesa = false
+VAR maravedis = false
 
 === llegada ===
 # sfx:door_slam
@@ -20,10 +21,10 @@ Espe: Me gustas más cuando haces cuentas.
 -> END
 
 === veleta ===
-Espe: Oye, Giganta. El Lagarto pagó hasta los Baños. ¿A ti ahora quién te paga? # auto:4.2
-Giganta: Nadie. Vengo porque sopla pacá. # auto:3
-Espe: ¿Y cuando sople pallá? # auto:2.4
-Giganta: Iré pallá. Fuera, paloma. # auto:3
+Espe: Oye, Giganta. Dice Maese Pérez que tintineas. # auto:3.2
+Giganta: Será el viento. # auto:2.2
+Espe: ¿Por dentro? # auto:1.8
+Giganta: Ahora sopla pacá, y vengo. Cuando sople pallá, iré pallá. Es lo único que tengo que declarar. Fuera, paloma. # auto:6
 -> END
 
 === hueco ===
@@ -85,8 +86,8 @@ Guardia: Po conste. «Con este viento.» # sfx:edict
 -> END
 
 === cartel ===
-SE BUSCA. Han acertao con la chaqueta, con el moño y con la cara de sueño. La nariz es de otra.
-Espe: Me están cogiendo el aire. Y eso no me gusta. # auto:3.4
+SE BUSCA CERRAJERA. Han acertao con la chaqueta, con el moño y con la cara de sueño. La nariz es de otra. Debajo ponen el sueldo.
+Espe: Me están cogiendo el aire. Y lo han subío. # auto:3.4
 -> END
 
 === castillo ===
@@ -141,7 +142,8 @@ Zahra: ¡Esa es mi suegra! Se ha saltao tres escalones, como hacía siempre. # a
 
 === familia ===
 Zahra: ¡Mi Lucía! ¿Dónde te habías metío, sinvergüenza?
-Zahra: Mira, te lo digo porque le has pedío perdón a Antonio. Rufino hizo dos cántaros del mismo pellizco de barro. Mellizas. Le das a una y contesta la otra, esté donde esté. La de la llave no se sabe. La otra la tiene Lucio, en las ánforas.
+Zahra: Mira, te lo digo porque le has pedío perdón a Antonio. Rufino hizo dos cántaros del mismo pellizco de barro. Mellizas.
+Zahra: Le das a una y contesta la otra, esté donde esté. La de la llave no se sabe. La otra la tiene Lucio, en las ánforas.
 Espe: ¿Y cómo la conozco?
 Zahra: Rufino firmaba con una oreja. La melliza lleva dos. Y eso solo lo enseña un candil de los buenos.
 -> END
@@ -186,7 +188,7 @@ Espe: Una mano. Tú no eres. Perdona el golpe. # auto:2.8
 === melliza ===
 Le das con el nudillo. Suena aquí, y un latío después suena otra vez, lejos, por la parte de los hornos.
 Espe: ...Te ha contestao tu hermana. # sfx:organ_note
-Madeja: Llevan trescientos años llamándose, y nadie las oía.
+Madeja: Llevan ni se sabe llamándose, y nadie las oía.
 Espe: No me digas esas cosas a oscuras, Madeja, que estoy trabajando. Vente, bonita.
 -> END
 
@@ -283,7 +285,7 @@ La moneda cae en la piedra, da siete vueltas y se queda de canto.
 Niño: ...¡De canto no vale, malaje! Sesenta años sin hacerme esto. Po entonces eliges tú. Con lo poco que me gusta a mí que elija la gente.
 * [La voz de tu madre]
     ~ nino_toll = "voz"
-    Espe: Tengo un mensaje de mi madre en el móvil. «Niña, que soy yo.» Lo pongo las noches malas. Ya no llama.
+    Espe: Tengo un mensaje de mi madre en el móvil, de la tarde antes. «Niña, que soy yo.» Que quién iba a ser. Lo iba a contestar luego.
     Te saca algo del oído con dos deos, como quien quita una pelusa. En la palma suena a plata. # sfx:tile_get
     Espe: «Niña, que...» Sé lo que dice. Es que no me sale cómo.
 * [La primera puerta que abriste]
@@ -356,10 +358,12 @@ Ortiz: ...En el parte no lo puedo poner, señora. No hay casilla. Me lo quedo yo
 -> END
 
 === detenidas ===
-Ortiz: Ea. Quedan ustedes detenías. Benítez, los derechos.
+Ortiz: Ea. Quedan ustedes detenías. Han dao el parte dos con una rueda, y traía hasta dibujo. Benítez, los derechos.
 Benítez: ¡Tienen ustedes derecho a confesar! ¡To lo que callen podrá ser utilizao en su contra! ¡Tienen derecho a un abogao, pero está preso! ¡Buenas noches!
 Los grilletes están fríos. Benítez pide perdón al cerrar cada uno. Al grillete. # sfx:lock_shut
-Ortiz: La argolla, señorita. No sabe usté la fatiga que me da.
+Madeja: ¿Y por qué puerta nos echan?
+Ortiz: Por ninguna, señorita. A ustedes las quieren dentro. # wait:0.6
+Ortiz: La argolla. No sabe usté la fatiga que me da.
 Madeja: Yo no la doy. Me la quita usté. Que conste.
 Ortiz: Que conste, Benítez.
 Madeja les dice «con Dios» a las cuatro llaves, una por una, bajito. A la última le tarda en salir. # pose:madeja:hold
@@ -379,4 +383,39 @@ Espe: Po ya está.
 La Giganta se ha quedao sola en el callejón, de espaldas a la Jefatura. Tiene un hilo colorao en un deo. No se lo quita. # auto:6
 Giganta: ...Fuera, paloma. # auto:3
 No hay ninguna paloma. # auto:3.5
+-> END
+
+// ---------- encuentros (los ganchos, en handoff/story/HOOKS_A.md) ----------
+
+=== justa_rufina ===
+Dos hermanas con delantal y barro hasta los codos descargan botijos al lao de un altar. En el azulejo del altar están ellas, y no se parecen. # codex:justa_rufina
+Justa: No mires el azulejo, que a mí me sacaron con cara de susto.
+Rufina: Te sacaron con la que tenías.
+Espe: ¿Ustedes sois...? ¿Las que sujetaron la Giralda?
+Justa: Un terremoto. Un ratito. Y desde entonces nos pintan a toas horas con la torre en la mano. Yo lo que vendo son botijos.
+Madeja: ¿Y el cántaro nuevo que sale cada noche en el altar? ¿Quién lo pone?
+Justa: Esta.
+Rufina: Esta.
+Espe: Arriba cuentan que fueron a pediros pa un ídolo y que dijisteis que no.
+Justa: Y nos rompieron el puesto. Entero.
+Rufina: Y nosotras a ellos, el ídolo. Se cayó.
+Justa: Se cayó, dice. # wait:0.8
+Espe: ¿Y luego?
+Rufina: Lo de luego no se cuenta con el puesto abierto, hija. Toma, un botijo. Y a la de bronce, que pise con cuidao por allí arriba. Que la que lo sujeta después soy yo.
+-> END
+
+=== rodrigo ===
+Un marinero subío en un noray, con la mano de visera, mirando la otra orilla. Del cuello le cuelga un cartón: «SE ME DEBE». # codex:rodrigo
+Rodrigo: ¡Tierra!
+Espe: Eso es Sevilla.
+Rodrigo: Ya. Es por no perder la mano. Rodrigo, pa servirla. De Triana.
+Madeja: Tiene usté un deje de Lepe.
+Rodrigo: Chsss. Bajito, que aquí me han puesto estatua.
+Espe: ¿Y qué es lo que le deben?
+Rodrigo: Diez mil maravedís de renta y un jubón de seda, pal primero que viera tierra. La vi yo, a las dos de la madrugá. Y los cobró el almirante. Que él ya había visto de antes una lucecita, dijo.
+Espe: ¿Una lucecita?
+Rodrigo: «Como una candelita, que subía y bajaba». Eso es uno fumando en la playa, señora. Y el tabaco no lo habíamos descubierto. ¿Cómo lo iba a saber él?
+Espe: A mí me deben un bombín en la calle Feria desde marzo. Lo entiendo a usté perfectamente.
+~ maravedis = true
+Rodrigo: Si se lo cruza, dígaselo. No es por los cuartos. Es por el jubón.
 -> END

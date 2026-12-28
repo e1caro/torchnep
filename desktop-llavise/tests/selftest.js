@@ -61,7 +61,7 @@
       return document.title + ', ' + e.gfx.renderer.info.render.triangles + ' triangles on the title screen';
     });
     await check('the menu is in andaluz', async function () {
-      await until(function () { return /Partida nueva/.test(document.body.innerText); }, 20000, 'the menu');
+      await until(function () { return [].some.call(document.querySelectorAll('button'), function (b) { return b.offsetParent && /Partida nueva/i.test((b.getAttribute('aria-label') || '') + ' ' + b.innerText); }); }, 20000, 'the menu');
     });
     await check('nothing is read from the network', async function () {
       var out = outside(); ok(!out.length, out.slice(0, 3).join(', '));

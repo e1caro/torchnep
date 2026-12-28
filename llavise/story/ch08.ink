@@ -7,7 +7,7 @@ VAR trust_lucero = 0
 VAR king_nose = false
 
 === ficha1 ===
-La Jefatura. Un mostrador, un paragüero lleno de espadas roperas y una cola que no se mueve desde 1740. Al fondo del pasillo, alguien canta la hora. # sfx:bell_small
+La Jefatura. Un mostrador, un paragüero lleno de espadas roperas y una cola que no se mueve desde 1834. Al fondo del pasillo, alguien canta la hora. # sfx:bell_small
 Una voz: ¡Farol siete, y sin novedá!
 Otra voz, más lejos: ¡Farol ocho, y me duelen los pies!
 Ortiz se recoge la sotana colorá, se sienta y enseña la venera sin mirarla. # sfx:key_jingle
@@ -44,7 +44,7 @@ En la celda de enfrente, un hombre con golilla de 1559, los deos negros de tinta
 Espe: Ojú. ¿Y usté quién es?
 Gaspar: Maese Gaspar, impresor. Dentro por abrir libros que venían cerraos. Me queman mañana.
 Espe: ...Lo siento, maese.
-Gaspar: No se apure. Es mañana desde hace cuatrocientos sesenta años. Lo que cansa es la última cena: espinacas con garbanzos, toas las noches.
+Gaspar: No se apure. Arriba ya me quemaron una vez, y aquí mañana no llega. Lo que cansa es la última cena: espinacas con garbanzos, toas las noches.
 Espe: Esta puerta no tiene cerradura por dentro.
 Gaspar: Ni una. Dicen que así se quita la tentación.
 Espe: Una puerta no es una cerradura, maese. Una puerta es una cerradura, una hoja y tres bisagras. Y las bisagras están de este lao. ¿Con qué se come usté los garbanzos?
@@ -126,49 +126,53 @@ Espe: Todavía no he abierto la boca.
 Lucero: Ha abierto otra cosa. Siéntese, si quiere. ¿Tiene sed? ¿Le molesta la luz?
 Espe: Esas dos velas de ahí no. Las demás, sí.
 Lucero: Ah. Perdone usté. Se nos habían pasado. # flag:ch8_vela:1
-Sin dejar de mirarla, apaga la primera entre dos dedos. Luego la otra.
-{ trust_lucero == 2: Lucero: Usté se fio de nosotros. No lo hemos olvidado. Está apuntado, y con buena letra. }
+Sin dejar de mirarla, apaga la primera entre dos deos. Luego la otra.
+{ trust_lucero == 2: Lucero: Nos pidió usté un contrato, para leerlo. No lo hemos olvidado. Está redactado, y con buena letra. }
 -> END
 
 === juicio2 ===
 Lucero: Aquí cuidamos de que lo cerrado siga cerrado. La gente lo llama dormir tranquila. Así que hay un cargo, y es una sola palabra: «abrir».
 Espe: Abrir es mi oficio.
 Lucero: Exacto. Consta una puerta en Santa Cruz, a las cuatro de la mañana, que llevaba siglos cerrada. Constan otras. Consta una celda, hace un rato, con una cuchara. Es usté muy buena. Se lo decimos de corazón.
-Espe: ¿Y a los que mataron a la familia de Madeja, a esos cuándo les toca número?
-Lucero: Ellos también trabajan aquí. De paisano. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
-Amolao: Señorita. Un placer sin mella. Aquí servidor y el Chiflo: personal laboral, con sus trienios. # pose:amolao
-Amolao: Afilamos, vigilamos y llevamos recaos. Con mucha discrecionalidá.
-Espe: ¿Recaos? ¿Qué recaos?
-Amolao: Los que nos mandan, señorita. La mensajería es una ciencia muy palpitaria. # sfx:flute
+Espe: ¿Y lo de Santa Cruz quién lo vio? Porque en esa calle no había ni un gato.
+Lucero: Verlo, nadie. Lo oyeron. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
+Amolao: Señorita. Un placer sin mella. Aquí servidor y el Chiflo: colaboración ciudadana, a tanto la pieza. # pose:amolao
+Amolao: Nosotros no tocamos a la clientela. La oímos, y damos el parte. Una cerradura que dice que sí da un suspiro, y ese suspiro tiene su siglo y su hechura. Es una ciencia mu pulmonar. # sfx:flute
+Espe: ¿Y mi nombre también lo suspiró?
+Amolao: El nombre lo puso la moto, señorita, que la tiene usté divinamente rotulá. Nosotros, a la propina. Y con mucha discrecionalidá.
 Amolao: Dice el Chiflo que lo siente mucho. Yo traduzco: que no ha sentío na en su vida.
 Lucero: Gracias, hijo mío. Afile usté fuera. # hide:amolao # hide:chiflo
 -> END
 
 === juicio3 ===
-Lucero: No le vamos a mentir. Nunca le hemos mentido. Usté no nos preguntó. # walk:lucero:lucDock
-Lucero: Había una familia que guardaba trece puertas. Trece llaves, y en siete siglos no supieron hacer más que una cosa con ellas. Les pedimos una vez que nos abrieran. Con mucha educación.
-Espe: No pueden. No saben.
-Lucero: Eso nos dijeron. Una por una. Era verdá, y nos dio mucha pena, porque la verdá no se puede archivar en otro sitio.
-Espe: Las mataste tú.
-Lucero: Nosotros firmamos. La firma la tiene usté ahí, en papel de calco, por si la quiere comprobar.
+Lucero: No le vamos a mentir. Nunca le hemos mentido. # walk:lucero:lucDock
+Lucero: En la Puerta de Carmona le ofrecimos trabajo. Sigue en pie. Aquí no se cae nada que esté firmado.
+Espe: ¿Qué hicieron ustedes con la niña?
+Lucero: ¿Qué niña?
+Espe: La que no estaba en su cama.
+Lucero: Ah. La buscamos. En el arca, debajo de la mesa, detrás de las cortinas. Llamándola por su nombre y sin levantar la voz.
+Espe: ¿Cuánto rato?
+Lucero: Hasta la hora de apagar. Luego se nos pasó.
+Lo dice igual que lo de las velas. # wait:0.8
+Espe: Se les pasó. Una chiquilla sola, de noche. En una noche que no se acaba.
+Lucero: No se acaba, no. Y desde entonces no ha entrado nadie en casa de nadie. Cuesta mucho una noche así, hija mía. No la hemos pagado nosotros solos.
 Apunta algo con un lápiz del tamaño de una cerilla. Mira la hora en un reloj que no anda. # sfx:page
-Lucero: Después hacía falta alguien que abriera. Y una razón para que viniera. Una muchacha herida contra un muro es una razón. Usté podía haberse ido, hija mía. No se fue. Eso no lo pusimos nosotros.
-Espe: Y nos has dejao ir. Los Baños, el organista, Triana. Nos has dejao ir recogiéndote las llaves.
-Lucero: Con mucho cuidado, además. Había cáscaras en el suelo y las mandamos barrer.
+Espe: Y a mí me has dejao andar. Los Baños, el organista, Triana. Me has dejao andar mirándome las manos.
+Lucero: Con admiración. Había cáscaras de pipa en el suelo y las mandamos barrer, para que no resbalara.
 -> END
 
 === oferta ===
-Lucero: Queda una puerta. La Puerta Real. Ábrala, y le devolvemos lo suyo. Se lo hemos detallado, para que no haya malentendidos.
-Lucero: Uno, su nombre. Dos, la moto, con la batería cargada. Tres, el recibo de la luz. Cuatro, los buenos días de Encarna.
-Lucero: Y cinco. Su madre tiene hoy en la mano una foto con tres personas en la playa, y cuenta dos. Mañana contaría tres.
+Lucero: Le mejoramos la oferta. Ni nómina ni catorce pagas. Una puerta: la Puerta Real, la que sube. La abre usté una vez, con licencia, y se la da a usté por viva. Se lo hemos detallado, para que no haya malentendidos.
+Lucero: Uno, por viva, con acuse de recibo. Dos, su casa, con la cerradura que puso usté. Tres, la moto, con el depósito lleno. Cuatro, los buenos días de Encarna. Mirándola.
+Lucero: Y cinco. Su madre tiene en la mesilla una foto suya, con una mariposa de aceite encendida delante. Mañana la apagaría ella misma, de un soplo, y la llamaría a usté para decirle que se abrigue. Y se oirían las dos.
 Espe: ...
 Lucero: No conteste deprisa. Aquí nunca es tarde. ¿Qué dice?
 * [No]
     ~ lucero_offer = "refused"
     Espe: Que no.
-    Lucero: ¿No quiere saber qué hay al otro lado?
-    Lucero: Una ciudá que lleva dos siglos sin una sola ronda. Todo abierto. Subimos por su seguridá.
-    Espe: Al otro lao está mi madre. Y tú con quince velas detrás, camino de su casa. No. Son cuarenta euros por decírtelo, más el desplazamiento.
+    Lucero: ¿No quiere saber para qué subimos?
+    Lucero: Allí llevan dos siglos sin una sola ronda. Todo abierto. Y nadie se acuerda ya de tenernos respeto. Subimos por su seguridá.
+    Espe: Arriba está mi madre. Y tú con quince velas detrás, camino de su mesilla. No. Son cuarenta euros por decírtelo, más el desplazamiento.
     Lucero: Gracias. De verdá. Hay quien tarda años en dar una respuesta tan limpia.
 * [Me lo tengo que pensar]
     ~ lucero_offer = "stalled"
@@ -303,16 +307,26 @@ Le pone un sello a la sentencia, otro a la barrera y otro a Espe, en la manga. #
 -> END
 
 === llaves ===
-Madera, cuero y polvo hasta el techo. To el que vive Abajo, en fila y con el lomo pa fuera. # sfx:page
+Madera, cuero y polvo hasta el techo. To el que Arriba han dao por muerto, en fila y con el lomo pa fuera. # sfx:page
 Espe: El abrigo no está. El llavero sí. Cuatro de ella y cinco que ya tenían ellos. Nueve. ¿Quién era antes el cerrajero de esta gente? Qué nudo más feo. # sfx:key_jingle
 -> END
 
 === libro ===
-El libro está abierto por la B. # sfx:page
-Espe: «Bravo, Esperanza. Cerrajera. Abre». Y al margen, con un lápiz mu chico: «Llamar a las cuatro menos veinte».
-Espe: Lo escribieron antes. Me escribieron antes de que sonara el teléfono.
-Más arriba, siete renglones tachaos con regla. Tos acaban en Llavisé. Debajo, uno sin tachar. Madeja.
-Espe: A ver. Si me tacho, estos no me encuentran. Ni me juzgan. Ni me echa nadie de menos, tampoco. Y si me dejo, existo. Con to lo que eso trae.
+El libro está abierto por la B. La última línea brilla todavía. # sfx:page
+Espe: «Bravo García, Esperanza. Cerrajera. Abre. Désela por difunta». Y la hora: las cinco de la mañana. «Causa: la que refieran los vecinos».
+Espe: Acabáramos. Un cable, la calor y no comer.
+Espe: A las cinco estaba yo más viva que el que lo escribió. Y a las nueve tenía esquela, lazo negro y cerradura nueva.
+Espe: Primero me apuntan. Y luego se lo cree Sevilla. # wait:0.8 # codex:registro
+Al margen, con un lápiz mu chico: «Denunciada por dos afiladores. Gratificados».
+Espe: Gratificaos. Y a mí los sesenta y dos con cincuenta me los siguen debiendo.
+Pasa hojas hasta la L. Siete renglones seguíos, y encima un sello: EXTRAMUROS. Al lao de cada Llavisé, el nombre de una puerta. La última, la Macarena. # sfx:page
+Debajo, uno sin sellar. «Llavisé, Madeja. Menor. No compareció». El resto del renglón está en blanco.
+Espe: No compareció. Ojú, chiquilla.
+Más atrás hay dos hojas pegás con lacre. Se las han dejao cerrás a una cerrajera. Espe saca una horquilla. # sfx:pin_set
+Espe: «Santo Oficio de Sevilla. Difunto desde 1834. Pendiente de entierro». Y el lápiz chico, al lao: «Error de copia. Corríjase mañana».
+Espe: Mañana. ...Ay, hijo mío. Que tú también tienes esquela, y no te lo ha dicho nadie. # sfx:page
+Vuelve a la B.
+Espe: A ver. Si me tacho, Arriba se les acaba el velatorio, y aquí no le consto a nadie: ni me encuentran, ni me juzgan. Y si me dejo, difunta me quedo. Pero en regla, y con papeles.
 * [Tachar su nombre]
     ~ registro = "struck"
     Espe coge la pluma. Le tiembla la mano una mijita, y luego no.
@@ -320,7 +334,7 @@ Espe: A ver. Si me tacho, estos no me encuentran. Ni me juzgan. Ni me echa nadie
     Fuera, un farol la busca, le pasa por encima y sigue de largo.
 * [Dejarlo escrito]
     ~ registro = "written"
-    Espe: No. Bastante me han borrao ya Arriba. Ahí te quedas, Esperanza Bravo, con las dos bes.
+    Espe: No. Si me borro, parece que no he estao. Ahí te quedas, Esperanza Bravo, con las dos bes.
     Tacha el «Abre» y escribe encima, con letra de factura: «Abre cuando quiere». Y arranca su cédula, con sello y to. # sfx:page # give:cedula_buena
     Espe: Que me encuentren. Los malos y los otros.
 - -> END
@@ -342,10 +356,13 @@ Ortiz: No se me ponga delante de la grieta, señora, que la tendría que ver. Cu
 A Madeja no la han encerrao. Le han quitao la puerta. Está de pie en mitá del cuarto, sin na donde apoyarse. # face:madeja:espe
 Madeja: No te acerques todavía. Dime primero una cosa.
 Espe: ¿Qué te ha dicho?
-{ lucero_offer == "refused": Madeja: Que te ofreció a tu madre y que dijiste que no. Y me preguntó, con mucha amabilidá, si yo pienso que valgo una madre. | Madeja: Que te lo estás pensando. Me lo enseñó escrito. No mentía, Espe. Es lo que más coraje me da: que no mentía. }
+{ lucero_offer == "refused": Madeja: Que te daba por viva, con tu madre y to, y que dijiste que no. Y me preguntó, con mucha amabilidá, si yo pienso que valgo una madre. | Madeja: Que te lo estás pensando. Me lo enseñó escrito. No mentía, Espe. Es lo que más coraje me da: que no mentía. }
 { lucero_offer == "refused": Espe: No eres tú contra mi madre. Es él contra las dos. Y a mi madre le caerías bien, que también es mu seria. | Espe: Se lo dije pa ganar tiempo. Y porque duele. Las dos cosas, y las dos son verdá. Pero he venío por ti, no por su puerta. }
-Madeja: También me ha dicho que yo era el cebo. Que me dejaron viva y sangrando pa que alguien hiciera... lo otro.
-Espe: Abrir. Sí. Y si me vuelven a llamar, vuelvo a ir.
+Madeja: A mí me ha ofrecío la mía. Si tú haces lo otro, mi madre vuelve a entrar. Ella sola. Con dos faroles, uno a cada lao.
+Espe: ...¿Y qué le has dicho?
+Madeja: Que mi madre no ha entrao escoltá en su casa en la vida. # wait:0.6
+Madeja: Te escribieron en ese libro por venir a mi puerta.
+Espe: Sí. Y si me vuelven a llamar, vuelvo a ir.
 Madeja: ¿Por cuarenta euros?
 Espe: Más el desplazamiento.
 -> END
@@ -353,6 +370,8 @@ Espe: Más el desplazamiento.
 === madeja2 ===
 Espe: Toma. Esto es tuyo. # sfx:key_jingle
 Madeja: Una. Dos. Cinco. Nueve. ...De trece, me faltan cuatro. Puedo respirar.
+Espe: Tú también estás en el libro. «No compareció».
+Madeja: Es verdá. Me habían dicho que no me moviera de mi sitio. Y no me moví.
 Le ata a Espe otro hilo colorao, encima del primero. No le pregunta. # sfx:tile_get
 Madeja: Vámonos. En este cuarto no hay na de lo que despedirse. # sfx:alert
 -> END
@@ -381,10 +400,10 @@ Madeja: Está... está de la otra manera.
 Espe: Abierta, Madeja. Se dice abierta. No muerde.
 Lucero: Déjenlas ir. # sfx:edict # shot:camEsc:@lucero:30
 En lo alto de la escalera, quince velas blancas. No corre. No ha corrío nunca.
-Lucero: Gracias por la colaboración, hijas mías. Nueve llaves en un solo llavero, y la que abre al lado. Nos ahorran ustedes muchísimo papeleo. # sfx:page
+Lucero: Nueve llaves en un solo llavero, y la que abre al lado. Eso no se mete en un calabozo. Eso se acompaña. En la Puerta Real las esperamos, hijas mías. Por favor, primero. # sfx:page
 # cam:auto
-Espe: Lo quería. Quería que me las llevara.
-Madeja: Entonces que venga a por ellas. Con Dios. # door:postigo:close # sfx:gate_slam
+Espe: No corre porque sabe adónde vamos.
+Madeja: Entonces que espere. Con Dios. # door:postigo:close # sfx:gate_slam
 { freed_mateo: Mateo: ¡A mano derecha, chiquilla! ¡Siempre a mano derecha! }
 -> END
 
@@ -393,4 +412,37 @@ Espe: Agua helá, a oscuras, y no sé nadar bien. Apúntame esto pa la factura. 
 Madeja: «Son cuarenta euros más el desplazamiento». ...Ah. Porque hemos venío nosotras. El desplazamiento. # auto:4.5
 Espe: ¿Ahora te ríes? # auto:2.5
 Madeja: Es mu bueno. # auto:3
+-> END
+
+=== estatua ===
+Entre los decomisos, sentao en un baúl, un fraile de paja con los pies negros. Se va metiendo por la manga las briznas que se le caen. # face:estatua:espe
+Estatua: ¿Usté viene de la calle? ¿Ha acabao ya ese hombre la Biblia?
+Espe: ¿Qué hombre?
+Estatua: Casiodoro. El mío. Se fue de Sevilla por piernas, y como no lo cogían me hicieron a mí y me quemaron en su lugar. En el sesenta y dos. De cintura pa abajo, que luego se puso a llover.
+Espe: ¿Y él?
+Estatua: Él, por esos mundos, con un diccionario y mucho frío. Ni se enteró. # codex:estatua_paja
+Estatua: Esto lo hacen siempre por el mismo orden. El que no está, lo apuntan. El que está apuntao, lo lloran. Y al que ya han llorao, le hacen el muñeco. ¿A usté le han sacao ya el retrato?
+Espe: Al carboncillo.
+Estatua: Po la paja va detrás.
+Espe recoge un puñao del suelo y se lo mete por el cuello, con cuidao.
+Espe: En los hoteles de Arriba hay una. Una Biblia. En el cajón de toas las mesillas.
+Estatua: ¿En cristiano? ¿Que la pueda leer cualquiera?
+Espe: En cristiano. No la lee nadie, pero ahí está.
+Se le cae un puñao de paja del pecho. Esta vez no lo recoge.
+Estatua: Entonces la acabó.
+-> END
+
+=== olavide ===
+Un caballero con casaca y peluca de 1771 mide el pasillo a pasos, con los grilletes puestos. Cada siete, una raya de tiza. # face:olavide:espe # sfx:steel
+Olavide: Cuarenta y uno. Cuarenta y dos. No se mueva, señora, que está usted en el margen.
+Espe: ¿Está usté midiendo la cárcel?
+Olavide: Levantando el plano. Pablo de Olavide, de Lima. Me dieron el gobierno de esta ciudad y no había ni un mapa. ¿Usted se imagina, mandar en un sitio y no saber dónde está?
+Espe: Aquí siempre se ha mandao así.
+Olavide: Por eso estoy aquí. La hice dibujar entera, y a las casas les puse número. Después leí unos libros franceses, y el número me lo pusieron a mí. # codex:olavide
+Espe: En mi calle queda un azulejo de esos. «Manzana» no sé cuántos.
+Se quita la peluca. Se le olvida pa qué. Se la vuelve a poner.
+Olavide: ¿Todavía? Señora, eso no me lo habían dicho en dos siglos y medio.
+Olavide: Le debo una cortesía. Aquí todos los pasillos salen al patio, el libro gordo está al otro lado, y lo que se cae al suelo acaba en el río. Si se pierde, siga usted el agua, nomás.
+Espe: Eso me lo ha dicho aquí hasta la de la gorra.
+Olavide: Seguro. Pero yo lo tengo a escala.
 -> END

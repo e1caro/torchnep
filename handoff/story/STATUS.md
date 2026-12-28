@@ -1,5 +1,16 @@
 # Llavisé — story stream: STATUS for the successor
 
+**28 December 2026: the player said yes** to the whole proposal («sí, aunque luego añadiremos más cosas»), so every
+recommendation of 10.1 stands, and `llavise/STORY.md` is now the new bible. Phase 2 is under way, in this order:
+the thirteen existing scripts, the Alameda (`ch03b`), then the other new chapters and the encounters.
+
+**Chapters 8 to 12, the epilogue, and the new 8b, 10b and 10c are written** (branch `llavise-historia-b`): ink, compiled
+json, codex and the strings of their chapter scripts. What is still to be built: the levels and scripts of ch08b, ch10b and
+ch10c (`CH08B.md`, `CH10B.md`, `CH10C.md` in this folder) and the hooks of their twelve encounters (`HOOKS_B.md`).
+`js/codex.js` does not import `ch08b.js`, `ch10b.js` and `ch10c.js` yet. New since section 6: the flag `albaran` (ch10
+`carcel`, read in ch10b) and a third value of `tren`, `"carmen"`. Section 1 describes the files as they were before this.
+
+
 Written by the script helper on 2026-12-28, just before the project moved from the cloud container to the
 player's own PCs. Everything a new writer needs is in this file; nothing else of mine exists outside the
 repository. Read it together with `llavise/STORY.md` (the OLD bible, see section 1).
