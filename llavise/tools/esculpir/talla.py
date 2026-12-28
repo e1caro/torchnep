@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
-FEM = 'espe madeja remedios paqui encarna seno vieja'.split()
+FEM = 'espe madeja remedios paqui encarna seno vieja tejedora'.split()
 F32 = np.float32
 
 

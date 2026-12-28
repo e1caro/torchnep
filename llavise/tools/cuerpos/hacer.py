@@ -3,6 +3,7 @@
 import traceback
 from denso import *
 from manos import Hands
+from pliegues import folds
 from caras import clean
 Image.MAX_IMAGE_PIXELS = None
 MEN = set('flannel marinero flares frock genoa guardia habit hoody ropilla sotana sotanal sotanao tail three vest'.split())
@@ -49,7 +50,7 @@ def part(src, dst, name, k, tex_n=2048):
     h = relief(d, p, nf, scale, blur, reach=.03 if head else .05, cap=.004 if head else .012, keep=keep); fine = None; rig = None; rects = {}
     if head: h = h * (1 - solid) * (1 - low)
     if body:
-        sex = sexof(name); rig = Rig(sex); H = Hands(rig, sex, d.P, d.w); h = h * (1 - .5 * st(H.x0, H.x0 + .02, abs(d.P[:, 0]))); P1 = H.round_tips(d.P + d.G * h[:, None], d.F, d.G); N1 = vnormals(P1, d.F); hh = H.height(P1, N1); P2 = P1 + N1 * hh[:, None]; hand = abs(d.P[:, 0]) > H.x0
+        sex = sexof(name); rig = Rig(sex); H = Hands(rig, sex, d.P, d.w); h = h * (1 - .5 * st(H.x0, H.x0 + .02, abs(d.P[:, 0]))); P1 = H.round_tips(d.P + d.G * h[:, None], d.F, d.G); N1 = vnormals(P1, d.F); hh = H.height(P1, N1) + folds(name, rig, P1, N1) * (1 - st(H.x0 - .03, H.x0 - .005, abs(P1[:, 0]))); P2 = P1 + N1 * hh[:, None]; hand = abs(d.P[:, 0]) > H.x0
         fn = lambda P, N: H.height(P, N); g0 = np.zeros((len(P1), 3)); j = np.nonzero(hand)[0]; g0[j] = lift(P1[j], N1[j], fn, .0011); q1 = P1[d.pid]
         def fine(P, N, f, b):
             o = np.zeros_like(P); i = np.nonzero(hand[d.pid[f[:, 0]]])[0]; Q = mixb(q1, f[i], b[i]); o[i] = lift(Q, unit(mixb(N1[d.pid], f[i], b[i])), fn, .00022) - mixb(g0[d.pid], f[i], b[i]); return np.clip(o, -.7, .7)
