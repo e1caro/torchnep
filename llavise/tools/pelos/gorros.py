@@ -225,7 +225,7 @@ def candao():
     P, col, kind, tag = H.turn([(0, 0, 62, 0, 'velludo:felpa'), (.8, 0, 64, 30, 'velludo:felpa'), (1, 42, 46, 24, 'velludo:felpa'), (1, 27, 26, 14, 'velludo:felpa'), (1, 1, 17, 4, 'velludo:felpa'), (1, 2.6, 16.2, .8, 'ala:cinta'), (1, 2.8, -2.6, .9, 'ala:cinta'), (1, -1.4, -2.6, 1.2, 'cuero:cuero'), (1, -4, 8, 0, 'forro:tela')], C); n = np.nonzero(H.L[:, 2] < 16.8)[0]; n = n[n > np.argmax(H.L[:, 1])][0]; H.brim = np.nonzero((H.L[:, 2] < -2) & (np.arange(len(P)) > n))[0][0]; e = np.arange(len(P))[:, None]; h = np.clip(e / n, 0, 1)
     c = np.stack([np.sin(A) * 60, 0 * A, np.cos(A) * 60], -1)[None]; ph = 34 * A + 2.2 * noise(c, 40, 4, 2); P = soft(H, P, n, lambda i: ramp(n - 14, n - 2, i), frames=40, mass=.35, bend=2); N = norm(P); fold = np.abs(np.sin(ph / 2)) ** .7 - .6; P = push(P, N, (e < n) * (4.2 * fold * ramp(.52, .9, h) * ramp(1.0, .94, h) + 1.4 * fold * ramp(.2, .6, h)) + .8 * noise(P, 26, 5, 3) * ramp(1.05, .9, e / n))
     t = cloth_of(H, P, col, kind, tag); t.rough = np.where(kind == .5, .7, t.rough); N = t.normals(); t.col *= (1 + .9 * np.clip(noise(P, (20, 9, 20), 7, 3), -.6, 1) * (kind == .5) * .4)[..., None]; age(t, .22, .55, 101)
-    p, q = near(H, P, .42, 38, 40); H.spot('moneda', p + q * 1.2, q); p, q = near(H, P, -1.3, 34, 30); H.spot('pluma', p - q * 2, q); H.finish([(17, 40)], [(48, 128)], half=halves(tag))
+    p, q = near(H, P, .42, 38, 40); q = unit(np.array([.40, .22, .90])); k = P[(np.linalg.norm(P - p, axis=2) < 17) & (np.arange(len(P)) < n)[:, None]]; H.spot('moneda', p + q * (((k - p) @ q).max() + .6), q); p, q = near(H, P, -1.3, 34, 30); H.spot('pluma', p - q * 2, q); H.finish([(17, 40)], [(48, 128)], half=halves(tag))
 
 
 @who
