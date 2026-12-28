@@ -72,11 +72,10 @@ the slab, letters worn · «In ictu oculi» with a flame that really lights the 
 **working pair of scales** standing in front of it · three-lock iron chest · the Libro de Entradas on a lectern ·
 broom · rose bushes, all open.
 
-**The scales.** Two pans, NI MÁS and NI MENOS, one already loaded with a stone hand. Weights to carry from the pews:
-loaf (2), missal (3), slipper (1), plaster skull (4), bishop's mitre (4), candlestick (5). The balance is 6: the line in
-`balanza_bien` names **loaf, missal and slipper**, so that must be the only solution: do not let skull + loaf (6) or
-candlestick + slipper (6) count, or change the weights (loaf 2, missal 4, slipper 1 = 7, skull 6, mitre 8, candlestick 9
-has a single answer). Too heavy: `balanza_mas`. Too light: `balanza_menos`.
+**The scales.** Two pans, NI MÁS and NI MENOS, one already loaded with a stone hand that weighs 10. Things to carry from
+the pews: loaf 3, missal 5, slipper 2, plaster skull 6, bishop's mitre 9, candlestick 12. The only sum that gives 10 is
+**loaf + missal + slipper**, which is what the line in `balanza_bien` names. Too heavy: `balanza_mas`. Too light:
+`balanza_menos`. After two wrong tries the slipper could move a little on its bench.
 
 ## Light, sound, music
 
