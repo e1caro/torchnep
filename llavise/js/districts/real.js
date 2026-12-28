@@ -96,8 +96,9 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
       const near = hero.some(h => Math.hypot(x - h[0], z - h[1]) < h[2]), dd = Math.max(0.5, d), [bx, bz] = back(dd / 2), light = Math.hypot(x - lx, z - lz) > 6.5 || ++lamp % 3 === 0; if (light) { lx = x; lz = z; lamp = 0; }
       const o = { w: W, d: dd, floors: fl, style: r.pick(styles), lit, lantern: light, budget: near ? full : detail, door: W > 2.4 && (near || r() < 0.75) };
       const want = doors.find(q => { const ex = q[0] - x, ez = q[1] - z; return Math.abs(ex * fz - ez * fx) < W / 2 && Math.abs(ex * fx + ez * fz) < 1.5; });
-      if (want) o.door = want[2] !== false; let h = null, best = 1e9;
-      if (want && o.door) for (let k = 0; k < 40 && best > 0.12; k++) { const t = K.house({ ...o, seed: seed + k * 101 }), a = t.userData.anchors?.door; if (!a) continue; const e = Math.hypot(bx + a[0] * fz + a[2] * fx - want[0], bz - a[0] * fx + a[2] * fz - want[1]); if (e < best) { best = e; h = t; } }
+      if (want) o.door = want[2] !== false; let h = null, best = 1e9, bk = 0;
+      if (want && o.door) for (let k = 0; k < 40 && best > 0.12; k++) { const t = K.house({ ...o, seed: seed + k * 101, probe: true }), a = t.userData.anchors?.door; if (!a) continue; const e = Math.hypot(bx + a[0] * fz + a[2] * fx - want[0], bz - a[0] * fx + a[2] * fz - want[1]); if (e < best) { best = e; h = t; bk = k; } }
+      if (h && K.fine) h = K.house({ ...o, seed: seed + bk * 101 });      // the tries were the light house; this is the one that stays
       for (let k = 0; !h || (k && k < 6); k++) { h = K.house({ ...o, seed: seed + k * 101 }); if (dd >= 3 || new THREE.Box3().setFromObject(h).max.y - h.userData.height < 1.4) break; }      // no room for a roof room on a shallow house
       for (const e of [-1, 1]) { const q = corner(map.fronts, x, z, W, yaw, e); if (q) tuckSide(h, e, W, dd, q[6] * STOREY - 0.2); }
       w.add(h, bx, bz, yaw);
