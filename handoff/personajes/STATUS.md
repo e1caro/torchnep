@@ -1,4 +1,28 @@
-# The fifteen named heads: how they are made and how to change one
+# The cast: heads, hands, bodies and clothes
+
+State on the branch `llavise-cuerpos`, all handed over for merging. How to work the tools: `llavise/tools/esculpir/README.md` (heads) and `llavise/tools/cuerpos/README.md` (dense set).
+
+## What there is
+- **24 heads sculpted one by one**: the fifteen below and nine of those met on the way (Irving, Don Juan, Murillo, Valdés Leal, the water-seller, Mañara, the three weavers).
+- **A dense set** (`assets/people/hi`): real added shape, three levels of detail, finer relief. All on a computer; on a phone the lists of `tools/cuerpos/README.md`.
+- **Hands** with knuckles, tendons, creases and nails, and the skin and age of their owner. **Eyes** with a smaller iris and a glint. **Necks and collars** that rest on the shoulders.
+- **Clothes** are cut in code (`Kit` in `js/people.js`), denser when the dense set is on.
+- **The people of the street** (`DRESS.below`): folds, belts, scarves and sashes laid on what is worn. The folds are only theirs (`K.street`): on the named cast they broke what lies on their clothes.
+
+## Rules of the Kit
+- Put a belt on before the sleeves, or it sticks out at the side.
+- What is put on last (scarf, sash, cord, trinket) goes with `K.zTop(x, y, off)`: the front of all that is worn, as seen from ahead. It is wrong beyond the side of the body.
+- `Kit.wind()` turns every triangle to the side of its normals: without it sleeves are lit from the wrong side.
+- `envelope()` and `detailTex()` were made faster with the same result to the last number. A baked file was no gain: light and dense need one each, over half a megabyte apiece.
+
+## Known faults, none of them big
+- Light set: small dark gap under Murillo's lace from the side. Valdés Leal: thin black sliver on his plate while he talks.
+- Dark specks of hair on Madeja's shirt, and beside Espe's zip.
+- A friar's suitcase of the street swings across the front of the habit when walking; the Visigoth cape opens a little at the shoulder.
+- No modelled eyelashes, lips not reworked, and the jumps between levels of detail not looked at one by one.
+- Not seen on a real phone.
+
+# The first fifteen heads: how they were made and how to change one
 
 The player: "centrate primero en esculpir los modelos de los personajes principales y, luego, de los secundarios" (28 December).
 

@@ -9,7 +9,7 @@
 
 ### The dense set, `assets/people/hi`
 
-For computers only; phones never ask for it, and `?hi=0` in the address turns it off. Each file of `hi/` holds **only what the light file lacks**: where every new point lies on the old triangles, its relief, normals, three levels of detail, a finer relief picture and the colour of the hands. `js/densa.js` puts it together from both files. So **the order of the points of a light GLB must not change** without rebuilding its dense one; to change only its pictures use `foto.py`.
+For computers. The Android app takes only the heads of the cast and Espe's jacket from it, on phones with more than 4 GB (`FINE` in `js/main.js`, `DENSE` in `android-llavise/build.py`: a new head goes in both); the web on a phone takes only Espe's head and jacket. `?hi=0` in the address turns it off. Each file of `hi/` holds **only what the light file lacks**: where every new point lies on the old triangles, its relief, normals, three levels of detail, a finer relief picture and the colour of the hands. `js/densa.js` puts it together from both files. So **the order of the points of a light GLB must not change** without rebuilding its dense one; to change only its pictures use `foto.py`.
 
 | File | What it does |
 | --- | --- |
