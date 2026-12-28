@@ -11,16 +11,23 @@ VAR c11_giganta = false
 VAR c11_mateo = false
 VAR c11_ortiz = false
 VAR c11_rage = false
+VAR cabildo = ""
+VAR tren = ""
+VAR barro = false
 
 === llegada ===
 # sfx:gate_slam
-Madeja: Con Dios, calle. Y gracias por no apretar.
+{
+- tren != "": Madeja: Con Dios, andén. Y a tu hora.
+- cabildo != "": Madeja: Con Dios, patio. Y gracias por la silla.
+- else: Madeja: Con Dios, calle. Y gracias por no apretar.
+}
 Espe: Doce llaves, una serpiente con gafas y arena en los calcetines. ¿Esto qué es, la playa?
 Madeja: El Arenal. En mi siglo era arena y barcas. Luego trajeron las Indias y ya no se veía la arena.
 { wish:
 - "home": Espe: Y yo con el billete de vuelta pagao. Pero al bicho ese se lo debo: que alguien le abra el río.
 - "madeja": Espe: A ti ya no te toca nadie, que lo tengo yo por escrito y con escamas. Ahora le toca al bicho: que alguien le abra el río.
-- "truth": Espe: Ya sé quién me llamó aquella noche. Eso, luego. Ahora le toca al bicho: que alguien le abra el río.
+- "truth": Espe: Ya sé quién me llamó aquella noche. Eso, luego, que ahora está tocando. Primero, el bicho: que alguien le abra el río.
 - else: Espe: Le digo que no quiero na y encima me quedo debiéndole yo. Que alguien le abra el río, dice. Como el que pide un café.
 }
 Madeja: Lo otro, al río, no se lo ha hecho nadie. Tiene una cadena puesta desde antes de la primera llave.
@@ -57,6 +64,11 @@ Espe: Don Tieso. ¿Ha bajao usté en persona?
 Remedios: En persona y con lo que le queda de chistera, hija. ¿Tienes fuego? Yo a tu abuela la conocí. Tampoco tenía.
 Niño: Yo he venío porque salió cara. Y le he dicho a la cara que era una cobarde, y ha salío cara otra vez. # sfx:coin
 Seño: «He venío». Un nueve. Un punto menos por la postura. Derecho, Niño, que tienes setenta años.
+{ cabildo:
+- "todos": Tieso: El cabildo salió por aclamación, señora. El resto está repartío por la muralla, ca uno con su silla. Aquí venimos la junta directiva.
+- "justos": Tieso: El cabildo salió por un voto, señora. Estamos los justos. Al que falta le he traío la silla, pa que le dé vergüenza.
+- else: Tieso: Las sillas son del gremio. Con respaldo, que esto va pa largo.
+}
 { tieso_toll != "": Tieso: Sus llaves, señora, bien. Una pregunta por usté. Le he dicho que está usté trabajando. }
 { nino_toll != "": Niño: Y de lo que me pagaste en Triana no me preguntes, que estoy encariñao. }
 Espe: Necesito que no pase ni una sotana por las puertas chicas.
@@ -131,12 +143,12 @@ Seño: Nueve y medio. El medio que falta es por fumar.
 
 === jueves ===
 De una viga cuelga un embajador, cabeza abajo, de lino blanco y con turbante de seda. Está llorando dentro de un botecito.
-Lagarto: ¡Doña Rocío! El Lagarto le quitó a usté una suegra de encima en mil setecientos noventa. ¿Se acuerda? Po el farol. Un favorcito.
-Rocío: ¡Que ya voy, hombre! Mil favores le debíamos entre tos. Los está cobrando de golpe.
+Lagarto: ¡Doña Rocío! ¿Ese farol tiene permiso de residencia? ¡Po fuera!
+Rocío: ¡Que ya voy, hombre! Quiere to el Jueves a oscuras. Dice que es una cosa de protocolo.
 Espe: ¿Y usté qué hace ahí arriba?
-Lagarto: Pensar, prenda. El Lagarto lleva ocho siglos guardando favores como el que guarda papel de regalo. Y esta noche se los gasta tos en una cosa que no se vende.
-Espe: ¿En cuál?
-Lagarto: En lo oscuro. Que cuando esos miren pa acá no haya Jueves, ni Arenal, ni nadie enseñando una cédula. Y no me mires los dientes, que me pongo malo.
+Lagarto: Pensar, prenda. Que desde que soltó la carta el Lagarto no pesa na. Mira: donde hay luz, manda el Oficio. Eso es suyo, con sus sellos. Pero lo oscuro, ¿de quién es?
+Espe: De nadie.
+Lagarto: Po ya no. El Lagarto declara embajada to lo que esté sin luz. El Jueves, el Arenal y el que vaya por dentro. Esta noche no hay en Sevilla a quién pedirle la cédula, porque son tos egipcios. Y no me mires los dientes, que me pongo malo.
 Rocío: Pero nadie quiere apagar el primero. La de las telas dice que después del romano. El romano, que después de los de la Expo. Y los de la Expo tienen una reunión.
 Espe: O sea, que la primera soy yo. Como siempre. ¿Cuántos faroles?
 Lagarto: Siete. Y la pareja entra por poniente en cuanto el Lagarto acabe de llorar. Le quedan dos lágrimas. # sfx:splash
@@ -150,7 +162,8 @@ Rocío: ¡Que te vean apagar a ti, y apagan tos! # auto:2.6
 === jueves_ronda ===
 Rocío: ¡Agua! ¡Agua! # auto:1.6
 Benítez: ¡Santo Oficio! ¡Documentación! ...Mi alguacil, aquí no hay nadie a quien pedírsela. # auto:4.5
-Ortiz: Aquí había un Jueves, Benítez. Con lo que me gusta a mí un altramuz. # auto:4
+Voz: Embajada de Egipto. Los faroles se dejan en la puerta, haga usté el favor. # auto:3.6
+Ortiz: ...Ahí nos ha pillao, Benítez. Eso lo firmó un rey. # auto:3
 Benítez: ¿Pongo «desaparecío»? # auto:2.5
 Ortiz: Ponga usté «cerrao por descanso del personal». Y que descansen mis pies. # auto:4.5
 -> END
@@ -158,9 +171,11 @@ Ortiz: Ponga usté «cerrao por descanso del personal». Y que descansen mis pie
 === jueves_fin ===
 Y sin que nadie dé la orden se van apagando tos. Los de las tiendas. Los de las casas. Los de los barcos. # shot:camArenal:mirArenal:58
 Rocío: Esto no lo ha visto nadie nunca. Ni ahora, claro, que no se ve ni papa. # cam:auto
-Lagarto: El Lagarto está a cero. No le debe nadie na en toa la ciudá. Qué fresquito. Qué miedo.
-Espe: A mí apúnteme uno.
-Lagarto: ...¿De verdá? Ay. Espérate. Espérate, que esta sale sola. # sfx:splash
+Una voz, en lo oscuro: Buenas noches, embajador.
+Otra voz: Embajador, buenas noches.
+Y otra. Y otra más allá. To el Jueves, pasando por debajo, uno por uno.
+Espe: ¿Qué le pasa a usté?
+Lagarto: Na. Que eso, hasta hoy, se lo decía el Lagarto solo. Ay. Espérate. Espérate, que esta sale sola. # sfx:splash
 Espe: No le ha puesto usté el tapón.
 Lagarto: Esta no se vende.
 -> END
@@ -170,6 +185,14 @@ El muro respira. Cinco tubos de órgano salen de la piedra, y del más gordo sal
 Maese: ¿Hija? La conozco por el paso. Anda usté en tres por cuatro y con arena en los calcetines.
 Espe: Maese Pérez. ¿Dónde está usté?
 Maese: En mi banqueta, en Santa Inés. No puedo levantarme: es un constipao que se me ha alargao. Pero el órgano llega hasta ahí. Llega hasta donde haya quien escuche.
+{ wish == "truth":
+    Espe: Y hasta un teléfono, llega. A las cuatro menos veinte.
+    Los cinco tubos se callan a la vez. # wait:1
+    Maese: ...Catorce, hija. A trece les colgué la voz en la oreja y se dieron la vuelta en la cama. Usté cogió. Y por coger la apuntaron. No he vuelto a dar una nota limpia.
+    Espe: Me debe usté sesenta y dos con cincuenta.
+    Maese: ¿Con el recargo de poesía?
+    Espe: La poesía se la regalo.
+}
 Madeja: Maese, van a la Puerta Real.
 Maese: Los oigo, niña. Van sin hacer ruido, y ese es un ruido feísimo. ¿Qué quieren ustedes de este viejo?
 Espe: Que cuando yo le meta mano a la cadena toque usté tan fuerte que no se me oiga.
@@ -396,10 +419,11 @@ Cuélebre: Adiós, Sevilla. Prestóme. # sfx:wings
 Entre la lluvia, detrás de la carga, suena un chiflo. # sfx:chiflo
 Espe: No.
 Madeja: Sí.
-{ wish == "truth": Espe: Esos fueron los que me llamaron. Las cuatro menos veinte. «Una puerta que no abre. Se paga en mano.» | Espe: Con toa la policía enfrente, y los secretas vienen por detrás. }
-Amolao: ¡Señoras! ¡Últimas horas en el establecimiento! ¡Este servidor ya no trabaja por encargo! ¡Esta visita es de pura vocación, y de carácter testamental!
-{ c11_rage: Madeja: Esta vez no me agarres. | Madeja: Yo conté los pasos de mi madre por la escalera hasta que dejaron de sonar. Los que venían detrás eran esos. }
-Espe: Escúchame. Esta noche no se muere nadie más. Ni ellos. Que luego hay que verlos por aquí toa la eternidá.
+Amolao: ¡Señoras! ¡Buenas y remojás! ¡Vengo a participarles una desgracia laboral! ¡El Santo Oficio nos ha borrao de la nómina! ¡Sube esta noche, y en la lista pone: «Soplones: no constan»!
+Amolao: ¡Treinta años de oído fino, señoras! ¡Pero al que lleve a la que abre no le van a decir que no consta! ¡Este último parte es de pura vocación, y de carácter testamental!
+{ wish == "truth": Espe: Uno me llama, dos me apuntan, y los dos se han quedao en la calle. Como yo. | Espe: Con toa la policía enfrente, y los soplones vienen por detrás. }
+{ c11_rage: Madeja: Esta vez no me agarres. | Madeja: Esos se pararon en mi puerta, se quitaron el sombrero y dijeron: «Aquí es». }
+Espe: Escúchame. Aquí no se muere nadie, así que lo que les hagas te lo vas a encontrar en el mercao toa la vida.
 Espe: ¿Qué es lo que ese hombre no puede dejar en paz?
 Madeja: ...Una cosa roma.
 Espe: Aquí hay carga de cinco siglos. Algo habrá que no corte.
@@ -407,12 +431,12 @@ Madeja: En el almacén de las Atarazanas hay diez mil espadas que no cortan. Y e
 -> END
 
 === caza1 ===
-Amolao: Dice mi socio que huele a chaqueta mojá. # sfx:chiflo # auto:4
+Amolao: Dice mi socio que huele a chaqueta mojá. ¡Con lo bien que se le daba a él la calle Betis! # sfx:chiflo # auto:4.5
 Amolao: Que no llores, hijo, que se te encoge la flauta. ¡Ay, esta humedá! ¡A mí me va a entrar una filoxera en las tijeras! # auto:6
 -> END
 
 === caza2 ===
-Amolao: ¿Sale usté o la saco? Tengo un presupuesto hecho desde Santa Cruz, y con la garantía caducá. # auto:5
+Amolao: ¿Sale usté, señorita? ¡Que el parte lo llevo relleno desde Santa Cruz, y na más me falta poner dónde! # auto:5
 Amolao: Dice el Chiflo que él esto ya no lo disfruta. ¡Falso! ¡Míralo, si está hecho un mar de lágrimas! # sfx:chiflo # auto:5
 -> END
 
@@ -436,7 +460,7 @@ El Chiflo se sienta. Mira el cabo. Te mira a ti. Se le llenan los carrillos de a
 Espe: Yo también tengo un oficio, don Amolao. Yo suelto. # sfx:rush
 Amolao: ¡Señora! ¡Que nos movemos! ¡Que este hombre no sabe nadar y yo estreno botines!
 Madeja: ¿Adónde los lleva?
-Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos.
+Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos. Y son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte.
 Ca vez más chico, ca vez más lejos, llega un chiflo. Es la primera vez que toca algo alegre. # sfx:chiflo
 Amolao: ¡Dice que gracias! ...¡Dice que esto nos lo van a pagar! ¡Dice las dos cosas! # auto:4
 { c11_rage: Madeja: Yo quería otra cosa. ...No. Yo quería a mi madre. No es la misma cosa. | Madeja: Con Dios, no. Con el río. }
@@ -457,7 +481,7 @@ Amolao: No nos esperen ustedes levantás.
 === almacen_cerrado ===
 Madeja: ¡Ya avisé! # sfx:door_slam
 Madeja se queda con la mano en la puerta. No le dice con Dios.
-{ c11_rage: Madeja: Mi madre se llamaba Maryam. Mi hermana, Luna. Mis tías, Amparo y las dos Aixa. Afilen ustedes con eso. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
+{ c11_rage: Madeja: Mi madre se llama Maryam. Mi hermana, Luna. Mis tías, Amparo y las dos Aixas. Cuando entren por la puerta, se quitan ustedes el sombrero otra vez. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
 Espe: ¿Y si acaban?
 Madeja: Cuando lleguen a la última, la primera ya se ha oxidao. Lo tengo contao.
 Del otro lao se oye la piedra, y un chiflo que le lleva el compás. # sfx:chiflo
@@ -465,7 +489,7 @@ Del otro lao se oye la piedra, y un chiflo que le lleva el compás. # sfx:chiflo
 
 === muelle_final ===
 La lluvia afloja. El río no: el río pasa cantando bajito, como el que se va a su casa. # shot:camGente:mirGente:54
-Remedios: Ven pa acá, que estás chorreando. Siete rebecas, coge la que quieras. La de debajo es de tu abuela. # cam:auto
+Remedios: Ven pa acá, que estás chorreando. Siete rebecas, coge la que quieras. La de debajo es de tu abuela. Me la dejó pa un ratito. # cam:auto
 { c11_mateo: Mateo: El nido está bien. Lo digo por si alguien iba a preguntar. }
 { c11_giganta: Giganta: No sopla. Es la primera vez. No sé qué pienso. Se descansa. }
 Lagarto: El Lagarto lleva un siglo con este puro. ¿Nadie tiene fuego? Con estas uñas...
@@ -497,4 +521,44 @@ Maese: Hija. Han parao de andar. ¿Lo oye usté? Es la hora de afinar. # sfx:org
 Madeja: Espe. ¿Lo de la abuela y la rebeca era una broma?
 Espe: No, hija. Me parece que no.
 Y al otro lao del río, una detrás de otra, los faroles fríos se vuelven pa acá. # sfx:bell_toll # shot:camReal:real:24
+-> END
+
+=== elcano ===
+Dieciocho hombres descalzos, en fila, ca uno con una vela. Son las únicas luces calientes de to el muelle. # face:elcano:espe
+Elcano: Vela para usted. Descalza ponga. Luego, hablar.
+Espe: ¿Yo? Si yo vengo a abrir la cadena.
+Elcano: Vuelto usted ha. Eso, o volver quiere. En la cara se ve.
+Espe: ...A mí me han dao por muerta. ¿A ustedes también?
+Elcano: Doscientos y pico salimos. Tres años. Dieciocho volvimos. Las misas dichas estaban, y dos viudas casadas.
+Espe: ¿Y cómo se hace? Volver.
+Elcano: En orden. Primero, gracias dar. Descalzo, con vela, a Santa María de la Victoria. Aquí al lado, en Triana. Después, cobrar. # codex:elcano
+Espe: ¿Y si lo primero que quiero es cobrar?
+Elcano: Sueldo todavía me deben. Cinco siglos hace. Vela coja, coja.
+Le pone una vela en la mano. La mira, le mira los calcetines, uno de ca color, y no dice na.
+Elcano: Y otra cosa. Cuando de lejos vuelva, a la gente la mano no dé. Los hombros, dé. Se creen mejor.
+-> END
+
+=== bonifaz ===
+Bonifaz: ¡Atrás, atrás todo el mundo! Esa cadena la rompí yo. Año cuarenta y ocho. Con dos naos y viento de popa.
+Espe: ¿Y qué hace puesta?
+Bonifaz: ...La volvieron a poner.
+Lleva un escudo en el pecho con un barco, una torre y una cadena rota. Lo saca lustroso de tanto pasarle la manga.
+Bonifaz: ¡Ramón Bonifaz, de Burgos! Almirante. Allí no hay mar, ya lo sé, me lo dicen todos.
+Espe: Yo no la quiero rompía. La quiero abierta. Pa que no se vuelva a poner sola.
+Bonifaz: Abierta. ¿Y no hace ruido?
+Espe: Un clic.
+Bonifaz: Qué lástima. Pues mire: canta por el centro, pero cede por la punta. Donde se enrolla. Eso lo aprendí tarde, y con el barco encima. # codex:bonifaz
+-> END
+
+=== mutamid ===
+Por el agua que ya corre viene una barca, río arriba. Dentro, un rey sin corona, con el turbante deshecho y una hebra de grillete en el tobillo. # face:mutamid:espe
+Mutamid: Señora de amarillo. ¿Esto que se mueve es mi río?
+Espe: Desde hace un ratito.
+Mutamid: Salí de aquí preso, en un barco, y la gente lloraba en las dos orillas. Escribí que aquello no se me olvidaría. Fue lo único que me dejaron llevarme.
+Espe: ¿Y ha vuelto usté remando?
+Mutamid: Un rey no rema. Un rey se deja llevar, y procura que sea hacia casa. # codex:mutamid
+{ barro: Espe: Me dieron un recao pa usté. Una señora en los Baños, con los brazos llenos de barro hasta el codo. | Mutamid: ¿No habrá visto usted a una mujer con los pies llenos de barro? Una vez se le antojó pisarlo, como las de la orilla. }
+{ barro: Mutamid: ¿Está enfadada? | Espe: Lo siento. No la he visto. }
+{ barro: Espe: Dice que ya está blando. Que no tarde usté. | Mutamid: Le hice uno de almizcle y agua de rosas. Y luego, un día, me dijo que no había sido feliz nunca. «¿Ni el día del barro?», le dije yo. Y se puso colorada. }
+Mutamid: Entonces no me entretenga usted, que llego novecientos años tarde.
 -> END

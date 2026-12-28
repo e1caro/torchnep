@@ -127,7 +127,7 @@ Lucero: Ha abierto otra cosa. Siéntese, si quiere. ¿Tiene sed? ¿Le molesta la
 Espe: Esas dos velas de ahí no. Las demás, sí.
 Lucero: Ah. Perdone usté. Se nos habían pasado. # flag:ch8_vela:1
 Sin dejar de mirarla, apaga la primera entre dos dedos. Luego la otra.
-{ trust_lucero == 2: Lucero: En la calle de la Muerte nos trató usté sin hacer una mueca. No lo hemos olvidado. Está apuntado, y con buena letra. }
+{ trust_lucero == 2: Lucero: Nos pidió usté un contrato, para leerlo. No lo hemos olvidado. Está redactado, y con buena letra. }
 -> END
 
 === juicio2 ===
@@ -146,14 +146,15 @@ Lucero: Gracias, hijo mío. Afile usté fuera. # hide:amolao # hide:chiflo
 
 === juicio3 ===
 Lucero: No le vamos a mentir. Nunca le hemos mentido. # walk:lucero:lucDock
-Lucero: Había una familia que guardaba las puertas. La noche de la riada las cerraron todas, y muy bien cerradas. Les pedimos una sola cosa más: que no avisaran. La gente, si no oye nada, duerme.
-Espe: ¿Y?
-Lucero: Avisaron.
-Lucero: Así que las acompañamos. Extramuros. A cada una por su puerta, que era lo suyo, y con un farol delante, para que ninguna tropezase. No se le puso a nadie una mano encima. Consta.
-Espe: Había una niña chica.
-Lucero: Ah. Sí. Se nos había pasado.
+Lucero: En la Puerta de Carmona le ofrecimos trabajo. Sigue en pie. Aquí no se cae nada que esté firmado.
+Espe: ¿Qué hicieron ustedes con la niña?
+Lucero: ¿Qué niña?
+Espe: La que no estaba en su cama.
+Lucero: Ah. La buscamos. En el arca, debajo de la mesa, detrás de las cortinas. Llamándola por su nombre y sin levantar la voz.
+Espe: ¿Cuánto rato?
+Lucero: Hasta la hora de apagar. Luego se nos pasó.
 Lo dice igual que lo de las velas. # wait:0.8
-Espe: La dejaste sola. De noche. En una noche que no se acaba.
+Espe: Se les pasó. Una chiquilla sola, de noche. En una noche que no se acaba.
 Lucero: No se acaba, no. Y desde entonces no ha entrado nadie en casa de nadie. Cuesta mucho una noche así, hija mía. No la hemos pagado nosotros solos.
 Apunta algo con un lápiz del tamaño de una cerilla. Mira la hora en un reloj que no anda. # sfx:page
 Espe: Y a mí me has dejao andar. Los Baños, el organista, Triana. Me has dejao andar mirándome las manos.
@@ -161,7 +162,7 @@ Lucero: Con admiración. Había cáscaras de pipa en el suelo y las mandamos bar
 -> END
 
 === oferta ===
-Lucero: Todo está cerrado, y bien cerrado. Queda una puerta que no tiene por dónde. La Puerta Real, la que va para arriba. Ábrala, una vez, y se la da a usté por viva. Se lo hemos detallado, para que no haya malentendidos.
+Lucero: Le mejoramos la oferta. Ni nómina ni catorce pagas. Una puerta: la Puerta Real, la que sube. La abre usté una vez, con licencia, y se la da a usté por viva. Se lo hemos detallado, para que no haya malentendidos.
 Lucero: Uno, por viva, con acuse de recibo. Dos, su casa, con la cerradura que puso usté. Tres, la moto, con el depósito lleno. Cuatro, los buenos días de Encarna. Mirándola.
 Lucero: Y cinco. Su madre tiene en la mesilla una foto suya, con una mariposa de aceite encendida delante. Mañana la apagaría ella misma, de un soplo, y la llamaría a usté para decirle que se abrigue. Y se oirían las dos.
 Espe: ...
@@ -319,7 +320,7 @@ Espe: Primero me apuntan. Y luego se lo cree Sevilla. # wait:0.8 # codex:registr
 Al margen, con un lápiz mu chico: «Denunciada por dos afiladores. Gratificados».
 Espe: Gratificaos. Y a mí los sesenta y dos con cincuenta me los siguen debiendo.
 Pasa hojas hasta la L. Siete renglones seguíos, y encima un sello: EXTRAMUROS. Al lao de cada Llavisé, el nombre de una puerta. La última, la Macarena. # sfx:page
-Debajo, uno sin sellar. «Llavisé, Madeja. Menor. No compareció».
+Debajo, uno sin sellar. «Llavisé, Madeja. Menor. No compareció». El resto del renglón está en blanco.
 Espe: No compareció. Ojú, chiquilla.
 Más atrás hay dos hojas pegás con lacre. Se las han dejao cerrás a una cerrajera. Espe saca una horquilla. # sfx:pin_set
 Espe: «Santo Oficio de Sevilla. Difunto desde 1834. Pendiente de entierro». Y el lápiz chico, al lao: «Error de copia. Corríjase mañana».
@@ -370,7 +371,7 @@ Espe: Más el desplazamiento.
 Espe: Toma. Esto es tuyo. # sfx:key_jingle
 Madeja: Una. Dos. Cinco. Nueve. ...De trece, me faltan cuatro. Puedo respirar.
 Espe: Tú también estás en el libro. «No compareció».
-Madeja: Es verdá. Me habían dicho que no me moviera de mi sitio. Y no me moví.
+Madeja: Es verdá. Me habían dicho que no hiciera ruido. Y no hice.
 Le ata a Espe otro hilo colorao, encima del primero. No le pregunta. # sfx:tile_get
 Madeja: Vámonos. En este cuarto no hay na de lo que despedirse. # sfx:alert
 -> END
@@ -399,7 +400,7 @@ Madeja: Está... está de la otra manera.
 Espe: Abierta, Madeja. Se dice abierta. No muerde.
 Lucero: Déjenlas ir. # sfx:edict # shot:camEsc:@lucero:30
 En lo alto de la escalera, quince velas blancas. No corre. No ha corrío nunca.
-Lucero: Nueve llaves en un solo llavero, y la que abre al lado. Eso no se mete en un calabozo. Eso se acompaña. En la Puerta Real las esperamos, hijas mías. Se lo decimos ya, para que no se lleven un susto. # sfx:page
+Lucero: Nueve llaves en un solo llavero, y la que abre al lado. Eso no se mete en un calabozo. Eso se acompaña. En la Puerta Real las esperamos, hijas mías. Por favor, primero. # sfx:page
 # cam:auto
 Espe: No corre porque sabe adónde vamos.
 Madeja: Entonces que espere. Con Dios. # door:postigo:close # sfx:gate_slam

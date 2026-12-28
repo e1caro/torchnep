@@ -93,7 +93,7 @@ const ERRANDS = {
 
 export default {
   title: 'La Cadena', sub: 'El Arenal de Abajo · la víspera', district: 'arenal', music: 'arenal', start: 'start',
-  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Prenda! ¡Presupuesto aceptao!»', chiflo: 'Una nota. Mu larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
+  caught: { familiar: '«Detenía por abrir. Agravante: con público.»', amolao: '«¡Parte cursao, señora! ¡Con dos testigos y un chiflo!»', chiflo: 'Una nota. Mu larga. Y luego na.', fall: 'El río estaba más frío que tú.' },
 
   setup(g) {
     const w = g.world, H = w.handles, F = g.eng.game.state.flags, pl = g.player; let last = g.time;
