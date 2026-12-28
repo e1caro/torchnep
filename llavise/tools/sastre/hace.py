@@ -7,7 +7,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from cuerpo import Cuerpo, cerca, normales, vecinos
-from patron import donde, largo
+from patron import donde, largo, dentro as _dentro
 
 LIP = .010   # the hem is turned in this much
 
@@ -23,7 +23,7 @@ def fuera(X, C, d=.003, veces=3):
     """nothing of the garment inside the body"""
     X = X.copy()
     for _ in range(veces):
-        t, w, _d = cerca(X, C.X, C.F); f = (C.X[C.F[t]] * w[..., None]).sum(1); n = (C.N[C.F[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); s = ((X - f) * n).sum(1); k = (s < d) & (_d < .03); X[k] += n[k] * (d - s[k])[:, None]
+        t, w, _d = cerca(X, C.X, C.F); f = (C.X[C.F[t]] * w[..., None]).sum(1); n = (C.N[C.F[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); s = ((X - f) * n).sum(1); k = (s < (d if _ else 3 * d)) & (_d < .03); X[k] += n[k] * (d - s[k] if _ else d + np.maximum(s[k], 0) * 2 / 3 - s[k])[:, None]   # first pass: what lay between 0 and 3 d goes to d..3 d, so that two layers keep their order
     return X
 
 
@@ -61,11 +61,11 @@ class Hoja:
     def __init__(s, G, R, marg=6, celda=8):
         s.R = R; P = {}
         for n, p in G.p.items(): e = LIP + .002 if any(k in G.meta.get('dobladillo', []) for k, _ in p.b) else 0; P[n] = (p.poly.min(0) - e, p.poly.max(0) + e, p.poly, e)
-        lo, hi = 50., 6000.
+        s.P = P; lo, hi = 50., 6000.
         for _ in range(18):
             m = (lo + hi) / 2; r = s.cabe(P, m, R, marg, celda); (lo, hi) = (m, hi) if r else (lo, m)
             if r: s.S, s.L = m, r
-        s.uso = sum(abs(p.area) for p in G.p.values()) * s.S ** 2 / R ** 2
+        s.libre(); s.uso = sum(abs(p.area) for p in G.p.values()) * s.S ** 2 / R ** 2
     @staticmethod
     def cabe(P, m, R, marg, c):
         n = R // c; libre = np.ones((n, n), bool); L = {}; from scipy.signal import fftconvolve
@@ -83,6 +83,11 @@ class Hoja:
             if best is None: return None
             _, y, x, g, M, h, w = best; libre[y:y + h, x:x + w] &= ~M; L[k] = (x * c + marg, y * c + marg, g, a, b)
         return L
+    def libre(s):
+        """a flat place of the picture for what is added on top: buttons, fringe, a strip of shirt"""
+        m = np.ones((s.R // 8, s.R // 8), bool); yy, xx = np.mgrid[0:s.R // 8, 0:s.R // 8]; q = (np.c_[xx.ravel(), yy.ravel()] + .5) * 8; d = np.full(len(q), 1e9)
+        for k, p in s.P.items(): d = np.minimum(d, np.where(_dentro(q, s(k, p[2])), 0, cKDTree(s(k, np.vstack([p[2], p[2][:1]]))).query(q)[0]))
+        s.vacio = q[np.where((np.abs(q - s.R / 2) < s.R / 2 - 20).all(1), d, 0).argmax()]
     def __call__(s, n, V):
         """pattern -> pixels"""
         x, y, g, a, b = s.L[n]; return np.c_[x + (V[:, 1] - a[1]) * s.S, y + (V[:, 0] - a[0]) * s.S] if g else np.c_[x + (V[:, 0] - a[0]) * s.S, y + (b[1] - V[:, 1]) * s.S]
@@ -90,8 +95,8 @@ class Hoja:
 
 class Fina:
     """the drape, asked by place on the pattern"""
-    def __init__(s, q, C, G):
-        s.q = q; s.T, s.TV, s.V, s.W, s.pz = q['T'], q['TV'], q['V'], q['W'], q['pz']; s.nom = [str(x) for x in q['piezas']]; s.X = alisa(fuera(q['X'], C, G.meta.get('piel', .003)), s.T); s.N = normales(s.X, s.T); s.de = {n: np.flatnonzero(s.pz == i) for i, n in enumerate(s.nom)}; s.Tu, s.Tv = s.hilos()
+    def __init__(s, q, C, G, debajo=()):
+        s.q = q; s.debajo = [(X, T, normales(X, T)) for X, T in [(C.X, C.F)] + list(debajo)]; s.T, s.TV, s.V, s.W, s.pz = q['T'], q['TV'], q['V'], q['W'], q['pz']; s.nom = [str(x) for x in q['piezas']]; s.X = alisa(fuera(q['X'], C, G.meta.get('piel', .003)), s.T); s.N = normales(s.X, s.T); s.de = {n: np.flatnonzero(s.pz == i) for i, n in enumerate(s.nom)}; s.Tu, s.Tv = s.hilos()
     def hilos(s):
         """which way the weft and the thread run at each point of each piece, as long as they are stretched there"""
         a, b = s.V[s.TV[:, 1]] - s.V[s.TV[:, 0]], s.V[s.TV[:, 2]] - s.V[s.TV[:, 0]]; d = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; p, q = s.X[s.T[:, 1]] - s.X[s.T[:, 0]], s.X[s.T[:, 2]] - s.X[s.T[:, 0]]; u, v = p * b[:, 1:] - q * a[:, 1:], q * a[:, :1] - p * b[:, :1]; o = []
@@ -101,7 +106,7 @@ class Fina:
         t = s.de[n]; i, w = donde(s.V, s.TV[t], P); return [(f[(s.TV if f is s.Tu or f is s.Tv else s.T)[t[i]]] * (w[..., None] if f.ndim > 1 else w)).sum(1) for f in campos]
 
 
-def nivel(G, F, h, dens=None):
+def nivel(G, F, h, dens=None, niv=0):
     """one level: the pattern cut again with triangles as wide as h, laid on the drape, hems turned in. Points are split where the picture is cut"""
     M = G.malla(h, dens); n = len(M['V']); X = np.zeros((n, 3)); piel = G.meta.get('dobladillo', []); pn = np.empty(n, object)
     for k, (o, m) in M['of'].items(): X[o:o + m] = F(k, M['V'][o:o + m], F.X)[0]; pn[o:o + m] = k
@@ -110,15 +115,91 @@ def nivel(G, F, h, dens=None):
         for e, _ in p.b:
             if e not in piel: continue
             i = M['I'][k, e]; v = V[i]; d = np.gradient(v, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); s = np.sign(p.area); out = np.c_[d[:, 1], -d[:, 0]] * s; x1, n1 = F(k, v - out * LIP, F.X, F.N); n1 /= np.linalg.norm(n1, axis=1, keepdims=True); m = len(i)
-            XX += [X[i], x1 - n1 * .0016]; NN += [-N[i], -n1]; VV += [v, v + out * LIP]; PP += [np.array([k] * 2 * m, object)]; LL += [np.ones(2 * m, bool)]; WW += [W[i], W[i]]; a = base + np.arange(m - 1); b = a + m; t = np.vstack([np.c_[a, a + 1, b + 1], np.c_[a, b + 1, b]]); TT.append(t[:, ::-1] if s > 0 else t); base += 2 * m
-    return dict(X=np.vstack(XX), N=np.vstack(NN), V=np.vstack(VV), T=np.vstack(TT), p=np.concatenate(PP), lip=np.concatenate(LL), W=np.concatenate(WW))
+            XX += [X[i], x1 - n1 * .0028]; NN += [-N[i], -n1]; VV += [v, v + out * LIP]; PP += [np.array([k] * 2 * m, object)]; LL += [np.ones(2 * m, bool)]; WW += [W[i], W[i]]; a = base + np.arange(m - 1); b = a + m; t = np.vstack([np.c_[a, a + 1, b + 1], np.c_[a, b + 1, b]]); TT.append(t[:, ::-1] if s > 0 else t); base += 2 * m
+    B = dict(X=np.vstack(XX), N=np.vstack(NN), V=np.vstack(VV), T=np.vstack(TT), p=np.concatenate(PP), lip=np.concatenate(LL), W=np.concatenate(WW)); m = len(B['V']); B['uv1'], B['zona'], B['nT'], B['nV'] = B['V'].copy(), G.meta['zona'](B) if 'zona' in G.meta else np.zeros(m), len(B['T']), m
+    # wide triangles cut corners: what is worn over other garments is lifted more, the further the level and the more layers are below; and what lies on another piece of the same garment (collar, lapel, pocket: G.meta['encima'](piece, places) in metres) too
+    up = G.meta.get('alza', (.0015, .0045, .014))[min(niv, 2)] * len(G.meta.get('capas', [])); alza = lambda k, P: up + (G.meta['encima'](k, P) * (1, 1.8, 3.5)[min(niv, 2)] if 'encima' in G.meta else np.zeros(len(P)))
+    for k in G.p: q = B['p'] == k; B['X'][q] += B['N'][q] * (np.where(B['lip'][q], -1, 1) * alza(k, B['V'][q]))[:, None]
+    for e in [q for q in (G.meta['extras'](G, F, niv, M, X) if 'extras' in G.meta else []) + (G.meta['adornos'](G, F, niv) if 'adornos' in G.meta else []) if len(q['T'])]: # what is laid on top: V is the place of the pattern that carries each point
+        pp = np.array(e['p'], object) if len(np.shape(e['p'])) else np.array([e['p']] * len(e['X']), object); e['X'] = e['X'].copy()
+        for k in set(pp): q = pp == k; n1 = F(k, e['V'][q], F.N)[0]; e['X'][q] += n1 / np.linalg.norm(n1, axis=1, keepdims=True) * alza(k, e['V'][q])[:, None]
+        mg = e.get('fuera', .003)   # how far outside the body and what is worn below
+        if mg:
+            for Y, t, Q in F.debajo:
+                for _ in range(2): a, w, dd = cerca(e['X'], Y, t); f = (Y[t[a]] * w[..., None]).sum(1); n1 = (Q[t[a]] * w[..., None]).sum(1); s = ((e['X'] - f) * n1).sum(1); z = (s < mg) & (dd < .05); e['X'][z] += n1[z] * (mg - s[z])[:, None]
+        m = len(B['X']); k = len(e['X']); B['T'] = np.vstack([B['T'], e['T'] + m]); B['W'] = np.r_[B['W'], B['W'].max() + 1 + np.arange(k)]; B['lip'] = np.r_[B['lip'], np.zeros(k, bool)]; B['p'] = np.r_[B['p'], np.array(e['p'], object) if len(np.shape(e['p'])) else np.array([e['p']] * k, object)]; B['zona'] = np.r_[B['zona'], np.full(k, e.get('zona', 0))]
+        for q in ('X', 'N', 'V'): B[q] = np.vstack([B[q], e[q]])
+        B['uv1'] = np.vstack([B['uv1'], e.get('uv1', e['V'])])
+    return B
+
+
+def une(L):
+    """several small meshes as one"""
+    o = {}; b = 0
+    for e in L: e['T'] = e['T'] + b; b += len(e['X'])
+    for q in ('X', 'N', 'V', 'T', 'uv1'): o[q] = np.vstack([e[q] for e in L])
+    return o
+
+
+def botones(F, pieza, P, r=.006, alto=.0042, zona=0, lados=8):
+    """small domes at the points P of a piece"""
+    x, n, u = F(pieza, P, F.X, F.N, F.Tu); n /= np.linalg.norm(n, axis=1, keepdims=True); u -= n * (u * n).sum(1, keepdims=True); u /= np.linalg.norm(u, axis=1, keepdims=True); v = np.cross(n, u); a = np.arange(lados) * 2 * np.pi / lados; L = []
+    for i in range(len(P)):
+        X, N, Q = [], [], []
+        for q, z in ((1, -.12), (.78, .68)): d = np.cos(a)[:, None] * u[i] + np.sin(a)[:, None] * v[i]; X.append(x[i] + d * r * q + n[i] * alto * z); m = d * (.95 if q == 1 else .6) + n[i] * (.35 if q == 1 else .8); N.append(m / np.linalg.norm(m, axis=1, keepdims=True)); Q.append(P[i] + np.c_[np.cos(a), np.sin(a)] * r * q)
+        X.append(x[i][None] + n[i] * alto); N.append(n[i][None]); Q.append(P[i][None]); k = np.arange(lados); j = (k + 1) % lados; T = np.vstack([np.c_[k, j, j + lados], np.c_[k, j + lados, k + lados], np.c_[k + lados, j + lados, np.full(lados, 2 * lados)]]); L.append(dict(X=np.vstack(X), N=np.vstack(N), uv1=np.vstack(Q), V=np.repeat(P[i][None], 2 * lados + 1, 0), T=T))
+    return dict(une(L), p=pieza, zona=zona)
+
+
+def asoma(F, G, M, bordes, dentro=.022, fuera=.010, hueco=.0035, zona=1, cae=0., aparta=0.):
+    """a strip of what is worn below, showing past an edge: the shirt at the cuff, the band inside a collar. bordes: 'piece.edge' one after another"""
+    L = []
+    for b in bordes:
+        k, e = b.split('.'); i = M['I'][k, e]; v = M['V'][i]; d = np.gradient(v, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); s = np.sign(G.p[k].area); out = np.c_[d[:, 1], -d[:, 0]] * s; w = v - out * dentro; x0, n0 = F(k, w, F.X, F.N); x1, n1, tu, tv = F(k, v, F.X, F.N, F.Tu, F.Tv); q = tu * out[:, :1] + tv * out[:, 1:]; q /= np.linalg.norm(q, axis=1, keepdims=True); n0, n1 = [z / np.linalg.norm(z, axis=1, keepdims=True) for z in (n0, n1)]; m = len(i); a = np.arange(m - 1)
+        X = np.vstack([x0 - n0 * hueco, x1 - n1 * hueco, x1 - n1 * (hueco + cae) + q * fuera, x1 - n1 * (hueco + .0022 + cae) + q * fuera, x1 - n1 * (hueco + .0022)]); N = np.vstack([n0, n1, n1 * .8 + q * .6, -n1 * .8 + q * .6, -n1]); uv = np.vstack([w, v, v + out * fuera, v + out * (fuera + .002), v + out * (2 * fuera)]); T = np.vstack([t for r in range(4) for t in (np.c_[a, a + 1, a + 1 + m] + r * m, np.c_[a, a + 1 + m, a + m] + r * m)]); T = T[:, ::-1] if s > 0 else T; L.append(dict(X=X, N=N / np.linalg.norm(N, axis=1, keepdims=True), uv1=uv, V=np.tile(v, (5, 1)), T=T)); L[-1]['pp'] = np.array([k] * 5 * m, object)
+    pp = np.concatenate([e.pop('pp') for e in L]); return dict(une(L), p=pp, zona=zona, fuera=aparta)
+
+
+def solapa(F, G, M, bordes, ancho=.036, alto=.004, pico=.35, niv=0, zona=0):
+    """a small collar turned down flat over the garment: it is laid on the finished cloth, following it at a height, so it neither springs up nor sinks in. bordes: the neck line, 'piece.edge' one after another from one end to the other (the collar goes from there into the pieces); pico: how much the ends open into points"""
+    W = [(0, -.001), (.0005, alto * 1.7), (.007, alto * 1.9), (.017, alto * 1.35), (.027, alto * 1.1), (1, alto), (1, .0004)]; W = [W[i] for i in ([0, 1, 2, 3, 4, 5, 6], [0, 1, 3, 5], [1, 5])[min(niv, 2)]]; C_ = []
+    for b in bordes:
+        k, e = b.split('.'); v = M['V'][M['I'][k, e]]; d = np.gradient(v, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); s = np.sign(G.p[k].area); den = -np.c_[d[:, 1], -d[:, 0]] * s; C_.append([k, v, den, F(k, v, F.X)[0]])
+    if len(C_) > 1 and min(np.linalg.norm(C_[0][3][0] - C_[1][3][j]) for j in (0, -1)) < min(np.linalg.norm(C_[0][3][-1] - C_[1][3][j]) for j in (0, -1)): C_[0] = [C_[0][0]] + [a[::-1] for a in C_[0][1:]]
+    for a, b in zip(C_, C_[1:]):
+        if np.linalg.norm(b[3][0] - a[3][-1]) > np.linalg.norm(b[3][-1] - a[3][-1]): b[1:] = [q[::-1] for q in b[1:]]
+    lar = [largo(c[1]) for c in C_]; tot = sum(lar); L = np.concatenate([o + np.r_[0, np.cumsum(np.linalg.norm(np.diff(c[1], axis=0), axis=1))] for o, c in zip(np.r_[0, np.cumsum(lar)], C_)]); pp = np.concatenate([[c[0]] * len(c[1]) for c in C_]).astype(object); v = np.vstack([c[1] for c in C_]); den = np.vstack([c[2] for c in C_]); lon = np.concatenate([[q] * len(c[1]) for q, c in enumerate(C_)])
+    x0 = np.vstack([c[3] for c in C_]); lado = np.zeros_like(v)
+    for q in range(len(C_)): m = lon == q; lado[m] = np.gradient(v[m], axis=0); lado[m] /= np.linalg.norm(lado[m], axis=1, keepdims=True)
+    ab = np.clip(1 - L / .03, 0, 1) - np.clip(1 - (tot - L) / .03, 0, 1); X, V, Nn = [], [], []
+    for w, h in W:
+        w = min(w, ancho) if w < 1 else ancho; P = v + den * w + lado * (ab * (pico * w + .0015))[:, None]; x = np.zeros_like(x0); n = np.zeros_like(x0)
+        for k in set(pp): m = pp == k; x[m], n[m] = F(k, P[m], F.X, F.N)
+        for j in np.flatnonzero(lon[1:] != lon[:-1]): x[j] = x[j + 1] = (x[j] + x[j + 1]) / 2; n[j] = n[j + 1] = n[j] + n[j + 1]
+        n /= np.linalg.norm(n, axis=1, keepdims=True); X.append(x + n * h); V.append(P); Nn.append(n)
+    m, r = len(L), len(W); a = np.arange(m - 1); a = a[lon[1:] == lon[:-1]]; T = np.vstack([t for q in range(r - 1) for t in (np.c_[a, a + 1, a + 1 + m] + q * m, np.c_[a, a + 1 + m, a + m] + q * m)]); X = np.vstack(X); cara = np.vstack(Nn); g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]])
+    if (g * cara[T[:, 0]]).sum() < 0: T, g = T[:, ::-1], -g   # the right side looks away from the garment
+    N = np.zeros_like(X); [np.add.at(N, T[:, k], g) for k in range(3)]
+    for j in np.flatnonzero(lon[1:] != lon[:-1]):
+        for q in range(r): N[q * m + j] = N[q * m + j + 1] = N[q * m + j] + N[q * m + j + 1]
+    return dict(X=X, N=N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-20), V=np.vstack(V), uv1=np.vstack(V), T=T, p=np.tile(pp, r), zona=zona, fuera=False)
+
+
+def fleco(F, G, borde, n, largo_=.08, ancho=.8, zona=0, semilla=3):
+    """fringe: n threads that hang from an open edge, each a narrow strip that narrows and strays a little"""
+    k, e = borde.split('.'); from patron import reparte; v = reparte(G.p[k].borde(e), n); g = np.random.default_rng(semilla); c = (v[1:] + v[:-1]) / 2; s = np.sign(G.p[k].area); x, nn, tu, tv = F(k, c, F.X, F.N, F.Tu, F.Tv); d = np.gradient(v, axis=0)[:-1]; d /= np.linalg.norm(d, axis=1, keepdims=True); out = np.c_[d[:, 1], -d[:, 0]] * s; q = tu * out[:, :1] + tv * out[:, 1:]; q /= np.linalg.norm(q, axis=1, keepdims=True); q = q * .5 + np.array([0, -.5, 0]); q /= np.linalg.norm(q, axis=1, keepdims=True); l = tu * d[:, :1] + tv * d[:, 1:]; l *= largo(v) / n / 2 * ancho; L = []
+    for i in range(n):
+        z = g.normal(size=3) * .006; X, N = [], []
+        for t, w in ((-.04, 1), (.35, .9), (.7, .75), (1, .35)): p = x[i] + q[i] * largo_ * t * (1 + .06 * z[0] / .006 * t) + z * t * t; X += [p - l[i] * w, p + l[i] * w]; N += [nn[i], nn[i]]
+        a = np.arange(3) * 2; T = np.vstack([np.c_[a, a + 1, a + 3], np.c_[a, a + 3, a + 2]]); T = T[:, ::-1] if s > 0 else T; X = np.array(X); L.append(dict(X=X, N=np.array(N) / np.linalg.norm(nn[i]), V=np.repeat(c[i][None], 8, 0), uv1=c[i] + np.array([[j % 2 * .003, -(j // 2) * .027] for j in range(8)]), T=T))
+    return dict(une(L), p=k, zona=zona)
 
 
 def costuras(G, h_, S):
     """relief sewn into the cloth, in metres, as a function of the place on the piece: seams sink, hems carry a stitched line. Gives points of each kind of line"""
     L = {k: [] for k in G.p}; dob = G.meta.get('dobladillo', []); cos = {tuple(x) for a, b, _ in G.c for x in (a, b)}
     for k, p in G.p.items():
-        for e, q in p.b: L[k].append((q, 'cose' if (k, e) in cos else 'dobla' if e in dob else 'canto', e))
+        for e, q in p.b: L[k].append((q, 'nada' if f'{k}.{e}' in G.meta.get('sin_costura', []) else 'cose' if (k, e) in cos else 'dobla' if e in dob else 'canto', e))
     return L
 
 
@@ -140,7 +221,7 @@ def cuece(G, F, B, H, C, ao):
     """picture of the fine cloth as seen from the light mesh"""
     R = H.R; uv = np.zeros((len(B['V']), 2))
     for k in G.p: m = B['p'] == k; uv[m] = H(k, B['V'][m])
-    B['px'] = uv; I, w = pinta(uv, B['T'], R); y, x = np.nonzero(I >= 0); t = B['T'][I[y, x]]; w = w[y, x].astype(float); f = lambda a: (a[t] * w[..., None]).sum(1); V, Nl = f(B['V']), f(B['N']); Nl /= np.linalg.norm(Nl, axis=1, keepdims=True); pp, lip = B['p'][t[:, 0]], B['lip'][t[:, 1]] & B['lip'][t[:, 2]] & B['lip'][t[:, 0]]
+    B['px'] = uv; B['px'][B['nV']:] = H.vacio; I, w = pinta(uv, B['T'][:B['nT']], R); y, x = np.nonzero(I >= 0); t = B['T'][I[y, x]]; w = w[y, x].astype(float); f = lambda a: (a[t] * w[..., None]).sum(1); V, Nl = f(B['V']), f(B['N']); Nl /= np.linalg.norm(Nl, axis=1, keepdims=True); pp, lip = B['p'][t[:, 0]], B['lip'][t[:, 1]] & B['lip'][t[:, 2]] & B['lip'][t[:, 0]]
     # the axes three.js builds from the picture's coordinates, triangle by triangle: x to the right of the picture, y up
     a, b = B['X'][t[:, 1]] - B['X'][t[:, 0]], B['X'][t[:, 2]] - B['X'][t[:, 0]]; ua, ub = (uv[t[:, 1]] - uv[t[:, 0]]) * [1, -1], (uv[t[:, 2]] - uv[t[:, 0]]) * [1, -1]; q1, q0 = np.cross(b, Nl), np.cross(Nl, a); Tx, Ty = q1 * ua[:, :1] + q0 * ub[:, :1], q1 * ua[:, 1:] + q0 * ub[:, 1:]; det = np.maximum((Tx * Tx).sum(1), (Ty * Ty).sum(1)); s = 1 / np.sqrt(np.maximum(det, 1e-30)); Tx, Ty = Tx * s[:, None], Ty * s[:, None]
     Lz = costuras(G, None, H.S); n_ = np.zeros((len(V), 3)); o_ = np.ones(len(V)); e = 1 / H.S
@@ -191,17 +272,17 @@ def primero(F):
 
 
 if __name__ == '__main__':
-    cuerpo, que, d, out = sys.argv[1:5]; R = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; t0 = time.time(); C = Cuerpo(cuerpo, 'reposo'); mod, fn = que.split('.'); G = getattr(importlib.import_module(mod), fn)(C); q = np.load(f'{d}/{G.n}.npz'); F = Fina(q, C, G); o = f'{out}/{G.n}'; os.makedirs(o, exist_ok=True)
+    cuerpo, que, d, out = sys.argv[1:5]; R = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; t0 = time.time(); C = Cuerpo(cuerpo, 'reposo'); mod, fn = que.split('.'); G = getattr(importlib.import_module(mod), fn)(C); q = np.load(f'{d}/{G.n}.npz'); F = Fina(q, C, G, [(z['X'], z['T']) for z in (np.load(f'{d}/{n}.npz') for n in G.meta.get('capas', []))]); o = f'{out}/{G.n}'; os.makedirs(o, exist_ok=True)
     ao = oclusion(F.X, F.N, F.T, C.X, C.F); K = vecinos(F.T, len(ao)); ao = .22 + .78 * (K @ ao)   # the cloth throws some light back into its own folds
     print(f'{G.n}: shade {ao.min():.2f}..{ao.max():.2f} mean {ao.mean():.2f}  {time.time() - t0:.0f} s', flush=True); H = Hoja(G, R); print(f'   picture {R}: {1000 / H.S:.2f} mm per point, {H.uso * 100:.0f} % used  {time.time() - t0:.0f} s', flush=True)
     meta = dict(nombre=G.n, clase=G.meta.get('clase', 'fija'), orden=G.meta.get('orden', 0), telas=G.meta.get('telas'), huesos=[n for n in C.nombres], rest=C.rest.swapaxes(1, 2).reshape(len(C.rest), 16).tolist(), padre=C.par.tolist(), niveles=[], mm=1000 / H.S)
     for i, h in enumerate(G.meta.get('niveles', [(.018, .042), (.038, .085), (.075, .17)])):
-        B = nivel(G, F, h, G.meta.get('dens'))
+        B = nivel(G, F, h, G.meta.get('dens'), i)
         if i == 0: IN, IO = cuece(G, F, B, H, C, ao); Image.fromarray(((IN * .5 + .5) * 255 + .5).clip(0, 255).astype(np.uint8)).save(o + '/n.png'); Image.fromarray((IO * 255 + .5).clip(0, 255).astype(np.uint8)).save(o + '/ao.png')
-        else: B['px'] = np.zeros((len(B['V']), 2)); [B['px'].__setitem__(B['p'] == k, H(k, B['V'][B['p'] == k])) for k in G.p]
+        else: B['px'] = np.zeros((len(B['V']), 2)); [B['px'].__setitem__(B['p'] == k, H(k, B['V'][B['p'] == k])) for k in G.p]; B['px'][B['nV']:] = H.vacio
         J, w = pesos(G, F, C, B); aa = np.zeros(len(B['V']))
         for k in G.p: m = B['p'] == k; aa[m] = F(k, B['V'][m], ao)[0]
-        suelto = G.meta['suelto'](B, C) if 'suelto' in G.meta else np.zeros(len(B['V'])); zona = G.meta['zona'](B) if 'zona' in G.meta else np.zeros(len(B['V'])); col = np.c_[np.clip(suelto, 0, 1) * 255, np.clip(aa, 0, 1) * 255, zona * 16 + 8, np.full(len(aa), 255)].round().astype(np.uint8); w8 = np.floor(w * 255 + .5).astype(int); w8[:, 0] += 255 - w8.sum(1)
-        for n, a in (('pos', B['X'].astype(np.float32)), ('nor', B['N'].astype(np.float32)), ('uv0', (B['px'] / R).astype(np.float32)), ('uv1', B['V'].astype(np.float32)), ('col', col), ('jo', J.astype(np.uint8)), ('we', w8.astype(np.uint8)), ('idx', B['T'].astype(np.uint32))): a.tofile(f'{o}/{i}_{n}.bin')
+        suelto = G.meta['suelto'](B, C) if 'suelto' in G.meta else np.zeros(len(B['V'])); zona = B['zona']; col = np.c_[np.clip(suelto, 0, 1) * 255, np.clip(aa, 0, 1) * 255, zona * 16 + 8, np.full(len(aa), 255)].round().astype(np.uint8); w8 = np.floor(w * 255 + .5).astype(int); w8[:, 0] += 255 - w8.sum(1)
+        for n, a in (('pos', B['X'].astype(np.float32)), ('nor', B['N'].astype(np.float32)), ('uv0', (B['px'] / R).astype(np.float32)), ('uv1', B['uv1'].astype(np.float32)), ('col', col), ('jo', J.astype(np.uint8)), ('we', w8.astype(np.uint8)), ('idx', B['T'].astype(np.uint32))): a.tofile(f'{o}/{i}_{n}.bin')
         meta['niveles'].append(dict(puntos=len(B['V']), triangulos=len(B['T']))); print(f"   level {i}: {len(B['V'])} points {len(B['T'])} triangles", flush=True)
     json.dump(meta, open(o + '/meta.json', 'w')); print(f'   {time.time() - t0:.0f} s')
