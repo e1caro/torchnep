@@ -8,8 +8,9 @@ import { Q, clamp, damp, rng } from './core.js';
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
-import { plainOf } from './fino.js';
+import { plainOf, moved } from './fino.js';
 import { aligera } from './objetos.js';
+import { colours } from './juntos.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
@@ -45,15 +46,16 @@ export class World {
     /** One static mesh into the bucket of its material: step 0 drawn from near and from far, 1 only from near, 2 only from far and in the shadows. */
     const lay = (o, W, step, mid = null) => {
       const mat = o.material; if (!o.isMesh || !o.geometry?.attributes?.position || !mat || o.visible === false) return;
-      let g = o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone();   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
+      const M = _m.multiplyMatrices(M4, W), q = o.geometry.attributes.normal && moved(o.geometry, M); if (touch && step < 2 && q) this.tacto.mesh(touch, o.geometry, mat, W);
+      let g = q || (o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone());   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-      if (mat.vertexColors && !g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
-      if (!mat.vertexColors && g.attributes.color) g.deleteAttribute('color');
+      if (colours(mat) && !g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+      if (!colours(mat) && g.attributes.color) g.deleteAttribute('color');
       if (g.attributes.color && g.attributes.color.itemSize !== 3) { const c = g.attributes.color, a = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
       g.morphAttributes = {}; g.clearGroups();
-      if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W));
+      if (!q) { if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W)); }
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
       g.mid = mid; b.geos[step].push(g);
     };
@@ -137,7 +139,7 @@ export class World {
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map();
-    for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (b.mat.vertexColors ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
+    for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
     for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);
     for (const list of pools.values()) this.buildPool(list);
@@ -170,7 +172,7 @@ export class World {
     const casts = b => b.shadow && !b.mat.transparent && !(b.mat.emissiveIntensity > 1.5);
     const solid = b => casts(b) && b.mat.side === THREE.FrontSide && !b.mat.alphaTest && b.mat.shadowSide == null && !b.mat.displacementMap && !b.mat.alphaMap && b.mat.visible !== false;
     list.sort((a, b) => solid(b) - solid(a));
-    const col = !!list[0].mat.vertexColors, r = mergePool(list.flatMap(b => [b.geos[1], b.geos[0], b.geos[2]]), col, list.map(solid));   // each material: what is seen only from near, always, only from far
+    const col = !!colours(list[0].mat), r = mergePool(list.flatMap(b => [b.geos[1], b.geos[0], b.geos[2]]), col, list.map(solid));   // each material: what is seen only from near, always, only from far
     if (!r) {   // a part with odd attributes: as it always was, one mesh to a material, corners not shared
       for (const b of list) { b.geos = b.geos[0].concat(b.geos[1]); let g; try { g = mergeGeometries(b.geos.map(x => x.index ? x.toNonIndexed() : x), false); } catch (e) { g = null; }
         if (!g) { console.warn('could not merge', b.mat.name, b.geos.length); continue; }

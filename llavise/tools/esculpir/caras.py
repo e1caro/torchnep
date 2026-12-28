@@ -2,7 +2,7 @@
 # Each person starts from a neutral head and is told apart here: bones first, then flesh, then the lines a life leaves, then skin colour and hairs.
 import sys, time
 import numpy as np
-from talla import Head, step
+from talla import Head, spline, step
 
 
 def frente(h, ys, d, w, amp=2.2, x=42, gaps=.25):
@@ -234,14 +234,118 @@ def chiflo(h):
 
 def ortiz(h):
     """Alguacil Ortiz. Two centuries of sun through the cracks of the vault, and of pipas. Would rather not."""
-    h.nose(bump=2.4, drop=1.6, out=2.6, tip=2.6, wide=2.6, bridge=1.4, crook=-1.6).push((48, -74, 2), (19, 17, 28), (6.4, -4.0, 2)).push((0, -114, 4), (28, 14, 24), (0, -5, 7)).push((45, -34, 11), (17, 14, 20), (3.0, -1.5, 2.6)).push((0, -96, 25), (15, 11, 15), (0, 0, 2.6)).push((30, 11, 22), (20, 6.5, 11), (0, -2.8, 3.2)).push((62, 10, -8), (15, 24, 22), (2.0, 0, 0))
-    h.eyeS = [.93, .93]; h.mix = dict(blinkL=.28, blinkR=.22, browUp=.10); h.shape().open(); h.mouthY = -64.5
-    frente(h, (27, 35, 44, 54), .48, 1.7, 2.8); entrecejo(h, .42, 1.3); patas(h, .56, .95, 7, 21); ojera(h, 2.4, .42, 1.1); naso(h, .85, 3.0, 1.9, (35, -66)); boca(h, .7, -64.5, 1.1, .1); mejilla(h, .28, 4); cuello(h, .7, 4); h.grain(.075, .09)
-    h.colour(); piel(h, .12, (1.20, .95, .82), (.98, .91, .88)); rubor(h, .9, 1.3, (1.08, .68, .64)); cuenca(h, .8, (.80, .64, .62)); x, y, z = h.Q.T; b = step(-44, -52, y) * step(-130, -110, y) * step(-60, -35, z) * (1 - h.lips()) * step(66, 52, np.abs(x)); h.tint(b * .6, (.74, .78, .84)).spots(3000, .22, (.13, .115, .115), .45, lambda *a: b, 31).spots(50, 1.2, (.30, .15, .09), .38, lambda x, y, z: (y > 10) * 1.0 + .3, 5); h.shade(1.0).lay_on(h.lips() * .3, (.46, .21, .19)); limpia(h, .2).brow([(9, 10), (20, 13.5), (33, 15.5), (46, 12.5), (54, 6)], 420, 9, 6.0, (.085, .065, .055), rise=.22); h.iris((.14, .075, .03), .5, red=.4)
+    h.nose(bump=2.4, drop=1.6, out=2.6, tip=2.6, wide=2.6, bridge=1.4, crook=-1.6).push((48, -74, 2), (19, 17, 28), (6.4, -4.0, 2)).push((0, -114, 4), (28, 14, 24), (0, -5, 7)).push((45, -34, 11), (17, 14, 20), (3.0, -1.5, 2.6)).push((0, -96, 25), (15, 11, 15), (0, 0, 2.6)).push((30, 11, 22), (20, 6.5, 11), (0, -1.0, 2.4)).push((62, 10, -8), (15, 24, 22), (2.0, 0, 0))
+    h.eyeS = [.93, .93]; h.mix = dict(blinkL=.12, blinkR=.06, browUp=.16); h.shape().open(); h.mouthY = -64.5
+    frente(h, (27, 35, 44, 54), .48, 1.7, 2.8); entrecejo(h, .42, 1.3); patas(h, .56, .95, 7, 21); ojera(h, 1.7, .42, 1.1); naso(h, .85, 3.0, 1.9, (35, -66)); boca(h, .7, -64.5, 1.1, .1); mejilla(h, .28, 4); cuello(h, .7, 4); h.grain(.075, .09)
+    h.colour(); piel(h, .12, (1.20, .95, .82), (.98, .91, .88)); rubor(h, .45, 1.6, (1.05, .77, .73)); cuenca(h, .8, (.80, .64, .62)); x, y, z = h.Q.T; b = step(-44, -52, y) * step(-130, -110, y) * step(-60, -35, z) * (1 - h.lips()) * step(66, 52, np.abs(x)); h.tint(b * .6, (.74, .78, .84)).spots(3000, .22, (.13, .115, .115), .45, lambda *a: b, 31).spots(50, 1.2, (.30, .15, .09), .38, lambda x, y, z: (y > 10) * 1.0 + .3, 5); h.shade(1.0).lay_on(h.lips() * .3, (.46, .21, .19)); limpia(h, .2).brow([(9, 10), (20, 13.5), (33, 15.5), (46, 12.5), (54, 6)], 420, 9, 6.0, (.085, .065, .055), rise=.22); h.iris((.14, .075, .03), .5, red=.4)
     return h
 
 
-CARAS = {k: v for k, v in list(globals().items()) if k in 'espe madeja maese inq remedios paqui encarna seno vieja nino tieso candao amolao chiflo ortiz'.split()}
+# ---------------------------------------------------------------- those met on the way. They start from a head of the street with four times its triangles (base.py)
+def barba(h, k, n=2600, col=(.11, .10, .105), size=.21, top=0, seed=31):
+    """Shaven this morning, or not: a grey shade and the hairs' ends."""
+    x, y, z = h.Q.T; ax = np.abs(x); n0 = h.noise(.16, 41) * 1.6 + h.noise(.5, 42) * 1.1; edge = np.interp(ax, [0, 12, 20, 30, 42, 54, 64, 72], [-44, -45, -50, -60, -57, -46, -30, -16]) + top + n0     # it climbs from the corners of the mouth to the ears
+    b = step(edge + 5, edge - 7, y) * step(-134, -112, y + n0 * 1.5) * step(-62, -34, z + n0) * (1 - h.lips()) * (1 - .75 * np.exp(-((ax - 21) / 5) ** 2 - ((y - h.mouthY + 11) / 7) ** 2)); return h.tint(b * k, (.76, .81, .88)).spots(n, size, col, .42, lambda *a: b, seed)
+
+
+def cicatriz(h, P, w=1.1, d=.35):
+    """A cut that healed: a pale cord in a shallow furrow, with the marks of its stitches."""
+    h.line(P, d, w * 1.5, lip=.35, jit=.2); C = h.lay(spline(P)); k = np.zeros(len(h.Q))
+    for p in C[::2]: k = np.maximum(k, np.exp(-(((h.Q - p) / w) ** 2).sum(1)))
+    h.scar = k; return h
+
+
+def irving(h):
+    """Washington Irving at forty-five, American, a lodger in the Callejón del Agua. A soft bookish face that has never been in a hurry, sunburnt on a skin not made for it; the only one who says good morning."""
+    h.nose(bump=.6, drop=1.2, out=1.8, tip=2.2, wide=.8, bridge=.4).push((46, -44, 10), (19, 20, 22), (4.6, -1.5, 3.4)).push((46, -78, 2), (19, 17, 28), (4.0, -2.5, 1.5)).push((0, -114, 4), (30, 14, 24), (0, -5.5, 7.5)).push((0, -96, 25), (13, 10, 14), (0, 2.0, 1.8)).push((30, 13, 23), (19, 6, 11), (0, .8, 1.0)).push((62, 22, -8), (15, 22, 22), (1.6, 0, 0))
+    h.push((28, 15, 24), (12, 6, 10), (0, 1.6, 0), False); h.eyeS = [.98, .96]; h.eyeR = [-3.5, -3.0]; h.mix = dict(browUp=.22, smileL=.16, smileR=.10, blinkL=.08, blinkR=.12); h.shape().open(); h.mouthY = -65
+    frente(h, (28, 37), .24, 1.5, 2.6, gaps=.5); entrecejo(h, .16, 1.0, False); patas(h, .32, .8, 5, 15); ojera(h, 1.3, .24, 1.0); naso(h, .55, 3.2, 1.6, (32, -60)); boca(h, .28, -65, .5); cuello(h, .55, 3); h.grain(.045, .065)
+    h.colour(); piel(h, .30, (1.17, .97, .87), (1.10, 1.05, 1.03)); rubor(h, .42, 1.25, (1.05, .80, .77)); h.tint(h.blob((0, 44), (30, 14, 24)) * .6, (1.04, .89, .86)); cuenca(h, .55); barba(h, .45, 1500, (.20, .15, .12)); h.spots(420, .34, (.42, .22, .13), .34, lambda x, y, z: np.exp(-((np.abs(x) - 26) / 24) ** 2 - ((y + 20) / 15) ** 2) + .1).spots(60, .26, (.58, .13, .12), .4, lambda x, y, z: np.exp(-((np.abs(x) - 15) / 12) ** 2 - ((y + 32) / 9) ** 2), 6)
+    h.shade(.85).lay_on(h.lips() * .3, (.54, .23, .21)); limpia(h, .55).brow([(11, 12), (22, 17), (34, 19.5), (46, 15), (54, 8.5)], 300, 8, 4.4, (.085, .058, .042), rise=.12); h.iris((.20, .235, .19), .5, red=.2); return h
+
+
+def donjuan(h):
+    """Don Juan Tenorio, whoever he was. It was a beautiful face for a very long time, and there are signs of use: he has not slept, he has smiled to one side for four hundred years, and a husband got as far as the cheek."""
+    h.nose(bump=1.8, drop=.8, out=2.0, tip=-1.6, wide=-1.2, bridge=-1.2).push((47, -16, 11), (13, 8, 16), (3.4, 1.6, 3.0)).push((43, -48, 13), (15, 17, 17), (-5.4, 0, -3.8)).push((50, -86, 0), (17, 13, 26), (3.2, -1.0, 0)).push((0, -104, 25), (15, 11, 15), (0, -2.0, 3.6)).push((30, 15, 24), (19, 6, 11), (0, -1.0, 2.4)).push((0, -71, 34), (20, 7, 9), (0, 0, 1.2)).push((62, 22, -8), (15, 22, 22), (-2.4, 0, 0))
+    h.eyeS = [1.0, 1.0]; h.eyeR = [2.5, 2.5]; h.mix = dict(blinkL=.17, blinkR=.24, smileL=.24, browL=.04, browUp=.10); h.shape().open(); h.mouthY = -72
+    frente(h, (30, 40), .24, 1.4, 2.4, gaps=.4); entrecejo(h, .24, 1.0, False); patas(h, .36, .8, 6, 17); ojera(h, 1.5, .34, .9); h.line([(17, -32), (24, -43), (31, -56), (34.5, -70)], .80, 2.5, lip=.1, bulge=1.3, bw=5.5, taper=.7); h.line([(-17, -32), (-24, -43), (-30, -56), (-32, -68)], .50, 2.6, lip=.1, bulge=.8, bw=5.5, taper=.7)
+    h.line([(38, -58), (40.5, -68), (39, -79)], .42, 1.8, lip=.2, bulge=.3); boca(h, .28, -72, .5); h.swell((0, -101), (3.6, 6.5, 9), -1.0); h.grain(.045, .06); cicatriz(h, [(-52, -30), (-45, -41), (-39, -54), (-36, -62)])
+    for sg in (1, -1): h.line([(sg * 47, -32), (sg * 43, -48), (sg * 38, -66), (sg * 36, -82)], .34, 4.8, lip=.1, taper=.9)
+    h.colour(); piel(h, .42, (1.14, .99, .86), (1.03, 1.0, .98)); rubor(h, .30, .9); cuenca(h, 1.0, (.74, .62, .68)); barba(h, .75, 3000, (.075, .065, .07)); h.lay_on(h.scar * .55, (.68, .50, .43)); p = h.blob((41, -36), (1.25, 1.2, 3)); h.lay_on(p * 1.2, (.09, .045, .035)); h.H += .4 * p; h.spots(26, .9, (.32, .18, .11), .3, lambda x, y, z: (y > 10) * 1.0 + .2, 5)
+    h.shade(.95).lay_on(h.lips() * .38, (.46, .18, .18)); limpia(h, .45).brow([(9, 9), (20, 15), (33, 21.5), (46, 20.5), (55, 13)], 390, 8.5, 4.8, (.05, .035, .03), rise=.14); h.iris((.17, .10, .045), .6, red=.45); return h
+
+
+def murillo(h):
+    """Bartolomé Esteban Murillo at fifty-odd. Round, warm, fond of everybody's face and of his dinner; he looks at people as if they were about to come out well."""
+    h.nose(bump=-.6, drop=.8, out=1.4, tip=4.4, wide=3.6, bridge=.8).push((46, -34, 12), (18, 17, 20), (6.6, 1.5, 5.6)).push((46, -76, 4), (20, 18, 28), (8.0, -3.0, 3.0)).push((0, -114, 4), (32, 15, 26), (0, -8.5, 11.0)).push((38, -62, 16), (15, 14, 18), (3.6, 0, 3.6)).push((0, -92, 25), (13, 9, 14), (0, 2.4, 1.6)).push((30, 14, 23), (20, 7, 11), (0, -.8, 1.8)).push((64, 10, -8), (15, 26, 22), (3.4, 0, 0)).push((44, -92, 4), (20, 13, 24), (4.0, -4.0, 2.0))
+    h.eyeS = [.94, .94]; h.eyeR = [-1.0, -1.0]; h.mix = dict(smileL=.26, smileR=.22, browUp=.20, blinkL=.12, blinkR=.10); h.shape().open(); h.mouthY = -65
+    frente(h, (28, 36.5, 46), .34, 1.7, 3.0, gaps=.4); entrecejo(h, .16, 1.1, False); patas(h, .56, .9, 7, 21); ojera(h, 1.9, .30, 1.1); naso(h, .78, 3.4, 2.1, (35, -61)); boca(h, .26, -65, .5); mejilla(h, .20, 3); cuello(h, .75, 4); h.grain(.052, .085)
+    h.colour(); piel(h, .34, (1.18, .97, .84), (1.02, .97, .95)); rubor(h, .46, 1.5, (1.05, .79, .75)); cuenca(h, .7, (.84, .70, .68)); barba(h, .7, 2800, (.12, .105, .10)); h.spots(120, .28, (.52, .10, .10), .46, lambda x, y, z: np.exp(-((np.abs(x) - 18) / 16) ** 2 - ((y + 31) / 10) ** 2) + .5 * np.exp(-((np.abs(x) - 44) / 14) ** 2 - ((y + 28) / 12) ** 2), 6).spots(30, 1.2, (.33, .19, .11), .34, lambda x, y, z: (y > 15) * 1.0 + .2, 5)
+    h.shade(.9).lay_on(h.lips() * .3, (.52, .21, .19)); limpia(h, .5).brow([(10, 11), (21, 16), (34, 20), (47, 16), (56, 8)], 400, 9.5, 5.8, (.075, .055, .045), rise=.18); h.iris((.20, .115, .045), .5, red=.2); return h
+
+
+def valdesleal(h):
+    """Juan de Valdés Leal, painter of rot. Yellow, dry and always right; the corners of the mouth have been coming down since 1660."""
+    h.nose(bump=2.8, drop=3.2, out=1.8, tip=-1.4, wide=.6, bridge=-1.0).push((44, -46, 12), (16, 18, 18), (-7.0, 0, -5.0)).push((47, -16, 11), (13, 8, 16), (2.6, 0, 3.4)).push((62, 24, -8), (15, 22, 22), (-4.4, 0, 0)).push((50, -80, 0), (20, 18, 28), (-3.0, 1.0, 0)).push((0, -101, 25), (13, 11, 15), (0, -3.0, 2.0)).push((0, -56, 33), (20, 7, 9), (0, -1.6, -1.0)).push((29, 14, 24), (20, 6, 11), (0, -2.8, 3.8))
+    h.eyeS = [.95, .95]; h.eyeR = [-2.0, -2.0]; h.mix = dict(browL=.24, browR=.14, frownL=.30, frownR=.24, blinkL=.10, blinkR=.17); h.shape().open(); h.mouthY = -67
+    frente(h, (27, 35, 44, 54), .40, 1.6, 1.8); entrecejo(h, .78, 1.4); patas(h, .40, .85, 5, 16); ojera(h, 1.7, .46, 1.0); naso(h, 1.0, 2.6, 1.3, (34, -66)); boca(h, .80, -67, 1.2, .30); mejilla(h, .30, 4); cuello(h, .7, 5)
+    for sg in (1, -1): h.line([(sg * 47, -30), (sg * 43, -46), (sg * 38, -64), (sg * 36, -82)], .46, 4.6, lip=.1, taper=.9)
+    vena(h, [(53, 16), (57, 27), (52, 39), (58, 50)], .5, 1.2); vena(h, [(-52, 14), (-57, 26), (-53, 38)], .45, 1.2); h.grain(.062, .075)
+    h.colour(); piel(h, .52, (1.11, 1.01, .80), (1.04, 1.02, .98)); rubor(h, .26, 1.3); cuenca(h, 1.0, (.76, .66, .64)); barba(h, .8, 3000, (.09, .08, .085)); h.spots(44, 1.4, (.34, .20, .11), .36, lambda x, y, z: (y > 24) * 1.0 + .12, 5)
+    h.shade(1.05).lay_on(h.lips() * .42, (.42, .22, .20)); limpia(h, .45).brow([(8, 8), (19, 11.5), (32, 15), (45, 14), (54, 8)], 380, 10, 5.2, (.075, .065, .06), rise=.2); h.iris((.13, .075, .03), .55, red=.3); return h
+
+
+def aguador(h):
+    """The water-seller of Velázquez. Fifty summers of carrying a jar at noon: skin like the jar, every line full of the road, and the dignity of a bishop."""
+    r = h.rng; h.nose(bump=3.4, drop=2.6, out=2.6, tip=2.0, wide=2.4, bridge=1.0, crook=1.0).push((46, -16, 11), (13, 9, 16), (3.4, -.6, 3.6)).push((44, -45, 12), (16, 17, 18), (-7.4, 0, -5.6)).push((62, 24, -8), (15, 22, 22), (-4.0, 0, 0)).push((29, 14, 24), (20, 6.5, 11), (0, -2.4, 4.0)).push((30, 3, 8), (17, 12, 14), (0, 0, -2.6)).push((78, -44, -72), (13, 14, 18), (1.0, -4.0, 0))
+    h.eyeS = [.94, .94]; h.eyeR = [-2.5, -2.5]; h.mix = dict(blinkL=.17, blinkR=.12, browUp=.12, frownL=.12, frownR=.12); h.shape().open(); h.mouthY = -62
+    frente(h, (23, 30, 37.5, 45.5, 54), .66, 1.7, 2.8); entrecejo(h, .66, 1.4); patas(h, .72, .95, 8, 24); ojera(h, 1.9, .56, 1.1); naso(h, 1.15, 2.8, 1.5, (34, -58)); mejilla(h, .52, 5, -24); cuello(h, .9, 5); h.grain(.095, .095)
+    for k in range(8): x = r.uniform(30, 52); y = r.uniform(-52, -22); h.line([(x - 7, y + r.normal(0, 3)), (x, y), (x + 7, y + r.normal(0, 3))], .28, 1.0, lip=.5, sym=True, jit=1.2)
+    vena(h, [(52, 14), (56, 24), (52, 34), (57, 44)], .5, 1.2); vena(h, [(-51, 18), (-55, 27), (-50, 38)], .45, 1.1)
+    h.colour(); piel(h, .34, (1.22, .95, .74), (.80, .73, .68)); rubor(h, .32, 1.4, (1.04, .80, .72)); cuenca(h, .8, (.74, .62, .60)); h.spots(120, 1.7, (.20, .105, .055), .42, lambda x, y, z: (y > 8) * 1.0 + .5, 5).spots(80, .3, (.42, .10, .07), .4, lambda x, y, z: np.exp(-((np.abs(x) - 16) / 18) ** 2 - ((y + 31) / 10) ** 2), 6)
+    h.shade(1.15).lay_on(h.lips() * .35, (.36, .18, .15)); limpia(h, .2).brow([(9, 9), (20, 13.5), (33, 16.5), (46, 13.5), (55, 6)], 430, 11, 6.2, (.15, .13, .115), rise=.24, dark=.5); h.iris((.13, .07, .028), .5, milk=.12, red=.45); return h
+
+
+def manara(h):
+    """Miguel de Mañara, who had it carved on his slab that he was the worst man in the world and has been embarrassed since. Long and thin as in his portrait, fasting eyes, and at one corner of the mouth the beginning of a joke."""
+    h.nose(bump=3.4, drop=3.0, out=2.0, tip=-1.6, wide=-1.8, bridge=-1.0).push((44, -46, 12), (16, 19, 18), (-9.0, 0, -6.2)).push((47, -15, 11), (13, 8, 16), (3.0, 1.4, 3.8)).push((62, 24, -8), (15, 23, 22), (-6.0, 0, 0)).push((50, -80, 0), (20, 20, 30), (-6.0, 0, 0)).push((0, -102, 25), (13, 12, 16), (0, -7.0, 3.0)).push((30, 4, 9), (17, 12, 14), (0, 0, -3.0)).push((29, 15, 24), (19, 6, 11), (0, .4, 2.8))
+    h.push((-28, 16, 24), (14, 6, 10), (0, 2.2, 0), False); h.eyeS = [1.0, 1.0]; h.eyeR = [-2.5, -2.5]; h.mix = dict(blinkL=.17, blinkR=.10, browUp=.16, smileL=.30, smileR=.04); h.shape().open(); h.mouthY = -67
+    frente(h, (28, 36, 45, 55), .38, 1.6, 2.8); entrecejo(h, .30, 1.2); patas(h, .52, .9, 6, 20); ojera(h, 1.6, .50, 1.0); naso(h, .90, 2.6, 1.1, (33, -67)); boca(h, .55, -67, .9, .14); mejilla(h, .32, 4); cuello(h, .8, 5)
+    for sg in (1, -1): h.line([(sg * 47, -30), (sg * 43, -46), (sg * 37, -65), (sg * 35, -82)], .52, 4.8, lip=.1, taper=.9)
+    h.line([(38, -57), (41, -67), (39, -78)], .40, 1.6, lip=.25, bulge=.3); vena(h, [(53, 16), (57, 27), (52, 39), (58, 50)], .55, 1.2); vena(h, [(-52, 14), (-57, 26), (-53, 38), (-56, 47)], .5, 1.2); h.grain(.060, .065)
+    h.colour(); piel(h, .56, (1.11, .995, .89), (1.13, 1.12, 1.12)); rubor(h, .24, 1.4); cuenca(h, 1.05, (.74, .62, .66)); barba(h, .6, 2600, (.22, .21, .21)); h.spots(46, 1.5, (.36, .23, .15), .34, lambda x, y, z: (y > 24) * 1.0 + .1, 5)
+    h.shade(1.0).lay_on(h.lips() * .4, (.46, .25, .23)); limpia(h, .35).brow([(10, 10), (21, 15.5), (34, 20.5), (46, 18), (55, 10)], 340, 10, 4.8, (.24, .22, .205), rise=.18, dark=.4); h.iris((.19, .125, .06), .5, milk=.06, red=.35); return h
+
+
+def tejedora(h):
+    """The weaver who carries the green banner of 1521. Forty-five, arms like a man's and a jaw to match; hungry once, angry since, and no longer surprised."""
+    h.nose(bump=2.0, drop=1.0, out=1.2, tip=1.8, wide=2.2, bridge=.6, crook=-.9).push((47, -18, 10), (14, 9, 17), (3.8, .4, 3.4)).push((43, -48, 13), (15, 16, 17), (-4.4, 0, -3.2)).push((50, -78, 0), (18, 15, 27), (5.6, -1.4, 0)).push((0, -95, 24), (15, 10, 15), (0, -1.4, 3.4)).push((29, 14, 23), (19, 6, 10), (0, -2.0, 2.2)).push((0, -62, 33), (20, 6, 9), (0, 0, -1.4))
+    h.eyeS = [.95, .95]; h.eyeR = [-1.0, -1.0]; h.mix = dict(blinkL=.14, blinkR=.10, browL=.14, browR=.18, frownL=.14, frownR=.12); h.shape().open(); h.mouthY = -62
+    frente(h, (28, 37), .30, 1.5, 2.2, gaps=.4); entrecejo(h, .42, 1.2, False); patas(h, .42, .85, 6, 17); ojera(h, 1.2, .34, .95); naso(h, .66, 2.8, 1.1, (32, -60)); boca(h, .42, -62, .9, .16); mejilla(h, .22, 3); cuello(h, .5, 3); h.grain(.055, .06)
+    h.colour(); piel(h, .30, (1.19, .97, .81), (.90, .85, .82)); rubor(h, .34, 1.2, (1.05, .80, .75)); cuenca(h, .8, (.78, .66, .66)); h.spots(520, .36, (.30, .15, .085), .38, lambda x, y, z: np.exp(-((np.abs(x) - 24) / 24) ** 2 - ((y + 20) / 14) ** 2) + .12).spots(26, 1.0, (.28, .15, .09), .36, lambda x, y, z: (z > -20) * 1.0, 8)
+    h.shade(1.0).lay_on(h.lips() * .38, (.46, .22, .19)); limpia(h, .5).brow([(10, 10), (21, 14.5), (33, 18), (45, 16), (53, 9.5)], 330, 7.5, 4.4, (.075, .052, .04), up=.7, rise=.12); h.iris((.16, .115, .05), .55, red=.35); return h
+
+
+def tejedor1(h):
+    """The elder of the two weavers. Bald, long lip, a nose somebody broke for him at the granary door in 1521; keeps the count of the years out loud."""
+    h.nose(bump=1.4, drop=2.6, out=1.6, tip=3.0, wide=3.0, bridge=1.6, crook=-3.0).push((45, -45, 12), (16, 17, 18), (-6.2, 0, -4.6)).push((47, -16, 11), (13, 9, 16), (2.8, 0, 3.2)).push((62, 24, -8), (15, 22, 22), (-3.6, 0, 0)).push((0, -58, 33), (22, 8, 10), (0, -1.4, -2.6)).push((0, -99, 25), (14, 10, 15), (0, 1.6, 4.4)).push((29, 13, 24), (20, 6.5, 11), (0, -2.0, 4.2)).push((78, -28, -78), (20, 34, 34), (4.4, -2.0, 0))
+    h.eyeS = [.94, .92]; h.eyeR = [-3.0, -3.0]; h.mix = dict(blinkL=.12, blinkR=.20, browUp=.20, frownL=.08, frownR=.16); h.shape().open(); h.mouthY = -69
+    frente(h, (26, 34, 43, 53), .54, 1.8, 3.0); entrecejo(h, .5, 1.3); patas(h, .58, .95, 7, 21); ojera(h, 2.0, .46, 1.1); naso(h, .95, 2.9, 1.5, (34, -68)); boca(h, .80, -69, 1.1, .5); mejilla(h, .36, 4); cuello(h, .8, 5); h.grain(.078, .085); h.line([(-6, -10), (0, -13), (6, -9.5)], .4, 1.4, lip=.5)
+    h.colour(); piel(h, .26, (1.19, .97, .82), (.94, .88, .85)); rubor(h, .34, 1.4, (1.05, .79, .75)); cuenca(h, .8, (.78, .65, .64)); barba(h, .8, 3400, (.36, .34, .32), .22); h.spots(80, 1.6, (.30, .165, .09), .40, lambda x, y, z: (y > 22) * 1.0 + .2, 5)
+    h.shade(1.08).lay_on(h.lips() * .35, (.44, .21, .19)); limpia(h, .35).brow([(9, 10), (20, 14.5), (33, 17), (46, 13), (55, 5.5)], 330, 11, 5.4, (.27, .245, .225), rise=.22, dark=.45); h.iris((.21, .215, .17), .5, milk=.10, red=.35); return h
+
+
+def tejedor2(h):
+    """The younger one: broad, slow to anger and slower to let go. One brow grown over the nose, ears of a wrestler."""
+    h.nose(bump=1.0, drop=.4, out=1.0, tip=3.4, wide=4.0, bridge=1.8, crook=1.2).push((48, -78, 0), (19, 17, 28), (7.4, -1.5, 1.0)).push((46, -34, 11), (17, 15, 20), (2.8, 0, 2.6)).push((0, -97, 25), (17, 10, 15), (0, -1.0, 4.0)).push((29, 12.5, 24), (22, 6.5, 11), (0, -3.6, 5.0)).push((0, -66, 34), (24, 8, 10), (0, 0, 1.8)).push((78, -20, -76), (16, 22, 26), (3.0, 0, 0)).push((62, 20, -8), (15, 22, 22), (2.0, 0, 0))
+    h.eyeS = [.92, .92]; h.mix = dict(blinkL=.10, blinkR=.14, browL=.20, browR=.14, frownL=.10, frownR=.10); h.shape().open(); h.mouthY = -66.5
+    frente(h, (28, 37), .34, 1.8, 2.0, gaps=.4); entrecejo(h, .56, 1.4); patas(h, .34, .85, 5, 15); ojera(h, 1.5, .32, 1.0); naso(h, .74, 3.2, 1.6, (34, -63)); boca(h, .40, -66.5, .7); cuello(h, .6, 3); h.grain(.058, .10)
+    for k in range(26): x, y = h.rng.uniform(26, 56) * h.rng.choice([1, -1]), h.rng.uniform(-66, -14); h.swell((x, y), (h.rng.uniform(.6, 1.2),) * 2 + (5,), -h.rng.uniform(.18, .4), False)
+    h.colour(); piel(h, .22, (1.20, .96, .80), (.92, .86, .83)); rubor(h, .30, 1.1, (1.05, .80, .74)); cuenca(h, .7, (.78, .66, .66)); barba(h, 1.0, 4600, (.055, .05, .05), .22); h.spots(20, 1.1, (.24, .13, .08), .36, lambda x, y, z: (z > -20) * 1.0, 8)
+    h.shade(1.0).lay_on(h.lips() * .3, (.44, .20, .18)); limpia(h, .2).brow([(3.5, 9.5), (15, 12), (31, 15.5), (46, 13.5), (56, 7)], 560, 9, 6.6, (.045, .034, .03), rise=.22); h.iris((.12, .065, .028), .55, red=.3); return h
+
+
+CARAS = {k: v for k, v in list(globals().items()) if k in 'espe madeja maese inq remedios paqui encarna seno vieja nino tieso candao amolao chiflo ortiz irving donjuan murillo valdesleal aguador manara tejedora tejedor1 tejedor2'.split()}
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     src, out, names = sys.argv[1:4]
