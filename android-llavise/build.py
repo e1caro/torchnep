@@ -2,7 +2,7 @@
 
     python android-llavise/build.py app NUMBER NAME              device-out/Llavise-NAME.apk, with the game as it is in the last commit
     python android-llavise/build.py app 0 NAME --ligera          device-out/Llavise-NAME-instalador.apk, small: it fetches the game when it opens
-    python android-llavise/build.py version NUMBER NAME "NEWS"   publicado/version.json and .sig: once pushed, every phone that has the app offers that version
+    python android-llavise/build.py version NUMBER NAME "NEWS"   publicado/version.txt (signature and list): once pushed, every phone that has the app offers that version
 
 NUMBER goes up by one each time, for both. The game is taken from the commit, never from loose files, because the phones fetch what
 changed from GitHub by its commit: push the commit first. Needs ~/android-dev/env.sh of this computer (JDK, Android SDK, Gradle).
@@ -100,8 +100,12 @@ def main():
             raise SystemExit("push the commit first: the phones fetch the files from GitHub")
         out = HERE / "publicado"
         out.mkdir(exist_ok=True)
-        (out / "version.json").write_bytes(text.encode("utf-8"))
-        env(f'"$JAVA_HOME/bin/java" Firma.java "{KEY.as_posix()}" publicado/version.json publicado/version.sig')
+        listed, sig = out / "lista.tmp", out / "firma.tmp"
+        listed.write_bytes(text.encode("utf-8"))
+        env(f'"$JAVA_HOME/bin/java" Firma.java "{KEY.as_posix()}" publicado/lista.tmp publicado/firma.tmp')
+        (out / "version.txt").write_bytes(b"".join(sig.read_bytes().split()) + b"\n" + listed.read_bytes())  # one file: GitHub may serve old copies for some minutes
+        listed.unlink()
+        sig.unlink()
         print(f"version {name} ({number}): {len(game)} files, {size:.1f} MB in all. Commit publicado/ and push it: that is what sends it out")
 
 

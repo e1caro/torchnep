@@ -25,7 +25,7 @@ Va firmada con la clave de este ordenador (`~/.android/debug.keystore`). Con otr
 
 ## Sacar una versión nueva
 
-La app mira al abrirse `publicado/version.json` de esta rama en GitHub. Si el número es mayor, pregunta, y baja solo los ficheros que han cambiado.
+La app mira al abrirse `publicado/version.txt` de esta rama en GitHub. Si el número es mayor, pregunta, y baja solo los ficheros que han cambiado.
 
 1. Commit de los cambios del juego y `git push`.
 2. `python android-llavise/build.py version 2 1.1 "Lo que trae, en andaluz y en una frase."` (el número sube de uno en uno).

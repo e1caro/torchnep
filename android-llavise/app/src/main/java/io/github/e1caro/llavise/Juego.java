@@ -167,7 +167,11 @@ final class Juego {
     /** Asks for the newest list. Answers {nombre, novedades, mb, datos} when there is one, or null. */
     JSONObject look() throws Exception {
         String home = c.getString(R.string.casa) + "/" + c.getString(R.string.rama) + "/android-llavise/publicado/";
-        byte[] list = get(home + LISTA, 4_000_000), sig = get(home + "version.sig", 10_000);
+        byte[] both = get(home + "version.txt", 4_000_000); // the signature is its first line: in two files, one of them could be an old copy
+        int cut = 0;
+        while (cut < both.length && both[cut] != '\n') cut++;
+        if (cut == both.length) throw new IOException("not a list of ours");
+        byte[] sig = java.util.Arrays.copyOf(both, cut), list = java.util.Arrays.copyOfRange(both, cut + 1, both.length);
         java.security.Signature s = java.security.Signature.getInstance("SHA256withRSA");
         s.initVerify(CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(mine())));
         s.update(list);
