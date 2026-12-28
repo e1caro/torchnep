@@ -7,7 +7,7 @@ const [dist, variant] = [process.argv[2] ?? 'santacruz', process.argv[3] ?? 'nig
 const mk2 = Object.keys(monu2).find(k => /^make/.test(k));
 const eng = { gfx, phys: new Phys(), nav: new Nav(), fx: {}, M, K: kit.makeKit(M), U: monu.makeMonu(M), P: props.makeProps(M) }; try { eng.U2 = monu2[mk2](M); } catch (e) { console.log('U2', e.message); }
 const w = new World(eng); const T = Date.now(); const D = (await import(R + `districts/${dist}.js`)).default; await D.build(w, variant); const t1 = Date.now() - T; w.finalize();
-let tris = 0, n = 0; w.root.traverse(o => { if (o.isMesh && o.geometry?.attributes?.position) { tris += Math.min(o.geometry.drawRange.count, o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; n++; } });
+let tris = 0, n = 0; w.root.traverse(o => { if (o.isMesh && o.geometry?.attributes?.position && o.material?.name !== 'shadowOnly') { tris += Math.min((o.geometry.index?.count ?? o.geometry.attributes.position.count) - o.geometry.drawRange.start, o.geometry.drawRange.count) / 3; n++; } });
 console.log({ dist, variant, build: t1, total: Date.now() - T, tris: Math.round(tris), meshes: n, boxes: w.boxes.length, lamps: w.lamps.length });
 export { w, eng, THREE };
 export const reach = (from, p) => { const c = eng.nav.closest(p), a = eng.nav.closest(from); if (!c || !a) return [-1, 99]; const q = eng.nav.path(a, c), z = q?.[q.length - 1]; let L = 0; for (let i = 1; i < (q?.length ?? 0); i++) L += Math.hypot(q[i].x - q[i - 1].x, q[i].z - q[i - 1].z); return [Math.round(L), z ? +Math.hypot(z.x - p.x, z.z - p.z).toFixed(1) : 99]; };

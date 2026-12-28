@@ -140,8 +140,9 @@ the brief, and take the short Spanish summary (in the hand-back report) to the p
    into a street, a statue or a saying) and also things: abolished institutions, dead trades (knife-grinders,
    water-sellers, night watchmen), the gates pulled down in the 1860s, the lagoon that was drained, the arm of
    the river that was buried. What is given up for *lost* comes down too (Paqui's stall, the Cuélebre's
-   hoard). **What Above still has, Below lacks or has only as a shadow** (the Giralda Below hangs downward;
-   the Arco de la Macarena, which still stands Above, is only a gap Below).
+   hoard). Below keeps everything Above lost (the wall, the gates, the lagoon, the castle, the bridge of
+   boats, the aqueduct). What still stands Above stands Below as well, older (do not make a hard rule of
+   "what Above has, Below lacks": the built levels of the Giralda, Santa Inés and the Arenal contradict it).
 3. **The people of Below travel from one city's Below to another's.** The roads leave Seville by the
    **twelve gates of the old wall**; each gate is the road its name says (Córdoba, Carmona, Jerez, Triana and
    Portugal, the Macarena and the north, the Arenal and the sea…). That is why Sevilla de Abajo is full of
@@ -396,3 +397,498 @@ choice.
 vote), so no count in the existing ink moves. `wish`, `tieso_toll`, `nino_toll`, `arenal_toll`,
 `registro`, `lucero_offer`, `c11_rage`, `freed_mateo`, `king_nose`, `giganta_debt` and the `fin_*`
 variables keep names and values. New flags are proposed per new chapter in section 6.
+
+---------------------------------------------------------------------------------------------------------
+
+## 6. The new chapters (five), Alameda de Hércules first
+
+### 6.0 Order, ids, links
+
+Play order proposed (17 chapters and the epilogue). New ones carry a `b`/`c` suffix after the chapter they
+follow, as `ch12b` already does, so no existing id, file, save key, bot name or codex file is renamed:
+
+| Pos. | Id | Title | District | Place (lat, lon; all inside the map box) |
+|---|---|---|---|---|
+| 1 | ch01 | La calor | santacruz | |
+| 2 | ch02 | No somos nadie | santacruz_morning | |
+| 3 | ch03 | El Jueves | jueves | |
+| **4** | **ch03b** | **La Alameda** («Hércules me edificó») | new `alameda` | Alameda de Hércules, 37.3995, −5.9935 |
+| 5 | ch04 | La Calle de la Muerte | muerte | |
+| 6 | ch05 | Los Baños | banos | |
+| **7** | **ch05b** | **Extramuros** | new `macarena` | Arco de la Macarena 37.4027, −5.9893, wall east to the Puerta de Córdoba 37.4018, −5.9843; outside, the Hospital de las Cinco Llagas 37.4045, −5.9885 |
+| 8 | ch06 | Maese Pérez | santaines | |
+| 9 | ch07 | Triana | triana | |
+| 10 | ch08 | El Santo Oficio | castillo | |
+| **11** | **ch08b** | **La Caridad** («El peor hombre del mundo») | new `caridad` | Hospital de la Santa Caridad, calle Temprado, 37.3845, −5.9955 |
+| 12 | ch09 | La Giralda | giralda | |
+| 13 | ch10 | Sierpes | sierpes | |
+| **14** | **ch10b** | **El patio de Monipodio** | new `monipodio` | Triana, calle Troya by tradition, about 37.3838, −6.0020 |
+| **15** | **ch10c** | **Plaza de Armas** («Vuelva usté mañana») | new `estacion` | the old Estación de Córdoba, 37.3915, −6.0035 |
+| 16 | ch11 | La Cadena | arenal | |
+| 17 | ch12 | Dios abrirá | puertareal, real | |
+| — | ch12b | Agosto | santacruz_morning | |
+
+All coordinates and several facts below are **from memory, not checked against a source** (the container
+had no reason to fetch them): verify each on the map data in `llavise/tools/map/` and in a reference before
+building. Doubtful ones are marked (?).
+
+Links to rewrite where a new chapter is inserted (two to five lines each side):
+- ch03 ends with the escape through the arco condenao into the Calle de la Muerte → it must end on calle
+  Feria running down to the lagoon; ch03b ends by boat down the buried arm of the river (something very
+  large moves under the boat near Sierpes: the first sign of the Cuélebre); ch04 `llegada` opens wet.
+- ch05 ends in the flooding vaults → out through the conduit of the Caños de Carmona, which runs along
+  the wall (the wall of the Callejón del Agua really carried the water), and north along the adarve past
+  gate after gate to the Macarena; ch06 `llegada` must not say they come straight from the Baños.
+- ch08 ends «Río abajo» → ch08b opens with the Brothers of the Caridad fishing two drowned out at the
+  Arenal bank; ch09 opens 350 m away at the cathedral.
+- ch10 ends at the hoard → by the buried river to Triana (ch10b); the Porteros open a postern on to the
+  strip between wall and river (ch10c); ch11 opens with the Office already marching.
+- ch06→ch07 (river door to the bridge of boats) and ch07→ch08 (capture) stay adjacent, untouched.
+
+Saves and the chapter list (the coordinator owns `js/chapters/index.js`): insert five entries in the
+order above; derive the displayed chapter number from the position, never from the id; keep saves keyed by
+id. A save made before the change that already stands at ch04 or later has not played ch03b: unlock the
+new chapters in the chapter menu rather than forcing them, and **every ink conditional on a new flag must
+have a branch for "not set"**, so that any chapter plays correctly whether or not the new ones were played.
+
+### 6.1 ch03b — La Alameda: «Hércules me edificó»
+
+**Place.** The Alameda de Hércules was laid out in 1574 on a lagoon, the Laguna de Feria, an old arm of
+the river that flooded every winter. Above drained it; Below, therefore, it is still water: a black
+lagoon between rows of poplars, with duckboards, reeds and boats. At its south end stand two Roman
+columns brought in 1574 from the temple in calle Mármoles (three more still stand there; tradition says a
+sixth broke when King Pedro tried to move it (?)). On top, statues of **Hércules** and **Julio César**, with
+the faces of Carlos V and Felipe II. At the north end, two later columns with **lions** holding shields.
+The inscription that used to be on the Puerta de Jerez says: «Hércules me edificó, Julio César me cercó
+de muros y torres altas, y el rey santo me ganó con Garci Pérez de Vargas.» Real distance from El Jueves
+(calle Feria): three hundred metres.
+
+**Figures.**
+- **Hércules**, founder. In legend he also opened the Strait with his hands: he is the only other *opener*
+  in the game and recognises Espe as a colleague. Has been sitting on a column for four and a half
+  centuries with vertigo and somebody else's face («Esta cara no es mía. Es de un emperador de Gante. Pesa
+  una barbaridad de la parte de abajo»). The thirteenth gate was his: Puerta de Goles, which is what was
+  left of «Hércules» in the mouths of Seville. Voice: very old strongman, short plain Castilian, no
+  andaluz, calls everybody «criatura».
+- **Julio César**, who walled the city. Speaks of himself in the third person, in clipped administrative
+  Castilian with a Latin tag now and then («César no baja. César cerca.»). Keeps in a strongbox at the foot
+  of his column the **plan of the wall**: thirteen gates and where each road goes. Proud of the wall,
+  offended by what the Office does with it («César hizo trece puertas. Para entrar»).
+- The two have not spoken since 1574: each holds that the city is his.
+- **El Sereno de la Alameda** (invented, a dead trade: the night watchman with pike, unlit lantern and
+  the keys of every portal). Sevillano. Poles the boat, calls the hour, always the same one («¡Las doce
+  menos cuarto y sereno!»). A colleague and rival of Espe's: he had every key and never needed to pick.
+- **The two lions** (north columns): heraldic, pompous, speak in turn; optional.
+- **A woman's voice, far across the water, singing por tangos.** Never seen, never named (care rule).
+  Sereno: «La que canta. Chitón, que eso es gloria.»
+
+**Purpose in the plot.** States the theme (who founds and who walls; who opens and who shuts). Gives the
+**itinerary**: twelve roads, each to another city's Below, all closed, and one gate that goes up. Gives
+Espe the principle she needs in chapter 12 for what has no keyhole («To cede por algún lao, criatura. Yo
+abrí un mar»). No key.
+
+**What the player does.** (1) Crosses the lagoon by boat and duckboards while lantern boats of the Office
+patrol: stealth by light on water, reeds and poplar shadows as cover. (2) Carries messages between two
+statues who will not address each other, three rounds; each time chooses how to deliver (word for word,
+softened, sharpened). (3) Pushes the broken drum of the sixth column through the shallows to make a step
+up to César's plinth (physics). (4) Picks César's strongbox (the lever kind). (5) Reads the plan. (6) Gets
+out by boat when the chiflo sounds across the water: the grinders have a boat too, and a lantern.
+
+**Cast and looks.** Hércules and César: twice life size if the engine allows a scale on a spawn, otherwise
+life size seated on the capitals; weathered white stone like Mateo the Man of Stone in ch08 (reuse that
+material), lion skin and club, laurel and a short cloak (`a_mantle`), both with the long Habsburg jaw;
+they turn the head and one arm, never stand: cheap to animate. Sereno: long grey capote, peaked cap,
+pike with a hook, a lantern that is out, a ring of fifty keys at the belt. Lions: props. Lantern boats:
+the patrol lantern on a pole at the prow, two familiares.
+
+**Beats (proposed knots; points and actors the level needs).**
+1. `orilla` — point `orilla`; actors `sereno`. Espe and Madeja reach the water. The Sereno: nobody
+   crosses without him, and he charges in gossip. Explains the lagoon in one line.
+2. `barca` — point `barca`; first lantern boat. Stealth tutorial for water. The voice singing far off.
+3. `hercules1` — point `col_h`; actor `hercules`. He will not look down. Asks what the other one is saying.
+4. `cesar1` — point `col_c`; actor `cesar`. He has the plan and will show it to whoever brings him an
+   apology from the founder.
+5. `recado1`, `recado2`, `recado3` — choices; sets `columnas` ("paz" | "guerra" | "tablas").
+6. `tambor` — point `tambor`; prop the broken drum. Push it to `plinto`.
+7. `leones` — optional; actors `leon1`, `leon2`.
+8. `arca` — lock; thing `arca` at `plinto`.
+9. `plano` — the plan read aloud by Madeja, gate by gate (codex entry «El plano de la cerca»).
+10. `goles` — Hércules on the thirteenth gate and on opening what has no eye.
+11. `chiflo` — the grinders' boat; `huida` — chase across the water; `canal` — into the buried arm.
+
+**New flag:** `columnas`. Pays off in the encounter `marmoles` (ch04) and in `goles` at the Puerta Real.
+
+### 6.2 ch05b — Extramuros (La Macarena)
+
+**Place.** The longest stretch of wall still standing: from the Arco de la Macarena to the Puerta de
+Córdoba, with its barbican, seven square towers and the octagonal Torre Blanca. Outside, facing the arch,
+the Hospital de las Cinco Llagas (a hospital from the sixteenth century until 1972), and the fields where
+the plague of 1649 buried half the city. Leave the basilica and its brotherhood out altogether (living
+devotion; not ours to joke with).
+
+Below, the Macarena is the one gate the Office works for itself: its key was the first seized. Under the
+arch sits the **Aduana**: a desk, a barrier that turns one way, a stamp that says SALIDA SIN RETORNO. The
+barbican in front has been fenced with **confiscated doors**, hundreds, nailed shut side by side.
+
+**Figures.**
+- **José María Blanco White** (Seville 1775 – Liverpool 1841): priest, exile, wrote in English about the
+  city he could not come back to. He has come home from Liverpool de Abajo and has been outside the fence
+  ever since. A sevillano with thirty years of England on him: careful Spanish with English turns
+  («Estoy mirando adelante a entrar»). Stands under an open umbrella, which inside the walls needs a
+  licence. One reference to his sonnet on night and death is enough: if light hides the stars, what might
+  life be hiding.
+- **The people of 1649**, camped by the hospital, who are sure they are dead and very relaxed about it
+  («Ya no hay bulla ninguna»), and **the Físico**, their doctor, who examines everybody and certifies
+  them dead, Espe included («Difunta. La siguiente»). This is the lore's second reading ("who believe
+  themselves dead") used as a wrinkle, as the coordinator allowed.
+- **The banished**: a woman of the camp who knew Madeja's mother. The mother is not there: she went on
+  along the road to try another gate.
+- **La Tía Tomasa**, the duende-woman whom legend puts in the Torre Blanca (?): optional, sevillana, lets
+  them up her stairs for gossip.
+- **Familiar of the Aduana** (invented): a clerk who has stamped the same form since the curfew.
+
+**Purpose.** Shows the border and the people outside it: the lore's travel, stopped. Proves to Madeja
+that her family is alive. First temptation of exile, for Madeja: one step through the turnstile and she
+is with them, and can never come back in. No key.
+
+**What the player does.** (1) Reads the Aduana: three stamps on three desks make a pass; the forms can be
+taken by sleight while the clerk recites. (2) Walks the adarve between towers under lanterns: narrow
+stealth with nowhere to step aside except the towers, whose doors must be picked quickly (the warded
+kind). (3) On the barbican, uses the **candil** (from ch05) to find, among hundreds of nailed doors, the
+one that still has hinges: the lamp shows it and shows her to every lantern. (4) Opens its hatch and
+talks across. (5) Madeja throws her skein over the fence; a thread comes back with the Llavisé knot.
+(6) The grinders arrive with shears: keep the thread from being cut while it is hauled in (they sharpen
+scissors; nobody is hurt). (7) Choice: jam the turnstile so that nobody else is put out, or open the
+hatch long enough to let one man in. Then away along the wall.
+
+**Cast and looks.** Blanco White: black clerical frock coat gone green (`b_frock`), white neckcloth,
+spectacles, umbrella. The camp: shrouds worn as cloaks, people lying in tidy rows playing cards. Físico:
+long dark gown, a sponge of vinegar held to the nose, a slate where he chalks crosses. Clerk: scarlet
+sotana with ink sleeves. The woman of the camp: a red thread in her hair.
+
+**Beats.** 1. `adarve0` arrival along the wall, the gates seen from above. 2. `aduana` (point `aduana`,
+actor `aduanero`). 3. `sellos` (three desks). 4. `tomasa` optional (point `torre_blanca`). 5. `adarve`
+stealth, two tower doors. 6. `puertas` the fence of doors, candil. 7. `postigo_b` the hatch; `blanco1`
+(actor `blanco`), `fisico` (actor `fisico`), `difuntos`. 8. `hilo` the skein; `vecina` (actor `vecina`):
+news of the mother. 9. `tijeras` the grinders. 10. `torno` the choice. 11. `vuelta` Madeja does not go.
+
+**New flag:** `extramuros` ("blanco" | "torno" | ""). If "blanco", he turns up for two lines in ch12 and
+in the epilogue, walking calle Jamerdana, where he was born.
+
+### 6.3 ch08b — La Caridad: «El peor hombre del mundo»
+
+**Place.** The Hospital de la Santa Caridad, calle Temprado, in the Arenal, built against the old royal
+shipyards. Its brotherhood existed to bury the drowned of the river and the executed; **Miguel Mañara**
+(1627–1679) made it a hospital for the poor. In its church hang Valdés Leal's two paintings of the last
+things: «In ictu oculi» (a skeleton putting out a candle: in the blink of an eye) and «Finis gloriae
+mundi» (a bishop and a knight rotting, and a pair of scales marked NI MÁS and NI MENOS), and Murillo's
+works of mercy, several of which Marshal Soult carried off in 1810. Mañara's slab at the door asks to be
+trodden on: «Aquí yacen los huesos y cenizas del peor hombre que ha habido en el mundo.» His rose bushes
+still flower in the patio. Legend says he once met his own funeral in the street, and (wrongly: the play
+is older than he is) that he was Don Juan.
+
+Below, the Caridad is **the house that receives**: whoever has just been given up for dead Above arrives
+confused, and the Brothers give soup, a bed and a line in the **Libro de Entradas**. It is the one house
+the Office does not enter without knocking.
+
+**Figures.**
+- **Mañara.** Wrote a whole *Discurso de la Verdad* on dust and worms, arrived Below and found that
+  nobody dies: three and a half centuries of embarrassment, borne with humour. Sweeps his own slab and
+  asks visitors to step on it. Has seen his own funeral, like Espe: they compare notes. Jealous of his
+  title now that there is Fray Lucero («Ese título es mío. Está en piedra»). Denies being Don Juan to
+  everybody who asks. A sevillano of 1660, gentleman: sevillano speech, dry.
+- **Murillo** (warm, sevillano; his paintings travel more than he does: London, Saint Petersburg) and
+  **Valdés Leal** (sevillano, sour), bickering. The remark tradition gives Murillo about the rotting
+  bishop goes in whole: «Compadre, esto hay que verlo con la mano en la nariz.»
+- **The Brothers**, kindly and unstoppable: «A la difunta no se la contraría.»
+- Ortiz at the door with a warrant, knocking, as the rule requires.
+
+**Purpose.** Answers "who says somebody is dead". The Registro of the Office says who *is to be taken*
+for dead; the Caridad's book says who *arrived*. Espe is in the first and not in the second: she was
+written dead by the Office before anybody Above had given her up, and the death notice came after. The
+Office itself is in neither as arrived: it has never accepted that it was given up in 1834. **It is the
+one resident of Below that will not admit where it is**, and its whole plan follows from that. Espe leaves
+with a **fe de vida** signed by the worst man in the world, good the day somebody Above looks at her and
+says her name. No key.
+
+**What the player does.** (1) Wakes on a bier in a funeral procession (her third funeral in one story)
+and gets off it without the Brothers noticing: stealth among people who mean well. (2) Crosses the church
+while familiares search it: the candles of «In ictu oculi» go out and relight in blinks, and she moves in
+the dark between them (timed cover). (3) Balances the scales of «Finis gloriae mundi» with what lies about
+the church (physics, weights; NI MÁS, NI MENOS) to open the sacristy. (4) Picks the **arca de tres
+llaves** that holds the book: three locks of three kinds in a row, as such chests really had three keys
+in three hands. (5) Reads the book. (6) Gets the paper signed and leaves through the rose garden while
+Ortiz is still knocking.
+
+**Cast and looks.** Mañara: black habit of the brotherhood with the red cross of Calatrava, broom, thin,
+amused. Brothers: black cloaks, a handbell, the bier. Murillo: paint-stained smock over a doublet, round
+and cheerful. Valdés Leal: black, a rag over his nose out of habit. The newly arrived: people of every
+century in nightshirts, holding bowls.
+
+**Beats.** 1. `andas` (points `andas`, `cortejo`; actors `hermano1`, `hermano2`). 2. `bajarse`. 3. `sopa`
+the newly arrived, one line each. 4. `manara1` (actor `manara`, point `losa`). 5. `ictu` the church.
+6. `pintores` (actors `murillo`, `valdes`). 7. `balanza` the scales. 8. `arca3` the chest. 9. `libro_c`
+the book: Espe's line that is not there, the Office's line that is not there. 10. `fe` the paper.
+11. `ortiz_llama` and `rosales` the way out.
+
+**New flag:** `fe_vida` (true). Used for one variant line in ch12 and two in the epilogue.
+
+### 6.4 ch10b — El patio de Monipodio
+
+**Place.** Cervantes's *Rinconete y Cortadillo* (1613): the house of Monipodio, where the thieves and
+beggars of Seville keep their brotherhood, with statutes, a novitiate, a share for the saint and an
+arrangement with the alguacil. The text gives no street; a tile of the Cervantine series puts it in
+Triana, calle Troya (?). The patio is in the text: a floor of brick so clean it seems to shed carmine, a
+three-legged bench, a jar with a broken lip, a rush mat, a pot of basil, a bad print of Our Lady with a
+basket for alms.
+
+Below, it is the chapter house of the **Porteros**.
+
+**Figures** (all Cervantes's, public domain, used as written).
+- **Monipodio**: tall, dark, joined brows, a forest of chest hair at the open shirt, a cloak to the feet
+  and enormous shoes; father, master and shelter of his people; cannot read; gets fine words wrong in the
+  very ways the text records («naufragio» for sufragio, «estupendo» for estipendio, «adversario» for
+  aniversario, «popa y soledá» for pompa y solemnidad). Sevillano: written andaluz plus the thieves' cant
+  of the text, sparingly.
+- **La Pipota** (old, devout, keeps the loot and lights the candles), **Chiquiznaque** and **Maniferro**
+  (bravos; the second has an iron hand), **Rinconete** and **Cortadillo** (two boys from Castile: plain
+  Castilian, «vuesa merced»; Rinconete reads the account book for a master who cannot).
+- **Cervantes** himself, a tax collector with one good hand and, by his own account, six teeth, sitting
+  in the corner because he is owed a correction: «Yo no inventé nada. Apunté.» From Alcalá: Castilian.
+- **Ortiz**, who comes for his share (the Office is «sometimes bribable with pipas»), and **Benítez**, who
+  raids in spite of the arrangement.
+
+**Why the grinders fit here.** Amolao's one fine word slightly wrong is Monipodio's own habit. Make it a
+fact of the world: **the two grinders were novices of this house and were expelled for informing**, the
+brotherhood's one unforgivable sin. Monipodio: «Ese se examinó aquí. Lo suspendimos por soplón.»
+Monipodio's wrong words are the churchy ones of the text; Amolao's stay the scientific ones he has.
+
+**Purpose.** The Porteros «see both cities and belong to neither»: for them to stand against the Office
+takes a vote. Espe is examined as a member of the guild in the noble art of the picklock, and has to
+answer the question the whole game has been asking: «¿Y tú a quién le abres?» (her answer by now: to
+whoever is shut out of what is theirs). The house opens the posterns for chapter 11. No key.
+
+**What the player does.** (1) Finds the door and gives the countersign. (2) Lock tournament against
+Maniferro's time: three locks of three kinds. (3) Reads Monipodio's book of commissions with Rinconete:
+among them, an unpaid denunciation in two names. (4) Ortiz comes for his share: hide in plain sight
+among the brotherhood (the candil stays covered). (5) Benítez raids: over the roofs and down the well
+while la Pipota stalls him with a rosary. (6) The vote, with black and white beans in the broken jar.
+
+**Cast and looks.** As above; the brotherhood are the existing beggar kits plus capes and wide hats
+(`b_ropilla` for the bravos). Cervantes: worn black doublet, ruff gone soft, left hand held still, a
+ledger. Rinconete and Cortadillo: two ragged boys with a pack of cards and a pair of scissors.
+
+**Beats.** 1. `santo_sena` the door (point `puerta_m`, actor `centinela`). 2. `patio` (actors
+`monipodio`, `pipota`, `chiquiznaque`, `maniferro`, `rincon`, `cortado`). 3. `examen1` to `examen3` the
+locks. 4. `pregunta` the question (choice of three answers; all pass; sets `examen`). 5. `memoria` the
+book. 6. `cervantes` (actor `cervantes`, point `rincon_c`). 7. `ortiz_cobra`. 8. `redada` and `tejados`.
+9. `cabildo` the vote: sets `cabildo` ("todos" | "justos") from `examen`, `tieso_toll`, `nino_toll`; it
+never fails, it only changes who speaks up in ch11. 10. `postigo_m` the way to the river strip.
+
+**New flags:** `examen`, `cabildo`.
+
+### 6.5 ch10c — Plaza de Armas: «Vuelva usté mañana»
+
+**Place.** The Estación de Córdoba in the Plaza de Armas (iron and Neo-Mudéjar brick, opened 1901,
+closed to trains in 1990: Above gave it up, so Below it is a station). It stands **outside** the old wall,
+on the strip between wall and river, beside where the Puerta Real stood. Bécquer's remains came home to
+Seville from Madrid by train in 1913 (to this station (?)).
+
+Below, the railway is the newest of the roads between cities and is shut like the rest: every signal at
+danger «por orden», every line on the board CANCELADO. In the last line the Office has chalked its own:
+«ARRIBA · vía única · medianoche · SERVICIO OFICIAL». On the far platform its train is being loaded with
+crates marked ARCHIVO: the Office is packing the Registro to take it up.
+
+**Figures: the Seville that other cities invented, and those who came back to it.** None of them speaks
+sevillano except Bécquer and the staff.
+- **Gustavo Adolfo Bécquer** (Seville 1836 – Madrid 1870), arrived from Madrid de Abajo on the last
+  train before the curfew and has sat in the cantina since, not daring to walk to Santa Inés and find out
+  whether Maese Pérez, whom he wrote, is there. Everybody recites the swallows at him; he would give
+  anything never to hear it again; and the poem is about what does not return. Soft, educated sevillano.
+  Espe tells him the organ is playing.
+- **Larra** (Madrid 1809–1837), on the customer's side of the window, being told «Vuelva usted mañana»,
+  the title of his own article, in a city where it is always the eve. Dry Madrid Castilian. Nothing about
+  his death.
+- **George Borrow**, «don Jorgito el inglés», who sold Bibles across Spain in the 1830s and lived a year
+  in Seville: delighted to be prosecuted at last by the real thing. Spanish with English bones and a word
+  of caló.
+- **Mérimée and Carmen.** He is French and wrote her death; she has come to ask him why. She is nobody's
+  cliché: plain sharp Castilian, tired of being sung. The joke is on the authors.
+- **Fígaro**, barber of a Seville he has never seen before today («Yo soy de Sevilla de toa la vida.
+  Desde París»), shaving in the cantina.
+- **El Jefe de Estación** (invented, sevillano): red cap, flag, a watch that says a quarter to twelve.
+- Ortiz, checking the Office's crates and in no hurry to go up: «A mí Arriba no se me ha perdío na.»
+
+**Purpose.** The lore's travel made visible; what the Office is about to do and by when (the clock for
+the last two chapters); word sent out along the one line Espe manages to clear; the temptation of exile
+for Espe (somewhere else nobody has hung her death notice: «viva en Madrí y muerta en Sevilla», which
+she weighs for exactly one line). No key.
+
+**What the player does.** (1) The windows: three counters that send her to one another for ever; she
+ends the loop as a locksmith does, by opening the shutter marked CERRADO and stamping her own form.
+(2) Platforms: lanterns cannot see through steam; the engines vent in turns, and she crosses in the
+clouds (timed cover, a new flavour of the light stealth). (3) The signal box: an interlocking lever
+frame is a lock the size of a room (no lever moves until the right ones are set): the lever kind of
+lock, large. (4) One train can leave, the mail. It takes one thing per traveller: **the Lagarto's letter
+to the Sultan**, or **word to Madeja's mother** of which gate to come to. (5) The far platform: reads
+the crates, is seen by Ortiz, who looks the other way or does not (`mercy_ortiz` as it stands).
+
+**Cast and looks.** Frock coats and tail coats (`b_frock`, `b_tail`), top hats, carpet bags. Bécquer:
+the cloak and moustache of his portrait. Larra: a dandy, yellow gloves. Borrow: very tall, white hair,
+a satchel of Bibles. Carmen: no fan, no flower; a shawl and a look. Fígaro: striped waistcoat, razor
+and towel. Steam, lamps, a great clock stopped.
+
+**Beats.** 1. `anden0` arrival by the postern (point `postigo_e`). 2. `tablon` the board (thing
+`tablon`). 3. `ventanilla1` to `ventanilla3` (actors `taquillero`, `larra`). 4. `cerrado` the shutter.
+5. `cantina` (actors `becquer`, `figaro`, `borrow`, `merimee`, `carmen`; one knot each: `becquer1`,
+`golondrinas`, `figaro1`, `jorgito`, `carmen1`). 6. `vapor` platforms. 7. `enclavamiento` the lever
+frame. 8. `correo` the choice: sets `tren` ("carta" | "aviso" | ""). 9. `archivo` the crates; `ortiz_anden`.
+10. `medianoche` the clock; out to the Arenal.
+
+**New flag:** `tren`. "carta": the Lagarto, freed of 766 years of putting it off, weeps differently in
+ch12. "aviso": in the shut ending Madeja's mother is among the first through the gate.
+
+### 6.6 A sixth, if the player wants still more
+
+The Real Fábrica de Tabacos (37.3808, −5.9915), for Carmen's own ground and the Seville of opera. Folded
+into ch10c for now. Do not build it before the five above exist.
+
+---------------------------------------------------------------------------------------------------------
+
+## 7. Optional legend encounters in the existing districts
+
+Each is a short knot the player may walk past. The writer delivers the knot; the owner of the chapter
+script adds the hook (an actor or thing at a point, a label, `g.say('<knot>')`). "Lines" is the size to
+aim at. Actor ids are proposals: the speaker label in the ink must normalise to the id (section 11).
+Facts marked (?) are from memory and need checking.
+
+| District (chapter) | Knot | Who and where | What they ask or give | Lines |
+|---|---|---|---|---|
+| santacruz_morning (ch02) | `irving` | **Washington Irving** at his window in the Callejón del Agua, where he lodged in 1828 (plaque). American, bookish Spanish | The only one who greets Espe all morning, before she knows why. Plants rule 7 from the other side: she can now see the others | 8 |
+| | `donjuan` | **Don Juan** by the Hostería del Laurel and the Plaza de los Venerables; crosses the street to avoid a statue | Asks if that statue has moved. Castilian in half-verses | 8 |
+| | `murillo_sc` | A man pacing out the Plaza de Santa Cruz: **Murillo**, buried under it in a church the French pulled down | «Sigo sin encontrarme.» Pays off in ch08b | 6 |
+| jueves (ch03) | `aguador` | **Velázquez's water-seller**, a dead trade, with the fig in the glass | Sells a glass; says trades come down too | 8 |
+| | `pendon` | The weavers of the **Pendón Verde** (the hunger riot of the Feria quarter, 1521), still marching with the green banner | Ask Espe to open the granary padlock: optional lock, reward in duende | 12 |
+| | `peines` | **La de los peines** (existing actor, see 4.5) | Rewrite of her existing lines | 6 |
+| muerte (ch04) | `marmoles` | **The three columns of calle Mármoles**, speaking as one | Ask after their two brothers taken to the Alameda; news if `columnas` is set | 10 |
+| | `sefardi` | An unnamed traveller from Salónica de Abajo with **the key of his family's house** in the Judería, kept since 1492 as Sephardic families did | Does not want the door picked: wants the key to turn. Madeja turns it. Written with respect, light Judeo-Spanish, no joke at his expense. The encounter closest to the theme | 12 |
+| | `vida` | The tile of **calle Vida**, which really adjoins calle Susona | Replaces the invented «calle Alegría» joke (`ch03.ink` 228) | 2 |
+| banos (ch05) | `padilla` | **María de Padilla** at her baths | Wants to be left alone; the courtier who would not drink the bathwater («no sea que, probada la salsa, se me antoje la perdiz») is told by her. Court Castilian with `vos` | 10 |
+| | `barro` | **Itimad**, kneading perfumed mud (the legend of the day of mud) | A message for al-Mutamid if Espe meets him (sets `barro`) | 8 |
+| | `canos` | The keeper of the **Caños de Carmona** (the aqueduct pulled down in 1912) | Required link to ch05b, not optional | 6 |
+| santaines (ch06) | `coronel` | **Doña María Coronel**, abbess, veiled (she burnt her own face to be rid of King Pedro); long dead and locally venerated: with respect | Will not have the Head of Don Pedro under her roof «ni en cabeza» | 10 |
+| | `demandadera` | The convent's errand-woman who tells the tale in **Bécquer** | Gossip on everybody who comes in to Mass | 10 |
+| | `hija` | **Maese Pérez's daughter**, who will not touch the keyboard since it played alone | Deepens ch06 | 8 |
+| triana (ch07) | `justa_rufina` | **Santa Justa and Santa Rufina**, potters, shutting the stall early to go and hold the Giralda up; warmly, they are the city's patrons | Seen again for three lines in ch09 holding the tower while the bells ring | 10 + 3 |
+| | `rodrigo` | **Rodrigo de Triana**, the Porteros' lookout, who shouts «¡Agua!» where he once shouted «¡Tierra!»; still owed ten thousand maravedís; quietly from Lepe (?) | A claim to carry to the Admiral (sets `maravedis`) | 10 |
+| | `rio_toros` | Optional and for the player to approve: an unnamed thin man at the river who speaks one line about fear and bulls (a recently dead figure, never named) | Nothing | 3 |
+| castillo (ch08) | `estatua` | The **straw effigy of Casiodoro de Reina**, burnt in his place in 1562 while he translated the Bible abroad | Shows that declaring the absent dead is the Office's oldest habit | 10 |
+| | `olavide` | **Pablo de Olavide**, the Office's last famous prisoner, who had the first plan of Seville drawn (1771); born in Lima | A hint on the castle's layout | 10 |
+| giralda (ch09) | `colon` | **Colón** in his tomb, the most travelled dead man there is (Valladolid, Seville, Santo Domingo, Havana, Seville), coy about where he is from | Asks Espe to open the urn and check that he is inside: «Poco, pero estoy.» Changes the subject if `maravedis` | 12 |
+| | `hernando` | **Hernando Colón** and his library | Asks who has not returned a book | 8 |
+| | `colgaos` | The Lagarto's old companions hanging in the cloister: the tusk, the bit and the rod | Ask when he will stop crying | 8 |
+| sierpes (ch10) | `cerrajeria` | The masters of **calle Cerrajería**, the locksmiths' street off Sierpes, whose iron cross of 1692 now stands in the Plaza de Santa Cruz where the game begins | They make locks and hold that opening them is for bad people. Espe meets her guild | 12 |
+| | `carcel` | A voice through the grille of the **Cárcel Real**, asking for paper (Cervantes, before ch10b) | Paper | 6 |
+| | `tertulia` | Unnamed gentlemen of a Sierpes café arguing whether the serpent exists as it passes under the table | Nothing | 10 |
+| arenal (ch11) | `elcano` | **Elcano and the eighteen**, given up for dead and back in 1522, barefoot with candles | Advice on coming back: first give thanks, then collect. Basque-built Castilian | 12 |
+| | `bonifaz` | **Ramón Bonifaz**, who broke the chain in 1248 and says so | Where the chain gives: a hint for the lock | 8 |
+| | `mutamid` | **Al-Mutamid**, poet-king, home by river from his exile once the chain is down | Two lines of his own verse; Itimad's message if `barro` | 8 |
+| puertareal (ch12) | `goles` | **Hércules**, down from his column if `columnas` | His gate and his name | 6 |
+| | `duenas` | An unnamed old gentleman among those who come home, a crumpled paper in his coat pocket (recently dead figure, never named; for the player to approve) | Nothing | 3 |
+
+About 30 knots, some 270 lines. New flags, all optional and all with a "not set" branch: `barro`,
+`maravedis` (and `columnas`, `extramuros`, `fe_vida`, `tren`, `examen`, `cabildo` from section 6).
+
+---------------------------------------------------------------------------------------------------------
+
+## 8. Length budget and cost
+
+**Now** (measured by `node tools/build_story.mjs` on 28 December): 2263 spoken lines, about 31,500 words,
+in 13 ink files. Per file, lines / words: ch01 84 / 1514 · ch02 176 / 3256 · ch03 247 / 3975 · ch04 159 /
+2925 · ch05 193 / 3461 · ch06 219 / 3998 · ch07 173 / 3475 · ch08 199 / 3894 · ch09 167 / 3131 · ch10
+199 / 3952 · ch11 235 / 5150 · ch12 147 / 3710 · ch12b 40 / 1055. The bible asks 15 to 25 minutes a
+chapter: four to five hours in all.
+
+**Planned.**
+
+| Block | Lines | Words |
+|---|---|---|
+| The thirteen existing files, rewritten (about the same length, a little longer) | 2,350 | 33,000 |
+| Five new chapters at 170 to 200 lines each | 900 | 16,500 |
+| About thirty encounters | 270 | 4,000 |
+| **Total** | **about 3,500** | **about 53,000** |
+
+Seventeen chapters and an epilogue; six and a half to eight hours at the present pace.
+
+**How much of each existing file changes** (my estimate from having edited every line twice; not
+measured): ch01 a quarter · ch02 more than half (same beats, every line re-meant) · ch03 a quarter · ch04
+a third (the three Lucero knots) · ch05 a fifth · ch06 a quarter · ch07 a tenth · ch08 a third (`juicio1`
+to `oferta`, `madeja1`, `libro`) · ch09 almost nothing · ch10 a sixth · ch11 a fifth · ch12 a third ·
+ch12b most of it.
+
+**Cost outside the ink.**
+- Existing levels, set pieces, mechanics, cast models, knot names, tags and flags: **unchanged**. That was
+  the constraint and the design keeps it.
+- Strings: chapter title of ch02 in `js/chapters/index.js`; objectives and toasts in `js/chapters/ch01.js`,
+  `ch02.js`, `ch03.js`, `ch08.js`, `ch12.js`, `ch12b.js` wherever they speak of blood, of being unseen as
+  erasure, of the favour, of the killing; every codex file (`js/codex/ch02.js` to `ch12.js`, `base.js`);
+  the credits line in `ch12b.js`; `README.md` if it summarises the plot (I did not read it: it has
+  uncommitted changes by another stream, so re-read before touching).
+- New work for other streams: five districts (`alameda`, `macarena`, `caridad`, `monipodio`, `estacion`),
+  five chapter scripts, five codex files, about twenty new named actors, two new stealth flavours (water,
+  steam: both are "light does not reach here", which the engine already has), one large lever-frame lock
+  (a reskin of the lever kind), the scales (physics), and the hooks for thirty encounters.
+- Music, by the player's "ajusta la musica a lo que pida cada escena": the five new chapters each need a
+  cue; tell the music stream what each scene is (lagoon at night and a far voice; a frontier and a camp;
+  a church of the last things, wry; a thieves' patio, festive; a great iron station, waiting).
+
+---------------------------------------------------------------------------------------------------------
+
+## 9. The written andaluz, and every other voice
+
+The rule from the player: **only sevillanos speak sevillano.** The bible's conventions, as applied in the
+two passes over all thirteen files:
+
+- Always: `pa`, `pal`, `na`, `to / toa / tos / toas`, `mu`, `po`.
+- Participles and the like: `-ao` for -ado, `-á` for -ada, `-ío` for -ido; **-ida stays**.
+- Final d gone: `verdá`, `usté`, `ciudá`, `mitá`, `paré`, `salú`, `Madrí`.
+- Words: `miarma`, `quillo / quilla`, `illo`, `ojú`, `ea`, `enga`, `una mijita`, `la calor`, `la bulla`,
+  `malaje`, `coraje`, `fatiga`, `ajolá`. `deos` (not dedos), `to el mundo`, `Edá Media`.
+- `ustedes`, never `vosotros`. No leísmo. No textbook Castilian in a sevillano's mouth.
+- **Never** written: aspirated or dropped s, seseo or ceceo, l for r (the one exception is `miarma`),
+  infinitives without their r.
+- Punctuation: ¿ ¡, accents, «comillas». Short lines.
+- Contractions vary on purpose and were left as found: `pacá`, `pabajo`, `mu parriba` beside `pa arriba`,
+  `pa atrás`.
+- Interface text (objectives, toasts): a lighter andaluz, in Espe's voice. «Madeja» without article.
+- Madeja says `tú` to Espe and `usté` to Maese, the Cuélebre and her elders.
+- The Office: paperwork and anything printed is in formal written Castilian; what its people *say* is
+  andaluz (they are from here), except Lucero. Receipts read «Recibí… Firmado».
+
+Voices that are **not** sevillano, as they stand in the script:
+
+| Who | Voice |
+|---|---|
+| Fray Lucero | An educated priest from Moguer: always `usté`, full participles, `-dá` endings, «este Santo Oficio», never slang |
+| The Head of King Don Pedro | Royal old Castilian: «Nos», `vos` forms |
+| El Cuélebre | Light Asturian: `ye`, `nun`, `nin`, `ho`, `prestar`, `-áu / -íu`, enclitics («Dijéronte»); calls Espe `guaja` |
+| El Amolao | Florid andaluz with one fine word slightly wrong per speech («muy palpitaria», «discrecionalidá») |
+| The British tourists (ch02) | Phrasebook Spanish |
+
+Voices for the new figures (proposed): Hércules, plain short Castilian, «criatura» · César, third person,
+clipped, a Latin tag · Blanco White, careful Spanish with English turns · the Físico, medical Latin and
+verdicts · Mañara, Murillo, Valdés Leal, Monipodio and his house, Bécquer, the Sereno, the Jefe de
+Estación, the saints of Triana: sevillanos, so written andaluz (Monipodio with the text's cant and wrong
+words; Bécquer softly) · Rinconete, Cortadillo, Cervantes: Castilian with «vuesa merced» · Larra: dry
+Madrid Castilian · Borrow: English bones, a word of caló · Mérimée: French turns · Carmen: plain, sharp ·
+Fígaro: flourish · Irving: bookish · Colón: «el Almirante», a foreign vowel here and there · Elcano:
+Basque word order · Al-Mutamid, Itimad: courtly, measured · María de Padilla, María Coronel: old Castilian
+with `vos` · the traveller with the key: light Judeo-Spanish.
+
+Left alone on purpose in the first pass, **and still waiting for the player's answer**: the ancients of
+Below (Susona, the Vieja, Maese Pérez) and the Lagarto speak sevillano although they are centuries old or
+come from Egypt. The player then said they like the crocodile as he is, which settles him. For the
+others my advice is the same: they have lived in Seville longer than anybody; leave them.
+
+Also left alone, because they are painted into textures and not text: the doormat «BIENVENÍO» and
+Paqui's handwritten labels.

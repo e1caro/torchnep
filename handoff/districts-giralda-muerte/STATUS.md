@@ -1,6 +1,12 @@
 # Districts `giralda` (chapter 9) and `muerte` (chapter 4) on Seville's real plan
 
-@@STATE@@
+## State (28 Dec 2026, 09:55 UTC): both districts are CONVERTED and are what `llavise/js/districts/` holds now
+- `muerte`: converted. The test player finishes chapter 4: done:true, warps 0, no errors (software drawing, speed 8, q=low). After that run one guard's point
+  (`aGuard`) was moved 0.8 m, to the spot the nav mesh already put him on; not run again in the browser.
+- `giralda`: converted. The test player finishes chapter 9: done:true, no errors, but **2 warps**, both in the beat `andamio`: from (7.3, 17.3, -6.1) to `borde`, and
+  from (-3.8, -25, 0.1), the bottom of the core, to (-3.4, 12, 0). So it does NOT meet the "warps 0" test. The tower's code there was not changed by the conversion,
+  but the committed game was not run to see whether it warps too: do that first (`apply.py revert giralda`, `?bot=ch09&beat=andamio`).
+To put either back as it was: `apply.py revert <district>`.
 
 ## The request
 The player: "quiero que partas de un plano real de sevilla, aunque me gusta la ambientación." Brief from the coordinator: re-lay each
@@ -22,8 +28,12 @@ Headless only (Node, no browser): both districts build and finalize; nav mesh wa
   camR1, camCasa, giganta). A grid print of the mesh showed the streets closed at their ends. The tool ignores doors.
 - triangles: muerte about 420k, giralda about 376k, against 237k and 215k before. ENGINE.md asks for under about 350k: OVER BUDGET. Most
   of it is house fronts (muerte 212 houses, 209k; `detail` does not go below about 1000 a house) and orange trees (about 2000 each).
-NEVER done: no frame of either district was ever rendered or looked at, no test player run, no check of light, floating pieces, z-fighting,
-stealth balance or frame rate. My browser jobs waited for a slot from about 08:42 to the handover and never got one.
+Browser, by the test player only (see State). Its first run of muerte found two faults, now fixed: Susona's room had no floor, and a guard stood in the way in Calle Rodrigo Caro.
+Seen: twelve of the test player's own frames (six are in `frames/*.jpg`): street, checkpoint, Judería, gate, patio and tower door are lit and look like the game.
+The renderer reported 550k to 795k triangles in a frame in these runs (shadows and people included); the old districts were not measured the same way.
+NEVER done: no before/after pairs against the committed game; the planned tour of views was not run, so Calle Alemanes, the Puerta del Perdón, the nave, the dark lane,
+Calle Pimienta, the garden, the corral and the Apeadero have not been looked at; stealth not played by hand (the test player is seen by guards in Rodrigo Caro and
+Calle Susona and goes on because it cannot be caught); no q=high frame; frame rate on a real card unknown.
 
 ## giralda: what stands where, and why
 Frame: `turned(map, 10.4, 2.73, 165.954)`. In `assets/map/giralda.json` the tower is the 14 x 14 m corner of the cathedral outline
@@ -56,10 +66,10 @@ its coordinates. Walk order (level x, z):
 Both files split façades for openings (`gap`), shorten houses that would stand in an invented lane (`VOID`), and silence house lamps (stealth is lit by hand).
 
 ## Left, in order
-1. `apply` one district, `chk.sh`-style parse, then the test player: `?bot=ch04&speed=8&q=low`, `?bot=ch09...` (want done:true, warps 0, no ERROR/TIMEOUT).
+1. giralda: settle the two warps in `andamio` (see State).
 2. Look at frames; the view lists I meant to use are in `tools/jobA.sh`. Compare with the committed game at the same beats.
 3. Bring triangles under budget: fewer trees, fewer fronts, or a cheaper far house in real.js.
-4. Play the stealth by hand: Calle Susona is narrow, men b1/b1b fill it; aGuard at (100.4, -47.9) blocks a 4 m street; the last square is 44 x 40 m, was 26 x 25.
+4. Play the stealth by hand: Calle Susona is narrow, men b1/b1b fill it; aGuard at (100.4, -51.1) blocks a 4 m street; the last square is 44 x 40 m, was 26 x 25.
 5. `ortizS0` is now about 20 m from her door (was 13), so the hiding countdown is easier.
 Pitfalls: another helper changed music calls in ch04.js, keep them. Folk areas and `w.water` need axis-aligned rectangles. `js/plano.js` shows the exact spot only for santacruz;
 both files expose `handles.map` with working `rot`/`at`, so it could be extended.
@@ -70,5 +80,5 @@ both files expose `handles.map` with working `rot`/`at`, so it could be extended
 - `views_gm.mjs`, `run.mjs`, `probe.mjs`, `sheet_gm.mjs`, `svg.mjs`: need Playwright with NODE_PATH set; the browser flags force software drawing
   (`--use-angle=swiftshader`): remove them on a PC with a graphics card.
 - `plot_gm.py`, `turn_m.py`: draw a map file as SVG; they still hold `/home/user/...` and `/tmp/claude-0/...` paths to change.
-- `frames/*.svg`: the plans with metre grids (level frame for muerte, file frame for giralda). No game frames exist.
+- `frames/*.svg`: the plans with metre grids (level frame for muerte, file frame for giralda). `frames/*.jpg`: game frames from the test player's runs.
 Nothing external to fetch: map data is in `llavise/assets/map` (OpenStreetMap / Overture, ODbL, see LICENSE.md there).

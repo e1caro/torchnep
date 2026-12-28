@@ -93,7 +93,7 @@ export default {
     { const f = framed(w, 90.6, -77, 166.5), pt = (n, x, z, y = 0, yaw = 0) => f.point(n, x, z - 54, y, yaw);      // the scene of Ortiz's men, at the head of the street
       pt('bocaA', -0.6, 55.4, 0, 180); pt('bocaMad', -1.7, 56.2, 0, 180); pt('ortizA', 0.6, 41); pt('ortizA1', 1.7, 42.6, 0, 200); pt('ortizA2', -0.6, 42.8, 0, 160); pt('camOrtiz', -0.9, 49.6, 1.75); pt('camRegla', -0.7, 53.7, 1.6); }
     w.point('ortizFuera', 99.4, -38, 0, 0); w.point('llamar', 91.4, -65.2, 0);
-    w.point('a1', 91.2, -72.6, 0); w.point('a2', 94.4, -52.4, 0); w.point('a1b', 90.2, -74, 0); w.point('a2b', 92.6, -53, 0); w.point('aGuard', 100.4, -47.9, 0, -125); w.point('finA', 98.9, -28.6, 0, 0);
+    w.point('a1', 91.2, -72.6, 0); w.point('a2', 94.4, -52.4, 0); w.point('a1b', 90.2, -74, 0); w.point('a2b', 92.6, -53, 0); w.point('aGuard', 100.4, -51.1, 0, -115); w.point('finA', 98.9, -28.6, 0, 0);
     // its dark lane, on no plan: in from the square or under the tape, out through a locked door at the back of Plaza de Doña Elvira
     way(105.8, -75, 108.6, -38); way(91.6, -63.5, 106, -60.5); way(105.8, -41, 117.2, -38); way(114.2, -38.4, 117.2, -30.6);
     arquillo(107.2, -75.1, 0, 2.86, { h: 3.1 }); row(105.8, -63.5, 105.8, -74, 90, { depth: 2.6 }); row(105.8, -41, 105.8, -60.5, 90, { depth: 1.6 }); row(108.6, -74, 108.6, -52, -90, { depth: 3.4 }); tapia(108.78, -46.5, -90, 11); w.add(P.naranjo({ seed: 44, h: 5.2 }), 111, -45, 0); w.add(P.naranjo({ seed: 45, h: 4.8 }), 111.4, -49, 0);
@@ -132,6 +132,7 @@ export default {
 
     // ---------- Susona's square (turn two), half way down her street: safe ----------
     F = framed(w, 53.31, 35.95, -4.2);     // her house was written at x 54, looking west
+    F.ground('adoquin', 53.2, 11, 61.3, 21, 0.003);      // no real street under it: the room needs a floor of its own
     // her house: a front with one door, a room behind it
     F.add(K.wall({ w: 10, h: 3.4, t: 0.4, mat: 'cal', zocalo: 'almagra', trim: 'almagra', coping: 'none', openings: [{ x: 0, w: 1.3, h: 2.5 }, { x: 3, w: 1, h: 1.5, y0: 1.15 }] }), 54.2, 16, -90);
     F.add(K.wall({ w: 10, h: 3.9, t: 0.4, mat: 'cal', trim: 'almagra', coping: 'teja' }), 54.2, 16, -90, 3.4); put('almagra', [0.12, 0.16, 10], [53.96, 3.42, 16]);

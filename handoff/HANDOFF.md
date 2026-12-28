@@ -102,16 +102,16 @@ Decisions that follow and stand:
 
 ## 4. What is released
 
-Commit `6a1f584` (in the artifact as version `1798448037-7167`, and built as a Windows .exe by CI):
+Commit `6a1f584` (built as a Windows .exe by CI, the last build known good):
 seven kinds of lock with a tension lever and a pick (`js/lock.js`, 45 locks in the table `BOOK`,
 `node tests/lock_solve.mjs` opens all of them), the first redesign of title, loading, chapter list and
 chapter card (one text family, Texturina), and two sense passes on the script. Verified by the automatic
 test player on chapters 1 and 2 only.
 
 Commit `66c74ca`: fixes from an independent review of dead ends (section 5, "dead ends"). The test player
-finished chapter 1 on it; its run of chapter 6 was cut short twice by the machine (no error up to the
-cloister), so the crypt-stairs fix has not been seen working. Not in the artifact yet when this was written
-(look at the artifact's version before assuming either way).
+finished chapters 1 and 6 on it (`done:true`, no warps, empty log), and chapters 3 and 6 on the working
+tree, which carries the same fixes. No person has walked the cases the fixes are for. The artifact
+was updated to this commit (version `1798451040-bac3`): that is what the player has on the phone.
 
 Commit `b14a690` and whatever follows it: the work in progress of every stream below, as the helpers left it.
 The Windows .exe that CI builds from the head of the branch is therefore the work in progress, not a release.
@@ -130,7 +130,7 @@ touch that area. Short version:
 | Lock look in 3D | `handoff/lock3d/` | `js/lock3d.js` and four families are written and called by nobody; one frame was ever rendered. `handoff/lock3d/hook.mjs on` wires it into `js/lock.js`. The lock picture in the game is 2D. |
 | Lock review | `handoff/lockreview/` | Fourteen logic and input fixes are in `js/lock.js` (the solver still opens every lock); almost none was seen working in a browser. Open: the lesson never says which keys or fingers; two likely walls (`triana/postigo`, `ch11/3`); small touch targets. |
 | Real street plan | `handoff/map/` | `tools/map/` builds `assets/map/<district>.json` from Overture data; `js/districts/real.js` builds a district from a map file. Santa Cruz is on the real plan in its three variants (chapters 2 and 12b finished with the test player; chapter 1 reached its last beat without errors). The raw data is kept in `handoff/map/raw/` because its release will go offline. `assets/map/alameda.json` exists for the first new chapter; no level yet. The plan screen `js/plano.js` works alone and nothing opens it yet. |
-| Districts Below on the real plan | `handoff/districts-*/` (five folders) | All ten were converted. Tested with the test player on low quality: chapters 3 and 6 finished clean; chapter 12 (`end=open`) clean, `end=shut` never run; chapter 10 through every beat with 2 warps in `compuertas`, one fix not re-run; chapters 4, 5, 7, 8, 9, 11: read each status. One warp was seen in chapter 12b `casa` (Santa Cruz). Nobody has played any of them by hand or at high quality. The brief they worked from is `handoff/tools/BRIEF_districts.md`. |
+| Districts Below on the real plan | `handoff/districts-*/` (five folders) | All ten were converted. Tested with the test player on low quality: chapters 3 and 6 finished clean; chapter 12 (`end=open`) clean, `end=shut` never run; chapter 10 through every beat with 2 warps in `compuertas`, one fix not re-run; chapter 4 clean; chapter 7 clean; chapter 8 clean from beat `bajada` on (earlier beats not replayed); chapter 9 finishes with 2 warps in `andamio` (not known whether the released game warps there too); chapters 5 and 11: read `districts-arenal-banos`. Several districts are over the 350k triangle budget of `ENGINE.md`. One warp was seen in chapter 12b `casa` (Santa Cruz). Nobody has played any of them by hand or at high quality. The brief they worked from is `handoff/tools/BRIEF_districts.md`. |
 | Animation | `handoff/anim/` | In the game: 37 and 40 clips (`assets/people/moves_*.glb`), gaits blended by phase and speed, feet locked to the ground. Blender pipeline in `llavise/tools/anim/` (Gait Motion for locomotion). Only chapter 1 was run with it. Do not run `weights.mjs` again on the shipped bodies. |
 | Phone memory and frame cost | `handoff/perf/` | In the game: static geometry pooled per 36 m cell (`world.js`), canvases released after upload, smaller atlases on low. Target of 900 MB not reached. Never run on medium, high or a phone. All figures were taken with software rendering: take them again. |
 
