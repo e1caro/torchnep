@@ -712,7 +712,7 @@ DRESS.donjuan = K => { const h = K.hc, y = v => K.y(v), WINE = { c: 0x7a1622, t:
   // slashed breeches: dark panes, wine-red silk between them
   if (!sewn) K.sheet({ hull: true, stiff: true, y0: y(1.02), y1: y(0.6), nu: 72, nv: 12, off: (a, v) => 0.012 + 0.03 * sin(PI * min(1, v * 0.96 + 0.05)), wave: [0.01, 18, 0.4], ...WINE, rep: [9, 3], shade: (u, v) => 0.72 + 0.28 * sin(u * TAU * 18 + 1) });
   if (!sewn) for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * TAU, L = []; for (let j = 0; j <= 7; j++) { const v = j / 7; L.push(K.on(a, y(mix(1.02, 0.6, v)), 0.021 + 0.032 * sin(PI * min(1, v * 0.96 + 0.05)), { hull: true })); } K.band(L, 0.034, { ...NIGHT, along: false, rep: [1, 3] }); }
-  K.belt(1.03, 0.044, { ...HIDE, c: 0x2c1810, off: 0.02, hull: true }); { const b = K.zAt(0, y(1.03), false, 0.03); K.add(tor(0.022, 0.0042, 6, 4), { ...GOLD, b: 'Pelvis', at: b.at, n: b.n, rot: [0, 0, PI / 4] }); }
+  K.belt(1.03, 0.044, { ...HIDE, c: 0x2c1810, off: sewn ? 0.006 : 0.02, hull: true }); { const b = K.zAt(0, y(1.03), false, sewn ? 0.014 : 0.03); K.add(tor(0.022, 0.0042, 6, 4), { ...GOLD, b: 'Pelvis', at: b.at, n: b.n, rot: [0, 0, PI / 4] }); }
   if (!sewn) for (let i = 0; i < 11; i++) { const q = K.zAt(0, y(1.41 - i * 0.034), false, 0.005); W.button(K, q.at, q.n, i < 4 ? 'Spine2' : i < 8 ? 'Spine1' : 'Spine', GOLD, 0.0075); }
   { const L = []; for (let i = 0; i <= 16; i++) { const v = i / 16; L.push(sewn ? K.zAt(mix(-0.112, 0.13, v), y(1.51 - 0.46 * v), false, mix(-0.02, 0.014, smooth(0.08, 0.24, v))) : K.zAt(mix(-0.12, 0.13, v), y(1.47 - 0.42 * v), false, 0.016)); } K.band(L, 0.075, { ...WINE, ...(sewn ? { c: 0xc9b48a } : {}), along: true, rep: [3, 1] }); }                 // a sash: somebody's
   // the half-cape, worn off one shoulder
