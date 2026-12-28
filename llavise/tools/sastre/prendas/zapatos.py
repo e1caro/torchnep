@@ -70,10 +70,10 @@ def partes(nv=0, lazo='roseta'):
     th = np.linspace(0, 2 * np.pi, (8, 5)[nv], endpoint=False); mete(fuera(tela(disco(np.stack([np.stack([r_ * nudo * np.cos(th), r_ * nudo * np.sin(th), 0 * th + no_ + e_], -1) for r_, e_ in ((1, -.0035), (.85, 0), (.01, .0016))])), True), p - nn * .02), 1, 'knot'); return o
 
 
-def pesa(X, que, n, l):
+def pesa(X, que, n, l, nom=''):
     """bones of the person's own side: the foot, the toes from the ball on, a little of the calf at the ankle"""
     s = (X - H0) @ h_; k = len(X); W = np.zeros((k, 3)); W[:, 1] = suave(.170, .222, s) * suave(.085, .055, X[:, 1]) if que in (0, 3) else 0
-    if que == 2: W[:, 2] = suave(.080, .125, X[:, 1]) * .6
+    if que == 2 or nom == 'tongue': W[:, 2] = suave(.080, .125, X[:, 1]) * .6   # the tongue goes with the stocking behind it
     W[:, 0] = 1 - W[:, 1] - W[:, 2]; b = np.round(W * 255).astype(int); b[:, 0] += 255 - b.sum(1); jo = np.tile([n[l + '_Foot'], n[l + '_Toe0'], n[l + '_Calf'], 0], (k, 1)); jo[:, 1:3][b[:, 1:3] == 0] = 0; return jo, np.c_[b, 0 * b[:, 0]]
 
 
@@ -102,7 +102,7 @@ def fichero(nombre, sale, lazo, telas, molde):
     for i in range(3):
         D = {k: np.zeros((0, c), t) for k, t, c in (('pos', np.float32, 3), ('nor', np.float32, 3), ('uv0', np.float32, 2), ('uv1', np.float32, 2), ('col', np.uint8, 4), ('jo', np.uint8, 4), ('we', np.uint8, 4))}; T = np.zeros((0, 3), int)
         for l, m in (('L', 1), ('R', -1)):
-            for X, N, t, U, que, nom in partes(i, lazo): T = junta(D, T, (X, N, t, U), m, *pesa(X, que, n, l), por[que], np.array([.5, .5]), 1e9)
+            for X, N, t, U, que, nom in partes(i, lazo): T = junta(D, T, (X, N, t, U), m, *pesa(X, que, n, l, nom), por[que], np.array([.5, .5]), 1e9)
         hondo = np.clip(D['pos'][:, 1] / .045, 0, 1); hondo = np.where(D['nor'][:, 1] < -.8, 0, hondo); D['uv0'] = np.c_[(D['uv1'][:, 0] * 2) % 1 * 0 + .1 + .8 * np.clip(D['uv1'][:, 0] / .7, 0, 1), .03 + .94 * hondo].astype(np.float32)
         for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
         T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); niveles.append(dict(puntos=len(D['pos']), triangulos=len(T))); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles")

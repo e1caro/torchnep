@@ -35,7 +35,7 @@ class Horma:
         if llena: X = llena(X)
         s.X = X; s.F = C.F if not sin else C.F[(C.grupo(*sin)[C.F] < .5).all(1)]; s.N = normales(X, C.F)
         for _ in range(12): s.N = K @ s.N
-        s.N /= np.linalg.norm(s.N, axis=1, keepdims=True)
+        s.N /= np.linalg.norm(s.N, axis=1, keepdims=True) + 1e-12
 
     def pega(s, P, d):
         """nearest place of the stand, d off it"""

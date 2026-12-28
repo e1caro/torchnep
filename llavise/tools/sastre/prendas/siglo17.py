@@ -16,13 +16,14 @@ TELAS['capa_pano'] = dict(peso=.46, ku=1500, kv=1700, ks=220, b=(7e-5, 9e-5), mu
 TELAS['jubon'] = dict(peso=.34, ku=1700, kv=1900, ks=330, b=(9e-5, 1.2e-4), mu=.45, g=.0016)      # lined silk: sleeves
 
 
-BASE = dict(n='', pano=('terciopelo', '5a0f1e'), manga=('saten', '6e1526'), boton=('saten', 'b08a3c'), media=('punto', '7a1a2c'), lino=('lino', 'e9e2d2'), capa=('terciopelo', '480c1b'), rico=True, faltan=(), manga_r=1., tela_manga='jubon', cruz=None, botones=13, r_boton=.0068, lado=6,
+BASE = dict(n='', pano=('terciopelo', '5a0f1e'), manga=('saten', '6e1526'), boton=('saten', 'b08a3c'), media=('punto', '7a1a2c'), lino=('lino', 'e9e2d2'), capa=('terciopelo', '480c1b'), rico=True, con_capa=True, faltan=(), manga_r=1., tela_manga='jubon', cruz=None, botones=13, r_boton=.0068, lado=6,
             falda=1., vuelo=1., valona=.108, vuelta=.090, encaje=True, capa_de=.98, capa_a=np.pi + 1.05, capa_l=.66, capa_corte=3.45, ala=.046, tela_ropa='ropilla', tela_capa='capa')   # what each person changes
 
 
-def talle(C, H, d=.011, pico=1.045, lado=1.085, atras=1.092, hombro=.196, cuello=(.073, 1.546), pit=1.490, nuca=1.538, axila=1.305):
+def talle(C, H, d=.011, pico=1.045, lado=1.085, atras=1.092, hombro=.196, cuello=(.073, 1.546), pit=1.490, nuca=1.538, axila=1.305, a=None):
     """the seams of a fitted body, person's left: shoulder and side seams lie towards the back, the waist dips to a point in front"""
-    L = {}; l = lambda p, n=40, s=d: H.linea(p, s, n); hc, ht = (cuello[0], cuello[1], -.022), (hombro, 1.470, -.056); ax = (.170, axila, -.012); ci = (.150, lado, -.052); pi, nu = (0, pit, .09), (0, nuca, -.10)
+    L = {}; l = lambda p, n=40, s=d: H.linea(p if a is None else a(np.asarray(p, float)), s, n)   # a: takes the places of the man these numbers are for to those of another body
+    hc, ht = (cuello[0], cuello[1], -.022), (hombro, 1.470, -.056); ax = (.170, axila, -.012); ci = (.150, lado, -.052); pi, nu = (0, pit, .09), (0, nuca, -.10)
     L['cuello_d'] = l([pi, (.045, pit + .009, .075), (.072, pit + .034, .035), hc]); L['cuello_e'] = l([nu, (.040, nuca + .002, -.092), (.066, nuca + .008, -.062), hc]); L['hombro'] = l([hc, (.135, 1.512, -.045), ht])
     L['sisa_d'] = l([ht, (.182, 1.44, .012), (.158, 1.385, .058), (.158, 1.335, .052), ax], 60); L['sisa_e'] = l([ht, (.184, 1.43, -.085), (.168, 1.37, -.098), (.166, 1.325, -.068), ax], 60)
     L['costado'] = l([ci, (.155, 1.19, -.045), ax]); L['centro_d'] = l([(0, pico, .14), (0, 1.2, .14), (0, 1.36, .13), pi]); L['centro_e'] = l([(0, atras, -.11), (0, 1.25, -.11), (0, 1.42, -.12), nu])
@@ -204,7 +205,7 @@ def valona(C, E):
     for i in range(k): q = H.pega(p + t * (paso * esq)[:, None], hol); t = q - p; [t.__setitem__(slice(1, -1), .5 * t[1:-1] + .25 * (t[2:] + t[:-2])) for _ in range(3)]; t[[0, -1]] = t[[1, -2]]; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
     F = np.stack(filas); P = np.stack([pasos(F[:, j], nv) for j in range(nu + 1)], 1)[::-1]; P = P.copy(); v = Parche([('bajo', P[0])], [('fin', P[:, -1])], [('cuello', P[-1])], [('ini', P[:, 0])], nu, nv, puntos=P).hilo('medio'); print('  ', v.informe('collar')); v.pieza(G, 'valona', 'almidon'); G.vista = dict(valona=v)
     def sujeto(G, M, X, C): i = M['W'][M['I']['valona', 'cuello']]; return i, X[i], 1.
-    G.meta = dict(capas=[E['n'] + '_ropilla', E['n'] + '_ferreruelo'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
+    G.meta = dict(capas=[E['n'] + '_ropilla'] + [E['n'] + '_ferreruelo'] * E['con_capa'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
 
 
 def pesos_capa(G, F, C):
@@ -263,4 +264,4 @@ def dibujo(M, que, cuerpo='hombre'):
     """python donjuan.py ropilla: draws the pattern and how it stands before it is sewn"""
     import sys; sys.path.insert(0, 'C:/Users/javic/Apps/llavise-tools/jobs/costura'); from ve import dibuja, patrones; from cuerpo import Cuerpo
     C = Cuerpo(f'C:/Users/javic/Apps/llavise-tools/jobs/sastre/cuerpos/c_{cuerpo}.npz', 'reposo'); G = M[que](C); v = G.vista; o = 'C:/Users/javic/Apps/llavise-tools/out/costura/'; col = [(200, 40, 40), (40, 60, 200), (30, 140, 60), (170, 90, 10), (150, 20, 150), (0, 130, 140), (90, 90, 0), (200, 80, 140), (60, 60, 60), (240, 120, 0)]
-    a, b = (0, 1.1) if que in ('medias', 'calzon') else (.85, 1.62); dibuja(Horma(C, sin=(), veces=2), [(col[i % 10], p) for i, p in enumerate(v.values())], [], o + f'_{que}.png', a, b); patrones(list(v.items()), o + f'_{que}_p.png')
+    a, b = (0, 1.1) if que in ('medias', 'calzon', 'zaraguelles') else (0, 1.6) if que in ('blusa', 'sayo', 'aljuba', 'levita', 'frac', 'habito') else (.85, 1.62); dibuja(Horma(C, sin=(), veces=2), [(col[i % 10], p) for i, p in enumerate(v.values())], [], o + f'_{que}.png', a, b); patrones(list(v.items()), o + f'_{que}_p.png')
