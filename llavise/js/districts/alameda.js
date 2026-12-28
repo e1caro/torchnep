@@ -23,6 +23,7 @@ import { vault, stall, clutter, houseRow, wallRun } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
 import { loadStatue } from '../estatuas.js';
 import { rng } from '../core.js';
+import { escribe, lienzo, marco } from '../rotulo.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, { sin, cos, hypot, atan2, max, min, abs, PI, floor, ceil } = Math;
 const YW = -0.55, BED = -1.7, DECK = 0.1, COLD = 0xfff1d0, WARM = 0xffb45e, AX = -8;
@@ -104,11 +105,9 @@ function rock(w, x0, z0, x1, z1, h) {
 /** The old verse of the Puerta de Jerez, half on each pedestal: capitals cut in the marble, dark inside, with the lower edge catching the light. */
 const VERSE = { hercules: ['HÉRCVLES', 'ME EDIFICÓ'], cesar: ['IVLIO CÉSAR', 'ME CERCÓ', 'DE MVROS Y', 'TORRES ALTAS'] };
 function carved(who) {
-  const T = VERSE[who], c = document.createElement('canvas'), W = c.width = 512, H = c.height = 432, x = c.getContext('2d'), R = rng(who.length), size = T.length > 2 ? 74 : 92, lead = size * 1.12, top = H / 2 - (T.length - 1) / 2 * lead;
-  const text = (col, dx, dy) => { x.fillStyle = col; T.forEach((t, i) => x.fillText(t, W / 2 + dx, top + i * lead + dy, W - 56)); };
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${size}px 'Ibarra Real Nova', Georgia, serif`; try { x.letterSpacing = '3px'; } catch (e) { /* older browsers: closer together */ }
-  text('rgba(255,248,230,.75)', 1.5, 3); text('rgba(48,36,26,.92)', 0, 0); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${R() * 0.5})`; x.beginPath(); x.arc(R() * W, R() * H, R() * 5, 0, 7); x.fill(); }      // worn in places
-  x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(60,46,32,.55)'; x.lineWidth = 3; x.strokeRect(16, 16, W - 32, H - 32);
+  const T = VERSE[who], R = rng(who.length), size = T.length > 2 ? 54 : 66, lead = size * 1.5, c = lienzo(512, 432, (x, W, H) => {
+  T.forEach((t, i) => escribe(x, t, W / 2, H / 2 + size / 2 + (i - (T.length - 1) / 2) * lead, size, { col: '#3a2c20', max: W - 72, esp: 5, tallado: { luz: 'rgba(255,248,230,.8)', hondo: 'rgba(18,12,8,.6)' } })); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${R() * 0.5})`; x.beginPath(); x.arc(R() * W, R() * H, R() * 5, 0, 7); x.fill(); }      // worn in places
+  x.globalCompositeOperation = 'source-over'; marco(x, 16, 16, W - 32, H - 32, 3, 'rgba(60,46,32,.55)', { semilla: who }); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 }

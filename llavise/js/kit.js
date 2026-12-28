@@ -2,6 +2,7 @@
 // Conventions in DESIGN.md: metres, Y up, facing +Z, UVs in metres, shared materials from M (never cloned).
 import * as THREE from 'three';
 import { Q } from './core.js';
+import { numerosDeCasa } from './rotulo.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
@@ -409,9 +410,9 @@ function coping(b, mat, top, z0, z1, over = 0.05, th = 0.07, slim = false) { // 
   }
   for (const [k, s] of [[0, 1], [top.length - 1, -1]]) { const q = [[...top[k], z0 - over], [...top[k], z1 + over], [...O[k], z1 + over], [...O[k], z0 - over]]; b.poly(mat, s > 0 ? q : q.reverse()); }
 }
-function digits(b, n, x, y, z, s) { // seven-segment, brush-thick, dark on white
-  const S = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' }, G = { a: [0, 1, 1, 1], g: [0, 0.5, 1, 0.5], d: [0, 0, 1, 0], f: [0, 0.5, 0, 1], e: [0, 0, 0, 0.5], b: [1, 0.5, 1, 1], c: [1, 0, 1, 0.5] }, str = String(n), w = s * 0.5, t = s * 0.055;
-  [...str].forEach((ch, i) => { const X = x + (i - (str.length - 1) / 2) * s * 0.78 - w / 2; for (const k of S[ch]) { const [a, c, d, e] = G[k]; b.poly('negro', [[X + a * w - t, y + c * s - t, z], [X + d * w + t, y + c * s - t, z], [X + d * w + t, y + e * s + t, z], [X + a * w - t, y + e * s + t, z]]); } });
+/** The number of a house on its plate, half a side s, from the sheet of numbers (js/rotulo.js). */
+function numero(b, n, x, y, z, s) {
+  const i = (n - 1) % 8, j = Math.floor((n - 1) / 8), e = 0.03, u0 = (i + e) / 8, u1 = (i + 1 - e) / 8, v0 = 1 - (j + 1 - e) / 6, v1 = 1 - (j + e) / 6; b.poly('numeros', [[x - s, y - s, z], [x + s, y - s, z], [x + s, y + s, z], [x - s, y + s, z]], null, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -498,7 +499,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
     b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
     info.anchors.door = b.world(x, 0.03, z);
     // number tile beside the door
-    const roomR = nb === 1 || di === nb - 1 ? a - (x + dw / 2) : bw, sN = roomR > 0.75 ? 1 : -1, nx = x + sN * (dw / 2 + 0.36), ny = 1.75; if (Math.abs(nx) < a - 0.14 && detail > 0) { b.box('marmol', nx - 0.1, ny - 0.1, z, nx + 0.1, ny + 0.1, z + 0.018, 'b'); digits(b, 1 + Math.floor(r() * 48), nx, ny - 0.055, z + 0.022, 0.11); }
+    const roomR = nb === 1 || di === nb - 1 ? a - (x + dw / 2) : bw, sN = roomR > 0.75 ? 1 : -1, nx = x + sN * (dw / 2 + 0.36), ny = 1.75; if (Math.abs(nx) < a - 0.14 && detail > 0) { b.box('marmol', nx - 0.1, ny - 0.1, z, nx + 0.1, ny + 0.1, z + 0.018, 'bf'); numero(b, 1 + Math.floor(r() * 48), nx, ny, z + 0.018, 0.1); }
   }
   // --- lantern: on the pier beside the door ---
   if (lamp) { const piers = []; for (let i = 0; i <= nb; i++) piers.push(i === 0 ? -a + 0.24 : i === nb ? a - 0.34 : (bx(i - 1) + bx(i)) / 2); const dx = di >= 0 ? bx(di) : 0, c = piers.filter(p => Math.abs(p) < a - 0.15 || nb < 3).sort((p, q) => Math.abs(p - dx) - Math.abs(q - dx)), p = c.length > 1 && r.chance(0.5) ? c[1] : c[0]; lantern(b, p, 2.98, z, 0.42); }
@@ -605,6 +606,7 @@ function ridgeTiles(b, x0, x1, h, z, per = 0.31) {
 
 // ---------------------------------------------------------------------------------------------------------------
 export function makeKit(M) {
+  if (!M.numeros && typeof document !== 'undefined') { const t = new THREE.CanvasTexture(numerosDeCasa()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; M.numeros = new THREE.MeshStandardMaterial({ name: 'numeros', map: t, roughness: 0.32 }); }
   SHEET = !!M.hojas; WOOD = !!M.puertas; PIECES = M.enseres ? M.piezas : null;
   const done = (b, name, anchors) => { const g = b.build(M, name); Object.assign(g.userData.anchors, anchors); g.userData.tris = b.tris; return g; };
   const K = {};

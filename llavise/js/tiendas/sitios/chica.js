@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { B, lathe, pint, liso, cristal, pintura, azulejos, rotulo, pisoAlto, quad, frente, sala, mostrador, tira } from '../kit.js';
 import { rng } from '../../core.js';
+import { escribe } from '../../rotulo.js';
 
 const { PI, sin, cos } = Math;
 /** o: { lado: which side the door is (1 right, -1 left), D, H, mad, mad2: the two paints of the wood, mat: the wall, sala: {...}, mostrador: {...}, toldo, rotulo: text, sub, letras: { bg, fg }, tejuela: a sign of tiles instead,
@@ -18,7 +19,7 @@ export const chica = o => (w, L) => {
   else azulejos(b, o.rotulo, { t: o.teja ?? 0.27, top: o.sub, glow: 0.3 }, 0, y1 + 0.14, 0.03);
   b.box(md, ww, 0.05, 0.16, wx, y0 - 0.03, 0.02); for (const x of [wx - ww / 2 + 0.03, wx + ww / 2 - 0.03]) b.box(md, 0.06, y1 - y0, 0.08, x, y0, 0); b.box(md, ww, 0.06, 0.08, wx, y1 - 0.06, 0); if (ww > 2.6) b.box(md, 0.045, y1 - y0, 0.06, wx, y0, 0);
   b.put(gl, quad(ww - 0.1, y1 - y0 - 0.1), wx, (y0 + y1) / 2, 0.01); b.col(ww, y1, 0.1, wx, 0, 0, 0, false);
-  if (o.cristal) b.put(pintura('vid' + o.cristal, 720, 110, (c, w2, h2) => { c.clearRect(0, 0, w2, h2); c.fillStyle = '#f0cd7a'; c.textAlign = 'center'; c.font = "italic 700 50px 'Ibarra Real Nova', Georgia, serif"; c.fillText(o.cristal, w2 / 2, 62, w2 - 20); c.fillRect(w2 / 2 - 90, 84, 180, 2.5); }, { alpha: 1, rough: 0.2, glow: 0.5 }), quad(Math.min(ww * 0.8, 2.3), Math.min(ww * 0.8, 2.3) * 110 / 720), wx + (ww > 2.6 ? 0 : 0), y1 - 0.36, 0.025);
+  if (o.cristal) b.put(pintura('vid' + o.cristal, 720, 110, (c, w2, h2) => { c.clearRect(0, 0, w2, h2); escribe(c, o.cristal, w2 / 2, 70, 42, { mano: 'ligada', oro: 1, max: w2 - 30, sombra: { x: 3, y: 4, col: '#1c1108' }, gasto: 'oro', k: 0.6, rubrica: 1 }); }, { alpha: 1, rough: 0.2, glow: 0.5 }), quad(Math.min(ww * 0.8, 2.3), Math.min(ww * 0.8, 2.3) * 110 / 720), wx + (ww > 2.6 ? 0 : 0), y1 - 0.36, 0.025);
   pisoAlto(b, K, W, { y0: H + 0.0, y1: 7.0, mat: o.mat ?? 'cal', trim: 'albero', n: W > 6.2 ? 3 : 2, seed: 31 + W * 10 | 0, lit: [0], ...o.piso });
   // the door, open against the wall inside, with its panes
   b.dentro = 0.14; const hx = px + s * (pw / 2 - 0.02), dz = -0.34 - pw / 2; b.box(md, 0.05, 2.42, pw - 0.06, hx + s * 0.02, 0.02, dz); b.box(m2, 0.02, 0.8, pw - 0.3, hx - s * 0.012, 0.18, dz); b.box(gl, 0.02, 1.2, pw - 0.3, hx - s * 0.02, 1.1, dz); b.put('bronce', new THREE.SphereGeometry(0.03, 10, 8), hx - s * 0.05, 1.04, dz - pw / 2 + 0.12);

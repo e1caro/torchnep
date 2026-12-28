@@ -26,10 +26,10 @@ const MANOS = {
   bodega: { may: PALO, w: 20, h: 0.5, ch: 0.06, a: [1, 1.02], f: 0.62, cap: 0.1, cz: 0, t: 1.1, el: 0, an: 0.86, sp: 15, esp: 40, bote: 1, gira: 0.7 },
   palo: { may: PALO, min: PALO_MIN, w: 18, h: 0.86, a: [0.97, 1.03], cap: 0.12, cz: 0.02, t: 0.9, el: 0, an: 0.8, sp: 14, esp: 36, bote: 0.8, gira: 0.5 },
   tiza: { may: PALO, min: PALO_MIN, w: 10.5, h: 0.95, a: [0.8, 1.08], cap: 0.8, cz: 0.1, t: 4, el: 0.05, an: 0.9, sp: 17, esp: 42, bote: 5, gira: 2.6 },
-  bastarda: { may: PALO, min: PALO_MIN, nib: 13, ang: 0.72, canto: 1.7, t: 1.5, el: 0.2, an: 0.8, sp: 13, esp: 34, bote: 1.4, gira: 0.7 },
+  bastarda: { may: PALO, min: PALO_MIN, nib: 14.5, ang: 0.72, canto: 1.7, t: 1.5, el: 0.2, an: 0.8, sp: 13, esp: 34, bote: 1.4, gira: 0.7 },
   gotica: { may: LOMBARDA, min: GOTICA, nib: 15.5, ang: 0.74, canto: 1.5, t: 0.9, el: 0, an: 0.94, sp: 9.5, esp: 32, bote: 0.7, gira: 0.4, may_: { nib: 0, w: 17, h: 0.9, bulto: 1, a: [1, 1], cap: 0.5, cz: 0, t: 1.6, an: 0.86, sp: 11 } },
   ligada: { liga: 1, w: 15, fino: 5.2, a: [0.95, 1.08], cap: 0.9, t: 1.5, el: 0.36, an: 0.96, sp: 8, esp: 36, bote: 0.8 },
-  pluma: { liga: 1, w: 5.4, fino: 2.4, a: [0.9, 1.1], cap: 1, t: 3, el: 0.42, an: 1.02, sp: 9, esp: 40, bote: 2.4 },
+  pluma: { liga: 1, w: 6.4, fino: 2.8, a: [0.9, 1.1], cap: 1, t: 3, el: 0.42, an: 1.02, sp: 9, esp: 40, bote: 2.4 },
   romana: { sol: 1, may: LETRAS, w: 19, h: 0.6, a: [1, 1], f: 0.4, cap: 0.1, t: 1.05, el: 0, an: 0.94, sp: 15, esp: 36, bote: 0.9, gira: 0.7 },
   plantilla: { sol: 1, may: LETRAS, corta: 1, w: 19, h: 0.6, a: [1, 1], cap: 0.1, t: 0.5, el: 0, an: 0.94, sp: 15, esp: 40, bote: 1.2, gira: 0.5 },
 };
@@ -52,6 +52,7 @@ function tramos(P) { const o = []; let a = 0; for (let i = 1; i < P.length; i++)
 
 /** One stroke of tool H over the points: closed outlines, all turning the same way, added to out. ends: the parts of the stroke, for the hairs of the brush. */
 function pincelada(P, H, r, out, pelo) {
+  if (P.length === 2 && hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) < 6) { const [x, y] = P[0], q = H.nib ? H.nib * 0.62 : max(4.4, H.w * 0.56), n = H.nib ? 4 : 9, a = H.nib ? H.ang : r() * 7; out.push(Array.from({ length: n }, (_, i) => { const t = a + i / n * PI * 2, k = q * (0.92 + r() * 0.16); return [x + cos(t) * k, y + sin(t) * k]; })); return; }   // a dot
   const T = tramos(P), len = T.map(s => { let l = 0; for (let i = 1; i < s.length; i++) l += hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); return l; }), S = max(1, len.reduce((a, b) => a + b, 0)), f1 = r() * 7, f2 = r() * 7, el = H.el || 0, baja = hypot(el, 1); let at = 0;
   if (H.nib) {   // a broad nib: a flat bar that never turns
     const a = H.ang + (r() - 0.5) * 0.05, u = [cos(a) * H.nib / 2, -sin(a) * H.nib / 2], v = [sin(a) * H.canto / 2, cos(a) * H.canto / 2], C = [[u[0] + v[0], u[1] + v[1]], [u[0] - v[0], u[1] - v[1]], [-u[0] - v[0], -u[1] - v[1]], [-u[0] + v[0], -u[1] + v[1]]], bar = p => { const q = C.map(c => [p[0] + c[0], p[1] + c[1]]); out.push(area(q) > 0 ? q : q.reverse()); };
@@ -108,10 +109,11 @@ function hueco(A, B, H, key) {
 
 // ---------------------------------------------------------------- lines of writing. Everything here is in units of a capital 100 high
 /** Lays a line: { it: [{ p, pelo, corta, m: [x, y, turn, sx, sy], ch }], w, x0 } */
+const sabe = ch => PALO[ch] || PALO_MIN[ch] || SIGNOS[ch] || LLEVA[ch] || LETRAS[ch];
 function compone(text, id, o = {}) {
   const H = MANOS[id]; if (H.liga) return enlaza(text, H, o); const r = rng(semilla(text + id + (o.semilla ?? '')) | 1), it = [], used = {}, C = [...text], sp = o.esp ?? 0; let x = 0, prev = null, pk = '', gap = 0;
-  for (const ch0 of C) { if (ch0 === ' ') { gap += H.esp * (o.blanco ?? 1); continue; } const ch = ch0, v = used[ch] = used[ch] == null ? floor(r() * GEMELAS) : (used[ch] + 1) % GEMELAS, g = glifo(ch, H, id, v), k = id + ch + v;
-    if (prev) { x += gap ? prev.xd + gap - g.xi : hueco(prev, g, H, pk + '|' + k); x += gap ? 0 : sp; } else x = -g.x0; const b = H.bote, e = 1 + (r() - 0.5) * 0.045 * (b > 2 ? 1.6 : 1); it.push({ ...g, m: [x + (r() - 0.5) * 1.2, (r() - 0.5) * b, (r() - 0.5) * (H.gira ?? 0) * 2 * PI / 180, e, e], ch }); prev = g; pk = k; gap = 0; }
+  for (const ch0 of C) { if (ch0 === ' ') { gap += H.esp * (o.blanco ?? 1); continue; } const ch = ch0; if (!sabe(ch)) console.warn('rotulo: no letter for', ch, 'in', text); const v = used[ch] = used[ch] == null ? floor(r() * GEMELAS) : (used[ch] + 1) % GEMELAS, g = glifo(ch, H, id, v), k = id + ch + v;
+    if (prev) { x += gap ? prev.xd + gap - g.xi : hueco(prev, g, H, pk + '|' + k); x += gap ? sp * 1.6 : sp; } else x = -g.x0; const b = H.bote, e = 1 + (r() - 0.5) * 0.045 * (b > 2 ? 1.6 : 1); it.push({ ...g, m: [x + (r() - 0.5) * 1.2, (r() - 0.5) * b, (r() - 0.5) * (H.gira ?? 0) * 2 * PI / 180, e, e], ch }); prev = g; pk = k; gap = 0; }
   const z = it.at(-1); return { it, w: z ? z.m[0] + z.x1 : 0 };
 }
 /** The joined hand: a word is one long line. */
@@ -173,7 +175,8 @@ export function escribe(c, text, x, y, h, o = {}) {
     if (S) { const n = max(1, min(14, ceil(max(abs(S.x), abs(S.y)) * px / 100 / 1.3))); g.fillStyle = S.col; g.globalAlpha = S.op ?? 1; if (S.suelta) en(S.x, S.y, q => g.fill(q.p)); else for (let i = n; i > 0; i--) en(S.x * i / n, S.y * i / n, q => g.fill(q.p)); g.globalAlpha = 1; }
     if (o.filete) { g.strokeStyle = o.filete.col; g.lineWidth = o.filete.w * 2; g.lineJoin = 'round'; en(0, 0, q => g.stroke(q.p)); if (o.filete.hueco) { g.globalCompositeOperation = 'destination-out'; en(0, 0, q => g.fill(q.p)); g.globalCompositeOperation = 'source-over'; } }
     if (!o.filete?.hueco) { let F = solid; if (o.oro) { const pts = [[0, '#8a5a1c'], [0.12, '#d9a640'], [0.36, '#fff2c0'], [0.5, '#e2b34e'], [0.56, '#a8741f'], [0.7, '#e6bb58'], [0.9, '#fbe6a4'], [1, '#c08a30']]; F = g.createLinearGradient(0, -102, 0, 2); for (const [t, k] of pts) F.addColorStop(t, k); }
-      en(0, 0, q => { g.fillStyle = o.mayus && /[A-ZÁÉÍÓÚÑ]/.test(q.ch) ? o.mayus : F; g.fill(q.p); }); }
+      const gordo = min(5, (1.6 - (H.fino ? mix(H.fino, H.w, 0.35) : H.nib ? H.nib * 0.6 : H.w * 0.7) * px / 100) * 100 / px);   // small writing is done with a heavier hand, or it is lost
+      if (gordo > 0.25) { g.lineWidth = gordo; g.lineJoin = 'round'; } en(0, 0, q => { g.fillStyle = o.mayus && /[A-ZÁÉÍÓÚÑ]/.test(q.ch) ? o.mayus : F; g.fill(q.p); if (gordo > 0.25) { g.strokeStyle = g.fillStyle; g.stroke(q.p); } }); }
     g.globalCompositeOperation = 'source-atop';
     if (!o.oro && px > 20 && fino() && !o.filete?.hueco) { const k = o.pelos ?? 0.5; if (k) { g.lineCap = 'round'; en(0, 0, q => { if (!q.pelo) return; g.globalAlpha = 0.22 * k; g.lineWidth = 1.5; g.strokeStyle = claro(solid, 0.55); g.stroke(q.pelo); g.translate(1.3, 1.1); g.strokeStyle = claro(solid, -0.55); g.stroke(q.pelo); }); g.globalAlpha = 1; } }
     if (o.canto) { g.strokeStyle = o.canto; g.lineWidth = 2.2; en(1.6, 2, q => { g.globalAlpha = 0.6; g.stroke(q.p); }); g.globalAlpha = 1; }
@@ -183,11 +186,30 @@ export function escribe(c, text, x, y, h, o = {}) {
     if (o.corre) { g.fillStyle = solid; en(0, 0, q => { if (r() > o.corre) return; const X = mix(q.x0 + 6, q.x1 - 6, r()), z = 20 + r() * r() * 110, s = 1.3 + r() * 1.7; let y0 = null; for (const pol of q.pr) for (const p of pol) if (abs(p[0] - X) < 5 && (y0 == null || p[1] > y0)) y0 = p[1]; if (y0 == null) return; g.beginPath(); g.moveTo(X - s * 1.8, y0 - 3); g.quadraticCurveTo(X - s, y0 + 5, X - s * 0.8, y0 + z); g.arc(X, y0 + z, s * 1.25, PI, 0, true); g.quadraticCurveTo(X + s, y0 + 5, X + s * 1.8, y0 - 3); g.fill(); }); }
   }
   g.setTransform(1, 0, 0, 1, 0, 0); if (o.gasto) { const G = o.gasto, k = o.k ?? 0.8; gasta(g, G, k, G === 'tiza' || G === 'papel' ? max(110, min(256, px * 2.2)) : max(150, px * 3.4), r); if (G === 'tiza') gasta(g, 'nube', 0.42, max(60, px * 1.3), r); }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = c.globalAlpha * (o.op ?? 1); c.drawImage(g.canvas, 0, 0, cw, chh, a, b, cw, chh); c.restore(); c.canvas.rotulos = (c.canvas.rotulos ?? 0) + 1; return w;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = c.globalAlpha * (o.op ?? 1); c.drawImage(g.canvas, 0, 0, cw, chh, a, b, cw, chh); c.restore(); c.canvas.rotulos = (c.canvas.rotulos ?? 0) + 1; globalThis.__dice?.(c.canvas, text); /* for the tool that photographs every sign */ return w;
 }
 /** Lines fitted into a box: L = ['text' | { t, k: relative height, aire: white under it, ...what escribe takes }]. o: common to all; alto: the largest height of a capital, as a part of h. */
 export function rotula(c, x, y, w, h, L, o = {}) {
   L = L.map(l => typeof l === 'string' ? { t: l } : l).map(l => ({ k: 1, ...o, ...l })); const aire = l => l.aire ?? (/[a-z]/.test(l.t) && (MANOS[l.mano ?? 'romana'].min || MANOS[l.mano ?? 'romana'].liga) ? 0.62 : 0.4); let sum = 0; L.forEach((l, i) => { sum += l.k * (1 + (i < L.length - 1 ? aire(l) : 0)); });
   let u = min(h / sum, h * (o.alto ?? 1) / max(...L.map(l => l.k))); const real = L.map(l => { const W = mide(l.t, u * l.k, l), q = w / W; return q < 0.82 ? q / 0.82 : 1; }), tot = L.reduce((s, l, i) => s + l.k * u * real[i] + (i < L.length - 1 ? l.k * u * aire(l) * (0.4 + 0.6 * real[i]) : 0), 0); let yy = y + (h - tot) / 2;
   L.forEach((l, i) => { const s = u * l.k * real[i]; yy += s; escribe(c, l.t, l.al === 'izq' ? x : l.al === 'der' ? x + w : x + w / 2, yy, s, { max: w, ...l }); yy += u * l.k * aire(l) * (0.4 + 0.6 * real[i]); }); return u;
+}
+/** A plate or a card with its lines (split by \n) in the hand o.mano. Under lines of capitals, the ones with small letters are written, not lettered: o.debajo. */
+export function letrerillo(c, x, y, w, h, text, o = {}) {
+  const L = String(text).split('\n'), alta = L.some(t => !/[a-zñáéíóú]/.test(t)); rotula(c, x, y, w, h, L.map(t => alta && /[a-zñáéíóú]/.test(t) ? { t, k: 0.62, mano: o.debajo ?? 'bastarda', esp: 0, oro: 0 } : { t }), o);
+}
+/** A line painted round a board by hand. o: { esquina: 'recta' | 'muesca' (bitten corners) | 'curva', semilla } */
+export function marco(g, x, y, w, h, lw, col, o = {}) {
+  const r = rng(semilla(`${w | 0}${h | 0}${o.semilla ?? ''}`) | 1), e = o.esquina === 'muesca' || o.esquina === 'curva' ? min(w, h) * 0.12 : 0, P = [], lado = (a, b, c, d) => { const n = max(3, round(hypot(c - a, d - b) / max(24, lw * 9))), t = lw * 0.22; for (let i = 0; i < n; i++) P.push([mix(a, c, i / n) + (i ? (r() - 0.5) * t : 0), mix(b, d, i / n) + (i ? (r() - 0.5) * t : 0)]); }, giro = (cx, cy, a0) => { if (!e) return; const s = o.esquina === 'muesca' ? -1 : 1; for (let i = 1; i < 6; i++) { const a = a0 + s * i / 6 * PI / 2; P.push([cx + cos(a) * e, cy + sin(a) * e]); } }, k = o.esquina === 'muesca';
+  lado(x + e, y, x + w - e, y); giro(k ? x + w : x + w - e, k ? y : y + e, k ? PI : -PI / 2); lado(x + w, y + e, x + w, y + h - e); giro(k ? x + w : x + w - e, k ? y + h : y + h - e, k ? -PI / 2 : 0); lado(x + w - e, y + h, x + e, y + h); giro(k ? x : x + e, k ? y + h : y + h - e, k ? 0 : PI / 2); lado(x, y + h - e, x, y + e); giro(k ? x : x + e, k ? y : y + e, k ? PI / 2 : PI);
+  g.save(); g.strokeStyle = col; g.lineJoin = g.lineCap = 'round'; g.lineWidth = lw; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); g.restore();
+}
+/** The numbers of the houses, 1 to 48, eight to a row: some fired on a tile, some on enamelled iron, some painted on a board of plaster. A canvas of 8 x 6 cells. */
+export function numerosDeCasa() {
+  return lienzo(512, 384, g => { for (let n = 1; n <= 48; n++) { const r = rng(n * 77), i = (n - 1) % 8, j = (n - 1) >> 3, k = [0, 1, 0, 2, 0, 3][floor(r() * 6)]; g.save(); g.translate(i * 64, j * 64); g.beginPath(); g.rect(0, 0, 64, 64); g.clip(); const t = String(n), S = { max: 40, semilla: n, pelos: 0.3 };
+    if (k === 0) { g.fillStyle = '#efe9d8'; g.fillRect(0, 0, 64, 64); const G = g.createLinearGradient(0, 0, 40, 64); G.addColorStop(0, 'rgba(255,255,255,.5)'); G.addColorStop(0.5, 'rgba(255,255,255,0)'); G.addColorStop(1, 'rgba(120,100,60,.2)'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); const c = n % 5 ? '#1c4391' : '#1f6a4a'; marco(g, 4, 4, 56, 56, 3, c, { semilla: n }); marco(g, 8.5, 8.5, 47, 47, 1.1, '#d3972c', { semilla: n + 1 }); g.fillStyle = c; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { g.save(); g.translate(a * 64, b * 64); g.scale(a ? -1 : 1, b ? -1 : 1); g.beginPath(); g.moveTo(9, 9); g.quadraticCurveTo(19, 9, 18, 13); g.quadraticCurveTo(13, 12, 13, 18); g.quadraticCurveTo(9, 19, 9, 9); g.fill(); g.restore(); } escribe(g, t, 32, 45, 27, { mano: 'romana', col: '#17397f', ...S }); }
+    else if (k === 1) { g.fillStyle = '#173a78'; g.fillRect(0, 0, 64, 64); marco(g, 5, 5, 54, 54, 2.4, '#f1ecdc', { esquina: 'curva', semilla: n }); escribe(g, t, 32, 45, 27, { mano: 'palo', col: '#f4efe0', ...S }); g.fillStyle = '#4a2413'; for (let q = 0; q < 5; q++) { const a = r() * 4 | 0, u = r() * 64; g.beginPath(); g.arc(a < 2 ? u : (a - 2) * 64, a < 2 ? a * 64 : u, 1 + r() * 4, 0, 7); g.fill(); } g.beginPath(); g.arc(32, 6, 1.8, 0, 7); g.arc(32, 58, 1.8, 0, 7); g.fill(); }
+    else if (k === 2) { g.fillStyle = '#e5dcc4'; g.fillRect(0, 0, 64, 64); gasta(g, 'nube', 0.2, 90, r, 'source-over', '#8a7a58'); escribe(g, t, 32, 47, 32, { mano: 'brocha', col: '#231d1a', gasto: 'cal', k: 0.7, ...S, max: 46 }); }
+    else { g.fillStyle = '#e9e4da'; g.fillRect(0, 0, 64, 64); g.strokeStyle = 'rgba(90,90,100,.16)'; for (let q = 0; q < 6; q++) { g.lineWidth = 0.5 + r() * 2; g.beginPath(); g.moveTo(-4, r() * 64); g.bezierCurveTo(20, r() * 64, 44, r() * 64, 68, r() * 64); g.stroke(); } escribe(g, t, 32, 46, 29, { mano: 'romana', col: '#26221f', tallado: { luz: 'rgba(255,255,255,.9)', hondo: 'rgba(0,0,0,.6)' }, ...S }); }
+    g.restore(); } });
 }
