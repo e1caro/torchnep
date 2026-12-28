@@ -45,7 +45,7 @@ Madeja: Po tápate con la cara de pan.
 === paqui ===
 Paqui: ¡Quilla! ¿Tiene usté el resguardo? No me contestes, que ya sé que no.
 Espe: Paqui, usté tenía el puesto en los Baños.
-Paqui: Yo tengo el puesto donde se pierda algo. Y ahí dentro, miarma, se ha perdío una Misa entera. Desde mil seiscientos y pico, y nadie ha venío a reclamarla.
+Paqui: Yo tengo el puesto donde se pierda algo. Y ahí dentro, miarma, se ha perdío media Misa. De la mitá pallá. Y nadie ha venío a reclamarla, por no rellenar el impreso.
 Paqui: Ese señor del órgano, el pobre, vino una vez a preguntar por su pulso. Le dije que en existencias no me quedaba.
 Espe: Las gafas las lleva usté en el moño.
 Paqui: ¡Esas son las de lejos! Venga, mira y no toques. Bueno, toca y paga.
@@ -219,7 +219,7 @@ Ortiz: Es un pozo, hijo.
 Benítez: Eso ha alegao él. He leío la orden de las monjas otra vez y no me aclaro. ¿El delito es la Misa o es la música?
 Ortiz: El delito es que se junten. Uno rezando es un vecino. Cuarenta rezando a la vez es orden público. Mañana me jubilo, y te lo quedas tú enterito.
 Benítez: Eso me dijo usté el siglo pasao. ¿Y si un día la acaban, mi alguacil?
-Ortiz: Po se hace de día, Benítez, y ca uno a su casa. ¿Tú te crees que yo no lo he pensao?
+Ortiz: Po se hace de día, Benítez, y cada uno a su casa. ¿Tú te crees que yo no lo he pensao?
 Ortiz: ...Ojú, los pies.
 Espe: Son dos y un pasante. La puerta de la voz está en la paré del fondo.
 Madeja: Por el jardín no miran. Les da coraje mancharse los zapatos.
@@ -374,7 +374,7 @@ Maese Pérez: Chsss. Las dos. Que son las diez. # wait:0.8
 Mu lejos, por dentro de los tubos, una mano plana da en una madera. Una vez. # sfx:land # wait:0.8
 Una voz de mujer: Con Dios. # face:madeja:tubos
 Madeja: Eso no es de aquella noche.
-Maese Pérez: No, hija. Eso es de ahora. Viene ca noche a la misma hora, por fuera, y ca noche a una puerta. Ayer fue la del Sol. Hoy, la de Córdoba.
+Maese Pérez: No, hija. Eso es de ahora. Viene cada noche a la misma hora, por fuera, y cada noche a una puerta. Ayer fue la del Sol. Hoy, la de Córdoba.
 Espe: ¿Eso está lejos? Que yo corro mucho.
 Maese Pérez: Da una vez na más, y se va. Que por los caminos también apuntan.
 Madeja: Está dando la vuelta a la muralla. Como si fuera su casa.

@@ -14,7 +14,7 @@ Madeja: Aquí arriba se le mete el viento en el escudo. Va por la calle, de perf
 Espe: Esas puertas de ahí abajo...
 Madeja: La del Osario. La del Sol. Aquella es la de Córdoba.
 Espe: ¿Y eso de fuera qué es? ¿Estrellas?
-Por fuera, al pie de ca puerta, hay un puñao de lucecitas. Casi no se mueven. # wait:0.8
+Por fuera, al pie de cada puerta, hay un puñao de lucecitas. Casi no se mueven. # wait:0.8
 Madeja: Las estrellas no tosen.
 Espe: ...Eso es gente. # wait:1
 Madeja: Mi madre salió por la que viene. La Macarena. La última.
@@ -108,7 +108,7 @@ Tía Tomasa: Ea, pasar por mi escalera. Pero callás, no. Aquí se paga contando
 -> END
 
 === adarve ===
-Espe: Un farol en ca torre, y en medio ni un rincón. Esto es como cruzar el pasillo con tu madre despierta.
+Espe: Un farol en cada torre, y en medio ni un rincón. Esto es como cruzar el pasillo con tu madre despierta.
 Madeja: De luz a luz hay trece pasos.
 Espe: ¿Largos o cortos?
 Madeja: De los míos.
@@ -206,7 +206,7 @@ Físico: Esta está esperando. Para eso no tengo casilla.
 -> END
 
 === difuntos ===
-Detrás del médico hay un campo de gente echá en filas, ca uno en su sábana, mu derechos. Unos duermen. Otros juegan a las cartas sin incorporarse. # shot:camCampo:lookCampo:52
+Detrás del médico hay un campo de gente echá en filas, cada uno en su sábana, mu derechos. Unos duermen. Otros juegan a las cartas sin incorporarse. # shot:camCampo:lookCampo:52
 Una difunta: ¿Viene usté a echarse? Aquí hay un sitio.
 Espe: No, gracias. Yo sigo de pie.
 Un difunto: Ya se le pasará.
@@ -244,7 +244,7 @@ Madeja: ¿Dónde está?
 Vecina: Aquí estuvo una pila de tiempo. Se sentaba ahí mismo, a sacarle los clavos a esta puerta con una cuchara. Decía: así, la que venga se la encuentra en condiciones.
 Vecina: Y un día dijo: por esta no va a ser. Voy a probar otra. Y tiró por el camino, pegaíta a la muralla.
 Madeja: ¿Y mi hermana? ¿Y mis tías?
-Vecina: Ca una por fuera de la suya, por donde la echaron. Tu madre va de una en otra. Les lleva los recaos y les mira los cerrojos. Le da la vuelta a Sevilla como el que pasa lista.
+Vecina: Cada una por fuera de la suya, por donde la echaron. Tu madre va de una en otra. Les lleva los recaos y les mira los cerrojos. Le da la vuelta a Sevilla como el que pasa lista.
 Espe: ¿Están las siete?
 Vecina: Las siete. La de la escoba da una guerra...
 Madeja cuenta con los deos, mu despacio. Llega a siete, y se le quedan las dos manos abiertas. # wait:1.4

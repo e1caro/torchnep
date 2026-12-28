@@ -393,7 +393,7 @@ Justa: No mires el azulejo, que a mí me sacaron con cara de susto.
 Rufina: Te sacaron con la que tenías.
 Espe: ¿Ustedes sois...? ¿Las que sujetaron la Giralda?
 Justa: Un terremoto. Un ratito. Y desde entonces nos pintan a toas horas con la torre en la mano. Yo lo que vendo son botijos.
-Madeja: ¿Y el cántaro nuevo que sale ca noche en el altar? ¿Quién lo pone?
+Madeja: ¿Y el cántaro nuevo que sale cada noche en el altar? ¿Quién lo pone?
 Justa: Esta.
 Rufina: Esta.
 Espe: Arriba cuentan que fueron a pediros pa un ídolo y que dijisteis que no.
