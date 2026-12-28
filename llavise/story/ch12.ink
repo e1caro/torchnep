@@ -406,13 +406,13 @@ Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Tod
     Madre: ...Estás más alta. # cam:auto
     Madeja: Hacía falta. # wait:1
 - else:
-    Madeja: Mi madre salió por la Macarena. Es la que pilla más lejos. # flag:fin_llega:3 # shot:camTres:@madeja:34
+    Madeja: Mi madre salió por la Macarena. Es la que pilla más lejos. # flag:fin_llega:2 # shot:camTres:@madeja:34
     Espe: Po la esperamos.
     Madeja: Sí. Yo no me muevo. # wait:0.8
 }
 { extramuros == "blanco":
     Un señor de levita entra, sale, y vuelve a entrar. Tres veces. No lo para nadie. # flag:fin_llega:3 # shot:camBlanco:blancoL:48
-    Blanco White: I beg your pardon. Es que no me lo acabo de creer. Con permiso. Otra vez. # flag:fin_blanco:1 # flag:fin_blanco:1 # wait:0.35 # cam:auto
+    Blanco White: I beg your pardon. Es que no me lo acabo de creer. Con permiso. Otra vez. # flag:fin_blanco:1 # wait:0.35 # cam:auto
 }
 Delante de Espe se ha parao una señora chica, con una bolsa de papel del convento. La mira de arriba abajo. # flag:fin_llega:4 # shot:camAbuela:abuelaL:40
 Abuela: Niña. ¿Tú has comío? # cam:auto
