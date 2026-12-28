@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { vault, stall, clutter } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
+import { both } from '../fino.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const RAD = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z), COLD = 0xfff1d0;
@@ -37,13 +38,12 @@ const partOf = (kids, colliders = [], lights = []) => { const g = new THREE.Grou
 function tune(part, k, cold = false) { const l = part.userData.lights ?? []; if (!k) l.length = 0; for (const q of l) { q.intensity = (q.intensity ?? 1) * k; if (cold) q.color = COLD; } return part; }
 /** Drop the triangles of a part whose three corners all satisfy test(x, y, z, material). */
 function carve(part, test) {
-  part.updateMatrixWorld(true); const v = V();
-  part.traverse(o => {
+  const v = V(); both(part, part => { part.updateMatrixWorld(true); part.traverse(o => {
     if (!o.isMesh || o.userData.dynamic) return; const g = o.geometry, p = g.attributes.position, ix = g.index ? [...g.index.array] : [...Array(p.count).keys()], hit = new Uint8Array(p.count), out = [];
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); hit[i] = test(v.x, v.y, v.z, o.material) ? 1 : 0; }
     for (let i = 0; i < ix.length; i += 3) if (!(hit[ix[i]] && hit[ix[i + 1]] && hit[ix[i + 2]])) out.push(ix[i], ix[i + 1], ix[i + 2]);
     if (out.length !== ix.length) g.setIndex(out);
-  });
+  }); });
 }
 /** A slope along a flight of steps for the nav mesh alone: Recast takes steps this steep for ledges. It climbs towards -Z. */
 const slope = (w, x, z, rotDeg, wd, H, len, y = 0, up = 0.03) => { const a = Math.atan2(H - 0.08, len); w.navBoxes.push({ size: [wd, 0.3, Math.hypot(H, len) + 0.05], pos: [x, y + 0.08 + (H - 0.08) / 2 - 0.15 / Math.cos(a) + up, z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, rotDeg * RAD, 0, 'YXZ')) }); };

@@ -11,6 +11,7 @@ import { Tacto, touchables } from './solido.js';
 import { plainOf } from './fino.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
+const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
 
 export class World {
   constructor(eng) {
@@ -41,7 +42,7 @@ export class World {
     const isUnder = (o) => { let p = o; while (p && p !== part) { if (dynRoots.includes(p)) return true; p = p.parent; } return false; };
     const cell = Math.floor(x / CELL) + ':' + Math.floor(z / CELL), touch = this.tacto?.part(part.name, M4); this.nParts++;
     /** One static mesh into the bucket of its material: step 0 drawn from near and from far, 1 only from near, 2 only from far and in the shadows. */
-    const lay = (o, W, step) => {
+    const lay = (o, W, step, mid = null) => {
       const mat = o.material; if (!o.isMesh || !o.geometry?.attributes?.position || !mat || o.visible === false) return;
       let g = o.geometry.index && !o.geometry.attributes.normal ? o.geometry.toNonIndexed() : o.geometry.clone();   // shared corners are kept (less to store and to shade); a part with no normals is still faceted as before
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
@@ -53,11 +54,11 @@ export class World {
       g.morphAttributes = {}; g.clearGroups();
       if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W));
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
-      b.geos[step].push(g);
+      g.mid = mid; b.geos[step].push(g);
     };
-    const twice = []; part.traverse(o => { const t = plainOf.get(o); if (t && !isUnder(o) && !twice.some(x => x.t.made.has(o))) twice.push({ o, t }); });   // parts with a fine and a plain version (js/fino.js, twofold)
-    part.traverse(o => { if (o.isMesh && !isUnder(o)) lay(o, o.matrixWorld, twice.some(x => x.t.made.has(o)) ? 1 : 0); });
-    for (const { o, t } of twice) { const q = t.make(); if (!q) continue; q.position.set(0, 0, 0); q.quaternion.identity(); q.scale.setScalar(1); q.updateMatrixWorld(true); const go = n => { if (n !== q && (n.userData.dynamic || n.isInstancedMesh || n.isPoints || n.isLine || n.isSprite || n.isLight || Array.isArray(n.material))) return; if (n.isMesh) lay(n, _m2.multiplyMatrices(o.matrixWorld, n.matrixWorld), 2); n.children.forEach(go); }; go(q); }
+    const twice = []; part.traverse(o => { const t = plainOf.get(o); if (t && !isUnder(o) && !twice.some(x => x.t.made.has(o))) twice.push({ o, t, mid: middle(o, M4) }); });   // parts with a fine and a plain version (js/fino.js, twofold)
+    part.traverse(o => { if (o.isMesh && !isUnder(o)) { const w = twice.find(x => x.t.made.has(o)); lay(o, o.matrixWorld, w ? 1 : 0, w?.mid); } });
+    for (const { o, t, mid } of twice) { const q = t.make(); if (!q) continue; q.position.set(0, 0, 0); q.quaternion.identity(); q.scale.setScalar(1); q.updateMatrixWorld(true); const go = n => { if (n !== q && (n.userData.dynamic || n.isInstancedMesh || n.isPoints || n.isLine || n.isSprite || n.isLight || Array.isArray(n.material))) return; if (n.isMesh) lay(n, _m2.multiplyMatrices(o.matrixWorld, n.matrixWorld), 2, mid); n.children.forEach(go); }; go(q); }
     for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
       if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
       mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
@@ -137,6 +138,7 @@ export class World {
     const pools = new Map();
     for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (b.mat.vertexColors ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
+    for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);
     for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
@@ -160,7 +162,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
-    this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, !on); }; this.done = true;
+    this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 
   buildPool(list) {
@@ -176,18 +178,18 @@ export class World {
       return;
     }
     const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
-    for (const k of ['normal', 'uv', 'color']) A[k]?.onUpload(dropArray);   // once the graphics card holds them the copies in memory go (positions stay, for the odd ray cast)
+    const keep = RAYS || this.keepShapes; for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
     const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
-    const step = list.some(b => b.geos[2].length) ? { near: true, cast: true, box: new THREE.Box3(), meshes: [] } : null;
+    const step = list.some(b => b.geos[2].length) ? { near: 3, cast: true, box: r.boxes, meshes: [] } : null;   // near: bit 0 one half of the cell, bit 1 the other
     list.forEach((b, k) => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } if (i1 === i0) { meshes.push(null); return; }
-      const g = geo(i0, b1, v0, v1); if (step) { step.box.union(g.boundingBox); step.meshes.push({ g, near: [i0, b1 - i0], far: [f0, i1 - f0] }); } for (const n in A) g.setAttribute(n, A[n]);
-      const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = leanRay;
+      const g = geo(i0, b1, v0, v1); if (step) { const [n0, f0b, x0, xn] = r.halves[k], a1 = b1; step.meshes.push({ g, at: [[f0, i1 - f0], xn === -1 ? [i0, a1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, a1 + f0b - i0 - n0], [i0, a1 - i0]] }); } for (const n in A) g.setAttribute(n, A[n]);
+      const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = keep ? leanRay : () => {};
       this.root.add(m); meshes.push(m); });
-    if (step) this.steps.push(step);
-    const n = list.filter(solid).length; if (n < 2) return;
-    const v1 = r.ranges[n * 3 - 1][1], g = geo(...r.shadow, 0, v1); g.setAttribute('position', A.position);
+    if (step) this.steps.push(step); const n = list.filter(solid).length, v1 = n ? r.ranges[n * 3 - 1][1] : 0, [s0, sn] = r.shadow, g = n < 2 ? null : geo(s0, sn, 0, v1);
+    r.P = r.N = r.U = r.C = r.I = null;   // the little functions below live as long as the place does, and would keep all this with them
+    if (!g) return; g.setAttribute('position', A.position);
     const sh = new THREE.Mesh(g, SHADOW_ONLY); sh.name = 'shadow'; sh.castShadow = true; sh.matrixAutoUpdate = false; sh.raycast = () => {};
-    sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(r.shadow[0], step?.cast ? 0 : r.shadow[1]);   // nothing of it in the picture, all of it in the shadow map
+    sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(s0, step?.cast ? 0 : sn);   // nothing of it in the picture, all of it in the shadow map
     for (let k = 0; k < n; k++) if (meshes[k]) meshes[k].castShadow = false; this.root.add(sh); if (step) step.solids = meshes.slice(0, n).filter(Boolean);
   }
 
@@ -216,11 +218,11 @@ export class World {
   // ---------- running ----------
   /** Cells near the camera are drawn with their fine shapes, the others with the plain ones, and nearly all the shadows too. A long lens brings a cell nearer. */
   stepDetail(all = false) {
-    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, top = (Q.detail ?? 1) > 3;
-    const far = this.nearAt ?? NEAR ?? (top ? 36 : 16), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
-    for (const s of this.steps) { const d = s.box.distanceToPoint(c.position) * zoom, near = d < far + (s.near && far ? 3 : 0), cast = near && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
+    const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, lod = Q.detail ?? 1, top = lod > 3;
+    const far = this.nearAt ?? NEAR ?? (top ? 36 : lod > 2 ? 16 : Q.level === 'low' ? 8 : 12), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
+    for (const s of this.steps) { let near = 0, d = 1e9; for (let h = 0; h < 2; h++) { if (s.box[h].isEmpty()) continue; const e = s.box[h].distanceToPoint(c.position) * zoom; d = Math.min(d, e); if (e < far + (s.near >> h & 1 && far ? 3 : 0)) near |= 1 << h; } const cast = near > 0 && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
   }
-  drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...(near ? m.near : m.far)); }
+  drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...m.at[near]); }
   poseDoor(d, dt) {
     d.leaves.forEach((l, i) => { if (l.name === 'panel') l.position.y = d.base[i] + d.open * (d.opts.lift ?? 2.6); else l.rotation.y = d.base[i] + d.open * d.swing * (l.name === 'leafR' ? -1 : 1) * (d.opts.inward ? -1 : 1); });
     if (d.kin && d.box) { const away = d.open > 0.5; if (away !== d.away) { d.away = away; const c = d.box.c; this.phys.setKinematic(d.kin, away ? _v.set(c.x, c.y - 80, c.z) : c, _q.identity()); } }
@@ -257,20 +259,40 @@ export function boxGeo(w, h, d) {
 function mergePool(groups, col, solid) {
   let nv = 0, ni = 0; const plain = (a, n) => a && a.isBufferAttribute && !a.isInterleavedBufferAttribute && a.itemSize === n && a.array instanceof Float32Array;
   for (const geos of groups) for (const g of geos) { const a = g.attributes; if (!plain(a.position, 3) || !plain(a.normal, 3) || !plain(a.uv, 2) || (col && a.color && !plain(a.color, 3))) return null; nv += a.position.count; ni += g.index ? g.index.count : a.position.count; }
-  const two = groups.some((g, k) => k % 3 === 2 && g.length), nd = ni; if (two) groups.forEach((geos, k) => { if (solid[k / 3 | 0] && k % 3) for (const g of geos) ni += g.index ? g.index.count : g.attributes.position.count; });
-  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = col ? new Float32Array(nv * 3).fill(1) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), ranges = []; let v = 0, i = 0;
+  // two halves (see halve): the lists of near and of far have the first half first, so [near 2][always][far 1] lie together; [near 1][always][far 2] needs a list of its own
+  const count = (geos, h) => geos.reduce((s, g) => s + ((g.half ?? 0) === h ? g.index ? g.index.count : g.attributes.position.count : 0), 0), halves = solid.map((_, k) => { const [n, a, f] = groups.slice(k * 3, k * 3 + 3), n0 = count(n, 0), f0 = count(f, 0), n1 = count(n, 1), f1 = count(f, 1), own = (n1 || f1) && (n0 || f0); return [n0, f0, 0, own ? n0 + count(a, 0) + f1 : n1 || f1 ? -2 : -1]; }), boxes = [new THREE.Box3(), new THREE.Box3()];
+  const two = groups.some((g, k) => k % 3 === 2 && g.length), mixed = halves.reduce((s, h) => s + Math.max(0, h[3]), 0); const nd = ni; if (two) groups.forEach((geos, k) => { if (solid[k / 3 | 0] && k % 3) for (const g of geos) ni += g.index ? g.index.count : g.attributes.position.count; });
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = col ? new Float32Array(nv * 3).fill(1) : null, I = nv > 65535 ? new Uint32Array(ni + mixed) : new Uint16Array(ni + mixed), ranges = []; let v = 0, i = 0;
   for (const geos of groups) { const v0 = v, i0 = i;
     for (const g of geos) { const a = g.attributes, n = a.position.count; P.set(a.position.array.subarray(0, n * 3), v * 3); N.set(a.normal.array.subarray(0, n * 3), v * 3); U.set(a.uv.array.subarray(0, n * 2), v * 2); if (C && a.color) C.set(a.color.array.subarray(0, n * 3), v * 3);
-      if (g.index) { const x = g.index.array, c = g.index.count; for (let k = 0; k < c; k++) I[i + k] = x[k] + v; i += c; } else { for (let k = 0; k < n; k++) I[i + k] = v + k; i += n; } v += n; }
+      if (g.index) { const x = g.index.array, c = g.index.count; for (let k = 0; k < c; k++) I[i + k] = x[k] + v; i += c; } else { for (let k = 0; k < n; k++) I[i + k] = v + k; i += n; } if (two && ranges.length % 3 !== 1) spread(boxes[g.half ?? 0], P, v, v + n); v += n; }
     ranges.push([v0, v, i0, i]); }
   // the shadow of the solid materials: in one go, from the plain shapes; where there are two shapes that takes its own list of corners at the end
   let shadow = [0, ranges[solid.filter(Boolean).length * 3 - 1]?.[3] ?? 0]; if (two) { let e = nd; solid.forEach((s, k) => { if (!s) return; const a = ranges[k * 3 + 1][2], b = ranges[k * 3 + 2][3]; I.copyWithin(e, a, b); e += b - a; }); shadow = [nd, e - nd]; }
-  return { P, N, U, C, I, ranges, shadow };
+  let e = ni; halves.forEach((h, k) => { if (h[3] < 0) return; const [n, a, f] = ranges.slice(k * 3, k * 3 + 3).map(x => [x[2], x[3]]); h[2] = e; for (const [p, q] of [[n[0], n[0] + h[0]], a, [f[0] + h[1], f[1]]]) { I.copyWithin(e, p, q); e += q - p; } });
+  return { P, N, U, C, I, ranges, shadow, halves, boxes };
 }
 /** Bounds of the corners v0..v1 of a pool: each mesh is culled by its own stretch, not by the whole pool. */
 function bound(g, P, v0, v1) {
-  const b = g.boundingBox = new THREE.Box3(), s = g.boundingSphere = new THREE.Sphere(); for (let k = v0; k < v1; k++) b.expandByPoint(_v.set(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]));
+  const b = g.boundingBox = new THREE.Box3(), s = g.boundingSphere = new THREE.Sphere(); spread(b, P, v0, v1);
   b.getCenter(s.center); let d = 0; for (let k = v0; k < v1; k++) { const x = P[k * 3] - s.center.x, y = P[k * 3 + 1] - s.center.y, z = P[k * 3 + 2] - s.center.z; d = Math.max(d, x * x + y * y + z * z); } s.radius = Math.sqrt(d);
+}
+/** Box b grows to hold the corners v0 to v1. */
+function spread(b, P, v0, v1) {
+  let a = b.min.x, c = b.min.y, d = b.min.z, e = b.max.x, f = b.max.y, h = b.max.z; for (let k = v0 * 3, n = v1 * 3; k < n; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; if (x < a) a = x; if (x > e) e = x; if (y < c) c = y; if (y > f) f = y; if (z < d) d = z; if (z > h) h = z; }
+  b.min.set(a, c, d); b.max.set(e, f, h);
+}
+/** About the middle of a part, on the plan. */
+function middle(o, M4) {
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; o.traverse(m => { const p = m.isMesh && m.geometry?.attributes?.position; if (!p) return; _m.multiplyMatrices(M4, m.matrixWorld); for (let i = 0, n = Math.max(1, p.count / 40 | 0); i < p.count; i += n) { _v.fromBufferAttribute(p, i).applyMatrix4(_m); a = Math.min(a, _v.x); c = Math.max(c, _v.x); b = Math.min(b, _v.z); d = Math.max(d, _v.z); } });
+  return [(a + c) / 2, (b + d) / 2];
+}
+/** The parts of a cell in two halves with as many fine triangles each, across its longer way: each half has its own distance to the camera, and a street is fine only where one stands. */
+function halve(list) {
+  const L = []; for (const b of list) for (const g of b.geos[1]) if (g.mid) L.push([g.mid, g.index ? g.index.count : g.attributes.position.count]); if (L.length < 2) return;
+  const all = L.reduce((s, q) => s + q[1], 0), wide = i => { const m = L.reduce((s, q) => s + q[0][i] * q[1], 0) / all; return L.reduce((s, q) => s + (q[0][i] - m) ** 2 * q[1], 0) / all; }, i = wide(0) > wide(1) ? 0 : 1; if (wide(i) < 9) return;
+  L.sort((p, q) => p[0][i] - q[0][i]); let t = 0, cut = L[0][0][i]; for (const q of L) { if (t > all / 2) break; t += q[1]; cut = q[0][i]; } if (cut >= L[L.length - 1][0][i]) cut = (L[0][0][i] + cut) / 2;
+  for (const b of list) for (const s of [1, 2]) { for (const g of b.geos[s]) g.half = g.mid && g.mid[i] > cut ? 1 : 0; b.geos[s].sort((p, q) => p.half - q.half); }
 }
 function dropArray() { this.array = null; }
 const _meshRay = THREE.Mesh.prototype.raycast, SHADOW_ONLY = new THREE.MeshBasicMaterial({ name: 'shadowOnly', colorWrite: false, depthWrite: false, fog: false });
