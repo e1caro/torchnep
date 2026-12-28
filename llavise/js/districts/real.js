@@ -10,6 +10,7 @@
 // File axes: x and z in metres, already turned by map.rot and moved by map.at (see tools/map/places.py). toReal / fromReal go to lat, lon and back.
 import * as THREE from 'three';
 import { rng } from '../core.js';
+import { both } from '../fino.js';
 import { loadMap, toReal, fromReal } from '../mapa.js';
 
 const RAD = Math.PI / 180, STOREY = 3.2;
@@ -99,8 +100,8 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
       if (want) o.door = want[2] !== false; let h = null, best = 1e9, bk = 0;
       if (want && o.door) for (let k = 0; k < 40 && best > 0.12; k++) { const t = K.house({ ...o, seed: seed + k * 101, probe: true }), a = t.userData.anchors?.door; if (!a) continue; const e = Math.hypot(bx + a[0] * fz + a[2] * fx - want[0], bz - a[0] * fx + a[2] * fz - want[1]); if (e < best) { best = e; h = t; bk = k; } }
       if (h && K.fine) h = K.house({ ...o, seed: seed + bk * 101 });      // the tries were the light house; this is the one that stays
-      for (let k = 0; !h || (k && k < 6); k++) { h = K.house({ ...o, seed: seed + k * 101 }); if (dd >= 3 || new THREE.Box3().setFromObject(h).max.y - h.userData.height < 1.4) break; }      // no room for a roof room on a shallow house
-      for (const e of [-1, 1]) { const q = corner(map.fronts, x, z, W, yaw, e); if (q) tuckSide(h, e, W, dd, q[6] * STOREY - 0.2); }
+      for (let k = 0; !h || (k && k < 6); k++) { h = K.house({ ...o, seed: seed + k * 101 }); if (dd >= 3 || new THREE.Box3().setFromObject(h).max.y - h.userData.height < 1.39) break; }      // no room for a roof room on a shallow house
+      for (const e of [-1, 1]) { const q = corner(map.fronts, x, z, W, yaw, e); if (q) both(h, (p, again) => tuckSide(p, e, W, dd, q[6] * STOREY - 0.2, again)); }
       w.add(h, bx, bz, yaw);
     }
     out.push(f);
@@ -121,11 +122,11 @@ function corner(all, x, z, W, yaw, e) {
   return all.find(q => { const c2 = Math.cos(q[4] * RAD), s2 = Math.sin(q[4] * RAD); if (c * c2 + s * s2 > 0.8 || (q[1] - ex) * s + (q[2] - ez) * c > -0.1) return false; return [-1, 1].some(k => Math.hypot(q[1] + k * c2 * q[3] / 2 - ex, q[2] - k * s2 * q[3] / 2 - ez) < 0.4); }) ?? null;
 }
 /** At a street corner a house's plain end wall would lie in the plane of the next front and fill its doors and windows. Set it back up to that front's height. */
-function tuckSide(house, e, W, d, h) {
+function tuckSide(house, e, W, d, h, again) {
   house.traverse(o => {
     if (!o.isMesh || o.material?.name && !/^cal/.test(o.material.name)) return; let g = o.geometry; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, uv = g.attributes.uv; let hit = false;
     for (let i = 0; i < p.count; i += 3) { const I = [i, i + 1, i + 2]; if (!I.every(k => Math.abs(p.getX(k) - e * W / 2) < 0.002)) continue; const ys = I.map(k => p.getY(k)), zs = I.map(k => p.getZ(k)); if (Math.min(...ys) > 0.01 || Math.max(...ys) < h || Math.max(...zs) - Math.min(...zs) < d * 0.9) continue; hit = true; for (const k of I) if (p.getY(k) < 0.01) { p.setY(k, h); uv?.setY(k, h); } }
-    if (!hit) return; o.geometry = g; const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
+    if (!hit) return; o.geometry = g; if (again) return; const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
   });
 }
 
