@@ -141,7 +141,9 @@ def paint(name, C, P=None, say=True):
     v = np.abs(C.noise(5, seed + 6)); tint(np.exp(-(v / .05) ** 2) * (B((0, -34, 40), (17, 9, 20)) + .7 * B((34, -26, 16), (14, 9, 20))) * s.get('venas', 0), (1.05, .66, .66))      # broken veins
     if s.get('sol'): tint(s['sol'] * (B((0, -20, 40), (40, 26, 40)) + .7 * B((0, 50, 25), (45, 22, 40)) + .5 * step(-135, -165, y)), (1.02, .84, .78)); tint(C.spots(60, 1.5, B((45, 20, 10), (40, 40, 40)) + .4 * step(20, 60, y), seed + 7) * s['sol'], (.66, .52, .44))
     if s.get('pecas'): n, k = s['pecas']; f = C.spots(n, .42, (B((25, -22, 25), (24, 13, 40)) + .8 * B((0, -20, 40), (16, 12, 30)) + .12) * (C.ball > 17), seed + 8); lay(f * k, np.array(s['tono']) * A3(.56, .42, .34)); f2 = C.spots(n // 2, .28, (B((30, -20, 25), (34, 22, 40)) + .15) * (C.ball > 17), seed + 9); lay(f2 * k * .7, np.array(s['tono']) * A3(.62, .5, .42))
-    H = np.zeros((C.S, C.S), F32); lun = C.spots(s.get('lunares', 6), .62, (zc > -30) * (C.ball > 18) * (lipz < .1) * 1., seed + 10, spread=.3); lay(lun * .8, (.085, .042, .028)); H += lun * .12
+    H = np.zeros((C.S, C.S), F32); lun = C.spots(s.get('lunares', 6), .62, (zc > -30) * (C.ball > 18) * (lipz < .1) * 1., seed + 10, spread=.3)
+    for a, b, r in s.get('marcas', ()): lun = np.maximum(lun, np.exp(-((C.X[..., 0] - a) ** 2 + (C.X[..., 1] - b) ** 2) / r ** 2) ** 1.5 * (C.X[..., 2] > 0) * C.face)      # moles that belong to somebody
+    lay(lun * .8, (.085, .042, .028)); H += lun * .12
     # lips
     q = C.noise(.55, seed + 11); along = np.exp(-((x / 24) ** 4)); ang = np.interp(ax, [0, 26], [0, 26]); lines = lipcracks(C, seed + 12); lc = np.array(s['labios'], F32); full = lipz * (1 - .35 * step(-6, 0, np.abs(y + 70) * -1 - 0) * 0); lay(full * s.get('labio_k', .78), lc); tint(lipz * lines * .55, (.76, .70, .70)); tint(lipz * np.clip(q, 0, 2) * .3, (1.08, 1.04, 1.04)); tint(np.exp(-((y + 70 + .012 * x * x * .0) / 1.6) ** 2) * lipz * .8, (.72, .55, .55)); rim = np.clip(blur(lipz, 7) * (1 - lipz) * 3, 0, 1); tint(rim * .35, (1.05, 1.04, 1.03))
     # hidden or wet places
