@@ -18,15 +18,15 @@ const CASILLAS = ['ENTRADA', 'CONFORME', 'SALIDA'], MESA = ['uno', 'dos', 'tres'
 const cosa = (g, n) => { const O = g.world.handles.O, m = new THREE.Mesh(O.pieza(n), O.cosas); m.castShadow = true; m.receiveShadow = true; return m; };
 const lleva = (a, o, x, y, z, rx = 0, ry = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); a.char.root.add(o); return o; };
 function delcanario(g, at) {
-  const a = g.spawn('delcanario', 'folk', at, { seed: 52, sex: 'm', name: 'El del canario', speed: 1.2 }); if (a.jaula) return a;
-  const j = a.jaula = new THREE.Group(), c = a.canario = cosa(g, 'canario'); j.add(cosa(g, 'jaula'), c); c.position.set(0, 0.105, 0.02); lleva(a, j, 0.34, 0.33, 0.06); lleva(a, cosa(g, 'maleta'), -0.36, 0.24, 0.02, 0, PI / 2);
+  const a = g.spawn('delcanario', 'mendigo', at, { seed: 2, name: 'El del canario', speed: 1.2 }); if (a.jaula) return a;
+  const j = a.jaula = new THREE.Group(), c = a.canario = cosa(g, 'canario'); j.add(cosa(g, 'jaula'), c); c.position.set(0, 0.105, 0.02); lleva(a, j, 0.33, 0.40, 0.07); lleva(a, cosa(g, 'maleta'), -0.34, 0.30, 0.02, 0, PI / 2);
   let nt = g.time + 3; tick(g, 'canary', () => { if (g.actor('delcanario') !== a) return true; const s = g.time * 9; c.rotation.y = Math.sin(g.time * 0.7) * 0.7 + Math.sin(g.time * 2.3) * 0.3; c.position.y = 0.105 + Math.max(0, Math.sin(s)) * (nt - g.time > 6 ? 0.006 : 0.001); j.rotation.x = Math.sin(g.time * 1.6) * 0.03 * (1 + a.speed); if (g.time > nt && !a.hidden) { nt = g.time + 8 + Math.random() * 7; g.sfx('canario', a.pos, { vol: a.fuera ? 1 : 0.55 }); } return false; });
   return a;
 }
 function blanco(g, at = 'fuera1') {
-  const a = g.spawn('blancowhite', 'sereno', at, { seed: 3, name: 'Blanco White', fixed: true }); if (a.paraguas) return a;
-  const u = a.paraguas = new THREE.Group(); u.add(cosa(g, 'paraguas')); lleva(a, u, 0.2, 1.12, 0.2); a.k = 0; a.cerrado = 0;
-  tick(g, 'umbrella', dt => { if (g.actor('blancowhite') !== a) return true; const up = a.pose === 'bow' ? 0.35 : a.sube === false ? 1 : 0; a.k += (up - a.k) * Math.min(1, dt * 2.6); u.rotation.set(lerp(-0.12, 1.12, a.k) + Math.sin(g.time * 0.9) * 0.015, 0, lerp(0.1, 0, a.k)); u.position.set(lerp(0.2, 0.05, a.k), lerp(1.12, 1.02, a.k), lerp(0.2, 0.3, a.k)); const c = a.cerrado; u.children[0].scale.set(lerp(1, 0.16, c), 1, lerp(1, 0.16, c)); if (c > 0.5) { u.position.y = 0.05; u.rotation.x = 0.1; u.position.x = 0.36; } return false; });
+  const a = g.spawn('blancowhite', 'irving', at, { seed: 3, name: 'Blanco White', fixed: true }); if (a.paraguas) return a;
+  const u = a.paraguas = new THREE.Group(); u.add(cosa(g, 'paraguas')); lleva(a, u, 0.13, 1.02, 0.35); a.k = 0; a.inclina = 0; a.cerrado = 0;
+  tick(g, 'umbrella', dt => { if (g.actor('blancowhite') !== a) return true; if (a.pose === 'inclina') { a.setPose(null); a.inclina = 1.9; } a.inclina -= dt; const up = a.inclina > 0 ? 0.5 : a.sube === false ? 1 : 0; a.k += (up - a.k) * Math.min(1, dt * 2.6); u.rotation.set(lerp(-0.10, 1.12, a.k) + Math.sin(g.time * 0.9) * 0.015, 0, lerp(-0.06, 0, a.k)); u.position.set(lerp(0.13, 0.05, a.k), 1.02, lerp(0.35, 0.3, a.k)); const c = a.cerrado; u.children[0].scale.set(lerp(1, 0.16, c), 1, lerp(1, 0.16, c)); if (c > 0.5) { u.position.y = 0.05; u.rotation.x = 0.1; u.position.x = 0.36; } return false; });
   return a;
 }
 function fisico(g, at) {
@@ -35,8 +35,8 @@ function fisico(g, at) {
   const M = new THREE.MeshStandardMaterial({ color: 0x141316, roughness: 0.42 }), S = new THREE.MeshStandardMaterial({ color: 0x1d1a1c, roughness: 0.9 }), b = a.brazo = new THREE.Group(), cap = (r, l, x, y, z, rx, rz = 0, m = M) => { const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), m); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); c.castShadow = true; b.add(c); };
   M.userData.own = S.userData.own = true; cap(0.052, 0.62, 0, 0.0, -0.46, PI / 2, 0, S); cap(0.034, 0.1, 0, 0, -0.06, PI / 2); { const c = new THREE.Mesh(new THREE.TorusGeometry(0.041, 0.009, 8, 18), M); c.position.z = -0.12; b.add(c); } const palm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10).scale(0.95, 0.5, 1.05), M); palm.position.z = 0.03; b.add(palm); for (let i = 0; i < 4; i++) { const x = -0.034 + i * 0.0225; cap(0.0105, 0.045, x, 0.002, 0.088, PI / 2 + 0.25); cap(0.0095, 0.035, x, -0.020, 0.128, PI / 2 + 0.95); } cap(0.012, 0.045, 0.052, -0.012, 0.05, PI / 2 + 0.35, -0.55); const e = cosa(g, 'esponja'); e.position.set(0, -0.055, 0.098); b.add(e); b.position.set(CASA + 0.45, 1.44, BARB - 0.7); b.visible = false; g.world.root.add(b); return a;
 }
-function vecina(g, at) { const a = g.spawn('vecina', 'folk', at, { seed: 34, sex: 'f', name: 'Vecina', fixed: true }); if (a.hilo) return a; const m = new THREE.MeshStandardMaterial({ color: 0xc77a78, roughness: 0.8 }); m.userData.own = true; const t = a.hilo = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.0045, 6, 30), m); (a.char.head ?? a.char.root).add(t); t.rotation.x = PI / 2 - 0.35; t.position.set(0, a.char.head ? 0.055 : a.height - 0.07, a.char.head ? -0.01 : 0); return a; }
-function tomasa(g) { const a = g.spawn('tiatomasa', 'vieja', 'torre_blanca', { name: 'Tía Tomasa', fixed: true }); if (!a.escoba) a.escoba = lleva(a, cosa(g, 'escoba'), 0.33, 0.0, 0.2, 0.06, 0, -0.06); return a; }
+function vecina(g, at) { const a = g.spawn('vecina', 'folk', at, { seed: 10, sex: 'f', name: 'Vecina', fixed: true }); if (a.hilo) return a; const m = new THREE.MeshStandardMaterial({ color: 0xc77a78, roughness: 0.8 }); m.userData.own = true; const t = a.hilo = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.0045, 6, 30), m); (a.char.head ?? a.char.root).add(t); t.rotation.x = PI / 2 - 0.35; t.position.set(0, a.char.head ? 0.055 : a.height - 0.07, a.char.head ? -0.01 : 0); return a; }
+function tomasa(g) { const a = g.spawn('tiatomasa', 'folk', 'torre_blanca', { seed: 28, sex: 'f', name: 'Tía Tomasa', fixed: true }); if (!a.escoba) { a.char.root.scale.setScalar(0.86); a.height *= 0.86; a.escoba = lleva(a, cosa(g, 'escoba'), -0.36, 0.02, 0.16, 0.05, 0, 0.05); a.escoba.scale.setScalar(1.12); } return a; }
 function aduanero(g, at = 'mesa1') { return g.spawn('aduanero', 'familiar', at, { seed: 4, name: 'Aduanero', speed: 1.9 }); }
 
 // ---------- the place ----------
@@ -47,11 +47,24 @@ function lugar(g) {
   const w = g.world, H = w.handles, cam = g.eng.gfx.camera, pl = g.player; H.tapaK = 0; H.tapaA = 0; H.gozne = 0; let ruido = g.time + 6;
   tick(g, 'place', dt => {
     H.luces.late(g.time, innerHeight * Math.min(devicePixelRatio, 2)); H.fuego.t.value = g.time; H.tapaK += (H.tapaA - H.tapaK) * Math.min(1, dt * 3.4); H.tapa.rotation.x = -2.25 * H.tapaK;
+    // a camera that stands where somebody's eyes are does not see that body; and the glove that came in is not to be seen from behind
+    { const C = g.eng.cam, ojos = a => a && C.mode === 'cine' && C.pos.distanceTo(a.head) < 0.62; for (const a of [pl, g.actor('madeja')]) { if (!a) continue; const no = ojos(a); if (no || a.tapado) { if (a === pl) a.char.root.visible = !no; else for (const c of a.char.root.children) c.visible = !no; } a.tapado = no; } const b = g.actor('fisico')?.brazo; if (b) b.position.y = C.mode === 'cine' && C.pos.z < BARB ? -5 : 1.43 + 0.008 * Math.sin(g.time * 2); }
     H.velas.forEach((l, i) => { l.intensity = 0.85 * (0.86 + 0.1 * Math.sin(g.time * (5 + i)) + 0.06 * Math.sin(g.time * 13 + i * 2)); });
     // who is outside: a cough, a card on a sheet, the lid of a pot
     if (g.time > ruido) { ruido = g.time + 5 + Math.random() * 8; const near = pl.pos.z < 3 || pl.pos.y > 4; if (near) { const s = ['tos', 'tos', 'naipes', 'tapadera'][Math.floor(Math.random() * 4)]; _p.set(clamp(pl.pos.x + (Math.random() - 0.5) * 16, -10, 90), 0.4, Math.min(pl.pos.z, 0) - 14 - Math.random() * 6); g.sfx(s, _p.clone(), { vol: 0.75 }); } }
     return false;
   });
+}
+
+/** Whoever talks through the hatch. The one who stands at it is seen from outside, in the frame of the hatch; those outside, from where that one's eyes are. quien: the player or Madeja; null ends it. */
+function ventana(g, quien) {
+  const cam = g.eng.cam, pl = g.player, m = g.actor('madeja'), P = g.eng.story.plano, X = CASA + 0.45, L = V(), S = { k: null, cine: null }; pl.film = null; if (m) m.film = null; if (!quien) return; let film = null;
+  const pon = (k, p, to, fov, o) => { if (S.k === k && cam.mode === 'cine' && cam.cine === S.cine) return true; cam.shot(p, to, { fov, ...o }); S.k = k; S.cine = cam.cine; return true; };
+  film = (who, to) => {
+    if (who === quien) return pon('dentro', V(X + 0.62, 1.60, BARB - 1.95), () => L.set(quien.head.x + 0.02, 1.43, quien.head.z), 27);
+    if (who.pos.z < BARB) return pon(who.id, V(X, 1.54, BARB + 0.66), () => L.set(lerp(X, who.head.x, 0.7), who.head.y - 0.16, who.head.z), 44, { move: V(0, 0, -0.012) });
+    pl.film = m.film = null; S.k = null; try { return P.frame(who, to); } finally { pl.film = m.film = film; }      // the other one, who is inside too: as in any talk
+  }; pl.film = film; if (m) m.film = film;
 }
 
 // ---------- the lanterns of the towers ----------
@@ -122,7 +135,7 @@ function hilo(g) {
   const geo = new THREE.BufferGeometry(), R = 5, P = new Float32Array((N + 1) * R * 3), Nn = new Float32Array(P.length), I = []; for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { const a = i * R + j, b = i * R + (j + 1) % R; I.push(a, b, a + R, b, b + R, a + R); } geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); geo.setIndex(I);
   const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.visible = false; w.root.add(mesh); const ov = cosa(g, 'ovillo'); ov.visible = false; w.root.add(ov); const T = H.hilo = { mesh, ov, pts: [V(), V()], tira: 0, nudo: null };
   const nm = new THREE.Mesh(new THREE.TorusKnotGeometry(0.02, 0.0062, 60, 6, 2, 3), m); nm.visible = false; w.root.add(nm); T.nudo = nm; const a = V(), b = V(), t = V(), n = V(), q = V(), up = V(0, 1, 0);
-  T.dibuja = pts => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); for (let i = 0; i <= N; i++) { c.getPoint(i / N, a); c.getPoint(Math.min(1, i / N + 0.004), b); t.subVectors(b, a); if (t.lengthSq() < 1e-10) t.set(0, 0, 1); t.normalize(); n.crossVectors(t, up).normalize(); q.crossVectors(n, t); for (let j = 0; j < R; j++) { const s = j / R * 2 * PI, x = Math.cos(s), y = Math.sin(s), k = (i * R + j) * 3; for (const [d, v] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const o = n[v] * x + q[v] * y; Nn[k + d] = o; P[k + d] = a[v] + o * 0.0062; } } } geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; };
+  T.dibuja = pts => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), eye = g.eng.gfx.camera.position; for (let i = 0; i <= N; i++) { c.getPoint(i / N, a); const gr = Math.max(0.0016, 0.0019 * a.distanceTo(eye)); c.getPoint(Math.min(1, i / N + 0.004), b); t.subVectors(b, a); if (t.lengthSq() < 1e-10) t.set(0, 0, 1); t.normalize(); n.crossVectors(t, up).normalize(); q.crossVectors(n, t); for (let j = 0; j < R; j++) { const s = j / R * 2 * PI, x = Math.cos(s), y = Math.sin(s), k = (i * R + j) * 3; for (const [d, v] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const o = n[v] * x + q[v] * y; Nn[k + d] = o; P[k + d] = a[v] + o * gr; } } } geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; };
   return T;
 }
 /** The thread as it hangs: from a hand, over the top of the fence, down among those outside. */
@@ -161,7 +174,7 @@ export default {
         const H = g.world.handles, m = g.actor('madeja'), A = g.actor('aduanero'), D = g.actor('delcanario');
         g.objective('Sigue la muralla por dentro, hasta el arco', 'plaza'); await g.reach('plaza', { r: 3.4 });
         A.face(PI / 9); await g.cine(async () => {
-          m.stop(); m.walkTo(g.pt('colaMad'), { wait: false }); g.shot('camArco', 'lookArco', { fov: 56, move: [0, 0.05, -0.32] }); await g.walk('colaEspe'); mira(g, D.pos); await g.wait(1.6); g.release(); await g.say('aduana'); await g.say('sellos');
+          m.stop(); m.walkTo(g.pt('colaMad'), { wait: false }); g.shot('camArco', 'lookArco', { fov: 56, move: [0, 0.05, -0.32] }); await g.walk('colaEspe'); mira(g, D.pos); await g.wait(1.2); await g.say('aduana'); await g.say('sellos');
         });
         m.stop(); m.face(PI); const P = papel(g), S = negociado(g);
         while (S.n < 3) {
@@ -217,10 +230,10 @@ export default {
       async run(g) {
         const pl = g.player, H = g.world.handles, m = g.actor('madeja'), B = g.actor('blancowhite'), Fi = g.actor('fisico'), at = [CASA + 0.45, 1.5, BARB + 0.25]; g.music('silence');
         let dicho = false; for (;;) { g.objective('Abre el ventanillo de la puerta', 'puerta_casa'); await g.use('ventanillo', { at, label: 'Forzar el ventanillo', r: 1.7, from: 'puerta_casa' }); await g.walk('puerta_casa', { r: 0.3 }); mira(g, V(...at)); if (!dicho) { dicho = true; aside(g, 'postigo_b'); } const ok = await g.lockpick({ pins: 4, kind: 'bronce', family: 'pines', d: 3, title: 'El ventanillo', id: 'ch05b/ventanillo' }); pl.faceTo = null; if (ok) break; }
-        const asoma = async (knot, antes) => { await g.cine(async () => { await g.walk('puerta_casa', { r: 0.3 }); mira(g, V(CASA + 0.45, 0, BARB)); m.stop(); if (flat(m.pos, g.pt('puertaMad')) > 0.6) m.teleport(g.pt('puertaMad')); m.face(PI - 0.6); antes?.(); await g.say(knot); }); };
-        await asoma('blanco1', () => { ventanillo(g, true); tick(g, 'umbrella up', () => { if (B.pose === 'hold') { B.sube = true; return true; } return false; }); }); B.sube = true;
+        const asoma = async (knot, antes) => { await g.cine(async () => { await g.walk('puerta_casa', { r: 0.3 }); mira(g, V(CASA + 0.45, 0, BARB)); m.stop(); if (flat(m.pos, g.pt('puertaMad')) > 0.6) m.teleport(g.pt('puertaMad')); m.face(PI - 0.6); pl.teleport(g.pt('asoma'), PI); pl.faceTo = PI; ventana(g, pl); antes?.(); await g.say(knot); ventana(g, null); g.release(); }); };
+        await asoma('blanco1', () => { ventanillo(g, true); tick(g, 'umbrella up', () => { if (B.pose === 'alza') { B.setPose(null); B.sube = true; return true; } return false; }); }); B.sube = true;
         g.objective('Asómate otra vez', 'puerta_casa'); await g.use('asoma2', { at, label: 'Asomarse', r: 1.7, from: 'puerta_casa' });
-        await asoma('fisico', () => { put(g, 'blancowhite', 'fuera2'); B.setPose(null); Fi.hide(false); put(g, 'fisico', 'fuera1'); const b = Fi.brazo; b.visible = true; let t = 0; g.sfx('step_sand', b.position); tick(g, 'the glove', dt => { t += dt; const k = sst(t / 1.3) * (Fi.fuera ? 0 : 1); b.position.z += (lerp(BARB - 0.75, BARB + 0.33, k) - b.position.z) * Math.min(1, dt * 5); b.position.y = 1.43 + 0.008 * Math.sin(g.time * 2); b.rotation.z = 0.05 * Math.sin(g.time * 1.3); if (Fi.fuera && b.position.z < BARB - 0.7) { b.visible = false; return true; } return false; }); const cruz = (async () => { await g.until(() => t > (g.bot ? 0.5 : 5), { timeout: 60, label: 'glove out' }); Fi.fuera = true; })().catch(() => {}); void cruz; });
+        await asoma('fisico', () => { put(g, 'blancowhite', 'fuera2'); B.setPose(null); Fi.hide(false); put(g, 'fisico', 'fuera1'); const b = Fi.brazo; b.visible = true; let t = 0; g.sfx('step_sand', b.position); tick(g, 'the glove', dt => { t += dt; const k = sst(t / 1.3) * (Fi.fuera ? 0 : 1); b.position.z += (lerp(BARB - 0.75, BARB + 0.33, k) - b.position.z) * Math.min(1, dt * 5); b.rotation.z = 0.05 * Math.sin(g.time * 1.3); if (Fi.fuera && b.position.z < BARB - 0.7) { b.visible = false; return true; } return false; }); const cruz = (async () => { await g.until(() => t > (g.bot ? 0.5 : 5), { timeout: 60, label: 'glove out' }); Fi.fuera = true; })().catch(() => {}); void cruz; });
         g.objective('Mira qué hay detrás del médico', 'puerta_casa'); await g.use('asoma3', { at, label: 'Asomarse', r: 1.7, from: 'puerta_casa' });
         await asoma('difuntos', () => { Fi.fuera = true; put(g, 'fisico', 'fuera4'); B.hide(true); });
         B.hide(false);
@@ -231,20 +244,20 @@ export default {
       async run(g) {
         const H = g.world.handles, m = g.actor('madeja'), T = hilo(g), h = V(), Ve = g.actor('vecina'); g.music('hilo'); let t = -1, tir = -1, vivo = true, k0 = V();
         tick(g, 'thread', dt => {
-          if (!vivo) return true; if (m.pose === 'throw' && t < 0) { t = 0; k0.copy(mano(g, m, h)); sinMadeja(g, true); T.ov.visible = true; } if (t < 0) return false; if (m.pose === 'point' && tir < 0) tir = 0; t += dt; mano(g, m, h);
+          if (!vivo) return true; if (m.pose === 'throw' && t < 0) { t = 0; k0.copy(mano(g, m, h)); sinMadeja(g, true); T.ov.visible = true; } if (t < 0) { T.ov.visible = m.pose === 'bless'; if (T.ov.visible) { T.ov.position.copy(mano(g, m, h)); T.ov.position.y += 0.06; } return false; } if (m.pose === 'point' && tir < 0) tir = 0; t += dt; mano(g, m, h);
           const F = V(CASA + 0.2, 0.25, BARB - 5), u = clamp(t / 1.55); if (u < 1) { const p = V(lerp(k0.x, F.x, u), lerp(k0.y, F.y, u) + 5.4 * 4 * u * (1 - u) * 0.72, lerp(k0.z, F.z, u)); T.ov.position.copy(p); T.ov.rotation.set(t * 9, t * 5, 0); T.mesh.visible = true; const q = []; for (let i = 0; i <= 6; i++) { const s = u * i / 6; q.push(V(lerp(h.x, F.x, s), lerp(lerp(h.y, k0.y, s), F.y, s) + 5.4 * 4 * s * (1 - s) * 0.72 - 0.25 * Math.sin(i / 6 * PI) * u, lerp(h.z, F.z, s))); } T.dibuja(q); return false; }
           T.ov.visible = false; let ten = 0.12; if (tir >= 0) { tir += dt; const i = tir < 0.7 ? sst(tir / 0.2) : 0.72 + 0.28 * Math.max(0, Math.sin((tir - 0.7) * PI * 2 / 0.27)) * (tir < 0.7 + 13 * 0.27 ? 1 : 0); ten = i; if (Math.floor((tir - 0.7) / 0.27) !== T.pul && tir > 0.7 && tir < 4.2) { T.pul = Math.floor((tir - 0.7) / 0.27); g.sfx('pin_tick', h, { vol: 0.4 }); } } tendido(g, h, { tension: clamp(ten) });
-          if (m.pose === 'hold' && t > 3) { T.nudo.visible = true; T.nudo.position.copy(h).y += 0.03; } return false;
+          if (m.pose === 'bless' && t > 3) T.nudo.visible = true; if (T.nudo.visible) { T.nudo.position.copy(h); T.nudo.position.y += 0.05; T.nudo.rotation.y = g.time * 0.4; } return false;
         });
         await g.cine(async () => { await g.walk('puerta_casa', { r: 0.4 }); mira(g, m.pos); m.face(PI); await g.say('hilo'); }); T.nudo.visible = false; m.setPose(null);
         g.objective('Alguien se asoma', 'puerta_casa'); Ve.hide(false); put(g, 'vecina', 'fuera1'); await g.use('asoma4', { at: [CASA + 0.45, 1.5, BARB + 0.25], label: 'Asomarse', r: 1.7, from: 'puerta_casa' });
-        await g.cine(async () => { m.teleport(g.pt('puerta_casa')); m.face(PI); await g.walk('puertaMad', { r: 0.4 }); mira(g, V(CASA + 0.4, 0, BARB)); await g.say('vecina'); }); vivo = false;
+        await g.cine(async () => { m.teleport(g.pt('asoma')); m.face(PI); await g.walk('puertaMad', { r: 0.4 }); mira(g, V(CASA + 0.4, 0, BARB)); ventana(g, m); await g.say('vecina'); ventana(g, null); g.release(); }); vivo = false;
       } },
 
     { id: 'tijeras', at: 'puertaMad',
       setup(g) {
         const T = hilo(g), h = V(); ventanillo(g, true); madeja(g, 'puerta_casa', false); put(g, 'madeja', 'puerta_casa'); blanco(g, 'fuera2').sube = true; vecina(g, 'fuera5'); put(g, 'vecina', 'fuera5'); fisico(g, 'fuera4'); sinMadeja(g, true); g.world.hiloVivo = true; g.world.tirar = 0;
-        tick(g, 'thread 2', () => { const m = g.actor('madeja'); if (!g.world.hiloVivo || !m) { T.mesh.visible = false; return true; } tendido(g, mano(g, m, h), { tension: 0.5 + 0.5 * g.world.tirar, fuera: V(CASA + 0.2, lerp(0.25, 3.6, sst(g.world.tirar)), BARB - lerp(5, 0.4, sst(g.world.tirar))) }); return false; });
+        tick(g, 'thread 2', () => { const m = g.actor('madeja'), C = g.actor('chiflo'); if (!g.world.hiloVivo || !m) { T.mesh.visible = false; return true; } if (C?.pose === 'point' && C.tijera) { const q = C.tijera.localToWorld(V(0, 0.2, 0)), o = mano(g, m, h), top = V(CASA + 0.15, 4.06, BARB); T.mesh.visible = true; T.dibuja([o, V(lerp(o.x, q.x, 0.5), lerp(o.y, q.y, 0.5) - 0.12, lerp(o.z, q.z, 0.5)), q, V(lerp(q.x, top.x, 0.5), lerp(q.y, top.y, 0.5) - 0.06, lerp(q.z, top.z, 0.5)), V(top.x, top.y + 0.02, top.z + 0.05), V(top.x, top.y - 0.3, top.z - 0.2)]); return false; } tendido(g, mano(g, m, h), { tension: 0.5 + 0.5 * g.world.tirar, fuera: V(CASA + 0.2, lerp(0.25, 3.6, sst(g.world.tirar)), BARB - lerp(5, 0.4, sst(g.world.tirar))) }); return false; });
       },
       async run(g) {
         const w = g.world, H = w.handles, m = g.actor('madeja'), F = H.F, A = g.spawn('amolao', 'amolao', 'amolao0', { name: 'El Amolao', move: true }), C = g.spawn('chiflo', 'chiflo', 'chiflo0', { name: 'El Chiflo', move: true }); chiflotijera(g);
@@ -287,7 +300,7 @@ export default {
     { id: 'vuelta', at: 'fin',
       setup(g) { const w = g.world; vallado(g, true); for (const k of ['t5', 't6', 't7']) { w.handles.F[k].a = V(20, 0, -5); } g.despawn('delcanario', 'farol1', 'farol2', 'aduanero', 'fisico', 'vecina', 'blancowhite', 'amolao', 'chiflo'); madeja(g, 'finMad', false); put(g, 'madeja', 'finMad'); if (!g.resuming) g.place('fin'); },
       async run(g) {
-        const m = g.actor('madeja'), pl = g.player; g.music('abajo'); await g.cine(async () => { m.face(pl.pos); mira(g, m.pos); m.setPose('hold'); g.shot('camFin', '@madeja', { fov: 40, move: [0.03, 0, 0.02] }); await g.wait(0.4); await g.fadeIn(1.4); await g.wait(1.0); g.release(); await g.say('vuelta'); await g.wait(0.6); await g.fadeOut(1.4); });
+        const m = g.actor('madeja'), pl = g.player; g.music('abajo'); await g.cine(async () => { m.face(pl.pos); mira(g, m.pos); g.shot('camFin', '@madeja', { fov: 40, move: [0.03, 0, 0.02] }); await g.wait(0.4); await g.fadeIn(1.4); await g.wait(1.0); g.release(); await g.say('vuelta'); await g.wait(0.6); await g.fadeOut(1.4); });
       } },
   ],
 };
