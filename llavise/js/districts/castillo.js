@@ -219,12 +219,17 @@ export default {
     w.ground('losa', 17, 9, 37, 9.7, D - 0.3); w.ground('piedraHumeda', 17, 9.7, 37, 19, D - 0.6);
     wall('z', 16.7, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' }); wall('z', 37.3, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' });
     wall('x', 19.3, 16.4, 37.6, D - 0.6, dh + 0.6, [[27, 5.55, 5.6]], { mat: 'piedraHumeda', floor: 'piedraHumeda' }); box('ladrillo', 21.2, 0.3, 18.7, 27, D + dh + 0.15, 10.2, 0, { nav: false });
-    for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 34, D - 0.12, { reflect: true });
+    for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 62, D - 0.12, { reflect: true });
     w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); for (const B2 of [w.boxes, w.navBoxes]) { const i = B2.findIndex(b => Math.abs(b.size[0] - 4) < 0.01 && Math.abs(b.size[2] - 0.2) < 0.01 && Math.abs(b.pos[2] - 35.3) < 0.01); if (i >= 0) B2.splice(i, 1); }   // the panel has its own moving box
     { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); W.point('rueda', s.x, s.z, D - 0.6, 180); W.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
     lantern(17, 6, 90, D, { k: 0.7 }); lantern(37, 7.5, -90, D, { k: 0.7 }); for (let i = 0; i < 4; i++) w.dyn(P.barril({}), 18 + (i % 2) * 0.8, 2.4 + (i > 1 ? 0.8 : 0), 0, D); w.add(P.rejilla({}), 24, 8, 0, D + 0.02);
     // the buried river beyond
-    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); box('piedraHumeda', 13.2, 9, T, 27, D + 3.4, 36.2); w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11 }); { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
+    w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); for (const s of [-1, 1]) box('piedraHumeda', 3.5, 9, T, 27 + s * 4.86, D + 3.4, 36.2); box('piedraHumeda', 6.4, 3.3, T, 27, D + 6.32, 36.2);
+    w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11, halo: false });
+    // the arch it leaves by, and the vault that goes on into the dark
+    w.add(U.arch({ span: 5, h: 4.6, depth: 0.9, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, 36.2, 180, D - 0.6); for (const x of [23.9, 30.1]) box('ladrillo', 0.6, 5.4, 26, x, D + 2, 49.6); box('ladrillo', 6.8, 0.4, 26, 27, D + 4.3, 49.6, 0, { nav: false }); w.ground('piedraHumeda', 24, 36, 30, 62.6, D - 0.6); box('negro', 6.8, 5.4, 0.3, 27, D + 2, 62.6);
+    for (const z of [42, 48, 54]) w.add(U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); w.blocker([5.4, 5, 0.3], [27, D + 1.9, 38]);
+    { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
 
     w = W;
 

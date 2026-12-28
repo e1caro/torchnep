@@ -95,7 +95,7 @@ export class World {
     this.box(mat, [w, 0.3, L], [cx, y + rise / 2 - 0.15 * Math.cos(ang), cz], rotDeg, { tilt: [ang, 0] });
   }
   water(x0, z0, x1, z1, y, opts = {}) { const m = this.gfx.addWater(x0, z0, x1, z1, y, opts); this.waters.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), y, mesh: m }); return m; }
-  lamp(pos, { color = 0xffb45e, intensity = 1, range = 9, glow } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; if (glow) l.glow = new THREE.Vector3(...glow);   /* glow: where its glass is, when the light itself has to stand higher */ this.lamps.push(l); return l; }
+  lamp(pos, { color = 0xffb45e, intensity = 1, range = 9, glow, halo = true } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; if (glow) l.glow = new THREE.Vector3(...glow); if (!halo) l.shaft = true;   /* halo false: light that comes from no lantern in sight */   /* glow: where its glass is, when the light itself has to stand higher */ this.lamps.push(l); return l; }
   shaft(pos, { r = 1.3, h = null, color = 0x9db8ff } = {}) { this.shafts.push({ pos: new THREE.Vector3(...pos), r, h, color }); }
   /** A named place. y is found from the ground when left out. */
   point(name, x, z, y = null, yaw = 0) { const p = new THREE.Vector3(x, y ?? 0, z); p.yaw = yaw * Math.PI / 180; this.points[name] = p; if (y == null) this.pendingY.push(p); return p; }
