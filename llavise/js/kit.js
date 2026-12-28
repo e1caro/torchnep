@@ -1,6 +1,7 @@
 // Llavisé — the architecture kit: Sevillian houses, walls, doors, windows, balconies, roofs, paving, alleys.
 // Conventions in DESIGN.md: metres, Y up, facing +Z, UVs in metres, shared materials from M (never cloned).
 import * as THREE from 'three';
+import { colours } from './juntos.js';
 import { Q } from './core.js';
 import { numerosDeCasa } from './rotulo.js';
 import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium, plain, half, level, twofold } from './fino.js';
@@ -135,7 +136,7 @@ class Builder {
     for (const [mat, b] of this.buf) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
-      if (M[mat].vertexColors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.p.length).fill(1), 3));
+      if (colours(M[mat])) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.p.length).fill(1), 3));
       geo.setIndex(b.i);
       const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m);
     }

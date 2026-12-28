@@ -32,7 +32,7 @@ export class Fx {
   }
 
   async init(onProgress) {
-    const eff = globalThis.effekseer; if (!eff) return false;
+    const eff = globalThis.effekseer; if (!eff) return false; this.busy = true;   // it may be called with the game already on screen: see update()
     try {
       await new Promise((ok, no) => eff.initRuntime(BASE + 'effekseer.wasm', ok, () => no(new Error('effekseer runtime'))));
       const ctx = eff.createContext(); ctx.init(this.gfx.renderer.getContext(), { instanceMaxCount: 2000, squareMaxCount: 6000 });
@@ -41,7 +41,7 @@ export class Fx {
       // an effect that neither loads nor fails (a host that answers with an error page) must not hold the game up
       await Promise.all(names.map(n => new Promise((ok) => { const late = setTimeout(() => { console.warn('effect not loaded in time:', n); ok(); }, 12000); const e = ctx.loadEffect(BASE + 'fx/' + FILES[n] + '.efkefc', 1, () => { clearTimeout(late); this.effects[n] = e; onProgress?.(++done / names.length); ok(); }, () => { clearTimeout(late); console.warn('effect not loaded:', n); ok(); }); })));
       this.ctx = ctx; return true;
-    } catch (e) { console.warn('Effekseer off:', e.message); return false; }
+    } catch (e) { console.warn('Effekseer off:', e.message); return false; } finally { this.busy = false; this.gfx.renderer.resetState(); }
   }
 
   // name: seal | hit | impact | light | water | arrow. Falls back to our own sparks if Effekseer is not there.
@@ -73,6 +73,7 @@ export class Fx {
   }
 
   update(dt) {
+    if (this.busy) this.gfx.renderer.resetState();   // its pictures arrive between two of ours and leave GL in their own state
     if (this.ctx) { this.ctx.update(dt * 60); for (let i = this.live.length - 1; i >= 0; i--) { const l = this.live[i]; l.t += dt; if (!l.h.exists || l.t > 12) { if (l.h.exists) l.h.stop(); this.live.splice(i, 1); } } }
     const { p, c, s, vel, life, max, grav, col, size0, N } = this;
     for (let i = 0; i < N; i++) {

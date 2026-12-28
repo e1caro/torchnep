@@ -10,6 +10,7 @@
 //   badgeSign({ w = 1.6 })   enamel plate and blue lamp, child `lamp` (flash it with .visible); origin at the middle of its back; anchor lamp
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
+import { colours } from './juntos.js';
 import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
 import { escribe, lienzo, mano } from './rotulo.js';
 const XIL = mano('bodega', { w: 27, h: 0.4, an: 0.92, f: 0.5, bote: 1.6, gira: 1 }), LETRA = mano('bastarda', { el: 0.06, an: 0.86, nib: 14 });   // letters cut in wood for the big lines, and the clerk's round hand
@@ -86,7 +87,7 @@ class Base {
   lamp(x, y, z, o = {}) { const p = V(x, y, z).applyMatrix4(this.m); this.lights.push({ pos: [p.x, p.y, p.z], color: 0xffb45e, intensity: 1, range: 9, ...o }); }
   mark(name, x, y, z) { this.anchors[name] = V(x, y, z).applyMatrix4(this.m).toArray(); }
   done(name) { const G = new THREE.Group(); G.name = name;
-    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); if (this.M[mat].vertexColors) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.p.length).fill(1), 3)); b.setIndex(g.i);
+    for (const [mat, g] of this.g) { if (!g.i.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2)); if (colours(this.M[mat])) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.p.length).fill(1), 3)); b.setIndex(g.i);
       const m = new THREE.Mesh(b, this.M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; G.add(m); }
     Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G; }
 }

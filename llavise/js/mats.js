@@ -11,6 +11,7 @@
 // Rows run upwards (row 0 is v = 0), and everything wraps. UVs are metres: repeat = 1 / METRES[name].
 import * as THREE from 'three';
 import { cargaObjetos } from './objetos.js';
+import { juntos } from './juntos.js';
 
 /** Metres covered by one copy of each pattern (square). */
 export const METRES = {
@@ -583,14 +584,18 @@ function grainTex(aniso) {
  *  relief (the joints between setts and bricks hide behind the stones when seen along the street).
  *  grain: strength of the shared grain sheet, gscale: its copies per copy of the pattern; relief: depth of the height map as a
  *  fraction of the pattern's width (the height is in the alpha of the normal map). */
+/** The numbers of a shared program, declared and handed over. */
+function uniforms(sh, U) { Object.assign(sh.uniforms, U); sh.fragmentShader = `uniform float ${Object.keys(U).join(', ')};\n` + sh.fragmentShader; }
 function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale = 5.3, tiles = 0, lean = 0.02, tone = 0.1, heal = null, grain = 0, gscale = 6, grainTex: GT = null, relief = 0 }) {
   const f = x => Number(x).toFixed(4), key = `llavise|${macro}|${mscale}|${rough}|${detail}|${dscale}|${tiles}|${lean}|${tone}|${heal}|${grain}|${gscale}|${relief}`, paint = heal !== null && new THREE.Color(heal);
   if (!GT) grain = 0;
+  // low and medium: the numbers go as uniforms and the surfaces of a kind share one program (js/juntos.js); there without the grain an amount is 0
+  const J = juntos() && !relief, U = {}, n = J ? (k, x) => { U['ju' + k] = { value: Number(x) }; return 'ju' + k; } : (k, x) => f(x), has = { grain: J ? !tiles : grain };
   // with relief, every map is read a little to one side of where the surface says
   const uv = n => relief ? `( v${n}Uv + lvOff )` : `v${n}Uv`, shift = c => relief ? c.replace(/\bv(Map|NormalMap|RoughnessMap|MetalnessMap|EmissiveMap)Uv\b/g, '( v$1Uv + lvOff )') : c, CH = THREE.ShaderChunk;
   mat.onBeforeCompile = sh => {
-    if (grain) sh.uniforms.lvGrain = { value: GT };
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${grain ? 'uniform sampler2D lvGrain;' : ''}
+    if (has.grain) sh.uniforms.lvGrain = { value: GT };
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${has.grain ? 'uniform sampler2D lvGrain;' : ''}
       void main() {`).replace('#include <map_fragment>', `${relief ? `
       vec2 lvOff = vec2( 0.0 );
       {
@@ -610,27 +615,28 @@ function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale =
       }` : ''}
       ${shift(CH.map_fragment)}
       diffuseColor.a = opacity;
-      float lvM = texture2D( map, mat2( 0.8, 0.6, -0.6, 0.8 ) * vMapUv * ${f(mscale)} + 0.37 ).a - 0.5;
-      ${paint ? `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${f(paint.r)}, ${f(paint.g)}, ${f(paint.b)} ), texture2D( normalMap, vNormalMapUv ).a * smoothstep( 0.1, 0.0, lvM ) );` : ''}
-      diffuseColor.rgb *= 1.0 + lvM * ${f(macro * 2)};
-      ${tiles ? `vec2 lvT = vMapUv * ${f(tiles)}; vec2 lvC = mod( floor( lvT ), 1021.0 );
+      float lvM = texture2D( map, mat2( 0.8, 0.6, -0.6, 0.8 ) * vMapUv * ${n('Ms', mscale)} + 0.37 ).a - 0.5;
+      ${paint ? `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${n('Pr', paint.r)}, ${n('Pg', paint.g)}, ${n('Pb', paint.b)} ), texture2D( normalMap, vNormalMapUv ).a * smoothstep( 0.1, 0.0, lvM ) );` : ''}
+      diffuseColor.rgb *= 1.0 + lvM * ${n('Ma', macro * 2)};
+      ${tiles ? `vec2 lvT = vMapUv * ${n('Ti', tiles)}; vec2 lvC = mod( floor( lvT ), 1021.0 );
       vec3 lvH = fract( sin( vec3( dot( lvC, vec2( 12.9898, 78.233 ) ), dot( lvC, vec2( 39.346, 11.135 ) ), dot( lvC, vec2( 73.156, 52.235 ) ) ) ) * 43758.5453 ) - 0.5;
       vec2 lvW = fwidth( lvT ); lvH *= 1.0 - smoothstep( 0.2, 0.8, max( lvW.x, lvW.y ) );
-      diffuseColor.rgb *= 1.0 + lvH.z * ${f(tone * 2)};` : ''}
-      ${grain ? `vec2 lvGw = fwidth( vMapUv * ${f(gscale)} ); float lvGf = ${f(grain)} * ( 1.0 - smoothstep( 0.1, 0.45, max( lvGw.x, lvGw.y ) ) );
-      vec4 lvG = texture2D( lvGrain, mat2( 0.96, 0.28, -0.28, 0.96 ) * ${uv('Map')} * ${f(gscale)} );
+      diffuseColor.rgb *= 1.0 + lvH.z * ${n('To', tone * 2)};` : ''}
+      ${has.grain ? `vec2 lvGw = fwidth( vMapUv * ${n('Gs', gscale)} ); float lvGf = ${n('Gr', grain)} * ( 1.0 - smoothstep( 0.1, 0.45, max( lvGw.x, lvGw.y ) ) );
+      vec4 lvG = texture2D( lvGrain, mat2( 0.96, 0.28, -0.28, 0.96 ) * ${uv('Map')} * ${n('Gs', gscale)} );
       diffuseColor.rgb *= 1.0 + ( lvG.z - 0.5 ) * 0.3 * lvGf;` : ''}`)
       .replace('#include <roughnessmap_fragment>', `${shift(CH.roughnessmap_fragment)}
-      roughnessFactor = clamp( roughnessFactor + lvM * ${f(rough * 2)}${grain ? ' + ( lvG.w - 0.5 ) * 0.22 * lvGf' : ''}, 0.05, 1.0 );`)
+      roughnessFactor = clamp( roughnessFactor + lvM * ${n('Ro', rough * 2)}${has.grain ? ' + ( lvG.w - 0.5 ) * 0.22 * lvGf' : ''}, 0.05, 1.0 );`)
       .replace('#include <metalnessmap_fragment>', shift(CH.metalnessmap_fragment))
-      .replace('#include <emissivemap_fragment>', shift(CH.emissivemap_fragment))
+      .replace('#include <emissivemap_fragment>', J ? 'totalEmissiveRadiance *= sampledDiffuseColor.rgb;' : shift(CH.emissivemap_fragment))
       .replace('#include <normal_fragment_maps>', shift(CH.normal_fragment_maps).replace('mapN.xy *= normalScale;', `
-      ${detail ? `vec2 lvN = texture2D( normalMap, vec2( -vNormalMapUv.y, vNormalMapUv.x ) * ${f(dscale)} + 0.21 ).xy * 2.0 - 1.0; mapN.xy += vec2( lvN.y, -lvN.x ) * ${f(detail)};` : ''}
-      ${tiles ? `mapN.xy += lvH.xy * ${f(lean * 2)};` : ''}
-      ${grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
+      ${detail ? `vec2 lvN = texture2D( normalMap, vec2( -vNormalMapUv.y, vNormalMapUv.x ) * ${n('Ds', dscale)} + 0.21 ).xy * 2.0 - 1.0; mapN.xy += vec2( lvN.y, -lvN.x ) * ${n('De', detail)};` : ''}
+      ${tiles ? `mapN.xy += lvH.xy * ${n('Le', lean * 2)};` : ''}
+      ${has.grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
       mapN.xy *= normalScale;`));
+    if (J) uniforms(sh, U);
   };
-  mat.customProgramCacheKey = () => key;
+  if (J) { mat.userData.propio = true; mat.customProgramCacheKey = () => `llavise|j|${tiles ? 1 : 0}|${detail ? 1 : 0}|${paint ? 1 : 0}`; } else mat.customProgramCacheKey = () => key;
 }
 
 // ───────────────────────────── surfaces carved and lit in Blender ─────────────────────────────
@@ -668,17 +674,19 @@ function groundTex(aniso) {
  *  (more of it low down, where the damp climbs). Everything is read in world space, so two houses never wear the same stain. */
 function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relief = 0, fine = true }) {
   const f = x => Number(x).toFixed(4), { macro = 0, dirt = 0, drip = 0, rot = 0, floor = 0, fixed = 0, metal = 0, paint = null, grain = 0 } = o, P = paint !== null && new THREE.Color(paint), CH = THREE.ShaderChunk, bite = rot && brick;
+  const J = juntos() && !relief, U = {}, n = J ? (k, x) => { U['ju' + k] = { value: Number(x) }; return 'ju' + k; } : (k, x) => f(x), kind = floor ? 'suelo' : bite ? 'muro' : fixed ? 'mueble' : 'fabrica';   // as in enrich: one program for each kind of surface
+  const has = J ? { paint: kind === 'muro', dirt: kind !== 'suelo', drip: kind === 'muro' || kind === 'fabrica', grain: true, metal: kind === 'mueble' } : { paint: P, dirt, drip, grain, metal }, Q3 = P || new THREE.Color(0); if (J) mat.metalnessMap = null;
   const key = `carved|${metres}|${macro}|${dirt}|${drip}|${bite ? rot : 0}|${floor}|${fixed}|${metal}|${paint}|${grain}|${relief}|${fine}`;
   const uv = n => relief ? `( v${n}Uv + lvOff )` : `v${n}Uv`, shift = c => relief ? c.replace(/\bv(Map|NormalMap|RoughnessMap|MetalnessMap)Uv\b/g, '( v$1Uv + lvOff )') : c;
   mat.onBeforeCompile = sh => {
-    sh.uniforms.lvNoise = { value: ND }; if (grain) sh.uniforms.lvGrain = { value: GT }; if (bite) { sh.uniforms.lvBrick = { value: brick.map }; if (fine) sh.uniforms.lvBrickN = { value: brick.normalMap }; }
+    sh.uniforms.lvNoise = { value: ND }; if (has.grain) sh.uniforms.lvGrain = { value: GT }; if (bite) { sh.uniforms.lvBrick = { value: brick.map }; if (fine) sh.uniforms.lvBrickN = { value: brick.normalMap }; }
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 lvW;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 lvP = vec4( transformed, 1.0 );
       #ifdef USE_INSTANCING
         lvP = instanceMatrix * lvP;
       #endif
       lvW = ( modelMatrix * lvP ).xyz; }`);
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 lvW; uniform sampler2D lvNoise; ${grain ? 'uniform sampler2D lvGrain;' : ''} ${bite ? `uniform sampler2D lvBrick; ${fine ? 'uniform sampler2D lvBrickN;' : ''}` : ''}
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 lvW; uniform sampler2D lvNoise; ${has.grain ? 'uniform sampler2D lvGrain;' : ''} ${bite ? `uniform sampler2D lvBrick; ${fine ? 'uniform sampler2D lvBrickN;' : ''}` : ''}
       void main() {`).replace('#include <map_fragment>', `${relief ? `
       vec2 lvOff = vec2( 0.0 );
       {
@@ -699,30 +707,30 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
       diffuseColor.a = opacity;
       vec4 lvR = texture2D( roughnessMap, ${uv('RoughnessMap')} );
       vec3 lvNw = normalize( cross( dFdx( lvW ), dFdy( lvW ) ) ); float lvWall = 1.0 - smoothstep( 0.35, 0.7, abs( lvNw.y ) ), lvY = lvW.y;
-      vec2 lvU = ${fixed ? `vMapUv * ${f(metres)}` : floor ? 'lvW.xz' : 'abs( lvNw.y ) > 0.7 ? lvW.xz : vec2( abs( lvNw.x ) * 1.07 > abs( lvNw.z ) ? lvW.z : lvW.x, lvW.y )'};
+      vec2 lvU = ${fixed ? `vMapUv * ${n('Me', metres)}` : floor ? 'lvW.xz' : 'abs( lvNw.y ) > 0.7 ? lvW.xz : vec2( abs( lvNw.x ) * 1.07 > abs( lvNw.z ) ? lvW.z : lvW.x, lvW.y )'};
       vec4 lvA1 = texture2D( lvNoise, lvU * 0.083 ), lvA2 = texture2D( lvNoise, vec2( 0.8 * lvU.x - 0.6 * lvU.y, 0.6 * lvU.x + 0.8 * lvU.y ) * 0.47 + 0.31 );
-      float lvM = lvA1.r - 0.5, lvRough = 0.0, lvBite = 0.0, lvBare = 0.0, lvSky = ${metal ? '1.0' : 'lvR.b'};
-      ${P ? `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${f(P.r)}, ${f(P.g)}, ${f(P.b)} ), lvR.r * smoothstep( 0.62, 0.50, lvA2.r ) );` : ''}
-      diffuseColor.rgb *= 1.0 + lvM * ${f(macro * 1.3)} + ( lvA2.r - 0.5 ) * ${f(macro * 0.8)};
+      float lvM = lvA1.r - 0.5, lvRough = 0.0, lvBite = 0.0, lvBare = 0.0, lvSky = ${J && has.metal ? `mix( lvR.b, 1.0, ${n('Mt', metal)} )` : metal ? '1.0' : 'lvR.b'};
+      ${has.paint ? `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${n('Pr', Q3.r)}, ${n('Pg', Q3.g)}, ${n('Pb', Q3.b)} ), ${J ? n('Pa', P ? 1 : 0) + ' * ' : ''}lvR.r * smoothstep( 0.62, 0.50, lvA2.r ) );` : ''}
+      diffuseColor.rgb *= 1.0 + lvM * ${n('M1', macro * 1.3)} + ( lvA2.r - 0.5 ) * ${n('M2', macro * 0.8)};
       ${floor ? `float lvSt = smoothstep( 0.55, 0.95, lvA1.g * 0.65 + lvA2.g * 0.35 ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.74, 0.71, 0.67 ), lvSt ); lvRough += lvSt * 0.06 - 0.16 * smoothstep( 0.45, 0.85, lvA1.r * 0.6 + lvA2.a * 0.4 );` : ''}
-      ${bite ? `float lvLow = lvWall * smoothstep( 1.5, 0.1, lvY ) * step( -0.3, lvY ), lvF = lvA1.g * 0.52 + lvA2.g * 0.34 + lvA2.a * 0.14, lvT = ${f(1.0 - 0.21 * rot)} - lvLow * ${f(0.13 * rot)}, lvTw = max( fwidth( lvF ), 0.006 );
+      ${bite ? `float lvLow = lvWall * smoothstep( 1.5, 0.1, lvY ) * step( -0.3, lvY ), lvF = lvA1.g * 0.52 + lvA2.g * 0.34 + lvA2.a * 0.14, lvT = ${n('R1', 1.0 - 0.21 * rot)} - lvLow * ${n('R2', 0.13 * rot)}, lvTw = max( fwidth( lvF ), 0.006 );
       lvBare = smoothstep( lvT, lvT + lvTw, lvF ) * lvWall; lvBite = smoothstep( lvT + 0.055, lvT + 0.055 + lvTw, lvF + ( lvA2.b - 0.5 ) * 0.03 ) * lvWall;
       float lvRim = smoothstep( lvT - 0.03, lvT, lvF ) * ( 1.0 - lvBare ) * lvWall;
       if ( lvBare > 0.0 ) { vec3 lvPl = mix( vec3( 0.50, 0.425, 0.325 ), vec3( 0.36, 0.30, 0.225 ), lvA2.a ) * ( 0.75 + 0.5 * texture2D( lvNoise, lvU * 2.7 ).a ); diffuseColor.rgb = mix( diffuseColor.rgb, lvPl, lvBare ); }
       diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.86, 0.82, 0.75 ), lvRim );
-      vec2 lvBu = vMapUv * ${f(metres / METRES.ladrillo)}; diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( lvBrick, lvBu ).rgb * 0.86, lvBite ); lvRough += lvBare * 0.1; lvSky = mix( lvSky, 1.0, lvBare );` : ''}
-      ${dirt ? `float lvFoot = step( -0.3, lvY ) * lvWall * ( smoothstep( 0.75, 0.0, lvY - 0.55 * lvA2.r - 0.45 * lvA1.r + 0.35 ) * 0.75 + 0.55 * smoothstep( 0.16, 0.0, lvY ) );
-      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.50, 0.44, 0.36 ), min( lvFoot, 1.0 ) * ${f(dirt)} ); lvRough += lvFoot * 0.06;` : ''}
-      ${drip ? `float lvDr = smoothstep( 0.55, 1.0, lvA1.b ) * lvWall * smoothstep( 0.2, 0.9, lvA2.r * 0.5 + lvA1.a * 0.5 ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.65, 0.57 ), lvDr * ${f(drip)} );
-      diffuseColor.rgb *= 1.0 - 0.22 * ( 1.0 - lvWall ) * step( 0.3, lvY ) * lvA2.g;` : ''}
-      ${grain ? `vec2 lvGw = fwidth( vMapUv * ${f(metres / 0.3)} ); float lvGf = ${f(grain)} * ( 1.0 - smoothstep( 0.1, 0.45, max( lvGw.x, lvGw.y ) ) );
-      vec4 lvG = texture2D( lvGrain, mat2( 0.96, 0.28, -0.28, 0.96 ) * ${uv('Map')} * ${f(metres / 0.3)} );
+      vec2 lvBu = vMapUv * ${n('Bu', metres / METRES.ladrillo)}; diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( lvBrick, lvBu ).rgb * 0.86, lvBite ); lvRough += lvBare * 0.1; lvSky = mix( lvSky, 1.0, lvBare );` : ''}
+      ${has.dirt ? `float lvFoot = step( -0.3, lvY ) * lvWall * ( smoothstep( 0.75, 0.0, lvY - 0.55 * lvA2.r - 0.45 * lvA1.r + 0.35 ) * 0.75 + 0.55 * smoothstep( 0.16, 0.0, lvY ) );
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.50, 0.44, 0.36 ), min( lvFoot, 1.0 ) * ${n('Di', dirt)} ); lvRough += lvFoot * ${J ? n('Dr', dirt ? 0.06 : 0) : '0.06'};` : ''}
+      ${has.drip ? `float lvDr = smoothstep( 0.55, 1.0, lvA1.b ) * lvWall * smoothstep( 0.2, 0.9, lvA2.r * 0.5 + lvA1.a * 0.5 ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.65, 0.57 ), lvDr * ${n('Dp', drip)} );
+      diffuseColor.rgb *= 1.0 - ${J ? n('Dt', drip ? 0.22 : 0) : '0.22'} * ( 1.0 - lvWall ) * step( 0.3, lvY ) * lvA2.g;` : ''}
+      ${has.grain ? `vec2 lvGw = fwidth( vMapUv * ${n('Gs', metres / 0.3)} ); float lvGf = ${n('Gr', grain)} * ( 1.0 - smoothstep( 0.1, 0.45, max( lvGw.x, lvGw.y ) ) );
+      vec4 lvG = texture2D( lvGrain, mat2( 0.96, 0.28, -0.28, 0.96 ) * ${uv('Map')} * ${n('Gs', metres / 0.3)} );
       diffuseColor.rgb *= 1.0 + ( lvG.z - 0.5 ) * 0.3 * lvGf;` : ''}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp( roughness * lvR.g + lvM * ${f(macro * 0.5)} + lvRough${grain ? ' + ( lvG.w - 0.5 ) * 0.22 * lvGf' : ''}, 0.05, 1.0 );`)
-      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness${metal ? ' * lvR.b' : ''};`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp( roughness * lvR.g + lvM * ${n('M3', macro * 0.5)} + lvRough${has.grain ? ' + ( lvG.w - 0.5 ) * 0.22 * lvGf' : ''}, 0.05, 1.0 );`)
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness${J && has.metal ? ` * mix( 1.0, lvR.b, ${n('Mt', metal)} )` : metal ? ' * lvR.b' : ''};`)
       .replace('#include <normal_fragment_maps>', shift(CH.normal_fragment_maps).replace('mapN.xy *= normalScale;', `
       ${bite ? `mapN.xy *= 1.0 - lvBare; ${fine ? 'if ( lvBite > 0.0 ) mapN.xy = mix( mapN.xy, texture2D( lvBrickN, lvBu ).xy * 2.0 - 1.0, lvBite );' : ''}` : ''}
-      ${grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
+      ${has.grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
       mapN.xy *= normalScale;`) + (bite ? `
       { // the lip of the plaster: the step in the height turns the normal
         float lvE = 1.0 - smoothstep( 5.0, 14.0, length( vViewPosition ) ); if ( lvE > 0.0 ) {
@@ -730,8 +738,9 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
         vec3 lvN1 = abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ); float lvNl = dot( lvN1, lvN1 ); if ( lvNl > 0.0 ) normal = lvN1 * inversesqrt( lvNl ); } }` : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       reflectedLight.indirectDiffuse *= lvSky; reflectedLight.indirectSpecular *= mix( 1.0, lvSky, 0.7 ); reflectedLight.directSpecular *= 0.4 + 0.6 * lvSky;`);
+    if (J) { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= sampledDiffuseColor.rgb;'); uniforms(sh, U); }   // the inside of a shop (tiendas/kit.js, calida) gives back its own colour
   };
-  mat.customProgramCacheKey = () => key;
+  if (J) { mat.userData.propio = true; mat.customProgramCacheKey = () => `carved|j|${kind}|${fine}`; } else mat.customProgramCacheKey = () => key;
 }
 
 /** Fills the carved materials of M with their pictures. A surface whose files do not come is left to the painter. */

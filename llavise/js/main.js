@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
+import { juntos } from './juntos.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
@@ -25,12 +26,13 @@ async function start(saved) {
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
     const gfx = eng.gfx = new Gfx(canvas); gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();
-    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, fine: Q.detail > 2, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
+    const { makeMaterials } = await import('./mats.js'); eng.M = makeMaterials({ quality: Q.tex, fine: Q.detail > 2, anisotropy: Math.min(Q.tex === 'low' ? 4 : Q.tex === 'med' ? 8 : 16, gfx.renderer.capabilities.getMaxAnisotropy()) }); await eng.M.ready; gfx.ask(Object.values(eng.M)); ui.boot(0.34, 'Despertando a la física (Jolt)'); await tick();
     await loadJolt(); eng.phys = new Phys(); ui.boot(0.44, 'Trazando los caminos (Recast)'); await tick();
     await loadRecast(); eng.nav = new Nav(); ui.boot(0.5, 'Labrando puertas y arcos'); await tick();
     const [{ makeKit }, { makeMonu }, { makeProps }] = await Promise.all([import('./kit.js'), import('./monu.js'), import('./props.js')]);
     eng.K = makeKit(eng.M); eng.U = makeMonu(eng.M); eng.P = makeProps(eng.M); try { eng.U2 = (await import('./monu2.js')).makeMonu2(eng.M); } catch (e) { console.warn('monu2 not there yet'); } ui.boot(0.62, 'Sacando chispas (Effekseer)'); await tick();
-    eng.fx = new Fx(gfx); await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
+    eng.fx = new Fx(gfx); if (!isTouch) await eng.fx.init(p => ui.boot(0.62 + 0.1 * p, 'Sacando chispas (Effekseer)'));
+    else { const wait = setInterval(() => { if (gfx.hold) return; clearInterval(wait); setTimeout(() => eng.fx.init(), 900); }, 300); }   // a phone makes its 24 shaders once there is something to look at: until then the sparks are our own
     // the people: lifelike rigged figures where there is one for the kind, the code-built figure otherwise
     ui.boot(0.72, 'Llamando a la gente'); await tick();
     try { const PP = await import('./people.js'), size = Q.tex === 'low' ? { maxTex: 512 } : Q.tex === 'med' ? { maxTex: 1024, dense: isTouch ? ['h_espe', 'b_jacket', ...(window.__fono && (navigator.deviceMemory ?? 4) > 4 ? FINE : [])] : true } : {};   // a good phone draws Espe herself as a computer does: she is always the nearest
@@ -50,6 +52,7 @@ async function start(saved) {
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     (await import('./tiendas.js')).install(eng);   // shops and taverns
     eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
+    if (juntos()) gfx.early();   // Espe's own shaders, while the first place is being built
     ui.boot(0.86, 'Abriendo la ciudad'); await tick();
   } catch (e) { console.error(e); ui.boot(1, 'No ha arrancao: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }
 
