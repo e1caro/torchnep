@@ -230,7 +230,7 @@ Mañara: «Y con hambre». Esto en Triana se llama fe de vida. Falta un testigo 
     Le pinta una calavera chica, con su sombra. Se lo piensa, y le pone un lacito.
     Valdés Leal: Es que está usté viva. Algo hay que hacer.
 - Espe: ¿Y esto vale?
-Mañara: Aquí, pa reírse un rato. Arriba, el día que alguien la mire a la cara y le diga su nombre, será verdá. Un papel no hace verdá na, hija. Le guarda el sitio. # give:fe de vida:1 # flag:fe_vida:true # codex:fe_vida
+Mañara: Aquí, pa reírse un rato. Arriba, el día que alguien la mire a la cara y le diga su nombre, será verdá. Un papel no hace verdá na, hija. Le guarda el sitio. # give:fe de vida:1 # codex:fe_vida
 ~ fe_vida = true
 Espe dobla el papel y se lo guarda donde llevaba las llaves de su casa.
 Eusebio: Perdonen ustedes. ¿De esos me haría usté otro? # sfx:crate
