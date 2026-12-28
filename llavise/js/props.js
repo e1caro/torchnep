@@ -405,9 +405,11 @@ export function makeProps(M) {
 
   // ---------------- light
   // Lantern: y = 0 at its foot, 0.88 tall
+  /** Small iron that goes with the lantern: painted with the iron of its own sheet, so that lantern, ring and chain are one draw. */
+  const forja = g => { const F = PZ.farol; if (!F) return [M.hierro, g]; const p = F.attributes.position, u = F.attributes.uv; let k = 0; for (let i = 0; i < p.count; i++) if (p.getY(i) < p.getY(k)) k = i; const q = g.attributes.uv, x = u.getX(k), y = u.getY(k); for (let i = 0; i < q.count; i++) q.setXY(i, x, y); for (const n in F.attributes) if (!g.attributes[n]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q.count * F.attributes[n].itemSize).fill(1), F.attributes[n].itemSize)); return [M.enseres, g]; };
   const lantern = (b, { ring = false } = {}) => {
     const q = Math.SQRT2, sq = { flat: true, phase: PI / 4 };
-    if (piece(b, 'farol')) { b.add(M.vidrio, lathe([[0.108 * q, 0.13], [0.184 * q, 0.495]], 4, sq)); if (ring) b.add(M.hierro, torus(0.035, 0.007, 8, 3), 0, 0.885, 0); b.light(0, 0.32, 0); return; }
+    if (piece(b, 'farol')) { b.add(M.vidrio, lathe([[0.108 * q, 0.13], [0.184 * q, 0.495]], 4, sq)); if (ring) b.add(...forja(torus(0.035, 0.007, 8, 3)), 0, 0.885, 0); b.light(0, 0.32, 0); return; }
     b.add(M.hierro, lathe([[0.05, 0], [0.045, 0.06], [0.125 * q, 0.1], [0.125 * q, 0.125]], 4, sq));
     b.add(M.vidrio, lathe([[0.108 * q, 0.125], [0.186 * q, 0.5]], 4, sq));
     for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2, s = sin(a), c = cos(a), r0 = 0.113 * q, r1 = 0.191 * q; b.add(M.hierro, rod([s * r0, 0.12, c * r0], [s * r1, 0.5, c * r1], 0.013, 3)); b.add(M.hierro, lathe([[0.02, 0], [0, 0.085]], 3), s * 0.21 * q, 0.535, c * 0.21 * q); const a2 = a + PI / 2, m = 0.17 * q; b.add(M.hierro, rod([s * m, 0.405, c * m], [sin(a2) * m, 0.405, cos(a2) * m], 0.007, 3)); }
@@ -415,6 +417,8 @@ export function makeProps(M) {
     if (ring) b.add(M.hierro, torus(0.035, 0.007, 8, 3), 0, 0.8, 0); else { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; b.add(M.hierro, lathe([[0.012, 0], [0, 0.075]], 3), sin(a) * 0.045, 0.737, cos(a) * 0.045, cos(a) * 0.4, 0, -sin(a) * 0.4); } b.add(M.hierro, lathe([[0.018, 0.76], [0.024, 0.8], [0, 0.875]], 4)); }
     b.light(0, 0.32, 0);
   };
+  /** A lantern by itself, its glass of another material: y 0 at the middle of the glass. eslabones: links of chain over it. */
+  P.linterna = ({ vidrio = M.vidrio, eslabones = 0 } = {}) => { const b = new Build(); b.m.makeTranslation(0, -0.32, 0); lantern(b, { ring: true }); for (let i = 0; i < eslabones; i++) b.add(...forja(torus(0.028, 0.0055, half() ? 5 : 8, half() ? 3 : 4)), 0, 0.965 + i * 0.092, 0, 0, i % 2 ? PI / 2 : 0, 0, [0.7, 1.9, 1]); const G = b.group('linterna'); G.traverse(o => { if (o.isMesh && o.material === M.vidrio) o.material = vidrio; }); return G; };
   P.farol = ({ kind = 'post' } = {}) => {
     const b = new Build();
     if (kind === 'post' || kind === 'post2') {
@@ -435,7 +439,7 @@ export function makeProps(M) {
       b.at(0, 0.09, 0.5, 0, 0, 0, 0.9, lantern);
     } else { // hanging: origin is the hook; the lantern swings from it
       b.add(M.hierro, lathe([[0.05, -0.03], [0.05, 0]], 6)); b.add(M.hierro, torus(0.025, 0.006, 6, 3), 0, -0.045, 0); const L = new Build(); L.m.makeTranslation(0, -1.48, 0);
-      for (let i = 0; i < 7; i++) { const g = torus(0.028, 0.0055, 4, 3); L.stack.push(L.m); L.m = new THREE.Matrix4(); L.add(M.hierro, g, 0, -0.09 - i * 0.092, 0, 0, i % 2 ? PI / 2 : 0, 0, [0.7, 1.9, 1]); L.m = L.stack.pop(); }
+      for (let i = 0; i < 7; i++) { const g = torus(0.028, 0.0055, 4, 3); L.stack.push(L.m); L.m = new THREE.Matrix4(); L.add(...forja(g), 0, -0.09 - i * 0.092, 0, 0, i % 2 ? PI / 2 : 0, 0, [0.7, 1.9, 1]); L.m = L.stack.pop(); }
       lantern(L, { ring: true }); b.ud.lights = L.ud.lights; const G = b.group('farol'); moving(G, L, 'lantern'); G.userData.anchors.hook = [0, 0, 0]; return G;
     }
     return b.group('farol');

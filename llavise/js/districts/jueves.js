@@ -64,7 +64,7 @@ function laguna(w, [x, z]) {
     put(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 9), stone, cx, 11.6, cz); put(new THREE.SphereGeometry(0.46, 10, 8), stone, cx, 12.35, cz).scale.set(1.15, 0.7, 0.75); put(new THREE.SphereGeometry(0.24, 10, 8), stone, cx, 12.95, cz); const arm = put(new THREE.CylinderGeometry(0.1, 0.16, 1.5, 7), stone, cx + s * 0.62, 11.7, cz + 0.1); arm.rotation.z = s * (s < 0 ? 0.25 : -0.9);
     w.shaft([x + cx, 40, z + cz], { r: 5, h: 40, color: 0x2c3c66 });
   }
-  w.root.add(G);
+  w.root.add(funde(G));
 }
 
 export default {
@@ -289,7 +289,8 @@ function lettering(w, text, W, H, x, y, z) {
   for (const s of [0, Math.PI]) { const geo = new THREE.PlaneGeometry(W, H, 16, 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.7 * (s ? -1 : 1)) * 0.07 * (s ? -1 : 1) + 0.006); geo.computeVertexNormals(); const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = s; q.castShadow = !s; q.receiveShadow = true; w.root.add(q); }
 }
 
-function lanternMesh(w, mat, k = 1) {
+function lanternMesh(w, mat, k = 1, eslabones = 0) {
+  if (w.M.enseres && w.P.linterna) { const L = new THREE.Group(), q = w.P.linterna({ vidrio: mat, eslabones }); for (const o of [...q.children]) L.add(o); L.traverse(o => { if (o.isMesh) o.castShadow = o.material !== mat; }); L.scale.setScalar(k * 0.86); return L; }
   const G = new THREE.Group(), f = w.M.hierro, b = (m, s, p) => { const q = new THREE.Mesh(new THREE.BoxGeometry(...s), m); q.position.set(...p); G.add(q); };
   b(mat, [0.2, 0.32, 0.2], [0, 0, 0]); b(f, [0.28, 0.04, 0.28], [0, -0.18, 0]); b(f, [0.3, 0.05, 0.3], [0, 0.18, 0]); b(f, [0.18, 0.08, 0.18], [0, 0.24, 0]); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b(f, [0.025, 0.34, 0.025], [x * 0.115, 0, z * 0.115]);
   b(f, [0.03, 0.14, 0.03], [0, 0.33, 0]); b(f, [0.1, 0.03, 0.03], [0, 0.36, 0]); G.scale.setScalar(k); return funde(G);
@@ -297,8 +298,8 @@ function lanternMesh(w, mat, k = 1) {
 
 /** One of the Office's watching lanterns: hangs on a chain from a bracket, can be put out. */
 function eye(w, x, y, z) {
-  const mat = mats(w).cold.clone(), g = lanternMesh(w, mat, 1.25), [gx, gz] = w.at(x, z); g.position.set(gx, y, gz); w.root.add(g);
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.15, 5), w.M.hierro); c.position.set(gx, y + 1.0, gz); w.root.add(c); w.box('hierro', [0.95, 0.05, 0.05], [x + 0.42, y + 1.56, z], 0, { collide: false });
+  const mat = mats(w).cold.clone(), g = lanternMesh(w, mat, 1.25, 9), [gx, gz] = w.at(x, z); g.position.set(gx, y, gz); w.root.add(g);
+  w.box('hierro', [0.95, 0.05, 0.05], [x + 0.42, y + 1.56, z], 0, { collide: false });
   return { mat, g, pos: g.position, lamp: w.lamp([x, y, z], { color: COLD, intensity: 0.9, range: 9 }), out: false };
 }
 
