@@ -81,7 +81,7 @@ export default {
     [[-21.3, 1], [-20.5, 2], [-19.1, 3], [-16.4, 4], [-15.6, 4], [-14.8, 4]].forEach(([x, st], i) => w.add(U2.wanted({ stage: st, seed: i + 1 }), x, 19.27, 0, 1.25 + (i % 2) * 0.05)); w.add(U2.buzon(), -11, 22.8, 180);
     // steel by the door: a rack of rapiers, and the halberds of the guard at the way out to the yard
     { const rack = (x, z) => { for (const y of [0.35, 1.0]) box('madera', 1.5, 0.07, 0.16, x, y, z, 0, deco); for (const s of [-0.75, 0.75]) box('madera', 0.07, 1.1, 0.18, x + s, 0.55, z, 0, deco);
-        for (let i = 0; i < 6; i++) { const X = x - 0.55 + i * 0.22; box('negro', 0.035, 0.85, 0.03, X, 0.62, z, 0, deco); box('laton', 0.18, 0.025, 0.025, X, 1.07, z, 0, deco); box('laton', 0.02, 0.13, 0.06, X + 0.05, 1.13, z, 0, deco); box('hierro', 0.03, 0.17, 0.03, X, 1.16, z, 0, deco); } };
+        for (let i = 0; i < 6; i++) { const X = x - 0.55 + i * 0.22; box('negro', 0.035, 0.85, 0.03, X, 0.62, z, 0, deco); box('bronce', 0.18, 0.025, 0.025, X, 1.07, z, 0, deco); box('bronce', 0.02, 0.13, 0.06, X + 0.05, 1.13, z, 0, deco); box('hierro', 0.03, 0.17, 0.03, X, 1.16, z, 0, deco); } };
       const halberd = (x, z) => { box('madera', 0.045, 2.3, 0.045, x, 1.15, z, 0, deco); box('hierro', 0.035, 0.42, 0.02, x, 2.48, z, 0, deco); box('hierro', 0.24, 0.3, 0.02, x + 0.14, 2.2, z, 0, deco); box('hierro', 0.16, 0.06, 0.02, x - 0.1, 2.24, z, 0, deco); };
       rack(-19.6 + 6.9, 19.5); for (const i of [0, 1, 2]) halberd(-10.9 + i * 0.4, 19.45); }
     // the interview room: a table, two chairs, a desk lamp, and a confessional lattice with somebody behind it
@@ -124,14 +124,17 @@ export default {
     w.add(P.moto({}), -13.7, 32, 60, L); w.add(P.silla({ seed: 1 }), -20.6, 25.4, 70, L);
     box('madera', 1.5, 0.85, 0.7, -17, L + 0.42, 27.4); H.llavero = w.add(P.llavero({ n: 13 }), -17.2, 27.4, 0, L + 1.42); w.add(P.candil({}), -16.5, 27.4, 20, L + 0.85); box('madera', 0.04, 0.75, 0.04, -17.2, L + 1.2, 27.25, 0, deco); box('madera', 0.04, 0.04, 0.3, -17.2, L + 1.5, 27.35, 0, deco);
     lantern(-17, 33.4, 180, L, { k: 0.55, range: 7.5, hy: 2.5 }); sign('Decomisos', -15.2, L + 2.3, 33.36, 180);
-    w.door('decomisos', K.door({ w: 1.16, h: 2.26, kind: 'plank', t: T - 0.1 }), -17, 33.7, 180, { y: L, locked: true, pins: 3, kind: 'hierro', title: 'Decomisos, por dentro', needs: 'ganzuas', needsText: 'Las ganzúas están ahí mismo, encima de la mesa.' });
+    w.door('decomisos', K.door({ w: 1.56, h: 2.26, kind: 'plank', t: T - 0.1 }), -17, 33.7, 180, { y: L, locked: true, pins: 3, kind: 'hierro', title: 'Decomisos, por dentro', needs: 'ganzuas', needsText: 'Las ganzúas están ahí mismo, encima de la mesa.' });
 
-    room(-36, 34, -7.7, 37.6, { y: L, h: 3.6, n: [[-17, 1.2, 2.3], [-9, 2.6, 3.6]], s: [[-30, 2.62, 3.6], [-14.2, 2.4, 2.6], [-22.4, 1.8, 2.4]], e: [], w: [] });
+    room(-36, 34, -7.7, 37.6, { y: L, h: 3.6, n: [[-17, 1.6, 2.3], [-9, 2.6, 3.6]], s: [[-30, 2.62, 3.6], [-14.2, 2.4, 2.6], [-22.4, 1.8, 2.4]], e: [], w: [] });
     lantern(-26, 34, 0, L, { hy: 2.6 }); lantern(-12.2, 34, 0, L, { hy: 2.6, k: 0.9 }); lantern(-34.6, 37.6, 180, L, { hy: 2.6, k: 0.8 });
     room(-16, 38.2, -12.4, 41, { y: L, h: 2.9, s: [], e: [], w: [] }); cabinets(-14.2, 40.6, 180, 6, L, 2);   // dark: a filing room without a lamp
     room(-23.6, 38.2, -21.2, 40, { y: L, h: 2.6, s: [], e: [], w: [] });
     for (const x of [-28, -19.6]) { pier(x, 34.3, L, 3.6, 0.7); pier(x, 37.3, L, 3.6, 0.7); }
 
+    // a slope along a flight of steps, for the nav mesh alone (Recast takes steps this steep for ledges)
+    const slope = (x, z, wd, steps, rise, run, y) => { const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.08, len); w.addBox([wd, 0.1, Math.hypot(len, H1) + 0.2], [x, y + H1 / 2 + 0.06, z], 0, [a, 0, 0]); w.boxes.pop(); };
+    slope(-9, 30.8, 2.6, 20, 0.2, 0.32, L);
     // the deep cells (their turnkey's end is on the passage) and Mateo's chamber: z 37.6..51.1, then to 58.7
     const B = H.cellsB = w.add(U2.cellBlock({ cells: 6 }), -30, 44.35, 180, L);
     for (let i = 0; i < 6; i++) leafDoor('honda' + i, B, 'door' + i, B.anchor('lock' + i), { script: true, open: i === 3 });
@@ -185,7 +188,7 @@ export default {
 
     // ---------- down to the drowned postern ----------
     room(20.6, -12.7, 31, -9.3, { h: 4, n: [], e: [], s: [[29.5, 3, 4]] }); lantern(25.5, -12.7, 0, 0, { k: 0.8 });
-    const D = -6; w.add(K.stairs({ w: 3, steps: 30, rise: 0.2, run: 0.31, sides: false }), 29.5, -4.05, 0, D); box('losa', 3, 0.5, 0.7, 29.5, -0.25, -8.95);
+    const D = -6; w.add(K.stairs({ w: 3, steps: 30, rise: 0.2, run: 0.31, sides: false }), 29.5, -4.05, 0, D); box('losa', 3, 0.5, 0.7, 29.5, -0.25, -8.95); slope(29.5, -4.05, 3, 30, 0.2, 0.31, D);
     for (const x of [27.7, 31.3]) box('piedraHumeda', T, 10.5, 10.2, x, -1.25, -4.2); box('ladrillo', 4.2, 0.3, 10.2, 29.5, 4.15, -4.2, 0, { nav: false }); w.ground('losa', 28, 0.5, 31, 0.9, D);
     lantern(28, -3.6, 90, -3.2, { k: 0.6, range: 8 });
     const dh = 6.4; w.ground('losa', 17, 1.5, 37, 9, D); wall('x', 1.2, 16.4, 37.6, D, dh, [[29.5, 3, 3.2]], { mat: 'piedraHumeda' }); box('piedraHumeda', 4.2, 3.9, T, 29.5, 2.3, 1.2);
@@ -193,7 +196,8 @@ export default {
     wall('z', 16.7, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' }); wall('z', 37.3, 1.5, 19, D - 0.6, dh + 0.6, [], { mat: 'piedraHumeda' });
     wall('x', 19.3, 16.4, 37.6, D - 0.6, dh + 0.6, [[27, 5.55, 5.6]], { mat: 'piedraHumeda', floor: 'piedraHumeda' }); box('ladrillo', 21.2, 0.3, 18.7, 27, D + dh + 0.15, 10.2, 0, { nav: false });
     for (const x of [21, 33]) for (const z of [5, 12]) pier(x, z, D - 0.6, dh + 0.6, 1); w.water(17, 9.02, 37, 34, D - 0.12, { reflect: true });
-    w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); w.point('rueda', s.x, s.z, D - 0.6, 180); w.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
+    w.door('postigo', U2.sluice({ w: 4, h: 4 }), 27, 19.3, 180, { y: D - 0.6, script: true, lift: 3.4, speed: 1.1 }); for (const B2 of [w.boxes, w.navBoxes]) { const i = B2.findIndex(b => Math.abs(b.size[0] - 4) < 0.01 && Math.abs(b.size[2] - 0.2) < 0.01 && Math.abs(b.pos[2] - 19.3) < 0.01); if (i >= 0) B2.splice(i, 1); }   // the panel has its own moving box
+    { const h = w.doors.postigo.h; H.rueda = h.dyn('crank'); const s = h.anchor('stand'); w.point('rueda', s.x, s.z, D - 0.6, 180); w.point('ruedaMano', h.anchor('wheel').x, h.anchor('wheel').z, h.anchor('wheel').y); }
     lantern(17, 6, 90, D, { k: 0.7 }); lantern(37, 7.5, -90, D, { k: 0.7 }); for (let i = 0; i < 4; i++) w.dyn(P.barril({}), 18 + (i % 2) * 0.8, 2.4 + (i > 1 ? 0.8 : 0), 0, D); w.add(P.rejilla({}), 24, 8, 0, D + 0.02);
     // the buried river beyond
     w.ground('piedraHumeda', 21, 19.6, 33, 36, D - 0.6); for (const x of [20.7, 33.3]) box('piedraHumeda', T, 9, 16.6, x, D + 3.4, 27.9); box('piedraHumeda', 13.2, 9, T, 27, D + 3.4, 36.2); w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11 }); w.shaft([27, D + 7.3, 31]);

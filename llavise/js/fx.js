@@ -38,7 +38,8 @@ export class Fx {
       const ctx = eff.createContext(); ctx.init(this.gfx.renderer.getContext(), { instanceMaxCount: 2000, squareMaxCount: 6000 });
       ctx.setRestorationOfStatesFlag(false);
       const names = Object.keys(FILES); let done = 0;
-      await Promise.all(names.map(n => new Promise((ok) => { const e = ctx.loadEffect(BASE + 'fx/' + FILES[n] + '.efkefc', 1, () => { this.effects[n] = e; onProgress?.(++done / names.length); ok(); }, () => { console.warn('effect not loaded:', n); ok(); }); })));
+      // an effect that neither loads nor fails (a host that answers with an error page) must not hold the game up
+      await Promise.all(names.map(n => new Promise((ok) => { const late = setTimeout(() => { console.warn('effect not loaded in time:', n); ok(); }, 12000); const e = ctx.loadEffect(BASE + 'fx/' + FILES[n] + '.efkefc', 1, () => { clearTimeout(late); this.effects[n] = e; onProgress?.(++done / names.length); ok(); }, () => { clearTimeout(late); console.warn('effect not loaded:', n); ok(); }); })));
       this.ctx = ctx; return true;
     } catch (e) { console.warn('Effekseer off:', e.message); return false; }
   }

@@ -14,7 +14,7 @@ Espe: ¿Los del Alcázar? Esos los tengo yo vistos. Una bóveda, un estanque y c
 Madeja: Eso es arriba, que se acaban. Aquí abajo no se acaban.
 Espe: Cosas que no existen, número diecinueve: el sótano del sótano. ¿Y la vieja esa vive aquí? Po tendrá los huesos como pa escurrirlos.
 Madeja: Mi madre le traía aceite pal candil, una vez al año. A mí no me dejó venir nunca. Decía que a esa mujer se le debe la verdá, y que la verdá gasta mucho aceite.
-{ trust_lucero == 2: Espe: Bueno. Tenemos cédula, tenemos recao y tenemos un cura que se preocupa. Peores avisos he cogío yo. | Espe: Bueno. Una cédula prestá y un recao de un señor con guantes blancos. Peores avisos he cogío yo. Pocos. }
+{ trust_lucero == 2: Espe: Bueno. Tenemos cédula, tenemos recao y tenemos un cura que se preocupa. Peores avisos he cogío yo. | Espe: Bueno. Una cédula prestá y un recao de un señor demasiao educao. Peores avisos he cogío yo. Pocos. }
 -> END
 
 === paqui ===

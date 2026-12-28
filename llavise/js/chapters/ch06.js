@@ -103,7 +103,7 @@ export default {
         await g.until(() => {
           const n = peso(), dt = g.time - last; last = g.time; if (n !== shown) { shown = n; still = 0; g.ui.objective(`Pon trece arrobas justas en el plato (ahora hay ${n})`); g.sfx('organ_note', H.plate, { pitch: 0.5 + n / 26 }); if (n > JUSTO && !wrong) { wrong = true; aside(g, 'plomos_mal'); } } else still += dt;
           H.fuelleP.scale.y += (0.55 + 0.45 * Math.min(1.2, n / JUSTO) - H.fuelleP.scale.y) * 0.05; return n === JUSTO && still > 1;
-        }, { label: 'weights', bot: () => { if (peso() !== JUSTO) { for (const [i, dx] of [[2, -0.45], [3, 0.45]]) phys.setKinematic(H.pesas[i].l.handle, _v.set(H.plate.x + dx, H.pesas[i].home.y + 0.03, H.plate.z), _q.identity()); } } });
+        }, { label: 'weights', bot: () => { if (peso() !== JUSTO) { for (const [i, dx] of [[2, -0.45], [3, 0.45]]) phys.setKinematic(H.pesas[i].l.handle, _v.set(H.plate.x + dx, H.pesas[i].home.y + 0.03, H.plate.z - 0.85), _q.identity()); } } });
         lever.enabled = false; g.eng.game.setGoal(null); g.sfx('organ_wind', H.plate); await aside(g, 'plomos_bien'); g.objective('Gira la rueda de la válvula', 'pRueda'); await g.use('ruedaP', { at: H.ruedaP.clone().setY(1.2), label: 'Girar la rueda', r: 2.4 });
         g.sfx('grind', H.ruedaP); await g.wait(0.7); lacre(g, 1); await aside(g, 'lacre1');
       } },

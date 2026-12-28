@@ -329,7 +329,6 @@ Maese Pérez: Hija... Está usté sonando. Por primera vez. Dios mío, qué nota
 Madeja: Voy a salir por esa puerta. Voy a esperarlo. Y no voy a cerrar na.
 * [Sujetarla. «Así no. Así te apunta a ti también.»]
   ~ madeja_rage = "held"
-  # pose:espe:hold
   Espe: No. Mírame. Así no. Ahí fuera hay cuarenta faroles, y él está esperando justo eso. Así te apunta a ti también.
   Madeja: ¡Suéltame!
   Espe: No te suelto. Si quieres me pegas. Tengo mutua.

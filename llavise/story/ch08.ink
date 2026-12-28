@@ -274,7 +274,7 @@ Cabeza: Nadie llega. Seiscientos años ha que nadie llega. Hablad. ¿A qué ven�
     Cabeza: «Que se abra a quien traiga este papel». A la letra. ¡Escribano! No hay escribano. Escribid vos.
     -> sentencia
 = sentencia
-Espe escribe en la vuelta del número 1481. La cera de la vela cae sola encima, y la corona de piedra deja su marca. # sfx:edict # fx:seal:cabeza
+Espe escribe en la vuelta del número 1481. La cera de la vela cae sola encima, y la corona de piedra deja su marca. # sfx:edict # fx:seal:rey
 -> END
 
 === rey_puerta ===

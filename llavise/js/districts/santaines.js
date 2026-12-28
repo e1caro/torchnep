@@ -205,7 +205,7 @@ export default {
 
     // officers at the door; the street; the ones who have been waiting for the Mass
     pt('oA', -0.7, 13.4, 0.03, 180); pt('oB', 0.8, 13.6, 0.03, 180); pt('oC', 0, 14.2, 0.03, 180);
-    pt('start', 0, 58.6, 0, 180); pt('sMadeja', 1.4, 59.6, 0, 180); pt('gig0', -1.6, 60.2, 0, 180); pt('gig1', -3.4, 22.6, 0, 150); pt('plaza', 0, 35, 0, 180); pt('plaCam', 3.4, 38.6, 1.7); pt('plaLook', 0, 15, 5.2); pt('torno', 10.2, 17.3, 0, 180); pt('tornoP', 10.2, 16.2, 1.45); pt('torCam', 8.2, 18.6, 1.8); pt('madTorno', 11.4, 17.9, 0, 200); pt('fuera', 1.0, 18.8, 0, 180); pt('calleCam', 1.0, 54.6, 1.5);
+    pt('start', 0, 58.6, 0, 180); pt('sMadeja', 1.4, 59.6, 0, 180); pt('gig0', -1.6, 60.2, 0, 180); pt('gig1', -3.4, 22.6, 0, 150); pt('plaza', 0, 35, 0, 180); pt('plaCam', 1.0, 37.2, 1.8); pt('plaLook', 0, 15, 5.2); pt('torno', 10.2, 17.3, 0, 180); pt('tornoP', 10.2, 16.2, 1.45); pt('torCam', 8.2, 18.6, 1.8); pt('madTorno', 11.4, 17.9, 0, 200); pt('fuera', 1.0, 18.8, 0, 180); pt('calleCam', 1.0, 54.6, 1.5);
     pt('gente1', -2.6, 9.7, 0.03, 180); pt('gente2', 2.9, 8.1, 0.03, 180); pt('gente3', -3.2, 4.0, 0.03, 180); pt('gente4', -1.75, 11.2, 0.03, 160);
   },
 };

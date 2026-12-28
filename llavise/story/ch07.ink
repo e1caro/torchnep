@@ -50,7 +50,7 @@ Grumete: Tenga usté, mi licencia de pasajero. Al final del puente hay un contro
 -> END
 
 === control ===
-Un mostrador, un sello y un brasero. El familiar del mostrador tiene manguitos de oficina y una taza que pone «Expo 92». # face:guardia:espe
+Un mostrador, un sello y un brasero. El familiar del mostrador lleva la sotana colorá, la espada colgá de la silla pa que no le estorbe, y una taza que pone «Expo 92». # face:guardia:espe
 Guardia: Buenas noches. Documentación, haga usté el favor.
 Espe: Aquí tiene. Recién sacá del cajón.
 -> nombre
@@ -318,6 +318,7 @@ Madeja: Espe. La ropa.
 -> END
 
 === faroles ===
+Suenan siete espadas saliendo de la vaina. Una se atasca. # sfx:steel
 Ortiz: ¡Alto! ¡Santo Oficio! Y no corran ustedes, háganme el favor, que tengo los pies como dos lebrillos.
 Espe: Madeja, detrás mía. ¡Giganta! ¡La puerta! # face:espe:giganta
 -> END

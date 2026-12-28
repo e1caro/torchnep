@@ -88,7 +88,7 @@ export default {
 
     // ---------- the east quay ----------
     row(48, -9.4, 60, -9.4, 0); row(60, 9.4, 48, 9.4, 180); w.add(K.wall({ w: 19.4, h: 7, t: 0.5, mat: 'ladrillo', zocalo: 'piedra', coping: 'teja', openings: [{ x: 0, w: 1.9, h: 2.9, kind: 'arch' }] }), 60.2, 0, -90);
-    w.add(K.door({ w: 1.9, h: 2.9, t: 0.5, arch: 'round', frame: 'piedra' }), 60.2, 0, -90); w.box('negro', [0.3, 3.4, 2.6], [61, 1.7, 0]);
+    w.add(K.door({ w: 1.9, h: 2.9, t: 0.5, arch: 'round', frame: 'piedra' }), 60.2, 0, -90); w.box('negro', [0.3, 3.4, 2.6], [61, 1.7, 0]); w.blocker([0.6, 3, 2], [60.2, 1.5, 0]);
     paving('losa', 47.6, -1.7, 60, 1.7); for (const s of [-1, 1]) { w.box('ladrillo', [0.4, 0.95, 7.4], [47.95, 0.47, s * 5.6]); put('piedra', [0.56, 0.12, 7.5], [47.95, 1, s * 5.6]); w.box('piedra', [0.6, 1.5, 0.6], [47.95, 0.75, s * 1.95]); w.lamp([47.95, 1.75, s * 1.95], { color: WARM, intensity: 0.8, range: 8 }); w.add(P.vela({ n: 3, seed: 4 + s }), 47.95, s * 1.95, 0, 1.5); }
     wallLamp(59.9, 3.2, -90, { k: 1 }); clutter(w, 57.4, -6.6, { n: 4, kinds: ['barril', 'caja'], seed: 3 }); w.add(P.naranjo({ seed: 31, h: 4.6 }), 55.4, 6.2, 0); w.add(P.campana({ r: 0.4 }), 57.8, 6.9, 40);
     row(47.4, -14.2, 47.4, -44, -90, { each: 7.4, lit: 0.4 }); row(47.4, 28, 47.4, 14.2, -90, { each: 7, lit: 0.4 });

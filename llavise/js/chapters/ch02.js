@@ -45,10 +45,10 @@ function truck(g) {
 }
 
 /** Talking to somebody who sits on the ground: the usual dialogue camera frames standing heads, so these talks have a low two-shot of their own. */
-const SENTAOS = { remedios: [[-6.5, 0, -44.5], [-5.6, 1.2, -41.9], [-7.7, 0.45, -43.6]], tieso: [[39.0, 0, -51.5], [42.0, 1.2, -50.5], [39.9, 0.45, -52.8]] };
+const SENTAOS = { remedios: [[-6.5, 0, -44.5], [-4.9, 1.35, -41.0], [-7.4, 0.72, -43.8]], tieso: [[39.0, 0, -51.5], [42.6, 1.35, -49.6], [39.7, 0.72, -52.4]] };
 const sentao = (g, who, knot = who) => g.cine(async () => {
   const [at, cam, look] = SENTAOS[who], a = g.actor(who).pos; g.place(at, Math.atan2(a.x - at[0], a.z - at[2]));
-  g.shot(cam, look, { fov: 44, move: [-0.015, 0, 0] }); await g.say(knot);
+  g.shot(cam, look, { fov: 47, move: [-0.015, 0, 0] }); await g.say(knot);
 });
 
 /** Her own front door: the lock game, with pins that will not have her. The first pin sets; the others slide away from the pick. */

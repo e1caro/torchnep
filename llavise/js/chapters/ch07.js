@@ -2,7 +2,7 @@
 // a toll, and the last door: La Giganta turns with the wind and the keys are taken. End of Act II.
 import * as THREE from 'three';
 
-const COLD = 0xeaf0ff, BLUE = 0x2f62ff, FOLLOW = { dist: 1.6, speed: 4.4 }, UP = new THREE.Vector3(0, 1, 0), HALF = Math.PI / 2;
+const COLD = 0xeaf0ff, RED = 0xff2a1c, FOLLOW = { dist: 1.6, speed: 4.4 }, UP = new THREE.Vector3(0, 1, 0), HALF = Math.PI / 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _v = V(0, 0, 0), qy = a => new THREE.Quaternion().setFromAxisAngle(UP, a);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const tick = (g, label, fn) => { let last = g.time; g.until(() => { const dt = Math.min(0.1, g.time - last); last = g.time; fn(dt); return false; }, { timeout: 1e9, label }).catch(() => {}); };
@@ -33,8 +33,8 @@ function world(g) {
     H.segs.forEach((s, i) => { s.position.y = Math.sin(t * 0.9 + i * 0.8) * 0.02; s.rotation.x = Math.sin(t * 0.7 + i * 1.3) * 0.008; if (i === 4) s.position.z = H.boat; });
     for (const r of H.ropa) r.o.rotation.x = (r.s || 0.35) * (0.34 * H.lean + 0.07 * Math.sin(t * 1.7 + r.ph) * Math.abs(H.lean));
     const men = g.actors.list.filter(a => a.kind === 'familiar' && !a.hidden);
-    H.carried.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? 0.8 : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.55, a.vis.y + 1.15, a.vis.z + Math.cos(a.yaw) * 0.55); l.ground = a.vis.y; l.color = (H.alarm || a.state === 'chase') && Math.sin(t * 9 + n) > 0 ? BLUE : COLD; } relight(g, l); });
-    if (H.alarm) H.cerco.forEach((l, n) => { l.intensity = 1.1; l.color = Math.sin(t * 9 + n * 1.3) > 0 ? BLUE : COLD; l.ground = 0; relight(g, l); });
+    H.carried.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? 0.8 : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.55, a.vis.y + 1.15, a.vis.z + Math.cos(a.yaw) * 0.55); l.ground = a.vis.y; l.color = (H.alarm || a.state === 'chase') && Math.sin(t * 9 + n) > 0 ? RED : COLD; } relight(g, l); });
+    if (H.alarm) H.cerco.forEach((l, n) => { l.intensity = 1.1; l.color = Math.sin(t * 9 + n * 1.3) > 0 ? RED : COLD; l.ground = 0; relight(g, l); });
     if (pl.grounded && pl.pos.y > -0.5) { if (!w.inZone('rio', pl.pos) || w.inZone('puente', pl.pos)) safe.copy(pl.pos); } else if (pl.pos.y < -0.8 && w.inZone('rio', pl.pos)) { g.sfx('splash', '@player'); pl.teleport(safe); if (!warned) { warned = true; g.toast('El agua te devuelve. Ni ella te quiere.'); } }
     if (t - t0 > 3) for (const h of [...phys.bodies]) {
       if (h.kind !== 'jar' || !h.alive) continue; const p = h.mesh.position; if (flat(p, pl.pos) > 16) continue;
@@ -222,7 +222,7 @@ export default {
         await g.cine(async () => {
           g.sfx('lock_open', 'postigo'); await g.say('clic'); g.music('inquisicion');
           H.wind = 0; g.shot('camV', [-9.6, 3.6, -54.4], { fov: 54 }); g.loop('wind', false); await g.wait(2.2); H.wind = -1.3; g.sfx('wind_gust', [-8, 3, -56]); await g.wait(2.6);
-          for (const [id, at, o] of cast) { const a = g.spawn(id, 'familiar', at, { ...o, fixed: true }); a.face(g.pt('espeP')); a.char?.setAlarm?.(2); } H.alarm = true; g.sfx('whistle', 'fA'); g.sfx('matraca', 'fE'); g.shake(0.2);
+          for (const [id, at, o] of cast) { const a = g.spawn(id, 'familiar', at, { ...o, fixed: true }); a.face(g.pt('espeP')); a.char?.setAlarm?.(2); } H.alarm = true; g.sfx('whistle', 'fA'); g.sfx('matraca', 'fE'); g.sfx('steel', 'fB'); g.shake(0.2);
           B.face(g.pt('espeP')); m.teleport(g.pt('madP2')); pl.teleport(g.pt('espeP')); pl.yaw = -HALF; g.shot('camF', [-5, 1.5, -51.6], { fov: 58, move: [0.12, 0.04, 0.1] }); await g.wait(2.6); g.sfx('matraca', 'fC'); await g.say('faroles', { cam: 'keep' });
           g.shot([-9.2, 1.4, -53.4], [-6.2, 5.2, -56], { fov: 50, move: [0, 0.05, 0] }); B.look = V(-6, 20, -56); await g.wait(2.4); await g.say('cambio', { cam: 'keep' });
           B.look = null; B.walkTo(g.pt('gigantaA'), { speed: 1.2, wait: false }); g.sfx('gate_creak', 'gigantaP'); g.shake(0.12); await g.wait(3); B.face(-HALF); g.release(); g.actor('ortiz').teleport(g.pt('ortizP')); await g.say('aparta');
