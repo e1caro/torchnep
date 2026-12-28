@@ -1,5 +1,5 @@
 """What Ortiz wears: red cassock, shoulder cape (muceta), long cape (manteo), black sash. Heights are those of the body at rest, metres."""
-import numpy as np; from patron import *; from hace import pesos_falda, pesos_cuerpo, suave, botones, asoma, fleco, solapa
+import numpy as np; from patron import *; from hace import pesos_falda, pesos_cuerpo, suave, botones, asoma, fleco, solapa, vecinos
 
 def alza_(C): return C.J['Neck'][1] - 1.499   # the patterns' heights were taken from a body whose neck was there
 
@@ -46,7 +46,7 @@ def sotana(C, faja=(.946, 1.084)):
 def muceta(C):
     """the short cape: two fronts and two backs joined by a seam that runs over the shoulder and down the arm; open in front, edge to edge, held by one clasp; a small collar turned down over it"""
     G = Prenda('ortiz_muceta'); dy = alza_(C); R = Ronda(C, 1.24, d=.035, techo=1.25, brazos=True, dy=dy)
-    dl = [('abierto', [(-.055, 1.150), (-.022, 1.32), (0, 1.410)]), ('broche', [(0, 1.410), (0, 1.458)]), ('cuello', [(0, 1.458), (.050, 1.461), (.090, 1.488), (.106, 1.542)]), ('hombro', [(.106, 1.542), (.15, 1.523), (.205, 1.483), (.265, 1.424), (.33, 1.350), (.402, 1.258)]), ('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (-.055, 1.150)])]
+    dl = [('abierto', [(-.022, 1.150), (-.009, 1.30), (0, 1.398)]), ('broche', [(0, 1.398), (0, 1.452)]), ('cuello', [(0, 1.452), (.052, 1.454), (.095, 1.482), (.106, 1.542)]), ('hombro', [(.106, 1.542), (.15, 1.523), (.205, 1.483), (.265, 1.424), (.33, 1.350), (.402, 1.258)]), ('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (-.022, 1.150)])]
     es = [('centro', [(0, 1.150), (0, 1.510)]), ('cuello', [(0, 1.510), (.050, 1.512), (.088, 1.526), (.106, 1.546)]), ('hombro', [(.106, 1.546), (.15, 1.525), (.205, 1.485), (.265, 1.425), (.33, 1.350), (.402, 1.258)]), ('bajo', [(.402, 1.258), (.31, 1.200), (.16, 1.160), (0, 1.150)])]
     for s, m in (('i', 1), ('d', -1)): G.pieza(f'del_{s}', dl if m > 0 else espejo(dl), None, 'muceta'); G.pieza(f'esp_{s}', espejo(es) if m > 0 else es, None, 'muceta')
     for n in ('del_i', 'esp_i', 'esp_d', 'del_d'): R.mete(G.p[n])
@@ -55,31 +55,33 @@ def muceta(C):
     G.cose('del_i.broche', 'del_d.broche'); G.cose('esp_i.centro', 'esp_d.centro'); al_cuello = lambda C, u: cuello_de(C, 'ortiz_sotana', u, .011, -.003, ['ortiz_manteo']) if hasattr(C, 'puesto') else ruedo(C, u)
     def sujeto(G, M, X, C):
         I, P = cose_cuello(G, M, C, [('esp_i', 'cuello', 0, 1), ('del_i', 'cuello', 2, 1), ('esp_d', 'cuello', -1e-9, -1), ('del_d', 'cuello', -2, -1)], de=al_cuello); k = [np.full(len(i), 1.5 * 7 / max(len(i), 7)) for i in I]
-        for s, m in (('i', 1), ('d', -1)): # the seam sits on the shoulder as far as the ball of it
-            i = M['I'][f'del_{s}', 'hombro']; v = np.abs(M['V'][i]); w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))]; w = w if v[0, 0] < v[-1, 0] else w[-1] - w; z = (w > .02) & (w < .10); I.append(M['W'][i][z]); P.append(hombros(C, m, w[z], alza=.005, x0=.083, sobre=True)); k.append(np.full(z.sum(), 5. / max(z.sum(), 5)))
         I, P, k = np.concatenate(I), np.vstack(P), np.concatenate(k); u, j = np.unique(I, return_index=True); return u, P[j], k[j]
     G.meta = dict(capas=['ortiz_sotana', 'ortiz_manteo'], color=(.42, .03, .035), dobladillo=['bajo', 'abierto'], sobre=.003, sujeto=[sujeto], bultos=[axila(1, 1.10 + dy), axila(-1, 1.10 + dy)], propio0=True, clava=True, clase='esclavina', orden=3, telas=[dict(tela='pano', color='96393a'), dict(tela='metal', color='c8a85a')], pesos=pesos_capa(dy),
-        extras=lambda G, F, i, M, X: ([botones(F, f'del_{s}', np.array([[m * .013, 1.414]]), r=.0085, alto=.0055, zona=1, lados=(12, 6)[i]) for s, m in (('i', 1), ('d', -1))] + [botones(F, 'del_i', np.array([[0, 1.414]]), r=.0062, alto=.0035, zona=1, lados=(8, 4)[i])] if i < 2 else []) + [solapa(F, G, M, ['del_i.cuello', 'esp_i.cuello', 'esp_d.cuello', 'del_d.cuello'], .038, niv=i)],
+        extras=lambda G, F, i, M, X: ([botones(F, f'del_{s}', np.array([[m * .013, 1.404]]), r=.0085, alto=.0055, zona=1, lados=(12, 6)[i]) for s, m in (('i', 1), ('d', -1))] + [botones(F, 'del_i', np.array([[0, 1.404]]), r=.0062, alto=.0035, zona=1, lados=(8, 4)[i])] if i < 2 else []) + [solapa(F, G, M, ['del_i.cuello', 'esp_i.cuello', 'esp_d.cuello', 'del_d.cuello'], .038, niv=i)],
         niveles=[(.017, .021), (.034, .042), (.07, .09)], dens=lambda n: (lambda P: np.interp(P[:, 1], [1.38, 1.47], [1, .65])),
         suelto=lambda B, C: suave(.10, .30, np.hypot(B['X'][:, 0], B['X'][:, 2] - C.J['Neck'][2]) + np.maximum(0, C.J['Neck'][1] - .02 - B['X'][:, 1]) * .9)); return G
 
 
 def pesos_capa(dy, brazo=.75):
-    """a cape hangs from the chest and the shoulders; where it lies over the arm it goes with the upper arm"""
+    """a cape hangs from the chest and the shoulders; where it lies over the arm it goes with the upper arm, as the sleeve under it does. All capes share one rule above the elbow, so that one worn over another moves with it; brazo: how much a long one follows the arm lower down"""
     def f(G, F, C):
-        n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; W = np.zeros((len(F.X), len(C.nombres))); X = F.X
-        for s, m in (('L', 1), ('R', -1)): h = C.J[f'{s}_UpperArm']; W[:, n[f'{s}_UpperArm']] = brazo * suave(-.045, .09, m * (X[:, 0] - h[0])) * suave(-.13, .03, X[:, 2] - h[2] + .05)
-        W[:, n['Spine2']] = 1 - W.sum(1); return W
+        n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; W = np.zeros((len(F.X), len(C.nombres))); X = F.X; q = [n['L_UpperArm'], n['R_UpperArm']]; alto = suave(1.08 + dy, 1.26 + dy, X[:, 1]); b = brazo + (.75 - brazo) * alto
+        for s, m in (('L', 1), ('R', -1)): h = C.J[f'{s}_UpperArm']; W[:, n[f'{s}_UpperArm']] = b * suave(-.045, .09, m * (X[:, 0] - h[0])) * suave(-.13, .03, X[:, 2] - h[2] + .05)
+        V, d = C.pesos(X); V = V[:, q] + V[:, [n['L_Forearm'], n['R_Forearm']]]; t = (suave(.12, .06, d) * alto)[:, None]; W[:, q] = W[:, q] * (1 - t) + np.maximum(V, W[:, q]) * t; K = vecinos(F.T, len(X))
+        for _ in range(int(25 * (.0065 / np.median(np.linalg.norm(X[F.T[:, 0]] - X[F.T[:, 1]], axis=1))) ** 2) + 1): W[:, q] = .4 * W[:, q] + .6 * (K @ W[:, q])
+        W[:, n['Spine2']] = 1 - W[:, q].sum(1); return W
     return f
 
 
-def hombros(C, m, w, alza=.012, x0=.104, sobre=False):
-    """along the top of the shoulder (m: 1 left, -1 right), at a length w from the point that is x0 away from the middle, lifted off the body (sobre: off what is already worn)"""
+def hombros(C, m, w, alza=.012, x0=.104, sobre=False, desde=None):
+    """along the top of the shoulder (m: 1 left, -1 right), at a length w from the point that is x0 away from the middle, lifted off the body (sobre: off what is already worn; desde: the point where the line starts)"""
     X = C.X[(C.grupo('Head', 'Hand', 'Finger', 'Forearm') < .3) & (C.X[:, 1] > C.J['Neck'][1] - .25)]; o = []; X = np.vstack([X, C.debajo[C.debajo[:, 1] > C.J['Neck'][1] - .25]]) if sobre and hasattr(C, "debajo") else X
     for q in np.arange(x0, .25, .01):
         z = X[np.abs(X[:, 0] - m * q) < .012]
         if len(z): t = z[z[:, 1] > z[:, 1].max() - .004].mean(0); o.append([m * q, t[1] + alza, t[2]])
-    o = np.array(o); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]; return np.stack([np.interp(w, L, o[:, k]) for k in range(3)], 1)
+    o = np.array(o); o[:, 1:] = np.stack([np.polyval(np.polyfit(o[:, 0], o[:, k], 3), o[:, 0]) for k in (1, 2)], 1)   # one even line: a held edge that zigzags crumples the cloth
+    if desde is not None: o = np.vstack([desde, o[np.abs(o[:, 0]) > abs(desde[0]) + .035]])
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]; return np.stack([np.interp(w, L, o[:, k]) for k in range(3)], 1)
 
 
 def axila(m, abajo=1.12, fuera=('Head', 'Hand', 'Finger', 'Forearm')):
@@ -121,7 +123,7 @@ def cose_cuello(G, M, C, tramos, de=None, **k):
 def manteo(C):
     """the long cape: four panels cut close over the shoulder blades and flared from there; held at the nape and along the shoulders, open in front, falling behind the arms"""
     G = Prenda('ortiz_manteo'); dy = alza_(C); R = Ronda(C, 1.24, d=.045, techo=1.25, brazos=True, dy=dy); y0 = .13
-    cen = [('centro', [(-.20, y0 + .015), (-.085, .6), (-.012, 1.05), (0, 1.22), (0, 1.520)]), ('cuello', [(0, 1.520), (.055, 1.526), (.104, 1.546)]), ('hombro', [(.104, 1.546), (.16, 1.526)]), ('costura', [(.16, 1.526), (.172, 1.36), (.176, 1.22), (.192, 1.05), (.275, .6), (.40, y0 + .02)]), ('bajo', [(.40, y0 + .02), (.10, y0), (-.20, y0 + .015)])]
+    cen = [('centro', [(-.20, y0 + .015), (-.085, .6), (-.012, 1.05), (0, 1.22), (0, 1.512)]), ('cuello', [(0, 1.512), (.064, 1.520), (.096, 1.556)]), ('hombro', [(.096, 1.556), (.16, 1.526)]), ('costura', [(.16, 1.526), (.172, 1.36), (.176, 1.22), (.192, 1.05), (.275, .6), (.40, y0 + .02)]), ('bajo', [(.40, y0 + .02), (.10, y0), (-.20, y0 + .015)])]
     lat = [('costura', [(-.22, y0 + .02), (-.10, .6), (-.016, 1.05), (0, 1.22), (.002, 1.36), (0, 1.526)]), ('hombro', [(0, 1.526), (.04, 1.507), (.078, 1.474)]), ('frente', [(.078, 1.474), (.098, 1.36), (.112, 1.22), (.130, 1.05), (.205, .6), (.29, y0 + .03)]), ('bajo', [(.29, y0 + .03), (.03, y0 + .004), (-.22, y0 + .02)])]
     hue = [('a', [(0, y0), (.44, y0)]), ('b', [(.44, y0), (.23, 1.2), (.23, 1.55)]), ('c', [(.23, 1.55), (0, 1.55)]), ('d', [(0, 1.55), (0, y0)])]; H = {}
     for s, m in (('i', 1), ('d', -1)):
@@ -131,9 +133,9 @@ def manteo(C):
     R.pon(); G.cose('cen_i.centro', 'cen_d.centro')
     for s in 'id': G.cose(f'cen_{s}.costura', f'lat_{s}.costura')
     def sujeto(G, M, X, C):
-        I, P = cose_cuello(G, M, C, [('cen_i', 'cuello', 0, 1), ('cen_d', 'cuello', -1e-9, -1)], detras=1.526 + dy, delante=1.462 + dy)
+        al = (lambda C, u: cuello_de(C, 'ortiz_sotana', u, .008, .006)) if hasattr(C, 'puesto') else (lambda C, u: ruedo(C, u, detras=1.526 + dy, delante=1.462 + dy)); I, P = cose_cuello(G, M, C, [('cen_i', 'cuello', 0, 1), ('cen_d', 'cuello', -1e-9, -1)], de=al)
         for s, m in (('i', 1), ('d', -1)):
-            for n, w0 in (('cen', 0), ('lat', largo(G.p[f'cen_{s}'].borde('hombro')))): i = M['I'][f'{n}_{s}', 'hombro']; v = np.abs(M['V'][i]); w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))]; I.append(M['W'][i]); P.append(hombros(C, m, w0 + (w if v[0, 0] < v[-1, 0] else w[-1] - w)))
+            for n, w0 in (('cen', 0), ('lat', largo(G.p[f'cen_{s}'].borde('hombro')))): i = M['I'][f'{n}_{s}', 'hombro']; v = np.abs(M['V'][i]); w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))]; I.append(M['W'][i]); P.append(hombros(C, m, w0 + (w if v[0, 0] < v[-1, 0] else w[-1] - w), alza=.007, sobre=True, desde=al(C, np.array([m * 1.]))[0]))
         I, P = np.concatenate(I), np.vstack(P); u, j = np.unique(I, return_index=True); return u, P[j], 1.
     G.meta = dict(capas=['ortiz_sotana', 'ortiz_faja'], color=(.30, .012, .02), dobladillo=['bajo', 'frente'], sobre=.003, sujeto=[sujeto], cae=200, propio0=True, tope0=.009, quita=('Forearm', 'Hand', 'Finger'), clase='capa', orden=2, telas=[dict(tela='pano', color='7f1c20')], pesos=pesos_capa(dy, .55), dens=lambda n: (lambda P: np.interp(P[:, 1], [1.0, 1.35, 1.45], [1, .8, .6])),
         niveles=[(.020, .050), (.042, .10), (.08, .2)], suelto=lambda B, C: suave(1.43 + dy, 1.20 + dy, B['X'][:, 1])); return G

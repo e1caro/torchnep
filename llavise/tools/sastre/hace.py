@@ -27,6 +27,21 @@ def fuera(X, C, d=.003, veces=3):
     return X
 
 
+def tapa(X, T, W, capas, d=.0025, veces=6):
+    """a wide triangle can cut through a bent elbow although its corners lie outside: its middle and the middles of its sides are looked at too, and its corners go out as far as they lack. capas: what must stay inside, [(points, triangles, normals)]; W: which points are one"""
+    X = X.copy(); b = np.array([[.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1, 1, 1]]) / [[1], [1], [1], [3]]; n = W.max() + 1; T = T[(W[T][:, 0] != W[T][:, 1]) & (W[T][:, 1] != W[T][:, 2]) & (W[T][:, 0] != W[T][:, 2])]
+    for _ in range(veces):
+        S = np.zeros((n, 3)); m = np.zeros(n)
+        for Y, t, Q in capas:
+            for c in b:
+                p = (X[T] * c[:, None]).sum(1); a, w, dd = cerca(p, Y, t); f = (Y[t[a]] * w[..., None]).sum(1); q = (Q[t[a]] * w[..., None]).sum(1); q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-20); s = ((p - f) * q).sum(1); k = np.flatnonzero((s < d) & (dd < .03))
+                for j in range(3):
+                    v = W[T[k, j]]; g = (d - s[k]) * (c[j] > 0); o = np.argsort(g); r = g[o] > m[v[o]]; m[v[o][r]] = g[o][r]; S[v[o][r]] = q[k][o][r] * g[o][r][:, None]
+        if m.max() < 2e-4: break
+        X += S[W]
+    return X
+
+
 def oclusion(X, N, T, X2, T2, rayos=128, lejos=.22):
     """shade of the folds at each point: share of the open sky over it, near things count more. The garment and the body cast it, not what is worn on top (it moves)"""
     import warp as wp
@@ -120,6 +135,7 @@ def nivel(G, F, h, dens=None, niv=0):
     # wide triangles cut corners: what is worn over other garments is lifted more, the further the level and the more layers are below; and what lies on another piece of the same garment (collar, lapel, pocket: G.meta['encima'](piece, places) in metres) too
     up = G.meta.get('alza', (.0015, .0045, .014))[min(niv, 2)] * len(G.meta.get('capas', [])); alza = lambda k, P: up + (G.meta['encima'](k, P) * (1, 1.8, 3.5)[min(niv, 2)] if 'encima' in G.meta else np.zeros(len(P)))
     for k in G.p: q = B['p'] == k; B['X'][q] += B['N'][q] * (np.where(B['lip'][q], -1, 1) * alza(k, B['V'][q]))[:, None]
+    if niv: B['X'] = tapa(B['X'], B['T'], B['W'], F.debajo[:1])
     for e in [q for q in (G.meta['extras'](G, F, niv, M, X) if 'extras' in G.meta else []) + (G.meta['adornos'](G, F, niv) if 'adornos' in G.meta else []) if len(q['T'])]: # what is laid on top: V is the place of the pattern that carries each point
         pp = np.array(e['p'], object) if len(np.shape(e['p'])) else np.array([e['p']] * len(e['X']), object); e['X'] = e['X'].copy()
         for k in set(pp): q = pp == k; n1 = F(k, e['V'][q], F.N)[0]; e['X'][q] += n1 / np.linalg.norm(n1, axis=1, keepdims=True) * alza(k, e['V'][q])[:, None]
