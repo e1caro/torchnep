@@ -65,13 +65,13 @@ export function moulded(prof, r, sub) {
   return rounded(P, r);
 }
 /** Turned things: the points are joined by a smooth line, except where it breaks sharply. */
-export function turned(prof, r, sub, hard = null) {   // hard: corners that are meant sharp however little they bend
+export function turned(prof, r, sub, hard = null, step = 0) {   // hard: corners that are meant sharp however little they bend; step: no stretch is cut shorter than this
   const n = prof.length, dir = i => { const a = prof[i], b = prof[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }, P = [];
   const soft = i => { if (i <= 0 || i >= n - 1 || hard?.has(i)) return false; const a = dir(i - 1), b = dir(i); return a[0] * b[0] + a[1] * b[1] > 0.64; };
   for (let i = 0; i < n; i++) {
     P.push([prof[i][0], prof[i][1], soft(i) ? 1 : 0]); if (i === n - 1) break; if (!soft(i) && !soft(i + 1)) continue;
     const p1 = prof[i], p2 = prof[i + 1], p0 = soft(i) ? prof[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]], p3 = soft(i + 1) ? prof[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
-    for (let k = 1; k < sub; k++) { const t = k / sub, t2 = t * t, t3 = t2 * t, f = c => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3); P.push([Math.max(0, f(0)), f(1), 1]); }
+    const m = step ? Math.min(sub, Math.max(1, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step))) : sub; for (let k = 1; k < m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t, f = c => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3); P.push([Math.max(0, f(0)), f(1), 1]); }
   }
   return rounded(P, r);
 }
@@ -83,7 +83,7 @@ function rounded(P, r) { // P: [a, b, soft]. Normal of a stretch (da, db): (db, 
     if (!a || !b) { const d = a ?? b; out.push({ a: p[0], b: p[1], na: d[1], nb: -d[0], s, k: 0 }); continue; }
     const c = a[0] * b[0] + a[1] * b[1];
     if (p[2] && c > 0.5 || c > 0.985) { out.push({ a: p[0], b: p[1], na: a[1] + b[1], nb: -a[0] - b[0], s, k: 0 }); continue; }
-    const q = Math.min(r, L[i - 1] * 0.4, L[i] * 0.4), out_ = a[0] * b[1] - a[1] * b[0] > 0 ? 1 : -1;   // 1: the edge sticks out, and may chip
+    const q = Math.min(r, L[i - 1] * 0.4, L[i] * 0.4); if (q < 3e-4) { out.push({ a: p[0], b: p[1], na: a[1] + b[1], nb: -a[0] - b[0], s, k: 0 }); continue; } const out_ = a[0] * b[1] - a[1] * b[0] > 0 ? 1 : -1;   // 1: the edge sticks out, and may chip
     out.push({ a: p[0] - a[0] * q, b: p[1] - a[1] * q, na: a[1], nb: -a[0], s: s - q, k: out_, c: i, da: -a[0], db: -a[1], m: L[i - 1] * 0.42 - q }, { a: p[0] + b[0] * q, b: p[1] + b[1] * q, na: b[1], nb: -b[0], s: s + q, k: out_, c: i, da: b[0], db: b[1], m: L[i] * 0.42 - q });
   }
   return out;
@@ -121,16 +121,16 @@ export function finer(Builder) {
     }
     lathe(mat, x, y, z, prof, seg = 6, smooth = true, ph = 0) {
       if (seg === 4 && !smooth) return super.lathe(mat, x, y, z, prof, seg, smooth, ph);        // four sides are meant: a lamp, a square foot
-      const n = this.near(y), R = Math.max(...prof.map(p => p[0])), clay = mat === 'barro'; this.tris += turn(this._b(mat), x, y, z, prof, { sides: sides(R, n - this.far), sub: n === 2 ? Math.round(3 * K()) : 1, r: Math.min(0.006, R * 0.12, wear(mat)), ph, u: TAU * prof[1][0] * (clay ? 0.12 : 1), u0: clay ? 0.1 : 0, vk: clay ? 0.12 : 1, clay });
+      const n = this.near(y), R = Math.max(...prof.map(p => p[0])), clay = mat === 'barro'; this.tris += turn(this._b(mat), x, y, z, prof, { sides: sides(R, n - this.far), sub: n === 2 ? Math.round(3 * K()) : 1, r: n - this.far > 1 ? Math.min(0.006, R * 0.12, wear(mat)) : 0, ph, u: TAU * prof[1][0] * (clay ? 0.12 : 1), u0: clay ? 0.1 : 0, vk: clay ? 0.12 : 1, clay });
     }
     bar(mat, x, y0, y1, z, s = 0.018) { const n = this.near(y0) - this.far, k = n === 2 ? Q.detail >= 5 ? 10 : 8 : n === 1 ? 6 : 5, b = this._b(mat).room(k * 2 + 2, k * 6), r = s * 0.5, i = b.nv; for (let j = 0; j <= k; j++) { const a = j / k * TAU, c = Math.sin(a), d = Math.cos(a); b.v(x + c * r, y0, z + d * r, c, 0, d, a * r, y0); b.v(x + c * r, y1, z + d * r, c, 0, d, a * r, y1); } for (let j = 0; j < k; j++) { const a = i + j * 2; b.q(a, a + 2, a + 3, a + 1); } this.tris += k * 2; }
     // a cast knot: collar, bead, collar
     knot(mat, x, y, z, r = 0.024, h = 0.05) {
-      const n = this.near(y) - this.far, s = stamp('knot' + n + Q.detail, m => turn(m, 0, 0, 0, n === 2 ? [[0.42, -0.92], [0.66, -0.82], [0.44, -0.62], [0.8, -0.36], [1, 0], [0.8, 0.36], [0.44, 0.62], [0.66, 0.82], [0.42, 0.92]] : [[0.4, -0.8], [0.6, -0.62], [0.45, -0.5], [1, 0], [0.45, 0.5], [0.6, 0.62], [0.4, 0.8]], { sides: n === 2 ? Math.round(8 * Math.sqrt(K())) : n === 1 ? 6 : 5, sub: 1, r: 0, u: 1, vk: 1 })); this._b(mat).put(s, x, y, z, r, h * 0.62, r); this.tris += s.ni / 3;
+      const n = this.near(y) - this.far, s = stamp('knot' + n + Q.detail, m => turn(m, 0, 0, 0, n === 2 ? [[0.42, -0.92], [0.66, -0.82], [0.44, -0.62], [0.8, -0.36], [1, 0], [0.8, 0.36], [0.44, 0.62], [0.66, 0.82], [0.42, 0.92]] : n === 1 ? [[0.4, -0.8], [0.75, -0.42], [1, 0], [0.75, 0.42], [0.4, 0.8]] : [[0.4, -0.8], [1, 0], [0.4, 0.8]], { sides: n === 2 ? Math.round(8 * Math.sqrt(K())) : n === 1 ? 6 : 5, sub: 1, r: 0, u: 1, vk: 1 })); this._b(mat).put(s, x, y, z, r, h * 0.62, r); this.tris += s.ni / 3;
     }
     // Forged strap following points in the XY plane: a round-shouldered bar, with an eye where it curls up on itself.
     ribbon(mat, pts, z, w = 0.02) {
-      const n = this.near(pts[0][1]) - this.far, p = flow(pts, n >= 1 ? n === 2 ? Math.round(2.2 * K()) : 2 : 1), b = this._b(mat), i0 = b.ni; tube(b, p.map(q => [q[0], q[1], z]), w * 0.4, Math.max(0.0045, w * 0.3), n === 2 ? 8 : n === 1 ? 5 : 4);
+      const Z = pts[pts.length - 1], n = this.near(pts[0][1]) - this.far, p = flow(pts, n >= 1 ? n === 2 ? Math.round(2.2 * K()) : Math.hypot(Z[0] - pts[0][0], Z[1] - pts[0][1]) < w ? 1 : 2 : 1), b = this._b(mat), i0 = b.ni; tube(b, p.map(q => [q[0], q[1], z]), w * 0.4, Math.max(0.0045, w * 0.3), n === 2 ? Q.detail >= 5 ? 8 : 6 : n === 1 ? 4 : 3);
       let t = 0; for (let i = 2; i < pts.length; i++) { const a = Math.atan2(pts[i - 1][1] - pts[i - 2][1], pts[i - 1][0] - pts[i - 2][0]), c = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]); let d = c - a; d -= TAU * Math.round(d / TAU); t += d; }
       const E = pts[pts.length - 1], closed = Math.hypot(E[0] - pts[0][0], E[1] - pts[0][1]) < w; if (Math.abs(t) > 3.6 && !closed && n > 0) b.put(stamp('eye', m => ball(m, 0, 0, 0, 1, 1, 0.8, 8, 5)), E[0], E[1], z, w * 0.72);
       this.tris += (b.ni - i0) / 3;
@@ -186,10 +186,10 @@ export function block(self, mat, x0, y0, z0, x1, y1, z1, skip = '') {
 
 // ───────────────────────────── round things ─────────────────────────────
 /** How many sides a round thing of radius r has: none that can be seen from where it is seen. n: 2 near, 1, 0 far. */
-export function sides(r, n = 2) { const c = TAU * r, k = Q.detail >= 5 ? 1.35 : 1; return Math.round(n >= 2 ? clamp(6 + c / 0.045, 8, 40) * k : n === 1 ? clamp(5 + c / 0.1, 6, 22) * k : clamp(c / 0.09, 5, 14)); }
+export function sides(r, n = 2) { const c = TAU * r, k = Q.detail >= 5 ? 1.35 : 1; return Math.round(n >= 2 ? clamp(5 + c / 0.055, 8, 36) * k : n === 1 ? clamp(5 + c / 0.1, 6, 22) * k : clamp(c / 0.09, 5, 14)); }
 /** A profile [[r, y], ...] turned round Y at (x, y, z), into a Malla. Gives back its triangles. */
 export function turn(b, x, y, z, prof, { sides: k = 12, sub = 3, r = 0.003, ph = 0, u = 1, u0 = 0, vk = 1, v0 = 0, clay = false, hard = null } = {}) {
-  const F = turned(prof, r, sub, hard), np = F.length, base = b.nv, t0 = b.ni; b.room((k + 1) * np, k * np * 6);
+  const F = turned(prof, r, sub, hard, Q.detail >= 5 ? 0.014 : 0.022), np = F.length, base = b.nv, t0 = b.ni; b.room((k + 1) * np, k * np * 6);
   for (let i = 0; i <= k; i++) { const a = ph + i / k * TAU, c = Math.sin(a), s = Math.cos(a); for (let j = 0; j < np; j++) { const p = F[j]; let v = p.s; if (clay) { v %= 1.6; if (v > 0.8) v = 1.6 - v; } b.v(x + c * p.a, y + p.b, z + s * p.a, c * p.na, p.nb, s * p.na, u0 + i / k * u, u0 + v0 + v * vk); } }
   for (let i = 0; i < k; i++) for (let j = 0; j < np - 1; j++) { const a = base + i * np + j; if (F[j].a > 1e-5) b.t(a, a + np, a + np + 1); if (F[j + 1].a > 1e-5) b.t(a, a + np + 1, a + 1); }
   return (b.ni - t0) / 3;
