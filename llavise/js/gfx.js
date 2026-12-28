@@ -243,6 +243,9 @@ export class Gfx {
     for (const w of this.waters) w.material.uniforms.skyCol.value.set(m.horizon).lerp(C(m.top), 0.4);
   }
 
+  /** What the level no longer asks for goes, without building anything again. */
+  lighter() { if (this.ao) this.ao.enabled = Q.ao; const m = this.key.shadow, n = Q.shadow || 512; if (m.mapSize.x > n) { m.mapSize.set(n, n); m.map?.dispose(); m.map = null; } }
+
   resize() {
     const c = this.renderer.domElement, w = Math.max(2, c.clientWidth || innerWidth), h = Math.max(2, c.clientHeight || innerHeight);
     const dpr = this.dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
@@ -418,7 +421,7 @@ export class Gfx {
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(); let p = null;
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0;
+    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
