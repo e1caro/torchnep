@@ -17,7 +17,7 @@
 
 ## Sewn cloth from two metres away (js/ropa.js, GESTO in js/piel.js)
 
-At talking distance a pixel is about 1 mm, so the scanned weave is smaller than a pixel and all fabrics looked the same. What tells them apart there is now in the last layer (13) of the array texture of js/ropa.js: creases (R, G normal; B height) and uneven yarn (A), one tile of 46 cm drawn from numbers by `tools/piel/arruga.py`.
+At talking distance a pixel is about 1 mm, so the scanned weave is smaller than a pixel and all fabrics looked the same. What tells them apart there is now in layer 0 of the array texture of js/ropa.js (fabric `i` of `telas.json` lies in layer `i + 1`, and the texture is as high as that list asks): creases (R, G normal; B height) and uneven yarn (A), one tile of 46 cm drawn from numbers by `tools/piel/arruga.py`.
 `GESTO` gives each fabric four numbers: how much it creases, how uneven its yarn is, how pale its ridges are worn, how much of the plain shine it keeps (`brilloK` in the lamp code; below zero means "as before", for everything that is not sewn). A new fabric needs a line in `TELAS` (or `FIBRA` of js/ropa.js) and one in `GESTO`.
 Too much of it looks worse than none: creases above 1.3 look like a brain, wear above 0.2 like veins.
 Look at all of them at once: `bash piel_telas.sh <name>` in llavise-tools (night and day, before and after). Cost with cloth on the whole screen at 1920x1080: high within the noise, low +0.04 ms, no new shader program.
