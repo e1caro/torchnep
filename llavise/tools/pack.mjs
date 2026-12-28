@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), out = process.
 if (!out) { console.error('usage: node tools/pack.mjs <outDir>'); process.exit(1); }
 const SKIP = new Set(['tests', 'tools']), TEXT = new Set(['.glb', '.efkefc', '.efkmodel', '.efkmat']);
 /** What travels together: things that are asked for at the same time. Never a picture that a page or a style sheet names: those do not go through fetch. */
-const BUNDLE = [[/^assets\/mat\/s\//, () => 'mat_s'], [/^assets\/mat\/([^/]+?)(_n|_r)?\.webp$/, m => 'mat_' + m[1]], [/^assets\/solid\/.*\.fino\.json$/, () => 'solid_fino'], [/^assets\/solid\//, () => 'solid'], [/^story\/.*\.json$/, () => 'story'],
+const BUNDLE = [[/^assets\/(mat|props)\/s\//, () => 'mat_s'], [/^assets\/mat\/([^/]+?)(_n|_r)?\.webp$/, m => 'mat_' + m[1]], [/^assets\/solid\/.*\.fino\.json$/, () => 'solid_fino'], [/^assets\/solid\//, () => 'solid'], [/^story\/.*\.json$/, () => 'story'],
   [/^assets\/map\/.*\.json$/, () => 'map'], [/^assets\/tiendas\/([a-z]).*\.glb$/, m => 'tiendas_' + (m[1] < 'c' ? 1 : m[1] < 'm' ? 2 : m[1] < 'q' ? 3 : 4)], [/^vendor\/effekseer\/fx\/.*\.(efkefc|efkmodel|efkmat)$/, () => 'fx'], [/^assets\/people\/[hb]_([fm]\d+)\.glb$/, m => 'gente_' + m[1]]];
 const packs = {}, index = {}, HI = process.argv.includes('--hi'), N = +process.argv[3] || 0, read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n'), LEFT = new Set(), REWRITE = {};
 if (N) {   // a sample: what only the other chapters use stays out
