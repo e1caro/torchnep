@@ -15,6 +15,12 @@ La página es la misma que en el ordenador; lo propio del móvil está aquí y e
 python android-llavise/build.py app 1 1.0        # device-out/Llavise-1.0.apk, con el juego del último commit
 ```
 
+Pesa unos 176 MB, demasiado para mandarla a un móvil por algunos sitios. Con `--ligera` sale un instalador pequeño (`instalador/index.html`) que se baja el juego de GitHub al abrirse, por el mismo camino que una versión nueva:
+
+```
+python android-llavise/build.py app 0 1.0 --ligera     # device-out/Llavise-1.0-instalador.apk
+```
+
 Va firmada con la clave de este ordenador (`~/.android/debug.keystore`). Con otra clave el móvil no acepta ni la app ni sus versiones: guardar copia.
 
 ## Sacar una versión nueva

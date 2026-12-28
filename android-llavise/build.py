@@ -1,6 +1,7 @@
 """Llavisé for Android: makes the app, and sends out new versions of the game.
 
     python android-llavise/build.py app NUMBER NAME              device-out/Llavise-NAME.apk, with the game as it is in the last commit
+    python android-llavise/build.py app 0 NAME --ligera          device-out/Llavise-NAME-instalador.apk, small: it fetches the game when it opens
     python android-llavise/build.py version NUMBER NAME "NEWS"   publicado/version.json and .sig: once pushed, every phone that has the app offers that version
 
 NUMBER goes up by one each time, for both. The game is taken from the commit, never from loose files, because the phones fetch what
@@ -20,6 +21,9 @@ KEY = Path.home() / ".android" / "debug.keystore"
 BASH = "C:/Program Files/Git/bin/bash.exe" if Path("C:/Program Files/Git/bin/bash.exe").exists() else "bash"
 SHELL = 1  # raise it when the game needs something new from the Java side: older apps then leave that version alone
 DENSE = ("h_espe.glb", "b_jacket.glb", "lista.json")  # of the dense people for computers a phone uses Espe's
+
+
+SMALL = ("assets/ui/muro_l.webp", "fonts/ibarra-real-nova-latin-wght-normal.woff2", "fonts/ibarra-real-nova-latin-wght-italic.woff2")  # all that the small app carries, with instalador/index.html
 
 
 def wanted(path):
@@ -69,6 +73,9 @@ def main():
     what, number, name, news = sys.argv[1], int(sys.argv[2]), sys.argv[3], " ".join(sys.argv[4:])
     commit = git("rev-parse", "HEAD").decode().strip()
     game = files(commit)
+    small = what == "app" and "--ligera" in sys.argv
+    if small:
+        number, game = 0, {**{p: game[p] for p in SMALL}, "index.html": (HERE / "instalador" / "index.html").read_bytes()}
     about = listing(number, name, commit, game, news)
     text = json.dumps(about, ensure_ascii=False, separators=(",", ":"))
     size = sum(len(b) for b in game.values()) / 1e6
@@ -85,7 +92,7 @@ def main():
         env(f'gradle -p . --offline assemble{kind} -q -Pcodigo={max(1, number)} -Pnombre={name}')
         made = HERE / "app/build/outputs/apk" / kind.lower() / f"app-{kind.lower()}.apk"
         (HERE / "device-out").mkdir(exist_ok=True)
-        apk = HERE / "device-out" / (f"Llavise-{name}.apk" if kind == "Release" else "prueba.apk")
+        apk = HERE / "device-out" / (f"Llavise-{name}{'-instalador' if small else ''}.apk" if kind == "Release" else "prueba.apk")
         shutil.copyfile(made, apk)
         print(f"{apk}: {apk.stat().st_size / 1e6:.1f} MB, {len(game)} files of the game ({size:.1f} MB), commit {commit[:8]}")
     else:
