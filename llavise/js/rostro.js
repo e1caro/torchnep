@@ -5,7 +5,7 @@
 import * as THREE from 'three'; import { MeshoptDecoder } from '../vendor/three-addons/libs/meshopt_decoder.module.js';
 /** How wide the pupils stand open: 1 in the sun, 1.35 by lamplight. */
 export const PUPILA = { value: 1.35 };
-const NG = 14, TW = 2048, { min, max, abs } = Math, SETS = new Map();
+const NG = 14, TW = 2048, { min, max, abs, hypot, exp } = Math, SETS = new Map();
 
 /** What all heads share. small: the set for phones. */
 export function shared(base, small) { return SETS.get(small) ?? SETS.set(small, load(new URL(small ? 'cara.bin' : 'hi/cara.bin', base).href, small).catch(e => { SETS.delete(small); throw e; })).get(small); }
@@ -32,8 +32,11 @@ export async function arrive(L, base) {
   return L;
 }
 
-// The clothes of before were cut round other necks: under their collars this one draws in by up to 5 mm. (With the bodies of tools/cuerpos/base it must not: there both edges are one.)
-function tuck(g, I) { const p = g.attributes.position, n = g.attributes.normal, y0 = (I.ojos[0][1] + I.ojos[1][1]) / 2 - 0.134 * I.s; for (let i = 0; i < p.count; i++) { const k = min(1, (y0 - p.getY(i)) / 0.02) * 0.0025; if (k > 0) p.setXYZ(i, p.getX(i) - n.getX(i) * k, p.getY(i) - n.getY(i) * k * 0.4, p.getZ(i) - n.getZ(i) * k); } }
+// The clothes of before were cut round other necks: under their collars this one draws in by some 2 mm and goes straight down as a tube, no shoulders, so that whoever looks into the collar sees neck. (With the bodies of tools/cuerpos/base it must not: there both edges are one.)
+function tuck(g, I) {
+  const p = g.attributes.position, n = g.attributes.normal, s = I.s, y0 = (I.ojos[0][1] + I.ojos[1][1]) / 2, ze = (I.ojos[0][2] + I.ojos[1][2]) / 2, x0 = (I.ojos[0][0] + I.ojos[1][0]) / 2;
+  for (let i = 0; i < p.count; i++) { const h = (y0 - p.getY(i)) / s; if (h < 0.128) continue; const z0 = ze - (0.080 + 0.6 * (min(h, 0.152) - 0.116)) * s, k = min(1, max(0, h - 0.134) / 0.02) * 0.0025; let x = p.getX(i) - n.getX(i) * k - x0, z = p.getZ(i) - n.getZ(i) * k - z0;
+    const r = hypot(x, z), R = (0.0535 - 0.22 * max(0, h - 0.130)) * s, e = r - R; if (e > 0) { const f = (R + 0.004 * (1 - exp(-e / 0.004)) * max(0, 1 - max(0, h - 0.130) / 0.02)) / r; x *= f; z *= f; const l = hypot(x, z) || 1; n.setXYZ(i, x / l, 0, z / l); } p.setXYZ(i, x + x0, p.getY(i) - n.getY(i) * k * 0.4, z + z0); } }
 
 /** From the old skull to the new: every point goes as the skin nearest to it went. For whatever was made on a head of before (hair, beards, hats). */
 export function move(g, I, m) {
@@ -66,7 +69,7 @@ export function finish(m, name, surface, dense) {
   const lash = name === 'pestana'; m.name = name; m.metalness = 0; m.envMapIntensity = 1; for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 8; if (lash) { m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; m.side = THREE.DoubleSide; m.forceSinglePass = true; } else { m.normalScale.set(1, -1); if (dense) m.defines.DENSE = ''; }
   if (lash) { surface(m, 'pestana'); const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r);    // shut lids: no wet line and no shade, there is no ball to see
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAb; uniform vec2 uCerrado;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAb = 1.0 - smoothstep( 0.55, 0.9, position.x > 0.0 ? uCerrado.x : uCerrado.y );');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAb;').replace('if ( diffuseColor.a < 0.004 ) discard;', 'if ( clase > 0.5 ) { diffuseColor.a *= vAb; raiz *= vAb; } if ( diffuseColor.a < 0.004 ) discard;'); }; } else { const more = () => {}; more.code = SKIN; more.decl = 'uniform float uGlow, uPupila; varying vec4 vRa;\n'; surface(m, 'rostro', more); const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('vec3 totalSpecular =', 'if ( eyeK > 0.5 ) { float lejos = smoothstep( 0.002, 0.007, fwidth( vMapUv.x ) ); reflectedLight.indirectSpecular *= 1.0 - 0.7 * lejos; reflectedLight.directSpecular *= 1.0 - 0.7 * lejos; }      // an iris a few pixels wide would drown in its own shine\n vec3 totalSpecular =');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAb;').replace('if ( diffuseColor.a < 0.004 ) discard;', 'if ( clase > 0.5 ) { diffuseColor.a *= vAb; raiz *= vAb; } if ( diffuseColor.a < 0.004 ) discard;'); }; } else { const more = () => {}; more.code = SKIN; more.decl = 'uniform float uGlow, uPupila; varying vec4 vRa; float velloK = 0.0;\n'; surface(m, 'rostro', more); const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= 1.0 - 0.85 * velloK; material.specularF90 *= 1.0 - 0.85 * velloK;').replace('vec3 totalSpecular =', 'if ( eyeK > 0.5 ) { float lejos = smoothstep( 0.002, 0.007, fwidth( vMapUv.x ) ); reflectedLight.indirectSpecular *= 1.0 - 0.7 * lejos; reflectedLight.directSpecular *= 1.0 - 0.7 * lejos; }      // an iris a few pixels wide would drown in its own shine\n vec3 totalSpecular =');
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _rasgo; varying vec4 vRa;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vRa = _rasgo;'); }; } m.userData.base = m.onBeforeCompile; m.userData.baseKey = m.customProgramCacheKey; return m;
 }
 
@@ -83,7 +86,7 @@ export function wear(m, bones, rig) {
 
 // ------------------------------------------------------------------ what js/piel.js must know of these heads: where is skin, eye, gum, tooth on the common picture
 const SKIN = `vec2 fu = vMapUv; float right = step( 0.725, fu.x ), gumK = right * step( 0.467, fu.y ); eyeK = right * step( 0.28, fu.y ) * step( fu.y, 0.465 ); skinK = ( 1.0 - eyeK ) * ( 1.0 - gumK );
-      float lip = vRa.b, wet = vRa.a * skinK; aoV = min( aoV, mix( texelRoughness.r, 1.0, 0.35 * skinK ) ); float vello = smoothstep( 0.66, 0.82, texelRoughness.g ) * skinK; poroK = mix( 1.0, texelRoughness.b, skinK ) * ( 1.0 - 0.8 * vello );
+      float lip = vRa.b, wet = vRa.a * skinK; aoV = min( aoV, mix( texelRoughness.r, 1.0, 0.35 * skinK ) ); float vello = smoothstep( 0.60, 0.72, texelRoughness.g ) * skinK; velloK = vello; poroK = mix( 1.0, texelRoughness.b, skinK ) * ( 1.0 - 0.8 * vello );
       #ifdef RICO
       if ( skinK > 0.5 ) curvK = clamp( 35.0 * vRa.g, 0.7, 6.0 );
       #endif
@@ -93,4 +96,5 @@ const SKIN = `vec2 fu = vMapUv; float right = step( 0.725, fu.x ), gumK = right 
       if ( eyeK > 0.5 ) { vec2 c = vec2( 0.8125, 0.3725 ), e = ( fu - c ) / 0.0875; float r = length( e ); vec3 V = normalize( vViewPosition ), N = smoothN, sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ); vec2 du = vec2( dFdx( fu.x ), dFdy( fu.x ) ), dv = vec2( dFdx( fu.y ), dFdy( fu.y ) );
         if ( r < 0.56 ) { vec3 R = refract( - V, N, 0.745 ); float t = 0.0021 * smoothstep( 0.56, 0.38, r ) / max( - dot( R, N ), 0.4 ); vec3 T = R * t; float a = dot( sx, sx ), b = dot( sx, sy ), d = dot( sy, sy ), det = a * d - b * b; vec2 q = vec2( dot( T, sx ), dot( T, sy ) ); // the iris lies some two millimetres under the glass: seen from the side it moves
           if ( det > 0.0 ) { vec2 k = vec2( d * q.x - b * q.y, a * q.y - b * q.x ) / det, o = vec2( dot( k, du ), dot( k, dv ) ) / 0.0875; o *= min( 1.0, 0.20 / max( length( o ), 1e-4 ) ); e += o; } float t1 = length( e ) * 2.0, p1 = 0.34 * uPupila, t2 = t1 < p1 ? t1 / uPupila : t1 < 1.0 ? 0.34 + ( t1 - p1 ) * 0.66 / ( 1.0 - p1 ) : t1; e *= t2 / max( t1, 1e-3 ); { diffuseColor.rgb = textureGrad( map, c + e * 0.0875, vec2( du.x, dv.x ), vec2( du.y, dv.y ) ).rgb * diffuse; } }
-        float ri = length( e ); irisK = smoothstep( 0.50, 0.44, ri ); irisN = normalize( N - upT( N, r ) * ri * 1.4 ); roughnessFactor = 0.055; normal = N; totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 0.62, 0.12, ri ); }`;
+        float ri = length( e ); irisK = smoothstep( 0.50, 0.44, ri ); irisN = normalize( N - upT( N, r ) * ri * 1.4 ); roughnessFactor = 0.055; normal = N; totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 0.62, 0.12, ri ); }
+      skinK *= 1.0 - velloK; roughnessFactor = mix( roughnessFactor, 0.9, velloK );      // painted hair is no skin: it neither glows nor shines`;
