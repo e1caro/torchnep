@@ -55,8 +55,8 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	}
 	if ( hairK > 0.01 ) {
 		float tl = dot( hairT, Ld ), sl = sqrt( max( 1.0 - tl * tl, 0.0 ) ), a = dot( normalize( hairT + smoothN * ( 0.07 + 0.10 * ( strand - 0.5 ) ) ), hv ), b = dot( normalize( hairT - smoothN * ( 0.17 - 0.12 * ( strand - 0.5 ) ) ), hv ), lit = smoothstep( -0.25, 0.35, sNL ) * oc, sp = 0.18 + 1.25 * strand * strand;
-		reflectedLight.directSpecular += Lc * hairK * HAIRSHINE * lit * sp * ( 0.075 * pow( max( 1.0 - a * a, 1e-4 ), 95.0 ) + ( material.diffuseColor * 1.35 + 0.006 ) * pow( max( 1.0 - b * b, 1e-4 ), 20.0 ) );
-		float back = saturate( dot( - geometryViewDir, Ld ) ); reflectedLight.directDiffuse += Lc * hairK * sqrt( max( material.diffuseColor, vec3( 1e-5 ) ) ) * pow( back, 7.0 ) * 0.16 * sl * smoothstep( 0.25, 0.9, aoV ) * strand;
+		reflectedLight.directSpecular += Lc * hairK * HAIRSHINE * lit * sp * ( 0.075 * pow( max( 1.0 - a * a, 1e-4 ), 95.0 ) + ( material.diffuseColor * 1.35 + 0.006 ) * hairL * pow( max( 1.0 - b * b, 1e-4 ), 20.0 ) );
+		float back = saturate( dot( - geometryViewDir, Ld ) ); reflectedLight.directDiffuse += Lc * hairK * sqrt( max( material.diffuseColor, vec3( 1e-5 ) ) ) * hairL * pow( back, 7.0 ) * 0.16 * sl * smoothstep( 0.25, 0.9, aoV ) * strand;
 		dif = mix( dif, vec3( mix( sl * smoothstep( -0.35, 0.5, sNL ), saturate( ( sNL + 0.3 ) / 1.3 ), 0.6 ) * oc ), 0.85 * hairK ); esp *= 1.0 - 0.85 * hairK;
 	}
 	if ( fuzzK > 0.01 ) {
@@ -68,8 +68,8 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	if ( bandaK > 0.01 ) { float r = saturate( dot( geometryViewDir, Ld ) ); reflectedLight.directSpecular += bandaK * Lc * dotNL * ( 0.25 * pow( max( r, 1e-4 ), 6.0 ) + 1.4 * pow( max( r, 1e-4 ), 90.0 ) ); }
 	if ( irisK > 0.01 ) { dif = mix( dif, vec3( ( 0.30 + 1.5 * pow2( saturate( 0.5 + 0.5 * dot( irisN, Ld ) ) ) * saturate( sNL * 1.4 + 0.25 ) ) * oc ), irisK ); }
 #else
-	if ( skinK > 0.01 ) { vec3 q = mix( vec3( sNL ), vec3( nl ), vec3( 0.35, 0.72, 0.85 ) ), w = vec3( 0.30, 0.11, 0.06 ); dif = mix( dif, saturate( ( q + w ) / ( 1.0 + w ) ) * oc, skinK ); dif += thinK * smoothstep( -0.55, 0.20, dot( bentN, Ld ) ) * vec3( 0.16, 0.035, 0.014 ) * saturate( - sNL ); }
-	if ( hairK > 0.01 ) { vec3 h = normalize( Ld + geometryViewDir ); float b = dot( normalize( hairT - smoothN * 0.10 ), h ); reflectedLight.directSpecular += Lc * oc * saturate( sNL * 0.7 + 0.3 ) * hairK * ( 0.15 + 1.6 * strand * strand ) * ( material.diffuseColor * 1.5 + 0.018 ) * pow( max( 1.0 - b * b, 1e-4 ), 28.0 ); dif = mix( dif, vec3( saturate( ( sNL + 0.25 ) / 1.25 ) * oc ), 0.6 * hairK ); esp *= 1.0 - 0.8 * hairK; }
+	if ( skinK > 0.01 ) { vec3 q = mix( vec3( sNL ), vec3( nl ), vec3( 0.35, 0.72, 0.85 ) ), w = vec3( 0.60, 0.40, 0.30 ), f = clamp( q + w, vec3( 0.0 ), w + w ); dif = mix( dif, ( f * f * vec3( 0.4167, 0.625, 0.8333 ) + max( q - w, 0.0 ) ) * oc, skinK ); dif += thinK * smoothstep( -0.55, 0.20, dot( bentN, Ld ) ) * vec3( 0.16, 0.035, 0.014 ) * saturate( - sNL ); }
+	if ( hairK > 0.01 ) { vec3 h = normalize( Ld + geometryViewDir ); float b = dot( normalize( hairT - smoothN * 0.10 ), h ); reflectedLight.directSpecular += Lc * oc * saturate( sNL * 0.7 + 0.3 ) * hairK * ( 0.15 + 1.6 * strand * strand ) * ( material.diffuseColor * 1.5 + 0.018 ) * hairL * pow( max( 1.0 - b * b, 1e-4 ), 28.0 ); dif = mix( dif, vec3( saturate( ( sNL + 0.25 ) / 1.25 ) * oc ), 0.6 * hairK ); esp *= 1.0 - 0.8 * hairK; }
 	if ( fuzzK > 0.01 ) { float g = 1.0 - nv; float wr = saturate( ( nl + telaK.w ) / ( 1.0 + telaK.w ) ); dif = mix( dif, vec3( wr * ( 0.62 + 0.38 * wr ) * oc ), fuzzK ); reflectedLight.directDiffuse += Lc * fuzzK * telaK.x * pelusaC * ( g * g * g * 0.24 * saturate( nl * 0.7 + 0.3 ) * oc ); esp *= 1.0 - 0.7 * fuzzK; }
 	if ( bandaK > 0.01 ) reflectedLight.directSpecular += bandaK * Lc * dotNL * 0.8 * pow4( saturate( dot( geometryViewDir, Ld ) ) );
 #endif
@@ -88,12 +88,12 @@ LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( mat
 #endif
 	if ( eyeK > 0.5 ) { vec3 R = reflect( - geometryViewDir, geometryNormal ); reflectedLight.indirectSpecular += irradiance * ( 1.6 * smoothstep( 0.955, 0.985, dot( R, normalize( vec3( -0.38, 0.50, 0.78 ) ) ) ) ); }`);
 LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI * ambPiel( irradiance, vec3( 0.24, 0.14, 0.09 ) );
-	if ( hairK > 0.01 ) { vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.35 + geometryViewDir ); float ha = dot( normalize( hairT + smoothN * 0.12 ), up ), hb = dot( normalize( hairT - smoothN * 0.35 ), up ); reflectedLight.indirectSpecular += irradiance * hairK * HAIRSHINE * RECIPROCAL_PI * ( 0.25 + 1.5 * strand * strand ) * ( vec3( 0.08, 0.070, 0.062 ) * pow( max( 1.0 - ha * ha, 1e-4 ), 12.0 ) + material.diffuseColor * 2.6 * pow( max( 1.0 - hb * hb, 1e-4 ), 5.0 ) ); }
+	if ( hairK > 0.01 ) { vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.35 + geometryViewDir ); float ha = dot( normalize( hairT + smoothN * 0.12 ), up ), hb = dot( normalize( hairT - smoothN * 0.35 ), up ); reflectedLight.indirectSpecular += irradiance * hairK * HAIRSHINE * RECIPROCAL_PI * ( 0.25 + 1.5 * strand * strand ) * ( vec3( 0.08, 0.070, 0.062 ) * pow( max( 1.0 - ha * ha, 1e-4 ), 12.0 ) + material.diffuseColor * 2.6 * hairL * pow( max( 1.0 - hb * hb, 1e-4 ), 5.0 ) ); }
 `);
 // what all of that needs: before it in the shader
 const LUZ = `
 varying vec4 vSo; uniform vec4 uTela; uniform float uBanda;
-float skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 );
+float skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
 float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0; vec3 bentN = vec3( 0.0, 0.0, 1.0 ), pelusaC = vec3( 0.0 ), irisN = vec3( 0.0, 0.0, 1.0 ); vec4 telaK = vec4( 0.6, 0.55, 0.0, 0.15 );
 // how much of a lamp in direction L gets here: the open part of the sky seen from this point is taken for a cone around bentN
 float abierto( vec3 L ) { float ca = sqrt( max( 1.0 - aoV, 0.0 ) ), c = dot( bentN, L ); return mix( 1.0, 0.16 + 0.84 * smoothstep( ca - 0.70, ca + 0.05, c ), smoothstep( 1.0, 0.86, aoV ) ); }
@@ -131,7 +131,7 @@ const OJO = `
 // before each kind has its say: how open this point is, and how much the surface bends (1: a cheek, 6: the edge of a nostril)
 const ANTES = `aoV = vSo.w; { float bl = dot( vSo.xyz, vSo.xyz ); bentN = bl > 1e-4 ? vSo.xyz * inversesqrt( bl ) : smoothN; if ( faceDirection < 0.0 && dot( bentN, smoothN ) < 0.0 ) { bentN = smoothN; aoV *= 0.75; } aoV = max( aoV, 0.1 ); } telaK = uTela;
 #ifdef RICO
- { vec3 dn = fwidth( smoothN ), dp = fwidth( vViewPosition ); curvK = clamp( length( dn ) / max( length( dp ), 1e-5 ) * 0.07, 0.6, 6.0 ); }
+ curvK = 1.3;   // how much the skin bends, 1 = a ball of 7 cm: a cheek. Never from the change of the normal on the screen: that is the same all over a triangle, and a face showed them all like cracks
 #endif
 `;
 const SURF = LUZ + `
@@ -182,7 +182,7 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       #endif
       skinK = ( 1.0 - eyeK ) * ( 1.0 - mouthK ) * ( 1.0 - hairK ); roughnessFactor = mix( roughnessFactor, 0.75, hairK ); if ( hairK > 0.05 ) { float st = vn( vec3( fu.x * 520.0, fu.y * 26.0, 4.0 ) ) , lk = vn( vec3( fu.x * 90.0, fu.y * 7.0, 8.0 ) ); strand = st * 0.55 + lk * 0.45; diffuseColor.rgb *= mix( 1.0, 0.62 + 0.75 * strand, hairK ); normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0003, -0.0005, 0.0005 ) * hairK, faceDirection ); }
       if ( skinK > 0.0 ) { vec2 g = vec2( ( fu.x - 0.49 ) / 0.05, 0.0 ); float mid = exp( - g.x * g.x ), cheek = exp( - pow( ( abs( fu.x - 0.49 ) - 0.085 ) / 0.04, 2.0 ) - pow( ( fu.y - 0.325 ) / 0.03, 2.0 ) ); oilK = max( mid * smoothstep( 0.13, 0.19, fu.y ) * smoothstep( 0.375, 0.35, fu.y ), 0.08 * cheek ); float under = exp( - pow( ( abs( fu.x - 0.49 ) - 0.085 ) / 0.05, 2.0 ) - pow( ( fu.y - 0.305 ) / 0.022, 2.0 ) ); roughnessFactor = mix( roughnessFactor, max( roughnessFactor, 0.72 ), under ); float lip = smoothstep( 1.0, 0.75, length( ( fu - vec2( 0.49, 0.405 ) ) / vec2( 0.045, 0.021 ) ) );
-        roughnessFactor = clamp( roughnessFactor, 0.36, 0.62 ) * ( 1.0 - 0.2 * oilK ) * ( 1.0 - 0.3 * lip ) + 0.05; thinK = smoothstep( 0.068, 0.082, abs( vBp.x ) ) * smoothstep( 0.02, 0.0, abs( vBp.z ) - 0.05 ) * step( 1.5, vBp.y ) + 0.35 * smoothstep( 0.022, 0.012, length( fu - vec2( 0.49, 0.345 ) ) );
+        roughnessFactor = clamp( roughnessFactor, 0.36, 0.62 ) * ( 1.0 - 0.2 * oilK ) * ( 1.0 - 0.3 * lip ) + 0.05; thinK = smoothstep( 0.068, 0.082, abs( vBp.x ) ) * smoothstep( 0.02, 0.0, abs( vBp.z ) - 0.05 ) * step( 1.5, vBp.y ) + 0.35 * smoothstep( 0.022, 0.012, length( fu - vec2( 0.49, 0.345 ) ) ); curvK += 3.6 * min( thinK * 1.6, 1.0 ) + 1.6 * lip;
         poroK = mix( 0.52 + 0.56 * texture2D( uDet, fu * 30.0 ).g, 1.0, 0.8 * lip ); normal = bumpN( normal, detH( fu * 30.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00013 * ( 1.0 - lip ), faceDirection ); float bl = vn( vBp * 60.0 ) - 0.5, br = vn( vBp * 21.0 ) - 0.5; float sl = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( sl ) * vec3( 1.06, 0.99, 0.95 ), 0.10 ); diffuseColor.gb = mix( diffuseColor.gb, max( diffuseColor.gb, diffuseColor.r * vec2( 0.47, 0.28 ) ), 0.8 * ( 1.0 - lip ) ); diffuseColor.rgb *= 1.0 + vec3( 0.03, 0.06, 0.07 ) * bl + vec3( 0.02, 0.05, 0.06 ) * br; }
       if ( eyeK > 0.5 ) { vec2 e = ( fu - vec2( 0.265, 0.93 ) ) / 0.0205; float r = length( e ); // the iris of the picture fills the eye like a doll's: drawn smaller
         { float z = min( IRIS_R, 3.1 / max( r, 0.01 ) ); if ( z > 1.0 ) { diffuseColor.rgb = texture2D( map, vec2( 0.265, 0.93 ) + e * z * 0.0205 ).rgb * diffuse; e *= z; r *= z; } }
@@ -219,7 +219,7 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       vec4 zCh = zSock || zKnit ? vec4( 1.0, 0.0, 0.0, 1.0 ) : zLeg ? vec4( 0.8, 0.0, 0.2, 0.0 ) : vec4( 0.25, 0.0, 0.75, 0.0 ); float zSc = zSock || zKnit ? 26.0 : zLeg ? 30.0 : 44.0, zAmp = ( zSock || zKnit ? 0.00036 : zLeg ? 0.0002 : 0.00012 ) * ( 1.0 - zTape ), zR = mix( zSock || zKnit ? 1.0 : zLeg ? 0.92 : 0.80, 0.42, zTape );
       #endif
       fuzzK = ( 1.0 - hand ) * ( 1.0 - shoe ) * FUZZ;
-      if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); if ( uHand.w > 0.01 ) normal = bumpN( normal, detP( vBp, 34.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00022 * uHand.w * skinK, faceDirection ); }
+      if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; curvK += 2.7 * step( 0.5, hand ); normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); if ( uHand.w > 0.01 ) normal = bumpN( normal, detP( vBp, 34.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00022 * uHand.w * skinK, faceDirection ); }
       roughnessFactor = mix( roughnessFactor, mix( SHOE_G, 0.86, sole ), shoe ); if ( hand < 0.5 && shoe < 0.5 ) { cloth( normal, diffuseColor.rgb, FUZZ, FOLD, faceDirection, FAB ); roughnessFactor = clamp( ROUGH + 0.25 * ( 0.5 - gH ), 0.2, 1.0 ); }
       if ( shoe > 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00012, faceDirection ); }
       if ( hand > 0.5 && warm < 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00010, faceDirection ); roughnessFactor = 0.5; }`,

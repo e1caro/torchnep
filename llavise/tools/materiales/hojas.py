@@ -4,7 +4,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, math
 from malla import Malla, limpia, camara, pase, srgb
-a = sys.argv[sys.argv.index('--') + 1:]; out = a[0]; S = int(a[1]) if len(a) > 1 else 512; only = [int(x) for x in a[2].split(',')] if len(a) > 2 else range(16); os.makedirs(out, exist_ok=True); PI = math.pi; V = lambda *q: np.array(q, float)
+a = sys.argv[sys.argv.index('--') + 1:]; out = a[0]; S = int(a[1]) if len(a) > 1 else 512; only = [int(x) for x in a[2].split(',')] if len(a) > 2 else [*range(16), *range(20, 27)]; os.makedirs(out, exist_ok=True); PI = math.pi; V = lambda *q: np.array(q, float)
 unit = lambda v: v / (np.linalg.norm(v) + 1e-9)
 
 
@@ -52,21 +52,38 @@ def flor5(M, p, n, R, col, eye, r, k=5, cup=0.3, w=0.75, nerve=None):
     esfera(M, p + d * R * 0.12, R * 0.13, eye, 0.7, 5)
 
 
-def geranio_hoja(M, p, n, R, r, k=None):
-    """A round leaf with its dark ring and scalloped edge."""
-    d, x, y = base(n, V(0.05, 1, 0.1)); f = r.random() * 6.28; g = np.linspace(0, 2 * PI, 57)[None, :-1]; t = np.array([0.03, 0.25, 0.45, 0.6, 0.75, 0.9, 1.0])[:, None]; lob = 1 + 0.07 * np.cos(7 * g) + 0.025 * np.cos(21 * g) - 0.55 * np.exp(-((np.mod(g + PI, 2 * PI) - PI) / 0.22) ** 2); q = R * t * (1 + (lob - 1) * t); z = R * (0.22 * t ** 2 + 0.05 * np.cos(7 * g) * t ** 2 + 0.04 * np.sin(3 * g + f) * t); co = p + (q * np.cos(g + f))[..., None] * x + (q * np.sin(g + f))[..., None] * y + z[..., None] * d
-    a = r.random(); c0 = V(58, 104, 38) * (1 - a) + V(92, 138, 58) * a; ring = np.exp(-((t - 0.58) / 0.13) ** 2) * (0.4 + 0.3 * r.random()); ve = np.exp(-((np.mod(g * 7 / (2 * PI) + 0.5, 1) - 0.5) / 0.07) ** 2) * (1 - t * 0.3); c = c0 * (0.9 + 0.2 * t[..., None]) * np.ones((1, g.shape[1], 1)); c = c * (1 - ring[..., None] * 0.55) + V(52, 44, 26) * ring[..., None] * 0.35; c = c + (V(150, 176, 104) - c) * (ve * 0.35)[..., None]; M.grid(co, c, 0.6, wrap=True)
+def geranio_hoja(M, p, n, R, r, k=None, f=None, m=1, tipo=None):
+    """A round leaf of geranium: seven soft lobes with a toothed edge, veins that leave the stalk and fork, the skin puffed between them, and a dark ring. m: how fine; tipo 0 young, 1 full, 2 old, with a dry edge."""
+    d, x, y = base(n, V(0.05, 1, 0.1)); f = r.random() * 6.28 if f is None else f; tipo = [0, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 1][int(r.integers(12))] if tipo is None else tipo; K = 84 * m; g = (np.arange(K) / K * 2 * PI)[None]; t = np.linspace(0.0, 1, 9 * m)[:, None]; w = np.mod(g + PI, 2 * PI) - PI; ph = r.random() * 6
+    lob = 0.945 + 0.055 * np.cos(7 * g + PI) + 0.030 * np.abs(np.sin(17.5 * g)) ** 0.7 + 0.03 * np.sin(2 * g + ph) - 0.80 * np.exp(-np.abs(w / 0.10) ** 1.5); v7 = 2 * PI / 7; da = np.mod(g, v7) - v7 / 2      # from the vein of the lobe
+    vein = lambda e, wd: np.exp(-((e * np.maximum(t, 0.12)) / (wd * (1.15 - 0.75 * t))) ** 2); fork = np.maximum(t - 0.38, 0) * 0.62; ve = np.clip(vein(da, 0.030) + 0.8 * (t > 0.38) * (vein(da - fork, 0.020) + vein(da + fork, 0.020)) + 0.5 * (t > 0.66) * (vein(da - fork * 0.3 - 0.28 * np.maximum(t - 0.66, 0), 0.014) + vein(da + fork * 0.3 + 0.28 * np.maximum(t - 0.66, 0), 0.014)), 0, 1)
+    q = R * t * (1 + (lob - 1) * t ** 1.5); z = R * (0.20 * t ** 1.7 + 0.055 * np.cos(7 * g + PI) * t ** 2 + 0.05 * np.sin(2 * g + ph) * t ** 2 + 0.05 * np.sin(5 * g + ph * 2) * t ** 5 + 0.022 * (1 - ve) * np.sin(PI * np.clip(t, 0, 1)) ** 0.5); co = p + (q * np.cos(g + f))[..., None] * x + (q * np.sin(g + f))[..., None] * y + z[..., None] * d
+    c0 = [V(92, 136, 48), V(62, 108, 40), V(80, 112, 38)][tipo] * r.uniform(0.9, 1.1); ring = np.exp(-((t - 0.60 - 0.05 * np.cos(7 * g + PI)) / 0.10) ** 2) * ([0.35, 0.75, 0.6][tipo] * r.uniform(0.7, 1.15)); mot = np.sin(g * 9 + t * 11 + ph) * np.sin(g * 4 - t * 17 + ph * 3); c = c0 * (0.92 + 0.10 * t + 0.05 * mot)[..., None]
+    c = c + (V(66, 58, 30) - c) * (ring * 0.62)[..., None]; c = c + (V(140, 170, 84) - c) * (ve * [0.34, 0.36, 0.34][tipo])[..., None]; edge = np.clip((t - 0.90) / 0.10, 0, 1); c = c + ([V(122, 156, 66), V(94, 134, 54), V(144, 106, 46)][tipo] - c) * (edge * [0.5, 0.4, 0.75][tipo])[..., None]
+    if tipo == 2: c = c + (V(176, 158, 66) - c) * (np.clip(np.sin(3 * g + ph) * t - 0.25, 0, 1) * 0.8)[..., None]
+    M.grid(co, c, 0.6, wrap=True)
+
+
+def floron(M, p, n, R, col, r, m=1, f=None):
+    """A flower of geranium: five broad petals, the two upper ones narrower and veined, a pale throat, orange stamens."""
+    d, x, y = base(n, V(0.1, 1, 0.2)); f = r.random() * 6.28 if f is None else f; h, w = 9 * m, 7 * m
+    for i in range(5):
+        a = f + i * 2 * PI / 5 + r.normal() * 0.05; up = i in (0, 1); t = np.sin(np.linspace(0, PI / 2, h))[:, None]; s = np.linspace(-1, 1, w)[None]; k = np.clip(t, 0, 1) ** 0.95 * np.clip(1 - t, 0, 1) ** 0.33; k = k / k.max(); wide = R * (0.42 if up else 0.50) * r.uniform(0.94, 1.06) * k; L = R * r.uniform(0.93, 1.05) * (1.04 if up else 1); ph = r.random() * 6
+        e = d * 1.0; dd = math.cos(a) * x + math.sin(a) * y; lat = -math.sin(a) * x + math.cos(a) * y; notch = 1 - 0.07 * np.exp(-(s / 0.25) ** 2) * t ** 4; fwd = L * t * notch; z = R * (0.30 * np.sin(t * 1.5) - 0.20 * t ** 3 + 0.05 * np.sin(3 * s + ph) * t ** 2 - 0.09 * s ** 2 * t + 0.012 * (i % 2) + (0.035 if up else 0)); co = p + fwd[..., None] * dd + (s * wide)[..., None] * lat + z[..., None] * e
+        ve = sum(np.exp(-((s - q * (0.4 + 0.6 * t)) / 0.07) ** 2) for q in (-0.55, -0.2, 0.2, 0.55)) * np.clip(1 - t * 1.05, 0, 1); c = col * (0.80 + 0.26 * t + 0.05 * np.sin(4 * s + ph))[..., None]; c = c + (np.minimum(col * 0.5 + 105, 245) - c) * (np.exp(-(t / 0.13) ** 2) * 0.8)[..., None]; c = c + (col * 0.55 - c) * (ve * (0.62 if up else 0.28))[..., None]; M.grid(co, np.clip(c, 0, 255), 0.6)
+    for i in range(6): a = i * 2.4; q = p + (math.cos(a) * x + math.sin(a) * y) * R * 0.055 + d * R * (0.20 + 0.03 * (i % 3)); M.tubo([p, q], R * 0.012, col * 0.8 + 30, 4); esfera(M, q, R * 0.030, V(206, 92, 40), 0.7, 4)
 
 
 def cabezuela(M, p, n, r, cols, R=0.040):
-    """A head of geranium: florets over half a ball."""
-    d, x, y = base(n, V(0, 1, 0.1)); m = 24
-    for i in range(m): z = 1 - i / m * 1.15; q = math.sqrt(max(0, 1 - z * z)); a = i * 2.39996; v = unit(d * z + x * q * math.cos(a) + y * q * math.sin(a)); flor5(M, p + v * R * r.uniform(0.85, 1.1), v + r.normal(size=3) * 0.15, 0.0185, cols[int(r.integers(len(cols)))] * r.uniform(0.85, 1.08), V(250, 230, 200), r, 5, 0.22, 0.86)
+    """A head of geranium: some eighteen flowers on their own small stalks, open to all sides, and the buds that hang under them."""
+    d, x, y = base(n, V(0, 1, 0.1)); m = 18; col = cols[int(r.integers(len(cols)))]; o = p - d * R * 0.9
+    for i in range(m): z = 1 - (i + 0.5) / m * 1.25; q = math.sqrt(max(0, 1 - z * z)); a = i * 2.39996 + r.normal() * 0.15; v = unit(d * z + x * q * math.cos(a) + y * q * math.sin(a)); c = p + v * R * r.uniform(0.74, 0.98); M.tubo([o, c], R * 0.018, V(150, 110, 70), 4); floron(M, c, unit(v + r.normal(size=3) * 0.18), R * r.uniform(0.38, 0.47), col * r.uniform(0.84, 1.10), r)
+    for i in range(5): a = i * 1.3 + r.random(); v = unit(x * math.cos(a) + y * math.sin(a) - d * 0.35); c = p + v * R * r.uniform(0.75, 1.0); M.tubo([o, c], R * 0.016, V(116, 132, 66), 4); esfera(M, c, R * r.uniform(0.07, 0.11), (col + V(110, 130, 60)) / 2, 0.6, 6)
 
 
 def geranio(M, r, R, cols, nl=66, nh=8, hang=0.0):
     for i in range(nl): a = i * 2.39996; q = math.sqrt((i + 0.5) / nl); p = V(math.cos(a) * q * R, math.sin(a) * q * R, -0.03 - 0.09 * q + r.random() * 0.05); n = unit(V(math.cos(a) * q * 0.7, math.sin(a) * q * 0.7 + 0.25, 1) + r.normal(size=3) * 0.28); geranio_hoja(M, p, n, r.uniform(0.026, 0.045), r)
-    for i in range(nh): a = i * 2.39996 + 0.7; q = math.sqrt((i + 0.4) / max(nh, 1)); p = V(math.cos(a) * q * R * 0.82, math.sin(a) * q * R * 0.82, 0.05 + r.random() * 0.03); n = unit(V(math.cos(a) * q * 0.5, math.sin(a) * q * 0.5 + 0.2, 1)); M.tubo([p * V(0.6, 0.6, 0) + V(0, 0, -0.05), p], 0.0025, V(96, 122, 60), 5); cabezuela(M, p, n, r, cols, r.uniform(0.032, 0.045))
+    for i in range(nh): a = i * 2.39996 + 0.7; q = math.sqrt((i + 0.4) / max(nh, 1)); p = V(math.cos(a) * q * R * 0.82, math.sin(a) * q * R * 0.82, 0.05 + r.random() * 0.03); n = unit(V(math.cos(a) * q * 0.5, math.sin(a) * q * 0.5 + 0.2, 1)); M.tubo([p * V(0.6, 0.6, 0) + V(0, 0, -0.05), p], 0.0025, V(96, 122, 60), 5); cabezuela(M, p, n, r, cols, r.uniform(0.038, 0.050))
 
 
 def bugan(M, r, R, n, leaves, cols):
@@ -77,7 +94,7 @@ def bugan(M, r, R, n, leaves, cols):
         flor5(M, p + d * 0.014, d, 0.006, V(248, 240, 214), V(240, 220, 150), r)
 
 
-MAG = [V(196, 36, 120), V(176, 26, 108), V(214, 62, 142)]; ROJO = [V(196, 30, 32), V(214, 44, 40), V(172, 22, 30)]; ROSA = [V(226, 110, 150), V(236, 146, 176), V(212, 84, 130)]
+MAG = [V(196, 36, 120), V(176, 26, 108), V(214, 62, 142)]; ROJO = [V(172, 14, 18), V(190, 24, 24), V(150, 10, 20)]; ROSA = [V(214, 74, 124), V(226, 122, 158), V(196, 52, 106)]
 
 
 def celda(i):
@@ -96,8 +113,8 @@ def celda(i):
         for x, y in ((-0.105, 0.03), (0.075, 0.10), (0.05, -0.115)): esfera(M, V(x, y, 0.055), 0.037, V(236, 122, 22), 0.5, 40, 0.004); esfera(M, V(x, y + 0.036, 0.06), 0.005, V(90, 110, 50), 0.7, 6); [ramita(M, V(x, y + 0.03, 0.05), V(math.cos(g), 0.6, 0.6), r, 3, VERDES[0]) for g in (0.4, 2.6)]
     elif i == 4: bugan(M, r, 0.235, 96, 60, MAG)
     elif i == 11: bugan(M, r, 0.24, 26, 130, MAG)
-    elif i == 5: geranio(M, r, 0.225, ROJO, 66, 14)
-    elif i == 8: geranio(M, r, 0.225, ROSA, 66, 14)
+    elif i == 5: geranio(M, r, 0.225, ROJO, 78, 9)
+    elif i == 8: geranio(M, r, 0.225, ROSA, 78, 9)
     elif i == 10: geranio(M, r, 0.24, ROJO, 96, 0)
     elif i == 13:     # ivy-leaved geranium that hangs
         for s in range(16): a = r.uniform(-0.2, 0.2); pts = [V(a, 0.24, r.uniform(-0.06, 0.02))]; [pts.append(pts[-1] + V(r.normal() * 0.010, -0.030, r.normal() * 0.006)) for _ in range(int(r.integers(9, 16)))]; M.tubo(pts, 0.0022, V(104, 116, 60), 5); [geranio_hoja(M, p + V(r.normal() * 0.02, 0, 0.01), unit(V(r.normal() * 0.5, 0.2, 1)), r.uniform(0.016, 0.028), r) for p in pts for _ in range(2)]; [cabezuela(M, pts[int(j)] + V(r.normal() * 0.02, 0, 0.03), unit(V(r.normal() * 0.4, 0, 1)), r, ROSA if s % 3 else ROJO, 0.022) for j in r.integers(2, len(pts), 2)]
@@ -119,6 +136,10 @@ def celda(i):
         for half in range(2):
             y0 = 0.3 - half * 0.3; c = V(28, 26, 32) if half else V(236, 226, 200)
             for k in range(44): x = -0.297 + k * 0.0138; q = x + (0.0069 if k % 2 else -0.0069); M.tubo([V(x, y0, 0), V(q, y0 - 0.052, 0.002), V(q + r.normal() * 0.003, y0 - 0.15, 0), V(q + r.normal() * 0.006, y0 - r.uniform(0.24, 0.285), 0)], [0.0034, 0.0042, 0.0034, 0.0026], c * r.uniform(0.8, 1.05), 6, 0.8); esfera(M, V(q, y0 - 0.052, 0.002), 0.0055, c, 0.8, 6)
+    # single things, seen large; hoja_atlas.py lays them over the sprigs of their cell, with a clear ring round them, for the plants made leaf by leaf (js/fino.js)
+    elif i in (20, 21, 22): geranio_hoja(M, V(0, 0, 0), V(0, 0, 1), 0.27, r, f=PI / 2, m=5, tipo=i - 20)
+    elif i in (23, 24): floron(M, V(0, 0, 0), V(0, 0, 1), 0.27, ROJO[i - 23], r, 5, PI / 2 - PI / 5)
+    elif i in (25, 26): floron(M, V(0, 0, 0), V(0, 0, 1), 0.27, ROSA[i - 25], r, 5, PI / 2 - PI / 5)
     return M
 
 
