@@ -71,7 +71,7 @@ Cárdenas: Compañero, que esta calle tiene cinta.
 Rivero: La cinta es pa el público. Hemos visto pasar una chaqueta amarilla. Cédula, espá, farol, y pa dentro. Por el libro.
 Madeja: Ponte aquí, Espe. Detrás de los libros.
 Rivero: ¡Alto ahí, la paré! ¡Santo Oficio! Documentación, haga usté el favor.
-Cárdenas: Rivero. La pared ha dicho que no con la cabeza.
+Cárdenas: Rivero. La paré ha dicho que no con la cabeza.
 Rivero: Las paredes no tienen cabeza. Apunta: resistencia. Y abierta en horario de cierre. Ciento veinte reales. # sfx:page
 Cárdenas: Rivero. Que esta sí tiene.
 -> END
@@ -422,7 +422,7 @@ Espe: Al de la izquierda le baila un muelle. El tercero. Lo oigo desde aquí.
 El maestro coge el candao, se lo arrima a la oreja y tarda.
 Conde: Cuarenta años haciéndolos, y nunca ha venío nadie a decirme cómo están por dentro. Claro. Como no dejamos entrar a nadie.
 Espe: ¿Y usté qué más ha hecho?
-Conde: Una cruz de hierro. En mil seiscientos noventa y dos, pa esta misma esquina. Se la llevaron, y nadie me ha dicho adónde. # codex:cruz_cerrajeria
+Conde: Una cruz de hierro. En mil seiscientos noventa y dos, pa esa esquina de ahí. La de Arriba se la llevaron, y a mí nadie me ha dicho adónde. # codex:cruz_cerrajeria
 Espe: ¡A la plaza de Santa Cruz! Si ahí ato yo la moto.
 Conde: ¿Una moto? ¿A mi cruz?
 Espe: Con dos vueltas de cadena.

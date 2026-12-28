@@ -126,7 +126,7 @@ Espe: Todavía no he abierto la boca.
 Lucero: Ha abierto otra cosa. Siéntese, si quiere. ¿Tiene sed? ¿Le molesta la luz?
 Espe: Esas dos velas de ahí no. Las demás, sí.
 Lucero: Ah. Perdone usté. Se nos habían pasado. # flag:ch8_vela:1
-Sin dejar de mirarla, apaga la primera entre dos dedos. Luego la otra.
+Sin dejar de mirarla, apaga la primera entre dos deos. Luego la otra.
 { trust_lucero == 2: Lucero: Nos pidió usté un contrato, para leerlo. No lo hemos olvidado. Está redactado, y con buena letra. }
 -> END
 

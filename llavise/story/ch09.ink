@@ -9,7 +9,7 @@ VAR maravedis = false
 
 === llegada ===
 # sfx:splash
-{ fe_vida: Espe: Secas. De la Caridad salimos secas. «Por la cañería llegan ustedes antes». Por una fuente, Madeja. Como las ranas. | Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas. }
+{ fe_vida: Espe: Secas. De la Caridá salimos secas. «Por la cañería llegan ustedes antes». Por una fuente, Madeja. Como las ranas. | Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas. }
 Madeja: Es el Patio de los Naranjos. Aquí se lavaban los pies antes de rezar. Mi gente lo hizo. # sfx:key_jingle
 Espe: Po yo ya voy lavá hasta el año que viene. Agua, frío y evasión: esto no lo cubre ni el seguro.
 Madeja: Una, dos, tres... nueve. Siguen siendo nueve. La que hace diez está abajo del to. Se la tragó la Giganta en tiempos de mi bisabuela, pa que no la cogiera nadie.
