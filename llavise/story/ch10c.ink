@@ -245,7 +245,7 @@ Espe: Se lo suben. Pa seguir apuntando. A ver qué más. «Faroles, catorce mil�
 Madeja: ¿Eso es mucho?
 Espe no contesta. Pone la mano en la tapa, como si estuviera caliente. # wait:1
 Madeja: ¿Espe?
-Espe: Eso es el padrón. Una por ca uno que está ahora mismo durmiendo ahí arriba. Las traen contás.
+Espe: Eso es el padrón. Una por cada uno que está ahora mismo durmiendo ahí arriba. Las traen contás.
 Hay un cajón más chico, atao con guita. «Letra B. Pendiente de firma».
 Espe: Y a mí me traen aparte. Qué detalle.
 { lucero_offer == "stalled": Espe: Yo le dije que me lo estaba pensando. Han reservao asiento. }
