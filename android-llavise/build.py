@@ -82,7 +82,7 @@ def main():
         (out / "base.json").write_text(text, encoding="utf-8")
         (HERE / "local.properties").write_text("sdk.dir=" + str(Path.home() / "android-dev" / "sdk").replace("\\", "\\\\").replace(":", "\\:") + "\n")
         kind = "Debug" if "--prueba" in sys.argv else "Release"
-        env(f'gradle -p . --offline assemble{kind} -q -Pcodigo={number} -Pnombre={name}')
+        env(f'gradle -p . --offline assemble{kind} -q -Pcodigo={max(1, number)} -Pnombre={name}')
         made = HERE / "app/build/outputs/apk" / kind.lower() / f"app-{kind.lower()}.apk"
         (HERE / "device-out").mkdir(exist_ok=True)
         apk = HERE / "device-out" / (f"Llavise-{name}.apk" if kind == "Release" else "prueba.apk")
@@ -94,7 +94,7 @@ def main():
         out = HERE / "publicado"
         out.mkdir(exist_ok=True)
         (out / "version.json").write_bytes(text.encode("utf-8"))
-        env(f'java Firma.java "{KEY.as_posix()}" publicado/version.json publicado/version.sig')
+        env(f'"$JAVA_HOME/bin/java" Firma.java "{KEY.as_posix()}" publicado/version.json publicado/version.sig')
         print(f"version {name} ({number}): {len(game)} files, {size:.1f} MB in all. Commit publicado/ and push it: that is what sends it out")
 
 

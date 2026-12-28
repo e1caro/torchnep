@@ -62,7 +62,7 @@ const RIG_H = { f: 1.735, m: 1.795 }, WALK_V = { f: 1.214, m: 1.012 };
 const D = { ready: false, parts: new Map(), clips: {}, moves: {}, rig: {}, mats: new Map() };
 const BASE = new URL('../assets/people/', import.meta.url);
 /** Of these passers-by, the ones already loaded: all of them on a computer, a few on a phone (o.folk). */
-const here = (L, s) => { const H = L.filter(i => D.parts.has(`b_${s}${i}`) && D.parts.has(`h_${s}${i}`)); return H.length ? H : L; };
+const here = (L, s) => { const H = L.filter(i => D.parts.has(`b_${s}${i}`) && D.parts.has(`h_${s}${i}`)); return H.length || L === DARK[s] ? (H.length ? H : L) : here(DARK[s], s); };
 function partsOf(kinds, few = 0, turn = 0) {
   const P = new Set(), add = d => { if (d.head !== 'nadie') P.add('h_' + d.head); P.add('b_' + d.body); for (const [e] of d.extra || []) P.add('a_' + e); };
   for (const k of kinds) if (k === 'folk') for (const s of ['f', 'm']) for (const i of few ? Array.from({ length: few }, (_, j) => DARK[s][(turn * 3 + j * 2) % DARK[s].length]) : [...DARK[s], ...FAIR[s]]) P.add(`h_${s}${i}`).add(`b_${s}${i}`); else for (let s = 0; s < (k === 'familiar' ? 42 : 4); s++) add(CAST[k]({ seed: s }));
@@ -190,7 +190,7 @@ varying vec3 vBp; varying vec3 vBn; uniform sampler2D uDet, uDet2; float skinK =
 float vh( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float vn( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( vh( i ), vh( i + vec3( 1, 0, 0 ) ), f.x ), mix( vh( i + vec3( 0, 1, 0 ) ), vh( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( vh( i + vec3( 0, 0, 1 ) ), vh( i + vec3( 1, 0, 1 ) ), f.x ), mix( vh( i + vec3( 0, 1, 1 ) ), vh( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
 float inR( vec2 u, vec4 r ) { return step( r.x, u.x ) * step( u.x, r.z ) * step( r.y, u.y ) * step( u.y, r.w ); }
-vec3 bumpN( vec3 N, vec2 dH, float fd ) { vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), a = cross( sy, N ), b = cross( N, sx ); float det = dot( sx, a ) * fd; return normalize( abs( det ) * N - sign( det ) * ( dH.x * a + dH.y * b ) ); }
+vec3 bumpN( vec3 N, vec2 dH, float fd ) { vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), a = cross( sy, N ), b = cross( N, sx ); float det = dot( sx, a ) * fd; vec3 v = abs( det ) * N - sign( det ) * ( dH.x * a + dH.y * b ); float l = dot( v, v ); return l > 0.0 ? v * inversesqrt( l ) : N; }
 vec2 detH( vec2 uv, vec4 ch ) { vec2 dx = dFdx( uv ), dy = dFdy( uv ); float h = dot( textureGrad( uDet, uv, dx, dy ), ch ); return vec2( dot( textureGrad( uDet, uv + dx, dx, dy ), ch ) - h, dot( textureGrad( uDet, uv + dy, dx, dy ), ch ) - h ); }
 float tap( vec2 u, vec2 a, vec2 b, vec4 ch ) { return ch.w > 0.5 ? dot( textureGrad( uDet2, u, a, b ).rgb, ch.rgb ) : dot( textureGrad( uDet, u, a, b ).rgb, ch.rgb ); }
 float gH; vec2 detP( vec3 p, float k, vec4 ch ) { vec3 dx = dFdx( p ) * k, dy = dFdy( p ) * k; p *= k; vec3 m = abs( vBn ); bool Y = m.y > max( m.x, m.z ) * 1.15, X = m.x > m.z; vec2 u = Y ? p.xz : X ? p.zy : p.xy, a = Y ? dx.xz : X ? dx.zy : dx.xy, b = Y ? dy.xz : X ? dy.zy : dy.xy; gH = tap( u, a, b, ch ); return vec2( tap( u + a, a, b, ch ) - gH, tap( u + b, a, b, ch ) - gH ); }
