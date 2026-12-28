@@ -1,0 +1,1 @@
+export default { title: 'Extramuros', sub: 'La muralla de la Macarena · la víspera', district: 'macarena', start: 'start', setup() {}, beats: [{ id: 'llegada', at: 'start', async run(g) { await g.until(() => false, { timeout: 1e9 }); } }] };

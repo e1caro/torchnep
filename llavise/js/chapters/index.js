@@ -6,6 +6,7 @@ export const CHAPTERS = [
   { id: 'ch03b', title: 'La Alameda', load: () => import('./ch03b.js') },   // the number a chapter shows is its place in this list, not its id
   { id: 'ch04', title: 'La Calle de la Muerte', load: () => import('./ch04.js') },
   { id: 'ch05', title: 'Los Baños', load: () => import('./ch05.js') },
+  { id: 'ch05b', title: 'Extramuros', load: () => import('./ch05b.js') },
   { id: 'ch06', title: 'Maese Pérez', load: () => import('./ch06.js') },
   { id: 'ch07', title: 'Triana', load: () => import('./ch07.js') },
   { id: 'ch08', title: 'El Santo Oficio', load: () => import('./ch08.js') },
@@ -21,6 +22,7 @@ export const DISTRICTS = {
   castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
   alameda: () => import('../districts/alameda.js'),
+  macarena: () => import('../districts/macarena.js'),
 };
 // Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
 export const UPGRADES = [
