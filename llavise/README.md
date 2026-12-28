@@ -69,6 +69,22 @@ Todo lo demás está hecho en código para este juego: los monumentos y las call
 `js/kit.js`, `js/districts/`), los materiales (`js/mats.js`), los que no son personas (`js/chars.js`), la ropa y
 los trastos de cada personaje (`js/people.js`), la música y los ruidos (`js/audio.js`).
 
+## Cuánto dura
+
+Doce capítulos en tres actos, por diez barrios, con dos finales y un epílogo. Los diálogos suman unas 2.260
+líneas habladas (unas 31.000 palabras). Sumando lo que calcula el autor de cada capítulo, una primera partida
+ronda las **cuatro o cinco horas**; es una estimación, nadie la ha cronometrado jugando de principio a fin.
+No es la duración de un juego de gran presupuesto, que suele pasar de las veinte horas.
+
+| Acto | Capítulos |
+|---|---|
+| I. Arriba, y la caída | 1 La calor · 2 Nadie · 3 El Jueves |
+| II. Las llaves | 4 La Calle de la Muerte · 5 Los Baños · 6 Maese Pérez · 7 Triana · 8 El Santo Oficio |
+| III. La puerta | 9 La Giralda · 10 Sierpes · 11 La Cadena · 12 Dios abrirá |
+
+Calidad gráfica: en Opciones hay cuatro niveles (Baja, Media, Alta y Ultra) y uno Automático que elige según
+el equipo. Las texturas y las sombras de un nivel nuevo se aplican al volver a abrir el juego.
+
 ## Lo que no es
 
 - No hay voces grabadas. Los personajes hablan por escrito, con un soniquete sintetizado para cada uno.
