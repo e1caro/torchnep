@@ -109,11 +109,13 @@ function plate(out, depth, holes = []) {
   if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
   g.clearGroups(); return g;
 }
-function ball(r, detail = 0, exact = false) { // icosphere with smooth normals
+const BALLS = new Map(); function ball(r, detail = 0, exact = false) { // icosphere with smooth normals
   if (fine() && detail < (half() ? 1 : 2) && !exact) detail++;
-  const s = new THREE.IcosahedronGeometry(1, detail), P = s.attributes.position, p = [], n = [], u = [], ix = [], seen = new Map();
-  for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], k = v.map(q => q.toFixed(3)).join(); if (!seen.has(k)) { seen.set(k, p.length / 3); p.push(v[0] * r, v[1] * r, v[2] * r); n.push(...v); u.push(Math.atan2(v[0], v[2]) * r, v[1] * r); } ix.push(seen.get(k)); }
-  return geo(p, n, u, ix);
+  let B = BALLS.get(detail); if (!B) { // a street has hundreds of oranges: the ball is worked out once, and each takes its size from it
+    const s = new THREE.IcosahedronGeometry(1, detail), P = s.attributes.position, n = [], u = [], ix = [], seen = new Map();
+    for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], k = v.map(q => q.toFixed(3)).join(); if (!seen.has(k)) { seen.set(k, n.length / 3); n.push(...v); u.push(Math.atan2(v[0], v[2]), v[1]); } ix.push(seen.get(k)); }
+    BALLS.set(detail, B = { n, u, ix }); }
+  return geo(B.n.map(v => v * r), B.n, B.u.map(v => v * r), B.ix);
 }
 function deform(g, f) { const P = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); f(v); P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals();
   const N = g.attributes.normal, at = new Map(); for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`; at.has(k) ? at.get(k).push(i) : at.set(k, [i]); }
