@@ -8,6 +8,7 @@ export const CHAPTERS = [
   { id: 'ch06', title: 'Maese Pérez', load: () => import('./ch06.js') },
   { id: 'ch07', title: 'Triana', load: () => import('./ch07.js') },
   { id: 'ch08', title: 'El Santo Oficio', load: () => import('./ch08.js') },
+  { id: 'ch08b', title: 'La Caridad', load: () => import('./ch08b.js') },
   { id: 'ch09', title: 'La Giralda', load: () => import('./ch09.js') },
   { id: 'ch10', title: 'Sierpes', load: () => import('./ch10.js') },
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
@@ -17,7 +18,7 @@ export const CHAPTERS = [
 export const DISTRICTS = {
   santacruz: () => import('../districts/santacruz.js'), jueves: () => import('../districts/jueves.js'), muerte: () => import('../districts/muerte.js'),
   banos: () => import('../districts/banos.js'), santaines: () => import('../districts/santaines.js'), triana: () => import('../districts/triana.js'),
-  castillo: () => import('../districts/castillo.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
+  castillo: () => import('../districts/castillo.js'), caridad: () => import('../districts/caridad.js'), giralda: () => import('../districts/giralda.js'), sierpes: () => import('../districts/sierpes.js'),
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
 };
 // Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
