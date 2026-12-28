@@ -15,6 +15,12 @@ const ICON = '<svg viewBox="0 0 24 24"></svg>';
 /** Two stretches of front, each with what it has behind: do they get in each other's way? Fronts: [x, z, width, yaw], and how far each goes back. */
 const choca = (a, da, b, db) => { const Q4 = ([x, z, w, y], d) => { const s = Math.sin(y * RAD), c = Math.cos(y * RAD); return [[-1, 0.2], [1, 0.2], [1, -d], [-1, -d]].map(([k, v]) => [x + c * k * w / 2 + s * v, z - s * k * w / 2 + c * v]); }, A = Q4(a, da), B = Q4(b, db); for (const P of [A, B]) for (let i = 0; i < 2; i++) { const nx = P[i + 1][1] - P[i][1], nz = P[i][0] - P[i + 1][0], pa = A.map(p => p[0] * nx + p[1] * nz), pb = B.map(p => p[0] * nx + p[1] * nz); if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false; } return true; };
 
+const dentroDe = (p, x, z) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [c, d] = p[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; };
+/** The upper part of a block of houses: its sides from y0 to y1, and its roof. */
+const masa = (p, y0, y1, M) => { let A = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; A += a[0] * b[1] - b[0] * a[1]; }); const R = A > 0 ? p : [...p].reverse(), G = new THREE.Group(), P = [], N = [], U = []; let u = 0; R.forEach((a, i) => { const b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) return; for (const [k, y, v] of [[a, y0, u], [a, y1, u], [b, y1, u + L], [a, y0, u], [b, y1, u + L], [b, y0, u + L]]) { P.push(k[0], y, k[1]); N.push((b[1] - a[1]) / L, 0, -(b[0] - a[0]) / L); U.push(v, y); } u += L; });
+  const hace = (P, N, U, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.add(new THREE.Mesh(g, m)); }; hace(P, N, U, M.cal);
+  const V2 = R.map(q => new THREE.Vector2(q[0], q[1])), Q = [], n = [], t = []; for (const f of THREE.ShapeUtils.triangulateShape(V2, [])) { let [a, b, c] = f.map(i => V2[i]); if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0) [b, c] = [c, b]; for (const q of [a, b, c]) { Q.push(q.x, y1 - 0.5, q.y); n.push(0, 1, 0); t.push(q.x, q.y); } } hace(Q, n, t, M.barro); return G; };
+
 export class Tiendas {
   constructor(eng) { this.eng = eng; this.aqui = []; this.comensal = new Comensal(eng); this.talega = new Talega(this); this.boton = null; this.pulsao = false; this.voz = null; this.auto = null; this.n = 0; this.luces = []; }
   get st() { return this.eng.game.state.tiendas ??= { bag: {}, ef: {}, comido: {} }; }
@@ -40,9 +46,13 @@ export class Tiendas {
       const at = (lx, lz, y = 0) => V(x + fz * lx + fx * lz, y, z - fx * lx + fz * lz), L = { x, z, yaw: s.yaw, w: s.w, at, add: (part, lx = 0, lz = 0, r = 0, y = 0) => { const p = at(lx, lz), h = w.add(part, p.x, p.z, s.yaw + r, y); (part.userData?.lights ?? []).forEach((l, i) => { if (l.dentro && h?.lights[i]) this.luces.push(h.lights[i]); }); return h; }, point: (n, lx, lz) => { const p = at(lx, lz); return w.point(n, p.x, p.z); } };
       try { this.aqui.push({ k, s, L, info: s.build(w, L) ?? {}, on: false }); } catch (e) { console.error('tiendas:', k, e); }
     }
+    // the name of the street moves along the wall when it would hang in the doorway
+    const letras = (map.signs ?? []).map(q => { const T = this.aqui.find(T => T.s.letrero != null && Math.hypot(q[1] - T.s.at[0], q[2] - T.s.at[1]) < T.s.w / 2); if (!T) return q; const p = T.L.at(T.s.letrero, 0.04); return [q[0], p.x, p.z, q[3]]; });
     // what other hands leave lying about on that pavement goes a door further on
-    const D = this.aqui.filter(T => T.s.despeja); if (D.length && !w._despejao) { w._despejao = true; const dyn = w.dyn.bind(w); w.dyn = (part, X, Z, ...r) => { for (const { s } of D) { const dx = X - s.at[0], dz = Z - s.at[1], a = s.yaw * RAD, off = dx * Math.sin(a) + dz * Math.cos(a), u = dx * Math.cos(a) - dz * Math.sin(a); if (off > 0 && off < 1.8 && Math.abs(u) < s.w / 2 + 0.2) return part; } return dyn(part, X, Z, ...r); }; }
-    return F === map.fronts ? map : { ...map, fronts: F };
+    const D = this.aqui.filter(T => T.s.despeja); if (D.length && !w._despejao) { w._despejao = true; const estorba = (X, Z) => D.some(({ s }) => { const dx = X - s.at[0], dz = Z - s.at[1], a = s.yaw * RAD, off = dx * Math.sin(a) + dz * Math.cos(a), u = dx * Math.cos(a) - dz * Math.sin(a); return off > 0 && off < 1.8 && Math.abs(u) < s.w / 2 + 0.2; }), dyn = w.dyn.bind(w); w.loose = w.loose.filter(l => !estorba(l.x, l.z)); w.dyn = (part, X, Z, ...r) => estorba(X, Z) ? part : dyn(part, X, Z, ...r); }
+    // the mass of the block that stands behind the fronts begins over the ceiling where a shop goes back into it
+    const mias = this.aqui.filter(T => !T.s.libre && !T.masa), B = (map.buildings ?? []).filter(b => { const T = mias.find(T => [-0.35, 0, 0.35].some(u => [0.7, 1.6, 2.6].some(v => { const p = T.L.at(u * T.s.w, -v); return dentroDe(b.p, p.x, p.z); }))); if (!T) return true; w.add(masa(b.p, 3.62, b.f * 3.2 + 0.3, w.M), 0, 0); return false; }); for (const T of mias) T.masa = true;
+    return F === map.fronts && B.length === (map.buildings ?? []).length ? map : { ...map, fronts: F, buildings: B, signs: letras };
   }
 
   // ---------- people and things ----------

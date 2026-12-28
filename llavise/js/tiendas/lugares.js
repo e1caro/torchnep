@@ -68,7 +68,7 @@ export const SITIOS = {
   },
   // Above. On the morning when nobody sees Espe, the only one who serves her is the one who sees nobody
   torno: {
-    dist: 'santacruz', at: [-33.96, -43.81], yaw: -92.6, w: 5.46, nombre: 'El torno de las Calladas', sub: 'Se paga con lo que se tenga. No se mira', vende: ['yemas', 'mermelada', 'tortas', 'pestinos'], codex: 'dulces_torno', build: torno, pedir: 'Tocar la campanilla',
+    dist: 'santacruz', at: [-33.96, -43.81], yaw: -92.6, w: 5.46, letrero: 2.12, nombre: 'El torno de las Calladas', sub: 'Se paga con lo que se tenga. No se mira', vende: ['yemas', 'mermelada', 'tortas', 'pestinos'], codex: 'dulces_torno', build: torno, pedir: 'Tocar la campanilla',
     hola: ['Ave María Purísima. ¿Quién es? No me lo digas, que da lo mismo. ¿Qué te pongo?', 'Yo no te veo, hija. Ni a ti ni a nadie: es el oficio. Por eso atiendo a to el mundo.', 'Ave María Purísima. Tienes voz de no haber desayunao.'], sin: 'Con eso te rezo una, y corta.', adios: ['Con Dios, hija. Seas quien seas.', 'Hala. Y cierra la boca al salir, que es la norma de la casa.'], toma: ['Ahí va. Dale la vuelta y no asomes la mano, que muerde. Es broma. Creo.', 'Con manteca, con almíbar y con silencio.', 'Están contaos. Los conté yo, y me comí uno.'],
   },
   rueda: {
