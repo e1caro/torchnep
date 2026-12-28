@@ -144,7 +144,7 @@ export default {
     wallLamp(93.55, 20.2, 82, { cold: true, k: 1.7, range: 10 }); wallLamp(95.75, 22.6, -98, { cold: true, k: 1.7, range: 10 }); wallLamp(97.9, 8.4, -98, { k: 0.8, range: 6 }); wallLamp(93.0, 37.6, 85, { k: 0.9, range: 7 });
     w.add(P.silla({ seed: 5 }), 95.3, 24.6, 200); w.point('b1', 94.8, 19.6, 0, 172); w.point('b1b', 93.9, 23.4, 0, -10); if (U2?.banner) w.add(U2.banner({ h: 3.4 }), 95.9, 17.4, -98);
     // the way round by the Callejón del Agua, and the garden with its pool: hedges as tall as a man
-    for (const [x, z, sx, sz] of [[74.2, 33.6, 0.9, 4.6], [73.6, 41.4, 2.2, 0.9], [64.4, 36.4, 0.9, 5.6], [64.6, 27.4, 0.9, 4.4], [76.2, 25, 0.9, 5]]) { w.box('hoja', [sx, 1.9, sz], [x, 0.95, z]); put('ladrillo', [sx + 0.24, 0.28, sz + 0.24], [x, 0.14, z]); }
+    for (const [x, z, sx, sz] of [[74.2, 33.6, 0.9, 4.6], [73.6, 41.4, 2.2, 0.9], [64.4, 36.4, 0.9, 5.6], [64.6, 27.4, 0.9, 4.4], [76.2, 25, 0.9, 5]]) w.add(sz > sx ? P.seto({ w: sz, d: sx, seed: Math.round(x + z) }) : P.seto({ w: sx, d: sz, seed: Math.round(x + z) }), x, z, sz > sx ? 90 : 0);
     w.box('piedra', [6, 0.5, 0.35], [68.7, 0.25, 38.2]); w.box('piedra', [6, 0.5, 0.35], [68.7, 0.25, 41.6]); for (const x of [65.7, 71.6]) w.box('piedra', [0.35, 0.5, 3.7], [x, 0.25, 39.9]); w.water(65.9, 38.4, 71.4, 41.5, 0.36);
     for (const [x, z, s] of [[74.6, 21.6, 61], [75.4, 30.6, 62], [70.2, 30, 63], [69.4, 22.4, 64], [61.6, 33, 65], [55, 27, 66]]) w.add(P.naranjo({ seed: s, h: 4.2 + (s % 3) * 0.4 }), x, z, s * 40);
     w.add(P.maceta({ kind: 'floor', seed: 4 }), 73, 38, 0); w.add(P.maceta({ kind: 'floor', seed: 7 }), 73, 42.6, 0); w.add(U.fountain({ kind: 'wall' }), 57.4, 37.35, 180); w.add(P.buganvilla({ w: 5, h: 2.6, seed: 4 }), 76.6, 18.7, 15, 4);

@@ -159,7 +159,7 @@ export default {
     for (const z of [-31.2, -16.8]) G.add(P.farol({ kind: 'hanging' }), 18.4, z, 0, gy + ah + 0.6);
     for (const z of [-35.6, -29.6, -18.4, -13]) G.add(P.maceta({ kind: 'floor', seed: 20 - z }), gx + 0.6, z, 0, gy);
     // the Lagarto's office: a carpet, a table, his lamp
-    G.box('almagra', [3, 0.03, 3.6], [18.3, gy + 0.03, -24], 0, { collide: false }); G.box('oro', [2.7, 0.032, 0.1], [18.3, gy + 0.031, -22.4], 0, { collide: false }); G.box('oro', [2.7, 0.032, 0.1], [18.3, gy + 0.031, -25.6], 0, { collide: false });
+    for (const [dx, dz, r, k] of [[-0.05, 1.12, 4, 1], [0.12, -0.2, -5, 3], [-0.1, -1.5, 3, 5]]) G.add(P.manta({ kind: 'lana', seed: k }), 18.3 + dx, -24 + dz, r, gy);
     G.add(P.mesa({ r: 0.5 }), 18.9, -22.7, 0, gy); G.add(P.candil({}), 18.9, -22.7, 60, gy + 0.746); G.add(P.cantaro({ kind: 'tinaja', seed: 6 }), 19.5, -26, 0, gy); G.add(P.cantaro({ kind: 'botijo', seed: 6 }), 19.3, -21.6, 0, gy); G.dyn(P.cesta({ seed: 5 }), 14.4, -21.2, 0, gy);
     for (const z of [-34.8, -20.4, -13.2]) w.handles.eyes.push(eye(G, 16.2, gy + ah - 0.35, z));      // the Office's three watching lanterns
 
