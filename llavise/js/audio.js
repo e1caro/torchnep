@@ -300,7 +300,18 @@ Object.assign(R, {
     for (const [f, a, d] of [[2140, 0.5, 0.28], [3370, 0.32, 0.2], [5120, 0.22, 0.14], [7450, 0.12, 0.09]]) tone(o, { f, f1: f * 1.004, t0: 0.33, dur: 0.75, amp: a, dec: d, att: 0.002 });
     nz(o, { t0: 0.33, dur: 0.02, amp: 0.6, dec: 0.005, type: 'hp', f: 4000 }); return fades(o, 0.004, 0.05); },
   radio() { const o = buf(0.62);   // the key goes down, static, the key comes up
-    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 }); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
+    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 });
+
+// Outside the wall (chapter 5b): a canary, somebody's cough, cards on a sheet, the lid of a pot, a turnstile that goes one way.
+Object.assign(G, { canario: 0.3, canario_aviso: 0.34, tos: 0.32, naipes: 0.4, tapadera: 0.26, trinquete: 0.5 });
+Object.assign(R, {
+  canario() { const o = buf(2.6); let t = 0.02; for (const [n, f, d, g, up] of [[3, 3600, 0.09, 0.05, 1.12], [16, 4300, 0.032, 0.012, 0.9], [5, 3150, 0.085, 0.035, 1.25], [20, 4900, 0.026, 0.011, 1.06], [2, 3900, 0.17, 0.06, 0.8]]) for (let i = 0; i < n; i++) { tone(o, { f: f * (1 + 0.006 * i), f1: f * up, t0: t, dur: d, amp: 0.5 * (0.7 + 0.3 * Math.sin(i / n * Math.PI)), dec: 99, att: d * 0.3 }); t += d + g; } return fades(o, 0.004, 0.05); },
+  canario_aviso() { const o = buf(0.42); for (const t of [0, 0.15]) tone(o, { f: 5200, f1: 3500, t0: 0.01 + t, dur: 0.1, amp: 0.8, dec: 99, att: 0.012 }); return fades(o, 0.002, 0.03); },
+  tos() { const o = buf(0.8); for (const [t, a] of [[0.01, 1], [0.27, 0.72], [0.46, 0.4]]) { nz(o, { t0: t, dur: 0.17, amp: a, dec: 0.05, att: 0.006, type: 'bp', f: rr(620, 820), f1: 420, q: 1.3 }); nz(o, { t0: t, dur: 0.05, amp: 0.5 * a, dec: 0.012, type: 'bp', f: 1900, q: 1 }); tone(o, { f: 175, f1: 105, t0: t + 0.02, dur: 0.14, amp: 0.32 * a, dec: 0.05, att: 0.01 }); } return fades(o, 0.002, 0.06); },
+  naipes() { const o = buf(0.5); for (const t of [0.01, 0.19]) { nz(o, { t0: t, dur: 0.05, amp: 0.8, dec: 0.012, type: 'bp', f: 2300, q: 1.1 }); nz(o, { t0: t + 0.004, dur: 0.09, amp: 0.6, dec: 0.03, type: 'lp', f: 420 }); } return o; },
+  tapadera() { const o = buf(1.1); for (const [f, a, d] of [[1130, 0.5, 0.16], [2040, 0.34, 0.12], [3320, 0.2, 0.07]]) for (const [t, k] of [[0.01, 1], [0.13, 0.5], [0.2, 0.3], [0.25, 0.2]]) tone(o, { f: f * (1 + 0.004 * k), t0: t, dur: 0.6, amp: a * k, dec: d * k, att: 0.001 }); return fades(o, 0.001, 0.05); },
+  trinquete() { const o = buf(0.34); for (const [t, a] of [[0.005, 0.6], [0.09, 1]]) { nz(o, { t0: t, dur: 0.03, amp: a, dec: 0.006, type: 'bp', f: 2600, q: 2 }); tone(o, { f: 820, t0: t, dur: 0.16, amp: 0.5 * a, dec: 0.04 }); tone(o, { f: 2210, t0: t, dur: 0.12, amp: 0.3 * a, dec: 0.025 }); tone(o, { f: 130, f1: 80, t0: t, dur: 0.1, amp: 0.7 * a, dec: 0.03 }); } return o; },
+}); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
     for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });
     nz(o, { t0: 0.46, dur: 0.03, amp: 0.8, dec: 0.007, type: 'hp', f: 2200 }); tone(o, { f: 1250, t0: 0.5, dur: 0.07, amp: 0.25, dec: 0.03 }); return o; },
 });
