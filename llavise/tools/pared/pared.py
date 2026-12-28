@@ -19,7 +19,7 @@ MOODS = {
     'ch01': dict(wall=LIME, old=OCHRE, dado=RED, world=((.05, .07, .17), .6), farol=52, key=((.42, .55, 1), 420, 3.4, -5, 4.4, 'reja', 1, .04), pot=1),
     'ch02': dict(wall=LIME, old=(.62, .60, .55), dado=OCHRE, world=((.42, .58, .9), .55), farol=0, key=((1, .80, .55), 4000, -4.6, -5, 3.9, 'hojas', 1, .03), pot=1),
     'ch03': dict(wall=OCHRE, old=LIME, dado=RED, world=((.20, .12, .16), .55), farol=30, key=((1, .74, .48), 2300, 4.4, -5, 4.2, 'toldo', 1, .06), pot=1),
-    'ch03b': dict(wall=(.56, .60, .62), old=STONE, dado=(.05, .11, .20), world=((.03, .06, .15), .6), farol=34, key=((.44, .60, 1), 1250, 3.4, -5, 4.8, 'hojas', 1, .04), under=((.28, .62, .92), 46), pot=0),
+    'ch03b': dict(wall=(.56, .60, .62), old=STONE, dado=(.05, .11, .20), world=((.03, .06, .15), .6), farol=46, key=((.40, .56, 1), 1250, 3.4, -5, 4.8, 'hojas', 1, .04), under=((.22, .55, .90), 11), pot=0),
     'ch04': dict(wall=(.52, .55, .60), old=STONE, dado=(.10, .12, .17), world=((.04, .07, .17), .5), farol=0, key=((.40, .56, 1), 1500, 3.6, -5, 4.8, 'reja', .8, .03), candle=(-.95, .62, 13), pot=0),
     'ch05': dict(wall=(.66, .52, .40), old=STONE, dado=(.10, .30, .32), world=((.05, .16, .17), .6), farol=0, key=((1, .86, .62), 4200, 1.4, -4.6, 5.4, 'estrellas', 1, .02), under=((.25, .85, .80), 15), pot=0),
     'ch06': dict(wall=STONE, old=LIME, dado=(.20, .15, .11), world=((.06, .05, .09), .5), farol=0, key=((1, .95, .88), 1500, 4.2, -5, 4.4, 'vidriera', 1, .035), candle=(-.8, .42, 22), name=95, pot=0),

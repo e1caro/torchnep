@@ -14,7 +14,6 @@ export const CHAPTERS = [
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
   { id: 'ch12', title: 'Dios abrirá', load: () => import('./ch12.js') },
   { id: 'ch12b', n: 'Epílogo', title: 'Agosto', hidden: true, load: () => import('./ch12b.js') },   // played after ch12; not listed in the menu
-  { id: 'alameda', n: 'Prueba', title: 'La Alameda de Hércules', hidden: true, load: () => import('./alameda.js') },   // a walk to try the level, only by address: ?ch=alameda. No story yet
 ];
 export const DISTRICTS = {
   santacruz: () => import('../districts/santacruz.js'), jueves: () => import('../districts/jueves.js'), muerte: () => import('../districts/muerte.js'),

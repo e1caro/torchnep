@@ -241,7 +241,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -316,9 +316,10 @@ export class Gfx {
     q.x = (Math.sign(cp.x) + pe[8]) / pe[0]; q.y = (Math.sign(cp.y) + pe[9]) / pe[5]; q.z = -1; q.w = (1 + pe[10]) / pe[14];
     cp.multiplyScalar(2 / cp.dot(q)); pe[2] = cp.x; pe[6] = cp.y; pe[10] = cp.z + 1 - 0.003; pe[14] = cp.w;
     const r = this.renderer, vis = this.waters.map(w => w.visible), au = r.shadowMap.autoUpdate, glow = this.glow?.visible;
+    const skip = (this.mirrorSkip?.(camPos) ?? []).filter(o => o.visible); skip.forEach(o => o.visible = false);      // what a level does not want to pay for twice
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
     r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null);
-    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]);
+    this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
   /**

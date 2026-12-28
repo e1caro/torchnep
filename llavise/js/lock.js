@@ -26,6 +26,7 @@ export const BOOK = {
   'jueves/trastero': { family: 'candao', d: 1 },
   'jueves/corral': { family: 'candao', d: 2 },
   'ch03/arco': { family: 'guardas', d: 1, timeK: 1.8 },
+  'ch03b/arca': { family: 'palancas', d: 1 },
   'jueves/muerte': { family: 'guardas', d: 1 },
   'muerte/atajoA': { family: 'guardas', d: 2 },
   'muerte/atajoB': { family: 'guardas', d: 2 },

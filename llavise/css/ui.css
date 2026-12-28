@@ -182,7 +182,7 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 .ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ld-foto .f { position: absolute; inset: 0; isolation: isolate; animation: foto 14s ease-out both; }
 /* the number, painted on the blank tiles of the photograph: cobalt that takes the light of the tile under it, with a thread of shade where the glaze gathers round the stroke */
-.ld-num { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; } .ld-num .t { fill: #17397f; stroke: #17397f; stroke-width: 3; stroke-linejoin: round; opacity: .93; } .ld-num .s { fill: none; stroke: #3b3a52; stroke-width: 9; stroke-linejoin: round; opacity: .16; }
+.ld-num { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; } .ld-num .t { fill: #27509a; stroke: #27509a; stroke-width: 3; stroke-linejoin: round; opacity: .93; } .ld-num .s { fill: none; stroke: #3b3a52; stroke-width: 9; stroke-linejoin: round; opacity: .16; }
 .ld-num.v { display: none; } @media (orientation: portrait) { .ld-num.v { display: block; } .ld-num.h { display: none; } }
 .ld-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .82), rgba(7, 10, 34, 0) 34%); }
 .ld-info { z-index: 2; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: 20px; bottom: calc(5vh + var(--sab)); text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
