@@ -29,8 +29,8 @@ Lists followed: `handoff/story/HOOKS_A.md` and `handoff/story/HOOKS_B.md`. All o
 
 ## Checked on 28 December (desktop PC)
 - Test player on low, speed 8: chapters 4 to 12 done, 0 warps, 0 errors, every encounter seen. Chapter 12 with both endings, with and without the two flags.
-- `&guia=1`: no LOST in these scenes. LOST in chapter 7 (two) and chapter 10 (`huida`, `portales`, with 5 warps) are outside them and were there before.
-- `dialogos.mjs` on chapters 4 to 12, pictures looked at. Flagged and left as they are: the traveller of chapter 4 a little close, Espe with her back turned reading «Vida», Bonifaz' picture of the drum.
+- `&guia=1`: no LOST in these scenes. LOST in chapter 7 (two) and chapter 10 (`huida`, `portales`, with 5 warps) are outside them; the version without the encounters was not run to compare.
+- `dialogos.mjs` on chapters 4 to 12, flagged pictures looked at. Chapter 11 was cut by its time limit, and chapter 12 was run before the family scene, which was looked at line by line with another script. Flagged and left as they are: the traveller of chapter 4 a little close, Espe with her back turned reading «Vida», Bonifaz' picture of the drum.
 - `node tools/recorre_story.mjs`: nothing to report.
 
 ## Not checked, not done
