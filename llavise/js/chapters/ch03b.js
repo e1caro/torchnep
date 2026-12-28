@@ -89,7 +89,9 @@ async function up(g, id, knot) {
   const pl = g.player, a = g.actor(id), at = g.pt(id === 'hercules' ? 'col_h' : 'col_c'), m = g.actor('madeja'), s = id === 'hercules' ? 1 : -1;
   await g.cine(async () => {
     await g.walk(at, { r: 0.35 }); pl.faceTo = atan2(a.pos.x - pl.pos.x, a.pos.z - pl.pos.z); if (m && m.pos.distanceTo(pl.pos) > 3) m.teleport(V(at.x + s * 1.2, at.y, at.z - 0.5)); m?.stop(); m?.face(a.pos);
-    if (knot !== 'recado1') g.eng.cam.shot(V(a.pos.x + s * 3.1, 0.5, a.pos.z - 7.4), a.head.add(V(-s * 0.6, -2.4, 0)), { fov: 52, cut: true, move: V(-s * 0.06, 0.1, 0) });
+    // from below, past whatever stands there: the first place from which she can be seen
+    const from = [[3.1, 0.5, -7.4], [3.1, 1.5, -7.4], [2.0, 1.3, -6.6], [-2.4, 1.3, -7.2], [3.4, 2.6, -7.0]].map(([x, y, z]) => V(a.pos.x + s * x, y, a.pos.z + z)), seen = q => { const h = g.eng.phys.raycast(q, pl.head, { staticOnly: true }), f = g.eng.phys.raycast(q, a.head.setY(2.2), { staticOnly: true }); return !h && (!f || f.dist > 2.5); };
+    if (knot !== 'recado1') g.eng.cam.shot(from.find(seen) ?? from[4], a.head.add(V(-s * 0.6, -2.4, 0)), { fov: 52, cut: true, move: V(-s * 0.06, 0.1, 0) });
     await g.say(knot);
   });
   m?.follow(pl, FOLLOW);

@@ -128,7 +128,7 @@ export class Player {
     const go = this.go.copy(this.wish), eng = this.eng, L = eng.actors?.list ?? [];
     for (const a of L) {
       if (!a.solid || a.hidden) continue; const dx = this.pos.x - a.pos.x, dz = this.pos.z - a.pos.z, d = Math.hypot(dx, dz); if (d > 1.3 || Math.abs(this.pos.y - a.pos.y) > 1.6) { if (a.barT) a.barT = 0; continue; }
-      const mate = a.mode === 'follow' && a.target === this, talk = this.room && !this.pose && !this.control && this.room.with.has(a), full = (a.radius ?? 0.35) + 0.3; if (talk && d < this.room.r && d >= full) { const k = Math.min(0.7, (this.room.r - d) * 5) / Math.max(d, 0.01); go.x += dx * k; go.z += dz * k; }   // nobody holds a talk nose to nose
+      const mate = a.mode === 'follow' && a.target === this, talk = this.room && !this.pose && !this.control && this.room.with.has(a), full = (a.radius ?? 0.35) + 0.3; if (talk && d < this.room.r) { const k = Math.min(1.5, (this.room.r - d) * 7) / Math.max(d, 0.01); go.x += dx * k; go.z += dz * k; }   // nobody holds a talk nose to nose
       if (mate && d < full + 0.15) this.makeWay(a, dx, dz, tgt, dt);
       const nx = d > 0.001 ? dx / d : Math.sin(this.yaw), nz = d > 0.001 ? dz / d : Math.cos(this.yaw), into = -(go.x * nx + go.z * nz); a.barT = d < full + 0.06 && into > 0.6 ? (a.barT ?? 0) + dt : Math.max(0, (a.barT ?? 0) - dt * 0.5);
       const r = full - 0.24 * clamp((a.barT - (mate ? 0.5 : 1.1)) / 0.4) - 0.34 * clamp((a.barT - (mate ? 1.2 : 2.6)) / 0.5); if (d > r) continue;   // on a narrow stair two people can shut each other in: in the end she gets by
@@ -208,17 +208,19 @@ export class CameraRig {
     eng.gfx.setFocus?.(null);
     const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt), want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25);
     // the height of her head without the steps of a stair in it
-    const hg = player.vis.y + 1.5; if (this.fresh) this.hy = [hg, 0]; else if (Math.abs(this.hy[0] - hg) > 0.9) this.hy[0] = hg + Math.sign(this.hy[0] - hg) * 0.9; const head = V(player.vis.x, spring(this.hy, hg, 0.09, dt), player.vis.z);
+    let hg = player.vis.y + 1.5; const rise = dt > 0 && !this.fresh && this.hg0 != null ? clamp((hg - this.hg0) / dt, -4, 4) : 0; this.hg0 = hg; this.vy = this.fresh ? 0 : damp(this.vy ?? 0, player.grounded ? rise : 0, 7, dt); hg += this.vy * 0.13;   // on a ramp it goes with her: it does not trail behind her height
+    this.tilt = this.fresh ? 0 : damp(this.tilt ?? 0, player.speed > 1 ? clamp(-this.vy / player.speed, -0.4, 0.4) * 0.5 : 0, 2.2, dt);   // and leans a little the way the ground does
+    if (this.fresh) this.hy = [hg, 0]; else if (Math.abs(this.hy[0] - hg) > 0.9) this.hy[0] = hg + Math.sign(this.hy[0] - hg) * 0.9; const head = V(player.vis.x, spring(this.hy, hg, 0.09, dt), player.vis.z);
     if (this.fresh && eng.world?.done) this.yaw += this.wayOut(head, want);   // after a cut nobody sees it turn: start where there is room
     if (input && player.control) {
       const s = 0.0023 * opts.sens, lx = input.look.x, ly = input.look.y; this.yaw -= lx * s; this.pitch = clamp(this.pitch + ly * s * (opts.invertY ? -1 : 1), -0.9, 1.25); if (lx || ly) this.looked = input.lastDevice === 'keys';
       // Forward is forward: with the way ahead held the camera never turns by itself. With a stick or a finger, going sideways brings it round slowly; with a mouse it is the mouse's business alone.
       this.idle = lx || ly ? 0 : (this.idle ?? 0) + dt; const auto = input.lastDevice !== 'keys' || !this.looked; this.turnK = damp(this.turnK ?? 0, auto && this.idle > 0.7 && player.speed > 1 ? -input.move.x * clamp(player.speed / 4) : 0, 3, dt); this.yaw += this.turnK * 0.85 * dt;
     }
-    const cy = Math.cos(this.pitch), dir = V(Math.sin(this.yaw) * cy, Math.sin(this.pitch), Math.cos(this.yaw) * cy), right = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)), near = 1 - clamp((this.cur - 0.6) / 1.2);
+    const pitch = clamp(this.pitch + this.tilt * (1 - aim), -0.9, 1.25), cy = Math.cos(pitch), dir = V(Math.sin(this.yaw) * cy, Math.sin(pitch), Math.cos(this.yaw) * cy), right = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)), near = 1 - clamp((this.cur - 0.6) / 1.2);
     // over her right shoulder, as far as there is room there: a wall on that side brings it behind her, it never jumps to the other
     const sh = this.shoulder + aim * 0.25, room = Math.min(sh, Math.max(0, this.free(head, head.clone().addScaledVector(right, sh + 0.35), 2) - 0.32)); if (this.fresh) this.off = [room, 0]; const off = Math.min(spring(this.off, room, room < this.off[0] ? 0.06 : 0.3, dt), sh);
-    const pivot = head.clone().addScaledVector(right, off); pivot.y += near * 0.24;   // pressed against a wall it looks over the shoulder, not into the hair
+    const pivot = head.clone().addScaledVector(right, off); pivot.y += near * 0.24 * (1 - clamp(-this.vy / 1.2));   // pressed against a wall it looks over the shoulder, not into the hair
     // the arm: in fast and without a jolt, out slowly and only once the way has been free for a moment, so that posts and jambs do not make it breathe
     let free = this.room(pivot, dir, right, want); this.thinT = free < 0 ? (this.thinT ?? 0) + dt : 0; const post = free < 0 && this.thinT < 1.6; free = post ? want : Math.abs(free);
     const T = 0.22, ahead = pivot.clone().addScaledVector(player.vel, T); let soon = free; if (player.speed > 1 && this.free(pivot, ahead, 3) > pivot.distanceTo(ahead) + 0.1) { const r = this.room(ahead, dir, right, want); soon = Math.min(free, r < 0 ? want : r); }
@@ -228,7 +230,7 @@ export class CameraRig {
     if (!post && !pass) { const L = this.arm[0], f = L > 0.05 ? this.free(pivot, pivot.clone().addScaledVector(dir, L), 6) : Infinity; if (f < L) this.arm[0] = Math.max(0.3, f - 0.12, L - 30 * dt); }   // never on the far side of a wall
     this.cur = this.arm[0]; this.fresh = false; this.pos.copy(pivot).addScaledVector(dir, this.cur);
     const close = this.cur < (this.hid ? 0.72 : 0.55); if (close && !this.hid && player.char.root.visible) { this.hid = true; player.char.root.visible = false; } else if (!close) this.show();
-    cam.position.copy(this.pos); cam.lookAt(pivot.clone().addScaledVector(dir, -6).setY(pivot.y - Math.sin(this.pitch) * 6 + 0.1));
+    cam.position.copy(this.pos); cam.lookAt(pivot.clone().addScaledVector(dir, -6).setY(pivot.y - Math.sin(pitch) * 6 + 0.1));
     const f = lerp(55 + clamp((player.speed - 4) * 2, 0, 4), 46, aim) + near * 3; this.fov = damp(this.fov, f, 3.5, dt);
     if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     this.forward = dir.clone().negate(); this.right = right;

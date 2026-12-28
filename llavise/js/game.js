@@ -366,6 +366,7 @@ export class Game {
       if (b.path?.length) { const e = b.path[b.path.length - 1]; if (Math.hypot(e.x - tgt.x, e.z - tgt.z) > 1.2) b.path.push(tgt); } }
     let aim = tgt; if (b.path && b.path.length > 1) { while (b.i < b.path.length - 1 && Math.hypot(b.path[b.i].x - pl.pos.x, b.path[b.i].z - pl.pos.z) < 0.7) b.i++; aim = b.path[Math.min(b.i, b.path.length - 1)]; }
     const dx = aim.x - pl.pos.x, dz = aim.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; pl.auto = { x: dx / d, y: dz / d, run: true, bot: true };
+    const cam = eng.cam; if (cam.mode === 'follow' && d > 0.5) { const t = Math.atan2(dx, dz) + Math.PI - cam.yaw, w = Math.atan2(Math.sin(t), Math.cos(t)); cam.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, w)); }   // and she looks where she goes, as a person does with the mouse
     if (pl.pos.distanceTo(b.ref) > 0.6) { b.ref.copy(pl.pos); b.still = 0; } else b.still += dt;
     if (b.still > 1.2 && b.still < 1.3) pl.auto.jump = true;
     // no nearer after a long while (walking in circles) counts as stuck too
