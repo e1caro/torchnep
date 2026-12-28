@@ -547,7 +547,7 @@ function paintHoja(N) {
 function paintNaranja(N) {
   const s = sheet(N), { C, H, R } = s, { A, B } = fields(N), P = new Float32Array(N * N), r = rng(91), n = 34, c = N / n;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) stamp(P, N, (i + 0.5 + (r() - 0.5) * 0.8) * c, (j + 0.5 + (r() - 0.5) * 0.8) * c, c * (0.36 + r() * 0.26), 0.5 + r() * 0.5, 2); // oil glands
-  for (let i = 0; i < N * N; i++) { const a = A[i], v = 1 + (a - 0.5) * 0.16 - P[i] * 0.12, p = i * 4; C[p] = 236 * v; C[p + 1] = (122 + (a - 0.5) * 40) * v; C[p + 2] = 22 * v; C[p + 3] = 255; H[i] = -P[i] * 0.00036 + a * 0.0012; R[i] = 0.42 + P[i] * 0.16 + (B[i] - 0.5) * 0.1; }
+  for (let i = 0; i < N * N; i++) { const a = A[i], v = 1 + (a - 0.5) * 0.10 - P[i] * 0.10, p = i * 4; C[p] = 232 * v; C[p + 1] = (106 + (a - 0.5) * 26) * v; C[p + 2] = 12 * v; C[p + 3] = 255; H[i] = -P[i] * 0.0005; R[i] = 0.42 + P[i] * 0.16 + (B[i] - 0.5) * 0.1; }
   return s;
 }
 function paintFlor(N) {
@@ -650,7 +650,7 @@ const CARVED = {
   adoquin: { big: 1, relief: 0.026, macro: 0.2, floor: 1, grain: 0.55, params: { color: 0xfff1e0 } },
   losa: { big: 1, relief: 0.012, macro: 0.16, floor: 1, grain: 0.45, params: { color: 0xfff4e6 } },
   tierra: { macro: 0.16, floor: 1, grain: 0.55 },
-  chino: { relief: 0.018, macro: 0.2, floor: 1, grain: 0.4 },
+  chino: { relief: 0.018, macro: 0.2, floor: 1, grain: 0.4, spare: true },   // no district lays it yet: take `spare` off to have M.chino
   teja: { macro: 0.24, relief: 0.05, grain: 0.4 },
   madera: { fixed: 1, macro: 0.18, dirt: 0.5, grain: 0.25, params: { color: new THREE.Color(1.3, 1.24, 1.18) } }, maderaClara: { fixed: 1, macro: 0.16, dirt: 0.3, grain: 0.25 },
   hierro: { half: 1, fixed: 1, macro: 0.1, params: { color: 0xfff0e2, envMapIntensity: 0.7 } }, bronce: { half: 1, fixed: 1, metal: 1, macro: 0.12 }, marmol: { fixed: 1, macro: 0.06, dirt: 0.25 },
@@ -734,10 +734,12 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
 }
 
 /** Fills the carved materials of M with their pictures. A surface whose files do not come is left to the painter. */
+/** Pixels on the low level, where memory is short: what is small or plain keeps half. */
+const LOW_MAP = { hierro: 256, bronce: 256, marmol: 256, yeso: 256, maderaClara: 256, tierra: 256, piedraHumeda: 256 }, LOW_NORMAL = { ...LOW_MAP, cal: 256, albero: 256, madera: 256, piedra: 256, teja: 256, losa: 256 };
 async function carve(M, names, { pic, quality, dress }) {
   const low = quality === 'low', top = quality === 'high' || quality === 'ultra', bad = [], dir = low ? 'mat/s/' : 'mat/';
   await Promise.all(names.map(async k => { const c = CARVED[k], w = METRES[k], full = low ? 512 : c.half ? (top ? 512 : 256) : top && c.big ? 2048 : top || c.big ? 1024 : 512;
-    try { const [map, normalMap, roughnessMap] = await Promise.all([pic(dir + k, full, w, true), pic(`${dir}${c.n ?? k}_n`, full, w), pic(`${dir}${c.r ?? k}_r`, full >> 1, w)]); Object.assign(M[k], { map, normalMap, roughnessMap }); if (c.metal) { M[k].metalnessMap = roughnessMap; M[k].metalness = 1; } } catch (e) { console.warn('mats: painted instead,', String(e.message ?? e)); bad.push(k); } }));
+    try { const [map, normalMap, roughnessMap] = await Promise.all([pic(dir + k, low ? LOW_MAP[k] ?? full : full, w, true), pic(`${dir}${c.n ?? k}_n`, low ? LOW_NORMAL[c.n ?? k] ?? full : full, w), pic(`${dir}${c.r ?? k}_r`, low ? (LOW_NORMAL[c.r ?? k] ?? full) >> 1 : full >> 1, w)]); Object.assign(M[k], { map, normalMap, roughnessMap }); if (c.metal) { M[k].metalnessMap = roughnessMap; M[k].metalness = 1; } } catch (e) { console.warn('mats: painted instead,', String(e.message ?? e)); bad.push(k); } }));
   for (const k of names) if (!bad.includes(k)) dress(k); return bad;
 }
 /** Reads assets/NAME.webp at no more than `size` pixels, each file once; w: metres that one copy covers (0: a sheet, not repeated). */
@@ -750,8 +752,8 @@ function pictures(aniso, texs) {
 }
 /** M.enseres and M.piezas: the things of the street baked in one sheet (assets/props/enseres; tools/materiales/enseres.py lists them).
  *  M.piezas.NAME is the light mesh, ready to be merged; where its colour is 0 (painted wood) a builder may put its own (tintPiece). */
-async function pieces(M, pic, size, aniso) {
-  const [{ GLTFLoader }, { MeshoptDecoder }, map, normalMap, r] = await Promise.all([import('../vendor/three-addons/loaders/GLTFLoader.js'), import('../vendor/three-addons/libs/meshopt_decoder.module.js'), pic('props/enseres', size, 0, true), pic('props/enseres_n', size, 0), pic('props/enseres_r', size >> 1, 0)]);
+async function pieces(M, pic, size, fine) {
+  const [{ GLTFLoader }, { MeshoptDecoder }, map, normalMap, r] = await Promise.all([import('../vendor/three-addons/loaders/GLTFLoader.js'), import('../vendor/three-addons/libs/meshopt_decoder.module.js'), pic('props/enseres', size, 0, true), pic('props/enseres_n', fine, 0), pic('props/enseres_r', fine >> 1, 0)]);
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const g = await gl.loadAsync(new URL('../assets/props/enseres.glb', import.meta.url).href), P = {}; g.scene.updateMatrixWorld(true);
   g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, T = q.attributes._tinta, G = new THREE.BufferGeometry(), f = (a, k, out = new Float32Array(n * k)) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(out, k); };
     G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld); if (T) G.userData.tinta = Array.from({ length: n }, (_, i) => T.getX(i) > 0.5); P[o.name] = G; });
@@ -806,7 +808,7 @@ export function makeMaterials(opts = {}) {
   };
   let last = performance.now(); const lap = n => { const t = performance.now(); times[n] = +(t - last).toFixed(1); last = t; }, D = THREE.DoubleSide;
   // the main surfaces come carved from files (assets/mat); the painter does the rest, and those too if the files are not there
-  const carved = opts.carved === false ? [] : Object.keys(CARVED), late = new Set(carved); let only = null; const want = n => only ? only.has(n) : !late.has(n);
+  const carved = opts.carved === false ? [] : Object.keys(CARVED).filter(k => !CARVED[k].spare), late = new Set(carved); let only = null; const want = n => only ? only.has(n) : !late.has(n);
   for (const k of carved) M[k] = new THREE.MeshStandardMaterial({ name: k, roughness: 1, metalness: 0, ...CARVED[k].params });
   const paint = () => {
 
@@ -840,9 +842,9 @@ export function makeMaterials(opts = {}) {
   // not enumerable, so that a loop over M sees materials only
   Object.defineProperty(M, 'dispose', { value() { for (const k in M) M[k].dispose(); for (const t of texs) t.dispose(); } });
   let ready = Promise.resolve();
-  if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048; texs.push(ND);
-    const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
-      pieces(M, pic, sheet, aniso), pic('props/ventanas', sheet, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); })].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
+  if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048, top = opts.quality !== 'low' && opts.quality !== 'med'; texs.push(ND);
+    const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', opts.quality === 'low' ? 256 : sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', { low: 512, med: 1024 }[opts.quality] ?? 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', opts.quality === 'low' ? 256 : 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
+      pieces(M, pic, top ? 2048 : 1024, top ? 2048 : opts.quality === 'low' ? 512 : 1024), pic('props/ventanas', opts.quality === 'low' ? 512 : top ? 2048 : 1024, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); })].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
     ready = carve(M, carved, { pic, quality: opts.quality ?? 'high', dress: k => { const c = CARVED[k]; weather(M[k], c, { metres: METRES[k], grainTex: GT, ground: ND, brick: M.ladrillo, relief: deep ? c.relief ?? 0 : 0, fine: opts.quality !== 'low' }); M[k].needsUpdate = true; } })
       .then(async bad => { await Promise.all(rest); if (bad.length) { only = new Set(bad); paint(); } M.info.carved = +(performance.now() - t0).toFixed(0); }); }
   Object.defineProperty(M, 'ready', { value: ready });
