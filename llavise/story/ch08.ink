@@ -416,7 +416,7 @@ Madeja: Es mu bueno. # auto:3
 
 === estatua ===
 Entre los decomisos, sentao en un baúl, un fraile de paja con los pies negros. Se va metiendo por la manga las briznas que se le caen. # face:estatua:espe
-Estatua: ¿Usté viene de la calle? ¿Ha acabao ya ese hombre la Biblia?
+Estatua: ¿Usté viene de la calle? ¿Ha acabao ya ese hombre la Biblia? # cam:auto
 Espe: ¿Qué hombre?
 Estatua: Casiodoro. El mío. Se fue de Sevilla por piernas, y como no lo cogían me hicieron a mí y me quemaron en su lugar. En el sesenta y dos. De cintura pa abajo, que luego se puso a llover.
 Espe: ¿Y él?
@@ -434,7 +434,7 @@ Estatua: Entonces la acabó.
 
 === olavide ===
 Un caballero con casaca y peluca de 1771 mide el pasillo a pasos, con los grilletes puestos. Cada siete, una raya de tiza. # face:olavide:espe # sfx:steel
-Olavide: Cuarenta y uno. Cuarenta y dos. No se mueva, señora, que está usted en el margen.
+Olavide: Cuarenta y uno. Cuarenta y dos. No se mueva, señora, que está usted en el margen. # cam:auto
 Espe: ¿Está usté midiendo la cárcel?
 Olavide: Levantando el plano. Pablo de Olavide, de Lima. Me dieron el gobierno de esta ciudad y no había ni un mapa. ¿Usted se imagina, mandar en un sitio y no saber dónde está?
 Espe: Aquí siempre se ha mandao así.
@@ -444,5 +444,5 @@ Se quita la peluca. Se le olvida pa qué. Se la vuelve a poner.
 Olavide: ¿Todavía? Señora, eso no me lo habían dicho en dos siglos y medio.
 Olavide: Le debo una cortesía. Aquí todos los pasillos salen al patio, el libro gordo está al otro lado, y lo que se cae al suelo acaba en el río. Si se pierde, siga usted el agua, nomás.
 Espe: Eso me lo ha dicho aquí hasta la de la gorra.
-Olavide: Seguro. Pero yo lo tengo a escala.
+Olavide: Seguro. Pero yo lo tengo a escala. # shot:olaB:olaPlano:42
 -> END

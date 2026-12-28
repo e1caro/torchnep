@@ -99,7 +99,7 @@ export class World {
     this.box(mat, [w, 0.3, L], [cx, y + rise / 2 - 0.15 * Math.cos(ang), cz], rotDeg, { tilt: [ang, 0] });
   }
   water(x0, z0, x1, z1, y, opts = {}) { const m = this.gfx.addWater(x0, z0, x1, z1, y, opts); this.waters.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), y, mesh: m }); return m; }
-  lamp(pos, { color = 0xffb45e, intensity = 1, range = 9 } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; this.lamps.push(l); return l; }
+  lamp(pos, { color = 0xffb45e, intensity = 1, range = 9, glow, halo = true } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; if (glow) l.glow = new THREE.Vector3(...glow); if (!halo) l.shaft = true;   /* halo false: light that comes from no lantern in sight */   /* glow: where its glass is, when the light itself has to stand higher */ this.lamps.push(l); return l; }
   shaft(pos, { r = 1.3, h = null, color = 0x9db8ff } = {}) { this.shafts.push({ pos: new THREE.Vector3(...pos), r, h, color }); }
   /** A named place. y is found from the ground when left out. */
   point(name, x, z, y = null, yaw = 0) { const p = new THREE.Vector3(x, y ?? 0, z); p.yaw = yaw * Math.PI / 180; this.points[name] = p; if (y == null) this.pendingY.push(p); return p; }
@@ -148,7 +148,13 @@ export class World {
     // loose things
     for (const l of this.loose) this.spawnLoose(l);
     // lamps, pools of light, shafts
-    for (const l of this.lamps) l.ground = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14) ?? (l.pos.y - 3);
+    // The pool lies on the floor, not on the table or the pillar that holds the lamp, and stops where that floor stops: a flat disc of light in the air is seen from the side.
+    const ring = (l, gy, d) => { const out = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.4, gy - 14); if (y === null || y < gy - 0.3) out.push(y); } return out; };
+    for (const l of this.lamps) {
+      let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; continue; }
+      for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
+      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null;
+    }
     this.gfx.setLamps(this.lamps);
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); this.lamps.push({ pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }); }
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }

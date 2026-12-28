@@ -9,7 +9,7 @@ import * as THREE from 'three';
 //   from, to, fov, move   the first picture (see g.shot); from null: the talk frames itself from the start
 //   stand, face           where the player walks to, and what she looks at from there; both may be left out
 //   r                     2.2   how near the label shows
-//   visit                 16    how far the test player goes out of its way for it ({ r, door }: it is behind that door)
+//   visit                 16    how far the test player goes out of its way for it ({ r, door, sec }: it is behind that door; sec: before it gives up)
 //   before, after         run just before the first line and after the last, inside the scene
 export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, move = [0.03, 0, 0.02], stand = null, face = at, r = 2.2, visit = 16, before = null, after = null, icon } = {}) {
   const it = g.thing(knot, at, label, () => g.cine(async () => {
@@ -24,8 +24,16 @@ export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, 
 /** Put a small thing in somebody's right hand: its +Y runs along the fingers. at: how far along it the hand closes, in metres. */
 export function inHand(g, id, thing, at = 0, [x, z] = [0, 0]) { const h = g.actor(id)?.char?.handR; if (!h) return thing; thing.rotation.z = Math.PI; thing.position.set(x, at, z); h.add(thing); return thing; }
 
-/** Hang a small thing on somebody: at [x, y, z] in metres of their own (y from the feet, z forward), and it moves with that bone from then on. */
-export function onBody(g, id, thing, [x, y, z], bone = 'Spine2') {
+/** Hang a small thing on somebody: at [x, y, z] in metres of their own (y from the feet, or from the bone itself with { own }; z forward). It moves with that bone from then on. */
+export function onBody(g, id, thing, [x, y, z], bone = 'Spine2', { own = false } = {}) {
   const a = g.actor(id), root = a?.char?.root, b = root?.getObjectByName('Bip01_' + bone); if (!b) return thing; root.updateWorldMatrix(true, true);
+  if (own) { const q = root.worldToLocal(b.getWorldPosition(new THREE.Vector3())); x += q.x; y += q.y; z += q.z; }
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), thing.quaternion, thing.scale).premultiply(root.matrixWorld); m.premultiply(b.matrixWorld.clone().invert()).decompose(thing.position, thing.quaternion, thing.scale); b.add(thing); return thing;
+}
+
+/** How far forward somebody's clothes reach at that place of their front (metres of their own, as in onBody), so that a label can be pinned on them and not under them. */
+export function frente(g, id, x, y, z = 0.2) {
+  const root = g.actor(id)?.char?.root; if (!root) return z; root.updateWorldMatrix(true, true); const from = root.localToWorld(new THREE.Vector3(x, y, 1)), dir = root.localToWorld(new THREE.Vector3(x, y, 0)).sub(from).normalize();
+  let best = null; root.traverse(o => { if (!o.isMesh) return; const B = o.boundingSphere;      // all the people share one sphere: it is put aside, never recomputed
+    try { if (o.isSkinnedMesh) o.boundingSphere = null; const h = new THREE.Raycaster(from, dir, 0, 1).intersectObject(o, false)[0]; if (h && (best === null || h.distance < best)) best = h.distance; } catch (e) { /* a mesh that cannot be asked */ } if (o.isSkinnedMesh) o.boundingSphere = B; }); return best === null ? z : 1 - best;
 }
