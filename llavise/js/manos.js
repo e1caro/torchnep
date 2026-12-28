@@ -1,0 +1,74 @@
+// Hands: one good hand (assets/people/manos.bin, made by tools/manos), worn by everybody in the shape of whoever they are. The old hands of a body are taken out and these put in, inside the same mesh: nobody costs a draw more.
+// js/people.js asks: load() with the rest of the cast, wear() for each person. If the file has not come, everybody keeps the hands they had. The format and the kinds are in handoff/personajes/MANOS.md.
+import * as THREE from 'three';
+
+const { min, max, round } = Math, st = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, SIDES = [['L', 1], ['R', -1]], M = { going: null, n: 0, pics: {} };
+/** Whose hands are whose, by their head: [shape, grease under the nails and in the creases, veins, years (from 0.55 on, the old skin)]. Whoever is not here has those of any woman or any man. */
+const WHO = {
+  espe: ['espe', 0.4, 0.12, 0], madeja: ['fina', 0, 0.12, 0], maese: ['viejo', 0.15, 0.7, 0.9], inq: ['fino', 0, 0.3, 0.2], remedios: ['vieja', 0.2, 0.7, 0.9], vieja: ['vieja', 0.1, 0.75, 1], paqui: ['mujer', 0.15, 0.15, 0.15], encarna: ['mujer', 0.3, 0.3, 0.5], seno: ['mujer', 0, 0.2, 0.25], tejedora: ['mujer', 0.15, 0.25, 0.35], nino: ['nino', 0.5, 0, 0],
+  candao: ['fuerte', 0.6, 0.45, 0.5], aguador: ['fuerte', 0.35, 0.5, 0.5], amolao: ['fuerte', 0.7, 0.5, 0.4], ortiz: ['gordo', 0, 0, 0], chiflo: ['gordo', 0.2, 0.1, 0.2], murillo: ['gordo', 0.25, 0.1, 0.2], donjuan: ['fino', 0, 0.2, 0.05], irving: ['fino', 0, 0.2, 0.1], valdesleal: ['fino', 0.2, 0.4, 0.4], tieso: ['fino', 0, 0.45, 0.4], manara: ['viejo', 0.1, 0.55, 0.7], grey: ['viejo', 0.4, 0.6, 0.7], wood: ['viejo', 0.6, 0.5, 0.6], beanie: ['hombre', 0.7, 0.35, 0.45], tejedor1: ['hombre', 0.15, 0.4, 0.45], tejedor2: ['hombre', 0.15, 0.3, 0.2],
+}, ANY = { f: ['mujer', 0.05, 0.15, 0.1], m: ['hombre', 0.1, 0.3, 0.15] };
+// bodies whose hands go in gloves, and what colour (linear) the leather is
+const GLOVES = { b_sotana: [0.006, 0.0056, 0.0066], b_sotanao: [0.006, 0.0056, 0.0066], b_sotanal: [0.17, 0.17, 0.148], b_guardia: [0.009, 0.0085, 0.0105] };
+// where the skin of the hands is on the picture of a body: left and right, for women and for men
+const SPOT = { f: [[0.826, 0.005, 0.993, 0.238], [0.007, 0.005, 0.174, 0.238]], m: [[0.775, 0.825, 0.993, 0.99], [0.007, 0.825, 0.225, 0.99]] };
+
+// ------------------------------------------------------------------ loading
+async function pic(url, color) {
+  const b = await (await ok(url)).blob(), im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(im);
+  t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; t.onUpdate = () => { t.onUpdate = null; im.close(); t.image = { width: im.width || 1024, height: im.height || 1024 }; }; t.needsUpdate = true; return t;
+}
+const ok = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+/** base: the folder of the people. small: the files for phones. */
+export function load(base, small) {
+  const at = f => new URL((small ? 'movil/' : '') + f, base).href, go = async () => {
+    const [buf, c, n, v] = await Promise.all([ok(at('manos.bin')).then(r => r.arrayBuffer()), pic(at('mano_c.webp'), true), pic(at('mano_n.webp')), pic(at('mano_v.webp'))]), l = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))); let o = 4 + l;
+    const take = (T, k) => { const a = new T(buf.slice(o, o + k * T.BYTES_PER_ELEMENT)); o += k * T.BYTES_PER_ELEMENT; return a; }; M.J = take(Uint8Array, h.n * 4); M.W = take(Uint8Array, h.n * 4); M.U = take(Uint16Array, h.n * 2); M.L = h.tris.map((t, i) => ({ ix: take(Uint16Array, t * 3), err: h.err[i] })); M.kinds = {};
+    for (const k in h.kinds) M.kinds[k] = { sex: h.kinds[k], P: take(Int16Array, h.n * 3), N: take(Int8Array, h.n * 3) }; M.bones = h.bones; M.span = h.span; M.pics = { c, n, v }; M.n = h.n; };
+  return M.going ??= (async () => { for (let t = 1; ; t++) try { return await go(); } catch (e) { if (t > 2) { M.going = null; console.warn('people: hands', e?.message ?? e); return; } await new Promise(k => setTimeout(k, 600 * t * t)); } })();
+}
+
+// ------------------------------------------------------------------ a body with other hands
+/** glove: how thick the leather is (m). bare: the forearm shows, and the hand has to grow out of it. */
+function splice(geo, K, rig, glove, bare) {
+  const a = geo.attributes, n = a.position.count, m = M.n, N = n + 2 * m, out = new THREE.BufferGeometry(), get = (t, i, c) => t.getComponent(i, c), spot = SPOT[K.sex], own = SIDES.map(([s]) => new Set(rig.joints.map((j, i) => new RegExp(` ${s} (Hand|Finger)`).test(' ' + j) ? i : -1)));
+  const wrist = SIDES.map(([s]) => rig.wp[rig.id[s + ' Hand']]), along = SIDES.map(([s], k) => rig.wp[rig.id[s + ' Forearm']].clone().sub(wrist[k]).normalize()), p3 = (i, v) => v.set(get(a.position, i, 0), get(a.position, i, 1), get(a.position, i, 2)), _v = new THREE.Vector3(), _w = new THREE.Vector3(), up = (v, k) => _w.copy(v).sub(wrist[k]).dot(along[k]);
+  // the old skin of the hands: by its place on the picture and by the bones that move it. Eight bodies have a ring sewn on, a coarse band that would sink in the new finger: it goes too
+  const gone = new Uint8Array(n); for (let i = 0; i < n; i++) { const u = get(a.uv, i, 0), v = get(a.uv, i, 1); for (let s = 0; s < 2; s++) { const r = spot[s], skin = u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3], palm = rig.id[SIDES[s][0] + ' Hand']; let w = 0, f = 0; for (let d = 0; d < 4; d++) { const j = get(a.skinIndex, i, d), x = get(a.skinWeight, i, d); if (own[s].has(j)) { w += x; if (j !== palm) f += x; } } if ((skin && w > 0.2 || f > 0.88) && !(bare && up(p3(i, _v), s) > 0.003)) gone[i] = 1; } }
+  // every value of the old points, and room for the new ones
+  const make = { position: [Float32Array, 3, false], uv: [Int16Array, 2, true, 32767] }; for (const k in a) { if (k === 'sombra') continue; const t = a[k], src = t.isInterleavedBufferAttribute ? t.data.array : t.array, st = t.isInterleavedBufferAttribute ? t.data.stride : t.itemSize, off = t.offset ?? 0, [T, size, norm, q] = make[k] ?? [src.constructor, t.itemSize, t.normalized], o = new T(N * size); for (let i = 0; i < n; i++) for (let c = 0; c < size; c++) o[i * size + c] = !make[k] ? src[i * st + off + c] : q ? round(get(t, i, c) * q) : get(t, i, c); if (k === 'color') o.fill(o.BYTES_PER_ELEMENT > 2 ? 1 : 2 ** (8 * o.BYTES_PER_ELEMENT) - 1, n * size); out.setAttribute(k, new THREE.BufferAttribute(o, size, norm)); }
+  const o = out.attributes, nf = o.normal.array.BYTES_PER_ELEMENT === 1 ? 1 : o.normal.array.BYTES_PER_ELEMENT === 2 ? 258 : 1 / 127, wf = o.skinWeight.array.BYTES_PER_ELEMENT === 1 ? 1 : o.skinWeight.array.BYTES_PER_ELEMENT === 2 ? 257 : 1 / 255;
+  SIDES.forEach(([s, sg], k) => { const H = rig.wp[rig.id['L Hand']], b = M.bones.map(x => rig.id[s + ' ' + x]), at = n + k * m; for (let i = 0; i < m; i++) { const j = at + i;
+    for (let c = 0; c < 3; c++) { const g = c ? 1 : sg; o.position.array[j * 3 + c] = g * (H.getComponent(c) + K.P[i * 3 + c] / 32767 * M.span + K.N[i * 3 + c] / 127 * glove); o.normal.array[j * o.normal.itemSize + c] = g * K.N[i * 3 + c] * nf; }
+    o.uv.array[j * 2] = -max(1, M.U[i * 2] >> 1); o.uv.array[j * 2 + 1] = M.U[i * 2 + 1] >> 1; for (let d = 0; d < 4; d++) { o.skinIndex.array[j * 4 + d] = b[M.J[i * 4 + d]]; o.skinWeight.array[j * 4 + d] = M.W[i * 4 + d] * wf; } } });     // to the left of the picture (u below 0) there are only hands: that is how the shader knows them
+  // a bare arm: above the wrist the new skin takes the place, the way and the bones of the old one, and ends up just under it
+  if (bare) SIDES.forEach(([s], k) => { const ix = geo.index, f0 = geo.userData.lods?.[0] ?? [0, ix.count], T = [], arm = new Set([rig.id[s + ' Hand'], rig.id[s + ' Forearm']]), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), ray = new THREE.Ray(), hit = new THREE.Vector3(), bc = new THREE.Vector3(), nn = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let t = f0[0]; t < f0[0] + f0[1]; t += 3) { const v = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)]; if (v.every(i => { const h = up(p3(i, _v), k); return h > -0.03 && h < 0.075 && _v.distanceTo(wrist[k]) < 0.09 && arm.has(get(a.skinIndex, i, 0)); })) T.push(v); }
+    for (let i = 0; i < m; i++) { const j = n + k * m + i; q.fromArray(o.position.array, j * 3); const h = up(q, k), w = st(-0.014, 0.006, h); if (!w) continue; ray.origin.copy(wrist[k]).addScaledVector(along[k], h); ray.direction.copy(q).sub(ray.origin); const r = ray.direction.length(); ray.direction.normalize(); let best = 9, tri = null; for (const v of T) { p3(v[0], A); p3(v[1], B); p3(v[2], C); if (!ray.intersectTriangle(A, B, C, false, hit)) continue; const d = hit.distanceTo(ray.origin); if (d > 0.008 && d < best) { best = d; tri = v; THREE.Triangle.getBarycoord(hit, A, B, C, bc); } } if (!tri) continue;
+      const R = r + (best - 0.0003 - 0.0016 * st(0.004, 0.02, h) - r) * w, near = bc.x > bc.y && bc.x > bc.z ? 0 : bc.y > bc.z ? 1 : 2; q.copy(ray.origin).addScaledVector(ray.direction, R).toArray(o.position.array, j * 3); nn.set(0, 0, 0); tri.forEach((v, d) => { for (let c = 0; c < 3; c++) nn.setComponent(c, nn.getComponent(c) + get(a.normal, v, c) * bc.getComponent(d)); }); nn.normalize(); for (let c = 0; c < 3; c++) q.setComponent(c, o.normal.array[j * o.normal.itemSize + c] / nf / 127); q.lerp(nn, w).normalize(); for (let c = 0; c < 3; c++) o.normal.array[j * o.normal.itemSize + c] = round(q.getComponent(c) * 127) * nf;
+      if (w > 0.5) for (let d = 0; d < 4; d++) { o.skinIndex.array[j * 4 + d] = o.skinIndex.array[tri[near] * 4 + d]; o.skinWeight.array[j * 4 + d] = o.skinWeight.array[tri[near] * 4 + d]; } } });
+  for (const t in geo.morphAttributes) out.morphAttributes[t] = geo.morphAttributes[t].map(x => { const y = new THREE.BufferAttribute(new x.array.constructor(N * x.itemSize), x.itemSize, x.normalized); y.array.set(x.array); y.name = x.name; return y; }); out.morphTargetsRelative = geo.morphTargetsRelative;
+  // the levels of the body, each with the hands that go with it
+  const ix = geo.index, full = geo.userData.lods, L = full ?? [[0, ix.count, 0], [0, ix.count, 0.0045]], F = M.L, start = !full && F.length > 2 ? 1 : 0, I = [], lods = L.map(([f, c, e, ...r], i) => { const b = I.length; let q = start; if (i) while (q < F.length - 1 && F[q + 1].err <= max(e, 0.0005) * 1.6) q++; for (let t = f; t < f + c; t += 3) { const x = ix.getX(t), y = ix.getX(t + 1), z = ix.getX(t + 2); if (!(gone[x] && gone[y] && gone[z])) I.push(x, y, z); }
+    const h = F[q].ix; for (let k = 0; k < 2; k++) for (let t = 0; t < h.length; t += 3) I.push(n + k * m + h[t], n + k * m + h[t + 1 + k], n + k * m + h[t + 2 - k]); return [b, I.length - b, i ? max(e, F[q].err) : 0, ...r]; });
+  out.setIndex(new THREE.BufferAttribute(N > 65535 ? Uint32Array.from(I) : Uint16Array.from(I), 1)); out.name = geo.name; out.userData = { ...geo.userData, lods, manos: n }; out.boundingBox = geo.boundingBox; out.boundingSphere = geo.boundingSphere; return out;
+}
+
+// ------------------------------------------------------------------ how they answer light: the skin of js/piel.js, with the colour of the face of whoever wears them
+const TAIL = 'if ( telaK.z > 0.0 ) hairT = upT( smoothN, vBp.y );', DECL = 'uniform sampler2D uManC, uManN; uniform vec3 uTono; uniform vec4 uManK;\n', SKIN = `
+ { vec2 mu = vec2( - vMapUv.x, vMapUv.y ), mx = dFdx( mu ), my = dFdy( mu ); mat3 mt = getTangentFrame( - vViewPosition, smoothN, mu );
+  if ( vMapUv.x < 0.0 ) { vec4 mc = textureGrad( uManC, mu, mx, my ), mn = textureGrad( uManN, mu, mx, my ); float a = ( mc.a - 0.353 ) / 0.647, nail = smoothstep( 0.72, 0.95, a ), ve = saturate( a / 0.6 ) * ( 1.0 - nail ), dirt = saturate( ( mn.a - 0.353 ) / 0.647 );
+   vec3 q = mn.xyz * 2.0 - 1.0; normal = normalize( mt * vec3( q.xy, max( q.z, 0.05 ) ) ); diffuseColor.rgb = uTono * mc.rgb * vec3( 1.66, 1.56, 1.50 ); diffuseColor.rgb = mix( diffuseColor.rgb, mc.rgb * vec3( 0.74, 0.50, 0.42 ), nail * 0.5 ); diffuseColor.rgb *= 1.0 - ve * vec3( uManK.z * 0.22 + uManK.w * 0.10, uManK.z * 0.13 + uManK.w * 0.19, uManK.z * 0.05 + uManK.w * 0.24 );
+   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.34, 0.28, 0.25 ), dirt * uManK.y ); skinK = 1.0 - 0.35 * nail; fuzzK = 0.0; hairK = 0.0; bandaK = 0.0; telaK.z = 0.0; oilK = mix( 0.10, 0.5, nail ); poroK = 1.0 - 0.35 * dirt; roughnessFactor = mix( 0.50 + 0.06 * uManK.w, 0.27, nail ) + 0.2 * dirt * uManK.y;
+   if ( uManK.x > 0.5 ) { normal = normalize( mt * vec3( q.xy * 0.35 * ( 1.0 - nail ), 1.0 ) ); normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00010, faceDirection ); diffuseColor.rgb = uTono * ( 0.92 + 0.16 * gH ); skinK = 0.0; oilK = 0.0; poroK = 1.0; roughnessFactor = 0.5; } } }
+`;
+function skinned(mat, tono, who, glove) {
+  const m = mat.clone(), u = { uManC: { value: M.pics.c }, uManN: { value: who[3] >= 0.55 ? M.pics.v : M.pics.n }, uTono: { value: new THREE.Vector3(tono[0], glove ? tono[1] : min(tono[1], tono[1] * 0.35 + tono[0] / 1.8 * 0.65), tono[2]) }, uManK: { value: new THREE.Vector4(glove ? 1 : 0, who[1], who[2], who[3]) } }; m.defines = { ...mat.defines }; m.userData = mat.userData; m.customProgramCacheKey = () => mat.customProgramCacheKey() + '-manos';
+  m.onBeforeCompile = (s, r) => { mat.onBeforeCompile(s, r); Object.assign(s.uniforms, u); const f = s.fragmentShader; s.fragmentShader = f.replace('#include <lights_physical_pars_fragment>', DECL + '#include <lights_physical_pars_fragment>').replace(TAIL, SKIN + TAIL); if (!f.includes(TAIL)) console.warn('hands: js/piel.js has changed'); else if (!s.fragmentShader.includes(DECL)) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DECL); }; return m;
+}
+/** The parts of a person with their own hands instead of those of the body. skin: the colours of assets/people/rigs.json. */
+export function wear(parts, def, rig, skin) {
+  if (!M.n) return parts; let who = WHO[def.head] ?? ANY[def.s]; if (M.kinds[who[0]]?.sex !== def.s) who = ANY[def.s];
+  return parts.map(p => { if (p.name !== 'body' || !p.part?.startsWith('b_')) return p; const glove = GLOVES[p.part], tono = glove ?? skin?.['h_' + def.head], K = M.kinds[who[0]]; if (!K || !tono) return p; const all = p.manos ??= { geo: new Map(), who: new Map() }, had = all.who.get(def.head); if (had) return had;
+    let geo = all.geo.get(who[0]); if (!geo) { all.geo.set(who[0], geo = splice(p.geo, K, rig, glove ? 0.0008 : 0, !glove && !!skin[p.part]?.[3])); p.stock?.geos?.push(geo); } const q = { geo, mat: skinned(p.mat, tono, who, !!glove), name: p.name, dict: p.dict, stock: p.stock, part: p.part }; all.who.set(def.head, q); return q; });
+}
