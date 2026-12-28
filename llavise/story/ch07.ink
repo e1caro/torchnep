@@ -389,8 +389,8 @@ No hay ninguna paloma. # auto:3.5
 
 === justa_rufina ===
 Dos hermanas con delantal y barro hasta los codos descargan botijos al lao de un altar. En el azulejo del altar están ellas, y no se parecen. # codex:justa_rufina
-Justa: No mires el azulejo, que a mí me sacaron con cara de susto.
-Rufina: Te sacaron con la que tenías.
+Justa: No mires el azulejo, que a mí me sacaron con cara de susto. # shot:sanB:sanTeja:32
+Rufina: Te sacaron con la que tenías. # cam:auto
 Espe: ¿Ustedes sois...? ¿Las que sujetaron la Giralda?
 Justa: Un terremoto. Un ratito. Y desde entonces nos pintan a toas horas con la torre en la mano. Yo lo que vendo son botijos.
 Madeja: ¿Y el cántaro nuevo que sale cada noche en el altar? ¿Quién lo pone?
@@ -407,8 +407,8 @@ Rufina: Lo de luego no se cuenta con el puesto abierto, hija. Toma, un botijo. Y
 === rodrigo ===
 Un marinero subío en un noray, con la mano de visera, mirando la otra orilla. Del cuello le cuelga un cartón: «SE ME DEBE». # codex:rodrigo
 Rodrigo: ¡Tierra!
-Espe: Eso es Sevilla.
-Rodrigo: Ya. Es por no perder la mano. Rodrigo, pa servirla. De Triana.
+Espe: Eso es Sevilla. # cam:auto
+Rodrigo: Ya. Es por no perder la mano. Rodrigo, pa servirla. De Triana. # pose:rodrigo
 Madeja: Tiene usté un deje de Lepe.
 Rodrigo: Chsss. Bajito, que aquí me han puesto estatua.
 Espe: ¿Y qué es lo que le deben?
