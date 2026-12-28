@@ -204,9 +204,9 @@ export default {
     { id: 'arca', at: 'mole',
       setup(g) { const D = g.world.handles.drum; if (!D.there) D.set(D.to); },
       async run(g) {
-        const pl = g.player, p = g.pt('arca'), H = g.world.handles; let step = 0;
+        const pl = g.player, p = g.pt('arca'), foot = { type: 'reach', pos: V(0.9, 0.1, -4.8) }; let step = 0;
         g.objective('Sube al plinto por la rueda, y al arca', 'arca');
-        await g.until(() => pl.pos.y > 1 && flat(pl.pos, p) < 2, { label: 'climb', timeout: 60, bot: () => { const W = [[0.9, -4.8], [2.5, -4.8], [5.0, -4.5]]; if (step === 0 && flat(pl.pos, { x: W[0][0], z: W[0][1] }) > 2) { g.eng.game.hint = { type: 'reach', pos: V(W[0][0], 0.1, W[0][1]) }; return; } if (drive(g, { x: W[step][0], z: W[step][1] }, step === 2 && pl.pos.x > 2.9 && pl.pos.y < 0.8) < 0.45 && step < 2) step++; if (pl.pos.y < -0.2) step = 0; } });
+        await g.until(() => pl.pos.y > 1 && flat(pl.pos, p) < 2, { label: 'climb', timeout: 60, bot: () => { const W = [[0.9, -4.8], [2.5, -4.8], [5.0, -4.5]]; if (pl.pos.y < -0.1 && pl.grounded) step = 0; if (step === 0 && (pl.pos.y < 0.05 || flat(pl.pos, { x: W[0][0], z: W[0][1] }) > 1.6)) { if (pl.auto && !pl.auto.bot) pl.auto = null; g.eng.game.hint = foot; return; } if (drive(g, { x: W[step][0], z: W[step][1] }, step === 2 && pl.pos.x > 2.9 && pl.pos.y < 0.8) < 0.45 && step < 2) step++; } });
         pl.auto = null; await g.use('arca', { at: 'arca', label: 'Mirar el arca', r: 1.6 }); g.objective(null);
         await g.cine(async () => { g.place([p.x - 0.1, p.y, p.z + 0.12], PI); g.eng.cam.shot(V(p.x - 1.5, p.y + 1.7, p.z + 1.1), V(p.x + 0.1, p.y + 0.35, p.z - 0.8), { fov: 44, cut: true, move: V(0.05, -0.04, 0) }); await g.say('arca'); });
         for (;;) { pl.faceTo = PI; pl.setPose('kneel'); let ok = false; try { ok = await g.lockpick({ pins: 4, kind: 'hierro', title: 'El arca de César', id: 'ch03b/arca' }); } finally { pl.setPose(null); pl.faceTo = null; } if (ok) break; g.sfx('pin_fail', 'arca'); g.toast('La tapita vuelve a su sitio, como si na.'); await g.wait(0.7); await g.use('arca', { at: 'arca', label: 'Otra vez', r: 1.6 }); }
