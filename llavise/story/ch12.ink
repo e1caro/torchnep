@@ -68,14 +68,14 @@ Mateo: Me ha dao el alto un muchacho y me ha mandao arrodillarme. Fatal tengo yo
 -> END
 
 === cedula ===
-Ortiz escupe una cáscara de pipa y se baja el capirote. A medias. Como el que se arregla la corbata.
+Ortiz escupe una cáscara de pipa y se cala la teja. A medias. Como el que se arregla la corbata.
 Ortiz: Documentación, haga usté el favor. ...Ah, que es usté. Pase. Formulario de entrada triunfal: firme aquí, aquí, y donde pone «la mano».
 Benítez: ¡Tiene usté derecho a confesar! ¡To lo que calle...! ¿Se lo leo entero, mi alguacil, o ya va arreglá?
 { fin_mercy: Ortiz: Déjala, Benítez. Usté el otro día pudo, y no quiso. Eso lo apunto yo en mi casa, no en la oficina. | Ortiz: Déjala, Benítez. Un turno tranquilo, quillo. Que yo me jubilo mañana. ...Mañana. }
 -> END
 
 === filas ===
-Benítez: ¡Circulen, circulen! ¡Paso a la autora! # auto:2.8 # sfx:radio
+Benítez: ¡Circulen, circulen! ¡Paso a la autora! # auto:2.8
 Espe: Esto me pasó a mí una vez en una comunión. Me había equivocao de salón. # auto:3.5
 -> END
 
@@ -165,7 +165,7 @@ Rocío: ¡Rocío Vargas! ¡Que yo tenía apellío! ¡Puesto once, y mi madre ant
 Blanca: Blanca. Vine a la Exposición del veintinueve con este sombrero, y perdí el tranvía. # shot:camGente2:@blanca:38
 Ginés: Ginés, de la flota de Indias. Mil quinientos ochenta. El loro también es Ginés. # shot:camGente3:@gines:38
 { fin_mateo: Mateo: Mateo me pusieron luego. Yo me llamaba Lucio. De Híspalis. Se me había ido. # shot:camMateo:@mateo:36 }
-Los faroles azules tiemblan. Y uno por uno, se ponen amarillos, como la ventana de una cocina. # shot:camFila:camFilaL:48
+Los faroles fríos tiemblan. Y uno por uno, se ponen amarillos, como la ventana de una cocina. # shot:camFila:camFilaL:48
 Familiar: ...Yo era pregonero. En tiempos de Felipe II. Tenía una voz preciosa. # shot:camFila:@f2:36
 Ortiz: ¿Las doce y uno? Benítez, ¿qué día es? # shot:camOrtiz:@ortiz:34
 Tieso: Florencio Cano, pa servirles. Con la venia. Hacía tiempo que no me lo ponía. # shot:camTieso:@tieso:34
@@ -189,7 +189,7 @@ Remedios: ¡Padre! ¿Me da usté fuego? # auto:2.4
 Le coge una vela del halo. Se le apaga en la mano. # auto:2.6 # sfx:hiss
 Remedios: ¡Ea! ¡Ni pa eso sirve! ¡Catorce te quedan! # auto:3
 Tieso: Aquí está mi felpudo. Luego aquí hay una puerta. Y en esta puerta estoy yo. # auto:4
-Benítez: ¡Aquí farol siete! ¡Que no lo puedo apartar! ¡Que no consta! ¡Cambio! # auto:3.4 # sfx:radio
+Benítez: ¡Farol siete! ¡Que no lo puedo apartar! ¡Que no consta! # auto:3.4
 Lagarto: ¡Inmunidá diplomática! ¡Este brasero es suelo de Egipto! ¡Desde 1260! # auto:3.6
 { fin_debt or fin_forgiven: Giganta: Sopla del órgano. Este viento me gusta. A ese le voy a dar la espalda. # auto:4 | Giganta: Sopla del órgano. De momento estoy con ustedes. De momento es mucho. # auto:4 }
 -> END
@@ -236,7 +236,7 @@ Lucero: De rodillas. Se lo pedimos por favor. # sfx:staff # shot:camLucero:@luce
 Seño: ¡Y esa orden trae dos faltas y un leísmo! ¡A septiembre! # shot:camSeno:@seno:36
 Niño: Cara, la detienen. Cruz... ¡Canto! ¡Otra vez! Po la dejan. Lo dice el canto. # sfx:coin # shot:camNino:@nino:34
 Ortiz: Con permiso, padre. Las doce y cuarto. Yo me jubilaba mañana. Y ya es mañana. # shot:camOrtiz2:@ortiz:36
-Se descuelga la placa. La deja en el suelo con mucho cuidao, al lao de las pipas. Los demás se miran por los agujeros.
+Se descuelga la venera. La deja en el suelo con mucho cuidao, al lao de las pipas. Los demás se miran por debajo de las capuchas.
 -> END
 
 === flojea ===

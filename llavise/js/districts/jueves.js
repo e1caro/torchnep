@@ -107,7 +107,7 @@ export default {
     // ---------- the Holy Office's checkpoint in the north mouth
     if (U2?.checkpoint) w.add(U2.checkpoint(), 4, -41.2, 0); else { w.add(P.mesa({}), 2, -41, 0); w.box('madera', [3, 0.12, 0.12], [5, 1, -41.4]); w.box('madera', [0.12, 1, 0.12], [3.6, 0.5, -41.4]); w.box('madera', [0.12, 1, 0.12], [6.4, 0.5, -41.4]); }
     w.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); if (U2?.banner) { w.add(U2.banner({ h: 4.4 }), 8.4, -42.6, -14); w.add(U2.banner({ h: 4.4 }), -0.6, -42.8, 12); }
-    w.lamp([2.4, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 }); w.lamp([6.3, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });
+    if (!U2?.checkpoint) for (const x of [2.4, 6.3]) w.lamp([x, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });      // the checkpoint brings its own lanterns
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) w.add(bz, -7.1, -5.6, 180); else { w.box('hierro', [0.42, 0.62, 0.24], [-7.1, 1.25, -5.38]); w.box('bronce', [0.3, 0.05, 0.03], [-7.1, 1.4, -5.51], 0, { collide: false }); w.sign('Denuncias', -7.1, 1.75, -5.27, 180); }
     pt('buzon', -7.1, -6.2, 0); pt('cartel', 24.4, 8.1, -90); w.lamp([4, 3.2, -50], { color: COLD, intensity: 0.9, range: 9 });

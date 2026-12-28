@@ -69,7 +69,7 @@ Remedios: Ayer me preguntó que cómo me llamaba. Quinientos años apuntando, y 
 -> END
 
 === ortiz ===
-Un hombre en una silla, al sol. Sin capirote. Con los zapatos quitaos y una bolsa de pipas.
+Un hombre en una silla, al sol. Sin sotana. Con los zapatos quitaos y una bolsa de pipas.
 Ortiz: Martes. ¿Usté sabía que después del lunes viene el martes? Y mañana, otro. No paran.
 Espe: ¿Y los pies?
 Ortiz: ¿Qué pies?

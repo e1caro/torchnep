@@ -185,7 +185,7 @@ export default {
     pt('b1', 26, 15.6, -90); pt('b1b', 27.3, 16.9, 0); pt('a1b', 1.5, 50.7); pt('a2b', 1.5, 32.2); pt('b2a', 37.4, 15.4); pt('b2b', 32.1, 15); pt('b2c', 32.2, 11.6); pt('b2d', 28.9, 8.9); pt('b2e', 24.6, 8.8); pt('b2f', 29.2, 4.6); pt('finB', 41.6, 17, 90);
     pt('plaza2', 47.4, 15.4, 90); pt('anteSusona', 51.9, 14.5, 90); pt('madSusona', 52, 15.8, 90); pt('dentro', 56.4, 17.6, -90); pt('madDentro', 57.2, 16.7, -90); pt('umbral', 52.6, 16, 90);
     pt('ortizS0', 38.5, 16, 90); pt('ortizS', 51.2, 15.7, 90); pt('benitezS', 50.2, 17.5, 90); pt('famS', 49.7, 14.2, 60); pt('ortizSfuera', 47, 2, 180);
-    pt('bocaC', 48.6, 9.4, 180); pt('c1a', 47.6, 3); pt('c1b', 48.3, -25.5); pt('ortizC', 45.6, -13.6, 0); pt('c2a', 58.6, 0.9); pt('c2b', 58.6, -18.4); pt('c2c', 52, -18.5); pt('bolsa', 42.6, -21.8, 90); pt('bolsaMad', 41.9, -22.6, 90); pt('corral', 34.5, -7.4, -90);
+    pt('bocaC', 48.6, 9.4, 180); pt('c1a', 47.6, 3); pt('c1b', 48.3, -25.5); pt('ortizC', 45.6, -13.6, 0); pt('c2a', 58.6, 0.9); pt('c2b', 58.6, -18.4); pt('c2c', 52, -18.5); pt('c2d', 48.7, -17.2); pt('c2e', 48.8, 1.6); pt('bolsa', 42.6, -21.8, 90); pt('bolsaMad', 41.9, -22.6, 90); pt('corral', 34.5, -7.4, -90);
     pt('d1', 42.6, -48.6, 0); pt('d2', 51.6, -48.6, 0); pt('d3a', 37, -39.4); pt('d3b', 57, -39.6); pt('arco', 47, -51.0, 180); pt('arcoMad', 46, -51.6, 180); pt('llaveMad', 46.1, -51.7, 180); pt('giganta', 57, -53.0, -20, 6.5); pt('camLlave', 48.7, -50.4, 0, 1.95); pt('mirKey', 46.4, -53, 0, 1.75); pt('lucVela', 45.5, -49.4, 200); pt('lucVela2', 48.6, -49.6, 150); pt('giganta2', 53, -46.4, -60);
     pt('lucero0', 43.4, -39.4, 180); pt('lucero', 46.8, -47.4, 180); pt('luz1', 45.3, -46.4, 180); pt('luz2', 48.4, -46.3, 180); pt('espeL', 47.4, -49.8, 0); pt('madL', 46, -50.1, 0); pt('fam1', 44.3, -48.6, 120); pt('fam2', 49.8, -48.6, -120);
     pt('verjaLuz', 58.7, -41, -120); pt('banos', 58.4, -42.6, 90); pt('banosFin', 60.6, -42.5, 90);
@@ -195,8 +195,8 @@ export default {
     w.add(U2.cordon({ len: 1.8 }), -4.6, 38.95, 90);
     const poster = U2.wanted({ stage: 2 }); poster.position.set(1.95, 1.65, 8.05); w.root.add(poster);
     w.add(U2.buzon(), 53.55, 13.5, -90);
-    const chair = U2.patrolChair(); chair.userData.lights = []; w.add(chair, 21.2, 17.6, 90); const beacon = chair.getObjectByName('beacon'), blue = w.lamp([21.2, 2.5, 17.6], { color: 0x3a6cff, intensity: 0.5, range: 7 });
+    const chair = U2.patrolChair(); chair.userData.lights = []; w.add(chair, 21.2, 17.6, 90); const beacon = chair.getObjectByName('beacon'), siren = w.lamp([21.2, 2.5, 17.6], { color: 0xff4a32, intensity: 0.5, range: 7 });
     w.zone('casa', 54.6, 11, 61, 21);
-    w.handles = { gate, key, carried, velas, poster, blue, beacon };
+    w.handles = { gate, key, carried, velas, poster, siren, beacon };
   },
 };

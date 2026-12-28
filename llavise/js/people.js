@@ -39,7 +39,7 @@ const CAST = {
 };
 /** The kind that dresses a named actor, or null: lookFor('remedios') is 'remedios', lookFor('lucero') is 'inquisidor'. */
 const LOOKS = { lucero: 'inquisidor', perez: 'maese', maeseperez: 'maese', candil: 'vieja', viejadelcandil: 'vieja', penas: 'mendigo', portero: 'mendigo', candao: 'tiodelcandao', candado: 'tiodelcandao', tiocandao: 'tiodelcandao', monedas: 'nino', ninodelasmonedas: 'nino' };
-export function lookFor(id) { if (!id) return null; const k = String(id).toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); return k !== 'folk' && Object.hasOwn(CAST, k) ? k : LOOKS[k] ?? null; }
+export function lookFor(id) { if (!id) return null; const k = String(id).toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); return k !== 'folk' && Object.hasOwn(CAST, k) ? k : Object.hasOwn(LOOKS, k) ? LOOKS[k] : null; }
 export const PEOPLE = Object.keys(CAST);
 const RIG_H = { f: 1.735, m: 1.795 }, WALK_V = { f: 1.214, m: 1.012 };
 
@@ -572,7 +572,7 @@ export function makePerson(kind, opts = {}) {
   }
   const _post = (dt, s) => { if (!gear) return; for (const [k, b] of [['L', hb], ['R', hbR]]) if (b) { const i = id[k + ' Hand']; rq(i, _q2).multiply(inQ(i)); rp(i, b.position).add(_v.copy(palm[k]).applyQuaternion(_q2)); if (k === 'L' && carry === 'pole') b.quaternion.setFromEuler(_e.set(0.05 + 0.3 * S.r, 0, -0.05)); else if (k === 'L' && carry === 'hold') b.quaternion.setFromEuler(_e.set(0, -0.15, 0)); }
     for (const x of spins) { x.a = (x.a ?? 0) + (x.rate > 0 ? S.v * hs / (0.35 * ws) : 4) * dt; x.b.quaternion.setFromAxisAngle(X, x.a % TAU); } swayStep(dt, s.wind?.isVector3 ? s.wind : null);
-    if (gear.lamp) { const L = gear.lamp; L.t += dt; let k = 1, blue = 0; if (L.level === 1) k = 0.62 + 0.38 * sin(L.t * 2.6); else if (L.level > 1) { const p = (L.t * 2) % 1; blue = p < 0.5 ? 1 : 0; const q = (p % 0.5) * 2; k = (blue ? 1.5 : 1.25) * (0.35 + 0.65 * smooth(0.02, 0.1, q) * (1 - smooth(0.72, 0.96, q))); } if (blue) { L.g.color.setRGB(0, 0.1 * k, 2.6 * k); L.hm.color.setRGB(0, 0.07 * k, 1.5 * k); } else { L.g.color.setRGB(3.6 * k, 4.6 * k, 6 * k); L.hm.color.setRGB(0.26 * k, 0.34 * k, 0.5 * k); } L.sp.scale.setScalar(L.level > 1 ? 1.5 : 0.95); } };
+    if (gear.lamp) { const L = gear.lamp; L.t += dt; let k = 1, blue = 0; if (L.level === 1) k = 0.62 + 0.38 * sin(L.t * 2.6); else if (L.level > 1) { const p = (L.t * 2) % 1; blue = p < 0.5 ? 1 : 0; const q = (p % 0.5) * 2; k = (blue ? 1.5 : 1.25) * (0.35 + 0.65 * smooth(0.02, 0.1, q) * (1 - smooth(0.72, 0.96, q))); } if (blue) { L.g.color.setRGB(0, 0.38 * k, 2.6 * k); L.hm.color.setRGB(0, 0.16 * k, 1.5 * k); } else { L.g.color.setRGB(3.6 * k, 4.6 * k, 6 * k); L.hm.color.setRGB(0.26 * k, 0.34 * k, 0.5 * k); } L.sp.scale.setScalar(L.level > 1 ? 1.5 : 0.95); } };
   let glowMat = null;
   const C = { root, height: def.h, head, handR, flame: null, kind, realistic: true, update,
     setGlow(k) { if (!glowMat) { if (!k) return; const h = meshes.find(m => m.name === 'head'); if (!h) return; glowMat = h.material.clone(); glowMat.name = 'head'; headMaterial(glowMat); h.material = glowMat; } glowMat.userData.glow.value = max(0, k); },

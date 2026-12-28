@@ -137,7 +137,7 @@ export default {
   id: 'banos', name: 'Los Baños', music: 'banos', room: 1,
   build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2;
-    w.mood('cistern', { hemi: 2.6, hemiSky: 0x456a84, fogDensity: 0.014, envI: 0.9 }); w.surface = 'step_stone';
+    w.mood('cistern', { hemi: 1.5, hemiSky: 0x3f6480, fogDensity: 0.015, envI: 0.65 }); w.surface = 'step_stone';
     const fa = (x, z, rot, y = 2.7) => w.add(P.farol({ kind: 'wall' }), x, z, rot, y), hang = (x, y, z) => w.add(P.farol({ kind: 'hanging' }), x, z, 0, y);
     const cold = (x, y, z, o = {}) => { w.shaft([x, y, z], { r: o.r ?? 1.1 }); w.lamp([x, y - 1.2, z], { color: 0x9db8ff, intensity: o.i ?? 1.5, range: o.range ?? 11 }); };
     const duende = (x, z, y = 0) => w.pickup('duende', x, z, y), orange = (x, z) => w.pickup('orange', x, z, 0), pt = (n, x, z, yaw = 0, y = 0) => w.point(n, x, z, y, yaw);

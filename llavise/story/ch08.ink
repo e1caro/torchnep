@@ -6,14 +6,44 @@ VAR mercy_ortiz = false
 VAR trust_lucero = 0
 VAR king_nose = false
 
+=== ficha1 ===
+La Jefatura. Un mostrador, un paragüero lleno de espadas roperas y una cola que no se mueve desde 1740. Al fondo del pasillo, alguien canta la hora. # sfx:bell_small
+Una voz: ¡Farol siete, y sin novedá!
+Otra voz, más lejos: ¡Farol ocho, y me duelen los pies!
+Ortiz se recoge la sotana colorá, se sienta y enseña la venera sin mirarla. # sfx:key_jingle
+Ortiz: Nombre.
+Espe: Esperanza Bravo.
+Ortiz: Profesión.
+Espe: Cerrajera.
+Ortiz: ...Benítez, pon «sus labores», que me da fatiga.
+Benítez: ¡Ya he puesto «peligrosísima», mi alguacil! ¡Tiene usté derecho a confesar! ¡To lo que calle podrá ser utilizao en su contra!
+Ortiz: Doscientas ganzúas: a la bolsa, prueba uno. Un candil: prueba dos. Las naranjas se las queda, que no hay bolsa pa fruta. # sfx:key_jingle
+Espe: ¿Y Madeja?
+Ortiz: En otra ventanilla. El deo aquí, haga usté el favor. Quema una mijita.
+-> END
+
+=== ficha2 ===
+Un funcionario con manguitos le hace la foto de frente. Al carboncillo. # sfx:page
+Retratista: No se me mueva. El último salió ya viejo.
+Espe: ¿Y me tengo que estar quieta to ese rato?
+Retratista: Es la tercera chaqueta amarilla que gasto este mes. La nariz, por fin, le va saliendo.
+-> END
+
+=== ficha3 ===
+Retratista: Ea. Clavaíta. De perfil, mañana.
+Ortiz: Póngalo con los otros: «Se busca».
+Espe: Pero si ya me tienen ustedes aquí.
+Ortiz: Eso es otro formulario.
+-> END
+
 === despierta ===
 # sfx:door_slam
-Espe: ...Vale. Tengo cabeza. Me duele. Las ganzúas no están, el candil no está, Madeja no está. Las naranjas me las han dejao.
-Gaspar: No constan en el formulario de incautación. Fe de erratas, señora: donde dice «naranjas», debe decir «esperanza».
+Espe: ¡Que tengo la moto en doble fila!
+Gaspar: Fe de erratas, señora: donde dice «tengo», debe decir «tuve».
 En la celda de enfrente, un hombre con jubón de 1559, las manos negras de tinta hasta el codo y unas gafas de pasta de 1974. # face:gaspar:espe
-Espe: Esperanza soy yo. ¿Y usté?
+Espe: Ojú. ¿Y usté quién es?
 Gaspar: Maese Gaspar, impresor. Dentro por abrir libros que venían cerraos. Me queman mañana.
-Espe: ...Ojú. Lo siento.
+Espe: ...Lo siento, maese.
 Gaspar: No se apure. Es mañana desde hace cuatrocientos sesenta años. Lo que cansa es la última cena: espinacas con garbanzos, toas las noches.
 Espe: Esta puerta no tiene cerradura por dentro.
 Gaspar: Ni una. Dicen que así se quita la tentación.
@@ -43,7 +73,7 @@ Rosario: Me quitaron una. ¿Te lo envuelvo?
 === rosario2 ===
 Rosario: Chiss. Por aquí. Por encima, esto es un desagüe. Por debajo, es mi tienda.
 Espe: ¿Usté no estaba encerrá arriba?
-Rosario: A la hora del recuento, sí. Tus hierros están ahí al lao, en Decomisos, con su etiqueta. Y ponte lejos de los faroles, hija, que esa chaqueta tuya se ve desde el racionamiento.
+Rosario: A la hora del recuento, sí. Tus hierros están ahí al lao, en Decomisos, con su etiqueta. Y ponte lejos de los faroles, hija, que esa chaqueta tuya se ve desde el racionamiento. Si oyes «¡agua!», no es una gotera: es la pareja.
 -> END
 
 === salida ===
@@ -53,13 +83,39 @@ Espe: ...
 Ortiz: El reloj está parao, pero once le pongo. Alguacil Ortiz, pa servirla otra vez. Se le ha caío a usté una puerta.
 { mercy_ortiz: Ortiz: Y me alegro de verla con los pies buenos. Lo de Triana no se me ha olvidao. No diga na, que lo tendría que apuntar. | Ortiz: Formulario de puerta en el suelo, por triplicao. Con copia pa la puerta. }
 Benítez: ¡Mi alguacil! ¡La he saludao hace un momento y estaba puesta!
-Ortiz: Lo sé, Benítez. Se la dejamos sin cerradura adrede. Fray Lucero quería ver lo que tardaba usté, señora. Haga el favor. Hay que coger número.
+Ortiz: Lo sé, Benítez. Se la dejamos sin cerradura adrede. Fray Lucero quería ver lo que tardaba usté, señora. Pase, que ahora le toca el interrogatorio. Es una charlita.
 -> END
 
 === turno ===
 Una máquina de coger número, colorá, de una caja de ahorros de 1983. Escupe un papelito. # sfx:coin
-Espe: El mil cuatrocientos ochenta y uno. ¿Y por cuál van?
-Ortiz: Por el uno. Pero hoy la cuelan.
+Espe: El mil cuatrocientos ochenta y uno. ¿Por cuál van?
+Engracia: Por el uno.
+La última de la cola lleva peluca de 1740, un paraguas atao con cuerda y una tartera del ochenta y dos.
+Engracia: Vengo a por la licencia pa abrir el paraguas. Póngase detrás y no se mueva, hija. A los de la cola no los mira nadie.
+-> END
+
+=== entrevista ===
+Un cuarto con una mesa, dos sillas y un flexo. En la paré, una celosía de confesionario. Detrás no se ve na. # sfx:door_slam
+Benítez: ¡Yo soy el bueno! ¿Quiere usté agua?
+Ortiz: No, hijo. El bueno soy yo, que tengo los pies malos. Tú eres el malo.
+Benítez: ¡CONFIESE! ...¿Quiere usté agua?
+Ortiz: ¿Dónde estaba usté la noche de autos?
+Espe: ¿Qué noche?
+Ortiz: Esta. Aquí no hay otra.
+* [Colaborar]
+    Espe: En la calle, trabajando. Pregúntele a cualquiera que tenga puerta.
+    Ortiz: ¿Ves, Benítez? Con educación. ¿Una pipa, señora?
+* [Pedir un abogao]
+    Espe: Quiero un abogao.
+    Benítez: ¡Abogao hay! ¡Está el cuarto de la cola!
+* [No decir ni mu]
+    Espe se cruza de brazos.
+    Ortiz: Silencio. Por triplicao. # sfx:crate
+- Benítez: Mi alguacil, ¿ahora le pego un puñetazo a la mesa?
+Ortiz: Dale flojito, que está inventariá.
+La luz del flexo se apaga sola. Detrás de la celosía se encienden quince puntos blancos. # sfx:hiss # flag:ch8_flexo:1
+Ortiz se sube la capucha y se pone derecho. Benítez se abrocha la sotana hasta el último botón y esconde el vaso de agua. Ninguno de los dos mira la paré.
+Voz: Gracias, hijos míos. Ya seguimos nosotros.
 -> END
 
 === juicio1 ===
@@ -75,11 +131,11 @@ Sin dejar de mirarla, apaga la primera entre dos dedos. Luego la otra.
 -> END
 
 === juicio2 ===
-Lucero: Hay un cargo. Es una sola palabra. «Abrir».
+Lucero: Aquí cuidamos de que lo cerrado siga cerrado. La gente lo llama dormir tranquila. Así que hay un cargo, y es una sola palabra: «abrir».
 Espe: Abrir es mi oficio.
 Lucero: Exacto. Consta una puerta en Santa Cruz, a las cuatro de la mañana, que llevaba siglos cerrada. Constan otras. Consta una celda, hace un rato, con una cuchara. Es usté muy buena. Se lo decimos de corazón.
 Espe: ¿Y a los que mataron a la familia de Madeja, a esos cuándo les toca número?
-Lucero: Ellos también trabajan aquí. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
+Lucero: Ellos también trabajan aquí. De paisano. Pase usté, don Amolao. # show:amolao # show:chiflo # sfx:grind
 Amolao: Señorita. Un placer sin mella. Permítame que le recite una cosita. # pose:amolao
 Amolao: «Una puerta que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano».
 Espe: ...Esa voz. La llamada eras tú.
@@ -111,6 +167,7 @@ Lucero: No conteste deprisa. Aquí nunca es tarde. ¿Qué dice?
     ~ lucero_offer = "refused"
     Espe: Que no.
     Lucero: ¿No quiere saber qué hay al otro lado?
+    Lucero: Una ciudá que lleva dos siglos sin una sola ronda. Todo abierto. Subimos por su seguridá.
     Espe: Al otro lao está mi madre. Y tú con quince velas detrás, camino de su casa. No. Son cuarenta euros por decírtelo, más el desplazamiento.
     Lucero: Gracias. De verdá. Hay quien tarda años en dar una respuesta tan limpia.
 * [Me lo tengo que pensar]
@@ -120,7 +177,7 @@ Lucero: No conteste deprisa. Aquí nunca es tarde. ¿Qué dice?
     Espe: ¿Tú qué crees?
     Lucero: Las dos cosas. Lo apuntamos así. Y se lo contaremos a Madeja tal cual, que tiene derecho a saberlo.
 - Lucero: Entonces descanse. Cuando se le acabe la cera a esta noche, volveremos a preguntar. No le haremos daño. No hace falta: aquí la gente se cansa sola.
-Lucero: Alguacil, una habitación sin bisagras. # sfx:edict
+Lucero: Alguacil, una habitación sin bisagras. Por su seguridá. # sfx:edict
 -> END
 
 === reflexion ===
@@ -271,7 +328,7 @@ Espe: A ver. Si me tacho, estos no me encuentran. Ni me juzgan. Ni me echa nadie
 === alarma ===
 Benítez: ¡Mi alguacil! ¡Que falta un llavero y sobra un renglón! ¿Qué formulario es? # auto:4
 Ortiz: To ellos, Benítez. To ellos. # auto:3
-{ registro == "struck": Benítez: ¡La he visto! ¡Ah, no! ¿A quién he visto? # auto:3.5 | Benítez: ¡Es Bravo, Esperanza! ¡Consta! ¡Tiene cédula! ¿La saludo o la detengo? # auto:4 }
+{ registro == "struck": Benítez: ¡Aquí farol nueve! ¡La he visto! ¡Ah, no! ¿A quién he visto? # auto:3.5 | Benítez: ¡Es Bravo, Esperanza! ¡Consta! ¡Tiene cédula! ¿La saludo o la detengo? # auto:4 }
 -> END
 
 === ortiz_mira ===
@@ -322,9 +379,10 @@ Madeja: Yo no sé decir las cosas bajito, Espe. Yo sé dar el aviso.
 # sfx:rush
 Madeja: Está... está de la otra manera.
 Espe: Abierta, Madeja. Se dice abierta. No muerde.
-Lucero: Déjenlas ir. # sfx:edict
+Lucero: Déjenlas ir. # sfx:edict # shot:camEsc:@lucero:30
 En lo alto de la escalera, quince velas blancas. No corre. No ha corrío nunca.
-Lucero: Gracias, hijas mías. Nueve llaves en un solo llavero, y la que abre al lado. Nos ahorran ustedes muchísimo papeleo. # sfx:page
+Lucero: Gracias por la colaboración, hijas mías. Nueve llaves en un solo llavero, y la que abre al lado. Nos ahorran ustedes muchísimo papeleo. # sfx:page
+# cam:auto
 Espe: Lo quería. Quería que me las llevara.
 Madeja: Entonces que venga a por ellas. Con Dios. # door:postigo:close # sfx:gate_slam
 { freed_mateo: Mateo: ¡A mano derecha, chiquilla! ¡Siempre a mano derecha! }

@@ -196,11 +196,11 @@ export default {
       setup(g) { madeja(g, 'lMad', false); if (!g.flag('madeja_rage')) g.flag('madeja_rage', 'held'); if (g.resuming) g.door('iglesia').close(); g.door('iglesia').lock(); },
       async run(g) {
         const m = g.actor('madeja'), M = g.actor('maese'), H = g.world.handles, G = g.eng.game; g.door('iglesia').close(); g.music('inquisicion');
-        let blue = true, mt = g.time + 1; tick(g, 'blue', () => { const k = blue ? Math.max(0, Math.sin(g.time * 7)) : 0; H.azul.forEach((l, i) => { l.intensity = k * (i ? 1.0 : 1.8); }); if (blue && g.time > mt) { mt = g.time + 5; g.sfx('matraca', 'puerta', { vol: 0.8 }); } return !blue; });
+        let alarm = true, mt = g.time + 1; tick(g, 'alarm', () => { const f = Math.sin(g.time * 7); H.alarma.forEach((l, i) => { l.intensity = !alarm ? 0 : Math.max(0, i % 2 ? -f : f) * (i > 1 ? 1.0 : 1.8); }); if (alarm && g.time > mt) { mt = g.time + 5; g.sfx('matraca', 'puerta', { vol: 0.8 }); } return !alarm; });
         g.spawn('benitez', 'familiar', 'fuera', { name: 'Familiar Benítez', seed: 5 });
         await g.cine(async () => { put(g, 'madeja', 'lMad'); m.face(M.pos); g.shot([1.5, 2.2, 4.5], [0, 3, 15], { fov: 56, move: [0, 0, 0.12] }); await g.wait(1.6); g.release(); await g.say('llaman'); m.walkTo(new THREE.Vector3(M.pos.x - 0.75, M.pos.y, M.pos.z + 0.35), { wait: false }); await g.wait(1.2); m.face(M.pos); g.shot('lCam', '@maese', { fov: 32, move: [0.03, 0, -0.02] }); await g.say('hilo', { cam: 'keep' }); M.setPose('play'); });
         m.follow(g.player, { dist: 1.7, speed: 5.4 }); g.objective('¡A la cripta, ligero!', 'cripta'); await g.reach('pie', { r: 2.2, marker: false }); await g.use('bajar', { at: g.pt('cripta').clone().setY(0.6), label: 'Bajar', r: 2.2 });
-        await g.fadeOut(0.5); blue = false; g.despawn('benitez'); g.place('crIn'); put(g, 'madeja', 'crMad'); m.follow(g.player, FOLLOW); g.sfx('door_slam', 'crIn', { vol: 0.6 }); await g.fadeIn(0.5);
+        await g.fadeOut(0.5); alarm = false; g.despawn('benitez'); g.place('crIn'); put(g, 'madeja', 'crMad'); m.follow(g.player, FOLLOW); g.sfx('door_slam', 'crIn', { vol: 0.6 }); await g.fadeIn(0.5);
         g.objective('Abre la puerta del río', g.world.doors.rio.lock); const talk = aside(g, 'rio1'); await g.reach('rioP', { r: 2, marker: false }); await pick(g, 'rio'); await talk;
         g.objective('Baja al río', g.world.points.rio); await g.reach(g.world.points.rio, { r: 2 });
         await g.cine(async () => {

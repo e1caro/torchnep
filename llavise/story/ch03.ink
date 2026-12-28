@@ -291,10 +291,10 @@ Madeja: De quién hay. # auto:2
 -> END
 
 === cedula ===
-Benítez, nuevo de trinca, con los manguitos sin estrenar, está saludando a la barrera. La barrera no contesta.
-Benítez: ¡Alto! ¡Familiar Benítez, placa mil cuatrocientos ochenta y uno! ¡A la luz!
+Benítez, nuevo de trinca, con la sotana colorá sin estrenar y la espada al cinto, está saludando a la barrera. La barrera no contesta.
+Benítez: ¡Alto! ¡Familiar Benítez, venera mil cuatrocientos ochenta y uno! ¡A la luz!
 Ortiz: Benítez. Primero, «buenas noches». Es el artículo uno.
-El otro lleva el capirote doblao y subío como una visera. Está comiendo pipas.
+El otro lleva la teja colorá echá pa trás y la espada donde no le estorbe pa comer pipas.
 Ortiz: Buenas noches, señoras. Alguacil Ortiz. Documentación, haga usté el favor. ¿Una pipa? # codex:el_santo_oficio
 Espe: ¿Del Santo Oficio? ¿La Inquisición? Si eso lo cerraron. En mil ochocientos treinta y tantos.
 Ortiz: Aquí no ha llegao el escrito. La ventanilla abre mañana. Mañana también me jubilo yo, fíjese.
@@ -371,7 +371,7 @@ Espe: Se está poniendo de moda, lo de no verme. # auto:2.8
 -> END
 
 === ortiz_claro ===
-Ortiz está de cara a la paré, con el capirote subío, comiendo pipas. No se vuelve.
+Ortiz está de cara a la paré, con la teja echá pa trás, comiendo pipas. No se vuelve.
 Ortiz: No se muevan ustedes, que las tendría que ver.
 Ortiz: Treinta años llevo mirando paredes, y esta me va a tener entretenío un ratito.
 Espe: ¿Por qué hace usté esto?

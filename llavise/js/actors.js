@@ -80,22 +80,25 @@ export class Actor {
 }
 
 // ---------- pursuers ----------
-// The Holy Office is the police of Below (STORY.md). What an officer says aloud as their state changes; {n} is the
-// number of their lantern, which is also their call sign on a radio that only crackles.
+// The Holy Office has the role of the police of Below (STORY.md), in its classic scarlet and with steel at the belt.
+// What an officer says aloud as their state changes; {n} is the number of their lantern. They have no radios: like the
+// old night watch, they call their news down the street.
 const POLICE = {
-  suspect: ['¿Quién anda ahí?', 'Póngase en la luz, haga usté el favor.', 'Aquí farol {n}. Ruido en el sector. Voy a mirar. Cambio.', '¿Hay alguien? Documentación.'],
+  suspect: ['¿Quién anda ahí?', 'Póngase en la luz, haga usté el favor.', '¡Farol {n}! Ruido por aquí. Voy a mirar.', '¿Hay alguien? Documentación.'],
   lured: ['¿Eso qué ha sío?', 'Ruido sin licencia. Voy a mirar.', 'Como sea otra vez el gato, lo multo.'],
-  chase: ['¡Alto! ¡Santo Oficio!', '¡Alto ahí! ¡Documentación!', '¡Quieta! ¡Tiene usté derecho a confesar!', '¡Farol {n}! ¡La tengo a la vista!'],
-  search: ['Aquí farol {n}. La he perdío. Cambio.', 'No puede andar mu lejos.', 'Circulen. Aquí no hay na que ver.'],
-  calm: ['Farol {n}. Sin novedá. Cambio.', 'Habrá sío un gato.', 'Falsa alarma. Al parte va igual, por triplicao.'],
-  stunned: ['¡Ay! ¡Atentao a la autoridá!', '¡Mi capirote!'],
-  caught: ['Queda usté detenía. Tiene derecho a confesar.', 'Ea. Detenía. Y ahora, el papeleo.'],
-  idle: ['Farol {n}. Sin novedá. Cambio.', 'Circulen, circulen.', '...y me dice que la ventana se abrió sola.', 'Tres multas llevo hoy. Las tres por paraguas.', 'A ver si se acaba ya el turno.', 'Cambio. ...¿Cambio? Esto no va.', 'Se busca cerrajera. Metro sesenta y tantos. Chaqueta amarilla.'],
+  chase: ['¡Alto! ¡Santo Oficio!', '¡Alto ahí! ¡Documentación!', '¡Quieta! ¡Tiene usté derecho a confesar!', '¡Farol {n}! ¡La tengo a la vista!', '¡Téngase al Santo Oficio!'],
+  search: ['¡Farol {n}! ¡La he perdío!', 'No puede andar mu lejos.', 'Circulen. Aquí no hay na que ver.'],
+  calm: ['¡Farol {n}, y sin novedá!', 'Habrá sío un gato.', 'Falsa alarma. Al parte va igual, por triplicao.'],
+  stunned: ['¡Ay! ¡Atentao a la autoridá!', '¡Mi teja!'],
+  caught: ['Queda usté detenía. Tiene derecho a confesar.', 'Ea. Detenía. Y ahora, el papeleo.', 'Dese presa al Santo Oficio.'],
+  idle: ['¡Las doce, y sin novedá!', 'Circulen, circulen.', '...y me dice que la ventana se abrió sola.', 'Tres multas llevo hoy. Las tres por paraguas.', 'A ver si se acaba ya la ronda.', 'Esta ropera pesa más ca año.', 'Se busca cerrajera. Metro sesenta y tantos. Chaqueta amarilla.'],
 };
 const POLICE_OWN = {
-  ortiz: ['Mañana me jubilo. Mañana.', 'Ojú, los pies.', 'Pipas. Lo único que no necesita sello.', 'Doscientos años de servicio y ni un trienio.'],
-  benitez: ['¡Sin novedá, mi alguacil!', 'Buenas noches, puerta.', 'Artículo primero: lo cerrao, cerrao está.', 'Tiene usté derecho a confesar. Usté también, gato.'],
+  ortiz: ['Mañana me jubilo. Mañana.', 'Ojú, los pies.', 'Pipas. Lo único que no necesita sello.', 'Doscientos años de ronda y ni un trienio.', 'Esta espada no sale de la vaina desde mil setecientos noventa.'],
+  benitez: ['¡Sin novedá, mi alguacil!', 'Buenas noches, puerta.', 'Artículo primero: lo cerrao, cerrao está.', 'Tiene usté derecho a confesar. Usté también, gato.', 'Se me ha vuelto a enganchar la espada en la sotana.'],
 };
+
+// ---------- pursuers (states) ----------
 class St extends YUKA.State { constructor(f) { super(); this.f = f; } enter(o) { o.stT = 0; this.f.enter?.(o); } execute(o) { this.f.run?.(o); } exit(o) { this.f.exit?.(o); } }
 
 export class Enemy extends Actor {
@@ -124,7 +127,7 @@ export class Enemy extends Actor {
         if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 3 && e.aware < 0.12 && (!e.last || dist2(e.pos, e.last) < 1.5 || e.stT > 12)) e.fsm.changeTo('search'); },
       exit: e => { e.moving = false; } }));
     this.fsm.add('chase', new St({
-      enter: e => { e.say('!'); e.lost = 0; e.rt = 0; e.sirenT = 0.5; e.eng.audio?.sfx('alert', { pos: e.pos }); if (e.police) e.eng.audio?.sfx('whistle', { pos: e.pos }); e.shout('chase', 2.4); e.alarm(2); ev.emit('chase', { actor: e, on: true }); },
+      enter: e => { e.say('!'); e.lost = 0; e.rt = 0; e.sirenT = 0.5; e.eng.audio?.sfx('alert', { pos: e.pos }); if (e.police) { e.eng.audio?.sfx('whistle', { pos: e.pos }); e.eng.audio?.sfx('steel', { pos: e.pos }); } e.shout('chase', 2.4); e.alarm(2); ev.emit('chase', { actor: e, on: true }); },
       run: e => { const pl = e.eng.player; e.lost = e.seen ? 0 : e.lost + e.dt; if (e.police && (e.sirenT -= e.dt) <= 0) { e.sirenT = 1.7; if (performance.now() - (e.sys.sirenAt ?? 0) > 1500) { e.sys.sirenAt = performance.now(); e.eng.audio?.sfx('matraca', { pos: e.pos }); } }
         if ((e.rt -= e.dt) <= 0) { e.rt = 0.25; go(e.seen || e.lost < 1.5 ? pl.pos : e.last, e.runSpeed); }
         if (dist2(e.pos, pl.pos) < e.catchR && Math.abs(e.pos.y - pl.pos.y) < 1.8 && !e.sys.safe) { halt(); e.fsm.changeTo('caught'); return; }
@@ -132,7 +135,7 @@ export class Enemy extends Actor {
       exit: e => ev.emit('chase', { actor: e, on: false }) }));
     this.fsm.add('search', new St({
       enter: e => { e.say('…'); e.shout('search'); e.alarm(1); if (e.last) go(e.last, e.walkSpeed * 1.2); },
-      run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.shout('calm'); if (e.police) e.eng.audio?.sfx('radio', { pos: e.pos }); e.alarm(0); e.fsm.changeTo('patrol'); } } }));
+      run: e => { if (e.speed < 0.2) e.faceTo = e.yaw + Math.sin(e.t * 1.6) * 1.2 * e.dt * 6; if (e.aware >= 1) e.fsm.changeTo('chase'); else if (e.stT > 7) { e.aware = 0; e.faceTo = null; e.shout('calm'); e.alarm(0); e.fsm.changeTo('patrol'); } } }));
     this.fsm.add('stunned', new St({ enter: e => { halt(); e.setPose('hurt'); e.say('✶'); e.shout('stunned'); e.alarm(0); }, run: e => { if (e.stT > (e.stunFor ?? 3)) { e.setPose(null); e.aware = Math.max(e.aware, 0.6); e.fsm.changeTo('suspect'); } } }));
     this.fsm.add('lured', new St({ enter: e => { e.say('?'); e.shout('lured'); e.alarm(1); go(e.last, e.walkSpeed * 1.2); }, run: e => { if (e.aware >= 1) e.fsm.changeTo('chase'); else if ((e.last && dist2(e.pos, e.last) < 1.4 && e.stT > 2) || e.stT > 10) e.fsm.changeTo('search'); } }));
     this.fsm.add('caught', new St({ enter: e => { e.shout('caught', 3); ev.emit('caught', { actor: e }); }, run: e => { if (e.stT > 3) e.fsm.changeTo('search'); } }));
@@ -147,7 +150,7 @@ export class Enemy extends Actor {
     const now = performance.now(); if (what === 'idle' && now - (this.sys.saidAt ?? 0) < 9000) return; this.sys.saidAt = now;
     this.eng.ui?.bark?.(() => this.head, list[(Math.random() * list.length) | 0].replace('{n}', this.badge), sec);
   }
-  /** The lantern: 0 cold and steady, 1 looking, 2 the blue light. The figure shows it if it knows how. */
+  /** The lantern: 0 cold and steady, 1 looking, 2 the alarm (it flashes red and white, and the blade is out). The figure shows it if it knows how. */
   alarm(n) { this.alarmLevel = n; try { this.char.setAlarm?.(n); } catch (e) { /* a figure without a lantern */ } }
   get state() { const f = this.fsm; for (const n of ['chase', 'suspect', 'search', 'stunned', 'lured', 'caught', 'still', 'patrol']) if (f.in(n)) return n; return 'patrol'; }
   /** Something made a noise at p that carries r metres. */
@@ -176,7 +179,7 @@ export class Enemy extends Actor {
       else this.aware = clamp(this.aware - step * (chasing ? 0.12 : 0.22));
     }
     this.fsm.update();
-    if (this.police && this.fsm.in('patrol') && (this.chatT -= dt) < 0) { this.chatT = 16 + Math.random() * 26; if (this.aware < 0.05) { this.shout('idle', 3.2); if (Math.random() < 0.4 && this.pos.distanceTo(pl.pos) < 18) this.eng.audio?.sfx('radio', { pos: this.pos }); } }
+    if (this.police && this.fsm.in('patrol') && (this.chatT -= dt) < 0) { this.chatT = 16 + Math.random() * 26; if (this.aware < 0.05) this.shout('idle', 3.2); }
     if (this.markT > 0) this.markT -= dt;
   }
 }

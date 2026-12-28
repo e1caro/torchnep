@@ -26,6 +26,8 @@ function carve(part, test) {
     if (out.length !== ix.length) g.setIndex(out);
   });
 }
+/** A slope along a flight of steps for the nav mesh alone: Recast takes steps this steep for ledges. It climbs towards -Z. */
+const slope = (w, x, z, rotDeg, wd, H, len, y = 0, up = 0.03) => { const a = Math.atan2(H - 0.08, len); w.navBoxes.push({ size: [wd, 0.3, Math.hypot(H, len) + 0.05], pos: [x, y + 0.08 + (H - 0.08) / 2 - 0.15 / Math.cos(a) + up, z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, rotDeg * RAD, 0, 'YXZ')) }); };
 /** One moving child taken out of a pipe room (its wheel, its wax seal), as a part of its own. */
 function borrow(w, kind, name, as, scale = 1) { const c = w.eng.U2.pipeRoom({ kind }).getObjectByName(name); c.removeFromParent(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(scale); c.name = as; return partOf([c]); }
 /** A wall from a to b with openings [{ c: metres from a, w, h }], base at y. */
@@ -70,6 +72,7 @@ export default {
   build(w) {
     const { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = {};
     w.mood('below'); w.surface = 'step_stone';
+    { const nav = w.nav ?? w.eng.nav, bake = nav.build; nav.build = function (boxes, o) { delete nav.build; return bake.call(nav, boxes, { ...o, ch: 0.1, climb: 0.45 }); }; }   // finer heights for the nav mesh: the loft stair is steep
     const pt = (n, x, z, y = 0, yaw = 0) => w.point(n, x, z, y, yaw), duende = (x, z, y = 0, n = 1) => w.pickup('duende', x, z, y, { n }), orange = (x, z, y = 0) => w.pickup('orange', x, z, y), fa = (x, z, rot, y = 2.7) => w.add(tune(P.farol({ kind: 'wall' }), 0.8), x, z, rot, y);
     const loc = (h, x, y, z) => V(x, y, z).applyMatrix4(h.matrix);
 
@@ -99,7 +102,9 @@ export default {
     const nave = U2.nave(), T6 = [[1, 6], [1, 0], [-1, 6], [-1, -6]];
     carve(nave, (x, y, z, m) => { const a = Math.abs(x); if (m === M.albero && a > 7.7) return true; if (y < -0.06) return false; if (m === M.cal || a < 6.02 || a > 7.95 || y < 0.045 || y > 4.5) return false; return T6.some(([s, c]) => s * x > 0 && Math.abs(z - c) < 1.68); });
     nave.userData.colliders = nave.userData.colliders.filter(c => { const [x, y, z] = c.pos, [sx, sy, sz] = c.size; if (sy < 0.32 && y < 0 && sx > 11) return false; if (Math.abs(x) > 6.7 && sy > 1) return !T6.some(([s, q]) => s * x > 0 && Math.abs(z - q) < 0.4); return true; });
+    for (const c of nave.userData.colliders) if (Math.abs(c.pos[0] - 4.07) < 0.03 && c.size[0] < 0.1) c.nav = false; slope(w, 4.75, -6.08, 0, 2.2, 4.47, 5.44, 0, 0.2);
     tune(nave, 0.62); const nv = H.nave = w.add(nave, 0, 0, 0); H.slab = nv.dyn('slab');
+    w.box('piedra', [0.5, 0.26, 1.9], [-6.25, 0.13, -5.9]); slope(w, -6.45, -5.9, -90, 2.1, 0.5, 0.95, 0, 0.06);   // a step from the presbytery down to the cloister door
     // the floor, with the crypt mouth left out of it and its steps
     const slab = (x0, z0, x1, z1) => w.blocker([x1 - x0, 0.3, z1 - z0], [(x0 + x1) / 2, -0.12, (z0 + z1) / 2]); slab(-6, 6.55, 6, 15.7); slab(-6, -15, 6, 5.45); slab(-6, 5.45, -0.8, 6.55); slab(0.8, 5.45, 6, 6.55);
     for (let i = 0; i < 7; i++) { const top = -0.25 - i * 0.27; w.blocker([0.24, 0.5, 1.1], [-0.8 + 0.115 + i * 0.23, top - 0.25, 6]); } for (const [sx, sz, x, z] of [[0.1, 1.2, 0.86, 6], [0.1, 1.2, -0.86, 6], [1.8, 0.1, 0, 5.4], [1.8, 0.1, 0, 6.6]]) w.blocker([sx, 2.3, sz], [x, -1.45, z], 0, { nav: false });
@@ -135,7 +140,7 @@ export default {
     passage(7.9, -2.2, 10.4, 1.4); const cw = { dado: 'azulejoB' }; w.box('losa', [2.9, 0.5, 6.0], [9.15, WIND_Y - 0.23, -9.35]); w.box('madera', [2.9, 0.2, 10.4], [9.15, WIND_Y + 3.4, -7.3]); w.box('cal', [2.9, 2.6, 0.2], [9.15, 4.5, -2.1], 0, { nav: false });
     wall(w, 7.86, 1.5, 7.86, -12.3, 6, { ...cw, gaps: [{ c: 1.5, w: 1.4, h: 2.5, bare: true }], t: 0.1 }); wall(w, 7.7, 1.5, 10.6, 1.5, 3.4, cw); wall(w, 7.7, -12.3, 10.6, -12.3, 6, cw);
     wall(w, 10.5, 1.5, 10.5, -7.7, 6, { ...cw, t: 0.2 }); wall(w, 10.5, -10.3, 10.5, -12.3, 6, { ...cw, t: 0.2 }); w.box('cal', [0.2, WIND_Y, 2.6], [10.5, WIND_Y / 2, -9]); wall(w, 10.5, -7.7, 10.5, -10.3, 3.62, { y: WIND_Y, t: 0.2, dado: 'azulejoB', gaps: [{ c: 1.3, w: 1.4, h: 2.5 }] });
-    w.add(K.stairs({ w: 2.5, steps: 14, rise: 0.17, run: 0.3, mat: 'barro', sides: false }), 9.15, -4.3, 0); fa(7.94, -7.4, 90, WIND_Y + 2.4); fa(10.38, -0.6, -90, 2.6);
+    w.add(K.stairs({ w: 2.5, steps: 14, rise: 0.17, run: 0.3, mat: 'barro', sides: false }), 9.15, -4.3, 0); slope(w, 9.15, -4.3, 0, 2.5, WIND_Y, 4.2); fa(7.94, -7.4, 90, WIND_Y + 2.4); fa(10.38, -0.6, -90, 2.6);
     for (const [s, p] of [[[0.5, 0.5, 11], [8.2, 5.2, -6.4]], [[0.5, 4.0, 0.5], [8.2, 3.2, 1.05]]]) w.box('maderaClara', s, p, 0, { collide: false }); for (let i = 0; i < 6; i++) w.box('hierro', [0.54, 0.54, 0.07], [8.2, 5.2, 0.4 - i * 2], 0, { collide: false }); w.box('hierro', [1.5, 1.0, 0.1], [9.2, 1.25, 1.33], 0, { collide: false }); w.box('maderaClara', [2.2, 0.5, 0.4], [9.1, 2.1, 1.15], 0, { collide: false });
     { const h = w.add(borrow(w, 'wind', 'wheel', 'llave', 1.5), 9.55, 1.12, 180, 1.2); H.llave = h.dyn('llave'); H.seals.push(seal(null, 'sello2', 8.5, 1.3, 1.24, 180, 0.6)); pt('llave', 9.55, 0.5, 0.02, 0); w.box('piedra', [0.7, 0.05, 0.7], [9.55, 0.03, 0.5], 0, { collide: false }); }
     const pv = U2.pipeRoom({ kind: 'wind', w: 9, d: 9 }), RV = 10.65 + 0.55 + 4.5; tune(rename(pv, 'bellows'), 0.8); const rv = H.fuelle = w.add(pv, RV, -9, -90, WIND_Y); H.fuelleV = rv.dyn('fuelle'); H.palanca = rv.dyn('lever');
@@ -178,8 +183,8 @@ export default {
     for (const [id, s, z] of [['plomos', 1, 6], ['fuelle', 1, 0], ['tubos', -1, 6], ['claustro', -1, -6]]) { cinta(id, s * 7.32, 1.35, z, -s * 90, 1.62); tag(w, PR, 0.56, 0.42, s * 7.48, 1.75, z + 1.02, -s * 90, ed); }
     tag(w, PR, 0.7, 0.52, cx + 1.25, 1.7, Z0 + 0.19, 0, ed); { const o = U2.cordon?.({ len: 4 }); if (o) w.add(o, -9.6, 17.6, 0); const b = U2.buzon?.(); if (b) w.add(b, -11.6, 16.5, 0); const f = U2.patrolChair?.(); if (f) w.add(f, -10.4, 21.6, 60); }
     { const o = U2.wanted?.({ stage: 3 }); if (o) w.add(o, 2.35, 15.7, 0, 1.7); else tag(w, 'SE BUSCA\nCERRAJERA', 0.7, 0.9, 2.3, 1.7, 15.68, 0, ed); pt('cartel', 2.35, 17.2, 0, 180); pt('cartelP', 2.35, 15.8, 1.7); pt('carCam', 3.3, 17.5, 1.75); }
-    // the blue light, for when they come: outside the door and against the high windows
-    H.azul = [[0, 3.2, 16.6], [-5.2, 8.6, 9], [5.2, 8.6, 9], [-5.2, 8.6, -3], [5.2, 8.6, -3]].map(p => w.lamp(p, { color: 0x3a6cff, intensity: 0, range: 14 }));
+    // the alarm of the Office's lanterns, red and white by turns, for when they come: outside the door and against the high windows
+    H.alarma = [[-0.6, 3.2, 16.6], [0.6, 3.2, 16.6], [-5.2, 8.6, 9], [5.2, 8.6, 9], [5.2, 8.6, -3], [-5.2, 8.6, -3]].map((p, i) => w.lamp(p, { color: i % 2 ? COLD : 0xff2a18, intensity: 0, range: 14 }));
 
     // ===== the crypt of the Llavisés: x -4.6..4.6, z -4..13, under the nave =====
     w.ground('losa', -5, -4.4, 5, 16.6, CR); const cm = { y: CR, mat: 'piedraHumeda', t: 0.4 }; wall(w, -4.8, -4.2, -4.8, 13, 3.2, cm); wall(w, 4.8, 13, 4.8, -4.2, 3.2, cm); wall(w, -4.8, -4.2, 4.8, -4.2, 8, { ...cm, gaps: [{ c: 1.9, w: 1.4, h: 2.5 }] }); wall(w, 4.8, 13, -4.8, 13, 8, { ...cm, gaps: [{ c: 4.8, w: 2.0, h: 2.8 }] });
@@ -192,7 +197,7 @@ export default {
     w.door('rio', K.door({ w: 1.4, h: 2.5, t: 0.4, frame: 'piedra', kind: 'iron' }), -2.9, -4.2, 0, { y: CR, script: true, locked: true, pins: 4, kind: 'bronce', title: 'La puerta del río' }); pt('rioP', -2.9, -3.2, CR, 180);
 
     // ===== down to the buried river =====
-    w.ground('piedraHumeda', -4.1, -5.2, -1.7, -4.0, CR); w.add(K.stairs({ w: 2.2, steps: 16, rise: 0.19, run: 0.32, mat: 'piedraHumeda', sides: false }), -2.9, -7.7, 0, RIO); const cr = { y: RIO, mat: 'piedraHumeda', t: 0.4 }; wall(w, -4.2, -11, -4.2, -4.3, 7.6, cr); wall(w, -1.6, -4.3, -1.6, -11, 7.6, cr); w.box('piedraHumeda', [3, 0.4, 7], [-2.9, CR + 4.2, -7.6], 0, { nav: false }); w.lamp([-2.9, CR + 1.6, -8.2], { color: 0x9db8ff, intensity: 0.8, range: 7 });
+    w.ground('piedraHumeda', -4.1, -5.2, -1.7, -4.0, CR); w.add(K.stairs({ w: 2.2, steps: 16, rise: 0.19, run: 0.32, mat: 'piedraHumeda', sides: false }), -2.9, -7.7, 180, RIO); slope(w, -2.9, -7.7, 180, 2.2, 3.04, 5.12, RIO, 0.12); const cr = { y: RIO, mat: 'piedraHumeda', t: 0.4 }; wall(w, -4.2, -11, -4.2, -4.3, 7.6, cr); wall(w, -1.6, -4.3, -1.6, -11, 7.6, cr); w.box('piedraHumeda', [3, 0.4, 7], [-2.9, CR + 4.2, -7.6], 0, { nav: false }); w.lamp([-2.9, CR + 1.6, -8.2], { color: 0x9db8ff, intensity: 0.8, range: 7 });
     w.ground('adoquin', -13, -15.2, 9, -10.2, RIO); w.box('piedra', [22, 0.3, 0.6], [-2, RIO - 0.12, -15.1], 0, { collide: false }); w.ground('tierra', -13, -29, 9, -15.2, RIO - 1.7); w.blocker([22, 1.2, 0.2], [-2, RIO + 0.5, -15.3], 0, { nav: false }); w.water(-13, -29, 9, -15.25, RIO - 0.5, { reflect: true });
     wall(w, -13, -10.9, -4.2, -10.9, 7.6, cr); wall(w, -1.6, -10.9, 9, -10.9, 7.6, cr); wall(w, -13, -29, -13, -10.6, 9, cr); wall(w, 9, -10.6, 9, -29, 9, cr); wall(w, 9, -29, -13, -29, 9, cr); w.box('piedraHumeda', [3, 4, 0.4], [-2.9, RIO + 5.2, -10.9], 0, { nav: false }); w.box('piedraHumeda', [22.4, 0.4, 18.6], [-2, RIO + 7.4, -19.8], 0, { nav: false });
     for (let i = 0; i < 4; i++) w.add(U.arch({ span: 5, h: 5.6, depth: 0.9, kind: 'round', mat: 'piedra' }), -10.3 + i * 5.6, -20.5, 0, RIO - 1.6); w.lamp([-9, RIO + 4, -18], { color: 0x9db8ff, intensity: 1.5, range: 13 }); w.lamp([5, RIO + 4, -22], { color: 0x9db8ff, intensity: 1.2, range: 12 }); w.add(P.farol({ kind: 'post' }), -6.8, -11.9, 0, RIO); w.dyn(P.barril(), -8.6, -11.8, 0, RIO); w.dyn(P.caja({ seed: 2 }), 1.6, -11.8, 30, RIO); w.sign('A Triana', -4.9, RIO + 2.2, -11.13, 180);

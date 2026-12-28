@@ -84,7 +84,7 @@ Amolao: No me llores, Chiflo, que me oxidas la piedra. Y a la señora de los can
 
 === orden ===
 Espe: ¿Has oío eso? «Primero que la encuentre la clientela». La clientela somos nosotras. ¿Y qué orden?
-Madeja: Son secretas. Llevan placa del Oficio, de lata. Se la dieron pa la ocasión, y la ocasión no se acaba nunca.
+Madeja: Son secretas. Llevan la venera del Oficio colgá por dentro, y es de lata. Se la dieron pa la ocasión, y la ocasión no se acaba nunca.
 Espe: O sea, que son policías. Y saben a qué hemos venío.
 Madeja: Eso lo sabíamos tú, yo y fray Lucero.
 Espe: ...Y Paqui. Que Paqui lo sabe to.
@@ -223,7 +223,7 @@ Vieja: ...Tu madre me puso otro. Quita, quita, que Dolores se emociona. # sfx:fl
 
 === vienen ===
 Amolao: ¡Señora mía de los candiles! ¡Buenas y santísimas noches! ¿Está usté visible? ¡Digo! ¡Si no ha estao usté otra cosa en su vida! # shot:vCam:hGrind:44
-Amolao: ¡Brigada de paisano! ¡La placa! No se ve, que está mu gastá, de sacarle brillo. Tienen ustedes derecho a confesar, y un diez por ciento por ser la primera vez.
+Amolao: ¡Santo Oficio, de paisano! ¡La venera! Es de lata, pero la he afilao, y corta. Tienen ustedes derecho a confesar, y un diez por ciento por ser la primera vez.
 Amolao: Dice mi socio que las macetas las tiene usté preciosas. # sfx:flute
 Espe: Eso no es lo que ha dicho.
 Amolao: ¡Qué oído, la niña! Ha dicho que las ahoguemos a las tres. Pero yo lo encontraba una mijita romo, y le he sacao punta.

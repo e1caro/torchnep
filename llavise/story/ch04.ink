@@ -28,10 +28,10 @@ Paqui: Esas son de otros.
 
 === regla ===
 Madeja: Quieta. Sujétate las ganzúas, que suenas. # shot:camOrtiz:@ortiz:30
-Capote de botones de plata, menos uno, que se le cayó en 1834. Se sube el capirote como una visera y se echa una pipa a la boca. # sfx:pin_set
+Sotana colorá hasta los pies, con un botón menos desde 1834. Se echa la teja pa atrás, se recoloca la espada, que le molesta, y se echa una pipa a la boca. # sfx:pin_set
 Ortiz: A ver, señores, una mijita de atención, que tengo los pies como dos botijos. Orden de la Suprema: dos mujeres. Una abre. A la que abre se le pide la documentación, por favor y con usté.
 Benítez: ¿Y si echan a correr, mi alguacil?
-Ortiz: No se corre, Benítez. Se procede. Y póngase la placa del derecho.
+Ortiz: No se corre, Benítez. Se procede. Y póngase la venera del derecho.
 Benítez: ¡A la orden! ¿Y les leo los derechos a las puertas?
 Ortiz: ...Salúdelas, y vamos que nos vamos. En pareja, y sin pelearse, que mañana cobro la pensión y quiero llegar vivo. # walk:ortiz:ortizFuera
 Madeja: Mañana. Lleva trescientos años cobrándola mañana. Escúchame, que la regla es corta. El Oficio ve con sus faroles. Fuera de la luz no eres nadie. # shot:camRegla:@madeja:34
@@ -91,7 +91,7 @@ Madeja: Quítalo sin romperlo. Romper es... lo otro.
 
 === susurro2 ===
 Familiar: Control de cédulas. ¿Novedades? Ninguna. Sello a la pared. # auto:4 # sfx:crate
-Familiar: Aquí farol siete. ¿Me recibes? Te recibo, si estoy aquí al lao. Cambio. # auto:4
+Familiar: ¡Farol siete, y sin novedá! ...No me grites, si estoy aquí al lao. # auto:4
 Madeja: Y a la silla. Y al compañero. Esa luz coge la calle entera, Espe. O el jardín, o que miren pa otro lao. # auto:4.5
 -> END
 
@@ -140,7 +140,7 @@ Ortiz: Perdónelo usté. Es mu nuevo.
 Susona: Yo llevo más de quinientos contando a la gente que pasa por esta puerta. Y le digo a usté que por aquí no ha pasao nadie. # shot:camS3:@susona:26
 Ortiz: ...Nadie.
 Susona: Nadie, alguacil. Míreme bien. ¿Usté cree que esta boca va a volver a dar un nombre? # shot:camR1:@ortiz:26
-Ortiz se quita el capirote. Tarda. Se guarda las cáscaras en el bolsillo, pa no tirárselas en el escalón.
+Ortiz se quita la teja. Tarda. Se guarda las cáscaras en el bolsillo, pa no tirárselas en el escalón.
 Ortiz: No, señora. No lo creo.
 Benítez: Mi alguacil, esa puerta está entorná.
 Ortiz: Esa puerta estaba entorná antes de que hubiera Benítez en el mundo. Salúdela usté y apunte: casa de la Susona, sin novedá.

@@ -22,7 +22,7 @@ function mats(gfx) {
   const pool = (c) => new THREE.MeshBasicMaterial({ map: gfx.poolTex, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const glass = (c, k) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: 0.3 });
   return shared = { glowW: spr(0xffa850), glowC: spr(0xdfe9ff), poolW: pool(0x8a5a26), poolC: pool(0x6c7690), glassW: glass(0xffb45e, 3), glassC: glass(0xe8efff, 3.2), glassOff: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.2 }),
-    robe: new THREE.MeshStandardMaterial({ color: 0x0c0f1a, roughness: 0.9 }), shield: new THREE.MeshStandardMaterial({ color: 0x1b2c2a, roughness: 0.25, metalness: 0.4 }), litC: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.5, 4.2), fog: false }),
+    robe: new THREE.MeshStandardMaterial({ color: 0x8a1410, roughness: 0.85 }), shield: new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.35, metalness: 0.8 }), pole: new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: 0.8 }), litC: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.5, 4.2), fog: false }),
     glows: new THREE.PointsMaterial({ map: gfx.glowTex, color: 0xcfdcff, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }),
     foam: new THREE.MeshBasicMaterial({ color: 0x9fc4dc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) };
 }
@@ -264,7 +264,7 @@ function river(w, S, water, gfx) {
 function column(w, S, U2, H) {
   const N = 34, m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(), s = V(), up = V(0, 1, 0), zero = V(0.0001, 0.0001, 0.0001), m0 = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001), cc = V();
   const inst = (geo, mat, y) => { const o = new THREE.InstancedMesh(geo.translate(0, y, 0), mat, N); o.frustumCulled = false; w.root.add(o); return o; };
-  const robe = inst(new THREE.CylinderGeometry(0.17, 0.36, 1.52, 9), S.robe, 0.76), head = inst(new THREE.SphereGeometry(0.15, 8, 6), S.robe, 1.62), hood = inst(new THREE.ConeGeometry(0.175, 0.85, 9), S.robe, 2.06), pole = inst(new THREE.BoxGeometry(0.04, 2.7, 0.04).translate(0.36, 0, 0.14), S.robe, 1.35), box = inst(new THREE.BoxGeometry(0.22, 0.32, 0.22).translate(0.36, 0, 0.14), S.litC, 2.78), shield = inst(new THREE.BoxGeometry(0.62, 1.15, 0.05).translate(-0.12, 0, 0.42), S.shield, 1.0), all = [robe, head, hood, pole, box];
+  const robe = inst(new THREE.CylinderGeometry(0.17, 0.36, 1.52, 9), S.robe, 0.76), head = inst(new THREE.SphereGeometry(0.15, 8, 6), S.robe, 1.62), hood = inst(new THREE.ConeGeometry(0.175, 0.85, 9), S.robe, 2.06), pole = inst(new THREE.BoxGeometry(0.04, 2.7, 0.04).translate(0.36, 0, 0.14), S.pole, 1.35), box = inst(new THREE.BoxGeometry(0.22, 0.32, 0.22).translate(0.36, 0, 0.14), S.litC, 2.78), shield = inst(new THREE.BoxGeometry(0.035, 2.6, 0.035).translate(-0.34, 0, 0.16), S.shield, 1.3), all = [robe, head, hood, pole, box];
   const gp = new Float32Array((N + 2) * 3), gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); const glow = new THREE.Points(gg, S.glows); glow.frustumCulled = false; glow.renderOrder = 5; w.root.add(glow);
   const litter = U2.litter(); litter.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); w.root.add(litter);
   // the patrol sedan chairs behind the first files, and the furgón at the tail
@@ -277,8 +277,8 @@ function column(w, S, U2, H) {
       for (let i = 0; i < N; i++) { const row = Math.floor(i / 2), side = i % 2 ? 1 : -1, d = D - row * 1.75 - (row >= 5 ? 6.6 : 0) - (row >= 4 ? 3.4 : 0) - (row >= 11 ? 3.6 : 0), yaw = at(Math.max(0, d), p), bob = this.moving ? Math.abs(Math.sin(t * 3.1 + i * 1.7)) * 0.05 : 0; p.x += Math.cos(yaw) * side * 0.85; p.z -= Math.sin(yaw) * side * 0.85; p.y += bob; const hid = d < 13 || p.x < -56.5; q.setFromAxisAngle(up, yaw); m.compose(p, q, hid ? zero : s.set(1, 1, 1)); for (const o of all) o.setMatrixAt(i, m); shield.setMatrixAt(i, row < 3 || row > 13 ? m : m0); gp[i * 3] = p.x + Math.cos(yaw) * 0.36; gp[i * 3 + 1] = hid ? -90 : p.y + 2.78; gp[i * 3 + 2] = p.z - Math.sin(yaw) * 0.36; }
       const d = D - 5 * 1.75 - 6; this.yaw = at(Math.max(0, d), this.lit); this.lit.y += this.moving ? Math.sin(t * 3.1) * 0.03 : 0; litter.position.copy(this.lit); litter.rotation.y = this.yaw; litter.visible = this.lit.x > -55; for (const k of [0, 1]) { gp[(N + k) * 3] = this.lit.x + (k ? 0.5 : -0.5); gp[(N + k) * 3 + 1] = litter.visible ? this.lit.y + 2 : -90; gp[(N + k) * 3 + 2] = this.lit.z + 0.7; }
       this.head.set(this.lit.x - Math.sin(this.yaw) * 0.08, this.lit.y + 1.07, this.lit.z - Math.cos(this.yaw) * 0.08); for (const [c, back] of cars) { const dd = D - back, y = at(Math.max(0, dd), cc); c.position.copy(cc); c.rotation.y = y; c.visible = dd > 13 && cc.x > -55; }
-      // the blue light: the whole column flashes when the alarm is up
-      const fl = this.alarm ? (Math.sin(t * 9) > 0 ? 1 : 0.15) : 0.35; S.glows.color.setRGB(0.75 - 0.6 * fl, 0.85 - 0.45 * fl, 1.0); S.litC.color.setRGB(3.2 - 2.7 * fl, 3.5 - 2.3 * fl, 4.4);
+      // the lanterns: cold white, and the whole column flashes red and white when the alarm is up
+      const fl = this.alarm && Math.sin(t * 9) > 0; S.glows.color.setRGB(fl ? 1 : 0.82, fl ? 0.16 : 0.9, fl ? 0.12 : 1.0); S.litC.color.setRGB(fl ? 4.4 : 3.2, fl ? 0.6 : 3.5, fl ? 0.4 : 4.2);
       for (const o of [...all, shield]) o.instanceMatrix.needsUpdate = true; gg.attributes.position.needsUpdate = true;
     } };
   return C;

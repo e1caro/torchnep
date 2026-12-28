@@ -36,7 +36,7 @@ Paqui: Miarma, yo me pongo donde se pierde algo. Y mira que he recogío cosas, �
 
 === vista ===
 Madeja: Mire usté enfrente. # shot:camLejos:mirLejos:42
-Al otro lao del agua, encima del murallón, viene una fila de luces azules. Escudos, varas, sillas de mano, un furgón. No se oye ni una bota.
+Al otro lao del agua, encima del murallón, viene una fila de faroles fríos. Sotanas colorás, alabardas, varas, sillas de mano, un furgón. No se oye ni una bota.
 Lucero: Les habla el Santo Oficio. Por su seguridá, permanezcan en sus casas y no abran na. Circulen. Gracias por su colaboración. # auto:6.5
 Espe: Con to los respetos, eso es la policía entera.
 Madeja: La Suprema, de punta a punta. Trece por trece, y los que sobran llevan al rey. Van a la Puerta Real. Esta noche.
@@ -59,7 +59,7 @@ Niño: Yo he venío porque salió cara. Y le he dicho a la cara que era una coba
 Seño: «He venío». Un nueve. Un punto menos por la postura. Derecho, Niño, que tienes setenta años.
 { tieso_toll != "": Tieso: Sus llaves, señora, bien. Una pregunta por usté. Le he dicho que está usté trabajando. }
 { nino_toll != "": Niño: Y de lo que me pagaste en Triana no me preguntes, que estoy encariñao. }
-Espe: Necesito que no pase ni un capirote por las puertas chicas.
+Espe: Necesito que no pase ni una sotana por las puertas chicas.
 Tieso: Un piquete, entonces. A nosotros no nos pueden detener: no estamos escritos. Pero un piquete es un servicio, y el servicio lleva peaje.
 Espe: Me lo veía venir.
 -> puestos
@@ -82,7 +82,7 @@ Madeja: El postigo no tiene tranca. Se la llevaron en mil ochocientos sesenta y 
     Seño: Yo a un portazo le pongo un cero, pero el portazo entra igual. Piensa, hija, que tú puedes.
     -> postigo
 = reja
-Remedios: Por la reja de la alcantarilla lo que se cuela es la luz azul. Se me mete en los huesos. Pa eso, romero. # shot:camReja:reja:46
+Remedios: Por la reja de la alcantarilla lo que se cuela es la luz fría. Se me mete en los huesos. Pa eso, romero. # shot:camReja:reja:46
 + [El Niño, que le brillan las monedas]
     Espe: Niño, ¿tú te pones ahí encima y me das vueltas?
     Niño: ¿Que la luz me dé a mí y yo se la devuelva? ¡Con intereses! Llevo duros de cinco reyes y de un señor con bigote.
@@ -244,7 +244,7 @@ Espe: Con los que hay. En mi barrio, con menos se ha montao una boda.
 -> END
 
 === reparto ===
-Remedios: Dos calás. Vienen dos, y luego dos, y luego los de los escudos. Ea. Ya avisé. Más no me dejan.
+Remedios: Dos calás. Vienen dos, y luego dos, y luego los de las alabardas. Ea. Ya avisé. Más no me dejan.
 Espe: Yo a la cerradura. Los demás, que no me toquen la espalda.
 Tieso: Nadie enseña la cédula. Nadie circula. Y nadie corre, que pa correr no se trae una silla. ¡A mí! ¡Atravesarme! # sfx:gate_slam
 -> END
@@ -264,7 +264,7 @@ Colás: ¡Agua! ¡Agua en el muelle! # auto:2 # shot:camMole:mSur:38
 Espe: ¿Ya hay agua?
 Madeja: No. Es lo que se grita cuando viene la policía.
 { c11_ortiz: Ortiz: Buenas noches, muelle. Despacito, Benítez, que esto resbala. Ni una prisa. Y si vemos a alguien, avisamos antes de verlo. | Ortiz: Buenas noches, muelle. Alguacil Ortiz. La que esté tocando la cadena, que se ponga en la luz, haga el favor. }
-Benítez: ¡Aquí farol nueve! ¡Procedemos al muelle! ¡Cambio! ...¡No contesta, mi alguacil!
+Benítez: ¡Farol nueve! ¡Procedemos al muelle! ...¡No contesta nadie, mi alguacil!
 Madeja: Al final del pantalán hay una campana de niebla, y el cordel llega hasta aquí. Un farol no deja nunca un ruido sin mirar. # shot:camPantalan:campana:46
 Espe: Y cuando estén los dos dentro...
 Madeja: Cuando estén los dos dentro, me hace usté la seña y yo hago lo mío.
@@ -325,16 +325,16 @@ Madeja: Que no la fuerce. Está cerrá por pena, no por hierro. Cuente usté has
 === barriles ===
 Espe: Tres. Ya no me sé el nombre de los dedos. # sfx:lock_open
 Lucero: Al muelle de la cadena: disuélvanse. Esto que hacen ustedes es abrir. Agradecemos de antemano su sinceridá. # auto:5.5
-Remedios: ¡Tres calás! ¡Cuatro! ¡Que me quedo sin cigarro! ¡Los de los escudos! # shot:camCarga:mSur:46 # sfx:matraca
+Remedios: ¡Tres calás! ¡Cuatro! ¡Que me quedo sin cigarro! ¡Los de las alabardas! # shot:camCarga:mSur:46 # sfx:matraca
 Lagarto: ¡Inmunidá diplomática, desde mil doscientos sesenta! ¡A ver quién le pide la cédula al Lagarto! ...Este no era dentista, ¿no? # auto:5
 Remedios: ¡A ti lo que te hace falta es una guantá, hijo! ¡Toma! ¡Una ca ocho horas! # sfx:splat # auto:3.6
-{ c11_giganta: Giganta: Sopla de aquí: agarrarse los capirotes. # sfx:wind_gust # auto:3 }
+{ c11_giganta: Giganta: Sopla de aquí: agarrarse las tejas. # sfx:wind_gust # auto:3 }
 { c11_mateo: Mateo: Yo me he puesto en medio de la boca. Por este lao no pasa ni un recibo. # auto:3.4 }
 Colás: ¡Los barriles! ¡Dos cabos, uno a ca lao! ¡Suéltelos usté cuando los tenga en mitá del muelle! # auto:4
 -> END
 
 === barriles_fin ===
-Un capirote se va flotando por el agua quieta. Detrás van un escudo, tres sellos y un libro de multas.
+Una teja colorá se va flotando por el agua quieta. Detrás van una vaina sin espada, tres sellos y un libro de multas.
 Publio: ¡Pleno! En mi época esto se hacía con leones, y era mucho más caro.
 Tieso: ¡El postigo sigue atrancao, señora! ¡Me han puesto dos multas y las llevo pegás! ¡Una es por estar tieso! # auto:4.5
 Espe: Queda una. ¿Publio?
@@ -496,5 +496,5 @@ Maese: Hija. Han parao de andar. ¿Lo oye usté? Es la hora de afinar. # sfx:org
 - Madeja le coge el hilo colorao de la muñeca y le hace otro nudo encima.
 Madeja: Espe. ¿Lo de la abuela y la rebeca era una broma?
 Espe: No, hija. Me parece que no.
-Y al otro lao del río, una detrás de otra, las luces azules se vuelven pa acá. # sfx:bell_toll # shot:camReal:real:24
+Y al otro lao del río, una detrás de otra, los faroles fríos se vuelven pa acá. # sfx:bell_toll # shot:camReal:real:24
 -> END

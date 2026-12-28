@@ -44,6 +44,13 @@ function truck(g) {
   t.show(true); return t;
 }
 
+/** Talking to somebody who sits on the ground: the usual dialogue camera frames standing heads, so these talks have a low two-shot of their own. */
+const SENTAOS = { remedios: [[-6.5, 0, -44.5], [-5.6, 1.2, -41.9], [-7.7, 0.45, -43.6]], tieso: [[39.0, 0, -51.5], [42.0, 1.2, -50.5], [39.9, 0.45, -52.8]] };
+const sentao = (g, who, knot = who) => g.cine(async () => {
+  const [at, cam, look] = SENTAOS[who], a = g.actor(who).pos; g.place(at, Math.atan2(a.x - at[0], a.z - at[2]));
+  g.shot(cam, look, { fov: 44, move: [-0.015, 0, 0] }); await g.say(knot);
+});
+
 /** Her own front door: the lock game, with pins that will not have her. The first pin sets; the others slide away from the pick. */
 async function refusal(g) {
   let over = false, slips = 0, hot = 0, t0 = g.time;
@@ -209,11 +216,11 @@ export default {
         await g.wait(1.4); g.bark('remedios', '¡Cerrajera! ¡Que se te va a quedar cara de pared!', 4.5); g.sfx('coin', '@remedios');
         g.objective('¿Quién te ha llamao?', '@remedios');
         await g.reach('@remedios', { r: 3, marker: false });
-        g.music('mendigos'); await g.say('remedios'); g.codex('porteros'); g.codex('remedios');
+        g.music('mendigos'); await sentao(g, 'remedios'); g.codex('porteros'); g.codex('remedios');
       } },
 
     { id: 'tapas', at: 'plazaB',
-      setup(g) { g.thing('remedios', '@remedios', 'Preguntarle otra vez', () => g.say('remedios_otra')); },
+      setup(g) { g.thing('remedios', '@remedios', 'Preguntarle otra vez', () => sentao(g, 'remedios', 'remedios_otra')); },
       async run(g) {
         const G = g.eng.game, left = new Map(TAPAS), its = {}, hints = {}; let n = 0, busy = false, last = null, t0 = g.time, marked = false;
         const say = () => g.objective(`Da tres golpes en cada tapa del nudo: ${[...left.values()].join(', ')}`);
@@ -233,7 +240,7 @@ export default {
       async run(g) {
         g.objective('Ve a la Puerta del Perdón, debajo de la Giralda', '@tieso');
         await g.reach('@tieso', { r: 3, marker: false });
-        g.music('mendigos'); await g.say('tieso'); g.flag('tieso_toll', 'keys'); g.codex('tieso'); g.codex('puerta_perdon');
+        g.music('mendigos'); await sentao(g, 'tieso'); g.flag('tieso_toll', 'keys'); g.codex('tieso'); g.codex('puerta_perdon');
         const how = g.flag('tieso_pago'), what = how === 'anilla' ? 'Las llaves de una casa. La anilla, no: la interesada se queda con el hueco.' : how === 'nombradas' ? 'Cuatro llaves: portal, casa, buzón y una que no se sabe. La que no se sabe, con mucho sentimiento.' : 'Las llaves de una casa, sin contar, a petición de la interesada.';
         await g.letter('Recibo', `RECIBÍO de NADIE, vecina de Santa Cruz:\n\n${what}\n\nEn concepto de peaje. No se admiten devoluciones ni lágrimas.\n\nFirmao: El Tieso. (Hay una huella de gorrión.)`);
         await g.say('recibo');
@@ -244,7 +251,7 @@ export default {
         const pl = g.player, { hole, lid } = H(g).hole, mat = H(g).felpudo, t = g.actor('tieso');
         g.objective('Levanta al Tieso. No se dobla', '@tieso');
         await g.use('palanca', { at: '@tieso', label: 'Hacer palanca con el Tieso', r: 2.2 });
-        await g.say('palanca'); g.shake(0.12); t.setPose(null);
+        await sentao(g, 'tieso', 'palanca'); g.shake(0.12); t.setPose(null);
         t.walkTo(V(42.05, 0, -50.9), { speed: 1.3, wait: false });
         g.objective('Baja por la puerta chica', 'cover');
         await g.use('tapa', { at: 'cover', label: 'Mirar la tapa', r: 1.9 });

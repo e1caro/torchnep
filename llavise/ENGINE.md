@@ -160,23 +160,26 @@ nearest kind as fallback (`g.spawn('ortiz', 'familiar', ...)`). Poses: `kneel pi
 point`, and `play listen` (maese), `bless` (inquisidor). STORY.md's "Estrafalarios" table says what each
 looks like and what each cannot help doing: stage it.
 
-**The Holy Office is the police of Below** (STORY.md has the whole translation: ranks, uniform, procedure,
-vocabulary). The engine already does this for every enemy of kind `familiar`, so do not script it again: they
-say police lines aloud as their state changes («¡Alto! ¡Santo Oficio!», «Documentación», «Farol siete. Sin
-novedá. Cambio.»; ids `ortiz` and `benitez` have their own), blow a whistle and swing the rattle that is their
-siren when they give chase, their lantern goes to the blue light, and being caught by one is an arrest
-(«Detenía»). Give `g.enemy(..., { mute: true })` to one who must keep quiet in a scripted scene. What is yours
-to stage: patrols **in pairs**, a checkpoint asking for the cédula (`U2.checkpoint`), white tape across a
-street (SANTO OFICIO · NO PASAR), SE BUSCA posters of Espe, a denunciation letterbox at a corner, fines, the
-patrol sedan chair with its blue lantern. The second monument set has the pieces (sizes in metres; anchors;
-moving children): `U2.cordon({ len })` posts and printed tape along X, origin mid (a, b; the tape blocks
-walking) · `U2.wanted({ stage: 1..4, seed })` an SE BUSCA poster of Espe, 0.6 × 0.85, back at the origin,
-faces +Z: lay it against a wall · `U2.patrolChair()` the patrol car, 0.95 × 2.6, poles 3.9 long (bearer0,
-bearer1, door, beacon, inside; child **beacon**: flash it with `.visible`) · `U2.furgon()` the prisoners'
-cart, 1.8 × 2.85 × 3.9 (in, lock, shaft, back; child **door**, +rotation.y opens) · `U2.buzon()` the
-denunciation letterbox (slot, ask) · `U2.frontDesk({ w })` the station's desk with its take-a-number machine
-(clerk, queue0-3, number, board, bell) · `U2.badgeSign({ w })` the station's enamel sign with a blue lamp
-(child **lamp**).
+**The Holy Office has the role of the police of Below, in classic scarlet** (STORY.md has the whole
+translation: ranks, dress, arms, procedure, vocabulary). Role, not costume: the classic red robes of the Inquisition (scarlet sotana to the feet, muceta, fajín,
+hood or sombrero de teja, the green cross), the venera instead of a badge, a rapier worn over the sotana,
+daggers and halberds, lanterns on poles; no modern police gear, no soldiers' or musketeers' dress, and no
+firearms anywhere. The engine already does this for every enemy of kind `familiar`, so do not script
+it again: they say police lines aloud as their state changes («¡Alto! ¡Santo Oficio!», «Documentación»,
+«¡Las doce, y sin novedá!»; ids `ortiz` and `benitez` have their own), blow a whistle, draw steel and swing
+the rattle that is their siren when they give chase, their lantern flashes red and white, and being caught by
+one is an arrest («Detenía»). Give `g.enemy(..., { mute: true })` to one who must keep quiet in a scripted
+scene. What is yours to stage: patrols **in pairs**, a checkpoint asking for the cédula (`U2.checkpoint`,
+with halberdiers), a street closed off (SANTO OFICIO · NO PASAR), SE BUSCA edicts of Espe, a denunciation
+letterbox at a corner, fines, the patrol sedan chair with its lantern. The second monument set has the pieces
+(sizes in metres; anchors; moving children): `U2.cordon({ len })` posts and printed tape along X, origin mid
+(a, b; the tape blocks walking) · `U2.wanted({ stage: 1..4, seed })` an SE BUSCA edict of Espe, 0.6 × 0.85,
+back at the origin, faces +Z: lay it against a wall · `U2.patrolChair()` the patrol car, 0.95 × 2.6, poles
+3.9 long (bearer0, bearer1, door, beacon, inside; child **beacon**: flash it with `.visible`) ·
+`U2.furgon()` the prisoners' cart, 1.8 × 2.85 × 3.9 (in, lock, shaft, back; child **door**, +rotation.y
+opens) · `U2.buzon()` the denunciation letterbox (slot, ask) · `U2.frontDesk({ w })` the station's desk
+(clerk, queue0-3, number, board, bell) · `U2.badgeSign({ w })` the station's enamel sign with a lamp (child
+**lamp**).
 
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
 

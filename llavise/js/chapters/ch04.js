@@ -51,12 +51,12 @@ const menA = g => {
 const menB = g => {
   g.enemy('familiar', 'familiar', 'b1', { ...EYES, seed: 6, name: 'Familiar', sweep: 0.55 });
   g.enemy('fam0', 'familiar', 'b1b', { ...EYES, seed: 13, name: 'Familiar', sweep: 0.35 });
-  g.enemy('benitez', 'familiar', 'b2a', { ...EYES, seed: 3, name: 'Benítez', route: ['b2b', 'b2c', 'b2d', 'b2e', 'b2f', 'b2d', 'b2c', 'b2b', 'b2a'], wait: 1.6 });
+  g.enemy('benitez', 'familiar', 'b2a', { ...EYES, seed: 3, name: 'Benítez', route: ['b2b', 'b2c', 'b2d', 'b2e', 'b2f', 'b2d', 'b2c', 'b2b', 'b2a'], wait: 2.6 });
 };
 const menC = g => {
   g.enemy('ortiz', 'familiar', 'ortizC', { ...EYES, sight: 15, seed: 11, name: 'Alguacil Ortiz', char: { rank: 'alguacil' }, sweep: 0.4 });
   g.enemy('benitez', 'familiar', 'c1a', { ...EYES, seed: 3, name: 'Benítez', route: ['c1b', 'c1a'], wait: 2.4 });
-  g.enemy('fam2', 'familiar', 'c2b', { ...EYES, seed: 14, route: ['c2a', 'c2b', 'c2c', 'c2b'], wait: 2.8 });
+  g.enemy('fam2', 'familiar', 'c2a', { ...EYES, seed: 14, route: ['c2b', 'c2c', 'c2d', 'c2e', 'c2a'], wait: 1.8 });   // round the block: walk behind him
 };
 const menD = g => {
   g.enemy('familiar', 'familiar', 'd1', { ...EYES, seed: 6, name: 'Familiar', sweep: 0.5 });
@@ -83,7 +83,7 @@ export default {
     g.thing('llamar', [2.9, 0, 40.6], 'Llamar a la puerta', () => g.say('llamar'), { r: 1.7, once: true });
     const H = g.world.handles;
     g.thing('cartel', [1.95, 0, 9.0], 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
-    if (H.blue) { const i = g.world.lamps.indexOf(H.blue); g.until(() => { H.blue.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.blue, i); if (H.beacon) H.beacon.visible = H.blue.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
+    if (H.siren) { const i = g.world.lamps.indexOf(H.siren); g.until(() => { H.siren.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.siren, i); if (H.beacon) H.beacon.visible = H.siren.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
     g.loop('drips', true, 'plaza1'); g.loop('fountain', true, [0, 0, 15.8]);
   },
 
@@ -193,8 +193,8 @@ export default {
       async run(g) {
         await g.cine(async () => { await g.say('mirapuerta'); });
         g.objective('Llega a la Puerta de Carmona. Cuando sopla, se quedan a oscuras', 'arco');
-        const t0 = g.time, PERIOD = 17, BLOW = 7; let over = false;
-        const gusts = g.until(() => { if (over) return true; const t = (g.time - t0 + 6) % PERIOD; wind(g, t > PERIOD - BLOW); return false; }, { timeout: 1e9, label: 'gusts' }).catch(() => {});
+        const t0 = g.time, PERIOD = 17, BLOW = 6.5; let over = false;
+        const gusts = g.until(() => { if (over) return true; const t = (g.time - t0) % PERIOD; wind(g, t > PERIOD - BLOW); return false; }, { timeout: 1e9, label: 'gusts' }).catch(() => {});
         await g.reach('arco', { r: 2 }); over = true; await gusts; wind(g, false);
       } },
 
@@ -232,7 +232,7 @@ export default {
           g.shot('camLucero', '@lucero', { fov: 40 });
           l1.walkTo(g.pt('luz1'), { speed: 1.5, wait: false }); l2.walkTo(g.pt('luz2'), { speed: 1.5, wait: false }); await L.walkTo(g.pt('lucero'), { speed: 1.4 });
           for (const a of [L, l1, l2]) a.face(g.pt('espeL')); await g.wait(0.5);
-          for (const id of ['luz1', 'luz2', 'familiar', 'fam3']) { const a = g.actor(id); a?.stop(); a?.face(L.pos); a?.setPose('hold'); } g.sfx('staff', '@lucero');      // the men stiffen
+          for (const id of ['luz1', 'luz2', 'familiar', 'fam3']) { const a = g.actor(id); a?.stop(); a?.face(L.pos); a?.setPose('hold'); } g.sfx('steel', '@lucero');      // the men stiffen
           g.release(); await g.say('lucero1'); for (const id of ['luz1', 'luz2']) g.actor(id)?.setPose(null); for (const id of ['familiar', 'fam3']) { const a = g.actor(id); a?.setPose(null); a?.walkTo(g.pt('d3b'), { wait: false }); }
           const talk = g.say('lucero2'), t0 = g.time, q = g.pt('lucVela');          // the ink walks him to the candle; when he gets there, it goes out
           g.until(() => { if (Math.hypot(L.pos.x - q.x, L.pos.z - q.z) > 0.8 && g.time - t0 < 6) return false; snuff(g, 0); g.shot([47.3, 1.8, -47.6], [44.9, 1.0, -50.2], { fov: 40 }); return true; }, { label: 'at the candle' }).catch(() => {}); await talk;

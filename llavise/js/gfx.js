@@ -302,7 +302,7 @@ export class Gfx {
     if (this.hero) { const c = this.camera, day = this.moodName === 'day' || this.moodName === 'dawn'; this.hero.position.copy(c.position); this.hero.position.y += 0.5; if (focus) this.hero.position.lerp(focus, 0.25).setY(Math.max(c.position.y, focus.y + 1.6) + 0.3); this.hero.intensity = day ? 0 : 5;
       const k = day ? 0 : 1; if (k !== this.fillK) { this.fillK = k; for (const m of this.fillMats) m.emissiveIntensity = k; } }
     const sp = this.fadeSpeed * dt;
-    if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); } }
+    if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); } if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); }
     this.grade.uniforms.get('fade').value = this.fade;
     this.bars = damp(this.bars, this.barsTo, 6, dt); this.finish.uniforms.get('bars').value = this.bars;
     this.hurt = Math.max(0, this.hurt - dt * 0.9); this.finish.uniforms.get('hurt').value = this.hurt;

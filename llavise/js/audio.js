@@ -570,8 +570,8 @@ Object.assign(R, {
     nz(o, { t0: t0 + 0.02, dur: 0.12, amp: 0.3, dec: 0.04, type: 'lp', f: 900 }); nz(o, { t0: 0.36, dur: 0.05, amp: 0.12, dec: 0.012, type: 'bp', f: 1700, q: 3 }); return o; },   // the wax gives, the seal lifts
 });
 
-// The police of Below: the whistle, the wooden rattle of Holy Week that is their siren, and a radio that only crackles.
-Object.assign(G, { whistle: 0.42, matraca: 0.5, radio: 0.28 });
+// The Holy Office on the street: the whistle, the wooden rattle of Holy Week that is their siren, a rapier leaving its scabbard.
+Object.assign(G, { whistle: 0.42, matraca: 0.5, radio: 0.28, steel: 0.5 });
 Object.assign(R, {
   whistle() { const o = buf(1); let ph = 0;   // a pea whistle: two blasts, the pea rolling at 27 a second
     for (let i = 0; i < o.length; i++) { const t = i / SR, on = t < 0.26 ? Math.min(1, t / 0.012) * Math.min(1, (0.26 - t) / 0.03) : t > 0.36 && t < 0.92 ? Math.min(1, (t - 0.36) / 0.012) * Math.min(1, (0.92 - t) / 0.06) : 0;
@@ -581,6 +581,10 @@ Object.assign(R, {
     while (t0 < 1.5) { const a = rr(0.6, 1); nz(o, { t0, dur: 0.035, amp: a, dec: 0.009, type: 'bp', f: rr(950, 1350), q: 3.5 }); tone(o, { f: rr(400, 450), f1: 360, t0, dur: 0.05, amp: 0.5 * a, dec: 0.012 });
       nz(o, { t0, dur: 0.008, amp: 0.6 * a, dec: 0.002, type: 'hp', f: 3000 }); t0 += gap + rr(0, 0.008); gap = Math.max(0.055, gap * 0.9); }
     nz(o, { t0: 0.02, dur: 1.6, amp: 0.05, dec: 0.6, type: 'bp', f: 500, q: 1 }); return o; },
+  steel() { const o = buf(1.1); let ph = 0;   // a rapier drawn: the scrape up the throat of the scabbard, then the blade ringing free
+    nz(o, { dur: 0.34, amp: 0.55, dec: 99, att: 0.03, type: 'bp', f: 2600, f1: 6200, q: 2.2 }); nz(o, { dur: 0.34, amp: 0.25, dec: 99, att: 0.05, type: 'hp', f: 5000 });
+    for (const [f, a, d] of [[2140, 0.5, 0.28], [3370, 0.32, 0.2], [5120, 0.22, 0.14], [7450, 0.12, 0.09]]) tone(o, { f, f1: f * 1.004, t0: 0.33, dur: 0.75, amp: a, dec: d, att: 0.002 });
+    nz(o, { t0: 0.33, dur: 0.02, amp: 0.6, dec: 0.005, type: 'hp', f: 4000 }); return fades(o, 0.004, 0.05); },
   radio() { const o = buf(0.62);   // the key goes down, static, the key comes up
     nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 }); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
     for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });

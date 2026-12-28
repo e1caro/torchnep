@@ -257,7 +257,7 @@ Tieso: Uno es pobre, señorita. No es un cualquiera.
     ~ b = true
     Tieso: Lo que Sevilla ya no quiere. Sus puertas, su río, su gente. Hay calles, hay mercao y está la Suprema, que es lo malo.
     Espe: ¿Eso qué es, la policía?
-    Tieso: Peor: con archivo. Si ve usté venir un farol azul, no le dé su nombre. Y lo de cerrajera, menos: ahí abajo abrir es delito.
+    Tieso: Peor: con archivo. Si ve usté venir un farol frío y una sotana colorá, no le dé su nombre. Y lo de cerrajera, menos: ahí abajo abrir es delito.
 - { not a or not b: -> preguntas }
 Espe: Yo quiero lo mío. Mi casa, mi moto y mi nombre en el buzón.
 Tieso: Lo que se pierde Arriba aparece Abajo. Que se lo devuelvan ya es otra ventanilla.
