@@ -230,7 +230,7 @@ Lucero: Perdónenlos. Es por su seguridá, y a veces la seguridá es muy mal edu
 Mientras habla, coge la llama de una vela entre dos dedos, como quien quita una pelusa. Se apaga.
 Espe: Oiga. Que esa vela se la habrá puesto alguien a alguien.
 Lucero: A doña Amparo, sí. Los vecinos se la encienden cada noche, por si vuelve. Nosotros se la apagamos por lo mismo.
-Lucero: Usté es Madeja. La niña que no estaba en su cama. Buenas noches, hija mía. Lleva usté un renglón en blanco desde entonces. # face:madeja:lucero
+Lucero: Usté es Madeja. La niña que no estaba en su cama. Buenas noches, hija mía. Tiene usté un renglón sin sellar desde entonces. # face:madeja:lucero
 Madeja: Ustedes echaron a mi madre. Y a mis tías.
 Lucero: Sí.
 Lucero: Una por una, cada cual por su puerta, con su abrigo y sin un rasguño. Subía el río. Este Santo Oficio dijo una cosa y ellas gritaron otra. Una ciudá con dos avisos es una ciudá que corre.
