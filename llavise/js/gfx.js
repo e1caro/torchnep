@@ -5,6 +5,7 @@ import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect,
 import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
+import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -149,6 +150,7 @@ export class Gfx {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
+    r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
@@ -211,8 +213,8 @@ export class Gfx {
   /** The shaders of the picture's finish, asked for at the very start: the driver makes them while the rest of the game loads. */
   warmPost() {
     const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), last = this.finalPass.fullscreenMaterial, seen = new Set(), geo = new THREE.PlaneGeometry(2, 2);
-    const look = (o, deep) => { if (!o || typeof o !== 'object' || seen.has(o) || ArrayBuffer.isView(o)) return; seen.add(o); if (o.isMaterial) { if (o !== last) S.add(new THREE.Mesh(geo, o)); return; } if (deep > 0 && !o.isObject3D && !o.isTexture && !o.isWebGLRenderer && !(o instanceof Node)) for (const v of o instanceof Map ? o.values() : Object.values(o)) look(v, deep - 1); };
-    try { for (const p of this.composer.passes) if (p !== this.renderPass) look(p, 4); r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera); S.clear(); S.add(new THREE.Mesh(geo, last)); r.setRenderTarget(null); r.compile(S, this.camera); } catch (e) { console.warn('shaders of the finish:', e.message); } finally { r.setRenderTarget(was); }
+    const look = (o, deep) => { if (!o || typeof o !== 'object' || seen.has(o) || ArrayBuffer.isView(o)) return; seen.add(o); if (o.isMaterial) { if (o !== last && o !== this.up?.fullscreenMaterial) S.add(new THREE.Mesh(geo, o)); return; } if (o.fullscreenMaterial) look(o.fullscreenMaterial, 1); if (deep > 0 && !o.isObject3D && !o.isTexture && !o.isWebGLRenderer && !(o instanceof Node)) for (const v of o instanceof Map ? o.values() : Object.values(o)) look(v, deep - 1); };
+    try { for (const p of this.composer.passes) if (p !== this.renderPass) look(p, 4); r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera); S.clear(); S.add(new THREE.Mesh(geo, last)); if (!this.up) r.setRenderTarget(null); r.compile(S, this.camera); if (this.up) { S.clear(); S.add(new THREE.Mesh(geo, this.up.fullscreenMaterial)); r.setRenderTarget(null); r.compile(S, this.camera); } } catch (e) { console.warn('shaders of the finish:', e.message); } finally { r.setRenderTarget(was); }
   }
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
@@ -269,8 +271,8 @@ export class Gfx {
   /** People never go fully black at night: a figure's own colours glow a very little, as if lit by the sky. Lit parts of a figure (lanterns, candles) are left alone. */
   fillFigure(root, k = 0.06) {
     root?.traverse?.(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
-      if (!m.isMeshStandardMaterial || m.userData.fill || this.fillMats.has(m)) continue; if (m.emissiveMap || (m.emissive && m.emissive.getHex() !== 0) || m.transparent && m.blending !== THREE.NormalBlending) { m.userData.fill = 'own'; continue; }
-      if (!m.map || m.vertexColors) { m.userData.fill = 'none'; continue; }   // figures coloured per vertex would only go flat and pale
+      if (!m.isMeshStandardMaterial || m.userData.fill || this.fillMats.has(m)) continue; if ((m.emissiveMap && !neutral(m.emissiveMap)) || (m.emissive && m.emissive.getHex() !== 0) || m.transparent && m.blending !== THREE.NormalBlending) { m.userData.fill = 'own'; continue; }
+      if (!m.map || neutral(m.map) || colours(m)) { m.userData.fill = 'none'; continue; }   // figures coloured per vertex would only go flat and pale
       m.userData.fill = true; m.emissiveMap = m.map; m.emissive.setRGB(k * m.color.r, k * m.color.g, k * 1.12 * m.color.b); m.emissiveIntensity = this.fillK; m.needsUpdate = true; this.fillMats.add(m); } });
   }
   setLamps(lamps) {
@@ -417,9 +419,14 @@ export class Gfx {
     for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
+  /** The shaders of these materials, asked for before there is anything to draw with them: the driver makes them while the rest of the game loads. */
+  ask(L) { if (!juntos()) return; const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), geo = new THREE.PlaneGeometry(); for (const m of L) if (m?.isMaterial) S.add(new THREE.Mesh(geo, m)); S.add(new THREE.PointLight(0, 0));   // stands for the lamp Espe will carry (js/game.js): a shader is made for a number of lights
+    juntaTodo(S); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera, this.scene); } catch (e) { console.warn('shaders of the materials:', e.message); } finally { r.setRenderTarget(was); } }
+  /** The shaders of the place, asked for as soon as it stands: the driver makes them while its people are being dressed. warm() asks for the rest and waits. */
+  early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(this.scene, this.camera); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
   /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
   async warm() {
-    const r = this.renderer, was = r.getRenderTarget(); let p = null;
+    const r = this.renderer, was = r.getRenderTarget(); let p = null; juntaTodo(this.scene);
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
     await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }

@@ -15,18 +15,24 @@ La página es la misma que en el ordenador; lo propio del móvil está aquí y e
 python android-llavise/build.py app 1 1.0        # device-out/Llavise-1.0.apk, con el juego del último commit
 ```
 
+Pesa unos 176 MB, demasiado para mandarla a un móvil por algunos sitios. Con `--ligera` sale un instalador pequeño (`instalador/index.html`) que se baja el juego de GitHub al abrirse, por el mismo camino que una versión nueva:
+
+```
+python android-llavise/build.py app 0 1.0 --ligera     # device-out/Llavise-1.0-instalador.apk
+```
+
 Va firmada con la clave de este ordenador (`~/.android/debug.keystore`). Con otra clave el móvil no acepta ni la app ni sus versiones: guardar copia.
 
 ## Sacar una versión nueva
 
-La app mira al abrirse `publicado/version.json` de esta rama en GitHub. Si el número es mayor, pregunta, y baja solo los ficheros que han cambiado.
+La app mira al abrirse `publicado/version.txt` de esta rama en GitHub. Si el número es mayor, pregunta, y baja solo los ficheros que han cambiado.
 
 1. Commit de los cambios del juego y `git push`.
 2. `python android-llavise/build.py version 2 1.1 "Lo que trae, en andaluz y en una frase."` (el número sube de uno en uno).
 3. Commit de `publicado/` y `git push`. Desde ese momento la ofrecen todos los móviles que tengan la app (GitHub tarda hasta cinco minutos).
 
 Solo hay que hacer e instalar una app nueva si cambia la parte de Java: entonces se sube `SHELL` en `build.py`.
-La lista va firmada y cada fichero se comprueba. Una versión que falla dos veces al arrancar se tira y vuelve la de dentro de la app.
+La lista va firmada y cada fichero se comprueba. Una versión que falla tres veces al arrancar se tira y vuelve la de dentro de la app.
 
 ## Probarlo
 

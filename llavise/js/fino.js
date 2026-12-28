@@ -4,6 +4,7 @@
 // Nothing here changes what a part means: same outer sizes, same materials, uvs in metres, userData untouched.
 import * as THREE from 'three';
 import { Q } from './core.js';
+import { colours } from './juntos.js';
 
 /** Are we drawing fine? Ask at the moment of building, the level may change between chapters. */
 export const fine = () => (Q.detail ?? 1) > 1;
@@ -32,6 +33,24 @@ const K = () => Q.detail >= 5 ? 1.4 : half() ? 0.6 : 1;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2;
 /** A number 0..1 that depends on the place alone, so that no builder's own dice are touched. */
 export function dice(x, y, z) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
+
+/** Moving a shape corner by corner is a good part of building a street. For the plain arrays that nearly all shapes have it goes straight through the numbers; the rest go the library's own way. */
+const plainArray = (a, n) => a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.itemSize === n && !a.normalized && a.array instanceof Float32Array, _nm3 = new THREE.Matrix3();
+function shift(P, N, p, n, m) {
+  const e = m.elements, a = e[0], b = e[1], c = e[2], d = e[4], f = e[5], g = e[6], h = e[8], i = e[9], j = e[10], x0 = e[12], y0 = e[13], z0 = e[14]; for (let k = 0; k < P.length; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; p[k] = a * x + d * y + h * z + x0; p[k + 1] = b * x + f * y + i * z + y0; p[k + 2] = c * x + g * y + j * z + z0; }
+  if (!N) return; const q = _nm3.getNormalMatrix(m).elements; for (let k = 0; k < N.length; k += 3) { const x = N[k], y = N[k + 1], z = N[k + 2], u = q[0] * x + q[3] * y + q[6] * z, v = q[1] * x + q[4] * y + q[7] * z, w = q[2] * x + q[5] * y + q[8] * z, l = 1 / (Math.sqrt(u * u + v * v + w * w) || 1); n[k] = u * l; n[k + 1] = v * l; n[k + 2] = w * l; }
+}
+const straight = (g, m) => { const A = g.attributes, e = m.elements; return plainArray(A.position, 3) && (!A.normal || plainArray(A.normal, 3)) && !A.tangent && !e[3] && !e[7] && !e[11] && e[15] === 1; };
+const libraryWay = THREE.BufferGeometry.prototype.applyMatrix4;
+THREE.BufferGeometry.prototype.applyMatrix4 = function (m) {
+  if (!straight(this, m)) return libraryWay.call(this, m); const { position: p, normal: n } = this.attributes; shift(p.array, n?.array, p.array, n?.array, m); p.needsUpdate = true; if (n) n.needsUpdate = true;
+  if (this.boundingBox !== null) this.computeBoundingBox(); if (this.boundingSphere !== null) this.computeBoundingSphere(); return this;
+};
+/** A copy of a shape moved by m, to be read and thrown away: whatever does not move is shared with the original. null: not a plain shape. */
+export function moved(g, m) {
+  if (!straight(g, m)) return null; const o = new THREE.BufferGeometry(), { position: p, normal: n } = g.attributes; for (const k in g.attributes) o.attributes[k] = g.attributes[k]; o.index = g.index;
+  const P = new Float32Array(p.array.length), N = n && new Float32Array(n.array.length); shift(p.array, n?.array, P, N, m); o.attributes.position = new THREE.BufferAttribute(P, 3); if (n) o.attributes.normal = new THREE.BufferAttribute(N, 3); return o;
+}
 
 /** Metres of wear on the edges, and how readily they chip. */
 const WEAR = { piedra: 0.013, piedraHumeda: 0.013, marmol: 0.006, ladrillo: 0.008, cal: 0.013, albero: 0.012, almagra: 0.012, yeso: 0.007, madera: 0.005, maderaClara: 0.005, hierro: 0.0025, bronce: 0.002, azulejoA: 0.003, azulejoB: 0.003, azulejoC: 0.003, barro: 0.006, teja: 0.006, losa: 0.012, adoquin: 0.014, tela: 0.004, toldo: 0.003 };
@@ -157,7 +176,7 @@ export function finer(Builder) {
     }
     build(M, name) {
       const g = new THREE.Group(); g.name = name;
-      for (const [mat, b] of this.buf) { if (!b.ni) continue; const geo = b.geometry(); if (M[mat].vertexColors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.nv * 3).fill(1), 3)); const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m); }
+      for (const [mat, b] of this.buf) { if (!b.ni) continue; const geo = b.geometry(); if (colours(M[mat])) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.nv * 3).fill(1), 3)); const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m); }
       g.userData.colliders = this.colliders; g.userData.lights = this.lights; g.userData.anchors = {}; return g;
     }
   };
@@ -495,7 +514,7 @@ export function finerMonu(Base) {
       for (const [mat, g] of this.g) {
         const f = this.mal.get(mat), a = g.p.length / 3, nv = a + (f?.nv ?? 0), ni = g.i.length + (f?.ni ?? 0); if (!ni) continue; const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); P.set(g.p); N.set(g.n); U.set(g.t); I.set(g.i);
         if (f) { P.set(f.P.subarray(0, f.nv * 3), a * 3); U.set(f.U.subarray(0, f.nv * 2), a * 2); for (let i = 0; i < f.nv * 3; i += 3) { const x = f.N[i], y = f.N[i + 1], z = f.N[i + 2], l = Math.sqrt(x * x + y * y + z * z) || 1; N[a * 3 + i] = x / l; N[a * 3 + i + 1] = y / l; N[a * 3 + i + 2] = z / l; } for (let i = 0, k = g.i.length; i < f.ni; i++) I[k + i] = f.I[i] + a; }
-        const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (this.M[mat].vertexColors) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3).fill(1), 3)); b.setIndex(new THREE.BufferAttribute(I, 1));
+        const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (colours(this.M[mat])) b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3).fill(1), 3)); b.setIndex(new THREE.BufferAttribute(I, 1));
         const m = new THREE.Mesh(b, this.M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; G.add(m);
       }
       Object.assign(G.userData, { colliders: this.col, lights: this.lights, anchors: this.anchors }); return G;
