@@ -50,7 +50,7 @@ export function makeGrua(w) {
   // wheels
   const wheels = []; for (const z of [1.18, -1.42]) { for (const s of [-1, 1]) { const g = new THREE.Group(), t = new THREE.Mesh(cyl(0.3, 0.2, 28), rubber), h = new THREE.Mesh(cyl(0.17, 0.215, 18), steel); for (const m of [t, h]) { m.rotation.z = PI / 2; m.castShadow = true; g.add(m); } for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(box(0.225, 0.035, 0.035), black); b.position.set(0, sin(i * 1.257) * 0.1, cos(i * 1.257) * 0.1); g.add(b); } g.position.set(s * 0.65, 0.3, z); root.add(g); wheels.push(g); } put(cyl(0.05, 1.2), black, 0, 0.3, z, 0, 0, PI / 2); }
   // lettering on the doors
-  const sign = own(new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex(512, 128, (c, W) => { escribe(c, 'GRÚA', W / 2, 66, 46, { mano: 'bodega', col: '#17355f', gasto: 'chapa', k: 0.7, sombra: { x: 6, y: 6, col: '#c79a2e' } }); escribe(c, 'SERVICIO MUNICIPAL', W / 2, 112, 26, { mano: 'palo', col: '#17355f', max: W - 30, gasto: 'chapa', k: 0.7 }); }) }));
+  const sign = own(new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex(512, 128, (c, W) => { escribe(c, 'GRÚA', W / 2, 66, 46, { mano: 'bodega', col: '#17355f', gasto: 'chapa', k: 0.4, sombra: { x: 6, y: 6, col: '#c79a2e' } }); escribe(c, 'SERVICIO MUNICIPAL', W / 2, 112, 26, { mano: 'palo', col: '#17355f', max: W - 30, gasto: 'chapa', k: 0.25, semilla: 3 }); }) }));
   for (const s of [-1, 1]) put(new THREE.PlaneGeometry(0.74, 0.185), sign, s * 0.743, 0.95, 1.06, 0, s * PI / 2).castShadow = false;
   // Espe's moto rides on the bed (in the truck's own space)
   const moto = w.P.moto({}); moto.traverse(n => { if (n.isMesh) n.castShadow = n.receiveShadow = true; }); root.add(moto);
