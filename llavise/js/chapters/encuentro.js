@@ -1,0 +1,20 @@
+// An optional encounter: a figure of the city, or a thing of it, that the player may stop for. The words are in the ink (one knot), the
+// place in the district, and this puts the two together. While it plays: the bars come in, she walks to her mark, the first picture is
+// held, and from the line tagged `# cam:auto` in the ink the talk frames itself. Everything is put back at the end.
+//
+//   encuentro(g, 'sefardi', '@viajero', 'Hablar', { from: [x, y, z], to: '@viajero', fov: 34, stand: 'sefEspe', face: '@viajero' });
+//
+//   from, to, fov, move   the first picture (see g.shot); from null: the talk frames itself from the start
+//   stand, face           where the player walks to, and what she looks at from there; both may be left out
+//   r                     2.2   how near the label shows
+//   visit                 16    how far the test player goes out of its way for it ({ r, door }: it is behind that door)
+//   before, after         run just before the first line and after the last, inside the scene
+export function encuentro(g, knot, at, label, { from = null, to = at, fov = 36, move = [0.03, 0, 0.02], stand = null, face = at, r = 2.2, visit = 16, before = null, after = null, icon } = {}) {
+  const it = g.thing(knot, at, label, () => g.cine(async () => {
+    await before?.(); if (from) g.shot(from, to, { fov, move });
+    const turn = () => { const q = g.pt(face), p = g.player.pos; g.player.faceTo = Math.atan2(q.x - p.x, q.z - p.z); }, there = stand ? g.walk(stand, { r: 0.3 }).then(turn) : turn();
+    await g.say(knot); await there; await after?.();
+  }), { r, once: true, visit, ...(icon ? { icon } : {}) });
+  if (stand) it.stand = g.pt(stand);      // the test player comes to the mark, not to the person
+  return it;
+}

@@ -1,6 +1,7 @@
 // Chapter 4 — La Calle de la Muerte. Stealth proper: four guarded stretches with quiet corners between them,
 // Susona's door, the first gate, with its key left in mid-turn, and the Inquisitor General in person, with an offer.
 import * as THREE from 'three';
+import { encuentro } from './encuentro.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.35 };
 const FOLLOW = { dist: 1.5, speed: 4.2 };
@@ -68,6 +69,8 @@ const gone = (g, ...ids) => g.despawn(...ids);
 const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
 /** Lines over play: never let two run at once. */
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' });
+/** Optional: the three Roman columns, who all talk at once. */
+const marmoles = g => encuentro(g, 'marmoles', 'marmoles', 'Mirar las columnas', { stand: 'marmolesEspe', from: 'marmolesACam', to: 'marmolesTop', fov: 58, r: 2.6 });
 const keyGone = g => { const k = g.world.handles.key; if (k) k.visible = false; };
 
 export default {
@@ -86,6 +89,7 @@ export default {
     g.thing('cartel', 'cartel', 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
     if (H.siren) { const i = g.world.lamps.indexOf(H.siren); g.until(() => { H.siren.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.siren, i); if (H.beacon) H.beacon.visible = H.siren.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
     g.loop('drips', true, 'plaza1'); g.loop('fountain', true, 'fuente');
+    marmoles(g);
   },
 
   beats: [

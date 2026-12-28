@@ -8,6 +8,7 @@
 //   (33, 45 .. -18) as the way round -> the Patio de Banderas, and at its head the Puerta de Carmona (47, -53).
 // On no plan: the dark lane, her room, the corral, the gate and what is behind it.
 // Stealth reads off the lamps, so every lamp here is placed by hand: houses and arches come without their own.
+import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
@@ -66,6 +67,7 @@ export default {
     for (const [, x, z, W, yaw] of fronts.filter(blind)) { const s = Math.sin(yaw * RAD), c = Math.cos(yaw * RAD), up = x > 100, h = up ? 3.6 : 6.4; w.box(up ? 'piedraHumeda' : 'cal', [W + 0.1, h, 0.5], [x - s * 0.25, h / 2, z - c * 0.25], yaw); if (!up) { w.box('almagra', [W + 0.1, 1, 0.06], [x + s * 0.02, 0.5, z + c * 0.02], yaw, { collide: false }); w.box('teja', [W + 0.1, 0.16, 0.8], [x - s * 0.2, h + 0.06, z - c * 0.2], yaw, { collide: false }); } }
     fronts = fronts.filter(f => !blind(f));
     const clear = b => !VOID.some(([a, z0, c, z1]) => { for (let x = a; x <= c; x += (c - a) / 6) for (let z = z0; z <= z1; z += (z1 - z0) / 6) if (inPoly(b.p, x, z)) return true; return false; });
+    const PIT = framed(w, 96.1, -91.4, 95), PITW = 4.7, PITD = 1.25; plan.floor.push([[-PITW, -PITD], [PITW, -PITD], [PITW, PITD], [-PITW, PITD]].map(q => PIT.at(...q)));      // a hole in the paving for the three columns
     const near = p => inside([[20, -56, 138, 79], [78, -110, 124, -30]], ...p);
     const map = { ...plan, cells: [], fronts, buildings: plan.buildings.filter(b => b.p.every(near) && clear(b)), streets: plan.streets.filter(q => q.p.some(p => inside(PLAY, ...p))), signs: plan.signs.filter(q => inside(PLAY, q[1], q[2])).map(q => q[0] === 'Calle Susona' ? ['Calle de la Muerte', ...q.slice(1)] : q) };
     const unlit = Object.create(w); unlit.add = (p, ...a) => w.add(dark(p), ...a);
@@ -85,7 +87,20 @@ export default {
     F.point('start', 0.3, 65.6, 0, 180); F.point('madejaStart', -0.9, 64.9, 0, 180); F.point('camLlegada', -2.6, 60.4, 1.55, 0);
     F = w;
     stall(w, 'perdidos', 111.4, -91.4, -100, 4); w.point('paqui', 112.1, -91.3, 0, -100); wallLamp(88.1, -92, 85, { k: 0.8, range: 7 }); wallLamp(109.8, -79.2, -100, { k: 0.9, range: 8 });
-    w.add(U.fountain({ kind: 'patio' }), 100.9, -89.2, 0); w.add(P.naranjo({ seed: 41, h: 4.6 }), 94.4, -92.6, 30); w.add(P.naranjo({ seed: 42, h: 4.9 }), 106.4, -82, 70); w.add(P.naranjo({ seed: 43, h: 4.4 }), 93.8, -81.6, 10); clutter(w, 110.6, -96, { n: 3, kinds: ['caja', 'cesta'], seed: 3 }); clutter(w, 98.4, -77, { n: 2, kinds: ['barril', 'cantaro'], seed: 6 });
+    w.add(U.fountain({ kind: 'patio' }), 100.9, -89.2, 0); w.add(P.naranjo({ seed: 41, h: 4.6 }), 91.4, -86.4, 30); w.add(P.naranjo({ seed: 42, h: 4.9 }), 106.4, -82, 70); w.add(P.naranjo({ seed: 43, h: 4.4 }), 93.8, -81.6, 10); clutter(w, 110.6, -96, { n: 3, kinds: ['caja', 'cesta'], seed: 3 }); clutter(w, 98.4, -77, { n: 2, kinds: ['barril', 'cantaro'], seed: 6 });
+
+    // the columns of Calle Mármoles in their pit: six stood in a row; three do, one broke when a king had it moved, two left for the Alameda and their holes are here
+    { const f = PIT, Y = -1.15, W = PITW, D = PITD, look = { collide: false };
+      f.box('tierra', [2 * W, 0.2, 2 * D], [0, Y - 0.1, 0], 0, look); for (const s of [-1, 1]) { f.box('ladrillo', [2 * W + 0.6, 1.2, 0.3], [0, Y / 2, s * (D + 0.14)], 0, look); f.box('ladrillo', [0.3, 1.2, 2 * D], [s * (W + 0.14), Y / 2, 0], 0, look); f.box('piedra', [2 * W + 0.9, 0.16, 0.45], [0, 0.03, s * (D + 0.2)], 0, look); f.box('piedra', [0.45, 0.16, 2 * D - 0.05], [s * (W + 0.2), 0.03, 0], 0, look); }
+      ['col', 'hole', 'col', 'stump', 'col', 'hole'].forEach((k, i) => { const x = (i - 2.5) * 1.5;
+        if (k === 'col') f.add(U.column({ kind: 'roman', h: 6.6, r: 0.36 }), x, 0, 0, Y); else f.box('piedra', [1.12, 0.12, 1.12], [x, Y + 0.05, 0], 0, look);
+        if (k === 'hole') f.box('negro', [0.66, 0.02, 0.66], [x, Y + 0.115, 0], 0, look);
+        if (k === 'stump') { const g = new THREE.Group(), drum = (h, r, y, tilt, z, lean = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r, h, 18), M.marmol), u = m.geometry.attributes.uv; for (let n = 0; n < u.count; n++) u.setXY(n, u.getX(n) * 2.2, u.getY(n) * h); m.position.set(0, y, z); m.rotation.set(tilt, 0, lean); g.add(m); }; drum(0.7, 0.36, 0.4, 0.05, 0); f.add(g, x, 0, 0, Y); const l = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 1.3, 18), M.marmol), u = m.geometry.attributes.uv; for (let n = 0; n < u.count; n++) u.setXY(n, u.getX(n) * 2.2, u.getY(n) * 1.3); m.rotation.z = Math.PI / 2; m.position.y = 0.34; l.add(m); f.add(l, x + 0.1, 0.78, 14, Y); } });
+      for (const [L, x, z, r] of [[2 * W + 0.8, 0, D + 0.2, 0], [2 * W + 0.8, 0, -D - 0.2, 0], [2 * D + 0.4, W + 0.2, 0, 90], [2 * D + 0.4, -W - 0.2, 0, 90]]) { for (const y of [0.55, 1.02]) f.box('hierro', [L, 0.045, 0.045], [x, y, z], r, look); f.blocker([L + 0.1, 1.3, 0.16], [x, 0.65, z], r); const n = Math.round(L / 1.6); for (let i = 0; i <= n; i++) { const t = (i / n - 0.5) * L; f.box('hierro', [0.055, 1.02, 0.055], [r ? x : t, 0.54, r ? t : z], 0, look); } }
+      for (const [x, k] of [[-2.2, 0.8], [2.3, 0.8]]) { f.box('hierro', [0.3, 0.14, 0.2], [x, Y + 0.08, D - 0.3], 0, look); f.box('vidrio', [0.24, 0.02, 0.14], [x, Y + 0.16, D - 0.3], 0, look); const l = f.lamp([x, Y + 0.55, D - 0.25], { color: WARM, intensity: k, range: 9 }); l.ground = Y; }
+      const card = f.at(1.9, D + 0.235); w.sign('Calle Mármoles', card[0], 0.72, card[1], 95, { w: 0.62, h: 0.26 });
+      f.point('marmoles', 0.6, D + 0.5, 0, 180); f.point('marmolesEspe', 0.75, D + 1.35, 0, 180);
+      f.point('marmolesACam', 5.4, 5.6, 1.25); f.point('marmolesTop', -0.4, 0, 2.7); f.point('marmolesBCam', 0.75, 0.95, -0.7); f.point('marmolesCap', -0.75, -0.05, 4.4); f.point('marmolesCCam', 0, -2, 1.5); f.point('marmolesDCam', -2.7, 2, 1.9); f.point('marmolesHoyo', 0.5, 0, -0.9); }
 
     // ---------- Calle Rodrigo Caro, lit down its east side ----------
     wallLamp(93.55, -71.4, -102); wallLamp(90.75, -58.6, -102); wallLamp(100.55, -40, -101, { k: 0.9, range: 7 }); wallLamp(96.6, -54.35, -16, { cold: true, k: 1.4 });

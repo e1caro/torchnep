@@ -136,8 +136,9 @@ export class Game {
         if (marker) G.setGoal(it.pos, it.label, 'item'); G.hint = { type: 'use', pos: from ? G.pt(from) : it.pos, it };
         try { await G.poll(() => { if (when) it.enabled = !!when(); return used; }, { label: 'use ' + id }, tok); } finally { it.use = old; it.enabled = false; G.hint = null; if (marker) G.setGoal(null); if (made) { const i = w.interactables.indexOf(it); if (i >= 0) w.interactables.splice(i, 1); } }
       },
-      /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off). */
-      thing(id, at, label, fn, { r = 2.1, once = false, icon = 'hand' } = {}) { const old = w.it(id); if (old) { const i = w.interactables.indexOf(old); if (i >= 0) w.interactables.splice(i, 1); } const it = w.interact(id, G.pt(at), { label, r, icon }); it.use = async () => { if (once) it.enabled = false; try { await fn(g); } catch (e) { if (e !== CANCEL) console.error(e); } }; return it; },
+      /** A thing the player may use at any time while it exists; fn may be async and runs with the player held. Returns the thing (set .enabled = false to switch it off).
+       *  visit: the test player leaves its way to use it once when it comes within that many metres (optional scenes; { r, door }: through that door). */
+      thing(id, at, label, fn, { r = 2.1, once = false, icon = 'hand', visit = 0 } = {}) { const old = w.it(id); if (old) { const i = w.interactables.indexOf(old); if (i >= 0) w.interactables.splice(i, 1); } const it = w.interact(id, G.pt(at), { label, r, icon }); it.visit = visit; it.use = async () => { if (once) it.enabled = false; try { await fn(g); } catch (e) { if (e !== CANCEL) console.error(e); } }; return it; },
 
       // --- talk
       say: (knot, o) => G.sayKnot(g, knot, o, tok),
@@ -330,8 +331,13 @@ export class Game {
   }
 
   // ---------- the test player ----------
+  /** The optional scene near by that nobody has played yet (thing(..., { visit })), as a hint: the door in front of it first. */
+  detour() {
+    const w = this.eng.world, p = this.eng.player.pos, it = w.interactables.find(t => t.visit && t.enabled && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < (t.visit.r ?? t.visit) && Math.abs(t.pos.y - p.y) < 3); if (!it) return null;
+    const id = it.visit.door, door = w.doors[id]; return door && !door.target ? it.first ??= { type: 'door', pos: door.lock, door, id } : it.hint ??= { type: 'use', pos: it.stand ?? it.pos, it };
+  }
   botStep(dt) {
-    const eng = this.eng, pl = eng.player, h = this.hint, nav = eng.nav; if (!pl.control || eng.ui.modal) { if (pl.auto?.bot) pl.auto = null; return; }
+    const eng = this.eng, pl = eng.player, h = this.hint && this.hint.type !== 'door' && this.detour() || this.hint, nav = eng.nav; if (!pl.control || eng.ui.modal) { if (pl.auto?.bot) pl.auto = null; return; }
     if (!h) { if (pl.auto?.bot) pl.auto = null; return; }
     const tgt = typeof h.pos === 'function' ? h.pos() : h.pos, b = this.botS ??= { t: 0, path: null, i: 0, ref: V(), still: 0, key: null };
     if (b.key !== h) { b.key = h; b.path = null; b.t = 0; b.still = 0; b.ref.copy(pl.pos); }
@@ -347,7 +353,7 @@ export class Game {
     if (b.stall > 14 && typeof h.pos !== 'function') { b.still = 7; b.stall = 0; b.best = 1e9; }
     if (b.still > 6) { this.note(`BOT WARP ${pl.pos.toArray().map(v => v.toFixed(1))} -> ${[tgt.x, tgt.y, tgt.z].map(v => v.toFixed(1))} (no way on foot?)`); this.botWarps++; pl.teleport(V(tgt.x, tgt.y + 0.3, tgt.z)); b.still = 0; b.path = null; }
     const near = Math.hypot(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
-    if (h.type === 'use' && h.it.enabled !== false && near < Math.max(1, h.it.r * 0.8)) h.it.use?.();
+    if (h.type === 'use' && h.it.enabled !== false && near < Math.max(1, h.it.r * 0.8)) { if (h.it.visit) (this.botSeen ??= []).push(h.it.id); h.it.use?.(); }
     if (h.type === 'door' && near < 1.7 && !h.busy) { h.busy = true; this.useThing({ door: h.door, id: h.id }).then(() => { h.busy = false; }); }
   }
 }

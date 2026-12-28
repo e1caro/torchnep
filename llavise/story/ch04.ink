@@ -294,22 +294,22 @@ Madeja: Son vecinas. Se prestan la sal.
 
 === marmoles ===
 Tres columnas romanas en un hoyo, sin na encima que aguantar. Hablan las tres a la vez, como tres tías en una boda. # codex:marmoles
-Columnas: Quieta ahí. ¿Tú qué sujetas?
-Espe: ¿Yo? Un negocio. Regular.
-Columnas: Nosotras, na. El techo se cayó hace una pila de siglos, y nadie nos ha dicho que descansemos.
-Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a cada una.
-Columnas: ¿Tú vienes de allí? ¿Cómo están?
+Columnas: Quieta ahí. ¿Tú qué sujetas? # shot:marmolesB:marmolesCap:64
+Espe: ¿Yo? Un negocio. Regular. # shot:marmolesC:@espe:34
+Columnas: Nosotras, na. El techo se cayó hace una pila de siglos, y nadie nos ha dicho que descansemos. # shot:marmolesA:marmolesTop:58
+Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a cada una. # shot:marmolesD:marmolesHoyo:48
+Columnas: ¿Tú vienes de allí? ¿Cómo están? # shot:marmolesB:marmolesCap:64
 { columnas:
-- "paz": Espe: Están bien. Los dos señores ya se hablan.
-    Columnas: Ay, pobrecitas. Con lo tranquilas que estaban.
-- "guerra": Espe: Ellas, enteras. Los de encima se han dicho de to.
-    Columnas: Y ellas debajo, sin poder taparse los oídos. Como en casa.
-- "tablas": Espe: Aguantan. Los de encima ni se hablan ni se callan.
-    Columnas: Eso es un matrimonio. Se les pasará cuando se caigan.
-- else: Espe: Yo las veo mucho, Arriba. Están de pie.
-    Columnas: De pie. Eso era to lo que queríamos saber.
+- "paz": Espe: Están bien. Los dos señores ya se hablan. # shot:marmolesC:@espe:34
+    Columnas: Ay, pobrecitas. Con lo tranquilas que estaban. # shot:marmolesA:marmolesTop:58
+- "guerra": Espe: Ellas, enteras. Los de encima se han dicho de to. # shot:marmolesC:@espe:34
+    Columnas: Y ellas debajo, sin poder taparse los oídos. Como en casa. # shot:marmolesA:marmolesTop:58
+- "tablas": Espe: Aguantan. Los de encima ni se hablan ni se callan. # shot:marmolesC:@espe:34
+    Columnas: Eso es un matrimonio. Se les pasará cuando se caigan. # shot:marmolesA:marmolesTop:58
+- else: Espe: Yo las veo mucho, Arriba. Están de pie. # shot:marmolesC:@espe:34
+    Columnas: De pie. Eso era to lo que queríamos saber. # shot:marmolesA:marmolesTop:58
 }
-Columnas: Si pasas, dales recuerdos. Diles que aquí siguen los dos boquetes. Que no hemos dejao que se siente nadie.
+Columnas: Si pasas, dales recuerdos. Diles que aquí siguen los dos boquetes. Que no hemos dejao que se siente nadie. # shot:marmolesD:marmolesHoyo:48
 -> END
 
 === sefardi ===
