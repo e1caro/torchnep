@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
+import './medias.js';
 import { Ritmo } from './ritmo.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');

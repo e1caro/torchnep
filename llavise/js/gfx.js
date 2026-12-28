@@ -6,6 +6,7 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 import { puedeAstc } from './astc.js';
+import { prensa } from './prensa.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
@@ -151,7 +152,7 @@ const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; 
 export class Gfx {
   constructor(canvas) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; puedeAstc(r);
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; prensa(r, puedeAstc(r));
     r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.scene = new THREE.Scene();
