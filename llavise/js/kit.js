@@ -1,9 +1,11 @@
 // Llavisé — the architecture kit: Sevillian houses, walls, doors, windows, balconies, roofs, paving, alleys.
 // Conventions in DESIGN.md: metres, Y up, facing +Z, UVs in metres, shared materials from M (never cloned).
 import * as THREE from 'three';
+import { Q } from './core.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
+let PIECES = null; // the sculpted lantern and its bracket (M.piezas, material M.enseres)
 let WOOD = false, LOUVRE = 4; // the joiner's sheet (M.puertas): 0 studs, 1 panels, 2 green panels, 3 squares; 4, 5 louvres, 6 panels, 7 old boards. LOUVRE: the colour of the shutters of the house being built
 const CLAY = 0.1; // M.barro is a tiled floor: turned clay (pots, pipes) samples inside one plain tile of it
 const STOREY = 3.2, WARM = 0xffb45e;
@@ -44,6 +46,12 @@ class Builder {
   absorb(o) {
     for (const [k, s] of o.buf) { const b = this._b(k), base = b.p.length / 3; for (const v of s.p) b.p.push(v); for (const v of s.n) b.n.push(v); for (const v of s.u) b.u.push(v); for (const v of s.i) b.i.push(v + base); }
     this.tris += o.tris; this.colliders.push(...o.colliders); this.lights.push(...o.lights);
+  }
+  // a ready geometry, scaled by s and turned by ry
+  mesh(mat, g, x, y, z, s = 1, ry = 0) {
+    const b = this._b(mat), base = b.p.length / 3, m = this.m.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)).scale(_v.set(s, s, s)), { position: P, normal: N, uv: U } = g.attributes; _nm.getNormalMatrix(m);
+    for (let i = 0; i < P.count; i++) { _p.fromBufferAttribute(P, i).applyMatrix4(m); _n.fromBufferAttribute(N, i).applyMatrix3(_nm).normalize(); b.p.push(_p.x, _p.y, _p.z); b.n.push(_n.x, _n.y, _n.z); b.u.push(U.getX(i), U.getY(i)); }
+    for (const i of g.index.array) b.i.push(base + i); // a sculpted piece is not charged to the budget of its house
   }
   // Convex polygon, counter-clockwise seen from outside. N: optional normal per vertex; U: optional uv per vertex.
   poly(mat, P, N, U) {
@@ -106,8 +114,11 @@ class Builder {
   // Three-sided bar of side about s; `out` = '+z' '+x' '-x' says which way its edge points. Closed, so it casts a shadow.
   bar(mat, x, y0, y1, z, s = 0.018, out = '+z') {
     const h = s * 0.75, c = out === '+z' ? [[x + s / 2 * 1.2, z - h / 2], [x, z + h], [x - s / 2 * 1.2, z - h / 2]].reverse() : out === '+x' ? [[x - h / 2, z - s * 0.6], [x + h, z], [x - h / 2, z + s * 0.6]].reverse() : [[x + h / 2, z + s * 0.6], [x - h, z], [x + h / 2, z - s * 0.6]].reverse();
-    for (let i = 0; i < 3; i++) { const a = c[i], d = c[(i + 1) % 3]; if (this.thrifty && Math.abs(a[out === '+z' ? 1 : 0] - d[out === '+z' ? 1 : 0]) < 1e-6) continue; /* hidden back face */ this.poly(mat, [[a[0], y0, a[1]], [d[0], y0, d[1]], [d[0], y1, d[1]], [a[0], y1, a[1]]]); }
+    const nr = q => { const l = Math.hypot(q[0] - x, q[1] - z) || 1; return [(q[0] - x) / l, 0, (q[1] - z) / l]; }; // three sides shaded as a round bar
+    for (let i = 0; i < 3; i++) { const a = c[i], d = c[(i + 1) % 3]; if (this.thrifty && Math.abs(a[out === '+z' ? 1 : 0] - d[out === '+z' ? 1 : 0]) < 1e-6) continue; /* hidden back face */ this.poly(mat, [[a[0], y0, a[1]], [d[0], y0, d[1]], [d[0], y1, d[1]], [a[0], y1, a[1]]], [nr(a), nr(d), nr(d), nr(a)]); }
   }
+  // Cast knot round a bar.
+  knot(mat, x, y, z, r = 0.024, h = 0.05) { this.lathe(mat, x, y - h / 2, z, [[r * 0.5, 0], [r, h * 0.3], [r, h * 0.7], [r * 0.5, h]], 5); }
   // Flat iron strap following points in the XY plane, seen from both sides.
   ribbon(mat, pts, z, w = 0.02, two = true) {
     const L = offsetPath(pts, w / 2, false), R = offsetPath(pts, -w / 2, false);
@@ -121,6 +132,7 @@ class Builder {
     for (const [mat, b] of this.buf) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+      if (M[mat].vertexColors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.p.length).fill(1), 3));
       geo.setIndex(b.i);
       const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m);
     }
@@ -236,6 +248,10 @@ function pot(b, x, y, z, s, r, rich = true) {
   clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0);
 }
 function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from the wall plane z, farol hung from its tip
+  if (PIECES?.farol_l) { // the sculpted one, in the same space: on a wall it stands on its bracket, else it hangs
+    const s = 0.58, y0 = y - (wall ? 0.42 : 0.5), zc = z + reach, q = Math.SQRT2 * s; if (wall) b.mesh('enseres', PIECES.brazo_l, x, y0 - 0.09 * reach / 0.5, z, reach / 0.5);
+    b.mesh('enseres', PIECES.farol_l, x, y0, zc, s); b.lathe('vidrio', x, y0, zc, [[0.108 * q, 0.13 * s], [0.184 * q, 0.495 * s]], 4, false, Math.PI / 4); b.light(x, y - 0.22, zc + 0.02, 1, 9); return;
+  }
   if (wall) {
     b.box('hierro', x - 0.03, y - 0.28, z, x + 0.03, y + 0.1, z + 0.02, 'b');
     b.box('hierro', x - 0.012, y - 0.012, z, x + 0.012, y + 0.012, z + reach + 0.04, 'b');
@@ -281,6 +297,7 @@ function rejaBox(b, x, y0, y1, z, w, proud, crown = true, maxBars = 9) { // the 
   for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, y0, y1, zf, 0.02);
   for (let i = 1; i <= ns; i++) { const zz = z + proud * i / (ns + 1); b.bar('hierro', x - h, y0, y1, zz, 0.02, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.02, '+x'); }
   for (const y of rails) { b.box('hierro', x - h - 0.012, y - 0.013, zf - 0.016, x + h + 0.012, y + 0.013, zf + 0.017, 'blr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - 0.012, y - 0.013, z, x + s * h + 0.012, y + 0.013, zf + 0.012, s < 0 ? 'bfur' : 'bful'); }
+  if (maxBars > 6) for (let i = 0; i <= n; i++) b.knot('hierro', x - h + w * i / n, rails[1], zf + 0.002, 0.027, 0.052); // cast knots where the bars cross
   if (crown) { // two scrolls and a spear, the copete
     const r = Math.min(0.13, w * 0.12), y = y1 - 0.02;
     for (const s of [-1, 1]) { const p = scroll(0, 0, r, 0.95, Math.PI, -1, 6, 0.35).map(([px, py]) => [x + s * (px * 1.25 + r * 1.65), y + py * 0.9 + r * 0.35]); b.ribbon('hierro', [[x + s * 0.02, y - 0.02], ...p], zf, 0.022, false); b.ribbon('hierro', [[x + s * h * 0.98, y1 - 0.05], [x + s * h * 0.8, y1 + 0.05], [x + s * h * 0.58, y1 + 0.045]], zf, 0.02, false); }
@@ -319,6 +336,10 @@ function balcony(b, { x = 0, y, w = 2.2, depth = 0.8, z, pots = 3, r, tile = 'az
   for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
   for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
   for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), [y1, 0.02]]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
+  if (!slim) { // cast knots half way up, and a frieze of rings under the hand rail
+    for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016, 0.026, 0.062);
+    if (full) for (let i = 0; i < n; i++) { const X = x - h + w * (i + 0.5) / n, R = Math.min(0.043, w / n / 2 - 0.008); b.ribbon('hierro', Array.from({ length: 9 }, (_, k) => [X + Math.cos(k * Math.PI / 4) * R, y + rh - 0.075 - Math.sin(k * Math.PI / 4) * R]), zf - 0.012, 0.012, false); }
+  }
   if (full) for (const s of [-1, 1]) b.lathe('ceramica', x + s * h, y1 + 0.01, zf - 0.02, [[0.012, 0], [0.045, 0.05], [0, 0.11]], 4);
   for (let i = 0; i < pots; i++) { // half stand on the floor behind the bars, half hang outside from iron rings
     const f = pots === 1 ? 0.3 : (i + 0.5) / pots, X = x - h + 0.2 + (w - 0.4) * f + (r() - 0.5) * 0.1; if (i % 2 === 0) pot(b, X, y + 0.42 + r() * 0.1, zf + 0.13, 1, r); else pot(b, X, y, zf - 0.2, 1.35, r);
@@ -516,8 +537,9 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   info.height = yt; return info;
 }
 // Garnish is thinned out until the house fits its budget; the composition does not change.
+const PLENTY = { low: 1, med: 1.5 }; // times the triangles the districts allow a house
 function house(b, o = {}) {
-  let t, i; for (const detail of [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); if (t.tris <= (o.budget ?? 1480)) break; }
+  o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i; for (const detail of [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); if (t.tris <= o.budget) break; }
   b.absorb(t); return i;
 }
 function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // ridge along X, slopes to front and back
@@ -583,7 +605,7 @@ function ridgeTiles(b, x0, x1, h, z, per = 0.31) {
 
 // ---------------------------------------------------------------------------------------------------------------
 export function makeKit(M) {
-  SHEET = !!M.hojas; WOOD = !!M.puertas;
+  SHEET = !!M.hojas; WOOD = !!M.puertas; PIECES = M.enseres ? M.piezas : null;
   const done = (b, name, anchors) => { const g = b.build(M, name); Object.assign(g.userData.anchors, anchors); g.userData.tris = b.tris; return g; };
   const K = {};
   K.house = (o = {}) => { const b = new Builder(), i = house(b, o), g = done(b, 'house', i.anchors); g.userData.height = i.height; return g; };

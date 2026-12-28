@@ -1,0 +1,7 @@
+# python enseres_atlas.py dir outDir [px=2048]     enseres.webp (colour), enseres_n.webp (normal), enseres_r.webp (light, roughness, metal)
+import sys, os, numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+d, out = sys.argv[1:3]; S = int(sys.argv[3]) if len(sys.argv) > 3 else 2048; L = {k: np.load(f'{d}/enseres_{k}.npy').astype(np.float32) for k in ('col', 'nor', 'ras', 'luz')}; n = L['col'].shape[0]; q = n // S; dn = lambda a: a.reshape(S, q, S, q, -1).mean((1, 3)); luz = np.clip(ndi.gaussian_filter(L['luz'][..., 0], 0.8), 0, 1)
+hole = L['col'].sum(-1) < 1e-4; ix = ndi.distance_transform_edt(hole, return_distances=False, return_indices=True); L = {k: v[tuple(ix)] for k, v in L.items()}; luz = luz[tuple(ix)]; c = L['col'] * (0.40 + 0.60 * luz)[..., None]; c = dn(c); c = np.where(c > 0.0031308, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - 0.055, c * 12.92); N = dn(L['nor'] * 2 - 1); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-3); R = np.stack([dn(luz)[..., 0], dn(L['ras'][..., 0])[..., 0], dn(L['ras'][..., 1])[..., 0]], -1)
+sv = lambda a, f, k, s=S: Image.fromarray(np.clip(a[::-1] + 0.5, 0, 255).astype(np.uint8)).resize((s, s), Image.BOX).save(f'{out}/{f}.webp', quality=k, method=6, use_sharp_yuv=True); os.makedirs(out, exist_ok=True); sv(c * 255, 'enseres', 84); sv(N * 127 + 128, 'enseres_n', 86); sv(R * 255, 'enseres_r', 82, S // 2); print({f: os.path.getsize(f'{out}/{f}') // 1024 for f in os.listdir(out) if f.startswith('enseres')}, 'KB')

@@ -748,6 +748,17 @@ function pictures(aniso, texs) {
     const t = new THREE.Texture(im); t.flipY = false; if (w) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / w); } t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = w ? aniso : Math.min(4, aniso); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texs.push(t);
     const n = im.width, h = im.height; t.onUpdate = () => { t.onUpdate = null; im.close(); t.image = { data: null, width: n, height: h }; }; return t; })()); return got.get(k); };
 }
+/** M.enseres and M.piezas: the things of the street baked in one sheet (assets/props/enseres; tools/materiales/enseres.py lists them).
+ *  M.piezas.NAME is the light mesh, ready to be merged; where its colour is 0 (painted wood) a builder may put its own (tintPiece). */
+async function pieces(M, pic, size, aniso) {
+  const [{ GLTFLoader }, { MeshoptDecoder }, map, normalMap, r] = await Promise.all([import('../vendor/three-addons/loaders/GLTFLoader.js'), import('../vendor/three-addons/libs/meshopt_decoder.module.js'), pic('props/enseres', size, 0, true), pic('props/enseres_n', size, 0), pic('props/enseres_r', size >> 1, 0)]);
+  const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const g = await gl.loadAsync(new URL('../assets/props/enseres.glb', import.meta.url).href), P = {}; g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, T = q.attributes._tinta, G = new THREE.BufferGeometry(), f = (a, k, out = new Float32Array(n * k)) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(out, k); };
+    G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld); if (T) G.userData.tinta = Array.from({ length: n }, (_, i) => T.getX(i) > 0.5); P[o.name] = G; });
+  M.enseres = new THREE.MeshStandardMaterial({ name: 'enseres', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, vertexColors: true }); Object.defineProperty(M, 'piezas', { value: P });
+}
+/** A copy of a piece with its painted wood in a colour. */
+export function tintPiece(g, hex) { const c = new THREE.Color(hex), q = g.clone(), A = q.attributes.color; g.userData.tinta?.forEach((t, i) => { if (t) A.setXYZ(i, c.r, c.g, c.b); }); return q; }
 /** M.hojas: everything that grows (assets/props/hojas, 4 x 4 sprigs modelled leaf by leaf; LEAF in js/props.js names the cells). */
 function leafSheet(map, normalMap) {
   const m = new THREE.MeshStandardMaterial({ name: 'hojas', map, normalMap, normalScale: new THREE.Vector2(0.8, 0.8), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.62, envMapIntensity: 0.6, color: 0xfff6d6 }), wind = m.userData.wind = { get value() { return performance.now() * 0.001 % 3600; }, set value(v) {} }, px = map.image.width;
@@ -755,7 +766,8 @@ function leafSheet(map, normalMap) {
     s.uniforms.uWind = wind;
     s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 q = position; transformed += 0.022 * vec3(sin(uWind * 1.3 + q.x * 1.7 + q.y * 2.3), 0.5 * sin(uWind * 1.9 + q.z * 2.1 + q.x), cos(uWind * 1.1 + q.z * 1.9 + q.y * 1.4)); }');
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
-      .replace('#include <alphatest_fragment>', `{ vec2 lvX = dFdx( vMapUv ) * ${px.toFixed(1)}, lvY = dFdy( vMapUv ) * ${px.toFixed(1)}; diffuseColor.a *= 1.0 + 0.24 * max( 0.0, 0.5 * log2( max( dot( lvX, lvX ), dot( lvY, lvY ) ) ) ); }\n#include <alphatest_fragment>`);
+      .replace('#include <alphatest_fragment>', `{ vec2 lvX = dFdx( vMapUv ) * ${px.toFixed(1)}, lvY = dFdy( vMapUv ) * ${px.toFixed(1)}; diffuseColor.a *= 1.0 + 0.24 * max( 0.0, 0.5 * log2( max( dot( lvX, lvX ), dot( lvY, lvY ) ) ) );
+        vec3 lvF = cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ); diffuseColor.a *= smoothstep( 0.08, 0.34, abs( dot( lvF, vViewPosition ) ) / max( 1e-12, length( lvF ) * length( vViewPosition ) ) ); } // a sprig seen on its edge would be a stripe\n#include <alphatest_fragment>`);
   };
   return m;
 }
@@ -830,7 +842,7 @@ export function makeMaterials(opts = {}) {
   let ready = Promise.resolve();
   if (carved.length) { const ND = groundTex(aniso), pic = pictures(aniso, texs), sheet = opts.quality === 'low' ? 1024 : 2048; texs.push(ND);
     const rest = [Promise.all([pic('props/hojas', sheet, 0, true), pic('props/hojas_n', sheet >> 1, 0)]).then(([c, n]) => { M.hojas = leafSheet(c, n); }), Promise.all([pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0, true), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_n', opts.quality === 'low' || opts.quality === 'med' ? 1024 : 2048, 0), pic('mat/' + (opts.quality === 'low' ? 's/' : '') + 'puertas_r', 1024, 0)]).then(([map, normalMap, r]) => { M.puertas = new THREE.MeshStandardMaterial({ name: 'puertas', map, normalMap, aoMap: r, roughnessMap: r, metalnessMap: r, roughness: 1, metalness: 1, color: new THREE.Color(1.45, 1.38, 1.3) }); }),
-      pic('props/ventanas', sheet, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); })].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
+      pieces(M, pic, sheet, aniso), pic('props/ventanas', sheet, 0, true).then(t => { roomGlass(M.vidrio, t, true); roomGlass(M.negro, t, false); })].map(p => p.catch(e => console.warn('mats:', String(e.message ?? e))));
     ready = carve(M, carved, { pic, quality: opts.quality ?? 'high', dress: k => { const c = CARVED[k]; weather(M[k], c, { metres: METRES[k], grainTex: GT, ground: ND, brick: M.ladrillo, relief: deep ? c.relief ?? 0 : 0, fine: opts.quality !== 'low' }); M[k].needsUpdate = true; } })
       .then(async bad => { await Promise.all(rest); if (bad.length) { only = new Set(bad); paint(); } M.info.carved = +(performance.now() - t0).toFixed(0); }); }
   Object.defineProperty(M, 'ready', { value: ready });
