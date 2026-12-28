@@ -1,7 +1,9 @@
 // Chapter 8 — El Santo Oficio. Police headquarters of Below: booked, locked up in a cell with no lock on the inside, interviewed,
 // tried very politely; then out by the drain, the seized goods, the King, the Registro and the drowned postern.
 import * as THREE from 'three';
-import { COLD } from '../districts/castillo.js';
+import { COLD, paja } from '../districts/castillo.js';
+import { encuentro, inHand, onBody } from './encuentro.js';
+import { lienzo, letrerillo } from '../rotulo.js';
 
 const EYES = { sight: 14, run: 5.1, speed: 1.35 };
 const FOLLOW = { dist: 1.5, speed: 4.8 };
@@ -74,6 +76,28 @@ function round(g) {
 /** In the queue, with a number, standing still: nobody looks at people in a queue. */
 function queue(g) {
   g.until(() => { const on = g.flag('ch8_turno') && g.world.inZone('cola', g.player.pos) && g.player.pos.y > -1 && g.player.speed < 0.6; for (const e of g.actors.enemies) if (!e.fsm.in('chase') || !e.seen) e.blind = !!on; return false; }, { timeout: 1e9, label: 'queue' }).catch(() => {});
+}
+
+// ---------- who else is down there ----------
+/** Optional, among the seized goods: the friar of straw burnt in 1562 in the place of Casiodoro de Reina. Sacking for a face, sacking for hands, his name on his chest. */
+function estatua(g) {
+  if (g.actor('estatua')) return; const a = g.spawn('estatua', 'folk', 'estatua', { seed: 10405, sex: 'm', name: 'La estatua de paja', fixed: true, pose: 'sit' }), M = g.eng.M;
+  const tela = (w, h, draw) => { const c = lienzo(w, h, x => { x.fillStyle = '#a88a5a'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 2 ? 'rgba(60,40,15,.16)' : 'rgba(255,235,190,.12)'; x.fillRect(i, 0, 1.4, h); } for (let i = 0; i < h; i += 3) { x.fillStyle = i % 2 ? 'rgba(60,40,15,.16)' : 'rgba(255,235,190,.1)'; x.fillRect(0, i, w, 1.4); } draw?.(x); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: 1 }); };
+  const cara = tela(512, 256, x => { x.strokeStyle = x.fillStyle = 'rgba(24,18,14,.88)'; x.lineWidth = 6; x.lineCap = 'round'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(128 + s * 27, 116, 8, 10, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(128 + s * 15, 86); x.lineTo(128 + s * 40, 95 + (s > 0 ? 3 : 0)); x.stroke(); } x.beginPath(); x.moveTo(100, 164); x.quadraticCurveTo(128, 174, 156, 160); x.stroke(); x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(104 + i * 10, 158); x.lineTo(105 + i * 10, 174); x.stroke(); } });
+  const saco = tela(64, 64), head = new THREE.Group(), h = new THREE.Mesh(new THREE.SphereGeometry(0.135, 28, 20), cara); h.scale.set(0.94, 1.2, 1.08); h.castShadow = true; head.add(h); const soga = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 6, 20), M.cuerda); soga.rotation.x = Math.PI / 2; soga.position.y = -0.145; head.add(soga); const top = paja(26, 0.13, 0.8, 3); top.position.y = 0.14; head.add(top); const neck = paja(60, 0.12, 1.25, 4); neck.rotation.x = Math.PI; neck.position.y = -0.13; head.add(neck); onBody(g, 'estatua', head, [0, 0.075, 0.015], 'Head', { own: true });
+  for (const s of ['L', 'R']) { const m = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), saco); b.scale.set(0.85, 1.75, 0.8); b.position.y = 0.075; m.add(b); const p = paja(40, 0.15, 0.95, s === 'L' ? 6 : 7); m.add(p); const q = paja(24, 0.1, 0.7, 8); q.position.y = 0.15; m.add(q); const mano = a.char?.root.getObjectByName('Bip01_' + s + '_Hand'), dedo = a.char?.root.getObjectByName('Bip01_' + s + '_Finger2'); if (mano && dedo) { m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dedo.position.clone().normalize()); mano.add(m); } const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), M.negro); f.scale.set(0.75, 0.62, 1.75); const F = new THREE.Group(); F.add(f); const st = paja(16, 0.09, 1.2, 11); st.position.set(0, 0.02, 0.12); st.rotation.x = 1.2; F.add(st); onBody(g, 'estatua', F, [0, -0.045, 0.06], s + '_Foot', { own: true }); }
+  const c = lienzo(192, 128, x => { x.fillStyle = '#dccb9c'; x.fillRect(0, 0, 192, 128); x.fillStyle = 'rgba(40,22,8,.75)'; x.beginPath(); x.moveTo(0, 128); for (let i = 0; i <= 12; i++) x.lineTo(i * 16, 112 - (i * 53 % 17)); x.lineTo(192, 128); x.fill(); letrerillo(x, 14, 10, 164, 92, 'CASIODORO\nDE REINA\nausente', { mano: 'gotica', col: '#2a1710' }); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const card = new THREE.Group(); card.add(new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.18, 0.006), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }))); card.rotation.x = -0.12; onBody(g, 'estatua', card, [0, -0.07, 0.235], 'Spine2', { own: true });
+  encuentro(g, 'estatua', '@estatua', 'Hablar con el de paja', { stand: 'estEspe', from: 'estCam', to: 'estMira', fov: 42, r: 2.4, visit: 14 });
+}
+/** Optional, in the lower passage: don Pablo de Olavide measures his prison by paces, in irons. The lanterns look the other way meanwhile. */
+function olavide(g) {
+  if (g.actor('olavide')) return; g.spawn('olavide', 'folk', 'olaIni', { seed: 24601, sex: 'm', name: 'Don Pablo de Olavide', fixed: true }); const M = g.eng.M, blanco = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.85 });
+  const wig = new THREE.Group(), put = (geo, mat, p, r = [0, 0, 0], s = [1, 1, 1]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...p); o.rotation.set(...r); o.scale.set(...s); o.castShadow = true; wig.add(o); };
+  put(new THREE.SphereGeometry(0.125, 28, 16, 0, 6.2832, 0, 1.62), blanco, [0, 0.052, -0.012], [-0.3, 0, 0], [0.9, 1.0, 1.08]); put(new THREE.SphereGeometry(0.1, 20, 14), blanco, [0, 0.0, -0.05], [0, 0, 0], [0.98, 1.15, 0.85]); put(new THREE.CapsuleGeometry(0.02, 0.13, 4, 12), blanco, [0, 0.112, 0.062], [0, 0, Math.PI / 2], [1, 1, 1.15]);
+  for (const s of [-1, 1]) for (const [y, r] of [[0.012, 0.019], [-0.026, 0.017]]) put(new THREE.CapsuleGeometry(r, 0.075, 4, 12), blanco, [s * 0.092, y, -0.018], [Math.PI / 2, 0, 0]); put(new THREE.CapsuleGeometry(0.024, 0.15, 4, 10), blanco, [0, -0.15, -0.125], [0.12, 0, 0]); for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.035, 10, 8), M.negro, [s * 0.035, -0.075, -0.14], [0, 0, 0], [1, 0.62, 0.4]); onBody(g, 'olavide', wig, [0, 0.07, 0.01], 'Head', { own: true });
+  const tiza = new THREE.Group(), z = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.07, 8), blanco); z.position.y = 0.05; tiza.add(z); inHand(g, 'olavide', tiza, 0.05);
+  for (const s of ['L', 'R']) { const o = new THREE.Group(), r = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.014, 8, 22), M.hierro); r.rotation.x = Math.PI / 2; o.add(r); for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.006, 6, 12), M.hierro); e.scale.y = 1.4; e.position.set((s === 'L' ? -1 : 1) * 0.02, -0.02 - i * 0.022, -0.08 - i * 0.012); e.rotation.y = i % 2 * 1.5; o.add(e); } onBody(g, 'olavide', o, [0, 0.03, 0], s + '_Foot', { own: true }); }
+  encuentro(g, 'olavide', '@olavide', 'Hablar con el que mide', { stand: 'olaEspe', from: 'olaCam', to: 'olaMira', fov: 44, r: 3, visit: 14, before() { g.calm(); g.safe(true); for (const e of g.actors.enemies) { if (e.pos.distanceTo(g.pt('olavide')) < 9) e.teleport(g.pt('pas1')); e.setPassive(true); } g.actor('olavide').walkTo(g.pt('olavide'), { speed: 0.55 }).then(() => { g.actor('olavide').faceTo = -Math.PI / 2; }).catch(() => {}); }, after() { for (const e of g.actors.enemies) e.setPassive(false); g.safe(!!g.bot); } });
 }
 
 // a pair below, a pair in the gallery, two in the yard, more after the alarm
@@ -218,7 +242,7 @@ export default {
 
     // 6. Seized goods: Rosario's other shop, the ring of picks, and the first lock she can pick
     { id: 'decomisos', at: 'desague',
-      setup(g) { drain(g); gone(g, 'ortiz'); off(g, 'puertaRef'); g.spawn('rosario', 'folk', 'rosario2', { seed: 226, sex: 'f', name: 'Rosario' }); shop(g, 'rosario2', 2); },
+      setup(g) { drain(g); gone(g, 'ortiz'); off(g, 'puertaRef'); g.spawn('rosario', 'folk', 'rosario2', { seed: 226, sex: 'f', name: 'Rosario' }); shop(g, 'rosario2', 2); estatua(g); },
       async run(g) {
         g.music('bed'); g.actor('rosario').face(g.player.pos);
         g.objective('Sigue la tubería', 'rosario2'); await g.reach('rosario2', { r: 2.2 }); await g.say('rosario2'); g.flag('ch8_rosario', true);
@@ -231,7 +255,7 @@ export default {
 
     // 7. The lower passage, the deep cells, and Mateo if she has the time
     { id: 'honda', at: 'trasDecomisos',
-      setup(g) { armed(g); below(g); },
+      setup(g) { armed(g); below(g); olavide(g); },
       async run(g) {
         g.music('sigilo'); g.objective('Sube a la galería sin que te vean', 'escAbajo');
         g.toast('Al fondo del pasillo hay más celdas. Y alguien quejándose de las rodillas.', { sec: 7 });
@@ -252,7 +276,7 @@ export default {
 
     // 8. The King: a petition is a lock too
     { id: 'rey', at: 'escArriba',
-      setup(g) { gone(g, 'farol7', 'farol8'); off(g, 'cadena'); if (g.flag('freed_mateo')) g.actor('mateo')?.hide(true); above(g); },
+      setup(g) { gone(g, 'farol7', 'farol8', 'estatua', 'olavide'); off(g, 'estatua'); off(g, 'olavide'); off(g, 'cadena'); if (g.flag('freed_mateo')) g.actor('mateo')?.hide(true); above(g); },
       async run(g) {
         g.music('sigilo'); g.objective('Coge número: a la cola no la mira nadie', 'fd_number');
         await g.use('turno', { at: 'fd_number', label: 'Coger número', r: 1.7 }); g.flag('ch8_turno', true); await truce(g, () => g.say('turno'));
