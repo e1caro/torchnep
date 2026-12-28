@@ -43,6 +43,7 @@ async function start(saved) {
     eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return c; };
     eng.player = new Player(eng, eng.makeChar('espe', {})); eng.player.kind = 'espe'; eng.player.height = eng.player.char?.height ?? 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
+    (await import('./tiendas.js')).install(eng);   // shops and taverns
     eng.snapshot = () => { try { window.claude?.hot?.snapshot?.(() => store.all()); } catch (e) { /* not in an artifact */ } };
     ui.boot(0.86, 'Abriendo la ciudad'); await tick();
   } catch (e) { console.error(e); ui.boot(1, 'No ha arrancao: ' + (e?.message ?? e)); window.__error = String(e?.stack ?? e); window.__done = true; return; }

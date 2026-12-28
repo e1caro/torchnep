@@ -1,0 +1,13 @@
+/* Shops and taverns: a picture beside each line of the shop panel, what you are living on, and the bag in the journal. */
+.panel.td { width: min(680px, 100%); }
+.td .item { grid-template-columns: 66px 1fr auto; min-height: 74px; padding: 6px 14px 7px 8px; }
+.td .item .foto { grid-row: 1 / span 3; grid-column: 1; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .55)); }
+.td .item .nm { grid-column: 2; align-self: end; } .td .item .ds { grid-column: 2; align-self: start; } .td .item .no { grid-column: 2; } .td .item .cost { grid-column: 3; }
+.td .shop-list { max-height: min(56vh, 520px); overflow: auto; padding: 3px; margin: -3px; scrollbar-width: thin; scrollbar-color: rgba(217, 162, 63, .6) transparent; }
+.td-ef { position: absolute; left: calc(22px + env(safe-area-inset-left, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; pointer-events: none; }
+body.touch .td-ef { bottom: auto; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); }
+.td-ef span { --p: 1; position: relative; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(#f2b33d calc(var(--p) * 360deg), rgba(20, 16, 10, .55) 0); display: grid; place-items: center; }
+.td-ef span::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: rgba(18, 26, 44, .92); } .td-ef img { position: relative; width: 36px; height: 36px; object-fit: contain; }
+.td-cartel { position: absolute; left: 50%; bottom: 25vh; transform: translateX(-50%); text-align: center; width: min(560px, 86vw); opacity: 0; transition: opacity .35s; pointer-events: none; text-shadow: 0 2px 8px rgba(0, 0, 0, .95), 0 0 22px rgba(0, 0, 0, .8); color: #fbf3df; }
+.td-cartel.on { opacity: 1; } .td-cartel b { display: block; font-size: 34px; font-style: italic; } .td-cartel i { font-style: normal; font-size: 18px; color: #eadfc6; }
+@media (max-height: 460px) { .td .item { min-height: 58px; grid-template-columns: 50px 1fr auto; } .td .item .foto { width: 50px; height: 50px; } .td-cartel b { font-size: 25px; } .td-cartel { bottom: 24vh; } .td-ef span { width: 34px; height: 34px; } .td-ef img { width: 27px; height: 27px; } }

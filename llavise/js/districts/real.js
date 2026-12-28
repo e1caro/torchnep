@@ -74,6 +74,7 @@ function sides(ring, y0, y1, mat, ox, oz) {
  * Returns { map, fronts: [{ kind, x, z, w, yaw, d, floors, h }] }, without those skipped: use it to hang things on real façades.
  */
 export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1300, styles = ['santacruz', 'santacruz', 'santacruz', 'triana'], ends = true, signs = true, paving = 'adoquin', kerb = 'losa', gutter = 'losa', trees = true, skip = null, wallH = 8, doors = [] } = {}) {
+  map = w.eng?.tiendas?.plan(w, map) ?? map;   // the shops take their stretch of the street
   const { K, U, P, M } = w, out = [], part = () => new THREE.Group();
   // --- the ground: one drawing, and rectangles for the physics and the nav mesh
   const [X, Z] = map.at, g = part(); g.add(flat(map.floor, 0.004, M[paving], X, Z)); w.add(g, X, Z);
