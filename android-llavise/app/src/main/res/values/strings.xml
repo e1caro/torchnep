@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Llavisé</string>
+    <!-- where the app asks for newer versions: the public repository of the game -->
+    <string name="casa" translatable="false">https://raw.githubusercontent.com/e1caro/torchnep</string>
+    <string name="rama" translatable="false">claude/focused-clarke-xgt3h2</string>
+</resources>

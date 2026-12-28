@@ -55,13 +55,22 @@ function hija(g) {
   if (g.actor('novicia')) return; g.spawn('novicia', 'folk', 'novicia', { seed: 2463, sex: 'f', name: 'La novicia', fixed: true, pose: 'point' }); const p = new THREE.Group(); p.add(bit(g, 'cal', [0.12, 0.13, 0.015], [0, 0.1, 0.02])); inHand(g, 'novicia', p, 0.03);
   encuentro(g, 'hija', '@novicia', 'Hablar bajito', { stand: 'novEspe', from: 'novCam', to: 'novMira', fov: 46, visit: 16, before() { g.music('silence', { sec: 40 }); }, after() { g.actor('novicia').setPose('point'); g.music('bed'); } });
 }
+/** A wool rug over the knees of somebody who sits: from the lap over the knees down to the instep, its sides hanging. Cut once to where the legs are, when the pose has settled. */
+function manta(g, id, color) {
+  const a = g.actor(id), root = a?.char?.root, B = n => root.getObjectByName('Bip01_' + n), J = root && [B('L_Calf'), B('R_Calf'), B('L_Foot'), B('R_Foot')]; if (!J || J.some(b => !b)) return; let t0 = null;
+  tick(g, 'the rug on her knees', () => {
+    if (g.actor(id) !== a) return true; t0 ??= g.time; if (g.time - t0 < 0.8) return false; root.updateWorldMatrix(true, true); const [kl, kr, fl, fr] = J.map(b => root.worldToLocal(b.getWorldPosition(new THREE.Vector3()))), ky = Math.max(kl.y, kr.y), kz = Math.max(kl.z, kr.z), fy = Math.min(fl.y, fr.y), fz = Math.max(fl.z, fr.z), cx = (kl.x + kr.x) / 2, w = Math.abs(kl.x - kr.x) / 2 + 0.15;
+    const L = new THREE.CatmullRomCurve3([[ky + 0.19, 0.14], [ky + 0.168, kz * 0.5], [ky + 0.13, kz - 0.01], [ky + 0.03, kz + 0.1], [ky - 0.14, Math.max(kz, fz) + 0.12], [fy + 0.03, Math.max(kz, fz) + 0.15]].map(([y, z]) => new THREE.Vector3(0, y, z))), geo = new THREE.PlaneGeometry(2, 1, 36, 30), v = geo.attributes.position, p = new THREE.Vector3();
+    for (let i = 0; i < v.count; i++) { const u = v.getX(i), t = 0.5 - v.getY(i), e = Math.max(0, Math.abs(u) - 0.68) / 0.32, low = Math.max(0, t - 0.5) * 2; L.getPointAt(t, p); const fold = Math.sin(u * 13 + t * 2) * 0.012 * (0.35 + low); v.setXYZ(i, cx + u * w * (1 - e * 0.1 + low * 0.08), p.y - (1 - low) * e * e * 0.16 + fold * (1 - low), p.z - low * e * e * 0.12 + fold * low); }
+    geo.computeVertexNormals(); const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, envMapIntensity: 0.4, side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; root.add(o); return true; });
+}
 /** Optional, in the corner of the cloister once the patrol has gone: doña María Coronel, veiled to the chin, by the door she had made. */
 function coronel(g) {
   if (g.actor('coronel')) return; g.spawn('coronel', 'folk', 'coronel', { seed: 3178, sex: 'f', name: 'Doña María Coronel', fixed: true, pose: 'sit' });
   // the veil: black wool over the head and the face, down to the chin, in folds that open downwards
   const P = [[0.001, 0.175], [0.05, 0.172], [0.095, 0.15], [0.125, 0.105], [0.137, 0.05], [0.142, -0.01], [0.15, -0.07], [0.165, -0.125], [0.185, -0.17]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(P, 48), v = geo.attributes.position;
   for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = Math.max(0, 0.12 - y) / 0.29, q = Math.atan2(x, z), r = 1 + k * (0.07 * Math.sin(q * 9) + 0.05 * Math.sin(q * 5 + 1.3)); v.setXYZ(i, x * r, y - (z > 0 ? 0 : k * 0.05), z * r * 1.14); } geo.computeVertexNormals();
-  const veil = new THREE.Group(), o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x17141a, roughness: 1, metalness: 0, envMapIntensity: 0.3, side: THREE.DoubleSide })); o.castShadow = true; veil.add(o); onBody(g, 'coronel', veil, [0, 0.07, 0.02], 'Head', { own: true });
+  const veil = new THREE.Group(), o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x17141a, roughness: 1, metalness: 0, envMapIntensity: 0.3, side: THREE.DoubleSide })); o.castShadow = true; veil.add(o); onBody(g, 'coronel', veil, [0, 0.07, 0.02], 'Head', { own: true }); manta(g, 'coronel', 0x2b211c);
   encuentro(g, 'coronel', '@coronel', 'Acercarse', { stand: 'coroEspe', from: 'coroCam', to: 'coroMira', fov: 42, visit: 24, before() { g.music('silence', { sec: 60 }); }, after() { g.music('organo'); } });
 }
 

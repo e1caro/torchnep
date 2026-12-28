@@ -4,6 +4,10 @@ import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, BlendFunction, DepthOfFieldEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
+import { Nitido } from './nitido.js';
+
+// Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
+THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const C = (hex) => new THREE.Color(hex);
@@ -200,6 +204,7 @@ export class Gfx {
     this.grade = new GradeEffect(); this.finish = new FinishEffect();
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
     composer.addPass(this.finalPass = new EffectPass(this.camera, this.bloom, this.grade, this.tone, this.finish));
+    this.up = null; if (Q.screen) composer.addPass(this.up = new Nitido());   // phones: drawn small, shown sharp
     this.applyMood(); this.warmPost();
   }
 
@@ -226,7 +231,7 @@ export class Gfx {
     this.scene.fog.color.set(m.fog); this.scene.fog.density = m.fogDensity; this.scene.background = C(m.fog);
     const g = this.grade.uniforms, f = this.finish.uniforms;
     g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
-    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = dark ? 0.02 : 0.03;
+    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
     this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold;
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
     const s = new THREE.Scene();
@@ -240,8 +245,12 @@ export class Gfx {
 
   resize() {
     const c = this.renderer.domElement, w = Math.max(2, c.clientWidth || innerWidth), h = Math.max(2, c.clientHeight || innerHeight);
-    const dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
-    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setSize(w, h, false);
+    const dpr = this.dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
+    if (this.up) {   // the canvas keeps the size of the screen; only what the scene is drawn on grows and shrinks, so nothing blinks
+      const r = this.renderer, out = Math.max(dpr, Math.min(devicePixelRatio || 1, Q.screen)), p = this.composer, W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr)), old = r.getSize(new THREE.Vector2());
+      if (r.getPixelRatio() !== out || old.x !== w || old.y !== h) { r.setPixelRatio(out); r.setSize(w, h, false); }
+      p.inputBuffer.setSize(W, H); p.outputBuffer.setSize(W, H); p.depthRenderTarget?.setSize(W, H); for (const x of p.passes) x.setSize(W, H);
+    } else { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setSize(w, h, false); }
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.w = w; this.h = h;
   }
 
@@ -373,7 +382,7 @@ export class Gfx {
     this.sky.material.uniforms.t.value = this.time; this.sky.position.copy(this.camera.position); this.sky.scale.setScalar(this.camera.far * 0.9);
     if (this.shaftMesh) this.shaftMesh.material.uniforms.time.value = this.time;
     for (const w of this.waters) { w.material.uniforms.time.value = this.time; w.material.uniforms.camPos.value.copy(this.camera.position); }
-    if (this.glow) this.glow.material.uniforms.px.value = this.h * this.renderer.getPixelRatio() * 0.5;
+    if (this.glow) this.glow.material.uniforms.px.value = this.h * this.dpr * 0.5;
     if (focus) {
       // the key light and its shadow follow the player, snapped to texels so shadows do not swim
       const t = this.key.target.position, texel = 52 / (Q.shadow || 1024);
@@ -409,7 +418,13 @@ export class Gfx {
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(); let p = null;
     try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
-    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.hold = 0;
+    await Promise.race([p, new Promise(ok => setTimeout(ok, 15000))]); this.send(); this.hold = 0;
+  }
+  /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
+  send() {
+    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate) L.push([o, { ...o.geometry.drawRange }]); });
+    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
+    finally { for (const [o, d] of L) { o.frustumCulled = true; o.geometry.setDrawRange(d.start, d.count); } r.setRenderTarget(was); }
   }
 
   render(dt) {
