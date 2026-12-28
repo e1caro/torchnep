@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
+import { fine } from '../fino.js';
+import { cajon } from '../cantos.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, COLD = 0xeaf0ff, WARM = 0xffb45e;
 const YW = -1.25, BED = -3.2, WALK = 4.4, WEST = -101;
@@ -131,7 +133,7 @@ export default {
     // ribs of a galley nobody finished, on their slip, and the stalls of the Jueves that have set up between them
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) nput('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]); N.blocker([8.4, 2.0, 2.4], [6.6, 1, 26]);
     stall(N, 'telas', -21.4, 29.6, 180, 3); stall(N, 'ceramica', -13, 21.9, 0, 5); stall(N, 'llaves', -14.4, 29.7, 180, 8); stall(N, 'antiguedades', 11.4, 30, 180, 6); stall(N, 'fruta', -2, 21.9, 0, 9);
-    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
+    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) if (fine()) { N.add(cajon(M, 1.5, 1.1, 1.0, 0), x, z, y); N.add(cajon(M, 1.1, 0.78, 0.8, 1), x + 0.1, z, y + 12, 1.13); } else { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
     clutter(N, -18.5, 21.6, { n: 3, kinds: ['cesta', 'caja'], seed: 12 }); clutter(N, 14.6, 28.6, { n: 3, kinds: ['barril', 'cantaro'], seed: 14 });
 
     // ---------- lamps that can be put out ----------
@@ -149,7 +151,7 @@ export default {
     lamp('m0', 19.2, 3.1, -7.6, { body: 'post', cold: true, k: 1.3, range: 8.5 }); lamp('m1', 25.8, 3.1, -21.4, { body: 'post', cold: true, k: 1.3, range: 8.5 });
 
     // ---------- the cargo yard: a maze a person can hide in ----------
-    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { const a = rot * RAD, c = Math.cos(a), n = Math.sin(a); w.box(sd++ % 2 ? 'maderaClara' : 'madera', [s, s * 0.86, s], [x, y + s * 0.43, z], rot); for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('madera', [0.12, s * 0.88, 0.12], [x + (c * ox + n * oz) * (s / 2 - 0.04), y + s * 0.44, z + (-n * ox + c * oz) * (s / 2 - 0.04)], rot); for (const h of [0.08, 0.78]) put('madera', [s + 0.05, 0.1, s + 0.05], [x, y + s * h, z], rot); };
+    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { if (fine()) { w.add(cajon(M, s, s * 0.86, s, sd++), x, z, rot, y); return; } const a = rot * RAD, c = Math.cos(a), n = Math.sin(a); w.box(sd++ % 2 ? 'maderaClara' : 'madera', [s, s * 0.86, s], [x, y + s * 0.43, z], rot); for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('madera', [0.12, s * 0.88, 0.12], [x + (c * ox + n * oz) * (s / 2 - 0.04), y + s * 0.44, z + (-n * ox + c * oz) * (s / 2 - 0.04)], rot); for (const h of [0.08, 0.78]) put('madera', [s + 0.05, 0.1, s + 0.05], [x, y + s * h, z], rot); };
     const pile = (x, z, rot = 0) => { crate(x - 0.72, z, 1.35, rot); crate(x + 0.72, z + 0.1, 1.3, rot + 6); crate(x + 0.05, z, 1.15, rot - 12, 1.16); };
     for (const [x, z, r] of [[-25.6, 9.2, 4], [-19.4, 13.2, 90], [-14.6, 8.4, -8], [-8.2, 13.6, 10], [-3.6, 8.2, 84], [2.4, 10.8, -4], [8.6, 7.6, 94], [11.8, 13.6, 0], [-23.4, 20.2, 8], [-13.2, 20.6, -6], [1.2, 20.8, 90], [11.6, 20.4, 4]]) pile(x, z, r);
     for (const [x, z] of [[-22.2, 7], [-11.6, 11], [-0.4, 13.6], [5.4, 6.4], [14.6, 9.4]]) { const r = sd++; w.add(P.barril({ seed: r }), x, z, 0); w.add(P.barril({ seed: r + 1 }), x + 0.68, z + 0.12, 40); w.add(P.barril({ seed: r + 2 }), x + 0.3, z + 0.62, 80); w.blocker([1.35, 0.95, 1.2], [x + 0.33, 0.47, z + 0.28]); }

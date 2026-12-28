@@ -109,7 +109,8 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
   let s = seed * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = Math.sqrt(r()), k = 0.35 + r() * 0.55, y = (1 - d) * h * r(); w.box(r() < 0.6 ? 'piedraHumeda' : 'piedra', [k * 1.3, k, k * 0.9], [x + Math.cos(a) * d * (rx - k / 2), y + k * 0.35, z + Math.sin(a) * d * (rz - k / 2)], r() * 90, { tilt: [r() * 0.7 - 0.35, r() * 0.7 - 0.35], collide: false }); }
+  for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = Math.sqrt(r()), k = 0.35 + r() * 0.55, y = (1 - d) * h * r(); w.box(r() < 0.6 ? 'piedraHumeda' : 'piedra', [k * 1.3, k, k * 0.9], [x + Math.cos(a) * d * (rx - k / 2), y + k * 0.35, z + Math.sin(a) * d * (rz - k / 2)], r() * 90, { tilt: [r() * 0.7 - 0.35, r() * 0.7 - 0.35], collide: false, rota: seed + i * 0.37 }); }
+  for (let i = 0; i < 22; i++) { const a = r() * 6.283, d = 0.75 + r() * 0.5, k = 0.05 + r() * 0.13; w.box(r() < 0.5 ? 'piedraHumeda' : 'piedra', [k * 1.4, k, k], [x + Math.cos(a) * d * rx, k * 0.4, z + Math.sin(a) * d * rz], r() * 90, { tilt: [r() - 0.5, r() - 0.5], collide: false, rota: seed + i * 0.61 }); }   // and the splinters round it
   w.blocker([rx * 2, 2.4, rz * 2], [x, 1.2, z]);
 }
 

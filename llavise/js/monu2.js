@@ -11,7 +11,7 @@
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
 import { colours } from './juntos.js';
-import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud, pier as finePier } from './fino.js';
 import { escribe, lienzo, mano } from './rotulo.js';
 const XIL = mano('bodega', { w: 27, h: 0.4, an: 0.92, f: 0.5, bote: 1.6, gira: 1 }), LETRA = mano('bastarda', { el: 0.06, an: 0.86, nib: 14 });   // letters cut in wood for the big lines, and the clerk's round hand
 
@@ -156,7 +156,7 @@ function recess(b, mat, cx, y0, w, h, depth, z, kind = 'round', { segs = 14, flo
 // ------------------------------------------------------------------ columns
 // draws a column from y to y + h (h includes base and capital). lod 0 full, 1 light, 2 far
 function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) { const near = b.fino ? b.near(y + h * 0.7, x, z) : 0; if (near && lod === 1) lod = 0;
-  if (kind === 'pier') { b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
+  if (kind === 'pier') { if (near) return finePier(b, mat, x, z, y, h, r); b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
   const Y = k => y + k; let G;
   if (kind === 'roman') { const cap = r * 2.5, b0 = r * 0.55; b.box(mat, x, y, z, r * 2.9, b0, r * 2.9, 'd');
     G = [[[r * 1.4, Y(b0)], [r * 1.46, Y(b0 + r * 0.16)], [r * 1.34, Y(b0 + r * 0.3)]], [[r * 1.16, Y(b0 + r * 0.42)], [r * 1.26, Y(b0 + r * 0.54)], [r * 1.12, Y(b0 + r * 0.66)]], [[r * 1.04, Y(b0 + r * 0.66)], [r, Y(b0 + r)], [r * 0.985, y + h * 0.38], [r * 0.86, y + h - cap - r * 0.16]], [[r * 0.98, y + h - cap - r * 0.16], [r * 0.98, y + h - cap]], [[r * 0.88, y + h - cap], [r * 0.98, y + h - cap + r * 0.7], [r * 1.22, y + h - cap + r * 0.98]], [[r * 0.96, y + h - cap + r * 0.9], [r * 1.06, y + h - cap + r * 1.5, 0.2], [r * 1.36, y + h - r * 0.42, 0.7]]];
