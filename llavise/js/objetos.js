@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Q } from './core.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fine, half, plain, level, plainOf, Malla, dice } from './fino.js';
+import { fine, half, plain, level, plainOf, Malla, dice, cuboid, wear } from './fino.js';
 
 const { min } = Math;
 
@@ -115,4 +115,13 @@ export function esmalta(x, px, py, w, h, seed = 1, ground = [243, 239, 226]) {
     for (let k = 0; k < 3; k++) { let v = a[o + k]; v += (G[k] - v) * thin; v *= 1 - edge; if (halo > 0.01) v += ([150, 176, 214][k] - v) * halo; a[o + k] = v * g * hole * (k === 2 ? 1 - 0.02 * B : 1); }
   }
   x.putImageData(D, px, py);
+}
+
+/** A plain box of a district as it is seen from near: its edges worn as that material wears, the grain of wood along the board, no two boards cut from the same place. null: leave it as it is (glass, water, what is too thin, a phone's walls). */
+const BORDE = new Set(['piedra', 'piedraHumeda', 'marmol', 'ladrillo', 'cal', 'albero', 'almagra', 'yeso', 'madera', 'maderaClara', 'hierro', 'bronce', 'oro', 'plata', 'barro', 'teja', 'losa']);
+export function gastada(name, [w, h, d], pos) {
+  if (!fine() || !BORDE.has(name)) return null; const thin = Math.min(w, h, d), long = Math.max(w, h, d), wood = name === 'madera' || name === 'maderaClara'; if (thin < 0.012 || (half() && (long > 7 || h > 2.6))) return null;
+  const g = cuboid(w, h, d, Math.min(wear(name) * (long > 0.5 ? 1.3 : 1), thin * 0.28)), U = g.attributes.uv, N = g.attributes.normal, P = g.attributes.position, a = dice(pos[0], pos[1], pos[2]) * 3, c = dice(pos[2], pos[0], pos[1]) * 3;
+  for (let i = 0; i < U.count; i++) if (wood) U.setXY(i, U.getX(i) + a, U.getY(i) + c); else if (Math.abs(N.getX(i)) > 0.5) U.setXY(i, P.getZ(i), P.getY(i)); else if (Math.abs(N.getY(i)) > 0.5) U.setXY(i, P.getX(i), P.getZ(i)); else U.setXY(i, P.getX(i), P.getY(i));
+  return g;
 }
