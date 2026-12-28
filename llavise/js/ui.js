@@ -201,10 +201,10 @@ export class UI {
   }
   /** A panel of one of the materials of ui.css (nogal, laton, papel). What it holds goes in p.b, which scrolls when it does not fit; p itself holds the frame and the foot. */
   _panel(title, sub, cls = 'papel') { const p = el('div', 'panel ' + cls); p.append(p.b = el('div', 'p-b')); if (title) p.b.append(plaque('p-title', title)); if (sub) p.b.append(el('div', 'p-sub', sub)); return p; }
-  _confirm(title, text, yes = 'Sí', no = 'No') {
+  _confirm(title, text, yes = 'Sí', no = 'No') {   // no = null: one button only
     return new Promise(res => {
       const p = this._panel(title), done = v => { this._pop(s); res(v); }; if (text) p.b.append(Object.assign(el('p', 'p-text', text), { style: 'margin-top:20px' }));
-      p.b.append(put(el('div', 'p-foot'), this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true }), this._btn('btn warm', yes, () => done(true))));
+      p.b.append(put(el('div', 'p-foot'), ...(no ? [this._btn('btn', no, () => done(false), { sfx: 'ui_back', def: true })] : []), this._btn('btn warm', yes, () => done(true), no ? {} : { def: true })));
       const s = this._push(p, { pause: this._paused, back: () => done(false) });
     });
   }
