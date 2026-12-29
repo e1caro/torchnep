@@ -72,11 +72,11 @@ const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' });
 /** Optional: the three Roman columns, who all talk at once. */
 const marmoles = g => encuentro(g, 'marmoles', 'marmoles', 'Mirar las columnas', { stand: 'marmolesEspe', from: 'marmolesACam', to: 'marmolesTop', fov: 58, r: 2.6 });
 /** An old house key, 17 cm: the ring at 0, the bit at the end of +Y. */
-const oldKey = M => { const k = new THREE.Group(), m = (geo, x, y) => { const o = new THREE.Mesh(geo, M.hierro); o.position.set(x, y, 0); o.castShadow = true; k.add(o); }; m(new THREE.TorusGeometry(0.02, 0.0045, 6, 16), 0, 0); m(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), 0, 0.09); m(new THREE.BoxGeometry(0.03, 0.028, 0.006), 0.017, 0.143); m(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 8), 0, 0.03); return k; };
+const oldKey = P => P.llaveVieja();
 /** Optional: the man from Salonica before the door his family was put out of, with its key. Madeja turns it for him. */
 function sefardi(g) {
   if (g.actor('viajero') && !g.resuming) return;
-  const a = g.spawn('viajero', 'folk', 'sefardi', { seed: 7714, sex: 'm', name: 'El viajero', fixed: true, pose: 'point' }), palm = inHand(g, 'viajero', oldKey(g.eng.M)), q = g.pt('sefCerradura'), lock = new THREE.Group(), key = oldKey(g.eng.M);
+  const a = g.spawn('viajero', 'folk', 'sefardi', { seed: 7714, sex: 'm', name: 'El viajero', fixed: true, pose: 'point' }), palm = inHand(g, 'viajero', oldKey(g.eng.P)), q = g.pt('sefCerradura'), lock = new THREE.Group(), key = oldKey(g.eng.P);
   key.rotation.x = -Math.PI / 2; key.position.z = 0.1; lock.add(key); lock.position.copy(q); lock.rotation.y = q.yaw; lock.visible = false; g.world.root.add(lock);
   encuentro(g, 'sefardi', '@viajero', 'Hablar', { stand: 'sefEspe', from: 'sefACam', to: 'sefMira', fov: 36, async before() {
     const m = g.actor('madeja'); m.stop(); m.walkTo(g.pt('sefMad0'), { wait: false }).then(() => m.face(a.pos), () => {});

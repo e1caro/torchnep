@@ -39,12 +39,8 @@ async function several(g, list) {
 function paquiBox(w, y, out = 0.48, along = -0.4) { const s = w.handles.stalls[11], a = s.rot; return [s.x + Math.sin(a) * out + Math.cos(a) * along, y, s.z + Math.cos(a) * out - Math.sin(a) * along]; }
 function props(g) {
   const w = g.world; if (w._ch3) return w._ch3;
-  const M = w.M, mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), mk = (geo, m, p = [0, 0, 0], r = [0, 0, 0]) => { const q = new THREE.Mesh(geo, m); q.position.set(...p); q.rotation.set(...r); q.castShadow = true; q.receiveShadow = true; return q; }, put = (at, ry, ...ms) => { const G = new THREE.Group(); G.add(...ms); G.position.copy(at); G.rotation.y = ry; w.root.add(G); return G; };
-  const c = w.handles.stalls[11].anchor('counter'), red = mat(0xa81c1c), paper = mat(0xe9dfc4), card = mat(0xb08a5c), green = mat(0x1f5a34), H = Math.PI / 2;
-  const box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, mk(new THREE.BoxGeometry(0.34, 0.12, 0.2), card, [0, 0.06, 0]), mk(new THREE.BoxGeometry(0.355, 0.045, 0.215), mat(0x8a2f24), [0, 0.128, 0]), mk(new THREE.BoxGeometry(0.36, 0.153, 0.008), M.cuerda, [0, 0.077, 0]), mk(new THREE.BoxGeometry(0.008, 0.153, 0.22), M.cuerda, [0, 0.077, 0]), mk(new THREE.BoxGeometry(0.075, 0.002, 0.045), paper, [0.1, 0.156, 0.07], [0, 0.4, 0]));
-  const hilo = put(g.pt('hilo'), 0.6, mk(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 14), red, [0, 0.075, 0], [H, 0, 0]), mk(new THREE.CylinderGeometry(0.075, 0.075, 0.015, 14), M.maderaClara, [0, 0.075, 0.065], [H, 0, 0]), mk(new THREE.CylinderGeometry(0.075, 0.075, 0.015, 14), M.maderaClara, [0, 0.075, -0.065], [H, 0, 0]), mk(new THREE.BoxGeometry(0.6, 0.007, 0.007), red, [0.33, 0.035, 0.02], [0, 0.3, 0]));
-  const norte = put(g.pt('norte'), 0.3, mk(new THREE.CylinderGeometry(0.16, 0.16, 0.02, 20), M.bronce, [0, 0.03, 0]), mk(new THREE.ConeGeometry(0.03, 0.14, 4), red, [0, 0.065, -0.07], [-H, 0, 0]), mk(new THREE.ConeGeometry(0.03, 0.14, 4), M.plata, [0, 0.065, 0.07], [H, 0, 0]));
-  const papeles = put(g.pt('papeles'), 0.5, mk(new THREE.BoxGeometry(0.22, 0.06, 0.31), paper, [0, 0.055, 0]), mk(new THREE.BoxGeometry(0.225, 0.064, 0.03), M.negro, [0, 0.055, 0]), mk(new THREE.BoxGeometry(0.02, 0.066, 0.09), green, [0.05, 0.055, 0.09]), mk(new THREE.BoxGeometry(0.06, 0.066, 0.02), green, [0.05, 0.055, 0.08]));
+  const put = (at, ry, ...ms) => { const G = new THREE.Group(); G.add(...ms); G.position.copy(at); G.rotation.y = ry; w.root.add(G); return G; };
+  const c = w.handles.stalls[11].anchor('counter'), box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, w.P.cajaZapatos()), hilo = put(g.pt('hilo'), 0.6, w.P.ovillo()), norte = put(g.pt('norte'), 0.3, w.P.brujula()), papeles = put(g.pt('papeles'), 0.5, w.P.legajo());
   box.visible = !!g.flag('caja_vista'); return w._ch3 = { box, hilo, norte, papeles };
 }
 
