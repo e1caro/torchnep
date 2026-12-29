@@ -12,6 +12,7 @@ import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
 import { both, fine } from '../fino.js';
 import { cajon } from '../cantos.js';
+import { farolOficio } from '../forja.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const RAD = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z), COLD = 0xfff1d0;
@@ -80,8 +81,7 @@ const tag = (w, text, sx, sy, x, y, z, rot, o) => { const m = label(text, sx, sy
 /** The Office's lantern on its pole: white, cold, and it looks at you. */
 let coldMat = null;
 function farola(w, x, z, y = 0, { k = 1, range = 8, h = 2.3, collide = true } = {}) {
-  coldMat ??= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f7ff, emissiveIntensity: 2.2, roughness: 0.4 }); w.box('hierro', [0.5, 0.05, 0.5], [x, y + 0.03, z], 45, { collide: false }); w.box('madera', [0.06, h, 0.06], [x, y + h / 2, z], 0, { collide: false }); w.box(coldMat, [0.2, 0.3, 0.2], [x, y + h + 0.17, z], 0, { collide: false, shadow: false }); w.box('hierro', [0.26, 0.05, 0.26], [x, y + h + 0.34, z], 0, { collide: false }); w.box('hierro', [0.26, 0.04, 0.26], [x, y + h, z], 0, { collide: false });
-  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) w.box('hierro', [0.025, 0.32, 0.025], [x + a * 0.11, y + h + 0.17, z + b * 0.11], 0, { collide: false }); if (collide) w.blocker([0.3, 2, 0.3], [x, y + 1, z]); return w.lamp([x, y + h + 0.1, z], { color: COLD, intensity: k, range });
+  coldMat ??= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f7ff, emissiveIntensity: 2.2, roughness: 0.4 }); w.add(farolOficio(w.M, coldMat, h, 0.17), x, z, 0, y); if (collide) w.blocker([0.3, 2, 0.3], [x, y + 1, z]); return w.lamp([x, y + h + 0.1, z], { color: COLD, intensity: k, range });
 }
 /** Two tall leaves for the church door, plank and iron, behind the pointed arch. */
 function portal(w) {
