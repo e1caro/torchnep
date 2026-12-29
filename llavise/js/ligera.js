@@ -4,6 +4,7 @@
 // All those sums are made beforehand, once for each place and each brightness, into a small cube of colours (32 x 32 x 32), and a point asks it once.
 // The black between scenes, the bars of the conversations and the red of a blow are sheets of the page over the canvas: they are not there while they are not seen.
 import * as THREE from 'three';
+import { Rejilla, alumbra } from './rejilla.js';
 
 const N = 32, A = 128, E = 10, { log2, pow, max, min, sqrt } = Math;   // the cube is asked for log2( c * A + 1 ) / E: fine where it is dark, and up to a light of 8
 const cube = new THREE.Data3DTexture(new Uint8Array(N * N * N * 4), N, N, N); cube.format = THREE.RGBAFormat; cube.minFilter = cube.magFilter = THREE.LinearFilter; cube.name = 'tono'; cube.needsUpdate = true; cube.clone = () => cube;   // three.js copies the values of a shader for each material: there is one cube for all
@@ -62,6 +63,11 @@ export function suma(m) {
 /** All the materials under an object. */
 const todos = o => o.traverse(x => { const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) suma(q); });
 
+// The halo of a lamp. There is no other glow here than this one, so it is wide, it dies out slowly, it keeps the colour of the lamp, and it stands half a metre before it: the light falls over the irons of its lantern too.
+export const HALO_VS = `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main() { vec4 mv = modelViewMatrix * vec4( position, 1.0 ); float d = - mv.z; vC = mix( color, color * color, 0.6 ) * ( 0.3 + 0.7 * smoothstep( 1.0, 5.0, d ) );
+	mv.xyz *= 1.0 - min( 0.5, 0.4 * d ) / max( length( mv.xyz ), 0.5 ); gl_Position = projectionMatrix * mv; gl_PointSize = clamp( size * px * 4.2 / max( d, 0.5 ), 2.0, min( 420.0, px * 1.1 ) ); }`;
+export const HALO_FS = `uniform sampler2D map; uniform float k; varying vec3 vC; void main() { float a = texture2D( map, gl_PointCoord ).a; gl_FragColor = vec4( vC * a * a * k * 2.6, 1.0 ); }`;
+
 /** Sheets of the page between the picture and what is written over it. */
 class Velos {
   constructor(canvas) {
@@ -73,12 +79,25 @@ class Velos {
   set(fade, colour, bars, hurt) { const op = (s, v) => { s.opacity = v; }, bar = (s, v) => { s.transform = `scaleY(${v})`; }; if (fade && colour !== this.colour) this.fade.d.style.background = '#' + (this.colour = colour).toString(16).padStart(6, '0'); this.put(this.fade, fade, op); this.put(this.up, bars / 0.12, bar); this.put(this.down, bars / 0.12, bar); this.put(this.hurt, hurt, op); }
 }
 
+/** A soft dark patch on the floor under each person: there is no map of shadows here, and without it they float. All of them in one order. */
+class Huellas {
+  constructor(scene) {
+    const n = 64, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('pie', this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
+    const m = this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'huellas', transparent: true, depthWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      vertexShader: 'attribute vec4 pie; varying vec3 vQ; void main() { vec4 v = viewMatrix * vec4( pie.xyz + position * pie.w + vec3( 0.0, 0.02, 0.0 ), 1.0 ); vQ = vec3( position.xz, 0.62 * ( 1.0 - smoothstep( 18.0, 28.0, - v.z ) ) ); gl_Position = projectionMatrix * v; }',
+      fragmentShader: 'varying vec3 vQ; void main() { float d = max( 0.0, 1.0 - dot( vQ.xy, vQ.xy ) ); gl_FragColor = vec4( 0.0, 0.0, 0.0, vQ.z * d * d ); }' })); m.frustumCulled = false; m.renderOrder = 1; m.raycast = () => {}; scene.add(m);
+  }
+  put(list, player, cam) { const A = this.at, D = A.array; let n = 0; const one = (a, me) => { const p = a.vis, r = a.char?.root; if (n >= A.count || !p || !r?.visible || a.hidden) return; if (!me && (!a.inView || (p.x - cam.x) ** 2 + (p.z - cam.z) ** 2 > 800)) return; D[n * 4] = p.x; D[n * 4 + 1] = p.y; D[n * 4 + 2] = p.z; D[n * 4 + 3] = 0.3 * (a.height ?? 1.7); n++; }; if (player) one(player, true); for (const a of list) one(a); this.mesh.geometry.instanceCount = n; this.mesh.visible = n > 0; if (n) { A.clearUpdateRanges(); A.addUpdateRange(0, n * 4); A.needsUpdate = true; } }
+}
+
 /** Takes the place of the chain of passes of js/gfx.js. */
 export class Ligera {
   constructor(gfx, canvas) {
-    teach(); this.gfx = gfx; this.velos = new Velos(canvas); this.said = ''; const size = this.size = { width: 1, height: 1 };
+    teach(); alumbra(); this.gfx = gfx; this.luz = new Rejilla(gfx); this.extra = []; this.velos = new Velos(canvas); this.said = ''; const size = this.size = { width: 1, height: 1 };
     this.composer = { passes: [], inputBuffer: size, outputBuffer: size, render: () => this.with(() => gfx.renderer.render(gfx.scene, gfx.camera)), setSize() {}, dispose() {} };
   }
+  /** The lights that anybody puts in the scene stay out of it: they are worked out point by point while they burn (js/rejilla.js). */
+  takes(scene) { const add = scene.add, me = this; scene.add = function (...L) { for (const o of L) if (o.isPointLight) me.extra.push(o); else if (!o.isLight) add.call(this, o); return this; }; this.huellas = new Huellas(scene); scene.onBeforeRender = () => this.luz.pose(); }
   /** Before the shaders of a place are made. */
   ready(scene) { todos(scene); }
   /** Runs fn with the renderer as it is for the picture; the locks and whoever paints a picture of their own find it as they expect it. */

@@ -11,12 +11,12 @@ import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
 import { Asoma } from './asoma.js';
 import * as PLIEGO from './pliego.js';
-import { gentio } from './gentio.js';
+import { gentio, mando } from './gentio.js';
 import { stride } from './zancada.js';
 import { ahorra } from './pases.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
-import { Ligera } from './ligera.js';
+import { Ligera, HALO_VS, HALO_FS } from './ligera.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -163,16 +163,16 @@ export class Gfx {
     if (!/[?&]orden=0/.test(location.search)) r.setOpaqueSort(PLIEGO.orden(r)); r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.light = Q.ligera ? new Ligera(this, canvas) : null;   // the light way, for phones: it is chosen at the start and stays
-    this.scene = new THREE.Scene();
+    this.scene = new THREE.Scene(); if (this.light) this.light.takes(this.scene);
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
     this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
-    gentio(r, this.scene);   // those down the street, all in one order
+    if (this.light) mando.solo = false; gentio(r, this.scene);   // those down the street, all in one order
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); this.scene.add(this.hemi);
-    const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0;
+    const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0 && !this.light;
     key.shadow.mapSize.set(Q.shadow || 512, Q.shadow || 512); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04;
     const sc = key.shadow.camera; sc.left = sc.bottom = -27; sc.right = sc.top = 27; sc.near = 1; sc.far = 110;
     this.scene.add(key, key.target);
@@ -183,7 +183,7 @@ export class Gfx {
     // the number of lights must not change, or every material is compiled again.
     this.pKey = new THREE.PointLight(0xffe4c4, 0, 7, 1.6); this.pRim = new THREE.PointLight(0xa9c6ff, 0, 5, 1.6); this.scene.add(this.pKey, this.pRim); this.subject = null; this.pK = 0;
     this.fillMats = new Set(); this.fillK = 1;
-    this.pool = []; for (let i = 0; i < Q.lights; i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
+    this.pool = []; for (let i = 0; i < (this.light ? 0 : Q.lights); i++) { const p = new THREE.PointLight(0xffb45e, 0, 12, 1.7); p.userData = { lamp: -1, k: 0 }; this.scene.add(p); this.pool.push(p); }
     this.scene.fog = new THREE.FogExp2(0x10163a, 0.02); this.scene.matrixWorldAutoUpdate = false;   // render() does it
 
     const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
@@ -251,6 +251,7 @@ export class Gfx {
     g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
     f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
     if (this.bloom) { this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold; } this.lightTone();
+    if (this.light) { this.envLuz = { up: C(m.env[0]), down: C(m.env[1]), k: m.envI * (1 + up) }; this.light.luz.sun(); for (const w of this.waters) w.material.uniforms.skyCol.value.set(m.horizon).lerp(C(m.top), 0.4); return; }
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: m.env[0], side: THREE.BackSide })));
@@ -280,7 +281,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect?.asoma.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.light?.luz.clear(); this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect?.asoma.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -293,7 +294,7 @@ export class Gfx {
       m.userData.fill = true; m.emissiveMap = m.map; m.emissive.setRGB(k * m.color.r, k * m.color.g, k * 1.12 * m.color.b); m.emissiveIntensity = this.fillK; m.needsUpdate = true; this.fillMats.add(m); } });
   }
   setLamps(lamps) {
-    this.lamps = lamps; for (const p of this.pool ?? []) if (p.userData.lamp >= lamps.length || p.userData.next >= lamps.length) { p.userData.lamp = p.userData.next = -1; p.userData.k = 0; p.intensity = 0; }   // a pool light may hold a number past the end of the new list
+    this.light?.luz.lamps(lamps); this.lamps = lamps; for (const p of this.pool ?? []) if (p.userData.lamp >= lamps.length || p.userData.next >= lamps.length) { p.userData.lamp = p.userData.next = -1; p.userData.k = 0; p.intensity = 0; }   // a pool light may hold a number past the end of the new list
     for (const o of [this.glow, this.pools]) if (o) { this.world.remove(o); o.geometry.dispose(); o.material.dispose(); } this.glow = this.pools = null;   // called again when a level adds shafts or changes a lamp: replace, never pile up
     if (!lamps.length) return;
     const n = lamps.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), c = new THREE.Color();
@@ -302,13 +303,13 @@ export class Gfx {
     const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,   // adds light and leaves alpha alone: later passes read it, and every halo showed its square
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
       // the halo is capped at a fifth of the picture's height whatever the resolution, and thins out when the lens is right beside the lamp, so a small screen is not whited out
-      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*${this.light ? '3.9' : '1.5'}/max(-mv.z,0.5), 2.0, min(${this.light ? '320.0, px*0.9' : '220.0, px*0.4'})); }`,   // the light way has no other glow than this one
-      fragmentShader: `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
+      vertexShader: this.light ? HALO_VS : `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, min(220.0, px*0.4)); }`,
+      fragmentShader: this.light ? HALO_FS : `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
     glow.frustumCulled = false; glow.renderOrder = 5; this.world.add(glow);
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const pools = this.pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, n);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V();
-    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = Math.min(clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)), (l.reach ?? 9) * 2); s.set(r, 1, r); m4.compose(V(l.pos.x, gy + 0.01 + (l.over ?? 0), l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
+    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = Math.min(clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)), (l.reach ?? 9) * 2); s.set(r, 1, r); if (this.light) s.set(0, 0, 0);   /* the grid of the light way lights the floor itself; a lamp that somebody carries writes its own pool again */ m4.compose(V(l.pos.x, gy + 0.01 + (l.over ?? 0), l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
     pools.frustumCulled = false; pools.renderOrder = 2; this.world.add(pools);
   }
 
@@ -398,6 +399,7 @@ export class Gfx {
     if (this.shaftMesh) this.shaftMesh.material.uniforms.time.value = this.time;
     for (const w of this.waters) { w.material.uniforms.time.value = this.time; w.material.uniforms.camPos.value.copy(this.camera.position); }
     if (this.glow) this.glow.material.uniforms.px.value = this.h * this.dpr * 0.5;
+    this.light?.luz.mira(dt, focus, this.light.extra);
     if (focus) {
       // the key light and its shadow follow the player, snapped to texels so shadows do not swim
       const t = this.key.target.position; stride(t, focus, this.keyDir, this.key.shadow);
@@ -431,7 +433,7 @@ export class Gfx {
   /** Runs fn with the renderer set as it is for the picture: a shader is made for where it draws. */
   onto(fn) { const r = this.renderer; if (this.light) { this.light.ready(this.scene); return this.light.with(fn); } r.setRenderTarget(this.composer.inputBuffer); return fn(); }
   /** The shaders of these materials, asked for before there is anything to draw with them: the driver makes them while the rest of the game loads. */
-  ask(L) { if (!juntos()) return; const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), geo = new THREE.PlaneGeometry(); for (const m of L) if (m?.isMaterial) S.add(new THREE.Mesh(geo, m)); S.add(new THREE.PointLight(0, 0));   // stands for the lamp Espe will carry (js/game.js): a shader is made for a number of lights
+  ask(L) { if (!juntos()) return; const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), geo = new THREE.PlaneGeometry(); for (const m of L) if (m?.isMaterial) S.add(new THREE.Mesh(geo, m)); if (!this.light) S.add(new THREE.PointLight(0, 0));   // stands for the lamp Espe will carry (js/game.js): a shader is made for a number of lights
     juntaTodo(S); try { this.onto(() => r.compile(S, this.camera, this.scene)); } catch (e) { console.warn('shaders of the materials:', e.message); } finally { r.setRenderTarget(was); } }
   /** The shaders of the place, asked for as soon as it stands: the driver makes them while its people are being dressed. warm() asks for the rest and waits. */
   early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { this.onto(() => r.compile(this.scene, this.camera)); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
