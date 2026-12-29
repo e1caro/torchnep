@@ -11,7 +11,7 @@ import numpy as np
 
 # from how many metres each measure is used, and how far (metres) it may stray: about one point of the picture of a phone (470 points to the radian)
 FROM = [0.0, 4.0, 12.0, 28.0]
-STRAY = [0.008, 0.018, 0.045, 0.1]
+STRAY = [0.008, 0.018, 0.045, 0.08]
 LOCK, ABSOLUTE, PRUNE, PERMISSIVE = 1, 4, 8, 32
 u32p, f32p = ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_float)
 
@@ -90,6 +90,20 @@ def main(where):
     tally = np.zeros((len(mats), len(FROM)), np.int64); np.add.at(tally, U_[:, 2], all_); print("   ", ", ".join(f"{mats[i]['name']}{'*' if mats[i]['holes'] else ''} {'/'.join(str(round(v / 1e3)) for v in tally[i])}" for i in np.argsort(-tally[:, 0])[:16]))
 
 
+def thinness(I, p):
+    """For each corner, how wide the loose bit is that it belongs to, across its second longest way; what is not long is as wide as it is long."""
+    _, w = np.unique(np.round(p * 2000).astype(np.int64), axis=0, return_inverse=True); w = w.reshape(-1); T = w[I.reshape(-1, 3)]; n = w.max() + 1; lab = np.arange(n)
+    while True:
+        m = lab[T].min(1); new = lab.copy()
+        for a in range(3): np.minimum.at(new, T[:, a], m)
+        new = new[new]
+        if (new == lab).all(): break
+        lab = new
+    lab = lab[w]; ids, inv = np.unique(lab, return_inverse=True); inv = inv.reshape(-1); c = np.bincount(inv).astype(float); mean = np.stack([np.bincount(inv, p[:, a]) / c for a in range(3)], 1); d = p - mean[inv]
+    C = np.stack([np.bincount(inv, d[:, a] * d[:, b]) / c for a in range(3) for b in range(3)], 1).reshape(-1, 3, 3); _, R = np.linalg.eigh(C); x = np.einsum("ij,ijk->ik", d, R[inv]); lo, hi = np.full((len(ids), 3), 1e9), np.full((len(ids), 3), -1e9)
+    np.minimum.at(lo, inv, x); np.maximum.at(hi, inv, x); s = np.sort(hi - lo, axis=1); return np.where(s[:, 2] > 6 * s[:, 1], s[:, 1], s[:, 2])[inv]
+
+
 def kind(m, P, N, U, C, I):
     I = clean(I, P)
     if not len(I): return None
@@ -97,10 +111,15 @@ def kind(m, P, N, U, C, I):
     r = np.empty(len(X), np.uint32); n = M.meshopt_generateVertexRemap(ptr(r, u32p), ptr(I, u32p), len(I), X.ctypes.data, len(X), X.shape[1] * 4); src = np.zeros(n, np.int64); used = np.flatnonzero(r != 0xFFFFFFFF)[::-1]; src[r[used]] = used
     Y = X[src]; p, A = np.ascontiguousarray(Y[:, :3]), np.ascontiguousarray(Y[:, 3:]); q = r[I]; long = (p.max(0) - p.min(0)).max(); out = []
     metres = 1.0 if m["rep"] and max(U.max(0) - U.min(0)) > 1.2 else 3.0   # pictures laid in metres, or a sheet of many small pictures
+    thin = thinness(q, p) if not m["holes"] else None
     for k, e in enumerate(STRAY):
         if m["holes"] or not len(q): s = q   # leaves: simplifying cards leaves no leaf
         else:
-            s = simplify(q, p, A, np.array([e * 0.8] * 3 + [metres * 0.5] * 2 + [e * 2.5] * 3, np.float32), e, ABSOLUTE | PRUNE | PERMISSIVE)
+            # a bar, a rail or a string does not stray more than half of what it is wide, or it would be gone; unless it is less than half a point of the picture anyway
+            t = thin[q[::3]]; own = np.where((t < 2 * e) & (t * 470 / max(FROM[k], 2) > 0.5), 2 ** (np.floor(np.log2(np.maximum(t, 1e-3)) * 2) / 2) / 2, 0); parts = []
+            for o in np.unique(own):
+                f = o or e; w = np.array([f * 0.8] * 3 + [metres * 0.5] * 2 + [f * 2.5] * 3, np.float32); parts.append(simplify(np.ascontiguousarray(q.reshape(-1, 3)[own == o].reshape(-1)), p, A, w, f, ABSOLUTE | PERMISSIVE | (0 if o else PRUNE)))
+            s = np.concatenate(parts)
             if not len(s) and long > e * 25 or len(s) > 0.8 * len(q): s = q   # not worth another list
         out.append(s); q = s
     return {"P": P, "src": src, "I": out}

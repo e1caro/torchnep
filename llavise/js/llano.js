@@ -50,6 +50,8 @@ export class Llano {
     // the spots: the bunches of each, as steps from one to the next in as few bytes as they need
     const R = H.spots, keys = read('keys'), turns = read('turns'), seen = read('seen'), on = new Uint8Array(H.bunches); this.where = new Map(); this.keys = []; const p3 = [0, 0, 0], eyes = this.part.eyes, Sp = H.spot; this.eyes = []; let bytes = new Uint8Array(R * 2400), e = 0; const T = this.at = new Uint32Array(R + 1);
     const raw = []; for (let s = 0; s < R; s++) raw.push([sig(keys()), sig(keys()), sig(keys())]); for (let s = 0; s < R; s++) { for (let a = 0; a < 3; a++) p3[a] += raw[s][a]; this.where.set(p3.join(), s); this.keys.push([...p3]); this.eyes.push(Array.from(eyes.subarray(s * 6, s * 6 + 6), (d, a) => p3[a % 3] * Sp + d / 10)); let b = -1; for (let n = turns(); n > 0; n--) { b += seen() + 1; on[b] ^= 1; } let last = -1; if (e + H.bunches * 2 > bytes.length) { const x = new Uint8Array(bytes.length * 1.5 + H.bunches * 2); x.set(bytes); bytes = x; } for (b = 0; b < on.length; b++) if (on[b]) { let d = b - last - 1; last = b; while (d > 127) { bytes[e++] = d & 127 | 128; d >>>= 7; } bytes[e++] = d; } T[s + 1] = e; }
+    // the boxes of air seen from each spot: what changes from one to the next, as lengths of what is alike and what is not
+    if (H.air) { const [nx, ny, nz] = H.air.n, nb = Math.ceil(nx * ny * nz / 8) * 8, rd = read('air'); let left = rd(), bit = 0; const B = new Uint8Array(nb / 8); this.airs = []; for (let s = 0; s < R; s++) { let i = 0; while (i < nb) { while (left === 0) { left = rd(); bit ^= 1; } const m = Math.min(left, nb - i); if (bit) for (let k = i; k < i + m; k++) B[k >> 3] ^= 1 << (k & 7); i += m; left -= m; } this.airs.push(B.slice()); } }
     this.seen = bytes.slice(0, e); this.data = { P, N: Nn, U, C }; this.part = null;
     for (const [key, b] of w.buckets) if (ours(b.mat)) { for (const G of b.geos) { for (const g of G) g.dispose(); G.length = 0; } w.buckets.delete(key); }
     return true;
@@ -64,7 +66,7 @@ export class Llano {
     this.lote = w.lote; this.root = w.root; const rows = this.rows = [...this.mats.keys()].map(m => { const r = this.lote?.cards?.of(m, !!colours(m), true) ?? null; return { m, r, team: this.team(r ? r.team.mat : m) }; }); for (let i = 0; i < this.H.pieces; i++) { const r = rows[this.mat[i]].r; if (r) card.fill(r.row, this.own[i], this.own[i + 1]); }
     g.setAttribute('position', plain(P, 3)); g.setAttribute('normal', four(N, true)); g.setAttribute('uv', plain(U, 2)); g.setAttribute('color', four(C, true)); g.setAttribute('ficha', plain(card, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); this.data = null;
     this.most = 0; let e = 0; const S = this.start, M = this.H.measures; for (let s = 0; s < this.H.spots; s++) { let t = 0; this.each(s, b => { const i = this.of[b], f = this.first[this.kind[i] * M] + b - this.bun[i]; t += S[f + 1] - S[f]; }); e = Math.max(e, t); } this.most = e; g.setIndex(new THREE.BufferAttribute(new Uint32Array(e), 1)); g.index.setUsage(THREE.DynamicDrawUsage); g.setDrawRange(0, 3);
-    const L = this.lote, cull = L.cull, expel = L.expel; L.cull = (cam, o) => { if (!o?.plain) this.look(cam); cull.call(L, cam, o); }; L.expel = r => { const x = this.rows.find(x => x.r === r); if (x) { x.r = null; x.team = this.team(x.m); this.spot = -1; } expel.call(L, r); }; this.P = null;
+    const L = this.lote; L.llano = this; const cull = L.cull, expel = L.expel; L.cull = (cam, o) => { if (!o?.plain) this.look(cam); cull.call(L, cam, o); }; L.expel = r => { const x = this.rows.find(x => x.r === r); if (x) { x.r = null; x.team = this.team(x.m); this.spot = -1; } expel.call(L, r); }; this.P = null;
   }
   team(mat) {
     let t = this.teams.find(t => t.mat === mat); if (t) return t; const L = new Stretches(PARTS + 4), m = new THREE.Mesh(this.geo, mat); t = { mat, L, m, k: this.teams.length, parts: [] }; this.teams.push(t); m.name = 'llano'; m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.raycast = () => {}; m.onBeforeRender = () => lista(L); m.onAfterRender = () => lista(null); this.root.add(m); return t;
@@ -77,6 +79,14 @@ export class Llano {
     const s = this.where.get([Math.floor(x / S), Math.floor(y / S), Math.floor(z / S)].join()); if (s !== undefined) return s; let best = -1, less = 1e9; for (let i = 0; i < this.keys.length; i++) { const q = this.keys[i], dx = Math.max(q[0] * S - x, 0, x - (q[0] + 1) * S), dy = Math.max(q[1] * S - y, 0, y - (q[1] + 1) * S), dz = Math.max(q[2] * S - z, 0, z - (q[2] + 1) * S), d = dx * dx + dy * dy + dz * dz; if (d < less) { less = d; best = i; } }
     if (less > 1 && this.lost.size < 400) { const k = [x, y, z].map(v => Math.round(v * 2) / 2), n = k.join(); if (!this.lost.has(n)) { this.lost.set(n, k); if (this.lost.size < 4) console.log('llano: nobody looked from here before', this.place, n); } }   // a camera of the story: tools/llano/ojos/<place>.json
     return best;
+  }
+  /** Whether anything within r of a point can be seen from where the camera is: not when walls hide the air all round it. Doors and whatever else can move hide nothing. */
+  sees(x, y, z, r = 0.5) { return this.shows([x - r, y - r, z - r, x + r, y + r, z + r], x, y, z); }
+  /** Whether a thing in this box (six numbers) is worth drawing for an eye at x, y, z: not when walls hide it, nor when it is a point or two of the picture. */
+  shows(q, x, y, z) {
+    const r = Math.max(q[3] - q[0], q[4] - q[1], q[5] - q[2]) / 2, a = (q[0] + q[3]) / 2, b = (q[1] + q[4]) / 2, c = (q[2] + q[5]) / 2; if (r * r < ((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2) * 16e-6) return false;
+    const B = this.airs?.[this.spot]; if (!B) return true; const { from: f, n, size: s } = this.H.air, u = v => Math.floor(v / s), a0 = u(q[0] - f[0]), a1 = u(q[3] - f[0]), b0 = u(q[1] - f[1]), b1 = u(q[4] - f[1]), c0 = u(q[2] - f[2]), c1 = u(q[5] - f[2]);
+    if (a0 < 0 || b0 < 0 || c0 < 0 || a1 >= n[0] || b1 >= n[1] || c1 >= n[2]) return true; for (let c = c0; c <= c1; c++) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const k = (c * n[0] + a) * n[1] + b; if (B[k >> 3] >> (k & 7) & 1) return true; } return false;
   }
   /** Writes the list of the spot, if it is another, and picks what the camera has before it. */
   look(cam) {

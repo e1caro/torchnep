@@ -97,7 +97,13 @@ export class Actor {
     if (this.lag <= 0) return; const far = this.far, few = this.sys.turns.few, big = few ? 0.26 : 0.1, n = this.eng.fast ? 1 : Math.min(few ? 2 : 6, Math.max(1, Math.ceil(this.lag / big - 0.01))), step = Math.min(big, this.lag / n); this.lag = 0;
     for (let i = 0; i < n; i++) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
-  get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
+  get head() { const p = this.pose, s = p && p !== 'hold' && p !== 'listen' && p !== 'point' ? this.skull() : null; return s ? V(this.vis.x + s.x, this.vis.y + s.y, this.vis.z + s.z) : V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
+  /** Whoever sits, kneels or lies has the head somewhere else: where the bone is, measured from the feet, ten times a second. */
+  skull() {
+    const S = this._sk ??= { t: -9, bone: undefined, d: V() }, r = this.char?.root; if (!r) return null; if (S.bone === undefined) { S.bone = null; r.traverse(o => { if (!S.bone && o.isBone && /head$/i.test(o.name)) S.bone = o; }); } if (!S.bone) return null;
+    const now = this.sys?.time ?? 0; if (Math.abs(now - S.t) > 0.1) { S.t = now; S.bone.updateWorldMatrix(true, false); const m = S.bone.matrixWorld.elements, w = r.matrixWorld.elements; S.d.set(m[12] - w[12], m[13] - w[13] + 0.05, m[14] - w[14]); }
+    return S.d.y > 0.1 && S.d.y < this.height * 1.1 && Math.hypot(S.d.x, S.d.z) < this.height ? S.d : null;
+  }
   dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); if (this.block) this.eng.nav.removeAgent(this.block); this.agent = this.block = null; }
 }
 
