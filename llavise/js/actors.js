@@ -111,6 +111,8 @@ export class Actor {
     return S.d.y > 0.1 && S.d.y < this.height * 1.1 && Math.hypot(S.d.x, S.d.z) < this.height ? S.d : null;
   }
   dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); if (this.block) this.eng.nav.removeAgent(this.block); this.agent = this.block = null; }
+  /** Puts the light p in the lantern that they hold; whoever holds none, f metres before them, k to a side and y above the floor. */
+  farol(p, f, k, y) { if (this.char?.lampAt?.(p) && p.distanceToSquared(this.vis) < 9 && p.y > this.vis.y + 0.4) return p; const S = Math.sin(this.yaw), C = Math.cos(this.yaw); return p.set(this.vis.x + S * f + C * k, this.vis.y + y, this.vis.z + C * f - S * k); }
 }
 
 // ---------- pursuers ----------
@@ -189,8 +191,6 @@ export class Enemy extends Actor {
   /** The lantern: 0 cold and steady, 1 looking, 2 the alarm (it flashes red and white, and the blade is out). The figure shows it if it knows how. */
   alarm(n) { this.alarmLevel = n; try { this.char.setAlarm?.(n); } catch (e) { /* a figure without a lantern */ } }
   get state() { const f = this.fsm; for (const n of ['chase', 'suspect', 'search', 'stunned', 'lured', 'caught', 'still', 'patrol']) if (f.in(n)) return n; return 'patrol'; }
-  /** Puts the light p in the lantern that they hold; whoever holds none, f metres before them, k to a side and y above the floor. */
-  farol(p, f, k, y) { if (this.char?.lampAt?.(p) && p.distanceToSquared(this.vis) < 9 && p.y > this.vis.y + 0.4) return p; const S = Math.sin(this.yaw), C = Math.cos(this.yaw); return p.set(this.vis.x + S * f + C * k, this.vis.y + y, this.vis.z + C * f - S * k); }
   /** Something made a noise at p that carries r metres. */
   noise(p, r) { if (this.deaf || this.passive || this.fsm.in('chase') || this.fsm.in('stunned')) return; if (this.pos.distanceTo(p) < r * this.hear) { this.last = V(p.x, p.y, p.z); if (!this.fsm.in('lured')) this.fsm.changeTo('lured'); else if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.requestMoveTarget(c); } } }
   stun(sec = 3, from = null) { if (this.passive) return; this.stunFor = sec; if (from) this.last = V(from.x, from.y, from.z); this.fsm.changeTo('stunned'); }
