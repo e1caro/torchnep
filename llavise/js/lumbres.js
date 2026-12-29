@@ -5,15 +5,16 @@ import { Soplo } from './soplo.js';
 /** Who plays: the camera, and the people whose hair stands among the halos. js/turnos.js puts it here. */
 export const casa = { eng: null };
 const OWN = THREE.Object3D.prototype, AWAY = 0;
-const plain = o => { const m = o.material; return o.isSprite && !o.children.length && !o.renderOrder && o.onBeforeRender === OWN.onBeforeRender && o.center.x === 0.5 && o.center.y === 0.5 && m.blending === THREE.AdditiveBlending && m.transparent && !m.depthWrite && m.depthTest && m.sizeAttenuation && !m.alphaMap && !m.rotation; };
-const veil = o => { const m = Array.isArray(o.material) ? o.material.find(x => x.transparent) : o.material; return (o.isMesh || o.isSprite || o.isPoints || o.isLine) && m?.transparent && m.blending !== THREE.AdditiveBlending && !o.renderOrder && o.name !== 'soplo'; };
+const adds = m => m._suma || m.blending === THREE.AdditiveBlending;   // on phones what adds light has another name (js/ligera.js, suma)
+const plain = o => { const m = o.material; return o.isSprite && !o.children.length && !o.renderOrder && o.onBeforeRender === OWN.onBeforeRender && o.center.x === 0.5 && o.center.y === 0.5 && adds(m) && m.transparent && !m.depthWrite && m.depthTest && m.sizeAttenuation && !m.alphaMap && !m.rotation; };
+const veil = o => { const m = Array.isArray(o.material) ? o.material.find(x => x.transparent) : o.material; return (o.isMesh || o.isSprite || o.isPoints || o.isLine) && m?.transparent && !adds(m) && !o.renderOrder && o.name !== 'soplo'; };
 export class Lumbres {
   constructor(group) { this.group = group; this.sets = new Map(); this.veils = []; }
   /** Who is there, after something has joined or left the place. True: a cloud has joined it now, and the list has to be made again. */
   enlist(Q) {
     const by = new Map(); this.veils.length = 0; Q.list.forEach((o, k) => { if (plain(o)) (by.get(o.material) ?? by.set(o.material, []).get(o.material)).push([o, k]); else if (veil(o)) this.veils.push({ o, k, 0: new THREE.Vector3(), 1: 0 }); });
     for (const [m, s] of this.sets) if (by.get(m)?.length !== s.L.length || by.get(m).some(([o], i) => o !== s.L[i][0])) this.undo(m); else s.L = by.get(m);
-    for (const [m, L] of by) { if (L.length < 3 || this.sets.has(m)) continue; const cloud = new Soplo(L.length, { map: m.map, color: m.color, blending: m.blending, fog: m.fog, toneMapped: m.toneMapped }); cloud.name = 'halos'; this.sets.set(m, { L, cloud, mask: L.map(([o]) => o.layers.mask) }); for (const [o] of L) o.layers.mask = AWAY; this.group.add(cloud); }
+    for (const [m, L] of by) { if (L.length < 3 || this.sets.has(m)) continue; const cloud = new Soplo(L.length, { map: m.map, color: m.color, blending: THREE.AdditiveBlending, fog: m.fog, toneMapped: m.toneMapped }); cloud.name = 'halos'; this.sets.set(m, { L, cloud, mask: L.map(([o]) => o.layers.mask) }); for (const [o] of L) o.layers.mask = AWAY; this.group.add(cloud); }
     return Q.stale;
   }
   undo(m) { const s = this.sets.get(m); if (!s) return; s.L.forEach(([o], i) => { if (o.layers.mask === AWAY) o.layers.mask = s.mask[i]; }); s.cloud.quita(); this.sets.delete(m); }

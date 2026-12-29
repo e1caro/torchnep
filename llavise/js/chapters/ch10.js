@@ -35,11 +35,11 @@ const charge = (b, at, speed) => { if (b.mood !== 'charge' || !b.path) b.rt = Ma
 function shoulder(g, b) {
   tick(g, dt => { if (b.hidden) return; const p = g.player.pos; for (const q of b.s.points) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d < 1.3 && d > 0.01 && Math.abs(p.y + 0.9 - q.y) < 1.8) { const k = (1.3 - d) * 60 * dt; g.player.wish.x += dx / d * k; g.player.wish.z += dz / d * k; } } }, 'shoulder');
 }
-/** The Cuélebre as somebody who can speak: a stand-in the story book can film. */
+/** The Cuélebre as somebody who can speak: a stand-in the story book can film. Its head is a new vector each time, as everybody's: whoever looks at it works on the one they are given. */
 function voice(g, b) {
-  const p = { id: 'cuelebre', kind: 'cuelebre', height: 4.6, speed: 0, yaw: Math.PI / 2, pos: V(), vis: V(), head: V(), talk: false, setTalk(v) { p.talk = v; }, setPose() {}, face() {}, stop() {}, hide() {}, walkTo() { return Promise.resolve(); }, dispose() {} };
+  const p = { id: 'cuelebre', kind: 'cuelebre', height: 4.6, speed: 0, yaw: Math.PI / 2, pos: V(), vis: V(), get head() { return b.pos.clone().setY(b.pos.y + 0.15); }, talk: false, setTalk(v) { p.talk = v; }, setPose() {}, face() {}, stop() {}, hide() {}, walkTo() { return Promise.resolve(); }, dispose() {} };
   g.actors.by.cuelebre = p; let k = 0;
-  tick(g, dt => { p.head.copy(b.pos); p.head.y += 0.15; p.pos.copy(b.pos); p.pos.y -= b.y; p.vis.copy(p.pos); p.yaw = Math.atan2(b.dir.x, b.dir.z); k = p.talk ? 0.12 + 0.14 * Math.abs(Math.sin(g.time * 7.3) * Math.sin(g.time * 2.9)) : k * (1 - Math.min(1, dt * 8)); }, 'voice');
+  tick(g, dt => { p.pos.copy(b.pos); p.pos.y -= b.y; p.vis.copy(p.pos); p.yaw = Math.atan2(b.dir.x, b.dir.z); k = p.talk ? 0.12 + 0.14 * Math.abs(Math.sin(g.time * 7.3) * Math.sin(g.time * 2.9)) : k * (1 - Math.min(1, dt * 8)); }, 'voice');
   const up = b.s.update; b.s.update = (...a) => { up(...a); if (b.s.jaw) b.s.jaw.rotation.x += k; };
 }
 /** Fold a shop front out across the street, like a drawer. */
