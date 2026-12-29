@@ -1,0 +1,24 @@
+# What a Roman money changer has on his counter, 2.3 x 0.6: piles of coins, a balance with two pans and its weights, a bound strongbox, a wax tablet. Stands on 0
+def bronze(m) = m | mat("bronce",color=(0.5,0.35,0.2),metallic=0.9,roughness=0.5)
+def silver(m) = m | mat("plata",color=(0.7,0.7,0.72),metallic=1,roughness=0.4)
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+S = 22 if LOD==0 else (12 if LOD==1 else 7)
+def coin(r,h) = revolve([(0,0),(r*0.96,0),(r,h*0.5),(r*0.95,h),(0,h)],segs=16)
+def pile(x,y,n,r,h) = [coin(r,h) | move(x+0.003*sin(i*5.3+x*9),y+0.003*cos(i*3.7+y*7),i*h) for i in range(n)] if LOD==0 else [cyl(r,n*h,segs=S,z0=0) | move(x,y,0)]
+_pb = [(-1.02,-0.1,14),(-0.93,0.06,9),(-0.85,-0.13,5),(-0.76,0.03,17),(-0.63,-0.09,7),(0.42,-0.14,6),(0.52,0.02,12)]
+_ps = [(-0.52,0.05,10),(-0.45,-0.12,4),(0.33,0.05,8),(0.62,-0.12,15),(0.71,0.05,3)]
+_bronces = [m for (x,y,n) in _pb for m in pile(x,y,n,0.029,0.0062)]
+_platas = [m for (x,y,n) in _ps for m in pile(x,y,n,0.023,0.0055)]
+_lb = [coin(0.029,0.0062) | rot(0,8,i*40) | move(-0.70+0.045*i+0.02*sin(i*4),-0.2+0.03*sin(i*7),0.002) for i in range(5)] if LOD==0 else []
+_ls = [coin(0.023,0.0055) | move(0.25+0.06*i,-0.21+0.025*sin(i*5),0) for i in range(4)] if LOD==0 else []
+# the balance: foot, pillar, beam with its needle, two pans on three chains each
+_f = revolve([(0,0),(0.085,0),(0.088,0.01),(0.07,0.02),(0.03,0.03),(0.014,0.05),(0.018,0.075),(0.011,0.1),(0.009,0.3),(0.014,0.32),(0.017,0.335),(0.009,0.35),(0.012,0.375),(0,0.39)],segs=S+8)
+_be = loft([(-0.2,ellipse2d(0.004,0.005,segs=8)),(-0.12,ellipse2d(0.005,0.007,segs=8)),(0,ellipse2d(0.007,0.013,segs=8)),(0.12,ellipse2d(0.005,0.007,segs=8)),(0.2,ellipse2d(0.004,0.005,segs=8))]) | rot(0,90,0) | rot(0,5,0) | move(0,-0.014,0.345)
+def pan(x,z) = [revolve([(0,0),(0.045,0.004),(0.068,0.018),(0.0695,0.0175),(0.046,0.0015),(0,-0.003)],segs=S+8) | move(x,-0.014,z)] + [tube([(x+0.066*cos(a),-0.014+0.066*sin(a),z+0.017),(x,-0.014,z+0.2)],r=0.0013,segs=5 if LOD==0 else 3) for a in [0.3,2.4,4.5]]
+balanza = bronze(union(_bronces + _lb + [_f, _be, cyl(0.005,0.034,segs=8,axis=y,at=(0,-0.008,0.345))] + pan(-0.198,0.162) + pan(0.198,0.128)))
+pesas = silver(union(_platas + _ls + [coin(0.023,0.0055) | move(-0.198+0.02*cos(i*2.1),-0.014+0.02*sin(i*2.1),0.164+0.0045*i) for i in range(3)] + [revolve([(0,0),(0.015*k,0),(0.017*k,0.008*k),(0.017*k,0.024*k),(0.009*k,0.03*k),(0.006*k,0.034*k),(0.009*k,0.04*k),(0,0.045*k)],segs=S) | move(0.1+0.045*i,0.12,0) for (i,k) in [(0,1.5),(1,1.25),(2,1.0),(3,0.8)]]))
+# strongbox and tablet
+_bx = [box(0.3,0.2,0.13,at=(0.98,0.02,0.065)), box(0.31,0.21,0.045,at=(0.98,0.02,0.156))]
+_bx = [bevel(m,all,0.005,segs=2) for m in _bx] if LOD==0 else _bx
+cofre = wood(union(_bx + [box(0.15,0.2,0.012,at=(-0.28,-0.12,0.006)) | cut(box(0.125,0.175,0.01,at=(-0.28,-0.12,0.0135)))]))
+cintas = bronze(union([box(0.022,0.216,0.186,at=(0.98+s*0.1,0.02,0.0905)) for s in [-1,1]] + [box(0.05,0.008,0.06,at=(0.98,-0.0835,0.13))] + [cyl(0.003,0.13,segs=6,axis=x,at=(-0.27,-0.23,0.004))]))

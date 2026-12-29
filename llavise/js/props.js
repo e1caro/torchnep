@@ -1,13 +1,14 @@
 // Props of Llavisé: orange trees, lamps, the Thursday market, pottery, signs, keys. Procedural geometry only.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from './core.js';
 import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 import { huella, toma, apunta } from './astc.js';
-import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo } from './objetos.js';
+import { llena, papeles, fardos, pila } from './libros.js';
+import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -139,7 +140,7 @@ class Build {
     f(this); this.m = this.stack.pop(); return this;
   }
   pt(x, y, z) { return V(x, y, z).applyMatrix4(this.m).toArray(); }
-  light(x, y, z, intensity = 1, range = 9, color = WARM) { this.ud.lights.push({ pos: this.pt(x, y, z), color, intensity, range }); }
+  light(x, y, z, intensity = 1, range = 9, color = WARM, glow = null) { this.ud.lights.push({ pos: this.pt(x, y, z), color, intensity, range, ...(glow && { glow: this.pt(...glow) }) }); }   // glow: where its halo is seen, if not where its light comes from
   col(sx, sy, sz, x, y, z, rotY = 0) { this.ud.colliders.push({ type: 'box', size: [sx, sy, sz], pos: [x, y, z], rotY }); }
   group(name) {
     const G = new THREE.Group(); G.name = name;
@@ -325,7 +326,7 @@ export function makeProps(M) {
   const CLAY = clayMaterial(); // M.barro and M.teja carry floor and roof tile patterns, wrong on a pot
   const GRIT = lazy(() => clayMaterial('#a39a88', '70,62,52', '225,215,195', 'asperon')); // whetstone
   const PZ = Object.fromEntries(Object.entries(M.piezas ?? {}).map(([n, g]) => [n, Q.level === 'low' && (!half() || /^farol$|^brazo/.test(n)) && M.piezas[n + '_l'] || g])), piece = (b, n, ...at) => PZ[n] ? (b.add(M.enseres, (plain() && (M.piezas[n + '_l'] || PZ[n + '_m']) || PZ[n]).clone(), ...at), true) : false;   // sculpted pieces, all of one material; false: not there, build it here
-  const OB = objetos(M);   // the things seen from half a metre (js/objetos.js)
+  const OB = objetos(M), FM = formas(M);   // the things seen from half a metre (js/objetos.js)
   const P = { wind }; // the game sets P.wind.value = seconds, and leaves stir
   // A district is over: its street signs' pictures go with it (each text is its own picture; the next district paints its own).
   P.release = () => { for (const [k, m] of cache) if (k.startsWith('placa|')) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); cache.delete(k); } };
@@ -424,6 +425,135 @@ export function makeProps(M) {
     { const k = G.nv; G.room(sides + 2, sides * 3); G.v(0, 0, 0, 0, -1, 0, 0, 0); for (let i = 0; i <= sides; i++) { const a = i / sides * TAU, q = r - 0.012 + pie; G.v(cos(a) * q, 0.001, sin(a) * q, 0, -1, 0, cos(a) * q * 1.4, sin(a) * q * 1.4); } for (let i = 0; i < sides; i++) G.t(k, k + 1 + i, k + 2 + i); }
     b.add(M.marmol, G.geometry()); return b.group('tambor');
   };
+  /** A chest of planks with a round lid, bound in iron: w along X, its front to +Z, standing on y 0. Solid. */
+  P.arca = ({ w = 1.3, d = 0.6, h = 0.62 } = {}) => {   // tools/sculta/arca.sculta
+    const b = new Build(); b.col(w, h, d, 0, h / 2, 0); if (!FM.put(b, 'arca', 0, 0, 0, 0, 0, 0, [w / 1.4, h / 0.66, d / 0.62])) { b.add(M.madera, box(w, h * 0.66, d), 0, h * 0.33, 0); b.add(M.madera, tube([[-w / 2, h * 0.66, 0], [w / 2, h * 0.66, 0]], h * 0.34, 10, { cap: true })); } return b.group('arca');
+  };
+  /** Any shape of tools/sculta by its name, standing as its file says. s: its size; as: other materials for its parts ({ bronce: 'hierro' }); step 1: a level lighter; solid: a box as big as it is, [w, h, d] of your own, or none. */
+  P.forma = (name, { s = 1, as = {}, step = 0, solid = false } = {}) => {
+    const b = new Build(); FM.put(b, name, 0, 0, 0, 0, 0, 0, s, { step, as: Object.fromEntries(Object.entries(as).map(([k, m]) => [k, M[m] ?? m])) });
+    if (solid) { if (Array.isArray(solid)) b.col(...solid, 0, solid[1] / 2, 0); else { const B = FM.size(name); if (!B.isEmpty()) b.col((B.max.x - B.min.x) * s, (B.max.y - B.min.y) * s, (B.max.z - B.min.z) * s, (B.max.x + B.min.x) / 2 * s, (B.max.y + B.min.y) / 2 * s, (B.max.z + B.min.z) / 2 * s); } } return b.group(name);
+  };
+  /** One board, a x c x e, about its middle, with its edges eased (low: plain): its grain runs along it and never shows a seam. i picks its plank. */
+  const tabla = (a, c, e, i = 0, r = 0.004, pw = 0.14) => {
+    const g = half() || plain() ? box(a, c, e) : cuboid(a, c, e, r), U = g.attributes.uv; let m = 0.001; for (let k = 0; k < U.count; k++) m = max(m, abs(U.getX(k))); const q = min(1, 0.42 * pw / m), o = ((i * 5) % 8 + 0.5) * pw; for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * q + o, U.getY(k) + i * 0.37); return g;
+  };
+  /** A shop's counter, w x h x d, its front to +Z, its foot on y 0: a plinth, bays of raised panels between posts, a moulding, a top (marmol, madera or plata) that stands out, and with rail a brass bar for the feet. Solid. */
+  P.mostrador = ({ w = 2, h = 1, d = 0.6, top = 'marmol', mat = 'madera', rail = false, bays = 0 } = {}) => {
+    const b = new Build(), W = M[mat], n = bays || max(2, round(w / 0.64)), pw = mat === 'madera' ? 0.14 : 0.12, D = d / 2, T = 0.038, H = h - T; let k = 0; b.col(w, h, d, 0, h / 2, 0);
+    if (plain()) { b.add(W, box(w - 0.03, H, d - 0.03), 0, H / 2, 0); b.add(M[top], box(w + 0.05, T, d + 0.05), 0, h - T / 2, 0); return b.group('mostrador'); }
+    const put = (a, c, e, x, y, z, ry = 0, r = 0.004) => b.add(W, tabla(a, c, e, ++k, r, pw), x, y, z, 0, ry, 0);
+    put(w - 0.05, 0.1, d - 0.06, 0, 0.05, 0, 0, 0.006); put(w - 0.036, 0.018, d - 0.045, 0, 0.109, 0, 0, 0.007); put(w - 0.1, H - 0.14, d - 0.12, 0, 0.1 + (H - 0.14) / 2, -0.01);
+    const side = (L, m, ry, z) => b.at(0, 0, 0, 0, ry, 0, 1, () => { const lo = 0.119, hi = H - 0.052, ph = hi - lo, s = 0.07, bay = (L - s) / m; for (let i = 0; i <= m; i++) put(s, ph, 0.05, -L / 2 + s / 2 + i * bay, lo + ph / 2, z - 0.027);
+      for (let i = 0; i < m; i++) { const x = -L / 2 + s / 2 + (i + 0.5) * bay, q = bay - s - 0.001; put(q, 0.08, 0.04, x, lo + 0.04, z - 0.032); put(q, 0.065, 0.04, x, hi - 0.0325, z - 0.032); const y = (lo + 0.08 + hi - 0.065) / 2, qh = ph - 0.146; put(q - 0.016, qh - 0.016, 0.012, x, y, z - 0.046, 0, 0.005); put(q - 0.09, qh - 0.09, 0.022, x, y, z - 0.04, 0, half() ? 0 : 0.012); } });
+    side(w - 0.03, n, 0, D - 0.005); for (const s of [-1, 1]) side(d - 0.06, 1, s * PI / 2, w / 2 - 0.012);
+    put(w - 0.012, 0.022, d - 0.02, 0, H - 0.041, 0, 0, 0.008); put(w + 0.012, 0.03, d + 0.008, 0, H - 0.015, 0, 0, 0.011);
+    if (top === 'madera' || top === 'maderaClara') { const m = max(2, round(d / 0.2)); for (let i = 0; i < m; i++) b.add(M[top], tabla(w + 0.06, T, (d + 0.06) / m - 0.002, 40 + i, 0.006, top === 'madera' ? 0.14 : 0.12), 0, h - T / 2, (i + 0.5 - m / 2) * (d + 0.06) / m); } else b.add(M[top], half() ? box(w + 0.07, T, d + 0.07) : cuboid(w + 0.07, T, d + 0.07, 0.01), 0, h - T / 2, 0);
+    if (rail) { b.add(M.oro, tube([[-w / 2 + 0.04, 0.17, D + 0.13], [w / 2 - 0.04, 0.17, D + 0.13]], 0.019, half() ? 7 : 16, { cap: true })); for (let i = 0; i <= n; i += 2) { const x = -w / 2 + 0.05 + i * (w - 0.1) / n; b.add(M.oro, tube([[x, 0.2, D - 0.01], [x, 0.2, D + 0.06], [x, 0.17, D + 0.13]], 0.011, half() ? 5 : 10)); if (!half()) b.add(M.oro, new THREE.CylinderGeometry(0.03, 0.033, 0.012, 18), x, 0.2, D, PI / 2); } }
+    return b.group('mostrador');
+  };
+  /** Shelves full of writing, w x h x d, their front to +Z, their foot on y 0: que 'archivo' (ledgers, bundles, boxes) or 'biblioteca' (books). bays: between uprights; rows: boards one over another; huecos: places left free, [row, from, to] in metres. Solid. */
+  P.estante = ({ w = 2, h = 2.4, d = 0.36, rows = 0, bays = 0, que = 'archivo', seed = 1, mat = 'maderaClara', back = true, huecos = [] } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, n = rows || max(2, round(h / 0.46)), m = bays || max(1, round(w / 1.25)), T = 0.03, D = d / 2, foot = 0.07, step = (h - foot - T) / n, ys = Array.from({ length: n }, (_, i) => foot + T + i * step); let k = seed * 3; b.col(w, h, d, 0, h / 2, 0);
+    const put = (a, c, e, x, y, z, r = 0.004) => b.add(W, plain() ? box(a, c, e) : tabla(a, c, e, ++k, r, pw), x, y, z);
+    if (back) b.add(M.madera, box(w - 0.01, h - 0.02, 0.012, { skip: 'xXyY' }), 0, h / 2, -D + 0.007);
+    for (let i = 0; i <= m; i++) { const x = -w / 2 + T / 2 + i * (w - T) / m; put(T, h, d, x, h / 2, 0); if (!plain() && !half()) put(T + 0.016, h - 0.002, 0.014, x, h / 2, D + 0.0072, 0.005); }
+    const bay = (w - T) / m; for (let i = 0; i < m; i++) { const x = -w / 2 + T / 2 + (i + 0.5) * bay; for (let j = 0; j <= n; j++) put(bay - T - 0.001, T, d - 0.02, x, foot + T / 2 + j * step, 0); put(bay - T - 0.001, foot - 0.004, 0.02, x, foot / 2, D - 0.03);
+      b.at(x, 0, 0, 0, 0, 0, 1, () => b.add(papeles(), llena({ w: bay - T - 0.006, ys, alto: step - T, hondo: d - 0.09, front: D - 0.035, que, seed: seed * 7 + i, huecos: huecos.map(([r, p, q]) => [r, p - x, q - x]) }))); }
+    if (!plain() && !half()) { put(w + 0.03, 0.022, d + 0.03, 0, h + 0.01, 0.006, 0.008); for (let i = 0; i < m; i++) for (let j = 1; j < n; j++) for (const s of [-1, 1]) b.add(M.hierro, new THREE.SphereGeometry(0.005, 6, 4, 0, TAU, 0, PI / 2), -w / 2 + T / 2 + (i + (s > 0 ? 1 : 0)) * bay, foot + T / 2 + j * step, D + 0.0142, PI / 2); }
+    return b.group('estante');
+  };
+  /** A plain bench, w long, h high, d deep: a thick seat of one or two boards, two feet cut from a board with a notch, a rail between them pegged through. Solid. */
+  P.banca = ({ w = 1.6, h = 0.46, d = 0.38, mat = 'madera', seed = 1 } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, n = d > 0.34 ? 2 : 1, T = 0.045; let k = seed * 5; b.col(w, h, d, 0, h / 2, 0); if (plain()) { b.add(W, box(w, T, d), 0, h - T / 2, 0); for (const s of [-1, 1]) b.add(W, box(T, h - T, d * 0.8), s * w * 0.36, (h - T) / 2, 0); return b.group('banca'); }
+    for (let i = 0; i < n; i++) b.add(W, tabla(w - 0.006 * (i % 2), T, d / n - 0.003, ++k, 0.006, pw), 0, h - T / 2, (i + 0.5 - n / 2) * d / n);
+    for (const s of [-1, 1]) { const x = s * w * 0.36, H = h - T - 0.001; for (const q of [-1, 1]) b.add(W, tabla(0.042, H, d * 0.3, ++k, 0.005, pw), x, H / 2, q * d * 0.25, q * -0.05); b.add(W, tabla(0.044, H * 0.45, d * 0.3, ++k, 0.003, pw), x, H * 0.775, 0); b.add(W, tabla(0.05, 0.06, 0.03, ++k, 0.004, pw), x + s * 0.045, H * 0.6, 0); }
+    b.add(W, tabla(w * 0.72 - 0.046, 0.075, 0.03, ++k, 0.004, pw), 0, (h - T - 0.001) * 0.6, 0); return b.group('banca');
+  };
+  /** Rope laid down in a coil, r wide, n turns of thickness t, with its loose end on the ground. Not solid. */
+  const ropes = new Map(), hilo = (P, r) => cabo(P, r, plain() || half() ? { sides: 6 } : Q.level === 'med' ? { sides: 8, step: 0.7 } : { sides: 11, step: 0.5 });
+  P.soga = ({ r = 0.46, n = 6, t = 0.05, seed = 1 } = {}) => {
+    const b = new Build(), key = [r, n, t, seed, plain(), Q.detail, Q.level].join(); if (!ropes.has(key)) { const R = rng(seed * 17 + 3), k = plain() || half() ? 14 : 28, A = [], w = Array.from({ length: n + 2 }, () => R.r(-0.03, 0.03)); for (let i = 0; i <= n * k; i++) { const a = i / k * TAU, j = i / k, f = j - floor(j), q = r + w[floor(j)] * (1 - f) + w[floor(j) + 1] * f + (floor(j) % 2 ? -t * 0.5 : 0); A.push([cos(a) * q, t + max(0, j - 0.6) * t * 1.62, sin(a) * q]); } for (let i = 1; i < 7; i++) A.unshift([r + 0.05 * i * i * 0.35, t, -0.13 * i - 0.01 * i * i * (seed % 3)]); ropes.set(key, hilo(A, t)); }
+    b.add(M.cuerda, ropes.get(key)); return b.group('soga');
+  };
+  /** A rope hung from a to b ([x, y, z]), t thick, sag deep in the middle. Not solid. */
+  P.cabo = ({ a, b: e, t = 0.02, sag = 0.1 } = {}) => { const b = new Build(), n = sag ? (plain() || half() ? 6 : 16) : 1; b.add(M.cuerda, hilo(Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return [0, 1, 2].map(j => a[j] + (e[j] - a[j]) * k - (j === 1 ? sag * 4 * k * (1 - k) : 0)); }), t)); return b.group('cabo'); };
+  /** A clerk's desk, w x d, 0.775 high, who sits at -Z: two stacks of drawers with their pulls, a panel before the knees, a top with a moulded edge and a leather let into it. con: what stands on it, any of 'maquina' (a typewriter), 'papel', 'sello'. Solid. */
+  P.escritorio = ({ w = 1.5, d = 0.75, mat = 'madera', con = ['maquina', 'papel', 'sello'], seed = 1 } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, H = 0.775, T = 0.03, D = d / 2, pwd = w * 0.28; let k = seed * 7; b.col(w, H + 0.08, d, 0, (H + 0.08) / 2, 0);
+    const put = (a, c, e, x, y, z, r = 0.004) => b.add(W, plain() ? box(a, c, e) : tabla(a, c, e, ++k, r, pw), x, y, z);
+    if (plain()) { put(w, T, d, 0, H - T / 2, 0); for (const s of [-1, 1]) put(pwd, H - T, d - 0.06, s * (w / 2 - pwd / 2 - 0.02), (H - T) / 2, 0); put(w - 2 * pwd, 0.5, 0.02, 0, 0.5, D - 0.09); }
+    else { const n = 3; for (let i = 0; i < n; i++) b.add(W, tabla(w, T, d / n - 0.0015, ++k, i === 1 ? 0.002 : 0.009, pw), 0, H - T / 2, (i + 0.5 - n / 2) * d / n); put(w - 0.05, 0.02, d - 0.04, 0, H - T - 0.01, 0, 0.007);
+      for (const s of [-1, 1]) { const x = s * (w / 2 - pwd / 2 - 0.02), h = H - T - 0.0205 - 0.05; put(pwd, h, d - 0.075, x, 0.05 + h / 2, 0.008); put(pwd + 0.018, 0.05, d - 0.05, x, 0.025, 0.004, 0.007); const q = h / 3; for (let i = 0; i < 3; i++) { const y = 0.05 + (i + 0.5) * q; put(pwd - 0.036, q - 0.016, 0.018, x, y, -D + 0.026, 0.006); put(pwd - 0.09, q - 0.07, 0.01, x, y, -D + 0.0175, 0.004);
+          b.add(M.bronce, new THREE.CylinderGeometry(0.016, 0.018, 0.003, half() ? 8 : 20), x, y + 0.012, -D + 0.011, PI / 2); if (!half()) { b.add(M.bronce, tube([[x - 0.024, y + 0.012, -D + 0.009], [x - 0.023, y - 0.006, -D + 0.003], [x, y - 0.013, -D], [x + 0.023, y - 0.006, -D + 0.003], [x + 0.024, y + 0.012, -D + 0.009]], 0.0028, 8, { cap: true })); if (i === 2) b.add(M.negro, box(0.003, 0.009, 0.002), x, y + 0.034, -D + 0.0118); } }
+        for (const z of [-1, 1]) put(0.03, h - 0.02, 0.012, x + z * (pwd / 2 - 0.02), 0.05 + h / 2, D - 0.027); put(pwd - 0.07, 0.05, 0.012, x, 0.085, D - 0.027); put(pwd - 0.07, 0.05, 0.012, x, 0.05 + h - 0.04, D - 0.027); }
+      put(w - 2 * pwd - 0.042, 0.5, 0.018, 0, 0.475, D - 0.09); put(w - 2 * pwd - 0.042, 0.06, 0.03, 0, H - T - 0.051, -D + 0.05); }
+    if (con.includes('maquina')) FM.put(b, 'maquina', 0, H, 0.01, 0, PI + 0.04, 0, 1.12);
+    if (con.includes('papel')) { b.at(w * 0.33, H, 0.03, 0, PI - 0.12, 0, 1, () => b.add(papeles(), pila(1 + seed % 3, seed + 2))); if (!plain()) for (let i = 0; i < 4; i++) b.add(i === 1 ? M.negro : M.cal, box(0.21, 0.0012, 0.297), -w * 0.29 + i * 0.006, H + 0.0008 + i * 0.0013, -0.03 + i * 0.004, 0, 0.1 + i * 0.05 * (i % 2 ? -1 : 1)); }
+    if (con.includes('sello') && !plain()) { b.add(M.almagra, cuboid(0.11, 0.016, 0.075, 0.004), -w * 0.4, H + 0.008, 0.2); b.add(M.negro, box(0.09, 0.003, 0.055), -w * 0.4, H + 0.0172, 0.2); b.add(W, lathe([[0.02, 0], [0.021, 0.012], [0.009, 0.02], [0.007, 0.05], [0.013, 0.066], [0.014, 0.08], [0.008, 0.09], [0, 0.092]], 16), -w * 0.4 + 0.12, H, 0.19); }
+    return b.group('escritorio');
+  };
+  /** Papers of the Office on a pallet, a block of tied bundles about h high, 1.06 x 1.0 on the ground. Solid. */
+  P.palet = ({ h = 1.8, seed = 1 } = {}) => {
+    const b = new Build(), R = rng(seed * 3 + 1), W = M.maderaClara; b.col(1.0, h, 0.94, 0, h / 2, 0); let k = floor(seed * 5);
+    if (plain()) { b.add(W, box(1.06, 0.13, 1.0), 0, 0.065, 0); b.add(M.yeso, box(0.92, h - 0.14, 0.86), 0, 0.14 + (h - 0.14) / 2, 0); return b.group('palet'); }
+    for (let i = 0; i < 3; i++) { b.add(W, tabla(1.05, 0.018, 0.1, ++k, 0.003, 0.12), 0, 0.009, (i - 1) * 0.43); b.add(W, tabla(1.05, 0.018, 0.1, ++k, 0.003, 0.12), 0, 0.108, (i - 1) * 0.43); for (let j = 0; j < 3; j++) b.add(W, tabla(0.12, 0.079, 0.095, ++k, 0.004, 0.12), (j - 1) * 0.46, 0.0585, (i - 1) * 0.43); }
+    for (let i = 0; i < 7; i++) b.add(W, tabla(0.112, 0.018, 1.0 + R.r(-0.01, 0.01), ++k, 0.003, 0.12), (i - 3) * 0.153 + R.r(-0.006, 0.006), 0.127, 0); const F = fardos({ alto: h, seed }); b.add(papeles(), F.geo); b.add(M.cal, box(0.8, 0.01, 0.76), 0, F.top - 0.012, 0);
+    const y = F.top + 0.004, l = 0.475, e = 0.45, t = 0.006; if (!half()) { for (const x of [-0.21, 0.24]) b.add(M.cuerda, hilo([[x, 0.12, e + 0.02], [x + 0.01, h * 0.5, e + 0.022], [x, y - 0.01, e + 0.012], [x, y + 0.006, e - 0.02], [x, y + 0.006, -e + 0.02], [x, y - 0.01, -e - 0.012], [x - 0.01, h * 0.5, -e - 0.022], [x, 0.12, -e - 0.02]], t)); for (const s of [-1, 1]) b.add(M.cuerda, hilo([[s * (l + 0.02), 0.12, 0.05], [s * (l + 0.023), h * 0.5, 0.055], [s * (l + 0.012), y - 0.006, 0.05], [s * (l - 0.02), y + 0.01, 0.05], [0, y + 0.012, 0.05]], t)); }
+    return b.group('palet');
+  };
+  /** Loose bundles of papers in a pile on something: n of them. Not solid. */
+  P.papelote = ({ n = 2, seed = 1 } = {}) => { const b = new Build(); b.add(papeles(), pila(n, seed)); return b.group('papelote'); };
+  /** One squared timber, w x h x d, its foot on y 0. Solid. */
+  P.tablon = ({ w = 1, h = 0.1, d = 0.1, mat = 'madera', seed = 1 } = {}) => { const b = new Build(); b.add(M[mat], tabla(w, h, d, seed, 0.005, mat === 'madera' ? 0.14 : 0.12), 0, h / 2, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('tablon'); };
+  /** A squared stone fallen from a building, w x h x d, lying on y 0, its edges worn and a corner gone. Solid. */
+  P.sillar = ({ w = 0.9, h = 0.45, d = 0.6, seed = 1, cuts = 1, mat = 'piedra' } = {}) => { const b = new Build(); b.add(M[mat], sillarRoto(w, h, d, seed, { cuts }), 0, h / 2 - 0.01, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('sillar'); };
+  /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
+  P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1, mat = 'madera' } = {}) => {
+    const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M[mat], low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
+    if (plain()) { b.add(W, box(w, h, d), 0, h / 2, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('cajon'); }
+    const board = (a, c, e, x, y, z, rz = 0) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.004), U = g.attributes.uv, o = R() * 3, q = R() * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + q); b.add(W, g, x, y, z, 0, 0, rz); }, t = 0.022, n = max(3, round(h / 0.15));
+    b.add(M.hierro, box(w - t * 3, h - 0.03, d - t * 3), 0, h / 2, 0);   // the dark between the boards
+    for (let k = 0; k < 4; k++) b.at(0, 0, 0, 0, k * PI / 2, 0, 1, () => { const L = k % 2 ? d : w, D = (k % 2 ? w : d) / 2; for (let i = 0; i < n; i++) { const c = (h - 0.02) / n; board(L - t * 2 - R.r(0, 0.006), c - R.r(0.004, 0.011), t, R.r(-0.002, 0.002), 0.01 + (i + 0.5) * c, D - t * 1.5 + R.r(-0.002, 0.002), R.r(-0.003, 0.003)); }
+      for (const s of [-1, 1]) { board(0.085, h - 0.004, t, s * (L / 2 - 0.0425 - (k % 2 ? t : 0)), h / 2, D - t / 2); for (let i = 0; i < n; i++) for (const q of [-0.018, 0.02]) nail(s * (L / 2 - 0.045 - (k % 2 ? t : 0)) + q, 0.01 + (i + 0.5) * (h - 0.02) / n + q * 0.7, D); }
+      const a = Math.atan2(h - 0.05, L - 0.24), l = Math.hypot(h - 0.08, L - 0.28); board(l, 0.075, t * 0.9, 0, h / 2, D - t / 2 - 0.001, k % 2 ? a : -a); });
+    const m = max(4, round(d / 0.16)); for (let i = 0; i < m; i++) { const c = d / m; board(w + 0.006 + R.r(-0.006, 0.006), t, c - R.r(0.003, 0.009), 0, h - t * 0.5 + 0.001, (i + 0.5 - m / 2) * c); for (const s of [-1, 1]) if (!low) b.add(M.hierro, new THREE.SphereGeometry(0.006, 8, 5, 0, TAU, 0, PI / 2), s * (w / 2 - 0.045), h + 0.001, (i + 0.5 - m / 2) * c + R.r(-0.02, 0.02)); }
+    b.col(w, h, d, 0, h / 2, 0); return b.group('cajon');
+  };
+  /** The Office's lantern on its pole, h metres to the foot of the glass: three wrought feet, a turned pole, an iron lantern with a pitched roof. luz: the material of its cold light. Not solid by itself; its light is given by who puts it. */
+  P.farola = ({ h = 2.3, luz, seed = 1 } = {}) => {
+    const b = new Build(), I = M.hierro, low = plain() || half(), g = new Malla(1024), n = plain() ? 4 : half() ? 7 : 12;
+    for (let i = 0; i < 3; i++) { const a = seed + i / 3 * TAU, c = cos(a), s = sin(a), P = [[0.026, 0.4], [0.07, 0.37], [0.12, 0.24], [0.2, 0.09], [0.29, 0.012], [0.35, 0.014], [0.365, 0.05], [0.345, 0.068]].map(([r, y]) => [c * r, y, s * r]); fineTube(g, plain() ? P.slice(0, 5) : flow(P, 3), 0.0135, 0.0095, n, { up: [s, 0, -c] }); }
+    turn(g, 0, 0, 0, [[0, 0.1], [0.018, 0.115], [0.03, 0.15], [0.034, 0.19], [0.034, 0.4], [0.04, 0.405], [0.04, 0.43], [0.033, 0.44]], { sides: low ? 10 : 28, sub: 2 }); turn(g, 0, 0, 0, [[0.026, h - 0.2], [0.032, h - 0.19], [0.032, h - 0.15], [0.026, h - 0.14], [0.024, h - 0.07], [0.05, h - 0.035], [0.055, h - 0.02], [0.05, h - 0.008]], { sides: low ? 10 : 28, sub: 2 });
+    b.add(I, g.geometry()); b.add(M.madera, lathe([[0.03, 0.42], [0.03, 0.9], [0.036, 0.92], [0.038, 0.94], [0.036, 0.96], [0.029, 0.98], [0.027, 1.4], [0.025, h - 0.45], [0.031, h - 0.43], [0.031, h - 0.4], [0.024, h - 0.38], [0.024, h - 0.1]], low ? 8 : 24));
+    const W = 0.105, H = 0.32, c4 = (x, y, z, e = 0.005) => low ? box(x, y, z) : cuboid(x, y, z, e), pitch = (r0, r1, y0, y1) => { const q = new THREE.CylinderGeometry(r1, r0, y1 - y0, 4, 1, true).toNonIndexed(); q.computeVertexNormals(); return mergeVertices(q); };
+    b.add(I, c4(0.25, 0.022, 0.25), 0, h, 0); b.add(I, c4(0.215, 0.014, 0.215), 0, h + 0.017, 0); b.add(I, c4(0.24, 0.02, 0.24), 0, h + H + 0.022, 0);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) { b.add(I, c4(0.018, H, 0.018, 0.003), s * W, h + H / 2 + 0.012, t * W); if (!low) b.add(I, new THREE.SphereGeometry(0.0115, 10, 8), s * 0.112, h + H + 0.04, t * 0.112); }
+    if (!plain()) for (let k = 0; k < 4; k++) b.at(0, h + 0.024, 0, 0, k * PI / 2, 0, 1, () => { b.add(I, c4(0.007, H - 0.02, 0.007, 0.0015), 0, H / 2 - 0.012, W + 0.002); for (const y of [0.105, 0.21]) b.add(I, c4(W * 2 - 0.016, 0.006, 0.006, 0.0015), 0, y, W + 0.002); });
+    b.add(I, pitch(0.182, 0.062, h + H + 0.03, h + H + 0.115), 0, h + H + 0.0725, 0, 0, PI / 4); b.add(I, pitch(0.182, 0.18, h + H + 0.012, h + H + 0.03), 0, h + H + 0.021, 0, 0, PI / 4);
+    b.add(I, lathe([[0.04, h + H + 0.1], [0.04, h + H + 0.15], [0.058, h + H + 0.155], [0.05, h + H + 0.17], [0.018, h + H + 0.195], [0.012, h + H + 0.21], [0, h + H + 0.212]], low ? 8 : 24)); if (!plain()) { const r = new THREE.TorusGeometry(0.034, 0.005, half() ? 5 : 10, half() ? 14 : 36); b.add(I, r, 0, h + H + 0.24, 0, 0, seed); }
+    b.add(luz ?? M.cera ?? M.cal, box(W * 2 - 0.022, H - 0.03, W * 2 - 0.022), 0, h + H / 2 + 0.012, 0); return b.group('farola');
+  };
+  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. Not solid by itself. */
+  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6 } = {}) => {
+    const b = new Build(), R = rng(seed * 7 + 3), wet = [M.piedraHumeda, M.piedra];
+    // each stone lies on those that fell before it: the first ones round the foot, the last ones on top
+    const laid = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
+      let x = 0, z = 0, y = 9; for (let q = 0; q < 7; q++) { const a = R() * TAU, d = sqrt(R()) * (1 - t * 0.5), X = sin(a) * d * max(0.1, rx - k * 0.55), Z = cos(a) * d * max(0.1, rz - k * 0.55); let Y = 0; for (const [u, v, r, top] of laid) if (Math.hypot(u - X, v - Z) < (r + k * 0.5) * 0.85) Y = max(Y, top - 0.06); if (Y + d * 0.3 < y + Math.hypot(x / rx, z / rz) * 0.3) { x = X; z = Z; y = Y; } }   // it rolls to where it lies lowest
+      y = min(y, h * 0.8); const tilt = y ? 0.34 : 0.14; laid.push([x, z, k * 0.5, y + H * 0.86]);
+      b.add(wet[R() < mojado ? 0 : 1], sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), x, y + H * 0.42, z, R.r(-tilt, tilt), R() * TAU, R.r(-tilt, tilt)); }
+    if (!plain()) for (let i = 0; i < (half() ? 6 : 26); i++) { const a = R() * TAU, d = R.r(0.8, 1.12), k = R.r(0.04, 0.15); b.add(wet[R() < mojado ? 0 : 1], sillarRoto(k * 1.4, k * 0.7, k, seed * 57 + i, { cuts: 2, grano: 0.35 }), sin(a) * rx * d, k * 0.22, cos(a) * rz * d, R.r(-0.3, 0.3), R() * TAU, R.r(-0.3, 0.3)); }
+    return b.group('escombros');
+  };
+  /** A narrow bed: turned posts, boards, a straw mattress, sheet, pillow and a striped blanket. Its head to -Z, standing on y 0. Solid. tela: the cell of the stalls' sheet the blanket is cut from. */
+  P.cama = ({ w = 0.95, l = 1.95, seed = 1, tela = G_.stripe + 4 } = {}) => {
+    const b = new Build(), W = M.madera, H = 0.36, low = plain() || half(), post = (x, z, h) => b.add(W, low ? box(0.06, h, 0.06) : lathe([[0.024, 0], [0.032, 0.012], [0.026, 0.05], [0.034, 0.09], [0.034, 0.12], [0.03, 0.13], [0.03, H + 0.03], [0.034, H + 0.04], [0.026, H + 0.07], [0.032, (H + h) / 2], [0.024, h - 0.09], [0.034, h - 0.075], [0.02, h - 0.06], [0.034, h - 0.03], [0.026, h - 0.006], [0, h]], 24), x, low ? h / 2 : 0, z), X = w / 2 + 0.03, Z = l / 2 + 0.03, B = (a, c, e, x, y, z) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.006), U = g.attributes.uv, o = dice(x, y, z) * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + o * 1.3); b.add(W, g, x, y, z); };
+    for (const s of [-1, 1]) { post(s * X, -Z, 1.02); post(s * X, Z, 0.62); B(0.028, 0.13, l, s * X, H - 0.05, 0); } B(w, 0.13, 0.028, 0, H - 0.05, Z); B(w, 0.2, 0.024, 0, H + 0.02, -Z); B(w, 0.11, 0.024, 0, 0.84, -Z); if (!low) for (let i = 1; i < 6; i++) b.add(W, lathe([[0.009, H + 0.1], [0.014, H + 0.2], [0.009, 0.62], [0.013, 0.7], [0.009, 0.8]], 14), (i / 6 - 0.5) * w, 0, -Z); B(w, 0.02, l, 0, H - 0.02, 0);
+    const pad = (a, c, e, k, r0) => { const g = new Malla(1024), n = low ? 4 : 14, m = low ? 3 : 10; for (const s of [1, -1]) { const i0 = g.nv; g.room((n + 1) * (m + 1), n * m * 6); for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / m * 2 - 1, U = Math.sign(u) * (1 - (1 - abs(u)) ** 1.5), V = Math.sign(v) * (1 - (1 - abs(v)) ** 1.5), q = (max(0, 1 - abs(U) ** r0) * max(0, 1 - abs(V) ** r0)) ** 0.36, y = c / 2 * q * s * (1 + 0.05 * sin(U * 6 + k) * sin(V * 5 + k * 2)); g.v(U * a / 2 * (1 - 0.03 * V * V), y, V * e / 2 * (1 - 0.03 * U * U), U ** 9 * 1.5 + U * 0.25, s * (0.3 + q), V ** 9 * 1.5 + V * 0.25, (U + 1) / 2, (V + 1) / 2); } g.grid(i0, m + 1, n + 1, s > 0); } return inCell(g.geometry(), G_.linen); };
+    b.add(GE(), pad(w - 0.01, 0.17, l - 0.02, seed, 8), 0, H + 0.07, 0); b.add(GE(), pad(w * 0.72, 0.15, 0.36, seed + 3, 3), 0.01, H + 0.205, -l / 2 + 0.23, -0.12, 0.05);
+    const q = l * 0.72, C = colcha(w + 0.02, q, low ? 0.2 : 0.24, seed, 0.32); b.add(GE(), inCell(C, tela), 0, H + 0.172, l / 2 - q / 2 + 0.012); b.add(GE(), inCell(doblada(w + 0.05, 0.035, 0.2, seed + 2, true), G_.linen), 0, H + 0.166, l / 2 - q + 0.03);
+    b.col(w + 0.1, 0.55, l + 0.1, 0, 0.275, 0); return b.group('cama');
+  };
   /** A broom of palm leaf, standing on its straw at (0, 0), its stick straight up; lean it with a parent. */
   P.escoba = ({ h = 1.42, seed = 1 } = {}) => {
     const b = new Build(), g = new Malla(4096), F = rng(seed + 5), n = plain() ? 0 : half() ? 26 : 150, W = M.maderaClara;
@@ -510,15 +640,15 @@ export function makeProps(M) {
     return b.group('farol');
   };
   const candil = b => {
-    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.17, 0.09, 0.55, 6); return; }
+    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.8, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]); return; }
     b.add(M.oro, lathe([[0.062, 0], [0.066, 0.01], [0.03, 0.02], [0.013, 0.035], [0.01, 0.07], [0.02, 0.08], [0.012, 0.09], [0.02, 0.105]], 9));
     b.add(M.oro, deform(lathe([[0, 0.1], [0.04, 0.105], [0.058, 0.128], [0.052, 0.142], [0.018, 0.15], [0.012, 0.168], [0, 0.172]], 10), v => { if (v.z > 0.015) { v.x *= max(0.25, 1 - (v.z - 0.015) * 14); v.z *= 1 + 0.75 * min(1, v.z * 18); } }));
-    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.17, 0.09, 0.55, 6);
+    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.8, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]);
   };
   P.candil = () => { const b = new Build(); candil(b); b.ud.anchors.grip = [0, 0.13, -0.1]; b.ud.anchors.flame = [0, 0.155, 0.088]; return b.group('candil'); };
   P.vela = ({ n = 5, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed + n), put = []; for (let i = 0; i < n; i++) { let x, z, k = 0; do { x = R.r(-0.06, 0.06) * sqrt(n); z = R.r(-0.035, 0.035) * sqrt(n); } while (k++ < 30 && put.some(q => hypot(q[0] - x, q[1] - z) < 0.062)); put.push([x, z]); const r = R.r(0.019, 0.028), h = R.r(0.05, 0.2); if (OB.has('vela0')) { const H = [0.062, 0.105, 0.142, 0.172, 0.2], v = H.reduce((a, q, k) => abs(q - h) < abs(H[a] - h) ? k : a, 0), W = [0.0275, 0.0225, 0.026, 0.0205, 0.0235][v]; OB.put(b, 'vela' + v, x, i * 0.0003, z, 0, (i * 2.4 + seed) % TAU, 0, [r / W, h / H[v], r / W], { step: n > 3 ? 1 : 0, tone: tono(i + seed * 7, 0.1), mat: M.cera }); flame(b, x, h - 0.001, z, R.r(0.8, 1.05)); continue; } b.add(M.ceramica, lathe([[r * 1.9, 0], [r * 1.15, 0.009], [r, h * 0.72], [r * 1.12, h * 0.9], [r * 0.95, h], [0, h - 0.006]], 6, { phase: R() * 3 }), x, 0, z); b.add(M.negro, rod([x, h - 0.006, z], [x, h + 0.012, z], 0.0018, 3)); flame(b, x, h + 0.006, z, R.r(0.8, 1.05)); }
-    b.light(0, 0.24, 0, 0.35 + 0.08 * n, 6); return b.group('vela');
+    b.light(0, 0.95, 0, 0.35 + 0.08 * n, 6, WARM, [0, 0.22, 0]); return b.group('vela');   // the light hangs a little over the flames: a lamp in the flame itself burns the table white
   };
 
   // ---------------- crates, pottery, bar furniture
@@ -658,7 +788,7 @@ export function makeProps(M) {
     },
     afilador(b, R) {
       b.at(0.05, 0, 0.35, 0, PI / 2 - 0.25, 0, 1, () => bicycle(b)); // the grinder's bicycle, up on its stand
-      b.at(-0.0, 0, -0.62, 0, 0, 0, 1, () => { b.add(M.madera, box(2.2, 0.7, 0.03), 0, 1.6, -0.1); for (let i = 0; i < 13; i++) { const x = -1.0 + i * 0.165; if (i % 4 === 3) scissors(b, x, 1.84, -0.06, R.r(0.8, 1.1)); else knife(b, x, 1.9 - (i % 3) * 0.02, -0.07, R.r(0.24, 0.4), i); } for (let i = 0; i < 9; i++) knife(b, -0.95 + i * 0.24, 1.46, -0.07, R.r(0.16, 0.24), i + 3); });
+      if (!FM.put(b, 'cuchillos', 0, 1.62, -0.7)) b.at(-0.0, 0, -0.62, 0, 0, 0, 1, () => { b.add(M.madera, box(2.2, 0.7, 0.03), 0, 1.6, -0.1); for (let i = 0; i < 13; i++) { const x = -1.0 + i * 0.165; if (i % 4 === 3) scissors(b, x, 1.84, -0.06, R.r(0.8, 1.1)); else knife(b, x, 1.9 - (i % 3) * 0.02, -0.07, R.r(0.24, 0.4), i); } for (let i = 0; i < 9; i++) knife(b, -0.95 + i * 0.24, 1.46, -0.07, R.r(0.16, 0.24), i + 3); });
       b.at(1.25, 0, 0.75, 0, -0.4, 0, 1, () => { if (!OB.put(b, 'caja1', 0, 0, 0, 0, 0, 0, [0.45 / 0.56, 0.41 / 0.39, 0.34 / 0.42])) { crate(b, 0.45, 0.4, 0.34); b.add(M.maderaClara, box(0.44, 0.02, 0.33), 0, 0.4, 0); } if (!OB.put(b, 'asperon', -0.04, 0.41, 0.04, 0, 0.3)) b.add(M.piedra, box(0.24, 0.05, 0.08), -0.04, 0.435, 0.04, 0, 0.3); panflute(b, 0.02, 0.415, -0.09); }); b.at(-1.28, 0, 0.7, 0, 0.5, 0, 1, () => { if (OB.put(b, 'cubo')) { ['black', 'plum', 'navy'].forEach((t, i) => OB.put(b, 'paraguas', 0.05 * i - 0.05, 0.02, 0.02 * (i - 1), 0.1 - i * 0.1, i * 2, 0.14 - i * 0.14, 0.95, { tint: HEX(t) })); return; } b.add(M.plata, lathe([[0.12, 0], [0.15, 0.24], [0.155, 0.25], [0.14, 0.24], [0, 0.2]], 10)); ['black', 'plum', 'navy'].forEach((t, i) => b.at(0.03 * i - 0.03, 0.02, 0, 0.1 - i * 0.12, 0, 0.12 - i * 0.12, 1, () => { b.add(GE(), tint(lathe([[0.006, 0.05], [0.032, 0.4], [0.008, 0.6]], 6), t)); b.add(M.maderaClara, rod([0, 0.58, 0], [0, 0.76, 0], 0.01, 4, true)); })); });
     },
   };

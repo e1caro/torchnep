@@ -1,0 +1,19 @@
+# A brazier in its stand, 0.72 across, 0.2 high, on 0: eight-sided ring of wood on four feet, a brass pan with a beaten rim and two handles, ash with embers, the little shovel stuck in it
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+def ash(m) = m | mat("cal",color=(0.6,0.58,0.55),roughness=1)
+def coal(m) = m | mat("negro",color=(0.05,0.05,0.05),roughness=0.9)
+G = LOD==0
+N = 72 if G else (28 if LOD==1 else 14)
+def oc(r) = [(r*cos(pi*(k+0.5)/4),r*sin(pi*(k+0.5)/4)) for k in range(8)]
+_rg = extrude2d(oc(0.39),0.115,0.145) | cut(cyl(0.262,0.2,segs=N,at=(0,0,0.13)))
+_rg = _rg | bevel(sharp,0.005,segs=2) if G else _rg
+_ft = [revolve([(0,0),(0.02,0),(0.03,0.012),(0.03,0.03),(0.02,0.045),(0.026,0.08),(0.03,0.1),(0.03,0.1145),(0,0.1145)],segs=16 if G else 7) | move(0.31*cos(pi*(k+0.5)/2),0.31*sin(pi*(k+0.5)/2),0) for k in range(4)]
+madera_ = wood(union([_rg] + _ft))
+_pn = [revolve([(0,0.05),(0.15,0.052),(0.215,0.075),(0.245,0.12),(0.255,0.148),(0.31,0.152),(0.316,0.156),(0.312,0.161),(0.25,0.157),(0.238,0.122),(0.208,0.082),(0.148,0.06),(0,0.058)],segs=N)]
+_hn = [tube([(s*0.3,-0.05,0.158),(s*0.305,-0.048,0.185),(s*0.312,-0.03,0.2),(s*0.312,0.03,0.2),(s*0.305,0.048,0.185),(s*0.3,0.05,0.158)],r=0.0065,segs=10 if G else 5) for s in [-1,1]]
+_sv = [tube([(0.02,-0.05,0.135),(0.12,-0.16,0.2),(0.2,-0.25,0.245)],r=0.005,segs=8), sphere(0.011,segs=10) | move(0.205,-0.255,0.248)] if LOD<2 else []
+laton = brass(union(_pn + _hn + _sv))
+ceniza = ash(revolve([(0,0.146),(0.05,0.145),(0.1,0.137),(0.16,0.128),(0.22,0.118),(0.232,0.112),(0.2,0.09),(0,0.09)],segs=32 if G else 12))
+_cb = [box(0.03+0.012*sin(3*i),0.022+0.008*cos(5*i),0.02) | bevel(all,0.004) | rot(40*i,25*i,70*i) | move((0.02+0.0085*i)*cos(2.4*i),(0.02+0.0085*i)*sin(2.4*i),0.147-0.00075*i) for i in range(20)] if G else [box(0.05,0.04,0.02,at=(0.05*cos(2*i),0.05*sin(2*i),0.146)) for i in range(4)]
+carbon = coal(union(_cb))

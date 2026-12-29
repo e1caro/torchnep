@@ -1,0 +1,18 @@
+# A row of bottles of a café of 1900, 3.3 long: wine, anís with its diamonds, a siphon in its net, a stone jar, glasses upside down. Stands on 0
+def green(m) = m | mat("hoja_liso",color=(0.05,0.2,0.1),roughness=0.2)
+def white(m) = m | mat("ceramica",color=(0.85,0.83,0.78),roughness=0.3)
+def silver(m) = m | mat("plata",color=(0.7,0.7,0.72),metallic=1,roughness=0.4)
+S = 20 if LOD==0 else (8 if LOD==1 else 5)
+def wine(x,h) = revolve([(0,0),(0.036,0),(0.039,0.006),(0.039,h*0.58),(0.036,h*0.65),(0.022,h*0.73),(0.0145,h*0.79),(0.0135,h*0.95),(0.017,h*0.955),(0.017,h*0.985),(0.013,h),(0,h)],segs=S) | move(x,0.012*sin(x*37),0)
+def fat(x,h) = revolve([(0,0),(0.052,0),(0.056,0.012),(0.058,h*0.3),(0.05,h*0.52),(0.026,h*0.68),(0.016,h*0.76),(0.015,h*0.92),(0.019,h*0.93),(0.019,h*0.97),(0,h)],segs=S) | move(x,0.012*sin(x*37),0)
+_xw = [-1.6,-1.5,-1.39,-1.05,-0.94,-0.4,-0.29,-0.18,0.32,0.43,0.95,1.07,1.18,1.58]
+_xf = [-1.24,-0.68,0.13,0.7,1.38]
+verdes = green(union([wine(x,0.3+0.02*sin(x*23)) for x in _xw] + [fat(x,0.27+0.02*sin(x*13)) for x in _xf]))
+# labels, stone jars and a siphon
+def label(x,r,z,h) = pipe(r+0.0009,r-0.002,h,segs=S,z0=z) | move(x,0.012*sin(x*37),0)
+_jar = [revolve([(0,0),(0.05,0),(0.053,0.01),(0.053,0.17),(0.046,0.2),(0.026,0.215),(0.024,0.24),(0.03,0.244),(0.03,0.256),(0,0.26)],segs=S) | move(x,0,0) for x in [-0.8,0.56,1.28]]
+blancos = white(union([label(x,0.039,0.05,0.085) for x in _xw] + [label(x,0.0578,0.045,0.05) for x in _xf] + _jar))
+_si = [union([revolve([(0,0),(0.05,0),(0.053,0.01),(0.053,0.17),(0.04,0.215),(0.02,0.24),(0.018,0.26),(0,0.26)],segs=S), revolve([(0,0.255),(0.021,0.255),(0.022,0.275),(0.015,0.29),(0.013,0.32),(0.008,0.33),(0,0.33)],segs=S), tube(bezier([(0,0,0.3),(0.05,-0.02,0.31),(0.075,-0.03,0.3),(0.08,-0.032,0.255)],segs=8),r=0.006,segs=8), tube([(-0.005,0,0.325),(-0.05,0,0.315),(-0.065,0,0.28)],r=0.005,segs=6)]) | move(x,0,0) for x in [-0.05,0.83]]
+# cups for anís turned over, in two little groups
+_gl = [revolve([(0,0),(0.02,0),(0.0235,0.002),(0.017,0.05),(0.013,0.06),(0.005,0.064),(0.005,0.074),(0.02,0.08),(0.02,0.083),(0,0.083)],segs=S) | move(x,-0.045+0.05*(i%2),0) for (i,x) in [(0,-0.56),(1,-0.53),(2,-0.5),(3,1.44),(4,1.47),(5,1.5)]]
+sifones = silver(union(_si + (_gl if LOD<2 else [])))
