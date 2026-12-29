@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { rng } from '../core.js';
 import { both } from '../fino.js';
 import { loadMap, toReal, fromReal } from '../mapa.js';
+import { apunta, muro } from './bordes.js';
 
 const RAD = Math.PI / 180, STOREY = 3.2;
 
@@ -56,6 +57,7 @@ function sides(ring, y0, y1, mat, ox, oz) {
   return mesh(pos, nor, uv, mat);
 }
 
+const SOMBRA = typeof location === 'undefined' || !/[?&](suelo=0|solid=live)/.test(location.search);
 /** Solid ground that is also drawn. The paving of a plan is one drawing and its solid ground is another, made of rectangles that reach a little further:
  *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there.
  *  hole: four corners of a pit in the paving, which is not to be covered. */
@@ -103,7 +105,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
     if (kerb && kind !== 'end') if (K.bordillo) { const g = K.bordillo({ len: W, width: 0.44, mat: kerb, seed }); g.traverse(o => { o.userData.noShadow = true; }); w.add(g, x, z, yaw); } else w.box(kerb, [W, 0.05, 0.45], [x + fx * 0.22, -0.003, z + fz * 0.22], yaw, { collide: false, shadow: false });
     if (kind === 'wall') { const [bx, bz] = back(1.18); w.add(U.cityWall({ len: W + 0.05, h: wallH, towers: 0 }), bx, bz, yaw); }
     else if (kind === 'yard' || (kind === 'end' && W < 1.9)) {
-      const [bx, bz] = back(0.18); f.h = 3; if (W > 1.9) w.add(K.tapia({ w: W, h: 3, seed }), bx, bz, yaw); else w.box('cal', [W + 0.1, 3.3, 0.36], [bx, 1.65, bz], yaw);
+      const [bx, bz] = back(0.18); f.h = 3; if (W > 1.9) w.add(K.tapia({ w: W, h: 3, seed }), bx, bz, yaw); else muro(w, ...back(0.05), W + 1, yaw, kind === 'end' ? 5 : 3.3, 0, 0.36);      // a corner beside a gate: it goes on behind the gate and into the house, or a slit stays open between them
       w.blocker([W, 7, 0.4], [bx, 3.5, bz], yaw, { nav: false }); if (trees && W > 4) { const [tx, tz] = back(2.6); w.add(P.naranjo({ seed, h: 5.2, alcorque: false }), tx, tz, seed); }
     } else if (kind === 'end') { if (ends) closeStreet(w, x, z, W, yaw, seed, lit); }
     else if (W < 1.7) { const dd = 0.4, [bx, bz] = back(dd / 2), o = { shadow: true }; if (d > 0.6) { const [qx, qz] = back(d / 2); w.blocker([W, f.h, d], [qx, f.h / 2, qz], yaw); } w.box('cal', [W, f.h, dd], [bx, f.h / 2, bz], yaw, o); w.box('albero', [W, 1, 0.05], [x + fx * 0.025, 0.5, z + fz * 0.025], yaw, { collide: false }); w.box('albero', [W + 0.04, 0.16, dd + 0.1], [bx, f.h - 0.05, bz], yaw, { collide: false }); }
@@ -118,6 +120,8 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
       for (const e of [-1, 1]) { const q = corner(map.fronts, x, z, W, yaw, e); if (q) both(h, (p, again) => tuckSide(p, e, W, dd, q[6] * STOREY - 0.2, again)); }
       w.add(h, bx, bz, yaw);
     }
+    // under the front and what is behind it, 30 cm down, dark earth: a crack that has escaped shows shadow, not the void (?suelo=0 takes it away, for tools/vacios.mjs)
+    if (SOMBRA) { const q = kind === 'house' ? Math.min(4.5, Math.max(1.6, d + 0.5)) : 2, [bx, bz] = back(q / 2 - 0.25); w.box('tierra', [W + 0.9, 0.02, q], [bx, -0.3, bz], yaw, { collide: false, edge: false, shadow: false }); }
     out.push(f);
   }
   // --- the houses behind, closed on top, so that a block is a block from a tower or down a street
@@ -128,6 +132,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
     q.add(sides(b.p, 0, h + 0.5, M[tint], cx, cz), flat([b.p], h, M.barro, cx, cz)); w.add(q, cx, cz);
   }
   if (signs) for (const [n, x, z, yaw] of map.signs) w.sign(n, x, 2.75, z, yaw);
+  apunta(w, map, out.filter(f => f.kind !== 'end' || ends || f.w < 1.9).map(f => [f.kind, f.x, f.z, f.w, f.yaw]), { styles, lit, detail });      // what is left without a front is closed when all the parts are in (js/districts/bordes.js)
   return { map, fronts: out };
 }
 
@@ -160,6 +165,8 @@ export function closeStreet(w, x, z, W, yaw, seed = 1, lit = 0.3) {
   const f = framed(w, x, z, yaw), K = w.K, arch = Math.min(W, W > 5 ? 3.4 : W), g = arch - 0.5 > 1.7 ? 1.6 : Math.max(1, arch - 0.6), side = (W - arch) / 2;
   f.add(K.arquillo({ span: arch + 0.04, h: 3.3, depth: 1.1, seed, lit: lit > 0 }), 0, -0.75, 0);
   f.add(K.wall({ w: arch, h: 3.4, t: 0.3, mat: 'cal', zocalo: 'almagra', coping: 'flat', openings: [{ x: 0, w: g, y0: 0, h: 2.45, kind: 'gap' }] }), 0, -1.15, 0); f.add(K.door({ w: g, h: 2.45, kind: 'studded', t: 0.3 }), 0, -1.15, 0);
+  f.box('losa', [W + 0.5, 0.02, 1.5], [0, -0.004, -0.7], 0, { collide: false, edge: false, shadow: false });      // the paving goes on under the arch up to the leaves
+  for (const s of [-1, 1]) f.box('cal', [0.6, 5, 0.4], [s * (W / 2 + 0.28), 2.5, -0.75], 0, { nav: false });      // and the wall reaches into the houses at both sides: they are not always square to the street
   if (side > 0.1) for (const s of [-1, 1]) { f.box('cal', [side + 0.05, 5, 0.5], [s * (arch + side) / 2, 2.5, -0.45]); f.box('almagra', [side + 0.05, 1, 0.56], [s * (arch + side) / 2, 0.5, -0.45], 0, { collide: false }); f.box('albero', [side + 0.1, 0.16, 0.66], [s * (arch + side) / 2, 5.05, -0.45], 0, { collide: false }); }
   f.blocker([arch + 0.1, 3.6, 0.3], [0, 1.8, -1.15], 0); f.blocker([W + 0.4, 4.6, 0.5], [0, 5.7, -0.6], 0);      // the gate itself, and what stands over it: from behind there is no air before the wall
 }

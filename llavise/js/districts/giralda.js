@@ -177,13 +177,15 @@ function city(w) {
     }
   }
   for (const [a, y] of [[0.5, -20], [2.3, 4], [3.9, -34], [5.3, -8]]) p.box('piedraHumeda', 60, 1.4, 4, Math.cos(a) * 66, y, Math.sin(a) * 66, { ry: a + 1.1 });
+  // the rock of the hollow behind them and its bottom: between the houses one saw nothing at all
+  { const R = 91, lo = -78, hi = 43.2, n = 28, q = (i, y) => v(Math.cos(i / n * TAU) * R, y, Math.sin(i / n * TAU) * R); for (let i = 0; i < n; i++) p.quad('piedraHumeda', q(i, lo), q(i + 1, lo), q(i + 1, hi), q(i, hi)); p.quad('piedraHumeda', v(-R, lo + 2, R), v(R, lo + 2, R), v(R, lo + 2, -R), v(-R, lo + 2, -R)); }
   return p.done('city');
 }
 
 // ---------- the real plan ----------
 /** The world builder, y0 metres higher. */
 function raised(w, y0) {
-  const f = Object.create(w), up = p => [p[0], p[1] + y0, p[2]];
+  const f = Object.create(w), up = p => [p[0], p[1] + y0, p[2]]; f.alto = y0;
   f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z, r, y + y0); f.box = (m, s, p, r = 0, o) => w.box(m, s, up(p), r, o); f.blocker = (s, p, r = 0, o) => w.blocker(s, up(p), r, o);
   f.lamp = (p, o) => w.lamp(up(p), o); f.point = (n, x, z, y = 0, yaw = 0) => w.point(n, x, z, (y ?? 0) + y0, yaw); f.pickup = (k, x, z, y = 0, o) => w.pickup(k, x, z, (y ?? 0) + y0, o);
   f.dyn = (p, x, z, r = 0, y = 0, o) => w.dyn(p, x, z, r, (y ?? 0) + y0 + 0.3, o); f.door = (id, p, x, z, r = 0, o = {}) => w.door(id, p, x, z, r, { ...o, y: (o.y ?? 0) + y0 }); f.water = (a, b, c, d, y, o) => w.water(a, b, c, d, y + y0, o);

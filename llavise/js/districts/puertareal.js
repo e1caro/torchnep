@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { houseRow, vault, clutter } from './lib.js';
 import { loadMap, buildReal, framed } from './real.js';
+import { muro } from './bordes.js';
 import { rng } from '../core.js';
 import { loadStatue } from '../estatuas.js';
 import { farolOficio, brasero as hierros } from '../forja.js';
@@ -68,7 +69,7 @@ export default {
 
     // ---------- the real streets, on two levels: the way below, the square, Goles and Antonio Salado above ----------
     const map = await loadMap('puertareal'), high = (x, z) => z < -24.8 || (x > 12 && z < -15), F = map.floor, K0 = Object.create(K); K0.house = o => K.house({ ...o, lit: 0, lantern: false });
-    const low = Object.create(w), top = raised(w, UP); low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
+    const low = Object.create(w), top = raised(w, UP); top.alto = UP; low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
     const rects = (x0, z0, x1, z1) => map.cells.map(c => [Math.max(c[0], x0), Math.max(c[1], z0), Math.min(c[2], x1), Math.min(c[3], z1)]).filter(c => c[2] > c[0] && c[3] > c[1]);
     const real = map.fronts.filter(([k, x, z]) => k !== 'wall' && !(x < -1 && z < -23.2) && x > -37.8), part = { ...map, buildings: [], streets: [] };
     buildReal(low, { ...part, floor: [clip(F[0], p => p[1] + 24.8), ...F.slice(1)], cells: [...rects(-99, -24.8, 12, 99), ...rects(12, -15, 99, 99)], fronts: real.filter(f => !high(f[1], f[2])), signs: map.signs.filter(q => !high(q[1], q[2])) }, o);
@@ -95,7 +96,7 @@ export default {
     H.gateLamps = g.h.lights; for (const l of g.h.lights) l.intensity = 0;
     w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), -24.6, -48.6, 0); w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), 24.4, -51.7, 6);   // the east length runs along Calle Goles
     const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); H.relojAt = new THREE.Vector3(n.x, n.y + 1.12, n.z + 0.3); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
-    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]);   // the rock over and behind it, with the way through
+    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]); w.box('piedraHumeda', [7.4, 12, 1.9], [7.25, UP + 5.5, -50.6]); muro(w, 5.6, -54.8, 6.4, 193, 6, UP, 1.3);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 12 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2 - (x0 === x1 ? 5 : 0)], 0, { nav: false });
     vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);
 

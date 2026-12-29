@@ -2,6 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from platos import *
 import platos
+from math import atan2, hypot
 ONE = lambda a=0.0: [(18, 20 + a, 0.95, 0), (30, -35 + a, 0.8, 0)]
 
 def fuera(o):
@@ -282,7 +283,36 @@ def rey():
     for i in range(6): a = i / 6 * TAU; P.append(solid('punta', [(0, 0), (0.0014, 0), (0.0002, 0.0034), (0, 0.0036)], oo, 20, 8, loc=(cos(a) * 0.0052, sin(a) * 0.0052, 0.0314))); V, F = ico(2); P.append(Piece(at(mesh('perla', V, F), (cos(a) * 0.0054, sin(a) * 0.0054, 0.0352), (0, 0, 0), 0.0008), ro, 20))
     for e in (-1, 1): V, F = ico(2); P.append(Piece(at(mesh('ojo', V, F), (e * 0.0018, -0.0047, 0.0258), (0, 0, 0), 0.00052), pinta('negro', '#0c0808', '#1a1010', 0.4), 16)); P.append(line('brazo', [(e * 0.0062, 0, 0.0165), (e * 0.0076, -0.004, 0.0118), (e * 0.0025, -0.0076, 0.0118)], 0.0019, ro, 50, 8, 12))
     P.append(block('cofre', 0.0062, 0.0042, 0.0042, oo, (0, -0.0094, 0.0128), tri=40)); return P, dict(thumb=(14, 14, 0.98), views=ONE())
-COSAS = dict(rey=rey, nazareno=nazareno, caramelo=caramelo, medalla=medalla, capirote=capirote, romero=romero, abanico=abanico, castanuelas=castanuelas, peineta=peineta, manton=manton, azulejo=azulejo, bucaro=bucaro, farolillo=farolillo, mermelada=mermelada, yemas=yemas, pestinos=pestinos, tortas=tortas, alhucema=alhucema, altramuces=altramuces, calentitos=calentitos, milhoja=milhoja, roscon=roscon, cafe=cafe,
+def moneda(name, mat, loc=(0, 0, 0), rot=(0, 0, 0), r=0.0152, th=0.0021, tri=420, cara=True, node='v0_9'):
+    """The ten-centimo piece of 1870: a lion with a shield that everybody took for a dog. Drawn here as rounded strokes, each a dome over the field."""
+    CAP = [((-.22, -.28), (-.31, -.54), .15, .075, 1.0), ((-.31, -.54), (-.17, -.67), .07, .05, .9), ((-.1, -.32), (.0, -.52), .13, .065, .8), ((.0, -.52), (.1, -.67), .062, .05, .75), ((-.2, -.24), (-.03, .16), .19, .2, 1.15), ((-.02, .3), (.03, .4), .25, .23, 1.0), ((.09, .42), (.1, .42), .15, .15, 1.6), ((.15, .38), (.26, .35), .085, .06, 1.75), ((-.02, .6), (-.01, .63), .06, .035, 1.4), ((.13, .59), (.14, .62), .05, .03, 1.4),
+        ((.05, .16), (.31, .16), .075, .05, 1.7), ((.03, -.02), (.3, -.1), .075, .05, 1.6), ((-.36, -.38), (-.54, -.26), .035, .034, .8), ((-.54, -.26), (-.5, .04), .034, .032, .8), ((-.5, .04), (-.63, .24), .032, .036, .8), ((-.63, .27), (-.6, .38), .075, .03, 1.0), ((-.62, -.73), (.66, -.73), .022, .022, .6)]
+    def h(x, y):
+        q = hypot(x, y); z = 1.5 * SM(.9, .95, q) + (0.75 * max(0, 1 - (hypot((atan2(y, x) * 40 / TAU % 1 - .5) * TAU / 40 * .86, q - .86) / .034) ** 2) ** .5 if .8 < q < .91 else 0)
+        for (ax, ay), (bx, by), r0, r1, k in CAP:
+            dx, dy = bx - ax, by - ay; t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-9))); d = hypot(x - ax - dx * t, y - ay - dy * t); R = lerp(r0, r1, t)
+            if d < R: z = max(z, k * (1 - (d / R) ** 2) ** .5 * (1 + (.22 * sin(atan2(y - .34, x - .02) * 17 + 9 * hypot(x - .02, y - .34)) if r0 == .25 else 0)))
+        e = hypot((x - .43) / .2, (y + .04) / .31)
+        if e < 1: z = max(z, 1.1 if e > .84 or abs(x - .43) < .018 or abs(y + .04) < .02 else .72)
+        if hypot(x - .13, y - .455) < .02: z = .7
+        return z * .00026 * r / .0152 if cara else 1.5 * SM(.9, .95, q) * .00026
+    N, K, V, F = 220, 84, [(0, 0, th / 2 + h(0, 0))], []
+    for i in range(1, K + 1):
+        for j in range(N): a = j / N * TAU; q = i / K; V.append((cos(a) * q * r, sin(a) * q * r, th / 2 + h(cos(a) * q, sin(a) * q)))
+    for q, z in ((1.012, th * .3), (1.012, -th * .3), (.985, -th / 2 - .0002), (.9, -th / 2 - .0002), (.88, -th / 2)):
+        for j in range(N): a = j / N * TAU; V.append((cos(a) * q * r, sin(a) * q * r, z))
+    V.append((0, 0, -th / 2)); L = K + 5; F += [[0, 1 + j, 1 + (j + 1) % N] for j in range(N)]
+    for i in range(L - 1): F += [[1 + i * N + j, 1 + (i + 1) * N + j, 1 + (i + 1) * N + (j + 1) % N, 1 + i * N + (j + 1) % N] for j in range(N)]
+    F += [[1 + (L - 1) * N + (j + 1) % N, 1 + (L - 1) * N + j, len(V) - 1] for j in range(N)]; return Piece(at(mesh(name, V, F), loc, rot), mat, tri, node)
+def cobre():
+    m = Mat('cobre'); n, g = m.noise(70, 5), m.noise(260, 4); c = m.mix(m.step(n, 0.4, 0.72), '#c9713c', '#7d3f1e'); c = m.mix(m.mul(m.step(g, 0.62, 0.78), 0.55), c, '#3d5a48'); return m.done(c, m.f('ADD', 0.3, m.mul(n, 0.3)), m.add(m.mul(n, 0.3), m.mul(g, 0.5)), 0.00012, 1.0)
+def perra(): return [moneda('perra', cobre(), (0, 0, 0.0012), (0, 0, 0.12), tri=900)], dict(thumb=(66, 8, 0.98), views=ONE())
+def perras():
+    """A few of them, as they fall out of a pocket."""
+    c, P = cobre(), []; T = [(0, 0, .0011, 0, 0, .3), (.004, .003, .0036, .05, .03, 1.7), (-.002, .001, .0062, -.05, .05, .15), (.026, .006, .0011, 0, 0, 2.6), (-.021, -.017, .0011, 0, 0, 4.0), (.014, -.021, .0034, .28, .12, 5.2), (-.022, .014, .005, -.12, -.36, 1.0)]
+    for i, (x, y, z, a, b, g) in enumerate(T): P.append(moneda('perra', c, (x, y, z), (a, b, g), tri=300 if i in (2, 3, 4) else 170, cara=i != 4))
+    return P, dict(thumb=(40, 12, 0.98), views=ONE())
+COSAS = dict(perra=perra, perras=perras, rey=rey, nazareno=nazareno, caramelo=caramelo, medalla=medalla, capirote=capirote, romero=romero, abanico=abanico, castanuelas=castanuelas, peineta=peineta, manton=manton, azulejo=azulejo, bucaro=bucaro, farolillo=farolillo, mermelada=mermelada, yemas=yemas, pestinos=pestinos, tortas=tortas, alhucema=alhucema, altramuces=altramuces, calentitos=calentitos, milhoja=milhoja, roscon=roscon, cafe=cafe,
     bufanda_v=lambda: bufanda('#1f7a45', '#f2efe4', '#1f7a45'), bufanda_r=lambda: bufanda('#c01c1c', '#f4efe6', '#c01c1c'))
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; out = os.path.abspath(a[0])

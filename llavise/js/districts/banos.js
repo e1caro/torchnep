@@ -144,7 +144,7 @@ function dome(w, x, y, z, a) {
 const MZ = -2.9, UP = 2.52;       // level z = map z + MZ; the street is paved at y UP
 /** The world builder raised by dy (and moved by dz): what buildReal lays at y 0 comes out up there. */
 function raised(w, dz, dy) {
-  const f = Object.create(w), at = p => [p[0], p[1] + dy, p[2] + dz];
+  const f = Object.create(w), at = p => [p[0], p[1] + dy, p[2] + dz]; f.alto = dy; f.at = (x, z) => [x, z + dz];
   f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z + dz, r, y + dy); f.box = (m, s, p, r = 0, o) => w.box(m, s, at(p), r, o); f.blocker = (s, p, r = 0, o) => w.blocker(s, at(p), r, o);
   f.sign = (t, x, y, z, r = 0, o) => w.sign(t, x, y + dy, z + dz, r, o); f.dyn = (p, x, z, r = 0, y = 0, o) => w.dyn(p, x, z + dz, r, y + dy, o); f.pickup = (k, x, z, y = 0, o) => w.pickup(k, x, z + dz, y + dy, o); f.lamp = (p, o) => w.lamp(at(p), o); f.point = (n, x, z, yaw = 0) => w.point(n, x, z + dz, dy, yaw);
   return f;
@@ -191,7 +191,7 @@ export default {
     // ===== Zaguán: dry, brick and lime, the last of the street. x -7..7, z 29.9..43
     deck(w, 'losa', -7.6, 29.2, 7.6, 43.6);
     const dado = { mat: 'ladrillo', band: { mat: 'azulejoA', h: 1.1 } }, q = { mat: 'ladrillo' };
-    masonry(w, -7.6, 29.6, 7.6, 29.6, 5.2, { ...dado, holes: [{ c: 7.6, w: 2.4, sp: 1.9 }] }); masonry(w, -7.6, 43.3, 7.6, 43.3, 5.2, { ...dado, holes: [{ c: 7.6, w: 2.4, sp: 2.2 }] });
+    masonry(w, -7.6, 29.6, 7.6, 29.6, 5.2, { ...dado, holes: [{ c: 7.6, w: 2.4, sp: 1.9 }] }); masonry(w, -7.6, 43.3, 7.6, 43.3, 5.2, { ...dado, holes: [{ c: 7.6, w: 2.4, sp: 2.2 }] }); w.ground('losa', -1.4, 43.4, 1.4, 45, -0.004);      // and on to the first step
     masonry(w, -7.3, 29.3, -7.3, 43.6, 5.2, dado); masonry(w, 7.3, 29.3, 7.3, 43.6, 5.2, dado);
     groin(w, -7, 29.9, 7, 43, { nx: 3, nz: 3, sp: 2.7, rise: 2.0, mat: 'ladrillo', pier: 'nasrid', pierR: 0.17 });
     // the stair they came down, and its door
@@ -332,6 +332,11 @@ export default {
     { const X = 59.2, look = { collide: false }, pipe = (r, L, mat = 'plata') => { const g = new THREE.Group(), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 14), M.hierro); o.material = lead; o.rotation.x = Math.PI / 2; g.add(o); return g; }, lead = M.hierro.clone(); lead.color.set(0xc4ccd2); lead.metalness = 0.2; lead.roughness = 0.62; lead.name = 'plomo';
       w.box('piedra', [3.2, 0.5, 6.4], [X, T - 0.25, 29.2]); for (const s of [-1, 1]) w.box('piedraHumeda', [0.5, 3.4, 2.2], [X + s * 1.35, T + 1.7, 27.6]); w.box('piedraHumeda', [3.2, 0.5, 2.2], [X, T + 3.6, 27.6], 0, look);
       for (const s of [-1, 1]) { w.box('piedra', [0.45, 1.0, 4], [X + s * 1.6, T + 0.5, 30.6]); for (let i = 0; i < 3; i++) w.box('piedra', [0.45, 0.75, 0.8], [X + s * 1.6, T + 1.35, 29.3 + i * 1.3], 0, look); } w.box('piedra', [3.4, 1.0, 0.45], [X, T + 0.5, 32.4]); for (let i = 0; i < 3; i++) w.box('piedra', [0.7, 0.75, 0.45], [X - 1.1 + i * 1.1, T + 1.35, 32.4], 0, look);
+      // under the wall walk: the foot of the tower, and the orchard with its low houses, asleep outside the wall
+      { const out = { nav: false, edge: false }, Y0 = 0; w.box('piedra', [3.6, T - 0.5, 6.7], [X, (T - 0.5) / 2, 29.3], 0, out); for (const [a, b, c, d] of [[31.2, 26.7, 104, 92], [61.9, -12, 104, 26.7], [31.2, 6, 50.5, 26.7]]) w.ground('tierra', a, b, c, d, Y0, out); for (const [a, d, x, z] of [[0.5, 104, 104, 40], [0.5, 84, 31.5, 50], [73, 0.5, 67.7, 92], [42.6, 0.5, 82.9, -12]]) { w.box('cal', [a, 4.4, d], [x, 2.2, z], 0, out); w.box('teja', [a + 0.3, 0.12, d + 0.3], [x, 4.46, z], 0, { ...look, edge: false }); }
+        const casa = (x, z, a, d, h, rot) => { const s = Math.sin(rot * RAD), c = Math.cos(rot * RAD), k = Math.atan2(1.3, d / 2 + 0.4), L = Math.hypot(1.3, d / 2 + 0.4); w.box('cal', [a, h, d], [x, h / 2, z], rot, out); w.box('cal', [a - 0.2, 1.1, d * 0.45], [x, h + 0.4, z], rot, { ...look, edge: false }); for (const q of [-1, 1]) w.box('teja', [a + 0.5, 0.14, L], [x + s * q * (d / 4 + 0.1), h + 0.62, z + c * q * (d / 4 + 0.1)], rot, { ...look, edge: false, tilt: [q * k, 0] }); w.box('negro', [0.7, 1, 0.06], [x - s * (d / 2 + 0.02) + c * a * 0.2, 1.7, z - c * (d / 2 + 0.02) - s * a * 0.2], rot, { ...look, edge: false }); };
+        casa(66.5, 37, 8, 5, 2.9, 24); casa(74.5, 42.5, 6.5, 5, 3.3, 8); casa(52.5, 42, 9, 5.2, 3, -14); casa(61, 50, 10, 5.4, 3.2, 4); casa(45.5, 33.5, 6, 5, 2.8, 70); casa(82, 33, 8, 5.4, 3, -62);
+        for (const [x, z, s] of [[64.4, 30.6, 51], [70.2, 31.4, 52], [55.6, 35.4, 53], [66.6, 43.8, 54], [49.8, 36.6, 55]]) w.add(P.naranjo({ seed: s, h: 4 + s % 3 * 0.3, alcorque: false }), x, z, s * 40, Y0); w.box('cal', [16, 1.7, 0.4], [68, 0.85, 34], 24, out); w.lamp([61, 3.4, 45.4], { intensity: 0.5, range: 9 }); }
       w.lamp([X, T + 2.3, 30.2], { color: 0x9db8ff, intensity: 1.1, range: 8 }); fa(61.2, 25.0, -90, T + 2.3);
       w.add(P.forma('canos', { as: { plata: lead } }), 61.2, 22.8, -90, T); w.add(pipe(0.12, 6), X + 0.98, 29.4, 0, T + 0.3);   // tools/sculta/canos.sculta: the main, the thin pipe, holdfasts and the stopcock
       pt('canero', 60.62, 23.35, 180, T); pt('canosCam', 56.3, 20.6, 0, T + 1.75); pt('canosMira', 59.9, 24.4, 0, T + 1.3); pt('canosEspe', 58.75, 22.75, 80, T); pt('canosMad', 58.35, 23.75, 95, T); pt('canosArco', X, 25.6, 0, T); pt('canosSal', X, 30.4, 0, T); pt('canosBCam', 57.4, 21.7, 0, T + 1.7); pt('canosFin', X, 29, 0, T + 1.35); }

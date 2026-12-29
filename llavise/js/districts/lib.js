@@ -80,7 +80,7 @@ export function alleyFrom(w, p, side, c, len, o = {}) { const [x, z] = mouthAt(p
 export function vault(w, x0, z0, x1, z1, { y = 22, seed = 7, grates = 5, walls = true } = {}) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sx = Math.abs(x1 - x0), sz = Math.abs(z1 - z0);
   const h = w.add(w.U.rootsCeiling({ w: sx + 8, d: sz + 8, y, seed, grates }), cx, cz, 0);
-  if (walls) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L + 2, y + 4, 1.5], [(ax + bx) / 2, (y + 4) / 2 - 1, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false }); }
+  if (walls) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L + 2, y + 6.6, 1.5], [(ax + bx) / 2, (y + 6.6) / 2 - 3.6, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false }); }
   return h;
 }
 
