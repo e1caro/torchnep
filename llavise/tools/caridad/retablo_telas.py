@@ -25,7 +25,10 @@ d.polygon([(0, 800), (180, 770), (330, 690), (450, 640), (590, 684), (720, 760),
 def cross(x, y, h, c, ti=0):
     w = h * .045; a = lambda u, v: (x + u + v * ti, y - v); d.polygon([a(-w, 0), a(w, 0), a(w, h), a(-w, h)], fill=c); d.polygon([a(-h * .27, h * .74), a(h * .27, h * .74), a(h * .27, h * .74 + 2 * w), a(-h * .27, h * .74 + 2 * w)], fill=c)
 cross(450, 652, 420, (46, 28, 16)); cross(268, 730, 330, (40, 26, 18), -.05); cross(634, 716, 330, (40, 26, 18), .05)
-d.line([(330, 330), (380, 366), (450, 300), (520, 366), (572, 330), (566, 560), (548, 420), (520, 392), (450, 344), (380, 392), (352, 420), (336, 540)], fill=(214, 200, 170), width=15, joint='curve')         # the empty sheet over the arms
+c = np.linspace(0, 1, 40); up = np.stack([334 + 232 * c, 322 + 86 * np.sin(c * math.pi) ** .8], 1); lo = np.stack([334 + 232 * c, 350 + 150 * np.sin(c * math.pi) ** .9 + 7 * np.sin(c * 21)], 1)      # the empty sheet over the arms
+d.polygon([tuple(p) for p in np.concatenate([up, lo[::-1]])], fill=(176, 160, 128))
+for x, h in ((334, 250), (566, 206)): d.polygon([(x - 20, 316), (x + 20, 316), (x + 25, 330 + h), (x + 6, 316 + h), (x - 12, 336 + h), (x - 25, 312 + h)], fill=(190, 174, 142)); d.line([(x - 6, 322), (x - 9, 316 + h)], fill=(118, 102, 78), width=5); d.line([(x + 9, 322), (x + 13, 312 + h)], fill=(214, 200, 168), width=5)
+for k in (.25, .5, .75): d.line([tuple(p) for p in up * (1 - k) + lo * k], fill=(128, 112, 86) if k != .5 else (210, 196, 164), width=5)
 d.line([(400, 1180), (430, 660)], fill=(90, 60, 32), width=7); d.line([(470, 1180), (462, 660)], fill=(90, 60, 32), width=7)
 for i in range(13): y = 1170 - i * 40; d.line([(400 + (1180 - y) * .058, y), (470 - (1180 - y) * .015, y)], fill=(90, 60, 32), width=6)
 im.filter(ImageFilter.GaussianBlur(1.6)).save(O + '/calvario.png')

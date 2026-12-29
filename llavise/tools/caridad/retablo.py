@@ -125,7 +125,7 @@ for q in both:
     c = V(q * 3.80, y0 + .02, .40); T.add(G, *turn([(.0, 0), (.13, .0), (.13, .05), (.05, .11), (.05, .17), (.16, .34), (.19, .50), (.15, .62), (.08, .68), (.12, .74), (0, .75)], c, 28))      # vases with fire
     for i in range(7): b = (i - 3) * .22; T.add(G, *leaf(c + V(math.sin(b) * .05, .70, .02 * (i % 2)), V(math.sin(b), 1, 0), V(0, 0, 1), .40 - .05 * abs(i - 3), .055, .25, 1))
     # an angel that kneels on the pediment
-    v = V(q * .98, y0 + 2.42, .32); person('maria' if q < 0 else 'fe', v + V(0, -.12, 0), -q * 30, .60, all_=G); wing(T, G, v + V(q * .10, .66, -.05), .62, q, rot((0, 1, 0), 0)); wing(T, G, v + V(-q * .02, .66, -.08), .46, -q)
+    v = V(q * 1.06, y0 + 2.38, .32); person('maria' if q < 0 else 'fe', v + V(0, -.30, 0), -q * 30, .56, all_=G); wing(T, G, v + V(q * .08, .42, -.05), .44, q); wing(T, G, v + V(-q * .02, .42, -.08), .38, -q)
 t = np.linspace(.12, .88, 50) * math.pi; A_ = np.stack([np.cos(t) * 1.42, y0 + 1.60 + np.sin(t) * .84, np.full(50, .50)], -1)
 for o, k in ((0, .06), (.09, .035), (-.07, .028)): T.add(G, *sweep(A_ + unit(V(0, 1, 0)) * o, k, 10))
 T.add(G2, np.concatenate([A_ + V(0, .05, -.02), A_ * V(1, 0, 1) + V(0, y0 + 2.0, -.10)]), np.array([[i, i + 50, i + 51, i + 1] for i in range(49)]))
@@ -133,14 +133,7 @@ shell(T, G, (0, y0 + 1.42, .10), .86, 13)
 cl = mat('nubes', (.50, .47, .45), .7, dirt=.6)
 for x, y, z, k in ((-.45, .12, .30, .26), (.0, .08, .42, .30), (.46, .12, .30, .27), (-.70, .06, .16, .20), (.72, .06, .16, .20), (.22, .20, .15, .26), (-.22, .20, .15, .26)): T.add(cl, *egg((x, y0 + y, z), V(1.1, .75, .8) * k))
 c = V(0, y0 + .10, .22); person('caridadpie', c, -4, 1.06, robe=(.40, .035, .025))
-def child(at, s, yaw, arm, R=None):                                             # a naked child, plump
-    R = rot((0, 1, 0), yaw) if R is None else R; X = lambda *a: np.asarray(at, float) + R @ (V(*a) * s); E = lambda c_, r_, Q=I3: T.add(SKIN, *egg(X(*c_), V(*r_) * s, R @ Q))
-    E((0, .46, 0), (.13, .19, .115)); E((0, .30, 0), (.135, .12, .12)); E((0, .80, .02), (.125, .145, .13)); E((0, .775, .145), (.02, .025, .025))
-    for q in both:
-        T.add(SKIN, *sweep([X(q * .07, .27, 0), X(q * .09, .15, .05), X(q * .08, .0, .02), X(q * .085, -.02, .08)], .062 * s, 9, [1.15, 1., .7, .6])); h = arm[(q + 1) // 2]; T.add(SKIN, *sweep([X(q * .12, .58, 0), X(q * .20, .5 + h * .10, .06), X(q * .20, .48 + h * .30, .13)], .042 * s, 8, [1.1, 1., .7])); T.add(HAIR, *egg(X(q * .045, .815, .135), V(.014, .012, .01) * s, R, 6))
-    rg = np.random.default_rng(int(s * 100 + yaw))
-    for i in range(20): a, b = rg.uniform(0, 6.28), rg.uniform(.2, 1.4); T.add(HAIR, *egg(X(math.cos(a) * math.cos(b) * .125, .81 + math.sin(b) * .145, .01 + min(.05, math.sin(a) * math.cos(b) * .13)), V(1, 1, 1) * .038 * s, R, 6))
-child(c + V(.24, .98, .30), .60, -50, (.9, .5)); child(c + V(-.52, .10, .30), .80, 30, (.2, 1.)); child(c + V(.58, .10, .26), .78, -34, (1., .3))
+child(T, SKIN, HAIR, c + V(.24, .98, .30), .60, -50, (.9, .5)); child(T, SKIN, HAIR, c + V(-.52, .10, .30), .80, 30, (.2, 1.)); child(T, SKIN, HAIR, c + V(.58, .10, .26), .78, -34, (1., .3))
 fe = V(-2.42, y0 + .02, .42); person('fe', fe, 12, 1.0, robe=(.50, .46, .38)); T.add(G, *sweep([fe + V(-.36, .75, .22), fe + V(-.34, 1.98, .20)], .022, 8)); T.add(G, *sweep([fe + V(-.56, 1.66, .20), fe + V(-.14, 1.66, .20)], .020, 8)); T.add(G, *turn([(.0, 0), (.06, .01), (.014, .05), (.014, .11), (.06, .16), (.062, .24), (0, .2)], fe + V(.12, 1.15, .30), 20))
 es = V(2.42, y0 + .02, .42); person('maria', es, -12, 1.0, robe=(.035, .15, .065)); an = es + V(.44, .62, .22); T.add(G, *sweep([an + V(0, .62, 0), an], .022, 8)); T.add(G, *sweep([an + V(math.sin(b) * .26, .24 - math.cos(b) * .26, 0) for b in np.linspace(-1.35, 1.35, 24)], .024, 8)); T.add(G, *sweep([an + V(-.17, .50, 0), an + V(.17, .50, 0)], .018, 8))
 for v, k in ((fe, 1), (es, -1)): wing(T, G, v + V(-.12, 1.22, -.16), .55, -1); wing(T, G, v + V(.12, 1.22, -.16), .55, 1)

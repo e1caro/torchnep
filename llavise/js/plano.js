@@ -20,6 +20,7 @@ const LUGARES = {
   santaines: { ch: ['ch06'], name: 'Santa Inés', note: 'El órgano de Maese Pérez' },
   triana: { ch: ['ch07'], name: 'Triana', note: 'Al otro lao del río enterrao' },
   castillo: { ch: ['ch08'], name: 'El Santo Oficio', note: 'Debajo del mercao, en el castillo' },
+  caridad: { ch: ['ch08b'], name: 'La Caridad', note: 'El hospital de los que no tienen quien los entierre' },
   giralda: { ch: ['ch09'], name: 'La Giralda', note: 'El Patio de los Naranjos de Abajo' },
   sierpes: { ch: ['ch10'], name: 'Sierpes', note: 'La calle que muerde' },
   arenal: { ch: ['ch11'], name: 'La Cadena', note: 'De la Torre del Oro a la otra orilla' },

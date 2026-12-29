@@ -141,3 +141,12 @@ def shell(T, m, o, r, n=11):
 
 def gilding(name='oro', c=(.66, .37, .10), rough=.36, dirt=1.6, metal=1.):
     return mat(name, c, rough, metal=metal, noise=.30, scale=7, bump=.05, dirt=dirt)
+
+
+def child(T, SKIN, HAIR, at, s, yaw, arm, R=None):                                             # a naked child, plump
+    R = rot((0, 1, 0), yaw) if R is None else R; X = lambda *a: np.asarray(at, float) + R @ (V(*a) * s); E = lambda c_, r_, Q=I3: T.add(SKIN, *egg(X(*c_), V(*r_) * s, R @ Q))
+    E((0, .46, 0), (.13, .19, .115)); E((0, .30, 0), (.135, .12, .12)); E((0, .80, .02), (.125, .145, .13)); E((0, .775, .145), (.02, .025, .025))
+    for q in (-1, 1):
+        T.add(SKIN, *sweep([X(q * .07, .27, 0), X(q * .09, .15, .05), X(q * .08, .0, .02), X(q * .085, -.02, .08)], .062 * s, 9, [1.15, 1., .7, .6])); h = arm[(q + 1) // 2]; T.add(SKIN, *sweep([X(q * .12, .58, 0), X(q * .20, .5 + h * .10, .06), X(q * .20, .48 + h * .30, .13)], .042 * s, 8, [1.1, 1., .7])); T.add(HAIR, *egg(X(q * .045, .815, .135), V(.014, .012, .01) * s, R, 6))
+    rg = np.random.default_rng(int(s * 100 + yaw))
+    for i in range(20): a, b = rg.uniform(0, 6.28), rg.uniform(.2, 1.4); T.add(HAIR, *egg(X(math.cos(a) * math.cos(b) * .125, .81 + math.sin(b) * .145, .01 + min(.05, math.sin(a) * math.cos(b) * .13)), V(1, 1, 1) * .038 * s, R, 6))
