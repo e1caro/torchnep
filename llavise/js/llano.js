@@ -86,6 +86,7 @@ export class Llano {
   /** The spot where the camera is: its own while it is not a hand out of it (a wall that only the next one sees can be there), or the nearest that was looked from. */
   near(x, y, z) {
     const S = this.H.spot, o = 0.06, k = this.spot >= 0 && this.keys[this.spot]; if (k && x > k[0] * S - o && x < (k[0] + 1) * S + o && y > k[1] * S - o && y < (k[1] + 1) * S + o && z > k[2] * S - o && z < (k[2] + 1) * S + o) return this.spot;
+    if (!Number.isFinite(x + y + z)) return Math.max(0, this.spot);   // a camera that is nowhere for one picture
     const s = this.where.get([Math.floor(x / S), Math.floor(y / S), Math.floor(z / S)].join()); if (s !== undefined) return s; let best = -1, less = 1e9; for (let i = 0; i < this.keys.length; i++) { const q = this.keys[i], dx = Math.max(q[0] * S - x, 0, x - (q[0] + 1) * S), dy = Math.max(q[1] * S - y, 0, y - (q[1] + 1) * S), dz = Math.max(q[2] * S - z, 0, z - (q[2] + 1) * S), d = dx * dx + dy * dy + dz * dz; if (d < less) { less = d; best = i; } }
     if (less > 1 && this.lost.size < 400) { const k = [x, y, z].map(v => Math.round(v * 2) / 2), n = k.join(); if (!this.lost.has(n)) { this.lost.set(n, k); if (this.lost.size < 4) console.log('llano: nobody looked from here before', this.place, n); } }   // a camera of the story: tools/llano/ojos/<place>.json
     return best;

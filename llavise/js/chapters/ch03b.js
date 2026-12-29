@@ -58,7 +58,8 @@ function statues(g) {
   for (const [id, key, name] of [['hercules', 'hercules', 'Hércules'], ['cesar', 'cesar', 'César'], ['leonuno', 'leon1', 'León Uno'], ['leondos', 'leon2', 'León Dos']]) {
     const st = H.statues[key], at = H.points[key], lion = key.startsWith('leon'), tall = lion && st ? new THREE.Box3().setFromObject(st.group).max.y - at.y : 1.1, yaw = st?.group.rotation.y ?? PI, rest = st?.arm?.rotation.clone(), root = new THREE.Object3D();
     if (st) st.busy = true;
-    const a = S[id] = { id, kind: 'estatua', name, o: {}, pos: at.clone(), vis: at.clone(), yaw, height: lion ? tall : 2.7, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.7 }, speed: 0,
+    const a = S[id] = { id, kind: 'estatua', name, o: {}, pos: at.clone(), vis: at.clone(), yaw, height: lion ? tall : 2.7, talk: false, solid: false, hidden: false, pose: null, char: { root, height: 2.7 }, speed: 0,
+      aim: null, get look() { return this.aim; }, set look(v) { this.aim = v?.isVector3 ? v : null; },   // only a place the script names: the talk gives everybody a function that says where the speaker is, and a head of stone does not follow it
       stop() { return this; }, setPose() { return this; }, setTalk(on) { this.talk = on; return this; }, face() { return this; }, hide() { return this; }, teleport() { return this; }, update() {}, dispose() {},
       get head() { return st?.head ? st.head.getWorldPosition(V()).add(v.set(0, 0.24, 0)) : V(at.x, at.y + (lion ? tall * 0.84 : 2.4), at.z); } };
     let hx = 0, hy = 0, turn = 0, tk = 0, was = null;
