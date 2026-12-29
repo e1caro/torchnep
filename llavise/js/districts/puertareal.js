@@ -8,8 +8,10 @@
 import * as THREE from 'three';
 import { houseRow, vault, clutter } from './lib.js';
 import { loadMap, buildReal, framed } from './real.js';
+import { muro } from './bordes.js';
 import { rng } from '../core.js';
 import { loadStatue } from '../estatuas.js';
+import { farolOficio, brasero as hierros } from '../forja.js';
 
 const COLD = 0xeaf0ff, UP = 1.2, TERR = 2.4;                 // heights of the esplanade and of the organ's terrace
 const VX0 = -38, VX1 = 38, VZ0 = -50, VZ1 = 44, VY = 27;     // the vault
@@ -21,20 +23,14 @@ function clip(ring, d) { const out = []; ring.forEach((p, i) => { const q = ring
 function raised(w, dy) { const f = Object.create(w); f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z, r, y + dy); f.box = (m, s, p, r, o) => w.box(m, s, [p[0], p[1] + dy, p[2]], r, o); f.blocker = (s, p, r, o) => w.blocker(s, [p[0], p[1] + dy, p[2]], r, o); f.sign = (t, x, y, z, r, o) => w.sign(t, x, y + dy, z, r, o); return f; }
 /** The Office's lantern on a pole. big: a standing lamp with a hood, for putting light on somebody. */
 function oficio(w, m, big = false) {
-  const g = new THREE.Group(), H = w.M.hierro, h = big ? 3.3 : 2.7, s = big ? 0.34 : 0.2, add = (geo, mat, y, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; o.rotation.y = rx; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.028, 0.04, h - 0.3, 7), H, (h - 0.3) / 2); add(new THREE.CylinderGeometry(0.1, 0.3, 0.12, 8), H, 0.06); add(new THREE.CylinderGeometry(s * 0.75, s * 0.5, 0.06, 4), H, h - 0.32, Math.PI / 4);
-  add(new THREE.CylinderGeometry(s * 0.72, s * 0.56, s * 2.1, 4), m, h - 0.29 + s * 1.05, Math.PI / 4); add(new THREE.ConeGeometry(s * 0.98, s * 2.4, 4), H, h - 0.29 + s * 3.3, Math.PI / 4);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, o = new THREE.Mesh(new THREE.BoxGeometry(0.025, s * 2.1, 0.025), H); o.position.set(Math.sin(a + Math.PI / 4) * s * 0.66, h - 0.29 + s * 1.05, Math.cos(a + Math.PI / 4) * s * 0.66); g.add(o); }
+  const h = big ? 3.3 : 2.7, g = farolOficio(w.M, m, h - 0.29, big ? 0.34 : 0.2);
   g.userData = { colliders: [{ size: [0.3, h, 0.3], pos: [0, h / 2, 0], nav: true }], lights: [{ pos: [0, h - 0.1, 0], color: COLD, intensity: big ? 1.5 : 0.75, range: big ? 11 : 7 }] };
   return g;
 }
 /** An iron tripod with a bowl of embers; the flames are a child that can be hidden. */
 function brasero(w) {
-  const g = new THREE.Group(), H = w.M.hierro, bowl = new THREE.Mesh(new THREE.LatheGeometry([[0.02, 0.72], [0.3, 0.8], [0.48, 1.02], [0.52, 1.05], [0.5, 1.08], [0.44, 1.02], [0.02, 0.96]].map(p => new THREE.Vector2(...p)), 16), H); g.add(bowl);
-  for (let i = 0; i < 3; i++) { const a = i * 2.094, o = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 1.06, 6), H); o.position.set(Math.sin(a) * 0.36, 0.5, Math.cos(a) * 0.36); o.rotation.set(Math.cos(a) * -0.22, 0, Math.sin(a) * 0.22); g.add(o); }
-  const fl = new THREE.Group(); fl.name = 'llamas'; fl.userData.dynamic = true; const r = rng(5);
-  for (let i = 0; i < 9; i++) { const q = i ? 0.24 : 0, a = i * 0.785, h = 0.34 + r() * 0.3, o = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.09, h * 0.22], [0.06, h * 0.6], [0.001, h]].map(p => new THREE.Vector2(...p)), 7), w.M.llama); o.position.set(Math.sin(a) * q, 1, Math.cos(a) * q); o.userData.dynamic = true; fl.add(o); }
-  g.add(fl); g.userData = { colliders: [{ size: [0.9, 1.05, 0.9], pos: [0, 0.52, 0] }], lights: [{ pos: [0, 1.6, 0], color: 0xff9a4a, intensity: 1.5, range: 11 }], anchors: { use: [0, 0, 0.95] } };
+  const g = hierros(w.M);
+  g.userData = { colliders: [{ size: [0.9, 1.05, 0.9], pos: [0, 0.52, 0] }], lights: [{ pos: [0, 1.6, 0], color: 0xff9a4a, intensity: 1.5, range: 11 }], anchors: { use: [0, 0, 0.95] } };
   return g;
 }
 /** One tin pipe standing on y 0: foot, body, mouth, lip. */
@@ -72,7 +68,7 @@ export default {
 
     // ---------- the real streets, on two levels: the way below, the square, Goles and Antonio Salado above ----------
     const map = await loadMap('puertareal'), high = (x, z) => z < -24.8 || (x > 12 && z < -15), F = map.floor, K0 = Object.create(K); K0.house = o => K.house({ ...o, lit: 0, lantern: false });
-    const low = Object.create(w), top = raised(w, UP); low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
+    const low = Object.create(w), top = raised(w, UP); top.alto = UP; low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
     const rects = (x0, z0, x1, z1) => map.cells.map(c => [Math.max(c[0], x0), Math.max(c[1], z0), Math.min(c[2], x1), Math.min(c[3], z1)]).filter(c => c[2] > c[0] && c[3] > c[1]);
     const real = map.fronts.filter(([k, x, z]) => k !== 'wall' && !(x < -1 && z < -23.2) && x > -37.8), part = { ...map, buildings: [], streets: [] };
     buildReal(low, { ...part, floor: [clip(F[0], p => p[1] + 24.8), ...F.slice(1)], cells: [...rects(-99, -24.8, 12, 99), ...rects(12, -15, 99, 99)], fronts: real.filter(f => !high(f[1], f[2])), signs: map.signs.filter(q => !high(q[1], q[2])) }, o);
@@ -99,7 +95,7 @@ export default {
     H.gateLamps = g.h.lights; for (const l of g.h.lights) l.intensity = 0;
     w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), -24.6, -48.6, 0); w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), 24.4, -51.7, 6);   // the east length runs along Calle Goles
     const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); H.relojAt = new THREE.Vector3(n.x, n.y + 1.12, n.z + 0.3); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
-    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]);   // the rock over and behind it, with the way through
+    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]); w.box('piedraHumeda', [7.4, 12, 1.9], [7.25, UP + 5.5, -50.6]); muro(w, 5.6, -54.8, 6.4, 193, 6, UP, 1.3);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 12 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2 - (x0 === x1 ? 5 : 0)], 0, { nav: false });
     vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);
 
@@ -131,7 +127,10 @@ export default {
     // the three lamps the Office puts on it
     for (const [i, x, z, y] of [[0, -32.6, -2.6, 0], [1, -15.4, -17.4, 0], [2, -24.4, -40.6, TERR]]) { const h = w.add(oficio(w, frio, true), x, z, 0, y); H.focos.push({ l: h.lights[0], k: h.lights[0].intensity, h }); w.point('foco' + i, x + (i ? 1 : 0), z + (i ? 0 : 1), y); w.interact('foco' + i, [x, y, z], { label: 'Apagar el farol', r: 2.1, enabled: false }); }
     // a yard to creep through: what fell off the wall in 1862, and what nobody came for
-    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { w.box('albero', [sx, h, sz], [x, h / 2 - 0.05, z], a); w.box('ladrillo', [sx * 0.7, 0.25, sz * 0.9], [x + 0.2, h + 0.05, z], a + 4, { collide: false }); }
+    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { w.box('albero', [sx, h, sz], [x, h / 2 - 0.05, z], a); 
+      // the brick inside, where the plaster and the coping went: courses of 5.45 cm (js/mats.js), each step of its own length
+      const C = 1.2 / 22, c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180); let u = -sx * 0.47, k = 0; while (u < sx * 0.44) { const l = Math.min(0.25 + Math.abs(Math.sin(k * 7.3 + x)) * 0.5, sx * 0.47 - u), t = 1 + Math.round(3.2 * Math.abs(Math.sin(k * 1.9 + z)) + 1.6 * (0.5 - Math.abs(u) / sx)), q = (k++ % 3 - 1) * 0.02; w.box('ladrillo', [l, t * C + 0.1, sz * 0.84], [x + (u + l / 2) * c + q * n, h - 0.05 + (t * C - 0.1) / 2, z - (u + l / 2) * n + q * c], a, { collide: false }); u += l; }
+      for (let i = 0; i < 9; i++) { const v = Math.sin(i * 5.1 + x * 3) * 0.5, s = i % 2 ? 1 : -1, d = sz / 2 + 0.12 + Math.abs(Math.sin(i * 2.7 + z)) * 0.35, e = 0.07 + 0.09 * Math.abs(Math.cos(i * 3.3)); w.box(i % 3 ? 'ladrillo' : 'albero', [e * 1.7, e * 0.7, e], [x + v * sx * c + s * d * n, e * 0.28, z - v * sx * n + s * d * c], i * 47, { collide: false, tilt: [0.2 * Math.sin(i), 0.15], rota: i + 1 }); } }
     for (const [x, z, sx, a] of [[-26.6, -20.4, 2.6, 0], [-27.6, -37.4, 2.8, 90], [-23.6, -30, 1.6, 0]]) w.box('piedra', [sx, 1.5, 0.9], [x, TERR + 0.75, z], a);
     clutter(w, -22.5, 6, { n: 4, kinds: ['caja', 'barril'], seed: 3 }); clutter(w, -14.6, -1, { n: 3, kinds: ['caja', 'cesta'], seed: 6 }); clutter(w, 13.4, 30, { n: 3, r: 0.4, kinds: ['caja', 'cantaro', 'cesta'], seed: 9 });
 
@@ -149,7 +148,7 @@ export default {
     { const s = H.hercules = await loadStatue('hercules'); w.point('hercules', 6.9, 28.75, 0, -100); w.point('golesEspe', 4.75, 29.3, 0, 78); w.blocker([1.3, 2.6, 1.15], [6.9, 1.3, 28.75], -100); w.lamp([5.0, 2.7, 30.5], { intensity: 0.7, range: 6.5 });
       if (s) { s.group.position.set(6.9, 0.02, 28.75); s.group.rotation.y = -100 * Math.PI / 180; s.group.scale.setScalar(1.18); s.light(0.18); w.root.add(s.group); } }
     { const x = 17.3, z = 30.35, limon = new THREE.MeshStandardMaterial({ color: 0xf0cf32, roughness: 0.55 }); limon.userData.own = true;      // a stone that fell off something, a candle, and lemons nobody has asked about
-      w.box('piedra', [1.95, 0.46, 0.62], [x + 0.15, 0.22, z], 2); w.box('piedra', [0.7, 0.3, 0.5], [x + 1.6, 0.13, z - 0.05], -14); w.add(P.vela({ n: 2, seed: 4 }), x + 1.55, z - 0.05, 0, 0.28);
+      w.add(P.sillar({ w: 1.95, h: 0.46, d: 0.62, seed: 5 }), x + 0.15, z, 2); w.add(P.sillar({ w: 0.7, h: 0.29, d: 0.5, seed: 8 }), x + 1.6, z - 0.05, -14); w.add(P.vela({ n: 2, seed: 4 }), x + 1.55, z - 0.05, 0, 0.28);
       for (const [a, b, c, r2] of [[x + 0.06, 0.49, z - 0.02, 0.3], [x + 0.14, 0.485, z + 0.1, 1.9], [x + 0.3, 0.04, z - 0.72, 2.5]]) { const m = new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.048], [0.009, -0.043], [0.026, -0.03], [0.034, 0], [0.026, 0.03], [0.009, 0.043], [0.001, 0.05]].map(p => new THREE.Vector2(...p)), 12).rotateZ(Math.PI / 2), limon); m.position.set(a, b, c); m.rotation.y = r2; m.castShadow = true; w.root.add(m); }
       w.point('senor', x - 0.42, z - 0.06, 0, 172); w.point('senorAsiento', x + 0.68, z - 0.06, 0, 190); w.point('senorEspe', x + 0.6, z - 0.85, 0, -140); w.point('senorCam', x - 2.3, z - 1.5, 1.3); w.point('senorMira', x + 0.05, z - 0.1, 0.85); w.point('senorMadeja', x - 4.4, z - 1.1, 0, 80); }
 

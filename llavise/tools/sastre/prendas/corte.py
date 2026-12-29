@@ -6,11 +6,32 @@ So a doublet, a frock coat or a waistcoat fits each body by its own cut and noth
   p = Parche(abajo, der, arriba, izq, ...)     cloth between four sides, each a list of (name, line); anticlockwise seen from outside
   p.pieza(G, name, cloth)                      flat pattern + where it waits round the body -> G.pieza
 """
+import hashlib, os, tempfile
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
-from cuerpo import cerca, normales, vecinos
+import cuerpo
+from cuerpo import normales, vecinos
 from patron import curva, donde, espejo, largo
+
+def recuerda(f):
+    """the same question gets the same answer from disk: a garment is cut again for its drape, its light mesh and every joined file, and nothing in it has changed"""
+    d = os.path.join(tempfile.gettempdir(), 'llavise_corte')
+    def g(*a):
+        h = hashlib.blake2b(f.__name__.encode(), digest_size=16)
+        for x in a: x = np.asarray(x); h.update(f'{x.dtype}{x.shape}'.encode()); h.update(np.ascontiguousarray(x).tobytes())
+        q = os.path.join(d, h.hexdigest() + '.npz')
+        try:
+            with np.load(q) as z: return tuple(z[f'arr_{i}'] for i in range(len(z.files)))
+        except Exception: pass
+        r = f(*a); os.makedirs(d, exist_ok=True); t = f'{q[:-4]}_{os.getpid()}.npz'
+        try: np.savez(t, *r); os.replace(t, q)
+        except OSError: pass
+        return r
+    return g
+
+
+cerca = recuerda(cuerpo.cerca)
 
 BRAZO = ('UpperArm', 'Forearm', 'Hand', 'Finger')
 
@@ -28,14 +49,26 @@ def tramo(P, a, b):
 def suave(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
+@recuerda
+def alisa(X, F, g, veces):
+    """the body without its small shapes, not shrunk; g: 1 where it stays as it is"""
+    K = vecinos(F, len(X)); X = X.copy()
+    for _ in range(veces): X += .5 * (1 - g) * (K @ X - X); X -= .51 * (1 - g) * (K @ X - X)
+    return X,
+
+
+@recuerda
+def suaves(X, F):
+    K = vecinos(F, len(X)); N = normales(X, F)
+    for _ in range(12): N = K @ N
+    return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12),
+
+
 class Horma:
     def __init__(s, C, sin=BRAZO, veces=70, llena=None):
-        s.C = C; K = vecinos(C.F, len(C.X)); X = C.X.copy(); g = np.clip(C.grupo('Head', 'Hand', 'Finger', 'Foot', 'Toe') * 2, 0, 1)[:, None]
-        for _ in range(veces): X += .5 * (1 - g) * (K @ X - X); X -= .51 * (1 - g) * (K @ X - X)
+        s.C = C; X = alisa(C.X, C.F, np.clip(C.grupo('Head', 'Hand', 'Finger', 'Foot', 'Toe') * 2, 0, 1)[:, None], veces)[0]
         if llena: X = llena(X)
-        s.X = X; s.F = C.F if not sin else C.F[(C.grupo(*sin)[C.F] < .5).all(1)]; s.N = normales(X, C.F)
-        for _ in range(12): s.N = K @ s.N
-        s.N /= np.linalg.norm(s.N, axis=1, keepdims=True) + 1e-12
+        s.X = X; s.F = C.F if not sin else C.F[(C.grupo(*sin)[C.F] < .5).all(1)]; s.N = suaves(X, C.F)[0]
 
     def pega(s, P, d):
         """nearest place of the stand, d off it"""
@@ -67,6 +100,7 @@ def cae_recto(C, desde=1.34, z0=-.005):
     return f
 
 
+@recuerda
 def aplana(X, T, Y, veces=80):
     """lays a piece of surface flat with the least stretch (as rigid as possible, from the start Y): flat points, worst and middle stretch"""
     a, b, c = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; e = b - a; l = np.linalg.norm(e, axis=1); e /= l[:, None]; f = c - a; px = (f * e).sum(1); py = np.linalg.norm(f - px[:, None] * e, axis=1); R = np.stack([np.zeros((len(T), 2)), np.c_[l, 0 * l], np.c_[px, py]], 1)

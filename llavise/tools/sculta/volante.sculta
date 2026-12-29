@@ -1,0 +1,9 @@
+# The wheel of a stop: its hub at 0, turning about Y, 0.46 across; the rim of iron, four curved spokes and hub of bronze
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def brass(m) = m | mat("bronce",color=(0.5,0.35,0.2),metallic=0.9,roughness=0.5)
+N = 48 if LOD==0 else (20 if LOD==1 else 12)
+G = LOD==0
+aro = iron(tube([(0.21*cos(2*pi*i/N),0,0.21*sin(2*pi*i/N)) for i in range(N+1)],r=0.022,segs=12 if G else 6))
+_sp = [tube(bezier([(0.03,0,0),(0.09,-0.012,0.03),(0.14,-0.006,-0.03),(0.205,0,0)],segs=10 if G else 3),r=0.0125,segs=10 if G else 5) | rot(0,90*i,0) for i in range(4)]
+_hb = revolve([(0,-0.03),(0.034,-0.03),(0.04,-0.024),(0.04,0.018),(0.034,0.026),(0.02,0.03),(0.018,0.042),(0,0.044)],segs=24 if G else 9) | rot(90,0,0)
+rayos = brass(union([_hb]+_sp))

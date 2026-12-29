@@ -181,6 +181,12 @@ opens) · `U2.buzon()` the denunciation letterbox (slot, ask) · `U2.frontDesk({
 (clerk, queue0-3, number, board, bell) · `U2.badgeSign({ w })` the station's enamel sign with a lamp (child
 **lamp**).
 
+**Pieces a district puts down by hand**, light on phones by themselves: `cajon(M, w, h, d, seed)` a crate board by board and
+`fardo(M, w, h, d, seed)` a pallet of tied files, `camastro(M, l, d, h)` a bed with its mattress, pillow and blanket (js/cantos.js; all with their collider) · `farolOficio(M, glass, h, s)` the
+Office's lantern on its pole, without lamp or collider · `brasero(M, k)` a brazier whose child **llamas** can be hidden ·
+`fuego(w, h)` a fire that moves and always faces the camera: hang it on any part, one draw · `espadas(M, w, n, m, [x, z], rnd)` swords leaning in rows and in a heap (js/forja.js). Do not make lanterns
+and flames out of boxes any more.
+
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
 
 ```js
@@ -303,6 +309,17 @@ You do not have to place a camera for a talk. While a knot runs, the speaker and
 and each line gets a shot that shows the speaker's face and, if there is room, both of them, always from the same side.
 `# shot:` is for showing a thing or a place: it lasts one line and then the talk is framed again.
 
+## Hard things written in Sculta (`tools/sculta`)
+
+Chests, knives, locks, tools: each is one `.sculta` file there (Z up, metres, front to -Y; `LOD` is 0 near, 1 middle, 2 far). `node tools/sculta/hornea.mjs`
+bakes them all into `assets/props/formas_f.glb` and `s/formas_l.glbz` (a second or two); `node tools/sculta/hornea.mjs NAME` only draws a preview. They wear the
+materials of `js/mats.js` (the name in `mat("…")`), with uv in metres and the grain along each board. In a builder of `js/props.js`: `FM.put(b, 'NAME', x, y, z, …)`. In a district:
+`P.forma('NAME', { s, as: { plata: 'hierro' }, solid: true })`; `solid: [w, h, d]` gives it a box of its own. A name in `mat()` must be one the loader knows (`js/objetos.js`).
+Sculta 0.6 says a mesh is closed even when small balls joined to a thin ring have spoilt it: look at the preview, and keep such things as parts of their own.
+
+Made in code, with any size: `P.estante` (shelves full of files or of books, `js/libros.js`), `P.escritorio`, `P.palet`, `P.mostrador`, `P.cajon`, `P.arca`, `P.banca`, `P.tablon`, `P.sillar`.
+All of them are solid: before you put one down look that it does not stand in a doorway.
+
 ## Everything solid (`js/solido.js`, `tools/solid.mjs`)
 Parts bring their own collision boxes. Whatever they do not cover and stands between 0.34 and 1.62 m above the ground
 gets boxes worked out from what is drawn, kept in `assets/solid/<district>_<variant>.json` (low, med) and `.fino.json`
@@ -354,5 +371,20 @@ Nothing breaks, but it is slower: after changing a body, a head, a picture or a 
 and commit what it leaves. It makes again only what has changed. A picture (WebP) is the exception: the game cannot see that it has changed, so do not forget it.
 `?astc=0` in the address makes a phone read the WebP pictures. A computer always does: its card has no ASTC.
 
+### What a phone squeezes by itself
+**The press** (`js/prensa.js`). Signs, posters, dishes, cloth: pictures that a canvas paints or that have no file in `assets/astc`, and the relief and shine of the people. As soon as three.js has sent one, a shader makes the ASTC blocks on the card and the texture keeps a quarter of its memory. Nobody has to call it, and it does nothing on a card without ASTC.
+- It tries each picture first. Lettering cut out in the air, with several colours and holes in one block, would come out frayed: if that happens in more than 5 % of the blocks where something is seen, the picture stays as it was. Signs on a ground of their own come out well. Normals and roughness have a stricter limit (1.5 %), and those that keep something in their alpha stay as they were.
+- What is painted a third time (a clock, a screen) stays as it was too. Pictures under 256 points are left alone.
+- At the start it squeezes a small picture and reads it back; if the card does it wrong, it turns itself off with a console line that begins with `prensa:`.
+- In the console, `(await import('./js/prensa.js')).PRENSA` says how many it did (`n`), how many it left (`kept`) and the megabytes `before` and `after`.
+
+**Half floats** (`js/medias.js`). The faces' expressions (morph targets) go to the card as half floats and the page lets go of its own copy of that table.
+
+`?prensa=0` and `?medias=0` turn them off, for comparing.
+
 ## What each quality draws
 low, and med on a phone: the light shapes (`Q.detail` 1). med on a computer: the fine shapes of js/fino.js near the camera and the plain ones beyond 16 m, dense people, dense street pieces. high and ultra: the same with bigger pictures and more sides.
+What `w.box` puts down gets its edges worn when the place is finished (`gasta()` in js/cantos.js): within reach the
+near drawing is cut stone by stone, wood follows the length of the piece, and a low slab that goes all round a taller shaft becomes its
+moulded foot or impost. The far drawing and the shadow keep the plain box, and so does whatever nobody can come close to.
+`{ rota: seed }` breaks a box like a fallen stone. A hole in the paving has to be given to `firme()` too, or the solid ground is drawn over it.

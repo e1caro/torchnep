@@ -54,7 +54,7 @@ export function moved(g, m) {
 
 /** Metres of wear on the edges, and how readily they chip. */
 const WEAR = { piedra: 0.013, piedraHumeda: 0.013, marmol: 0.006, ladrillo: 0.008, cal: 0.013, albero: 0.012, almagra: 0.012, yeso: 0.007, madera: 0.005, maderaClara: 0.005, hierro: 0.0025, bronce: 0.002, azulejoA: 0.003, azulejoB: 0.003, azulejoC: 0.003, barro: 0.006, teja: 0.006, losa: 0.012, adoquin: 0.014, tela: 0.004, toldo: 0.003 };
-const CHIP = { piedra: 1, piedraHumeda: 1, ladrillo: 0.9, cal: 0.7, albero: 0.8, almagra: 0.8, yeso: 0.4, losa: 0.8, adoquin: 1 };
+const CHIP = { piedra: 1, piedraHumeda: 1, ladrillo: 0.9, cal: 0.45, albero: 0.45, almagra: 0.45, yeso: 0.4, losa: 0.8, adoquin: 1 };
 export const wear = m => WEAR[m] ?? 0.004;
 
 /** Growing arrays for one material. Everything goes in through v() (a corner, moved by the matrix in e) and t() (a triangle). */
@@ -182,22 +182,38 @@ export function finer(Builder) {
   };
 }
 
+// Where the joints of the painted ashlar lie, in metres from the foot of its picture (assets/mat/piedra.webp: six courses in 2.4 m).
+const COURSE = { piedra: [2.4, 0.3975, 0.8286, 1.2174, 1.5925, 1.986, 2.4] }; COURSE.piedraHumeda = COURSE.piedra;
+/** The upright edge of ashlar is not one edge: each stone has its own, more or less worn, and gives way at the joint. T, W: places along it and how much is worn there. */
+function courses(T, W, [per, ...J], lim, r, end, x, z) {
+  const t0 = T[0], mod = y => ((y % per) + per) % per, stone = y => { const m = mod(y); let i = 0; while (m > J[i]) i++; return Math.floor(y / per) * 7 + i; }, near = y => { const m = mod(y); return Math.min(m, ...J.map(j => Math.abs(m - j))); };
+  const P = []; T.forEach((t, i) => { if (!i) P.push([t, W[0]]); else if (near(t) > 0.035) P.push([t, W[i] * (0.75 + 0.9 * dice(stone(t), x, z))]); });
+  for (let k = Math.floor(t0 / per); k * per < end; k++) for (const j of J) { const y = k * per + j; if (y < t0 + 0.05 || y > end - 0.05) continue; const a = r * (0.8 + 0.5 * dice(y, x, z)), b = dice(z, y, x) > 0.72 ? 1.6 * r : 0; P.push([y - 0.026, a + b], [y - 0.007, r * 1.9 + b * 0.5], [y, r * 2.5], [y + 0.007, r * 1.9], [y + 0.026, a]); }
+  P.sort((p, q) => p[0] - q[0]); T.length = W.length = 0; for (const [t, w] of P) { T.push(t); W.push(Math.min(lim, w)); }
+}
+
 /** A box with its edges worn, for any builder that has near(y), _b(mat) and m. Gives back its triangles, or -1 when it is not worth it (too thin, too far). */
 export function block(self, mat, x0, y0, z0, x1, y1, z1, skip = '') {
   const lo = [x0, y0, z0], hi = [x1, y1, z1], F = [[!skip.includes('l'), !skip.includes('r')], [!skip.includes('u'), !skip.includes('t')], [!skip.includes('b'), !skip.includes('f')]], n = self.near((y0 + y1) / 2 - (y1 - y0) * 0.3, (x0 + x1) / 2, (z0 + z1) / 2); let r = n ? wear(mat) : 0, lim = 1;
   for (let d = 0; d < 3; d++) { const s = hi[d] - lo[d]; if (s < 1e-6) return -1; lim = Math.min(lim, s * (F[d][0] && F[d][1] ? 0.3 : 0.45)); } r = Math.min(r, lim);
   if (r < 0.0009) return -1;
   const b = self._b(mat), E = [], e = self.m.elements, chip = n === 2 ? CHIP[mat] ?? 0 : 0, step = (Q.detail >= 5 ? 0.09 : 0.14) * (1 + 0.8 * self.far), i0 = b.ni;
+  // cover(x, y, z): is that point inside something else? Where the edge runs on into another box in the same plane, or under the floor, there is no edge to wear.
+  const cover = self.cover, bare = (at, p, s, q, t, o = 0.014) => { const B = at[p], C = at[q]; at[p] = B + (s ? o : -o); at[q] = C - (t ? o : -o); let h = cover(at[0], at[1], at[2]); if (!h) { at[p] = B - (s ? o : -o); at[q] = C + (t ? o : -o); h = cover(at[0], at[1], at[2]); } at[p] = B; at[q] = C; return h; };
+  const CR = [r, r, r, r, r, r, r, r]; if (cover) for (let c = 0; c < 8; c++) { const s = [c >> 2, c >> 1 & 1, c & 1], P = s.map((v, i) => (v ? hi[i] : lo[i]) - (v ? 0.012 : -0.012)); for (let i = 0; i < 3; i++) { const k = P[i]; P[i] = (s[i] ? hi[i] + 0.012 : lo[i] - 0.012); if (cover(P[0], P[1], P[2])) CR[c] = 0.0006; P[i] = k; } }
+  const cr = (d, v, p, s, q, t) => CR[(d === 0 ? v : p === 0 ? s : t) * 4 + (d === 1 ? v : p === 1 ? s : t) * 2 + (d === 2 ? v : p === 2 ? s : t)];
   // the 12 edges: along axis d, between the faces (d+1, s) and (d+2, t). T: places along it, W: how much is worn there
   for (let d = 0; d < 3; d++) for (let s = 0; s < 2; s++) for (let t = 0; t < 2; t++) {
     const p = (d + 1) % 3, q = (d + 2) % 3; if (!F[p][s] || !F[q][t]) { E.push(null); continue; }
-    const a = lo[d] + (F[d][0] ? r : 0), c = hi[d] - (F[d][1] ? r : 0), T = [a], W = [r], L = c - a, at = [0, 0, 0]; at[p] = s ? hi[p] : lo[p]; at[q] = t ? hi[q] : lo[q];
-    if (chip && L > 0.16) { const k = Math.min(70, Math.round(L / step)); for (let i = 1; i < k; i++) { at[d] = a + L * (i + (dice(i, s * 7 + t * 3 + d, L) - 0.5) * 0.7) / k; const X = e[0] * at[0] + e[4] * at[1] + e[8] * at[2] + e[12], Y = e[1] * at[0] + e[5] * at[1] + e[9] * at[2] + e[13], Z = e[2] * at[0] + e[6] * at[1] + e[10] * at[2] + e[14], g = clamp((3.4 - Y) / 2.2, 0.15, 1), h = dice(X, Y, Z); T.push(at[d]); W.push(Math.min(lim, r * (0.65 + 0.7 * dice(Z, X, Y) + (h > 1 - 0.16 * chip * g ? 1 + 2.6 * dice(Y, Z, X) : 0)))); } }
-    T.push(c); W.push(r); E.push([T, W]);
+    const r0 = cr(d, 0, p, s, q, t), r1 = cr(d, 1, p, s, q, t), a = lo[d] + (F[d][0] ? r0 : 0), c = hi[d] - (F[d][1] ? r1 : 0), T = [a], W = [r0], L = c - a, at = [0, 0, 0]; at[p] = s ? hi[p] : lo[p]; at[q] = t ? hi[q] : lo[q];
+    if (chip && L > 0.16) { const k = Math.min(70, Math.round(L / step)); for (let i = 1; i < k; i++) { at[d] = a + L * (i + (dice(i, s * 7 + t * 3 + d, L) - 0.5) * 0.7) / k; const X = e[0] * at[0] + e[4] * at[1] + e[8] * at[2] + e[12], Y = e[1] * at[0] + e[5] * at[1] + e[9] * at[2] + e[13], Z = e[2] * at[0] + e[6] * at[1] + e[10] * at[2] + e[14], g = clamp((3.4 - Y) / 2.2, 0.15, 1), h = dice(X, Y, Z); T.push(at[d]); W.push(Math.min(lim, r * (0.65 + 0.7 * dice(Z, X, Y) + (h > 1 - 0.16 * chip * g ? 1 + 2.6 * chip * dice(Y, Z, X) : 0)))); } }
+    if (d === 1 && chip === 1 && L > 0.3 && COURSE[mat]) courses(T, W, COURSE[mat], lim, r, c, at[p] + e[12], at[q] + e[14]);
+    if (cover) { if (T.length < 2 && L > 0.1) for (const f of L > 1 ? [0.03, 0.25, 0.5, 0.75, 0.97] : [0.08, 0.5, 0.92]) { T.push(a + L * f); W.push(r); } for (let i = 1; i < T.length; i++) { at[d] = T[i]; if (bare(at, p, s, q, t)) W[i] = 0.0006; } }
+    T.push(c); W.push(r1); E.push([T, W]);
   }
   let us = 1, vs = 1; const sx = hi[0] - lo[0], sy = hi[1] - lo[1], sz = hi[2] - lo[2], wood = self.grain !== false && (mat === 'madera' || mat === 'maderaClara'), lie = [wood && sz > sy * 2, wood && sx > sz * 1.4, wood && sx > sy * 2]; // the grain of the wood follows the length of the piece
   const V = (d, s, x, y, z, m) => { const k = s ? 1 : -1, u = m === 1 ? x : m === 0 ? -z * us : x * us, v = m === 1 ? z * vs : y; return b.v(x, y, z, d === 0 ? k : 0, d === 1 ? k : 0, d === 2 ? k : 0, lie[m] ? v : u, lie[m] ? -u : v); };
-  const uv = (d, s) => { us = s ? 1 : -1; vs = s ? -1 : 1; return d; }, pt = [0, 0, 0];
+  const uv = (d, s) => { us = self.asBox ? d === 0 ? -1 : 1 : s ? 1 : -1; vs = self.asBox ? 1 : s ? -1 : 1; return d; }, pt = [0, 0, 0];
   for (let d = 0; d < 3; d++) for (let s = 0; s < 2; s++) if (F[d][s]) { // the faces
     const p = (d + 1) % 3, q = (d + 2) % 3, m = uv(d, s), O = [], ip = [F[p][0] ? r : 0, F[p][1] ? r : 0], iq = [F[q][0] ? r : 0, F[q][1] ? r : 0], C = (a, c) => O.push(a, c);
     // round the face: along q = lo, p = hi, q = hi, p = lo
@@ -218,7 +234,7 @@ export function block(self, mat, x0, y0, z0, x1, y1, z1, skip = '') {
     const f = s === t; for (let i = 0; i < k - 1; i++) { const a = base + i * 2; if (f) b.q(a, a + 1, a + 3, a + 2); else b.q(a, a + 2, a + 3, a + 1); }
   }
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) if (F[0][i] && F[1][j] && F[2][k]) { // and the corners
-    b.room(3, 3); const X = i ? hi[0] : lo[0], Y = j ? hi[1] : lo[1], Z = k ? hi[2] : lo[2], sx = i ? -r : r, sy = j ? -r : r, sz = k ? -r : r, m = uv(2, k), a = V(0, i, X, Y + sy, Z + sz, m), c = V(1, j, X + sx, Y, Z + sz, m), d = V(2, k, X + sx, Y + sy, Z, m); if ((i ^ j ^ k) === 1) b.t(a, c, d); else b.t(a, d, c);
+    b.room(3, 3); const r = CR[i * 4 + j * 2 + k], X = i ? hi[0] : lo[0], Y = j ? hi[1] : lo[1], Z = k ? hi[2] : lo[2], sx = i ? -r : r, sy = j ? -r : r, sz = k ? -r : r, m = uv(2, k), a = V(0, i, X, Y + sy, Z + sz, m), c = V(1, j, X + sx, Y, Z + sz, m), d = V(2, k, X + sx, Y + sy, Z, m); if ((i ^ j ^ k) === 1) b.t(a, c, d); else b.t(a, d, c);
   }
   return (b.ni - i0) / 3;
 }
@@ -551,6 +567,32 @@ export function runMould(b, mat, plan, prof, closed, out, mit) {
     for (const [p, m, d, w] of [[a, ma, na, 0], [c, mc, nc, l]]) { const s = 1 / Math.hypot(d[0], d[1]); for (const q of F) g.v(p[0] + m[0] * q.a, q.b, p[1] + m[1] * q.a, d[0] * s * q.na, q.nb, d[1] * s * q.na, u + w, prof[0][1] + q.s); } u += l;
     for (let j = 0; j < np - 1; j++) { const s = k + j; g.q(s, s + np, s + np + 1, s + 1); } });
 }
+/** The foot and the impost of a square shaft: a moulding all round, from y up, h tall, e out from a shaft of half widths hx, hz. */
+const ROUND = [[0, 1], [1, 0], [0, -1], [-1, 0]], MITRE = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+export const impost = (y, h, e) => [[0, y], [e * 0.16, y], [e * 0.16, y + h * 0.16], [e * 0.8, y + h * 0.54], [e, y + h * 0.58], [e, y + h], [-0.02, y + h]];
+export const foot = (y, h, e) => [[e, y], [e, y + h * 0.56], [e * 0.72, y + h * 0.6], [e * 0.84, y + h * 0.7], [e * 0.72, y + h * 0.8], [e * 0.34, y + h * 0.84], [e * 0.16, y + h], [-0.02, y + h]];
+export function girdle(b, mat, x, z, hx, hz, prof) { runMould(b, mat, [[x - hx, z + hz], [x + hx, z + hz], [x + hx, z - hz], [x - hx, z - hz]], prof, true, ROUND, MITRE); }
+/** The same moulding along any plan [[x, z], ...], outside on the right hand of the walk. */
+export function skirt(b, mat, plan, prof, closed = false) {
+  const n = plan.length, N = n - (closed ? 0 : 1), out = Array.from({ length: N }, (_, i) => { const p = plan[i], q = plan[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; });
+  runMould(b, mat, plan, prof, closed, out, plan.map((_, i) => { const a = out[closed ? (i - 1 + N) % N : Math.max(0, i - 1)], c = out[closed ? i % N : Math.min(N - 1, i)], x = a[0] + c[0], z = a[1] + c[1], k = 2 / Math.max(0.3, x * x + z * z); return [x * k, z * k]; }));
+}
+/** A stone that broke off a wall: the block w x h x d with some corners and edges struck off and its faces no longer flat. g: a Malla. */
+export function broken(g, w, h, d, seed) {
+  const H = [w / 2, h / 2, d / 2], m = Math.min(w, h, d), R = i => dice(seed * 1.7 + i, seed * 0.31, i * 2.3), cut = [], pt = [0, 0, 0], S = [w, h, d], a0 = [0, 0, 0], a1 = [0, 0, 0], a2 = [0, 0, 0];
+  for (let i = 0; i < 4; i++) { const s = [0, 1, 2].map(k => (R(i * 7 + k) > 0.5 ? 1 : -1) * (0.35 + R(i * 7 + k + 3))); if (i > 1) s[Math.floor(R(i + 50) * 3)] *= 0.12; const l = Math.hypot(...s), n = s.map(x => x / l); cut.push([n, Math.abs(n[0]) * H[0] + Math.abs(n[1]) * H[1] + Math.abs(n[2]) * H[2] - m * (0.06 + 0.2 * R(i + 20))]); }
+  const f = (p, q, a, s, u, v, o) => {
+    pt[a] = s ? H[a] : -H[a]; pt[p] = u * S[p] - H[p]; pt[q] = v * S[q] - H[q]; let x = pt[0], y = pt[1], z = pt[2]; for (const [n, l] of cut) { const e = x * n[0] + y * n[1] + z * n[2] - l; if (e > 0) { x -= n[0] * e; y -= n[1] * e; z -= n[2] * e; } }
+    const k = m * 0.011, c = 9 / m; o[0] = x + k * Math.sin(y * c + seed) * Math.cos(z * c * 1.3 + seed * 2); o[1] = y + k * Math.sin(z * c * 1.1 + seed * 3) * Math.cos(x * c + seed); o[2] = z + k * Math.sin(x * c * 1.2 + seed * 5) * Math.cos(y * c * 0.9 + seed); return o; };
+  const cell = Q.detail >= 5 ? 0.03 : half() ? 0.13 : 0.06, few = half() ? 2 : 3;
+  for (let a = 0; a < 3; a++) for (let s = 0; s < 2; s++) {
+    const p = (a + 1) % 3, q = (a + 2) % 3, nu = Math.round(clamp(S[p] / cell, few, 16)), nv = Math.round(clamp(S[q] / cell, few, 16)), i0 = g.nv, t = s ? 1 : -1; g.room((nu + 1) * (nv + 1), 0);
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv; f(p, q, a, s, u, v, a0); f(p, q, a, s, u + 0.02, v, a1); f(p, q, a, s, u, v + 0.02, a2); const x1 = a1[0] - a0[0], y1 = a1[1] - a0[1], z1 = a1[2] - a0[2], x2 = a2[0] - a0[0], y2 = a2[1] - a0[1], z2 = a2[2] - a0[2]; g.v(a0[0], a0[1], a0[2], (y1 * z2 - z1 * y2) * t, (z1 * x2 - x1 * z2) * t, (x1 * y2 - y1 * x2) * t, a === 0 ? a0[2] : a0[0], a === 1 ? a0[2] : a0[1]); }
+    g.grid(i0, nu + 1, nv + 1, s === 1);
+  }
+}
+/** A square pier with both, for the builders of the monuments. */
+export function pier(b, mat, x, z, y, h, r) { b.box(mat, x, y, z, r * 2.6, h, r * 2.6, 'du'); girdle(b, mat, x, z, r * 1.3, r * 1.3, foot(y, r * 1.1, r * 0.25)); girdle(b, mat, x, z, r * 1.3, r * 1.3, impost(y + h - r * 1.3, r * 1.3, r * 0.35)); }
 // A line laid on a round body at(a, t): w wide, h proud, thin at its edges. L: [[a, t], ...]
 function vein(b, mat, at, L, w, h) {
   const n = L.length, P = L.map(q => at(q[0], q[1])), O = new THREE.Vector3(), rows = P.map((p, i) => { const T = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), [u, t] = L[i], N = at(u + 0.02, t).sub(at(u - 0.02, t)).cross(at(u, Math.min(1, t + 0.02)).sub(at(u, Math.max(0, t - 0.02)))).normalize(), S = O.crossVectors(N, T).clone(), k = typeof w === 'function' ? w(i / (n - 1)) : w; return [-1, 0, 1].map(s => p.clone().addScaledVector(S, s * k / 2).addScaledVector(N, s ? -0.12 * h : h)); });

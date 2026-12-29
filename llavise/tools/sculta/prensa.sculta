@@ -1,0 +1,29 @@
+# A wooden hand press of about 1600: two cheeks, head and cap, the great screw with its bar, platen, and the carriage that runs in with the forme. Stands on 0; 2.05 high, worked from -Y
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def pale(m) = m | mat("maderaClara",color=(0.62,0.47,0.3),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+S = 28 if LOD==0 else (12 if LOD==1 else 6)
+def b(x,y,z,a,c,e) = box(a,c,e,at=(x,y,z)) | bevel(all,0.007,segs=2) if LOD==0 else box(a,c,e,at=(x,y,z))
+_ch = [extrude2d([(-0.13,0.1105),(0.13,0.1105),(0.13,0.5),(0.115,0.56),(0.115,1.859),(-0.115,1.859),(-0.115,0.56),(-0.13,0.5)],s*0.43-0.065,s*0.43+0.065,plane="yz") for s in [-1,1]]
+_ch = [bevel(m,sharp,0.008,segs=2) for m in _ch] if LOD==0 else _ch
+_ft = [b(s*0.43,0,0.055,0.17,0.86,0.11) for s in [-1,1]] + [b(0,s*0.34,0.055,0.689,0.12,0.1) for s in [-1,1]]
+_hd = [b(0,0,1.62,0.729,0.24,0.24), b(0,0,1.92,1.16,0.3,0.12), b(0,0,2.001,1.06,0.24,0.04), b(-0.43,0,2.032,0.09,0.13,0.02), b(0.43,0,2.032,0.09,0.13,0.02), b(0,0,0.614,0.729,0.24,0.16), b(0,0,1.12,0.729,0.16,0.09)]
+_wd = [cyl(0.011,0.012,segs=8,axis=x,at=(s*0.5015,y,z)) for s in [-1,1] for y in [-0.05,0.05] for z in [0.62,1.62]] if LOD==0 else []
+_rl = [b(s*0.2,-0.18,0.74,0.07,1.75,0.09) for s in [-1,1]] + [b(0,y,0.644,0.46,0.07,0.1) for y in [-1.02,0.66]] + [b(s*0.17,-1.02,0.2965,0.075,0.075,0.593) for s in [-1,1]] + [b(0,-1.02,0.2,0.264,0.05,0.07)]
+madero = wood(union(_ch + _ft + _hd + _wd + _rl))
+# platen and hose, screw and bar
+_pl = [b(0,0,0.975,0.5,0.36,0.085), b(0,0,1.1035,0.17,0.17,0.17)]
+_bar = loft([(0,ellipse2d(0.017,0.017,segs=S//2)),(0.1,ellipse2d(0.021,0.021,segs=S//2)),(0.22,ellipse2d(0.017,0.017,segs=S//2)),(0.24,ellipse2d(0.010,0.010,segs=S//2))]) | rot(0,90,0) | rot(0,0,-62) | move(0.29,-0.545,1.36)
+tarima = pale(union(_pl + [_bar] + [b(0,-0.62,0.815,0.5,0.78,0.05)]))
+_sc = [cyl(0.043,0.36,segs=S,z0=1.16)] + ([thread(0.042,0.054,0.045,6) | move(0,0,1.2)] if LOD==0 else [])
+_bb = [tube([(0,0,1.36),(0.09,-0.17,1.36),(0.29,-0.545,1.36)],r=0.013,segs=S//2), revolve([(0,1.31),(0.06,1.31),(0.066,1.325),(0.066,1.395),(0.06,1.41),(0,1.41)],segs=S)]
+_rod = [cyl(0.009,0.52,segs=8,at=(s*0.11,0.06,1.3)) for s in [-1,1]]
+_cn = [box(0.05,0.05,0.004,at=(s*0.225,-0.62+t*0.365,0.842)) for s in [-1,1] for t in [-1,1]]
+_rc = [cyl(0.016,0.62,segs=S//2,axis=x,at=(0.08,-0.35,0.70)), box(0.018,0.02,0.2,at=(0.39,-0.35,0.62)), cyl(0.012,0.1,segs=S//2,axis=x,at=(0.44,-0.35,0.53))]
+_st = [box(0.012,0.245,0.04,at=(s*(0.43+0.068),0,z)) for s in [-1,1] for z in [0.62,1.62]]
+hierros = iron(union(_sc + _bb + _rod + _rc + _st + _cn))
+# the forme on its bed, and the frame with the sheet, raised and leaning on its stay
+_fr = [b(0,0,0.02,0.52,0.03,0.03), b(0,0,0.68,0.52,0.03,0.03), b(-0.245,0,0.35,0.03,0.03,0.629), b(0.245,0,0.35,0.03,0.03,0.629)]
+bastidor = wood(union(_fr) | rot(28,0,0) | move(0,-1.0,0.85))
+_ty = [box(0.4,0.005,0.0085,at=(0,-0.36-0.0142*i,0.8485)) for i in range(36)] if LOD==0 else [box(0.4,0.51,0.008,at=(0,-0.61,0.848))]
+molde = union([box(0.42,0.54,0.007,at=(0,-0.61,0.8425))] + _ty) | mat("plata",color=(0.6,0.6,0.62),metallic=1,roughness=0.45)

@@ -1,0 +1,18 @@
+# A rapier in its scabbard, point down, 1.16 long, the tip at 0, the hilt in the plane of X and Z: cup with rings, quillons, knuckle bow, a grip bound with wire, pommel
+def steel(m) = m | mat("hierro",color=(0.3,0.3,0.32),metallic=0.9,roughness=0.4)
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+def dark(m) = m | mat("negro",color=(0.05,0.04,0.04),roughness=0.6)
+G = LOD==0
+N = 28 if G else (12 if LOD==1 else 6)
+Z0 = 0.94
+_el = [(0.5*cos(2*pi*i/N),0.5*sin(2*pi*i/N)) for i in range(N)]
+def el(a,b) = [(a*x,b*y) for (x,y) in _el]
+vaina = dark(loft([(0.05,el(0.02,0.012)),(0.5,el(0.028,0.016)),(Z0-0.006,el(0.032,0.019))]))
+_ch = [loft([(0,el(0.006,0.005)),(0.008,el(0.018,0.012)),(0.09,el(0.0245,0.0155)),(0.095,el(0.026,0.017)),(0.1,el(0.0235,0.015))]), loft([(Z0-0.075,el(0.034,0.021)),(Z0-0.07,el(0.037,0.024)),(Z0-0.0125,el(0.037,0.024)),(Z0-0.0095,el(0.034,0.021))])]
+_cp = [revolve([(0.012,Z0-0.012),(0.03,Z0-0.01),(0.05,Z0+0.006),(0.06,Z0+0.03),(0.0585,Z0+0.031),(0.048,Z0+0.009),(0.029,Z0-0.007),(0.012,Z0-0.009),(0.012,Z0-0.012)],segs=N)]
+_qu = [tube([(-0.125,0,Z0+0.05),(-0.118,0,Z0+0.03),(-0.09,0,Z0+0.021),(0,0,Z0+0.022),(0.09,0,Z0+0.023),(0.118,0,Z0+0.014),(0.125,0,Z0-0.006)],r=0.0052,segs=10 if G else 4)] + ([sphere(0.0095,segs=14) | move(-0.125,0,Z0+0.054), sphere(0.0095,segs=14) | move(0.125,0,Z0-0.01)] if G else [])
+_kb = [tube([(0.055,0,Z0+0.026),(0.068,0,Z0+0.06),(0.06,0,Z0+0.11),(0.034,0,Z0+0.15),(0.012,0,Z0+0.162)],r=0.0042,segs=8 if G else 3)]
+_po = [revolve([(0,Z0+0.158),(0.011,Z0+0.158),(0.012,Z0+0.164),(0.0225,Z0+0.178),(0.0235,Z0+0.19),(0.015,Z0+0.206),(0.006,Z0+0.211),(0.005,Z0+0.217),(0,Z0+0.218)],segs=N)]
+guarda = brass(union(_ch + _cp + _qu + _kb + _po))
+_wr = [(0.0098*cos(0.9*i),0.0075*sin(0.9*i),Z0+0.034+0.0011*i) for i in range(108)]
+puno = steel(union([loft([(Z0+0.026,el(0.017,0.013)),(Z0+0.09,el(0.0205,0.0155)),(Z0+0.158,el(0.016,0.0125))])] + ([tube(_wr,r=0.0013,segs=6)] if G else [])))

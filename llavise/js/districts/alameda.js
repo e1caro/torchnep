@@ -24,6 +24,7 @@ import { loadMap, buildReal, closeStreet } from './real.js';
 import { loadStatue } from '../estatuas.js';
 import { rng } from '../core.js';
 import { escribe, lienzo, marco } from '../rotulo.js';
+import { brasero } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, { sin, cos, hypot, atan2, max, min, abs, PI, floor, ceil } = Math;
 const YW = -0.55, BED = -1.7, DECK = 0.1, COLD = 0xfff1d0, WARM = 0xffb45e, AX = -8;
@@ -233,7 +234,7 @@ export default {
     buildReal(w, map, { lit: 0.42, detail: 330, full: 1150, hero: [[33, -103, 9], [20, -20, 9], [-41, -8, 9]], paving: 'tierra', kerb: 'losa', gutter: 'losa', styles: ['feria', 'santacruz', 'triana', 'feria'], trees: true, ends: true });
     // the south side: the file stops at z 30, the houses stand at 37 .. 40
     w.ground('tierra', -52, 29.8, 40, 41.5); houseRow(w, 13.5, 40.2, -28.5, 36.6, 175, { depth: 3.4, seed: 21, lit: 0.5, floors: 3, each: 7 });
-    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); w.blocker([0.4, 8, 8], [-52, 4, 33], 0, { nav: false });
+    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); w.blocker([0.4, 8, 8], [-52, 4, 33], 0, { nav: false }); wallRun(w, -52.1, 36.2, -52.1, 28.4, { h: 6, zocalo: 'albero' }); for (const [x, z, a, b] of [[-51, 32.2, 2.4, 8], [-40, 30, 5, 5]]) w.box('tierra', [a, 0.02, b], [x, -0.03, z], 0, { collide: false, edge: false, shadow: false });      // the corner by the pillars: the plan's paving stops before the wall
 
     // ---------- islands ----------
     const mole = [[-17.5, -9.6], [1.5, -9.6], [1.5, -0.4], [-17.5, -0.4]], I1 = isle(8.5, -80.5, 7.4, 8.6, 1), I2 = isle(AX, -158, 8.2, 8.6, 2), I3 = isle(9.5, -291, 7, 8.4, 4), isles = [mole, I1, I2, I3];
@@ -267,7 +268,7 @@ export default {
         const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.74, 0.3, 1.5], [x, y0 + h + 0.15, z]);
         H.points[k] = V(x, y0 + h + 0.3, z); w.point('col_' + k[0], x, z - 2.6, null, 0); w.point('cam_' + k, x + s * -2.6, z - 9, 2.2);
         // a brazier at the foot of each, towards the water
-        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; put('hierro', [0.1, 0.8, 0.1], [bx, y + 0.4, bz]); put('hierro', [0.62, 0.16, 0.62], [bx, y + 0.86, bz], 45); put('llama', [0.3, 0.24, 0.3], [bx, y + 1.02, bz], 20, { shadow: false }); put('llama', [0.16, 0.42, 0.16], [bx, y + 1.12, bz], 50, { shadow: false }); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
+        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; w.add(brasero(w.M, 0.88), bx, bz, q * 40, y); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
       }
     }
 
@@ -282,7 +283,7 @@ export default {
       const PX = 5.2, PZ = -4.8, T = 1.08; put('piedraHumeda', [3.1, 0.5, 3.1], [PX, FB + 0.1, PZ]); w.box('piedra', [2.8, T - FB, 2.8], [PX, (T + FB) / 2, PZ]); put('piedra', [2.98, 0.14, 2.98], [PX, T - 0.09, PZ]); put('piedra', [2.98, 0.12, 2.98], [PX, FB + 0.55, PZ]);
       { const top = (x, z) => 0.6 + 0.42 * x + 0.2 * z + 0.05 * sin(x * 13 + z * 5) + 0.04 * sin(z * 19 - x * 7), g = new THREE.CylinderGeometry(0.56, 0.6, 1.5, 26, 1, true), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.7) a.setY(i, top(a.getX(i), a.getZ(i)));
         const k = new THREE.RingGeometry(0.001, 0.56, 26, 8).rotateX(-PI / 2), b = k.attributes.position; for (let i = 0; i < b.count; i++) b.setY(i, top(b.getX(i), b.getZ(i))); k.computeVertexNormals(); const m = new THREE.Group(); m.add(new THREE.Mesh(g, M.marmol), new THREE.Mesh(k, M.piedra)); w.add(m, PX + 0.72, PZ + 0.72, 0, T + 0.75); w.blocker([1.05, 1.5, 1.05], [PX + 0.72, T + 0.75, PZ + 0.72]); }
-      { const x = PX + 0.1, z = PZ - 0.78, y = T + 0.31; w.box('madera', [1.1, 0.62, 0.66], [x, y, z], 4); put('maderaClara', [1.16, 0.09, 0.72], [x, y + 0.33, z], 4); for (const o of [-0.4, 0, 0.4]) put('hierro', [0.07, 0.72, 0.74], [x + o, y + 0.04, z - o * 0.07], 4); put('bronce', [0.2, 0.22, 0.05], [x + 0.01, y + 0.05, z + 0.36], 4); }
+      { const x = PX + 0.1, z = PZ - 0.78, y = T + 0.31; w.add(P.arca({ w: 1.16, d: 0.7, h: 0.7 }), x, z, 4, y - 0.31); }
       w.point('arca', PX + 0.05, PZ + 0.1, T, 180); w.point('plinto', 1.0, PZ, null, 90); w.point('vado', 0.35, -13.4, FB, 160); w.point('tambor', X, -16.3, FB, 0); w.point('cam_tambor', -0.7, -12.2, 1.9);
       // the drum. A box that only this moves stands for it in the physics
       const D = new THREE.Group(), c = new THREE.CylinderGeometry(r, r, 1.9, 26, 1, true), e = c.attributes.position, broken = (x, z) => 0.88 + 0.05 * sin(x * 7 + z * 4) + 0.02 * sin(z * 17 - x * 9); for (let i = 0; i < e.count; i++) if (e.getY(i) > 0.9) e.setY(i, broken(e.getX(i), e.getZ(i))); c.rotateZ(PI / 2); D.add(new THREE.Mesh(c, M.marmol));
@@ -364,7 +365,7 @@ export default {
     for (const [x, z] of [[-24, 21], [7.5, 19]]) { w.add(P.mesa({}), x, z, 0); w.add(P.silla({ seed: 2 }), x - 0.9, z + 0.1, 90); w.add(P.silla({ seed: 3 }), x + 0.9, z + 0.3, -100); w.add(P.candil({}), x, z, 0, 0.76); }
 
     // ---------- the first island: a kiosk of water and aniseed; the northern one: a fountain ----------
-    { const x = 9.4, z = -80.5; w.box('azulejoB', [2.6, 1.05, 1.9], [x, 0.53, z], 12); put('marmol', [2.9, 0.08, 2.2], [x, 1.1, z], 12); for (const [a, b] of [[-1.2, -0.85], [1.2, -0.85], [-1.2, 0.85], [1.2, 0.85]]) put('hierro', [0.09, 1.7, 0.09], [x + a * cos(12 * RAD) + b * sin(12 * RAD), 1.95, z - a * sin(12 * RAD) + b * cos(12 * RAD)], 12); const g = new THREE.Group(), c = new THREE.ConeGeometry(2.5, 1.1, 8, 1); g.add(new THREE.Mesh(c, M.zinc ?? M.teja)); const e = new THREE.CylinderGeometry(2.5, 2.5, 0.16, 8, 1, true); e.translate(0, -0.6, 0); g.add(new THREE.Mesh(e, M.albero)); const t = new THREE.SphereGeometry(0.16, 8, 6); t.translate(0, 0.62, 0); g.add(new THREE.Mesh(t, M.bronce)); w.add(g, x, z, 12, 3.35); for (let i = 0; i < 4; i++) w.add(P.cantaro({ kind: i % 2 ? 'botijo' : 'cantaro', seed: i }), x - 0.9 + i * 0.55, z + 0.2 - i * 0.12, i * 60, 1.14); w.add(P.farol({ kind: 'hanging' }), x, z, 0, 0.25); w.point('quiosco', 6.6, -80.2, null, 90); w.point('aguador', x + 1.9, z - 0.6, null, -90); }
+    { const x = 9.4, z = -80.5; w.box('azulejoB', [2.6, 1.05, 1.9], [x, 0.53, z], 12); M.zinc ??= new THREE.MeshStandardMaterial({ name: 'zinc', color: 0x868f94, roughness: 0.52, metalness: 0.45 }); w.add(P.forma('aguaducho', { as: { tronco: 'zinc' } }), x, z, 12); for (let i = 0; i < 4; i++) w.add(P.cantaro({ kind: i % 2 ? 'botijo' : 'cantaro', seed: i }), x + 0.05 + i * 0.32, z + 0.35 - (i % 2) * 0.5, i * 60, 1.14); w.add(P.farol({ kind: 'hanging' }), x, z, 0, 0.25); w.point('quiosco', 6.6, -80.2, null, 90); w.point('aguador', x + 1.9, z - 0.6, null, -90); }
     w.add(U.fountain({ kind: 'patio' }), 9.5, -291, 0); w.point('fuente', 6.9, -291.4, null, 90);
 
     // ---------- the sereno's hut ----------

@@ -13,7 +13,19 @@ import { buildReal, framed, closeStreet } from './real.js';
 import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
 import { lienzo, escribe, letrerillo } from '../rotulo.js';
+import { fine, half, Malla } from '../fino.js';
 
+/** The seat of a waiting room bench: one shell of moulded plastic, seat and back in a piece, 9 mm thick. y 0.42 is the bar it is screwed to. */
+function asiento(mat) {
+  // from the front lip to the top of the back: [z, y, half width, how much its sides turn up]
+  const L = [[0.245, 0.43, 0.2, 0], [0.24, 0.462, 0.222, 0.004], [0.2, 0.475, 0.236, 0.012], [0.08, 0.462, 0.242, 0.024], [-0.08, 0.452, 0.242, 0.03], [-0.17, 0.462, 0.24, 0.034], [-0.212, 0.5, 0.238, 0.034], [-0.234, 0.58, 0.238, 0.034], [-0.252, 0.72, 0.236, 0.032], [-0.268, 0.84, 0.226, 0.026], [-0.274, 0.89, 0.196, 0.02], [-0.276, 0.908, 0.13, 0.016]];
+  const curve = new THREE.CatmullRomCurve3(L.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), side = new THREE.CatmullRomCurve3(L.map((p, i) => new THREE.Vector3(i / 11, p[3], 0))), [n, m] = half() ? [15, 8] : [34, 16], g = new Malla(1400), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
+  const at = (t, u, o) => { t = Math.min(1, Math.max(0, t)); const c = curve.getPoint(t), k = curve.getTangent(t), up = side.getPoint(t).y, e = Math.abs(u) ** 3.2 * up, l = Math.hypot(k.x, k.y) || 1; return o.set(u * c.z, c.y - k.x / l * e, c.x + k.y / l * e); };
+  for (const back of [0, 1]) { const i0 = g.nv; g.room((n + 1) * (m + 1), 0);
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const t = i / n, u = j / m * 2 - 1; at(t, u, A); at(t + 0.004, u, B).sub(at(t - 0.004, u, D)); at(t, u + 0.02, C).sub(at(t, u - 0.02, D)); const N = C.cross(B).normalize(), rim = Math.abs(u) > 0.999 || i === 0 || i === n, k = back ? rim ? 0 : -0.009 : 0; g.v(A.x + N.x * k, A.y + N.y * k, A.z + N.z * k, back ? -N.x : N.x, back ? -N.y : N.y, back ? -N.z : N.z, A.x, t * 0.9); }
+    g.grid(i0, n + 1, m + 1, !!back); }
+  const G = new THREE.Group(), me = new THREE.Mesh(g.geometry(), mat); me.castShadow = me.receiveShadow = true; G.add(me); return G;
+}
 export const COLD = 0xe4ecff;
 const T = 0.6;                                         // thickness of the walls between rooms
 
@@ -80,13 +92,7 @@ export default {
     };
     // The Office's lantern on a wall: a square iron cage with four white panes. (x, z) is the wall face, rot the way it looks.
     const glass = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdfe8ff, emissiveIntensity: 2.4, roughness: 0.4 });
-    const lantern = (x, z, rot, y = 0, { k = 1, range = 9.5, hy = 2.9 } = {}) => {
-      const g = new THREE.Group(), add = (m, sx, sy, sz, px, py, pz) => { const q = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); q.position.set(px, py, pz); g.add(q); };
-      add(M.hierro, 0.16, 0.34, 0.03, 0, 0.12, 0.015); add(M.hierro, 0.035, 0.035, 0.42, 0, 0.26, 0.2); add(M.hierro, 0.03, 0.12, 0.03, 0, 0.2, 0.36);
-      add(glass, 0.17, 0.3, 0.17, 0, -0.05, 0.36); add(M.hierro, 0.24, 0.04, 0.24, 0, 0.12, 0.36); add(M.hierro, 0.14, 0.07, 0.14, 0, 0.17, 0.36); add(M.hierro, 0.22, 0.035, 0.22, 0, -0.21, 0.36);
-      for (const a of [-1, 1]) for (const b of [-1, 1]) add(M.hierro, 0.02, 0.32, 0.02, a * 0.09, -0.05, 0.36 + b * 0.09);
-      g.userData = { lights: [{ pos: [0, -0.05, 0.5], color: COLD, intensity: k, range }] }; return w.add(g, x, z, rot, y + hy);
-    };
+    const lantern = (x, z, rot, y = 0, { k = 1, range = 9.5, hy = 2.9 } = {}) => { const g = P.forma('farolfrio', { as: { vidrio: glass } }); (g.userData.lights ??= []).push({ pos: [0, -0.05, 0.5], color: COLD, intensity: k, range }); return w.add(g, x, z, rot, y + hy); };
     // A leaf of the cells as one of the world's doors, so that g.door and the lock game know it.
     const leafDoor = (id, h, name, lock, opts) => {
       const l = h.dyn(name); h.holder.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(l), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
@@ -94,18 +100,11 @@ export default {
     };
     const box = (m, sx, sy, sz, x, y, z, r = 0, o) => w.box(m, [sx, sy, sz], [x, y, z], r, o), deco = { collide: false };
     // A clerk's desk: a 1950s typewriter on it, carbon paper, a stamp.
-    const desk = (x, z, r = 0, y = 0) => { const a = r * Math.PI / 180, at = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], b = (m, sx, sy, sz, dx, dy, dz) => { const [px, pz] = at(dx, dz); box(m, sx, sy, sz, px, y + dy, pz, r, deco); };
-      b('madera', 1.5, 0.05, 0.75, 0, 0.75, 0); b('madera', 0.4, 0.7, 0.68, -0.5, 0.37, 0); b('madera', 0.4, 0.7, 0.68, 0.5, 0.37, 0); b('madera', 0.6, 0.5, 0.03, 0, 0.5, 0.3);
-      b('hierro', 0.36, 0.1, 0.34, 0, 0.83, 0); b('negro', 0.3, 0.09, 0.16, 0, 0.91, 0.06); b('negro', 0.42, 0.06, 0.06, 0, 0.96, 0.08); b('yeso', 0.22, 0.2, 0.01, 0, 1.06, 0.09); for (let i = 0; i < 3; i++) b('yeso', 0.3, 0.012, 0.025, 0, 0.885, -0.06 - i * 0.035);
-      b('yeso', 0.23, 0.08, 0.31, 0.5, 0.82, 0.02); b('negro', 0.21, 0.006, 0.3, 0.53, 0.864, 0.02); b('madera', 0.05, 0.12, 0.05, -0.5, 0.84, 0); b('almagra', 0.12, 0.02, 0.08, -0.5, 0.78, 0.18); w.blocker([1.5, 0.85, 0.75], [x, y + 0.42, z], r); };
+    const desk = (x, z, r = 0, y = 0) => w.add(P.escritorio({ seed: Math.abs(Math.round(x + z)) }), x, z, r, y);
     // Steel filing cabinets of the 1960s, in a castle of 1171.
-    const cabinets = (x, z, r, n = 3, y = 0, seed = 1) => { const a = r * Math.PI / 180; for (let i = 0; i < n; i++) { const d = (i - (n - 1) / 2) * 0.52, px = x + d * Math.cos(a), pz = z - d * Math.sin(a), hh = 1.35 + ((i * 7 + seed) % 3) * 0.02; box('hierro', 0.5, hh, 0.6, px, y + hh / 2, pz, r); for (let k = 0; k < 4; k++) { const fx = Math.sin(a) * 0.306, fz = Math.cos(a) * 0.306; box('negro', 0.46, 0.012, 0.02, px + fx, y + 0.05 + (k + 1) * 0.32, pz + fz, r, deco); box('plata', 0.13, 0.025, 0.03, px + fx, y + 0.24 + k * 0.32, pz + fz, r, deco); } if ((i + seed) % 2) box('yeso', 0.34, 0.16, 0.26, px, y + hh + 0.08, pz, r + 8, deco); } };
+    const cabinets = (x, z, r, n = 3, y = 0, seed = 1) => { const a = r * Math.PI / 180; for (let i = 0; i < n; i++) { const d = (i - (n - 1) / 2) * 0.52, px = x + d * Math.cos(a), pz = z - d * Math.sin(a), g = P.forma((i * 3 + seed) % 4 ? 'archivadorb' : 'archivador', { s: 1 + ((i * 7 + seed) % 3) * 0.012, solid: [0.5, 1.37, 0.6] }); w.add(g, px, pz, r, y); if ((i + seed) % 2) w.add(P.papelote({ n: 2, seed: i + seed }), px, pz, r + 8, y + 1.369 * (1 + ((i * 7 + seed) % 3) * 0.012)); } };
     // A wall of ledgers: shelves along local x, looking along +z.
-    const ledgers = (x, z, r, len, h, y = 0, seed = 1) => { const a = r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), put = (m, sx, sy, sz, dx, dy, dz) => box(m, sx, sy, sz, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, r, deco), mats = ['madera', 'tierra', 'almagra', 'barro', 'negro', 'yeso', 'tronco'];
-      put('madera', len, h, 0.04, 0, h / 2, -0.2); let q = seed * 13; const R = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) >> 8) % 1000 / 1000, n = Math.round(h / 0.52); for (let i = 0; i <= n; i++) put('maderaClara', len, 0.04, 0.42, 0, 0.06 + i * (h - 0.1) / n, 0);
-      for (let i = 0; i <= Math.round(len / 1.5); i++) put('maderaClara', 0.05, h, 0.42, -len / 2 + 0.025 + i * (len - 0.05) / Math.round(len / 1.5), h / 2, 0);
-      for (let i = 0; i < n; i++) { let u = -len / 2 + 0.08; while (u < len / 2 - 0.3) { const t = 0.16 + R() * 0.3, hh = 0.28 + R() * 0.12; if (R() > 0.1) put(mats[Math.floor(R() * mats.length)], t - 0.012, hh, 0.28 + R() * 0.05, u + t / 2, 0.09 + i * (h - 0.1) / n + hh / 2, 0.02); u += t; } }
-      w.blocker([len, h, 0.45], [x, y + h / 2, z], r); };
+    const ledgers = (x, z, r, len, h, y = 0, seed = 1) => w.add(P.estante({ w: len, h, d: 0.42, seed: Math.abs(seed) + 1 }), x, z, r, y);
     const pier = (x, z, y = 0, h = 5, s = 0.8) => { box('piedra', s, h, s, x, y + h / 2, z); box('piedra', s + 0.16, 0.45, s + 0.16, x, y + 0.22, z, 0, deco); box('piedra', s + 0.16, 0.25, s + 0.16, x, y + h - 0.4, z, 0, deco); };
     const sign = (t, x, y, z, r, ww = 1.1, hh = 0.34) => w.sign(t, x, y, z, r, { w: ww, h: hh });
 
@@ -124,25 +123,26 @@ export default {
     const fd = H.desk = w.add(U2.frontDesk({ w: 5 }), -17, 25.6, 180); for (const k of ['clerk', 'queue0', 'queue1', 'queue2', 'queue3', 'number']) { const q = fd.anchor(k); w.point('fd_' + k, q.x, q.z, 0, k === 'clerk' ? 180 : 0); }
     w.add(U2.badgeSign({ w: 1.6 }), -17, 23.2, 180, 4.15); lantern(-13.1, 25, -90, 0, { k: 0.3, hy: 3 });
     [[-21.3, 1], [-20.5, 2], [-19.1, 3], [-16.4, 4], [-15.6, 4], [-14.8, 4]].forEach(([x, st], i) => w.add(U2.wanted({ stage: st, seed: i + 1 }), x, 19.27, 0, 1.25 + (i % 2) * 0.05)); w.add(U2.buzon(), -11, 22.8, 180);
-    // steel by the door: a rack of rapiers, and the halberds of the guard at the way out to the yard
-    { const rack = (x, z) => { for (const y of [0.35, 1.0]) box('madera', 1.5, 0.07, 0.16, x, y, z, 0, deco); for (const s of [-0.75, 0.75]) box('madera', 0.07, 1.1, 0.18, x + s, 0.55, z, 0, deco);
-        for (let i = 0; i < 6; i++) { const X = x - 0.55 + i * 0.22; box('negro', 0.035, 0.85, 0.03, X, 0.62, z, 0, deco); box('bronce', 0.18, 0.025, 0.025, X, 1.07, z, 0, deco); box('bronce', 0.02, 0.13, 0.06, X + 0.05, 1.13, z, 0, deco); box('hierro', 0.03, 0.17, 0.03, X, 1.16, z, 0, deco); } };
-      const halberd = (x, z) => { box('madera', 0.045, 2.3, 0.045, x, 1.15, z, 0, deco); box('hierro', 0.035, 0.42, 0.02, x, 2.48, z, 0, deco); box('hierro', 0.24, 0.3, 0.02, x + 0.14, 2.2, z, 0, deco); box('hierro', 0.16, 0.06, 0.02, x - 0.1, 2.24, z, 0, deco); };
-      rack(-19.6 + 6.9, 19.5); for (const i of [0, 1, 2]) halberd(-10.9 + i * 0.4, 19.45); }
+    // steel by the way to the chapel (-12.5), never in it: a rack of rapiers, and the halberds of the guard at the way out to the yard
+    { const X = -8.4, Z = 19.5; for (const [y, z] of [[0.35, 0], [1.0, 0]]) w.add(P.tablon({ w: 1.43, h: 0.07, d: 0.16 }), X, Z, 0, y - 0.035); for (const q of [-0.75, 0.75]) w.add(P.tablon({ w: 0.07, h: 1.1, d: 0.18 }), X + q, Z, 0);
+      for (let i = 0; i < 6; i++) { const g = new THREE.Group(), e = P.forma('estoque', { step: 0 }); e.rotation.set(-0.045, 0.5 - i * 0.03, 0.012 * (i % 3 - 1)); g.add(e); w.add(g, X - 0.55 + i * 0.22, Z + 0.105, 0, 0.02); }
+      for (const i of [0, 1, 2]) w.add(P.forma('alabarda'), -10.9 + i * 0.4, 19.42, i * 7 - 4); }
     // the interview room: a table, two chairs, a desk lamp, and a confessional lattice with somebody behind it
     room(-29, 14.7, -22.6, 18.65, { h: 3, mat: 'cal', n: [], e: [], w: [] });
     w.door('entrevista', K.door({ w: 1.06, h: 2.16, kind: 'iron', t: T - 0.1 }), -25.7, 18.95, 180, { script: true, open: true, inward: true });
-    box('hierro', 1.5, 0.06, 0.8, -25.7, 0.75, 16.5, 0, deco); for (const x of [-0.65, 0.65]) for (const z of [-0.32, 0.32]) box('hierro', 0.05, 0.75, 0.05, -25.7 + x, 0.37, 16.5 + z, 0, deco); w.blocker([1.5, 0.8, 0.8], [-25.7, 0.4, 16.5]);
+    w.add(P.forma('mesaacero'), -25.7, 16.5, 180); w.blocker([1.5, 0.8, 0.8], [-25.7, 0.4, 16.5]);
     for (const [x, z, q] of [[-25.7, 17.35, 180], [-26.2, 15.6, 0], [-25.1, 15.55, 0]]) { const n = w.boxes.length, m = w.navBoxes.length; w.add(P.silla({ seed: 1 }), x, z, q); if (z > 17) { w.boxes.length = n; w.navBoxes.length = m; } }   // nothing solid where she sits
-    box('negro', 0.16, 0.03, 0.16, -26.25, 0.8, 16.4, 0, deco); box('hierro', 0.025, 0.42, 0.025, -26.25, 1.0, 16.4, 0, deco); box('hierro', 0.3, 0.025, 0.025, -26.12, 1.21, 16.4, 0, deco); box('almagra', 0.14, 0.09, 0.14, -25.98, 1.17, 16.4, 0, deco); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 0.5, range: 6 });
+    w.add(P.forma('flexo'), -26.23, 16.4, -8, 0.78); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 0.5, range: 6 });
     box('negro', 0.03, 1.1, 1.9, -22.64, 1.75, 16.6, 0, deco); for (let i = -9; i <= 9; i++) box('madera', 0.03, 1.1, 0.025, -22.7, 1.75, 16.6 + i * 0.1, 0, deco); for (let i = 0; i <= 11; i++) box('madera', 0.03, 0.025, 1.9, -22.72, 1.2 + i * 0.1, 16.6, 0, deco); for (const z of [-1, 1]) box('madera', 0.08, 1.3, 0.1, -22.7, 1.75, 16.6 + z, 0, deco); for (const y of [1.12, 2.38]) box('madera', 0.08, 0.1, 2.1, -22.7, y, 16.6, 0, deco);
     { const g = new THREE.Group(), q = new THREE.Group(); q.name = 'puntos'; q.userData.dynamic = true; for (let i = 0; i < 15; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), glass), t = (i - 7) / 7; m.position.set(0, 0.42 - Math.abs(t) * 0.55, t * 0.42); q.add(m); } g.add(q); H.puntos = w.add(g, -22.735, 16.6, 0, 1.75).dyn('puntos'); H.puntos.visible = false; }
-    for (let i = 0; i < 5; i++) { const x = 5.2 + i * 0.62; if (i === 3) continue; box('naranja', 0.5, 0.05, 0.46, x, 0.46, 19.62, 0, deco); box('naranja', 0.5, 0.42, 0.05, x, 0.72, 19.4, 0, deco); } box('hierro', 3.1, 0.06, 0.1, 6.4, 0.38, 19.6, 0, deco); w.blocker([3.1, 0.5, 0.5], [6.4, 0.25, 19.6]);
+    for (let i = 0; i < 5; i++) { const x = 5.2 + i * 0.62; if (i === 3) continue; if (fine()) { w.add(asiento(w.M.naranja), x, 19.62, 0); for (const q of [-0.13, 0.13]) box('hierro', 0.03, 0.03, 0.3, x + q, 0.425, 19.62, 0, deco); } else { box('naranja', 0.5, 0.05, 0.46, x, 0.46, 19.62, 0, deco); box('naranja', 0.5, 0.42, 0.05, x, 0.72, 19.4, 0, deco); } } box('hierro', 3.1, 0.06, 0.1, 6.4, 0.38, 19.6, 0, deco);
+    for (const x of [5.05, 7.75]) { box('hierro', 0.06, 0.36, 0.06, x, 0.19, 19.6, 0, deco); box('hierro', 0.07, 0.03, 0.46, x, 0.015, 19.6, 0, deco); } w.blocker([3.1, 0.5, 0.5], [6.4, 0.25, 19.6]);
     sign('Sala del Tribunal', -2.6, 2.9, 19.3, 0, 1.3, 0.36);
     w.add(U2.banner({ h: 3.6 }), -2.3, 19.9, 0);
 
     // the tribunal: the hall's front door is on the gallery. x -7..7, z -1.9..18.1
     const hall = H.hall = w.add(U2.castleHall({}), 0, 8.1, 0); H.velas = hall.lights.filter(l => l.color === 0xffb45e);
+    w.add(K.door({ w: 1.5, h: 2.7, kind: 'studded', t: 0.3 }), 7.5, 3.0, -90); box('piedraHumeda', 0.4, 4, 2.6, 7.95, 2, 3.0);      // the judges' own door, at the side of the dais: shut
     for (const x of [-6, 6]) lantern(x * 1.155, 14.6, x < 0 ? 90 : -90, 0, { k: 0.5, hy: 3.4 });
     w.door('tribunal', K.door({ w: 2.3, h: 3.3, kind: 'studded', t: 0.4, frame: 'piedra' }), 0, 18.95, 180, { script: true, open: true, inward: true });
 
@@ -167,9 +167,9 @@ export default {
     for (let i = 0; i < 7; i++) w.dyn(i % 3 ? P.caja({ seed: i + 2 }) : P.cesta({ seed: i, fruit: false }), -20.8 + (i % 4) * 0.75, 32.6 - (i > 3 ? 0.8 : 0), i * 31, L);
     for (let i = 0; i < 3; i++) w.dyn(P.barril({}), -12.7, 25.2 + i * 0.8, 0, L); w.dyn(P.cantaro({ kind: 'botijo' }), -13.6, 24.9, 0, L);
     w.add(P.moto({}), -13.7, 32, 60, L); w.add(P.silla({ seed: 1 }), -20.6, 25.4, 70, L);
-    box('madera', 1.5, 0.85, 0.7, -17, L + 0.42, 27.4); H.llavero = w.add(P.llavero({ n: 13 }), -17.2, 27.4, 0, L + 1.42); w.add(P.candil({}), -16.5, 27.4, 20, L + 0.85); box('madera', 0.04, 0.75, 0.04, -17.2, L + 1.2, 27.25, 0, deco); box('madera', 0.04, 0.04, 0.3, -17.2, L + 1.5, 27.35, 0, deco);
+    w.add(P.mostrador({ w: 1.5, h: 0.85, d: 0.7, top: 'madera' }), -17, 27.4, 0, L); H.llavero = w.add(P.llavero({ n: 13 }), -17.2, 27.4, 0, L + 1.42); w.add(P.candil({}), -16.5, 27.4, 20, L + 0.85); box('madera', 0.04, 0.75, 0.04, -17.2, L + 1.2, 27.25, 0, deco); box('madera', 0.04, 0.04, 0.3, -17.2, L + 1.5, 27.35, 0, deco);
     // the friar of straw they burnt for want of the real one: on a chest, with his back to the shelf, and what falls off him on the floor
-    box('madera', 1.25, 0.4, 0.62, -19.3, L + 0.2, 29.98); box('maderaClara', 1.31, 0.07, 0.68, -19.3, L + 0.435, 29.98); for (const x of [-0.42, 0.42]) box('hierro', 0.05, 0.42, 0.64, -19.3 + x, L + 0.215, 29.98, 0, deco); w.add(paja(260, 0.2, 0, 5, 0.95), -19.3, 29.35, 0, L); w.add(paja(70, 0.16, 0, 9, 0.5), -18.2, 29.5, 0, L);
+    w.add(P.arca({ w: 1.31, h: 0.47, d: 0.66 }), -19.3, 29.98, 0, L); w.add(paja(260, 0.2, 0, 5, 0.95), -19.3, 29.35, 0, L); w.add(paja(70, 0.16, 0, 9, 0.5), -18.2, 29.5, 0, L);
     box('madera', 0.04, 0.62, 0.04, -20.8, L + 2.75, 28.7, 0, deco); w.add(P.candil({}), -20.8, 28.7, 40, L + 2.3); w.lamp([-20.7, L + 2.35, 28.55], { intensity: 0.85, range: 6 });
     lantern(-17, 33.4, 180, L, { k: 0.55, range: 7.5, hy: 2.5 }); sign('Decomisos', -15.2, L + 2.3, 33.36, 180);
     w.door('decomisos', K.door({ w: 1.56, h: 2.26, kind: 'plank', t: T - 0.1 }), -17, 33.7, 180, { y: L, locked: true, pins: 3, kind: 'hierro', title: 'Decomisos, por dentro', needs: 'ganzuas', needsText: 'Las ganzúas están ahí mismo, encima de la mesa.' });
@@ -192,7 +192,8 @@ export default {
     // the stairs up from the passage to the gallery: x -10.3..-7.7, z 23.85..34
     // a flight of steps; the nav mesh gets a slope in their place (Recast takes steps this steep for ledges)
     const flight = (x, z, wd, steps, rise, run, y) => { const n = w.navBoxes.length; w.add(K.stairs({ w: wd, steps, rise, run, sides: false }), x, z, 0, y); w.navBoxes.length = n;
-      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); const [X, Z] = w.at ? w.at(x, z) : [x, z]; w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [X, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), Z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
+      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); w.box('piedra', [wd, 0.12, Math.hypot(len, H1)], [x, y + H1 / 2 - 0.34, z], 0, { collide: false, edge: false, shadow: false, tilt: [a, 0] });      // under the treads: light came through between them
+      const [X, Z] = w.at ? w.at(x, z) : [x, z]; w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [X, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), Z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
     flight(-9, 30.8, 2.6, 20, 0.2, 0.32, L); box('losa', 2.6, 4.5, 3.75, -9, L / 2 - 0.25, 25.725);
     for (const x of [-10.6, -7.4]) box('piedra', T, 8.2, 10.15, x, -0.4, 28.925); box('piedra', 3.8, 4.1, T, -9, 1.65, 33.7); box('ladrillo', 3.8, 0.3, 10.2, -9, 3.6, 28.9, 0, { nav: false });
     lantern(-10.3, 25.2, 90, 0, { k: 0.45, range: 7, hy: 2.4 });
@@ -202,7 +203,7 @@ export default {
     cabinets(-13.65, 16.4, 90, 4, 0, 3); sign('Rey en depósito', -13.96, 3.3, 8, 90, 1.3, 0.36);
     room(-26, 2.5, -14.6, 13.5, { mat: 'piedra', n: [], s: [], w: [] });
     const N = H.nicho = w.add(U2.nicheKing(), -25.25, 8, 90); { const k = N.dyn('grille'); if (k) { N.holder.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(k), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3()); w.blocker([Math.max(s.x, 0.15), s.y, s.z], c.toArray(), 0, { nav: false }); } }
-    for (const z of [4.6, 11.4]) { pier(-20, z); } for (const [x, z] of [[-18.6, 5], [-18.6, 11]]) { box('madera', 2.2, 0.06, 0.4, x, 0.46, z, 0, deco); for (const q of [-0.9, 0.9]) box('madera', 0.08, 0.44, 0.36, x + q, 0.22, z, 0, deco); w.blocker([2.2, 0.5, 0.4], [x, 0.25, z]); }
+    for (const z of [4.6, 11.4]) { pier(-20, z); } for (const [x, z] of [[-18.6, 5], [-18.6, 11]]) w.add(P.banca({ w: 2.2, h: 0.49, d: 0.4, seed: z }), x, z, 0);
     sign('Prohibido rascar', -24.44, 1.5, 10.6, 90, 1, 0.34);
 
     // ---------- the yard: x -20..20, z -34..-6.6, open to the roots ----------
@@ -219,7 +220,7 @@ export default {
     // the vehicles: patrol chairs parked in a row, and the prisoners' cart
     for (let i = 0; i < 3; i++) w.add(U2.patrolChair(), 8.6 + i * 2.3, -28.4, 0); w.add(U2.furgon(), -14.6, -25.2, 100); w.add(U2.cordon({ len: 3 }), -9.4, -32.2, 0);
     // stacked forms on pallets, taller than a person: cover
-    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12, px = x + dx * Math.cos(a), pz = z - dx * Math.sin(a), hh = 1.75 + ((i * 5 + n) % 3) * 0.18; box('madera', 1.06, 0.14, 1.0, px, 0.07, pz, r, deco); box('yeso', 0.98, hh - 0.14, 0.92, px, 0.14 + (hh - 0.14) / 2, pz, r); for (const q of [0.55, 1.1, 1.6]) box('cuerda', 1.0, 0.03, 0.94, px, q, pz, r, deco); }
+    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12; w.add(P.palet({ h: 1.75 + ((i * 5 + n) % 3) * 0.18, seed: Math.abs(Math.round(x * 3 + z)) + i }), x + dx * Math.cos(a), z - dx * Math.sin(a), r); }
     desk(-15.6, -30.8, 40); desk(16.4, -31, -30); for (let i = 0; i < 5; i++) w.dyn(P.caja({ seed: 20 + i }), 17.6 - (i % 3) * 0.7, -8.4 - (i > 2 ? 0.7 : 0), i * 40, 0);
     // the sealers' closet, dark: x -27..-20.6, z -30..-25.2
     room(-27, -30, -20.6, -25.2, { h: 3, n: [], s: [], w: [] }); ledgers(-26.6, -27.6, 90, 4.4, 2.5, 0, 6); sign('Negociado de Cédulas', -19.96, 2.8, -27.6, 90, 1.4, 0.36); cabinets(-23, -29.6, 0, 3, 0, 5);
@@ -229,7 +230,7 @@ export default {
     w.door('registro', K.door({ w: 2.4, h: 3.0, kind: 'iron', t: T - 0.1, frame: 'piedra' }), 0, -34.3, 0, { script: true, locked: true, inward: true });
     H.libro = w.add(U2.registro(), 0, -43.6, 0); for (const s of [-1, 1]) { ledgers(s * 7.7, -41.2, -s * 90, 11.5, 5, 0, 3 + s); ledgers(s * 5.6, -47.6, 0, 3.8, 5, 0, 7 + s); }
     lantern(-3.9, -34.6, 180, 0, { hy: 3.6, k: 0.8 }); lantern(3.9, -34.6, 180, 0, { hy: 3.6, k: 0.8 });
-    desk(4.9, -37.6, -90); box('madera', 0.9, 0.9, 1.6, -5.4, 0.45, -38.6); H.anillo = w.add(P.llavero({ n: 13 }), -5.4, -38.6, 90, 1.48); box('madera', 0.04, 0.7, 0.04, -5.55, 1.2, -38.6, 0, deco); box('madera', 0.22, 0.04, 0.04, -5.45, 1.52, -38.6, 0, deco); sign('Llaves: 9 de 13', -7.4, 2.4, -36, 90, 1.1, 0.34);
+    desk(4.9, -37.6, -90); w.add(P.mostrador({ w: 1.6, h: 0.9, d: 0.9, top: 'madera' }), -5.4, -38.6, 90); H.anillo = w.add(P.llavero({ n: 13 }), -5.4, -38.6, 90, 1.48); w.add(P.forma('percha'), -5.55, -38.6, 90, 0.9); sign('Llaves: 9 de 13', -7.4, 2.4, -36, 90, 1.1, 0.34);
 
     // ---------- the room without a door: x 20.6..28.4, z -31..-23 ----------
     room(20.6, -31, 28.4, -23, { h: 4, n: [], s: [], e: [] }); lantern(28.4, -27, -90, 0, { k: 0.8, hy: 2.9, range: 9 });
@@ -239,7 +240,7 @@ export default {
     // ---------- down to the drowned postern ----------
     // through the thickness of the castle to the small door of chapter 7, from the inside
     room(20.6, -12.7, 25.4, -1.1, { h: 4, n: [], s: [], e: [[-2.6, 2.5, 3]] }); wall('z', 20.3, -6, -0.5, 0, 4); lantern(22.6, -12.7, 0, 0, { k: 0.8 }); lantern(22.6, -1.1, 180, 0, { k: 0.45, range: 7 }); pier(21.2, -7.4, 0, 4, 0.7); pier(24.8, -7.4, 0, 4, 0.7); sign('Salida: no hay', 25.36, 2.9, -8.9, -90, 1.2, 0.34);
-    w = F.C; callejon(w, { id: 'callejon', door: { script: true, inward: true }, shut: false, north: 9, turn: false }); w = W;
+    w.ground('losa', 25.2, -4.3, 29.3, -0.5, -0.02); w = F.C; callejon(w, { id: 'callejon', door: { script: true, inward: true }, shut: false, north: 9, turn: false }); w = W;
     // outside: Calle Castilla on its real line, taped off by the Office. Today's houses and market on the castle's own ground are left out: it stands there
     buildReal(W, { ...PLAN, fronts: PLAN.fronts.map(f => [...f.slice(0, 6), Math.min(f[6], 3), f[7]]), buildings: PLAN.buildings.filter(b => !b.p.some(q => q[0] < 29.4 && q[1] > -51)).map(b => ({ ...b, f: Math.min(b.f, 3) })) }, { lit: 0.15, detail: 420, full: 900, trees: false, styles: ['triana', 'triana', 'santacruz'], hero: [[36, -10, 12]], skip: f => f.kind === 'yard' && (f.x > 51 || f.z < -49) });
     closeStreet(W, 51.9, -11.8, 19.4, -90, 5, 0.3); closeStreet(W, 36.8, -50, 14.2, 0, 7, 0.3);

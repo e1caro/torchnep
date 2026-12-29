@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
         });
         root.addView(web);
         String extra = getIntent().getStringExtra("prueba"); // tests from the computer: ch=ch03&beat=...
-        web.loadUrl(HOME + "index.html" + (falls > 0 ? "?q=low" : extra != null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? "?" + extra : ""));
+        web.loadUrl(HOME + "index.html" + (falls > 0 ? falls > 1 ? "?q=low&lote=0&pliego=0" : "?q=low" : extra != null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? "?" + extra : ""));
     }
 
     // ---------------------------------------------------------------- the files, as a web server would give them

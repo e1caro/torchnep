@@ -1,0 +1,19 @@
+# A great weight of cast iron, 0.7 wide, 0.58 high, on 0: a foot and a rim with their mouldings bound in bronze, corners cut back, a sunk top, two drop handles lying at its sides. The middle of each side and of the top (0.38) is flat: there goes its number
+def iron(m) = m | mat("hierro",color=(0.2,0.2,0.21),metallic=0.8,roughness=0.6)
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+G = LOD==0
+def oct(h,c) = [(-h+c,-h),(h-c,-h),(h,-h+c),(h,h-c),(h-c,h),(-h+c,h),(-h,h-c),(-h,-h+c)]
+_b = extrude2d(oct(0.35,0.035),0.02,0.565)
+_b = _b | bevel(sharp,0.006,segs=2) if G else _b
+_t = extrude2d(oct(0.335,0.03),0.5,0.58)
+_t = _t | bevel(sharp,0.004,segs=2) if G else _t
+_f = [box(0.12,0.12,0.03,at=(sx*0.285,sy*0.285,0.015)) for sx in [-1,1] for sy in [-1,1]]
+_e = [torus(0.02,0.007) | rot(0,90,0) | move(sx*0.262,sy*0.13,0.587) for sx in [-1,1] for sy in [-1,1]] if G else []
+_h = [tube([(sx*0.262,-0.13,0.59),(sx*0.262,-0.15,0.592),(sx*0.285,-0.155,0.592),(sx*0.312,-0.13,0.592),(sx*0.316,-0.08,0.592),(sx*0.316,0.08,0.592),(sx*0.312,0.13,0.592),(sx*0.285,0.155,0.592),(sx*0.262,0.15,0.592),(sx*0.262,0.13,0.59)],r=0.0095,segs=12 if G else 6) for sx in [-1,1]] if LOD<2 else []
+hierro_ = iron(union([_b,_t] + _f + _e + _h))
+def ob(o,z0,z1) = (extrude2d(oct(0.35+o,0.035),z0,z1) | bevel(sharp,0.004,segs=2)) if G else extrude2d(oct(0.35+o,0.035),z0,z1)
+def band(z0,z1,o) = ob(o,z0,z1) | cut(extrude2d(oct(0.3485,0.034),z0-0.01,z1+0.01))
+_z = [band(0.035,0.085,0.01), band(0.495,0.545,0.01)]
+_n = [sphere(0.0085,segs=6) | move(k*c-0.361*q,k*q+0.361*c,z) for z in [0.06,0.52] for k in [-0.25,-0.125,0,0.125,0.25] for (c,q) in [(1,0),(0,1),(-1,0),(0,-1)]] if G else []
+bronce_ = brass(union(_z))
+clavos = brass(union(_n)) if G else brass(box(0.02,0.02,0.02,at=(0,0,0.3)))   # apart: Sculta 0.6 spoils a thin ring when small balls are joined to it

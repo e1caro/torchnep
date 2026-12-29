@@ -208,7 +208,7 @@ def vueltas(C, E):
 
 def valona(C, E):
     """falling linen collar, starched, that comes over the standing collar and lies on the shoulders with two square corners in front"""
-    G = Prenda(E['n'] + '_valona'); H = Horma(C); L = talle(C, H); B = contorno(L); nu, nv = 72, 16; f = np.linspace(.020, .980, nu + 1); B = pasos(B, 160, f); cn = np.array([0, 0, -.012]); r = B - cn; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.array([0, 1., 0])
+    G = Prenda(E['n'] + '_valona'); H = Horma(C); L = talle(C, H); B = contorno(L); nu, nv = 72, 16; ju = E.get('junta', .020); f = np.linspace(ju, 1 - ju, nu + 1); B = pasos(B, 160, f); cn = np.array([0, 0, -.012]); r = B - cn; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.array([0, 1., 0])
     # down the outside of the standing collar, then out over the shoulders along the shortest way
     alto_, w = .040, E['valona']; filas = [B + r * .0035 + up * alto_ - r * .003, B + r * .005 + up * alto_ * .5, B + r * .009 + up * .016]; k = max(8, round(w / .006)); paso = w / k; p, t = filas[-1], r.copy(); an = np.linspace(0, 1, nu + 1)
     hol = .023 + .010 * suave(.98, .84, an) * suave(.06, .22, an); esq = 1 + .16 * (np.exp(-(an / .10) ** 2) + np.exp(-((1 - an) / .10) ** 2))
@@ -216,6 +216,18 @@ def valona(C, E):
     F = np.stack(filas); P = np.stack([pasos(F[:, j], nv) for j in range(nu + 1)], 1)[::-1]; P = P.copy(); v = Parche([('bajo', P[0])], [('fin', P[:, -1])], [('cuello', P[-1])], [('ini', P[:, 0])], nu, nv, puntos=P).hilo('medio'); print('  ', v.informe('collar')); v.pieza(G, 'valona', 'almidon'); G.vista = dict(valona=v)
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I']['valona', e]] for e in ('cuello', 'ini', 'fin')[:3 if E.get('atada') else 1]])); return i, X[i], 1.     # atada: its strings are tied, so both front edges stay together
     G.meta = dict(capas=[E['n'] + '_ropilla'] + [E['n'] + '_ferreruelo'] * E['con_capa'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
+
+
+def pesos_abierto(y1, y0, ya, yb, **pz):
+    """pesos_falda for a coat that is open below ya: each panel goes with the leg of its own side, fully from yb down. Otherwise both panels hang half on each thigh, no one follows a knee that rises, and the trousers come through. pz: beginning of the name of a piece -> how much of it (0 to 1)"""
+    def f(G, F, C):
+        from hace import pesos_falda, primero
+        W = pesos_falda(y1, y0)(G, F, C).copy(); n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; p = np.array([str(x) for x in F.nom])[np.array([F.pz[t] for t in primero(F)])]; k = suave(ya, yb, F.X[:, 1])
+        for a, b in (('L', 'R'), ('R', 'L')):
+            q = k * np.array([next((v for e, v in pz.items() if x.startswith(e + '_') and x.endswith('_i' if a == 'L' else '_d')), 0.) for x in p])
+            for h in ('Thigh', 'Calf'): i, j = n[f'{a}_{h}'], n[f'{b}_{h}']; d = W[:, j] * q; W[:, i] += d; W[:, j] -= d
+        return W
+    return f
 
 
 def pesos_capa(G, F, C):

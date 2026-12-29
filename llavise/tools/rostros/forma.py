@@ -59,12 +59,18 @@ def shut(I, X):
     return X
 
 
+def behind(I, X):
+    """Lips that were pushed in take the teeth with them: each jaw goes back until it stands behind the closed lips."""
+    lip = X[I.lm[[61, 62, 63]]].mean(0); U, D = np.r_[17039:19247], np.r_[19247:21451]; g = np.arange(14062, 17039); s = np.clip((X[g][:, 1] - (X[U][:, 1].min() + X[D][:, 1].max()) / 2) / 8 + .5, 0, 1)
+    u, d = (max(0, X[q][np.abs(X[q][:, 0] - lip[0]) < 9][:, 2].max() - lip[2] + k) for q, k in ((U, 1.6), (D, 1.8))); X = X.copy(); X[U, 2] -= u; X[D, 2] -= d; X[g, 2] -= u * s + d * (1 - s); return X
+
+
 def shape(I, name, say=True):
-    g = GENTE[name]; h = Hoy(name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where'])
+    g = GENTE[name]; h = Hoy(g['hoy'] or name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where'])
     X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook'])); X = bust(I, X, h, g['neck'])
     E = {k: v @ f['R'].T * f['s'] for k, v in I.E.items()}
     for k, v in g['mix'].items(): X = X + E[k] * v
-    X = shut(I, X)
+    X = behind(I, shut(I, X))
     X, left = lids(I, X, E, *g['lids']); f['cierre'] = left; return X, E, f, h
 
 
