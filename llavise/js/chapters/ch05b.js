@@ -81,7 +81,7 @@ function faroles(g) {
     sigue(w, Object.values(F).map(f => f.lamp));
     if (!w.tramo || g.bot || w.pillada || g.eng.game.failing) { seen = 0; return false; }
     const pl = g.player, dentro = ['t7', 't6', 't5'].some(k => flat(pl.pos, _r.set(T[k].x, 0, T[k].z)) < 2.35); let hit = false; if (!dentro && pl.pos.y > ALTO - 1 && pl.control) for (const k in F) { const f = F[k]; if (f.on && Math.abs(f.q.y - ALTO) < 1.5 && flat(f.q, pl.pos) < f.r * 1.05) hit = true; }
-    if (hit && !seen) { g.sfx('watch', pl.pos); g.bark('@player', '...!', 0.8); } seen = hit ? seen + dt : Math.max(0, seen - dt * 1.5); g.eng.game.tension = clamp(seen * 2); if (seen > 0.44) { seen = 0; pillada(g).catch(() => {}); } return false;
+    if (hit && !seen) { g.sfx('alert', pl.pos); g.bark('@player', '...!', 0.8); } seen = hit ? seen + dt : Math.max(0, seen - dt * 1.5); g.eng.game.tension = clamp(seen * 2); if (seen > 0.44) { seen = 0; pillada(g).catch(() => {}); } return false;
   });
 }
 /** Seen on the walk: they send her back to the last tower she was in. Nobody is arrested for being on a wall. */
@@ -124,7 +124,7 @@ function negociado(g) {
   return S;
 }
 async function mal(g, S) {
-  const A = g.actor('aduanero'), pl = g.player; S.quieto = true; A.stop(); A.face(pl.pos); A.setPose('point'); g.sfx('watch', A.pos); g.shake(0.12); if (S.n > 0 && S.fresco) { S.n--; g.world.papel?.quita(S.n); S.otra = true; }
+  const A = g.actor('aduanero'), pl = g.player; S.quieto = true; A.stop(); A.face(pl.pos); A.setPose('point'); g.sfx('alert', A.pos); g.shake(0.12); if (S.n > 0 && S.fresco) { S.n--; g.world.papel?.quita(S.n); S.otra = true; }
   await aside(g, 'sello_mal'); A.setPose(null); S.quieto = false; S.st = 'va'; S.left = 9; A.walkTo(g.pt('mesa' + (S.i + 1)), { speed: 1.75, wait: false }); await g.wait(1.5); S.mal = false;
 }
 
