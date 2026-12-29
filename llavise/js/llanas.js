@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { neutral } from './juntos.js';
 import './mueve.js';
-import { LUZ, VIVAS } from './rejilla.js';
+import { LUZ, VIVAS, NU } from './rejilla.js';
 import { TONO } from './ligera.js';
 
 const WIDE = 4, NONE = THREE.Material.prototype.onBeforeCompile, real = t => t && !neutral(t) ? t : null, { max, min, round } = Math;
@@ -20,7 +20,7 @@ function needs(m) {
 }
 
 const VS = /* glsl */`
-attribute float ficha; uniform highp sampler2D fTabla, uMueve; uniform highp vec4 llU[ 13 ]; varying highp vec4 vLl; varying highp vec4 vFu; varying vec4 vAmb; varying vec3 vTono; flat varying vec4 vGlow;
+attribute float ficha; uniform highp sampler2D fTabla, uMueve; uniform highp vec4 llU[ ${NU} ]; varying highp vec4 vLl; varying highp vec4 vFu; varying vec4 vAmb; varying vec3 vTono; flat varying vec4 vGlow;
 void main() {
 	int f = int( ficha + 0.5 ), r = f & 511, k = f >> 9; vec4 a = texelFetch( fTabla, ivec2( 0, r ), 0 ), b = texelFetch( fTabla, ivec2( 1, r ), 0 ), c = texelFetch( fTabla, ivec2( 2, r ), 0 ); vec3 p = position, n = normal;
 	if ( k > 0 ) { mat4 m = mat4( texelFetch( uMueve, ivec2( 0, k ), 0 ), texelFetch( uMueve, ivec2( 1, k ), 0 ), texelFetch( uMueve, ivec2( 2, k ), 0 ), texelFetch( uMueve, ivec2( 3, k ), 0 ) ); p = ( m * vec4( p, 1.0 ) ).xyz; n = mat3( m ) * n; }
@@ -35,7 +35,7 @@ void main() {
 const pick = (a, b) => b - a === 1 ? `return texture2D( fT[ ${a} ], u );` : `if ( i < ${a + b >> 1} ) { ${pick(a, a + b >> 1)} } else { ${pick(a + b >> 1, b)} }`;
 const FS = many => /* glsl */`
 precision mediump float; precision mediump sampler2D; precision mediump sampler3D;
-uniform sampler2D fT[ ${many} ]; uniform sampler3D llRejilla; uniform highp vec4 llU[ 13 ]; uniform vec3 fogColor; uniform float fogDensity, fogNear, fogFar; varying highp vec4 vLl; varying highp vec4 vFu; varying vec4 vAmb; varying vec3 vTono; flat varying vec4 vGlow;
+uniform sampler2D fT[ ${many} ]; uniform sampler3D llRejilla; uniform highp vec4 llU[ ${NU} ]; uniform vec3 fogColor; uniform float fogDensity, fogNear, fogFar; varying highp vec4 vLl; varying highp vec4 vFu; varying vec4 vAmb; varying vec3 vTono; flat varying vec4 vGlow;
 #define vFogDepth vFu.z
 ${VIVAS}
 vec4 lee( int i, highp vec2 u ) { ${pick(0, many)} }
@@ -44,7 +44,7 @@ void main() {
 	#ifdef HUECOS
 		if ( t.a < 0.5 ) discard;
 	#endif
-	vec3 c = ( f & ${MAP} ) != 0 ? t.rgb * vTono : vTono; vec4 g = texture( llRejilla, vLl.xyz ); vec3 l = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ), e = l + vAmb.rgb + llU[ 2 ].rgb * ( vFu.w * g.a );
+	vec3 c = ( f & ${MAP} ) != 0 ? t.rgb * vTono : vTono; vec4 g = texture( llRejilla, vLl.xyz ); vec3 l = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ), e = l + vAmb.rgb + llU[ 2 ].rgb * ( vFu.w * clamp( g.a * 2.0 - 0.5, 0.0, 1.0 ) );
 	float q = vFu.z * vFu.z, w = max( 0.0, 1.0 - q * 0.0123 ); e += llU[ 6 ].rgb * ( vAmb.w * w * w / ( 1.0 + 0.47 * q ) );
 	if ( llU[ 1 ].w > 0.5 ) { highp vec3 o = vLl.xyz / llU[ 5 ].xyz + llU[ 4 ].xyz, n = normalize( cross( dFdx( o ), dFdy( o ) ) ); e += llVivas( dot( n, cameraPosition - o ) < 0.0 ? - n : n ); }
 	c = c * e + e * ( llU[ 3 ].w + clamp( 0.6 * ( c.g - max( c.r, c.b ) ), 0.0, 0.03 ) ) + l * ( 0.2 * max( 0.0, vLl.w - 1.1 ) ) + ( ( f & ${LIT} ) != 0 ? vGlow.rgb * t.rgb : vGlow.rgb );
@@ -80,7 +80,7 @@ export class Llanas {
   look() { let gone = null, any = false; for (const r of this.rows.values()) { const m = r.m, q = r.q; if (m.transparent || m.visible === false || (real(m.map) ?? real(m.emissiveMap)) !== q.pic) { (gone ??= []).push(r); continue; } if (this.write(r)) any = true; } if (any) this.table.needsUpdate = true; return gone; }
   leave(r) { for (const [k, x] of this.rows) if (x === r) this.rows.delete(k); this.free.push(r.row); (this.no ??= new WeakSet()).add(r.m); }
   write(r) {
-    const { m, q, v } = r, c = m.color, e = m.emissive, k = m.emissiveIntensity, d = 1 - 0.5 * m.metalness; let x = false, i = 0; const put = n => { if (v[i] !== n) { v[i] = n; x = true; } i++; };
+    const { m, q, v } = r, c = m.color, e = m.emissive, k = m.emissiveIntensity, d = 1 - (m.metalnessMap ? 0 : 0.5 * m.metalness); let x = false, i = 0; const put = n => { if (v[i] !== n) { v[i] = n; x = true; } i++; };
     put(c.r * d); put(c.g * d); put(c.b * d); if (v[3] !== v[3]) { v[3] = q.pic ? r.team.pics.indexOf(q.pic) * 4 + q.flags : 0; x = true; } i = 4; put(e.r * k); put(e.g * k); put(e.b * k); put(q.tint ? 1 : 0); const a = q.pic?.matrix.elements; put(a ? a[0] : 1); put(a ? a[4] : 1); put(a ? a[6] : 0); put(a ? a[7] : 0);
     if (x) { this.data.set(v, r.row * WIDE * 4); this.table.needsUpdate = true; } return x;
   }
