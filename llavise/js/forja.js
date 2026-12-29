@@ -11,12 +11,13 @@ const bar = (a, b, r, n = 4) => { const A = new THREE.Vector3(...a), d = new THR
 const join = L => mergeGeometries(L.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
 
 const FAROL = new Map();
-/** The Office's lantern on its pole. h: height of the foot of the light, s: half the width of the glass at the top, sg: material of the glass. */
-export function farolOficio(M, sg, h, s) {
-  const key = h + ':' + s; let A = FAROL.get(key);
+/** The iron and the glass of the Office's lantern on its pole. h: height of the foot of the light, s: half the width of the glass at the top. hand: a plain staff, to be carried; or 'cuelga', none, it hangs from a rod that goes up to y `up`. */
+export function farolGeo(h, s, hand = false, up = 0) {
+  const key = h + ':' + s + ':' + hand + ':' + up; let A = FAROL.get(key);
   if (!A) {
     const f = Math.min(1.35, s / 0.14), top = s * 2.1, a = s * 0.72, L = [];
-    L.push(lathe([[0.2 * f, 0], [0.205 * f, 0.022], [0.19 * f, 0.04], [0.15 * f, 0.052], [0.12 * f, 0.075], [0.075 * f, 0.1], [0.05 * f, 0.15], [0.052 * f, 0.18], [0.066 * f, 0.19], [0.066 * f, 0.215], [0.046 * f, 0.228], [0.036, 0.3], [0.033, h * 0.45], [0.036, h * 0.45 + 0.005], [0.047, h * 0.45 + 0.02], [0.047, h * 0.45 + 0.045], [0.034, h * 0.45 + 0.06], [0.028, h * 0.46 + 0.07], [0.025, h - 0.2], [0.04, h - 0.185], [0.044, h - 0.165], [0.03, h - 0.145], [0.026, h - 0.11], [0.05, h - 0.06], [0.055, h - 0.045]], seg(20)));
+    if (hand === 'cuelga') { L.push(lathe([[0.001, h - 0.11], [0.014, h - 0.1], [0.018, h - 0.085], [0.01, h - 0.07], [0.02, h - 0.055], [0.05, h - 0.045]], seg(12))); const y = h + top + s * 1.95; L.push(new THREE.TorusGeometry(0.022, 0.005, seg(8), seg(16)).translate(0, y + 0.03, 0), bar([0, y + 0.05, 0], [0, up, 0], 0.007, seg(8))); }
+    else L.push(hand ? lathe([[0.001, 0], [0.014, 0.004], [0.017, 0.05], [0.017, h * 0.55], [0.022, h * 0.555], [0.022, h * 0.565], [0.016, h * 0.57], [0.016, h - 0.1], [0.03, h - 0.085], [0.034, h - 0.07], [0.02, h - 0.055], [0.05, h - 0.045]], seg(10)) : lathe([[0.2 * f, 0], [0.205 * f, 0.022], [0.19 * f, 0.04], [0.15 * f, 0.052], [0.12 * f, 0.075], [0.075 * f, 0.1], [0.05 * f, 0.15], [0.052 * f, 0.18], [0.066 * f, 0.19], [0.066 * f, 0.215], [0.046 * f, 0.228], [0.036, 0.3], [0.033, h * 0.45], [0.036, h * 0.45 + 0.005], [0.047, h * 0.45 + 0.02], [0.047, h * 0.45 + 0.045], [0.034, h * 0.45 + 0.06], [0.028, h * 0.46 + 0.07], [0.025, h - 0.2], [0.04, h - 0.185], [0.044, h - 0.165], [0.03, h - 0.145], [0.026, h - 0.11], [0.05, h - 0.06], [0.055, h - 0.045]], seg(20)));
     L.push(cuadro([[0.05, h - 0.05], [s * 0.4, h - 0.035], [s * 0.6, h - 0.014], [s * 0.64, h - 0.012], [s * 0.64, h + 0.012], [s * 0.5, h + 0.013]]));   // the pan
     const y1 = h + top; L.push(cuadro([[a * 0.92, y1 - 0.012], [a + 0.022, y1 - 0.01], [a + 0.034, y1 + 0.004], [a + 0.034, y1 + 0.02], [a + 0.012, y1 + 0.03], [a * 0.8, y1 + s * 0.34], [a * 0.5, y1 + s * 0.78], [a * 0.34, y1 + s * 1.05], [a * 0.3, y1 + s * 1.25], [a * 0.4, y1 + s * 1.3], [a * 0.4, y1 + s * 1.4], [0.004, y1 + s * 1.52]]));   // the hood
     L.push(lathe([[0.008, y1 + s * 1.48], [0.01, y1 + s * 1.62], [s * 0.11, y1 + s * 1.72], [s * 0.13, y1 + s * 1.82], [s * 0.08, y1 + s * 1.92], [0.006, y1 + s * 2.05], [0.001, y1 + s * 2.4]], seg(12)));
@@ -25,7 +26,11 @@ export function farolOficio(M, sg, h, s) {
       if (fine()) { L.push(bar(at(0.7, x, z), at(0.7, X, Z), r * 0.6)); L.push(bar(at(0, (x + X) / 2, (z + Z) / 2), at(0.7, (x + X) / 2, (z + Z) / 2), r * 0.6)); } }
     FAROL.set(key, A = [join(L), cuadro([[lo * 0.985, h + 0.01], [a * 0.985, h + top]])]);
   }
-  const g = new THREE.Group(); g.name = 'farolOficio'; A.forEach((q, i) => { const m = new THREE.Mesh(q, i ? sg : M.hierro); m.castShadow = !i; if (i) m.userData.noShadow = true; g.add(m); }); return g;
+  return A;
+}
+/** The same as a part. sg: material of the glass. */
+export function farolOficio(M, sg, h, s) {
+  const g = new THREE.Group(), A = farolGeo(h, s); g.name = 'farolOficio'; A.forEach((q, i) => { const m = new THREE.Mesh(q, i ? sg : M.hierro); m.castShadow = !i; if (i) m.userData.noShadow = true; g.add(m); }); return g;
 }
 
 const VS = /* glsl */`uniform vec2 dim; varying vec2 p; void main() { p = position.xy; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, d = cameraPosition - c; d.y = 0.0; d = normalize(d);
@@ -61,4 +66,15 @@ export function ascuas(r, y) {
 /** The three of them, k times the size of the one before the gate. `llamas` is a child that can be hidden. */
 export function brasero(M, k = 1) {
   const g = new THREE.Group(), b = new THREE.Group(), fl = new THREE.Group(), f = fuego(1.05 * k, 1.15 * k); fl.name = 'llamas'; fl.userData.dynamic = true; f.position.y = 0.95; fl.add(ascuas(0.42, 0.97)); b.add(trebede(M)); b.scale.setScalar(k); fl.scale.setScalar(k); fl.add(f); g.add(b, fl); g.name = 'brasero'; return g;
+}
+
+/** One of the Office on the march, seen from some way off: habit in folds, sleeves, and the tall hood that falls over the face to the chest. Both hands hold staffs, at x 0.36 and x -0.34. */
+export function encapuchado() {
+  const nu = fine() ? half() ? 24 : 54 : 12, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const tube = (V, nu, f) => { const P = [], I = [], U = []; V.forEach((v, j) => { for (let i = 0; i <= nu; i++) { P.push(...f(i / nu * PI * 2, v)); U.push(i / nu * 2, v); } if (j) for (let i = 0; i < nu; i++) { const a = (j - 1) * (nu + 1) + i, b = a + nu + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j < V.length; j++) { const a = j * (nu + 1), b = a + nu, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; for (const k of [a, b]) N.setXYZ(k, x / l, y / l, z / l); } return g; };
+  const L = []; L.push(tube([0, 0.02, 0.2, 0.45, 0.7, 0.9, 0.98, 1.06, 1.2, 1.34, 1.43, 1.48], nu, (a, y) => { const k = 1 - sm(0.1, 1.0, y), r = 0.2 + 0.17 * Math.pow(1 - Math.min(1, y / 0.98), 1.3) + 0.012 * sm(1.0, 1.3, y) - 0.115 * sm(1.3, 1.48, y) - 0.02 * Math.exp(-(((y - 0.98) / 0.05) ** 2)), w = (0.034 * k + 0.006) * Math.sin(a * 9 + Math.sin(a * 2) * 1.2 + y * 0.6) + 0.02 * k * Math.sin(a * 4 + 1); return [Math.sin(a) * (r + w) * 1.04, y, Math.cos(a) * (r + w) * 0.84]; }));
+  L.push(tube([1.2, 1.24, 1.36, 1.47, 1.56, 1.66, 1.78, 1.95, 2.15, 2.35, 2.48, 2.5], Math.max(10, nu >> 1), (a, y) => { const f = Math.cos(a), r = y < 1.47 ? 0.185 - 0.05 * sm(1.3, 1.47, y) : 0.132 - 0.012 * sm(1.6, 1.78, y) - 0.115 * sm(1.7, 2.5, y) ** 0.8, low = y < 1.45 && f < 0.35 ? (1.45 - y) * 0.75 * (0.35 - f) : 0; return [Math.sin(a) * r * (y < 1.47 ? 1.1 : 0.95), Math.max(y, y + low), f * r * 1.06 + 0.012 + (y > 1.8 ? -(y - 1.8) * 0.05 : 0)]; }));   // the mask hangs over the chest, not over the back
+  for (const s of [-1, 1]) { const A = new THREE.Vector3(s * 0.17, 1.36, 0), B = new THREE.Vector3(s * 0.29, 1.08, 0.05), C = new THREE.Vector3(s > 0 ? 0.355 : -0.335, 1.2, 0.135), c = new THREE.CatmullRomCurve3([A, B, C]), p = new THREE.Vector3();
+    L.push(tube([0, 0.2, 0.4, 0.6, 0.8, 0.97, 1, 1.001], nu >> 2, (a, v) => { c.getPoint(Math.min(1, v), p); const r = v > 1 ? 0.002 : 0.062 + 0.03 * v, d = Math.cos(a) < 0 ? 1 + 0.45 * v * v : 1; return [p.x + Math.sin(a) * r * 0.8, p.y + Math.cos(a) * r * d, p.z + Math.sin(a) * r * 0.5 * s]; })); L.push(new THREE.SphereGeometry(0.034, seg(10), seg(8)).translate(C.x, C.y, C.z + 0.005)); }
+  return join(L);
 }

@@ -181,6 +181,12 @@ opens) · `U2.buzon()` the denunciation letterbox (slot, ask) · `U2.frontDesk({
 (clerk, queue0-3, number, board, bell) · `U2.badgeSign({ w })` the station's enamel sign with a lamp (child
 **lamp**).
 
+**Pieces a district puts down by hand**, light on phones by themselves: `cajon(M, w, h, d, seed)` a crate board by board and
+`fardo(M, w, h, d, seed)` a pallet of tied files (js/cantos.js; both with their collider) · `farolOficio(M, glass, h, s)` the
+Office's lantern on its pole, without lamp or collider · `brasero(M, k)` a brazier whose child **llamas** can be hidden ·
+`fuego(w, h)` a fire that moves and always faces the camera: hang it on any part, one draw (js/forja.js). Do not make lanterns
+and flames out of boxes any more.
+
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
 
 ```js
@@ -367,3 +373,7 @@ and commit what it leaves. It makes again only what has changed. A picture (WebP
 
 ## What each quality draws
 low, and med on a phone: the light shapes (`Q.detail` 1). med on a computer: the fine shapes of js/fino.js near the camera and the plain ones beyond 16 m, dense people, dense street pieces. high and ultra: the same with bigger pictures and more sides.
+What `w.box` puts down gets its edges worn when the place is finished (`gasta()` in js/cantos.js): within reach the
+near drawing is cut stone by stone, wood follows the length of the piece, and a low slab that goes all round a taller shaft becomes its
+moulded foot or impost. The far drawing and the shadow keep the plain box, and so does whatever nobody can come close to.
+`{ rota: seed }` breaks a box like a fallen stone. A hole in the paving has to be given to `firme()` too, or the solid ground is drawn over it.
