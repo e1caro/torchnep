@@ -18,7 +18,7 @@ Every head is a mixture of the 100 identities of ICT-FaceKit (MIT), fitted to th
 - Look at a shape before painting it: `gris.py` renders clay from several sides.
 - A new look for one person: change `gente.py`, then `forma.py`, then `haz.sh name`. Only colours: `haz.sh name`. Only lashes or eyes: `haz.sh name vuelca`.
 - Keys that are easy to forget: `hoy` (start from another's old head), `solo_pintado` (the old hair goes), `pelo=None` (has a piece of js/pelos.js), `cejas.canas` and `cejas.fino` (grey hairs in the brow, thin outer end), `lids` (how much of the iris each lid covers).
-- The street needs two things more in the workshop: `telas/b_f0 ... b_m15` (points and triangles of the bodies, so that no neck comes through a collar) and `id/viejo_<name>.npy` (made on the way).
+- The street needs two things more in the workshop: `telas/b_f0 ... b_m15` (points and triangles of the bodies, light by `telas.mjs` and dense, as the game shows them, by `telas_densas.mjs`, so that no neck comes through a collar) and `id/viejo_<name>.npy` (made on the way).
 - Hair of the street: `pelucas.py name,...` after `forma.py`, half a minute each; `empaca.mjs` takes what it leaves. It cuts the shell of hair out of the old head by its colour, lays shell and strips on the new skull, brings the edge over the brow down to the painted hairline and dyes all to the colour in `calle.py`.
 - `sexo.npz`: the way from the middle man to the middle woman, measured on the street heads of before.
 
