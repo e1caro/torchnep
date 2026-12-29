@@ -35,7 +35,7 @@ export function monton(p) {
   else if (p.kind === 'perras') { const D = ligera('perra'); if (!D) return null; const k = 3.4, n = p.opts.n ?? 1, S = p.pos.x * 7.3 + p.pos.z; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(D.geo, D.mat), a = S + i * 2.3; m.scale.setScalar(k); m.position.set(i ? Math.cos(a) * 0.075 : 0, i ? 0.004 : 0, i ? Math.sin(a) * 0.075 : 0); m.rotation.set(i ? 0.22 * Math.sin(a) : 0, a * 1.7, i ? -0.22 * Math.cos(a) : 0); m.castShadow = i === 0; m.receiveShadow = true; m.userData.sharedGeo = true; g.add(m); } }
   else return null;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: estrella(), color: p.kind === 'casco' ? 0xbfe6cc : 0xffb27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })), t0 = p.pos.x * 1.7 % 3; s.position.set(0.02, p.kind === 'casco' ? 0.12 : 0.05, 0.02);
-  s.onBeforeRender = () => { const t = ((performance.now() / 1000 + t0) % 2.1) / 0.75, q = t < 1 ? Math.sin(Math.PI * t) : 0; s.material.opacity = 0.85 * q; s.scale.setScalar(0.14 + 0.34 * q); s.material.rotation = t * 0.7; }; s.scale.setScalar(0.2); g.add(s); return g;
+  s.onBeforeRender = () => { const t = ((performance.now() / 1000 + t0) % 2.1) / 0.75, q = t < 1 ? Math.sin(Math.PI * t) : 0; s.material.opacity = 0.85 * q; s.scale.setScalar(0.14 + 0.34 * q); s.material.rotation = t * 0.7; }; s.scale.setScalar(0.2); s.raycast = () => {}; g.add(s); return g;      // a glint stops no line of sight, and a sprite asked by a ray with no camera breaks the scene (ch12, the crossing)
 }
 
 /** Put on a class with .eng, .st, .cap: the purse. */

@@ -119,10 +119,10 @@ export class UI {
   loading(on, title, id = null, sub = '') { if (on) { this._plate(id, title, sub); this.loadTile.replaceChildren(...[emblema(id)].filter(Boolean)); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
   /** The chapter's photograph (assets/placas, made by tools/pared) behind the loading screen; without it the drawn tiles stay. */
   _plate(id, title, sub) {
-    const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
+    const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); L.classList.toggle('espera', !!ch); L.dataset.ch = id ?? ''; this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
     this.loadAct.textContent = ch.act ? `${ch.act.name}: ${ch.act.title}` : ''; this.loadSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => el(i ? 'i' : 'b', '', t)));
     const pic = document.createElement('picture'), v = document.createElement('source'), img = new Image(); v.media = '(orientation: portrait)'; v.srcset = `assets/placas/${id}_v.webp`; img.alt = title ?? '';
-    this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = done; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
+    this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = () => { L.classList.remove('espera'); done(); }; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
     img.src = `assets/placas/${id}.webp`; pic.append(v, img); const f = el('div', 'f'); f.innerHTML = numero(id, ch.epilogue ? '' : 'Capítulo ' + (ROMAN[ch.n] ?? ch.n)); f.prepend(pic); this.loadPic.append(f);
   }
   /** Leaves the chapter's photograph up long enough to be read; any key or tap goes on. */

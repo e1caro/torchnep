@@ -18,6 +18,10 @@ const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot')
 async function start(saved) {
   if (saved && typeof saved === 'object') store.load(saved);
   Object.assign(opts, store.get('opts', {}));
+  let audio = null;
+  eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
+  // the music begins with the wall and not when everything is loaded. Both apps let a page sound by itself; a browser waits for the first touch (ui._gesture)
+  if (!eng.fast && !params.has('ch')) import('./audio.js').then(async m => { audio = eng.audio = m.audio; audio.setVolumes?.(opts); audio.music('menu', { fade: 0.25 }); if (await audio.allowed()) eng.onGesture(); }).catch(e => console.warn('no early music', e));
   setQuality(params.get('q') || opts.quality);
   if (isTouch) document.body.classList.add('touch');
   // what will be wanted is asked for now, all at once, and not one file after another as each is reached
@@ -27,8 +31,6 @@ async function start(saved) {
   eng.input = new Input(canvas);
   const ui = eng.ui = new UI(eng); eng.steps = []; { const say = ui.boot.bind(ui); ui.boot = (p, t) => { eng.steps.push([Math.round(performance.now()), t]); say(p, t); }; } ui.boot(0.02, 'Encendiendo los faroles');   // eng.steps: when each step of the start began, to see where the time goes
   const tick = () => new Promise(r => setTimeout(r, 16));
-  let audio = null;
-  eng.onGesture = () => { if (audio && !audio.ready) { try { audio.init(); audio.setVolumes?.(opts); } catch (e) { console.warn('audio', e); } } };
   try {
     const [{ Gfx }, { Phys, loadJolt }, { Nav, loadRecast }, { Fx }] = await Promise.all([import('./gfx.js'), import('./phys.js'), import('./nav.js'), import('./fx.js')]);
     const gfx = eng.gfx = new Gfx(canvas); gfx.steps = eng.steps; gfx.setMood('night'); ui.boot(0.1, 'Mezclando la cal y el albero'); await tick();

@@ -25,7 +25,7 @@ function carryLanterns(g) {
   g.until(() => {
     const p = g.player.pos, men = g.actors.list.filter(a => (a.kind === 'familiar' || a.id === 'lucero') && !a.hidden).sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p));
     L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.fsm ? 0.7 : 0.22) : 0;   // on patrol they light the floor; in a scene three together would blind the camera
-      if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.vis.y; } relight(g, l, ix[n], false); });
+      if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; } relight(g, l, ix[n], false); });
     return false;
   }, { timeout: 1e9, label: 'lanterns' }).catch(() => {});
 }
@@ -44,7 +44,7 @@ const tween = (g, sec, fn) => { const t0 = g.time; return g.until(() => { const 
 /** Espe's cell door, off its hinges: it lies down in the corridor. */
 function doorDown(g, q = 1) { const l = g.world.doors.celda3.leaves[0]; l.rotation.order = 'YXZ'; l.rotation.x = q * q * (Math.PI / 2 - 0.02); l.position.y = 0.02 + 0.04 * q; }
 const cellOpen = g => { g.door('celda3').open(true); doorDown(g); };
-const barrier = (g, q = 1) => { const b = g.world.handles.barrera.leaf; if (b) b.rotation.z = q * 1.25; };
+const barrier = (g, q = 1) => { const B = g.world.handles.barrera, b = B.leaf; if (b) b.rotation.z = q * 1.25; if (q >= 1 && B.solid) { g.world.phys.removeKinematic(B.solid); B.solid = null; } };
 const vanish = h => { for (const k in h.live) h.live[k].visible = false; };
 const drain = g => { g.world.handles.rejilla.visible = false; };
 /** What the Office took from Espe, back on her belt. */

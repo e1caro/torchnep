@@ -187,6 +187,8 @@ func main() {
 		data = filepath.Join(dir, appName)
 	}
 	testing := os.Getenv("LLAVISE_SELFTEST") != ""
+	// The music starts with the game and does not wait for the first click.
+	_ = os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", strings.TrimSpace(os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")+" --autoplay-policy=no-user-gesture-required"))
 	windowFile := ""
 	if data != "" && !testing { // a self-check always gets the first-run window, and leaves no trace of its own
 		windowFile = filepath.Join(data, "window.json")

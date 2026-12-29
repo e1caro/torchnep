@@ -474,6 +474,9 @@ export const audio = {
   available: !!AC,
   _nodes: null,
 
+  /** May this page sound before anybody has touched it? */
+  async allowed() { if (!AC) return false; const c = new AC(); try { for (let i = 0; i < 12 && c.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50)); return c.state === 'running'; } finally { c.close(); } },
+
   async init() {
     if (S.on || S.building) return; if (!AC) { console.warn('audio: this browser has no Web Audio, the game is silent'); return; }
     S.building = true;
@@ -490,7 +493,7 @@ export const audio = {
       if (S.pending) { const p = S.pending; if (S.wantBed) S.player.bed = S.wantBed; S.pending = null; audio.music(p.id, p.o); }
       for (const [name, o] of S.wantLoops) audio.loop(name, true, o); S.wantLoops.clear();
       // make every one-shot in the background, a little at a time, so that the first use of a sound never costs a frame
-      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; setTimeout(warm, 600);
+      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const boot = document.getElementById('boot'); if (boot && !boot.classList.contains('gone')) { setTimeout(warm, 500); return; } const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; setTimeout(warm, 600);
     } catch (e) { console.warn('audio: could not start, the game is silent', e); }
     S.building = false;
   },
