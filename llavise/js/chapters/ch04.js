@@ -23,7 +23,7 @@ function carryLanterns(g) {
   const w = g.world, L = w.handles.carried, ix = L.map(l => w.lamps.indexOf(l));
   g.until(() => {
     const men = g.actors.list.filter(a => (a.kind === 'familiar' || a.id === 'lucero') && !a.hidden), dim = g.world.handles.wind ? 0 : 1;
-    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a && !(dim === 0 && a.pos.z < -30) ? 0.8 : 0; if (!a && !was) return; if (a) { const S = Math.sin(a.yaw), C = Math.cos(a.yaw), [f, k, y] = a.id === 'lucero' ? [-0.25, 0, 2.35] : [0.3, 0.38, 2.15]; l.pos.set(a.vis.x + S * f + C * k, a.vis.y + y, a.vis.z + C * f - S * k);   // where the lantern hangs: the top of the pole, the friar's candles
+    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a && !(dim === 0 && a.pos.z < -30) ? 0.8 : 0; if (!a && !was) return; if (a) { a.farol(l.pos, ...(a.id === 'lucero' ? [-0.25, 0, 2.35] : [0.3, 0.38, 2.0]));   // where the lantern hangs: the top of the pole, the friar's candles
       l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; } relight(g, l, ix[n]); });
     return false;
   }, { timeout: 1e9, label: 'lanterns' }).catch(() => {});

@@ -30,7 +30,7 @@ export class Huesos {
   join(sk, at) {
     const me = this, own = !Object.hasOwn(sk, 'update'), k = { sk, own, seen: -1, turn: -1 }; seat(sk);
     if (!own) { const f = sk.update; sk.update = function () { if (done(k)) return; me.world(); if (k.seen === me.moves) return; k.seen = me.moves; const t = this.boneTexture; this.boneTexture = null; f.call(this); this.boneTexture = t; moved(this); }; return k; }
-    const n = sk.bones.length, J = Int16Array.from(sk.bones, b => at.get(b) ?? -1), I = new Float64Array(n * 12); sk.boneInverses.forEach((m, i) => { const e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) I[i * 12 + c * 3 + r] = e[c * 4 + r]; });
+    const n = sk.bones.length, J = Int16Array.from(sk.bones, b => at.get(b) ?? -1); if (sk.vuelo) (this.vuelos ??= []).push([sk.vuelo.hang, J, sk.boneInverses, J[sk.vuelo.from]]); const I = new Float64Array(n * 12); sk.boneInverses.forEach((m, i) => { const e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) I[i * 12 + c * 3 + r] = e[c * 4 + r]; });
     sk.update = function () { if (done(k)) return; if (me.stale) me.work(); if (k.seen === me.times) return; k.seen = me.times; const L = me.L, M = this.boneMatrices;
       for (let i = 0; i < n; i++) { const a = J[i] * 12, b = i * 12, o = i * 16; if (a < 0) continue; const l0 = L[a], l1 = L[a + 1], l2 = L[a + 2], l3 = L[a + 3], l4 = L[a + 4], l5 = L[a + 5], l6 = L[a + 6], l7 = L[a + 7], l8 = L[a + 8];
         for (let c = 0; c < 4; c++) { const x = I[b + c * 3], y = I[b + c * 3 + 1], z = I[b + c * 3 + 2], q = o + c * 4; M[q] = l0 * x + l3 * y + l6 * z; M[q + 1] = l1 * x + l4 * y + l7 * z; M[q + 2] = l2 * x + l5 * y + l8 * z; }
@@ -49,6 +49,7 @@ export class Huesos {
       L[o] = a0 * m0 + a3 * m1 + a6 * m2; L[o + 1] = a1 * m0 + a4 * m1 + a7 * m2; L[o + 2] = a2 * m0 + a5 * m1 + a8 * m2; L[o + 3] = a0 * m3 + a3 * m4 + a6 * m5; L[o + 4] = a1 * m3 + a4 * m4 + a7 * m5; L[o + 5] = a2 * m3 + a5 * m4 + a8 * m5; L[o + 6] = a0 * m6 + a3 * m7 + a6 * m8; L[o + 7] = a1 * m6 + a4 * m7 + a7 * m8; L[o + 8] = a2 * m6 + a5 * m7 + a8 * m8;
       L[o + 9] = a0 * px + a3 * py + a6 * pz + L[a + 9]; L[o + 10] = a1 * px + a4 * py + a7 * pz + L[a + 10]; L[o + 11] = a2 * px + a5 * py + a8 * pz + L[a + 11];
     }
+    if (this.vuelos) for (const [f, J, I, k] of this.vuelos) f(L, J, I, k);   // skirts of the lowest setting (js/vuelo.js)
   }
   /** While the picture is drawn: three.js goes down the whole tree of bones of everybody, once for the picture and once for the shadow, to find that nothing hangs there. It is shown only what can be drawn. */
   brief() { const b = this.body; if (this.real || !this.hung) return; let F = this.flat; if (F) for (const o of F) if (o.parent !== b && !o.parent?.isBone) { F = null; break; } if (!F) { F = this.flat = [...this.skins, ...this.rest].filter(o => o.parent === b); for (const [i, L] of this.hung) for (const o of L) if (o.parent === this.bones[i]) F.push(o); } this.real = b.children; b.children = F; }

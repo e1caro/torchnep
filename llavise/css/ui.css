@@ -469,6 +469,8 @@ input[type=range]::-moz-range-thumb { width: 48px; height: 48px; background: url
   .dl-box { min-height: 84px; padding: 17px 26px 11px; } .dl-name .rotulo { --t: 27px; } #dlg { bottom: calc(16px + var(--sab)); }
   #dlg.suelta { width: min(500px, 54vw); left: 46%; bottom: calc(12px + var(--sab)); } #dlg.suelta .dl-box { padding: 10px 20px 7px; } #dlg.suelta .dl-text { font-size: calc(17px * var(--ts)); } #dlg.suelta .dl-name .rotulo { --t: 20px; } #dlg.suelta .dl-name { top: -22px; }
   .dl-text { min-height: 1.4em; font-size: calc(20.5px * var(--ts)); } .ch { min-height: 44px; padding-top: 4px; padding-bottom: 5px; }
+  /* answers side by side: one under the other they covered the faces */
+  .dl-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 2px 16px; } .dl-choices.gap { margin-top: 5px; padding-top: 6px; }
 }
 @media (orientation: portrait) { :is(#boot .b-foto, .t-muro) img { object-position: 50% 0; } }
 @media (orientation: landscape) and (max-height: 480px) { :is(#boot .b-foto, .t-muro) img { object-position: 0 30%; } }

@@ -64,7 +64,7 @@ def neck(name):
 
 
 def pictures(L, name, I=None):
-    d = f'{TALLER}/piel/{name}'; p = Persona(name, I); name[1:].isdigit() and __import__('vuelca').dressed(p); H = np.load(d + '/h.npy'); c = lin(np.asarray(Image.open(d + '/c.png')) / 255.); ro = np.asarray(Image.open(d + '/g.png'), F32) / 255; A = ao(L, p, H); z = L.zone; X = None
+    d = f'{TALLER}/piel/{name}'; p = Persona(name, I); (name[1:].isdigit() or GENTE[name]['cuello'] == 'calle') and __import__('vuelca').dressed(p); H = np.load(d + '/h.npy'); c = lin(np.asarray(Image.open(d + '/c.png')) / 255.); ro = np.asarray(Image.open(d + '/g.png'), F32) / 255; A = ao(L, p, H); z = L.zone; X = None
     dp = L.of(p.fP)[..., 2]; inner = np.clip(.18 + .82 * step(-20, 26, dp), 0, 1); A = np.where((z >= 2) & (z <= 4), np.maximum(A * .5, inner * np.where(z == 4, 1, .75)), A); A = np.where(z == 5, np.maximum(A, .7), A); eye = np.zeros((S, S), bool); eye[int(.279 * S):int(.4685 * S), int(.7265 * S):int(.99 * S)] = True; A = np.where(eye, 1, np.where(L.on, A, 1.)); A = np.where(L.on, A, L.spread(A)); A[eye] = 1; A = blur(A, 1.2)
     Hs = L.spread(H); cav = np.clip(1 + (Hs - blur(Hs, 9)) * 9, 0, 1); cav = np.where(L.on & ~eye, cav, 1)
     n = normalmap(L, p, H); near = nd.distance_transform_edt(~L.on, return_distances=False, return_indices=True); n = n[tuple(near)]; n[eye] = (0, 0, 1)

@@ -87,7 +87,8 @@ export class Actor {
   }
   /** Whoever stands right before the lens while she walks fills the picture and hides her: not drawn for that moment. The closer the camera is to her, the less it reaches, so that nobody beside her goes; and those who hunt her, only when the lens is inside them. */
   lens(far, cam) {
-    const R = this.eng.cam; if (!cam || far > 14 || R?.mode !== 'follow' || this.eng.game?.inShot || cam.y < this.vis.y - 0.3 || cam.y > this.vis.y + 3) return this.onLens = false;
+    const R = this.eng.cam, L = this.eng.story?.plano?.last; if (cam && far < 9 && R?.mode === 'cine' && L && R.cine === L.cine && L.who !== this && L.mate !== this) { const b = Math.max(1, (this.height ?? 1.7) / 1.8); return this.onLens = Math.abs(cam.y - this.vis.y - 1.2 * b) < 1.4 * b && Math.hypot(cam.x - this.vis.x, cam.z - this.vis.z) < 0.5 * b * b + (this.onLens ? 0.2 : 0); }   // in a talk: a bystander who has walked up to the lens
+    if (!cam || far > 14 || R?.mode !== 'follow' || this.eng.game?.inShot || cam.y < this.vis.y - 0.3 || cam.y > this.vis.y + 3) return this.onLens = false;
     const r = this.fsm ? 0.5 : Math.min(1.9, R.cur * 0.42); return this.onLens = Math.hypot(cam.x - this.vis.x, cam.z - this.vis.z) < r + (this.onLens ? 0.25 : 0);
   }
   /** Two people who reach a narrow door at once each wait for the other, for ever. Whoever has wanted to walk and stood still for a moment goes through first, minding nobody; the others wait their turn. */
@@ -188,6 +189,8 @@ export class Enemy extends Actor {
   /** The lantern: 0 cold and steady, 1 looking, 2 the alarm (it flashes red and white, and the blade is out). The figure shows it if it knows how. */
   alarm(n) { this.alarmLevel = n; try { this.char.setAlarm?.(n); } catch (e) { /* a figure without a lantern */ } }
   get state() { const f = this.fsm; for (const n of ['chase', 'suspect', 'search', 'stunned', 'lured', 'caught', 'still', 'patrol']) if (f.in(n)) return n; return 'patrol'; }
+  /** Puts the light p in the lantern that they hold; whoever holds none, f metres before them, k to a side and y above the floor. */
+  farol(p, f, k, y) { if (this.char?.lampAt?.(p) && p.distanceToSquared(this.vis) < 9 && p.y > this.vis.y + 0.4) return p; const S = Math.sin(this.yaw), C = Math.cos(this.yaw); return p.set(this.vis.x + S * f + C * k, this.vis.y + y, this.vis.z + C * f - S * k); }
   /** Something made a noise at p that carries r metres. */
   noise(p, r) { if (this.deaf || this.passive || this.fsm.in('chase') || this.fsm.in('stunned')) return; if (this.pos.distanceTo(p) < r * this.hear) { this.last = V(p.x, p.y, p.z); if (!this.fsm.in('lured')) this.fsm.changeTo('lured'); else if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.requestMoveTarget(c); } } }
   stun(sec = 3, from = null) { if (this.passive) return; this.stunFor = sec; if (from) this.last = V(from.x, from.y, from.z); this.fsm.changeTo('stunned'); }
