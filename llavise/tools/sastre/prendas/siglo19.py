@@ -71,7 +71,7 @@ def botones_en(p, ys):
 
 def esclavina(C, E):
     """shoulder cape closed in front: a little more than half a circle with its two edges sewn together, held under the collar, over the arms"""
-    G = Prenda(E['n'] + '_esclavina'); H = Horma(C); L = talle(C, H); B = contorno(L); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); s = np.linspace(0, 1, 121); a0, a1 = .012, 2 * np.pi - .012; q = np.stack([np.interp(a0 + (a1 - a0) * s, ang, B[:, k]) for k in range(3)], 1); r = np.c_[np.sin(a0 + (a1 - a0) * s), 0 * s, np.cos(a0 + (a1 - a0) * s)]
+    G = Prenda(E['n'] + '_esclavina'); H = Horma(C); L = talle(C, H, a=E.get('a')); B = contorno(L); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); s = np.linspace(0, 1, 121); a0, a1 = .012, 2 * np.pi - .012; q = np.stack([np.interp(a0 + (a1 - a0) * s, ang, B[:, k]) for k in range(3)], 1); r = np.c_[np.sin(a0 + (a1 - a0) * s), 0 * s, np.cos(a0 + (a1 - a0) * s)]
     N = q + r * .016 + [0, -.004, 0] - np.array([0, .012, 0]) * (suave(.14, 0, s) + suave(.86, 1, s))[:, None]; ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(N, axis=0), axis=1))]; A = E.get('vuelo_capa', 4.5); r0 = ln[-1] / A; la = E.get('largo_capa', .40)
     def arco(R, a, b, n): t = np.linspace(a, b, n) - A / 2; return [(R * np.sin(x), -R * np.cos(x)) for x in t]
     ra = r0 + la; e = [('bajo', arco(ra, 0, A, 41)), ('fin', [arco(ra, A, A, 1)[0], arco(r0, A, A, 1)[0]]), ('cuello', arco(r0, A, 0, 25)), ('frente', [arco(r0, 0, 0, 1)[0], arco(ra, 0, 0, 1)[0]])]
