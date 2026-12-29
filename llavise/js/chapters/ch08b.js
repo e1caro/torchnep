@@ -230,7 +230,7 @@ async function cerradura(g, o) {
 function sacristia(g) { const R = romana(g); R.todo(); g.door('sacristia').open(true); g.despawn('farol7', 'benitez'); }
 
 export default {
-  title: 'La Caridad', sub: 'Hospital de la Santa Caridad · la víspera', district: 'caridad', music: 'mendigos', start: 'andas',
+  title: 'La Caridad', sub: 'Hospital de la Santa Caridad · la víspera', district: 'caridad', music: 'caridad', start: 'andas',
   caught: { familiar: 'Detenía rezando. Agravante: con los ojos abiertos.' },
 
   setup(g) {
