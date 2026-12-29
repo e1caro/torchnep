@@ -81,3 +81,12 @@ The player's phone could not play version 1.6. Only for `Q.level === 'low'`, unl
 - **Measured again** with all of the above, same beat, other jobs running on that PC: `calle` 4.3 ms in the best window (5.3 in the middle one), `paqui` 8.2 (it was 7.3); with `?pocos=0` 14.5 and 12.9. Triangles in the whole picture: 81,000 and 103,000.
 - **Look at the pictures of the test player, not only at its errors**: with no errors at all, every body without a dye of its own was black (`uTinte` in js/piel.js began as (0, 0, 0, 1)).
 - To see it: `?q=low` on a computer, or a phone.
+
+# Eight more people with the new heads, 29 December
+La abuela (ch12), Facundo, Bernardo, Purificación, Eusebio and the Acomodador (ch08b), Blanco White (ch05b, ch12), Monipodio (in no chapter yet). Made as `CABEZAS.md` says; what they wear is in `js/nuevos.js` and `assets/ropa/lista.json`.
+- **Triangles near, on high**: abuela 32,000, Monipodio 23,000, the Brothers 18,800, Acomodador 17,500, Purificación 13,800, Blanco White 11,600, Eusebio 8,700. On low 2100 to 2900 each (counted on five of them).
+- **Heads on a phone**: 168 to 259 kB. Older ones still over 300: maese, irving, murillo, tieso, seno, remedios, candao.
+- **To be sewn**; until then they wear other people's garments, dyed: the Brothers' habit and long black cloak; a flannel nightdress for Purificación; a short usher's jacket of the 1960s; pyjamas and a good jacket for Eusebio; a clerical frock coat for Blanco White; for Monipodio an open shirt, wide linen breeches to the ankle, a baize cloak nearly to the feet and very big shoes.
+- **New in the shared files**: cells `lunares`, `turno`, `vello` and `gafas` in the atlas (`CELLS` in `js/piel.js`, painters in `js/people.js`); dye mode 1.25 (the shoes too take the second colour); spectacles are a card on low.
+- **On low**, lips and rims of the lids keep their corners near by (`rim` in `js/pocos.js`). `assets/pocos.bin` has to be made again for the new heads that were already in it.
+- **Not seen yet**: a real phone.
