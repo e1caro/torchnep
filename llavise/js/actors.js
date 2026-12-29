@@ -86,7 +86,7 @@ export class Actor {
   }
   /** The body takes its pose. Whoever was out of view for a while goes through what they missed, in a few strides. */
   move() {
-    if (this.lag <= 0) return; const far = this.far, n = this.eng.fast ? 1 : Math.min(6, Math.max(1, Math.ceil(this.lag / 0.1 - 0.01))), step = Math.min(0.1, this.lag / n); this.lag = 0;
+    if (this.lag <= 0) return; const far = this.far, few = this.sys.turns.few, big = few ? 0.26 : 0.1, n = this.eng.fast ? 1 : Math.min(few ? 2 : 6, Math.max(1, Math.ceil(this.lag / big - 0.01))), step = Math.min(big, this.lag / n); this.lag = 0;
     for (let i = 0; i < n; i++) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
   get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
@@ -246,6 +246,6 @@ export class Actors {
   alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
   /** Before each step of the crowd: where everyone was, to draw between the two. */
   mark() { for (const a of this.list) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
-  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
+  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); this.turns.choose(this.list); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
   clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
 }

@@ -13,7 +13,7 @@ const STEPS = [0.0006, 0.001, 0.0016, 0.0024, 0.0035, 0.005, 0.007, 0.0095, 0.01
 export const SUMS = { ella: 8000, cerca: 3000, lejos: 1200, fondo: 400 };
 const NEAR = 8, FAR = 20, MOST = { ella: 0.007, cerca: 0.018, lejos: 0.034, fondo: 0.034 };   // and however much they wear, no farther down than this
 /** A face is looked at more than a hem, and a buckle less; far away they are all alike. */
-const CARE = { head: { ella: 6, cerca: 6, lejos: 4, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8 }, care = (m, g) => { const c = CARE[m.name] ?? 1; return c[g] ?? c; };
+const CARE = { head: { ella: 6, cerca: 4, lejos: 3, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8 }, care = (m, g) => { const c = CARE[m.name] ?? 1; return c[g] ?? c; };
 /** How far this piece may stray, on this person as they stand now. */
 export const trazo = (h, m) => h.trazo / care(m, h.grado);
 
