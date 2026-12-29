@@ -208,7 +208,7 @@ def vueltas(C, E):
 
 def valona(C, E):
     """falling linen collar, starched, that comes over the standing collar and lies on the shoulders with two square corners in front"""
-    G = Prenda(E['n'] + '_valona'); H = Horma(C); L = talle(C, H); B = contorno(L); nu, nv = 72, 16; f = np.linspace(.020, .980, nu + 1); B = pasos(B, 160, f); cn = np.array([0, 0, -.012]); r = B - cn; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.array([0, 1., 0])
+    G = Prenda(E['n'] + '_valona'); H = Horma(C); L = talle(C, H); B = contorno(L); nu, nv = 72, 16; ju = E.get('junta', .020); f = np.linspace(ju, 1 - ju, nu + 1); B = pasos(B, 160, f); cn = np.array([0, 0, -.012]); r = B - cn; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.array([0, 1., 0])
     # down the outside of the standing collar, then out over the shoulders along the shortest way
     alto_, w = .040, E['valona']; filas = [B + r * .0035 + up * alto_ - r * .003, B + r * .005 + up * alto_ * .5, B + r * .009 + up * .016]; k = max(8, round(w / .006)); paso = w / k; p, t = filas[-1], r.copy(); an = np.linspace(0, 1, nu + 1)
     hol = .023 + .010 * suave(.98, .84, an) * suave(.06, .22, an); esq = 1 + .16 * (np.exp(-(an / .10) ** 2) + np.exp(-((1 - an) / .10) ** 2))

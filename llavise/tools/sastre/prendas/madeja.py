@@ -29,9 +29,19 @@ def cose_letras(borde, h0, uni, margen=.03, dos=True):
     return o
 
 
+def bajo_aljuba(margen):
+    """for `oculta`: what lies under the coat and further than margen from its edges never shows and could only come through"""
+    f = []
+    def g(X):
+        if not f: from remata import bajo; f.append(bajo('madeja_aljuba', margen, .16, cuello=(1.40, .030)))
+        return f[0](X)
+    return g
+
+
 def aljuba(C):
     G = Prenda('madeja_aljuba'); R = saco(C, lambda y: .017 + .016 * suave(1.38, 1.20, y) + .018 * suave(1.08, .90, y), bajo=.150, abre=.115, cadera=.945, nu=34, H=Horma(C, llena=cae_recto(C, 1.10)), frente=.050, axila=1.275, hombro=.212, a=a_mujer)
     M = R.manga([(0, .080), (.2, .084), (.5, .085), (.8, .090), (1, .096)], fin=.955, d=.010); R.hojas(M, 1.02); R.monta(G, 'aljuba', 'aljuba', delante='abierto')
+    for l in 'id': p = G.p[f'del_{l}']; p.b = [('filo' if n == 'centro' else n, q) for n, q in p.b]     # only the open front is turned in, not the seam of the back
     def izq_der(p, e): b = dict((n, np.array(q)) for n, q in G.p[p].b)[e]; return b if b[0, 0] < b[-1, 0] else b[::-1]
     G.parches = [(f'{p}_{l}', q, 1) for l in 'id' for p in ('del', 'esp') for q in cose_letras(izq_der(f'{p}_{l}', 'bajo'), .012, .0110, .008)]
     for l in 'id':
@@ -39,7 +49,7 @@ def aljuba(C):
         q = np.array([p for n, e in G.p[f'manga_{l}'].b for p in e]); y = b[:, 1].mean() + .285; lados = [np.array(e) for n, e in G.p[f'manga_{l}'].b if n.startswith('cos')]; x = sorted(np.interp(y, *(e[np.argsort(e[:, 1])].T[::-1])) for e in lados); G.parches += [(f'manga_{l}', q, 1) for q in cose_letras([[x[0], y], [x[1], y]], 0, .0050, .012)]
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - 1.035) < .022), 0] = .93; return o   # where the sash goes
     from hace import pesos_falda
-    G.meta = dict(capas=['madeja_sudadera', 'madeja_zaraguelles'], color=(.09, .11, .35), dobladillo=['bajo', 'puno', 'centro'], propio0=True, tope0=.008, cae=240, goma=goma, sobre=.0035, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=2, pesos=siglo17.pesos_abierto(1.00, .86, 1.00, .84, **{'del': .88}), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .78, B['X'][:, 1])),
+    G.meta = dict(capas=['madeja_sudadera', 'madeja_zaraguelles'], color=(.09, .11, .35), dobladillo=['bajo', 'puno', 'filo'], propio0=True, tope0=.008, cae=240, goma=goma, sobre=.0035, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=2, pesos=siglo17.pesos_abierto(1.00, .86, 1.00, .84, **{'del': .88}), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .78, B['X'][:, 1])),
         telas=[tj(('lana', ANIL)), tj(('saten', ORO))], niveles=[(.018, .026), (.045, .065), (.090, .120)]); return G
 
 
@@ -51,7 +61,7 @@ def sudadera(C):
         b = dict(G.p[k].b); h = 0
         for e, a in (('bajo', .036), ('cuello', .022)): d, t = cerca_(np.asarray(b[e]), P); h = h + .0005 * np.sin(t / .0042 * 2 * np.pi) * suave(a + .001, a - .001, d) - .0006 * np.exp(-((d - a) / .0011) ** 2)
         return h
-    G.meta = dict(capas=[], color=(.75, .75, .72), dobladillo=[], cae=140, goma=goma, relieve=relieve, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], telas=[tj(('punto', 'c9c6ba'))]); return G
+    G.meta = dict(capas=[], color=(.75, .75, .72), dobladillo=[], cae=140, goma=goma, relieve=relieve, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], telas=[tj(('punto', 'c9c6ba'))]); f = bajo_aljuba(.035); G.meta['oculta'] = lambda k, X: np.maximum(.985 - X[:, 1], f(X)); return G     # tucked into the drawers
 
 
 cerca_ = siglo17.cerca
@@ -83,7 +93,7 @@ def zaraguelles(C):
     for n in pz: G.cose(f'{n}_i.tiro', f'{n}_d.tiro')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[y > .982, 0] = .74; o[y < .160, 0] = .46; return o
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .6
-    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))], oculta=None); G.meta.pop('oculta'); return G
+    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_aljuba(.13); G.meta.update(capa=1, mueve=enjuta(C, .112, .42, .60), oculta=lambda k, X: f(X)); return G
 
 
 def manto(C):
