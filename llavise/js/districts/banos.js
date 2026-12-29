@@ -345,7 +345,7 @@ export default {
     const sheet = (x0, z0, x1, z1) => { const mesh = w.water(x0, z0, x1, z1, -30, { ripple: 0.9, flow: 3 }), e = w.waters[w.waters.length - 1]; mesh.visible = false; return { mesh, e, y: -30, rate: 0, max: 9 }; };
     const floods = { sala: sheet(-36.1, -50, -13.1, -26), covachas: sheet(-3.9, -50, 18.7, -26), larga: sheet(18.7, -35, 61.2, -24.4), ultima: sheet(51.2, -24.1, 61.2, 14.4) };
     // one mirror for every pool: they all lie at the same height, so the first sheet's reflection serves them all
-    const R = w.gfx.reflect; if (R) for (const s of w.gfx.waters) { if (s === R.mesh) continue; const u = s.material.uniforms; u.tRefl.value = R.rt.texture; u.useRefl.value = 1; u.reflMatrix = R.mesh.material.uniforms.reflMatrix; }
+    const R = w.gfx.reflect; if (R) for (const s of w.gfx.waters) { if (s === R.mesh) continue; const u = s.material.uniforms; u.tRefl.value = R.rt.texture; u.useRefl.value = 1; u.reflMatrix = R.mesh.material.uniforms.reflMatrix; R.asoma.add(s); }
 
     // ===== named places
     pt('dentro', 0, 41.6, 180); pt('zaguan', 0, 35.6, 180); pt('cola1', -3.4, 31.4, 180); pt('cola2', -3.7, 33, 180); pt('h1in', 0, 27.4, 180); pt('h1mid', 0, 16, 180); pt('h1out', 0, 4.5, 180); pt('h1cam', -3.9, 27.8, 0, 2.3); pt('h1look', 0.8, 6, 0, 1.4);

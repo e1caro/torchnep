@@ -9,6 +9,7 @@ import { puedeAstc } from './astc.js';
 import { prensa } from './prensa.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
+import { Asoma } from './asoma.js';
 import * as PLIEGO from './pliego.js';
 import { gentio } from './gentio.js';
 import { stride } from './zancada.js';
@@ -273,7 +274,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect?.asoma.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -331,15 +332,14 @@ export class Gfx {
     this.world.add(mesh); this.waters.push(mesh);
     if (opts.reflect && Q.reflect && !this.reflect) {
       const rt = new THREE.WebGLRenderTarget(Q.reflect, Math.round(Q.reflect * 0.6), { type: THREE.HalfFloatType, depthBuffer: true });
-      this.reflect = { rt, mesh, y, cam: new THREE.PerspectiveCamera() }; mat.uniforms.tRefl.value = rt.texture; mat.uniforms.useRefl.value = 1;
+      this.reflect = { rt, mesh, y, cam: new THREE.PerspectiveCamera(), asoma: new Asoma(this.renderer) }; this.reflect.asoma.add(mesh); mat.uniforms.tRefl.value = rt.texture; mat.uniforms.useRefl.value = 1;
     }
     return mesh;
   }
 
   renderReflection() {
     const R = this.reflect, cam = this.camera; if (!R) return;
-    // the mirror is not in the picture: nothing to draw (it keeps the last one)
-    const fr = this._fr ??= new THREE.Frustum(); (this._pm ??= new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(this._pm); if (!fr.intersectsObject(R.mesh)) return;
+    if (!R.asoma.any(cam)) return;   // the mirror is not in the picture, or is behind something: nothing to draw (it keeps the last one)
     const camPos = V().setFromMatrixPosition(cam.matrixWorld); if (camPos.y <= R.y + 0.05) return;
     const n = V(0, 1, 0), p0 = V(camPos.x, R.y, camPos.z), rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
     const view = p0.clone().sub(camPos).reflect(n).negate().add(p0);
@@ -444,8 +444,8 @@ export class Gfx {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld(); PLIEGO.send(this.renderer);   // once a frame, not once for every pass that draws the scene
-    this.lote?.rest(); if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
-    this.lote?.cull(this.camera); this.lote?.brief(); try { this.composer.render(dt); } finally { this.lote?.full(); PLIEGO.close(); }
+    this.lote?.rest(); this.renderReflection();
+    this.lote?.cull(this.camera); this.lote?.brief(); try { this.composer.render(dt); } finally { this.lote?.full(); PLIEGO.close(); this.reflect?.asoma.close(); }
   }
 }
 
