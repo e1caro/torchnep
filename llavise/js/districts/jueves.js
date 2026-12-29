@@ -6,7 +6,9 @@
 //   and the blind pocket where Peris Mencheta widens (x -36, z -45), shut by a piece of the old wall with the condemned arch to the Calle de la Muerte
 // Not on any plan: what is inside the blocks (the Corral del Candao; the passage and Corral de los Relojes between Feria and Palacios Malaver) and the stair.
 import * as THREE from 'three';
-import { alley, wallRun, vault, stall, clutter } from './lib.js';
+import { alley, wallRun, vault, stall, clutter, cancela } from './lib.js';
+import { escribe, lienzo } from '../rotulo.js';
+import { funde } from '../objetos.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 
 const COLD = 0xfff1d0, AWAY = -1000;
@@ -62,7 +64,7 @@ function laguna(w, [x, z]) {
     put(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 9), stone, cx, 11.6, cz); put(new THREE.SphereGeometry(0.46, 10, 8), stone, cx, 12.35, cz).scale.set(1.15, 0.7, 0.75); put(new THREE.SphereGeometry(0.24, 10, 8), stone, cx, 12.95, cz); const arm = put(new THREE.CylinderGeometry(0.1, 0.16, 1.5, 7), stone, cx + s * 0.62, 11.7, cz + 0.1); arm.rotation.z = s * (s < 0 ? 0.25 : -0.9);
     w.shaft([x + cx, 40, z + cz], { r: 5, h: 40, color: 0x2c3c66 });
   }
-  w.root.add(G);
+  w.root.add(funde(G));
 }
 
 export default {
@@ -157,19 +159,19 @@ export default {
     for (const z of [-31.2, -16.8]) G.add(P.farol({ kind: 'hanging' }), 18.4, z, 0, gy + ah + 0.6);
     for (const z of [-35.6, -29.6, -18.4, -13]) G.add(P.maceta({ kind: 'floor', seed: 20 - z }), gx + 0.6, z, 0, gy);
     // the Lagarto's office: a carpet, a table, his lamp
-    G.box('almagra', [3, 0.03, 3.6], [18.3, gy + 0.03, -24], 0, { collide: false }); G.box('oro', [2.7, 0.032, 0.1], [18.3, gy + 0.031, -22.4], 0, { collide: false }); G.box('oro', [2.7, 0.032, 0.1], [18.3, gy + 0.031, -25.6], 0, { collide: false });
+    for (const [dx, dz, r, k] of [[-0.05, 1.12, 4, 1], [0.12, -0.2, -5, 3], [-0.1, -1.5, 3, 5]]) G.add(P.manta({ kind: 'lana', seed: k }), 18.3 + dx, -24 + dz, r, gy);
     G.add(P.mesa({ r: 0.5 }), 18.9, -22.7, 0, gy); G.add(P.candil({}), 18.9, -22.7, 60, gy + 0.746); G.add(P.cantaro({ kind: 'tinaja', seed: 6 }), 19.5, -26, 0, gy); G.add(P.cantaro({ kind: 'botijo', seed: 6 }), 19.3, -21.6, 0, gy); G.dyn(P.cesta({ seed: 5 }), 14.4, -21.2, 0, gy);
     for (const z of [-34.8, -20.4, -13.2]) w.handles.eyes.push(eye(G, 16.2, gy + ah - 0.35, z));      // the Office's three watching lanterns
 
     // ---------- the Holy Office's checkpoint, where Calle Feria leaves the crossing
     const N = framed(w, -0.4, -3.1, 0);
     if (U2?.checkpoint) for (const l of N.add(U2.checkpoint(), 4, -41.2, 0).lights) l.intensity *= 0.4; else { N.add(P.mesa({}), 2, -41, 0); N.box('madera', [3, 0.12, 0.12], [5, 1, -41.4]); N.box('madera', [0.12, 1, 0.12], [3.6, 0.5, -41.4]); N.box('madera', [0.12, 1, 0.12], [6.4, 0.5, -41.4]); }
-    N.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); w.blocker([3.6, 3, 0.4], [3.6, 1.5, -47.2]); if (U2?.banner) { N.add(U2.banner({ h: 4.4 }), 7.6, -42.6, -14); N.add(U2.banner({ h: 4.4 }), 0.6, -42.8, 12); }
+    N.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); cancela(w, 3.6, -47.3, 3.7, 3); if (U2?.banner) { N.add(U2.banner({ h: 4.4 }), 7.6, -42.6, -14); N.add(U2.banner({ h: 4.4 }), 0.6, -42.8, 12); }
     if (!U2?.checkpoint) for (const x of [2.4, 6.3]) N.lamp([x, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });      // the checkpoint brings its own lanterns
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) F.add(bz, -4.6, -12.55, 180); else { F.box('hierro', [0.42, 0.62, 0.24], [-4.6, 1.25, -12.3]); sign(F, 'Denuncias', -4.6, 1.75, -12.2, 180); }
     F.point('buzon', -4.6, -13.2, 0, 0); pt('cartel', 25.2, 8.1, -90); w.lamp([3.6, 3.2, -53], { color: COLD, intensity: 0.9, range: 9 });
-    w.box('madera', [2.6, 3, 0.12], [3.6, 1.5, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 1, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 2.2, -58]);
+    w.blocker([2.6, 3, 0.12], [3.6, 1.5, -58]); w.add(P.marcoPorton({ w: 2.6, h: 3 }), 3.6, -57.98); for (const s of [-1, 1]) { const g = P.hojaPortal({ s, h: 2.96 }), h = new THREE.Group(); g.scale.x = 0.9; h.add(g); h.userData = { colliders: [], lights: [], anchors: {} }; w.add(h, 3.6 - s * 1.29, -57.95); }
 
     // ---------- the way round
     // Candao: the door he shut himself, a well, washing, and Madeja
@@ -182,6 +184,9 @@ export default {
     w.sign('Corral del Candao', -18.72, 3.4, 7.8, 90);
     // Calle Guadiana: nobody's street at this hour
     clutter(w, -29, 9.5, { n: 3, kinds: ['caja', 'barril'], seed: 51, r: 0.7 }); clutter(w, -23.6, -9.6, { n: 3, kinds: ['caja', 'cesta'], seed: 52, r: 0.6 }); w.add(P.maceta({ kind: 'floor', seed: 53 }), -29.4, -6, 0); w.add(P.maceta({ kind: 'floor', seed: 54 }), -29.3, 1.4, 0); w.add(P.tendedero({ len: 6, seed: 55 }), -26.6, -3, 0, 5.6); w.add(P.tendedero({ len: 6, seed: 56 }), -26.4, -15, 0, 5.2); w.add(P.farol({ kind: 'wall' }), -30.6, -13.4, 86, 3.2);
+    // the city's granary (el pósito), shut since 1521: a brick gate built against the front of a house, and three people before it
+    w.add(K.wall({ w: 2.9, h: 3.5, t: 0.34, mat: 'ladrillo', coping: 'flat', openings: [{ x: 0, w: 1.7, h: 2.5 }] }), -29.62, -28.6, 90); w.door('posito', K.door({ w: 1.7, h: 2.5, kind: 'studded' }), -29.62, -28.6, 90, { locked: true, script: true, pins: 3, kind: 'hierro', title: 'El pósito', swing: 1.95 });
+    w.sign('Pósito del pan', -29.43, 2.98, -28.6, 90, { w: 1.5, h: 0.34 }); w.lamp([-28.1, 2.9, -26.3], { color: 0xffb45e, intensity: 0.75, range: 8 }); w.add(P.farol({ kind: 'wall' }), -29.75, -26.3, 90, 2.9);
     // the arch: a piece of the old wall with a postigo in it, and what is behind
     for (const s of [-1, 1]) A.add(U.cityWall({ len: 2.7, h: 7.5, towers: 0 }), -32.4 + s * 5.3, -39.1, 0);
     A.door('muerte', U.gate({ kind: 'postigo', opening: 1.9 }), -32.4, -39.1, 0, { locked: true, pins: 4, kind: 'abajo', script: true, inward: true, title: 'Un arco condenao' });
@@ -239,7 +244,7 @@ function church(w, G, gy) {
   G.box('ladrillo', [0.9, top + 1.2 - gy - 6.9, 6.9], [x + 0.05, (top + 1.2 + gy + 6.9) / 2, -24]); G.box('piedra', [1.1, 0.3, 7.3], [x, top + 1.3, -24], 0, { collide: false }); for (const z of [-32.5, -15.5]) G.box('piedra', [1.1, 0.3, 10.4], [x, top + 0.1, z], 0, { collide: false });
   for (const z of [-37.2, -27.9, -20.1, -10.8]) { G.box('piedra', [1.5, top - 1, 0.9], [x - 0.1, (top - 1) / 2, z], 0, { nav: false }); G.box('piedra', [1.1, 0.7, 0.9], [x - 0.05, top - 0.7, z], 0, { collide: false }); }
   if (U2?.churchDoor) G.add(U2.churchDoor({ kind: 'parroquia' }), x + 0.1, -24, -90, gy); else G.add(w.U.arch({ span: 2.4, h: 4, kind: 'pointed', mat: 'piedra' }), x - 0.5, -24, -90, gy);
-  G.blocker([0.5, 6, 7], [x - 0.1, gy + 3, -24], 0, { nav: false });
+  G.blocker([0.5, 6, 7], [x + 0.5, gy + 3, -24], 0, { nav: false });      // behind the leaves, not in front of the arch
   for (const [z, r] of [[-32.5, 1.05], [-15.5, 1.05]]) { const g = new THREE.Group(), y = 9.2, t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.16, 6, 20), w.M.piedra), d = new THREE.Mesh(new THREE.CircleGeometry(r, 20), w.M.vidrio); d.position.z = 0.02; g.add(t, d); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2 * r, 0.09, 0.07), w.M.piedra); b.rotation.z = i * Math.PI / 4; b.position.z = 0.04; g.add(b); } G.add(g, x - 0.47, z, -90, y); }
   // the tower
   const tx = 23.6, tz = -40.2; G.box('ladrillo', [5, 16.5, 5], [tx, 8.25, tz], 0, { nav: false }); for (const y of [6.2, 11.4, 16.5]) G.box('piedra', [5.3, 0.3, 5.3], [tx, y, tz], 0, { collide: false });
@@ -270,39 +275,38 @@ function garland(w, ax, az, bx, bz, y, n) { const at = rope(w, [ax, y, az], [bx,
 
 /** Goods on a cloth on the ground, as the real Jueves is set out. */
 function blanket(w, x, z, s) {
-  const P = w.P, r = k => ((Math.sin(s * 37.7 + k * 12.99) * 43758.5) % 1 + 1) % 1; w.box(s % 2 ? 'almagra' : 'tela', [1.9, 0.024, 1.3], [x, 0.03, z], r(0) * 16 - 8, { collide: false });
+  const P = w.P, r = k => ((Math.sin(s * 37.7 + k * 12.99) * 43758.5) % 1 + 1) % 1; w.add(P.manta({ kind: s % 2 ? 'lana' : 'jarapa', seed: s }), x, z, r(0) * 16 - 8);
   const it = [() => P.cantaro({ kind: 'botijo', seed: s }), () => P.cesta({ seed: s, fruit: false }), () => P.cantaro({ kind: 'lebrillo', seed: s + 1 }), () => P.candil({}), () => P.vela({ n: 3, seed: s })];
   for (let i = 0; i < 4; i++) w.add(it[(s + i) % 5](), x - 0.68 + i * 0.45, z - 0.3 + r(i + 1) * 0.6, r(i + 5) * 360, 0.04);
-  w.box(s % 2 ? 'madera' : 'ceramica', [0.3, 0.06, 0.22], [x + 0.3, 0.07, z + 0.42], 30 * r(9), { collide: false }); w.box('maderaClara', [0.26, 0.05, 0.2], [x + 0.3, 0.125, z + 0.42], 50 * r(8), { collide: false });
 }
 
 /** Painted cloth with lettering, hung from a rope; readable from both sides. */
 function lettering(w, text, W, H, x, y, z) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * H / W); const g = c.getContext('2d'), h = c.height; g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 1024, h); g.fillStyle = '#8c2a1e'; g.fillRect(0, 0, 1024, h * 0.09); g.fillRect(0, h * 0.91, 1024, h * 0.09);
+  const c = lienzo(1024, Math.round(1024 * H / W), (g, W1, h) => { g.fillStyle = '#d9c9a0'; g.fillRect(0, 0, 1024, h); g.fillStyle = '#8c2a1e'; g.fillRect(0, 0, 1024, h * 0.09); g.fillRect(0, h * 0.91, 1024, h * 0.09);
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(70,45,20,${Math.random() * 0.08})`; g.fillRect(Math.random() * 1024, Math.random() * h, 3 + Math.random() * 40, 2); }
-  g.fillStyle = '#5a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(h * 0.62)}px "Ibarra Real Nova", Georgia, serif`; g.fillText(text, 512, h * 0.52);
+  const q = escribe(g, text, 512, h * 0.76, h * 0.5, { mano: 'bodega', col: '#7a1f16', esp: 10, max: 760, sombra: { x: 8, y: 8, col: '#c98f2c' }, gasto: 'tela', k: 0.8, corre: 0.25 }); for (const s of [-1, 1]) for (const [d, z] of [[0, 0.42], [66, 0.26]]) escribe(g, '✦', 512 + s * (q / 2 + 60 + d), h * (0.5 + z / 2), h * z, { col: '#7a1f16', gasto: 'tela' }); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
   for (const s of [0, Math.PI]) { const geo = new THREE.PlaneGeometry(W, H, 16, 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.7 * (s ? -1 : 1)) * 0.07 * (s ? -1 : 1) + 0.006); geo.computeVertexNormals(); const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = s; q.castShadow = !s; q.receiveShadow = true; w.root.add(q); }
 }
 
-function lanternMesh(w, mat, k = 1) {
+function lanternMesh(w, mat, k = 1, eslabones = 0) {
+  if (w.M.enseres && w.P.linterna) { const L = new THREE.Group(), q = w.P.linterna({ vidrio: mat, eslabones }); for (const o of [...q.children]) L.add(o); L.traverse(o => { if (o.isMesh) o.castShadow = o.material !== mat; }); L.scale.setScalar(k * 0.86); return L; }
   const G = new THREE.Group(), f = w.M.hierro, b = (m, s, p) => { const q = new THREE.Mesh(new THREE.BoxGeometry(...s), m); q.position.set(...p); G.add(q); };
   b(mat, [0.2, 0.32, 0.2], [0, 0, 0]); b(f, [0.28, 0.04, 0.28], [0, -0.18, 0]); b(f, [0.3, 0.05, 0.3], [0, 0.18, 0]); b(f, [0.18, 0.08, 0.18], [0, 0.24, 0]); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b(f, [0.025, 0.34, 0.025], [x * 0.115, 0, z * 0.115]);
-  b(f, [0.03, 0.14, 0.03], [0, 0.33, 0]); b(f, [0.1, 0.03, 0.03], [0, 0.36, 0]); G.scale.setScalar(k); return G;
+  b(f, [0.03, 0.14, 0.03], [0, 0.33, 0]); b(f, [0.1, 0.03, 0.03], [0, 0.36, 0]); G.scale.setScalar(k); return funde(G);
 }
 
 /** One of the Office's watching lanterns: hangs on a chain from a bracket, can be put out. */
 function eye(w, x, y, z) {
-  const mat = mats(w).cold.clone(), g = lanternMesh(w, mat, 1.25), [gx, gz] = w.at(x, z); g.position.set(gx, y, gz); w.root.add(g);
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.15, 5), w.M.hierro); c.position.set(gx, y + 1.0, gz); w.root.add(c); w.box('hierro', [0.95, 0.05, 0.05], [x + 0.42, y + 1.56, z], 0, { collide: false });
+  const mat = mats(w).cold.clone(), g = lanternMesh(w, mat, 1.25, 9), [gx, gz] = w.at(x, z); g.position.set(gx, y, gz); w.root.add(g);
+  w.box('hierro', [0.95, 0.05, 0.05], [x + 0.42, y + 1.56, z], 0, { collide: false });
   return { mat, g, pos: g.position, lamp: w.lamp([x, y, z], { color: COLD, intensity: 0.9, range: 9 }), out: false };
 }
 
 /** A lantern on a pole that the Office plants in the street during the raid. */
 function post(w, x, z) {
-  const g = new THREE.Group(), f = w.M.hierro, pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 2.5, 7), f); pole.position.y = 1.25; g.add(pole);
-  for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 5), f), a = i * 2.094; l.position.set(Math.sin(a) * 0.22, 0.28, Math.cos(a) * 0.22); l.rotation.set(-Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7); g.add(l); }
-  const mat = mats(w).cold.clone(), l = lanternMesh(w, mat, 1.1); l.position.y = 2.7; g.add(l); g.position.set(x, AWAY, z); w.root.add(g);
+  const g = new THREE.Group(); g.add(...w.P.tripode({ h: 2.45 }).children);
+  const mat = mats(w).cold.clone(), l = lanternMesh(w, mat, 1.1); l.position.y = 2.7; g.add(l); funde(g); g.position.set(x, AWAY, z); w.root.add(g);
   return { g, mat, x, z, pos: new THREE.Vector3(x, 2.7, z), lamp: w.lamp([x, AWAY, z], { color: COLD, intensity: 0.95, range: 9 }), out: false, up: false };
 }
 

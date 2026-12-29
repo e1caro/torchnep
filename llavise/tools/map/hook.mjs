@@ -6,4 +6,5 @@ const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrim
 const canvas = () => ({ width: 1, height: 1, style: {}, getContext: () => any(), addEventListener() {}, toDataURL: () => '' });
 globalThis.document = { createElement: canvas, createElementNS: canvas, getElementById: () => null, addEventListener() {}, body: { classList: { toggle() {} } }, documentElement: { style: {} } };
 globalThis.location = { search: '', href: 'http://x/' }; globalThis.matchMedia = () => ({ matches: false }); globalThis.addEventListener = () => {}; globalThis.window = globalThis; globalThis.localStorage = { getItem: () => null, setItem() {} };
+globalThis.Path2D ??= class { constructor() { return any(); } };
 const F = globalThis.fetch; globalThis.fetch = async u => String(u).startsWith('file:') ? { ok: true, json: async () => JSON.parse(fs.readFileSync(new URL(u))), arrayBuffer: async () => fs.readFileSync(new URL(u)).buffer } : F(u);

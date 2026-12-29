@@ -1,0 +1,21 @@
+# The steel table of the interview room, 1.5 x 0.8, 0.78 high, on 0: a folded top with rounded corners, a frame, four legs of square tube with rubber feet, stretchers, a drawer to -Y with its pull and lock, a ring welded to the top for handcuffs
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def rubber(m) = m | mat("negro",color=(0.02,0.02,0.02),roughness=0.9)
+def steel(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.4)
+G = LOD==0
+S = 6 if G else 2
+def rr(w,d,r) = fillet2d([(-w/2,-d/2,r),(w/2,-d/2,r),(w/2,d/2,r),(-w/2,d/2,r)],segs=S)
+_t = extrude2d(rr(1.5,0.8,0.03),0.742,0.78)
+_t = _t | bevel(top_rim,0.006,segs=3) if G else _t
+_u = [box(1.4,0.02,0.07,at=(0,s*0.335,0.707)) for s in ([-1,1] if LOD<2 else [1])] + [box(0.02,0.65,0.07,at=(s*0.69,0,0.707)) for s in [-1,1]]
+_l = [extrude2d(rr(0.05,0.05,0.006),0.018,0.742) | move(sx*0.68,sy*0.33,0) for sx in [-1,1] for sy in [-1,1]] if G else [box(0.05,0.05,0.724,at=(sx*0.68,sy*0.33,0.38)) for sx in [-1,1] for sy in [-1,1]]
+_b = [box(0.03,0.61,0.03,at=(s*0.68,0,0.17)) for s in [-1,1]] + [box(1.33,0.03,0.03,at=(0,0,0.17))]
+_wl = [torus(0.026,0.004,segs=12,rings=6) | scale(1,1,1) | move(sx*0.68,sy*0.33,0.74) for sx in [-1,1] for sy in [-1,1]] if G else []
+hierro_ = iron(union([_t] + _u + _l + _b))
+_d = box(0.5,0.022,0.085,at=(0,-0.352,0.695))
+cajon = iron(_d | bevel(all,0.003,segs=2) if G else _d)
+gomas = rubber(union([box(0.056,0.056,0.022,at=(sx*0.68,sy*0.33,0.011)) for sx in [-1,1] for sy in [-1,1]]))
+_h = [tube([(-0.055,-0.362,0.7),(-0.055,-0.385,0.698),(-0.045,-0.392,0.697),(0.045,-0.392,0.697),(0.055,-0.385,0.698),(0.055,-0.362,0.7)],r=0.004,segs=10 if G else 6)] if LOD<2 else []
+_k = [cyl(0.009,0.008,segs=16,axis=y,at=(0.19,-0.366,0.7)), box(0.0025,0.004,0.009,at=(0.19,-0.3705,0.7))] if G else []
+_o = [box(0.07,0.05,0.005,at=(-0.12,0.24,0.7825)) | bevel(all,0.0015,segs=1), torus(0.024,0.0055,segs=28,rings=10) | rot(90,0,35) | move(-0.12,0.24,0.805)] if G else ([torus(0.024,0.0055,segs=12,rings=6) | rot(90,0,35) | move(-0.12,0.24,0.805)] if LOD==1 else [])
+acero = steel(union(_h + _k + _o)) if LOD<2 else steel(box(0.1,0.01,0.01,at=(0,-0.366,0.7)))

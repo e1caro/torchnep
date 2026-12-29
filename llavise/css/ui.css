@@ -38,7 +38,7 @@ svg { display: block; }
 .ic { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; flex: none; }
 .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* the four small tiles of the counters: orange, duende, lost tile, key. 60 to a cell, the tile 44 of them; --s: its side */
-.ic.az { --s: 30px; width: var(--s); height: var(--s); position: relative; } .ic.az::before { content: ''; position: absolute; inset: -18.2%; background: url(../assets/ui/iconos.webp) calc(var(--k) * 33.333%) 0 / 400% 100%; }
+.ic.az { --s: 30px; width: var(--s); height: var(--s); position: relative; } .ic.az::before { content: ''; position: absolute; inset: -18.2%; background: url(../assets/ui/iconos.webp) calc(var(--k) * 33.333%) 0 / 400% 100%; } .ic.az.perra::before { background: url(../assets/ui/perra.webp) 0 0 / 100% 100%; }
 .estrella { display: inline-block; width: 1em; height: 1em; flex: none; background: var(--estrella) center / contain no-repeat; }
 .rotulo { display: inline-block; position: relative; vertical-align: top; width: calc(var(--w) * var(--t, 34px)); max-width: 100%; border-radius: 2px; box-shadow: 1px 2px 1px rgba(20, 10, 6, .55), 5px 8px 12px rgba(12, 6, 8, .45); }
 .rotulo svg { width: 100%; height: auto; } .rotulo canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 2px; } .rotulo.foto svg { visibility: hidden; }
@@ -46,12 +46,12 @@ svg { display: block; }
 .logo { display: block; width: var(--lw); height: auto; flex: none; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)); }
 /* a chapter's tile, out of a sheet of 5 x 3 cells of 140 with the tile in the middle 116 */
 .emb { display: block; position: relative; width: 100%; aspect-ratio: 1; }
-.emb::before { content: ''; position: absolute; inset: -10.35%; background: url(../assets/ui/emblemas.webp) calc(var(--x) * 25%) calc(var(--y) * 50%) / 500% 300%; }
+.emb::before { content: ''; position: absolute; inset: -10.35%; background: url(../assets/ui/emblemas.webp) calc(var(--x) * 25%) calc(var(--y) * 33.333%) / 500% 400%; }
 .emb.biz::before { background-image: url(../assets/ui/bizcochos.webp); }
 .knot { width: 1em; height: 1.56em; flex: none; } .ikey { width: 3em; height: 1em; }
 
 /* ---------------------------------------------------------------- loading */
-/* The wall with the street sign fills the screen, the same one the menu hangs on; the bar and the words stand at its foot. The drawn sign (.logo) is only there until it comes. */
+/* The wall with the street sign fills the screen, the same one the menu hangs on; the bar and the words stand at its foot. Until it comes its own blurred copy is there (css/borrosas.css); the drawn sign (.logo) only if it never does. */
 .t-col { --lw: clamp(280px, min(42vw, 72vh), 680px); --sx: calc(var(--lw) * .21953); --sw: calc(var(--lw) * .0401);
   display: flex; flex-direction: column; min-height: 100%; width: min(640px, 100%); padding: calc(5vh + var(--sat)) 0 calc(4vh + var(--sab)); margin-left: calc(clamp(20px, 6vw, 110px) + var(--sal)); }
 .t-run { position: relative; padding: 18px 0 26px calc(var(--sx) + var(--sw)); }
@@ -63,6 +63,7 @@ svg { display: block; }
 #boot.foto .t-col { width: auto; margin: 0; padding: 0; } #boot.foto .logo { display: none; } #boot.foto .t-run { position: absolute; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: calc(clamp(20px, 5vw, 84px) + var(--sar, 0px)); bottom: calc(4vh + var(--sab)); height: auto; gap: 6px; padding: 0 0 16px; text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
 #boot.foto .t-run::before { left: 0; right: 0; top: auto; width: auto; height: 4px; border-radius: 2px; background: rgba(239, 231, 214, .22); } #boot.foto #boot-fill { left: 0; top: auto; width: 100%; height: 4px; border-radius: 2px; transform: scaleX(var(--p, 0)); transform-origin: left; }
 #boot.foto :is(.boot-sub, .boot-label, .boot-foot) { padding-left: 0; }
+#boot.foto::before { display: none; } #boot .b-foto img { transition: opacity .35s; } #boot.foto:not(.vista) .b-foto img { opacity: 0; }
 #boot.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 #boot .t-col { position: relative; height: 100%; }
 #boot .az-t { opacity: clamp(0, calc(var(--p, 0) * (var(--n) + 2) - var(--i)), 1); transition: opacity .5s; }   /* the tiles take their glaze one by one */
@@ -85,6 +86,7 @@ body.touch.playing #touch { display: block; }
 .tb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
 .tb span { font-size: 12.5px; font-weight: 650; line-height: 1; pointer-events: none; text-shadow: 0 1px 2px #000; }
 .tb.on { transform: scale(.94); } .tb.on::after { opacity: 1; }
+.tb.llama::after { animation: llama .9s ease-in-out infinite alternate; } @keyframes llama { from { opacity: 0; } to { opacity: 1; } }   /* a hint speaks of this button */
 .tb-use { right: calc(20px + var(--sar)); bottom: calc(32px + var(--sab)); width: 84px; height: 84px; } .tb-use::before { background-image: url(../assets/ui/aro_on.webp); }
 .tb-jump { right: calc(114px + var(--sar)); bottom: calc(22px + var(--sab)); }
 .tb-run { right: calc(112px + var(--sar)); bottom: calc(96px + var(--sab)); }
@@ -122,6 +124,11 @@ body.touch #prompt { bottom: calc(136px + var(--sab)); }
 .kc { position: relative; isolation: isolate; min-width: 36px; height: 36px; padding: 0 9px; display: grid; place-items: center; font-size: 20px; font-weight: 750; line-height: 1; color: var(--ink); }
 .kc::before { content: ''; position: absolute; inset: -4px; z-index: -1; border: 12px solid transparent; border-image: url(../assets/ui/boton_blanco.webp) 48 fill / 12px stretch; }
 .kc .ic { width: 20px; height: 20px; }
+/* her breath: five tiles that say CORRE (js/aliento.js). Out of sight while there is nothing to tell. */
+#aliento { position: absolute; left: calc(12px + var(--sal)); bottom: calc(108px + var(--sab)); width: 236px; height: 128px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; pointer-events: none; } #aliento.on { opacity: 1; transform: none; }
+#aliento canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .55)); }
+body.touch #aliento { left: auto; bottom: auto; right: calc(146px + var(--sar)); top: calc(10px + var(--sat)); width: 188px; height: 102px; }
+@media (orientation: portrait) { body.touch #aliento { right: calc(12px + var(--sar)); top: auto; bottom: calc(338px + var(--sab)); } }
 #stealth { position: absolute; left: calc(20px + var(--sal)); bottom: calc(20px + var(--sab)); display: flex; align-items: center; gap: 10px; opacity: 0; transition: opacity .3s; }
 #stealth.on { opacity: 1; }
 body.touch #stealth { position: static; display: none; }
@@ -179,11 +186,16 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 #loading { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s linear .35s; background: var(--lace) 50% 50% / 96px 96px, var(--night); background-blend-mode: screen; }
 #loading.on { opacity: 1; visibility: visible; transition: opacity .35s; }
 /* with the chapter's photograph: it fills the screen, and act, place and hour stand at its foot */
-.ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; animation: foto 14s ease-out both; }
+.ld-foto, .ld-info { position: absolute; opacity: 0; transition: opacity .6s; } .ld-foto { inset: 0; overflow: hidden; z-index: 1; } .ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ld-foto .f { position: absolute; inset: 0; isolation: isolate; animation: foto 14s ease-out both; }
+/* the number, painted on the blank tiles of the photograph: cobalt that takes the light of the tile under it, with a thread of shade where the glaze gathers round the stroke */
+.ld-num { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; } .ld-num .t { fill: #27509a; stroke: #27509a; stroke-width: 3; stroke-linejoin: round; opacity: .93; } .ld-num .s { fill: none; stroke: #3b3a52; stroke-width: 9; stroke-linejoin: round; opacity: .16; }
+.ld-num.v { display: none; } @media (orientation: portrait) { .ld-num.v { display: block; } .ld-num.h { display: none; } }
 .ld-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 34, .82), rgba(7, 10, 34, 0) 34%); }
 .ld-info { z-index: 2; left: calc(clamp(20px, 5vw, 84px) + var(--sal)); right: 20px; bottom: calc(5vh + var(--sab)); text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
 .ld-act { font-size: clamp(17px, 1.7vw, 22px); font-style: italic; color: #e6dcc6; } .ld-sub { display: flex; flex-wrap: wrap; gap: 0 .7em; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.3; color: #fff8ea; } .ld-sub b { font-weight: 600; } .ld-sub i { color: #f3dcae; }
 #loading.foto { transition: opacity .9s, visibility 0s linear .9s; } #loading.on, #loading.foto.on { transition: opacity .22s, visibility 0s; } #loading.on :is(.ld-foto, .ld-info) { transition-duration: .28s; } #loading.foto :is(.ld-foto, .ld-info) { opacity: 1; } #loading.foto .ld { opacity: 0; }
+#loading.espera { background-blend-mode: normal; } #loading.espera::before, #loading.espera .ld { display: none; } #loading.espera .ld-info { opacity: 1; }   /* a photograph is on its way: its blurred copy, and nothing of the drawn screen */
 @keyframes foto { from { transform: scale(1.04); } }
 #loading::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 48%, #0b1030 30%, rgba(11, 16, 48, .72)); }
 .ld { position: relative; display: grid; justify-items: center; text-align: center; padding: 0 20px; }
@@ -200,6 +212,9 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 .dl-box::before { content: ''; position: absolute; inset: -9px -9px -12px; z-index: -1; border: 28px solid transparent; border-image: url(../assets/ui/tira.webp) 56 fill / 28px stretch; }
 .dl-name { position: absolute; left: 22px; top: -31px; line-height: 0; z-index: 1; } .dl-name .rotulo { --t: 30px; }
 #dlg.right .dl-name { left: auto; right: 22px; }
+/* said while she walks: a smaller strip that leaves the street in view and lets the fingers through */
+#dlg.suelta { width: min(640px, calc(100vw - 24px)); bottom: calc(18px + var(--sab)); pointer-events: none; } #dlg.suelta .dl-box { min-height: 0; padding: 13px 24px 10px; } #dlg.suelta .dl-box::before { border-width: 20px; border-image-width: 20px; inset: -6px -6px -8px; opacity: .92; }
+#dlg.suelta .dl-name { top: -25px; left: 16px; } #dlg.suelta .dl-name .rotulo { --t: 22px; } #dlg.suelta .dl-text { font-size: calc(19px * var(--ts)); line-height: 1.28; min-height: 0; } #dlg.suelta .dl-more { display: none; }
 .dl-name:empty { display: none; }
 .dl-text { font-size: calc(24px * var(--ts)); font-weight: 600; line-height: 1.36; min-height: 2.72em; white-space: pre-wrap; overflow-wrap: break-word; }
 .dl-text .rest { visibility: hidden; }
@@ -446,19 +461,22 @@ input[type=range]::-moz-range-thumb { width: 48px; height: 48px; background: url
   .nogal > .p-b { padding: 10px 16px 6px; } .laton { padding: 22px 26px 20px; } .laton::before { border-width: 30px; border-image-width: 30px; } .laton > .p-b { padding: 6px 10px 2px; }
   .papel > .p-b { padding: 26px 34px 12px; } .set { width: min(860px, 100%); } .set > .p-foot { right: 38px; top: 24px; }
   .pausa .p-title .rotulo { --t: 30px; } .pausa > .p-b { padding: 10px 10px 4px; } .llavero { --kw: min(132px, 15.6vw, 40vh); margin-top: 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; } .llave { flex: none; }
-  .cap > .p-b { justify-content: flex-start; padding-top: 14px; } .act { grid-template-columns: 128px 1fr; } .act-h { font-size: 21px; } .act-h small { font-size: 16.5px; } .chapters { --e: 86px; } .chap .losa { --t: 18px; } .cap .p-foot { position: absolute; right: 0; top: 4px; padding: 6px 18px; }
+  .cap { min-width: 0; } .cap > .p-b { justify-content: flex-start; padding: calc(14px + var(--sat)) calc(18px + var(--sar)) 10px calc(20px + var(--sal)); } .act { grid-template-columns: 116px minmax(0, 1fr); gap: 0 18px; } .act-h { font-size: 21px; } .act-h small { font-size: 16.5px; } .chapters { --e: 84px; grid-template-columns: repeat(5, minmax(0, 1fr)); } .chap .losa { --t: clamp(12.5px, 1.75vw, 16.5px); } .cap .p-foot { position: absolute; right: var(--sar); top: calc(4px + var(--sat)); padding: 6px 18px; }
   .libro { width: min(100%, 860px); height: 100%; aspect-ratio: auto; } .cx-page h3 { font-size: 27px; } .cx-page p { font-size: calc(17.5px * var(--ts)); line-height: 1.38; } .cx-list { margin-top: 6px; } .lb-i, .lb-d { top: 6%; bottom: 8%; } .libro .p-title .rotulo { --t: 25px; } .libro .p-sub { margin-top: 5px; font-size: 17px; }
   .j-obj { margin-top: 12px; font-size: 20px; } .j-counts { gap: 7px; } .j-counts .cnt { font-size: 18px; } .j-counts .ic.az { --s: 34px; } .j-k { margin-bottom: 6px; }
   .letter > .p-b { padding: 26px 34px 12px; } .letter { width: min(720px, 100%); }
   .card .big { margin-bottom: 12px; } .card .big .rotulo { width: min(100%, 44px * var(--w)); }
   .dl-box { min-height: 84px; padding: 17px 26px 11px; } .dl-name .rotulo { --t: 27px; } #dlg { bottom: calc(16px + var(--sab)); }
+  #dlg.suelta { width: min(500px, 54vw); left: 46%; bottom: calc(12px + var(--sab)); } #dlg.suelta .dl-box { padding: 10px 20px 7px; } #dlg.suelta .dl-text { font-size: calc(17px * var(--ts)); } #dlg.suelta .dl-name .rotulo { --t: 20px; } #dlg.suelta .dl-name { top: -22px; }
   .dl-text { min-height: 1.4em; font-size: calc(20.5px * var(--ts)); } .ch { min-height: 44px; padding-top: 4px; padding-bottom: 5px; }
+  /* answers side by side: one under the other they covered the faces */
+  .dl-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 2px 16px; } .dl-choices.gap { margin-top: 5px; padding-top: 6px; }
 }
 @media (orientation: portrait) { :is(#boot .b-foto, .t-muro) img { object-position: 50% 0; } }
 @media (orientation: landscape) and (max-height: 480px) { :is(#boot .b-foto, .t-muro) img { object-position: 0 30%; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .roll { animation: none !important; position: static; padding-top: 30px; }
-  .ld-d i { animation: none !important; opacity: 1; } .ld-foto img { animation: none !important; } .llave:focus .k { animation: none !important; }
+  .ld-d i { animation: none !important; opacity: 1; } .ld-foto .f { animation: none !important; } .llave:focus .k { animation: none !important; }
   .credits-scr { overflow: auto; }
 }

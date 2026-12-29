@@ -1,0 +1,45 @@
+# Bound chest with a round lid. Z up, metres; front to -Y; 1.40 x 0.62 x 0.66
+W=1.4
+D=0.62
+H=0.66
+Y0=0.07
+HB=0.436
+T=0.022
+RY=D/2+0.012
+RZ=H-HB
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+N=4 if LOD==0 else (4 if LOD==1 else 1)
+C=(HB-Y0)/N
+def bv(m,w) = m | bevel(all,w,segs=2 if LOD==0 else 1) if LOD<2 else m
+def bs(m,w) = m | bevel(sharp,w,segs=2) if LOD==0 else m
+# planks of the box: each its own bevels and a hair out of line with the next
+_f = [bv(box(W-0.004,T,C-0.003,at=(0, s*(D/2-T/2)+0.002*sin(i*7+s*3), Y0+C*(i+0.5))),0.004) for i in range(N) for s in [-1,1]]
+_e = [bv(box(T,D-2*T-0.012,C-0.003,at=(s*(W/2-T/2-0.006), 0, Y0+C*(i+0.5))),0.004) for i in range(N) for s in [-1,1]]
+_p = [bv(box(0.075,0.075,Y0+0.02,at=(x*(W/2-0.05), y*(D/2-0.05), (Y0+0.02)/2)),0.008) for x in [-1,1] for y in [-1,1]]
+tablas = wood(union(_f + _e + _p + [box(W-0.06,D-0.06,HB-Y0,at=(0,0,(HB+Y0)/2-0.003))]))
+# lid: nine staves on an oval, bevelled along, and the two round ends
+def arcp(k,e) = ((RY+e)*cos(pi*k), HB+(RZ+e)*sin(pi*k))
+M=9 if LOD<2 else 1
+Q=4 if LOD==0 else (1 if LOD==1 else 7)
+E=0.012 if LOD<2 else 0
+def stave(k0,k1) = bs(extrude2d([arcp(k0+(k1-k0)*j/Q,0) for j in range(Q+1)] + [arcp(k1-(k1-k0)*j/Q,-T) for j in range(Q+1)], -W/2-0.01, W/2+0.01, plane="yz"),0.003)
+_s = [stave((i+E)/M,(i+1-E)/M) for i in range(M)]
+R=24 if LOD==0 else 9
+_t = [extrude2d([arcp(j/R,-T-0.001) for j in range(R+1)], s*(W/2-0.02)-0.008, s*(W/2-0.02)+0.008, plane="yz") for s in [-1,1]]
+tapa = wood(union(_s + _t))
+# iron: bands over the lid and down both faces, corners, plate and hasp, two ring handles
+K=30 if LOD==0 else (12 if LOD==1 else 7)
+def band(x,w) = extrude2d([arcp(0.015+0.97*j/K,0.005) for j in range(K+1)] + [arcp(0.985-0.97*j/K,-0.004) for j in range(K+1)], x-w/2, x+w/2, plane="yz")
+_b = [band(x,0.052) for x in [-W*0.34,0,W*0.34]]
+_v = [box(0.052,0.006,HB-Y0-0.02,at=(x, s*(D/2+0.002), (HB+Y0)/2)) for x in [-W*0.34,W*0.34] for s in [-1,1]]
+_c = [box(0.056,0.056,HB-Y0,at=(x*(W/2-0.022), y*(D/2-0.022), (HB+Y0)/2)) for x in [-1,1] for y in [-1,1]]
+_hole = cyl(0.008,0.05,segs=20 if LOD==0 else 8,axis=y,at=(0,-D/2,HB-0.115)) | add(box(0.006,0.05,0.026,at=(0,-D/2,HB-0.129)))
+_l = [rect2d(0.13,0.15,r=0.018,segs=6 if LOD==0 else 1) | extrude2d(-0.004,0.004,plane="xz") | move(0,-D/2-0.004,HB-0.1) | cut(_hole)]
+_h = [rect2d(0.05,0.13,r=0.02,segs=6 if LOD==0 else 1) | extrude2d(-0.006,0.006,plane="xz") | move(0,-D/2-0.017,HB+0.005)]
+def asa(s) = tube(bezier([(s*(W/2-0.01),-0.075,0.3),(s*(W/2+0.05),-0.08,0.29),(s*(W/2+0.035),-0.05,0.2),(s*(W/2+0.035),0.05,0.2),(s*(W/2+0.05),0.08,0.29),(s*(W/2-0.01),0.075,0.3)],segs=20 if LOD==0 else 7), r=0.0075, segs=10 if LOD==0 else 5)
+_g = [box(0.008,0.05,0.05,at=(s*(W/2-0.001),y,0.3)) for s in [-1,1] for y in [-0.075,0.075]]
+hierros = iron(union(_b + _v + _c + _l + _h + _g + [asa(-1), asa(1)] if LOD<2 else _b + _v + _c))
+# nails: one shape, many places
+def nail(x,z) = revolve([(0,-0.003),(0.0105,-0.003),(0.0105,0.001),(0.009,0.005),(0.005,0.0075),(0,0.008)],segs=9) | rot(90,0,0) | move(x,-D/2-0.004,HB-0.05+z)
+clavos = iron(union([nail(x,z) for x in [-W*0.34,W*0.34,-W/2+0.028,W/2-0.028] for z in [0,-0.13,-0.26]] + [nail(x,z) for x in [-0.053,0.053] for z in [0.012,-0.115]] if LOD==0 else [box(0.01,0.01,0.01,at=(0,0,HB-0.1))]))

@@ -1,0 +1,32 @@
+# A smith's hearth against a wall, 1.15 x 0.9: brick body with an arched hole for the charcoal, a stone slab with a sunk fire, a plastered hood that rises to the ceiling (3.05), the bellows at its side, irons hanging. Its back is at y 0.45, its front to -Y; the fire's bed is at 0.86
+def brick(m) = m | mat("ladrillo",color=(0.55,0.3,0.2),roughness=0.9)
+def stone(m) = m | mat("piedra",color=(0.6,0.55,0.45),roughness=0.9)
+def lime(m) = m | mat("cal",color=(0.8,0.78,0.72),roughness=0.9)
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def hide(m) = m | mat("madera",color=(0.35,0.2,0.12),roughness=0.7)
+N = LOD==0
+_n = 14 if N else 6
+_ar = extrude2d([(-0.27,-0.1),(0.27,-0.1),(0.27,0.3)] + [(0.27*cos(pi*i/_n),0.3+0.2*sin(pi*i/_n)) for i in range(1,_n)] + [(-0.27,0.3)],-0.6,0.1,plane="xz")
+_bd = box(1.1,0.86,0.76,at=(0,0.02,0.38))
+ladrillo_ = brick(_bd | cut(_ar))
+_sl = box(1.18,0.92,0.1,at=(0,-0.01,0.812)) | cut(box(0.66,0.5,0.05,at=(0,-0.02,0.85)))
+losa_ = stone(_sl | bevel(sharp,0.012,segs=2) if N else _sl)
+# hood: two posts of iron carry its beam
+_hc = loft([(1.62,rect2d(1.16,0.86)),(1.72,rect2d(1.16,0.86)),(1.74,rect2d(1.08,0.80)),(2.35,rect2d(0.62,0.56)),(3.05,rect2d(0.5,0.48))]) | cut(loft([(1.6,rect2d(1.0,0.72)),(2.3,rect2d(0.5,0.44))]))
+campana_ = lime((_hc | bevel(sharp,0.008) if N else _hc) | move(0,0.02,0))
+_po = [box(0.035,0.035,0.76,at=(s*0.53,-0.37,1.241)) for s in [-1,1]]
+_hk = [cyl(0.007,1.06,segs=8 if N else 4,axis=x,at=(0,-0.395,1.55))]
+def tool(x,l,t) = union([box(0.011,0.011,l,at=(x,-0.41,1.535-l/2)), tube([(x,-0.41,1.535),(x,-0.41,1.555),(x,-0.395,1.563),(x,-0.382,1.55)],r=0.005,segs=6), t])
+_tl = [tool(-0.38,0.5,box(0.07,0.012,0.1,at=(-0.38,-0.41,0.99))), tool(-0.26,0.56,tube([(-0.26,-0.41,0.98),(-0.26,-0.41,0.95),(-0.23,-0.41,0.925),(-0.2,-0.41,0.945)],r=0.007,segs=6)), tool(0.3,0.46,cyl(0.032,0.014,segs=16,axis=y,at=(0.3,-0.41,1.06))), tool(0.41,0.6,box(0.03,0.014,0.03,at=(0.41,-0.41,0.93)))] if N else [box(0.02,0.01,0.55,at=(x,-0.41,1.26)) for x in [-0.38,-0.26,0.3,0.41]]
+_nz = [loft([(0,circle2d(0.05,segs=16 if N else 7)),(0.2,circle2d(0.024,segs=16 if N else 7)),(0.32,circle2d(0.02,segs=16 if N else 7))]) | rot(0,90,0) | move(-0.88,0.05,0.93)]
+hierros = iron(union(_po + _hk + _tl + _nz))
+# bellows: two pear-shaped boards with pleated hide between, on a trestle to the left, blowing to +X
+def pear(k) = [(k*(0.27*cos(2*pi*i/28)-0.07*(1+cos(2*pi*i/28))*0.5-0.02),k*0.19*sin(2*pi*i/28)*(1-0.45*(cos(2*pi*i/28)+1)/2)) for i in range(28)]
+_bl = [extrude2d(pear(1.0),z-0.013,z+0.013) for z in [0.8,1.12]]
+_bl = [m | bevel(sharp,0.005) for m in _bl] if N else _bl
+_hx = [box(0.24,0.035,0.028,at=(-0.38,0,1.135)), box(0.24,0.035,0.028,at=(-0.38,0,0.785))]
+_bs = [box(0.05,0.05,0.785,at=(x,y,0.3925)) for x in [-0.12,0.1] for y in [-0.12,0.12]] + [box(0.3,0.04,0.05,at=(-0.01,y,0.5)) for y in [-0.17,0.17]]
+fuelle_ = wood(union(_bl + _hx + _bs) | move(-1.1,0.05,0))
+_pp = [(0.814+0.0245*i,pear(0.98 if i%2==0 else 0.88)) for i in range(13)] if N else [(0.814,pear(0.97)),(0.96,pear(0.9)),(1.106,pear(0.97))]
+cuero_ = hide(loft(_pp) | move(-1.1,0.05,0))

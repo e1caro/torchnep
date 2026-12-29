@@ -1,5 +1,30 @@
 # The music
 
+**Since 29 December the pieces are played by a band** (`banda.py`), as the player asked: livelier, with more instruments, a guitar that strums all the
+time underneath, and a theme for each character inside the pieces of the story. `make_music.py` and `scores.py` are the first version: they still make the
+hymn `organo`, the stingers `st_*` and the layers `tension1`, `tension2`, `pulse`, and lend `banda.py` their loader, their rooms and their loudness meter.
+
+| File | What is in it |
+| --- | --- |
+| `temas.py` | who is who: the tune and the chords of each character and place |
+| `banda.py` | the band: strummed guitars string by string, palmas, cajón, castanets, basses, strings, brass, organ, choir; the desk and the rooms |
+| `palos.py` | the compases (soleá, bulería, seguiriya, fandango, tangos, march) at five levels, from one guitar to everybody |
+| `piezas.py`, `ciudad.py` | the pieces |
+| `afina.py`, `largo.py`, `mira.py` | checks: is every instrument in tune, how long is each piece and is any note missing, loudness and bands |
+| `instala.py` | WAV to MP3 (104 kbit/s) and the breaths of each piece into `js/marks.js` |
+
+```
+python afina.py ; python temas.py ; python largo.py 2            # checks, nothing is written
+python ciudad.py solea abajo --juego --out juego                 # twice round, the second time played by others and by more of them
+python piezas.py llavise --juego --out juego
+python instala.py juego solea abajo llavise
+```
+
+It needs `numpy scipy soundfile` (`music21` and `tinysoundfont` for some checks and for `coro.py`), about 1.8 GB of memory a piece, and in the samples folder,
+besides what is below, FreePats' World and Rare Percussion (CC0, https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html), more folders of VCSL and
+VSCO 2 CE (`INST` and `HITS` in `banda.py` name them), and the "aah" and "ooh" voices that `coro.py` plays from MuseScore_General (MIT; its notices are in the
+game's credits). `cuelebre` goes round once: it is long enough.
+
 Original pieces, written as notes in `scores.py` and played by `make_music.py` on recorded instruments. The game plays the finished files in
 `assets/music/`; nothing here is needed to run it. Which piece goes with which scene is in `CUES.md`.
 

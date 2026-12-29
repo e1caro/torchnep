@@ -412,50 +412,50 @@ Y cuando ya no lo ven, se le oye cantar bajito, mu lejos de aquí, una canción 
 
 === cerrajeria ===
 En la boca de la calle Cerrajería, tres maestros con mandil de cuero y un banco lleno de candaos. Ni una llave. # face:conde:espe
-Conde: Quieta ahí. ¿Eso que le suena en la cintura qué es?
+Conde: Quieta ahí. ¿Eso que le suena en la cintura qué es? # cam:auto
 Espe: Doscientas ganzúas. Buenas noches, compañeros. # sfx:key_jingle
-Los tres maestros tapan los candaos con el mandil, como quien le tapa los ojos a un niño.
-Conde: Compañeros, no. Aquí hacemos cerraduras, señora. Abrirlas es de gente de mal vivir.
+Los tres maestros tapan los candaos con el mandil, como quien le tapa los ojos a un niño. # flag:c10_mandil:1 # shot:banco:banco:46
+Conde: Compañeros, no. Aquí hacemos cerraduras, señora. Abrirlas es de gente de mal vivir. # cam:auto
 Espe: ¿Y el que pierde la llave?
 Conde: Que no la hubiera perdío.
 Espe: Al de la izquierda le baila un muelle. El tercero. Lo oigo desde aquí.
-El maestro coge el candao, se lo arrima a la oreja y tarda.
-Conde: Cuarenta años haciéndolos, y nunca ha venío nadie a decirme cómo están por dentro. Claro. Como no dejamos entrar a nadie.
+El maestro coge el candao, se lo arrima a la oreja y tarda. # flag:c10_oido:1 # shot:oido:oido:32
+Conde: Cuarenta años haciéndolos, y nunca ha venío nadie a decirme cómo están por dentro. Claro. Como no dejamos entrar a nadie. # cam:auto # flag:c10_oido:0
 Espe: ¿Y usté qué más ha hecho?
-Conde: Una cruz de hierro. En mil seiscientos noventa y dos, pa esa esquina de ahí. La de Arriba se la llevaron, y a mí nadie me ha dicho adónde. # codex:cruz_cerrajeria
-Espe: ¡A la plaza de Santa Cruz! Si ahí ato yo la moto.
+Conde: Una cruz de hierro. En mil seiscientos noventa y dos, pa esa esquina de ahí. La de Arriba se la llevaron, y a mí nadie me ha dicho adónde. # codex:cruz_cerrajeria # shot:cruz:cruz:46
+Espe: ¡A la plaza de Santa Cruz! Si ahí ato yo la moto. # cam:auto
 Conde: ¿Una moto? ¿A mi cruz?
 Espe: Con dos vueltas de cadena.
 Conde: ...¿Y aguanta?
 Espe: No se ha movío en la vida.
 Conde: Claro que no se ha movío. # wait:0.6
-Conde: Siéntese un ratito, compañera.
+Conde: Siéntese un ratito, compañera. # flag:c10_mandil:2
 -> END
 
 === carcel ===
-Una reja a ras de suelo. Detrás no se ve na. Delante hay un tintero, puesto a la fresca.
-Voz: Vuesa merced, la del paso ligero. ¿Llevará por caridad un papel?
-Espe: Llevo un albarán. Por detrás está en blanco. ¿Usté qué ha hecho?
+Una reja a ras de suelo. Detrás no se ve na. Delante hay un tintero, puesto a la fresca. # shot:tintero:tintero:34
+Voz: Vuesa merced, la del paso ligero. ¿Llevará por caridad un papel? # cam:auto
+Espe: Llevo un albarán. Por detrás está en blanco. ¿Usté qué ha hecho? # flag:c10_papel:1
 Voz: Cobrar los impuestos. Las cuentas no me cuadraron, y al banquero menos.
-Por la reja sale una mano derecha y coge el papel con dos deos. La izquierda no sale. # sfx:page
+Por la reja sale una mano derecha y coge el papel con dos deos. La izquierda no sale. # sfx:page # flag:c10_papel:2 # shot:mano:mano:36
 ~ albaran = true
-Voz: Con esto me basta para empezar. Tengo pensado un hidalgo que da por vivo todo lo que los demás dan por muerto. ¿Le parece a vuesa merced que lo leerá alguien?
+Voz: Con esto me basta para empezar. Tengo pensado un hidalgo que da por vivo todo lo que los demás dan por muerto. ¿Le parece a vuesa merced que lo leerá alguien? # cam:auto
 Espe: Cuarenta euros a que sí.
 Voz: Apuntados quedan. Mire si le tengo fe, que se los apunto en su propio albarán. # codex:carcel_real
 -> END
 
 === tertulia ===
 Cuatro señores con sombrero de paja y brazalete de luto, alrededor de un solo café.
-Señor del puro: Chsss. Estamos de velatorio.
+Señor del puro: Chsss. Estamos de velatorio. # cam:auto
 Espe: Lo siento mucho. ¿Quién es?
 Señor del puro: Uno de la mesa. No se lo hemos dicho, por no disgustarlo.
 Señor del bastón: ¿Uno de la mesa? Yo me puse el brazalete por educación.
-Se miran los cuatro. Se cuentan. Se vuelven a contar.
-Señor de los lentes: Yo anoche fui a darle el pésame a la viuda. Mu entera. Me dijo que me abrigara.
+Se miran los cuatro. Se cuentan. Se vuelven a contar. # shot:tert:tertMira:44
+Señor de los lentes: Yo anoche fui a darle el pésame a la viuda. Mu entera. Me dijo que me abrigara. # cam:auto
 Espe: ...Eso es mala señal.
 Señor del bastón: ¿Y a usté, joven, cómo se lo dijeron?
 Espe: Con un papel pegao en el portal.
 Señor del puro: Qué falta de tacto. Nosotros llevamos desde mil novecientos diez buscándole la vuelta.
-Espe: ¿Y el café quién lo paga?
-Señor del puro: El difunto. Por eso no corre prisa. # sfx:coin
+Espe: ¿Y el café quién lo paga? # shot:cafe:cafeMira:34
+Señor del puro: El difunto. Por eso no corre prisa. # sfx:coin # cam:auto
 -> END

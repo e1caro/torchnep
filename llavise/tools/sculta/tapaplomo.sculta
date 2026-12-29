@@ -1,0 +1,10 @@
+# The lid of cajaplomo, its hinge along x at 0, lying towards -Y, 0.53 x 0.35: a plate with its edge turned down, a cross raised on it, a lead seal with its cord
+def lead(m) = m | mat("plata",color=(0.42,0.44,0.47),metallic=0.5,roughness=0.6)
+G = LOD==0
+_p = box(0.53,0.35,0.012,at=(0,-0.165,0.018))
+_p = _p | bevel(all,0.004,segs=2) if G else _p
+_e = [box(0.53,0.008,0.022,at=(0,-0.336,0.006)), box(0.53,0.008,0.022,at=(0,0.006,0.006))] + [box(0.008,0.334,0.022,at=(s*0.261,-0.165,0.006)) for s in [-1,1]]
+_x = [box(0.02,0.2,0.006,at=(0,-0.165,0.0265)), box(0.13,0.02,0.006,at=(0,-0.12,0.0265))]
+_x = [m | bevel(all,0.0025) for m in _x] if G else _x
+_s = [revolve([(0,0.023),(0.026,0.023),(0.028,0.027),(0.024,0.031),(0.018,0.029),(0,0.029)],segs=24) | move(0.17,-0.27,0)] if G else []
+plomo = lead(union([_p] + _e + _x + _s))

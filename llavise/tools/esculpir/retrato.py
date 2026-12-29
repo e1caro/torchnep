@@ -2,7 +2,7 @@
 import bpy, sys, os, json, math, numpy as np
 from mathutils import Vector
 A = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT, NAMES = A[0], A[1], A[2].split(','); W, H, SPP = [int(x) for x in A[3:6]] if len(A) > 5 else (720, 860, 96); ANG = [float(x) for x in A[6].split(',')] if len(A) > 6 else [-18, 48]
-FEM = 'espe madeja remedios paqui encarna seno vieja'.split(); os.makedirs(OUT, exist_ok=True); rd = lambda n, k, t=np.float32: np.fromfile(f'{SRC}/{n}/{k}.bin', t)
+FEM = 'espe madeja remedios paqui encarna seno vieja tejedora'.split(); os.makedirs(OUT, exist_ok=True); rd = lambda n, k, t=np.float32: np.fromfile(f'{SRC}/{n}/{k}.bin', t)
 
 
 def mat(n, part, meta):
