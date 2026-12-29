@@ -123,7 +123,7 @@ export default {
     function furnish() {
       const L = H.church;
       // the two paintings, face to face under the choir
-      const o = new Obra(w, 4.4, CZ); H.ictu = picture('ictu', { emissive: 'ictu_vela', roughness: 0.42 }); arched(o, H.ictu, 4.35, 1.55, 1.22, 1); arched(o, picture('finis', { emissive: 'finis', emissiveIntensity: 0.3, roughness: 0.42 }), 4.35, 1.55, 12.58, -1); o.put();
+      const o = new Obra(w, 4.4, CZ); H.ictu = picture('ictu', { emissive: 'ictu_vela', roughness: 0.68 }); arched(o, H.ictu, 4.35, 1.55, 1.22, 1); arched(o, picture('finis', { emissive: 'finis', emissiveIntensity: 0.3, roughness: 0.74 }), 4.35, 1.55, 12.58, -1); o.put();
       // the pews, two files with the way between them
       for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const x = 9.6 + i * 1.45; if (s > 0 && i === 7) continue; pew(x, CZ + s * 2.75, 3.7); }
       // four empty frames where Murillo's canvases were
