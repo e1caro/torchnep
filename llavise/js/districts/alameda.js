@@ -430,7 +430,7 @@ export default {
       if (w.done && !H.lit) { H.lit = true; for (const b of lamps) w.lamps.push(b.lamp);
         // the mirror of the water leaves out what is too small to be missed in it, and people who are not near
         const small = [], thin = new Set(['hierro', 'cuerda', 'naranja', 'props', 'enseres', 'maderaClara', 'barro', 'bronce', 'tela']); w.root.traverse(o => { if (o.isMesh && thin.has(o.material?.name) && !o.isInstancedMesh) small.push(o); });
-        w.eng.gfx.mirrorSkip = p => [...small, ...w.eng.actors.list.filter(a => a.char?.root && a.pos.distanceToSquared(p) > 196).map(a => a.char.root)]; }      // after the level is closed: these move, and a halo painted on the ground would stay behind
+        w.eng.gfx.mirrorThin = thin; w.eng.gfx.mirrorSkip = p => [...small, ...w.eng.actors.list.filter(a => a.char?.root && a.pos.distanceToSquared(p) > 196).map(a => a.char.root)]; }      // after the level is closed: these move, and a halo painted on the ground would stay behind
       if (cam) for (const m of H.beams) { const [x, z, back] = m.userData.at, a = atan2(cam.x - x, cam.z - z); m.rotation.y = a; m.position.x = x - sin(a) * back; m.position.z = z - cos(a) * back; }
       if (cam) for (const s of [H.statues.hercules, H.statues.cesar]) if (s && !s.busy) { q.copy(cam); const d = hypot(q.x - AX, q.z + 5); if (d < 60) s.look(q, dt, 0.5); }
     };
