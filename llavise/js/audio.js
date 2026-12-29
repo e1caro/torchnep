@@ -331,8 +331,10 @@ Object.assign(R, {
     for (const [f, a, d] of [[2140, 0.5, 0.28], [3370, 0.32, 0.2], [5120, 0.22, 0.14], [7450, 0.12, 0.09]]) tone(o, { f, f1: f * 1.004, t0: 0.33, dur: 0.75, amp: a, dec: d, att: 0.002 });
     nz(o, { t0: 0.33, dur: 0.02, amp: 0.6, dec: 0.005, type: 'hp', f: 4000 }); return fades(o, 0.004, 0.05); },
   radio() { const o = buf(0.62);   // the key goes down, static, the key comes up
-    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 });
-
+    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 }); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
+    for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });
+    nz(o, { t0: 0.46, dur: 0.03, amp: 0.8, dec: 0.007, type: 'hp', f: 2200 }); tone(o, { f: 1250, t0: 0.5, dur: 0.07, amp: 0.25, dec: 0.03 }); return o; },
+});
 // Outside the wall (chapter 5b): a canary, somebody's cough, cards on a sheet, the lid of a pot, a turnstile that goes one way.
 Object.assign(G, { canario: 0.3, canario_aviso: 0.34, tos: 0.32, naipes: 0.4, tapadera: 0.26, trinquete: 0.5 });
 Object.assign(R, {
@@ -342,9 +344,6 @@ Object.assign(R, {
   naipes() { const o = buf(0.5); for (const t of [0.01, 0.19]) { nz(o, { t0: t, dur: 0.05, amp: 0.8, dec: 0.012, type: 'bp', f: 2300, q: 1.1 }); nz(o, { t0: t + 0.004, dur: 0.09, amp: 0.6, dec: 0.03, type: 'lp', f: 420 }); } return o; },
   tapadera() { const o = buf(1.1); for (const [f, a, d] of [[1130, 0.5, 0.16], [2040, 0.34, 0.12], [3320, 0.2, 0.07]]) for (const [t, k] of [[0.01, 1], [0.13, 0.5], [0.2, 0.3], [0.25, 0.2]]) tone(o, { f: f * (1 + 0.004 * k), t0: t, dur: 0.6, amp: a * k, dec: d * k, att: 0.001 }); return fades(o, 0.001, 0.05); },
   trinquete() { const o = buf(0.34); for (const [t, a] of [[0.005, 0.6], [0.09, 1]]) { nz(o, { t0: t, dur: 0.03, amp: a, dec: 0.006, type: 'bp', f: 2600, q: 2 }); tone(o, { f: 820, t0: t, dur: 0.16, amp: 0.5 * a, dec: 0.04 }); tone(o, { f: 2210, t0: t, dur: 0.12, amp: 0.3 * a, dec: 0.025 }); tone(o, { f: 130, f1: 80, t0: t, dur: 0.1, amp: 0.7 * a, dec: 0.03 }); } return o; },
-}); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
-    for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });
-    nz(o, { t0: 0.46, dur: 0.03, amp: 0.8, dec: 0.007, type: 'hp', f: 2200 }); tone(o, { f: 1250, t0: 0.5, dur: 0.07, amp: 0.25, dec: 0.03 }); return o; },
 });
 
 // The bellows and the air in the pipes.
@@ -380,7 +379,7 @@ const DIR = new URL('../assets/music/', import.meta.url).href, WAIT = 14;
 const PLACE = {
   menu: ['llavise', 'solea', 'nadie'], cuaderno: ['nadie', 'llavise', 'hilo'], arriba_noche: ['solea', 'nadie'], nadie: ['nadie', 'solea'], jueves: ['jueves', 'triana', 'mendigos'],
   abajo: ['abajo', 'hondo', 'mendigos'], muerte: ['hondo', 'abajo', 'acecho'], banos: ['banos', 'hondo'], claustro: ['claustro', 'abajo', 'hilo'], triana: ['triana', 'mendigos', 'hondo'],
-  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
+  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], extramuros: ['extramuros', 'abajo'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
 };
 const SCENE = {
   sigilo: ['sigilo', 'acecho'], mendigos: ['mendigos'], piedra: ['piedra'], organo: ['organo'], hilo: ['hilo'], adios: ['adios'], juicio: ['juicio'], cabeza: ['juicio'], cuelebre: ['cuelebre'], titulo: ['llavise'],
