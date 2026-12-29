@@ -1,0 +1,23 @@
+# The crane of the quay: a post 6.4 high with its brace and windlass, a jib 6.6 long that looks to +Y (the river); its rope comes down at y 5.7. Iron straps, two pulleys, a hook at z 2.99. Stands on 0
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def rope(m) = m | mat("cuerda",color=(0.6,0.5,0.35),roughness=0.95)
+G = LOD==0
+S = 24 if G else (12 if LOD==1 else 7)
+def b(a,c,e) = box(a,c,e) | bevel(all,0.018,segs=2) if G else box(a,c,e)
+_po = b(0.5,0.5,6.39) | move(0,0,3.205)
+_jb = b(0.3,6.6,0.3) | rot(7,0,0) | move(0,2.8,6.55)
+_br = b(0.2,3.62,0.2) | rot(49,0,0) | move(0,1.5,5.0)
+_ft = [b(0.24,1.3,0.24) | rot(0,0,a) | move(0.86*sin(a*pi/180),-0.86*cos(a*pi/180) ,0.121) for a in [0,90,180,270]]
+_dr = cyl(0.16,0.9,segs=S,axis=y,at=(0.62,0,1.15))
+_ck = [b(0.62,0.1,0.34) | move(0.56,s*0.32,1.15) for s in [-1,1]]
+_hn = [box(0.05,0.05,1.1) | rot(0,a,0) | move(0.62,s*0.5,1.15) for s in [-1,1] for a in [20,110]]
+maderos = wood(union([_po,_jb,_br] + _ft + _ck + [_dr] + _hn))
+_bd = [loft([(z-0.045,rect2d(0.5,0.5)),(z-0.04,rect2d(0.524,0.524)),(z+0.04,rect2d(0.524,0.524)),(z+0.045,rect2d(0.5,0.5))]) for z in [0.32,3.1,4.2,5.9]]
+_wh = [revolve([(0.02,-0.03),(0.15,-0.03),(0.155,-0.022),(0.12,-0.008),(0.12,0.008),(0.155,0.022),(0.15,0.03),(0.02,0.03),(0.02,-0.03)],segs=S) | rot(0,90,0) | move(0,y,z) for (y,z) in [(5.55,6.58),(0.55,6.0)]]
+_ch = [box(0.014,0.09,0.42,at=(s*0.05,5.6,6.66)) for s in [-1,1]]
+_hk = [tube([(0,5.7,3.2),(0,5.7,3.1),(0,5.76,3.02),(0,5.74,2.93),(0,5.66,2.92),(0,5.63,2.98)],r=0.018,segs=8 if G else 4), box(0.1,0.12,0.16,at=(0,5.7,3.28))]
+hierros = iron(union(_bd + _wh + _ch + _hk))
+_rp = [tube([(0,5.7,6.55),(0,5.7,3.34)],r=0.02,segs=8 if G else 4), tube([(0,5.5,6.7),(0,0.55,6.14)],r=0.02,segs=8 if G else 4), tube([(0,0.42,5.95),(0.45,0.2,1.3)],r=0.02,segs=8 if G else 4)]
+_tn = [tube([(0.62+0.178*cos(2*pi*i/20),-0.2+0.04*j+0.04*i/20,1.15+0.178*sin(2*pi*i/20)) for i in range(21)],r=0.02,segs=6) for j in range(9)] if G else [cyl(0.19,0.4,segs=S,axis=y,at=(0.62,0,1.15))]
+sogas = rope(union(_rp + _tn))
