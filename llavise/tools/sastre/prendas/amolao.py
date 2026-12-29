@@ -19,7 +19,7 @@ def amolao(C):
 
 def abrigo(C):
     from remata import une
-    return une('amolao_chaqueta', [chaqueta(C), solapas(C)])
+    return une('amolao_abrigo', [chaqueta(C), solapas(C)], manda=0)
 
 
 if __name__ == '__main__': import sys; siglo17.dibujo(globals(), *sys.argv[1:])

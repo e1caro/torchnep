@@ -8,7 +8,8 @@ export default {
   setup(g) {
     g.spawn('remedios', 'mendigo', 'remedios', { seed: 3, pose: 'sit', name: 'La Remedios' });
     g.spawn('tieso', 'tieso', 'tieso', { pose: 'sit' });
-    g.loop('cicadas', true); g.loop('fountain', true, 'plazaB');
+    g.loop('grillos', true);   // twenty to four at night: crickets, the cicadas sleep
+    g.loop('fountain', true, 'plazaB');
     g.thing('moto', 'moto', 'La moto', () => g.say('moto'), { r: 1.8 });
     g.thing('tieso', '@tieso', 'Hablar', () => g.say('tieso_asleep'), { once: true });
   },

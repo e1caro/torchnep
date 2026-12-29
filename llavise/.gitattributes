@@ -1,0 +1,3 @@
+*.astc binary
+*.bin binary
+*.sh text eol=lf

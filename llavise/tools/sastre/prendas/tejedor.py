@@ -23,7 +23,7 @@ def sayo(C):
         for a, b in (('media.copa_d', 'del.sisa_a'), ('media.copa_e', 'esp.sisa_a'), ('mediab.copa_d', 'del.sisa_b'), ('mediab.copa_e', 'esp.sisa_b'), ('media.cos_d', 'mediab.cos_d'), ('media.cos_t', 'mediab.cos_t')): (p, e), (q, f) = a.split('.'), b.split('.'); G.cose(f'{p}_{l}.{e}', f'{q}_{l}.{f}')
     def goma(G, M): # the belt, and the band of the shirt at the wrist
         y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); cu = np.char.startswith(n, 'del') | np.char.startswith(n, 'esp'); v = M['V'][M['TV']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[cu & (np.abs(y - 1.02) < .022), 0] = .80
-        for k in set(n[m]): q = n == k; v0 = M['V'][M['TV'][q]][..., 1].min(); o[np.flatnonzero(q)[v[q] < v0 + .022], 0] = .66
+        o[siglo17.banda(G, M, .022), 0] = .60
         return o
     from hace import pesos_falda
     G.meta = dict(capas=['tejedor_calzon'], color=(.20, .24, .33), dobladillo=['bajo', 'puno'], propio0=True, tope0=.007, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'm') >= 0, 0, suave(.97, .76, B['X'][:, 1])),
