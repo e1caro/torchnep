@@ -56,5 +56,5 @@ B = [solido('s', (0, 1.27, .03), (.125, .15, .135)), solido('s', (0, .98, 0), (.
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, .004)); B.append(bpy.context.object); B[-1].modifiers.new('k', 'COLLISION')
 W, H = 1.75, 1.95; o, uv = malla('manta', lambda x, y: True, (-W / 2, -H / 2, W / 2, H / 2), .032, hoja=True)
 for v in o.data.vertices: v.co = (v.co.x, -(v.co.z * .97 + .16), 1.47)
-caer('manta', o, uv, [], frames=110, viento=0, masa=.55, rig=2.2, keep=.55); [bpy.data.objects.remove(b) for b in B]
+caer('manta', o, uv, [], frames=110, viento=0, masa=.55, rig=2.2, keep=1); [bpy.data.objects.remove(b) for b in B]
 json.dump(J, open(out, 'w'))

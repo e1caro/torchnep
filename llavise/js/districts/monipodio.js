@@ -99,7 +99,7 @@ export default {
     w.ground('barro', 13.0, 14.0, 22.0, 18.8, 0.004); w.box('cal', [9.4, 3.1, 0.3], [17.5, 1.55, 14.05]); for (const x of [13.05, 21.95]) w.box('cal', [0.3, 3.1, 4.6], [x, 1.55, 16.3]); put('maderaClara', [9, 0.06, 4.6], [17.5, 2.98, 16.3]); for (let i = 0; i < 10; i++) put('madera', [0.12, 0.15, 4.5], [13.6 + i * 0.87, 2.88, 16.3]); put('almagra', [8.8, 0.9, 0.04], [17.5, 0.45, 14.22]);
     // the passage of the postigo, to the river
     w.ground('adoquin', 22.4, 5.5, 24.8, 18.8, -0.004); w.box('cal', [0.3, 4.6, 11.6], [22.45, 2.3, 12.8]); w.box('cal', [0.3, 4.6, 11.6], [24.65, 2.3, 12.8]); put('almagra', [0.36, 0.95, 11.6], [22.45, 0.47, 12.8]); put('almagra', [0.36, 0.95, 11.6], [24.65, 0.47, 12.8]); w.add(K.arquillo({ span: 1.92, h: 2.9, depth: 1.2, seed: 4, lit: false }), 23.55, 8.2, 0);
-    w.door('postigo', K.door({ w: 1.3, h: 2.05, kind: 'plank', t: 0.4, frame: 'almagra' }), 23.55, z0 - 0.2, 0, { script: true, swing: -1.6 });
+    w.door('postigo', K.door({ w: 1.3, h: 2.05, kind: 'plank', t: 0.4, frame: 'almagra' }), 23.55, z0 - 0.2, 0, { script: true, swing: 1.6 });
 
     // ---------- up: the stair, the roofs ----------
     w.add(K.stairs({ w: 1.3, steps: 18, rise: UP / 18, run: 0.29, mat: 'barro', sides: true }), 17.35, z1 + 0.7, -90); w.box('barro', [1.6, 0.12, 1.5], [20.75, UP - 0.06, z1 + 0.62]); w.box('cal', [0.25, 4.1, 1.3], [21.65, 2.05, z1 + 0.72]); w.box('cal', [1.64, UP - 0.12, 1.55], [20.78, UP / 2 - 0.06, z1 + 0.6]);
@@ -173,7 +173,7 @@ function camara(w, H) {
   // in the middle the jar, on a mill stone, with a candle in its mouth
   { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.26, 28), M.piedra)); w.add(g, X, Z, 0, Y + 0.13); w.addBox([1.0, 0.8, 1.0], [X, Y + 0.4, Z]); }
   C.put('cantaroRoto', X, Y + 0.26, Z, 200, { k: 1.5 });
-  { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.3, 10), M.yeso), f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 7), M.llama); c.position.y = 0.1; f.position.y = 0.29; g.add(c, f); w.add(g, X, Z, 0, Y + 0.26 + 0.54); } H.vela = w.lamp([X, Y + 1.3, Z], { color: 0xffb060, intensity: 2.3, range: 12 });
+  { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.3, 10), M.yeso), f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 7), M.llama); c.position.y = 0.1; f.position.y = 0.29; g.add(c, f); w.add(g, X, Z, 0, Y + 0.26 + 0.54); } H.vela = w.lamp([X, Y + 1.5, Z], { color: 0xffb060, intensity: 2.0, range: 12 });
   // chairs: two rings open at the north; at the south, he who presides
   const T = [0xe8e0cc, 0x7fa7b8, 0xb8c79a, 0xd8b06a, 0xc98a74]; H.sillas = []; let k = 0;
   const silla = (a, r, o = {}) => { const x = X + sin(a) * r, z = Z + cos(a) * r, yaw = a / RAD + 180 + (o.turn ?? ((k * 37) % 13 - 6)); C.put('silla', x, Y, z, yaw, { tint: T[(k * 3 + 1) % 5] }); H.sillas.push({ x, z, yaw, r }); k++; w.addBox([0.42, 0.9, 0.42], [x, Y + 0.45, z], yaw * RAD); };
@@ -248,7 +248,7 @@ function poblar(w, H, R) {
     // the discs of light that the engine lays under each lamp are for dry stone: here the floor itself shines
     if (gfx.pools && gfx.pools !== seen.pools) { seen.pools = gfx.pools; gfx.lamps.forEach((l, i) => { if (inP(l) || l.pos.y < -3) gfx.pools.setColorAt(i, C0); }); gfx.pools.instanceColor.needsUpdate = true; }
     // flames
-    H.cirio.intensity = 0.6 + 0.05 * sin(t * 9.1) * sin(t * 5.3); H.vela.intensity = 2.3 + 0.15 * sin(t * 8.3) * sin(t * 3.7);
+    H.cirio.intensity = 0.6 + 0.05 * sin(t * 9.1) * sin(t * 5.3); H.vela.intensity = 2.0 + 0.15 * sin(t * 8.3) * sin(t * 3.7);
     // darker inside than in the street, so that the lamp and the taper are what one sees by
     const p = w.eng.gfx.camera.position, sub = p.y < -1.5 ? 1 : 0, inside = sub || (p.x > 2.4 && p.x < x1 + 0.2 && p.z > 14 && p.z < z1 + 1.4 && p.y < 7 && !(p.x < x0 && p.y > UP)) ? 1 : 0; zone.want = inside; const d = zone.want - (zone.k < 0 ? zone.want : zone.k); const k = zone.k < 0 ? zone.want : zone.k + Math.sign(d) * min(abs(d), dt * 1.6);
     if (k !== zone.k || sub !== zone.sub) { const T = sub ? H.zona.pozo : H.zona.patio, q = sub ? 1 : k; zone.k = k; zone.sub = sub; if (gfx.moodName === 'below') { gfx.mood.hemi = base.hemi + (T.hemi - base.hemi) * q; gfx.mood.keyI = base.keyI + (T.keyI - base.keyI) * q; gfx.applyMood(); } }

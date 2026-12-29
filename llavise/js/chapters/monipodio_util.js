@@ -47,7 +47,7 @@ export function carril(g, a) {
 /** Somebody on a seat: nothing pushes them off it. For her it returns what lets go. */
 export function sienta(g, id, p) {
   const pl = g.player; if (id !== 'espe') { const a = g.actor(id); carril(g, a).teleport(p); a.teleport(p, p.yaw); a.faceTo = p.yaw; a.riel.stop(); a.setPose('sit'); return () => {}; }
-  let on = true; pl.faceTo = null; pl.frozen = true; g.place(p); pl.setPose('sit'); tick(g, 'seat', () => { if (!on) return true; pl.teleport(p, p.yaw); }); return () => { if (!on) return; on = false; pl.frozen = false; pl.setPose(null); };
+  let on = true; pl.faceTo = null; pl.frozen = true; g.place(p); pl.setPose('sit'); tick(g, 'seat', () => { if (!on) return true; pl.teleport(p, p.yaw); pl.frozen = true; if (pl.pose !== 'sit') pl.setPose('sit'); }); return () => { if (!on) return; on = false; pl.frozen = false; pl.setPose(null); };
 }
 
 // ---------- plain shapes ----------
