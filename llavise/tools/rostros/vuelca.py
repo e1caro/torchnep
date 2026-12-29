@@ -140,13 +140,13 @@ def change(p, old, new, n=90):
 
 @lru_cache(None)
 def neckline(sex):
-    """The clothes of the street (b_f0 ... b_m15) are cut round the neck and breast that all heads of before had in common. -> that skin (points, triangles; metres), middle z, f(angle) = how much lower than the edge of ours it ends"""
+    """The clothes of the street (b_f0 ... b_m15) are cut round the neck and breast that all heads of before had in common. -> that skin (points, triangles; metres), middle z, f(angle) = how much lower than the edge of ours it ends, and how much farther out"""
     c = ring(sex)[1]; z0 = c[:, 2].mean(); ym = c[:, 1].mean(); ang = lambda P: np.arctan2(P[:, 0], P[:, 2] - z0); V, F, k = [], [], 0
     for n in (('f5', 'f2', 'f7') if sex else ('m1', 'm5', 'm7', 'm10', 'm13')):
         h = Hoy(n); T = h.tri[h.skin[h.tri].all(1)]; P = h.raw; r = np.hypot(P[:, 0], P[:, 2] - z0); ok = (P[:, 1] < ym + .10) & (r < .118 - .4 * np.clip(P[:, 1] - ym, 0, .1)); T = T[ok[T].all(1)]; V.append(P); F.append(T + k); k += len(P)      # not the hair that hung there
-    V, F = np.concatenate(V), np.concatenate(F); v = np.unique(F); A, Y = ang(V[v]), V[v, 1]; b = np.radians(np.arange(-180, 180, 7.5)); d = np.array([Y[np.abs(np.angle(np.exp(1j * (A - x)))) < .14].min() for x in b]); e = ang(c); i = np.argsort(e); gap = np.maximum(np.interp(b, e[i], c[i, 1], period=2 * np.pi) - d, 0)
-    for _ in range(3): gap = (np.roll(gap, 1) + 2 * gap + np.roll(gap, -1)) / 4
-    return V, F, z0, lambda a: np.interp(a, b, gap, period=2 * np.pi)
+    V, F = np.concatenate(V), np.concatenate(F); v = np.unique(F); A, Y = ang(V[v]), V[v, 1]; b = np.radians(np.arange(-180, 180, 7.5)); S = np.hypot(V[v, 0], V[v, 2] - z0); near = [np.flatnonzero(np.abs(np.angle(np.exp(1j * (A - x)))) < .14) for x in b]; low = np.array([k[np.argmin(Y[k])] for k in near]); e = ang(c); i = np.argsort(e); its = lambda x: np.interp(b, e[i], x[i], period=2 * np.pi); gap, out = np.maximum(its(c[:, 1]) - Y[low], 0), np.maximum(S[low] - its(np.hypot(c[:, 0], c[:, 2] - z0)), 0)
+    for _ in range(3): gap, out = ((np.roll(x, 1) + 2 * x + np.roll(x, -1)) / 4 for x in (gap, out))
+    return V, F, z0, lambda a: np.interp(a, b, gap, period=2 * np.pi), lambda a: np.interp(a, b, out, period=2 * np.pi)
 
 
 def rays(P, C, G=(90, 180)):
@@ -158,7 +158,7 @@ def rays(P, C, G=(90, 180)):
 def collars(sex):
     """How far out from the middle of the breast skin may lie, each way, to be under the clothes of whoever of the street wears it: any head goes on any body (<workshop>/telas: points and triangles of b_f0 ... b_m15). -> middle, metres per cell"""
     from scipy.ndimage import gaussian_filter, minimum_filter
-    c = ring(sex)[1]; C = np.array([0, c[:, 1].mean() - .045, c[:, 2].mean()]); V, F, _, _ = neckline(sex); s = [(i / 12, j / 12) for i in range(13) for j in range(13 - i)]
+    c = ring(sex)[1]; C = np.array([0, c[:, 1].mean() - .045, c[:, 2].mean()]); V, F = neckline(sex)[:2]; s = [(i / 12, j / 12) for i in range(13) for j in range(13 - i)]
     def reach(P, T): q = P[T]; q = q[(np.abs(q.mean(1) - C) < [.17, .14, .17]).all(1)]; t, a, r = rays(np.concatenate([q[:, 0] * (1 - x - y) + q[:, 1] * x + q[:, 2] * y for x, y in s]), C); o = np.full((90, 180), 9.); np.minimum.at(o, (t, a), r); return o
     k = 'f' if sex else 'm'; at = lambda i, n, t: np.fromfile(f'{TALLER}/telas/b_{k}{i}/{n}.bin', t).reshape(-1, 3); L = [reach(at(i, q + '_pos', F32).astype(float), at(i, q + '_idx', np.uint32).astype(int)) for i in range(14 if sex else 16) for q in ('body', 'hi')]
     o = minimum_filter(np.min(L, 0), 3, mode=('nearest', 'wrap')) - .0015; old = reach(V, F); o = np.where(old < 1, np.maximum(o, old - .005), o); on = o < 1; w = gaussian_filter(on * 1., 1, mode=('nearest', 'wrap')); return C, np.where(on, gaussian_filter(np.where(on, o, 0), 1, mode=('nearest', 'wrap')) / np.maximum(w, 1e-3), 9.)
@@ -167,7 +167,7 @@ def collars(sex):
 def dressed(p):
     """The neck of a street head laid on that skin, down to where it ended: into the collar, or to the edge of a wide neckline. A smooth sheet held under the jaw and at the edge, that follows the old skin in front and at the sides (behind there was hair). Nothing of it may stand out of a collar. js/rostro.js leaves such a neck alone (`escote`)."""
     from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import splu
-    V, F, z0, gap = neckline(p.fem); c = ring(p.fem)[1]; ym = c[:, 1].mean(); same = np.unique(np.round(p.fP * 50).astype(int), axis=0, return_inverse=True)[1].ravel(); T = same[np.concatenate([p.parts['face'], p.parts['head']])]; first = np.zeros(same.max() + 1, int); first[same[::-1]] = np.arange(len(same))[::-1]; P = p.fP[first] / 1000 + p.o; used = np.zeros(len(P), bool); used[T] = True; high = .058 + p.fem * .036 * step(1.5, 2.1, np.abs(np.arctan2(P[:, 0], P[:, 2] - z0))); k = np.flatnonzero(used & (P[:, 1] < ym + high + .017)); high = high[k]; now = np.full(len(P), -1); now[k] = np.arange(len(k)); q = P[k].copy(); far = dist(q, c); a = np.arctan2(q[:, 0], q[:, 2] - z0); q[:, 1] -= gap(a) * step(.05, 0, far) * step(2.2, 1.6, np.abs(a))      # behind, clothes stand high
+    V, F, z0, gap, out = neckline(p.fem); c = ring(p.fem)[1]; ym = c[:, 1].mean(); same = np.unique(np.round(p.fP * 50).astype(int), axis=0, return_inverse=True)[1].ravel(); T = same[np.concatenate([p.parts['face'], p.parts['head']])]; first = np.zeros(same.max() + 1, int); first[same[::-1]] = np.arange(len(same))[::-1]; P = p.fP[first] / 1000 + p.o; used = np.zeros(len(P), bool); used[T] = True; high = .058 + p.fem * .036 * step(1.5, 2.1, np.abs(np.arctan2(P[:, 0], P[:, 2] - z0))); k = np.flatnonzero(used & (P[:, 1] < ym + high + .017)); high = high[k]; now = np.full(len(P), -1); now[k] = np.arange(len(k)); q = P[k].copy(); far = dist(q, c); a = np.arctan2(q[:, 0], q[:, 2] - z0); g = step(.05, 0, far) * step(2.2, 1.6, np.abs(a)); q[:, 1] -= gap(a) * g; q[:, [0, 2]] += (q[:, [0, 2]] - [0, z0]) * (out(a) * g / np.hypot(q[:, 0], q[:, 2] - z0))[:, None]      # behind, clothes stand high
     n, f, w = nearest(V, F, q); fn = unit(np.cross(V[F[f, 1]] - V[F[f, 0]], V[F[f, 2]] - V[F[f, 0]])); d = n - q; l = np.linalg.norm(d, axis=1); ok = (l < .012) & ((l < 4e-4) | (np.abs((d * fn).sum(1)) > .85 * l)) & (np.abs(a) < 1.9) & (q[:, 1] < ym + .045); rim = far < 5e-4; top = q[:, 1] > ym + high
     E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = now[E]; E = E[(E >= 0).all(1)]; E = np.unique(np.r_[E, E[:, ::-1]], axis=0); N = len(k); A = coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (N, N)).tocsr(); L = diags(np.asarray(A.sum(1)).ravel()) @ diags(1 / np.asarray(A.sum(1)).ravel()) - diags(1 / np.asarray(A.sum(1)).ravel()) @ A
     W = np.where(top, 1e3, np.where(rim, 8., np.where(ok, .25, 1e-4))); t = q + np.where((ok & ~top)[:, None], d - fn * .0012, 0); C, far = collars(p.fem); back = (.004 if p.fem else .008) * step(1.6, 2.2, np.abs(a)) * step(ym + .03, ym + .01, q[:, 1]); K = 12 * (L.T @ L)

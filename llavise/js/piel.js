@@ -240,7 +240,7 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       #else
       float hand = smoothstep( HANDX, HANDX + 0.012, abs( vBp.x ) ) * smoothstep( 1.12, 1.08, vBp.y );
       #endif
-      float warm = smoothstep( 0.02, 0.10, diffuseColor.r - diffuseColor.b ) * step( diffuseColor.b * 1.02, diffuseColor.g ); skinK = hand * warm;
+      float warm = smoothstep( 0.02, 0.10, diffuseColor.r - diffuseColor.b ) * step( diffuseColor.b * 1.02, diffuseColor.g ), mano = hand; if ( uBare > 1.5 ) hand = max( hand, warm * smoothstep( 0.2, 0.3, vBp.y ) ); skinK = hand * warm;      // uBare 1: bare arms, 2: whatever is skin
       { float arm = skinK; if ( uBare > 0.5 ) arm = warm * max( hand, smoothstep( 0.30, 0.52, abs( vBp.x ) ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), uHand.rgb, arm );
         if ( uHand.w * skinK > 0.01 ) { float sp = smoothstep( 0.70, 0.80, vn( vBp * 190.0 ) ) * vn( vBp * 41.0 + 7.0 ), ve = abs( vn( vBp * vec3( 62.0, 48.0, 62.0 ) + 3.0 ) * 2.0 - 1.0 ); diffuseColor.rgb *= 1.0 - uHand.w * skinK * ( 0.55 * sp * vec3( 0.7, 1.0, 1.1 ) + 0.16 * smoothstep( 0.16, 0.0, ve ) * vec3( 1.2, 0.8, 0.5 ) ); } }
       #ifdef SHOE_L
@@ -257,7 +257,7 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       #ifdef ESPE
       bandaK = zTape * uBanda; fuzzK *= 1.0 - zTape; diffuseColor.rgb *= 1.0 - 0.3 * zTape;
       #endif
-      if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; curvK += 2.7 * step( 0.5, hand ); normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); if ( uHand.w > 0.01 ) normal = bumpN( normal, detP( vBp, 34.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00022 * uHand.w * skinK, faceDirection ); }
+      if ( skinK > 0.01 ) { roughnessFactor = mix( roughnessFactor, 0.5, skinK ); oilK = 0.1; curvK += 2.7 * step( 0.5, mano ); normal = bumpN( normal, detP( vBp, 46.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009, faceDirection ); if ( uHand.w > 0.01 ) normal = bumpN( normal, detP( vBp, 34.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00022 * uHand.w * skinK, faceDirection ); }
       roughnessFactor = mix( roughnessFactor, mix( SHOE_G, 0.86, sole ), shoe ); pliega( normal, ( 1.0 - hand ) * ( 1.0 - shoe ) * ( 1.0 - skinK ), faceDirection ); if ( hand < 0.5 && shoe < 0.5 ) { cloth( normal, diffuseColor.rgb, FUZZ, FOLD, faceDirection, FAB ); roughnessFactor = clamp( ROUGH + 0.25 * ( 0.5 - gH ), 0.2, 1.0 ); }
       if ( shoe > 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00012, faceDirection ); }
       if ( hand > 0.5 && warm < 0.5 ) { normal = bumpN( normal, detP( vBp, 26.0, vec4( 0.0, 1.0, 0.0, 1.0 ) ) * 0.00010, faceDirection ); roughnessFactor = 0.5; }`,
