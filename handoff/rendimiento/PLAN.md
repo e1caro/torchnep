@@ -27,3 +27,15 @@ Two thirds of it is three.js sending draws (renderBufferDirect, setProgram, unif
 
 ## Goals
 Phone low, worst place of every chapter: at most 180 draws, JavaScript under 8 ms with CPU=5. Phone med: 260 draws, 12 ms. PC high: under 2 ms of JavaScript, 60 frames at 1920x1080 on an RTX 4060 with time to spare. The picture must stay the same: before and after of the same views, side by side.
+
+## Lesson of version 1.6 (29 December 2026): the phone was unplayable with every goal above met
+The goals counted JavaScript only. A middle phone has a graphics chip some 25 to 50 times weaker than an RTX 4060, and nobody had timed the card. Test players missed it too: they jump from place to place, they do not wait, they do not look.
+
+**From now on, before any phone version, on level low with the phone's view, in ch01, ch03, ch04 and ch10:**
+- card: at most 0.3 ms on the RTX 4060 at full clock (`coste_movil.mjs ch03:calle low`; the card must not be shared while it is timed)
+- at most 70 draws; the world 80 thousand triangles, the people 60 thousand
+- processor slowed six times: sending the picture 4 ms, people 2.5 ms (`perfil_real.mjs`, `soltura_ver.mjs`). The "(program)" of the profiler is the brake itself, not work of the browser (`traza.mjs` shows the true part)
+- by eye against the version before (`movil_ab.mjs`)
+- played as a person does: real waits (`&espera=1`), oddities noted (`&quejas`), "Continuar" from every scene (`reanuda.mjs`), let oneself be caught in every scene (`pillada.mjs`)
+
+**The way low draws now:** one pass straight to the screen (`js/ligera.js`), no point lights and no shadow map: light from a grid worked out beforehand (`js/rejilla.js`, `assets/luz/`, `tools/luz.mjs`, run after `tools/solid.mjs` when a place changes), dark patch under people, simpler people without cloth (`js/pocos.js`), pace kept by `js/soltura.js`, music without the audio desk and noises made in a worker (`js/audio.js`, `js/ruidos.js`).
