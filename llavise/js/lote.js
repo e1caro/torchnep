@@ -8,13 +8,15 @@ import * as THREE from 'three';
 import { colours } from './juntos.js';
 import { Fichas } from './fichas.js';
 import * as MUEVE from './mueve.js';
+import { Cuadrilla, Ficha } from './cuadrilla.js';
 
 const P = new Float64Array(24), _b = new THREE.Box3(), _v = new THREE.Vector3(), _s = new THREE.Matrix4(), F = new THREE.Frustum();
 let next = null;   // the list that is drawn instead of the one piece of a mesh: from just before that mesh is drawn until just after, once or twice (glass is drawn twice, back and front)
 /** The way three.js draws a piece, taught to draw a list. Without the extension the pieces go one by one, still without all that three.js does in between. */
 export function teach(r) {
   const gl = r.getContext(); if (gl.__lote) return; gl.__lote = true; const one = gl.drawElements, many = gl.getExtension('WEBGL_multi_draw'), t = r.info.render;
-  gl.drawElements = function (mode, count, type, offset) { const L = next; if (!L) return one.call(gl, mode, count, type, offset); const n = L.n; t.triangles += L.sum / 3 - count / 3; if (!n) { t.calls--; return; }
+  gl.__reparte = L => { const n = L.n; if (!n) return; t.calls++; t.triangles += L.sum / 3; if (many) many.multiDrawElementsWEBGL(gl.TRIANGLES, L.count, 0, gl.UNSIGNED_INT, L.at, 0, n); else for (let i = 0; i < n; i++) one.call(gl, gl.TRIANGLES, L.count[i], gl.UNSIGNED_INT, L.at[i]); };   // a list by itself (js/cuadrilla.js)
+  gl.drawElements = function (mode, count, type, offset) { gl.__tipo = type; const L = next; if (!L) return one.call(gl, mode, count, type, offset); const n = L.n; t.triangles += L.sum / 3 - count / 3; if (!n) { t.calls--; return; }
     if (many) many.multiDrawElementsWEBGL(mode, L.count, 0, type, L.at, 0, n); else for (let i = 0; i < n; i++) one.call(gl, mode, L.count[i], type, L.at[i]); };
 }
 class List { constructor(n) { this.count = new Int32Array(n); this.at = new Int32Array(n); this.n = this.sum = 0; } put(i, n) { if (!n) return; const k = this.n; if (k === this.at.length) for (const a of ['count', 'at']) { const b = new Int32Array(k * 2 + 8); b.set(this[a]); this[a] = b; } if (k && this.at[k - 1] + this.count[k - 1] * 4 === i * 4) this.count[k - 1] += n; else { this.at[k] = i * 4; this.count[k] = n; this.n++; } this.sum += n; } clear() { this.n = this.sum = 0; } }
@@ -36,7 +38,7 @@ export class Lote {
 
   /** All the cells are here: they go to the card, one after another, and the meshes are made that draw them. */
   close(group) {
-    this.group = group; group.updateMatrixWorld(); const wait = [[], []]; this.world.traverse(o => { if (fits(o)) { const c = colours(o.material) ? 1 : 0; wait[c].push(o); } }); const gl = this.r.getContext(), was = gl.getParameter(gl.VERTEX_ARRAY_BINDING), root = this.world; teach(this.r); gl.bindVertexArray(null); this.meshes = []; this.dark = []; const raw = [...this.mats.values()]; this.mats = new Map();
+    this.group = group; group.updateMatrixWorld(); const wait = [[], []]; this.world.traverse(o => { if (fits(o)) { const c = colours(o.material) ? 1 : 0; wait[c].push(o); } }); const gl = this.r.getContext(), was = gl.getParameter(gl.VERTEX_ARRAY_BINDING), root = this.world; teach(this.r); this.crew = new Cuadrilla(this.r, gl.__reparte, lista); gl.bindVertexArray(null); this.meshes = []; this.dark = []; const raw = [...this.mats.values()]; this.mats = new Map();
     this.cards?.plan([...raw.map(m => { _b.makeEmpty(); for (const b of m.blocks) { _b.expandByPoint(_v.fromArray(b.x)); _b.expandByPoint(_v.fromArray(b.x, 3)); } return [m.mat, m.col, true, (_b.min.x + _b.max.x) / 2, (_b.min.z + _b.max.z) / 2, Math.max(_b.max.x - _b.min.x, _b.max.z - _b.min.z)]; }), ...wait.flatMap((L, c) => L.map(o => [o.material, c, o.receiveShadow, o.matrixWorld.elements[12], o.matrixWorld.elements[14], 0]))]);
     this.geo = []; this.pools.forEach((L, col) => { if (!L.length && !wait[col].length) return; let nv = 0, ni = 0, top = 0; for (const { c } of L) { c.v = nv; c.i = ni; nv += c.nv; ni += c.ni; top = Math.max(top, c.ni); }
       let gv = 6000, gi = 18000; for (const o of wait[col]) { gv += o.geometry.attributes.position.count; gi += o.geometry.index?.count ?? o.geometry.attributes.position.count; } const room = this.room[col] = { v: nv, i: ni, V: nv + gv, I: ni + gi, b: {} }; nv = room.V; ni = room.I;   // room for the guests, and some to spare for those that come later
@@ -79,6 +81,7 @@ export class Lote {
        if (H && !H(b.id) || thin?.has(b.mat.name)) continue; const q = b.x, s = b.s; if (keep && !keep(s[0], s[1], s[2], s[3]) || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); } }
       if (m.guests) for (const g of m.guests) { const q = g.x; if (!this.on[g.k] || thin?.has(g.mat.name) || !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; if (keep) { const s = round(g); if (!keep(s[0], s[1], s[2], s[3])) continue; } const w = g.o.doble, i = g.slot.i; if (!w) { L.put(i, g.ni); continue; } const e = g.o.matrixWorld.elements, dx = e[12] - x, dy = e[13] - y, dz = e[14] - z; if (Math.sqrt(dx * dx + dy * dy + dz * dz) * lens < w.D) L.put(i, w.a); else L.put(i + w.a, w.b); }   // near and far shapes: as aligera (js/objetos.js)
       m.mesh.visible = L.n > 0; }
+    const R = this.row ??= [...this.mats.values()].filter(m => !m.mat.transparent).sort((a, b) => a.mat.id - b.mat.id), O = this.opaque ??= []; O.length = 0; for (const m of R) if (m.list.n) O.push(m); this.crew.arrange(O);
   }
   /** The pieces whose shadow can fall in the map of this light. */
   shade(light) {
@@ -91,7 +94,7 @@ export class Lote {
     const e = c.matrixWorld.elements; return h + '|' + e[4].toFixed(5) + ',' + e[5].toFixed(5) + ',' + e[6].toFixed(5) + ',' + e[12].toFixed(3) + ',' + e[13].toFixed(3) + ',' + e[14].toFixed(3) + ',' + c.right + ',' + sh.mapSize.x;   // what it is made of: as long as this is the same, so is the shadow
   }
   /** Everything visible, for the shaders to be asked for and the first sending. */
-  all(on) { for (const m of this.meshes ?? []) m.visible = on; }
+  all(on) { for (const m of this.meshes ?? []) m.visible = on; for (const m of this.mats.values()) m.tail = null; }
   dispose() { this.dead = true; const gl = this.r.getContext(); for (const b of this.bufs) gl.deleteBuffer(b); this.bufs.length = 0; this.guests.clear(); this.still?.dispose(); for (const g of this.riders) MUEVE.back(g.lane); this.riders.clear(); this.cards?.dispose(); }
 
   // ---------- the guests ----------
@@ -107,7 +110,7 @@ export class Lote {
   enlist(Q) { this.mark = Q.mark; const G = this.guests, was = new Set(G.keys()); Q.list.forEach((o, k) => { if (!o.isMesh || !fits(o)) return; was.delete(o); const g = G.get(o); if (g) g.k = k; else G.set(o, { o, k, in: false, still: 0, lane: 0, late: true, nv: o.geometry.attributes.position.count, x: new Float64Array(6) }); }); for (const o of was) { const g = G.get(o); this.out(g); this.leave(g); G.delete(o); }
     const in_ = new Uint8Array(Q.list.length), L = this.loose = []; Q.list.forEach((o, k) => { const a = Q.up[k]; if (a >= 0 && in_[a]) { in_[k] = 1; return; } if (G.has(o) && !o.children.length) return; if (o.isMesh || o.isLight || o.isSprite || o.isPoints || o.isLine || o.isLOD || o.updateMatrixWorld !== OWN.updateMatrixWorld) { in_[k] = 1; L.push(k); } }); }
   /** While the picture is drawn: three.js goes through all the things of the place, once for the picture and once for the shadow, and nearly all of them are pieces of an order. It is shown only those that are not. */
-  brief() { const g = this.group; if (!this.done || this.off || this.real || !this.loose) return; const L = g.quieto.list, V = this.on, F = this.flat ??= []; F.length = 0; for (const k of this.loose) if (V[k]) F.push(L[k]); for (const q of this.guests.values()) if ((!q.in || q.lane) && V[q.k] && !q.o.children.length) F.push(q.o); this.real = g.children; g.children = F; }
+  brief() { const g = this.group; if (!this.done || this.off || this.real || !this.loose) return; const { list: L, up } = g.quieto, V = this.on, F = this.flat ??= []; F.length = 0; for (const k of this.loose) if (up[k] < 0 || V[up[k]]) F.push(L[k]);   /* whether it is seen itself is asked by three.js: the orders come and go after the rest was looked at */  for (const q of this.guests.values()) if ((!q.in || q.lane) && V[q.k] && !q.o.children.length) F.push(q.o); this.real = g.children; g.children = F; }
   full() { if (this.real) { this.group.children = this.real; this.real = null; } }
   /** Whom one could see at all: nobody whose parent is put away. */
   look(Q) { const L = Q.list, up = Q.up, n = L.length; if (!this.on || this.on.length < n) this.on = new Uint8Array(n + 64); const V = this.on; for (let i = 0; i < n; i++) V[i] = L[i].visible && (up[i] < 0 || V[up[i]]) ? 1 : 0; }
@@ -135,7 +138,7 @@ export class Lote {
   /** It is drawn by itself again. */
   out(g) { if (!g.in) return; g.in = false; if (g.lane) { MUEVE.back(g.lane); g.lane = 0; this.riders.delete(g); } g.o.layers.mask = g.mask; g.m.guests.delete(g); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); }
   /** The one order that a material goes in, its own or that of its team (js/fichas.js), and its line in the table of the team; made now if nobody had it. */
-  of(mat, col, light) { const r = this.cards?.of(mat, col, light), M = r ? r.team.mat : mat, key = r ? M.uuid : mat.uuid + (col ? '|c' : '') + (light ? '' : '|n'); let m = this.mats.get(key); if (!m) { this.mats.set(key, m = { mat: M, col, blocks: [], list: new List(8), by: new Map() }); m.mesh = this.geo[col].mesh(this.geo[col].all, M, m.list, 'lote'); m.mesh.receiveShadow = !!r || light; this.meshes.push(m.mesh); } return [m, r?.row ?? 0]; }
+  of(mat, col, light) { const r = this.cards?.of(mat, col, light), M = r ? r.team.mat : mat, key = r ? M.uuid : mat.uuid + (col ? '|c' : '') + (light ? '' : '|n'); let m = this.mats.get(key); if (!m) { this.mats.set(key, m = { mat: M, col, blocks: [], list: new List(8), by: new Map() }); m.mesh = this.geo[col].mesh(this.geo[col].all, M, m.list, 'lote'); m.mesh.receiveShadow = !!r || light; M._cuad ??= new Ficha(M, true); m.mesh.onAfterRender = (r, scene, cam, g, mat) => { next = null; if (!M.transparent) this.crew.after(m, scene, cam, mat); }; this.meshes.push(m.mesh); this.row = null; } return [m, r?.row ?? 0]; }
   /** A piece of stone takes its place in an order. */
   seat(m, b) { m.blocks.push(b); const T = m.by.get(b.c.id); if (T) T.push(b); else m.by.set(b.c.id, [b]); }
   /** The order for the shadow of a material that has holes, or two sides: it needs its own picture. */

@@ -11,6 +11,7 @@ import { quieto } from './quieto.js';
 import * as PLIEGO from './pliego.js';
 import { gentio } from './gentio.js';
 import { stride } from './zancada.js';
+import { ahorra } from './pases.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
 
@@ -215,7 +216,7 @@ export class Gfx {
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
     composer.addPass(this.finalPass = new EffectPass(this.camera, this.bloom, this.grade, this.tone, this.finish));
     this.up = null; if (Q.screen) composer.addPass(this.up = new Nitido());   // phones: drawn small, shown sharp
-    this.applyMood(); this.warmPost();
+    ahorra(r, composer, this.renderPass); this.applyMood(); this.warmPost();
   }
 
   /** The shaders of the picture's finish, asked for at the very start: the driver makes them while the rest of the game loads. */
