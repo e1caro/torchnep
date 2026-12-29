@@ -240,7 +240,7 @@ export default {
       const o = new Obra(w, 42.7, 7.8); for (let i = 0; i < 9; i++) o.box('madera', 38.3 + i * 1.1, 4.82, 7.8, 0.2, 0.26, B - A, 'u'); for (const [z, s] of [[A, 1], [B, -1]]) o.box('azulejoA', 42.7, 0.48, z + s * 0.015, X1 - X0, 1.3, 0.03, 'db').box('albero', 42.7, 1.78, z + s * 0.025, X1 - X0, 0.09, 0.05);
       // the long chest of drawers for the vestments, under a dark picture
       o.box('madera', 42.7, 0.48, 3.45, 5.2, 1.0, 0.85).box('madera', 42.7, 1.48, 3.45, 5.4, 0.07, 0.95).solid(42.7, 0.48, 3.45, 5.3, 1.1, 0.9); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 40.75 + i * 1.3, y = 0.56 + j * 0.3; o.box('madera', x, y, 3.89, 1.18, 0.25, 0.04, 'b'); for (const s of [-1, 1]) o.lathe('bronce', x + s * 0.32, y + 0.1, 3.93, [[0.03, 0], [0.03, 0.02], [0, 0.03]], 8); } o.put();
-      H.sac = [candle(null, 40.6, 2.05, 3.85, { intensity: 0.5, range: 7 }), candle(null, 44.8, 2.05, 3.85, { intensity: 0.5, range: 7 })]; w.add(P.vela({ n: 3 }), 40.6, 3.4, 0, 1.55); w.add(P.vela({ n: 3, seed: 2 }), 44.8, 3.4, 0, 1.55);
+      w.add(P.vela({ n: 3 }), 40.6, 3.4, 0, 1.55); w.add(P.vela({ n: 3, seed: 2 }), 44.8, 3.4, 0, 1.55);
       w.door('sacristia', K.door({ w: 1.06, h: 2.26, kind: 'studded', t: T - 0.1, frame: 'marmol' }), X0 - T / 2, 11.85, 90, { y: 0.48, script: true });
       w.door('jardin', K.door({ w: 1.26, h: 2.46, kind: 'plank', t: T - 0.1 }), X1 + T / 2, 8.6, 90, { y: 0.48, script: true });
     }
@@ -281,7 +281,7 @@ export default {
       p('arca', 43, 12.2, 0.48, 180); p('arcaPie', 43, 11.25, 0.48, 0); p('camArca', 41.5, 10.2, 1.75); p('arcaF', 43, 11.85, 0.9); p('arcaMadeja', 41.6, 11.0, 0.48, 60); p('manaraS', 45.0, 10.4, 0.48, -110);
       p('libro', 41, 6.9, 0.48, 180); p('manaraL', 42.35, 6.4, 0.48, -115); p('madejaL', 39.7, 6.5, 0.48, 130); p('camPagina', 41, 6.75, 2.5); p('pagina', 41, 6.08, 1.56); p('camLibro', 43.25, 5.0, 2.0); p('camHueco', 41.1, 6.42, 1.98); p('hueco', 40.8, 6.1, 1.575);
       p('mesaFe', 45.4, 6.6, 0.48); p('manaraM', 45.4, 5.75, 0.48, 0); p('feEspe', 44.5, 7.75, 0.48, 150); p('feMadeja', 43.6, 7.0, 0.48, 100); p('feMurillo', 46.6, 7.4, 0.48, -125); p('feValdes', 46.75, 6.1, 0.48, -90); p('eusebioS', 42.9, 8.9, 0.48, 120); p('camFe', 43.4, 8.5, 1.95); p('papel', 45.3, 6.75, 1.26); p('camPapel', 45.34, 7.15, 1.86);
-      p('jardin', 49.2, 8.6, 0, 90); p('camRosal', 48.8, 11.4, 2.3); p('rosal', 57.4, 13.4, 0.7); p('losaCano', 57.2, 13.1, 0); p('losaPie', 57.2, 11.7, 0, 0); p('manaraR', 58.5, 12.4, 0, -70); p('camLosaC', 54.9, 10.4, 1.7); p('madejaR', 56.4, 11.3, 0, 40);
+      p('jardin', 49.2, 8.6, 0, 90); p('camRosal', 48.8, 11.4, 2.3); p('rosal', 57.4, 13.4, 0.7); p('losaCano', 57.2, 13.1, 0); p('losaPie', 57.2, 11.7, 0, 0); p('manaraR', 58.5, 12.4, 0, -70); p('camLosaC', 54.9, 9.75, 1.95); p('madejaR', 56.4, 11.3, 0, 40);
       p('canoIn', 51.6, 9.3, -4, 90); p('canoMedio', 62, 9.3, -4, 90); p('canoFin', 72.6, 9.3, -4, 90); p('camCano', 66.5, 9.45, -2.75); p('paqui', 56.6, 27.2, 0, -90);
       w.zone('iglesia', 1.2, 1.2, 37.3, 12.6); w.zone('sacristia', 37.9, 3, 47.5, 12.6);
     }
@@ -293,22 +293,24 @@ export default {
       H.losa = live(w, slab(w), 27.2, 0.022, 14.6); for (const [a, b, c, d] of [[27.2, 13.46, 1.62, 0.09], [27.2, 15.74, 1.62, 0.09], [26.435, 14.6, 0.09, 2.36], [27.965, 14.6, 0.09, 2.36]]) box('marmol', c, 0.03, d, a, 0.015, b, 0, deco);
       // the scales, and what goes on them, forgotten along the pews
       H.balanza = set(scales(w), 'balanza', 0, 35); w.blocker([0.7, 1.4, 0.6], [w.points.balanza.x, 0.7, w.points.balanza.z], 35); H.pesos = {}; const seat = 0.472;
-      for (const [k, i, s, t] of [['pan', 1, -1, 0.9], ['calavera', 6, -1, -1.1], ['misal', 5, 1, -1.2], ['candelabro', 3, 1, 1.0], ['zapatilla', 4, -1, 1.25], ['mitra', 2, 1, -0.7]]) { const x = 9.6 + i * 1.45 + 0.02, z = CZ + s * 2.75 + t; H.pesos[k] = { g: live(w, WEIGHTS[k].make(w), x, seat, z, 90 + 40 * s), at: [x, seat, z], rot: 90 + 40 * s, n: WEIGHTS[k].n, name: WEIGHTS[k].name }; w.point('peso_' + k, x - 0.55, z, 0, 90); }
+      for (const [k, i, s, t] of [['pan', 1, -1, 1.05], ['calavera', 6, -1, -1.1], ['misal', 5, 1, -1.2], ['candelabro', 3, 1, 1.0], ['zapatilla', 4, -1, 1.25], ['mitra', 2, 1, -1.1]]) { const x = 9.6 + i * 1.45 + 0.02, z = CZ + s * 2.75 + t; H.pesos[k] = { g: live(w, WEIGHTS[k].make(w), x, seat, z, 90 + 40 * s), at: [x, seat, z], rot: 90 + 40 * s, n: WEIGHTS[k].n, name: WEIGHTS[k].name }; w.point('peso_' + k, x - 0.55, z, 0, 90); }
       H.arca = set(chest(w), 'arca', 0.48, 180); { const g = P.farol({ kind: 'wall' }); for (const l of g.userData.lights) l.intensity *= 0.5; w.add(g, 43, 12.6, 180, 2.95); } H.atril = live(w, lectern(w), 41, 0.48, 6.1, 0); w.blocker([0.95, 1.3, 0.75], [41, 1.1, 6.1], 0);
       { const q = w.points.mesaFe; { const t = new Obra(w, q.x, q.z); t.box('madera', q.x, 1.2, q.z, 1.7, 0.055, 0.86).box('madera', q.x, 1.09, q.z, 1.54, 0.11, 0.7, 'ud').box('madera', q.x, 0.62, q.z, 1.5, 0.05, 0.05); for (const a of [-1, 1]) { t.box('madera', q.x + a * 0.72, 0.6, q.z, 0.05, 0.05, 0.6); for (const b of [-1, 1]) t.lathe('madera', q.x + a * 0.72, 0.48, q.z + b * 0.3, [[0.045, 0], [0.045, 0.1], [0.03, 0.13], [0.044, 0.2], [0.03, 0.28], [0.05, 0.42], [0.03, 0.54], [0.05, 0.58], [0.05, 0.64]], 10); } t.solid(q.x, 0.48, q.z, 1.7, 0.78, 0.86); t.put(); } H.fe = live(w, certificate(w), q.x - 0.06, 1.262, q.z + 0.06, 0); H.pluma = live(w, quill(w), q.x + 0.27, 1.3, q.z - 0.1, 30); live(w, inkwell(w), q.x + 0.27, 1.255, q.z - 0.1); w.add(P.vela({ n: 2, seed: 6 }), q.x - 0.36, q.z - 0.18, 0, 1.255); }
       // the garden: the stone over the pipe, a black hole under it with its ladder, and the roses
       H.tapa = live(w, trapdoor(w), 57.2, 0.045, 13.7, 180); box('negro', 0.96, 0.01, 0.96, 57.2, 0.018, 13.2, 0, deco); for (const x of [57.03, 57.37]) box('hierro', 0.03, 0.012, 0.9, x, 0.026, 13.2, 0, deco); for (let i = 0; i < 4; i++) box('hierro', 0.36, 0.012, 0.03, 57.2, 0.027, 12.85 + i * 0.22, 0, deco);
       const r = rng(31), L = (a, b, c, d, n, m) => { const o = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = lerp(a, b, n > 1 ? i / (n - 1) : 0.5) + (r() - 0.5) * 0.4, z = lerp(c, d, m > 1 ? j / (m - 1) : 0.5) + (r() - 0.5) * 0.4; if (![[52.4, 14.4], [62, 14.4], [62, 5.4]].some(q => Math.hypot(x - q[0], z - q[1]) < 0.8)) o.push([x, 0.4, z, 0.95 + r() * 0.6, (r() * 5) | 0]); } return o; };
-      roses(w, L(50.3, 54.7, 5.0, 6.2, 4, 2)); roses(w, L(59.8, 63.9, 5.0, 6.2, 4, 2)); roses(w, L(50.3, 54.8, 11.2, 17.2, 4, 4)); roses(w, L(59.7, 63.9, 11.2, 17.2, 4, 4));
-      w.add(P.candil(), 56.25, 13.75, 40, 0.012); candle(null, 56.25, 0.32, 13.75, { intensity: 0.7, range: 7 });   // the lantern Mañara left beside the stone
+      roses(w, [...L(50.3, 54.7, 5.0, 6.2, 4, 2), ...L(59.8, 63.9, 5.0, 6.2, 4, 2), ...L(50.3, 54.8, 11.2, 17.2, 4, 4), ...L(59.7, 63.9, 11.2, 17.2, 4, 4)]);
+      w.add(P.candil(), 56.25, 13.75, 40, 0.012);   // the lantern Mañara left beside the stone
       H.carried = Array.from({ length: 6 }, (_, i) => w.lamp([-60 - i, -50, 60], { color: COLD, intensity: 0, range: 7 }));   // for the lanterns of the Office (ch08b.js)
       // the pipe: a lantern somebody left at each end
-      for (const x of [54.5, 64, 72.2]) { w.add(P.candil(), x, 9.62, 0, -3.98); candle(null, x, -3.7, 9.55, { intensity: 0.5, range: 6.5 }); }
+      for (const x of [54.5, 64, 72.2]) { w.add(P.candil(), x, 9.62, 0, -3.98); }
       // to pick up
       for (const [x, z, y] of [[13.7, 15.2, 0], [12.4, 21.5, 0], [20.8, 38.9, 0], [9, 43.9, 0], [47.6, 29.4, 0], [25.2, 18.8, 0], [52.2, 9.2, 0], [62.8, 9.2, 0]]) w.pickup('orange', x, z, y);
       for (const [x, z, y] of [[8.2, 14.7, 0], [21.6, 44.6, 0], [2, 39.8, 0], [57.6, 30.6, 0], [23.6, 14, 0], [1.8, 1.8, 0], [36.6, 3, 0.48], [38.5, 3.8, 0.48], [65.3, 18.7, 0]]) w.pickup('duende', x, z, y);
       w.pickup('tile', 13.1, 17.9, 0, { codex: 'tile_ataud', n: 3 }); w.pickup('tile', 57.2, 18.6, 0, { codex: 'tile_rosales', n: 3 });
       stall(w, 'perdidos', 58.1, 27.2, -90, 4);
+      // white lime throws all the light back: indoors the lanterns burn low, so that the walls keep their colour
+      for (const l of w.lamps) { const { x, y, z } = l.pos; if (x < 0 || y < 0) continue; l.intensity *= x > 37.9 && x < 47.6 && z < 12.7 ? 0.62 : x > 48 && z < 19.4 ? (y > 1.5 ? 0.6 : 1) : z > 19.8 && x > 22.9 ? 0.8 : z > 13 && x < 22.9 ? (x < 7 ? 0.55 : 0.75) : z > 13 ? 0.75 : x < 6.5 && z > 6.9 ? 0.8 : 1; }
     }
   },
 };
