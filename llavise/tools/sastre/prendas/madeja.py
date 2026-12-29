@@ -39,7 +39,7 @@ def aljuba(C):
         q = np.array([p for n, e in G.p[f'manga_{l}'].b for p in e]); y = b[:, 1].mean() + .285; lados = [np.array(e) for n, e in G.p[f'manga_{l}'].b if n.startswith('cos')]; x = sorted(np.interp(y, *(e[np.argsort(e[:, 1])].T[::-1])) for e in lados); G.parches += [(f'manga_{l}', q, 1) for q in cose_letras([[x[0], y], [x[1], y]], 0, .0050, .012)]
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - 1.035) < .022), 0] = .93; return o   # where the sash goes
     from hace import pesos_falda
-    G.meta = dict(capas=['madeja_sudadera', 'madeja_zaraguelles'], color=(.09, .11, .35), dobladillo=['bajo', 'puno', 'centro'], propio0=True, tope0=.008, cae=240, goma=goma, sobre=.0035, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=2, pesos=pesos_falda(1.00, .86), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .78, B['X'][:, 1])),
+    G.meta = dict(capas=['madeja_sudadera', 'madeja_zaraguelles'], color=(.09, .11, .35), dobladillo=['bajo', 'puno', 'centro'], propio0=True, tope0=.008, cae=240, goma=goma, sobre=.0035, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=2, pesos=siglo17.pesos_abierto(1.00, .86, 1.00, .84, **{'del': .88}), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .78, B['X'][:, 1])),
         telas=[tj(('lana', ANIL)), tj(('saten', ORO))], niveles=[(.018, .026), (.045, .065), (.090, .120)]); return G
 
 
