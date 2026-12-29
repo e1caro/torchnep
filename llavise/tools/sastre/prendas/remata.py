@@ -48,6 +48,7 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None, con=()):   # m
         q['X'].append(X); q['T'].append(T + nx); q['TV'].append(z['TV'] + nv); q['V'].append(z['V']); q['W'].append(z['W'] + nx); q['pz'].append(z['pz'] + len(noms)); ns = [str(n) for n in z['piezas']]
         for k, P, r in getattr(g, 'puestos', []):     # a button on cloth that is left out is left out with it
             t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); p_ = (c * w[0][:, None]).sum(0); nada = 'oculta' in g.meta and float(np.asarray(g.meta['oculta'](k, p_[None]), float)[0]) > 0; nada or bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=int(mp[g.tela_boton])))
+        for k, P, e, tl, gi in getattr(g, 'llaves', []): t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); c = X[T[t[j[0]]]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=e, tela=int(mp[tl]), llave=gi))     # a key hung there: size, metal, how it is turned
         for k, P, tl in getattr(g, 'parches', []):   # something flat sewn on: an outline on the pattern
             par.append(dict(pieza=f'{f}_{k}', P=np.asarray(P, float).tolist(), tela=int(mp[tl])))
         for k, P, la, tl in getattr(g, 'flecos', []): fle.append(dict(pieza=f'{f}_{k}', P=np.asarray(P, float).tolist(), largo=la, tela=int(mp[tl])))   # fringe along a line of the pattern
@@ -60,7 +61,7 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None, con=()):   # m
         os.makedirs(f'{sale}/{nombre}', exist_ok=True); oc = np.full(len(p), -1, np.float32); cp = np.zeros(len(p), np.float32)   # for the second half: what is hidden, and how far out each point lies
         for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = (lambda a: np.where(a, 1, -1) if a.dtype == bool else a)(np.asarray(g.meta['oculta'](k0, B['X'][m]))) if 'oculta' in g.meta else -1; ca = g.meta.get('capa', 0); cp[m] = ca if not callable(ca) else ca(k0, B['X'][m]) if ca.__code__.co_argcount > 1 else ca(k0)
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); np.array([noms.index(k) for k in p], np.uint8).tofile(f'{sale}/{nombre}/{zona.i}_pieza.bin'); open(f'{sale}/{nombre}/piezas.txt', 'w').write(' '.join(noms)); zona.i += 1; return o
-    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, cosido=[[chr(97 + i) + '_', chr(97 + j) + '_'] for i, g in enumerate(Gs) for j, h in enumerate(Gs) if g.meta.get('cosido') == h.n], pies=tl_(media) if media else None, cortada=any(g.meta.get('cortada') for g in Gs)), open(f'{sale}/{nombre}/botones.json', 'w'))
+    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, cosido=[[chr(97 + i) + '_', chr(97 + j) + '_'] for i, g in enumerate(Gs) for j, h in enumerate(Gs) if g.meta.get('cosido') == h.n], pies=tl_(media) if media else None, cortada=any(g.meta.get('cortada') for g in Gs), mas={k: v for g in Gs for k, v in g.meta.get('mas', {}).items()}, tinte={chr(97 + i): (g.meta['tinte'], g.meta['dibujo']) for i, g in enumerate(Gs) if 'tinte' in g.meta}), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
     if any('dens' in g.meta for g in Gs): G.meta['dens'] = lambda k: de[k][0].meta['dens'](de[k][1]) if 'dens' in de[k][0].meta else (lambda P: np.ones(len(P)))   # finer where a garment asks for it
     if manda is None and len(Gs) == 1: manda = 0
@@ -90,6 +91,16 @@ def boton(p, n, r, lados, llano):
     a = np.cross(n, [0, 1., 0]); a /= np.linalg.norm(a); b = np.cross(n, a); t = np.arange(lados) * 2 * np.pi / lados; c = np.outer(np.cos(t), a) + np.outer(np.sin(t), b); A = [(1., -.0010, .10)] + ([] if llano else [(.80, r * .42, .75)]); X = np.vstack([p + c * r * q + n * h for q, h, _ in A] + [p + n * r * .62]); N = np.vstack([c * (1 - z) + n * z for _, _, z in A] + [n]); N /= np.linalg.norm(N, axis=1, keepdims=True); T = []; j = (np.arange(lados) + 1) % lados; i = np.arange(lados)
     for k in range(len(A) - 1): T += [np.c_[i, j, j + lados] + k * lados, np.c_[i, j + lados, i + lados] + k * lados]
     T.append(np.c_[i + (len(A) - 1) * lados, j + (len(A) - 1) * lados, np.full(lados, len(X) - 1)]); T = np.vstack(T); m = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); mal = (m * N[T].sum(1)).sum(1) < 0; T[mal] = T[mal][:, ::-1]; return X, N, T, np.vstack([c * 0 + np.c_[np.cos(t), np.sin(t), t * 0] * q for q, _, _ in A] + [[0, 0, 0]])[:, :2]
+
+
+def llave(p, n, e, gi, llano):
+    """an old key hanging by its ring from the edge at p; e: its size (1: 75 mm long)"""
+    ab = np.array([0, -1., 0]); a = np.cross(n, ab); a /= np.linalg.norm(a) + 1e-9; f = np.cross(a, ab); a, f = a * np.cos(gi) + f * np.sin(gi), f * np.cos(gi) - a * np.sin(gi); X, N, T = [], [], []
+    def malla(x, no, t): T.append(t + sum(map(len, X))); X.append(x); N.append(no)
+    m, k = (6, 3) if llano else (10, 4); u, v = np.meshgrid(np.arange(m) * 2 * np.pi / m, np.arange(k) * 2 * np.pi / k, indexing='ij'); u, v = u.ravel()[:, None], v.ravel()[:, None]; o = np.cos(u) * a + np.sin(u) * ab; no = np.cos(v) * o + np.sin(v) * f; i, j = np.divmod(np.arange(m * k), k); q = lambda i, j: (i % m) * k + j % k; malla(p + ab * .010 + o * .0115 + no * .0030, no, np.r_[np.c_[q(i, j), q(i + 1, j), q(i + 1, j + 1)], np.c_[q(i, j), q(i + 1, j + 1), q(i, j + 1)]])
+    m = 3 if llano else 5; u = (np.arange(m) * 2 * np.pi / m)[:, None]; o = np.cos(u) * a + np.sin(u) * f; i = np.arange(m); j = (i + 1) % m; malla(np.r_[p + ab * .023 + o * .0034, p + ab * .076 + o * .0032], np.r_[o, o], np.r_[np.c_[i, j, j + m], np.c_[i, j + m, i + m]])
+    for y, l in ((.060, .015), (.070, .012))[:1 if llano else 2]: c = np.array([[x, h, z] for x in (0, l) for h in (-.0032, .0032) for z in (-.0017, .0017)]); x = p + ab * y + c[:, :1] * a + c[:, 1:2] * ab + c[:, 2:] * f; g = c - c.mean(0); g = g / np.abs(g).max(0); g = g[:, :1] * a + g[:, 1:2] * ab + g[:, 2:] * f; malla(x, g / np.linalg.norm(g, axis=1, keepdims=True), np.array([[0, 1, 5], [0, 5, 4], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 3, 7], [1, 7, 5], [4, 5, 7], [4, 7, 6]]))
+    X, N, T = map(np.vstack, (X, N, T)); X = p + (X - p) * e; g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); mal = (g * N[T].sum(1)).sum(1) < 0; T[mal] = T[mal][:, ::-1]; return X, N, T, np.zeros((len(X), 2))
 
 
 def recorta(T, oc, D, *mas):
@@ -142,10 +153,11 @@ def ajusta(D, T, pz, q, i, debajo=False):
 
 def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
-    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); cortada = bot.get('cortada'); bot, par, fle, pie, cos = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'), bot.get('cosido', []); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); cortada, mas, tin = bot.get('cortada'), bot.get('mas'), bot.get('tinte'); bot, par, fle, pie, cos = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'), bot.get('cosido', []); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
     fina = dict(np.load(d.rstrip('/\\') + '.npz'))
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp, pz = r('oculta', np.float32, 1), r('capa', np.float32 if os.path.getsize(f'{d}/{i}_capa.bin') == os.path.getsize(f'{d}/{i}_oculta.bin') else np.uint8, 1).astype(np.float32), r('pieza', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
+        if i == 0 and tin: import tinte; [tinte.pinta_tinte(d, D, pz, open(f'{d}/piezas.txt').read().split(), dib, fn) for fn, dib in tin.values()]     # c.png: the dye of a garment that draws its own (one to a file)
         T, oc, cp, pz = recorta(T, oc, D, cp, pz); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; T, *aj = ajusta(D, T, pz[u], fina, i, meta.get('orden', 1) <= 1); D['pos'] = D['pos'] + D['nor'] * (cp[u] * (.0014, .0034, .010)[i])[:, None].astype(np.float32); u2, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u2] for k, v in D.items()}; u = u[u2]
         for a, b in cos: # cosido: the edge where a garment was cut away under another is sewn to that one, point on point, so that the two hang and swing as one cloth
             no = np.array(open(f'{d}/piezas.txt').read().split())[pz[u]]; ea, eb = (np.char.startswith(no, x) for x in (a, b)); ed_ = np.flatnonzero(ea & (np.abs(oc[u]) < 1e-5)); eb = np.flatnonzero(eb); q, j = cKDTree(D['pos'][eb]).query(D['pos'][ed_]); m = q < .11; ed_, j = ed_[m], eb[j[m]]
@@ -154,7 +166,7 @@ def remata(d):
         arbol = cKDTree(D['pos']); n0 = len(T)
         if i < 2:
             for b in bot:
-                p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
+                p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = llave(p, n, b['r'], b['llave'], i > 0) if 'llave' in b else boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[D['col'][k, 0] if 'llave' in b else 0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
                 for a, v in dict(pos=X, nor=N, uv0=liso + q * 8 / R, uv1=q * b['r'], col=c, jo=np.repeat(D['jo'][k:k + 1], m, 0), we=np.repeat(D['we'][k:k + 1], m, 0)).items(): D[a] = np.vstack([D[a], v.astype(D[a].dtype)])
         if par: # flat things sewn on: they lie on the light mesh itself, with its folds, weights and looseness
             from patron import donde
@@ -179,6 +191,7 @@ def remata(d):
         for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
         T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons; inside the fine cloth at most (99 %) {aj[0] * 1000:.1f} mm, now {aj[1] * 1000:.1f}")
     if cortada: meta['cortada'] = True     # what is hidden was cut here: the game cuts no more of it (mete.mjs must hand the mark on)
+    if mas: meta['mas'] = mas     # what the game is told besides: forro (which of the telas its inside is), estampa (a print), nudos (its share of the knots)
     json.dump(meta, open(d + '/meta.json', 'w'))
 
 
