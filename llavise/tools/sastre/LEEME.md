@@ -149,4 +149,17 @@ A piece may also be given its own values as a dictionary with the same keys. The
 | the garment below comes through when an arm moves | the two follow the arm by different amounts | the same weights where they overlap (`pesos_capa` serves short and long capes) |
 | one side of a sleeve is torn off | a function made in a loop took the last value of the loop | bind it: `lambda P, fin=fin: ...` |
 
-Trousers and hoods have not been made yet with this shop. The first to need something the tools lack: say so, and it goes in here.
+## What Espe's work clothes taught (`prendas/espe.py`)
+
+- **A sharp fold needs a seam line.** The light meshes only keep the edge of a fold if they have points all along it; if not, it shows saw teeth. Cut the piece at the fold, sew it again and put that edge in `sin_costura`, so that no stitches are drawn. Her hood is cut twice: where it rolls over at the neck, and at the bottom of the bag.
+- **What lies on another garment must begin above it**, by the height at which the cloth below really stands, not by its height over the body. If it dips in, it comes out again in teeth.
+- **Held points take their place from the pattern**, `G.p[piece].pone(M['V'][points])`, never from `X`: that comes from the coarser step, and each step slips a few millimetres. Her sock had slid down a centimetre.
+- **Bands sewn on top**: on a light mesh the cloth below comes through them. `remata_` lets the points of that cloth down 1, 6 and 8 mm by level, only where the band covers them.
+- **Wear**: `G.meta['gasto'](piece, points)` gives a factor for the shade: 1 for clean cloth, .8 on a seam, .64 at the darkest of her cuffs, uneven along them so that it does not look like a painted line.
+- **A garment that goes from below the knee to the neck** (socks, trousers and top in one file) must not be of class `fija`: `js/ropa.js` takes it for a whole dress with stockings and clears the old body from its lowest edge up, boots included. Hers is `cuerpo`.
+- **`Calf` in `tapa` of `lista.json`** clears everything above 13.5 cm: not for whoever wears tall boots.
+- **Look at each garment standing, running, sitting, kneeling and with the phone files** (`&tex=512`). The torn boot and the bits missing in the bands only showed there.
+
+## The ZOZO solver: closed for now
+
+We tried the contact solver of ZOZO (`zozo.py` writes its input) on two capes. Ortiz's took 112-187 s and the Inquisitor's 92-117 s, with at most 592 MB of the card. The cloth never went through itself, but the capes flared while standing and had torn edges, so both stay with `cose.py`. Try it again for a garment with many layers in contact that `cose.py` cannot keep apart.
