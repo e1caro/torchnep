@@ -125,7 +125,7 @@ export default {
       w.add(pipe(T, M.negro, G, rad, h), x, z, 90 + (r() - 0.5) * 14, TERR + (row > 1 ? 0.3 : 0));
     }
     for (let i = 0; i < 16; i++) { const z = -13 - i * 2.35, h = 1.2 + r() * 2.2; w.box('piedraHumeda', [2.2 + r() * 1.6, h, 2.7], [-36.4 + r() * 0.6, TERR + h / 2 - 0.2, z], r() * 50, { tilt: [r() * 0.3 - 0.15, r() * 0.3 - 0.15], collide: false }); }   // the rock it grows out of
-    w.blocker([5.2, 6, 15.5], [-35.4, TERR + 3, -42.2]); w.blocker([5.2, 6, 9.6], [-35.4, TERR + 3, -17]);
+    w.blocker([4.2, 6, 15.5], [-35.95, TERR + 3, -42.2]); w.blocker([4.2, 6, 9.6], [-35.95, TERR + 3, -17]);
     H.organLamps = [w.lamp([-28.6, TERR + 2.6, -23.4], { intensity: 0, range: 12 }), w.lamp([-28.6, TERR + 2.6, -30.6], { intensity: 0, range: 12 }), w.lamp([-32.5, TERR + 9, -19], { intensity: 0, range: 14 }), w.lamp([-32.5, TERR + 9, -36], { intensity: 0, range: 14 })];
     for (const z of [-22.6, -31.4]) w.add(P.vela({ n: 9, seed: z | 0 }), -29.6, z, 90, TERR);
     // the three lamps the Office puts on it

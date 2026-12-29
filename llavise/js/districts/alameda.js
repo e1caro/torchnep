@@ -19,7 +19,7 @@
 // drum { x, z, v, push, set(z), step(dt) }, reeds [{ x, z, r }] where a boat is hidden, trunks: the drowned poplars [x, z].
 // The chapter calls tick for ever.
 import * as THREE from 'three';
-import { vault, stall, clutter, houseRow, wallRun } from './lib.js';
+import { vault, stall, clutter, houseRow, wallRun, linde } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
 import { loadStatue } from '../estatuas.js';
 import { rng } from '../core.js';
@@ -75,15 +75,15 @@ function plan(map, L) {
 function shore(w, ring, land, open, { stone = false, drop = 1.5 } = {}) {
   const R = area(ring) * land > 0 ? ring : [...ring].reverse(), n = R.length, M = w.M;           // walking the ring, the water is on the left hand
   const N = R.map((p, i) => { const a = R[(i + n - 1) % n], b = R[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = hypot(dx, dz) || 1; return [-dz / L, dx / L]; });
-  let u = 0; for (let i = 0; i < n; i++) {
+  const seen = new Set(); let u = 0; for (let i = 0; i < n; i++) {
     const a = R[i], b = R[(i + 1) % n], na = N[i], nb = N[(i + 1) % n], L = hypot(b[0] - a[0], b[1] - a[1]), P = [], U = [], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, l = (p, q, t, y) => [p[0] + q[0] * t - x, y, p[1] + q[1] * t - z];
     const rows = stone ? [[0, 0.004], [0.02, BED]] : [[-0.5, 0.012], [0, 0.03], [0.35, -0.12], [drop, BED]];
     for (let k = 1; k < rows.length; k++) quad(P, U, l(a, na, ...rows[k - 1]), l(b, nb, ...rows[k - 1]), l(b, nb, ...rows[k]), l(a, na, ...rows[k]), [u, k - 1], [u + L, k - 1], [u + L, k], [u, k]);
     const g = new THREE.Group(); g.add(new THREE.Mesh(geo(P, U), stone ? M.piedraHumeda : M.tierra)); w.add(g, x, z);
     if (stone) w.box('piedra', [L + 0.12, 0.14, 0.42], [x - (na[0] + nb[0]) * 0.09, 0.05, z - (na[1] + nb[1]) * 0.09], atan2(-(b[1] - a[1]), b[0] - a[0]) / RAD, { collide: false });
-    // the invisible rail, in pieces of about a metre
-    const m = max(1, ceil(L)), rot = atan2(-(b[1] - a[1]), b[0] - a[0]) / RAD; let from = -1;
-    for (let k = 0; k <= m; k++) { const t = (k + 0.5) / m, free = k === m || open(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if (!free && from < 0) from = k; if (free && from >= 0) { const t0 = from / m, t1 = k / m, c = (t0 + t1) / 2; w.blocker([L * (t1 - t0) + 0.1, 1.3, 0.24], [a[0] + (b[0] - a[0]) * c, 0.6, a[1] + (b[1] - a[1]) * c], rot, { nav: false }); from = -1; } }
+    // nobody passes here: stakes and rope on the mud, posts and chain on the stone, in pieces of about a metre
+    const m = max(1, ceil(L)); let from = -1;
+    for (let k = 0; k <= m; k++) { const t = (k + 0.5) / m, free = k === m || open(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if (!free && from < 0) from = k; if (free && from >= 0) { const t0 = from / m, t1 = k / m; linde(w, [t0, t1].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]), { kind: stone ? 'cadena' : 'estaca', y: stone ? 0.1 : 0, seen }); from = -1; } }
     u += L;
   }
 }

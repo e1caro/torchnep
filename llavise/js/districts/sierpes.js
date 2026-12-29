@@ -81,9 +81,11 @@ export default {
     };
     /** A front on a hinge. dir -1: hinged at its left edge, 1: at its right. */
     const fold = (L, wd, id, dir = 1) => {
-      L.box('piedraHumeda', [wd, 8, 0.6], 0, 4, -1.9); const piv = G(), hs = K.house({ w: wd - 0.1, d: 1.2, floors: 2, style: 'feria', seed: ++seed, lit: 0.6, lantern: false }); hs.position.set(-dir * wd / 2, 0, -0.65); piv.add(hs); piv.name = 'fold' + id; piv.userData.dynamic = true;
+      L.box('piedraHumeda', [wd, 8, 0.6], 0, 4, -1.9); const piv = G(), hs = K.house({ w: wd - 0.1, d: 1.2, floors: 2, style: 'feria', seed: ++seed, lit: 0.6, lantern: false }); hs.position.set(-dir * wd / 2, 0, -0.65); piv.add(hs); piv.name = 'fold' + id; piv.userData.dynamic = piv.userData.moves = true;
       const part = G(); part.add(piv); const h = L.add(part, dir * wd / 2, 0), o = h.dyn('fold' + id), [hx, hz] = L.at(dir * wd / 2, 0), [ex, ez] = L.at(dir * wd / 2, wd / 2);
-      H.folds.push({ id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd });
+      const [rx, rz] = L.at(0, -0.6), rest = { size: [wd - 0.2, 5, 1.1], pos: new THREE.Vector3(rx, 2.5, rz), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), L.f * Math.PI / 180) };
+      const f = {}; f.stand = on => { if (on && !f.k0) f.k0 = w.phys.addKinematic(rest.size, rest.pos, rest.quat); else if (!on && f.k0) { w.phys.removeKinematic(f.k0); f.k0 = null; } }; f.stand(true);      // solid in its place until it folds
+      H.folds.push(Object.assign(f, { id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd }));
     };
     const toldo = (x, z, len, width, rot = 0, y = 6.3) => w.add(P.toldoCalle({ len, width, y, seed: ++seed }), x, z, rot);
     const sign = (L, text, lx, y, o, lz = 0.05) => L.add(letrero(text, o), lx, lz, 0, y);

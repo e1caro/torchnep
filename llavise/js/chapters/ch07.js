@@ -26,7 +26,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _p
 function relight(g, l) {
   const gfx = g.eng.gfx, i = g.world.lamps.indexOf(l), k = l.intensity, glow = gfx.glow?.geometry.attributes, pools = gfx.pools; if (!glow || i < 0 || i >= glow.position.count) return;
   glow.position.setXYZ(i, l.pos.x, l.pos.y, l.pos.z); glow.size.setX(i, k); glow.position.needsUpdate = glow.size.needsUpdate = true;
-  const h = Math.max(0.5, l.pos.y - (l.ground ?? 0)), r = Math.min(11, Math.max(2.5, h * 2.6)) * (0.8 + 0.4 * k);
+  const h = Math.max(0.5, l.pos.y - (l.ground ?? 0)), r = Math.min(Math.min(11, Math.max(2.5, h * 2.6)) * (0.8 + 0.4 * k), (l.reach ?? 9) * 2);
   if (pools) { pools.setMatrixAt(i, _m.compose(_p.set(l.pos.x, (l.ground ?? 0) + 0.03, l.pos.z), _q, _s.set(r, 1, r))); pools.setColorAt(i, _c.set(l.color ?? COLD).multiplyScalar(0.55 * Math.min(1.2, Math.max(0.25, 3.5 / h)) * k)); pools.instanceMatrix.needsUpdate = true; if (pools.instanceColor) pools.instanceColor.needsUpdate = true; }
   for (const p of gfx.pool ?? []) if (p.userData.lamp === i) { p.position.copy(l.pos); p.color?.set(l.color ?? COLD); p.userData.base = k * 16; }
 }
@@ -97,7 +97,8 @@ export default {
     const H = g.world.handles, F = g.flags; g.player.hiddenFrom = null;
     if ((F.keys ?? 0) < 3) g.flag('keys', 3); if (!F.candil) g.flag('candil', true); if (!F.by_ear) g.flag('by_ear', true); g.flag('keys_taken', false); g.eng.game.hudCounts();
     world(g); marks(g); H.jars.esc4.visible = false; poseCart(g, -15.6);
-    wall(g, 'kGap', [3.4, 2.4, 0.4], at(g, 'B', 32.1, 1.1, 0)); wall(g, 'kBar', [3, 2.4, 0.3], at(g, 'B', 3.6, 1.2, 0)); wall(g, 'kCar', [2.4, 1.9, 1.5], [-15.6, 0.95, 0]);
+    wall(g, 'kGap', [3.4, 2.4, 5.5], at(g, 'B', 29.45, 1.1, 0));   // all of the missing stretch, from the edge of the planks
+    wall(g, 'kBar', [3, 2.4, 0.3], at(g, 'B', 3.6, 1.2, 0)); wall(g, 'kCar', [2.4, 1.9, 1.5], [-15.6, 0.95, 0]);
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     folk(g, 'grumete', 'grumete', 1668, 'm', 'Grumete'); folk(g, 'zahra', 'zahra', 1364, 'f', 'Zahra');
     g.spawn('guardia', 'familiar', 'guardiaC', { seed: 5, name: 'Familiar' }); g.spawn('guardia2', 'familiar', 'guardia2', { seed: 8, name: 'Familiar' });
@@ -251,7 +252,7 @@ export default {
           const mercy = !!g.flag('mercy_ortiz'), O = g.actor('ortiz');
           if (!mercy) {
             H.cuna.visible = false; g.sfx('crate', 'cunaPt'); g.shot(at(g, 'C', -11.4, 1.9, -56), at(g, 'C', -7.4, 0.7, -51.4), { fov: 54 }); const c = H.carro2, t0 = g.time;
-            await g.until(() => { const k = clamp((g.time - t0) / 0.9), q = k * k; c.position.z = -49.5 - 2.5 * q; c.position.y = Math.max(0, 0.52 - 0.85 * q); c.rotation.z = -0.316 * (1 - clamp((q - 0.45) * 4)); for (const r of c.userData.ruedas) r.rotation.z -= 0.09; return k >= 1; }, { label: 'cart2', bot: () => {} });
+            await g.until(() => { const k = clamp((g.time - t0) / 0.9), q = k * k; c.position.z = -49.5 - 2.5 * q; c.position.y = Math.max(0, 0.52 - 0.85 * q); c.rotation.z = -0.316 * (1 - clamp((q - 0.45) * 4)); for (const r of c.userData.ruedas) r.rotation.z -= 0.09; return k >= 1; }, { label: 'cart2', bot: () => {} }); c.userData.asienta?.();
             shatter(g, V(...at(g, 'C', -7.4, 0.9, -52.8)), 90); g.sfx('barrel', 'ortizP'); g.shake(0.5); g.burst(at(g, 'C', -7.4, 0.6, -52.8), { n: 60, color: 0xc9b79a, speed: 2, life: 1.6 }); O.teleport(g.pt(at(g, 'C', -8.9, 0, -53.6))); O.face(pl.pos); O.setPose('hurt'); await g.wait(1.6); g.release(); await g.say('golpe'); O.setPose(null);
           } else await g.say('quieta');
           await g.say('detenidas'); g.flag('keys_taken', true); g.eng.game.hudCounts();
@@ -269,7 +270,7 @@ function thread(g) {
 /** Into the barred cart and through the door she opened herself; and who stays behind. */
 async function furgon(g) {
   const w = g.world, H = w.handles, f = H.furgon, pl = g.player, m = g.actor('madeja'), B = g.actor('giganta'), roll = (x0, x1, sec) => { const t0 = g.time; return g.until(() => { const k = clamp((g.time - t0) / (g.bot ? 0.5 : sec)); if (f) f.position.x = x0 + (x1 - x0) * k; return k >= 1; }, { label: 'roll', bot: () => {} }); };
-  await g.fadeOut(0.6); g.sfx('gate_slam', 'benitezP'); g.sfx('lock_shut', 'benitezP'); H.carro2.visible = false; pl.char.root.visible = false; m.hide(true); g.actor('ortiz').teleport(g.pt(at(g, 'C', -5.2, 0, -50.2))); g.actor('ortiz').face(HALF); g.actor('benitez').teleport(g.pt(at(g, 'C', -4.6, 0, -53.9))); g.actor('benitez').face(HALF); for (const id of ['cia0', 'cia1', 'cia2', 'cia3']) g.despawn(id);
+  await g.fadeOut(0.6); g.sfx('gate_slam', 'benitezP'); g.sfx('lock_shut', 'benitezP'); H.carro2.visible = false; H.carro2.userData.asienta?.(); pl.char.root.visible = false; m.hide(true); g.actor('ortiz').teleport(g.pt(at(g, 'C', -5.2, 0, -50.2))); g.actor('ortiz').face(HALF); g.actor('benitez').teleport(g.pt(at(g, 'C', -4.6, 0, -53.9))); g.actor('benitez').face(HALF); for (const id of ['cia0', 'cia1', 'cia2', 'cia3']) g.despawn(id);
   for (const l of H.cerco) { l.intensity = 0; relight(g, l); } H.alarm = false; H.dentro.intensity = 1.1; relight(g, H.dentro); g.door('postigo').open(false); g.music('hilo');
   if (f) { f.visible = true; f.position.set(-9.4, 0, -52); f.rotation.y = HALF; }
   try {

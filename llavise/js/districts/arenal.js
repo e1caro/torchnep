@@ -11,7 +11,7 @@
 // nearer than Triana is: a wall with a walk on top (y 4.4) where the Office marches, and the Puerta Real at its east end (40, -47).
 // w.handles: map, boats, river, chain, capstan, column, rain, lamps, racks, pipes, tick(dt), arm(). The chapter calls arm() once and tick(dt) for ever.
 import * as THREE from 'three';
-import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
+import { houseRow, wallRun, vault, stall, clutter, linde } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
 
@@ -58,7 +58,7 @@ export default {
     const quay = (cx, len) => { const q = U2.quay({ len }); delete q.userData.pool; const h = w.add(q, cx, 0, 180), b = h.dyn('boat'); H.boats.push({ o: b, y: b.position.y, ph: cx, x: b.position.x }); return h; };
     H.quays = [quay(-15, 30), quay(10, 20), quay(36, 20)];
     // nobody walks off the edge, except down the steps
-    const lip = (x0, x1, z = -0.05, h = 1.3) => w.blocker([x1 - x0, h, 0.3], [(x0 + x1) / 2, h / 2, z], 0, { nav: false });
+    const lip = (x0, x1, z = -0.05) => linde(w, [[x0, z], [x1, z]], { kind: 'hierro' });
     lip(WEST, -30, -0.8); lip(-30, 0); lip(0, 18); lip(27, 49.6);
     w.blocker([0.3, 3, 1.0], [-30, 1.5, -0.4], 0, { nav: false });
 
@@ -84,7 +84,7 @@ export default {
     for (const [x, z, r] of [[-61.5, 31, 90], [-80.5, 31.5, -90], [-43.5, 4.6, 0], [-77, 6, 0]]) w.add(P.farol({ kind: 'post' }), x, z, r);
     // its chain goes over the quay to a pier at the edge, and from there over the water
     const QX = -47.6, QZ = -0.45; w.box('piedra', [1.5, 1.2, 1.1], [QX, 0.6, QZ]); w.box('piedraHumeda', [1.9, 2.6, 0.5], [QX, BED + 1.9, -1.05], 0, { nav: false }); put('hierro', [0.5, 0.5, 1.2], [QX, 0.86, QZ]);
-    { const x0 = TX + 6.2 * Math.sin(-TR * RAD), z0 = TZ - 6.2 * Math.cos(TR * RAD), dx = QX - x0, dz = QZ + 0.5 - z0, L = Math.hypot(dx, dz), h = 1.0; w.add(U2.chain({ len: L, sag: h - 0.1 }), x0, z0, Math.atan2(-dx, -dz) / RAD, h); w.blocker([0.8, 1.2, 5], [x0 + dx * 0.07, 0.6, z0 + dz * 0.07], Math.atan2(-dx, -dz) / RAD); w.blocker([0.8, 1.2, 4], [QX - dx * 0.055, 0.6, QZ - dz * 0.055], Math.atan2(-dx, -dz) / RAD); }
+    { const x0 = TX + 6.2 * Math.sin(-TR * RAD), z0 = TZ - 6.2 * Math.cos(TR * RAD), dx = QX - x0, dz = QZ + 0.5 - z0, L = Math.hypot(dx, dz), h = 1.0; w.add(U2.chain({ len: L, sag: h - 0.1, solid: true, floor: h }), x0, z0, Math.atan2(-dx, -dz) / RAD, h); }
 
     // ---------- the wall of the pipes: the organ of Santa Inés comes up for air ----------
     O.box('piedraHumeda', [1.4, 5.2, 15], [-56.6, 2.6, 8.4]); O.box('ladrillo', [1.5, 0.5, 15.2], [-56.6, 5.3, 8.4], 0, { collide: false });
@@ -99,7 +99,7 @@ export default {
       const glow = new THREE.Sprite(S.glowW.clone()); glow.material.userData.shared = true; { const [gx, gz] = O.at(-55.2, z); glow.position.set(gx, 1.5, gz); } glow.scale.setScalar(0.01); w.root.add(glow);
       H.pipes.push({ at: O.at(-54.9, z), tap: h.dyn('grifo' + i), glow, k: 0, turn: 0 }); O.point('tubo' + i, -54.6, z, null, -90);
     });
-    O.blocker([1.7, 2.4, 13.4], [-56.25, 1.2, 8.4]);
+    for (const z of PZ) O.blocker([0.8, 2.4, 1.0], [-55.65, 1.2, z]);
     O.add(P.farol({ kind: 'post' }), -52, 15.6, 0); O.point('maese', -52.6, 8.4, null, -90); O.point('camMaese', -50, 12.6, 2.0); O.point('mirMaese', -56, 7.2, 1.9);
     O.box('barro', [0.9, 0.16, 15], [-54.7, 0.0, 8.4], 0, { collide: false });
 
@@ -129,7 +129,7 @@ export default {
     for (const x of [AX0 - 0.1, AX1 + 0.1]) nput('ladrillo', [0.6, 1.4, 11], [x, 8.2, 25.9]);
     w.sign('Atarazanas', -26.8, 4.4, 20.2 + NZ, -90, { w: 1.1, h: 0.4 });
     // ribs of a galley nobody finished, on their slip, and the stalls of the Jueves that have set up between them
-    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) nput('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]); N.blocker([8.4, 2.0, 2.4], [6.6, 1, 26]);
+    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) N.box('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]);
     stall(N, 'telas', -21.4, 29.6, 180, 3); stall(N, 'ceramica', -13, 21.9, 0, 5); stall(N, 'llaves', -14.4, 29.7, 180, 8); stall(N, 'antiguedades', 11.4, 30, 180, 6); stall(N, 'fruta', -2, 21.9, 0, 9);
     for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
     clutter(N, -18.5, 21.6, { n: 3, kinds: ['cesta', 'caja'], seed: 12 }); clutter(N, 14.6, 28.6, { n: 3, kinds: ['barril', 'cantaro'], seed: 14 });
@@ -186,7 +186,7 @@ export default {
     // ---------- the mole ----------
     w.ground('losa', 18, -28, 27, 0.02); w.box('piedraHumeda', [9, 2.72, 28], [22.5, BED + 1.36, -14], 0, { nav: false }); w.ground('losa', 15, -41, 33, -28); w.box('piedraHumeda', [18, 2.72, 13], [24, BED + 1.36, -34.5], 0, { nav: false });
     const rail = (x0, z0, x1, z1, mat = 'piedraHumeda') => { const L = Math.hypot(x1 - x0, z1 - z0), r = Math.atan2(-(z1 - z0), x1 - x0) / RAD; w.box(mat, [L, 0.5, 0.34], [(x0 + x1) / 2, 0.25, (z0 + z1) / 2], r, { nav: false }); w.blocker([L, 1.5, 0.34], [(x0 + x1) / 2, 0.75, (z0 + z1) / 2], r, { nav: false }); };
-    rail(18.17, 0, 18.17, -28); rail(26.83, 0, 26.83, -12.4); rail(26.83, -15.6, 26.83, -28); rail(15.17, -28.1, 18.2, -28.1); rail(26.8, -28.1, 33, -28.1); rail(32.83, -28, 32.83, -41); rail(15.17, -28, 15.17, -32.6); rail(15.17, -35.4, 15.17, -41); rail(15, -40.83, 33, -40.83); w.blocker([0.3, 1.5, 3], [15.2, 0.75, -34], 0, { nav: false });
+    rail(18.17, 0, 18.17, -28); rail(26.83, 0, 26.83, -12.4); rail(26.83, -15.6, 26.83, -28); rail(15.17, -28.1, 18.2, -28.1); rail(26.8, -28.1, 33, -28.1); rail(32.83, -28, 32.83, -41); rail(15.17, -28, 15.17, -32.6); rail(15.17, -35.4, 15.17, -41); rail(15, -40.83, 33, -40.83); linde(w, [[15.2, -35.4], [15.2, -32.6]], { kind: 'hierro' });
     for (const [x, z] of [[18.9, -1.2], [26.1, -1.2], [18.9, -27], [26.1, -27]]) { w.box('piedra', [0.5, 0.9, 0.5], [x, 0.45, z]); put('hierro', [0.54, 0.06, 0.54], [x, 0.7, z]); }
     pile(24.9, -5.2, 90); pile(19.6, -11.9, 0); crate(25.6, -10.6, 1.2, 8); pile(23.3, -17.2, 4); crate(19.3, -20.4, 1.35, -6); crate(19.4, -20.3, 1, 20, 1.16); coil(25.7, -25.2); coil(24.9, -8.3);
     // the jetty on its east side, with the fog bell at the end of it and a gate to shut
@@ -202,16 +202,19 @@ export default {
     H.capstan = w.add(U2.capstan(), HX - 0.9, HZ, 90, 0.04); w.add(P.candil(), HX + 4.4, HZ - 1.6, -90, 1.5); put('piedra', [0.4, 0.1, 0.5], [HX + 4.5, 1.44, HZ - 1.6]);
     const lk = H.capstan.anchor('lock'), ca = H.capstan.anchor('chain'); w.point('cerrojo', lk.x, lk.z, lk.y); w.point('torno', lk.x + 1.0, lk.z, null, -90); w.point('casa', HX + 3.1, HZ + 1.2, null, -90); w.point('puertaCasa', HX + 2.6, HZ + 5.9, null, 0); w.point('casaM', 23.7, -31.7, null, 180);
     crate(HX + 3.9, HZ - 3.1, 0.9, 12); w.add(P.barril({}), HX - 3.6, HZ - 3.1, 0); coil(HX - 3.4, HZ + 2.9);
-    w.blocker([4.6, 1.3, 1.1], [HX - 3.7, 0.65, HZ]);
     // the chain: from the ring on the tower to the drum
-    const ta = V(QX, 0.86, QZ - 0.6), d = ca.clone().sub(ta), len = Math.hypot(d.x, d.z); const ch = w.add(U2.chain({ len, sag: 2.3 }), ta.x, ta.z, Math.atan2(-d.x, -d.z) / RAD, ta.y); H.chain = chainRig(ch.dyn('links')); w.point('cadenaMid', (ta.x + ca.x) / 2, (ta.z + ca.z) / 2, -1.1);
+    const ta = V(QX, 0.86, QZ - 0.6), d = ca.clone().sub(ta), len = Math.hypot(d.x, d.z); const yaw = Math.atan2(-d.x, -d.z), part = U2.chain({ len, sag: 2.3 }), ch = w.add(part, ta.x, ta.z, yaw / RAD, ta.y); H.chain = chainRig(ch.dyn('links'));
+    { const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(ta), K = []; for (const c of part.userData.solids) { const p = V(...c.pos).applyMatrix4(m); if (p.x > 15.4 && p.y > 0) K.push(w.phys.addKinematic(c.size, p, new THREE.Quaternion().setFromEuler(new THREE.Euler(c.rot[0], yaw, 0, 'YXZ')))); }      // in the house one does not walk through it, until it breaks
+      const off = f => (...x) => { for (const k of K.splice(0)) w.phys.removeKinematic(k); return f(...x); }; H.chain.gone = off(H.chain.gone.bind(H.chain)); H.chain.break = off(H.chain.break.bind(H.chain)); }
+    w.point('cadenaMid', (ta.x + ca.x) / 2, (ta.z + ca.z) / 2, -1.1);
 
     // ---------- racks of barrels at the head of the mole ----------
     for (const [i, x] of [[0, 20.5], [1, 24.5]]) {
       const g = new THREE.Group(), list = []; for (let k = 0; k < 7; k++) { const b = P.barril({ seed: 60 + i * 9 + k }), q = V(x - 1.35 + (k < 4 ? k * 0.92 : (k - 4) * 0.92 + 0.46) - 0.44 + 0.44, k < 4 ? 0.72 : 1.28, -27.2 + (k < 4 ? 0 : 0.1)), hold = new THREE.Group(); b.position.set(0.44, 0, 0); b.rotation.z = Math.PI / 2; hold.add(b); hold.position.copy(q); g.add(hold); list.push(q); }
-      g.traverse(o => { if (o.isMesh) o.castShadow = true; }); w.root.add(g); w.box('madera', [3.9, 0.36, 0.2], [x, 0.18, -26.7], 0, { nav: false, collide: false }); w.box('madera', [3.9, 0.3, 1.0], [x, 0.2, -27.4], 0, { nav: false }); 
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; }); w.root.add(g); w.box('madera', [3.9, 0.36, 0.2], [x, 0.18, -26.7], 0, { nav: false, collide: false }); w.box('madera', [3.9, 0.3, 1.0], [x, 0.2, -27.4], 0, { nav: false }); const K = [[3.76, 1.03, 0.62, 0.52], [2.84, 1.59, 0.6, 0.79]].map(([l, h, t, y]) => w.phys.addKinematic([l, h, t], V(x - (l > 3 ? 0 : 0.03), y, -27.18), null));
+       
       const px = i ? 26.5 : 18.6; put('hierro', [0.1, 1.2, 0.1], [px, 0.6, -28.6]); put('cuerda', [0.16, 0.3, 0.16], [px, 0.95, -28.6]); w.point('cabo' + i, i ? 25.9 : 19.3, -29.3, null, 0);
-      H.racks.push({ x, g, gone: false, live: [], hide() { this.gone = true; g.visible = false; },
+      H.racks.push({ x, g, gone: false, live: [], hide() { this.gone = true; g.visible = false; for (const k of K.splice(0)) w.phys.removeKinematic(k); },
         release(eng) { if (this.gone) return; this.hide(); for (const q of list) { const o = new THREE.Group(), b = P.barril({}); b.position.y = -0.44; o.add(b); o.position.set(q.x, q.y, q.z + 0.6); o.quaternion.setFromEuler(new THREE.Euler(0, 0, Math.PI / 2)); o.traverse(n => { if (n.isMesh) n.castShadow = true; }); w.root.add(o); const h = eng.phys.addDynamic(o, { shape: 'cyl', size: [0.31, 0.88], mass: 14, pos: o.position, quat: o.quaternion, sleeping: false, friction: 0.5, restitution: 0.25, ccd: true }); eng.phys.setVelocity(h, V((Math.random() - 0.5) * 0.7, 0.4, 8.5 + Math.random() * 2), V(24, 0, 0)); this.live.push(h); } } });
     }
 
