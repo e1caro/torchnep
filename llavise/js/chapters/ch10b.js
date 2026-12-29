@@ -332,14 +332,14 @@ export default {
         g.enemy('familiar', 'familiar', P(0.4, 20.5, 0), { name: 'Familiar', seed: 5, route: [P(0.4, 20.5), P(0.2, 41)], sight: 11, wait: 2.6 }); g.enemy('familiar2', 'familiar', P(0.2, 40, 180), { seed: 9, name: 'Familiar', route: [P(0.0, 44), P(0.6, 27)], sight: 11, wait: 3 });
       },
       async run(g) {
-        const h = H(g), pl = g.player, co = g.actor('cortadillo'), S = linterna(g); g.music('sigilo'); let canta = false;
-        const guia = async L => { for (const p of L) { await co.walkTo(p, { speed: 3.6, near: 0.5 }); await g.until(() => g.actor('cortadillo') !== co || flat(pl.pos, co.pos) < 5.2, { timeout: 1e9, label: 'guide' }); } };
+        const h = H(g), pl = g.player, co = g.actor('cortadillo'), S = linterna(g); g.music('sigilo'); let canta = false, delante = true;
+        const guia = async L => { for (const p of L) { if (!delante) return; await co.walkTo(p, { speed: 3.6, near: 0.5 }); await g.until(() => g.actor('cortadillo') !== co || flat(pl.pos, co.pos) < 5.2, { timeout: 1e9, label: 'guide' }); } };
         guia([P(12.0, 28.6, -90, AZ), P(9.0, 28.7, 0, AZ), P(8.5, 32.95, 0, AZ + 1), P(9.4, 37.2, 0, AZ), P(12.9, 38.9, 90, AZ), P(13.6, 46.4, 0), P(9.7, 45.1, -120)]).catch(() => {});
         // the third ridge tile sings
         const T = h.tejas[4]; tick(g, 'tile', () => { if (h.haz !== S || !S.on) return true; const on = T && hypot(pl.pos.x - T.position.x, pl.pos.z - 33) < 0.5 && pl.pos.y > AZ + 0.4 && pl.grounded; if (on && !canta) { canta = true; T.rotation.z = 0.22; T.position.y -= 0.03; g.sfx('loseta_cae', T.position); g.sfx('steel', T.position, { vol: 0.35 }); if (!g.bot) { S.foco = T.position.clone(); S.busca = 3; } g.noise(V(0.6, 0, 33), 14); } else if (!on && canta && hypot(pl.pos.x - T.position.x, pl.pos.z - 33) > 1.4) { canta = false; T.rotation.z = 0; T.position.y += 0.03; } });
         g.objective('Por los tejados', 'tejado1'); await g.wait(0.4); aside(g, 'tejados'); await g.reach('tejado1', { r: 1.7 }); g.objective('Por los tejados', 'tejado2'); g.wait(2).then(() => aside(g, 'tejados')).catch(() => {}); await g.reach('tejado2', { r: 1.7 }); g.objective('Por los tejados', 'tejado3'); aside(g, 'tejados'); await g.reach('tejado3', { r: 1.6 });
         g.objective('Baja al pozo', 'pozo'); await g.reach('bajadaP', { r: 1.8, marker: false }); S.on = false; g.eng.game.tension = 0; await g.use('pozo', { at: V(WX + 0.7, 0.9, WZ - 0.3), label: 'Bajar', r: 2.0, from: 'pozo' });
-        g.calm(); g.safe(true); try { await g.cine(async () => { pon(g, 'cortadillo', P(WX + 1.5, WZ + 0.75, -110)); espe(g, P(WX + 1.65, WZ - 0.55, -75)); quieta(g, P(WX + 2.4, WZ - 0.1, -90)); await tell(g, 'pozo', {}); plano(g, V(WX - 1.4, 2.7, WZ + 1.7), V(WX + 0.1, 0.1, WZ), { fov: 46, move: [0.05, -0.12, -0.05] }); g.loop('drips', true, V(WX, DEEP + 1, WZ)); await g.wait(1.3); await g.fadeOut(0.9); }); } finally { g.safe(!!g.bot); }
+        g.calm(); g.safe(true); try { delante = false; await g.cine(async () => { pon(g, 'cortadillo', P(WX + 1.5, WZ + 0.75, -110)); espe(g, P(WX + 1.65, WZ - 0.55, -75)); quieta(g, P(WX + 2.4, WZ - 0.1, -90)); await tell(g, 'pozo', {}); plano(g, V(WX - 1.4, 2.7, WZ + 1.7), V(WX + 0.1, 0.1, WZ), { fov: 46, move: [0.05, -0.12, -0.05] }); g.loop('drips', true, V(WX, DEEP + 1, WZ)); await g.wait(1.3); await g.fadeOut(0.9); }); } finally { g.safe(!!g.bot); }
       } },
 
     { id: 'cabildo', at: 'fondo',
