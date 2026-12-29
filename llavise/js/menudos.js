@@ -71,9 +71,9 @@ export function menudos(M, Build, FM, OB) {
     return b.group('brujula');
   };
   /** The papers of a case: two bundles in their tape, a paper slipped out, and the green seal of the Office. */
-  P.legajo = ({ seed = 3 } = {}) => {
-    const b = new Build(), g = pila(1, seed).rotateY(PI / 2); g.computeBoundingBox(); const B = g.boundingBox, H = B.max.y; g.translate(-(B.min.x + B.max.x) / 2, 0, -(B.min.z + B.max.z) / 2); b.add(papeles(), g); if (plain()) return b.group('legajo');
-    const s = lathe([[0.031, 0], [0.032, 0.003], [0.03, 0.0055], [0.026, 0.006], [0.023, 0.0036], [0.001, 0.0034]], pick(0, 14, 30)), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(x, z), q = hypot(x, z) > 0.024 ? 1 + 0.07 * sin(a * 3 + 1) + 0.05 * sin(a * 7) : 1; p.setX(i, x * q); p.setZ(i, z * q); } shiny(b, s, 0x1c5a34, 0.045, H, 0.06); for (const [w, d, z] of [[0.007, 0.034, 0], [0.024, 0.007, -0.006]]) shiny(b, cuboid(w, 0.0034, d, 0.0011), 0x2a7a48, 0.045, H + 0.0058, 0.06 + z);
+  P.legajo = ({ seed = 6 } = {}) => {
+    const b = new Build(), g = pila(1, seed).rotateY(PI / 2); g.computeBoundingBox(); const B = g.boundingBox, H = B.max.y; g.translate(-(B.min.x + B.max.x) / 2, 0, -(B.min.z + B.max.z) / 2); b.add(papeles(), g); whole(b, skin(pick(1, 3, 6), pick(1, 2, 4), (u, v) => { const x = (u - 0.5) * 0.176, z = (v - 0.5) * 0.246; return [x, 0.0009 + 0.011 * pow(max(0, u + 1 - v - 1.25), 2) * 3, z, u, v]; }, true), 'carta', -0.012, H, -0.012, 0, 0.09, 0); if (plain()) return b.group('legajo');
+    const s = lathe([[0.031, 0], [0.032, 0.003], [0.03, 0.0055], [0.026, 0.006], [0.023, 0.0036], [0.001, 0.0034]], pick(0, 14, 30)), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(x, z), q = hypot(x, z) > 0.024 ? 1 + 0.07 * sin(a * 3 + 1) + 0.05 * sin(a * 7) : 1; p.setX(i, x * q); p.setZ(i, z * q); } shiny(b, s, 0x1c5a34, 0.045, H + 0.001, 0.06); for (const [w, d, z] of [[0.007, 0.034, 0], [0.024, 0.007, -0.006]]) shiny(b, cuboid(w, 0.0034, d, 0.0011), 0x2a7a48, 0.045, H + 0.0058, 0.06 + z);
     for (const [a, l] of [[0.5, 0.075], [-0.25, 0.06]]) dull(b, skin(5, 1, (u, v) => { const w = (u - 0.5) * 0.013, y = 0.0012 + 0.004 * sin(v * PI * 1.5) ** 2; return [w, y, 0.02 + v * l + (v > 0.95 ? abs(w) * 0.8 : 0), w, v * l]; }, true), 0x1f6a3c, 'trama', 0.045, H, 0.06, 0, a, 0);
     return b.group('legajo');
   };

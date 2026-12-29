@@ -40,7 +40,7 @@ function paquiBox(w, y, out = 0.48, along = -0.4) { const s = w.handles.stalls[1
 function props(g) {
   const w = g.world; if (w._ch3) return w._ch3;
   const put = (at, ry, ...ms) => { const G = new THREE.Group(); G.add(...ms); G.position.copy(at); G.rotation.y = ry; w.root.add(G); return G; };
-  const c = w.handles.stalls[11].anchor('counter'), box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, w.P.cajaZapatos()), hilo = put(g.pt('hilo'), 0.6, w.P.ovillo()), norte = put(g.pt('norte'), 0.3, w.P.brujula()), papeles = put(g.pt('papeles'), 0.5, w.P.legajo());
+  const c = w.handles.stalls[11].anchor('counter'), box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, w.P.cajaZapatos()), on = (n, y) => { const p = g.pt(n); return new THREE.Vector3(p.x, p.y + y, p.z); }, hilo = put(on('hilo', 0.018), 0.6, w.P.ovillo()), norte = put(on('norte', 0.014), 0.3, w.P.brujula()), papeles = put(g.pt('papeles'), 0.5, w.P.legajo());
   box.visible = !!g.flag('caja_vista'); return w._ch3 = { box, hilo, norte, papeles };
 }
 
