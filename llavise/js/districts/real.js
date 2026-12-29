@@ -121,7 +121,8 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
     out.push(f);
   }
   // --- the houses behind, closed on top, so that a block is a block from a tower or down a street
-  for (const b of map.buildings) {
+  for (const { p, ...rest } of map.buildings) {
+    const b = { ...rest, p: blunt(p) }; if (b.p.length < 3) continue;
     let cx = 0, cz = 0; for (const p of b.p) { cx += p[0] / b.p.length; cz += p[1] / b.p.length; }
     const h = b.f * STOREY - 0.3 + ((b.p.length * 7 + Math.round(Math.abs(cx * 3))) % 5) * 0.06, q = part(), tint = (Math.round(Math.abs(cx + cz * 3)) % 7) === 0 ? 'albero' : 'cal';
     q.add(sides(b.p, 0, h + 0.5, M[tint], cx, cz), flat([b.p], h, M.barro, cx, cz)); w.add(q, cx, cz);
@@ -130,6 +131,11 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
   return { map, fronts: out };
 }
 
+/** An outline without its needles: where a yard was cut out of a block the plan kept a sliver with no width, and that stood as a wall across the yard's gate. */
+function blunt(p) {
+  const P = [...p]; for (let i = 0; i < P.length && P.length > 2; i++) { const a = P[(i + P.length - 1) % P.length], v = P[i], c = P[(i + 1) % P.length], ux = a[0] - v[0], uz = a[1] - v[1], wx = c[0] - v[0], wz = c[1] - v[1], l = Math.hypot(ux, uz), m = Math.hypot(wx, wz); if (l > 1 && m > 1 && (ux * wx + uz * wz) / l / m > 0.99) { P.splice(i, 1); i = -1; } }
+  return P;
+}
 /** The front that turns the corner with this one at its end e (-1 or 1, along the front's own x), or null. */
 function corner(all, x, z, W, yaw, e) {
   const c = Math.cos(yaw * RAD), s = Math.sin(yaw * RAD), ex = x + e * c * W / 2, ez = z - e * s * W / 2;
