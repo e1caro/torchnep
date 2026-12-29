@@ -18,7 +18,9 @@ def pack(d):
         o = x * (w > .2); m = (w > .2).astype(float); s = 1.5
         for _ in range(7): f, g = gaussian_filter(x * (w > .2), s), gaussian_filter((w > .2).astype(float), s); k = m < .5; o = np.where(k & (g > .02), f / np.maximum(g, 1e-6), o); m = np.where(k & (g > .02), 1, m); s *= 1.9
         return np.where(m > .5, o, .4)
-    L = fill(L, A); p = np.percentile(L[A > .8], [2, 99]); L = np.clip((L - p[0]) / (p[1] - p[0]), 0, 1) * .62 + .19; F = np.clip((fill(Q[..., 0], A) - .5) * 2, -1, 1) * .19; I = (fill(Q[..., 1], A) - .5) * .38
+    L = fill(L, A)
+    if CURLY: z = np.clip(fill(Q[..., 2], A), 0, 1); L = L * (.40 + .60 * z * z * (3 - 2 * z))      # the turns behind lie in the shade of those before
+    p = np.percentile(L[A > .8], [2, 99]); L = np.clip((L - p[0]) / (p[1] - p[0]), 0, 1) * .62 + .19; F = np.clip((fill(Q[..., 0], A) - .5) * 2, -1, 1) * .19; I = (fill(Q[..., 1], A) - .5) * .38
     im = np.stack([L + F, L, L + I, A], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{"rizos" if CURLY else "haces"}.png'); print('hair in the picture', A.mean().round(3), 'light', np.percentile(L[A > .5], [5, 50, 95]).round(2))
 
 
@@ -38,11 +40,25 @@ def draw(d, size):
         for i in range(n):
             k = r.integers(bands); al = r.random() < free; d = r.uniform(-1, 1) * flat; a = r.random() ** 2 * back; b = np.clip(end[k] - r.random() ** 2 * short * .6, a + .15, 1); y = np.linspace(a, b, M); s = (y - a) / (b - a); at = lambda q: np.interp(y, g, q); f = 6.283 * (turns * y + (r.normal(0, .16) if al else 0)) + ph[k] + at(dr[k]) + (r.uniform(.2, .9) * np.sin(y * r.uniform(6, 14) + r.random() * 6.3) if al else r.normal(0, .10)); A = amp * at(am[k]) * max(.3, 1 + r.normal(0, uneven * (2.2 if al else 1))) * (first + (1 - first) * np.clip(y / .10, 0, 1)) * (1 - tip * np.clip((s - .72) / .28, 0, 1)); x = ax[k] + at(wa[k]) + A * np.sin(f) + .02 * np.sin(y * 40 + r.random() * 6.3); Z = A * np.cos(f)
             Y = -(v0 + np.clip(y * .965 + .012 + d / turns * np.clip(s / .06, 0, 1) * np.clip((1 - s) / .05, .2, 1), .001, .998) * H); X = cx + np.where(np.abs(x) > .72, np.sign(x) * (.72 + .27 * np.tanh((np.abs(x) - .72) / .27)), x) * half; Z = Z * half + (own[k] - .5) * dep * .3 + r.random() * .05; q = np.stack([X, Y, Z], 1); t = np.gradient(q, axis=0); dx = t[:, 0] / np.maximum(np.abs(t[:, 1]), 1e-6) * -np.sign(t[:, 1] + 1e-9)
-            L.append(q); R.append(rad * r.uniform(.75, 1.3) * np.interp(s, [0, .04, .8, 1], [.7, 1, .9, thin])); T.append(np.full(M, np.clip(.56 + .20 * (own[k] - .5) + r.normal(0, .12), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / LEAN, 0, 1), np.full(M, own[k] * .8 + .2 * r.random()), Z], 1))
+            L.append(q); R.append(rad * r.uniform(.75, 1.3) * np.interp(s, [0, .04, .8, 1], [.7, 1, .9, thin])); T.append(np.full(M, np.clip(.56 + .20 * (own[k] - .5) + r.normal(0, .12), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / LEAN, 0, 1), np.full(M, own[k] * .8 + .2 * r.random()), .5 + .5 * np.cos(f)], 1))
     if CURLY:
-        coil('muelle', 330, 3, 7.5, .56, flat=.30, free=.10, slack=.55); coil('muelle2', 280, 4, 6.2, .58, flat=.26, free=.16, slack=.8, uneven=.16, short=.3); coil('onda', 330, 5, 3.3, .40, flat=.16, free=.10, slack=.9, side=.30, short=.35, tip=.6, uneven=.2)
+        coil('muelle', 210, 2, 6.2, .68, flat=.15, free=.13, slack=.55, uneven=.13); coil('muelle2', 200, 3, 5.0, .62, flat=.13, free=.20, slack=.9, uneven=.16, short=.3, side=.10); coil('onda', 330, 5, 3.3, .40, flat=.16, free=.10, slack=.9, side=.30, short=.35, tip=.6, uneven=.2)
         coil('espuma', 170, 11, 8.5, .34, flat=.18, free=.5, slack=1.6, side=.55, short=.5, back=.12, uneven=.3); coil('sueltos', 15, 9, 6, .34, flat=.1, free=.8, slack=1.6, side=.5, short=.6, back=.25, uneven=.3, rad=.0056)
-        coil('anillo', 60, 3, 1.5, .62, flat=.16, free=.2, slack=.5, short=.4, tip=.55, rad=.0056); coil('anillo2', 46, 4, 1.1, .55, flat=.14, free=.3, slack=.7, side=.25, short=.5, tip=.5, rad=.0056); coil('casco', 520, 26, 5, .16, flat=.2, free=.3, slack=1.5, side=.86, short=.1, back=.05, rad=.0062)
+        coil('anillo', 60, 3, 1.5, .62, flat=.16, free=.2, slack=.5, short=.4, tip=.55, rad=.0056); coil('anillo2', 46, 4, 1.1, .55, flat=.14, free=.3, slack=.7, side=.25, short=.5, tip=.5, rad=.0056); lock('cinta', 95, 4, conv=.25, tip=.35, wave=.05, short=.2, back=.0, loose=.04, lone=.05, spread=.92, dep=.6, side=False)
+        # small curls one over the other, for what lies under the locks; what leaves below comes in above
+        u0, v0, u1, v1 = CELLS['rizado']; W, H = u1 - u0, v1 - v0
+        for b in range(150):
+            deep = b < 60; y0, x0, l, am, p, ph = r.random() * H, u0 + r.uniform(.0, 1) * W, r.uniform(1.0, 1.9), r.uniform(.10, .19), r.uniform(.62, .95), r.random() * 6.283; g = np.linspace(0, 1, 34); own = r.random(); z = 0 if deep else r.uniform(.15, .55)
+            for i in range(16 if deep else 13):
+                f = 6.283 * l * g / p + ph + r.normal(0, .22); A = am * max(.4, 1 + r.normal(0, .2)) * np.interp(g, [0, .12, .8, 1], [.5, 1, 1, .7]); X = x0 + A * np.sin(f) + r.normal(0, .015) + .03 * np.sin(g * 5 + b); Y = y0 + l * g * r.uniform(.85, 1.05) + r.normal(0, .045); Z = z + .12 * np.cos(f) + r.random() * .04; dx = np.gradient(X) / np.maximum(np.abs(np.gradient(Y)), 1e-6)
+                for up in (-H, 0, H):
+                    m = (Y - up > 0) & (Y - up < H) & (X > u0 + .005) & (X < u1 - .005)
+                    if m.sum() < 3: continue
+                    e = np.r_[0, np.cumsum(np.diff(np.flatnonzero(m)) > 1)]      # a hair that leaves by the side comes back as another
+                    for j in range(e[-1] + 1):
+                        q = np.flatnonzero(m)[e == j]
+                        if len(q) < 3: continue
+                        L.append(np.stack([X, -(v0 + Y - up), Z], 1)[q]); R.append((.0052 * r.uniform(.8, 1.3) * np.interp(g, [0, .8, 1], [.8, .9, .3]))[q]); T.append(np.full(len(q), np.clip(.54 + .2 * (own - .5) + r.normal(0, .12), .18, 1.0))); G.append(np.stack([np.clip(.5 + .5 * dx / LEAN, 0, 1), np.full(34, own), np.clip(.15 + z + .3 * (.5 + .5 * np.cos(f)), 0, 1)], 1)[q])
     else:
         lock('denso', 330, 17, conv=.45, tip=.12, short=.14, dep=.8); lock('denso2', 300, 13, conv=.6, tip=.22, wave=.06, short=.22, dep=.9); lock('mechon', 230, 10, conv=.75, tip=.45, wave=.07, short=.35, back=.05, dep=.9); lock('mechon2', 200, 8, conv=.8, tip=.6, wave=.10, short=.4, back=.06, loose=.05, dep=.9)
         lock('ralo', 95, 12, conv=.5, tip=.2, wave=.10, short=.45, back=.10, loose=.08, lone=.3); lock('punta', 190, 6, conv=.85, tip=.93, wave=.05, short=.45, back=.04, dep=.9); lock('sueltos', 13, 7, conv=.2, tip=.0, wave=.20, short=.55, back=.18, loose=.16, lone=.7, rad=.0052, thin=.4); lock('sueltos2', 8, 6, conv=.2, tip=.1, wave=.28, short=.5, back=.2, loose=.22, lone=.8, rad=.0050, thin=.4)

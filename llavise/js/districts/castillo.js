@@ -13,7 +13,20 @@ import { buildReal, framed, closeStreet } from './real.js';
 import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
 import { lienzo, escribe, letrerillo } from '../rotulo.js';
+import { fine, half, Malla } from '../fino.js';
+import { fardo } from '../cantos.js';
 
+/** The seat of a waiting room bench: one shell of moulded plastic, seat and back in a piece, 9 mm thick. y 0.42 is the bar it is screwed to. */
+function asiento(mat) {
+  // from the front lip to the top of the back: [z, y, half width, how much its sides turn up]
+  const L = [[0.245, 0.43, 0.2, 0], [0.24, 0.462, 0.222, 0.004], [0.2, 0.475, 0.236, 0.012], [0.08, 0.462, 0.242, 0.024], [-0.08, 0.452, 0.242, 0.03], [-0.17, 0.462, 0.24, 0.034], [-0.212, 0.5, 0.238, 0.034], [-0.234, 0.58, 0.238, 0.034], [-0.252, 0.72, 0.236, 0.032], [-0.268, 0.84, 0.226, 0.026], [-0.274, 0.89, 0.196, 0.02], [-0.276, 0.908, 0.13, 0.016]];
+  const curve = new THREE.CatmullRomCurve3(L.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), side = new THREE.CatmullRomCurve3(L.map((p, i) => new THREE.Vector3(i / 11, p[3], 0))), [n, m] = half() ? [15, 8] : [34, 16], g = new Malla(1400), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
+  const at = (t, u, o) => { t = Math.min(1, Math.max(0, t)); const c = curve.getPoint(t), k = curve.getTangent(t), up = side.getPoint(t).y, e = Math.abs(u) ** 3.2 * up, l = Math.hypot(k.x, k.y) || 1; return o.set(u * c.z, c.y - k.x / l * e, c.x + k.y / l * e); };
+  for (const back of [0, 1]) { const i0 = g.nv; g.room((n + 1) * (m + 1), 0);
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const t = i / n, u = j / m * 2 - 1; at(t, u, A); at(t + 0.004, u, B).sub(at(t - 0.004, u, D)); at(t, u + 0.02, C).sub(at(t, u - 0.02, D)); const N = C.cross(B).normalize(), rim = Math.abs(u) > 0.999 || i === 0 || i === n, k = back ? rim ? 0 : -0.009 : 0; g.v(A.x + N.x * k, A.y + N.y * k, A.z + N.z * k, back ? -N.x : N.x, back ? -N.y : N.y, back ? -N.z : N.z, A.x, t * 0.9); }
+    g.grid(i0, n + 1, m + 1, !!back); }
+  const G = new THREE.Group(), me = new THREE.Mesh(g.geometry(), mat); me.castShadow = me.receiveShadow = true; G.add(me); return G;
+}
 export const COLD = 0xe4ecff;
 const T = 0.6;                                         // thickness of the walls between rooms
 
@@ -137,7 +150,8 @@ export default {
     box('negro', 0.16, 0.03, 0.16, -26.25, 0.8, 16.4, 0, deco); box('hierro', 0.025, 0.42, 0.025, -26.25, 1.0, 16.4, 0, deco); box('hierro', 0.3, 0.025, 0.025, -26.12, 1.21, 16.4, 0, deco); box('almagra', 0.14, 0.09, 0.14, -25.98, 1.17, 16.4, 0, deco); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 0.5, range: 6 });
     box('negro', 0.03, 1.1, 1.9, -22.64, 1.75, 16.6, 0, deco); for (let i = -9; i <= 9; i++) box('madera', 0.03, 1.1, 0.025, -22.7, 1.75, 16.6 + i * 0.1, 0, deco); for (let i = 0; i <= 11; i++) box('madera', 0.03, 0.025, 1.9, -22.72, 1.2 + i * 0.1, 16.6, 0, deco); for (const z of [-1, 1]) box('madera', 0.08, 1.3, 0.1, -22.7, 1.75, 16.6 + z, 0, deco); for (const y of [1.12, 2.38]) box('madera', 0.08, 0.1, 2.1, -22.7, y, 16.6, 0, deco);
     { const g = new THREE.Group(), q = new THREE.Group(); q.name = 'puntos'; q.userData.dynamic = true; for (let i = 0; i < 15; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), glass), t = (i - 7) / 7; m.position.set(0, 0.42 - Math.abs(t) * 0.55, t * 0.42); q.add(m); } g.add(q); H.puntos = w.add(g, -22.735, 16.6, 0, 1.75).dyn('puntos'); H.puntos.visible = false; }
-    for (let i = 0; i < 5; i++) { const x = 5.2 + i * 0.62; if (i === 3) continue; box('naranja', 0.5, 0.05, 0.46, x, 0.46, 19.62, 0, deco); box('naranja', 0.5, 0.42, 0.05, x, 0.72, 19.4, 0, deco); } box('hierro', 3.1, 0.06, 0.1, 6.4, 0.38, 19.6, 0, deco); w.blocker([3.1, 0.5, 0.5], [6.4, 0.25, 19.6]);
+    for (let i = 0; i < 5; i++) { const x = 5.2 + i * 0.62; if (i === 3) continue; if (fine()) { w.add(asiento(w.M.naranja), x, 19.62, 0); for (const q of [-0.13, 0.13]) box('hierro', 0.03, 0.03, 0.3, x + q, 0.425, 19.62, 0, deco); } else { box('naranja', 0.5, 0.05, 0.46, x, 0.46, 19.62, 0, deco); box('naranja', 0.5, 0.42, 0.05, x, 0.72, 19.4, 0, deco); } } box('hierro', 3.1, 0.06, 0.1, 6.4, 0.38, 19.6, 0, deco);
+    for (const x of [5.05, 7.75]) { box('hierro', 0.06, 0.36, 0.06, x, 0.19, 19.6, 0, deco); box('hierro', 0.07, 0.03, 0.46, x, 0.015, 19.6, 0, deco); } w.blocker([3.1, 0.5, 0.5], [6.4, 0.25, 19.6]);
     sign('Sala del Tribunal', -2.6, 2.9, 19.3, 0, 1.3, 0.36);
     w.add(U2.banner({ h: 3.6 }), -2.3, 19.9, 0);
 
@@ -221,7 +235,8 @@ export default {
     // the vehicles: patrol chairs parked in a row, and the prisoners' cart
     for (let i = 0; i < 3; i++) w.add(U2.patrolChair(), 8.6 + i * 2.3, -28.4, 0); w.add(U2.furgon(), -14.6, -25.2, 100); w.add(U2.cordon({ len: 3 }), -9.4, -32.2, 0);
     // stacked forms on pallets, taller than a person: cover
-    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12, px = x + dx * Math.cos(a), pz = z - dx * Math.sin(a), hh = 1.75 + ((i * 5 + n) % 3) * 0.18; box('madera', 1.06, 0.14, 1.0, px, 0.07, pz, r, deco); box('yeso', 0.98, hh - 0.14, 0.92, px, 0.14 + (hh - 0.14) / 2, pz, r); for (const q of [0.55, 1.1, 1.6]) box('cuerda', 1.0, 0.03, 0.94, px, q, pz, r, deco); }
+    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12, px = x + dx * Math.cos(a), pz = z - dx * Math.sin(a), hh = 1.75 + ((i * 5 + n) % 3) * 0.18; if (fine()) { w.add(fardo(w.M, 1.06, hh, 1.0, i + n), px, pz, r); continue; }
+      box('madera', 1.06, 0.14, 1.0, px, 0.07, pz, r, deco); box('yeso', 0.98, hh - 0.14, 0.92, px, 0.14 + (hh - 0.14) / 2, pz, r); for (const q of [0.55, 1.1, 1.6]) box('cuerda', 1.0, 0.03, 0.94, px, q, pz, r, deco); }
     desk(-15.6, -30.8, 40); desk(16.4, -31, -30); for (let i = 0; i < 5; i++) w.dyn(P.caja({ seed: 20 + i }), 17.6 - (i % 3) * 0.7, -8.4 - (i > 2 ? 0.7 : 0), i * 40, 0);
     // the sealers' closet, dark: x -27..-20.6, z -30..-25.2
     room(-27, -30, -20.6, -25.2, { h: 3, n: [], s: [], w: [] }); ledgers(-26.6, -27.6, 90, 4.4, 2.5, 0, 6); sign('Negociado de Cédulas', -19.96, 2.8, -27.6, 90, 1.4, 0.36); cabinets(-23, -29.6, 0, 3, 0, 5);

@@ -23,10 +23,13 @@ def sayo(C):
         for a, b in (('media.copa_d', 'del.sisa_a'), ('media.copa_e', 'esp.sisa_a'), ('mediab.copa_d', 'del.sisa_b'), ('mediab.copa_e', 'esp.sisa_b'), ('media.cos_d', 'mediab.cos_d'), ('media.cos_t', 'mediab.cos_t')): (p, e), (q, f) = a.split('.'), b.split('.'); G.cose(f'{p}_{l}.{e}', f'{q}_{l}.{f}')
     def goma(G, M): # the belt, and the band of the shirt at the wrist
         y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); cu = np.char.startswith(n, 'del') | np.char.startswith(n, 'esp'); v = M['V'][M['TV']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[cu & (np.abs(y - 1.02) < .022), 0] = .80
-        o[siglo17.banda(G, M, .022), 0] = .60
+        o[siglo17.banda(G, M, .022) & m, 0] = .60
         return o
-    from hace import pesos_falda
-    G.meta = dict(capas=['tejedor_calzon'], color=(.20, .24, .33), dobladillo=['bajo', 'puno'], propio0=True, tope0=.007, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'm') >= 0, 0, suave(.97, .76, B['X'][:, 1])),
+    from hace import pesos_falda; from scipy.spatial import cKDTree
+    eje = np.asarray(M.e, float); lar = np.r_[0, np.cumsum(np.linalg.norm(np.diff(eje, axis=0), axis=1))]; u = np.linspace(0, lar[-1], 400); arbol = cKDTree(np.stack([np.interp(u, lar, eje[:, j]) for j in range(3)], 1)); en = lambda X: u[arbol.query(X)[1]]     # how far along the arm
+    fin = float(en(np.asarray(M2.e, float)[-1:])[0])
+    def oculta(k, X): return fin - .035 - en(X * [1 if k.endswith('_i') else -1, 1, 1]) if k.startswith('manga') else np.full(len(X), -1.)     # the shirt sleeve inside the half sleeve
+    G.meta = dict(capas=['tejedor_calzon'], color=(.20, .24, .33), dobladillo=['bajo', 'puno'], propio0=True, tope0=.007, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, oculta=oculta, capa=lambda k: int(k.startswith('media')), pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'm') >= 0, 0, suave(.97, .76, B['X'][:, 1])),
         telas=[siglo17.tj(('lana', '4a5a7a')), siglo17.tj(E['lino'])], zona=lambda B: np.char.startswith(B['p'].astype(str), 'manga').astype(int), niveles=[(.017, .026), (.042, .060), (.085, .110)]); return G
 
 

@@ -11,6 +11,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
 import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
+import { gasta } from './cantos.js';
 import { colours, oneSided } from './juntos.js';
 import { cierra, remata } from './districts/bordes.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
@@ -20,7 +21,7 @@ const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -89,12 +90,13 @@ export class World {
   blocker(size, pos, rotDeg = 0, { nav = true } = {}) { const b = this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); b.ciego = true; return b; }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
-  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true } = {}) {
+  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true, rota = 0 } = {}) {
     const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
     if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
     let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
+    if (edge && !m.transparent) this.cut.push({ g, near, b, size: size.map(Math.abs), pos: [...pos], quat: q, name: m.name, rota });   // and in finalize() those within reach are cut better (js/cantos.js)
     if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
@@ -143,7 +145,7 @@ export class World {
     if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
-    const pools = new Map();
+    const pools = new Map(); this.worn = gasta(this.cut); this.cut = [];   // js/cantos.js
     for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
     for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);

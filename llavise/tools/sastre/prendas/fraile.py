@@ -31,7 +31,7 @@ def capucha(C):
     for s, m in (('i', 1), ('d', -1)): v.pieza(G, f'capucha_{s}', 'sayal2', m)
     G.cose('capucha_i.nuca', 'capucha_d.nuca'); G.cose('capucha_i.frente', 'capucha_d.frente')
     def sujeto(G, M, X, C): i = np.unique(M['W'][M['V'][:, 1] > G.alto]); return i, X[i], 1.     # the roll round the neck is held; the rest falls from it
-    G.meta = dict(capas=['fraile_habito', 'fraile_esclavina'], color=(.32, .22, .13), dobladillo=[], sujeto=[sujeto], sobre=.005, propio0=True, tope0=.010, cae=200, relieve=mujeres.puntadas('filo'), etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[siglo17.tj(E['pano'])], capa=1); return G
+    G.meta = dict(capas=['fraile_habito', 'fraile_esclavina'], color=(.32, .22, .13), dobladillo=[], sujeto=[sujeto], sobre=.009, propio0=True, tope0=.010, cae=200, relieve=mujeres.puntadas('filo'), etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[siglo17.tj(E['pano'])], capa=2); return G
 
 
 def fraile(C):

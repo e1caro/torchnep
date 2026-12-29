@@ -14,6 +14,9 @@ import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
+import { fine, half } from '../fino.js';
+import { cajon } from '../cantos.js';
+import { farolGeo, encapuchado, espadas } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, COLD = 0xeaf0ff, WARM = 0xffb45e;
 const YW = -1.25, BED = -3.2, WALK = 4.4, WEST = -101;
@@ -116,13 +119,13 @@ export default {
     const AZ0 = 19.6, AZ1 = 32, AX0 = -26, AX1 = 18, BAY = 5.5, nput = (mat, size, pos, rot = 0, o = {}) => N.box(mat, size, pos, rot, { collide: false, ...o });
     N.ground('barro', AX0, AZ0 - 0.6, AX1, AZ1, 0.012);
     N.add(U.arcade({ bays: 8, span: BAY, h: 5.6, kind: 'round', depth: 1.1, mat: 'ladrillo' }), -4, AZ0, 180); nput('ladrillo', [44.4, 1.7, 1.1], [-4, 7.2, AZ0]);
-    for (let i = 0; i <= 8; i++) { const x = AX0 + i * BAY; if (i > 0 && i < 8) N.add(U.arch({ span: 9.2, h: 6.9, depth: 1.0, kind: 'pointed', mat: 'ladrillo' }), x, (AZ0 + AZ1) / 2 + 0.1, 90); else { N.add(U.arch({ span: 9.2, h: 6.9, depth: 1.3, kind: 'pointed', mat: 'ladrillo' }), x, (AZ0 + AZ1) / 2 + 0.1, 90); } nput('piedraHumeda', [1.3, 0.5, 1.3], [x, 0.25, AZ0]); N.blocker([1.1, 6, 1.1], [x, 3, AZ0]); N.blocker([1.0, 3.4, 0.9], [x, 1.7, 31.1]); }
+    for (let i = 0; i <= 8; i++) { const x = AX0 + i * BAY; if (i > 0 && i < 8) N.add(U.arch({ span: 9.2, h: 6.9, depth: 1.0, kind: 'pointed', mat: 'ladrillo' }), x, (AZ0 + AZ1) / 2 + 0.1, 90); else { N.add(U.arch({ span: 9.2, h: 6.9, depth: 1.3, kind: 'pointed', mat: 'ladrillo' }), x, (AZ0 + AZ1) / 2 + 0.1, 90); } nput('piedraHumeda', [1.3, 0.5, 1.3], [x, 0.25, AZ0]); N.add(basas(M), x, AZ0, 0, 0.5); N.blocker([1.1, 6, 1.1], [x, 3, AZ0]); N.blocker([1.0, 3.4, 0.9], [x, 1.7, 31.1]); }
     // the south wall, with the door of the storeroom in it
     N.box('ladrillo', [17.4, 8, 0.7], [-17.3, 4, 32.2]); N.box('ladrillo', [21.4, 8, 0.7], [7.3, 4, 32.2]); N.add(K.wall({ w: 5.3, h: 8, t: 0.7, mat: 'ladrillo', openings: [{ x: 0, w: 1.9, h: 2.8 }] }), -6, 32.2, 180);
     N.door('almacen', K.door({ w: 1.9, h: 2.8, t: 0.7, kind: 'studded', frame: 'piedra' }), -6, 32.2, 180, { script: true, open: true, swing: 1.5, inward: true });
     N.ground('barro', -11, 32, -1, 40, 0.01); wallRun(N, -11.2, 40.2, -0.8, 40.2, { h: 4.4, mat: 'ladrillo' }); wallRun(N, -11.2, 32.4, -11.2, 40.2, { h: 4.4, mat: 'ladrillo' }); wallRun(N, -0.8, 32.4, -0.8, 40.2, { h: 4.4, mat: 'ladrillo' }); N.box('madera', [11, 0.2, 8.4], [-6, 4.5, 36.3], 0, { nav: false });
     // ten thousand swords of the Indies fleet, none of them fit to cut butter
-    { const r = rng(9), blade = (x, z, lean, yaw) => { nput('hierro', [0.05, 1.15, 0.012], [x, 0.62, z], yaw, { tilt: [lean, 0] }); nput('bronce', [0.2, 0.03, 0.04], [x, 1.05, z + lean * 0.42], yaw); }; for (let i = 0; i < 46; i++) blade(-10.7 + (i % 23) * 0.42, i < 23 ? 39.5 : 39.2, -0.22 - r() * 0.1, r() * 20 - 10); for (let i = 0; i < 26; i++) nput('hierro', [0.05, 0.03, 1.1], [-9.6 + r() * 1.6, 0.1 + i * 0.03, 35.4 + r() * 1.4], r() * 180); N.blocker([1.8, 1.2, 1.8], [-8.9, 0.6, 36]); N.blocker([10, 1.4, 0.8], [-6, 0.7, 39.5]); }
+    N.add(espadas(M, 9.9, 46, 38, [2.9, 3.9], rng(9)), -6, 39.95, 180); { for (const z of [39.92, 39.6]) { nput('madera', [9.9, 0.075, 0.045], [-6, 0.78, z]); for (const x of [-10.9, -6, -1.1]) nput('madera', [0.07, 0.745, 0.06], [x, 0.37, z]); } for (const x of [-10.9, -6, -1.1]) nput('madera', [0.05, 0.06, 0.3], [x, 0.16, 39.76]); N.blocker([1.8, 1.2, 1.8], [-8.9, 0.6, 36]); N.blocker([10, 1.4, 0.8], [-6, 0.7, 39.5]); }
     N.add(P.candil(), -2, 36.4, 0, 0.75); N.add(P.mesa({}), -2, 36.6, 0); N.add(P.barril({}), -1.8, 38, 0);
     // roof: planks on the arches, tiles on the planks
     N.box('madera', [44.6, 0.18, 13.6], [-4, 7.75, 25.9], 0, { nav: false }); for (let i = 0; i < 4; i++) nput('teja', [44.8, 0.14, 1.9], [-4, 7.98 + i * 0.42, 20 + i * 1.75], 0, { tilt: [0.24, 0] }); for (let i = 0; i < 4; i++) nput('teja', [44.8, 0.14, 1.9], [-4, 7.98 + i * 0.42, 31.8 - i * 1.75], 0, { tilt: [-0.24, 0] });
@@ -131,7 +134,7 @@ export default {
     // ribs of a galley nobody finished, on their slip, and the stalls of the Jueves that have set up between them
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) nput('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]); N.blocker([8.4, 2.0, 2.4], [6.6, 1, 26]);
     stall(N, 'telas', -21.4, 29.6, 180, 3); stall(N, 'ceramica', -13, 21.9, 0, 5); stall(N, 'llaves', -14.4, 29.7, 180, 8); stall(N, 'antiguedades', 11.4, 30, 180, 6); stall(N, 'fruta', -2, 21.9, 0, 9);
-    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
+    for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) if (fine()) { N.add(cajon(M, 1.5, 1.1, 1.0, 0), x, z, y); N.add(cajon(M, 1.1, 0.78, 0.8, 1), x + 0.1, z, y + 12, 1.13); } else { N.box('maderaClara', [1.5, 1.1, 1.0], [x, 0.55, z], y); N.box('madera', [1.1, 0.8, 0.8], [x + 0.1, 1.5, z], y + 12); }
     clutter(N, -18.5, 21.6, { n: 3, kinds: ['cesta', 'caja'], seed: 12 }); clutter(N, 14.6, 28.6, { n: 3, kinds: ['barril', 'cantaro'], seed: 14 });
 
     // ---------- lamps that can be put out ----------
@@ -149,7 +152,7 @@ export default {
     lamp('m0', 19.2, 3.1, -7.6, { body: 'post', cold: true, k: 1.3, range: 8.5 }); lamp('m1', 25.8, 3.1, -21.4, { body: 'post', cold: true, k: 1.3, range: 8.5 });
 
     // ---------- the cargo yard: a maze a person can hide in ----------
-    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { const a = rot * RAD, c = Math.cos(a), n = Math.sin(a); w.box(sd++ % 2 ? 'maderaClara' : 'madera', [s, s * 0.86, s], [x, y + s * 0.43, z], rot); for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('madera', [0.12, s * 0.88, 0.12], [x + (c * ox + n * oz) * (s / 2 - 0.04), y + s * 0.44, z + (-n * ox + c * oz) * (s / 2 - 0.04)], rot); for (const h of [0.08, 0.78]) put('madera', [s + 0.05, 0.1, s + 0.05], [x, y + s * h, z], rot); };
+    let sd = 40; const crate = (x, z, s = 1.3, rot = 0, y = 0) => { if (fine()) { w.add(cajon(M, s, s * 0.86, s, sd++), x, z, rot, y); return; } const a = rot * RAD, c = Math.cos(a), n = Math.sin(a); w.box(sd++ % 2 ? 'maderaClara' : 'madera', [s, s * 0.86, s], [x, y + s * 0.43, z], rot); for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('madera', [0.12, s * 0.88, 0.12], [x + (c * ox + n * oz) * (s / 2 - 0.04), y + s * 0.44, z + (-n * ox + c * oz) * (s / 2 - 0.04)], rot); for (const h of [0.08, 0.78]) put('madera', [s + 0.05, 0.1, s + 0.05], [x, y + s * h, z], rot); };
     const pile = (x, z, rot = 0) => { crate(x - 0.72, z, 1.35, rot); crate(x + 0.72, z + 0.1, 1.3, rot + 6); crate(x + 0.05, z, 1.15, rot - 12, 1.16); };
     for (const [x, z, r] of [[-25.6, 9.2, 4], [-19.4, 13.2, 90], [-14.6, 8.4, -8], [-8.2, 13.6, 10], [-3.6, 8.2, 84], [2.4, 10.8, -4], [8.6, 7.6, 94], [11.8, 13.6, 0], [-23.4, 20.2, 8], [-13.2, 20.6, -6], [1.2, 20.8, 90], [11.6, 20.4, 4]]) pile(x, z, r);
     for (const [x, z] of [[-22.2, 7], [-11.6, 11], [-0.4, 13.6], [5.4, 6.4], [14.6, 9.4]]) { const r = sd++; w.add(P.barril({ seed: r }), x, z, 0); w.add(P.barril({ seed: r + 1 }), x + 0.68, z + 0.12, 40); w.add(P.barril({ seed: r + 2 }), x + 0.3, z + 0.62, 80); w.blocker([1.35, 0.95, 1.2], [x + 0.33, 0.47, z + 0.28]); }
@@ -293,11 +296,17 @@ function river(w, S, water, gfx) {
   return R;
 }
 
+/** The marble bases of a pair of columns of the arcade, on their block. */
+function basas(M) {
+  const g = new THREE.Group(), r = 0.115, n = fine() ? half() ? 16 : 28 : 8, add = o => { const m = new THREE.Mesh(o, M.marmol); m.castShadow = m.receiveShadow = true; g.add(m); }; add(new THREE.BoxGeometry(0.8, 0.07, 0.44).translate(0, 0.035, 0));
+  for (const s of [-1, 1]) add(new THREE.LatheGeometry([[1.5, 0.07], [1.58, 0.085], [1.58, 0.1], [1.48, 0.115], [1.24, 0.125], [1.2, 0.14], [1.24, 0.15], [1.34, 0.16], [1.35, 0.172], [1.26, 0.184], [1.08, 0.19], [0.98, 0.215]].map(([a, y]) => new THREE.Vector2(a * r, y)), n).translate(s * r * 1.45, 0, 0)); return g;
+}
 /** The Office on the march: two files of hooded figures with cold lanterns, and the King's litter in the middle. at: 0 far to the west, 1 before the Puerta Real. */
 function column(w, S, U2, H) {
   const N = 34, m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(), s = V(), up = V(0, 1, 0), zero = V(0.0001, 0.0001, 0.0001), m0 = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001), cc = V();
   const inst = (geo, mat, y) => { const o = new THREE.InstancedMesh(geo.translate(0, y, 0), mat, N); o.frustumCulled = false; w.root.add(o); return o; };
-  const robe = inst(new THREE.CylinderGeometry(0.17, 0.36, 1.52, 9), S.robe, 0.76), head = inst(new THREE.SphereGeometry(0.15, 8, 6), S.robe, 1.62), hood = inst(new THREE.ConeGeometry(0.175, 0.85, 9), S.robe, 2.06), pole = inst(new THREE.BoxGeometry(0.04, 2.7, 0.04).translate(0.36, 0, 0.14), S.pole, 1.35), box = inst(new THREE.BoxGeometry(0.22, 0.32, 0.22).translate(0.36, 0, 0.14), S.litC, 2.78), shield = inst(new THREE.BoxGeometry(0.035, 2.6, 0.035).translate(-0.34, 0, 0.16), S.shield, 1.3), all = [robe, head, hood, pole, box];
+  // one habit, one iron and one glass for all of them
+  const [iron, glass] = farolGeo(2.62, 0.15, true), hang = g => g.clone().translate(0.36, 0, 0.14), all = [inst(encapuchado(), S.robe, 0), inst(hang(iron), S.pole, 0), inst(hang(glass), S.litC, 0)], shield = inst(new THREE.BoxGeometry(0.035, 2.6, 0.035).translate(-0.34, 0, 0.16), S.shield, 1.3);
   const gp = new Float32Array((N + 2) * 3), gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); const glow = new THREE.Points(gg, S.glows); glow.frustumCulled = false; glow.renderOrder = 5; w.root.add(glow);
   const litter = U2.litter(); litter.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); w.root.add(litter);
   // the patrol sedan chairs behind the first files, and the furgón at the tail
