@@ -91,12 +91,33 @@ def recorta(T, oc, D, *mas):
     return np.vstack([T[n == 0]] + ([np.array(N, T.dtype)] if N else [])), oc, *mas
 
 
+def ajusta(D, T, pz, q, i, debajo=False):
+    """the points of light level i moved out along their normals until its triangles lie on the fine drape q: wide triangles are chords, that cut inside a round shoulder or wrist and let the skin through"""
+    from patron import donde; from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import spsolve
+    X, U, N = D['pos'].astype(float), D['uv1'].astype(float), D['nor'].astype(float); _, pr, g = np.unique(np.round(X / 2e-4).astype(int), axis=0, return_index=True, return_inverse=True); g = g.ravel()     # the two sides of a seam and the turn of a hem move as one
+    vuelto = np.zeros(len(T), bool); I, W, E, S = [], [], [], []; M = []
+    for k in range(int(q['pz'].max()) + 1):
+        tk = np.flatnonzero((pz[T] == k).all(1)); f = q['TV'][q['pz'] == k]; F3 = q['T'][q['pz'] == k]
+        if not len(tk) or not len(f): continue
+        vuelto[tk] = donde(q['V'].astype(float), f, U[T[tk]].mean(1))[1].min(1) < -.02; t = T[tk[~vuelto[tk]]]     # the strip turned in at the hems lies outside the pattern
+        if not len(t): continue
+        v, j = np.unique(f, return_index=True); P, X3 = q['V'][v].astype(float), q['X'][F3.ravel()[j]].astype(float); jj, w = donde(U, t, P); bien = w.min(1) > -.02; c, w = t[jj[bien]], np.clip(w[bien], 0, 1); w /= w.sum(1, keepdims=True); m = (N[c] * w[..., None]).sum(1); m /= np.linalg.norm(m, axis=1, keepdims=True); e = ((X3[bien] - (X[c] * w[..., None]).sum(1)) * m).sum(1); ok = np.abs(e) < .04; I.append(c[ok]); W.append(w[ok]); E.append(e[ok]); M.append(m[ok])
+    if not I: return T, 0., 0.
+    de = np.unique(T[~vuelto]); n = np.stack([np.bincount(g[de], N[de, k], len(pr)) for k in range(3)], 1); l = np.linalg.norm(n, axis=1); flojo = l < .3; n[flojo] = N[pr[flojo]]; n /= np.linalg.norm(n, axis=1, keepdims=True)
+    I, W, E, M = map(np.concatenate, (I, W, E, M)); W = W * np.clip((n[g[I]] * M[:, None]).sum(2), .3, 1); A = coo_matrix((W.ravel(), (np.repeat(np.arange(len(I)), 3), g[I].ravel())), (len(I), len(n))).tocsr(); s = np.zeros(len(n))
+    for _ in range(12): r = E - A @ s; p = np.where(r > 0, (8., 4. if debajo else 12., 2. if debajo else 60.)[i], 1.); s = spsolve((A.T @ diags(p) @ A + diags(np.full(len(n), .15))).tocsc(), A.T @ (p * E))     # being inside the cloth counts far more than standing out of it; far away, what is worn under a coat keeps to the middle, not to come through it
+    s = np.clip(s, -.012, (.010, .020, .034)[i]); mov = n * s[:, None]; tiene = np.zeros(len(n), bool); tiene[g[de]] = True; no = np.flatnonzero(~tiene)
+    if len(no): si = np.flatnonzero(tiene); mov[no] = mov[si[cKDTree(X[pr[si]]).query(X[pr[no]])[1]]]
+    D['pos'] = (X + mov[g]).astype(np.float32); u = lambda e: float(np.sort(e)[-max(1, len(e) // 100)]); return T[~vuelto] if i == 2 else T, u(E), u(E - A @ s)
+
+
 def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
     meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, fle, pie = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    fina = dict(np.load(d.rstrip('/\\') + '.npz'))
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp, pz = r('oculta', np.float32, 1), r('capa', np.uint8, 1), r('pieza', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
-        T, oc, cp, pz = recorta(T, oc, D, cp, pz); D['pos'] = D['pos'] + D['nor'] * (cp * (.0014, .0034, .007)[i])[:, None].astype(np.float32); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; arbol = cKDTree(D['pos']); n0 = len(T)
+        T, oc, cp, pz = recorta(T, oc, D, cp, pz); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; T, *aj = ajusta(D, T, pz[u], fina, i, meta.get('orden', 1) <= 1); D['pos'] = D['pos'] + D['nor'] * (cp[u] * (.0014, .0034, .010)[i])[:, None].astype(np.float32); u2, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u2] for k, v in D.items()}; u = u[u2]; arbol = cKDTree(D['pos']); n0 = len(T)
         if i < 2:
             for b in bot:
                 p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
@@ -121,7 +142,7 @@ def remata(d):
             for a_, v in dict(pos=P, nor=R_(N), uv0=np.tile(liso, (n * k, 1)), uv1=R_(m), col=R_(col), jo=R_(D['jo'][f]), we=R_(D['we'][f])).items(): D[a_] = np.vstack([D[a_], v.astype(D[a_].dtype)])
         if pie is not None: import zapatos; T = zapatos.pies(D, T, i, meta['huesos'], liso, R, pie)
         for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
-        T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons")
+        T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons; inside the fine cloth at most (99 %) {aj[0] * 1000:.1f} mm, now {aj[1] * 1000:.1f}")
     json.dump(meta, open(d + '/meta.json', 'w'))
 
 

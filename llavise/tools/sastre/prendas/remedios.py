@@ -14,8 +14,8 @@ def vestido(C):
     ab = falda(G, C, 'lana', y - al / 2, .335, W * 1.26, 1.92, lado=q)
     pretina(G, C, 'cuello', y, al, W, ['del_i.bajo', 'esp_i.bajo', 'esp_d.bajo', 'del_d.bajo'], ab, reparto=[q, .5 - q, .5 - q, q])
     ym = G.p['manga_i'].borde('boca')[:, 1].max(); yb = G.med['yb']
-    def oculta(k, P): return P[:, 1] > ym + .07 if k in ('manga_i', 'manga_d') else np.abs(P[:, 0]) > .115 if k[:3] == 'del' else P[:, 1] < yb - .06 if k[:3] == 'esp' else np.zeros(len(P), bool)   # never seen under the cardigans
-    G.meta = dict(oculta=oculta, capas=[], color=NEGRO, pliegue=dobla_en(G, ('cuello',)), encima=cuello_encima(G), piel=.0055, dobladillo=['ruedo', 'filo', 'canto', 'pd', 'pi'], relieve=lambda G, k, P: tapeta(G, k, P, y + .055, G.med['hoyo'] + G.med['ef'] * .8 - .035, 6), propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], niveles=NIVELES, dens=lambda n: (lambda P: np.full(len(P), .5)) if n == 'cuello' else (lambda P: np.interp(P[:, 1], [-.36, -.28, -.20, -.12, 0, .08], [1, .7, .7, 1, .8, .6])) if n[:7] in ('manga_i', 'manga_d') else (lambda P: np.interp(P[:, 1], [1.05, 1.10, 1.35, 1.46], [1, .9, .8, .45])), clase='falda', orden=0, telas=[dict(tela='lana', color='2a282d')], pesos=pesos_falda(1.04, .90), suelto=suelta(.84, .46)); return G
+    def oculta(k, P): return P[:, 1] - ym - .07 if k in ('manga_i', 'manga_d') else np.abs(P[:, 0]) - .115 if k[:3] == 'del' else yb - .06 - P[:, 1] if k[:3] == 'esp' else np.full(len(P), -1.)   # never seen under the cardigans
+    G.meta = dict(oculta=oculta, cortada=True, capas=[], color=NEGRO, pliegue=dobla_en(G, ('cuello',)), encima=cuello_encima(G), piel=.0055, dobladillo=['ruedo', 'filo', 'canto', 'pd', 'pi'], relieve=lambda G, k, P: tapeta(G, k, P, y + .055, G.med['hoyo'] + G.med['ef'] * .8 - .035, 6), propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], niveles=NIVELES, dens=lambda n: (lambda P: np.full(len(P), .5)) if n == 'cuello' else (lambda P: np.interp(P[:, 1], [-.36, -.28, -.20, -.12, 0, .08], [1, .7, .7, 1, .8, .6])) if n[:7] in ('manga_i', 'manga_d') else (lambda P: np.interp(P[:, 1], [1.05, 1.10, 1.35, 1.46], [1, .9, .8, .45])), clase='falda', orden=0, telas=[dict(tela='lana', color='2a282d')], pesos=pesos_falda(1.04, .90), suelto=suelta(.84, .46)); return G
 
 
 NIVELES = [(.0145, .034), (.036, .08), (.07, .16)]
@@ -34,7 +34,7 @@ def manton(C):
         i, j = M['W'][M['I']['manton', 'frente_d']], M['W'][M['I']['manton', 'frente_i'][::-1]]; n = len(i); A = [np.c_[i, j], np.c_[i[:-1], np.full(n - 1, i[-1])], np.c_[j[:-1], np.full(n - 1, j[-1])]]; l = [np.full(n, .006)] + [np.linspace(1, 0, n)[:-1] * .020] * 2; return np.vstack(A), np.concatenate(l), np.full(3 * n - 2, 9.)
     def prieto(G, M): l = np.hypot(*M['U'].mean(1).T) - a; return np.repeat(np.interp(l, [0, .03, .09], [.90, .93, 1.])[:, None], 2, 1)
     def adorno(G, F, i): e = [q(T, l) for l in (.01, caja * .5, caja - .01)]; return ad.fleco(G, F, i, 'manton', ['orilla_d', 'orilla_i'], largo_=.085) + ad.nudo(F, i, 'manton', e + [(-x, y) for x, y in e], [q(T - g(4), l) for l in (caja, .10, .125)])
-    G.meta = dict(capas=['remedios_vestido'], color=(.026, .025, .027), dobladillo=['orilla_d', 'orilla_i'], sobre=.003, muelles=nudo, propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], goma=prieto, niveles=NIVELES, dens=lambda n: lambda P: np.interp(np.hypot(P[:, 0], P[:, 1]) - a, [0, .05, .16], [.8, .9, 1.]), clase='falda', orden=1, telas=[dict(tela='tricot', color='332f31', relieve=.7)], adornos=adorno,
+    G.meta = dict(capas=['remedios_vestido'], tapada=['remedios_rebecas_dentro'], cortada=True, color=(.026, .025, .027), dobladillo=['orilla_d', 'orilla_i'], sobre=.003, muelles=nudo, propio0=True, tope0=.009, cae=200, etapas=[dict(h=.016), dict(h=.010), dict(h=.007)], goma=prieto, niveles=NIVELES, dens=lambda n: lambda P: np.interp(np.hypot(P[:, 0], P[:, 1]) - a, [0, .05, .16], [.8, .9, 1.]), clase='falda', orden=1, telas=[dict(tela='tricot', color='332f31', relieve=.7)], adornos=adorno,
         pesos=pesos_falda(1.04, .90), suelto=lambda B, C: suave(.80, .44, B['X'][:, 1])); return G
 
 
@@ -51,7 +51,7 @@ def rebecas_dentro(C):
     G = Prenda('remedios_rebecas_dentro'); V = vestida(C, 'remedios_vestido', 'remedios_manton')
     tronco(G, V, PUNTO_G, bajo=.74, pecho=V.talle(1.21) + .0, cintura=V.talle(1.03) + .05, cadera=V.talle(.76) + .02, y_cintura=1.05, hombro=.128, caida=.040, cuello=.080, hoyo=1.245, holgura=.004, sisa=1.292, abierto=True, cruce=-.030, abre=.018, pico=True, sube=.058)
     manga(G, V, PUNTO_G, ancho=.44, boca=.31, facil=1.02, largo_=.572); ym = G.p['manga_i'].borde('boca')[:, 1].max(); y0 = G.med['bajo']; G.med['ym'] = ym
-    G.meta = dict(capas=['remedios_vestido', 'remedios_manton'], color=(.12, .09, .07), sobre=.0035, propio0=True, tope0=.009, cae=170, etapas=[dict(h=.018), dict(h=.011), dict(h=.008)], goma=elastico(y0, ym, .96, .82)); return G
+    G.meta = dict(capas=['remedios_vestido', 'remedios_manton'], color=(.12, .09, .07), sobre=.0035, propio0=True, tope0=.009, cae=170, etapas=[dict(h=.018), dict(h=.011), dict(h=.008)], goma=elastico(y0, ym, .96, .63)); return G
 
 
 def elastico(y0, ym, hem, puno, alto=.055):
@@ -98,6 +98,9 @@ def rebecas(C):
             k = f'del_i#{j}'
             for y in botones(j): x = float(med['fx'](j, np.array([y]))[0]) + (.0155 if j == N else .0072); v = np.array([x, y]); o += ad.boton(F, i, k, v, .0115 if j == N else .0064 - .0006 * (j % 2), .0034 if j == N else .0026, TIPO[j], ((12, 7, 0) if j == N else (8, 5, 0)), 1., 0., True) if i < 2 else []
         for q in o: q['X'] = q['X'] + mueve(F, q['p'], q['V'], i) * 1.
+        fuera_ = [f'{k}:1' for k in ('del_i', 'del_d', 'esp_i', 'esp_d')]; P = np.vstack([F.X[F.T[F.de[k]]].reshape(-1, 3) for k in fuera_]); zc = P[(np.abs(P[:, 1] - 1.2) < .02) & (np.abs(P[:, 0]) < .16)][:, 2].min() - .020; ys = P[np.abs(np.abs(P[:, 0]) - .148) < .01][:, 1].max()
+        for s in (1, -1):   # the straps of the chair she carries on her back: from its upper bar over the shoulder, down the breast and under the arm to its lower one
+            o += ad.correa(F, i, fuera_, [(s * .140, 1.455, zc), (s * .144, ys - .03, zc + .02), (s * .148, ys + .02, -.03), (s * .150, 1.40, .14), (s * .160, 1.28, .20), (s * .215, 1.17, .12), (s * .235, 1.13, .0), (s * .20, 1.105, -.10), (s * .142, 1.090, zc)], sube=(.0062, .0085, .0125)[i], zona=10, zh=11, hebilla=.40, nombre=lambda k: k.split(':')[0] + f'#{N}')
         return o
     def mueve(F, k, V, i):
         """from the drape to where garment j of the pile lies"""
@@ -108,4 +111,4 @@ def rebecas(C):
     def drape(d): q = dict(np.load(f'{d}/remedios_rebecas_dentro.npz')); Y = cp.pila(q, med6); return dict(cp.doble(q, Y), D=np.vstack([Y - q['X']] * 2))
     ps = pesos_falda(1.04, .90); L.n = 'remedios_rebecas'
     L.meta = dict(capas=[], drape=drape, de=lambda k: f"{k.split('#')[0]}:{int(num(k) == N)}", mueve=mueve, sombra=sombra, relieve=relieve, dobladillo=[], sin_costura=[f'{k}.{e}' for k in L.p for e, _ in L.p[k].b if e in ('bajo', 'canto', 'boca', 'centro', 'medio', 'homb', 'lado')], niveles=NIVELES, dens=lambda n: (lambda P: np.where(bordes(n, P)[3] < 0, 1.6, .95) * (.62 if n[-1] == 'n' else 1) * (np.interp(P[:, 1], [med['yf'] - .20, med['yf'] - .10], [1, .52]) if n[:3] == 'del' else 1)) if num(n) < N else (lambda P: np.interp(P[:, 1], [med['yf'] - .16, med['yf'] - .08], [1, .7]) if n[:5] != 'manga' else np.full(len(P), 1.)), clase='falda', orden=2, zona=lambda B: np.array([num(k) for k in B['p']], float),
-        telas=[dict(tela='tricot', color=c) for c in COLORES] + [dict(tela='cuero', color='2e221a', relieve=.12, brillo=.38), dict(tela='cuero', color='b9b09c', relieve=.12, brillo=.30), dict(tela='cuero', color='6a5032', relieve=.12, brillo=.38)], adornos=adorno, pesos=lambda G, F, C: ps(SimpleNamespace(p=dict.fromkeys(F.nom)), F, C), suelto=lambda B, C: suave(.92, .45, B['X'][:, 1]) * np.array([not k.startswith('manga') for k in B['p']])); return L
+        telas=[dict(tela='tricot', color=c) for c in COLORES] + [dict(tela='cuero', color='2e221a', relieve=.12, brillo=.38), dict(tela='cuero', color='b9b09c', relieve=.12, brillo=.30), dict(tela='cuero', color='6a5032', relieve=.12, brillo=.38), dict(tela='cuero', color='4a2f1e', relieve=.8), dict(tela='cuero', color='a8acb0', relieve=.10, metal=.9, brillo=.35)], adornos=adorno, pesos=lambda G, F, C: ps(SimpleNamespace(p=dict.fromkeys(F.nom)), F, C), suelto=lambda B, C: suave(.92, .45, B['X'][:, 1]) * np.array([not k.startswith('manga') for k in B['p']])); return L
