@@ -10,7 +10,7 @@ import numpy as np
 from mengua import FROM, M, ptr, u32p, units
 from junta import SPOT
 
-BUNCH, LEAST = int(os.environ.get("BUNCH", 28)), int(os.environ.get("LEAST", 6))   # triangles of a bunch; points of the picture (512 to a right angle) that a bunch must take up from somewhere in the spot
+BUNCH, LEAST = int(os.environ.get("BUNCH", 28)), int(os.environ.get("LEAST", 6))   # triangles of a bunch; points of the picture (512 to a right angle) that a bunch must take up from somewhere in the spot; one that glows (a paper lantern, a flame) is seen however small it is
 ENOUGH, MOST = 85000, 24   # a spot with more triangles than this all round (a market, a workshop) does without the least seen bunches of its small things, up to so many points
 
 
@@ -64,16 +64,16 @@ def main(w, out):
             a = at[t * nk + k]; q = T[a:a + n[t, k]].reshape(-1, 3)
             if len(q): order[t, k], cuts[t, k] = bunches(p, q, mats[U[u, 2]]["holes"])
     # each triangle of the picture -> its bunch; the bunches are counted piece by piece and measure by measure
-    of = np.zeros(total, np.int64); base = np.zeros((len(U), nk), np.int64); size = []; small = []; nb = 0; little = np.linalg.norm(Z["box"][:, 3:] - Z["box"][:, :3], axis=1) < 1.5
+    of = np.zeros(total, np.int64); base = np.zeros((len(U), nk), np.int64); size = []; small = []; glow = []; nb = 0; little = np.linalg.norm(Z["box"][:, 3:] - Z["box"][:, :3], axis=1) < 1.5
     for u in range(len(U)):
         for k in range(nk):
             base[u, k] = nb; c = R[u, k, 1]
             if not c: continue
-            o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); small.append(np.full(len(cut) - 1, little[u])); nb += len(cut) - 1
-    size = np.concatenate(size); small = np.concatenate(small); seen = []; exact = []; test = []; v, v2 = (np.fromfile(w + e, np.uint32) for e in (".vis", ".otros.vis")); o = o2 = 0
+            o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); small.append(np.full(len(cut) - 1, little[u] and not mats[U[u, 2]]["glow"])); glow.append(np.full(len(cut) - 1, mats[U[u, 2]]["glow"])); nb += len(cut) - 1
+    size = np.concatenate(size); small = np.concatenate(small); least = np.where(np.concatenate(glow), 1, LEAST); seen = []; exact = []; test = []; v, v2 = (np.fromfile(w + e, np.uint32) for e in (".vis", ".otros.vis")); o = o2 = 0
     def look(v, o): c = int(v[o]); return o + 1 + 2 * c, np.bincount(of[v[o + 1:o + 1 + c]], v[o + 1 + c:o + 1 + 2 * c], nb), c
     for i in range(len(keys)):   # test: without the eye that prueba.py looks from; the file has that one too
-        o, s, c = look(v, o); o2, s2, _ = look(v2, o2); test.append(np.flatnonzero(s >= LEAST)); s = np.maximum(s, s2); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
+        o, s, c = look(v, o); o2, s2, _ = look(v2, o2); test.append(np.flatnonzero(s >= least)); s = np.maximum(s, s2); L = np.flatnonzero(s >= least); over = size[L].sum() - ENOUGH; exact.append(c)
         if over > 0: q = L[small[L] & (s[L] < MOST)]; q = q[np.argsort(s[q], kind="stable")]; L = np.setdiff1d(L, q[:np.searchsorted(np.cumsum(size[q]), over) + 1])
         seen.append(L)
     assert o == len(v) and o2 == len(v2); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
