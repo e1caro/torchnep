@@ -1,8 +1,11 @@
-# python aplica.py <llavise folder>      the finished files of sale/listo go into the game: garments, their phone copies, heads, and the same skin at the phone's size
+# python aplica.py <llavise folder> [names left as they were]      the finished files of sale/listo go into the game: garments, their phone copies, heads, and the same skin at the phone's size
 import sys, shutil, subprocess, tempfile; from pathlib import Path; import glb
-G, L = Path(sys.argv[1]), Path('sale/listo'); n = 0
-for f in [*L.glob('ropa/*.glb'), *L.glob('ropa/movil/*.glb')]: t = G / 'assets' / f.relative_to(L); assert t.exists(), t; n += f.read_bytes() != t.read_bytes(); shutil.copyfile(f, t)
+G, L, NO = Path(sys.argv[1]), Path('sale/listo'), set(sys.argv[2:]); n = 0
+for f in [*L.glob('ropa/*.glb'), *L.glob('ropa/movil/*.glb')]:
+    if f.stem in NO: continue
+    t = G / 'assets' / f.relative_to(L); assert t.exists(), t; n += f.read_bytes() != t.read_bytes(); shutil.copyfile(f, t)
 for f in L.glob('hi/h_*.glb'):
+    if f.stem in NO: continue
     t = G / 'assets/people' / f.relative_to(L); assert t.exists(), t; n += f.read_bytes() != t.read_bytes(); shutil.copyfile(f, t); m = G / 'assets/people' / f.name; old = glb.pictures(m); c = [v for k, v in old.items() if k.endswith('_color') or k.endswith('_m')]
     if not c: print(f.name, 'phone head without picture'); continue
     new = [v for k, v in glb.pictures(f).items() if k.endswith('_m')][0].convert('RGB'); d = Path(tempfile.mkdtemp()); new.save(d / 'c.png'); src = d / m.name; shutil.copyfile(m, src)
