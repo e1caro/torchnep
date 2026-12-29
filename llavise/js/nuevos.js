@@ -5,8 +5,8 @@ import * as THREE from 'three';
 const { sin, cos, PI, abs, min, max, sqrt, hypot, atan2, floor, round } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-/** Bodies that serve somebody in another colour, by head: [cloth, height below which it is another, that other colour, what is dyed (1 all of it, 2 the dark cloth, 3 the red)]. The shader of js/piel.js keeps the light and dark of their picture. */
-const TINTES = { abuela: [0x4a3222], acomodador: [0x451019, 0.80, 0x17151a, 2], eusebio: [0x93a9c4, 0.885, 0x93a9c4, 3], purificacion: [0xbfb6a9, 0.10, 0x6b5560] }, DYED = new Map();
+/** Bodies that serve somebody in another colour, by head: [cloth, height below which it is another, that other colour, what is dyed (1 all of it, 1.25 and the shoes in the second colour, 2 the dark cloth, 3 the red)]. The shader of js/piel.js keeps the light and dark of their picture. */
+const TINTES = { abuela: [0x4a3222, -9, 0x1b1512, 1.25], acomodador: [0x451019, 0.80, 0x17151a, 2], eusebio: [0x93a9c4, 0.885, 0x93a9c4, 3], monipodio: [0xb3a684], purificacion: [0xbfb6a9, 0.10, 0x6b5560] }, DYED = new Map();
 export function tinte(head) {
   const T = TINTES[head]; if (!T) return null; let u = DYED.get(head); if (u) return u; const c = h => new THREE.Color(h), a = c(T[0]), b = c(T[2] ?? T[0]);
   DYED.set(head, u = { uTinte: { value: new THREE.Vector4(a.r, a.g, a.b, T[3] ?? 1) }, uTinteB: { value: new THREE.Vector4(b.r, b.g, b.b, T[1] ?? -9) } }); return u;
@@ -54,7 +54,7 @@ function rope(K, y, r, o, lift = 0.0015) {
   for (const f of [0, PI]) K.grid(150, 8, (u, v) => { const p = C.getPointAt(u % 1), t = C.getTangentAt(u % 1), a = V(0, 1, 0), b = V().crossVectors(t, a).normalize(), q = u * round(tw) * TAU + f, m = p.clone().addScaledVector(a, cos(q) * r * 0.45).addScaledVector(b, sin(q) * r * 0.45), n = V().addScaledVector(a, cos(v * TAU)).addScaledVector(b, sin(v * TAU)); return { at: m.addScaledVector(n, r * 0.62 + e).toArray(), n: n.toArray(), g: 0.8 + 0.2 * abs(sin(v * TAU - q)) }; }, { ...o, rep: [40, 1], stiff: true, w: () => [['Pelvis', 0.6], ['Spine', 0.4]] });
 }
 
-/** js/people.js lends what is in H: { D, W, lathe, tor, sph, cyl, tube, box, rbox, disc, spectacles }. */
+/** js/people.js lends what is in H: { D, W, lathe, tor, sph, cyl, tube, box, rbox, disc, card, spectacles, cord, GOLD, BRASS, HIDE }. */
 export const vestidos = H => ({
   // La abuela, Esperanza Bravo's: a brown coat of the Corte Inglés of 1988, a dotted headscarf, glasses as thick as the bottom of a glass
   abuela(K) { const { W, tor } = H, y = v => K.y(v); panuelo(K, H, { c: 0xffffff, t: 'lunares', rep: [6, 4] }); H.spectacles(K, 0x5a3218, null, { s: 1.16 }); void W; void tor; void y; },
@@ -69,6 +69,22 @@ export const vestidos = H => ({
     for (let i = 0; i < 4; i++) for (const s of [1, -1]) { const q = K.zAt(s * (0.058 + 0.007 * i ** 0.5 * -1 + 0.012), y(1.27 - i * 0.068), false, 0.003); W.button(K, q.at, q.n, i < 1 ? 'Spine2' : i < 3 ? 'Spine1' : 'Spine', G, 0.0092); }
     for (const s of [1, -1]) { K.sleeve(s, 1.80, 1.812, 0.0425, 0.0425, { ...G, t: 'knit', m: 0.4, rep: [20, 1], nu: 28 }); K.sleeve(s, 1.83, 1.842, 0.0415, 0.0415, { ...G, t: 'knit', m: 0.4, rep: [20, 1], nu: 28 }); }
     const n = K.zAt(0, y(1.475), false, 0.010); W.bow(K, [n.at[0], n.at[1], n.at[2] + 0.004], { c: 0x121014, t: 'satin', r: 0.5, b: 'Neck' }, 0.044, 0.019); void rbox; },
+  // Blanco White: the black of a priest who left, gone green in the rain of England, with buttons of the same cloth, and the spectacles of who reads until late
+  blancowhite(K, o) { H.spectacles(K, 0x8c8f92, null, { s: 0.92 }); if ((o?.seed ?? 1) % 2) K.carry = 'mango'; },      // an odd seed has the umbrella in the hand (ch05b), an even one nothing
+  // Monipodio, as the book has him: the shirt open and a wood of hair in the opening, a cloak of baize nearly to the feet, a hat of the underworld, wide in the brim and like a bell above, and across him a baldric with a sword short and broad
+  monipodio(K) { const { W, sph, cyl, tor, rbox, HIDE, D } = H, y = v => K.y(v), LIN = { c: 0xc4b896, t: 'burlap', r: 0.95 }, IRON = { c: 0x9a958a, r: 0.40, m: 0.8 }, top = y(1.60), end = y(1.19), half = v => 0.066 * (1 - v ** 1.7) + 0.003;
+    const reach = (a, h) => mix(max(K.R(a, h), K.atop(a, h)), 0.048, smooth(y(1.53), y(1.60), h)), front = (x, h, off) => { let a = 0; for (let i = 0; i < 6; i++) a = Math.asin(max(-0.9, min(0.9, x / (reach(a, h) + off)))); return K.on(a, h, off + reach(a, h) - K.R(a, h)); };       // over the shirt, and at the top into the neck
+    const lay = (off, u, v, n) => { const p = front((u * 2 - 1) * half(v), mix(top, end, v), off); return { at: p.at, n: p.n, g: n }; };
+    K.grid(14, 20, (u, v) => lay((D.hi ? 0.010 : 0.016) - 0.004 * abs(u * 2 - 1), u, v, 0.86 + 0.14 * cos((u - 0.5) * 9) * (1 - v)), { c: 0x855f48, t: 'plain', r: 0.6, rep: [1, 1] });
+    for (let k = 0; k < (D.hi ? 3 : 2); k++) K.grid(14, 20, (u, v) => { const p = lay((D.hi ? 0.0115 : 0.019) + k * (D.hi ? 0.0022 : 0.004), (u - 0.5) * (0.98 - 0.09 * k) + 0.5, 0.03 + 0.05 * k + v * (0.95 - 0.08 * k), 0.75 + 0.12 * k); return p; }, { c: 0xffffff, t: 'vello', r: 0.7, rep: [1, 3] });
+    for (const s of [1, -1]) K.grid(6, 26, (u, v) => { const w = half(v) - 0.002 + u * mix(0.026, 0.012, v), p = front(s * w, mix(top + 0.004, end - 0.008, v), 0.006 + 0.010 * sin(min(1, u * 1.25) * PI * 0.62) + 0.0012 * sin(v * 23 + s) * u); return { at: p.at, n: p.n, g: 0.82 + 0.18 * u }; }, { ...LIN, rep: [1, 4] });
+    K.belt(1.02, 0.042, { ...HIDE, c: 0x3a2618, off: 0.012, hull: true, nu: 40 });
+    K.over(-0.115, 0.135, y(1.03), 0.135, y(1.03), 0.056, { ...HIDE, c: 0x4a3020, off: 0.020, n: 14, rep: [1, 8] }); { const q = K.zAt(0.02, y(1.215), false, 0.026); K.add(tor(0.031, 0.004, 8, 24), { c: 0xa07a3a, r: 0.4, m: 0.85, b: 'Spine1', at: q.at, n: q.n, s: [0.8, 1.1, 0.7] }); }
+    { const P = K.on(1.25, y(0.99), 0.055, { hull: true }).at, w = K.swing('Pelvis', P, 0.5, { lim: 0.22, drag: 0.02, out: [1, 0, 0.2] }), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.50, 0, -0.14)), M = (x, a, z) => V(x, a, z).applyQuaternion(q).add(V(...P)).toArray(), B = { b: w, q }, S = { ...HIDE, c: 0x2a1c14, r: 0.55 };
+      K.add(rbox(0.012, 0.54, 0.052, 0.005), { ...S, ...B, at: M(0, -0.30, 0) }); for (const [a, h] of [[-0.045, 0.03], [-0.30, 0.018], [-0.555, 0.05]]) K.add(rbox(0.0155, h, 0.056, 0.004), { ...IRON, ...B, at: M(0, a, 0) }); K.add(rbox(0.016, 0.013, 0.150, 0.005), { ...IRON, ...B, at: M(0, -0.018, 0) }); for (const e of [1, -1]) K.add(sph(0.011, 12, 9), { ...IRON, ...B, at: M(0, -0.018 + e * 0.004, e * 0.078) });
+      K.add(sph(0.034, 18, 12), { ...IRON, ...B, at: M(0.014, 0.004, 0), s: [0.45, 0.75, 1] }); K.add(cyl(0.0125, 0.0145, 0.092, 14), { c: 0x3a2416, t: 'burlap', r: 0.8, ...B, at: M(0, 0.036, 0), s: [0.8, 1, 1.15] }); K.add(sph(0.019, 16, 12), { ...IRON, ...B, at: M(0, 0.092, 0), s: [0.8, 0.8, 1.1] }); }
+    { const F = { c: 0x2b211b, t: 'wool', r: 0.95, y: 0.062, z: -0.016, tilt: [-0.05, 0.1, 0.05], n: 64, sx: 0.94, sz: 1.16, fx: p => { const x = p.x - K.hc.x, z = p.z - K.hc.z, r = hypot(x, z); if (r > 0.125) p.y += (r - 0.125) * (0.16 * cos(atan2(x, z) * 2 + 0.5) + 0.05 * sin(atan2(x, z) * 5)) - 0.12 * (r - 0.125) ** 1.0; } };
+      W.hat(K, [[0.0001, 0.138], [0.040, 0.137], [0.066, 0.129], [0.079, 0.110], [0.084, 0.080], [0.090, 0.045], [0.101, 0.012], [0.112, 0.002], [0.150, -0.002], [0.200, -0.002], [0.232, 0.002], [0.233, -0.004], [0.200, -0.009], [0.150, -0.009], [0.103, -0.008]], F); W.hat(K, [[0.1005, 0.010], [0.0935, 0.034]], { ...F, c: 0x14100e, t: 'satin', r: 0.6 }); } },
   // Eusebio: the good jacket over the pyjamas, and the number they gave him, folded once, standing out of the breast pocket
   eusebio(K) { const { card } = H, q = K.zAt(0.088, K.y(1.315), false, 0.007); K.add(card(0.044, 0.055), { c: 0xffffff, t: 'turno', r: 0.9, b: 'Spine2', at: q.at, n: [q.n[0], q.n[1] + 0.12, q.n[2]] }); },
 });

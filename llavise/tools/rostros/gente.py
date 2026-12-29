@@ -381,7 +381,7 @@ who('eusebio', hoy='m15', calma=1, cuello='calle', azar=(509, .85), most=0, solo
         pelo=dict(color=(.440, .420, .385), linea=([0, 14, 30, 44, 55, 63], [86, 84, 76, 60, 41, 16]), patilla=(-34, 12), nuca=-97, k=.75, ralo=18, canas=.7)))
 
 # José María Blanco White (Seville 1775 - Liverpool 1841), as he was at sixty, after what the portraits of his own day say of him in words: a long narrow face, a high bare forehead, hair brushed forward from behind, large dark eyes, a long straight nose, thin lips and a great deal of bad health.
-who('blancowhite', hoy='m0', calma=1, peluca=True, azar=(88, .55), most=0, solo_pintado=True, sex=-.3, lean={0: (-.2, 6), 1: (-1.6, 8), 2: (.9, 9)}, lam=11, neck=.93, eye=1.05, lids=(1.9, -.2), crook=1.3,
+who('blancowhite', hoy='m0', calma=1, azar=(88, .55), most=0, solo_pintado=True, sex=-.3, lean={0: (-.2, 6), 1: (-1.6, 8), 2: (.9, 9)}, lam=11, neck=.93, eye=1.05, lids=(1.9, -.2), crook=1.3,
     push=[((0, -40, 46), (9, 9, 13), (0, -2.6, .8)), ((0, -14, 34), (7, 11, 15), (0, 0, 2.0)), ((17, -39, 30), (8, 8, 13), (-1.0, .2, -.2)), ((44, -46, 12), (15, 17, 18), (-5.6, 0, -4.2)), ((47, -17, 11), (13, 8, 17), (.8, .6, 1.4)), ((50, -80, 0), (18, 18, 27), (-4.4, .8, 0)), ((0, -106, 21), (14, 12, 18), (0, -3.0, .8)), ((0, -57, 31), (19, 5, 9), (0, -.4, -.8)), ((0, -69, 29), (15, 5, 9), (0, .3, 0)), ((0, 50, 16), (42, 20, 20), (0, 0, 2.6)), ((31, 13, 24), (20, 6.5, 11), (0, .4, .6)), ((31, 3, 9), (17, 12, 14), (0, 0, -1.6)), ((31, -16, 16), (14, 5, 9), (0, -.6, 1.4)), ((62, 18, -8), (13, 20, 21), (-2.4, 0, 0))],
     mix=dict(browInnerUp_L=.24, browInnerUp_R=.20, mouthSmile_L=.03, mouthFrown_R=.03),
     arrugas=dict(frente=.40, entrecejo=.30, patas=.36, ojera=.56, ojera_w=1.4, naso=.52, boca=.34, labio=.12, mejilla=.44, cuello=.70),
@@ -397,7 +397,7 @@ who('monipodio', hoy='aguador', azar=(626, .85), most=0, solo_pintado=True, sex=
     arrugas=dict(frente=.36, entrecejo=.48, patas=.34, ojera=.40, ojera_w=1.5, naso=.52, boca=.22, labio=.08, mejilla=.22, cuello=.50),
     piel=dict(marcas=[(-26, -30, 1.6, .7)], foto=('m2', 'm9'), grano=1.25, tono=(.245, .138, .086), rojo=1.15, ojeras=1.15, manchado=1.5, lunares=9, sol=.35, viruelas=(130, .10), labios=(.215, .085, .070), labio_k=.62, venas=.4, seco=-.02, basto=1.3, iris=(.028, .013, .006), ojo_rojo=1.1, poros=.11, poro=.24, dientes=(.44, .33, .18),
         cicatrices=[dict(p=[(44, 24), (47, 14), (52, 4)], w=1.2, h=.18)],
-        barba=dict(color=(.012, .010, .009), fondo=(.046, .032, .026), k=1.3, largo=2.6, n=26000, grueso=.85, canas=(.12, .11, .10)),
+        barba=dict(color=(.012, .010, .009), fondo=(.026, .018, .015), k=2.4, largo=5.5, n=42000, grueso=.95, canas=(.12, .11, .10)),
         cejas=dict(linea=[(.6, 11.5), (12, 13.5), (26, 17.0), (40, 18.0), (52, 13), (61, 5)], alto=12.0, n=1500, largo=10.5, color=(.012, .009, .008), sombra=.62, dentro=.95, grueso=.95, fuerza=1., desigual=.8),
         pelo=dict(color=(.013, .011, .010), linea=([0, 14, 30, 44, 55, 63], [60, 59, 55, 47, 36, 17]), patilla=(-50, 17), nuca=-99, k=.96, canas=.06)))
 
