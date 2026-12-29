@@ -25,7 +25,7 @@ const WHAT = {
 };
 for (const [n, d] of Object.entries(ICONS)) WHAT['i_' + n] = () => ({ svg: svg(120, 120, `<path fill="none" stroke="${COB}" stroke-width="4" d="M8 8h104v104H8z"/>` + d), W: 120, H: 120, rects: [[1, 1, 118, 118]], W_: 300, wear: 0 });
 for (const [n, g, l] of [['azul', [30, 68, 146], CAL], ['miel', [208, 162, 42], '#5a2f10'], ['blanco', [240, 235, 219], COB], ['verde', [36, 116, 80], CAL]]) WHAT['b_' + n] = () => ({ svg: svg(280, 120, `<rect x="11" y="11" width="258" height="98" fill="none" stroke="${l}" stroke-width="3"/>`), W: 280, H: 120, rects: [[0, 0, 280, 120]], W_: 840, ground: g, wear: 0.25 });
-window.names = [...Object.keys(WHAT), ...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b', '03b', '05b'].flatMap(c => ['e_ch' + c, 'r_ch' + c])];
+window.names = [...Object.keys(WHAT), ...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b', '03b', '05b', '08b'].flatMap(c => ['e_ch' + c, 'r_ch' + c])];
 window.make = async n => {
   const o = /^[er]_ch/.test(n) ? { svg: tile(n.slice(2)), W: 120, H: 120, rects: [[1, 1, 118, 118]], W_: 420, ...(n[0] === 'e' ? { mono: 0.93 } : { mono: 0.93, raw: true }) } : WHAT[n]();
   const S = await tiles({ svg: o.svg, w: o.W, h: o.H, rects: o.rects, W: o.W_, pad: 0, seed: 1 + [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 1000, unit: o.unit ?? 100, wear: o.wear ?? 1, ...(o.mono ? { mono: o.mono } : {}), ...(o.raw ? { raw: true } : {}), ...(o.ground ? { ground: o.ground } : {}) });
