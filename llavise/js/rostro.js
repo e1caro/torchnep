@@ -28,7 +28,7 @@ export async function arrive(L, base) {
     if (lash) { const n = Q.n, j = new Uint8Array(n * 4), w = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { j[i * 4] = 13; w[i * 4] = 255; } g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.userData.lods = [[0, Q.index.count, 0], [0, 0, 0.0053]]; }
     else { const r = S.ras.slice(), c = g.attributes._curva; for (let i = 0; i < S.n; i++) r[i * 4 + 1] = c.getX(i) * 255; g.deleteAttribute('_curva'); g.setAttribute('_rasgo', new THREE.BufferAttribute(r, 4, true)).setAttribute('skinIndex', own(sk.j)).setAttribute('skinWeight', own(sk.w)); g.userData.lods = S.con; }
     if (!lash && !I.escote) tuck(g, I); g.userData.rostro = I; x.morphTargetDictionary = S.dict; x.material.userData.gestos = Q.moves; x.material.userData.info = I; g.computeBoundingBox(); g.computeBoundingSphere(); }
-  for (const x of L) if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
+  for (const x of L) if (x.userData.puesto) x.geometry.userData.lods = x.userData.lods; else if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
   return L;
 }
 
@@ -109,19 +109,3 @@ const SKIN = `vec2 fu = vMapUv; float right = step( 0.725, fu.x ), gumK = right 
         float ri = length( e ); irisK = smoothstep( 0.50, 0.44, ri ); irisN = normalize( N - upT( N, r ) * ri * 1.4 ); roughnessFactor = 0.055; normal = N; totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 0.62, 0.12, ri );
         diffuseColor.rgb *= 1.0 - 0.97 * vCer; roughnessFactor = mix( roughnessFactor, 0.95, vCer ); aoV *= 1.0 - 0.9 * vCer; }      // what is left to see between shut lids is a dark line, not a white one
       skinK *= 1.0 - velloK; roughnessFactor = mix( roughnessFactor, 0.9, velloK );      // painted hair is no skin: it neither glows nor shines`;
-
-// Hair of the people of the street: a piece made for one of the cast (js/pelos.js), carried to their head and dyed. Every head is the same mesh, so the same 160 places of both say where each lock goes (tools/rostros/empaca.mjs: rigs.json, `puntos`).
-// who: [piece, colour, how long what hangs below the ears is (1 as it was made), 1 for the parting on the other side]. Who is not here has short hair painted on the skin, and so has everybody under a hat.
-const DYE = { negro: [0.020, 0.015, 0.013], castano: [0.045, 0.027, 0.018], claro: [0.105, 0.064, 0.038], rubio: [0.27, 0.175, 0.098], cano: [0.30, 0.275, 0.25] };
-export const PEINADOS = { f1: ['espe.pelo', DYE.castano, 1.25, 1], f2: ['espe.pelo', DYE.rubio, 0.55, 0], f3: ['espe.pelo', DYE.claro, 0.8, 1], f4: ['paqui.pelo', DYE.castano, 0.85, 1], f6: ['espe.pelo', DYE.negro, 1.1, 0], f9: ['espe.pelo', DYE.cano, 0.7, 0], f11: ['paqui.pelo', DYE.negro, 1.05, 0], f12: ['espe.pelo', DYE.castano, 0.6, 1] };
-/** P: the pieces by name. from: whose places are those of the head each was made on. -> a piece, or null */
-export function peinado(who, I, P, from) {
-  const [name, dye, long = 1, turn] = PEINADOS[who] ?? [], p = P?.get(name), A = from?.[name], B = I?.puntos; if (!p || !A || !B) return null; const key = name + '>' + who; let q = SUITS.get(key); if (q?.of === p) return q.p;
-  const C = [], o = p.geo, g = new THREE.BufferGeometry(), n = o.attributes.position.count, S = new Float32Array(n * 3), c = o.attributes.color, D = new Uint16Array(n * 4), y0 = (I.ojos[0][1] + I.ojos[1][1]) / 2 - 0.045; for (let i = 0; i < A.length; i += 3) C.push([A[i] / 1e4, A[i + 1] / 1e4, A[i + 2] / 1e4, (B[i] - A[i]) / 1e4, (B[i + 1] - A[i + 1]) / 1e4, (B[i + 2] - A[i + 2]) / 1e4]);
-  g.index = o.index; for (const k in o.attributes) if (!/^(position|color|sombra|skinIndex|skinWeight)$/.test(k)) g.attributes[k] = turn && /^(normal|hdir)$/.test(k) ? flip(o.attributes[k]) : o.attributes[k]; for (const k of o.groups) g.addGroup(k.start, k.count, k.materialIndex); g.userData = { ...o.userData }; g.name = o.name;
-  let m = 0; const pow = dye[0] > 0.08 ? 0.45 : 0.8, lum = i => (c.getX(i) ** 2 + c.getY(i) ** 2 + c.getZ(i) ** 2) / 3; for (let i = 0; i < n; i++) m += lum(i) / n;
-  for (let i = 0; i < n; i++) { S[i * 3] = o.attributes.position.getX(i) * (turn ? -1 : 1); S[i * 3 + 1] = o.attributes.position.getY(i); S[i * 3 + 2] = o.attributes.position.getZ(i); const k = min(1.8, max(0.55, lum(i) / m)) ** pow; for (let j = 0; j < 3; j++) D[i * 4 + j] = min(1, (dye[j] * k) ** 0.5) * 65535; D[i * 4 + 3] = c.getW(i) * 65535; }      // the colour goes as its root, js/piel.js squares it
-  g.setAttribute('position', new THREE.BufferAttribute(S, 3)); move(g, { cambio: C }); const a = g.attributes.position; if (long !== 1) for (let i = 0; i < n; i++) { const y = a.getY(i); if (y < y0) a.setY(i, y0 + (y - y0) * long); }
-  const w = new Uint8Array(n * 4); for (let i = 0; i < n; i++) w[i * 4] = 255; g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(n * 4), 4)).setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)).setAttribute('color', new THREE.BufferAttribute(D, 4, true));      // no bones of its own: in a crowd nobody sees it swing
-  q = { ...p, name: key, geo: g, swing: undefined, piel: undefined, ring: undefined }; SUITS.set(key, { of: p, p: q }); return q; }
-function flip(a) { const o = new THREE.BufferAttribute((a.data?.array ?? a.array).slice(), a.itemSize, a.normalized); for (let i = 0; i < o.count; i++) o.setX(i, -o.getX(i)); return o; }
