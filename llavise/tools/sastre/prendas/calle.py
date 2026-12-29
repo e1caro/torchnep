@@ -59,7 +59,8 @@ def pantalon(C, E):
         if k in E.get('parches', {}): m, q, _ = remiendo((E['n'], k), E['parches'][k](G, k), P); c = mez(c, q * E.get('ajado', .75) + .02, m)
         return np.clip(c, 0, 1), b
     G.sube, G.baja, ta = sube, baja, E.get('tapado', .03)
-    G.meta = dict(capas=[], color=(.10, .09, .08), dobladillo=['bajo'], cae=200, sujeto=[cintura], relieve=relieve, piel=.004, propio0=True, tope0=.007, oculta=lambda k, P: ta - baja(k, P), cortada=True, niveles=NIVELES, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], goma=goma, pesos=fijos(.930, .985), clase='', orden=1, telas=[E['tela']], tapa=['Thigh', 'Calf'])
+    G.meta = dict(capas=[], color=(.10, .09, .08), dobladillo=['bajo'], cae=200, sujeto=[cintura], relieve=relieve, piel=.004, propio0=True, tope0=.007, oculta=lambda k, P: ta - baja(k, P), cortada=True, niveles=NIVELES, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], goma=goma, pesos=fijos(.930, .985), clase='', orden=1, telas=[E['tela']], tapa=['Thigh', 'Calf'],
+        dens=lambda k: lambda P: np.where(P[:, 1] < P[:, 1].min() + .13, .62, 1.), encima=lambda k, P: .0030 * suave(.15, .06, sube(k, P)))      # the body keeps the end of its own trousers over the shoe: the hem stays outside of it, light meshes too
     if 'tinta' in E: G.meta['tinta'] = tinta
     return G
 
@@ -111,3 +112,115 @@ def sudadera(C, E):
     G.bolsa, G.filo, G.y0, G.rib = bolsa, filo, y0, RIB
     if 'tinta' in E: G.meta['tinta'] = lambda k, P, X, N: E['tinta'](G, k, P, X, N)
     return G
+
+
+# ---------------------------------------------------------------- denim
+def denim(tono='2f3c55', claro='7d8ca3', gasto=.8, sucio='3a3029', mugre=.35, hilo='a8793f'):
+    """the dye of jeans: indigo worn pale on thighs, knees and seat and along every seam, folds at the groin, ochre stitching. For E['tinta'] of pantalon, corte 'vaquero'"""
+    T, L, S, H = rgb(tono), rgb(claro), rgb(sucio), rgb(hilo)
+    def f(k, P, X, N, d):
+        a, b, g = nubes(P, (.07, .12), 3), nubes(P, (.012, .040), 8), nubes(P, (.004, .020), 11); de = k[:3] == 'del'; y = X[:, 1]
+        m = (.75 * np.exp(-((y - .70) / .16) ** 2) + .75 * np.exp(-((y - .50) / .085) ** 2)) * suave(.05, .85, N[:, 2]) if de else .70 * np.exp(-((y - .86) / .085) ** 2) * suave(.1, .8, -N[:, 2]) + .30 * np.exp(-((y - .55) / .20) ** 2) * suave(.2, .9, -N[:, 2])
+        w = d['tiro']; r = np.sin((d['y'] - .16 + .30 * w) / .021 * 2 * np.pi + 1.2 * a) * np.exp(-((d['y'] - .200) / .050) ** 2) * suave(.012, .035, w) * suave(.14, .06, w) if de else np.sin((y - .47) / .024 * 2 * np.pi + 1.5 * a) * np.exp(-((y - .47) / .055) ** 2) * suave(.2, .7, -N[:, 2]) * .8      # whiskers in front, honeycomb behind the knee
+        m = m + .22 * np.maximum(r, 0) - .10 * np.maximum(-r, 0) + .10 * a + .10 * b + .07 * g; e = np.minimum(np.minimum(d['fuera'], d['entre']), d['tiro']); m += .38 * np.exp(-((e - .004) / .0035) ** 2) * (.6 + .4 * b) + .45 * np.exp(-(d['sube'] / .004) ** 2) + .25 * raya(d['sube'] - .024, .003) + .28 * raya(d['y'] - .002, .003)
+        c = mez(np.repeat(T[None], len(P), 0) * (1 + .05 * b)[:, None], L, np.clip(m * gasto, 0, .92)); p = .55 + .45 * np.sign(np.sin((P[:, 1] + P[:, 0]) / .0034 * 2 * np.pi))
+        q = raya(d['y'] - .037, .0007) + raya(d['y'] - .003, .0006) + raya(d['sube'] - .022, .0007) + (raya(d['tiro'] - .0075, .0006) + raya(d['tiro'] - .0020, .0006) if not (k == 'del_d') else 0) + (raya(d['entre'] - .0075, .0006) if de else 0)
+        if k == 'del_i': q = q + raya(d['tiro'] - .034, .0007) * suave(.185, .165, d['y'])
+        c = mez(c, H, np.clip(q, 0, 1) * p * .85); z = mugre * suave(.13, .0, d['sube']) * (.6 + .4 * b); return mez(c, S, z), 0 * a
+    return f
+
+
+# ---------------------------------------------------------------- jumper
+LANA_G = dict(peso=.42, ku=380, kv=520, ks=95, b=(1.0e-4, 1.0e-4), mu=.6, g=.0032)       # a jumper knitted by hand
+
+
+def jersey(C, E):
+    """a knitted jumper with ribbed neck, cuffs and hem. E: n, debajo, holgura, bajo, manga, cuello (height of its neck band), tapada, tela, puno, tinta(G, k, P, X, N), canal: width of a rib"""
+    from abuela import C_nuca
+    G = Prenda(E['n'] + '_jersey'); V = vestida(C, *E['debajo']); t = V.talle; g = E.get('holgura', .10); y0 = E.get('bajo', .935); RIB = E.get('franja', .062); PU = E.get('puno_alto', .064); cv = E.get('canal', .0074)
+    tronco(G, V, LANA_G, bajo=y0, pecho=t(1.22) + g, cintura=t(1.08) + g + .01, y_cintura=1.08, cadera=t(.97) + g * .75, hombro=.132, caida=.054, cuello=E.get('ancho_cuello', .080), hoyo=E.get('hoyo', 1.452), nuca=C_nuca(C) + E.get('nuca', -.006), holgura=-.002, arco=.3, atras=-.008, techo=1.29, sisa=1.268, y_ref=1.25)
+    manga(G, V, LANA_G, ancho=.440, boca=.290, facil=1.015, largo_=E.get('manga', .592), puno=.198, alto=PU, tela_puno=CANALE); al = E.get('cuello', .026); tirilla(G, V, CANALE, alto=al, cierra=1., inclina=1.05, baja=.0)
+    med = G.med; esc = {k: cKDTree(reparte(G.p[k].borde('cuello'), 300)) for k in ('del_i', 'del_d', 'esp_i', 'esp_d')}; cos = {k: cKDTree(np.vstack([reparte(G.p[k].borde(e), 200) for e in ('sisa', 'hombro')])) for k in esc}; onda = lambda s: np.tanh(2.2 * np.cos(2 * np.pi * s / cv)); ym = G.p['manga_i'].borde('boca')[:, 1].max()
+    def relieve(G, k, P):
+        x, y = P[:, 0], P[:, 1]
+        if k[:9] == 'manga_pun' or k == 'cuello': return .0011 * onda(x) - (.0008 * raya(y - .002, .0016) if k == 'cuello' else 0)
+        if k[:5] == 'manga': return -.0008 * raya(y - ym, .0022)
+        a = cos[k].query(P)[0]; rib = pas(y - y0 - RIB, .0012); return rib * .0011 * onda(x) - .0008 * raya(y - y0 - RIB, .0018) - .0008 * raya(a, .0020) + .0004 * raya(a - .006, .003)
+    def goma(G, M):
+        n = np.array(list(G.p))[M['pz']]; y = M['U'].mean(1)[:, 1]; o = np.ones((len(y), 2)); m = np.char.startswith(n, 'del') | np.char.startswith(n, 'esp'); o[m, 0] = np.interp(y[m], [y0 + RIB - .008, y0 + RIB + .012], [E.get('aprieta', .86), 1.]); m = n == 'cuello'; o[m, 0] = np.interp(y[m], [0, al], [.99, E.get('cierra', .88)]); return o
+    G.meta = dict(relieve=relieve, sujeto=[al_talle(V, y0, .06, .010)], goma=goma, capas=list(E['debajo']), alza=(.0010, .0015, .004), color=(.10, .16, .13), dobladillo=['filo', 'canto', 'bajo'], sin_costura=['del_i.centro', 'del_d.centro', 'esp_i.centro', 'esp_d.centro', 'cuello.fin', 'cuello.ini'], sobre=.003, propio0=True, tope0=.009, cae=210, piel=.005, niveles=NIVELES, etapas=[dict(h=.017), dict(h=.011), dict(h=.008)], clase='', orden=2, pesos=fijos(1.06, .96),
+        dens=lambda n: (lambda P: np.full(len(P), .70)) if n[:9] == 'manga_pun' or n == 'cuello' else (lambda P: np.full(len(P), .9)), telas=[E['tela'], E['puno']], zona=lambda B: np.array([1. if k[:9] == 'manga_pun' or k == 'cuello' or k[:3] in ('del', 'esp') and v < y0 + RIB else 0. for k, v in zip(B['p'], B['V'][:, 1])]))
+    G.y0, G.rib, G.onda, G.esc, G.ym = y0, RIB, onda, esc, ym
+    if 'tapada' in E: G.meta.update(tapada=E['tapada'], cortada=True, margen=E.get('margen', .050))
+    if 'tinta' in E: G.meta['tinta'] = lambda k, P, X, N: E['tinta'](G, k, P, X, N)
+    return G
+
+
+# ---------------------------------------------------------------- waistcoat full of pockets
+LONA = dict(peso=.42, ku=2000, kv=2200, ks=420, b=(1.1e-4, 1.3e-4), mu=.45, g=.0018)       # canvas, lined
+
+
+class Bolsillo:
+    """a patch pocket with a flap. c: middle of its mouth, w: half width, h: how deep, t: height of the flap, fuelle: how far it stands off"""
+    def __init__(s, c, w, h, t, r=.012, fuelle=.010, pico=.0, lleno=.6): s.c, s.w, s.h, s.t, s.r, s.f, s.pico, s.lleno = np.array(c), w, h, t, r, fuelle, pico, lleno
+    def bolsa(s, P): x, y = np.abs(P[:, 0] - s.c[0]) - s.w + s.r, np.abs(P[:, 1] - s.c[1] + s.h / 2) - s.h / 2 + s.r; return np.hypot(np.maximum(x, 0), np.maximum(y, 0)) + np.minimum(np.maximum(x, y), 0) - s.r
+    def tapa(s, P): x, y = np.abs(P[:, 0] - s.c[0]), P[:, 1] - s.c[1]; ab = -s.t - s.pico * (1 - x / s.w); return np.maximum(x - s.w - .003, np.maximum(y - .012, ab - y))
+    def todo(s, P): return np.minimum(s.bolsa(P), s.tapa(P))
+    def relieve(s, P):
+        b, t = s.bolsa(P), s.tapa(P); q = P - s.c; h = .0024 * pas(b, .0006) - .0015 * raya(b - .0016, .0016) - .0004 * raya(b + .0040, .0008) - .0004 * raya(b + .0085, .0008); f = np.abs(q[:, 0]) - .013; h -= .0012 * raya(f, .0011) * (b < 0)      # its box pleat
+        m = pas(t, .0005); return h * (1 - m) + m * (.0046 - .0005 * raya(t + .0040, .0008) - .0005 * raya(t + .0085, .0008)) - .0024 * raya(t - .0016, .0018) * (q[:, 1] < .006)
+    def encima(s, P): q = P - s.c; u, v = q[:, 0] / s.w, (q[:, 1] + s.h * .55) / (s.h * .58); return pas(s.bolsa(P) + .004, .0022) * s.f * (.55 + s.lleno * np.clip(1 - u ** 2, 0, 1) * np.clip(1 - v ** 2, 0, 1)) + .0022 * pas(s.tapa(P) + .002, .0015)
+    def luz(s, P): b, t = s.bolsa(P), s.tapa(P); o = 1 - .42 * np.exp(-np.maximum(b, 0) / .0045) * (b > 0) * (t > 0); y = P[:, 1] - s.c[1]; return o * (1 - .50 * np.exp(-np.maximum(t, 0) / .0050) * (t > 0) * (y < 0))
+    def roce(s, P): b, t = s.bolsa(P), s.tapa(P); return np.maximum(raya(t + .001, .0022), raya(b + .0008, .0020) * (t > 0))      # where the edges are rubbed pale
+    def mano(s, P): y = P[:, 1] - s.c[1]; return np.exp(-(np.maximum(np.abs(P[:, 0] - s.c[0]) - s.w * .5, 0) / .020) ** 2) * np.exp(-((y + s.t) / .020) ** 2)      # where fingers go
+
+
+CREMA = .0050       # one tooth of the zip
+
+
+def asienta(e, F, filas, d=.0060):
+    """a collar made round by hace.solapa and encarna.redondea, set back on the cloth where the rounding took it inside: its rows (filas of them) except the first and the last stay d off it"""
+    from cuerpo import cerca; X = e['X'].reshape(filas, -1, 3); q = X[1:-1].reshape(-1, 3)
+    for _ in range(3): t, w, _d = cerca(q, F.X, F.T, 16); p = (F.X[F.T[t]] * w[..., None]).sum(1); n = u_((F.N[F.T[t]] * w[..., None]).sum(1)); q = q + n * np.maximum(d - ((q - p) * n).sum(1), 0)[:, None]
+    q = q.reshape(filas - 2, -1, 3); X[-1] += q[-1] - X[-2]; X[1:-1] = q; e['X'] = X.reshape(-1, 3); return e
+
+
+def chaleco(C, E):
+    """a canvas waistcoat with pockets, worn open. E: n, debajo, holgura, bajo, hueco (how far each front stays from the middle), bolsillos [Bolsillo, ...] (as they lie on the person's left; the other side has the same), cuello (width of the collar), tinta(G, k, P, X, N), tela, cuello_muestras (height, colour)"""
+    from encarna import Cerco, redondea, fila_densa, ORDEN; from hace import solapa; from abuela import C_nuca
+    G = Prenda(E['n'] + '_chaleco'); V = vestida(C, *E['debajo']); t = V.talle; g = E.get('holgura', .10); y0 = E.get('bajo', .885); hu = E.get('hueco', .036); cu = E.get('cuello', .066); nk = C_nuca(C)
+    tronco(G, V, LONA, bajo=y0, pecho=t(1.22) + g, cintura=t(1.05) + g + .01, y_cintura=1.05, cadera=t(.95) + g, hombro=E.get('hombro', .108), caida=.050, cuello=E.get('ancho_cuello', .088), hoyo=E.get('hoyo', 1.425), nuca=nk + E.get('nuca', -.012), holgura=.002, arco=.4, atras=-.004, techo=1.27, sisa=E.get('sisa', 1.235), y_ref=1.2, abierto=True, cruce=-hu, abre=E.get('abre', .040), sube=E.get('sube', .016), pinza=0)
+    med = G.med; yc = med['yc']; esc = {k: cKDTree(reparte(G.p[k].borde('cuello'), 300)) for k in ('del_i', 'del_d', 'esp_i', 'esp_d')}; sis = {k: cKDTree(reparte(G.p[k].borde('sisa'), 300)) for k in esc}; lado = {k: cKDTree(np.vstack([reparte(G.p[k].borde(e), 300) for e in ('costado', 'hombro')])) for k in esc}; cen = {k: cKDTree(reparte(G.p[k].borde('centro'), 400)) for k in ('del_i', 'del_d')}; B_ = E['bolsillos']; ca1, ca2 = E.get('canesu', (1.395, 1.385))
+    m1 = lambda k, P: P * [1 if k == 'del_i' else -1, 1]
+    def relieve(G, k, P):
+        a, l = sis[k].query(P)[0], lado[k].query(P)[0]; y = P[:, 1]; h = .0009 * pas(a - .011) - .0007 * raya(a - .0115, .0010) - .0004 * raya(a - .0085, .0007) - .0007 * raya(l, .0014) - .0004 * raya(l - .0065, .0008) - .0004 * raya(y - y0 - .020, .0008) + .0006 * pas(y - y0 - .021); c = ca1 if k[:3] == 'del' else ca2; h += .0008 * pas(c - y) - .0008 * raya(y - c, .0010) - .0004 * raya(y - c - .0055, .0008) - .0004 * raya(y - c - .0110, .0008)
+        if k[:3] == 'del':
+            d = cen[k].query(P)[0]; h += .0016 * np.maximum(np.sin(y / CREMA * 2 * np.pi), -.4) * pas(d - .0048, .0004) - .0006 * raya(d - .0062, .0009) - .0005 * raya(d - .0175, .0008) + .0009 * pas(-(d - .0125), .0005) * pas(d - .030, .004)
+            for b in B_: m = pas(b.todo(m1(k, P)) - .004, .0010); h = h * (1 - m) + b.relieve(m1(k, P))
+        else: x = np.abs(P[:, 0]); q = np.maximum(np.abs(y - 1.075) - .015, .045 - x); h += (.0014 * pas(q, .0005) - .0008 * raya(q - .001, .0010) - .0004 * raya(q + .0035, .0007)) * (x < .17)      # a strap behind
+        return h
+    def encima(k, P): return sum(b.encima(m1(k, P)) for b in B_) if k[:3] == 'del' else np.zeros(len(P))
+    def gasto(k, P):
+        d = esc[k].query(P)[0]; o = 1 - .42 * np.exp(-np.maximum(d - cu, 0) / .008) * (d >= cu)
+        for b in B_ if k[:3] == 'del' else []: o = o * b.luz(m1(k, P))
+        return o
+    cerco = Cerco(V, G, nk + E.get('nuca', -.012) + .004, nk + E.get('lado', .030), yc + .004, aire=.006); L_ = (.24, cu * 1.03); ca, cc = E['cuello_muestras']
+    def cosas(G, F, i): return E['cosas'](G, F, i) if 'cosas' in E else []
+    def cuello(G, F, i, M, X):
+        e = redondea(solapa(F, G, fila_densa(G, F, ORDEN, (.0095, .018, .036)[i]), ORDEN, cu, (.0070, .0095, .0160)[i], E.get('pico', .30), niv=i), i, R=.007, CUELLO=cu, LISO=L_, pule=36); return [dict(asienta(e, F, (7, 4)[i], (.0060, .0095)[i]) if i < 2 else e, zona=1)]
+    def oculta(k, P):      # no canvas under the collar, or it comes up through it in the light meshes
+        d = cu - .017 - esc[k].query(P)[0]; return np.minimum(d, cen[k].query(P)[0] - .014) if k in cen else d
+    G.meta = dict(capas=list(E['debajo']), color=(.30, .25, .17), relieve=relieve, encima=encima, gasto=gasto, sujeto=[cerco(.5, ('esp',))], adornos=cosas, extras=cuello, oculta=oculta, cortada=True, alza=(.0015, .0062, .016),
+        muestras={'cuello_': (*L_, ca)}, tintas={'cuello_': cc}, piel=.006, dobladillo=['bajo', 'sisa', 'centro'], sin_costura=['esp_i.centro', 'esp_d.centro'], sobre=.004, propio0=True, tope0=.010, cae=230, etapas=[dict(h=.018), dict(h=.012), dict(h=.0085)], niveles=[(.0140, .026), (.036, .070), (.072, .15)],
+        clase='', orden=3, pesos=fijos(1.06, .96), telas=[E['tela'], E.get('tela_cuello', dict(tela='terciopelo', color='33291f', arruga=.2)), dict(tela='cuero', color='8a7a55', relieve=.05, brillo=.4)])
+    G.B, G.esc, G.sis, G.lado, G.cen, G.y0, G.yc, G.ca, G.m1 = B_, esc, sis, lado, cen, y0, yc, (ca1, ca2), m1
+    if 'tinta' in E: G.meta['tinta'] = lambda k, P, X, N: E['tinta'](G, k, P, X, N)
+    return G
+
+
+def pana_cuello(ancho, tono, paso=.0036):
+    """height and colour of a corduroy collar: its ribs run along it"""
+    T = rgb(tono)
+    def alto(ny, nx): y = np.linspace(0, ancho, ny)[:, None] * np.ones(nx); x = np.linspace(0, .24, nx)[None] * np.ones((ny, 1)); r = np.sqrt(np.abs(np.cos(np.pi * y / paso))); d = np.minimum(ancho - y, np.minimum(x, .24 - x)); return (.0009 * r - .0006 * np.exp(-((d - .006) / .0009) ** 2)) * nx / .24, .74 + .26 * r
+    def color(ny, nx): y = np.linspace(0, ancho, ny)[:, None] * np.ones(nx); x = np.linspace(0, .24, nx)[None] * np.ones((ny, 1)); r = np.abs(np.cos(np.pi * y / paso)); d = np.minimum(ancho - y, np.minimum(x, .24 - x)); P = np.c_[x.ravel(), y.ravel()]; f = nubes(P, (.03, .02), 6).reshape(ny, nx); w = np.clip(.45 * np.exp(-d / .004) + .22 * np.exp(-((y - .010) / .010) ** 2) + .12 * f, 0, 1); c = np.zeros((ny, nx, 4)); c[..., :3] = (T * (1 + .10 * f)[..., None]) * (.62 + .38 * r)[..., None] * (1 - w)[..., None] + rgb('6f5c45') * w[..., None]; return c
+    return alto, color
