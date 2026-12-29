@@ -163,7 +163,7 @@ export function reune(list, T) {
 /** Whoever is near is drawn on their own, but their shadow, which has no colours, can go with those of the rest: what is cooked has the same corners and the same lists as what they wear. */
 function alone(h, solo) {
   for (const m of h.hung ? h.skins : []) { const mat = m.material; if (!m.visible || !m.castShadow || !(m.skeleton.at >= 0) || Array.isArray(mat) || mat.transparent || mat.alphaTest || mat.alphaMap || m.customDepthMaterial) continue; const e = known(m, mat); if (!e?.ready || e.g.attributes.sombra !== e.so || e.so && e.so.version !== e.soV) continue;
-    let k = 0; while (k < e.lists.length - 1 && e.lists[k + 1][2] * 200 < 2.5) k++; solo.push({ h, m, l: e.lists[k] }); m.castShadow = false; S.still.push(m); }   // the list that js/lejos.js takes for a shadow
+    let k = 0; const far = e.few && h.trazo ? Math.max(trazo(h, m), 0.018) : 2.5 / 200; while (k < e.lists.length - 1 && e.lists[k + 1][2] <= far) k++; solo.push({ h, m, l: e.lists[k] }); m.castShadow = false; S.still.push(m); }   // the list that js/lejos.js takes for a shadow, or js/pocos.js on the lowest setting
 }
 const reves = m => { const q = Array.isArray(m) ? m.find(x => !x.transparent) : m; return (q.shadowSide ?? (q.side === THREE.FrontSide ? THREE.BackSide : q.side)) === THREE.BackSide ? 1 : 0; };
 /** Where each of them stands and where their bones begin, on the sheet of everybody's bones, once those are known (js/pliego.js). */

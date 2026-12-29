@@ -16,6 +16,7 @@ import * as MANOS from './manos.js';
 import * as PELOS from './pelos.js';
 import { surface, sinBajas, FABRIC, CELLS, TELAS, rico } from './piel.js';
 import * as SOMBRA from './sombra.js';
+import { pocos } from './pocos.js';
 import { Base, Marcha, Pies } from './marcha.js';
 
 const { sin, cos, PI, abs, min, max, sqrt, hypot, atan2, asin, exp, floor, ceil, acos } = Math, TAU = PI * 2;
@@ -162,7 +163,7 @@ const _vp = new THREE.Vector4(), _cp = V3(), _rp = V3(); let HOOK = null; functi
 function watch(renderer, camera, root, h, SS) { if (!camera.isPerspectiveCamera) return; const now = NOW(); if (HOOK !== renderer) { HOOK = renderer; renderer.domElement?.addEventListener?.('webglcontextrestored', () => location.reload()); } // the images were let go after upload: start again from the save
   VH = renderer.getCurrentViewport(_vp).w; const px = pxPerMetre(camera, root, h); for (const S of SS) { S.shown = max(S.shown, px); S.seen = now; }
   if (now - JOBS.tick < 300) return; JOBS.tick = now; for (const S of JOBS.live) { if (now - S.seen < 600) S.need = S.shown; else if (now - S.seen > 9000) S.need = 0; S.shown = 0; if (!S.users) continue;
-    for (const m of S.imgs) { if (!m.size || m.going) continue; let n = LEVELS.find(l => l * m.texels >= S.need * 0.9) ?? 2048; n = min(n, m.full); if (n > m.size) { m.low = 0; order(m, n); } else if (n < m.size) { if (!m.low) m.low = now; else if (now - m.low > 7000 && JOBS.q.length < 8) { m.low = 0; order(m, n); } } else m.low = 0; } } }
+    for (const m of S.imgs) { if (!m.size || m.going) continue; let n = LEVELS.find(l => l * m.texels >= S.need * 0.9) ?? 2048; n = min(n, m.full); if (pocos()) { n = min(n, 1024); if (n < m.size) continue; }   /* a phone opens each picture once more at most: who comes and goes in a market had theirs opened again and again */ if (n > m.size) { m.low = 0; order(m, n); } else if (n < m.size) { if (!m.low) m.low = now; else if (now - m.low > 7000 && JOBS.q.length < 8) { m.low = 0; order(m, n); } } else m.low = 0; } } }
 // Pixels that a metre of the person takes on the screen, at the part of them nearest to the camera.
 let VH = 1080; function pxPerMetre(camera, root, h) { _cp.setFromMatrixPosition(camera.matrixWorld); _rp.setFromMatrixPosition(root.matrixWorld); const y = min(max(_cp.y, _rp.y), _rp.y + h), d = max(0.25, hypot(_cp.x - _rp.x, _cp.y - y, _cp.z - _rp.z) - 0.2); return camera.projectionMatrix.elements[5] * VH / 2 / d; }
 // The dense parts keep several levels of detail over the same vertices, one after another in the index: [first, count, how far it strays in metres]. The coarsest that strays less than a pixel is drawn, so that the change is never seen.
@@ -897,7 +898,7 @@ function covered(w, geo, rig) { if (!w.hides?.length && !w.ropa) return geo; con
   const g = new THREE.BufferGeometry(); g.name = geo.name; for (const k in geo.attributes) if (k !== 'sombra') g.attributes[k] = geo.attributes[k]; if (Q) { g.attributes.position = new THREE.BufferAttribute(Q, 3); g.attributes.position.own = true; } g.setIndex(new THREE.BufferAttribute(new ix.array.constructor(out), 1)); g.morphAttributes = geo.morphAttributes; g.morphTargetsRelative = geo.morphTargetsRelative; g.userData = { ...geo.userData, ...(geo.userData.lods ? { lods } : {}) }; g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; C.set(geo, g); return g; }
 
 // ------------------------------------------------------------------ one person
-const _q = Q(), _q2 = Q(), _p = Q(), _v = V(), _a = V(), _b = V(), _d = V(), _n = V(), _k = V(), _u = V(), _t = V(), _x0 = V(), UP = V(0, 1, 0), _m = new THREE.Matrix4(), _e = new THREE.Euler(), X = V(1, 0, 0), SPH = new THREE.Sphere(V(0, 0.95, 0), 1.7);
+const QUIET = () => {}, _q = Q(), _q2 = Q(), _p = Q(), _v = V(), _a = V(), _b = V(), _d = V(), _n = V(), _k = V(), _u = V(), _t = V(), _x0 = V(), UP = V(0, 1, 0), _m = new THREE.Matrix4(), _e = new THREE.Euler(), X = V(1, 0, 0), SPH = new THREE.Sphere(V(0, 0.95, 0), 1.7);
 const eul = (x, y, z) => _q.setFromEuler(_e.set(x, y, z, 'YXZ'));
 let serial = 0;
 /** If a part of somebody did not load, somebody else's of the same sex: better a borrowed face than everybody turned into a doll. */
@@ -910,7 +911,7 @@ export function makePerson(kind, opts = {}) {
   const outer = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(),   // outer: where the game puts the figure; root: where the figure is, up to 16 cm and a turn away while it starts, brakes or turns
     hs = def.h / RIG_H[def.s], ws = hs * (def.w ?? 1); outer.name = kind; body.scale.set(ws, hs, ws); outer.add(root); root.add(body);
   // bones: the shared rest pose, with the face bones of this very head
-  const face = D.heads[def.head] || {}, bones = rig.joints.map((n, i) => { const b = new THREE.Bone(); b.name = san(n); b.position.fromArray(face[n] ?? rig.t[i]); b.quaternion.fromArray(rig.q[i]); return b; }); rig.parent.forEach((p, i) => (p >= 0 ? bones[p] : body).add(bones[i]));
+  const face = D.heads[def.head] || {}, bones = rig.joints.map((n, i) => { const b = new THREE.Bone(); b.name = san(n); b.position.fromArray(face[n] ?? rig.t[i]); b.quaternion.fromArray(rig.q[i]); return b; }); rig.parent.forEach((p, i) => (p >= 0 ? bones[p] : body).add(bones[i])); for (const b of bones) b.quaternion._onChange(QUIET);   /* three.js keeps the three angles of every bone up to date at each touch of its turn: a third of all the work here, and nobody reads them */
   const key = 'inv_' + def.head; let inv = D.mats.get(key); if (!inv) { const t = new THREE.Group(), save = body.parent; root.remove(body); body.scale.set(1, 1, 1); t.add(body); t.updateMatrixWorld(true); inv = bones.map(b => b.matrixWorld.clone().invert()); save.add(body); body.scale.set(ws, hs, ws); D.mats.set(key, inv); }
   const HC = def.s === 'f' ? V(0, 1.615, 0.012) : V(0, 1.685, 0.035), props = def.dress ? dressed(def, opts, rig, parts, HC, kind) : null, worn = (props?.onHead ?? []).map(([n, sway, dy]) => ({ p: D.pelos?.P.get(n), sway, dy })).filter(x => x.p);
   if (props?.ropa && def.extra) def.extra = def.extra.flatMap(x => !props.ropa.parts.has(x[0]) ? [x] : hood() ? [['capucha', x[1]]] : []);          // a sewn cloak takes the place of the old one, but for its hood
@@ -1052,7 +1053,7 @@ export function makePerson(kind, opts = {}) {
     if (waits && hang && calm > 0.9 && (S.wt -= dt) < 0 && free) { act1(pick(waits), { hold: 5 + rnd() * 9 }); S.wt = 9 + rnd() * 16; } }
 
   function update(dt, s = {}) {
-    dt = min(dt || 0, 0.1); S.t += dt; const t = S.t, v = (s.speed || 0) / hs; S.v = damp(S.v, v, 14, dt); if (S.v < 0.02 && !v) S.v = 0; const grounded = s.grounded !== false;
+    dt = min(dt || 0, pocos() ? 0.26 : 0.1); S.t += dt; const t = S.t, v = (s.speed || 0) / hs; S.v = damp(S.v, v, 14, dt); if (S.v < 0.02 && !v) S.v = 0; const grounded = s.grounded !== false;
     S.air = damp(S.air, grounded ? 0 : 1, grounded ? 14 : 10, dt); S.vy = damp(S.vy, s.vy || 0, 12, dt); S.talk = damp(S.talk, s.talk ? 1 : 0, 6, dt); const near = (s.dist ?? 0) < 16;
     if (!grounded) S.wasAir = true; else if (S.wasAir) { S.wasAir = false; S.sq = 1; } S.sq = damp(S.sq, 0, 7, dt);
     // ---- captured motion
