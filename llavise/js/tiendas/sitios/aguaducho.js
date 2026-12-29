@@ -5,9 +5,9 @@ import { B, lathe, tube, pint, liso, cristal, liquido, pizarra, rotulo, azulejos
 
 const { PI, sin, cos } = Math;
 export function aguaducho(w, L) {
-  const { M } = w, b = new B(M), A = 1.25, md = pint(M, 0x23508a, 0.4), m2 = pint(M, 0xf0e8d2, 0.42), claro = liso(0xb98a5e, 0.94);
+  const { M } = w, b = new B(M), A = 1.25, md = pint(M, 0x23508a, 0.4), m2 = pint(M, 0xf0e8d2, 0.42), claro = liso(0xb98a5e, 0.94), losa = M.marmol.clone(); losa.color.multiplyScalar(0.7);      // right under the lamp
   // the counter, and what holds the awning
-  b.box('azulejoB', A * 2, 0.8, 0.5, 0, 0.12, 0.5); b.box('piedra', A * 2 + 0.06, 0.12, 0.56, 0, 0, 0.5); b.box(m2, A * 2 + 0.04, 0.07, 0.54, 0, 0.92, 0.5); b.box('marmol', A * 2 + 0.2, 0.045, 0.68, 0, 0.99, 0.52); b.col(A * 2 + 0.12, 1.04, 0.6, 0, 0, 0.51);
+  b.box('azulejoB', A * 2, 0.8, 0.5, 0, 0.12, 0.5); b.box('piedra', A * 2 + 0.06, 0.12, 0.56, 0, 0, 0.5); b.box(m2, A * 2 + 0.04, 0.07, 0.54, 0, 0.92, 0.5); b.box(losa, A * 2 + 0.2, 0.045, 0.68, 0, 0.99, 0.52); b.col(A * 2 + 0.12, 1.04, 0.6, 0, 0, 0.51);
   for (const s of [-1, 1]) { b.box('azulejoB', 0.12, 0.8, 0.7, s * (A - 0.06), 0.12, -0.08); b.box('marmol', 0.2, 0.045, 0.72, s * (A - 0.05), 0.99, -0.1); b.col(0.14, 1.04, 0.8, s * (A - 0.06), 0, -0.1); for (const z of [0.72, -0.74]) { b.box(md, 0.08, 1.4, 0.08, s * (A - 0.02), 1.0, z); b.put(md, lathe([[0.04, 0], [0.06, 0.03], [0.05, 0.07], [0.035, 0.1]], 10), s * (A - 0.02), 1.02, z); b.box(m2, 0.12, 0.05, 0.12, s * (A - 0.02), 2.12, z); b.box(md, 0.08, 1.0, 0.08, s * (A - 0.02), 0, z); } b.box(md, 0.06, 0.12, 1.5, s * (A - 0.02), 2.38, 0); }
   for (const z of [0.72, -0.74]) b.box(md, A * 2 + 0.1, 0.22, 0.06, 0, 2.3, z); for (let i = 0; i < 9; i++) b.put(m2, lathe([[0, 0], [0.05, 0.05], [0, 0.1]], 4), -A + 0.14 + i * (2 * A - 0.28) / 8, 2.24, 0.76, PI);
   { const g = new THREE.PlaneGeometry(A * 2 + 0.5, 1.75); b.put(M.zinc ?? 'maderaClara', g, 0, 2.62, -0.05, -PI / 2 + 0.12); b.put(M.zinc ?? 'maderaClara', g.clone(), 0, 2.6, -0.05, PI / 2 + 0.12); toldo(b, A * 2 + 0.4, 0.75, 2.52, 0.74, ['#f3ecda', '#2a5a98'], 0.34); }
@@ -29,6 +29,6 @@ export function aguaducho(w, L) {
   // outside: a crate of empties with a gap or three in it, and the lanterns
   b.at(-A - 0.42, 0, 0.42, 0.2, () => { for (const [x, z, l, r] of [[0, 0.17, 0.5, 0], [0, -0.17, 0.5, 0], [0.25, 0, 0.34, PI / 2], [-0.25, 0, 0.34, PI / 2]]) b.box('maderaClara', l, 0.2, 0.018, x, 0.02, z, r); b.box('maderaClara', 0.5, 0.02, 0.34, 0, 0.01, 0); b.col(0.52, 0.3, 0.36); for (let i = 0; i < 6; i++) if (i !== 1 && i !== 3 && i !== 5) b.put(liso(0x3f7a52, 0.08, 0, { transparent: true, opacity: 0.78 }), lathe([[0, 0], [0.036, 0], [0.038, 0.15], [0.0145, 0.225], [0.018, 0.288], [0, 0.289]], 12), -0.16 + (i % 3) * 0.16, 0.03, i < 3 ? -0.08 : 0.08); });
   for (let i = 0; i < 7; i++) { const t = i / 6; pieza(b, 'farolillo', -A - 0.1 + t * (2 * A + 0.2), 1.8 - 0.05 * sin(t * PI), 1.46, i, 0.95, 0, 0, i % 3 === 0); } b.put('cuerda', tube([[-A - 0.2, 2.06, 1.46], [0, 1.99, 1.46], [A + 0.2, 2.06, 1.46]], 0.005, 12, 4));
-  globo(b, 0.1, 2.52, 0.12, 0.2, { k: 0.72, range: 8.5, color: 0xffc47c }); b.dentro = 0; L.add(b.group('aguaducho'), 0, 0);
-  return { barra: [0.1, 1.5], barman: [0.05, -0.12], barmanYaw: 0, asientos: [{ x: 0.1, y: 0, z: 1.2, yaw: 180, pie: true, mesa: [0.05, 1.05, 0.72] }], voz: [0.05, 1.65, -0.1], publico: [{ x: -1.75, y: 0, z: 1.75, yaw: 130, de: 'pie' }, { x: -0.95, y: 0, z: 2.25, yaw: -60, de: 'pie' }] };
+  globo(b, 0.1, 2.52, 0.12, 0.2, { k: 0.5, range: 8.5, color: 0xffc47c }); b.dentro = 0; L.add(b.group('aguaducho'), 0, 0);
+  return { barra: [0.1, 1.5], barman: [0.05, -0.12], barmanYaw: 0, asientos: [{ x: 0.1, y: 0, z: 1.2, yaw: 180, pie: true, lado: 1, mesa: [0.05, 1.05, 0.72] }], voz: [0.05, 1.65, -0.1], publico: [{ x: -1.75, y: 0, z: 1.75, yaw: 130, de: 'pie' }, { x: -0.95, y: 0, z: 2.25, yaw: -60, de: 'pie' }] };
 }
