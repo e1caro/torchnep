@@ -18,6 +18,7 @@
  "folkfraile": ["fraile", "fraile_capa"],
  "tieso": ["tieso", "tieso_abrigo"],
  "amolao": ["amolao", "amolao_abrigo"],
+ "tiodelcandao": ["candao_pantalon", "candao_ropilla", "candao_ropon"],
  "tejedor": ["siglo17_zapatos", "tejedor", "tejedor_saya"],
  "tejedor+": ["siglo17_zapatos", "tejedor", ["tejedor_saya", ["8a7440"]]],
  "tejedora": ["tejedora", "tejedora_falda", "tejedora_panuelo"],
