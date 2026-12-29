@@ -443,7 +443,7 @@ export class Gfx {
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld(); PLIEGO.send(this.renderer);   // once a frame, not once for every pass that draws the scene
     this.lote?.rest(); if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
-    this.lote?.cull(this.camera); this.composer.render(dt); PLIEGO.close();
+    this.lote?.cull(this.camera); this.lote?.brief(); try { this.composer.render(dt); } finally { this.lote?.full(); PLIEGO.close(); }
   }
 }
 

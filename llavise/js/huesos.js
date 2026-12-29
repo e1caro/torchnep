@@ -49,14 +49,17 @@ export class Huesos {
       L[o + 9] = a0 * px + a3 * py + a6 * pz + L[a + 9]; L[o + 10] = a1 * px + a4 * py + a7 * pz + L[a + 10]; L[o + 11] = a2 * px + a5 * py + a8 * pz + L[a + 11];
     }
   }
+  /** While the picture is drawn: three.js goes down the whole tree of bones of everybody, once for the picture and once for the shadow, to find that nothing hangs there. It is shown only what can be drawn. */
+  brief() { const b = this.body; if (this.real || !this.hung) return; let F = this.flat; if (F) for (const o of F) if (o.parent !== b && !o.parent?.isBone) { F = null; break; } if (!F) { F = this.flat = [...this.skins, ...this.rest].filter(o => o.parent === b); for (const [i, L] of this.hung) for (const o of L) if (o.parent === this.bones[i]) F.push(o); } this.real = b.children; b.children = F; }
+  full() { if (this.real) { this.body.children = this.real; this.real = null; } }
   /** Bone i in the world. */
   lift(i) { const L = this.L, a = i * 12; _m.set(L[a], L[a + 3], L[a + 6], L[a + 9], L[a + 1], L[a + 4], L[a + 7], L[a + 10], L[a + 2], L[a + 5], L[a + 8], L[a + 11], 0, 0, 0, 1); this.bones[i].matrixWorld.multiplyMatrices(this.body.matrixWorld, _m); }
   world() { if (this.stale) this.work(); const e = this.body.matrixWorld.elements, w = this.at ??= new Float64Array(17).fill(NaN); let same = w[16] === this.times; for (let i = 0; i < 16; i++) if (w[i] !== e[i]) { same = false; w[i] = e[i]; } if (same) return; w[16] = this.times; this.moves++; for (let i = 0; i < this.n; i++) this.lift(i); }   // each cloth asks for them (js/tela.js): once is enough
   /** What stands for the visit of three.js to the group: the group itself, its skins, and what hangs from a bone (a lantern, a paper in the hand). */
   place(force) {
-    const b = this.body, W = b.matrixWorld; if (!force) for (let o = b; o; o = o.parent) if (!o.visible) return;   // put aside while the picture is drawn (js/turnos.js): the figure, or a group above it
+    const b = this.body, W = b.matrixWorld; if (this.real) this.full(); if (!force) for (let o = b; o; o = o.parent) if (!o.visible) return;   // put aside while the picture is drawn (js/turnos.js): the figure, or a group above it
     if (b.matrixAutoUpdate) b.updateMatrix(); b.parent ? W.multiplyMatrices(b.parent.matrixWorld, b.matrix) : W.copy(b.matrix); b.matrixWorldNeedsUpdate = false;
-    if (!this.hung) { this.hung = []; this.bones.forEach((o, i) => { const L = o.children.filter(c => !c.isBone); if (L.length) this.hung.push([i, L]); }); this.rest = b.children.filter(o => !o.isBone && !o.isSkinnedMesh); this.skins = b.children.filter(o => o.isSkinnedMesh); }
+    if (!this.hung) { this.hung = []; this.bones.forEach((o, i) => { const L = o.children.filter(c => !c.isBone); if (L.length) this.hung.push([i, L]); }); this.rest = b.children.filter(o => !o.isBone && !o.isSkinnedMesh); this.skins = b.children.filter(o => o.isSkinnedMesh); this.flat = null; }
     for (const s of this.skins) { s.matrixWorld.copy(W); if (s.bindMode === 'attached') s.bindMatrixInverse.copy(W).invert(); s.bindMatrixInverse.elements[3] = s.skeleton.at ?? 0; } visit(this);
     for (const o of this.rest) o.updateMatrixWorld(true); if (!this.hung.length) return; let up = false;
     for (const [i, L] of this.hung) { let any = force; for (const o of L) if (o.parent === this.bones[i] && (o.isMesh || o.children.length)) any = true; if (!any) continue; if (!up) { up = true; if (this.stale) this.work(); } this.lift(i); for (const o of L) if (o.parent === this.bones[i]) o.updateMatrixWorld(true); }
