@@ -165,7 +165,8 @@ export class World {
     for (const l of this.lamps) {
       let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; continue; }
       for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
-      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null;
+      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null; // over a strip of paving a little higher than the ground under the lamp, and no higher than that: whatever lies below the pool, soles too, is painted with its light
+      l.over = 0; for (const d of [0, 0.5, 0.9, 1.5, 2.3, 3.2]) { if (l.reach !== null && d > l.reach) break; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.05, gy - 0.05); if (y !== null && y - gy < 0.048) l.over = Math.max(l.over, y - gy); } }
     }
     this.gfx.setLamps(this.lamps);
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); this.lamps.push({ pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }); }
