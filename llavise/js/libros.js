@@ -19,7 +19,7 @@ const SITIO = { piel: [0, 0, 51.2, 320, 20], perg: [0, 320, 102.4, 320, 10], leg
 
 function dibuja() {
   const S = Q.level === 'low' || Q.level === 'med' ? 1 : 2, c = document.createElement('canvas'); c.width = c.height = 1024 * S; const g = c.getContext('2d'), r = dado(5); g.scale(S, S); g.fillStyle = '#2a1c12'; g.fillRect(0, 0, 1024, 1024);
-  const grano = (x, y, w, h, n, dark, light, L = 1) => { for (let i = 0; i < n; i++) { g.globalAlpha = 0.05 + r() * 0.16; g.fillStyle = r() < 0.55 ? dark : light; const a = L * (0.6 + r() * 2.6); g.fillRect(x + r() * w, y + r() * h, a, 0.5 + r() * 1.1); } g.globalAlpha = 1; };
+  const grano = (x, y, w, h, n, dark, light, L = 1) => { if (half()) n *= 0.35; for (let i = 0; i < n; i++) { g.globalAlpha = 0.05 + r() * 0.16; g.fillStyle = r() < 0.55 ? dark : light; const a = L * (0.6 + r() * 2.6); g.fillRect(x + r() * w, y + r() * h, a, 0.5 + r() * 1.1); } g.globalAlpha = 1; };
   const roce = (x, y, w, h, col, n) => { for (let i = 0; i < n; i++) { const top = r() < 0.5, q = r(); g.globalAlpha = 0.1 + r() * 0.28; g.fillStyle = col; g.beginPath(); g.ellipse(x + q * w, top ? y + r() * 5 : y + h - r() * 5, 1.5 + r() * 5, 0.8 + r() * 2.4, r() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; };
   const bulto = (x, y, w, h, k) => { const l = g.createLinearGradient(x, 0, x + w, 0); l.addColorStop(0, `rgba(0,0,0,${k})`); l.addColorStop(0.3, 'rgba(0,0,0,0)'); l.addColorStop(0.7, 'rgba(0,0,0,0)'); l.addColorStop(1, `rgba(0,0,0,${k})`); g.fillStyle = l; g.fillRect(x, y, w, h); };
   // leather: bands across, fillets and a flower in gold, a label of another skin
