@@ -1,0 +1,15 @@
+# A video cassette on its edge, 0.3 wide, 0.17 high, 0.045 thick, on 0, its face to -Y: two halves with their seam, two windows, the hubs of its reels with six teeth, the ribs of the grip, the flap below. A label goes between the windows, at y -0.0235, z 0.095
+def black(m) = m | mat("negro",color=(0.02,0.02,0.02),roughness=0.5)
+def white(m) = m | mat("ceramica",color=(0.85,0.83,0.78),roughness=0.5)
+G = LOD==0
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+_h = [bv(box(0.3,0.0222,0.17,at=(0,s*0.0114,0.085)),0.002) for s in [-1,1]] if LOD<2 else [box(0.3,0.045,0.17,at=(0,0,0.085))]
+_w = union([cyl(0.034,0.012,segs=48 if G else 20,axis=y,at=(s*0.075,-0.0225,0.105)) for s in [-1,1]] + [box(0.03,0.012,0.05,at=(s*0.095,-0.0225,0.105)) for s in [-1,1]])
+_h = [_h[0] | cut(_w), _h[1]] if LOD<2 else _h
+_rb = [box(0.0025,0.0025,0.05,at=(s*(0.13+0.005*i),-0.0232,0.105)) for s in [-1,1] for i in range(4)] if G else []
+_fl = [box(0.298,0.004,0.032,at=(0,-0.0232,0.018))] if LOD<2 else []
+_sc = [cyl(0.0035,0.0015,segs=10,axis=y,at=(x,-0.0231,z)) for x in [-0.14,0.14] for z in [0.045,0.162]] if G else []
+negro_ = black(union(_h + _rb + _fl + _sc))
+def hub(x) = revolve([(0.012,-0.004),(0.022,-0.004),(0.0235,-0.0025),(0.0235,0.004),(0.012,0.004),(0.012,-0.004)],segs=36 if G else 14) | rot(90,0,0) | move(x,-0.0195,0.105)
+_t = [box(0.0035,0.007,0.006) | move(0,0,0.0105) | rot(0,60*i,0) | move(s*0.075,-0.0195,0.105) for i in range(6) for s in [-1,1]] if G else []
+ejes = white(union([hub(-0.075),hub(0.075)] + _t)) if LOD<2 else white(box(0.17,0.004,0.03,at=(0,-0.0215,0.105)))
