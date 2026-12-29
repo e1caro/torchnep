@@ -13,6 +13,7 @@ export const CHAPTERS = [
   { id: 'ch08b', title: 'La Caridad', load: () => import('./ch08b.js') },
   { id: 'ch09', title: 'La Giralda', load: () => import('./ch09.js') },
   { id: 'ch10', title: 'Sierpes', load: () => import('./ch10.js') },
+  { id: 'ch10b', title: 'El patio de Monipodio', load: () => import('./ch10b.js') },
   { id: 'ch11', title: 'La Cadena', load: () => import('./ch11.js') },
   { id: 'ch12', title: 'Dios abrirá', load: () => import('./ch12.js') },
   { id: 'ch12b', n: 'Epílogo', title: 'Agosto', hidden: true, load: () => import('./ch12b.js') },   // played after ch12; not listed in the menu
@@ -24,6 +25,7 @@ export const DISTRICTS = {
   arenal: () => import('../districts/arenal.js'), puertareal: () => import('../districts/puertareal.js'),
   alameda: () => import('../districts/alameda.js'),
   macarena: () => import('../districts/macarena.js'),
+  monipodio: () => import('../districts/monipodio.js'),
 };
 // Lo que compra el duende en el puesto de Paqui. cost: lo que vale cada nivel.
 export const UPGRADES = [
