@@ -14,15 +14,15 @@ def blusa(C):
     G = Prenda('paqui_blusa')
     tronco(G, C, 'seda', bajo=1.035, pecho=C.talle(1.21) + .10, cadera=C.talle(1.035) + .025, cintura=C.talle(1.10) + .08, y_cintura=1.10, hombro=.105, caida=.030, holgura=.014, cuello=.064)
     tirilla(G, C, dict(peso=.22, ku=1500, kv=1500, ks=200, b=(3e-5, 3e-5), mu=.35, g=.0014), alto=.040)
-    def oculta(k, P): return (np.abs(P[:, 0]) > .125) | (P[:, 1] < 1.09) if k[:3] == 'del' else P[:, 1] < G.med['yb'] - .05 if k[:3] == 'esp' else np.zeros(len(P), bool)
-    G.meta = dict(oculta=oculta, capas=[], color=(.60, .54, .42), dobladillo=[], sin_costura=['del_i.centro', 'del_d.centro', 'cuello.fin', 'cuello.ini'], relieve=lambda G, k, P: plancha(P[:, 0]) - .0006 * np.exp(-((np.abs(P[:, 0]) - .016) / .0012) ** 2) if k[:3] == 'del' else np.zeros(len(P)), piel=.004, niveles=NIVELES, dens=lambda n: lambda P: np.full(len(P), .8),
+    def oculta(k, P): return np.maximum(np.abs(P[:, 0]) - .125, 1.09 - P[:, 1]) if k[:3] == 'del' else G.med['yb'] - .05 - P[:, 1] if k[:3] == 'esp' else np.full(len(P), -1.)
+    G.meta = dict(oculta=oculta, cortada=True, capas=[], color=(.60, .54, .42), dobladillo=[], sin_costura=['del_i.centro', 'del_d.centro', 'cuello.fin', 'cuello.ini'], relieve=lambda G, k, P: plancha(P[:, 0]) - .0006 * np.exp(-((np.abs(P[:, 0]) - .016) / .0012) ** 2) if k[:3] == 'del' else np.zeros(len(P)), piel=.004, niveles=NIVELES, dens=lambda n: lambda P: np.full(len(P), .8),
         etapas=[dict(h=.018), dict(h=.011), dict(h=.0075)], clase='', orden=0, adornos=lambda G, F, i: ad.lazo(F, i, 'del_i', (.0006, G.med['yc'] - .002), [(.0006, y) for y in np.linspace(G.med['yc'] - .004, 1.20, 9)], ala=.066, ancho=.046, cae=.62), telas=[dict(tela='saten', color='ddd0b2')]); return G
 
 
 def falda(C):
     C = vestida(C, 'paqui_blusa'); G = Prenda('paqui_falda'); y = 1.055; al = .036; t = lambda v, m: (v, C.talle(v) + m); W = C.talle(y) + .012
     ab = falda_tubo(G, C, 'sarga', [(y - al / 2, W + .02), t(1.0, .035), t(.91, .04), t(.83, .055), (.66, C.talle(.86) + .02), (.455, C.talle(.86) - .055)]); pretina(G, C, 'cuello', y, al, W, None, ab, reparto=[.26, .24, .24, .26])
-    G.meta = dict(oculta=lambda k, P: P[:, 1] > .86, capas=['paqui_blusa'], color=(.030, .024, .034), dobladillo=['ruedo'], sujeto=[lambda G, M, X, C: cintura(G, M)], piel=.005, niveles=NIVELES, dens=lambda n: lambda P: np.interp(P[:, 1], [.46, .50, .75], [.75, .9, 1.]), etapas=[dict(h=.018), dict(h=.011), dict(h=.0075)], clase='falda', orden=1, telas=[dict(tela='sarga', color='3a2c40')], pesos=pesos_falda(.98, .80), suelto=lambda B, C: .6 * suave(.70, .46, B['X'][:, 1])); return G
+    G.meta = dict(oculta=lambda k, P: P[:, 1] - .86, cortada=True, capas=['paqui_blusa'], color=(.030, .024, .034), dobladillo=['ruedo'], sujeto=[lambda G, M, X, C: cintura(G, M)], piel=.005, niveles=NIVELES, dens=lambda n: lambda P: np.interp(P[:, 1], [.46, .50, .75], [.75, .9, 1.]), etapas=[dict(h=.018), dict(h=.011), dict(h=.0075)], clase='falda', orden=1, telas=[dict(tela='sarga', color='3a2c40')], pesos=pesos_falda(.98, .80), suelto=lambda B, C: .6 * suave(.70, .46, B['X'][:, 1])); return G
 
 
 def cintura(G, M):
@@ -34,7 +34,7 @@ def chaqueta(C):
     G = Prenda('paqui_chaqueta'); V = vestida(C, 'paqui_blusa', 'paqui_falda'); y0 = .775; ro = 1.185
     tronco(G, V, PANO, bajo=y0, pecho=V.talle(1.21) + .15, cintura=V.talle(1.09) + .115, y_cintura=1.09, cadera=V.talle(.86) + .13, hombro=.150, caida=.010, cuello=.074, holgura=.010, hoyo=ro, quiebre=.075, abierto=True, abrocha=.26, cruce=0., d=.030, redondo=.035)
     solapa(G, V, FORRADO, ancho=.112, gorja=.046, baja=2., de_pie=True); cuello_solapa(G, V, FORRADO, ancho=.060, vuelo=.74, gorja=.046, pico=.022, inclina=1.15, d=.012)
-    manga(G, V, PANO, ancho=.405, boca=.255, largo_=.590, facil=1.06, codo=.97, r=.062)
+    manga(G, V, PANO, ancho=.405, boca=.222, largo_=.590, facil=1.06, codo=.97, r=.062)
     H = G.med['H']; yr = H - RELOJES
     def goma(G, M):   # the straps
         n = np.array([k.startswith('manga') for k in G.p])[M['pz']]; y = M['U'].mean(1)[:, 1]; o = np.ones((len(y), 2)); d = np.abs(y[:, None] - yr).min(1); o[:, 0] = np.where(n, 1 - .17 * np.exp(-(d / .010) ** 4), 1); return o
