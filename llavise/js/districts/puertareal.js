@@ -170,7 +170,7 @@ export default {
     pt('cabecera', 0, 18, 0, 180); pt('viaMedia', 0, 0, 0, 180); pt('gradas', 0, -20, 0, 180); pt('alto', 0, -30, UP, 180); pt('candado', 0, -45.9, UP, 180); pt('candadoM', 1.7, -45.4, UP, 200);
     pt('lucero', 0, -39, UP, 0); pt('luceroB', -4.6, -41.4, UP, 60); pt('frente', 0, -35.4, UP, 180); pt('frenteM', 1.6, -34.8, UP, 180); pt('ortiz', 1.8, 17.2, 0, -120); pt('benitez', 3.1, 16, 0, -100);
     pt('tieso', -2.3, 27.6, 0, 100); pt('remedios', -2.3, 24.6, 0, 90); pt('nino', -2.4, 20.4, 0, 90); pt('seno', -2.2, 32.4, 0, 100); pt('paqui', 3.9, 33.6, 0, -110); pt('lagarto', 4, 23.4, 0, -90); pt('giganta', -7.8, 0.9, 0, 80); pt('mateo', -14, 3.2, 0, 80);
-    pt('rocio', -2.3, 30, 0, 95); pt('custodio', 2.5, 3.8, 0, -100); pt('angustias', 3.7, 13.4, 0, -90);
+    pt('rocio', -2.3, 30, 0, 95); pt('custodio', 3.7, 2.7, 0, -100); pt('angustias', 3.7, 13.4, 0, -90);
     // where they stand once they have come up the steps
     pt('gTieso', -4.8, -31, UP, 60); pt('gRemedios', -7.6, -40, UP, 60); pt('gNino', 5.2, -31.4, UP, -50); pt('gSeno', 3.6, -33.6, UP, 200); pt('gPaqui', -4, -34, UP, 170); pt('gLagarto', 11, -40.8, UP, -40); pt('gGiganta', -11.4, -30.8, UP, -90); pt('gMateo', 3.6, -26.6, UP, 180); pt('gOrtiz', 4.4, -41.8, UP, -60);
     pt('gRocio', -12.6, -37, UP, 40); pt('gCustodio', 15.2, -31.6, UP, -60); pt('gBenitez', 6.8, -33.4, UP, -60);
