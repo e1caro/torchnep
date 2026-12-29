@@ -17,3 +17,13 @@ Phones: `assets/ropa/movil/<name>.glb` holds only the levels `_1` and `_2` and a
 Which way the fabric's normals go: UV1 has x across the cloth and y along the thread, upwards, so `getTangentFrame(-vViewPosition, normal, uv1)` serves as it is; pieces may lie turned in UV0. `tests/ropa.html` shows a file that way, bends its bones and paints its vertex colours.
 
 From PLAN_REAL.md, still in force: UV0 = the baked picture, UV1 = the flat pattern in metres; pictures are the normal of the folds and AO only, WebP, no colour and no light in them; budgets.
+
+# Who wears what: assets/ropa/lista.json
+
+`"<kind>": ["<garment>", ["<garment>", ["<colour of the first fabric>", ...]], ...]`, from the inside out. The kind is the one of `js/people.js`; `<kind>+` is worn by those with a stout body, `folkfraile` by whoever of the People of Below got the friar's habit. A part of the old dress gives way when `K.ropa.has('<part>')`, where the part is the name of the garment without the person (`capa`, `abrigo`, `faja`...), or the whole name when it has no second word.
+
+Three more keys, for what a file does not say itself:
+
+- `mangas: { "<garment>": k }`: sleeves are drawn in towards the arm, 0 as sewn, 1 close to it.
+- `manda: { "<garment>": zone }`: many layers sewn together follow the layer of that fabric zone, and have no knots of their own.
+- `tapa: { "<garment>": ["Thigh", "Calf", ...] }`: the body is not drawn on these bones while the garment is worn. A garment may bring the same list in its extras, and `cortada: true` when what other garments hide was already cut away in the file.
