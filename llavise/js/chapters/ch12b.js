@@ -38,7 +38,7 @@ export default {
     dress(g); g.mood('day'); g.loop('cicadas', true, 'plazaB'); g.loop('crowd', true, 'plazaB'); thread(g, end === 'open' ? 2 : 1);
     blind(g.spawn('manolo', 'folk', 'manolo', { above: true, sex: 'm', seed: 14, name: 'Manolo', fixed: true }), !seen); blind(g.spawn('encarna', 'folk', 'neighbour', { above: true, sex: 'f', seed: 9, name: 'Encarna' }), !seen);
     g.spawn('remedios', 'mendigo', 'remedios', { pose: 'sit', fixed: true }); g.spawn('nino', 'mendigo', 'nino', { fixed: true }); g.spawn('tieso', 'tieso', 'tiesoE', { fixed: true });
-    if (end === 'open') g.spawn('jubilado', 'folk', 'sol', { above: true, sex: 'm', seed: 52, name: 'Ortiz', pose: 'sit', fixed: true });
+    if (end === 'open') { const j = g.spawn('jubilado', 'folk', 'sol', { above: true, sex: 'm', seed: 52, name: 'Ortiz', pose: 'sit', fixed: true }); if (!g.world._sillaSol) { const q = g.world._sillaSol = g.eng.P.silla({ seed: 1 }); q.position.copy(j.pos); q.rotation.y = j.yaw; q.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.world.root.add(q); } }
     if (end === 'shut') g.safe(true);
   },
 
