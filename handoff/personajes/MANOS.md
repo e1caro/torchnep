@@ -37,3 +37,8 @@ The base is the left hand of MHR (Momentum Human Rig, Meta, Apache 2.0, release 
 4. `tres.py n`, `tres.py v`: the pictures, in numpy (`talla.py` says what is carved). Red and green are the relief, blue how round the surface is, alpha the dirt. In the colour one, alpha is the nail (1) or veins and spots (below 0.6).
 5. `cuatro.py`: every shape on the same points, and the files of the game. A new shape is a line in `KINDS`.
 `foto.mjs`: pictures of `tests/people.html`, one page at a time.
+
+## Reach tables and gloves
+
+- `geometry.userData.antes` is the body before its hands. `envelope()` in js/people.js works out its reach (assets/alcance.bin) from that one, so the tables made beforehand still fit; a body whose hands change needs no new table.
+- Gloved people (`GLOVES`): from the wrist to 8 cm down the hand the new glove stays within the old one, because the coat's cuff was cut around that (ortiz: it comes 6 cm down over the hand). Nobody else is held to the old shape there.
