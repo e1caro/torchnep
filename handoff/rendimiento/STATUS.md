@@ -16,7 +16,7 @@ Branch llavise-ligero.
 
 ## Half done: aec56b1b (on top of it), do not merge yet
 - 2387fc82, js/gentio.js: the shadows of people near by go in the crowd's one order. ch11, ch03, ch12 low, ch11, ch10 medium, ch03 high: 0 points differ; up to 27 draws fewer.
-- aec56b1b, js/asoma.js and one line and a half in js/gfx.js: the mirror of the water draws only what can be reflected in it. ch11 medium, heavy places: 0 points differ, 40 to 88 draws fewer (401 to 328, 340 to 255, with nobody settled yet). 0 of 78 views by chance differ (ch11, ch04). `?ventana=0` puts it off.
+- aec56b1b, js/asoma.js and one line and a half in js/gfx.js: the mirror of the water draws only what can be reflected in it. ch11 medium, heavy places: 0 points differ, 40 to 88 draws fewer (401 to 328, 340 to 255, with nobody settled yet). 0 of 48 views by chance differ (ch11, ch04). `?ventana=0` puts it off.
 - No test player on it, and the mirror not compared in ch03b, ch05, ch07, ch08, nor on high.
 
 ## Next step
