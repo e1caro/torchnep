@@ -160,9 +160,9 @@ export default {
     }
     for (const s of [-1, 1]) { if (s < 0) { w.blocker([25.8, 1.05, 0.14], [18.9, 0.52, -1.62], 0, { nav: false }); w.blocker([10.7, 1.05, 0.14], [42.35, 0.52, -1.62], 0, { nav: false }); } else w.blocker([8 * L, 1.05, 0.14], [6 + 4 * L, 0.52, 1.62], 0, { nav: false }); }
     // the Grumete's barge, moored to the bridge: his whole world, and the winch
-    w.box('madera', [5, 0.3, 4.2], [34.5, -0.15, -3.7]); put('maderaClara', [4.9, 0.05, 4.1], [34.5, 0.01, -3.7]); put('madera', [5.4, 0.9, 4.6], [34.5, -0.75, -3.8]);
-    for (const [sx, sz, x, z] of [[5, 0.12, 34.5, -5.75], [0.12, 4.1, 32.05, -3.7], [0.12, 4.1, 36.95, -3.7]]) { w.box('madera', [sx, 0.7, sz], [x, 0.35, z]); put('almagra', [sx + 0.04, 0.12, sz + 0.06], [x, 0.72, z]); }
-    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); put('tela', [0.7, 0.05, 2.5], [36.5, 1.0, -3.8]); put('tela', [0.75, 0.3, 2.3], [36.5, 1.08, -3.8]); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 36.5, -2.3, 0, 2.95);
+    w.blocker([5, 0.3, 4.2], [34.5, -0.15, -3.7]); w.add(P.entablado({ L: 5, w: 4.12, seed: 4 }), 34.5, -3.7, 0, 0.034); put('madera', [5.4, 0.9, 4.6], [34.5, -0.75, -3.8]);
+    for (const [sx, sz, x, z, L, r] of [[5, 0.12, 34.5, -5.75, 5, 0], [0.12, 4.1, 32.05, -3.7, 4.1, 90], [0.12, 4.1, 36.95, -3.7, 4.1, -90]]) { w.blocker([sx, 0.7, sz], [x, 0.35, z]); w.add(P.borda({ L, seed: 2 + r }), x - 0.06 * Math.sign(r), z - (r ? 0 : 0.06), r); }
+    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.add(P.posteBrazo({ h: 3.05, pie: 0 }), 36.6, -2.2); w.blocker([0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); w.add(P.hamaca({ L: 3.05 }), 36.6, -3.8); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 37.06, -2.2, 0, 2.9);
     put('madera', [0.1, 0.1, 3.3], [36.6, 2.95, -3.8]); w.add(P.cesta({ seed: 4 }), 35.9, -5.3, 0); ropa('G', 34.6, 2.6, -5.5, 0, 3.6);
     // moored boats and the castle's own lights out on the water
     for (const [x, z, r] of [[9.6, 22, 80], [44.6, -17, 100], [8.8, -22, 95], [20.5, 44, 60]]) { const b = new Merge(M).add(hull.clone(), [0, 0, 0], 0).group('bote'); b.userData.dynamic = false; b.traverse(o => { o.userData.dynamic = false; }); w.add(live(b), x, z, r, -1.05); }
