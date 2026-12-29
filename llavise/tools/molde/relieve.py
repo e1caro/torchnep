@@ -1,0 +1,20 @@
+# python relieve.py pin/piece molde.npz ours_n.png out_n.png [keep=0.35] [big=1]     the shape of the made model as the piece's own normal map (as in glTF: green up), over ours where the model says nothing
+import sys, numpy as np, cv2
+from PIL import Image
+pin, mol, ours, out = sys.argv[1:5]; o = dict(x.split('=') for x in sys.argv[5:]); keep, N = float(o.get('keep', 0.35)), 2048
+u = lambda k: np.fromfile(f'{pin}_{k}.u16', np.uint16).reshape(N, N, 4).astype(np.float32) / 65535; unit = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-9)
+pos, nor = u('pos'), u('nor'); ok = pos[..., 3] > 0.5; P, Q = pos[..., :3] * 4 - 2, unit(nor[..., :3] * 2 - 1); M = np.load(mol); G, W = unit(M['nor'].astype(np.float32)), M['good'].astype(np.float32) * ok
+# directions of the picture on the piece: along the columns, and up the rows; only between points of one island (a jump is a seam)
+def along(ax):
+    a, b = np.roll(P, -2, ax), np.roll(P, 2, ax); d = a - b; l = np.linalg.norm(d, axis=-1); j = ok & np.roll(ok, -2, ax) & np.roll(ok, 2, ax) & (l < 0.03) & (l > 1e-7); return unit(cv2.GaussianBlur(unit(d) * j[..., None], (0, 0), 6)), j
+T, a = along(1); B, b = along(0); T = unit(T - Q * (T * Q).sum(-1, keepdims=True)); side = np.sign((np.cross(Q, T) * -B).sum(-1, keepdims=True)); U = np.cross(Q, T) * side; fine = ok & (np.abs(side[..., 0]) > 0)
+to = lambda n: np.dstack([(n * T).sum(-1), (n * U).sum(-1), (n * Q).sum(-1)])
+E = np.asarray(Image.open(ours).convert('RGB').resize((N, N), Image.LANCZOS)).astype(np.float32) / 255 * 2 - 1; E[..., 2] = np.sqrt(np.clip(1 - (E[..., :2] ** 2).sum(-1), 0.02, 1))
+g = to(G); m = (W > 0) & fine & (g[..., 2] > 0.25)
+if 'zonas' in o: m &= np.isin(cv2.imread(pin + '_zonas.png', 0) // 40, [int(c) for c in o['zonas']])      # only on these cloths
+f = lambda a, s: cv2.GaussianBlur(a * m, (0, 0), s) / (cv2.GaussianBlur(m.astype(np.float32), (0, 0), s) + 1e-4)
+for i, n in enumerate('xy'): p, q = f(g[..., i], 5) - f(g[..., i], 60), f(E[..., i], 5) - f(E[..., i], 60); print(n, 'agrees with ours', round(float(np.corrcoef(p[m], q[m])[0, 1]), 3), 'strength ours', round(float(q[m].std()), 3), 'made', round(float(p[m].std()), 3))
+w = np.clip(cv2.GaussianBlur(cv2.erode(m.astype(np.float32), np.ones((5, 5))), (0, 0), 4) * 1.6 - 0.6, 0, 1)[..., None]; s = lambda a: a / np.maximum(a[..., 2:], 0.2)
+hi = s(E)[..., :2] - np.dstack([f(s(E)[..., i], 5) for i in (0, 1)]); a = s(g)[..., :2]; a = (a - float(o.get('flat', 0.7)) * np.dstack([f(a[..., i], 70) for i in (0, 1)])) * float(o.get('deep', 1)) + keep * hi; q = np.linalg.norm(a, axis=-1, keepdims=True); a = a / np.maximum(q, 1e-6) * np.tanh(q / 1.6) * 1.6      # the lie of the whole piece is its own mesh's business
+r = np.dstack([a * w + s(E)[..., :2] * (1 - w), np.ones((N, N))]); r = unit(r); print('covered', round(float((w[..., 0] > 0.5)[ok].mean()), 3))
+Image.fromarray(((r * 0.5 + 0.5).clip(0, 1) * 255 + 0.5).astype(np.uint8)).save(out)
