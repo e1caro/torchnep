@@ -28,8 +28,16 @@ export async function arrive(L, base) {
     if (lash) { const n = Q.n, j = new Uint8Array(n * 4), w = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { j[i * 4] = 13; w[i * 4] = 255; } g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.userData.lods = [[0, Q.index.count, 0], [0, 0, 0.0053]]; }
     else { const r = S.ras.slice(), c = g.attributes._curva; for (let i = 0; i < S.n; i++) r[i * 4 + 1] = c.getX(i) * 255; g.deleteAttribute('_curva'); g.setAttribute('_rasgo', new THREE.BufferAttribute(r, 4, true)).setAttribute('skinIndex', own(sk.j)).setAttribute('skinWeight', own(sk.w)); g.userData.lods = S.con; }
     if (!lash) tuck(g, I); g.userData.rostro = I; x.morphTargetDictionary = S.dict; x.material.userData.gestos = Q.moves; x.material.userData.info = I; g.computeBoundingBox(); g.computeBoundingSphere(); }
-  for (const x of L) if (!heads.includes(x)) { move(x.geometry, I); x.geometry.userData.mudado = true; }
+  for (const x of L) if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
   return L;
+}
+
+/** The old hair of some brings the lashes of the old head: loose pieces close round the eye. They go, the new head has its own. */
+function sinPestanas(g, I) {
+  const ix = g.index, p = g.attributes.position, n = p.count, f = Int32Array.from({ length: n }, (_, i) => i), r = i => { while (f[i] !== i) i = f[i] = f[f[i]]; return i; }, at = new Map(), far = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (Math.round(x * 2e4) * 1e5 + Math.round(y * 2e4)) * 1e5 + Math.round(z * 2e4); if (at.has(k)) f[i] = r(at.get(k)); else at.set(k, i); far[i] = z < I.ojos[0][2] ? 1 : min(...I.ojos.map(o => hypot(x - o[0], y - o[1], z - o[2]))); }
+  for (let i = 0; i < ix.count; i += 3) { const a = r(ix.getX(i)); f[r(ix.getX(i + 1))] = a; f[r(ix.getX(i + 2))] = a; } const top = new Float32Array(n); for (let i = 0; i < n; i++) { const k = r(i); top[k] = max(top[k], far[i]); }
+  for (let i = 0; i < ix.count; i += 3) if (top[r(ix.getX(i))] < 0.028 * I.s) { ix.setX(i + 1, ix.getX(i)); ix.setX(i + 2, ix.getX(i)); }
 }
 
 // The clothes of before were cut round other necks: under their collars this one draws in by some 2 mm and goes straight down as a tube, no shoulders, so that whoever looks into the collar sees neck. (With the bodies of tools/cuerpos/base it must not: there both edges are one.)

@@ -56,7 +56,7 @@ who('donjuan', sex=-.4, lean={1: (-.9, 7), 2: (.25, 7)}, lam=5, soft=130, most=5
         barba=dict(color=(.050, .042, .038), fondo=(.135, .105, .092), k=.8, largo=.8, n=14000, grueso=.7, canas=(.30, .28, .26)),
         cejas=dict(linea=[(8.5, 12.5), (18, 17.5), (29, 22.5), (42, 23.5), (52, 18.5), (59, 11.5)], alto=10., n=1000, largo=9.6, color=(.022, .016, .013), sombra=.6, dentro=.7, grueso=.9, fuerza=1., desigual=.6),
         cicatrices=[dict(p=[(-52, -30), (-45, -41), (-39, -54), (-36, -62)], w=1.4, h=.12)],
-        pelo=dict(color=(.018, .013, .011), linea=([0, 14, 30, 44, 55, 63], [76, 73, 66, 57, 42, 18]), patilla=(-36, 12), nuca=-96, k=.9)))
+        pelo=None))
 
 # La Remedios, widow of the fifties. Heavy lids, a chin that has said ea ten thousand times, the lines of a cigarette nobody lights, and a mole with its own opinion.
 who('remedios', sex=1.7, lean={1: (-.5, 6), 2: (2.2, 6)}, lam=4, soft=110, most=4.5, marks=.35, where=[((30, 22, 20), (30, 14, 20), .15), ((50, -80, 0), (32, 30, 45), .1), ((0, -108, 20), (26, 16, 24), .2)], neck=.92, eye=.96, lids=(3.1, -.5), crook=1.6,
