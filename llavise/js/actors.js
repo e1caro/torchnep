@@ -258,7 +258,7 @@ export class Actors {
   }
   /** And nobody comes out of nothing: whoever is put in view while the player plays starts from round the corner and walks to the place. */
   arrive(a) {
-    if (!a.agent || a.fixed || a.hidden || a.mode !== 'idle' && a.mode !== 'walk' || !this.playing || !this.seen(a)) return; const near = this.eng.gfx.camera.position.distanceTo(a.pos); if (!a.enemy && near < 8) return;
+    if (!a.agent || a.fixed || a.hidden || a.mode !== 'idle' && a.mode !== 'walk' || this.eng.game?.inShot || !this.seen(a)) return; const near = this.eng.gfx.camera.position.distanceTo(a.pos); if (!a.enemy && near < 8) return;
     const from = this.corner(a.pos, 18); if (!from) return;
     if (a.mode === 'walk') { a.agent.teleport(from); a.pos.set(from.x, from.y, from.z); a.vis.copy(a.pos); a.was.copy(a.pos); a.agent.requestMoveTarget(a.goal); a.deadline += 12; a.place(); return; }   // the script has already sent them somewhere: they only start from farther
     const home = a.pos.clone(), yaw = a.yaw; home.yaw = yaw; a.teleport(V(from.x, from.y, from.z), Math.atan2(home.x - from.x, home.z - from.z)); if (a.enemy && a.route.length) return; if (a.enemy) { a.homeYaw = yaw; return; } a.walkTo(home, { speed: Math.max(1.6, a.walkSpeed) }); this.coming.push({ a, home });
