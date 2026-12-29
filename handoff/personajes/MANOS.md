@@ -11,7 +11,8 @@ If a file does not come, everybody keeps the old hands and the console says so.
 
 ## Who wears what
 `WHO` in `js/manos.js`, by the head: `[shape, grease, veins, years]`. From 0.55 years on, the old skin. Whoever is not there has the hands of any woman or any man (`ANY`).
-`TONE`: the colour of every face as seen without light, measured on pictures with `tools/manos/tono.py`; the hands and the bare forearms take it. The "skin" of `rigs.json` was up to three times too dark for some heads, so it is only used for a head that is not in the table. **After changing the picture of a head, measure it again** (`foto.mjs out/cara "<head>|v=<kind>&fov=14&dist=0.9&at=Head&oy=.05&ve=color"`, then `python tono.py out`).
+The colour: nobody writes it down. When the picture of a head is decoded, just before its owner is seen, `tone()` looks at that face from the front, takes the skin of it (no eyes, lips, brows or shade) and gives it to the hands and the bare forearms. A new or retouched head needs nothing. If no skin is found (`hands: no skin found on ...` in the console) the "skin" of `rigs.json` is used. To see them side by side: `node tools/manos/hoja.mjs out "name=kind&seed=1" ...`, then `python tools/manos/hoja.py out sheet.jpg 4 name ...`. By eye a hand is a shade redder than its face: that is the `[1.01, 1.01, 0.98]` at the end of `tone()`.
+The old table `TONE` was measured on pictures that had gone through the film curve of the camera, which darkens dark skin: m4 and the beggar of the scarf had hands a third too dark.
 Shapes: `espe mujer fina vieja` (skeleton f), `hombre fuerte viejo fino gordo nino` (skeleton m).
 `GLOVES`: bodies with gloves and the colour of the leather. `ARMS`: bodies whose forearm shows and the colour of its skin above the wrist (`brazos.py`); the hand grows out of the arm there. A new body with bare arms, or with gloves, needs a line.
 
@@ -25,6 +26,12 @@ Shapes: `espe mujer fina vieja` (skeleton f), `hombre fuerte viejo fino gordo ni
 Every clip of today except nod and shake moves all the fingers, so nothing was added to the pose. If a clip comes without fingers, add this to the rest pose, turning each joint about its own z, + is closing (radians, joint 1, 2, 3):
 thumb 0.05 0.12 0.15 · index 0.16 0.26 0.14 · middle 0.22 0.32 0.17 · ring 0.28 0.38 0.20 · little 0.32 0.42 0.22
 These are proposed numbers: they have not been seen in the game.
+
+## The knuckles of a closed hand
+Four domes (`RISE`: how many millimetres for each shape) that stand up over the knuckles as each finger closes, in the shader; at rest there is nothing. Narrower strips of bone shares were tried first: they made flat facets.
+
+## A book on the palm
+`carry: 'book'` (La Seño): palm up, thumb on the cover, fingers under it; the forearm takes six tenths of the turn, or the sleeve tears at the wrist. What is held goes at `[-0.02, 0.028, 0.06]` from `K.held()`.
 
 ## Carrying with both arms
 `player.hug = true` puts the hands of Espe on the upper rope of something about 45 cm wide in front of her (`CARRY.brazos` in `js/people.js`): the small bells of chapter 9. She walks as before.
