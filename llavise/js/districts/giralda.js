@@ -14,7 +14,9 @@ import * as THREE from 'three';
 import { stall, clutter, vault, alacena } from './lib.js';
 import { loadMap, buildReal, closeStreet, firme } from './real.js';
 import { Q, rng } from '../core.js';
-import { both, Malla } from '../fino.js';
+import { both, Malla, cuboid } from '../fino.js';
+import { tabla, maroma, clavo } from '../aperos.js';
+import { cord, lathe } from '../menudos.js';
 import { cabo } from '../objetos.js';
 import { farolGeo, farolOficio } from '../forja.js';
 import { lienzo, escribe } from '../rotulo.js';
@@ -32,12 +34,14 @@ export const on = (j, s, across = 0) => { const p = at(j, across, W + s); p[1] =
 
 // ---------- a small geometry collector for the pieces the kits do not have ----------
 class Part {
-  constructor(M) { this.M = M; this.g = {}; this.col = []; this.lights = []; this.anchors = {}; this.kids = []; }
+  constructor(M) { this.M = M; this.n = 0; this.g = {}; this.col = []; this.lights = []; this.anchors = {}; this.kids = []; }
   put(mat, geo, m4) { let g = geo.index ? geo.toNonIndexed() : geo; if (m4) g.applyMatrix4(m4); const b = this.g[mat] ??= { p: [], n: [], t: [] }; for (const [k, a] of [['p', 'position'], ['n', 'normal'], ['t', 'uv']]) for (const q of g.attributes[a].array) b[k].push(q); return this; }
   quad(mat, a, b, c, d) { const n = b.clone().sub(a).cross(d.clone().sub(a)).normalize(), t = Math.abs(n.y) > 0.95 ? v(1, 0, 0) : v(n.z, 0, -n.x).normalize(), bt = n.clone().cross(t), q = this.g[mat] ??= { p: [], n: [], t: [] };
     for (const p of [a, b, c, a, c, d]) { q.p.push(p.x, p.y, p.z); q.n.push(n.x, n.y, n.z); q.t.push(p.dot(t), p.dot(bt)); } return this; }
   /** Box by centre. rx tilts it about X (for things that lie along a ramp). */
   box(mat, sx, sy, sz, x, y, z, { rx = 0, ry = 0, solid = false, nav = true } = {}) {
+    const wood = /^madera/.test(mat), least = Math.min(sx, sy, sz), low = Q.detail === 2;
+    if (wood || mat === 'hierro' || mat === 'bronce') { this.put(mat, wood ? tabla(sx, sy, sz, x * 3.1 + y * 1.7 + z * 2.3 + this.n++, Math.min(least * 0.12, low ? 0.005 : 0.009)) : cuboid(sx, sy, sz, Math.min(least * 0.16, 0.006)), new THREE.Matrix4().compose(v(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), v(1, 1, 1))); if (solid) this.solid(sx, sy, sz, x, y, z, { rx, ry, nav }); return this; }   // sawn or forged: worn edges, and the grain along the piece
     const g = new THREE.BoxGeometry(sx, sy, sz), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position;
     for (let i = 0; i < u.count; i++) { if (Math.abs(n.getX(i)) > 0.5) u.setXY(i, p.getZ(i), p.getY(i)); else if (Math.abs(n.getY(i)) > 0.5) u.setXY(i, p.getX(i), p.getZ(i)); else u.setXY(i, p.getX(i), p.getY(i)); }
     this.put(mat, g, new THREE.Matrix4().compose(v(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), v(1, 1, 1)));
@@ -137,11 +141,18 @@ function bite(part, lo, hi) {
 /** The iron gate across a ramp: two leaves of bars. */
 function reja(M) {
   const G = new THREE.Group(), frame = new Part(M); frame.box('hierro', WID, 0.12, 0.1, 0, 2.75, 0); frame.box('piedra', 0.2, 2.8, 0.3, -W + 0.1, 1.4, 0, { solid: true, nav: false }); frame.box('piedra', 0.2, 2.8, 0.3, W - 0.1, 1.4, 0, { solid: true, nav: false }); frame.anchors.lock = [0.12, 1.1, 0.1]; const f = frame.done('reja'); G.add(...f.children); G.userData = f.userData;
-  for (const s of [-1, 1]) { const p = new Part(M), n = 9, l = 1.28; for (let i = 0; i <= n; i++) p.box('hierro', 0.035, 2.6, 0.035, -s * (i * l / n + 0.02), 1.36, 0); for (const y of [0.12, 1.1, 1.3, 2.62]) p.box('hierro', l, 0.05, 0.05, -s * l / 2, y, 0); for (let i = 0; i < n; i++) p.box('hierro', 0.09, 0.09, 0.02, -s * ((i + 0.5) * l / n + 0.02), 1.2, 0); if (s > 0) p.box('bronce', 0.2, 0.3, 0.1, -l + 0.12, 1.2, 0); const g = p.done('leaf'); g.name = s < 0 ? 'leafL' : 'leafR'; g.userData = { dynamic: true }; g.position.set(s * (W - 0.21), 0, 0); G.add(g); }
+  for (const s of [-1, 1]) { const p = new Part(M), n = 9, l = 1.28; for (let i = 0; i <= n; i++) p.put('hierro', i % n ? lathe([[0.0005, -0.012], [0.017, 0.004], [0.017, 0.5], [0.024, 0.515], [0.028, 0.54], [0.024, 0.565], [0.017, 0.58], [0.0165, 1.78], [0.023, 1.795], [0.027, 1.82], [0.023, 1.845], [0.0165, 1.86], [0.016, 2.6]], Q.detail === 2 ? 6 : 14, { sub: Q.detail === 2 ? 1 : 2 }) : cuboid(0.042, 2.62, 0.042, 0.005).translate(0, 1.3, 0), new THREE.Matrix4().makeTranslation(-s * (i * l / n + 0.02), 0.06, 0)); for (const y of [0.12, 1.1, 1.3, 2.62]) p.box('hierro', l, 0.05, 0.05, -s * l / 2, y, 0); for (let i = 0; i < n; i++) p.box('hierro', 0.09, 0.09, 0.02, -s * ((i + 0.5) * l / n + 0.02), 1.2, 0); if (s > 0) p.box('bronce', 0.2, 0.3, 0.1, -l + 0.12, 1.2, 0); const g = p.done('leaf'); g.name = s < 0 ? 'leafL' : 'leafR'; g.userData = { dynamic: true }; g.position.set(s * (W - 0.21), 0, 0); G.add(g); }
   return G;
 }
 /** The plank stage the Office lowers bells on, hung by four ropes in the core. */
-function andamio(M) { const p = new Part(M); for (let i = 0; i < 9; i++) p.box(i % 3 ? 'madera' : 'maderaClara', 7.9, 0.09, 0.27, 0, -0.045, (i - 4) * 0.29); for (const x of [-3.4, 0, 3.4]) p.box('madera', 0.18, 0.16, 2.7, x, -0.17, 0); for (const x of [-3.2, 3.2]) for (const z of [-1.2, 1.2]) p.box('cuerda', 0.05, 30, 0.05, x, 15, z); for (const z of [-1.24, 1.24]) p.box('cuerda', 6.4, 0.04, 0.04, 0, 0.95, z); const g = p.done('andamio'); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); return g; }
+function andamio(M) {
+  const p = new Part(M), low = Q.detail === 2, T = Math.PI * 2, r = k => ((Math.sin(k * 12.99 + 4.1) * 43758.5) % 1 + 1) % 1, coil = (x, y, z, R, h, n, k = 0.017) => p.put('cuerda', maroma(Array.from({ length: low ? n * 6 + 1 : n * 12 + 1 }, (_, i, N = low ? n * 6 : n * 12) => [x + Math.sin(i / N * n * T) * R, y + i / N * h, z + Math.cos(i / N * n * T) * R]), k, 0.05));
+  for (let i = 0; i < 9; i++) { const c = i % 3 ? 'madera' : 'maderaClara', z = (i - 4) * 0.291, x = (r(i) - 0.5) * 0.09, y = -0.042 - 0.006 * r(i + 20); p.box(c, 7.86 + 0.07 * r(i + 9), 0.078, 0.268, x, y, z, { ry: 0.004 * (r(i + 5) - 0.5) }); for (const s of [-1, 1]) { p.put('hierro', cuboid(0.032, 0.084, 0.272, 0.003), new THREE.Matrix4().makeTranslation(s * 3.83 + x, y, z)); if (!low) for (const X of [0, s * 3.4]) for (const d of [-0.07, 0.07]) if (X || s > 0) p.put('hierro', clavo(0.011, 0.004), new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(X, y + 0.0385, z + d)); } }
+  for (const x of [-3.2, 0, 3.2]) p.box('madera', 0.17, 0.15, 2.74, x, -0.162, 0);
+  // four ropes from the bells down, each round the end of its beam and tied to itself; two more to hold on to
+  for (const x of [-3.2, 3.2]) for (const z of [-1.24, 1.24]) { const s = Math.sign(z); p.put('cuerda', maroma([[x + 0.105, -0.05, z], [x + 0.1, -0.2, z], [x + 0.03, -0.262, z], [x - 0.05, -0.258, z], [x - 0.104, -0.18, z], [x - 0.1, -0.03, z], [x - 0.05, 0.12, z], [x, 0.26, z], [x, 0.6, z], [x, 1.4, z], [x, 2.8, z]], 0.022, 0.07)); p.put('cuerda', maroma([[x + 0.105, -0.05, z], [x + 0.09, 0.03, z], [x + 0.045, 0.14, z], [x + 0.012, 0.25, z + 0.02]], 0.022, 0.06)); p.put('cuerda', cord([[x, 2.78, z], [x, 30, z]], 0.022, low ? 5 : 8)); coil(x, 0.24, z, 0.036, 0.15, 4); coil(x, 0.89, z, 0.034, 0.1, 3, 0.014); if (!low) p.put('cuerda', maroma([[x + 0.03, 0.38, z + 0.02 * s], [x + 0.06, 0.33, z + 0.05 * s], [x + 0.065, 0.24, z + 0.06 * s], [x + 0.055, 0.15, z + 0.055 * s]], 0.015, 0.04)); }
+  for (const z of [-1.24, 1.24]) p.put('cuerda', maroma([-3.2, -2.4, -1.2, 0, 1.2, 2.4, 3.2].map(x => [x, 0.94 - 0.11 * (1 - (x / 3.2) ** 2), z]), 0.017, 0.07));
+  const g = p.done('andamio'); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); return g; }
 /** A bell of the parishes, wrapped by the Office and labelled. */
 function wrapped(M, r = 0.4) {
   const p = new Part(M), low = Q.detail === 2, n = low ? 32 : 160, m = low ? 10 : 34, R = rng(Math.round(r * 97) + 3), g = new Malla((n + 1) * (m + 1)), C = [[0.45, 0.835, 0.03], [1.12, 0.69, 0.034]], ph = Array.from({ length: 8 }, () => R() * 7), P0 = [[1.13, 0], [1.05, 0.05], [0.93, 0.22], [0.84, 0.5], [0.76, 0.85], [0.71, 1.1], [0.66, 1.3], [0.5, 1.47], [0.27, 1.56], [0.12, 1.6], [0.02, 1.62]];
@@ -368,7 +379,7 @@ export default {
     for (const j of [2, 5, 9, 13, 20, 27, 31, 33]) { const q = at(j, -1.08, -W + 0.03, 1.55); paper(q[0], q[1], q[2], ROT(j), j); }
     paper(-0.4, gy + 1.65, pz0 + 0.5, 0, 1); w.point('edicto', -0.4, pz0 + 1.6, gy, 180); paper(-4.2, by + 1.6, 7.98, 0, 4);
     let cinta = null; const tape = U2.cordon?.({ len: 3.4 }); if (tape) { tape.traverse(o => { delete o.userData.collider; }); cinta = w.add(tape, dx, pz0 + 1.5, 0, gy); }
-    { const p = new Part(M); for (const x of [-1.32, 1.32]) { p.box('madera', 0.12, 1.1, 0.12, x, 0.55, 0); p.box('madera', 0.12, 0.1, 0.6, x, 0.05, 0); } for (let i = 0; i < 9; i++) p.box(i % 2 ? 'cal' : 'almagra', 0.08, 0.32, 0.08, 1.32 - i * 0.04, 1.2 + i * 0.31, 0.02, {}); const q = at(9, 0, 1.25); w.add(p.done('barrera'), q[0], q[2], ROT(9), q[1]); w.point('puesto', at(9, 0.2, 0)[0], at(9, 0.2, 0)[2], q[1], ROT(9) - 90); w.point('ruido', on(10, 5)[0], on(10, 5)[2], on(10, 5)[1], ROT(10)); const c = at(8, 0.3, 0.6, 1.9); w.point('camControl', c[0], c[2], c[1]); }
+    { const p = new Part(M); for (const x of [-1.32, 1.32]) { p.box('madera', 0.12, 1.1, 0.12, x, 0.55, 0); p.box('madera', 0.12, 0.1, 0.6, x, 0.05, 0); } for (let i = 0; i < 9; i++) p.put(i % 2 ? 'cal' : 'almagra', lathe([[i ? 0.0385 - i * 0.0012 : 0.0005, -0.157], [0.0385 - i * 0.0012, -0.156], [0.0373 - i * 0.0012, 0.156], [i < 8 ? 0.0373 - i * 0.0012 : 0.0005, 0.157]], Q.detail === 2 ? 9 : 24, { sub: 1 }), new THREE.Matrix4().makeRotationZ(0.128).setPosition(1.32 - i * 0.04, 1.2 + i * 0.31, 0.02)); const q = at(9, 0, 1.25); w.add(p.done('barrera'), q[0], q[2], ROT(9), q[1]); w.point('puesto', at(9, 0.2, 0)[0], at(9, 0.2, 0)[2], q[1], ROT(9) - 90); w.point('ruido', on(10, 5)[0], on(10, 5)[2], on(10, 5)[1], ROT(10)); const c = at(8, 0.3, 0.6, 1.9); w.point('camControl', c[0], c[2], c[1]); }
     { const q = at(6, -0.95, -1.0); w.add(P.cesta({ seed: 4 }), q[0], q[2], 20, q[1]); for (const [a, b, h] of [[0, 0, 0.3], [0.13, 0.08, 0.28], [-0.1, 0.1, 0.29]]) w.add(P.orange(), q[0] + a, q[2] + b, 0, q[1] + h - 0.08); w.point('cesta', q[0], q[2], q[1]); }
     w.point('borde', 4.6, 0, Y(14) - 1, -90); w.point('tabla', 2.2, 0, Y(14) - 1, -90); w.point('tablaM', 0.6, 0.6, Y(14) - 1, 90); w.point('mateo', -2.9, 0, Y(14) - 1, 90); w.point('bajo', -4.9, 0, Y(16) - 1, -90);
     // things to find

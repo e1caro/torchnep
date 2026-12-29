@@ -5,6 +5,7 @@ import { params } from '../core.js';
 import { lienzo, letrerillo } from '../rotulo.js';
 import { pegatina } from '../pegatinas.js';
 import { encuentro, onBody, frente, gafas, inHand } from './encuentro.js';
+import { capucha } from '../aperos.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
 const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
@@ -41,7 +42,7 @@ function cold(g, k) { const h = H(g); h.ranks.forEach((l, i) => { l.k0 ??= l.int
 function clock(g, min_) { const m = H(g).reloj?.dyn('minutera'); if (m) m.rotation.z = -min_ * PI / 30; }
 /** A cloth over one of the three lamps that hold Maese Pérez. */
 function cover(g, i) {
-  const f = H(g).focos[i]; if (f.off) return; f.off = true; lamp(g, f.l, 0); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.62, 1.5, 11, 1, true), g.world.M.tela); const p = c.geometry.attributes.position; for (let n = 0; n < p.count; n++) { const a = n * 1.7; p.setX(n, p.getX(n) * (1 + 0.12 * sin(a))); p.setY(n, p.getY(n) + (p.getY(n) < 0 ? 0.14 * cos(a * 1.3) : 0)); } c.geometry.computeVertexNormals();
+  const f = H(g).focos[i]; if (f.off) return; f.off = true; lamp(g, f.l, 0); const c = new THREE.Mesh(capucha(), g.world.M.tela);
   c.material = c.material.clone(); c.material.side = THREE.DoubleSide; c.position.set(f.l.pos.x, f.l.pos.y + 0.18, f.l.pos.z); g.world.root.add(c);
 }
 /** Fray Lucero's fifteen candles: put out all but `left`. They are vertices of his own mesh, so work on a copy. */
@@ -255,16 +256,10 @@ async function finish(g) {
 }
 
 // ---------- the optional encounters ----------
-/** A town pigeon, settled, looking at nothing. Its head is a child that turns in jerks. */
-function paloma() {
-  const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), o = new THREE.Group(), add = (p, geo, mat, x, y, z, rx = 0, k = [1, 1, 1]) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); q.rotation.x = rx; q.scale.set(...k); q.castShadow = true; p.add(q); return q; }, gris = m(0x8d939c), ala = m(0x6b727c), cuello = m(0x4d6b62), S = new THREE.SphereGeometry(0.06, 16, 12), h = new THREE.Group();
-  add(o, S, gris, 0, 0.075, 0, -0.32, [0.95, 0.95, 1.65]); for (const s of [-1, 1]) { add(o, S, ala, s * 0.034, 0.083, -0.025, -0.2, [0.55, 0.72, 1.65]); add(o, new THREE.BoxGeometry(0.012, 0.05, 0.014), m(0x3a3f47), s * 0.063, 0.085, -0.05, 0.5); add(o, new THREE.CylinderGeometry(0.005, 0.005, 0.035, 5), m(0xb65a4a), s * 0.022, 0.018, 0.01); }
-  add(o, new THREE.BoxGeometry(0.055, 0.01, 0.11), ala, 0, 0.062, -0.13, -0.12); add(o, S, cuello, 0, 0.12, 0.068, 0.35, [0.58, 0.85, 0.58]); h.position.set(0, 0.165, 0.082); add(h, S, gris, 0, 0.008, 0, 0, [0.5, 0.5, 0.56]); add(h, new THREE.ConeGeometry(0.0085, 0.032, 7), m(0x33302e), 0, 0.002, 0.042, 1.75); for (const s of [-1, 1]) add(h, new THREE.SphereGeometry(0.0055, 7, 6), m(0xd9722a), s * 0.025, 0.013, 0.012); o.add(h); o.userData.cabeza = h; return o;
-}
 /** Hercules, down from his column of the Alameda, among those who wait. He is a statue that counts as a person: he has a head to look at and a way of being filmed. */
 function goles(g) {
   const st = H(g).hercules, pl = g.player, A = g.eng.actors, cam = g.eng.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); if (!st?.head || A.get('hercules')) return;
-  const at = g.pt('hercules'), yaw = st.group.rotation.y, rest = st.arm?.rotation.clone(), root = new THREE.Object3D(), f = V(sin(yaw), 0, cos(yaw)), r = V(f.z, 0, -f.x), pal = paloma(); root.position.copy(at);
+  const at = g.pt('hercules'), yaw = st.group.rotation.y, rest = st.arm?.rotation.clone(), root = new THREE.Object3D(), f = V(sin(yaw), 0, cos(yaw)), r = V(f.z, 0, -f.x), pal = g.eng.P.paloma(); root.position.copy(at);
   const a = { id: 'hercules', kind: 'estatua', name: 'Hércules', o: {}, pos: at.clone(), vis: at.clone(), yaw, height: 2.6, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.6 }, speed: 0,
     stop() { return this; }, setPose() { return this; }, setTalk(on) { this.talk = on; return this; }, face() { return this; }, hide() { return this; }, teleport() { return this; }, update() {}, dispose() {}, get head() { return st.head.getWorldPosition(V()).add(V(0, 0.22, 0)); } };
   // over her shoulder up to him, or past his arm down to her
@@ -301,7 +296,7 @@ function familia(g) {
   // up the street: four pairs of hands' worth of family, on their own feet but one
   const calle = [['bisa', 'folk', { seed: 4686, sex: 'f', name: 'La bisabuela', pose: 'sit' }, 0, -6.6], ['mozo1', 'folk', { seed: 1140, sex: 'm', name: 'Mozo' }, 0, -7.8], ['mozo2', 'folk', { seed: 44, sex: 'm', name: 'Mozo' }, 0, -5.4], ['tia1', 'folk', { seed: 253, sex: 'f', name: 'Una tía' }, -2.1, -8.2], ['tia2', 'folk', { seed: 1969, sex: 'f', name: 'La otra tía' }, 1.9, -6.9], ['llega1', 'folk', { seed: 6, sex: 'm', name: 'Uno que vuelve' }, -1.1, -3.4], ['llega2', 'folk', { seed: 18, sex: 'f', name: 'Una que vuelve' }, 1.0, -2.6]];
   const gente = calle.map(([id, kind, o, x, z]) => { const a = g.spawn(id, kind, far1(x, z, PI), { ...o, solid: false, fixed: id === 'bisa' }); if (a) a.solid = false; return a; });
-  const silla = new THREE.Group(), palo = new THREE.CylinderGeometry(0.022, 0.022, 2.7, 8).rotateX(PI / 2), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = new THREE.Mesh(palo, M.madera); b.position.set(k * 0.27, 0.36, 0); b.castShadow = true; silla.add(b); } silla.visible = false; w.root.add(silla);
+  const silla = new THREE.Group(), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = g.eng.P.pertiga({ L: 2.7, r: 0.023, seed: 5 + k, bichero: false }); b.rotation.x = PI / 2; b.position.set(k * 0.27, 0.36, 0); b.traverse(o => { o.castShadow = true; }); silla.add(b); } silla.visible = false; w.root.add(silla);
   for (const a of gente) a?.hide(true);
   // Madeja's mother, the gentleman, and the one with the bag
   const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'folk', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, sex: 'f', above: true, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'irving', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 3, name: 'Blanco White' }) : null;
@@ -310,8 +305,7 @@ function familia(g) {
     ab.char.root.scale.setScalar(0.93); ab.height *= 0.93;
     const lun = new THREE.CanvasTexture(lienzo(64, 64, x => { x.fillStyle = '#26324a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#e8e2d2'; for (const [a, b] of [[16, 16], [48, 48]]) { x.beginPath(); x.arc(a, b, 6.5, 0, 7); x.fill(); } })); lun.colorSpace = THREE.SRGBColorSpace; lun.wrapS = lun.wrapT = THREE.RepeatWrapping; lun.repeat.set(11, 6); const pn = new THREE.MeshStandardMaterial({ map: lun, roughness: 0.95, side: THREE.DoubleSide }), geo = new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0.98, PI - 0.98).rotateX(PI / 2), v = geo.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), low = max(0, -y - 0.35); const a = Math.atan2(x, y), pl = 1 + 0.035 * sin(a * 11 + z * 4) * min(1, max(0, 0.55 - z)); v.setXYZ(i, x * (0.112 + low * 0.03) * pl, y * 0.138 * pl - low * 0.05, z * (z < 0 ? 0.15 : 0.13) - low * 0.03); } geo.computeVertexNormals(); const p = new THREE.Group(), k = new THREE.Mesh(geo, pn); k.castShadow = true; p.add(k); for (const e of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.1, 8), pn); c.scale.z = 0.45; c.position.set(e * 0.024, -0.175, 0.075); c.rotation.set(-0.25, 0, e * 0.42); p.add(c); } { const t = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 14, 1, true), pn); t.scale.z = 0.3; t.rotation.x = PI + 0.22; t.position.set(0, -0.155, -0.118); t.castShadow = true; p.add(t); } onBody(g, 'abuela', p, [0, 0.085, 0.008], 'Head', { own: true });
     onBody(g, 'abuela', gafas(M, M.plata), [0, 0.086, 0.118], 'Head', { own: true });
-    const kraft = new THREE.MeshStandardMaterial({ color: 0xb58a58, roughness: 0.95 }), et = new THREE.CanvasTexture(lienzo(256, 256, x => { x.fillStyle = '#b58a58'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#5a2a1c'; x.lineWidth = 5; x.beginPath(); x.arc(128, 128, 88, 0, 7); x.stroke(); x.fillStyle = '#5a2a1c'; x.fillRect(122, 62, 12, 52); x.fillRect(106, 76, 44, 11); letrerillo(x, 72, 120, 112, 34, 'SANTA', { mano: 'romana', col: '#5a2a1c' }); letrerillo(x, 78, 156, 100, 34, 'INÉS', { mano: 'romana', col: '#5a2a1c' }); })); et.colorSpace = THREE.SRGBColorSpace;
-    const b = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.08), [kraft, kraft, kraft, kraft, new THREE.MeshStandardMaterial({ map: et, roughness: 0.95 }), new THREE.MeshStandardMaterial({ map: et, roughness: 0.95 })]), d = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.045, 0.035), kraft); c.position.y = 0.17; d.position.y = 0.05; c.castShadow = true; b.add(c, d); inHand(g, 'abuela', b, 0.03); }
+    const b = new THREE.Group(); b.add(g.eng.P.bolsaPapel()); inHand(g, 'abuela', b, 0.03); }
   const A = id => g.actor(id), D = [false, false, false, false]; let mz = 0;
   bg(g.until(() => {
     if (step(1) && !D[0]) { D[0] = true; for (const a of gente) a?.hide(false); silla.visible = true; gente.forEach((a, i) => { if (a && i) bg(a.walkTo(V(calle[i][3], 0, calle[i][4] - 4.6), { speed: 0.8, wait: false })); }); gente[0]?.setTalk?.(true); }
