@@ -130,7 +130,7 @@ export default {
     // the interview room: a table, two chairs, a desk lamp, and a confessional lattice with somebody behind it
     room(-29, 14.7, -22.6, 18.65, { h: 3, mat: 'cal', n: [], e: [], w: [] });
     w.door('entrevista', K.door({ w: 1.06, h: 2.16, kind: 'iron', t: T - 0.1 }), -25.7, 18.95, 180, { script: true, open: true, inward: true });
-    box('hierro', 1.5, 0.06, 0.8, -25.7, 0.75, 16.5, 0, deco); for (const x of [-0.65, 0.65]) for (const z of [-0.32, 0.32]) box('hierro', 0.05, 0.75, 0.05, -25.7 + x, 0.37, 16.5 + z, 0, deco); w.blocker([1.5, 0.8, 0.8], [-25.7, 0.4, 16.5]);
+    w.add(P.forma('mesaacero'), -25.7, 16.5, 180); w.blocker([1.5, 0.8, 0.8], [-25.7, 0.4, 16.5]);
     for (const [x, z, q] of [[-25.7, 17.35, 180], [-26.2, 15.6, 0], [-25.1, 15.55, 0]]) { const n = w.boxes.length, m = w.navBoxes.length; w.add(P.silla({ seed: 1 }), x, z, q); if (z > 17) { w.boxes.length = n; w.navBoxes.length = m; } }   // nothing solid where she sits
     w.add(P.forma('flexo'), -26.23, 16.4, -8, 0.78); H.flexo = w.lamp([-25.95, 1.3, 16.45], { intensity: 0.5, range: 6 });
     box('negro', 0.03, 1.1, 1.9, -22.64, 1.75, 16.6, 0, deco); for (let i = -9; i <= 9; i++) box('madera', 0.03, 1.1, 0.025, -22.7, 1.75, 16.6 + i * 0.1, 0, deco); for (let i = 0; i <= 11; i++) box('madera', 0.03, 0.025, 1.9, -22.72, 1.2 + i * 0.1, 16.6, 0, deco); for (const z of [-1, 1]) box('madera', 0.08, 1.3, 0.1, -22.7, 1.75, 16.6 + z, 0, deco); for (const y of [1.12, 2.38]) box('madera', 0.08, 0.1, 2.1, -22.7, y, 16.6, 0, deco);
@@ -228,7 +228,7 @@ export default {
     w.door('registro', K.door({ w: 2.4, h: 3.0, kind: 'iron', t: T - 0.1, frame: 'piedra' }), 0, -34.3, 0, { script: true, locked: true, inward: true });
     H.libro = w.add(U2.registro(), 0, -43.6, 0); for (const s of [-1, 1]) { ledgers(s * 7.7, -41.2, -s * 90, 11.5, 5, 0, 3 + s); ledgers(s * 5.6, -47.6, 0, 3.8, 5, 0, 7 + s); }
     lantern(-3.9, -34.6, 180, 0, { hy: 3.6, k: 0.8 }); lantern(3.9, -34.6, 180, 0, { hy: 3.6, k: 0.8 });
-    desk(4.9, -37.6, -90); box('madera', 0.9, 0.9, 1.6, -5.4, 0.45, -38.6); H.anillo = w.add(P.llavero({ n: 13 }), -5.4, -38.6, 90, 1.48); box('madera', 0.04, 0.7, 0.04, -5.55, 1.2, -38.6, 0, deco); box('madera', 0.22, 0.04, 0.04, -5.45, 1.52, -38.6, 0, deco); sign('Llaves: 9 de 13', -7.4, 2.4, -36, 90, 1.1, 0.34);
+    desk(4.9, -37.6, -90); w.add(P.mostrador({ w: 1.6, h: 0.9, d: 0.9, top: 'madera' }), -5.4, -38.6, 90); H.anillo = w.add(P.llavero({ n: 13 }), -5.4, -38.6, 90, 1.48); w.add(P.forma('percha'), -5.55, -38.6, 90, 0.9); sign('Llaves: 9 de 13', -7.4, 2.4, -36, 90, 1.1, 0.34);
 
     // ---------- the room without a door: x 20.6..28.4, z -31..-23 ----------
     room(20.6, -31, 28.4, -23, { h: 4, n: [], s: [], e: [] }); lantern(28.4, -27, -90, 0, { k: 0.8, hy: 2.9, range: 9 });

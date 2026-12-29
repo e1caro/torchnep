@@ -109,7 +109,7 @@ export default {
     /** Two crates and jars on top, for elbows. */
     const torre = (x, z, rot = 0) => { w.dyn(P.caja({ seed: ++seed }), x, z, rot, null, { kind: 'caja' }); jarro(x - 0.13, z, 0.46); jarro(x + 0.15, z + 0.02, 0.46, 'botijo'); };
     /** Broken pots, trodden into the ground. */
-    const cascotes = (x, z, n = 9, r = 1.1) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + seed, d = r * Math.sqrt((i + 0.5) / n); put(i % 3 ? 'barro' : 'ceramica', [0.12 + (i % 4) * 0.05, 0.025, 0.09 + (i % 3) * 0.05], [x + Math.cos(a) * d, 0.02, z + Math.sin(a) * d], i * 67, { tilt: [0.15 * (i % 3 - 1), 0.1 * (i % 2)] }); } };
+    const cascotes = (x, z, n = 9, r = 1.1) => { w.add(P.forma('cascotes', { s: [r / 1.1, 1, r / 1.1] }), x, z, (seed * 57.3 + x * 40 + n * 31) % 360, 0.005); };
     /** A lean-to of tiles on posts against a wall: out is the way it opens (0 south, 90 east...). */
     const tejadillo = (cx, cz, len, out, d = 2.2) => { const a = out * RAD, fx = Math.sin(a), fz = Math.cos(a), px = Math.cos(a), pz = -Math.sin(a); w.box('teja', [len, 0.12, d + 0.3], [cx + fx * d / 2, 3.15, cz + fz * d / 2], out, { collide: false, tilt: [0.2, 0] }); for (let i = 0; i <= Math.round(len / 3.6); i++) { const t = -len / 2 + 0.1 + (len - 0.2) * i / Math.round(len / 3.6); w.box('madera', [0.14, 2.95, 0.14], [cx + px * t + fx * d, 1.47, cz + pz * t + fz * d], out, { nav: false }); } put('madera', [len, 0.16, 0.14], [cx + fx * d, 2.92, cz + fz * d], out); };
     const tile = (mat, x, y, z, rot, sw, sh) => { put('ladrillo', [sw + 0.2, sh + 0.2, 0.05], [x, y, z], rot); const a = rot * RAD; put(mat, [sw, sh, 0.05], [x + Math.sin(a) * 0.02, y, z + Math.cos(a) * 0.02], rot); };
