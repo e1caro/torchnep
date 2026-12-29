@@ -16,7 +16,7 @@ import { stride } from './zancada.js';
 import { ahorra } from './pases.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
-import { Ligera } from './ligera.js';
+import { Ligera, HALO_VS, HALO_FS } from './ligera.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -302,8 +302,8 @@ export class Gfx {
     const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,   // adds light and leaves alpha alone: later passes read it, and every halo showed its square
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
       // the halo is capped at a fifth of the picture's height whatever the resolution, and thins out when the lens is right beside the lamp, so a small screen is not whited out
-      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*${this.light ? '3.9' : '1.5'}/max(-mv.z,0.5), 2.0, min(${this.light ? '320.0, px*0.9' : '220.0, px*0.4'})); }`,   // the light way has no other glow than this one
-      fragmentShader: `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
+      vertexShader: this.light ? HALO_VS : `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, min(220.0, px*0.4)); }`,
+      fragmentShader: this.light ? HALO_FS : `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
     glow.frustumCulled = false; glow.renderOrder = 5; this.world.add(glow);
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const pools = this.pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, n);
