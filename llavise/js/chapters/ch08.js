@@ -44,7 +44,7 @@ const tween = (g, sec, fn) => { const t0 = g.time; return g.until(() => { const 
 /** Espe's cell door, off its hinges: it lies down in the corridor. */
 function doorDown(g, q = 1) { const l = g.world.doors.celda3.leaves[0]; l.rotation.order = 'YXZ'; l.rotation.x = q * q * (Math.PI / 2 - 0.02); l.position.y = 0.02 + 0.04 * q; }
 const cellOpen = g => { g.door('celda3').open(true); doorDown(g); };
-const barrier = (g, q = 1) => { const b = g.world.handles.barrera.leaf; if (b) b.rotation.z = q * 1.25; };
+const barrier = (g, q = 1) => { const B = g.world.handles.barrera, b = B.leaf; if (b) b.rotation.z = q * 1.25; if (q >= 1 && B.solid) { g.world.phys.removeKinematic(B.solid); B.solid = null; } };
 const vanish = h => { for (const k in h.live) h.live[k].visible = false; };
 const drain = g => { g.world.handles.rejilla.visible = false; };
 /** What the Office took from Espe, back on her belt. */

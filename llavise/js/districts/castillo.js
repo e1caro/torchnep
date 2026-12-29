@@ -227,7 +227,7 @@ export default {
     for (const x of [-19.3, 19.3]) for (const z of [-33.3, -7.3]) { w.box('piedra', [2.6, 14.6, 2.6], [x, 7.3, z]); }
     for (let i = 0; i < 9; i++) { const x = -17.2 + i * 4.3; if (Math.abs(x) > 2.6) w.box('piedra', [0.9, 9.5, 0.7], [x, 4.75, -33.7]); if (Math.abs(x + 12.5) > 2.2) w.box('piedra', [0.9, 9.5, 0.7], [x, 4.75, -6.9]); }
     for (let i = 0; i < 20; i++) for (const z of [-34.3, -6.3]) w.box('piedra', [1.1, 0.9, 0.7], [-19 + i * 2, 14.4, z], 0, deco);
-    const cp = H.barrera = w.add(U2.checkpoint(), 0, -29.6, 0); H.barrera.leaf = cp.dyn('barrier');
+    const cp = H.barrera = w.add(U2.checkpoint(), 0, -29.6, 0); H.barrera.leaf = cp.dyn('barrier'); H.barrera.solid = w.phys?.addKinematic?.([2.9, 1.1, 0.2], new THREE.Vector3(0.2, 0.55, -29.6), new THREE.Quaternion());      // solid while it is down
     for (const [x, z, r] of [[-17.2, -18, 90], [17.2, -20, -90]]) w.add(U2.banner({ h: 4.6 }), x, z, r); for (const x of [-4.8, 5.6]) w.add(U2.banner({ h: 4.2 }), x, -31.6, 0);
     lantern(-20, -14.5, 90, 0, { hy: 3.4, range: 10 }); lantern(20, -17.8, -90, 0, { hy: 3.4, range: 10 }); lantern(8.8, -34, 0, 0, { hy: 3.4, range: 10 }); lantern(2, -6.6, 180, 0, { hy: 3.4, range: 10 });
     // the vehicles: patrol chairs parked in a row, and the prisoners' cart

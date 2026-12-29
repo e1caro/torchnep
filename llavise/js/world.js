@@ -161,12 +161,14 @@ export class World {
     for (const l of this.loose) this.spawnLoose(l);
     // lamps, pools of light, shafts
     // The pool lies on the floor, not on the table or the pillar that holds the lamp, and stops where that floor stops: a flat disc of light in the air is seen from the side.
-    const ring = (l, gy, d) => { const out = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.4, gy - 14); if (y === null || y < gy - 0.3) out.push(y); } return out; };
-    const reach = (l, gy) => { l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null; };
+    const ring = (l, gy, d, drop = 0.1) => { const out = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.4, gy - 14); if (y === null || y < gy - drop) out.push(y); } return out; }, step = (low, gy) => low.every(y => y !== null && y > gy - 0.3);      // step: the floor only goes down as a kerb or a doorstep does
+    const reach = (l, gy) => { l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { const low = ring(l, gy, d); if (low.length > 1 || !step(low, gy)) break; l.reach = d; } if (l.reach === 5.8) l.reach = null; };
     for (const l of this.lamps) {
       let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; l.reach = 0.001; continue; }
-      for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
-      l.ground = gy; reach(l, gy);
+      for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9, 0.3); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
+      // on a doorstep or a base the pool goes down to the floor round it; on stairs, where that never ends, it stays on its own step
+      let y = gy, k = 0; for (; k < 3; k++) { const low = ring(l, y, 0.9); if (low.length < 2 || !step(low, y)) break; y = Math.max(...low); }
+      l.ground = gy = k < 3 ? y : gy; reach(l, gy); if (k === 3) { l.reach = 0.001; for (const d of [0.9, 1.5]) { if (ring(l, gy, d, 0.3).length) break; l.reach = d; } }
     }
     this.gfx.setLamps(this.lamps);
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); const l = { pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }; reach(l, gy); this.lamps.push(l); }
