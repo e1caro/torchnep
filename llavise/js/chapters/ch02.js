@@ -47,8 +47,8 @@ function truck(g) {
 }
 
 /** Talking to somebody who sits on the ground: the usual dialogue camera frames standing heads, so these talks have a low two-shot of their own. */
-const SENTAOS = { remedios: [[2.97, 0, 28.52], [2.13, 1.35, 24.76], [3.99, 0.72, 28.02]], tieso: [[15.3, 0, 117.8], [11.7, 1.35, 115.9], [14.6, 0.72, 118.7]] };
-const sentao = (g, who, knot = who) => g.cine(async () => {
+const SENTAOS = { tieso: [[15.3, 0, 117.8], [11.7, 1.35, 115.9], [14.6, 0.72, 118.7]] };
+const sentao = (g, who, knot = who) => !SENTAOS[who] ? g.say(knot) : g.cine(async () => {      // La Remedios has her chair: she is filmed like anybody else
   const [at, cam, look] = SENTAOS[who], a = g.actor(who).pos; g.place(at, Math.atan2(a.x - at[0], a.z - at[2]));
   g.shot(cam, look, { fov: 47, move: [-0.015, 0, 0] }); await g.say(knot);
 });
