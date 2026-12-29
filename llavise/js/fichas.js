@@ -4,6 +4,7 @@
 // A material that somebody changes while playing (a lamp that goes out) is looked at once a picture, and its line of the table is written again.
 import * as THREE from 'three';
 import { neutral, colours } from './juntos.js';
+import { line, unline, warm } from './mueve.js';
 
 const WIDE = 5, NONE = THREE.Material.prototype.onBeforeCompile, HARD = ['alphaMap', 'lightMap', 'displacementMap', 'envMap'], real = t => t && !neutral(t) ? t : null;
 const MAP = 1, GLOW = 2, ROUGH = 4, METAL = 8, SHADE = 16, OWN = 32, SUN = 64, BUMP = 128;   // what the pictures of a material are for: its colour, its glow, roughness, metal, shade in the corners; OWN: it glows in the colour of its corners; SUN: shadows fall on it; BUMP: its relief is a height
@@ -19,6 +20,14 @@ function needs(m) {
     key: [m.side, m.shadowSide, m.alphaTest, m.depthTest, m.depthWrite, m.depthFunc, m.blending, m.polygonOffset && m.polygonOffsetFactor + ',' + m.polygonOffsetUnits, m.opacity, m.fog, m.toneMapped, m.dithering, m.colorWrite, m.stencilWrite, ao ? m.aoMapIntensity : 1, m.envMapIntensity, m.forceSinglePass, JSON.stringify(m.defines)].join('|') };
 }
 
+// The sisters: materials that are one and the same but for the light of its own that each gives back, as the wood of the street and that of every shop. They have a shader of their own kind (js/mats.js), which knows how to ask
+// the table of js/mueve.js for that light, so they are one order too.
+let ids_ = 0; const IDS = new WeakMap(), num = x => x ? IDS.get(x) ?? (IDS.set(x, ++ids_), ids_) : 0, SIS = !/[?&]hermanas=0/.test(location.search), PICS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap'], NUMS = ['roughness', 'metalness', 'opacity', 'aoMapIntensity', 'envMapIntensity', 'bumpScale'];
+const kin = (m, col, sun) => !SIS || m.type !== 'MeshStandardMaterial' || !m.onBeforeCompile._calor || m.transparent || m.visible === false || m.emissiveMap && m.emissiveMap !== m.map && !neutral(m.emissiveMap) || HARD.some(k => m[k]) ? null
+  : ['h', num(m.onBeforeCompile), m.side, m.shadowSide, m.alphaTest, m.depthTest, m.depthWrite, m.depthFunc, m.blending, m.polygonOffset && m.polygonOffsetFactor + ',' + m.polygonOffsetUnits, m.fog, m.toneMapped, m.color.getHex(), m.color.r, m.color.g, m.color.b, m.normalScale.x, m.normalScale.y, ...PICS.map(k => num(m[k])), ...NUMS.map(k => m[k]), JSON.stringify(m.defines)].join('|') + '#' + (col ? 1 : 0) + (sun ? 's' : '');
+/** Still like the one they are drawn with. */
+const akin = (m, M) => m.visible && !m.transparent && m.map === M.map && m.normalMap === M.normalMap && m.roughnessMap === M.roughnessMap && m.roughness === M.roughness && m.metalness === M.metalness && m.opacity === M.opacity && m.color.r === M.color.r && m.color.g === M.color.g && m.color.b === M.color.b;
+
 export class Fichas {
   constructor(renderer) {
     const u = renderer.capabilities; this.many = Math.max(4, Math.min(12, u.maxTextures - 5)); this.rows = new Map(); this.teams = []; this.n = 0; this.free = []; this.size = 256; this.data = new Float32Array(WIDE * 4 * this.size); this.table = this.sheet(); this.uTable = { value: this.table };
@@ -29,13 +38,18 @@ export class Fichas {
 
   /** The materials of a place, all together, so that those that are seen together share a team. L: [material, whether its corners have colours, whether shadows fall on it, x, z, how far it is spread] */
   plan(L) {
-    const G = new Map(); for (const [m, col, sun, x, z, wide] of L) { const id = this.id(m, col, sun); if (this.rows.has(id)) continue; const q = needs(m); if (!q) continue; const k = q.key + '#' + (col ? 1 : 0), at = wide > 45 ? -1 : curve(x, z); (G.get(k) ?? G.set(k, []).get(k)).push({ m, col, sun, q, at }); }
+    const G = new Map(), H = new Map(); for (const [m, col, sun, x, z, wide] of L) { const id = this.id(m, col, sun); if (this.rows.has(id)) continue; const q = needs(m); if (!q) { const k = kin(m, col, sun); if (k) (H.get(k) ?? H.set(k, new Map()).get(k)).set(m, [m, col, sun]); continue; } const k = q.key + '#' + (col ? 1 : 0), at = wide > 45 ? -1 : curve(x, z); (G.get(k) ?? G.set(k, []).get(k)).push({ m, col, sun, q, at }); }
+    for (const [k, S] of H) if (S.size > 1) for (const a of [...S.values()].sort((a, b) => a[0].id - b[0].id)) this.sister(...a, k);
     for (const [key, A] of G) { if (A.length < 2) continue; A.sort((a, b) => a.at - b.at || b.q.all.length - a.q.all.length); for (const a of A) this.join(a, key); }
   }
   id(m, col, sun) { return m.uuid + (col ? '|c' : '') + (sun ? '' : '|n'); }
   /** The line of a material in the table and its team, or null when it goes alone. */
   of(m, col, sun) {
-    const id = this.id(m, col, sun), r = this.rows.get(id); if (r) return r; if (this.no?.has(m)) return null; const q = needs(m), key = q && q.key + '#' + (col ? 1 : 0); if (!q || !this.teams.some(t => t.key === key)) return null; return this.join({ m, col, sun, q }, key);   // one that comes later finds a place in a team that is there, or in a new one like it
+    const id = this.id(m, col, sun), r = this.rows.get(id); if (r) return r; if (this.no?.has(m)) return null; const q = needs(m), key = q && q.key + '#' + (col ? 1 : 0); if (!q) { const k = kin(m, col, sun); return k && this.teams.some(t => t.key === k) ? this.sister(m, col, sun, k) : null; } if ( !this.teams.some(t => t.key === key)) return null; return this.join({ m, col, sun, q }, key);   // one that comes later finds a place in a team that is there, or in a new one like it
+  }
+  sister(m, col, sun, key) {
+    const row = line(); if (!row) return null; let t = this.teams.find(t => t.key === key); if (!t) this.teams.push(t = { key, col, pics: [], n: 0, mat: m, kin: true });   // drawn with the eldest, which was made first: in the order it had, or where two walls lie in one plane the other would win
+    const r = { m, q: null, team: t, row, sun }; this.rows.set(this.id(m, col, sun), r); this.write(r); return r;
   }
   join({ m, col, sun, q }, key) {
     let best = null, less = 99; for (const t of this.teams) { if (t.key !== key) continue; const more = q.all.filter(x => !t.pics.includes(x)).length; if (t.n + more <= this.many && more < less) { best = t; less = more; } }
@@ -51,17 +65,18 @@ export class Fichas {
 
   /** Once a picture: who has changed. Returns those that can no longer be in their team. */
   look() {
-    let gone = null, any = false; for (const r of this.rows.values()) { const m = r.m, q = r.q; if (real(m.map) !== (q.flags & MAP ? q.pic : null) || real(m.emissiveMap) !== (q.flags & GLOW ? q.pic : null) || m.transparent || m.visible === false) { (gone ??= []).push(r); continue; } if (this.write(r)) any = true; }
+    let gone = null, any = false; for (const r of this.rows.values()) { const m = r.m, q = r.q; if (r.team.kin) { if (akin(m, r.team.mat)) this.write(r); else (gone ??= []).push(r); continue; } if (real(m.map) !== (q.flags & MAP ? q.pic : null) || real(m.emissiveMap) !== (q.flags & GLOW ? q.pic : null) || m.transparent || m.visible === false) { (gone ??= []).push(r); continue; } if (this.write(r)) any = true; }
     if (any) this.table.needsUpdate = true; return gone;
   }
-  leave(r) { for (const [k, x] of this.rows) if (x === r) this.rows.delete(k); this.free.push(r.row); (this.no ??= new WeakSet()).add(r.m); }
+  leave(r) { for (const [k, x] of this.rows) if (x === r) this.rows.delete(k); if (r.team.kin) unline(r.row); else this.free.push(r.row); (this.no ??= new WeakSet()).add(r.m); }
   write(r) {
+    if (r.team.kin) { const e = r.m.emissive, k = r.m.emissiveIntensity; warm(r.row, e.r * k, e.g * k, e.b * k); return false; }
     const { m, q, v } = r, c = m.color, e = m.emissive, k = m.emissiveIntensity, s = m.normalScale, t = q.lay; let x = false, i = 0; const put = n => { if (v[i] !== n) { v[i] = n; x = true; } i++; };
     put(c.r); put(c.g); put(c.b); put(m.roughness); put(e.r * k); put(e.g * k); put(e.b * k); put(m.metalness); if (x || v[8] !== v[8]) { const P = r.team.pics, at = p => p ? P.indexOf(p) : -1; v[8] = at(q.pic); v[9] = at(q.rel); v[10] = at(q.orm); v[11] = q.flags | (r.sun ? SUN : 0); x = true; } i = 12;
     if (q.flags & BUMP) { put(m.bumpScale); put(0); } else { put(s.x); put(s.y); } if (t) { if (t.matrixAutoUpdate) t.updateMatrix(); const a = t.matrix.elements; put(a[6]); put(a[7]); put(a[0]); put(a[1]); put(a[3]); put(a[4]); } else { put(0); put(0); put(1); put(0); put(0); put(1); }
     if (x) { this.data.set(v, r.row * WIDE * 4); this.table.needsUpdate = true; } return x;
   }
-  dispose() { this.table.dispose(); for (const t of this.teams) t.mat.dispose(); this.teams.length = 0; this.rows.clear(); }
+  dispose() { this.table.dispose(); for (const r of this.rows.values()) if (r.team.kin) unline(r.row); for (const t of this.teams) if (!t.kin) t.mat.dispose(); this.teams.length = 0; this.rows.clear(); }
 }
 let B_; const BLANK = () => { if (!B_) { B_ = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); B_.needsUpdate = true; } return B_; };
 /** Places near each other get numbers near each other. */
