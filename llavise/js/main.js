@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
+import './medias.js';
 import { Ritmo } from './ritmo.js';
 import { Calor } from './calor.js';
 import { huesos } from './huesos.js';
