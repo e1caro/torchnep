@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import * as YUKA from 'yuka';
 import * as CH from './chars.js';
 const makeCharacter = CH.makeCharacter, makeSierpe = (o) => (CH.makeCuelebre ?? CH.makeSierpe)(o);
-import { clamp, damp, dampAngle, dist2, ev, rng, Q } from './core.js';
+import { clamp, damp, dampAngle, dist2, ev, rng, Q, params } from './core.js';
 import { Turnos } from './turnos.js';
 import { lejos } from './lejos.js';
 const SHADE = { low: 13 * 13, med: 24 * 24 }, casters = root => { const L = []; root.traverse(m => { if (m.isMesh && m.castShadow) L.push(m); }); return L; };
@@ -57,7 +57,7 @@ export class Actor {
     if (this.mode === 'walk' && this.goal) {
       const d = dist2(this.pos, this.goal); this.stuckT = this.speed < 0.15 ? this.stuckT + dt : 0;
       if (d < this.near) this.arrive(true);
-      else if (this.sys.time > this.deadline || this.stuckT > 2.5) { const g = this.goal, y = this.goalYaw; this.teleport(g); this.goalYaw = y; this.arrive(true); }
+      else if (this.sys.time > this.deadline || this.stuckT > 2.5) { const g = this.goal, y = this.goalYaw; if (this.sys.quejas && dist2(this.pos, g) > 1) this.sys.queja('salta', this, `${dist2(this.pos, g).toFixed(1)} m hasta ${g.x.toFixed(1)},${g.z.toFixed(1)}${this.sys.seen(this) ? ' A LA VISTA' : ''}`); this.teleport(g); this.goalYaw = y; this.arrive(true); }
     } else if (this.mode === 'follow' && this.target) {
       this.think -= dt; if (this.think <= 0) {
         this.think = 0.3; const t = this.target, d = dist2(this.pos, t.pos), ty = t.yaw ?? 0;
@@ -74,6 +74,7 @@ export class Actor {
   update(dt, cam, k = 1) {
     this.t += dt; if (this.hidden) return;
     if (this.agent) { const p = this.agent.position(), v = this.agent.velocity(); this.pos.set(p.x, p.y, p.z); this.vel.set(v.x, 0, v.z); this.speed = Math.hypot(v.x, v.z); } else this.speed = 0;
+    if (this.agent && dt > 0) this.squeeze(dt);
     this.brain(dt); const y0 = this.yaw;
     if (this.speed > 0.3) this.yaw = dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 7, dt); else if (this.faceTo != null) this.yaw = dampAngle(this.yaw, this.faceTo, 6, dt);
     if (dt > 0) { const w = Math.abs(Math.atan2(Math.sin(this.yaw - y0), Math.cos(this.yaw - y0))) / dt; this.turning = damp(this.turning ?? 0, w > 0.5 ? w : 0, 12, dt); }   // whoever turns on the spot moves the feet to do it
@@ -83,6 +84,13 @@ export class Actor {
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
     if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
     this.lag += dt; this.far = far; if (this.char.root.visible && this.sys.turns.due(this, far)) this.move();   // near people at every picture, far ones now and then, those nobody sees not at all (js/turnos.js)
+  }
+  /** Two people who reach a narrow door at once each wait for the other, for ever. Whoever has wanted to walk and stood still for a moment goes through first, minding nobody; the others wait their turn. */
+  squeeze(dt) {
+    const a = this.agent, w = a.desiredVelocity?.(), wants = w && Math.hypot(w.x, w.z) > 0.3;
+    if (this.thin > 0) { if ((this.thin -= dt) <= 0 || !wants || dist2(this.pos, this.thinAt) > 2.2) { this.thin = 0; try { a.updateParameters({ collisionQueryRange: this.radius * 7.2, separationWeight: 1.2, updateFlags: 7 }); } catch (e) { /* gone */ } } return; }
+    this.wedged = wants && this.speed < 0.15 ? (this.wedged ?? 0) + dt : 0; if (this.sys.quejas) { this.jam = wants && this.speed < 0.15 ? (this.jam ?? 0) + dt : this.speed > 0.4 ? 0 : this.jam; if (this.jam > 4) { this.jam = -60; this.sys.queja('atascao', this); } }
+    if (this.wedged > 0.7 && !this.sys.list.some(o => o !== this && o.thin > 0 && dist2(o.pos, this.pos) < 2)) { this.wedged = 0; this.thin = 3; this.thinAt = this.pos.clone(); try { a.updateParameters({ collisionQueryRange: 0.01, separationWeight: 0, updateFlags: 1 }); } catch (e) { /* gone */ } }
   }
   /** The body takes its pose. Whoever was out of view for a while goes through what they missed, in a few strides. */
   move() {
@@ -131,7 +139,7 @@ export class Enemy extends Actor {
     this.fsm.add('patrol', new St({
       enter: e => { e.pt = 0; e.pwait = 0; if (e.route.length) go(e.route[e.ri], e.walkSpeed); else go(e.home, e.walkSpeed); },
       run: e => {
-        if (e.route.length) { if (dist2(e.pos, e.route[e.ri]) < 0.9) { e.pwait += e.dt; halt(); e.faceTo = e.yaw + Math.sin(e.t * 0.9) * 0.02 + (e.route[e.ri].yaw ?? e.yaw) * 0; if (e.pwait > e.waitAt) { e.ri = (e.ri + 1) % e.route.length; e.pwait = 0; e.faceTo = null; go(e.route[e.ri], e.walkSpeed); } } else if ((e.pt += e.dt) > 1.2) { e.pt = 0; go(e.route[e.ri], e.walkSpeed); } }
+        if (e.route.length) { if (dist2(e.pos, e.route[e.ri]) < 0.9) { e.pwait += e.dt; halt(); e.faceTo = e.yaw + Math.sin(e.t * 0.9) * 0.02 + (e.route[e.ri].yaw ?? e.yaw) * 0; if (e.pwait > e.waitAt) { e.farthest = 1; e.ri = (e.ri + 1) % e.route.length; e.pwait = 0; e.faceTo = null; go(e.route[e.ri], e.walkSpeed); } } else if ((e.pt += e.dt) > 1.2) { e.pt = 0; go(e.route[e.ri], e.walkSpeed); } }
         else if (dist2(e.pos, e.home) < 0.8) { halt(); e.faceTo = e.homeYaw + Math.sin(e.t * 0.5) * (e.o.sweep ?? 0.5); } else if ((e.pt += e.dt) > 1.5) { e.pt = 0; go(e.home, e.walkSpeed); }
         if (e.aware > 0.4) e.fsm.changeTo('suspect');
       } }));
@@ -230,12 +238,44 @@ export class Serpent {
 
 // ---------- everyone ----------
 export class Actors {
-  constructor(eng) { this.eng = eng; this.list = []; this.by = {}; this.extra = []; this.time = 0; this.safe = false; this.rand = rng(7); this.turns = new Turnos(eng); }
-  add(id, kind, pos, o = {}) { this.remove(id); const a = o.enemy ? new Enemy(this, id, kind, pos, o) : new Actor(this, id, kind, pos, o); this.list.push(a); this.by[id] = a; return a; }
+  constructor(eng) { this.eng = eng; this.list = []; this.by = {}; this.extra = []; this.time = 0; this.safe = false; this.rand = rng(7); this.turns = new Turnos(eng); this.quejas = eng.bot || params.has('quejas') ? [] : null; this.going = []; this.coming = []; }
+  // What a player would find odd and the test player walks past: somebody who is there and then is not, who comes out of nothing, who stays stuck at a door, who jumps. Only noted down when testing (tools read actors.quejas).
+  queja(what, a, more = '') { if (this.quejas && this.quejas.length < 400) this.quejas.push({ what, id: a.id, kind: a.kind, beat: this.eng.game?.state?.beat, t: +(this.eng.game?.time ?? 0).toFixed(1), at: a.pos.toArray().map(v => +v.toFixed(1)).join(','), shot: !!this.eng.game?.inShot, more }); }
+  seen(a) {
+    const E = this.eng, c = E.gfx.camera, h = a.head, d = c.position.distanceTo(h); if (a.hidden || E.gfx.fade > 0.85 || !E.ui.inGame || !E.world?.done || d > 28 || a.char?.root?.visible === false) return false; const n = h.clone().project(c); if (Math.abs(n.x) > 0.96 || Math.abs(n.y) > 0.96 || n.z > 1) return false;
+    const f = d < 1 ? 0 : (d - 0.5) / d, p = c.position; return !E.phys.raycast(p, { x: p.x + (h.x - p.x) * f, y: p.y + (h.y - p.y) * f, z: p.z + (h.z - p.z) * f }, { staticOnly: true });
+  }
+  /** Can the player see somebody who stands there? */
+  spot(p) { const a = this.probe ??= { char: null, hidden: false }; a.head = V(p.x, p.y + 1.5, p.z); return this.seen(a); }
+  /** A place to go to, or to come from, that the player does not see: the nearest of a few on foot. far: how far away it may be. */
+  corner(from, far = 26) {
+    const N = this.eng.nav, pl = this.eng.player?.pos; let best = null, d = Infinity; for (let i = 0; i < 40; i++) { const c = N.randomAround(from, i < 20 ? far * 0.5 : far); if (!c || dist2(c, from) < 1.5 || pl && dist2(c, pl) < 3.5 || this.spot(c)) continue; const l = N.pathLength(from, c); if (l < d && l < far * 1.6) { d = l; best = c; } } return best;
+  }
+  get playing() { const g = this.eng.game; return !!g && !g.inShot && !g.inCine; }
+  /** Nobody vanishes before the player's eyes: whoever is taken off while in view walks away, minding nobody, and is gone once out of sight. The script no longer knows them. */
+  leave(a) {
+    const to = this.corner(a.pos) ?? a.home ?? null; if (!to) return false; if (a.enemy) { a.setPassive(true); a.alarm(0); a.mark = null; } a.quiet = true; a.pose = a.look = null; a.talk = false; a.important = false; a.gone = 0; a.dark = 0; a.walkTo(V(to.x, to.y, to.z), { speed: Math.max(1.5, a.walkSpeed) }); this.going.push(a); return true;
+  }
+  /** And nobody comes out of nothing: whoever is put in view while the player plays starts from round the corner and walks to the place. */
+  arrive(a) {
+    if (!a.agent || a.fixed || a.hidden || a.mode !== 'idle' && a.mode !== 'walk' || !this.playing || !this.seen(a)) return; const near = this.eng.gfx.camera.position.distanceTo(a.pos); if (!a.enemy && near < 8) return;
+    const from = this.corner(a.pos, 18); if (!from) return;
+    if (a.mode === 'walk') { a.agent.teleport(from); a.pos.set(from.x, from.y, from.z); a.vis.copy(a.pos); a.was.copy(a.pos); a.agent.requestMoveTarget(a.goal); a.deadline += 12; a.place(); return; }   // the script has already sent them somewhere: they only start from farther
+    const home = a.pos.clone(), yaw = a.yaw; home.yaw = yaw; a.teleport(V(from.x, from.y, from.z), Math.atan2(home.x - from.x, home.z - from.z)); if (a.enemy && a.route.length) return; if (a.enemy) { a.homeYaw = yaw; return; } a.walkTo(home, { speed: Math.max(1.6, a.walkSpeed) }); this.coming.push({ a, home });
+  }
+  passing(dt, cam, k) {
+    for (let i = this.going.length - 1; i >= 0; i--) { const a = this.going[i]; a.update(dt, cam, k); a.gone += dt; a.dark = this.seen(a) ? 0 : a.dark + dt; if (a.dark > 0.3 || a.gone > 25) { a.dispose(); this.going.splice(i, 1); } }
+    for (let i = this.coming.length - 1; i >= 0; i--) { const { a, home } = this.coming[i]; if (this.by[a.id] !== a || a.mode !== 'walk') this.coming.splice(i, 1); else if (this.eng.game.inShot) { a.teleport(home, home.yaw); this.coming.splice(i, 1); } }   // a cut hides the jump
+  }
+  add(id, kind, pos, o = {}) {
+    const fresh = !this.by[id] && !this.gone?.has(id), a = this.put(id, kind, pos, o); if (!o.hidden) setTimeout(() => { if (this.by[id] !== a) return; this.arrive(a); if (this.quejas && fresh && !this.coming.some(x => x.a === a) && this.seen(a)) this.queja('aparece', a, Math.round(this.eng.gfx.camera.position.distanceTo(a.pos)) + ' m'); }, 0); return a;
+  }
+  put(id, kind, pos, o = {}) { this.remove(id, true); const a = o.enemy ? new Enemy(this, id, kind, pos, o) : new Actor(this, id, kind, pos, o); this.list.push(a); this.by[id] = a; return a; }
   enemy(id, kind, pos, o = {}) { return this.add(id, kind, pos, { ...o, enemy: true }); }
   serpent(o) { const s = new Serpent(this, o); this.extra.push(s); return s; }
   get(id) { return this.by[id] ?? null; }
-  remove(id) { const a = this.by[id]; if (!a) return; a.dispose(); delete this.by[id]; const i = this.list.indexOf(a); if (i >= 0) this.list.splice(i, 1); }
+  remove(id, now = false) { if (now) this.going = this.going.filter(x => x.id !== id || void x.dispose()); const a = this.by[id]; if (!a) return; if (!now && a.agent && !a.fixed && !a.riel && a.char.root.visible && this.playing && this.seen(a)) { delete this.by[id]; const i = this.list.indexOf(a); if (i >= 0) this.list.splice(i, 1); if (this.leave(a)) return; this.list.push(a); this.by[id] = a; } if (this.quejas) { (this.gone ??= new Set()).add(id); const v = this.seen(a), m = Math.round(this.eng.gfx.camera.position.distanceTo(a.pos)) + ' m'; setTimeout(() => { this.gone.delete(id); if (v && !this.by[id] && this.eng.gfx.fade < 0.85) this.queja('se esfuma', a, m); }, 0); if (a.enemy && a.route?.length > 1 && a.t > 25 && !a.farthest) this.queja('no hace su ronda', a, a.t.toFixed(0) + ' s'); }
+    a.dispose(); delete this.by[id]; const i = this.list.indexOf(a); if (i >= 0) this.list.splice(i, 1); }
   get enemies() { return this.list.filter(a => a.enemy && !a.hidden); }
   /** People who drift about a rectangle of the district. */
   folk(area, above = false) {
@@ -245,7 +285,7 @@ export class Actors {
   /** The highest alarm among pursuers: 0 calm, up to 1 seen, 2 chased. */
   alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
   /** Before each step of the crowd: where everyone was, to draw between the two. */
-  mark() { for (const a of this.list) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
-  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); this.turns.choose(this.list); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
-  clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
+  mark() { for (const L of [this.list, this.going]) for (const a of L) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
+  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); this.turns.choose(this.list, this.going); for (const a of this.list) a.update(dt, cam, k); this.passing(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
+  clear() { for (const a of [...this.list, ...this.going]) a.dispose(); this.going.length = this.coming.length = 0; this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
 }

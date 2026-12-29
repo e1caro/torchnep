@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { isTouch } from './core.js';
 import { reune, suelta } from './gentio.js';
+import { casa } from './lumbres.js';
 import { pocos, afina } from './pocos.js';
 const P = new Float64Array(20), _m = new THREE.Matrix4();   // left, right, bottom, top and far: a, b, c, d
 // height in the picture (1: from edge to edge) under which one moves every so many seconds. The picture of a phone is small.
@@ -16,7 +17,7 @@ const MOST = +(/[?&]gente=(\d+)/.exec(location.search)?.[1] ?? 10), SLOW = [[5, 
 const wide = root => { let k = 0.45; root.traverse(o => { if (o.isSprite) k = 1.3; }); return k; };
 
 export class Turnos {
-  constructor(eng) { this.eng = eng; this.k = 1; this.mirror = null; this.off = []; this.on = !/[?&]turnos=0/.test(location.search); }
+  constructor(eng) { this.eng = casa.eng = eng; this.k = 1; this.mirror = null; this.off = []; this.on = !/[?&]turnos=0/.test(location.search); }
   /** Takes the camera as it stands. */
   look() {
     const g = this.eng.gfx, c = g.camera; c.updateMatrixWorld(); const e = _m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements;
@@ -32,9 +33,9 @@ export class Turnos {
     return false;
   }
   /** Lowest setting: who is drawn. Whoever speaks, is looked at by the shot, hunts or goes with the player always is, and giants; then the nearest, and those already there are not put aside for a step or two. */
-  choose(list) {
+  choose(list, going = []) {
     this.few = this.on && pocos(); if (!this.few) { if (this.fewer) for (const a of list) a.aside = false; this.fewer = false; return; } this.fewer = true;
-    const c = this.eng.gfx.camera.matrixWorld.elements, sub = this.eng.gfx.subject; let n = 0; for (const a of list) {
+    const c = this.eng.gfx.camera.matrixWorld.elements, sub = this.eng.gfx.subject; let n = 0; for (const a of going) { a.aside = false; a.metres = Math.hypot(a.vis.x - c[12], a.vis.y - c[13], a.vis.z - c[14]); } for (const a of list) {
       if (a.hidden || !a.move) continue; const p = a.vis, d = Math.hypot(p.x - c[12], p.y + a.height * 0.5 - c[13], p.z - c[14]) * 1.07 / this.k; a.metres = d; const first = !!a.talk || a === sub || !!a.enemy || a.mode === 'follow' || a.height >= 2.5, was = a.aside; a.aside = !first; if (!this.sees(a, true)) continue;
       const key = (was ? d : d * 0.8) - (first ? 1e4 : 0); let i = n < MOST ? n++ : MOST; if (i === MOST) { if (KEY[MOST - 1] <= key) continue; i--; } while (i > 0 && KEY[i - 1] > key) { KEY[i] = KEY[i - 1]; BEST[i] = BEST[i - 1]; i--; } KEY[i] = key; BEST[i] = a; }
     for (let i = 0; i < n; i++) { BEST[i].aside = false; BEST[i] = null; }
