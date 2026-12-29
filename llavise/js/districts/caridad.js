@@ -249,7 +249,7 @@ export default {
     function garden() {
       const X0 = 48.1, X1 = 66, A = 3, B = 19.4, y = 0; w.ground('albero', X0, A, X1, B, y); for (let i = 0; i < 3; i++) w.box('piedra', [0.4, 0.16 * (3 - i), 2.2], [X0 + 0.2 + i * 0.4, 0.08 * (3 - i), 8.6]);
       wall('x', A - T / 2, X0 - T, X1 + T, 0, 6.4, []); wall('x', B + T / 2, 60, X1 + T, 0, 6.4, []); wall('z', X1 + T / 2, A - T, B + T, 0, 6.4, []); wall('z', X0 - T / 2, 12.6, B + T, 0, 6.4, []); w.ground('losa', X0, 7.6, X1, 9.6, 0.012, { nav: false }); w.ground('losa', 56.2, A, 58.2, B, 0.012, { nav: false });
-      const beds = [[49.4, 3.9, 55.4, 6.9], [59, 3.9, 65, 6.9], [49.4, 10.4, 55.4, 18.4], [59, 10.4, 65, 18.4]]; const o = new Obra(w, 57, 11); let s = 3; for (const [a, b, c, d] of beds) { const p = [[a, b], [c, b], [c, d], [a, d]]; o.run('azulejoB', p, [[0.12, 0], [0.12, 0.46], [0.15, 0.48], [0.15, 0.52], [-0.12, 0.52], [-0.12, 0.3]], { closed: true }); w.box('tierra', [c - a - 0.1, 0.42, d - b - 0.1], [(a + c) / 2, 0.21, (b + d) / 2]);
+      const beds = [[49.6, 4.3, 55.4, 6.9], [59, 4.3, 64.6, 6.9], [49.6, 10.4, 55.4, 18], [59, 10.4, 64.6, 18]]; const o = new Obra(w, 57, 11); let s = 3; for (const [a, b, c, d] of beds) { const p = [[a, b], [c, b], [c, d], [a, d]]; o.run('azulejoB', p, [[0.12, 0], [0.12, 0.46], [0.15, 0.48], [0.15, 0.52], [-0.12, 0.52], [-0.12, 0.3]], { closed: true }); w.box('tierra', [c - a - 0.1, 0.42, d - b - 0.1], [(a + c) / 2, 0.21, (b + d) / 2]);
         for (const q of [b, d]) w.blocker([c - a + 0.26, 0.52, 0.26], [(a + c) / 2, 0.26, q]); for (const q of [a, c]) w.blocker([0.26, 0.52, d - b + 0.26], [q, 0.26, (b + d) / 2]); }   // solid as it is drawn: a curb too high to step over and the earth inside it
       o.put(); for (const [x, z, k] of [[52.4, 14.4, 1], [62, 14.4, 2], [62, 5.4, 3]]) w.add(P.naranjo({ seed: k, h: 4.6, alcorque: false }), x, z, k * 50, 0.4);
       H.gard = []; for (const [x, z, r] of [[57.2, A, 0], [X1, 8.6, -90], [57.2, 19.4, 180]]) { const g = P.farol({ kind: 'wall' }); w.add(g, x, z, r, 2.9); }
@@ -299,14 +299,14 @@ export default {
       // the garden: the stone over the pipe, a black hole under it with its ladder, and the roses
       H.tapa = live(w, trapdoor(w), 57.2, 0.045, 13.7, 180); box('negro', 0.96, 0.01, 0.96, 57.2, 0.018, 13.2, 0, deco); for (const x of [57.03, 57.37]) box('hierro', 0.03, 0.012, 0.9, x, 0.026, 13.2, 0, deco); for (let i = 0; i < 4; i++) box('hierro', 0.36, 0.012, 0.03, 57.2, 0.027, 12.85 + i * 0.22, 0, deco);
       const r = rng(31), L = (a, b, c, d, n, m) => { const o = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = lerp(a, b, n > 1 ? i / (n - 1) : 0.5) + (r() - 0.5) * 0.4, z = lerp(c, d, m > 1 ? j / (m - 1) : 0.5) + (r() - 0.5) * 0.4; if (![[52.4, 14.4], [62, 14.4], [62, 5.4]].some(q => Math.hypot(x - q[0], z - q[1]) < 0.8)) o.push([x, 0.4, z, 0.95 + r() * 0.6, (r() * 5) | 0]); } return o; };
-      roses(w, L(50.2, 54.7, 4.7, 6.2, 4, 2)); roses(w, L(59.9, 64.3, 4.7, 6.2, 4, 2)); roses(w, L(50.2, 54.8, 11.2, 17.4, 4, 4)); roses(w, L(59.7, 64.3, 11.2, 17.4, 4, 4));
+      roses(w, L(50.3, 54.7, 5.0, 6.2, 4, 2)); roses(w, L(59.8, 63.9, 5.0, 6.2, 4, 2)); roses(w, L(50.3, 54.8, 11.2, 17.2, 4, 4)); roses(w, L(59.7, 63.9, 11.2, 17.2, 4, 4));
       w.add(P.candil(), 56.25, 13.75, 40, 0.012); candle(null, 56.25, 0.32, 13.75, { intensity: 0.7, range: 7 });   // the lantern Mañara left beside the stone
       H.carried = Array.from({ length: 6 }, (_, i) => w.lamp([-60 - i, -50, 60], { color: COLD, intensity: 0, range: 7 }));   // for the lanterns of the Office (ch08b.js)
       // the pipe: a lantern somebody left at each end
       for (const x of [54.5, 64, 72.2]) { w.add(P.candil(), x, 9.62, 0, -3.98); candle(null, x, -3.7, 9.55, { intensity: 0.5, range: 6.5 }); }
       // to pick up
       for (const [x, z, y] of [[13.7, 15.2, 0], [12.4, 21.5, 0], [20.8, 38.9, 0], [9, 43.9, 0], [47.6, 29.4, 0], [25.2, 18.8, 0], [52.2, 9.2, 0], [62.8, 9.2, 0]]) w.pickup('orange', x, z, y);
-      for (const [x, z, y] of [[8.2, 14.7, 0], [21.6, 44.6, 0], [2, 39.8, 0], [57.6, 30.6, 0], [23.6, 14, 0], [1.8, 1.8, 0], [36.6, 3, 0.48], [38.5, 3.8, 0.48], [65.2, 18.8, 0]]) w.pickup('duende', x, z, y);
+      for (const [x, z, y] of [[8.2, 14.7, 0], [21.6, 44.6, 0], [2, 39.8, 0], [57.6, 30.6, 0], [23.6, 14, 0], [1.8, 1.8, 0], [36.6, 3, 0.48], [38.5, 3.8, 0.48], [65.3, 18.7, 0]]) w.pickup('duende', x, z, y);
       w.pickup('tile', 13.1, 17.9, 0, { codex: 'tile_ataud', n: 3 }); w.pickup('tile', 57.2, 18.6, 0, { codex: 'tile_rosales', n: 3 });
       stall(w, 'perdidos', 58.1, 27.2, -90, 4);
     }
