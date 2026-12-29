@@ -12,6 +12,7 @@ import { Tacto, touchables } from './solido.js';
 import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
 import { colours, oneSided } from './juntos.js';
+import { cierra, remata } from './districts/bordes.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
@@ -20,7 +21,7 @@ export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
     this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
-    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
+    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
 
@@ -85,7 +86,7 @@ export class World {
     const b = { size: [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])], pos: [...pos], quat }; this.boxes.push(b); if (nav) this.navBoxes.push(b); return b;
   }
   /** An invisible wall or floor. */
-  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
+  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { const b = this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); b.ciego = true; return b; }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
   box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true } = {}) {
@@ -136,9 +137,10 @@ export class World {
   // ---------- finishing ----------
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
+    if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map();

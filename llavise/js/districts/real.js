@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { rng } from '../core.js';
 import { both } from '../fino.js';
 import { loadMap, toReal, fromReal } from '../mapa.js';
+import { apunta } from './bordes.js';
 
 const RAD = Math.PI / 180, STOREY = 3.2;
 
@@ -117,6 +118,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
     q.add(sides(b.p, 0, h + 0.5, M[tint], cx, cz), flat([b.p], h, M.barro, cx, cz)); w.add(q, cx, cz);
   }
   if (signs) for (const [n, x, z, yaw] of map.signs) w.sign(n, x, 2.75, z, yaw);
+  apunta(w, map, out.filter(f => f.kind !== 'end' || ends || f.w < 1.9).map(f => [f.kind, f.x, f.z, f.w, f.yaw]), { styles, lit, detail });      // what is left without a front is closed when all the parts are in (js/districts/bordes.js)
   return { map, fronts: out };
 }
 
@@ -143,6 +145,8 @@ export function closeStreet(w, x, z, W, yaw, seed = 1, lit = 0.3) {
   const f = framed(w, x, z, yaw), K = w.K, arch = Math.min(W, W > 5 ? 3.4 : W), g = arch - 0.5 > 1.7 ? 1.6 : Math.max(1, arch - 0.6), side = (W - arch) / 2;
   f.add(K.arquillo({ span: arch + 0.04, h: 3.3, depth: 1.1, seed, lit: lit > 0 }), 0, -0.75, 0);
   f.add(K.wall({ w: arch, h: 3.4, t: 0.3, mat: 'cal', zocalo: 'almagra', coping: 'flat', openings: [{ x: 0, w: g, y0: 0, h: 2.45, kind: 'gap' }] }), 0, -1.15, 0); f.add(K.door({ w: g, h: 2.45, kind: 'studded', t: 0.3 }), 0, -1.15, 0);
+  f.box('losa', [W + 0.5, 0.02, 1.5], [0, -0.004, -0.7], 0, { collide: false, edge: false, shadow: false });      // the paving goes on under the arch up to the leaves
+  for (const s of [-1, 1]) f.box('cal', [0.6, 5, 0.4], [s * (W / 2 + 0.28), 2.5, -0.75], 0, { nav: false });      // and the wall reaches into the houses at both sides: they are not always square to the street
   if (side > 0.1) for (const s of [-1, 1]) { f.box('cal', [side + 0.05, 5, 0.5], [s * (arch + side) / 2, 2.5, -0.45]); f.box('almagra', [side + 0.05, 1, 0.56], [s * (arch + side) / 2, 0.5, -0.45], 0, { collide: false }); f.box('albero', [side + 0.1, 0.16, 0.66], [s * (arch + side) / 2, 5.05, -0.45], 0, { collide: false }); }
   f.blocker([W + 0.4, 8, 0.5], [0, 4, -1.1], 0);
 }

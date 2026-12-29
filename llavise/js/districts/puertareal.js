@@ -72,7 +72,7 @@ export default {
 
     // ---------- the real streets, on two levels: the way below, the square, Goles and Antonio Salado above ----------
     const map = await loadMap('puertareal'), high = (x, z) => z < -24.8 || (x > 12 && z < -15), F = map.floor, K0 = Object.create(K); K0.house = o => K.house({ ...o, lit: 0, lantern: false });
-    const low = Object.create(w), top = raised(w, UP); low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
+    const low = Object.create(w), top = raised(w, UP); top.alto = UP; low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
     const rects = (x0, z0, x1, z1) => map.cells.map(c => [Math.max(c[0], x0), Math.max(c[1], z0), Math.min(c[2], x1), Math.min(c[3], z1)]).filter(c => c[2] > c[0] && c[3] > c[1]);
     const real = map.fronts.filter(([k, x, z]) => k !== 'wall' && !(x < -1 && z < -23.2) && x > -37.8), part = { ...map, buildings: [], streets: [] };
     buildReal(low, { ...part, floor: [clip(F[0], p => p[1] + 24.8), ...F.slice(1)], cells: [...rects(-99, -24.8, 12, 99), ...rects(12, -15, 99, 99)], fronts: real.filter(f => !high(f[1], f[2])), signs: map.signs.filter(q => !high(q[1], q[2])) }, o);
