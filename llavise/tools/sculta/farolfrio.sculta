@@ -1,0 +1,15 @@
+# The Office's lantern on a wall, the wall at y = 0, the glass (0.17 x 0.17 x 0.30) with its middle at (0, -0.36, -0.05): a riveted plate, a bracket with its scroll, a cage of angle iron, a pitched hood with a vent, a drip tray with its catch
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def white(m) = m | mat("vidrio_liso",color=(1,1,1),roughness=0.4)
+G = LOD==0
+_pl = extrude2d(fillet2d([(-0.075,-0.05,0.02),(0.075,-0.05,0.02),(0.075,0.27,0.02),(0,0.31,0.02),(-0.075,0.27,0.02)],segs=4 if G else 1),0,0.014) | rot(90,0,0)
+_rv = [revolve([(0,0),(0.009,0),(0.0075,0.004),(0,0.006)],segs=10) | rot(90,0,0) | move(x,-0.013,z) for x in [-0.05,0.05] for z in [-0.02,0.24]] if G else []
+_ar = [sweep(rect2d(0.012,0.022),[(0,-0.01,0.245),(0,-0.36,0.245)],up=(0,0,1))]
+_sc = [sweep(rect2d(0.007,0.018),[(0,-0.008,0.12),(0,-0.05,0.145),(0,-0.12,0.18),(0,-0.2,0.222),(0,-0.25,0.237)],up=(1,0,0)), sweep(rect2d(0.007,0.018),[(0,-0.05-(0.034-0.0011*i)*sin(0.42*i),0.062-(0.034-0.0011*i)*cos(0.42*i)) for i in range(24)],up=(1,0,0))] if G else ([sweep(rect2d(0.007,0.018),[(0,-0.008,0.12),(0,-0.12,0.18),(0,-0.25,0.236)],up=(1,0,0))] if LOD==1 else [])
+_rd = [cyl(0.006,0.05,segs=8,at=(0,-0.36,0.215))]
+_hd = [loft([(0.098,rect2d(0.255,0.255)),(0.106,rect2d(0.255,0.255)),(0.112,rect2d(0.225,0.225)),(0.158,rect2d(0.115,0.115)),(0.162,rect2d(0.09,0.09))]) | move(0,-0.36,0), box(0.075,0.075,0.02,at=(0,-0.36,0.172)), loft([(0.183,rect2d(0.115,0.115)),(0.187,rect2d(0.115,0.115)),(0.203,rect2d(0.03,0.03))]) | move(0,-0.36,0)]
+_cg = [extrude2d([(0,0),(0.02,0),(0.02,0.004),(0.004,0.004),(0.004,0.02),(0,0.02)],-0.205,0.1) | move(-0.092,-0.092,0) | rot(0,0,90*k) | move(0,-0.36,0) for k in range(4)] if LOD<2 else [box(0.014,0.014,0.305,at=(x*0.088,-0.36+y*0.088,-0.052)) for x in [-1,1] for y in [-1,1]]
+_br = [box(0.166,0.004,0.01,at=(0,-0.36+s*0.0895,-0.05)) for s in [-1,1]] + [box(0.004,0.166,0.01,at=(s*0.0895,-0.36,-0.05)) for s in [-1,1]] if G else []
+_tr = [loft([(-0.232,rect2d(0.07,0.07)),(-0.222,rect2d(0.19,0.19)),(-0.205,rect2d(0.215,0.215)),(-0.199,rect2d(0.215,0.215))]) | move(0,-0.36,0)] + ([sphere(0.012,segs=12) | move(0,-0.36,-0.24), cyl(0.006,0.03,segs=10,axis=x,at=(0.1,-0.36,-0.02))] if G else [])
+hierro_ = iron(union([_pl] + _rv + _ar + _sc + _rd + _hd + _cg + _br + _tr))
+cristal = white(box(0.17,0.17,0.296,at=(0,-0.36,-0.05)))

@@ -27,7 +27,7 @@ export async function cargaFormas(M, small) {
   const g = small ? await unzip(at('s/formas_l.glbz')).then(b => gl.parseAsync(b, '')) : await gl.loadAsync(at('formas_f.glb')); if (!M.formas) Object.defineProperty(M, 'formas', { value: {} });
   g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, G = new THREE.BufferGeometry(), f = (a, k, by = 1, less = 0) => { const out = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = (a.getComponent(i, j) - less) * by; return new THREE.BufferAttribute(out, k); };
     G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2, 8, 0.25)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld);
-    const [, name, mat, lv] = /^(.+?)[._]?((?:maderaClara|madera|hierro|bronce|oro|plata|piedra|marmol|barro|cal|negro|cuerda|hoja|ceramica|vidrio|ladrillo|losa|tronco))_(.)$/.exec(o.name) ?? []; if (name) ((M.formas[name] ??= {})[mat] ??= {})[lv] = G; });
+    const [, name, mat, lv] = /^(.+?)[._]?((?:maderaClara|madera|hierro|bronce|oro|plata|piedra|marmol|barro|cal|negro|cuerda|almagra|naranja|hoja|ceramica|vidrio|ladrillo|losa|tronco))_(.)$/.exec(o.name) ?? []; if (name) ((M.formas[name] ??= {})[mat] ??= {})[lv] = G; });
 }
 /** put(b, name, x, y, z, rx, ry, rz, s, { step, as }): a shape of tools/sculta into a builder; step 1 a level lighter, as { madera: M.maderaClara } other materials for its parts. false: not loaded. */
 export function formas(M) {

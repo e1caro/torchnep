@@ -1,0 +1,10 @@
+# A box of lead for what is left of somebody, open, 0.5 x 0.32, 0.24 high, on 0: walls folded and soldered at the corners, a rim turned over, knocks. The material is given by the game
+def lead(m) = m | mat("plata",color=(0.42,0.44,0.47),metallic=0.5,roughness=0.6)
+G = LOD==0
+_o = box(0.5,0.32,0.24,at=(0,0,0.12))
+_o = _o | bevel(all,0.004,segs=2) if G else _o
+_c = _o | cut(box(0.466,0.286,0.24,at=(0,0,0.14)))
+_sm = [tube([(sx*0.2495,sy*0.1595,0.004),(sx*0.2505,sy*0.1605,0.07),(sx*0.2492,sy*0.1592,0.13),(sx*0.2505,sy*0.1603,0.19),(sx*0.2495,sy*0.1595,0.236)],r=0.0048,segs=8) for sx in [-1,1] for sy in [-1,1]] if LOD<2 else []
+_rm = [tube([(-0.246,-0.156,0.239),(0.246,-0.156,0.239),(0.246,0.156,0.239),(-0.246,0.156,0.239),(-0.246,-0.156,0.239)],r=0.0042,segs=8)] if G else []
+_ft = [tube([(-0.248,-0.158,0.006),(0.248,-0.158,0.006),(0.248,0.158,0.006),(-0.248,0.158,0.006),(-0.248,-0.158,0.006)],r=0.005,segs=6)] if G else []
+plomo = lead(union([_c] + _sm + _rm + _ft))

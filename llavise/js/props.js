@@ -6,6 +6,7 @@ import { tintPiece } from './mats.js';
 import { fine, half, level, plain, twofold, Malla, dice, turn, sides as sidesOf, cuboid, sprig, leaf as oneLeaf, round as roundLeaf, head, bract, blossom, trunk, crown, geranium as fineGeranium, tube as fineTube, flow } from './fino.js';
 import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
+import { llena, papeles, fardos, pila } from './libros.js';
 import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
@@ -449,6 +450,17 @@ export function makeProps(M) {
     if (rail) { b.add(M.oro, tube([[-w / 2 + 0.04, 0.17, D + 0.13], [w / 2 - 0.04, 0.17, D + 0.13]], 0.019, half() ? 7 : 16, { cap: true })); for (let i = 0; i <= n; i += 2) { const x = -w / 2 + 0.05 + i * (w - 0.1) / n; b.add(M.oro, tube([[x, 0.2, D - 0.01], [x, 0.2, D + 0.06], [x, 0.17, D + 0.13]], 0.011, half() ? 5 : 10)); if (!half()) b.add(M.oro, new THREE.CylinderGeometry(0.03, 0.033, 0.012, 18), x, 0.2, D, PI / 2); } }
     return b.group('mostrador');
   };
+  /** Shelves full of writing, w x h x d, their front to +Z, their foot on y 0: que 'archivo' (ledgers, bundles, boxes) or 'biblioteca' (books). bays: between uprights; rows: boards one over another; huecos: places left free, [row, from, to] in metres. Solid. */
+  P.estante = ({ w = 2, h = 2.4, d = 0.36, rows = 0, bays = 0, que = 'archivo', seed = 1, mat = 'maderaClara', back = true, huecos = [] } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, n = rows || max(2, round(h / 0.46)), m = bays || max(1, round(w / 1.25)), T = 0.03, D = d / 2, foot = 0.07, step = (h - foot - T) / n, ys = Array.from({ length: n }, (_, i) => foot + T + i * step); let k = seed * 3; b.col(w, h, d, 0, h / 2, 0);
+    const put = (a, c, e, x, y, z, r = 0.004) => b.add(W, plain() ? box(a, c, e) : tabla(a, c, e, ++k, r, pw), x, y, z);
+    if (back) b.add(M.madera, box(w - 0.01, h - 0.02, 0.012, { skip: 'xXyY' }), 0, h / 2, -D + 0.007);
+    for (let i = 0; i <= m; i++) { const x = -w / 2 + T / 2 + i * (w - T) / m; put(T, h, d, x, h / 2, 0); if (!plain() && !half()) put(T + 0.016, h - 0.002, 0.014, x, h / 2, D + 0.0072, 0.005); }
+    const bay = (w - T) / m; for (let i = 0; i < m; i++) { const x = -w / 2 + T / 2 + (i + 0.5) * bay; for (let j = 0; j <= n; j++) put(bay - T - 0.001, T, d - 0.02, x, foot + T / 2 + j * step, 0); put(bay - T - 0.001, foot - 0.004, 0.02, x, foot / 2, D - 0.03);
+      b.at(x, 0, 0, 0, 0, 0, 1, () => b.add(papeles(), llena({ w: bay - T - 0.006, ys, alto: step - T, hondo: d - 0.09, front: D - 0.035, que, seed: seed * 7 + i, huecos: huecos.map(([r, p, q]) => [r, p - x, q - x]) }))); }
+    if (!plain() && !half()) { put(w + 0.03, 0.022, d + 0.03, 0, h + 0.01, 0.006, 0.008); for (let i = 0; i < m; i++) for (let j = 1; j < n; j++) for (const s of [-1, 1]) b.add(M.hierro, new THREE.SphereGeometry(0.005, 6, 4, 0, TAU, 0, PI / 2), -w / 2 + T / 2 + (i + (s > 0 ? 1 : 0)) * bay, foot + T / 2 + j * step, D + 0.0142, PI / 2); }
+    return b.group('estante');
+  };
   /** A plain bench, w long, h high, d deep: a thick seat of one or two boards, two feet cut from a board with a notch, a rail between them pegged through. Solid. */
   P.banca = ({ w = 1.6, h = 0.46, d = 0.38, mat = 'madera', seed = 1 } = {}) => {
     const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, n = d > 0.34 ? 2 : 1, T = 0.045; let k = seed * 5; b.col(w, h, d, 0, h / 2, 0); if (plain()) { b.add(W, box(w, T, d), 0, h - T / 2, 0); for (const s of [-1, 1]) b.add(W, box(T, h - T, d * 0.8), s * w * 0.36, (h - T) / 2, 0); return b.group('banca'); }
@@ -464,6 +476,36 @@ export function makeProps(M) {
   };
   /** A rope hung from a to b ([x, y, z]), t thick, sag deep in the middle. Not solid. */
   P.cabo = ({ a, b: e, t = 0.02, sag = 0.1 } = {}) => { const b = new Build(), n = sag ? (plain() || half() ? 6 : 16) : 1; b.add(M.cuerda, hilo(Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return [0, 1, 2].map(j => a[j] + (e[j] - a[j]) * k - (j === 1 ? sag * 4 * k * (1 - k) : 0)); }), t)); return b.group('cabo'); };
+  /** A clerk's desk, w x d, 0.775 high, who sits at -Z: two stacks of drawers with their pulls, a panel before the knees, a top with a moulded edge and a leather let into it. con: what stands on it, any of 'maquina' (a typewriter), 'papel', 'sello'. Solid. */
+  P.escritorio = ({ w = 1.5, d = 0.75, mat = 'madera', con = ['maquina', 'papel', 'sello'], seed = 1 } = {}) => {
+    const b = new Build(), W = M[mat], pw = mat === 'madera' ? 0.14 : 0.12, H = 0.775, T = 0.03, D = d / 2, pwd = w * 0.28; let k = seed * 7; b.col(w, H + 0.08, d, 0, (H + 0.08) / 2, 0);
+    const put = (a, c, e, x, y, z, r = 0.004) => b.add(W, plain() ? box(a, c, e) : tabla(a, c, e, ++k, r, pw), x, y, z);
+    if (plain()) { put(w, T, d, 0, H - T / 2, 0); for (const s of [-1, 1]) put(pwd, H - T, d - 0.06, s * (w / 2 - pwd / 2 - 0.02), (H - T) / 2, 0); put(w - 2 * pwd, 0.5, 0.02, 0, 0.5, D - 0.09); }
+    else { const n = 3; for (let i = 0; i < n; i++) b.add(W, tabla(w, T, d / n - 0.0015, ++k, i === 1 ? 0.002 : 0.009, pw), 0, H - T / 2, (i + 0.5 - n / 2) * d / n); put(w - 0.05, 0.02, d - 0.04, 0, H - T - 0.01, 0, 0.007);
+      for (const s of [-1, 1]) { const x = s * (w / 2 - pwd / 2 - 0.02), h = H - T - 0.0205 - 0.05; put(pwd, h, d - 0.075, x, 0.05 + h / 2, 0.008); put(pwd + 0.018, 0.05, d - 0.05, x, 0.025, 0.004, 0.007); const q = h / 3; for (let i = 0; i < 3; i++) { const y = 0.05 + (i + 0.5) * q; put(pwd - 0.036, q - 0.016, 0.018, x, y, -D + 0.026, 0.006); put(pwd - 0.09, q - 0.07, 0.01, x, y, -D + 0.0175, 0.004);
+          b.add(M.bronce, new THREE.CylinderGeometry(0.016, 0.018, 0.003, half() ? 8 : 20), x, y + 0.012, -D + 0.011, PI / 2); if (!half()) { b.add(M.bronce, tube([[x - 0.024, y + 0.012, -D + 0.009], [x - 0.023, y - 0.006, -D + 0.003], [x, y - 0.013, -D], [x + 0.023, y - 0.006, -D + 0.003], [x + 0.024, y + 0.012, -D + 0.009]], 0.0028, 8, { cap: true })); if (i === 2) b.add(M.negro, box(0.003, 0.009, 0.002), x, y + 0.034, -D + 0.0118); } }
+        for (const z of [-1, 1]) put(0.03, h - 0.02, 0.012, x + z * (pwd / 2 - 0.02), 0.05 + h / 2, D - 0.027); put(pwd - 0.07, 0.05, 0.012, x, 0.085, D - 0.027); put(pwd - 0.07, 0.05, 0.012, x, 0.05 + h - 0.04, D - 0.027); }
+      put(w - 2 * pwd - 0.042, 0.5, 0.018, 0, 0.475, D - 0.09); put(w - 2 * pwd - 0.042, 0.06, 0.03, 0, H - T - 0.051, -D + 0.05); }
+    if (con.includes('maquina')) FM.put(b, 'maquina', 0, H, 0.01, 0, PI + 0.04, 0, 1.12);
+    if (con.includes('papel')) { b.at(w * 0.33, H, 0.03, 0, PI - 0.12, 0, 1, () => b.add(papeles(), pila(1 + seed % 3, seed + 2))); if (!plain()) for (let i = 0; i < 4; i++) b.add(i === 1 ? M.negro : M.cal, box(0.21, 0.0012, 0.297), -w * 0.29 + i * 0.006, H + 0.0008 + i * 0.0013, -0.03 + i * 0.004, 0, 0.1 + i * 0.05 * (i % 2 ? -1 : 1)); }
+    if (con.includes('sello') && !plain()) { b.add(M.almagra, cuboid(0.11, 0.016, 0.075, 0.004), -w * 0.4, H + 0.008, 0.2); b.add(M.negro, box(0.09, 0.003, 0.055), -w * 0.4, H + 0.0172, 0.2); b.add(W, lathe([[0.02, 0], [0.021, 0.012], [0.009, 0.02], [0.007, 0.05], [0.013, 0.066], [0.014, 0.08], [0.008, 0.09], [0, 0.092]], 16), -w * 0.4 + 0.12, H, 0.19); }
+    return b.group('escritorio');
+  };
+  /** Papers of the Office on a pallet, a block of tied bundles about h high, 1.06 x 1.0 on the ground. Solid. */
+  P.palet = ({ h = 1.8, seed = 1 } = {}) => {
+    const b = new Build(), R = rng(seed * 3 + 1), W = M.maderaClara; b.col(1.0, h, 0.94, 0, h / 2, 0); let k = floor(seed * 5);
+    if (plain()) { b.add(W, box(1.06, 0.13, 1.0), 0, 0.065, 0); b.add(M.yeso, box(0.92, h - 0.14, 0.86), 0, 0.14 + (h - 0.14) / 2, 0); return b.group('palet'); }
+    for (let i = 0; i < 3; i++) { b.add(W, tabla(1.05, 0.018, 0.1, ++k, 0.003, 0.12), 0, 0.009, (i - 1) * 0.43); b.add(W, tabla(1.05, 0.018, 0.1, ++k, 0.003, 0.12), 0, 0.108, (i - 1) * 0.43); for (let j = 0; j < 3; j++) b.add(W, tabla(0.12, 0.079, 0.095, ++k, 0.004, 0.12), (j - 1) * 0.46, 0.0585, (i - 1) * 0.43); }
+    for (let i = 0; i < 7; i++) b.add(W, tabla(0.112, 0.018, 1.0 + R.r(-0.01, 0.01), ++k, 0.003, 0.12), (i - 3) * 0.153 + R.r(-0.006, 0.006), 0.127, 0); const F = fardos({ alto: h, seed }); b.add(papeles(), F.geo); b.add(M.cal, box(0.8, 0.01, 0.76), 0, F.top - 0.012, 0);
+    const y = F.top + 0.004, l = 0.475, e = 0.45, t = 0.006; if (!half()) { for (const x of [-0.21, 0.24]) b.add(M.cuerda, hilo([[x, 0.12, e + 0.02], [x + 0.01, h * 0.5, e + 0.022], [x, y - 0.01, e + 0.012], [x, y + 0.006, e - 0.02], [x, y + 0.006, -e + 0.02], [x, y - 0.01, -e - 0.012], [x - 0.01, h * 0.5, -e - 0.022], [x, 0.12, -e - 0.02]], t)); for (const s of [-1, 1]) b.add(M.cuerda, hilo([[s * (l + 0.02), 0.12, 0.05], [s * (l + 0.023), h * 0.5, 0.055], [s * (l + 0.012), y - 0.006, 0.05], [s * (l - 0.02), y + 0.01, 0.05], [0, y + 0.012, 0.05]], t)); }
+    return b.group('palet');
+  };
+  /** Loose bundles of papers in a pile on something: n of them. Not solid. */
+  P.papelote = ({ n = 2, seed = 1 } = {}) => { const b = new Build(); b.add(papeles(), pila(n, seed)); return b.group('papelote'); };
+  /** One squared timber, w x h x d, its foot on y 0. Solid. */
+  P.tablon = ({ w = 1, h = 0.1, d = 0.1, mat = 'madera', seed = 1 } = {}) => { const b = new Build(); b.add(M[mat], tabla(w, h, d, seed, 0.005, mat === 'madera' ? 0.14 : 0.12), 0, h / 2, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('tablon'); };
+  /** A squared stone fallen from a building, w x h x d, lying on y 0, its edges worn and a corner gone. Solid. */
+  P.sillar = ({ w = 0.9, h = 0.45, d = 0.6, seed = 1, cuts = 1, mat = 'piedra' } = {}) => { const b = new Build(); b.add(M[mat], sillarRoto(w, h, d, seed, { cuts }), 0, h / 2 - 0.01, 0); b.col(w, h, d, 0, h / 2, 0); return b.group('sillar'); };
   /** A packing case of planks, w x h x d, its foot on y 0: boards with gaps, battens nailed round the edges and across, a lid. Solid. */
   P.cajon = ({ w = 1, h = 0.7, d = 0.9, seed = 1, mat = 'madera' } = {}) => {
     const b = new Build(), R = rng(floor(abs(seed) * 13) + 5), W = M[mat], low = half(), nail = (x, y, z) => { if (!low && !plain()) b.add(M.hierro, new THREE.SphereGeometry(0.0058, 8, 5, 0, TAU, 0, PI / 2), x, y, z, PI / 2); };
