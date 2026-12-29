@@ -52,7 +52,7 @@ export function remata(w) { for (const q of w.cerrado ?? []) remate(w, q); }
 /** What closes a stretch of edge from (ax, az) to (bx, bz), (nx, nz) the way out: up to 2.6 m a return of wall, more a garden wall with its creeper, over 7 m house fronts. */
 export function remate(w, [ax, az, bx, bz, nx, nz, y = 0]) {
   const n = [nx, nz], o = w.root.userData.fachadas ?? { styles: ['santacruz', 'triana'], lit: 0.2, detail: 400 }, W = Math.hypot(bx - ax, bz - az) + 0.3, x = (ax + bx) / 2, z = (az + bz) / 2, yaw = Math.atan2(-n[0], -n[1]) / RAD, at = t => [x + n[0] * t, z + n[1] * t], seed = Math.round(Math.abs(x * 7 + z * 13));
-  if (W < 2.6) { muro(w, x, z, W, yaw, 4.6 + seed % 3 * 0.5, y); return; }
+  if (W < 2.6) { muro(w, ...at(0.04), W + 0.4, yaw, 4.6 + seed % 3 * 0.5, y); return; }
   if (W < 7) { const [bx, bz] = at(0.18); w.add(w.K.tapia({ w: W, h: 3.4, seed }), bx, bz, yaw, y); w.blocker([W, 7, 0.4], [bx, y + 3.5, bz], yaw); return; }
   const k = Math.ceil(W / 7.5), e = W / k, c = Math.cos(yaw * RAD), q = Math.sin(yaw * RAD); for (let i = 0; i < k; i++) { const u = (i + 0.5 - k / 2) * e, [bx, bz] = at(0.3); w.add(w.K.house({ w: e, d: 0.6, floors: 2, style: o.styles[(seed + i) % o.styles.length], lit: o.lit, lantern: false, budget: o.detail, door: false, seed: seed + i * 7 }), bx + u * c, bz - u * q, yaw, y); }
 }

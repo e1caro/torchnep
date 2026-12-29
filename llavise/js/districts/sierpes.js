@@ -45,6 +45,7 @@ export default {
     const coil = (cx, cz, f, len, { k = 1.6, live = false, back = 1.5, collide = true, y = 0 } = {}) => {
       const L = local(cx, cz, f), q = U2.coilWall({ len: len / k, h: 5, seed: ++seed }); q.userData = live ? { dynamic: true } : {}; q.scale.setScalar(k); q.name = 'coil' + seed;
       const part = G(); part.add(q); const h = L.add(part, 0, -back, 0, y); if (collide) L.block([len, 5 * k, 2 * k], 0, 2.5 * k + y, -back - 0.1);
+      if (!y) L.box('adoquin', [len + 0.8, 0.02, 3], 0, -0.03, -1.2, { collide: false, edge: false, shadow: false });      // it lies on the street: its belly does not touch the edge of the paving
       if (!live) return h; const o = h.dyn(q.name); return { o, k, x: o.position.x, y: o.position.y, z: o.position.z, h };
     };
     const breathe = (cx, cz, f, len, o = {}) => { const b = coil(cx, cz, f, len, { ...o, live: true }); H.breath.push(b); return b; };
@@ -290,7 +291,7 @@ export default {
     w.point('umbral', -5.5, -66, null, -90); w.point('hoardIn', -11.6, -66, null, -90); w.point('ask', -15.2, -66, null, -90); w.point('madAsk', -14.2, -68, null, -80); w.point('head', C.x + 9.8, C.z, null, 90); w.zone('hoard', C.x - 20, C.z - 20, C.x + 20, C.z + 20); w.point('camHoard', -12.6, -62.8, 2.3); w.point('camWide', -12.4, -59.4, 6.2);
 
     // ================= the real houses, and between them coils =================
-    const gone = f => f[2] < -17 && f[2] > -38.6 && f[1] < 7 && f[1] > -15 || f[2] < -38 && f[2] > -42 && f[1] < 2 || f[2] < -83.2 || (f[2] > 50 && f[2] < 56.4 && f[1] > -11.2 && f[1] < -2.5);      // what no one can see
+    const gone = f => f[2] < -17 && f[2] > -38.6 && f[1] < 7 && f[1] > -15 || f[2] < -38 && f[2] > -42 && f[1] < 2 || f[2] < -83.2 || (f[2] > 50 && f[2] < 56.4 && f[1] > -11.2 && f[1] < -2.5 && f[3] > 2);      // what no one can see
     let since = 0, metres = 0; const rest = [], near = (f, l) => l.some(([x, z, r]) => Math.hypot(f[1] - x, f[2] - z) < r), square = [[4, 147, 15]];
     for (const f of fronts) {
       const [kind, x, z, W, yaw, d] = f; if (gone(f)) continue;

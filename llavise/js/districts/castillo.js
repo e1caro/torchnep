@@ -143,6 +143,7 @@ export default {
 
     // the tribunal: the hall's front door is on the gallery. x -7..7, z -1.9..18.1
     const hall = H.hall = w.add(U2.castleHall({}), 0, 8.1, 0); H.velas = hall.lights.filter(l => l.color === 0xffb45e);
+    w.add(K.door({ w: 1.5, h: 2.7, kind: 'studded', t: 0.3 }), 7.5, 3.0, -90); box('piedraHumeda', 0.4, 4, 2.6, 7.95, 2, 3.0);      // the judges' own door, at the side of the dais: shut
     for (const x of [-6, 6]) lantern(x * 1.155, 14.6, x < 0 ? 90 : -90, 0, { k: 0.5, hy: 3.4 });
     w.door('tribunal', K.door({ w: 2.3, h: 3.3, kind: 'studded', t: 0.4, frame: 'piedra' }), 0, 18.95, 180, { script: true, open: true, inward: true });
 
@@ -192,7 +193,8 @@ export default {
     // the stairs up from the passage to the gallery: x -10.3..-7.7, z 23.85..34
     // a flight of steps; the nav mesh gets a slope in their place (Recast takes steps this steep for ledges)
     const flight = (x, z, wd, steps, rise, run, y) => { const n = w.navBoxes.length; w.add(K.stairs({ w: wd, steps, rise, run, sides: false }), x, z, 0, y); w.navBoxes.length = n;
-      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); const [X, Z] = w.at ? w.at(x, z) : [x, z]; w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [X, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), Z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
+      const H1 = steps * rise, len = steps * run, a = Math.atan2(H1 - 0.05, len); w.box('piedra', [wd, 0.12, Math.hypot(len, H1)], [x, y + H1 / 2 - 0.34, z], 0, { collide: false, edge: false, shadow: false, tilt: [a, 0] });      // under the treads: light came through between them
+      const [X, Z] = w.at ? w.at(x, z) : [x, z]; w.navBoxes.push({ size: [wd, 0.3, Math.hypot(len, H1) + 0.1], pos: [X, y + H1 / 2 + 0.03 - 0.15 / Math.cos(a), Z], quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, 0)) }); };
     flight(-9, 30.8, 2.6, 20, 0.2, 0.32, L); box('losa', 2.6, 4.5, 3.75, -9, L / 2 - 0.25, 25.725);
     for (const x of [-10.6, -7.4]) box('piedra', T, 8.2, 10.15, x, -0.4, 28.925); box('piedra', 3.8, 4.1, T, -9, 1.65, 33.7); box('ladrillo', 3.8, 0.3, 10.2, -9, 3.6, 28.9, 0, { nav: false });
     lantern(-10.3, 25.2, 90, 0, { k: 0.45, range: 7, hy: 2.4 });
@@ -239,7 +241,7 @@ export default {
     // ---------- down to the drowned postern ----------
     // through the thickness of the castle to the small door of chapter 7, from the inside
     room(20.6, -12.7, 25.4, -1.1, { h: 4, n: [], s: [], e: [[-2.6, 2.5, 3]] }); wall('z', 20.3, -6, -0.5, 0, 4); lantern(22.6, -12.7, 0, 0, { k: 0.8 }); lantern(22.6, -1.1, 180, 0, { k: 0.45, range: 7 }); pier(21.2, -7.4, 0, 4, 0.7); pier(24.8, -7.4, 0, 4, 0.7); sign('Salida: no hay', 25.36, 2.9, -8.9, -90, 1.2, 0.34);
-    w = F.C; callejon(w, { id: 'callejon', door: { script: true, inward: true }, shut: false, north: 9, turn: false }); w = W;
+    w.ground('losa', 25.2, -4.3, 29.3, -0.5, -0.02); w = F.C; callejon(w, { id: 'callejon', door: { script: true, inward: true }, shut: false, north: 9, turn: false }); w = W;
     // outside: Calle Castilla on its real line, taped off by the Office. Today's houses and market on the castle's own ground are left out: it stands there
     buildReal(W, { ...PLAN, fronts: PLAN.fronts.map(f => [...f.slice(0, 6), Math.min(f[6], 3), f[7]]), buildings: PLAN.buildings.filter(b => !b.p.some(q => q[0] < 29.4 && q[1] > -51)).map(b => ({ ...b, f: Math.min(b.f, 3) })) }, { lit: 0.15, detail: 420, full: 900, trees: false, styles: ['triana', 'triana', 'santacruz'], hero: [[36, -10, 12]], skip: f => f.kind === 'yard' && (f.x > 51 || f.z < -49) });
     closeStreet(W, 51.9, -11.8, 19.4, -90, 5, 0.3); closeStreet(W, 36.8, -50, 14.2, 0, 7, 0.3);

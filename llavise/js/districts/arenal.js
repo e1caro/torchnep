@@ -51,7 +51,7 @@ export default {
     w.box('piedraHumeda', [152, 0.4, 48], [-26, BED - 0.2, -23], 0, { nav: false });
 
     // ---------- the land ----------
-    w.ground('tierra', WEST + 0.4, 4, 49.6, 62);
+    w.ground('tierra', WEST + 0.4, 4, 49.6, 65.6);
     w.ground('losa', WEST + 0.4, -0.9, -30, 4.02); w.box('piedraHumeda', [71, 2.8, 0.8], [-65.5, BED + 1.35, -0.5], 0, { nav: false }); w.box('piedra', [70.6, 0.16, 0.7], [-65.3, 0.06, -0.55], 0, { nav: false, collide: false }); for (let i = 0; i < 8; i++) { const x = -96 + i * 8.6; if (Math.abs(x + 47.6) < 3) continue; w.box('piedra', [0.5, 0.8, 0.5], [x, 0.4, 0.4]); put('hierro', [0.54, 0.06, 0.54], [x, 0.62, 0.4]); }
     w.ground('adoquin', 17.9, 0, 26.1, 4.02); w.ground('adoquin', 46, 0, 49.6, 4.02); w.box('piedraHumeda', [3.7, 2.8, 0.5], [47.8, BED + 1.35, 0.2], 0, { nav: false });
     // quays: 4 m of paving with a coping, steps to the water, a moored boat each. The water is one sheet for the whole river, so theirs is dropped

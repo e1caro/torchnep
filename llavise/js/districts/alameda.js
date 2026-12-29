@@ -233,7 +233,7 @@ export default {
     buildReal(w, map, { lit: 0.42, detail: 330, full: 1150, hero: [[33, -103, 9], [20, -20, 9], [-41, -8, 9]], paving: 'tierra', kerb: 'losa', gutter: 'losa', styles: ['feria', 'santacruz', 'triana', 'feria'], trees: true, ends: true });
     // the south side: the file stops at z 30, the houses stand at 37 .. 40
     w.ground('tierra', -52, 29.8, 40, 41.5); houseRow(w, 13.5, 40.2, -28.5, 36.6, 175, { depth: 3.4, seed: 21, lit: 0.5, floors: 3, each: 7 });
-    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); w.blocker([0.4, 8, 8], [-52, 4, 33], 0, { nav: false });
+    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); w.blocker([0.4, 8, 8], [-52, 4, 33], 0, { nav: false }); wallRun(w, -52.1, 36.2, -52.1, 28.4, { h: 6, zocalo: 'albero' }); for (const [x, z, a, b] of [[-51, 32.2, 2.4, 8], [-40, 30, 5, 5]]) w.box('tierra', [a, 0.02, b], [x, -0.03, z], 0, { collide: false, edge: false, shadow: false });      // the corner by the pillars: the plan's paving stops before the wall
 
     // ---------- islands ----------
     const mole = [[-17.5, -9.6], [1.5, -9.6], [1.5, -0.4], [-17.5, -0.4]], I1 = isle(8.5, -80.5, 7.4, 8.6, 1), I2 = isle(AX, -158, 8.2, 8.6, 2), I3 = isle(9.5, -291, 7, 8.4, 4), isles = [mole, I1, I2, I3];
