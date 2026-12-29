@@ -16,7 +16,7 @@ function pack(o, name, { r = 0.78, m = 0, side = THREE.FrontSide } = {}) {
 /** Put a thing in the world so that the script can move it. Returns the group (its place is in the level's own metres). */
 export function live(w, g, x, y, z, rotDeg = 0) { const h = new THREE.Group(); g.userData.dynamic = true; const cols = g.userData.colliders; h.add(g); h.userData = { colliders: cols, lights: [], anchors: {} }; g.name = g.name || 'cosa'; const q = w.add(h, 0, 0, 0, 0).dyn(g.name); q.position.set(x, y, z); q.rotation.order = 'YXZ'; q.rotation.y = rotDeg * PI / 180; return q; }
 const make = (w, name, fn, opt) => { const o = new Obra(w, 0, 0); fn(o); return pack(o, name, opt); };
-const flame = (o, x, y, z, s = 1) => o.lathe(FLAME, x, y, z, [[0, 0], [0.012 * s, 0.014 * s], [0.0105 * s, 0.03 * s], [0, 0.068 * s]], 7);
+export const flame = (o, x, y, z, s = 1) => o.lathe(FLAME, x, y, z, [[0, 0], [0.012 * s, 0.014 * s], [0.0105 * s, 0.03 * s], [0, 0.068 * s]], 7);
 const ball = (o, mat, x, y, z, rx, ry, rz, nu = 14, nv = 9) => o.surf(mat, nu, nv, (u, v) => { const a = u * 2 * PI, b = (v - 0.5) * PI; return [x + Math.cos(a) * Math.cos(b) * rx, y + Math.sin(b) * ry, z - Math.sin(a) * Math.cos(b) * rz]; });
 function sheet(W, H, draw) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); draw(g, W, H); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.redraw = fn => { fn(g, W, H); t.needsUpdate = true; }; return t; }
 const SERIF = "'Ibarra Real Nova', 'Times New Roman', serif", UV = [[0, 0], [1, 0], [1, 1], [0, 1]];

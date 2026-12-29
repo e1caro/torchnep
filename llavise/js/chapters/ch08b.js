@@ -181,7 +181,7 @@ let CAM = null;   // where camCortejo stands when nobody is riding
 function velas(g) {
   const w = g.world, H = w.handles, L = H.church, ix = L.map(l => w.lamps.indexOf(l)); L.forEach(l => { l.base ??= l.intensity; }); const S = { on: true, k: 1, t: 0, ciclo: false, luz: 5, sombra: 4 }; let was = 1;
   S.pon = on => { if (S.on === on) return; S.on = on; S.t = 0; g.sfx(on ? 'candil_on' : 'candil_off', 'ictu', { vol: 1 }); g.sfx(on ? 'candil_on' : 'candil_off', null, { vol: 0.35 }); };
-  tick(g, 'candles', dt => { S.t += dt; if (S.ciclo && S.t > (S.on ? S.luz : S.sombra)) S.pon(!S.on); S.k += ((S.on ? 1 : 0) - S.k) * Math.min(1, dt * (S.on ? 5 : 9)); if (Math.abs(S.k - was) < 0.004) return; was = S.k = S.k < 0.01 ? 0 : S.k > 0.99 ? 1 : S.k; L.forEach((l, i) => { l.intensity = l.base * S.k; relight(g, l, ix[i]); }); H.ictu.emissiveIntensity = 0.05 + 0.95 * S.k; });
+  tick(g, 'candles', dt => { S.t += dt; if (S.ciclo && S.t > (S.on ? S.luz : S.sombra)) S.pon(!S.on); S.k += ((S.on ? 1 : 0) - S.k) * Math.min(1, dt * (S.on ? 5 : 9)); if (Math.abs(S.k - was) < 0.004) return; was = S.k = S.k < 0.01 ? 0 : S.k > 0.99 ? 1 : S.k; L.forEach((l, i) => { l.intensity = l.base * S.k; relight(g, l, ix[i]); }); H.ictu.emissiveIntensity = 0.05 + 0.95 * S.k; H.llamas.visible = S.k > 0.25; });
   return S;
 }
 /** «Aquí el que reza no llama la atención»: at any pew she can kneel down, and kneeling she is one more. */
@@ -301,7 +301,7 @@ export default {
 
     // 6. Two gentlemen before a picture of worms
     { id: 'pintores', at: 'pintores',
-      setup(g) { if (!aqui(g, 'pintores')) return; sinAndas(g); pintores(g); madeja(g, V(6.8, 0, 8.4)); if (g.resuming) { sala(g); manara(g, 'manara'); barre(g); ronda(g); } },
+      setup(g) { if (!aqui(g, 'pintores')) return; sinAndas(g); pintores(g); madeja(g, V(6.8, 0, 8.4)); if (g.resuming) { sala(g); manara(g, 'manara'); barre(g); ronda(g); for (const e of g.actors.enemies) e.setPassive(true); } },      // the scene begins with a truce: nobody is caught while it loads
       async run(g) {
         cue(g, 'cari_salen', () => { g.door('iglesia').open(false); const o = [['benitez', V(4.2, 0, 6.4)], ['farol7', V(5.4, 0, 7.5)]]; for (const [id, p] of o) { const e = g.actor(id); if (!e) continue; e.setPassive?.(true); e.teleport(p, -PI / 2); e.walkTo(V(-3.4, 0, p.z + 0.3), { speed: 1.5, wait: false }); } });
         await truce(g, () => g.cine(async () => { for (const e of g.actors.enemies) { e.setPassive(true); if (e.pos.distanceTo(g.pt('pintores')) < 9) e.teleport(g.pt('ronda1')); } espe(g, 'pintores'); put(g, 'madeja', Object.assign(V(6.7, 0, 9.9), { yaw: -0.6 })); await g.say('pintores'); }));
