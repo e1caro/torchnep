@@ -27,8 +27,8 @@ export async function arrive(L, base) {
   for (const x of heads) { const g = x.geometry, lash = x.name === 'pestana', Q = lash ? S.lash : S, sk = S.bones[I.sex], own = a => new THREE.BufferAttribute(a.array, a.itemSize, a.normalized); g.setIndex(own(Q.index)).setAttribute('uv', own(Q.uv));      // the numbers are shared, the buffers of the card are not: a head that leaves must not take them away from the others
     if (lash) { const n = Q.n, j = new Uint8Array(n * 4), w = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { j[i * 4] = 13; w[i * 4] = 255; } g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.userData.lods = [[0, Q.index.count, 0], [0, 0, 0.0053]]; }
     else { const r = S.ras.slice(), c = g.attributes._curva; for (let i = 0; i < S.n; i++) r[i * 4 + 1] = c.getX(i) * 255; g.deleteAttribute('_curva'); g.setAttribute('_rasgo', new THREE.BufferAttribute(r, 4, true)).setAttribute('skinIndex', own(sk.j)).setAttribute('skinWeight', own(sk.w)); g.userData.lods = S.con; }
-    if (!lash) tuck(g, I); g.userData.rostro = I; x.morphTargetDictionary = S.dict; x.material.userData.gestos = Q.moves; x.material.userData.info = I; g.computeBoundingBox(); g.computeBoundingSphere(); }
-  for (const x of L) if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
+    if (!lash && !I.escote) tuck(g, I); g.userData.rostro = I; x.morphTargetDictionary = S.dict; x.material.userData.gestos = Q.moves; x.material.userData.info = I; g.computeBoundingBox(); g.computeBoundingSphere(); }
+  for (const x of L) if (x.userData.puesto) x.geometry.userData.lods = x.userData.lods; else if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
   return L;
 }
 
@@ -50,6 +50,22 @@ function tuck(g, I) {
 export function move(g, I, m) {
   const C = I.cambio, p = g.attributes.position, n = p.count, P = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i); if (m) v.applyMatrix4(m); let a = 0, b = 0, c = 0, s = 0; for (const q of C) { const d = (v.x - q[0]) ** 2 + (v.y - q[1]) ** 2 + (v.z - q[2]) ** 2, w = 1 / (d * d + 1.6e-7) ; a += q[3] * w; b += q[4] * w; c += q[5] * w; s += w; } v.x += a / s; v.y += b / s; v.z += c / s; v.toArray(P, i * 3); }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); return g;
+}
+
+// Skin from the edge of a wide neckline in under the neck: b_f6 is bare to the shoulders and was cut round a longer neck. BORDE: where our necks end, every 20 degrees from the front to the back: mm over ESC[0], mm out from its axis at z = ESC[1] (hueco.py)
+const ESCOTES = /^b_f6$/, ESC = [1.4273, -0.0482], BORDE = [[-57, 75], [-49, 72], [-40, 82], [-25, 98], [7, 89], [20, 87], [20, 96]];
+/** The missing skin of that body, to be worn as one more part of it, or null. x: its mesh as loaded. */
+export function escote(x, part) {
+  if (!ESCOTES.test(part) || x.name !== 'body') return null; const g = x.geometry, p = g.attributes.position, ix = g.index, [o, n] = g.userData.lods?.[0] ?? [0, ix.count], ids = new Map(), id = i => { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1e4)).join(); if (!ids.has(k)) ids.set(k, ids.size); return ids.get(k); }, E = new Map();
+  for (let t = o; t < o + n; t += 3) { const v = [0, 1, 2].map(k => ix.getX(t + k)), w = v.map(id); if (w[0] === w[1] || w[1] === w[2] || w[0] === w[2]) continue; for (let k = 0; k < 3; k++) { const a = w[k], b = w[(k + 1) % 3], q = min(a, b) + '_' + max(a, b); if (E.has(q)) E.set(q, null); else E.set(q, [v[k], v[(k + 1) % 3], a, b]); } }
+  const at = i => [Math.atan2(p.getX(i), p.getZ(i) - ESC[1]), hypot(p.getX(i), p.getZ(i) - ESC[1]), p.getY(i) - ESC[0]], to = a => { const u = abs(a) * 9 / Math.PI, k = min(BORDE.length - 2, Math.floor(u)), f = u - k; return [0, 1].map(c => (BORDE[k][c] * (1 - f) + BORDE[k + 1][c] * f) / 1000); }, next = new Map(), open = [], f = Int32Array.from({ length: ids.size }, (_, i) => i), root = i => { while (f[i] !== i) i = f[i] = f[f[i]]; return i; }, turn = new Map();
+  for (const e of E.values()) if (e) f[root(e[2])] = root(e[3]); for (const e of E.values()) if (e) { const d = at(e[1])[0] - at(e[0])[0], k = root(e[2]); turn.set(k, (turn.get(k) ?? 0) + Math.atan2(Math.sin(d), Math.cos(d))); }      // the edge that goes round the neck, not those of the straps
+  for (const e of E.values()) if (e && abs(turn.get(root(e[2]))) > 5 && e.slice(0, 2).every(i => { const [a, r] = at(i); return abs(a) < 2.1 && r > to(a)[1] - 0.012; })) open.push(e); if (!open.length) return null;
+  const from = [...new Set(open.flatMap(e => e.slice(0, 2)))], m = from.length, A = {}, strap = i => { const a = abs(at(i)[0]); return a > 1.36 && a < 1.72; }, like = from.map(i => strap(i) ? from.filter(j => !strap(j)).sort((x, y) => abs(at(x)[0] - at(i)[0]) - abs(at(y)[0] - at(i)[0]))[0] ?? i : i);      // where the strap lies on the edge, the colour of the skin beside it
+  for (const k in g.attributes) { const a = g.attributes[k], c = a.itemSize, T = a.isInterleavedBufferAttribute ? a.data.array.constructor : a.array.constructor, out = new THREE.BufferAttribute(new T(m * 3 * c), c, a.normalized); from.forEach((i, j) => { for (let q = 0; q < c; q++) { const v = a.getComponent(/^(position|skin)/.test(k) ? i : like[j], q); out.setComponent(j, q, v); out.setComponent(j + m, q, v); out.setComponent(j + 2 * m, q, v); } }); A[k] = out; }
+  from.forEach((i, j) => { next.set(i, j); const [a] = at(i), [y, r] = to(a), put = (k, d, h) => A.position.setXYZ(k, Math.sin(a) * d, ESC[0] + h, ESC[1] + Math.cos(a) * d); put(j + m, r + 0.001, y - 0.0015); put(j + 2 * m, r - 0.012, y + (abs(a) < 1 ? 0.008 : 0.002)); });      // up to the end of the neck, and on under it
+  for (let k = 0; k < m * 3; k++) { const i = like[k % m]; A.uv.setXY(k, A.uv.getX(k) + (A.position.getX(k) - p.getX(i)) * 0.1, A.uv.getY(k) + (A.position.getZ(k) - p.getZ(i)) * 0.1); }      // a patch of one single colour has no way up for its bumps
+  const G = new THREE.BufferGeometry(), I = []; for (const [i, j] of open) { const a = next.get(i), b = next.get(j); for (const o of [0, m]) I.push(b + o, a + o, a + o + m, b + o, a + o + m, b + o + m); } for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.name = 'escote'; G.computeBoundingBox(); G.computeBoundingSphere(); return G;
 }
 
 const SUITS = new Map();
@@ -108,4 +124,4 @@ const SKIN = `vec2 fu = vMapUv; float right = step( 0.725, fu.x ), gumK = right 
           if ( det > 0.0 ) { vec2 k = vec2( d * q.x - b * q.y, a * q.y - b * q.x ) / det, o = vec2( dot( k, du ), dot( k, dv ) ) / 0.0875; o *= min( 1.0, 0.20 / max( length( o ), 1e-4 ) ); e += o; } float t1 = length( e ) * 2.0, p1 = 0.34 * uPupila, t2 = t1 < p1 ? t1 / uPupila : t1 < 1.0 ? 0.34 + ( t1 - p1 ) * 0.66 / ( 1.0 - p1 ) : t1; e *= t2 / max( t1, 1e-3 ); { diffuseColor.rgb = textureGrad( map, c + e * 0.0875, vec2( du.x, dv.x ), vec2( du.y, dv.y ) ).rgb * diffuse; } }
         float ri = length( e ); irisK = smoothstep( 0.50, 0.44, ri ); irisN = normalize( N - upT( N, r ) * ri * 1.4 ); roughnessFactor = 0.055; normal = N; totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 0.62, 0.12, ri );
         diffuseColor.rgb *= 1.0 - 0.97 * vCer; roughnessFactor = mix( roughnessFactor, 0.95, vCer ); aoV *= 1.0 - 0.9 * vCer; }      // what is left to see between shut lids is a dark line, not a white one
-      skinK *= 1.0 - velloK; roughnessFactor = mix( roughnessFactor, 0.9, velloK );      // painted hair is no skin: it neither glows nor shines`;
+      skinK *= 1.0 - velloK; castaK = velloK; roughnessFactor = mix( roughnessFactor, 0.9, velloK );      // painted hair is no skin: it neither glows nor shines`;

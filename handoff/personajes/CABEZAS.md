@@ -63,12 +63,15 @@ They are not morph attributes of the geometry: all lie in one picture (`uGestos`
 - Everybody else has the hair painted, short, with its hairline: brow, temple, sideburn, behind the ear, nape. Nothing on the ear, on the jaw or on the side of the neck. For women the sideburn ends level with the middle of the ear.
 - `solo_pintado=True`: the old `hair` mesh goes and the painted hair is all there is (under hoods and hats, or shaven).
 - Hair, beards and moustaches made on an **old** head are moved to the new skull by `move()` with `userData.rostro.cambio`: some points of the old head and how far each went. It is good to a millimetre or two, enough for a moustache and too little for curls that stand off the skull (Murillo, Irving).
+- **The people of the street** (f0 ... f13, m0 ... m15) have short hair painted, and over it their haircut of before, put on the new skull beforehand by `tools/rostros/pelucas.py`: a mesh `hair` with `puesto` in its extras (js/rostro.js leaves it where it is), `_HDIR` (which way the hair runs) at each point and `brillo` (how bright its lightest strands are) in the material. Two levels, one picture of 1024 x 2048 (512 x 1024 on the phone). m6, m9, m10 and m14 have little hair left: only painted.
+- `castaK` in js/piel.js (1 on these haircuts, `velloK` on painted hair and brows) takes the blue of sky and moon out of the light as `templa` does for skin, and `SECO` holds how much such hair shines (.22, curls .12). Hair whose `_HDIR` turns round between two neighbours leaves a bright seam: `along()` in pelucas.py gives all of it one sense.
+- Their necks end where the old ones did, held inside every collar (`dressed()` in vuelca.py). A body bare to the shoulders has to bring the skin up to there: `escote()` in js/rostro.js adds that strip to b_f6. In rigs.json the fourth number of a body's `skin` says what of it takes the tone of the face: 0 hands, 1 arms too, 2 whatever is skin.
 
 ## Colour for hands and neck
 `rigs.json`, `skin['h_<name>']`: linear colour of the skin, mean of both cheeks and the forehead, without light. js/people.js (`handed`) takes the hands to it.
 
 ## The neck
-The lowest ring is the same 61 points on every head. With clothes cut for the old bodies it draws in under the collar (`tuck` in js/rostro.js).
+The lowest ring is the same 61 points on every head. With clothes cut for the old bodies it draws in under the collar (`tuck` in js/rostro.js). The people of the street are different: any head goes on any of the sixteen bodies, some with wide necklines. Their necks are laid on the skin that all the old heads had in common and kept under every collar (`dressed` in `vuelca.py`; `escote` in the extras tells js/rostro.js to leave them alone).
 
 ## In js/rostro.js besides
 `PUPILA` how wide the pupils stand (1 in the sun, 1.35 by lamplight); `vCer`: how shut an eye is, so that between shut lids there is a dark line and no white.
