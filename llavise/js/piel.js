@@ -83,7 +83,11 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 let LIT = TRES.replace(/\tfloat dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;[\s\S]*?reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/, () => OWN);
 if (!LIT.includes('abierto( Ld )')) console.warn('piel: this three.js has other lighting code; plain skin');
 LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `
-	vec3 irr = skinK > 0.01 ? templa( suelo( irradiance ), skinK ) : irradiance; irr *= ambPiel( irradiance, vec3( 0.26, 0.21, 0.18 ) );
+	vec3 irr = skinK > 0.01 ? templa( suelo( irradiance ), skinK ) : irradiance;
+#ifdef SECO
+	irr = templa( irr, 1.0 );   // brown hair under a blue sky stays brown
+#endif
+	irr *= ambPiel( irradiance, vec3( 0.26, 0.21, 0.18 ) );
 	reflectedLight.indirectDiffuse += irr * BRDF_Lambert( material.diffuseColor ) * ( 1.0 - 0.35 * fuzzK * telaK.x );
 #ifdef RICO
 	if ( fuzzK > 0.01 ) reflectedLight.indirectDiffuse += irr * fuzzK * telaK.x * pelusaC * IBLSheenBRDF( geometryNormal, geometryViewDir, max( telaK.y, 0.3 ) ) * 0.55;
@@ -131,7 +135,11 @@ const OJO = `
 #else
 	vec3 ao3 = av + ( av - av * av ) * 0.6 * material.diffuseColor; float so = av;
 #endif
-	reflectedLight.indirectDiffuse *= ao3; totalEmissiveRadiance *= mix( vec3( 1.0 ), ao3, apagaK ); reflectedLight.indirectSpecular *= poroK * so; }
+	reflectedLight.indirectDiffuse *= ao3; totalEmissiveRadiance *= mix( vec3( 1.0 ), ao3, apagaK ); reflectedLight.indirectSpecular *= poroK * so;
+#ifdef SECO
+	reflectedLight.indirectSpecular = 0.4 * templa( reflectedLight.indirectSpecular, 1.0 );   // the sky on a head of dark hair made it grey
+#endif
+}
 `;
 
 // before each kind has its say: how open this point is, and how much the surface bends (1: a cheek, 6: the edge of a nostril)
@@ -142,7 +150,7 @@ const ANTES = `aoV = vSo.w; { float bl = dot( vSo.xyz, vSo.xyz ); bentN = bl > 1
 `;
 const SURF = LUZ + `
 #ifdef SECO
-#define HAIRSHINE 0.12
+#define HAIRSHINE SECO
 #elif defined( LOCKS )
 #define HAIRSHINE 0.45
 #else
