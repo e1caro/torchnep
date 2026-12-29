@@ -2,7 +2,7 @@
 // lights it again, a pair of scales that wants neither more nor less, a chest with three locks, a book where two are missing, and a paper that says she is alive.
 // Nobody here means any harm: the Brothers put her back to bed. Only the two lanterns in the church are to be kept away from.
 import * as THREE from 'three';
-import { inHand, onBody } from './encuentro.js';
+import { frente, inHand, onBody } from './encuentro.js';
 import { COLD } from '../districts/caridad.js';
 import { WEIGHTS } from '../districts/caridad_cosas.js';
 
@@ -66,11 +66,26 @@ function insignia() { const M = mats(), o = new THREE.Group(), S = new THREE.Sha
 // ---------- the people ----------
 // Those of the house wear what the common kinds have, and whoever gets a body of their own (js/people.js, by the id) gets it here without a change.
 const QUIEN = {
-  facundo: ['folk', { seed: 10405, sex: 'm', name: 'Hermano Facundo' }], bernardo: ['folk', { seed: 73, sex: 'm', name: 'Hermano Bernardo' }], hermano1: ['folk', { seed: 33, sex: 'm', name: 'Hermano' }], hermano2: ['folk', { seed: 118, sex: 'm', name: 'Hermano' }],
-  purificacion: ['folk', { seed: 126, sex: 'f', name: 'Purificación' }], acomodador: ['folk', { seed: 9, sex: 'm', name: 'Acomodador' }], eusebio: ['folk', { seed: 24601, sex: 'm', name: 'Eusebio' }],
+  facundo: ['folk', { seed: 1825, sex: 'm', name: 'Hermano Facundo' }], bernardo: ['folk', { seed: 16268, sex: 'm', name: 'Hermano Bernardo' }], hermano1: ['folk', { seed: 109, sex: 'm', name: 'Hermano' }], hermano2: ['folk', { seed: 5972, sex: 'm', name: 'Hermano' }],
+  purificacion: ['folk', { seed: 1474, sex: 'f', name: 'Purificación' }], acomodador: ['folk', { seed: 5017, sex: 'm', name: 'Acomodador' }], eusebio: ['folk', { seed: 8624, sex: 'm', name: 'Eusebio' }],
 };
 const CASA = new Set(['facundo', 'bernardo', 'hermano1', 'hermano2']);
-function quien(g, id, at, o = {}) { const [kind, q] = QUIEN[id], a = g.spawn(id, kind, at, { ...q, ...o }); if (CASA.has(id) && !a.insignia) a.insignia = onBody(g, id, insignia(), [0.075, a.height * 0.735, 0.15], 'Spine2'); return a; }
+function quien(g, id, at, o = {}) { const [kind, q] = QUIEN[id], a = g.spawn(id, kind, at, { ...q, ...o }); if (CASA.has(id) && !a.insignia) { luto(a); const y = a.height * 0.745; a.insignia = onBody(g, id, insignia(), [0.085, y, frente(g, id, 0.085, y) + 0.004], 'Spine2'); } return a; }
+/** The cloth of the house is black: the brown habit of the common people is dyed, once for each who wears it. */
+function luto(a) { a.char.root.traverse(o => { const C = o.name === 'props' && a.kind === 'folk' && o.geometry.attributes.color; if (!C || o.geometry.userData.luto) return; o.geometry.userData.luto = true; for (let i = 0; i < C.count; i++) { const r = C.getX(i), v = C.getY(i), b = C.getZ(i); if (r > 0.02 && r < 0.2 && b < r * 0.42 && v < r * 0.75) { const k = r * 0.085; C.setXYZ(i, k * 1.02, k, k * 1.16); } } C.needsUpdate = true; }); }
+/** A hand goes where it is told: [x, y, z] in metres of the figure (x to its left), with the elbow towards `codo`. */
+const _u = V(), _f = V(), _h = V(), _t = V(), _n = V(), _e = V(), _k = V(), _pq = new THREE.Quaternion(), _dq = new THREE.Quaternion();
+const gira = (b, from, to) => { _dq.setFromUnitVectors(from.normalize(), to.normalize()); b.parent.getWorldQuaternion(_pq); b.quaternion.premultiply(_pq).premultiply(_dq).premultiply(_pq.invert()); };
+function mano(root, S, at, codo, puno = 0.5) {
+  const B = root.huesos ??= {}, [U, F, H] = B[S] ??= ['UpperArm', 'Forearm', 'Hand'].map(n => root.getObjectByName(`Bip01_${S}_${n}`)); if (!H) return; H.updateWorldMatrix(true, false);
+  _u.setFromMatrixPosition(U.matrixWorld); _f.setFromMatrixPosition(F.matrixWorld); _h.setFromMatrixPosition(H.matrixWorld); root.localToWorld(_t.set(...at)); const a = _u.distanceTo(_f), b = _f.distanceTo(_h), d = clamp(_n.subVectors(_t, _u).length(), Math.abs(a - b) + 0.01, a + b - 0.005); _n.normalize(); const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
+  _k.set(...codo).transformDirection(root.matrixWorld); _k.addScaledVector(_n, -_k.dot(_n)).normalize(); _e.copy(_u).addScaledVector(_n, x).addScaledVector(_k, h); gira(U, _f.sub(_u), _k.subVectors(_e, _u)); H.updateWorldMatrix(true, false); _f.setFromMatrixPosition(F.matrixWorld); _h.setFromMatrixPosition(H.matrixWorld); gira(F, _h.sub(_f), _k.copy(_t).sub(_f));
+  if (puno) for (const D of B[S + 'd'] ??= [1, 2, 3, 4].flatMap(f => ['', '1', '2'].map(j => root.getObjectByName(`Bip01_${S}_Finger${f}${j}`))).filter(Boolean)) D.quaternion.multiply(_dq.setFromAxisAngle(_k.set(0, 0, 1), puno));
+}
+/** From now on, after every step of the figure: fn(root). It goes with the figure. */
+const manos = (a, fn) => { if (!a.manos) { const own = a.char.update; a.char.update = (dt, s) => { own(dt, s); a.manos.fn?.(a.char.root, dt); }; a.manos = {}; } a.manos.fn = fn; };
+/** A thing carried level in front of somebody, with one hand under it: the other is free to talk. */
+function lleva(g, id, o, at, S = 'L', codo = null) { const a = g.actor(id), q = S === 'L' ? 1 : -1; o.position.set(...at); a.char.root.add(o); manos(a, R => { if (o.visible) mano(R, S, [at[0] + q * 0.05, at[1] - 0.005, at[2] - 0.03], codo ?? [q * 0.8, -0.7, -0.3], 0.35); }); return o; }
 const manara = (g, at, o = {}) => g.spawn('manara', 'manara', at, { name: 'Mañara', ...o });
 const pintores = g => { g.spawn('murillo', 'murillo', 'murillo', { name: 'Murillo' }); g.spawn('valdesleal', 'valdesleal', 'valdes', { name: 'Valdés Leal' }); };
 const madeja = (g, at, follow = true) => { if (g.actor('madeja')?.riel) g.despawn('madeja'); const m = g.spawn('madeja', 'madeja', at, { pose: null }); if (follow) m.follow(g.player, FOLLOW); return m; };
@@ -85,15 +100,15 @@ function barre(g) {
 const sinAndas = g => { const H = g.world.handles; H.andas.visible = false; H.andasLuz.forEach(l => { l.intensity = 0; relight(g, l); }); };
 /** Who is in the beds of the ward: half sitting up, a bowl in the hands. */
 function camas(g) {
-  const B = g.world.handles.beds, W = [[2, 45, 'f'], [3, 28, 'f'], [5, 17, 'm'], [7, 75, 'f'], [10, 6, 'm'], [14, 52, 'm']];
+  const B = g.world.handles.beds, W = [[2, 4191, 'f'], [3, 44, 'm'], [5, 2475, 'f'], [7, 3476, 'm'], [10, 14487, 'f'], [14, 1045, 'm']];
   W.forEach(([n, seed, sex], i) => { const b = B[n]; if (!b) return; const id = 'cama' + i, [x, y, z, s] = b, a = g.spawn(id, 'folk', Object.assign(V(x, y - 0.02, z - s * 0.42), { yaw: s > 0 ? 0 : PI }), { seed, sex, fixed: true, solid: false, pose: 'ground', name: 'Uno que ha llegao' }); if (!a.cuenco && i % 2 === 0) { a.cuenco = cuenco(); a.cuenco.position.set(0, 0.36, 0.34); a.char.root.add(a.cuenco); } });
 }
 /** The ward at supper. sentados: Espe and Madeja on the bench. */
 function sala(g) {
-  camas(g); if (g.actor('facundo')?.riel) g.despawn('facundo'); const M = quien(g, 'facundo', 'olla', { fixed: true }); if (!M.cazo) { M.cazo = cazo(); inHand(g, 'facundo', M.cazo, 0.3); }
+  camas(g); if (g.actor('facundo')?.riel) g.despawn('facundo'); const M = quien(g, 'facundo', 'olla', { fixed: true }); if (!M.cazo) { M.cazo = cazo(); M.cazo.rotation.set(0, 0.5, 0.06); onBody(g, 'facundo', M.cazo, [-0.17, 0.66, frente(g, 'facundo', -0.17, 0.8) + 0.03], 'Pelvis'); }      // the ladle at the belt
   quien(g, 'purificacion', Object.assign(V(33.45, 0, 27.3), { yaw: PI }), { fixed: true, pose: 'sit' }); quien(g, 'acomodador', 'acomodador', { fixed: true }); quien(g, 'eusebio', 'eusebio', { fixed: true });
-  for (const id of ['purificacion', 'eusebio']) { const a = g.actor(id); if (!a.cuenco) { a.cuenco = cuenco(); inHand(g, id, a.cuenco, 0.03, [0, 0.03]); a.cuenco.rotation.set(0, 0, PI); } }
-  { const a = g.actor('acomodador'); if (!a.linterna) { const M = mats(), o = a.linterna = new THREE.Group(); o.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 10), M.hierro), mesh(new THREE.CylinderGeometry(0.022, 0.014, 0.03, 12), M.hierro, 0, 0.078), mesh(new THREE.CircleGeometry(0.019, 12).rotateX(-PI / 2), M.llama, 0, 0.0935)); inHand(g, 'acomodador', o, 0.04); } }
+  for (const [id, at] of [['purificacion', [0.04, 0.86, 0.36]], ['eusebio', [0.06, 1.1, 0.33]]]) { const a = g.actor(id); if (!a.cuenco) a.cuenco = lleva(g, id, cuenco(), at); }
+  { const a = g.actor('acomodador'); if (!a.linterna) { const M = mats(), o = a.linterna = new THREE.Group(); o.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 10), M.hierro), mesh(new THREE.CylinderGeometry(0.022, 0.014, 0.03, 12), M.hierro, 0, 0.078), mesh(new THREE.CircleGeometry(0.019, 12).rotateX(-PI / 2), M.llama, 0, 0.0935)); o.rotation.x = 1.35; lleva(g, 'acomodador', o, [-0.2, 1.0, 0.36], 'R'); } }
   g.spawn('paqui', 'paqui', 'paqui', { name: 'Paqui la de los Perdíos', fixed: true }); g.thing('puesto', g.pt('paqui').clone().add(V(1.2, 0, 0)), 'Comprar', () => g.shop(), { r: 2 });
 }
 const irse = (g, ...ids) => g.despawn(...(ids.length ? ids : ['facundo', 'bernardo', 'hermano1', 'hermano2']));
@@ -119,11 +134,13 @@ function comitiva(g, s0) {
   const S = { s: s0, v: 0, top: 0.52, fase: 'anda', t: 0, rezo: 4.2, reza: false, turnos: true, dentro: true, q: 0, fuera: false, visto: false, ve: 0, veces: 0, C, c, f, r, on: true, cierra: false };
   const quieto = { x: 0, y: 0, z: 0 }, at = S.at = (F, R, U) => V(c.x + f.x * F + r.x * R, U, c.z + f.z * F + r.z * R), ix = H.andasLuz.map(l => w.lamps.indexOf(l));
   const M = [['hermano1', 1.56, 0], ['hermano2', -1.56, 0], ['bernardo', 3.15, 0], ['facundo', 0.15, -0.98], ['madeja', -3.35, 0]].map(([id, ds, side]) => { C.at(S.s + ds, a); const p = Object.assign(V(a.x, 0, a.z), { yaw: 0 }), q = id === 'madeja' ? g.spawn('madeja', 'madeja', p, { pose: null }) : quien(g, id, p); rail(g, q); return { a: q, ds, side }; });
-  const [, , ber, fac, mad] = M.map(m => m.a); if (!ber.campanilla) { ber.campanilla = campanilla(); inHand(g, 'bernardo', ber.campanilla, 0.17); } if (!mad.cirio) { mad.cirio = cirio(); mad.cirio.position.set(-0.02, 0.06, 0.34); mad.char.root.add(mad.cirio); } mad.setPose('hold'); RIDE = S;
+  const [, , ber, fac, mad] = M.map(m => m.a); if (!ber.campanilla) { ber.campanilla = campanilla(); ber.char.root.add(ber.campanilla); } if (!mad.cirio) { mad.cirio = cirio(); mad.cirio.position.set(-0.13, 0.05, 0.36); mad.char.root.add(mad.cirio); } manos(mad, R => { mano(R, 'R', [-0.15, 1.2, 0.33], [-0.8, -0.7, -0.3], 0.75); mano(R, 'L', [-0.07, 0.99, 0.35], [0.8, -0.7, -0.2], 0.75); }); RIDE = S;
+  for (const [m, z] of [[M[0], -0.16], [M[1], 0.16]]) manos(m.a, R => { for (const q of [1, -1]) mano(R, q > 0 ? 'L' : 'R', [q * 0.375, 0.8, z], [q * 0.8, -0.1, -0.7], 0.8); });      // the poles of the bier
+  manos(ber, R => { const u = S.reza && S.t < 1.3 ? Math.min(1, S.t * 5, (1.3 - S.t) * 5) : 0, z = Math.sin(S.t * 22) * u; mano(R, 'R', [-0.27 + 0.05 * z, lerp(0.92, 1.25, u), lerp(0.16, 0.42, u)], [-0.6, -0.8, -0.3], 0.8); const h = ber.char.handR.getWorldPosition(_t); R.worldToLocal(h); ber.campanilla.position.set(h.x, h.y - 0.19, h.z); ber.campanilla.rotation.set(0.1, 0, 0.55 * z); });
   // she lies on her back with the feet in front; q lifts her to the floor on the side of the court
   const root = pl.char.root, own = pl.char.update, mine = () => S.dentro && S.on && g.eng.world === w;
-  pl.char.update = (dt, s) => { if (!mine()) { free(); return pl.char.update(dt, s); } const q = sst(S.q), y = Math.atan2(f.x, f.z), k = 0.02 * Math.sin(S.s * 7.2); root.rotation.order = 'YXZ'; root.rotation.set(-PI / 2 * (1 - q), y - q * PI / 2, 0); root.position.set(c.x + f.x * 0.8 * (1 - q) + r.x * 0.9 * q, lerp(1.02 + k * 0.4, 0, q) + 0.5 * Math.sin(q * PI), c.z + f.z * 0.8 * (1 - q) + r.z * 0.9 * q); own(dt, { ...s, vel: ZERO, wish: ZERO, acc: null, speed: 0, grounded: true, vy: 0, pose: null, ground: null, look: null }); };
-  Object.defineProperty(pl, 'head', { configurable: true, get() { return mine() ? at(-0.7, 0, 1.12) : V(pl.vis.x, pl.vis.y + 1.55, pl.vis.z); } });
+  pl.char.update = (dt, s) => { if (!mine()) { free(); return pl.char.update(dt, s); } const q = sst(S.q), y = Math.atan2(f.x, f.z), k = 0.02 * Math.sin(S.s * 7.2); root.rotation.order = 'YXZ'; root.rotation.set((-PI / 2 + 0.05) * (1 - q), y - q * PI / 2, 0); root.position.set(c.x + f.x * 0.8 * (1 - q) + r.x * 0.9 * q, lerp(1.035 + k * 0.4, 0, q) + 0.5 * Math.sin(q * PI), c.z + f.z * 0.8 * (1 - q) + r.z * 0.9 * q); own(dt, { ...s, vel: ZERO, wish: ZERO, acc: null, speed: 0, grounded: true, vy: 0, pose: null, stance: 'echada', ground: null, look: null }); };
+  Object.defineProperty(pl, 'head', { configurable: true, get() { return mine() ? at(-0.8, 0, 1.2) : V(pl.vis.x, pl.vis.y + 1.55, pl.vis.z); } });
   const free = suelta = () => { pl.char.update = own; delete pl.head; root.rotation.set(0, pl.yaw, 0, 'XYZ'); if (pl.pose === 'echada') pl.setPose(null); if (suelta === free) suelta = null; };
   /** In or out of the blanket, at once. */
   S.echa = on => { S.dentro = on; S.fuera = !on; S.q = 0; S.ve = 0; S.visto = false; bulto.visible = on; hueco.visible = !on; if (on) { if (pl.char.update === own) { S.on = false; suelta?.(); const n = comitiva(g, S.s); Object.assign(n, { veces: S.veces, rezo: S.rezo, turnos: S.turnos, top: S.top }); return n; } pl.setPose('echada'); } return S; };
@@ -132,7 +149,7 @@ function comitiva(g, s0) {
     S.v += clamp((go ? S.top : 0) - S.v, -1.6 * dt, 0.7 * dt); S.s += S.v * dt;
     C.at(S.s + 1.0, a); C.at(S.s - 1.0, b); c.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); f.set(a.x - b.x, 0, a.z - b.z).normalize(); r.set(-f.z, 0, f.x);
     const k = Math.sin(S.s * 7.2) * clamp(S.v * 2); B.position.set(c.x, 0.82 + k * 0.008, c.z); B.rotation.set(0, Math.atan2(f.x, f.z), 0.012 * Math.sin(S.s * 3.6), 'YXZ');
-    for (const m of M) { C.at(S.s + m.ds + 0.35, a); C.at(S.s + m.ds - 0.35, b); t.set(a.x - b.x, 0, a.z - b.z).normalize(); C.at(S.s + m.ds, a); m.a.riel.go(a.x - t.z * m.side, a.z + t.x * m.side, Math.atan2(t.x, t.z), dt); m.a.look = S.reza ? V(m.a.pos.x + t.x * 0.8, 0.5, m.a.pos.z + t.z * 0.8) : null; }
+    for (const m of M) { C.at(S.s + m.ds + 0.35, a); C.at(S.s + m.ds - 0.35, b); t.set(a.x - b.x, 0, a.z - b.z).normalize(); C.at(S.s + m.ds, a); m.a.riel.go(a.x - t.z * m.side, a.z + t.x * m.side, Math.atan2(t.x, t.z), dt); m.a.look = m.a.talk && m.a !== mad && m.a !== ber && S.dentro ? pl.head : S.reza ? V(m.a.pos.x + t.x * 0.8, 0.5, m.a.pos.z + t.z * 0.8) : null; }
     H.andasLuz.forEach((l, i) => { const q = i ? mad : null; if (q) l.pos.set(q.vis.x + Math.sin(q.yaw) * 0.34, 1.98, q.vis.z + Math.cos(q.yaw) * 0.34); else l.pos.set(c.x + f.x * 0.2, 1.62, c.z + f.z * 0.2); relight(g, l, ix[i], !!i); });
     if (S.dentro) { pl.setPose('echada'); g.eng.phys.teleportCharacter(pl.body, V(c.x + r.x * 0.9 * sst(S.q), 0.05, c.z + r.z * 0.9 * sst(S.q))); pl.prev.copy(pl.body.pos); pl.yaw = Math.atan2(f.x, f.z); }
     if (!S.cierra && S.s > 12) { S.cierra = true; g.door('calle').close(); }
@@ -144,8 +161,12 @@ function comitiva(g, s0) {
   // whoever speaks is seen from the bier or from beside it, and the picture goes along with it
   let key = null, n = 0; const cam = g.eng.cam, shot = (id, from, to, fov) => { if (key === id && cam.mode === 'cine' && cam.cine === S.cine) return true; key = id; cam.shot(from, to, { fov, cut: true }); S.cine = cam.cine; return true; };
   S.plano = { techo() { let u = 0; const t0 = g.time; return shot('techo', () => at(-0.52, 0, 1.2), () => { u = sst((g.time - t0 - 2.2) / 3.4); return at(lerp(0.35, 3.2, u), 0.04, lerp(4.6, 1.75, u)); }, 62); } };
-  const film = sp => sp === pl && !S.dentro ? shot('ella', () => { const h = pl.head, d = V(9.3 - h.x, 0, 17.2 - h.z).normalize(); pl.faceTo = Math.atan2(d.x, d.z); return h.addScaledVector(d, 1.7).add(V(-d.z * 0.5, 0.02, d.x * 0.5)); }, () => pl.head, 38) : sp === pl ? (n++ % 2 ? shot('espe2', () => at(-0.35, 0.92, 1.42), () => at(-0.62, 0, 1.14), 40) : shot('espe', () => at(0.55, 0.3, 1.95), () => at(-0.62, 0, 1.12), 40)) : sp === fac ? shot('fac', () => at(-0.55, 0.42, 1.22), () => fac.head.add(V(0, -0.02, 0)), 46) : sp === ber ? shot('ber', () => at(5.3, 0.75, 1.62), () => ber.head.add(V(0, -0.22, 0)), 40) : sp === mad ? shot('mad', () => at(-1.55, 0.55, 1.55), () => mad.head.add(V(0, 0.06, 0)), 44) : false;
-  for (const m of M) m.a.film = film; pl.film = film; S.guia = () => { const q = at(-1.55, 0.55, 1.55); w.points.camCortejo.copy(q); };
+  const via = (ds, side, y) => { C.at(S.s + ds + 0.3, a); C.at(S.s + ds - 0.3, b); t.set(a.x - b.x, 0, a.z - b.z).normalize(); C.at(S.s + ds, a); return V(a.x - t.z * side, y, a.z + t.x * side); };      // a place on the road itself: no wall can be there
+  const film = sp => sp === pl && !S.dentro ? shot('ella', () => { const h = pl.head, d = V(9.3 - h.x, 0, 17.2 - h.z).normalize(); pl.faceTo = Math.atan2(d.x, d.z); return h.addScaledVector(d, 1.7).add(V(-d.z * 0.5, 0.02, d.x * 0.5)); }, () => pl.head, 38)
+    : sp === pl ? (n++ % 2 ? shot('espe2', () => at(-0.42, 0.78, 1.62), () => at(-0.76, 0, 1.16), 36) : shot('espe', () => at(0.28, 0.22, 1.98), () => at(-0.74, 0, 1.13), 36))
+    : sp === fac ? shot('fac', () => at(0.95, 0.74, 1.52), () => fac.head.add(V(0, -0.09, 0)), 36) : sp === ber ? shot('ber', () => via(5.6, 0.35, 1.5), () => ber.head.add(V(0, -0.2, 0)), 34)
+    : sp === mad ? shot('mad', () => via(-1.95, 0.62, 1.6), () => mad.head.add(V(0, -0.02, 0)), 46) : false;
+  for (const m of M) m.a.film = film; pl.film = film; S.guia = () => { w.points.camCortejo.copy(via(-1.95, 0.62, 1.6)); };
   S.fin = () => { S.on = false; pl.film = null; for (const m of M) m.a.film = null; suelta?.(); };
   return S;
 }
@@ -247,7 +268,7 @@ export default {
       setup(g) { if (!aqui(g, 'sopa')) return; irse(g); sinAndas(g); sala(g); madeja(g, V(20.2, 0, 30.2)); },
       async run(g) {
         g.objective('Entra en la sala', 'sala'); await g.reach('sala', { r: 1.8 });
-        let arriba = () => {}; cue(g, 'cari_sopa', () => { arriba = sienta(g, 'espe', 'asiento'); sienta(g, 'madeja', 'asientoM'); const m = g.actor('madeja'); if (!m.cuenco) { m.cuenco = cuenco(); inHand(g, 'madeja', m.cuenco, 0.03, [0, 0.03]); m.cuenco.rotation.set(0, 0, PI); } m.cuenco.visible = true; });
+        let arriba = () => {}; cue(g, 'cari_sopa', () => { arriba = sienta(g, 'espe', 'asiento'); sienta(g, 'madeja', 'asientoM'); const m = g.actor('madeja'); if (!m.cuenco) m.cuenco = lleva(g, 'madeja', cuenco(), [0.03, 0.9, 0.36]); const tz = cuenco(), pl = g.player, own = pl.char.update; tz.position.set(0.03, 0.9, 0.36); pl.char.root.add(tz); const R = pl.char.root, mia = pl.char.update = (dt, s) => { own(dt, s); mano(R, 'L', [0.08, 0.895, 0.33], [0.8, -0.7, -0.3], 0.35); }, baja = arriba; arriba = () => { baja(); tz.removeFromParent(); if (pl.char.update === mia) pl.char.update = own; }; });
         await g.cine(() => g.say('sopa')); await g.fadeOut(0.25); arriba(); g.player.faceTo = null; g.place(Object.assign(V(33.0, 0, 28.6), { yaw: -PI / 2 })); g.despawn('madeja'); madeja(g, V(34.2, 0, 28.9)); await g.fadeIn(0.4);
       } },
 
@@ -330,7 +351,7 @@ export default {
       setup(g) { if (!aqui(g, 'rosales')) return; sinAndas(g); if (g.resuming) { sala(g); sacristia(g); abre(g); libro(g, 'S'); papel(g, -1); quien(g, 'eusebio', 'eusebioS', { fixed: true }); } pintores(g); madeja(g, 'feMadeja', false); manara(g, 'manaraM'); if (g.resuming) { put(g, 'murillo', 'feMurillo'); put(g, 'valdesleal', 'feValdes'); } ortiz(g, 'ortizF', { move: true, hidden: false }); benitez(g, Object.assign(V(-2.5, 0, 6.3), { yaw: PI / 2 })); quien(g, 'facundo', 'olla', { fixed: true }); g.actor('facundo').hide(false); },
       async run(g) {
         const H = g.world.handles, pl = g.player; g.music('mendigos');
-        cue(g, 'cari_ortiz', () => { sienta(g, 'ortiz', 'asiento'); const o = g.actor('ortiz'); if (!o.cuenco) { o.cuenco = cuenco(); inHand(g, 'ortiz', o.cuenco, 0.03, [0, 0.03]); o.cuenco.rotation.set(0, 0, PI); } o.noLamp = true; put(g, 'benitez', Object.assign(V(36.1, 0, 27.0), { yaw: -PI / 2 })); g.actor('madeja').film = null; });
+        cue(g, 'cari_ortiz', () => { sienta(g, 'ortiz', 'asiento'); const o = g.actor('ortiz'); if (!o.cuenco) o.cuenco = lleva(g, 'ortiz', cuenco(), [-0.04, 0.9, 0.37], 'R'); o.noLamp = true; put(g, 'benitez', Object.assign(V(36.1, 0, 27.0), { yaw: -PI / 2 })); g.actor('madeja').film = null; });
         cue(g, 'cari_losa', () => { const t = H.tapa, x0 = t.rotation.x; g.sfx('stone_move', 'losaCano'); tween(g, 2.2, q => { t.rotation.x = lerp(x0, -1.9, sst(q)); }).catch(() => {}); });
         await g.cine(async () => { g.actor('ortiz').face(PI / 2); g.actor('benitez').face(PI / 2); await g.say('ortiz_llama'); }); pl.faceTo = null;
         g.door('jardin').open(false); const m = g.actor('manara'), j = g.actor('madeja'); m.walkTo(g.pt('manaraR'), { speed: 2.4, wait: false }); j.follow(pl, FOLLOW);
