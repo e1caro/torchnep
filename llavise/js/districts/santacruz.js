@@ -51,6 +51,7 @@ export default {
     if (!morning) { w.add(K.wall({ w: 3.5, h: 3.6, t: 0.4, zocalo: 'almagra', openings: [{ x: 0, w: 1.6, y0: 0, h: 2.6, kind: 'gap' }] }), -75.5, 10.7, 0); w.add(K.door({ w: 1.6, h: 2.6, kind: 'studded' }), -75.5, 10.7, 0); w.blocker([3.6, 8, 0.5], [-75.5, 4, 10.7]); }
 
     // street furniture and life
+    w.box('losa', [1.6, 0.02, 1.6], [34, -0.03, 120.9], 0, { collide: false, edge: false, shadow: false });      // the crack between two corners behind the scooter: the paving goes on in it
     const moto = morning ? null : A.add(P.moto({}), 4.6, 3.4, -70); A.point('moto', 3.6, 3.9, null, 120);
     A.add(P.farol({ kind: 'post2' }), -4.5, -6.6, 0); w.add(P.farol({ kind: 'post' }), -13.6, 22.4, 0); w.add(P.farol({ kind: 'post' }), -2.6, 46.6, 0); w.add(P.farol({ kind: 'post' }), 3.6, 34.2, 0); w.add(P.farol({ kind: 'post' }), -47, -42.6, 0); w.add(P.farol({ kind: 'post2' }), -13.8, -38.6, 0); w.add(P.farol({ kind: 'post' }), 1.4, 116.6, 0); w.add(P.farol({ kind: 'post' }), 14.6, 92.5, 0); w.add(P.farol({ kind: 'post' }), 14.6, -13, 0);
     w.add(P.mesa({}), -14.4, 43.4, 0); w.add(P.silla({ seed: 1 }), -13.7, 43.7, 200); w.add(P.silla({ seed: 2 }), -15.1, 43, 40); w.add(P.mesa({}), 2.4, 40.6, 0); w.add(P.silla({ seed: 3 }), 1.6, 40.2, 60);

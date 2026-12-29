@@ -20,7 +20,7 @@ const ICON = {   // fixed drawings, 24 x 24, stroked in the current colour
 };
 const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${ICON[name] ?? ''}</svg>`; return s; };   // only the fixed table above, never data
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
-const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az'); s.style.setProperty('--k', TESELA[name]); return s; };   // the same four as fired tiles
+const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az' + (name === 'perra' ? ' perra' : '')); s.style.setProperty('--k', TESELA[name] ?? 0); return s; };   // the same four as fired tiles, and the coin, which came later
 /** The photograph of a chapter's tile; raw: as it stands before its glaze, for a chapter not reached. */
 const SITIO = { ch12b: 12, ch03b: 13, ch05b: 14 };   // the place of the later ones in assets/ui/emblemas.webp (five across, four down)
 export function emblema(id, raw = false) { const i = hasTile(id) ? SITIO[id] ?? +id.slice(2) - 1 : -1; if (!(i >= 0)) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
@@ -80,7 +80,7 @@ export class UI {
     const hud = this.hudEl = el('div'); hud.id = 'hud';
     this.objEl = put(el('div', 'obj'), el('div', 'obj-k', 'Objetivo'), this.objT = el('div', 'obj-t'));
     const counts = el('div', 'counts'); this.cnt = {};
-    for (const [k, ic] of [['oranges', 'orange'], ['duende', 'duende'], ['tiles', 'tile'], ['keys', 'key']]) { const c = el('div', 'cnt c-' + ic), v = el('span', '', '0'), s = el('small'); put(c, tesela(ic), v, s); c.hidden = true; counts.append(c); this.cnt[k] = { el: c, v, s, val: null }; }
+    for (const [k, ic] of [['oranges', 'orange'], ['duende', 'duende'], ['perras', 'perra'], ['tiles', 'tile'], ['keys', 'key']]) { const c = el('div', 'cnt c-' + ic), v = el('span', '', '0'), s = el('small'); put(c, tesela(ic), v, s); c.hidden = true; counts.append(c); this.cnt[k] = { el: c, v, s, val: null }; }
     this.promptEl = el('div'); this.promptEl.id = 'prompt'; put(this.promptEl, this.promptK = el('span', 'kc'), this.promptT = el('span'));
     this.stEl = el('div'); this.stEl.id = 'stealth';
     this.stEl.innerHTML = '<div class="st-ojo"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="rgba(9,10,22,.8)"/><circle class="st-ring" cx="27" cy="27" r="24" fill="none" stroke="#ffb45e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 27 27)"/><path class="st-lid" fill="rgba(6,8,28,.6)" stroke="#efe7d6" stroke-width="1.8" stroke-linejoin="round"/><circle class="st-iris" cx="27" cy="27" r="5" fill="#ffb45e"/></svg></div>';
@@ -117,10 +117,10 @@ export class UI {
   loading(on, title, id = null, sub = '') { if (on) { this._plate(id, title, sub); this.loadTile.replaceChildren(...[emblema(id)].filter(Boolean)); this.loadT.replaceChildren(...(title ? [rotulo(title, { cols: narrow() ? 9 : 14 })] : [])); this.loadT.style.display = title ? '' : 'none'; } this.loadEl.classList.toggle('on', !!on); }
   /** The chapter's photograph (assets/placas, made by tools/pared) behind the loading screen; without it the drawn tiles stay. */
   _plate(id, title, sub) {
-    const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
+    const ch = chapterInfo(id), L = this.loadEl; L.classList.remove('foto'); L.classList.toggle('espera', !!ch); L.dataset.ch = id ?? ''; this.plateOn = false; this.plateReady = null; this.loadPic.replaceChildren(); if (!ch) return;
     this.loadAct.textContent = ch.act ? `${ch.act.name}: ${ch.act.title}` : ''; this.loadSub.replaceChildren(...String(sub ?? '').split(' · ').filter(Boolean).map((t, i) => el(i ? 'i' : 'b', '', t)));
     const pic = document.createElement('picture'), v = document.createElement('source'), img = new Image(); v.media = '(orientation: portrait)'; v.srcset = `assets/placas/${id}_v.webp`; img.alt = title ?? '';
-    this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = done; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
+    this.plateReady = new Promise(done => { img.onload = () => { if (img.isConnected) { L.classList.add('foto'); this.plateOn = true; this._plateT = performance.now(); } setTimeout(done, 420); }; img.onerror = () => { L.classList.remove('espera'); done(); }; setTimeout(done, 2500); });   // the level is built after this: building holds the page still, and the picture would come late
     img.src = `assets/placas/${id}.webp`; pic.append(v, img); const f = el('div', 'f'); f.innerHTML = numero(id, ch.epilogue ? '' : 'Capítulo ' + (ROMAN[ch.n] ?? ch.n)); f.prepend(pic); this.loadPic.append(f);
   }
   /** Leaves the chapter's photograph up long enough to be read; any key or tap goes on. */
@@ -269,7 +269,7 @@ export class UI {
     const p = el('div', 'panel libro diario'), a = el('div', 'lb-i'), d = el('div', 'lb-d'), close = () => this._pop(s), jc = el('div', 'j-counts'), c = this._counts, got = this.cx.got.size, all = this.cx.entries.length; put(p, a, d);
     put(a, plaque('p-title', 'Diario'), put(el('div', 'j-obj'), el('b', '', 'Ahora'), el('span', '', this._objective ?? 'Na por ahora.')));
     const row = (ic, txt) => put(jc, put(el('div', 'cnt'), tesela(ic), el('span', '', txt)));
-    if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`); if (c.duende != null) row('duende', `${c.duende} de duende`);
+    if (c.oranges != null) row('orange', c.oranges === 1 ? '1 naranja' : `${c.oranges} naranjas`); if (c.duende != null) row('duende', `${c.duende} de duende`); if (c.perras || this.cnt.perras.vista) row('perra', c.perras === 1 ? '1 perra' : `${c.perras} perras`);
     if (c.tilesTotal) row('tile', `${c.tiles ?? 0} de ${c.tilesTotal} azulejos perdíos`); if (c.keys) row('key', `${c.keys} de las trece llaves`);
     if (jc.children.length) put(d, el('div', 'j-k', 'Lo que llevas'), jc);
     d.append(put(Object.assign(el('div', 'p-foot'), { style: 'margin-top:auto' }), this._btn('btn', all ? `Códice  ${got} / ${all}` : 'Códice', () => this._codex(), { def: true }), this._btn('btn', 'Plano', () => this._plano()), this._btn('btn', 'Volver', close, { sfx: 'ui_back' })));
@@ -359,9 +359,9 @@ export class UI {
   counts(o = {}) {
     Object.assign(this._counts, o);
     for (const k in this.cnt) {
-      const c = this.cnt[k], v = this._counts[k]; if (v == null) continue; const hide = (k === 'keys' && !v) || (k === 'tiles' && !this._counts.tilesTotal); c.el.hidden = hide;
+      const c = this.cnt[k], v = this._counts[k]; if (v == null) continue; const hide = (k === 'keys' && !v) || (k === 'perras' && !v && !c.vista) || (k === 'tiles' && !this._counts.tilesTotal); c.el.hidden = hide;
       if (k === 'tiles') c.s.textContent = '/' + this._counts.tilesTotal;
-      if (c.val !== v) { c.v.textContent = String(v); if (c.val != null && !hide) { c.el.classList.remove('bump'); void c.el.offsetWidth; c.el.classList.add('bump'); } c.val = v; }
+      if (c.val !== v) { c.v.textContent = String(v); if (c.val != null && !hide) { c.el.classList.remove('bump'); void c.el.offsetWidth; c.el.classList.add('bump'); } c.val = v; if (v > 0) c.vista = true; }
     }
   }
   stealth(light, alert = 0) { const s = this._st; s.on = light != null; this.stEl.classList.toggle('on', s.on); if (s.on) { s.tl = clamp(light); s.ta = clamp(alert); } }
