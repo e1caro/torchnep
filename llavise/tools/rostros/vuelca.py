@@ -138,10 +138,38 @@ def change(p, old, new, n=90):
     k = k[pick]; return np.c_[old[k] / 1000 + p.o, (new[k] - old[k]) / 1000]
 
 
+@lru_cache(None)
+def neckline(sex):
+    """The clothes of the street (b_f0 ... b_m15) are cut round the neck and breast that all heads of before had in common. -> that skin (points, triangles; metres), middle z, f(angle) = how much lower than the edge of ours it ends"""
+    c = ring(sex)[1]; z0 = c[:, 2].mean(); ym = c[:, 1].mean(); ang = lambda P: np.arctan2(P[:, 0], P[:, 2] - z0); V, F, k = [], [], 0
+    for n in (('f5', 'f2', 'f7') if sex else ('m1', 'm5', 'm7', 'm10', 'm13')):
+        h = Hoy(n); T = h.tri[h.skin[h.tri].all(1)]; P = h.raw; r = np.hypot(P[:, 0], P[:, 2] - z0); ok = (P[:, 1] < ym + .10) & (r < .118 - .4 * np.clip(P[:, 1] - ym, 0, .1)); T = T[ok[T].all(1)]; V.append(P); F.append(T + k); k += len(P)      # not the hair that hung there
+    V, F = np.concatenate(V), np.concatenate(F); v = np.unique(F); A, Y = ang(V[v]), V[v, 1]; b = np.radians(np.arange(-180, 180, 7.5)); d = np.array([Y[np.abs(np.angle(np.exp(1j * (A - x)))) < .14].min() for x in b]); e = ang(c); i = np.argsort(e); gap = np.maximum(np.interp(b, e[i], c[i, 1], period=2 * np.pi) - d, 0)
+    for _ in range(3): gap = (np.roll(gap, 1) + 2 * gap + np.roll(gap, -1)) / 4
+    return V, F, z0, lambda a: np.interp(a, b, gap, period=2 * np.pi)
+
+
+def dressed(p):
+    """The neck of a street head laid on that skin, down to where it ended: into the collar, or to the edge of a wide neckline. A smooth sheet held under the jaw and at the edge, that follows the old skin in front and at the sides (behind there was hair). js/rostro.js leaves such a neck alone (`escote`)."""
+    from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import splu
+    V, F, z0, gap = neckline(p.fem); c = ring(p.fem)[1]; ym = c[:, 1].mean(); same = p.z['same']; T = same[np.concatenate([p.parts['face'], p.parts['head']])]; first = np.zeros(same.max() + 1, int); first[same[::-1]] = np.arange(len(same))[::-1]; P = p.fP[first] / 1000 + p.o; used = np.zeros(len(P), bool); used[T] = True; k = np.flatnonzero(used & (P[:, 1] < ym + .075)); now = np.full(len(P), -1); now[k] = np.arange(len(k)); q = P[k].copy(); far = dist(q, c); a = np.arctan2(q[:, 0], q[:, 2] - z0); q[:, 1] -= gap(a) * step(.05, 0, far)
+    n, f, w = nearest(V, F, q); fn = unit(np.cross(V[F[f, 1]] - V[F[f, 0]], V[F[f, 2]] - V[F[f, 0]])); d = n - q; l = np.linalg.norm(d, axis=1); ok = (l < .012) & ((l < 4e-4) | (np.abs((d * fn).sum(1)) > .85 * l)) & (np.abs(a) < 1.9) & (q[:, 1] < ym + .045); rim = far < 5e-4; top = q[:, 1] > ym + .058
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = now[E]; E = E[(E >= 0).all(1)]; E = np.unique(np.r_[E, E[:, ::-1]], axis=0); N = len(k); A = coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (N, N)).tocsr(); L = diags(np.asarray(A.sum(1)).ravel()) @ diags(1 / np.asarray(A.sum(1)).ravel()) - diags(1 / np.asarray(A.sum(1)).ravel()) @ A
+    W = np.where(top, 1e3, np.where(rim, 8., np.where(ok, .25, 1e-4))); t = q + np.where((ok & ~top)[:, None], d - fn * .0012, 0); q = splu((12 * (L.T @ L) + diags(W)).tocsc()).solve(W[:, None] * t); P[k] = q; p.fP[np.isin(same, k)] = ((P - p.o) * 1000)[same[np.isin(same, k)]]
+    m = np.flatnonzero(np.isin(same, k)); N = np.zeros((len(P), 3)); G = P[T]; n = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); [np.add.at(N, T[:, i], n) for i in range(3)]; p.fN[m] = unit(N)[same[m]]; p.P[:p.m] = p.fP[p.use]; p.N[:p.m] = p.fN[p.use]; return ok.sum(), N.shape
+
+
+def before(I, name):
+    """The head of before, laid on the common mesh: a minute or two, so it is kept (<workshop>/id/viejo_<name>.npy; delete it if that head changes)."""
+    f = f'{TALLER}/id/viejo_{name}.npy'
+    if os.path.exists(f): return np.load(f)
+    from ajusta import fit, place; from amolda import bend; hoy = Hoy(GENTE[name]['hoy'] or name); X = bend(I, bend(I, place(I, fit(I, hoy, 1.5, say=False)), hoy, soft=60, reach=14., most=9.), hoy, soft=22, reach=14., most=14.); os.makedirs(TALLER + '/id', exist_ok=True); np.save(f, X); return X
+
+
 def person(I, name):
-    p = Persona(name, I); z = p.z; X = lay(I, name)[1] if False else None; hoy = Hoy(GENTE[name]['hoy'] or name); from ajusta import fit, place; from amolda import bend; f = fit(I, hoy, 1.5, say=False); X = bend(I, bend(I, place(I, f), hoy, soft=60, reach=14., most=9.), hoy, soft=22, reach=14., most=14.); t = z['ft'][:, None]; old = X[z['fa']] * (1 - t) + X[z['fb']] * t; pu, pt, pf = pestana(I); o = p.o; P = p.P / 1000 + o; Q = pf(p.V, np.array([c for c, k in p.ojos])) / 1000 + o; QN = normals(Q, pt); cur = np.r_[np.clip(curvature(p)[p.use] * 2, 0, 1), np.full(2 * p.nb, .13)]
+    p = Persona(name, I); z = p.z; X = before(I, name); calle = name[1:].isdigit(); calle and dressed(p); t = z['ft'][:, None]; old = X[z['fa']] * (1 - t) + X[z['fb']] * t; pu, pt, pf = pestana(I); o = p.o; P = p.P / 1000 + o; Q = pf(p.V, np.array([c for c, k in p.ojos])) / 1000 + o; QN = normals(Q, pt); cur = np.r_[np.clip(curvature(p)[p.use] * 2, 0, 1), np.full(2 * p.nb, .13)]
     col = lin(np.asarray(Image.open(f'{TALLER}/piel/{name}/c.png')) / 255.); ck = [(int(u * 2048), int(v * 2048)) for u, v in ((.255, .335), (.465, .335), (.36, .20))]; mean = np.mean([col[v - 20:v + 20, u - 20:u + 20].mean((0, 1)) for u, v in ck], 0)
-    g = GENTE[name]; j = dict(pieza=g['piel'].get('pelo') is None or g['solo_pintado'], fem=bool(p.fem), files=save(name, p=P.astype(F32), n=p.N.astype(F32), q=Q.astype(F32), qn=QN.astype(F32), cur=cur.astype(F32)), eyes=[(c / 1000 + o).tolist() for c, k in p.ojos], ball=[k for c, k in p.ojos], s=p.s, cierre=p.cierre.tolist(), iris=list(g['piel']['iris']), edad=g.get('edad', .3), pest=list(g.get('pest', (1., 0., 1.) if p.fem else (.72, .55, .62))), barba=[*g['piel']['barba']['color'], g['piel']['barba']['k']] if g['piel'].get('barba') else None, skin=mean.tolist(), cambio=np.round(change(p, old, p.fP), 5).tolist(), mouth=((p.V[I.lm[62]] + p.V[I.lm[66]]) / 2000 + o).tolist(), lobes=[(p.fP[int(np.argmin(np.linalg.norm(p.fP[:, :] - q, axis=1)))] / 1000 + o).tolist() for q in lobes(p)]); json.dump(j, open(f'{OUT}/{name}.json', 'w')); print(name, 'dumped; skin', np.round(mean, 3), 'closes', np.round(p.cierre, 2))
+    g = GENTE[name]; j = dict(escote=calle, pieza=g['piel'].get('pelo') is None or g['solo_pintado'], fem=bool(p.fem), files=save(name, p=P.astype(F32), n=p.N.astype(F32), q=Q.astype(F32), qn=QN.astype(F32), cur=cur.astype(F32)), eyes=[(c / 1000 + o).tolist() for c, k in p.ojos], ball=[k for c, k in p.ojos], s=p.s, cierre=p.cierre.tolist(), iris=list(g['piel']['iris']), edad=g.get('edad', .3), pest=list(g.get('pest', (1., 0., 1.) if p.fem else (.72, .55, .62))), barba=[*g['piel']['barba']['color'], g['piel']['barba']['k']] if g['piel'].get('barba') else None, skin=mean.tolist(), cambio=np.round(change(p, old, p.fP), 5).tolist(), mouth=((p.V[I.lm[62]] + p.V[I.lm[66]]) / 2000 + o).tolist(), lobes=[(p.fP[int(np.argmin(np.linalg.norm(p.fP[:, :] - q, axis=1)))] / 1000 + o).tolist() for q in lobes(p)]); json.dump(j, open(f'{OUT}/{name}.json', 'w')); print(name, 'dumped; skin', np.round(mean, 3), 'closes', np.round(p.cierre, 2))
 
 
 def lobes(p):

@@ -3,6 +3,7 @@
 import subprocess, sys
 from acaba import Persona, unit
 from comun import *
+from gente import GENTE
 from lienzo import *
 from malla import EC
 from piel_foto import lin, srgb
@@ -59,7 +60,8 @@ def pictures(L, name, I=None):
     n = normalmap(L, p, H); near = nd.distance_transform_edt(~L.on, return_distances=False, return_indices=True); n = n[tuple(near)]; n[eye] = (0, 0, 1)
     sv = lambda x, f: Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{f}.png'); sv(srgb(c), 'color'); sv(n * .5 + .5, 'normal'); arc = np.stack([A, ro, cav], -1); sv(arc, 'arc')
     n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); xx, yy = np.abs(L.of(p.fP)[..., 0]), L.of(p.fP)[..., 1]; hole = step(.62, .25, A) * (z == 0) * step(18, 14, xx) * step(-24, -30, yy) * step(-56, -50, yy); mouth = np.where(z == 4, .16 + .84 * step(-6, 20, dp), np.where((z == 2) | (z == 3), .05 + .60 * step(-4, 27, dp), 1)) * (1 - .8 * hole)      # few triangles and no fine shade there: nostrils and the depth of the mouth are dark in the colour itself
-    fold = np.clip((blur(Hs, 3) - blur(Hs, 26)) * 3.2, -1, .5); far = blur(c, 22); c = np.where((z == 0)[..., None], far * np.clip(c / np.maximum(far, 1e-4), .2, 3) ** 1.35 * (1 + .34 * fold)[..., None] * (.86 + .14 * np.clip((A - .55) / .35, 0, 1))[..., None], c)      # phones may see it at 512 points: folds and blotches that the relief no longer shows are helped in the colour
+    who = GENTE[name]; k = np.clip(who['arrugas'].get('naso', .3) / .5, .15, 1) * (.7 if who['sex'] > 0 else 1)      # but nobody gets older by it: little on the young, less on women
+    fold = np.clip((blur(Hs, 3) - blur(Hs, 26)) * 3.2, -1, .5); far = blur(c, 22); c = np.where((z == 0)[..., None], far * np.clip(c / np.maximum(far, 1e-4), .2, 3) ** (1 + .35 * k) * (1 + .34 * k * fold)[..., None] * (1 - .14 * k * (1 - np.clip((A - .55) / .35, 0, 1)))[..., None], c)      # phones may see it at 512 points: folds and blotches that the relief no longer shows are helped in the colour
     mc = down(c * mouth[..., None], 2); arc[..., 0] *= np.where((z >= 2) & (z <= 4), mouth, 1); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
 
 
