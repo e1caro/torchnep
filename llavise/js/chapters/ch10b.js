@@ -73,7 +73,8 @@ function paredes(g) {
   for (const l of [g.eng.gfx.pKey, g.eng.gfx.pRim, g.eng.gfx.hero]) { if (!l) continue; if (!l.suyo) { l.suyo = l.updateMatrix; l.updateMatrix = function () { l.lejos?.(this.position); l.suyo.call(this); }; } l.lejos = lejos; }
 }
 /** The one mirror of the graphics card goes to what the lens can see: the floor of the courtyard, or the river. */
-function espejos(g) { const h = H(g); tick(g, 'mirror', () => { const c = g.eng.gfx.camera.position, z = c.z, W = c.y < -2 ? 'no' : c.z < 14 && c.y < 9 ? 'rio' : c.x > 2.2 && z > 17 && z < 31.5 || abs(z - 24.3) < 3.5 && c.x > -2 && h.casaAbierta ? 'patio' : c.y > 3 ? 'patio' : 'no'; if (h.where !== W) h.espejo(W); }); }
+function espejos(g) { const h = H(g); tick(g, 'mirror', () => { const c = g.eng.gfx.camera.position, z = c.z, W = c.y < -2 ? 'no' : c.z < 14 && c.y < 9 ? 'rio' : c.x > 2.2 && z > 17 && z < 31.5 || abs(z - 24.3) < 3.5 && c.x > -2 && h.casaAbierta ? 'patio' : c.y > 3 ? 'patio' : 'no'; if (h.where !== W) h.espejo(W);
+  const cine = g.eng.game.inCine > 0; if (h.brillo !== cine) { h.brillo = cine; for (const p of g.world.pickups) if (p.mesh && !p.taken) p.mesh.visible = !cine; } }); }      // and what glints on the ground keeps out of the scenes
 
 // ---------- the three locks ----------
 const CERRADURAS = [{ pins: 3, kind: 'hierro', family: 'candao', d: 3, title: 'La primera de Maniferro', id: 'ch10b/1' }, { pins: 4, kind: 'bronce', family: 'palancas', d: 3, title: 'La segunda de Maniferro', id: 'ch10b/2' }, { pins: 4, kind: 'hierro', family: 'oido', d: 3, notes: true, title: 'La tercera de Maniferro', id: 'ch10b/3' }];
@@ -189,7 +190,7 @@ export default {
             '¡QUIETA AHÍ!': () => { mo.stop(); mo.face(pl.pos); mo.fregona.modo = 'alto'; plano(g, V(17.35, 0.3, 26.3), () => V(mo.pos.x, 1.35, mo.pos.z), { fov: 46, move: [0, 0.03, 0.03] }); g.shake(0.25); },
             'con el pie en el aire': () => plano(g, V(17.4, 0.42, 23.7), V(13.8, 0.98, 24.25), { fov: 33, move: [-0.05, 0.01, 0.02] }),
             'Monipodio es altísimo': () => { mo.fregona.modo = 'planta'; const t0 = g.time; plano(g, V(mo.pos.x - 0.35, 0.42, mo.pos.z - 2.15), () => V(mo.pos.x, lerp(0.16, 1.78, sst((g.time - t0 - 0.5) / 3.6)), mo.pos.z), { fov: 40, move: [0.03, 0.12, 0] }); },
-            'Por la orilla. Pisando': () => { mo.fregona.modo = null; paso = 0; va(g, 'monipodio', P(13.55, 27.1, 180), { speed: 1.7 }); },
+            'Por la orilla. Pisando': () => { mo.fregona.modo = null; paso = 0; va(g, 'monipodio', P(13.55, 27.1, 180), { speed: 1.7 }); plano(g, V(15.35, 1.52, 25.35), () => V(mo.vis.x, 1.42, mo.vis.z), { fov: 46, move: [0.01, 0, 0.01], luz: mo }); },
             'Esto es de vuesa merced': () => { co.face(pl.pos); hurta = hurto(); hurta.position.set(-0.1, 1.09, 0.5); hurta.metro.visible = hurta.caramelo.visible = false; co.char.root.add(hurta); manos(co, R => mano(R, 'R', [-0.12, 1.06, 0.43], [-0.8, -0.8, -0.1], 0.05)); },
             'Y esto. Y el metro': () => { hurta.metro.visible = hurta.caramelo.visible = true; co.char.root.updateWorldMatrix(true, true); const c = hurta.getWorldPosition(V()); plano(g, c.clone().add(V(0.36, 0.42, 0.14)), c, { fov: 32, move: [-0.01, -0.01, 0] }); va(g, 'pipota', P(13.75, 23.25, 12), { speed: 1.5 }); },
             '¿Tienes suelto': () => { hurta?.removeFromParent(); manos(co, null); va(g, 'cortadillo', P(12.95, 25.75, 150)); pon(g, 'pipota', P(13.75, 23.25, 12)); pi.pide = 1; plano(g, V(14.75, 1.5, 24.75), () => V(pi.vis.x + 0.05, 1.32, pi.vis.z), { fov: 36, move: [-0.02, 0, 0], luz: pi }); },
@@ -272,7 +273,7 @@ export default {
       async run(g) { if (g.flag('m_rincon')) return; const it = g.world.it('rincon'); if (it) it.enabled = false; g.objective('Habla con el del rincón', 'rincon_c'); await g.use('rincon2', { at: V(23.4, 0.9, 28.7), label: 'Hablar', r: 2, icon: 'talk', from: P(22.75, 28.0) }); await escenaRincon(g); } },
 
     { id: 'ortiz_cobra', at: P(23.0, 26.9, 180),
-      setup(g) { dentro(g); casa(g, 'libro'); madeja(g, P(22.9, 27.2, 180)); },
+      setup(g) { dentro(g); casa(g, 'libro'); madeja(g, P(22.9, 27.2, 180)); const it = g.world.it('rincon'); if (it) it.enabled = false; },
       async run(g) {
         const h = H(g), pl = g.player, G = g.eng.game; g.music('sigilo'); await g.wait(0.6); va(g, 'tagarete', P(13.2, 22.05, 60), { ya: !g.actor('tagarete') }); h.ronda.on = false;
         g.shake(0.1); aside(g, 'ortiz_cobra'); const t0 = g.time; g.objective('Siéntate en el banco', V(23.6, 0.6, 24.3)); va(g, 'pipota', P(23.1, 23.6, -90), { speed: 3 }); va(g, 'monipodio', P(16.4, 28.8, 180), { speed: 2.4 }); va(g, 'rinconete', P(20.4, 28.95, 180), { speed: 2.4 }); va(g, 'maniferro', P(21.6, 28.95, 200), { speed: 2.4 }); va(g, 'chiquiznaque', P(18.4, 28.95, 170), { speed: 2.4 }); va(g, 'cortadillo', P(23.1, 22.2, -90), { speed: 2.2 });

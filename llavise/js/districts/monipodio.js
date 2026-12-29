@@ -183,7 +183,7 @@ function camara(w, H) {
   for (const [a, t] of [[172, 14], [176, 28]]) C.put('silla', X + sin(a * RAD) * 5.7 * 0.98 + 1.5, Y + 0.02, Z + cos(a * RAD) * 5.7, 90, { lean: [t, 0], tint: 0xb8c79a });      // two that were left folded against the wall
   // what they brought, along the wall
   for (const [a, f] of [[62, () => P.caja({ seed: 4 })], [112, () => P.cesta({ fruit: false, seed: 3 })], [236, () => P.barril()], [250, () => P.cantaro({ kind: 'botijo', seed: 5 })], [298, () => P.caja({ seed: 9 })]]) { const p = f(); p.userData = { ...p.userData, colliders: [] }; w.add(p, X + sin(a * RAD) * 5.72, Z + cos(a * RAD) * 5.72, a, Y); }
-  w.shaft([X, Y + 7.6, Z - 0.02], { r: 0.75, h: 7.4 }); w.pickup('tile', X - 3.0, Z + 4.9, Y, { codex: 'tile_tagarete', n: 5 }); w.pickup('duende', X + 3.8, Z - 4.5, Y); w.pickup('duende', X + 1.2, Z + 5.5, Y);
+  w.shaft([X, Y + 7.6, Z - 0.02], { r: 0.75, h: 7.4 }); w.pickup('tile', X - 3.0, Z + 4.9, Y, { codex: 'tile_tagarete', n: 5 }); w.pickup('duende', X + 3.8, Z - 4.5, Y); w.pickup('duende', X + 3.9, Z + 4.4, Y);
   const pt = (n, x, z, y, r) => w.point(n, X + x, Z + z, Y + y, r); pt('fondo', 0, -4.6, 0, 0); pt('fondoM', 1.25, -4.9, 0, 0); pt('cantaro', 0, 0.3, 0.86, 0); pt('camCabildo', 1.5, -5.4, 2.65, 0); pt('presi', 0, 4.35, 0, 180); pt('salida', 0, -5.6, 0, 180); pt('habla', 0, -1.7, 0, 0); pt('hablaM', 1.15, -2.3, 0, -15); pt('vota', -0.2, -1.05, 0, 0);
 }
 
@@ -232,7 +232,7 @@ function poblar(w, H, R) {
   mirilla(w, H);
   { const s = stall(w, 'perdidos', 0.35, 52.6, 180), k = s.anchor('keeper'); w.point('paqui', k.x, k.z, null, 180); }
   w.pickup('tile', 1.35, 10.2, 0, { codex: 'tile_troya', n: 2 });
-  for (const [x, z, y] of [[-1.0, 28.6, 0], [1.3, 14.6, 0], [0.4, 5.2, 0], [21.2, 17.7, 0.02], [13.3, 21.6, UP], [3.4, 18.4, AZ], [3.2, 39.6, AZ], [5.0, 46.2, 0]]) w.pickup('duende', x, z, y);
+  for (const [x, z, y] of [[-1.0, 28.6, 0], [1.3, 14.6, 0], [0.4, 5.2, 0], [13.7, 17.9, 0.02], [13.3, 21.6, UP], [3.4, 18.4, AZ], [3.2, 39.6, AZ], [5.0, 46.2, 0]]) w.pickup('duende', x, z, y);
   for (const [x, z, y] of [[4.2, 28.8, AZ], [11.6, 19.6, AZ], [12.4, 37.0, AZ]]) w.pickup('orange', x, z, y);
   // --- the yard and its well; the roofs
   const well = U.well(); w.add(well, WELL[0], WELL[1], 20); w.add(P.maceta({ kind: 'floor', seed: 11 }), 5.0, 41.4, 0); w.add(P.barril(), 4.6, 44.6, 0); w.add(P.tendedero?.({ len: 4.4, seed: 3 }) ?? new THREE.Group(), 9.4, 41.6, 0); w.add(P.caja({ seed: 12 }), 11.9, 46.6, 14); lamp(8.4, 3.4, 47.0, 0.55, 6.5);
