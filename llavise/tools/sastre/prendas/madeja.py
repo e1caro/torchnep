@@ -179,7 +179,7 @@ def c_pantalon(C):
     G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[dict(tj(('lino', 'b0a487')), arruga=.22)], relieve=lambda G, k, P: planc(cerca_(np.asarray(dict(G.p[k].b)['tiro']), P)[0])); from bloques import plancha as planc; from remata import enjuta; f = bajo_tunica(0); en = enjuta(C, .092, .34, .56); G.meta.update(clase='fija', orden=0, mas=dict(movil=512), mueve=lambda k, X: bajo_el_borde(X + (en(k, X) - X) * suave(.025, .085, np.abs(X[:, 0]))[:, None]), cortada=True, niveles=[(.0195, .032), (.044, .066), (.090, .130)], oculta=lambda k, X: np.maximum(X[:, 1] - .936, f(X) - np.where(X[:, 1] < .54, 9., .17 if k[:3] == 'tra' else np.interp(X[:, 1], [.72, .80, .92], [.60, .19, .080])))); return G     # the front stays whole from the hip down: the open robe shows it at every step; its top is under the sweatshirt
 
 
-CABOS = dict(cabo_a=.31, cabo_b=.245)     # the two ends of the sash, without the fringe: to the middle of the thigh
+CABOS = dict(cabo_a=.315, cabo_b=.225)     # the two ends of the sash, without the fringe: to the middle of the thigh
 
 
 def c_lazo(C):
@@ -197,9 +197,9 @@ def c_lazo(C):
     kn = en(np.array([u0]))[0]; k = np.array([kn[0], y0 - .004, kn[1]]); d = np.array([k[0], 0, k[2] - cz]); d /= np.linalg.norm(d); k = k + d * .016; e = np.array([d[2], 0, -d[0]]); up = np.array([0, 1., 0])   # knot: place, outwards, sideways (towards her back)
     if e @ [0, 0, 1] > 0: e = -e
     def cabo(gx, giro, sal, fr):
-        def pon(P): s = -P[:, 1]; f = np.clip(s / .10, 0, 1); w = .55 + .38 * f; z = np.cos(P[:, 0] / .088 * 2 * np.pi * 1.5 + fr) * (.003 + .004 * f); return k + e * (gx + P[:, 0] * w + s * giro)[:, None] + d * (sal + .012 + z + .05 * np.clip(s, 0, .35))[:, None] + up * (-.010 - s * .985)[:, None]
+        def pon(P): s = -P[:, 1]; f = np.clip(s / .10, 0, 1); w = .55 + .38 * f; z = np.cos(P[:, 0] / .066 * 2 * np.pi + fr) * (.002 + .003 * f); return k + e * (gx + P[:, 0] * w + s * giro)[:, None] + d * (sal + .012 + z + .05 * np.clip(s, 0, .35))[:, None] + up * (-.010 - s * .985)[:, None]
         return pon
-    for n_, gx, gi, sal, fr in (('cabo_a', -.026, -.06, .008, 0.), ('cabo_b', .030, .14, -.006, 1.)): l = CABOS[n_]; b, c = .027, .043; G.pieza(n_, [('alto', [(b, 0), (-b, 0)]), ('izq', [(-b, 0), (-c, -l)]), ('bajo', [(-c, -l), (c, -l)]), ('der', [(c, -l), (b, 0)])], cabo(gx, gi, sal, fr), 'ceñidor')     # two narrow tails side by side, each caught at its own place under the knot: wide and one over the other they look like an apron
+    for n_, gx, gi, sal, fr in (('cabo_a', -.028, -.08, .008, 0.), ('cabo_b', .036, .20, -.006, 1.)): l = CABOS[n_]; b, c = .019, .032; G.pieza(n_, [('alto', [(b, 0), (-b, 0)]), ('izq', [(-b, 0), (-c, -l)]), ('bajo', [(-c, -l), (c, -l)]), ('der', [(c, -l), (b, 0)])], cabo(gx, gi, sal, fr), 'ceñidor')     # two narrow tails side by side, each caught at its own place under the knot: wide and one over the other they look like an apron
     def bucle(m, largo_, cae_, sal): # out from the knot and back over itself
         def pon(P): s = P[:, 0] / largo_; a = np.pi * s; w = .32 + .68 * np.sin(a) ** .8; x = np.sin(a) ** .85 * largo_ * .43; z = np.cos(P[:, 1] / .10 * 2 * np.pi * 2) * .004; return k + e * (m * (.012 + x))[:, None] + d * (sal + .006 + .032 * (1 - np.cos(a)) / 2 + z + .010 * np.sin(a))[:, None] + up * (P[:, 1] * w - cae_ * np.sin(a) ** 2 + .004)[:, None]
         return pon
@@ -216,7 +216,7 @@ def c_lazo(C):
     def bulto(C): from scipy.spatial import ConvexHull; a, b = np.meshgrid(np.linspace(0, 2 * np.pi, 25)[:-1], np.linspace(0, np.pi, 13)[1:-1]); S = np.c_[(np.cos(a) * np.sin(b)).ravel(), np.cos(b).ravel(), (np.sin(a) * np.sin(b)).ravel()]; T = ConvexHull(S).simplices.copy(); nn = np.cross(S[T[:, 1]] - S[T[:, 0]], S[T[:, 2]] - S[T[:, 0]]); m = (nn * S[T].mean(1)).sum(1) < 0; T[m] = T[m][:, ::-1]; return k + (S[:, :1] * .017) * e + (S[:, 1:2] * .021) * up + (S[:, 2:] * .011) * d + d * .022, T
     piez = lambda B: np.array([s[2:] if s[1:2] == '_' else s for s in B['p'].astype(str)])
     def suelto(B, C): p = piez(B); X = B['X']; o = np.zeros(len(p)); m = np.char.startswith(p, 'cabo'); o[m] = suave(y0 - .035, y0 - .17, X[m, 1]); m = np.char.startswith(p, 'bucle'); o[m] = .55 * suave(.035, .085, np.abs((X[m] - k) @ e)); return o
-    G.lado = (k, d, e); G.flecos = [(n, [(-.0425, -l + .001), (.0425, -l + .001)], .045, 0) for n, l in CABOS.items()]
+    G.lado = (k, d, e); G.flecos = [(n, [(-.0315, -l + .001), (.0315, -l + .001)], .045, 0) for n, l in CABOS.items()]
     def relieve(G, k, P): return .00022 * np.sin(P[:, 1] / .0036 * 2 * np.pi) * (1 if k[:5] in ('vuelt', 'bucle') else 0) + .00022 * np.sin(P[:, 0] / .0036 * 2 * np.pi) * (k[:4] == 'cabo') + (.0009 * suave(.006, .004, np.abs((-P[:, 1]) % .030 - .015)) * suave(.13, .10, np.abs(P[:, 1] + CABOS[k])) if k[:4] == 'cabo' else 0)     # the rib of the weave; thicker bands near the ends
     G.meta = dict(capas=['madeja_c_camisa', 'madeja_c_tunica'], color=(.30, .06, .06), dobladillo=[], sobre=.003, sujeto=[sujeto], muelles=muelles, bultos=[bulto], propio0=True, rigor=2., tope0=.006, quita=('Forearm', 'Hand', 'Finger'), etapas=[dict(h=.012), dict(h=.008), dict(h=.0052)], clase='cinta', orden=3, mas=dict(peso=2, movil=768), telas=[tj(('lana', '7c2521'))], niveles=[{'*': (.0145, .0145), **{f'vuelta{i}': (.026, .0095) for i in range(3)}}, {'*': (.028, .028), **{f'vuelta{i}': (.05, .020) for i in range(3)}}, {'*': (.06, .06), **{f'vuelta{i}': (.10, .06) for i in range(3)}}], suelto=suelto, relieve=relieve, pesos=__import__('ortiz').pesos_faja, goma=lambda G, M: np.c_[np.where(M['pz'] < 3, .97, 1.), np.ones(len(M['pz']))]); return G
 
