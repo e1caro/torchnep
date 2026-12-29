@@ -85,9 +85,9 @@ export class Llano {
   }
   /** Whether anything within r of a point can be seen from where the camera is: not when walls hide the air all round it. Doors and whatever else can move hide nothing. */
   sees(x, y, z, r = 0.5) { return this.shows([x - r, y - r, z - r, x + r, y + r, z + r], x, y, z); }
-  /** Whether a thing in this box (six numbers) is worth drawing for an eye at x, y, z: not when walls hide it, nor when it is a point or two of the picture. */
+  /** Whether a thing in this box (six numbers) is worth drawing for an eye at x, y, z: not when walls hide it, nor when it is some three points of the picture (a pot beyond 20 m, an orange beyond 13). */
   shows(q, x, y, z) {
-    const r = Math.max(q[3] - q[0], q[4] - q[1], q[5] - q[2]) / 2, a = (q[0] + q[3]) / 2, b = (q[1] + q[4]) / 2, c = (q[2] + q[5]) / 2; if (r * r < ((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2) * 16e-6) return false;
+    const r = Math.max(q[3] - q[0], q[4] - q[1], q[5] - q[2]) / 2, a = (q[0] + q[3]) / 2, b = (q[1] + q[4]) / 2, c = (q[2] + q[5]) / 2; if (r * r < ((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2) * 36e-6) return false;
     const B = this.airs?.[this.spot]; if (!B) return true; const { from: f, n, size: s } = this.H.air, u = v => Math.floor(v / s), a0 = u(q[0] - f[0]), a1 = u(q[3] - f[0]), b0 = u(q[1] - f[1]), b1 = u(q[4] - f[1]), c0 = u(q[2] - f[2]), c1 = u(q[5] - f[2]);
     if (a0 < 0 || b0 < 0 || c0 < 0 || a1 >= n[0] || b1 >= n[1] || c1 >= n[2]) return true; for (let c = c0; c <= c1; c++) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const k = (c * n[0] + a) * n[1] + b; if (B[k >> 3] >> (k & 7) & 1) return true; } return false;
   }
