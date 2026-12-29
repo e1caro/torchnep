@@ -6,7 +6,7 @@ from siglo17 import tj, TELAS
 TELAS['aljuba'] = dict(peso=.34, ku=1300, kv=1500, ks=170, b=(5.5e-5, 7.5e-5), mu=.5, g=.0016)     # fine worsted wool
 TELAS['felpa'] = dict(peso=.30, ku=700, kv=800, ks=260, b=(6e-5, 6e-5), mu=.5, g=.0018)     # sweatshirt
 TELAS['zaragüelles'] = dict(peso=.17, ku=900, kv=1000, ks=80, b=(1.1e-5, 1.4e-5), mu=.45, g=.0012)
-ANIL, ORO, SEDA = '232c66', 'b89a56', '7a1a22'
+ANIL, ORO, SEDA = '242f78', 'b89a56', '7a1a22'
 
 
 def a_mujer(P):
@@ -30,10 +30,10 @@ def cose_letras(borde, h0, uni, margen=.03, dos=True):
 
 
 def aljuba(C):
-    G = Prenda('madeja_aljuba'); R = saco(C, lambda y: .017 + .016 * suave(1.38, 1.20, y) + .010 * suave(1.10, .95, y), bajo=.150, abre=.115, cadera=.945, nu=34, H=Horma(C, llena=cae_recto(C, 1.10)), frente=.050, axila=1.275, hombro=.212, a=a_mujer)
+    G = Prenda('madeja_aljuba'); R = saco(C, lambda y: .017 + .016 * suave(1.38, 1.20, y) + .018 * suave(1.08, .90, y), bajo=.150, abre=.115, cadera=.945, nu=34, H=Horma(C, llena=cae_recto(C, 1.10)), frente=.050, axila=1.275, hombro=.212, a=a_mujer)
     M = R.manga([(0, .080), (.2, .084), (.5, .085), (.8, .090), (1, .096)], fin=.955, d=.010); R.hojas(M, 1.02); R.monta(G, 'aljuba', 'aljuba', delante='abierto')
     def izq_der(p, e): b = dict((n, np.array(q)) for n, q in G.p[p].b)[e]; return b if b[0, 0] < b[-1, 0] else b[::-1]
-    G.parches = [(f'{p}_{l}', q, 1) for l in 'id' for p in ('del', 'esp') for q in cose_letras(izq_der(f'{p}_{l}', 'bajo'), .012, .0072)]
+    G.parches = [(f'{p}_{l}', q, 1) for l in 'id' for p in ('del', 'esp') for q in cose_letras(izq_der(f'{p}_{l}', 'bajo'), .012, .0115)]
     for l in 'id':
         b = izq_der(f'manga_{l}', 'puno'); G.parches += [(f'manga_{l}', q, 1) for q in cose_letras(b, .010, .0044, .012)]
         q = np.array([p for n, e in G.p[f'manga_{l}'].b for p in e]); y = b[:, 1].mean() + .285; lados = [np.array(e) for n, e in G.p[f'manga_{l}'].b if n.startswith('cos')]; x = sorted(np.interp(y, *(e[np.argsort(e[:, 1])].T[::-1])) for e in lados); G.parches += [(f'manga_{l}', q, 1) for q in cose_letras([[x[0], y], [x[1], y]], 0, .0050, .012)]
