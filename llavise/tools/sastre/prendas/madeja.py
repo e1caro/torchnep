@@ -50,7 +50,7 @@ def filo_(y): return np.interp(y, [.10, .95, 1.045, 1.18, 1.30, 1.38, 1.475], [.
 
 
 def c_tunica(C):
-    G = Prenda('madeja_c_tunica'); H = Horma(C); R = saco(C, lambda y: .021 + .010 * suave(1.40, 1.22, y) - .004 * suave(1.12, 1.05, y), bajo=.185, cadera=CINTURA, nu=42, H=H, frente=filo_, cae=pliegues(H, borde=filo_), axila=1.262, hombro=.215, a=a_mujer)
+    G = Prenda('madeja_c_tunica'); H = Horma(C); R = saco(C, lambda y: .021 + .010 * suave(1.40, 1.22, y) - .004 * suave(1.12, 1.05, y), bajo=.185, cadera=CINTURA, nu=42, H=H, frente=filo_, cae=pliegues(H, borde=filo_, medio=.12), axila=1.262, hombro=.215, a=a_mujer)
     M = R.manga([(0, .086), (.2, .092), (.5, .100), (.8, .110), (1, .115)], fin=.915, d=.013); R.hojas(M, 1.07)
     for p in (R.del_, R.esp): p.deforma(lambda u, v, x, y: (x, y + .022 * suave(-.06, .06, y - y0_(p))))     # a little length to spare over the sash
     R.del_.deforma(lambda u, v, x, y: (x + .17 * np.maximum(y0_(R.del_) - y, 0), y))     # below the sash the front edge is cut away towards the side: cut straight, the two fronts swing in and cross at the hem
@@ -78,7 +78,7 @@ def c_tunica(C):
     for k, us in (('del_i', (.10, .22, .50, .86)), ('esp_i', (.14, .40, .52, .82)), ('esp_d', (.12, .46, .60, .90)), ('del_d', (.16, .44, .56, .84))):
         b = borde(k, 'bajo'); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]; c = np.mean([q for _, e in G.p[k].b for q in e], 0)
         for u in us: P = np.array([np.interp(u * L[-1], L, b[:, i]) for i in (0, 1)]); G.llaves.append((k, (P + (c - P) / np.linalg.norm(c - P) * .005).tolist(), float(g.choice([.85, 1.05, 1.3])), int(g.choice([5, 5, 6])), float(g.uniform(-.7, .7))))
-    def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - CINTURA) < .030), 0] = .76; return o   # the sash
+    def goma(G, M): c = M['X'][M['T']].mean(1); y = c[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); z = ~np.char.startswith(n, 'manga') & (np.abs(y - CINTURA) < .030); o[z, 0] = np.where(c[z, 2] < 0, 1 - .27 * suave(.025, .065, np.abs(c[z, 0])), .76); return o   # the sash; in the middle of the back the cloth is not gathered: gathered there, it rolls over itself all the way down
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'del_{l}', 'filo']] for l in 'id'])); i = i[np.abs(X[i, 1] - CINTURA) < .035]; return i, X[i], .5     # the sash holds the two fronts where they are
     def pesos(G, F, C): # panels with the leg of their side; what hangs of a sleeve goes in with the arm only as far as there is room
         from hace import primero; from bloques import axila
