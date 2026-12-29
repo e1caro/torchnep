@@ -8,6 +8,7 @@ import { Nitido } from './nitido.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
 import * as PLIEGO from './pliego.js';
+import { gentio } from './gentio.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
 
@@ -159,6 +160,7 @@ export class Gfx {
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
     this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
+    gentio(r, this.scene);   // those down the street, all in one order
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 

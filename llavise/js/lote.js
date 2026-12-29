@@ -11,7 +11,7 @@ import { Fichas } from './fichas.js';
 const P = new Float64Array(24), _b = new THREE.Box3(), _v = new THREE.Vector3(), _s = new THREE.Matrix4(), F = new THREE.Frustum();
 let next = null;   // the list that is drawn instead of the one piece of a mesh: from just before that mesh is drawn until just after, once or twice (glass is drawn twice, back and front)
 /** The way three.js draws a piece, taught to draw a list. Without the extension the pieces go one by one, still without all that three.js does in between. */
-function teach(r) {
+export function teach(r) {
   const gl = r.getContext(); if (gl.__lote) return; gl.__lote = true; const one = gl.drawElements, many = gl.getExtension('WEBGL_multi_draw'), t = r.info.render;
   gl.drawElements = function (mode, count, type, offset) { const L = next; if (!L) return one.call(gl, mode, count, type, offset); const n = L.n; t.triangles += L.sum / 3 - count / 3; if (!n) { t.calls--; return; }
     if (many) many.multiDrawElementsWEBGL(mode, L.count, 0, type, L.at, 0, n); else for (let i = 0; i < n; i++) one.call(gl, mode, L.count[i], type, L.at[i]); };
@@ -19,6 +19,8 @@ function teach(r) {
 class List { constructor(n) { this.count = new Int32Array(n); this.at = new Int32Array(n); this.n = this.sum = 0; } put(i, n) { if (!n) return; const k = this.n; if (k === this.at.length) for (const a of ['count', 'at']) { const b = new Int32Array(k * 2 + 8); b.set(this[a]); this[a] = b; } if (k && this.at[k - 1] + this.count[k - 1] * 4 === i * 4) this.count[k - 1] += n; else { this.at[k] = i * 4; this.count[k] = n; this.n++; } this.sum += n; } clear() { this.n = this.sum = 0; } }
 // three.js draws a pane of glass twice in one go, its far side and its near side
 const take = L => () => { next = L; }, done = () => { next = null; };
+/** For others that draw with a list of their own (js/gentio.js): from now until it is called with null. */
+export const lista = L => { next = L; };
 
 export class Lote {
   constructor(world, renderer) { this.world = world; this.r = renderer; this.cells = []; this.pools = [[], []]; this.mats = new Map(); this.done = false; this.seen = []; this.hides = null; this.both = /[?&]lote=2/.test(location.search); this.twins = []; this.guests = new Map(); this.sun = [[], []]; this.room = []; this.free = []; this.bufs = []; this.casts = new Map(); this.cards = /[?&]fichas=0/.test(location.search) ? null : new Fichas(renderer); }

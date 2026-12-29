@@ -5,6 +5,7 @@
 // The bones stay what they were for everyone else: getWorldPosition and friends work their own way up from position and quaternion.
 import * as THREE from 'three';
 import { seat, moved, visit, done } from './pliego.js';
+import { guarda } from './gentio.js';
 const put = THREE.Object3D.prototype.add, _m = new THREE.Matrix4();
 
 export class Huesos {
@@ -16,7 +17,7 @@ export class Huesos {
   }
   constructor(body, skins, bones) {
     const n = bones.length, at = new Map(bones.map((b, i) => [b, i])), me = this; Object.assign(this, { body, skins, bones, n, up: Int16Array.from(bones, b => at.get(b.parent) ?? -1), L: new Float64Array(n * 12), stale: true, times: 0, moves: 0, hung: null });
-    for (const b of bones) b.add = function (...o) { me.hung = null; return put.apply(this, o); };
+    guarda(skins); for (const b of bones) b.add = function (...o) { me.hung = null; return put.apply(this, o); };
     this.sks = [...new Set(skins.map(s => s.skeleton))].map(sk => this.join(sk, at)); this.rest = body.children.filter(o => !o.isBone && !o.isSkinnedMesh);
     // the skins are drawn in the space of the figure. Whoever casts a ray on one gets the bones in the world, as three.js wants them for that
     for (const s of skins) if (this.sks.find(k => k.sk === s.skeleton).own) { s.bindMode = 'detached'; s.bindMatrixInverse.identity(); }
