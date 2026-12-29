@@ -1,0 +1,6 @@
+// node tri.mjs ch.. : triangles of each level as built (all that hangs from the world's root), BASE = address
+import { chromium } from 'playwright'; const base = process.env.BASE, b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--mute-audio'] });
+for (const ch of process.argv.slice(2)) { const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log(ch, 'ERR', String(e).slice(0, 200)));
+  try { await p.goto(`${base}/?ch=${ch}&fast=1&q=med&lote=0`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 90000 });
+    const r = await p.evaluate(() => { const S = new Map(); let inst = 0; __llavise.world.root.traverse(o => { const g = o.geometry; if (!o.isMesh || !g?.attributes?.position) return; const a = g.index ?? g.attributes.position, n = a.count / 3; if (o.isInstancedMesh) inst += n * Math.max(0, o.count); else S.set(a, n); }); return [Math.round([...S.values()].reduce((a, b) => a + b, 0) + inst), S.size]; }); console.log(process.env.NAME ?? '', ch, ...r); } catch (e) { console.log(ch, 'FAILED', String(e).slice(0, 160)); } await p.close(); }
+await b.close();

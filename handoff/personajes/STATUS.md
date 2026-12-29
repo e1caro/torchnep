@@ -4,6 +4,10 @@ State on the branch `llavise-cuerpos`, all handed over for merging. How to work 
 
 ## What there is
 - **New heads** (branch `llavise-caras`, 29 December): one common mesh for everybody, fitted from ICT-FaceKit (MIT) and worked by hand; replaces the 24 below one by one under the same file names. How they are made: `llavise/tools/rostros/README.md`; what the shader finds where: `CABEZAS.md`. Baked and in the game: all the named cast except Murillo and Irving, who wait for new hair (their old curls float off the new skull). Next: the thirty of the street (`tools/rostros/calle.py`).
+  - Paused 29 December, with the thirty people of the street (f0 ... f13, m0 ... m15) and the older Encarna finished: seen by day, by night and with the phone's set; bots of ch03, ch05b and ch12b pass. Phone 173 to 259 KB a head.
+  - After merging: `node tools/alcance.mjs` and the phone's list of ready pictures have to be made again, every street head has changed.
+  - Next: look at the street dressed, with hats, in ch03 (beat `paqui`); smooth the step beside the straps of b_f6 (`escote()` in js/rostro.js); chest of b_f5 still a little orange (tone in js/manos.js). Then new heads without painted hair (`pelo=None`) for Murillo, Irving, Remedios, Maese Pérez and Candao when their hair pieces are ready: with Tieso and La Seño they are the ones still over 300 KB on the phone (327 to 732).
+  - Not tested: expressions of `of3`, `setGlow` on the new heads, time per frame of a crowd with the new hair, a real phone.
 - **24 heads sculpted one by one** (before): the fifteen below and nine of those met on the way (Irving, Don Juan, Murillo, Valdés Leal, the water-seller, Mañara, the three weavers).
 - **A dense set** (`assets/people/hi`): real added shape, three levels of detail, finer relief. All on a computer; on a phone the lists of `tools/cuerpos/README.md`.
 - **Hands** with knuckles, tendons, creases and nails, and the skin and age of their owner. **Eyes** with a smaller iris and a glint. **Necks and collars** that rest on the shoulders.

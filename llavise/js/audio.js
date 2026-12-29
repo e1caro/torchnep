@@ -342,7 +342,7 @@ Object.assign(VR, {
 function impulse(c, dur, dec, dark, pre) { const n = Math.ceil(dur * SR), ir = c.createBuffer(2, n, SR), np = (pre * SR) | 0; for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0, lp2 = 0, e = 0; for (let i = np; i < n; i++) { const t = (i - np) / SR, k = dark[1] + (dark[0] - dark[1]) * Math.exp(-t / (dec * 0.8)); lp += ((rand() * 2 - 1) - lp) * k; lp2 += (lp - lp2) * 0.012; d[i] = (lp - lp2) * Math.exp(-t / dec) * Math.min(1, t / 0.008) * Math.min(1, (n - i) / (0.1 * SR)); e += d[i] * d[i]; } const g = 0.9 / Math.sqrt(e); for (let i = 0; i < n; i++) d[i] *= g; } return ir; }
 
 // ================================================================================================= the music
-// Recordings: original pieces of three to four minutes, played on sampled real instruments and rendered by tools/music/make_music.py into
+// Recordings: original pieces of three to five minutes, played on sampled real instruments and rendered by tools/music (banda.py) into
 // assets/music/. They stream through <audio> elements into the music bus, so a phone never holds a whole piece decoded in memory.
 // Who plays where, scene by scene, is written in tools/music/CUES.md; how a chapter asks for it, in ENGINE.md.
 //
@@ -355,14 +355,14 @@ const DIR = new URL('../assets/music/', import.meta.url).href, WAIT = 14;
 const PLACE = {
   menu: ['llavise', 'solea', 'nadie'], cuaderno: ['nadie', 'llavise', 'hilo'], arriba_noche: ['solea', 'nadie'], nadie: ['nadie', 'solea'], jueves: ['jueves', 'triana', 'mendigos'],
   abajo: ['abajo', 'hondo', 'mendigos'], muerte: ['hondo', 'abajo', 'acecho'], banos: ['banos', 'hondo'], claustro: ['claustro', 'abajo', 'hilo'], triana: ['triana', 'mendigos', 'hondo'],
-  alameda: ['triana', 'abajo', 'mendigos'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
+  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
 };
 const SCENE = {
   sigilo: ['sigilo', 'acecho'], mendigos: ['mendigos'], piedra: ['piedra'], organo: ['organo'], hilo: ['hilo'], adios: ['adios'], juicio: ['juicio'], cabeza: ['juicio'], cuelebre: ['cuelebre'], titulo: ['llavise'],
   bulla: ['jueves'], inquisicion: ['oficio'], persecucion: ['afiladores'], afiladores: ['afiladores'], sierpe_furia: ['furia'],
 };
 const CUES = { ...PLACE, ...SCENE }, URGENT = new Set(['inquisicion', 'afiladores', 'persecucion', 'sierpe_furia']);
-const NOLAYER = new Set(['oficio', 'afiladores', 'furia', 'organo', 'jueves']), IN_A = new Set(['hondo', 'banos']);   // pieces with drums of their own, or that must be heard alone; pieces on A, over which the strings (E and B) stay thin
+const NOLAYER = new Set(['oficio', 'afiladores', 'furia', 'organo', 'jueves', 'alameda', 'final']), IN_A = new Set(['banos', 'triana', 'cuelebre']);   // pieces with drums of their own, or that must be heard alone; pieces on A, over which the strings (E and B) stay thin
 const ALIAS = { sierpe: 'cuelebre' };   // the serpent under calle Sierpes turned out to be a cuélebre
 const HUSH = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';   // a hundredth of a second of nothing
 const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -474,6 +474,9 @@ export const audio = {
   available: !!AC,
   _nodes: null,
 
+  /** May this page sound before anybody has touched it? */
+  async allowed() { if (!AC) return false; const c = new AC(); try { for (let i = 0; i < 12 && c.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50)); return c.state === 'running'; } finally { c.close(); } },
+
   async init() {
     if (S.on || S.building) return; if (!AC) { console.warn('audio: this browser has no Web Audio, the game is silent'); return; }
     S.building = true;
@@ -490,7 +493,7 @@ export const audio = {
       if (S.pending) { const p = S.pending; if (S.wantBed) S.player.bed = S.wantBed; S.pending = null; audio.music(p.id, p.o); }
       for (const [name, o] of S.wantLoops) audio.loop(name, true, o); S.wantLoops.clear();
       // make every one-shot in the background, a little at a time, so that the first use of a sound never costs a frame
-      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; setTimeout(warm, 600);
+      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const boot = document.getElementById('boot'); if (boot && !boot.classList.contains('gone')) { setTimeout(warm, 500); return; } const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; setTimeout(warm, 600);
     } catch (e) { console.warn('audio: could not start, the game is silent', e); }
     S.building = false;
   },

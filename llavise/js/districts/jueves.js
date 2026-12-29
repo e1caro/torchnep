@@ -6,7 +6,7 @@
 //   and the blind pocket where Peris Mencheta widens (x -36, z -45), shut by a piece of the old wall with the condemned arch to the Calle de la Muerte
 // Not on any plan: what is inside the blocks (the Corral del Candao; the passage and Corral de los Relojes between Feria and Palacios Malaver) and the stair.
 import * as THREE from 'three';
-import { alley, wallRun, vault, stall, clutter } from './lib.js';
+import { alley, wallRun, vault, stall, clutter, cancela } from './lib.js';
 import { escribe, lienzo } from '../rotulo.js';
 import { funde } from '../objetos.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
@@ -166,7 +166,7 @@ export default {
     // ---------- the Holy Office's checkpoint, where Calle Feria leaves the crossing
     const N = framed(w, -0.4, -3.1, 0);
     if (U2?.checkpoint) for (const l of N.add(U2.checkpoint(), 4, -41.2, 0).lights) l.intensity *= 0.4; else { N.add(P.mesa({}), 2, -41, 0); N.box('madera', [3, 0.12, 0.12], [5, 1, -41.4]); N.box('madera', [0.12, 1, 0.12], [3.6, 0.5, -41.4]); N.box('madera', [0.12, 1, 0.12], [6.4, 0.5, -41.4]); }
-    N.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); w.blocker([3.6, 3, 0.4], [3.6, 1.5, -47.2]); if (U2?.banner) { N.add(U2.banner({ h: 4.4 }), 7.6, -42.6, -14); N.add(U2.banner({ h: 4.4 }), 0.6, -42.8, 12); }
+    N.blocker([3.4, 1.2, 0.3], [4, 0.6, -41.3]); cancela(w, 3.6, -47.3, 3.7, 3); if (U2?.banner) { N.add(U2.banner({ h: 4.4 }), 7.6, -42.6, -14); N.add(U2.banner({ h: 4.4 }), 0.6, -42.8, 12); }
     if (!U2?.checkpoint) for (const x of [2.4, 6.3]) N.lamp([x, 2.6, -41.9], { color: COLD, intensity: 0.45, range: 8 });      // the checkpoint brings its own lanterns
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) F.add(bz, -4.6, -12.55, 180); else { F.box('hierro', [0.42, 0.62, 0.24], [-4.6, 1.25, -12.3]); sign(F, 'Denuncias', -4.6, 1.75, -12.2, 180); }
@@ -244,7 +244,7 @@ function church(w, G, gy) {
   G.box('ladrillo', [0.9, top + 1.2 - gy - 6.9, 6.9], [x + 0.05, (top + 1.2 + gy + 6.9) / 2, -24]); G.box('piedra', [1.1, 0.3, 7.3], [x, top + 1.3, -24], 0, { collide: false }); for (const z of [-32.5, -15.5]) G.box('piedra', [1.1, 0.3, 10.4], [x, top + 0.1, z], 0, { collide: false });
   for (const z of [-37.2, -27.9, -20.1, -10.8]) { G.box('piedra', [1.5, top - 1, 0.9], [x - 0.1, (top - 1) / 2, z], 0, { nav: false }); G.box('piedra', [1.1, 0.7, 0.9], [x - 0.05, top - 0.7, z], 0, { collide: false }); }
   if (U2?.churchDoor) G.add(U2.churchDoor({ kind: 'parroquia' }), x + 0.1, -24, -90, gy); else G.add(w.U.arch({ span: 2.4, h: 4, kind: 'pointed', mat: 'piedra' }), x - 0.5, -24, -90, gy);
-  G.blocker([0.5, 6, 7], [x - 0.1, gy + 3, -24], 0, { nav: false });
+  G.blocker([0.5, 6, 7], [x + 0.5, gy + 3, -24], 0, { nav: false });      // behind the leaves, not in front of the arch
   for (const [z, r] of [[-32.5, 1.05], [-15.5, 1.05]]) { const g = new THREE.Group(), y = 9.2, t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.16, 6, 20), w.M.piedra), d = new THREE.Mesh(new THREE.CircleGeometry(r, 20), w.M.vidrio); d.position.z = 0.02; g.add(t, d); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2 * r, 0.09, 0.07), w.M.piedra); b.rotation.z = i * Math.PI / 4; b.position.z = 0.04; g.add(b); } G.add(g, x - 0.47, z, -90, y); }
   // the tower
   const tx = 23.6, tz = -40.2; G.box('ladrillo', [5, 16.5, 5], [tx, 8.25, tz], 0, { nav: false }); for (const y of [6.2, 11.4, 16.5]) G.box('piedra', [5.3, 0.3, 5.3], [tx, y, tz], 0, { collide: false });

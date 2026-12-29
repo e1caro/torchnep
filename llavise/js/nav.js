@@ -12,13 +12,16 @@ export class Nav {
 
   // boxes: [{ size, pos, quat }] as given to the physics. Every face is fed in; Recast keeps what can be walked on.
   build(boxes, { cs = 0.2, ch = 0.15, radius = 0.35, height = 1.8, climb = 0.4, slope = 48, maxAgents = 96 } = {}) {
-    const n = boxes.length, positions = new Float32Array(n * 24), indices = new Uint32Array(n * 36), v = new THREE.Vector3(), q = new THREE.Quaternion();
+    // the map is made of surfaces, so the inside of a thick wall or of a block of houses would be a room with a floor, and whoever catches up with her could land in it: shelves too low to stand between fill it
+    const shelf = b => Math.min(b.size[0], b.size[2]) > 0.8 && b.size[1] > height - 0.3 && (!b.quat || Math.abs(b.quat.x) + Math.abs(b.quat.z) < 0.01) ? Math.ceil(b.size[1] / (height - 0.3)) - 1 : 0, extra = boxes.reduce((a, b) => a + shelf(b), 0);
+    const n = boxes.length, positions = new Float32Array(n * 24 + extra * 12), indices = new Uint32Array(n * 36 + extra * 6), v = new THREE.Vector3(), q = new THREE.Quaternion(); let sv = n * 8, si = n * 36;
     const corner = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
     const faces = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3];
     boxes.forEach((b, i) => {
       if (b.quat) q.copy(b.quat); else q.identity();
       corner.forEach((c, j) => { v.set(c[0] * b.size[0] / 2, c[1] * b.size[1] / 2, c[2] * b.size[2] / 2).applyQuaternion(q); positions.set([v.x + b.pos[0], v.y + b.pos[1], v.z + b.pos[2]], i * 24 + j * 3); });
       for (let k = 0; k < 36; k++) indices[i * 36 + k] = i * 8 + faces[k];
+      for (let k = 1, m = shelf(b); k <= m; k++) { for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(x * b.size[0] / 2, b.size[1] * (k / (m + 1) - 0.5), z * b.size[2] / 2).applyQuaternion(q); positions.set([v.x + b.pos[0], v.y + b.pos[1], v.z + b.pos[2]], sv++ * 3); } for (const j of [0, 1, 2, 0, 2, 3]) indices[si++] = sv - 4 + j; }
     });
     const cfg = { cs, ch, walkableSlopeAngle: slope, walkableHeight: Math.ceil(height / ch), walkableClimb: Math.floor(climb / ch), walkableRadius: Math.ceil(radius / cs),
       maxEdgeLen: 60, maxSimplificationError: 1.2, minRegionArea: 12, mergeRegionArea: 30, maxVertsPerPoly: 6, detailSampleDist: 6, detailSampleMaxError: 1 };
