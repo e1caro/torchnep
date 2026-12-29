@@ -11,6 +11,7 @@ from mengua import FROM, M, ptr, u32p
 from junta import SPOT
 
 BUNCH, LEAST = int(os.environ.get("BUNCH", 28)), int(os.environ.get("LEAST", 6))   # triangles of a bunch; points of the picture (512 to a right angle) that a bunch must take up from somewhere in the spot
+ENOUGH, MOST = 100000, 16   # a spot with more triangles than this all round (a market, a workshop) does without the least seen bunches of its small things, up to so many points
 
 
 def zig(a): a = np.asarray(a, np.int64); return np.where(a < 0, -2 * a - 1, 2 * a).astype(np.uint64)
@@ -63,15 +64,17 @@ def main(w, out):
             a = at[t * nk + k]; q = T[a:a + n[t, k]].reshape(-1, 3)
             if len(q): order[t, k], cuts[t, k] = bunches(p, q, mats[U[u, 2]]["holes"])
     # each triangle of the picture -> its bunch; the bunches are counted piece by piece and measure by measure
-    of = np.zeros(total, np.int64); base = np.zeros((len(U), nk), np.int64); size = []; nb = 0
+    of = np.zeros(total, np.int64); base = np.zeros((len(U), nk), np.int64); size = []; small = []; nb = 0; little = np.linalg.norm(Z["box"][:, 3:] - Z["box"][:, :3], axis=1) < 1.5
     for u in range(len(U)):
         for k in range(nk):
             base[u, k] = nb; c = R[u, k, 1]
             if not c: continue
-            o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); nb += len(cut) - 1
-    size = np.concatenate(size); v = np.fromfile(w + ".vis", np.uint32); o = 0; seen = []; exact = []
+            o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); small.append(np.full(len(cut) - 1, little[u])); nb += len(cut) - 1
+    size = np.concatenate(size); small = np.concatenate(small); v = np.fromfile(w + ".vis", np.uint32); o = 0; seen = []; exact = []
     for i in range(len(keys)):
-        c = int(v[o]); tri, px = v[o + 1:o + 1 + c], v[o + 1 + c:o + 1 + 2 * c]; o += 1 + 2 * c; s = np.bincount(of[tri], px, nb); seen.append(np.flatnonzero(s >= LEAST)); exact.append(c)
+        c = int(v[o]); tri, px = v[o + 1:o + 1 + c], v[o + 1 + c:o + 1 + 2 * c]; o += 1 + 2 * c; s = np.bincount(of[tri], px, nb); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
+        if over > 0: q = L[small[L] & (s[L] < MOST)]; q = q[np.argsort(s[q], kind="stable")]; L = np.setdiff1d(L, q[:np.searchsorted(np.cumsum(size[q]), over) + 1])
+        seen.append(L)
     assert o == len(v); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
     for s in seen: ever[s] = True
     print(f"{H['place']}: {nb} bunches, {ever.sum()} ever seen with {size[ever].sum() / 1e3:.0f}k triangles; from a spot {each.mean() / 1e3:.1f}k in the mean, {np.median(each) / 1e3:.1f}k, {each.max() / 1e3:.1f}k at most ({np.mean(exact) / 1e3:.1f}k triangles really seen), {np.mean([len(s) for s in seen]):.0f} bunches; {keys[each.argmax()].tolist()}")

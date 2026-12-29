@@ -143,6 +143,7 @@ export class World {
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
     const flat = Q.level === 'low' && !LIVE && !RAYS && !/[?&]lote=/.test(location.search) ? Llano.load(id + (variant ? '_' + variant : '')) : null; await Promise.all([this.bodies(id, variant), this.gfx.light?.luz.trae(id, variant)]); this.llano = await flat;   // js/llano.js: what a phone draws of the place
+    if (this.llano) { this.lejos = await import('./aleja.js'); await this.lejos.listo(); }
   }
   async bodies(id, variant) {
     if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
@@ -185,7 +186,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
-    if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
+    this.lejos?.aleja(this.gfx.world); if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 
