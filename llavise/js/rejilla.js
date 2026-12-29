@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 
 const { min, max, floor, ceil, sqrt, PI, round, abs, hypot } = Math, K = 512, TOP = 7, GO = 1.7, LIVE = 4; export const NU = 7 + 2 * LIVE;   // K: steps of the sums for one unit of light; TOP: the most light the picture holds
-const T = { much: 1.5, far: 2.8, bend: 0.3, sky: 0.8, sun: 0.8, dawn: 1.3, day: 0.9, pool: 1, near: 9, den: -0.65 };   // measured against the medium level (llavise-tools/ligero_ajusta.mjs). much, far: a lamp of the grid falls faster than a live one, for here all of them burn at once and the street would lose its pools of light; bend: where many come together the light grows more slowly, as in an eye; sky, sun (at night the moon), dawn, day: their share; pool: the light on the floor under a lamp
+const T = { much: 1.5, far: 2.8, bend: 0.3, sky: 0.8, sun: 0.65, dawn: 1.3, day: 0.7, pool: 1, near: 9, den: -0.65 };   // measured against the medium level (llavise-tools/ligero_ajusta.mjs). much, far: a lamp of the grid falls faster than a live one, for here all of them burn at once and the street would lose its pools of light; bend: where many come together the light grows more slowly, as in an eye; sky, sun (at night the moon), dawn, day: their share; pool: the light on the floor under a lamp
 const CODE = new Uint8Array(65536), code = () => { for (let i = 0; i < 65536; i++) { const x = i / K; CODE[i] = min(255, round(sqrt(x / (1 + T.bend * x) / TOP) * 255)); } }; code();
 const FALL = new Float32Array(1025);   // of the light of a lamp with the square of the distance over its reach, without the distance itself
 for (let i = 0; i <= 1024; i++) { const q = i / 1024; FALL[i] = (1 - q * q) ** 2; }
