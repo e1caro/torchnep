@@ -120,7 +120,7 @@ export default {
     for (const [x, y, s, l] of [[6, 1.2, 3, 0], [10.6, 4.1, 4, 1], [6.4, 4.1, 6, 0]]) w.add(K.window({ w: 0.9, h: 1.4, lit: !!l, seed: s }), x, 47.15, 180, y);
     // masses round it, so that from the roofs it is a block
     const mass = (a, b, c, d, h, m = 'cal') => { w.box(m, [c - a, h, d - b], [(a + c) / 2, h / 2, (b + d) / 2], 0, { nav: false }); put('barro', [c - a - 0.5, 0.05, d - b - 0.5], [(a + c) / 2, h + 0.03, (b + d) / 2]); for (const [q, s] of [[[c - a, 0.6, 0.25], [(a + c) / 2, h + 0.3, b + 0.12]], [[c - a, 0.6, 0.25], [(a + c) / 2, h + 0.3, d - 0.12]], [[0.25, 0.6, d - b], [a + 0.12, h + 0.3, (b + d) / 2]], [[0.25, 0.6, d - b], [c - 0.12, h + 0.3, (b + d) / 2]]]) put(m, q, s); };
-    mass(x1 + 0.4, 16, 30, 36, 7.4); for (const [x, s] of [[26.2, 23], [28.5, 24]]) w.add(K.window({ w: 0.9, h: 1.2, lit: s === 24, seed: s }), x, 16, 180, 5.2); mass(x0 + 0.2, z1 + 1.8, x1 + 0.4, 36.2, 7); mass(13.0, 13.6, 24.9, 14.2, 6.4); mass(20.4, 36.2, 30, 48, 8.2);
+    mass(x1 + 0.4, 16, 30, 36, 7.4); for (const [x, s] of [[26.2, 23], [28.5, 24]]) w.add(K.window({ w: 0.9, h: 1.2, lit: s === 24, seed: s }), x, 16, 180, 5.2); mass(x0 + 0.2, z1 + 1.8, x1 + 0.4, 36.2, 7); mass(13.0, 13.6, 22.3, 14.2, 6.4); mass(20.4, 36.2, 30, 48, 8.2);
     w.blocker([0.6, 9, 16], [30.3, 4.5, 14], 0, { nav: false });
 
     // ---------- the river: the bank of Betis and the far side ----------
