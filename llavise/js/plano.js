@@ -10,19 +10,19 @@ import { rotulo } from './azulejo.js';
 
 // Every place of the story: the chapters it belongs to, whether it is Above or Below, and a line about it. (Andaluz: see STORY.md.)
 const LUGARES = {
-  santacruz: { ch: ['ch01', 'ch02', 'ch12b'], up: true, name: 'Barrio de Santa Cruz', note: 'Tu casa, tu moto y las tapas del nudo' },
+  santacruz: { ch: ['ch01', 'ch02', 'ch12b'], up: true, name: 'Barrio de Santa Cruz', note: 'Tu casa, tu moto, las tapas del nudo y el torno de las Calladas' },
   patio: { ch: ['ch01'], up: true, name: 'El patio', note: 'Aquí el plano dice que no hay na' },
-  jueves: { ch: ['ch03'], name: 'El Jueves', note: 'Debajo de la calle Feria' },
-  alameda: { ch: ['ch03b'], name: 'La Alameda de Hércules', note: 'Abajo sigue siendo laguna' },
-  muerte: { ch: ['ch04'], name: 'La Calle de la Muerte', note: 'Arriba le pusieron Susona' },
+  jueves: { ch: ['ch03'], name: 'El Jueves', note: 'Debajo de la calle Feria. Huele a calentitos' },
+  alameda: { ch: ['ch03b'], name: 'La Alameda de Hércules', note: 'Abajo sigue siendo laguna. El agua buena, la de Salud' },
+  muerte: { ch: ['ch04'], name: 'La Calle de la Muerte', note: 'Arriba le pusieron Susona. Frasquito vende altramuces' },
   banos: { ch: ['ch05'], name: 'Los Baños', note: 'Debajo de la calle Baños' },
   macarena: { ch: ['ch05b'], name: 'La Muralla', note: 'Por fuera también hay gente' },
   santaines: { ch: ['ch06'], name: 'Santa Inés', note: 'El órgano de Maese Pérez' },
-  triana: { ch: ['ch07'], name: 'Triana', note: 'Al otro lao del río enterrao' },
+  triana: { ch: ['ch07'], name: 'Triana', note: 'Al otro lao del río enterrao. Barro, en La Granada' },
   castillo: { ch: ['ch08'], name: 'El Santo Oficio', note: 'Debajo del mercao, en el castillo' },
   caridad: { ch: ['ch08b'], name: 'La Caridad', note: 'El hospital de los que no tienen quien los entierre' },
   giralda: { ch: ['ch09'], name: 'La Giralda', note: 'El Patio de los Naranjos de Abajo' },
-  sierpes: { ch: ['ch10'], name: 'Sierpes', note: 'La calle que muerde' },
+  sierpes: { ch: ['ch10'], name: 'Sierpes', note: 'La calle que muerde, y donde mejor se come' },
   arenal: { ch: ['ch11'], name: 'La Cadena', note: 'De la Torre del Oro a la otra orilla' },
   puertareal: { ch: ['ch12'], name: 'La Puerta Real', note: 'La última puerta' },
 };
