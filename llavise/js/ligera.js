@@ -4,6 +4,7 @@
 // All those sums are made beforehand, once for each place and each brightness, into a small cube of colours (32 x 32 x 32), and a point asks it once.
 // The black between scenes, the bars of the conversations and the red of a blow are sheets of the page over the canvas: they are not there while they are not seen.
 import * as THREE from 'three';
+import { Rejilla, alumbra } from './rejilla.js';
 
 const N = 32, A = 128, E = 10, { log2, pow, max, min, sqrt } = Math;   // the cube is asked for log2( c * A + 1 ) / E: fine where it is dark, and up to a light of 8
 const cube = new THREE.Data3DTexture(new Uint8Array(N * N * N * 4), N, N, N); cube.format = THREE.RGBAFormat; cube.minFilter = cube.magFilter = THREE.LinearFilter; cube.name = 'tono'; cube.needsUpdate = true; cube.clone = () => cube;   // three.js copies the values of a shader for each material: there is one cube for all
@@ -81,9 +82,11 @@ class Velos {
 /** Takes the place of the chain of passes of js/gfx.js. */
 export class Ligera {
   constructor(gfx, canvas) {
-    teach(); this.gfx = gfx; this.velos = new Velos(canvas); this.said = ''; const size = this.size = { width: 1, height: 1 };
+    teach(); alumbra(); this.gfx = gfx; this.luz = new Rejilla(gfx); this.extra = []; this.velos = new Velos(canvas); this.said = ''; const size = this.size = { width: 1, height: 1 };
     this.composer = { passes: [], inputBuffer: size, outputBuffer: size, render: () => this.with(() => gfx.renderer.render(gfx.scene, gfx.camera)), setSize() {}, dispose() {} };
   }
+  /** The lights that anybody puts in the scene stay out of it: they are worked out point by point while they burn (js/rejilla.js). */
+  takes(scene) { const add = scene.add, me = this; scene.add = function (...L) { for (const o of L) if (o.isPointLight) me.extra.push(o); else if (!o.isLight) add.call(this, o); return this; }; scene.onBeforeRender = (r, s, cam) => this.luz.pose(cam); }
   /** Before the shaders of a place are made. */
   ready(scene) { todos(scene); }
   /** Runs fn with the renderer as it is for the picture; the locks and whoever paints a picture of their own find it as they expect it. */
