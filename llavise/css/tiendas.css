@@ -1,6 +1,6 @@
 /* Shops and taverns: a picture beside each line of the shop panel, what you are living on, and the bag in the journal. */
 .panel.td { width: min(680px, 100%); }
-.td .item { grid-template-columns: 66px 1fr auto; min-height: 74px; padding: 6px 14px 7px 8px; }
+.td .item { flex: none; grid-template-columns: 66px 1fr auto; min-height: 80px; padding: 8px 52px 12px 10px; }
 .td .item .foto { grid-row: 1 / span 3; grid-column: 1; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .55)); }
 .td .item .nm { grid-column: 2; align-self: end; } .td .item .ds { grid-column: 2; align-self: start; } .td .item .no { grid-column: 2; } .td .item .cost { grid-column: 3; }
 .td .shop-list { max-height: min(56vh, 520px); overflow: auto; padding: 3px; margin: -3px; scrollbar-width: thin; scrollbar-color: rgba(217, 162, 63, .6) transparent; }
@@ -14,7 +14,7 @@ body.touch .td-ef { bottom: auto; left: 50%; top: calc(16px + env(safe-area-inse
 @media (max-height: 460px) { .td .item { min-height: 58px; grid-template-columns: 50px 1fr auto; } .td .item .foto { width: 50px; height: 50px; } .td-cartel b { font-size: 25px; } .td-cartel { bottom: 24vh; } .td-ef span { width: 34px; height: 34px; } .td-ef img { width: 27px; height: 27px; } }
 /* the bag */
 .td-n { font-style: normal; font-size: 14px; color: #d8c9a4; margin-left: 9px; }
-.tl .item .cost { font-style: italic; font-size: 15px; white-space: nowrap; } .tl .item.owned .cost { color: #cfc19c; }
+.tl .item .cost { font-style: italic; font-size: 15px; white-space: nowrap; } .tl .item.owned .cost { color: var(--sepia); }
 .tl .tl-na { padding: 22px 6px; color: #d8c9a4; font-size: 18px; }
 /* table football */
 .td-gol { position: absolute; left: 50%; bottom: 23vh; transform: translateX(-50%); width: min(460px, 78vw); height: 20px; border-radius: 10px; background: #1c5a34; box-shadow: 0 0 0 3px #caa766, 0 6px 18px rgba(0, 0, 0, .6); pointer-events: none; }
