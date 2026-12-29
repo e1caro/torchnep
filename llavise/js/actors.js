@@ -36,7 +36,7 @@ export class Actor {
     if ((p.x - w.x) ** 2 + (p.z - w.z) ** 2 > 0.03 || Math.abs(p.y - w.y) > 0.03) { const h = this.floor(p.x, p.z, p.y - 0.4), d = h == null ? 0 : h - p.y; w.x = p.x; w.y = p.y; w.z = p.z; w.d = d < 0.02 && d > -0.22 ? d : 0; }
     return w.d;
   }
-  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); this.vis.y += this.sole(); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } if (this.block) { const c = this.eng.nav.closest(p); if (c) this.block.teleport(c); } this.was.copy(this.pos); this.stop(); this.place(); return this; }
+  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); this.vis.y += this.sole(); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.riel) this.riel.teleport(this.pos); else if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } if (this.block) { const c = this.eng.nav.closest(p); if (c) this.block.teleport(c); } this.was.copy(this.pos); this.stop(); this.place(); return this; }
   hide(on = true) { if (on !== this.hidden) for (const a of [this.agent, this.block]) if (a) try { a.updateParameters({ radius: on ? 0.01 : this.radius * 0.9, separationWeight: on || a === this.block ? 0 : 1.2 }); } catch (e) { /* gone */ } this.hidden = on; this.char.root.visible = !on; return this; }   // who is not there takes no room
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } return this; }
   face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
@@ -107,7 +107,7 @@ export class Actor {
   /** The body takes its pose. Whoever was out of view for a while goes through what they missed, in a few strides. */
   move() {
     if (this.lag <= 0) return; const far = this.far, few = this.sys.turns.few, big = few ? 0.26 : 0.1, n = this.eng.fast ? 1 : Math.min(few ? 2 : 6, Math.max(1, Math.ceil(this.lag / big - 0.01))), step = Math.min(big, this.lag / n); this.lag = 0;
-    for (let i = 0; i < n; i++) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
+    for (let i = 0; i < n; i++) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, silla: !!this.o.silla, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
   get head() { const p = this.pose, s = p && p !== 'hold' && p !== 'listen' && p !== 'point' ? this.skull() : null; return s ? V(this.vis.x + s.x, this.vis.y + s.y, this.vis.z + s.z) : V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
   /** Whoever sits, kneels or lies has the head somewhere else: where the bone is, measured from the feet, ten times a second. */
