@@ -207,8 +207,15 @@ export class Steam {
   constructor(tx, max) {
     this.N = max; this.P = []; this.free = Array.from({ length: max }, (_, i) => i); this.S = []; this.lamps = []; this.t = 0; this.R = rng(17); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.w = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); for (const k of [this.a, this.b, this.w]) k.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', this.a); g.setAttribute('aQ', this.b); g.setAttribute('aW', this.w); g.instanceCount = 0;
     this.mat = new THREE.ShaderMaterial({ name: 'est_vapor', transparent: true, depthWrite: false, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, sky: { value: new THREE.Color(0x8fa6e8) }, air: { value: new THREE.Color(0x3a4568) }, k: { value: 1 } }]),
-      vertexShader: `attribute vec4 aP, aQ; attribute vec3 aW; varying vec2 vU; varying float vA, vY, vS; varying vec3 vW; varying float vD; varying float vR; void main(){ float c = cos(aQ.x), s = sin(aQ.x); vec4 m = viewMatrix * vec4(aP.xyz, 1.0); vec2 p = mat2(c, s, -s, c) * position.xy * aP.w; m.xy += p; vD = -m.z; float f = aQ.z; vU = (vec2(mod(f, 4.0), 3.0 - floor(f / 4.0)) + position.xy * 0.485 + 0.5) / 4.0; vA = aQ.y; vS = aQ.w; vW = aW; vR = aQ.x; vec4 w = inverse(viewMatrix) * m; vY = w.y; gl_Position = projectionMatrix * m; }`,
-      fragmentShader: `uniform sampler2D map; uniform vec3 sky, air, fogColor; uniform float k, fogDensity; varying vec2 vU; varying float vA, vY, vD, vS, vR; varying vec3 vW; void main(){ vec4 t = texture2D(map, vU); float up = mix(t.g, t.r, 0.5 + 0.5 * cos(vR)); float dn = mix(t.r, t.g, 0.5 + 0.5 * cos(vR)); float a = t.a * vA * smoothstep(0.35, 2.6, vD) * smoothstep(-0.28, 0.5, vY); if (a < 0.004) discard; vec3 c = sky * up * vS + air * (0.35 + 0.65 * t.b) + vW * (0.25 * t.b + 0.9 * dn + 0.25 * up); float f = 1.0 - exp(-fogDensity * fogDensity * vD * vD); c = mix(c, fogColor, f); gl_FragColor = vec4(c * k, a);
+      vertexShader: `attribute vec4 aP, aQ; attribute vec3 aW; varying vec2 vU; varying float vA, vY, vS; varying vec3 vW; varying float vD; varying float vR;
+#include <fog_pars_vertex>
+void main(){ float c = cos(aQ.x), s = sin(aQ.x); vec4 m = viewMatrix * vec4(aP.xyz, 1.0); vec2 p = mat2(c, s, -s, c) * position.xy * aP.w; m.xy += p; vD = -m.z; float f = aQ.z; vU = (vec2(mod(f, 4.0), 3.0 - floor(f / 4.0)) + position.xy * 0.485 + 0.5) / 4.0; vA = aQ.y; vS = aQ.w; vW = aW; vR = aQ.x; vec4 w = inverse(viewMatrix) * m; vY = w.y; gl_Position = projectionMatrix * m; vec4 mvPosition = m;
+#include <fog_vertex>
+}`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 sky, air; uniform float k; varying vec2 vU; varying float vA, vY, vD, vS, vR; varying vec3 vW;
+#include <fog_pars_fragment>
+void main(){ vec4 t = texture2D(map, vU); float up = mix(t.g, t.r, 0.5 + 0.5 * cos(vR)); float dn = mix(t.r, t.g, 0.5 + 0.5 * cos(vR)); float a = t.a * vA * smoothstep(0.35, 2.6, vD) * smoothstep(-0.28, 0.5, vY); if (a < 0.004) discard; vec3 c = sky * up * vS + air * (0.35 + 0.65 * t.b) + vW * (0.25 * t.b + 0.9 * dn + 0.25 * up); gl_FragColor = vec4(c * k, a);
+#include <fog_fragment>
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });

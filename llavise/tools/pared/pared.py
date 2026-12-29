@@ -29,6 +29,7 @@ MOODS = {
     'ch08b': dict(wall=(.66, .60, .50), old=OCHRE, dado=(.05, .10, .24), world=((.03, .04, .10), .5), farol=0, key=((.44, .56, 1), 1150, 3.5, -5, 4.7, 'reja', 1, .03), candle=(-.88, .46, 24), pot=0),
     'ch09': dict(wall=(.74, .52, .32), old=STONE, dado=(.52, .27, .12), world=((.30, .26, .42), .55), farol=0, key=((1, .60, .26), 5200, -5.6, -4.2, 2.5, 'hojas', 1.25, .03), pot=1),
     'ch10': dict(wall=LIME, old=(.45, .50, .36), dado=(.12, .26, .15), world=((.12, .17, .15), .6), farol=0, key=((1, .84, .52), 5200, 2.2, -4.2, 5.6, 'toldo2', 1, .02), pot=1),
+    'ch10c': dict(wall=(.58, .29, .19), old=LIME, dado=(.045, .09, .26), world=((.05, .08, .20), .55), farol=44, key=((.50, .66, 1), 2300, 1.8, -5, 4.4, 'cercha', 1.15, .02), pot=0),
     'ch11': dict(wall=(.44, .47, .50), old=STONE, dado=(.05, .10, .15), world=((.03, .06, .13), .6), farol=0, key=((.46, .64, 1), 1500, -3.4, -5, 4.8, None, 1, .04), under=((.30, .72, 1), 60), pot=0),
     'ch12': dict(wall=(.40, .36, .33), old=STONE, dado=(.09, .07, .07), world=((.03, .035, .07), .55), farol=0, key=((1, .74, .40), 1900, 3.4, -4.6, 4.4, 'rendija', 1, .04), name=80, pot=0),
     'ch12b': dict(wall=LIME, old=OCHRE, dado=OCHRE, world=((.40, .62, 1), .75), farol=0, key=((1, .93, .80), 5400, -2.8, -4.4, 6.0, 'hojas', .8, .012), pot=1),
@@ -457,6 +458,12 @@ def pattern(kind):
         g = np.min(np.abs(x[..., None] + .006 * np.sin(y * 7)[..., None] - w), -1)
         b = np.min(np.abs(x[..., None] - (w[:-1] + np.diff(w) * r.uniform(.35, .65, 14))), -1)
         a *= (.055 + (g < .0042) + .5 * (b < .0016) + ((np.abs(x - .5) < .285) & (np.abs(y - .5) < .10)))[..., None].clip(0, 1)
+    elif kind == 'cercha':                      # the glass end of a railway station: a fan of iron bars, and the mullions under it
+        u, v = x - .5, y - .40
+        R, t = np.hypot(u, v), np.arctan2(v, u)
+        up = v > 0
+        k = np.where(up, np.minimum(np.abs(((t / math.pi * 14) % 1) - .5) / 14 * math.pi * np.maximum(R, .06), np.min(np.abs(R[..., None] - np.array([.12, .24, .36, .455])), -1)), np.minimum(np.abs(((x * 15.4) % 1) - .5) / 15.4, np.min(np.abs(y[..., None] - np.array([.40, .22, .06])), -1)))
+        a *= (.03 + (k > .0052) * np.where(up, R < .46, np.abs(u) < .46))[..., None].clip(0, 1)
     elif kind == 'rendija':
         a *= (np.abs(x - .5 - .012 * np.sin(y * 9)) < .10 + .10 * (1 - y))[..., None] + .02
     return np.concatenate([a, np.ones((n, n, 1), np.float32)], -1).astype(np.float32)
