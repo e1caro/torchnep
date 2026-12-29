@@ -262,6 +262,51 @@ export function aperos(M, Build) {
     return b.group('tapia');
   };
 
+  /** The little door of a secret, hung on a panel: its back at z 0, its middle at y 0. A frame, a leaf of boards with a raised field, strap hinges that end in a leaf, and a lock plate with its keyhole at the right. */
+  P.portezuela = ({ w = 0.7, h = 0.86, seed = 1 } = {}) => {
+    const b = new Build(), W = M.maderaClara, F = 0.055, e = pick(0.002, 0.004, 0.007), n = 3, iw = w - 2 * F - 0.008, ih = h - 2 * F - 0.008;
+    for (const s of [-1, 1]) { b.add(W, tabla(F, h, 0.085, seed + s, e), s * (w - F) / 2, 0, 0.0425); const g = tabla(F, w - 2 * F, 0.08, seed + s + 4, e); b.add(W, g, 0, s * (h - F) / 2, 0.04, 0, 0, PI / 2); }
+    for (let i = 0; i < n; i++) b.add(W, tabla(iw / n - 0.003, ih, 0.04, seed + i + 9, e * 0.7), (i - (n - 1) / 2) * iw / n, 0, 0.034 + 0.002 * (i % 2)); if (plain()) return b.group('portezuela');
+    const z = 0.056, H = M.hierro, B = M.bronce, L = iw * 0.72; for (const s of [-1, 1]) { const y = s * ih * 0.33, x0 = -iw / 2 - 0.03, P1 = [], k = half() ? 1 : 5; for (const t of [1, -1]) { const Q = [[x0, 0.021], [x0 + L * 0.74, 0.015], [x0 + L * 0.79, 0.012], ...Array.from({ length: k * 2 + 1 }, (_, i) => { const a = i / (k * 2) * PI; return [x0 + L * (0.89 - 0.09 * cos(a)), 0.013 + 0.021 * sin(a)]; }), [x0 + L * 1.02, 0.006]]; P1.push(...(t > 0 ? Q : Q.reverse().map(([x, v]) => [x, -v]))); } P1.push([x0, -0.021]); const O = P1.filter((p, i) => !i || Math.hypot(p[0] - P1[i - 1][0], p[1] - P1[i - 1][1]) > 1e-4).reverse(); if (O.length > 3 && Math.hypot(O[0][0] - O[O.length - 1][0], O[0][1] - O[O.length - 1][1]) < 1e-4) O.pop();
+      b.add(H, chapa(O, 0.0055, 0.0014), 0, y, z); for (const u of [0.12, 0.36, 0.6, 0.89]) b.add(H, clavo(0.0085, 0.006), x0 + L * u, y, z + 0.005); b.add(H, lathe([[0.0004, -0.034], [0.009, -0.034], [0.0105, -0.03], [0.0105, 0.03], [0.009, 0.034], [0.0004, 0.034]], pick(5, 8, 18), { sub: 1 }), x0 + 0.004, y, z + 0.006); }
+    // the lock plate: a shield with a keyhole that is really a hole, and the light of nobody behind it
+    const kx = iw / 2 - 0.085, S = new THREE.Shape([[-0.05, 0.075], [-0.05, -0.03], [-0.036, -0.066], [0, -0.092], [0.036, -0.066], [0.05, -0.03], [0.05, 0.075], [0.022, 0.066], [0, 0.082], [-0.022, 0.066]].reverse().map(p => new THREE.Vector2(...p))), m = half() ? 6 : 16, K = new THREE.Path([...Array.from({ length: m + 1 }, (_, i) => { const a = -PI * 0.3 + i / m * PI * 1.6; return new THREE.Vector2(0.0085 * cos(a), 0.012 + 0.0085 * sin(a)); }), new THREE.Vector2(-0.0062, -0.022), new THREE.Vector2(0.0062, -0.022)]); S.holes.push(K);
+    const g = new THREE.ExtrudeGeometry(S, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelOffset: -0.0016, bevelSegments: half() ? 1 : 2 }); g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i)); b.add(B, g, kx, 0, z + 0.001); b.add(M.negro, cuboid(0.022, 0.044, 0.002, 0.0005), kx, 0, z - 0.0002); for (const [x, y] of [[-0.039, 0.062], [0.039, 0.062], [-0.03, -0.056], [0.03, -0.056]]) b.add(B, clavo(0.0055, 0.004), kx + x, y, z + 0.006);
+    return b.group('portezuela');
+  };
+  /** The pan of a big scale let into the floor, s across, its top at y 0.045: an iron frame with mitred corners and bolts, a brass fillet and a field of boards. */
+  P.plato = ({ s = 1.96, seed = 1 } = {}) => {
+    const b = new Build(), f = 0.1, e = pick(0.002, 0.003, 0.005), N = pick(5, 7, 9), q = s - 2 * f - 0.05;
+    for (let k = 0; k < 4; k++) { const a = k * PI / 2, r = new THREE.Matrix4().makeRotationY(a), side = (S, w, t, mat, y) => { const g = chapa([[-S / 2, 0], [S / 2, 0], [S / 2 - w, w], [-S / 2 + w, w]], t, min(e, t * 0.3)).rotateX(-PI / 2).translate(0, y, S / 2).applyMatrix4(r); b.add(mat, g, 0, 0, 0); }; side(s, f, 0.034, M.hierro, 0); side(s - 2 * f, 0.022, 0.041, M.bronce, 0);
+      if (!plain()) for (let i = 0; i < (half() ? 3 : 6); i++) { const u = (i / (half() ? 2 : 5) - 0.5) * (s - 0.12), g = clavo(0.017, 0.007).rotateX(-PI / 2).translate(u, 0.034, s / 2 - f * 0.5).applyMatrix4(r); if (i < (half() ? 2 : 5)) b.add(M.hierro, g, 0, 0, 0); } }
+    for (let i = 0; i < N; i++) { const g = tabla(q / N - 0.005, q, 0.03, seed + i, e).rotateX(-PI / 2); b.add(M.madera, g, (i - (N - 1) / 2) * q / N, 0.026 + 0.0015 * dice(i, 4, seed), 0); if (!plain()) for (const z of [-1, 1]) for (const x of [-0.05, 0.05]) b.add(M.hierro, clavo(0.008, 0.003), (i - (N - 1) / 2) * q / N + x, 0.0415, z * (q / 2 - 0.09), -PI / 2); }
+    return b.group('plato');
+  };
+  /** A lever on a post, 1.24 high: an iron shoe bolted to the floor, a squared post, and a brass arm across X held in an iron yoke. */
+  P.palanquera = ({ seed = 1 } = {}) => {
+    const b = new Build(), k = pick(6, 9, 24); b.add(M.hierro, cuboid(0.24, 0.018, 0.24, 0.004), 0, 0.009, 0); b.add(M.madera, tabla(0.098, 1.16, 0.098, seed, pick(0.002, 0.007, 0.012)), 0, 0.59, 0); for (const y of [0.09, 1.02]) b.add(M.hierro, cuboid(0.108, 0.045, 0.108, 0.005), 0, y, 0); if (plain()) { b.add(M.bronce, cuboid(0.34, 0.05, 0.05, 0.004), 0, 1.2, 0); return b.group('palanquera'); }
+    for (const x of [-0.092, 0.092]) for (const z of [-0.092, 0.092]) b.add(M.hierro, clavo(0.012, 0.008), x, 0.018, z, -PI / 2);
+    // a yoke of two cheeks bolted to the post holds the arm by its middle
+    const Y = [[-0.036, 1.0], [0.036, 1.0], [0.036, 1.12], [0.027, 1.19], [0.022, 1.222], [0.009, 1.236], [-0.009, 1.236], [-0.022, 1.222], [-0.027, 1.19], [-0.036, 1.12]]; for (const s of [-1, 1]) { b.add(M.hierro, chapa(Y, 0.009, 0.0018), 0, 0, s * 0.054 - 0.0045); for (const y of [1.055, 1.125]) b.add(M.hierro, clavo(0.0105, 0.008), 0, y, s * 0.0585, 0, s < 0 ? PI : 0); b.add(M.hierro, clavo(0.014, 0.011), 0, 1.2, s * 0.0585, 0, s < 0 ? PI : 0); } b.add(M.hierro, lathe([[0.0085, -0.054], [0.0085, 0.054]], pick(4, 6, 14), { sub: 1 }), 0, 1.2, 0, PI / 2);
+    const R = [[0.0004, -0.17], [0.017, -0.168], [0.022, -0.16], [0.02, -0.148], [0.0145, -0.14], [0.018, -0.12], [0.0205, -0.095], [0.0185, -0.07], [0.0135, -0.056], [0.0165, -0.05], [0.0165, -0.044], [0.0115, -0.04], [0.0115, 0.04], [0.0165, 0.044], [0.0165, 0.05], [0.0135, 0.056], [0.0185, 0.07], [0.0205, 0.095], [0.018, 0.12], [0.0145, 0.14], [0.02, 0.148], [0.022, 0.16], [0.017, 0.168], [0.0004, 0.17]]; b.add(M.bronce, lathe(R, k, { sub: 1 }), 0, 1.2, 0, 0, 0, PI / 2); b.add(M.bronce, lathe([[0.0004, -0.026], [0.021, -0.026], [0.024, -0.022], [0.024, 0.022], [0.021, 0.026], [0.0004, 0.026]], k, { sub: 1 }), 0, 1.2, 0, 0, 0, PI / 2);
+    return b.group('palanquera');
+  };
+  /** A wind trunk of boards along X, L long and w by h, its middle at the origin: butted boards, corner fillets, and iron bands with bolts every so often. up: it stands along Y instead. */
+  P.conducto = ({ L = 3, w = 0.5, h = 0.5, seed = 1, cada = 2, up = false, bandas = true } = {}) => {
+    const b = new Build(), t = 0.03, e = pick(0.002, 0.003, 0.005), put = (m, g) => { if (up) g.rotateZ(PI / 2); b.add(m, g, 0, 0, 0); }, n = max(1, round(L / cada)), l = L / n, nb = plain() ? 1 : 3;
+    for (const [s, len, ry] of [[h, w, 0], [h, w, 2], [w, h, 1], [w, h, 3]]) for (let i = 0; i < n; i++) for (let k = 0; k < nb; k++) { const a = s - 0.012, g = tabla(a / nb - 0.0025, l - 0.003, t, seed + i * 5 + k + ry * 17, e).rotateZ(PI / 2).translate((i + 0.5) * l - L / 2 + (nb > 1 ? 0.12 * (dice(i, k, ry) - 0.5) * (i && i < n - 1 ? 1 : 0) : 0), (k - (nb - 1) / 2) * a / nb, len / 2 - t / 2 + 0.0015 * dice(i, k, ry + 5)); g.rotateX(ry * PI / 2); put(M.maderaClara, g); }
+    for (const s of [-1, 1]) put(M.maderaClara, tabla(w - 0.05, h - 0.05, 0.02, seed + s + 40, 0.003).rotateY(PI / 2).translate(s * (L / 2 - 0.018), 0, 0));
+    if (plain()) return b.group('conducto');
+    for (const sy of [-1, 1]) for (const sz of [-1, 1]) put(M.madera, tabla(0.028, L, 0.028, seed + sy + sz * 3, e).rotateZ(PI / 2).translate(0, sy * (h / 2 - 0.006), sz * (w / 2 - 0.006)));
+    if (bandas) for (let i = 0; i <= n; i++) { const x = clamp(i * l, 0.05, L - 0.05) - L / 2; for (const [a, d, r] of [[h, w, 0], [h, w, 2], [w, h, 1], [w, h, 3]]) { put(M.hierro, cuboid(0.062, a + 0.034, 0.006, 0.0018).translate(x, 0, d / 2 + 0.0145).rotateX(r * PI / 2)); for (const q of half() ? [-0.36, 0.36] : [-0.4, -0.14, 0.14, 0.4]) put(M.hierro, clavo(0.0115, 0.008).translate(x, q * a, d / 2 + 0.0165).rotateX(r * PI / 2)); } }
+    return b.group('conducto');
+  };
+  /** An iron plate on a wall, w by h, its back at z 0 and its middle at y 0: a sheet, a flat frame over its edge and rivets all round. */
+  P.chapon = ({ w = 1.5, h = 1, t = 0.05, seed = 1 } = {}) => {
+    const b = new Build(), I = M.hierro, e = pick(0.002, 0.003, 0.005), f = 0.07; b.add(I, tabla(w - 0.02, h - 0.02, t, seed, e), 0, 0, t / 2); if (plain()) return b.group('chapon'); for (const s of [-1, 1]) { b.add(I, tabla(w, f, 0.012, seed + s, 0.003), 0, s * (h - f) / 2, t + 0.004); b.add(I, tabla(f, h - 2 * f - 0.003, 0.012, seed + s + 5, 0.003), s * (w - f) / 2, 0, t + 0.004); }
+    const nail = (x, y) => b.add(I, clavo(0.014, 0.0105), x, y, t + 0.0095), nx = round(w / (half() ? 0.3 : 0.15)), ny = round(h / (half() ? 0.3 : 0.15)); for (const s of [-1, 1]) { for (let i = 0; i <= nx; i++) nail((i / nx - 0.5) * (w - f), s * (h - f) / 2); for (let i = 1; i < ny; i++) nail(s * (w - f) / 2, (i / ny - 0.5) * (h - f)); } return b.group('chapon');
+  };
+
   P.cuadernas = ({ seed = 1 } = {}) => {
     const b = new Build(), W = M.madera, C = M.maderaClara, Y0 = 0.36, N = pick(4, 8, 22), beam = x => 0.97 * (1 - pow(abs(x + 0.2) / 4.9, 2.4)), rise = x => 0.1 + 0.55 * pow(abs(x) / 4.2, 3), top = x => 2.02 + 0.3 * pow(abs(x) / 4.2, 2);
     /* the outline of the hull at x, v from the keel (0) to the rail (1): how far out and how high */
