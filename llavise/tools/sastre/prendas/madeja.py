@@ -12,7 +12,7 @@ from tinte import encima as sobre_
 
 TELAS['aljuba'] = dict(peso=.40, ku=1300, kv=1500, ks=150, b=(4.2e-5, 6.0e-5), mu=.5, g=.0018)     # worsted wool, soft from years of wear, and heavy
 TELAS['felpa'] = dict(peso=.30, ku=700, kv=800, ks=220, b=(4.5e-5, 4.5e-5), mu=.5, g=.0018)     # sweatshirt
-TELAS['zaragüelles'] = dict(peso=.17, ku=900, kv=1000, ks=80, b=(1.1e-5, 1.4e-5), mu=.45, g=.0012)
+TELAS['zaragüelles'] = dict(peso=.24, ku=1000, kv=1300, ks=110, b=(3.6e-5, 7.0e-5), mu=.45, g=.0014)     # raw linen, heavy and soft: few long folds
 TELAS['ceñidor'] = dict(peso=.22, ku=900, kv=1100, ks=60, b=(1.3e-5, 2.2e-5), mu=.55, g=.0014)     # loosely woven wool of the sash
 CINTURA, RAJA = 1.045, .50     # heights of the sash and of the top of the slits
 
@@ -49,21 +49,9 @@ def bajo_tunica(margen, n='madeja_c_tunica', cuello=.030):
 def filo_(y): return np.interp(y, [.10, .95, 1.045, 1.18, 1.30, 1.38, 1.475], [.092, .082, .080, .094, .097, .088, .060])     # how far from the middle each front edge is
 
 
-def pliegues(H, m=1):
-    """the fall from the waist: pleats caught under the sash that open into folds. Few in front, deep at the sides and behind, where the wedges are, with an inverted pleat in the middle of the back; never as near the legs as they were at the hip, and clear of the gathers of the drawers at the ankle"""
-    def f(ring, n, q):
-        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))]; u = l / l[-1]; fase = 2 * np.pi * 6.5 * (u + .030 * np.sin(3 * np.pi * u)); am = np.interp(u, [0, .10, .22, .5, 1], [.05, .40, 1., 1.12, 1.15]) * (1 + .20 * np.sin(2 * np.pi * 2.3 * u + 1)); va = np.interp(u, [0, .20, .6, 1], [.10, .7, 1., 1.05]); off = np.zeros(len(u)); o = []
-        for z in q[::-1]:
-            A = am * (.0085 + .046 * min(z / .88, 1.)); P = ring + n * np.maximum(off, .135 * z * va)[:, None] - [0, z, 0]; Q = H.aparta(P, A + .016 + .034 * suave(.55, .80, z)); e = np.maximum(((Q - ring) * n).sum(1), off)
-            for _ in range(10): e[1:-1] = np.maximum(e[1:-1], .5 * e[1:-1] + .25 * (e[2:] + e[:-2])); e[1:-1] = .6 * e[1:-1] + .2 * (e[2:] + e[:-2])
-            off = np.maximum(off, e); P = ring + n * (off + A * np.cos(fase))[:, None]; P[:, 1] = ring[:, 1] - z; P[:, 0] += (filo_(P[0, 1]) + .10 * z / .88 - P[0, 0]) * np.exp(-(u / .10) ** 2); P[-1, 0] = 0; o.append(P)
-        return np.stack(o[::-1])
-    return f
-
-
 def c_tunica(C):
-    G = Prenda('madeja_c_tunica'); H = Horma(C); R = saco(C, lambda y: .021 + .010 * suave(1.40, 1.22, y) - .004 * suave(1.12, 1.05, y), bajo=.185, cadera=CINTURA, nu=42, H=H, frente=filo_, cae=pliegues(H), axila=1.262, hombro=.215, a=a_mujer)
-    M = R.manga([(0, .086), (.2, .093), (.5, .104), (.8, .120), (1, .128)], fin=.915, d=.013); R.hojas(M, 1.07)
+    G = Prenda('madeja_c_tunica'); H = Horma(C); R = saco(C, lambda y: .021 + .010 * suave(1.40, 1.22, y) - .004 * suave(1.12, 1.05, y), bajo=.185, cadera=CINTURA, nu=42, H=H, frente=filo_, cae=pliegues(H, borde=filo_), axila=1.262, hombro=.215, a=a_mujer)
+    M = R.manga([(0, .086), (.2, .092), (.5, .100), (.8, .110), (1, .115)], fin=.915, d=.013); R.hojas(M, 1.07)
     for p in (R.del_, R.esp): p.deforma(lambda u, v, x, y: (x, y + .022 * suave(-.06, .06, y - y0_(p))))     # a little length to spare over the sash
     R.del_.deforma(lambda u, v, x, y: (x + .17 * np.maximum(y0_(R.del_) - y, 0), y))     # below the sash the front edge is cut away towards the side: cut straight, the two fronts swing in and cross at the hem
     for p, q in ((R.del_, 'der'), (R.esp, 'izq')): # slits at the sides from the hem to the knee
@@ -100,7 +88,7 @@ def c_tunica(C):
         for s in 'LR': a, b = J[f'{s}_Forearm'], J[f'{s}_Hand']; z = m & (X[:, 0] * a[0] > 0); d = b - a; t = ((X[z] - a) @ d) / (d @ d); h = a[1] + t * d[1] - X[z, 1]; o[z] = .65 * suave(-.35, .45, t) * suave(.012, .115, h)
         return o
     G.meta = dict(capas=['madeja_c_pantalon', 'madeja_c_camisa'], color=(.05, .07, .20), dobladillo=['bajo', 'puno', 'filo', 'cuello', 'raja'], sujeto=[sujeto], propio0=True, tope0=.008, cae=300, rigor=14., goma=goma, sobre=.0035, relieve=lambda G, k, P: dibuja(k, dib.get(k, {}), P)[2], etapas=[dict(h=.018), dict(h=.012), dict(h=.0075)], clase='falda', orden=2, pesos=pesos, suelto=suelto,
-        tinte='madeja.tinte_tunica', dibujo=dict(dib, _codos=[J['L_Forearm'].tolist(), J['R_Forearm'].tolist()]), choques=[[f'{l}_Thigh', J[f'{l}_Thigh'].tolist(), J[f'{l}_Calf'].tolist(), .100] for l in 'LR'] + [[f'{l}_Calf', J[f'{l}_Calf'].tolist(), J[f'{l}_Foot'].tolist(), .078] for l in 'LR'], mas=dict(forro=1, peso=3), telas=[tj(('lana', '232c4e')), tj(('lana', '561f1c')), tj(('lona', '6d7a5c')), tj(('vaquero', '5b7391')), tj(('lona', '8c2a26')), dict(tela='pano', color='a07c40', metal=.7, brillo=.42), dict(tela='pano', color='4a4845', metal=.7, brillo=.55)], niveles=[(.0180, .028), (.042, .062), (.085, .120)]); G.dib = dib; return G
+        tinte='madeja.tinte_tunica', dibujo=dict(dib, _codos=[J['L_Forearm'].tolist(), J['R_Forearm'].tolist()]), mas=dict(forro=1, peso=3, choques=[[f'{l}_Thigh', J[f'{l}_Thigh'].tolist(), J[f'{l}_Calf'].tolist(), .100] for l in 'LR'] + [[f'{l}_Calf', J[f'{l}_Calf'].tolist(), J[f'{l}_Foot'].tolist(), .078] for l in 'LR']), telas=[tj(('lana', '20232c')), tj(('lana', '561f1c')), tj(('lona', '6d7a5c')), tj(('vaquero', '5b7391')), tj(('lona', '8c2a26')), dict(tela='pano', color='a07c40', metal=.7, brillo=.42), dict(tela='pano', color='4a4845', metal=.7, brillo=.55)], niveles=[(.0180, .028), (.042, .062), (.085, .120)]); G.dib = dib; return G
 
 
 def y0_(p):
@@ -122,7 +110,7 @@ def dibuja(k, d, P):
 
 def tinte_tunica(k, d, D, P, X, N, ao):
     """indigo that has been dyed often and worn long: nearly navy in the folds, faded where it is rubbed (shoulders, elbows, edges, the crests of the folds) and at the hem"""
-    osc, med, cla = rgb('12141b'), rgb('272b3a'), rgb('595f6b'); n = nubes(P, (.10, .16), 1); v = ruido(P, (.007, .30), 5); g = nubes(P, (.018, .022), 9)
+    osc, med, cla = rgb('0f1116'), rgb('20232c'), rgb('4d5157'); n = nubes(P, (.10, .16), 1); v = ruido(P, (.007, .30), 5); g = nubes(P, (.018, .022), 9)
     f = .55 * suave(1.34, 1.44, X[:, 1]) * suave(.10, .75, N[:, 1]); f = f + .45 * suave(.50, .12, X[:, 1]) + .55 * max_(X, D['_codos'])
     for q in d.get('galon', []): e, _ = orilla(q, P, .06); f = np.maximum(f, .42 * suave(.050, .010, e))
     f = np.clip(f * (.75 + .5 * n) + .55 * (ao - .72) + .16 * n + .09 * v + .07 * g + .16, 0, 1)[:, None]; c = np.where(f < .5, osc + (med - osc) * f * 2, med + (cla - med) * (f * 2 - 1)); m, co, h, oro = dibuja(k, d, P); c = c * (1 - m)[:, None] + co * (1 - .35 * (1 - ao))[:, None] * m[:, None]
@@ -148,7 +136,7 @@ def c_camisa(C):
         if k[:3] == 'esp': from bloques import plancha; h = h + plancha(cerca_(np.asarray(b['centro']), P)[0])
         return h
     f = bajo_tunica(.024); G.meta = dict(capas=['madeja_c_pantalon'], color=(.62, .61, .57), dobladillo=[], cae=160, sobre=.003, goma=goma, relieve=relieve, propio0=True, tope0=.007, etapas=[dict(h=.018), dict(h=.012), dict(h=.0075)], telas=[tj(('punto', '938f84')), tj(('punto', '938f83'))], zona=lambda B: (np.char.find(B['p'].astype(str), 'del') >= 0).astype(int), oculta=lambda k, X: f(X), cortada=True, orden=1, clase='fija', niveles=[(.0145, .022), (.038, .056), (.080, .120)],
-        mas=dict(movil=768, estampa=dict(img='expo92.webp', x=round(float(sitio[0]), 4), y=round(float(sitio[1]), 4), lado=.190, zona=1))); return G
+        mas=dict(movil=640, estampa=dict(img='expo92.webp', x=round(float(sitio[0]), 4), y=round(float(sitio[1]), 4), lado=.190, zona=1))); return G
 
 
 cerca_ = siglo17.cerca
@@ -156,7 +144,7 @@ cerca_ = siglo17.cerca
 
 def c_pantalon(C):
     """wide drawers of raw linen: each leg a front and a back, gathered on a string at the waist and at the ankle"""
-    G = Prenda('madeja_c_pantalon'); H = Horma(C, sin=()); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(.135, 1.000, 60); ro = .790   # where the legs part
+    G = Prenda('madeja_c_pantalon'); H = Horma(C, sin=()); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(.135, 1.000, 60); ro = .752   # where the legs part: low, as these drawers were cut, so that the front goes straight across
     caja = np.array([[X[k, 0].min(), X[k, 0].max(), X[k, 2].min(), X[k, 2].max()] for y in ys for k in [np.flatnonzero((np.abs(X[:, 1] - max(y, .16)) < .014) & (X[:, 0] > 0) & g)]]); caja[ys > ro + .01, 0] = .0
     for _ in range(3): caja[1:-1] = .5 * caja[1:-1] + .25 * (caja[2:] + caja[:-2])
     nu = 24; u = np.linspace(0, 1, nu + 1); an = .021 * suave(1.0, .90, ys) * suave(.12, .24, ys) + .009; P = {}
@@ -173,14 +161,14 @@ def c_pantalon(C):
         for _ in range(60): s = (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4; q[1:-1, 1:-1] = H.aparta(s.reshape(-1, 3), np.interp(s[..., 1].ravel(), ys, an)).reshape(s.shape)
     pz = {}
     for n in P:
-        q = P[n] if n == 'del' else P[n][:, ::-1]; lad = [('entre', q[:k + 1, 0 if n == 'del' else -1]), ('tiro', q[k:, 0 if n == 'del' else -1])]; fu = [('fuera', q[:, -1 if n == 'del' else 0])]; p = Parche([('bajo', q[0])], fu if n == 'del' else lad, [('cintura', q[-1])], lad if n == 'del' else fu, nu, 59, puntos=q).hilo('medio'); p.deforma(lambda u, v, x, y: (x * (1.02 + .20 * suave(.12, 0, v)), y * 1.050)); pz[n] = p; print('  ', p.informe(n))
+        q = P[n] if n == 'del' else P[n][:, ::-1]; lad = [('entre', q[:k + 1, 0 if n == 'del' else -1]), ('tiro', q[k:, 0 if n == 'del' else -1])]; fu = [('fuera', q[:, -1 if n == 'del' else 0])]; p = Parche([('bajo', q[0])], fu if n == 'del' else lad, [('cintura', q[-1])], lad if n == 'del' else fu, nu, 59, puntos=q).hilo('medio'); p.deforma(lambda u, v, x, y: (x * (1.10 + .14 * suave(.12, 0, v)), y * 1.012)); pz[n] = p; print('  ', p.informe(n))
     for s, m in (('i', 1), ('d', -1)):
         for n in pz: pz[n].pieza(G, f'{n}_{s}', 'zaragüelles', m)
         G.cose(f'del_{s}.fuera', f'tra_{s}.fuera'); G.cose(f'del_{s}.entre', f'tra_{s}.entre')
     for n in pz: G.cose(f'{n}_i.tiro', f'{n}_d.tiro')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[y > .982, 0] = .74; o[y < .160, 0] = .46; return o
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .6
-    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_tunica(0); en = enjuta(C, .092, .34, .56); G.meta.update(clase='fija', orden=0, mas=dict(movil=640), mueve=lambda k, X: X + (en(k, X) - X) * suave(.025, .085, np.abs(X[:, 0]))[:, None], cortada=True, niveles=[(.0195, .032), (.044, .066), (.090, .130)], oculta=lambda k, X: np.maximum(X[:, 1] - .950, f(X) - (.17 if k[:3] == 'tra' else np.interp(X[:, 1], [.72, .80, .92], [.60, .19, .080])))); return G     # the front stays whole from the hip down: the open robe shows it at every step; its top is under the sweatshirt
+    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[dict(tj(('lino', 'b0a487')), arruga=.22)], relieve=lambda G, k, P: planc(cerca_(np.asarray(dict(G.p[k].b)['tiro']), P)[0])); from bloques import plancha as planc; from remata import enjuta; f = bajo_tunica(0); en = enjuta(C, .092, .34, .56); G.meta.update(clase='fija', orden=0, mas=dict(movil=512), mueve=lambda k, X: X + (en(k, X) - X) * suave(.025, .085, np.abs(X[:, 0]))[:, None], cortada=True, niveles=[(.0195, .032), (.044, .066), (.090, .130)], oculta=lambda k, X: np.maximum(X[:, 1] - .950, f(X) - np.where(X[:, 1] < .54, 9., .17 if k[:3] == 'tra' else np.interp(X[:, 1], [.72, .80, .92], [.60, .19, .080])))); return G     # the front stays whole from the hip down: the open robe shows it at every step; its top is under the sweatshirt
 
 
 def c_lazo(C):

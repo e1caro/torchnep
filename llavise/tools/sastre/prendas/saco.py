@@ -8,6 +8,21 @@ from corte import *
 from siglo17 import talle
 
 
+def pliegues(H, ondas=6.5, hondo=.046, abre=.135, delante=(.05, .40), borde=None, alto=.88, sube=.034):
+    """for `cae`: the fall from the waist or the hip in folds that begin where the cloth is caught and open towards the hem. ondas: how many in half the body (an odd half: a valley in the middle of the back, an inverted pleat); hondo: how deep at `alto` metres down, to each side; delante: share of that at the front and a little beside it; abre: how much the whole opens; borde(y): the front edge of an open garment. Never as near the legs as it was at the hip, and clear (sube) of what is gathered at the ankle"""
+    def f(ring, n, q):
+        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))]; u = l / l[-1]; fase = 2 * np.pi * ondas * (u + .030 * np.sin(3 * np.pi * u)) + (0 if borde else np.pi * (2 * ondas % 2 == 0)); am = np.interp(u, [0, .10, .22, .5, 1], [*delante, 1., 1.12, 1.15]) * (1 + .20 * np.sin(2 * np.pi * 2.3 * u + 1)); va = np.interp(u, [0, .20, .6, 1], [.10 if borde else .55, .7, 1., 1.05]); off = np.zeros(len(u)); o = []
+        for z in q[::-1]:
+            A = am * (.0085 + hondo * min(z / alto, 1.)); P = ring + n * np.maximum(off, abre * z * va)[:, None] - [0, z, 0]; Q = H.aparta(P, A + .016 + sube * suave(.55, .80, z)); e = np.maximum(((Q - ring) * n).sum(1), off)
+            for _ in range(10): e[1:-1] = np.maximum(e[1:-1], .5 * e[1:-1] + .25 * (e[2:] + e[:-2])); e[1:-1] = .6 * e[1:-1] + .2 * (e[2:] + e[:-2])
+            off = np.maximum(off, e); P = ring + n * (off + A * np.cos(fase))[:, None]; P[:, 1] = ring[:, 1] - z
+            if borde: P[:, 0] += (borde(P[0, 1]) + .10 * z / alto - P[0, 0]) * np.exp(-(u / .10) ** 2)
+            else: P[0, 0] = 0
+            P[-1, 0] = 0; o.append(P)
+        return np.stack(o[::-1])
+    return f
+
+
 class saco:
     def __init__(s, C, d, bajo, abre=.10, cadera=.93, nu=30, no=(.30, .34), H=None, frente=None, suelto=None, cae=None, **k):   # cae(ring, outwards, ways down) -> places: another fall from the hips than straight and opening; suelto: height below which the front edges are not sewn ('filo'); frente: open in front, each edge at that distance from the middle, or frente(y)
         s.C, s.no = C, no; s.H = H = H or Horma(C); s.HB = Horma(C, sin=()); L = talle(C, H, **k); yb = lambda P: P[:, 1]
