@@ -1,9 +1,11 @@
 // People on the lowest setting (phones): few triangles, and few of them in the picture. Nothing here runs on the other settings. ?pocos=0 turns it off.
 // Each shape gets, once, a ladder of simpler lists of triangles over the same corners, so bones, pictures and faces go on as they are. A step of the ladder says how far the shape may stray (metres), both as it stands
 // and with every joint bent, or an elbow would be left without the rings it bends at. meshoptimizer (vendor/meshoptimizer) does it, in a worker.
+// All that takes seconds on a phone, so the ladders of the whole cast are made beforehand (assets/pocos.bin, by tools/pocos.mjs) and known by a number made from the shape. The worker is only for a shape that has changed since.
 // A person gets so many triangles, by how far away they are; all that they wear goes down the ladder together until the sum fits. Hidden skin was taken out before (covered(), js/people.js).
 import * as THREE from 'three';
 import { Q } from './core.js';
+import { MeshoptDecoder } from '../vendor/three-addons/libs/meshopt_decoder.module.js';
 
 const OFF = /[?&]pocos=0/.test(globalThis.location?.search ?? '');
 export const pocos = () => Q.level === 'low' && !OFF;
@@ -33,10 +35,10 @@ function ladder(S, { P, B, N, U, I, steps, locks }) {
   const parts = new Map(); for (let t = 0; t < J.length; t += 3) { const w = thin.get(top(J[t])) ?? 0; let l = parts.get(w); if (!l) parts.set(w, l = []); l.push(J[t], J[t + 1], J[t + 2]); }
   const P2 = [...parts].map(([w, l]) => ({ w, last: Uint32Array.from(l), still: false })), out = []; let kept = J.length;
   for (const e of steps) { let sum = 0; for (const p of P2) { if (!p.still) { const q = p.w && e > p.w ? p.w : e; p.still = q !== e; p.last = S.simplifyWithAttributes(p.last, X, 3, A, 8, W, null, 0, q, ['ErrorAbsolute', ...(locks ? [] : ['Prune']), ...(q > 0.006 ? ['Permissive'] : [])])[0]; } if (locks && e > 0.01) { const most = Math.max(0.4, 0.95 - 0.2 * Math.log2(e / 0.01)); p.last = p.last.filter((v, i, L) => rank.get(top(L[i - i % 3])) < most); } sum += p.last.length; }
-    if (sum > kept * 0.8) { out.push(null); continue; } kept = sum; const L = new Uint32Array(sum); let at = 0; for (const p of P2) for (const v of p.last) L[at++] = back[v]; out.push(L); }
+    if (sum > kept * 0.72) { out.push(null); continue; } kept = sum; const L = new Uint32Array(sum); let at = 0; for (const p of P2) for (const v of p.last) L[at++] = back[v]; out.push(L); }
   return out;
 }
-let W, id = 0; const WAIT = new Map(), QUEUE = []; export const cuenta = { asked: 0, made: 0, empty: 0, ms: 0, from: 0, first: 0, last: 0 };
+let W, id = 0; const WAIT = new Map(), QUEUE = []; export const cuenta = { asked: 0, known: 0, missed: [], made: 0, empty: 0, ms: 0, from: 0, first: 0, last: 0 };
 function worker() {
   if (W !== undefined) return W; W = null; const src = new URL('../vendor/meshoptimizer/meshopt_simplifier.js', import.meta.url);
   fetch(src).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(t => { const w = new Worker(URL.createObjectURL(new Blob([t.replace(/export\s*\{[^}]*\};?/, ''), `\n${ladder}\nonmessage = async e => { await MeshoptSimplifier.ready; const t = performance.now(); let L = []; try { L = ladder(MeshoptSimplifier, e.data); } catch (x) { L = []; } postMessage({ id: e.data.id, L, ms: performance.now() - t }, L.filter(Boolean).map(a => a.buffer)); };`], { type: 'text/javascript' }))); w.onmessage = e => done(e.data); w.onerror = e => { console.warn('pocos: worker', e.message); W = null; WAIT.clear(); QUEUE.length = 0; }; W = w; pump(); }).catch(e => console.warn('pocos:', e?.message)); return W;
@@ -50,17 +52,36 @@ function bent(m, P) {
   const get = i => { if (D[i]) return D[i]; const up = at.get(R[i].parent), M = new THREE.Matrix4(); D[i] = M; if (up !== undefined && up !== i) M.copy(get(up)); _v.copy(rest[i]).sub(up !== undefined ? rest[up] : rest[i]); if (_v.lengthSq() < 1e-8) return M; _a.set(-_v.z, _v.x * 0.3, _v.x + 0.01).cross(_v); if (_a.lengthSq() < 1e-10) _a.set(1, 0, 0); _q.setFromAxisAngle(_a.normalize(), 0.75); return M.multiply(new THREE.Matrix4().makeTranslation(rest[i])).multiply(new THREE.Matrix4().makeRotationFromQuaternion(_q)).multiply(new THREE.Matrix4().makeTranslation(-rest[i].x, -rest[i].y, -rest[i].z)); };
   const C = ['getX', 'getY', 'getZ', 'getW']; for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0, s = 0; const a = P[i * 3], b = P[i * 3 + 1], c = P[i * 3 + 2]; for (const f of C) { const w = S[f](i); if (!(w > 0)) continue; const j = J[f](i); if (!R[j]) continue; const e = get(j).elements; s += w; x += w * (e[0] * a + e[4] * b + e[8] * c + e[12]); y += w * (e[1] * a + e[5] * b + e[9] * c + e[13]); z += w * (e[2] * a + e[6] * b + e[10] * c + e[14]); } if (s > 0) { B[i * 3] = x / s; B[i * 3 + 1] = y / s; B[i * 3 + 2] = z / s; } } return B;
 }
+// ------------------------------------------------------------------ those made beforehand
+// The file: how many; for each its number (two) and where it begins; then, for each, how many lists, and of each list the step, how many corners, how many bytes, and the triangles as meshoptimizer packs them.
+const MARK = 1, _f = new Float64Array(1), _i = new Int32Array(_f.buffer); let table = null, FILE = null, bring = null;
+/** Brings the file. Without it the worker makes them. */
+export const traePocos = () => bring ??= (async () => { if (globalThis.__pocos || !globalThis.DecompressionStream) return; const r = await fetch(new URL('../assets/pocos.bin', import.meta.url)); if (!r.ok) throw new Error(r.status); let b = await r.arrayBuffer(); if (new Uint8Array(b, 0, 1)[0] === 0x1f && new Uint8Array(b, 1, 1)[0] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); await MeshoptDecoder.ready;
+  const n = new DataView(b).getUint32(0, true), K = new Uint32Array(b, 4, n * 3); FILE = b; table = new Map(Array.from({ length: n }, (_, i) => [K[i * 3] + '.' + K[i * 3 + 1], K[i * 3 + 2]])); })().catch(e => console.log('pocos: worked out here,', String(e?.message ?? e))).finally(() => { bring = true; });
+/** The number of a shape: all its triangles, and where 100 of its corners are, to four millimetres: two garments nearer than that share their lists, and a phone that rounds the last figure another way still finds them. */
+export function marca(g, o, n) {
+  let a = 0x811c9dc5 ^ MARK, b = 0x1b873593; const add = x => { a = Math.imul(a ^ x, 0x01000193); b = Math.imul((b ^ x) + 0x9e3779b9 | 0, 0x5bd1e995); b ^= b >>> 15; }, I = g.index.array, p = g.attributes.position, q = Math.max(1, Math.floor(n / 100)); add(p.count); add(n); for (let i = o; i < o + n; i++) add(I[i]);
+  for (let i = o; i < o + n; i += q) for (const f of ['getX', 'getY', 'getZ']) { _f[0] = Math.round(p[f](I[i]) * 250); add(_i[0]); add(_i[1]); } return (a >>> 0) + '.' + (b >>> 0);
+}
+function baked(key, k) {
+  const o0 = table?.get(key); if (o0 === undefined) return null; const D = new DataView(FILE), L = STEPS.map(() => null); let o = o0; const m = D.getUint8(o++); for (let i = 0; i < m; i++) { const s = D.getUint8(o), c = D.getUint32(o + 1, true), y = D.getUint32(o + 5, true); o += 9; const out = new Uint8Array(c * k); if (c) MeshoptDecoder.decodeIndexBuffer(out, c, k, new Uint8Array(FILE, o, y)); L[s] = k === 2 ? new Uint16Array(out.buffer) : new Uint32Array(out.buffer); o += y; } return L;
+}
+
 // one shape may be worn by several, and several shapes may share one list of triangles (js/sombra.js): the list is what is known by
 const ASKED = new WeakSet(), READY = new WeakMap(); let news = 0;
 function ask(m, h) { const g = m.geometry, ix = g.index; if (!ix || ASKED.has(ix)) return; ASKED.add(ix); if (Array.isArray(m.material) || ix.count < 120) return; ix.pide = true; cuenta.asked++; cuenta.first ||= performance.now(); QUEUE.push({ m, g, ix, h }); }
 function pump() {
+  if (!QUEUE.length || bring !== true) return void traePocos(); if (table) { let t = performance.now(); for (let i = 0; i < QUEUE.length && performance.now() - t < 1.5; i++) { const { g, ix, key } = QUEUE[i]; if (key || !there(ix) || !there(g.attributes.position)) continue; const [o, n] = whole(g), K = QUEUE[i].key = marca(g, o, n), L = baked(K, ix.array.BYTES_PER_ELEMENT); if (!L) { cuenta.missed.push(`${QUEUE[i].m.name} ${n / 3}`); continue; } QUEUE.splice(i--, 1); cuenta.known++; add(ix, o, n, L); } if (QUEUE.some(q => !q.key && there(q.ix) && there(q.g.attributes.position))) return; }
   if (!QUEUE.length || WAIT.size > 1 || !worker()) return; let b = 0; for (let i = 1; i < QUEUE.length; i++) if ((QUEUE[i].h.lejania ?? 99) < (QUEUE[b].h.lejania ?? 99)) b = i; const { m, g, ix } = QUEUE.splice(b, 1)[0], a = g.attributes;
   if (!there(ix) || !there(a.position) || !there(a.normal)) { ix.pide = false; cuenta.empty++; return pump(); }   // the card has them and the page does not
-  const [o, n] = g.userData.lods?.[0] ?? [0, ix.lejos?.[0][0] ?? ix.count], P = plain(a.position, 3), job = { id: ++id, P, B: bent(m, P), N: plain(a.normal, 3), U: a.uv && there(a.uv) ? plain(a.uv, 2) : null, I: Uint32Array.from(ix.array.subarray(o, o + n)), steps: STEPS, locks: m.name === 'hair' }; WAIT.set(job.id, { ix, o, n }); cuenta.from += n / 3; W.postMessage(job, [job.P.buffer, job.B.buffer, job.N.buffer, job.I.buffer, ...(job.U ? [job.U.buffer] : [])]); pump();
+  const [o, n] = whole(g), P = plain(a.position, 3), job = { id: ++id, P, B: bent(m, P), N: plain(a.normal, 3), U: a.uv && there(a.uv) ? plain(a.uv, 2) : null, I: Uint32Array.from(ix.array.subarray(o, o + n)), steps: STEPS, locks: m.name === 'hair' }; WAIT.set(job.id, { ix, o, n, name: m.name, key: globalThis.__pocos ? marca(g, o, n) : null }); cuenta.from += n / 3; W.postMessage(job, [job.P.buffer, job.B.buffer, job.N.buffer, job.I.buffer, ...(job.U ? [job.U.buffer] : [])]); pump();
 }
-function done({ id, L, ms }) {
-  const w = WAIT.get(id); WAIT.delete(id); pump(); if (!w) return; const old = w.ix; old.pide = false; cuenta.made++; cuenta.ms += ms; cuenta.last = performance.now(); const add = L.reduce((s, a) => s + (a?.length ?? 0), 0); if (!add) return;
-  const A = new old.array.constructor(old.count + add), ix = new THREE.BufferAttribute(A, 1), M = [[w.o, w.n, 0]]; A.set(old.array.subarray(0, old.count)); let at = old.count; L.forEach((l, i) => { if (!l) return; A.set(l, at); M.push([at, l.length, STEPS[i]]); at += l.length; }); ix.pocos = M; ASKED.add(ix); READY.set(old, ix); news++;
+const whole = g => g.userData.lods?.[0] ?? [0, g.index.lejos?.[0][0] ?? g.index.count];
+function done({ id, L, ms }) { const w = WAIT.get(id); WAIT.delete(id); pump(); if (!w) return; cuenta.made++; cuenta.ms += ms; cuenta.last = performance.now(); globalThis.__pocos?.(w.key, w.name, L); add(w.ix, w.o, w.n, L); }
+/** The lists go behind the old one, in an index of their own. */
+function add(old, o, n, L) {
+  old.pide = false; const more = L.reduce((s, a) => s + (a?.length ?? 0), 0); if (!more) return;
+  const A = new old.array.constructor(old.count + more), ix = new THREE.BufferAttribute(A, 1), M = [[o, n, 0]]; A.set(old.array.subarray(0, old.count)); let at = old.count; L.forEach((l, i) => { if (!l) return; A.set(l, at); M.push([at, l.length, STEPS[i]]); at += l.length; }); ix.pocos = M; ASKED.add(ix); READY.set(old, ix); news++;
 }
 /** Is a shape still waiting for its lists? (js/gentio.js cooks it afterwards) */
 export function espera(g) { if (!pocos()) return false; const r = READY.get(g.index); if (r) g.index = r; return !!g.index.pide || !ASKED.has(g.index); }
@@ -85,3 +106,5 @@ export function afina(list, T) {
     h.grado = star ? 'ella' : d < (g === 'cerca' ? NEAR * 1.1 : NEAR) ? 'cerca' : d < (g === 'fondo' ? FAR : FAR * 1.1) ? 'lejos' : 'fondo'; if (all || !h.pocos) { h.pocos = true; for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); } h.trazo = step(h, SUMS[h.grado]); };
   const pl = eng.player; if (pl?.char?.huesos) one(pl.char.huesos, pl.vis, pl.char.height ?? 1.7, true); for (const a of list) { const h = a.char?.huesos; if (h && !a.hidden && (a.inView || !h.pocos)) one(h, a.vis, a.height, T.shot && (a.talk || a === eng.gfx.subject)); } pump();
 }
+/** For the baker (tools/pocos.mjs): asks for all that somebody wears, and gives the queue a push. */
+export const pide = h => { for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); }, empuja = pump;
