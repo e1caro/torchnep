@@ -23,6 +23,7 @@ Stealth strings, the chase pulse, `st_seen` and the lowering under speech are au
 | `banos` | the water, the Lagarto's country |
 | `claustro` | Maese's hymn, from the guitar to the whole convent |
 | `caridad` | the Brothers' petenera |
+| `extramuros` | those who were put out of the city (psaltery, oboe) over a zambra; Madeja's thread in the middle |
 | `triana` | the boy with the coin, whistling |
 | `giralda` | the Giganta on horns and bells, Espe two steps behind |
 | `cuelebre`, `furia` | the old serpent, asleep and awake |

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { seat, moved, visit, done } from './pliego.js';
 import { guarda } from './gentio.js';
+import { pocos } from './pocos.js';
 const put = THREE.Object3D.prototype.add, _m = new THREE.Matrix4();
 
 export class Huesos {
@@ -59,11 +60,12 @@ export class Huesos {
   place(force) {
     const b = this.body, W = b.matrixWorld; if (this.real) this.full(); if (!force) for (let o = b; o; o = o.parent) if (!o.visible) return;   // put aside while the picture is drawn (js/turnos.js): the figure, or a group above it
     if (b.matrixAutoUpdate) b.updateMatrix(); b.parent ? W.multiplyMatrices(b.parent.matrixWorld, b.matrix) : W.copy(b.matrix); b.matrixWorldNeedsUpdate = false;
-    if (!this.hung) { this.hung = []; this.bones.forEach((o, i) => { const L = o.children.filter(c => !c.isBone); if (L.length) this.hung.push([i, L]); }); this.rest = b.children.filter(o => !o.isBone && !o.isSkinnedMesh); this.skins = b.children.filter(o => o.isSkinnedMesh); this.flat = null; }
-    for (const s of this.skins) { s.matrixWorld.copy(W); if (s.bindMode === 'attached') s.bindMatrixInverse.copy(W).invert(); s.bindMatrixInverse.elements[3] = s.skeleton.at ?? 0; } visit(this);
+    if (!this.hung) { this.hung = []; this.bones.forEach((o, i) => { const L = o.children.filter(c => !c.isBone); if (L.length) this.hung.push([i, L]); }); this.rest = b.children.filter(o => !o.isBone && !o.isSkinnedMesh); this.skins = b.children.filter(o => o.isSkinnedMesh); this.flat = null; this.placed = -1; }
+    let still = !force && pocos(); const e = W.elements, was = this.stood ??= new Float64Array(16).fill(NaN); for (let i = 0; i < 16; i++) if (was[i] !== e[i]) { was[i] = e[i]; still = false; }   // on the lowest setting whoever has not moved leaves their skins where they are
+    if (still && this.placed === this.skins.length) { for (const s of this.skins) s.bindMatrixInverse.elements[3] = s.skeleton.at ?? 0; visit(this); } else { this.placed = this.skins.length; for (const s of this.skins) { s.matrixWorld.copy(W); if (s.bindMode === 'attached') s.bindMatrixInverse.copy(W).invert(); s.bindMatrixInverse.elements[3] = s.skeleton.at ?? 0; } visit(this); }
     for (const o of this.rest) o.updateMatrixWorld(true); if (!this.hung.length) return; let up = false;
     for (const [i, L] of this.hung) { let any = force; for (const o of L) if (o.parent === this.bones[i] && (o.isMesh || o.children.length)) any = true; if (!any) continue; if (!up) { up = true; if (this.stale) this.work(); } this.lift(i); for (const o of L) if (o.parent === this.bones[i]) o.updateMatrixWorld(true); }
   }
 }
 /** A figure of js/people.js or js/chars.js, with its bones worked out here. */
-export function huesos(c) { let H = null; try { H = c?.root && Huesos.of(c.root); } catch (e) { console.warn('huesos', e); } if (!H) return c; const u = c.update; c.huesos = H; c.update = (dt, s) => { u(dt, s); H.stale = true; }; return c; }
+export function huesos(c) { let H = null; try { H = c?.root && Huesos.of(c.root); } catch (e) { console.warn('huesos', e); } if (!H) return c; const u = c.update; c.huesos = H; c.update = (dt, s) => { if (H.aparte && pocos()) { H.falta = (H.falta ?? 0) + dt; if (H.falta < H.aparte) return; dt = H.falta; } H.falta = 0; u(dt, s); H.stale = true; }; return c; }   // aparte: the player far from the camera on the lowest setting takes her poses less often (js/pocos.js)

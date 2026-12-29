@@ -430,9 +430,9 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ dialogue
-  line(speaker, text, { side = null, auto = 0 } = {}) {
+  line(speaker, text, { side = null, auto = 0, suelta = false } = {}) {
     this._endLine(); this._stale = false; const w = who(speaker); text = String(text ?? '');
-    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this._name(w.name, w.color); this.dlg.style.setProperty('--who', w.color);
+    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this.dlg.classList.toggle('suelta', suelta); this._name(w.name, w.color); this.dlg.style.setProperty('--who', w.color);
     this.dlText.hidden = false; this.dlText.classList.toggle('narr', !w.name); this.dlMore.classList.remove('on'); this._idle = 0; this.dlText.setAttribute('aria-label', (w.name ? w.name + ': ' : '') + text);
     if (this.eng.fast) { this.dlShown.textContent = text; this.dlRest.textContent = ''; return new Promise(r => setTimeout(r, 12)); }
     this.dlShown.textContent = ''; this.dlRest.textContent = text;
@@ -463,7 +463,7 @@ export class UI {
     }
     if (!this._line && !this._choice && this.dlg.classList.contains('on')) { this._idle += dt; if (this._idle > 0.4) this.lineOff(); }
   }
-  choice(labels) {
+  choice(labels) { this.dlg.classList.remove('suelta');
     labels = (labels ?? []).map(String); this._endLine(); if (this._stale) { this._stale = false; this.dlShown.textContent = ''; this.dlRest.textContent = ''; }
     if (this.eng.fast || !labels.length) return Promise.resolve(clamp(this.eng.botChoice?.(labels) ?? 0, 0, Math.max(0, labels.length - 1)));
     return new Promise(res => {

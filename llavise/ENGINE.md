@@ -382,6 +382,8 @@ and that place is drawn in the old way: right, but five to ten times heavier. So
     node tools/llano.mjs ch01 ch03      # the chapters that play there; BASE=address of the served game; three to five minutes each on a good card. --check says which files are out of date
 
 It needs Python with numpy and the meshoptimizer library that comes in Blender (`BLENDER=` its folder). It plays nothing: cameras of the story that stand where nobody can walk are listed in `tools/llano/ojos/<place>.json` (`world.llano.lost` has those that a run found; `prueba.py` says how much of the picture is missing from places that were not looked from).
+A bar or a slat never strays by so much that it is gone; in a very full spot (over 85 thousand triangles all round) the least seen of the small things are left out.
+Loose things (doors, lanterns, pots) have a plain shape too, from 8 m on: `js/aleja.js` makes it at the start. And on this setting no wall loads its relief or its shine (`flat` in `js/mats.js`), since `js/llanas.js` shows neither.
 `?llano=0` puts it off. A place where rays are cast on what is drawn (`w.keepShapes`, ch12) does without it.
 
 ### What a phone squeezes by itself

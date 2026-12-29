@@ -25,7 +25,7 @@ export const BARB = -7.4, CASA = 9.62, TORNO = [0, -7.4];      // the fence stan
 function paralela(b, from = 0, to = ORDEN.length - 1) { const P = ORDEN.map(k => MURO[k]), out = []; for (let i = from; i <= to; i++) { const u = i > 0 ? dir(P[i - 1], P[i]) : null, v = i < P.length - 1 ? dir(P[i], P[i + 1]) : null, n = d => [-d[1], d[0]]; if (!u || !v) { const m = n(u ?? v); out.push([P[i][0] + m[0] * b, P[i][1] + m[1] * b]); continue; } const a = n(u), c = n(v), k = 1 + a[0] * c[0] + a[1] * c[1]; out.push([P[i][0] + (a[0] + c[0]) / k * b, P[i][1] + (a[1] + c[1]) / k * b]); } return out; }
 
 export default {
-  id: 'macarena', name: 'La Macarena', music: 'abajo', room: 0.3,
+  id: 'macarena', name: 'La Macarena', music: 'extramuros', room: 0.3,
   async build(w) {
     const O = await obra(w), { K, U, P, M } = w, U2 = w.eng.U2, H = w.handles = { O }, low = Q.level === 'low';
     w.mood('below', { fogDensity: 0.0125, fog: 0x080c22, sky: 'none' }); w.surface = 'step_stone';

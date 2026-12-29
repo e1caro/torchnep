@@ -212,6 +212,9 @@ body.touch #ui.hudon #stealth.on { display: flex; }
 .dl-box::before { content: ''; position: absolute; inset: -9px -9px -12px; z-index: -1; border: 28px solid transparent; border-image: url(../assets/ui/tira.webp) 56 fill / 28px stretch; }
 .dl-name { position: absolute; left: 22px; top: -31px; line-height: 0; z-index: 1; } .dl-name .rotulo { --t: 30px; }
 #dlg.right .dl-name { left: auto; right: 22px; }
+/* said while she walks: a smaller strip that leaves the street in view and lets the fingers through */
+#dlg.suelta { width: min(640px, calc(100vw - 24px)); bottom: calc(18px + var(--sab)); pointer-events: none; } #dlg.suelta .dl-box { min-height: 0; padding: 13px 24px 10px; } #dlg.suelta .dl-box::before { border-width: 20px; border-image-width: 20px; inset: -6px -6px -8px; opacity: .92; }
+#dlg.suelta .dl-name { top: -25px; left: 16px; } #dlg.suelta .dl-name .rotulo { --t: 22px; } #dlg.suelta .dl-text { font-size: calc(19px * var(--ts)); line-height: 1.28; min-height: 0; } #dlg.suelta .dl-more { display: none; }
 .dl-name:empty { display: none; }
 .dl-text { font-size: calc(24px * var(--ts)); font-weight: 600; line-height: 1.36; min-height: 2.72em; white-space: pre-wrap; overflow-wrap: break-word; }
 .dl-text .rest { visibility: hidden; }
@@ -464,6 +467,7 @@ input[type=range]::-moz-range-thumb { width: 48px; height: 48px; background: url
   .letter > .p-b { padding: 26px 34px 12px; } .letter { width: min(720px, 100%); }
   .card .big { margin-bottom: 12px; } .card .big .rotulo { width: min(100%, 44px * var(--w)); }
   .dl-box { min-height: 84px; padding: 17px 26px 11px; } .dl-name .rotulo { --t: 27px; } #dlg { bottom: calc(16px + var(--sab)); }
+  #dlg.suelta { width: min(500px, 54vw); left: 46%; bottom: calc(12px + var(--sab)); } #dlg.suelta .dl-box { padding: 10px 20px 7px; } #dlg.suelta .dl-text { font-size: calc(17px * var(--ts)); } #dlg.suelta .dl-name .rotulo { --t: 20px; } #dlg.suelta .dl-name { top: -22px; }
   .dl-text { min-height: 1.4em; font-size: calc(20.5px * var(--ts)); } .ch { min-height: 44px; padding-top: 4px; padding-bottom: 5px; }
 }
 @media (orientation: portrait) { :is(#boot .b-foto, .t-muro) img { object-position: 50% 0; } }

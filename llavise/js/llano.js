@@ -9,12 +9,15 @@ import { MeshoptDecoder } from '../vendor/three-addons/libs/meshopt_decoder.modu
 import { colours } from './juntos.js';
 import { lista } from './lote.js';
 
-const OFF = /[?&]llano=0/.test(location.search), SIDE = 3.4, HALF = 4, WAYS = 12, PARTS = 4 * HALF * HALF + WAYS, F = new THREE.Frustum(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
+const OFF = /[?&]llano=0/.test(location.search), SIDE = 3.4, HALF = 4, WAYS = 12, RINGS = [20, 30, 45], PARTS = 4 * HALF * HALF + WAYS * (RINGS.length + 1), F = new THREE.Frustum(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
 /** Whether a material belongs here: what is seen through goes on as before, for it must be drawn from far to near. */
 const ours = m => !m.transparent && m.visible !== false;
+/** The squares round the camera, numbered from near to far: what is drawn first hides the rest, and a point that is hidden costs nothing. */
+const SQUARE = new Uint8Array(4 * HALF * HALF); Array.from(SQUARE, (_, i) => i).sort((a, b) => far(a) - far(b)).forEach((q, n) => { SQUARE[q] = n; }); function far(i) { return Math.hypot((i / (2 * HALF) | 0) - HALF + 0.5, i % (2 * HALF) - HALF + 0.5); }
 /** The pieces of the place in the order in which they were made. */
 function pieces(w) { const L = []; for (const b of w.buckets.values()) if (ours(b.mat)) b.geos.forEach((G, step) => { for (const g of G) L.push({ g, step, mat: b.mat }); }); return L; }
 const sum = L => { let h = 2166136261; for (const { g, step } of L) for (const x of [step, g.attributes.position.count, g.index ? g.index.count : 0]) h = Math.imul(h ^ x, 16777619); return h >>> 0; };
+const ring = d => { let r = 0; while (r < RINGS.length && d > RINGS[r] ** 2) r++; return r; };
 class Stretches { constructor(n) { this.at = new Int32Array(n); this.count = new Int32Array(n); this.n = this.sum = 0; } put(i, n) { const k = this.n; if (k && this.at[k - 1] + this.count[k - 1] * 4 === i * 4) this.count[k - 1] += n; else { this.at[k] = i * 4; this.count[k] = n; this.n++; } this.sum += n; } clear() { this.n = this.sum = 0; } }
 
 export class Llano {
@@ -82,9 +85,9 @@ export class Llano {
   }
   /** Whether anything within r of a point can be seen from where the camera is: not when walls hide the air all round it. Doors and whatever else can move hide nothing. */
   sees(x, y, z, r = 0.5) { return this.shows([x - r, y - r, z - r, x + r, y + r, z + r], x, y, z); }
-  /** Whether a thing in this box (six numbers) is worth drawing for an eye at x, y, z: not when walls hide it, nor when it is a point or two of the picture. */
+  /** Whether a thing in this box (six numbers) is worth drawing for an eye at x, y, z: not when walls hide it, nor when it is some three points of the picture (a pot beyond 20 m, an orange beyond 13). */
   shows(q, x, y, z) {
-    const r = Math.max(q[3] - q[0], q[4] - q[1], q[5] - q[2]) / 2, a = (q[0] + q[3]) / 2, b = (q[1] + q[4]) / 2, c = (q[2] + q[5]) / 2; if (r * r < ((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2) * 16e-6) return false;
+    const r = Math.max(q[3] - q[0], q[4] - q[1], q[5] - q[2]) / 2, a = (q[0] + q[3]) / 2, b = (q[1] + q[4]) / 2, c = (q[2] + q[5]) / 2; if (r * r < ((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2) * 36e-6) return false;
     const B = this.airs?.[this.spot]; if (!B) return true; const { from: f, n, size: s } = this.H.air, u = v => Math.floor(v / s), a0 = u(q[0] - f[0]), a1 = u(q[3] - f[0]), b0 = u(q[1] - f[1]), b1 = u(q[4] - f[1]), c0 = u(q[2] - f[2]), c1 = u(q[5] - f[2]);
     if (a0 < 0 || b0 < 0 || c0 < 0 || a1 >= n[0] || b1 >= n[1] || c1 >= n[2]) return true; for (let c = c0; c <= c1; c++) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const k = (c * n[0] + a) * n[1] + b; if (B[k >> 3] >> (k & 7) & 1) return true; } return false;
   }
@@ -95,8 +98,8 @@ export class Llano {
   }
   write(s) {
     this.spot = s; const M = this.H.measures, { of, kind, bun, first, start, index, own, mid, rows, mat } = this, k = this.keys[s], S = this.H.spot, cx = (k[0] + 0.5) * S, cz = (k[2] + 0.5) * S, nT = this.teams.length, G = nT * PARTS, L = this.bs ??= [], g = this.gs ??= []; let n = 0; const size = new Uint32Array(G + 1);
-    // what is near in squares, what is far by the way it lies: a part of either is drawn or left out as a whole
-    this.each(s, b => { const x = mid[b * 4] - cx, z = mid[b * 4 + 2] - cz, u = Math.floor(x / SIDE) + HALF, v = Math.floor(z / SIDE) + HALF, w = u >= 0 && v >= 0 && u < 2 * HALF && v < 2 * HALF ? u * 2 * HALF + v : 4 * HALF * HALF + Math.min(WAYS - 1, (Math.atan2(z, x) / Math.PI + 1) * WAYS / 2 | 0), i = of[b], f = first[kind[i] * M] + b - bun[i], q = rows[mat[i]].team.k * PARTS + w; L[n] = b; g[n++] = q; size[q + 1] += start[f + 1] - start[f]; });
+    // what is near in squares, what is far by the way it lies and how far, all from near to far: a part of either is drawn or left out as a whole
+    this.each(s, b => { const x = mid[b * 4] - cx, z = mid[b * 4 + 2] - cz, u = Math.floor(x / SIDE) + HALF, v = Math.floor(z / SIDE) + HALF, w = u >= 0 && v >= 0 && u < 2 * HALF && v < 2 * HALF ? SQUARE[u * 2 * HALF + v] : 4 * HALF * HALF + ring(x * x + z * z) * WAYS + Math.min(WAYS - 1, (Math.atan2(z, x) / Math.PI + 1) * WAYS / 2 | 0), i = of[b], f = first[kind[i] * M] + b - bun[i], q = rows[mat[i]].team.k * PARTS + w; L[n] = b; g[n++] = q; size[q + 1] += start[f + 1] - start[f]; });
     for (let q = 0; q < G; q++) size[q + 1] += size[q]; const at = size.slice(), I = this.geo.index.array, box = Array.from({ length: G }, () => null);
     for (let j = 0; j < n; j++) { const b = L[j], q = g[j], i = of[b], f = first[kind[i] * M] + b - bun[i], o = own[i]; let a = at[q]; for (let t = start[f], e = start[f + 1]; t < e; t++) I[a++] = index[t] + o; at[q] = a; const B = box[q] ??= new THREE.Box3(), r = mid[b * 4 + 3]; B.min.min(_v.set(mid[b * 4] - r, mid[b * 4 + 1] - r, mid[b * 4 + 2] - r)); B.max.max(_v.set(mid[b * 4] + r, mid[b * 4 + 1] + r, mid[b * 4 + 2] + r)); }
     for (const t of this.teams) { t.parts.length = 0; for (let q = t.k * PARTS; q < (t.k + 1) * PARTS; q++) if (box[q]) t.parts.push({ i: size[q], n: size[q + 1] - size[q], box: box[q] }); }
