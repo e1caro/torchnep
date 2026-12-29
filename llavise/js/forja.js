@@ -33,7 +33,7 @@ const VS = /* glsl */`uniform vec2 dim; varying vec2 p; void main() { p = positi
 const FS = /* glsl */`uniform float t; varying vec2 p;
 float h(vec2 q) { q = fract(q * vec2(0.1031, 0.1130)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }
 float n(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
-void main() { float x = p.x * 2.0, y = p.y; vec2 q = vec2(x * 1.5, y * 2.0 - t * 1.7);
+void main() { float x = p.x * 2.0, y = p.y; vec2 q = vec2(x * 1.9, y * 1.25 - t * 1.25);
   float w = n(q * 1.3 + 40.0) - 0.5; x += w * 0.75 * y; q.x += w * 0.8;                                      // the whole of it leans one way and the other
   float f = n(q * 2.0) * 0.55 + n(q * 4.3 + 7.0) * 0.3 + n(q * 9.1 + 3.0) * 0.15;
   float body = 1.0 - x * x * (1.5 + 3.4 * y) - y * 1.05 + (f - 0.5) * (0.5 + 2.3 * y);                        // wide at the bed, torn into tongues above
