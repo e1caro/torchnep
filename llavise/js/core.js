@@ -53,7 +53,7 @@ const LEVELS = {
   ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra', detail: 5 },
   high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high', detail: 3 },
   med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med', detail: 3 },
-  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low', detail: 2 },
+  low: { ligera: true, scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low', detail: 2 },
 };
 export const Q = { level: 'med', ...LEVELS.med };
 /** The name the graphics card gives itself, or '' when the browser will not say. */
@@ -71,7 +71,7 @@ export function setQuality(level) {
     else if (/RTX|GTX 1[0-9]{3}|GTX (97|98)0|Radeon (RX|Pro)|Arc\(TM\) [AB]\d|Apple M\d/i.test(gpu)) l = 'ultra';   // a graphics card of its own
     else l = cores >= 6 ? 'high' : 'med';
   }
-  Object.assign(Q, LEVELS[l], { level: l, chosen: level, screen: 0 });
+  Object.assign(Q, { ligera: false }, LEVELS[l], { level: l, chosen: level, screen: 0 }); if (params.get('ligera') === '0') Q.ligera = false;   // ligera: the light way of drawing (js/ligera.js); ?ligera=0: as the other levels do it
   if (isTouch && l === 'low') Q.msaa = 2;   // the sharp step follows the edges: they must not be saw teeth
   if (isTouch && l === 'med') { Q.detail = 2; Q.maxDpr = 1.75; }   // a phone has the memory of a phone
   if (params.has('screen') ? +params.get('screen') : isTouch && (l === 'low' || l === 'med')) Q.screen = +params.get('screen') || (l === 'low' ? 2 : 3);   // screen: how many points of the real screen the picture is shown at (js/nitido.js), however few it is drawn with
