@@ -141,7 +141,7 @@ export class World {
   // ---------- finishing ----------
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
+    await this.gfx.light?.luz.trae(id, variant); if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
     if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
