@@ -380,7 +380,7 @@ const DIR = new URL('../assets/music/', import.meta.url).href, WAIT = 14;
 const PLACE = {
   menu: ['llavise', 'solea', 'nadie'], cuaderno: ['nadie', 'llavise', 'hilo'], arriba_noche: ['solea', 'nadie'], nadie: ['nadie', 'solea'], jueves: ['jueves', 'triana', 'mendigos'],
   abajo: ['abajo', 'hondo', 'mendigos'], muerte: ['hondo', 'abajo', 'acecho'], banos: ['banos', 'hondo'], claustro: ['claustro', 'abajo', 'hilo'], triana: ['triana', 'mendigos', 'hondo'],
-  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
+  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], extramuros: ['extramuros', 'abajo'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
 };
 const SCENE = {
   sigilo: ['sigilo', 'acecho'], mendigos: ['mendigos'], piedra: ['piedra'], organo: ['organo'], hilo: ['hilo'], adios: ['adios'], juicio: ['juicio'], cabeza: ['juicio'], cuelebre: ['cuelebre'], titulo: ['llavise'],

@@ -148,7 +148,7 @@ function sinMadeja(g, off) { const a = g.actor('madeja'); if (!a) return; a.char
 function chiflotijera(g) { const a = g.actor('chiflo'); if (!a || a.tijera) return a; const t = a.tijera = new THREE.Group(), x = cosa(g, 'tijera'), y = cosa(g, 'tijera'); y.rotation.y = PI; t.add(x, y); t.x = x; t.y2 = y; t.scale.setScalar(1.15); const h = a.char.handR; if (h) { h.add(t); t.position.set(0, 0.02, 0.05); t.rotation.set(0.4, 0, 0); } else lleva(a, t, -0.3, 1.0, 0.35); a.abre = 1; tick(g, 'scissors', dt => { if (g.actor('chiflo') !== a) return true; a.abreK = (a.abreK ?? 1) + ((a.pose === 'point' ? 0.05 : 0.8 + 0.2 * Math.sin(g.time * 3)) - (a.abreK ?? 1)) * Math.min(1, dt * 5); x.rotation.z = 0.36 * a.abreK; y.rotation.z = 0.36 * a.abreK; return false; }); return a; }
 
 export default {
-  title: 'Extramuros', sub: 'La muralla de la Macarena · la víspera', district: 'macarena', music: 'abajo', start: 'start',
+  title: 'Extramuros', sub: 'La muralla de la Macarena · la víspera', district: 'macarena', music: 'extramuros', start: 'start',
   caught: { familiar: '«Sin pase no se está. Haga usté el favor de no estar.»' },
 
   setup(g) {
@@ -213,7 +213,7 @@ export default {
     { id: 'puertas', at: 'barbacana',
       setup(g) { const w = g.world; w.tramo = null; vallado(g, true); g.door('t6').open(true); g.door('t5').open(true); madeja(g, 'barbMad'); put(g, 'madeja', 'barbMad'); w.handles.F.t5.a = V(80, 0, -2); if (!g.resuming) g.place('barbacana'); },
       async run(g) {
-        const w = g.world, H = w.handles, m = g.actor('madeja'), G = g.eng.game, pl = g.player; m.stop(); g.music('abajo'); g.sfx('step_sand', 'barbacana');
+        const w = g.world, H = w.handles, m = g.actor('madeja'), G = g.eng.game, pl = g.player; m.stop(); g.music('extramuros'); g.sfx('step_sand', 'barbacana');
         await g.cine(async () => { m.face(g.pt('lookPuertas')); mira(g, g.pt('lookPuertas')); g.shot('camPuertas', 'lookPuertas', { fov: 60, move: [-0.10, 0.02, 0.0] }); await g.wait(0.3); await g.fadeIn(1.4); await g.wait(1.6); await g.say('puertas'); }); m.follow(pl, FOLLOW);
         g.objective('Enciende el candil y busca la puerta que tenga bisagras'); const P = H.vallas.flatMap(v => v.puertas).filter(p => p.y < 2), visto = new Set(); let libre = g.time + 2, n = 0, viva = true, t0 = g.time, dicho = false;
         tick(g, 'hinges', dt => {
@@ -301,7 +301,7 @@ export default {
     { id: 'vuelta', at: 'fin',
       setup(g) { const w = g.world; vallado(g, true); for (const k of ['t5', 't6', 't7']) { w.handles.F[k].a = V(20, 0, -5); } g.despawn('delcanario', 'farol1', 'farol2', 'aduanero', 'fisico', 'vecina', 'blancowhite', 'amolao', 'chiflo'); madeja(g, 'finMad', false); put(g, 'madeja', 'finMad'); if (!g.resuming) g.place('fin'); },
       async run(g) {
-        const m = g.actor('madeja'), pl = g.player; g.music('abajo'); await g.cine(async () => { m.face(pl.pos); mira(g, m.pos); g.shot('camFin', '@madeja', { fov: 40, move: [0.03, 0, 0.02] }); await g.wait(0.4); await g.fadeIn(1.4); await g.wait(1.0); g.release(); await g.say('vuelta'); await g.wait(0.6); await g.fadeOut(1.4); });
+        const m = g.actor('madeja'), pl = g.player; g.music('extramuros'); await g.cine(async () => { m.face(pl.pos); mira(g, m.pos); g.shot('camFin', '@madeja', { fov: 40, move: [0.03, 0, 0.02] }); await g.wait(0.4); await g.fadeIn(1.4); await g.wait(1.0); g.release(); await g.say('vuelta'); await g.wait(0.6); await g.fadeOut(1.4); });
       } },
   ],
 };
