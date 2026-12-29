@@ -1,0 +1,35 @@
+# An office typewriter of about 1950, 0.36 x 0.36, 0.17 high, on 0, its keys to -Y: a rounded hood with the ribbon under it, four rows of round keys on their levers, carriage, roller with knobs, return lever, a sheet half written
+def black(m) = m | mat("negro",color=(0.05,0.06,0.06),roughness=0.35)
+def silver(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.35)
+def paper(m) = m | mat("cal_liso",color=(0.9,0.88,0.8),roughness=0.9)
+def rub(m) = m | mat("negro_liso",color=(0.03,0.03,0.03),roughness=0.8)
+G = LOD==0
+S = 5 if G else 2
+# body: its side seen from -X, y then z
+_pr = fillet2d([(-0.17,0.018,0.012),(0.165,0.018,0.012),(0.165,0.085,0.015),(0.13,0.105,0.01),(0.045,0.118,0.015),(-0.012,0.112,0.03),(-0.05,0.062,0.03),(-0.17,0.042,0.01)],segs=S)
+_bd = extrude2d(_pr,-0.16,0.16,plane="yz")
+_bd = _bd | bevel(sharp,0.008,segs=2) if G else _bd
+_wl = box(0.275,0.115,0.05,at=(0,-0.1,0.056))
+_mo = box(0.09,0.075,0.05,at=(0,0.055,0.118))
+cuerpo = black(_bd | cut(union([_wl,_mo])) if LOD<2 else _bd)
+_ft = [cyl(0.012,0.018,segs=12 if G else 6,at=(x,y,0.009)) for x in [-0.135,0.135] for y in [-0.14,0.14]]
+# keys
+_ks = [((i-5)*0.0235+0.006*(r-1.5),-0.143+0.027*r,0.057+0.0105*r) for r in range(4) for i in range(11)]
+_kt = [revolve([(0,0),(0.0082,0),(0.0088,0.0012),(0.0088,0.0034),(0.0072,0.0042),(0,0.0036)],segs=14 if G else 6) | move(x,y,z) for (x,y,z) in _ks] if LOD<2 else [box(0.26,0.1,0.004) | rot(21,0,0) | move(0,-0.103,0.073)]
+_lv = [box(0.0022,0.0022,0.02,at=(x,y,z-0.0105)) for (x,y,z) in _ks] if G else []
+_sp = [box(0.15,0.012,0.006,at=(0,-0.163,0.05)) | bevel(all,0.002)] if G else []
+teclas = rub(union(_kt + _ft + _sp))
+_rg = [revolve([(0.0086,0.0008),(0.0098,0.0008),(0.0098,0.0036),(0.0086,0.0036),(0.0086,0.0008)],segs=14) | move(x,y,z) for (x,y,z) in _ks] if G else []
+# carriage and roller
+def rx(m) = m | rot(0,90,0)
+_ca = [box(0.35,0.016,0.018,at=(0,0.075,0.128)), box(0.35,0.012,0.014,at=(0,0.13,0.132))] + [extrude2d(fillet2d([(0.062,0.118,0.006),(0.14,0.118,0.006),(0.138,0.16,0.012),(0.09,0.168,0.012),(0.064,0.15,0.01)],segs=S),s*0.172-0.003,s*0.172+0.003,plane="yz") for s in [-1,1]]
+_bl = [box(0.29,0.002,0.008,at=(0,0.083,0.169))] + [cyl(0.0055,0.008,segs=12,axis=x,at=(u,0.0795,0.169)) for u in [-0.08,0.08]] if G else [box(0.29,0.002,0.008,at=(0,0.083,0.169))]
+_le = [sweep(rect2d(0.007,0.003),[(-0.176,0.09,0.15),(-0.19,0.07,0.156),(-0.215,0.03,0.158),(-0.235,-0.005,0.16)],up=(0,0,1))] if LOD<2 else []
+_ba = [box(0.0014,0.0014,0.042) | rot(-48,0,0) | move(0.0035*(i-9),0.04,0.112) | rot(0,0,0) for i in range(19)] if G else []
+metal = silver(union(_rg + _lv + _ca + _bl + _le + _ba + [cyl(0.004,0.4,segs=8,axis=x,at=(0,0.102,0.148))]))
+_ro = [cyl(0.0185,0.325,segs=32 if G else 12,axis=x,at=(0,0.102,0.148))] + [revolve([(0,0),(0.013,0),(0.0165,0.003),(0.0165,0.017),(0.013,0.02),(0,0.02)],segs=20 if G else 8) | rot(0,s*90,0) | move(s*0.181,0.102,0.148) for s in [-1,1]]
+_rb = [revolve([(0,0),(0.026,0),(0.026,0.004),(0.008,0.004),(0.008,0.008),(0,0.008)],segs=24) | move(s*0.075,0.058,0.1185) for s in [-1,1]] if G else []
+rodillo = rub(union(_ro + _rb))
+# the sheet, curling back over the roller
+_sh = [(0.079,0.135),(0.0805,0.15),(0.087,0.165),(0.098,0.19),(0.113,0.225),(0.135,0.262),(0.165,0.29)]
+hoja = paper(sweep(rect2d(0.0008,0.21),[(0.012,y,z) for (y,z) in _sh],up=(1,0,0)))

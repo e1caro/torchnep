@@ -13,6 +13,7 @@ import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
 import { gasta } from './cantos.js';
 import { colours, oneSided } from './juntos.js';
+import { cierra, remata } from './districts/bordes.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
@@ -21,7 +22,7 @@ export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
     this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
-    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
+    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
 
@@ -73,7 +74,7 @@ export class World {
     const ud = part.userData || {};
     for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
     const lights = [];
-    for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; this.lamps.push(lamp); lights.push(lamp); }
+    for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; if (l.glow) lamp.glow = new THREE.Vector3(...l.glow).applyMatrix4(M4); this.lamps.push(lamp); lights.push(lamp); }
     const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
     if (ud.pool) { const c = anchors.pool ?? new THREE.Vector3(x, y + (ud.pool.y ?? 0), z), swap = Math.abs(Math.sin(rot)) > 0.7, w = swap ? ud.pool.d : ud.pool.w, d = swap ? ud.pool.w : ud.pool.d; const wy = y + (ud.pool.y ?? c.y - y); this.water(c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, wy, { reflect: w * d > 60, round: !!ud.pool.round }); }
     for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k) && part.name !== 'furgon') this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
@@ -86,7 +87,7 @@ export class World {
     const b = { size: [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])], pos: [...pos], quat }; this.boxes.push(b); if (nav) this.navBoxes.push(b); return b;
   }
   /** An invisible wall or floor. */
-  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
+  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { const b = this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); b.ciego = true; return b; }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
   box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true, rota = 0 } = {}) {
@@ -138,9 +139,10 @@ export class World {
   // ---------- finishing ----------
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
+    if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map(); this.worn = gasta(this.cut); this.cut = [];   // js/cantos.js
@@ -163,7 +165,8 @@ export class World {
     for (const l of this.lamps) {
       let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; continue; }
       for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
-      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null;
+      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null; // over a strip of paving a little higher than the ground under the lamp, and no higher than that: whatever lies below the pool, soles too, is painted with its light
+      l.over = 0; for (const d of [0, 0.5, 0.9, 1.5, 2.3, 3.2]) { if (l.reach !== null && d > l.reach) break; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.05, gy - 0.05); if (y !== null && y - gy < 0.048) l.over = Math.max(l.over, y - gy); } }
     }
     this.gfx.setLamps(this.lamps);
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); this.lamps.push({ pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }); }
