@@ -40,7 +40,7 @@ const CAST = {
   inquisidor: () => ({ s: 'm', head: 'inq', body: 'sotanal', extra: [['manteo']], h: 1.93, w: 0.95, stern: 0.45, dress: 'inquisidor' }),
   familiar: o => officerDef(o), ortiz: o => officerDef(o, 'ortiz'), benitez: o => officerDef(o, 'benitez'),
   penas: () => ({ s: 'm', head: 'beanie', body: 'flannel', h: 1.71, w: 0.95, stoop: 0.13, stern: 0.2, ground: true, dress: 'penas' }),
-  mendigo: o => ({ ...[{ s: 'm', head: 'beanie', body: 'flannel', h: 1.74, stoop: 0.12 }, { s: 'm', head: 'wood', body: 'hoody', h: 1.7, stoop: 0.14 }, { s: 'm', head: 'grey', body: 'vest', h: 1.72, stoop: 0.16 }, { s: 'f', head: 'encarna', body: 'luto', h: 1.56, stoop: 0.12 }][(o.seed ?? 0) % 4], ground: true, dress: 'mendigo', ropa: [null, '1', '2', null][(o.seed ?? 0) % 4] }),
+  mendigo: o => ({ ...[{ s: 'm', head: 'beanie', body: 'flannel', h: 1.74, stoop: 0.12 }, { s: 'm', head: 'wood', body: 'hoody', h: 1.7, stoop: 0.14 }, { s: 'm', head: 'grey', body: 'vest', h: 1.72, stoop: 0.16 }, { s: 'f', head: 'encarna', body: 'luto', h: 1.56, stoop: 0.12 }][(o.seed ?? 0) % 4], ground: true, dress: 'mendigo', ropa: [null, '1', null, null][(o.seed ?? 0) % 4] }),
   remedios: () => ({ s: 'f', head: 'remedios', body: 'luto', h: 1.54, w: 1.06, stoop: 0.14, slow: 0.85, ground: true, dress: 'remedios', tic: 'smoke' }),
   paqui: () => ({ s: 'f', head: 'paqui', body: 'hombreras', h: 1.62, w: 1.05, cheer: 0.2, dress: 'paqui', tic: 'search' }),
   nino: () => ({ s: 'm', head: 'nino', body: 'marinero', h: 1.62, stoop: 0.12, cheer: 0.15, ground: true, dress: 'nino', tic: 'coin' }),
