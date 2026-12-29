@@ -9,6 +9,7 @@
  "familiar+": ["oficialg_sotana", "oficialg_faja", "oficialg_muceta"],
  "benitez": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
  "remedios": ["remedios_vestido", "remedios_manton", "remedios_rebecas", "remedios_medallas"],
+ "abuela": [["remedios_vestido", ["4a3222"]]],
  "donjuan": ["donjuan_zapatos", "donjuan", "donjuan_capa"],
  "inquisidor": ["inquisidor_sotana", "inquisidor_faja", "inquisidor_manteo", ["inquisidor_muceta", ["640d11"]]],
  "paqui": ["paqui_piernas", "paqui_blusa", "paqui_falda", "paqui_chaqueta", "paqui_perdidos"],
