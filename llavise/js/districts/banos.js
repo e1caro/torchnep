@@ -13,6 +13,8 @@
 import * as THREE from 'three';
 import { stall } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
+import { fine } from '../fino.js';
+import { cajon } from '../cantos.js';
 
 const RAD = Math.PI / 180, DEPTH = 1, WATER = -0.22;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -109,7 +111,8 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
   let s = seed * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = Math.sqrt(r()), k = 0.35 + r() * 0.55, y = (1 - d) * h * r(); w.box(r() < 0.6 ? 'piedraHumeda' : 'piedra', [k * 1.3, k, k * 0.9], [x + Math.cos(a) * d * (rx - k / 2), y + k * 0.35, z + Math.sin(a) * d * (rz - k / 2)], r() * 90, { tilt: [r() * 0.7 - 0.35, r() * 0.7 - 0.35], collide: false }); }
+  for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = Math.sqrt(r()), k = 0.35 + r() * 0.55, y = (1 - d) * h * r(); w.box(r() < 0.6 ? 'piedraHumeda' : 'piedra', [k * 1.3, k, k * 0.9], [x + Math.cos(a) * d * (rx - k / 2), y + k * 0.35, z + Math.sin(a) * d * (rz - k / 2)], r() * 90, { tilt: [r() * 0.7 - 0.35, r() * 0.7 - 0.35], collide: false, rota: seed + i * 0.37 }); }
+  for (let i = 0; i < 22; i++) { const a = r() * 6.283, d = 0.75 + r() * 0.5, k = 0.05 + r() * 0.13; w.box(r() < 0.5 ? 'piedraHumeda' : 'piedra', [k * 1.4, k, k], [x + Math.cos(a) * d * rx, k * 0.4, z + Math.sin(a) * d * rz], r() * 90, { tilt: [r() - 0.5, r() - 0.5], collide: false, rota: seed + i * 0.61 }); }   // and the splinters round it
   // as solid as the heap is wide: broad below, narrow above
   for (const [k, t] of [[0.92, h * 0.55], [0.6, h * 1.15]]) for (let i = 0; i < 2; i++) w.blocker([(i ? rz : rx) * 1.8 * k, t, (i ? rx : rz) * 1.8 * k * 0.8], [x, t / 2, z], i * 90);
 }
@@ -251,7 +254,7 @@ export default {
     groin(w, -42.6, -17.9, -9.6, 4.1, { nx: 6, nz: 5, sp: 3.6, rise: 2.0, mat: 'ladrillo', pierR: 0.24, foot: (x, z) => inPool(a1, x, z) || inPool(a2, x, z) ? -DEPTH : 0 });
     cold(-18, 5.5, -11.4, { i: 1.2, range: 9 }); cold(-33, 5.5, -2.5, { i: 1.2, range: 9 }); cold(-23.2, 5.5, 2.2, { i: 0.9, range: 7, r: 0.8 }); for (const [x, z] of [[-26.1, -14], [-40.4, -12], [-12.6, -11.5], [-40.4, 1]]) w.lamp([x, 3.3, z], { color: 0x9db8ff, intensity: 0.45, range: 10 }); w.add(P.vela({ n: 4, seed: 5 }), -41.6, -13, 90); w.add(P.vela({ n: 3, seed: 9 }), -10.4, 2.9, 20);
     for (const [x, z] of [[-19.4, -17.2], [-19.0, -16.4], [-32.6, 3.3], [-32.2, 2.6], [-41.9, -6]]) jar(x, z, 60 + x | 0);
-    for (const [x, z, r] of [[-26.9, -12.2, 0], [-25.3, -1.9, 20], [-11.2, -14.6, 0], [-41.4, 2.8, 0]]) for (const y of [0, 1]) w.box('madera', [1.1, 0.95, 1.0], [x, 0.48 + y * 0.96, z], r + y * 9);   // stacked chests to hide behind
+    for (const [x, z, r] of [[-26.9, -12.2, 0], [-25.3, -1.9, 20], [-11.2, -14.6, 0], [-41.4, 2.8, 0]]) for (const y of [0, 1]) if (fine()) w.add(cajon(w.M, 1.1, 0.93, 1.0, 1 + y * 2), x, z, r + y * 9, y * 0.96); else w.box('madera', [1.1, 0.95, 1.0], [x, 0.48 + y * 0.96, z], r + y * 9);   // stacked chests to hide behind
     orange(-12, 3.2); orange(-11.4, -16.8); orange(-25, -16.6); orange(-41.6, 0.6); duende(-33, -7, -1); duende(-14.2, 3.2);
 
     // ===== Galería de los cántaros: dry and narrow, jars everywhere. x -43..-36.7, z -42.5..-18.5

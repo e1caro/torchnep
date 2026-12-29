@@ -73,7 +73,7 @@ export default {
     const map = { ...plan, cells: [], fronts, buildings: plan.buildings.filter(b => b.p.every(near) && clear(b)), streets: plan.streets.filter(q => q.p.some(p => inside(PLAY, ...p))), signs: plan.signs.filter(q => inside(PLAY, q[1], q[2])).map(q => q[0] === 'Calle Susona' ? ['Calle de la Muerte', ...q.slice(1)] : q) };
     const unlit = Object.create(w); unlit.add = (p, ...a) => w.add(dark(p), ...a);
     buildReal(unlit, map, { lit: 0.05, detail: 300, gutter: 'piedraHumeda', hero: [[100, 53, 9], [88, -66, 12], [96, 20, 9], [60, -6, 12]] });
-    for (const [x, z, sx, sz] of plan.cells) if (inside(PLAY, x, z) || inside([[60, -53, 70, -11]], x, z)) firme(w, sx, sz, x, z, TURN);
+    for (const [x, z, sx, sz] of plan.cells) if (inside(PLAY, x, z) || inside([[60, -53, 70, -11]], x, z)) firme(w, sx, sz, x, z, TURN, 'adoquin', plan.floor.at(-1));
     firme(w, 44, 24, 47, -41.4);
     vault(w, 14, -112, 140, 80, { y: 22, seed: 159, grates: 7 });
     // where the level stops, a street goes on behind a shut gate

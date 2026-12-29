@@ -57,8 +57,18 @@ function sides(ring, y0, y1, mat, ox, oz) {
 }
 
 /** Solid ground that is also drawn. The paving of a plan is one drawing and its solid ground is another, made of rectangles that reach a little further:
- *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there. */
-export function firme(w, sx, sz, x, z, rot = 0, mat = 'adoquin') { w.blocker([sx, 0.5, sz], [x, -0.25, z], rot); w.box(mat, [sx, 0.02, sz], [x, -0.05, z], rot, { collide: false, edge: false, shadow: false }); }
+ *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there.
+ *  hole: four corners of a pit in the paving, which is not to be covered. */
+export function firme(w, sx, sz, x, z, rot = 0, mat = 'adoquin', hole = null) {
+  w.blocker([sx, 0.5, sz], [x, -0.25, z], rot);
+  if (hole) {
+    const s = Math.sin(rot * RAD), c = Math.cos(rot * RAD), H = hole.map(p => { const [a, b] = [(p.x ?? p[0]) - x, (p.z ?? p[1]) - z]; return [a * c - b * s, a * s + b * c]; }), O = [(H[0][0] + H[2][0]) / 2, (H[0][1] + H[2][1]) / 2];
+    const cut = (P, a, b, out) => { const nx = b[1] - a[1], nz = a[0] - b[0], k = Math.sign((O[0] - a[0]) * nx + (O[1] - a[1]) * nz) * (out ? -1 : 1), d = p => ((p[0] - a[0]) * nx + (p[1] - a[1]) * nz) * k, R = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], u = d(p), v = d(q); if (u >= 0) R.push(p); if (u * v < 0) { const t = u / (u - v); R.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); return R; };
+    let left = [[-sx / 2, -sz / 2], [sx / 2, -sz / 2], [sx / 2, sz / 2], [-sx / 2, sz / 2]]; const L = []; for (let i = 0; i < 4 && left.length > 2; i++) { const a = H[i], b = H[(i + 1) % 4], q = cut(left, a, b, true); if (q.length > 2) L.push(q); left = cut(left, a, b, false); }
+    if (left.length > 2) { const g = new THREE.Group(); for (const q of L) g.add(flat([q], -0.04, w.M[mat])); w.add(g, x, z, rot); return; }
+  }
+  w.box(mat, [sx, 0.02, sz], [x, -0.05, z], rot, { collide: false, edge: false, shadow: false });
+}
 
 /**
  * Streets, façades, blocks, signs and colliders of a map file. (The file's fields: tools/map/README.md.)
