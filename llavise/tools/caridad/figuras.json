@@ -1,0 +1,20 @@
+{
+ "obispo": { "def": "{s:'m',head:'m6',body:'habit',h:1.75}" },
+ "caballero": { "def": "{s:'m',head:'maese',body:'habit',h:1.75}", "do": [["turn","Neck",-18,30,0],["turn","Head",-10,20,0],["hand","L",0.05,1.05,0.24],["hand","R",-0.03,1.12,0.26]] },
+ "arimatea": { "def": "{s:'m',head:'grey',body:'habit',extra:[['manteo']],h:1.78}", "do": [["turn","Spine",22,0,0],["turn","Spine1",14,-8,0],["turn","Spine2",10,-8,0],["turn","Head",6,-10,0],["hand","L",0.16,1.02,0.52],["hand","R",-0.20,1.00,0.50]] },
+ "nicodemo": { "def": "{s:'m',head:'maese',body:'habit',extra:[['manteo']],h:1.72}", "do": [["turn","Spine",34,0,0],["turn","Spine1",18,0,0],["turn","Spine2",14,6,0],["turn","Head",-12,0,0],["hand","L",0.18,0.86,0.58],["hand","R",-0.16,0.84,0.58]] },
+ "virgen": { "def": "{s:'f',head:'f3',body:'toca',h:1.62}", "do": [["turn","Spine2",10,0,0],["turn","Head",14,16,8],["hand","L",0.05,1.10,0.26],["hand","R",-0.03,1.12,0.25]] },
+ "magdalena": { "def": "{s:'f',head:'madeja',body:'toca',h:1.62}", "do": [["turn","Spine",12,0,0],["turn","Head",-22,-14,-8],["hand","L",0.26,1.24,0.36],["hand","R",-0.24,1.30,0.34]] },
+ "juan": { "def": "{s:'m',head:'m1',body:'habit',extra:[['manteo']],h:1.72}", "do": [["turn","Spine",14,0,0],["turn","Spine2",8,10,0],["turn","Head",10,14,0],["hand","L",0.12,1.06,0.40],["hand","R",-0.10,1.18,0.28]] },
+ "maria": { "def": "{s:'f',head:'f9',body:'toca',h:1.6}", "do": [["turn","Spine2",8,0,0],["turn","Head",-6,-18,0],["hand","L",0.10,1.30,0.30],["hand","R",-0.08,1.32,0.30]] },
+ "caridad": { "def": "{s:'f',head:'f9',body:'toca',h:1.65}", "pose": "sit", "do": [["turn","Head",-20,14,0],["hand","L",0.30,1.02,0.20],["hand","R",-0.26,0.86,0.30]] },
+ "caridadpie": { "def": "{s:'f',head:'f9',body:'toca',h:1.65}", "do": [["turn","Head",8,16,6],["turn","Spine2",0,8,-4],["hand","L",0.22,1.08,0.24],["hand","R",-0.28,0.92,0.26]] },
+ "fe": { "def": "{s:'f',head:'f3',body:'toca',h:1.65}", "do": [["turn","Head",-14,-12,0],["hand","L",0.12,1.16,0.26],["hand","R",-0.34,1.36,0.20]] },
+ "esperanza": { "def": "{s:'f',head:'f7',body:'aljuba',h:1.65}", "do": [["turn","Head",-18,18,0],["hand","L",0.34,1.12,0.18],["hand","R",-0.10,1.18,0.26]] },
+ "sanjorge": { "def": "{s:'m',head:'m1',body:'ropilla',extra:[['manteo']],h:1.78}", "do": [["turn","Head",10,-14,0],["turn","Spine2",0,-10,0],["hand","R",-0.40,1.44,0.16],["hand","L",0.30,1.00,0.16]] },
+ "sanroque": { "def": "{s:'m',head:'wood',body:'habit',extra:[['manteo']],h:1.76}", "do": [["turn","Head",-6,16,0],["hand","R",-0.36,1.30,0.22],["hand","L",0.14,0.84,0.24]] },
+ "nina": { "def": "{s:'f',head:'f1',body:'f1',h:1.6}", "do": [["turn","Head",-28,0,0],["hand","L",0.20,1.42,0.30],["hand","R",-0.16,1.36,0.30]] },
+ "sentado": { "def": "{s:'m',head:'m9',body:'habit',extra:[['manteo']],h:1.72}", "pose": "sit", "do": [["turn","Head",8,20,0],["hand","L",0.20,1.10,0.34],["hand","R",-0.16,1.02,0.36]] },
+ "rodillas": { "def": "{s:'m',head:'m3',body:'habit',extra:[['manteo']],h:1.72}", "pose": "kneel", "do": [["turn","Head",-24,0,0]] },
+ "andando": { "def": "{s:'m',head:'grey',body:'habit',extra:[['manteo']],h:1.76}", "do": [["turn","Spine2",6,0,0],["foot","L",0.10,0.09,0.32],["foot","R",-0.10,0.13,-0.26],["hand","R",-0.40,1.40,0.28],["hand","L",0.26,0.98,0.20]] }
+}
