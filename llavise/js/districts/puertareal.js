@@ -10,6 +10,7 @@ import { houseRow, vault, clutter } from './lib.js';
 import { loadMap, buildReal, framed } from './real.js';
 import { rng } from '../core.js';
 import { loadStatue } from '../estatuas.js';
+import { farolOficio, brasero as hierros } from '../forja.js';
 
 const COLD = 0xeaf0ff, UP = 1.2, TERR = 2.4;                 // heights of the esplanade and of the organ's terrace
 const VX0 = -38, VX1 = 38, VZ0 = -50, VZ1 = 44, VY = 27;     // the vault
@@ -21,20 +22,14 @@ function clip(ring, d) { const out = []; ring.forEach((p, i) => { const q = ring
 function raised(w, dy) { const f = Object.create(w); f.add = (p, x = 0, z = 0, r = 0, y = 0) => w.add(p, x, z, r, y + dy); f.box = (m, s, p, r, o) => w.box(m, s, [p[0], p[1] + dy, p[2]], r, o); f.blocker = (s, p, r, o) => w.blocker(s, [p[0], p[1] + dy, p[2]], r, o); f.sign = (t, x, y, z, r, o) => w.sign(t, x, y + dy, z, r, o); return f; }
 /** The Office's lantern on a pole. big: a standing lamp with a hood, for putting light on somebody. */
 function oficio(w, m, big = false) {
-  const g = new THREE.Group(), H = w.M.hierro, h = big ? 3.3 : 2.7, s = big ? 0.34 : 0.2, add = (geo, mat, y, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; o.rotation.y = rx; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.028, 0.04, h - 0.3, 7), H, (h - 0.3) / 2); add(new THREE.CylinderGeometry(0.1, 0.3, 0.12, 8), H, 0.06); add(new THREE.CylinderGeometry(s * 0.75, s * 0.5, 0.06, 4), H, h - 0.32, Math.PI / 4);
-  add(new THREE.CylinderGeometry(s * 0.72, s * 0.56, s * 2.1, 4), m, h - 0.29 + s * 1.05, Math.PI / 4); add(new THREE.ConeGeometry(s * 0.98, s * 2.4, 4), H, h - 0.29 + s * 3.3, Math.PI / 4);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, o = new THREE.Mesh(new THREE.BoxGeometry(0.025, s * 2.1, 0.025), H); o.position.set(Math.sin(a + Math.PI / 4) * s * 0.66, h - 0.29 + s * 1.05, Math.cos(a + Math.PI / 4) * s * 0.66); g.add(o); }
+  const h = big ? 3.3 : 2.7, g = farolOficio(w.M, m, h - 0.29, big ? 0.34 : 0.2);
   g.userData = { colliders: [{ size: [0.3, h, 0.3], pos: [0, h / 2, 0], nav: true }], lights: [{ pos: [0, h - 0.1, 0], color: COLD, intensity: big ? 1.5 : 0.75, range: big ? 11 : 7 }] };
   return g;
 }
 /** An iron tripod with a bowl of embers; the flames are a child that can be hidden. */
 function brasero(w) {
-  const g = new THREE.Group(), H = w.M.hierro, bowl = new THREE.Mesh(new THREE.LatheGeometry([[0.02, 0.72], [0.3, 0.8], [0.48, 1.02], [0.52, 1.05], [0.5, 1.08], [0.44, 1.02], [0.02, 0.96]].map(p => new THREE.Vector2(...p)), 16), H); g.add(bowl);
-  for (let i = 0; i < 3; i++) { const a = i * 2.094, o = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 1.06, 6), H); o.position.set(Math.sin(a) * 0.36, 0.5, Math.cos(a) * 0.36); o.rotation.set(Math.cos(a) * -0.22, 0, Math.sin(a) * 0.22); g.add(o); }
-  const fl = new THREE.Group(); fl.name = 'llamas'; fl.userData.dynamic = true; const r = rng(5);
-  for (let i = 0; i < 9; i++) { const q = i ? 0.24 : 0, a = i * 0.785, h = 0.34 + r() * 0.3, o = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.09, h * 0.22], [0.06, h * 0.6], [0.001, h]].map(p => new THREE.Vector2(...p)), 7), w.M.llama); o.position.set(Math.sin(a) * q, 1, Math.cos(a) * q); o.userData.dynamic = true; fl.add(o); }
-  g.add(fl); g.userData = { colliders: [{ size: [0.9, 1.05, 0.9], pos: [0, 0.52, 0] }], lights: [{ pos: [0, 1.6, 0], color: 0xff9a4a, intensity: 1.5, range: 11 }], anchors: { use: [0, 0, 0.95] } };
+  const g = hierros(w.M);
+  g.userData = { colliders: [{ size: [0.9, 1.05, 0.9], pos: [0, 0.52, 0] }], lights: [{ pos: [0, 1.6, 0], color: 0xff9a4a, intensity: 1.5, range: 11 }], anchors: { use: [0, 0, 0.95] } };
   return g;
 }
 /** One tin pipe standing on y 0: foot, body, mouth, lip. */
@@ -131,7 +126,10 @@ export default {
     // the three lamps the Office puts on it
     for (const [i, x, z, y] of [[0, -32.6, -2.6, 0], [1, -15.4, -17.4, 0], [2, -24.4, -40.6, TERR]]) { const h = w.add(oficio(w, frio, true), x, z, 0, y); H.focos.push({ l: h.lights[0], k: h.lights[0].intensity, h }); w.point('foco' + i, x + (i ? 1 : 0), z + (i ? 0 : 1), y); w.interact('foco' + i, [x, y, z], { label: 'Apagar el farol', r: 2.1, enabled: false }); }
     // a yard to creep through: what fell off the wall in 1862, and what nobody came for
-    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { w.box('albero', [sx, h, sz], [x, h / 2 - 0.05, z], a); w.box('ladrillo', [sx * 0.7, 0.25, sz * 0.9], [x + 0.2, h + 0.05, z], a + 4, { collide: false }); }
+    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { w.box('albero', [sx, h, sz], [x, h / 2 - 0.05, z], a); 
+      // the brick inside, where the plaster and the coping went: courses of 5.45 cm (js/mats.js), each step of its own length
+      const C = 1.2 / 22, c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180); let u = -sx * 0.47, k = 0; while (u < sx * 0.44) { const l = Math.min(0.25 + Math.abs(Math.sin(k * 7.3 + x)) * 0.5, sx * 0.47 - u), t = 1 + Math.round(3.2 * Math.abs(Math.sin(k * 1.9 + z)) + 1.6 * (0.5 - Math.abs(u) / sx)), q = (k++ % 3 - 1) * 0.02; w.box('ladrillo', [l, t * C + 0.1, sz * 0.84], [x + (u + l / 2) * c + q * n, h - 0.05 + (t * C - 0.1) / 2, z - (u + l / 2) * n + q * c], a, { collide: false }); u += l; }
+      for (let i = 0; i < 9; i++) { const v = Math.sin(i * 5.1 + x * 3) * 0.5, s = i % 2 ? 1 : -1, d = sz / 2 + 0.12 + Math.abs(Math.sin(i * 2.7 + z)) * 0.35, e = 0.07 + 0.09 * Math.abs(Math.cos(i * 3.3)); w.box(i % 3 ? 'ladrillo' : 'albero', [e * 1.7, e * 0.7, e], [x + v * sx * c + s * d * n, e * 0.28, z - v * sx * n + s * d * c], i * 47, { collide: false, tilt: [0.2 * Math.sin(i), 0.15], rota: i + 1 }); } }
     for (const [x, z, sx, a] of [[-26.6, -20.4, 2.6, 0], [-27.6, -37.4, 2.8, 90], [-23.6, -30, 1.6, 0]]) w.box('piedra', [sx, 1.5, 0.9], [x, TERR + 0.75, z], a);
     clutter(w, -22.5, 6, { n: 4, kinds: ['caja', 'barril'], seed: 3 }); clutter(w, -14.6, -1, { n: 3, kinds: ['caja', 'cesta'], seed: 6 }); clutter(w, 13.4, 30, { n: 3, r: 0.4, kinds: ['caja', 'cantaro', 'cesta'], seed: 9 });
 

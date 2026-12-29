@@ -184,8 +184,8 @@ export default {
           await g.cine(() => g.say('andamio_peso'));
           for (const i of [0, 1]) {
             const c = H.cargas[i]; g.objective(`Trae las campanas chicas (${i} de 2)`, 'carga' + (i + 1)); await g.use('carga' + (i + 1), { label: 'Coger la campana', r: 1.9 });
-            let held = true; pl.slow = true; g.sfx('bell_small', '@player', { vol: 0.4 }); tick(g, 'carry', () => { if (!held) return true; c.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.42, pl.vis.y + 0.75, pl.vis.z + Math.cos(pl.yaw) * 0.42); });
-            g.objective('Llévala al andamio', 'borde'); try { await g.reach('l14', { r: 1.7, marker: false }); await g.use('soltar', { at: 'borde', label: 'Soltarla en el andamio', r: 1.6 }); } finally { held = false; pl.slow = false; }
+            let held = true; pl.slow = pl.hug = true; g.sfx('bell_small', '@player', { vol: 0.4 }); tick(g, 'carry', () => { if (!held) return true; c.position.set(pl.vis.x + Math.sin(pl.yaw) * 0.42, pl.vis.y + 0.75, pl.vis.z + Math.cos(pl.yaw) * 0.42); });
+            g.objective('Llévala al andamio', 'borde'); try { await g.reach('l14', { r: 1.7, marker: false }); await g.use('soltar', { at: 'borde', label: 'Soltarla en el andamio', r: 1.6 }); } finally { held = false; pl.slow = pl.hug = false; }
             c.position.set(-1.4 - i * 1.1, H.stage.position.y, 0.4 - i * 0.7); g.sfx('crate', 'borde'); g.shake(0.1); if (i === 0) aside(g, 'carga_una'); else await aside(g, 'carga_dos');
           }
         }

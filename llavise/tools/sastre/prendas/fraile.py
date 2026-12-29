@@ -19,13 +19,19 @@ def esclavina(C): return siglo19.esclavina(C, E)
 def capucha(C):
     """the hood, let down: it stands a little round the neck, turns over and hangs behind in a point, with the folds of cloth that has room"""
     G = Prenda('fraile_capucha'); H = Horma(C); L = siglo17.talle(C, H); B = pasos(np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]), 160); nu, nv = 44, 20; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=1))]; f = np.linspace(.02, 1, nu + 1); B = np.stack([np.interp(f, l / l[-1], B[:, k]) for k in range(3)], 1); B[-1, 0] = 0; up = np.array([0, 1., 0]); r = B - [0, 0, -.012]; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True)
-    w = .055 + .055 * suave(.10, .55, f) + .185 * suave(.62, 1, f) ** 1.3; st = .026 + .022 * suave(.2, .8, f); filas = [B + r * .012, B + r * .016 + up * (st * .5)[:, None], B + r * .021 + up * st[:, None], B + r * .030 + up * (st * 1.15)[:, None], B + r * .042 + up * (st * .95)[:, None]]; p = filas[-1]; k = nv; t = r * .55 - up * .84
-    for i in range(k): q = H.pega(p + t * (w / k)[:, None], .046 + .016 * np.sin(np.pi * min(1, i / k * 1.1))); q[-1, 0] = 0; d = q - p; d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; t = .4 * t + .6 * d; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
-    P = np.stack(filas)[::-1]; v = Parche([('filo', P[0])], [('nuca', P[:, -1])], [('cuello', P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); v.deforma(lambda u, w_, x, y: (x * (1 + .10 * u), y * 1.06)); print('  ', v.informe('hood')); G.vista = dict(v=v)
+    # rows: tucked under the cape, up round the neck, over a soft roll, then down over the cape, longest at the nape
+    w = .062 + .040 * suave(.10, .50, f) + .165 * suave(.60, 1, f) ** 1.2; st = .020 + .020 * suave(.2, .8, f); ba = r * .75 - up * .66; k = nv; a = np.linspace(0, 1, nu + 1); bolsa = .016 + .022 * suave(.45, .95, a)
+    filas = [H.pega(B + ba * .040, .023), H.pega(B + ba * .020, .021), B + r * .012, B + r * .015 + up * (st * .5)[:, None], B + r * .020 + up * st[:, None], B + r * .029 + up * (st * 1.22)[:, None], B + r * .040 + up * (st * 1.12)[:, None], B + r * .049 + up * (st * .75)[:, None]]; n0 = len(filas) - 1 + round(.40 * k); p = filas[-1]; t = r * .6 - up * .8
+    for i in range(k): # like a chain let down: it bends towards the ground and slides on what is under it
+        t = .72 * t + .28 * np.array([0, -1., 0]); t /= np.linalg.norm(t, axis=1, keepdims=True); q = H.aparta(p + t * (w / k)[:, None], .034 + .6 * bolsa * np.sin(np.pi * min(1, (i + 1) / k)) * np.minimum(1, i / 4)); t = (q - p) / np.maximum(np.linalg.norm(q - p, axis=1, keepdims=True), 1e-6)
+        for _ in range(6): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2]); t[0], t[-1] = t[1], t[-2] * [0, 1, 1]
+        t /= np.linalg.norm(t, axis=1, keepdims=True); p = p + t * (w / k)[:, None]; p[-1, 0] = 0; filas.append(p)
+    P = np.stack(filas)[::-1]; u = np.linspace(0, 1, k)[::-1]; u = np.r_[u, np.zeros(len(P) - k)][:, None]; fu = P - H.pega(P.reshape(-1, 3), .02).reshape(P.shape); fu /= np.maximum(np.linalg.norm(fu, axis=2, keepdims=True), 1e-6); P = P + fu * (.0055 * np.sin(a * 2 * np.pi * 3.5) * suave(.25, .7, a) * suave(0, .4, u))[..., None]; P[:, -1, 0] = 0     # soft folds that run down from the roll
+    v = Parche([('filo', P[0])], [('nuca', P[:, -1])], [('cuello', P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); v.deforma(lambda u, w_, x, y: (x * (1 + .02 * u), y)); G.alto = v.Y[v.i[len(P) - 1 - n0]][:, 1].min(); print('  ', v.informe('hood')); G.vista = dict(v=v)
     for s, m in (('i', 1), ('d', -1)): v.pieza(G, f'capucha_{s}', 'sayal2', m)
     G.cose('capucha_i.nuca', 'capucha_d.nuca'); G.cose('capucha_i.frente', 'capucha_d.frente')
-    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'capucha_{s}', 'cuello']] for s in 'id'])); return i, X[i], 1.
-    G.meta = dict(capas=['fraile_habito', 'fraile_esclavina'], color=(.32, .22, .13), dobladillo=[], sujeto=[sujeto], sobre=.005, propio0=True, tope0=.010, cae=200, relieve=mujeres.puntadas('filo'), etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[siglo17.tj(E['pano'])], capa=1); return G
+    def sujeto(G, M, X, C): i = np.unique(M['W'][M['V'][:, 1] > G.alto]); return i, X[i], 1.     # the roll round the neck is held; the rest falls from it
+    G.meta = dict(capas=['fraile_habito', 'fraile_esclavina'], color=(.32, .22, .13), dobladillo=[], sujeto=[sujeto], sobre=.009, propio0=True, tope0=.010, cae=200, relieve=mujeres.puntadas('filo'), etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[siglo17.tj(E['pano'])], capa=2); return G
 
 
 def fraile(C):

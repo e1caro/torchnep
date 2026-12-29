@@ -156,7 +156,8 @@ def paint(name, C, P=None, say=True):
     # beard, shaven
     if s.get('barba'): beard(C, col, H, s['barba'], seed + 20, lay, tint, lipz)
     # brows
-    e = s['cejas']; sh, st = brows(C, e, seed + 30); lay(sh * e.get('sombra', .35), np.array(s['tono']) * A3(.42, .36, .32)); lay(st, e['color']); H += .10 * st + .05 * sh
+    e = s['cejas']; sh, st, wh = brows(C, e, seed + 30); lay(sh * e.get('sombra', .35), np.array(s['tono']) * A3(.42, .36, .32)); lay(st, e['color']); st = np.maximum(st, wh); H += .10 * st + .05 * sh
+    if e.get('canas'): lay(wh * .9, e['canas'][1])
     # scars
     for c in s.get('cicatrices', ()):
         q = C.line(c['p'], c.get('lado', False), taper=(.2, .2))
@@ -180,15 +181,17 @@ def lipcracks(C, seed):
 
 
 def brows(C, e, seed):
-    """e: linea (points x,y of the middle of one brow from the nose outwards), alto mm, n hairs, largo mm, color, mella (a gap: x0, x1, side)."""
-    g = np.random.default_rng(seed); R, T, A = [], [], []
+    """e: linea (points x,y of the middle of one brow from the nose outwards), alto mm, n hairs, largo mm, color, mella (a gap: x0, x1, side), canas (share of grey hairs, their colour), fino 0..1 (outer end thins out). -> soft shade, dark hairs, grey hairs"""
+    g = np.random.default_rng(seed); R, T, A = [], [], []; fi = e.get('fino', 0)
     for sg in (1, -1):
-        c = spline(np.array(e['linea'], float) + [0, e.get('desigual', 0) * (sg > 0)], 40); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; l /= l[-1]; n = e['n']; u = g.beta(1.05, 1.25, n); m = np.c_[np.interp(u, l, c[:, 0]), np.interp(u, l, c[:, 1])]; tan = np.c_[np.interp(u, l[:-1], np.diff(c[:, 0])), np.interp(u, l[:-1], np.diff(c[:, 1]))]; tan /= np.linalg.norm(tan, axis=1, keepdims=True); nor = np.c_[-tan[:, 1], tan[:, 0]]; h = e['alto'] * np.interp(u, [0, .1, .35, .7, 1], [.75, 1, 1, .62, .18]); v = np.clip(g.normal(0, .42, n), -1, 1); root = m + nor * (v * h / 2)[:, None]
-        up = np.interp(u, [0, .12, .3, .6, 1], [1.35, .95, .5, .18, -.05]) - .45 * v * np.interp(u, [0, .3, 1], [.3, 1, 1]) + g.normal(0, .16, n); le = e['largo'] * np.interp(u, [0, .2, .7, 1], [.75, 1, .95, .6]) * g.uniform(.65, 1.15, n); d = tan * np.cos(up)[:, None] + nor * np.sin(up)[:, None]; tip = root + d * le[:, None]; al = g.uniform(.5, 1., n) * np.interp(u, [0, .16, .9, 1], [e.get('dentro', .55), 1, 1, .7])
+        c = spline(np.array(e['linea'], float) + [0, e.get('desigual', 0) * (sg > 0)], 40); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; l /= l[-1]; n = e['n']; u = g.beta(1.05, 1.25 + .45 * fi, n); m = np.c_[np.interp(u, l, c[:, 0]), np.interp(u, l, c[:, 1])]; tan = np.c_[np.interp(u, l[:-1], np.diff(c[:, 0])), np.interp(u, l[:-1], np.diff(c[:, 1]))]; tan /= np.linalg.norm(tan, axis=1, keepdims=True); nor = np.c_[-tan[:, 1], tan[:, 0]]; h = e['alto'] * np.interp(u, [0, .1, .35, .7, 1], [.75, 1, 1, .62 - .16 * fi, .18 - .10 * fi]); v = np.clip(g.normal(0, .42, n), -1, 1); root = m + nor * (v * h / 2)[:, None]
+        up = np.interp(u, [0, .12, .3, .6, 1], [1.35, .95, .5, .18, -.05]) - .45 * v * np.interp(u, [0, .3, 1], [.3, 1, 1]) + g.normal(0, .16, n); le = e['largo'] * np.interp(u, [0, .2, .7, 1], [.75, 1, .95, .6]) * g.uniform(.65, 1.15, n); d = tan * np.cos(up)[:, None] + nor * np.sin(up)[:, None]; tip = root + d * le[:, None]; al = g.uniform(.5, 1., n) * np.interp(u, [0, .16, .55, .9, 1], [e.get('dentro', .55), 1, 1, 1 - .45 * fi, .7 - .35 * fi])
         if e.get('mella') and e['mella'][2] == sg: k = (m[:, 0] > e['mella'][0]) & (m[:, 0] < e['mella'][1]) & (g.uniform(size=n) < .93); al = np.where(k, 0, al)
         root[:, 0] *= sg; tip[:, 0] *= sg; k = al > 0; R.append(root[k]); T.append(tip[k]); A.append(al[k] * np.where(sg > 0, 1, 1))
         if sg > 0: nr = k.sum()
-    R, T, A = map(np.concatenate, (R, T, A)); b = np.where(R[:, 0] > 0, 1, -1) * -.09; st = C.hairs(R, T, b, e.get('grueso', .8), A * e.get('fuerza', .9), seed=seed, layers=8); return np.clip(nd.gaussian_filter(st, 6) * 1.5, 0, 1), st
+    R, T, A = map(np.concatenate, (R, T, A)); b = np.where(R[:, 0] > 0, 1, -1) * -.09; w, a = e.get('grueso', .8), A * e.get('fuerza', .9); gr = g.uniform(size=len(A)) < e['canas'][0] if e.get('canas') else np.zeros(len(A), bool)
+    st = C.hairs(R[~gr], T[~gr], b[~gr], w, a[~gr], seed=seed, layers=8); wh = C.hairs(R[gr], T[gr], b[gr], w * 1.05, a[gr], seed=seed + 7, layers=8) if gr.any() else st * 0
+    return np.clip(nd.gaussian_filter(np.maximum(st, wh * .5), 6) * 1.5, 0, 1), st, wh
 
 
 def beard(C, col, H, b, seed, lay, tint, lipz):

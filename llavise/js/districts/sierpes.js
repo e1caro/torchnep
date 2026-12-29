@@ -294,7 +294,7 @@ export default {
     w.point('ringIn', 37.5, -38.2, null, 180);
 
     // ================= the ring: Cerrajería, Sierpes, Rivero, Almirante Torralva =================
-    for (const [x0, z0, x1, z1] of [[-2, -84, 7.4, -40], [7.3, -47, 42, -38], [7.3, -82, 42, -75], [31.4, -76, 42, -46]]) w.box('piedraHumeda', [x1 - x0, 0.04, z1 - z0], [(x0 + x1) / 2, -0.012, (z0 + z1) / 2], 0, { collide: false, shadow: false });
+    for (const [x0, z0, x1, z1, y] of [[-2, -84, 7.4, -40, -0.012], [7.3, -47, 42, -38, -0.015], [7.3, -82, 42, -75, -0.015], [31.4, -76, 42, -46, -0.018]]) w.box('piedraHumeda', [x1 - x0, 0.04, z1 - z0], [(x0 + x1) / 2, y, (z0 + z1) / 2], 0, { collide: false, shadow: false });
     const k2 = { k: 1.9, back: 1.8 };
     coil(2.8, -41.6, 198, 8.4, k2); coil(2.6, -83.4, 0, 10.4, k2);
     { const T = coil(-1.6, -66, 90, 7.4, { ...k2, live: true, back: 1.4, collide: false }); H.tail = { ...T, open: 0, size: [3.4, 9, 7], pos: [-2.8, 4.5, -66] }; }

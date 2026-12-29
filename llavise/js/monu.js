@@ -2,7 +2,7 @@
 // All procedural. One mesh per material and builder; UVs in metres; see DESIGN.md for the conventions.
 import * as THREE from 'three';
 import { colours } from './juntos.js';
-import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud } from './fino.js';
+import { twofold, fine, half as phone, finerMonu, archSegs, arris, slab, tiles, nasrid, acanthus, wear, runMould, bow, stud as fineStud, pier as finePier, skirt, impost, foot } from './fino.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -145,7 +145,7 @@ function recess(b, mat, cx, y0, w, h, depth, z, kind = 'round', { segs = 14, flo
 // ------------------------------------------------------------------ columns
 // draws a column from y to y + h (h includes base and capital). lod 0 full, 1 light, 2 far
 function column(b, x, z, y, h, r, { kind = 'nasrid', mat = 'marmol', lod = 0, seg = 12, plinth = true } = {}) { const near = b.fino ? b.near(y + h * 0.7, x, z) : 0; if (near && lod === 1) lod = 0;
-  if (kind === 'pier') { b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
+  if (kind === 'pier') { if (near) return finePier(b, mat, x, z, y, h, r); b.box(mat, x, y, z, r * 3.1, r * 1.1, r * 3.1, 'd'); b.box(mat, x, y + r * 1.1, z, r * 2.6, h - r * 2.4, r * 2.6, 'du'); b.box(mat, x, y + h - r * 1.3, z, r * 2.9, r * 0.5, r * 2.9, 'u'); b.box(mat, x, y + h - r * 0.8, z, r * 3.3, r * 0.8, r * 3.3); return; }
   const Y = k => y + k; let G;
   if (kind === 'roman') { const cap = r * 2.5, b0 = r * 0.55; b.box(mat, x, y, z, r * 2.9, b0, r * 2.9, 'd');
     G = [[[r * 1.4, Y(b0)], [r * 1.46, Y(b0 + r * 0.16)], [r * 1.34, Y(b0 + r * 0.3)]], [[r * 1.16, Y(b0 + r * 0.42)], [r * 1.26, Y(b0 + r * 0.54)], [r * 1.12, Y(b0 + r * 0.66)]], [[r * 1.04, Y(b0 + r * 0.66)], [r, Y(b0 + r)], [r * 0.985, y + h * 0.38], [r * 0.86, y + h - cap - r * 0.16]], [[r * 0.98, y + h - cap - r * 0.16], [r * 0.98, y + h - cap]], [[r * 0.88, y + h - cap], [r * 0.98, y + h - cap + r * 0.7], [r * 1.22, y + h - cap + r * 0.98]], [[r * 0.96, y + h - cap + r * 0.9], [r * 1.06, y + h - cap + r * 1.5, 0.2], [r * 1.36, y + h - r * 0.42, 0.7]]];
@@ -326,7 +326,8 @@ export function makeMonu(M) {
     // piers against the walls: plinth, chamfered body, impost from which the ribs spring
     for (let i = 0; i <= bays; i++) for (const s of [-1, 1]) { const z = -L / 2 + i * bayLen, e = i === 0 ? 1 : i === bays ? -1 : 0, hw = 0.46, zz = z; b.at(s * wall, 0, zz, -s * PI / 2, () => { const q = [[-hw, 0], [hw, 0]], P = pr + 0.0, ch = 0.12;
         const prism = (mat, g, y0, y1, cap) => { const o = [[-hw - g, 0], [-hw - g, P + g - ch], [-hw + ch - g, P + g], [hw - ch + g, P + g], [hw + g, P + g - ch], [hw + g, 0]]; for (let j = 0; j < 5; j++) b.quad(mat, V(o[j][0], y0, o[j][1]), V(o[j + 1][0], y0, o[j + 1][1]), V(o[j + 1][0], y1, o[j + 1][1]), V(o[j][0], y1, o[j][1])); if (cap) b.floor(mat, o, y1, []); if (cap > 1) b.floor(mat, o, y0, [], -1); };
-        prism('piedra', 0.1, 0, 0.3, 1); prism(S, 0, 0.3, sp - 0.26); prism('piedra', 0.05, sp - 0.26, sp - 0.14, 2); prism('piedra', 0.11, sp - 0.14, sp + 0.02, 2); b.solid(0, 0, pr / 2, hw * 2 + 0.1, sp, pr + 0.1); }); }
+        if (b.fino && b.near(sp - 0.3, 0, P)) { const o = [[-hw, 0], [-hw, P - ch], [-hw + ch, P], [hw - ch, P], [hw, P - ch], [hw, 0]]; prism(S, 0, 0, sp); skirt(b, 'piedra', o, foot(0, 0.3, 0.1)); skirt(b, 'piedra', o, impost(sp - 0.28, 0.3, 0.12)); }
+        else { prism('piedra', 0.1, 0, 0.3, 1); prism(S, 0, 0.3, sp - 0.26); prism('piedra', 0.05, sp - 0.26, sp - 0.14, 2); prism('piedra', 0.11, sp - 0.14, sp + 0.02, 2); } b.solid(0, 0, pr / 2, hw * 2 + 0.1, sp, pr + 0.1); }); }
     // floors: landings at both ends, walks at the sides, a kerb, the pool one metre down
     const Zp = L / 2 - end, pl = Zp * 2, r = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; b.floor(S, r(-wall, wall, -L / 2, L / 2), 0, [r(-pool / 2, pool / 2, -Zp, Zp)]); b.floor(S, r(-pool / 2, pool / 2, -Zp, Zp), -1);
     for (const [x, z, ry, len] of [[-pool / 2, 0, PI / 2, pl], [pool / 2, 0, -PI / 2, pl], [0, -Zp, 0, pool], [0, Zp, PI, pool]]) b.at(x, 0, z, ry, () => { b.quad(S, V(-len / 2, -1, 0), V(len / 2, -1, 0), V(len / 2, 0, 0), V(-len / 2, 0, 0)); b.box('piedra', 0, -0.1, -0.13, len, 0.16, 0.36, 'd'); });

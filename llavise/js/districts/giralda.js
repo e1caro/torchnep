@@ -16,6 +16,7 @@ import { loadMap, buildReal, closeStreet, firme } from './real.js';
 import { Q, rng } from '../core.js';
 import { both, Malla } from '../fino.js';
 import { cabo } from '../objetos.js';
+import { farolGeo, farolOficio } from '../forja.js';
 import { lienzo, escribe } from '../rotulo.js';
 
 export const TOP = 45, RISE = 2, LEN = 9, WID = 3, FLIGHTS = 35;
@@ -110,7 +111,7 @@ function openLanding(w, { right = 'wall', far = 'wall', lamp = 'cold' } = {}) {
 function corner(p, own) { const o = W + T, a = own ? H + 0.1 : -0.4, b = 4 * RISE - 0.4; for (const [lo, hi] of own ? [[-0.4, -0.1], [a, b]] : [[a, b]]) { p.quad('ladrillo', v(o, lo, W), v(o, lo, -o), v(o, hi, -o), v(o, hi, W)); p.quad('ladrillo', v(o, lo, -o), v(-W, lo, -o), v(-W, hi, -o), v(o, hi, -o)); p.box('piedra', T + 0.1, 0.22, WID + T + 0.1, o - T / 2 + 0.06, b - 0.2, -T / 2); p.box('piedra', WID + T + 0.1, 0.22, T + 0.1, T / 2, b - 0.2, -o + T / 2 - 0.06); }
   if (!own) p.quad('ladrillo', v(-W - T, 0, W + T), v(-W, 0, W + T), v(-W, 0.1, W + T), v(-W - T, 0.1, W + T)); }
 /** A small hanging lantern: iron and glass. */
-function lantern(p, x, y, z, kind = 'cold') { p.box('hierro', 0.2, 0.03, 0.2, x, y - 0.2, z); p.box('hierro', 0.22, 0.04, 0.22, x, y + 0.17, z); p.box('hierro', 0.12, 0.08, 0.12, x, y + 0.22, z); p.box('hierro', 0.015, H - y - 0.2, 0.015, x, (H + y + 0.2) / 2, z); for (const a of [-1, 1]) for (const b of [-1, 1]) p.box('hierro', 0.015, 0.36, 0.015, x + a * 0.09, y - 0.01, z + b * 0.09); p.box(kind === 'cold' ? 'vidrioFrio' : 'vidrio', 0.15, 0.32, 0.15, x, y - 0.02, z); }
+function lantern(p, x, y, z, kind = 'cold') { const [iron, glass] = farolGeo(y - 0.18, 0.15, 'cuelga', H), m = new THREE.Matrix4().makeTranslation(x, 0, z); p.put('hierro', iron.clone(), m); p.put(kind === 'cold' ? 'vidrioFrio' : 'vidrio', glass.clone(), m); }
 
 /** A room hung outside the tower beside landing j. side 'right' or 'far'. Its hidden end runs back along the ramp's wall, out of sight of the door. */
 function room(w, j, side, { d = 3.6, l = 5.2, mat = 'cal' } = {}) {
@@ -348,7 +349,7 @@ export default {
       w.box('madera', [0.1, 2.2, 0.1], [ex - 0.7, by + 1, bz + 4.4], 0, { nav: false }); w.box('madera', [0.1, 2.2, 0.1], [ex + 0.7, by + 1, bz + 4.4], 0, { nav: false }); w.point('andamio', ex, bz + 0.2, by + 2.6, -90); w.point('andamioPie', ex, bz + 10.6, by, 180); }
     // the windlass that holds the south bell down
     { const cz = bz + 12.5; w.add(U2.capstan(), -4.5, cz, 0, by); w.point('torno', -4.5, cz - 1.9, by, 0); for (let i = 0; i < 3; i++) w.box('tela', [0.7, 0.4, 0.45], [-1.6 + i * 0.5, by + 0.2 + (i % 2) * 0.3, bz + 9.2], i * 25, { nav: false }); }
-    for (const [x, z] of [[-10, 14], [10, 14], [-11, 36], [11, 36]]) { w.box('hierro', [0.09, 2.5, 0.09], [x, by + 1.25, z], 0); const p = new Part(M); lantern(p, 0, 0, 0); w.add(p.done('l'), x, z, 0, by + 2.55); w.lamp([x, by + 2.5, z], { color: COLD, intensity: 0.95, range: 10 }); }
+    for (const [x, z] of [[-10, 14], [10, 14], [-11, 36], [11, 36]]) { w.blocker([0.09, 2.5, 0.09], [x, by + 1.25, z]); w.add(farolOficio(M, M.vidrioFrio, 2.37, 0.15), x, z, 0, by); w.lamp([x, by + 2.5, z], { color: COLD, intensity: 0.95, range: 10 }); }
     const crate = (x, z, s) => { w.add(P.caja({ seed: s }), x, z, s * 20, by); w.add(P.caja({ seed: s + 3 }), x + 0.62, z + 0.1, s * 33, by); w.add(P.caja({ seed: s + 5 }), x + 0.3, z, s * 12, by + 0.42); w.add(P.caja({ seed: s + 6 }), x + 0.3, z, s * 12, by + 0.84); }; crate(-9, 22, 2); crate(9.8, 27, 4); crate(-6.4, 33, 6); crate(4, 13, 8);
     for (const [n, x, z] of [['t1', -10, 12], ['t2', 10, 12], ['t3', 12.5, 24], ['t4', 11, 37], ['t5', -11, 37], ['t6', -12.5, 24], ['pie', -1.9, 9.8], ['terraza', 0, 15]]) w.point(n, x, z, by, z < bz ? 0 : 180);
     w.point('justa', 3.72, bz + 5.55, by, 176); w.point('rufina', 4.5, bz + 5.5, by, 188); w.lamp([3.8, by + 2.4, bz + 6.8], { intensity: 0.5, range: 5 });
