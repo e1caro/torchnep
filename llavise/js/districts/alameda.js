@@ -182,13 +182,17 @@ let leaves = null;
 /** A white poplar: a whitewashed foot, a pale trunk that forks high, a tall crown of the same leaf cards the orange trees use. bare: drowned, no leaves. */
 function alamo(w, { h = 11, seed = 1, bare = false, lod = false } = {}) {
   const R = rng(seed * 31 + 5), g = new THREE.Group(), M = w.M, P = [], U = [], N = [];
-  const limb = (pts, rad, seg) => { let ring = null, v = 0; pts.forEach((p, i) => { const q = pts[min(i + 1, pts.length - 1)], o = pts[max(i - 1, 0)], d = q.clone().sub(o).normalize(), s = V(1, 0, 0).cross(d).normalize(), t = d.clone().cross(s), r = Array.from({ length: seg + 1 }, (_, k) => { const a = k / seg * PI * 2, n = s.clone().multiplyScalar(cos(a)).addScaledVector(t, sin(a)); return [n.clone().multiplyScalar(rad[i]).add(p), n, k / seg * 1.2]; });
-    if (ring) { const L = v + p.distanceTo(o); for (let k = 0; k < seg; k++) for (const [a, vv] of [[ring[k], v], [r[k + 1], L], [r[k], L], [ring[k], v], [ring[k + 1], v], [r[k + 1], L]]) { P.push(...a[0].toArray()); N.push(...a[1].toArray()); U.push(a[2], vv); } v = L; } ring = r; }); };
+  const limb = (pts, rad, seg) => { let ring = null, v = 0; const all = []; pts.forEach((p, i) => { const q = pts[min(i + 1, pts.length - 1)], o = pts[max(i - 1, 0)], d = q.clone().sub(o).normalize(), s = V(1, 0, 0).cross(d).normalize(), t = d.clone().cross(s), r = Array.from({ length: seg + 1 }, (_, k) => { const a = k / seg * PI * 2, n = s.clone().multiplyScalar(cos(a)).addScaledVector(t, sin(a)); return [n.clone().multiplyScalar(rad[i]).add(p), n, k / seg * 1.2]; });
+    if (ring) { const L = v + p.distanceTo(o); for (let k = 0; k < seg; k++) for (const [a, vv] of [[ring[k], v], [r[k + 1], L], [r[k], L], [ring[k], v], [ring[k + 1], v], [r[k + 1], L]]) { P.push(...a[0].toArray()); N.push(...a[1].toArray()); U.push(a[2], vv); } v = L; } ring = r; all.push(r); }); return all; };
   const lx = R.range(-0.5, 0.5), lz = R.range(-0.5, 0.5), rb = 0.16 + h * 0.011, y1 = h * 0.42;
-  limb([V(0, bare ? BED : -0.05, 0), V(lx * 0.1, 0.5, lz * 0.1), V(lx * 0.5, y1 * 0.55, lz * 0.4), V(lx, y1, lz), V(lx * 1.3, h * 0.72, lz * 1.2), V(lx * 1.2, h * (bare ? 0.98 : 0.86), lz * 1.4)], [rb * 1.5, rb * 1.08, rb * 0.92, rb * 0.76, rb * 0.42, 0.03], lod ? 6 : 8);
+  const rings = limb([V(0, bare ? BED : -0.05, 0), V(lx * 0.1, 0.5, lz * 0.1), V(lx * 0.5, y1 * 0.55, lz * 0.4), V(lx, y1, lz), V(lx * 1.3, h * 0.72, lz * 1.2), V(lx * 1.2, h * (bare ? 0.98 : 0.86), lz * 1.4)], [rb * 1.5, rb * 1.08, rb * 0.92, rb * 0.76, rb * 0.42, 0.03], lod ? 6 : 8);
   const nb = bare ? 7 : lod ? 2 : 4; for (let i = 0; i < nb; i++) { const a = i * 2.4 + R.range(-0.4, 0.4), y = y1 * (0.9 + i * (bare ? 0.17 : 0.24)), L = (bare ? 1.7 : 1.5) * R.range(0.7, 1.2) * (1 - i * 0.07), r = rb * (0.46 - i * 0.04); limb([V(lx, y, lz), V(lx + cos(a) * L * 0.5, y + L * 0.55, lz + sin(a) * L * 0.5), V(lx + cos(a) * L * 0.85, y + L * 1.5, lz + sin(a) * L * 0.85)], [r, r * 0.7, 0.025], 5); }
   g.add(new THREE.Mesh(geo(P, U, N), M.tronco));
-  { const c = new THREE.CylinderGeometry(rb * 1.02, rb * 1.42, 1.5, lod ? 7 : 10, 1, true); c.translate(lx * 0.07, 0.72, lz * 0.07); if (!bare) g.add(new THREE.Mesh(c, M.cal)); }
+  if (!bare) {      // the whitewash, up to a metre and a half: a centimetre over the bark, all the way round
+    const [a, b, c] = rings, p = [], u = [], n = [], up = a.map((q, k) => { const t = (1.47 - b[k][0].y) / (c[k][0].y - b[k][0].y); return [b[k][0].clone().lerp(c[k][0], t), b[k][1].clone().lerp(c[k][1], t).normalize(), q[2]]; }), L = [a, b, up];
+    for (let j = 0; j < 2; j++) for (let k = 0; k < a.length - 1; k++) for (const q of [L[j][k], L[j + 1][k + 1], L[j + 1][k], L[j][k], L[j][k + 1], L[j + 1][k + 1]]) { p.push(...q[0].clone().addScaledVector(q[1], 0.012).toArray()); n.push(...q[1].toArray()); u.push(q[2] * rb * 6, q[0].y); }
+    g.add(new THREE.Mesh(geo(p, u, n), M.cal));
+  }
   if (!bare) {      // the crown: cards taken from an orange tree, each moved to where a poplar has it
     if (!leaves) { let m = null; w.P.naranjo({ seed: 3, fruit: 0, alcorque: false }).traverse(o => { if (o.isMesh && o.material.name === 'hojas') m = o; }); leaves = { mat: m.material }; }
     const p = [], u = [], n = [], cards = lod ? 46 : 92, c = V(), s = V(), up = V();
