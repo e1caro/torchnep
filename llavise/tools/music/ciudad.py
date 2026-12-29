@@ -149,6 +149,20 @@ def caridad():
     o = tramo(b, o, A + A[2:], 'solea', 4, [['vln+12x2', 'aah', 'trn-12'], ['vln+12x2', 'aah', 'trn-12'], ['tpt/-2x2', 'vln', 'aah'], ['tpt/-2x2', 'vln', 'aah'], ['vln+12x2', 'org', 'aah'], ['vln+12x2', 'org', 'aah']], sin='cas', con='org', k=.93); frena(b, o, 24, 140); o = tramo(b, o, [A[0], A[3]], 'solea', 0, ['lead']); cierra(b, o, 'Am', .55, 57); return b, {**N, 'org': -8, 'camp': -13}
 
 
+def extramuros():
+    """Outside the walls. A zambra for those who were put out and never went away: a lamp at the foot of each gate, and somebody coughing. Madeja's mother went through the last one."""
+    b = nueva('extramuros', 96, 250); F = FUERA; o = tramo(b, 0, [Q('0 Am 4 F 6 E', 8)], 'tangos', 0, [], con='arpa'); o = tramo(b, o, F, 'tangos', 1, ['psp', 'lead@.5'], con='dar', sin='sor'); o = tramo(b, o, F[:2], 'tangos', 2, [['lead:ter'], ['lead', 'cla@.6']], con='dar', sin='pal caj'); o = tramo(b, o, F[2:], 'tangos', 2, [['obo'], ['obo', 'lead@.7']], con='dar arpa', sin='pal caj', var=1)
+    o = tramo(b, o, MADEJA[:2], 'tangos', 1, ['vsolo'], con='arpa ooh', sin='sor', k=.92); o = tramo(b, o, F, 'tangos', 3, [['vln', 'psp+12@.7'], ['vln', 'psp+12@.7'], ['vln+12@.8', 'obo'], ['vln', 'hrn-12', 'obo']], con='dar', sin='cas pal', k=.95); o = tramo(b, o, [F[0], F[3]], 'tangos', 1, [['ooh', 'lead@.6'], ['lead:trem']], con='ooh dar', sin='sor'); o = tramo(b, o, MADEJA[2:], 'tangos', 2, [['vsolo', 'flu@.7'], ['vsolo', 'cel-12']], con='arpa dar', sin='pal caj', var=1)
+    o = tramo(b, o, F + F[2:], 'tangos', 4, [['vln+12x2', 'aah', 'hrn-12'], ['vln+12x2', 'aah', 'hrn-12'], ['vlnx2', 'tpt@.8', 'obo'], ['vlnx2', 'aah', 'cel-12'], ['vln+12x2', 'aah', 'lead:trem'], ['vln+12x2', 'aah', 'hrn-12x2']], con='dar', sin='orgf ron pal cas', k=.93); frena(b, o, 16, 96); o = tramo(b, o, [F[0], F[3]], 'tangos', 0, [['psp@.9'], ['lead']], con='arpa'); cierra(b, o, 'E', .55, 64); return b, {**N, 'solo': -3, 'perc': -9, 'tamb': -9}
+
+
+def monipodio():
+    """Monipodio's yard: a school of thieves with its rules, its accounts and its saints' days. A jacara, very proper, with a hand in your pocket."""
+    b = nueva('monipodio', 196, 210, MEDIO, 9); J = JACARA; I = '0 Dm 3 C7 6 Bb 8 Gm 10 A'; o = tramo(b, 0, [Q(I)] * 2, 'solea', 1, [], var=1); o = tramo(b, o, J[:2], 'solea', 1, [['clv'], ['clv', 'fag-12@.8']]); o = tramo(b, o, J, 'solea', 2, [['lead'], ['lead'], ['fag-12', 'clv'], ['fag-12', 'clv']], con='cas'); o = tramo(b, o, RUEDA, 'solea', 2, [['cla'], ['cla', 'lead@.7']], sin='pal', con='sor')
+    o = tramo(b, o, J, 'solea', 3, [['vln', 'clv'], ['vln', 'clv'], ['obo', 'vln'], ['obo', 'vln', 'fag-12']], sin='hrn'); o = tramo(b, o, [Q(I)], 'solea', 0, [], con='cas'); o = tramo(b, o, [J[2], J[3]], 'solea', 1, [['fag-12'], ['fag-12', 'cla']], con='sor'); o = tramo(b, o, [J[0], J[1]], 'solea', 3, [['lead:ter', 'clv'], ['lead:ter', 'clv']], sin='hrn ooh', var=1); o = tramo(b, o, RUEDA, 'solea', 3, [['lead', 'vln'], ['lead', 'vln']], sin='hrn')
+    o = tramo(b, o, J + J[:2], 'solea', 4, [['vln+12x2', 'clv', 'hrn-12'], ['vln+12x2', 'clv', 'hrn-12'], ['tpt/-2x2', 'fag-12', 'vln'], ['tpt/-2x2', 'fag-12', 'vln'], ['vln+12x2', 'obo', 'lead:trem'], ['vln+12x2', 'obo', 'tpt/-2x2']], sin='orgf ron aah', k=.95); frena(b, o, 12, 196, .7); o = tramo(b, o, [J[3]], 'solea', 1, ['clv', 'fag-12@.8']); cierra(b, o, 'A', .6); return b, N
+
+
 PIEZAS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k not in ('Q', 'nueva')}
 if __name__ == '__main__':
     import piezas; piezas.toca(PIEZAS)
