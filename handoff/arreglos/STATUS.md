@@ -54,6 +54,11 @@ How to build so that they stay quiet:
 - `b.round(x, y, z, r, h)` in `monu.js` and `monu2.js`: an octagon of boxes for wells, cups, plinths. A square box round a round thing is an invisible corner.
 - `userData.moves = true` on a part that will move: the baker leaves it alone; give it `phys.addKinematic` and take that away when it goes.
 - A collider with `only: 'nav'` is walked round but not bumped into.
+- A pole, a gate or a wash of lime that goes away during the chapter: `phys.addKinematic` while it stands, `removeKinematic` when it goes (ch08 `barrier`, ch05 `unveil`,
+  ch11 racks). The baker sees that body and adds no box of its own there.
+- Outlines of blocks in the real plans can have needles (a yard cut out of a block leaves a sliver without width). `blunt()` in `real.js` takes them off; one of them stood
+  as a wall across the gate of Zahra's yard in ch07.
+- Pools of light: `world.js` puts them on the floor round a doorstep or a base, not on top of it; lamps that people carry take their floor from `actor.floor()`.
 - After building or moving anything: `node tools/solid.mjs ch07` (`PAGES=1`: one page at a time).
 
 Left as they are, on purpose: walls of serpent scale lean out over the street, so what is solid at head height stands before what is drawn at the foot;
