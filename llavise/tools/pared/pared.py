@@ -29,6 +29,7 @@ MOODS = {
     'ch08b': dict(wall=(.66, .60, .50), old=OCHRE, dado=(.05, .10, .24), world=((.03, .04, .10), .5), farol=0, key=((.44, .56, 1), 1150, 3.5, -5, 4.7, 'reja', 1, .03), candle=(-.88, .46, 24), pot=0),
     'ch09': dict(wall=(.74, .52, .32), old=STONE, dado=(.52, .27, .12), world=((.30, .26, .42), .55), farol=0, key=((1, .60, .26), 5200, -5.6, -4.2, 2.5, 'hojas', 1.25, .03), pot=1),
     'ch10': dict(wall=LIME, old=(.45, .50, .36), dado=(.12, .26, .15), world=((.12, .17, .15), .6), farol=0, key=((1, .84, .52), 5200, 2.2, -4.2, 5.6, 'toldo2', 1, .02), pot=1),
+    'ch10b': dict(wall=LIME, old=OCHRE, dado=(.44, .10, .055), world=((.05, .07, .17), .6), farol=40, key=((.46, .60, 1), 1500, 3.0, -5, 4.7, 'colada', 1, .012), candle=(-.92, .44, 18), pot=1),
     'ch11': dict(wall=(.44, .47, .50), old=STONE, dado=(.05, .10, .15), world=((.03, .06, .13), .6), farol=0, key=((.46, .64, 1), 1500, -3.4, -5, 4.8, None, 1, .04), under=((.30, .72, 1), 60), pot=0),
     'ch12': dict(wall=(.40, .36, .33), old=STONE, dado=(.09, .07, .07), world=((.03, .035, .07), .55), farol=0, key=((1, .74, .40), 1900, 3.4, -4.6, 4.4, 'rendija', 1, .04), name=80, pot=0),
     'ch12b': dict(wall=LIME, old=OCHRE, dado=OCHRE, world=((.40, .62, 1), .75), farol=0, key=((1, .93, .80), 5400, -2.8, -4.4, 6.0, 'hojas', .8, .012), pot=1),
@@ -457,6 +458,19 @@ def pattern(kind):
         g = np.min(np.abs(x[..., None] + .006 * np.sin(y * 7)[..., None] - w), -1)
         b = np.min(np.abs(x[..., None] - (w[:-1] + np.diff(w) * r.uniform(.35, .65, 14))), -1)
         a *= (.055 + (g < .0042) + .5 * (b < .0016) + ((np.abs(x - .5) < .285) & (np.abs(y - .5) < .10)))[..., None].clip(0, 1)
+    elif kind == 'colada':                      # washing on a line over the plaque: sheets, a shirt by its hem, drawers by the waist
+        line = .598 - .010 * (1 - (2 * ((x - .22) / .56) - 1) ** 2)
+        a *= (np.abs(y - line) > .0007)[..., None]
+        for c, w, h, what in ((.285, .052, .040, 0), (.345, .034, .046, 2), (.392, .066, .034, 0), (.470, .040, .042, 1), (.527, .030, .026, 0), (.566, .062, .044, 0), (.640, .036, .048, 2), (.688, .056, .036, 0)):
+            u, v = (x - c) / w, (line - y) / h   # across the piece, and down from the line
+            u = u + .05 * np.sin(v * 5 + c * 90)
+            hem = 1 + .05 * np.sin(u * 8 + c * 50)
+            inside = (u > 0) & (u < 1) & (v > 0) & (v < hem)
+            if what == 1:
+                inside = ((u > .2) & (u < .8) & (v > 0) & (v < .72)) | ((np.abs(u - .5) > .2) & (np.abs(u - .5) < .62) & (v > .46 + .5 * np.abs(u - .5)) & (v < .74 + .62 * np.abs(u - .5)))
+            elif what == 2:
+                inside &= (v < .34) | (np.abs(u - .5) > .05 + .05 * v)
+            a *= np.where(inside, .10 + .06 * np.sin(u * 11) ** 2, 1)[..., None]
     elif kind == 'rendija':
         a *= (np.abs(x - .5 - .012 * np.sin(y * 9)) < .10 + .10 * (1 - y))[..., None] + .02
     return np.concatenate([a, np.ones((n, n, 1), np.float32)], -1).astype(np.float32)
