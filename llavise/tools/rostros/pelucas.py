@@ -81,7 +81,7 @@ def lower(P, uv, T, a, p, name):
 
 
 def make(I, name):
-    p = Persona(name, I); dressed(p); h = Hoy(QUIEN[name]['hoy'] or name); X = before(I, name); c, a, sep = mask(h, name); go = carry(p, X, h); S = 1024
+    src = QUIEN[name]['hoy'] or name; p = Persona(name, I); (name == src or QUIEN[name]['cuello'] == 'calle') and dressed(p); h = Hoy(src); X = before(I, name); c, a, sep = mask(h, src); go = carry(p, X, h); S = 1024
     at = lambda im, uv: im[np.clip((uv[:, 1] * S).astype(int), 0, S - 1), np.clip((uv[:, 0] * S).astype(int), 0, S - 1)]; T = h.tri[h.skin[h.tri].all(1)]; wide = nd.maximum_filter(a, 9); al = at(wide, h.uv); mid = at(wide, h.uv[T].mean(1)); T = T[(al[T].max(1) > .08) | (mid > .08)]; cw = weld(h.pos); co = parts(cw[T], cw.max() + 1)[cw[T[:, 0]]]; G0 = (h.pos[T].mean(1)); keep = np.ones(len(T), bool)
     for k in np.unique(co): i = co == k; g = G0[i]; m0 = g.mean(0); keep[i] = not (np.ptp(g, axis=0).max() < 35 and abs(m0[0]) < 48 and m0[1] < 25 and m0[2] > -20)      # a stud in the lip, a pearl
     T = T[keep]
@@ -109,7 +109,7 @@ def make(I, name):
     ch = dye / dye.sum(); tone = lambda x: (lambda l, q: l * (q + (ch - q) * (.75 * step(.22, .12, np.abs(q - ch).max(-1)))[..., None]))(x.sum(-1, keepdims=True), x / np.maximum(x.sum(-1, keepdims=True), 1e-5))      # one hue but for pins and ribbons
     up = tone(flat(c, mean) * f); hairy = nd.distance_transform_edt(soft < .8, return_distances=False, return_indices=True); k = step(.97, .7, soft)[..., None]; up = up * (1 - k) + up[tuple(hairy)] * k      # no skin colour in the soft edge
     pic = np.concatenate([np.concatenate([up, a[..., None]], -1), np.concatenate([tone(low_[..., :3] * f2), low_[..., 3:]], -1)]); pic[..., :3] = srgb(np.clip(pic[..., :3], 0, 1)); os.makedirs(f'{TALLER}/piel/{name}', exist_ok=True); Image.fromarray((np.clip(pic, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{TALLER}/piel/{name}/pelo.png')
-    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(seco=name in RIZO or None, brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
+    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(seco=src in RIZO or None, brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
     print(name, 'shell', len(T), 'strips', strips, 'colours apart', round(float(sep), 1), 'thick', np.round(thick0, 1), 'moved', round(float(np.linalg.norm(d, axis=1).max()), 1), 'dye', np.round(f, 2), 'edge down', round(float(down), 1), 'rough', np.round(np.percentile(np.linalg.norm(L @ d, axis=1), [50, 95, 100]), 2), np.round(np.percentile(np.linalg.norm(L @ (Q - first_), axis=1), [50, 95, 100]), 2)); return V, TT, len(T)
 
 
@@ -120,4 +120,4 @@ def parts(T, n):
 
 if __name__ == '__main__':
     I = Ict()
-    for n in sys.argv[1].split(','): n in CALVOS or make(I, n)
+    for n in sys.argv[1].split(','): n in CALVOS or not (n[1:].isdigit() or QUIEN[n]['peluca']) or make(I, n)      # named people too, with the haircut of somebody of the street (gente.py: hoy, peluca)
