@@ -182,9 +182,9 @@ opens) · `U2.buzon()` the denunciation letterbox (slot, ask) · `U2.frontDesk({
 **lamp**).
 
 **Pieces a district puts down by hand**, light on phones by themselves: `cajon(M, w, h, d, seed)` a crate board by board and
-`fardo(M, w, h, d, seed)` a pallet of tied files (js/cantos.js; both with their collider) · `farolOficio(M, glass, h, s)` the
+`fardo(M, w, h, d, seed)` a pallet of tied files, `camastro(M, l, d, h)` a bed with its mattress, pillow and blanket (js/cantos.js; all with their collider) · `farolOficio(M, glass, h, s)` the
 Office's lantern on its pole, without lamp or collider · `brasero(M, k)` a brazier whose child **llamas** can be hidden ·
-`fuego(w, h)` a fire that moves and always faces the camera: hang it on any part, one draw (js/forja.js). Do not make lanterns
+`fuego(w, h)` a fire that moves and always faces the camera: hang it on any part, one draw · `espadas(M, w, n, m, [x, z], rnd)` swords leaning in rows and in a heap (js/forja.js). Do not make lanterns
 and flames out of boxes any more.
 
 ## Chapter: `export default { title, sub, district, variant, music, start, caught, setup(g), beats: [...] }`
