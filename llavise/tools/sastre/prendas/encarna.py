@@ -52,12 +52,12 @@ def pon_en(L, n, muestra, x0=0., x1=1.):
     return L
 
 
-def redondea(e, i, R=.030):
-    """the collar of hace.solapa with its two front corners cut round, and its place in the picture"""
+def redondea(e, i, R=.030, CUELLO=CUELLO, LISO=LISO, nombre='cuello_', pule=14):
+    """the collar of hace.solapa with its two front corners cut round, and its place in the picture (sample `nombre`, LISO metres). CUELLO: how wide it is"""
     W = [[.0, .0005, .007, .017, .027, CUELLO, CUELLO], [.0, .0005, .017, CUELLO], [.0005, CUELLO]][min(i, 2)]; r = len(W); X = e['X'].reshape(r, -1, 3).copy(); w = np.array(W)[:, None]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X[0], axis=0), axis=1))]; tot = s[-1]; S = np.broadcast_to(np.minimum(s, tot - s), X.shape[:2]); a, b = np.maximum(R - S, 0), np.maximum(w - (CUELLO - R), 0) * np.ones_like(S); h = np.hypot(a, b); f = np.where(h > 1e-9, np.maximum(a, b) / np.maximum(h, 1e-9), 1.); da, db = a * (1 - f), b * (1 - f)
     par = np.flatnonzero(np.linalg.norm(np.diff(X[-1], axis=0), axis=1) < 1e-7)      # where two pieces join, two points in one place
-    for _ in range((14, 4, 0)[min(i, 2)]): Y = X.copy(); X[1:, 1:-1] = .5 * Y[1:, 1:-1] + .25 * (Y[1:, 2:] + Y[1:, :-2]); X[1:, par] = X[1:, par + 1] = (Y[1:, par] + Y[1:, par + 1] + Y[1:, par - 1] + Y[1:, par + 2]) / 4      # the edge runs round over the shoulder seam without a corner, and so has to stand a little higher there
-    es = u_(np.gradient(X, axis=1)) * np.where(s < tot / 2, 1, -1)[None, :, None]; ew = u_(X[-2 if r > 2 else -1] - X[0])[None]; X += es * da[..., None] - ew * db[..., None]; up = u_(np.cross(es, ew)); up *= np.sign(up[..., 1:2] + 1e-9); X[1:] += (up * (.0030 * w / CUELLO * np.exp(-(np.abs(s[:, None] - s[par][None]).min(1) / .020) ** 2))[..., None])[1:]; sg = np.where(s < tot / 2, 1, -1); s2 = (s[None] + sg * da) / tot * LISO[0]; w2 = (w * np.ones_like(S) - db) / CUELLO * LISO[1]; e.update(X=X.reshape(-1, 3), V0=np.stack([np.clip(s2, .0006, LISO[0] - .0006), np.clip(w2, .0004, LISO[1] - .0004)], -1).reshape(-1, 2), p0='cuello_'); return e
+    for _ in range((pule, pule // 3, 0)[min(i, 2)]): Y = X.copy(); X[1:, 1:-1] = .5 * Y[1:, 1:-1] + .25 * (Y[1:, 2:] + Y[1:, :-2]); X[1:, par] = X[1:, par + 1] = (Y[1:, par] + Y[1:, par + 1] + Y[1:, par - 1] + Y[1:, par + 2]) / 4      # the edge runs round over the shoulder seam without a corner, and so has to stand a little higher there
+    es = u_(np.gradient(X, axis=1)) * np.where(s < tot / 2, 1, -1)[None, :, None]; ew = u_(X[-2 if r > 2 else -1] - X[0])[None].copy(); es[:, par] = es[:, par + 1] = u_(es[:, par] + es[:, par + 1]); ew[:, par] = ew[:, par + 1] = u_(ew[:, par] + ew[:, par + 1]); X += es * da[..., None] - ew * db[..., None]; up = u_(np.cross(es, ew)); up *= np.sign(up[..., 1:2] + 1e-9); X[1:] += (up * (.0030 * w / CUELLO * np.exp(-(np.abs(s[:, None] - s[par][None]).min(1) / .020) ** 2))[..., None])[1:]; sg = np.where(s < tot / 2, 1, -1); s2 = (s[None] + sg * da) / tot * LISO[0]; w2 = (w * np.ones_like(S) - db) / CUELLO * LISO[1]; e.update(X=X.reshape(-1, 3), V0=np.stack([np.clip(s2, .0006, LISO[0] - .0006), np.clip(w2, .0004, LISO[1] - .0004)], -1).reshape(-1, 2), p0=nombre); return e
 
 
 def cinto(F, i, G, y, alto=.034):
