@@ -52,3 +52,14 @@ The player: "centrate primero en esculpir los modelos de los personajes principa
 ## Checked on 28 December
 All fifteen in the game's own light, front, three quarters and by a lamp; mouth open, oh, ee, smile, shut eyes and frown on all fifteen (`window.__people.draw()` in
 `tests/people.html` draws again after morphs are set by hand); chapters 1, 2, 3, 4, 6, 10 played by the test player on high with them. Not seen on a real phone.
+
+# Clothes in motion (`js/tela.js`, `js/ropa.js`): stopped on 29 December, usage limit
+**Done**: 4e4d05f6, Madeja's wide sleeves, leg sticks and standing hand (filmed on the test page, joined with costura's b0be2e6f; not seen in the game yet).
+**HALF DONE**, the commit after it: how far a wrist goes into the sleeve is a value per garment (`muneca` in assets/ropa/lista.json, metres, 0.06 when nothing is written). The Inquisitor has 0.02 and no tab shows on him; maese and La Seño look right with 0.06.
+**Next step**: judge Ortiz (black bits of glove at the cuff) and Espe: `out/cuerpos/tela/_q.jpg` has both with 0.06, 0.035 and 0.02 from top to bottom, made and not looked at. Write a smaller value only where a tab shows. Tool: `cuerpos/muneca.sh <name> <kinds> [value]`.
+**Then**:
+1. costura puts in `uCerca` (js/ropa.js) `cinta` [0.16, 9] and `tunica` [0.06, 1.0], and trims the short end of the sash; see her in the game after that.
+2. Madeja costs 0.3 to 0.55 ms on the busy laptop, limit 0.3: measure on the desktop.
+3. The phone's cloth, 2.0 to 1.5 ms a frame at CPU=5: `cuerpos/seis.sh`.
+4. Who speaks on a phone, old against new in the game (`_hab.sh ch03 paqui 55`), first dressing measured on a quiet PC, cloth cost on a phone page again (it was about 1.5 ms a frame), bots.
+5. Capes with board shoulders: `jobs/cuerpos/baja.sh hombre sereno.esclavina` is written and not run. The cause is still a guess.

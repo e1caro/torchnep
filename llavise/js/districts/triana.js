@@ -16,6 +16,8 @@ import { callejon, CASTLE_H } from './callejon.js';
 import { lienzo, rotula } from '../rotulo.js';
 import PLAN from './triana_plan.js';
 import { Q } from '../core.js';
+import { postecillo, maroma } from '../aperos.js';
+import { flow } from '../fino.js';
 
 /** The tile picture of the shrine: Justa and Rufina holding the tower, as whoever never met them painted them. */
 function retablo() {
@@ -151,16 +153,16 @@ export default {
       const m = new Merge(M), s = i % 2 ? 1 : -1; m.add(hull.clone(), [0, -0.86, 0], s * Math.PI / 2);
       for (const x of [-0.9, 0, 0.9]) m.box('madera', [0.24, 0.42, 3.3], [x, -0.33, 0]); for (const z of [-1.35, 1.35]) m.box('madera', [L, 0.16, 0.16], [0, -0.17, z]);
       for (let k = 0; k < 13; k++) m.box(k % 4 === 1 ? 'madera' : 'maderaClara', [L / 13 - 0.03, 0.07, 3.2 + ((k * 7) % 5) * 0.05], [-L / 2 + (k + 0.5) * L / 13, 0.0 + ((k * 3) % 4) * 0.006, ((k * 5) % 3 - 1) * 0.04]);
-      for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', new THREE.CylinderGeometry(0.045, 0.06, 1.15, 7), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => V(x, y - (q % 2 ? 0 : 0.09), z))), 18, 0.022, 5), [0, 0, 0]); }
+      for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', postecillo(1.15, 0.056, [0, 0.47]), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', maroma(flow([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => [x, y - (q % 2 ? 0 : 0.09), z]), 3), 0.022, 0.05), [0, 0, 0]); }
       for (const z of [-1.0, 1.0]) m.mesh('hierro', new THREE.TorusGeometry(0.1, 0.022, 5, 12), [L / 2, -0.26, z], [0, Math.PI / 2, 0]);
       const h = w.add(live(m.group('seg')), X0 + i * L, 0, 0), g = h.dyn('seg'); H.segs.push(g);
       const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5, glow: [X0 + i * L, -0.08, -s * 2.78] }); if (i === 4) H.gapLamp = l;
     }
     for (const s of [-1, 1]) { if (s < 0) { w.blocker([25.8, 1.05, 0.14], [18.9, 0.52, -1.62], 0, { nav: false }); w.blocker([10.7, 1.05, 0.14], [42.35, 0.52, -1.62], 0, { nav: false }); } else w.blocker([8 * L, 1.05, 0.14], [6 + 4 * L, 0.52, 1.62], 0, { nav: false }); }
     // the Grumete's barge, moored to the bridge: his whole world, and the winch
-    w.box('madera', [5, 0.3, 4.2], [34.5, -0.15, -3.7]); put('maderaClara', [4.9, 0.05, 4.1], [34.5, 0.01, -3.7]); put('madera', [5.4, 0.9, 4.6], [34.5, -0.75, -3.8]);
-    for (const [sx, sz, x, z] of [[5, 0.12, 34.5, -5.75], [0.12, 4.1, 32.05, -3.7], [0.12, 4.1, 36.95, -3.7]]) { w.box('madera', [sx, 0.7, sz], [x, 0.35, z]); put('almagra', [sx + 0.04, 0.12, sz + 0.06], [x, 0.72, z]); }
-    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); put('tela', [0.7, 0.05, 2.5], [36.5, 1.0, -3.8]); put('tela', [0.75, 0.3, 2.3], [36.5, 1.08, -3.8]); w.blocker([0.7, 1.25, 2.4], [36.5, 0.62, -3.8], 0, { nav: false }); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 36.5, -2.3, 0, 2.95);
+    w.blocker([5, 0.3, 4.2], [34.5, -0.15, -3.7]); w.add(P.entablado({ L: 5, w: 4.12, seed: 4 }), 34.5, -3.7, 0, 0.034); put('madera', [5.4, 0.9, 4.6], [34.5, -0.75, -3.8]);
+    for (const [sx, sz, x, z, L, r] of [[5, 0.12, 34.5, -5.75, 5, 0], [0.12, 4.1, 32.05, -3.7, 4.1, 90], [0.12, 4.1, 36.95, -3.7, 4.1, -90]]) { w.blocker([sx, 0.7, sz], [x, 0.35, z]); w.add(P.borda({ L, seed: 2 + r }), x - 0.06 * Math.sign(r), z - (r ? 0 : 0.06), r); }
+    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.add(P.posteBrazo({ h: 3.05, pie: 0 }), 36.6, -2.2); w.blocker([0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); w.add(P.hamaca({ L: 3.05 }), 36.6, -3.8); w.blocker([0.7, 1.25, 2.4], [36.6, 0.62, -3.8], 0, { nav: false }); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 37.06, -2.2, 0, 2.9);
     put('madera', [0.1, 0.1, 3.3], [36.6, 2.95, -3.8]); w.add(P.cesta({ seed: 4 }), 35.9, -5.3, 0); ropa('G', 34.6, 2.6, -5.5, 0, 3.6);
     // moored boats and the castle's own lights out on the water
     for (const [x, z, r] of [[9.6, 22, 80], [44.6, -17, 100], [8.8, -22, 95], [20.5, 44, 60]]) { const b = new Merge(M).add(hull.clone(), [0, 0, 0], 0).group('bote'); b.userData.dynamic = false; b.traverse(o => { o.userData.dynamic = false; }); w.add(live(b), x, z, r, -1.05); }
@@ -177,7 +179,7 @@ export default {
       put('madera', [0.06, 2.3, 1.2], [cx + 1.52, 1.15, cz]); w.add(tune(P.vela({ n: 4, seed: 6 }), { k: 0.8, range: 7 }), cx + 1.9, cz + 1, 0, 0.02); w.sign('Capilla del Carmen', cx + 1.55, 3.1, cz, 90, { w: 1, h: 0.36 }); }
 
     // at the corner of the parapet, just off the bridge: the bollard on which Rodrigo de Triana keeps his eye in
-    w = framed(W, 41.22, -101.85, -22.2); { const g = new THREE.Group(), c = (r0, r1, h, y) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), M.hierro); o.position.y = y; g.add(o); }; c(0.25, 0.31, 0.1, 0.05); c(0.17, 0.22, 0.5, 0.34); c(0.29, 0.2, 0.12, 0.64); c(0.27, 0.29, 0.05, 0.72); w.add(g, 0, 0.78); w.blocker([0.6, 1.1, 0.6], [0, 0.55, 0.78]); const r = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 6, 20), M.cuerda), q = new THREE.Group(); r.rotation.x = Math.PI / 2; q.add(r); for (const y of [0.32, 0.39, 0.46]) w.add(q.clone(), 0, 0.78, y * 90, y); }
+    w = framed(W, 41.22, -101.85, -22.2); { w.add(P.bolardo(), 0, 0.78, 150); w.blocker([0.6, 1.1, 0.6], [0, 0.55, 0.78]); }
     w.add(P.cesta({ seed: 17 }), 1.25, 0.85, 30); w.add(tune(P.farol({ kind: 'post' }), { k: 0.8 }), -2.3, 0.9, 0); pt('rodrigo', 0, 0.78, 180, 0.745); pt('rodPie', 0, 0.78, 0, 0.6); pt('rodEspe', -0.7, 2.25, 165); pt('rodCam', 1.7, 4.4, 0, 1.35); pt('rodMira', -0.25, 0.6, 0, 1.75);
 
     // ---------- Plaza del Altozano ----------
@@ -194,8 +196,8 @@ export default {
 
     // ---------- the Office at the end of the bridge: a pole, a desk, a brazier, and a bad likeness ----------
     w = F.B; H.barrera = w.add(U2.checkpoint(), 3.6, 0.2, 90).dyn('barrier');
-    for (const z of [-1.8, 3.65]) { w.box('madera', [1.9, 0.9, 0.12], [4.5, 0.45, z]); put(M.verdeCruz ? 'verdeCruz' : 'almagra', [1.94, 0.12, 0.14], [4.5, 0.92, z]); }
-    w.box('madera', [0.08, 1.3, 0.9], [3.3, 1.55, -4.1], 0, { nav: false }); for (const z of [-4.5, -3.7]) put('madera', [0.08, 2.2, 0.08], [3.28, 1.1, z]); office(U2.wanted?.({ stage: 3 }), 3.36, -4.1, 90, 1.58);
+    for (const z of [-1.8, 3.65]) { w.add(P.vallado({ L: 1.9, seed: z > 0 ? 1 : 4 }), 4.5, z); w.blocker([1.9, 0.9, 0.12], [4.5, 0.45, z]); }
+    w.blocker([0.12, 2.2, 0.9], [3.29, 1.1, -4.1], 0, { nav: false }); w.add(P.tablonAvisos({ seed: 3 }), 3.31, -4.1, 90); office(U2.wanted?.({ stage: 3 }), 3.36, -4.1, 90, 1.58);
     office(U2.patrolChair?.(), 0.4, 5.6, 100, 0, true); w = W; office(U2.buzon?.(), 3.4, -12, 0, 0, true);
 
     // ---------- 1. Zahra's yard: tiles cut into stars, and a family of jars ----------
@@ -204,7 +206,7 @@ export default {
     paving('tierra', -14, 13.8, 2, 27.8); w.add(U2.kiln(), -11.2, 22.6, 90); shelf(1.6, 18.4, -90); shelf(1.6, 23.8, -90, { rows: 3 }); shelf(-2.4, 27.4, 180); tejadillo(1.98, 21, 11, -90);
     [['azulejoA', -11.6], ['azulejoB', -9.8], ['azulejoC', -2.2], ['azulejoA', -0.4]].forEach(([m, x]) => tile(m, x, 1.9, 13.82, 0, 1.3, 1.3)); tile('azulejoC', -13.98, 2, 17.2, 90, 1.6, 1.6);
     // the bench with the family on it, one place empty; and the ones who hang about loose
-    w.box('madera', [3.6, 0.1, 0.5], [-4.4, 0.72, 22.4]); for (const x of [-6, -2.8]) w.box('madera', [0.12, 0.7, 0.42], [x, 0.35, 22.4]);
+    w.add(P.tablero({ L: 3.6, d: 0.5, h: 0.77, seed: 3 }), -4.4, 22.4); w.blocker([3.6, 0.77, 0.5], [-4.4, 0.385, 22.4]);
     const SC = [0.78, 0.9, 1.02, 1.14, 1.28].reverse(); SC.forEach((s, i) => { const c = P.cantaro({ kind: 'cantaro', seed: 40 + i }); c.scale.setScalar(s); c.name = 'esc' + i; c.userData.dynamic = true; const h = w.add(live(c), -5.8 + i * 0.7, 22.4, 0, 0.77); H.jars['esc' + i] = h.dyn('esc' + i); });
     [[-7.4, 17.2, 1.0, 41], [0.1, 25.8, 0.78, 47], [-9.2, 26.2, 0.56, 52]].forEach(([x, z, s, sd], i) => { w.add(P.cajon({ w: 0.5, h: 0.5, d: 0.5, seed: sd }), x, z, i * 23); const c = P.cantaro({ kind: 'cantaro', seed: sd }); c.scale.setScalar(s); c.name = 'suelta' + i; c.userData.dynamic = true; const h = w.add(live(c), x, z, 0, 0.5); H.jars['suelta' + i] = h.dyn('suelta' + i); w.point('suelta' + i, x, z, 0.6); });
     w.add(P.mesa({ r: 0.6 }), -1.4, 18.2, 0); [[0, 0], [0.22, 0.1], [-0.2, 0.16], [0.05, -0.24]].forEach(([a, b], i) => put(['azulejoA', 'azulejoB', 'azulejoC', 'ceramica'][i], [0.15, 0.03, 0.15], [-1.4 + a, 0.77, 18.2 + b], i * 27)); w.add(P.silla({ seed: 2 }), -2.2, 18.5, 60); w.add(tune(P.farol({ kind: 'wall' }), { k: 0.9 }), -6.9, 13.85, 0, 3.3); w.lamp([-1.4, 1.5, 18.2], { color: WARM, intensity: 0.5, range: 5 });
@@ -247,19 +249,19 @@ export default {
     paving('losa', C0, D0, C1, D1); put('ladrillo', [C1 - C0 - 4.6, 0.03, D1 - D0 - 4.6], [(C0 + C1) / 2, 0.02, (D0 + D1) / 2]); w.add(U.well(), -20.9, -18.8, 0);
     const G = 1.9, gx0 = C0 + G, gx1 = C1 - G, gz0 = D0 + G, gz1 = D1 - G, gal = (x, z, sx, sz) => { w.box('madera', [sx, 0.16, sz], [x, 3.02, z], 0, { nav: false }); };
     gal((C0 + C1) / 2, D0 + G / 2, C1 - C0, G); gal((C0 + C1) / 2, D1 - G / 2, C1 - C0, G); gal(C0 + G / 2, (D0 + D1) / 2, G, D1 - D0 - 2 * G); gal(C1 - G / 2, (D0 + D1) / 2, G, D1 - D0 - 2 * G);
-    const rail = (ax, az, bx, bz) => { const Lr = Math.hypot(bx - ax, bz - az), n = Math.round(Lr / 3.1), rot = Math.atan2(-(bz - az), bx - ax) / RAD, cx = (ax + bx) / 2, cz = (az + bz) / 2; for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; w.box('madera', [0.17, 5.7, 0.17], [x, 2.85, z], 0, { nav: false }); put('madera', [0.5, 0.1, 0.5], [x, 2.88, z]); } put('almagra', [Lr, 0.09, 0.09], [cx, 3.98, cz], rot); put('almagra', [Lr, 0.06, 0.06], [cx, 3.24, cz], rot); const nb = Math.round(Lr / 0.24); for (let i = 1; i < nb; i++) put('almagra', [0.035, 0.74, 0.035], [ax + (bx - ax) * i / nb, 3.6, az + (bz - az) * i / nb]); };
+    const rail = (ax, az, bx, bz) => { const Lr = Math.hypot(bx - ax, bz - az), n = Math.round(Lr / 3.1), rot = Math.atan2(-(bz - az), bx - ax) / RAD; for (let i = 0; i < n; i++) { const at = t => [ax + (bx - ax) * t / n, az + (bz - az) * t / n], [x, z] = at(i), m = at(i + 0.5); w.add(P.pieDerecho({ h: 5.7, piso: 2.94, two: !i }), x, z, rot); w.blocker([0.17, 5.7, 0.17], [x, 2.85, z], 0, { nav: false }); w.add(P.balaustrada({ L: Lr / n - 0.13 }), m[0], m[1], rot, 3.1); } };
     rail(gx0, gz0, gx1, gz0); rail(gx1, gz0, gx1, gz1); rail(gx1, gz1, gx0, gz1); rail(gx0, gz1, gx0, gz0);
     for (const [x, z, sx, sz, t] of [[(C0 + C1) / 2, D0 + G / 2, C1 - C0 + 0.4, G + 0.7, [0.2, 0]], [(C0 + C1) / 2, D1 - G / 2, C1 - C0 + 0.4, G + 0.7, [-0.2, 0]], [C0 + G / 2, (D0 + D1) / 2, G + 0.7, D1 - D0 - 2.4, [0, -0.2]], [C1 - G / 2, (D0 + D1) / 2, G + 0.7, D1 - D0 - 2.4, [0, 0.2]]]) put('teja', [sx, 0.12, sz], [x, 5.85, z], 0, { tilt: t });
-    let num = 1; const puerta = (x, z, rot, y = 0) => { const a = rot * RAD, fx = Math.sin(a), fz = Math.cos(a); put('almagra', [1.24, 2.3, 0.1], [x + fx * 0.02, y + 1.15, z + fz * 0.02], rot); put('madera', [1.0, 2.14, 0.12], [x + fx * 0.04, y + 1.07, z + fz * 0.04], rot); w.sign(String(num++), x + fx * 0.06, y + 2.55, z + fz * 0.06, rot, { w: 0.24, h: 0.24 }); }, vent = (x, z, rot, y, lit) => w.add(K.window({ w: 0.9, h: 1.3, reja: false, lit, seed: ++seed, trim: 'almagra' }), x, z, rot, y);
+    let num = 1; const puerta = (x, z, rot, y = 0) => { const a = rot * RAD, fx = Math.sin(a), fz = Math.cos(a); w.add(P.puertaVecino({ seed: num }), x, z, rot, y); w.sign(String(num++), x + fx * 0.06, y + 2.55, z + fz * 0.06, rot, { w: 0.24, h: 0.24 }); }, vent = (x, z, rot, y, lit) => w.add(K.window({ w: 0.9, h: 1.3, reja: false, lit, seed: ++seed, trim: 'almagra' }), x, z, rot, y);
     for (const y of [0, 3.1]) { puerta(-26.2, D0 + 0.2, 0, y); vent(-23.6, D0 + 0.2, 0, y + 0.9, y > 0); puerta(-21, D0 + 0.2, 0, y); if (y) puerta(-15, D1 - 0.2, 180, y); vent(-18.6, D1 - 0.2, 180, y + 0.9, y < 1); puerta(-21, D1 - 0.2, 180, y); vent(C1 - 0.2, -22.6, -90, y + 0.9, y > 0); puerta(C1 - 0.2, -18.6, -90, y); vent(C1 - 0.2, -15.2, -90, y + 0.9, false); if (y) puerta(C0 + 0.2, -17, 90, y); }
     ropa('1', -20.9, 4.6, -22.3, 90, 5.2); ropa('2', -24.6, 4.4, -16.4, 90, 6.4); ropa('3', -17.6, 4.7, -17.6, 90, 6.8); ropa('4', -15.6, 4.2, -21.2, 90, 5.2);
     for (const [x, z, s] of [[gx0 + 0.5, gz0 + 0.5, 3], [gx1 - 0.5, gz0 + 0.5, 6], [gx1 - 0.5, gz1 - 0.5, 9], [-22.6, -18.4, 12], [-19.4, -18.2, 4]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0); for (const x of [-25.4, -22.4, -19.4]) w.add(P.maceta({ kind: 'wall', seed: Math.round(-x) }), x, D1 - 0.22, 180, 1.7);
     w.add(tune(P.farol({ kind: 'hanging' }), { k: 1, range: 8 }), -26, gz1 + 0.6, 0, 2.94); w.add(tune(P.farol({ kind: 'hanging' }), { k: 1, range: 8 }), -17, gz0 - 0.7, 0, 2.94); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), gx1 + 0.8, -15, 0, 2.94);
-    w.add(P.silla({ seed: 7 }), -23.6, -13.7, 170); w.add(P.silla({ seed: 10 }), -18.4, -14.2, 200); w.add(P.mesa({}), -21.4, -13.4, 0); w.add(P.cantaro({ kind: 'botijo', seed: 3 }), -21.4, -13.4, 40, 0.75); w.box('cuerda', [0.62, 0.42, 0.24], [-24.7, 0.21, -13.2], 20); put('hierro', [0.2, 0.05, 0.05], [-24.7, 0.45, -13.2], 20);
+    w.add(P.silla({ seed: 7 }), -23.6, -13.7, 170); w.add(P.silla({ seed: 10 }), -18.4, -14.2, 200); w.add(P.mesa({}), -21.4, -13.4, 0); w.add(P.cantaro({ kind: 'botijo', seed: 3 }), -21.4, -13.4, 40, 0.75); w.add(P.maleta({ seed: 0 }), -24.7, -13.2, 20); w.blocker([0.62, 0.42, 0.24], [-24.7, 0.21, -13.2], 20);
     // the shut room of the corral
     w.box('cal', [0.3, 3, 3.2], [-26.9, 1.5, -12.1]); w.add(K.wall({ w: 2.7, h: 3, t: 0.3, mat: 'cal', coping: 'none', openings: [{ x: 0, w: 1.1, h: 2.1 }] }), -28.2, -13.6, 180);
     w.door('cuarto', K.door({ w: 1.1, h: 2.1, kind: 'plank', t: 0.3 }), -28.2, -13.6, 180, { locked: true, pins: 3, kind: 'bronce', title: 'El cuarto del que se fue a Alemania', duende: 6, inward: false });
-    w.box('madera', [0.6, 0.7, 1.4], [-29, 0.35, -11.6]); put('tela', [0.62, 0.1, 1.42], [-29, 0.74, -11.6]); w.box('cuerda', [0.7, 0.45, 0.28], [-27.5, 0.22, -11], 10); w.add(tune(P.vela({ n: 1, seed: 3 }), { k: 0.4, range: 4 }), -27.4, -11, 0, 0.45);
+    w.add(P.cama({ w: 0.72, l: 1.6, seed: 6 }), -29.03, -11.52, 180); w.add(P.maleta({ seed: 1 }), -27.5, -11, 10); w.blocker([0.7, 0.45, 0.28], [-27.5, 0.22, -11], 10); w.add(tune(P.vela({ n: 1, seed: 3 }), { k: 0.4, range: 4 }), -27.29, -11.03, 0, 0.402);
 
     // ---------- 3. the kilns of the Lañas ----------
     const N1 = -47.4; muro(-10, N1, -10, D0 + 0.2, { h: 5 }); muro(-29.7, N1, -10, N1, { openings: [{ at: 3.7, w: 1.7, h: 2.6 }], h: 5, mat: 'albero' }); muro(-29.7, D0, -29.7, N1, { h: 5 });
@@ -282,11 +284,11 @@ export default {
     // the shrine of the potters' saints, where the Niño sits
     w.box('ladrillo', [1.9, 1.0, 0.5], [-20, 0.5, -53.35]); w.add(U.arch({ span: 1.3, h: 1.9, depth: 0.4, kind: 'round', mat: 'ladrillo', columns: false }), -20, -53.35, 0, 1); put('azulejoB', [1.3, 1.9, 0.1], [-20, 1.95, -53.44]); put('ceramica', [0.74, 1.42, 0.05], [-20, 1.83, -53.375]); w.add(retablo(), -20, -53.34, 0, 1.83); w.add(tune(P.vela({ n: 5, seed: 31 }), { k: 0.5, range: 6 }), -20, -53.2, 0, 1.0); w.add(P.cantaro({ kind: 'cantaro', seed: 14 }), -19.3, -52.9, 0); w.add(P.cantaro({ kind: 'cantaro', seed: 15 }), -20.8, -52.9, 0);
     // beside it, the two sisters in person, unloading: what they sell is jugs
-    { const ox = -15.4, oz = -52.55; w.box('maderaClara', [1.9, 0.08, 1.0], [ox, 0.66, oz]); for (const s of [-1, 1]) { put('madera', [1.95, 0.22, 0.05], [ox, 0.78, oz + s * 0.5]); w.box('madera', [0.07, 0.62, 0.07], [ox + s * 0.8, 0.31, oz + 0.3]); put('madera', [0.8, 0.06, 0.06], [ox + 1.3, 0.72, oz + s * 0.42]); }
-      const rueda = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), M.madera); rueda.add(aro); for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.03), M.madera); r.rotation.z = i * Math.PI / 4; rueda.add(r); } w.add(rueda, ox - 0.1, oz + 0.56, 0, 0.36); w.add(rueda.clone(), ox - 0.1, oz - 0.56, 0, 0.36);
+    { const ox = -15.4, oz = -52.55; w.blocker([1.9, 0.9, 1.0], [ox, 0.45, oz]);
+      w.add(P.carreta(), ox, oz, 0); for (const s of [-1, 1]) w.add(P.rueda({ r: 0.473 }), ox - 0.25, oz + s * 0.68, 0, 0.46);
       [[-0.7, 0.2], [-0.35, -0.2], [0.02, 0.22], [0.4, -0.16], [0.72, 0.2]].forEach(([x, z], i) => w.add(P.cantaro({ kind: i % 3 === 1 ? 'cantaro' : 'botijo', seed: 21 + i }), ox + x, oz + z, i * 70, 0.7)); for (const [x, z, i] of [[-17.4, -52.7, 1], [-17.75, -52.35, 2], [-13.3, -52.8, 3]]) w.add(P.cantaro({ kind: 'botijo', seed: 30 + i }), x, z, i * 60); w.lamp([ox, 2.6, oz + 1.0], { color: WARM, intensity: 0.7, range: 6 });
       pt('justa', -16.65, -51.75, 20); pt('rufina', -14.35, -51.6, -20); pt('sanEspe', -15.9, -50.25, 165); pt('sanCam', -12.6, -48.9, 0, 1.6); pt('sanMira', -16.2, -52.1, 0, 1.1); pt('sanBCam', -20.35, -51.35, 0, 1.8); pt('sanTeja', -20, -53.34, 0, 1.75); }
-    wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w = F.C; ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) w.box('madera', [0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false });
+    wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w = F.C; ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) { w.add(P.tramo({ h: 4.9, pie: 0, r: 0.056, seed: Math.round(-z) }), x, z); w.blocker([0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false }); }
     w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, -0.316);
     { const k = w.phys.addKinematic([2.2, 1.2, 1.36], V(0, -60, 0), null), p = V(), q = new THREE.Quaternion(); H.carro2.userData.asienta = () => { H.carro2.updateWorldMatrix(true, false); H.carro2.getWorldQuaternion(q); p.set(0, 0.76, 0).applyMatrix4(H.carro2.matrixWorld); if (!H.carro2.visible) p.y = -60; w.phys.setKinematic(k, p, q); }; H.carro2.userData.asienta(); }   // solid where it stands; the chapter calls it again when it has rolled
     H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');

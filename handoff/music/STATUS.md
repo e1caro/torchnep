@@ -1,4 +1,17 @@
-# Music of Llavisé: where it stands (28 December, 09:06 UTC)
+# Music of Llavisé: where it stands
+
+## 29 December 2026: new music by a band (this part wins over all below)
+
+The player asked for livelier music with more instruments and guitar chords that never stop, in the idiom of Carlos Viola, with a tune for each character woven
+into the pieces of the story, «recuerda siempre el tono que quiero». They heard the first pieces and said «perfecto! sigue así». 24 beds are new, 2:34 to 4:58
+long, all recorded instruments: how they are made is in `llavise/tools/music/README.md`, where each one plays in `CUES.md`. Only `organo`, the stings, `tension1/2`
+and `pulse` are still from the first music. New places with a bed of their own: `alameda` (ch03b) and `caridad` (ch08b).
+
+- Measured: beds -19 LUFS, stealth -22.5, pursuit -17.5. All 16 chapters walked with sound: every cue comes in its beat, no file missing.
+- Not done: ch05b, ch10b and ch10c have no piece of their own.
+- An AI that plays a finished piece again (ACE-Step) was tried and left out: it changes the composition.
+
+## Before: 28 December, 09:06 UTC
 
 **The player listened to the 34 files on 28 December and approved them** («estan bbien, subelos para que la otra sesion los utilice»). The judgements
 below come from measurements and logs made before that.

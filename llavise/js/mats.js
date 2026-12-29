@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { cargaObjetos, cargaFormas } from './objetos.js';
 import { juntos } from './juntos.js';
+import { calor } from './mueve.js';
 import { astc, hayAstc, huella, pintados, apunta, trae } from './astc.js';
 
 /** Metres covered by one copy of each pattern (square). */
@@ -637,9 +638,9 @@ function enrich(mat, { macro = 0, mscale = 0.31, rough = 0, detail = 0, dscale =
       ${tiles ? `mapN.xy += lvH.xy * ${n('Le', lean * 2)};` : ''}
       ${has.grain ? `mapN.xy += ( lvG.xy * 2.0 - 1.0 ) * 0.55 * lvGf;` : ''}
       mapN.xy *= normalScale;`));
-    if (J) uniforms(sh, U);
+    if (J) { uniforms(sh, U); calor(sh); }
   };
-  if (J) { mat.userData.propio = true; mat.customProgramCacheKey = () => `llavise|j|${tiles ? 1 : 0}|${detail ? 1 : 0}|${paint ? 1 : 0}`; } else mat.customProgramCacheKey = () => key;
+  if (J) { mat.onBeforeCompile._calor = true; mat.userData.propio = true; mat.customProgramCacheKey = () => `llavise|j|${tiles ? 1 : 0}|${detail ? 1 : 0}|${paint ? 1 : 0}`; } else mat.customProgramCacheKey = () => key;
 }
 
 // ───────────────────────────── surfaces carved and lit in Blender ─────────────────────────────
@@ -741,9 +742,9 @@ function weather(mat, o, { metres, grainTex: GT, ground: ND, brick = null, relie
         vec3 lvN1 = abs( lvDet ) * normal - sign( lvDet ) * ( lvDh.x * lvR1 + lvDh.y * lvR2 ); float lvNl = dot( lvN1, lvN1 ); if ( lvNl > 0.0 ) normal = lvN1 * inversesqrt( lvNl ); } }` : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       reflectedLight.indirectDiffuse *= lvSky; reflectedLight.indirectSpecular *= mix( 1.0, lvSky, 0.7 ); reflectedLight.directSpecular *= 0.4 + 0.6 * lvSky;`);
-    if (J) { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= sampledDiffuseColor.rgb;'); uniforms(sh, U); }   // the inside of a shop (tiendas/kit.js, calida) gives back its own colour
+    if (J) { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= sampledDiffuseColor.rgb;'); uniforms(sh, U); calor(sh); }   // the inside of a shop (tiendas/kit.js, calida) gives back its own colour
   };
-  if (J) { mat.userData.propio = true; mat.customProgramCacheKey = () => `carved|j|${kind}|${fine}`; } else mat.customProgramCacheKey = () => key;
+  if (J) { mat.onBeforeCompile._calor = true; mat.userData.propio = true; mat.customProgramCacheKey = () => `carved|j|${kind}|${fine}`; } else mat.customProgramCacheKey = () => key;
 }
 
 /** Fills the carved materials of M with their pictures. A surface whose files do not come is left to the painter. */

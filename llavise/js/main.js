@@ -6,13 +6,14 @@ import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.j
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
 import './medias.js';
+import { Soltura } from './soltura.js';
 import { Ritmo } from './ritmo.js';
 import { Calor } from './calor.js';
 import { huesos } from './huesos.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
-const STEP = 1 / 60;
+const step = () => isTouch && Q.level === 'low' ? 1 / 30 : 1 / 60;   // how finely the bodies are moved. A phone on the lowest level does it once for each of its thirty pictures (the test player has always gone at this step)
 const eng = window.__llavise = { bot: params.has('bot'), fast: params.has('bot') || params.has('fast'), unlockAll: params.has('unlock') || !!window.__muestra || !!window.__fono };
 
 async function start(saved) {
@@ -67,9 +68,9 @@ async function start(saved) {
 
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, fpsT = 0, fpsN = 0, slow = 0, still = 0;
-  const heat = eng.heat = new Calor(), pace = eng.pace = new Ritmo(), limit = () => pace.setLimit(heat.limit(opts.fps ?? 60)), wake = () => { still = 0; }; limit(); if (params.has('fps')) pace.setLimit(+params.get('fps'));   // still: how long the picture behind a pause has been the same
+  const heat = eng.heat = new Calor(), pace = eng.pace = new Ritmo(), ease = eng.ease = isTouch && !eng.fast ? new Soltura() : null, limit = () => { const n = heat.limit(opts.fps ?? 60); if (ease) ease.want = n || 60; pace.setLimit(ease ? ease.limit : n); }, wake = () => { still = 0; }; limit(); if (params.has('fps')) pace.setLimit(+params.get('fps'));   // still: how long the picture behind a pause has been the same
   addEventListener('resize', () => { gfx.resize(); wake(); }); document.addEventListener('visibilitychange', wake); ev.on('pause', wake);
-  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); wake(); });
+  ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); wake(); ease?.reset(); });
   ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); limit(); wake(); }); ev.on('pause', on => audio?.pause?.(on));
   ev.on('title', () => { playing = false; title(); });
   ev.on('finished', async () => { playing = false; if (eng.bot) return; if (window.__muestra) await ui._confirm('Hasta aquí llega la prueba', 'Lo que viene después está en el juego entero, en el ordenador.', 'Elegir otro capítulo', null); title(); });
@@ -90,28 +91,40 @@ async function start(saved) {
   function frame(now) {
     requestAnimationFrame(frame);
     if (!pace.due(now, eng.fast)) return;   // not every beat of a fast screen (js/ritmo.js)
-    const dt = Math.min(0.1, pace.dt); if (heat.tick(dt)) { limit(); if (opts.quality === 'auto' && gfx.scale > heat.cap) { gfx.scale = heat.cap; gfx.resize(); } }   // a phone about to get too hot (js/calor.js)
+    const dt = Math.min(0.1, pace.dt); const w0 = performance.now(); if (heat.tick(dt)) { limit(); if (ease) ease.cap = heat.cap; else if (opts.quality === 'auto' && gfx.scale > heat.cap) { gfx.scale = heat.cap; gfx.resize(); } }   // a phone about to get too hot (js/calor.js)
     input.frame(); ui.update(dt);
     // Behind the title and the list of chapters there is nothing to see, and behind a pause nothing moves: the picture that is there stays.
     const covered = ui.covered || !innerWidth || !innerHeight; still = ui.paused && !eng.fast && gfx.fade === gfx.fadeTo ? still + dt : 0; if (!eng.fast && (covered || still > 0.7)) { audio?.update?.(dt); input.endFrame(); fpsT = fpsN = 0; return; }
     const run = eng.world?.done && !ui.paused; let simDt = 0;
     if (run) {
       if (eng.fast) { const n = +(params.get('speed') || 8); for (let i = 0; i < n; i++) sim(1 / 30); simDt = n / 30; }
-      else { acc += dt; let n = 0; while (acc >= STEP - 1e-6 && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
-      const k = eng.fast ? 1 : clamp(acc / STEP); player.update(dt, k); eng.actors.update(simDt, k); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
+      else { const STEP = step(); acc += dt; let n = 0; while (acc >= STEP - 1e-6 && n < 4) { sim(STEP); acc -= STEP; n++; } if (acc > STEP) acc = 0; simDt = dt; }
+      const k = eng.fast ? 1 : clamp(acc / step()); player.update(dt, k); eng.actors.update(simDt, k); eng.world.update(simDt, player.pos); if (playing) game.update(dt); eng.fx.update(dt);
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
     gfx.update(dt, player.vis); if (!covered) { eng.actors.turns.before(eng.actors.list); gfx.render(dt); eng.actors.turns.after(); } input.endFrame();
+    // a phone is looked after once a second, at whatever level it plays (js/soltura.js)
+    if (ease) { const js = performance.now() - w0; eng.js = (eng.js ?? js) * 0.95 + js * 0.05; if (!run || !playing || ui.modal || covered || performance.now() - (gfx.since ?? 0) < 4000) ease.reset(0.6); else if (ease.tick(pace.dt, js, pace.rate)) { limit(); if (gfx.scale !== ease.scale) { gfx.scale = ease.scale; gfx.resize(); }
+      if (ease.stuck >= 4 && Q.level !== 'low' && opts.quality === 'auto') { ease.stuck = 0; setQuality('low'); gfx.lighter(); store.set('lento', 1); gfx.resize(); ease.reset(3); } } }
+    if (opts.speed && !eng.bot) dial(dt, performance.now() - w0); else if (dialEl) { dialEl.remove(); dialEl = null; }
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const real = fpsN / fpsT, fps = real * Math.max(1, 60 / pace.rate); fpsT = fpsN = 0;   // against what was asked for: 30 of 30 is as good as 60 of 60
-      if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
+      if (!ease && playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
       if (fps < (gfx.up ? 36 : 27) && gfx.scale > (gfx.up ? 0.6 : 0.7)) { gfx.scale = Math.max(gfx.up ? 0.6 : 0.7, gfx.scale - (fps < 24 ? 0.2 : 0.1)); gfx.resize(); }
       else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); if (isTouch) { gfx.lighter(); store.set('lento', 1); } gfx.resize(); }   // a phone remembers it: the next time it starts light
       else if (fps > 55 && gfx.scale < heat.cap) { gfx.scale = Math.min(heat.cap, gfx.scale + 0.05); gfx.resize(); } } eng.fps = real; }
   }
   requestAnimationFrame(frame);
+
+  // The numbers of Ajustes, "Ver la velocidad": pictures a second, the longest wait of the last second, milliseconds of the game's own work, the size it is drawn at, and what draws it. One look at them says where a phone is short.
+  let dialEl = null, dT = 0, dN = 0, dW = 0, dJ = 0;
+  function dial(dt, js) {
+    if (!dialEl) { dialEl = document.createElement('div'); dialEl.style.cssText = 'position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:99;font:600 11px/1.3 ui-monospace,monospace;color:#fff;background:#000a;padding:2px 8px;border-radius:6px;pointer-events:none;white-space:pre;text-align:center'; document.body.append(dialEl); dT = dN = dW = dJ = 0; }
+    const real = pace.dt; dT += real; dN++; dJ += js; dW = Math.max(dW, real); if (dT < 1) return;
+    const i = gfx.renderer.info.render, b = gfx.composer?.inputBuffer ?? gfx.renderer.domElement; dialEl.textContent = `${(dN / dT).toFixed(0)} img/s · peor ${(dW * 1000).toFixed(0)} ms · juego ${(dJ / dN).toFixed(1)} ms · ${b.width}×${b.height} · ${Q.level}${ease?.half ? ' · 30' : ''}\n${i.calls} piezas · ${(i.triangles / 1000).toFixed(0)} mil tri · ${String(Q.gpu ?? '').replace(/^ANGLE \(|\)$/g, '').slice(0, 60)}`; dT = dN = dW = dJ = 0;
+  }
 
   window.__ready = true;
   if (eng.bot) {                        // the test player
