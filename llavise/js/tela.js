@@ -71,6 +71,23 @@ const ALL = new Set(); let ranked = 0, spent = 0, most = 99, over = 0, room = 0;
 // when the cloth takes more than its part of the time twice running, the farthest of those worked out in full gets the cheap swing; with room to spare for some seconds, one more is let in
 function rank(now) { if (now - ranked < 250) return; const gap = now - ranked, part = spent / gap; ranked = now; spent = 0; const L = [...ALL].filter(c => now - c.drawn < 700 && c.dist < TELA.reach).sort((a, b) => a.dist * (a.full ? 0.85 : 1) - b.dist * (b.full ? 0.85 : 1)); const n = min(L.length, most = min(most, TELA.near)); if (gap < 1000 && n) { over = part > TELA.part ? over + 1 : 0; room = part * (n + 1) / n < TELA.part * 0.7 ? room + gap : 0; if (over > 1) { most = max(1, n - 1); over = room = 0; } else if (room > 4000 && most < TELA.near) { most++; room = 0; } } const S = new Set(L.slice(0, most)); for (const c of ALL) c.full = S.has(c); }
 
+// ------------------------------------------------------------------ a braid
+const _r = new THREE.Vector3(), _o = new THREE.Vector3();
+const q_mean = (a, b, k) => { const x = (a.x - b.x) * k / 2, y = (a.y - b.y) * k / 2, z = (a.z - b.z) * k / 2; a.x -= x; a.y -= y; a.z -= z; b.x += x; b.y += y; b.z += z; };          // plaited hair is stiff: neighbours go along with each other
+/** A braid or a cord: points that fall, keep their distances, bend little by little and stay out of the cloth. L: its links from the top, each with its end `tip`, its speed `v`, its length `l`, and `wall`: a place of the back (world) it may not go in front of; top: where it hangs from; move: how far that went in this step; out: the way out of the body; X: the knots of the cloth, K of them. */
+export function rope(L, top, move, dt, out, X, K) {
+  if (!(dt > 0)) return; const n = clamp(ceil(dt * 110), 1, 4), h = dt / n, N = L.length, air = 1 - exp(-3.5 * h), px = move.x / dt, py = move.y / dt, pz = move.z / dt, back = (q, r) => {
+    let d = 0; const w = q.wall; if (w) { const x = q.tip.x - w.x, z = q.tip.z - w.z, a = x * out.x + z * out.z, s = abs(x * out.z - z * out.x); d = (r - a) * smooth(0.26, 0.16, s); }
+    for (let i = 0; i < K; i++) { const x = X[i * 3] - q.tip.x, y = X[i * 3 + 1] - q.tip.y, z = X[i * 3 + 2] - q.tip.z; if (abs(y) > 0.14) continue; const a = x * out.x + z * out.z, s = x * out.z - z * out.x, e = 1 - (s * s + y * y) / 0.0196; if (e > 0 && a > -0.5) d = max(d, (a + r) * min(1, e * 2.5)); }
+    if (d > 0) { q.tip.x += out.x * d; q.tip.z += out.z * d; q.hit = true; } };
+  for (let k = 1; k <= n; k++) { const f = 1 - k / n; _o.set(top.x - move.x * f, top.y - move.y * f, top.z - move.z * f);
+    for (const q of L) { q.hit = false; q.was.copy(q.tip); q.v.x += (px * 0.6 - q.v.x) * air; q.v.y += (py - q.v.y) * air - 9.8 * h; q.v.z += (pz * 0.6 - q.v.z) * air; q.tip.addScaledVector(q.v, h); }
+    for (let e = 0; e < 3; e++) { for (let i = 0; i < N; i++) { const q = L[i], a = i ? L[i - 1].tip : _o; _r.copy(q.tip).sub(a); const l = _r.length() || 1e-6, d = (l - q.l) / l, s = i && e < 2 ? 0.5 : 1; q.tip.addScaledVector(_r, -d * s); if (i && e < 2) a.addScaledVector(_r, d * 0.5); }
+      if (e < 2) { for (let i = 1; i < N; i++) { const a = i > 1 ? L[i - 2].tip : _o, q = L[i]; _r.copy(q.tip).sub(a); const l = _r.length() || 1e-6, m = (L[i - 1].l + q.l) * 0.955; if (l < m) q.tip.addScaledVector(_r, (m - l) / l * 0.6); } for (const q of L) back(q, 0.016); } }
+    for (const q of L) { q.v.copy(q.tip).sub(q.was).divideScalar(h); _r.set(q.v.x - px, q.v.y - py, q.v.z - pz); const s = _r.length(); if (s > 3) q.v.addScaledVector(_r, 3 / s - 1); if (q.hit) { const u = (q.v.x - px) * out.x + (q.v.z - pz) * out.z; q.v.x += (px - q.v.x) * 0.25; q.v.z += (pz - q.v.z) * 0.25; if (u > 0) { q.v.x -= out.x * u; q.v.z -= out.z * u; } } }          // what lies on the back does not bounce off it
+    for (let i = N - 1; i > 0; i--) q_mean(L[i].v, L[i - 1].v, 1 - exp(-6 * h)); }
+}
+
 const _m = new THREE.Matrix4(), GO = 0.6;
 export class Cloth {
   /** cuts: those of the body's own file and of the pieces laid on it. rest(name): joint in the rest pose. bones, inv: those of the person, idx(name) their number. root: the group that walks. ws, hs: how the figure is scaled across and in height. */
