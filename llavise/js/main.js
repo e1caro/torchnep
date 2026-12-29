@@ -105,7 +105,7 @@ async function start(saved) {
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
     gfx.update(dt, player.vis); if (!covered) { eng.actors.turns.before(eng.actors.list); gfx.render(dt); eng.actors.turns.after(); } input.endFrame();
     // a phone is looked after once a second, at whatever level it plays (js/soltura.js)
-    if (ease) { const js = performance.now() - w0; eng.js = (eng.js ?? js) * 0.95 + js * 0.05; if (!run || !playing || ui.modal || covered) ease.reset(0.6); else if (ease.tick(pace.dt, js, pace.rate)) { limit(); if (gfx.scale !== ease.scale) { gfx.scale = ease.scale; gfx.resize(); }
+    if (ease) { const js = performance.now() - w0; eng.js = (eng.js ?? js) * 0.95 + js * 0.05; if (!run || !playing || ui.modal || covered || performance.now() - (gfx.since ?? 0) < 4000) ease.reset(0.6); else if (ease.tick(pace.dt, js, pace.rate)) { limit(); if (gfx.scale !== ease.scale) { gfx.scale = ease.scale; gfx.resize(); }
       if (ease.stuck >= 4 && Q.level !== 'low' && opts.quality === 'auto') { ease.stuck = 0; setQuality('low'); gfx.lighter(); store.set('lento', 1); gfx.resize(); ease.reset(3); } } }
     if (opts.speed && !eng.bot) dial(dt, performance.now() - w0); else if (dialEl) { dialEl.remove(); dialEl = null; }
     // on a slow machine, quietly step the quality down once

@@ -4,7 +4,7 @@
 const LOOK = 0.8;   // seconds of each look
 
 export class Soltura {
-  constructor() { this.scale = 1; this.cap = 1; this.want = 60; this.half = false; this.reset(); this.good = 0; this.top = 1; this.topT = 0; this.halfT = 0; this.again = 20; this.stuck = 0; }
+  constructor() { this.scale = 1; this.cap = 1; this.want = 60; this.half = false; this.reset(); this.good = 0; this.top = 1; this.topT = 0; this.halfT = 0; this.again = 20; this.stuck = 0; this.cut = null; this.notChip = 0; }
   /** After a change of place, of size or of level: what comes next is not the usual pace. */
   reset(wait = 1.2) { this.gaps = []; this.js = 0; this.t = -wait; }
   /** The most pictures a second. */
@@ -13,11 +13,13 @@ export class Soltura {
   tick(gap, js, rate) {
     this.t += gap; if (this.topT > 0 && (this.topT -= gap) <= 0) this.top = 1; if (this.t < 0) return false;
     this.gaps.push(gap * 1000); this.js += js; if (this.t < LOOK || this.gaps.length < 6) return false;
-    const L = this.gaps.sort((a, b) => a - b), g = L.reduce((s, x) => s + Math.min(x, L[L.length >> 1] * 3), 0) / L.length, work = this.js / L.length, T = 1000 / rate, max = Math.min(this.cap, this.top); this.reset(0);
+    const L = this.gaps.sort((a, b) => a - b), n = Math.ceil(L.length * 0.85), g = L.slice(0, n).reduce((s, x) => s + x, 0) / n, work = this.js / L.length, T = 1000 / rate, max = Math.min(this.cap, this.top); this.reset(0);
+    if (this.notChip > 0) this.notChip -= LOOK; const cut = this.cut; this.cut = null;
     if (this.scale > max + 0.001) { this.scale = max; this.reset(0.3); return true; }   // the phone is getting hot
     if (g > T * 1.12) {   // late
-      this.good = 0; const chip = work < g * 0.62, floor = this.half || this.want <= 30 ? 0.5 : 0.72;
-      if (chip && this.scale > floor + 0.01) { if (this.scale < this.top) { this.top = this.scale; this.topT = 60; } this.scale = Math.max(floor, this.scale * Math.max(0.7, Math.min(0.94, Math.sqrt(T * 0.92 / g)))); this.top = Math.min(this.top, Math.max(this.scale + 0.06, 0.5)); this.topT = 90; this.reset(0.3); return true; }
+      this.good = 0; if (cut && g > cut.g * 0.9) { this.scale = Math.min(this.cap, cut.scale); this.top = 1; this.notChip = 45; this.reset(0.3); return true; }   // fewer points did not help: the chip is not what is late, they are given back
+      const chip = work < g * 0.62 && this.notChip <= 0, floor = this.half || this.want <= 30 ? 0.5 : 0.72;
+      if (chip && this.scale > floor + 0.01) { this.cut = { g, scale: this.scale }; this.scale = Math.max(floor, this.scale * Math.max(0.7, Math.min(0.94, Math.sqrt(T * 0.92 / g)))); this.top = Math.min(this.top, Math.max(this.scale + 0.06, 0.5)); this.topT = 45; this.reset(0.3); return true; }
       if (!this.half && this.want > 30) { this.half = true; this.halfT = 0; this.scale = Math.min(this.cap, 1); this.top = 1; this.reset(0.5); return true; }
       if (++this.stuck === 4) return true;   // nothing left to give here: the level has to come down
       return false;
