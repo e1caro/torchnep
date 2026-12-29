@@ -8,7 +8,7 @@
 // (29, -2.6), and the way down to the river is the Callejon's own flight of steps, which runs there Above too. FRAMES moves what was drawn elsewhere.
 // Everything is under a roof except the yard and the Callejon, so every point and pickup here gives its height (a ray from above would find the roof).
 import * as THREE from 'three';
-import { vault, houseRow } from './lib.js';
+import { vault, houseRow, cancela } from './lib.js';
 import { buildReal, framed, closeStreet } from './real.js';
 import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
@@ -214,7 +214,7 @@ export default {
     for (const x of [-19.3, 19.3]) for (const z of [-33.3, -7.3]) { w.box('piedra', [2.6, 14.6, 2.6], [x, 7.3, z]); }
     for (let i = 0; i < 9; i++) { const x = -17.2 + i * 4.3; if (Math.abs(x) > 2.6) w.box('piedra', [0.9, 9.5, 0.7], [x, 4.75, -33.7]); if (Math.abs(x + 12.5) > 2.2) w.box('piedra', [0.9, 9.5, 0.7], [x, 4.75, -6.9]); }
     for (let i = 0; i < 20; i++) for (const z of [-34.3, -6.3]) w.box('piedra', [1.1, 0.9, 0.7], [-19 + i * 2, 14.4, z], 0, deco);
-    const cp = H.barrera = w.add(U2.checkpoint(), 0, -29.6, 0); H.barrera.leaf = cp.dyn('barrier');
+    const cp = H.barrera = w.add(U2.checkpoint(), 0, -29.6, 0); H.barrera.leaf = cp.dyn('barrier'); H.barrera.solid = w.phys?.addKinematic?.([2.9, 1.1, 0.2], new THREE.Vector3(0.2, 0.55, -29.6), new THREE.Quaternion());      // solid while it is down
     for (const [x, z, r] of [[-17.2, -18, 90], [17.2, -20, -90]]) w.add(U2.banner({ h: 4.6 }), x, z, r); for (const x of [-4.8, 5.6]) w.add(U2.banner({ h: 4.2 }), x, -31.6, 0);
     lantern(-20, -14.5, 90, 0, { hy: 3.4, range: 10 }); lantern(20, -17.8, -90, 0, { hy: 3.4, range: 10 }); lantern(8.8, -34, 0, 0, { hy: 3.4, range: 10 }); lantern(2, -6.6, 180, 0, { hy: 3.4, range: 10 });
     // the vehicles: patrol chairs parked in a row, and the prisoners' cart
@@ -266,7 +266,7 @@ export default {
     w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11, halo: false });
     // the arch it leaves by, and the vault that goes on into the dark
     w.add(w.U.arch({ span: 5, h: 4.6, depth: 0.9, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, 36.2, 180, D - 0.6); for (const x of [23.9, 30.1]) box('ladrillo', 0.6, 5.4, 26, x, D + 2, 49.6); box('ladrillo', 6.8, 0.4, 26, 27, D + 4.3, 49.6, 0, { nav: false }); w.ground('piedraHumeda', 24, 36, 30, 62.6, D - 0.6); box('negro', 6.8, 5.4, 0.3, 27, D + 2, 62.6);
-    for (const z of [42, 48, 54]) w.add(w.U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); w.blocker([5.4, 5, 0.3], [27, D + 1.9, 38]);
+    for (const z of [42, 48, 54]) w.add(w.U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); cancela(w, 27, 41.4, 5.5, 4.4, 0, { y: D - 0.6, tall: 5 });
     { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
 
     w = W;

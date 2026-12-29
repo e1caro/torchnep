@@ -162,7 +162,7 @@ export default {
     // the Grumete's barge, moored to the bridge: his whole world, and the winch
     w.blocker([5, 0.3, 4.2], [34.5, -0.15, -3.7]); w.add(P.entablado({ L: 5, w: 4.12, seed: 4 }), 34.5, -3.7, 0, 0.034); put('madera', [5.4, 0.9, 4.6], [34.5, -0.75, -3.8]);
     for (const [sx, sz, x, z, L, r] of [[5, 0.12, 34.5, -5.75, 5, 0], [0.12, 4.1, 32.05, -3.7, 4.1, 90], [0.12, 4.1, 36.95, -3.7, 4.1, -90]]) { w.blocker([sx, 0.7, sz], [x, 0.35, z]); w.add(P.borda({ L, seed: 2 + r }), x - 0.06 * Math.sign(r), z - (r ? 0 : 0.06), r); }
-    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.add(P.posteBrazo({ h: 3.05, pie: 0 }), 36.6, -2.2); w.blocker([0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); w.add(P.hamaca({ L: 3.05 }), 36.6, -3.8); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 37.06, -2.2, 0, 2.9);
+    H.torno = w.add(U2.capstan(), 33.5, -4.3, 0); w.box('madera', [0.14, 3, 0.14], [36.6, 1.5, -5.4]); w.add(P.posteBrazo({ h: 3.05, pie: 0 }), 36.6, -2.2); w.blocker([0.14, 3, 0.14], [36.6, 1.5, -2.2], 0, { nav: false }); w.add(P.hamaca({ L: 3.05 }), 36.6, -3.8); w.blocker([0.7, 1.25, 2.4], [36.6, 0.62, -3.8], 0, { nav: false }); w.add(P.barril({}), 35.4, -5.3, 0); w.add(tune(P.farol({ kind: 'hanging' }), { k: 0.9, range: 7 }), 37.06, -2.2, 0, 2.9);
     put('madera', [0.1, 0.1, 3.3], [36.6, 2.95, -3.8]); w.add(P.cesta({ seed: 4 }), 35.9, -5.3, 0); ropa('G', 34.6, 2.6, -5.5, 0, 3.6);
     // moored boats and the castle's own lights out on the water
     for (const [x, z, r] of [[9.6, 22, 80], [44.6, -17, 100], [8.8, -22, 95], [20.5, 44, 60]]) { const b = new Merge(M).add(hull.clone(), [0, 0, 0], 0).group('bote'); b.userData.dynamic = false; b.traverse(o => { o.userData.dynamic = false; }); w.add(live(b), x, z, r, -1.05); }
@@ -225,7 +225,7 @@ export default {
       m.mesh('hierro', new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), [-0.25, 0.46, 0], [Math.PI / 2, 0, 0]); }
       let q = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 60 + q++ }), [-0.74 + i * 0.49, 0.7, -0.33 + j * 0.33], q * 1.3, 1.12); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.add(P.cantaro({ kind: 'cantaro', seed: 80 + q++ }), [-0.5 + i * 0.49, 1.16, -0.17 + j * 0.34], q, 1.05);
       const g = m.group(name), rueda = s => { const r = new Merge(M); if (fino) r.add(P.rueda({ r: 0.473 })); else { r.mesh('madera', new THREE.TorusGeometry(0.42, 0.04, 6, 22), [0, 0, 0]); r.mesh('hierro', new THREE.TorusGeometry(0.455, 0.018, 5, 22), [0, 0, 0]); r.mesh('madera', new THREE.CylinderGeometry(0.09, 0.09, 0.16, 10), [0, 0, 0], [Math.PI / 2, 0, 0]); for (let i = 0; i < 6; i++) r.box('maderaClara', [0.04, 0.8, 0.035], [0, 0, 0], [0, 0, i * Math.PI / 6]); } const o = r.group('rodaja'); o.position.set(-0.25, 0.46, s * 0.68); g.add(o); return o; };
-      g.userData.ruedas = [rueda(-1), rueda(1)]; return g;
+      g.userData.ruedas = [rueda(-1), rueda(1)]; g.userData.moves = true; return g;
     };
     H.carro = w.add(live(carro('carro')), 0, 0, 0).dyn('carro'); H.carro.position.set(-15.6, 0, 0);
 
@@ -246,7 +246,7 @@ export default {
     muro(-22.1, D1, C0 - 0.2, D1, { h: 6.4, zocalo: 'azulejoC' }); put('azulejoC', [1.5, 1, 0.05], [-13.2, 0.5, D1 - 0.22]); put('azulejoC', [5, 1, 0.05], [-19.5, 0.5, D1 - 0.22]);      // the rest of this side is Lucio's wall, with the door in it
     muro(C0 - 0.2, D1, C0 - 0.2, D0, { h: 6.4, zocalo: 'azulejoC' }); muro(C1, D0, C1, D1, { h: 6.4, zocalo: 'azulejoC' }); w.add(K.wall({ w: C1 - C0, h: 6.4, t: 0.4, mat: 'cal', zocalo: 'azulejoC', openings: [{ x: -17 - (C0 + C1) / 2, w: 1.7, h: 2.6 }] }), (C0 + C1) / 2, D0, 0);
     w.door('horno', K.door({ w: 1.7, h: 2.6 }), -17, D0, 0, { script: true, locked: true });
-    paving('losa', C0, D0, C1, D1); put('ladrillo', [C1 - C0 - 4.6, 0.03, D1 - D0 - 4.6], [(C0 + C1) / 2, 0.02, (D0 + D1) / 2]); w.add(U.well(), -20.9, -18.8, 0); w.blocker([1.7, 1, 1.7], [-20.9, 0.5, -18.8]);
+    paving('losa', C0, D0, C1, D1); put('ladrillo', [C1 - C0 - 4.6, 0.03, D1 - D0 - 4.6], [(C0 + C1) / 2, 0.02, (D0 + D1) / 2]); w.add(U.well(), -20.9, -18.8, 0);
     const G = 1.9, gx0 = C0 + G, gx1 = C1 - G, gz0 = D0 + G, gz1 = D1 - G, gal = (x, z, sx, sz) => { w.box('madera', [sx, 0.16, sz], [x, 3.02, z], 0, { nav: false }); };
     gal((C0 + C1) / 2, D0 + G / 2, C1 - C0, G); gal((C0 + C1) / 2, D1 - G / 2, C1 - C0, G); gal(C0 + G / 2, (D0 + D1) / 2, G, D1 - D0 - 2 * G); gal(C1 - G / 2, (D0 + D1) / 2, G, D1 - D0 - 2 * G);
     const rail = (ax, az, bx, bz) => { const Lr = Math.hypot(bx - ax, bz - az), n = Math.round(Lr / 3.1), rot = Math.atan2(-(bz - az), bx - ax) / RAD; for (let i = 0; i < n; i++) { const at = t => [ax + (bx - ax) * t / n, az + (bz - az) * t / n], [x, z] = at(i), m = at(i + 0.5); w.add(P.pieDerecho({ h: 5.7, piso: 2.94, two: !i }), x, z, rot); w.blocker([0.17, 5.7, 0.17], [x, 2.85, z], 0, { nav: false }); w.add(P.balaustrada({ L: Lr / n - 0.13 }), m[0], m[1], rot, 3.1); } };
@@ -272,7 +272,7 @@ export default {
     CAND.forEach(([x, z], i) => { const c = P.cantaro({ kind: 'tinaja', seed: ++seed }); for (const o of [...(c.userData.colliders ?? [])]) o.nav = false; c.traverse(o => { if (o.isMesh) o.userData.dynamic = true; }); const g = new THREE.Group(); while (c.children.length) g.add(c.children[0]); g.name = 't' + i; g.userData.dynamic = true; const h = w.add(live(g), x, z, i * 50); H.tin.push(h.dyn('t' + i)); w.point('t' + i, x, z, 0.7); });
     torre(-24.4, -29.6, 10); torre(-20.6, -34.4, 40); torre(-26, -35.2, 70); torre(-22, -40.6, 15); torre(-16.4, -43.8, 30); torre(-13.2, -40.4, 0); jarro(-19.2, -29.2); jarro(-26.4, -39.2); jarro(-17.4, -39.6); jarro(-25.8, -43.4); jarro(-14.4, -36.6); jarro(-22.6, -34); cascotes(-20, -40.2); cascotes(-26.6, -37); cascotes(-14.6, -44.6, 7);
     // the heap of wasters, and the workbench where he mends
-    for (let i = 0; i < 9; i++) w.add(P.cantaro({ kind: ['cantaro', 'lebrillo', 'botijo'][i % 3], seed: 200 + i }), -15.4 + (i % 4) * 0.42, -28.4 - (i % 3) * 0.3, i * 70, i > 5 ? 0.3 : 0); w.blocker([1.9, 1, 1], [-14.8, 0.5, -28.6]);
+    for (let i = 0; i < 9; i++) w.add(P.cantaro({ kind: ['cantaro', 'lebrillo', 'botijo'][i % 3], seed: 200 + i }), -15.4 + (i % 4) * 0.42, -28.4 - (i % 3) * 0.3, i * 70, i > 5 ? 0.3 : 0);
 
     // ---------- Calle Castilla and the Callejón de la Inquisición ----------
     w = F.C;
@@ -289,7 +289,9 @@ export default {
       [[-0.7, 0.2], [-0.35, -0.2], [0.02, 0.22], [0.4, -0.16], [0.72, 0.2]].forEach(([x, z], i) => w.add(P.cantaro({ kind: i % 3 === 1 ? 'cantaro' : 'botijo', seed: 21 + i }), ox + x, oz + z, i * 70, 0.7)); for (const [x, z, i] of [[-17.4, -52.7, 1], [-17.75, -52.35, 2], [-13.3, -52.8, 3]]) w.add(P.cantaro({ kind: 'botijo', seed: 30 + i }), x, z, i * 60); w.lamp([ox, 2.6, oz + 1.0], { color: WARM, intensity: 0.7, range: 6 });
       pt('justa', -16.65, -51.75, 20); pt('rufina', -14.35, -51.6, -20); pt('sanEspe', -15.9, -50.25, 165); pt('sanCam', -12.6, -48.9, 0, 1.6); pt('sanMira', -16.2, -52.1, 0, 1.1); pt('sanBCam', -20.35, -51.35, 0, 1.8); pt('sanTeja', -20, -53.34, 0, 1.75); }
     wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w = F.C; ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) { w.add(P.tramo({ h: 4.9, pie: 0, r: 0.056, seed: Math.round(-z) }), x, z); w.blocker([0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false }); }
-    w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, -0.316); H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');
+    w.ramp('maderaClara', 1.5, 2.6, 0.85, -7.4, -51.0, 180); w.box('madera', [1.6, 0.85, 0.9], [-7.4, 0.42, -48.0]); H.carro2 = w.add(live(carro('carro2')), 0, 0, 0).dyn('carro2'); H.carro2.rotation.order = 'YXZ'; H.carro2.position.set(-7.4, 0.52, -49.5); H.carro2.rotation.set(0, Math.PI / 2, -0.316);
+    { const k = w.phys.addKinematic([2.2, 1.2, 1.36], V(0, -60, 0), null), p = V(), q = new THREE.Quaternion(); H.carro2.userData.asienta = () => { H.carro2.updateWorldMatrix(true, false); H.carro2.getWorldQuaternion(q); p.set(0, 0.76, 0).applyMatrix4(H.carro2.matrixWorld); if (!H.carro2.visible) p.y = -60; w.phys.setKinematic(k, p, q); }; H.carro2.userData.asienta(); }   // solid where it stands; the chapter calls it again when it has rolled
+    H.cuna = w.add(live(new Merge(M).box('madera', [0.5, 0.2, 0.24], [0, 0.1, 0]).group('cuna')), -7.1, -50.3, 0, 0.23).dyn('cuna');
     tinaja(-3.9, -58.9); tinaja(-4.9, -59.4); tinaja(-12.9, -59.4); clutter(w, -12.6, -48.8, { n: 3, kinds: ['caja', 'barril'], seed: 41 }); cascotes(-9, -55, 7);
 
     if (U2.furgon) { H.furgon = U2.furgon(); H.furgon.visible = false; const g = new THREE.Group(), [x, z] = F.C.at(0, 0); g.position.set(x, 0, z); g.add(H.furgon); W.root.add(g); }      // the chapter rolls it in the scene's own metres

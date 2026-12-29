@@ -63,7 +63,9 @@ const arch = (u0, u1, s0, s1, y, seg = 12) => { const r = (u1 - u0) / 2, c = (u0
 
 // ---------- ramps ----------
 /** The two faces of the tower beside flight j that its own walls do not make: into the core and to the outside, between this turn and the one above. */
-function faces(p, own) { for (const [x, s] of [[-W - T, -1], [W + T, 1]]) for (const [a, b] of own ? [[-0.4, 0], [H + 0.1, 4 * RISE - 0.4]] : [[-0.4, 4 * RISE - 0.4]]) { const e = s < 0 ? T : 0, q = [v(x, a + e * K, -e), v(x, a + RISE - e * K, -LEN + e), v(x, b + RISE - e * K, -LEN + e), v(x, b + e * K, -e)]; if (s < 0) q.reverse(); p.quad('ladrillo', ...q); } }
+function faces(p, own) { for (const [x, s] of [[-W - T, -1], [W + T, 1]]) for (const [a, b] of own ? [[-0.4, 0], [H + 0.1, 4 * RISE - 0.4]] : [[-0.4, 4 * RISE - 0.4]]) { const e = s < 0 ? T : 0, q = [v(x, a + e * K, -e), v(x, a + RISE - e * K, -LEN + e), v(x, b + RISE - e * K, -LEN + e), v(x, b + e * K, -e)]; if (s < 0) q.reverse(); p.quad('ladrillo', ...q); }
+  // the brick over the arcade is as solid as it looks: whoever leaps across the core does not go through it
+  for (let i = 0; i < 4; i++) { const u0 = i * LEN / 4, u1 = u0 + LEN / 4, lo = own ? H + u1 * K : 5.8, hi = 4 * RISE - 0.4 + u0 * K; p.solid(T, hi - lo, LEN / 4, -W - T / 2, (hi + lo) / 2, -(u0 + u1) / 2, { nav: false }); } }
 
 /** A ramp of our own: timber ceiling, and an arcade looking into the core. mid 'gap' leaves the middle bay open to the floor; 'broken' has lost its middle. */
 function openFlight(M, { mid = null, broken = false, lamp = null } = {}) {
@@ -162,7 +164,7 @@ function wrapped(M, r = 0.4) {
   g.grid(0, m + 1, n + 1, true); if (!M.loneta) { M.loneta = M.tela.clone(); M.loneta.name = 'loneta'; M.loneta.color.setRGB(0.12, 1.15, 1.35); } p.put('loneta', g.geometry());   // tarred canvas
   for (const [y, k] of C) { const L = Array.from({ length: n / 2 + 1 }, (_, i) => { const a = i / (n / 2) * Math.PI * 2; return [Math.cos(a) * r * (k + 0.012), r * (y + 0.012 * Math.sin(a * 2 + ph[1])), Math.sin(a) * r * (k + 0.012)]; }); for (const d of low ? [0] : [-0.011, 0.011]) p.put('cuerda', cabo(L.map(([a, b, c]) => [a, b + d, c]), low ? 0.013 : 0.0095, low ? { sides: 5 } : { sides: 8, step: 0.7 })); }
   if (!low) { const a = 0.35, X = Math.cos(a) * r * 0.85, Z = Math.sin(a) * r * 0.85, y = r * 0.45; p.put('cuerda', cabo([[X, y, Z], [X * 1.05, y - 0.05, Z * 1.05 + 0.02], [X * 1.1, y - 0.12, Z * 1.1 + 0.015], [X * 1.13, y - 0.2, Z * 1.13 + 0.03]], 0.008, { sides: 8, step: 0.7 })); p.put('cuerda', cabo([[X, y, Z], [X * 1.05, y - 0.04, Z * 1.05 - 0.03], [X * 1.1, y - 0.1, Z * 1.1 - 0.05], [X * 1.12, y - 0.15, Z * 1.12 - 0.05]], 0.008, { sides: 8, step: 0.7 })); }
-  p.box('cal', 0.13, 0.09, 0.004, 0, r * 0.75, r * 0.86); p.solid(r * 1.6, r * 1.5, r * 1.6, 0, r * 0.75, 0); return p.done('wrapped');
+  p.box('cal', 0.13, 0.09, 0.004, 0, r * 0.75, r * 0.86); for (const [k, h] of [[0.95, 0.3], [0.78, 1.0], [0.55, 1.4]]) for (let i = 0; i < 4; i++) p.solid(r * k * 1.9, r * h, r * k * 0.79, 0, r * h / 2, 0, { ry: i * Math.PI / 4 }); return p.done('wrapped');
 }
 /** The red pall over the Admiral's bier, 1.5 x 1.0 on top, hanging 0.3 on both sides, with a gold hem. */
 function manto(M) {
@@ -358,7 +360,7 @@ export default {
     w.point('pivot', 0, bz, by + 1.03, 0); w.point('frente', 0, bz - 2.6, by + 0.05, 0); w.point('frenteM', 1.6, bz - 2.3, by + 0.05, 0); w.point('hatch', 2.6, bz - 2.6, by + 0.05, 0);
     for (let k = 0; k < 4; k++) { const a = B.anchor('rope' + k); w.point('rope' + k, a.x * 1 - Math.sign(a.x) * (Math.abs(a.x) > 2 ? 0.5 : 0), bz + (a.z - bz) - Math.sign(a.z - bz) * (Math.abs(a.z - bz) > 2 ? 0.5 : 0), by + 0.05, 0); }
     // the scaffold to the east bell: a long plank ramp and a stage
-    { const ex = 6.5; w.ramp('madera', 1.5, 8.5, 2.6, ex, bz + 10, 0, by); w.box('madera', [1.9, 0.2, 2.9], [ex - 0.1, by + 2.5, bz + 0.1]); for (const [x, z] of [[-0.8, 1.4], [0.7, 1.4], [-0.8, -1.2], [0.7, -1.2]]) w.box('madera', [0.12, 3.6, 0.12], [ex + x, by + 1.8, bz + z], 0, { nav: false }); w.box('madera', [0.08, 0.1, 2.7], [ex + 0.75, by + 3.5, bz + 0.1], 0, { collide: false }); w.blocker([0.15, 1.2, 2.9], [ex + 0.85, by + 3.1, bz + 0.1]); w.blocker([1.9, 1.2, 0.15], [ex, by + 3.1, bz - 1.35]);
+    { const ex = 6.5; w.ramp('madera', 1.5, 8.5, 2.6, ex, bz + 10, 0, by); w.box('madera', [1.9, 0.2, 2.9], [ex - 0.1, by + 2.5, bz + 0.1]); for (const [x, z] of [[-0.8, 1.4], [0.7, 1.4], [-0.8, -1.2], [0.7, -1.2]]) w.box('madera', [0.12, 3.6, 0.12], [ex + x, by + 1.8, bz + z], 0, { nav: false }); w.box('madera', [0.08, 0.1, 2.7], [ex + 0.75, by + 3.5, bz + 0.1], 0, { collide: false }); w.blocker([0.15, 1.2, 2.9], [ex + 0.85, by + 3.1, bz + 0.1]); w.box('madera', [1.62, 0.1, 0.08], [ex - 0.05, by + 3.5, bz - 1.2], 0, { collide: false }); w.blocker([1.7, 1.2, 0.15], [ex - 0.05, by + 3.1, bz - 1.2]);
       w.box('madera', [0.1, 2.2, 0.1], [ex - 0.7, by + 1, bz + 4.4], 0, { nav: false }); w.box('madera', [0.1, 2.2, 0.1], [ex + 0.7, by + 1, bz + 4.4], 0, { nav: false }); w.point('andamio', ex, bz + 0.2, by + 2.6, -90); w.point('andamioPie', ex, bz + 10.6, by, 180); }
     // the windlass that holds the south bell down
     { const cz = bz + 12.5; w.add(U2.capstan(), -4.5, cz, 0, by); w.point('torno', -4.5, cz - 1.9, by, 0); for (const [x, y, z, q] of [[-1.62, 0, 9.22, 4], [-0.84, 0, 9.12, -9], [-1.26, 0.405, 9.17, 21]]) w.add(P.cajon({ w: 0.7, h: 0.4, d: 0.45, seed: 7 + q }), x, bz + z, q, by + y); }

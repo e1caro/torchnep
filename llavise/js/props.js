@@ -539,16 +539,16 @@ export function makeProps(M) {
     b.add(I, lathe([[0.04, h + H + 0.1], [0.04, h + H + 0.15], [0.058, h + H + 0.155], [0.05, h + H + 0.17], [0.018, h + H + 0.195], [0.012, h + H + 0.21], [0, h + H + 0.212]], low ? 8 : 24)); if (!plain()) { const r = new THREE.TorusGeometry(0.034, 0.005, half() ? 5 : 10, half() ? 14 : 36); b.add(I, r, 0, h + H + 0.24, 0, 0, seed); }
     b.add(luz ?? M.cera ?? M.cal, box(W * 2 - 0.022, H - 0.03, W * 2 - 0.022), 0, h + H / 2 + 0.012, 0); return b.group('farola');
   };
-  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. Not solid by itself. */
-  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6 } = {}) => {
+  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. solid: each stone as solid as it lies; without it the heap is only seen. */
+  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6, solid = false } = {}) => {
     const b = new Build(), R = rng(seed * 7 + 3), wet = [M.piedraHumeda, M.piedra];
     // each stone lies on those that fell before it: the first ones round the foot, the last ones on top
-    const laid = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
+    const laid = [], C = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
       let x = 0, z = 0, y = 9; for (let q = 0; q < 7; q++) { const a = R() * TAU, d = sqrt(R()) * (1 - t * 0.5), X = sin(a) * d * max(0.1, rx - k * 0.55), Z = cos(a) * d * max(0.1, rz - k * 0.55); let Y = 0; for (const [u, v, r, top] of laid) if (Math.hypot(u - X, v - Z) < (r + k * 0.5) * 0.85) Y = max(Y, top - 0.06); if (Y + d * 0.3 < y + Math.hypot(x / rx, z / rz) * 0.3) { x = X; z = Z; y = Y; } }   // it rolls to where it lies lowest
       y = min(y, h * 0.8); const tilt = y ? 0.34 : 0.14; laid.push([x, z, k * 0.5, y + H * 0.86]);
-      b.add(wet[R() < mojado ? 0 : 1], sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), x, y + H * 0.42, z, R.r(-tilt, tilt), R() * TAU, R.r(-tilt, tilt)); }
+      const mat = wet[R() < mojado ? 0 : 1], g = sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), ax = R.r(-tilt, tilt), ay = R() * TAU, az = R.r(-tilt, tilt); b.add(mat, g, x, y + H * 0.42, z, ax, ay, az); C.push({ size: [W * 0.92, H * 0.92, D * 0.92], pos: [x, y + H * 0.42, z], rotY: ay * 180 / PI }); }
     if (!plain()) for (let i = 0; i < (half() ? 6 : 26); i++) { const a = R() * TAU, d = R.r(0.8, 1.12), k = R.r(0.04, 0.15); b.add(wet[R() < mojado ? 0 : 1], sillarRoto(k * 1.4, k * 0.7, k, seed * 57 + i, { cuts: 2, grano: 0.35 }), sin(a) * rx * d, k * 0.22, cos(a) * rz * d, R.r(-0.3, 0.3), R() * TAU, R.r(-0.3, 0.3)); }
-    return b.group('escombros');
+    const G = b.group('escombros'); if (solid) G.userData.colliders = C; return G;
   };
   /** A narrow bed: turned posts, boards, a straw mattress, sheet, pillow and a striped blanket. Its head to -Z, standing on y 0. Solid. tela: the cell of the stalls' sheet the blanket is cut from. */
   P.cama = ({ w = 0.95, l = 1.95, seed = 1, tela = G_.stripe + 4 } = {}) => {
@@ -935,7 +935,7 @@ export function makeProps(M) {
     if (pose === 'flat') { b.at(0, 0.0055, 0.15, -PI / 2, 0, 0, 1, body); b.ud.anchors.grip = [0, 0.006, -0.1]; } else { body(); b.ud.anchors.grip = [0, 0.25, 0]; } b.ud.anchors.tip = pose === 'flat' ? [0, 0.006, 0.15] : [0, 0, 0]; return b.group('llaveGrande');
   };
   P.campana = ({ r = 0.5 } = {}) => { // origin on the ground: stands in a timber frame; child 'bell' turns about X at the pivot
-    const b = new Build(), H = 0.25 + r * 3.2, B = new Build(), k = r / 0.5, end = () => { const G = b.group('campana'); moving(G, B, 'bell', 0, H, 0); G.userData.anchors.pivot = [0, H, 0]; G.userData.anchors.mouth = [0, H - 1.05 * k, 0]; return G; };
+    const b = new Build(), H = 0.25 + r * 3.2, B = new Build(), k = r / 0.5, end = () => { b.col(r * 1.6, r * 1.9, r * 1.6, 0, H - r * 1.15, 0); const G = b.group('campana'); moving(G, B, 'bell', 0, H, 0); G.userData.anchors.pivot = [0, H, 0]; G.userData.anchors.mouth = [0, H - 1.05 * k, 0]; return G; };
     if (OB.put(b, 'castillete', 0, 0, 0, 0, 0, 0, [k, H / 1.85, k])) { OB.put(B, 'campana', 0, 0, 0, 0, 0, 0, k); for (const s of [-1, 1]) b.col(0.16, H + 0.1, 0.18, s * r * 1.5, (H + 0.1) / 2, 0); return end(); }
     for (const s of [-1, 1]) { b.add(M.madera, box(0.14, H + 0.1, 0.16), s * r * 1.5, (H + 0.1) / 2, 0); b.add(M.madera, box(0.16, 0.12, r * 2), s * r * 1.5, 0.06, 0); for (const q of [-1, 1]) b.add(M.madera, rod([s * r * 1.5, 0.1, q * r * 0.85], [s * r * 1.5, H * 0.55, 0], 0.045, 4)); b.add(M.hierro, box(0.16, 0.05, 0.18), s * r * 1.5, H + 0.0, 0); b.col(0.16, H + 0.1, 0.18, s * r * 1.5, (H + 0.1) / 2, 0); }
     const p = [[0.36, -1.02], [0.5, -1.04], [0.5, -1.0], [0.42, -0.86], [0.345, -0.68], [0.305, -0.46], [0.29, -0.3], [0.26, -0.21], [0.16, -0.15], [0, -0.13]].map(([a, y]) => [a * k, y * k]); B.add(M.bronce, lathe(p, 20)); B.add(M.negro, lathe([[0, -0.2 * k], [0.24 * k, -0.24 * k], [0.29 * k, -0.6 * k], [0.36 * k, -1.02 * k]], 14)); for (const [a, y] of [[0.436, -0.9], [0.301, -0.42], [0.297, -0.36]]) B.add(M.bronce, lathe([[a * k, (y - 0.012) * k], [(a + 0.013) * k, y * k], [a * k, (y + 0.012) * k]], 20));

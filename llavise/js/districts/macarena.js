@@ -35,7 +35,7 @@ export default {
     boveda(w);
 
     // ===== the ground =====
-    w.box('tierra', [330, 0.4, 330], [40, -1.1, 20], 0, { collide: false, nav: false, shadow: false });
+    w.box('tierra', [330, 0.4, 430], [40, -1.1, 70], 0, { collide: false, nav: false, shadow: false });
     ORDEN.slice(0, -1).forEach((k, i) => { const a = C[k], b = C[ORDEN[i + 1]], [ux, uz, l] = dir(a, b), f = marco(a[0], a[1], ux, uz), e = i * 0.004; w.box('adoquin', [l + 4, 0.4, 8.4], f.p(l / 2, -0.2 - e, 4.4), f.deg); if (i < 4) w.box('tierra', [l + 3, 0.4, 7.6], f.p(l / 2, -0.2 - e, -4.6), f.deg); });
     w.ground('adoquin', -13, -1, 15, 19, 0.006); w.ground('losa', -2.75, -2.7, 2.75, 3.4, 0.016); w.ground('adoquin', -3, 19, 3, 30, 0.002); w.ground('tierra', -9, -8.4, 2, -1, 0.004);
 

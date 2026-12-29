@@ -293,8 +293,8 @@ export function aperos(M, Build) {
     for (const z of [-w / 2 + 0.2, 0, w / 2 - 0.2]) b.add(M.madera, tabla(L - 0.04, 0.17, 0.15, seed + z + 70, 0.01), 0, -0.145, z); return b.group('entablado');
   };
   /** What a row of casks lies on, along X: two rails on sleepers, wedges between cask and cask. y of the rails' top 0.45. */
-  P.picadero = ({ L = 3.9, seed = 1, paso = 0.92 } = {}) => {
-    const b = new Build(), W = M.madera; for (let i = 0; i < 4; i++) b.add(W, tabla(0.2, 0.16, 1.15, seed + i, 0.012), (i / 3 - 0.5) * (L - 0.5), 0.08, 0.02 * (i % 2)); for (const s of [-1, 1]) { b.add(W, tabla(L + 0.03 * s, 0.29, 0.15, seed + s + 9, 0.014), 0, 0.305, s * 0.27); if (plain()) continue; for (let i = 0; i < 4; i++) { const x = (i - 1.5) * paso + 0.02; b.add(M.maderaClara, chapa([[-0.11, 0], [0.11, 0], [0.11, 0.095]], 0.09, 0.005), x, 0.448, s * 0.29 + (s > 0 ? 0.03 : -0.03), 0, s > 0 ? PI / 2 : -PI / 2); } for (let i = 0; i < 4; i++) b.add(M.hierro, clavo(0.014, 0.008), (i / 3 - 0.5) * (L - 0.5), 0.23, s * 0.3455, 0, s > 0 ? 0 : PI); } return b.group('picadero');
+  P.picadero = ({ L = 3.9, seed = 1, paso = 0.92, n = 4 } = {}) => {
+    const b = new Build(), W = M.madera; for (let i = 0; i < 4; i++) b.add(W, tabla(0.2, 0.16, 1.15, seed + i, 0.012), (i / 3 - 0.5) * (L - 0.5), 0.08, 0.02 * (i % 2)); for (const s of [-1, 1]) { b.add(W, tabla(L + 0.03 * s, 0.29, 0.15, seed + s + 9, 0.014), 0, 0.305, s * 0.27); if (plain()) continue; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * paso + 0.02; b.add(M.maderaClara, chapa([[-0.11, 0], [0.11, 0], [0.11, 0.095]], 0.09, 0.005), x, 0.448, s * 0.29 + (s > 0 ? 0.03 : -0.03), 0, s > 0 ? PI / 2 : -PI / 2); } for (let i = 0; i < 4; i++) b.add(M.hierro, clavo(0.014, 0.008), (i / 3 - 0.5) * (L - 0.5), 0.23, s * 0.3455, 0, s > 0 ? 0 : PI); } return b.group('picadero');
   };
   /** The side of a barge along X, its outer face at z 0 and its ribs towards +Z: three strakes and a painted cap. */
   P.borda = ({ L = 5, h = 0.72, seed = 1 } = {}) => {
