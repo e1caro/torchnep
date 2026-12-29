@@ -71,5 +71,7 @@ The player's phone could not play version 1.6. Only for `Q.level === 'low'`, unl
 - **The lists come ready made** in `assets/pocos.bin` (2.6 MB), from `tools/pocos.mjs` (`tools/hornea.sh` runs it, some minutes: it plays every chapter). After changing a body, a head, hair, a garment or what the street carries, run it again. A piece that is not in the file is worked out in a worker, as before; `cuenta.missed` of `js/pocos.js` names them.
 - **Ten people drawn at most** (`choose()` in `js/turnos.js`, `?gente=N` for another number). Always kept: who talks, whom the shot is about, who hunts or follows the player, and the giants.
 - **Poses**: every picture nearer than 5 m, 15 a second to 10 m, 8 a second to 20 m; beyond that only who walks, 4 a second.
+- **At rest**: whoever has not moved since the last picture keeps the matrices of their clothes (`place()` in `js/huesos.js`), and Espe takes 12 poses a second while the shot does not show her or she is farther than 10 m (`aparte`).
+- **What it costs** (chapter 3, beat `calle`, processor slowed six times, desktop, the best of eight windows of 3 s): 4.7 ms a picture for all that has to do with people, with their physics, paths and the camera; poses and bones alone about 2.4. With `?pocos=0`: 23.
 - **On every setting**: bones no longer work out their three angles (`rotation`), which nobody read. Same motion to the last digit, about half the cost. So `bone.rotation` of a person must not be read: use `quaternion`.
 - To see it: `?q=low` on a computer, or a phone.
