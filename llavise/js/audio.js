@@ -383,7 +383,7 @@ const PLACE = {
 };
 const SCENE = {
   sigilo: ['sigilo', 'acecho'], mendigos: ['mendigos'], piedra: ['piedra'], organo: ['organo'], hilo: ['hilo'], adios: ['adios'], juicio: ['juicio'], cabeza: ['juicio'], cuelebre: ['cuelebre'], titulo: ['llavise'],
-  bulla: ['jueves'], inquisicion: ['oficio'], persecucion: ['afiladores'], afiladores: ['afiladores'], sierpe_furia: ['furia'],
+  monipodio: ['monipodio'], bulla: ['jueves'], inquisicion: ['oficio'], persecucion: ['afiladores'], afiladores: ['afiladores'], sierpe_furia: ['furia'],
 };
 const CUES = { ...PLACE, ...SCENE }, URGENT = new Set(['inquisicion', 'afiladores', 'persecucion', 'sierpe_furia']);
 const NOLAYER = new Set(['oficio', 'afiladores', 'furia', 'organo', 'jueves', 'alameda', 'final']), IN_A = new Set(['banos', 'triana', 'cuelebre']);   // pieces with drums of their own, or that must be heard alone; pieces on A, over which the strings (E and B) stay thin
