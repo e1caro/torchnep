@@ -28,6 +28,10 @@ class Skull:
     def at(s, A, p): q = ((p - s.lo) / s.h).T; return map_coordinates(A, q, order=1, mode='nearest')
     def far(s, p): return s.at(s.D, p)
     def out(s, p, soft=False): A = s.M if soft else s.G; return unit(np.stack([s.at(A[..., k], p) for k in range(3)], -1))      # soft: of the head without its ears and hollows, for the light
+    def inward(s, p):
+        """The way off the hairline, into the hair."""
+        if not hasattr(s, 'SG'): s.SG = gaussian_grad(s)
+        return s.SG[s.tree.query(p)[1]]
     def above(s, p): return s.sd[s.tree.query(p)[1]]      # how far above the hairline the skin under p is
     def place(s, C): d, i = s.treeC.query(np.asarray(C, float), k=4); w = 1 / (d + .3); return (s.S[i] * w[..., None]).sum(1) / w.sum(1)[:, None]
     def roots(s, n, want, r):
@@ -49,6 +53,11 @@ def resample(Q, m, n):
     O = np.empty((len(Q), n, 3)); L = np.empty(len(Q))
     for i, (q, k) in enumerate(zip(Q, m)): q = q[:k]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; L[i] = l[-1]; w = np.linspace(0, l[-1], n); O[i] = np.stack([np.interp(w, l, q[:, c]) for c in range(3)], 1)
     return O, L
+
+
+def gaussian_grad(k, h=4.):
+    """How the distance to the hairline grows, at every sample of the head."""
+    f = lambda p: k.sd[k.tree.query(p, k=6)[1]].mean(1); return np.stack([f(k.S + e) - f(k.S - e) for e in np.eye(3) * h], 1) / (2 * h)
 
 
 class Hair:
@@ -114,6 +123,18 @@ class Hair:
         for i in range(n):
             R, h, wi, tot = r.uniform(*radius), r.uniform(*pitch), r.uniform(*w), cum[i, -1]; rows = max(4, int(round(tot / h * per)) + 1); l = np.linspace(0, tot, rows); x = np.interp(l, cum[i], np.arange(m)); g = lambda A: np.stack([np.interp(x, np.arange(m), A[:, k]) for k in range(3)], 1); X = g(Q[i]); T = unit(np.gradient(X, axis=0)); O = s.out(X); N = unit(O - T * dot(O, T)); B = np.cross(T, N); u = l / tot; hand = r.choice([-1, 1]); f = hand * (6.283 * l / h + .5 * np.sin(u * r.uniform(4, 8) + r.random() * 6.3)) + r.random() * 6.283; Rr = R * np.interp(u, [0, min(.5, 8 / tot), .7, 1], [.15, 1, 1, tight]) * (1 + .12 * np.sin(u * 9 + r.random() * 6.3)); C, S = np.cos(f)[:, None], np.sin(f)[:, None]; W = N * C + B * S; P = X + W * Rr[:, None]; t = unit(np.gradient(P, axis=0)); lay = unit(np.cross(W, t)); hw = (wi / 2 * np.interp(u, [0, .15, .8, 1], [.7, 1, .9, .45]))[:, None]; n0 = unit(mix(W, O, soft)); lit = mix(dark, 1, .5 + .5 * C[:, 0]); e = np.maximum(0, .6 - s.k.far(P))[:, None]; P = P + O * e
             s.L.append(dict(P=np.stack([P - lay * hw, P + lay * hw], 1), N=np.stack([unit(n0 - lay * .3), unit(n0 + lay * .3)], 1), T=t, cell=cell, v=u * r.uniform(.8, 1), u=u, l=l, col=col[i], a=np.clip(l / 3, 0, 1), depth=depth + .5 * r.random(), flip=r.random() < .5, root=root, keep=r.random() / max(long, 1e-6), row=rows, lit=lit))
+    def plait(s, C, out_, r, turns, chain, cell='denso', per=9, k=5, depth=8, wide=.62, thick=.36):
+        """Three strands that cross. C: its axis, many points; out_: which way it looks at each; r: half its width at each; chain: first and last of the bones it hangs from, spread evenly along it."""
+        m = len(C); t = np.linspace(0, 1, m); g = lambda A, x: np.stack([np.interp(x, t, A[:, c]) for c in range(3)], -1); L = np.linalg.norm(np.diff(C, axis=0), axis=1).sum(); T0 = unit(np.gradient(C, axis=0)); S0 = np.cross(T0, out_); N = chain[1] - chain[0] + 1
+        for q in range(3):
+            cuts = np.r_[0, (np.arange(-1, turns + 2) + .375 - q / 3) / turns, 1]; cuts = np.unique(cuts[(cuts >= 0) & (cuts <= 1)]); c = s.tone(1, .03)[0]      # each piece ends where the strand is under the other two
+            for a, b in zip(cuts[:-1], cuts[1:]):
+                n = max(3, int(round((b - a) * turns * per)) + 1); u = np.linspace(a, b, n); f = 2 * np.pi * (turns * u + q / 3); R = np.interp(u, t, r); X = lambda u, f, R: g(C, u) + g(S0, u) * (R * wide * np.sin(f))[:, None] + g(out_, u) * (R * thick * np.sin(2 * f))[:, None]; e = 1e-3; Tn = unit(X(u + e, f + 2 * np.pi * turns * e, R) - X(u - e, f - 2 * np.pi * turns * e, R)); P = X(u, f, R); O = g(out_, u); F = unit(O - Tn * dot(O, Tn)); B = np.cross(Tn, F); w = np.linspace(-1, 1, k) * np.pi * .60; V = np.stack([P + B * (np.sin(x) * R * .52)[:, None] + F * (np.cos(x) * R * .46)[:, None] for x in w], 1); M = np.stack([unit(B * np.sin(x) + F * np.cos(x)) for x in w], 1); hi = np.stack([thick * np.sin(2 * f) + .46 * np.cos(x) for x in w], 1)
+                s.L.append(dict(P=V, N=M, T=Tn, cell=cell, v=np.linspace(.10, .88, n), u=u * 0, l=np.full(n, 99.), col=c, a=np.ones(n), depth=depth, flip=False, root=1, keep=0, row=n, loose=True, across=tuple(np.linspace(.04, .96, k)), lat=np.clip(.32 + .72 * (hi + .25) / .95, .2, 1.05), bone=chain[0] + u * N, chain=chain))
+    def tail(s, P0, way, n, w, length, spread, bone, chain, cells=('punta', 'mechon'), rows=5, depth=9):
+        """The brush of loose ends under a tie."""
+        r = s.r; v = np.linspace(0, 1, rows); W = unit(np.asarray(way, float)); A = unit(np.cross(W, [0, 0, 1.])); B = np.cross(W, A)
+        for _ in range(n): a = r.random() * 6.283; R = A * np.cos(a) + B * np.sin(a); L = r.uniform(*length); q = r.uniform(.4, 1) * spread; P = P0 + W * (v * L)[:, None] + R * (3 + q * np.sin(v * 2.6) ** 1.0)[:, None]; T = unit(np.gradient(P, axis=0)); N = unit(np.tile(R, (rows, 1)) - T * dot(np.tile(R, (rows, 1)), T)); S = np.cross(T, N); h = r.uniform(*w) / 2 * np.interp(v, [0, .4, 1], [.7, 1, .8]); s.L.append(dict(P=np.stack([P - S * h[:, None], P + S * h[:, None]], 1), N=np.stack([unit(N - S * .5), unit(N + S * .5)], 1), T=T, cell=cells[r.integers(len(cells))], v=.35 + .64 * v, u=v, l=v * L, col=s.tone(1)[0], a=np.ones(rows), depth=depth + r.random(), flip=r.random() < .5, root=.7, keep=r.random(), row=rows, loose=True, bone=np.full(rows, float(bone)), chain=chain))
     def sheet(s, Q, reps=9, rows=12, cell='casco', col=None, depth=-20, edge=(1, 1), closed=False, off=.0, shade=.55, cana=None, wear=None, tile=0):
         """Neighbouring lines sewn into one cloth: the short hair and the shade that hide the skin. edge: how many lines the first and the last side take to come out."""
         n, m = Q.shape[:2]; k = np.round(np.linspace(0, m - 1, rows)).astype(int); X = Q[:, k]; N = s.out(X); T = unit(np.gradient(X, axis=1)); c = np.mean(s.col, 0) * shade if col is None else col; L = np.linalg.norm(np.diff(Q, axis=1), axis=2).sum(1); q = np.linspace(0, reps, n); tri = lambda x: .06 + .88 * np.abs(x % 2 - 1); a = np.minimum(ramp(-.5, edge[0], np.arange(n)), ramp(-.5, edge[1], np.arange(n)[::-1])); u = np.linspace(0, 1, rows)
@@ -138,7 +159,7 @@ class Hair:
             if l.get('across'): us = [u0 + w * x for x in l['across']]
             else: us = np.linspace(u0 + w * .02, u1 - w * .02, a); us = us[::-1] if l['flip'] else us
             V = v0 + (v1 - v0) * (l['v'] * .994 + .003); g = np.cross(q[:-1, -1] - q[:-1, 0], q[1:].mean(1) - q[:-1].mean(1)); face = (g * l['N'][:-1].mean(1)).sum() >= 0; tint = (l['root'] + (1 - l['root']) * (1 - np.exp(-l['l'] / 30)) + .16 * l['u'] ** 3)[:, None] * l['ao'][:, None]; al = np.broadcast_to(l['a'].reshape(n, -1), (n, a))
-            P.append(q.reshape(-1, 3)); N.append(l['N'].reshape(-1, 3)); T.append(np.repeat(l['T'], a, 0)); U.append(np.stack([np.tile(us, n), np.repeat(V, a)], 1)); C.append(np.c_[np.repeat(l['col'] * tint, a, 0), al.reshape(-1)])
+            P.append(q.reshape(-1, 3)); N.append(l['N'].reshape(-1, 3)); T.append(np.repeat(l['T'], a, 0)); U.append(np.stack([np.tile(us, n), np.repeat(V, a)], 1)); C.append(np.c_[np.repeat(l['col'] * tint, a, 0) * (np.reshape(l['lat'], (-1, 1)) if 'lat' in l else 1), al.reshape(-1)])
             for lv, (keep, step) in enumerate(lods):
                 if l['keep'] > keep: continue
                 k = np.unique(np.round(np.linspace(0, n - 1, max(3 if n > 3 else 2, int(np.ceil((n - 1) / step)) + 1))).astype(int)); cs = [0, a - 1] if lv else range(a); cs = list(cs)
@@ -146,7 +167,11 @@ class Hair:
             o += n * a
         if any(l.get('born') is not None for l in Ls):      # what grows on the face goes where the skin at its root goes
             c = [l['P'].shape[0] * l['P'].shape[1] for l in Ls]; B = np.repeat([l['born'] if l.get('born') is not None else np.zeros(3) for l in Ls], c, 0); on = np.repeat([l.get('born') is not None for l in Ls], c); s.morphs = {n: s.k.move(B, n) * on[:, None] for n in FACE}
-        s.cana = np.concatenate([np.repeat(l['cana'] if l.get('cana') is not None else np.zeros(len(l['P'])), l['P'].shape[1]) for l in Ls]) if any(l.get('cana') is not None for l in Ls) else None; I = [np.concatenate(i) for i in I]; at = np.r_[0, np.cumsum([len(i) * 3 for i in I])]; s.lods = [[int(at[i]), len(I[i]) * 3, [0, .0034, .0080][i]] for i in range(len(I))]; return dict(pos=np.concatenate(P), nrm=np.concatenate(N), tan=np.concatenate(T), uv=np.concatenate(U), col=np.concatenate(C), idx=np.concatenate(I))
+        s.cana = np.concatenate([np.repeat(l['cana'] if l.get('cana') is not None else np.zeros(len(l['P'])), l['P'].shape[1]) for l in Ls]) if any(l.get('cana') is not None for l in Ls) else None; J = {}
+        if any('bone' in l for l in Ls):      # what hangs from a chain of bones: where on it each row is, and how much it follows
+            c = [l['P'].shape[1] for l in Ls]; b = np.concatenate([np.repeat(l.get('bone', np.zeros(len(l['P']))), a) for l, a in zip(Ls, c)]); f = np.concatenate([np.repeat(l.get('follow', np.ones(len(l['P'])) * ('bone' in l)), a) for l, a in zip(Ls, c)]); lo = np.concatenate([np.full(len(l['P']) * a, l.get('chain', (0, 0))[0]) for l, a in zip(Ls, c)]); hi = np.concatenate([np.full(len(l['P']) * a, l.get('chain', (0, 0))[1]) for l, a in zip(Ls, c)]); i = np.clip(np.floor(b), lo, hi); q = b - i; w0 = .5 * ramp(.25, 0, q) * (i > lo); w2 = .5 * ramp(.75, 1, q) * (i < hi)
+            J = dict(joint=np.stack([0 * i, np.where(i > lo, i, i + 1), i + 1, np.minimum(i + 1, hi) + 1], 1).astype(np.uint8), weight=np.stack([1 - f, f * w0, f * (1 - w0 - w2), f * w2], 1).astype(F32))
+        I = [np.concatenate(i) for i in I]; at = np.r_[0, np.cumsum([len(i) * 3 for i in I])]; s.lods = [[int(at[i]), len(I[i]) * 3, [0, .0034, .0080][i]] for i in range(len(I))]; return dict(pos=np.concatenate(P), nrm=np.concatenate(N), tan=np.concatenate(T), uv=np.concatenate(U), col=np.concatenate(C), idx=np.concatenate(I), **J)
     def hang(s, A, pivots, y0, y1, most=.85, stiff=7, drag=.16):
         """The tips swing from bones round the head: (degrees from the face, how high, how far from the middle, how long, how much)."""
         Z = s.k.eyes[2] - 70; s.swing = [dict(at=[float(np.sin(np.radians(a)) * r), float(y), float(np.cos(np.radians(a)) * r + Z)], len=float(l), parent=-1, lim=lim, stiff=stiff, drag=drag, out=[float(np.sin(np.radians(a))), 0., float(np.cos(np.radians(a)))]) for a, y, r, l, lim in pivots]; t = np.degrees(np.arctan2(A['pos'][:, 0], A['pos'][:, 2] - Z)) % 360; ang = np.array([p[0] % 360 for p in pivots]); o = np.argsort(ang); g = ang[o]; k = np.searchsorted(g, t) % len(g); j = (k - 1) % len(g); f = ramp(0, 1, ((t - g[j]) % 360) / ((g[k] - g[j]) % 360 + 1e-9)); w = ramp(y0, y1, A['pos'][:, 1]) * most
@@ -160,7 +185,8 @@ class Hair:
         [v.astype(F32).tofile(f'{d}/m_{n}.bin') for n, v in s.morphs.items()]; json.dump(dict(morphs=list(s.morphs), haces=s.picture, rostro=1, tris=s.lods[0][1] // 3, points=len(A['pos']), lods=s.lods, swing=s.swing, **s.extra, **meta), open(f'{d}/meta.json', 'w')); print(f'{level} {name}: ' + ' / '.join(str(l[1] // 3) for l in s.lods) + f' triangles, {len(A["pos"])} points, {len(s.L)} ribbons')
     def paint(s, size=512, cover=.85, reach=22, strength=.75, soft=(-7, 5), bare=(.35, .2, .13), line=(1.0, .8), full=.68, stubble=None, tint=None):
         """The skin under it, over the whole picture of the head: red, hairs that come out of it; green, how much light the hair above lets through; blue, the skin of the parting, line: half width in mm where it begins, and how much."""
-        k = s.k; g = (np.arange(size) + .5) / size; V, U = np.meshgrid(g, g, indexing='ij'); d, i = cKDTree(k.SU).query(np.c_[U.ravel(), V.ravel()]); n = 8400; r = np.random.default_rng(5); j = r.choice(len(k.S), n, replace=False); P, N = k.S[j], k.SN[j]; B = [l for l in s.L if l['depth'] > -10 and l['cell'][:7] != 'sueltos' and not l.get('loose')]; X = np.concatenate([l['P'].mean(1) for l in B]); W = np.concatenate([np.full(len(l['P']), np.linalg.norm(l['P'][len(l['P']) // 2, -1] - l['P'][len(l['P']) // 2, 0]) * l['l'][-1] / len(l['P'])) for l in B]); O = np.zeros(n)
+        # on the picture the inside of the mouth lies between two pieces of the scalp: its edge takes their colour, or the skull opens along that seam
+        k = s.k; g = (np.arange(size) + .5) / size; V, U = np.meshgrid(g, g, indexing='ij'); X = np.c_[U.ravel(), V.ravel()]; d, i = cKDTree(k.SU).query(X); mo = (k.SU[:, 0] > .72) & (np.abs(k.SC[:, 0]) < 32) & (k.SC[:, 1] < -50) & (k.SC[:, 2] > -85) & (k.sd < -40); e = np.flatnonzero(~mo); q, j = cKDTree(k.SU[e]).query(X); m = mo[i] & (q < 8 / size); i[m] = e[j[m]]; n = 8400; r = np.random.default_rng(5); j = r.choice(len(k.S), n, replace=False); P, N = k.S[j], k.SN[j]; B = [l for l in s.L if l['depth'] > -10 and l['cell'][:7] != 'sueltos' and not l.get('loose')]; X = np.concatenate([l['P'].mean(1) for l in B]); W = np.concatenate([np.full(len(l['P']), np.linalg.norm(l['P'][len(l['P']) // 2, -1] - l['P'][len(l['P']) // 2, 0]) * l['l'][-1] / len(l['P'])) for l in B]); O = np.zeros(n)
         for a, b in enumerate(cKDTree(X).query_ball_point(P + N, reach)):
             if b: q = X[b] - P[a] - N[a]; e = np.linalg.norm(q, axis=1) + .5; O[a] = (W[b] * np.maximum(0, (q @ N[a]) / e) / (e ** 2 + W[b] / np.pi) * (1 - e / (reach + 1))).sum() / np.pi
         dd, jj = cKDTree(P).query(k.S, k=6); w = 1 / (dd + 1); G = 1 - strength * (1 - np.exp(-1.2 * (O[jj] * w).sum(1) / w.sum(1))); q = k.S; no = np.sin(q[:, 0] * .9) * np.sin(q[:, 1] * .8 + 1) + np.sin(q[:, 2] * .7 + q[:, 0] * .4); C = cover * ramp(*soft, k.sd + 1.6 * no); C[k.sd < -30] = 0; C = C if stubble is None else np.maximum(C, stubble); Z = 0 * C
@@ -271,13 +297,14 @@ def paqui():
     def axes(n, want, extra, length, e, stray, amp=3, power=.8, cutter=None):
         p, N, C, q = k.roots(n, want, r); n = len(p); x = r.uniform(*extra, n); ends = r.normal(*e, n); L = r.uniform(*length, n); c = cutter or cut
         Q, m = s.grow(p, comb(r.normal(0, stray, (n, 3))), extra=lambda l, i: x[i] * big(p[i]) * np.clip(l / L[i], .02, 1) ** power, stop=lambda p, i: p[:, 1] < c(p) + ends[i], length=L, dive=min(12, length[0] * .3)); Q, L = resample(Q, m, 40); Q = s.wave(Q, amp, long=46, own=.9); Q = gaussian_filter1d(Q, 1.0, axis=1, mode='nearest'); return Q[L > 15]
-    curls = ('muelle', 'muelle2'); fr = lambda sd, C, P: ((sd > -1) & (sd < 22) & (np.abs(C[:, 0]) < 52) & (C[:, 2] > -34)) * 1.; edge = lambda sd, C, P: ((sd > -2) & (sd < 6) & (C[:, 1] > -60)) * 1.
+    temple = lambda sd, C, P: ((sd > -1) & (sd < 20) & (k.turn(C) > 50) & (k.turn(C) < 87) & (C[:, 1] < 44)) * 1.; curls = ('muelle', 'muelle2'); fr = lambda sd, C, P: ((sd > -1) & (sd < 22) & (np.abs(C[:, 0]) < 52) & (C[:, 2] > -34)) * 1.; edge = lambda sd, C, P: ((sd > -2) & (sd < 6) & (C[:, 1] > -60)) * 1.
     top = lambda sd, C, P: ((cKDTree(A).query(P)[0] < 30) & (sd > 8)) * 1.
     layer(pick(230, 46), inside, pick((18, 26), (30, 40)), curls + ('espuma',), (14, 30), pick(7, 5), 2, (60, 130), dark=.85)
     layer(pick(210, 78), inside, pick((15, 21), (22, 29)), curls, (26, 46), pick(7, 5), 4, (55, 110), e=(4, 12), stray=.32, cross=pick(.5, .2)); layer(pick(46, 16), top, pick((14, 20), (22, 28)), curls, (20, 36), pick(7, 5), 5, (36, 66), stray=1.1, cross=.5)      # the last ones stand up at the crown, each its own way
     layer(pick(60, 8), inside, pick((18, 26), (28, 36)), ('espuma', 'sueltos'), (38, 54), pick(7, 5), 6, (60, 110), e=(8, 14), stray=.4, roll=1.2, long=.2)
     if FINE: s.spirals(axes(150, inside, (26, 48), (60, 118), (4, 12), .32), (5, 8), (4.5, 7.5), (15, 23)); s.spirals(axes(36, top, (18, 36), (36, 70), (0, 5), 1.1), (4.5, 7), (4.5, 7), (14, 20)); s.spirals(axes(34, fr, (10, 22), (28, 46), (0, 5), .5, 1.5, cutter=lambda p: 0 * p[:, 0] + ey + 33), (3, 5), (3, 5), (11, 16))
     layer(pick(44, 14), fr, pick((11, 16), (17, 24)), curls, (10, 24), pick(6, 5), 5, (26, 46), stray=.5, amp=1.5, e=(0, 5), fade=2, cross=pick(.4, 0), roll=pick(.35, .15))
+    layer(pick(80, 16), temple, pick((11, 17), (19, 26)), curls, (5, 17), pick(6, 5), 4.5, (28, 52), stray=.35, amp=1.5, e=(0, 5), fade=2, cross=pick(.3, 0), roll=.2, cutter=lambda p: 0 * p[:, 0] + ey - 20)      # over the temples, where the rest is combed away
     layer(pick(100, 14), edge, pick((8, 13), (14, 20)), ('anillo', 'anillo2'), (3, 9), pick(4, 3), 7, (15, 24), stray=.6, amp=.5, fade=1.5, roll=.6, cutter=lambda p: 0 * p[:, 0] - 200., long=.3)
     B = s.arrays(); s.hang(B, [(70, -5, 90, 100, .22), (115, 0, 100, 100, .26), (160, 5, 100, 105, .28), (200, 5, 100, 105, .28), (245, 0, 100, 100, .26), (290, -5, 90, 100, .22)], 10, -110, most=.7); s.paint(cover=1, soft=(-4, 8), full=.97, tint=s.col.mean(0) * .8); s.save('paqui.pelo', B)
 
@@ -320,6 +347,42 @@ def donjuan():
         s.ribbons(Q, pick((1.6, 3.2), (4.5, 6.5)), straight, col=s.tone(len(Q)) * .5, rows=pick(7, 5), depth=11, v=(.3, .99), fade=1, taper=(.9, 1, .35), roll=.2, curl=.5, root=.75, face=True, long=.6)
     bare = skin & (C[:, 1] < -45) & (C[:, 1] > -53) & (ax < 27) & (C[:, 2] > 8)
     B = s.arrays(); s.hang(B, [(82, -8, 92, 100, .22), (120, -4, 96, 100, .26), (160, -2, 96, 100, .28), (200, -2, 96, 100, .28), (240, -4, 96, 100, .26), (278, -8, 92, 100, .22)], 6, -105, most=.6); s.paint(cover=1, soft=(-4, 8), full=.95, tint=s.col.mean(0) * .8, stubble=pick(.6, .92) * np.maximum.reduce([bare * ramp(27, 21, ax), soul * 1., chin * 1.])); s.save('donjuan.pelo', B)
+
+
+@who
+def madeja():
+    """Black, parted in the middle, over the tops of the ears to the nape; from there a plait down to her knees. The red wool on it is wound by people.js."""
+    s = Hair(src, 'madeja', [0x1b171d, 0x131015, 0x262028], seed=53, body=.035, rise=1.3, hug=.7, ds=4.); r = s.r; k = s.k; ey, ez = k.eyes[1], k.eyes[2]; pick = lambda a, b: a if FINE else b; tang = lambda g, v: v - g * dot(g, v)
+    away = s.parted([(0, 50, 22), (0, 60, 18), (0, 72, 9.5), (0, 85, -5.7), (0, 97, -44), (0, 102, -76), (0, 95, -108)], wander=.9); A = s.part; tie = np.array([0, -106., -140.]); s.free = -40.
+    def comb(own):
+        def f(p, t, l, i): d, g = away(p); a = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] - ez + 70)); q = ramp(20, 62, a)[:, None]; w = ramp(ey + 84, ey + 26, p[:, 1])[:, None] * q; v = unit(tie - p); c = tang(g, d * (1 - w) * 1.1 + (v + np.array([0, -.25, 0])) * (w + .12 * q)) + own[i]; h = unit(tang(g, k.inward(p))); lo = (ramp(15, 2, k.above(p)) * ramp(88, 68, a) * ramp(2, 18, p[:, 1]))[:, None]; return c + h * np.maximum(0, .5 * lo - dot(c, h)) * lo      # off the forehead, never back over the hairline, round the side, and from there to the nape
+        return f
+    def lines(p, own, extra, dive=26): Q, m = s.grow(p, comb(own), extra=extra, stop=lambda p, i: (np.linalg.norm(p - tie, axis=1) < 24) | (p[:, 1] < tie[1] + 6), dive=dive, K=110); Q, L = resample(Q, m, 46); return Q, L
+    def gather(Q, how=.55): u = np.linspace(0, 1, Q.shape[1]); n = len(Q); a = np.arctan2(Q[:, 24, 0] / 60, (Q[:, 24, 1] + 40) / 60); e = tie + np.stack([np.sin(a) * 12, -7 - 0 * a, -15 + np.cos(a) * 9], 1) + r.normal(0, 1, (n, 3)) * [2, 3, 2]; return Q + (e - Q[:, -1])[:, None] * (ramp(how, 1, u) ** 1.3)[None, :, None]
+    # what hides the skin: round the parting, forehead to forehead
+    m = pick(44, 24); sd = np.cross(unit(np.gradient(A, axis=0)), k.out(A)); sd *= np.sign(sd[:, :1].mean()); w = np.linspace(int(np.argmax(k.above(A) > 1.5)), len(A) - 1, m).astype(int); fan = np.radians(np.linspace(0, 180, pick(13, 7))[1:-1]); back = unit(np.gradient(A, axis=0)[-1]); e = .5; ring = np.r_[A[w] + sd[w] * e, A[-1] + e * (np.cos(fan)[:, None] * sd[-1] + np.sin(fan)[:, None] * back), A[w[::-1]] - sd[w[::-1]] * e]; b, ri = s.body, s.rise; s.body, s.rise = .008, .1; Q, mm = s.grow(ring, comb(np.zeros((len(ring), 3))), stop=lambda p, i: k.above(p) < 1); Q, _ = resample(Q, mm, 40); s.sheet(Q, reps=pick(20, 10), rows=pick(14, 9), edge=(2, 2), shade=pick(.55, .9)); 
+    for sg in (1, -1):      # and another from the edge of the forehead, each side
+        e = np.flatnonzero((np.abs(k.sd - 1.6) < .5) & (k.SC[:, 0] * sg > 0) & (k.turn(k.SC) < 78) & (k.SC[:, 1] > 8)); t = k.turn(k.SC[e]); m = pick(24, 12); ring = np.stack([k.S[e[np.argsort(np.abs(t - x))[:5]]].mean(0) for x in np.linspace(1, 77, m)]); ring = gaussian_filter1d(ring, 1, axis=0, mode='nearest'); Q, mm = s.grow(ring, comb(np.zeros((m, 3))), extra=lambda l, i: .6 + 0 * l, stop=lambda p, i: p[:, 1] < tie[1] + 20); Q, _ = resample(Q, mm, 40); s.sheet(Q[:: sg], reps=pick(10, 5), rows=pick(12, 8), edge=(0, 0), shade=pick(.6, .85))
+    s.body, s.rise = b, ri
+    grow = lambda sd, C, P: ((sd > 1.5) & ~((np.abs(C[:, 0]) > 50) & (C[:, 1] < 6) & (C[:, 2] > -88))) * (1 + 1.6 * np.exp(-(cKDTree(A).query(P)[0] / 14) ** 2))
+    def layer(n, w, cells, extra, rows, depth, stray, amp=1.6, dark=1, want=grow, **o):
+        p, N, C, q = k.roots(n, want, r); n = len(p); x = r.uniform(*extra, n); own = r.normal(0, stray, (n, 3)); Q, L = lines(p, own, lambda l, i: x[i]); Q = s.wave(Q, amp, long=90, own=.5); Q = gather(gaussian_filter1d(Q, 1.2, axis=1, mode='nearest')); Q = Q[L > 40]; s.ribbons(Q, w, cells, rows=rows, depth=depth, col=s.tone(len(Q)) * dark, taper=(.75, 1, .5), root=.8, **o)
+    layer(pick(170, 46), pick((13, 19), (26, 34)), ('denso', 'denso2'), pick((0, 3), (1, 4)), pick(13, 9), 0, .04, dark=.85); layer(pick(230, 46), pick((8, 14), (18, 25)), ('denso', 'denso2', 'mechon'), pick((2, 6), (3, 7)), pick(13, 9), 2, .07)
+    layer(pick(120, 12), pick((5, 9), (12, 17)), ('mechon', 'mechon2', 'ralo'), pick((4, 8), (2, 5)), pick(13, 8), 4, .10, amp=2.4, long=.4, roll=.12); layer(pick(46, 3), pick((8, 14), (14, 18)), ('sueltos', 'sueltos2'), pick((6, 12), (4, 6)), pick(11, 8), 6, pick(.14, .08), amp=pick(3.5, 2), long=.2, roll=pick(.5, .15))
+    front = lambda sd, C, P: ((sd > .5) & (sd < 15) & (k.turn(C) < 80) & (k.turn(C) > 9)) * 1.; layer(pick(190, 26), pick((4, 8), (13, 18)), ('mechon', 'mechon2', 'denso'), pick((.3, 3), (.5, 3)), pick(13, 9), 3, .05, want=front, fade=pick(9, 8))      # the strip between the forehead and the first of those
+    # short ones along the hairline
+    p, N, C, q = k.roots(pick(260, 26), lambda sd, C, P: ((sd > -1.5) & (sd < 5) & (C[:, 2] > -80)) * 1., r); n = len(p); a = np.clip(r.normal(0, .3, (n, 1)), -.5, .5); base = comb(np.zeros((n, 3)))
+    def baby(p, t, l, i): g = k.out(p); T = unit(tang(g, base(p, t, l, i))); return T + np.cross(T, g) * a[i] + g * .10
+    Q, m_ = s.grow(p, baby, length=r.uniform(12, 26, n), dive=5); Q, _ = resample(Q, m_, 12); s.ribbons(Q, pick((2.5, 5), (7, 11)), ('corto',), rows=pick(4, 3), depth=5, fade=5, roll=.3, long=.2, col=s.tone(n) * 1.1)
+    # the plait: along her back, outside the coat (how far that reaches: pelos/perfil.mjs of the work folder)
+    BACK = np.array([(-90, 128), (-100, 128), (-150, 150), (-200, 176), (-250, 187), (-300, 183), (-350, 176), (-400, 171), (-500, 163), (-600, 168), (-700, 175), (-800, 184), (-900, 191), (-1000, 198), (-1150, 208)], float)[::-1]; y = np.linspace(-108, -1000, 240); rr = np.interp(-y, [108, 150, 400, 960, 985, 1000], [17, 21, 19, 12.5, 9, 8]); z = -np.interp(y, *BACK.T) - rr * .55 - 7; z[0:20] = np.interp(np.arange(20), [0, 19], [tie[2] - 8, z[19]]); C = np.stack([0 * y, y, gaussian_filter1d(z, 9, mode='nearest')], 1); T = unit(np.gradient(C, axis=0)); O = unit(np.array([0, 0, -1.]) - T * -T[:, 2:3]); NL = 8
+    s.swing = [dict(at=[float(x) for x in C[int(i / NL * 239)]], len=112., parent=i - 1, lim=.45 if i else .5, stiff=2 if not i else 1, drag=.05, out=[0., 0., -1.]) for i in range(NL)]; s.plait(C, O, rr, 15, (0, NL - 1), per=pick(9, 5), k=pick(5, 3)); s.tail(C[-1], T[-1], pick(30, 7), pick((5, 9), (12, 17)), (70, 105), 13, NL - .4, (0, NL - 1), rows=pick(6, 4))
+    # two locks that never stay behind the ear
+    for q, sg in enumerate((1, -1)):
+        n = pick(9, 2); p = k.roots(n, lambda sd, C, P: ((sd > 3) & (sd < 9) & (k.turn(C) > 62) & (k.turn(C) < 74) & (C[:, 1] > 22) & (C[:, 1] < 44) & (C[:, 0] * sg > 0)) * 1., r)[0]; n = len(p); own = r.normal(0, .05, (n, 3)); fall = lambda p, t, l, i: (lambda g: tang(g, np.array([.05 * sg, -1., .10])) + own[i] + g * (.10 * np.cos(l / 34))[:, None])(k.out(p)); Q, m_ = s.grow(p, fall, extra=lambda l, i: 5 + 0 * l, length=r.uniform(110, 160, n), dive=14, K=80); Q, _ = resample(Q, m_, 40); u = np.linspace(0, 1, 40)[None, :, None]; mid = Q.mean(0, keepdims=True); Q = mix(Q, mid + (Q - mid) * .45, ramp(.1, .6, u)); j = len(s.L); s.ribbons(Q, pick((2.5, 5), (6, 8)), ('mechon', 'punta', 'ralo'), rows=pick(12, 9), depth=7, taper=(.7, 1, .7), roll=.35, curl=.4, loose=True)
+        for l in s.L[j:]: l['bone'] = np.full(l['row'], float(NL + q)); l['chain'] = (NL + q, NL + q); l['follow'] = ramp(8, 90, l['l'])
+        s.swing.append(dict(at=[float(x) for x in Q[:, 6].mean(0)], len=110., parent=-1, lim=.35, stiff=3, drag=.12, out=[float(sg), 0., 0.]))
+    B = s.arrays(); s.paint(cover=1, soft=(-4, 7), full=.95, line=(.9, .75), tint=s.col.mean(0) * .9); s.save('madeja.pelo', B, k=2.3)      # k: it hangs over a metre, more than the steps of the file reach
 
 
 if __name__ == '__main__':
