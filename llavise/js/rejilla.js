@@ -40,7 +40,7 @@ export function alumbra() {
   S.lights_pars_begin += `\n${none}\n#define LLANO\nuniform mediump sampler3D llRejilla; uniform highp vec4 llU[ ${NU} ]; varying highp vec4 vLl; varying vec4 vLuz;
 ${VIVAS}
 vec3 llLuz( vec3 n, vec3 v ) {
-	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w );
+	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ); e *= 1.12 / ( 1.0 + 0.35 * max( e.r, max( e.g, e.b ) ) );   // whoever carries a lantern has it in the same box of air: their red cloak went pink
 	#if defined( DOUBLE_SIDED ) && defined( USE_ALPHATEST )
 		e *= 0.55;   // leaves shade each other
 	#endif
@@ -56,7 +56,7 @@ vec3 llLuz( vec3 n, vec3 v ) {
 		vec3 llE = llLuz( nonPerturbedNormal, vViewPosition ); irradiance += PI * llE;
 	#endif`);
   S.lights_fragment_end = `#ifdef LLANO\nRE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-reflectedLight.indirectSpecular += llE * ( llU[ 3 ].w + clamp( 0.6 * ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ), 0.0, 0.03 ) );   // what any surface shines, leaves more\n#else\n${S.lights_fragment_end}\n#endif`;
+reflectedLight.indirectSpecular += llE * ( 0.6 * llU[ 3 ].w + clamp( 0.6 * ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ), 0.0, 0.03 ) );   // what any surface shines, leaves more\n#else\n${S.lights_fragment_end}\n#endif`;
   S.lights_physical_fragment += `\n#ifdef LLANO\nmaterial.diffuseColor = diffuseColor.rgb * ( 1.0 - 0.5 * metalnessFactor );\n#endif`;   // there is nothing for a metal to shine with: it keeps half of its own colour
 }
 
