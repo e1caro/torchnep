@@ -4,6 +4,32 @@ What the music does in every beat, and why. The **bed** is the place's playlist;
 the beat (see "Music" in `ENGINE.md`). "Bed" in the last column means the place's playlist is all that plays: the script asks for nothing.
 Stealth strings, the chase pulse, `st_seen` and the lowering under speech are automatic everywhere and are not repeated below.
 
+## Who is inside each piece (29 December)
+
+| Piece | Whose tunes |
+| --- | --- |
+| `llavise`, `solea` | Espe, her open door, Madeja's thread in the middle |
+| `nadie` | the farruca of the one nobody hears |
+| `hilo` | Madeja (violin) and Espe (guitar): first one, then the other, then both |
+| `mendigos` | the three knocks and the answer |
+| `jueves` | Candao (bassoon and anvil), Paqui (oboe, castanets), Remedios (three knocks), the Lagarto (psaltery, darbuka), Espe, Madeja; at the end all at once |
+| `alameda` | a yard dancing sevillanas; Hércules and César on their columns (horns) |
+| `oficio` | the paso of the Holy Office; fray Lucero in the middle |
+| `juicio` | fray Lucero (harpsichord, horn), with the paso outside |
+| `afiladores` | the grinders' whistle and wheel behind Espe's tune, which runs |
+| `abajo` | the thumb of the soleá, Espe, Madeja, the Giganta, heard round corners |
+| `hondo` | the forge: seguiriya and anvil |
+| `piedra` | Espe's tune on organ, cellos and bell |
+| `banos` | the water, the Lagarto's country |
+| `claustro` | Maese's hymn, from the guitar to the whole convent |
+| `caridad` | the Brothers' petenera |
+| `extramuros` | those who were put out of the city (psaltery, oboe) over a zambra; Madeja's thread in the middle |
+| `triana` | the boy with the coin, whistling |
+| `giralda` | the Giganta on horns and bells, Espe two steps behind |
+| `cuelebre`, `furia` | the old serpent, asleep and awake |
+| `final` | everybody by their own door, and at the end together |
+| `adios` | the thread and the door, in the light |
+
 ## The themes
 
 Named by what they are in the music, so that the story can change round them. The right-hand column says where each is heard, not what it must mean.

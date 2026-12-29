@@ -5,8 +5,10 @@
 import * as THREE from 'three'; const R = new URL('../../js/', import.meta.url).href;
 const { World } = await import(R + 'world.js'), { Phys, loadJolt } = await import(R + 'phys.js'), { Nav, loadRecast } = await import(R + 'nav.js'), kit = await import(R + 'kit.js'), monu = await import(R + 'monu.js'), props = await import(R + 'props.js'), monu2 = await import(R + 'monu2.js');
 await loadJolt(); await loadRecast();
-const mats = {}, M = new Proxy(mats, { get: (t, k) => typeof k === 'string' ? t[k] ??= Object.assign(new THREE.MeshStandardMaterial({ name: k }), {}) : undefined, has: () => true });
-const gfx = { world: new THREE.Group(), setMood() {}, setLamps() {}, setShafts() {}, addWater: () => new THREE.Mesh(), clearWorld() {} };
+const mats = {}, M = new Proxy(mats, { get: (t, k) => k === 'piezas' ? undefined : typeof k === 'string' ? t[k] ??= Object.assign(new THREE.MeshStandardMaterial({ name: k }), {}) : undefined, has: () => true });
+// every name the kits may ask for: monu2.js copies the list of materials, so they have to be there before it does
+for (const f of ['mats', 'monu2', 'kit', 'monu', 'props', 'world']) for (const m of (await import('node:fs')).readFileSync(new URL(`../../js/${f}.js`, import.meta.url), 'utf8').matchAll(/['"]([a-zñ]\w{2,22})['"]/gi)) M[m[1]];
+const gfx = { world: new THREE.Group(), mood: { keyI: 0, lampI: 1 }, setMood() {}, setLamps() {}, setShafts() {}, addWater: () => new THREE.Mesh(), clearWorld() {} };
 const [dist, variant] = [process.argv[2] ?? 'santacruz', process.argv[3] ?? 'night'];
 const mk2 = Object.keys(monu2).find(k => /^make/.test(k));
 const eng = { gfx, phys: new Phys(), nav: new Nav(), fx: {}, M, K: kit.makeKit(M), U: monu.makeMonu(M), P: props.makeProps(M) }; try { eng.U2 = monu2[mk2](M); } catch (e) { console.log('U2', e.message); }

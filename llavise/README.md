@@ -34,6 +34,7 @@ programa aparte, `Llavise.exe`, que se explica en `../desktop-llavise/README.md`
 | Candil | `Q` | botón |
 | Silbar | `R` | botón |
 | Diario | `Tab` | botón |
+| Plano de Sevilla | `M` | en la pausa o en el diario |
 | Pausa y ajustes | `Esc` o `P` | botón |
 
 También se puede jugar con mando.
@@ -62,9 +63,12 @@ con su licencia.
 | Transiciones | [tween.js](https://github.com/tweenjs/tween.js) | MIT |
 | Las personas: cuerpos, caras, esqueletos y movimientos | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), muy retocados (`assets/people/LICENSES.md`) | MIT |
 | Los andares y los gestos nuevos | Hechos en [Blender](https://www.blender.org) con `tools/anim/`; los ciclos de caminar y correr mezclan los de [Gait Motion](https://github.com/na-bey/gait-motion) | MIT |
+| Los muelles que suavizan pasos, giros y cámara (`spring` en `js/core.js`) | [Motion-Matching](https://github.com/orangeduck/Motion-Matching), de Daniel Holden | MIT |
+| Ideas para andar y para la cámara, sin copiar código | [ecctrl](https://github.com/pmndrs/ecctrl), [camera-controls](https://github.com/yomotsu/camera-controls), los ejemplos de [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | MIT |
 | Letra de los textos | [Ibarra Real Nova](https://github.com/googlefonts/ibarrareal), de José María Ribagorda (`fonts/OFL-IbarraRealNova.txt`) | SIL OFL 1.1 |
 | Las letras de los azulejos, redibujadas (`js/letras.js`) | [Vidaloka](https://fonts.google.com/specimen/Vidaloka), de Cyreal (`fonts/OFL-Vidaloka.txt`) | SIL OFL 1.1 |
 | Descompresión de modelos | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
+| Menos triángulos en el móvil (nivel bajo) | [meshoptimizer](https://github.com/zeux/meshoptimizer), simplificador 1.3 | MIT |
 
 De la lista de la que salió el encargo, Jolt, Recast y Effekseer están dentro. **Terrain3D** y **Voxel Tools** no:
 son extensiones del motor Godot y no existen para el navegador.

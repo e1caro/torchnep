@@ -287,44 +287,44 @@ Giganta: Eso es viento. # sfx:wind_gust
 // ---------- encuentros que se pueden pasar de largo (los ganchos, en handoff/story/HOOKS_A.md) ----------
 
 === vida ===
-Un azulejo de calle, chico: «Vida». # codex:calle_vida
-Espe: Mira tú. La calle Vida, al lao mismo de la Calle de la Muerte.
+Un azulejo de calle, chico, que pone «Vida». # codex:calle_vida
+Espe: Mira tú. La calle Vida, al lao mismo de la Calle de la Muerte. # cam:auto
 Madeja: Son vecinas. Se prestan la sal.
 -> END
 
 === marmoles ===
 Tres columnas romanas en un hoyo, sin na encima que aguantar. Hablan las tres a la vez, como tres tías en una boda. # codex:marmoles
-Columnas: Quieta ahí. ¿Tú qué sujetas?
-Espe: ¿Yo? Un negocio. Regular.
-Columnas: Nosotras, na. El techo se cayó hace una pila de siglos, y nadie nos ha dicho que descansemos.
-Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a cada una.
-Columnas: ¿Tú vienes de allí? ¿Cómo están?
+Columnas: Quieta ahí. ¿Tú qué sujetas? # shot:marmolesB:marmolesCap:64
+Espe: ¿Yo? Un negocio. Regular. # shot:marmolesC:@espe:34
+Columnas: Nosotras, na. El techo se cayó hace una pila de siglos, y nadie nos ha dicho que descansemos. # shot:marmolesA:marmolesTop:58
+Columnas: Éramos seis. A una la quiso mover un rey, y se partió. Dicen que se partió. Se tiró. Y a otras dos se las llevaron en carro a la Alameda, pa ponerles un señor encima a cada una. # shot:marmolesD:marmolesHoyo:48
+Columnas: ¿Tú vienes de allí? ¿Cómo están? # shot:marmolesB:marmolesCap:64
 { columnas:
-- "paz": Espe: Están bien. Los dos señores ya se hablan.
-    Columnas: Ay, pobrecitas. Con lo tranquilas que estaban.
-- "guerra": Espe: Ellas, enteras. Los de encima se han dicho de to.
-    Columnas: Y ellas debajo, sin poder taparse los oídos. Como en casa.
-- "tablas": Espe: Aguantan. Los de encima ni se hablan ni se callan.
-    Columnas: Eso es un matrimonio. Se les pasará cuando se caigan.
-- else: Espe: Yo las veo mucho, Arriba. Están de pie.
-    Columnas: De pie. Eso era to lo que queríamos saber.
+- "paz": Espe: Están bien. Los dos señores ya se hablan. # shot:marmolesC:@espe:34
+    Columnas: Ay, pobrecitas. Con lo tranquilas que estaban. # shot:marmolesA:marmolesTop:58
+- "guerra": Espe: Ellas, enteras. Los de encima se han dicho de to. # shot:marmolesC:@espe:34
+    Columnas: Y ellas debajo, sin poder taparse los oídos. Como en casa. # shot:marmolesA:marmolesTop:58
+- "tablas": Espe: Aguantan. Los de encima ni se hablan ni se callan. # shot:marmolesC:@espe:34
+    Columnas: Eso es un matrimonio. Se les pasará cuando se caigan. # shot:marmolesA:marmolesTop:58
+- else: Espe: Yo las veo mucho, Arriba. Están de pie. # shot:marmolesC:@espe:34
+    Columnas: De pie. Eso era to lo que queríamos saber. # shot:marmolesA:marmolesTop:58
 }
-Columnas: Si pasas, dales recuerdos. Diles que aquí siguen los dos boquetes. Que no hemos dejao que se siente nadie.
+Columnas: Si pasas, dales recuerdos. Diles que aquí siguen los dos boquetes. Que no hemos dejao que se siente nadie. # shot:marmolesD:marmolesHoyo:48
 -> END
 
 === sefardi ===
 Un hombre mayor, con abrigo de viaje y un fez doblao en el bolsillo, delante de una puerta chica. Lleva una llave en la palma como quien lleva un pájaro.
-Espe: Buenas noches. ¿Se le ha atrancao? Soy cerrajera.
+Espe: Buenas noches. ¿Se le ha atrancao? Soy cerrajera. # cam:auto # pose:viajero
 Viajero: Buenas noches, sinyora. No kero ke me la avran. Kero ke la yave dé la vuelta. # codex:llave_juderia
 Viajero: Es la yave de muestra kaza. La tuvo mi madre, i la madre de mi madre. Kinyentos anyos en un kashón, en Salonik, embuelta en un panyo.
 Espe: Y ha venío usté desde Salónica con ella.
 Viajero: Kuando avia kamino. Yegí la notche antes de ke serraran. Agora no puedo tornar, i no me pesa.
-A Espe se le va la mano sola a las ganzúas. Mira la cerradura, mira la llave, y las suelta. # sfx:pin_set
-Espe: Esa cerradura no es de entonces, caballero. La habrán cambiao veinte veces.
-Viajero: Lo sé. I la puerta tambien. Ama la kaye es esta.
-Madeja: ¿Me deja usté? # pose:madeja:hold
-Madeja pone la mano encima de la de él. La llave entra donde no tenía que entrar, y da la vuelta entera. # sfx:lock_shut # pose:madeja
-Madeja: Ya está cerrá. Con su llave, y por el de la casa.
+A Espe se le va la mano sola a las ganzúas. Mira la cerradura, mira la llave, y las suelta. # sfx:pin_set # shot:sefCerr:sefCerradura:34
+Espe: Esa cerradura no es de entonces, caballero. La habrán cambiao veinte veces. # cam:auto
+Viajero: Lo sé. I la puerta tambien. Ama la kaye es esta. # walk:madeja:sefMad1
+Madeja: ¿Me deja usté? # pose:viajero:point # pose:madeja:point
+Madeja pone la mano encima de la de él. La llave entra donde no tenía que entrar, y da la vuelta entera. # sfx:lock_shut # pose:madeja # shot:sefCerr:sefCerradura:34
+Madeja: Ya está cerrá. Con su llave, y por el de la casa. # cam:auto # pose:viajero
 Viajero: Ansina la desharon eyos. Barrida, i serrada. ...Munchas grasias, ija.
-Por una vez en la vida, Espe no dice cuánto es.
+Por una vez en la vida, Espe no dice cuánto es. # shot:sefA:sefMira:36
 -> END

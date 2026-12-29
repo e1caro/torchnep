@@ -1,0 +1,20 @@
+# A traveller's trunk of an admiral, 0.86 x 0.36, 0.42 high, on 0, its lock to -Y: panels between ribs of pale wood, brass corners, two straps with their buckles, a leather handle on top, ends with loops
+def skin(m) = m | mat("madera_liso",color=(0.3,0.12,0.08),roughness=0.7)
+def wood(m) = m | mat("maderaClara",color=(0.62,0.47,0.3),roughness=0.8)
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+def dark(m) = m | mat("negro",color=(0.09,0.05,0.03),roughness=0.7)
+G = LOD==0
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+_bd = [bv(box(0.84,0.34,0.262,at=(0,0,0.139)),0.01), bv(box(0.846,0.346,0.136,at=(0,0,0.342)),0.014)]
+cuerpo = skin(union(_bd))
+_rb = [box(0.034,0.008,0.228,at=(x,s*0.174,0.139)) for x in [-0.12,0.12] for s in [-1,1]] + [box(0.034,0.008,0.1,at=(x,s*0.177,0.342)) for x in [-0.12,0.12] for s in [-1,1]] + [box(0.83,0.008,0.024,at=(0,s*0.1745,z)) for s in [-1,1] for z in [0.0125]] + [box(0.036,0.32,0.008,at=(x,0,0.413)) for x in [-0.12,0.12]]
+listones = wood(union([bv(m,0.003) for m in _rb] if G else _rb))
+_co = [box(0.055,0.055,0.055,at=(sx*0.4005,sy*0.1505,z)) | cut(box(0.055,0.055,0.055,at=(sx*0.3955,sy*0.1455,z+(0.005 if z<0.2 else -0.005)))) for sx in [-1,1] for sy in [-1,1] for z in [0.0255,0.3865]] if LOD<2 else []
+_lk = [bv(box(0.07,0.007,0.075,at=(0,-0.1765,0.265)),0.003), box(0.03,0.012,0.05,at=(0,-0.183,0.287)), cyl(0.009,0.006,segs=16,axis=y,at=(0,-0.182,0.245))]
+_bk = [tube([(x-0.024,-0.187,z-0.017),(x+0.024,-0.187,z-0.017),(x+0.024,-0.187,z+0.017),(x-0.024,-0.187,z+0.017),(x-0.024,-0.187,z-0.017)],r=0.0026,segs=6) for x in [-0.27,0.27] for z in [0.22]] if G else []
+_nl = [revolve([(0,0),(0.0045,0),(0.0035,0.0025),(0,0.0032)],segs=8) | rot(90,0,0) | move(x,-0.178 if z<0.27 else -0.181,z) for x in [-0.12,0.12] for z in [0.05,0.14,0.23,0.31,0.375]] if G else []
+laton = brass(union(_co + _lk + _bk + _nl))
+def loop(x) = sweep(rect2d(0.004,0.042),[(x,-0.1755,0.02),(x,-0.179,0.2),(x,-0.1795,0.27),(x,-0.1785,0.39),(x,-0.165,0.4135),(x,0,0.4145),(x,0.165,0.4135),(x,0.1785,0.39),(x,0.1755,0.02)],up=(1,0,0))
+_hd = [tube([(-0.075,0,0.413),(-0.066,0,0.432),(-0.04,0,0.442),(0.04,0,0.442),(0.066,0,0.432),(0.075,0,0.413)],r=0.0085,segs=10 if G else 5)]
+_ed = [tube([(s*0.42,-0.05,0.26),(s*0.435,-0.045,0.235),(s*0.437,0,0.222),(s*0.435,0.045,0.235),(s*0.42,0.05,0.26)],r=0.007,segs=8) for s in [-1,1]] if LOD<2 else []
+correas = dark(union([loop(-0.27),loop(0.27)] + _hd + _ed))

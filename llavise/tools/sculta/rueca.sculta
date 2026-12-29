@@ -1,0 +1,33 @@
+# A spinning wheel, 1.05 long, 0.98 high, on 0: a sloping bench on three turned legs, a wheel of 0.56 with ten turned spokes between two posts, a treadle with its rod, the flyer on two maidens, a distaff with its wool, the driving cord. The wheel turns about Y, at -X
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def pale(m) = m | mat("maderaClara",color=(0.62,0.47,0.3),roughness=0.8)
+def cord(m) = m | mat("cuerda",color=(0.7,0.62,0.48),roughness=0.95)
+def wool(m) = m | mat("cal",color=(0.85,0.82,0.75),roughness=1)
+G = LOD==0
+N = 18 if G else (9 if LOD==1 else 6)
+W = 64 if G else (28 if LOD==1 else 14)
+def t(r,h) = [(0,0),(r*0.8,0),(r,h*0.04),(r*0.62,h*0.1),(r*0.75,h*0.3),(r*1.05,h*0.42),(r*0.7,h*0.5),(r*1.1,h*0.55),(r*0.7,h*0.6),(r*0.9,h*0.8),(r*0.6,h*0.95),(r*0.55,h),(0,h)]
+_by = 0.44
+_bn = [box(0.86,0.17,0.04) | bevel(all,0.006,segs=2) | rot(0,-14,0) | move(0.02,0,_by)] if G else [box(0.86,0.17,0.04) | rot(0,-14,0) | move(0.02,0,_by)]
+_lg = [revolve(t(0.024,l),segs=N) | rot(a,b,0) | move(x,y,0) for (l,x,y,a,b) in [(0.545,0.46,0,0,-7),(0.36,-0.34,-0.13,-10,6),(0.36,-0.34,0.13,10,6)]]
+_ps = [revolve(t(0.021,0.42),segs=N) | move(-0.2,y,0.355) for y in [-0.062,0.062]]
+_md = [revolve(t(0.016,0.26),segs=N) | move(0.27,y,0.5) for y in [-0.07,0.07]]
+_mb = [cyl(0.018,0.2,segs=N,axis=y,at=(0.27,0,0.52))]
+_tr = [box(0.36,0.11,0.014) | rot(0,-6,0) | move(-0.02,0,0.075), box(0.02,0.3,0.02,at=(-0.17,0,0.06))]
+_ds = [revolve(t(0.014,0.62),segs=N) | rot(0,8,0) | move(0.4,-0.06,0.53)]
+pie = wood(union(_bn + _lg + _ps + _md + _mb + _tr + _ds))
+_cz = 0.7
+_rm = [revolve([(0.246,-0.014),(0.28,-0.017),(0.283,-0.012),(0.276,-0.005),(0.276,0.005),(0.283,0.012),(0.28,0.017),(0.246,0.014),(0.243,0.006),(0.243,-0.006),(0.246,-0.014)],segs=W) | rot(90,0,0) | move(-0.2,0,_cz)]
+_hb = [revolve([(0,-0.05),(0.014,-0.05),(0.018,-0.04),(0.026,-0.03),(0.034,-0.022),(0.034,0.022),(0.026,0.03),(0.018,0.04),(0.014,0.05),(0,0.05)],segs=N) | rot(90,0,0) | move(-0.2,0,_cz)]
+_sp = [revolve([(0,0.03),(0.006,0.03),(0.007,0.06),(0.011,0.085),(0.007,0.11),(0.0095,0.15),(0.006,0.19),(0.008,0.215),(0.006,0.247),(0,0.247)],segs=10 if G else 5) | rot(0,36*i,0) | move(-0.2,0,_cz) for i in range(10)]
+rueda = pale(union(_rm + _hb + _sp))
+_ax = [cyl(0.005,0.16,segs=8,axis=y,at=(-0.2,0,_cz))]
+_rd = [tube([(-0.2,0.075,_cz),(-0.23,0.078,_cz-0.03),(-0.16,0.06,0.4),(-0.13,0.02,0.09)],r=0.0045,segs=6)]
+_fl = [revolve([(0,-0.09),(0.007,-0.09),(0.008,-0.05),(0.026,-0.048),(0.027,-0.042),(0.013,-0.04),(0.013,0.02),(0.03,0.022),(0.03,0.028),(0.022,0.03),(0.03,0.034),(0.03,0.039),(0.006,0.041),(0.005,0.09),(0,0.09)],segs=N) | rot(90,0,0) | move(0.27,0,0.72)] + ([sweep(rect2d(0.012,0.006),[(0.27+s*0.012,0.01,0.72),(0.27+s*0.05,-0.005,0.72),(0.27+s*0.055,-0.06,0.72)],up=(0,0,1)) for s in [-1,1]] if G else [])
+husillo = wood(union(_ax + _rd + _fl))
+def tg(s) = [(-0.2+0.281*sin(0.12*i*s),s*0.001,_cz+0.281*cos(0.12*i*s)) for i in range(0,1)]
+_c1 = [tube([(-0.2-0.281*cos(0.105*i),0.0,_cz+0.281*sin(0.105*i)) for i in range(16)] + [(0.27,0,0.752)] + [(0.302,0,0.72),(0.27,0,0.688)] + [(-0.2-0.281*cos(0.105*i),0.0,_cz-0.281*sin(0.105*i)) for i in range(15,-1,-1)][:-1],r=0.0018,segs=6)] if G else []
+_c2 = [tube([(0.27+0.0145*cos(1.1*i),-0.02+0.0011*i*0.9,0.72+0.0145*sin(1.1*i)) for i in range(34)],r=0.0016,segs=6)] if G else []
+cuerdas = cord(union(_c1 + _c2)) if G else cord(box(0.45,0.003,0.003,at=(0.05,0,0.86)))
+_wl = [revolve([(0,0.93),(0.03,0.935),(0.055,0.98),(0.062,1.04),(0.05,1.11),(0.03,1.16),(0.008,1.185),(0,1.186)],segs=20 if G else 8) | move(-0.53,0,-0.53) | rot(0,8,0) | move(0.93,-0.06,0.53+0.04)]
+lana = wool(union(_wl))

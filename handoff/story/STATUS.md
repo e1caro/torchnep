@@ -5,9 +5,10 @@ recommendation of 10.1 stands, and `llavise/STORY.md` is now the new bible. Phas
 the thirteen existing scripts, the Alameda (`ch03b`), then the other new chapters and the encounters.
 
 **Chapters 8 to 12, the epilogue, and the new 8b, 10b and 10c are written** (branch `llavise-historia-b`): ink, compiled
-json, codex and the strings of their chapter scripts. What is still to be built: the levels and scripts of ch08b, ch10b and
-ch10c (`CH08B.md`, `CH10B.md`, `CH10C.md` in this folder) and the hooks of their twelve encounters (`HOOKS_B.md`).
-`js/codex.js` does not import `ch08b.js`, `ch10b.js` and `ch10c.js` yet. New since section 6: the flag `albaran` (ch10
+json, codex and the strings of their chapter scripts. **ch08b is built and plays** (29 December, branch
+`llavise-caridad`, see the end of 6.3). What is still to be built, as far as that branch knows: the levels and scripts of ch10b and
+ch10c (`CH10B.md`, `CH10C.md` in this folder) and the hooks of the encounters (`HOOKS_B.md`).
+`js/codex.js` does not import `ch10b.js` and `ch10c.js` there yet. New since section 6: the flag `albaran` (ch10
 `carcel`, read in ch10b) and a third value of `tren`, `"carmen"`. Section 1 describes the files as they were before this.
 
 
@@ -531,6 +532,23 @@ the patrol lantern on a pole at the prow, two familiares.
 
 ### 6.2 ch05b — Extramuros (La Macarena)
 
+**Built (28 December 2026), branch `llavise-macarena`.** Place `js/districts/macarena.js` with `js/muralla.js`
+(wall, towers, fence of doors, field of lights, lantern beams), script `js/chapters/ch05b.js`, pictures and
+shapes in `assets/macarena/` (made by `tools/macarena/`). Nine beats and the optional `tomasa`, both endings.
+
+- Flags: writes `extramuros` = `"torno"` or `"blanco"`; uses `candil`; reads `trust_lucero`. It gives no key.
+- The plan follows the real order of the wall (Puerta de Córdoba, seven square towers, Torre Blanca, arch) but
+  the lengths along it are about a third of the real ones, and the hospital stands nearer. No map data was fetched.
+- Tested on the desktop PC on top of `8386720d`: test player on low, medium and high, and on low following the
+  arrows, always 0 warps and 0 errors; every scripted shot looked at on medium and high; resumed from the title
+  menu in each of the nine beats; ch05, ch05b and ch06 in one go. Before the last merges it was also played with
+  real keys to both endings (the locks were opened by the test, not solved by hand).
+- Not tested: ultra, a real phone, and a person playing it.
+- Wanted from the people stream, in this order: Blanco White (wears Irving's body and now his face too),
+  Tía Tomasa, the man with the canary, the neighbour, the Físico.
+- A lesson for districts: a cloned material that shares its picture with `M.x` must not be marked
+  `userData.own`; `clearWorld` throws the picture away with it and later chapters lose it.
+
 **Place.** The longest stretch of wall still standing: from the Arco de la Macarena to the Puerta de
 Córdoba, with its barbican, seven square towers and the octagonal Torre Blanca. Outside, facing the arch,
 the Hospital de las Cinco Llagas (a hospital from the sixteenth century until 1972), and the fields where
@@ -643,6 +661,20 @@ the book: Espe's line that is not there, the Office's line that is not there. 10
 11. `ortiz_llama` and `rosales` the way out.
 
 **New flag:** `fe_vida` (true). Used for one variant line in ch12 and two in the epilogue.
+
+**Built (29 December 2026).** Level `js/districts/caridad.js` (with `caridad_obra.js`, the builder, and `caridad_cosas.js`, the
+things), script `js/chapters/ch08b.js`, eleven beats: `andas bajarse sopa losa ictu pintores balanza arca3 libro_c fe rosales`.
+The pictures (In ictu oculi, Finis gloriae mundi, the altarpiece, the tile panels, the dome) are ours; what makes them is in
+`tools/caridad/`. Emblem place 15, plate `assets/placas/ch08b*.webp`, the place `caridad` on the map.
+- Checked with main d34a7bfa joined: the test player goes from ch08 `rio` through ch08b into ch09 on low touch, med touch and high,
+  no warps, no errors; every beat starts for a person who goes on with a saved game; seen while getting off the bier, wrong weights
+  on the scales, caught in the church and again; `recorre_story` clean; no holes to the void; the three waters right.
+- Ink lines changed: «Encima de la puerta, un cuadro con un esqueleto.» is now «Al fondo, al lao de la puerta de la calle, un cuadro
+  con un esqueleto.»; `# sfx:st_reveal` is now `# music:st_reveal`.
+- Left: `suelos.mjs` names 0.4 m2 under the iron frame of the well, on no path. Not tried: a real phone; failing a lock by hand.
+- The Brothers wear a brown habit dyed black by `luto()` in `ch08b.js`; it can go when they have one of their own. Bodies wanted:
+  Facundo, Bernardo, Purificación, the usher, Eusebio.
+- No perras lie in this chapter: `MONTONES` in `js/tiendas/perras.js` has no `ch08b` line. The rim of the north fountain is a good place.
 
 ### 6.4 ch10b — El patio de Monipodio
 

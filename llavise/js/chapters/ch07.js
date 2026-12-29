@@ -1,6 +1,8 @@
 // Chapter 7 — Triana. A bridge of boats with a boat missing, the Office's checkpoint, a jar found by ear among ten thousand,
 // a toll, and the last door: La Giganta turns with the wind and the keys are taken. End of Act II.
 import * as THREE from 'three';
+import { encuentro, onBody } from './encuentro.js';
+import { lienzo, rotula } from '../rotulo.js';
 
 const COLD = 0xeaf0ff, RED = 0xff2a1c, FOLLOW = { dist: 1.6, speed: 4.4 }, UP = new THREE.Vector3(0, 1, 0), HALF = Math.PI / 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _v = V(0, 0, 0), qy = a => new THREE.Quaternion().setFromAxisAngle(UP, a);
@@ -24,7 +26,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _p
 function relight(g, l) {
   const gfx = g.eng.gfx, i = g.world.lamps.indexOf(l), k = l.intensity, glow = gfx.glow?.geometry.attributes, pools = gfx.pools; if (!glow || i < 0 || i >= glow.position.count) return;
   glow.position.setXYZ(i, l.pos.x, l.pos.y, l.pos.z); glow.size.setX(i, k); glow.position.needsUpdate = glow.size.needsUpdate = true;
-  const h = Math.max(0.5, l.pos.y - (l.ground ?? 0)), r = Math.min(11, Math.max(2.5, h * 2.6)) * (0.8 + 0.4 * k);
+  const h = Math.max(0.5, l.pos.y - (l.ground ?? 0)), r = Math.min(Math.min(11, Math.max(2.5, h * 2.6)) * (0.8 + 0.4 * k), (l.reach ?? 9) * 2);
   if (pools) { pools.setMatrixAt(i, _m.compose(_p.set(l.pos.x, (l.ground ?? 0) + 0.03, l.pos.z), _q, _s.set(r, 1, r))); pools.setColorAt(i, _c.set(l.color ?? COLD).multiplyScalar(0.55 * Math.min(1.2, Math.max(0.25, 3.5 / h)) * k)); pools.instanceMatrix.needsUpdate = true; if (pools.instanceColor) pools.instanceColor.needsUpdate = true; }
   for (const p of gfx.pool ?? []) if (p.userData.lamp === i) { p.position.copy(l.pos); p.color?.set(l.color ?? COLD); p.userData.base = k * 16; }
 }
@@ -36,7 +38,7 @@ function world(g) {
     H.segs.forEach((s, i) => { s.position.y = Math.sin(t * 0.9 + i * 0.8) * 0.02; s.rotation.x = Math.sin(t * 0.7 + i * 1.3) * 0.008; if (i === 4) s.position.z = H.boat; });
     for (const r of H.ropa) r.o.rotation.x = (r.s || 0.35) * (0.34 * H.lean + 0.07 * Math.sin(t * 1.7 + r.ph) * Math.abs(H.lean));
     const men = g.actors.list.filter(a => a.kind === 'familiar' && !a.hidden);
-    H.carried.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? 0.8 : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.55, a.vis.y + 1.15, a.vis.z + Math.cos(a.yaw) * 0.55); l.ground = a.vis.y; l.color = (H.alarm || a.state === 'chase') && Math.sin(t * 9 + n) > 0 ? RED : COLD; } relight(g, l); });
+    H.carried.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? 0.8 : 0; if (!a && !was) return; if (a) { a.farol(l.pos, 0.3, 0.38, 2.0); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; l.color = (H.alarm || a.state === 'chase') && Math.sin(t * 9 + n) > 0 ? RED : COLD; } relight(g, l); });
     if (H.alarm) H.cerco.forEach((l, n) => { l.intensity = 1.1; l.color = Math.sin(t * 9 + n * 1.3) > 0 ? RED : COLD; l.ground = 0; relight(g, l); });
     if (pl.grounded && pl.pos.y > -0.5) { if (!w.inZone('rio', pl.pos) || w.inZone('puente', pl.pos)) safe.copy(pl.pos); } else if (pl.pos.y < -0.8 && w.inZone('rio', pl.pos)) { g.sfx('splash', '@player'); pl.teleport(safe); if (!warned) { warned = true; g.toast('El agua te devuelve. Ni ella te quiere.'); } }
     if (t - t0 > 3) for (const h of [...phys.bodies]) {
@@ -73,6 +75,20 @@ const men3 = g => {
 function marks(g) { const G = g.eng.game, pl = g.player; tick(g, 'marks', () => { for (const s of g.world.secrets ?? []) { const on = G.candilOn && flat(s.pos, pl.pos) < s.r; s.k += ((on ? 1 : 0) - s.k) * 0.06; s.mesh.visible = s.k > 0.01; s.mesh.material.opacity = s.k * (0.82 + 0.18 * Math.sin(g.time * 3 + s.pos.x)); } }); }
 const sister = g => { const j = g.world.handles.jars.esc4; j.visible = true; g.world.handles.jars.suelta1.visible = false; };
 
+// ---------- who else is about ----------
+/** Rodrigo de Triana on his bollard, looking for land across the river, with what he is owed hung round his neck. */
+function rodrigo(g) {
+  if (g.actor('rodrigo')) return; folk(g, 'rodrigo', 'rodrigo', 1513, 'm', 'Rodrigo', { pose: 'listen' });
+  const c = lienzo(160, 100, x => { x.fillStyle = '#b08a58'; x.fillRect(0, 0, 160, 100); x.strokeStyle = 'rgba(80,52,24,.35)'; for (let i = 0; i < 22; i++) { x.beginPath(); x.moveTo(0, i * 4.7); x.lineTo(160, i * 4.7 + 1); x.stroke(); } rotula(x, 10, 8, 140, 84, [{ t: 'SE ME', mano: 'brocha', col: '#241307' }, { t: 'DEBE', k: 1.25, mano: 'brocha', col: '#241307' }], {}); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const card = new THREE.Group(), back = g.eng.M.cuerda, face = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.008), [back, back, back, back, new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), back]); card.add(face); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.3, 5), back); q.position.set(s * 0.115, 0.22, -0.035); q.rotation.set(-0.25, 0, s * 0.24); card.add(q); } onBody(g, 'rodrigo', card, [-0.02, 1.15, 0.235]);
+}
+const deudaRodrigo = g => { rodrigo(g); encuentro(g, 'rodrigo', 'rodPie', 'Preguntarle qué ve', { stand: 'rodEspe', face: '@rodrigo', from: 'rodCam', to: 'rodMira', fov: 46, r: 2.8, visit: 18, after() { const a = g.actor('rodrigo'); a.faceTo = g.pt('rodrigo').yaw; a.setPose('listen'); } }); };
+/** Justa and Rufina, who hold up the tower when it shakes and sell jugs when it does not. They are in chapter 9 again: the same seeds. */
+function hermanas(g) {
+  folk(g, 'justa', 'justa', 2943, 'f', 'Justa'); folk(g, 'rufina', 'rufina', 18387, 'f', 'Rufina');
+  encuentro(g, 'justa_rufina', '@justa', 'Echar una mano', { stand: 'sanEspe', face: '@justa', from: 'sanCam', to: 'sanMira', fov: 48, r: 2.4, visit: 14, after() { g.give('botijo', 1, { name: 'Un botijo de las dos hermanas' }); } });
+}
+
 export default {
   title: 'Triana', sub: 'Al otro lao del río enterrao · la víspera', district: 'triana', music: 'triana', start: 'start',
   caught: { familiar: '«Queda usté detenía. Y el cántaro también.»' },
@@ -81,7 +97,8 @@ export default {
     const H = g.world.handles, F = g.flags; g.player.hiddenFrom = null;
     if ((F.keys ?? 0) < 3) g.flag('keys', 3); if (!F.candil) g.flag('candil', true); if (!F.by_ear) g.flag('by_ear', true); g.flag('keys_taken', false); g.eng.game.hudCounts();
     world(g); marks(g); H.jars.esc4.visible = false; poseCart(g, -15.6);
-    wall(g, 'kGap', [3.4, 2.4, 0.4], at(g, 'B', 32.1, 1.1, 0)); wall(g, 'kBar', [3, 2.4, 0.3], at(g, 'B', 3.6, 1.2, 0)); wall(g, 'kCar', [2.4, 1.9, 1.5], [-15.6, 0.95, 0]);
+    wall(g, 'kGap', [3.4, 2.4, 5.5], at(g, 'B', 29.45, 1.1, 0));   // all of the missing stretch, from the edge of the planks
+    wall(g, 'kBar', [3, 2.4, 0.3], at(g, 'B', 3.6, 1.2, 0)); wall(g, 'kCar', [2.4, 1.9, 1.5], [-15.6, 0.95, 0]);
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     folk(g, 'grumete', 'grumete', 1668, 'm', 'Grumete'); folk(g, 'zahra', 'zahra', 1364, 'f', 'Zahra');
     g.spawn('guardia', 'familiar', 'guardiaC', { seed: 5, name: 'Familiar' }); g.spawn('guardia2', 'familiar', 'guardia2', { seed: 8, name: 'Familiar' });
@@ -108,7 +125,7 @@ export default {
       } },
 
     { id: 'control', at: 'medio',
-      setup(g) { closeGap(g); madeja(g, 'medio'); giganta(g, 'medio').follow(g.player, { dist: 3.6, speed: 4 }); },
+      setup(g) { closeGap(g); madeja(g, 'medio'); giganta(g, 'medio').follow(g.player, { dist: 3.6, speed: 4 }); rodrigo(g); },
       async run(g) {
         const m = g.actor('madeja'), B = g.actor('giganta'), H = g.world.handles; g.objective('Pasa el control del Santo Oficio', 'mostrador'); await g.reach('espeC', { r: 2.2 });
         B.stop(); m.stop(); m.walkTo(g.pt('madC'), { wait: false });
@@ -118,7 +135,7 @@ export default {
       } },
 
     { id: 'altozano', at: 'tras',
-      setup(g) { raise(g); madeja(g, 'tras'); giganta(g, 'plazaG'); },
+      setup(g) { raise(g); madeja(g, 'tras'); giganta(g, 'plazaG'); deudaRodrigo(g); },
       async run(g) {
         g.objective('Llega a la plaza', 'altozano'); await g.reach('altozano', { r: 2.4 }); const B = g.actor('giganta'); B.stop();
         await g.cine(async () => { await g.say('castillo'); }); g.codex('castillo_sanjorge'); B.walkTo(g.pt(at(g, 'A', -2.6, 0, -5.4)), { wait: false });
@@ -126,7 +143,7 @@ export default {
       } },
 
     { id: 'escala', at: 'zahraIn',
-      setup(g) { g.despawn('giganta', 'guardia', 'guardia2'); madeja(g, 'zahraIn'); },
+      setup(g) { g.despawn('giganta', 'guardia', 'guardia2', 'rodrigo'); const r = g.world.it('rodrigo'); if (r) r.enabled = false; madeja(g, 'zahraIn'); },
       async run(g) {
         const H = g.world.handles, z = g.actor('zahra'), m = g.actor('madeja');
         g.spawn('guardia', 'familiar', 'multaP', { seed: 5, name: 'Familiar' }); z.teleport(g.pt('zahraM')); z.face(g.pt('multaP')); g.actor('guardia').face(z.pos);
@@ -139,7 +156,7 @@ export default {
           note(g, it.pos, p); await g.wait(0.9); g.toast(text, { sec: 4 }); const c = await g.choice(['Es esta', 'Dejarla donde está']); if (c) return;
           await scale(); note(g, it.pos, p); await g.wait(0.7); if (bad) { g.sfx('organ_wrong', it.pos, { vol: 0.5 }); aside(g, bad); return; } done = true;
         }, { r: 1.7 }));
-        await g.until(() => done, { label: 'scale', timeout: 1200, bot: () => hint(g, heard ? L[1] : g.world.it('banco')) }); g.eng.game.hint = null; for (const it of [...L, g.world.it('banco')]) it.enabled = false;
+        await g.until(() => done, { label: 'scale', timeout: 1200, help: () => heard ? L[1].pos : g.world.it('banco').pos, after: 70, bot: () => hint(g, heard ? L[1] : g.world.it('banco')) }); g.eng.game.hint = null; for (const it of [...L, g.world.it('banco')]) it.enabled = false;
         sister(g); g.sfx('organ_chord', 'banco'); g.fx('light', 'banco'); z.face(g.player.pos); await g.say('familia');
       } },
 
@@ -156,6 +173,7 @@ export default {
           g.eng.phys.moveKinematic(k, V(c.position.x, 0.95, 0), qy(0), dt || 1 / 60);
           if (!said && c.position.x < -22) { said = true; aside(g, 'carro_va'); } return c.position.x <= end + 0.05;
         }, { label: 'cart', timeout: 900, bot: () => { const G = g.eng.game; if (G.hint?.type !== 'reach') G.hint = { type: 'reach', pos: () => V(c.position.x + 0.5, 0, 0) }; } }); g.eng.game.hint = null;
+        if (c.position.x > end + 0.05) { poseCart(g, end); g.eng.phys.moveKinematic(k, V(end, 0.95, 0), qy(0), 1 / 60); }   // a quarter of an hour at it: somebody has pushed it the rest of the way
         g.objective('¡Adentro, por la puerta de la izquierda!', 'puerta2'); await g.reach('lucioIn', { r: 1.7 }); pl.hiddenFrom = null;
       } },
 
@@ -198,7 +216,7 @@ export default {
         }, { r: 2.6 });
         tick(g, 'carried jar', () => { if (strike.enabled) strike.pos.set(pl.pos.x + 1.9, pl.pos.y + 1, pl.pos.z); });
         const T = H.tin.map((t, i) => thing(g, 't' + i, 't' + i, 'Escuchar esta tinaja', async it => { if (i === right) { found = true; return; } note(g, it.pos, 0.5 + i * 0.03); g.noise(it.pos, 5); await g.wait(0.6); g.toast(['Esta suena a vacío.', 'Esta suena a aceite.', 'Esta no quiere saber na.'][i % 3], { sec: 2.5 }); }, { r: 1.75 }));
-        await g.until(() => found, { label: 'jar', timeout: 1500, bot: () => hint(g, T[right]) }); G.hint = null; strike.enabled = false; for (const t of T) t.enabled = false;
+        await g.until(() => found, { label: 'jar', timeout: 1500, help: () => T[right].pos, after: 100, bot: () => hint(g, T[right]) }); G.hint = null; strike.enabled = false; for (const t of T) t.enabled = false;
         for (const e of foes) e.setPassive(true); G.candilOn = false; g.music('bed');
         await g.cine(async () => {
           const side = Math.atan2(mid[0] - jar.x, mid[2] - jar.z), to = (a, r) => g.eng.nav.closest(V(jar.x + Math.sin(side + a) * r, 0, jar.z + Math.cos(side + a) * r)) ?? pl.pos; await g.fadeOut(0.25); pl.teleport(to(0, 1.5)); m.stop(); m.teleport(to(-0.9, 2)); L.teleport(to(0.8, 1.9)); for (const a of [m, L]) a.face(jar); pl.yaw = Math.atan2(jar.x - pl.pos.x, jar.z - pl.pos.z); await g.fadeIn(0.25);
@@ -210,7 +228,7 @@ export default {
       } },
 
     { id: 'nino', at: 'castilla',
-      setup(g) { g.despawn('benitez', 'fam2', 'fam3', 'lanas'); g.world.handles.wind = 1; g.eng.game.hudCounts(); madeja(g, 'castilla'); g.spawn('nino', 'mendigo', 'nino', { seed: 9, name: 'El Niño de las Monedas', fixed: true }); },
+      setup(g) { g.despawn('benitez', 'fam2', 'fam3', 'lanas'); g.world.handles.wind = 1; g.eng.game.hudCounts(); madeja(g, 'castilla'); g.spawn('nino', 'mendigo', 'nino', { seed: 9, name: 'El Niño de las Monedas', fixed: true }); hermanas(g); },
       async run(g) {
         const N = g.actor('nino'), m = g.actor('madeja'); g.music('mendigos'); g.objective('Sigue la calle Castilla', 'ninoIn'); await g.reach('ninoIn', { r: 1.8 }); g.codex('justa_rufina');
         await g.cine(async () => { m.stop(); m.walkTo(g.pt('ninoM'), { wait: false }); N.face(g.player.pos); await g.say('nino'); }); g.codex('nino'); m.follow(g.player, FOLLOW);
@@ -234,7 +252,7 @@ export default {
           const mercy = !!g.flag('mercy_ortiz'), O = g.actor('ortiz');
           if (!mercy) {
             H.cuna.visible = false; g.sfx('crate', 'cunaPt'); g.shot(at(g, 'C', -11.4, 1.9, -56), at(g, 'C', -7.4, 0.7, -51.4), { fov: 54 }); const c = H.carro2, t0 = g.time;
-            await g.until(() => { const k = clamp((g.time - t0) / 0.9), q = k * k; c.position.z = -49.5 - 2.5 * q; c.position.y = Math.max(0, 0.52 - 0.85 * q); c.rotation.z = -0.316 * (1 - clamp((q - 0.45) * 4)); for (const r of c.userData.ruedas) r.rotation.z -= 0.09; return k >= 1; }, { label: 'cart2', bot: () => {} });
+            await g.until(() => { const k = clamp((g.time - t0) / 0.9), q = k * k; c.position.z = -49.5 - 2.5 * q; c.position.y = Math.max(0, 0.52 - 0.85 * q); c.rotation.z = -0.316 * (1 - clamp((q - 0.45) * 4)); for (const r of c.userData.ruedas) r.rotation.z -= 0.09; return k >= 1; }, { label: 'cart2', bot: () => {} }); c.userData.asienta?.();
             shatter(g, V(...at(g, 'C', -7.4, 0.9, -52.8)), 90); g.sfx('barrel', 'ortizP'); g.shake(0.5); g.burst(at(g, 'C', -7.4, 0.6, -52.8), { n: 60, color: 0xc9b79a, speed: 2, life: 1.6 }); O.teleport(g.pt(at(g, 'C', -8.9, 0, -53.6))); O.face(pl.pos); O.setPose('hurt'); await g.wait(1.6); g.release(); await g.say('golpe'); O.setPose(null);
           } else await g.say('quieta');
           await g.say('detenidas'); g.flag('keys_taken', true); g.eng.game.hudCounts();
@@ -252,7 +270,7 @@ function thread(g) {
 /** Into the barred cart and through the door she opened herself; and who stays behind. */
 async function furgon(g) {
   const w = g.world, H = w.handles, f = H.furgon, pl = g.player, m = g.actor('madeja'), B = g.actor('giganta'), roll = (x0, x1, sec) => { const t0 = g.time; return g.until(() => { const k = clamp((g.time - t0) / (g.bot ? 0.5 : sec)); if (f) f.position.x = x0 + (x1 - x0) * k; return k >= 1; }, { label: 'roll', bot: () => {} }); };
-  await g.fadeOut(0.6); g.sfx('gate_slam', 'benitezP'); g.sfx('lock_shut', 'benitezP'); H.carro2.visible = false; pl.char.root.visible = false; m.hide(true); g.actor('ortiz').teleport(g.pt(at(g, 'C', -5.2, 0, -50.2))); g.actor('ortiz').face(HALF); g.actor('benitez').teleport(g.pt(at(g, 'C', -4.6, 0, -53.9))); g.actor('benitez').face(HALF); for (const id of ['cia0', 'cia1', 'cia2', 'cia3']) g.despawn(id);
+  await g.fadeOut(0.6); g.sfx('gate_slam', 'benitezP'); g.sfx('lock_shut', 'benitezP'); H.carro2.visible = false; H.carro2.userData.asienta?.(); pl.char.root.visible = false; m.hide(true); g.actor('ortiz').teleport(g.pt(at(g, 'C', -5.2, 0, -50.2))); g.actor('ortiz').face(HALF); g.actor('benitez').teleport(g.pt(at(g, 'C', -4.6, 0, -53.9))); g.actor('benitez').face(HALF); for (const id of ['cia0', 'cia1', 'cia2', 'cia3']) g.despawn(id);
   for (const l of H.cerco) { l.intensity = 0; relight(g, l); } H.alarm = false; H.dentro.intensity = 1.1; relight(g, H.dentro); g.door('postigo').open(false); g.music('hilo');
   if (f) { f.visible = true; f.position.set(-9.4, 0, -52); f.rotation.y = HALF; }
   try {

@@ -1,0 +1,5 @@
+// node reduce.mjs <folder> <attributes per vertex> <triangles,triangles,...>   pos.bin, att.bin, idx.bin (lock.bin: vertices the first level must keep) -> lod0.bin, lod1.bin ... each made from the one before; prints [[triangles, error in metres]...]
+import { MeshoptSimplifier as S } from 'meshoptimizer'; import fs from 'fs'; await S.ready;
+const [dir, na, tg] = process.argv.slice(2), rd = (f, T) => { const b = fs.readFileSync(`${dir}/${f}.bin`); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }, pos = rd('pos', Float32Array), att = rd('att', Float32Array), lock = fs.existsSync(dir + '/lock.bin') ? rd('lock', Uint8Array) : null, k = S.getScale(pos, 3); let idx = rd('idx', Uint32Array), err = 0; const o = [];
+for (const [i, t] of tg.split(',').map(Number).entries()) { if (idx.length > t * 3) { const [r, e] = S.simplifyWithAttributes(idx, pos, 3, att, +na, Array(+na).fill(1 / k), i ? null : lock, t * 3, 1, i ? [] : []); idx = r; err += e * k; } fs.writeFileSync(`${dir}/lod${i}.bin`, Buffer.from(idx.buffer, idx.byteOffset, idx.byteLength)); o.push([idx.length / 3, +err.toFixed(5)]); }
+console.log(JSON.stringify(o));

@@ -1,0 +1,28 @@
+# A television of 1986 on its video recorder, 0.72 x 0.5, 0.58 high: the tube bulges behind its frame, the box narrows to the back; knobs, speaker slots, vents, two aerials. Stands on 0; the glass (0.5 x 0.38, middle at -0.075, 0.355) is left for the picture
+def dark(m) = m | mat("negro",color=(0.05,0.05,0.06),roughness=0.6)
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.7)
+def silver(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.4)
+N = LOD==0
+# cabinet
+_sh = box(0.72,0.27,0.45,at=(0,-0.1,0.345)) | bevel(all,0.010,segs=2) if N else box(0.72,0.27,0.45,at=(0,-0.1,0.345))
+_op = [box(0.545,0.05,0.41,at=(-0.075,-0.235,0.355))]
+_pk = [box(0.115,0.02,0.40,at=(0.275,-0.235,0.35))]
+mueble = wood(_sh | cut(union(_op + _pk)))
+# back of the tube
+_bk = loft([(0,rect2d(0.66,0.40,r=0.02,segs=2)),(0.10,rect2d(0.60,0.36,r=0.03,segs=2)),(0.17,rect2d(0.38,0.26,r=0.04,segs=2)),(0.235,rect2d(0.30,0.2,r=0.04,segs=2))]) | rot(-90,0,0) | move(0,0.03,0.35)
+_vn = [box(0.36,0.012,0.007,at=(0,0.095,0.40+0.018*i)) | rot(0,0,0) for i in range(5)]
+# frame round the glass, control panel, slots
+_fr = extrude2d(rect2d(0.543,0.408,r=0.02,segs=3),0,0.022) | cut(extrude2d(rect2d(0.49,0.365,r=0.045,segs=5),-0.01,0.03))
+_fr = _fr | rot(90,0,0) | move(-0.075,-0.209,0.355)
+_pa = box(0.113,0.012,0.398,at=(0.275,-0.2315,0.35))
+_sl = [box(0.085,0.02,0.0045,at=(0.275,-0.238,0.175+0.011*i)) for i in range(12)]
+_kn = [cyl(0.024,0.022,segs=28,axis=y,at=(0.275,-0.247,z)) | bevel(sharp,0.003) for z in [0.49,0.415]] if N else [cyl(0.024,0.022,segs=10,axis=y,at=(0.275,-0.247,z)) for z in [0.49,0.415]]
+# video recorder below: slot, keys, clock window
+_vb = box(0.46,0.36,0.107,at=(-0.02,-0.04,0.0655)) | bevel(all,0.005,segs=2) if N else box(0.46,0.36,0.107,at=(-0.02,-0.04,0.0655))
+_vb = _vb | cut(union([box(0.2,0.04,0.026,at=(-0.12,-0.22,0.082)), box(0.12,0.01,0.03,at=(0.12,-0.222,0.082))])) if N else _vb
+_ft = [cyl(0.014,0.016,segs=10,at=(x,y,0.006)) for x in [-0.22,0.18] for y in [-0.19,0.1]]
+negro_ = dark(union([_bk | cut(union(_vn)) if N else _bk, _fr, _pa | cut(union(_sl)) if N else _pa, _vb] + (_ft if N else []) + _kn))
+_ky = [box(0.026,0.012,0.012,at=(-0.2+0.032*i,-0.223,0.034)) | bevel(all,0.002) for i in range(7)] if N else []
+_mk = [box(0.003,0.004,0.018,at=(0.275,-0.2595,z+0.01)) for z in [0.49,0.415]] if N else []
+_an = [cyl(0.0022,0.52,segs=6,z0=0) | rot(0,a,0) | move(0.02,0.0,0.578) for a in [-38,31]]
+metal = silver(union(_ky + _mk + _an + [cyl(0.028,0.02,segs=16,at=(0.02,0.0,0.578)), box(0.45,0.003,0.004,at=(-0.02,-0.2205,0.05))]))

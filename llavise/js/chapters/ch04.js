@@ -1,6 +1,7 @@
 // Chapter 4 — La Calle de la Muerte. Stealth proper: four guarded stretches with quiet corners between them,
 // Susona's door, the first gate, with its key left in mid-turn, and the Inquisitor General in person, with an offer.
 import * as THREE from 'three';
+import { encuentro, inHand } from './encuentro.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.35 };
 const FOLLOW = { dist: 1.5, speed: 4.2 };
@@ -22,8 +23,8 @@ function carryLanterns(g) {
   const w = g.world, L = w.handles.carried, ix = L.map(l => w.lamps.indexOf(l));
   g.until(() => {
     const men = g.actors.list.filter(a => (a.kind === 'familiar' || a.id === 'lucero') && !a.hidden), dim = g.world.handles.wind ? 0 : 1;
-    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a && !(dim === 0 && a.pos.z < -30) ? 0.8 : 0; if (!a && !was) return; if (a) { const S = Math.sin(a.yaw), C = Math.cos(a.yaw), [f, k, y] = a.id === 'lucero' ? [-0.25, 0, 2.35] : [0.3, 0.38, 2.15]; l.pos.set(a.vis.x + S * f + C * k, a.vis.y + y, a.vis.z + C * f - S * k);   // where the lantern hangs: the top of the pole, the friar's candles
-      l.ground = a.vis.y; } relight(g, l, ix[n]); });
+    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a && !(dim === 0 && a.pos.z < -30) ? 0.8 : 0; if (!a && !was) return; if (a) { a.farol(l.pos, ...(a.id === 'lucero' ? [-0.25, 0, 2.35] : [0.3, 0.38, 2.0]));   // where the lantern hangs: the top of the pole, the friar's candles
+      l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; } relight(g, l, ix[n]); });
     return false;
   }, { timeout: 1e9, label: 'lanterns' }).catch(() => {});
 }
@@ -68,6 +69,23 @@ const gone = (g, ...ids) => g.despawn(...ids);
 const madeja = (g, at) => { const m = g.spawn('madeja', 'madeja', at, { pose: null }); m.follow(g.player, FOLLOW); return m; };
 /** Lines over play: never let two run at once. */
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' });
+/** Optional: the three Roman columns, who all talk at once. */
+const marmoles = g => encuentro(g, 'marmoles', 'marmoles', 'Mirar las columnas', { stand: 'marmolesEspe', from: 'marmolesACam', to: 'marmolesTop', fov: 58, r: 2.6 });
+/** An old house key, 17 cm: the ring at 0, the bit at the end of +Y. */
+const oldKey = P => P.llaveVieja();
+/** Optional: the man from Salonica before the door his family was put out of, with its key. Madeja turns it for him. */
+function sefardi(g) {
+  if (g.actor('viajero') && !g.resuming) return;
+  const a = g.spawn('viajero', 'folk', 'sefardi', { seed: 7714, sex: 'm', name: 'El viajero', fixed: true, pose: 'point' }), palm = inHand(g, 'viajero', oldKey(g.eng.P)), q = g.pt('sefCerradura'), lock = new THREE.Group(), key = oldKey(g.eng.P);
+  key.rotation.x = -Math.PI / 2; key.position.z = 0.1; lock.add(key); lock.position.copy(q); lock.rotation.y = q.yaw; lock.visible = false; g.world.root.add(lock);
+  encuentro(g, 'sefardi', '@viajero', 'Hablar', { stand: 'sefEspe', from: 'sefACam', to: 'sefMira', fov: 36, async before() {
+    const m = g.actor('madeja'); m.stop(); m.walkTo(g.pt('sefMad0'), { wait: false }).then(() => m.face(a.pos), () => {});
+    const turn = async () => { await g.until(() => m.pose === 'point', { timeout: 1e9, label: 'her hand' }); await g.until(() => m.pose !== 'point', { timeout: 1e9, label: 'the key goes in' }); palm.visible = false; lock.visible = true; const t0 = g.time; await g.until(() => { const u = Math.min(1, Math.max(0, (g.time - t0 - 0.5) / 1.5)); lock.rotation.z = -2 * Math.PI * u * u * (3 - 2 * u); return u >= 1; }, { label: 'a whole turn' }); };
+    turn().catch(() => {});
+  }, after() { palm.visible = true; lock.visible = false; a.setPose(null); g.actor('madeja').follow(g.player, FOLLOW); } });
+}
+/** Optional: the tile of Calle Vida, next door to the Calle de la Muerte. */
+const vida = g => { if (!g.world.it('vida') || g.resuming) encuentro(g, 'vida', 'vida', 'Leer el azulejo', { stand: 'vidaEspe', from: 'vidaCam', to: 'vidaTeja', fov: 34, r: 1.8 }); };
 const keyGone = g => { const k = g.world.handles.key; if (k) k.visible = false; };
 
 export default {
@@ -86,6 +104,7 @@ export default {
     g.thing('cartel', 'cartel', 'Mirar el cartel', async () => { await g.say('cartel'); H.poster.visible = false; g.sfx('page', '@player'); g.flag('cartel_ch04', true); }, { r: 1.5, once: true }); if (g.flag('cartel_ch04')) H.poster.visible = false;
     if (H.siren) { const i = g.world.lamps.indexOf(H.siren); g.until(() => { H.siren.intensity = 0.12 + 0.7 * Math.max(0, Math.sin(g.time * 3.6)) ** 3; relight(g, H.siren, i); if (H.beacon) H.beacon.visible = H.siren.intensity > 0.3; return false; }, { timeout: 1e9, label: 'patrol lantern' }).catch(() => {}); }
     g.loop('drips', true, 'plaza1'); g.loop('fountain', true, 'fuente');
+    marmoles(g);
   },
 
   beats: [
@@ -119,7 +138,7 @@ export default {
       } },
 
     { id: 'plazuela', at: 'finA',
-      setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); menB(g); madeja(g, 'plaza1'); },
+      setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); menB(g); madeja(g, 'plaza1'); sefardi(g); vida(g); },
       async run(g) {
         g.music('bed'); g.calm();
         await g.reach('plaza1', { r: 3, marker: false });
@@ -130,7 +149,7 @@ export default {
       } },
 
     { id: 'calle2', at: 'bocaB',
-      setup(g) { madeja(g, 'bocaB'); },
+      setup(g) { madeja(g, 'bocaB'); sefardi(g); vida(g); },
       async run(g) {
         g.music('sigilo'); g.objective('Pasa el puesto de control', 'finB');
         const talk = aside(g, 'susurro2');

@@ -35,7 +35,7 @@ export default {
     const pat = w.add(U.patio({ gateGap: 4.9, darkSide: -1 }), -45, -73.2, 0); const gp = pat.anchor('gate');
     w.door('carne', U.gate({ kind: 'real' }), gp.x, gp.z, 0, { locked: true, script: true, inward: true, swing: 1.4 });
     for (let i = 0; i < 8; i++) { const t = pat.anchor('tree' + i); if (t) w.add(P.naranjo({ seed: 30 + i, h: 4.4 }), t.x, t.z, i * 47, t.y); }
-    wallRun(w, -58, -91.5, -32, -91.5, { h: 14, mat: 'albero' });
+    wallRun(w, -58, -91.5, -32, -91.5, { h: 14, mat: 'albero' }); w.ground('piedra', -49.5, -91.4, -40.5, -89.4, -0.015);      // and paving behind the leaves
 
     // the cathedral's side of Plaza de la Alianza
     if (U2?.churchDoor) { E.door('perdon', U2.churchDoor({ kind: 'perdon' }), 43, -54.8, 0, { locked: true, script: true, inward: true }); E.add(U.cityWall({ len: 15.4, h: 8.6, towers: 0 }), 30.4, -55.3, 0); E.add(U.cityWall({ len: 12.8, h: 8.6, towers: 0 }), 54.3, -55.3, 0); }
@@ -51,6 +51,7 @@ export default {
     if (!morning) { w.add(K.wall({ w: 3.5, h: 3.6, t: 0.4, zocalo: 'almagra', openings: [{ x: 0, w: 1.6, y0: 0, h: 2.6, kind: 'gap' }] }), -75.5, 10.7, 0); w.add(K.door({ w: 1.6, h: 2.6, kind: 'studded' }), -75.5, 10.7, 0); w.blocker([3.6, 8, 0.5], [-75.5, 4, 10.7]); }
 
     // street furniture and life
+    w.box('losa', [1.6, 0.02, 1.6], [34, -0.03, 120.9], 0, { collide: false, edge: false, shadow: false });      // the crack between two corners behind the scooter: the paving goes on in it
     const moto = morning ? null : A.add(P.moto({}), 4.6, 3.4, -70); A.point('moto', 3.6, 3.9, null, 120);
     A.add(P.farol({ kind: 'post2' }), -4.5, -6.6, 0); w.add(P.farol({ kind: 'post' }), -13.6, 22.4, 0); w.add(P.farol({ kind: 'post' }), -2.6, 46.6, 0); w.add(P.farol({ kind: 'post' }), 3.6, 34.2, 0); w.add(P.farol({ kind: 'post' }), -47, -42.6, 0); w.add(P.farol({ kind: 'post2' }), -13.8, -38.6, 0); w.add(P.farol({ kind: 'post' }), 1.4, 116.6, 0); w.add(P.farol({ kind: 'post' }), 14.6, 92.5, 0); w.add(P.farol({ kind: 'post' }), 14.6, -13, 0);
     w.add(P.mesa({}), -14.4, 43.4, 0); w.add(P.silla({ seed: 1 }), -13.7, 43.7, 200); w.add(P.silla({ seed: 2 }), -15.1, 43, 40); w.add(P.mesa({}), 2.4, 40.6, 0); w.add(P.silla({ seed: 3 }), 1.6, 40.2, 60);
@@ -66,7 +67,7 @@ export default {
     w.point('a1mid', -44, 18.7); w.point('plazaB', -7.5, 26); w.point('remedios', 4.9, 27.6, null, -102); B.point('neighbour', 8.6, -50, null, -90);
     w.point('a2mid', -36.1, -18); w.point('wall', -45, -53.2, null, 180); w.point('madeja', -43.4, -53.9, null, 160); w.point('plazaC', -45, -46);
     w.point('grinders', -2, -49.6, null, -90); w.point('grindersC', -38.5, -48.2, null, -90);
-    w.point('inside', -45, -58.2, null, 180); w.point('hide', -53.3, -67, null, 90); w.point('hide2', -36.7, -67, null, -90); w.point('pool', -45, -69, null, 180);
+    w.point('inside', -45, -58.2, null, 180); w.point('hide', -53.3, -67, null, 90); w.point('hide2', -36.7, -67, null, -90); w.point('pool', -43, -69, null, 180);
     w.point('gate', gp.x, gp.z + 3.2, null, 180); w.point('gateLock', gp.x, gp.z + 1.4, 1.2);
     D.point('home', -52.3, -3.3, null, -90); w.point('plazaD', -11.8, -33); w.point('a3mid', -62.2, -20); w.point('a4mid', -24, -28.2); w.point('a5mid', 1.3, 58); w.point('plazaE', 9, 101);
     w.zone('patio', -56, -91, -34, -55.8); w.zone('dark', -56.5, -80, -51, -60);

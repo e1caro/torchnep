@@ -307,7 +307,7 @@ Abajo, la Misa llega al alzar. Al sitio donde se paró la otra vez. # shot:camOr
 Maese: Aquí fue. Hija... ¿cómo se oye?
 Espe: Se oye entera, Maese.
 Maese: Entonces no era un constipao.
-Apoya la frente en la madera, como el que escucha detrás de una puerta. Y ya no la levanta. # pose:maese:down
+Apoya la frente en la madera, como el que escucha detrás de una puerta. Y ya no la levanta. # pose:maese:rinde
 -> END
 
 === sigue ===
@@ -398,22 +398,24 @@ Custodio: ¡Las siete! ¡Las siete de la mañana! ¡Y no las he dicho yo! # sfx:
 Lejos cede una madera. Y otra. Y otra. Hasta doce. # sfx:gate_creak
 Espe: ¿Quién está abriendo eso? # shot:camEspe2:@espe:32
 Madeja: Nadie. Es por la mañana. # shot:camEspe2:@madeja:34
-Viene gente por toas las calles. Con maletas, con mulos, con el abrigo puesto. A una señora mu vieja la traen en una silla, y viene dando órdenes. # shot:camFila:camFilaL:52
-Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Todavía no se hablan.
+Viene gente por toas las calles. Con maletas, con mulos, con el abrigo puesto. A una señora mu vieja la traen en una silla, y viene dando órdenes. # flag:fin_llega:1 # shot:camVienen:vienenL:50
+Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Todavía no se hablan. # shot:camSilla:@bisa:42
 { tren == "aviso":
-    Y una que anda mu derecha, mirando pa tos laos, como quien se dejó algo en la lumbre. Se para. # shot:camTres:@madeja:34
-    Madeja: No me he movío, mamá.
-    Madre: ...Estás más alta.
+    Y una que anda mu derecha, mirando pa tos laos, como quien se dejó algo en la lumbre. Se para. # flag:fin_llega:2 # shot:camMadre:madreL:44
+    Madeja: No me he movío, mamá. # face:madeja:madre # shot:camHija:@madeja:38
+    Madre: ...Estás más alta. # cam:auto
     Madeja: Hacía falta. # wait:1
 - else:
-    Madeja: Mi madre salió por la Macarena. Es la que pilla más lejos. # shot:camTres:@madeja:34
+    Madeja: Mi madre salió por la Macarena. Es la que pilla más lejos. # flag:fin_llega:2 # shot:camTres:@madeja:34
     Espe: Po la esperamos.
     Madeja: Sí. Yo no me muevo. # wait:0.8
 }
-{ extramuros == "blanco": Un señor de levita entra, sale, y vuelve a entrar. Tres veces. No lo para nadie. }
-{ extramuros == "blanco": Blanco White: I beg your pardon. Es que no me lo acabo de creer. Con permiso. Otra vez. }
-Delante de Espe se ha parao una señora chica, con una bolsa de papel del convento. La mira de arriba abajo. # shot:camEspe2:@espe:32
-Abuela: Niña. ¿Tú has comío?
+{ extramuros == "blanco":
+    Un señor de levita entra, sale, y vuelve a entrar. Tres veces. No lo para nadie. # flag:fin_llega:3 # shot:camBlanco:blancoL:48
+    Blanco White: I beg your pardon. Es que no me lo acabo de creer. Con permiso. Otra vez. # flag:fin_blanco:1 # wait:0.35 # cam:auto
+}
+Delante de Espe se ha parao una señora chica, con una bolsa de papel del convento. La mira de arriba abajo. # flag:fin_llega:4 # shot:camAbuela:abuelaL:40
+Abuela: Niña. ¿Tú has comío? # cam:auto
 Espe: ...Abuela.
 Abuela: Que si has comío.
 Madeja: Una tortilla, señora. Pero se la dejó en un poyete.
@@ -426,7 +428,7 @@ Espe: Has tardao to la noche, hija. # wait:0.5
 
 === goles ===
 Un señor de piedra, grande como un ropero, con una piel de león por los hombros. Se ha bajao de su columna, y trae una paloma que no se ha enterao.
-Hércules: Esta puerta era mía.
+Hércules: Esta puerta era mía. # cam:auto
 Espe: ¿Esta no es la Real?
 Hércules: Después. Primero fue de Hércules. Luego, de Ércules. Luego, de Goles. La gente tiene prisa.
 { columnas:
@@ -443,7 +445,7 @@ Hércules: No, criatura. Había que llamar.
 
 === duenas ===
 Sentao en una piedra, un señor mayor con el abrigo mal abrochao y ceniza en la solapa. Tiene la mano en el bolsillo, encima de un papel arrugao.
-Señor: Perdone usted. En el patio de aquella casa había un limonero.
+Señor: Perdone usted. En el patio de aquella casa había un limonero. # cam:auto
 Espe: Y sigue. Yo le arreglé la cancela en marzo. Tenía limones.
 Señor: Ah. # wait:1
 -> END

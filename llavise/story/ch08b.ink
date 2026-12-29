@@ -47,8 +47,8 @@ Espe: Ea. Ya me pueden enterrar tranquilos. # cam:auto
 -> END
 
 === sopa ===
-Una sala larga, con camas a los dos laos. En las camas, gente de camisón con un tazón en la mano y cara de haberse equivocao de autobús. # codex:caridad
-Facundo: ¡Otra que viene del río! Siéntese, corazón, que esto levanta a un muerto. ...Es un decir.
+Una sala larga, con camas a los dos laos. En las camas, gente de camisón con un tazón en la mano y cara de haberse equivocao de autobús. # shot:camSala:salaFondo:58 # codex:caridad
+Facundo: ¡Otra que viene del río! Siéntese, corazón, que esto levanta a un muerto. ...Es un decir. # cam:auto # flag:cari_sopa:1
 Espe: ¿Usté no era el de las andas?
 Facundo: Yo soy el que haga falta.
 Purificación: ¿Esto lleva jamón? Es que el médico me tenía quitao el jamón. ...Bueno. Ahora que venga él y me lo quite.
@@ -73,12 +73,12 @@ Facundo: Aquí se pide lo otro. ¿Repites?
 -> END
 
 === manara1 ===
-En la puerta de la iglesia hay un señor mu flaco, de negro, con una cruz colorá en el pecho y una escoba. Está barriendo una lápida.
-Mañara: Pise usté, pise. Está puesta en la puerta pa eso.
+En la puerta de la iglesia hay un señor mu flaco, de negro, con una cruz colorá en el pecho y una escoba. Está barriendo una lápida. # shot:camLosa:@manara:46
+Mañara: Pise usté, pise. Está puesta en la puerta pa eso. # cam:auto
 Espe: ¿Eso es una tumba?
 Mañara: La mía. Lea, lea, que la redacté yo.
-Espe: «Aquí yacen los huesos y cenizas del peor hombre que ha habido en el mundo». ...¿Y qué barre usté?
-Mañara: Las cenizas. To los días. Y no sale na. # codex:manara
+Espe: «Aquí yacen los huesos y cenizas del peor hombre que ha habido en el mundo». ...¿Y qué barre usté? # shot:camLetras:losaLetras:40
+Mañara: Las cenizas. To los días. Y no sale na. # cam:auto # codex:manara
 Mañara: Escribí un libro, hija. Que somos polvo. Que somos gusanos. Un gusano en cada página. Me traen aquí, abro los ojos, y to el mundo estupendamente. Tres siglos y medio llevo con la cara colorá.
 Espe: Qué corte.
 Mañara: Ni un gusano. Lo tengo mirao.
@@ -102,21 +102,21 @@ Espe: ¿Y el de usté se puede ver?
 Mañara: Está en la sacristía, en un arca de tres llaves. Una cada hermano, pa que no la pueda abrir uno solo. La de Bernardo está con la campanilla. La de Facundo, en la sopa.
 Espe: ¿Y la suya?
 Mañara: La tiré al río, por no caer en la tentación. Y no me acuerdo de cuál era.
-Tres golpes en la puerta de la calle. Mu educaos. # sfx:crate
+Tres golpes en la puerta de la calle. Mu educaos. # sfx:crate # flag:cari_golpes:1 # shot:camCalle:ortizF:40
 Ortiz: ¡Ave María! ¡Santo Oficio! ¿Se puede?
-Mañara: ¡No!
-Ortiz: ¡Po me espero!
-Madeja: ¿Y se espera?
+Mañara: ¡No! # cam:auto
+Ortiz: ¡Po me espero! # shot:camCalle:ortizF:40
+Madeja: ¿Y se espera? # cam:auto
 Mañara: En esta casa el Oficio llama tres veces, y entre llamá y llamá, un credo. Lo firmamos en 1834. Es un credo largo.
-Benítez: ¡Mi alguacil! ¡Que en la iglesia sí se puede entrar! ¡A rezar! # shot:camIglesia:puertaIglesia:44
-Mañara: ...Ese muchacho va a llegar lejos. Vayan ustedes por la sombra.
+Benítez: ¡Mi alguacil! ¡Que en la iglesia sí se puede entrar! ¡A rezar! # flag:cari_entran:1 # shot:camIglesia:puertaIglesia:44
+Mañara: ...Ese muchacho va a llegar lejos. Vayan ustedes por la sombra. # cam:auto
 -> END
 
 === ictu ===
-Encima de la puerta, un cuadro con un esqueleto. Le tiene puesta la mano encima a una vela. # shot:camIctu:ictu:38 # codex:ictu
+Al fondo, al lao de la puerta de la calle, un cuadro con un esqueleto. Le tiene puesta la mano encima a una vela. # shot:camIctu:ictu:38 # codex:ictu
 Mañara: «En un abrir y cerrar de ojos», se llama. La muerte apagando una vela. Aquí, como no le hacía efecto, la vuelve a encender. Y así está la criatura. # cam:auto
-Se apaga la vela pintá. Y se apagan toas las de la iglesia. # sfx:candil_off
-Espe: O sea, que cuando ese apaga, corro.
+Se apaga la vela pintá. Y se apagan toas las de la iglesia. # shot:camIctu:ictu:38 # flag:cari_vela:1 # wait:0.8
+Espe: O sea, que cuando ese apaga, corro. # cam:auto
 Mañara: Y cuando encienda, rece. Que aquí el que reza no llama la atención.
 -> END
 
@@ -133,8 +133,8 @@ Benítez: ¡Amén! ¡Digo, alto! # auto:2.2
 -> END
 
 === pintores ===
-Delante del cuadro de enfrente hay dos señores. Uno, redondo, con la bata llena de pintura. El otro, de negro, con un trapo en la nariz.
-Valdés Leal: Un obispo. Comío. Seis semanas me llevó el gusano chico. Y ahora me dicen que gusanos no hay.
+Delante del cuadro de enfrente hay dos señores. Uno, redondo, con la bata llena de pintura. El otro, de negro, con un trapo en la nariz. # shot:camPintores:finis:52
+Valdés Leal: Un obispo. Comío. Seis semanas me llevó el gusano chico. Y ahora me dicen que gusanos no hay. # cam:auto
 Murillo: Compadre, esto hay que verlo con la mano en la nariz.
 Valdés Leal: Tres siglos y medio. La misma gracia.
 Murillo: Y se ríe la muchacha. ¿Ves? # codex:pintores
@@ -150,9 +150,9 @@ Murillo: Hombre, es que el tuyo quita las ganas de cenar.
     Espe: ¿Usté no tendrá una tumba en mi plaza? En la de Santa Cruz.
     Murillo: ¡Ahí debajo estoy! O estaba. Tiraron la iglesia y no me encuentra nadie. Si me ve usté, avise.
 }
-Benítez: Santa Bárbara bendita... ¡La sacristía está cerrá, mi alguacil! ¡Por dentro! # auto:3.4
-Valdés Leal: Esa no va con llave. Va con la balanza. En este plato, «ni más». En este otro, «ni menos». El día que se quede derecha, se abre. No se ha quedao nunca.
-Murillo: Porque le echas sermones. Échale pan.
+Benítez: Santa Bárbara bendita... ¡La sacristía está cerrá, mi alguacil! ¡Por dentro! # flag:cari_salen:1 # shot:camIglesia:puertaIglesia:44 # auto:3.4
+Valdés Leal: Esa no va con llave. Va con la balanza. En este plato, «ni más». En este otro, «ni menos». El día que se quede derecha, se abre. No se ha quedao nunca. # shot:camBalanza:balanzaM:46
+Murillo: Porque le echas sermones. Échale pan. # cam:auto
 -> END
 
 === balanza_mas ===
@@ -167,16 +167,16 @@ Valdés Leal: Demasiao. Como to el mundo. # auto:2.6
 -> END
 
 === balanza_bien ===
-Los platos suben, bajan, se lo piensan. Y se quedan quietos, uno enfrente del otro. # sfx:stone_move
-Valdés Leal: ...Ha salío. # wait:0.6
+Los platos suben, bajan, se lo piensan. Y se quedan quietos, uno enfrente del otro. # shot:camBalanza:balanzaM:42 # sfx:stone_move
+Valdés Leal: ...Ha salío. # cam:auto # wait:0.6
 Espe: Un pan, un misal y una zapatilla. Ni más ni menos.
 Murillo: ¿Qué te dije? Pan.
 Valdés Leal: Lo voy a tener que pintar otra vez entero. Con una zapatilla.
 -> END
 
 === arca ===
-Un arca de hierro, con tres cerraduras. Ca una de su padre y de su madre.
-Espe: Tres hermanos, tres llaves, y si no están los tres no se abre. Eso es una comunidá de vecinos.
+Un arca de hierro, con tres cerraduras. Ca una de su padre y de su madre. # shot:camArca:arcaF:44
+Espe: Tres hermanos, tres llaves, y si no están los tres no se abre. Eso es una comunidá de vecinos. # cam:auto
 Madeja: ¿Y la de tu casa se abre?
 Espe: La de mi casa no se ha reunío nunca. Enga, guapas. De una en una, que hay pa toas.
 -> END
@@ -197,12 +197,12 @@ Espe: Y esta lleva tres siglos y medio sin que la toque nadie. Hola, bonita. Que
 -> END
 
 === libro ===
-«Libro de Entradas». El papel está gastao de pasarle el deo. Ca renglón, una persona, y lo que traía puesto. # sfx:page
-Espe: «Purificación. Camisón de felpa. Llegó preguntando por el jamón». «Eusebio. Chaqueta buena. Llegó sin papel». «Una señora que no quiso decir el nombre. Se le dio la cama del rincón».
-Espe: A ver la B. Bejarano, Blanco, Borja... Buzón. Aquí falto yo.
-Madeja: Porque no has llegao.
+«Libro de Entradas». El papel está gastao de pasarle el deo. Ca renglón, una persona, y lo que traía puesto. # shot:camLibro:pagina:44 # sfx:page
+Espe: «Purificación. Camisón de felpa. Llegó preguntando por el jamón». «Eusebio. Chaqueta buena. Llegó sin papel». «Una señora que no quiso decir el nombre. Se le dio la cama del rincón». # shot:camPagina:pagina:42
+Espe: A ver la B. Bejarano, Blanco, Borja... Buzón. Aquí falto yo. # flag:cari_pag:2 # sfx:page
+Madeja: Porque no has llegao. # cam:auto
 Espe: ¿Cómo que no? ¿Y yo dónde estoy?
-Madeja: De visita. # wait:0.8
+Madeja: De visita. # music:hilo # wait:0.8
 Mañara: Pal libro de Triana, está usté muerta desde las cinco. Pal mío, no ha venío. Con los demás no me pasa. A los demás los lloran, y vienen. A usté la apuntaron, y después la lloraron. # face:manara:espe
 Espe: ¿Y eso qué quiere decir?
 Mañara: Que alguien ha escrito mal, y ha sío en el otro.
@@ -211,34 +211,34 @@ Mañara: Que alguien ha escrito mal, y ha sío en el otro.
 - "written": Espe: Al otro le dejé yo puesto que abro cuando quiero.
 }
 Mañara: Y ahora búsqueme usté la S. Santo Oficio.
-Espe: Santiago, Santisteban... No está.
-Mañara: Vinieron en 1834, con sus velas y sus archivadores. Les puse la sopa. Me dijeron que gracias, que ellos estaban de paso.
+Espe: Santiago, Santisteban... No está. # flag:cari_pag:3 # sfx:page # shot:camPagina:pagina:42
+Mañara: Vinieron en 1834, con sus velas y sus archivadores. Les puse la sopa. Me dijeron que gracias, que ellos estaban de paso. # cam:auto
 Espe: ¿Y la sopa?
 Mañara: Ahí sigue. Se la caliento los domingos. Es el único vecino de Sevilla de Abajo que no me ha firmao la entrada.
-Espe se queda mirando el hueco. # wait:0.6
-Espe: Por eso quiere la puerta. No es que quiera volver. Es que se cree que no ha venío.
+Espe se queda mirando el hueco. # shot:camHueco:hueco:26 # music:st_reveal # wait:1.2
+Espe: Por eso quiere la puerta. No es que quiera volver. Es que se cree que no ha venío. # cam:auto
 Madeja ha pasao dos hojas. Tiene el deo puesto en la L.
 Madeja: Aquí tampoco hay ninguna. De mi casa. Siete, y ninguna.
 Mañara: Yo pregunté por ellas, hija. Tos los días. Y me alegro mucho de no tenerlas. Aquí apunto al que llega. Ellas se fueron.
 -> END
 
 === fe ===
-Mañara moja la pluma. Escribe despacio, con la lengua fuera, como el que firma un cheque. # sfx:page
-Mañara: «Yo, Miguel Mañara, el peor hombre que ha habido en el mundo, doy fe de que Esperanza Bravo García está viva». ¿Pongo algo más?
-Espe: Que tengo hambre.
-Mañara: «Y con hambre». Esto en Triana se llama fe de vida. Falta un testigo que sepa dibujar.
+Mañara moja la pluma. Escribe despacio, con la lengua fuera, como el que firma un cheque. # shot:camFe:@manara:44 # sfx:page
+Mañara: «Yo, Miguel Mañara, el peor hombre que ha habido en el mundo, doy fe de que Esperanza Bravo García está viva». ¿Pongo algo más? # flag:cari_fe:4 # shot:camPapel:papel:34
+Espe: Que tengo hambre. # cam:auto
+Mañara: «Y con hambre». Esto en Triana se llama fe de vida. Falta un testigo que sepa dibujar. # flag:cari_fe:5
 + [Que firme Murillo]
     Murillo: Con mucho gusto. Le pongo un angelito al lao. Dos. Bueno, una mijita de nube.
-    Espe: Parece la caja de unos polvorones.
-    Murillo: ¡Gracias!
+    Espe: Parece la caja de unos polvorones. # flag:cari_fe:6 # shot:camPapel:papel:34
+    Murillo: ¡Gracias! # cam:auto
 + [Que firme Valdés Leal]
     Valdés Leal: ...¿Yo? ¿Me ha elegío a mí?
-    Le pinta una calavera chica, con su sombra. Se lo piensa, y le pone un lacito.
-    Valdés Leal: Es que está usté viva. Algo hay que hacer.
+    Le pinta una calavera chica, con su sombra. Se lo piensa, y le pone un lacito. # flag:cari_fe:7 # shot:camPapel:papel:34
+    Valdés Leal: Es que está usté viva. Algo hay que hacer. # cam:auto
 - Espe: ¿Y esto vale?
 Mañara: Aquí, pa reírse un rato. Arriba, el día que alguien la mire a la cara y le diga su nombre, será verdá. Un papel no hace verdá na, hija. Le guarda el sitio. # give:fe de vida:1 # codex:fe_vida
 ~ fe_vida = true
-Espe dobla el papel y se lo guarda donde llevaba las llaves de su casa.
+Espe dobla el papel y se lo guarda donde llevaba las llaves de su casa. # flag:cari_fe:9
 Eusebio: Perdonen ustedes. ¿De esos me haría usté otro? # sfx:crate
 Mañara: ¿Nombre?
 Eusebio: Eusebio Cruz. Estoy aquí.
@@ -246,10 +246,10 @@ Mañara: «Está aquí». Mire usté qué fácil era.
 -> END
 
 === ortiz_llama ===
-Ortiz: ¡Y van tres! ¡El tercero lo hemos rezao cantao! ¿Se puede? # sfx:crate
-Mañara: Pase usté, Ortiz. ¿Una sopa?
-Ortiz: Si insiste usté.
-Benítez: ¡Mi alguacil! ¡La orden! ¡Que se nos van por los rosales!
+Ortiz: ¡Y van tres! ¡El tercero lo hemos rezao cantao! ¿Se puede? # shot:camCalle:ortizF:40 # sfx:crate
+Mañara: Pase usté, Ortiz. ¿Una sopa? # cam:auto
+Ortiz: Si insiste usté. # shot:camCalle:ortizF:36
+Benítez: ¡Mi alguacil! ¡La orden! ¡Que se nos van por los rosales! # flag:cari_ortiz:2 # shot:camSopa:sopaMedio:46
 { mercy_ortiz: Ortiz: Benítez. ¿Usté ve ahí algo amarillo? | Ortiz: Benítez, la orden dice «registrar». Yo estoy registrando. Tiene fideos. }
 { mercy_ortiz: Benítez: ¡Sí, mi alguacil! | Benítez: ¿Y qué pongo? }
 { mercy_ortiz: Ortiz: Son rosas. Siéntese. | Ortiz: Ponga usté que quema. }
@@ -261,8 +261,8 @@ Mañara: Los planté yo. Y siguen dando. Eso también me desbarata el libro.
 Espe: Don Miguel. Si aquí no se muere nadie, ¿pa qué sigue usté poniendo camas? # cam:auto
 Mañara: Porque llegan de noche, hija. Y al que llega de noche no se le explica na. Se le da sopa. # wait:0.8
 Madeja: Mi madre hacía eso. Gritaba, y luego ponía la olla.
-Mañara levanta una losa con el palo de la escoba. Abajo corre un caño, con su bordillo seco. # sfx:stone_move
-Mañara: A la Catedral van ustedes. Por la cañería llegan antes, y secas. Es la del riego.
+Mañara levanta una losa con el palo de la escoba. Abajo corre un caño, con su bordillo seco. # flag:cari_losa:1 # shot:camLosaC:losaCano:46 # sfx:stone_move
+Mañara: A la Catedral van ustedes. Por la cañería llegan antes, y secas. Es la del riego. # cam:auto
 Madeja: Con Dios, don Miguel.
 Mañara: Y al salir písenme la losa, hagan el favor. Las dos. Con ganas.
 -> END

@@ -52,6 +52,7 @@
   }
 
   if (st.step === 0) {
+    try { var ac = new AudioContext(); await new Promise(function (r) { setTimeout(r, 700); }); await api.Report('note sound before the first touch: ' + ac.state); ac.close(); } catch (e) { await api.Report('note no sound here: ' + e); }
     await check('the game starts', async function () {
       await until(function () { return window.__ready || window.__error; }, 300000, 'the game to start');
       ok(!window.__error, String(window.__error));

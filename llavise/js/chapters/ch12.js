@@ -2,6 +2,10 @@
 //   Test helpers (only with ?bot): &end=open|shut picks the ending; &flags=wish:home,registro:written sets what earlier chapters leave.
 import * as THREE from 'three';
 import { params } from '../core.js';
+import { lienzo, letrerillo } from '../rotulo.js';
+import { pegatina } from '../pegatinas.js';
+import { encuentro, onBody, frente, inHand } from './encuentro.js';
+import { capucha } from '../aperos.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
 const WARM = 0xffb45e, H = g => g.world.handles, far = (g, x, z, y = UP) => H(g).far(x, z, y), TH = 12.6 * PI / 180,   // far: a spot beyond the gate, in the street turned to Calle San Laureano's line; TH: that turn
@@ -38,7 +42,7 @@ function cold(g, k) { const h = H(g); h.ranks.forEach((l, i) => { l.k0 ??= l.int
 function clock(g, min_) { const m = H(g).reloj?.dyn('minutera'); if (m) m.rotation.z = -min_ * PI / 30; }
 /** A cloth over one of the three lamps that hold Maese Pérez. */
 function cover(g, i) {
-  const f = H(g).focos[i]; if (f.off) return; f.off = true; lamp(g, f.l, 0); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.62, 1.5, 11, 1, true), g.world.M.tela); const p = c.geometry.attributes.position; for (let n = 0; n < p.count; n++) { const a = n * 1.7; p.setX(n, p.getX(n) * (1 + 0.12 * sin(a))); p.setY(n, p.getY(n) + (p.getY(n) < 0 ? 0.14 * cos(a * 1.3) : 0)); } c.geometry.computeVertexNormals();
+  const f = H(g).focos[i]; if (f.off) return; f.off = true; lamp(g, f.l, 0); const c = new THREE.Mesh(capucha(), g.world.M.tela);
   c.material = c.material.clone(); c.material.side = THREE.DoubleSide; c.position.set(f.l.pos.x, f.l.pos.y + 0.18, f.l.pos.z); g.world.root.add(c);
 }
 /** Fray Lucero's fifteen candles: put out all but `left`. They are vertices of his own mesh, so work on a copy. */
@@ -101,11 +105,11 @@ export default {
 
   setup(g) {
     testFlags(g); inherit(g); const w = g.world, h = H(g); cams(g); w.points.candadoU = new THREE.Vector3(0, UP + 0.9, -46.5);
-    g.spawn('madeja', 'madeja', 'madejaStart', { follow: true }); people(g); ranks(g);
+    g.spawn('madeja', 'madeja', 'madejaStart', { follow: true }); people(g); ranks(g); goles(g); duenas(g);
     g.spawn('lucero', 'inquisidor', 'lucero', { important: true, fixed: false }); g.spawn('cabeza', 'cabeza', 'rey', { solid: false }); g.spawn('maese', 'maese', 'maese', { pose: 'sit', fixed: true, name: 'Maese Pérez' });
     CROWD.forEach(([x, z], i) => { const a = g.spawn('c' + i, 'folk', Object.assign(new THREE.Vector3(x, 0, z), { yaw: x < 0 ? PI / 2 : -PI / 2 }), { fixed: true, seed: 60 + i * 5 }); a.isFolk = true; });
     // Lucero's own light goes where he goes
-    h.haloK = 1; h.halo = w.lamps.find(l => l.halo) ?? null; if (h.halo) bg(g.until(() => { const a = g.actor('lucero'), l = h.halo; if (a && !a.hidden) { l.pos.set(a.vis.x - sin(a.yaw) * 0.2, a.vis.y + 2.1, a.vis.z - cos(a.yaw) * 0.2); l.ground = a.vis.y; lamp(g, l, 0.8 * h.haloK); } else if (l.intensity) lamp(g, l, 0); return false; }, { timeout: 1e9, label: 'halo' }));
+    h.haloK = 1; h.halo = w.lamps.find(l => l.halo) ?? null; if (h.halo) bg(g.until(() => { const a = g.actor('lucero'), l = h.halo; if (a && !a.hidden) { l.pos.set(a.vis.x - sin(a.yaw) * 0.2, a.vis.y + 2.1, a.vis.z - cos(a.yaw) * 0.2); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; lamp(g, l, 0.8 * h.haloK); } else if (l.intensity) lamp(g, l, 0); return false; }, { timeout: 1e9, label: 'halo' }));
   },
 
   beats: [
@@ -116,10 +120,11 @@ export default {
         const its = talk.map(([id, label]) => g.thing('t_' + id, '@' + id, label, () => g.say('v_' + id), { once: true, r: id === 'giganta' ? 3 : 2.1 }));
         await g.say('espera'); g.objective('Acércate a la puerta. La gente te está mirando', 'cabecera');
         if (g.bot) for (const [id] of talk) await g.say('v_' + id);
-        await g.reach('cabecera', { r: 2.6 }); for (const it of its) it.enabled = false; g.objective(null);
+        await g.reach('cabecera', { r: 2.6 }); for (const it of [...its, g.world.it('goles'), g.world.it('duenas')]) if (it) it.enabled = false; g.objective(null);
       } },
 
     { id: 'filas', at: 'cabecera',
+      setup(g) { for (const id of ['goles', 'duenas']) { const it = g.world.it(id); if (it) it.enabled = false; } },
       async run(g) {
         const o = g.actor('ortiz'), b = g.actor('benitez'); o.face(g.player.pos); b.face(g.player.pos);
         await g.say('cedula'); g.sfx('staff', 'ortiz'); o.face(-PI / 2); g.objective('Pasa entre las filas', 'gradas'); bg(g.say('filas', { free: true, cam: 'keep' }));
@@ -149,7 +154,7 @@ export default {
       } },
 
     { id: 'misa', at: 'teclado',
-      setup(g) { if (g.resuming) for (let i = 0; i < 3; i++) cover(g, i); g.despawn('e0', 'e1', 'e2'); people(g, true, true); },
+      setup(g) { if (g.resuming) for (let i = 0; i < 3; i++) cover(g, i); g.despawn('e0', 'e1', 'e2', 'senor'); people(g, true, true); },
       async run(g) {
         await g.say('maese'); await g.cine(async () => {
           g.shot('camOrgano', 'teclas', { fov: 40 }); await g.wait(1.2); g.sfx('organ_note'); await g.wait(1.4); mass(g); g.sfx('organ_chord');
@@ -218,10 +223,10 @@ export default {
 function scooter(g) { const m = g.eng.P.moto?.({}); if (!m) return null; m.position.copy(far(g, -3.1, -90)); m.rotation.y = TH; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.world.root.add(m); const a = g.spawn('motorista', 'folk', far(g, -3.1, -90), { above: true, seed: 47, pose: 'sit', solid: false, fixed: true }); a.isFolk = true; bg(g.until(() => { if (!m.parent) { g.despawn('motorista'); return true; } a.hide(!m.visible); a.pos.set(m.position.x, UP + 0.32, m.position.z - 0.1); a.vis.copy(a.pos); return false; }, { timeout: 1e9, label: 'moto' })); return m; }
 
 async function maeseFalls(g) {
-  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('down'); await g.wait(2.2); });
+  await g.cine(async () => { g.shot('camOrgano2', '@maese', { fov: 34 }); await g.wait(1); g.music('silence', { sec: 0 }); await g.say('cae'); g.actor('maese')?.setPose('rinde'); await g.wait(2.2); });
 }
 async function openEnd(g) {
-  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.music('organo'); await g.say('sigue'); });
+  const mad = g.actor('madeja'); mad.stop(); await maeseFalls(g); await g.cine(async () => { g.player.teleport(g.pt('frente'), PI * 0.6); mad.teleport(g.pt('frenteM'), -PI * 0.3); g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.actor('maese')?.hide(true); g.music('organo'); await g.say('sigue'); });
   await g.fadeOut(0.4); g.player.teleport(g.pt([-0.8, UP, -41.4]), PI / 2); mad.teleport(g.pt([0.6, UP, -41.4]), -PI / 2); g.eng.cam.snap(PI); await g.fadeIn(0.4); g.player.control = false; g.music('adios'); await g.say('adios_madeja');
   g.objective('Pasa', 'calle'); mad.stop(); mad.face(g.pt('umbral')); await g.reach('calle', { r: 2.6 }); g.objective(null);
   await g.cine(async () => { mad.teleport(g.pt([0, UP, -49.4]), PI); g.player.teleport(far(g, 0, -57.6), TH); g.shot(far(g, 1.5, -61.6, UP + 1.6), [0, UP + 1.8, -48], { fov: 44 }); await g.wait(1.4); g.door('real').close(false); g.sfx('stone_move', 'umbral'); await g.wait(4.2); mad.hide(true); g.shake(0.4); g.loop('organ_wind', false); g.music('silence', { sec: 0 }); await g.say('detras', { free: true, cam: 'keep' }); await g.wait(1.6); });
@@ -234,18 +239,77 @@ async function shutEnd(g) {
     g.player.teleport(g.pt([-0.4, UP, -44.8]), 0); mad.teleport(g.pt([0.7, UP, -44.8]), 0); luc.teleport(g.pt([-1.6, UP, -39.6]), PI); g.spawn('remedios', 'mendigo', [-3, UP, -36.4]); g.shot([1, UP + 1.6, -41.4], [0, UP + 1.9, -46], { fov: 46, move: [0, 0, 0.12] }); await g.wait(0.6);
     // he sits on the step, and there is somebody there already with a folding chair
     const re = g.actor('remedios'); bg((async () => { await g.until(() => luc.pose === 'sit', { timeout: 1e9, label: 'sit' }); luc.setPose(null); if (luc.agent) { g.eng.nav.removeAgent(luc.agent); luc.agent = null; } luc.teleport(new THREE.Vector3(-0.4, 0.8, -24.45), 0); luc.setPose('sit'); re.teleport(g.pt([-1.6, UP, -25.2]), 0.35); re.setPose('sit'); candles(g, 3); g.shot('camEscalon', 'escalonL', { fov: 46 }); })());
-    await g.say('avise'); g.music('st_shut'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(7.2, UP + 1.55, -46.9); g.world.root.updateMatrixWorld(true); const hit = new THREE.Raycaster(new THREE.Vector3(at.x, at.y, -41), new THREE.Vector3(0, 0, -1), 0, 9).intersectObject(g.world.root, true).find(h => h.object.isMesh && h.object.visible && h.distance > 2.5); if (hit) at.z = hit.point.z + 0.025; g.world.points.camCartel = new THREE.Vector3(at.x + 0.5, at.y + 0.05, at.z + 1.9); g.world.points.cartelL = at.clone();
+    await g.say('avise'); g.music('st_shut'); const U2 = g.eng.U2, w = U2?.wanted?.({ stage: 4 }); let card = null; const at = new THREE.Vector3(7.2, UP + 1.55, -46.9); g.world.root.updateMatrixWorld(true); const ray = new THREE.Raycaster(new THREE.Vector3(at.x, at.y, -41), new THREE.Vector3(0, 0, -1), 0, 9); ray.camera = g.eng.gfx.camera; ray.layers.enableAll(); const hit = ray.intersectObject(g.world.root, true).find(h => h.object.isMesh && (h.object.visible || h.object.userData.rays) && h.distance > 2.5); if (hit) at.z = hit.point.z + 0.025; g.world.points.camCartel = new THREE.Vector3(at.x + 0.5, at.y + 0.05, at.z + 1.9); g.world.points.cartelL = at.clone();
     if (w) { w.position.copy(at); g.world.root.add(w); } g.actor('paqui')?.teleport(g.pt([at.x - 0.75, UP, at.z + 0.75]), PI * 0.8); g.shot('camCartel', 'cartelL', { fov: 32 }); await g.wait(1.4); if (w) { bg(tween(g, 0.9, k => { w.position.y = at.y - 1.6 * k; w.rotation.z = k * 1.2; }).then(() => { w.visible = false; })); g.sfx('edict'); } card = tarjeta(g); card.position.copy(at).add(new THREE.Vector3(0, 0, 0.03)); g.world.root.add(card); await g.say('cartel');
   });
-  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); g.music('organo'); await g.say('sigue'); g.music('adios'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
+  await maeseFalls(g); await g.cine(async () => { g.shot('camTubos', 'camTubosL', { fov: 50, move: [0, 0.15, 0] }); await g.wait(1); g.player.teleport(g.pt([-0.6, UP, -43]), 0.5); mad.teleport(g.pt([0.7, UP, -43]), -0.4); g.music('organo'); familia(g); g.actor('maese')?.hide(true); await g.say('sigue'); g.music('adios'); await g.say('oficio'); g.shot([0.4, UP + 1.5, -39.4], [0, UP + 2.2, -46], { fov: 50, move: [0, 0.5, 1.1] }); await g.wait(3.4); });
 }
 /** A locksmith's card, on the nail where the edict was. */
 function tarjeta(g) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#f2c722'; x.fillRect(0, 0, 512, 300); x.fillStyle = '#17181c'; x.fillRect(0, 0, 512, 14); x.fillRect(0, 286, 512, 14); x.textAlign = 'center'; x.font = 'bold 56px sans-serif'; x.fillText('CERRAJERA', 256, 86); x.font = '34px sans-serif'; x.fillText('Espe Bravo · 24 horas', 256, 142); x.fillText('Abro y, si hace falta, cierro', 256, 190); x.font = 'bold 32px sans-serif'; x.fillText('40 € + desplazamiento', 256, 246);
+  const c = lienzo(512, 300, x => { x.scale(2, 2); pegatina(x, 'taller', { borde: 0, uso: 0.35 }); });
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.305), new THREE.MeshStandardMaterial({ map, roughness: 0.7, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.25 })); return m;
 }
 async function finish(g) {
   const open = g.flag('ending') === 'open'; await g.fadeOut(1.4);
   await g.ending(open ? 'Dios abrirá' : '¡Ya avisé!', open ? 'La puerta se abrió, y el Santo Oficio subió a Sevilla con tos sus papeles en regla. Un vecino les chistó desde un balcón. Nadie les dijo na más.\n\nAbajo se hizo de día, y las otras doce se abrieron solas. La trece la cerró Madeja, que Arriba todavía era de noche. Espe se quedó por fuera, con dos hilos coloraos en la muñeca y sesenta y dos con cincuenta por cobrar.' : 'La puerta se cerró desde abajo, con dos manos. Y como ya era por la mañana, las otras doce se abrieron solas.\n\nEl Santo Oficio sigue en Triana. Ahora es una ventanilla, y la cola se mueve. Las Llavisé vuelven a ser ocho. Nueve, con la que abre.');
   const s = g.state; if (!s.done.includes('ch12')) s.done.push('ch12'); g.eng.game.save(); await g.goto('ch12b');
+}
+
+// ---------- the optional encounters ----------
+/** Hercules, down from his column of the Alameda, among those who wait. He is a statue that counts as a person: he has a head to look at and a way of being filmed. */
+function goles(g) {
+  const st = H(g).hercules, pl = g.player, A = g.eng.actors, cam = g.eng.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); if (!st?.head || A.get('hercules')) return;
+  const at = g.pt('hercules'), yaw = st.group.rotation.y, rest = st.arm?.rotation.clone(), root = new THREE.Object3D(), f = V(sin(yaw), 0, cos(yaw)), r = V(f.z, 0, -f.x), pal = g.eng.P.paloma(); root.position.copy(at);
+  const a = { id: 'hercules', kind: 'estatua', name: 'Hércules', o: {}, pos: at.clone(), vis: at.clone(), yaw, height: 2.6, talk: false, look: null, solid: false, hidden: false, pose: null, char: { root, height: 2.6 }, speed: 0,
+    stop() { return this; }, setPose() { return this; }, setTalk(on) { this.talk = on; return this; }, face() { return this; }, hide() { return this; }, teleport() { return this; }, update() {}, dispose() {}, get head() { return st.head.getWorldPosition(V()).add(V(0, 0.22, 0)); } };
+  // over her shoulder up to him, or past his arm down to her
+  let n = 0; a.film = sp => { const F = a.head, E = pl.head, d = V(E.x - at.x, 0, E.z - at.z).normalize(), q = V(d.z, 0, -d.x); if (sp === a) { if (n++ % 3 === 1) cam.shot(F.clone().addScaledVector(d, 2.0).addScaledVector(q, 0.7).add(V(0, -0.4, 0)), F.clone().add(V(0, 0.13, 0)), { fov: 37, cut: true, move: V(0, 0.02, 0) }); else cam.shot(E.clone().addScaledVector(d, 1.55).addScaledVector(q, 0.85).add(V(0, 0.05, 0)), F.clone().addScaledVector(q, 0.2).add(V(0, -0.42, 0)), { fov: 48, cut: true, move: V(0, 0.02, 0) }); return true; }
+    if (sp !== pl) return false; cam.shot(E.clone().addScaledVector(d, -2.05).addScaledVector(q, 1.0).add(V(0, 0.42, 0)), E.clone().addScaledVector(q, 0.12).add(V(0, -0.2, 0)), { fov: 40, cut: true, move: V(0, 0.02, 0) }); return true; };
+  A.by[a.id] = a; A.list.push(a);
+  // the pigeon goes on the highest place there is
+  { const b = new THREE.Box3(), p = V(), q = V(); let top = null; st.head.updateWorldMatrix(true, true); st.head.traverse(o => { if (!o.isMesh) return; const v = o.geometry.attributes.position; for (let i = 0; i < v.count; i += 2) { p.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld); if (!top || p.y > top.y) top = p.clone(); } }); void b; void q; if (top) { st.head.worldToLocal(top); const s = 1.25 / st.group.scale.x; pal.scale.setScalar(s); pal.position.copy(top); pal.position.y -= 0.012; pal.rotation.y = 0.9; st.head.add(pal); } }
+  let hx = 0, hy = 0, tk = 0, last = g.time, nt = 0, py = 0; bg(g.until(() => { const t = g.time, dt = min(0.1, max(0, t - last)); last = t; if (a.pos.distanceToSquared(pl.pos) > 900) return false; const E = pl.head, near = a.pos.distanceTo(pl.pos) < 5.5, F = a.head, dy = near ? max(-0.6, min(0.6, Math.atan2(sin(Math.atan2(E.x - F.x, E.z - F.z) - yaw), cos(Math.atan2(E.x - F.x, E.z - F.z) - yaw)))) : 0, k = 1 - Math.exp(-dt * 0.9); hy += (dy - hy) * k; hx += ((near ? 0.24 : 0) - hx) * k; tk += ((a.talk ? 1 : 0) - tk) * (1 - Math.exp(-dt * 5));
+    st.head.rotation.set(hx + tk * 0.035 * sin(t * 5.1) * sin(t * 1.7), hy + tk * 0.04 * sin(t * 1.3), 0, 'YXZ'); if (st.arm && rest) st.arm.rotation.set(rest.x + tk * 0.07 * sin(t * 2.1), rest.y, rest.z + tk * 0.05 * sin(t * 1.6 + 1)); if (t > nt) { nt = t + 0.4 + 1.8 * Math.random(); py = (Math.random() - 0.5) * 1.8; } pal.userData.cabeza.rotation.y += (py - pal.userData.cabeza.rotation.y) * min(1, dt * 22); return false; }, { timeout: 1e9, label: 'hercules' }));
+  const P = (n2, q) => { g.world.points[n2] = q; }; P('golesCam', V(1.5, 1.7, 31.7)); P('golesMira', V(6.3, 1.55, 28.9));
+  encuentro(g, 'goles', 'hercules', 'Hablar con el de piedra', { stand: 'golesEspe', from: 'golesCam', to: 'golesMira', face: 'hercules', fov: 46, r: 2.9, visit: 20 });
+}
+/** An old gentleman on a stone, who asks one thing. He has no name and nobody gives him one. */
+function duenas(g) {
+  if (g.actor('senor')) return; const a = g.spawn('senor', 'folk', 'senor', { fixed: true, seed: 187, sex: 'm', above: true, name: 'Un señor', pose: 'sit' }); if (!a) return; a.setPose('sit');
+  // ash on the lapel, two buttons that are not in line, and the paper his hand is on
+  const c = lienzo(64, 96, x => { x.clearRect(0, 0, 64, 96); for (let i = 0; i < 170; i++) { const u = (i * 0.618034) % 1, v = (i * 0.754878) % 1, d = Math.hypot(u - 0.5, (v - 0.45) * 0.9); if (d > 0.46) continue; x.globalAlpha = 0.75 * (1 - d * 1.9); x.fillStyle = i % 3 ? '#cfccc4' : '#a9a59c'; x.beginPath(); x.ellipse(u * 64, v * 96, 1.2 + (i % 5) * 0.8, 0.9 + (i % 3) * 0.7, i, 0, 7); x.fill(); } }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const put = (o, x, y, dz = 0.004) => { const q = new THREE.Group(); q.add(o); onBody(g, 'senor', q, [x, y, frente(g, 'senor', x, y) + dz], 'Spine2'); };
+  const ash = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.09), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 })); ash.rotation.set(-0.12, 0.25, 0.2); put(ash, 0.085, 1.33, 0.008);
+  const pap = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.09, 5, 4), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.95, side: THREE.DoubleSide })); { const v = pap.geometry.attributes.position; for (let i = 0; i < v.count; i++) v.setZ(i, 0.012 * sin(i * 2.4) + 0.008 * cos(i * 5.1)); pap.geometry.computeVertexNormals(); } pap.rotation.x = -PI / 2; g.world.root.add(pap); const p = new THREE.Vector3();
+  bg(g.until(() => { const b = a.char?.handR; if (g.actor('senor') !== a || !b) { pap.visible = false; return g.actor('senor') !== a; } b.getWorldPosition(p); pap.position.set(p.x + 0.01, p.y - 0.035, p.z); pap.rotation.z = a.yaw + 0.5; return false; }, { timeout: 1e9, label: 'paper' }));
+  // she sits down beside him, and they are seen from in front, side by side
+  let sits = false;
+  const pl = g.player, cam = g.eng.cam, S = g.pt('senor'), W = (x, y, z) => new THREE.Vector3(S.x + x, y, S.z + z); a.film = sp => { if (sp === a) cam.shot(W(1.15, 1.2, -2.0), W(0.34, 0.9, 0), { fov: 48, cut: true, move: new THREE.Vector3(-0.02, 0, 0) }); else if (sp === pl) cam.shot(W(-0.1, 1.2, -2.0), W(0.74, 0.9, 0), { fov: 48, cut: true, move: new THREE.Vector3(0.02, 0, 0) }); else return false; return true; };
+  const it = encuentro(g, 'duenas', '@senor', 'Sentarse un momento', { from: 'senorCam', to: 'senorMira', fov: 42, r: 2.3, visit: 20,
+    async before() { await g.walk('senorEspe', { r: 0.3 }); const s = g.pt('senorAsiento'), m = g.actor('madeja'); m?.stop(); m?.teleport(g.pt('senorMadeja'), g.pt('senorMadeja').yaw); sits = true; pl.frozen = true; pl.setPose('sit'); bg(g.until(() => { if (!sits) return true; pl.teleport(s, s.yaw); return false; }, { timeout: 1e9, label: 'seat' })); },
+    async after() { await g.wait(1.6); sits = false; g.actor('madeja')?.follow(pl); pl.setPose(null); pl.teleport(g.pt('senorEspe'), g.pt('senorEspe').yaw); pl.frozen = false; } }); it.stand = g.pt('senorEspe');
+}
+/** Those who come in by the other twelve, the morning the gate stays shut: the great-grandmother in her chair, two aunts who do not speak, Madeja's mother, the gentleman in the frock coat, and somebody small with a paper bag. */
+function familia(g) {
+  if (g.actor('abuela')) return; const w = g.world, M = w.M, V = (x, y, z) => new THREE.Vector3(x, y, z), P = (n, x, y, z) => { w.points[n] = V(x, y, z); }, far1 = (x, z, yaw) => Object.assign(V(x, 0, z), { yaw }), step = n => (g.flag('fin_llega') ?? 0) >= n; g.flag('fin_llega', 0); g.flag('fin_blanco', 0);
+  P('camVienen', 1.35, 1.95, -16.2); P('vienenL', -0.35, 0.95, -8); P('camSilla', 2.25, 1.5, -14.2); P('camHija', 1.55, UP + 1.6, -40.3); P('camMadre', -0.15, UP + 1.62, -44.75); P('madreL', 1.75, UP + 1.15, -40.8); P('camAbuela', -2.35, UP + 1.3, -41.5); P('abuelaL', -0.15, UP + 1.14, -42.45); P('camBlanco', -1.3, UP + 1.6, -45.0); P('blancoL', -3.6, UP + 1.0, -39.0);
+  // up the street: four pairs of hands' worth of family, on their own feet but one
+  const calle = [['bisa', 'folk', { seed: 4686, sex: 'f', name: 'La bisabuela', pose: 'sit' }, 0, -6.6], ['mozo1', 'folk', { seed: 1140, sex: 'm', name: 'Mozo' }, 0, -7.8], ['mozo2', 'folk', { seed: 44, sex: 'm', name: 'Mozo' }, 0, -5.4], ['tia1', 'folk', { seed: 253, sex: 'f', name: 'Una tía' }, -2.1, -8.2], ['tia2', 'folk', { seed: 1969, sex: 'f', name: 'La otra tía' }, 1.9, -6.9], ['llega1', 'folk', { seed: 6, sex: 'm', name: 'Uno que vuelve' }, -1.1, -3.4], ['llega2', 'folk', { seed: 18, sex: 'f', name: 'Una que vuelve' }, 1.0, -2.6]];
+  const gente = calle.map(([id, kind, o, x, z]) => { const a = g.spawn(id, kind, far1(x, z, PI), { ...o, solid: false, fixed: id === 'bisa' }); if (a) a.solid = false; return a; });
+  const silla = new THREE.Group(), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = g.eng.P.pertiga({ L: 2.7, r: 0.023, seed: 5 + k, bichero: false }); b.rotation.x = PI / 2; b.position.set(k * 0.27, 0.36, 0); b.traverse(o => { o.castShadow = true; }); silla.add(b); } silla.visible = false; w.root.add(silla);
+  for (const a of gente) a?.hide(true);
+  // Madeja's mother, the gentleman, and the one with the bag
+  const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'abuela', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'blancowhite', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 4, name: 'Blanco White' }) : null;
+  for (const a of [ma, ab, bl]) a?.hide(true);
+  if (ab) {      // the paper bag of the convent; her scarf, her glasses and her coat come with her (js/nuevos.js)
+    const b = new THREE.Group(); b.add(g.eng.P.bolsaPapel()); inHand(g, 'abuela', b, 0.03); }
+  const A = id => g.actor(id), D = [false, false, false, false]; let mz = 0;
+  bg(g.until(() => {
+    if (step(1) && !D[0]) { D[0] = true; for (const a of gente) a?.hide(false); silla.visible = true; gente.forEach((a, i) => { if (a && i) bg(a.walkTo(V(calle[i][3], 0, calle[i][4] - 4.6), { speed: 0.8, wait: false })); }); gente[0]?.setTalk?.(true); }
+    if (D[0] && silla.visible) { const a = A('mozo1'), b = A('mozo2'), q = A('bisa'); if (a && b && q) { mz = (a.pos.z + b.pos.z) / 2; const x = (a.pos.x + b.pos.x) / 2, y = 0.44 + 0.012 * sin(g.time * 6); silla.position.set(x, y, mz); silla.rotation.y = PI; q.pos.set(x, y + 0.02, mz); q.vis.copy(q.pos); q.yaw = PI; q.char.root.position.copy(q.pos); q.char.root.rotation.y = PI; g.eng.gfx.subject = q; } }
+    if (step(2) && !D[1]) { D[1] = true; for (const a of gente) a?.hide(true); silla.visible = false; g.eng.gfx.subject = ma; if (ma) { ma.hide(false); bg(ma.walkTo(V(1.75, UP, -41.75), { speed: 1.25, wait: false })); } }
+    if (step(3) && !D[2]) { D[2] = true; for (const a of gente) a?.hide(true); silla.visible = false; if (bl) { bl.hide(false); bg((async () => { for (let i = 0; i < 3 && !g.flag('fin_blanco'); i++) { await bl.walkTo(V(-3.1, UP, -40.2), { speed: 1.9 }); if (i < 2 && !g.flag('fin_blanco')) await bl.walkTo(V(-4.4, UP, -37.8), { speed: 1.9 }); } })()); } }
+    if (g.flag('fin_blanco') === 1 && bl) { g.flag('fin_blanco', 2); bl.stop(); bl.face(g.player.pos); }
+    if (step(4) && !D[3]) { D[3] = true; for (const a of gente) a?.hide(true); silla.visible = false; ab?.hide(false); if (bl) bl.hide(true); return true; }
+    return false; }, { timeout: 1e9, label: 'family' }));
 }

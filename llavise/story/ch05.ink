@@ -365,7 +365,7 @@ Espe: Enga. Este no.
 Una dama en el agua hasta los hombros, con la toca puesta, leyendo un pliego que no se moja.
 Padilla: Salid. Y cerrad, que entra corriente.
 Espe: Perdone usté, señora. ¿Es usté doña María? ¿La del rey?
-Padilla: Seis siglos ha que me lo preguntan por ese orden.
+Padilla: Seis siglos ha que me lo preguntan por ese orden. # cam:auto
 Espe: ...¿Es usté doña María, y ya está?
 Padilla: Esa soy. Sentaos, que venís corrida. En el agua no.
 Espe: Arriba cuentan que los caballeros se bebían el agua de su baño.
@@ -373,15 +373,15 @@ Padilla: Por contentar al rey. Bebían todos, y a todos les sabía a gloria. Sab
 Padilla: Uno hubo que no quiso. «Señor», le dijo, «no sea que, probada la salsa, se me antoje la perdiz». Y el rey rio, y la corte rio.
 Espe: ¿Y usté?
 Padilla: La perdiz era yo.
-Espe mira la puerta de la sala. No tiene ni un mal pestillo. Se saca uno del bolsillo y lo pone. Por dentro. # sfx:lock_shut
-Padilla: ¿Esto qué es?
+Espe mira la puerta de la sala. No tiene ni un mal pestillo. Se saca uno del bolsillo y lo pone. Por dentro. # sfx:lock_shut # shot:pad:padMira:38
+Padilla: ¿Esto qué es? # cam:auto
 Espe: Que ahora se cierra desde ahí. Usté sabrá a quién.
 Padilla: Seis siglos de versos, señora, y es lo primero que me regalan.
 -> END
 
 === itimad ===
 Una señora descalza, con la seda remangá y barro hasta las rodillas. El barro huele a canela, a clavo y a almizcle. # codex:itimad
-Itimad: Acercaos sin miedo. Mancha, pero mancha bien.
+Itimad: Acercaos sin miedo. Mancha, pero mancha bien. # cam:auto
 Espe: ¿Eso es barro? Si huele a pestiño.
 Itimad: Vi un día a unas mujeres pisar barro a la orilla del río, y lloré de envidia. Yo había sido una de ellas. Mi esposo, que era rey, me mandó hacer este.
 Espe: A mí por mi cumpleaños me regalan calcetines.
@@ -395,11 +395,11 @@ Itimad: Lleva nueve siglos esperándolo. No lo hagáis más largo.
 
 === canos ===
 Un hombre con capa de hule, botas hasta la ingle y un nivel de burbuja al cuello, como un escapulario. Tiene la oreja pegá a un caño. # codex:canos_carmona
-Cañero: Chsss. Cuatro leguas de agua, y ni una gota fuera de su sitio. ¿Ustedes sois de Emasesa?
+Cañero: Chsss. Cuatro leguas de agua, y ni una gota fuera de su sitio. ¿Ustedes sois de Emasesa? # cam:auto
 Espe: Autónoma.
 Cañero: Po pisar por el filo. Setecientos cuarenta años trayendo agua, y en el doce los tiraron. Que estorbaban, dijeron. ¿A usté le estorba el agua?
 Espe: Yo llevo desde la Alameda con ella en los calcetines.
 Madeja: ¿Por aquí se llega a la Macarena?
 Cañero: Por lo alto de la muralla, to seguío, y agacharse en las almenas, que andan los faroles. Y si por el camino veis un grifo abierto, lo cerráis, hacerme el favor.
-Madeja: Eso siempre.
+Madeja: Eso siempre. # shot:canos:canosMira:40
 -> END

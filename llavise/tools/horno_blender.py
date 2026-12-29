@@ -459,8 +459,8 @@ def losa(on=False):
 
 
 def emblemas(raw=False):
-    stage(5 * 140, 3 * 140, 2)
-    for i, c in enumerate(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b']):
+    stage(5 * 140, 4 * 140, 2)   # the order is SITIO in js/ui.js
+    for i, c in enumerate(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b', '03b', '05b', '08b']):
         o = relief(('r_ch' if raw else 'e_ch') + c, i % 5 * 140 + 12, i // 5 * 140 + 12, 116, None, 9, rich=1 if raw else 1.45)
     shoot('bizcochos' if raw else 'emblemas')
 
@@ -470,6 +470,12 @@ def iconos():
     for i, n in enumerate(('naranja', 'duende', 'azulejo', 'llave')):
         relief('i_' + n, i * 60 + 8, 8, 44, None, 5, rich=1.35)
     shoot('iconos')
+
+
+def perra():                                     # the fifth of them, on its own: the coin of the shops
+    stage(60, 60, 2.4)
+    relief('i_perra', 8, 8, 44, None, 5, rich=1.35)
+    shoot('perra')
 
 
 def boton(col, state):
@@ -914,7 +920,7 @@ def ganzua():
 
 
 BOT = {f'boton_{c}' + ('_' + s if s else ''): (lambda c=c, s=s: boton(c, s)) for c in ('azul', 'miel', 'blanco') for s in ('', 'p', 'on')}
-ALL = {'atlas': atlas, 'tinta': tinta, 'losa': losa, 'losa_on': lambda: losa(True), 'emblemas': emblemas, 'bizcochos': lambda: emblemas(True), 'iconos': iconos, **BOT, 'estrella': estrella, 'insignia': insignia,
+ALL = {'atlas': atlas, 'tinta': tinta, 'losa': losa, 'losa_on': lambda: losa(True), 'emblemas': emblemas, 'bizcochos': lambda: emblemas(True), 'iconos': iconos, 'perra': perra, **BOT, 'estrella': estrella, 'insignia': insignia,
        'perilla': perilla, 'palanca_on': lambda: palanca(True), 'palanca_off': lambda: palanca(False), 'carril': lambda: carril(False), 'carril_lleno': lambda: carril(True), 'placa': placa, 'aro': lambda: aro(False), 'aro_on': lambda: aro(True),
        'marco_azulejo': marco_azulejo, 'marco_laton': marco_laton, 'nogal': nogal, 'laton': laton, 'cartel': cartel, 'carta': carta, 'tira': tira, 'etiqueta': etiqueta, 'libro': libro, 'libro_v': lambda: libro(True),
        'llaves': llaves, 'barra': barra, 'gancho': gancho, 'muro': lambda: fachada('muro'), 'muro_v': lambda: fachada('muro_v'), 'muro_l': lambda: fachada('muro_l'), 'visor': visor, 'tramos': tramos, 'ganzua': ganzua, 'cal': cal, 'cal_v': lambda: cal('cal_v')}

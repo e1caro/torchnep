@@ -1,0 +1,17 @@
+# A mooring stone of the quay, 0.5 square at the foot, 0.9 high, on 0: a square foot, a round shaft worn by ropes, a rounded head, an iron collar with its eye and a ring hanging to -Y
+def stone(m) = m | mat("piedra",color=(0.72,0.66,0.55),roughness=0.95)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+G = LOD==0
+N = 48 if G else (20 if LOD==1 else 10)
+def q(h,c) = [(-h+c,-h),(h-c,-h),(h,-h+c),(h,h-c),(h-c,h),(-h+c,h),(-h,h-c),(-h,-h+c)]
+_b = loft([(0,q(0.25,0.012)),(0.2,q(0.25,0.012)),(0.215,q(0.24,0.012)),(0.3,q(0.215,0.12))]) if LOD<2 else loft([(0,q(0.25,0.01)),(0.21,q(0.25,0.01)),(0.3,q(0.215,0.12))])
+_far = [(0,0.25),(0.213,0.25),(0.187,0.47),(0.2,0.64),(0.236,0.77),(0.214,0.86),(0,0.902)]
+_s = revolve(_far,segs=N) if LOD==2 else revolve([(0,0.25),(0.213,0.25),(0.21,0.33),(0.196,0.41),(0.187,0.47),(0.186,0.52),(0.192,0.58),(0.2,0.63),(0.2,0.71),(0.212,0.735),(0.232,0.755),(0.24,0.785),(0.236,0.82),(0.214,0.86),(0.165,0.888),(0.09,0.9),(0,0.902)],segs=N)
+_ch = [box(0.12,0.07,0.09) | rot(25,15,45) | move(0.25,-0.25,0.21), box(0.1,0.06,0.14) | rot(-15,30,-45) | move(-0.262,-0.25,0.06), box(0.1,0.05,0.1) | rot(-20,20,-45) | move(0.25,0.258,0.14)]
+_b = _b | cut(union(_ch)) if G else _b
+_s = _s | cut(union(_ch)) if G else _s
+piedra_ = stone(union([_b,_s]))
+collar = iron(revolve([(0.195,0.64),(0.211,0.64),(0.214,0.645),(0.214,0.695),(0.211,0.7),(0.195,0.7),(0.195,0.64)],segs=N))
+_e = [torus(0.022,0.0085,segs=20,rings=10) | rot(0,90,0) | move(0,-0.23,0.668), box(0.05,0.012,0.045,at=(0,-0.216,0.668))] if LOD<2 else []
+_r = [torus(0.085,0.0105,segs=36 if G else (16 if LOD==1 else 8),rings=10 if G else (6 if LOD==1 else 3)) | rot(90-7,0,0) | move(0,-0.246,0.585)]
+argolla = iron(union(_e + _r))
