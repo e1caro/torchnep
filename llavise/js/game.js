@@ -54,7 +54,7 @@ export class Game {
 
   // ---------- running a chapter ----------
   async play(id, beatId = null) {
-    const eng = this.eng, ui = eng.ui, tok = ++this.token; this.failing = false;
+    const eng = this.eng, ui = eng.ui, tok = ++this.token; this.failing = false; this.graceTo = Infinity; eng.actors.safe = true;   // nobody is caught behind the black screen: not by the guards of the scene that goes, nor by the new ones, who already walk while the pictures load
     const meta = CHAPTERS.find(c => c.id === id) ?? CHAPTERS[0];
     try {
       await eng.gfx.fadeOut(eng.fast ? 0.05 : 0.5); ui.hud(false); ui.objective(null); ui.prompt(null); this.clearMarkers(); eng.cam.release(); this.inShot = false; this.inCine = 0; eng.gfx.setBars(false);
@@ -68,7 +68,7 @@ export class Game {
       const g = this.api(tok); this.g = g;
       let ix = Math.max(0, ch.beats.findIndex(b => b.id === beatId)); this.beatIx = ix; const first = ix;
       this.resuming = true; await ch.setup?.(g); for (let i = 0; i <= ix; i++) await ch.beats[i].setup?.(g); this.resuming = false;
-      const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null); this.graceTo = this.time + 4;
+      const at = ch.beats[ix].at ?? ch.start ?? 'start', sp = this.pt(at); eng.player.teleport(sp, sp.yaw ?? 0); eng.cam.snap(sp.yaw ?? 0); eng.player.control = true; eng.player.frozen = false; eng.player.setPose(null);
       eng.audio?.music(ch.music ?? dist.music ?? 'abajo'); eng.audio?.room?.(dist.room ?? 0.4);
       await eng.people?.peopleReady?.(6000);   // the cast's images are decoded when someone first wears them: wait for those of this scene, so nobody appears late
       if (tok !== this.token) return;
@@ -76,7 +76,7 @@ export class Game {
       if (ix === 0 && !eng.fast) { await ui.plateHold?.(); if (tok !== this.token) return; }
       this.state.chapter = ch.id; ui.loading?.(false); ui.inGame = true; ui.hud(true); this.hudCounts();
       for (let k = 0; k < 3; k++) await this.sleep(0, tok);
-      eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
+      this.graceTo = this.time + 4; eng.gfx.fadeIn(eng.fast ? 0.05 : 1.2);
       if (ix === 0 && !eng.fast && !ui.plateOn) ui.title(ch.title, ch.sub ?? '', null, ch.id);
       for (; ix < ch.beats.length; ix++) {
         const b = ch.beats[ix]; this.beatIx = ix; this.state.beat = b.id; this.save(); eng.snapshot?.();
@@ -93,7 +93,7 @@ export class Game {
   }
 
   async build(dist, ch) {
-    const eng = this.eng; eng.steps?.splice(60); eng.steps?.push([Math.round(performance.now()), 'build ' + dist.id]); eng.gfx.hold = performance.now(); eng.actors.clear(); eng.actors.safe = this.wish = false; this.talks = this.graceTo = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
+    const eng = this.eng; eng.steps?.splice(60); eng.steps?.push([Math.round(performance.now()), 'build ' + dist.id]); eng.gfx.hold = performance.now(); eng.actors.clear(); this.wish = false; this.talks = 0; eng.fx.stopAll();   // safe mode never outlives the chapter that set it
     this.thrown.length = 0; eng.world?.dispose(); eng.phys.reset?.(); eng.nav.dispose();   // the level before goes, all of it: its pictures, its solid boxes, its paths
     for (const k of eng.audio?.loops ?? []) eng.audio.loop(k, false);
     const w = eng.world = new World(eng); w.variant = ch.variant ?? null; w.id = dist.id;
@@ -193,7 +193,7 @@ export class Game {
       shake(k = 0.3) { if (opts.shake) eng.gfx.shake = k; },
       noise(at, r = 12) { A.noise(G.pt(at), r); },
       /** Enemies cannot catch the player while this is on (scripted chases that must not fail, safe rooms). */
-      safe(on = true) { if (G.wish && !on) G.graceTo = G.time + 2.5; G.wish = !!on; G.guard(); },
+      safe(on = true) { if (G.wish && !on) G.graceTo = Math.max(G.graceTo, G.time + 2.5); G.wish = !!on; G.guard(); },
       fail(text) { G.caught({ text }); return new Promise(() => {}); },
       shop: () => G.shop(tok),
       ending: (t, b) => wrap(ui.ending(t, b)), credits: (l) => wrap(ui.credits(l)),
