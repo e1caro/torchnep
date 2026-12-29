@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Q, clamp } from '../core.js';
 import { COSAS } from './catalogo.js';
 import { foto, carga, plato } from './modelos.js';
+import { Soplo } from '../soplo.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
 let PUFF; const puff = () => PUFF ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 30 * Math.sqrt(i / 26), X = 64 + Math.cos(a) * r, Y = 64 + Math.sin(a) * r, R = 20 + (i * 7) % 13, g = x.createRadialGradient(X, Y, 1, X, Y, R); g.addColorStop(0, 'rgba(255,252,246,.13)'); g.addColorStop(1, 'rgba(255,252,246,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return new THREE.CanvasTexture(c); })();
@@ -42,12 +43,12 @@ export class Talega {
   }
   /** The incense figure on the ground, smoking through its hood; inside the cloud nobody sees you. */
   async humo(p) {
-    this.apaga(); const eng = this.eng, w = eng.world, gy = eng.phys.groundY(p.x, p.z, p.y + 1, p.y - 2) ?? p.y, g = new THREE.Group(); g.position.set(p.x, gy, p.z); w.root.add(g); const N = Q.level === 'low' ? 18 : Q.level === 'med' ? 28 : 40, l = [];
-    for (let i = 0; i < N; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), transparent: true, depthWrite: false, opacity: 0, color: 0xcfc8d8, rotation: i })); s.t0 = i / N * 2.6; s.a = i * 2.4; s.r = 2.3 * Math.sqrt((i + 0.5) / N); s.h = 0.35 + (i * 0.618 % 1) * 1.6; g.add(s); l.push(s); }
-    const C = this.nube = { g, l, t: 0, dur: 20, p: g.position, w, prev: null, mine: null }; eng.audio?.sfx('spark', { pos: p, vol: 1 }); eng.audio?.sfx('hiss', { pos: p, vol: 0.35, pitch: 0.7 });
+    this.apaga(); const eng = this.eng, w = eng.world, gy = eng.phys.groundY(p.x, p.z, p.y + 1, p.y - 2) ?? p.y, g = new THREE.Group(); g.position.set(p.x, gy, p.z); w.root.add(g); const N = Q.level === 'low' ? 18 : Q.level === 'med' ? 28 : 40, humo = new Soplo(N, { map: puff(), color: 0xcfc8d8 }), l = humo.l; g.add(humo);
+    for (let i = 0; i < N; i++) { const s = l[i]; s.rotation = i; s.t0 = i / N * 2.6; s.a = i * 2.4; s.r = 2.3 * Math.sqrt((i + 0.5) / N); s.h = 0.35 + (i * 0.618 % 1) * 1.6; }
+    const C = this.nube = { g, l, humo, t: 0, dur: 20, p: g.position, w, prev: null, mine: null }; eng.audio?.sfx('spark', { pos: p, vol: 1 }); eng.audio?.sfx('hiss', { pos: p, vol: 0.35, pitch: 0.7 });
     await carga(['nazareno']); const m = plato('nazareno'); if (m && this.nube === C) { m.scale.setScalar(1.5); m.rotation.y = this.eng.player.yaw + Math.PI; g.add(m); C.luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), color: 0xff7a2a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1 })); C.luz.scale.setScalar(0.16); C.luz.position.y = 0.2; g.add(C.luz); }
   }
-  apaga() { const C = this.nube; if (!C) return; const pl = this.eng.player; if (pl.hiddenFrom === C.mine) pl.hiddenFrom = C.prev; C.g.removeFromParent(); for (const s of C.l) s.material.dispose(); this.nube = null; }
+  apaga() { const C = this.nube; if (!C) return; const pl = this.eng.player; if (pl.hiddenFrom === C.mine) pl.hiddenFrom = C.prev; C.humo.quita(); C.g.removeFromParent(); this.nube = null; }
   dentro() { const C = this.nube, p = this.eng.player.pos; return !!C && C.t > 0.9 && C.t < C.dur && Math.hypot(p.x - C.p.x, p.z - C.p.z) < 2.5 && Math.abs(p.y - C.p.y) < 2; }
   farol(p) {
     const eng = this.eng, w = eng.world, gy = eng.phys.groundY(p.x, p.z, p.y + 1, p.y - 2) ?? p.y, up = eng.phys.raycast({ x: p.x, y: gy + 1.6, z: p.z }, { x: p.x, y: gy + 5.5, z: p.z }, { staticOnly: true }), y = Math.min(gy + 2.5, up ? up.point.y - 0.45 : 99), g = new THREE.Group(); g.position.set(p.x, y, p.z); w.root.add(g);
@@ -63,7 +64,7 @@ export class Talega {
     const eng = this.eng, pl = eng.player, C = this.nube, ef = k => this.T.tiene(k); for (const k in this.frio) if (this.frio[k] > 0) this.frio[k] -= dt;
     if (C) {
       if (C.w !== eng.world) { this.nube = null; if (pl.hiddenFrom === C.mine) pl.hiddenFrom = null; }
-      else { C.t += dt; const k = clamp(C.t / 1.6) * clamp((C.dur + 2.5 - C.t) / 3.5); for (const s of C.l) { const u = ((C.t + s.t0) * 0.22) % 1, r = s.r * (0.35 + 0.65 * Math.min(1, C.t / 1.8)), a = s.a + C.t * 0.16; s.position.set(Math.cos(a) * r, s.h * (0.55 + 0.6 * u) + 0.1, Math.sin(a) * r); s.scale.setScalar(1.5 + 1.0 * u); s.material.rotation += dt * 0.15 * (s.a % 2 > 1 ? 1 : -1); s.material.opacity = k * 0.75 * Math.sin(Math.PI * (0.12 + 0.88 * u)); } if (C.luz) C.luz.material.opacity = k * (0.7 + 0.3 * Math.sin(C.t * 9));
+      else { C.t += dt; const k = clamp(C.t / 1.6) * clamp((C.dur + 2.5 - C.t) / 3.5); for (const s of C.l) { const u = ((C.t + s.t0) * 0.22) % 1, r = s.r * (0.35 + 0.65 * Math.min(1, C.t / 1.8)), a = s.a + C.t * 0.16; s.position.set(Math.cos(a) * r, s.h * (0.55 + 0.6 * u) + 0.1, Math.sin(a) * r); s.scale.setScalar(1.5 + 1.0 * u); s.rotation += dt * 0.15 * (s.a % 2 > 1 ? 1 : -1); s.opacity = k * 0.75 * Math.sin(Math.PI * (0.12 + 0.88 * u)); } C.humo.pon(eng); if (C.luz) C.luz.material.opacity = k * (0.7 + 0.3 * Math.sin(C.t * 9));
         if (!C.mine) C.mine = e => this.dentro() || !!C.prev?.(e); if (pl.hiddenFrom !== C.mine) { C.prev = pl.hiddenFrom; pl.hiddenFrom = C.mine; } if (C.t > C.dur + 2.5) this.apaga(); }
     }
     const keen = ef('recato') ? 0.72 : 1, temple = ef('temple'), lena = ef('lena');
