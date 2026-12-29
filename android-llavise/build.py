@@ -20,6 +20,7 @@ ENV = Path.home() / "android-dev" / "env.sh"
 KEY = Path.home() / ".android" / "debug.keystore"
 BASH = "C:/Program Files/Git/bin/bash.exe" if Path("C:/Program Files/Git/bin/bash.exe").exists() else "bash"
 SHELL = 1  # raise it when the game needs something new from the Java side: older apps then leave that version alone
+INSTALLER = 2  # the number that Android sees of the small app: raise it when the Java side changes, or phones that have the older one refuse it
 DENSE = ("h_espe.glb", "b_jacket.glb", "lista.json", "cara.bin", *(f"h_{n}.glb" for n in (  # of the dense people for computers a phone uses the heads of the cast: FINE in js/main.js
     "madeja maese inq remedios paqui nino seno encarna candao grey irving donjuan murillo valdesleal aguador manara tejedora tejedor1 tejedor2 tieso vieja amolao chiflo ortiz of1 of2 of3 beanie wood").split()))
 
@@ -90,7 +91,7 @@ def main():
         (out / "base.json").write_text(text, encoding="utf-8")
         (HERE / "local.properties").write_text("sdk.dir=" + str(Path.home() / "android-dev" / "sdk").replace("\\", "\\\\").replace(":", "\\:") + "\n")
         kind = "Debug" if "--prueba" in sys.argv else "Release"
-        env(f'gradle -p . --offline assemble{kind} -q -Pcodigo={max(1, number)} -Pnombre={name}')
+        env(f'gradle -p . --offline assemble{kind} -q -Pcodigo={INSTALLER if small else max(1, number)} -Pnombre={name}')
         made = HERE / "app/build/outputs/apk" / kind.lower() / f"app-{kind.lower()}.apk"
         (HERE / "device-out").mkdir(exist_ok=True)
         apk = HERE / "device-out" / (f"Llavise-{name}{'-instalador' if small else ''}.apk" if kind == "Release" else "prueba.apk")

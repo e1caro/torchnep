@@ -1,6 +1,7 @@
 // A district is described by placing parts (houses, arches, stalls, trees...). This file turns that description into
 // a world: static meshes merged per material, one physics body for the solid parts, a nav mesh, lamps, doors,
 // loose things, pickups and named places.
+import { Lote } from './lote.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, clamp, damp, rng } from './core.js';
@@ -10,6 +11,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
 import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
+import { gasta } from './cantos.js';
 import { colours, oneSided } from './juntos.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
@@ -18,7 +20,7 @@ const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -87,12 +89,13 @@ export class World {
   blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
-  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true } = {}) {
+  box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true, rota = 0 } = {}) {
     const g = boxGeo(size[0], size[1], size[2]); const q = tilt ? new THREE.Quaternion().setFromEuler(_e.set(tilt[0], rotDeg * Math.PI / 180, tilt[1], 'YXZ')) : new THREE.Quaternion().setFromAxisAngle(UP, rotDeg * Math.PI / 180);
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
     if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
     let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
+    if (edge && !m.transparent) this.cut.push({ g, near, b, size: size.map(Math.abs), pos: [...pos], quat: q, name: m.name, rota });   // and in finalize() those within reach are cut better (js/cantos.js)
     if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
@@ -140,11 +143,11 @@ export class World {
   finalize() {
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
-    const pools = new Map();
+    const pools = new Map(); this.worn = gasta(this.cut); this.cut = [];   // js/cantos.js
     for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
     for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);
-    for (const list of pools.values()) this.buildPool(list);
+    this.lote = /[?&]lote=0/.test(location.search) ? null : new Lote(this.root, this.gfx.renderer); for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
     this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
     this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts });
@@ -167,6 +170,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
+    this.lote?.close(this.gfx.world); this.gfx.lote = this.lote;   // now that everything is in its place
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 
@@ -183,19 +187,22 @@ export class World {
       return;
     }
     const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
-    const keep = RAYS || this.keepShapes; for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
-    const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
     const step = list.some(b => b.geos[2].length) ? { near: 3, cast: true, box: r.boxes, meshes: [], loose: new Map(list.flatMap(b => b.geos[2].filter(g => g.twin).map(g => [g.twin, g.half ?? 0]))) } : null;   // near: bit 0 one half of the cell, bit 1 the other; loose: what stands in for its own far shape
-    list.forEach((b, k) => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } if (i1 === i0) { meshes.push(null); return; }
-      const g = geo(i0, b1, v0, v1); if (step) { const [n0, f0b, x0, xn] = r.halves[k], a1 = b1; step.meshes.push({ g, at: [[f0, i1 - f0], xn === -1 ? [i0, a1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, a1 + f0b - i0 - n0], [i0, a1 - i0]] }); } for (const n in A) g.setAttribute(n, A[n]);
+    /** Where the pieces of material k lie: for every state of near, where they begin and how many corners. */
+    const piece = k => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; if (i1 === i0) return null; const [n0, f0b, x0, xn] = r.halves[k]; return { v0, v1, i0, b1, at: step ? [[f0, i1 - f0], xn === -1 ? [i0, b1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, b1 + f0b - i0 - n0], [i0, b1 - i0]] : [[i0, b1 - i0]] }; }, pieces = list.map((_, k) => piece(k));
+    const free = b => { for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } }, keep = RAYS || this.keepShapes; if (this.lote) { this.lote.take(list, r, { casts, solid, step, pieces }); if (step) this.steps.push(step); if (!keep && !this.lote.both) { list.forEach(free); return; } }
+    for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
+    const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
+    list.forEach((b, k) => { free(b); const q = pieces[k]; if (!q) { meshes.push(null); return; }
+      const g = geo(q.i0, q.b1, q.v0, q.v1); if (step && (!this.lote || this.lote.both)) step.meshes.push({ g, at: q.at }); for (const n in A) g.setAttribute(n, A[n]);
       const m = new THREE.Mesh(g, b.mat); m.castShadow = casts(b); m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = keep ? leanRay : () => {};
-      this.root.add(m); meshes.push(m); });
-    if (step) this.steps.push(step); const n = list.filter(solid).length, v1 = n ? r.ranges[n * 3 - 1][1] : 0, [s0, sn] = r.shadow, g = n < 2 ? null : geo(s0, sn, 0, v1);
-    r.P = r.N = r.U = r.C = r.I = null;   // the little functions below live as long as the place does, and would keep all this with them
+      this.root.add(m); meshes.push(m); if (this.lote) { m.visible = false; m.userData.rays = true; this.lote.twins.push(m); } });   // with the batches of js/lote.js these are only for rays
+    if (this.lote && !this.lote.both) return; if (step && !this.lote) this.steps.push(step); const n = list.filter(solid).length, v1 = n ? r.ranges[n * 3 - 1][1] : 0, [s0, sn] = r.shadow, g = n < 2 ? null : geo(s0, sn, 0, v1);
+    if (!this.lote) r.P = r.N = r.U = r.C = r.I = null;   // the little functions below live as long as the place does, and would keep all this with them
     if (!g) return; g.setAttribute('position', A.position);
     const sh = new THREE.Mesh(g, SHADOW_ONLY); sh.name = 'shadow'; sh.castShadow = true; sh.matrixAutoUpdate = false; sh.raycast = () => {};
     sh.onBeforeRender = () => g.setDrawRange(0, 0); sh.onBeforeShadow = () => g.setDrawRange(s0, step?.cast ? 0 : sn);   // nothing of it in the picture, all of it in the shadow map
-    for (let k = 0; k < n; k++) if (meshes[k]) meshes[k].castShadow = false; this.root.add(sh); if (step) step.solids = meshes.slice(0, n).filter(Boolean);
+    for (let k = 0; k < n; k++) if (meshes[k]) meshes[k].castShadow = false; this.root.add(sh); if (this.lote) { sh.visible = false; this.lote.twins.push(sh); } if (step) step.solids = meshes.slice(0, n).filter(Boolean);
   }
 
   spawnLoose(l) {

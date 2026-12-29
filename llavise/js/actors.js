@@ -6,6 +6,8 @@ import * as YUKA from 'yuka';
 import * as CH from './chars.js';
 const makeCharacter = CH.makeCharacter, makeSierpe = (o) => (CH.makeCuelebre ?? CH.makeSierpe)(o);
 import { clamp, damp, dampAngle, dist2, ev, rng, Q } from './core.js';
+import { Turnos } from './turnos.js';
+import { lejos } from './lejos.js';
 const SHADE = { low: 13 * 13, med: 24 * 24 }, casters = root => { const L = []; root.traverse(m => { if (m.isMesh && m.castShadow) L.push(m); }); return L; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -23,7 +25,7 @@ export class Actor {
     if (!this.fixed) this.agent = eng.nav.addAgent(this.pos, { speed: this.walkSpeed, radius: this.radius * 0.9 });
     if (this.agent) { const p = this.agent.position(); if (Math.hypot(p.x - pos.x, p.z - pos.z) < 2 && Math.abs(p.y - pos.y) < 2) this.pos.set(p.x, p.y, p.z); else { eng.nav.removeAgent(this.agent); this.agent = null; } }   // off the nav mesh: stand where put
     if (!this.agent) { const c = eng.nav.closest(this.pos, { x: 0.45, y: 1, z: 0.45 }); if (c) this.block = eng.nav.addAgent(c, { speed: 0.01, radius: this.radius * 0.9, separation: 0, quality: 0, flags: 0 }); }   // whoever does not walk still stands in the way: the crowd goes round
-    this.vis.copy(this.pos); this.was = this.pos.clone(); this.place(); this.lag = 0; this.tick = sys.list.length;
+    this.vis.copy(this.pos); this.was = this.pos.clone(); this.place(); this.lag = Math.random() * 0.1; this.far = 0; this.inView = true;
     // the height of the floor under a sole, so that feet meet steps and slopes
     this.floor = (x, z, y) => { const h = eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; };
   }
@@ -80,9 +82,12 @@ export class Actor {
     const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
     if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
-    // far people are posed every second or third frame: nobody can tell, and a market is mostly far people
-    this.lag += dt; const every = far < 20 * 20 ? 1 : far < 34 * 34 ? 2 : 3; if (++this.tick % every) return; const step = Math.min(0.1, this.lag); this.lag = 0;
-    if (far < 55 * 55 || this.important) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
+    this.lag += dt; this.far = far; if (this.char.root.visible && this.sys.turns.due(this, far)) this.move();   // near people at every picture, far ones now and then, those nobody sees not at all (js/turnos.js)
+  }
+  /** The body takes its pose. Whoever was out of view for a while goes through what they missed, in a few strides. */
+  move() {
+    if (this.lag <= 0) return; const far = this.far, n = this.eng.fast ? 1 : Math.min(6, Math.max(1, Math.ceil(this.lag / 0.1 - 0.01))), step = Math.min(0.1, this.lag / n); this.lag = 0;
+    for (let i = 0; i < n; i++) this.char.update(step, { speed: this.speed < 0.2 && !this.pose && !this.fixed ? Math.min(0.5, this.turning * 0.22) : this.speed, grounded: true, vy: 0, pose: this.pose, poseT: this.poseT, talk: this.talk, look: typeof this.look === 'function' ? this.look() : this.look, wind: this.o.wind ?? 0.2, vane: this.vane ?? 0, dist: Math.sqrt(far), ground: far < 11 * 11 && !this.fixed ? this.floor : null, stance: this.stance ?? null });
   }
   get head() { return V(this.vis.x, this.vis.y + this.height * 0.9, this.vis.z); }
   dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); if (this.block) this.eng.nav.removeAgent(this.block); this.agent = this.block = null; }
@@ -225,7 +230,7 @@ export class Serpent {
 
 // ---------- everyone ----------
 export class Actors {
-  constructor(eng) { this.eng = eng; this.list = []; this.by = {}; this.extra = []; this.time = 0; this.safe = false; this.rand = rng(7); }
+  constructor(eng) { this.eng = eng; this.list = []; this.by = {}; this.extra = []; this.time = 0; this.safe = false; this.rand = rng(7); this.turns = new Turnos(eng); }
   add(id, kind, pos, o = {}) { this.remove(id); const a = o.enemy ? new Enemy(this, id, kind, pos, o) : new Actor(this, id, kind, pos, o); this.list.push(a); this.by[id] = a; return a; }
   enemy(id, kind, pos, o = {}) { return this.add(id, kind, pos, { ...o, enemy: true }); }
   serpent(o) { const s = new Serpent(this, o); this.extra.push(s); return s; }
@@ -241,6 +246,6 @@ export class Actors {
   alarm() { let m = 0; for (const a of this.list) if (a.enemy && !a.hidden) m = Math.max(m, a.fsm.in('chase') ? 2 : a.aware); return m; }
   /** Before each step of the crowd: where everyone was, to draw between the two. */
   mark() { for (const a of this.list) if (a.agent) { const p = a.agent.position(); a.was.set(p.x, p.y, p.z); } }
-  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); }
+  update(dt, k = 1) { this.time += dt; const cam = this.eng.gfx.camera.position; this.turns.look(); for (const a of this.list) a.update(dt, cam, k); for (const s of this.extra) s.update(dt); lejos(this.list); }
   clear() { for (const a of [...this.list]) a.dispose(); this.list.length = 0; this.by = {}; for (const s of this.extra) s.dispose(); this.extra.length = 0; }
 }

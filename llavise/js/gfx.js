@@ -6,7 +6,10 @@ import { N8AOPostPass } from 'n8ao';
 import { Q, clamp, damp, lerp, opts } from './core.js';
 import { Nitido } from './nitido.js';
 import { puedeAstc } from './astc.js';
+import { prensa } from './prensa.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
+import { quieto } from './quieto.js';
+import * as PLIEGO from './pliego.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
 
@@ -151,13 +154,13 @@ const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; 
 export class Gfx {
   constructor(canvas) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; puedeAstc(r);
-    r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; prensa(r, puedeAstc(r));
+    if (!/[?&]orden=0/.test(location.search)) r.setOpaqueSort(PLIEGO.orden(r)); r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
-    this.scene.add(this.world, this.actors, this.camera);
+    this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
@@ -266,7 +269,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -294,7 +297,7 @@ export class Gfx {
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const pools = this.pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, n);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V();
-    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = Math.min(clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)), (l.reach ?? 9) * 2); s.set(r, 1, r); m4.compose(V(l.pos.x, gy + 0.03, l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
+    lamps.forEach((l, i) => { const gy = l.ground ?? 0, hgt = Math.max(0.5, l.pos.y - gy), r = Math.min(clamp(hgt * 2.6, 2.5, 11) * (0.8 + 0.4 * (l.intensity ?? 1)), (l.reach ?? 9) * 2); s.set(r, 1, r); m4.compose(V(l.pos.x, gy + 0.045, l.pos.z), q, s); pools.setMatrixAt(i, m4); pools.setColorAt(i, c.set(l.color ?? 0xffb45e).multiplyScalar(0.55 * clamp(3.5 / hgt, 0.25, 1.2) * (l.intensity ?? 1))); });
     pools.frustumCulled = false; pools.renderOrder = 2; this.world.add(pools);
   }
 
@@ -349,7 +352,7 @@ export class Gfx {
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
     const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
     const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    this.inMirror?.(true); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
+    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, thin: this.mirrorThin, keep: (x, y, z, rad) => { x -= cp0.x; y -= cp0.y; z -= cp0.z; const d = Math.sqrt(x * x + y * y + z * z); return d - rad <= cut && rad >= d * 0.012; } }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
@@ -361,7 +364,7 @@ export class Gfx {
     const r = this.renderer, K = this._peek ??= { rt: new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), cam: new THREE.PerspectiveCamera(fov, w / h, 0.08, 16), mat: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), px: new Uint8Array(w * h * 4), out: new Float32Array(w * h) }, c = K.cam;
     c.fov = fov; c.position.copy(from); c.lookAt(to); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     const off = [this.sky, this.glow, this.pools, this.shaftMesh, ...this.waters, ...hide].filter(o => o?.visible), S = this.scene, bg = S.background, au = r.shadowMap.autoUpdate, col = r.getClearColor(new THREE.Color()), al = r.getClearAlpha(), rt = r.getRenderTarget();
-    for (const o of off) o.visible = false; S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
+    for (const o of off) o.visible = false; this.lote?.cull(c); S.background = null; S.overrideMaterial = K.mat; r.shadowMap.autoUpdate = false; r.setClearColor(0xffffff, 1);
     try { r.setRenderTarget(K.rt); r.clear(); r.render(S, c); r.readRenderTargetPixels(K.rt, 0, 0, w, h, K.px); }
     finally { r.setRenderTarget(rt); r.setClearColor(col, al); S.overrideMaterial = null; S.background = bg; r.shadowMap.autoUpdate = au; for (const o of off) o.visible = true; }
     const { near: n, far: f } = c, P = K.px; for (let i = 0, k = 0; i < K.out.length; i++, k += 4) { const d = (P[k] + P[k + 1] / 256 + P[k + 2] / 65536) / 256; K.out[i] = n * f / (f - (f - n) * d); }
@@ -429,17 +432,17 @@ export class Gfx {
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
-    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate) L.push([o, { ...o.geometry.drawRange }]); });
-    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
+    const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate && o.visible) L.push([o, { ...o.geometry.drawRange }]); });
+    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } this.lote?.all(true); r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
     finally { for (const [o, d] of L) { o.frustumCulled = true; o.geometry.setDrawRange(d.start, d.count); } r.setRenderTarget(was); }
   }
 
   render(dt) {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
-    cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld();   // once a frame, not once for every pass that draws the scene
-    if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
-    this.composer.render(dt);
+    cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld(); PLIEGO.send(this.renderer);   // once a frame, not once for every pass that draws the scene
+    this.lote?.rest(); if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
+    this.lote?.cull(this.camera); this.composer.render(dt); PLIEGO.close();
   }
 }
 

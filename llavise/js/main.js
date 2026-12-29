@@ -5,7 +5,10 @@ import * as THREE from 'three';
 import { setQuality, params, opts, ev, store, Q, isTouch, clamp } from './core.js';
 import { UI } from './ui.js';
 import { juntos } from './juntos.js';
+import './medias.js';
 import { Ritmo } from './ritmo.js';
+import { Calor } from './calor.js';
+import { huesos } from './huesos.js';
 // the heads that the app for Android carries dense too (DENSE in android-llavise/build.py is the same list), for phones with memory to spare
 const FINE = 'h_madeja h_maese h_inq h_remedios h_paqui h_nino h_seno h_encarna h_candao h_grey h_irving h_donjuan h_murillo h_valdesleal h_aguador h_manara h_tejedora h_tejedor1 h_tejedor2 h_tieso h_vieja h_amolao h_chiflo h_ortiz h_of1 h_of2 h_of3 h_beanie h_wood'.split(' ');
 
@@ -51,7 +54,7 @@ async function start(saved) {
     const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
     eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
     // a named actor is dressed by its id where the people module knows it (remedios, paqui, ortiz...), whatever kind the script asked for
-    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return c; };
+    eng.makeChar = (kind, o = {}) => { let c = null; try { const k = (o.id && eng.people?.lookFor?.(o.id)) || kind; c = eng.people?.makePerson(k, o) ?? null; } catch (e) { console.warn('people:', kind, e.message); } c = c ?? makeCharacter(kind, o); gfx.fillFigure?.(c.root); return params.get('huesos') === '0' ? c : huesos(c); };
     eng.player = new Player(eng, eng.makeChar('espe', {})); eng.player.kind = 'espe'; eng.player.height = eng.player.char?.height ?? 1.68;
     eng.cam = new CameraRig(eng); eng.game = new Game(eng);
     (await import('./tiendas.js')).install(eng);   // shops and taverns
@@ -62,7 +65,7 @@ async function start(saved) {
 
   const game = eng.game, gfx = eng.gfx, player = eng.player, cam = eng.cam, input = eng.input;
   let playing = false, acc = 0, fpsT = 0, fpsN = 0, slow = 0, still = 0;
-  const pace = eng.pace = new Ritmo(), limit = () => pace.setLimit(opts.fps ?? 60), wake = () => { still = 0; }; limit(); if (params.has('fps')) pace.setLimit(+params.get('fps'));   // still: how long the picture behind a pause has been the same
+  const heat = eng.heat = new Calor(), pace = eng.pace = new Ritmo(), limit = () => pace.setLimit(heat.limit(opts.fps ?? 60)), wake = () => { still = 0; }; limit(); if (params.has('fps')) pace.setLimit(+params.get('fps'));   // still: how long the picture behind a pause has been the same
   addEventListener('resize', () => { gfx.resize(); wake(); }); document.addEventListener('visibilitychange', wake); ev.on('pause', wake);
   ev.on('quality', () => { store.set('lento', 0); setQuality(opts.quality); gfx.resize(); wake(); });
   ev.on('opts', () => { audio?.setVolumes?.(opts); gfx.applyBright?.(); limit(); wake(); }); ev.on('pause', on => audio?.pause?.(on));
@@ -85,7 +88,7 @@ async function start(saved) {
   function frame(now) {
     requestAnimationFrame(frame);
     if (!pace.due(now, eng.fast)) return;   // not every beat of a fast screen (js/ritmo.js)
-    const dt = Math.min(0.1, pace.dt);
+    const dt = Math.min(0.1, pace.dt); if (heat.tick(dt)) { limit(); if (opts.quality === 'auto' && gfx.scale > heat.cap) { gfx.scale = heat.cap; gfx.resize(); } }   // a phone about to get too hot (js/calor.js)
     input.frame(); ui.update(dt);
     // Behind the title and the list of chapters there is nothing to see, and behind a pause nothing moves: the picture that is there stays.
     const covered = ui.covered || !innerWidth || !innerHeight; still = ui.paused && !eng.fast && gfx.fade === gfx.fadeTo ? still + dt : 0; if (!eng.fast && (covered || still > 0.7)) { audio?.update?.(dt); input.endFrame(); fpsT = fpsN = 0; return; }
@@ -97,14 +100,14 @@ async function start(saved) {
       audio?.listener?.(gfx.camera.position, cam.right ?? new THREE.Vector3(1, 0, 0)); audio?.update?.(dt);
     }
     eng.story?.plano?.tick(dt); cam.update(dt, player, run && playing && !ui.modal ? input : null);
-    gfx.update(dt, player.vis); if (!covered) gfx.render(dt); input.endFrame();
+    gfx.update(dt, player.vis); if (!covered) { eng.actors.turns.before(eng.actors.list); gfx.render(dt); eng.actors.turns.after(); } input.endFrame();
     // on a slow machine, quietly step the quality down once
     fpsT += dt; fpsN++; if (fpsT > 4) { const real = fpsN / fpsT, fps = real * Math.max(1, 60 / pace.rate); fpsT = fpsN = 0;   // against what was asked for: 30 of 30 is as good as 60 of 60
       if (playing && !eng.fast && opts.quality === 'auto' && performance.now() - (gfx.since ?? 0) > 7000) {
       // first draw fewer pixels, then drop a level; and give the pixels back when there is time to spare
       if (fps < (gfx.up ? 36 : 27) && gfx.scale > (gfx.up ? 0.6 : 0.7)) { gfx.scale = Math.max(gfx.up ? 0.6 : 0.7, gfx.scale - (fps < 24 ? 0.2 : 0.1)); gfx.resize(); }
       else if (fps < 24 && Q.level !== 'low' && ++slow >= 2) { slow = 0; setQuality({ ultra: 'high', high: 'med' }[Q.level] ?? 'low'); if (isTouch) { gfx.lighter(); store.set('lento', 1); } gfx.resize(); }   // a phone remembers it: the next time it starts light
-      else if (fps > 55 && gfx.scale < 1) { gfx.scale = Math.min(1, gfx.scale + 0.05); gfx.resize(); } } eng.fps = real; }
+      else if (fps > 55 && gfx.scale < heat.cap) { gfx.scale = Math.min(heat.cap, gfx.scale + 0.05); gfx.resize(); } } eng.fps = real; }
   }
   requestAnimationFrame(frame);
 

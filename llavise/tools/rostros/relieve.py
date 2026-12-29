@@ -3,9 +3,9 @@
 import subprocess, sys
 from acaba import Persona, unit
 from comun import *
-from gente import GENTE
 from lienzo import *
 from malla import EC
+from gente import GENTE      # after lienzo, which has a path of that name
 from piel_foto import lin, srgb
 
 BL = os.environ.get('BLENDER', 'C:/Users/javic/Apps/Blender-5.3.1/blender.exe'); S = 2048

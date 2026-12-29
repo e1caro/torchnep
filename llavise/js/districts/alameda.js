@@ -24,6 +24,7 @@ import { loadMap, buildReal, closeStreet } from './real.js';
 import { loadStatue } from '../estatuas.js';
 import { rng } from '../core.js';
 import { escribe, lienzo, marco } from '../rotulo.js';
+import { brasero } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, { sin, cos, hypot, atan2, max, min, abs, PI, floor, ceil } = Math;
 const YW = -0.55, BED = -1.7, DECK = 0.1, COLD = 0xfff1d0, WARM = 0xffb45e, AX = -8;
@@ -267,7 +268,7 @@ export default {
         const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.74, 0.3, 1.5], [x, y0 + h + 0.15, z]);
         H.points[k] = V(x, y0 + h + 0.3, z); w.point('col_' + k[0], x, z - 2.6, null, 0); w.point('cam_' + k, x + s * -2.6, z - 9, 2.2);
         // a brazier at the foot of each, towards the water
-        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; put('hierro', [0.1, 0.8, 0.1], [bx, y + 0.4, bz]); put('hierro', [0.62, 0.16, 0.62], [bx, y + 0.86, bz], 45); put('llama', [0.3, 0.24, 0.3], [bx, y + 1.02, bz], 20, { shadow: false }); put('llama', [0.16, 0.42, 0.16], [bx, y + 1.12, bz], 50, { shadow: false }); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
+        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; w.add(brasero(w.M, 0.88), bx, bz, q * 40, y); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
       }
     }
 
@@ -429,7 +430,7 @@ export default {
       if (w.done && !H.lit) { H.lit = true; for (const b of lamps) w.lamps.push(b.lamp);
         // the mirror of the water leaves out what is too small to be missed in it, and people who are not near
         const small = [], thin = new Set(['hierro', 'cuerda', 'naranja', 'props', 'enseres', 'maderaClara', 'barro', 'bronce', 'tela']); w.root.traverse(o => { if (o.isMesh && thin.has(o.material?.name) && !o.isInstancedMesh) small.push(o); });
-        w.eng.gfx.mirrorSkip = p => [...small, ...w.eng.actors.list.filter(a => a.char?.root && a.pos.distanceToSquared(p) > 196).map(a => a.char.root)]; }      // after the level is closed: these move, and a halo painted on the ground would stay behind
+        w.eng.gfx.mirrorThin = thin; w.eng.gfx.mirrorSkip = p => [...small, ...w.eng.actors.list.filter(a => a.char?.root && a.pos.distanceToSquared(p) > 196).map(a => a.char.root)]; }      // after the level is closed: these move, and a halo painted on the ground would stay behind
       if (cam) for (const m of H.beams) { const [x, z, back] = m.userData.at, a = atan2(cam.x - x, cam.z - z); m.rotation.y = a; m.position.x = x - sin(a) * back; m.position.z = z - cos(a) * back; }
       if (cam) for (const s of [H.statues.hercules, H.statues.cesar]) if (s && !s.busy) { q.copy(cam); const d = hypot(q.x - AX, q.z + 5); if (d < 60) s.look(q, dt, 0.5); }
     };
