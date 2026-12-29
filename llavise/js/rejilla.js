@@ -23,13 +23,17 @@ export function alumbra() {
 	{ vec3 n = normalize( transformedNormal );
 	#ifdef DOUBLE_SIDED
 		vec3 v = normalize( mvPosition.xyz ); n -= v * ( 2.0 * max( 0.0, dot( n, v ) ) );
+		#define LL_CARA 0.22
+	#else
+		#define LL_CARA 0.42
 	#endif
 	n = n * mat3( viewMatrix ); highp vec3 p = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );
-	vLl = vec4( ( p + n * 0.42 - llU[ 4 ].xyz ) * llU[ 5 ].xyz, 0.62 + ( n.y > 0.0 ? 0.95 : 0.3 ) * n.y ); vLuz = vec4( mix( llU[ 1 ].rgb, llU[ 0 ].rgb, 0.5 + 0.5 * n.y ), max( 0.0, dot( n, llU[ 3 ].xyz ) ) ); }
+	vLl = vec4( ( p + n * 0.42 - llU[ 4 ].xyz ) * llU[ 5 ].xyz, 0.62 + ( n.y > 0.0 ? 0.95 : 0.3 ) * n.y ); vLuz = vec4( mix( llU[ 1 ].rgb, llU[ 0 ].rgb, 0.58 + n.y * LL_CARA ), max( 0.0, dot( n, llU[ 3 ].xyz ) ) ); }
 #endif`;
   S.lights_pars_begin += `\n${none}\n#define LLANO\nuniform mediump sampler3D llRejilla; uniform highp vec4 llU[ 13 ]; varying highp vec4 vLl; varying vec4 vLuz;
+vec3 llS;
 vec3 llLuz( vec3 n, vec3 v ) {
-	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ) + vLuz.rgb + llU[ 2 ].rgb * ( vLuz.w * g.a );
+	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ); llS = e * ( 0.2 * max( 0.0, vLl.w - 1.1 ) ); e += vLuz.rgb + llU[ 2 ].rgb * ( vLuz.w * g.a );
 	float q = dot( v, v ), w = max( 0.0, 1.0 - q * 0.0123 ); e += llU[ 6 ].rgb * ( max( 0.0, dot( n, v ) ) * inversesqrt( q ) * w * w / ( 1.0 + 0.47 * q ) );
 	for ( int i = 0; i < ${LIVE}; i ++ ) { if ( float( i ) >= llU[ 1 ].w ) break; vec4 a = llU[ 7 + i ], b = llU[ 10 + i ]; vec3 l = a.xyz + v; float d = max( dot( l, l ), 0.01 ), k = 1.0 - d * d * a.w * a.w; if ( k > 0.0 ) e += b.rgb * ( max( 0.0, dot( n, l ) ) * inversesqrt( d ) * exp2( - 0.5 * b.w * log2( d ) ) * k * k ); }
 	return e;
@@ -37,9 +41,10 @@ vec3 llLuz( vec3 n, vec3 v ) {
   const at = 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );'; if (!S.lights_fragment_begin.includes(at)) console.warn('rejilla: another three.js');
   S.lights_fragment_begin = S.lights_fragment_begin.replace(at, `${at}
 	#ifdef LLANO
-		irradiance += PI * llLuz( nonPerturbedNormal, vViewPosition );
+		vec3 llE = llLuz( nonPerturbedNormal, vViewPosition ); irradiance += PI * llE;
 	#endif`);
-  S.lights_fragment_end = `#ifdef LLANO\nRE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n#else\n${S.lights_fragment_end}\n#endif`;
+  S.lights_fragment_end = `#ifdef LLANO\nRE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+reflectedLight.indirectSpecular += llE * ( 0.01 + clamp( 0.6 * ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ), 0.0, 0.03 ) ) + llS;   // what any surface shines, leaves more, and a floor under a lamp, whatever its colour: dark setts are not black there\n#else\n${S.lights_fragment_end}\n#endif`;
   S.lights_physical_fragment += `\n#ifdef LLANO\nmaterial.diffuseColor = diffuseColor.rgb * ( 1.0 - 0.5 * metalnessFactor );\n#endif`;   // there is nothing for a metal to shine with: it keeps half of its own colour
 }
 
@@ -78,30 +83,33 @@ export class Rejilla {
 
   nuevo(l, all) {
     const p = l.pos, r = { l, x: p.x, y: p.y, z: p.z, I: 0, c: -1, on: false, t: 0, R: (l.range ?? 9) * 1.5, moved: false, w: l.intensity ?? 1, hue: l.color ?? 0xffb45e }; this.recs.set(l, r);
-    let n = 0; for (const q of this.L) if (q.pos.distanceToSquared(p) < 16 && hot(q)) n++; r.den = n > 1 ? n ** -0.6 : 1;   // lamps hung close together would burn a white wall out: each gives less the more neighbours it has within four metres
+    let n = 0; for (const q of this.L) if (q.pos.distanceToSquared(p) < 16 && hot(q)) n++; r.den = n > 1 ? n ** -0.4 : 1;   // lamps hung close together would burn a white wall out: each gives less the more neighbours it has within four metres
     if (hot(l)) { if (all) this.suma(r, 1); else r.t = 9; }
   }
   quita(l) { const r = this.recs.get(l); if (r.on) { this.suma(r, -1); this.manda(r); } this.recs.delete(l); }
 
   /** Puts a lamp into the sums, or takes it out with the same numbers. */
   suma(r, sign) {
-    const { o, s, acc, n } = this, [nx, ny, nz] = n; if (sign > 0) { C.set(r.l.color ?? 0xffb45e); const k = (r.l.intensity ?? 1) * 16 / PI * MUCH * r.den * K; r.a = [C.r * k, C.g * k, C.b * k]; r.on = true; } else r.on = false; const [cr, cg, cb] = r.a;
+    const { o, s, acc, n } = this, [nx, ny, nz] = n; if (sign > 0) { C.set(r.l.color ?? 0xffb45e); const k = (r.l.intensity ?? 1) * 16 / PI * MUCH * r.den * K; r.a = [C.r * k, C.g * k, C.b * k]; r.on = true;
+      // the pool of light on the floor under it, as in js/gfx.js: it goes into the air just over the floor, so whoever stands there has it on their shoes
+      const l = r.l, g = l.ground ?? 0, h = max(0.5, r.y - g), I = l.intensity ?? 1; r.g = g + 0.42; r.p = g < -40 ? 0 : min(min(11, max(2.5, h * 2.6)) * (0.8 + 0.4 * I), (l.reach ?? 9) * 2) / 2; const q = 0.85 * min(1.2, max(0.25, 3.5 / h)) * I * K; r.b = [C.r * q, C.g * q, C.b * q]; } else r.on = false; const [cr, cg, cb] = r.a, [br, bg, bb] = r.b;
     const R = r.R, R2 = R * R, lo = [0, 1, 2].map(i => max(0, floor(([r.x, r.y, r.z][i] - R - o[i]) / s[i]))), hi = [0, 1, 2].map(i => min(n[i], ceil(([r.x, r.y, r.z][i] + R - o[i]) / s[i]))); r.box = [...lo, ...hi];
     const f = this.seen.get(key(r.x, r.y, r.z)), D = f && this.file.data, fx = f ? f[4] : 0, fy = f ? f[5] : 0, fz = f ? f[6] : 0, wx = f ? f[7] : 0, wy = f ? f[8] : 0, wz = f ? f[9] : 0, at = f ? f[3] : 0;
-    for (let z = lo[2]; z < hi[2]; z++) { const dz = o[2] + (z + 0.5) * s[2] - r.z; for (let y = lo[1]; y < hi[1]; y++) { const dy = o[1] + (y + 0.5) * s[1] - r.y, q = dz * dz + dy * dy; if (q >= R2) continue; let i = ((z * ny + y) * nx + lo[0]) * 3, dx = o[0] + (lo[0] + 0.5) * s[0] - r.x;
+    for (let z = lo[2]; z < hi[2]; z++) { const dz = o[2] + (z + 0.5) * s[2] - r.z; for (let y = lo[1]; y < hi[1]; y++) { const dy = o[1] + (y + 0.5) * s[1] - r.y, q = dz * dz + dy * dy; if (q >= R2) continue; const low = r.p > 0.3 ? max(0, 1 - abs(r.y + dy - r.g) / 0.95) * sign : 0; let i = ((z * ny + y) * nx + lo[0]) * 3, dx = o[0] + (lo[0] + 0.5) * s[0] - r.x;
       const row = f && z >= fz && z < fz + wz && y >= fy && y < fy + wy ? at + ((z - fz) * wy + y - fy) * wx - fx : -1;
       for (let x = lo[0]; x < hi[0]; x++, i += 3, dx += s[0]) { const d = q + dx * dx; if (d >= R2) continue; let v = 1; if (f) { v = row < 0 || x < fx || x >= fx + wx ? 0 : D[row + x] * 0.25; if (!v) continue; }
-        const k = v * FALL[d / R2 * 1024 | 0] * max(d, 0.5) ** (-FAR / 2) * sign; acc[i] += round(k * cr); acc[i + 1] += round(k * cg); acc[i + 2] += round(k * cb); } } }
+        const k = v * FALL[d / R2 * 1024 | 0] * max(d, 0.5) ** (-FAR / 2) * sign; if (low) { const t = sqrt(dz * dz + dx * dx) / r.p; if (t < 1) { const m = v * low * (1 - t) * (1 - t); acc[i] += round(m * br); acc[i + 1] += round(m * bg); acc[i + 2] += round(m * bb); } } acc[i] += round(k * cr); acc[i + 1] += round(k * cg); acc[i + 2] += round(k * cb); } } }
   }
   /** Sums into the numbers of the picture, for a part of the grid. */
   pinta(x0, y0, z0, x1, y1, z1) {
-    const { acc, px, n: [nx, ny] } = this; for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) { let i = (z * ny + y) * nx + x0, a = i * 3, p = i * 4; for (let x = x0; x < x1; x++, a += 3, p += 4) { px[p] = CODE[acc[a]]; px[p + 1] = CODE[acc[a + 1]]; px[p + 2] = CODE[acc[a + 2]]; } }
+    const { acc, px, n: [nx, ny, nz] } = this; for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) { let i = (z * ny + y) * nx + x0, a = i * 3, p = i * 4; for (let x = x0; x < x1; x++, a += 3, p += 4) { px[p] = CODE[acc[a]]; px[p + 1] = CODE[acc[a + 1]]; px[p + 2] = CODE[acc[a + 2]]; } }
     if (this.solid) for (let c = 0; c < 3; c++) this.rellena(px, c, x0, y0, z0, x1, y1, z1);
+    for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) { const all = !z || !y || z === nz - 1 || y === ny - 1; for (let x = x0; x < x1; x++) if (all || !x || x === nx - 1) { const p = ((z * ny + y) * nx + x) * 4; px[p] = px[p + 1] = px[p + 2] = 0; px[p + 3] = 255; } }   // beyond the last boxes of air no lamp arrives, and the sun does
   }
-  /** What falls inside a wall takes the light of the air next to it, or walls would show a dark edge. 1: inside; 2: inside, with air beside it. */
+  /** What falls inside a wall takes the light of the air next to it, or walls would show a dark edge. The file says how deep: 2 with air beside it, 3 behind those, 4 behind them; 1: deeper. */
   rellena(px, c, x0 = 0, y0 = 0, z0 = 0, x1 = this.n[0], y1 = this.n[1], z1 = this.n[2]) {
-    const S = this.solid, [nx, ny, nz] = this.n, step = nx * ny; if (!S) return; for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) for (let x = x0, i = (z * ny + y) * nx + x0; x < x1; x++, i++) { if (S[i] !== 2) continue; let s = 0, w = 0;
-      for (let c2 = max(0, z - 1); c2 <= min(nz - 1, z + 1); c2++) for (let b = max(0, y - 1); b <= min(ny - 1, y + 1); b++) for (let a = max(0, x - 1); a <= min(nx - 1, x + 1); a++) { const j = (c2 * ny + b) * nx + a; if (S[j]) continue; const k = 1 / (1 + 3 * (abs(a - x) + abs(b - y) + abs(c2 - z) - 1)); s += px[j * 4 + c] * k; w += k; } px[i * 4 + c] = w ? s / w : 0; }
+    const S = this.solid, [nx, ny, nz] = this.n, step = nx * ny; if (!S) return; for (let deep = 2; deep < 5; deep++) for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) for (let x = x0, i = (z * ny + y) * nx + x0; x < x1; x++, i++) { if (S[i] !== deep) continue; let s = 0, w = 0;
+      for (let c2 = max(0, z - 1); c2 <= min(nz - 1, z + 1); c2++) for (let b = max(0, y - 1); b <= min(ny - 1, y + 1); b++) for (let a = max(0, x - 1); a <= min(nx - 1, x + 1); a++) { const j = (c2 * ny + b) * nx + a; if (S[j] === 1 || S[j] >= deep) continue; const k = 1 / (1 + 3 * (abs(a - x) + abs(b - y) + abs(c2 - z) - 1)); s += px[j * 4 + c] * k; w += k; } px[i * 4 + c] = w ? s / w : 0; }
   }
   /** Sends the part of the grid that a lamp reaches. */
   manda(r) {
