@@ -1,0 +1,22 @@
+# Anvil on its stump, with the hammer left on it and tongs against the wood. The stump stands on 0, the horn looks to +X; 0.74 high
+S = 40 if LOD==0 else (16 if LOD==1 else 8)
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def rim(k,q) = [((0.215*k+0.010*sin(i*2*pi*3/S+q)+0.007*sin(i*2*pi*7/S+q*2))*cos(2*pi*i/S),(0.205*k+0.010*sin(i*2*pi*3/S+q)+0.007*sin(i*2*pi*7/S+q*2))*sin(2*pi*i/S)) for i in range(S)]
+_st = loft([(0,rim(1.06,0)),(0.05,rim(1.03,0.1)),(0.25,rim(0.98,0.2)),(0.43,rim(0.98,0.3)),(0.452,rim(0.955,0.3)),(0.458,rim(0.9,0.3))])
+_cr = [box(0.2,0.006,0.03,at=(0.12,0,0.455)) | rot(0,0,a) for a in [20,95,170,250,310]]
+tocon = wood(_st | cut(union(_cr)) if LOD==0 else _st)
+_hoops = [loft([(z-0.02,rim(1.0,0.2)),(z-0.018,rim(1.025,0.2)),(z+0.018,rim(1.025,0.2)),(z+0.02,rim(1.0,0.2))]) for z in [0.12,0.36]]
+# anvil: feet, waist, face with its square hole, horn
+_bd = loft([(0.455,rect2d(0.27,0.19,r=0.02,segs=3)),(0.485,rect2d(0.27,0.19,r=0.02,segs=3)),(0.51,rect2d(0.2,0.13,r=0.03,segs=3)),(0.545,rect2d(0.15,0.095,r=0.03,segs=3)),(0.58,rect2d(0.17,0.095,r=0.025,segs=3)),(0.615,rect2d(0.25,0.105,r=0.012,segs=3))])
+_fc = box(0.36,0.112,0.075,at=(-0.03,0,0.652)) | bevel(sharp,0.004,segs=2)
+_hn = loft([(0,ellipse2d(0.034,0.052,segs=S//2)),(0.07,ellipse2d(0.031,0.047,segs=S//2)),(0.14,ellipse2d(0.023,0.034,segs=S//2)),(0.19,ellipse2d(0.013,0.018,segs=S//2)),(0.208,ellipse2d(0.004,0.006,segs=S//2))]) | rot(0,90,0) | deform("shear",axis=x,factor=0.14,dir=z)
+_an = _bd | add(_fc) | add(_hn | move(0.145,0,0.646))
+_ho = [box(0.022,0.022,0.12,at=(-0.165,0,0.68)), cyl(0.007,0.12,segs=12,at=(-0.12,0.03,0.68))]
+# hammer lying on the face
+_hm = union([box(0.034,0.034,0.11) | bevel(all,0.006,segs=2), cyl(0.0185,0.016,segs=16,at=(0,0,-0.058))]) | rot(90,0,0) | move(-0.03,-0.02,0.7065)
+# tongs: two jaws crossed on a rivet
+def arm(s) = tube(bezier([(s*0.022,0,0.0),(s*0.02,0,0.2),(s*0.012,0,0.33),(-s*0.004,0,0.40),(-s*0.026,0,0.44),(-s*0.008,0,0.50)],segs=16 if LOD==0 else 5),r=0.0066,segs=8 if LOD==0 else 4)
+_tg = union([arm(-1) | move(0,-0.004,0), arm(1) | move(0,0.004,0), cyl(0.011,0.024,segs=12,axis=y,at=(0,0,0.403))]) | rot(-13,0,0) | move(0.09,-0.342,0.007)
+hierro_ = iron(union(_hoops + [_an | cut(union(_ho))] + [_hm, _tg] if LOD==0 else (_hoops + [_an] + [_hm, _tg] if LOD==1 else [_an,_hoops[0],_hoops[1]])))
+mango = wood(union([loft([(0,ellipse2d(0.010,0.013,segs=12)),(0.09,ellipse2d(0.009,0.012,segs=12)),(0.24,ellipse2d(0.012,0.016,segs=12)),(0.27,ellipse2d(0.009,0.012,segs=12))]) | rot(0,-86,0) | move(-0.015,-0.02,0.7065)]) if LOD<2 else box(0.24,0.024,0.02,at=(-0.14,-0.02,0.71)))

@@ -1,0 +1,14 @@
+# A Hanukkah lamp of brass as they were made in old Spain, to hang or stand, 0.26 wide, 0.23 high, 0.07 deep, on 0, its front to -Y: a back plate with a round window and horseshoe arches cut through, eight little oil wells in a row with their lips, the ninth higher at one side
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+G = LOD==0
+S = 6 if G else 2
+_sh = fillet2d([(-0.13,0.0,0.004),(0.13,0.0,0.004),(0.13,0.12,0.01),(0.1,0.135,0.01),(0.085,0.17,0.012),(0.04,0.19,0.01),(0,0.235,0.012),(-0.04,0.19,0.01),(-0.085,0.17,0.012),(-0.1,0.135,0.01),(-0.13,0.12,0.01)],segs=S)
+_pl = extrude2d(_sh,-0.0022,0.0022,plane="xz")
+_ar = [union([cyl(0.0105,0.03,segs=20,axis=y,at=(x,0,0.082)), box(0.0145,0.03,0.03,at=(x,0,0.063))]) for x in [-0.104,-0.078,-0.052,-0.026,0,0.026,0.052,0.078,0.104]]
+_ro = [cyl(0.008,0.03,segs=14,axis=y,at=(0.024*cos(pi*i/3),0,0.148+0.024*sin(pi*i/3))) for i in range(6)] + [cyl(0.0075,0.03,segs=14,axis=y,at=(0,0,0.148)), cyl(0.0055,0.03,segs=12,axis=y,at=(0,0,0.207))]
+_pl = _pl | cut(union(_ar + _ro)) if G else _pl
+_wl = [revolve([(0,0.012),(0.008,0.012),(0.0125,0.017),(0.0135,0.026),(0.0122,0.0262),(0.011,0.019),(0,0.016)],segs=16 if G else 8) | move(-0.098+0.028*i,-0.028,0.006) for i in range(8)]
+_tr = [box(0.236,0.05,0.004,at=(0,-0.027,0.0165)), box(0.236,0.003,0.012,at=(0,-0.0515,0.0205)), box(0.003,0.05,0.012,at=(-0.1165,-0.027,0.0205)), box(0.003,0.05,0.012,at=(0.1165,-0.027,0.0205))]
+_ft = [box(0.008,0.055,0.015,at=(s*0.1,-0.026,0.0075)) for s in [-1,1]]
+_sm = [revolve([(0,0.0),(0.008,0.0),(0.0125,0.005),(0.0135,0.014),(0.0122,0.0142),(0.011,0.007),(0,0.004)],segs=16 if G else 8) | move(0.105,-0.024,0.112), box(0.006,0.024,0.004,at=(0.105,-0.011,0.112))]
+bronce_ = brass(union([_pl] + _wl + _tr + _ft + _sm))

@@ -3,7 +3,7 @@
 // far away, and what a phone draws at hand) and l (far away on a phone; phones also have their own small sheet, assets/props/s, and their meshes gzipped: _l.glbz).
 import * as THREE from 'three';
 import { Q } from './core.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fine, half, plain, level, plainOf, Malla, dice, cuboid, wear } from './fino.js';
 
 const { min } = Math;
@@ -19,6 +19,30 @@ export async function cargaObjetos(M, pic, name, size, small) {
   g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, G = new THREE.BufferGeometry(), T = q.attributes._tinta, f = (a, k) => { const out = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(out, k); };
     G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld);
     if (T) G.userData.tinta = Uint8Array.from({ length: n }, (_, i) => T.getX(i) > 0.5 ? 1 : 0); (M.objetos[o.name.slice(0, -2)] ??= { sheet: name })[o.name.at(-1)] = G; });
+}
+
+/** The solid shapes written in Sculta (tools/sculta: chests, tools, locks) into M.formas: name -> material -> { f, m, l }. They have no sheet of their own: they wear the materials of js/mats.js, their uv in metres. */
+export async function cargaFormas(M, small) {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('../vendor/three-addons/loaders/GLTFLoader.js'), import('../vendor/three-addons/libs/meshopt_decoder.module.js')]), gl = new GLTFLoader(), at = n => new URL('../assets/props/' + n, import.meta.url).href; gl.setMeshoptDecoder(MeshoptDecoder);
+  const g = small ? await unzip(at('s/formas_l.glbz')).then(b => gl.parseAsync(b, '')) : await gl.loadAsync(at('formas_f.glb')); if (!M.formas) Object.defineProperty(M, 'formas', { value: {} });
+  g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const q = o.geometry, n = q.attributes.position.count, G = new THREE.BufferGeometry(), f = (a, k, by = 1, less = 0) => { const out = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) out[i * k + j] = (a.getComponent(i, j) - less) * by; return new THREE.BufferAttribute(out, k); };
+    G.setAttribute('position', f(q.attributes.position, 3)); G.setAttribute('normal', f(q.attributes.normal, 3)); G.setAttribute('uv', f(q.attributes.uv, 2, 8, 0.25)); G.setIndex([...q.index.array]); G.applyMatrix4(o.matrixWorld);
+    const [, name, mat, lv] = /^(.+?)[._]?((?:maderaClara|madera|hierro|bronce|oro|plata|piedra|marmol|barro|cal|negro|cuerda|almagra|naranja|hoja|ceramica|vidrio|ladrillo|losa|tronco))_(.)$/.exec(o.name) ?? []; if (name) ((M.formas[name] ??= {})[mat] ??= {})[lv] = G; });
+}
+/** put(b, name, x, y, z, rx, ry, rz, s, { step, as }): a shape of tools/sculta into a builder; step 1 a level lighter, as { madera: M.maderaClara } other materials for its parts. false: not loaded. */
+export function formas(M) {
+  const F = M.formas ?? {}; return { has: n => !!F[n], size(n) { const B = new THREE.Box3(), q = new THREE.Box3(); for (const g of Object.values(F[n] ?? {})) { const e = g.f ?? g.m ?? g.l; e.computeBoundingBox(); B.union(q.copy(e.boundingBox)); } return B; }, put(b, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, { step = 0, as = {} } = {}) { const o = F[n]; if (!o) return false; const L = level() <= 2 ? plain() || level() < 2 ? 'l' : 'ml' : plain() ? 'ml' : 'fml';
+    for (const [m, g] of Object.entries(o)) { const k = [...L].filter(c => g[c]), q = g[k[min(step, k.length - 1)]]; if (q && (as[m] ?? M[m])) b.add(as[m] ?? M[m], q.clone(), x, y, z, rx, ry, rz, s); } return true; } };
+}
+
+/** Laid rope along the points P (they are followed as they come), r its half thickness: three strands that wind round each other, their hollows deep enough to be seen. sides 6: plain and light. */
+export function cabo(P, r, { sides = 12, step = 0.6, lay = 7 } = {}) {
+  const V = P.map(p => new THREE.Vector3(...p)), pos = [], nor = [], uv = [], idx = [], T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), q = new THREE.Vector3(), L = [0], fine = sides > 7; for (let i = 1; i < V.length; i++) L.push(L[i - 1] + V[i].distanceTo(V[i - 1]));
+  const all = L.at(-1), n = fine ? Math.max(2, Math.round(all / (r * step))) : V.length - 1, at = (d, o) => { let i = 1; while (i < V.length - 1 && L[i] < d) i++; return o.copy(V[i - 1]).lerp(V[i], (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])); }, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { const d = fine ? all * i / n : L[i]; at(d, c); T.copy(at(Math.min(all, d + r), a)).sub(at(Math.max(0, d - r), b)).normalize(); if (!i) N.set(0, 1, 0).cross(T).lengthSq() < 0.01 ? N.set(1, 0, 0) : N.set(0, 1, 0); N.addScaledVector(T, -N.dot(T)).normalize(); B.crossVectors(T, N);
+    for (let j = 0; j <= sides; j++) { const t = j / sides * 6.2832, w = 3 * (t - 6.2832 * d / (r * lay)), k = fine ? 1 - 0.2 * Math.pow(0.5 - 0.5 * Math.cos(w), 1.6) : 0.93, s = fine ? 0.62 * Math.sin(w) * 0.5 : 0; q.set(0, 0, 0).addScaledVector(N, Math.cos(t)).addScaledVector(B, Math.sin(t)); pos.push(c.x + q.x * r * k, c.y + q.y * r * k, c.z + q.z * r * k); a.copy(q).addScaledVector(N, Math.sin(t) * s).addScaledVector(B, -Math.cos(t) * s).normalize(); nor.push(a.x, a.y, a.z); uv.push(j / sides * 6.2832 * r, d); } }
+  const w = sides + 1; for (let i = 0; i < n; i++) for (let j = 0; j < sides; j++) { const k = i * w + j; idx.push(k, k + 1, k + w + 1, k, k + w + 1, k + w); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
 }
 
 const STEPS = { ultra: 'ufml', high: 'ufml', med: 'fml' };   // from the best to the lightest; what a level lacks is left out
@@ -124,4 +148,28 @@ export function gastada(name, [w, h, d], pos) {
   const g = cuboid(w, h, d, Math.min(wear(name) * (long > 0.5 ? 1.3 : 1), thin * 0.28)), U = g.attributes.uv, N = g.attributes.normal, P = g.attributes.position, a = dice(pos[0], pos[1], pos[2]) * 3, c = dice(pos[2], pos[0], pos[1]) * 3;
   for (let i = 0; i < U.count; i++) if (wood) U.setXY(i, U.getX(i) + a, U.getY(i) + c); else if (Math.abs(N.getX(i)) > 0.5) U.setXY(i, P.getZ(i), P.getY(i)); else if (Math.abs(N.getY(i)) > 0.5) U.setXY(i, P.getX(i), P.getZ(i)); else U.setXY(i, P.getX(i), P.getY(i));
   return g;
+}
+
+/** Smooth noise -1..1 in space. */
+function ruido(x, y, z, k) { const i = Math.floor(x), j = Math.floor(y), l = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - l), q = (a, b, c) => dice(i + a + k * 7, j + b - k * 3, l + c + k), m = (a, b, t) => a + (b - a) * t;
+  return m(m(m(q(0, 0, 0), q(1, 0, 0), u), m(q(0, 1, 0), q(1, 1, 0), u), v), m(m(q(0, 0, 1), q(1, 0, 1), u), m(q(0, 1, 1), q(1, 1, 1), u), v), w) * 2 - 1; }
+/** A squared stone that fell from a wall, w x h x d round its middle: its edges worn, a corner or two broken off along rough planes, its faces not quite flat. cuts: how many breaks. */
+export function sillarRoto(w, h, d, seed = 1, { cuts = 2, grano = 1 } = {}) {
+  const H = [w / 2, h / 2, d / 2], r = Math.min(0.03, Math.min(w, h, d) * 0.12), n = plain() ? 1 : half() ? 2 : Q.detail >= 5 ? 9 : 6, D = k => dice(seed, k * 1.7, 0.9), P = [], U = [], I = [], C = [];
+  for (let k = 0; k < cuts; k++) { const s = [D(k + 1) < 0.5 ? -1 : 1, D(k + 11) < (k ? 0.5 : 0.15) ? -1 : 1, D(k + 21) < 0.5 ? -1 : 1], v = s.map((q, i) => q * (0.35 + D(k * 3 + i + 31)) / H[i]), l = Math.hypot(...v), N = v.map(q => q / l), far = N.reduce((a, q, i) => a + Math.abs(q) * H[i], 0); C.push([N, far * (k ? 0.74 + 0.16 * D(k + 41) : 0.58 + 0.2 * D(k + 41))]); }
+  const g1 = L => { const o = [-L, -L + r]; for (let i = 1; i < n; i++) o.push((-1 + 2 * i / n) * (L - r)); o.push(L - r, L); return plain() ? [-L, L] : o; }, a0 = D(61) * 3, b0 = D(62) * 3;
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const p = (a + 1) % 3, q = (a + 2) % 3, A = g1(H[p]), B = g1(H[q]), i0 = P.length / 3; for (const y of B) for (const x of A) { const t = [0, 0, 0]; t[a] = s * H[a]; t[p] = x; t[q] = y; const inn = t.map((c, i) => Math.max(-H[i] + r, Math.min(H[i] - r, c))), e = t.map((c, i) => c - inn[i]), l = Math.hypot(...e) || 1; let o = inn.map((c, i) => c + e[i] / l * r); const uv = a === 0 ? [o[2], o[1]] : a === 1 ? [o[0], o[2]] : [o[0], o[1]];
+      if (!plain()) { const k = ruido(o[0] * 5 + seed, o[1] * 5, o[2] * 5, 1) * 0.011 * grano; o = o.map((c, i) => c + e[i] / l * k); }
+      for (const [N, c] of C) { const m = N[0] * o[0] + N[1] * o[1] + N[2] * o[2] - c; if (m > 0) { const k = plain() ? 0 : (ruido(o[0] * 7, o[1] * 7 + seed, o[2] * 7, 2) * 0.55 + ruido(o[0] * 19, o[1] * 19, o[2] * 19 + seed, 3) * 0.3) * 0.045 * Math.min(1, m * 22) * grano; o = o.map((x, i) => x - N[i] * (m - k)); } } P.push(...o); U.push(uv[0] + a0, uv[1] + b0); }
+    for (let j = 0; j < B.length - 1; j++) for (let i = 0; i < A.length - 1; i++) { const c = i0 + j * A.length + i, m = A.length; if (s > 0) I.push(c, c + 1, c + m + 1, c, c + m + 1, c + m); else I.push(c, c + m + 1, c + 1, c, c + m, c + m + 1); } }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); g = toCreasedNormals(g, 0.62); return mergeVertices(g, 1e-4);
+}
+/** A blanket over a bed: w across (X), l along (Z), hanging down by `cae` at both sides and at the foot (+Z); y 0 is the top of the mattress. One uv square to every `paso` metres, so that a woven pattern keeps its size. */
+export function colcha(w, l, cae, seed = 1, paso = 0.5) {
+  const g = new Malla(4096), low = plain() || half(), k = low ? 2 : 6, f = seed * 1.3, along = l + cae, across = w + cae * 2, nu = Math.max(1, Math.round(across / paso)), nv = Math.max(1, Math.round(along / paso)), R = 0.05;
+  const bend = (t, L) => { const m = Math.abs(t) - L; if (m <= -R) return [t, 0]; const s = Math.sign(t), q = R * Math.PI / 2, a = Math.min(1, (m + R) / q) * Math.PI / 2; return m + R <= q ? [s * (L - R + Math.sin(a) * R), -(1 - Math.cos(a)) * R] : [s * L, -R - (m + R - q)]; };
+  const at = (a, b) => { const x0 = (a - 0.5) * across, z0 = b * along - l / 2, [x, yx] = bend(x0, w / 2), [z, yz] = z0 > 0 ? bend(z0, l / 2) : [z0, 0], hang = Math.min(1, -(yx + yz) / 0.15), y = Math.max(yx, -cae) + Math.max(yz, -cae), fold = 0.016 * Math.sin((yx < yz ? z0 : x0) * 17 + f) * hang + 0.008 * Math.sin((yx < yz ? z0 : x0) * 31 + f * 2) * hang, top = (1 - hang) * (0.012 * Math.sin(x0 * 5 + f) * Math.sin(z0 * 3.4 + f * 1.7) + 0.005 * Math.sin(x0 * 13 + z0 * 9 + f));
+    return [x + (yx < -R ? Math.sign(x0) * (0.012 + fold) : 0), Math.max(y, -cae) + top + 0.01 + (hang > 0.9 ? 0.012 * Math.sin(x0 * 9 + z0 * 7 + f) : 0), z + (yz < -R ? 0.012 + fold : 0)]; };
+  const e = 0.002; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const i0 = g.nv; g.room((k + 1) * (k + 1), k * k * 6); for (let b = 0; b <= k; b++) for (let a = 0; a <= k; a++) { const u = (i + a / k) / nu, v = (j + b / k) / nv, p = at(u, v), q = at(u + e, v), r = at(u, v + e), A = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], B = [r[0] - p[0], r[1] - p[1], r[2] - p[2]]; g.v(...p, B[1] * A[2] - B[2] * A[1], B[2] * A[0] - B[0] * A[2], B[0] * A[1] - B[1] * A[0], a / k, b / k); } g.grid(i0, k + 1, k + 1, true); }
+  return g.geometry();
 }

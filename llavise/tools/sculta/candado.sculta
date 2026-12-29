@@ -1,0 +1,21 @@
+# A locksmith's padlock hanging from its shackle: 0.15 wide; the middle of its body at 0, its face to -Y. Its body is of bronze and may be of iron (as: { bronce: M.hierro })
+S = 48 if LOD==0 else (16 if LOD==1 else 9)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def body(m) = m | mat("bronce",color=(0.5,0.35,0.2),metallic=0.9,roughness=0.5)
+def brass(m) = m | mat("oro",color=(0.75,0.55,0.2),metallic=1,roughness=0.4)
+# body: two dished plates held by a band, a little fuller below
+def oval(k) = [(k*0.073*cos(2*pi*i/S)*(1-0.10*sin(2*pi*i/S)), k*0.074*sin(2*pi*i/S)-0.004) for i in range(S)]
+_b = loft([(-0.030,oval(0.80)),(-0.027,oval(0.93)),(-0.0225,oval(0.985)),(-0.0195,oval(1.0)),(-0.0185,oval(0.955)),(0.0185,oval(0.955)),(0.0195,oval(1.0)),(0.0225,oval(0.985)),(0.027,oval(0.93)),(0.030,oval(0.80))] if LOD==0 else [(-0.029,oval(0.84)),(-0.02,oval(1)),(0.02,oval(1)),(0.029,oval(0.84))]) | rot(90,0,0)
+_key = union([cyl(0.0062,0.04,segs=14,axis=y,at=(0,-0.03,0.004)), box(0.0052,0.04,0.024,at=(0,-0.03,-0.009))])
+cuerpo = body(_b | cut(_key) if LOD==0 else _b)
+# shackle: thick bar with a collar at each leg, one of them the hinge
+_arc = [(0.043*cos(pi*i/(14 if LOD==0 else 6)),0,0.082+0.046*sin(pi*i/(14 if LOD==0 else 6))) for i in range((14 if LOD==0 else 6)+1)]
+_a = tube([(0.043,0,0.045)] + _arc + [(-0.043,0,0.045)], r=0.0098, segs=14 if LOD==0 else (7 if LOD==1 else 4))
+_c = [cyl(0.0145,0.011,segs=S//2,at=(x,0,0.064)) | bevel(sharp,0.002) for x in [-0.043,0.043]] if LOD==0 else []
+_h = [cyl(0.011,0.034,segs=14,axis=y,at=(-0.043,0,0.079))] if LOD==0 else []
+asa = iron(union([_a] + _c + _h))
+# rivets round the rim, a shield of brass round the keyhole and its little cover swung aside
+_r = [sphere(0.0042,segs=10,rings=5,at=(0.058*cos(2*pi*(i+0.5)/8),-0.0275,0.056*sin(2*pi*(i+0.5)/8)-0.004)) for i in range(8)]
+_sh = extrude2d([(0,0.024),(0.012,0.022),(0.017,0.012),(0.016,-0.006),(0.009,-0.02),(0,-0.030),(-0.009,-0.02),(-0.016,-0.006),(-0.017,0.012),(-0.012,0.022)] | fillet2d(0.004),-0.0325,-0.029,plane="xz")
+_co = union([cyl(0.0032,0.008,segs=10,axis=y,at=(0,-0.033,0.0185)), loft([(0,ellipse2d(0.0062,0.0012,segs=12)),(0.022,ellipse2d(0.0095,0.0012,segs=12)),(0.03,ellipse2d(0.006,0.0012,segs=12))]) | rot(180,0,0) | rot(0,-52,0) | move(0,-0.0345,0.0185)])
+escudo = brass(union([_sh | cut(_key)] + [_co] + _r) if LOD==0 else (_sh if LOD==1 else box(0.03,0.004,0.045,at=(0,-0.03,-0.003))))

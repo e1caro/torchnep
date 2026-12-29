@@ -1,0 +1,16 @@
+# The wooden post the Office ties its tape to, 0.5 wide, 1.35 high, on 0: two crossed feet, four struts, a post with its corners cut back and a pointed top, two staples of iron at 0.62 and 1.2
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+G = LOD==0
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+def oc(h,c) = [(-h+c,-h),(h-c,-h),(h,-h+c),(h,h-c),(h-c,h),(-h+c,h),(-h,h-c),(-h,-h+c)]
+_f1 = bv(box(0.52,0.08,0.055,at=(0,0,0.0475)),0.005)
+_f2 = bv(box(0.08,0.52,0.055,at=(0,0,0.0995)),0.005)
+_ft = [box(0.07,0.078,0.02,at=(s*0.215,0,0.01)) for s in [-1,1]] + [box(0.078,0.07,0.072,at=(0,s*0.215,0.036)) for s in [-1,1]]
+_ps = loft([(0.05,oc(0.045,0.002)),(0.38,oc(0.045,0.002)),(0.4,oc(0.045,0.012)),(1.2,oc(0.044,0.012)),(1.22,oc(0.044,0.002)),(1.29,oc(0.044,0.002)),(1.35,oc(0.012,0.001))]) | rot(0,0.5,0)
+_sr = [bv(box(0.3,0.04,0.028),0.003) | rot(0,-52,0) | move(-0.125,0,0.187) | rot(0,0,90*i) | move(0,0,0.0 if i%2==0 else 0.052) for i in range(4)] if LOD<2 else []
+madera_ = wood(union([_ps] + _ft + _sr + [_f1])) if LOD==2 else wood(union([_ps] + _ft + _sr + [_f1,_f2]))
+pie = wood(_f2)
+_st = [tube([(0.012,-0.04,z+0.018),(0.012,-0.056,z+0.018),(0.012,-0.056,z-0.018),(0.012,-0.04,z-0.018)],r=0.003,segs=6) for z in [0.62,1.2]] if G else []
+_nl = [cyl(0.006,0.004,segs=8,at=(x,y,0.128)) for (x,y) in [(-0.02,0.065),(0.02,0.08),(-0.02,-0.08),(0.02,-0.065)]] if G else []
+grapas = iron(union(_st + _nl)) if G else iron(box(0.03,0.01,0.05,at=(0.012,-0.046,1.2)))

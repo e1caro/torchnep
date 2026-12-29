@@ -1,0 +1,42 @@
+# A water-seller's kiosk of the Alameda round a tiled counter 2.6 x 1.9 and 1.055 high (left for the game): marble top, plinth, four cast-iron columns, an eight-sided roof of zinc with standing seams and a fretted edge, a finial; on the counter a tray with glasses upside down, bottles of aniseed, oranges in a dish, sugar. Front to -Y
+def stone(m) = m | mat("marmol",color=(0.85,0.84,0.8),roughness=0.4)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def zinc(m) = m | mat("tronco",color=(0.5,0.53,0.55),metallic=0.5,roughness=0.5)
+def glass(m) = m | mat("hoja_liso",color=(0.12,0.28,0.12),roughness=0.2)
+def white(m) = m | mat("ceramica_liso",color=(0.85,0.87,0.88),roughness=0.2)
+def metal(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.35)
+def orange(m) = m | mat("naranja",color=(0.95,0.5,0.1),roughness=0.6)
+G = LOD==0
+N = 32 if G else (14 if LOD==1 else 8)
+S = 3 if G else 1
+_tp = loft([(1.056,rect2d(2.68,1.98,r=0.03,segs=S)),(1.07,rect2d(2.74,2.04,r=0.04,segs=S)),(1.082,rect2d(2.78,2.08,r=0.05,segs=S)),(1.098,rect2d(2.9,2.2,r=0.07,segs=S)),(1.112,rect2d(2.92,2.22,r=0.075,segs=S)),(1.132,rect2d(2.92,2.22,r=0.075,segs=S)),(1.14,rect2d(2.89,2.19,r=0.07,segs=S))])
+_pl = loft([(0,rect2d(2.7,2.0,r=0.02,segs=1)),(0.1,rect2d(2.7,2.0,r=0.02,segs=1)),(0.125,rect2d(2.62,1.92,r=0.01,segs=1))])
+marmol_ = stone(union([_tp,_pl]))
+_cl = [(0,1.141),(0.075,1.141),(0.075,1.16),(0.05,1.175),(0.058,1.2),(0.036,1.225),(0.036,1.32),(0.048,1.335),(0.036,1.35),(0.03,2.05),(0.026,2.62),(0.038,2.635),(0.03,2.65),(0.034,2.69),(0.06,2.74),(0.07,2.745),(0.07,2.77),(0,2.77)]
+_co = [revolve(_cl,segs=N if G else 8) | move(sx*1.2,sy*0.85,0) for sx in [-1,1] for sy in [-1,1]]
+_br = [sweep(rect2d(0.012,0.02),[(sx*1.17,sy*0.85,2.44),(sx*1.1,sy*0.85,2.6),(sx*0.94,sy*0.85,2.7),(sx*0.74,sy*0.85,2.735)],up=(0,1,0)) for sx in [-1,1] for sy in [-1,1]] if LOD<2 else []
+_bm = [box(2.52,0.05,0.07,at=(0,sy*0.85,2.8)) for sy in [-1,1]] + [box(0.05,1.65,0.07,at=(sx*1.2,0,2.8)) for sx in [-1,1]]
+# the edge of the roof: a fascia with a fretted hem, eight sides of 1.9 m
+_L = 1.89
+_n = 13 if G else 6
+_hm = [(-_L/2,0.0)] + [p for i in range(_n) for p in [(-_L/2+_L*(i+0.12)/_n,-0.05),(-_L/2+_L*(i+0.3)/_n,-0.105),(-_L/2+_L*(i+0.5)/_n,-0.135),(-_L/2+_L*(i+0.7)/_n,-0.105),(-_L/2+_L*(i+0.88)/_n,-0.05),(-_L/2+_L*(i+1)/_n,-0.03)]] + [(_L/2,0.09),(-_L/2,0.09)]
+_fs = extrude2d(_hm,-0.006,0.006,plane="xz") if LOD<2 else box(_L,0.012,0.16,at=(0,0,0.01))
+_fs = _fs | cut(union([cyl(0.022,0.05,segs=10,axis=y,at=(-_L/2+_L*(i+0.5)/_n,0,-0.07)) for i in range(_n)])) if G else _fs
+_ro = [_fs | move(0,-2.29,2.76) | rot(0,0,45*k+22.5) for k in range(8)]
+hierro_ = iron(union(_co + _br + _bm + _ro))
+def oc(r) = [(r*cos(pi*k/4),r*sin(pi*k/4)) for k in range(8)]
+_rf = [loft([(2.8,oc(2.5)),(2.845,oc(2.52)),(2.86,oc(2.48)),(3.1,oc(1.72)),(3.38,oc(1.0)),(3.66,oc(0.42)),(3.8,oc(0.2)),(3.83,oc(0.23)),(3.86,oc(0.2)),(3.94,oc(0.07))])]
+_sm = [sweep(rect2d(0.022,0.026),[(2.49*cos(pi*k/4),2.49*sin(pi*k/4),2.862),(1.725*cos(pi*k/4),1.725*sin(pi*k/4),3.105),(1.005*cos(pi*k/4),1.005*sin(pi*k/4),3.385),(0.425*cos(pi*k/4),0.425*sin(pi*k/4),3.665),(0.2*cos(pi*k/4),0.2*sin(pi*k/4),3.81)],up=(0,0,1)) for k in range(8)] if LOD<2 else []
+tejado = zinc(union(_rf + _sm))
+_fn = [revolve([(0,3.92),(0.07,3.92),(0.05,3.96),(0.1,4.03),(0.12,4.1),(0.1,4.17),(0.04,4.21),(0.05,4.24),(0.02,4.29),(0.008,4.45),(0,4.46)],segs=N)]
+_ty = [revolve([(0,1.142),(0.2,1.142),(0.215,1.15),(0.222,1.165),(0.217,1.166),(0.208,1.154),(0,1.147)],segs=N) | move(-0.98,0.3,0)]
+_ta = [revolve([(0,1.142),(0.05,1.142),(0.045,1.15),(0.012,1.16),(0.012,1.2),(0.09,1.215),(0.13,1.245),(0.127,1.247),(0.088,1.222),(0,1.21)],segs=N) | move(-1.02,-0.3,0)]
+remate = metal(union(_fn + (_ty + _ta if LOD<2 else [])))
+_va = [revolve([(0,0.105),(0.026,0.105),(0.028,0.1),(0.034,0.002),(0.036,0),(0.0325,0),(0.0305,0.003),(0.0245,0.09),(0,0.092)],segs=20 if G else 8) | move(-0.98+0.078*(i%3-1)+(0.039 if i>=6 else 0),0.3+0.075*(i//3-1),1.1475) for i in range(8)] if LOD<2 else []
+_az = [box(0.034,0.034,0.016,at=(-1.2+0.05*(i%3)+0.01*(i//6),-0.02+0.04*((i//3)%2),1.149+0.0165*(i//6))) | rot(0,0,0) for i in range(8)] if G else []
+vasos = white(union(_va + _az)) if LOD<2 else white(box(0.2,0.2,0.1,at=(-0.98,0.3,1.19)))
+_bo = [(0,0),(0.036,0),(0.04,0.006),(0.04,0.17),(0.034,0.2),(0.016,0.225),(0.0135,0.235),(0.0135,0.285),(0.017,0.287),(0.017,0.3),(0,0.3)]
+_bs = [revolve(_bo,segs=24 if G else 8) | move(x,y,1.141) for (x,y) in ([(-0.62,-0.62),(-0.5,-0.7),(-0.38,-0.6),(-0.25,-0.68)] if LOD<2 else [(-0.45,-0.65)])]
+botellas_ = glass(union(_bs))
+_li = [sphere(0.036,segs=18 if G else 8) | move(-1.02+0.06*cos(1.25*i)*(0 if i==5 else 1),-0.3+0.06*sin(1.25*i)*(0 if i==5 else 1),1.262+(0.05 if i==5 else 0)) for i in range(6)] if LOD<2 else []
+fruta = orange(union(_li)) if LOD<2 else orange(sphere(0.07,segs=6) | move(-1.02,-0.3,1.25))

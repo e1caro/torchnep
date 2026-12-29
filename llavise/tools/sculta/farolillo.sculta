@@ -1,0 +1,10 @@
+# The iron of a hanging lantern for a glass of 0.12 / 0.09 and 0.26 high whose middle is at 0: eight ribs, roof with its chimney and ring, bottom dish
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+G = LOD==0
+S = 8
+_rb = [tube([(0.093*cos(pi*(i+0.5)/4),0.093*sin(pi*(i+0.5)/4),-0.135),(0.124*cos(pi*(i+0.5)/4),0.124*sin(pi*(i+0.5)/4),0.135)],r=0.0055,segs=6 if G else 3) for i in range(8)]
+_rf = [revolve([(0,0.138),(0.15,0.13),(0.172,0.134),(0.172,0.142),(0.15,0.15),(0.075,0.235),(0.06,0.24),(0.06,0.268),(0.075,0.272),(0.072,0.284),(0.03,0.31),(0,0.312)],segs=S)]
+_bt = [revolve([(0,-0.18),(0.018,-0.172),(0.02,-0.16),(0.06,-0.152),(0.1,-0.142),(0.1,-0.132),(0,-0.132)],segs=S)]
+_rg = [tube([(0.026*cos(2*pi*i/14),0,0.335+0.026*sin(2*pi*i/14)) for i in range(15)],r=0.0045,segs=6)] if G else []
+_bn = [revolve([(0.118,0.12),(0.129,0.12),(0.129,0.132),(0.118,0.132),(0.118,0.12)],segs=S), revolve([(0.086,-0.132),(0.098,-0.132),(0.099,-0.12),(0.088,-0.12),(0.086,-0.132)],segs=S)] if G else []
+hierro_ = iron(union(_rb + _rf + _bt + _rg + _bn))
