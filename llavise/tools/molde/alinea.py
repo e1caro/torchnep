@@ -3,7 +3,7 @@ import sys, os, numpy as np, cv2
 g, f, out, src = sys.argv[1:5]; N = 1536; K = ['front', 'left', 'back', 'right']; os.makedirs(os.path.dirname(out), exist_ok=True)
 sheet = cv2.imread(src) if src.endswith('.png') else None
 def cut(k):
-    if sheet is None: im = cv2.imread(f'{src}_{K[k]}.png')
+    if sheet is None: im = cv2.imread(f'{src}_{K[k]}.png' if os.path.exists(f'{src}_{K[k]}.png') else f'{g}_{K[k]}.png')
     else: h = sheet.shape[0] // 2; im = sheet[(k >> 1) * h:(k >> 1) * h + h, (k % 2) * h:(k % 2) * h + h]
     return cv2.resize(im, (N, N), interpolation=cv2.INTER_CUBIC)
 def lum(im, s=1.2):

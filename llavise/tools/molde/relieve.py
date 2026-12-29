@@ -11,10 +11,13 @@ T, a = along(1); B, b = along(0); T = unit(T - Q * (T * Q).sum(-1, keepdims=True
 to = lambda n: np.dstack([(n * T).sum(-1), (n * U).sum(-1), (n * Q).sum(-1)])
 E = np.asarray(Image.open(ours).convert('RGB').resize((N, N), Image.LANCZOS)).astype(np.float32) / 255 * 2 - 1; E[..., 2] = np.sqrt(np.clip(1 - (E[..., :2] ** 2).sum(-1), 0.02, 1))
 g = to(G); m = (W > 0) & fine & (g[..., 2] > 0.25)
-if 'zonas' in o: m &= np.isin(cv2.imread(pin + '_zonas.png', 0) // 40, [int(c) for c in o['zonas']])      # only on these cloths
+if 'zonas' in o: m &= np.isin(cv2.imread(pin + '_zonas.png', 0) // 40, [int(c) for c in o['zonas'].split(',')])      # only on these cloths
+if o.get('malo'):      # what the picture shows there is not this cloth (something hangs over it, or was made up): nor is its shape
+    m &= cv2.imread(pin + '_malo.png', 0) < 128
+    v = np.load(pin + '_W.npy') > 60; m &= cv2.morphologyEx(v.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0      # and only what the pictures see: under another piece, the made shape is that of the piece above
 f = lambda a, s: cv2.GaussianBlur(a * m, (0, 0), s) / (cv2.GaussianBlur(m.astype(np.float32), (0, 0), s) + 1e-4)
 for i, n in enumerate('xy'): p, q = f(g[..., i], 5) - f(g[..., i], 60), f(E[..., i], 5) - f(E[..., i], 60); print(n, 'agrees with ours', round(float(np.corrcoef(p[m], q[m])[0, 1]), 3), 'strength ours', round(float(q[m].std()), 3), 'made', round(float(p[m].std()), 3))
-w = np.clip(cv2.GaussianBlur(cv2.erode(m.astype(np.float32), np.ones((5, 5))), (0, 0), 4) * 1.6 - 0.6, 0, 1)[..., None]; s = lambda a: a / np.maximum(a[..., 2:], 0.2)
+w = np.clip(cv2.GaussianBlur(cv2.erode(m.astype(np.float32), np.ones((9, 9))), (0, 0), 7) * 1.6 - 0.6, 0, 1)[..., None]; s = lambda a: a / np.maximum(a[..., 2:], 0.2)
 hi = s(E)[..., :2] - np.dstack([f(s(E)[..., i], 5) for i in (0, 1)]); a = s(g)[..., :2]; a = (a - float(o.get('flat', 0.7)) * np.dstack([f(a[..., i], 70) for i in (0, 1)])) * float(o.get('deep', 1)) + keep * hi; q = np.linalg.norm(a, axis=-1, keepdims=True); a = a / np.maximum(q, 1e-6) * np.tanh(q / 1.6) * 1.6      # the lie of the whole piece is its own mesh's business
 r = np.dstack([a * w + s(E)[..., :2] * (1 - w), np.ones((N, N))]); r = unit(r); print('covered', round(float((w[..., 0] > 0.5)[ok].mean()), 3))
 Image.fromarray(((r * 0.5 + 0.5).clip(0, 1) * 255 + 0.5).astype(np.uint8)).save(out)

@@ -191,7 +191,7 @@ def model(info, t):
     bk = G("BakeTextureFromVoxel", mesh=uv, voxel_colors=col, texture_size=size, reference_mesh=[shape, 0])
     nor = G("BakeNormalMapFromMesh", low_poly=uv, high_poly=fine, resolution=size, cage_distance=0.02)
     done = G("MeshSmoothNormals", mesh=[G("ApplyTextureToMesh", mesh=uv, base_color=[bk, 0], metallic=[bk, 1], roughness=[bk, 2], normal_map=[nor, 0]), 0])
-    out = G("SaveGLB", mesh=[done, 0], filename_prefix="llv")
+    out = G("SaveGLB", mesh=low if t.get("bare") else [done, 0], filename_prefix="llv")            # bare: the shape alone, for relief: no texture, half the time
     o = run(G, "model " + t["out"])
     return bool(o) and fetch(o, out, HERE / (t["out"] + ".glb"))
 
