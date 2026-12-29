@@ -13,7 +13,7 @@ function round(o, L) {
   for (const q of L) {
     if (q.size[1] < h * 0.6 || Math.abs(q.quat.dot(o.quat)) < 0.99999 || !CUT.test(q.name)) continue; const e = (w - q.size[0]) / 2, c = (d - q.size[2]) / 2; if (e < 0.025 || c < 0.025 || e > 0.3 || c > 0.3 || Math.abs(e - c) > 0.05) continue;
     _v.set(q.pos[0] - o.pos[0], q.pos[1] - o.pos[1], q.pos[2] - o.pos[2]).applyQuaternion(o.inv); if (Math.abs(_v.x) > 0.03 || Math.abs(_v.z) > 0.03) continue; const under = -h / 2 - _v.y + q.size[1] / 2, over = _v.y + q.size[1] / 2 - h / 2;
-    if (Math.max(under, over) < h * 0.55 || q.size[1] < h * 1.6 && Math.abs(Math.max(under, over) - q.size[1]) > 0.03 || _v.y - q.size[1] / 2 > h / 2 + 0.02 || _v.y + q.size[1] / 2 < -h / 2 - 0.02) continue; return { up: over > under, e: Math.min(e, c) };
+    if (Math.max(under, over) < h * 0.55 || q.size[1] < h * 1.6 && Math.abs(Math.max(under, over) - q.size[1]) > 0.03 || _v.y - q.size[1] / 2 > h / 2 + 0.02 || _v.y + q.size[1] / 2 < -h / 2 - 0.02) continue; return { up: over > under && under < h, e: Math.min(e, c) };
   }
   return null;
 }
@@ -62,4 +62,27 @@ export function cajon(MT, w, h, d, seed = 0) {
   }
   const part = new THREE.Group(), far = new THREE.Group(), put = (o, g, m) => { const e = new THREE.Mesh(g, MT[m]); e.castShadow = e.receiveShadow = true; o.add(e); return e; }, mats = two ? ['madera', 'madera'] : ['maderaClara', 'madera'];
   A.forEach((g, i) => put(part, g, mats[i]).scale.set(w / 1.25, h / 1.075, d / 1.25)); put(far, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), mats[0]); part.name = far.name = 'cajon'; part.userData.colliders = [{ type: 'box', size: [w, h, d], pos: [0, h / 2, 0], rotY: 0 }]; plainOf.set(part, { made: new Set([part, ...part.children]), make: () => far }); return part;
+}
+
+const FARDO = new Map();
+/** A pallet with bundles of files piled on it, w x h x d with the pallet: folders of uneven size, tied with string, laid crosswise from one level to the next. */
+export function fardo(MT, w, h, d, seed = 0) {
+  const n = Math.max(3, Math.round((h - 0.14) / 0.29)), key = n + ':' + seed % 3 + ':' + Q.detail; let A = FARDO.get(key);
+  if (!A) {
+    const G = [new Malla(2048), new Malla(2048), new Malla(1024)], W = 0.98, D = 0.92, t = 0.29, few = half(); let k = seed % 3 * 57 + n; const r = () => dice(++k, n, 0.3) - 0.5;
+    // paper: the marks of the plaster drawn out along the sheets, so that the edge of a folder shows its leaves
+    const leaf = (m, sx, sy, sz) => { const g = G[0], i0 = g.nv, u0 = r() * 3, v0 = r() * 3; g.e = m.elements; raw(g, sx, sy, sz); for (let i = i0; i < g.nv; i++) { g.U[i * 2] = u0 + g.U[i * 2] * (i - i0 >> 3 === 1 ? 0.03 : 1.6); g.U[i * 2 + 1] = v0 + g.U[i * 2 + 1] * 0.03; } };
+    const bit = (g, m, sx, sy, sz) => { G[g].e = m.elements; raw(G[g], sx, sy, sz); };
+    for (const z of [-1, 0, 1]) bit(1, at(0, 0.045, z * 0.43), 1.06, 0.09, 0.09); for (let i = 0; i < 6; i++) bit(1, at((i - 2.5) * 0.182 + r() * 0.01, 0.114, 0, r() * 0.02), 0.14, 0.024, 1.0);
+    for (let l = 0; l < n; l++) { const turn = l % 2, a = turn ? 2 : 3, b = turn ? 3 : 2, sx = W / a, sz = D / b;
+      for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) {
+        const x = (i + 0.5) * sx - W / 2 + r() * 0.012, z = (j + 0.5) * sz - D / 2 + r() * 0.012, ry = r() * 0.05, m = few ? 2 : 5, o = new THREE.Matrix4().makeTranslation(x, 0.126 + l * t, z).multiply(new THREE.Matrix4().makeRotationY(ry)); let y = 0; const cut = []; let sum = 0;
+        for (let q = 0; q < m; q++) { cut.push(0.6 + dice(++k, l, 0.9)); sum += cut[q]; }
+        for (const c of cut) { const e = c / sum * (t - 0.008); leaf(o.clone().multiply(at(r() * 0.014, y + e / 2, r() * 0.014, r() * 0.03)), sx - 0.022 - Math.abs(r()) * 0.012, e - 0.004, sz - 0.022 - Math.abs(r()) * 0.012); y += e; }
+        if (!few || l % 2 === 0) for (const [ax, az] of [[1, 0], [0, 1]]) { const L = ax ? sx : sz; for (const s of [-1, 1]) bit(2, o.clone().multiply(at(ax * s * (L / 2 - 0.004), t / 2, az * s * (L / 2 - 0.004))), ax ? 0.007 : 0.009, t, ax ? 0.009 : 0.007); bit(2, o.clone().multiply(at(0, t - 0.003, 0)), ax ? L : 0.009, 0.007, ax ? 0.009 : L); } } }
+    FARDO.set(key, A = G.map(g => g.geometry())); A.h = 0.126 + n * t;
+  }
+  const part = new THREE.Group(), far = new THREE.Group(), put = (o, g, m) => { const e = new THREE.Mesh(g, MT[m]); e.castShadow = e.receiveShadow = true; o.add(e); return e; };
+  A.forEach((g, i) => put(part, g, ['yeso', 'madera', 'cuerda'][i]).scale.set(w / 1.06, h / A.h, d)); put(far, new THREE.BoxGeometry(w * 0.92, h - 0.14, d * 0.92).translate(0, 0.07 + h / 2, 0), 'yeso'); put(far, new THREE.BoxGeometry(w, 0.13, d).translate(0, 0.065, 0), 'madera');
+  part.name = far.name = 'fardo'; part.userData.colliders = [{ type: 'box', size: [w * 0.98 / 1.06, h - 0.14, d * 0.92], pos: [0, 0.07 + h / 2, 0], rotY: 0 }]; plainOf.set(part, { made: new Set([part, ...part.children]), make: () => far }); return part;
 }

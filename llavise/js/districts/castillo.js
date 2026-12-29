@@ -14,6 +14,7 @@ import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
 import { lienzo, escribe, letrerillo } from '../rotulo.js';
 import { fine, half, Malla } from '../fino.js';
+import { fardo } from '../cantos.js';
 
 /** The seat of a waiting room bench: one shell of moulded plastic, seat and back in a piece, 9 mm thick. y 0.42 is the bar it is screwed to. */
 function asiento(mat) {
@@ -232,7 +233,8 @@ export default {
     // the vehicles: patrol chairs parked in a row, and the prisoners' cart
     for (let i = 0; i < 3; i++) w.add(U2.patrolChair(), 8.6 + i * 2.3, -28.4, 0); w.add(U2.furgon(), -14.6, -25.2, 100); w.add(U2.cordon({ len: 3 }), -9.4, -32.2, 0);
     // stacked forms on pallets, taller than a person: cover
-    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12, px = x + dx * Math.cos(a), pz = z - dx * Math.sin(a), hh = 1.75 + ((i * 5 + n) % 3) * 0.18; box('madera', 1.06, 0.14, 1.0, px, 0.07, pz, r, deco); box('yeso', 0.98, hh - 0.14, 0.92, px, 0.14 + (hh - 0.14) / 2, pz, r); for (const q of [0.55, 1.1, 1.6]) box('cuerda', 1.0, 0.03, 0.94, px, q, pz, r, deco); }
+    for (const [x, z, r, n] of [[-8.6, -13.2, 8, 3], [-2.4, -17.6, -5, 2], [-11.6, -21.8, 12, 3], [6.4, -14.2, -12, 3], [9.4, -20.8, 5, 2], [-6.4, -25.6, 0, 2], [14.2, -12.4, 30, 2]]) for (let i = 0; i < n; i++) { const a = r * Math.PI / 180, dx = (i - (n - 1) / 2) * 1.12, px = x + dx * Math.cos(a), pz = z - dx * Math.sin(a), hh = 1.75 + ((i * 5 + n) % 3) * 0.18; if (fine()) { w.add(fardo(w.M, 1.06, hh, 1.0, i + n), px, pz, r); continue; }
+      box('madera', 1.06, 0.14, 1.0, px, 0.07, pz, r, deco); box('yeso', 0.98, hh - 0.14, 0.92, px, 0.14 + (hh - 0.14) / 2, pz, r); for (const q of [0.55, 1.1, 1.6]) box('cuerda', 1.0, 0.03, 0.94, px, q, pz, r, deco); }
     desk(-15.6, -30.8, 40); desk(16.4, -31, -30); for (let i = 0; i < 5; i++) w.dyn(P.caja({ seed: 20 + i }), 17.6 - (i % 3) * 0.7, -8.4 - (i > 2 ? 0.7 : 0), i * 40, 0);
     // the sealers' closet, dark: x -27..-20.6, z -30..-25.2
     room(-27, -30, -20.6, -25.2, { h: 3, n: [], s: [], w: [] }); ledgers(-26.6, -27.6, 90, 4.4, 2.5, 0, 6); sign('Negociado de Cédulas', -19.96, 2.8, -27.6, 90, 1.4, 0.36); cabinets(-23, -29.6, 0, 3, 0, 5);
