@@ -4,7 +4,9 @@
 import * as THREE from 'three';
 import { plaza, wallRun } from './lib.js';
 import { escribe, lienzo } from '../rotulo.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeGrua } from '../grua.js';
+import { felpa, regadera } from '../aperos.js';
 
 const { PI, sin, cos, atan2 } = Math;
 const own = m => { m.userData.own = true; return m; };
@@ -31,13 +33,12 @@ function makeHole(w, x, z) {
 /** El Tieso's own doormat, for the way down. */
 function makeFelpudo(w, x, z, yaw) {
   const tex = canvasTex(512, 300, (c, W, Hh) => { c.fillStyle = '#8a6a3c'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 9000; i++) { const l = 60 + Math.random() * 90; c.fillStyle = `rgba(${l + 50 | 0},${l + 14 | 0},${l * 0.55 | 0},.5)`; c.fillRect(Math.random() * W, Math.random() * Hh, 2, 5); } c.strokeStyle = '#3a2413'; c.lineWidth = 12; c.strokeRect(20, 20, W - 40, Hh - 40); escribe(c, 'BIENVENÍO', W / 2, Hh / 2 + 32, 62, { mano: 'plantilla', col: '#2b190c', max: W - 76, gasto: 'tela' }); });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.025, 0.42), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }))); m.position.set(x, 0.02, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; m.visible = false; w.root.add(m); return m;
+  const m = new THREE.Mesh(felpa(), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }))); m.position.set(x, 0.007, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; m.visible = false; w.root.add(m); return m;
 }
 
 /** A zinc watering can, to put in a hand. */
 export function makeRegadera() {
-  const g = new THREE.Group(), z = own(new THREE.MeshStandardMaterial({ color: 0x8e979c, metalness: 0.7, roughness: 0.42 })), add = (geo, x, y, zz, rx = 0) => { const m = new THREE.Mesh(geo, z); m.position.set(x, y, zz); m.rotation.x = rx; m.castShadow = true; g.add(m); };
-  add(new THREE.CylinderGeometry(0.085, 0.095, 0.2, 20), 0, -0.16, 0.06); add(new THREE.CylinderGeometry(0.012, 0.018, 0.3, 10), 0, -0.1, 0.25, 1.0); add(new THREE.CylinderGeometry(0.045, 0.014, 0.05, 14), 0, -0.01, 0.385, 1.0); add(new THREE.TorusGeometry(0.075, 0.008, 6, 18, PI), 0, -0.07, 0.05); return g;
+  const g = new THREE.Group(), m = new THREE.Mesh(mergeGeometries(regadera()), own(new THREE.MeshStandardMaterial({ color: 0x8e979c, metalness: 0.7, roughness: 0.42 }))); m.castShadow = true; g.add(m); return g;
 }
 
 /** The corral de vecinos off Plaza de los Venerables, open by day, with a locked store room in it. w is the frame it was drawn in. */
@@ -70,8 +71,7 @@ export function buildMorning(w, F) {
   w.add(P.tendedero({ len: 5, seed: 2 }), -12.3, -38.9, 0, 2.9); w.add(P.mesa({}), -13.6, 45.2, 0); w.add(P.silla({ seed: 11 }), -12.8, 45.4, -100); w.add(P.silla({ seed: 12 }), -14.4, 45, 80);
   // Encarna's pots and her sill with the plate on it
   for (const [z, s] of [[-51.9, 2], [-51.1, 5], [-48.7, 7]]) B.add(P.maceta({ kind: 'floor', seed: s }), 9.35, z, s * 30); B.box('piedra', [0.42, 0.75, 1.1], [9.55, 0.375, -47.3]);
-  const plate = new THREE.Group(), c = own(new THREE.MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.25 })), t = own(new THREE.MeshStandardMaterial({ color: 0xd9a540, roughness: 0.7 })), dish = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.02, 28), c), tort = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.035, 28), t);
-  const [px, pz] = B.at(9.5, -47.3); tort.position.y = 0.026; dish.castShadow = tort.castShadow = true; plate.add(dish, tort); plate.position.set(px, 0.762, pz); w.root.add(plate);
+  const plate = new THREE.Group(), tort = P.tortilla(); const [px, pz] = B.at(9.5, -47.3); tort.position.y = 0.012; plate.add(P.platoLlano(), tort); plate.scale.setScalar(0.92); plate.traverse(o => { if (o.isMesh) o.castShadow = true; }); plate.position.set(px, 0.752, pz); w.root.add(plate);
   for (const [x, z] of [[3.4, 45], [-43.6, -42.4], [17, 98.6], [-8.6, -38.6]]) w.pickup('duende', x, z);
 
   // people who go about their morning. They keep off the truck's way.

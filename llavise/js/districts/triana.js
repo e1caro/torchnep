@@ -16,6 +16,8 @@ import { callejon, CASTLE_H } from './callejon.js';
 import { lienzo, rotula } from '../rotulo.js';
 import PLAN from './triana_plan.js';
 import { Q } from '../core.js';
+import { postecillo, maroma } from '../aperos.js';
+import { flow } from '../fino.js';
 
 /** The tile picture of the shrine: Justa and Rufina holding the tower, as whoever never met them painted them. */
 function retablo() {
@@ -151,7 +153,7 @@ export default {
       const m = new Merge(M), s = i % 2 ? 1 : -1; m.add(hull.clone(), [0, -0.86, 0], s * Math.PI / 2);
       for (const x of [-0.9, 0, 0.9]) m.box('madera', [0.24, 0.42, 3.3], [x, -0.33, 0]); for (const z of [-1.35, 1.35]) m.box('madera', [L, 0.16, 0.16], [0, -0.17, z]);
       for (let k = 0; k < 13; k++) m.box(k % 4 === 1 ? 'madera' : 'maderaClara', [L / 13 - 0.03, 0.07, 3.2 + ((k * 7) % 5) * 0.05], [-L / 2 + (k + 0.5) * L / 13, 0.0 + ((k * 3) % 4) * 0.006, ((k * 5) % 3 - 1) * 0.04]);
-      for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', new THREE.CylinderGeometry(0.045, 0.06, 1.15, 7), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => V(x, y - (q % 2 ? 0 : 0.09), z))), 18, 0.022, 5), [0, 0, 0]); }
+      for (const z of [-1.58, 1.58]) { if (i === 5 && z < 0) continue; for (const x of [-1.75, 0, 1.75]) m.mesh('madera', postecillo(1.15, 0.056, [0, 0.47]), [x, 0.55, z]); for (const y of [0.55, 1.02]) m.mesh('cuerda', maroma(flow([-2.6, -1.75, -0.9, 0, 0.9, 1.75, 2.6].map((x, q) => [x, y - (q % 2 ? 0 : 0.09), z]), 3), 0.022, 0.05), [0, 0, 0]); }
       for (const z of [-1.0, 1.0]) m.mesh('hierro', new THREE.TorusGeometry(0.1, 0.022, 5, 12), [L / 2, -0.26, z], [0, Math.PI / 2, 0]);
       const h = w.add(live(m.group('seg')), X0 + i * L, 0, 0), g = h.dyn('seg'); H.segs.push(g);
       const l = w.lamp([X0 + i * L, 0.42, -s * 2.78], { color: WARM, intensity: i === 4 ? 0 : 0.75, range: 7.5, glow: [X0 + i * L, -0.08, -s * 2.78] }); if (i === 4) H.gapLamp = l;
@@ -177,7 +179,7 @@ export default {
       put('madera', [0.06, 2.3, 1.2], [cx + 1.52, 1.15, cz]); w.add(tune(P.vela({ n: 4, seed: 6 }), { k: 0.8, range: 7 }), cx + 1.9, cz + 1, 0, 0.02); w.sign('Capilla del Carmen', cx + 1.55, 3.1, cz, 90, { w: 1, h: 0.36 }); }
 
     // at the corner of the parapet, just off the bridge: the bollard on which Rodrigo de Triana keeps his eye in
-    w = framed(W, 41.22, -101.85, -22.2); { const g = new THREE.Group(), c = (r0, r1, h, y) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), M.hierro); o.position.y = y; g.add(o); }; c(0.25, 0.31, 0.1, 0.05); c(0.17, 0.22, 0.5, 0.34); c(0.29, 0.2, 0.12, 0.64); c(0.27, 0.29, 0.05, 0.72); w.add(g, 0, 0.78); w.blocker([0.6, 1.1, 0.6], [0, 0.55, 0.78]); const r = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 6, 20), M.cuerda), q = new THREE.Group(); r.rotation.x = Math.PI / 2; q.add(r); for (const y of [0.32, 0.39, 0.46]) w.add(q.clone(), 0, 0.78, y * 90, y); }
+    w = framed(W, 41.22, -101.85, -22.2); { w.add(P.bolardo(), 0, 0.78, 150); w.blocker([0.6, 1.1, 0.6], [0, 0.55, 0.78]); }
     w.add(P.cesta({ seed: 17 }), 1.25, 0.85, 30); w.add(tune(P.farol({ kind: 'post' }), { k: 0.8 }), -2.3, 0.9, 0); pt('rodrigo', 0, 0.78, 180, 0.745); pt('rodPie', 0, 0.78, 0, 0.6); pt('rodEspe', -0.7, 2.25, 165); pt('rodCam', 1.7, 4.4, 0, 1.35); pt('rodMira', -0.25, 0.6, 0, 1.75);
 
     // ---------- Plaza del Altozano ----------
@@ -282,8 +284,8 @@ export default {
     // the shrine of the potters' saints, where the Niño sits
     w.box('ladrillo', [1.9, 1.0, 0.5], [-20, 0.5, -53.35]); w.add(U.arch({ span: 1.3, h: 1.9, depth: 0.4, kind: 'round', mat: 'ladrillo', columns: false }), -20, -53.35, 0, 1); put('azulejoB', [1.3, 1.9, 0.1], [-20, 1.95, -53.44]); put('ceramica', [0.74, 1.42, 0.05], [-20, 1.83, -53.375]); w.add(retablo(), -20, -53.34, 0, 1.83); w.add(tune(P.vela({ n: 5, seed: 31 }), { k: 0.5, range: 6 }), -20, -53.2, 0, 1.0); w.add(P.cantaro({ kind: 'cantaro', seed: 14 }), -19.3, -52.9, 0); w.add(P.cantaro({ kind: 'cantaro', seed: 15 }), -20.8, -52.9, 0);
     // beside it, the two sisters in person, unloading: what they sell is jugs
-    { const ox = -15.4, oz = -52.55; w.box('maderaClara', [1.9, 0.08, 1.0], [ox, 0.66, oz]); for (const s of [-1, 1]) { put('madera', [1.95, 0.22, 0.05], [ox, 0.78, oz + s * 0.5]); w.box('madera', [0.07, 0.62, 0.07], [ox + s * 0.8, 0.31, oz + 0.3]); put('madera', [0.8, 0.06, 0.06], [ox + 1.3, 0.72, oz + s * 0.42]); }
-      const rueda = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), M.madera); rueda.add(aro); for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.03), M.madera); r.rotation.z = i * Math.PI / 4; rueda.add(r); } w.add(rueda, ox - 0.1, oz + 0.56, 0, 0.36); w.add(rueda.clone(), ox - 0.1, oz - 0.56, 0, 0.36);
+    { const ox = -15.4, oz = -52.55; w.blocker([1.9, 0.9, 1.0], [ox, 0.45, oz]);
+      w.add(P.carreta(), ox, oz, 0); for (const s of [-1, 1]) w.add(P.rueda({ r: 0.473 }), ox - 0.25, oz + s * 0.68, 0, 0.46);
       [[-0.7, 0.2], [-0.35, -0.2], [0.02, 0.22], [0.4, -0.16], [0.72, 0.2]].forEach(([x, z], i) => w.add(P.cantaro({ kind: i % 3 === 1 ? 'cantaro' : 'botijo', seed: 21 + i }), ox + x, oz + z, i * 70, 0.7)); for (const [x, z, i] of [[-17.4, -52.7, 1], [-17.75, -52.35, 2], [-13.3, -52.8, 3]]) w.add(P.cantaro({ kind: 'botijo', seed: 30 + i }), x, z, i * 60); w.lamp([ox, 2.6, oz + 1.0], { color: WARM, intensity: 0.7, range: 6 });
       pt('justa', -16.65, -51.75, 20); pt('rufina', -14.35, -51.6, -20); pt('sanEspe', -15.9, -50.25, 165); pt('sanCam', -12.6, -48.9, 0, 1.6); pt('sanMira', -16.2, -52.1, 0, 1.1); pt('sanBCam', -20.35, -51.35, 0, 1.8); pt('sanTeja', -20, -53.34, 0, 1.75); }
     wallLamp(-27.4, -53.58, 0, { k: 0.8, range: 7 }); w = F.C; ropa('5', -8.4, 4.4, -56.4, 90, 6.2); ropa('6', -11, 4.7, -50.6, 90, 5.6); for (const [x, z] of [[-8.4, -53.2], [-11, -53.5], [-11, -47.7], [-8.4, -59.7]]) w.box('madera', [0.12, 4.9, 0.12], [x, 2.45, z], 0, { nav: false });

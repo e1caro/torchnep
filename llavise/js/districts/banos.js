@@ -14,6 +14,9 @@ import * as THREE from 'three';
 import { camastro } from '../cantos.js';
 import { stall } from './lib.js';
 import { loadMap, buildReal, closeStreet } from './real.js';
+import { monton } from '../aperos.js';
+import { lathe, paper, dress } from '../menudos.js';
+import { half } from '../fino.js';
 
 const RAD = Math.PI / 180, DEPTH = 1, WATER = -0.22;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -238,8 +241,8 @@ export default {
     pt('padilla', 4.9, -6.9, -90); pt('padAgua', 2.75, -6.9, 62, -1.34); pt('padEspe', 5.35, -6.1, -105); pt('padCam', 6.6, -10.2, 0, 1.5); pt('padMira', 3.4, -6.7, 0, 0.25);
     // in the locked store, Itimad treading the mud that was made for her: kerb, mud, and the spices that went into it
     { const mud = M.tierra.clone(); mud.color.set(0x7a4e30); mud.roughness = 0.28; mud.name = 'barro_itimad'; const X = 33.15, Z = -9.35, a = 1.55, b = 1.05; w.box(mud, [2 * a, 0.26, 2 * b], [X, 0.13, Z], 0, { collide: false }); for (const s of [-1, 1]) { w.box('ladrillo', [2 * a + 0.36, 0.34, 0.18], [X, 0.17, Z + s * (b + 0.09)]); w.box('ladrillo', [0.18, 0.34, 2 * b], [X + s * (a + 0.09), 0.17, Z]); w.box('piedra', [2 * a + 0.4, 0.05, 0.24], [X, 0.36, Z + s * (b + 0.09)], 0, { collide: false }); }
-      for (const [x, z, r] of [[0.62, 0.36, 0.2], [-0.55, 0.5, 0.17], [-0.9, -0.42, 0.22], [0.75, -0.5, 0.18]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mud); o.scale.y = 0.34; const q = new THREE.Group(); q.add(o); w.add(q, X + x, Z + z, 0, 0.26); }
-      [['almagra', 31.15, -10.7, 0.22], ['tierra', 31.1, -9.9, 0.2], ['albero', 31.2, -11.35, 0.2]].forEach(([m, x, z, r], i) => { w.add(P.cesta({ seed: 5 + i }), x, z, i * 50); const q = new THREE.Group(), o = new THREE.Mesh(new THREE.ConeGeometry(r * 0.8, r * 1.1, 14), M[m]); q.add(o); w.add(q, x, z, 0, 0.36); });
+      for (const [x, z, r] of [[0.62, 0.36, 0.2], [-0.55, 0.5, 0.17], [-0.9, -0.42, 0.22], [0.75, -0.5, 0.18]]) { const o = new THREE.Mesh(monton(r * 1.05, r * 0.4, X + x, 0.9), mud); const q = new THREE.Group(); q.add(o); w.add(q, X + x, Z + z, 0, 0.26); }
+      [[0x9a3a22, 31.15, -10.7, 0.22], [0x6e5136, 31.1, -9.9, 0.2], [0xc99a3e, 31.2, -11.35, 0.2]].forEach(([m, x, z, r], i) => { w.add(P.cesta({ seed: 5 + i }), x, z, i * 50); const q = new THREE.Group(), o = new THREE.Mesh(dress(monton(r * 0.86, r * 0.62, i + 3, 0.25), m, 'fibra'), paper(false)); q.add(o); w.add(q, x, z, 0, 0.29); });
       w.add(P.vela({ n: 5, seed: 6 }), 35.1, -7.7, 60); w.add(P.vela({ n: 3, seed: 4 }), 31.35, -8.3, 10); w.lamp([32.2, 1.9, -7.6], { intensity: 0.7, range: 6 });
       pt('itimad', 32.7, -7.85, 180); pt('itiBarro', 33.25, -9.25, -25, -0.18); pt('itiEspe', 32.35, -7.2, 155); pt('itiCam', 34.7, -5.6, 0, 1.55); pt('itiMira', 32.95, -8.9, 0, 0.85); }
 
@@ -330,7 +333,7 @@ export default {
     w.add(P.farol({ kind: 'post2' }), 52.6, 15.6, 0, T); w.add(P.farol({ kind: 'post2' }), 59.8, 15.6, 0, T); cold(56.2, 12, 9, { i: 1.6, range: 14, r: 1.6 }); hang(56.2, T + 5.2, 21.5); w.lamp([56.2, T + 3.4, 21.5], { intensity: 0.5, range: 12 }); w.lamp([53.5, 3, 5.5], { intensity: 0.8, range: 7 });
 
     // the way out: a door in the city wall where the pipes of the Caños de Carmona come in, and beyond it the wall walk, in the open
-    { const X = 59.2, look = { collide: false }, pipe = (r, L, mat = 'plata') => { const g = new THREE.Group(), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 14), M.hierro); o.material = lead; o.rotation.x = Math.PI / 2; g.add(o); return g; }, lead = M.hierro.clone(); lead.color.set(0xc4ccd2); lead.metalness = 0.2; lead.roughness = 0.62; lead.name = 'plomo';
+    { const X = 59.2, look = { collide: false }, pipe = (r, L, mat = 'plata') => { const g = new THREE.Group(), o = new THREE.Mesh(lathe([[r * 0.8, -L / 2], [r, -L / 2], ...[-1.5, 0, 1.5].flatMap(y => [[r, y - 0.13], [r * 1.05, y - 0.09], [r * 1.17, y - 0.02], [r * 1.17, y + 0.02], [r * 1.05, y + 0.09], [r, y + 0.13]]), [r, L / 2], [r * 0.8, L / 2]], half() ? 16 : 32, { sub: half() ? 1 : 2 }), M.hierro); o.material = lead; o.rotation.x = Math.PI / 2; g.add(o); return g; }, lead = M.hierro.clone(); lead.color.set(0xc4ccd2); lead.metalness = 0.2; lead.roughness = 0.62; lead.name = 'plomo';
       w.box('piedra', [3.2, 0.5, 6.4], [X, T - 0.25, 29.2]); for (const s of [-1, 1]) w.box('piedraHumeda', [0.5, 3.4, 2.2], [X + s * 1.35, T + 1.7, 27.6]); w.box('piedraHumeda', [3.2, 0.5, 2.2], [X, T + 3.6, 27.6], 0, look);
       for (const s of [-1, 1]) { w.box('piedra', [0.45, 1.0, 4], [X + s * 1.6, T + 0.5, 30.6]); for (let i = 0; i < 3; i++) w.box('piedra', [0.45, 0.75, 0.8], [X + s * 1.6, T + 1.35, 29.3 + i * 1.3], 0, look); } w.box('piedra', [3.4, 1.0, 0.45], [X, T + 0.5, 32.4]); for (let i = 0; i < 3; i++) w.box('piedra', [0.7, 0.75, 0.45], [X - 1.1 + i * 1.1, T + 1.35, 32.4], 0, look);
       // under the wall walk: the foot of the tower, and the orchard with its low houses, asleep outside the wall

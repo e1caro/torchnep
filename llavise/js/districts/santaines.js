@@ -7,6 +7,7 @@
 //   under the nave: the crypt (y = -12) and, by an iron door, a stair to the buried river (y = -15)
 // Most of it is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
 import * as THREE from 'three';
+import { campana } from '../aperos.js';
 import { vault, stall, clutter } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
@@ -84,7 +85,7 @@ function farola(w, x, z, y = 0, { k = 1, range = 8, h = 2.3, collide = true } = 
 }
 /** Two tall leaves for the church door, plank and iron, behind the pointed arch. */
 function portal(w) {
-  const M = w.M, leaf = (name, s) => { const g = new THREE.Group(), add = (m, sx, sy, sz, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.userData.dynamic = true; g.add(b); }; for (let i = 0; i < 5; i++) add(M.madera, 0.275, 4.56, 0.09, s * (0.145 + i * 0.283), 2.3, 0); for (const y of [0.5, 2.0, 3.5]) { add(M.hierro, 1.36, 0.11, 0.13, s * 0.71, y, 0); for (let i = 0; i < 5; i++) add(M.bronce, 0.07, 0.07, 0.17, s * (0.145 + i * 0.283), y + 0.22, 0); } add(M.bronce, 0.05, 0.3, 0.2, s * 1.25, 1.2, 0); g.position.set(-s * 1.43, 0, 0); g.name = name; g.userData.dynamic = true; return g; };
+  const leaf = (name, s) => { const g = w.P.hojaPortal({ s }); g.traverse(o => { o.userData.dynamic = true; }); g.position.set(-s * 1.43, 0, 0); g.name = name; g.userData.dynamic = true; return g; };
   const p = partOf([leaf('leafL', 1), leaf('leafR', -1)]); p.userData.anchors = { lock: [0.1, 1.2, 0.25] }; return p;
 }
 
@@ -107,7 +108,7 @@ export default {
     // the convent wall either side of the church, with the torno
     for (const s of [-1, 1]) { wall(w, s < 0 ? -13.6 : 7.7, 15.75, s < 0 ? -7.7 : 13.6, 15.75, 7.2, { mat: 'albero', t: 0.5 }); w.box('ladrillo', [6, 0.3, 0.66], [s * 10.6, 7.3, 15.75], 0, { collide: false }); w.box('teja', [6, 0.12, 0.9], [s * 10.6, 7.5, 15.75], 0, { collide: false }); }
     const tz = 16.02; w.box('piedra', [1.5, 0.16, 0.3], [10.2, 0.82, tz + 0.06], 0, { collide: false }); w.box('piedra', [1.5, 0.2, 0.2], [10.2, 2.0, tz], 0, { collide: false }); for (const s of [-1, 1]) w.box('piedra', [0.2, 1.3, 0.2], [10.2 + s * 0.65, 1.42, tz], 0, { collide: false }); w.box('negro', [1.1, 1.1, 0.04], [10.2, 1.42, tz - 0.0], 0, { collide: false });
-    { const g = new THREE.Group(), cy = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.05, 20, 1, false, 0.5, Math.PI * 2 - 1.0), M.madera), sh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.04, 20), M.maderaClara), top = sh.clone(); top.position.y = 0.5; sh.position.y = -0.02; g.add(cy, sh, top); g.name = 'torno'; g.userData.dynamic = true; g.traverse(o => o.userData.dynamic = true); const h = w.add(partOf([g]), 10.2, 15.86, 0, 1.42); H.torno = h.dyn('torno'); }
+    { const g = P.torno(); g.name = 'torno'; g.userData.dynamic = true; g.traverse(o => o.userData.dynamic = true); const h = w.add(partOf([g]), 10.2, 15.86, 0, 1.42); H.torno = h.dyn('torno'); }
     tag(w, 'AVE MARÍA PURÍSIMA\nLlamar una vez. Con una basta.', 1.3, 0.4, 10.2, 2.42, tz + 0.1, 0, { bg: '#e9e2cf', fg: '#1d3a6a' }); w.add(P.farol({ kind: 'wall' }), 8.6, 16.02, 0, 3.0); w.sign('Calle Doña María Coronel', -9.6, 3.1, 16.06, 0); w.sign('Convento de Santa Inés', 11.9, 3.1, 16.06, 0);
     // the Office's post at the church door: nobody at the desk
     w.add(tune(U2.checkpoint(), 0.8, true), -5.4, 19.4, 0); tag(w, 'VUELVO EN DIEZ MINUTOS\nSevilla, a 9 de julio de 1834', 1.0, 0.34, -7.7, 1.02, 20.29, 14, { mano: 'bastarda' });
@@ -176,8 +177,8 @@ export default {
     { const l = rv.anchor('lever'); pt('vPalanca', l.x, l.z, WIND_Y + 0.03, 90); const i = loc(rv, 0, 0, 3.2); pt('vIn', i.x, i.z, WIND_Y + 0.03, 90); const c = loc(rv, 2.8, 2.7, 3.0); pt('vCam', 14.4, -9.6, 4.3); const m = loc(rv, 0.7, 0, -0.7); pt('vMad', m.x, m.z, WIND_Y + 0.03, 60); const d = loc(rv, 3.6, 0, 3.6); duende(d.x, d.z, WIND_Y); const o = loc(rv, -3.6, 0, 3.4); w.dyn(P.caja({ seed: 3 }), o.x, o.z, 10, WIND_Y + 0.04); const o2 = loc(rv, -3.0, 0, 3.7); w.dyn(P.barril(), o2.x, o2.z, 0, WIND_Y + 0.04); }
     pt('pasillo', 9.1, 0, 0.02, 0); pt('escalon', 9.15, -7.6, WIND_Y + 0.02, 180); duende(8.4, -11.8, WIND_Y);
     // the blind end of the passage: a grille with the organ's bellows breathing behind it, and the daughter of Maese Pérez cleaning it
-    { const Y = WIND_Y + 1.42, look = { collide: false }, g = new THREE.Group(), rib = (m, h, y, d) => { const o = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, d), m); o.position.set(0, y, 0); o.userData.dynamic = true; g.add(o); };
-      w.box('negro', [0.02, 1.1, 1.3], [10.385, Y, -11.3], 0, look); for (let i = 0; i < 7; i++) { rib(M.madera, 0.035, 0.07 + i * 0.13, 1.12); if (i < 6) rib(M.tela, 0.09, 0.135 + i * 0.13, 1.0); } g.name = 'fuelleR'; g.userData.dynamic = true; H.fuelleR = w.add(partOf([g]), 10.32, -11.3, 0, Y - 0.48).dyn('fuelleR');
+    { const Y = WIND_Y + 1.42, look = { collide: false }, g = P.fuelleFila();
+      w.box('negro', [0.02, 1.1, 1.3], [10.385, Y, -11.3], 0, look); g.name = 'fuelleR'; g.traverse(o => { o.userData.dynamic = true; }); H.fuelleR = w.add(partOf([g]), 10.32, -11.3, 0, Y - 0.48).dyn('fuelleR');
       for (const s of [-1, 1]) { w.box('piedra', [0.3, 1.36, 0.14], [10.27, Y, -11.3 + s * 0.69], 0, look); w.box('piedra', [0.34, 0.14, 1.52], [10.25, Y + s * 0.61, -11.3], 0, look); } for (let i = 0; i < 8; i++) w.box('hierro', [0.024, 1.1, 0.024], [10.17, Y, -11.3 - 0.54 + i * 0.154], 0, look); for (const y of [-0.28, 0.28]) w.box('hierro', [0.03, 0.03, 1.24], [10.17, Y + y, -11.3], 0, look);
       w.add(P.vela({ n: 3, seed: 3 }), 10.05, -10.3, 0, WIND_Y); w.lamp([9.3, WIND_Y + 2.0, -10.7], { intensity: 0.6, range: 4.5 }); w.lamp([10.0, Y + 0.1, -11.3], { intensity: 0.25, range: 1.6 });
       pt('novicia', 9.62, -11.2, WIND_Y + 0.02, 90); pt('novEspe', 8.75, -10.35, WIND_Y + 0.02, 135); pt('novCam', 8.25, -9.5, WIND_Y + 1.6); pt('novMira', 9.85, -11.2, WIND_Y + 1.25); }
@@ -191,7 +192,7 @@ export default {
     H.ojos = [[0, 1.1, 3.1], [0, -2.15, 3.1], [0.4, -4.85, 2.9]].map(([lx, lz, half]) => {
       const p = loc(rt, lx, 3.9, lz), g = new THREE.Group(), col = new THREE.Color(0.75, 0.8, 0.95), add = (geo, k) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: k, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); m.renderOrder = 4; g.add(m); return m; };
       const c = add(new THREE.CylinderGeometry(0.12, 1, 3.8, 24, 1, true).translate(0, -1.95, 0), 0.1), d = add(new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2).translate(0, -3.82, 0), 0.32); haz(c.material); d.material.map = charco; for (const m of [c, d]) m.scale.set(lz < -4 ? 0.62 : 1.0, 1, half); g.position.copy(p); w.root.add(g);   // long along the walk (local x is world -z)
-      w.box('hierro', [0.36, 0.06, 0.36], [p.x, p.y + 0.42, p.z], 0, { collide: false }); w.box('hierro', [0.02, 2.6, 0.02], [p.x, p.y + 1.7, p.z], 0, { collide: false }); const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.4, 0.26), new THREE.MeshStandardMaterial({ color: 0x222226, emissive: 0xf4f7ff, emissiveIntensity: 0, roughness: 0.5 })); head.position.copy(p).y += 0.2; w.root.add(head);
+      const [pantalla, lente] = campana(), tulipa = new THREE.Group(); tulipa.add(...pantalla.map(g => new THREE.Mesh(g, M.hierro))); w.add(tulipa, p.x, p.z, 0, p.y); const head = new THREE.Mesh(lente, new THREE.MeshStandardMaterial({ color: 0x222226, emissive: 0xf4f7ff, emissiveIntensity: 0, roughness: 0.5 })); head.position.copy(p); w.root.add(head);
       const lamp = w.lamp([p.x, p.y - 1.2, p.z], { color: COLD, intensity: 0, range: 6 }); return { g, head, lamp, pos: p, half, on: false }; });
     { const q = (n, lx, lz, yaw = 0, y = 0.03) => { const p = loc(rt, lx, y, lz); pt(n, p.x, p.z, p.y, yaw); }; q('tIn', 0, 4.9, -90); q('t0', 4.75, 4.3, -90); q('t0b', 4.75, 1.2); q('t1', -4.75, 1.1); q('t1b', -4.75, -2.1); q('t2', 4.75, -2.1); q('t2b', 4.75, -4.85); q('tValvula', 0.6, -4.75, -90); q('tCam', -4.6, 1.4, 0, 2.6); q('tLook', 3, 1.0, 0, 0.8); q('tPal', -4.3, -4.85, -90); const s = loc(rt, 0.6, 1.5, -5.05); H.seals.push(seal(null, 'sello3', s.x, s.y, s.z, 90, 0.5)); const d = loc(rt, -4.9, 0, 4.9); duende(d.x, d.z, 0.03); const d2 = loc(rt, -4.9, 0, -4.9); duende(d2.x, d2.z, 0.03, 2); }
 

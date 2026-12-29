@@ -10,6 +10,7 @@ import { huella, toma, apunta } from './astc.js';
 import { llena, papeles, fardos, pila } from './libros.js';
 import { nao } from './nao.js';
 import { menudos } from './menudos.js';
+import { aperos } from './aperos.js';
 import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
@@ -956,6 +957,7 @@ export function makeProps(M) {
     b.ud.colliders.push({ type: 'box', size: [w, h, 0.14], pos: [0, h / 2, 0], rotY: 0, name: 'panel' }); const G = b.group('compuerta'); moving(G, D, 'panel'); Object.assign(G.userData.anchors, { lock: [0, h * 0.5, 0.12], wheel: [0, wy, 0.45], front: [0, 0, 1.2] }); return G;
   };
   Object.assign(P, menudos(M, Build, FM, OB));      // the small things of the story
+  Object.assign(P, aperos(M, Build));      // tackle and joinery
   return twofold(P);
 }
 

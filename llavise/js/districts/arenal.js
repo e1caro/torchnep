@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
-import { fine, half } from '../fino.js';
+import { fine, half, cuboid } from '../fino.js';
 import { farolGeo, encapuchado, espadas } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, COLD = 0xeaf0ff, WARM = 0xffb45e;
@@ -291,7 +291,7 @@ function river(w, S, water, gfx) {
 
 /** The marble bases of a pair of columns of the arcade, on their block. */
 function basas(M) {
-  const g = new THREE.Group(), r = 0.115, n = fine() ? half() ? 16 : 28 : 8, add = o => { const m = new THREE.Mesh(o, M.marmol); m.castShadow = m.receiveShadow = true; g.add(m); }; add(new THREE.BoxGeometry(0.8, 0.07, 0.44).translate(0, 0.035, 0));
+  const g = new THREE.Group(), r = 0.115, n = fine() ? half() ? 16 : 28 : 8, add = o => { const m = new THREE.Mesh(o, M.marmol); m.castShadow = m.receiveShadow = true; g.add(m); }; add(cuboid(0.8, 0.07, 0.44, fine() ? 0.006 : 0.003).translate(0, 0.035, 0));
   for (const s of [-1, 1]) add(new THREE.LatheGeometry([[1.5, 0.07], [1.58, 0.085], [1.58, 0.1], [1.48, 0.115], [1.24, 0.125], [1.2, 0.14], [1.24, 0.15], [1.34, 0.16], [1.35, 0.172], [1.26, 0.184], [1.08, 0.19], [0.98, 0.215]].map(([a, y]) => new THREE.Vector2(a * r, y)), n).translate(s * r * 1.45, 0, 0)); return g;
 }
 /** The Office on the march: two files of hooded figures with cold lanterns, and the King's litter in the middle. at: 0 far to the west, 1 before the Puerta Real. */

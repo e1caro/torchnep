@@ -35,10 +35,10 @@ function paint() {
 }
 let sheet = null; const kinds = {};
 /** matte (paper, card, cloth) or not (lacquer, wax, glaze, plastic). */
-const paper = gloss => { sheet ??= paint(); return kinds[+!!gloss] ??= Object.assign(new THREE.MeshStandardMaterial({ map: sheet, vertexColors: true, roughness: gloss ? 0.34 : 0.9, name: gloss ? 'menudoLustre' : 'menudo' }), {}); };
+export const paper = gloss => { sheet ??= paint(); return kinds[+!!gloss] ??= Object.assign(new THREE.MeshStandardMaterial({ map: sheet, vertexColors: true, roughness: gloss ? 0.34 : 0.9, name: gloss ? 'menudoLustre' : 'menudo' }), {}); };
 const _c = new THREE.Color();
 /** Gives a shape its colour, and moves its uv, in metres, into a cell of the sheet (or, with fit, stretches the uv it has over the whole cell). */
-function dress(g, hex, name = 'fibra', fit = false) {
+export function dress(g, hex, name = 'fibra', fit = false) {
   const n = g.attributes.position.count, C = new Float32Array(n * 3), U = g.attributes.uv; _c.set(hex); for (let i = 0; i < n; i++) { C[i * 3] = _c.r; C[i * 3 + 1] = _c.g; C[i * 3 + 2] = _c.b; } g.setAttribute('color', new THREE.BufferAttribute(C, 3));
   const [a, b, w, h] = CELL[name]; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; if (fit) { u0 = v0 = 0; u1 = v1 = 1; } else for (let i = 0; i < n; i++) { u0 = min(u0, U.getX(i)); u1 = max(u1, U.getX(i)); v0 = min(v0, U.getY(i)); v1 = max(v1, U.getY(i)); }
   const su = fit ? w : min(1000, w / max(1e-4, u1 - u0)), sv = fit ? h : min(1000, h / max(1e-4, v1 - v0)); for (let i = 0; i < n; i++) U.setXY(i, (a + (U.getX(i) - u0) * su) / 1024, (b + (U.getY(i) - v0) * sv) / 1024); return g;
