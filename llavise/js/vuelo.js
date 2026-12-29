@@ -4,7 +4,7 @@
 const { min, max, abs, sqrt, hypot, sin, cos, atan2, floor, round, PI } = Math, step = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const COLS = 8, BONES = COLS * 2, HANGS = /^(falda|cinta|colgante|capa)$/; const LEGS = ['Pelvis', 'L Thigh', 'L Calf', 'L Foot', 'R Thigh', 'R Calf', 'R Foot'];
 
-/** The cut, once for each look. L: the garments, [{ clase, P, n }], body: their shares of the body bones { J, W }, names and wp: the body bones and where they are at rest, base: the number that the first of the new bones gets. Changes the shares of what hangs from the hips; gives back what hang() needs, or null when nothing reaches the knees. */
+/** The cut, once for each look. L: the garments, [{ name, clase, P, n }], body: their shares of the body bones { J, W }, names and wp: the body bones and where they are at rest, base: the number that the first of the new bones gets. Changes the shares of what hangs from the hips; gives back what hang() needs, or null when nothing reaches the knees. */
 export function corta(L, body, names, wp, base) {
   const id = n => names.indexOf(n), at = n => wp[id(n)], hip = at('L Thigh').y, knee = at('L Calf').y, cz = (at('L Thigh').z + at('R Thigh').z) / 2, S = L.map((p, q) => p.clase === 'falda' ? q : -1).filter(q => q >= 0); if (!S.length) return null;
   let low = 9; for (const q of S) for (let i = 1; i < L[q].n * 3; i += 3) low = min(low, L[q].P[i]); if (low > knee + 0.12) return null; const y1 = low < knee - 0.12 ? knee : (hip + low) / 2, Y = [hip, y1, low < knee - 0.12 ? low : low - 0.02];
@@ -17,7 +17,13 @@ export function corta(L, body, names, wp, base) {
   L.forEach((p, q) => { if (!HANGS.test(p.clase)) return; const cape = p.clase === 'capa', { J, W } = body[q], { P } = p; for (let i = 0; i < p.n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2] - cz, o = i * 4, f = step(Y[0] + 0.03, (Y[0] * 0.55 + Y[1] * 0.45), y); if (f <= 0) continue; let a = 0; for (let d = 0; d < 4; d++) if (arms.has(J[o + d])) a += W[o + d]; if (a > 60 && !cape) continue;
     const g = min(1, max(0, (Y[1] - y) / (Y[1] - Y[2]))), c = atan2(x, z) / (2 * PI) * COLS + COLS, k0 = floor(c), u = c - k0, M = []; for (const [k, w] of [[k0 % COLS, 1 - u], [(k0 + 1) % COLS, u]]) { M.push([base + k * 2, f * w * (1 - g)], [base + k * 2 + 1, f * w * g]); } if (f < 1) for (let d = 0; d < 4; d++) if (W[o + d]) M.push([J[o + d], (1 - f) * W[o + d] / 255]);
     M.sort((a, b) => b[1] - a[1]); M.length = min(4, M.length); const s = M.reduce((t, m) => t + m[1], 0) || 1; let left = 255; for (let d = 3; d >= 0; d--) { const w = d ? round((M[d]?.[1] ?? 0) / s * 255) : left; J[o + d] = w ? M[d][0] : 0; W[o + d] = w; left -= w; } } });
-  return { rest, Y, legs: LEGS.map(id), at: LEGS.map(n => at(n).toArray()), cz, thick: [0.085, 0.062, 0.05] };
+  return { rest, Y, legs: LEGS.map(id), at: LEGS.map(n => at(n).toArray()), cz, thick: legs(L, names, wp) };
+}
+/** How thick a leg is with its trousers on, at the thigh, the knee and the ankle. */
+function legs(L, names, wp) {
+  const T = [0.085, 0.062, 0.05], at = n => wp[names.indexOf(n)], C = ['L Thigh', 'L Calf', 'L Foot'].map(at); for (const p of L) { if (!/pantalon|calzon/.test(p.name)) continue; const D = [[], [], []]; for (let i = 0; i < p.n; i++) { const x = p.P[i * 3], y = p.P[i * 3 + 1], z = p.P[i * 3 + 2]; if (x * C[1].x < 0) continue; const s = y > C[1].y ? 0 : 1, t = (C[s].y - y) / (C[s].y - C[s + 1].y); if (t < 0 || t > 1) continue; const d = hypot(x - C[s].x - (C[s + 1].x - C[s].x) * t, z - C[s].z - (C[s + 1].z - C[s].z) * t); if (s ? t > 0.6 : t > 0.35 && t < 0.7) D[s ? 2 : 0].push(d); else if (s ? t < 0.2 : t > 0.8) D[1].push(d); }
+    D.forEach((d, r) => { if (d.length > 8) { d.sort((a, b) => a - b); T[r] = max(T[r], min(0.15, d[floor(d.length * 0.85)] + 0.008)); } }); }
+  return T;
 }
 
 const F = new Float64Array(7 * 12), H = new Float64Array(3), A = new Float64Array(3), B = new Float64Array(3), G = new Float64Array(18), flat = [0, 0];
