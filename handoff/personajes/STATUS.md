@@ -48,3 +48,16 @@ The player: "centrate primero en esculpir los modelos de los personajes principa
 ## Checked on 28 December
 All fifteen in the game's own light, front, three quarters and by a lamp; mouth open, oh, ee, smile, shut eyes and frown on all fifteen (`window.__people.draw()` in
 `tests/people.html` draws again after morphs are set by hand); chapters 1, 2, 3, 4, 6, 10 played by the test player on high with them. Not seen on a real phone.
+
+# Clothes in motion (`js/tela.js`, `js/ropa.js`): paused on 29 December, 12:00, until the phone update is out
+**In the game**: up to b7780f87 (skirts hang with weight, whoever speaks comes first on a phone, faster dressing). Bots on it: 12 of 12 ended, no errors.
+**In the commit after it, HALF DONE, do not merge yet**:
+- Seen right in the test film, only on Madeja: skirt folds do not turn inside out (`keeps`, `A.turn`), the legs under a robe are as thick as its `choques` say (Thigh, Calf), ends are thrown less (`go` .55). Not looked at yet on other coats, from behind, in the game, or on a phone page.
+- Not right: wide sleeves. They left the knots and hang from the arm as one (`bells`, `hang`, `bell`, `bend` in tela.js; `sleeve`, `ring` in ropa.js), but near the hand the sleeve still turns inside out and the red lining shows. As cut, arms out, it is right, so the fault is in how it is moved.
+**Next step**: print where the six frames take a few points of the sleeve against where the body takes them (`_bel.sh` in llavise-tools, written, never run), mend the sleeve, look with `cuerpos/caras.sh madeja madeja_tunica <name>` (outside blue, inside red). If it takes long, put the sleeves back as in b7780f87 and hand over the skirt part alone.
+**Then**:
+1. Take Madeja from `llavise-costura` (choques .110 and .094 are in her file). A joint that is not found must warn and leave that stick out, not throw ("no bone ..."): today the person falls back to the old figure.
+2. After the joiner has both branches, in `uCerca` of ropa.js: `cinta` [0.1, 9] instead of [0.07, 9], and [0.06, 1.0] for a `falda` whose part is `tunica`. Only the test folder `llavise-tools/cuerpos/junto` has them.
+3. Films before and after: Madeja, watchman, Irving, amolao, Ortiz, Remedios, friars and nuns, people sitting; side, front, back; walk and run; phone page.
+4. Who speaks on a phone, old against new in the game (`_hab.sh ch03 paqui 55`), first dressing measured on a quiet PC, cloth cost on a phone page again (it was about 1.5 ms a frame), bots.
+5. Capes with board shoulders: `jobs/cuerpos/baja.sh hombre sereno.esclavina` is written and not run. The cause is still a guess.
