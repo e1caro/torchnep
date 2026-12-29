@@ -22,19 +22,29 @@ def puntada(d, t, c, hondo=.00032):
     return -hondo * np.exp(-((d - c) / .0008) ** 2) * np.clip(np.sin(t / .0034 * 2 * np.pi) * 1.6 + .5, 0, 1)
 
 
+# the old sock painted on her leg, which js/ropa.js keeps for the last three centimetres: how far it reaches (mm) from (.117, -.066) in 24 directions, from behind round by her left, at these heights
+VIEJA = [.220, .228, .236, .244, .252], [[46, 47, 48, 46, 44, 40, 41, 41, 43, 45, 48, 49, 50, 48, 47, 45, 42, 41, 40, 39, 36, 35, 37, 42], [43, 47, 48, 46, 44, 43, 41, 44, 47, 46, 48, 49, 50, 51, 49, 45, 41, 41, 40, 39, 36, 36, 37, 41], [45, 48, 49, 47, 47, 44, 46, 47, 50, 52, 56, 57, 55, 52, 50, 45, 44, 41, 36, 36, 36, 36, 37, 40], [45, 49, 50, 50, 47, 47, 48, 49, 52, 55, 58, 60, 58, 56, 52, 47, 44, 41, 36, 37, 36, 36, 37, 41], [46, 50, 51, 50, 50, 48, 48, 50, 52, 56, 58, 60, 58, 57, 54, 48, 45, 42, 40, 39, 36, 36, 39, 42]]
+
+
 def medias(C):
     """striped socks of ribbed wool, one green and white, one red and white: each stripe is a ring of its own, so its edge is sharp however light the mesh is"""
-    G = Prenda('espe_medias'); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(.240, .448, 48); nu = 24; a = np.linspace(-np.pi, np.pi, 73); D = np.c_[np.sin(a), np.cos(a)]; R = []; c = []
+    G = Prenda('espe_medias'); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(.205, .448, 54); m_ = len(ys) - 1; nu = 24; a = np.linspace(-np.pi, np.pi, 73); D = np.c_[np.sin(a), np.cos(a)]; R = []; c = []
     for y in ys: q = X[(np.abs(X[:, 1] - y) < .012) & (X[:, 0] > 0) & g][:, [0, 2]]; m = (q.min(0) + q.max(0)) / 2; c.append(m); R.append(((q - m) @ D.T).max(0))
-    R, c = np.array(R), np.array(c)     # from the edge of the boot up: js/ropa.js takes away what lies outside a garment, and that would be the shaft of the boot
+    R, c = np.array(R), np.array(c)     # the edge of her boot is flat at .213, and the sock ends inside it
     for _ in range(6): R[1:-1] = .5 * R[1:-1] + .25 * (R[2:] + R[:-2]); c[1:-1] = .5 * c[1:-1] + .25 * (c[2:] + c[:-2]); R[:, 1:-1] = .5 * R[:, 1:-1] + .25 * (R[:, 2:] + R[:, :-2]); R[:, 0] = R[:, -1] = (R[:, 1] + R[:, -2]) / 2
-    h = R + .0035; dh = np.gradient(h, a, axis=1); P = np.stack([c[:, :1] + h * D[:, 0] + dh * D[:, 1], np.repeat(ys[:, None], 73, 1), c[:, 1:] + h * D[:, 1] - dh * D[:, 0]], -1); P[:, 0] = P[:, -1] = (P[:, 0] + P[:, -1]) / 2; P = np.stack([pasos(q, nu) for q in P]); n = 8; b = np.linspace(0, 47, n + 1); en = lambda t: P[int(t)] * (1 - t % 1) + P[min(int(t) + 1, 47)] * (t % 1); G.vista = {}
+    v = np.array(VIEJA[1]) / 1e3; t = np.linspace(-np.pi, np.pi, 25); v = np.array([np.interp(a, t, np.r_[q, q[0]]) for q in v]); v = np.array([[np.interp(y, VIEJA[0], v[:, j]) for j in range(73)] for y in ys]) + (np.array([.117, -.066]) - c) @ D.T + .002; v[ys < .2125] = np.minimum(v[ys < .2125], .043); f = (1 - suave(.250, .280, ys))[:, None]; R = np.where(f > 0, np.maximum(R, v * f + R * (1 - f)), R)   # wide enough for the old one, and narrow again inside the boot
+    for _ in range(2): R[:, 1:-1] = .5 * R[:, 1:-1] + .25 * (R[:, 2:] + R[:, :-2]); R[:, 0] = R[:, -1] = (R[:, 1] + R[:, -2]) / 2
+    h = R + .0035; dh = np.gradient(h, a, axis=1); P = np.stack([c[:, :1] + h * D[:, 0] + dh * D[:, 1], np.repeat(ys[:, None], 73, 1), c[:, 1:] + h * D[:, 1] - dh * D[:, 0]], -1); P[:, 0] = P[:, -1] = (P[:, 0] + P[:, -1]) / 2; P = np.stack([pasos(q, nu) for q in P]); n = 9; b = np.linspace(0, m_, n + 1); en = lambda t: P[int(t)] * (1 - t % 1) + P[min(int(t) + 1, m_)] * (t % 1); G.vista = {}
     for j in range(n):
         q = np.stack([en(t) for t in np.linspace(b[j], b[j + 1], 5)]); v = Parche([('pie', q[0])], [('cos_b', q[:, -1])], [('alto', q[-1])], [('cos_a', q[:, 0])], nu, 4, puntos=q).hilo('medio'); v.deforma(lambda u, w, x, y: (x * .985, y * 1.10)); G.vista[f'r{j}'] = v
         for s, m in (('i', 1), ('d', -1)):
             v.pieza(G, f'r{j:02d}_{s}', 'canale', m); G.cose(f'r{j:02d}_{s}.cos_a', f'r{j:02d}_{s}.cos_b')
             if j: G.cose(f'r{j:02d}_{s}.pie', f'r{j - 1:02d}_{s}.alto')
-    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][k]] for s in 'id' for k in ((f'r00_{s}', 'pie'), (f'r{n - 1:02d}_{s}', 'alto'))])); return i, X[i], .8
+    def sujeto(G, M, X, C):   # both ends, at their true places
+        A = X.copy(); i = []
+        for s in 'id':
+            for k in ((f'r00_{s}', 'pie'), (f'r01_{s}', 'pie'), (f'r{n - 1:02d}_{s}', 'alto')): e = np.asarray(M['I'][k]); w = M['W'][e]; A[w] = G.p[k[0]].pone(M['V'][e]); i.append(w)
+        i = np.unique(np.concatenate(i)); return i, A[i], .8
     def zona(B): p = B['p'].astype(str); return np.array([0 if int(k[1:3]) % 2 else 1 + (k[-1] == 'd') for k in p])
     G.meta = dict(capas=[], color=(.7, .68, .62), dobladillo=[], cae=100, sujeto=[sujeto], etapas=[dict(h=.013), dict(h=.009), dict(h=.0065)], relieve=lambda G, k, P: .0007 * np.sin(P[:, 0] / .0050 * 2 * np.pi), zona=zona, telas=[tj(('canale', c)) for c in (CRUDO, ROJO, VERDE)], sin_costura=[f'r{j:02d}_{s}.{e}' for j in range(n) for s in 'id' for e in ('pie', 'alto')], capa=0, oculta=lambda k, X: X[:, 1] - .432); return G
 
@@ -96,7 +106,7 @@ def corte_(C):
     t = S_.talle; S_.talle = talle
     try: R = S_.saco(C, lambda y: .014 + .009 * suave(1.36, 1.22, y) + .006 * suave(1.20, 1.08, y), bajo=1.004, abre=.30, cadera=1.055, nu=30, no=(.30, .34), H=Horma(C), axila=1.285, hombro=.206, cuello=(.080, 1.538), nuca=1.530, a=a_mujer)
     finally: S_.talle = t
-    q = [(0, .070), (.2, .066), (.45, .059), (.6, .056), (.85, .050), (.93, .042), (1, .040)]; M = R.manga(q, fin=1., d=.010); l0 = M.l; d = M.e[-1] - M.e[-8]; d /= np.linalg.norm(d); M.e = pasos(np.vstack([M.e, M.e[-1] + d * .019, M.e[-1] + d * .038]), 120); M.l = largo(M.e); R.hojas(M, 1.10); R.M = M; R.codo = .610 * l0 / M.l     # the cuff ends 38 mm past the wrist: her hands have no skin further up, and the old sleeve ends there
+    q = [(0, .070), (.2, .066), (.45, .059), (.6, .056), (.85, .050), (.93, .042), (1, .040)]; M = R.manga(q, fin=1., d=.010); l0 = M.l; d = M.e[-1] - M.e[-8]; d /= np.linalg.norm(d); M.e = pasos(np.vstack([M.e, M.e[-1] + d * .012]), 120); M.l = largo(M.e); R.hojas(M, 1.10); R.M = M; R.codo = .610 * l0 / M.l     # the cuff ends 12 mm past the wrist: over the hand itself it would flare, and the game would hide skin beside it (the hands of js/manos.js bring their wrist; lista.json, tapa)
     for p in (R.del_, R.esp): p.deforma(lambda u, v, x, y: (x * (1.05 - .02 * suave(.12, 0, v)), y * 1.065))   # room to blouse over the ribbed hem
     C._espe = R; return R
 
@@ -128,7 +138,7 @@ def jaco(C):
     def goma(G, M):
         n = np.array(list(G.p))[M['pz']]; c = M['V'][M['TV']].mean(1); o = np.ones((len(n), 2))
         for k in G.p:
-            m = np.flatnonzero(n == k); man = k[:5] == 'manga'; d, _ = cerca(np.asarray(dict(G.p[k].b)['puno' if man else 'bajo']), c[m]); o[m, 0] = np.interp(d, [0, .014, .030, .050, .052], [.84, .76, .62, .60, 1]) if man else np.where(d < .036, .86, 1)
+            m = np.flatnonzero(n == k); man = k[:5] == 'manga'; d, _ = cerca(np.asarray(dict(G.p[k].b)['puno' if man else 'bajo']), c[m]); o[m, 0] = np.interp(d, [0, .014, .030, .050, .052], [.72, .66, .60, .60, 1]) if man else np.where(d < .036, .86, 1)
         return o
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cuello']] for s in 'id' for n in ('del', 'esp')])); return i, X[i], .7
     def punos(G, M, X, C):   # the cuffs stay where they are put, and the length to spare gathers above them
@@ -154,29 +164,32 @@ def capucha(C):
     for q in (n, e):
         for _ in range(8): q[1:-1] = .5 * q[1:-1] + .25 * (q[2:] + q[:-2])
     n[-1, 0] = e[-1, 0] = 0; n, e = un(n), un(e); s = .75 * suave(.25, .60, f)[:, None]; S = un(n * (1 - s) + up * s)
-    w = .012 + .026 * suave(0, .34, f) + .078 * suave(.68, .90, f); st = .024 + .012 * suave(.10, .75, f); k = nv; bolsa = .008 + .026 * suave(.70, .88, f); cl = lambda P: .020 + .034 * suave(1.475, 1.33, P[:, 1]) * suave(-.02, -.11, P[:, 2])   # how far off the body the jacket below reaches: it stands off the hollow of the back. A hood begun inside it is thrown up in a ball
+    w = .012 + .026 * suave(0, .34, f) + .078 * suave(.68, .90, f); st = .030 + .006 * suave(.10, .75, f); k = nv; bolsa = .008 + .026 * suave(.70, .88, f); cl = lambda P: .020 + .034 * suave(1.475, 1.33, P[:, 1]) * suave(-.02, -.11, P[:, 2])   # how far off the body the jacket below reaches: it stands off the hollow of the back. A hood begun inside it is thrown up in a ball
     ro = .0085; pa = (st - ro)[:, None]; arco = lambda g: B + S * pa + S * ro * np.sin(g) + e * ro * (1 - np.cos(g))     # up from the seam, over a round edge, and down outside
-    filas = [B - n * .004 + e * .001, B + S * pa * .30, B + S * pa * .68, *[arco(g) for g in np.radians([0, 45, 90, 135, 180])], B + S * pa * .45 + e * (2 * ro + .006), B + S * pa * .2 + e * (2 * ro + .012)]; cr = 5; n0 = len(filas) - 1 + round(.30 * k); p = filas[-1]; t = un(e * .75 - S * .5)
+    filas = [B - n * .004 + e * .001, B + S * pa * .30, B + S * pa * .68, *[arco(g) for g in np.radians([0, 45, 90, 135, 180])], B + S * pa * .45 + e * (2 * ro + .006), B + S * pa * .2 + e * (2 * ro + .012)]; cr = 5; de_ = (1 - suave(.55, .78, f))[:, None]
+    for j, m in ((-3, .006), (-2, .004), (-1, .006)): q = filas[j]; filas[j] = q + (H.aparta(q, cl(q) + m) - q) * de_
+    # (the hollow behind the roll stays above the jacket, or the hood goes into it and comes out again in teeth)
+    n0 = len(filas) - 1 + round(.30 * k); p = filas[-1]; t = un(e * .75 - S * .5)
     for i in range(k):
         t = un(.76 * t + .24 * un(np.array([0, -1., 0]) * suave(.3, .7, f)[:, None] + e * (1 - suave(.3, .7, f)[:, None]) - n * .3)); q = p + t * (w / k)[:, None]; q = H.aparta(q, cl(q) + .010 + .6 * bolsa * np.sin(np.pi * min(1, (i + 1) / k)) * np.minimum(1, i / 4)); t = un(q - p)
         for _ in range(6): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2]); t[-1] = t[-2] * [0, 1, 1]
         t = un(t); p = p + t * (w / k)[:, None]; p[-1, 0] = 0; p[:, 0] = np.maximum(p[:, 0], 0); filas.append(p)
-    fo = p.copy(); ab = un(t); de = un(H.pega(fo, .05) - H.pega(fo, .01)); g = .5 * (np.linalg.norm(fo - H.pega(fo, cl(fo)), axis=1))[:, None]   # the bag: at the bottom the cloth turns in and goes up again under itself
+    cb = len(filas) + 1; fo = p.copy(); ab = un(t); de = un(H.pega(fo, .05) - H.pega(fo, .01)); g = .5 * (np.linalg.norm(fo - H.pega(fo, cl(fo)), axis=1))[:, None]   # the bag: at the bottom the cloth turns in and goes up again under itself
     for a in np.radians([50, 100, 150]): q = fo - de * g * (1 - np.cos(a)) + ab * g * np.sin(a) * .8; q[-1, 0] = 0; filas.append(q)
     for j in range(1, 8): q = filas[-1] - ab * (w * .075)[:, None]; q = H.pega(q, cl(q)); q[-1, 0] = 0; q[:, 0] = np.maximum(q[:, 0], 0); filas.append(q)
-    # two pieces, joined along the edge where it turns over: the light meshes have points all along that edge, and it does not show saw teeth
-    pz = {}; med = lambda P: dict(P=P, v=Parche([('filo' if P is not PT else 'borde', P[0])], [('nuca', P[:, -1])], [('borde' if P is not PT else 'cuello', P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'))
+    # three pieces, joined along the two edges where it folds, round the neck and at the bottom of the bag: the light meshes have points all along them, and they do not show saw teeth
+    pz = {}; med = lambda P, a, b: dict(P=P, v=Parche([(a, P[0])], [('nuca', P[:, -1])], [(b, P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'))
     for q in filas: q[-1, 0] = 0
-    PT, PC = np.stack(filas[:cr + 1])[::-1], np.stack(filas[cr:])[::-1]; pz['tira'], pz['capucha'] = med(PT), med(PC)
+    pz['tira'], pz['capucha'], pz['vuelta'] = med(np.stack(filas[:cr + 1])[::-1], 'borde', 'cuello'), med(np.stack(filas[cr:cb + 1])[::-1], 'bajo', 'borde'), med(np.stack(filas[cb:])[::-1], 'filo', 'bajo')
     for a, z in pz.items():
         z['Y'] = z['v'].Y.reshape(len(z['P']), nu + 1, 2); print('  ', z['v'].informe(a))
         for q, m in (('i', 1), ('d', -1)): z['v'].pieza(G, f'{a}_{q}', 'chubasquero', m)
         G.cose(f'{a}_i.nuca', f'{a}_d.nuca')
-    for q in 'id': G.cose(f'tira_{q}.borde', f'capucha_{q}.borde')
+    for q in 'id': G.cose(f'tira_{q}.borde', f'capucha_{q}.borde'); G.cose(f'capucha_{q}.bajo', f'vuelta_{q}.bajo')
     Y = pz['capucha']['Y']; G.vista = pz; l0 = len(Y) - 1 - (n0 - cr); G.linea = Y[l0]; arriba = np.vstack([G.linea, Y[l0:, -1], Y[-1, ::-1], Y[l0:, 0][::-1]]); lado = lambda k: np.array([-1 if k.endswith('_d') else 1, 1])
     def sujeto(G, M, X, C):   # the roll round the neck is held; the rest falls from it
         no = list(G.p); t = np.zeros(len(M['V']), bool)
-        for i, k in enumerate(no): v = np.unique(M['TV'][M['pz'] == i]); t[v] = True if k[:4] == 'tira' else dentro(M['V'][v] * lado(k), arriba)
+        for i, k in enumerate(no): v = np.unique(M['TV'][M['pz'] == i]); t[v] = True if k[:4] == 'tira' else False if k[:4] == 'vuel' else dentro(M['V'][v] * lado(k), arriba)
         A = np.vstack([G.p[k].pone(M['V'][o:o + m]) for k, (o, m) in M['of'].items()]); w = M['W']; A = np.stack([np.bincount(w, A[:, j]) for j in range(3)], 1) / np.bincount(w)[:, None]     # at its true place: X comes from the coarser cloth of the stage before
         i = np.unique(w[t]); return i, A[i], 1.
     def largos(P, Y, m):   # how much longer each bit is in the shape wanted than laid flat
@@ -194,6 +207,7 @@ def capucha(C):
         d, t = cerca(b['nuca'], P); return h - .0005 * np.exp(-(d / .0013) ** 2) + puntada(d, t, .0055)
     def dens(k):   # finer where it turns over round the neck
         if k[:4] == 'tira': return lambda Q: np.full(len(Q), .42)
+        if k[:4] == 'vuel': return lambda Q: np.ones(len(Q))
         return lambda Q: np.where(dentro(Q * lado(k), arriba), .42, .42 + .58 * suave(.002, .035, cerca(np.vstack([arriba, arriba[:1]]), Q * lado(k))[0]))
     G.meta = dict(capas=['espe_camiseta', 'espe_jaco'], color=(.55, .30, .03), dobladillo=[], goma=goma, sujeto=[sujeto], sobre=.005, propio0=True, tope0=.009, cae=200, relieve=relieve, etapas=[dict(h=.014), dict(h=.009), dict(h=.0062)], telas=[tj(('lona', AMARILLO))], capa=1, dens=dens); return G
 
@@ -255,13 +269,13 @@ def gasto(G):
 def chaqueta(C):
     """jacket and hood"""
     from remata import une
-    G = une('espe_chaqueta', [jaco(C), capucha(C)]); lisa(G.n); G.meta.update(orden=2, sin_costura=[f'b_{a}_{q}.borde' for a in ('tira', 'capucha') for q in 'id'], pesos=cuelga, gasto=gasto(G), niveles=[(.014, .026), (.028, .052), (.075, .15)]); return G
+    G = une('espe_chaqueta', [jaco(C), capucha(C)]); lisa(G.n); G.meta.update(orden=2, sin_costura=[f'b_{a}_{q}.{b}' for a, b in (('tira', 'borde'), ('capucha', 'borde'), ('capucha', 'bajo'), ('vuelta', 'bajo')) for q in 'id'], pesos=cuelga, gasto=gasto(G), niveles=[(.014, .026), (.028, .052), (.075, .15)]); return G
 
 
 def ropa(C):
     """socks, trousers and top: only what the jacket lets see"""
     from remata import une
-    G = une('espe_ropa', [medias(C), pantalon(C), camiseta(C)]); G.meta['gasto'] = gasto_ropa(G); return G
+    G = une('espe_ropa', [medias(C), pantalon(C), camiseta(C)]); G.meta['gasto'] = gasto_ropa(G); G.meta['clase'] = 'cuerpo'; return G   # not 'fija': js/ropa.js takes a fixed garment from below the knee to the neck for a whole dress with stockings, and clears the boots
 
 
 def remata_(d):
@@ -275,7 +289,7 @@ def remata_(d):
         Q = [pasos(np.vstack([P, P])[i:(j if j > i else j + len(P)) + 1], max(1, round(np.linalg.norm(np.diff(np.vstack([P, P])[i:(j if j > i else j + len(P)) + 1], axis=0), axis=1).sum() / h)))[:-1] for i, j in zip(k, np.roll(k, -1))]; return rel(np.vstack(Q), h)
     aj = remata.ajusta
     def ajusta(D, T, pz, q, i, debajo=False):   # where the hood folds sharply, neighbours are pushed out by very different amounts, and the edge gets teeth: there the push is shared among neighbours
-        X = D['pos'].astype(float); o = aj(D, T, pz, q, i, debajo); no = open(d + '/piezas.txt').read().split(); h = np.isin(pz, [j for j, k in enumerate(no) if k[2:6] in ('tira', 'capu')])
+        X = D['pos'].astype(float); o = aj(D, T, pz, q, i, debajo); no = open(d + '/piezas.txt').read().split(); h = np.isin(pz, [j for j, k in enumerate(no) if k[2:6] in ('tira', 'capu', 'vuel')])
         if not h.any(): return o
         v = D['pos'].astype(float) - X; g = np.unique(np.round(X / 2e-4).astype(int), axis=0, return_inverse=True)[1].ravel(); m = int(g.max()) + 1; med = lambda i, a: np.stack([np.bincount(i, a[:, k], m) for k in range(3)], 1) / np.maximum(np.bincount(i, minlength=m), 1)[:, None]; w = med(g, v); e = g[np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])]; e = np.vstack([e, e[:, ::-1]]); de = np.zeros(m, bool); de[g[h]] = True
         for _ in range((8, 4, 2)[i]): w[de] = (.4 * w + .6 * med(e[:, 0], w[e[:, 1]]))[de]
@@ -285,7 +299,11 @@ def remata_(d):
         lee = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n); X, N, col, J, W, T = lee('pos', np.float32, 3), lee('nor', np.float32, 3), lee('col', np.uint8, 4), lee('jo', np.uint8, 4), lee('we', np.uint8, 4), lee('idx', np.uint32, 3).astype(int); cinta = np.isin(col[:, 2] // 16, tz)
         if not cinta.any(): continue
         t0 = T[~cinta[T].any(1)]; t, w, _ = sobre(X[cinta].astype(float), X.astype(float), t0); n = int(J.max()) + 1; S = np.zeros((len(X), n)); np.add.at(S, (np.repeat(np.arange(len(X)), 4), J.ravel()), W.ravel() / 255.); o = (S[t0[t]] * w[..., None]).sum(1); k = np.argsort(-o, 1)[:, :4]; q = np.take_along_axis(o, k, 1); q = np.round(q / q.sum(1, keepdims=True) * 255); q[:, 0] += 255 - q.sum(1); J[cinta], W[cinta] = k, q
-        X[cinta] += N[cinta] * (.0005, .0012, 0)[min(i, 2)]; q = np.isin(col[:, 2] // 16, tb)
+        X[cinta] += N[cinta] * (.0005, .0012, .0012)[min(i, 2)]; q = np.isin(col[:, 2] // 16, tb)
+        b = T[(cinta & ~q)[T].all(1)]; f = np.flatnonzero(~cinta); hondo = (.0008, .0060, .008)[min(i, 2)]
+        for _ in range(2):   # and the cloth under them goes in: a light mesh has long triangles, and they would come through
+            t, w, _d = sobre(X[f].astype(float), X.astype(float), b); y = (X[b[t]] * w[..., None]).sum(1); n = (N[b[t]] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; v = X[f] - y; h = (v * n).sum(1); m = (np.linalg.norm(v - h[:, None] * n, axis=1) < .001) & (h > -hondo) & (h < .02); X[f[m]] -= (n * (h + hondo)[:, None])[m]
+        print(f'   level {i}: {int(m.sum())} points of the cloth still above {hondo * 1e3:.1f} mm under a band')
         if q.any():   # the pocket stands off for the telephone, open above, and goes with the hip, as the telephone does
             U = lee('uv1', np.float32, 2)[q]; a, b = U.min(0), U.max(0); u, v = np.abs(2 * (U[:, 0] - a[0]) / (b[0] - a[0]) - 1), (U[:, 1] - a[1]) / (b[1] - a[1]); c = suave(1, .78, u) * suave(0, .17, v); X[q] += N[q] * (.0215 * c)[:, None]; t = T[q[T].all(1)]; n = np.cross(X[t[:, 1]] - X[t[:, 0]], X[t[:, 2]] - X[t[:, 0]]); M = np.zeros_like(X); [np.add.at(M, t[:, k], n) for k in range(3)]; s = np.sign((M[q] * N[q]).sum()); N[q] = s * M[q] / np.maximum(np.linalg.norm(M[q], axis=1, keepdims=True), 1e-12); N.tofile(f'{d}/{i}_nor.bin')
             pel = me['huesos'].index('Bip01_Pelvis'); o = np.zeros((len(X), len(me['huesos']))); np.add.at(o, (np.repeat(np.arange(len(X)), 4), J.ravel()), W.ravel() / 255.); o = o[q] * (1 - .8 * c[:, None]); o[:, pel] += .8 * c; k = np.argsort(-o, 1)[:, :4]; w = np.take_along_axis(o, k, 1); w = np.round(w / w.sum(1, keepdims=True) * 255); w[:, 0] += 255 - w.sum(1); J[q], W[q] = k, w
