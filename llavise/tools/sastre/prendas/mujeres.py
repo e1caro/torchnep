@@ -27,7 +27,8 @@ def camisa(C, E):
         n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); v = M['V'][M['TV']].mean(1)[:, 1]; y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(v), 2)); o[~m & (np.abs(y - 1.06) < .03), 0] = .86
         o[siglo17.banda(G, M, .024), 0] = .54
         return o
-    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: np.full(len(X), -1.) if k.startswith('manga') else 1.215 - X[:, 1], etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
+    A, B = C.J['L_UpperArm'], C.J['L_Forearm']; brazo = lambda k, X: (X * [1 if k.endswith('_i') else -1, 1, 1] - A) @ ((B - A) / np.linalg.norm(B - A)); hasta = E.get('manga_bajo', -1.)     # so far down the arm the sleeve is under a shawl
+    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: hasta - brazo(k, X) if k.startswith('manga') else 1.215 - X[:, 1], etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
 
 
 def corpino(C, E):
@@ -58,13 +59,13 @@ def saya(C, E):
 
 def delantal(C, E):
     """apron: one width of linen gathered on a band that ties behind"""
-    G = Prenda(E['n'] + '_delantal'); y, al, y1 = E.get('talle_saya', 1.052) + .006, .042, E.get('bajo_delantal', .33); d = .034; W = C.anillo(y, False, d)[1][-1]; q = .19; a, b = q * W, E.get('ancho_delantal', .60) / 2; h = y - al / 2 - y1; G.med = {}
+    G = Prenda(E['n'] + '_delantal'); y, al, y1 = E.get('talle_saya', 1.052) + .006, .042, E.get('bajo_delantal', .33); d = .027; W = C.anillo(y, False, d)[1][-1] * .97; q = .19; a, b = q * W, E.get('ancho_delantal', .60) / 2; h = y - al / 2 - y1; G.med = {}
     def pon(P): t = P[:, 0] / b; s = (y - al / 2 - P[:, 1]) / h; an = t * (a / .16) * (1 - .15 * s); r = .16 + .02 + s * .235; return np.c_[np.sin(an) * r * (1 + .06 * s), P[:, 1] + .004, np.cos(an) * r - .035 + .012 * np.cos(P[:, 0] / b * 22) * (1 - s * .5)]
     top = y - al / 2; G.pieza('pano', [('alto_d', [(-b, top), (0, top)]), ('alto_i', [(0, top), (b, top)]), ('lado_i', [(b, top), (b * 1.04, y1)]), ('ruedo', [(b * 1.04, y1), (-b * 1.04, y1)]), ('lado_d', [(-b * 1.04, y1), (-b, top)])], pon, 'camisa')
     pretina(G, C, 'cinta', y, al, W, None, [['pano.alto_i'], None, None, ['pano.alto_d']], reparto=[q, .5 - q, .5 - q, q], n='cinta', d=d)
-    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'cinta{k}', e]] for k in range(4) for e in ('alto0',)])); return i, X[i], .5
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'cinta{k}', e]] for k in range(4) for e in ('alto0',)])); return i, X[i], .15     # it draws itself close, over the band of the skirt
     from hace import pesos_falda
-    G.meta = dict(capas=[E['n'] + '_saya', E['n'] + '_corpino'], color=(.66, .60, .46), dobladillo=['ruedo', 'lado_i', 'lado_d'], sujeto=[sujeto], sobre=.004, propio0=True, tope0=.008, cae=240, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(y - .03, y - .17), suelto=lambda B, C: np.where(partes(B, 'cinta'), 0, suave(y - .03, y - .24, B['X'][:, 1])), telas=[tj(E['delantal'])], niveles=[(.020, .032), (.050, .075), (.10, .14)]); return G
+    G.meta = dict(capas=[E['n'] + '_saya', E['n'] + '_corpino'], color=(.66, .60, .46), dobladillo=['ruedo', 'lado_i', 'lado_d'], sujeto=[sujeto], capa=1, sobre=.004, propio0=True, tope0=.008, cae=240, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(y - .03, y - .17), suelto=lambda B, C: np.where(partes(B, 'cinta'), 0, suave(y - .03, y - .24, B['X'][:, 1])), telas=[tj(E['delantal'])], niveles=[(.020, .032), (.050, .075), (.10, .14)]); return G
 
 
 def manton(C, E, que='manton', capas=(), fuera=(.44, .36, .33, .40), alza=.034, flecos=False, orden=3, ang=4.05, cierra=.30, tela='manton'):
