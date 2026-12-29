@@ -116,16 +116,18 @@ export default {
     w.add(K.stairs({ w: 1.5, steps: 20, rise: AZ / 20, run: 0.29, mat: 'barro', sides: true }), 13.65, 43.4, 0);
     // the yard
     w.ground('tierra', 3.9, 40.4, 14.6, 47.3, 0); w.box('cal', [0.3, 6.6, 7], [3.9, 3.3, 43.85]); put('almagra', [0.34, 0.9, 7], [3.92, 0.45, 43.85]); w.box('cal', [10.8, 6.8, 0.3], [9.2, 3.4, 47.3]); put('albero', [10.8, 0.9, 0.36], [9.2, 0.45, 47.28]); put('almagra', [9, 0.9, 0.06], [8.6, 0.45, 40.53]);
-    houseRow(w, 14.45, 36.2, 14.45, 47.4, -90, { depth: 6, floors: 3, seed: 91, lit: 0.45, each: 5.6, style: 'triana', lantern: false });
     for (const [x, y, s, l] of [[6, 1.2, 3, 0], [10.6, 4.1, 4, 1], [6.4, 4.1, 6, 0]]) w.add(K.window({ w: 0.9, h: 1.4, lit: !!l, seed: s }), x, 47.15, 180, y);
+    w.box('cal', [0.5, 0.76, 1.5], [12.4, 3.31, 30.62], 0, { nav: false }); w.box('cal', [1.4, 7, 2.2], [34.75, 3.5, 7.95], 0, { nav: false }); w.box('cal', [1.0, 6.4, 2.6], [-16.62, 3.2, 9.75], 0, { nav: false });      // three corners through which the night was seen
     // masses round it, so that from the roofs it is a block
     const mass = (a, b, c, d, h, m = 'cal') => { w.box(m, [c - a, h, d - b], [(a + c) / 2, h / 2, (b + d) / 2], 0, { nav: false }); put('barro', [c - a - 0.5, 0.05, d - b - 0.5], [(a + c) / 2, h + 0.03, (b + d) / 2]); for (const [q, s] of [[[c - a, 0.6, 0.25], [(a + c) / 2, h + 0.3, b + 0.12]], [[c - a, 0.6, 0.25], [(a + c) / 2, h + 0.3, d - 0.12]], [[0.25, 0.6, d - b], [a + 0.12, h + 0.3, (b + d) / 2]], [[0.25, 0.6, d - b], [c - 0.12, h + 0.3, (b + d) / 2]]]) put(m, q, s); };
     mass(x1 + 0.4, 16, 30, 36, 7.4); for (const [x, s] of [[26.2, 23], [28.5, 24]]) w.add(K.window({ w: 0.9, h: 1.2, lit: s === 24, seed: s }), x, 16, 180, 5.2); mass(x0 + 0.2, z1 + 1.8, x1 + 0.4, 36.2, 7); mass(13.0, 13.6, 22.3, 14.2, 6.4); mass(20.4, 36.2, 30, 48, 8.2);
-    w.blocker([0.6, 9, 16], [30.3, 4.5, 14], 0, { nav: false });
+    // the neighbour's side over the stair to the well: nothing on it that juts out where people go down
+    mass(14.45, 36.2, 20.4, 47.4, 9.4); put('albero', [0.1, 0.95, 11.2], [14.42, 0.475, 41.8]); put('almagra', [0.12, 0.06, 11.2], [14.42, 0.98, 41.8]); for (const [z, y, l, q] of [[38.0, 4.4, 0, 0], [41.3, 6.6, 1, 1], [44.6, 6.6, 0, 1], [38.0, 7.0, 0, 1], [45.6, 4.0, 1, 0]]) w.add(K.window({ w: 0.9, h: 1.3, reja: !!q, lit: !!l, seed: 90 + floor(z) }), 14.45, z, -90, y);
+    w.blocker([0.6, 9, 15], [30.3, 4.5, 14.6], 0, { nav: false });
 
     // ---------- the river: the bank of Betis and the far side ----------
     const EZ = -8.5, YW = -1.15; H.rio = w.water(-30, -66, 48, EZ - 0.35, YW, { reflect: true, flow: 0.8, ripple: 0.35 }); w.ground('negro', -30, -66, 48, EZ - 0.3, -2.6, { nav: false });
-    put('piedraHumeda', [78, 2.7, 0.7], [9, -1.35, EZ - 0.3]); w.ground('losa', -16.5, EZ - 0.6, 34.5, -6.6, -0.002);
+    put('piedraHumeda', [78, 2.7, 0.7], [9, -1.35, EZ - 0.3]); put('piedraHumeda', [78, 2.7, 0.7], [9, -1.3, -65.9]); for (const x of [-29.9, 47.9]) put('piedraHumeda', [0.7, 2.7, 57], [x, -1.3, -37.4]);      // its other bank and its two ends w.ground('losa', -16.5, EZ - 0.6, 34.5, -6.6, -0.002);
     for (const [a, b] of [[-16.5, 21.6], [25.6, 34.5]]) { w.box('ladrillo', [b - a, 0.9, 0.4], [(a + b) / 2, 0.45, EZ - 0.35]); put('piedra', [b - a + 0.05, 0.11, 0.54], [(a + b) / 2, 0.95, EZ - 0.35]); w.blocker([b - a, 4, 0.3], [(a + b) / 2, 2, EZ - 0.4], 0, { nav: false }); }
     H.quayGate = null; closeStreet(w, -16.4, 0.2, 17.6, 90, 5, 0.25); closeStreet(w, 34.4, -1, 15.6, -90, 6, 0.25);
     houseRow(w, -30, -66, 48, -66, 0, { depth: 5, floors: 3, seed: 61, lit: 0.55, each: 8, lantern: false }); if (w.eng.U2?.torreOro) { const t = w.eng.U2.torreOro(); t.userData.colliders = []; t.userData.lights = []; t.scale.setScalar(0.8); const o = new THREE.Group(); o.userData = { ...t.userData, colliders: [], lights: [], anchors: {} }; o.add(t); w.add(o, 28, -58, 20, -1); }
@@ -157,7 +159,7 @@ function camara(w, H) {
   const [X, Z] = WELL, { M, P, K } = w, C = H.cosas, put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), Y = DEEP, low = Q.level === 'low', SG = low ? 32 : 56;
   /** A turned wall seen from inside: rows of [radius, height], bricks in metres. */
   const giro = (mat, R, seg = SG) => { const g = new THREE.LatheGeometry(R.map(([r, y]) => new THREE.Vector2(r, y)), seg), u = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal, ix = g.index.array; let L = 0; const v = R.map((q, i) => (i ? L += hypot(q[0] - R[i - 1][0], q[1] - R[i - 1][1]) : 0)), rm = max(...R.map(q => q[0])); for (let i = 0; i <= seg; i++) for (let j = 0; j < R.length; j++) u.setXY(i * R.length + j, i / seg * TAU * rm, v[j]); for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]]; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); return w.add(new THREE.Group().add(new THREE.Mesh(g, M[mat])), X, Z, 0, Y); };
-  giro('piedraHumeda', [[RC, 0], [RC, 1.02]]); giro('piedra', [[RC, 1.02], [RC - 0.1, 1.04], [RC - 0.12, 1.12], [RC - 0.02, 1.2]]); giro('ladrillo', [[RC, 1.2], [RC, 3.45]]);
+  giro('piedraHumeda', [[RC, 0], [RC, 1.02]]); giro('piedra', [[RC, 1.02], [RC - 0.1, 1.04], [RC - 0.12, 1.12], [RC - 0.02, 1.2], [RC + 0.03, 1.2]]); giro('ladrillo', [[RC, 1.2], [RC, 3.45]]);
   giro('piedra', [[RC, 3.45], [RC - 0.16, 3.5], [RC - 0.2, 3.62], [RC - 0.08, 3.72]]); giro('ladrillo', [[RC - 0.08, 3.72], [5.9, 4.35], [5.2, 4.95], [4.2, 5.42], [3.0, 5.72], [1.8, 5.86], [0.86, 5.92]]); giro('piedra', [[0.86, 5.92], [0.72, 5.86], [0.62, 5.92], [0.62, 6.1]], 24); giro('piedraHumeda', [[0.62, 6.1], [0.62, 7.7]], 24);
   { const m = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fb4ff, fog: false })); m.material.userData.own = true; m.position.set(X, Y + 7.66, Z); w.root.add(m); H.boca = m; }
   // the floor: brick on edge in rings round a stone
@@ -181,7 +183,7 @@ function camara(w, H) {
   for (const [a, t] of [[172, 14], [176, 28]]) C.put('silla', X + sin(a * RAD) * 5.7 * 0.98 + 1.5, Y + 0.02, Z + cos(a * RAD) * 5.7, 90, { lean: [t, 0], tint: 0xb8c79a });      // two that were left folded against the wall
   // what they brought, along the wall
   for (const [a, f] of [[62, () => P.caja({ seed: 4 })], [112, () => P.cesta({ fruit: false, seed: 3 })], [236, () => P.barril()], [250, () => P.cantaro({ kind: 'botijo', seed: 5 })], [298, () => P.caja({ seed: 9 })]]) { const p = f(); p.userData = { ...p.userData, colliders: [] }; w.add(p, X + sin(a * RAD) * 5.72, Z + cos(a * RAD) * 5.72, a, Y); }
-  w.shaft([X, Y + 7.6, Z - 0.02], { r: 0.75, h: 7.4 }); w.pickup('tile', X - 5.2, Z + 1.4, Y, { codex: 'tile_tagarete', n: 5 }); w.pickup('duende', X + 5.3, Z - 1.6, Y); w.pickup('duende', X + 1.2, Z + 5.5, Y);
+  w.shaft([X, Y + 7.6, Z - 0.02], { r: 0.75, h: 7.4 }); w.pickup('tile', X - 3.0, Z + 4.9, Y, { codex: 'tile_tagarete', n: 5 }); w.pickup('duende', X + 3.8, Z - 4.5, Y); w.pickup('duende', X + 1.2, Z + 5.5, Y);
   const pt = (n, x, z, y, r) => w.point(n, X + x, Z + z, Y + y, r); pt('fondo', 0, -4.6, 0, 0); pt('fondoM', 1.25, -4.9, 0, 0); pt('cantaro', 0, 0.3, 0.86, 0); pt('camCabildo', 1.5, -5.4, 2.65, 0); pt('presi', 0, 4.35, 0, 180); pt('salida', 0, -5.6, 0, 180); pt('habla', 0, -1.7, 0, 0); pt('hablaM', 1.15, -2.3, 0, -15); pt('vota', -0.2, -1.05, 0, 0);
 }
 
@@ -225,7 +227,7 @@ function poblar(w, H, R) {
   put('madera', [0.1, 2.5, 0.1], [x0 - 0.32, 4.4, 27.1]);
   // --- the street: the wet step, crates, pots; the manhole they come out of
   mojado(w, 0.95, 24.35, 2.3, 3.0, 5); mojado(w, 0.2, 21.4, 1.1, 2.6, 9); w.add(P.tapaNo8do(), 0.3, 47.6, 12, 0.006); w.add(P.maceta({ kind: 'floor', seed: 3 }), 1.72, 26.1, 0); w.add(P.maceta({ kind: 'floor', seed: 8 }), 1.72, 22.2, 0); w.add(P.maceta({ kind: 'wall', seed: 4 }), 2.0, 26.9, -90, 1.7); w.add(P.maceta({ kind: 'wall', seed: 7 }), 2.0, 21.5, -90, 1.9);
-  for (const [p, x, z, r] of [[P.caja({ seed: 3 }), 1.6, 31.2, 10], [P.caja({ seed: 5 }), 1.55, 31.85, 80], [P.barril(), 1.62, 35.6, 0], [P.cantaro({ kind: 'tinaja', seed: 2 }), -1.0, 34.0, 0], [P.cantaro({ kind: 'cantaro', seed: 7 }), -1.05, 33.1, 40], [P.caja({ seed: 8 }), -1.1, 19.0, 0]]) w.add(p, x, z, r);
+  for (const [p, x, z, r] of [[P.caja({ seed: 3 }), 1.68, 31.2, 0], [P.caja({ seed: 5 }), 1.66, 31.85, 90], [P.barril(), 1.62, 35.6, 0], [P.cantaro({ kind: 'tinaja', seed: 2 }), -1.0, 34.0, 0], [P.cantaro({ kind: 'cantaro', seed: 7 }), -1.05, 33.1, 40], [P.caja({ seed: 8 }), -1.1, 19.0, 0]]) w.add(p, x, z, r);
   C.put('esterar', 1.62, 0, 18.4, 0, { lean: [0, 0] }); C.put('fregona', 1.86, 1.2, 25.35, 0, { lean: [-3, 5] });
   mirilla(w, H);
   { const s = stall(w, 'perdidos', 0.35, 52.6, 180), k = s.anchor('keeper'); w.point('paqui', k.x, k.z, null, 180); }

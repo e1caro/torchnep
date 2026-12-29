@@ -314,7 +314,7 @@ export default {
               tick(g, 'slip', dt => { if (g.actor('benitez') !== be || fase === 2) return true; const t = g.time - t0; if (t < 1.75) { K.go(lerp(4.2, 14.1, t / 1.75), Z, PI / 2, dt); return; } const u = clamp((t - 1.75) / 1.5), e = 1 - (1 - u) ** 2.2, x = lerp(14.1, 16.1, e); if (be.pose !== 'hurt' && u < 0.32) { be.setPose('hurt'); g.sfx('splash', be.pos, { vol: 0.6 }); g.bark('benitez', '¡Uy!', 1.2); } if (u > 0.3 && be.pose !== 'ground') { be.setPose('ground'); g.sfx('crate', be.pos); g.shake(0.35); } K.go(x, Z + 0.35 * sin(u * 2.6), PI / 2 + 0.7 * e, 0); if (Math.floor(e * 9) !== K.n) { K.n = Math.floor(e * 9); h.suelo.step(x - 0.6, Z + 0.35 * sin(u * 2.6), PI / 2); } if (u >= 1) return true; }); },
             '¡POR LA ORILLA! ¡QUE': () => { mo.face(be.pos); mo.char.act?.('chop'); plano(g, V(17.95, 1.25, 26.35), () => V(mo.vis.x, 1.62, mo.vis.z), { fov: 40, move: [0.01, 0, 0.03], luz: mo }); },
             '¿Por dónde?': () => { be.setPose('ground'); },
-            'Ven pa acá': () => { fase = 2; g.despawn('benitez'); const b = va(g, 'benitez', P(17.75, 20.0, 215), { ya: true }); plano(g, V(18.85, 1.5, 21.75), V(17.3, 1.42, 19.75), { fov: 42, move: [-0.01, 0, -0.02], luz: g.actor('pipota') }); void b; },
+            'Ven pa acá': () => { fase = 2; g.despawn('benitez'); const b = va(g, 'benitez', P(17.75, 20.0, 215), { ya: true }); plano(g, V(18.72, 1.52, 19.2), V(17.2, 1.42, 19.66), { fov: 46, move: [-0.02, 0, 0], luz: g.actor('pipota') }); void b; },
             'Primer misterio': () => { const b = g.actor('benitez'); b.stop(); b.teleport(P(17.6, 19.85, 180), PI); b.faceTo = PI; b.setPose('kneel'); const p = g.actor('pipota'); p.faceTo = 1.4; p.pide = 1; plano(g, V(18.75, 1.3, 21.35), V(17.35, 0.98, 19.6), { fov: 40, move: [-0.02, 0, -0.01], luz: p }); },
             'Espe. Ahora. La escalera': () => plano(g, V(22.35, 1.42, 24.72), V(23.72, 1.12, 24.62), { fov: 44, move: [0.02, 0, 0], luz: g.actor('madeja') }),
           });
@@ -352,8 +352,9 @@ export default {
             'Van pasando de uno en uno': () => { S = votan(g); plano(g, V(WX - 1.15, Y + 1.42, WZ - 0.75), V(WX + 0.12, Y + 0.96, WZ - 0.12), { fov: 48, move: [0.02, -0.01, 0] }); },
             'Maniferro mira pal suelo': () => { const c = candado(0), en = V(); g.world.root.add(c); let was = 0; const t0 = g.time; manos(ma, R => { mano(R, 'L', [0.06, 1.05, 0.34], [0.8, -0.7, -0.2], 0.5); mano(R, 'R', [-0.07, 1.04, 0.34], [-0.8, -0.7, -0.2], 0.3); R.getObjectByName('Bip01_L_Hand').getWorldPosition(en); c.position.copy(en).add(V(-0.04, 0.03, 0.03)); c.rotation.set(1.0, ma.yaw, 0); const f = Math.floor((g.time - t0) / 0.9) % 2; c.k = clamp(c.k + (f ? 1 : -1) * 0.06 || 0); c.abre(c.k); if (f !== was) { was = f; g.sfx(f ? 'lock_open' : 'lock_shut', c.position, { vol: 0.6 }); } }); c.k = 0; ma.look = V(ma.pos.x, Y + 0.3, ma.pos.z + 0.8); const s = ma.vis; plano(g, V(s.x - 1.25, Y + 1.5, s.z + 0.95), V(s.x, Y + 1.32, s.z), { fov: 36, move: [0.01, 0, 0], luz: ma }); },
           });
-          await g.wait(0.8); await g.fadeOut(0.9); void S; void h;
+          await g.wait(0.6); void S; void h;
         });
+        for (const a of S?.cola ?? []) manos(a, null); madeja(g, CH(0.95, -2.95, 180)); g.objective('Vuelve arriba', 'salida'); await g.reach('salida', { r: 1.5 }); await g.fadeOut(0.9);      // a moment to walk among them: the tile of the Tagarete is down here
       } },
 
     { id: 'postigo_m', at: P(13.4, 19.75, 90),
