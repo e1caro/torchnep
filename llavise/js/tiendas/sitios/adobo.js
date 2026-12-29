@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { B, lathe, sheet, liso, cristal, pintura, pizarra, azulejos, rotulo, vitrina, copa, servilletas, pisoAlto, quad, frente, sala, mostrador, estante, pieza } from '../kit.js';
 import { rng, Q } from '../../core.js';
+import { Soplo } from '../../soplo.js';
 import { escribe } from '../../rotulo.js';
 
 export const D = 3.7, H = 3.5;
@@ -39,12 +40,12 @@ export function adobo(w, L) {
   L.add(b.group('adobo'), 0, 0);
 
   // the smell: puffs that leave by the hood and drift both ways along the street, thinner as they go
-  const N = Q.level === 'low' ? 10 : 22, G = new THREE.Group(), l = []; for (let i = 0; i < N; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: humo(), color: 0xb9a27c, transparent: true, depthWrite: false, opacity: 0 })); s.t = i / N; s.d = i % 2 ? 1 : -1; s.k = i * 1.7; G.add(s); l.push(s); } let sp = 0;
+  const N = Q.level === 'low' ? 10 : 22, G = new Soplo(N, { map: humo(), color: 0xb9a27c }), l = G.l; l.forEach((s, i) => { s.t = i / N; s.d = i % 2 ? 1 : -1; s.k = i * 1.7; }); let sp = 0;
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   return { barra: [hx, 0.75], barman: [hx + 0.1, -1.25], barmanYaw: 0, asientos: [{ x: hx + 0.1, y: 0, z: 0.72, yaw: 180, pie: true, mesa: [hx + 0.1, 1.115, 0.17] }], voz: [hx, 1.7, -1.2], puerta: [2.05, 1],
     publico: [{ x: 2.35, z: 1.25, yaw: 60 }, { x: 3.2, z: 2.0, yaw: -130 }, { x: -3.5, z: 1.55, yaw: 130 }].map(q => ({ ...q, y: 0, de: 'pie' })), sonido: [['water#fritura', [-1.6, 1.1, zf], 0.55]],
     paso(dt, T, S) {
-      if (!G.parent) S.eng.world.root.add(G); for (const s of l) { s.t += dt * 0.055; if (s.t > 1) s.t -= 1; const t = s.t, x = -1.2 + s.d * 13 * t * t ** 0.2, z = 0.25 + 2.0 * ease(t * 3) + 0.35 * sin(s.k + t * 9), y = 2.95 - 1.35 * ease(t * 2.4) + 0.22 * sin(s.k * 2 + t * 14), p = T.L.at(x, z, y); s.position.copy(p); s.scale.set(0.9 + 2.6 * t, 0.55 + 1.1 * t, 1); s.material.rotation = 0.35 * sin(s.k + t * 5); s.material.opacity = 0.3 * Math.min(1, t * 9) * (1 - t) ** 0.8; }
+      if (!G.parent) S.eng.world.root.add(G); for (const s of l) { s.t += dt * 0.055; if (s.t > 1) s.t -= 1; const t = s.t, x = -1.2 + s.d * 13 * t * t ** 0.2, z = 0.25 + 2.0 * ease(t * 3) + 0.35 * sin(s.k + t * 9), y = 2.95 - 1.35 * ease(t * 2.4) + 0.22 * sin(s.k * 2 + t * 14), p = T.L.at(x, z, y); s.position.copy(p); s.scale.set(0.9 + 2.6 * t, 0.55 + 1.1 * t, 1); s.rotation = 0.35 * sin(s.k + t * 5); s.opacity = 0.3 * Math.min(1, t * 9) * (1 - t) ** 0.8; } G.pon(S.eng);
       const pl = S.eng.player, d = pl.pos.distanceTo(T.L.at(hx, 0.5)); if ((sp -= dt) < 0) { sp = 0.25 + Math.random() * 0.7; if (d < 14) S.eng.audio?.sfx('spark', { pos: T.L.at(-1.7, zf, 1.1), vol: 0.35, pitch: 0.7 + Math.random() * 0.5 }); }
       const q = T.L.at(0, 0), n = T.L.at(0, 1).sub(q); if (d < 13 && pl.pos.clone().sub(q).dot(n) > 0.3 && !S.st.olio && pl.control && !S.eng.ui.modal && !S.eng.game.inCine) { S.st.olio = 1; S.eng.ui.bark(() => pl.head, 'Mmm. Adobo. Eso es vinagre y comino, y viene de ahí delante.', 4); }
     } };

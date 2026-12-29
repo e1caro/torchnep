@@ -9,7 +9,7 @@ const PLACE = 'bindMatrixInverse[ 0 ][ 3 ]';
   sub('skinning_pars_vertex', 'mat4 getBoneMatrix(', 'mat4 unbind() { mat4 m = bindMatrixInverse; m[ 0 ][ 3 ] = 0.0; return m; }\n\tmat4 getBoneMatrix('); sub('skinnormal_vertex', 'skinMatrix = bindMatrixInverse *', 'skinMatrix = unbind() *'); sub('skinning_vertex', '( bindMatrixInverse *', '( unbind() *'); }   // the shine of hair does look at the whole matrix
 const OFF = /[?&]pliego=0/.test(location.search) || !(THREE.ShaderChunk.skinning_pars_vertex.includes(PLACE) && THREE.ShaderChunk.skinnormal_vertex.includes('unbind()') && THREE.ShaderChunk.skinning_vertex.includes('unbind()')), W = 256, MOST = 2048;   // points across: 64 bones to a line; lines at most
 
-const S = { tex: null, data: null, lines: 0, free: [], on: new Set(), turn: 0, open: false, lo: Infinity, hi: -1, list: [], sent: 0 };
+const S = { tex: null, data: null, lines: 0, free: [], on: new Set(), turn: 0, open: false, lo: Infinity, hi: -1, list: [], short: [], sent: 0 };
 const sheet = (data, lines) => { const t = new THREE.DataTexture(data, W, lines, THREE.RGBAFormat, THREE.FloatType); t.name = 'pliego'; t.needsUpdate = true; return t; };
 function room(n) { for (const f of S.free) if (f[1] >= n) { const at = f[0]; f[0] += n; f[1] -= n; if (!f[1]) S.free.splice(S.free.indexOf(f), 1); return at; } return -1; }
 function give(at, n) { S.free.push([at, n]); S.free.sort((a, b) => a[0] - b[0]); for (let i = 1; i < S.free.length;) { const p = S.free[i - 1], q = S.free[i]; if (p[0] + p[1] === q[0]) { p[1] += q[1]; S.free.splice(i, 1); } else i++; } }
@@ -30,15 +30,17 @@ export function visit(h) { if (!h.listed) { h.listed = true; S.list.push(h); } }
 /** Has this one been worked out for the present frame? */
 export const done = k => S.open && k.turn === S.turn;
 
+/** What else has something to write on the sheet, once all the bones are known (js/gentio.js). */
+export const luego = [];
 /** Before a frame, with everything in its place: the bones of all who are there, in one go. */
 export function send(r) {
-  if (!(S.turn % 40)) turn++; S.turn++; S.open = true; S.lo = Infinity; S.hi = -1; for (const h of S.list) { h.listed = false; for (const k of h.sks) { k.sk.update(); k.turn = S.turn; } } S.list.length = 0; if (S.hi < 0 || !S.tex) return;
+  if (!(S.turn % 40)) turn++; S.turn++; S.open = true; S.lo = Infinity; S.hi = -1; for (const h of S.list) { h.listed = false; for (const k of h.sks) { k.sk.update(); k.turn = S.turn; } h.brief(); } [S.list, S.short] = [S.short, S.list]; S.list.length = 0; for (const f of luego) f(); if (S.hi < 0 || !S.tex) return;
   const p = r.properties.get(S.tex), T = S.tex; if (!p.__webglTexture || p.__version !== T.version) { T.needsUpdate = true; return; }   // the first time three.js makes it
   const gl = r.getContext(), n = S.hi - S.lo + 1; r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, S.lo, W, n, gl.RGBA, gl.FLOAT, S.data, S.lo * W * 4); S.sent = n;
 }
 /** The frame is over: whoever is drawn outside one is worked out when three.js asks. */
-export const close = () => { S.open = false; };
+export const close = () => { S.open = false; for (const h of S.short) h.full(); S.short.length = 0; };
 export const prueba = S;   // for tests
 export const estado = () => ({ lines: S.lines, skeletons: S.on.size, sent: S.sent, free: S.free.reduce((a, f) => a + f[1], 0) });
 

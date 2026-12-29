@@ -263,7 +263,7 @@ export default {
         }
         S.visto = true;   // lets go of the wait above
         // the corner, the candles, and nobody on the bier
-        await g.cine(async () => { await g.fadeOut(0.3); S.turnos = false; S.reza = false; S.top = 0.6; for (const id of ['bernardo', 'facundo']) g.actor(id).setPose(null); espe(g, 'salaPuerta'); S.s = S.C.entrada + S.C.vuelta + 11.2; S.paso(0); g.fadeIn(0.5); await g.say('bajarse_fin', { cam: 'keep' }); });
+        await g.cine(async () => { await g.fadeOut(0.3); S.turnos = false; S.reza = false; S.top = 0.6; for (const id of ['bernardo', 'facundo']) g.actor(id).setPose(null); quien(g, 'purificacion', Object.assign(V(33.45, 0, 27.3), { yaw: PI }), { fixed: true, pose: 'sit' }); quien(g, 'acomodador', 'acomodador', { fixed: true }); quien(g, 'eusebio', 'eusebio', { fixed: true }); espe(g, 'salaPuerta'); S.s = S.C.entrada + S.C.vuelta + 11.2; S.paso(0); g.fadeIn(0.5); await g.say('bajarse_fin', { cam: 'keep' }); });
         S.fin(); irse(g); g.despawn('madeja'); madeja(g, V(20.2, 0, 30.2)); it.enabled = false;
       } },
 

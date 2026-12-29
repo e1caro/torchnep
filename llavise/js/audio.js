@@ -4,13 +4,17 @@
 //   audio.init()  audio.music(id, {hold, fade, now, level})  audio.silence(sec)  audio.sting(name)  audio.intensity(k)  audio.sneak(k)  audio.sfx(name, {pos, vol, pitch})  audio.loop(name, on, {pos, vol})
 //   audio.listener(pos, right)  audio.voice(who)  audio.duck(level: 1 = music at full)  audio.room(k)  audio.setVolumes({master, music, sfx})  audio.update(dt)
 import { MARKS } from './marks.js';
+// On a phone the music does not go through the mixing desk: the phone's own player plays it, in its own time, and only its volume is moved from here. The desk works in a thread that a busy phone leaves without time, and then the music
+// broke up. The noises stay on the desk, with more margin and without the two reverbs, which are most of its work. (An iPhone does not let a page move the volume: there it is as on a computer.)
+const TACTIL = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();   // (js/core.js cannot be read from a worker)
+const SUELTA = TACTIL && !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 
 const rand = Math.random, rr = (a, b) => a + (b - a) * rand(), TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const pickOf = a => a[(rand() * a.length) | 0];
 
 let ctx = null, SR = 44100;
-const S = { on: false, building: false, player: null, pending: null, K: 0, sneak: 0, vol: { master: 0.9, music: 0.8, sfx: 0.9 }, duck: 1,
+const S = { on: false, building: false, player: null, pending: null, K: 0, sneak: 0, esperan: new Map(), vol: { master: 0.9, music: 0.8, sfx: 0.9 }, duck: 1,
   L: { x: 0, y: 0, z: 0 }, R: { x: 1, y: 0, z: 0 }, loops: new Map(), wantLoops: new Map(), active: 0, lastVoice: 0, warned: new Set() };
 const B = {};        // raw material some recipes share
 const cache = {};    // one-shot and loop buffers made the first time they are asked for
@@ -153,8 +157,18 @@ const R = {
   spark() { const o = buf(0.16); const k = 3 + ((rand() * 3) | 0); for (let i = 0; i < k; i++) nz(o, { t0: rr(0, 0.1), dur: 0.02, amp: rr(0.5, 1), dec: rr(0.002, 0.006), type: 'hp', f: 5000 }); tone(o, { f: rr(5500, 6500), t0: rr(0, 0.05), dur: 0.05, amp: 0.2, dec: 0.012 }); return o; },
   lagarto() { const o = buf(0.3); for (const t0 of [0, 0.11]) { tone(o, { f: 1500, f1: 900, t0, dur: 0.05, amp: 1, dec: 0.011 }); nz(o, { t0, dur: 0.03, amp: 0.7, dec: 0.007, type: 'bp', f: 2500, q: 4 }); } return o; },
 };
+/** The samples of one noise ('loop:' + kind for a loop): what the worker makes (js/ruidos.js). */
+export function fabrica(name, sr) { SR = sr; if (name.startsWith('loop:')) return [norm(LR[name.slice(5)](), 0.9)]; const r = R[name], L = []; for (let i = 0; r && i < (V[name] || 1); i++) L.push(done(r(), 0.9, 0.02)); return L; }
+let taller = null; const pedidos = new Set();
+/** The worker, with everything there is to make; without one (an old browser, a file opened by hand) the noises are made here, as before. */
+function obrero(all) {
+  try { taller = new Worker(new URL('./ruidos.js', import.meta.url), { type: 'module' }); } catch (e) { return false; }
+  taller.onmessage = ({ data: { n, list } }) => { if (list?.length && !cache[n]) cache[n] = n.startsWith('loop:') ? AB(list[0]) : list.map(AB); pedidos.delete(n); for (const [name, o] of [...S.esperan]) if ('loop:' + name.split('#')[0] === n) { S.esperan.delete(name); audio.loop(name, true, o); } };
+  taller.onerror = () => { taller = null; for (const [name, o] of [...S.esperan]) { S.esperan.delete(name); audio.loop(name, true, o); } S.warm?.(); }; taller.postMessage({ sr: SR, all }); return true;
+}
+const pide = n => { if (!pedidos.has(n)) { pedidos.add(n); taller.postMessage({ first: n }); } };
 function shot(name) {
-  let list = cache[name];
+  let list = cache[name]; if (!list && SUELTA && taller && R[name]) { pide(name); return null; }   // a phone does without a noise once rather than stop for it
   if (!list) { const r = R[name]; if (!r) return null; list = cache[name] = []; const k = V[name] || 1; for (let i = 0; i < k; i++) list.push(AB(done(r(), 0.9, 0.02))); }
   return list[(rand() * list.length) | 0];
 }
@@ -261,6 +275,17 @@ function pitched(name, ratio) {
   const key = name + '@' + c; if (!cache[key]) { if ((S.npitched = (S.npitched || 0) + 1) > 96) return null; cache[key] = AB(done(RP[name](Math.pow(2, c / 1200)), 0.9, 0.02)); }
   return cache[key];
 }
+// Small noises of the queue at the gate (ch05b), and the wind that fills a dead pipe (ch06).
+Object.assign(G, { canario: 0.16, naipes: 0.42, tos: 0.55, tapadera: 0.26, stab: 0.75, organ_wind: 0.3 }); Object.assign(V, { canario: 3, tos: 4, naipes: 2, tapadera: 2 });
+Object.assign(R, {
+  canario() { const o = buf(1.9); let t = 0.02; const f0 = rr(3300, 3700); for (let i = 0; i < 3; i++, t += 0.13) tone(o, { f: f0 * 1.25, f1: f0, t0: t, dur: 0.11, amp: 0.8, dec: 0.05, att: 0.012 });   // two or three calls, then the roll, falling
+    const n = 14 + ((rand() * 8) | 0); for (let i = 0; i < n; i++, t += 0.052) tone(o, { f: f0 * (1.35 - 0.3 * i / n), f1: f0 * (1.12 - 0.3 * i / n), t0: t, dur: 0.05, amp: 0.5 + 0.5 * Math.sin(Math.PI * (i + 1) / (n + 1)), dec: 0.02, att: 0.008 }); return o; },
+  naipes() { const o = buf(1.1), n = 26; for (let i = 0; i < n; i++) nz(o, { t0: 0.02 + 0.62 * (i / n) ** 0.85 + rr(0, 0.006), dur: 0.03, amp: rr(0.35, 0.7), dec: 0.005, type: 'bp', f: rr(2200, 3400), q: 1.4 }); nz(o, { t0: 0.8, dur: 0.12, amp: 1, dec: 0.018, type: 'bp', f: 1300, q: 1 }); tone(o, { f: 190, f1: 130, t0: 0.8, dur: 0.12, amp: 0.7, dec: 0.03 }); return o; },
+  tos() { const o = buf(1.1), f = rr(105, 185), k = rand() < 0.5 ? 2 : 3; for (let i = 0; i < k; i++) { const t0 = 0.02 + i * rr(0.24, 0.3), a = 1 - i * 0.22, b = buf(0.3); for (let h = 1; h < 9; h++) tone(b, { f: f * h * 1.25, f1: f * h, dur: 0.2, amp: 0.5 / h, dec: 0.05, att: 0.012 }); nz(b, { dur: 0.28, amp: 1.2, dec: 0.055, att: 0.006, type: 'lp', f: 2600 }); svf(b, 'bp', 760, 560, 0.9); mix(o, b, t0, a); } return o; },
+  tapadera() { const o = buf(1), hit = (t0, a) => { for (const [r, g] of [[1, 1], [1.51, 0.7], [2.32, 0.5], [3.18, 0.35], [4.4, 0.2]]) tone(o, { f: 610 * r, t0, dur: 0.45, amp: a * g, dec: 0.11 / Math.sqrt(r) }); nz(o, { t0, dur: 0.02, amp: a * 0.8, dec: 0.004, type: 'hp', f: 2500 }); }; let t = 0.02, g = 0.16; for (let i = 0; i < 6; i++) { hit(t, 0.9 * 0.72 ** i); t += g; g *= 0.68; } return o; },
+  stab() { const o = buf(0.5); tone(o, { f: 150, f1: 70, dur: 0.3, amp: 1, dec: 0.06 }); nz(o, { dur: 0.18, amp: 0.9, dec: 0.03, type: 'lp', f: 900 }); nz(o, { dur: 0.02, amp: 0.4, dec: 0.004, type: 'bp', f: 2400 }); nz(o, { t0: 0.16, dur: 0.1, amp: 0.12, dec: 0.03, att: 0.01, type: 'bp', f: 1800, q: 1 }); return o; },   // a rubber stamp on an oak desk, and its peeling off
+  organ_wind() { const o = buf(2.4), n = o.length; for (let i = 0; i < n; i++) o[i] = rand() * 2 - 1; svf(o, 'bp', 300, 620, 1.1); for (let i = 0; i < n; i++) { const u = i / n; o[i] *= Math.min(1, u / 0.35) * Math.min(1, (1 - u) / 0.4); } for (const [h, a] of [[1, 0.1], [2, 0.05]]) tone(o, { f: 98 * h, t0: 0.7, dur: 1.6, amp: a, dec: 0.6, att: 0.4 }); return o; },
+});
 Object.assign(R, {
   organ_note() { return RP.organ_note(1); },
   organ_chord() { const o = buf(2.8), q = { rel: 0.3, breath: 0 };   // every stop drawn, on D
@@ -369,7 +394,7 @@ const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const LL = () => globalThis.__llavise;
 
 class Deck {   // one <audio> element with its own fader
-  constructor(dest) { this.el = new Audio(); this.el.preload = 'auto'; this.src = ctx.createMediaElementSource(this.el); this.g = ctx.createGain(); this.g.gain.value = 0; this.src.connect(this.g); this.g.connect(dest); this.p = 0; this.dir = 0; this.fade = 1; this.top = 1; this.id = null; this.sent = 0;
+  constructor(dest, over = false) { this.el = new Audio(); this.el.preload = 'auto'; this.over = over; this.v = 0; if (SUELTA) this.el.volume = 0; else this.src = ctx.createMediaElementSource(this.el); this.g = SUELTA ? null : ctx.createGain(); if (this.g) { this.g.gain.value = 0; this.src.connect(this.g); this.g.connect(dest); } this.p = 0; this.dir = 0; this.fade = 1; this.top = 1; this.id = null; this.sent = 0;
     this.el.addEventListener('error', () => { if (this.id) this.lost(); }); }
   load(id, from = 0, loop = false) { this.id = id; this.tried = false; const el = this.el; el.loop = loop; el.src = DIR + id + '.mp3'; if (from > 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = from; } catch (e) { /* from the top, then */ } }, { once: true }); this.go(); }
   go() { this.want = true; if (S.paused) return; const p = this.el.play(); if (p) p.catch(() => { /* not allowed before a gesture, or replaced meanwhile: the desk tries again */ }); }
@@ -378,11 +403,13 @@ class Deck {   // one <audio> element with its own fader
     try { const r = await fetch(DIR + id + '.mp3'); if (!r.ok) throw 0; const b = new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' }); if (this.id !== id) return; if (this.blob) URL.revokeObjectURL(this.blob); this.el.src = this.blob = URL.createObjectURL(b); this.go(); } catch (e) { if (this.id === id) { this.bad = true; w(); } } }
   free() { this.want = false; this.dir = 0; this.p = 0; this.id = null; this.bad = false; this.el.pause(); this.el.loop = false; }
   get t() { return this.el.currentTime; }
-  tick(now, dt) { if (this.dir) this.p = clamp(this.p + this.dir * dt / this.fade, 0, 1); const v = Math.sin(this.p * Math.PI / 2) * this.top; if (Math.abs(v - this.sent) > 0.0005) { this.sent = v; this.g.gain.setTargetAtTime(v, now, 0.03); } if (this.want && !S.paused && this.el.paused && !this.el.ended && !this.bad && now - (this.again || 0) > 1) { this.again = now; this.go(); } }
+  tick(now, dt) { if (this.dir) this.p = clamp(this.p + this.dir * dt / this.fade, 0, 1); const v = Math.sin(this.p * Math.PI / 2) * this.top;
+    if (SUELTA) { const w = v * (this.over ? 1 : S.player?.mv ?? 1) * duckLevel() * S.vol.music * S.vol.master; this.v += (w - this.v) * (1 - Math.exp(-dt / 0.09)); const x = clamp(this.v, 0, 1); if (Math.abs(x - this.sent) > 0.002 || x === 0 && this.sent) { this.sent = x; this.el.volume = x; } }
+    else if (Math.abs(v - this.sent) > 0.0005) { this.sent = v; this.g.gain.setTargetAtTime(v, now, 0.03); } if (this.want && !S.paused && this.el.paused && !this.el.ended && !this.bad && now - (this.again || 0) > 1) { this.again = now; this.go(); } }
 }
 class Player {
   constructor(dest, over) {
-    this.decks = [0, 1, 2].map(() => new Deck(dest)); this.ten = ['tension1', 'tension2', 'pulse'].map(id => { const d = new Deck(over); d.name = id; return d; }); this.sting = new Deck(over); this.sting.p = 1;
+    this.decks = [0, 1, 2].map(() => new Deck(dest)); this.ten = ['tension1', 'tension2', 'pulse'].map(id => { const d = new Deck(over, true); d.name = id; return d; }); this.sting = new Deck(over, true); this.sting.p = 1;
     this.bed = null; this.scene = null; this.cue = null; this.cur = null; this.bag = []; this.at = 0; this.next = null; this.mem = {}; this.recent = []; this.K = 0; this.near = 0; this.thin = 0; this.talk = 1; this.quiet = 0; this.level = 1; this.key = ''; this.left = 0; this.stung = -99; this.seenAt = -99; this.last = ctx.currentTime; this.log = [];
   }
   // iOS lets an element play later only if it was asked to play during a gesture
@@ -462,9 +489,11 @@ function desk(c, dest, vol) {
   const g = v => { const n = c.createGain(); n.gain.value = v; return n; }, chain = (...a) => { for (let i = 0; i + 1 < a.length; i++) a[i].connect(a[i + 1]); };
   const out = g(vol.master), lim = c.createDynamicsCompressor(), clip = c.createWaveShaper(); lim.threshold.value = -7; lim.knee.value = 3; lim.ratio.value = 18; lim.attack.value = 0.003; lim.release.value = 0.16;
   const cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1, a = Math.abs(x); cv[i] = a < 0.6 ? x : Math.sign(x) * (0.6 + 0.28 * Math.tanh((a - 0.6) / 0.28)); } clip.curve = cv; chain(out, lim, clip, dest);
-  const conv = (d, e, dark, pre) => { const n = c.createConvolver(); n.normalize = false; n.buffer = impulse(c, d, e, dark, pre); return n; }, rA = conv(1.5, 0.28, [0.6, 0.12], 0.008), rB = conv(3.6, 0.78, [0.5, 0.05], 0.022); rA.connect(out); rB.connect(out);
   const thinG = g(1), duckG = g(1), musicVol = g(vol.music); chain(thinG, duckG, musicVol, out);
-  const sfxBus = g(0.85), sfxVol = g(vol.sfx), sfxSend = g(1), sfxVolR = g(vol.sfx), sfxA = g(0.2), sfxB = g(0.08); chain(sfxBus, sfxVol, out); chain(sfxSend, sfxVolR); chain(sfxVolR, sfxA, rA); chain(sfxVolR, sfxB, rB);
+  const sfxBus = g(0.85), sfxVol = g(vol.sfx), sfxSend = g(1), sfxVolR = g(vol.sfx), sfxA = g(0.2), sfxB = g(0.08); chain(sfxBus, sfxVol, out); chain(sfxSend, sfxVolR);
+  if (SUELTA) return { out, lim, clip, thinG, duckG, musicVol, sfxBus, sfxVol, sfxSend, sfxVolR, sfxA, sfxB };
+  const conv = (d, e, dark, pre) => { const n = c.createConvolver(); n.normalize = false; n.buffer = impulse(c, d, e, dark, pre); return n; }, rA = conv(1.5, 0.28, [0.6, 0.12], 0.008), rB = conv(3.6, 0.78, [0.5, 0.05], 0.022); rA.connect(out); rB.connect(out);
+  chain(sfxVolR, sfxA, rA); chain(sfxVolR, sfxB, rB);
   return { out, lim, clip, thinG, duckG, musicVol, sfxBus, sfxVol, sfxSend, sfxVolR, sfxA, sfxB };
 }
 
@@ -481,7 +510,7 @@ export const audio = {
     if (S.on || S.building) return; if (!AC) { console.warn('audio: this browser has no Web Audio, the game is silent'); return; }
     S.building = true;
     try {
-      ctx = new AC({ latencyHint: 'interactive' }); SR = ctx.sampleRate; const t0 = performance.now(), D = desk(ctx, ctx.destination, S.vol); Object.assign(S, D);
+      ctx = new AC({ latencyHint: SUELTA ? 0.1 : 'interactive' }); SR = ctx.sampleRate; const t0 = performance.now(), D = desk(ctx, ctx.destination, S.vol); Object.assign(S, D);
       S.duckG.gain.value = duckLevel(); S.player = new Player(S.thinG, S.duckG); S.player.unlock(); audio._nodes = { out: S.out, fin: S.clip, music: S.musicVol, ctx, player: S.player };   // unlock before the first await: the gesture is still ours
       await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1500))]);
       { const o = buf(1.3); tone(o, { f: 78, f1: 44, dur: 1.2, amp: 1, dec: 0.38 }); nz(o, { dur: 0.7, amp: 0.4, dec: 0.22, type: 'lp', f: 240 }); B.bomboRaw = done(o, 0.9, 0.1); }
@@ -493,7 +522,7 @@ export const audio = {
       if (S.pending) { const p = S.pending; if (S.wantBed) S.player.bed = S.wantBed; S.pending = null; audio.music(p.id, p.o); }
       for (const [name, o] of S.wantLoops) audio.loop(name, true, o); S.wantLoops.clear();
       // make every one-shot in the background, a little at a time, so that the first use of a sound never costs a frame
-      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const boot = document.getElementById('boot'); if (boot && !boot.classList.contains('gone')) { setTimeout(warm, 500); return; } const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; setTimeout(warm, 600);
+      const todo = ['bell', 'bell_toll', 'hiss', ...Object.keys(R)]; const warm = () => { const boot = document.getElementById('boot'); if (boot && !boot.classList.contains('gone')) { setTimeout(warm, 500); return; } const n = todo.shift(); if (!n) return; try { shot(n); } catch (e) { console.warn('audio: ' + n, e); } setTimeout(warm, 40); }; S.warm = () => setTimeout(warm, 600); if (!obrero(todo)) S.warm();
     } catch (e) { console.warn('audio: could not start, the game is silent', e); }
     S.building = false;
   },
@@ -525,6 +554,7 @@ export const audio = {
     if (!S.on) return; let ab, rate;
     if (RP[name]) { const p = clamp(+o.pitch || 1, 0.25, 4); ab = pitched(name, p); rate = 1; if (!ab) { ab = shot(name); rate = p; } }
     else { ab = shot(name); rate = (o.pitch ?? 1) * (V[name] ? rr(0.94, 1.06) : rr(0.985, 1.015)); }
+    if (!ab && taller && R[name]) return;
     if (!ab) { if (!S.warned.has(name)) { S.warned.add(name); console.warn('audio: no sound called ' + name); } return; }
     const sp = spat(o.pos, (o.vol ?? 1) * (G[name] ?? 0.5)); if (sp.g < 0.004) return;
     hit(ab, ctx.currentTime, sp.g, S.sfxBus, rate, sp.pan, S.sfxSend);
@@ -536,11 +566,13 @@ export const audio = {
     const kind = name.split('#')[0]; let lp = S.loops.get(name);
     if (on) {
       if (!lp) { const make = LR[kind]; if (!make) { console.warn('audio: no loop called ' + kind); return; }
+        if (SUELTA && taller && !cache['loop:' + kind]) { S.esperan.set(name, o); pide('loop:' + kind); return; }
         const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); src.buffer = loopBuf(kind); src.loop = true; g.gain.value = 0; src.connect(g); g.connect(p); p.connect(S.sfxBus); p.connect(S.sfxSend);
         src.start(ctx.currentTime, rand() * src.buffer.duration); lp = { kind, src, g, p, pos: null, vol: 1, cur: 0 }; S.loops.set(name, lp); }
       lp.off = false; if (o.pos !== undefined) lp.pos = o.pos ? { x: o.pos.x, y: o.pos.y, z: o.pos.z } : null; if (o.vol !== undefined) lp.vol = o.vol;
       const sp = spat(lp.pos, lp.vol * (LG[kind] ?? 0.3)); lp.cur = sp.g; lp.g.gain.setTargetAtTime(sp.g, ctx.currentTime, 0.2); lp.p.pan.setTargetAtTime(sp.pan, ctx.currentTime, 0.12);
-    } else if (lp) {
+    } else if (!lp) S.esperan.delete(name);
+    else {
       lp.off = true; S.loops.delete(name); const t = ctx.currentTime; lp.g.gain.cancelScheduledValues(t); lp.g.gain.setTargetAtTime(0, t, 0.2);
       setTimeout(() => { try { lp.src.stop(); lp.src.disconnect(); lp.g.disconnect(); lp.p.disconnect(); } catch (e) { /* fine */ } }, 1200);
     }

@@ -362,8 +362,9 @@ Some things that the game can work out by itself at every start come ready in fi
 |---|---|---|
 | `assets/astc/*.astc`, `js/astc_lista.js` | textures as a phone's card reads them, a quarter to a ninth of the memory (`js/astc.js`, `tools/astc/LEEME.md`) | the pictures of `assets/mat` and `assets/props`, and what `js/mats.js`, `piel.js`, `people.js` and `props.js` paint |
 | `assets/alcance.bin` | how far each body and head reaches, which clothes are laid on (`js/alcance.js`) | the meshes of `assets/people` |
+| `assets/pocos.bin` | fewer triangles for what people wear, for the lowest setting (`js/pocos.js`) | bodies, heads, hair, garments, and what the people of the street carry |
 
-The three go together: `assets/astc`, `assets/alcance.bin` and `js/astc_lista.js`. Each piece carries a number made from what it came from. If that has changed, the game works the piece out on the spot, as before, and says so in the console with a line that begins with `astc:` or `alcance:`.
+The first three go together: `assets/astc`, `assets/alcance.bin` and `js/astc_lista.js`. Each piece carries a number made from what it came from. If that has changed, the game works the piece out on the spot, as before, and says so in the console with a line that begins with `astc:` or `alcance:` (for `pocos.bin`, `cuenta.missed` of `js/pocos.js` has the list).
 Nothing breaks, but it is slower: after changing a body, a head, a picture or a painter, run
 
     bash tools/hornea.sh

@@ -10,7 +10,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' }).catch(() => {});
 const tick = (g, label, fn) => { let last = g.time; g.until(() => { const t = g.time, dt = t - last; last = t; return fn(dt) === true; }, { timeout: 1e9, label }).catch(() => {}); };
 /** Hamete's megaphone, from an election van of 1979. */
-function megaphone(a) { let b = null; a.char.root.traverse(o => { if (!b && /(^|[ _])L[ _]?Hand$/i.test(o.name)) b = o; }); if (!b) return; const M = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.5, side: THREE.DoubleSide }), R = new THREE.MeshStandardMaterial({ color: 0xa8321f, roughness: 0.5 }), m = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.11, 0.24, 18, 1, true), M), k = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.09, 14), R); k.position.y = 0.15; m.add(c, k); a.megaphone = m; a.char.root.add(m); const p = new THREE.Vector3(), q = a.char.root; m.onBeforeRender = null; c.onBeforeRender = () => { b.getWorldPosition(p); q.worldToLocal(p); m.position.set(p.x, p.y + 0.02, p.z + 0.1); m.rotation.set(-1.5, 0, 0.1); m.updateMatrixWorld(); }; }
+function megaphone(a, P) { let b = null; a.char.root.traverse(o => { if (!b && /(^|[ _])L[ _]?Hand$/i.test(o.name)) b = o; }); if (!b) return; const m = new THREE.Group(), o = P.megafono(), c = o.children[0]; m.add(o); a.megaphone = m; a.char.root.add(m); const p = new THREE.Vector3(), q = a.char.root; m.onBeforeRender = null; c.onBeforeRender = () => { b.getWorldPosition(p); q.worldToLocal(p); m.position.set(p.x, p.y + 0.02, p.z + 0.1); m.rotation.set(-1.5, 0, 0.1); m.updateMatrixWorld(); }; }
 const madeja = (g, at) => { let q = at; if (g.resuming) { const p = g.pt(at), y = p.yaw ?? 0, c = g.eng.nav.closest(new THREE.Vector3(p.x - Math.sin(y) + Math.cos(y) * 0.9, p.y, p.z - Math.cos(y) - Math.sin(y) * 0.9), { x: 1, y: 1, z: 1 }); if (c) q = [c.x, c.y, c.z]; } const m = g.spawn('madeja', 'madeja', q, { pose: null }); m.follow(g.player, FOLLOW); return m; };
 const untape = g => { const t = g.world.handles.cinta(); if (t) t.visible = false; };
 const giganta = (g, yaw) => { const a = g.spawn('giganta', 'giganta', 'pivot', { name: 'La Giganta', fixed: true, yaw }); a.face(yaw); return a; };
@@ -103,7 +103,7 @@ export default {
     if ((g.flag('keys') ?? 0) < 9) { g.flag('keys', 9); g.eng.game.hudCounts(); }
     rules(g); carryLanterns(g);
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' }); g.spawn('quinto', 'folk', 'quinto', { seed: 818, sex: 'm', name: 'Quinto' });
-    g.spawn('hamete', 'folk', 'hamete', { seed: 85, sex: 'm', name: 'Hamete' }); megaphone(g.actor('hamete'));
+    g.spawn('hamete', 'folk', 'hamete', { seed: 85, sex: 'm', name: 'Hamete' }); megaphone(g.actor('hamete'), g.eng.P);
     let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
     g.loop('fountain', true, 'fuente');
     let more = false; g.thing('hamete', '@hamete', 'Hablar', async () => { if (g.world.handles.met && !more) { more = true; await g.say('hamete_mas'); } }).enabled = false;

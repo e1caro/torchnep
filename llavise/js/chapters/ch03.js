@@ -1,5 +1,7 @@
 // Chapter 3 — El Jueves. The market of Below: its rules, its lost property, a debt, a paper she does not have, and the raid.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cortinon } from '../aperos.js';
 import { BLOWN_OUT } from '../districts/jueves.js';
 import { escribe, lienzo } from '../rotulo.js';
 
@@ -39,12 +41,8 @@ async function several(g, list) {
 function paquiBox(w, y, out = 0.48, along = -0.4) { const s = w.handles.stalls[11], a = s.rot; return [s.x + Math.sin(a) * out + Math.cos(a) * along, y, s.z + Math.cos(a) * out - Math.sin(a) * along]; }
 function props(g) {
   const w = g.world; if (w._ch3) return w._ch3;
-  const M = w.M, mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), mk = (geo, m, p = [0, 0, 0], r = [0, 0, 0]) => { const q = new THREE.Mesh(geo, m); q.position.set(...p); q.rotation.set(...r); q.castShadow = true; q.receiveShadow = true; return q; }, put = (at, ry, ...ms) => { const G = new THREE.Group(); G.add(...ms); G.position.copy(at); G.rotation.y = ry; w.root.add(G); return G; };
-  const c = w.handles.stalls[11].anchor('counter'), red = mat(0xa81c1c), paper = mat(0xe9dfc4), card = mat(0xb08a5c), green = mat(0x1f5a34), H = Math.PI / 2;
-  const box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, mk(new THREE.BoxGeometry(0.34, 0.12, 0.2), card, [0, 0.06, 0]), mk(new THREE.BoxGeometry(0.355, 0.045, 0.215), mat(0x8a2f24), [0, 0.128, 0]), mk(new THREE.BoxGeometry(0.36, 0.153, 0.008), M.cuerda, [0, 0.077, 0]), mk(new THREE.BoxGeometry(0.008, 0.153, 0.22), M.cuerda, [0, 0.077, 0]), mk(new THREE.BoxGeometry(0.075, 0.002, 0.045), paper, [0.1, 0.156, 0.07], [0, 0.4, 0]));
-  const hilo = put(g.pt('hilo'), 0.6, mk(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 14), red, [0, 0.075, 0], [H, 0, 0]), mk(new THREE.CylinderGeometry(0.075, 0.075, 0.015, 14), M.maderaClara, [0, 0.075, 0.065], [H, 0, 0]), mk(new THREE.CylinderGeometry(0.075, 0.075, 0.015, 14), M.maderaClara, [0, 0.075, -0.065], [H, 0, 0]), mk(new THREE.BoxGeometry(0.6, 0.007, 0.007), red, [0.33, 0.035, 0.02], [0, 0.3, 0]));
-  const norte = put(g.pt('norte'), 0.3, mk(new THREE.CylinderGeometry(0.16, 0.16, 0.02, 20), M.bronce, [0, 0.03, 0]), mk(new THREE.ConeGeometry(0.03, 0.14, 4), red, [0, 0.065, -0.07], [-H, 0, 0]), mk(new THREE.ConeGeometry(0.03, 0.14, 4), M.plata, [0, 0.065, 0.07], [H, 0, 0]));
-  const papeles = put(g.pt('papeles'), 0.5, mk(new THREE.BoxGeometry(0.22, 0.06, 0.31), paper, [0, 0.055, 0]), mk(new THREE.BoxGeometry(0.225, 0.064, 0.03), M.negro, [0, 0.055, 0]), mk(new THREE.BoxGeometry(0.02, 0.066, 0.09), green, [0.05, 0.055, 0.09]), mk(new THREE.BoxGeometry(0.06, 0.066, 0.02), green, [0.05, 0.055, 0.08]));
+  const put = (at, ry, ...ms) => { const G = new THREE.Group(); G.add(...ms); G.position.copy(at); G.rotation.y = ry; w.root.add(G); return G; };
+  const c = w.handles.stalls[11].anchor('counter'), box = put(new THREE.Vector3(...paquiBox(w, c.y)), w.handles.stalls[11].rot - 0.07, w.P.cajaZapatos()), on = (n, y) => { const p = g.pt(n); return new THREE.Vector3(p.x, p.y + y, p.z); }, hilo = put(on('hilo', 0.018), 0.6, w.P.ovillo()), norte = put(on('norte', 0.014), 0.3, w.P.brujula()), papeles = put(g.pt('papeles'), 0.5, w.P.legajo());
   box.visible = !!g.flag('caja_vista'); return w._ch3 = { box, hilo, norte, papeles };
 }
 
@@ -61,7 +59,7 @@ function police(g) {
   }), x, y, z, rot);
   const chair = put(U2.patrolChair?.(), 2.7, 0, 30, 180);
   // the cloths the stallholders drop over their stalls
-  const st = w.handles.stalls.filter(s => !/afilador/.test(s.part?.name ?? '')), cloth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.3, 1, 0.025).translate(0, -0.5, 0), w.M.tela ?? w.M.toldo, st.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; w.root.add(cloth);
+  const st = w.handles.stalls.filter(s => !/afilador/.test(s.part?.name ?? '')), cloth = new THREE.InstancedMesh(mergeGeometries(cortinon(2.3, 1.95)), w.M.tela ?? w.M.toldo, st.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; w.root.add(cloth);
   const drop = k => { st.forEach((s, i) => { const d = Math.max(0.001, Math.min(1, k * 2.2 - i / st.length * 1.2)); M4.compose(new THREE.Vector3(s.x + Math.sin(s.rot) * 0.86, 2.02, s.z + Math.cos(s.rot) * 0.86), Q.setFromAxisAngle(Y, s.rot), new THREE.Vector3(1, 1.95 * d, 1)); cloth.setMatrixAt(i, M4); }); cloth.instanceMatrix.needsUpdate = true; };
   const tapes = [tape(9, 2.62, 30.6, 0), tape(5, 3.6, -46.6, 0), tape(6, 20.6, -12.4, 90)], posters = [poster(23.92, 1.65, 8.12, 90), poster(-3.2, 1.7, 7.4, 91.7)];
   const all = [chair, ...tapes, ...posters, cloth].filter(Boolean); all.forEach(o => { o.visible = false; });

@@ -42,10 +42,7 @@ function pipe(tin, dark, gilt, r, h) {
 }
 /** The clock in the niche over the gate: Seville's hour, stopped. minuteHand is a moving child. */
 function reloj(w) {
-  const g = new THREE.Group(), add = (geo, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.98, 0.98, 0.16, 32).rotateX(Math.PI / 2), w.M.bronce, 0, 0, 0); const face = new THREE.MeshStandardMaterial({ color: 0xefe6cc, emissive: 0xffe2a8, emissiveIntensity: 0.55, roughness: 0.6 }); face.userData.own = true; add(new THREE.CircleGeometry(0.88, 32), face, 0, 0, 0.085);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; add(new THREE.BoxGeometry(i % 3 ? 0.035 : 0.06, i % 3 ? 0.12 : 0.19, 0.012), w.M.negro, Math.sin(a) * 0.74, Math.cos(a) * 0.74, 0.092, -a); }
-  for (const [name, len, th] of [['horaria', 0.46, 0.075], ['minutera', 0.7, 0.05]]) { const c = new THREE.Group(); c.name = name; c.userData.dynamic = true; const m = new THREE.Mesh(new THREE.BoxGeometry(th, len, 0.015).translate(0, len * 0.42, 0), w.M.negro); m.userData.dynamic = true; c.add(m); c.position.set(0, 0, name === 'horaria' ? 0.104 : 0.122); c.rotation.z = name === 'horaria' ? 0.01 : Math.PI / 30; g.add(c); }
+  const g = w.P.relojTorre(); g.getObjectByName('horaria').rotation.z = 0.01; g.getObjectByName('minutera').rotation.z = Math.PI / 30;
   return g;
 }
 /** The crack: a ragged strip under the vault, painted with a real night. */
@@ -128,11 +125,11 @@ export default {
     // the three lamps the Office puts on it
     for (const [i, x, z, y] of [[0, -32.6, -2.6, 0], [1, -15.4, -17.4, 0], [2, -24.4, -40.6, TERR]]) { const h = w.add(oficio(w, frio, true), x, z, 0, y); H.focos.push({ l: h.lights[0], k: h.lights[0].intensity, h }); w.point('foco' + i, x + (i ? 1 : 0), z + (i ? 0 : 1), y); w.interact('foco' + i, [x, y, z], { label: 'Apagar el farol', r: 2.1, enabled: false }); }
     // a yard to creep through: what fell off the wall in 1862, and what nobody came for
-    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { w.box('albero', [sx, h, sz], [x, h / 2 - 0.05, z], a); 
-      // the brick inside, where the plaster and the coping went: courses of 5.45 cm (js/mats.js), each step of its own length
-      const C = 1.2 / 22, c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180); let u = -sx * 0.47, k = 0; while (u < sx * 0.44) { const l = Math.min(0.25 + Math.abs(Math.sin(k * 7.3 + x)) * 0.5, sx * 0.47 - u), t = 1 + Math.round(3.2 * Math.abs(Math.sin(k * 1.9 + z)) + 1.6 * (0.5 - Math.abs(u) / sx)), q = (k++ % 3 - 1) * 0.02; w.box('ladrillo', [l, t * C + 0.1, sz * 0.84], [x + (u + l / 2) * c + q * n, h - 0.05 + (t * C - 0.1) / 2, z - (u + l / 2) * n + q * c], a, { collide: false }); u += l; }
+    for (const [x, z, sx, h, sz, a] of [[-20, 1.5, 4.4, 1.7, 1.1, 14], [-28.5, 3.6, 3.6, 1.5, 1.2, -20], [-24.2, -2.8, 2.8, 1.6, 1, 6], [-17.4, -7.6, 3.4, 1.7, 1.1, -8], [-34.8, 5.4, 2.4, 1.6, 1.4, 30], [-12.4, -13.2, 2.6, 1.6, 1.1, 18]]) { const T = P.tapia({ L: sx, h, d: sz, seed: Math.round(Math.abs(x)) }); T.userData.colliders = []; w.add(T, x, z, a, -0.01); w.blocker([sx, h, sz], [x, h / 2 - 0.05, z], a);
+      const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180);
       for (let i = 0; i < 9; i++) { const v = Math.sin(i * 5.1 + x * 3) * 0.5, s = i % 2 ? 1 : -1, d = sz / 2 + 0.12 + Math.abs(Math.sin(i * 2.7 + z)) * 0.35, e = 0.07 + 0.09 * Math.abs(Math.cos(i * 3.3)); w.box(i % 3 ? 'ladrillo' : 'albero', [e * 1.7, e * 0.7, e], [x + v * sx * c + s * d * n, e * 0.28, z - v * sx * n + s * d * c], i * 47, { collide: false, tilt: [0.2 * Math.sin(i), 0.15], rota: i + 1 }); } }
-    for (const [x, z, sx, a] of [[-26.6, -20.4, 2.6, 0], [-27.6, -37.4, 2.8, 90], [-23.6, -30, 1.6, 0]]) w.box('piedra', [sx, 1.5, 0.9], [x, TERR + 0.75, z], a);
+    for (const [x, z, sx, a] of [[-26.6, -20.4, 2.6, 0], [-27.6, -37.4, 2.8, 90], [-23.6, -30, 1.6, 0]]) { // three courses of hewn stone that were going to be something
+      const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), R = rng(Math.round(-x * 10)); w.blocker([sx, 1.5, 0.9], [x, TERR + 0.75, z], a); for (let k = 0; k < 3; k++) { const m = Math.max(2, Math.round(sx / 1.05)) + (k % 2), cut = Array.from({ length: m - 1 }, (_, i) => -sx / 2 + sx * (i + 1) / m + (R() - 0.5) * 0.14); let u0 = -sx / 2; for (let i = 0; i < m; i++) { const u1 = i < m - 1 ? cut[i] : sx / 2, l = u1 - u0, u = (u0 + u1) / 2, q = (R() - 0.5) * 0.05, o = P.sillar({ w: l - 0.012, h: 0.496, d: 0.86 - R() * 0.05, seed: 11 + k * 5 + i + Math.round(-z) }); o.userData.colliders = []; w.add(o, x + u * c + q * n, z - u * n + q * c, a + (R() - 0.5) * (k === 2 ? 4 : 1.2), TERR + 0.01 + k * 0.498); u0 = u1; } } }
     clutter(w, -22.5, 6, { n: 4, kinds: ['caja', 'barril'], seed: 3 }); clutter(w, -14.6, -1, { n: 3, kinds: ['caja', 'cesta'], seed: 6 }); clutter(w, 13.4, 30, { n: 3, r: 0.4, kinds: ['caja', 'cantaro', 'cesta'], seed: 9 });
 
     // ---------- the city, with its lamps out ----------
