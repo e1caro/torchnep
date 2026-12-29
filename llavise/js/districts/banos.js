@@ -128,7 +128,7 @@ function markTexture(kind) {
 const TEX = {};
 /** A mark on a wall at (x, y, z), facing rotDeg; flip points the arrow the other way. It is not there until the candil burns near it. */
 function secret(w, id, kind, x, y, z, rotDeg, { sx = 0.9, sy = sx, flip = false, r = 7 } = {}) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ map: TEX[kind] ??= markTexture(kind), color: 0x59f0d4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ map: TEX[kind] ??= markTexture(kind), color: 0x59f0d4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, fog: false }));
   m.position.set(x, y, z); m.rotation.y = rotDeg * RAD; if (flip) m.scale.x = -1; m.visible = false; m.renderOrder = 3; w.root.add(m); (w.secrets ??= []).push({ id, mesh: m, pos: V(x, y, z), r, k: 0 });
 }
 

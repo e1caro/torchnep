@@ -83,7 +83,7 @@ function markTexture(kind) {
 }
 function mark(w, f, id, kind, x0, y, z0, rot0, s = 0.34) {
   const [x, z] = f.at(x0, z0), rot = rot0 + f.turn;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: TEX[kind] ??= markTexture(kind), color: 0x59f0d4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: TEX[kind] ??= markTexture(kind), color: 0x59f0d4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, fog: false }));
   m.position.set(x, y, z); m.rotation.y = rot * RAD; m.visible = false; m.renderOrder = 3; w.root.add(m); (w.secrets ??= []).push({ id, kind, mesh: m, pos: V(x, y, z), r: 5, k: 0 });
 }
 

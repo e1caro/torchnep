@@ -24,7 +24,7 @@ import { loadMap, buildReal, closeStreet } from './real.js';
 import { loadStatue } from '../estatuas.js';
 import { rng } from '../core.js';
 import { escribe, lienzo, marco } from '../rotulo.js';
-import { brasero } from '../forja.js';
+import { brasero, hoguera } from '../forja.js';
 import { lamparilla, papelillo } from '../aperos.js';
 import { cord, lathe } from '../menudos.js';
 import { half, cuboid } from '../fino.js';
@@ -108,12 +108,17 @@ function rock(w, x0, z0, x1, z1, h) {
 
 /** The old verse of the Puerta de Jerez, half on each pedestal: capitals cut in the marble, dark inside, with the lower edge catching the light. */
 const VERSE = { hercules: ['HÉRCVLES', 'ME EDIFICÓ'], cesar: ['IVLIO CÉSAR', 'ME CERCÓ', 'DE MVROS Y', 'TORRES ALTAS'] };
-function carved(who) {
-  const T = VERSE[who], R = rng(who.length), size = T.length > 2 ? 54 : 66, lead = size * 1.5, c = lienzo(512, 432, (x, W, H) => {
+function verse(who) {
+  const T = VERSE[who], R = rng(who.length), size = T.length > 2 ? 54 : 66, lead = size * 1.5; return lienzo(512, 432, (x, W, H) => {
   T.forEach((t, i) => escribe(x, t, W / 2, H / 2 + size / 2 + (i - (T.length - 1) / 2) * lead, size, { col: '#3a2c20', max: W - 72, esp: 5, tallado: { luz: 'rgba(255,248,230,.8)', hondo: 'rgba(18,12,8,.6)' } })); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${R() * 0.5})`; x.beginPath(); x.arc(R() * W, R() * H, R() * 5, 0, 7); x.fill(); }      // worn in places
   x.globalCompositeOperation = 'source-over'; marco(x, 16, 16, W - 32, H - 32, 3, 'rgba(60,46,32,.55)', { semilla: who }); });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+}
+/** The verse on both faces of both pedestals, one thing: at is [who, x, y, z, 1 or -1 (the way it looks)]. */
+function carved(at) {
+  const who = ['hercules', 'cesar'], L = who.map(verse), c = document.createElement('canvas'), W = L[0].width, H = L[0].height; c.width = W * 2; c.height = H; L.forEach((q, i) => c.getContext('2d').drawImage(q, i * W, 0)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const P = [], N = [], U = [], mid = [1, 2, 3].map(k => at.reduce((s, q) => s + q[k], 0) / at.length); for (const [k, x, y, z, q] of at) { const u = who.indexOf(k) / 2; for (const [a, b] of [[-1, 1], [-1, -1], [1, 1], [-1, -1], [1, -1], [1, 1]]) { P.push(x + q * a * 0.65 - mid[0], y + b * 0.55 - mid[1], z - mid[2]); N.push(0, 0, q); U.push(u + (a + 1) / 4, (b + 1) / 2); } }
+  const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), n));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(...mid); m.name = 'inscripcion'; return m;
 }
 
 /** A flat top for an island, and boxes to stand on: strips across it, one every 0.8 m. */
@@ -178,7 +183,7 @@ let leaves = null;
 function alamo(w, { h = 11, seed = 1, bare = false, lod = false } = {}) {
   const R = rng(seed * 31 + 5), g = new THREE.Group(), M = w.M, P = [], U = [], N = [];
   const limb = (pts, rad, seg) => { let ring = null, v = 0; pts.forEach((p, i) => { const q = pts[min(i + 1, pts.length - 1)], o = pts[max(i - 1, 0)], d = q.clone().sub(o).normalize(), s = V(1, 0, 0).cross(d).normalize(), t = d.clone().cross(s), r = Array.from({ length: seg + 1 }, (_, k) => { const a = k / seg * PI * 2, n = s.clone().multiplyScalar(cos(a)).addScaledVector(t, sin(a)); return [n.clone().multiplyScalar(rad[i]).add(p), n, k / seg * 1.2]; });
-    if (ring) { const L = v + p.distanceTo(o); for (let k = 0; k < seg; k++) for (const [a, vv] of [[ring[k], v], [r[k], L], [r[k + 1], L], [ring[k], v], [r[k + 1], L], [ring[k + 1], v]]) { P.push(...a[0].toArray()); N.push(...a[1].toArray()); U.push(a[2], vv); } v = L; } ring = r; }); };
+    if (ring) { const L = v + p.distanceTo(o); for (let k = 0; k < seg; k++) for (const [a, vv] of [[ring[k], v], [r[k + 1], L], [r[k], L], [ring[k], v], [ring[k + 1], v], [r[k + 1], L]]) { P.push(...a[0].toArray()); N.push(...a[1].toArray()); U.push(a[2], vv); } v = L; } ring = r; }); };
   const lx = R.range(-0.5, 0.5), lz = R.range(-0.5, 0.5), rb = 0.16 + h * 0.011, y1 = h * 0.42;
   limb([V(0, bare ? BED : -0.05, 0), V(lx * 0.1, 0.5, lz * 0.1), V(lx * 0.5, y1 * 0.55, lz * 0.4), V(lx, y1, lz), V(lx * 1.3, h * 0.72, lz * 1.2), V(lx * 1.2, h * (bare ? 0.98 : 0.86), lz * 1.4)], [rb * 1.5, rb * 1.08, rb * 0.92, rb * 0.76, rb * 0.42, 0.03], lod ? 6 : 8);
   const nb = bare ? 7 : lod ? 2 : 4; for (let i = 0; i < nb; i++) { const a = i * 2.4 + R.range(-0.4, 0.4), y = y1 * (0.9 + i * (bare ? 0.17 : 0.24)), L = (bare ? 1.7 : 1.5) * R.range(0.7, 1.2) * (1 - i * 0.07), r = rb * (0.46 - i * 0.04); limb([V(lx, y, lz), V(lx + cos(a) * L * 0.5, y + L * 0.55, lz + sin(a) * L * 0.5), V(lx + cos(a) * L * 0.85, y + L * 1.5, lz + sin(a) * L * 0.85)], [r, r * 0.7, 0.025], 5); }
@@ -220,7 +225,7 @@ function glints() {
 }
 function mats(gfx) {
   if (shared) return shared; const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true };
-  const map = typeof document === 'undefined' ? null : beamTex(), beam = color => new THREE.MeshBasicMaterial({ map, color, side: THREE.DoubleSide, ...add, fog: false });
+  const map = typeof document === 'undefined' ? null : beamTex(), beam = color => new THREE.MeshBasicMaterial({ map, color, side: THREE.DoubleSide, forceSinglePass: true, ...add, fog: false });
   return shared = { beam: beam(0x4a63a0), beam2: beam(0x2e4170), float: new THREE.PointsMaterial({ map: gfx.glowTex, color: 0xffa24a, size: 0.95, ...add }), wick: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.9, 0.8) }), paper: ['#ffb45e', '#ff8a4a', '#ffd9a0', '#ff6a50'].map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.9 })), glowC: new THREE.SpriteMaterial({ map: gfx.glowTex, color: 0x9c8658, ...add, fog: false }), glowW: new THREE.SpriteMaterial({ map: gfx.glowTex, color: 0xffb45e, ...add, fog: false }), disc: new THREE.PlaneGeometry(17, 17).rotateX(-PI / 2), poolC: new THREE.MeshBasicMaterial({ map: glints(), color: 0x8a7a50, ...add }), poolW: new THREE.MeshBasicMaterial({ map: glints(), color: 0x8a5220, ...add }), glassW: new THREE.MeshStandardMaterial({ color: WARM, emissive: WARM, emissiveIntensity: 3, roughness: 0.3 }), glassC: new THREE.MeshStandardMaterial({ color: COLD, emissive: COLD, emissiveIntensity: 3, roughness: 0.3 }) };
 }
 
@@ -268,16 +273,16 @@ export default {
     try { await document.fonts?.load("700 92px 'Ibarra Real Nova'", 'HÉRCVLES'); } catch (e) { /* the serif of the system */ }
     { const g = { x: (mole[0][0] + mole[1][0]) / 2, z: -5 }, step = (e, y) => w.box('piedra', [19 - e * 2, 0.34, 9.2 - e * 2], [g.x, y - 0.17, g.z]);
       w.box('piedraHumeda', [19, 1.9, 9.2], [g.x, BED + 0.8, g.z], 0, { collide: false }); step(0, 0.1); step(0.9, 0.36); shore(w, mole.map(([x, z]) => [x + (x > g.x ? -0.12 : 0.12), z + (z > g.z ? -0.12 : 0.12)]), -1, (x, z) => open(x, z) || (x > -0.8 && x < 1.8 && z < -9) || (x > 1 && (z < -8.4 || z > -6.4 && z < -3.2)), { stone: true });      // open at the ford: the steps, and the gap before the stump
-      for (const [k, s] of [['hercules', -1], ['cesar', 1]]) {
+      const cuts = [], fires = []; for (const [k, s] of [['hercules', -1], ['cesar', 1]]) {
         const x = g.x + s * 4.7, z = g.z, y = 0.36, r = 0.6, h = 9.4;
         w.box('piedra', [3, 0.3, 3], [x, y + 0.15, z]); w.box('piedra', [2.5, 0.3, 2.5], [x, y + 0.45, z]); w.box('piedra', [1.94, 1.9, 1.94], [x, y + 1.55, z]); put('piedra', [2.24, 0.16, 2.24], [x, y + 0.68, z]); put('piedra', [2.2, 0.12, 2.2], [x, y + 2.4, z]); put('piedra', [2.4, 0.14, 2.4], [x, y + 2.52, z]);
-        for (const q of [-1, 1]) { put('marmol', [1.36, 1.16, 0.05], [x, y + 1.56, z + q * 0.98]); const cut = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), carved(k)); cut.position.set(x, y + 1.56, z + q * 1.008); cut.rotation.y = q > 0 ? 0 : PI; cut.name = 'inscripcion'; w.root.add(cut); }
+        for (const q of [-1, 1]) { put('marmol', [1.36, 1.16, 0.05], [x, y + 1.56, z + q * 0.98]); cuts.push([k, x, y + 1.56, z + q * 1.008, q]); }
         const y0 = y + 2.59; w.add(U.column({ h, r, kind: 'roman', mat: 'marmol' }), x, z, 0, y0); put('piedra', [1.74, 0.3, 1.5], [x, y0 + h + 0.15, z]);
         H.points[k] = V(x, y0 + h + 0.3, z); w.point('col_' + k[0], x, z - 2.6, null, 0); w.point('cam_' + k, x + s * -2.6, z - 9, 2.2);
         // a brazier at the foot of each, towards the water
-        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; w.add(brasero(w.M, 0.88), bx, bz, q * 40, y); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
+        for (const q of [-1, 1]) { const bx = x + s * 2.3, bz = z + q * 2.5; const b = w.add(brasero(w.M, 0.88), bx, bz, q * 40, y); b.dyn('llamas')?.traverse(o => { if (o.material?.name === 'fuego') fires.push(o); }); w.blocker([0.6, 1.1, 0.6], [bx, y + 0.55, bz]); if (q < 0) w.lamp([bx, y + 1.5, bz], { color: 0xff9a4a, intensity: 1.35, range: 13 }); }
       }
-    }
+      w.root.add(carved(cuts)); if (fires.length > 1) hoguera(fires, w.root); }
 
     // ---------- the ford, the drum that rolls and the stump of the third column ----------
     { const FB = -0.8, X0 = -1.2, X1 = 7.4, ZN = -17.6, ZS = -1.6, X = 2.65, r = 0.62, sill = -9.2, up = z => 0.17 * Math.exp(-(((z - sill) / 1.15) ** 2)), B = rng(77);
@@ -383,7 +388,7 @@ export default {
 
     // ---------- boats ----------
     const hull = () => { const q = U2.quay({ len: 20 }), b = q.getObjectByName('boat'); b.removeFromParent(); b.position.set(0, 0, 0); b.userData.dynamic = true; const g = new THREE.Group(); g.add(b); return g; };
-    const boat = (x, z, r, o = {}) => { const g = new THREE.Group(), b = hull().children[0]; b.name = 'hull'; g.add(b); g.position.set(x, YW + 0.12, z); g.rotation.y = r * RAD; g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); w.root.add(g); const B = { g, x, z, r, ph: x * 1.7 + z, ...o }; H.boats.push(B); return B; };
+    const boat = (x, z, r, o = {}) => { const g = new THREE.Group(), b = hull().children[0]; b.name = 'hull'; g.userData.rigido = true; g.add(b); g.position.set(x, YW + 0.12, z); g.rotation.y = r * RAD; g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); w.root.add(g); const B = { g, x, z, r, ph: x * 1.7 + z, ...o }; H.boats.push(B); return B; };
     boat(AX + 3.6, 1.7, 12); boat(-24.5, -8, 80); boat(20, -60.5, 20); boat(19.6, -100.6, -60); boat(-1.6, -91.5, 40); boat(-17.6, -163.5, 95); boat(2.6, -164, -30); boat(-29.4, -204.5, 70); boat(24, -207.5, 100); boat(0.8, -297, 25); boat(-26, -380, 60); boat(-12.2, -41, 84);
     /** A lantern on a pole at the bow. cold: the Office's; warm: anybody else's; out: no light. The lamp it carries moves with it and gives the player away. */
     const lantern = H.lantern = (B, kind = 'cold', at = 2.2, h = 2.45) => {
@@ -394,7 +399,7 @@ export default {
     // the boats of the Office go round and round: two where the player has to cross, three farther off
     for (const [cx, cz, rx, rz, v, u] of [[8.4, -65.2, 8.6, 5.7, 1.15, 0.05], [6.6, -36, 8.2, 8.6, 1.25, 0.55], [-19.5, -124, 5, 27, 1.1, 0.2], [14, -127, 5.5, 18, 1, 0.7], [-20, -250, 6, 38, 1.1, 0.4]]) {
       const c = line(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * PI * 2; return [cx + rx * cos(a), cz + rz * sin(a)]; }), { closed: true }); c.arcLengthDivisions = 300; const B = lantern(boat(cx + rx, cz, 90, { track: c, L: c.getLength(), v, d: 0 })); B.d = u * B.L; H.patrolBoats.push(B); lamps.push(B); }
-    { const f = H.ferry = lantern(boat(15.3, -93, 0), 'out', 2.35, 1.15), p = routes.ida.getPointAt(0), t = routes.ida.getTangentAt(0); H.put(f, p.x, p.z, atan2(t.x, t.z)); const pole = f.pole = new THREE.Group(), m = P.pertiga({ L: 4.2, r: 0.024 }); m.position.y = -1.0; pole.add(m); pole.position.set(-2.1, 1.35, 0.55); f.g.add(pole);
+    { const f = H.ferry = lantern(boat(15.3, -93, 0), 'out', 2.35, 1.15), p = routes.ida.getPointAt(0), t = routes.ida.getTangentAt(0); H.put(f, p.x, p.z, atan2(t.x, t.z)); const pole = f.pole = new THREE.Group(); pole.userData.rigido = true; const m = P.pertiga({ L: 4.2, r: 0.024 }); m.position.y = -1.0; pole.add(m); pole.position.set(-2.1, 1.35, 0.55); f.g.add(pole);
       f.g.add(P.bancadas());      // two benches for those who are carried
       // its lantern is out until it is under the vault: f.light(true)
       const wick = []; f.g.traverse(m => { if (m.isMesh && m.material.emissive?.getHex() && m.material.emissiveIntensity > 0.5) { m.visible = false; wick.push(m); } }); f.wick = wick; f.lamp = { pos: V(15, 1, -93), color: WARM, intensity: 0, range: 11, ground: YW }; lamps.push(f); f.glow = new THREE.Sprite(S.glowW); f.glow.position.set(2.35, 1.15, 0); f.glow.scale.setScalar(1.7); f.glow.visible = false; f.g.add(f.glow); f.light = on => { f.lamp.intensity = on ? 1.4 : 0; f.glow.visible = on; f.head.material = on ? S.glassW : S.glassOut; };
@@ -432,7 +437,8 @@ export default {
     // ---------- what moves ----------
     let t = 0; const q = V(); H.tick = (dt, cam = w.eng.gfx.camera?.position) => {
       t += dt; const F = H.floats, a = F.pts.geometry.attributes.position; F.base.forEach(([x, z, ph], i) => { const y = YW + 0.05 + 0.012 * sin(t * 1.3 + ph), dx = 0.12 * sin(t * 0.21 + ph), dz = 0.12 * cos(t * 0.17 + ph * 2); a.setXYZ(i, x + dx, y + 0.11, z + dz); F.cup.setMatrixAt(i, F.m.makeTranslation(x + dx, y, z + dz)); F.wick.setMatrixAt(i, F.m.makeTranslation(x + dx, y + 0.07, z + dz)); }); a.needsUpdate = F.cup.instanceMatrix.needsUpdate = F.wick.instanceMatrix.needsUpdate = true;
-      for (const b of H.boats) { b.g.position.y = YW + 0.12 + 0.02 * sin(t * 0.9 + b.ph); b.g.rotation.z = 0.018 * sin(t * 0.7 + b.ph); b.g.rotation.x = 0.022 * sin(t * 1.05 + b.ph * 2);
+      for (const b of H.boats) { if (!b.track && cam && hypot(b.g.position.x - cam.x, b.g.position.z - cam.z) > 60) continue;   // two centimetres up and down, that far off: nobody sees it
+        b.g.position.y = YW + 0.12 + 0.02 * sin(t * 0.9 + b.ph); b.g.rotation.z = 0.018 * sin(t * 0.7 + b.ph); b.g.rotation.x = 0.022 * sin(t * 1.05 + b.ph * 2);
         if (b.track && !b.held) { b.d = (b.d + dt * b.v) % b.L; b.track.getPointAt(b.d / b.L, q); b.g.position.x = q.x; b.g.position.z = q.z; b.track.getTangentAt(b.d / b.L, q); b.g.rotation.y = b.yaw = atan2(q.x, q.z) - PI / 2; }
         if (b.lamp && b.g.visible) b.head.getWorldPosition(b.lamp.pos); if (b.pool) { b.pool.visible = b.g.visible && b.lamp.intensity > 0; b.pool.position.set(b.lamp.pos.x, YW + 0.035, b.lamp.pos.z); b.pool.rotation.y = 0.12 * sin(t * 0.5 + b.ph); } }
       if (w.done && !H.lit) { H.lit = true; for (const b of lamps) w.lamps.push(b.lamp);
