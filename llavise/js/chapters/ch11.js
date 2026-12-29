@@ -20,7 +20,7 @@ const note = [12, 9, 7, 4, 0].map(s => Math.pow(2, s / 12));
 // ---------- who stands where ----------
 const NAMES = { tieso: 'El Tieso', remedios: 'La Remedios', nino: 'El Niño de las Monedas', seno: 'La Seño' };
 const PICKET = { chairs: { remedios: [31.6, 32.3, 170], nino: [33.4, 32.9, 180], tieso: [35.4, 33.1, 180], seno: [37.6, 32.7, 190] }, posts: { remedios: [31.6, 32.3, 170], nino: [29.4, 18.7, 0, 0.05], tieso: [36, 39.6, 180], seno: [34.4, 1.2, 0] }, quay: { remedios: [13.6, 5.2, 90], nino: [12.6, 7.0, 90], tieso: [14.6, 7.4, 100], seno: [17.4, 7.6, 150] } };
-const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'tieso' ? 'tieso' : 'mendigo', PICKET[where][id], { name: NAMES[id], pose: where === 'chairs' ? 'sit' : null }); };
+const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'tieso' ? 'tieso' : 'mendigo', PICKET[where][id], { name: NAMES[id], pose: where === 'chairs' ? 'sit' : null, silla: where === 'chairs' }); };
 /** The crowd of every century, at the root of the mole. The two old debts come only if they are owed. */
 function crowd(g) {
   stand(g, 'publio', 'folk', [15.4, 3.9, 60], { seed: 21, sex: 'm', name: 'Publio' }); stand(g, 'yoni', 'folk', [16.8, 3.2, 40], { seed: 88, sex: 'm', name: 'El Yoni' }); stand(g, 'colas', 'folk', [18.4, 2.4, 20], { seed: 47, sex: 'm', name: 'Colás' }); stand(g, 'anselmo', 'folk', [13.4, 3.0, 70], { seed: 64, sex: 'm', name: 'Don Anselmo' });
