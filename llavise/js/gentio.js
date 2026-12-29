@@ -33,10 +33,13 @@ export const mando = { on: true, count: { cooked: 0, failed: 0, ms: 0, vertices:
 // ------------------------------------------------------------------ the pool: all the corners of all that is cooked
 const pool = { V: 0, I: 0, v: [], i: [] }, room = (L, n) => { for (const f of L) if (f[1] >= n) { const at = f[0]; f[0] += n; f[1] -= n; if (!f[1]) L.splice(L.indexOf(f), 1); return at; } return -1; };
 function give(L, at, n) { if (!n) return; L.push([at, n]); L.sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length;) { const p = L[i - 1], q = L[i]; if (p[0] + p[1] === q[0]) { p[1] += q[1]; L.splice(i, 1); } else i++; } }
-const PARTS = { position: [Float32Array, 3, false], normal: [Int8Array, 4, true], sombra: [Int8Array, 4, true], gC: [Uint8Array, 4, true], gK: [Uint8Array, 4, true], gJ: [Uint8Array, 4, false], gW: [Uint8Array, 4, true], gT: [Uint8Array, 4, true] };
+const PARTS = { position: ['FLOAT', 3, 4, false], normal: ['BYTE', 4, 1, true], sombra: ['BYTE', 4, 1, true], gC: ['UNSIGNED_BYTE', 4, 1, true], gK: ['UNSIGNED_BYTE', 4, 1, true], gJ: ['UNSIGNED_BYTE', 4, 1, false], gW: ['UNSIGNED_BYTE', 4, 1, true], gT: ['UNSIGNED_BYTE', 4, 1, true] };
+/** More room. It is in the card only: what is there goes from the old memory to the new one inside the card, and the phone keeps no copy. */
 function widen(nv, ni) {
-  const V = Math.max(pool.V, 40000, pool.V + nv, nv ? pool.V * 1.5 | 0 : 0), I = Math.max(pool.I, 90000, pool.I + ni, ni ? pool.I * 1.5 | 0 : 0), old = S.mesh.geometry, g = new THREE.BufferGeometry(); for (const [k, [T, n, norm]] of Object.entries(PARTS)) { const a = new T(V * n), b = old.attributes[k]; if (b) a.set(b.array); g.setAttribute(k, new THREE.BufferAttribute(a, n, norm)); }
-  const ix = new Uint32Array(I); if (old.index) ix.set(old.index.array); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.setDrawRange(0, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity); give(pool.v, pool.V, V - pool.V); give(pool.i, pool.I, I - pool.I); pool.V = V; pool.I = I; old.dispose(); S.mesh.geometry = g;
+  const gl = S.r.getContext(), V = Math.max(pool.V, 40000, pool.V + nv, nv ? pool.V * 1.5 | 0 : 0), I = Math.max(pool.I, 90000, pool.I + ni, ni ? pool.I * 1.5 | 0 : 0), old = S.bufs, B = S.bufs = {}, g = new THREE.BufferGeometry(), vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING); gl.bindVertexArray(null);
+  const grow = (k, target, size, had) => { if (old && size === had) return B[k] = old[k]; const b = B[k] = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, size, gl.DYNAMIC_DRAW); gl.bindBuffer(target, null); if (old) { gl.bindBuffer(gl.COPY_READ_BUFFER, old[k]); gl.bindBuffer(gl.COPY_WRITE_BUFFER, b); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, had); gl.deleteBuffer(old[k]); } return b; };
+  for (const [k, [T, n, by, norm]] of Object.entries(PARTS)) g.setAttribute(k, new THREE.GLBufferAttribute(grow(k, gl.ARRAY_BUFFER, V * n * by, pool.V * n * by), gl[T], n, by, V, norm)); g.setIndex(new THREE.GLBufferAttribute(grow('index', gl.ELEMENT_ARRAY_BUFFER, I * 4, pool.I * 4), gl.UNSIGNED_INT, 1, 4, I));
+  for (const t of [gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER]) gl.bindBuffer(t, null); gl.bindVertexArray(vao); g.setDrawRange(0, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity); give(pool.v, pool.V, V - pool.V); give(pool.i, pool.I, I - pool.I); pool.V = V; pool.I = I; const was = S.mesh.geometry; S.mesh.geometry = g; if (old) { was.attributes = {}; was.index = null; } was.dispose();
 }
 function place(nv, ni) { let v = room(pool.v, nv); if (v < 0) { widen(nv, 0); v = room(pool.v, nv); } let i = room(pool.i, ni); if (i < 0) { widen(0, ni); i = room(pool.i, ni); } return [v, i]; }
 
@@ -59,7 +62,7 @@ class Orden { constructor(n) { this.count = new Int32Array(n); this.at = new Int
 
 /** Makes ready: the mesh goes into the scene empty, so that its shader is made with all the others behind the loading screen. */
 export function gentio(r, scene) {
-  if (OFF || S.mesh || !r.getContext().getExtension('WEBGL_multi_draw')) return; PLIEGO.seat(S.table); if (!S.table.boneMatrices) return; S.r = r; teach(r); const [m, d] = dress(), g = new THREE.BufferGeometry(), M = S.mesh = new THREE.Mesh(g, m); S.list = new Orden(ROWS); widen(0, 0); M.name = 'gentio'; M.customDepthMaterial = d; M.frustumCulled = false; M.castShadow = M.receiveShadow = true; M.matrixAutoUpdate = false; M.visible = false;
+  if (OFF || S.mesh || !r.getContext().getExtension('WEBGL_multi_draw')) return; PLIEGO.seat(S.table); if (!S.table.boneMatrices) return; S.r = r; teach(r); const [m, d] = dress(), g = new THREE.BufferGeometry(), M = S.mesh = new THREE.Mesh(g, m); S.list = new Orden(ROWS); widen(0, 0); M.name = 'gentio'; M.raycast = () => {}; M.customDepthMaterial = d; M.frustumCulled = false; M.castShadow = M.receiveShadow = true; M.matrixAutoUpdate = false; M.visible = false;
   M.onBeforeRender = () => { S.list.n = S.rows.length; S.list.sum = S.sum; lista(S.list); }; M.onBeforeShadow = () => { S.list.n = S.dark; S.list.sum = S.sumDark; lista(S.list); }; M.onAfterRender = M.onAfterShadow = () => lista(null); scene.add(M); PLIEGO.luego.push(fill);
 }
 
@@ -79,7 +82,8 @@ function levels(m) {
 }
 function ask(m, mat, soon) {
   const g = m.geometry, map = S.cooked.get(g) ?? new Map(); if (!g.index || !g.attributes.normal || !Array.isArray(m.material) && !quieta(g)) return; if (!S.cooked.has(g)) { S.cooked.set(g, map); g.addEventListener('dispose', () => { S.cooked.delete(g); for (const e of map.values()) free(e); }); }
-  const e = { m, g, mat, id: ++S.id, ready: false, gone: false, since: performance.now(), hooked: false }; map.set(key(mat), e); soon ? S.wait.unshift(e) : S.wait.push(e);
+  const e = { m, g, mat, id: ++S.id, ready: false, gone: false, since: performance.now(), hooked: false }; map.set(key(mat), e); if (!mat.defines?.HANDX) return spoil(e, 'other light');   // giants, big heads and the Lagarto have a light of their own (js/chars.js), which cannot be cooked: they are always drawn on their own
+  soon ? S.wait.unshift(e) : S.wait.push(e);
 }
 function free(e) { if (!e) return; e.gone = true; if (e.ready) { give(pool.v, e.v, e.nv); give(pool.i, e.i, e.ni); mando.count.vertices -= e.nv; } else hand({ id: e.id, drop: true }); e.ready = false; }
 function spoil(e, why) { e.bad = true; e.why = why; mando.count.failed++; olvida(e.g); const k = S.wait.indexOf(e); if (k >= 0) S.wait.splice(k, 1); }
@@ -139,8 +143,8 @@ function cook(gl, e) {
 /** What has come back from the card goes to the worker, and what comes from the worker into the pool, one a picture. */
 function serve() {
   const gl = S.r.getContext(), G = S.going[0]; if (G && gl.getSyncParameter(G.sync, gl.SYNC_STATUS) === gl.SIGNALED) { S.going.shift(); gl.deleteSync(G.sync); if (!G.e.gone) { const px = new Uint8Array(G.size); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, G.pb); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); S.season.push(G.e); hand({ id: G.e.id, px }, [px.buffer]); } gl.deleteBuffer(G.pb); }
-  const P = S.plates.shift(); if (!P || P[0].gone) return; const [e, { n, O, lists, errs }] = P, ni = lists.reduce((s, l) => s + l.length, 0), [v, i] = place(n, ni), D = S.mesh.geometry.attributes, I = S.mesh.geometry.index; for (const k in PARTS) { const a = D[k], s = a.itemSize; a.array.set(O[k], v * s); a.addUpdateRange(v * s, n * s); a.needsUpdate = true; }
-  let k = i; const L = lists.map((l, q) => { const at = k; for (let x = 0; x < l.length; x++) I.array[k++] = v + l[x]; return [at, l.length, errs[q]]; }); I.addUpdateRange(i, ni); I.needsUpdate = true; Object.assign(e, { v, nv: n, i, ni, lists: L, ready: true }); mando.count.cooked++; mando.count.vertices += n; mando.count.triangles += ni / 3;
+  const P = S.plates.shift(); if (!P || P[0].gone) return; const [e, { n, O, lists, errs }] = P, ni = lists.reduce((s, l) => s + l.length, 0), [v, i] = place(n, ni), W = gl.COPY_WRITE_BUFFER, I = new Uint32Array(ni); for (const k in PARTS) { gl.bindBuffer(W, S.bufs[k]); gl.bufferSubData(W, v * PARTS[k][1] * PARTS[k][2], O[k]); }
+  let k = 0; const L = lists.map((l, q) => { const at = i + k; for (let x = 0; x < l.length; x++) I[k++] = v + l[x]; return [at, l.length, errs[q]]; }); gl.bindBuffer(W, S.bufs.index); gl.bufferSubData(W, i * 4, I); gl.bindBuffer(W, null); Object.assign(e, { v, nv: n, i, ni, lists: L, ready: true }); mando.count.cooked++; mando.count.vertices += n; mando.count.triangles += ni / 3;
 }
 
 // ------------------------------------------------------------------ every picture
