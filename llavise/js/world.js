@@ -171,6 +171,8 @@ export class World {
       // on a doorstep or a base the pool goes down to the floor round it; on stairs, where that never ends, it stays on its own step
       let y = gy, k = 0; for (; k < 3; k++) { const low = ring(l, y, 0.9); if (low.length < 2 || !step(low, y)) break; y = Math.max(...low); }
       l.ground = gy = k < 3 ? y : gy; reach(l, gy); if (k === 3) { l.reach = 0.001; for (const d of [0.9, 1.5]) { if (ring(l, gy, d, 0.3).length) break; l.reach = d; } }
+      // over a strip of paving a little higher than the ground under the lamp, and no higher than that: whatever lies below the pool, soles too, is painted with its light
+      l.over = 0; for (const d of [0, 0.5, 0.9, 1.5, 2.3, 3.2]) { if (l.reach !== null && d > l.reach) break; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.05, gy - 0.05); if (y !== null && y - gy < 0.048) l.over = Math.max(l.over, y - gy); } }
     }
     this.gfx.setLamps(this.lamps);
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); const l = { pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }; reach(l, gy); this.lamps.push(l); }
