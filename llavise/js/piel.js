@@ -141,7 +141,9 @@ const ANTES = `aoV = vSo.w; { float bl = dot( vSo.xyz, vSo.xyz ); bentN = bl > 1
 #endif
 `;
 const SURF = LUZ + `
-#ifdef LOCKS
+#ifdef SECO
+#define HAIRSHINE 0.12
+#elif defined( LOCKS )
 #define HAIRSHINE 0.45
 #else
 #define HAIRSHINE 1.0

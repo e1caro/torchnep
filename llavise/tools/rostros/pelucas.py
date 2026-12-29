@@ -13,6 +13,8 @@ from gente import GENTE as QUIEN
 from piel_foto import lin, srgb
 from vuelca import before, dressed
 
+FLEQUILLO = {'f4', 'f6', 'f12'}      # hair down to the brows
+RIZO = {'f11', 'm0', 'm1', 'm4'}      # curls: no even shine
 CALVOS = {'m6', 'm9', 'm10', 'm14'}      # what they have left is painted
 OUT = TALLER + '/sal'
 
@@ -23,8 +25,8 @@ def mask(h, name):
     l = np.log(c + .004); g = lambda x, s: nd.gaussian_filter(x, s); L = l.mean(2); f = np.stack([g(L, 1.6), g(l[..., 0] - l[..., 1], 2.5), g(l[..., 1] - l[..., 2], 2.5), np.sqrt(np.maximum(g(L ** 2, 5) - g(L, 5) ** 2, 1e-6))], -1)
     e = lambda x, y, a, b: np.hypot((u - x) / a, (v - y) / b); hair = (v < .09) & (v > .015) & ~bg; skin = (e(.49, .235, .05, .022) < 1) | (e(.415, .335, .03, .03) < 1) | (e(.565, .335, .03, .03) < 1) | (e(.49, .52, .10, .03) < 1)
     m1, m0 = f[hair].mean(0), f[skin].mean(0); C = np.cov(f[hair].T) + np.cov(f[skin].T) + np.eye(4) * 2e-3; w = np.linalg.solve(C, m1 - m0); s = f @ w; a, b = s[skin].mean(), s[hair].mean(); sep = (b - a) / (s[hair].std() + s[skin].std()); p = (s - a) / (b - a)
-    x = np.abs(u - .49); face = (v > .245) & (x < .125 + .06 * step(.30, .36, v)) & (v < .60); low = (v > .50 + .05 * step(.2, .4, x)) & ~((v > .66) & (u > .30)); ear = (e(.245, .36, .036, .065) < 1) | (e(.745, .36, .036, .065) < 1); eye = (v > .6) & (u < .36)
-    p = p + .35 * step(.13, .05, v); p[ear] -= .25; p[face | low | eye] = 0; q = step(.42, .66, g(p, 1.2)); q[face | low | eye] = 0; q *= np.where(v > .6, nd.gaussian_filter(nd.binary_opening((q > .4) & ~bg, iterations=7) * 1., 1.5), 1); big = nd.label(q > .4)[0]; n = np.bincount(big.ravel()); q *= (n[big] > 900) | (big == 0); return c, q, sep
+    x = np.abs(u - .49); face = (v > (.29 if name in FLEQUILLO else .245)) & (x < .125 + .06 * step(.30, .36, v)) & (v < .60); low = (v > .50 + .05 * step(.2, .4, x)) & ~((v > .66) & (u > .30)); ear = (e(.245, .36, .036, .065) < 1) | (e(.745, .36, .036, .065) < 1); eye = (v > .6) & (u < .36)
+    p = p + .35 * step(.13, .05, v); p[ear] -= .25; p[face | low | eye] = 0; q = step(.42, .66, g(p, 1.2)); q[face | low | eye] = 0; q *= np.where(v > .6, nd.gaussian_filter(nd.binary_opening((q > .4) & ~bg, iterations=7) * 1., 1.5), 1); big = nd.label(q > .4)[0]; n = np.bincount(big.ravel()); q *= (n[big] > 900) | (big == 0); hole = nd.label(q < .4)[0]; n = np.bincount(hole.ravel()); hole = (hole > 0) & (n[hole] < 7000) & ~(low | eye); q = np.maximum(q, nd.gaussian_filter(nd.binary_dilation(hole, iterations=4) * 1., 1.5) * (nd.binary_dilation(hole, iterations=7))); return c, q, sep
 
 
 def skull(p):
@@ -62,22 +64,26 @@ def lower(P, uv, T, a, p, name):
     """The edge over the brow goes down to where the painted hair begins; what hangs lower stays. P in mm."""
     xs, ys = QUIEN[name]['piel']['pelo']['linea']; HP, HT = skull(p); x = np.linspace(-xs[-1], xs[-1], 90); y = np.interp(np.abs(x), xs, ys) + 1.5; L, _, _ = nearest(HP, HT, np.c_[x, y, np.sqrt(np.maximum(95 ** 2 - x ** 2, 0)) * .8]); L = np.c_[x, y, L[:, 2]]; L, _, _ = nearest(HP, HT, L); g = np.linspace(0, 1, 9); b = np.array([(i, j, 1 - i - j) for i in g for j in g if i + j <= 1.001]); S = len(a); q = np.einsum('kc,tcd->tkd', b, P[T]).reshape(-1, 3); m = np.einsum('kc,tcd->tkd', b, uv[T]).reshape(-1, 2); v = nd.gaussian_filter(a, 4)[np.clip((m[:, 1] * S).astype(int), 0, S - 1), np.clip((m[:, 0] * S).astype(int), 0, S - 1)]; k = (np.abs(v - .5) < .12) & (q[:, 1] > 12) & (q[:, 2] > -45); q = q[k]
     if len(q) < 20: return P, 0
-    e, j = cKDTree(L).query(q); D = L[j] - q; n, f, _ = nearest(HP, HT, q); up = q[:, 1] > np.interp(np.abs(q[:, 0]), xs, ys); D *= (up & (e < 34))[:, None] * np.minimum(1, 24 / np.maximum(e, 1e-6))[:, None]; tr = cKDTree(q); e, j = tr.query(P, k=min(40, len(q))); w = np.exp(-((e - e[:, :1]) / 9) ** 2); M = (D[j] * w[..., None]).sum(1) / w.sum(1)[:, None] * step(62, 0, e[:, 0])[:, None]
+    n, f, _ = nearest(HP, HT, q); k = np.linalg.norm(q - n, axis=1) < 14; q = q[k]      # not where it hangs free
+    if len(q) < 20: return P, 0
+    e, j = cKDTree(L).query(q); D = L[j] - q; up = q[:, 1] > np.interp(np.abs(q[:, 0]), xs, ys); D *= (up & (e < 34))[:, None] * np.minimum(1, 24 / np.maximum(e, 1e-6))[:, None]; tr = cKDTree(q); e, j = tr.query(P, k=min(40, len(q))); w = np.exp(-((e - e[:, :1]) / 9) ** 2); M = (D[j] * w[..., None]).sum(1) / w.sum(1)[:, None] * step(62, 0, e[:, 0])[:, None]
     n0, f0, b0 = nearest(HP, HT, P); N0 = unit((p.fN[HT[f0]] * b0[..., None]).sum(1)); h0 = ((P - n0) * N0).sum(1); Q = P + M - N0 * np.minimum((M * N0).sum(1), 0)[:, None] * 0; n1, f1, b1 = nearest(HP, HT, Q); N1 = unit((p.fN[HT[f1]] * b1[..., None]).sum(1)); h1 = ((Q - n1) * N1).sum(1); s_ = step(.5, 6, np.linalg.norm(M, axis=1)); return Q + N1 * ((h0 - h1) * s_)[:, None], np.linalg.norm(M, axis=1).max()
 
 
 def make(I, name):
     p = Persona(name, I); dressed(p); h = Hoy(QUIEN[name]['hoy'] or name); X = before(I, name); c, a, sep = mask(h, name); go = carry(p, X, h); S = 1024
-    at = lambda im, uv: im[np.clip((uv[:, 1] * S).astype(int), 0, S - 1), np.clip((uv[:, 0] * S).astype(int), 0, S - 1)]; T = h.tri[h.skin[h.tri].all(1)]; wide = nd.maximum_filter(a, 9); al = at(wide, h.uv); mid = at(wide, h.uv[T].mean(1)); T = T[(al[T].max(1) > .08) | (mid > .08)]
+    at = lambda im, uv: im[np.clip((uv[:, 1] * S).astype(int), 0, S - 1), np.clip((uv[:, 0] * S).astype(int), 0, S - 1)]; T = h.tri[h.skin[h.tri].all(1)]; wide = nd.maximum_filter(a, 9); al = at(wide, h.uv); mid = at(wide, h.uv[T].mean(1)); T = T[(al[T].max(1) > .08) | (mid > .08)]; cw = weld(h.pos); co = parts(cw[T], cw.max() + 1)[cw[T[:, 0]]]; G0 = (h.pos[T].mean(1)); keep = np.ones(len(T), bool)
+    for k in np.unique(co): i = co == k; g = G0[i]; m0 = g.mean(0); keep[i] = not (np.ptp(g, axis=0).max() < 35 and abs(m0[0]) < 48 and m0[1] < 25 and m0[2] > -20)      # a stud in the lip, a pearl
+    T = T[keep]
     # the shell, welded, over the new skull
     u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); P = go(h.pos[u]); P, down = lower(P, h.uv[u], T, a, p, name); w = weld(h.pos[u]); W = w[T]; m = w.max() + 1; first = np.zeros(m, int); first[w[::-1]] = np.arange(len(w))[::-1]; Q = P[first]; A = at(nd.gaussian_filter(a, 6), h.uv[u])[first]; HP, HT = skull(p); hn = lambda q: (lambda n, f, b: (n, unit((p.fN[HT[f]] * b[..., None]).sum(1))))(*nearest(HP, HT, q))
-    E = np.unique(np.sort(np.concatenate([W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]]), 1), axis=0); E = E[E[:, 0] != E[:, 1]]; M = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (m, m)).tocsr(); L = diags(np.ones(m)) - diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M; K = (L.T @ L) * 4
-    n, N = hn(Q); g = ((Q - n) * N).sum(1); thick0 = np.percentile(g[A > .8], [5, 50, 95]) if (A > .8).any() else (0, 0, 0); edge = A < .45; want = .4 + 1.7 * step(.3, .85, A); d = np.zeros_like(Q); wt = np.full(m, .02); to = np.zeros_like(Q)
-    for i in range(10):
+    E = np.unique(np.sort(np.concatenate([W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]]), 1), axis=0); E = E[E[:, 0] != E[:, 1]]; M = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (m, m)).tocsr(); L = diags(np.ones(m)) - diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M; K = (L.T @ L) * 40
+    first_ = Q.copy(); n, N = hn(Q); g = ((Q - n) * N).sum(1); thick0 = np.percentile(g[A > .8], [5, 50, 95]) if (A > .8).any() else (0, 0, 0); edge = A < .45; want = .4 + 1.7 * step(.3, .85, A); d = np.zeros_like(Q); wt = np.full(m, .02); to = np.zeros_like(Q)
+    for i in range(20):
         q = Q + d; n, N = hn(q); g = ((q - n) * N).sum(1); near = np.linalg.norm(q - n, axis=1) < 40; low = near & (g < want); pull = edge & near & (g > want) & (g < 9)
         if i and not (low & (g < want - .3)).any(): break
-        k = low | pull; to[k] = d[k] + N[k] * (want - g + .15 * low)[k][:, None]; wt[k] = np.minimum(np.maximum(wt[k], .5) * 1.6, 40); d = splu((K + diags(wt)).tocsc()).solve(wt[:, None] * to)
-    Q = Q + d; n, N = hn(Q); g = ((Q - n) * N).sum(1); fix = np.maximum(.3 - g, 0) * (np.linalg.norm(Q - n, axis=1) < 40); Q += N * fix[:, None]; nr = np.zeros((m, 3)); G = np.cross(Q[W[:, 1]] - Q[W[:, 0]], Q[W[:, 2]] - Q[W[:, 0]]); [np.add.at(nr, W[:, i], G) for i in range(3)]; nr = unit(nr)
+        k = low | pull; to[k] = d[k] + N[k] * (want - g + .15 * low)[k][:, None]; wt[k] = np.minimum(np.maximum(wt[k], .5) * 1.7, 200); d = splu((K + diags(wt)).tocsc()).solve(wt[:, None] * to)
+    Q = Q + d; n, N = hn(Q); g = ((Q - n) * N).sum(1); fix = np.maximum(.3 - g, 0) * (np.linalg.norm(Q - n, axis=1) < 40); Q += N * fix[:, None]; nr = np.zeros((m, 3)); G = np.cross(Q[W[:, 1]] - Q[W[:, 0]], Q[W[:, 2]] - Q[W[:, 0]]); [np.add.at(nr, W[:, i], G) for i in range(3)]; nr = unit(nr); nr = unit(nr + N * 2.5 * step(.95, .35, A)[:, None])      # at its edge the shell takes the light as the skull does
     J, Wt = h.J[u], h.W[u]; way, comb = lie(c, a); HD = [along(Q[w], T, h.uv[u], way)]; V, NV, UV, TT = [Q[w]], [nr[w]], [h.uv[u] * [1, .5]], [T]; strips = 0; rd = lambda k, t=F32: np.fromfile(f'{h.dir}/hair_{k}.bin', t); low_ = np.zeros((S, S, 4))
     if os.path.exists(h.dir + '/hair_pos.bin'):
         r = rd('pos').reshape(-1, 3).astype(float); t = rd('idx', np.uint32).reshape(-1, 3).astype(int); hp = (r - h.o) * 1000; hw = weld(hp); far = np.min([np.linalg.norm(hp - e, axis=1) for e in (h.eyes - h.o) * 1000], 0); comp = parts(hw[t], hw.max() + 1); lash = np.zeros(comp.max() + 1); np.maximum.at(lash, comp, far[np.unique(hw, return_index=True)[1]]); t = t[lash[comp[hw[t[:, 0]]]] > 29]      # loose bits round the eye are lashes: the new head has its own
@@ -88,10 +94,11 @@ def make(I, name):
     # dye: the mean of what is hair becomes the colour of calle.py, strands and lights stay
     dye = np.array(QUIEN[name]['piel']['pelo']['color']) * 2.2; mean = (c * a[..., None]).sum((0, 1)) / a.sum(); f = np.clip(dye / mean, .1, 12) ** .85; m2 = (low_[..., :3] * low_[..., 3:]).sum((0, 1)) / max(low_[..., 3].sum(), 1); f2 = f * np.clip(mean / np.maximum(m2, 1e-4), .5, 2)
     soft = nd.gaussian_filter(a, 7); a = np.where(soft > .97, 1, step(.40, .62, soft + (comb - .5) * .75))      # the edge breaks up into locks
-    up = c * f; hairy = nd.distance_transform_edt(soft < .8, return_distances=False, return_indices=True); k = step(.97, .7, soft)[..., None]; up = up * (1 - k) + up[tuple(hairy)] * k      # no skin colour in the soft edge
+    flat = lambda x, m, g=float(np.clip(1.15 - .2 * np.log2(max(f.mean(), 1)), .5, 1)): x * (np.maximum(x.mean(-1, keepdims=True), 1e-4) / m.mean()) ** (g - 1); low_[..., :3] = flat(low_[..., :3], np.maximum(m2, 1e-4))      # made lighter, it would be all streaks
+    up = flat(c, mean) * f; hairy = nd.distance_transform_edt(soft < .8, return_distances=False, return_indices=True); k = step(.97, .7, soft)[..., None]; up = up * (1 - k) + up[tuple(hairy)] * k      # no skin colour in the soft edge
     pic = np.concatenate([np.concatenate([up, a[..., None]], -1), np.concatenate([low_[..., :3] * f2, low_[..., 3:]], -1)]); pic[..., :3] = srgb(np.clip(pic[..., :3], 0, 1)); os.makedirs(f'{TALLER}/piel/{name}', exist_ok=True); Image.fromarray((np.clip(pic, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{TALLER}/piel/{name}/pelo.png')
-    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
-    print(name, 'shell', len(T), 'strips', strips, 'colours apart', round(float(sep), 1), 'thick', np.round(thick0, 1), 'moved', round(float(np.linalg.norm(d, axis=1).max()), 1), 'dye', np.round(f, 2), 'edge down', round(float(down), 1)); return V, TT, len(T)
+    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(seco=name in RIZO or None, brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
+    print(name, 'shell', len(T), 'strips', strips, 'colours apart', round(float(sep), 1), 'thick', np.round(thick0, 1), 'moved', round(float(np.linalg.norm(d, axis=1).max()), 1), 'dye', np.round(f, 2), 'edge down', round(float(down), 1), 'rough', np.round(np.percentile(np.linalg.norm(L @ d, axis=1), [50, 95, 100]), 2), np.round(np.percentile(np.linalg.norm(L @ (Q - first_), axis=1), [50, 95, 100]), 2)); return V, TT, len(T)
 
 
 def parts(T, n):
