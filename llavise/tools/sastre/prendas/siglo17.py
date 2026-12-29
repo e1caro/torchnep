@@ -218,6 +218,18 @@ def valona(C, E):
     G.meta = dict(capas=[E['n'] + '_ropilla'] + [E['n'] + '_ferreruelo'] * E['con_capa'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
 
 
+def pesos_abierto(y1, y0, ya, yb, **pz):
+    """pesos_falda for a coat that is open below ya: each panel goes with the leg of its own side, fully from yb down. Otherwise both panels hang half on each thigh, no one follows a knee that rises, and the trousers come through. pz: beginning of the name of a piece -> how much of it (0 to 1)"""
+    def f(G, F, C):
+        from hace import pesos_falda, primero
+        W = pesos_falda(y1, y0)(G, F, C).copy(); n = {q.replace('Bip01_', ''): i for i, q in enumerate(C.nombres)}; p = np.array([str(x) for x in F.nom])[np.array([F.pz[t] for t in primero(F)])]; k = suave(ya, yb, F.X[:, 1])
+        for a, b in (('L', 'R'), ('R', 'L')):
+            q = k * np.array([next((v for e, v in pz.items() if x.startswith(e + '_') and x.endswith('_i' if a == 'L' else '_d')), 0.) for x in p])
+            for h in ('Thigh', 'Calf'): i, j = n[f'{a}_{h}'], n[f'{b}_{h}']; d = W[:, j] * q; W[:, i] += d; W[:, j] -= d
+        return W
+    return f
+
+
 def pesos_capa(G, F, C):
     """a cape hangs from the upper back, and from the arm where it lies over it"""
     from hace import pesos_cuerpo, vecinos

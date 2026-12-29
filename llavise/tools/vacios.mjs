@@ -1,10 +1,10 @@
 // node tools/vacios.mjs <chapter[:beat]> ...   can she see the void? From every 2.5 m of the paths, at the height of her eyes, looks down all round: where nothing is drawn under the horizon there is a hole in the level (a missing wall, a floor that ends).
-// OUT=folder: pictures of the worst ones. Q=quality (med). N=how many lines.
+// OUT=folder: pictures of the worst ones. Q=quality (med). N=how many lines.   lote=0: the batches of js/lote.js draw only what the game camera sees.
 import { mkdirSync, writeFileSync } from 'node:fs'; const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const base = process.env.BASE ?? 'http://127.0.0.1:8801', out = process.env.OUT ?? 'out/vacios', q = process.env.Q ?? 'med'; mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--mute-audio'] });
 for (const s of process.argv.slice(2)) { const [ch, beat] = s.split(':'), p = await b.newPage({ viewport: { width: 960, height: 600 } }); p.on('pageerror', e => console.log(ch, 'ERR', String(e).slice(0, 200)));
-  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=${q}`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 70000 }); await p.waitForTimeout(1200);
+  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=${q}&lote=0`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 70000 }); await p.waitForTimeout(1200);
     const r = await p.evaluate(async () => { const RC = await import('@recast-navigation/core'), T = await import('three'), e = window.__llavise, w = e.world, R = e.gfx.renderer, T0 = performance.now(), S = 2.5, W = 64, H = 40, FOV = 52, DOWN = 28;
       // the places: the paths that are joined on foot to the points of the level
       const [P, I] = RC.getNavMeshPositionsAndIndices(w.nav.mesh), cells = new Map(), C = 0.5, key = (i, k) => i * 100003 + k;
