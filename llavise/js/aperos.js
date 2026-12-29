@@ -67,7 +67,7 @@ export function aperos(M, Build) {
   };
   /** One leaf of a church door, from its hinge at x 0 towards s: planks, straps that end in a flower, rows of domed nails, a ring to knock with. The same on both faces. */
   P.hojaPortal = ({ s = 1, h = 4.56 } = {}) => {
-    const b = new Build(), y0 = 0.02, w = 0.283, T = 0.04; for (let i = 0; i < 5; i++) b.add(M.madera, tabla(0.277, h, 0.08, i + s * 3 + 7, 0.007), s * (0.145 + i * w), y0 + h / 2, (i % 2 - 0.5) * 0.004);
+    const b = new Build(), y0 = 0.02, w = 0.283, T = 0.04; for (let i = 0; i < 5; i++) b.add(M.madera, tabla(0.2845, h, 0.08, i + s * 3 + 7, 0.007), s * (0.145 + i * w), y0 + h / 2, (i % 2 - 0.5) * 0.004);
     const strap = [[0.02, -0.052], [0.9, -0.038], [1.02, -0.034], [1.05, -0.06], [1.11, -0.085], [1.15, -0.06], [1.14, -0.03], [1.2, -0.034], [1.3, 0], [1.2, 0.034], [1.14, 0.03], [1.15, 0.06], [1.11, 0.085], [1.05, 0.06], [1.02, 0.034], [0.9, 0.038], [0.02, 0.052]];
     for (const y of [0.5, 2.0, 3.5]) for (const f of [1, -1]) b.add(M.hierro, plain() ? cuboid(1.2, 0.09, 0.012, 0.002).translate(s * f * 0.64, 0, 0.006) : chapa(strap.map(q => [s * f * q[0], q[1]]), 0.013, 0.003), 0, y, f * (T + 0.001), 0, f < 0 ? PI : 0);
     if (s > 0) for (const f of [1, -1]) b.add(M.madera, tabla(0.075, h, 0.022, 60 + f, 0.006), 1.43, y0 + h / 2, f * (T + 0.012));
@@ -77,7 +77,7 @@ export function aperos(M, Build) {
   };
   /** The turn of a convent: a drum of staves with one side open towards +Z, two shelves, three hoops. y 0 at its middle, 1.05 tall, 0.5 of radius. */
   P.torno = () => {
-    const b = new Build(), n = pick(12, 16, 22), a0 = 0.5, da = (TAU - 1) / n; for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) * da; b.add(M.madera, tabla(2 * 0.482 * Math.tan(da / 2) - 0.002, 1.05, 0.026, i + 3, 0.004), sin(a) * 0.482, 0, cos(a) * 0.482, 0, a); }
+    const b = new Build(), n = pick(12, 16, 22), a0 = 0.5, da = (TAU - 1) / n; for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) * da; b.add(M.madera, tabla(2 * 0.482 * Math.tan(da / 2) + 0.004, 1.05, 0.026, i + 3, 0.004), sin(a) * 0.482, 0, cos(a) * 0.482, 0, a); }
     for (const y of [-0.5, -0.02, 0.5]) b.add(M.madera, lathe([[0.0005, -0.016], [0.462, -0.016], [0.466, -0.012], [0.466, 0.012], [0.462, 0.016], [0.0005, 0.016]], pick(14, 22, 48), { sub: 1 }), 0, y, 0); for (const s of [-1, 1]) b.add(M.madera, tabla(0.035, 1.05, 0.06, 40 + s, 0.006), sin(a0 * s) * 0.478, 0, cos(a0) * 0.478, 0, a0 * s); if (plain()) return b.group('torno');
     const m = pick(0, 20, 54); for (const y of [-0.43, 0.02, 0.43]) { b.add(M.hierro, skin(3, m, (u, v) => { const a = lerp(a0 + 0.04, TAU - a0 - 0.04, u), q = min(2, floor(v * 3 + 1e-6)), t = v * 3 - q, R = [[0.494, -0.021], [0.503, -0.018], [0.503, 0.018], [0.494, 0.021]], r = lerp(R[q][0], R[q + 1][0], t), e = lerp(R[q][1], R[q + 1][1], t); return [sin(a) * r, y + e, cos(a) * r, a * 0.5, e]; })); for (let i = 0; i < pick(0, 5, 11); i++) { const a = a0 + 0.1 + i / pick(1, 4, 10) * (TAU - 2 * a0 - 0.2); b.add(M.hierro, clavo(0.008, 0.005), sin(a) * 0.5025, y, cos(a) * 0.5025, 0, a); } }
     b.add(M.hierro, lathe([[0.03, 0], [0.03, 0.012], [0.016, 0.02], [0.016, 0.05], [0.0005, 0.052]], pick(0, 8, 16)), 0, 0.516, 0); return b.group('torno');
