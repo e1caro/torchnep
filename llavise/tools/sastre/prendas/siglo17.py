@@ -94,7 +94,7 @@ def medias(C, E):
     l_ = np.ptp(p.Y[:, 1]); p.deforma(lambda u, v, x, y: (x * .955, y * .955 - .004 * suave(.30, .0, v))); G.vista = dict(media=p)
     for s, m in (('i', 1), ('d', -1)): p.pieza(G, f'media_{s}', 'media', m); G.cose(f'media_{s}.cos_a', f'media_{s}.cos_b')
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'media_{s}', e]] for s in 'id' for e in ('alto', 'pie')])); return i, X[i], 1.
-    G.meta = dict(capas=[], color=(.05, .008, .015), dobladillo=[], sujeto=[sujeto], etapas=[dict(h=.014), dict(h=.008), dict(h=.0055)], telas=[tj(E['media'])], oculta=lambda k, X: X[:, 1] > .448); return G
+    G.meta = dict(capas=[], color=(.05, .008, .015), dobladillo=[], sujeto=[sujeto], etapas=[dict(h=.014), dict(h=.008), dict(h=.0055)], telas=[tj(E['media'])], oculta=lambda k, X: X[:, 1] - .448); return G
 
 
 def manga_(C, L, k=1.): return Manga(C, L['sisa_d'], L['sisa_e'], [(0, .078), (.2, .082 * k), (.35, .077 * k), (.5, .069 * k), (.7, .057 * k), (.88, .045 * (1 + (k - 1) * .6)), (1, .040)], H=Horma(C, sin=()), d=.007)
@@ -181,6 +181,16 @@ def ropilla(C, E):
     return G
 
 
+def banda(G, M, ancho, borde='puno'):
+    """triangles that lie within ancho of that edge, on every piece that has it: where a sleeve is gathered into its band. The edge is a curve on the flat pattern, so its height does not serve"""
+    from scipy.spatial import cKDTree
+    o = np.zeros(len(M['pz']), bool); v = M['V'][M['TV']].mean(1)
+    for i, p in enumerate(G.p.values()):
+        q = dict(p.b).get(borde)
+        if q is not None: m = np.flatnonzero(M['pz'] == i); o[m] = cKDTree(pasos(np.asarray(q, float), 400)).query(v[m])[0] < ancho
+    return o
+
+
 def contorno(L, alto_=0.):
     """the seam of the neck all round, from the front edge on the person's left, by the nape, to the right"""
     q = np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]); return pasos(np.vstack([q, (q * [-1, 1, 1])[::-1][1:]]), 160) + [0, alto_, 0]
@@ -202,9 +212,9 @@ def valona(C, E):
     # down the outside of the standing collar, then out over the shoulders along the shortest way
     alto_, w = .040, E['valona']; filas = [B + r * .0035 + up * alto_ - r * .003, B + r * .005 + up * alto_ * .5, B + r * .009 + up * .016]; k = max(8, round(w / .006)); paso = w / k; p, t = filas[-1], r.copy(); an = np.linspace(0, 1, nu + 1)
     hol = .023 + .010 * suave(.98, .84, an) * suave(.06, .22, an); esq = 1 + .16 * (np.exp(-(an / .10) ** 2) + np.exp(-((1 - an) / .10) ** 2))
-    for i in range(k): q = H.pega(p + t * (paso * esq)[:, None], hol); t = q - p; [t.__setitem__(slice(1, -1), .5 * t[1:-1] + .25 * (t[2:] + t[:-2])) for _ in range(3)]; t[[0, -1]] = t[[1, -2]]; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
+    for i in range(k): q = H.pega(p + t * (paso * esq)[:, None], hol); q = .5 * (q + q[::-1] * [-1, 1, 1]); t = q - p; t[:, 0] *= 1 - .55 * np.exp(-(np.minimum(an, 1 - an) / .06) ** 2); [t.__setitem__(slice(1, -1), .5 * t[1:-1] + .25 * (t[2:] + t[:-2])) for _ in range(3)]; t[[0, -1]] = t[[1, -2]]; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
     F = np.stack(filas); P = np.stack([pasos(F[:, j], nv) for j in range(nu + 1)], 1)[::-1]; P = P.copy(); v = Parche([('bajo', P[0])], [('fin', P[:, -1])], [('cuello', P[-1])], [('ini', P[:, 0])], nu, nv, puntos=P).hilo('medio'); print('  ', v.informe('collar')); v.pieza(G, 'valona', 'almidon'); G.vista = dict(valona=v)
-    def sujeto(G, M, X, C): i = M['W'][M['I']['valona', 'cuello']]; return i, X[i], 1.
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I']['valona', e]] for e in ('cuello', 'ini', 'fin')[:3 if E.get('atada') else 1]])); return i, X[i], 1.     # atada: its strings are tied, so both front edges stay together
     G.meta = dict(capas=[E['n'] + '_ropilla'] + [E['n'] + '_ferreruelo'] * E['con_capa'], color=(.80, .76, .68), dobladillo=[], sujeto=[sujeto], sobre=.0025, etapas=[dict(h=.014), dict(h=.009), dict(h=.0055)], telas=[tj(E['lino'])], capa=1, relieve=bordes_con(encaje if E['encaje'] else pespunte, vuelta=['filo'], valona=['bajo', 'ini', 'fin'])); return G
 
 

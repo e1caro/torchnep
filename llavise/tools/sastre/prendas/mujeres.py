@@ -25,9 +25,9 @@ def camisa(C, E):
     M = R.manga([(0, .076), (.2, .086), (.5, .084), (.8, .074), (.94, .062), (1, .056)], fin=.940); R.hojas(M, 1.09); R.monta(G, 'camisa', 'camisa')
     def goma(G, M):
         n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); v = M['V'][M['TV']].mean(1)[:, 1]; y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(v), 2)); o[~m & (np.abs(y - 1.06) < .03), 0] = .86
-        for k in set(n[m]): q = n == k; v0 = M['V'][M['TV'][q]][..., 1].min(); o[np.flatnonzero(q)[v[q] < v0 + .024], 0] = .60
+        o[siglo17.banda(G, M, .024), 0] = .54
         return o
-    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: (X[:, 1] < 1.215) & (not k.startswith('manga')), etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
+    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: np.full(len(X), -1.) if k.startswith('manga') else 1.215 - X[:, 1], etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
 
 
 def corpino(C, E):
@@ -84,7 +84,7 @@ def manton(C, E, que='manton', capas=(), fuera=(.44, .36, .33, .40), alza=.034, 
 def brial(C, E):
     """gown of the 1350s: cut straight, wedges in the sides from the hip, long tight sleeves, to the ground; plain round neck"""
     G = Prenda(E['n'] + '_brial'); R = saco(C, lambda y: .015 + .012 * suave(1.36, 1.18, y) + .010 * suave(1.10, .95, y), bajo=.055, abre=.120, cadera=.945, nu=34, H=Horma(C, llena=cae_recto(C, 1.10)), axila=1.280, hombro=.200, cuello=(.076, 1.542), pit=1.486, nuca=1.532, a=a_mujer)
-    M = R.manga([(0, .078), (.2, .078), (.5, .068), (.8, .056), (1, .050)], fin=.965, d=.009); R.hojas(M, 1.05); R.monta(G, 'estameña', 'estameña')
+    M = R.manga([(0, .078), (.2, .078), (.5, .068), (.8, .054), (1, .043)], fin=.965, d=.009); R.hojas(M, 1.05); R.monta(G, 'estameña', 'estameña')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - 1.045) < .022), 0] = .90; return o
     from hace import pesos_falda
     G.meta = dict(capas=[], color=(.06, .05, .05), dobladillo=['bajo', 'puno', 'cuello'], propio0=True, tope0=.008, cae=240, goma=goma, relieve=puntadas('cuello', 'puno'), etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=1, pesos=pesos_falda(1.00, .86), suelto=lambda B, C: np.where(partes(B, 'manga'), 0, suave(1.00, .76, B['X'][:, 1])), telas=[tj(E['saya'])], niveles=[(.018, .028), (.045, .066), (.090, .125)]); return G
