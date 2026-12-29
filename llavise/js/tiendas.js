@@ -8,10 +8,12 @@ import { carga, foto } from './tiendas/modelos.js';
 import { Comensal } from './tiendas/comer.js';
 import { Talega } from './tiendas/talega.js';
 import { futbolin } from './tiendas/juegos.js';
+import { Monedero, cuantas } from './tiendas/perras.js';
 import { loadMap } from './mapa.js';
 
 const RAD = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }, put = (p, ...k) => { p.append(...k.filter(Boolean)); return p; };
-const ICON = '<svg viewBox="0 0 24 24"></svg>';
+/** The coin of the counters, for a price or a purse. */
+const perra = () => el('span', 'ic az perra');
 /** Two stretches of front, each with what it has behind: do they get in each other's way? Fronts: [x, z, width, yaw], and how far each goes back. */
 const choca = (a, da, b, db) => { const Q4 = ([x, z, w, y], d) => { const s = Math.sin(y * RAD), c = Math.cos(y * RAD); return [[-1, 0.2], [1, 0.2], [1, -d], [-1, -d]].map(([k, v]) => [x + c * k * w / 2 + s * v, z - s * k * w / 2 + c * v]); }, A = Q4(a, da), B = Q4(b, db); for (const P of [A, B]) for (let i = 0; i < 2; i++) { const nx = P[i + 1][1] - P[i][1], nz = P[i][0] - P[i + 1][0], pa = A.map(p => p[0] * nx + p[1] * nz), pb = B.map(p => p[0] * nx + p[1] * nz); if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false; } return true; };
 
@@ -21,8 +23,8 @@ const masa = (p, y0, y1, M) => { let A = 0; p.forEach((a, i) => { const b = p[(i
   const hace = (P, N, U, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.add(new THREE.Mesh(g, m)); }; hace(P, N, U, M.cal);
   const V2 = R.map(q => new THREE.Vector2(q[0], q[1])), Q = [], n = [], t = []; for (const f of THREE.ShapeUtils.triangulateShape(V2, [])) { let [a, b, c] = f.map(i => V2[i]); if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0) [b, c] = [c, b]; for (const q of [a, b, c]) { Q.push(q.x, y1 - 0.5, q.y); n.push(0, 1, 0); t.push(q.x, q.y); } } hace(Q, n, t, M.barro); return G; };
 
-export class Tiendas {
-  constructor(eng) { this.eng = eng; this.aqui = []; this.comensal = new Comensal(eng); this.talega = new Talega(this); this.boton = null; this.pulsao = false; this.voz = null; this.auto = null; this.n = 0; this.luces = []; }
+export class Tiendas extends Monedero(Object) {
+  constructor(eng) { super(); this.eng = eng; this.aqui = []; this.comensal = new Comensal(eng); this.talega = new Talega(this); this.boton = null; this.pulsao = false; this.voz = null; this.auto = null; this.n = 0; this.luces = []; }
   get st() { return this.eng.game.state.tiendas ??= { bag: {}, ef: {}, comido: {} }; }
   /** The places of a district; en: the chapters in which one is there, when not in all. */
   de(dist) { return Object.entries(SITIOS).filter(([, s]) => s.dist === dist && (!s.en || s.en.includes(this.cap))); }
@@ -32,7 +34,7 @@ export class Tiendas {
   async prepara(dist) {
     // Sierpes: the coils of the serpent stand on fronts of the plan and are thicker than a wall. Those that would come through a shop stay a house, which is one wall thick.
     if (dist === 'sierpes') for (const f of (await loadMap(dist))?.fronts ?? []) for (const [, s] of this.de(dist)) if (Math.hypot(f[1] - s.at[0], f[2] - s.at[1]) < 18 && f[3] > 1.9 && choca([...s.at, s.w - 0.3, s.yaw], s.hondo ?? 6, [f[1], f[2], f[3] + 0.7, f[4]], 4.4)) { const own = Math.abs(((f[4] - s.yaw + 540) % 360) - 180) < 4; f[0] = 'house'; f[5] = Math.min(f[5], own ? 3.4 : 0.5); }
-    for (const T of this.aqui) if (T.suena) for (const [n] of T.info.sonido) this.eng.audio?.loop(n, false); this.aqui = []; this.frentes = []; this.luces = []; return carga([...new Set(this.de(dist).flatMap(([, s]) => [...(s.carta ?? []).filter(k => !COMIDA[k].vaso).map(k => COMIDA[k].model ?? k), ...(s.vende ?? []), ...(s.modelos ?? [])]))]);
+    for (const T of this.aqui) if (T.suena) for (const [n] of T.info.sonido) this.eng.audio?.loop(n, false); this.aqui = []; this.frentes = []; this.luces = []; return carga(['perra', ...new Set(this.de(dist).flatMap(([, s]) => [...(s.carta ?? []).filter(k => !COMIDA[k].vaso).map(k => COMIDA[k].model ?? k), ...(s.vende ?? []), ...(s.modelos ?? [])]))]);
   }
   /** Cut the shops' stretches out of a plan's street fronts and build them there. Gives back the plan without them. */
   plan(w, map) {
@@ -93,25 +95,23 @@ export class Tiendas {
   async habla(g, knot) { const eng = this.eng, pl = eng.player; pl.control = false; eng.gfx.setBars(true); eng.ui.prompt(null); try { await eng.story.run('tiendas', knot, g, {}); g.check(); } finally { if (!eng.game.inCine) { eng.gfx.setBars(false); pl.control = true; } } return eng.game.state.flags; }
   futbolin(g, T) { return futbolin(this, g, T); }
   precio(c) { return Math.max(c > 0 ? 1 : 0, c - (this.tiene('labia') ? 1 : 0)); }
-  paga(n) { const s = this.eng.game.state; if (s.inv.duende < n) return false; s.inv.duende -= n; this.eng.game.hudCounts(); return true; }
   /** The menu: one line for each thing, with its picture. Gives back what was chosen, or null. */
   async carta(T, sub) {
-    const ui = this.eng.ui, { s } = T; if (this.auto) { const a = this.auto; this.auto = null; return a; } if (this.eng.fast) return null; const purse = this.eng.game.state.inv.duende;
+    const ui = this.eng.ui, { s } = T; if (this.auto) { const a = this.auto; this.auto = null; return a; } if (this.eng.fast) return null; const purse = this.perras;
     return ui._card(done => {
-      const p = ui._panel(s.nombre, sub, 'td'), ic = el('span', 'ic'), list = el('div', 'shop-list'), d = () => { const q = el('span', 'ic'); q.innerHTML = document.querySelector('.counts .ic')?.parentElement ? this.icono() : ICON; return q; }; ic.innerHTML = this.icono(); p.append(put(el('div', 'shop-purse'), ic, el('span', '', String(purse)), el('span', '', 'de duende')), list);
+      const p = ui._panel(s.nombre, sub, 'td'), list = el('div', 'shop-list'); p.append(put(el('div', 'shop-purse'), perra(), el('span', '', cuantas(purse))), list);
       for (const id of [...(s.carta ?? []), ...(s.vende ?? [])]) {
         const D = COMIDA[id] ?? COSAS[id], cosa = !COMIDA[id], own = cosa && (this.st.bag[id] ?? 0) >= D.max, cost = this.precio(D.cost), poor = !own && purse < cost;
         const b = ui._btn('item' + (own ? ' owned' : poor ? ' poor' : ''), null, () => { if (own) return ui._sfx('ui_back'); if (poor) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return ui._sfx('lock_slip'); } ui._sfx('coin'); done(id); }, { sfx: null }), im = el('img', 'foto'), c = el('span', 'cost');
-        im.src = foto(D.vaso ?? D.model ?? id); im.alt = ''; if (own) c.append(document.createTextNode('Ya lo llevas')); else put(c, el('small', '', D.verbo ?? (cosa ? 'Comprar' : 'Pedir')), d(), document.createTextNode(String(cost))); const nm = el('span', 'nm', D.n); if (cosa && this.st.bag[id] > 0 && D.max > 1) nm.append(el('i', 'td-n', 'llevas ' + this.st.bag[id])); put(b, im, nm, c, el('span', 'ds', D.d), el('span', 'no', 'No te llega el duende')); list.append(b); }
+        im.src = foto(D.vaso ?? D.model ?? id); im.alt = ''; if (own) c.append(document.createTextNode('Ya lo llevas')); else put(c, el('small', '', D.verbo ?? (cosa ? 'Comprar' : 'Pedir')), perra(), document.createTextNode(String(cost))); const nm = el('span', 'nm', D.n); if (cosa && this.st.bag[id] > 0 && D.max > 1) nm.append(el('i', 'td-n', 'llevas ' + this.st.bag[id])); put(b, im, nm, c, el('span', 'ds', D.d), el('span', 'no', 'No te llegan las perras')); list.append(b); }
       p.append(put(el('div', 'p-foot'), ui._btn('btn', s.come ? 'Ya está' : 'Listo', () => done(null), { sfx: 'ui_back' }))); p._back = () => done(null); return p;
     });
   }
-  icono() { return this._ic ??= (() => { const e = [...document.querySelectorAll('.cnt')].map(q => q.querySelector('.ic')).filter(Boolean); return (e[1] ?? e[0])?.innerHTML ?? ICON; })(); }
 
   // ---------- what it does to you ----------
   efecto(k, de, t = null) {
     const ui = this.eng.ui; if (k === 'naranjas') { this.eng.game.give('orange', 2, false, 'Dos naranjas de la casa'); return; }
-    if (k === 'sorpresa') { if (Math.random() < 0.28 || (this.st.comido.roscon ?? 0) % 5 === 4) { this.talega.mete('rey'); this.eng.game.give('duende', 6, false, '¡El rey! La corona es tuya (+6 de duende)'); } else ui.toast('El haba. Pagas tú, que es lo que ya habías hecho.', { sec: 4, sfx: 'pin_tick' }); return; }
+    if (k === 'sorpresa') { if (Math.random() < 0.28 || (this.st.comido.roscon ?? 0) % 5 === 4) { this.talega.mete('rey'); this.gana(6, '¡El rey! La corona es tuya'); } else ui.toast('El haba. Pagas tú, que es lo que ya habías hecho.', { sec: 4, sfx: 'pin_tick' }); return; }
     const E = EFECTOS[k]; if (!E) return; const old = this.st.ef[k]?.t ?? 0; this.st.ef[k] = { t: E.t ? Math.max(old, t ?? E.t) : 0, uses: E.uses ?? 0, de }; ui.toast(`${E.n}: ${E.d}`, { sec: 4.5, sfx: 'tile_get' }); this.pinta();
   }
   tiene(k) { return !!this.eng.game.state?.tiendas?.ef?.[k]; }
@@ -135,8 +135,8 @@ export class Tiendas {
 
 export function install(eng) {
   const T = eng.tiendas = new Tiendas(eng), G = eng.game, P = eng.phys, ui = eng.ui, css = document.head.appendChild(document.createElement('link')); css.rel = 'stylesheet'; css.href = new URL('../css/tiendas.css', import.meta.url).href;
-  const build = G.build.bind(G); G.build = async (dist, ch) => { T.cap = ch?.id ?? null; try { await T.prepara(dist.id); } catch (e) { console.warn('tiendas', e); } await build(dist, ch); if (T.luces.length) { for (const l of T.luces) l.ground = -80; eng.gfx.setLamps(eng.world.lamps); } const W = eng.world, la = W?.lightAt?.bind(W); if (la) W.lightAt = p => la(p) * T.talega.luz(); };   // a lamp indoors throws no round pool of light over the steps and through the walls
-  const api = G.api.bind(G); G.api = tok => { const g = api(tok); try { T.abre(g); } catch (e) { console.error('tiendas', e); } return g; };
+  const build = G.build.bind(G); G.build = async (dist, ch) => { T.cap = ch?.id ?? null; try { await T.prepara(dist.id); } catch (e) { console.warn('tiendas', e); } await build(dist, ch); try { T.reparte(eng.world); } catch (e) { console.error('perras', e); } if (T.luces.length) { for (const l of T.luces) l.ground = -80; eng.gfx.setLamps(eng.world.lamps); } const W = eng.world, la = W?.lightAt?.bind(W); if (la) W.lightAt = p => la(p) * T.talega.luz(); };   // a lamp indoors throws no round pool of light over the steps and through the walls
+  const api = G.api.bind(G); G.api = tok => { const g = api(tok), abre = g.lockpick; g.lockpick = async o => { const ok = await abre(o); if (ok) T.cerradura(o ?? {}); return ok; }; try { T.abre(g); } catch (e) { console.error('tiendas', e); } return g; };
   const update = G.update.bind(G); G.update = dt => { update(dt); T.paso(dt); };
   const char = eng.player.char, cu = char.update.bind(char); char.update = (dt, s) => { cu(dt, s); T.comensal.paso(dt); };
   const move = P.moveCharacter.bind(P), w = V(); P.moveCharacter = (c, dt, wish, j) => { let k = 1; if (c === eng.player.body) { if (T.tiene('cuerda')) k = 1.07; if (T.tiene('ligera') && wish.length() < 2.6) k *= 1.16; } return move(c, dt, k !== 1 ? w.copy(wish).multiplyScalar(k) : wish, j); };
