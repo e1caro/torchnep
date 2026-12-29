@@ -63,3 +63,13 @@ All fifteen in the game's own light, front, three quarters and by a lamp; mouth 
 3. The phone's cloth, 2.0 to 1.5 ms a frame at CPU=5: `cuerpos/seis.sh`.
 4. Who speaks on a phone, old against new in the game (`_hab.sh ch03 paqui 55`), first dressing measured on a quiet PC, cloth cost on a phone page again (it was about 1.5 ms a frame), bots.
 5. Capes with board shoulders: `jobs/cuerpos/baja.sh hombre sereno.esclavina` is written and not run. The cause is still a guess.
+
+# People on the lowest setting (`js/pocos.js`, `js/turnos.js`, `js/people.js`), 29 December
+The player's phone could not play version 1.6. Only for `Q.level === 'low'`, unless it says otherwise; `?pocos=0` turns it off, to compare.
+- **No simulated cloth**: garments follow the bones in their draped shape.
+- **Fewer triangles**: each piece has lists of triangles from 0.6 mm to 13 cm of error, and each person takes the finest that fits its sum: Espe 8000, nearer than 8 m 3000, farther 1200, beyond 20 m 400. Faces keep more than clothes. The corners stay the same, so nothing is loaded twice.
+- **The lists come ready made** in `assets/pocos.bin` (2.6 MB), from `tools/pocos.mjs` (`tools/hornea.sh` runs it, some minutes: it plays every chapter). After changing a body, a head, hair, a garment or what the street carries, run it again. A piece that is not in the file is worked out in a worker, as before; `cuenta.missed` of `js/pocos.js` names them.
+- **Ten people drawn at most** (`choose()` in `js/turnos.js`, `?gente=N` for another number). Always kept: who talks, whom the shot is about, who hunts or follows the player, and the giants.
+- **Poses**: every picture nearer than 5 m, 15 a second to 10 m, 8 a second to 20 m; beyond that only who walks, 4 a second.
+- **On every setting**: bones no longer work out their three angles (`rotation`), which nobody read. Same motion to the last digit, about half the cost. So `bone.rotation` of a person must not be read: use `quaternion`.
+- To see it: `?q=low` on a computer, or a phone.
