@@ -18,7 +18,7 @@ const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -57,7 +57,7 @@ export class World {
       g.morphAttributes = {}; g.clearGroups();
       if (!q) { if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W)); }
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
-      g.mid = mid; b.geos[step].push(g); return g;
+      g.mid = mid; b.geos[step].push(g); if (RAYS && step < 2) this.who.push({ n: this.nParts, name: part.name || '?', mat: mat.name, g, glass: mat.transparent }); return g;
     };
     const twice = []; part.traverse(o => { const t = plainOf.get(o); if (t && !isUnder(o) && !twice.some(x => x.t.made.has(o))) twice.push({ o, t, mid: middle(o, M4) }); });   // parts with a fine and a plain version (js/fino.js, twofold)
     part.traverse(o => { if (o.isMesh && !isUnder(o)) { const w = twice.find(x => x.t.made.has(o)); lay(o, o.matrixWorld, w ? 1 : 0, w?.mid); } });
@@ -69,7 +69,7 @@ export class World {
     if (hangs && (Q.detail ?? 1) <= 3) hangs.traverse(n => { n.castShadow = false; });   // its shape in the block throws the shadow
     if (holder.children.length) this.root.add(holder);
     const ud = part.userData || {};
-    for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
+    for (const c of ud.colliders || []) { const b = this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false); b.name = part.name || '?'; if (c.only === 'nav') this.boxes.pop(); }   // only 'nav': people walk round it, though one can climb it
     const lights = [];
     for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; this.lamps.push(lamp); lights.push(lamp); }
     const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
@@ -84,7 +84,7 @@ export class World {
     const b = { size: [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])], pos: [...pos], quat }; this.boxes.push(b); if (nav) this.navBoxes.push(b); return b;
   }
   /** An invisible wall or floor. */
-  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
+  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { const b = this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); b.name = 'blocker'; return b; }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
   box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true } = {}) {
@@ -92,8 +92,8 @@ export class World {
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
     if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
-    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
-    if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
+    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); if (RAYS) this.who.push({ n: ++this.nParts, name: 'box:' + m.name, mat: m.name, g, glass: m.transparent }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
+    if (collide) { const bx = { size: [...size], pos: [...pos], quat: q, name: 'box:' + m.name }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
   /** Paving between two corners, top at y. */

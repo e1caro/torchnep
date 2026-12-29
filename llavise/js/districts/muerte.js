@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet, firme } from './real.js';
+import { rng } from '../core.js';
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e, RAD = Math.PI / 180, TURN = -37.16, AT = [101.27, -5.8];
 let coldGlass = null;
@@ -46,7 +47,7 @@ export default {
     const arquillo = (x, z, rot, span, o = {}) => F.add(dark(K.arquillo({ span, h: 3.7, depth: 1.3, seed: ++seed, lit: false, trim: 'albero', ...o })), x, z, rot);
     const tapia = (cx, cz, rot, len, h = 3.3) => F.add(K.tapia({ w: len, h, seed: ++seed }), cx, cz, rot);
     /** Things to crouch behind that nobody can knock away: solid to feet and to eyes. */
-    const pile = (x, z, rot = 0, n = 3) => { const R = [[0, 0, 0], [0.62, 0, 8], [0.28, 0.42, -12], [0.1, 0.84, 20], [0.7, 0.42, 14]]; for (let i = 0; i < Math.min(5, n + 1); i++) { const a = rot * Math.PI / 180, [ox, oy, r] = R[i]; F.add(P.caja({ seed: seed + i }), x + Math.cos(a) * (ox - 0.3), z - Math.sin(a) * (ox - 0.3), rot + r, oy); } F.blocker([1.35, n > 2 ? 1.65 : 1.0, 0.75], [x, n > 2 ? 0.82 : 0.5, z], rot); };
+    const pile = (x, z, rot = 0, n = 3) => { const a = rot * Math.PI / 180, R = rng(97 + seed), k = n > 2 ? [4, 3] : [2, 3]; for (const [j, o] of [[0, -0.31], [1, 0.31]]) { let y = 0; for (let i = 0; i < k[j]; i++) { const c = P.caja({ seed: seed + i * 2 + j }), h = c.userData.body.size[1], q = o + R.range(-0.03, 0.03); F.add(c, x + Math.cos(a) * q, z - Math.sin(a) * q, rot + R.range(-7, 7), y); y += h; } F.blocker([0.6, y, 0.45], [x + Math.cos(a) * o, y / 2, z - Math.sin(a) * o], rot); } };
     const flags = (x0, z0, x1, z1) => F.box('losa', [Math.abs(x1 - x0), 0.03, Math.abs(z1 - z0)], [(x0 + x1) / 2, 0.008, (z0 + z1) / 2], 0, { collide: false });
     const gutter = (x0, z0, x1, z1) => F.box('piedraHumeda', [Math.abs(x1 - x0), 0.03, Math.abs(z1 - z0)], [(x0 + x1) / 2, 0.01, (z0 + z1) / 2], 0, { collide: false });
     const put = (mat, size, pos, rot = 0, o = {}) => F.box(mat, size, pos, rot, { collide: false, ...o });   // something to look at, not to bump into

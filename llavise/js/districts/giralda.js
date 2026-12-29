@@ -57,7 +57,9 @@ const arch = (u0, u1, s0, s1, y, seg = 12) => { const r = (u1 - u0) / 2, c = (u0
 
 // ---------- ramps ----------
 /** The two faces of the tower beside flight j that its own walls do not make: into the core and to the outside, between this turn and the one above. */
-function faces(p, own) { for (const [x, s] of [[-W - T, -1], [W + T, 1]]) for (const [a, b] of own ? [[-0.4, 0], [H + 0.1, 4 * RISE - 0.4]] : [[-0.4, 4 * RISE - 0.4]]) { const e = s < 0 ? T : 0, q = [v(x, a + e * K, -e), v(x, a + RISE - e * K, -LEN + e), v(x, b + RISE - e * K, -LEN + e), v(x, b + e * K, -e)]; if (s < 0) q.reverse(); p.quad('ladrillo', ...q); } }
+function faces(p, own) { for (const [x, s] of [[-W - T, -1], [W + T, 1]]) for (const [a, b] of own ? [[-0.4, 0], [H + 0.1, 4 * RISE - 0.4]] : [[-0.4, 4 * RISE - 0.4]]) { const e = s < 0 ? T : 0, q = [v(x, a + e * K, -e), v(x, a + RISE - e * K, -LEN + e), v(x, b + RISE - e * K, -LEN + e), v(x, b + e * K, -e)]; if (s < 0) q.reverse(); p.quad('ladrillo', ...q); }
+  // the brick over the arcade is as solid as it looks: whoever leaps across the core does not go through it
+  for (let i = 0; i < 4; i++) { const u0 = i * LEN / 4, u1 = u0 + LEN / 4, lo = own ? H + u1 * K : 5.8, hi = 4 * RISE - 0.4 + u0 * K; p.solid(T, hi - lo, LEN / 4, -W - T / 2, (hi + lo) / 2, -(u0 + u1) / 2, { nav: false }); } }
 
 /** A ramp of our own: timber ceiling, and an arcade looking into the core. mid 'gap' leaves the middle bay open to the floor; 'broken' has lost its middle. */
 function openFlight(M, { mid = null, broken = false, lamp = null } = {}) {
@@ -139,7 +141,7 @@ function reja(M) {
 /** The plank stage the Office lowers bells on, hung by four ropes in the core. */
 function andamio(M) { const p = new Part(M); for (let i = 0; i < 9; i++) p.box(i % 3 ? 'madera' : 'maderaClara', 7.9, 0.09, 0.27, 0, -0.045, (i - 4) * 0.29); for (const x of [-3.4, 0, 3.4]) p.box('madera', 0.18, 0.16, 2.7, x, -0.17, 0); for (const x of [-3.2, 3.2]) for (const z of [-1.2, 1.2]) p.box('cuerda', 0.05, 30, 0.05, x, 15, z); for (const z of [-1.24, 1.24]) p.box('cuerda', 6.4, 0.04, 0.04, 0, 0.95, z); const g = p.done('andamio'); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); return g; }
 /** A bell of the parishes, wrapped by the Office and labelled. */
-function wrapped(M, r = 0.4) { const p = new Part(M), rows = [[1.05, 0], [1.02, 0.12], [0.8, 0.5], [0.72, 1.0], [0.6, 1.35], [0.25, 1.55], [0, 1.58]].map(([a, b]) => new THREE.Vector2(a * r, b * r)); p.put('negro', new THREE.LatheGeometry(rows, 14)); for (const y of [0.45, 1.1]) p.put('cuerda', new THREE.TorusGeometry(r * (y < 1 ? 0.84 : 0.71), 0.018, 5, 14), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y * r, 0)); p.box('cal', 0.12, 0.09, 0.01, 0, r * 0.75, r * 0.82); p.solid(r * 1.6, r * 1.5, r * 1.6, 0, r * 0.75, 0); return p.done('wrapped'); }
+function wrapped(M, r = 0.4) { const p = new Part(M), rows = [[1.05, 0], [1.02, 0.12], [0.8, 0.5], [0.72, 1.0], [0.6, 1.35], [0.25, 1.55], [0, 1.58]].map(([a, b]) => new THREE.Vector2(a * r, b * r)); p.put('negro', new THREE.LatheGeometry(rows, 14)); for (const y of [0.45, 1.1]) p.put('cuerda', new THREE.TorusGeometry(r * (y < 1 ? 0.84 : 0.71), 0.018, 5, 14), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y * r, 0)); p.box('cal', 0.12, 0.09, 0.01, 0, r * 0.75, r * 0.82); for (const [k, h] of [[0.95, 0.3], [0.78, 1.0], [0.55, 1.4]]) for (let i = 0; i < 4; i++) p.solid(r * k * 1.9, r * h, r * k * 0.79, 0, r * h / 2, 0, { ry: i * Math.PI / 4 }); return p.done('wrapped'); }
 
 /** The city of Below round the shaft: terraces of houses on the far walls of the hollow, with their lit windows. */
 function city(w) {
