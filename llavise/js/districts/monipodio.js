@@ -70,13 +70,13 @@ export default {
     const Z = { zocalo: 'almagra', zocaloH: 0.95, mat: 'cal' };
     w.add(K.wall({ w: 11.4, h: UP, t: 0.4, ...Z, coping: 'none', openings: [{ x: ZD - ZD, w: 1.8, h: 2.5, kind: 'arch' }, { x: 4.6, w: 0.95, h: 1.95, kind: 'gap' }] }), x0 - 0.2, ZD, 90);     // west: local x = 24.3 - z
     w.door('bodega', K.door({ w: 0.95, h: 1.95, kind: 'plank', t: 0.4, frame: 'almagra' }), x0 - 0.2, ZD - 4.6, 90, { script: true });
-    w.add(K.wall({ w: 12.2, h: 6.5, t: 0.4, ...Z, coping: 'flat', openings: [{ x: 15.35 - cx, w: 1.5, h: 2.2, kind: 'arch' }, { x: 20.2 - cx, w: 1.7, h: 2.2, kind: 'arch' }, { x: 23.55 - cx, w: 1.05, h: 2.05, kind: 'gap' }] }), cx, z0 - 0.2, 0);
+    w.add(K.wall({ w: 12.2, h: 6.5, t: 0.4, ...Z, coping: 'flat', openings: [{ x: 15.35 - cx, w: 1.5, h: 2.2, kind: 'arch' }, { x: 20.2 - cx, w: 1.7, h: 2.2, kind: 'arch' }, { x: 23.55 - cx, w: 1.3, h: 2.05, kind: 'gap' }] }), cx, z0 - 0.2, 0);
     w.add(K.wall({ w: 11.4, h: 6.6, t: 0.4, ...Z, coping: 'none' }), x1 + 0.2, cz, -90);
     w.box('cal', [2.1, UP, 0.3], [x0 + 0.95 - 0.1, UP / 2, z1 + 1.45]); w.add(K.wall({ w: 12.2, h: 7, t: 0.4, ...Z, coping: 'flat' }), cx, z1 + 1.6, 180);                          // south, behind the stair
     w.box('cal', [0.3, UP, 1.4], [x0 + 0.05, UP / 2, z1 + 0.7]);
     w.box('cal', [3.0, UP, 0.3], [x1 - 1.5, UP / 2, z1 + 0.15]); put('almagra', [3.0, 0.95, 0.36], [x1 - 1.5, 0.475, z1 + 0.15]);
 
-    const post = (x, z, y = 0, h = 2.76) => { if (!y) put('piedra', [0.27, 0.2, 0.27], [x, 0.1, z]); w.box('madera', [0.15, h, 0.15], [x, y + h / 2, z], 0, { nav: !y }); put('madera', [0.2, 0.1, 0.2], [x, y + (y ? 0.05 : 0.25), z]); };
+    const post = (x, z, y = 0, h = 2.76) => { if (!y) put('piedra', [0.27, 0.2, 0.27], [x, 0.1, z]); w.box('madera', [0.15, h, 0.15], [x, y + h / 2, z], 0, { nav: false }); put('madera', [0.2, 0.1, 0.2], [x, y + (y ? 0.05 : 0.25), z]); };
     const zap = (x, z, ax, y = 2.76) => { put('madera', ax ? [0.86, 0.13, 0.16] : [0.16, 0.13, 0.86], [x, y - 0.065, z]); put('madera', ax ? [0.5, 0.1, 0.15] : [0.15, 0.1, 0.5], [x, y - 0.175, z]); };
     const px = [0, 1, 2, 3].map(i => WET.x0 + i * (WET.x1 - WET.x0) / 3), pz = [0, 1, 2, 3].map(i => WET.z0 + i * (WET.z1 - WET.z0) / 3), g0 = 0.09;
     for (const x of px) for (const z of [WET.z0 - g0, WET.z1 + g0]) { const X = x === px[0] ? x - g0 : x === px[3] ? x + g0 : x; post(X, z); zap(X, z, 1); } for (const z of [pz[1], pz[2]]) for (const x of [WET.x0 - g0, WET.x1 + g0]) { post(x, z); zap(x, z, 0); }
@@ -99,11 +99,11 @@ export default {
     w.ground('barro', 13.0, 14.0, 22.0, 18.8, 0.004); w.box('cal', [9.4, 3.1, 0.3], [17.5, 1.55, 14.05]); for (const x of [13.05, 21.95]) w.box('cal', [0.3, 3.1, 4.6], [x, 1.55, 16.3]); put('maderaClara', [9, 0.06, 4.6], [17.5, 2.98, 16.3]); for (let i = 0; i < 10; i++) put('madera', [0.12, 0.15, 4.5], [13.6 + i * 0.87, 2.88, 16.3]); put('almagra', [8.8, 0.9, 0.04], [17.5, 0.45, 14.22]);
     // the passage of the postigo, to the river
     w.ground('adoquin', 22.4, 5.5, 24.8, 18.8, -0.004); w.box('cal', [0.3, 4.6, 11.6], [22.45, 2.3, 12.8]); w.box('cal', [0.3, 4.6, 11.6], [24.65, 2.3, 12.8]); put('almagra', [0.36, 0.95, 11.6], [22.45, 0.47, 12.8]); put('almagra', [0.36, 0.95, 11.6], [24.65, 0.47, 12.8]); w.add(K.arquillo({ span: 1.92, h: 2.9, depth: 1.2, seed: 4, lit: false }), 23.55, 8.2, 0);
-    w.door('postigo', K.door({ w: 1.05, h: 2.05, kind: 'plank', t: 0.4, frame: 'almagra' }), 23.55, z0 - 0.2, 0, { script: true, swing: -1.6 });
+    w.door('postigo', K.door({ w: 1.3, h: 2.05, kind: 'plank', t: 0.4, frame: 'almagra' }), 23.55, z0 - 0.2, 0, { script: true, swing: -1.6 });
 
     // ---------- up: the stair, the roofs ----------
-    w.add(K.stairs({ w: 1.12, steps: 18, rise: UP / 18, run: 0.29, mat: 'barro', sides: true }), 17.35, z1 + 0.72, -90); w.box('barro', [1.6, 0.12, 1.3], [20.75, UP - 0.06, z1 + 0.72]); w.box('cal', [0.25, 4.1, 1.3], [21.65, 2.05, z1 + 0.72]); w.box('cal', [1.64, UP - 0.12, 1.36], [20.78, UP / 2 - 0.06, z1 + 0.68]);
-    { const zs = z1 - 0.072, S = new THREE.Shape([[14.54, 0], [19.96, 0], [19.96, 0.95], [15.6, 0.95], [14.76, 0.45], [14.54, 0.42]].map(q => new THREE.Vector2(...q))), g = new THREE.ShapeGeometry(S); g.rotateY(PI); g.scale(-1, 1, 1); { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } raw(g, 'almagra', 0, zs); put('almagra', [1.55, 0.95, 0.1], [20.73, 0.475, zs + 0.05]); put('albero', [5.9, 0.055, 0.05], [18.56, 0.975, zs + 0.008]); }      // the red foot of the wall goes on under the stair
+    w.add(K.stairs({ w: 1.3, steps: 18, rise: UP / 18, run: 0.29, mat: 'barro', sides: true }), 17.35, z1 + 0.7, -90); w.box('barro', [1.6, 0.12, 1.5], [20.75, UP - 0.06, z1 + 0.62]); w.box('cal', [0.25, 4.1, 1.3], [21.65, 2.05, z1 + 0.72]); w.box('cal', [1.64, UP - 0.12, 1.55], [20.78, UP / 2 - 0.06, z1 + 0.6]);
+    { const zs = z1 - 0.19, S = new THREE.Shape([[14.54, 0], [19.96, 0], [19.96, 0.95], [15.6, 0.95], [14.76, 0.45], [14.54, 0.42]].map(q => new THREE.Vector2(...q))), g = new THREE.ShapeGeometry(S); g.rotateY(PI); g.scale(-1, 1, 1); { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } raw(g, 'almagra', 0, zs); put('almagra', [1.55, 0.95, 0.1], [20.73, 0.475, zs + 0.05]); put('albero', [5.9, 0.055, 0.05], [18.56, 0.975, zs + 0.008]); }      // the red foot of the wall goes on under the stair
     // 1: the flat roof over the passage
     w.box('barro', [10.4, 0.3, 12.3], [7.4, AZ - 0.15, front]); w.box('cal', [10.2, 1.05, 0.3], [7.5, AZ + 0.5, 17.5]); w.box('cal', [5.6, 6.8, 4.2], [9.8, 3.4, 15.4], 0, { nav: false }); for (const [x, y, s] of [[8.4, 5.1, 21], [11.1, 5.1, 22]]) w.add(K.window({ w: 0.9, h: 1.1, lit: s === 21, seed: s }), x, 13.3, 180, y - 0.5); put('barro', [5.9, 0.12, 4.5], [9.8, 6.84, 15.4]); put('cal', [0.1, 0.35, 11.2], [x0 - 0.42, UP + 0.13, ZD]);
     w.box('cal', [0.35, 6.2, 1.2], [x0 - 0.2, 3.1, 18.2]);
@@ -141,7 +141,7 @@ export default {
     H.river = gfx.reflect; H.patioMirror = S.mirror;
     H.espejo = where => { if (!H.river) return; const p = where === 'patio'; gfx.reflect = p ? H.patioMirror : H.river; S.on(p); H.where = where; if (!p && where !== 'rio') gfx.reflect = null; };
     // people walk round the wet part, never over it: it is a hole in the nav mesh, not a wall
-    w.navBoxes.push({ size: [WET.x1 - WET.x0 + 0.02, 2.5, WET.z1 - WET.z0 + 0.02], pos: [cx, 1.25, ZD], quat: new THREE.Quaternion() });
+    w.navBoxes.push({ size: [WET.x1 - WET.x0 - 0.3, 2.5, WET.z1 - WET.z0 - 0.3], pos: [cx, 1.25, ZD], quat: new THREE.Quaternion() });
     H.cosas = await cosas(w); camara(w, H); poblar(w, H, R);
 
     // ---------- places ----------
@@ -173,7 +173,7 @@ function camara(w, H) {
   // in the middle the jar, on a mill stone, with a candle in its mouth
   { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.26, 28), M.piedra)); w.add(g, X, Z, 0, Y + 0.13); w.addBox([1.0, 0.8, 1.0], [X, Y + 0.4, Z]); }
   C.put('cantaroRoto', X, Y + 0.26, Z, 200, { k: 1.5 });
-  { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.3, 10), M.yeso), f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 7), M.llama); c.position.y = 0.1; f.position.y = 0.29; g.add(c, f); w.add(g, X, Z, 0, Y + 0.26 + 0.54); } H.vela = w.lamp([X, Y + 1.24, Z], { color: 0xffb060, intensity: 1.35, range: 10.5 });
+  { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.3, 10), M.yeso), f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.075, 7), M.llama); c.position.y = 0.1; f.position.y = 0.29; g.add(c, f); w.add(g, X, Z, 0, Y + 0.26 + 0.54); } H.vela = w.lamp([X, Y + 1.3, Z], { color: 0xffb060, intensity: 2.3, range: 12 });
   // chairs: two rings open at the north; at the south, he who presides
   const T = [0xe8e0cc, 0x7fa7b8, 0xb8c79a, 0xd8b06a, 0xc98a74]; H.sillas = []; let k = 0;
   const silla = (a, r, o = {}) => { const x = X + sin(a) * r, z = Z + cos(a) * r, yaw = a / RAD + 180 + (o.turn ?? ((k * 37) % 13 - 6)); C.put('silla', x, Y, z, yaw, { tint: T[(k * 3 + 1) % 5] }); H.sillas.push({ x, z, yaw, r }); k++; w.addBox([0.42, 0.9, 0.42], [x, Y + 0.45, z], yaw * RAD); };
@@ -197,17 +197,17 @@ function poblar(w, H, R) {
   // --- the middle: the pot of basil, alone on the shining floor
   C.put('maceta', MID[0], 0.014, MID[1], 30, { k: 1.25, solid: [0.4, 0.4, 0.4] }); albahaca(w, MID[0], 0.31, MID[1], 0.27, R);
   // --- east: the bench under the lamp, and the book on it
-  C.put('banco', 23.72, 0.012, ZD, -90, { solid: [1.5, 0.46, 0.36] }); H.libro = C.free('libro'); H.libro.position.set(23.72, 0.47, ZD - 0.42); H.libro.rotation.y = -PI / 2 + 0.12; w.root.add(H.libro);
+  C.put('banco', 23.72, 0.012, ZD, -90, { solid: [1.5, 0.46, 0.36], nav: false }); w.navBoxes.push({ size: [0.36, 0.6, 1.6], pos: [24.22, 0.3, ZD], quat: new THREE.Quaternion() }); H.libro = C.free('libro'); H.libro.position.set(23.72, 0.47, ZD - 0.42); H.libro.rotation.y = -PI / 2 + 0.12; w.root.add(H.libro);
   // --- north: the print of the Virgin between the two mouths, her alms and her holy water, and Pipota's taper
   const vx = 17.55, wz = z0 + 0.02; { const g = C.hoja(4, 0.5, 0.697, 2, 0.002, 1).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); w.add(G, vx, wz + 0.012, 0, 1.72); for (const [a, b, x, y] of [[0.6, 0.05, 0, 0.375], [0.6, 0.05, 0, -0.375], [0.05, 0.8, 0.278, 0], [0.05, 0.8, -0.278, 0]]) put('madera', [a, b, 0.045], [vx + x, 1.72 + y, wz + 0.02]); }
   put('madera', [0.86, 0.04, 0.2], [vx, 1.12, wz + 0.1]); for (const s of [-1, 1]) put('madera', [0.04, 0.14, 0.14], [vx + s * 0.34, 1.04, wz + 0.07]); C.put('esportilla', vx - 0.62, 1.42, wz, 0); C.put('almofia', vx + 0.66, 1.02, wz + 0.19, 0, { k: 0.95 }); put('piedra', [0.3, 0.07, 0.2], [vx + 0.66, 1.0, wz + 0.1]);
   w.add(vela({ n: 3, seed: 2 }), vx - 0.05, wz + 0.1, 0, 1.14); H.cirio = lamp(vx, 1.55, wz + 0.95, 0.6, 6, 0xffa850); { const g = C.hoja(5, 0.42, 0.585, 2, 0.004, 3).rotateX(PI / 2), G = new THREE.Group(); G.add(new THREE.Mesh(g, C.papel)); G.rotation.z = 0.03; w.add(new THREE.Group().add(G), x0 + 0.02, 22.1, 90, 1.62); }
   // --- south-west: the jar with a small jar on it
-  C.put('cantaroRoto', 13.05, 0.012, 27.5, 40, { solid: [0.4, 0.75, 0.4] }); C.put('jarrillo', 13.05, 0.40, 27.5, -60); w.add(N(P.cantaro({ kind: 'botijo', seed: 4 })), 12.98, 28.15, 20, 0.012); C.put('esterar', 13.0, 0.012, 21.4, 90); w.addBox([0.3, 0.3, 0.9], [13.0, 0.15, 21.4]);
+  C.put('cantaroRoto', 12.95, 0.012, 27.5, 40, { solid: [0.4, 0.75, 0.4], nav: false }); C.put('jarrillo', 12.95, 0.40, 27.5, -60); w.add(N(P.cantaro({ kind: 'botijo', seed: 4 })), 12.98, 28.15, 20, 0.012); C.put('esterar', 13.0, 0.012, 21.4, 90); w.addBox([0.3, 0.3, 0.9], [13.0, 0.15, 21.4]);
   // the pail of the one who mops, by the edge
   H.cubo = C.free('cubo'); H.cubo.position.set(14.02, 0.012, 26.3); H.cubo.rotation.y = 0.7; w.root.add(H.cubo); { const m = new THREE.Mesh(new THREE.CircleGeometry(0.148, 20).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b5a4c, roughness: 0.06, metalness: 0.1 })); m.material.userData.own = true; m.position.y = 0.235; H.cubo.add(m); }
   // --- the corner of the man with the papers: a chair, a crate for a table, a stub of candle
-  w.add(N(P.silla({ seed: 1 })), 23.55, 28.95, -135, 0.012); w.add(P.caja({ seed: 6 }), 24.0, 28.1, 8, 0.012); { const G = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(C.hoja(3, 0.2, 0.28, 1, 0.003, i, 1), C.papel); m.position.set(-0.08 + i * 0.03, 0.003 * i, i * 0.03); m.rotation.y = i * 0.5; G.add(m); } w.add(G, 24.0, 28.1, 0, 0.42); } w.add(vela({ n: 1, seed: 5 }), 24.13, 27.98, 0, 0.42); H.velaC = lamp(23.6, 1.15, 28.0, 0.6, 4.6, 0xffa850);
+  w.add(N(P.silla({ seed: 1 })), 23.55, 28.95, -135, 0.012); w.add(P.caja({ seed: 6 }), 24.0, 28.1, 8, 0.012); { const G = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(C.hoja(3, 0.2, 0.28, 1, 0.003, i, 1), C.papel); m.position.set(-0.08 + i * 0.03, 0.003 * i, i * 0.03); m.rotation.y = i * 0.5; G.add(m); } w.add(G, 24.0, 28.1, 0, 0.42); } w.add(vela({ n: 1, seed: 5 }), 24.13, 27.98, 0, 0.42); H.velaC = lamp(23.3, 1.3, 27.85, 0.45, 4.6, 0xffa850);
   // --- the barrel where one is examined
   w.add(P.barril(), 19.55 - 0.6, z0 + 0.42, 0, 0.012); H.mesa = [18.95, 0.9, z0 + 0.42];
   // --- the low room: swords and shields on four nails, the chest, mats
@@ -215,7 +215,7 @@ function poblar(w, H, R) {
   C.put('arca', 20.3, 0.01, 14.72, 0, { solid: [1.2, 0.56, 0.6] }); C.put('estera', 15.0, 0.01, 15.6, 4); C.put('estera', 17.5, 0.01, 15.3, -86); C.put('estera', 19.2, 0.01, 16.9, 8); C.put('esterar', 21.45, 0.01, 16.2, 84); C.put('esterar', 21.4, 0.22, 16.3, 97); for (const [s, x] of [['camisa', 20.1], ['pano', 20.6]]) { const m = C.free(s, s === 'pano' ? 0x9a4a3c : 0xd8cfb8); m.rotation.x = -PI / 2 + 0.25; m.position.set(x, 0.42, 14.5); m.scale.setScalar(0.5); w.root.add(m); }
   w.add(vela({ n: 3, seed: 8 }), 17.3, lz + 0.06, 0, 1.3); put('madera', [0.4, 0.04, 0.16], [17.3, 1.28, lz + 0.06]); lamp(17.0, 1.9, 15.3, 0.6, 6.4, 0xffa850);
   // --- pots along the walls of the courtyard and up the stair, as in every courtyard of this city
-  for (const [x, z, r, s] of [[12.62, 21.0, 90, 3], [12.62, 26.4, 90, 8], [24.38, 22.2, -90, 5], [24.38, 26.3, -90, 6], [16.5, z1 - 0.02, 180, 2], [18.6, z1 - 0.02, 180, 7], [20.9, z0 + 0.02 + 2.4, 0, 9]].slice(0, 6)) for (const y of [1.55, 2.15]) if ((s + y * 20) % 3 | 0) w.add(P.maceta({ kind: 'wall', seed: s + y }), x, z, r, y);
+  for (const [x, z, r, s] of [[12.62, 21.0, 90, 3], [12.62, 26.4, 90, 8], [24.38, 22.2, -90, 5], [24.38, 26.3, -90, 6], [16.5, z1 - 0.17, 180, 2], [18.6, z1 - 0.17, 180, 7], [20.9, z0 + 0.02 + 2.4, 0, 9]].slice(0, 6)) for (const y of [1.55, 2.15]) if ((s + y * 20) % 3 | 0) w.add(P.maceta({ kind: 'wall', seed: s + y }), x, z, r, y);
   for (const [x, z, s] of [[24.05, 21.5, 2], [13.0, 29.2, 5], [22.0, 29.45, 4]]) w.add(P.maceta({ kind: 'floor', seed: s }), x, z, 0, 0.012); w.add(P.maceta({ kind: 'row', seed: 6 }), WET.x1 + 0.05, 22.6, 90, UP + 1.0); w.add(P.maceta({ kind: 'row', seed: 9 }), 17.0, WET.z1 + 0.08, 0, UP + 1.0);
   // --- the washing: two lines from wall to wall and a short one, over the wet floor
   const W1 = 0xf2ece0, W2 = 0xe6dcc6, AZUL = 0x8fa6b8, ROJO = 0xa8443a, OCRE = 0xcaa25e; H.ropa = [
@@ -248,7 +248,7 @@ function poblar(w, H, R) {
     // the discs of light that the engine lays under each lamp are for dry stone: here the floor itself shines
     if (gfx.pools && gfx.pools !== seen.pools) { seen.pools = gfx.pools; gfx.lamps.forEach((l, i) => { if (inP(l) || l.pos.y < -3) gfx.pools.setColorAt(i, C0); }); gfx.pools.instanceColor.needsUpdate = true; }
     // flames
-    H.cirio.intensity = 0.6 + 0.05 * sin(t * 9.1) * sin(t * 5.3); H.vela.intensity = 1.35 + 0.09 * sin(t * 8.3) * sin(t * 3.7);
+    H.cirio.intensity = 0.6 + 0.05 * sin(t * 9.1) * sin(t * 5.3); H.vela.intensity = 2.3 + 0.15 * sin(t * 8.3) * sin(t * 3.7);
     // darker inside than in the street, so that the lamp and the taper are what one sees by
     const p = w.eng.gfx.camera.position, sub = p.y < -1.5 ? 1 : 0, inside = sub || (p.x > 2.4 && p.x < x1 + 0.2 && p.z > 14 && p.z < z1 + 1.4 && p.y < 7 && !(p.x < x0 && p.y > UP)) ? 1 : 0; zone.want = inside; const d = zone.want - (zone.k < 0 ? zone.want : zone.k); const k = zone.k < 0 ? zone.want : zone.k + Math.sign(d) * min(abs(d), dt * 1.6);
     if (k !== zone.k || sub !== zone.sub) { const T = sub ? H.zona.pozo : H.zona.patio, q = sub ? 1 : k; zone.k = k; zone.sub = sub; if (gfx.moodName === 'below') { gfx.mood.hemi = base.hemi + (T.hemi - base.hemi) * q; gfx.mood.keyI = base.keyI + (T.keyI - base.keyI) * q; gfx.applyMood(); } }

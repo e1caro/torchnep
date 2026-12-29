@@ -15,7 +15,7 @@ export const tick = (g, label, fn) => { let last = g.time; g.until(() => { const
 export const tween = (g, sec, fn) => { const t0 = g.time; return g.until(() => { const q = Math.min(1, (g.time - t0) / sec); fn(q); return q >= 1; }, { label: 'tween' }); };
 export const aside = (g, knot) => g.say(knot, { free: true, cam: 'keep' }).catch(() => {});
 /** A shot whose target may move: to is a place or a function. */
-export function plano(g, from, to, o = {}) { g.eng.game.inShot = true; g.eng.cam.shot(from, to, { fov: 42, cut: true, ...o, move: o.move ? V(...o.move) : null }); }
+export function plano(g, from, to, { luz, ...o } = {}) { g.eng.game.inShot = true; if (luz) { g.eng.gfx.subject = luz; g.eng.gfx.pK = 1; } g.eng.cam.shot(from, to, { fov: 42, cut: true, ...o, move: o.move ? V(...o.move) : null }); }
 /** A knot of the ink with a stage of its own: when a line with those words comes on screen, its function runs. The text stays as it was written; only the chapter knows. */
 export async function tell(g, knot, cues = {}, o) {
   const ui = g.eng.ui, L = Object.entries(cues).map(([k, fn]) => ({ k, fn })), line = ui.line, choice = ui.choice, run = f => { try { const r = f(); r?.catch?.(() => {}); } catch (e) { console.error(e); } };
