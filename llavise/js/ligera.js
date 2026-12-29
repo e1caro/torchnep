@@ -5,6 +5,7 @@
 // The black between scenes, the bars of the conversations and the red of a blow are sheets of the page over the canvas: they are not there while they are not seen.
 import * as THREE from 'three';
 import { Rejilla, alumbra } from './rejilla.js';
+import { Cielo } from './cielo.js';
 
 const N = 32, A = 128, E = 10, { log2, pow, max, min, sqrt } = Math;   // the cube is asked for log2( c * A + 1 ) / E: fine where it is dark, and up to a light of 8
 const cube = new THREE.Data3DTexture(new Uint8Array(N * N * N * 4), N, N, N); cube.format = THREE.RGBAFormat; cube.minFilter = cube.magFilter = THREE.LinearFilter; cube.name = 'tono'; cube.needsUpdate = true; cube.clone = () => cube;   // three.js copies the values of a shader for each material: there is one cube for all
@@ -55,6 +56,9 @@ ${C.fog_fragment}
   THREE.ShaderMaterial.prototype.onBeforeCompile = function (s) { s.fragmentShader = last(s.fragmentShader); Object.assign(s.uniforms, TONO); };
 }
 
+/** For a shader that finishes a colour by itself, wherever it paints. */
+const ACABA = `uniform mediump sampler3D llTono; vec3 acaba( vec3 c ) { return texture( llTono, log2( max( c, vec3( 0.0 ) ) * ${A}.0 + 1.0 ) * ${((N - 1) / N / E).toFixed(6)} + ${(0.5 / N).toFixed(6)} ).rgb; }\n`;
+
 /** What adds light adds it to a finished colour. Once for each material, before its shader is made. */
 export function suma(m) {
   if (m._suma !== undefined) return; m._suma = m.blending === THREE.AdditiveBlending || m.blending === THREE.CustomBlending && m.blendSrc === THREE.OneFactor && m.blendDst === THREE.OneFactor; if (!m._suma) return;
@@ -94,10 +98,12 @@ class Huellas {
 export class Ligera {
   constructor(gfx, canvas) {
     teach(); alumbra(); this.gfx = gfx; this.luz = new Rejilla(gfx); this.extra = []; this.velos = new Velos(canvas); this.said = ''; const size = this.size = { width: 1, height: 1 };
-    this.composer = { passes: [], inputBuffer: size, outputBuffer: size, render: () => this.with(() => gfx.renderer.render(gfx.scene, gfx.camera)), setSize() {}, dispose() {} };
+    this.composer = { passes: [], inputBuffer: size, outputBuffer: size, render: () => { this.cielo?.mira(gfx.renderer, this.said); this.with(() => gfx.renderer.render(gfx.scene, gfx.camera)); }, setSize() {}, dispose() {} };
   }
   /** The lights that anybody puts in the scene stay out of it: they are worked out point by point while they burn (js/rejilla.js). */
   takes(scene) { const add = scene.add, me = this; scene.add = function (...L) { for (const o of L) if (o.isPointLight) me.extra.push(o); else if (!o.isLight) add.call(this, o); return this; }; this.huellas = new Huellas(scene); scene.onBeforeRender = () => this.luz.pose(); }
+  /** The vault is painted once and not at every point of every picture. */
+  vault(sky) { this.cielo = new Cielo(sky, TONO, ACABA); }
   /** Before the shaders of a place are made. */
   ready(scene) { todos(scene); }
   /** Runs fn with the renderer as it is for the picture; the locks and whoever paints a picture of their own find it as they expect it. */

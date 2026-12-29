@@ -12,7 +12,7 @@ const tex = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); tex.format = TH
 /** Everything the shaders need to know, sixteen numbers short of a hundred: 0 sky, most light; 1 ground, how many live lights; 2 sun; 3 where it is; 4 corner of the grid; 5 one over its size; 6 the light that goes with the camera; 7 to 9 live lights, one over the square of their reach; 10 to 12 their colour and how fast they fall. */
 const U = new Float32Array(13 * 4); U.set([1, 1, 1, TOP]);
 export const LUZ = { llRejilla: { value: tex }, llU: { value: U } };
-const hot = l => (l.intensity ?? 1) > 0.021, C = new THREE.Color(), V = new THREE.Vector3(), key = (x, y, z) => `${round(x * 10)},${round(y * 10)},${round(z * 10)}`;
+const hot = l => (l.intensity ?? 1) > 0.021, C = new THREE.Color(), V = new THREE.Vector3(), cm = v => round(+v.toFixed(2) * 10), key = (x, y, z) => `${cm(x)},${cm(y)},${cm(z)}`;
 
 /** In a shader: the lights that change, for a point whose normal, in the world, is n. */
 export const VIVAS = `vec3 llVivas( highp vec3 n ) {
@@ -98,7 +98,7 @@ export class Rejilla {
   suma(r, sign) {
     const { o, s, acc, n } = this, [nx, ny, nz] = n; if (sign > 0) { C.set(r.l.color ?? 0xffb45e); const k = (r.l.intensity ?? 1) * 16 / PI * MUCH * r.den * K; r.a = [C.r * k, C.g * k, C.b * k]; r.on = true;
       // the pool of light on the floor under it, as in js/gfx.js: it goes into the air just over the floor, so whoever stands there has it on their shoes
-      const l = r.l, g = l.ground ?? 0, h = max(0.5, r.y - g), I = l.intensity ?? 1; r.g = g + 0.42; r.p = g < -40 ? 0 : min(min(11, max(2.5, h * 2.6)) * (0.8 + 0.4 * I), (l.reach ?? 9) * 2) / 2; const q = 0.85 * min(1.2, max(0.25, 3.5 / h)) * I * K; r.b = [C.r * q, C.g * q, C.b * q]; } else r.on = false; const [cr, cg, cb] = r.a, [br, bg, bb] = r.b;
+      const l = r.l, g = l.ground ?? 0, h = max(0.5, r.y - g), I = l.intensity ?? 1; r.g = g + 0.42; r.p = g < -40 ? 0 : min(min(11, max(2.5, h * 2.6)) * (0.8 + 0.4 * I), (l.reach ?? 9) * 2) / 2; const q = 1.05 * min(1.2, max(0.25, 3.5 / h)) * I * K; r.b = [C.r * q, C.g * q, C.b * q]; } else r.on = false; const [cr, cg, cb] = r.a, [br, bg, bb] = r.b;
     const R = r.R, R2 = R * R, lo = [0, 1, 2].map(i => max(0, floor(([r.x, r.y, r.z][i] - R - o[i]) / s[i]))), hi = [0, 1, 2].map(i => min(n[i], ceil(([r.x, r.y, r.z][i] + R - o[i]) / s[i]))); r.box = [...lo, ...hi];
     const f = this.seen.get(key(r.x, r.y, r.z)), D = f && this.file.data, fx = f ? f[4] : 0, fy = f ? f[5] : 0, fz = f ? f[6] : 0, wx = f ? f[7] : 0, wy = f ? f[8] : 0, wz = f ? f[9] : 0, at = f ? f[3] : 0;
     for (let z = lo[2]; z < hi[2]; z++) { const dz = o[2] + (z + 0.5) * s[2] - r.z; for (let y = lo[1]; y < hi[1]; y++) { const dy = o[1] + (y + 0.5) * s[1] - r.y, q = dz * dz + dy * dy; if (q >= R2) continue; const low = r.p > 0.3 ? max(0, 1 - abs(r.y + dy - r.g) / 0.95) * sign : 0; let i = ((z * ny + y) * nx + lo[0]) * 3, dx = o[0] + (lo[0] + 0.5) * s[0] - r.x;
