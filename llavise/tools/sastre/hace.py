@@ -247,7 +247,7 @@ def cuece(G, F, B, H, C, ao):
         if not len(m): continue
         P = V[m]; L = lip[m]; dn = np.zeros((len(m), 2))
         for c in (0, 1): d = np.zeros(2); d[c] = e * .5; dn[:, c] = (relieve(G, k, P + d, Lz) - relieve(G, k, P - d, Lz)) / e
-        nf, of, xu, xv = F(k, P, F.N, ao, F.Tu, F.Tv); nf /= np.linalg.norm(nf, axis=1, keepdims=True); nf = nf - dn[:, :1] * xu - dn[:, 1:] * xv; nf[L] = Nl[m][L]; of[L] *= .75; n_[m] = nf / np.linalg.norm(nf, axis=1, keepdims=True); o_[m] = of
+        nf, of, xu, xv = F(k, P, F.N, ao, F.Tu, F.Tv); nf /= np.linalg.norm(nf, axis=1, keepdims=True); nf = nf - dn[:, :1] * xu - dn[:, 1:] * xv; nf[L] = Nl[m][L]; of[L] *= .75; of = of * (G.meta['gasto'](k, P) if 'gasto' in G.meta else 1); n_[m] = nf / np.linalg.norm(nf, axis=1, keepdims=True); o_[m] = of
     K = np.stack([Tx, Ty, Nl], 2); v = np.linalg.solve(K + np.eye(3) * 1e-9, n_[..., None])[..., 0]; v[:, 2] = np.maximum(v[:, 2], .12); v /= np.linalg.norm(v, axis=1, keepdims=True); IN = np.zeros((R, R, 3)); IN[..., 2] = 1; IO = np.ones((R, R)); IN[y, x] = v; IO[y, x] = o_; lleno = I >= 0
     j = distance_transform_edt(~lleno, return_indices=True); m = (j[0] > 0) & (j[0] < 10); k = j[1][:, m]; IN[m], IO[m] = IN[k[0], k[1]], IO[k[0], k[1]]   # the edge spreads 10 points outwards, for the smaller copies of the picture; the rest stays flat and weighs nothing
     back = (K @ v[..., None])[..., 0]; back /= np.linalg.norm(back, axis=1, keepdims=True); print('   picture: light and fine normals apart, median/99 %', np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip].__array__().round(1).tolist() and np.percentile(np.degrees(np.arccos(np.clip((Nl * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(1), 'deg; after the picture', np.percentile(np.degrees(np.arccos(np.clip((back * n_).sum(1), -1, 1)))[~lip], [50, 99]).round(2), flush=True); return IN, IO
@@ -298,7 +298,7 @@ if __name__ == '__main__':
         if i == 0: IN, IO = cuece(G, F, B, H, C, ao); Image.fromarray(((IN * .5 + .5) * 255 + .5).clip(0, 255).astype(np.uint8)).save(o + '/n.png'); Image.fromarray((IO * 255 + .5).clip(0, 255).astype(np.uint8)).save(o + '/ao.png')
         else: B['px'] = np.zeros((len(B['V']), 2)); [B['px'].__setitem__(B['p'] == k, H(k, B['V'][B['p'] == k])) for k in G.p]; B['px'][B['nV']:] = H.vacio
         J, w = pesos(G, F, C, B); aa = np.zeros(len(B['V']))
-        for k in G.p: m = B['p'] == k; aa[m] = F(k, B['V'][m], ao)[0]
+        for k in G.p: m = B['p'] == k; aa[m] = F(k, B['V'][m], ao)[0] * (G.meta['gasto'](k, B['V'][m]) if 'gasto' in G.meta else 1)
         suelto = G.meta['suelto'](B, C) if 'suelto' in G.meta else np.zeros(len(B['V'])); zona = B['zona']; col = np.c_[np.clip(suelto, 0, 1) * 255, np.clip(aa, 0, 1) * 255, zona * 16 + 8, np.full(len(aa), 255)].round().astype(np.uint8); w8 = np.floor(w * 255 + .5).astype(int); w8[:, 0] += 255 - w8.sum(1)
         for n, a in (('pos', B['X'].astype(np.float32)), ('nor', B['N'].astype(np.float32)), ('uv0', (B['px'] / R).astype(np.float32)), ('uv1', B['uv1'].astype(np.float32)), ('col', col), ('jo', J.astype(np.uint8)), ('we', w8.astype(np.uint8)), ('idx', B['T'].astype(np.uint32))): a.tofile(f'{o}/{i}_{n}.bin')
         meta['niveles'].append(dict(puntos=len(B['V']), triangulos=len(B['T']))); print(f"   level {i}: {len(B['V'])} points {len(B['T'])} triangles", flush=True)
