@@ -12,7 +12,7 @@
 //   the cathedral's steps, and the mouths of Hernando Colon, Alvarez Quintero, Argote de Molina and Placentines
 import * as THREE from 'three';
 import { stall, clutter, vault, alacena } from './lib.js';
-import { loadMap, buildReal, closeStreet } from './real.js';
+import { loadMap, buildReal, closeStreet, firme } from './real.js';
 import { Q, rng } from '../core.js';
 import { both, Malla } from '../fino.js';
 import { cabo } from '../objetos.js';
@@ -268,7 +268,7 @@ export default {
     const gy = y0, G = raised(w, gy), pz0 = 8.3, dx = 2.2, whole = turned(await loadMap('giralda'), ...TOWER, TURN);
     // Calle Alemanes and the mouths of its side streets; the rest of the plan (the squares east of the cathedral) lies over the hollow and is left out
     const map = { ...whole, floor: [upTo(whole.floor[0], CUT)], cells: [], fronts: whole.fronts.filter(f => f[1] < CUT && !(f[0] === 'yard' && f[1] > -62)), signs: whole.signs.filter(q => q[1] < CUT), streets: whole.streets.filter(q => q.p.every(p => p[0] < CUT)), buildings: whole.buildings.filter(q => q.n !== 'Catedral de Sevilla' && q.p.every(p => p[0] < CUT - 6)) };
-    buildReal(G, map, { lit: 0.3, detail: 340 }); for (const [x, z, sx, sz] of whole.cells) if (x < CUT) G.blocker([sx, 0.5, sz], [x, -0.25, z], TURN);
+    buildReal(G, map, { lit: 0.3, detail: 340 }); for (const [x, z, sx, sz] of whole.cells) if (x < CUT) firme(G, sx, sz, x, z, TURN);
     closeStreet(G, CUT, -7.6, 14.8, -90, 5, 0.3); G.sign('Calle Alemanes', -73.78, 2.75, 24, 90); G.sign('Calle Alemanes', -73.9, 2.75, 72, 90);
     // one floor of rock under all of it, open round the tower
     w.box('piedraHumeda', [66, 1.1, 96], [-24.5, gy - 1.06, 55.9], 0, { collide: false }); w.box('piedraHumeda', [54, 2.4, 124], [-84, gy - 1.75, 46], 0, { collide: false }); w.box('piedraHumeda', [22, 2.4, 22], [-47, gy - 1.75, -5], 0, { collide: false });

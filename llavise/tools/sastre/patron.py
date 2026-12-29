@@ -97,6 +97,12 @@ def tri(P, poly):
     T = Delaunay(P).simplices; c = P[T].mean(1); T = T[dentro(c, poly)]; a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; A = cruz(b - a, c - a); T[A < 0] = T[A < 0][:, ::-1]; return T[np.abs(A) > 1e-7]
 
 
+def de(h, n):
+    """spacing for a piece: a number, (across, along), or {piece or '*': either}"""
+    if isinstance(h, dict): h = h.get(n, h['*'])
+    return (h, h) if np.isscalar(h) else h
+
+
 class Prenda:
     def __init__(s, nombre): s.n = nombre; s.p = {}; s.c = []; s.fijo = []; s.goma = []; s.boton = []; s.remate = []; s.meta = {}
     def pieza(s, *a, **k): p = Pieza(*a, **k); s.p[p.n] = p; return p
@@ -110,8 +116,9 @@ class Prenda:
         s.fijo.append((borde.split('.'), k, hacia))
 
     def cuentas(s, h, dens=None):
-        hx, hy = (h, h) if np.isscalar(h) else h; n = {}
+        n = {}
         for p in s.p.values():
+            hx, hy = de(h, p.n)
             for e, q in p.b:
                 d = np.diff(q, axis=0) / [hx, hy]; l = np.linalg.norm(d, axis=1)
                 if dens: l = l / dens(p.n)((q[1:] + q[:-1]) / 2)
@@ -124,7 +131,7 @@ class Prenda:
         """welded mesh of the whole garment. X start in space, T triangles over welded points, U the pattern place of each corner, pz piece of each triangle"""
         C = s.cuentas(h, dens); V, T, I, pz, off = [], [], {}, [], 0; Pn = {}
         for i, (n, p) in enumerate(s.p.items()):
-            v, t, idx = p.malla(h, {e: C[n, e] for e, _ in p.b}, dens(n) if dens else None); V.append(v); T.append(t + off); pz += [i] * len(t); Pn[n] = (off, v)
+            v, t, idx = p.malla(de(h, n), {e: C[n, e] for e, _ in p.b}, dens(n) if dens else None); V.append(v); T.append(t + off); pz += [i] * len(t); Pn[n] = (off, v)
             for e, L in idx.items(): I[n, e] = np.array(L) + off
             off += len(v)
         V = np.vstack(V); T = np.vstack(T); pz = np.array(pz); X = np.zeros((len(V), 3))

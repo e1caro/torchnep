@@ -10,7 +10,7 @@
 // Stealth reads off the lamps, so every lamp here is placed by hand: houses and arches come without their own.
 import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
-import { loadMap, buildReal, framed, closeStreet } from './real.js';
+import { loadMap, buildReal, framed, closeStreet, firme } from './real.js';
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e, RAD = Math.PI / 180, TURN = -37.16, AT = [101.27, -5.8];
 let coldGlass = null;
@@ -72,8 +72,8 @@ export default {
     const map = { ...plan, cells: [], fronts, buildings: plan.buildings.filter(b => b.p.every(near) && clear(b)), streets: plan.streets.filter(q => q.p.some(p => inside(PLAY, ...p))), signs: plan.signs.filter(q => inside(PLAY, q[1], q[2])).map(q => q[0] === 'Calle Susona' ? ['Calle de la Muerte', ...q.slice(1)] : q) };
     const unlit = Object.create(w); unlit.add = (p, ...a) => w.add(dark(p), ...a);
     buildReal(unlit, map, { lit: 0.05, detail: 300, gutter: 'piedraHumeda', hero: [[100, 53, 9], [88, -66, 12], [96, 20, 9], [60, -6, 12]] });
-    for (const [x, z, sx, sz] of plan.cells) if (inside(PLAY, x, z) || inside([[60, -53, 70, -11]], x, z)) w.blocker([sx, 0.5, sz], [x, -0.25, z], TURN);
-    w.blocker([44, 0.5, 24], [47, -0.25, -41.4]);
+    for (const [x, z, sx, sz] of plan.cells) if (inside(PLAY, x, z) || inside([[60, -53, 70, -11]], x, z)) firme(w, sx, sz, x, z, TURN);
+    firme(w, 44, 24, 47, -41.4);
     vault(w, 14, -112, 140, 80, { y: 22, seed: 159, grates: 7 });
     // where the level stops, a street goes on behind a shut gate
     closeStreet(unlit, 92.5, -101.6, 6, 90, 31, 0); closeStreet(unlit, 115.9, -82.9, 4.6, -90, 32, 0); closeStreet(unlit, 133, 4.6, 5, -90, 33, 0); closeStreet(unlit, 119, 70.5, 3.6, -90, 34, 0); closeStreet(unlit, 124.6, 53.4, 3.6, 176, 36, 0); closeStreet(unlit, 25.1, -22.3, 7.4, 90, 35, 0);

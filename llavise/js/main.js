@@ -18,7 +18,7 @@ async function start(saved) {
   setQuality(params.get('q') || opts.quality);
   if (isTouch) document.body.classList.add('touch');
   // what will be wanted is asked for now, all at once, and not one file after another as each is reached
-  if (!window.__muestra) for (const f of 'player gfx phys nav fx mats objetos fino kit monu monu2 props pegatinas people densa pelos audio marks actors story game chars world solido encuadre tiendas districts/lib districts/real districts/santacruz districts/santacruz_morning'.split(' ')) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${f}.js`, import.meta.url).href; document.head.append(l); }
+  if (!window.__muestra) for (const f of 'player gfx phys nav fx mats astc astc_lista objetos fino kit monu monu2 props pegatinas people densa pelos audio marks actors story game chars world solido encuadre tiendas districts/lib districts/real districts/santacruz districts/santacruz_morning'.split(' ')) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${f}.js`, import.meta.url).href; document.head.append(l); }
   const canvas = document.getElementById('c');
   const { Input, Player, CameraRig } = await import('./player.js');
   eng.input = new Input(canvas);
@@ -74,7 +74,7 @@ async function start(saved) {
     input.unlock(); input.wantLock = false;
     if (!eng.world?.done || game.chapter) { try { game.token++; game.chapter = null; const d = (await (await import('./chapters/index.js')).DISTRICTS.santacruz()).default; await game.build(d, { variant: 'title' }); const p = eng.world.points.title ?? eng.world.points.start ?? new THREE.Vector3(); player.teleport(p, p.yaw ?? 0); const a = eng.world.points.titleCam ?? p.clone().add(new THREE.Vector3(0, 2.2, 7)), b = eng.world.points.titleLook ?? p.clone().add(new THREE.Vector3(0, 2.4, -6)); cam.shot(a.clone().setY(a.y + (eng.world.points.titleCam ? 0 : 0)), b, { fov: 40, move: new THREE.Vector3(0.05, 0.012, 0) }); player.char.root.visible = !!eng.world.points.title; } catch (e) { console.error('title scene', e); } }
     await gfx.warm(); audio?.music('menu'); gfx.fadeIn(1.5); ui.bootDone();
-    let r; do r = await ui.menu({ canContinue: game.hasSave, chapters: game.chapterList(), version: '1.0' });
+    let r; do r = await ui.menu({ canContinue: game.hasSave, chapters: game.chapterList(), version: window.LlaviseFono?.version() || '1.0' });
     while (r.action === 'chapter' && game.state.beat && !(await ui._confirm('¿Empezar este capítulo?', 'La partida sigue desde ahí y se pierde el punto por donde ibas. Las llaves, los azulejos y el duende no se pierden.')));   // it is the one save there is
     eng.onGesture(); player.char.root.visible = true; if (!isTouch) { input.wantLock = true; input.lock(); }
     if (r.action === 'new') game.newGame();

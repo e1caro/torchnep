@@ -10,7 +10,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 import { Tacto, touchables } from './solido.js';
 import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
-import { colours } from './juntos.js';
+import { colours, oneSided } from './juntos.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
@@ -172,7 +172,7 @@ export class World {
 
   buildPool(list) {
     const casts = b => b.shadow && !b.mat.transparent && !(b.mat.emissiveIntensity > 1.5);
-    const solid = b => casts(b) && b.mat.side === THREE.FrontSide && !b.mat.alphaTest && b.mat.shadowSide == null && !b.mat.displacementMap && !b.mat.alphaMap && b.mat.visible !== false;
+    const solid = b => casts(b) && oneSided(b.mat) && !b.mat.alphaTest && !b.mat.displacementMap && !b.mat.alphaMap && b.mat.visible !== false;
     list.sort((a, b) => solid(b) - solid(a));
     const col = !!colours(list[0].mat), r = mergePool(list.flatMap(b => [b.geos[1], b.geos[0], b.geos[2]]), col, list.map(solid));   // each material: what is seen only from near, always, only from far
     if (!r) {   // a part with odd attributes: as it always was, one mesh to a material, corners not shared
