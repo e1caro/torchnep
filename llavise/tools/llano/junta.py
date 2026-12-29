@@ -8,7 +8,7 @@ import numpy as np
 from mengua import FROM
 
 AIR = 3.0   # metres of a box of air
-SPOT, MOST = 4.0, 48   # metres of a spot; eyes looked from in each at the most
+SPOT, MOST = 4.0, 90   # metres of a spot; eyes looked from in each at the most
 
 
 def spread(p, n):
