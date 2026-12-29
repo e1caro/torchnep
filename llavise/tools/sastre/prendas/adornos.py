@@ -76,9 +76,9 @@ def malla_de(P, cierra=False):
     r, h = P.shape[:2]; e = (np.arange(r - 1)[:, None] * h + np.arange(h - 1)).ravel(); return np.vstack([np.c_[e, e + 1, e + h + 1], np.c_[e, e + h + 1, e + h]])
 
 
-def lazo(F, i, k, c, cuelga, ala=.088, ancho=.052, cola=(.135, .165), zona=0, cae=.35):
-    """a soft bow: two loops, two ends and the knot. c: place of piece k where it is tied; cuelga: places down the cloth that the ends lie on"""
-    X, N, _, _ = [q[0] for q in base(F, k, c)]; n = N * [1, .3, 1]; n /= np.linalg.norm(n); Y = np.array([0, 1., 0]); U = np.cross(Y, n); U /= np.linalg.norm(U); c0 = X + n * .012; o = []; un = lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
+def lazo(F, i, k, c, cuelga, ala=.088, ancho=.052, cola=(.135, .165), zona=0, cae=.35, hilo=False):
+    """a soft bow: two loops, two ends and the knot. c: place of piece k where it is tied; cuelga: places down the cloth that the ends lie on; hilo: upright along the thread of the cloth (on a sleeve), not in space"""
+    X, N, _, wk = [q[0] for q in base(F, k, c)]; n = N if hilo else N * [1, .3, 1]; n = n / np.linalg.norm(n); Y = wk if hilo else np.array([0, 1., 0]); U = np.cross(Y, n); U /= np.linalg.norm(U); c0 = X + n * .012; o = []; un = lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
     ns, nw = [(13, 6), (8, 3), (5, 2)][i]; s = np.linspace(0, 1, ns); w = np.linspace(-.5, .5, nw); S, W = np.meshgrid(s, w, indexing='ij')
     for lado in (1, -1):
         a = np.sin(np.pi * S) ** .75; an = .017 + (ancho - .017) * np.sin(np.pi * S) ** .6; out = ala * a * (1 + .10 * W * lado); prof = .017 * np.cos(np.pi * S) * np.abs(np.cos(np.pi * S)) ** -.35 * (.45 + .75 * np.sin(np.pi * S)); arruga = .0030 * np.cos(W * 2 * np.pi * 2.1 + lado) * (1 - a) ** .6 * np.sign(.5 - S + 1e-9); d = un(U * lado - Y * (cae + .06 * lado)); e = un(np.cross(n, d) * lado); e = e * np.sign(e @ Y)
