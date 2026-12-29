@@ -119,7 +119,7 @@ export default {
     const w = g.world, H = w.handles; rig(g); statues(g); g.loop('water', true, 'mole'); crew(g, false);
     const p = g.pt('puesto3'); g.spawn('paqui', 'folk', V(p.x + 0.9, p.y, p.z + 0.5), { seed: 7, name: 'Paqui' }); g.thing('shop', '@paqui', 'Comprar', () => g.shop());
     g.thing('garita', 'garita', 'Llamar a la garita', async () => { g.sfx('door_creak', '@player'); g.toast('No contesta nadie. El sereno anda en la barca.'); }, { r: 1.8 });
-    g.thing('aguaducho', 'quiosco', 'Beber agua', async () => { g.sfx('water', '@player'); g.toast('Agua fresquita, con una mijita de anís.'); }, { r: 1.8 });
+    g.thing('aguaducho', 'quiosco', 'Beber agua', async () => { g.sfx('step_water', '@player', { vol: 0.35, pitch: 1.8 }); g.toast('Agua fresquita, con una mijita de anís.'); }, { r: 1.8 });
   },
   beats: [
     // ------------------------------------------------------------ the street goes into the water

@@ -28,8 +28,8 @@ void main() {
 	#ifdef DOBLE
 		n += e * ( 2.0 * max( 0.0, - dot( n, e ) ) );
 	#endif
-	vLl = vec4( ( p + n * 0.42 - llU[ 4 ].xyz ) * llU[ 5 ].xyz, 0.62 + ( n.y > 0.0 ? 0.95 : 0.3 ) * n.y );
-	vAmb = vec4( mix( llU[ 1 ].rgb, llU[ 0 ].rgb, 0.58 + n.y * CARA ), max( 0.0, dot( n, e ) ) ); vFu = vec4( uv * c.xy + c.zw, - v.z, max( 0.0, dot( n, llU[ 3 ].xyz ) ) );
+	vLl = vec4( ( p + n * 0.42 - llU[ 4 ].xyz ) * llU[ 5 ].xyz, 0.62 + ( n.y > 0.0 ? 1.08 : 0.3 ) * n.y );
+	vAmb = vec4( mix( llU[ 1 ].rgb, llU[ 0 ].rgb, 0.58 + n.y * CARA ) * ( 1.0 - 0.28 * max( 0.0, n.y ) ), max( 0.0, dot( n, e ) ) ); vFu = vec4( uv * c.xy + c.zw, - v.z, max( 0.0, dot( n, llU[ 3 ].xyz ) ) );
 	vTono = a.rgb * color; vGlow = vec4( b.w > 0.5 ? b.rgb * color : b.rgb, a.w );
 }`;
 const pick = (a, b) => b - a === 1 ? `return texture2D( fT[ ${a} ], u );` : `if ( i < ${a + b >> 1} ) { ${pick(a, a + b >> 1)} } else { ${pick(a + b >> 1, b)} }`;
@@ -47,7 +47,7 @@ void main() {
 	vec3 c = ( f & ${MAP} ) != 0 ? t.rgb * vTono : vTono; vec4 g = texture( llRejilla, vLl.xyz ); vec3 l = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ), e = l + vAmb.rgb + llU[ 2 ].rgb * ( vFu.w * g.a );
 	float q = vFu.z * vFu.z, w = max( 0.0, 1.0 - q * 0.0123 ); e += llU[ 6 ].rgb * ( vAmb.w * w * w / ( 1.0 + 0.47 * q ) );
 	if ( llU[ 1 ].w > 0.5 ) { highp vec3 o = vLl.xyz / llU[ 5 ].xyz + llU[ 4 ].xyz, n = normalize( cross( dFdx( o ), dFdy( o ) ) ); e += llVivas( dot( n, cameraPosition - o ) < 0.0 ? - n : n ); }
-	c = c * e + e * ( 0.01 + clamp( 0.6 * ( c.g - max( c.r, c.b ) ), 0.0, 0.03 ) ) + l * ( 0.2 * max( 0.0, vLl.w - 1.1 ) ) + ( ( f & ${LIT} ) != 0 ? vGlow.rgb * t.rgb : vGlow.rgb );
+	c = c * e + e * ( llU[ 3 ].w + clamp( 0.6 * ( c.g - max( c.r, c.b ) ), 0.0, 0.03 ) ) + l * ( 0.2 * max( 0.0, vLl.w - 1.1 ) ) + ( ( f & ${LIT} ) != 0 ? vGlow.rgb * t.rgb : vGlow.rgb );
 	gl_FragColor = vec4( c, 1.0 );
 	#include <tonemapping_fragment>
 }`;

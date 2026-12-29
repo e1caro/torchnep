@@ -1,12 +1,13 @@
 """Between mengua.py and mira.mjs: the triangles one after another for the graphics card, and the spots of the camera.
 
-python junta.py <folder>/<place>     reads .malla.npz .json .eyes, writes .tri .cel .spots.npz
+python junta.py <folder>/<place>     reads .malla.npz .json .eyes, writes .tri .cel .spots.npz .aire.json
 """
 import json, sys
 from pathlib import Path
 import numpy as np
 from mengua import FROM
 
+AIR = 3.0   # metres of a box of air
 SPOT, MOST = 4.0, 48   # metres of a spot; eyes looked from in each at the most
 
 
@@ -26,7 +27,7 @@ def main(w):
     I, F = np.concatenate(I), np.concatenate(F)
     with open(w + ".tri", "wb") as f:
         np.array([nt, nu, nk], np.uint32).tofile(f); P[I].astype(np.float32).tofile(f); F.tofile(f); f.write(b"\0" * (-len(F) % 4)); R.tofile(f)
-    E = np.fromfile(w + ".eyes", np.float32).reshape(-1, 3); key = np.floor(E / SPOT).astype(np.int64); keys, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.reshape(-1); near = np.array(FROM[1:]); spots = []
+    E = np.fromfile(w + ".eyes", np.float32).reshape(-1, 3); key = np.floor(E / SPOT).astype(np.int64); lo = np.floor((E.min(0) - [40, 3, 40]) / AIR) * AIR; Path(w + ".aire.json").write_text(json.dumps({"from": lo.tolist(), "n": np.ceil((E.max(0) + [40, 6, 40] - lo) / AIR).astype(int).tolist(), "size": AIR})); keys, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.reshape(-1); near = np.array(FROM[1:]); spots = []
     with open(w + ".cel", "wb") as f, open(w + ".otros.cel", "wb") as other:   # .otros: one eye of each spot that was not among them, for prueba.py
         np.array([len(keys)], np.uint32).tofile(f); np.array([len(keys)], np.uint32).tofile(other); some = np.random.default_rng(1)
         for i in range(len(keys)):
