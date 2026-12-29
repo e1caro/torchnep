@@ -8,6 +8,9 @@ import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 import { huella, toma, apunta } from './astc.js';
 import { llena, papeles, fardos, pila } from './libros.js';
+import { nao } from './nao.js';
+import { menudos } from './menudos.js';
+import { aperos } from './aperos.js';
 import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
@@ -434,6 +437,8 @@ export function makeProps(M) {
     const b = new Build(); FM.put(b, name, 0, 0, 0, 0, 0, 0, s, { step, as: Object.fromEntries(Object.entries(as).map(([k, m]) => [k, M[m] ?? m])) });
     if (solid) { if (Array.isArray(solid)) b.col(...solid, 0, solid[1] / 2, 0); else { const B = FM.size(name); if (!B.isEmpty()) b.col((B.max.x - B.min.x) * s, (B.max.y - B.min.y) * s, (B.max.z - B.min.z) * s, (B.max.x + B.min.x) / 2 * s, (B.max.y + B.min.y) / 2 * s, (B.max.z + B.min.z) / 2 * s); } } return b.group(name);
   };
+  /** The ship of the Indies run (js/nao.js), 17 m long, bow to -Z, its water at y -0.65. Not solid. */
+  P.nao = () => nao(new Build(), M, FM);
   /** One board, a x c x e, about its middle, with its edges eased (low: plain): its grain runs along it and never shows a seam. i picks its plank. */
   const tabla = (a, c, e, i = 0, r = 0.004, pw = 0.14) => {
     const g = half() || plain() ? box(a, c, e) : cuboid(a, c, e, r), U = g.attributes.uv; let m = 0.001; for (let k = 0; k < U.count; k++) m = max(m, abs(U.getX(k))); const q = min(1, 0.42 * pw / m), o = ((i * 5) % 8 + 0.5) * pw; for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * q + o, U.getY(k) + i * 0.37); return g;
@@ -951,6 +956,8 @@ export function makeProps(M) {
     const wy = T + 0.95, R = 0.42; b.add(M.hierro, torus(R, 0.032, 22, 5), 0, wy, 0.42); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + 0.26; b.add(M.hierro, rod([cos(a) * 0.06, wy + sin(a) * 0.06, 0.42], [cos(a) * R, wy + sin(a) * R, 0.42], 0.02, 4)); b.add(M.maderaClara, rod([cos(a) * R, wy + sin(a) * R, 0.42], [cos(a) * (R + 0.15), wy + sin(a) * (R + 0.15), 0.42], 0.022, 5, true)); } b.add(M.bronce, lathe([[0.09, 0], [0.08, 0.05], [0.03, 0.08], [0, 0.085]], 9), 0, wy, 0.4, PI / 2); b.add(M.hierro, rod([0, wy, 0.44], [0, wy, -0.25], 0.04, 6)); for (const s of [-1, 1]) b.add(M.hierro, plate([[-0.2, -0.5], [0.2, -0.5], [0.07, 0.07], [-0.07, 0.07]], 0.05), 0, wy, s * 0.22); b.add(M.hierro, rod([-w * 0.3, wy - 0.12, 0], [w * 0.3, wy - 0.12, 0], 0.03, 6)); for (const s of [-1, 1]) { b.add(M.hierro, lathe([[0.03, -0.05], [0.13, -0.05], [0.13, 0.05], [0.03, 0.05]], 12, { flat: true, rmod: i => i % 2 ? 0.8 : 1.05 }), s * w * 0.22, wy - 0.12, 0.12, 0, 0, PI / 2); b.add(M.hierro, box(0.06, 0.5, 0.4), s * w * 0.3, wy - 0.25, 0); }
     b.ud.colliders.push({ type: 'box', size: [w, h, 0.14], pos: [0, h / 2, 0], rotY: 0, name: 'panel' }); const G = b.group('compuerta'); moving(G, D, 'panel'); Object.assign(G.userData.anchors, { lock: [0, h * 0.5, 0.12], wheel: [0, wy, 0.45], front: [0, 0, 1.2] }); return G;
   };
+  Object.assign(P, menudos(M, Build, FM, OB));      // the small things of the story
+  Object.assign(P, aperos(M, Build));      // tackle and joinery
   return twofold(P);
 }
 

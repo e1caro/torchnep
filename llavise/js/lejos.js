@@ -46,6 +46,8 @@ function done({ id, L, ms }) {
   const w = WAIT.get(id); WAIT.delete(id); if (!w) return; count.made++; count.ms += ms; const old = w.ix, add = L.filter(Boolean).reduce((n, a) => n + a.length, 0); if (!add) return; const A = new old.array.constructor(old.count + add); A.set(old.array.subarray(0, old.count)); let at = old.count; const far = [];
   L.forEach((J, i) => { if (!J) return; A.set(J, at); far.push([at, J.length, w.cubes[i]]); at += J.length; }); const ix = new THREE.BufferAttribute(A, 1); ix.lejos = far; ASKED.set(ix, true); READY.set(old, ix); fresh = true;
 }
+/** Has this shape all the simpler ones that it will get? */
+export const quieta = g => { const ix = g.index; if (OFF || ix.lejos) return true; if (!ASKED.has(ix) || READY.has(ix)) return false; for (const w of WAIT.values()) if (w.ix === ix) return false; return true; };
 let fresh = false, turn = 0; const HOOKED = new WeakSet(), KNOWN = new WeakSet(), H = 1.7;
 /** For tests: on = false draws everyone whole. */
 export const mando = { on: true, count };

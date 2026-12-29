@@ -46,11 +46,10 @@ const unveil = g => { const w = g.world; const k = w.handles.skin; k.visible = f
 const gone = (g, ...ids) => g.despawn(...ids);
 
 // ---------- who else is down here ----------
-const slab = (g, mat, [x, y, z]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), g.eng.M[mat]); o.castShadow = true; return o; };
 /** Optional: doña María de Padilla in the pool, up to her shoulders, reading. */
 function padilla(g) {
   if (g.actor('padilla')) return; g.spawn('padilla', 'folk', 'padAgua', { seed: 1280, sex: 'f', name: 'Doña María', fixed: true, pose: 'point' });
-  const sheet = new THREE.Group(), leaf = slab(g, 'cal', [0.15, 0.21, 0.003]); leaf.position.y = 0.1; sheet.add(leaf); inHand(g, 'padilla', sheet, 0.04);
+  const sheet = new THREE.Group(); sheet.add(g.eng.P.hojaEscrita()); inHand(g, 'padilla', sheet, 0.04);
   encuentro(g, 'padilla', 'padilla', 'Hablar con la dama del agua', { stand: 'padEspe', face: 'padMira', from: 'padCam', to: 'padMira', fov: 38, r: 2.4, visit: 14 });
 }
 /** Optional, behind the locked door of the store: Itimad, treading her mud. */
@@ -61,7 +60,7 @@ function itimad(g) {
 /** The man who listens to the pipes: with him the chapter ends, and he says which way it goes on. */
 function canero(g) {
   if (g.actor('canero')) return; g.spawn('canero', 'folk', 'canero', { seed: 15579, sex: 'm', name: 'El cañero', fixed: true, pose: 'listen' });
-  const level = new THREE.Group(), glass = slab(g, 'hoja', [0.05, 0.022, 0.03]); level.add(slab(g, 'oro', [0.2, 0.045, 0.022]), glass); onBody(g, 'canero', level, [0, 1.27, 0.2]);
+  const level = new THREE.Group(); level.add(g.eng.P.nivel()); onBody(g, 'canero', level, [0, 1.27, 0.2]);
 }
 async function canos(g) {
   const m = g.actor('madeja'), c = g.actor('canero'), pl = g.player;

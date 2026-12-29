@@ -9,7 +9,11 @@ import { puedeAstc } from './astc.js';
 import { prensa } from './prensa.js';
 import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
+import { Asoma } from './asoma.js';
 import * as PLIEGO from './pliego.js';
+import { gentio } from './gentio.js';
+import { stride } from './zancada.js';
+import { ahorra } from './pases.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
 
@@ -161,13 +165,14 @@ export class Gfx {
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
     this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
+    gentio(r, this.scene);   // those down the street, all in one order
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); this.scene.add(this.hemi);
     const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0;
     key.shadow.mapSize.set(Q.shadow || 512, Q.shadow || 512); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04;
-    const sc = key.shadow.camera; sc.left = sc.bottom = -26; sc.right = sc.top = 26; sc.near = 1; sc.far = 110;
+    const sc = key.shadow.camera; sc.left = sc.bottom = -27; sc.right = sc.top = 27; sc.near = 1; sc.far = 110;
     this.scene.add(key, key.target);
     // a faint cool light that travels with the camera, so that whoever we follow is never a black cut-out in the dark
     this.hero = new THREE.PointLight(0xaebfe6, 0, 9, 1.4); this.scene.add(this.hero);
@@ -213,7 +218,7 @@ export class Gfx {
     this.tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX ?? ToneMappingMode.ACES_FILMIC });
     composer.addPass(this.finalPass = new EffectPass(this.camera, this.bloom, this.grade, this.tone, this.finish));
     this.up = null; if (Q.screen) composer.addPass(this.up = new Nitido());   // phones: drawn small, shown sharp
-    this.applyMood(); this.warmPost();
+    ahorra(r, composer, this.renderPass); this.applyMood(); this.warmPost();
   }
 
   /** The shaders of the picture's finish, asked for at the very start: the driver makes them while the rest of the game loads. */
@@ -269,7 +274,7 @@ export class Gfx {
   clearWorld() {
     const kill = (o) => { o.traverse(n => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material?.userData?.own) { n.material.map?.dispose(); n.material.dispose(); } }); };
     for (const o of [...this.world.children]) { kill(o); this.world.remove(o); }
-    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
+    this.lote?.dispose(); this.lote = null; this.lamps = []; this.waters = []; this.reflect?.rt.dispose(); this.reflect?.asoma.dispose(); this.reflect = this.mirrorSkip = this.mirrorThin = null; this.glow = this.pools = this.shaftMesh = null;
     for (const p of this.pool) { p.intensity = 0; p.userData.lamp = -1; p.userData.k = 0; }
   }
 
@@ -327,15 +332,14 @@ export class Gfx {
     this.world.add(mesh); this.waters.push(mesh);
     if (opts.reflect && Q.reflect && !this.reflect) {
       const rt = new THREE.WebGLRenderTarget(Q.reflect, Math.round(Q.reflect * 0.6), { type: THREE.HalfFloatType, depthBuffer: true });
-      this.reflect = { rt, mesh, y, cam: new THREE.PerspectiveCamera() }; mat.uniforms.tRefl.value = rt.texture; mat.uniforms.useRefl.value = 1;
+      this.reflect = { rt, mesh, y, cam: new THREE.PerspectiveCamera(), asoma: new Asoma(this.renderer) }; this.reflect.asoma.add(mesh); mat.uniforms.tRefl.value = rt.texture; mat.uniforms.useRefl.value = 1;
     }
     return mesh;
   }
 
   renderReflection() {
     const R = this.reflect, cam = this.camera; if (!R) return;
-    // the mirror is not in the picture: nothing to draw (it keeps the last one)
-    const fr = this._fr ??= new THREE.Frustum(); (this._pm ??= new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(this._pm); if (!fr.intersectsObject(R.mesh)) return;
+    if (!R.asoma.any(cam)) return;   // the mirror is not in the picture, or is behind something: nothing to draw (it keeps the last one)
     const camPos = V().setFromMatrixPosition(cam.matrixWorld); if (camPos.y <= R.y + 0.05) return;
     const n = V(0, 1, 0), p0 = V(camPos.x, R.y, camPos.z), rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
     const view = p0.clone().sub(camPos).reflect(n).negate().add(p0);
@@ -390,8 +394,7 @@ export class Gfx {
     if (this.glow) this.glow.material.uniforms.px.value = this.h * this.dpr * 0.5;
     if (focus) {
       // the key light and its shadow follow the player, snapped to texels so shadows do not swim
-      const t = this.key.target.position, texel = 52 / (Q.shadow || 1024);
-      t.set(Math.round(focus.x / texel) * texel, Math.round(focus.y / texel) * texel, Math.round(focus.z / texel) * texel);
+      const t = this.key.target.position; stride(t, focus, this.keyDir, this.key.shadow);
       this.key.position.copy(t).addScaledVector(this.keyDir, 60); this.key.target.updateMatrixWorld();
       this.assignLights(focus, dt);
     }
@@ -441,8 +444,8 @@ export class Gfx {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld(); PLIEGO.send(this.renderer);   // once a frame, not once for every pass that draws the scene
-    this.lote?.rest(); if (this.reflect && this.reflect.mesh.visible) this.renderReflection();
-    this.lote?.cull(this.camera); this.composer.render(dt); PLIEGO.close();
+    this.lote?.rest(); this.renderReflection();
+    this.lote?.cull(this.camera); this.lote?.brief(); try { this.composer.render(dt); } finally { this.lote?.full(); PLIEGO.close(); this.reflect?.asoma.close(); }
   }
 }
 

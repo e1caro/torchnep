@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { houseRow, wallRun, vault, stall, clutter, linde } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
-import { fine, half } from '../fino.js';
+import { fine, half, cuboid } from '../fino.js';
 import { farolGeo, encapuchado, espadas } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, COLD = 0xeaf0ff, WARM = 0xffb45e;
@@ -128,7 +128,7 @@ export default {
     for (const x of [AX0 - 0.1, AX1 + 0.1]) nput('ladrillo', [0.6, 1.4, 11], [x, 8.2, 25.9]);
     w.sign('Atarazanas', -26.8, 4.4, 20.2 + NZ, -90, { w: 1.1, h: 0.4 });
     // ribs of a galley nobody finished, on their slip, and the stalls of the Jueves that have set up between them
-    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) N.box('madera', [0.16, 2.3, 0.18], [3.2 + i * 1.15, 1.15, 26 + s * (1.2 - Math.abs(i - 3) * 0.12)], 0, { tilt: [s * 0.34, 0] }); N.box('madera', [8.6, 0.4, 0.34], [6.6, 0.3, 26]);
+    N.add(P.cuadernas(), 6.6, 26); for (const [x, l, d] of [[6.4, 5.6, 2.5], [2.75, 1.7, 1.7], [10.2, 2, 1.5]]) N.blocker([l, 2, d], [x, 1, 26]);      // its laths run from rib to rib: one goes round it
     stall(N, 'telas', -21.4, 29.6, 180, 3); stall(N, 'ceramica', -13, 21.9, 0, 5); stall(N, 'llaves', -14.4, 29.7, 180, 8); stall(N, 'antiguedades', 11.4, 30, 180, 6); stall(N, 'fruta', -2, 21.9, 0, 9);
     for (const [x, z, y] of [[-9.6, 30.2, 0], [15.6, 21.4, 30], [0.2, 29.9, -10]]) { N.add(P.cajon({ w: 1.5, h: 1.1, d: 1.0, seed: 2, mat: 'maderaClara' }), x, z, y); N.add(P.cajon({ w: 1.1, h: 0.8, d: 0.8, seed: 3 }), x + 0.1, z, y + 12, 1.1); }
     clutter(N, -18.5, 21.6, { n: 3, kinds: ['cesta', 'caja'], seed: 12 }); clutter(N, 14.6, 28.6, { n: 3, kinds: ['barril', 'cantaro'], seed: 14 });
@@ -165,10 +165,7 @@ export default {
     clutter(w, -21, 4.9, { n: 3, kinds: ['cesta', 'barril'], seed: 21 }); clutter(w, 1, 6.4, { n: 4, kinds: ['caja', 'cesta', 'orange'], seed: 23 }); clutter(w, 12.6, 10.4, { n: 3, kinds: ['barril', 'caja'], seed: 27 });
 
     // ---------- a ship of the Indies run, in the still water behind the mole ----------
-    { const L = 17, g = new THREE.BoxGeometry(5.4, 3.6, L, 6, 5, 16), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) / (L / 2), y = p.getY(i) / 1.8, k = (1 - Math.pow(Math.abs(t), 2.6) * (t < 0 ? 0.92 : 0.45)) * (0.72 + 0.28 * Math.min(1, y + 1)); p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) + t * t * 1.1 * Math.max(0, y)); uv.setXY(i, p.getZ(i), p.getY(i) * 1.4); } g.computeVertexNormals();
-      const s = new THREE.Group(); s.add(mesh(g, M.madera, 0, 0.6, 0), mesh(new THREE.BoxGeometry(4.2, 2.2, 3.8), M.madera, 0, 3.4, 6), mesh(new THREE.BoxGeometry(4.4, 0.2, 4.1), M.maderaClara, 0, 4.5, 6), mesh(new THREE.CylinderGeometry(0.2, 0.28, 15, 10), M.madera, 0, 8.6, -0.6), mesh(new THREE.CylinderGeometry(0.14, 0.2, 10, 8), M.madera, 0, 6.6, -5.6), mesh(new THREE.CylinderGeometry(0.1, 0.1, 9.5, 8).rotateZ(Math.PI / 2), M.madera, 0, 11.6, -0.4), mesh(new THREE.CylinderGeometry(0.34, 0.34, 9, 8).rotateZ(Math.PI / 2), M.tela, 0, 11.2, -0.4), mesh(new THREE.CylinderGeometry(0.08, 0.08, 6.4, 8).rotateZ(Math.PI / 2), M.madera, 0, 8.6, -5.4), mesh(new THREE.CylinderGeometry(0.24, 0.24, 6, 8).rotateZ(Math.PI / 2), M.tela, 0, 8.3, -5.4), mesh(new THREE.CylinderGeometry(0.1, 0.16, 6, 8).rotateX(-1.1), M.madera, 0, 3.4, -10.4));
-      for (const q of [-1, 1]) for (let i = 0; i < 4; i++) { const r = mesh(new THREE.CylinderGeometry(0.02, 0.02, 11, 4), M.cuerda, q * 1.3, 6.6, -1.6 + i * 0.7); r.rotation.z = q * 0.24; s.add(r); }
-      w.add(s, 41, -13, 6, -0.6); w.lamp([41, 5.6, -6], { intensity: 0.8, range: 8 }); }
+    w.add(P.nao(), 41, -13, 6, -0.6); for (const [p, q] of [[[38.42, 0.62, -15.42], [38.42, 1.7, -17.9]], [[38.42, 0.62, -12.58], [39.0, 1.55, -9.2]]]) w.add(P.cabo({ a: p, b: q, t: 0.028, sag: 0.16 }), 0, 0, 0, 0);   // moored to the last posts of the jetty
 
     // ---------- the little square of the Postigo del Aceite ----------
     w.ground('adoquin', 22, 8, 46, 40.6, 0.014); w.ground('adoquin', 18.6, 32, 22, 46, 0.012); 
@@ -189,7 +186,7 @@ export default {
     for (const [x, z] of [[18.9, -1.2], [26.1, -1.2], [18.9, -27], [26.1, -27]]) w.add(P.forma('noray', { solid: [0.5, 0.9, 0.5] }), x, z, x < 22 ? -90 : 90);
     pile(24.9, -5.2, 90); pile(19.6, -11.9, 0); crate(25.6, -10.6, 1.2, 8); pile(23.3, -17.2, 4); crate(19.3, -20.4, 1.35, -6); crate(19.4, -20.3, 1, 20, 1.16); coil(25.7, -25.2); coil(24.9, -8.3);
     // the jetty on its east side, with the fog bell at the end of it and a gate to shut
-    w.box('madera', [12, 0.24, 3.0], [33, -0.12, -14]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) w.box('madera', [0.26, 3.9, 0.26], [28.4 + i * 2.5, -1.25, -14 + s * 1.42], 0, { nav: false }); for (const s of [-1, 1]) { w.blocker([12, 1.5, 0.2], [33, 0.75, -14 + s * 1.45], 0, { nav: false }); for (let i = 0; i < 4; i++) w.add(P.cabo({ a: [28.4 + i * 2.5, 0.64, -14 + s * 1.42], b: [30.9 + i * 2.5, 0.64, -14 + s * 1.42], t: 0.026, sag: 0.09 }), 0, 0, 0, 0); } w.blocker([0.2, 1.5, 3], [38.9, 0.75, -14], 0, { nav: false });
+    w.add(P.entablado({ L: 12, w: 3 }), 33, -14); w.blocker([12, 0.24, 3.0], [33, -0.12, -14]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { w.add(P.tramo({ h: 0.72, pie: -3.2, r: 0.115, seed: i * 2 + (s > 0 ? 1 : 0), lash: 0.55, rope: i < 4 ? [[0, 0.55, 0], [0, 0.45, 0.62], [0, 0.42, 1.25], [0, 0.45, 1.88], [0, 0.55, 2.5]] : null }), 28.4 + i * 2.5, -14 + s * 1.42, 90); w.blocker([0.26, 3.9, 0.26], [28.4 + i * 2.5, -1.25, -14 + s * 1.42], 0, { nav: false }); } for (const s of [-1, 1]) w.blocker([12, 1.5, 0.2], [33, 0.75, -14 + s * 1.45], 0, { nav: false }); w.blocker([0.2, 1.5, 3], [38.9, 0.75, -14], 0, { nav: false });
     { const c = P.compuerta({ w: 2.6, h: 2.8 }); c.userData.colliders = c.userData.colliders.filter(q => q.name !== 'panel'); w.door('pantalan', c, 27.6, -14, 90, { script: true, open: true, lift: 2.6, speed: 5, sfx: 'stone_move' }); }
     w.add(P.campana({ r: 0.46 }), 37.6, -14, 90); w.add(P.banca({ w: 1.6, h: 0.46, d: 0.4 }), 35.2, -15.1, 0); w.point('campana', 36.4, -14, null, 90); w.point('banco', 35.2, -14.5, null, 0); w.zone('pantalan', 28.6, -15.6, 39, -12.4);
     put('hierro', [0.08, 2.2, 0.08], [26.4, 1.1, -19.4]); put('cuerda', [0.03, 1.5, 0.03], [26.36, 1.3, -19.34]); w.point('cordel', 25.8, -19.2, null, 90); w.point('rueda', 26.0, -16.6, null, 40);
@@ -211,7 +208,7 @@ export default {
     // two short ones, one at each side: she and those who come after her go through the middle
     for (const [i, x] of [[0, 19.9], [1, 25.1]]) {
       const g = new THREE.Group(), list = []; for (let k = 0; k < 5; k++) { const b = P.barril({ seed: 60 + i * 9 + k }), q = V(x - 0.92 + (k < 3 ? k * 0.92 : (k - 3) * 0.92 + 0.46), k < 3 ? 0.72 : 1.28, -27.2 + (k < 3 ? 0 : 0.1)), hold = new THREE.Group(); b.position.set(0.44, 0, 0); b.rotation.z = Math.PI / 2; hold.add(b); hold.position.copy(q); g.add(hold); list.push(q); }
-      g.traverse(o => { if (o.isMesh) o.castShadow = true; }); w.root.add(g); w.box('madera', [2.86, 0.36, 0.2], [x, 0.18, -26.7], 0, { nav: false }); w.box('madera', [2.86, 0.3, 1.0], [x, 0.2, -27.4], 0, { nav: false }); { const o = new THREE.Group(); o.userData.colliders = [{ size: [2.86, 1.6, 1.3], pos: [0, 0.8, 0], only: 'nav' }]; w.add(o, x, -27.25); }
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; }); w.root.add(g); w.add(P.picadero({ L: 2.9, n: 3, seed: i + 1 }), x, -27.2); w.blocker([2.86, 0.36, 1.2], [x, 0.18, -27.25], 0, { nav: false }); { const o = new THREE.Group(); o.userData.colliders = [{ size: [2.86, 1.6, 1.3], pos: [0, 0.8, 0], only: 'nav' }]; w.add(o, x, -27.25); }
       const K = [[2.8, 1.03, 0.62, 0.52], [1.84, 1.59, 0.6, 0.79]].map(([l, h, t, y]) => w.phys.addKinematic([l, h, t], V(x, y, -27.18), null));
       const px = i ? 26.5 : 18.6; w.add(P.forma('amarra'), px, -28.6, i ? 60 : -60); w.point('cabo' + i, i ? 25.9 : 19.3, -29.3, null, 0);
       H.racks.push({ x, g, gone: false, live: [], hide() { this.gone = true; g.visible = false; for (const k of K.splice(0)) w.phys.removeKinematic(k); },
@@ -301,7 +298,7 @@ function river(w, S, water, gfx) {
 
 /** The marble bases of a pair of columns of the arcade, on their block. */
 function basas(M) {
-  const g = new THREE.Group(), r = 0.115, n = fine() ? half() ? 16 : 28 : 8, add = o => { const m = new THREE.Mesh(o, M.marmol); m.castShadow = m.receiveShadow = true; g.add(m); }; add(new THREE.BoxGeometry(0.8, 0.07, 0.44).translate(0, 0.035, 0));
+  const g = new THREE.Group(), r = 0.115, n = fine() ? half() ? 16 : 28 : 8, add = o => { const m = new THREE.Mesh(o, M.marmol); m.castShadow = m.receiveShadow = true; g.add(m); }; add(cuboid(0.8, 0.07, 0.44, fine() ? 0.006 : 0.003).translate(0, 0.035, 0));
   for (const s of [-1, 1]) add(new THREE.LatheGeometry([[1.5, 0.07], [1.58, 0.085], [1.58, 0.1], [1.48, 0.115], [1.24, 0.125], [1.2, 0.14], [1.24, 0.15], [1.34, 0.16], [1.35, 0.172], [1.26, 0.184], [1.08, 0.19], [0.98, 0.215]].map(([a, y]) => new THREE.Vector2(a * r, y)), n).translate(s * r * 1.45, 0, 0)); return g;
 }
 /** The Office on the march: two files of hooded figures with cold lanterns, and the King's litter in the middle. at: 0 far to the west, 1 before the Puerta Real. */
