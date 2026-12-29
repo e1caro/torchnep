@@ -14,7 +14,9 @@ g = to(G); m = (W > 0) & fine & (g[..., 2] > 0.25)
 if 'zonas' in o: m &= np.isin(cv2.imread(pin + '_zonas.png', 0) // 40, [int(c) for c in o['zonas'].split(',')])      # only on these cloths
 if o.get('malo'):      # what the picture shows there is not this cloth (something hangs over it, or was made up): nor is its shape
     m &= cv2.imread(pin + '_malo.png', 0) < 128
-    v = np.load(pin + '_W.npy') > 60; m &= cv2.morphologyEx(v.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0      # and only what the pictures see: under another piece, the made shape is that of the piece above
+    v = np.load(pin + '_W.npy') > 60; v = cv2.morphologyEx(v.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0      # and only what the pictures see: under another piece, the made shape is that of the piece above
+    st = np.linalg.norm(P - np.roll(P, 1, 1), axis=-1); st = float(np.median(st[ok & (st > 1e-6) & (st < 0.02)])); e = int(np.clip(0.014 / st, 3, 24)); hid = cv2.morphologyEx((ok & ~v).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); m &= v & (cv2.dilate(hid, np.ones((2 * e + 1, 2 * e + 1), np.uint8)) == 0)      # nor a finger's breadth from it: the step to the piece above
+    off = M['off'].astype(np.float32); m &= np.abs(off - np.median(off[m])) < 0.014 if m.any() else m; print('point', round(st * 1000, 2), 'mm, edge', e)
 f = lambda a, s: cv2.GaussianBlur(a * m, (0, 0), s) / (cv2.GaussianBlur(m.astype(np.float32), (0, 0), s) + 1e-4)
 for i, n in enumerate('xy'): p, q = f(g[..., i], 5) - f(g[..., i], 60), f(E[..., i], 5) - f(E[..., i], 60); print(n, 'agrees with ours', round(float(np.corrcoef(p[m], q[m])[0, 1]), 3), 'strength ours', round(float(q[m].std()), 3), 'made', round(float(p[m].std()), 3))
 w = np.clip(cv2.GaussianBlur(cv2.erode(m.astype(np.float32), np.ones((9, 9))), (0, 0), 7) * 1.6 - 0.6, 0, 1)[..., None]; s = lambda a: a / np.maximum(a[..., 2:], 0.2)

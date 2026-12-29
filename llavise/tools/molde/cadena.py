@@ -35,7 +35,7 @@ def pictures(p, info):
         for k in K:
             held(info, f'{w}_{s}_{k}', f"Photorealistic studio photograph version of this 3D render: {PART[s]}{p['who']}, {SIDE[k]}{', cut off at the hips' if s == 'torso' else ''}. {SAME} {p.get('arriba', p['what']) if s == 'torso' else p['what']}", 2.25)
     if p.get('cara') and not Path(f'claras/{w}_cabeza_right.png').exists():
-        for k in ('front', 'left', 'right'): held(info, f'{w}_cabeza_{k}', f"Photorealistic studio photograph version of this 3D render: the head of {p['who']}, {SIDE[k]}. Keep exactly the same view, position, size, face, age, expression, hair, clothes, outline, framing and cut edges, and the same colours. Plain light grey background, flat even studio light without shadows. Real human skin with pores, fine lines, freckles and uneven tone; real eyes, real hair. {p.get('rostro', '')}", 1.5)
+        for k in ('front', 'left', 'right'): held(info, f'{w}_cabeza_{k}', f"Photorealistic studio photograph version of this 3D render: the head of {p['who']}, {SIDE[k]}. Keep exactly the same view, position, size, face, age, expression, hair, clothes, outline, framing and cut edges, and the same colours. Plain light grey background, flat even studio light without shadows. The same make-up and the same complexion. Real human skin with fine pores and soft fine lines, even and clean, without spots; real eyes, real hair. {p.get('rostro', '')}", 1.5)
 def like(a, raw, b, q=None):
     import cv2, numpy as np; N = 512; r = lambda f, *m: cv2.resize(cv2.imread(f, *m), (N, N), interpolation=cv2.INTER_AREA); quad = lambda im: im if q is None else im[(q >> 1) * im.shape[0] // 2:((q >> 1) + 1) * im.shape[0] // 2, (q % 2) * im.shape[1] // 2:(q % 2 + 1) * im.shape[1] // 2]; m = r(raw, cv2.IMREAD_UNCHANGED)[..., 3] > 200; G = lambda v, s: cv2.GaussianBlur(v, (0, 0), s)
     def lum(im): L = G(cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32), 1.2); d = L - G(L, 12); return d / (np.sqrt(G(d * d, 12)) + 3)
@@ -62,8 +62,8 @@ def garment(p, g):
     for f, t in ((L / f'ropa/{g}.glb', src), (L / f'ropa/movil/{g}.glb', oldm.with_suffix('.glb'))):
         if f.exists(): t.write_bytes(f.read_bytes())
 def table(p):
-    w = p['w']; v = p.get('v', w); G = [x if isinstance(x, str) else x[0] for x in LISTA.get(p.get('lista', w), [])]; G = [g for g in G if g not in ('siglo17_zapatos',) and not (L / f'ropa/{g}.glb').exists() and g not in p.get('deja', [])]; pin = Path(f'pinta/{w}'); pin.mkdir(parents=True, exist_ok=True); q = ['az=30', 'az=205']
-    T = [threading.Thread(target=call, args=('node', 'retrato.mjs', v, f'{pin}/a{i}', x, '', 1200, 1650)) for i, x in enumerate(q) if not (pin / f'a{i}_a.png').exists()]; [t.start() for t in T]; [t.join() for t in T]
+    w = p['w']; v = p.get('v', w); G = [x if isinstance(x, str) else x[0] for x in LISTA.get(p.get('lista', w), [])]; G = [g for g in G if g not in ('siglo17_zapatos',) and not (L / f'ropa/{g}.glb').exists() and g not in p.get('deja', [])]; pin = Path(f'pinta/{w}'); pin.mkdir(parents=True, exist_ok=True); q = ['az=30', 'az=205'] + (['face&az=20'] if p.get('cara') else []); big = lambda x: (1000, 1000) if 'face' in x else (1200, 1650)
+    T = [threading.Thread(target=call, args=('node', 'retrato.mjs', v, f'{pin}/a{i}', x, '', *big(x))) for i, x in enumerate(q) if not (pin / f'a{i}_a.png').exists()]; [t.start() for t in T]; [t.join() for t in T]
     plan = {g: [box(f'{w}_{s}') for s in sets(p)] for g in G}; cab = p.get('cab', w); head = GAME / f'assets/people/hi/h_{cab}.glb'
     if p.get('cara') and head.exists(): plan['head'] = [box(f'{w}_cabeza')]
     if not all((pin / f'{g}_new.u16').exists() for g in plan): call('node', 'pinta.mjs', v, json.dumps(plan), pin, 2048)
@@ -72,8 +72,8 @@ def table(p):
     if 'head' in plan:
         old = head.with_suffix('.antes'); old.exists() or old.write_bytes(head.read_bytes())
         if call(PY, 'cara.py', old, cab, pin / 'head', pin / 'cara.png') and call(PY, 'mete.py', old, L / f'hi/h_{cab}.glb', f'map={pin}/cara.png', 'q=90'): head.write_bytes((L / f'hi/h_{cab}.glb').read_bytes())
-    T = [threading.Thread(target=call, args=('node', 'retrato.mjs', v, f'{pin}/b{i}', x, '', 1200, 1650)) for i, x in enumerate(q)]; [t.start() for t in T]; [t.join() for t in T]
-    call('node', 'parejas.mjs', f'sale/par_{w}.jpg', p.get('n', w), '240,280,660,1330', 0.8, *[f'{pin}/{c}{i}_a.png' for i in range(2) for c in 'ab']); [f.unlink() for f in (*pin.glob('*.u16'), *pin.glob('*.npz'), *pin.glob('*_W.npy'))] if not os.environ.get('KEEP') else 0; say('READY', w)
+    T = [threading.Thread(target=call, args=('node', 'retrato.mjs', v, f'{pin}/b{i}', x, '', *big(x))) for i, x in enumerate(q)]; [t.start() for t in T]; [t.join() for t in T]
+    p.get('cara') and call('node', 'parejas.mjs', f'sale/cara_{w}.jpg', p.get('n', w), '120,60,760,840', 0.9, f'{pin}/a2_a.png', f'{pin}/b2_a.png'); call('node', 'parejas.mjs', f'sale/par_{w}.jpg', p.get('n', w), '240,280,660,1330', 0.8, *[f'{pin}/{c}{i}_a.png' for i in range(2) for c in 'ab']); [f.unlink() for f in (*pin.glob('*.u16'), *pin.glob('*.npz'), *pin.glob('*_W.npy'))] if not os.environ.get('KEEP') else 0; say('READY', w)
 def safe(f, *a):
     try: f(*a)
     except Exception: say('FAILED', f.__name__, a[0]['w'], traceback.format_exc()[-1200:])
