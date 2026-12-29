@@ -12,6 +12,7 @@ import numpy as np
 # from how many metres each measure is used, and how far (metres) it may stray: about one point of the picture of a phone (470 points to the radian)
 FROM = [0.0, 4.0, 12.0, 28.0]
 STRAY = [0.008, 0.018, 0.045, 0.08]
+NORMAL = [4, 3, 1.5, 1]   # how much a bent normal counts: with less, the light runs over the edge of a clock case
 LOCK, ABSOLUTE, PRUNE, PERMISSIVE = 1, 4, 8, 32
 u32p, f32p = ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_float)
 
@@ -59,8 +60,11 @@ def units(where):
     assert o == len(B), (o, len(B))
 
 
-def same(P, Q):
-    """The same thing in another place, turned as it may be, and perhaps a little wider or taller: made of the same triangles (that was looked at before), every corner about as far from the middle and from the corner before."""
+def same(P, Q, C, D):
+    """The same thing in another place, turned as it may be, and perhaps a little wider or taller: made of the same triangles (that was looked at before), every corner about as far from the middle and from the corner before.
+    And painted alike: one may be of another colour as a whole, but not one with a gilded foot and the other without."""
+    d = np.sqrt(np.maximum(C, 0)) - np.sqrt(np.maximum(D, 0))
+    if np.abs(d - d.mean(0)).max(initial=0) > 0.1: return False
     p, q = P - P.mean(0), Q - Q.mean(0); near = 0.15 * np.linalg.norm(p, axis=1).max() + 2e-3
     return np.abs(np.linalg.norm(p, axis=1) - np.linalg.norm(q, axis=1)).max() < near and np.abs(np.linalg.norm(np.diff(P, axis=0), axis=1) - np.linalg.norm(np.diff(Q, axis=0), axis=1)).max(initial=0) < near
 
@@ -70,7 +74,7 @@ def main(where):
     for n, (mat, step, twin, P, N, U, C, I) in enumerate(units(where)):
         m = mats[mat]
         if step == 2 and not twin: continue
-        key = hashlib.md5(I.tobytes() + np.round(U * 256).astype(np.int32).tobytes() + repr((mat, twin, len(P))).encode()).digest(); T = next((k for k in known.get(key, []) if same(kinds[k]["P"], P)), None)
+        key = hashlib.md5(I.tobytes() + np.round(U * 256).astype(np.int32).tobytes() + repr((mat, twin, len(P))).encode()).digest(); T = next((k for k in known.get(key, []) if same(kinds[k]["P"], P, kinds[k]["C"], C)), None)
         if T is None:
             K = kind(m, P, N, U, C, I)
             if K is None: continue
@@ -126,12 +130,12 @@ def kind(m, P, N, U, C, I):
             for turn in range(5):
                 f = e / 2 ** turn; now = ~done[of]
                 if not now.any(): break
-                w = np.array([f * 0.8] * 3 + [metres] * 2 + [f * (8 if k < 2 else 5)] * 3, np.float32); s = simplify(np.ascontiguousarray(T[now].reshape(-1)), p, A, w, f, ABSOLUTE | PERMISSIVE | (0 if turn else PRUNE)); mine = corner[s.reshape(-1, 3)[:, 0]]
+                w = np.array([f * NORMAL[k]] * 3 + [metres] * 2 + [f * (8 if k < 2 else 5)] * 3, np.float32); s = simplify(np.ascontiguousarray(T[now].reshape(-1)), p, A, w, f, ABSOLUTE | PERMISSIVE | (0 if turn else PRUNE)); mine = corner[s.reshape(-1, 3)[:, 0]]
                 good = ~done & (~matters | (surface(s, p, mine, many) > least * whole)) if turn < 4 else ~done; parts.append(s.reshape(-1, 3)[good[mine]].reshape(-1)); done |= good
             s = np.concatenate(parts).astype(np.uint32)
             if not len(s) and long > e * 25 or len(s) > 0.8 * len(q): s = q   # not worth another list
         out.append(s); q = s
-    return {"P": P, "src": src, "I": out}
+    return {"P": P, "C": C, "src": src, "I": out}
 
 
 if __name__ == "__main__":

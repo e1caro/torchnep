@@ -11,7 +11,7 @@ from mengua import FROM, M, ptr, u32p
 from junta import SPOT
 
 BUNCH, LEAST = int(os.environ.get("BUNCH", 28)), int(os.environ.get("LEAST", 6))   # triangles of a bunch; points of the picture (512 to a right angle) that a bunch must take up from somewhere in the spot
-ENOUGH, MOST = 100000, 16   # a spot with more triangles than this all round (a market, a workshop) does without the least seen bunches of its small things, up to so many points
+ENOUGH, MOST = 85000, 24   # a spot with more triangles than this all round (a market, a workshop) does without the least seen bunches of its small things, up to so many points
 
 
 def zig(a): a = np.asarray(a, np.int64); return np.where(a < 0, -2 * a - 1, 2 * a).astype(np.uint64)
