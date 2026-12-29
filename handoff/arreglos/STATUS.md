@@ -46,6 +46,7 @@ last two, `FOTO` (pictures of the first ones). They open the page with `rays=1` 
 | `suelos.mjs` | does she stand on what is seen: on air, over water, or with her feet in the floor |
 | `bultos.mjs` | from 0.3 to 1.6 m over the paths: solid boxes with nothing drawn (AIR, in metres) and drawn things one walks through (HOLLOW, in m2) |
 | `laminas.mjs` | thin sheets whose edge ends in the air, and pools of light over an edge |
+| `llega.mjs` | named places, things to use and things to pick up that the map of the ways on foot does not join to the start. A gate of the story, a cell or the next floor is right; a flight of stairs is not |
 
 How to build so that they stay quiet:
 - `linde(w, points, { kind: 'estaca' | 'cadena' | 'hierro', y })` in `districts/lib.js`: where one cannot go on, stakes and rope, posts and chain, or an iron
@@ -58,6 +59,9 @@ How to build so that they stay quiet:
   ch11 racks). The baker sees that body and adds no box of its own there.
 - Outlines of blocks in the real plans can have needles (a yard cut out of a block leaves a sliver without width). `blunt()` in `real.js` takes them off; one of them stood
   as a wall across the gate of Zahra's yard in ch07.
+- Stairs: `K.stairs` lays one slope over the noses with `only: 'nav'`. Step by step the flight joined up or not depending on where the map's grid fell; in ch03 both flights of the church
+  terrace were cut and nobody could follow her up. Any other maker of steps between 15 and 25 cm needs the same slope.
+- The map of the ways on foot is made of surfaces: `nav.js` fills every thick solid with shelves, or its inside is a room with a floor where a companion that catches up can land.
 - Pools of light: `world.js` puts them on the floor round a doorstep or a base, not on top of it; lamps that people carry take their floor from `actor.floor()`.
 - After building or moving anything: `node tools/solid.mjs ch07` (`PAGES=1`: one page at a time).
 
