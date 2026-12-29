@@ -43,16 +43,15 @@ function ojos(g) {
 const gente = g => { const c = [['sisebuta', 'gente1', 41, 'f', 'Sisebuta'], ['toni', 'gente4', 52, 'f', 'Toñi'], ['eulogio', 'gente2', 63, 'm', 'Eulogio'], ['remigio', 'gente3', 74, 'm', 'Remigio']]; for (const [id, at, seed, sex, name] of c) g.spawn(id, 'folk', at, { seed, sex, name, fixed: true }); };
 
 // ---------- who else is in the house ----------
-const bit = (g, mat, [x, y, z], [px, py, pz] = [0, 0, 0]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), g.eng.M[mat]); o.position.set(px, py, pz); return o; };
 /** Optional: the nuns' errand woman, who knows who comes to the Mass and what for; and three of those who come. */
 function demandadera(g) {
   g.spawn('demandadera', 'folk', 'demandadera', { seed: 5517, sex: 'f', name: 'La demandadera', fixed: true }); g.spawn('marques', 'folk', 'marques', { seed: 577, sex: 'm', name: 'Un marqués', fixed: true }); g.spawn('abrigo', 'folk', 'abrigo', { seed: 1942, sex: 'f', name: 'Una del abrigo', fixed: true });
-  g.spawn('cruces', 'folk', 'cruces', { seed: 1305, sex: 'm', name: 'Un caballero', fixed: true }); const c = new THREE.Group(); for (const [x, y, s] of [[-0.07, 0.06, 1], [0.05, 0.05, 0.8], [-0.02, -0.05, 0.9], [0.08, -0.06, 0.7], [-0.1, -0.06, 0.7]]) c.add(bit(g, 'oro', [0.016 * s, 0.08 * s, 0.01], [x, y, 0]), bit(g, 'oro', [0.055 * s, 0.016 * s, 0.01], [x, y + 0.012, 0])); onBody(g, 'cruces', c, [0, 1.27, 0.17]);
+  g.spawn('cruces', 'folk', 'cruces', { seed: 1305, sex: 'm', name: 'Un caballero', fixed: true }); const c = new THREE.Group(); for (const [x, y, s] of [[-0.07, 0.06, 1], [0.05, 0.05, 0.8], [-0.02, -0.05, 0.9], [0.08, -0.06, 0.7], [-0.1, -0.06, 0.7]]) { const q = g.eng.P.crucecita({ h: 0.08 * s }); q.position.set(x, y, 0); q.rotation.z = x * 1.6; c.add(q); } onBody(g, 'cruces', c, [0, 1.27, 0.17]);
 }
 const oidDemandadera = g => encuentro(g, 'demandadera', '@demandadera', 'Escuchar', { stand: 'demEspe', from: 'demCam', to: 'demMira', fov: 44, visit: 9 });
 /** Optional, up by the bellows: the daughter of Maese Pérez, whom he does not know to be there. Nothing plays but the wind of the organ. */
 function hija(g) {
-  if (g.actor('novicia')) return; g.spawn('novicia', 'folk', 'novicia', { seed: 2463, sex: 'f', name: 'La novicia', fixed: true, pose: 'point' }); const p = new THREE.Group(); p.add(bit(g, 'cal', [0.12, 0.13, 0.015], [0, 0.1, 0.02])); inHand(g, 'novicia', p, 0.03);
+  if (g.actor('novicia')) return; g.spawn('novicia', 'folk', 'novicia', { seed: 2463, sex: 'f', name: 'La novicia', fixed: true, pose: 'point' }); const p = new THREE.Group(), n = g.eng.P.hojaEscrita({ w: 0.12, h: 0.13, que: 'nota' }); n.position.set(0, 0.035, 0.02); p.add(n); inHand(g, 'novicia', p, 0.03);
   encuentro(g, 'hija', '@novicia', 'Hablar bajito', { stand: 'novEspe', from: 'novCam', to: 'novMira', fov: 46, visit: 16, before() { g.music('silence', { sec: 40 }); }, after() { g.actor('novicia').setPose('point'); g.music('bed'); } });
 }
 /** A wool rug over the knees of somebody who sits: from the lap over the knees down to the instep, its sides hanging. Cut once to where the legs are, when the pose has settled. */
