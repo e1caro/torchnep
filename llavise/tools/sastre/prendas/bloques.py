@@ -98,7 +98,7 @@ def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, h
     if pico: fr[1] = ('cuello', [(c, yc), (c + (xn - c) * .22, yc + (yf - yc) * .33), (c + (xn - c) * .60, yc + (yf - yc) * .70), (xn, yf)])
     if abre: fr[0] = ('centro', [(c + abre, bajo), (c, yc)]); fr[-1] = ('bajo', [(lf(cadera), bajo), (lf(cadera) * .45 + (c + abre) * .55, bajo - .002), (c + abre, bajo)])
     if quiebre:
-        A, B = np.array([c, yc]), np.array([xn, yf]); L = np.linalg.norm(B - A); u = (B - A) / L; m = np.array([u[1], -u[0]]); g = B - u * quiebre; medio = A + u * (L - quiebre) * .55 + m * .006; rol = [tuple(A), tuple(medio), tuple(g)]; fr[0:2] = ([('centro', [(c, bajo + redondo), (c, yc - abrocha)]), ('abrocha', [(c, yc - abrocha), (c, yc)])] if abrocha else [fr[0]]) + [('quiebre', rol), ('cuello', [tuple(g), (xn, yf)])]
+        A, B = np.array([c, yc]), np.array([xn, yf]); L = np.linalg.norm(B - A); u = (B - A) / L; nq = np.array([u[1], -u[0]]); g = B - u * quiebre; medio = A + u * (L - quiebre) * .55 + nq * .006; rol = [tuple(A), tuple(medio), tuple(g)]; fr[0:2] = ([('centro', [(c, bajo + redondo), (c, yc - abrocha)]), ('abrocha', [(c, yc - abrocha), (c, yc)])] if abrocha else [fr[0]]) + [('quiebre', rol), ('cuello', [tuple(g), (xn, yf)])]
     es = [('centro', [(0, bajo), (0, nuca + eb)]), ('cuello', [(0, nuca + eb), (xn * .55, nuca + eb + .002), (xn, yb)]), ('hombro', [(xn, yb), (xs + .004, yb - caida)]), ('sisa', [(xs + .004, yb - caida), (xs - .010, (yb - caida) * .62 + ys * .38), (xs - .006, (yb - caida) * .30 + ys * .70), (xs + (b - xs) * .40, ys + .020), (b, ys)]), *([('costado', [(b, ys), (np.interp(yp, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, bajo + 1e-6, ys], [lb(cadera), lb(cintura), b] if y_cintura > bajo + .03 else [lb(cadera), lb(cadera), b]), yp)]), ('costado2', [(np.interp(yp, [bajo, y_cintura, ys] if y_cintura > bajo + .03 else [bajo, bajo + 1e-6, ys], [lb(cadera), lb(cintura), b] if y_cintura > bajo + .03 else [lb(cadera), lb(cadera), b]), yp)] + ([(lb(cintura), y_cintura)] if y_cintura > bajo + .03 else []) + [(lb(cadera), bajo)])] if D else [('costado', costado(lb))]), ('bajo', [(lb(cadera), bajo), (lb(cadera) * .45, bajo - .002), (0, bajo)])]
     if sube:
         for L_, w, c0 in ((fr, lf(cadera), c + abre), (es, lb(cadera), 0.)):
@@ -115,7 +115,7 @@ def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, h
     for s in 'id': G.cose(f'del_{s}.costado', f'esp_{s}.costado'); G.cose(f'del_{s}.hombro', f'esp_{s}.hombro'); D and (G.cose(f'del_{s}.costado2', f'esp_{s}.costado2'), G.cose(f'del_{s}.pinza_a', f'del_{s}.pinza_b', True))
     if not abierto: G.cose('del_i.centro', 'del_d.centro')
     elif abrocha: G.cose('del_i.abrocha', 'del_d.abrocha')
-    G.cose('esp_i.centro', 'esp_d.centro'); G.med = dict(M=M, ys=ys, yf=yf, yb=yb, xn=xn, xs=xs, ef=ef, eb=eb, hoyo=hoyo, nuca=nuca, top=top, bajo=bajo, D=D, yc=yc, sube=sube, ld=lf(cadera), le=lb(cadera)); G.med.update(dict(rol=rol, u=u, m=m) if quiebre else {}); return G
+    G.cose('esp_i.centro', 'esp_d.centro'); G.med = dict(M=M, ys=ys, yf=yf, yb=yb, xn=xn, xs=xs, ef=ef, eb=eb, hoyo=hoyo, nuca=nuca, top=top, bajo=bajo, D=D, yc=yc, sube=sube, ld=lf(cadera), le=lb(cadera)); G.med.update(dict(rol=rol, u=u, m=nq) if quiebre else {}); return G
 
 
 def manga(G, C, tela, ancho, boca, largo_, puno=None, alto=.05, facil=1.05, sube=None, codo=.95, tela_puno=None, r=None, frunce=None):
@@ -152,6 +152,15 @@ def desde_escote(G, orden, sr, inclina, lejos=0., C=None, d=.030):
 ESCOTE = ['del_i.cuello', '-esp_i.cuello', 'esp_d.cuello', '-del_d.cuello']   # from the front centre round by the left
 
 
+def tirilla(G, C, tela, alto=.036, cierra=.94, inclina=1.25, lejos=.004, baja=.008):
+    """standing band round the neck, sewn to the neckline and closed in front. cierra: its upper edge over its lower one; baja: how much lower it is in front"""
+    n1, n2 = [largo(G.p[k].borde('cuello')) for k in ('del_i', 'esp_i')]; N = 2 * (n1 + n2); X = [0, n1, n1 + n2, n1 + 2 * n2, N]; k = N * (1 - cierra) / 2; y = lambda x: alto - baja * np.cos(np.pi * np.minimum(x, N - x) / N) ** 2; up = [(k + (N - 2 * k) * t, float(y(N * t))) for t in np.linspace(1, 0, 13)]
+    b = [(e, [(X[i], 0), (X[i + 1], 0)]) for i, e in enumerate(('i1', 'i2', 'd2', 'd1'))] + [('fin', [(N, 0), up[0]]), ('canto', up), ('ini', [up[-1], (0, 0)])]
+    G.pieza('cuello', b, desde_escote(G, ESCOTE, lambda P: (np.clip(P[:, 0] / N, 0, 1), P[:, 1]), inclina, lejos=lejos, C=None), tela); G.cose('cuello.fin', 'cuello.ini', True)
+    for s in 'id': G.cose(f'cuello.{s}1', f'del_{s}.cuello'); G.cose(f'cuello.{s}2', f'esp_{s}.cuello')
+    return G
+
+
 def cuello_bebe(G, C, tela='cuello', ancho=.055, vuelo=.80, punta=.012, inclina=-.62):
     """flat turned-down collar cut as part of a ring: the nearer vuelo is to 1 the flatter it lies; less makes it stand at the back. One piece, open in front; seen from outside, its x grows from the nape to the person's right"""
     n1, n2 = [largo(G.p[k].borde('cuello')) for k in ('del_i', 'esp_i')]; N = 2 * (n1 + n2); tot = 2 * np.pi * vuelo; r0 = N / tot; q = lambda t, r: (r * np.sin(t), -r * np.cos(t)); T = tot / 2; tb = n2 / r0; k = np.linspace
@@ -162,13 +171,14 @@ def cuello_bebe(G, C, tela='cuello', ancho=.055, vuelo=.80, punta=.012, inclina=
     return G
 
 
-def solapa(G, C, tela, ancho=.085, gorja=.036, baja=8., lejos=.016):
-    """lapels, cut as they are seen when folded: from the break up the roll line, along the gorge where the collar is sewn, the notch, the point and the outer edge"""
+def solapa(G, C, tela, ancho=.085, gorja=.036, baja=8., lejos=.016, de_pie=False):
+    """lapels, cut as they are seen when folded: from the break up the roll line, along the gorge where the collar is sewn, the notch, the point and the outer edge. de_pie: they start standing off the roll line and are turned down during the drape (G.meta['vuelca'])"""
     A, _, B = [np.array(q) for q in G.med['rol']]; u, m = G.med['u'], G.med['m']; L = np.linalg.norm(B - A); r = np.radians(baja); g = m * np.cos(r) - u * np.sin(r); T = lambda *q: [tuple(x) for x in q]; Q, P = B + g * gorja, B + g * ancho
     b = [('quiebre', G.med['rol']), ('gorja', T(B, Q)), ('muesca', T(Q, P)), ('canto', T(P, A + u * L * .72 + m * ancho * .90, A + u * L * .36 + m * ancho * .52, A))]
     for s, k in LADOS:
-        def pone(V, f=G.p[f'del_{s}'].pone, k=k): X = f(V); W = V * [k, 1]; h = np.clip(((W - A) @ m) / .02, 0, 1) * lejos; o = X - [0, 0, C.J['Spine2'][2]]; o[:, 1] = 0; o /= np.linalg.norm(o, axis=1, keepdims=True); return X + o * h[:, None]
-        G.pieza(f'solapa_{s}', b if k > 0 else espejo(b), pone, tela); G.cose(f'solapa_{s}.quiebre', f'del_{s}.quiebre')
+        def pone(V, f=G.p[f'del_{s}'].pone, k=k): X = f(V); W = V * [k, 1]; h = np.clip(((W - A) @ m) / .014, 0, 1) * lejos; o = X - [0, 0, C.J['Spine2'][2]]; o[:, 1] = 0; o /= np.linalg.norm(o, axis=1, keepdims=True); return X + o * h[:, None]
+        def alza(V, f=G.p[f'del_{s}'].pone, k=k): W = V * [k, 1] - A; h = np.maximum(W @ m, 0); X = f((A + (W @ u)[:, None] * u) * [k, 1]); n = np.array([.25 * k, .1, 1.]); return X + n / np.linalg.norm(n) * h[:, None]
+        pone = alza if de_pie else pone; G.pieza(f'solapa_{s}', b if k > 0 else espejo(b), pone, tela); G.cose(f'solapa_{s}.quiebre', f'del_{s}.quiebre')
     return G
 
 

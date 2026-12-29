@@ -87,10 +87,15 @@ def reparto(C, L, semilla=5):
     for lado in 'id':
         s = 1 if lado == 'i' else -1; k = f'del_{lado}#{N}'; b = dict(L.p[k].b); sis = np.vstack([b['sisa'], b['costado']])
         for f, y in enumerate(np.arange(1.432, 1.02, -.0290)):
-            from capas import linea; x0 = float(L.med['fx'](N, np.array([y]))[0]) + (.033 if lado == 'i' else .010); x1 = min(float(np.abs(linea(sis, y))) - (.022 if y > L.med['yc'] else .064), .290); paso = .0215 + .008 * (f / 13) ** 1.5; x = np.arange(x0 + (f % 2) * paso / 2, x1, paso)
+            from capas import linea; x0 = float(L.med['fx'](N, np.array([y]))[0]) + (.033 if lado == 'i' else .010); x1 = min(float(np.abs(linea(sis, y))) - (.022 if y > L.med['yc'] else .064), .290); paso = .0220 + .005 * (f / 13) ** 1.5; x = np.arange(x0 + (f % 2) * paso / 2, x1, paso)
             for a in x:
-                if g.random() < .02 + .38 * (f / 13) ** 2: continue
+                if g.random() < .03 + .22 * (f / 13) ** 2: continue
                 c = nom[g.choice(len(nom), p=pr)]; q = CLASES[c]; r = g.uniform(*q[2]); o.append(dict(k=k, v=np.array([s * (a + g.normal() * .003), y + g.normal() * .0045]), c=c, r=r, z=int(g.choice(q[3])), giro=g.normal() * .13))
+        for j in range(5, 0, -1):   # and some more on the hems of the ones below, where they show
+            k = f'del_{lado}#{j}'; y = L.med['bajo'] + R.HEM[j + 1] - .006; x0 = float(L.med['fx'](j, np.array([y]))[0]) + .030
+            for a in np.arange(x0 + (j % 2) * .017, .250, .034):
+                if g.random() < .30: continue
+                c = nom[g.choice(len(nom), p=pr)]; q = CLASES[c]; o.append(dict(k=k, v=np.array([s * (a + g.normal() * .006), y + g.normal() * .004]), c=c, r=g.uniform(*q[2]), z=int(g.choice(q[3])), giro=g.normal() * .13))
     # neighbours that overlap lie at different heights
     for i, m in enumerate(o):
         w = m['v'] - [0, m['r'] + .008]; usado = {q['h'] for q in o[:i] if q['k'] == m['k'] and np.linalg.norm(q['v'] - [0, q['r'] + .008] - w) < q['r'] + m['r'] - .001}; m['h'] = next(h for h in range(99) if h not in usado)
