@@ -32,7 +32,8 @@ const WARM = 0xffb45e, COLD = 0xfff1d0;
 export default {
   id: 'monipodio', name: 'El patio de Monipodio', music: 'mendigos', room: 0.25,
   async build(w, variant, game) {
-    const { K, U, P, M } = w, gfx = w.gfx, H = w.handles = { variant }, map = await loadMap('monipodio'), R = rng(1613); R.r = R.range; R.i = n => floor(R() * n);
+    // (of the plan's buildings, those of today by the water are left out: they would stand in the river, and the boat went through one)
+    const { K, U, P, M } = w, gfx = w.gfx, H = w.handles = { variant }, plan = await loadMap('monipodio'), map = { ...plan, buildings: plan.buildings.filter(b => b.p.every(p => p[1] > -8)) }, R = rng(1613); R.r = R.range; R.i = n => floor(R() * n);
     w.mood('below', { fogDensity: 0.016 }); w.surface = 'step_stone';
     const put = (m, s, p, r = 0, o) => w.box(m, s, p, r, { collide: false, ...o }), raw = (g, m, x = 0, z = 0, r = 0, y = 0) => { const o = new THREE.Group(); o.add(new THREE.Mesh(g, typeof m === 'string' ? M[m] : m)); return w.add(o, x, z, r, y); };
 
@@ -127,7 +128,8 @@ export default {
 
     // ---------- the river: the bank of Betis and the far side ----------
     const EZ = -8.5, YW = -1.15; H.rio = w.water(-30, -66, 48, EZ - 0.35, YW, { reflect: true, flow: 0.8, ripple: 0.35 }); w.ground('negro', -30, -66, 48, EZ - 0.3, -2.6, { nav: false });
-    put('piedraHumeda', [78, 2.7, 0.7], [9, -1.35, EZ - 0.3]); put('piedraHumeda', [78, 2.7, 0.7], [9, -1.3, -65.9]); for (const x of [-29.9, 47.9]) put('piedraHumeda', [0.7, 2.7, 57], [x, -1.3, -37.4]);      // its other bank and its two ends w.ground('losa', -16.5, EZ - 0.6, 34.5, -6.6, -0.002);
+    put('piedraHumeda', [78, 2.7, 0.7], [9, -1.35, EZ - 0.3]); put('piedraHumeda', [78, 2.7, 0.7], [9, -1.3, -65.9]); for (const x of [-29.9, 47.9]) put('piedraHumeda', [0.7, 2.7, 57], [x, -1.3, -37.4]);      // its other bank and its two ends
+    w.ground('losa', -16.5, EZ - 0.6, 34.5, -6.6, -0.002);
     for (const [a, b] of [[-16.5, 21.6], [25.6, 34.5]]) { w.box('ladrillo', [b - a, 0.9, 0.4], [(a + b) / 2, 0.45, EZ - 0.35]); put('piedra', [b - a + 0.05, 0.11, 0.54], [(a + b) / 2, 0.95, EZ - 0.35]); w.blocker([b - a, 4, 0.3], [(a + b) / 2, 2, EZ - 0.4], 0, { nav: false }); }
     H.quayGate = null; closeStreet(w, -16.4, 0.2, 17.6, 90, 5, 0.25); closeStreet(w, 34.4, -1, 15.6, -90, 6, 0.25);
     houseRow(w, -30, -66, 48, -66, 0, { depth: 5, floors: 3, seed: 61, lit: 0.55, each: 8, lantern: false }); if (w.eng.U2?.torreOro) { const t = w.eng.U2.torreOro(); t.userData.colliders = []; t.userData.lights = []; t.scale.setScalar(0.8); const o = new THREE.Group(); o.userData = { ...t.userData, colliders: [], lights: [], anchors: {} }; o.add(t); w.add(o, 28, -58, 20, -1); }
