@@ -14,7 +14,7 @@ body.touch .td-ef { bottom: auto; left: 50%; top: calc(16px + env(safe-area-inse
 @media (max-height: 460px) { .td .item { min-height: 58px; grid-template-columns: 50px 1fr auto; } .td .item .foto { width: 50px; height: 50px; } .td-cartel b { font-size: 25px; } .td-cartel { bottom: 24vh; } .td-ef span { width: 34px; height: 34px; } .td-ef img { width: 27px; height: 27px; } }
 /* the bag */
 .td-n { font-style: normal; font-size: 14px; color: #d8c9a4; margin-left: 9px; }
-.tl .item .cost { font-style: italic; font-size: 15px; white-space: nowrap; } .tl .item.owned .cost { color: #cfc19c; }
+.tl .item .cost { font-style: italic; font-size: 15px; white-space: nowrap; } .tl .item.owned .cost { color: var(--sepia); }
 .tl .tl-na { padding: 22px 6px; color: #d8c9a4; font-size: 18px; }
 /* table football */
 .td-gol { position: absolute; left: 50%; bottom: 23vh; transform: translateX(-50%); width: min(460px, 78vw); height: 20px; border-radius: 10px; background: #1c5a34; box-shadow: 0 0 0 3px #caa766, 0 6px 18px rgba(0, 0, 0, .6); pointer-events: none; }

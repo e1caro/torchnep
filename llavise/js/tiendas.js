@@ -75,11 +75,13 @@ export class Tiendas extends Monedero(Object) {
   dice(T, t, sec = 3) { if (!t) return; const l = Array.isArray(t) ? t[this.n++ % t.length] : t; this.eng.ui.bark(T.dueno ? () => T.dueno.head : T.vozP, l, sec); if (T.dueno) { T.dueno.talk = true; this.g.wait(Math.min(sec, l.length * 0.06)).then(() => { if (T.dueno) T.dueno.talk = false; }, () => {}); } }
 
   // ---------- ordering ----------
-  async atiende(g, T, seat = null) {
+  /** One at a time: whoever presses again while they are talking to her does not order twice. */
+  async atiende(g, T, seat = null) { if (this.atiendo) return; this.atiendo = true; try { await this.sirve(g, T, seat); } finally { this.atiendo = false; } }
+  async sirve(g, T, seat) {
     const eng = this.eng, pl = eng.player, { s } = T; this.puebla(T, true); let sat = null, first = true; this.voz = T.dueno ? () => T.dueno.head : T.vozP;
     const libre = () => seat ?? T.libre[0];
     const siéntate = async a => { if (sat) return; const f = V(Math.sin(a.yaw), 0, Math.cos(a.yaw)), r = V(-f.z, 0, f.x), h = a.pie ? 1.5 : 1.5; await g.fadeOut(0.35); sat = a; pl.vel?.set?.(0, 0, 0); pl.teleport(a.p, a.yaw); pl.faceTo = a.yaw; if (!a.pie) pl.setPose('sit'); g.shot(a.p.clone().addScaledVector(f, a.pie ? -1.5 : 2.5).addScaledVector(r, a.pie ? 1.7 : 1.0).setY(a.p.y + h), a.p.clone().setY(a.p.y + (a.pie ? 1.15 : 0.78)), { fov: 40 }); await g.fadeIn(0.35); };
-    if (!seat && s.charla) { await s.charla(g, T, this); if (eng.fast) return; }
+    if (!seat && s.charla) { await s.charla(g, T, this); if (eng.fast) return; pl.control = false; }
     try {
       if (seat) await siéntate(seat); else { pl.faceTo = T.dueno ? Math.atan2(T.dueno.pos.x - pl.pos.x, T.dueno.pos.z - pl.pos.z) : pl.yaw; } this.dice(T, s.hola, 3.4); await g.wait(eng.fast ? 0.1 : 0.9);
       for (;;) {
