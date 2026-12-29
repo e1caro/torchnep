@@ -460,7 +460,7 @@ def losa(on=False):
 
 def emblemas(raw=False):
     stage(5 * 140, 4 * 140, 2)   # the order is SITIO in js/ui.js
-    for i, c in enumerate(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b', '03b', '05b']):
+    for i, c in enumerate(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '12b', '03b', '05b', '08b']):
         o = relief(('r_ch' if raw else 'e_ch') + c, i % 5 * 140 + 12, i // 5 * 140 + 12, 116, None, 9, rich=1 if raw else 1.45)
     shoot('bizcochos' if raw else 'emblemas')
 
