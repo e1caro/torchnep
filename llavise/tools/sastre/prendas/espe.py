@@ -1,0 +1,201 @@
+"""Espe, who mends the monorail by night: dark cargo trousers gathered below the knee over striped socks, a black ribbed top with a high collar, and the yellow work jacket with its hood, zip and reflecting bands."""
+import numpy as np
+from patron import *; from hace import suave
+from corte import *
+from siglo19 import piernas, cose_piernas, tira
+from siglo17 import cerca, tj
+from madeja import a_mujer
+import saco as S_, siglo17
+
+siglo17.TELAS['chubasquero'] = dict(peso=.26, ku=1700, kv=1900, ks=420, b=(8e-5, 1.0e-4), mu=.4, g=.0014)     # work jacket: coated cotton worn soft
+AMARILLO, NEGRO, AZUL, PLATA, FLUOR, VERDE, ROJO, CRUDO = 'c78a22', '17171a', '2b3448', 'c6cccb', 'c8e02a', '1f6b46', 'a02a36', 'e6e2d6'
+
+
+def caja(u, v, u0, u1, v0, v1, r=.006, f=.0009):
+    """1 inside a rectangle with round corners, 0 outside; f: how soft its edge is. And how far inside its edge each point lies"""
+    x = np.abs(u - (u0 + u1) / 2) - (u1 - u0) / 2 + r; y = np.abs(v - (v0 + v1) / 2) - (v1 - v0) / 2 + r; d = np.hypot(np.maximum(x, 0), np.maximum(y, 0)) + np.minimum(np.maximum(x, y), 0) - r; return 1 / (1 + np.exp(np.clip(d / f, -40, 40))), -d
+
+
+def puntada(d, t, c, hondo=.00032):
+    """a line of stitches at the distance c"""
+    return -hondo * np.exp(-((d - c) / .0008) ** 2) * np.clip(np.sin(t / .0034 * 2 * np.pi) * 1.6 + .5, 0, 1)
+
+
+def medias(C):
+    """striped socks of ribbed wool, one green and white, one red and white: each stripe is a ring of its own, so its edge is sharp however light the mesh is"""
+    G = Prenda('espe_medias'); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(.240, .448, 48); nu = 24; a = np.linspace(-np.pi, np.pi, 73); D = np.c_[np.sin(a), np.cos(a)]; R = []; c = []
+    for y in ys: q = X[(np.abs(X[:, 1] - y) < .012) & (X[:, 0] > 0) & g][:, [0, 2]]; m = (q.min(0) + q.max(0)) / 2; c.append(m); R.append(((q - m) @ D.T).max(0))
+    R, c = np.array(R), np.array(c)     # from the edge of the boot up: js/ropa.js takes away what lies outside a garment, and that would be the shaft of the boot
+    for _ in range(6): R[1:-1] = .5 * R[1:-1] + .25 * (R[2:] + R[:-2]); c[1:-1] = .5 * c[1:-1] + .25 * (c[2:] + c[:-2]); R[:, 1:-1] = .5 * R[:, 1:-1] + .25 * (R[:, 2:] + R[:, :-2]); R[:, 0] = R[:, -1] = (R[:, 1] + R[:, -2]) / 2
+    h = R + .0035; dh = np.gradient(h, a, axis=1); P = np.stack([c[:, :1] + h * D[:, 0] + dh * D[:, 1], np.repeat(ys[:, None], 73, 1), c[:, 1:] + h * D[:, 1] - dh * D[:, 0]], -1); P[:, 0] = P[:, -1] = (P[:, 0] + P[:, -1]) / 2; P = np.stack([pasos(q, nu) for q in P]); n = 8; b = np.linspace(0, 47, n + 1); en = lambda t: P[int(t)] * (1 - t % 1) + P[min(int(t) + 1, 47)] * (t % 1); G.vista = {}
+    for j in range(n):
+        q = np.stack([en(t) for t in np.linspace(b[j], b[j + 1], 5)]); v = Parche([('pie', q[0])], [('cos_b', q[:, -1])], [('alto', q[-1])], [('cos_a', q[:, 0])], nu, 4, puntos=q).hilo('medio'); v.deforma(lambda u, w, x, y: (x * .985, y * 1.10)); G.vista[f'r{j}'] = v
+        for s, m in (('i', 1), ('d', -1)):
+            v.pieza(G, f'r{j:02d}_{s}', 'canale', m); G.cose(f'r{j:02d}_{s}.cos_a', f'r{j:02d}_{s}.cos_b')
+            if j: G.cose(f'r{j:02d}_{s}.pie', f'r{j - 1:02d}_{s}.alto')
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][k]] for s in 'id' for k in ((f'r00_{s}', 'pie'), (f'r{n - 1:02d}_{s}', 'alto'))])); return i, X[i], .8
+    def zona(B): p = B['p'].astype(str); return np.array([0 if int(k[1:3]) % 2 else 1 + (k[-1] == 'd') for k in p])
+    G.meta = dict(capas=[], color=(.7, .68, .62), dobladillo=[], cae=100, sujeto=[sujeto], etapas=[dict(h=.013), dict(h=.009), dict(h=.0065)], relieve=lambda G, k, P: .0007 * np.sin(P[:, 0] / .0050 * 2 * np.pi), zona=zona, telas=[tj(('canale', c)) for c in (CRUDO, ROJO, VERDE)], sin_costura=[f'r{j:02d}_{s}.{e}' for j in range(n) for s in 'id' for e in ('pie', 'alto')], capa=0, oculta=lambda k, X: X[:, 1] - .432); return G
+
+
+def pantalon(C):
+    G = Prenda('espe_pantalon'); pz = piernas(C, .982, .378, .790, lambda y: .004 + .012 * suave(.97, .88, y) + .009 * suave(.66, .50, y)); L = .055   # L: length to spare, so that it blouses over the elastic
+    for n, p in pz.items(): p.deforma(lambda u, v, x, y: (x * (1 + .14 * suave(.35, .02, v)), y - L * suave(.55, .05, v))); print('  ', p.informe(n))
+    cose_piernas(G, pz, 'sarga'); G.vista = pz; y0 = min(q[1] for q in G.p['del_i'].poly)
+    def goma(G, M): y = M['U'][:, :, 1].mean(1); o = np.ones((len(y), 2)); o[y < y0 + .034, 0] = .56; o[M['X'][M['T']].mean(1)[:, 1] > .955, 0] = .97; return o
+    def sujeto(e, k):
+        def f(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', e]] for s in 'id' for n in pz])); return i, X[i], k
+        return f
+    def relieve(G, k, P):
+        b = {n: np.asarray(q, float) for n, q in G.p[k].b}; f = b['fuera']; f = f if f[0, 1] < f[-1, 1] else f[::-1]; d, t = cerca(f, P); de = k[:3] == 'del'; y = P[:, 1]; top = f[-1, 1]
+        h = (.0007 / (1 + np.exp(np.clip((d - .0065) / .0006, -40, 40))) + puntada(d, t, .0048)) * de - .0004 * np.exp(-(d / .0012) ** 2)   # the outer seam, turned to the front and stitched
+        w = .092 if de else .070; m0, m1 = top - .455, top - .265   # thigh pocket across the outer seam: bag with a box pleat, flap with a hidden snap
+        q, e = caja(d, y, -w, w, m0, m1 - .012); h = np.maximum(h, .0030 * q) + puntada(e, y + d, .0035) * (q > .5) - .0010 * np.exp(-((d - w * .52) / .0011) ** 2) * q
+        s, e = caja(d, y, -w - .004, w + .004, m1 - .052, m1, .010); h = h * (1 - s) + s * .0050 + puntada(e, y + d, .0040) * (s > .5) - .0009 * np.exp(-(e / .0016) ** 2) * (1 - s)
+        if de:   # slanting pocket at the hip, the fly, the double knee
+            u = d - np.interp(y, [top - .165, top], [.006, .052]); m = suave(top - .172, top - .160, y); h += (.0010 / (1 + np.exp(np.clip(u / .0006, -40, 40))) + puntada(np.abs(u + .005), y, 0) + puntada(np.abs(u + .011), y, 0)) * m
+            dc, tc = cerca(b['tiro'], P); q = suave(top - .17, top - .15, y); h += q * (.0009 / (1 + np.exp(np.clip((dc - .034) / .0006, -40, 40))) + puntada(dc, tc, .031)) * (k == 'del_i')
+            d2 = np.abs(y - (top - .60)); h += .0005 * suave(.115, .110, d2) + puntada(np.abs(d2 - .108), P[:, 0], 0)
+        else: q, e = caja(d, y, .055, .175, top - .215, top - .075, .012); h += .0011 * q + (puntada(e, y + d, .0032) + puntada(e, y + d, .0085)) * (q > .5)   # back pocket
+        l = np.clip((y - y0) / .036, 0, 1); return h + .0011 * np.cos(P[:, 0] / .0075 * 2 * np.pi) * (1 - l ** 8) - .0010 * np.exp(-((y - y0 - .036) / .0016) ** 2)   # gathers of the elastic hem
+    G.meta = dict(capas=['espe_medias'], capa=0, oculta=lambda k, X: X[:, 1] - .950, color=(.02, .025, .04), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto('cintura', .8), sujeto('bajo', .3)], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.011), dict(h=.007)], telas=[dict(tela='sarga', color=AZUL)], relieve=relieve, clase='fija', orden=0, niveles=[(.016, .022), (.036, .05), (.075, .11)])
+    return G
+
+
+# ---- the black top
+def canales(d, t, a, paso=.0042, h=.0005):
+    """ribs across an edge, a wide: d from it, t along it"""
+    return h * np.sin(t / paso * 2 * np.pi) * suave(a + .001, a - .001, d) - .0006 * np.exp(-((d - a) / .0011) ** 2)
+
+
+def camiseta(C):
+    """black, close, with a high ribbed collar. No sleeves: they would never be seen inside those of the jacket"""
+    G = Prenda('espe_camiseta'); H = Horma(C); R = S_.saco(C, lambda y: .007 + .003 * suave(1.30, 1.10, y), bajo=.902, abre=.02, cadera=.965, nu=26, no=(.30, .34), H=H, axila=1.300, hombro=.186, cuello=(.070, 1.544), pit=1.500, nuca=1.538, a=a_mujer); R.monta(G, 'punto')
+    cd, ce = R.L['cuello_d'], R.L['cuello_e']; b = pasos(np.vstack([cd, ce[::-1][1:]]), 60); k = len(cd) / (len(cd) + len(ce)); al = .046; f = np.linspace(0, 1, 61); nk = C.J['Neck']; ar = b * [.86, 1, .86] + [0, 0, .14 * nk[2]]; ar = H.pega(ar + [0, al, 0], .007); ar[:, 1] = (b[0, 1] + .058) * (1 - suave(0, 1, f)) + (b[-1, 1] + al) * suave(0, 1, f); ar[0, 0] = ar[-1, 0] = 0
+    lado = lambda i: pasos(np.vstack([b[i], (b[i] + ar[i]) / 2, ar[i]]), 20); c = Parche([('b1', cd), ('b2', ce[::-1])], [('nuca', lado(-1))], [('alto', ar)], [('frente', lado(0))], 26, 8, d=.007, H=H, relaja=6).hilo('medio'); print('  ', c.informe('collar'))
+    for l, m in (('i', 1), ('d', -1)): c.pieza(G, f'cuello_{l}', 'canale', m); G.cose(f'cuello_{l}.b1', f'del_{l}.cuello'); G.cose(f'cuello_{l}.b2', f'esp_{l}.cuello')
+    G.cose('cuello_i.nuca', 'cuello_d.nuca'); G.cose('cuello_i.frente', 'cuello_d.frente'); G.vista = {**R.v, 'cuello': c}
+    def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[np.char.startswith(np.array(list(G.p))[M['pz']], 'cuello'), 0] = .95; o[y < .925, 0] = .95; return o
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'cuello_{s}', e]] for s in 'id' for e in ('b1', 'b2')])); return i, X[i], .5
+    def relieve(G, k, P):
+        b = {n: np.asarray(q, float) for n, q in G.p[k].b}
+        if k[:3] == 'cue': return .0006 * np.sin(P[:, 0] / .0040 * 2 * np.pi)
+        d, t = cerca(b['bajo'], P); return puntada(d, t, .018) + puntada(d, t, .0215)
+    G.meta = dict(capas=['espe_pantalon'], color=(.02, .02, .024), dobladillo=['bajo', 'alto'], cae=140, goma=goma, sujeto=[sujeto], sobre=.003, relieve=relieve, etapas=[dict(h=.016), dict(h=.011), dict(h=.007)], telas=[tj(('punto', NEGRO))], capa=0, oculta=lambda k, X: np.minimum(X[:, 1] - 1.040, (1.250 if k[:3] == 'del' else 1.400) - X[:, 1]) if k[:3] != 'cue' else np.full(len(X), -1.)); return G
+
+
+# ---- the jacket
+def corte_(C):
+    """the jacket on the stand: hem at the waist, zip up to the breastbone; from there the neckline runs in a V to the neck, where the hood is sewn"""
+    if hasattr(C, '_espe'): return C._espe
+    def talle(C, H, **k):
+        L = siglo17.talle(C, H, **k); hc = L['cuello_d'][-1]; pi = np.array([0, 1.305, .10]); L['cuello_d'] = H.linea([pi, (.026, 1.352, .08), (.054, 1.402, .04), hc], .011, 40); L['cuello_d'][-1] = hc; L['cuello_d'][0, 0] = 0; L['centro_d'] = H.linea([(0, 1.06, .14), (0, 1.16, .14), (0, 1.25, .13), L['cuello_d'][0]], .011, 40); L['centro_d'][-1] = L['cuello_d'][0]; return L
+    t = S_.talle; S_.talle = talle
+    try: R = S_.saco(C, lambda y: .014 + .009 * suave(1.36, 1.22, y) + .006 * suave(1.20, 1.08, y), bajo=1.004, abre=.30, cadera=1.055, nu=30, no=(.30, .34), H=Horma(C), axila=1.285, hombro=.206, cuello=(.080, 1.538), nuca=1.530, a=a_mujer)
+    finally: S_.talle = t
+    M = R.manga([(0, .070), (.2, .066), (.45, .059), (.6, .056), (.85, .050), (.93, .044), (1, .038)], fin=.985, d=.010); R.hojas(M, 1.10); R.M = M
+    for p in (R.del_, R.esp): p.deforma(lambda u, v, x, y: (x * (1.05 - .02 * suave(.12, 0, v)), y * 1.065))   # room to blouse over the ribbed hem
+    C._espe = R; return R
+
+
+def a_la(p, y):
+    """line on the flat piece where the cut cloth has that height"""
+    P, Y = p.P[..., 1], p.Y.reshape(p.nv + 1, p.nu + 1, 2); return np.array([[np.interp(y, P[:, i], Y[:, i, k]) for k in (0, 1)] for i in range(p.nu + 1)])
+
+
+def a_lo_largo(p, t):
+    """line on a sleeve piece at that share of the way from the armhole to the wrist"""
+    Y = p.Y.reshape(p.nv + 1, p.nu + 1, 2); f = (1 - t) * p.nv; i = min(int(f), p.nv - 1); return Y[i] * (1 - f + i) + Y[i + 1] * (f - i)
+
+
+CINTA = ((0, .009, 2), (.009, .041, 1), (.041, .050, 2))   # the reflecting band: a fluorescent strip on each side of the silver one
+
+
+def jaco(C):
+    G = Prenda('espe_jaco'); R = corte_(C); R.monta(G, 'chubasquero', 'chubasquero'); gira = lambda q, m: np.asarray(q) * [m, 1]; par = []
+    for l, m in (('i', 1), ('d', -1)):
+        for n, p in (('del', R.del_), ('esp', R.esp)):
+            for y0 in (1.150, 1.050): par += [(f'{n}_{l}', gira(np.vstack([a_la(p, y0 + a), a_la(p, y0 + b)[::-1]]), m), t) for a, b, t in CINTA]
+        for n, p in (('manga', R.so), ('mangab', R.ba)): par += [(f'{n}_{l}', gira(np.vstack([a_lo_largo(p, .610 - a / R.M.l), a_lo_largo(p, .610 - b / R.M.l)[::-1]]), m), t) for a, b, t in CINTA]
+        par += [tira((f'{n}_{l}', G.p[f'{n}_{l}']), 'bajo', .0005, .036, 4) for n in ('del', 'esp')] + [tira((f'{n}_{l}', G.p[f'{n}_{l}']), 'puno', .0005, .050, 4) for n in ('manga', 'mangab')] + [tira((f'del_{l}', G.p[f'del_{l}']), 'centro', .0002, .0046, 3)]   # ribbed hem and cuffs; the zip
+    def libre(b):   # what is sewn across the front stops at the zip
+        if b[0][:3] != 'del' or b[2] == 3: return b
+        z = np.asarray(dict(G.p[b[0]].b)['centro'], float); P = np.array(b[1], float); m = np.sign(np.asarray(G.p[b[0]].poly)[:, 0].mean()); d, _ = cerca(z, P); P[:, 0] += m * np.where(d < .0049, .0049 - d, 0); return (b[0], P, b[2])
+    par = [libre(b) for b in par]; z = np.asarray(dict(G.p['del_i'].b)['centro']); a = z[z[:, 1].argmax()]; par.append(('del_i', np.array([[a[0] + .0015, a[1] - .036], [a[0] + .0085, a[1] - .036], [a[0] + .0070, a[1] - .006], [a[0] + .0025, a[1] - .006]]), 3)); G.parches = par   # and its tab
+    def goma(G, M):
+        n = np.array(list(G.p))[M['pz']]; c = M['V'][M['TV']].mean(1); o = np.ones((len(n), 2))
+        for k in G.p:
+            m = np.flatnonzero(n == k); man = k[:5] == 'manga'; d, _ = cerca(np.asarray(dict(G.p[k].b)['puno' if man else 'bajo']), c[m]); o[m, 0] = np.where(d < (.050 if man else .036), .64 if man else .86, 1)
+        return o
+    def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cuello']] for s in 'id' for n in ('del', 'esp')])); return i, X[i], .7
+    def relieve(G, k, P):
+        b = {n: np.asarray(q, float) for n, q in G.p[k].b}; man = k[:5] == 'manga'; a = .050 if man else .036; d, t = cerca(b['puno' if man else 'bajo'], P); h = canales(d, t, a, .0046, .0008); fuera = d > a + .004
+        for e in ('costado', 'hombro', 'cos_d', 'sisa_a', 'sisa_b', 'copa_d', 'copa_e'): # each seam is turned to one side and stitched
+            if e in b: d, t = cerca(b[e], P); q = 1 if k[:3] == 'del' or e in ('cos_d',) else 0; h = h + fuera * (q * (.0008 / (1 + np.exp(np.clip((d - .0075) / .0006, -40, 40))) + puntada(d, t, .0055)) - .0005 * np.exp(-(d / .0013) ** 2))
+        if k[:3] == 'del':
+            d, t = cerca(b['centro'], P); h = h + np.where(d < .0046, .0010 * np.sign(np.sin(t / .0030 * np.pi + (k == 'del_d') * np.pi)), 0) + .0016 * suave(.0052, .0060, d) * suave(.0300, .0288, d) + puntada(d, t, .0095) + puntada(d, t, .0270)   # teeth of the zip, and the flap of cloth beside it
+            x, y = np.abs(P[:, 0]), P[:, 1]; c = .120 + (y - .115) * -.16; q, e = caja(x - c, y, -.0095, .0095, .070, .185, .003); h = h + .0016 * q + puntada(e, y, .0030) * (q > .5) - .0012 * np.exp(-((x - c + .0095) / .0011) ** 2) * suave(.070, .076, y) * suave(.185, .179, y)   # slanting pocket with its welt
+        return h
+    G.meta = dict(capas=['espe_pantalon', 'espe_camiseta'], color=(.55, .30, .03), dobladillo=[], cae=200, propio0=True, tope0=.008, goma=goma, sujeto=[sujeto], sobre=.0035, relieve=relieve, etapas=[dict(h=.017), dict(h=.011), dict(h=.007)], clase='fija', orden=2, telas=[tj(('lona', AMARILLO)), tj(('saten', PLATA)), tj(('punto', FLUOR)), tj(('saten', '3a3a3e')), tj(('canale', 'b0761c'))], capa=0); return G
+
+
+def capucha(C):
+    """the hood, let down (after the friar's, prendas/fraile.py): sewn along the V, its front edges lie on the chest like a wide collar; it stands a little round the neck, turns over and hangs behind"""
+    G = Prenda('espe_capucha'); H = Horma(C); R = corte_(C); B = pasos(np.vstack([R.L['cuello_d'], R.L['cuello_e'][::-1][1:]]), 160); nu, nv = 44, 20; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=1))]; f = np.linspace(0, 1, nu + 1); B = np.stack([np.interp(f, l / l[-1], B[:, k]) for k in range(3)], 1); B[-1, 0] = 0; up = np.array([0, 1., 0]); un = lambda v: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+    n = un(H.pega(B, .06) - H.pega(B, .01)); T = un(np.gradient(B, axis=0)); e = un(np.cross(n, T)); e *= np.sign((e * (B - B.mean(0))).sum(1).mean())   # n: off the body; e: away from the neck, along the body
+    for q in (n, e):
+        for _ in range(8): q[1:-1] = .5 * q[1:-1] + .25 * (q[2:] + q[:-2])
+    n[-1, 0] = e[-1, 0] = 0; n, e = un(n), un(e); s = .75 * suave(.25, .60, f)[:, None]; S = un(n * (1 - s) + up * s)
+    w = .012 + .026 * suave(0, .34, f) + .124 * suave(.68, .90, f); st = .006 + .030 * suave(.10, .75, f); k = nv; bolsa = .008 + .026 * suave(.70, .88, f); cl = .018 + .038 * suave(.50, .82, f)   # cl: how far off the body the jacket below reaches; it stands off the hollow of the back. A hood begun inside it is thrown up in a ball
+    filas = [H.pega(B + e * .022, .016), B + S * .004, B + S * (st * .6)[:, None] + e * .003, B + S * st[:, None] + e * .010, B + S * (st * .95)[:, None] + e * .020, B + S * (st * .55)[:, None] + e * .029]; n0 = len(filas) - 1 + round(.30 * k); p = filas[-1]; t = un(e * .75 - S * .5)
+    for i in range(k):
+        t = un(.76 * t + .24 * un(np.array([0, -1., 0]) * suave(.3, .7, f)[:, None] + e * (1 - suave(.3, .7, f)[:, None]) - n * .3)); q = H.aparta(p + t * (w / k)[:, None], cl + .012 + .6 * bolsa * np.sin(np.pi * min(1, (i + 1) / k)) * np.minimum(1, i / 4)); t = un(q - p)
+        for _ in range(6): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2]); t[-1] = t[-2] * [0, 1, 1]
+        t = un(t); p = p + t * (w / k)[:, None]; p[-1, 0] = 0; p[:, 0] = np.maximum(p[:, 0], 0); filas.append(p)
+    fo = p.copy(); ab = un(t); de = un(H.pega(fo, .05) - H.pega(fo, .01)); g = .5 * (np.linalg.norm(fo - H.pega(fo, cl), axis=1))[:, None]   # the bag: at the bottom the cloth turns in and goes up again under itself
+    for a in np.radians([50, 100, 150]): q = fo - de * g * (1 - np.cos(a)) + ab * g * np.sin(a) * .8; q[-1, 0] = 0; filas.append(q)
+    for j in range(1, 8): q = H.pega(filas[len(filas) - 1] - ab * (w * .075)[:, None], cl); q[-1, 0] = 0; q[:, 0] = np.maximum(q[:, 0], 0); filas.append(q)
+    P = np.stack(filas)[::-1]; P[:, -1, 0] = 0; v = Parche([('filo', P[0])], [('nuca', P[:, -1])], [('cuello', P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); G.alto = v.Y[v.i[len(P) - 1 - n0]]; print('  ', v.informe('hood')); G.vista = dict(v=v); Y = v.Y.reshape(len(P), nu + 1, 2); G.linea = Y[len(P) - 1 - n0]
+    for q, m in (('i', 1), ('d', -1)): v.pieza(G, f'capucha_{q}', 'chubasquero', m)
+    G.cose('capucha_i.nuca', 'capucha_d.nuca'); arriba = np.vstack([G.linea, Y[len(P) - 1 - n0:, -1], Y[-1, ::-1], Y[len(P) - 1 - n0:, 0][::-1]])
+    def sujeto(G, M, X, C): i = np.unique(M['W'][dentro(M['V'] * [1, 1], arriba) | dentro(M['V'] * [-1, 1], arriba) | (cerca(Y[-1], np.abs(M['V']) * [np.sign(Y[-1, :, 0].mean()), 1])[0] < .002)]); return i, X[i], 1.   # the roll round the neck is held; the rest falls from it
+    def relieve(G, k, P): b = {n: np.asarray(q, float) for n, q in G.p[k].b}; d, t = cerca(G.linea * [np.sign(P[:, 0].mean()) * np.sign(G.linea[:, 0].mean()), 1], P); h = .0009 * suave(.0125, .0110, d) + puntada(d, t, .0095) - .0007 * np.exp(-((d - .0120) / .0012) ** 2); d, t = cerca(b['nuca'], P); return h - .0005 * np.exp(-(d / .0013) ** 2) + puntada(d, t, .0055)   # the channel of the cord, the seam behind
+    G.meta = dict(capas=['espe_camiseta', 'espe_jaco'], color=(.55, .30, .03), dobladillo=[], sujeto=[sujeto], sobre=.005, propio0=True, tope0=.009, cae=200, relieve=relieve, etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[tj(('lona', AMARILLO))], capa=1); return G
+
+
+
+# ---- the files of the game
+PARCHES = ((-.085, 1.30, .062, 0), (.09, 1.29, .075, 0), (.092, 1.13, .05, 0), (-.095, 1.125, .055, 0), (0, 1.30, .15, 1), (-.09, 1.13, .07, 1), (.09, 1.12, .06, 1))   # where js/people.js lays her badges: across, height, width, behind
+
+
+def lisa(n):
+    """under a badge the cloth keeps the bend of the body and loses its folds, as if the badge were sewn on"""
+    import os, sys; f = f"{sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']}/{n}.npz"; q = dict(np.load(f)); X = q['X'].astype(float); no = [str(k) for k in q['piezas']]; tr = lambda z: np.unique(q['T'][np.isin(q['pz'], [i for i, k in enumerate(no) if k[2:5] == z])])
+    for x, y, w, de in PARCHES:
+        i = tr('esp' if de else 'del'); r = w / 2 + .010; i = i[np.hypot(X[i, 0] - x, X[i, 1] - y) < r * 1.5]; P = X[i]; c = P.mean(0); e = np.linalg.svd(P - c, full_matrices=False)[2]; u, v, h = ((P - c) @ e.T).T; A = np.c_[u * 0 + 1, u, v, u * u, u * v, v * v]; k = np.linalg.lstsq(A, h, rcond=None)[0]; d = A @ k - h; X[i] += np.outer(d * suave(r * 1.5, r, np.hypot(P[:, 0] - x, P[:, 1] - y)), e[2]); print(f'   badge at {x} {y}: folds of up to {np.abs(d).max() * 1000:.1f} mm smoothed')
+    q['X'] = X.astype(q['X'].dtype); np.savez(f, **q)
+
+
+def cuelga(G, F, C):
+    """hood and jacket hang from the back and the shoulders: with the weights of the neck the hood would rise behind each time she bows her head"""
+    from hace import pesos_cuerpo
+    W = pesos_cuerpo(G, F, C); n = {q: i for i, q in enumerate(C.nombres)}; k = suave(.055, .100, np.linalg.norm((F.X - C.J['Neck'])[:, [0, 2]], axis=1)); a, b = n['Bip01_Neck'], n['Bip01_Spine2']; W[:, b] += W[:, a] * k; W[:, a] *= 1 - k; return W
+
+
+def chaqueta(C):
+    """jacket and hood"""
+    from remata import une
+    G = une('espe_chaqueta', [jaco(C), capucha(C)]); lisa(G.n); G.meta.update(orden=2, pesos=cuelga); return G
+
+
+def ropa(C):
+    """socks, trousers and top: only what the jacket lets see"""
+    from remata import une
+    return une('espe_ropa', [medias(C), pantalon(C), camiseta(C)])
+
+
+if __name__ == '__main__':
+    import sys
+    if sys.argv[1] == 'remata': # as remata.py, with a finer mesh for the bands, or the folds of the jacket come through them
+        import remata; r_ = remata.relleno; remata.relleno = lambda P, h: r_(P, {.012: .0065, .05: .024, .12: .06}.get(h, h)); remata.remata(sys.argv[2])
+    else: siglo17.dibujo(globals(), *sys.argv[1:])
