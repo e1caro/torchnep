@@ -797,12 +797,13 @@ enclavamiento correo archivo medianoche`. What makes the pieces is in `tools/est
 ch10b), plates `assets/placas/ch10c.webp` and `ch10c_v.webp`, the place `estacion` on the map. No ink line changed.
 - Optional: Paqui's stall, Fígaro (`figaro1`), Borrow (`jorgito`), the trunk of the left luggage (a lock, three duendes).
 - Whoever is caught in the steam comes back to the last platform won (flag `c10c_paso`: 1, 2; 3 when it is over).
-- Checked: the test player goes through it on low touch and on high at speed 8, no warps, no errors; every beat starts by itself; a
+- Checked: the test player goes through it on low touch and on high at speed 8, no warps, no errors, also in one run from the last
+  scene of ch10 into ch11; every beat starts by itself; a
   picture of every line of every beat has been seen on high, and of four beats on low; the three choices of the mail; caught in
   the steam after the first and the second platform; `recorre_story` clean.
 - `suelos.mjs` still names the trestle of the way up (behind its chain), edges of the sand and tops of things nobody can reach;
   `vacios.mjs` names two places at the water's edge of the canal (-12.5, 32.5 and 27.5, 32.5) where the picture shows water.
-- Not tried: a real phone, a person at the controls, failing a lock by hand, the joints with ch10 and ch11. The music `estacion` is
+- Not tried: a real phone, a person at the controls, failing a lock by hand. The music `estacion` is
   asked for and does not exist in this branch.
 - An unlit material (`MeshBasicMaterial`) on something that moves stays behind in the batches of `js/lote.js`; `renderOrder = 1` takes
   it out of them (the lit windows of the mail do that).
