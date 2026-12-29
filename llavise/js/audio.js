@@ -379,11 +379,11 @@ const DIR = new URL('../assets/music/', import.meta.url).href, WAIT = 14;
 const PLACE = {
   menu: ['llavise', 'solea', 'nadie'], cuaderno: ['nadie', 'llavise', 'hilo'], arriba_noche: ['solea', 'nadie'], nadie: ['nadie', 'solea'], jueves: ['jueves', 'triana', 'mendigos'],
   abajo: ['abajo', 'hondo', 'mendigos'], muerte: ['hondo', 'abajo', 'acecho'], banos: ['banos', 'hondo'], claustro: ['claustro', 'abajo', 'hilo'], triana: ['triana', 'mendigos', 'hondo'],
-  alameda: ['alameda', 'triana', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], extramuros: ['extramuros', 'abajo'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
+  alameda: ['alameda', 'triana', 'abajo'], monipodio: ['monipodio', 'triana', 'abajo'], estacion: ['estacion', 'hondo', 'abajo'], caridad: ['caridad', 'hondo', 'claustro'], extramuros: ['extramuros', 'abajo'], castillo: ['juicio', 'hondo', 'acecho'], giralda: ['giralda', 'abajo'], sierpes: ['hondo', 'cuelebre', 'abajo'], arenal: ['abajo', 'triana', 'hondo'], final: ['final', 'claustro', 'piedra'], agosto: ['adios', 'triana', 'mendigos'],
 };
 const SCENE = {
   sigilo: ['sigilo', 'acecho'], mendigos: ['mendigos'], piedra: ['piedra'], organo: ['organo'], hilo: ['hilo'], adios: ['adios'], juicio: ['juicio'], cabeza: ['juicio'], cuelebre: ['cuelebre'], titulo: ['llavise'],
-  monipodio: ['monipodio'], bulla: ['jueves'], inquisicion: ['oficio'], persecucion: ['afiladores'], afiladores: ['afiladores'], sierpe_furia: ['furia'],
+  bulla: ['jueves'], inquisicion: ['oficio'], persecucion: ['afiladores'], afiladores: ['afiladores'], sierpe_furia: ['furia'],
 };
 const CUES = { ...PLACE, ...SCENE }, URGENT = new Set(['inquisicion', 'afiladores', 'persecucion', 'sierpe_furia']);
 const NOLAYER = new Set(['oficio', 'afiladores', 'furia', 'organo', 'jueves', 'alameda', 'final']), IN_A = new Set(['banos', 'triana', 'cuelebre']);   // pieces with drums of their own, or that must be heard alone; pieces on A, over which the strings (E and B) stay thin
