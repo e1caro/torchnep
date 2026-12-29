@@ -65,9 +65,25 @@ def behind(I, X):
     u, d = (max(0, X[q][np.abs(X[q][:, 0] - lip[0]) < 9][:, 2].max() - lip[2] + k) for q, k in ((U, 1.6), (D, 1.8))); X = X.copy(); X[U, 2] -= u; X[D, 2] -= d; X[g, 2] -= u * s + d * (1 - s); return X
 
 
+def calm(I, X, k, rounds=60):
+    """Under a big jaw the throat folds over itself where it is drawn to the neck of the body: there, and only there, the skin is stretched smooth. k: how much, 0 to 1."""
+    n = 11248; T = I.tris('face', 'head'); E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = np.unique(np.sort(E, 1), axis=0); d = np.bincount(E.ravel(), minlength=n).astype(float); edge = np.zeros(n, bool); q = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); u, c = np.unique(q, axis=0, return_counts=True); edge[u[c == 1].ravel()] = True
+    P = X[:n].copy(); chin = X[I.lm[8]][1]; w = k * step(chin - 6, chin - 20, P[:, 1]) * step(chin - 88, chin - 62, P[:, 1]) * step(-55, -25, P[:, 2]) * ~edge
+    for _ in range(rounds): S = np.zeros((n, 3)); np.add.at(S, E[:, 0], P[E[:, 1]]); np.add.at(S, E[:, 1], P[E[:, 0]]); P += (w * .5)[:, None] * (S / np.maximum(d, 1)[:, None] - P)
+    X = X.copy(); X[:n] = P; return X
+
+
+def own(g):
+    """For those who never had a head: a face by lot (azar: seed, how far from the middle; 1 as people differ), or the blood of somebody (familia: who, how much of them)."""
+    w = np.zeros(100)
+    if g['azar']: w += np.random.default_rng(g['azar'][0]).normal(0, g['azar'][1], 100) * (np.arange(100) > 2)
+    if g['familia']: w += np.load(f"{TALLER}/forma/{g['familia'][0]}.npz")['w'] * g['familia'][1] * (np.arange(100) > 2)
+    return w
+
+
 def shape(I, name, say=True):
-    g = GENTE[name]; h = Hoy(g['hoy'] or name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where'])
-    X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook'])); X = bust(I, X, h, g['neck'])
+    g = GENTE[name]; h = Hoy(g['hoy'] or name); f = fit(I, h, g['lam'], lean=g['lean'], sex=g['sex'], say=say, own=own(g)); X = place(I, f); X = bend(I, X, h, soft=g['soft'], most=g['most'], marks=g['marks'], where=g['where']) if g['most'] else X
+    X = grow(I, X, g['eye']); X = push(I, X, g['push']); X = push(I, X, crook(g['seed'], g['crook'])); X = bust(I, X, h, g['neck']); X = calm(I, X, g['calma']) if g['calma'] else X
     E = {k: v @ f['R'].T * f['s'] for k, v in I.E.items()}
     for k, v in g['mix'].items(): X = X + E[k] * v
     X = behind(I, shut(I, X))

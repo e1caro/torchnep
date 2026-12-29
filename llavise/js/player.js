@@ -163,7 +163,7 @@ export class Player {
 
   // every rendered frame
   update(dt, k = 1) {   // k: how far this picture is between the last two steps of the physics
-    this.vis.x = lerp(this.prev.x, this.pos.x, k); this.vis.z = lerp(this.prev.z, this.pos.z, k); this.vis.y = spring(this.visY, lerp(this.prev.y, this.pos.y, k), this.grounded ? 0.045 : 0.012, dt);
+    const high = lerp(this.prev.y, this.pos.y, k); this.vis.x = lerp(this.prev.x, this.pos.x, k); this.vis.z = lerp(this.prev.z, this.pos.z, k); this.vis.y = spring(this.visY, high, this.grounded ? 0.045 : 0.012, dt); if (this.grounded && this.vis.y < high - 0.25) this.vis.y = this.visY[0] = high - 0.25; else if (this.grounded && this.vis.y > high + 0.1) this.vis.y = this.visY[0] = high + 0.1;   // running up a stair the smoothing left her feet inside the steps
     const r = this.char.root, yaw = this.yaw - angDiff(this.yawWas ?? this.yaw, this.yaw) * (1 - k); r.position.copy(this.vis); r.rotation.y = yaw;
     if (this.pose) this.poseT += dt; this.landed = Math.max(0, this.landed - dt);
     const w = dt > 0 ? Math.abs(angDiff(yaw, this.yaw0 ?? yaw)) / dt : 0; this.yaw0 = yaw; this.turning = damp(this.turning ?? 0, w > 0.5 && this.speed < 0.25 ? w : 0, 12, dt);
@@ -188,15 +188,25 @@ export class CameraRig {
     for (const id in doors) { const d = doors[id]; if (!d.box || !d.kin || d.open > 0.5 || Math.abs(d.box.c.x - a.x) > far + 2 || Math.abs(d.box.c.z - a.z) > far + 2) continue;
       let t0 = 0, t1 = 1; for (const [k, i] of [['x', 0], ['y', 1], ['z', 2]]) { const h = d.box.size[i] / 2, v = b[k] - a[k], o = d.box.c[k] - a[k]; if (Math.abs(v) < 1e-6) { if (Math.abs(o) > h) { t0 = 2; break; } continue; } const p = (o - h) / v, q = (o + h) / v; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
       if (t0 > 0.001 && t0 <= t1) m = Math.min(m, t0 * L); }
+    for (const q of this.eng.world?.topes ?? []) {
+      let t0 = 0, t1 = 1; for (let i = 0; i < 3 && t0 <= t1; i++) { const o = i === 0 ? a.x : i === 1 ? a.y : a.z, v = (i === 0 ? b.x : i === 1 ? b.y : b.z) - o; if (Math.abs(v) < 1e-6) { if (o < q[i] || o > q[i + 3]) t0 = 2; continue; } const p = (q[i] - o) / v, r = (q[i + 3] - o) / v; t0 = Math.max(t0, Math.min(p, r)); t1 = Math.min(t1, Math.max(p, r)); }
+      if (t0 > 0.001 && t0 <= t1) m = Math.min(m, t0 * L);
+    }
+    // the crowns of the orange trees: nobody walks into them, but a lens among the leaves sees nothing but one orange
+    for (const c of this.eng.world?.copas ?? []) {
+      const ox = (a.x - c.x) / c.r, oz = (a.z - c.z) / c.r; if (Math.abs(ox) > 6 || Math.abs(oz) > 6) continue; const oy = (a.y - c.y) / c.h, dx = (b.x - a.x) / c.r, dy = (b.y - a.y) / c.h, dz = (b.z - a.z) / c.r, C = ox * ox + oy * oy + oz * oz - 1; if (C <= 0) continue;
+      const A = dx * dx + dy * dy + dz * dz, B = ox * dx + oy * dy + oz * dz, D = B * B - A * C; if (D <= 0 || B >= 0) continue; const t = (-B - Math.sqrt(D)) / A; if (t <= 1) m = Math.min(m, t * L);
+    }
     return m;
   }
   /** How far back the camera can stand in a direction: the least of five lines, so that no corner of the lens is in the wall. */
   room(pivot, dir, right, want) {
     let m = want; for (const [x, y] of [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.15], [0, -0.12]]) m = Math.min(m, this.free(pivot, pivot.clone().addScaledVector(dir, want + 0.3).addScaledVector(right, x).setY(pivot.y + dir.y * (want + 0.3) + y), want) - 0.26);
+    const whole = m; if (m < want - 0.3 && m > 0.5) for (const x of [0.22, -0.22]) { const d = m + 0.1, h = this.free(pivot, pivot.clone().addScaledVector(dir, d).addScaledVector(right, x), d); if (h < d) m = Math.min(m, Math.max(0.5, h - 0.2)); }   // on a short arm the lines run close together: along a wall the lens was in it
     if (m < want - 0.3) {   // a post or a column, clear on both sides of it and behind: it may cross the picture, the camera does not dive in for it
-      const at = (d, x) => pivot.clone().addScaledVector(dir, d).addScaledVector(right, x), end = at(want, 0), mid = Math.min(want, m + 0.4); let clear = this.free(end, pivot, want) > 0.55;
+      const at = (d, x) => pivot.clone().addScaledVector(dir, d).addScaledVector(right, x), end = at(want, 0), mid = Math.min(want, whole + 0.4); let clear = this.free(end, pivot, want) > 0.55;
       for (const x of [0.6, -0.6]) if (clear) { const q = at(mid, x), e = at(want, x); clear = this.free(pivot, q, mid) > pivot.distanceTo(q) - 0.05 && (want - mid < 0.2 || this.free(q, e, want) > want - mid - 0.05); }
-      if (clear) return -Math.max(0.4, m);
+      if (clear) return -Math.max(0.4, whole);
     }
     return Math.max(0.4, m);
   }

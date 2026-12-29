@@ -50,9 +50,9 @@ def skin_of(h):
     keep = h.skin & (hair[v, u] < 90) & ~((np.abs(P[:, 0]) > 66) & (P[:, 2] < -45)) & (P[:, 1] > -125) & (P[:, 2] > -110); return P[keep], N[keep] / np.linalg.norm(N[keep], axis=1, keepdims=True)
 
 
-def fit(I, h, lam=1., rounds=14, limit=2.2, say=True, lean=None, sex=0.):
-    """lam: how strongly held near the middle. lean: {shape: (where, how strongly)}, what we know of the person that the old head does not tell: her sex, her age."""
-    mu, stiff = sex * way(), np.full(100, lam * 4.)
+def fit(I, h, lam=1., rounds=14, limit=2.2, say=True, lean=None, sex=0., own=0.):
+    """lam: how strongly held near the middle. lean: {shape: (where, how strongly)}, what we know of the person that the old head does not tell: her sex, her age. own: (100) a face of one's own to be held near, in place of the middle one."""
+    mu, stiff = sex * way() + own, np.full(100, lam * 4.)
     for k, (a, b) in (lean or {}).items(): mu[k], stiff[k] = a, b * 4.
     Q, Nq = skin_of(h); tree = cKDTree(Q); T = I.tris('face')
     face = np.arange(9409); face = face[np.linalg.norm(I.mean[face] - [0, 15, 90], axis=1) < 115]; ear = (np.abs(I.mean[face][:, 0]) > 70) & (I.mean[face][:, 2] < 45); face = face[~ear & (I.mean[face][:, 1] > -100)]
