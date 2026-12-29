@@ -111,6 +111,8 @@ export class Actor {
     return S.d.y > 0.1 && S.d.y < this.height * 1.1 && Math.hypot(S.d.x, S.d.z) < this.height ? S.d : null;
   }
   dispose() { this.stop(); this.eng.gfx.actors.remove(this.char.root); this.char.dispose?.(); if (this.agent) this.eng.nav.removeAgent(this.agent); if (this.block) this.eng.nav.removeAgent(this.block); this.agent = this.block = null; }
+  /** Puts the light p in the lantern that they hold; whoever holds none, f metres before them, k to a side and y above the floor. */
+  farol(p, f, k, y) { if (this.char?.lampAt?.(p) && p.distanceToSquared(this.vis) < 9 && p.y > this.vis.y + 0.4) return p; const S = Math.sin(this.yaw), C = Math.cos(this.yaw); return p.set(this.vis.x + S * f + C * k, this.vis.y + y, this.vis.z + C * f - S * k); }
 }
 
 // ---------- pursuers ----------

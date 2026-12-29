@@ -42,7 +42,7 @@ function carryLanterns(g) {
   const w = g.world, L = w.handles.carried, ix = L.map(l => w.lamps.indexOf(l));
   tick(g, 'lanterns', () => {
     const p = g.eng.cam.pos, men = g.actors.list.filter(a => /^(familiar|benitez|ortiz)$/.test(a.kind) && !a.hidden && !a.noLamp).sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p));
-    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.fsm && !a.passive ? 0.7 : 0.25) : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.vis.y; } relight(g, l, ix[n], false); });
+    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.fsm && !a.passive ? 0.7 : 0.25) : 0; if (!a && !was) return; if (a) { a.farol(l.pos, 0.3, 0.38, 2.0); l.ground = a.vis.y; } relight(g, l, ix[n], false); });
   });
 }
 /** The few real lights go to the lamps nearest the player. When a shot shows a place far from her, they go there. */

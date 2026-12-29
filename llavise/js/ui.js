@@ -410,13 +410,15 @@ export class UI {
   }
   _hudTick(dt) {
     const br = this.eng.player?.breath; if (br) this.aliento.tick(this._paused ? 0 : dt, br);
-    const cam = this.eng.gfx?.camera; if (!cam) return; const o = this._o ??= {}, from = this.eng.player?.pos ?? cam.position;
+    const cam = this.eng.gfx?.camera; if (!cam) return; const o = this._o ??= {}, from = this.eng.player?.pos ?? cam.position, many = this.marks.size > 1, put0 = this._ml ??= []; put0.length = 0;
     for (const m of this.marks.values()) {
       const p = typeof m.pos === 'function' ? m.pos() : m.pos; if (!p) { m.el.style.display = 'none'; continue; }
       const on = this._project(p, o), d = from.distanceTo(p); m.el.style.display = ''; m.el.classList.toggle('off', !on);
-      const txt = d > 3 ? (m.t.textContent ? '  ' : '') + Math.round(d) + ' m' : ''; if (m.d.textContent !== txt) { m.d.textContent = txt; m.w = 0; }
+      const txt = d > 3 ? (m.t.textContent ? '  ' : '') + Math.round(d) + ' m' : ''; if (m.d.textContent !== txt) { m.d.textContent = txt; m.w = m.lw = 0; }
       if (!on) { m.w ||= m.el.offsetWidth; o.x = clamp(o.x, m.w / 2 + 8, VW - m.w / 2 - 8); this._libre(o, m.w); m.a.style.transform = `rotate(${(-o.ang).toFixed(3)}rad)`; }
       m.el.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) translate(-50%,-8px)`; m.el.style.opacity = on ? String(clamp((d - 1.2) / 1.5)) : '1';
+      if (many) {   // two goals in the same direction: the second name goes under the first, not over it
+        const l = m.t.parentNode; m.lw ||= l.offsetWidth; m.lh ||= l.offsetHeight; let y = o.y; for (let i = 0; i < put0.length; i++) { const q = put0[i]; if (Math.abs(q.x - o.x) < (q.w + m.lw) / 2 + 6 && Math.abs(q.y - y) < m.lh + 2) { y = q.y + m.lh + 3; i = -1; } } put0.push({ x: o.x, y, w: m.lw }); const dy = Math.round(y - o.y); if (m.dy !== dy) { m.dy = dy; l.style.transform = dy ? `translateY(${dy}px)` : ''; } } else if (m.dy) { m.dy = 0; m.t.parentNode.style.transform = ''; }
     }
     const aw = this._aw ?? []; let n = 0;
     for (const a of aw) {

@@ -103,8 +103,8 @@ export default {
 
     // ---------- the serpent as a wall ----------
     /** A length of coil whose scaled face stands about on the line, looking the way f says. k: how much bigger than the part. live: it can move. */
-    const coil = (cx, cz, f, len, { k = 1.6, live = false, back = 1.5, collide = true, y = 0 } = {}) => {
-      const L = local(cx, cz, f), q = U2.coilWall({ len: len / k, h: 5, seed: ++seed }); q.userData = live ? { dynamic: true } : {}; q.scale.setScalar(k); q.name = 'coil' + seed;
+    const coil = (cx, cz, f, len, { k = 1.6, live = false, back = 1.5, collide = true, y = 0, round = 0 } = {}) => {
+      const L = local(cx, cz, f), q = U2.coilWall({ len: len / k, h: 5, seed: ++seed, round }); q.userData = live ? { dynamic: true } : {}; q.scale.setScalar(k); q.name = 'coil' + seed;
       const part = G(); part.add(q); const h = L.add(part, 0, -back, 0, y); if (collide) L.block([len, 5 * k, 2 * k], 0, 2.5 * k + y, -back - 0.1);
       if (!y) L.box('adoquin', [len + 0.8, 0.02, 3], 0, -0.03, -1.2, { collide: false, edge: false, shadow: false });      // it lies on the street: its belly does not touch the edge of the paving
       if (!live) return h; const o = h.dyn(q.name); return { o, k, x: o.position.x, y: o.position.y, z: o.position.z, h };
@@ -223,7 +223,7 @@ export default {
     for (const [z, l] of [[61, 8], [49, 9], [13, 7]]) { const [x, zz] = S.at(0, z); toldo(x, zz, l, 5.6, S.turn); }
     for (const [x, z] of [[-3, 65], [3, 47.5], [3, 33.4], [-3, 14], [3, 9.5]]) farol(...S.at(x, z));
     // the pinch: two coils lean in from the sides and breathe
-    for (const s of [-1, 1]) { const f = s < 0 ? 90 : -90, [px, pz] = S.at(s * 1.55, 25), b = coil(px, pz, f + S.turn, 10, { live: true, back: 1.9, collide: false }); H.pinch.push({ ...b, s }); S.blocker([3.3, 8, 10], [s * 3.45, 4, 25]); for (const z of [19.7, 30.3]) { S.box('ladrillo', [3.5, 5.2, 0.9], [s * 3.5, 2.6, z]); S.box('piedra', [3.6, 0.3, 1.1], [s * 3.5, 5.3, z], 0, { collide: false }); } }
+    for (const s of [-1, 1]) { const f = s < 0 ? 90 : -90, [px, pz] = S.at(s * 1.55, 25), b = coil(px, pz, f + S.turn, 10, { live: true, back: 1.9, collide: false, round: 0.42 }); H.pinch.push({ ...b, s }); S.blocker([3.3, 8, 10], [s * 3.45, 4, 25]); for (const z of [19.7, 30.3]) { S.box('ladrillo', [3.5, 5.2, 0.9], [s * 3.5, 2.6, z]); S.box('piedra', [3.6, 0.3, 1.1], [s * 3.5, 5.3, z], 0, { collide: false }); } }
     S.point('pinchS', 0, 32.4, null, 180); S.point('pinchN', 0, 17, null, 180); S.lamp([0, 4.6, 31.8], { intensity: 0.7, range: 7 }); S.lamp([0, 4.6, 18], { color: TEAL, intensity: 0.5, range: 7 });
     clutter(w, ...S.at(1.9, 63.5), { n: 2, r: 0.5, kinds: ['caja', 'barril'], seed: 11 }); clutter(w, ...S.at(-1.9, 12.6), { n: 2, r: 0.4, kinds: ['caja', 'cantaro'], seed: 14 }); S.add(P.rejilla({}), 0.5, 37, 0, 0.01);
     S.point('patrolA', -0.7, 35.6, null, 180); S.point('patrolB', 0.8, 36.4, null, 180); S.point('patrolEnd', 0, 12, null, 180); S.point('resto', 0.6, 14.4); S.point('sale', 0, 62, null, 180);

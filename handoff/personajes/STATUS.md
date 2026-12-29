@@ -55,25 +55,31 @@ All fifteen in the game's own light, front, three quarters and by a lamp; mouth 
 
 # Clothes in motion (`js/tela.js`, `js/ropa.js`): stopped on 29 December, usage limit
 **Done**: 4e4d05f6, Madeja's wide sleeves, leg sticks and standing hand (filmed on the test page, joined with costura's b0be2e6f; not seen in the game yet).
-**HALF DONE**, the commit after it: how far a wrist goes into the sleeve is a value per garment (`muneca` in assets/ropa/lista.json, metres, 0.06 when nothing is written). The Inquisitor has 0.02 and no tab shows on him; maese and La Seño look right with 0.06.
-**Next step**: judge Ortiz (black bits of glove at the cuff) and Espe: `out/cuerpos/tela/_q.jpg` has both with 0.06, 0.035 and 0.02 from top to bottom, made and not looked at. Write a smaller value only where a tab shows. Tool: `cuerpos/muneca.sh <name> <kinds> [value]`.
+**Wrists, done**: how far a wrist goes into the sleeve is a value per garment (`muneca` in assets/ropa/lista.json, metres, 0.06 when nothing is written). The cassocks of the Inquisitor, Ortiz and the Oficial have 0.02; everybody else looks right with 0.06.
 **Then**:
 1. costura puts in `uCerca` (js/ropa.js) `cinta` [0.16, 9] and `tunica` [0.06, 1.0], and trims the short end of the sash; see her in the game after that.
 2. Madeja costs 0.3 to 0.55 ms on the busy laptop, limit 0.3: measure on the desktop.
 3. The phone's cloth, 2.0 to 1.5 ms a frame at CPU=5: `cuerpos/seis.sh`.
 4. Who speaks on a phone, old against new in the game (`_hab.sh ch03 paqui 55`), first dressing measured on a quiet PC, cloth cost on a phone page again (it was about 1.5 ms a frame), bots.
-5. Capes with board shoulders: `jobs/cuerpos/baja.sh hombre sereno.esclavina` is written and not run. The cause is still a guess.
+5. Capes with board shoulders: the guess was wrong. The Sereno's cape was left to settle with the arms down (`jobs/cuerpos/baja.sh hombre sereno.esclavina`, picture `out/cuerpos/envio/capa_prueba.png`): it opens like a tent, 87 cm wide at 1.30 m where the game shows 72. So draping with the arms out is not the cause; the cut or the stiffness of the cloth may be, not tested.
 
 # People on the lowest setting (`js/pocos.js`, `js/turnos.js`, `js/people.js`), 29 December
 The player's phone could not play version 1.6. Only for `Q.level === 'low'`, unless it says otherwise; `?pocos=0` turns it off, to compare.
 - **No simulated cloth**: garments follow the bones in their draped shape.
-- **Fewer triangles**: each piece has lists of triangles from 0.6 mm to 13 cm of error, and each person takes the finest that fits its sum: Espe 8000, nearer than 8 m 3000, farther 1200, beyond 20 m 400. Faces keep more than clothes. The corners stay the same, so nothing is loaded twice.
+- **Fewer triangles**: each piece has lists of triangles from 0.6 mm to 13 cm of error, and each person takes the finest that fits its sum: Espe 8000, nearer than 3.5 m 5000, nearer than 8 m 3000, farther 1200, beyond 20 m 400. Nobody nearer than 8 m goes coarser than 1.8 cm of error, so who wears most has up to 4400 there (Ortiz). What is left of a sum goes to some pieces one step finer. Faces keep more than clothes. The corners stay the same, so nothing is loaded twice.
+- **Small loose parts** (buttons, buckles, medals, keys, sunglasses, coins): each keeps a shape that reads or is left out whole, never a sliver. What touches is one thing (a medal and its face). Earrings of whoever is looked at keep to 0.7 mm: Espe's cost her about 450 triangles, 8,484 in all. Too many of them (a fringe): whole kinds go, what costs most for its size first. All in `ladder()`.
+- **Edges**: where two fabrics meet the line stays; lips and lids keep their corners near by (heads with `_rasgo`).
+- **Figures of one piece** (js/chars.js: La Giganta, the Lagarto, San Mateo): what is above the neck and flat round things get a third of the step, and thin things (a palm, a stick) keep their ends. La Giganta has 1.6 times the sum of a person (`MORE`).
+- **Per garment**, in assets/ropa/lista.json: `fino` (this garment gets so many times finer lists: a short cape close on the sleeves) `encima` (this lies over the cloth it is pinned on), `sobre` (which fabrics of a garment lie on its others: the tape on Espe's jacket) and `bajo` (from which height up, and which, lie under: her trousers under her jersey). The last three only change which one is seen in front, and cost nothing.
+- **Skirts and coats of who sits or walks** (`js/vuelo.js`): they hang from eight places round the hips, each with a joint at the knee and one at the hem, and fall straight unless a leg is in the way; how thick the legs under them are is measured from the trousers.
 - **The lists come ready made** in `assets/pocos.bin` (2.6 MB), from `tools/pocos.mjs` (`tools/hornea.sh` runs it, some minutes: it plays every chapter). After changing a body, a head, hair, a garment or what the street carries, run it again. A piece that is not in the file is worked out in a worker, as before; `cuenta.missed` of `js/pocos.js` names them.
 - **Ten people drawn at most** (`choose()` in `js/turnos.js`, `?gente=N` for another number). Always kept: who talks, whom the shot is about, who hunts or follows the player, and the giants.
 - **Poses**: every picture nearer than 5 m, 15 a second to 10 m, 8 a second to 20 m; beyond that only who walks, 4 a second.
 - **At rest**: whoever has not moved since the last picture keeps the matrices of their clothes (`place()` in `js/huesos.js`), and Espe takes 12 poses a second while the shot does not show her or she is farther than 10 m (`aparte`).
 - **What it costs** (chapter 3, beat `calle`, processor slowed six times, desktop, the best of eight windows of 3 s): 4.7 ms a picture for all that has to do with people, with their physics, paths and the camera; poses and bones alone about 2.4. With `?pocos=0`: 23.
 - **On every setting**: bones no longer work out their three angles (`rotation`), which nobody read. Same motion to the last digit, about half the cost. So `bone.rotation` of a person must not be read: use `quaternion`.
+- **Measured again** with all of the above, same beat, other jobs running on that PC: `calle` 4.3 ms in the best window (5.3 in the middle one), `paqui` 8.2 (it was 7.3); with `?pocos=0` 14.5 and 12.9. Triangles in the whole picture: 81,000 and 103,000.
+- **Look at the pictures of the test player, not only at its errors**: with no errors at all, every body without a dye of its own was black (`uTinte` in js/piel.js began as (0, 0, 0, 1)).
 - To see it: `?q=low` on a computer, or a phone.
 
 # Eight more people with the new heads, 29 December
