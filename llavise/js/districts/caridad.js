@@ -257,7 +257,7 @@ export default {
     }
 
     // ================================================================ the pipe of the watering, under the roses
-    function pipe() { const y = -4, z0 = 7.4, z1 = 9.8, X0 = 50, X1 = 74; w.box('piedraHumeda', [X1 - X0, 0.5, 1.0], [(X0 + X1) / 2, y - 0.25, 9.3]); w.box('piedraHumeda', [X1 - X0, 0.5, 1.4], [(X0 + X1) / 2, y - 0.6, 8.1]); for (const z of [z0 - 0.2, z1 + 0.2]) w.box('ladrillo', [X1 - X0, 2.2, 0.4], [(X0 + X1) / 2, y + 0.4, z]); for (const x of [X0 - 0.2, X1 + 0.2]) { w.box('ladrillo', [0.4, 2.2, 3], [x, y + 0.4, 8.6]); w.box('ladrillo', [0.4, 1.4, 3], [x, y + 2.2, 8.6]); } const o = new Obra(w, 62, 8.6); o.barrel('ladrillo', X0, X1, z0, z1, y + 1.4, { h: 0.95, seg: 12, n: 6 }); o.put(); w.water(X0, z0, X1, 8.8, y - 0.12); }
+    function pipe() { const y = -4, z0 = 7.4, z1 = 9.8, X0 = 50, X1 = 74; w.box('piedraHumeda', [X1 - X0, 0.5, 1.0], [(X0 + X1) / 2, y - 0.25, 9.3]); w.box('piedraHumeda', [X1 - X0, 0.5, 1.4], [(X0 + X1) / 2, y - 0.6, 8.1]); for (const z of [z0 - 0.2, z1 + 0.2]) w.box('ladrillo', [X1 - X0, 2.5, 0.4], [(X0 + X1) / 2, y + 0.55, z]); for (const x of [X0 - 0.2, X1 + 0.2]) { w.box('ladrillo', [0.4, 2.2, 3], [x, y + 0.4, 8.6]); w.box('ladrillo', [0.4, 1.7, 3], [x, y + 2.35, 8.6]); } const o = new Obra(w, 62, 8.6); o.barrel('ladrillo', X0, X1, z0, z1, y + 1.7, { h: 1.3, seg: 12, n: 6 }); for (const [a, k] of [[1.15, 0.25], [1, 0.66], [0.8, 0.94], [0.5, 1.15]]) for (const s of [-1, 1]) w.tope(X0, y + 1.7 + k, 8.6 + s * a, X1, y + 3.4, 8.6 + s * 1.3); w.tope(X0, y + 2.92, z0, X1, y + 3.4, z1); o.put(); w.water(X0, z0, X1, 8.8, y - 0.12); }
 
     // ================================================================ roofs, dome, tower, and the roots over everything
     function above() {
