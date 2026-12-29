@@ -295,6 +295,7 @@ export class UI {
     slider('Sensibilidad de la cámara', 'sens', 0.3, 2.5, 0.1, v => v.toFixed(1).replace('.', ',') + '×');
     seg('Letra más grande', null, 'textSize', [[0.85, 'Chica'], [1, 'Normal'], [1.2, 'Grande'], [1.4, 'Enorme']], () => this.applyOpts());
     rows.append(pares); toggle('Invertir eje vertical', null, ...opt('invertY')); toggle('Temblor de cámara', null, ...opt('shake')); toggle('Ir siempre andando', 'Mantén correr pa ir más deprisa', ...opt('walk'));
+    toggle('Ver la velocidad', 'Unos números arriba, por si va lento', ...opt('speed'));
     if (window.__desktop?.isFull) toggle('Pantalla completa', 'También con F11', () => window.__desktop.isFull(), v => window.__desktop.fullscreen(v));   // the Windows program: its own window, not the page
     else if (document.documentElement.requestFullscreen) toggle('Pantalla completa', null, () => !!document.fullscreenElement, v => { try { (v ? document.documentElement.requestFullscreen() : document.exitFullscreen())?.catch?.(() => {}); } catch (e) { /* not allowed here */ } });
     put(p.b, rows); put(p, put(el('div', 'p-foot'), this._btn('btn', 'Listo', close, { sfx: 'ui_back' })));

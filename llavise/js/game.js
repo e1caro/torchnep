@@ -2,7 +2,7 @@
 // scripts their small language (g). Also everything the player does between script lines: using things,
 // picking things up, throwing oranges, carrying the candil, being caught.
 import * as THREE from 'three';
-import { clamp, damp, dist2, ev, store, opts, Q } from './core.js';
+import { clamp, damp, dist2, ev, store, opts, Q, params } from './core.js';
 import { World } from './world.js';
 import { CHAPTERS, DISTRICTS, UPGRADES } from './chapters/index.js';
 import { CODEX } from './codex.js';
@@ -124,7 +124,7 @@ export class Game {
       eng, world: w, ui, player: pl, actors: A, audio: eng.audio, state: G.state, flags: G.state.flags, check,
       get bot() { return !!eng.bot; }, get resuming() { return G.resuming; }, get time() { return G.time; },
       pt: (x, head) => G.pt(x, head),
-      wait: (s) => G.sleep(eng.fast ? Math.min(s, 0.3) : s, tok),
+      wait: (s) => G.sleep(eng.fast && !params.has('espera') ? Math.min(s, 0.3) : s, tok),   // espera: the test player waits what a person would
       frame: () => G.sleep(0, tok),
       until: (fn, o) => G.poll(fn, o, tok),
 

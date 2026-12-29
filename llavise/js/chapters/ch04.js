@@ -138,12 +138,11 @@ export default {
       } },
 
     { id: 'plazuela', at: 'finA',
-      setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); menB(g); madeja(g, 'plaza1'); },
+      setup(g) { gone(g, 'benitez', 'familiar', 'fam0'); menB(g); madeja(g, 'plaza1'); sefardi(g); vida(g); },
       async run(g) {
         g.music('bed'); g.calm();
         await g.reach('plaza1', { r: 3, marker: false });
         await g.say('plazuela');
-        sefardi(g); vida(g);
         g.toast('Si a alguien le queda algo que decir, está sentao a la puerta de la capilla.', { sec: 5 });
         g.objective('Sigue la calle, pa la derecha', 'bocaB');
         await g.reach('bocaB', { r: 2.4 });
