@@ -80,7 +80,7 @@ class Velos {
     this.hurt = put('top:0;bottom:0;background:radial-gradient(ellipse farthest-corner,rgba(195,63,48,0) 45%,rgba(195,63,48,.3) 66%,rgba(195,63,48,.75) 86%,rgba(195,63,48,1) 100%)');
   }
   put(o, v, f) { v = v < 0.004 ? 0 : v > 0.996 ? 1 : +v.toFixed(3); if (v === o.v) return; if (!v !== !o.v) o.d.style.display = v ? 'block' : 'none'; o.v = v; f(o.d.style, v); }
-  set(fade, colour, bars, hurt) { const op = (s, v) => { s.opacity = v; }, bar = (s, v) => { s.transform = `scaleY(${v})`; }; if (fade && colour !== this.colour) this.fade.d.style.background = '#' + (this.colour = colour).toString(16).padStart(6, '0'); this.put(this.fade, fade, op); this.put(this.up, bars / 0.12, bar); this.put(this.down, bars / 0.12, bar); this.put(this.hurt, hurt, op); }
+  set(fade, colour, bars, hurt) { const op = (s, v) => { s.opacity = v; }, bar = (s, v) => { s.transform = `scaleY(${v})`; }; if (fade && colour !== this.colour) this.fade.d.style.background = '#' + (this.colour = colour).toString(16).padStart(6, '0'); this.put(this.fade, 1 - (1 - fade) ** 0.45, op); this.put(this.up, bars / 0.12, bar); this.put(this.down, bars / 0.12, bar); this.put(this.hurt, hurt, op); }
 }
 
 /** A soft dark patch on the floor under each person: there is no map of shadows here, and without it they float. All of them in one order. */
