@@ -102,6 +102,7 @@ const CODE = `int zo = int( vPr.z * 15.9375 ); vec4 pz = uPaso[ zo ], tj = textu
 	aoV *= mix( 1.0, vPr.y, 0.85 );
 	#endif
 	{ vec2 d = tj.rg * 2.0 - 1.0; mat3 tb = getTangentFrame( - vViewPosition, normal, vMet ); tb[ 0 ] *= faceDirection; tb[ 1 ] *= faceDirection; normal = normalize( tb * vec3( d * pz.w + ( ar.rg * 2.0 - 1.0 ) * gz.x, sqrt( max( 0.05, 1.0 - dot( d, d ) ) ) ) ); }
+	pliega( normal, ( 1.0 - vPr.x ) * ( 0.55 + 0.4 * gz.x ), faceDirection );
 	roughnessFactor = clamp( tj.a * ( 1.0 - 0.3 * saturate( gz.w - 0.5 ) ), 0.2, 1.0 );
 	{ vec3 c = diffuseColor.rgb; float wide = vn( vBp * 4.3 + 3.0 ), l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c = mix( c, vec3( l ) * vec3( 1.05, 0.98, 0.9 ), 0.03 + 0.10 * wide * wide ); c *= ( 0.88 + 0.22 * wide ) * ( 0.80 + 0.40 * tj.b ) * ( 1.0 + gz.y * ( ar.a * 2.0 - 1.0 ) ); c = mix( c, sqrt( max( c, vec3( 0.0004 ) ) ) * 0.62, gz.z * smoothstep( 0.35, 1.0, ar.b ) * smoothstep( 0.25, 0.75, wide ) * 2.0 * ar.a ); c = mix( c, vec3( 0.105, 0.082, 0.058 ), uPolvo * smoothstep( 0.34, 0.04, vBp.y + 0.12 * vn( vBp * 11.0 ) ) ); diffuseColor.rgb = c; pelusaC = sqrt( max( c, vec3( 0.0004 ) ) ) * ( 0.75 + 0.5 * tj.b ); }
 	if ( pz.w < 0.0 ) { fuzzK = 0.0; telaK = vec4( 0.0 ); gH = 0.5; diffuseColor.rgb = uCol[ zo ]; roughnessFactor = 0.32; metalnessFactor = 1.0; normal = smoothN; }
