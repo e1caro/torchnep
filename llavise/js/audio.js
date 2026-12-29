@@ -261,6 +261,17 @@ function pitched(name, ratio) {
   const key = name + '@' + c; if (!cache[key]) { if ((S.npitched = (S.npitched || 0) + 1) > 96) return null; cache[key] = AB(done(RP[name](Math.pow(2, c / 1200)), 0.9, 0.02)); }
   return cache[key];
 }
+// Small noises of the queue at the gate (ch05b), and the wind that fills a dead pipe (ch06).
+Object.assign(G, { canario: 0.16, naipes: 0.42, tos: 0.55, tapadera: 0.26, stab: 0.75, organ_wind: 0.3 }); Object.assign(V, { canario: 3, tos: 4, naipes: 2, tapadera: 2 });
+Object.assign(R, {
+  canario() { const o = buf(1.9); let t = 0.02; const f0 = rr(3300, 3700); for (let i = 0; i < 3; i++, t += 0.13) tone(o, { f: f0 * 1.25, f1: f0, t0: t, dur: 0.11, amp: 0.8, dec: 0.05, att: 0.012 });   // two or three calls, then the roll, falling
+    const n = 14 + ((rand() * 8) | 0); for (let i = 0; i < n; i++, t += 0.052) tone(o, { f: f0 * (1.35 - 0.3 * i / n), f1: f0 * (1.12 - 0.3 * i / n), t0: t, dur: 0.05, amp: 0.5 + 0.5 * Math.sin(Math.PI * (i + 1) / (n + 1)), dec: 0.02, att: 0.008 }); return o; },
+  naipes() { const o = buf(1.1), n = 26; for (let i = 0; i < n; i++) nz(o, { t0: 0.02 + 0.62 * (i / n) ** 0.85 + rr(0, 0.006), dur: 0.03, amp: rr(0.35, 0.7), dec: 0.005, type: 'bp', f: rr(2200, 3400), q: 1.4 }); nz(o, { t0: 0.8, dur: 0.12, amp: 1, dec: 0.018, type: 'bp', f: 1300, q: 1 }); tone(o, { f: 190, f1: 130, t0: 0.8, dur: 0.12, amp: 0.7, dec: 0.03 }); return o; },
+  tos() { const o = buf(1.1), f = rr(105, 185), k = rand() < 0.5 ? 2 : 3; for (let i = 0; i < k; i++) { const t0 = 0.02 + i * rr(0.24, 0.3), a = 1 - i * 0.22, b = buf(0.3); for (let h = 1; h < 9; h++) tone(b, { f: f * h * 1.25, f1: f * h, dur: 0.2, amp: 0.5 / h, dec: 0.05, att: 0.012 }); nz(b, { dur: 0.28, amp: 1.2, dec: 0.055, att: 0.006, type: 'lp', f: 2600 }); svf(b, 'bp', 760, 560, 0.9); mix(o, b, t0, a); } return o; },
+  tapadera() { const o = buf(1), hit = (t0, a) => { for (const [r, g] of [[1, 1], [1.51, 0.7], [2.32, 0.5], [3.18, 0.35], [4.4, 0.2]]) tone(o, { f: 610 * r, t0, dur: 0.45, amp: a * g, dec: 0.11 / Math.sqrt(r) }); nz(o, { t0, dur: 0.02, amp: a * 0.8, dec: 0.004, type: 'hp', f: 2500 }); }; let t = 0.02, g = 0.16; for (let i = 0; i < 6; i++) { hit(t, 0.9 * 0.72 ** i); t += g; g *= 0.68; } return o; },
+  stab() { const o = buf(0.5); tone(o, { f: 150, f1: 70, dur: 0.3, amp: 1, dec: 0.06 }); nz(o, { dur: 0.18, amp: 0.9, dec: 0.03, type: 'lp', f: 900 }); nz(o, { dur: 0.02, amp: 0.4, dec: 0.004, type: 'bp', f: 2400 }); nz(o, { t0: 0.16, dur: 0.1, amp: 0.12, dec: 0.03, att: 0.01, type: 'bp', f: 1800, q: 1 }); return o; },   // a rubber stamp on an oak desk, and its peeling off
+  organ_wind() { const o = buf(2.4), n = o.length; for (let i = 0; i < n; i++) o[i] = rand() * 2 - 1; svf(o, 'bp', 300, 620, 1.1); for (let i = 0; i < n; i++) { const u = i / n; o[i] *= Math.min(1, u / 0.35) * Math.min(1, (1 - u) / 0.4); } for (const [h, a] of [[1, 0.1], [2, 0.05]]) tone(o, { f: 98 * h, t0: 0.7, dur: 1.6, amp: a, dec: 0.6, att: 0.4 }); return o; },
+});
 Object.assign(R, {
   organ_note() { return RP.organ_note(1); },
   organ_chord() { const o = buf(2.8), q = { rel: 0.3, breath: 0 };   // every stop drawn, on D
