@@ -76,8 +76,8 @@ export const toStick = (p, A, B) => { const dx = B.x - A.x, dy = B.y - A.y, dz =
 // ------------------------------------------------------------------ who is worked out in full
 const ALL = new Set(); let ranked = 0, spent = 0, most = 99, over = 0, room = 0;
 // when the cloth takes more than its part of the time (of a frame of a sixtieth, however long the frames are) twice running, the farthest of those worked out in full gets the cheap swing; with room to spare for some seconds, one more is let in
-// who comes first: the one nearest to the lens, and whoever speaks (or has just spoken) before those who listen
-const first = c => c.dist * (c.full ? 0.85 : 1) * (c.said > 0 ? 0.25 : 1);
+// who comes first: whoever speaks, then who has just spoken, then the one nearest to the lens
+const first = c => c.dist * (c.full ? 0.85 : 1) * (c.said === 3 ? 0.08 : c.said > 0 ? 0.25 : 1);
 function rank(now) { if (now - ranked < 250) return; let turns = 1; for (const c of ALL) { turns = max(turns, c.turns); c.turns = 0; } const gap = now - ranked, part = max(spent / gap, spent / turns / 16.7); ranked = now; spent = 0; const L = [...ALL].filter(c => now - c.drawn < 700 && c.dist < TELA.reach).sort((a, b) => first(a) - first(b)); const n = min(L.length, most = min(most, TELA.near)); if (gap < 1000 && n) { over = part > TELA.part ? over + 1 : 0; room = part * (n + 1) / n < TELA.part * 0.7 ? room + gap : 0; if (over > 1) { most = max(1, n - 1); over = room = 0; } else if (room > 4000 && most < TELA.near) { most++; room = 0; } } const S = new Set(L.slice(0, most)); for (const c of ALL) c.full = S.has(c); }
 
 // ------------------------------------------------------------------ a braid
