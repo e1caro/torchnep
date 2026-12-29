@@ -24,7 +24,7 @@ const whence = () => { if (!RAYS) return undefined; Error.stackTraceLimit = 40; 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.copas = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.copas = []; this.topes = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -112,6 +112,8 @@ export class World {
     const cx = x - Math.sin(r) * len / 2, cz = z - Math.cos(r) * len / 2;
     this.box(mat, [w, 0.3, L], [cx, y + rise / 2 - 0.15 * Math.cos(ang), cz], rotDeg, { tilt: [ang, 0] });
   }
+  /** A block that only the camera minds: beams of a low ceiling, the spring of a vault. Nobody touches it and it is not drawn. */
+  tope(x0, y0, z0, x1, y1, z1) { this.topes.push([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)]); }
   water(x0, z0, x1, z1, y, opts = {}) { const m = this.gfx.addWater(x0, z0, x1, z1, y, opts); this.waters.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), y, mesh: m }); return m; }
   lamp(pos, { color = 0xffb45e, intensity = 1, range = 9, glow, halo = true } = {}) { const l = { pos: new THREE.Vector3(...pos), color, intensity, range }; if (glow) l.glow = new THREE.Vector3(...glow); if (!halo) l.shaft = true;   /* halo false: light that comes from no lantern in sight */   /* glow: where its glass is, when the light itself has to stand higher */ this.lamps.push(l); return l; }
   shaft(pos, { r = 1.3, h = null, color = 0x9db8ff } = {}) { this.shafts.push({ pos: new THREE.Vector3(...pos), r, h, color }); }

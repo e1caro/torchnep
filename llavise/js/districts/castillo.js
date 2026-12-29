@@ -85,7 +85,7 @@ export default {
     const room = (x0, z0, x1, z1, { y = 0, h = 5, floor = 'losa', mat = 'piedra', roof = true, n, s, e, w: ww, zoc = true } = {}) => {
       if (floor) w.ground(floor, x0, z0, x1, z1, y);
       if (roof) { w.box('ladrillo', [x1 - x0 + 2 * T, 0.3, z1 - z0 + 2 * T], [(x0 + x1) / 2, y + h + 0.15, (z0 + z1) / 2], 0, { nav: false });
-        const lx = x1 - x0 >= z1 - z0, L = lx ? x1 - x0 : z1 - z0, k = Math.max(1, Math.round(L / 3.2)); for (let i = 0; i < k; i++) { const q = (i + 0.5) / k * L; w.box('madera', lx ? [0.26, 0.28, z1 - z0] : [x1 - x0, 0.28, 0.26], lx ? [x0 + q, y + h - 0.14, (z0 + z1) / 2] : [(x0 + x1) / 2, y + h - 0.14, z0 + q], 0, { collide: false }); } }
+        const lx = x1 - x0 >= z1 - z0, L = lx ? x1 - x0 : z1 - z0, k = Math.max(1, Math.round(L / 3.2)); for (let i = 0; i < k; i++) { const q = (i + 0.5) / k * L; w.box('madera', lx ? [0.26, 0.28, z1 - z0] : [x1 - x0, 0.28, 0.26], lx ? [x0 + q, y + h - 0.14, (z0 + z1) / 2] : [(x0 + x1) / 2, y + h - 0.14, z0 + q], 0, { collide: false }); } if (h < 3.4) w.tope(x0, y + h - 0.28, z0, x1, y + h, z1); }
       const o = { mat, floor: floor ?? 'losa' };
       if (n) wall('x', z0 - T / 2, x0 - T, x1 + T, y, h, n, o); if (s) wall('x', z1 + T / 2, x0 - T, x1 + T, y, h, s, o);
       if (ww) wall('z', x0 - T / 2, z0, z1, y, h, ww, o); if (e) wall('z', x1 + T / 2, z0, z1, y, h, e, o);
