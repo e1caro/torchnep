@@ -11,11 +11,11 @@ const OFF = /[?&]pocos=0/.test(globalThis.location?.search ?? '');
 export const pocos = () => Q.level === 'low' && !OFF;
 /** How far each step may stray, in metres. */
 const STEPS = [0.0006, 0.001, 0.0016, 0.0024, 0.0035, 0.005, 0.007, 0.0095, 0.013, 0.018, 0.025, 0.034, 0.047, 0.065, 0.09, 0.13];
-/** Triangles for one person: she whom one plays and whoever speaks in a shot; nearer than NEAR metres; farther; beyond FAR. */
-export const SUMS = { ella: 8000, cerca: 3000, lejos: 1200, fondo: 400 };
-const NEAR = 8, FAR = 20, MOST = { ella: 0.007, cerca: 0.018, lejos: 0.034, fondo: 0.034 };   // and however much they wear, no farther down than this
+/** Triangles for one person: she whom one plays and whoever speaks in a shot; at arm's length (BY metres: seldom more than two); nearer than NEAR; farther; beyond FAR. */
+export const SUMS = { ella: 8000, junto: 5000, cerca: 3000, lejos: 1200, fondo: 400 };
+const BY = 3.5, NEAR = 8, FAR = 20, MOST = { ella: 0.007, junto: 0.013, cerca: 0.018, lejos: 0.034, fondo: 0.034 };   // and however much they wear, no farther down than this
 /** A face is looked at more than a hem, and a buckle less; far away they are all alike. */
-const CARE = { head: { ella: 6, cerca: 4, lejos: 3, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8 }, care = (m, g) => { const c = CARE[m.name] ?? 1; return c[g] ?? c; };
+const CARE = { head: { ella: 6, junto: 5, cerca: 4, lejos: 3, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8 }, care = (m, g) => { const c = CARE[m.name] ?? 1; return c[g] ?? c; };
 /** How far this piece may stray, on this person as they stand now. */
 export const trazo = (h, m) => h.trazo / care(m, h.grado);
 
@@ -46,15 +46,15 @@ function worker() {
 const plain = (a, n) => { const o = new Float32Array(a.count * n), g = ['getX', 'getY', 'getZ']; if (a.array && !a.isInterleavedBufferAttribute && !a.normalized && a.itemSize === n) { o.set(a.array.subarray(0, o.length)); return o; } for (let c = 0; c < n; c++) for (let i = 0, q = c; i < a.count; i++, q += n) o[q] = a[g[c]](i); return o; };
 const there = a => !!(a && (a.isInterleavedBufferAttribute ? a.data.array.length : a.array?.length));
 const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _m = new THREE.Matrix4();
-/** The corners with every joint bent by half a right angle, each across its own bone. */
+/** The corners with every joint bent by half a right angle, hips and knees by more than a right one, each across its own bone; and a skirt (js/vuelo.js) as over the knees of who sits, every other column of it more. */
 function bent(m, P) {
   const g = m.geometry, sk = m.skeleton, J = g.attributes.skinIndex, S = g.attributes.skinWeight, n = P.length / 3, B = P.slice(); if (!sk || !J || !S) return B; const R = sk.bones, at = new Map(R.map((b, i) => [b, i])), rest = sk.boneInverses.map(M => _m.copy(M).invert() && new THREE.Vector3().setFromMatrixPosition(_m)), D = [];
-  const get = i => { if (D[i]) return D[i]; const up = at.get(R[i].parent), M = new THREE.Matrix4(); D[i] = M; if (up !== undefined && up !== i) M.copy(get(up)); _v.copy(rest[i]).sub(up !== undefined ? rest[up] : rest[i]); if (_v.lengthSq() < 1e-8) return M; _a.set(-_v.z, _v.x * 0.3, _v.x + 0.01).cross(_v); if (_a.lengthSq() < 1e-10) _a.set(1, 0, 0); _q.setFromAxisAngle(_a.normalize(), 0.75); return M.multiply(new THREE.Matrix4().makeTranslation(rest[i])).multiply(new THREE.Matrix4().makeRotationFromQuaternion(_q)).multiply(new THREE.Matrix4().makeTranslation(-rest[i].x, -rest[i].y, -rest[i].z)); };
+  const get = i => { if (D[i]) return D[i]; const up = at.get(R[i].parent), M = new THREE.Matrix4(); D[i] = M; if (R[i].name === 'vuelo') { const k = i - sk.vuelo.from, s = k & 2 ? 1 : 0.45, r = rest[i], h = Math.hypot(r.x, r.z) || 1, x = r.x / h, z = r.z / h; M.makeTranslation(x * 0.4 * s, 0.35 * s, z * 0.4 * s); return k & 1 ? M : M.multiply(new THREE.Matrix4().makeTranslation(r)).multiply(new THREE.Matrix4().makeRotationAxis(_a.set(-z, 0, x), 1.4 * s)).multiply(new THREE.Matrix4().makeTranslation(-r.x, -r.y, -r.z)); } if (up !== undefined && up !== i) M.copy(get(up)); _v.copy(rest[i]).sub(up !== undefined ? rest[up] : rest[i]); if (_v.lengthSq() < 1e-8) return M; _a.set(-_v.z, _v.x * 0.3, _v.x + 0.01).cross(_v); if (_a.lengthSq() < 1e-10) _a.set(1, 0, 0); _q.setFromAxisAngle(_a.normalize(), /Thigh|Calf/.test(R[i].name) ? 1.7 : 0.75); return M.multiply(new THREE.Matrix4().makeTranslation(rest[i])).multiply(new THREE.Matrix4().makeRotationFromQuaternion(_q)).multiply(new THREE.Matrix4().makeTranslation(-rest[i].x, -rest[i].y, -rest[i].z)); };
   const C = ['getX', 'getY', 'getZ', 'getW']; for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0, s = 0; const a = P[i * 3], b = P[i * 3 + 1], c = P[i * 3 + 2]; for (const f of C) { const w = S[f](i); if (!(w > 0)) continue; const j = J[f](i); if (!R[j]) continue; const e = get(j).elements; s += w; x += w * (e[0] * a + e[4] * b + e[8] * c + e[12]); y += w * (e[1] * a + e[5] * b + e[9] * c + e[13]); z += w * (e[2] * a + e[6] * b + e[10] * c + e[14]); } if (s > 0) { B[i * 3] = x / s; B[i * 3 + 1] = y / s; B[i * 3 + 2] = z / s; } } return B;
 }
 // ------------------------------------------------------------------ those made beforehand
 // The file: how many; for each its number (two) and where it begins; then, for each, how many lists, and of each list the step, how many corners, how many bytes, and the triangles as meshoptimizer packs them.
-const MARK = 1, _f = new Float64Array(1), _i = new Int32Array(_f.buffer); let table = null, FILE = null, bring = null;
+const MARK = 2, _f = new Float64Array(1), _i = new Int32Array(_f.buffer); let table = null, FILE = null, bring = null;
 /** Brings the file. Without it the worker makes them. */
 export const traePocos = () => bring ??= (async () => { if (globalThis.__pocos || !globalThis.DecompressionStream) return; const r = await fetch(new URL('../assets/pocos.bin', import.meta.url)); if (!r.ok) throw new Error(r.status); let b = await r.arrayBuffer(); if (new Uint8Array(b, 0, 1)[0] === 0x1f && new Uint8Array(b, 1, 1)[0] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); await MeshoptDecoder.ready;
   const n = new DataView(b).getUint32(0, true), K = new Uint32Array(b, 4, n * 3); FILE = b; table = new Map(Array.from({ length: n }, (_, i) => [K[i * 3] + '.' + K[i * 3 + 1], K[i * 3 + 2]])); })().catch(e => console.log('pocos: worked out here,', String(e?.message ?? e))).finally(() => { bring = true; });
@@ -103,7 +103,7 @@ let turn = 0, seen = 0; const YO = {};
 /** Before the picture: how far away each is and so how fine. T: js/turnos.js, with the camera as it stands. */
 export function afina(list, T) {
   const all = ++turn % 20 === 0 || seen !== news; seen = news; const eng = T.eng, pl = eng.player, cp = eng.gfx.camera.matrixWorld.elements, one = (h, p, tall, star) => { const d = Math.hypot(p.x - cp[12], p.y + tall * 0.5 - cp[13], p.z - cp[14]) * 1.07 / T.k, g = h.grado; h.lejania = star ? 0 : d; if (p === pl?.vis) { YO.vis = p; YO.height = tall; YO.char = pl.char; h.aparte = !T.on || d < 10 && T.sees(YO) ? 0 : 1 / 12; }   /* Espe out of the picture or far down it */   // as through the lens of play: a long one brings them near
-    h.grado = star ? 'ella' : d < (g === 'cerca' ? NEAR * 1.1 : NEAR) ? 'cerca' : d < (g === 'fondo' ? FAR : FAR * 1.1) ? 'lejos' : 'fondo'; if (all || !h.pocos) { h.pocos = true; for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); } h.trazo = step(h, SUMS[h.grado]); };
+    h.grado = star ? 'ella' : d < (g === 'junto' ? BY * 1.1 : BY) ? 'junto' : d < (g === 'cerca' || g === 'junto' ? NEAR * 1.1 : NEAR) ? 'cerca' : d < (g === 'fondo' ? FAR : FAR * 1.1) ? 'lejos' : 'fondo'; if (all || !h.pocos) { h.pocos = true; for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); } h.trazo = step(h, SUMS[h.grado]); };
   if (pl?.char?.huesos) one(pl.char.huesos, pl.vis, pl.char.height ?? 1.7, true); for (const a of list) { const h = a.char?.huesos; if (h && !a.hidden && (a.inView || !h.pocos)) one(h, a.vis, a.height, T.shot && (a.talk || a === eng.gfx.subject)); } pump();
 }
 /** For the baker (tools/pocos.mjs): asks for all that somebody wears, and gives the queue a push. */
