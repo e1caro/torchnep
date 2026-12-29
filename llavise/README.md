@@ -68,6 +68,7 @@ con su licencia.
 | Letra de los textos | [Ibarra Real Nova](https://github.com/googlefonts/ibarrareal), de José María Ribagorda (`fonts/OFL-IbarraRealNova.txt`) | SIL OFL 1.1 |
 | Las letras de los azulejos, redibujadas (`js/letras.js`) | [Vidaloka](https://fonts.google.com/specimen/Vidaloka), de Cyreal (`fonts/OFL-Vidaloka.txt`) | SIL OFL 1.1 |
 | Descompresión de modelos | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
+| Menos triángulos en el móvil (nivel bajo) | [meshoptimizer](https://github.com/zeux/meshoptimizer), simplificador 1.3 | MIT |
 
 De la lista de la que salió el encargo, Jolt, Recast y Effekseer están dentro. **Terrain3D** y **Voxel Tools** no:
 son extensiones del motor Godot y no existen para el navegador.

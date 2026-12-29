@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 import { plaza, wallRun } from './lib.js';
 import { escribe, lienzo } from '../rotulo.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeGrua } from '../grua.js';
+import { felpa, regadera } from '../aperos.js';
 
 const { PI, sin, cos, atan2 } = Math;
 const own = m => { m.userData.own = true; return m; };
@@ -13,52 +16,6 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const MORNING = { top: 0x1c56b4, horizon: 0xc9d3e0, fog: 0xf0dcc0, fogDensity: 0.0042, hemi: 1.7, hemiSky: 0xdfe4f0, hemiGround: 0xf0b468, key: 0xffdcae, keyI: 12, keyDir: [0.75, 0.7, 0.42], exposure: 1.2, bloomThreshold: 1.05, sat: 1.14, contrast: 1.08, envI: 0.9, env: [0xc6d4ea, 0xe0a860, 0xffffff], shadowTint: 0xeeeaff, highTint: 0xfff4e0, vignette: 0.2 };
 
 function canvasTex(w, h, draw) { const c = lienzo(w, h, draw), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
-
-/** A side profile (points [z, y]) extruded across x, with soft edges. */
-function profile(pts, width, bevel = 0.03) {
-  const s = new THREE.Shape(); pts.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: width - bevel * 2, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, steps: 1 }); g.translate(0, 0, -(width - bevel * 2) / 2); g.rotateY(-PI / 2); return g;
-}
-
-/** A small tow truck, the kind that fits in the old quarter. Forward is +Z. Returns { root, moto, hook, wheels, beacon, rig(point) }. */
-export function makeGrua(w) {
-  const S = (color, o = {}) => own(new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.1, ...o }));
-  const white = S(0xe9e7df), blue = S(0x1f4f8f), black = S(0x17181a, { roughness: 0.75 }), steel = S(0x8d9298, { metalness: 0.75, roughness: 0.38 }), glass = S(0x10181e, { roughness: 0.08, metalness: 0.5 }), yellow = S(0xd9a21c, { roughness: 0.5 }), rubber = S(0x1b1a19, { roughness: 0.95 });
-  const lampW = S(0xf4f1e4, { roughness: 0.15, emissive: 0x554f3c }), lampR = S(0x9a1712, { roughness: 0.2 }), amber = S(0xff9a1c, { emissive: 0xff7a00, emissiveIntensity: 1.2, roughness: 0.3 });
-  const root = new THREE.Group(), put = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; root.add(o); return o; };
-  const box = (a, b, c) => new THREE.BoxGeometry(a, b, c), cyl = (r, h, n = 20) => new THREE.CylinderGeometry(r, r, h, n);
-  // cab
-  put(profile([[0.52, 0.42], [1.42, 0.42], [1.42, 0.6], [2.0, 0.6], [2.06, 0.74], [2.02, 1.02], [1.86, 1.16], [1.4, 1.88], [1.28, 1.93], [0.62, 1.93], [0.52, 1.84]], 1.46, 0.045), white);
-  put(profile([[0.62, 0.5], [2.03, 0.62], [2.05, 0.8], [0.62, 0.72]], 1.475, 0.01), blue);
-  const tilt = atan2(1.86 - 1.4, 1.88 - 1.16); put(box(1.26, 0.72, 0.02), glass, 0, 1.55, 1.69, -tilt);
-  for (const s of [-1, 1]) {
-    put(profile([[0.7, 1.2], [1.68, 1.2], [1.33, 1.78], [0.7, 1.78]], 0.02, 0), glass, s * 0.728); put(box(0.006, 1.32, 0.012), black, s * 0.737, 1.12, 0.64); put(box(0.006, 0.7, 0.012), black, s * 0.737, 0.85, 1.5); put(box(0.02, 0.03, 0.14), black, s * 0.742, 1.08, 0.78);
-    put(box(0.17, 0.24, 0.05), black, s * 0.87, 1.36, 1.56); put(box(0.14, 0.03, 0.03), black, s * 0.78, 1.3, 1.57); put(cyl(0.1, 0.05, 24), lampW, s * 0.52, 0.88, 2.07, PI / 2); put(box(0.13, 0.06, 0.04), amber, s * 0.54, 0.7, 2.085);
-    put(box(0.1, 0.16, 0.04), lampR, s * 0.62, 0.56, -2.24);
-  }
-  put(box(0.66, 0.16, 0.03), black, 0, 0.88, 2.075); put(box(1.5, 0.17, 0.12), black, 0, 0.5, 2.06); put(box(0.42, 0.1, 0.01), white, 0, 0.5, 2.125);
-  // chassis, bed and its hazard rails
-  put(box(0.9, 0.16, 3.6), black, 0, 0.42, -0.4); put(box(1.5, 0.07, 2.66), steel, 0, 0.655, -0.88);
-  const haz = own(new THREE.MeshStandardMaterial({ roughness: 0.6, map: canvasTex(256, 16, (c, W, H) => { c.fillStyle = '#d7a51f'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a1a'; for (let x = -16; x < W; x += 32) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + 16, H); c.lineTo(x + 32, 0); c.lineTo(x + 16, 0); c.fill(); } }) }));
-  for (const s of [-1, 1]) put(box(0.05, 0.13, 2.66), haz, s * 0.75, 0.72, -0.88); put(box(1.5, 0.12, 0.05), haz, 0, 0.63, -2.22);
-  // headboard, beacon, jib
-  put(box(1.42, 0.05, 0.05), steel, 0, 1.98, 0.4); for (const s of [-1, 1]) put(box(0.05, 1.34, 0.05), steel, s * 0.68, 1.33, 0.4); for (let i = 0; i < 4; i++) put(box(1.36, 0.02, 0.02), steel, 0, 0.95 + i * 0.25, 0.4);
-  const beacon = put(cyl(0.075, 0.12), amber, 0, 2.07, 0.95); put(cyl(0.085, 0.03), black, 0, 2.0, 0.95);
-  put(box(0.13, 1.7, 0.13), yellow, 0.3, 1.5, 0.24); put(box(0.1, 0.12, 1.75), yellow, 0.3, 2.5, -0.5, 0.25); put(cyl(0.035, 0.9), steel, 0.3, 1.98, -0.05, -0.75);
-  const tip = V(0.3, 2.5 + sin(0.25) * 0.83, -0.5 - cos(0.25) * 0.83);
-  const cable = put(cyl(0.008, 1, 6), black); cable.castShadow = false; const hook = put(cyl(0.03, 0.09), steel);
-  // wheels
-  const wheels = []; for (const z of [1.18, -1.42]) { for (const s of [-1, 1]) { const g = new THREE.Group(), t = new THREE.Mesh(cyl(0.3, 0.2, 28), rubber), h = new THREE.Mesh(cyl(0.17, 0.215, 18), steel); for (const m of [t, h]) { m.rotation.z = PI / 2; m.castShadow = true; g.add(m); } for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(box(0.225, 0.035, 0.035), black); b.position.set(0, sin(i * 1.257) * 0.1, cos(i * 1.257) * 0.1); g.add(b); } g.position.set(s * 0.65, 0.3, z); root.add(g); wheels.push(g); } put(cyl(0.05, 1.2), black, 0, 0.3, z, 0, 0, PI / 2); }
-  // lettering on the doors
-  const sign = own(new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex(512, 128, (c, W) => { escribe(c, 'GRÚA', W / 2, 66, 46, { mano: 'bodega', col: '#17355f', gasto: 'chapa', k: 0.4, sombra: { x: 6, y: 6, col: '#c79a2e' } }); escribe(c, 'SERVICIO MUNICIPAL', W / 2, 112, 26, { mano: 'palo', col: '#17355f', max: W - 30, gasto: 'chapa', k: 0.25, semilla: 3 }); }) }));
-  for (const s of [-1, 1]) put(new THREE.PlaneGeometry(0.74, 0.185), sign, s * 0.743, 0.95, 1.06, 0, s * PI / 2).castShadow = false;
-  // Espe's moto rides on the bed (in the truck's own space)
-  const moto = w.P.moto({}); moto.traverse(n => { if (n.isMesh) n.castShadow = n.receiveShadow = true; }); root.add(moto);
-  const g = { root, moto, beacon, wheels, tip, cable, hook, amber, BED: V(0, 0.695, -0.95) };
-  /** Hang the hook at a point (truck space), or stow it. */
-  g.rig = p => { const a = p ?? V(0.3, 1.75, tip.z); hook.position.copy(a); const d = tip.clone().sub(a), L = d.length(); cable.position.copy(a).addScaledVector(d, 0.5); cable.scale.y = L; cable.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
-  g.rig(null); w.root.add(root); return g;
-}
 
 /** The mouth of the way down: a well of dark with the first rungs in it, drawn on a disc, and the city's cover that moves. */
 function makeHole(w, x, z) {
@@ -76,13 +33,12 @@ function makeHole(w, x, z) {
 /** El Tieso's own doormat, for the way down. */
 function makeFelpudo(w, x, z, yaw) {
   const tex = canvasTex(512, 300, (c, W, Hh) => { c.fillStyle = '#8a6a3c'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 9000; i++) { const l = 60 + Math.random() * 90; c.fillStyle = `rgba(${l + 50 | 0},${l + 14 | 0},${l * 0.55 | 0},.5)`; c.fillRect(Math.random() * W, Math.random() * Hh, 2, 5); } c.strokeStyle = '#3a2413'; c.lineWidth = 12; c.strokeRect(20, 20, W - 40, Hh - 40); escribe(c, 'BIENVENÍO', W / 2, Hh / 2 + 32, 62, { mano: 'plantilla', col: '#2b190c', max: W - 76, gasto: 'tela' }); });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.025, 0.42), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }))); m.position.set(x, 0.02, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; m.visible = false; w.root.add(m); return m;
+  const m = new THREE.Mesh(felpa(), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }))); m.position.set(x, 0.007, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; m.visible = false; w.root.add(m); return m;
 }
 
 /** A zinc watering can, to put in a hand. */
 export function makeRegadera() {
-  const g = new THREE.Group(), z = own(new THREE.MeshStandardMaterial({ color: 0x8e979c, metalness: 0.7, roughness: 0.42 })), add = (geo, x, y, zz, rx = 0) => { const m = new THREE.Mesh(geo, z); m.position.set(x, y, zz); m.rotation.x = rx; m.castShadow = true; g.add(m); };
-  add(new THREE.CylinderGeometry(0.085, 0.095, 0.2, 20), 0, -0.16, 0.06); add(new THREE.CylinderGeometry(0.012, 0.018, 0.3, 10), 0, -0.1, 0.25, 1.0); add(new THREE.CylinderGeometry(0.045, 0.014, 0.05, 14), 0, -0.01, 0.385, 1.0); add(new THREE.TorusGeometry(0.075, 0.008, 6, 18, PI), 0, -0.07, 0.05); return g;
+  const g = new THREE.Group(), m = new THREE.Mesh(mergeGeometries(regadera()), own(new THREE.MeshStandardMaterial({ color: 0x8e979c, metalness: 0.7, roughness: 0.42 }))); m.castShadow = true; g.add(m); return g;
 }
 
 /** The corral de vecinos off Plaza de los Venerables, open by day, with a locked store room in it. w is the frame it was drawn in. */
@@ -115,8 +71,7 @@ export function buildMorning(w, F) {
   w.add(P.tendedero({ len: 5, seed: 2 }), -12.3, -38.9, 0, 2.9); w.add(P.mesa({}), -13.6, 45.2, 0); w.add(P.silla({ seed: 11 }), -12.8, 45.4, -100); w.add(P.silla({ seed: 12 }), -14.4, 45, 80);
   // Encarna's pots and her sill with the plate on it
   for (const [z, s] of [[-51.9, 2], [-51.1, 5], [-48.7, 7]]) B.add(P.maceta({ kind: 'floor', seed: s }), 9.35, z, s * 30); B.box('piedra', [0.42, 0.75, 1.1], [9.55, 0.375, -47.3]);
-  const plate = new THREE.Group(), c = own(new THREE.MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.25 })), t = own(new THREE.MeshStandardMaterial({ color: 0xd9a540, roughness: 0.7 })), dish = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.02, 28), c), tort = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.035, 28), t);
-  const [px, pz] = B.at(9.5, -47.3); tort.position.y = 0.026; dish.castShadow = tort.castShadow = true; plate.add(dish, tort); plate.position.set(px, 0.762, pz); w.root.add(plate);
+  const plate = new THREE.Group(), tort = P.tortilla(); const [px, pz] = B.at(9.5, -47.3); tort.position.y = 0.012; plate.add(P.platoLlano(), tort); plate.scale.setScalar(0.92); plate.traverse(o => { if (o.isMesh) o.castShadow = true; }); plate.position.set(px, 0.752, pz); w.root.add(plate);
   for (const [x, z] of [[3.4, 45], [-43.6, -42.4], [17, 98.6], [-8.6, -38.6]]) w.pickup('duende', x, z);
 
   // people who go about their morning. They keep off the truck's way.

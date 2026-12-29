@@ -171,7 +171,7 @@ export default {
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) F.add(bz, -4.6, -12.55, 180); else { F.box('hierro', [0.42, 0.62, 0.24], [-4.6, 1.25, -12.3]); sign(F, 'Denuncias', -4.6, 1.75, -12.2, 180); }
     F.point('buzon', -4.6, -13.2, 0, 0); pt('cartel', 25.2, 8.1, -90); w.lamp([3.6, 3.2, -53], { color: COLD, intensity: 0.9, range: 9 });
-    w.box('madera', [2.6, 3, 0.12], [3.6, 1.5, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 1, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 2.2, -58]);
+    w.blocker([2.6, 3, 0.12], [3.6, 1.5, -58]); w.add(P.marcoPorton({ w: 2.6, h: 3 }), 3.6, -57.98); for (const s of [-1, 1]) { const g = P.hojaPortal({ s, h: 2.96 }), h = new THREE.Group(); g.scale.x = 0.9; h.add(g); h.userData = { colliders: [], lights: [], anchors: {} }; w.add(h, 3.6 - s * 1.29, -57.95); }
 
     // ---------- the way round
     // Candao: the door he shut himself, a well, washing, and Madeja
@@ -305,8 +305,7 @@ function eye(w, x, y, z) {
 
 /** A lantern on a pole that the Office plants in the street during the raid. */
 function post(w, x, z) {
-  const g = new THREE.Group(), f = w.M.hierro, pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 2.5, 7), f); pole.position.y = 1.25; g.add(pole);
-  for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 5), f), a = i * 2.094; l.position.set(Math.sin(a) * 0.22, 0.28, Math.cos(a) * 0.22); l.rotation.set(-Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7); g.add(l); }
+  const g = new THREE.Group(); g.add(...w.P.tripode({ h: 2.45 }).children);
   const mat = mats(w).cold.clone(), l = lanternMesh(w, mat, 1.1); l.position.y = 2.7; g.add(l); funde(g); g.position.set(x, AWAY, z); w.root.add(g);
   return { g, mat, x, z, pos: new THREE.Vector3(x, 2.7, z), lamp: w.lamp([x, AWAY, z], { color: COLD, intensity: 0.95, range: 9 }), out: false, up: false };
 }

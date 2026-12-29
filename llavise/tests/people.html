@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#0b1030;overflow:hidden}canvas{display:block}#i{position:fixed;left:8px;top:6px;color:#fff;font:13px sans-serif;opacity:.8}</style></head><body><div id="i"></div>
 <script type="module">
 // ?v=cast|patrol|crowd|poses|mix|<kind>  &light=day|night  &face  &alarm=0..2 (patrol)  &above (crowd)  &speed=1.3  &pose=kneel  &seed=  &t=2 (seconds simulated)  &look=0,0.9,0.7 (where they look, metres)  &dense=h_espe,b_jacket (only these parts of the dense set, as phones do)  &az= &el= &dist= &ty=  &talk  &glow  &tex=512
-import * as THREE from 'three'; import { loadPeople, makePerson, PEOPLE, peopleReady, memory } from '../js/people.js'; import { cuece } from '../js/sombra.js';
+import * as THREE from 'three'; import { loadPeople, makePerson, PEOPLE, peopleReady, memory } from '../js/people.js'; import { cuece } from '../js/sombra.js'; import { setQuality, params as PQ } from '../js/core.js'; if (PQ.has('q')) setQuality(PQ.get('q'));
 const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d, v = q.get('v') || 'cast', day = q.get('light') !== 'night', T0 = performance.now();
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = day ? 0.85 : 1.2; document.body.append(r.domElement);
 const s = new THREE.Scene(), sky = day ? 0x9fc0e4 : 0x0a0e22; s.background = new THREE.Color(sky); s.fog = new THREE.FogExp2(sky, day ? 0.01 : 0.03);

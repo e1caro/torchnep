@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { encuentro, onBody, frente } from './encuentro.js';
 import { lienzo } from '../rotulo.js';
+import { cose } from '../cose.js';
 
 const FOLLOW = { dist: 1.7, speed: 4.6 }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -271,12 +272,10 @@ export default {
 
 // ---------- small things of this chapter ----------
 const mat = (c, r = 0.7, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-const box = (w, h, d, c, x = 0, y = 0, z = 0, o = []) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, ...o)); b.position.set(x, y, z); b.castShadow = true; return b; };
-const rod = (r0, r1, h, c, x = 0, y = 0, z = 0, o = []) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 14), mat(c, ...o)); b.position.set(x, y, z); b.castShadow = true; return b; };
-function radio(g, x, z) { const r = new THREE.Group(); r.add(box(0.62, 0.32, 0.16, 0x22242a, 0, 0.16, 0), box(0.5, 0.04, 0.03, 0xb8bcc4, 0, 0.42, 0, [0.3, 0.8]), box(0.18, 0.08, 0.02, 0xc33a2a, 0, 0.24, 0.085)); for (const s of [-1, 1]) { const c = rod(0.1, 0.1, 0.02, 0x9aa0aa, s * 0.19, 0.15, 0.09, [0.3, 0.7]); c.rotation.x = Math.PI / 2; r.add(c); } r.position.set(x, 0.02, z); r.rotation.y = 0.7; g.world.root.add(r); return r; }
-function handspike(g) { const p = g.pt('espeque'), b = rod(0.05, 0.075, 2.1, 0x7a5232, p.x, 0.95, p.z); b.rotation.z = 0.45; g.world.root.add(b); return b; }
-function sword(g, at) { const p = g.pt(at), s = new THREE.Group(); s.add(box(0.05, 0.95, 0.014, 0xb9c0c6, 0, 0.5, 0, [0.35, 0.9]), box(0.24, 0.035, 0.05, 0x9a7a3a, 0, 1.0, 0, [0.4, 0.8]), rod(0.018, 0.018, 0.16, 0x3a2618, 0, 1.1, 0), rod(0.035, 0.035, 0.05, 0x9a7a3a, 0, 1.2, 0, [0.4, 0.8])); s.position.set(p.x, 0, p.z); s.rotation.set(0.16, 0.5, 0.1); g.world.root.add(s); return s; }
-function umbrella(g) { const u = new THREE.Group(), hook = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 8, 16, Math.PI), mat(0x6a4526)); hook.position.set(0.05, 0.93, 0); u.add(rod(0.05, 0.012, 0.62, 0x101014, 0, 0.42, 0), rod(0.008, 0.008, 0.12, 0xb8bcc4, 0, 0.06, 0, [0.3, 0.9]), rod(0.013, 0.013, 0.22, 0x6a4526, 0, 0.83, 0), hook); u.position.set(15.9, 0, -36.9); g.world.root.add(u); return u; }
+function radio(g, x, z) { const r = g.eng.P.transistor(); r.position.set(x, 0.02, z); r.rotation.y = 0.7; g.world.root.add(r); return r; }
+function handspike(g) { const p = g.pt('espeque'), b = g.eng.P.espeque(); b.position.set(p.x, 0.985, p.z); b.rotation.z = 0.45; g.world.root.add(b); return b; }
+function sword(g, at) { const p = g.pt(at), s = g.eng.P.forma('estoque'); s.position.set(p.x, 0, p.z); s.rotation.set(0.16, 0.5, 0.1); g.world.root.add(s); return s; }
+function umbrella(g) { const u = g.eng.P.paraguas(); u.position.set(15.9, 0, -36.9); g.world.root.add(u); return u; }
 /** The two of them in the boat, wherever the boat goes. */
 function aboard(g) {
   const b = g.world.handles.boats[0].o, put = [['amolao', 'amolao', 0.5, null], ['chiflo', 'chiflo', -0.7, 'sit']].map(([id, kind, dx, pose]) => { gone(g, id); const a = stand(g, id, kind, [-16, -1.4, 90], { name: id === 'amolao' ? 'Don Amolao' : 'El Chiflo', pose }); a.solid = false; return [a, dx]; }), p = V();
@@ -291,9 +290,9 @@ function swimmer(g) {
 }
 
 // ---------- the optional encounters ----------
-const WAX = 0xf1e4c4, SKIN = 0xb98463;
+const WAX = 0xf1e4c4, SKIN = 0xb98463, FUEGO = new THREE.MeshBasicMaterial({ color: 0xffd890 }); FUEGO.userData.shared = true;   // all the flames in one order
 /** A lit candle, to be carried upright whatever the hand does. */
-function vela() { const o = new THREE.Group(), c = rod(0.014, 0.016, 0.24, WAX, 0, 0.12, 0, [0.5]), f = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd890 })); f.scale.y = 2.3; f.position.y = 0.268; o.add(c, f); return o; }
+function vela(P, seed = 1) { const o = new THREE.Group(), f = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.03], [0.008, -0.022], [0.0125, -0.008], [0.011, 0.004], [0.006, 0.02], [0.002, 0.034], [0, 0.042]].map(p => new THREE.Vector2(...p)), 12), FUEGO); f.position.y = 0.268; o.add(P.velilla({ seed }), f); return o; }
 /** A bare foot and its ankle, standing on the floor. */
 function descalzo(s, piel) { const pie = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), piel); m.scale.set(0.8, 0.62, 2.15); m.position.set(0, 0.032, 0.045); const e = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.2, 10), piel); e.position.set(0, 0.13, -0.03); pie.add(m, e); for (let j = 0; j < 5; j++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.0135 - j * 0.0012, 8, 6), piel); d.position.set((s === 'L' ? -1 : 1) * (0.026 - j * 0.0145), 0.016, 0.15 - j * j * 0.0024); d.scale.z = 1.4; pie.add(d); } return pie; }
 /** One of the eighteen seen from a few steps off: shirt, bare feet and a candle, few triangles, all in one mesh. */
@@ -313,15 +312,15 @@ function elcano(g) {
     const [p, yaw] = at(i), a = stand(g, id, 'folk', [p.x, p.z, yaw * 180 / Math.PI], { seed, sex: 'm', name, pose: 'bless' }), k = (a.height ?? 1.75) / 1.75, body = a.char?.root; if (!body) return;
     // no shoes: the shirt goes down to the shins, and under it there are two bare feet
     const sk = new THREE.CylinderGeometry(0.215, 0.275, 0.56, 26, 3, true), q = sk.attributes.position; for (let j = 0; j < q.count; j++) { const t = Math.atan2(q.getZ(j), q.getX(j)), m = 1 + 0.045 * Math.sin(t * 8 + i) * (0.6 - q.getY(j)); q.setX(j, q.getX(j) * m); q.setZ(j, q.getZ(j) * m * 0.92); } sk.computeVertexNormals(); const f = new THREE.Mesh(sk, tela); f.position.y = 0.42 * k; f.castShadow = true; body.add(f); f.material.side = THREE.DoubleSide;
-    for (const s of ['L', 'R']) { const b = body.getObjectByName(`Bip01_${s}_Foot`), x = s === 'L' ? 0.1 : -0.1; if (b) b.scale.setScalar(0.001); const pie = descalzo(s, piel); pie.position.set(x, 0, 0.02); pie.rotation.y = x * 1.6; body.add(pie); }
-    const c = vela(); root.add(c); hold.push([a, c]);
+    const pies = new THREE.Group(); for (const s of ['L', 'R']) { const b = body.getObjectByName(`Bip01_${s}_Foot`), x = s === 'L' ? 0.1 : -0.1; if (b) b.scale.setScalar(0.001); const pie = descalzo(s, piel); pie.position.set(x, 0, 0.02); pie.rotation.y = x * 1.6; pies.add(pie); } body.add(cose(pies));
+    const c = vela(eng.P, i + 2); root.add(c); hold.push([a, c]);
   });
   // the others, in one mesh; their flames in another, and their glow in a third
   const n = 13, men = new THREE.InstancedMesh(marinero(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), n), cera = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.014, 0.016, 0.24, 7), mat(WAX, 0.5), n), llama = new THREE.InstancedMesh(new THREE.SphereGeometry(0.013, 7, 6).scale(1, 2.3, 1), new THREE.MeshBasicMaterial({ color: 0xffd890 }), n), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), glow = [];
   for (let i = 0; i < n; i++) { const [p, yaw] = at(i + 5), k = 0.95 + 0.09 * ((i * 7) % 5) / 4, y = yaw + 0.12 * Math.sin(i * 5); qt.setFromAxisAngle(V(0, 1, 0), y); m4.compose(p, qt, V(k * (1 + 0.06 * Math.sin(i * 3)), k, k)); men.setMatrixAt(i, m4); const h = V(0.215, 1.27, 0.33).multiplyScalar(k).applyQuaternion(qt).add(p); m4.compose(h.clone().setY(h.y + 0.13), qt, V(1, 1, 1)); cera.setMatrixAt(i, m4); m4.setPosition(h.x, h.y + 0.278, h.z); llama.setMatrixAt(i, m4); glow.push(h.x, h.y + 0.285, h.z); solid.push(eng.phys.addKinematic([0.46, 1.7, 0.42], V(p.x, 0.85, p.z), qt)); const c = eng.nav.closest(p); if (c) block.push(eng.nav.addAgent(c, { speed: 0.01, radius: 0.32, separation: 0, quality: 0, flags: 0 })); }
   men.castShadow = true; for (const o of [men, cera, llama]) { o.computeBoundingSphere(); root.add(o); }
   for (let i = 0; i < 6; i++) glow.push(0, -9, 0); const gg = new THREE.BufferGeometry(), gp = new THREE.Float32BufferAttribute(glow, 3); gg.setAttribute('position', gp); const pts = new THREE.Points(gg, new THREE.PointsMaterial({ map: eng.gfx.glowTex, color: 0xffa850, size: 0.55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); pts.frustumCulled = false; root.add(pts);
-  const luces = [[5.9, 3.7], [2.6, 3.4], [-1.4, 4.4], [-4.4, 5.5]].map(([x, z], i) => w.lamp([x, 1.75, z], { intensity: i ? 0.55 : 0.8, range: i ? 5 : 5.5 })), suya = vela(); suya.visible = false; root.add(suya); const p = V();
+  const luces = [[5.9, 3.7], [2.6, 3.4], [-1.4, 4.4], [-4.4, 5.5]].map(([x, z], i) => w.lamp([x, 1.75, z], { intensity: i ? 0.55 : 0.8, range: i ? 5 : 5.5 })), suya = vela(eng.P); suya.visible = false; root.add(suya); const p = V();
   let on = true; tick(g, 'candles', () => { if (!on) return; const t = g.time, mia = g.flag('c11_vela') === 1; if (mia !== suya.visible) { suya.visible = mia; E.setPose(mia ? 'bless' : null); }
     [...hold, [E, suya]].forEach(([a, c], i) => { const h = a.char?.handR; if (!h || !c.visible) { gp.setXYZ(n + i, 0, -9, 0); return; } h.getWorldPosition(p); const y = a.yaw ?? 0; p.x += Math.sin(y) * 0.035; p.z += Math.cos(y) * 0.035; c.position.copy(p); c.position.y += -0.02 + 0.0 * i; gp.setXYZ(n + i, p.x, p.y + 0.25, p.z); }); gp.needsUpdate = true; pts.material.size = 0.55 + 0.03 * Math.sin(t * 7) * Math.sin(t * 2.3); luces.forEach((l, i) => { l.intensity = (i ? 0.55 : 0.8) * (1 + 0.05 * Math.sin(t * 6.1 + i * 2)); }); });
   w.handles.elcanoFuera = () => { if (!on) return; on = false; gone(g, 'elcano', 'mar1', 'mar2', 'mar3', 'mar4'); w.root.remove(root); for (const k of solid) eng.phys.removeKinematic(k); for (const b of block) eng.nav.removeAgent(b); for (const l of luces) { l.intensity = 0; l.pos.y = -999; } const it = w.it('elcano'); if (it) it.enabled = false; if (E.pose === 'bless') E.setPose(null); };
@@ -344,7 +343,7 @@ function bonifaz(g) {
 function mutamid(g) {
   if (g.world.handles.barca) return g.world.handles.barca; const w = g.world, H = w.handles, M = g.eng.M, src = g.eng.U2.quay({ len: 14 }).getObjectByName('boat'), o = new THREE.Group(), hull = src.clone(true), E = g.player; hull.position.set(0, 0, 0); hull.rotation.set(0, 0, 0); hull.traverse(q => { q.visible = true; }); o.add(hull);
   // a king does not sit on a plank
-  const cof = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.52), M.maderaClara), alf = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.014, 1.02), M.tela), coj = new THREE.Mesh(new THREE.SphereGeometry(0.31, 18, 10), mat(0x1c4a3c, 0.8)), her = new THREE.Mesh(new THREE.BoxGeometry(0.612, 0.05, 0.532), M.bronce); cof.position.set(0.12, 0.23, 0); her.position.set(0.12, 0.3, 0); coj.scale.set(1, 0.26, 0.9); coj.position.set(0.12, 0.42, 0); alf.position.set(0.3, 0.075, 0); for (const q of [cof, alf, coj, her]) { q.castShadow = q.receiveShadow = true; o.add(q); } w.root.add(o);
+  for (const [q, x, y, r] of [[w.P.alfombrilla(), 0.3, 0.07, 0], [w.P.arca({ w: 0.62, h: 0.32, d: 0.52 }), 0.12, 0.085, 0], [w.P.cojin(), 0.12, 0.365, 0.06]]) { q.position.set(x, y, 0); q.rotation.y = r; o.add(q); } w.root.add(o);
   const a = stand(g, 'mutamid', 'folk', [-34, -10, 90, -1.2], { seed: 35497, sex: 'm', name: 'Al-Mutamid', pose: 'sit' }); a.solid = false;
   { const cinta = new THREE.PlaneGeometry(0.09, 0.62, 2, 16), q = cinta.attributes.position; for (let i = 0; i < q.count; i++) { const v = 0.5 - q.getY(i) / 0.62; q.setZ(i, 0.05 * Math.sin(v * 5) - 0.1 * Math.sin(Math.min(1, v * 1.6) * Math.PI * 0.5) + 0.012 * Math.cos(q.getX(i) * 60)); q.setX(i, q.getX(i) * (1 - 0.3 * v) + 0.05 * Math.sin(v * 3.4)); q.setY(i, -v * 0.6); } cinta.computeVertexNormals(); const t = new THREE.Mesh(cinta, new THREE.MeshStandardMaterial({ color: 0xa08a55, roughness: 0.95, side: THREE.DoubleSide })); const G = new THREE.Group(); t.position.z = 0.02; G.add(t); G.rotation.y = 0.5; onBody(g, 'mutamid', G, [0.085, 0.17, -0.055], 'Head', { own: true }); }
   // bare feet under a long shirt, and the iron still on the left one

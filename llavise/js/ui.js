@@ -53,6 +53,8 @@ const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '', '# Hec
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
+// asking the window how wide it is makes the browser lay the page out, and writing in a drawing what it already says makes it paint it again: neither at every picture
+let VW = innerWidth, VH = innerHeight; addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; }); const put1 = (el, k, v) => { const w = el._put ??= {}; if (w[k] !== v) { w[k] = v; el.setAttribute(k, v); } };
 export class UI {
   constructor(eng) {
     this.eng = eng; this.root = byId('ui') ?? put(document.body, Object.assign(el('div'), { id: 'ui' })).lastChild;
@@ -293,6 +295,7 @@ export class UI {
     slider('Sensibilidad de la cámara', 'sens', 0.3, 2.5, 0.1, v => v.toFixed(1).replace('.', ',') + '×');
     seg('Letra más grande', null, 'textSize', [[0.85, 'Chica'], [1, 'Normal'], [1.2, 'Grande'], [1.4, 'Enorme']], () => this.applyOpts());
     rows.append(pares); toggle('Invertir eje vertical', null, ...opt('invertY')); toggle('Temblor de cámara', null, ...opt('shake')); toggle('Ir siempre andando', 'Mantén correr pa ir más deprisa', ...opt('walk'));
+    toggle('Ver la velocidad', 'Unos números arriba, por si va lento', ...opt('speed'));
     if (window.__desktop?.isFull) toggle('Pantalla completa', 'También con F11', () => window.__desktop.isFull(), v => window.__desktop.fullscreen(v));   // the Windows program: its own window, not the page
     else if (document.documentElement.requestFullscreen) toggle('Pantalla completa', null, () => !!document.fullscreenElement, v => { try { (v ? document.documentElement.requestFullscreen() : document.exitFullscreen())?.catch?.(() => {}); } catch (e) { /* not allowed here */ } });
     put(p.b, rows); put(p, put(el('div', 'p-foot'), this._btn('btn', 'Listo', close, { sfx: 'ui_back' })));
@@ -327,7 +330,15 @@ export class UI {
 
   // ------------------------------------------------------------------ HUD
   hud(on) { this.hudOn = !!on; this.hudEl.classList.toggle('on', this.hudOn); this.root.classList.toggle('hudon', this.hudOn); this._sync(); }
+  /** The hints are written for the keyboard. On a phone, or with a gamepad in the hands, they name what is there. */
+  mandos(text) {
+    const d = this.touch ? 'touch' : this.eng.input?.lastDevice; if (!text || d !== 'touch' && d !== 'pad') return text; const T = d === 'touch', tira = T ? 'el botón de la naranja' : 'el gatillo derecho', candil = T ? 'el botón del candil' : 'el botón de arriba', cap = s => s[0].toUpperCase() + s.slice(1);
+    if (T) for (const [re, act] of [[/\bF\b/, 'throw'], [/\(Q\)|\bQ: /, 'lamp']]) if (re.test(text)) { const b = document.querySelector(`[data-act=${act}]`); b?.classList.add('llama'); setTimeout(() => b?.classList.remove('llama'), 7000); }   // and the button itself beats for a while
+    return text.replace(/con F o con el botón derecho/g, `con ${tira}`).replace(/Mantén F o el botón derecho/g, `Mantén ${tira}`).replace(/F o botón derecho: apuntar y tirar/g, `${cap(tira)}: mantén pa apuntar, suelta pa tirar`).replace(/\bF: tirar una naranja/g, `${cap(tira)}: una naranja`).replace(/ \(F\)/g, ` (${tira})`)
+      .replace(/candil \(Q\)/g, T ? 'candil' : `candil (${candil})`).replace(/ \(Q\)/g, ` (${candil})`).replace(/\bQ: el candil/g, `${cap(candil)}: el candil`).replace(/\bC: (andar )?despacito/g, 'La palanca a medias: despacito').replace(/ \(C\)/g, ' (la palanca a medias)').replace(/Mantén Mayús pa correr/g, 'Mantén el gatillo izquierdo pa correr');
+  }
   objective(text) {
+    text = this.mandos(text);
     this._objective = text || null; if (!text) { this.objEl.classList.remove('on'); return; }
     if (this.objT.textContent !== text) { this.objT.textContent = text; this.objEl.classList.remove('new'); void this.objEl.offsetWidth; this.objEl.classList.add('new'); }
     this.objEl.classList.add('on');
@@ -343,7 +354,7 @@ export class UI {
     if (d === 'touch') k.replaceChildren(icon('hand')); else k.textContent = d === 'pad' ? 'X' : 'E';
   }
   toast(text, { sec = 3.2, sfx = null } = {}) {
-    const t = el('div', 'toast', text); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
+    const t = el('div', 'toast', this.mandos(text)); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, (this.eng.fast ? 0.3 : sec) * 1000);
   }
   /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
@@ -390,7 +401,7 @@ export class UI {
     if (front) { _v.applyMatrix4(cam.projectionMatrix); nx = _v.x; ny = _v.y; } else { const l = Math.hypot(vx, vy) || 1; nx = vx / l * 3; ny = (vy / l) * 3; }
     const on = front && Math.abs(nx) <= mx && Math.abs(ny) <= my;
     if (!on) { const k = Math.min(mx / (Math.abs(nx) || 1e-6), my / (Math.abs(ny) || 1e-6), 1); nx *= k; ny *= k; }
-    out.x = (nx * 0.5 + 0.5) * innerWidth; out.y = (-ny * 0.5 + 0.5) * innerHeight; out.ang = Math.atan2(-ny, nx); return on;
+    out.x = (nx * 0.5 + 0.5) * VW; out.y = (-ny * 0.5 + 0.5) * VH; out.ang = Math.atan2(-ny, nx); return on;
   }
   _hudTick(dt) {
     const br = this.eng.player?.breath; if (br) this.aliento.tick(this._paused ? 0 : dt, br);
@@ -399,7 +410,7 @@ export class UI {
       const p = typeof m.pos === 'function' ? m.pos() : m.pos; if (!p) { m.el.style.display = 'none'; continue; }
       const on = this._project(p, o), d = from.distanceTo(p); m.el.style.display = ''; m.el.classList.toggle('off', !on);
       const txt = d > 3 ? (m.t.textContent ? '  ' : '') + Math.round(d) + ' m' : ''; if (m.d.textContent !== txt) { m.d.textContent = txt; m.w = 0; }
-      if (!on) { m.w ||= m.el.offsetWidth; o.x = clamp(o.x, m.w / 2 + 8, innerWidth - m.w / 2 - 8); m.a.style.transform = `rotate(${(-o.ang).toFixed(3)}rad)`; }
+      if (!on) { m.w ||= m.el.offsetWidth; o.x = clamp(o.x, m.w / 2 + 8, VW - m.w / 2 - 8); m.a.style.transform = `rotate(${(-o.ang).toFixed(3)}rad)`; }
       m.el.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) translate(-50%,-8px)`; m.el.style.opacity = on ? String(clamp((d - 1.2) / 1.5)) : '1';
     }
     const aw = this._aw ?? []; let n = 0;
@@ -412,8 +423,8 @@ export class UI {
     for (let i = n; i < this.awares.length; i++) this.awares[i].el.style.display = 'none';
     const s = this._st; if (s.on) {
       s.light = damp(s.light, s.tl, 6, dt); s.alert = damp(s.alert, s.ta, 8, dt); const open = 0.16 + 0.84 * s.light, h = 13 * open, hot = s.alert > 0.66;
-      this.stLid.setAttribute('d', `M9 27Q27 ${(27 - h * 2).toFixed(1)} 45 27Q27 ${(27 + h * 2).toFixed(1)} 9 27Z`); this.stIris.setAttribute('r', (2 + 4.2 * open).toFixed(1)); this.stIris.setAttribute('fill', hot ? '#ff5a40' : s.light > 0.45 ? '#ffb45e' : '#9db8ff');
-      this.stIris.setAttribute('opacity', (0.45 + 0.55 * s.light).toFixed(2)); this.stRing.setAttribute('stroke-dashoffset', (150.8 * (1 - s.alert)).toFixed(1)); this.stRing.setAttribute('stroke', hot ? '#ff5a40' : '#ffb45e');
+      put1(this.stLid, 'd', `M9 27Q27 ${(27 - h * 2).toFixed(1)} 45 27Q27 ${(27 + h * 2).toFixed(1)} 9 27Z`); put1(this.stIris, 'r', (2 + 4.2 * open).toFixed(1)); put1(this.stIris, 'fill', hot ? '#ff5a40' : s.light > 0.45 ? '#ffb45e' : '#9db8ff');
+      put1(this.stIris, 'opacity', (0.45 + 0.55 * s.light).toFixed(2)); put1(this.stRing, 'stroke-dashoffset', (150.8 * (1 - s.alert)).toFixed(1)); put1(this.stRing, 'stroke', hot ? '#ff5a40' : '#ffb45e');
       const lab = s.alert > 0.98 ? 'Te han visto' : s.alert > 0.12 ? 'Te notan' : s.light < 0.3 ? 'A oscuras' : s.light < 0.6 ? 'En penumbra' : 'A la luz'; if (this.stL.textContent !== lab) { this.stL.textContent = lab; this.stL.style.color = hot ? '#ff7a62' : s.alert > 0.12 ? '#ffb45e' : s.light < 0.3 ? '#9db8ff' : '#efe7d6'; }
     }
   }

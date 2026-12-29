@@ -89,14 +89,24 @@ export default {
         await g.say('inside');
         g.music('sigilo'); g.objective('Sal de la luz', 'hide');
         // now they hunt: seen is caught
-        const route = ['inside', 'pool', 'gate', 'hide2', 'pool', 'inside'];
-        g.despawn('amolao', 'chiflo');
-        const a = g.enemy('amolao', 'amolao', 'plazaC', { route, sight: 13, run: 4.6, wait: 2.5, speed: 1.3 });
-        g.enemy('chiflo', 'chiflo', g.pt('plazaC').clone().add({ x: 0.8, y: 0, z: 0.6 }), { route: ['inside', 'hide2', 'gate', 'pool', 'inside'], sight: 10, run: 4.9, wait: 2, speed: 1.4 });
-        await g.until(() => g.world.inZone('dark', g.player.pos) && g.player.light < 0.3, { label: 'in the dark', bot: () => { g.eng.game.hint = { type: 'reach', pos: g.pt('hide') }; } });
-        g.eng.game.hint = null; g.objective('Quédate a oscuras hasta que se vayan', null);
+        const way = L => L.map(n => g.pt(n)), RA = way(['inside', 'pool', 'gate', 'hide2', 'pool', 'inside']), RC = way(['inside', 'hide2', 'gate', 'pool', 'inside']);
+        g.despawn('amolao', 'chiflo');   // they were in the street behind, and wait there until she is in the dark, so that she sees them come in; if she dawdles, they come all the same
+        const a = g.enemy('amolao', 'amolao', [-45, 0, -51.6], { sight: 13, run: 4.6, wait: 2.5, speed: 1.3 });
+        const c = g.enemy('chiflo', 'chiflo', [-44.6, 0, -47.6], { sight: 10, run: 4.9, wait: 2, speed: 1.4 });
+        let inside = false; const t1 = g.time, dark = () => g.world.inZone('dark', g.player.pos) && g.player.light < 0.3, enter = () => { if (inside) return; inside = true; for (const [e, R] of [[a, RA], [c, RC]]) { e.route = R; e.ri = 0; e.fsm.changeTo('patrol'); } };
+        await g.until(() => { if (g.time - t1 > 9) enter(); return dark(); }, { label: 'in the dark', bot: () => { g.eng.game.hint = { type: 'reach', pos: g.pt('hide') }; } });
+        g.eng.game.hint = null;
+        if (!inside) {
+          for (const e of [a, c]) { e.setPassive(true); e.walkSpeed = 2.3; } enter();
+          await g.cine(async () => { g.shot([-48.6, 1.15, -64.2], [-45, 1.5, -55], { fov: 40, move: [0.12, 0.05, 0] }); await g.wait(3.6); });
+          g.eng.cam.snap(Math.atan2(-45 - g.player.pos.x, -60 - g.player.pos.z)); a.walkSpeed = 1.3; c.walkSpeed = 1.4; for (const e of [a, c]) e.setPassive(false);
+        }
+        g.objective('Quédate a oscuras hasta que se vayan', null);
         g.say('pass', { free: true, cam: 'keep' });
-        await g.wait(34);
+        await g.wait(27);
+        // They give up, and are seen to go: out by the door they came in at, and only then is it over. Whoever steps into the light meanwhile is still caught
+        for (const [e, x] of [[a, -45.2], [c, -44.8]]) { e.route = []; e.home = g.pt([x, 0, -46]); e.homeYaw = 0; e.o.sweep = 0; e.walkSpeed = 2.1; }
+        const out = e => e.pos.z > -53.4 && e.state === 'patrol', t0 = g.time; await g.until(() => out(a) && out(c) || g.time - t0 > 24 && g.actors.alarm() < 0.3, { label: 'they go' });
         g.despawn('amolao', 'chiflo'); g.ui.lineOff?.(); g.music('arriba_noche');
       } },
 

@@ -1,4 +1,4 @@
-# Llavisé: estado a 29 de diciembre de 2026, 02:30
+# Llavisé: estado a 29 de diciembre de 2026, 12:30
 
 Para quien siga este trabajo, sea quien sea. Lo de siempre está en `HANDOFF.md`; esto es dónde estamos hoy.
 
@@ -6,16 +6,17 @@ Para quien siga este trabajo, sea quien sea. Lo de siempre está en `HANDOFF.md`
 
 | Dónde | Commit | Versión |
 | --- | --- | --- |
-| Los dos ordenadores (`Apps\Llavise\Llavise.exe`) | `338e2d22` | la última, y en el sobremesa también la anterior |
-| Móvil (la app la ofrece) | `0697563e` | 1.3, número 4 |
+| Los dos ordenadores (`Apps\Llavise\Llavise.exe`) | `71061c12` | la misma que la 1.6, y en el sobremesa también la anterior |
+| Móvil (la app la ofrece) | `71061c12` | 1.6, número 7 |
 | Artefacto para el móvil | uno viejo | cinco capítulos |
 
 Una versión nueva llega al móvil solo cuando el jugador lo dice.
 
-**Probado:** los 12 capítulos, ch03b, ch05b y ch12b con el jugador de prueba en alta y media, y ch01, ch03 y ch10 con los archivos del
-móvil: sin errores y sin saltos. La 1.3, en el Android emulado: pasar de la 1.0 a la 1.2 y a la 1.3 tocando, y empezar partida.
+**Probado (1.6):** los 16 capítulos con los archivos del móvil y con toque, y los 16 en alta (parte de ellos justo antes de entrar las
+30 caras de la calle), sin errores ni saltos; los 16 con el sonido puesto, cada tema en su sitio; en el Android emulado, pasar de la 1.4 a
+la 1.6 tocando, con la partida guardada y la música sonando antes de tocar la pantalla.
 
-**Sin probar:** un móvil de verdad, la calidad ultra, y el programa de Windows a mano. Nadie ha escuchado los sonidos de oído.
+**Sin probar:** un móvil de verdad, la calidad ultra, y el programa de Windows a mano. La música está medida; de oído, solo el jugador.
 
 ## Regla que costó cara
 
@@ -35,16 +36,14 @@ se vea el vacío. Lo miran, en `llavise/tools`: `suelos.mjs`, `vacios.mjs`, `agu
 
 | Rama | Qué | Falta |
 | --- | --- | --- |
-| `llavise-arreglos` | cajas grandes, paredes invisibles, láminas que se salen | los robots |
-| `llavise-tiendas` | cerrar los huecos por los que se ve el vacío | casi todos los capítulos |
-| `llavise-objetos` | objetos con Sculta, el cuarto de la Susona | sólidos y robots |
-| `llavise-cuerpos` | la ropa cosida puesta en cada persona | los hábitos, el sereno en móvil |
-| `llavise-sastre` | la ropa de Espe, el armiño del Inquisidor | la chaqueta primero |
-| `llavise-costura`, `llavise-modista` | Madeja, tejedores, La Vieja, el Candao, La Seño, El Chiflo | coser |
-| `llavise-caras`, `llavise-barbas`, `llavise-manos` | las 30 caras de la calle, pelos, tono de las manos | hornear |
-| `llavise-piel` | el pelo sin brillo de plástico | todo |
-| `llavise-ligero`, `llavise-mallas` | menos trabajo por imagen; Sierpes en media es lo más pesado del móvil | un fallo de lotes |
-| `llavise-caridad` | ch08b, La Caridad: se juega entero en baja | cuadros, sólidos, costuras con ch08 y ch09 |
+| `llavise-ligero` | menos trabajo por imagen | se junta `b786624a`; sigue con Sierpes en media |
+| `llavise-objetos` | objetos con Sculta | se junta `487519aa`; sigue con la segunda tanda |
+| `llavise-cuerpos` | mangas anchas, capas, coste de la tela en el móvil | mangas de Madeja lo primero |
+| `llavise-costura` | Madeja en cuatro capas y el logo de la Expo | esperar a cuerpos, robots, foto y vídeo |
+| `llavise-modista` | El Chiflo y los siguientes | esperar a costura |
+| `llavise-sastre` | la capa del Inquisidor, la capucha | mirarla con la luz del juego |
+| `llavise-caras` | la abuela y los cinco de La Caridad | empezar |
+| `llavise-barbas`, `llavise-manos`, `llavise-piel`, `llavise-mallas` | pelos, manos, brillo de la piel | parados |
 | `llavise-monipodio` | ch10b, el patio de Monipodio | montar el capítulo y jugarlo |
 | `llavise-estacion` | ch10c, la estación de Plaza de Armas | montar el capítulo y jugarlo |
 
