@@ -1,8 +1,19 @@
 {
+  "mangas": { "remedios_rebecas": 0.5 },
+  "manda": { "remedios_rebecas": 1 },
+  "tapa": { "irving": ["Thigh", "Calf"], "sereno_abrigo": ["Spine", "Pelvis", "Thigh", "Calf", "UpperArm", "Clavicle"] },
  "ortiz": ["ortiz_sotana", "ortiz_faja", "ortiz_manteo", ["ortiz_muceta", ["7f1c20"]]],
  "familiar": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
  "familiar+": ["oficialg_sotana", "oficialg_faja", "oficialg_muceta"],
  "benitez": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
  "remedios": ["remedios_vestido", "remedios_manton", "remedios_rebecas", "remedios_medallas"],
- "donjuan": ["donjuan_zapatos", "donjuan", "donjuan_capa"]
+ "donjuan": ["donjuan_zapatos", "donjuan", "donjuan_capa"],
+ "inquisidor": ["inquisidor_sotana", "inquisidor_faja", "inquisidor_manteo", "inquisidor_muceta"],
+ "paqui": ["paqui_piernas", "paqui_blusa", "paqui_falda", "paqui_chaqueta", "paqui_perdidos"],
+ "maese": ["siglo17_zapatos", "maese"],
+ "manara": ["siglo17_zapatos", "manara", "manara_capa"],
+ "valdesleal": ["siglo17_zapatos", "valdes", "valdes_capa"],
+ "sereno": ["sereno", "sereno_abrigo", "sereno_capa"],
+ "irving": ["irving", "irving_abrigo"],
+ "murillo": ["siglo17_zapatos", "murillo", "murillo_bata"]
 }
