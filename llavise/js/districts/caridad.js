@@ -264,7 +264,7 @@ export default {
       roofs(0.6, 0.6, 21.7, 13.2, 13.4); roofs(30.7, 0.6, 37.9, 13.2, 13.4); roofs(21.7, 0.6, 30.7, 2.45, 13.4); roofs(21.7, 11.35, 30.7, 13.2, 13.4); roofs(7, 13.6, 10.8, 45.7, 9.1); roofs(10.8, 13.6, 22.6, 16.6, 9.1); roofs(10.8, 28.3, 22.6, 30.9, 9.1); roofs(10.8, 42.5, 22.6, 45.7, 9.1); roofs(0.6, 13.4, 7, 50.3, 9.4); roofs(22.4, 19.4, 60.6, 32, 9.4); w.box('cal', [0.6, 3, 12.6], [22.7, 8, 25.7], 0, { nav: false }); w.box('cal', [38, 3, 0.6], [41.6, 8, 31.7], 0, { nav: false });
       o.lathe('ladrillo', 26.2, 13.5, CZ, [[5.2, 0], [5.2, 2.2], [5.4, 2.3], [5.4, 2.5]], 8).lathe('azulejoB', 26.2, 16, CZ, [[5.2, 0], [4.9, 1.4], [4.1, 2.7], [2.7, 3.8], [1.1, 4.4], [0.9, 4.4]], 24).lathe('cal', 26.2, 20.3, CZ, [[0.9, 0], [0.9, 1.7], [1.1, 1.8], [0.7, 2.4], [0, 3.1]], 8);
       const X = 34, Z = -0.6; o.box('ladrillo', X, 13, 2.2, 3.4, 8, 3.4, 'd').box('albero', X, 20.6, 2.2, 3.8, 0.4, 3.8); for (const s of [-1, 1]) for (const [dx, dz, sx, sz] of [[0, 1.72, 1.2, 0.06], [1.72, 0, 0.06, 1.2]]) o.box('negro', X + s * dx, 17.2, 2.2 + s * dz, sx, 2.4, sz); o.box('azulejoA', X, 21, 2.2, 2.6, 1.4, 2.6).lathe('azulejoB', X, 22.4, 2.2, [[1.7, 0], [1.3, 1.2], [0.5, 2.6], [0.12, 3.4], [0.2, 3.6], [0, 3.9]], 8); o.put();
-      vault(w, -24, -22, 82, 68, { y: 30, grates: 0, walls: false, seed: 11 });
+      vault(w, -24, -22, 82, 68, { y: 26, grates: 3, seed: 11 });
     }
 
     function points() {
@@ -310,7 +310,7 @@ export default {
       w.pickup('tile', 13.1, 17.9, 0, { codex: 'tile_ataud', n: 3 }); w.pickup('tile', 57.2, 18.6, 0, { codex: 'tile_rosales', n: 3 });
       stall(w, 'perdidos', 58.1, 27.2, -90, 4);
       // white lime throws all the light back: indoors the lanterns burn low, so that the walls keep their colour
-      for (const l of w.lamps) { const { x, y, z } = l.pos; if (x < 0 || y < 0) continue; l.intensity *= x > 37.9 && x < 47.6 && z < 12.7 ? 0.62 : x > 48 && z < 19.4 ? (y > 1.5 ? 0.6 : 1) : z > 19.8 && x > 22.9 ? 0.8 : z > 13 && x < 22.9 ? (x < 7 ? 0.55 : 0.75) : z > 13 ? 0.75 : x < 6.5 && z > 6.9 ? 0.8 : 1; }
+      for (const l of w.lamps) { const { x, y, z } = l.pos; if (x < 0 || y < 0) continue; l.intensity *= x > 37.9 && x < 47.6 && z < 12.7 ? (z > 5 && z < 8 ? 0.3 : 0.62) : x > 48 && z < 19.4 ? (y > 1.5 ? 0.6 : 1) : z > 19.8 && x > 22.9 ? 0.8 : z > 13 && x < 22.9 ? (x < 7 ? 0.42 : 0.75) : z > 13 ? 0.75 : x < 6.5 && z > 6.9 ? 0.8 : 1; }
     }
   },
 };
