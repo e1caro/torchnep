@@ -21,7 +21,7 @@ function needs(m) {
 
 export class Fichas {
   constructor(renderer) {
-    const u = renderer.capabilities; this.many = Math.max(4, Math.min(12, u.maxTextures - 4)); this.rows = new Map(); this.teams = []; this.n = 0; this.free = []; this.size = 256; this.data = new Float32Array(WIDE * 4 * this.size); this.table = this.sheet(); this.uTable = { value: this.table };
+    const u = renderer.capabilities; this.many = Math.max(4, Math.min(12, u.maxTextures - 5)); this.rows = new Map(); this.teams = []; this.n = 0; this.free = []; this.size = 256; this.data = new Float32Array(WIDE * 4 * this.size); this.table = this.sheet(); this.uTable = { value: this.table };
     // all the corners of a triangle carry the same number, so any of them may speak for it; Windows is slow unless it is the first
     const e = renderer.getContext().getExtension('WEBGL_provoking_vertex'); e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); this.grad = /[?&]grad=1/.test(location.search);
   }
@@ -40,9 +40,9 @@ export class Fichas {
   join({ m, col, sun, q }, key) {
     let best = null, less = 99; for (const t of this.teams) { if (t.key !== key) continue; const more = q.all.filter(x => !t.pics.includes(x)).length; if (t.n + more <= this.many && more < less) { best = t; less = more; } }
     const t = best ?? this.team(m, key, col); for (const x of q.all) if (!t.pics.includes(x)) t.pics[t.n++] = x;
-    if (!this.free.length && this.n === this.size) this.grow(); const r = { m, q, team: t, row: this.free.pop() ?? this.n++, v: new Float64Array(20).fill(NaN), sun }; this.rows.set(this.id(m, col, sun), r); this.write(r); return r;
+    if (!this.free.length && this.n === this.size && this.grow() === false) return null; const r = { m, q, team: t, row: this.free.pop() ?? this.n++, v: new Float64Array(20).fill(NaN), sun }; this.rows.set(this.id(m, col, sun), r); this.write(r); return r;
   }
-  grow() { const d = new Float32Array(this.data.length * 2); d.set(this.data); this.data = d; this.size *= 2; this.table.dispose(); this.table = this.uTable.value = this.sheet(); }
+  grow() { if (this.size >= 512) return false; const d = new Float32Array(this.data.length * 2); d.set(this.data); this.data = d; this.size *= 2; this.table.dispose(); this.table = this.uTable.value = this.sheet(); }
   team(m, key, col) {
     const pics = Array(this.many).fill(BLANK()), t = { key, col, pics, n: 0, mat: null }; this.teams.push(t); const M = t.mat = new THREE.MeshStandardMaterial({ name: 'ficha', side: m.side, shadowSide: m.shadowSide, alphaTest: m.alphaTest, depthTest: m.depthTest, depthWrite: m.depthWrite, depthFunc: m.depthFunc, blending: m.blending, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits,
       opacity: m.opacity, fog: m.fog, toneMapped: m.toneMapped, dithering: m.dithering, colorWrite: m.colorWrite, aoMapIntensity: m.aoMapIntensity, envMapIntensity: m.envMapIntensity, forceSinglePass: m.forceSinglePass, vertexColors: true });
@@ -70,9 +70,9 @@ function curve(x, z) { let a = Math.max(0, Math.min(1023, Math.round((x + 512) /
 function shader(s, many, grad) {
   const pick = (a, b) => b - a === 1 ? `return ${grad ? `textureGrad( fT[ ${a} ], u, x, y )` : `texture2D( fT[ ${a} ], u )`};` : `if ( i < ${a + b >> 1} ) { ${pick(a, a + b >> 1)} } else { ${pick(a + b >> 1, b)} }`;
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-    attribute float ficha; uniform highp sampler2D fTabla; varying vec2 vFu; flat varying vec4 fA; flat varying vec4 fB; flat varying vec2 fS; flat varying ivec4 fN;`)
+    uniform highp sampler2D fTabla; varying vec2 vFu; flat varying vec4 fA; flat varying vec4 fB; flat varying vec2 fS; flat varying ivec4 fN;`)
     .replace('#include <uv_vertex>', `#include <uv_vertex>
-    { int r = int( ficha + 0.5 ); vec4 c = texelFetch( fTabla, ivec2( 2, r ), 0 ), d = texelFetch( fTabla, ivec2( 3, r ), 0 ), e = texelFetch( fTabla, ivec2( 4, r ), 0 ); fA = texelFetch( fTabla, ivec2( 0, r ), 0 ); fB = texelFetch( fTabla, ivec2( 1, r ), 0 ); fN = ivec4( c ); fS = d.xy; vFu = e.xy * uv.x + e.zw * uv.y + d.zw; }`);
+    { int r = int( ficha + 0.5 ) & 511; vec4 c = texelFetch( fTabla, ivec2( 2, r ), 0 ), d = texelFetch( fTabla, ivec2( 3, r ), 0 ), e = texelFetch( fTabla, ivec2( 4, r ), 0 ); fA = texelFetch( fTabla, ivec2( 0, r ), 0 ); fB = texelFetch( fTabla, ivec2( 1, r ), 0 ); fN = ivec4( c ); fS = d.xy; vFu = e.xy * uv.x + e.zw * uv.y + d.zw; }`);
   s.fragmentShader = s.fragmentShader.replace('uniform vec3 diffuse;', '').replace('uniform vec3 emissive;', '').replace('uniform float roughness;', '').replace('uniform float metalness;', '')
     .replace('#include <common>', `#include <common>
     uniform sampler2D fT[ ${many} ]; uniform float fAo; varying vec2 vFu; flat varying vec4 fA; flat varying vec4 fB; flat varying vec2 fS; flat varying ivec4 fN;

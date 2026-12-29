@@ -10,6 +10,7 @@ import { juntaTodo, neutral, colours, juntos } from './juntos.js';
 import { quieto } from './quieto.js';
 import * as PLIEGO from './pliego.js';
 import { gentio } from './gentio.js';
+import { stride } from './zancada.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
 
@@ -168,7 +169,7 @@ export class Gfx {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); this.scene.add(this.hemi);
     const key = this.key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = Q.shadow > 0;
     key.shadow.mapSize.set(Q.shadow || 512, Q.shadow || 512); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04;
-    const sc = key.shadow.camera; sc.left = sc.bottom = -26; sc.right = sc.top = 26; sc.near = 1; sc.far = 110;
+    const sc = key.shadow.camera; sc.left = sc.bottom = -27; sc.right = sc.top = 27; sc.near = 1; sc.far = 110;
     this.scene.add(key, key.target);
     // a faint cool light that travels with the camera, so that whoever we follow is never a black cut-out in the dark
     this.hero = new THREE.PointLight(0xaebfe6, 0, 9, 1.4); this.scene.add(this.hero);
@@ -391,8 +392,7 @@ export class Gfx {
     if (this.glow) this.glow.material.uniforms.px.value = this.h * this.dpr * 0.5;
     if (focus) {
       // the key light and its shadow follow the player, snapped to texels so shadows do not swim
-      const t = this.key.target.position, texel = 52 / (Q.shadow || 1024);
-      t.set(Math.round(focus.x / texel) * texel, Math.round(focus.y / texel) * texel, Math.round(focus.z / texel) * texel);
+      const t = this.key.target.position; stride(t, focus, this.keyDir, this.key.shadow);
       this.key.position.copy(t).addScaledVector(this.keyDir, 60); this.key.target.updateMatrixWorld();
       this.assignLights(focus, dt);
     }
