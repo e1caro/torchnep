@@ -10,7 +10,7 @@
 // Shops of every century are pressed into the coils. What the chapter animates, and the places it reckons with, are left in w.handles.
 import * as THREE from 'three';
 import * as CH from '../chars.js';
-import { vault, stall, clutter, alacena } from './lib.js';
+import { vault, stall, clutter, alacena, tabla } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { Q, rng } from '../core.js';
 import { cuboid } from '../fino.js';
@@ -20,7 +20,7 @@ import { loadMap, buildReal, framed } from './real.js';
 const RAD = Math.PI / 180, TEAL = 0x54e0cc;
 const signMats = new Map();
 /** A painted (or lit) board with its own lettering, facing +Z. */
-export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', mano = 'romana', glow = 0, frame = true, both = false, ...o } = {}) {
+export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', mano = 'romana', glow = 0, frame = true, both = false, grueso = w >= 0.6 && !both ? 0.04 : 0, ...o } = {}) {
   const key = [text, w, h, bg, fg, mano, glow, both].join('|'); let mat = signMats.get(key);
   if (!mat) {
     const CW = Math.max(64, Math.min(1024, Math.round(w * 220))), CH = Math.max(24, Math.round(CW * h / w)), c = lienzo(CW, CH, (x, W, H) => {
@@ -29,7 +29,7 @@ export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: both ? THREE.DoubleSide : THREE.FrontSide, ...(glow ? { emissive: 0xffffff, emissiveMap: t, emissiveIntensity: glow } : {}) }); signMats.set(key, mat);
   }
-  const g = new THREE.Group(), f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); f.position.z = 0.045; g.add(f); return g;
+  const g = new THREE.Group(), f = new THREE.Mesh(grueso ? tabla(w, h, grueso) : new THREE.PlaneGeometry(w, h), mat); f.position.z = 0.045; g.add(f); return g;
 }
 
 /** The fire of a forge, 0.6 x 0.45: a glowing bed with black coals over it, close at the rim and open in the middle. */
@@ -143,12 +143,14 @@ export default {
     };
     /** A front on a hinge. dir -1: hinged at its left edge, 1: at its right. */
     const fold = (L, wd, id, dir = 1) => {
-      L.box('piedraHumeda', [wd, 8, 0.6], 0, 4, -1.9); const piv = G(), hs = K.house({ w: wd - 0.1, d: 1.2, floors: 2, style: 'feria', seed: ++seed, lit: 0.6, lantern: false }); hs.position.set(-dir * wd / 2, 0, -0.65); piv.add(hs); piv.name = 'fold' + id; piv.userData.dynamic = true;
+      L.box('piedraHumeda', [wd, 8, 0.6], 0, 4, -1.9); L.box('losa', [wd + 1.8, 0.02, 2.6], 0, -0.03, -1.2, { collide: false, edge: false, shadow: false }); const piv = G(), hs = K.house({ w: wd - 0.1, d: 1.2, floors: 2, style: 'feria', seed: ++seed, lit: 0.6, lantern: false }); hs.position.set(-dir * wd / 2, 0, -0.65); piv.add(hs); piv.name = 'fold' + id; piv.userData.dynamic = piv.userData.moves = true;
       const part = G(); part.add(piv); const h = L.add(part, dir * wd / 2, 0), o = h.dyn('fold' + id), [hx, hz] = L.at(dir * wd / 2, 0), [ex, ez] = L.at(dir * wd / 2, wd / 2);
-      H.folds.push({ id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd });
+      const [rx, rz] = L.at(0, -0.6), rest = { size: [wd - 0.2, 5, 1.1], pos: new THREE.Vector3(rx, 2.5, rz), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), L.f * Math.PI / 180) };
+      const f = {}; f.stand = on => { if (on && !f.k0) f.k0 = w.phys.addKinematic(rest.size, rest.pos, rest.quat); else if (!on && f.k0) { w.phys.removeKinematic(f.k0); f.k0 = null; } }; f.stand(true);      // solid in its place until it folds
+      H.folds.push(Object.assign(f, { id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd }));
     };
     const toldo = (x, z, len, width, rot = 0, y = 6.3) => w.add(P.toldoCalle({ len, width, y, seed: ++seed }), x, z, rot);
-    const sign = (L, text, lx, y, o, lz = 0.05) => L.add(letrero(text, o), lx, lz, 0, y);
+    const sign = (L, text, lx, y, o, lz = 0.05) => { L.add(letrero(text, { grueso: lz === 0.05 ? 0.09 : 0.04, ...o }), lx, lz, 0, y); if (lz !== 0.05 && y > 2) for (const s of [-1, 1]) L.box('cuerda', [0.018, 0.9, 0.018], lx + s * o.w * 0.4, y + o.h / 2 + 0.44, lz + 0.025, { collide: false }); };      // nailed to the wall; one that is not on a wall hangs from two ropes
     const wallLamp = (x, z, f, y = 3.1, o = {}) => { const p = P.farol({ kind: 'wall' }); for (const l of p.userData.lights ?? []) Object.assign(l, { range: 8 }, o); w.add(p, x, z, f, y); };
     /** A lamp on the real wall nearest to (x, z). */
     const farol = (x, z, o) => { const q = wall(x, z), [, , nx, nz] = axes(q.f); wallLamp(q.x + nx * 0.05, q.z + nz * 0.05, q.f[4], 3.1, o); };
@@ -163,7 +165,7 @@ export default {
       sign(L, 'ARGENTARIVS', 0, 4.35, { w: 3.6, h: 0.62, bg: '#d9d0bc', fg: '#7a2318', esp: 6, tallado: { luz: '#fff6e2', hondo: 'rgba(40,10,6,.6)' } }); sign(L, 'NO HAY SUELTO', 0, 0.55, { w: 1.5, h: 0.3, bg: '#e9e2cc', fg: '#222', mano: 'brocha' }, -1.09);
       L.add(P.cantaro({ kind: 'tinaja' }), -2, -3); L.point('vibio', 0, -2.4); L.point('vibioF', 0, 1.2, 180); } };
     const imprenta = { mat: 'cal', floor: 'barro', lintel: 'madera', trim: 'madera', fit(L, wd, h) {                 // 1605
-      L.add(P.forma('prensa'), -1, -2.35, 0, 0); L.block([1.1, 2, 0.5], -1, 1, -2.35); L.block([0.6, 1, 1.2], -1, 0.5, -1.9);
+      L.add(P.forma('prensa'), -1, -2.35, 0, 0); L.block([1.1, 2, 0.5], -1, 1, -2.35);
       const paper = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.95, side: THREE.DoubleSide }), g = G(); for (let j = 0; j < 2; j++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, wd - 1, 4).rotateZ(Math.PI / 2), M.cuerda); c.position.set(0, 0, -j * 1.1); g.add(c); for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), paper); p.position.set(-wd / 2 + 1 + i * (wd - 2) / 6, -0.26, -j * 1.1); p.rotation.y = 0.2 * Math.sin(i * 7 + j); g.add(p); } } L.add(g, 0, -1.1, 0, h - 0.5);
       L.add(P.forma('chibalete'), 1.7, -1.2); L.block([1.3, 1.0, 0.7], 1.7, 0.5, -1.2);
       sign(L, 'Baltasar · Impressor\nnuevas de mañana', 0, 4.3, { w: 3.6, h: 1.2, bg: '#e6d8b4', fg: '#2a1610', mano: 'gotica', mayus: '#9a2318' }); L.point('baltasar', 0.5, -2.1); L.point('baltasarF', 0.4, 1.3, 180); } };

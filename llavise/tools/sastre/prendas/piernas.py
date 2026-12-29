@@ -1,6 +1,6 @@
 """Women's legs under a skirt: stockings and court shoes with a block heel. The common bodies wear trousers and a man's lace-ups, so whoever wears a skirt of ours needs both.
 The leg is that of the mannequin, measured ring by ring down to the ankle; the foot inside the shoe is drawn (its bones are those of the common skeleton: ankle 10 cm up, which is a heel of 3.5 cm). Hard and close things, so nothing is draped.
-  python piernas.py <body.npz> <folder of drapes> <name> stocking:colour leather:colour[:sole colour] [heel=.035]      orden 0, clase fija"""
+  python piernas.py <body.npz> <folder of drapes> <name> stocking:colour leather:colour[:sole colour] [tacon=.035] [correa=4.4]      orden 0, clase fija"""
 import sys, os, json; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import numpy as np; from PIL import Image; from scipy.interpolate import PchipInterpolator as Pchip
 from cuerpo import Cuerpo, cerca
@@ -67,18 +67,26 @@ class Pierna:
         k = 1.0; W = s.al(esp(aS) + .0012 * np.sign(esp(aS) - .08) * suave(.11, .14, np.abs(esp(aS) - .08)), esp(ws(aS), -1) * 1.03, esp(ys(aS))); o.append((fuera(rejilla(np.stack([W + UP * .001, W - UP * .0036])), c), 2)); b = W - UP * .0036; M = np.stack([b[:mid + 1], np.r_[b[:1], b[:mid - 1:-1]]]); M[1, -1] = b[mid]; o.append((fuera(rejilla(M, False), c), 2))
         m = (14, 8, 5)[i]; a = np.linspace(0, 1, m); aa = -.0535 + .053 * np.r_[(1 - np.cos(a * np.pi / 2))]; top = s.al(np.r_[aa[::-1], aa[1:]], np.r_[ws(aa[::-1]), -ws(aa[1:])], ys(np.r_[aa[::-1], aa[1:]]) - .0030); bot = s.al(np.r_[aa[::-1], aa[1:]] * .86 - .004, np.r_[ws(aa[::-1]), -ws(aa[1:])] * .86, 0 * np.r_[aa[::-1], aa[1:]] + .0004); mid_ = (top + bot) / 2 + (bot - top) * 0; mid_ += un((mid_ - mid_.mean(0)) * [1, 0, 1]) * -.0012; H = np.stack([top, mid_, bot] if i == 0 else [top, bot]); o.append((fuera(rejilla(H), H.mean((0, 1))), 1)); return o
 
+    def correa(s, i, t0, dt=.30):
+        """a strap over the instep, buttoned on the outside: where rings t0 to t0 + dt of the foot are"""
+        n = (15, 9, 5)[i]; g = np.linspace(-1.62, 1.62, n); q = np.linspace(0, 1, 3 if i == 0 else 2); al = lambda d: s.pie(HORMA, 2, g, d, t0)[0]
+        A = [s.pie(HORMA[:int(np.ceil(t0 + dt)) + 2], 2, g, d, t0 + dt * v)[0] for v, d in ((0, .0020), (.12, .0052), (.88, .0052), (1, .0020))]; P = np.stack(A); X, N, T, U = rejilla(P, False); c = s.pie(HORMA, 2, g, 0., t0)[0].mean(0); X, N, T, U = fuera((X, N, T, U), c - UP * .05); o = [((X, N, T, U), 1)]
+        if i < 2:   # its button
+            k = int(round((1.18 + 1.62) / 3.24 * (n - 1))); a, b = P[1, k], P[2, k]; m = (a + b) / 2; e = un(b - a); nn = un(np.cross(P[1, k] - P[1, k - 1], e)); nn *= np.sign((nn * (m - c)).sum()); f = np.cross(nn, e); w = np.linspace(0, 2 * np.pi, (8, 5)[i], endpoint=False); R = np.cos(w)[:, None] * e + np.sin(w)[:, None] * f; B = np.stack([m + R * .0044, m + R * .0040 + nn * .0022, m + R * .0008 + nn * .0028]); o.append((fuera(rejilla(B), m - nn * .01), 3))
+        return o
+
     def pesos(s, X, media):
         n = s.n; a = (X - s.a0) @ s.h; W = np.zeros((len(X), len(s.C.nombres))); W[:, n['L_Toe0']] = suave(.112, .158, a) * suave(.090, .060, X[:, 1]); W[:, n['L_Foot']] = 1 - W[:, n['L_Toe0']]
         if media: h, w, _ = cerca(X, s.C.X, s.C.F); w0 = (s.C.W[s.C.F[h]] * w[..., None]).sum(1); w0 /= w0.sum(1, keepdims=True); t = suave(.215, .185, X[:, 1])[:, None]; pan = suave(.080, .160, X[:, 1])[:, None]; f = W * (1 - pan); f[:, n['L_Calf']] += pan[:, 0]; W = w0 * (1 - t) + f * t
         return W
 
 
-def fichero(C, sale, nombre, telas, tacon=.035):
+def fichero(C, sale, nombre, telas, tacon=.035, correa=0.):
     P = Pierna(C, tacon); o = f'{sale}/{nombre}'; os.makedirs(o, exist_ok=True); R = 64; Image.fromarray(np.dstack([np.full((R, R), v, np.uint8) for v in (128, 128, 255)])).save(o + '/n.png'); Image.fromarray(np.full((R, R), 255, np.uint8)).save(o + '/ao.png'); nom = list(C.nombres); esp = np.array([nom.index(q.replace('_L_', '_R_') if '_L_' in q else q.replace('_R_', '_L_')) for q in nom])
     meta = dict(nombre=nombre, clase='fija', orden=0, telas=telas, huesos=nom, rest=C.rest.swapaxes(1, 2).reshape(len(C.rest), 16).tolist(), padre=C.par.tolist(), niveles=[], mm=1.)
     for i in range(3):
         A = {k: [] for k in ('pos', 'nor', 'uv0', 'uv1', 'col', 'jo', 'we', 'idx')}; b = 0
-        for (X, N, T, U), z in [(P.media(i), 0)] + P.zapato(i):
+        for (X, N, T, U), z in [(P.media(i), 0)] + P.zapato(i) + (P.correa(i, correa) if correa else []):
             W = P.pesos(X, z == 0)
             for m in (1, -1):
                 w = W if m > 0 else W[:, esp]; j = np.argsort(-w, 1)[:, :4]; w4 = np.take_along_axis(w, j, 1); w8 = np.floor(w4 / w4.sum(1, keepdims=True) * 255 + .5).astype(int); w8[:, 0] += 255 - w8.sum(1); j = np.where(w8 > 0, j, 0); ao = 255 * (.60 + .40 * suave(-.004, .040, X[:, 1])) * (np.where(X[:, 1] > .55, .75, 1) if z == 0 else 1)
@@ -90,4 +98,4 @@ def fichero(C, sale, nombre, telas, tacon=.035):
 
 
 if __name__ == '__main__':
-    c, d, nom, me, cu, *r = sys.argv[1:]; me, cu = me.split(':'), cu.split(':'); fichero(Cuerpo(c, 'reposo'), d, nom, [dict(tela=me[0], color=me[1], relieve=.15, brillo=.5), dict(tela='cuero', color=cu[1], relieve=.25, brillo=.36), dict(tela='cuero', color=cu[2] if len(cu) > 2 else '1c1512', relieve=.4)], **{q.split('=')[0]: float(q.split('=')[1]) for q in r})
+    c, d, nom, me, cu, *r = sys.argv[1:]; me, cu = me.split(':'), cu.split(':'); fichero(Cuerpo(c, 'reposo'), d, nom, [dict(tela=me[0], color=me[1], relieve=.15, brillo=.5), dict(tela='cuero', color=cu[1], relieve=.25, brillo=.36), dict(tela='cuero', color=cu[2] if len(cu) > 2 else '1c1512', relieve=.4), dict(tela='cuero', color='c9b48a', relieve=.05, brillo=.3)], **{q.split('=')[0]: float(q.split('=')[1]) for q in r})

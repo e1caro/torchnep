@@ -19,7 +19,7 @@ export const COMIDA = {
   boquerones: { n: 'Cartucho de boquerones', d: 'Enteros, por la cola, de un bocao. Quien los come así tira naranjas más lejos.', cost: 3, ef: 'hierro', t: 300, bites: 'pppp', alto: 0.12, trozo: [0.75, 3, 0.6], col: 0xd6a252, grito: '¡Boquerones, que esta mañana estaban hablando!', hot: 1 },
   milhoja: { n: 'Milhoja de merengue', d: 'Se deshace. Pisas como por encima de una nube.', cost: 3, ef: 'callao', t: 300, bites: 'fff', col: 0xfff6e4, grito: 'Una milhoja. Con cuidao, que mancha y no se arrepiente.' },
   roscon: { n: 'Roscón', d: 'Trae un rey o trae un haba. Con el rey te toca la corona; con el haba, lo pagas.', cost: 4, ef: 'sorpresa', bites: 'ffff', col: 0xe8b464, grito: 'Un roscón. Aquí es seis de enero siempre que haya hambre.' },
-  cafe: { n: 'Un cortao', d: 'Se te abren los ojos: ves dónde brilla lo que hay por el suelo.', cost: 1, ef: 'ojos', bites: 'ssss', grito: 'Un cortao. Cortao del to.', hot: 1, verbo: 'Beber' },
+  cafe: { n: 'Un cortao', d: 'Se te abren los ojos: ves dónde brilla lo que hay por el suelo.', cost: 1, ef: 'ojos', bites: 'ssss', labio: 0.051, grito: 'Un cortao. Cortao del to.', hot: 1, verbo: 'Beber' },
   altramuces: { n: 'Altramuces', d: 'Chochitos con su sal. No hacen na, pero entretienen a cualquiera que te mire.', cost: 1, ef: 'recato', t: 150, bites: 'pppp', alto: 0.1, col: 0xf2cc4a, grito: '¡Altramuces! Las cáscaras, al suelo, como Dios manda.' },
   calentitos: { n: 'Calentitos', d: 'Recién cortaos de la rueda. Entra el calor y sale la cuerda: corres una mijita más.', cost: 2, ef: 'cuerda', t: 240, bites: 'pppp', trozo: [0.9, 3, 0.9], col: 0xd89a44, grito: '¡Calentitos! ¡Que la rueda no espera!', hot: 1 },
 };

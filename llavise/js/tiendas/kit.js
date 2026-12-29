@@ -136,7 +136,7 @@ export function rotulo(b, text, { w = 3, h = 0.6, bg = '#143026', fg = '#e8c878'
     if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } if (line) { marco(c, H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.028, fg, { esquina: 'muesca', semilla: text }); }
     const suelta = mano === 'ligada', o = { mano, col: fg, oro, max: W * 0.86, sombra: { x: 4, y: 6, col: 'rgba(0,0,0,.6)' }, gasto: 'oro', k: 0.5 }; escribe(c, text, W / 2, H * (sub ? suelta ? 0.53 : 0.55 : suelta ? 0.68 : 0.7), H * (sub ? 0.36 : 0.42), o);
     if (sub) escribe(c, sub.toUpperCase(), W / 2, H * 0.84, H * 0.115, { col: fg, max: W * 0.84, esp: 12, pelos: 0, gasto: 'oro', k: 0.4 }); }, { rough, glow, alpha: !bg });
-  b.put(m, quad(w, h), x, y + h / 2, z, 0, ry); return b;
+  if (bg) b.at(x, y, z, ry, () => b.box('madera', w - 0.004, h - 0.004, 0.045, 0, 0.002, -0.024)); b.put(m, quad(w, h), x, y + h / 2, z, 0, ry); return b;      // a board: wood behind the paint
 }
 
 // ------------------------------------------------------------------ furniture

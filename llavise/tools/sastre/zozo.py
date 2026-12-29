@@ -2,7 +2,7 @@
   bash zozo.sh zozo.py <body.npz> <file>.<garment> <folder> 14 .8          first stage, from the table to the body: <folder>/<garment>_0.npz
   bash zozo.sh zozo.py <body.npz> <file>.<garment> <folder> 14 .35 fino    second stage, half the distance between points: <folder>/<garment>.npz, the same file as drapea.py
 With the solver's own Python (Windows), which writes only inside the solver's folder: <folder>, TEMP and TMP must be there.
-State: a trial, cose.py is still the one the shop uses. Good for the cassock and the long cape; the short cape does not finish in three minutes. 'goma' and stiffer cloth for some pieces are not passed on, and a seam does not bend like cloth.
+State: a trial, cose.py is still the one the shop uses. The cassock and the long capes finish (112 to 187 s) without a single cut on Ortiz, the short cape does not in three minutes. In the game: Ortiz's long cape gains wide folds when walking and its sides flare out when standing; the Inquisitor's, wider, has more folds than the light mesh and the game's knots can follow, and its edges look torn. cose.py's steps on the spot, begun from a drape of this one, push the cape through itself. 'goma' and stiffer cloth for some pieces are not passed on, and a seam does not bend like cloth. RIGOR=1: the first fall with the cloth's own stiffness, not 12 times that.
 It will not start from crossed cloth. So the pieces wait as on a table: fronts flat before the body, backs flat behind it, what is rolled round a limb where the pattern puts it, a little wider; stitches pull them together
 without weight round a body 15 mm thinner, which then grows to its size, and only then does the cloth fall. G.meta['mesa'] = {piece: 'delante' | 'detras' | 'tubo' | function(P) -> places} says where each piece waits; G.meta['sube'] = how much higher than it is worn (a seam that runs along the arm must close above it)."""
 import importlib, os, sys, time, numpy as np
@@ -86,7 +86,7 @@ def acaba(C, G, prev, M, y, cae=.35, nombre='sastre2'):
     from frontend import App
     T_ = telas(); t0 = time.time(); m0 = {**M, 'W': np.arange(len(M['V'])), 'T': M['TV']}; F, Y = parte4(m0, y); w, X = parte4(M, np.zeros((M['W'].max() + 1, 3))); Y = Y[F['W']]; M = {**F, 'W': w['W'], 'T': w['T']}
     app = App.create(nombre); sc = app.scene.create(); app.asset.add.tri('ropa', Y, M['TV']); o = sc.add('ropa'); u, k = np.unique(M['W'], return_index=True); n = hilos(np.c_[k[M['W']], np.arange(len(M['W']))], app, o); viste(o, G, M, T_)
-    fijos = quieto(app, sc, C, prev); X = np.stack([np.bincount(M['W'], Y[:, k]) for k in range(3)], 1) / np.bincount(M['W'])[:, None]; agarra(o, G, C, M, X, Y, 0)
+    fijos = quieto(app, sc, C, prev, junto_a=y); X = np.stack([np.bincount(M['W'], Y[:, k]) for k in range(3)], 1) / np.bincount(M['W'])[:, None]; agarra(o, G, C, M, X, Y, 0)
     f = monta(sc, {'ropa': Y, 'cuerpo': C.X, **{n: p['X'] for n, p in prev.items()}}, {'cuerpo', *prev})
     if f is None:
         for q in fijos: q.param.set('allow-existing-intersection', 1.)
@@ -94,19 +94,30 @@ def acaba(C, G, prev, M, y, cae=.35, nombre='sastre2'):
     print(f'{G.n}: {len(Y)} points, {n} stitches, built in {time.time() - t0:.0f} s', flush=True); s = app.session.create(f); s.param.set('fps', 20).set('frames', max(1, int(cae * 20))).set('dt', .01); s = s.build(); t1 = time.time(); s.start(blocking=True); Y, fr = s.get.vertex(); print(f'{G.n}: frame {fr}, finished {s.finished()}, {time.time() - t1:.0f} s of solver', flush=True); return M, Y[np.asarray(f._map_by_name['ropa'], int)]
 
 
-def viste(o, G, M, T_):
+def viste(o, G, M, T_, rigor=1.):
+    """rigor: how many times stiffer than its cloth, so that wide folds form first"""
     t = [T_[p.tela] if isinstance(p.tela, str) else p.tela for p in G.p.values()]; a = np.bincount(M['pz'], minlength=len(t)); med = lambda f: float(sum(f(q) * w for q, w in zip(t, a)) / a.sum()); peso = med(lambda q: q['peso'])
     U = M['V'][M['TV']]; g = G.meta.get('goma'); U = U * g(G, {**M, 'U': U})[:, None, :] if g else U; o.set_uv(list(U.astype(np.float32))); o.set_rest_vert_anim([0.], [np.c_[M['V'], np.zeros(len(M['V']))]])   # set_uv only tells where the thread runs; without this line the cloth would keep the shape it starts with
-    o.param.set('density', peso).set('young-mod', med(lambda q: (q['ku'] + q['kv']) / 2) / peso).set('poiss-rat', .2).set('bend', med(lambda q: sum(q['b']) / 2) / peso / 1.28e-5).set('friction', med(lambda q: q['mu'])).set('contact-gap', .001).set('bending-damping', .02).set('deformation-damping', .002)
+    o.param.set('density', peso).set('young-mod', med(lambda q: (q['ku'] + q['kv']) / 2) / peso).set('poiss-rat', .2).set('bend', rigor * med(lambda q: sum(q['b']) / 2) / peso / 1.28e-5).set('friction', med(lambda q: q['mu'])).set('contact-gap', .001).set('bending-damping', .02).set('deformation-damping', .002)
 
 
-def ligera(d, n, p):
-    """a layer already worn, light: the solver builds all that stands still anew at every step, so its triangles cost more than the cloth's. The first cut has a quarter of them; it takes the places of the finer one"""
-    f = f'{d}/{n}_0.npz'
-    if not os.path.exists(f): return p
-    z = np.load(f)
-    if len(p['T']) != 4 * len(z['T']): return p
-    m = len(z['X']); return dict(X=p['X'][:m], T=z['T'])
+def ligera(p, h=.013):
+    """a layer already worn, light: the solver builds all that stands still anew at every step, so its triangles cost more than the cloth's. Each piece is cut again with points h apart, taken from those it has; seams keep the same points on both sides"""
+    from patron import tri, poisson
+    V, W, X = p['V'], p['W'], p['X']; k = np.r_[0, np.cumsum(p['bn'])]; bor = {}; T = []; toma = set(); deja = set()
+    for i, n in enumerate(p['bordes']): bor.setdefault(str(n).split('.')[0], []).append(p['bi'][k[i]:k[i + 1]])
+    for n, (o, m) in zip(p['piezas'], p['of']):
+        lazo = []
+        for L in bor[str(n)]:
+            s = 0; w = W[L]
+            for j in range(len(L) - 1):   # along the edge: a point is kept if the other side kept it, or once the way since the last one is long enough
+                s += np.linalg.norm(V[L[j]] - V[L[j - 1]]) if j else 0
+                if j == 0 or w[j] in toma or (w[j] not in deja and s > .75 * h): lazo.append(L[j]); toma.add(w[j]); s = 0
+                else: deja.add(w[j])
+            toma.add(w[-1])
+        lazo = np.array(lazo); den = np.setdiff1d(np.arange(o, o + m), np.concatenate(bor[str(n)])); P = V[den]; g = poisson(P / h, lambda q: np.ones(len(q)), len(P)) * h if len(P) else P; j = cKDTree(P).query(g)[1] if len(P) else []
+        q = np.r_[lazo, den[j]] if len(P) else lazo; D = cKDTree(V[lazo]).query(V[q])[0]; q = q[np.r_[np.ones(len(lazo), bool), D[len(lazo):] > .5 * h]]; t = tri(V[q] / h, V[lazo] / h); T.append(W[q[t]])
+    T = np.vstack(T); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]; return dict(X=X, T=T)
 
 
 def asoma_(C):
@@ -114,11 +125,15 @@ def asoma_(C):
     w = C.grupo('Neck', 'Hand', 'Finger'); return C.F[(w[C.F] > .5).all(1) & (C.X[C.F][:, :, 1] < C.J['Neck'][1] + .10).all(1)]
 
 
-def quieto(app, sc, C, prev, cuerpo=True, sobre=0.):
-    """what is worn below does not move. sobre: distance kept from it"""
+def quieto(app, sc, C, prev, cuerpo=True, sobre=0., junto_a=None):
+    """what is worn below does not move. sobre: distance kept from it; junto_a: only what lies within 7 cm of these points"""
+    K = None if junto_a is None else cKDTree(junto_a)
     o = []
     for n, x, F in ([('cuerpo', C.X, asoma_(C) if len(prev) else C.F)] if cuerpo else []) + [(n, p['X'], p['T']) for n, p in prev.items()]:
-        F = llenas(F, x); u, k = np.unique(F, return_inverse=True); app.asset.add.tri(n, np.asarray(x)[u], k.reshape(-1, 3)); q = sc.add(n); q.param.set('friction', .5).set('contact-gap', .001).set('contact-offset', sobre); q.pin(); o.append(q)
+        F = llenas(F, x)
+        if K is not None: F = F[K.query(np.asarray(x)[F].mean(1), distance_upper_bound=.07)[0] < .07]
+        if not len(F): continue
+        u, k = np.unique(F, return_inverse=True); app.asset.add.tri(n, np.asarray(x)[u], k.reshape(-1, 3)); q = sc.add(n); q.param.set('friction', .5).set('contact-gap', .001).set('contact-offset', sobre); q.pin(); o.append(q)
     return o
 
 
@@ -158,8 +173,8 @@ def corre(C, G, prev, h=.007, cae=1.6, cierra=.5, nombre='sastre', junto=1.):
     for n, (o, m) in M['of'].items(): X[o:o + m] = pon[n](V[o:o + m])
     app = App.create(nombre); sc = app.scene.create()
     if not prev: app.asset.add.tri('cuerpo', fl, llenas(C.F, fl, C.X))
-    app.asset.add.tri('ropa', X, TV); o = sc.add('ropa'); esq = hilos(np.vstack([np.c_[a, b] for a, b in M['costuras']]), app, o); viste(o, G, M, T_); o.param.set('stitch-stiffness', junto).set('friction', .03)   # while it is sewn everything slides: with friction a seam stays caught on the hip
-    if prev: fijos = quieto(app, sc, C, prev, sobre=.0025); fl = C.X
+    app.asset.add.tri('ropa', X, TV); o = sc.add('ropa'); esq = hilos(np.vstack([np.c_[a, b] for a, b in M['costuras']]), app, o); viste(o, G, M, T_, float(os.environ.get('RIGOR', G.meta.get('rigor', 12.)))); o.param.set('stitch-stiffness', junto).set('friction', .03)   # while it is sewn everything slides: with friction a seam stays caught on the hip
+    if prev: fijos = quieto(app, sc, C, prev, sobre=.0035); fl = C.X
     else: b = sc.add('cuerpo'); b.param.set('friction', .4).set('contact-gap', .001); b.pin().move_to(C.X, cierra, cierra + .4); fijos = [b]
     agarra(o, G, C, M, M['X'], X, cierra)
     f = monta(sc, {**{n: X[o:o + m] for n, (o, m) in M['of'].items()}, 'cuerpo': fl, **{n: p['X'] for n, p in prev.items()}}, {'cuerpo', *prev})
@@ -176,7 +191,7 @@ def guarda(d, n, G, M, x, **k):
 
 
 if __name__ == '__main__':
-    cuerpo, que, d = sys.argv[1:4]; h = float(sys.argv[4]) / 1000 if len(sys.argv) > 4 else .014; cae = float(sys.argv[5]) if len(sys.argv) > 5 else .8; fino = len(sys.argv) > 6; C = Cuerpo(cuerpo, 'reposo'); mod, fn = que.split('.'); G = getattr(importlib.import_module(mod), fn)(C); c = G.meta.get('capas', []); todo = {n: dict(np.load(f'{d}/{n}.npz', allow_pickle=False)) for n in c}; C.debajo = np.vstack([C.X[:0]] + [p['X'] for p in todo.values()]); C.puesto = todo; prev = {n: ligera(d, n, p) for n, p in todo.items()}
+    cuerpo, que, d = sys.argv[1:4]; h = float(sys.argv[4]) / 1000 if len(sys.argv) > 4 else .014; cae = float(sys.argv[5]) if len(sys.argv) > 5 else .8; fino = len(sys.argv) > 6; C = Cuerpo(cuerpo, 'reposo'); mod, fn = que.split('.'); G = getattr(importlib.import_module(mod), fn)(C); c = G.meta.get('capas', []); todo = {n: dict(np.load(f'{d}/{n}.npz', allow_pickle=False)) for n in c}; C.debajo = np.vstack([C.X[:0]] + [p['X'] for p in todo.values()]); C.puesto = todo; prev = {n: ligera(p) if not fino and len(p['T']) > 30000 else p for n, p in todo.items()}; print('still:', {n: len(p['T']) for n, p in prev.items()}, 'triangles')
     if not fino:   # first stage: from the table to the body
         M, Y, s, X0 = corre(C, G, prev, h, cae); W = M['W']; w = np.bincount(W); y = Y['ropa']; x = np.stack([np.bincount(W, y[:, k]) for k in range(3)], 1) / w[:, None]; print('seams open by', np.percentile(np.linalg.norm(y - x[W], axis=1), [50, 99, 100]).round(4), 'm'); guarda(d, G.n + '_0', G, M, x, Y=y)
     else:   # second stage, in its own process: half the distance between points

@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'; const { chromium } = await import(process.e
 const base = process.env.BASE ?? 'http://127.0.0.1:8801', out = process.env.OUT ?? 'out/aguas', b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--mute-audio'] });
 mkdirSync(out, { recursive: true });
 for (const s of process.argv.slice(2)) { const [ch, beat] = s.split(':'), p = await b.newPage({ viewport: { width: 960, height: 600 } }); p.on('pageerror', e => console.log(ch, 'ERR', String(e).slice(0, 200)));
-  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=med&rays=1`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=med&rays=1&lote=0`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 60000 }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const e = window.__llavise, w = e.world, V = w.waters.map((q, i) => ({ i, y: q.mesh.position.y, x0: q.x0, z0: q.z0, x1: q.x1, z1: q.z1, round: q.mesh.geometry.type === 'CircleGeometry', on: q.mesh.visible, pts: [] })).filter(v => v.on);
       for (const v of V) { const W = v.x1 - v.x0, D = v.z1 - v.z0, cx = (v.x0 + v.x1) / 2, cz = (v.z0 + v.z1) / 2, o = 0.035, n = v.round ? 48 : 0;
         if (n) for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, R = W / 2 + o; v.pts.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]); }

@@ -109,8 +109,7 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
-  w.add(w.P.escombros({ rx, rz, h, seed }), x, z, 0);
-  w.blocker([rx * 2, 2.4, rz * 2], [x, 1.2, z]);
+  w.add(w.P.escombros({ rx, rz, h, seed, solid: true }), x, z, 0);
 }
 
 // ---------- what only the candil shows ----------
@@ -293,7 +292,7 @@ export default {
     w.add(P.vela({ n: 7, seed: 4 }), -11.9, -34.0, 0, F); w.add(P.vela({ n: 5, seed: 8 }), -5.2, -33.5, 0, F); w.add(P.maceta({ kind: 'floor', seed: 9 }), -11.9, -36.0, 0, F); w.lamp([-8.6, F + 2.6, -38.4], { intensity: 0.8, range: 8, halo: false }); w.lamp([-11.6, F + 2.3, -38.9], { intensity: 1.3, range: 7, halo: false }); w.add(P.manta({ kind: 'lana', seed: 4 }), -8.7, -38.2, 84, F + 0.012); w.add(P.manta({ kind: 'tela', seed: 2 }), -7.0, -39.5, 12, F + 0.012); w.add(P.arca({ w: 1.15, d: 0.5, h: 0.56, seed: 5 }), -11.0, -33.45 + 0.02, 180, F);
     // the door that is not shown: behind a skin of whitewash
     w.door('oculta', K.door({ w: 1.3, h: 2.35, kind: 'plank', frame: 'piedra', t: 0.6 }), -4.2, -38, -90, { y: F, locked: true, script: true, inward: true, swing: 1.6 });
-    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 3.0), M.cal); skin.position.set(-4.56, F + 1.6, -38); skin.receiveShadow = true; w.root.add(skin);
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 3.0), M.cal); skin.position.set(-4.56, F + 1.6, -38); skin.receiveShadow = true; w.root.add(skin); skin.userData.solid = w.phys?.addKinematic?.([0.34, 3.2, 1.7], skin.position.clone(), new THREE.Quaternion());      // solid while it is there
     secret(w, 'puerta', 'puerta', -4.76, F + 1.4, -38, -90, { sx: 2.3, sy: 2.8, r: 6 }); secret(w, 'rey', 'rey', -9.6, F + 2.2, -33.03, 180, { sx: 1.3, r: 6 }); secret(w, 'flechaCasa', 'flecha', -4.52, F + 1.75, -41.4, -90, { r: 6 });
 
     // ===== Las covachas: low dark cells. The marks say which way. Rows z: N -50..-42.6, middle -42..-34, S -33.4..-26
@@ -337,7 +336,7 @@ export default {
       { const out = { nav: false, edge: false }, Y0 = 0; w.box('piedra', [3.6, T - 0.5, 6.7], [X, (T - 0.5) / 2, 29.3], 0, out); for (const [a, b, c, d] of [[31.2, 26.7, 104, 92], [61.9, -12, 104, 26.7], [31.2, 6, 50.5, 26.7]]) w.ground('tierra', a, b, c, d, Y0, out); for (const [a, d, x, z] of [[0.5, 104, 104, 40], [0.5, 84, 31.5, 50], [73, 0.5, 67.7, 92], [42.6, 0.5, 82.9, -12]]) { w.box('cal', [a, 4.4, d], [x, 2.2, z], 0, out); w.box('teja', [a + 0.3, 0.12, d + 0.3], [x, 4.46, z], 0, { ...look, edge: false }); }
         const casa = (x, z, a, d, h, rot) => { const s = Math.sin(rot * RAD), c = Math.cos(rot * RAD), k = Math.atan2(1.3, d / 2 + 0.4), L = Math.hypot(1.3, d / 2 + 0.4); w.box('cal', [a, h, d], [x, h / 2, z], rot, out); w.box('cal', [a - 0.2, 1.1, d * 0.45], [x, h + 0.4, z], rot, { ...look, edge: false }); for (const q of [-1, 1]) w.box('teja', [a + 0.5, 0.14, L], [x + s * q * (d / 4 + 0.1), h + 0.62, z + c * q * (d / 4 + 0.1)], rot, { ...look, edge: false, tilt: [q * k, 0] }); w.box('negro', [0.7, 1, 0.06], [x - s * (d / 2 + 0.02) + c * a * 0.2, 1.7, z - c * (d / 2 + 0.02) - s * a * 0.2], rot, { ...look, edge: false }); };
         casa(66.5, 37, 8, 5, 2.9, 24); casa(74.5, 42.5, 6.5, 5, 3.3, 8); casa(52.5, 42, 9, 5.2, 3, -14); casa(61, 50, 10, 5.4, 3.2, 4); casa(45.5, 33.5, 6, 5, 2.8, 70); casa(82, 33, 8, 5.4, 3, -62);
-        for (const [x, z, s] of [[64.4, 30.6, 51], [70.2, 31.4, 52], [55.6, 35.4, 53], [66.6, 43.8, 54], [49.8, 36.6, 55]]) w.add(P.naranjo({ seed: s, h: 4 + s % 3 * 0.3, alcorque: false }), x, z, s * 40, Y0); w.box('cal', [16, 1.7, 0.4], [68, 0.85, 34], 24, out); w.lamp([61, 3.4, 45.4], { intensity: 0.5, range: 9 }); }
+        for (const [x, z, s] of [[64.4, 30.6, 51], [55.6, 35.4, 53]]) w.add(P.naranjo({ seed: s, h: 4 + s % 3 * 0.3, alcorque: false }), x, z, s * 40, Y0); w.box('cal', [16, 1.7, 0.4], [68, 0.85, 34], 24, out); w.lamp([61, 3.4, 45.4], { intensity: 0.5, range: 9 }); }
       w.lamp([X, T + 2.3, 30.2], { color: 0x9db8ff, intensity: 1.1, range: 8 }); fa(61.2, 25.0, -90, T + 2.3);
       w.add(P.forma('canos', { as: { plata: lead } }), 61.2, 22.8, -90, T); w.add(pipe(0.12, 6), X + 0.98, 29.4, 0, T + 0.3);   // tools/sculta/canos.sculta: the main, the thin pipe, holdfasts and the stopcock
       pt('canero', 60.62, 23.35, 180, T); pt('canosCam', 56.3, 20.6, 0, T + 1.75); pt('canosMira', 59.9, 24.4, 0, T + 1.3); pt('canosEspe', 58.75, 22.75, 80, T); pt('canosMad', 58.35, 23.75, 95, T); pt('canosArco', X, 25.6, 0, T); pt('canosSal', X, 30.4, 0, T); pt('canosBCam', 57.4, 21.7, 0, T + 1.7); pt('canosFin', X, 29, 0, T + 1.35); }

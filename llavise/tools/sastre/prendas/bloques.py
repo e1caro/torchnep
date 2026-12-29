@@ -77,14 +77,16 @@ def eje_brazo(C, s, n=9):
     return K
 
 
-def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, hombro=.115, caida=.036, cuello=.070, hoyo=None, nuca=None, sisa=None, holgura=.012, abierto=False, cruce=0., d=.022, delantero=.52, canesu=None, techo=1.27, y_ref=None, redondo=0., pinza=None, quiebre=None, abrocha=0., lift=.012, pico=False, abre=0., sube=0.):
+def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, hombro=.115, caida=.036, cuello=.070, hoyo=None, nuca=None, sisa=None, holgura=.012, abierto=False, cruce=0., d=.022, delantero=.52, canesu=None, techo=1.27, y_ref=None, redondo=0., pinza=None, quiebre=None, abrocha=0., lift=.012, pico=False, abre=0., sube=0., arco=1., atras=0.):
     """fronts and backs from hem to shoulder. pecho, cintura, cadera (at the hem): girths of the garment, ease included. hoyo, nuca: heights of the neckline on the body, front and back.
     pinza: depth of the dart from the side seam to the bust (None: what the body asks for, 0: none); without it the front armhole gapes.
     quiebre: a jacket with lapels: `hoyo` is where the front breaks, from there a straight line folds to the neck; quiebre = length of its last part, where the collar is sewn (edges quiebre, cuello). abrocha: how far below the break the fronts are held together.
     pico: neckline in V, straight from `hoyo` to the shoulder. abre: how much further from the middle an open front is at the hem.
+    arco: how round the way over breast and shoulder is where the pieces wait. A full arch (1) is a quarter longer than the cloth of a person with a small bust: let go, it springs up and lies in a tuck across breast and back
+    atras: ease along the back alone; less than 0 where the back is hollow and the cloth, which goes straight across it, would lie in tucks over the waist
     sube: how much higher the hem is cut at the side seams than in the middle (a long open garment hangs lower there).
     abierto: fronts not joined; cruce: how much each front goes past the middle. redondo: how much the front corner of the hem is cut away"""
-    M = Medidas(C); ys = sisa or M.axila - .025; yr = y_ref or max(bajo, y_cintura); xn = cuello; xs = cuello + hombro; top = M.alto(xn); ef, eb = [M.camino(max(xn, .075), yr, l) - (top - yr) for l in (1, -1)]; ef, eb = max(ef, 0) + holgura, max(eb, 0) + holgura
+    M = Medidas(C); ys = sisa or M.axila - .025; yr = y_ref or max(bajo, y_cintura); xn = cuello; xs = cuello + hombro; top = M.alto(xn); ef, eb = [M.camino(max(xn, .075), yr, l) - (top - yr) for l in (1, -1)]; ef, eb = max(ef, 0) + holgura, max(eb, 0) + holgura + atras
     hoyo = hoyo or top - .055; nuca = nuca or top - .006; z = lambda q: pecho * q / 2; f, b = z(delantero), z(1 - delantero); cadera = cadera or pecho; cintura = cintura or min(pecho, cadera) * .99 if y_cintura > bajo else None
     lf = lambda g: g * delantero / 2; lb = lambda g: g * (1 - delantero) / 2
     def costado(w): return [(w(pecho), ys)] + ([(w(cintura), y_cintura)] if y_cintura > bajo + .03 else []) + [(w(cadera), bajo)]
@@ -109,7 +111,7 @@ def tronco(G, C, tela, bajo, pecho, cadera=None, cintura=None, y_cintura=1.08, h
     R.pon()
     def cierra(f, y0, yh, e=1., m=1): # above the armpit the pieces wait closed over the shoulder, as an arch
         def g(P):
-            X = f(P); ax = np.abs(P[:, 0]); h = yh - caida * np.clip((ax - xn) / hombro, -.3, 1.3); t = np.clip((P[:, 1] - y0) / (h - y0), 0, 1.02); k = t > 0; a = t * np.pi / 2; w = t ** 2 * (3 - 2 * np.minimum(t, 1)); xs_ = np.clip(ax, .05, .225); zs = np.polyval(M.hz, xs_); yt = M.alto(xs_) + lift; X[k] = np.c_[X[:, 0] * (1 - w) + m * P[:, 0] * w, y0 + (yt - y0) * np.sin(a), zs + (X[:, 2] - zs) * np.maximum(np.cos(a), 0) ** e][k]; return aparta(C, X, k)
+            X = f(P); ax = np.abs(P[:, 0]); h = yh - caida * np.clip((ax - xn) / hombro, -.3, 1.3); t = np.clip((P[:, 1] - y0) / (h - y0), 0, 1.02); k = t > 0; a = t * np.pi / 2; w = t ** 2 * (3 - 2 * np.minimum(t, 1)); xs_ = np.clip(ax, max(.05, xn), .225); zs = np.polyval(M.hz, xs_); yt = M.alto(xs_) + lift; X[k] = np.c_[X[:, 0] * (1 - w) + m * P[:, 0] * w, y0 + (yt - y0) * (arco * np.sin(a) + (1 - arco) * t), zs + (X[:, 2] - zs) * (arco * np.maximum(np.cos(a), 0) ** e + (1 - arco) * np.maximum(1 - t, 0))][k]; return aparta(C, X, k)
         return g
     for s in 'id': G.p[f'del_{s}'].pone = cierra(G.p[f'del_{s}'].pone, ysf, yf); G.p[f'esp_{s}'].pone = cierra(G.p[f'esp_{s}'].pone, ys, yb, .5, -1)   # a back piece is drawn as seen from behind
     for s in 'id': G.cose(f'del_{s}.costado', f'esp_{s}.costado'); G.cose(f'del_{s}.hombro', f'esp_{s}.hombro'); D and (G.cose(f'del_{s}.costado2', f'esp_{s}.costado2'), G.cose(f'del_{s}.pinza_a', f'del_{s}.pinza_b', True))
@@ -262,6 +264,30 @@ def axila(W, X, C, m, k=.7, baja=40):
 def dobla_en(G, piezas):
     """for G.meta['pliegue']: the seams that join these pieces to the rest are folds, not flat cloth (a collar turned down, a lapel)"""
     def f(S, X, T, U, pz): m = np.array([n.startswith(piezas) for n in G.p])[pz]; a, b = S.par; k = S.kb.numpy(); k[m[a] != m[b]] = 0; S.kb.assign(k); return np.zeros(len(a))
+    return f
+
+
+def al_talle(C, y, k=.3, d=.006, partes=('del', 'esp')):
+    """for G.meta['sujeto']: the hem of fronts and backs is held at the height y, close to the body: a blouse tucked into a skirt, the rib of a jumper on the hips. What is pulled over breast and back at the start cannot lift it, and lies in no tuck"""
+    def f(G, M, X, _):
+        i = np.unique(np.concatenate([M['W'][M['I'][n, 'bajo']] for n in G.p if n.startswith(partes)])); q, L, _a = C.anillo(y, False, d); from scipy.spatial import cKDTree; s = np.linspace(0, L[-1], 800); R = np.c_[np.interp(s, L, q[:, 0]), np.interp(s, L, q[:, 1])]; j = cKDTree(R).query(M['X'][i][:, [0, 2]])[1]; return i, np.c_[R[j, 0], np.full(len(i), y), R[j, 1]], k
+    return f
+
+
+def quiebra(G):
+    """for G.meta['pliegue']: every seam is a crease, as in a pleat: the cloth turns there without a will of its own"""
+    def f(S, X, T, U, pz): a, b = S.par; k = S.kb.numpy(); k[pz[a] != pz[b]] = 0; S.kb.assign(k); return np.zeros(len(a))
+    return f
+
+
+def planchado(G, arriba=9., veces=3., piezas=None):
+    """for G.meta['pliegue']: pressed folds. The cloth wants the shape its pieces were laid in (their `pone`), below the height `arriba`, and holds it `veces` times harder than flat cloth"""
+    def f(S, X, T, U, pz):
+        X0 = np.array(X, float); es = np.zeros(len(T), bool)
+        for i, (k, p) in enumerate(G.p.items()):
+            t = pz == i
+            if t.any() and (piezas is None or k.startswith(piezas)): X0[T[t].ravel()] = p.pone(U[t].reshape(-1, 2)); es |= t
+        a, b = S.par; x = X0[S.E]; z = es[a] & es[b] & (x.mean(1)[:, 1] < arriba); v = (S.Q.numpy()[..., None] * x).sum(1); m = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]) + np.cross(x[:, 3] - x[:, 0], x[:, 1] - x[:, 0]); m /= np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-20); kb = S.kb.numpy(); kb[z] *= veces; S.kb.assign(kb); return np.where(z, (v * m).sum(1), 0.)
     return f
 
 
