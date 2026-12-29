@@ -160,7 +160,7 @@ export default {
     // ---------- the drain, the confiscated goods and the lower passage, y -4 ----------
     const L = -4;
     room(-29.4, 25, -22.6, 29, { y: L, h: 2.4, floor: 'tierra', mat: 'piedraHumeda', n: [], s: [], w: [] });
-    w.add(P.candil({}), -24.2, 28.5, 0, L + 0.42); box('madera', 0.6, 0.42, 0.4, -24.2, L + 0.21, 28.5); w.lamp([-24.2, L + 0.75, 28.4], { intensity: 0.55, range: 5 }); w.lamp([-27.4, L + 2.2, 26.9], { intensity: 0.5, range: 5, color: 0x9db8ff });
+    w.add(P.candil({}), -24.2, 28.5, 0, L + 0.42); w.add(P.cajon({ w: 0.6, h: 0.42, d: 0.4, seed: 7 }), -24.2, 28.5, 0, L); w.lamp([-24.2, L + 0.75, 28.4], { intensity: 0.55, range: 5 }); w.lamp([-27.4, L + 2.2, 26.9], { intensity: 0.5, range: 5, color: 0x9db8ff });
     room(-22, 24, -12, 33.4, { y: L, h: 3.3, n: [], e: [], w: [[27, 1.6, 2]] });
     wall('x', 23.7, -22.6, -11.4, L, 3.3);
     ledgers(-17, 24.3, 0, 7, 2.6, L, 4); for (const [x, z, r] of [[-19.4, 30.6, 0], [-14.6, 29.4, 90]]) ledgers(x, z, r, 3.2, 2.1, L, x * -1 | 0);
