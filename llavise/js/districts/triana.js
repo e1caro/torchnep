@@ -197,7 +197,7 @@ export default {
     // ---------- the Office at the end of the bridge: a pole, a desk, a brazier, and a bad likeness ----------
     w = F.B; H.barrera = w.add(U2.checkpoint(), 3.6, 0.2, 90).dyn('barrier');
     for (const z of [-1.8, 3.65]) { w.add(P.vallado({ L: 1.9, seed: z > 0 ? 1 : 4 }), 4.5, z); w.blocker([1.9, 0.9, 0.12], [4.5, 0.45, z]); }
-    w.box('madera', [0.08, 1.3, 0.9], [3.3, 1.55, -4.1], 0, { nav: false }); for (const z of [-4.5, -3.7]) put('madera', [0.08, 2.2, 0.08], [3.28, 1.1, z]); office(U2.wanted?.({ stage: 3 }), 3.36, -4.1, 90, 1.58);
+    w.blocker([0.12, 2.2, 0.9], [3.29, 1.1, -4.1], 0, { nav: false }); w.add(P.tablonAvisos({ seed: 3 }), 3.31, -4.1, 90); office(U2.wanted?.({ stage: 3 }), 3.36, -4.1, 90, 1.58);
     office(U2.patrolChair?.(), 0.4, 5.6, 100, 0, true); w = W; office(U2.buzon?.(), 3.4, -12, 0, 0, true);
 
     // ---------- 1. Zahra's yard: tiles cut into stars, and a family of jars ----------

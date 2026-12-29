@@ -171,7 +171,7 @@ export default {
     // the Office's letterbox for denunciations, at the corner where the street meets the square
     const bz = U2?.buzon?.(); if (bz) F.add(bz, -4.6, -12.55, 180); else { F.box('hierro', [0.42, 0.62, 0.24], [-4.6, 1.25, -12.3]); sign(F, 'Denuncias', -4.6, 1.75, -12.2, 180); }
     F.point('buzon', -4.6, -13.2, 0, 0); pt('cartel', 25.2, 8.1, -90); w.lamp([3.6, 3.2, -53], { color: COLD, intensity: 0.9, range: 9 });
-    w.box('madera', [2.6, 3, 0.12], [3.6, 1.5, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 1, -58]); w.box('hierro', [2.7, 0.12, 0.16], [3.6, 2.2, -58]);
+    w.blocker([2.6, 3, 0.12], [3.6, 1.5, -58]); w.add(P.marcoPorton({ w: 2.6, h: 3 }), 3.6, -57.98); for (const s of [-1, 1]) { const g = P.hojaPortal({ s, h: 2.96 }), h = new THREE.Group(); g.scale.x = 0.9; h.add(g); h.userData = { colliders: [], lights: [], anchors: {} }; w.add(h, 3.6 - s * 1.29, -57.95); }
 
     // ---------- the way round
     // Candao: the door he shut himself, a well, washing, and Madeja
