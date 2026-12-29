@@ -46,7 +46,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	float nl = dot( geometryNormal, directLight.direction ), dotNL = saturate( nl ), sNL = dot( smoothN, directLight.direction ), nv = saturate( dot( geometryNormal, geometryViewDir ) );
 	vec3 Lc = directLight.color, Ld = directLight.direction; float oc = abierto( Ld );
 	if ( eyeK > 0.5 ) Lc = mix( Lc, dot( Lc, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.08, 0.98, 0.86 ), 0.40 );
-	if ( skinK > 0.01 ) Lc = templa( Lc, skinK );
+	if ( max( skinK, castaK ) > 0.01 ) Lc = templa( Lc, max( skinK, castaK ) );
 	vec3 dif = vec3( dotNL * oc ); float esp = 1.0;
 #ifdef RICO
 	vec3 hv = Ld + geometryViewDir; hv *= inversesqrt( max( dot( hv, hv ), 1e-6 ) ); float nh = saturate( dot( geometryNormal, hv ) );
@@ -83,10 +83,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 let LIT = TRES.replace(/\tfloat dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;[\s\S]*?reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/, () => OWN);
 if (!LIT.includes('abierto( Ld )')) console.warn('piel: this three.js has other lighting code; plain skin');
 LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `
-	vec3 irr = skinK > 0.01 ? templa( suelo( irradiance ), skinK ) : irradiance;
-#ifdef SECO
-	irr = templa( irr, 1.0 );   // brown hair under a blue sky stays brown
-#endif
+	vec3 irr = max( skinK, castaK ) > 0.01 ? templa( suelo( irradiance ), max( skinK, castaK ) ) : irradiance;
 	irr *= ambPiel( irradiance, vec3( 0.26, 0.21, 0.18 ) );
 	reflectedLight.indirectDiffuse += irr * BRDF_Lambert( material.diffuseColor ) * ( 1.0 - 0.35 * fuzzK * telaK.x );
 #ifdef RICO
@@ -101,7 +98,7 @@ LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `v
 // what all of that needs: before it in the shader
 const LUZ = `
 varying vec4 vSo; varying float vDobla; uniform vec4 uTela; uniform float uBanda;
-float skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
+float castaK = 0.0 /* painted hair and the haircuts of the street: brown and black stay so under a blue sky */, skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
 float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0, brilloK = -1.0; vec3 bentN = vec3( 0.0, 0.0, 1.0 ), pelusaC = vec3( 0.0 ), irisN = vec3( 0.0, 0.0, 1.0 ); vec4 telaK = vec4( 0.6, 0.55, 0.0, 0.15 );
 // how much of a lamp in direction L gets here: the open part of the sky seen from this point is taken for a cone around bentN
 float abierto( vec3 L ) { float ca = sqrt( max( 1.0 - aoV, 0.0 ) ), c = dot( bentN, L ); return mix( 1.0, 0.16 + 0.84 * smoothstep( ca - 0.70, ca + 0.05, c ), smoothstep( 1.0, 0.86, aoV ) ); }
@@ -224,6 +221,9 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
         roughnessFactor = 0.045; diffuseColor.rgb *= 1.0 + 1.1 * smoothstep( 1.0, 0.8, r ) * smoothstep( 0.30, 0.45, r ) * smoothstep( -0.5, 0.9, e.y ); diffuseColor.rgb *= mix( vec3( 1.12 ), vec3( 0.88, 0.82, 0.79 ) * mix( 1.0, 0.3, smoothstep( 1.7, 4.0, r ) ), smoothstep( 0.92, 1.08, r ) ) * ( 1.0 - 0.5 * exp( - pow( ( r - 1.0 ) / 0.17, 2.0 ) ) ) * mix( 0.55, 1.0, smoothstep( -2.2, -0.35, e.y ) ); float h = 0.0017 * exp( -0.55 * r * r ); normal = bumpN( smoothN, clamp( vec2( dFdx( h ), dFdy( h ) ), -0.0006, 0.0006 ), faceDirection ); { float il = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, il * vec3( 1.62, 0.90, 0.42 ), IRIS * smoothstep( 1.05, 0.9, r ) ); } totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 1.4, 0.3, r ); }
       if ( mouthK > 0.5 ) { inK = 1.0; roughnessFactor = 0.42; diffuseColor.rgb *= vec3( 2.1, 1.7, 1.5 ); }`,
     hair: `hairK = 1.0; roughnessFactor = 0.7;
+      #ifdef SECO
+      castaK = 1.0;
+      #endif
       #ifdef LOCKS
       { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( dot( diffuseColor.rgb, vec3( 0.333 ) ) / LOCKS, 0.0, 1.0 ); diffuseColor.rgb *= vec3( 0.62, 0.55, 0.50 ); normal = normalize( mix( smoothN, normal, 0.25 ) );
       #else
