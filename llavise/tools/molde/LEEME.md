@@ -16,3 +16,12 @@ From our own model to better colour and relief on the same mesh, so that skeleto
 10. `retrato.mjs`, `parejas.mjs`: before and after.
 
 Made with: ComfyUI (GPL-3), Pixal3D (MIT, Built with DINOv3), NAF (Apache 2.0), BiRefNet (MIT), FLUX.2 klein 4B (Apache 2.0). None of them goes into the game, only the pictures they make.
+
+## What we learned with the first twenty people
+
+- Only the whole figure, never a crop: with a torso floating in grey the picture model draws somebody else. Heads one picture at a time, never four on a sheet. `held()` measures how much the new picture is like ours (correlation of the fine light and dark) and tries again, held closer, under 0.45.
+- The prompt names cloths and colours, and nothing else. Lengths and places move the clothes; "freckles" or "uneven tone" puts spots on everybody; to name the make-up gives a clown. Our own paint of lips, lids and cheeks is kept in `cara.py`.
+- Whoever wears a hood is photographed without it: `"hide": "^(props|mantle)?$"` in the list, and `HIDE` in `fotos4.mjs`. If the hood is part of the body (the old woman, the doorman) only the front is used: `"vistas": ["front"]`.
+- Relief from the made shape is used only where it covers more than a third of what is seen; on satin and silk never. The fine relief (stitches, seams, small folds) comes from the picture itself (`foto` in `relieve.py`).
+- A head can be done alone, `"solo": true`: that is how the street heads are made (`calle.mjs` names them, `quien.mjs` finds which seed wears which head, `gente3.json` is the list).
+- The new colour and relief go into the garment already sewn (`mete.py`): bones, mesh, uv and zones are not touched.

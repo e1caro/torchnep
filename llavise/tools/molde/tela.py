@@ -20,7 +20,7 @@ for z in np.unique(Z):
     big = k(A, 70); a = A * (np.clip(c / np.maximum(big, 1e-3), 0.4, 2.5) ** 0.75) * (aim / np.maximum(c, 1e-3)) ** keep; a *= (aim @ Y) ** 0.9 * (c @ Y) ** 0.1 / max(np.median((a @ Y)[q & (w > 0.5)]), 1e-3)      # evenly lit, and our own colour as its middle
     mid = np.median(a[w > 0.5], 0) if (w > 0.5).any() else aim; C += np.where(on[..., None], a * w[..., None] + mid * (1 - w[..., None]), 0); W += w; print(z, t['tela'], t['color'], 'seen', round(float((w > 0.5)[on & ins].mean()), 3), 'left out', round(float(bad[on & ins].mean()), 3), 'colour', mid.round(3), 'ours', aim.round(3))
 if rel:      # not the colour itself but how much lighter, darker, warmer or colder than the cloth's own: for garments that others wear in other colours. The middle is 0.35
-    R = np.clip(C / AIM, 0.25, 2.8); L = (R @ Y)[..., None]; H = R / np.maximum(L, 1e-3); R = L ** 0.9 * np.clip(H, 0.75, 1.33); C = R * 0.35
+    R = np.clip(C / AIM, 0.25, 2.8); L = (R @ Y)[..., None]; H = R / np.maximum(L, 1e-3); R = L ** 0.9 * np.clip(H, 0.75, 1.33) ** 0.6; C = R * 0.35
 if own and not rel:      # its dye is drawn: that stays, with the wear of the picture over it
     d = [v for k, v in own.items() if k.endswith('_c') or k.endswith('_m') or k.endswith('tinte')] or [own[k] for k in own if not k.endswith(('_n', '_ao'))]; D = np.asarray(d[0].convert('RGBA').resize((N, N), Image.LANCZOS), np.float32) / 255
     g2 = lambda v, s: G(v * w0, s) / (G(w0, s) + 1e-4); la, lo = A @ Y, O @ Y; q = (la / np.maximum(g2(la, 14), 1e-3)) / np.maximum(lo / np.maximum(g2(lo, 14), 1e-3), 0.3); q = np.clip(q, 0.6, 1.5) ** 0.85; q = 1 + (G(q, 0.8) - 1) * np.clip(G(cv2.erode((w0 > 0.6).astype(np.float32), np.ones((5, 5))), 4), 0, 1); C = lin(D[..., :3]) * q[..., None]

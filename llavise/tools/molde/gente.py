@@ -24,6 +24,7 @@ P = [
  ('tejedora', 'Tejedora', {}, 'a weaver woman of the sixteenth century with dark skin', f'Dark green wool neckerchief, cream linen shirt with wide sleeves, brick red wool bodice, {W}, real dark skin.', 'Brick red heavy wool skirt, raw cream linen apron with coarse weave.'),
 ]
 Q = [
+ ('inquisidor', 'El Inquisidor', {'cab': 'inq', 'solo': True, 'hide': '^(props|mantle)?$'}, 'a gaunt pale old man with receding short dark hair, dressed as an inquisitor in red', '', ''),
  ('penas', 'El Penas', {'cab': 'beanie'}, 'a poor thin man with dark skin', f'Worn black grey wool doublet of the seventeenth century with small buttons, black mourning bands sewn on the sleeves, cream linen collar, dark cap with a red band and leather peak, {W}, faded and dusty, real dark skin.', 'Old patched dark wool breeches, dark grey knitted stockings, worn black leather shoes.'),
  ('encarna', 'La Encarna', {}, 'a woman of sixty', f'Pink quilted nylon dressing gown of the nineteen eighties with a small printed pattern, dark pink edges, belt and buttons, a comb in the pocket, {W}, real aged skin.', 'Light blue striped cotton pyjama trousers, dark red wool slippers.'),
  ('abuela', 'La abuela', {}, 'an old woman with white hair', f'Old dark brown thick wool overcoat with big buttons and a round collar, {W}, pilling and wear, real aged skin.', 'Brown stockings, black leather shoes.'),
