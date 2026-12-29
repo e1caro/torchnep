@@ -137,12 +137,15 @@ function decks(w, list, dry) {
     let t0 = -0.3; for (let t = 0; t < L + 0.3; t += 0.2) { const b = broken(t); if (b && t0 != null) { hold(t0, t); t0 = null; } else if (!b && t0 == null) t0 = t; } if (t0 != null) hold(t0, L + 0.3);
     for (let t = 0.15; t < L + 0.1; t += 0.31) { if (left(t) || (broken(t) && R() < 0.86)) continue; const [x, z] = P(t, R.range(-0.05, 0.05)), k = broken(t); w.box(R() < 0.3 ? 'maderaClara' : 'madera', [W + R.range(-0.02, 0.16), 0.055, 0.27], [x, DECK - 0.028 + R.range(-0.006, 0.006) - (k ? 0.12 : 0), z], rot + R.range(-1.4, 1.4) * (k ? 9 : 1), { collide: false, shadow: false }); }
     for (const o of [-1, 1]) { const [x, z] = P(L / 2, o * (W / 2 - 0.22)); if (!d.gap && !d.skip) w.box('madera', [0.12, 0.14, L], [x, DECK - 0.13, z], rot, { collide: false, shadow: false }); }
-    // posts, ropes, and the rail nobody sees
+    // posts and ropes, and what is solid: exactly as long as the ropes
     if (d.rope === false) continue; const n = max(1, Math.round(L / 2.6));
     for (const o of [-1, 1]) {
       const ok = t => { const [x, z] = P(t, o * (W / 2 + 0.1)); return !on(x, z, d, 0.3) && !dry(x, z) && !broken(t); };
-      for (let i = 0; i <= n; i++) { const t = L * i / n, [x, z] = P(t, o * (W / 2 + 0.05)); if (!left(t) && !on(x, z, d, 0.12) && !(i === n && q.s + L < d.p.length)) w.box('madera', [0.13, 0.95 - BED + R.range(-0.05, 0.08), 0.13], [x, (0.95 + BED) / 2, z], rot + R.range(-8, 8), { collide: false }); if (i < n && ok(t + L / n / 2) && ok(t + 0.3) && ok(t + L / n - 0.3)) for (const [u, sag] of [[0.25, 0.05], [0.75, 0.05]]) { const [rx, rz] = P(t + L / n * u, o * (W / 2 + 0.05)); w.box('cuerda', [0.035, 0.035, L / n / 2 + 0.02], [rx, 0.86 - sag, rz], rot, { collide: false, tilt: [(u < 0.5 ? 1 : -1) * 0.075, 0], shadow: false }); } }
-      let f = null; for (let t = 0; t <= L + 0.01; t += 0.4) { const g = t < L - 0.1 && ok(t + 0.2); if (g && f == null) f = t; if (!g && f != null) { const [x, z] = P((f + t) / 2, o * (W / 2 + 0.08)); w.blocker([0.16, 1.3, t - f + 0.1], [x, 0.7, z], rot, { nav: false }); f = null; } }
+      const S = []; let f = null; for (let t = 0; t <= L + 0.01; t += 0.4) { const g = t < L - 0.1 && ok(t + 0.2); if (g && f == null) f = t; if (!g && f != null) { S.push([f, Math.min(t, L)]); f = null; } }
+      const post = t => { const [x, z] = P(t, o * (W / 2 + 0.05)); w.box('madera', [0.13, 0.95 - BED + R.range(-0.05, 0.08), 0.13], [x, (0.95 + BED) / 2, z], rot + R.range(-8, 8), { collide: false }); }, near = t => S.some(([a, b]) => t > a - 0.5 && t < b + 0.5);
+      for (const t of [0, L]) { const [x, z] = P(t, o * (W / 2 + 0.05)); if (!near(t) && !left(t) && !on(x, z, d, 0.12) && !(t && q.s + L < d.p.length)) post(t); }
+      for (const [a, b] of S) { const m = max(1, Math.round((b - a) / 2.6)), l = (b - a) / m; for (let i = 0; i <= m; i++) { post(a + l * i); if (i < m) for (const [u, sag] of [[0.25, 0.05], [0.75, 0.05]]) { const [rx, rz] = P(a + l * (i + u), o * (W / 2 + 0.05)); w.box('cuerda', [0.035, 0.035, l / 2 + 0.02], [rx, 0.86 - sag, rz], rot, { collide: false, tilt: [(u < 0.5 ? 1 : -1) * Math.atan2(0.1, l / 2), 0], shadow: false }); } }
+        const [x, z] = P((a + b) / 2, o * (W / 2 + 0.08)); w.blocker([0.16, 1.3, b - a + 0.1], [x, 0.7, z], rot, { nav: false }); }
     }
     for (const g of d.gap ?? []) for (const e of g) { const t = e - q.s; if (t > 0 && t < L) { const [x, z] = P(t + (e === g[0] ? 0.12 : -0.12), 0); w.blocker([W, 1.3, 0.16], [x, 0.7, z], rot, { nav: false }); w.box('madera', [W, 0.12, 0.08], [x, 0.75, z], rot, { collide: false }); } }
   }

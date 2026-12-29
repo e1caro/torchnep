@@ -155,6 +155,6 @@ export function closeStreet(w, x, z, W, yaw, seed = 1, lit = 0.3) {
   f.add(K.arquillo({ span: arch + 0.04, h: 3.3, depth: 1.1, seed, lit: lit > 0 }), 0, -0.75, 0);
   f.add(K.wall({ w: arch, h: 3.4, t: 0.3, mat: 'cal', zocalo: 'almagra', coping: 'flat', openings: [{ x: 0, w: g, y0: 0, h: 2.45, kind: 'gap' }] }), 0, -1.15, 0); f.add(K.door({ w: g, h: 2.45, kind: 'studded', t: 0.3 }), 0, -1.15, 0);
   if (side > 0.1) for (const s of [-1, 1]) { f.box('cal', [side + 0.05, 5, 0.5], [s * (arch + side) / 2, 2.5, -0.45]); f.box('almagra', [side + 0.05, 1, 0.56], [s * (arch + side) / 2, 0.5, -0.45], 0, { collide: false }); f.box('albero', [side + 0.1, 0.16, 0.66], [s * (arch + side) / 2, 5.05, -0.45], 0, { collide: false }); }
-  f.blocker([W + 0.4, 8, 0.5], [0, 4, -1.1], 0);
+  f.blocker([arch + 0.1, 3.6, 0.3], [0, 1.8, -1.15], 0); f.blocker([W + 0.4, 4.6, 0.5], [0, 5.7, -0.6], 0);      // the gate itself, and what stands over it: from behind there is no air before the wall
 }
 function inside(ring, x, z) { let r = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; }
