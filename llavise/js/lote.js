@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { colours } from './juntos.js';
 import { Fichas } from './fichas.js';
 import * as MUEVE from './mueve.js';
+import { Lumbres } from './lumbres.js';
 import { Cuadrilla, Ficha } from './cuadrilla.js';
 
 const P = new Float64Array(24), _b = new THREE.Box3(), _v = new THREE.Vector3(), _s = new THREE.Matrix4(), F = new THREE.Frustum();
@@ -71,7 +72,7 @@ export class Lote {
   }
 
   /** Only for tests, with ?lote=2 in the address: the place is there in both ways, and this changes from one to the other. */
-  old(on) { this.off = on; for (const m of this.twins) m.visible = on; if (on) { this.all(false); for (const g of this.guests.values()) this.out(g); } else this.settle(); }
+  old(on) { this.off = on; for (const m of this.twins) m.visible = on; if (on) { this.all(false); this.halos?.all(); for (const g of this.guests.values()) this.out(g); } else this.settle(); }
 
   /** The pieces that this camera sees. plain: only the simple shapes; keep(x, y, z, radius): who is worth drawing; thin: names of materials to leave out (mirrors, js/gfx.js). */
   cull(cam, { plain = false, keep = null, thin = null } = {}) {
@@ -95,19 +96,19 @@ export class Lote {
   }
   /** Everything visible, for the shaders to be asked for and the first sending. */
   all(on) { for (const m of this.meshes ?? []) m.visible = on; for (const m of this.mats.values()) m.tail = null; }
-  dispose() { this.dead = true; const gl = this.r.getContext(); for (const b of this.bufs) gl.deleteBuffer(b); this.bufs.length = 0; this.guests.clear(); this.still?.dispose(); for (const g of this.riders) MUEVE.back(g.lane); this.riders.clear(); this.cards?.dispose(); }
+  dispose() { this.dead = true; const gl = this.r.getContext(); for (const b of this.bufs) gl.deleteBuffer(b); this.bufs.length = 0; this.guests.clear(); this.halos?.all(); this.still?.dispose(); for (const g of this.riders) MUEVE.back(g.lane); this.riders.clear(); this.cards?.dispose(); }
 
   // ---------- the guests ----------
   /** Once a picture, after the places of things are known (js/quieto.js): who has moved goes out, who has been still for a third of a second comes in, a few at a time. */
   rest() {
-    if (!this.done || this.off) return; const lost = this.cards?.look(); if (lost) for (const r of lost) this.expel(r); const Q = this.group.quieto; if (Q.mark !== this.mark || Q.stale) this.enlist(Q); this.look(Q); const S = Q.since; let left = 3000;
+    if (!this.done || this.off) return; const lost = this.cards?.look(); if (lost) for (const r of lost) this.expel(r); const Q = this.group.quieto; if (Q.mark !== this.mark || Q.stale) this.enlist(Q); this.look(Q); this.halos.pon(this.on); const S = Q.since; let left = 3000;
     for (const g of this.guests.values()) { const o = g.o; if (g.in && (o.material !== g.mat || o.geometry !== g.geo || g.ver !== o.geometry.attributes.position.version)) { g.still = 0; this.out(g); } else if (S[g.k]) { g.still = 0; if (g.in ? !this.ride(g) : g.late && left > 0 && this.on[g.k]) { if (g.in) this.out(g); else { g.late = false; left -= g.nv; this.enter(g); } } } else if (g.in) { if (g.lane && ++g.still > 20 && left > 0) { left -= g.nv; this.out(g); this.enter(g); } } else if (++g.still > 20 && left > 0 && this.on[g.k]) { left -= g.nv; this.enter(g); } }
     S.fill(0);
   }
   /** All of them at once, before the first picture (and for the tests). */
-  settle() { const Q = this.group.quieto; this.group.updateMatrixWorld(); this.enlist(Q); this.look(Q); Q.since.fill(0); for (const g of this.guests.values()) if (!g.in) this.enter(g); }
+  settle() { const Q = this.group.quieto; this.group.updateMatrixWorld(); this.enlist(Q); this.look(Q); this.halos.pon(this.on); Q.since.fill(0); for (const g of this.guests.values()) if (!g.in) this.enter(g); }
   /** Who is there, after something has joined or left the place. */
-  enlist(Q) { this.mark = Q.mark; const G = this.guests, was = new Set(G.keys()); Q.list.forEach((o, k) => { if (!o.isMesh || !fits(o)) return; was.delete(o); const g = G.get(o); if (g) g.k = k; else G.set(o, { o, k, in: false, still: 0, lane: 0, late: true, nv: o.geometry.attributes.position.count, x: new Float64Array(6) }); }); for (const o of was) { const g = G.get(o); this.out(g); this.leave(g); G.delete(o); }
+  enlist(Q) { if ((this.halos ??= new Lumbres(this.group)).enlist(Q)) { this.group.updateMatrixWorld(); this.halos.enlist(Q); } this.mark = Q.mark; const G = this.guests, was = new Set(G.keys()); Q.list.forEach((o, k) => { if (!o.isMesh || !fits(o)) return; was.delete(o); const g = G.get(o); if (g) g.k = k; else G.set(o, { o, k, in: false, still: 0, lane: 0, late: true, nv: o.geometry.attributes.position.count, x: new Float64Array(6) }); }); for (const o of was) { const g = G.get(o); this.out(g); this.leave(g); G.delete(o); }
     const in_ = new Uint8Array(Q.list.length), L = this.loose = []; Q.list.forEach((o, k) => { const a = Q.up[k]; if (a >= 0 && in_[a]) { in_[k] = 1; return; } if (G.has(o) && !o.children.length) return; if (o.isMesh || o.isLight || o.isSprite || o.isPoints || o.isLine || o.isLOD || o.updateMatrixWorld !== OWN.updateMatrixWorld) { in_[k] = 1; L.push(k); } }); }
   /** While the picture is drawn: three.js goes through all the things of the place, once for the picture and once for the shadow, and nearly all of them are pieces of an order. It is shown only those that are not. */
   brief() { const g = this.group; if (!this.done || this.off || this.real || !this.loose) return; const { list: L, up } = g.quieto, V = this.on, F = this.flat ??= []; F.length = 0; for (const k of this.loose) if (up[k] < 0 || V[up[k]]) F.push(L[k]);   /* whether it is seen itself is asked by three.js: the orders come and go after the rest was looked at */  for (const q of this.guests.values()) if ((!q.in || q.lane) && V[q.k] && !q.o.children.length) F.push(q.o); this.real = g.children; g.children = F; }
@@ -138,7 +139,7 @@ export class Lote {
   /** It is drawn by itself again. */
   out(g) { if (!g.in) return; g.in = false; if (g.lane) { MUEVE.back(g.lane); g.lane = 0; this.riders.delete(g); } g.o.layers.mask = g.mask; g.m.guests.delete(g); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); }
   /** The one order that a material goes in, its own or that of its team (js/fichas.js), and its line in the table of the team; made now if nobody had it. */
-  of(mat, col, light) { const r = this.cards?.of(mat, col, light), M = r ? r.team.mat : mat, key = r ? r.team.kin ? r.team.key : M.uuid : mat.uuid + (col ? '|c' : '') + (light ? '' : '|n'); let m = this.mats.get(key); if (!m) { this.mats.set(key, m = { mat: M, col, blocks: [], list: new List(8), by: new Map() }); m.mesh = this.geo[col].mesh(this.geo[col].all, M, m.list, 'lote'); m.mesh.receiveShadow = !!r && !r.team.kin || light; M._cuad ??= new Ficha(M, true); m.mesh.onAfterRender = (r, scene, cam, g, mat) => { next = null; if (!M.transparent) this.crew.after(m, scene, cam, mat); }; this.meshes.push(m.mesh); this.row = null; } return [m, r?.row ?? 0]; }
+  of(mat, col, light) { const r = this.cards?.of(mat, col, light), M = r ? r.team.mat : mat, key = r ? r.team.kin ? r.team.key : M.uuid : mat.uuid + (col ? '|c' : '') + (light ? '' : '|n'); let m = this.mats.get(key); if (!m) { this.mats.set(key, m = { mat: M, col, blocks: [], list: new List(8), by: new Map() }); m.mesh = this.geo[col].mesh(this.geo[col].all, M, m.list, 'lote'); if (haze({ renderOrder: 2 }, M)) m.mesh.renderOrder = 2; m.mesh.receiveShadow = !!r && !r.team.kin || light; M._cuad ??= new Ficha(M, true); m.mesh.onAfterRender = (r, scene, cam, g, mat) => { next = null; if (!M.transparent) this.crew.after(m, scene, cam, mat); }; this.meshes.push(m.mesh); this.row = null; } return [m, r?.row ?? 0]; }
   /** A piece of stone takes its place in an order. */
   seat(m, b) { m.blocks.push(b); const T = m.by.get(b.c.id); if (T) T.push(b); else m.by.set(b.c.id, [b]); }
   /** The order for the shadow of a material that has holes, or two sides: it needs its own picture. */
@@ -149,8 +150,9 @@ export class Lote {
 const ALL = new THREE.Layers(), AWAY = 1 << 30, _n = new THREE.Matrix3(), OWN = THREE.Object3D.prototype;   // AWAY: a layer that no camera looks at. The game goes on using visible as it likes
 let T_; const scratch = (nv, ni) => { if (!T_ || T_.nv < nv) T_ = { ...T_, nv: nv + 2000, F: new Uint16Array(nv + 2000), P: new Float32Array(nv * 3 + 6000), N: new Float32Array(nv * 3 + 6000), U: new Float32Array(nv * 2 + 4000), C: new Float32Array(nv * 3 + 6000) }; if (!T_.I || T_.I.length < ni) T_.I = new Uint32Array(ni + 6000); return T_; };
 /** What can be a guest: one plain mesh with one opaque material, whole, that nobody meddles with when it is drawn. */
+const haze = (o, m) => o.renderOrder === 2 && m?.transparent && m.blending === THREE.AdditiveBlending && !m.depthWrite;   // a pool of light on the floor: it only adds, so it is the same in whatever order they come
 function fits(o) {
-  if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.renderOrder || o.customDepthMaterial || !o.matrixAutoUpdate) return false; const m = o.material, q = o.geometry, a = q?.attributes; if (!m || Array.isArray(m) || m.transparent || m.visible === false || m.wireframe || m.isShaderMaterial || local(m) || !a?.position || !a.normal || !a.position.array?.length) return false;
+  if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.renderOrder && !haze(o, o.material) || o.customDepthMaterial || !o.matrixAutoUpdate) return false; const m = o.material, q = o.geometry, a = q?.attributes; if (!m || Array.isArray(m) || m.transparent && !haze(o, m) || m.visible === false || m.wireframe || m.isShaderMaterial || local(m) || !a?.position || !a.normal || !a.position.array?.length) return false;
   if (!o.doble && (o.onBeforeRender !== OWN.onBeforeRender || o.onBeforeShadow !== OWN.onBeforeShadow || q.drawRange.start !== 0 || q.drawRange.count < (q.index?.count ?? a.position.count))) return false; if (Object.keys(q.morphAttributes).length) return false; for (const k in a) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'color') return false; return !a.color || a.color.itemSize === 3;
 }
 /** Whether its shader looks at where a point is within the thing (ice, leaves in the wind): in the batch that would be the place in the world. */

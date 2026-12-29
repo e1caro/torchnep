@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { isTouch } from './core.js';
 import { reune, suelta } from './gentio.js';
+import { casa } from './lumbres.js';
 const P = new Float64Array(20), _m = new THREE.Matrix4();   // left, right, bottom, top and far: a, b, c, d
 // height in the picture (1: from edge to edge) under which one moves every so many seconds. The picture of a phone is small.
 const PACE = isTouch ? [[0.11, 0], [0.066, 1 / 30], [0.044, 1 / 15], [0, 1 / 10]] : [[0.08, 0], [0.048, 1 / 30], [0.032, 1 / 15], [0, 1 / 10]];
@@ -12,7 +13,7 @@ const PACE = isTouch ? [[0.11, 0], [0.066, 1 / 30], [0.044, 1 / 15], [0, 1 / 10]
 const wide = root => { let k = 0.45; root.traverse(o => { if (o.isSprite) k = 1.3; }); return k; };
 
 export class Turnos {
-  constructor(eng) { this.eng = eng; this.k = 1; this.mirror = null; this.off = []; this.on = !/[?&]turnos=0/.test(location.search); }
+  constructor(eng) { this.eng = casa.eng = eng; this.k = 1; this.mirror = null; this.off = []; this.on = !/[?&]turnos=0/.test(location.search); }
   /** Takes the camera as it stands. */
   look() {
     const g = this.eng.gfx, c = g.camera; c.updateMatrixWorld(); const e = _m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements;

@@ -16,6 +16,7 @@ import { stride } from './zancada.js';
 import { ahorra } from './pases.js';
 import { cuece } from './sombra.js';
 import { habla } from './habla.js';
+import { Ligera } from './ligera.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
@@ -157,10 +158,11 @@ const SHAFT_VS = /* glsl */`varying vec3 vN; varying vec3 vV; varying float vH; 
 
 export class Gfx {
   constructor(canvas) {
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !!Q.ligera && !/[?&]suave=0/.test(location.search), powerPreference: 'high-performance', stencil: false, depth: !!Q.ligera, alpha: false });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; prensa(r, puedeAstc(r));
     if (!/[?&]orden=0/.test(location.search)) r.setOpaqueSort(PLIEGO.orden(r)); r.shadowMap.enabled = Q.shadow > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
     r.debug.checkShaderErrors = /[?&]shaders=1/.test(location.search);   // asking the driver for its report on each shader stops everything for some milliseconds, a hundred times over
+    this.light = Q.ligera ? new Ligera(this, canvas) : null;   // the light way, for phones: it is chosen at the start and stays
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
@@ -194,11 +196,12 @@ export class Gfx {
     this.poolTex = radialTexture(128, [[0, 'rgba(255,255,255,0.9)'], [0.35, 'rgba(255,255,255,0.4)'], [0.75, 'rgba(255,255,255,0.08)'], [1, 'rgba(255,255,255,0)']]);
     this.noiseTex = noiseTexture(128);
     this.setupPost();
-    this.resize();
+    this.resize(); if (this.due) { this.light.resize(...this.due); this.due = null; }
   }
 
   setupPost() {
     const r = this.renderer;
+    if (this.light) { this.ao = this.dof = this.up = this.bloom = null; this.grade = new GradeEffect(); this.finish = new FinishEffect(); this.composer = this.light.composer; this.composer.passes.push(this.renderPass = { enabled: true }); this.applyMood(); return; }   // grade and finish only keep the numbers there
     this.composer?.dispose();
     const composer = this.composer = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: Math.min(Q.msaa, r.capabilities.maxSamples || 0) });
     composer.addPass(this.renderPass = new RenderPass(this.scene, this.camera));
@@ -230,7 +233,9 @@ export class Gfx {
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
   /** The player's brightness setting changed: only the exposure and the shadow lift follow it. */
-  applyBright() { const m = this.mood, dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2); this.grade.uniforms.get('exposure').value = m.exposure * (dark ? 1.4 : 1) * Math.pow(B, 1.2); this.finish.uniforms.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); }
+  applyBright() { const m = this.mood, dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2); this.grade.uniforms.get('exposure').value = m.exposure * (dark ? 1.4 : 1) * Math.pow(B, 1.2); this.finish.uniforms.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); this.lightTone(); }
+  /** The light way: the sums of the finish go into its cube of colours. */
+  lightTone() { if (!this.light) return; const g = k => this.grade.uniforms.get(k).value, f = k => this.finish.uniforms.get(k).value; this.light.tone({ exposure: g('exposure'), tint: { ...g('tint') }, dark: { ...g('shadowTint') }, high: { ...g('highTint') }, lift: f('lift'), sat: f('sat'), contrast: f('contrast'), vignette: f('vignette') }); this.scene.background = this.light.seen(this.scene.fog.color); }
   applyMood() {
     const m = this.mood, u = this.sky.material.uniforms;
     u.top.value.set(m.top); u.horizon.value.set(m.horizon); u.ground.value.set(m.ground);
@@ -245,7 +250,7 @@ export class Gfx {
     const g = this.grade.uniforms, f = this.finish.uniforms;
     g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
     f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
-    this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold;
+    if (this.bloom) { this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold; } this.lightTone();
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: m.env[0], side: THREE.BackSide })));
@@ -262,7 +267,8 @@ export class Gfx {
   resize() {
     const c = this.renderer.domElement, w = Math.max(2, c.clientWidth || innerWidth), h = Math.max(2, c.clientHeight || innerHeight);
     const dpr = this.dpr = Math.min(devicePixelRatio || 1, Q.maxDpr) * Q.scale * this.scale;
-    if (this.up) {   // the canvas keeps the size of the screen; only what the scene is drawn on grows and shrinks, so nothing blinks
+    if (this.light) this.due = [w, h, dpr];   // done at the next picture: the canvas is emptied by it
+    else if (this.up) {   // the canvas keeps the size of the screen; only what the scene is drawn on grows and shrinks, so nothing blinks
       const r = this.renderer, out = Math.max(dpr, Math.min(devicePixelRatio || 1, Q.screen)), p = this.composer, W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr)), old = r.getSize(new THREE.Vector2());
       if (r.getPixelRatio() !== out || old.x !== w || old.y !== h) { r.setPixelRatio(out); r.setSize(w, h, false); }
       p.inputBuffer.setSize(W, H); p.outputBuffer.setSize(W, H); p.depthRenderTarget?.setSize(W, H); for (const x of p.passes) x.setSize(W, H);
@@ -296,7 +302,7 @@ export class Gfx {
     const glow = this.glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,   // adds light and leaves alpha alone: later passes read it, and every halo showed its square
       uniforms: { map: { value: this.glowTex }, k: { value: 1 }, px: { value: 1 } },
       // the halo is capped at a fifth of the picture's height whatever the resolution, and thins out when the lens is right beside the lamp, so a small screen is not whited out
-      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*1.5/max(-mv.z,0.5), 2.0, min(220.0, px*0.4)); }`,
+      vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vC=color*(0.35+0.65*smoothstep(1.0,4.0,-mv.z)); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(size*px*${this.light ? '3.9' : '1.5'}/max(-mv.z,0.5), 2.0, min(${this.light ? '320.0, px*0.9' : '220.0, px*0.4'})); }`,   // the light way has no other glow than this one
       fragmentShader: `uniform sampler2D map; uniform float k; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*k*1.6, 1.0); }` }));
     glow.frustumCulled = false; glow.renderOrder = 5; this.world.add(glow);
     const pm = new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -354,9 +360,9 @@ export class Gfx {
     this.waters.forEach(w => w.visible = false); r.shadowMap.autoUpdate = false; this.inReflection = true;
     // The cut of the mirror takes the place of the far plane, so three keeps everything behind her too: leave out what the mist hides (nine tenths gone), and what would be a few pixels in moving water.
     const cut = Math.min(cam.far, 1.52 / Math.max(0.005, this.scene.fog?.density ?? 0.005)), off = this._off ??= [], cp0 = cam.position; off.length = 0;
-    const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow') { o.visible = false; off.push(o); } };
-    const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
-    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, thin: this.mirrorThin, keep: (x, y, z, rad) => { x -= cp0.x; y -= cp0.y; z -= cp0.z; const d = Math.sqrt(x * x + y * y + z * z); return d - rad <= cut && rad >= d * 0.012; } }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
+    const test = o => { const b = o.geometry?.boundingSphere; if (!b || !o.visible || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return; const c = q3.copy(b.center).applyMatrix4(o.matrixWorld), d = c.distanceTo(cp0), rad = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (d - rad > cut || rad < d * 0.012 || o.name === 'shadow' || !R.asoma.falls(c.x, c.y, c.z, rad)) { o.visible = false; off.push(o); } };
+    R.asoma.window(view, R.y, cam.projectionMatrix); R.asoma.aside(off); const q3 = this._q3 ??= new THREE.Vector3(), W = this.scene.getObjectByName('world'); if (W) for (const o of W.children) if (o.isMesh) test(o); else if (o.visible) o.traverse(test);
+    this.inMirror?.(true); this.lote?.cull(vc, { plain: true, thin: this.mirrorThin, keep: (x, y, z, rad) => { if (!R.asoma.falls(x, y, z, rad)) return false; x -= cp0.x; y -= cp0.y; z -= cp0.z; const d = Math.sqrt(x * x + y * y + z * z); return d - rad <= cut && rad >= d * 0.012; } }); r.setRenderTarget(R.rt); r.clear(); r.render(this.scene, vc); r.setRenderTarget(null); this.inMirror?.(false); for (const o of off) o.visible = true; off.length = 0;
     this.inReflection = false; r.shadowMap.autoUpdate = au; this.waters.forEach((w, i) => w.visible = vis[i]); skip.forEach(o => o.visible = true);
   }
 
@@ -387,7 +393,7 @@ export class Gfx {
     if (this.fade !== this.fadeTo) { this.fade = this.fade < this.fadeTo ? Math.min(this.fadeTo, this.fade + sp) : Math.max(this.fadeTo, this.fade - sp); } if (this.fade === this.fadeTo && this._fadeDone) { const f = this._fadeDone; this._fadeDone = null; f(); }
     this.grade.uniforms.get('fade').value = this.fade;
     this.bars = damp(this.bars, this.barsTo, 6, dt); this.finish.uniforms.get('bars').value = this.bars;
-    this.hurt = Math.max(0, this.hurt - dt * 0.9); this.finish.uniforms.get('hurt').value = this.hurt;
+    this.hurt = Math.max(0, this.hurt - dt * 0.9); this.finish.uniforms.get('hurt').value = this.hurt; this.light?.velos.set(this.fade, this.grade.uniforms.get('fadeColor').value.getHex(), this.bars, this.hurt);
     this.sky.material.uniforms.t.value = this.time; this.sky.position.copy(this.camera.position); this.sky.scale.setScalar(this.camera.far * 0.9);
     if (this.shaftMesh) this.shaftMesh.material.uniforms.time.value = this.time;
     for (const w of this.waters) { w.material.uniforms.time.value = this.time; w.material.uniforms.camPos.value.copy(this.camera.position); }
@@ -422,26 +428,29 @@ export class Gfx {
     for (const p of P) if (p.userData.den > 1) p.intensity *= Math.pow(p.userData.den, -0.6);
   }
 
+  /** Runs fn with the renderer set as it is for the picture: a shader is made for where it draws. */
+  onto(fn) { const r = this.renderer; if (this.light) { this.light.ready(this.scene); return this.light.with(fn); } r.setRenderTarget(this.composer.inputBuffer); return fn(); }
   /** The shaders of these materials, asked for before there is anything to draw with them: the driver makes them while the rest of the game loads. */
   ask(L) { if (!juntos()) return; const r = this.renderer, was = r.getRenderTarget(), S = new THREE.Scene(), geo = new THREE.PlaneGeometry(); for (const m of L) if (m?.isMaterial) S.add(new THREE.Mesh(geo, m)); S.add(new THREE.PointLight(0, 0));   // stands for the lamp Espe will carry (js/game.js): a shader is made for a number of lights
-    juntaTodo(S); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(S, this.camera, this.scene); } catch (e) { console.warn('shaders of the materials:', e.message); } finally { r.setRenderTarget(was); } }
+    juntaTodo(S); try { this.onto(() => r.compile(S, this.camera, this.scene)); } catch (e) { console.warn('shaders of the materials:', e.message); } finally { r.setRenderTarget(was); } }
   /** The shaders of the place, asked for as soon as it stands: the driver makes them while its people are being dressed. warm() asks for the rest and waits. */
-  early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { r.setRenderTarget(this.composer.inputBuffer); r.compile(this.scene, this.camera); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
+  early() { const r = this.renderer, was = r.getRenderTarget(); juntaTodo(this.scene); try { this.onto(() => r.compile(this.scene, this.camera)); } catch (e) { console.warn('shaders of the place:', e.message); } finally { r.setRenderTarget(was); } }
   /** All the shaders of the scene at once, while the loading picture is still up: the driver makes them side by side. Left for the first picture they are made one after another, and that was most of the wait. */
   async warm() {
     const r = this.renderer, was = r.getRenderTarget(), step = t => this.steps?.push([Math.round(performance.now()), t]); let p = null; step('warm'); juntaTodo(this.scene);
-    try { r.setRenderTarget(this.composer.inputBuffer); p = r.compileAsync(this.scene, this.camera); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
+    try { this.onto(() => { p = r.compileAsync(this.scene, this.camera); }); } catch (e) { console.warn('shaders beforehand:', e.message); } finally { r.setRenderTarget(was); }
     await Promise.race([Promise.all([p, cuece(r, 350)]), new Promise(ok => setTimeout(ok, 15000))]); step('send'); this.send(); step('ready'); this.hold = 0; this.since = performance.now();   // the first seconds of a place are always the slowest: they say nothing about the machine
   }
   /** All that stands still goes to the graphics card now, also what is behind the camera: its copy in memory can go, and turning round does not stop to send it. */
   send() {
     const r = this.renderer, was = r.getRenderTarget(), L = []; this.world.traverse(o => { if (o.isMesh && o.frustumCulled && !o.matrixAutoUpdate && o.visible) L.push([o, { ...o.geometry.drawRange }]); });
-    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } this.lote?.all(true); r.setRenderTarget(this.composer.inputBuffer); r.render(this.scene, this.camera); } catch (e) { console.warn('sending the place:', e.message); }
+    try { for (const [o, d] of L) { o.frustumCulled = false; o.geometry.setDrawRange(d.start, 0); } this.lote?.all(true); this.onto(() => r.render(this.scene, this.camera)); } catch (e) { console.warn('sending the place:', e.message); }
     finally { for (const [o, d] of L) { o.frustumCulled = true; o.geometry.setDrawRange(d.start, d.count); } r.setRenderTarget(was); }
   }
 
   render(dt) {
     if (this.hold && performance.now() - this.hold < 40000) return;   // a district is being built behind the loading picture: nothing to see yet, and a picture now would stop everything to make its shaders
+    if (this.due) { this.light.resize(...this.due); this.due = null; }
     if (this.shake > 0.001) { const s = this.shake; this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s; this.camera.rotation.z += (Math.random() - 0.5) * s * 0.02; this.shake = damp(this.shake, 0, 7, dt); this.camera.updateMatrixWorld(); }
     cuece(this.renderer); this.renderer.info.reset(); this.scene.updateMatrixWorld(); PLIEGO.send(this.renderer);   // once a frame, not once for every pass that draws the scene
     this.lote?.rest(); this.renderReflection();

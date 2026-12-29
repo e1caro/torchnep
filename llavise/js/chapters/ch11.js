@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { encuentro, onBody, frente } from './encuentro.js';
 import { lienzo } from '../rotulo.js';
+import { cose } from '../cose.js';
 
 const FOLLOW = { dist: 1.7, speed: 4.6 }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -289,9 +290,9 @@ function swimmer(g) {
 }
 
 // ---------- the optional encounters ----------
-const WAX = 0xf1e4c4, SKIN = 0xb98463;
+const WAX = 0xf1e4c4, SKIN = 0xb98463, FUEGO = new THREE.MeshBasicMaterial({ color: 0xffd890 }); FUEGO.userData.shared = true;   // all the flames in one order
 /** A lit candle, to be carried upright whatever the hand does. */
-function vela(P, seed = 1) { const o = new THREE.Group(), f = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.03], [0.008, -0.022], [0.0125, -0.008], [0.011, 0.004], [0.006, 0.02], [0.002, 0.034], [0, 0.042]].map(p => new THREE.Vector2(...p)), 12), new THREE.MeshBasicMaterial({ color: 0xffd890 })); f.position.y = 0.268; o.add(P.velilla({ seed }), f); return o; }
+function vela(P, seed = 1) { const o = new THREE.Group(), f = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.03], [0.008, -0.022], [0.0125, -0.008], [0.011, 0.004], [0.006, 0.02], [0.002, 0.034], [0, 0.042]].map(p => new THREE.Vector2(...p)), 12), FUEGO); f.position.y = 0.268; o.add(P.velilla({ seed }), f); return o; }
 /** A bare foot and its ankle, standing on the floor. */
 function descalzo(s, piel) { const pie = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), piel); m.scale.set(0.8, 0.62, 2.15); m.position.set(0, 0.032, 0.045); const e = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.2, 10), piel); e.position.set(0, 0.13, -0.03); pie.add(m, e); for (let j = 0; j < 5; j++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.0135 - j * 0.0012, 8, 6), piel); d.position.set((s === 'L' ? -1 : 1) * (0.026 - j * 0.0145), 0.016, 0.15 - j * j * 0.0024); d.scale.z = 1.4; pie.add(d); } return pie; }
 /** One of the eighteen seen from a few steps off: shirt, bare feet and a candle, few triangles, all in one mesh. */
@@ -311,7 +312,7 @@ function elcano(g) {
     const [p, yaw] = at(i), a = stand(g, id, 'folk', [p.x, p.z, yaw * 180 / Math.PI], { seed, sex: 'm', name, pose: 'bless' }), k = (a.height ?? 1.75) / 1.75, body = a.char?.root; if (!body) return;
     // no shoes: the shirt goes down to the shins, and under it there are two bare feet
     const sk = new THREE.CylinderGeometry(0.215, 0.275, 0.56, 26, 3, true), q = sk.attributes.position; for (let j = 0; j < q.count; j++) { const t = Math.atan2(q.getZ(j), q.getX(j)), m = 1 + 0.045 * Math.sin(t * 8 + i) * (0.6 - q.getY(j)); q.setX(j, q.getX(j) * m); q.setZ(j, q.getZ(j) * m * 0.92); } sk.computeVertexNormals(); const f = new THREE.Mesh(sk, tela); f.position.y = 0.42 * k; f.castShadow = true; body.add(f); f.material.side = THREE.DoubleSide;
-    for (const s of ['L', 'R']) { const b = body.getObjectByName(`Bip01_${s}_Foot`), x = s === 'L' ? 0.1 : -0.1; if (b) b.scale.setScalar(0.001); const pie = descalzo(s, piel); pie.position.set(x, 0, 0.02); pie.rotation.y = x * 1.6; body.add(pie); }
+    const pies = new THREE.Group(); for (const s of ['L', 'R']) { const b = body.getObjectByName(`Bip01_${s}_Foot`), x = s === 'L' ? 0.1 : -0.1; if (b) b.scale.setScalar(0.001); const pie = descalzo(s, piel); pie.position.set(x, 0, 0.02); pie.rotation.y = x * 1.6; pies.add(pie); } body.add(cose(pies));
     const c = vela(eng.P, i + 2); root.add(c); hold.push([a, c]);
   });
   // the others, in one mesh; their flames in another, and their glow in a third
