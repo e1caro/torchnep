@@ -123,3 +123,15 @@ export function linde(w, pts, { kind = 'estaca', y = 0, tall = 1.3, seen = new S
     if (solid) w.blocker([D + 0.1, tall, 0.2], [mx, y + tall / 2 - 0.05, mz], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false });
   }
 }
+
+/** A way that goes on in the dark and is not for anybody: an iron grille across it, W wide and H high, its foot at y, and solid as far up as `tall`. */
+export function cancela(w, x, z, W, H, rotDeg = 0, { y = 0, tall = 0, nav = true } = {}) {
+  const l = [], bar = (sx, sy, sz, a, b, c) => l.push(new THREE.BoxGeometry(sx, sy, sz).translate(a, b, c)), n = Math.round(W / 0.15);
+  for (let i = 0; i <= n; i++) l.push(new THREE.CylinderGeometry(0.012, 0.012, H, 5, 1, true).translate(-W / 2 + W * i / n, H / 2, 0)); for (const h of [0.1, H * 0.36, H * 0.7, H - 0.12]) bar(W, 0.05, 0.022, 0, h, 0); const m = Math.max(1, Math.round(W / 1.7)); for (let i = 0; i <= m; i++) bar(0.055, H + 0.02, 0.05, -W / 2 + W * i / m, H / 2, 0);
+  const g = new THREE.Group(); g.name = 'cancela'; g.add(new THREE.Mesh(mergeGeometries(l.map(q => q.index ? q.toNonIndexed() : q), false), w.M.hierro)); w.add(g, x, z, rotDeg, y); w.blocker([W, tall || H, 0.12], [x, y + (tall || H) / 2, z], rotDeg, { nav });
+}
+
+/** A painted board: w wide, h high, its painted face on z 0 and d of wood behind it. The sides and the back take the colour of the edge of the painting, so it stays one shape of one material. */
+export function tabla(w, h, d = 0.05) {
+  const g = new THREE.BoxGeometry(w, h, d).translate(0, 0, -d / 2), u = g.attributes.uv; g.clearGroups(); for (let i = 0; i < u.count; i++) if (i < 16 || i > 19) u.setXY(i, 0.004 + 0.006 * u.getX(i), 0.02 + 0.02 * u.getY(i)); return g;
+}

@@ -8,7 +8,7 @@
 // (29, -2.6), and the way down to the river is the Callejon's own flight of steps, which runs there Above too. FRAMES moves what was drawn elsewhere.
 // Everything is under a roof except the yard and the Callejon, so every point and pickup here gives its height (a ray from above would find the roof).
 import * as THREE from 'three';
-import { vault, houseRow } from './lib.js';
+import { vault, houseRow, cancela } from './lib.js';
 import { buildReal, framed, closeStreet } from './real.js';
 import { callejon } from './callejon.js';
 import PLAN from './castillo_plan.js';
@@ -265,7 +265,7 @@ export default {
     w.box('piedraHumeda', [13.2, 0.4, 17], [27, D + 7.6, 27.9], 0, { nav: false }); w.lamp([27, D + 3, 32], { color: 0x9db8ff, intensity: 1.2, range: 11, halo: false });
     // the arch it leaves by, and the vault that goes on into the dark
     w.add(w.U.arch({ span: 5, h: 4.6, depth: 0.9, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, 36.2, 180, D - 0.6); for (const x of [23.9, 30.1]) box('ladrillo', 0.6, 5.4, 26, x, D + 2, 49.6); box('ladrillo', 6.8, 0.4, 26, 27, D + 4.3, 49.6, 0, { nav: false }); w.ground('piedraHumeda', 24, 36, 30, 62.6, D - 0.6); box('negro', 6.8, 5.4, 0.3, 27, D + 2, 62.6);
-    for (const z of [42, 48, 54]) w.add(w.U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); w.blocker([5.4, 5, 0.3], [27, D + 1.9, 38]);
+    for (const z of [42, 48, 54]) w.add(w.U.arch({ span: 5, h: 4.5, depth: 0.5, kind: 'round', mat: 'ladrillo', alfiz: false, columns: false }), 27, z, 180, D - 0.6); for (const [z, k] of [[45, 0.5], [51, 0.8], [58, 1.3]]) w.lamp([27, D + 2.4, z], { color: 0x9db8ff, intensity: k, range: 8, halo: false }); cancela(w, 27, 41.4, 5.5, 4.4, 0, { y: D - 0.6, tall: 5 });
     { const [X, Z] = w.at(27, 31); W.shaft([X, D + 7.3, Z]); }
 
     w = W;

@@ -130,7 +130,8 @@ function tuckSide(house, e, W, d, h, again) {
   house.traverse(o => {
     if (!o.isMesh || o.material?.name && !/^cal/.test(o.material.name)) return; let g = o.geometry; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, uv = g.attributes.uv; let hit = false;
     for (let i = 0; i < p.count; i += 3) { const I = [i, i + 1, i + 2]; if (!I.every(k => Math.abs(p.getX(k) - e * W / 2) < 0.002)) continue; const ys = I.map(k => p.getY(k)), zs = I.map(k => p.getZ(k)); if (Math.min(...ys) > 0.01 || Math.max(...ys) < h || Math.max(...zs) - Math.min(...zs) < d * 0.9) continue; hit = true; for (const k of I) if (p.getY(k) < 0.01) { p.setY(k, h); uv?.setY(k, h); } }
-    if (!hit) return; o.geometry = g; if (again) return; const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
+    if (!hit) return; o.geometry = g; if (again) return; const in_ = Math.min(0.5, W / 3); for (const c of house.userData.colliders ?? []) if (Math.abs(c.pos[0] + e * c.size[0] / 2 - e * W / 2) < 0.05 && c.size[0] > 1.2 && c.size[2] > d * 0.8) { c.size[0] -= in_; c.pos[0] -= e * in_ / 2; }      // what is solid goes back with the wall
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
   });
 }
 

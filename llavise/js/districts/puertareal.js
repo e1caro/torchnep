@@ -41,7 +41,8 @@ function brasero(w) {
 function pipe(tin, dark, gilt, r, h) {
   const g = new THREE.Group(), foot = Math.min(1.1, 0.25 + r * 2.4), add = (geo, m, y, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(0, y, z); g.add(o); };
   add(new THREE.LatheGeometry([[r * 0.25, 0], [r, foot], [r, h], [r * 0.88, h], [r * 0.86, h - 0.5]].map(p => new THREE.Vector2(...p)), 11), tin, 0); add(new THREE.CircleGeometry(r * 0.88, 11).rotateX(-Math.PI / 2), dark, h - 0.45);
-  add(new THREE.PlaneGeometry(r * 1.1, r * 0.5), dark, foot + r * 0.25, r * 1.01); add(new THREE.CircleGeometry(r * 0.56, 8, 0, Math.PI), gilt, foot + r * 0.5, r * 1.02); return g;
+  const wrap = (q, k) => { const P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.sqrt(k * k - P.getX(i) ** 2)); q.computeVertexNormals(); return q; };      // laid round the pipe
+  add(wrap(new THREE.PlaneGeometry(r * 1.1, r * 0.5, 2, 1), r * 1.04), dark, foot + r * 0.25); add(wrap(new THREE.CircleGeometry(r * 0.56, 8, 0, Math.PI), r * 1.05), gilt, foot + r * 0.5); return g;
 }
 /** The clock in the niche over the gate: Seville's hour, stopped. minuteHand is a moving child. */
 function reloj(w) {
@@ -156,7 +157,7 @@ export default {
     // ---------- behind the gate: tonight ----------
     w.ground('losa', -3.6, -53, 3.6, -46, UP);
     { const far = Object.create(w); far.add = (p, x = 0, z = 0, r2 = 0, y = 0) => lejos.add(p, x, z + 50, r2, y); far.ground = (m, a, b, c, d, y) => lejos.ground(m, a, b + 50, c, d + 50, y); far.blocker = (q, p, r2, o2) => lejos.blocker(q, [p[0], p[1], p[2] + 50], r2, o2);
-      far.ground('adoquin', -9.5, -98, 9.5, -51.4, UP - 0.004); for (const s of [-1, 1]) far.blocker([6.2, 8, 1.4], [s * 6.6, UP + 4, -52.9]);
+      far.ground('adoquin', -9.5, -98, 9.5, -51.4, UP - 0.004); for (const s of [-1, 1]) lejos.box('albero', [6.2, 8, 1.4], [s * 6.6, UP + 4, -52.9 + 50]);
       const up = Object.create(far); up.add = (p, x, z, r2) => far.add(p, x, z, r2, UP); houseRow(up, -8, -53.4, -8, -95, 90, { seed: 21, lit: 0.45, floors: 3, style: 'santacruz' }); houseRow(up, 8, -95, 8, -53.4, -90, { seed: 25, lit: 0.45, floors: 3, style: 'santacruz' }); houseRow(up, -9, -95, 9, -95, 0, { seed: 29, lit: 0.5, floors: 2 });
       H.arriba = []; for (const [x, z] of [[-5.6, -59], [5.6, -66], [-5.6, -75], [5.6, -86]]) for (const l of far.add(P.farol({ kind: 'post2' }), x, z, 0, UP).lights) { l.k = l.intensity; H.arriba.push(l); }
       far.add(U.giralda({ h: 58 }), 5, -118, 0); far.add(P.moto({}), -5.9, -64, 80, UP); far.add(P.tapaNo8do({}), 1.4, -62, 0, UP + 0.014); far.add(P.naranjo({ seed: 71, h: 4.4 }), 5.4, -76, 0, UP); far.add(P.naranjo({ seed: 72, h: 4.8 }), -5.4, -84, 0, UP); }

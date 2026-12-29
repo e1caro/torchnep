@@ -7,7 +7,7 @@
 //   under the nave: the crypt (y = -12) and, by an iron door, a stair to the buried river (y = -15)
 // Most of it is roofed, so named places, pickups and loose things are given their height and never look for the ground from above.
 import * as THREE from 'three';
-import { vault, stall, clutter } from './lib.js';
+import { vault, stall, clutter, tabla, linde } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
 import { both } from '../fino.js';
@@ -75,7 +75,7 @@ function label(text, sx, sy, { bg = '#d8cba6', fg = '#2a1a10', px = 128, mano = 
   const m = marca ? 0.17 : 0.1; const a = marca ? Math.max(W * 0.05, H * 0.15) : W * 0.03; letrerillo(x, a, px * m, W - 2 * a, px * (1 - 2 * m), text, { mano, col: fg, gasto: mano === 'plantilla' ? 'sello' : 'madera', k: 0.5, alto: 0.72, ...o }); });
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; PLACAS.set(key, t); } return new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
 }
-const tag = (w, text, sx, sy, x, y, z, rot, o) => { const m = label(text, sx, sy, o); m.position.set(x, y, z); m.rotation.y = rot * RAD; w.root.add(m); return m; };
+const tag = (w, text, sx, sy, x, y, z, rot, o = {}) => { const m = label(text, sx, sy, o); if (!o.papel) { m.geometry.dispose(); m.geometry = tabla(sx, sy, 0.05); } m.position.set(x, y, z); m.rotation.y = rot * RAD; w.root.add(m); return m; };
 /** The Office's lantern on its pole: white, cold, and it looks at you. */
 let coldMat = null;
 function farola(w, x, z, y = 0, { k = 1, range = 8, h = 2.3, collide = true } = {}) {
@@ -222,7 +222,7 @@ export default {
     pt('sIn', cx, rs.z + 3.2, 0.03, 180); pt('sTask', cx, rs.z - 1.8, 0.03, 180); pt('sMad', cx - 1.5, rs.z - 0.3, 0.03, 160); pt('sOrt', cx, rs.z + 3.6, 0.03, 180); pt('sCam1', cx + 2.6, rs.z + 1.6, 2.2); pt('sSello', cx, rs.z - 3.2, 1.7); pt('sCam2', cx - 0.7, rs.z - 2.5, 1.7); pt('sCam3', cx + 0.6, rs.z - 1.4, 1.75); duende(cx + 3.2, rs.z + 3.8, 0.03);
 
     // ===== police order: a notice on each stop's door and white tape across it, to be torn once =====
-    const cinta = (id, x, y, z, rot, wide) => { const g = new THREE.Group(); for (const [t, dy] of [[0.16, 0.25], [-0.13, -0.3]]) for (const f of [0, Math.PI]) { const m = label('SANTO OFICIO · NO PASAR · SANTO OFICIO', wide, 0.13, { bg: '#f1efe6', fg: '#173a2a', mano: 'plantilla', marca: false }); m.rotation.set(0, f, f ? -t : t); m.position.set(0, dy, f ? -0.008 : 0.008); g.add(m); } g.position.set(x, y, z); g.rotation.y = rot * RAD; w.root.add(g); (H.cintas ??= {})[id] = g; }, PR = 'PRECINTAO POR EL\nSANTO OFICIO\nReunión no autorizá', ed = { bg: '#efe8d2', fg: '#1b1b1b' };
+    const cinta = (id, x, y, z, rot, wide) => { const g = new THREE.Group(); for (const [t, dy] of [[0.16, 0.25], [-0.13, -0.3]]) for (const f of [0, Math.PI]) { const m = label('SANTO OFICIO · NO PASAR · SANTO OFICIO', wide, 0.13, { bg: '#f1efe6', fg: '#173a2a', mano: 'plantilla', marca: false }); m.rotation.set(0, f, f ? -t : t); m.position.set(0, dy, f ? -0.008 : 0.008); g.add(m); } g.position.set(x, y, z); g.rotation.y = rot * RAD; w.root.add(g); (H.cintas ??= {})[id] = g; }, PR = 'PRECINTAO POR EL\nSANTO OFICIO\nReunión no autorizá', ed = { bg: '#efe8d2', fg: '#1b1b1b', papel: true };
     for (const [id, s, z] of [['plomos', 1, 6], ['fuelle', 1, 0], ['tubos', -1, 6], ['claustro', -1, -6]]) { cinta(id, s * 7.32, 1.35, z, -s * 90, 1.62); tag(w, PR, 0.56, 0.42, s * 7.48, 1.75, z + 1.02, -s * 90, ed); }
     tag(w, PR, 0.7, 0.52, cx + 1.25, 1.7, Z0 + 0.19, 0, ed); { const o = U2.cordon?.({ len: 4 }); if (o) w.add(o, -9.6, 17.6, 0); const b = U2.buzon?.(); if (b) w.add(b, -11.6, 16.5, 0); const f = U2.patrolChair?.(); if (f) w.add(f, -10.4, 21.6, 60); }
     { const o = U2.wanted?.({ stage: 3 }); if (o) w.add(o, 2.35, 15.7, 0, 1.7); else tag(w, 'SE BUSCA\nCERRAJERA', 0.7, 0.9, 2.3, 1.7, 15.68, 0, { ...ed, mano: 'bodega' }); pt('cartel', 2.35, 17.2, 0, 180); pt('cartelP', 2.35, 15.8, 1.7); pt('carCam', 3.3, 17.5, 1.75); }
@@ -241,7 +241,7 @@ export default {
 
     // ===== down to the buried river =====
     w.ground('piedraHumeda', -4.1, -5.2, -1.7, -4.0, CR); w.add(K.stairs({ w: 2.2, steps: 16, rise: 0.19, run: 0.32, mat: 'piedraHumeda', sides: false }), -2.9, -7.7, 180, RIO); slope(w, -2.9, -7.7, 180, 2.2, 3.04, 5.12, RIO, 0.12); const cr = { y: RIO, mat: 'piedraHumeda', t: 0.4 }; wall(w, -4.2, -11, -4.2, -4.3, 7.6, cr); wall(w, -1.6, -4.3, -1.6, -11, 7.6, cr); w.box('piedraHumeda', [3, 0.4, 7], [-2.9, CR + 4.2, -7.6], 0, { nav: false }); w.lamp([-2.9, CR + 1.6, -8.2], { color: 0x9db8ff, intensity: 0.8, range: 7 });
-    w.ground('adoquin', -13, -15.2, 9, -10.2, RIO); w.box('piedra', [22, 0.3, 0.6], [-2, RIO - 0.12, -15.1], 0, { collide: false }); w.ground('tierra', -13, -29, 9, -15.2, RIO - 1.7); w.blocker([22, 1.2, 0.2], [-2, RIO + 0.5, -15.3], 0, { nav: false }); w.water(-13, -29, 9, -15.25, RIO - 0.5, { reflect: true });
+    w.ground('adoquin', -13, -15.2, 9, -10.2, RIO); w.box('piedra', [22, 0.3, 0.6], [-2, RIO - 0.12, -15.1], 0, { collide: false }); w.ground('tierra', -13, -29, 9, -15.2, RIO - 1.7); linde(w, [[-12.8, -15.05], [8.8, -15.05]], { kind: 'cadena', y: RIO + 0.03 }); w.water(-13, -29, 9, -15.25, RIO - 0.5, { reflect: true });
     wall(w, -13, -10.9, -4.2, -10.9, 7.6, cr); wall(w, -1.6, -10.9, 9, -10.9, 7.6, cr); wall(w, -13, -29, -13, -10.6, 9, cr); wall(w, 9, -10.6, 9, -29, 9, cr); wall(w, 9, -29, -13, -29, 9, cr); w.box('piedraHumeda', [3, 4, 0.4], [-2.9, RIO + 5.2, -10.9], 0, { nav: false }); w.box('piedraHumeda', [22.4, 0.4, 18.6], [-2, RIO + 7.4, -19.8], 0, { nav: false });
     for (let i = 0; i < 4; i++) w.add(U.arch({ span: 5, h: 5.6, depth: 0.9, kind: 'round', mat: 'piedra' }), -10.3 + i * 5.6, -20.5, 0, RIO - 1.6); w.lamp([-9, RIO + 4, -18], { color: 0x9db8ff, intensity: 1.5, range: 13 }); w.lamp([5, RIO + 4, -22], { color: 0x9db8ff, intensity: 1.2, range: 12 }); w.add(P.farol({ kind: 'post' }), -6.8, -11.9, 0, RIO); w.dyn(P.barril(), -8.6, -11.8, 0, RIO); w.dyn(P.caja({ seed: 2 }), 1.6, -11.8, 30, RIO); w.sign('A Triana', -4.9, RIO + 2.2, -11.13, 180);
     pt('rio', -2.9, -12.6, RIO, 180); pt('rioFin', -8.8, -13.2, RIO, -90); pt('rioCam', -6.2, -14.6, RIO + 1.8); pt('rioLook', -2.9, -11, RIO + 1.4); pt('rioCam2', 3.2, -12.4, RIO + 1.9); pt('rioMad', -4.3, -12.8, RIO, 180);

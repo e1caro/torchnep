@@ -10,7 +10,7 @@
 // Shops of every century are pressed into the coils. What the chapter animates, and the places it reckons with, are left in w.handles.
 import * as THREE from 'three';
 import * as CH from '../chars.js';
-import { vault, stall, clutter, alacena } from './lib.js';
+import { vault, stall, clutter, alacena, tabla } from './lib.js';
 import { gasta, letrerillo, lienzo, marco } from '../rotulo.js';
 import { rng } from '../core.js';
 import { loadMap, buildReal, framed } from './real.js';
@@ -18,7 +18,7 @@ import { loadMap, buildReal, framed } from './real.js';
 const RAD = Math.PI / 180, TEAL = 0x54e0cc;
 const signMats = new Map();
 /** A painted (or lit) board with its own lettering, facing +Z. */
-export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', mano = 'romana', glow = 0, frame = true, both = false, ...o } = {}) {
+export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', mano = 'romana', glow = 0, frame = true, both = false, grueso = w >= 0.6 && !both ? 0.04 : 0, ...o } = {}) {
   const key = [text, w, h, bg, fg, mano, glow, both].join('|'); let mat = signMats.get(key);
   if (!mat) {
     const CW = Math.max(64, Math.min(1024, Math.round(w * 220))), CH = Math.max(24, Math.round(CW * h / w)), c = lienzo(CW, CH, (x, W, H) => {
@@ -27,7 +27,7 @@ export function letrero(text, { w = 3, h = 0.6, bg = '#2a1a10', fg = '#e8c878', 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: both ? THREE.DoubleSide : THREE.FrontSide, ...(glow ? { emissive: 0xffffff, emissiveMap: t, emissiveIntensity: glow } : {}) }); signMats.set(key, mat);
   }
-  const g = new THREE.Group(), f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); f.position.z = 0.045; g.add(f); return g;
+  const g = new THREE.Group(), f = new THREE.Mesh(grueso ? tabla(w, h, grueso) : new THREE.PlaneGeometry(w, h), mat); f.position.z = 0.045; g.add(f); return g;
 }
 
 export default {
@@ -88,7 +88,7 @@ export default {
       H.folds.push(Object.assign(f, { id, o, base: o.rotation.y, to: dir * Math.PI / 2, k: 0, state: 0, x: hx, z: hz, cx: ex, cz: ez, size: [1.3, 7, wd - 0.2], rot: L.f, wd }));
     };
     const toldo = (x, z, len, width, rot = 0, y = 6.3) => w.add(P.toldoCalle({ len, width, y, seed: ++seed }), x, z, rot);
-    const sign = (L, text, lx, y, o, lz = 0.05) => L.add(letrero(text, o), lx, lz, 0, y);
+    const sign = (L, text, lx, y, o, lz = 0.05) => { L.add(letrero(text, { grueso: lz === 0.05 ? 0.09 : 0.04, ...o }), lx, lz, 0, y); if (lz !== 0.05 && y > 2) for (const s of [-1, 1]) L.box('cuerda', [0.018, 0.9, 0.018], lx + s * o.w * 0.4, y + o.h / 2 + 0.44, lz + 0.025, { collide: false }); };      // nailed to the wall; one that is not on a wall hangs from two ropes
     const wallLamp = (x, z, f, y = 3.1, o = {}) => { const p = P.farol({ kind: 'wall' }); for (const l of p.userData.lights ?? []) Object.assign(l, { range: 8 }, o); w.add(p, x, z, f, y); };
     /** A lamp on the real wall nearest to (x, z). */
     const farol = (x, z, o) => { const q = wall(x, z), [, , nx, nz] = axes(q.f); wallLamp(q.x + nx * 0.05, q.z + nz * 0.05, q.f[4], 3.1, o); };

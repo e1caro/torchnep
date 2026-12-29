@@ -9,7 +9,7 @@
 // On no plan: the dark lane, her room, the corral, the gate and what is behind it.
 // Stealth reads off the lamps, so every lamp here is placed by hand: houses and arches come without their own.
 import * as THREE from 'three';
-import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
+import { houseRow, wallRun, vault, stall, clutter, cancela } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet, firme } from './real.js';
 import { rng } from '../core.js';
 
@@ -205,7 +205,7 @@ export default {
     // ---------- the Patio de Banderas and the Puerta de Carmona ----------
     w.add(U.cityWall({ len: 15.6, h: 8, towers: 0 }), 32.4, -53.1, 0); w.add(U.cityWall({ len: 15.8, h: 8, towers: 0 }), 61.7, -53.1, 0);
     const gate = F.door('carmona', tune(U.gate({ kind: 'real' }), { cold: true, k: 1.7, range: 11 }), 47, -53.8, 0, { script: true, locked: true, inward: true, swing: 1.25, open: true });
-    for (const s of [-1, 1]) wallRun(F, 47 + s * 3.4, -63.6, 47 + s * 3.4, -55.4, { h: 7, mat: S }); F.box(S, [7.4, 0.4, 8.4], [47, 6.4, -59.6], 0, { nav: false }); F.box('negro', [6.6, 6.4, 0.3], [47, 3.2, -62.6]); F.blocker([6.6, 6, 0.4], [47, 3, -56.2]);
+    for (const s of [-1, 1]) wallRun(F, 47 + s * 3.4, -63.6, 47 + s * 3.4, -55.4, { h: 7, mat: S }); F.box(S, [7.4, 0.4, 8.4], [47, 6.4, -59.6], 0, { nav: false }); F.box('negro', [6.6, 6.4, 0.3], [47, 3.2, -62.6]); cancela(F, 47, -56.6, 6.5, 3.2, 0, { tall: 6 });
     F.sign('Puerta de Carmona', 47, 7.75, -51.72, 0, { w: 2.2, h: 0.6 });
     const key = P.llaveGrande({ kind: 'plata' }); key.name = 'llave'; key.scale.setScalar(1.9); key.position.set(2.02, 1.72, 0.16); key.rotation.set(Math.PI / 2, 0.5, 0); gate.h.dyn('leafL')?.add(key);
     for (const x of [38.6, 55.4]) for (const z of [-36.5, -45]) { F.add(U.column({ h: 4.4, kind: 'pier' }), x, z, 0); F.box('piedra', [1.5, 0.5, 1.5], [x, 0.25, z]); F.box('piedra', [1.3, 0.3, 1.3], [x, 4.5, z], 0, { nav: false }); }

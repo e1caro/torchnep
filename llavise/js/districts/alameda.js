@@ -233,7 +233,7 @@ export default {
     buildReal(w, map, { lit: 0.42, detail: 330, full: 1150, hero: [[33, -103, 9], [20, -20, 9], [-41, -8, 9]], paving: 'tierra', kerb: 'losa', gutter: 'losa', styles: ['feria', 'santacruz', 'triana', 'feria'], trees: true, ends: true });
     // the south side: the file stops at z 30, the houses stand at 37 .. 40
     w.ground('tierra', -52, 29.8, 40, 41.5); houseRow(w, 13.5, 40.2, -28.5, 36.6, 175, { depth: 3.4, seed: 21, lit: 0.5, floors: 3, each: 7 });
-    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); w.blocker([0.4, 8, 8], [-52, 4, 33], 0, { nav: false });
+    closeStreet(w, -34, 36.2, 11, 180, 31, 0.3); closeStreet(w, 21.5, 40.4, 15.6, 180, 33, 0.3); wallRun(w, -52, 36, -39.6, 36, { h: 6, zocalo: 'albero' }); wallRun(w, 29.3, 40, 36, 29.5, { h: 6, zocalo: 'albero' }); wallRun(w, 36, 30.2, 34, 29.5, { h: 6 }); wallRun(w, -52, 29, -52, 36.2, { h: 6, zocalo: 'albero' });
 
     // ---------- islands ----------
     const mole = [[-17.5, -9.6], [1.5, -9.6], [1.5, -0.4], [-17.5, -0.4]], I1 = isle(8.5, -80.5, 7.4, 8.6, 1), I2 = isle(AX, -158, 8.2, 8.6, 2), I3 = isle(9.5, -291, 7, 8.4, 4), isles = [mole, I1, I2, I3];
@@ -276,7 +276,8 @@ export default {
       w.box('piedraHumeda', [X1 - X0, 0.9, ZS - ZN], [(X0 + X1) / 2, FB - 0.45, (ZN + ZS) / 2]);
       for (let i = 0; i < 7; i++) { const z = sill - 1.5 + i * 0.5; w.box('piedra', [2.5, 0.2, 0.52], [X, FB + up(z) - 0.1, z], B.range(-3, 3), { collide: false }); } w.blocker([2.5, 0.2, 1.5], [X, FB + 0.02, sill]);      // a sill of old paving: once over it, the drum goes down by itself
       for (let i = 0; i < 3; i++) w.box('piedra', [1.7, 0.8, 0.62], [0.35, -0.6 - i * 0.3, -9.9 - i * 0.6]);                                                       // steps down from the mole
-      for (const [sx, sz, x, z] of [[0.2, ZS - ZN, X1, (ZN + ZS) / 2], [X1 - X0, 0.2, (X0 + X1) / 2, ZN], [0.2, -9.6 - ZN, X0, (ZN - 9.6) / 2], [X1 - 1.5, 0.2, (X1 + 1.5) / 2, ZS]]) w.blocker([sx, 4, sz], [x, 1, z], 0, { nav: false });
+      linde(w, [[X1 - 0.1, ZN + 0.2], [X1 - 0.1, ZS]], { y: FB, tall: 3 }); linde(w, [[1.5, ZS + 0.05], [5.95, ZS + 0.05]], { kind: 'cadena', y: 0.1, tall: 2 }); linde(w, [[5.95, ZS + 0.05], [X1 - 0.1, ZS + 0.05]], { y: FB, tall: 3 });      // where the ford ends the river is deep: stakes and rope
+      for (const [sx, sz, x, z] of [[X1 - X0, 0.2, (X0 + X1) / 2, ZN], [0.2, -9.6 - ZN, X0, (ZN - 9.6) / 2]]) w.blocker([sx, 4, sz], [x, 1, z], 0, { nav: false });
       for (let i = 0; i < 46; i++) { const e = i % 3, x = e === 0 ? X1 - B.range(0, 0.5) : e === 1 ? B.range(X0, X1) : X0 + B.range(0, 0.4), z = e === 1 ? ZN + B.range(0, 0.5) : B.range(ZN, e ? -11 : ZS); w.box(i % 4 ? 'piedraHumeda' : 'piedra', [B.range(0.3, 0.9), B.range(0.3, 0.62), B.range(0.3, 0.8)], [x, FB + 0.12, z], B.range(0, 90), { collide: false, tilt: [B.range(-0.3, 0.3), B.range(-0.3, 0.3)] }); }
       // the stump: a plinth like the other two, its shaft broken off short
       const PX = 5.2, PZ = -4.8, T = 1.08; put('piedraHumeda', [3.1, 0.5, 3.1], [PX, FB + 0.1, PZ]); w.box('piedra', [2.8, T - FB, 2.8], [PX, (T + FB) / 2, PZ]); put('piedra', [2.98, 0.14, 2.98], [PX, T - 0.09, PZ]); put('piedra', [2.98, 0.12, 2.98], [PX, FB + 0.55, PZ]);
