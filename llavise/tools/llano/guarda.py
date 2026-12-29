@@ -70,15 +70,16 @@ def main(w, out):
             base[u, k] = nb; c = R[u, k, 1]
             if not c: continue
             o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); small.append(np.full(len(cut) - 1, little[u])); nb += len(cut) - 1
-    size = np.concatenate(size); small = np.concatenate(small); v = np.fromfile(w + ".vis", np.uint32); o = 0; seen = []; exact = []
-    for i in range(len(keys)):
-        c = int(v[o]); tri, px = v[o + 1:o + 1 + c], v[o + 1 + c:o + 1 + 2 * c]; o += 1 + 2 * c; s = np.bincount(of[tri], px, nb); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
+    size = np.concatenate(size); small = np.concatenate(small); seen = []; exact = []; test = []; v, v2 = (np.fromfile(w + e, np.uint32) for e in (".vis", ".otros.vis")); o = o2 = 0
+    def look(v, o): c = int(v[o]); return o + 1 + 2 * c, np.bincount(of[v[o + 1:o + 1 + c]], v[o + 1 + c:o + 1 + 2 * c], nb), c
+    for i in range(len(keys)):   # test: without the eye that prueba.py looks from; the file has that one too
+        o, s, c = look(v, o); o2, s2, _ = look(v2, o2); test.append(np.flatnonzero(s >= LEAST)); s = np.maximum(s, s2); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
         if over > 0: q = L[small[L] & (s[L] < MOST)]; q = q[np.argsort(s[q], kind="stable")]; L = np.setdiff1d(L, q[:np.searchsorted(np.cumsum(size[q]), over) + 1])
         seen.append(L)
-    assert o == len(v); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
+    assert o == len(v) and o2 == len(v2); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
     for s in seen: ever[s] = True
     print(f"{H['place']}: {nb} bunches, {ever.sum()} ever seen with {size[ever].sum() / 1e3:.0f}k triangles; from a spot {each.mean() / 1e3:.1f}k in the mean, {np.median(each) / 1e3:.1f}k, {each.max() / 1e3:.1f}k at most ({np.mean(exact) / 1e3:.1f}k triangles really seen), {np.mean([len(s) for s in seen]):.0f} bunches; {keys[each.argmax()].tolist()}")
-    np.savez(w + ".visto.npz", of=of, seen=np.concatenate(seen), at=np.cumsum([0] + [len(s) for s in seen]))
+    np.savez(w + ".visto.npz", of=of, seen=np.concatenate(test), at=np.cumsum([0] + [len(s) for s in test]))
     # a kind: the bunches that some piece of it shows somewhere
     use = {}
     for u in range(len(U)):
