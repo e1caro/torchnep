@@ -75,7 +75,9 @@ const cierra = (g, k) => { g.world.handles.shutters[k - 1].set(0); g.sfx('door_s
 
 // ---------- the crossing ----------
 const RONDA = [['f1', [[-4.4, -52.5], [-5.6, -71]], 4], ['f2', [[2.6, -70], [3.4, -88.5]], 9], ['f3', [[11.4, -86], [10.2, -102.6]], 5]];
-function ronda(g) { for (const [id, L, seed] of RONDA) g.enemy(id, 'familiar', V(L[0][0], 0, L[0][1]), { ...FOE, seed, name: 'Familiar', route: L.map(([x, z]) => V(x, 0, z)) }); }
+/** Where they walk. Whoever comes back to a platform already won (paso) finds the round of that one farther north, out of sight, and the next one at the far end of his. */
+const LEJOS = [[[-4.4, -52], [-4.4, -40]], [[2.6, -64.5], [2.6, -52]]];
+function ronda(g, paso = 0) { RONDA.forEach(([id, R, seed], i) => { const L = i < paso ? LEJOS[i] : paso && i === paso ? [R[1], R[0]] : R; g.enemy(id, 'familiar', V(L[0][0], 0, L[0][1]), { ...FOE, seed, name: 'Familiar', route: L.map(([x, z]) => V(x, 0, z)) }); }); }
 
 export default {
   title: 'Plaza de Armas', sub: 'La estación de Abajo · vía única', district: 'estacion', music: 'estacion', start: 'start',
@@ -99,7 +101,7 @@ export default {
 
   beats: [
     { id: 'anden0', at: 'start',
-      setup(g) { g.flag('c10c_paso', 0); mad(g, 'madejaStart'); taquilla(g, 1); pon(g, 'larra', 'cola', { fixed: true }); cantina(g); },
+      setup(g) { mad(g, 'madejaStart'); taquilla(g, 1); pon(g, 'larra', 'cola', { fixed: true }); cantina(g); },
       async run(g) {
         const shots = !g.bot && !g.eng.fast; if (shots) await g.cine(async () => { g.shot('camFuera0', 'frente', { fov: 46, move: [0.55, 0.05, -0.3] }); await g.wait(4.2); });
         g.objective('Pregunta si sale algún tren'); await g.reach('puerta', { r: 3 });
@@ -159,7 +161,7 @@ export default {
     { id: 'cantina', at: 'v4',
       setup(g) { const H = g.world.handles; if (g.resuming) { H.cerrado.visible = false; H.lamp4.intensity = 0.9; H.shutters.forEach((s, i) => s.set(i === 3 ? 1 : 0, true)); gone(g, 'taquillero'); } if (!aqui(g, 'cantina')) return; mad(g, 'cola4'); if (g.resuming) relight(g, H.lamp4, false); },
       async run(g) {
-        g.objective('Entra en la cantina'); await g.reach('cantina', { r: 3.4 }); g.objective(null);
+        g.flag('c10c_paso', 0); g.objective('Entra en la cantina'); await g.reach('cantina', { r: 3.4 }); g.objective(null);
         await todos(g, {
           becquer1: { at: 'becquer', stand: 'becquerE', label: 'Pedir una servilleta', name: 'El de la mesa del fondo', r: 2.3, run: () => g.cine(async () => {
             aparte(g, -20.3, -53.7, 'becquer'); await g.walk('becquerE', { r: 0.35 }); await g.say('becquer1'); const v = g.actor('viajante');
@@ -170,12 +172,12 @@ export default {
 
     { id: 'vapor', at: 'vaporIni',
       setup(g) {
-        const w = g.world, H = w.handles, pl = g.player; pl.hiddenFrom = null; if (!aqui(g, 'vapor')) return; if (g.resuming) mad(g, 'vaporIni'); ronda(g);
+        const w = g.world, H = w.handles, pl = g.player; pl.hiddenFrom = null; if (!aqui(g, 'vapor')) return; if (g.resuming) mad(g, 'vaporIni'); ronda(g, (g.flag('c10c_paso') || 0) % 3);
         pl.hiddenFrom = e => g.eng.world === w && H.veil(e.pos, pl.pos) > 0.45;
       },
       async run(g) {
-        const H = g.world.handles, pl = g.player, paso = g.flag('c10c_paso') || 0; g.music('sigilo'); g.objective('Cruza cuando sople la máquina');
-        if (paso && g.flag('c10c_paso')) { const at = paso === 1 ? 'anden2' : 'anden3'; g.place(at); mad(g, at); g.actor('madeja').teleport(g.pt(at)); }
+        const H = g.world.handles, pl = g.player, paso = (g.flag('c10c_paso') || 0) % 3; g.flag('c10c_paso', paso); g.music('sigilo'); g.objective('Cruza cuando sople la máquina');
+        if (paso) { const at = paso === 1 ? 'anden2' : 'anden3'; g.place(at); mad(g, at); const q = g.pt(at); g.actor('madeja').teleport(V(q.x - 0.5, q.y, q.z + 1.2)); }
         let said = -20; tick(g, 'cloud', () => { if (g.flag('c10c_paso') === 3) return true; if (g.time - said > 16 && g.actors.enemies.some(e => (e.fsm.in('suspect') || e.fsm.in('search') || e.fsm.in('chase')) && e.pos.distanceTo(pl.pos) < 22 && H.veil(e.pos, pl.pos) > 0.45)) { said = g.time; aside(g, 'vapor_visto'); } });
         if (!paso) tick(g, 'told', () => { if (pl.pos.z > -53 || g.eng.game.talks) return false; aside(g, 'vapor'); return true; });
         if (paso < 1) { await g.reach('anden2', { r: 2.6 }); g.flag('c10c_paso', 1); } if (paso < 2) { await g.reach('anden3', { r: 2.6 }); g.flag('c10c_paso', 2); } await g.reach('anden4', { r: 3 }); g.flag('c10c_paso', 3);
