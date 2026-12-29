@@ -111,8 +111,8 @@ function camas(g) {
 function sala(g) {
   camas(g); if (g.actor('facundo')?.riel) g.despawn('facundo'); const M = quien(g, 'facundo', 'olla', { fixed: true }); if (!M.cazo) { M.cazo = cazo(); M.cazo.rotation.set(0, 0.5, 0.06); onBody(g, 'facundo', M.cazo, [-0.17, 0.66, frente(g, 'facundo', -0.17, 0.8) + 0.03], 'Pelvis'); }      // the ladle at the belt
   quien(g, 'purificacion', Object.assign(V(33.45, 0, 27.3), { yaw: PI }), { fixed: true, pose: 'sit' }); quien(g, 'acomodador', 'acomodador', { fixed: true }); quien(g, 'eusebio', 'eusebio', { fixed: true });
-  for (const [id, at] of [['purificacion', [0.04, 0.86, 0.36]], ['eusebio', [0.06, 1.1, 0.33]]]) { const a = g.actor(id); if (!a.cuenco) a.cuenco = lleva(g, id, cuenco(), at); }
-  { const a = g.actor('acomodador'); if (!a.linterna) { const M = mats(), o = a.linterna = new THREE.Group(); o.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 10), M.hierro), mesh(new THREE.CylinderGeometry(0.022, 0.014, 0.03, 12), M.hierro, 0, 0.078), mesh(new THREE.CircleGeometry(0.019, 12).rotateX(-PI / 2), M.llama, 0, 0.0935)); o.rotation.x = 1.35; lleva(g, 'acomodador', o, [-0.2, 1.0, 0.36], 'R'); } }
+  for (const [id, at] of [['purificacion', [0.03, 0.72, 0.28]], ['eusebio', [0.06, 1.1, 0.33]]]) { const a = g.actor(id); if (!a.cuenco) a.cuenco = lleva(g, id, cuenco(), at); }
+  { const a = g.actor('acomodador'); if (!a.linterna) { const M = mats(), o = a.linterna = new THREE.Group(); o.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 10), M.hierro), mesh(new THREE.CylinderGeometry(0.022, 0.014, 0.03, 12), M.hierro, 0, 0.078), mesh(new THREE.CircleGeometry(0.019, 12).rotateX(-PI / 2), M.llama, 0, 0.0935)); o.rotation.x = 1.35; lleva(g, 'acomodador', o, [-0.2, 1.0, 0.36], 'R'); o.position.set(-0.25, 0.955, 0.42); } }
   g.spawn('paqui', 'paqui', 'paqui', { name: 'Paqui la de los Perdíos', fixed: true }); g.thing('puesto', g.pt('paqui').clone().add(V(1.2, 0, 0)), 'Comprar', () => g.shop(), { r: 2 });
 }
 const irse = (g, ...ids) => g.despawn(...(ids.length ? ids : ['facundo', 'bernardo', 'hermano1', 'hermano2']));

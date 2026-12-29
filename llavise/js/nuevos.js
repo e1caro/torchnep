@@ -2,14 +2,14 @@
 // Metres; K is the Kit of js/people.js. The clothes themselves are sewn (js/ropa.js); here is what lies on them and what is worn on the head.
 import * as THREE from 'three';
 
-const { sin, cos, PI, abs, min, max, sqrt, hypot, atan2, floor } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const { sin, cos, PI, abs, min, max, sqrt, hypot, atan2, floor, round } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-/** Bodies that serve somebody in another colour, by head: [cloth, height below which it is another, that other colour]. The shader of js/piel.js keeps the light and dark of their picture. */
-const TINTES = { abuela: [0x4a3222] }, DYED = new Map();
+/** Bodies that serve somebody in another colour, by head: [cloth, height below which it is another, that other colour, what is dyed (1 all of it, 2 the dark cloth, 3 the red)]. The shader of js/piel.js keeps the light and dark of their picture. */
+const TINTES = { abuela: [0x4a3222], acomodador: [0x451019, 0.80, 0x17151a, 2], eusebio: [0x93a9c4, 0.885, 0x93a9c4, 3], purificacion: [0xbfb6a9, 0.10, 0x6b5560] }, DYED = new Map();
 export function tinte(head) {
   const T = TINTES[head]; if (!T) return null; let u = DYED.get(head); if (u) return u; const c = h => new THREE.Color(h), a = c(T[0]), b = c(T[2] ?? T[0]);
-  DYED.set(head, u = { uTinte: { value: new THREE.Vector4(a.r, a.g, a.b, 1) }, uTinteB: { value: new THREE.Vector4(b.r, b.g, b.b, T[1] ?? -9) } }); return u;
+  DYED.set(head, u = { uTinte: { value: new THREE.Vector4(a.r, a.g, a.b, T[3] ?? 1) }, uTinteB: { value: new THREE.Vector4(b.r, b.g, b.b, T[1] ?? -9) } }); return u;
 }
 
 /** The skin of a taut cloth over a cloud of points, seen from a point within: far(d) says how far it reaches in the direction d. The hull has no corners: the planes that hold it are weighed together. */
@@ -21,7 +21,7 @@ function taut(P, C) {
 /** A headscarf: a square folded in a triangle, its long side round the face, the corners knotted under the chin and the point on the back.
  *  t runs along the long side from one corner to the other, w from there to the edge that lies on the neck and the shoulders. o: c, t (cell of the atlas), rep, back (m the edge stays behind the hairline), room (m over the hair). */
 function panuelo(K, H, o = {}) {
-  const { D, sph } = H, I = K.rostro, head = K.headGeo.position, eye = I ? (I.ojos[0][1] + I.ojos[1][1]) / 2 : K.hc.y, front = I ? (I.ojos[0][2] + I.ojos[1][2]) / 2 : K.hc.z + 0.08, E = V(0, eye, front), P = [], M = { t: 'plain', r: 0.9, ...o }, room = o.room ?? 0.0045;
+  const { D, sph } = H, I = K.rostro, head = K.headGeo.position, eye = I ? (I.ojos[0][1] + I.ojos[1][1]) / 2 : K.hc.y, front = I ? (I.ojos[0][2] + I.ojos[1][2]) / 2 : K.hc.z + 0.08, E = V(0, eye, front), P = [], M = { t: 'plain', r: 0.9, ...o }, room = o.room ?? (D.hi ? 0.0045 : 0.010);
   let chin = 9, cz = 0; for (let i = 0; i < head.count; i++) { const x = head.getX(i), y = head.getY(i), z = head.getZ(i); if (abs(x) < 0.006 && z > front - 0.01 && y > eye - 0.135 && y < chin) { chin = y; cz = z; } } if (chin > 8) { chin = eye - 0.108; cz = front; }
   const C = V(0, eye + 0.012, front - 0.092), take = g => { for (let i = 0; i < g.count; i++) { const x = g.getX(i), y = g.getY(i), z = g.getZ(i); if (y > chin - 0.012 && !(z > front - 0.012 && y > chin + 0.02 && y < eye + 0.05)) P.push(x, y, z); } }; take(head); if (K.hairGeo) take(K.hairGeo.position);
   const nape = K.rig.wp[K.rig.id.Neck].y; for (let a = PI * 0.62; a < PI * 1.39; a += 0.1) for (let y = nape - 0.05; y < nape + 0.02; y += 0.012) { const r = min(0.088, K.R(a, y) + 0.004); P.push(sin(a) * r, y, cos(a) * r); }       // behind, the coat holds it off the neck
@@ -48,8 +48,27 @@ function panuelo(K, H, o = {}) {
     for (const e of [1, -1]) K.grid(10, 14, (u, v) => { const p = F(e > 0 ? u : 1 - u, v), n = F(min(1, (e > 0 ? u : 1 - u) + 0.03), v).sub(F(max(0, (e > 0 ? u : 1 - u) - 0.03), v)).cross(F(u, min(1, v + 0.03)).sub(F(u, max(0, v - 0.03)))).normalize(); if (n.z < 0) n.negate(); p.addScaledVector(n, e * 0.0005); return { at: p.toArray(), n: n.multiplyScalar(e).toArray(), g: e > 0 ? 1 : 0.72 }; }, { ...M, b: w, rep: [1, 1] }); }
 }
 
+/** A cord of two strands round the waist, over whatever is worn there. */
+function rope(K, y, r, o, lift = 0.0015) {
+  const N = 48, c = []; for (let i = 0; i < N; i++) { const p = K.on(i / N * TAU, y, lift + r, { hull: true }).p; c.push(p); } for (let k = 0; k < 3; k++) c.forEach((p, i) => p.lerp(V().addVectors(c[(i + 1) % N], c[(i + N - 1) % N]).multiplyScalar(0.5), 0.5)); const C = new THREE.CatmullRomCurve3(c, true), L = C.getLength(), e = 0.0008, tw = L / 0.030;
+  for (const f of [0, PI]) K.grid(150, 8, (u, v) => { const p = C.getPointAt(u % 1), t = C.getTangentAt(u % 1), a = V(0, 1, 0), b = V().crossVectors(t, a).normalize(), q = u * round(tw) * TAU + f, m = p.clone().addScaledVector(a, cos(q) * r * 0.45).addScaledVector(b, sin(q) * r * 0.45), n = V().addScaledVector(a, cos(v * TAU)).addScaledVector(b, sin(v * TAU)); return { at: m.addScaledVector(n, r * 0.62 + e).toArray(), n: n.toArray(), g: 0.8 + 0.2 * abs(sin(v * TAU - q)) }; }, { ...o, rep: [40, 1], stiff: true, w: () => [['Pelvis', 0.6], ['Spine', 0.4]] });
+}
+
 /** js/people.js lends what is in H: { D, W, lathe, tor, sph, cyl, tube, box, rbox, disc, spectacles }. */
 export const vestidos = H => ({
   // La abuela, Esperanza Bravo's: a brown coat of the Corte Inglés of 1988, a dotted headscarf, glasses as thick as the bottom of a glass
   abuela(K) { const { W, tor } = H, y = v => K.y(v); panuelo(K, H, { c: 0xffffff, t: 'lunares', rep: [6, 4] }); H.spectacles(K, 0x5a3218, null, { s: 1.16 }); void W; void tor; void y; },
+  // The Brothers of La Caridad: the house's black habit, and a cord of white cotton with three knots
+  hermano(K) { const { cord } = H, C = { c: 0xd9d0bc, t: 'burlap' }; const far = H.D.hi ? 0 : 0.012; rope(K, K.y(1.02), 0.0062, C, 0.0015 + far); cord(K, 0.06, 1.0, 0.5, 0.0055, C, 0.014 + far, 3); cord(K, 0.045, 1.0, 0.42, 0.0055, C, 0.016 + far, 2); },
+  // Purificación left the house in what she had on, but not without her handbag: it hangs from the crook of her arm
+  purificacion(K) { const { rbox, tor, tube, sph, HIDE, GOLD } = H, a = K.arm(-1, 1.10), w = K.swing('R Forearm', a.toArray(), 0.24, { lim: 2.7, drag: 0.08 }), L = { ...HIDE, c: 0x5a3026, r: 0.38, b: w }, G = { ...GOLD, r: 0.3, b: w }, at = (x, y, z = 0) => [a.x - 0.030 + x, a.y - 0.012 + y, a.z + z];
+    K.add(tube([[-0.082, -0.080], [-0.098, -0.020], [-0.092, 0.055], [-0.052, 0.098], [0, 0.108], [0.052, 0.098], [0.092, 0.055], [0.098, -0.020], [0.082, -0.080]].map(([x, y]) => at(x, y)), 0.0062, 10, 48), L); K.add(rbox(0.235, 0.150, 0.062, 0.024), { ...L, at: at(0, -0.166), fx: (p, n) => { const t = smooth(0.075, -0.075, p.y); p.z *= 0.55 + 0.75 * t; p.z += 0.003 * sin(p.x * 60) * t; } });
+    K.add(rbox(0.215, 0.011, 0.031, 0.004), { ...G, at: at(0, -0.090) }); for (const s of [1, -1]) { K.add(sph(0.008, 14, 10), { ...G, at: at(s * 0.008, -0.080) }); K.add(tor(0.0078, 0.0019, 8, 20), { ...G, at: at(s * 0.082, -0.081) }); } K.carry = 'bolso'; },
+  // The usher of the summer cinema: the maroon jacket of the house, gilt buttons in two rows, braid on the shoulders and on the cuffs, a bow tie
+  acomodador(K) { const { W, GOLD, rbox } = H, y = v => K.y(v), G = { ...GOLD, c: 0xd9a746, r: 0.34, m: 0.85 };
+    for (let i = 0; i < 4; i++) for (const s of [1, -1]) { const q = K.zAt(s * (0.058 + 0.007 * i ** 0.5 * -1 + 0.012), y(1.27 - i * 0.068), false, 0.003); W.button(K, q.at, q.n, i < 1 ? 'Spine2' : i < 3 ? 'Spine1' : 'Spine', G, 0.0092); }
+    for (const s of [1, -1]) { K.sleeve(s, 1.80, 1.812, 0.0425, 0.0425, { ...G, t: 'knit', m: 0.4, rep: [20, 1], nu: 28 }); K.sleeve(s, 1.83, 1.842, 0.0415, 0.0415, { ...G, t: 'knit', m: 0.4, rep: [20, 1], nu: 28 }); }
+    const n = K.zAt(0, y(1.475), false, 0.010); W.bow(K, [n.at[0], n.at[1], n.at[2] + 0.004], { c: 0x121014, t: 'satin', r: 0.5, b: 'Neck' }, 0.044, 0.019); void rbox; },
+  // Eusebio: the good jacket over the pyjamas, and the number they gave him, folded once, standing out of the breast pocket
+  eusebio(K) { const { card } = H, q = K.zAt(0.088, K.y(1.315), false, 0.007); K.add(card(0.044, 0.055), { c: 0xffffff, t: 'turno', r: 0.9, b: 'Spine2', at: q.at, n: [q.n[0], q.n[1] + 0.12, q.n[2]] }); },
 });
