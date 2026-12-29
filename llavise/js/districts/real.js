@@ -57,7 +57,7 @@ function sides(ring, y0, y1, mat, ox, oz) {
   return mesh(pos, nor, uv, mat);
 }
 
-const SOMBRA = typeof location === 'undefined' || !/[?&]suelo=0/.test(location.search);
+const SOMBRA = typeof location === 'undefined' || !/[?&](suelo=0|solid=live)/.test(location.search);
 /** Solid ground that is also drawn. The paving of a plan is one drawing and its solid ground is another, made of rectangles that reach a little further:
  *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there.
  *  hole: four corners of a pit in the paving, which is not to be covered. */

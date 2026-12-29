@@ -102,7 +102,7 @@ export default {
     vault(w, -38, -42, 41, 70, { y: 24, grates: 7, seed: 12 });
     buildReal(w, map, { lit: 0.38, ends: false, trees: false, gutter: null, hero: [[0, 27, 11], [-16, 22, 8]], detail: 560, full: 1100, styles: ['santacruz', 'santacruz', 'triana'] });
     H.map = map; { const [ax, az] = at(0.75, -38.4), [bx, bz] = at(2.7, 33); closeStreet(w, ax, az, 11.6, -90, 7, 0.3); closeStreet(w, bx, bz, 5, 90, 9, 0.3); }      // Doña María Coronel goes on behind its gates, to Gerona and to San Pedro
-    w.ground('adoquin', -14.4, 15.4, 14.2, 18.4, 0.0); for (const x of [-7.3, 7.3]) w.blocker([1.6, 7, 0.5], [x, 3.5, 15.6], 0, { nav: false }); for (const [x, z] of [[-13.85, 17], [13.85, 16.8]]) { w.box('albero', [0.5, 7.2, 3], [x, 3.6, z]); w.box('teja', [0.8, 0.12, 3.2], [x, 7.26, z], 0, { collide: false }); }
+    w.ground('adoquin', -14.4, 15.4, 14.2, 18.4, 0.0); for (const x of [-7.3, 7.3]) w.blocker([1.6, 7, 0.5], [x, 3.5, 15.6], 0, { nav: false }); w.box('albero', [0.8, 7.2, 0.5], [14.35, 3.6, 17.3]); for (const [x, z] of [[-13.85, 17], [13.85, 16.8]]) { w.box('albero', [0.5, 7.2, 3], [x, 3.6, z]); w.box('teja', [0.8, 0.12, 3.2], [x, 7.26, z], 0, { collide: false }); }
     // where they come from: the door of the Baños, at the far end of Calle San Felipe
     const B = stand(w, 0, 61.4, ...at(40, 5), -24.05); wall(B, -1.6, 61.4, 1.6, 61.4, 7, { mat: 'piedraHumeda', t: 0.5, gaps: [{ c: 1.6, w: 1.7, h: 2.8 }] }); B.door('banos', K.door({ w: 1.7, h: 2.8, t: 0.5, frame: 'piedra', kind: 'iron' }), 0, 61.4, 180, { locked: true, script: true }); B.blocker([3.4, 7, 0.4], [0, 3.5, 61.7]);
     // the convent wall either side of the church, with the torno
