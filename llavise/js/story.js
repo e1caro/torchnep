@@ -43,7 +43,7 @@ export class StoryBook {
     for (const n of names) if (n in G.state.flags) { try { vars[n] = G.state.flags[n]; } catch (e) { /* type changed */ } }
     try { story.ChoosePathString(knot); } catch (e) { console.warn('ink: no knot', id, knot); return; }
     // mode: 'auto' frames whoever speaks; 'keep' leaves the scene's own shot for as long as it shows the one who speaks (a shot of a thing gets one line), and frames them after that
-    let mode = G.inShot ? 'keep' : cam, spoke = [], prev = null, fresh = true, took = null, count = 0; const PL = eng.player, plano = this.plano, NEAR = 9, held = new Set(), near = a => a && !a.hidden && a.pos.distanceTo(PL.pos) < NEAR && Math.abs(a.pos.y - PL.pos.y) < 4;
+    const held0 = !!G.inShot; let mode = G.inShot ? 'keep' : cam, spoke = [], prev = null, fresh = true, took = null, count = 0; const PL = eng.player, plano = this.plano, NEAR = 9, held = new Set(), near = a => a && !a.hidden && a.pos.distanceTo(PL.pos) < NEAR && Math.abs(a.pos.y - PL.pos.y) < 4;
     // whoever is far but talks with somebody there, or stands in her sight, is seen too, as in two pictures of a telephone call; a voice from behind a wall is not
     const afar = a => a && !a.hidden && a.pos.distanceTo(PL.pos) < 45 && ((prev && prev !== PL && prev !== a && prev.pos.distanceTo(a.pos) < NEAR) || crowd.some(b => b !== a && b.pos.distanceTo(a.pos) < 6) || !eng.phys.raycast(PL.head, a.head, { staticOnly: true }));
     const crowd = free ? [] : this.cast(story, knot).map(k => k === 'espe' ? null : eng.actors.get(k)).filter(a => a && !a.hidden && !near(a));
@@ -85,7 +85,7 @@ export class StoryBook {
       talkOff(); end();
       if (this.live === me) {   // still ours: put the stage back. An aside that a scene stopped leaves the scene's stage alone
         this.live = null; eng.gfx.subject = null; ui.lineOff?.(); eng.audio?.duck?.(1); eng.player.look = null; for (const a of eng.actors.list) if (!a.enemy) a.look = null;
-        keep(); if (!free) { const mine = plano.last?.cine; plano.strike(); if (mine && eng.cam.cine === mine) { if (took?.was && G.inShot) { eng.cam.cine = took.was; eng.cam.mode = 'cine'; eng.cam.fresh = true; } else if (!G.inShot) eng.cam.release(); } }
+        keep(); if (!free) { const mine = plano.last?.cine; plano.strike(); if (mine && eng.cam.cine === mine) { if (took?.was && G.inShot) { eng.cam.cine = took.was; eng.cam.mode = 'cine'; eng.cam.fresh = true; } else if (!G.inShot) eng.cam.release(); } if (!held0 && G.inShot && !G.inCine) { G.inShot = false; eng.cam.release(); } }   // a picture that the talk itself asked for ends with it: nobody else would let go of the camera, and she would walk off out of sight
       }
     }
   }
