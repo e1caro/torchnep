@@ -109,9 +109,7 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
-  w.add(w.P.escombros({ rx, rz, h, seed }), x, z, 0);
-  // as solid as the heap is wide: broad below, narrow above
-  for (const [k, t] of [[0.92, h * 0.55], [0.6, h * 1.15]]) for (let i = 0; i < 2; i++) w.blocker([(i ? rz : rx) * 1.8 * k, t, (i ? rx : rz) * 1.8 * k * 0.8], [x, t / 2, z], i * 90);
+  w.add(w.P.escombros({ rx, rz, h, seed, solid: true }), x, z, 0);
 }
 
 // ---------- what only the candil shows ----------

@@ -534,16 +534,16 @@ export function makeProps(M) {
     b.add(I, lathe([[0.04, h + H + 0.1], [0.04, h + H + 0.15], [0.058, h + H + 0.155], [0.05, h + H + 0.17], [0.018, h + H + 0.195], [0.012, h + H + 0.21], [0, h + H + 0.212]], low ? 8 : 24)); if (!plain()) { const r = new THREE.TorusGeometry(0.034, 0.005, half() ? 5 : 10, half() ? 14 : 36); b.add(I, r, 0, h + H + 0.24, 0, 0, seed); }
     b.add(luz ?? M.cera ?? M.cal, box(W * 2 - 0.022, H - 0.03, W * 2 - 0.022), 0, h + H / 2 + 0.012, 0); return b.group('farola');
   };
-  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. Not solid by itself. */
-  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6 } = {}) => {
+  /** Stones fallen from a wall, a heap rx by rz metres (half sizes) and about h high, with what broke off them round its foot. solid: each stone as solid as it lies; without it the heap is only seen. */
+  P.escombros = ({ rx = 1, rz = 1, h = 1.5, seed = 1, n = 16, mojado = 0.6, solid = false } = {}) => {
     const b = new Build(), R = rng(seed * 7 + 3), wet = [M.piedraHumeda, M.piedra];
     // each stone lies on those that fell before it: the first ones round the foot, the last ones on top
-    const laid = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
+    const laid = [], C = []; for (let i = 0; i < n; i++) { const t = i / n, k = R.r(0.34, 0.6) * (1.12 - t * 0.35), W = k * R.r(1.15, 1.8), H = k * R.r(0.5, 0.85), D = k * R.r(0.8, 1.05);
       let x = 0, z = 0, y = 9; for (let q = 0; q < 7; q++) { const a = R() * TAU, d = sqrt(R()) * (1 - t * 0.5), X = sin(a) * d * max(0.1, rx - k * 0.55), Z = cos(a) * d * max(0.1, rz - k * 0.55); let Y = 0; for (const [u, v, r, top] of laid) if (Math.hypot(u - X, v - Z) < (r + k * 0.5) * 0.85) Y = max(Y, top - 0.06); if (Y + d * 0.3 < y + Math.hypot(x / rx, z / rz) * 0.3) { x = X; z = Z; y = Y; } }   // it rolls to where it lies lowest
       y = min(y, h * 0.8); const tilt = y ? 0.34 : 0.14; laid.push([x, z, k * 0.5, y + H * 0.86]);
-      b.add(wet[R() < mojado ? 0 : 1], sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), x, y + H * 0.42, z, R.r(-tilt, tilt), R() * TAU, R.r(-tilt, tilt)); }
+      const mat = wet[R() < mojado ? 0 : 1], g = sillarRoto(W, H, D, seed * 31 + i, { cuts: 1 + (R() < 0.6 ? 1 : 0) + (R() < 0.3 ? 1 : 0) }), ax = R.r(-tilt, tilt), ay = R() * TAU, az = R.r(-tilt, tilt); b.add(mat, g, x, y + H * 0.42, z, ax, ay, az); C.push({ size: [W * 0.92, H * 0.92, D * 0.92], pos: [x, y + H * 0.42, z], rotY: ay * 180 / PI }); }
     if (!plain()) for (let i = 0; i < (half() ? 6 : 26); i++) { const a = R() * TAU, d = R.r(0.8, 1.12), k = R.r(0.04, 0.15); b.add(wet[R() < mojado ? 0 : 1], sillarRoto(k * 1.4, k * 0.7, k, seed * 57 + i, { cuts: 2, grano: 0.35 }), sin(a) * rx * d, k * 0.22, cos(a) * rz * d, R.r(-0.3, 0.3), R() * TAU, R.r(-0.3, 0.3)); }
-    return b.group('escombros');
+    const G = b.group('escombros'); if (solid) G.userData.colliders = C; return G;
   };
   /** A narrow bed: turned posts, boards, a straw mattress, sheet, pillow and a striped blanket. Its head to -Z, standing on y 0. Solid. tela: the cell of the stalls' sheet the blanket is cut from. */
   P.cama = ({ w = 0.95, l = 1.95, seed = 1, tela = G_.stripe + 4 } = {}) => {

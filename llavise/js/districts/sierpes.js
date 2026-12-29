@@ -164,7 +164,7 @@ export default {
       sign(L, 'ARGENTARIVS', 0, 4.35, { w: 3.6, h: 0.62, bg: '#d9d0bc', fg: '#7a2318', esp: 6, tallado: { luz: '#fff6e2', hondo: 'rgba(40,10,6,.6)' } }); sign(L, 'NO HAY SUELTO', 0, 0.55, { w: 1.5, h: 0.3, bg: '#e9e2cc', fg: '#222', mano: 'brocha' }, -1.09);
       L.add(P.cantaro({ kind: 'tinaja' }), -2, -3); L.point('vibio', 0, -2.4); L.point('vibioF', 0, 1.2, 180); } };
     const imprenta = { mat: 'cal', floor: 'barro', lintel: 'madera', trim: 'madera', fit(L, wd, h) {                 // 1605
-      L.add(P.forma('prensa'), -1, -2.35, 0, 0); L.block([1.1, 2, 0.5], -1, 1, -2.35); L.block([0.6, 1, 1.2], -1, 0.5, -1.9);
+      L.add(P.forma('prensa'), -1, -2.35, 0, 0); L.block([1.1, 2, 0.5], -1, 1, -2.35);
       const paper = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.95, side: THREE.DoubleSide }), g = G(); for (let j = 0; j < 2; j++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, wd - 1, 4).rotateZ(Math.PI / 2), M.cuerda); c.position.set(0, 0, -j * 1.1); g.add(c); for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), paper); p.position.set(-wd / 2 + 1 + i * (wd - 2) / 6, -0.26, -j * 1.1); p.rotation.y = 0.2 * Math.sin(i * 7 + j); g.add(p); } } L.add(g, 0, -1.1, 0, h - 0.5);
       L.add(P.forma('chibalete'), 1.7, -1.2); L.block([1.3, 1.0, 0.7], 1.7, 0.5, -1.2);
       sign(L, 'Baltasar · Impressor\nnuevas de mañana', 0, 4.3, { w: 3.6, h: 1.2, bg: '#e6d8b4', fg: '#2a1610', mano: 'gotica', mayus: '#9a2318' }); L.point('baltasar', 0.5, -2.1); L.point('baltasarF', 0.4, 1.3, 180); } };

@@ -108,7 +108,7 @@ export default {
     g.spawn('lucero', 'inquisidor', 'lucero', { important: true, fixed: false }); g.spawn('cabeza', 'cabeza', 'rey', { solid: false }); g.spawn('maese', 'maese', 'maese', { pose: 'sit', fixed: true, name: 'Maese Pérez' });
     CROWD.forEach(([x, z], i) => { const a = g.spawn('c' + i, 'folk', Object.assign(new THREE.Vector3(x, 0, z), { yaw: x < 0 ? PI / 2 : -PI / 2 }), { fixed: true, seed: 60 + i * 5 }); a.isFolk = true; });
     // Lucero's own light goes where he goes
-    h.haloK = 1; h.halo = w.lamps.find(l => l.halo) ?? null; if (h.halo) bg(g.until(() => { const a = g.actor('lucero'), l = h.halo; if (a && !a.hidden) { l.pos.set(a.vis.x - sin(a.yaw) * 0.2, a.vis.y + 2.1, a.vis.z - cos(a.yaw) * 0.2); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y) ?? a.vis.y; lamp(g, l, 0.8 * h.haloK); } else if (l.intensity) lamp(g, l, 0); return false; }, { timeout: 1e9, label: 'halo' }));
+    h.haloK = 1; h.halo = w.lamps.find(l => l.halo) ?? null; if (h.halo) bg(g.until(() => { const a = g.actor('lucero'), l = h.halo; if (a && !a.hidden) { l.pos.set(a.vis.x - sin(a.yaw) * 0.2, a.vis.y + 2.1, a.vis.z - cos(a.yaw) * 0.2); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; lamp(g, l, 0.8 * h.haloK); } else if (l.intensity) lamp(g, l, 0); return false; }, { timeout: 1e9, label: 'halo' }));
   },
 
   beats: [
