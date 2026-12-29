@@ -307,7 +307,12 @@ and each line gets a shot that shows the speaker's face and, if there is room, b
 
 Chests, knives, locks, tools: each is one `.sculta` file there (Z up, metres, front to -Y; `LOD` is 0 near, 1 middle, 2 far). `node tools/sculta/hornea.mjs`
 bakes them all into `assets/props/formas_f.glb` and `s/formas_l.glbz` (a second or two); `node tools/sculta/hornea.mjs NAME` only draws a preview. They wear the
-materials of `js/mats.js` (the name in `mat("…")`), with uv in metres and the grain along each board. In a builder of `js/props.js`: `FM.put(b, 'NAME', x, y, z, …)`.
+materials of `js/mats.js` (the name in `mat("…")`), with uv in metres and the grain along each board. In a builder of `js/props.js`: `FM.put(b, 'NAME', x, y, z, …)`. In a district:
+`P.forma('NAME', { s, as: { plata: 'hierro' }, solid: true })`; `solid: [w, h, d]` gives it a box of its own. A name in `mat()` must be one the loader knows (`js/objetos.js`).
+Sculta 0.6 says a mesh is closed even when small balls joined to a thin ring have spoilt it: look at the preview, and keep such things as parts of their own.
+
+Made in code, with any size: `P.estante` (shelves full of files or of books, `js/libros.js`), `P.escritorio`, `P.palet`, `P.mostrador`, `P.cajon`, `P.arca`, `P.banca`, `P.tablon`, `P.sillar`.
+All of them are solid: before you put one down look that it does not stand in a doorway.
 
 ## Everything solid (`js/solido.js`, `tools/solid.mjs`)
 Parts bring their own collision boxes. Whatever they do not cover and stands between 0.34 and 1.62 m above the ground

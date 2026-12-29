@@ -111,8 +111,8 @@ export default {
     const fd = H.desk = w.add(U2.frontDesk({ w: 5 }), -17, 25.6, 180); for (const k of ['clerk', 'queue0', 'queue1', 'queue2', 'queue3', 'number']) { const q = fd.anchor(k); w.point('fd_' + k, q.x, q.z, 0, k === 'clerk' ? 180 : 0); }
     w.add(U2.badgeSign({ w: 1.6 }), -17, 23.2, 180, 4.15); lantern(-13.1, 25, -90, 0, { k: 0.3, hy: 3 });
     [[-21.3, 1], [-20.5, 2], [-19.1, 3], [-16.4, 4], [-15.6, 4], [-14.8, 4]].forEach(([x, st], i) => w.add(U2.wanted({ stage: st, seed: i + 1 }), x, 19.27, 0, 1.25 + (i % 2) * 0.05)); w.add(U2.buzon(), -11, 22.8, 180);
-    // steel by the door: a rack of rapiers, and the halberds of the guard at the way out to the yard
-    { const X = -12.7, Z = 19.5; for (const [y, z] of [[0.35, 0], [1.0, 0]]) w.add(P.tablon({ w: 1.43, h: 0.07, d: 0.16 }), X, Z, 0, y - 0.035); for (const q of [-0.75, 0.75]) w.add(P.tablon({ w: 0.07, h: 1.1, d: 0.18 }), X + q, Z, 0);
+    // steel by the way to the chapel (-12.5), never in it: a rack of rapiers, and the halberds of the guard at the way out to the yard
+    { const X = -8.4, Z = 19.5; for (const [y, z] of [[0.35, 0], [1.0, 0]]) w.add(P.tablon({ w: 1.43, h: 0.07, d: 0.16 }), X, Z, 0, y - 0.035); for (const q of [-0.75, 0.75]) w.add(P.tablon({ w: 0.07, h: 1.1, d: 0.18 }), X + q, Z, 0);
       for (let i = 0; i < 6; i++) { const g = new THREE.Group(), e = P.forma('estoque', { step: 0 }); e.rotation.set(-0.045, 0.5 - i * 0.03, 0.012 * (i % 3 - 1)); g.add(e); w.add(g, X - 0.55 + i * 0.22, Z + 0.105, 0, 0.02); }
       for (const i of [0, 1, 2]) w.add(P.forma('alabarda'), -10.9 + i * 0.4, 19.42, i * 7 - 4); }
     // the interview room: a table, two chairs, a desk lamp, and a confessional lattice with somebody behind it

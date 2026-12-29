@@ -333,8 +333,7 @@ export default {
       w.box('piedra', [3.2, 0.5, 6.4], [X, T - 0.25, 29.2]); for (const s of [-1, 1]) w.box('piedraHumeda', [0.5, 3.4, 2.2], [X + s * 1.35, T + 1.7, 27.6]); w.box('piedraHumeda', [3.2, 0.5, 2.2], [X, T + 3.6, 27.6], 0, look);
       for (const s of [-1, 1]) { w.box('piedra', [0.45, 1.0, 4], [X + s * 1.6, T + 0.5, 30.6]); for (let i = 0; i < 3; i++) w.box('piedra', [0.45, 0.75, 0.8], [X + s * 1.6, T + 1.35, 29.3 + i * 1.3], 0, look); } w.box('piedra', [3.4, 1.0, 0.45], [X, T + 0.5, 32.4]); for (let i = 0; i < 3; i++) w.box('piedra', [0.7, 0.75, 0.45], [X - 1.1 + i * 1.1, T + 1.35, 32.4], 0, look);
       w.lamp([X, T + 2.3, 30.2], { color: 0x9db8ff, intensity: 1.1, range: 8 }); fa(61.2, 25.0, -90, T + 2.3);
-      w.add(pipe(0.12, 7), 61.0, 22.8, 0, T + 1.52); w.add(pipe(0.12, 6), X + 0.98, 29.4, 0, T + 0.3); w.add(pipe(0.07, 7), 61.08, 22.8, 0, T + 1.12); for (const z of [19.9, 21.6, 23.9, 25.6]) { w.box('hierro', [0.32, 0.62, 0.06], [61.06, T + 1.34, z], 0, look); w.box('bronce', [0.27, 0.27, 0.1], [61.0, T + 1.52, z + 0.55], 0, look); }
-      { const g = new THREE.Group(), o = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 20), M.bronce); o.rotation.y = Math.PI / 2; g.add(o); w.add(g, 60.8, 22.55, 0, T + 1.52); }   // a stopcock
+      w.add(P.forma('canos', { as: { plata: lead } }), 61.2, 22.8, -90, T); w.add(pipe(0.12, 6), X + 0.98, 29.4, 0, T + 0.3);   // tools/sculta/canos.sculta: the main, the thin pipe, holdfasts and the stopcock
       pt('canero', 60.62, 23.35, 180, T); pt('canosCam', 56.3, 20.6, 0, T + 1.75); pt('canosMira', 59.9, 24.4, 0, T + 1.3); pt('canosEspe', 58.75, 22.75, 80, T); pt('canosMad', 58.35, 23.75, 95, T); pt('canosArco', X, 25.6, 0, T); pt('canosSal', X, 30.4, 0, T); pt('canosBCam', 57.4, 21.7, 0, T + 1.7); pt('canosFin', X, 29, 0, T + 1.35); }
 
     // ===== the water that comes: sheets the chapter raises, asleep until then
