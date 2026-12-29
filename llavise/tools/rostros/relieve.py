@@ -5,6 +5,7 @@ from acaba import Persona, unit
 from comun import *
 from lienzo import *
 from malla import EC
+from gente import GENTE      # after lienzo, which has a path of that name
 from piel_foto import lin, srgb
 
 BL = os.environ.get('BLENDER', 'C:/Users/javic/Apps/Blender-5.3.1/blender.exe'); S = 2048
@@ -52,15 +53,26 @@ def lash_line(L, p, I, S):
     return blur(o, .6)
 
 
+def neck(name):
+    """The laid neck of a street head has small pits where a collar pushed it in: neither shade nor relief of them."""
+    d = f'{TALLER}/piel/{name}/'
+    for f in ('arc', 'normal', 'm_arc', 'm_normal'):
+        a = np.asarray(Image.open(d + f + '.png').convert('RGB'), F32) / 255; n = len(a); v, u = (np.mgrid[:n, :n] + .5) / n; w = step(.575, .61, v) * step(.735, .72, v) * step(.725, .70, u); a = a.copy()
+        if 'arc' in f: a[..., 0] += w * (np.maximum(a[..., 0], .84) - a[..., 0])
+        else: q = a * 2 - 1; q = q * (1 - .8 * w[..., None]) + np.array([0, 0, .8]) * w[..., None]; a = q / np.linalg.norm(q, axis=2, keepdims=True) * .5 + .5
+        Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(d + f + '.png')
+
+
 def pictures(L, name, I=None):
-    d = f'{TALLER}/piel/{name}'; p = Persona(name, I); H = np.load(d + '/h.npy'); c = lin(np.asarray(Image.open(d + '/c.png')) / 255.); ro = np.asarray(Image.open(d + '/g.png'), F32) / 255; A = ao(L, p, H); z = L.zone; X = None
+    d = f'{TALLER}/piel/{name}'; p = Persona(name, I); name[1:].isdigit() and __import__('vuelca').dressed(p); H = np.load(d + '/h.npy'); c = lin(np.asarray(Image.open(d + '/c.png')) / 255.); ro = np.asarray(Image.open(d + '/g.png'), F32) / 255; A = ao(L, p, H); z = L.zone; X = None
     dp = L.of(p.fP)[..., 2]; inner = np.clip(.18 + .82 * step(-20, 26, dp), 0, 1); A = np.where((z >= 2) & (z <= 4), np.maximum(A * .5, inner * np.where(z == 4, 1, .75)), A); A = np.where(z == 5, np.maximum(A, .7), A); eye = np.zeros((S, S), bool); eye[int(.279 * S):int(.4685 * S), int(.7265 * S):int(.99 * S)] = True; A = np.where(eye, 1, np.where(L.on, A, 1.)); A = np.where(L.on, A, L.spread(A)); A[eye] = 1; A = blur(A, 1.2)
     Hs = L.spread(H); cav = np.clip(1 + (Hs - blur(Hs, 9)) * 9, 0, 1); cav = np.where(L.on & ~eye, cav, 1)
     n = normalmap(L, p, H); near = nd.distance_transform_edt(~L.on, return_distances=False, return_indices=True); n = n[tuple(near)]; n[eye] = (0, 0, 1)
     sv = lambda x, f: Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{f}.png'); sv(srgb(c), 'color'); sv(n * .5 + .5, 'normal'); arc = np.stack([A, ro, cav], -1); sv(arc, 'arc')
     n3 = normalmap(L, p, blur(H, 1.5), p.lod[3])[tuple(near)]; n3[eye] = (0, 0, 1); n3 = down(n3, 2); n3 /= np.linalg.norm(n3, axis=2, keepdims=True); sv(n3 * .5 + .5, 'm_normal'); xx, yy = np.abs(L.of(p.fP)[..., 0]), L.of(p.fP)[..., 1]; hole = step(.62, .25, A) * (z == 0) * step(18, 14, xx) * step(-24, -30, yy) * step(-56, -50, yy); mouth = np.where(z == 4, .16 + .84 * step(-6, 20, dp), np.where((z == 2) | (z == 3), .05 + .60 * step(-4, 27, dp), 1)) * (1 - .8 * hole)      # few triangles and no fine shade there: nostrils and the depth of the mouth are dark in the colour itself
-    fold = np.clip((blur(Hs, 3) - blur(Hs, 26)) * 3.2, -1, .5); far = blur(c, 22); c = np.where((z == 0)[..., None], far * np.clip(c / np.maximum(far, 1e-4), .2, 3) ** 1.35 * (1 + .34 * fold)[..., None] * (.86 + .14 * np.clip((A - .55) / .35, 0, 1))[..., None], c)      # phones may see it at 512 points: folds and blotches that the relief no longer shows are helped in the colour
-    mc = down(c * mouth[..., None], 2); arc[..., 0] *= np.where((z >= 2) & (z <= 4), mouth, 1); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); return p
+    who = GENTE[name]; k = np.clip(who['arrugas'].get('naso', .3) / .5, .15, 1) * (.7 if who['sex'] > 0 else 1)      # but nobody gets older by it: little on the young, less on women
+    fold = np.clip((blur(Hs, 3) - blur(Hs, 26)) * 3.2, -1, .5); far = blur(c, 22); c = np.where((z == 0)[..., None], far * np.clip(c / np.maximum(far, 1e-4), .2, 3) ** (1 + .35 * k) * (1 + .34 * k * fold)[..., None] * (1 - .14 * k * (1 - np.clip((A - .55) / .35, 0, 1)))[..., None], c)      # phones may see it at 512 points: folds and blotches that the relief no longer shows are helped in the colour
+    mc = down(c * mouth[..., None], 2); arc[..., 0] *= np.where((z >= 2) & (z <= 4), mouth, 1); k = lash_line(L, p, I or Ict(), S // 2)[..., None]; sv(srgb(mc * (1 - k) + mc * .06 * k), 'm_color'); sv(down(arc, 4), 'm_arc'); print(name, 'pictures; AO mean', A[z == 0].mean().round(2)); name[1:].isdigit() and neck(name); return p
 
 
 if __name__ == '__main__':
