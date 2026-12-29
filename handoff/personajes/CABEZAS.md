@@ -64,6 +64,7 @@ They are not morph attributes of the geometry: all lie in one picture (`uGestos`
 - `solo_pintado=True`: the old `hair` mesh goes and the painted hair is all there is (under hoods and hats, or shaven).
 - Hair, beards and moustaches made on an **old** head are moved to the new skull by `move()` with `userData.rostro.cambio`: some points of the old head and how far each went. It is good to a millimetre or two, enough for a moustache and too little for curls that stand off the skull (Murillo, Irving).
 - **The people of the street** (f0 ... f13, m0 ... m15) have short hair painted, and over it their haircut of before, put on the new skull beforehand by `tools/rostros/pelucas.py`: a mesh `hair` with `puesto` in its extras (js/rostro.js leaves it where it is), `_HDIR` (which way the hair runs) at each point and `brillo` (how bright its lightest strands are) in the material. Two levels, one picture of 1024 x 2048 (512 x 1024 on the phone). m6, m9, m10 and m14 have little hair left: only painted.
+- `castaK` in js/piel.js (1 on these haircuts, `velloK` on painted hair and brows) takes the blue of sky and moon out of the light as `templa` does for skin, and `SECO` holds how much such hair shines (.22, curls .12). Hair whose `_HDIR` turns round between two neighbours leaves a bright seam: `along()` in pelucas.py gives all of it one sense.
 
 ## Colour for hands and neck
 `rigs.json`, `skin['h_<name>']`: linear colour of the skin, mean of both cheeks and the forehead, without light. js/people.js (`handed`) takes the hands to it.
