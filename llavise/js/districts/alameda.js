@@ -410,8 +410,9 @@ export default {
     for (const [k, file, x, yaw] of [['hercules', 'hercules', 1, 172], ['cesar', 'cesar', 1, 188], ['leon1', 'leon', 1, 0], ['leon2', 'leon', -1, 0]]) { const s = await loadStatue(file), p = H.points[k]; if (!s) continue; s.group.position.copy(p); s.group.rotation.y = yaw * RAD; s.group.scale.setScalar(file === 'leon' ? 1.15 : 1.22); if (x < 0) s.group.scale.x *= -1; s.light(0.5); w.root.add(s.group); H.statues[k] = s; }
     // The light of Above falls on the two on their columns, and in thin threads on the water. Not w.shaft: seen from the far bank those are solid as pillars and
     // hide what they light. These are sheets that turn to the camera and stand a little behind the statue, so it shows dark or pale against them.
-    { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); H.beams = [];
-      for (const [x, z, wd, k] of [[H.points.hercules.x, -5, 6.4, 1], [H.points.cesar.x, -5, 6.4, 1], ...[[-19, -68], [11, -124], [-15, -190], [6, -250], ...rays.filter(([x, z]) => hypot(x - AX, z + 5) > 20)].map(([x, z]) => [x, z, 2.6, 0.5])]) { const m = new THREE.Mesh(g, k === 1 ? S.beam : S.beam2); m.position.set(x, YW, z); m.scale.set(wd, 26, 1); m.userData.at = [x, z, k === 1 ? 2.2 : 0]; m.castShadow = m.receiveShadow = false; m.renderOrder = 3; w.root.add(m); H.beams.push(m); if (k < 1) w.lamp([x, 1.6, z], { color: 0x9db8ff, intensity: 0.7, range: 7 }); } }
+    { const far = [], near = []; H.beams = [];   // all the beams of one colour are one mesh: one draw, not nineteen
+      for (const [x, z, wd, k] of [[H.points.hercules.x, -5, 6.4, 1], [H.points.cesar.x, -5, 6.4, 1], ...[[-19, -68], [11, -124], [-15, -190], [6, -250], ...rays.filter(([x, z]) => hypot(x - AX, z + 5) > 20)].map(([x, z]) => [x, z, 2.6, 0.5])]) { (k === 1 ? near : far).push([x, z, k === 1 ? 2.2 : 0, wd / 2]); if (k < 1) w.lamp([x, 1.6, z], { color: 0x9db8ff, intensity: 0.7, range: 7 }); }
+      for (const [at, mat] of [[near, S.beam], [far, S.beam2]]) { const n = at.length, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 12), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(at.flatMap(() => [0, 1, 1, 1, 0, 0, 1, 0])), 2)); g.setIndex(at.flatMap((_, i) => [0, 2, 1, 2, 3, 1].map(v => i * 4 + v))); const m = new THREE.Mesh(g, mat); m.userData.at = at; m.castShadow = m.receiveShadow = m.frustumCulled = false; m.renderOrder = 3; w.root.add(m); H.beams.push(m); } }
 
     // ---------- names on the corners ----------
     const sign = (t, x, z, r, y = 3) => w.sign(t, x, y, z, r, { w: 1.25, h: 0.44, style: 'azulejo' });
@@ -438,7 +439,7 @@ export default {
         // the mirror of the water leaves out what is too small to be missed in it, and people who are not near
         const small = [], thin = new Set(['hierro', 'cuerda', 'naranja', 'props', 'enseres', 'maderaClara', 'barro', 'bronce', 'tela']); w.root.traverse(o => { if (o.isMesh && thin.has(o.material?.name) && !o.isInstancedMesh) small.push(o); });
         w.eng.gfx.mirrorThin = thin; w.eng.gfx.mirrorSkip = p => [...small, ...w.eng.actors.list.filter(a => a.char?.root && a.pos.distanceToSquared(p) > 196).map(a => a.char.root)]; }      // after the level is closed: these move, and a halo painted on the ground would stay behind
-      if (cam) for (const m of H.beams) { const [x, z, back] = m.userData.at, a = atan2(cam.x - x, cam.z - z); m.rotation.y = a; m.position.x = x - sin(a) * back; m.position.z = z - cos(a) * back; }
+      if (cam) for (const m of H.beams) { const p = m.geometry.attributes.position; m.userData.at.forEach(([x, z, back, r], i) => { const a = atan2(cam.x - x, cam.z - z), s = sin(a), c = cos(a); for (let k = 0; k < 4; k++) { const q = k % 2 ? r : -r; p.setXYZ(i * 4 + k, x - s * back + c * q, k < 2 ? YW + 26 : YW, z - c * back - s * q); } }); p.needsUpdate = true; }
       if (cam) for (const s of [H.statues.hercules, H.statues.cesar]) if (s && !s.busy) { q.copy(cam); const d = hypot(q.x - AX, q.z + 5); if (d < 60) s.look(q, dt, 0.5); }
     };
     H.tick(0);
