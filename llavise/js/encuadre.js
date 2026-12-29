@@ -56,7 +56,7 @@ export class Plano {
 
   /**
    * A picture of whoever speaks. Dozens of places are weighed: over the shoulder of the one who listens, the two of them from the side, a close picture.
-   * A place is out when something solid stands between it and the face; the best few are looked at for real (gfx.peek).
+   * A place is out when something solid stands between it and the face; the best few are looked at for real (gfx.peek), and more of them while the face is still hidden.
    */
   frame(speaker, listener, { open = false } = {}) {
     const own = speaker.film ?? listener?.film; if (own) return own(speaker, listener);
@@ -88,7 +88,7 @@ export class Plano {
     }
     if (!all.length) for (let i = 0; i < 16; i++) {   // walled in: the longest free look at the face there is
       const v = look.clone().applyAxisAngle(UP, i * Math.PI / 8).setY(0.12).normalize(), hit = P.raycast(s0, s0.clone().addScaledVector(v, 2.2 * b)), room = hit ? hit.dist - 0.25 : 2.2 * b; if (room > 0.55) { const p = s0.clone().addScaledVector(v, room), fov = room < 1.4 ? 55 : 44; all.push({ c: 3 - room * 0.5 - v.dot(look) * 0.6, p, to: this.aim(p, s, fov, 0, ys), fov, sgn: 0, lat: V(v.z, 0, -v.x) }); } }
-    all.sort((x, y) => x.c - y.c); let best = null; for (const k of all.slice(0, 7)) { if (best && best.c <= k.c) break; k.c += this.clutter(k.p, k.to, s, k.fov, mate); if (!best || k.c < best.c) best = k; }
+    all.sort((x, y) => x.c - y.c); let best = null, looked = 0; for (const k of all.slice(0, 24)) { if (best && (best.c <= k.c || looked >= 7 && best.c < 1.9)) break; looked++; k.c += this.clutter(k.p, k.to, s, k.fov, mate); if (!best || k.c < best.c) best = k; }
     if (!best) { this.last = null; return false; }
     if (pair && !side) { const sg = Math.sign(V(best.p.x - s.x, 0, best.p.z - s.z).dot(n)) || 1; this.axis = { a: speaker, b: mate, n: n.clone().multiplyScalar(sg) }; }
     // someone on the move: the lens turns with them

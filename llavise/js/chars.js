@@ -1242,7 +1242,13 @@ export function makeIceBlock(o = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vIP; varying vec3 vIV; float iH( vec3 p ) { p = fract( p * vec3( .1031, .1137, .0973 ) ); p += dot( p, p.yzx + 19.19 ); return fract( ( p.x + p.y ) * p.z ); }
       float iN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( iH( i ), iH( i + vec3( 1, 0, 0 ) ), f.x ), mix( iH( i + vec3( 0, 1, 0 ) ), iH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( iH( i + vec3( 0, 0, 1 ) ), iH( i + vec3( 1, 0, 1 ) ), f.x ), mix( iH( i + vec3( 0, 1, 1 ) ), iH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
-      .replace('#include <color_fragment>', `vec3 iD = normalize( vIV ); float iC = 0., iF = 1.; for ( int i = 0; i < 4; i ++ ) { vec3 p = vIP - iD * float( i ) * .32 + float( i ) * 7.3; vec3 q = p * .75 + .55 * vec3( iN( p * 1.7 ), iN( p * 1.7 + 9. ), iN( p * 1.7 + 17. ) ); float a = abs( iN( q ) - .5 ), b = abs( iN( q * 2.3 + 4. ) - .5 );
+      .replace('#include <color_fragment>', `vec3 iD = normalize( vIV ); float iC = 0., iF = 1.;
+#ifdef LLANO
+ const int iN4 = 2;   // on phones: half the depths
+#else
+ const int iN4 = 4;
+#endif
+ for ( int i = 0; i < iN4; i ++ ) { vec3 p = vIP - iD * float( i ) * .32 + float( i ) * 7.3; vec3 q = p * .75 + .55 * vec3( iN( p * 1.7 ), iN( p * 1.7 + 9. ), iN( p * 1.7 + 17. ) ); float a = abs( iN( q ) - .5 ), b = abs( iN( q * 2.3 + 4. ) - .5 );
         float k = ( 1. - smoothstep( .0, .012 + .03 * iN( p * 2.1 ), a ) ) * .75 * smoothstep( .38, .68, iN( p * .9 + 31. ) ) + ( 1. - smoothstep( 0., .02, b ) ) * .4 * smoothstep( .45, .7, iN( p * .8 + 3. ) ) + .3 * smoothstep( .55, .85, iN( p * vec3( 1.1, .5, 1.1 ) ) ) + .5 * step( .985, iH( floor( p * 38. ) ) ) * smoothstep( .5, .7, iN( p * 1.3 ) ); iC += k * iF; iF *= .62; }
         float iG = pow( 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 2. ); vec3 deep = mix( vec3( .035, .15, .19 ), vec3( .1, .36, .4 ), smoothstep( .1, .8, iN( vIP * .6 ) ) ); diffuseColor.rgb = mix( deep, vec3( .74, .9, .93 ), clamp( iC * .75 + iG * .55 + .5 * smoothstep( .8, 1., vColor.r ), 0., 1. ) );`); };
   const a = new THREE.Mesh(solid(0.985, 18, 0.014), core), b = new THREE.Mesh(solid(1, 14, 0.012), skin); a.scale.y = 0.995; a.castShadow = a.receiveShadow = true; b.receiveShadow = true; a.name = 'hielo:nucleo'; b.name = 'hielo:piel'; b.renderOrder = 2; g.add(a, b);

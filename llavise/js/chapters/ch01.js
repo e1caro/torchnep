@@ -118,7 +118,7 @@ export default {
         g.objective('Vuelve con Madeja a la puerta del muro', 'inside');
         await g.reach('inside', { r: 3 });
         await g.cine(async () => {
-          m.stop(); await m.walkTo(g.pt('inside')); m.face(Math.PI * 0); g.shot([-42.6, 1.7, -60.4], '@madeja', { fov: 36 });
+          m.stop(); await m.walkTo(g.pt('inside')); m.face(Math.PI * 0); g.shot([-41.7, 1.65, -58.5], '@madeja', { fov: 36 });
           await g.wait(0.6); await g.say('shut'); g.music('st_shut'); g.codex('llavise');
         });
         m.follow(g.player, { dist: 1.6, speed: 2.4 });
