@@ -370,7 +370,7 @@ export function makeProps(M) {
     if (green) { crown(green, rng(seed + 31), C.toArray(), [rx, ry, rx], k, LEAF, M.hojas && M.enseres, hang); b.add(HO(), green.geometry()); }
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, full() ? cuboid(w - 0.006, 0.1, 0.14, 0.012) : box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), full() ? 0.07 : 0, full() ? 0.016 + 0.006 * dice(i, seed, 2) : 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w));
       if (!plain() && M.hojas && M.enseres) { const g = new Malla(512), F = rng(seed + 9); for (let i = 0, n = half() ? 9 : 26; i < n; i++) { const a = F() * TAU, q = F.r(0.2, 0.74), x = sin(a) * q, z = cos(a) * q; if (max(abs(x), abs(z)) > 0.62 || abs(max(abs(x), abs(z)) - 0.55) < 0.09) continue; const c = F() * TAU; oneLeaf(g, i % 4 ? 'oscura' : 'clara', x, max(abs(x), abs(z)) > 0.6 ? 0.012 : 0.034, z, unit([sin(c), F.r(-0.02, 0.12), cos(c)]), F.r(0.06, 0.09), F.r(-0.4, 0.4), [0, 1, 0], 0.35, F.r(-0.1, 0.2)); } b.add(HO(), g.geometry()); } }   // leaves that fell
-    b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
+    b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray(); b.ud.copa = [rx * 1.02, ry * 0.9];   // leaves and oranges, for the camera to keep out of
     const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit' + Q.detail, () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };

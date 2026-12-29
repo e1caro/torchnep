@@ -188,6 +188,11 @@ export class CameraRig {
     for (const id in doors) { const d = doors[id]; if (!d.box || !d.kin || d.open > 0.5 || Math.abs(d.box.c.x - a.x) > far + 2 || Math.abs(d.box.c.z - a.z) > far + 2) continue;
       let t0 = 0, t1 = 1; for (const [k, i] of [['x', 0], ['y', 1], ['z', 2]]) { const h = d.box.size[i] / 2, v = b[k] - a[k], o = d.box.c[k] - a[k]; if (Math.abs(v) < 1e-6) { if (Math.abs(o) > h) { t0 = 2; break; } continue; } const p = (o - h) / v, q = (o + h) / v; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
       if (t0 > 0.001 && t0 <= t1) m = Math.min(m, t0 * L); }
+    // the crowns of the orange trees: nobody walks into them, but a lens among the leaves sees nothing but one orange
+    for (const c of this.eng.world?.copas ?? []) {
+      const ox = (a.x - c.x) / c.r, oz = (a.z - c.z) / c.r; if (Math.abs(ox) > 6 || Math.abs(oz) > 6) continue; const oy = (a.y - c.y) / c.h, dx = (b.x - a.x) / c.r, dy = (b.y - a.y) / c.h, dz = (b.z - a.z) / c.r, C = ox * ox + oy * oy + oz * oz - 1; if (C <= 0) continue;
+      const A = dx * dx + dy * dy + dz * dz, B = ox * dx + oy * dy + oz * dz, D = B * B - A * C; if (D <= 0 || B >= 0) continue; const t = (-B - Math.sqrt(D)) / A; if (t <= 1) m = Math.min(m, t * L);
+    }
     return m;
   }
   /** How far back the camera can stand in a direction: the least of five lines, so that no corner of the lens is in the wall. */
