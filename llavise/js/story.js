@@ -74,7 +74,8 @@ export class StoryBook {
           // and eyes follow whoever speaks, wherever they go
           if (actor) { const at = () => actor.head; for (const a of eng.actors.list) if (!a.isFolk && a !== actor && a.pos.distanceTo(actor.pos) < NEAR) a.look = at; if (actor !== PL) { if (near(actor)) PL.look = at; } actor.look = to ? () => to.head : actor.look; prev = actor; }
           eng.audio?.duck?.(0.6);
-          await ui.line(key && CAST[key] !== undefined ? CAST[key] : who, text, { who: key, auto: auto || (free ? Math.min(5, 0.9 + text.length * 0.032) : undefined), narration: !who, suelta: free });   // what is said while she walks goes by itself: it never waits for a key, nor takes one from the game g.check(); if (me.stop) return;
+          await ui.line(key && CAST[key] !== undefined ? CAST[key] : who, text, { who: key, auto: auto || (free ? Math.min(5, 0.9 + text.length * 0.032) : undefined), narration: !who, suelta: free });   // what is said while she walks goes by itself: it never waits for a key, nor takes one from the game
+          g.check(); if (me.stop) return;
         }
         talkOff();
         const ch = story.currentChoices; if (!ch.length) break;
