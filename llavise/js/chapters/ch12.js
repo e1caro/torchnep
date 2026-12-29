@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { params } from '../core.js';
 import { lienzo, letrerillo } from '../rotulo.js';
 import { pegatina } from '../pegatinas.js';
-import { encuentro, onBody, frente, gafas, inHand } from './encuentro.js';
+import { encuentro, onBody, frente, inHand } from './encuentro.js';
 import { capucha } from '../aperos.js';
 
 const { PI, sin, cos, min, max } = Math, UP = 1.2, TERR = 2.4;
@@ -299,12 +299,9 @@ function familia(g) {
   const silla = new THREE.Group(), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = g.eng.P.pertiga({ L: 2.7, r: 0.023, seed: 5 + k, bichero: false }); b.rotation.x = PI / 2; b.position.set(k * 0.27, 0.36, 0); b.traverse(o => { o.castShadow = true; }); silla.add(b); } silla.visible = false; w.root.add(silla);
   for (const a of gente) a?.hide(true);
   // Madeja's mother, the gentleman, and the one with the bag
-  const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'folk', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, sex: 'f', above: true, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'irving', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 3, name: 'Blanco White' }) : null;
+  const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'abuela', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'blancowhite', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 4, name: 'Blanco White' }) : null;
   for (const a of [ma, ab, bl]) a?.hide(true);
-  if (ab) {      // small, a headscarf tied under the chin, glasses, and the paper bag of the convent
-    ab.char.root.scale.setScalar(0.93); ab.height *= 0.93;
-    const lun = new THREE.CanvasTexture(lienzo(64, 64, x => { x.fillStyle = '#26324a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#e8e2d2'; for (const [a, b] of [[16, 16], [48, 48]]) { x.beginPath(); x.arc(a, b, 6.5, 0, 7); x.fill(); } })); lun.colorSpace = THREE.SRGBColorSpace; lun.wrapS = lun.wrapT = THREE.RepeatWrapping; lun.repeat.set(11, 6); const pn = new THREE.MeshStandardMaterial({ map: lun, roughness: 0.95, side: THREE.DoubleSide }), geo = new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0.98, PI - 0.98).rotateX(PI / 2), v = geo.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), low = max(0, -y - 0.35); const a = Math.atan2(x, y), pl = 1 + 0.035 * sin(a * 11 + z * 4) * min(1, max(0, 0.55 - z)); v.setXYZ(i, x * (0.112 + low * 0.03) * pl, y * 0.138 * pl - low * 0.05, z * (z < 0 ? 0.15 : 0.13) - low * 0.03); } geo.computeVertexNormals(); const p = new THREE.Group(), k = new THREE.Mesh(geo, pn); k.castShadow = true; p.add(k); for (const e of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.1, 8), pn); c.scale.z = 0.45; c.position.set(e * 0.024, -0.175, 0.075); c.rotation.set(-0.25, 0, e * 0.42); p.add(c); } { const t = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 14, 1, true), pn); t.scale.z = 0.3; t.rotation.x = PI + 0.22; t.position.set(0, -0.155, -0.118); t.castShadow = true; p.add(t); } onBody(g, 'abuela', p, [0, 0.085, 0.008], 'Head', { own: true });
-    onBody(g, 'abuela', gafas(M, M.plata), [0, 0.086, 0.118], 'Head', { own: true });
+  if (ab) {      // the paper bag of the convent; her scarf, her glasses and her coat come with her (js/nuevos.js)
     const b = new THREE.Group(); b.add(g.eng.P.bolsaPapel()); inHand(g, 'abuela', b, 0.03); }
   const A = id => g.actor(id), D = [false, false, false, false]; let mz = 0;
   bg(g.until(() => {
