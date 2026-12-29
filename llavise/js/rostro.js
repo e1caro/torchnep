@@ -28,8 +28,16 @@ export async function arrive(L, base) {
     if (lash) { const n = Q.n, j = new Uint8Array(n * 4), w = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { j[i * 4] = 13; w[i * 4] = 255; } g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.userData.lods = [[0, Q.index.count, 0], [0, 0, 0.0053]]; }
     else { const r = S.ras.slice(), c = g.attributes._curva; for (let i = 0; i < S.n; i++) r[i * 4 + 1] = c.getX(i) * 255; g.deleteAttribute('_curva'); g.setAttribute('_rasgo', new THREE.BufferAttribute(r, 4, true)).setAttribute('skinIndex', own(sk.j)).setAttribute('skinWeight', own(sk.w)); g.userData.lods = S.con; }
     if (!lash) tuck(g, I); g.userData.rostro = I; x.morphTargetDictionary = S.dict; x.material.userData.gestos = Q.moves; x.material.userData.info = I; g.computeBoundingBox(); g.computeBoundingSphere(); }
-  for (const x of L) if (!heads.includes(x)) { move(x.geometry, I); x.geometry.userData.mudado = true; }
+  for (const x of L) if (!heads.includes(x)) { if (x.morphTargetInfluences) sinPestanas(x.geometry, I); move(x.geometry, I); x.geometry.userData.mudado = true; }
   return L;
+}
+
+/** The old hair of some brings the lashes of the old head: loose pieces close round the eye. They go, the new head has its own. */
+function sinPestanas(g, I) {
+  const ix = g.index, p = g.attributes.position, n = p.count, f = Int32Array.from({ length: n }, (_, i) => i), r = i => { while (f[i] !== i) i = f[i] = f[f[i]]; return i; }, at = new Map(), far = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (Math.round(x * 2e4) * 1e5 + Math.round(y * 2e4)) * 1e5 + Math.round(z * 2e4); if (at.has(k)) f[i] = r(at.get(k)); else at.set(k, i); far[i] = z < I.ojos[0][2] ? 1 : min(...I.ojos.map(o => hypot(x - o[0], y - o[1], z - o[2]))); }
+  for (let i = 0; i < ix.count; i += 3) { const a = r(ix.getX(i)); f[r(ix.getX(i + 1))] = a; f[r(ix.getX(i + 2))] = a; } const top = new Float32Array(n); for (let i = 0; i < n; i++) { const k = r(i); top[k] = max(top[k], far[i]); }
+  for (let i = 0; i < ix.count; i += 3) if (top[r(ix.getX(i))] < 0.028 * I.s) { ix.setX(i + 1, ix.getX(i)); ix.setX(i + 2, ix.getX(i)); }
 }
 
 // The clothes of before were cut round other necks: under their collars this one draws in by some 2 mm and goes straight down as a tube, no shoulders, so that whoever looks into the collar sees neck. (With the bodies of tools/cuerpos/base it must not: there both edges are one.)
@@ -86,14 +94,14 @@ export function wear(m, bones, rig) {
 
 // ------------------------------------------------------------------ what js/piel.js must know of these heads: where is skin, eye, gum, tooth on the common picture
 const SKIN = `vec2 fu = vMapUv; float right = step( 0.725, fu.x ), gumK = right * step( 0.467, fu.y ); eyeK = right * step( 0.28, fu.y ) * step( fu.y, 0.465 ); skinK = ( 1.0 - eyeK ) * ( 1.0 - gumK );
-      float lip = vRa.b, wet = vRa.a * skinK; aoV = min( aoV, mix( texelRoughness.r, 1.0, 0.35 * skinK ) ); float vello = smoothstep( 0.60, 0.72, texelRoughness.g ) * skinK; velloK = vello; poroK = mix( 1.0, texelRoughness.b, skinK ) * ( 1.0 - 0.8 * vello );
+      float lip = vRa.b, wet = vRa.a * skinK; aoV = min( aoV, mix( texelRoughness.r, pow( texelRoughness.r, 1.9 ), skinK ) ); float vello = smoothstep( 0.60, 0.72, texelRoughness.g ) * skinK; velloK = vello; poroK = mix( 1.0, texelRoughness.b, skinK ) * ( 1.0 - 0.8 * vello );
       #ifdef RICO
       if ( skinK > 0.5 ) curvK = clamp( 35.0 * vRa.g, 0.7, 6.0 );
       #endif
       if ( skinK > 0.5 ) { thinK = vRa.r; oilK = saturate( ( 0.50 - roughnessFactor ) * 4.0 ) * ( 1.0 - lip ); smoothN = normalize( mix( smoothN, normal, 0.35 ) );
         normal = bumpN( normal, detH( fu * 42.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00009 * ( 1.0 - lip ), faceDirection ); roughnessFactor = mix( max( roughnessFactor, 0.34 ), 0.10, wet ); }
       if ( gumK > 0.5 ) { aoV = 0.17 + 0.68 * texelRoughness.r; bentN = smoothN; roughnessFactor = mix( 0.75, 0.24, smoothstep( 0.15, 0.6, texelRoughness.r ) ); poroK = 0.5; }      // baked with the mouth shut: js/sombra.js knows nothing of it
-      if ( eyeK > 0.5 ) { vec2 c = vec2( 0.8125, 0.3725 ), e = ( fu - c ) / 0.0875; float r = length( e ); vec3 V = normalize( vViewPosition ), N = smoothN, sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ); vec2 du = vec2( dFdx( fu.x ), dFdy( fu.x ) ), dv = vec2( dFdx( fu.y ), dFdy( fu.y ) );
+      if ( eyeK > 0.5 ) { aoV *= 0.6; vec2 c = vec2( 0.8125, 0.3725 ), e = ( fu - c ) / 0.0875; float r = length( e ); vec3 V = normalize( vViewPosition ), N = smoothN, sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ); vec2 du = vec2( dFdx( fu.x ), dFdy( fu.x ) ), dv = vec2( dFdx( fu.y ), dFdy( fu.y ) );
         if ( r < 0.56 ) { vec3 R = refract( - V, N, 0.745 ); float t = 0.0021 * smoothstep( 0.56, 0.38, r ) / max( - dot( R, N ), 0.4 ); vec3 T = R * t; float a = dot( sx, sx ), b = dot( sx, sy ), d = dot( sy, sy ), det = a * d - b * b; vec2 q = vec2( dot( T, sx ), dot( T, sy ) ); // the iris lies some two millimetres under the glass: seen from the side it moves
           if ( det > 0.0 ) { vec2 k = vec2( d * q.x - b * q.y, a * q.y - b * q.x ) / det, o = vec2( dot( k, du ), dot( k, dv ) ) / 0.0875; o *= min( 1.0, 0.20 / max( length( o ), 1e-4 ) ); e += o; } float t1 = length( e ) * 2.0, p1 = 0.34 * uPupila, t2 = t1 < p1 ? t1 / uPupila : t1 < 1.0 ? 0.34 + ( t1 - p1 ) * 0.66 / ( 1.0 - p1 ) : t1; e *= t2 / max( t1, 1e-3 ); { diffuseColor.rgb = textureGrad( map, c + e * 0.0875, vec2( du.x, dv.x ), vec2( du.y, dv.y ) ).rgb * diffuse; } }
         float ri = length( e ); irisK = smoothstep( 0.50, 0.44, ri ); irisN = normalize( N - upT( N, r ) * ri * 1.4 ); roughnessFactor = 0.055; normal = N; totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 0.62, 0.12, ri );
