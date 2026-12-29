@@ -146,21 +146,26 @@ def capucha(C):
     for q in (n, e):
         for _ in range(8): q[1:-1] = .5 * q[1:-1] + .25 * (q[2:] + q[:-2])
     n[-1, 0] = e[-1, 0] = 0; n, e = un(n), un(e); s = .75 * suave(.25, .60, f)[:, None]; S = un(n * (1 - s) + up * s)
-    w = .012 + .026 * suave(0, .34, f) + .124 * suave(.68, .90, f); st = .006 + .030 * suave(.10, .75, f); k = nv; bolsa = .008 + .026 * suave(.70, .88, f); cl = .018 + .038 * suave(.50, .82, f)   # cl: how far off the body the jacket below reaches; it stands off the hollow of the back. A hood begun inside it is thrown up in a ball
+    w = .012 + .026 * suave(0, .34, f) + .124 * suave(.68, .90, f); st = .006 + .030 * suave(.10, .75, f); k = nv; bolsa = .008 + .026 * suave(.70, .88, f); cl = lambda P: .020 + .034 * suave(1.475, 1.33, P[:, 1]) * suave(-.02, -.11, P[:, 2])   # how far off the body the jacket below reaches: it stands off the hollow of the back. A hood begun inside it is thrown up in a ball
     filas = [H.pega(B + e * .022, .016), B + S * .004, B + S * (st * .6)[:, None] + e * .003, B + S * st[:, None] + e * .010, B + S * (st * .95)[:, None] + e * .020, B + S * (st * .55)[:, None] + e * .029]; n0 = len(filas) - 1 + round(.30 * k); p = filas[-1]; t = un(e * .75 - S * .5)
     for i in range(k):
-        t = un(.76 * t + .24 * un(np.array([0, -1., 0]) * suave(.3, .7, f)[:, None] + e * (1 - suave(.3, .7, f)[:, None]) - n * .3)); q = H.aparta(p + t * (w / k)[:, None], cl + .012 + .6 * bolsa * np.sin(np.pi * min(1, (i + 1) / k)) * np.minimum(1, i / 4)); t = un(q - p)
+        t = un(.76 * t + .24 * un(np.array([0, -1., 0]) * suave(.3, .7, f)[:, None] + e * (1 - suave(.3, .7, f)[:, None]) - n * .3)); q = p + t * (w / k)[:, None]; q = H.aparta(q, cl(q) + .010 + .6 * bolsa * np.sin(np.pi * min(1, (i + 1) / k)) * np.minimum(1, i / 4)); t = un(q - p)
         for _ in range(6): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2]); t[-1] = t[-2] * [0, 1, 1]
         t = un(t); p = p + t * (w / k)[:, None]; p[-1, 0] = 0; p[:, 0] = np.maximum(p[:, 0], 0); filas.append(p)
-    fo = p.copy(); ab = un(t); de = un(H.pega(fo, .05) - H.pega(fo, .01)); g = .5 * (np.linalg.norm(fo - H.pega(fo, cl), axis=1))[:, None]   # the bag: at the bottom the cloth turns in and goes up again under itself
+    fo = p.copy(); ab = un(t); de = un(H.pega(fo, .05) - H.pega(fo, .01)); g = .5 * (np.linalg.norm(fo - H.pega(fo, cl(fo)), axis=1))[:, None]   # the bag: at the bottom the cloth turns in and goes up again under itself
     for a in np.radians([50, 100, 150]): q = fo - de * g * (1 - np.cos(a)) + ab * g * np.sin(a) * .8; q[-1, 0] = 0; filas.append(q)
-    for j in range(1, 8): q = H.pega(filas[len(filas) - 1] - ab * (w * .075)[:, None], cl); q[-1, 0] = 0; q[:, 0] = np.maximum(q[:, 0], 0); filas.append(q)
+    for j in range(1, 8): q = filas[-1] - ab * (w * .075)[:, None]; q = H.pega(q, cl(q)); q[-1, 0] = 0; q[:, 0] = np.maximum(q[:, 0], 0); filas.append(q)
     P = np.stack(filas)[::-1]; P[:, -1, 0] = 0; v = Parche([('filo', P[0])], [('nuca', P[:, -1])], [('cuello', P[-1])], [('frente', P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); G.alto = v.Y[v.i[len(P) - 1 - n0]]; print('  ', v.informe('hood')); G.vista = dict(v=v); Y = v.Y.reshape(len(P), nu + 1, 2); G.linea = Y[len(P) - 1 - n0]
     for q, m in (('i', 1), ('d', -1)): v.pieza(G, f'capucha_{q}', 'chubasquero', m)
     G.cose('capucha_i.nuca', 'capucha_d.nuca'); arriba = np.vstack([G.linea, Y[len(P) - 1 - n0:, -1], Y[-1, ::-1], Y[len(P) - 1 - n0:, 0][::-1]])
     def sujeto(G, M, X, C): i = np.unique(M['W'][dentro(M['V'] * [1, 1], arriba) | dentro(M['V'] * [-1, 1], arriba) | (cerca(Y[-1], np.abs(M['V']) * [np.sign(Y[-1, :, 0].mean()), 1])[0] < .002)]); return i, X[i], 1.   # the roll round the neck is held; the rest falls from it
+    def goma(G, M):   # a hood is cut from curved pieces with darts; here each bit of the flat cloth gets the length it has in the shape wanted, or the edge pulls the bag up from the back
+        from scipy.spatial import cKDTree
+        d = lambda A: (((A[:-1, 1:] - A[:-1, :-1]) + (A[1:, 1:] - A[1:, :-1])) / 2, ((A[1:, :-1] - A[:-1, :-1]) + (A[1:, 1:] - A[:-1, 1:])) / 2); (a, b), (u, w_) = d(P), d(Y); D = u[..., 0] * w_[..., 1] - u[..., 1] * w_[..., 0]; D = np.where(np.abs(D) < 1e-9, 1e-9, D); fx = (a * w_[..., 1:] - b * u[..., 1:]) / D[..., None]; fy = (b * u[..., :1] - a * w_[..., :1]) / D[..., None]; S = np.stack([np.linalg.norm(fx, axis=-1), np.linalg.norm(fy, axis=-1)], -1)
+        for _ in range(2): S[1:-1] = .5 * S[1:-1] + .25 * (S[2:] + S[:-2]); S[:, 1:-1] = .5 * S[:, 1:-1] + .25 * (S[:, 2:] + S[:, :-2])
+        c = (Y[:-1, :-1] + Y[1:, 1:] + Y[:-1, 1:] + Y[1:, :-1]) / 4; m = M['V'][M['TV']].mean(1); no = np.array(list(G.p))[M['pz']]; m = m * np.where(np.char.endswith(no, '_d'), -1, 1)[:, None] ** np.array([1, 0]); o = S.reshape(-1, 2)[cKDTree(c.reshape(-1, 2)).query(m)[1]].clip(.70, 1.45); print('   lengths given to the hood, 1/50/99 %:', np.percentile(o, [1, 50, 99], axis=0).round(2).tolist()); return o
     def relieve(G, k, P): b = {n: np.asarray(q, float) for n, q in G.p[k].b}; d, t = cerca(G.linea * [np.sign(P[:, 0].mean()) * np.sign(G.linea[:, 0].mean()), 1], P); h = .0009 * suave(.0125, .0110, d) + puntada(d, t, .0095) - .0007 * np.exp(-((d - .0120) / .0012) ** 2); d, t = cerca(b['nuca'], P); return h - .0005 * np.exp(-(d / .0013) ** 2) + puntada(d, t, .0055)   # the channel of the cord, the seam behind
-    G.meta = dict(capas=['espe_camiseta', 'espe_jaco'], color=(.55, .30, .03), dobladillo=[], sujeto=[sujeto], sobre=.005, propio0=True, tope0=.009, cae=200, relieve=relieve, etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[tj(('lona', AMARILLO))], capa=1); return G
+    G.meta = dict(capas=['espe_camiseta', 'espe_jaco'], color=(.55, .30, .03), dobladillo=[], goma=goma, sujeto=[sujeto], sobre=.005, propio0=True, tope0=.009, cae=200, relieve=relieve, etapas=[dict(h=.014), dict(h=.010), dict(h=.0075)], telas=[tj(('lona', AMARILLO))], capa=1); return G
 
 
 
