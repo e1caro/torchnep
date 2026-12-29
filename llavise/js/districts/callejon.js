@@ -7,7 +7,7 @@ export const CASTLE_H = 15;
 /** id, door: the postigo's id and options. shut: something black behind the door (nothing is built inside). north: how far the castle's wall follows the Callejon. turn: its corner over Calle Castilla. */
 export function callejon(w, { id = 'postigo', door = {}, shut = true, north = 39, turn = true, seed = 341 } = {}) {
   const { K, U, P, M } = w, U2 = w.eng.U2, CH = CASTLE_H, put = (mat, size, pos, rot = 0, o = {}) => w.box(mat, size, pos, rot, { collide: false, ...o });
-  w.ground('adoquin', -14.2, -60.8, -2.4, -47.2, 0.002); w.ground('losa', -2.4, -53.2, 1.8, -50.8, 0.004); put('losa', [10, 0.03, 1.2], [-8, 0.006, -52]);
+  w.ground('adoquin', -14.2, -60.8, -2.4, -47.2, 0.002); w.ground('losa', -2.4, -53.5, 1.8, -50.5, 0.004); put('losa', [10, 0.03, 1.2], [-8, 0.006, -52]);
   // the castle: its wall along the Callejon, a bay with the door, the turn over the houses of Calle Castilla
   w.add(U.cityWall({ len: north, h: CH, towers: north > 20 ? 1 : 0 }), -1.9, -56 - north / 2, -90); w.add(U.cityWall({ len: 2.6, h: CH, towers: 0 }), -1.9, -46.7, -90); if (turn) w.add(U.cityWall({ len: 12, h: CH, towers: 0 }), 3.2, -45.9, 0);
   const h = w.door(id, U.gate({ kind: 'postigo', opening: 1.7 }), -2.1, -52, -90, door);
