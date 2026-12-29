@@ -25,7 +25,7 @@ function carryLanterns(g) {
   g.until(() => {
     const p = g.player.pos, men = g.actors.list.filter(a => (a.kind === 'familiar' || a.id === 'lucero') && !a.hidden).sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p));
     L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.fsm ? 0.7 : 0.22) : 0;   // on patrol they light the floor; in a scene three together would blind the camera
-      if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.vis.y; } relight(g, l, ix[n], false); });
+      if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.6, a.vis.y + 1.2, a.vis.z + Math.cos(a.yaw) * 0.6); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y) ?? a.vis.y; } relight(g, l, ix[n], false); });
     return false;
   }, { timeout: 1e9, label: 'lanterns' }).catch(() => {});
 }
