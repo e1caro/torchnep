@@ -2,13 +2,13 @@
 Places in millimetres from the point between the eyeballs: x to the person's left, y up, z out of the face. Eyes (±31, 0), wings of the nose (±17, -40), mouth (±24, -65), chin (0, -108).
 lean: {ICT identity: (where, how strongly)}: 0 + small and female / - large and male, 1 - European / + Asian, 2 - young / + old.
 sex: + woman, - man, 1.3 is plainly one (ajusta.way).   where: (centre, reach, how much of today comes over there).   neck, eye: size.   crook: how uneven, mm.   lids: how many mm of the iris the upper and the lower lid cover.
-pelo: painted hair, for heads without a piece of hair of tools/pelos/cabello.py; None for those who have one.
+pelo: painted hair, for heads without a piece of hair of tools/pelos/cabello.py; None for those who have one.   solo_pintado: the old hair goes, painted hair is all there is.   hoy: whose head of today to start from, if not their own.
 push: (centre, reach, move[, one side only]).   mix: expressions that never leave the face."""
 
 GENTE = {}
 
 
-def who(name, **k): GENTE[name] = dict(dict(lean={}, sex=0., lam=4, soft=110, most=7., marks=1., where=[], push=[], mix={}, arrugas={}, piel={}, neck=1., eye=1., lids=(1.2, .2), crook=1.1, hoy=None, seed=len(GENTE) + 3), **k)
+def who(name, **k): GENTE[name] = dict(dict(lean={}, sex=0., lam=4, soft=110, most=7., marks=1., where=[], push=[], mix={}, arrugas={}, piel={}, neck=1., eye=1., lids=(1.2, .2), crook=1.1, hoy=None, solo_pintado=False, seed=len(GENTE) + 3), **k)
 
 
 # Espe Bravo, locksmith, twenty-nine, from Seville. Strong, and plainly a woman. A nose broken once and set by nobody, a mouth that finds things funny, no sleep.
@@ -144,7 +144,7 @@ who('maese', sex=-.5, lean={1: (-.6, 6), 2: (2.6, 6)}, lam=4, soft=110, most=5.5
         pelo=dict(color=(.275, .245, .205), linea=([0, 14, 30, 44, 55, 63], [90, 86, 74, 60, 42, 18]), patilla=(-34, 12), nuca=-97, k=.75, canas=.9)))
 
 # Encarna, third floor, rollers and quilted housecoat; sixty-one. A face that has never missed a meal nor a piece of news.
-who('encarna', sex=1.5, lean={1: (-.5, 6), 2: (1.5, 6)}, lam=4, soft=120, most=5., marks=.35, where=[((30, 22, 20), (30, 14, 20), .2), ((50, -80, 0), (32, 30, 45), .3)], neck=1.02, eye=.96, lids=(2.4, -.2), crook=1.4,
+who('encarna', solo_pintado=True, sex=1.5, lean={1: (-.5, 6), 2: (1.5, 6)}, lam=4, soft=120, most=5., marks=.35, where=[((30, 22, 20), (30, 14, 20), .2), ((50, -80, 0), (32, 30, 45), .3)], neck=1.02, eye=.96, lids=(2.4, -.2), crook=1.4,
     push=[((0, -40, 47), (9, 8, 12), (0, 1.0, .6)), ((17, -39, 30), (8, 8, 13), (1.8, 0, .4)), ((46, -38, 10), (17, 17, 20), (4.6, -.8, 3.8)), ((47, -76, 4), (17, 16, 25), (4.6, -3.0, 2.0)), ((38, -58, 16), (12, 12, 15), (2.0, -1.4, 2.4)), ((0, -120, 6), (30, 14, 26), (0, -6.0, 6.0)), ((0, -104, 24), (13, 9, 14), (0, 1.0, 1.6)), ((31, 10, 21), (18, 6, 10), (0, -1.6, 1.4)), ((31, -16, 16), (14, 5, 9), (0, -.6, 1.4)), ((0, -57, 31), (18, 4.5, 9), (0, 0, -.7))],
     mix=dict(browInnerUp_L=.12, browInnerUp_R=.12, mouthSmile_L=.09, mouthSmile_R=.13),
     arrugas=dict(frente=.26, entrecejo=.14, patas=.40, ojera=.36, ojera_w=1.5, naso=.50, boca=.34, labio=.30, mejilla=.12, cuello=.62),
@@ -162,7 +162,7 @@ who('seno', sex=1.25, lean={1: (-.8, 7), 2: (.4, 6)}, lam=5, soft=130, most=5., 
         pelo=dict(color=(.018, .015, .014), linea=([0, 20, 40, 52, 60, 66], [72, 70, 61, 46, 28, 9]), canas=.12)))
 
 # La Vieja del Candil, six hundred years a witness. No teeth, so nose and chin are on speaking terms; not a finger of skin without its fold.
-who('vieja', sex=1.1, lean={1: (-.5, 6), 2: (3.2, 5)}, lam=4, soft=100, most=6., marks=.45, where=[((0, -66, 28), (28, 13, 18), .5)], neck=.84, eye=.93, lids=(3.0, -.7), crook=2.2,
+who('vieja', solo_pintado=True, sex=1.1, lean={1: (-.5, 6), 2: (3.2, 5)}, lam=4, soft=100, most=6., marks=.45, where=[((0, -66, 28), (28, 13, 18), .5)], neck=.84, eye=.93, lids=(3.0, -.7), crook=2.2,
     push=[((0, -40, 45), (10, 9, 13), (0, -3.6, 1.8)), ((0, -16, 34), (8, 10, 14), (0, 0, 1.6)), ((17, -39, 30), (8, 8, 13), (1.6, -.6, .4)), ((0, -63, 30), (26, 10, 11), (0, 0, -4.4)), ((0, -57, 31), (20, 5, 9), (0, -1.2, -1.0)), ((0, -69, 29), (18, 5, 9), (0, 1.6, -1.0)), ((0, -104, 24), (12, 9, 14), (0, 3.4, 5.2)), ((44, -46, 12), (15, 16, 17), (-4.8, 0, -3.6)), ((47, -18, 11), (13, 8, 16), (1.8, 0, 2.6)), ((31, 11, 22), (19, 6, 11), (0, -2.6, 2.4)), ((31, 3, 9), (17, 12, 14), (0, 0, -2.6)), ((46, -80, 6), (13, 12, 20), (1.6, -3.6, 1.4)), ((61, 20, -8), (14, 20, 20), (-3.4, 0, 0)), ((31, -16, 16), (14, 5, 9), (0, -1.0, 1.4)), ((80, -30, -78), (20, 36, 34), (2.0, -3.4, 0))],
     mix=dict(browInnerUp_L=.18, browInnerUp_R=.10, mouthFrown_L=.08, mouthFrown_R=.05),
     arrugas=dict(frente=.62, entrecejo=.50, patas=.68, ojera=.56, ojera_w=1.3, naso=.74, boca=.72, labio=.78, mejilla=.66, cuello=1.0),
@@ -241,17 +241,17 @@ who('valdesleal', sex=-.6, lean={1: (-.8, 6), 2: (1.0, 6)}, lam=5, soft=120, mos
         pelo=dict(color=(.040, .032, .028), linea=([0, 14, 30, 44, 55, 63], [96, 94, 86, 66, 46, 19]), patilla=(-34, 12), nuca=-97, k=.88, calva=.85, atras=1., bulto=.12, ralo=12, canas=.3)))
 
 # The water-seller of Velázquez. Fifty summers of carrying a jar at noon: skin like the jar, every line full of the road, and the dignity of a bishop. (After the painting.)
-who('aguador', sex=-.7, lean={1: (-.4, 6), 2: (2.2, 6)}, lam=4, soft=110, most=5.5, marks=.5, neck=.96, eye=.95, lids=(2.4, -.4), crook=1.9,
+who('aguador', solo_pintado=True, sex=-.7, lean={1: (-.4, 6), 2: (2.2, 6)}, lam=4, soft=110, most=5.5, marks=.5, neck=.96, eye=.95, lids=(2.4, -.4), crook=1.9,
     push=[((0, -40, 46), (10, 9, 13), (0, -1.6, 1.8)), ((0, -15, 34), (9, 10, 15), (0, 0, 2.0)), ((17, -39, 30), (8, 8, 13), (1.6, -.3, .4)), ((44, -46, 12), (15, 17, 17), (-4.8, 0, -3.4)), ((47, -17, 11), (13, 8, 16), (2.2, 0, 2.6)), ((62, 22, -8), (14, 22, 22), (-2.6, 0, 0)), ((31, 13, 24), (20, 6.5, 11), (0, -1.6, 2.8)), ((31, 4, 9), (17, 12, 14), (0, 0, -2.0)), ((44, -82, 8), (12, 11, 18), (.8, -2.8, 1.2)), ((80, -40, -76), (16, 24, 26), (1.4, -2.8, 0)), ((31, -16, 16), (14, 5, 9), (0, -.8, 1.4))],
     mix=dict(browInnerUp_L=.10, browInnerUp_R=.07, mouthFrown_L=.07, mouthFrown_R=.07),
     arrugas=dict(frente=.60, entrecejo=.44, patas=.64, ojera=.46, ojera_w=1.4, naso=.64, boca=.40, labio=.18, mejilla=.60, cuello=.85),
     piel=dict(marcas=[(-33, -34, 1.5, .5)], foto=('m14', 'm10'), grano=1.25, tono=(.255, .135, .082), rojo=1.0, ojeras=.95, manchado=1.9, lunares=9, sol=.9, labios=(.190, .078, .060), labio_k=.58, venas=.4, seco=.10, basto=1.0, iris=(.045, .023, .010), ojo_rojo=1.0, poros=.09, poro=.22, dientes=(.46, .36, .21),
-        barba=dict(color=(.120, .105, .092), fondo=(.105, .076, .060), k=1.25, largo=2.6, n=24000, grueso=.85, canas=(.46, .43, .39)),
+        barba=dict(color=(.150, .132, .115), fondo=(.100, .074, .060), k=1.45, largo=3.6, n=34000, grueso=.9, canas=(.50, .47, .43)),
         cejas=dict(linea=[(9, 11.5), (18, 15.5), (29, 19), (41, 18), (51, 13), (59, 6)], alto=11.0, n=950, largo=11.0, color=(.045, .038, .033), sombra=.55, dentro=.7, grueso=.95, fuerza=1., desigual=1.3),
         pelo=dict(color=(.055, .047, .042), linea=([0, 14, 30, 44, 55, 63], [74, 72, 66, 54, 38, 16]), patilla=(-40, 14), nuca=-98, k=.95, canas=.5)))
 
 # Miguel de Mañara, who had it carved on his slab that he was the worst man in the world and has been embarrassed since. Long and thin as in his portrait; at one corner of the mouth the beginning of a joke.
-who('manara', sex=-.5, lean={1: (-1.2, 7), 2: (.9, 6)}, lam=5, soft=120, most=5.5, marks=.5, neck=.86, eye=1.0, lids=(2.3, .2), crook=1.8,
+who('manara', solo_pintado=True, sex=-.5, lean={1: (-1.2, 7), 2: (.9, 6)}, lam=5, soft=120, most=5.5, marks=.5, neck=.86, eye=1.0, lids=(2.3, .2), crook=1.8,
     push=[((0, -40, 47), (8, 8, 12), (0, -1.8, 1.2)), ((0, -15, 34), (7, 10, 15), (0, 0, 2.2)), ((17, -39, 30), (8, 8, 13), (-1.0, .2, 0)), ((44, -46, 12), (15, 18, 17), (-6.0, 0, -4.2)), ((47, -16, 11), (13, 8, 16), (1.8, .8, 2.4)), ((62, 22, -8), (14, 22, 22), (-3.8, 0, 0)), ((50, -80, 0), (18, 19, 28), (-3.6, 0, 0)), ((0, -104, 23), (12, 11, 15), (0, -4.0, 2.0)), ((31, 4, 9), (17, 12, 14), (0, 0, -2.0)), ((31, 14, 24), (18, 6, 11), (0, .2, 1.8))],
     mix=dict(browInnerUp_L=.14, browInnerUp_R=.20, browOuterUp_R=.08, mouthSmile_L=.18, mouthSmile_R=.02),
     arrugas=dict(frente=.36, entrecejo=.22, patas=.40, ojera=.44, ojera_w=1.4, naso=.54, boca=.36, labio=.10, mejilla=.36, cuello=.60),
@@ -261,7 +261,7 @@ who('manara', sex=-.5, lean={1: (-1.2, 7), 2: (.9, 6)}, lam=5, soft=120, most=5.
         pelo=dict(color=(.170, .132, .098), linea=([0, 14, 30, 44, 55, 63], [92, 90, 82, 64, 45, 18]), patilla=(-30, 11), nuca=-96, k=.8, calva=.55, atras=1., bulto=.12, ralo=14, canas=.5)))
 
 # The weaver who carries the green banner of 1521. Forty-five, a jaw like a man's; hungry once, angry since, and no longer surprised.
-who('tejedora', sex=.85, lean={1: (-.5, 6), 2: (.6, 6)}, lam=5, soft=130, most=5., marks=.45, neck=.96, eye=.98, lids=(2.0, 0.), crook=1.7,
+who('tejedora', solo_pintado=True, sex=.85, lean={1: (-.5, 6), 2: (.6, 6)}, lam=5, soft=130, most=5., marks=.45, neck=.96, eye=.98, lids=(2.0, 0.), crook=1.7,
     push=[((0, -40, 46), (9, 8, 12), (0, .4, 1.0)), ((0, -16, 34), (8, 10, 15), (1.0, 0, 1.6)), ((17, -39, 30), (8, 8, 13), (1.2, 0, .3)), ((47, -18, 10), (14, 9, 17), (2.4, .2, 2.2)), ((43, -48, 13), (14, 15, 16), (-2.6, 0, -2.0)), ((50, -80, 0), (17, 15, 26), (2.4, -.8, 0)), ((0, -102, 24), (14, 10, 15), (0, -.8, 2.4)), ((31, 13, 23), (19, 6, 10), (0, -1.2, 1.4)), ((0, -58, 31), (18, 5, 9), (0, 0, -.6))],
     mix=dict(browDown_L=.10, browDown_R=.12, mouthFrown_L=.08, mouthFrown_R=.06),
     arrugas=dict(frente=.28, entrecejo=.34, patas=.36, ojera=.32, ojera_w=1.4, naso=.40, boca=.28, labio=.20, mejilla=.20, cuello=.48),
@@ -290,7 +290,7 @@ who('tejedor2', sex=-.8, lean={1: (-.2, 6), 2: (0., 6)}, lam=5, soft=120, most=5
         pelo=dict(color=(.020, .015, .013), linea=([0, 14, 30, 44, 55, 63], [64, 63, 58, 48, 34, 14]), patilla=(-36, 14), nuca=-98, k=.96)))
 
 # The sereno and the third beggar: sixty, eyes that have watched the street at night for thirty years.
-who('grey', sex=-.8, lean={1: (-.8, 6), 2: (2.0, 6)}, lam=4, soft=110, most=5.5, marks=.5, neck=1.04, eye=.95, lids=(2.7, -.8), crook=1.8,
+who('grey', solo_pintado=True, sex=-.8, lean={1: (-.8, 6), 2: (2.0, 6)}, lam=4, soft=110, most=5.5, marks=.5, neck=1.04, eye=.95, lids=(2.7, -.8), crook=1.8,
     push=[((0, -40, 46), (12, 9, 13), (0, -.4, 1.6)), ((17, -39, 30), (8, 8, 13), (2.2, -.2, .6)), ((0, -16, 34), (9, 10, 15), (0, 0, .8)), ((46, -34, 11), (16, 14, 19), (2.0, -.6, 2.0)), ((47, -80, 4), (16, 14, 22), (2.0, -2.6, 1.2)), ((31, 13, 24), (20, 6.5, 11), (0, -2.0, 2.8)), ((31, -16, 16), (15, 6, 10), (0, -1.2, 2.2)), ((31, -26, 13), (14, 5, 9), (0, 0, -1.2)), ((0, -120, 6), (26, 13, 24), (0, -3.6, 4.0)), ((0, -102, 24), (13, 10, 14), (0, 0, 1.6))],
     mix=dict(browInnerUp_L=.16, browInnerUp_R=.10, mouthFrown_L=.05, mouthFrown_R=.04),
     arrugas=dict(frente=.50, entrecejo=.36, patas=.50, ojera=.62, ojera_w=1.4, naso=.58, boca=.36, labio=.16, mejilla=.34, cuello=.70),
@@ -310,7 +310,7 @@ who('beanie', sex=-.6, lean={2: (.2, 6)}, lam=3, soft=100, most=7., marks=.7, ne
         pelo=dict(color=(.012, .010, .009), linea=([0, 14, 30, 44, 55, 63], [66, 65, 60, 50, 36, 15]), patilla=(-40, 14), nuca=-96, k=.95)))
 
 # The beggar of the straw hat, forty-one, from Tangier. Fine long face, a beard kept short with somebody's scissors, eyes that miss nothing.
-who('wood', hoy='m2', sex=-.5, lean={1: (-.5, 5), 2: (.3, 6)}, lam=4, soft=110, most=6., marks=.6, neck=.94, eye=1.02, lids=(1.8, .1), crook=1.3,
+who('wood', hoy='m2', solo_pintado=True, sex=-.5, lean={1: (-.5, 5), 2: (.3, 6)}, lam=4, soft=110, most=6., marks=.6, neck=.94, eye=1.02, lids=(1.8, .1), crook=1.3,
     push=[((0, -40, 47), (9, 8, 12), (0, -1.0, 1.2)), ((0, -16, 34), (8, 10, 15), (0, 0, 1.6)), ((44, -46, 12), (15, 17, 17), (-3.0, 0, -2.2)), ((47, -18, 11), (13, 8, 16), (1.6, .2, 1.8)), ((50, -80, 0), (18, 17, 27), (-1.6, 0, 0)), ((0, -66, 31), (20, 8, 9), (0, 0, .6))],
     mix=dict(browInnerUp_L=.08, browInnerUp_R=.12, mouthSmile_L=.03),
     arrugas=dict(frente=.26, entrecejo=.24, patas=.30, ojera=.38, ojera_w=1.4, naso=.36, boca=.16, labio=.06, mejilla=.18, cuello=.42),
