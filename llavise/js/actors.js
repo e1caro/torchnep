@@ -30,7 +30,13 @@ export class Actor {
     this.floor = (x, z, y) => { const h = eng.phys.raycast({ x, y: y + 0.5, z }, { x, y: y - 0.6, z }, { staticOnly: true }); return h ? h.point.y : null; };
   }
   place() { const r = this.char.root; r.position.copy(this.vis); r.rotation.y = this.yaw; r.visible = !this.hidden; }
-  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } if (this.block) { const c = this.eng.nav.closest(p); if (c) this.block.teleport(c); } this.was.copy(this.pos); this.stop(); this.place(); return this; }
+  /** The mesh of ways lies up to a hand above the real floor: how far down that is, so that nobody walks on air with the shadow at the ankles. Looked at again after every step; those who sit keep the height of their seat. */
+  sole() {
+    if (this.o.lift || /^sit/.test(this.pose ?? '')) return 0; const p = this.pos, w = this.soleAt ??= { x: 1e9, y: 0, z: 0, d: 0 };
+    if ((p.x - w.x) ** 2 + (p.z - w.z) ** 2 > 0.03 || Math.abs(p.y - w.y) > 0.03) { const h = this.floor(p.x, p.z, p.y - 0.4), d = h == null ? 0 : h - p.y; w.x = p.x; w.y = p.y; w.z = p.z; w.d = d < 0.02 && d > -0.22 ? d : 0; }
+    return w.d;
+  }
+  teleport(p, yaw = null) { this.pos.set(p.x, p.y, p.z); this.vis.copy(this.pos); this.vis.y += this.sole(); if (yaw != null) this.yaw = yaw; else if (p.yaw != null) this.yaw = p.yaw; if (this.agent) { const c = this.eng.nav.closest(p); if (c) this.agent.teleport(c); } if (this.block) { const c = this.eng.nav.closest(p); if (c) this.block.teleport(c); } this.was.copy(this.pos); this.stop(); this.place(); return this; }
   hide(on = true) { if (on !== this.hidden) for (const a of [this.agent, this.block]) if (a) try { a.updateParameters({ radius: on ? 0.01 : this.radius * 0.9, separationWeight: on || a === this.block ? 0 : 1.2 }); } catch (e) { /* gone */ } this.hidden = on; this.char.root.visible = !on; return this; }   // who is not there takes no room
   setPose(p) { if (this.pose !== p) { this.pose = p; this.poseT = 0; } return this; }
   face(t) { this.faceTo = t == null ? null : typeof t === 'number' ? t : Math.atan2(t.x - this.pos.x, t.z - this.pos.z); return this; }
@@ -78,7 +84,7 @@ export class Actor {
     this.brain(dt); const y0 = this.yaw;
     if (this.speed > 0.3) this.yaw = dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 7, dt); else if (this.faceTo != null) this.yaw = dampAngle(this.yaw, this.faceTo, 6, dt);
     if (dt > 0) { const w = Math.abs(Math.atan2(Math.sin(this.yaw - y0), Math.cos(this.yaw - y0))) / dt; this.turning = damp(this.turning ?? 0, w > 0.5 ? w : 0, 12, dt); }   // whoever turns on the spot moves the feet to do it
-    const wx = this.agent ? this.was.x + (this.pos.x - this.was.x) * k : this.pos.x, wz = this.agent ? this.was.z + (this.pos.z - this.was.z) * k : this.pos.z; this.vis.x = damp(this.vis.x, wx, 20, dt); this.vis.z = damp(this.vis.z, wz, 20, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
+    const wx = this.agent ? this.was.x + (this.pos.x - this.was.x) * k : this.pos.x, wz = this.agent ? this.was.z + (this.pos.z - this.was.z) * k : this.pos.z; this.vis.x = damp(this.vis.x, wx, 20, dt); this.vis.z = damp(this.vis.z, wz, 20, dt); this.vis.y = damp(this.vis.y, this.pos.y + this.sole() + (this.o.lift ?? 0), 10, dt);
     this.place(); if (this.pose) this.poseT += dt;
     const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85 && !this.lens(far, cam);
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
