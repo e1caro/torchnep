@@ -17,7 +17,7 @@ def malla(name, inside, box, q, hoja=False, gap=0.012):
                 if cell[j, i]: f = [v(i, j, s), v(i + 1, j, s), v(i + 1, j + 1, s), v(i, j + 1, s)]; F.append(f if s > 0 else f[::-1])
     me = bpy.data.meshes.new(name); me.from_pydata(P, [], F); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o, np.array(UV)
 
-def caer(name, o, uv, pins, frames=70, viento=1.2, masa=.25, rig=.6, sag=0.0, keep=.45, col=()):
+def caer(name, o, uv, pins, frames=70, viento=1.2, masa=.25, rig=.6, sag=0.0, keep=.45, liso=0):
     """Pins are (x, y) held by a peg; the rest falls, moves a little in the air, and is taken as it is at the last frame."""
     g = o.vertex_groups.new(name='pin'); me = o.data
     for v in me.vertices:
@@ -32,6 +32,16 @@ def caer(name, o, uv, pins, frames=70, viento=1.2, masa=.25, rig=.6, sag=0.0, ke
     if viento: bpy.ops.object.effector_add(type='WIND', location=(0, -2, -1), rotation=(-math.pi / 2, 0, .5)); w = bpy.context.object; w.field.strength = viento * 60; w.field.noise = 2; w.field.seed = len(J) + 3
     for f in range(1, frames + 1): sc.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e); L = me.uv_layers.new(name='uv'); L.data.foreach_set('uv', uv[[l.vertex_index for l in me.loops]].ravel().astype(np.float32))
+    if liso:      # a thick cloth has no teeth in its hem: the edge is evened along itself, the inside a little less
+        b = bmesh.new(); b.from_mesh(me)
+        for k in range(liso):
+            to = {}
+            for v in b.verts:
+                n = [e.other_vert(v).co for e in v.link_edges if e.is_boundary] if v.is_boundary else [e.other_vert(v).co for e in v.link_edges]
+                if not v.is_boundary and k % 3: continue
+                if len(n) > 1: m = sum(n, v.co * 0) / len(n); to[v] = v.co.lerp(m, .5)
+            for v, c in to.items(): v.co = c
+        b.normal_update(); b.to_mesh(me); b.free()
     q = bpy.data.objects.new(name + 'f', me); sc.collection.objects.link(q)
     if keep < 1: d = q.modifiers.new('d', 'DECIMATE'); d.ratio = keep; d.use_collapse_triangulate = True; dg.update(); me = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     for p in me.polygons: p.use_smooth = True
@@ -56,5 +66,5 @@ B = [solido('s', (0, 1.27, .03), (.125, .15, .135)), solido('s', (0, .98, 0), (.
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, .004)); B.append(bpy.context.object); B[-1].modifiers.new('k', 'COLLISION')
 W, H = 1.75, 1.95; o, uv = malla('manta', lambda x, y: True, (-W / 2, -H / 2, W / 2, H / 2), .032, hoja=True)
 for v in o.data.vertices: v.co = (v.co.x, -(v.co.z * .97 + .16), 1.47)
-caer('manta', o, uv, [], frames=110, viento=0, masa=.55, rig=2.2, keep=1); [bpy.data.objects.remove(b) for b in B]
+caer('manta', o, uv, [], frames=110, viento=0, masa=.55, rig=2.2, keep=1, liso=12); [bpy.data.objects.remove(b) for b in B]
 json.dump(J, open(out, 'w'))

@@ -83,7 +83,7 @@ export default {
     // beams, joists, boards; the deck above
     const wx = WET.x1 - WET.x0 + 0.5, wz = WET.z1 - WET.z0 + 0.5; for (const z of [WET.z0 - g0, WET.z1 + g0]) put('madera', [wx, 0.2, 0.17], [cx, 2.86, z]); for (const x of [WET.x0 - g0, WET.x1 + g0]) put('madera', [0.17, 0.2, wz], [x, 2.86, ZD]);
     const deck = (a, b, c, d) => { put('maderaClara', [c - a, 0.05, d - b], [(a + c) / 2, 3.09, (b + d) / 2]); w.box('barro', [c - a, 0.09, d - b], [(a + c) / 2, UP - 0.045, (b + d) / 2]); };
-    deck(x0 - 0.4, z0, WET.x0 - 0.02, z1 + 0.1); deck(WET.x1 + 0.02, z0, x1, z1); deck(WET.x0 - 0.02, WET.z1 + 0.02, WET.x1 + 0.02, z1 + 0.1); put('maderaClara', [wx - 0.4, 0.05, 1.7], [cx, 3.09, z0 + 0.85]);
+    deck(x0 - 0.4, z0, WET.x0 - 0.02, z1 + 0.1); deck(WET.x1 + 0.02, z0, x1, z1); deck(WET.x0 - 0.02, WET.z1 + 0.02, WET.x1 + 0.02, z1 - 0.12); put('maderaClara', [wx - 0.4, 0.05, 1.7], [cx, 3.09, z0 + 0.85]);
     for (let z = z0 + 0.3; z < z1; z += 0.56) for (const [a, b] of [[x0, WET.x0], [WET.x1, x1]]) put('madera', [b - a, 0.11, 0.09], [(a + b) / 2, 3.01, z]); for (let x = WET.x0 + 0.28; x < WET.x1; x += 0.56) for (const [a, b] of [[z0, WET.z0], [WET.z1, z1]]) put('madera', [0.09, 0.11, b - a], [x, 3.01, (a + b) / 2]);
     // rails of the gallery above
     const rail = (ax, az, bx, bz, y = UP) => { const L = hypot(bx - ax, bz - az), r = atan2(-(bz - az), bx - ax) / RAD, n = Math.round(L / 0.135); for (const [h, s] of [[0.93, 0.07], [0.12, 0.05]]) put('madera', [L, s, s], [(ax + bx) / 2, y + h, (az + bz) / 2], r); for (let i = 0; i <= n; i++) { const t = i / n; put('madera', i % 9 ? [0.026, 0.8, 0.026] : [0.07, 1, 0.07], [ax + (bx - ax) * t, y + 0.5, az + (bz - az) * t], r); } w.blocker([L, 1.15, 0.12], [(ax + bx) / 2, y + 0.57, (az + bz) / 2], r); };
@@ -102,7 +102,7 @@ export default {
     w.door('postigo', K.door({ w: 1.3, h: 2.05, kind: 'plank', t: 0.4, frame: 'almagra' }), 23.55, z0 - 0.2, 0, { script: true, swing: 1.6 });
 
     // ---------- up: the stair, the roofs ----------
-    w.add(K.stairs({ w: 1.3, steps: 18, rise: UP / 18, run: 0.29, mat: 'barro', sides: true }), 17.35, z1 + 0.7, -90); w.box('barro', [1.6, 0.12, 1.5], [20.75, UP - 0.06, z1 + 0.62]); w.box('cal', [0.25, 4.1, 1.3], [21.65, 2.05, z1 + 0.72]); w.box('cal', [1.64, UP - 0.12, 1.55], [20.78, UP / 2 - 0.06, z1 + 0.6]);
+    w.add(K.stairs({ w: 1.54, steps: 18, rise: UP / 18, run: 0.29, mat: 'barro', sides: true }), 17.35, z1 + 0.64, -90); w.box('barro', [1.6, 0.12, 1.5], [20.75, UP - 0.06, z1 + 0.62]); w.box('cal', [0.25, 4.1, 1.3], [21.65, 2.05, z1 + 0.72]); w.box('cal', [1.64, UP - 0.12, 1.55], [20.78, UP / 2 - 0.06, z1 + 0.6]);
     { const zs = z1 - 0.19, S = new THREE.Shape([[14.54, 0], [19.96, 0], [19.96, 0.95], [15.6, 0.95], [14.76, 0.45], [14.54, 0.42]].map(q => new THREE.Vector2(...q))), g = new THREE.ShapeGeometry(S); g.rotateY(PI); g.scale(-1, 1, 1); { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } raw(g, 'almagra', 0, zs); put('almagra', [1.55, 0.95, 0.1], [20.73, 0.475, zs + 0.05]); put('albero', [5.9, 0.055, 0.05], [18.56, 0.975, zs + 0.008]); }      // the red foot of the wall goes on under the stair
     // 1: the flat roof over the passage
     w.box('barro', [10.4, 0.3, 12.3], [7.4, AZ - 0.15, front]); w.box('cal', [10.2, 1.05, 0.3], [7.5, AZ + 0.5, 17.5]); w.box('cal', [5.6, 6.8, 4.2], [9.8, 3.4, 15.4], 0, { nav: false }); for (const [x, y, s] of [[8.4, 5.1, 21], [11.1, 5.1, 22]]) w.add(K.window({ w: 0.9, h: 1.1, lit: s === 21, seed: s }), x, 13.3, 180, y - 0.5); put('barro', [5.9, 0.12, 4.5], [9.8, 6.84, 15.4]); put('cal', [0.1, 0.35, 11.2], [x0 - 0.42, UP + 0.13, ZD]);
@@ -113,7 +113,7 @@ export default {
     chim(7.45, 33, AZ + 0.6, 1.9, 0.9); w.box('cal', [1.9, 3.4, 6.4], [11.65, AZ + 1.7, 33]); w.box('cal', [0.5, 1.15, 0.5], [6.75, AZ + 1.35, 33]);
     // 3: flat again, and down to the yard
     w.box('barro', [12.4, 0.3, 4.4], [8.4, AZ - 0.15, 38.3]); w.box('cal', [8.6, 0.85, 0.25], [8.3, AZ + 0.42, 40.42]); w.box('cal', [0.25, 0.85, 0.3], [12.75, AZ + 0.42, 40.42]); w.box('cal', [12.4, AZ - 0.3, 0.3], [8.4, (AZ - 0.3) / 2, 40.35]);
-    w.add(K.stairs({ w: 1.1, steps: 20, rise: AZ / 20, run: 0.29, mat: 'barro', sides: true }), 13.6, 43.4, 0);
+    w.add(K.stairs({ w: 1.5, steps: 20, rise: AZ / 20, run: 0.29, mat: 'barro', sides: true }), 13.65, 43.4, 0);
     // the yard
     w.ground('tierra', 3.9, 40.4, 14.6, 47.3, 0); w.box('cal', [0.3, 6.6, 7], [3.9, 3.3, 43.85]); put('almagra', [0.34, 0.9, 7], [3.92, 0.45, 43.85]); w.box('cal', [10.8, 6.8, 0.3], [9.2, 3.4, 47.3]); put('albero', [10.8, 0.9, 0.36], [9.2, 0.45, 47.28]); put('almagra', [9, 0.9, 0.06], [8.6, 0.45, 40.53]);
     houseRow(w, 14.45, 36.2, 14.45, 47.4, -90, { depth: 6, floors: 3, seed: 91, lit: 0.45, each: 5.6, style: 'triana', lantern: false });

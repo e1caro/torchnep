@@ -297,7 +297,7 @@ export default {
             'Con. Que hoy': () => cara(),
             'La Pipota le llena de pipas': () => { sombrero.position.set(0.12, 1.02, 0.42); or.char.root.add(sombrero); sombrero.pipas.visible = true; manos(or, R => { mano(R, 'L', [0.2, 0.98, 0.36], [0.8, -0.8, -0.2], 0.4); mano(R, 'R', [-0.06, 0.96 + 0.05 * abs(sin(g.time * 2.2)), 0.5], [-0.8, -0.6, -0.2], 0.4); }); plano(g, V(22.3, 1.72, 24.3), V(23.45, 0.98, 23.45), { fov: 44, move: [0.01, 0, 0.05] }); (async () => { await g.wait(1.5); for (let i = 0; i < 3; i++) { g.sfx('coin', V(23.2, 0.9, 23.4 + i * 0.4), { vol: 0.8 }); await g.wait(0.75); if (i === 1) { or.stop(); or.walkTo(P(22.72, 24.28, 90), { speed: 0.9, near: 0.15, wait: false }); } } })().catch(() => {}); },
             'Tenga, buena mujer': () => { or.stop(); or.teleport(P(22.72, 24.22, 88), 1.53); or.faceTo = 1.53; g.sfx('coin', V(23.2, 0.9, 24.3)); plano(g, V(22.98, 1.5, 25.5), V(23.2, 1.12, 24.25), { fov: 46, move: [0.01, 0, -0.02], luz: or }); },
-            'Es que acabo de empezar': () => plano(g, V(22.92, 1.22, 25.0), V(23.66, 1.16, 24.32), { fov: 36, move: [0.01, 0, -0.01], luz: pl }),
+            'Es que acabo de empezar': () => plano(g, V(22.8, 1.12, 25.12), V(23.58, 0.98, 24.3), { fov: 46, move: [0.01, 0, -0.01], luz: pl }),
           });
           manos(or, R => mano(R, 'L', [0.2, 0.98, 0.36], [0.8, -0.8, -0.2], 0.4));
         });
@@ -308,11 +308,11 @@ export default {
       async run(g) {
         const h = H(g), be = g.actor('benitez'), pl = g.player, mo = g.actor('monipodio'); g.music('sigilo');
         await g.cine(async () => {
-          if (!h.pide) banco(g); pon(g, 'monipodio', P(17.2, 28.7, 180)); pon(g, 'pipota', P(16.95, 19.5, 95)); let fase = 0, t0 = 0; const K = carril(g, be); K.teleport(P(4.2, Z)); be.teleport(P(4.2, Z), PI / 2);
+          if (!h.pide) banco(g); pon(g, 'monipodio', P(18.4, 28.7, 180)); pon(g, 'pipota', P(16.95, 19.5, 95)); let fase = 0, t0 = 0; const K = carril(g, be); K.teleport(P(4.2, Z)); be.teleport(P(4.2, Z), PI / 2);
           await tell(g, 'redada', {
             '¡Alto al Santo Oficio!': () => { t0 = g.time; fase = 1; plano(g, V(17.75, 0.36, 25.75), () => V(lerp(13.2, 15.6, sst((g.time - t0 - 1.7) / 1.4)), lerp(1.05, 0.7, sst((g.time - t0 - 1.7) / 1.4)), 24.35), { fov: 46, move: [0.02, 0.01, 0] });
               tick(g, 'slip', dt => { if (g.actor('benitez') !== be || fase === 2) return true; const t = g.time - t0; if (t < 1.75) { K.go(lerp(4.2, 14.1, t / 1.75), Z, PI / 2, dt); return; } const u = clamp((t - 1.75) / 1.5), e = 1 - (1 - u) ** 2.2, x = lerp(14.1, 16.1, e); if (be.pose !== 'hurt' && u < 0.32) { be.setPose('hurt'); g.sfx('splash', be.pos, { vol: 0.6 }); g.bark('benitez', '¡Uy!', 1.2); } if (u > 0.3 && be.pose !== 'ground') { be.setPose('ground'); g.sfx('crate', be.pos); g.shake(0.35); } K.go(x, Z + 0.35 * sin(u * 2.6), PI / 2 + 0.7 * e, 0); if (Math.floor(e * 9) !== K.n) { K.n = Math.floor(e * 9); h.suelo.step(x - 0.6, Z + 0.35 * sin(u * 2.6), PI / 2); } if (u >= 1) return true; }); },
-            '¡POR LA ORILLA! ¡QUE': () => { mo.face(be.pos); mo.char.act?.('chop'); },
+            '¡POR LA ORILLA! ¡QUE': () => { mo.face(be.pos); mo.char.act?.('chop'); plano(g, V(17.95, 1.25, 26.35), () => V(mo.vis.x, 1.62, mo.vis.z), { fov: 40, move: [0.01, 0, 0.03], luz: mo }); },
             '¿Por dónde?': () => { be.setPose('ground'); },
             'Ven pa acá': () => { fase = 2; g.despawn('benitez'); va(g, 'benitez', P(17.75, 20.15, 200), { ya: true }); },
             'Primer misterio': () => { const b = g.actor('benitez'); b.stop(); b.teleport(P(17.6, 19.85, 180), PI); b.faceTo = PI; b.setPose('kneel'); const p = g.actor('pipota'); p.faceTo = 1.4; p.pide = 1; plano(g, V(18.75, 1.3, 21.35), V(17.35, 0.98, 19.6), { fov: 40, move: [-0.02, 0, -0.01], luz: p }); },
@@ -321,12 +321,12 @@ export default {
           fase = 2; libre(g); espe(g, P(22.95, 24.6, 0));
         });
         madeja(g, P(22.95, 25.5)); reza(g); va(g, 'cortadillo', P(15.2, 30.4, 90), { ya: true }); const co = g.actor('cortadillo'); co.walkTo(P(20.7, 28.9, 180, UP), { speed: 3.4, near: 0.5, wait: false });
-        g.objective('Por los tejados', 'arribaM'); await g.reach('escaleraM', { r: 1.5, marker: false }); await g.reach('arribaM', { r: 1.8 });
+        g.objective('Por los tejados', 'arribaM'); await g.reach('escaleraM', { r: 0.8, marker: false }); await g.reach(V(20.7, UP + 0.9, 28.9), { r: 1.8 });      // higher than it is: whoever walks under the gallery has not got there
       } },
 
-    { id: 'tejados', at: P(18.6, 29.0, -90, UP),
+    { id: 'tejados', at: P(17.0, 29.0, -90, UP + 0.2),
       setup(g) {
-        const h = H(g); libre(g); dentro(g); casa(g, 'libro', ['cortadillo', 'monipodio']); va(g, 'monipodio', P(17.2, 28.7, 180)); va(g, 'ortiz', P(22.9, 26.9, -120)); reza(g); madeja(g, P(19.6, 29.0, -90, UP)); va(g, 'cortadillo', P(15.8, 29.0, -90, UP), { ya: g.resuming });
+        const h = H(g); libre(g); dentro(g); casa(g, 'libro', ['cortadillo', 'monipodio']); va(g, 'monipodio', P(18.4, 28.7, 180)); va(g, 'ortiz', P(22.9, 26.9, -120)); reza(g); madeja(g, P(19.6, 29.0, -90, UP)); va(g, 'cortadillo', P(15.8, 29.0, -90, UP), { ya: g.resuming });
         const top = g.eng.phys.raycast(V(-3.6, 16, 31), V(-3.6, 0, 31), { staticOnly: true }), y = top ? top.point.y : 7.4; h.farolero = V(-3.1, y + 1.75, 31.2); if (h.farolActor) g.despawn('azotea'); h.farolActor = g.spawn('azotea', 'familiar', V(-3.6, y, 31), { seed: 7, name: 'Familiar', fixed: true, pose: null }); h.farolActor.faceTo = PI / 2; h.farolActor.yaw = PI / 2;
         g.enemy('familiar', 'familiar', P(0.4, 20.5, 0), { name: 'Familiar', seed: 5, route: [P(0.4, 20.5), P(0.2, 41)], sight: 11, wait: 2.6 }); g.enemy('familiar2', 'familiar', P(0.2, 40, 180), { seed: 9, name: 'Familiar', route: [P(0.0, 44), P(0.6, 27)], sight: 11, wait: 3 });
       },
@@ -382,6 +382,7 @@ export default {
         await g.cine(async () => {
           const at = V(23.6, 0, -13), dir = V(-0.62, 0, -0.78).normalize(), yaw = atan2(dir.x, dir.z), Q0 = new THREE.Quaternion(), suelo = g.eng.phys.addKinematic([1.2, 0.2, 1.2], V(0, -60, 0), Q0); let s = 0;      // she sits on a floor that only the boat moves
           const primo = g.spawn('primo', 'mendigo', P(at.x, at.z, null, -1), { seed: 2, name: 'Un primo', fixed: true, pose: null }), m = quieta(g, P(23.6, -7.2)); carril(g, m); g.player.frozen = true; pl.setPose('sit'); m.setPose('sit'); const rel = (f, l, y) => V(b.position.x + dir.x * f - dir.z * l, b.position.y + y, b.position.z + dir.z * f + dir.x * l);
+          for (const x of [0.05, -0.95]) { const t = mesh(new THREE.BoxGeometry(0.27, 0.045, 1.16), g.eng.M.maderaClara ?? g.eng.M.madera); t.position.set(x, 0.545, 0); b.add(t); }
           const vara = g.world.P.pertiga?.({ L: 3.6, seed: 3 }) ?? mesh(new THREE.CylinderGeometry(0.02, 0.024, 3.6, 8), mats().suela); primo.char.root.add(vara); manos(primo, R => { const k = 0.5 + 0.5 * sin(g.time * 1.1), z = 0.26 + 0.1 * k, y = 0.9 - 0.12 * k; vara.position.set(-0.2, y, z); vara.rotation.set(-0.16 - 0.14 * k, 0, 0.05); mano(R, 'R', [-0.2, 1.32 - 0.08 * k, z + 0.0], [-0.9, -0.6, -0.3], 0.8); mano(R, 'L', [-0.12, 1.02 - 0.08 * k, z + 0.06], [0.9, -0.6, -0.2], 0.8); });
           tick(g, 'boat', dt => { if (h.fin) { g.eng.phys.removeKinematic(suelo); return true; } s += dt * 0.95; b.position.x = at.x + dir.x * s; b.position.z = at.z + dir.z * s; b.rotation.y = yaw + PI / 2; const e = rel(-0.05, 0.02, 0.12), q = rel(0.95, 0, 0.12), p = rel(-1.55, 0, 0.16); g.eng.phys.setKinematic(suelo, V(e.x, e.y - 0.1, e.z), Q0); pl.teleport(e, yaw); if (pl.pose !== 'sit') pl.setPose('sit'); m.riel.teleport(q); m.teleport(q, yaw + PI); m.faceTo = yaw + PI; primo.teleport(p, yaw); });
           plano(g, () => rel(1.2 - 0.05 * s, 3.4, 1.1), () => rel(-0.1, 0, 0.85), { fov: 40 }); await g.fadeIn(1.1); await g.wait(1.6);
