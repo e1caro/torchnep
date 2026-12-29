@@ -36,3 +36,26 @@ now put in its place too, so that it does not stay in the way.
 - **Scene shots** moved: ch05 pool and jar gallery, ch06 bellows, ch09 giralda figure, ch11 gangway. A point `<name>Cam` is used instead of `<name>` by an
   ink `# shot:` tag when it exists, so a shot can be mended without touching the ink.
 
+## What is seen and what is solid (second task)
+Three checks, each about a minute per district: `node tools/<name>.mjs ch07 ...` with `BASE`, `OUT`, `N` (lines), `Q` (low, med, high) and, for the
+last two, `FOTO` (pictures of the first ones). They open the page with `rays=1` (shapes and the source line of each maker stay in memory) and `lote=0`
+(without it a page only holds what the camera sees).
+
+| Check | Asks |
+|---|---|
+| `suelos.mjs` | does she stand on what is seen: on air, over water, or with her feet in the floor |
+| `bultos.mjs` | from 0.3 to 1.6 m over the paths: solid boxes with nothing drawn (AIR, in metres) and drawn things one walks through (HOLLOW, in m2) |
+| `laminas.mjs` | thin sheets whose edge ends in the air, and pools of light over an edge |
+
+How to build so that they stay quiet:
+- `linde(w, points, { kind: 'estaca' | 'cadena' | 'hierro', y })` in `districts/lib.js`: where one cannot go on, stakes and rope, posts and chain, or an iron
+  rail, with the solid that goes with it. `cancela(w, x, z, W, H, rot, { y, tall })`: a grille across a dark way. Never a bare `w.blocker` in the open.
+- `tabla(w, h, d)`: a painted board with thickness, for signs. A plane is for paper stuck to a wall.
+- `b.round(x, y, z, r, h)` in `monu.js` and `monu2.js`: an octagon of boxes for wells, cups, plinths. A square box round a round thing is an invisible corner.
+- `userData.moves = true` on a part that will move: the baker leaves it alone; give it `phys.addKinematic` and take that away when it goes.
+- A collider with `only: 'nav'` is walked round but not bumped into.
+- After building or moving anything: `node tools/solid.mjs ch07` (`PAGES=1`: one page at a time).
+
+Left as they are, on purpose: walls of serpent scale lean out over the street, so what is solid at head height stands before what is drawn at the foot;
+the rails of the bridge of boats go on over the missing stretch, which nobody can reach until it is there again; the ring of solids round the ice of the hoard is
+where the serpent lies, and the hoard is shut until it does.
