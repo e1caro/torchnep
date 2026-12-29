@@ -3,6 +3,7 @@
 // No corner is added or moved, only another list of triangles over the same ones, so bones, pictures, colours and faces go on as they are. A list is used only when its cube is smaller than a point of the screen.
 // It is worked out on another core (a worker), once for each shape, and until it is there the whole shape is drawn, as before.
 import * as THREE from 'three';
+import { pocos } from './pocos.js';
 
 const CUBES = [0.011, 0.024, 0.05], LEAST = 1500, OFF = /[?&]lejos=0/.test(location.search);   // cubes in metres of the figure; shapes with fewer triangles are left alone
 
@@ -47,14 +48,14 @@ function done({ id, L, ms }) {
   L.forEach((J, i) => { if (!J) return; A.set(J, at); far.push([at, J.length, w.cubes[i]]); at += J.length; }); const ix = new THREE.BufferAttribute(A, 1); ix.lejos = far; ASKED.set(ix, true); READY.set(old, ix); fresh = true;
 }
 /** Has this shape all the simpler ones that it will get? */
-export const quieta = g => { const ix = g.index; if (OFF || ix.lejos) return true; if (!ASKED.has(ix) || READY.has(ix)) return false; for (const w of WAIT.values()) if (w.ix === ix) return false; return true; };
+export const quieta = g => { const ix = g.index; if (OFF || pocos() || ix.lejos) return true; if (!ASKED.has(ix) || READY.has(ix)) return false; for (const w of WAIT.values()) if (w.ix === ix) return false; return true; };
 let fresh = false, turn = 0; const HOOKED = new WeakSet(), KNOWN = new WeakSet(), H = 1.7;
 /** For tests: on = false draws everyone whole. */
 export const mando = { on: true, count };
 
 /** Looks after the skins of everyone who is there: once every so many pictures, before the picture is made (never while it is: three.js has by then sent the lists it knew). */
 export function lejos(list) {
-  if (OFF) return; const all = ++turn % 20 === 0 || fresh; fresh = false; for (const a of list) { const h = a.char?.huesos; if (!h || !all && KNOWN.has(h)) continue; KNOWN.add(h); for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m); }
+  if (OFF || pocos()) return; const all = ++turn % 20 === 0 || fresh; fresh = false; for (const a of list) { const h = a.char?.huesos; if (!h || !all && KNOWN.has(h)) continue; KNOWN.add(h); for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m); }
 }
 function look(m) {
   const g = m.geometry, ix = g.index; if (!ix || Array.isArray(m.material) || m.material.transparent) return; const r = READY.get(ix); if (r) g.index = r; else if (!ASKED.has(ix)) { if (!/hair|glow/.test(m.name)) ask(g); else ASKED.set(ix, true); }   // hair is made of thin strips: they would close; and a flame grows in the glow by more than it is
