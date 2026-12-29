@@ -8,6 +8,7 @@
 | The captured walks, runs, starts, stops and turns (`marcha.bin`), from Rocketbox | Microsoft Rocketbox avatar library, animations, https://github.com/microsoft/Microsoft-Rocketbox | MIT, Copyright (c) 2020 Microsoft (`vendor/licencias/Microsoft-Rocketbox-LICENSE.txt`) |
 | The other captured walks in `marcha.bin` | The 100STYLE Dataset - Ian Mason, https://zenodo.org/records/8127870. Changed: cut, thinned and put on another skeleton with `tools/anim/capturas.py` | CC BY 4.0 (`vendor/licencias/100STYLE.txt`) |
 | How they are searched and joined (`js/marcha.js`, `js/motor.js`) | port of parts of Motion-Matching by Daniel Holden, https://github.com/orangeduck/Motion-Matching (code only) | MIT (`vendor/licencias/Motion-Matching-LICENSE.txt`) |
+| The hands of everybody (`manos.bin`, `mano_*.webp`) | the left hand of MHR, Momentum Human Rig, https://github.com/facebookresearch/MHR, release 1.2.2. Changed: fitted to these skeletons, cut, carved into eleven kinds of hand and painted (`tools/manos/`) | Apache 2.0, Copyright (c) Meta Platforms, Inc. and affiliates (`vendor/licencias/MHR-LICENSE.txt`) |
 | `vendor/three-addons/` (GLTFLoader, BufferGeometryUtils) | three.js 0.180.0, https://www.npmjs.com/package/three | MIT, Copyright (c) 2010-2025 three.js authors |
 | `vendor/three-addons/libs/meshopt_decoder.module.js` | meshoptimizer, https://github.com/zeux/meshoptimizer (copy shipped with three.js) | MIT, Copyright (c) 2016-2024 Arseny Kapoulkine |
 
