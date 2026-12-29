@@ -11,7 +11,8 @@ import numpy as np
 
 # from how many metres each measure is used, and how far (metres) it may stray: about one point of the picture of a phone (470 points to the radian)
 FROM = [0.0, 4.0, 12.0, 28.0]
-STRAY = [0.008, 0.018, 0.045, 0.1]
+STRAY = [0.008, 0.018, 0.045, 0.08]
+NORMAL = [4, 3, 1.5, 1]   # how much a bent normal counts: with less, the light runs over the edge of a clock case
 LOCK, ABSOLUTE, PRUNE, PERMISSIVE = 1, 4, 8, 32
 u32p, f32p = ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_float)
 
@@ -59,8 +60,11 @@ def units(where):
     assert o == len(B), (o, len(B))
 
 
-def same(P, Q):
-    """The same thing in another place, turned as it may be, and perhaps a little wider or taller: made of the same triangles (that was looked at before), every corner about as far from the middle and from the corner before."""
+def same(P, Q, C, D):
+    """The same thing in another place, turned as it may be, and perhaps a little wider or taller: made of the same triangles (that was looked at before), every corner about as far from the middle and from the corner before.
+    And painted alike: one may be of another colour as a whole, but not one with a gilded foot and the other without."""
+    d = np.sqrt(np.maximum(C, 0)) - np.sqrt(np.maximum(D, 0))
+    if np.abs(d - d.mean(0)).max(initial=0) > 0.1: return False
     p, q = P - P.mean(0), Q - Q.mean(0); near = 0.15 * np.linalg.norm(p, axis=1).max() + 2e-3
     return np.abs(np.linalg.norm(p, axis=1) - np.linalg.norm(q, axis=1)).max() < near and np.abs(np.linalg.norm(np.diff(P, axis=0), axis=1) - np.linalg.norm(np.diff(Q, axis=0), axis=1)).max(initial=0) < near
 
@@ -70,7 +74,7 @@ def main(where):
     for n, (mat, step, twin, P, N, U, C, I) in enumerate(units(where)):
         m = mats[mat]
         if step == 2 and not twin: continue
-        key = hashlib.md5(I.tobytes() + np.round(U * 256).astype(np.int32).tobytes() + repr((mat, twin, len(P))).encode()).digest(); T = next((k for k in known.get(key, []) if same(kinds[k]["P"], P)), None)
+        key = hashlib.md5(I.tobytes() + np.round(U * 256).astype(np.int32).tobytes() + repr((mat, twin, len(P))).encode()).digest(); T = next((k for k in known.get(key, []) if same(kinds[k]["P"], P, kinds[k]["C"], C)), None)
         if T is None:
             K = kind(m, P, N, U, C, I)
             if K is None: continue
@@ -90,20 +94,48 @@ def main(where):
     tally = np.zeros((len(mats), len(FROM)), np.int64); np.add.at(tally, U_[:, 2], all_); print("   ", ", ".join(f"{mats[i]['name']}{'*' if mats[i]['holes'] else ''} {'/'.join(str(round(v / 1e3)) for v in tally[i])}" for i in np.argsort(-tally[:, 0])[:16]))
 
 
+def bits(I, p):
+    """For each triangle, the number of the loose bit that it belongs to: what hangs together by its corners."""
+    _, w = np.unique(np.round(p * 2000).astype(np.int64), axis=0, return_inverse=True); T = w.reshape(-1)[I.reshape(-1, 3)]; lab = np.arange(T.max() + 1)
+    while True:
+        m = lab[T].min(1); new = lab.copy()
+        for a in range(3): np.minimum.at(new, T[:, a], m)
+        new = new[new]
+        if (new == lab).all(): break
+        lab = new
+    return np.unique(lab[T[:, 0]], return_inverse=True)[1].reshape(-1)
+
+
+def surface(I, p, of, n):
+    T = I.reshape(-1, 3); a, b, c = p[T[:, 0]], p[T[:, 1]], p[T[:, 2]]
+    return np.bincount(of, np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2, n)
+
+
 def kind(m, P, N, U, C, I):
     I = clean(I, P)
     if not len(I): return None
     X = np.hstack([P, N, U, C]).astype(np.float32); X[:, 3:6] = np.round(X[:, 3:6] * 64) / 64; X[:, 8:11] = np.round(X[:, 8:11] * 128) / 128; X = np.ascontiguousarray(X + 0.0)
     r = np.empty(len(X), np.uint32); n = M.meshopt_generateVertexRemap(ptr(r, u32p), ptr(I, u32p), len(I), X.ctypes.data, len(X), X.shape[1] * 4); src = np.zeros(n, np.int64); used = np.flatnonzero(r != 0xFFFFFFFF)[::-1]; src[r[used]] = used
-    Y = X[src]; p, A = np.ascontiguousarray(Y[:, :3]), np.ascontiguousarray(Y[:, 3:]); q = r[I]; long = (p.max(0) - p.min(0)).max(); out = []
-    metres = 1.0 if m["rep"] and max(U.max(0) - U.min(0)) > 1.2 else 3.0   # pictures laid in metres, or a sheet of many small pictures
+    Y = X[src]; p, A = np.ascontiguousarray(Y[:, :3]), np.ascontiguousarray(Y[:, 3:]); A[:, 5:] = np.sqrt(np.maximum(A[:, 5:], 0)); q = r[I]; long = (p.max(0) - p.min(0)).max(); out = []
+    metres = 0.6 if m["rep"] and max(U.max(0) - U.min(0)) > 1.2 else 3.0   # pictures laid in metres, or a sheet of many small pictures
+    if not m["holes"]:   # its loose bits: how much surface each has, and about how wide it is
+        of = bits(q, p); many = of.max() + 1; whole = surface(q, p, of, many); T = q.reshape(-1, 3); lo, hi = np.full((many, 3), 1e9), np.full((many, 3), -1e9)
+        for a in range(3): np.minimum.at(lo, of, p[T[:, a]]); np.maximum.at(hi, of, p[T[:, a]])
+        wide = whole / (3 * np.maximum(np.linalg.norm(hi - lo, axis=1), 1e-3)); corner = np.zeros(len(p), np.int64); corner[T] = of[:, None]
     for k, e in enumerate(STRAY):
         if m["holes"] or not len(q): s = q   # leaves: simplifying cards leaves no leaf
         else:
-            s = simplify(q, p, A, np.array([e * 0.8] * 3 + [metres * 0.5] * 2 + [e * 2.5] * 3, np.float32), e, ABSOLUTE | PRUNE | PERMISSIVE)
+            # a bar, a rail or a slat would be gone if it strayed by more than it is wide: a bit that loses a third of its surface (a ball: half) is cut again with half the freedom, unless it is less than a third of a point of the picture anyway
+            T = q.reshape(-1, 3); of = corner[T[:, 0]]; done = np.zeros(many, bool); parts = []; matters = wide * 470 / max(FROM[k], 2) > 0.33; least = np.where(np.linalg.norm(hi - lo, axis=1) > 10 * wide, 0.67, np.where(wide * 470 / max(FROM[k], 2) > 2.5, 0.5, 0.3))   # a ball of few faces has less surface than a round one, and looks well
+            for turn in range(5):
+                f = e / 2 ** turn; now = ~done[of]
+                if not now.any(): break
+                w = np.array([f * NORMAL[k]] * 3 + [metres] * 2 + [f * (8 if k < 2 else 5)] * 3, np.float32); s = simplify(np.ascontiguousarray(T[now].reshape(-1)), p, A, w, f, ABSOLUTE | PERMISSIVE | (0 if turn else PRUNE)); mine = corner[s.reshape(-1, 3)[:, 0]]
+                good = ~done & (~matters | (surface(s, p, mine, many) > least * whole)) if turn < 4 else ~done; parts.append(s.reshape(-1, 3)[good[mine]].reshape(-1)); done |= good
+            s = np.concatenate(parts).astype(np.uint32)
             if not len(s) and long > e * 25 or len(s) > 0.8 * len(q): s = q   # not worth another list
         out.append(s); q = s
-    return {"P": P, "src": src, "I": out}
+    return {"P": P, "C": C, "src": src, "I": out}
 
 
 if __name__ == "__main__":

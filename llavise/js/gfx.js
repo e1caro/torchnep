@@ -188,7 +188,7 @@ export class Gfx {
 
     const sky = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false,
       uniforms: { top: { value: C(0) }, horizon: { value: C(0) }, ground: { value: C(0) }, bodyDir: { value: V(0, 1, 0) }, bodyCol: { value: C(0xffffff) }, kind: { value: 2 }, t: { value: 0 } } }));
-    sky.frustumCulled = false; sky.renderOrder = -10; this.scene.add(sky);
+    sky.frustumCulled = false; sky.renderOrder = -10; this.scene.add(sky); this.light?.vault(sky);
     this.pmrem = new THREE.PMREMGenerator(r);
 
     // lamp glow sprites and pools of light on the ground: one draw each for the whole district

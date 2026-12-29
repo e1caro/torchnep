@@ -295,7 +295,7 @@ function clayMaterial(ground = '#b8603c', dark = '120,48,26', pale = '240,170,12
   for (let i = 0; i < 70; i++) { const h = R.r(1, 7), py = R() * S, k = R() < 0.5; x.fillStyle = k ? `rgba(${dark},${R() * 0.22})` : `rgba(${pale},${R() * 0.2})`; x.fillRect(0, py, S, h); y.fillStyle = k ? `rgba(0,0,0,${R() * 0.3})` : `rgba(255,255,255,${R() * 0.3})`; y.fillRect(0, py, S, h); }
   for (let i = 0; i < 26; i++) { const px = R() * S, py = R() * S, r = R.r(8, 34), g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${R() < 0.5 ? pale : dark},.16)`); g.addColorStop(1, `rgba(${dark},0)`); x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r); }
   speckle(x, S, S, 700, 0.12, R); const t = [tex(c), tex(bc, false)]; for (const q of t) { q.wrapS = q.wrapT = THREE.RepeatWrapping; q.repeat.set(4, 4); }
-  return new THREE.MeshStandardMaterial({ map: t[0], bumpMap: t[1], bumpScale: 1, roughness: 0.8, name });
+  return new THREE.MeshStandardMaterial({ map: t[0], bumpMap: Q.ligera ? null : t[1], bumpScale: 1, roughness: 0.8, name });
 }
 // Key atlas: eight old keys side by side, bow up, alpha-tested, for the curtains of the key stall
 function bowR(k, a) { // outline of a key's bow in polar form, about 1
@@ -370,7 +370,7 @@ export function makeProps(M) {
     if (green) { crown(green, rng(seed + 31), C.toArray(), [rx, ry, rx], k, LEAF, M.hojas && M.enseres, hang); b.add(HO(), green.geometry()); }
     if (alcorque) { const w = 1.1; for (let i = 0; i < 4; i++) b.at(0, 0, 0, 0, i * PI / 2, 0, 1, () => b.add(M.piedra, full() ? cuboid(w - 0.006, 0.1, 0.14, 0.012) : box(w + 0.14, 0.09, 0.14, { skip: 'yxX' }), full() ? 0.07 : 0, full() ? 0.016 + 0.006 * dice(i, seed, 2) : 0.02, w / 2)); b.add(M.tierra ?? M.albero, sheet(1, 1, (u, v) => [(u - 0.5) * w, 0.022, (0.5 - v) * w], w, w));
       if (!plain() && M.hojas && M.enseres) { const g = new Malla(512), F = rng(seed + 9); for (let i = 0, n = half() ? 9 : 26; i < n; i++) { const a = F() * TAU, q = F.r(0.2, 0.74), x = sin(a) * q, z = cos(a) * q; if (max(abs(x), abs(z)) > 0.62 || abs(max(abs(x), abs(z)) - 0.55) < 0.09) continue; const c = F() * TAU; oneLeaf(g, i % 4 ? 'oscura' : 'clara', x, max(abs(x), abs(z)) > 0.6 ? 0.012 : 0.034, z, unit([sin(c), F.r(-0.02, 0.12), cos(c)]), F.r(0.06, 0.09), F.r(-0.4, 0.4), [0, 1, 0], 0.35, F.r(-0.1, 0.2)); } b.add(HO(), g.geometry()); } }   // leaves that fell
-    b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray();
+    b.col(0.26 * k, fork + 0.3, 0.26 * k, 0, (fork + 0.3) / 2, 0); b.ud.anchors.crown = C.toArray(); b.ud.copa = [rx * 1.02, ry * 0.9];   // leaves and oranges, for the camera to keep out of
     const G = b.group('naranjo'); if (sep.length) G.userData.fruitMeshes = sep.map((p, i) => { const me = new THREE.Mesh(memo('fruit' + Q.detail, () => ball(0.064, 2)), M.naranja); me.name = 'fruit' + i; me.position.copy(p); me.userData.dynamic = true; me.castShadow = true; G.add(me); return me; });
     return G;
   };
@@ -869,7 +869,7 @@ export function makeProps(M) {
       const split = (i, cur) => { if (i === words.length) return lay(cur); split(i + 1, [...cur.slice(0, -1), cur[cur.length - 1] + ' ' + words[i]]); if (cur.length < 4) split(i + 1, [...cur, words[i]]); }; if (words.length < 9) split(1, [words[0]]); else lay([T]);
       const s = min(best.s, H * 0.42), gap = s * 0.92; best.lines.forEach((l, i) => { const py = H / 2 + s * 0.335 + (i - (best.lines.length - 1) / 2) * gap; escribe(x, l, W / 2, py, s * 0.68, { col: azul ? INK : blue, semilla: i, sombra: { x: 2.2, y: 2.4, col: 'rgba(60,100,190,.3)', suelta: 1 }, nube: 0.3 }); });
       crackle(x, W, H, R, 60); y.fillStyle = '#fff'; y.fillRect(0, 0, W, H); for (const q of [x, y]) { q.strokeStyle = q === x ? 'rgba(120,108,84,.75)' : '#000'; q.lineWidth = u * 0.2; for (let i = 1; i < nx; i++) { q.beginPath(); q.moveTo(i * tw, 0); q.lineTo(i * tw, H); q.stroke(); } for (let j = 1; j < ny; j++) { q.beginPath(); q.moveTo(0, j * th); q.lineTo(W, j * th); q.stroke(); } }
-      return new THREE.MeshStandardMaterial({ map: tex(c), bumpMap: tex(bc, false), bumpScale: 1.5, roughness: 0.28, name: 'placa' });
+      return new THREE.MeshStandardMaterial({ map: tex(c), bumpMap: Q.ligera ? null : tex(bc, false), bumpScale: 1.5, roughness: 0.28, name: 'placa' });
     });
     const b = new Build(); b.add(M.yeso, box(w - 0.004, h - 0.004, 0.013, { skip: 'z' }), 0, 0, 0.0065); b.add(mat, panel(w, h, max(1, round(w / 0.14)), max(1, round(h / 0.14)), { seed: text.length + w * 7 }), 0, 0, 0); return b.group('placa');
   };
@@ -886,7 +886,7 @@ export function makeProps(M) {
         escribe(q, 'SEVILLA', 0, -236, 34, { ...F, arco: 236, esp: 42 }); escribe(q, 'DE ABAJO', 0, 268, 34, { ...F, arco: -268, esp: 38 });
         q.fillStyle = q === x ? '#08080a' : '#000'; for (const s of [-1, 1]) { q.beginPath(); q.ellipse(s * 471, 0, 9, 26, 0, 0, TAU); q.fill(); } });
       x.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${R.pick(['110,60,30', '0,0,0', '160,160,170'])},${R() * 0.16})`; x.beginPath(); x.arc(R() * S, R() * S, R.r(2, 16), 0, TAU); x.fill(); }
-      return new THREE.MeshStandardMaterial({ map: tex(c), bumpMap: tex(bc, false), bumpScale: 7, metalness: 0.45, roughness: 0.5, name: 'tapaNo8do' });
+      return new THREE.MeshStandardMaterial({ map: tex(c), bumpMap: Q.ligera ? null : tex(bc, false), bumpScale: 7, metalness: 0.45, roughness: 0.5, name: 'tapaNo8do' });
     });
     const b = new Build(); b.add(mat, uvXY(lathe([[r, 0.014], [0, 0.014]], 32), 2.02 * r, 2.02 * r, 0.5, 0.5, 'xz')); b.add(M.hierro, lathe([[r + 0.035, 0.0], [r + 0.03, 0.012], [r + 0.004, 0.013], [r, 0.004]], 32)); b.ud.anchors.top = [0, 0.02, 0]; return b.group('tapaNo8do');
   };

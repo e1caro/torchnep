@@ -43,6 +43,12 @@ export class Game {
 
   // ---------- places ----------
   /** A place: 'name' of a district point, '@actor' or '@player' (their head), [x, y, z], a Vector3, or a function returning one. */
+  /** Nobody is put where somebody already stands (several share a place when a scene is loaded from the save): the free spot nearest to it, beside, behind or before. */
+  sitio(p, id) {
+    const pl = this.eng.player, nav = this.eng.nav, L = this.eng.actors.list.filter(a => a.id !== id && !a.hidden).map(a => a.pos); L.push(this.resuming ? this.pt(this.chapter.beats[this.beatIx].at ?? this.chapter.start ?? 'start') : pl.pos); const free = q => !L.some(b => Math.abs(b.y - q.y) < 1.5 && (b.x - q.x) ** 2 + (b.z - q.z) ** 2 < 0.55); if (free(p)) return p;
+    const y = p.yaw ?? 0, s = Math.sin(y), c = Math.cos(y); for (const [r, f] of [[0.95, -0.35], [-0.95, -0.35], [0, -1.2], [0.7, -1.4], [-0.7, -1.4], [1.7, -0.6], [-1.7, -0.6], [0, 1.2]]) { const w = new THREE.Vector3(p.x + c * r + s * f, p.y, p.z - s * r + c * f), k = nav?.closest(w, { x: 0.4, y: 1, z: 0.4 }); if (!k || (k.x - w.x) ** 2 + (k.z - w.z) ** 2 > 0.09) continue; const q = new THREE.Vector3(k.x, k.y, k.z); q.yaw = p.yaw; if (free(q)) return q; }
+    return p;
+  }
   pt(x, head = false) {
     const eng = this.eng;
     if (x == null) return null; if (typeof x === 'function') return x(); if (x.isVector3) return x; if (Array.isArray(x)) return V(x[0], x[1], x[2]);
@@ -151,7 +157,7 @@ export class Game {
 
       // --- people
       /** Make sure this person exists. If they already do they stay where they are, unless the game is loading into this beat. */
-      spawn(id, kind, at, o = {}) { let a = A.get(id); const p = G.pt(at); if (!a || a.kind !== kind || !!a.enemy !== !!o.enemy) a = A.add(id, kind, p, { yaw: p.yaw ?? 0, ...o }); else if (G.resuming || o.move) a.teleport(p, p.yaw ?? null); if (o.pose !== undefined) a.setPose(o.pose); if (o.hidden !== undefined) a.hide(o.hidden); if (o.follow) a.follow(pl, typeof o.follow === 'object' ? o.follow : {}); return a; },
+      spawn(id, kind, at, o = {}) { let a = A.get(id), p = G.pt(at); if (!o.fixed && !o.enemy && !o.pose && !o.hidden) p = G.sitio(p, id); if (!a || a.kind !== kind || !!a.enemy !== !!o.enemy) a = A.add(id, kind, p, { yaw: p.yaw ?? 0, ...o }); else if (G.resuming || o.move) a.teleport(p, p.yaw ?? null); if (o.pose !== undefined) a.setPose(o.pose); if (o.hidden !== undefined) a.hide(o.hidden); if (o.follow) a.follow(pl, typeof o.follow === 'object' ? o.follow : {}); return a; },
       enemy(id, kind, at, o = {}) { const route = (o.route ?? []).map(x => G.pt(x)); return g.spawn(id, kind, at, { ...o, route, enemy: true }); },
       actor: (id) => A.get(id),
       despawn(...ids) { for (const id of ids) A.remove(id); },

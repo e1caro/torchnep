@@ -99,12 +99,12 @@ function range(g, e) { const L = g.index?.pocos; if (!L || !pocos()) return; let
 const count = (g, e) => { const L = g.index?.pocos; if (!L) return g.userData.lods?.at(-1)?.[1] ?? g.index?.count ?? 0; let k = 0; while (k < L.length - 1 && L[k + 1][2] <= e) k++; return L[k][1]; };
 /** The step at which all that somebody wears fits in so many triangles. */
 function step(h, sum) { const S = h.hung ? h.skins : h.body.children; if (h.noticia === news && h.para === h.grado) return h.trazo; h.noticia = news; h.para = h.grado; let e; const most = MOST[h.grado]; for (e of STEPS) { let n = 0; for (const m of S) if (m.isSkinnedMesh && m.visible) n += count(m.geometry, e / care(m, h.grado)); if (n <= sum * 3 || e >= most) break; } return e; }
-let turn = 0, seen = 0;
+let turn = 0, seen = 0; const YO = {};
 /** Before the picture: how far away each is and so how fine. T: js/turnos.js, with the camera as it stands. */
 export function afina(list, T) {
-  const all = ++turn % 20 === 0 || seen !== news; seen = news; const eng = T.eng, cp = eng.gfx.camera.matrixWorld.elements, one = (h, p, tall, star) => { const d = Math.hypot(p.x - cp[12], p.y + tall * 0.5 - cp[13], p.z - cp[14]) * 1.07 / T.k, g = h.grado; h.lejania = star ? 0 : d;   // as through the lens of play: a long one brings them near
+  const all = ++turn % 20 === 0 || seen !== news; seen = news; const eng = T.eng, pl = eng.player, cp = eng.gfx.camera.matrixWorld.elements, one = (h, p, tall, star) => { const d = Math.hypot(p.x - cp[12], p.y + tall * 0.5 - cp[13], p.z - cp[14]) * 1.07 / T.k, g = h.grado; h.lejania = star ? 0 : d; if (p === pl?.vis) { YO.vis = p; YO.height = tall; YO.char = pl.char; h.aparte = !T.on || d < 10 && T.sees(YO) ? 0 : 1 / 12; }   /* Espe out of the picture or far down it */   // as through the lens of play: a long one brings them near
     h.grado = star ? 'ella' : d < (g === 'cerca' ? NEAR * 1.1 : NEAR) ? 'cerca' : d < (g === 'fondo' ? FAR : FAR * 1.1) ? 'lejos' : 'fondo'; if (all || !h.pocos) { h.pocos = true; for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); } h.trazo = step(h, SUMS[h.grado]); };
-  const pl = eng.player; if (pl?.char?.huesos) one(pl.char.huesos, pl.vis, pl.char.height ?? 1.7, true); for (const a of list) { const h = a.char?.huesos; if (h && !a.hidden && (a.inView || !h.pocos)) one(h, a.vis, a.height, T.shot && (a.talk || a === eng.gfx.subject)); } pump();
+  if (pl?.char?.huesos) one(pl.char.huesos, pl.vis, pl.char.height ?? 1.7, true); for (const a of list) { const h = a.char?.huesos; if (h && !a.hidden && (a.inView || !h.pocos)) one(h, a.vis, a.height, T.shot && (a.talk || a === eng.gfx.subject)); } pump();
 }
 /** For the baker (tools/pocos.mjs): asks for all that somebody wears, and gives the queue a push. */
 export const pide = h => { for (const m of h.hung ? h.skins : h.body.children) if (m.isSkinnedMesh) look(m, h); }, empuja = pump;

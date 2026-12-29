@@ -372,6 +372,20 @@ Nothing breaks, but it is slower: after changing a body, a head, a picture or a 
 and commit what it leaves. It makes again only what has changed. A picture (WebP) is the exception: the game cannot see that it has changed, so do not forget it.
 `?astc=0` in the address makes a phone read the WebP pictures. A computer always does: its card has no ASTC.
 
+### What a phone draws of a place (`tools/llano.mjs`)
+On the lowest setting the still world is not drawn as on the others (`js/lote.js`), but from a list worked out beforehand: `assets/llano/<place>.bin`, read by `js/llano.js`. For each spot of 4 m where the camera can be, it says which bunches of some 30 triangles are seen from there,
+in one of four measures (within 4 m, 12 m, 28 m, and beyond: strayed at most 8, 18, 45 and 80 mm from the shape). A street of 1.3 million triangles is then 15 to 60 thousand in the picture, in as many orders as there are teams of materials (`js/llanas.js`).
+It also says which boxes of air (3 m) are seen from each spot: `world.llano.sees(x, y, z, r)` is false when walls hide a point from the camera. Loose things that nobody can see are not drawn (`shows`, used in `js/lote.js`).
+The file holds no shapes, only which corners and triangles of the pieces are used: the game builds the place as always. It carries a number made from the counts of all the pieces. If something that stands still was built, moved to another cell or taken away, the number does not fit, the console says so,
+and that place is drawn in the old way: right, but five to ten times heavier. Something only moved a little is not noticed by the number, and may be hidden from where it should be seen. So after touching a place:
+
+    node tools/llano.mjs ch01 ch03      # the chapters that play there; BASE=address of the served game; three to five minutes each on a good card. --check says which files are out of date
+
+It needs Python with numpy and the meshoptimizer library that comes in Blender (`BLENDER=` its folder). It plays nothing: cameras of the story that stand where nobody can walk are listed in `tools/llano/ojos/<place>.json` (`world.llano.lost` has those that a run found; `prueba.py` says how much of the picture is missing from places that were not looked from).
+A bar or a slat never strays by so much that it is gone; in a very full spot (over 85 thousand triangles all round) the least seen of the small things are left out.
+Loose things (doors, lanterns, pots) have a plain shape too, from 8 m on: `js/aleja.js` makes it at the start. And on this setting no wall loads its relief or its shine (`flat` in `js/mats.js`), since `js/llanas.js` shows neither.
+`?llano=0` puts it off. A place where rays are cast on what is drawn (`w.keepShapes`, ch12) does without it.
+
 ### What a phone squeezes by itself
 **The press** (`js/prensa.js`). Signs, posters, dishes, cloth: pictures that a canvas paints or that have no file in `assets/astc`, and the relief and shine of the people. As soon as three.js has sent one, a shader makes the ASTC blocks on the card and the texture keeps a quarter of its memory. Nobody has to call it, and it does nothing on a card without ASTC.
 - It tries each picture first. Lettering cut out in the air, with several colours and holes in one block, would come out frayed: if that happens in more than 5 % of the blocks where something is seen, the picture stays as it was. Signs on a ground of their own come out well. Normals and roughness have a stricter limit (1.5 %), and those that keep something in their alpha stay as they were.

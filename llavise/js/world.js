@@ -24,7 +24,7 @@ const whence = () => { if (!RAYS) return undefined; Error.stackTraceLimit = 40; 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.copas = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
     this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
@@ -79,6 +79,7 @@ export class World {
     const lights = [];
     for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; if (l.glow) lamp.glow = new THREE.Vector3(...l.glow).applyMatrix4(M4); this.lamps.push(lamp); lights.push(lamp); }
     const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
+    if (ud.copa && anchors.crown) { const c = anchors.crown, e = M4.elements, k = Math.hypot(e[0], e[1], e[2]); this.copas.push({ x: c.x, y: c.y, z: c.z, r: ud.copa[0] * k, h: ud.copa[1] * k }); }
     if (ud.pool) { const c = anchors.pool ?? new THREE.Vector3(x, y + (ud.pool.y ?? 0), z), swap = Math.abs(Math.sin(rot)) > 0.7, w = swap ? ud.pool.d : ud.pool.w, d = swap ? ud.pool.w : ud.pool.d; const wy = y + (ud.pool.y ?? c.y - y); this.water(c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, wy, { reflect: w * d > 60, round: !!ud.pool.round }); }
     for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k) && part.name !== 'furgon') this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
     this.bounds.expandByPoint(_v.set(x, y, z));
@@ -143,6 +144,7 @@ export class World {
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
     const flat = Q.level === 'low' && !LIVE && !RAYS && !/[?&]lote=/.test(location.search) ? Llano.load(id + (variant ? '_' + variant : '')) : null; await Promise.all([this.bodies(id, variant), this.gfx.light?.luz.trae(id, variant)]); this.llano = await flat;   // js/llano.js: what a phone draws of the place
+    if (this.llano) { this.lejos = await import('./aleja.js'); await this.lejos.listo(); }
   }
   async bodies(id, variant) {
     if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
@@ -185,7 +187,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
-    if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
+    this.lejos?.aleja(this.gfx.world); if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 

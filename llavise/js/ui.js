@@ -330,7 +330,15 @@ export class UI {
 
   // ------------------------------------------------------------------ HUD
   hud(on) { this.hudOn = !!on; this.hudEl.classList.toggle('on', this.hudOn); this.root.classList.toggle('hudon', this.hudOn); this._sync(); }
+  /** The hints are written for the keyboard. On a phone, or with a gamepad in the hands, they name what is there. */
+  mandos(text) {
+    const d = this.touch ? 'touch' : this.eng.input?.lastDevice; if (!text || d !== 'touch' && d !== 'pad') return text; const T = d === 'touch', tira = T ? 'el botón de la naranja' : 'el gatillo derecho', candil = T ? 'el botón del candil' : 'el botón de arriba', cap = s => s[0].toUpperCase() + s.slice(1);
+    if (T) for (const [re, act] of [[/\bF\b/, 'throw'], [/\(Q\)|\bQ: /, 'lamp']]) if (re.test(text)) { const b = document.querySelector(`[data-act=${act}]`); b?.classList.add('llama'); setTimeout(() => b?.classList.remove('llama'), 7000); }   // and the button itself beats for a while
+    return text.replace(/con F o con el botón derecho/g, `con ${tira}`).replace(/Mantén F o el botón derecho/g, `Mantén ${tira}`).replace(/F o botón derecho: apuntar y tirar/g, `${cap(tira)}: mantén pa apuntar, suelta pa tirar`).replace(/\bF: tirar una naranja/g, `${cap(tira)}: una naranja`).replace(/ \(F\)/g, ` (${tira})`)
+      .replace(/candil \(Q\)/g, T ? 'candil' : `candil (${candil})`).replace(/ \(Q\)/g, ` (${candil})`).replace(/\bQ: el candil/g, `${cap(candil)}: el candil`).replace(/\bC: (andar )?despacito/g, 'La palanca a medias: despacito').replace(/ \(C\)/g, ' (la palanca a medias)').replace(/Mantén Mayús pa correr/g, 'Mantén el gatillo izquierdo pa correr');
+  }
   objective(text) {
+    text = this.mandos(text);
     this._objective = text || null; if (!text) { this.objEl.classList.remove('on'); return; }
     if (this.objT.textContent !== text) { this.objT.textContent = text; this.objEl.classList.remove('new'); void this.objEl.offsetWidth; this.objEl.classList.add('new'); }
     this.objEl.classList.add('on');
@@ -346,7 +354,7 @@ export class UI {
     if (d === 'touch') k.replaceChildren(icon('hand')); else k.textContent = d === 'pad' ? 'X' : 'E';
   }
   toast(text, { sec = 3.2, sfx = null } = {}) {
-    const t = el('div', 'toast', text); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
+    const t = el('div', 'toast', this.mandos(text)); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, (this.eng.fast ? 0.3 : sec) * 1000);
   }
   /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
@@ -395,6 +403,11 @@ export class UI {
     if (!on) { const k = Math.min(mx / (Math.abs(nx) || 1e-6), my / (Math.abs(ny) || 1e-6), 1); nx *= k; ny *= k; }
     out.x = (nx * 0.5 + 0.5) * VW; out.y = (-ny * 0.5 + 0.5) * VH; out.ang = Math.atan2(-ny, nx); return on;
   }
+  /** A mark on the frame's edge keeps clear of the plates and of the phone's buttons: under those above, beside those of the thumb. */
+  _libre(o, w) {
+    if (!this._rs || (this._rt = (this._rt ?? 0) - 1) < 0) { this._rt = 40; this._rs = [...document.querySelectorAll('#touch .tb, #hud .counts, #hud .obj.on')].map(e => e.getBoundingClientRect()).filter(r => r.width > 4); }
+    for (let k = 0; k < 6; k++) { const r = this._rs.find(r => o.x + w / 2 + 6 > r.left && o.x - w / 2 - 6 < r.right && o.y + 42 > r.top && o.y - 12 < r.bottom); if (!r) return; if (r.bottom < VH * 0.4) o.y = r.bottom + 14; else o.x = r.left > VW / 2 ? r.left - w / 2 - 8 : r.right + w / 2 + 8; }
+  }
   _hudTick(dt) {
     const br = this.eng.player?.breath; if (br) this.aliento.tick(this._paused ? 0 : dt, br);
     const cam = this.eng.gfx?.camera; if (!cam) return; const o = this._o ??= {}, from = this.eng.player?.pos ?? cam.position;
@@ -402,7 +415,7 @@ export class UI {
       const p = typeof m.pos === 'function' ? m.pos() : m.pos; if (!p) { m.el.style.display = 'none'; continue; }
       const on = this._project(p, o), d = from.distanceTo(p); m.el.style.display = ''; m.el.classList.toggle('off', !on);
       const txt = d > 3 ? (m.t.textContent ? '  ' : '') + Math.round(d) + ' m' : ''; if (m.d.textContent !== txt) { m.d.textContent = txt; m.w = 0; }
-      if (!on) { m.w ||= m.el.offsetWidth; o.x = clamp(o.x, m.w / 2 + 8, VW - m.w / 2 - 8); m.a.style.transform = `rotate(${(-o.ang).toFixed(3)}rad)`; }
+      if (!on) { m.w ||= m.el.offsetWidth; o.x = clamp(o.x, m.w / 2 + 8, VW - m.w / 2 - 8); this._libre(o, m.w); m.a.style.transform = `rotate(${(-o.ang).toFixed(3)}rad)`; }
       m.el.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) translate(-50%,-8px)`; m.el.style.opacity = on ? String(clamp((d - 1.2) / 1.5)) : '1';
     }
     const aw = this._aw ?? []; let n = 0;
@@ -422,9 +435,9 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ dialogue
-  line(speaker, text, { side = null, auto = 0 } = {}) {
+  line(speaker, text, { side = null, auto = 0, suelta = false } = {}) {
     this._endLine(); this._stale = false; const w = who(speaker); text = String(text ?? '');
-    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this._name(w.name, w.color); this.dlg.style.setProperty('--who', w.color);
+    this.dlg.classList.add('on'); this.dlg.classList.toggle('right', side === 'right'); this.dlg.classList.toggle('suelta', suelta); this._name(w.name, w.color); this.dlg.style.setProperty('--who', w.color);
     this.dlText.hidden = false; this.dlText.classList.toggle('narr', !w.name); this.dlMore.classList.remove('on'); this._idle = 0; this.dlText.setAttribute('aria-label', (w.name ? w.name + ': ' : '') + text);
     if (this.eng.fast) { this.dlShown.textContent = text; this.dlRest.textContent = ''; return new Promise(r => setTimeout(r, 12)); }
     this.dlShown.textContent = ''; this.dlRest.textContent = text;
@@ -455,7 +468,7 @@ export class UI {
     }
     if (!this._line && !this._choice && this.dlg.classList.contains('on')) { this._idle += dt; if (this._idle > 0.4) this.lineOff(); }
   }
-  choice(labels) {
+  choice(labels) { this.dlg.classList.remove('suelta');
     labels = (labels ?? []).map(String); this._endLine(); if (this._stale) { this._stale = false; this.dlShown.textContent = ''; this.dlRest.textContent = ''; }
     if (this.eng.fast || !labels.length) return Promise.resolve(clamp(this.eng.botChoice?.(labels) ?? 0, 0, Math.max(0, labels.length - 1)));
     return new Promise(res => {

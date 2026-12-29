@@ -64,14 +64,14 @@ export function setQuality(level) {
   let l = level;
   if (l === 'auto' || !LEVELS[l]) {
     const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4, gpu = Q.gpu ??= gpuName();
-    // a phone or tablet: low, unless it says it has 8 cores, 8 GB (deviceMemory only ever says 4 or 8 up there: a 6 GB phone says 4) and a graphics chip of the upper range.
-    // The usual mid-range ones (Adreno 610 to 720, Mali-G52/G57/G68, PowerVR) have the cores and sometimes the memory, but not the chip for ambient occlusion and 2048 shadows.
-    if (isTouch) l = !store.get('lento', 0) && cores >= 8 && mem >= 6 && /Adreno \(TM\) (6[5-9]\d|72[5-9]|7[3-9]\d|8\d\d)|Mali-G(7[1-9]|7\d\d|61\d|[89]\d\d)|Immortalis|Xclipse 9\d\d|Apple/i.test(gpu) ? 'med' : 'low';
+    // a phone or tablet: always the light way of drawing. The middle level costs the graphics chip eight times as much (3.1 against 0.39 ms on an RTX 4060, ch03) and looks nearly the same on a hand-sized screen. It is there for who chooses it.
+    if (isTouch) l = 'low';
     else if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu)) l = 'low';                                   // drawn by the processor
     else if (/RTX|GTX 1[0-9]{3}|GTX (97|98)0|Radeon (RX|Pro)|Arc\(TM\) [AB]\d|Apple M\d/i.test(gpu)) l = 'ultra';   // a graphics card of its own
     else l = cores >= 6 ? 'high' : 'med';
   }
   Object.assign(Q, { ligera: false }, LEVELS[l], { level: l, chosen: level, screen: 0 }); if (params.get('ligera') === '0') Q.ligera = false;   // ligera: the light way of drawing (js/ligera.js); ?ligera=0: as the other levels do it
+  if (isTouch && l === 'low' && !store.get('lento', 0) && (navigator.hardwareConcurrency || 4) >= 8 && /Adreno \(TM\) (7[3-9]\d|8\d\d)|Mali-G(7[1-9]\d|[89]\d\d)|Immortalis|Xclipse 9\d\d|Apple/i.test(Q.gpu ??= gpuName())) Q.maxDpr = 1.75;   // a chip of the upper range has room for more points; js/soltura.js takes them back if not
   if (isTouch && l === 'low') Q.msaa = 2;   // the sharp step follows the edges: they must not be saw teeth
   if (isTouch && l === 'med') { Q.detail = 2; Q.maxDpr = 1.75; }   // a phone has the memory of a phone
   if (params.has('screen') ? +params.get('screen') : isTouch && (l === 'low' || l === 'med')) Q.screen = +params.get('screen') || (l === 'low' ? 2 : 3);   // screen: how many points of the real screen the picture is shown at (js/nitido.js), however few it is drawn with
