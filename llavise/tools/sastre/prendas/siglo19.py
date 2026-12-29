@@ -1,6 +1,7 @@
 """Men's clothes of the 19th century, cut on the stand: long trousers, greatcoat, frock coat, tail coat, waistcoat. Each person's file gives a dict and says what is worn."""
 import numpy as np, siglo17
 from saco import *
+from bloques import dobla_en
 from siglo17 import tj, cerca, cordon, pespunte, contorno, talle
 
 siglo17.TELAS.update(capote=dict(peso=.62, ku=1700, kv=1900, ks=300, b=(2.0e-4, 2.4e-4), mu=.55, g=.0030),     # felted coat wool
@@ -18,11 +19,13 @@ def tira(p, e, h0, h1, tela):
     b, n, _, _ = banda(dict((k, np.asarray(q)) for k, q in p[1].b)[e], h0, h1); O = np.vstack([np.asarray(q) for _, q in p[1].b]); m = len(b) // 2; s = 1 if dentro((b[m] + n[m] * .004)[None], O)[0] else -1; return p[0], np.vstack([b + n * s * h0, (b + n * s * h1)[::-1]]), tela
 
 
-def piernas(C, alto, bajo, ro, an, nu=24, nv=59, fr=.095):
-    """the two parts of one leg (front, back) on the body. alto, bajo: heights of waist and hem; ro: where the legs part; an(y): how far the cloth stands off"""
-    H = Horma(C, sin=()); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(bajo, alto, nv + 1); yc = np.maximum(ys, .165)
+def piernas(C, alto, bajo, ro, an, nu=24, nv=59, fr=.095, recto=None):
+    """the two parts of one leg (front, back) on the body. alto, bajo: heights of waist and hem; ro: where the legs part; an(y): how far the cloth stands off; recto: from this height down the leg is cut straight to the hem, not following knee and calf"""
+    H = Horma(C, sin=()); X = C.X; g = C.grupo('Hand', 'Finger', 'Forearm') < .3; ys = np.linspace(bajo, alto, nv + 1); yc = np.maximum(ys, .135 if recto else .165)
     caja = np.array([[X[k, 0].min(), X[k, 0].max(), X[k, 2].min(), X[k, 2].max()] for y in yc for k in [np.flatnonzero((np.abs(X[:, 1] - y) < .014) & (X[:, 0] > 0) & g)]]); caja[ys > ro + .01, 0] = 0
     for _ in range(3): caja[1:-1] = .5 * caja[1:-1] + .25 * (caja[2:] + caja[:-2])
+    if recto:
+        k = int(np.searchsorted(ys, recto)); li = np.linspace(0, 1, k + 1)[:, None]; li = caja[0] * (1 - li) + caja[k] * li; caja[:k + 1] = np.where([True, False, True, False], np.minimum(caja[:k + 1], li), np.maximum(caja[:k + 1], li))
     u = np.linspace(0, 1, nu + 1); e_ = an(ys); P = {}
     for n, sg in (('del', 1), ('tra', -1)):
         Q = np.zeros((nv + 1, nu + 1, 3))
@@ -33,7 +36,7 @@ def piernas(C, alto, bajo, ro, an, nu=24, nv=59, fr=.095):
     m = (P['del'][:, -1] + P['tra'][:, -1]) / 2; P['del'][:, -1] = P['tra'][:, -1] = m; k = int(np.searchsorted(ys, ro)); m = (P['del'][:k + 1, 0] + P['tra'][:k + 1, 0]) / 2; P['del'][:k + 1, 0] = P['tra'][:k + 1, 0] = m; pz = {}
     for n in P: # the fork seam stays in the middle; the inside is smoothed and kept off the body
         q = P[n]; e = pasos(H.aparta(q[k:, 0], .009), len(q) - k - 1); e[1:, 0] = np.where(e[1:, 1] > ro + .02, 0, e[1:, 0] * .5); e[0] = q[k, 0]; q[k:, 0] = e
-        for _ in range(60): s = (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4; q[1:-1, 1:-1] = H.aparta(s.reshape(-1, 3), np.interp(s[..., 1].ravel(), ys, e_)).reshape(s.shape)
+        for _ in range(60): s = (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4; q[1:-1, 1:-1] = H.aparta(s.reshape(-1, 3), np.interp(s[..., 1].ravel(), ys, e_ if not recto else np.where(ys < .20, .006, e_))).reshape(s.shape)
         q = q if n == 'del' else q[:, ::-1]; j = 0 if n == 'del' else -1; lad = [('entre', q[:k + 1, j]), ('tiro', q[k:, j])]; fu = [('fuera', q[:, -1 - j])]; pz[n] = Parche([('bajo', q[0])], fu if n == 'del' else lad, [('cintura', q[-1])], lad if n == 'del' else fu, nu, nv, puntos=q).hilo('medio')
     return pz
 
@@ -47,10 +50,10 @@ def cose_piernas(G, pz, tela):
 
 def pantalon(C, E):
     """long trousers: straight leg that breaks on the instep, no crease (creases came at the end of the century)"""
-    G = Prenda(E['n'] + '_pantalon'); w = E.get('pierna', .024); pz = piernas(C, 1.025, .078, .742, lambda y: .008 + (w - .008) * suave(1.0, .86, y) + .016 * suave(.24, .12, y)); cose_piernas(G, pz, 'pantalon'); G.vista = pz
+    G = Prenda(E['n'] + '_pantalon'); w = E.get('pierna', .024); pz = piernas(C, 1.025, .078, .742, lambda y: .008 + (w - .008) * suave(1.0, .86, y) + .010 * suave(.62, .12, y), recto=E.get('recto', .66)); cose_piernas(G, pz, 'pantalon'); G.vista = pz
     for n, p in pz.items(): print('  ', p.informe(n))
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .8
-    G.meta = dict(capas=[], color=(.03, .035, .06), dobladillo=['bajo'], cae=200, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(E['pant'])], relieve=siglo17.bordes_con(lambda d, t: pespunte(d, t) if 0 else -.0005 * np.exp(-(d / .0016) ** 2), del_=['fuera'], tra_=['fuera'])); return G
+    G.meta = dict(capas=[], color=(.03, .035, .06), dobladillo=['bajo'], cae=200, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(E['pant'])], oculta=lambda k, X: X[:, 1] > E.get('tapado', 1.05), relieve=siglo17.bordes_con(lambda d, t: pespunte(d, t) if 0 else -.0005 * np.exp(-(d / .0016) ** 2), del_=['fuera'], tra_=['fuera'])); return G
 
 
 def tirilla(G, C, L, alto, tela, inclina=.006, nv=5):
@@ -76,9 +79,11 @@ def esclavina(C, E):
         R = np.hypot(P[:, 0], P[:, 1]); t = np.arctan2(P[:, 0], -P[:, 1]) + A / 2; w = np.clip(t / A, 0, 1); n = np.stack([np.interp(w * ln[-1], ln, N[:, k]) for k in range(3)], 1); a = a0 + (a1 - a0) * w; u = np.c_[np.sin(a), 0 * a, np.cos(a)]; d = R - r0; return n + u * (d * .90)[:, None] - np.array([0, 1., 0]) * (d * .42)[:, None]
     G.pieza('capa', e, pon, 'capote'); G.cose('capa.frente', 'capa.fin')
     def sujeto(G, M, X, C): i = M['W'][M['I']['capa', 'cuello']]; return i, pon(M['V'][M['I']['capa', 'cuello']]), 1.
-    G.meta = dict(capas=[E['n'] + '_capote'], color=(.20, .21, .23), dobladillo=['bajo'], sujeto=[sujeto], sobre=.006, propio0=True, tope0=.012, cae=240, etapas=[dict(h=.020), dict(h=.012), dict(h=.008)], clase='esclavina', orden=3, telas=[tj(E['pano']), tj(E['vivo']), tj(E['boton'])], pesos=siglo17.pesos_capa, niveles=[(.018, .022), (.045, .055), (.090, .110)], suelto=lambda B, C: suave(.10, .30, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0),
+    G.meta = dict(capas=[E['n'] + '_' + E.get('debajo', 'capote')], color=(.20, .21, .23), dobladillo=['bajo'], sujeto=[sujeto], sobre=.006, propio0=True, tope0=.012, cae=240, etapas=[dict(h=.020), dict(h=.012), dict(h=.008)], clase='esclavina', orden=3, telas=[tj(E['pano'])] + ([] if E.get('lisa') else [tj(E['vivo']), tj(E['boton'])]), pesos=siglo17.pesos_capa, niveles=[(.018, .022), (.045, .055), (.090, .110)], suelto=lambda B, C: suave(.10, .30, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0),
         relieve=lambda G, k, P: (lambda d: -.0008 * np.exp(-((d - .022) / .0016) ** 2) + .0010 * suave(.024, .020, d))(np.hypot(P[:, 0], P[:, 1]) * -1 + ra))
     f = lambda R, w: [R * np.sin(w * A - A / 2), -R * np.cos(w * A - A / 2)]; G.parches = [('capa', np.vstack([[f(ra - .001, w) for w in np.linspace(.0005, .9995, 60)], [f(ra - .022, w) for w in np.linspace(.9995, .0005, 60)]]), 1)]
+    G.meta['zona'] = lambda B: (ra - np.hypot(B['V'][:, 0], B['V'][:, 1]) < .006).astype(int)     # the very edge takes the colour of the binding
+    if E.get('lisa'): G.parches = []; del G.meta['zona']; return G     # no binding and no buttons
     G.puestos, G.tela_boton = [('capa', [r_ * np.sin(-A / 2 + .013 / r_), -r_ * np.cos(-A / 2 + .013 / r_)], .0095) for r_ in r0 + np.array([.03, .12, .21, .30]) * la / .40], 2; return G
 
 
@@ -116,7 +121,7 @@ def busto(C, E, H, d, **k):
     L = talle(C, H, d=d, **k)
     if 'abierto' in E: # worn open: waist seam from x0 on; the edge goes up to the turn of the lapel (x1, y1), and from there to the neck
         (x0, (x1, y1)) = E['abierto']; t = L['talle_d']; i = int(np.argmax(t[:, 0] >= x0)); z = (x0 - t[i - 1, 0]) / (t[i, 0] - t[i - 1, 0]); a = t[i - 1] + (t[i] - t[i - 1]) * z; L['talle_d'] = pasos(np.vstack([a, t[i:]]), 40); hc = L['cuello_d'][-1].copy(); l = lambda p: H.linea(p, d, 40); q = np.array([x1, y1, .12]); L['centro_d'] = l([a, (.6 * x1 + .4 * x0, (a[1] + y1) / 2, .13), q]); L['cuello_d'] = l([q, (x1 - .004, y1 + (1.49 - y1) * .45, .12), (.062, 1.49, .085), hc]); L['centro_d'][0] = L['talle_d'][0]; L['cuello_d'][-1] = hc; L['cuello_d'][0] = L['centro_d'][-1]; return L
-    v = E['escote']; hc = L['cuello_d'][-1].copy(); l = lambda p, n=40: H.linea(p, d, n); L['cuello_d'] = l([(0, v, .13), (.030, v + (1.49 - v) * .42, .11), (.058, v + (1.49 - v) * .86, .085), hc]); L['centro_d'] = l([L['centro_d'][0], (0, (v + L['centro_d'][0, 1]) / 2, .14), (0, v, .13)]); L['centro_d'][:, 0] = 0; L['cuello_d'][-1] = hc; L['cuello_d'][0] = L['centro_d'][-1]; return L
+    v = E['escote']; hc = L['cuello_d'][-1].copy(); q = k.get('a') or (lambda P: np.asarray(P, float)); l = lambda p, n=40: H.linea(p, d, n); w = k.get('cuello', (.073, 0))[0] / .073; L['cuello_d'] = l([*q([(0, v, .13), (.030 * w, v + (1.49 - v) * .42, .11), (.058 * w, v + (1.49 - v) * .86, .085)]), hc]); L['centro_d'] = l([L['centro_d'][0], *q([(0, (v + L['centro_d'][0, 1]) / 2, .14), (0, v, .13)])]); L['centro_d'][:, 0] = 0; L['cuello_d'][-1] = hc; L['cuello_d'][0] = L['centro_d'][-1]; return L
 
 
 def cuerpo_ceñido(C, G, E, tela, d, radios, no=(.30, .34), fin=.955, veces=1.06, mangas=True, **k):
@@ -155,20 +160,36 @@ def levita(C, E):
     G.meta = dict(capas=[E['n'] + '_pantalon', E['n'] + '_pechera'], color=(.03, .04, .10), dobladillo=['bajo', 'filo', 'raja', 'puno'], propio0=True, tope0=.007, cae=200, relieve=relieve, etapas=[dict(h=.017), dict(h=.011), dict(h=.0078)], clase='falda', orden=2, pesos=pesos_falda(1.02, .86), suelto=lambda B, C: np.where(np.char.startswith(B['p'].astype(str), 'f'), suave(1.05, .80, B['X'][:, 1]), 0), telas=[tj(E['pano']), tj(E['boton'])], niveles=[(.018, .024), (.044, .060), (.090, .115)]); G.L19 = L; return G
 
 
+def corbatin(C, E, L):
+    """the neckcloth of the left half, rows from the collar line up, columns from the front to the nape"""
+    HB = Horma(C, sin=()); B = pasos(np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]), 30); r = B - [0, 0, -.004]; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); a = E.get('corbatin', .066); P = np.stack([B + np.array([0, 1., 0]) * (z * a - .004) - r * (z * .010 - .004 * np.sin(z * np.pi)) for z in np.linspace(0, 1, 9)]); P = HB.aparta(P.reshape(-1, 3), .0065).reshape(P.shape); P[:, 0, 0] = P[:, -1, 0] = 0; return P
+
+
+def fuera(filas, P, d):
+    """rows of a collar pushed straight out from the neck until they are d outside the neckcloth P, at the same angle and height"""
+    from scipy.interpolate import griddata
+    from scipy.ndimage import gaussian_filter1d
+    ej = lambda q: (np.arctan2(q[..., 0], -(q[..., 2] + .004)), q[..., 1], np.hypot(q[..., 0], q[..., 2] + .004)); D = np.concatenate([P[:-1] + (P[1:] - P[:-1]) * t for t in (0, .5)] + [P[-1:]]).reshape(-1, 3); a, y, r = ej(D); a, y, r = np.r_[a, -a], np.r_[y, y], np.r_[r, r]; out = []
+    for q, m in zip(filas, d):
+        A, Y, R = ej(q); at, yt, _ = ej(P[-1]); o = np.argsort(at); s = griddata((a, y * 12), r, (A, np.minimum(Y, np.interp(A, at[o], yt[o]) - .001) * 12)); falta = np.where(np.isfinite(s) & (Y > P[0, :, 1].min()), np.maximum(s + m - R, 0), 0); g = np.maximum(gaussian_filter1d(falta, 1.5, mode='nearest'), falta); q = q.copy(); q[:, 0] *= (R + g) / R; q[:, 2] = -.004 + (q[:, 2] + .004) * (R + g) / R; out.append(q)
+    return out
+
+
 def solapas(C, E):
     """collar and lapels in one curved piece, as the shawl collars of the 1820s: it stands behind the neck, rolls over and lies on the chest down to where the coat closes"""
     G = Prenda(E['n'] + '_solapas'); H = Horma(C); L = busto(C, E, H, E['aparte'], **E['corte']); L = E['cuello_de'](C, H) if 'cuello_de' in E else L; B = pasos(np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]), 160); nu, nv = 44, 16; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=1))]; l /= l[-1]; f = np.linspace(.004, 1, nu + 1); B = np.stack([np.interp(f, l, B[:, k]) for k in range(3)], 1); B[-1, 0] = 0; up = np.array([0, 1., 0])
     ta = np.gradient(B, axis=0); ta /= np.linalg.norm(ta, axis=1, keepdims=True); n = B - H.pega(B, 0.); n /= np.linalg.norm(n, axis=1, keepdims=True); t = np.cross(n, ta); t *= np.sign((t * (B - [0, 1.50, -.01])).sum(1).mean()); t[-1, 0] = 0
     for _ in range(4): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2])
     t /= np.linalg.norm(t, axis=1, keepdims=True); alto = E.get('pie_cuello', .034) * suave(.42, .66, f); w = E.get('solapa', .082) * suave(-.02, .30, f) ** .8 * (1 - .22 * suave(.55, .80, f)) * (1 - E.get('muesca', 0) * np.exp(-(np.abs(f - .56) / .020) ** 2)) + .003; r = B - [0, 0, -.004]; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True)
-    filas = [B + n * .001, B + n * .002 + up * (alto * .5)[:, None] - r * (alto * .05)[:, None], B + n * .003 + up * alto[:, None] - r * (alto * .10)[:, None], B + n * .008 + up * (alto * 1.02)[:, None] + t * .004, B + n * .010 + up * (alto * .55)[:, None] + t * .008]; k = 11; p = filas[-1]
+    filas = [B + n * .001, B + n * .002 + up * (alto * .5)[:, None] - r * (alto * .05)[:, None], B + n * .003 + up * alto[:, None] - r * (alto * .10)[:, None], B + n * .008 + up * (alto * 1.02)[:, None] + t * .004, B + n * .010 + up * (alto * .55)[:, None] + t * .008]; HP = Horma(C); filas = fuera(filas, corbatin(C, E, talle(C, HP, d=.008, pit=1.492)), (.003, .0045, .0055, .0095, .011)); k = 11; p = filas[-1]
     for i in range(k): q = H.pega(p + t * (w / k)[:, None], E['aparte'] + .008 + .003 * np.sin(np.pi * i / k)); q[-1, 0] = 0; tt = q - p; tt /= np.linalg.norm(tt, axis=1, keepdims=True) + 1e-9; t = .5 * t + .5 * tt; t /= np.linalg.norm(t, axis=1, keepdims=True); p = q; filas.append(p)
-    P = np.stack(filas)[::-1]; P = P if (P[0, -1] - P[0, 0]) @ np.array([0, 0, -1.]) < 0 else P[:, ::-1]; ab, de_ = ('nuca', 'punta') if abs(P[0, 0, 0]) < 1e-9 and P[0, 0, 2] < 0 else ('punta', 'nuca'); v = Parche([('filo', P[0])], [(de_, P[:, -1])], [('cuello', P[-1])], [(ab, P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); print('  ', v.informe('lapel'), ab, de_); G.vista = dict(solapa=v)
-    for s, m in (('i', 1), ('d', -1)): v.pieza(G, f'solapa_{s}', 'chaleco', m)
-    G.cose('solapa_i.nuca', 'solapa_d.nuca')
-    def sujeto(G, M, X, C):
-        i = [M['W'][M['I'][f'solapa_{s}', 'cuello']] for s in 'id']; i = np.unique(np.concatenate(i)); return i, X[i], 1.
-    G.meta = dict(capas=[E['n'] + '_' + E.get('sobre', 'levita')], color=(.02, .02, .04), dobladillo=[], sujeto=[sujeto], sobre=.003, propio0=True, tope0=.004, cae=60, etapas=[dict(h=.012), dict(h=.008), dict(h=.0055)], capa=1, telas=[tj(E['cuello'])], relieve=siglo17.bordes_con(pespunte, solapa=['filo'])); return G
+    # cut in two at the line where it turns over: the stand, and the fall with the lapel
+    F = np.stack(filas); j0 = int(np.argmax(f >= .45)); vuelta = (F[-1, -1] - F[-1, 0]) @ np.array([0, 0, -1.]) >= 0; gira = lambda q: q[::-1][:, ::-1] if vuelta else q[::-1]; ca = F[2]; borde = [('cuello', ca[:j0 + 1]), ('doblez', ca[j0:])]; borde = [(k_, q[::-1]) for k_, q in borde[::-1]] if vuelta else borde; ab, de_ = ('nuca', 'punta') if vuelta else ('punta', 'nuca')
+    P = gira(F[2:]); v = Parche([('filo', P[0])], [(de_, P[:, -1])], borde, [(ab, P[:, 0])], nu, len(P) - 1, puntos=P).hilo('medio'); P = gira(F[:3, j0:])[::-1]; q = Parche([('cuello', P[0])], [(de_, P[:, -1])], [('doblez', P[-1])], [(ab, P[:, 0])], nu - j0, 2, puntos=P).hilo('medio'); print('  ', v.informe('fall and lapel'), q.informe('stand')); G.vista = dict(solapa=v, pie=q)
+    for s, m in (('i', 1), ('d', -1)): v.pieza(G, f'solapa_{s}', 'chaleco', m); q.pieza(G, f'pie_{s}', 'chaleco', m); G.cose(f'pie_{s}.doblez', f'solapa_{s}.doblez')
+    G.cose('solapa_i.nuca', 'solapa_d.nuca'); G.cose('pie_i.nuca', 'pie_d.nuca')
+    def sujeto(G, M, X, C): n = list(G.p); i = np.unique(np.concatenate([M['W'][M['I'][f'solapa_{s}', 'cuello']] for s in 'id'] + [M['T'][M['pz'] == n.index(f'pie_{s}')].ravel() for s in 'id'])); return i, X[i], 1.
+    G.meta = dict(capas=[E['n'] + '_pechera', E['n'] + '_' + E.get('sobre', 'levita')], color=(.02, .02, .04), dobladillo=[], sujeto=[sujeto], sobre=.003, propio0=True, tope0=.004, cae=60, etapas=[dict(h=.012), dict(h=.008), dict(h=.0055)], capa=lambda k: int(k[:3] != 'pie'), pliegue=dobla_en(G, ('solapa',)), dens=lambda n: lambda P: np.full(len(P), .55), telas=[tj(E['cuello'])], relieve=siglo17.bordes_con(pespunte, solapa=['filo'])); return G
 
 
 def pechera(C, E):
@@ -176,7 +197,7 @@ def pechera(C, E):
     G = Prenda(E['n'] + '_pechera'); H = Horma(C); L = talle(C, H, d=.008, pit=1.492); y0 = E.get('pechera', 1.16); cd = L['centro_d']; c = tramo(cd, float(np.interp(y0, cd[:, 1], np.linspace(0, 1, len(cd)))), 1); la = H.linea([(.105, y0, .10), (.108, 1.30, .105), (.112, 1.42, .06), (L['hombro'][len(L['hombro']) // 3])], .008, 40); ab = H.linea([c[0], (.055, y0, .13), la[0]], .008, 30); ho = tramo(L['hombro'], 0, 1 / 3); ho[-1] = la[-1]; ab[0], ab[-1] = c[0], la[0]
     p = Parche([('bajo', ab)], [('orilla', la)], [('cuello', L['cuello_d']), ('hombro', ho)], [('centro', c)], nu=18, d=.008, H=H).hilo('izq'); print('  ', p.informe('shirt front')); G.vista = dict(p=p)
     for s, m in (('i', 1), ('d', -1)): p.pieza(G, f'del_{s}', 'camisa', m)
-    G.cose('del_i.centro', 'del_d.centro'); HB = Horma(C, sin=()); B = pasos(np.vstack([L['cuello_d'], L['cuello_e'][::-1][1:]]), 30); r = B - [0, 0, -.004]; r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); a = E.get('corbatin', .066); P = np.stack([B + np.array([0, 1., 0]) * (z * a - .004) - r * (z * .010 - .004 * np.sin(z * np.pi)) for z in np.linspace(0, 1, 9)]); P = HB.aparta(P.reshape(-1, 3), .0065).reshape(P.shape); P[:, 0, 0] = P[:, -1, 0] = 0
+    G.cose('del_i.centro', 'del_d.centro'); P = corbatin(C, E, L)
     cu = Parche([('bajo', P[0])], [('nuca', P[:, -1])], [('alto', P[-1])], [('frente', P[:, 0])], 30, 8, puntos=P).hilo('medio'); G.vista['cu'] = cu; print('  ', cu.informe('neckcloth'))
     for s, m in (('i', 1), ('d', -1)): cu.pieza(G, f'corbatin_{s}', 'camisa', m)
     G.cose('corbatin_i.nuca', 'corbatin_d.nuca'); G.cose('corbatin_i.frente', 'corbatin_d.frente')

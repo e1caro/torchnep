@@ -1,5 +1,8 @@
 {
- "ortiz": ["ortiz_sotana", "ortiz_faja", "ortiz_manteo", "ortiz_muceta"],
- "remedios": ["remedios_vestido"],
+ "ortiz": ["ortiz_sotana", "ortiz_faja", "ortiz_manteo", ["ortiz_muceta", ["7f1c20"]]],
+ "familiar": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
+ "familiar+": ["oficialg_sotana", "oficialg_faja", "oficialg_muceta"],
+ "benitez": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
+ "remedios": ["remedios_vestido", "remedios_manton", "remedios_rebecas", "remedios_medallas"],
  "donjuan": ["donjuan_zapatos", "donjuan", "donjuan_capa"]
 }

@@ -26,7 +26,7 @@ def blusa(C):
     rg = np.random.default_rng(7); G.parches = []
     for k in range(13): # on the front, more of them low and to the right, where the hand goes
         p = 'del_d' if rg.random() < .65 else 'del_i'; m = 1 if p == 'del_i' else -1; ex = R.del_.Y; x0, y0 = ex.min(0); x1, y1 = ex.max(0); c = np.array([m * (x0 + (x1 - x0) * rg.uniform(.22, .62)), y0 + (y1 - y0) * rg.uniform(.22, .66)]); G.parches.append((p, mancha(rg, rg.uniform(.005, .014)) + c, 1 + int(rg.integers(5))))
-    G.meta = dict(capas=['murillo_calzon'], color=(.72, .66, .52), dobladillo=['bajo', 'puno'], propio0=True, tope0=.008, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.startswith(B['p'].astype(str), ('a_manga', 'manga')), 0, suave(1.00, .80, B['X'][:, 1])), telas=[siglo17.tj(('lino', 'd9cdb0'))] + [siglo17.tj(('lino', c)) for c in PINTURA], niveles=[(.017, .026), (.042, .060), (.085, .110)]); return G
+    G.meta = dict(capas=['murillo_calzon'], color=(.72, .66, .52), dobladillo=['bajo', 'puno'], propio0=True, tope0=.008, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .80, B['X'][:, 1])), telas=[siglo17.tj(('lino', 'd9cdb0'))] + [siglo17.tj(('lino', c)) for c in PINTURA], niveles=[(.017, .026), (.042, .060), (.085, .110)]); return G
 
 
 def valona(C): G = siglo17.valona(C, E); G.meta['capas'] = ['murillo_blusa']; return G
