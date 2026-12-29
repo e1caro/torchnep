@@ -18,5 +18,6 @@
  "folkfraile": ["fraile", "fraile_capa"],
  "tieso": ["tieso", "tieso_abrigo"],
  "amolao": ["amolao", "amolao_abrigo"],
+ "tiodelcandao": ["candao_pantalon", "candao_ropilla", "candao_ropon"],
  "murillo": ["siglo17_zapatos", "murillo", "murillo_bata"]
 }
