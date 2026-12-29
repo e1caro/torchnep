@@ -74,7 +74,7 @@ def cosas(G, F, i, alto):
 def camiseta(C):
     G = Prenda('chiflo_camiseta'); V = vestida(C, 'chiflo_pantalon'); t = C.talle; y0 = .955
     tronco(G, V, PUNTO, bajo=y0, pecho=t(1.22) + .035, cintura=t(1.08) - .015, y_cintura=1.08, cadera=t(.98) - .02, hombro=.134, caida=.078, cuello=.086, hoyo=1.482, holgura=-.004, arco=.3, atras=-.006, techo=1.30, sisa=1.282, y_ref=1.25)
-    manga(G, V, PUNTO, ancho=.430, boca=.268, facil=1.02, largo_=.600, puno=.222, alto=.045); tirilla(G, V, PUNTO, alto=.018, cierra=.95, inclina=1.0); med = G.med; yc, ye = med['yc'], med['yb']
+    manga(G, V, PUNTO, ancho=.430, boca=.268, facil=1.02, largo_=.582, puno=.236, alto=.045); tirilla(G, V, PUNTO, alto=.018, cierra=.95, inclina=1.0); med = G.med; yc, ye = med['yc'], med['yb']
     esc = cKDTree(reparte(G.p['del_i'].borde('cuello'), 200)); esce = cKDTree((lambda q: np.vstack([q, q * [-1, 1]]))(reparte(G.p['esp_d'].borde('cuello'), 120))); onda = lambda s, p=.0042: np.cos(2 * np.pi * s / p)
     def relieve(G, k, P):
         if k[:9] == 'manga_pun' or k == 'cuello': return .00045 * onda(P[:, 0])
