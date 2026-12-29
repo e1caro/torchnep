@@ -45,7 +45,7 @@ who('madeja', sex=1.35, lean={1: (-.6, 9), 2: (-.9, 9)}, lam=5, soft=140, most=4
     arrugas=dict(frente=.02, entrecejo=.04, patas=.02, ojera=.10, naso=.06, boca=.03, labio=.02, cuello=.05),
     piel=dict(marcas=[(22, -21, .95), (-29, -47, .7)], foto=('f0', 'f3'), tono=(.360, .232, .158), rojo=.62, ojeras=.85, manchado=1.0, pecas=(60, .3), lunares=5, labios=(.290, .070, .062), labio_k=.86, venas=.12, seco=.03, iris=(.045, .0225, .0105), ojo_rojo=.35, poros=.035, poro=.10, dientes=(.68, .61, .49),
         cejas=dict(linea=[(3.2, 13.8), (16, 17.8), (28, 22.5), (41, 24.0), (52, 19.0), (59, 12.5)], alto=8.6, n=1150, largo=8.8, color=(.016, .0115, .0105), sombra=.62, dentro=.62, grueso=.9, fuerza=1.),
-        pelo=dict(color=(.012, .010, .010), linea=([0, 20, 40, 52, 60, 66], [66, 65, 58, 45, 28, 9]))))
+        pelo=None))
 
 # Don Juan Tenorio, whoever he was. It was a beautiful face for a very long time, and there are signs of use: he has not slept, he has smiled to one side for four hundred years, and a husband got as far as the cheek.
 who('donjuan', sex=-.4, lean={1: (-.9, 7), 2: (.25, 7)}, lam=5, soft=130, most=5., marks=.4, where=[((50, -80, 0), (30, 30, 45), .4)], neck=1.0, eye=1.02, lids=(1.6, .3), crook=1.2,
@@ -144,21 +144,21 @@ who('maese', sex=-.5, lean={1: (-.6, 6), 2: (2.6, 6)}, lam=4, soft=110, most=5.5
         pelo=dict(color=(.275, .245, .205), linea=([0, 14, 30, 44, 55, 63], [90, 86, 74, 60, 42, 18]), patilla=(-34, 12), nuca=-97, k=.75, canas=.9)))
 
 # Encarna, third floor, rollers and quilted housecoat; sixty-one. A face that has never missed a meal nor a piece of news.
-who('encarna', solo_pintado=True, sex=1.5, lean={1: (-.5, 6), 2: (1.5, 6)}, lam=4, soft=120, most=5., marks=.35, where=[((30, 22, 20), (30, 14, 20), .2), ((50, -80, 0), (32, 30, 45), .3)], neck=1.02, eye=.96, lids=(2.4, -.2), crook=1.4,
-    push=[((0, -40, 47), (9, 8, 12), (0, 1.0, .6)), ((17, -39, 30), (8, 8, 13), (1.8, 0, .4)), ((46, -38, 10), (17, 17, 20), (4.6, -.8, 3.8)), ((47, -76, 4), (17, 16, 25), (4.6, -3.0, 2.0)), ((38, -58, 16), (12, 12, 15), (2.0, -1.4, 2.4)), ((0, -120, 6), (30, 14, 26), (0, -6.0, 6.0)), ((0, -104, 24), (13, 9, 14), (0, 1.0, 1.6)), ((31, 10, 21), (18, 6, 10), (0, -1.6, 1.4)), ((31, -16, 16), (14, 5, 9), (0, -.6, 1.4)), ((0, -57, 31), (18, 4.5, 9), (0, 0, -.7))],
+who('encarna', solo_pintado=True, sex=1.9, lean={0: (-.9, 6), 1: (-.5, 6), 2: (1.5, 6)}, lam=6, soft=150, most=3.5, marks=.2, where=[((30, 22, 20), (30, 14, 20), .2), ((50, -80, 0), (32, 30, 45), .3)], neck=.98, eye=1.0, lids=(2.2, .0), crook=1.4,
+    push=[((0, -40, 47), (11, 9, 13), (0, 1.6, -1.6)), ((17, -39, 30), (8, 8, 13), (-.8, .2, -.4)), ((0, -14, 32), (8, 11, 14), (0, 0, -1.6)), ((46, -38, 10), (18, 18, 20), (4.8, -.4, 5.0)), ((50, -80, -2), (18, 16, 26), (1.6, -1.0, 1.0)), ((38, -62, 14), (13, 13, 16), (2.4, -1.6, 3.6)), ((0, 13, 27), (46, 8, 14), (0, .6, -2.0)), ((0, 40, 20), (44, 20, 20), (0, 0, 1.2)), ((0, -120, 6), (30, 14, 26), (0, -6.0, 6.0)), ((0, -104, 24), (13, 9, 14), (0, 1.0, 1.6)), ((31, 10, 21), (18, 6, 10), (0, -1.6, 1.4)), ((31, -16, 16), (14, 5, 9), (0, -.6, 1.4)), ((0, -57, 31), (19, 4.5, 9), (0, .7, 1.2)), ((0, -69, 29), (16, 5, 9), (0, -.6, 1.6)), ((62, 14, -8), (13, 20, 22), (-1.4, 0, 0))],
     mix=dict(browInnerUp_L=.12, browInnerUp_R=.12, mouthSmile_L=.09, mouthSmile_R=.13),
     arrugas=dict(frente=.26, entrecejo=.14, patas=.40, ojera=.36, ojera_w=1.5, naso=.50, boca=.34, labio=.30, mejilla=.12, cuello=.62),
-    piel=dict(marcas=[(31, -52, 1.3, .7), (-41, 6, .9)], foto=('f8', 'f0'), grano=1.0, tono=(.400, .262, .188), rojo=1.35, ojeras=.8, manchado=1.4, lunares=7, sol=.4, labios=(.330, .105, .090), labio_k=.68, venas=.9, seco=.03, basto=.7, iris=(.062, .034, .015), ojo_rojo=.6, poros=.06, poro=.16, dientes=(.58, .48, .34),
-        cejas=dict(linea=[(12, 13.5), (21, 17.5), (32, 21), (43, 19.5), (52, 14), (58, 8.5)], alto=5.2, n=420, largo=7.0, color=(.045, .032, .026), sombra=.45, dentro=.35, grueso=.8, fuerza=.9),
+    piel=dict(marcas=[(31, -52, 1.3, .7), (-41, 6, .9)], foto=('f8', 'f0'), grano=1.0, tono=(.400, .262, .188), rojo=1.35, ojeras=.8, manchado=1.4, lunares=7, sol=.4, labios=(.340, .070, .066), labio_k=.86, venas=.9, seco=.03, basto=.7, iris=(.062, .034, .015), ojo_rojo=.6, poros=.06, poro=.16, dientes=(.58, .48, .34),
+        cejas=dict(linea=[(12, 13.5), (21, 17.5), (32, 21), (43, 19.5), (52, 14), (58, 8.5)], alto=4.2, n=300, largo=7.0, color=(.045, .032, .026), sombra=.45, dentro=.35, grueso=.8, fuerza=.9),
         pelo=dict(color=(.060, .040, .030), linea=([0, 20, 40, 52, 60, 66], [74, 71, 61, 46, 28, 9]), canas=.35)))
 
 # La Seño, village schoolmistress of 1933, forty-four. Marks you out of ten with her face before she opens her mouth.
-who('seno', sex=1.25, lean={1: (-.8, 7), 2: (.4, 6)}, lam=5, soft=130, most=5., marks=.4, neck=.84, eye=1.0, lids=(1.9, .2), crook=1.0,
-    push=[((0, -40, 47), (8, 8, 12), (0, -.6, 1.4)), ((0, -18, 35), (7, 11, 15), (0, 0, 1.2)), ((17, -39, 30), (8, 8, 13), (-1.0, .3, 0)), ((44, -46, 12), (15, 16, 17), (-3.0, 0, -2.0)), ((47, -18, 11), (13, 8, 16), (1.6, .6, 1.6)), ((50, -80, -2), (18, 18, 28), (-2.0, 0, 0)), ((0, -104, 24), (12, 10, 14), (0, -1.6, 1.6)), ((0, -57, 31), (20, 4.5, 9), (0, .4, -1.1)), ((0, -69, 29), (17, 4.5, 9), (0, .4, -.9)), ((62, 20, -8), (13, 20, 20), (-1.6, 0, 0))],
-    mix=dict(browDown_L=.08, browOuterUp_R=.10, mouthFrown_L=.10, mouthFrown_R=.10),
+who('seno', sex=1.8, lean={0: (-.9, 6), 1: (-.8, 7), 2: (.3, 6)}, lam=7, soft=160, most=3.5, marks=.25, neck=.84, eye=1.035, lids=(1.8, .2), crook=1.0,
+    push=[((0, -40, 47), (10, 9, 12), (0, .4, -.8)), ((0, -18, 35), (7, 11, 15), (0, 0, 1.2)), ((17, -39, 30), (8, 8, 13), (-1.0, .3, 0)), ((44, -46, 12), (15, 16, 17), (-3.0, 0, -2.0)), ((47, -18, 11), (13, 8, 16), (1.6, .6, 1.6)), ((50, -80, -2), (18, 18, 28), (-2.0, 0, 0)), ((0, -57, 31), (18, 4.5, 9), (0, .7, 1.0)), ((0, -69, 29), (15, 5, 9), (0, -.4, 1.2)), ((0, 13, 27), (46, 8, 14), (0, .8, -2.2)), ((0, 40, 20), (44, 20, 20), (0, 0, 1.0)), ((0, -108, 20), (22, 12, 20), (0, 1.6, -1.2)), ((62, 20, -8), (13, 20, 20), (-1.6, 0, 0))],
+    mix=dict(browOuterUp_R=.10, mouthFrown_L=.10, mouthFrown_R=.10),
     arrugas=dict(frente=.20, entrecejo=.30, patas=.22, ojera=.26, ojera_w=1.4, naso=.36, boca=.30, labio=.22, cuello=.42),
-    piel=dict(marcas=[(17, -74, 1.2, .5)], foto=('f0', 'f8'), tono=(.415, .290, .215), rojo=.7, ojeras=1.05, manchado=.9, lunares=6, sol=.1, labios=(.290, .110, .095), labio_k=.66, venas=.35, seco=.05, iris=(.045, .026, .012), ojo_rojo=.5, poros=.05, poro=.14, dientes=(.64, .56, .43),
-        cejas=dict(linea=[(11, 12), (21, 17), (32, 21.5), (44, 20), (53, 13.5), (58, 7.5)], alto=6.0, n=560, largo=7.6, color=(.018, .013, .011), sombra=.5, dentro=.45, grueso=.85, fuerza=.95),
+    piel=dict(marcas=[(17, -74, 1.2, .5)], foto=('f0', 'f8'), tono=(.415, .290, .215), rojo=.7, ojeras=1.05, manchado=.9, lunares=6, sol=.1, labios=(.310, .096, .084), labio_k=.78, venas=.35, seco=.05, iris=(.045, .026, .012), ojo_rojo=.5, poros=.05, poro=.14, dientes=(.64, .56, .43),
+        cejas=dict(linea=[(11, 12), (21, 17), (32, 21.5), (44, 20), (53, 13.5), (58, 7.5)], alto=5.0, n=460, largo=7.6, color=(.018, .013, .011), sombra=.5, dentro=.45, grueso=.85, fuerza=.95),
         pelo=dict(color=(.018, .015, .014), linea=([0, 20, 40, 52, 60, 66], [72, 70, 61, 46, 28, 9]), canas=.12)))
 
 # La Vieja del Candil, six hundred years a witness. No teeth, so nose and chin are on speaking terms; not a finger of skin without its fold.
@@ -318,3 +318,8 @@ who('wood', hoy='m2', solo_pintado=True, sex=-.5, lean={1: (-.5, 5), 2: (.3, 6)}
         barba=dict(color=(.020, .016, .014), fondo=(.055, .038, .031), k=1.2, largo=2.0, n=22000, grueso=.8, canas=(.16, .14, .12)),
         cejas=dict(linea=[(9, 12), (18, 16), (29, 19.5), (41, 19), (52, 14), (60, 7)], alto=9.5, n=950, largo=9.4, color=(.014, .011, .010), sombra=.6, dentro=.6, grueso=.92, fuerza=1.),
         pelo=dict(color=(.015, .012, .011), linea=([0, 14, 30, 44, 55, 63], [70, 69, 64, 53, 38, 16]), patilla=(-44, 14), nuca=-97, k=.95)))
+
+
+# And everybody else: thirty faces of the street, by lot (calle.py)
+from calle import street
+street(who)
