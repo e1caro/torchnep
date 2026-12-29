@@ -2,6 +2,7 @@
 // a world: static meshes merged per material, one physics body for the solid parts, a nav mesh, lamps, doors,
 // loose things, pickups and named places.
 import { Lote } from './lote.js';
+import { Llano } from './llano.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, clamp, damp, rng } from './core.js';
@@ -141,15 +142,20 @@ export class World {
   // ---------- finishing ----------
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    await this.gfx.light?.luz.trae(id, variant); if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
+    const flat = Q.level === 'low' && !LIVE && !RAYS && !/[?&]lote=/.test(location.search) ? Llano.load(id + (variant ? '_' + variant : '')) : null; await Promise.all([this.bodies(id, variant), this.gfx.light?.luz.trae(id, variant)]); this.llano = await flat;   // js/llano.js: what a phone draws of the place
+  }
+  async bodies(id, variant) {
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
     if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map(); this.worn = gasta(this.cut); this.cut = [];   // js/cantos.js
-    for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     this.leaves = new Set(); for (const b of this.buckets.values()) if (/^hojas?$/.test(b.mat.name)) this.leaves.add(b.mat);
+    globalThis.__saca?.(this);   // tools/llano/saca.mjs
+    if (this.llano && (this.keepShapes || !this.llano.take(this))) this.llano = null;
+    for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);
     this.lote = /[?&]lote=0/.test(location.search) ? null : new Lote(this.root, this.gfx.renderer); for (const list of pools.values()) this.buildPool(list);
     this.buckets.clear();
@@ -179,7 +185,7 @@ export class World {
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
-    this.lote?.close(this.gfx.world); this.gfx.lote = this.lote;   // now that everything is in its place
+    if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 
