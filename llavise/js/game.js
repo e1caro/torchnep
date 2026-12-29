@@ -9,11 +9,12 @@ import { CODEX } from './codex.js';
 
 const CANCEL = Symbol('cancel');
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const FRESH = () => ({ chapter: null, beat: null, flags: {}, inv: { orange: 0, duende: 0, key: 0 }, items: [], up: {}, codex: [], tiles: [], taken: {}, done: [], time: 0, caught: 0 });
+const FRESH = () => ({ chapter: null, beat: null, flags: {}, inv: { orange: 0, duende: 0, perras: 0, key: 0 }, items: [], up: {}, codex: [], tiles: [], taken: {}, done: [], time: 0, caught: 0 });
 
 export class Game {
   constructor(eng) {
-    this.eng = eng; this.state = Object.assign(FRESH(), store.get('save', null) ?? {}); this.token = 0; this.sleepers = []; this.polls = []; this.time = 0; this.hint = null; this.inShot = false; this.inCine = 0;
+    this.eng = eng; this.state = Object.assign(FRESH(), store.get('save', null) ?? {}); this.state.inv.perras ??= 0;   // a save from before there was money
+    this.token = 0; this.sleepers = []; this.polls = []; this.time = 0; this.hint = null; this.inShot = false; this.inCine = 0;
     this.thrown = []; this.failing = false; this.botLog = []; this.botWarps = 0; this.chapter = null; this.beatIx = 0; this.resuming = false; this.candilOn = false; this.goal = null;
     this.candil = new THREE.PointLight(0xffb45e, 0, 11, 1.8); eng.gfx.scene.add(this.candil);
     ev.on('caught', d => this.caught(d)); ev.on('fell', () => this.caught({ by: 'fall' }));
@@ -256,7 +257,7 @@ export class Game {
     if ((H.t += dt) < (this.guia ? 2 : p ? p.after : 45)) return;
     const at = p ? p.help() : h.pos; if (at) { this.setGoal(at); H.on = this.goal; }
   }
-  hudCounts() { const s = this.state; this.eng.ui.counts({ oranges: s.inv.orange, duende: s.inv.duende, tiles: s.tiles.length, tilesTotal: CODEX.filter(c => c.tile).length, keys: s.flags.keys ?? 0, candil: !!s.flags.candil, candilOn: this.candilOn }); }
+  hudCounts() { const s = this.state; this.eng.ui.counts({ oranges: s.inv.orange, duende: s.inv.duende, perras: s.inv.perras, tiles: s.tiles.length, tilesTotal: CODEX.filter(c => c.tile).length, keys: s.flags.keys ?? 0, candil: !!s.flags.candil, candilOn: this.candilOn }); }
   give(kind, n = 1, quiet = false, name = null) {
     const s = this.state, eng = this.eng;
     if (kind in s.inv) { const cap = kind === 'orange' ? 5 + 3 * (s.up.bolsa ?? 0) : 9999; s.inv[kind] = Math.min(cap, s.inv[kind] + n); }
@@ -329,10 +330,11 @@ export class Game {
     const s = this.state, eng = this.eng;
     if (p.kind === 'orange') { if (s.inv.orange >= 5 + 3 * (s.up.bolsa ?? 0)) return; this.give('orange', 1, true); eng.audio?.sfx('pickup', { vol: 0.6 }); }
     else if (p.kind === 'duende') { this.give('duende', p.opts.n ?? 1, true); eng.audio?.sfx('duende'); }
+    else if (p.kind === 'perras' || p.kind === 'casco') eng.tiendas?.coge(p);
     else if (p.kind === 'tile') { const id = p.opts.codex ?? p.id; if (!s.tiles.includes(id)) s.tiles.push(id); if (p.opts.codex) this.codex(p.opts.codex); eng.audio?.sfx('tile'); eng.ui.toast(`Azulejo perdío ${s.tiles.length} de ${CODEX.filter(c => c.tile).length}`); this.hudCounts(); }
     else if (p.kind === 'key') { this.give('key', 1, false, p.opts.name ?? 'Una llave'); }
     else this.give(p.kind, 1, false, p.opts.name);
-    p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') s.taken[eng.world.id + '/' + p.id] = 1; eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
+    p.taken = true; if (p.mesh) p.mesh.visible = false; if (p.kind !== 'orange') s.taken[eng.world.id + '/' + p.id] = 1; eng.fx.burst(p.pos.clone().setY(p.pos.y + 0.8), { n: 10, color: p.kind === 'orange' ? 0xf08a1c : p.kind === 'perras' ? 0xc8743c : 0x3fd6c2, speed: 1.6, life: 0.5, gravity: -1 });
     p.opts.onTake?.(this.g);
   }
   throwOrange() {
