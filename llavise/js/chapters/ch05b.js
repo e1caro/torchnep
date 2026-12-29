@@ -24,7 +24,7 @@ function delcanario(g, at) {
   return a;
 }
 function blanco(g, at = 'fuera1') {
-  const a = g.spawn('blancowhite', 'irving', at, { seed: 3, name: 'Blanco White', fixed: true }); if (a.paraguas) return a;
+  const a = g.spawn('blancowhite', 'blancowhite', at, { seed: 3, name: 'Blanco White', fixed: true }); if (a.paraguas) return a;
   const u = a.paraguas = new THREE.Group(); u.add(cosa(g, 'paraguas')); lleva(a, u, 0.13, 1.02, 0.35); a.k = 0; a.inclina = 0; a.cerrado = 0;
   tick(g, 'umbrella', dt => { if (g.actor('blancowhite') !== a) return true; if (a.pose === 'inclina') { a.setPose(null); a.inclina = 1.9; } a.inclina -= dt; const up = a.inclina > 0 ? 0.5 : a.sube === false ? 1 : 0; a.k += (up - a.k) * Math.min(1, dt * 2.6); u.rotation.set(lerp(-0.10, 1.12, a.k) + Math.sin(g.time * 0.9) * 0.015, 0, lerp(-0.06, 0, a.k)); u.position.set(lerp(0.13, 0.05, a.k), 1.02, lerp(0.35, 0.3, a.k)); const c = a.cerrado; u.children[0].scale.set(lerp(1, 0.16, c), 1, lerp(1, 0.16, c)); if (c > 0.5) { u.position.y = 0.05; u.rotation.x = 0.1; u.position.x = 0.36; } return false; });
   return a;
