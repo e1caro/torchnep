@@ -83,7 +83,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 let LIT = TRES.replace(/\tfloat dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;[\s\S]*?reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/, () => OWN);
 if (!LIT.includes('abierto( Ld )')) console.warn('piel: this three.js has other lighting code; plain skin');
 LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `
-	vec3 irr = skinK > 0.01 ? templa( irradiance, skinK ) : irradiance; irr *= ambPiel( irradiance, vec3( 0.26, 0.21, 0.18 ) );
+	vec3 irr = skinK > 0.01 ? templa( suelo( irradiance ), skinK ) : irradiance; irr *= ambPiel( irradiance, vec3( 0.26, 0.21, 0.18 ) );
 	reflectedLight.indirectDiffuse += irr * BRDF_Lambert( material.diffuseColor ) * ( 1.0 - 0.35 * fuzzK * telaK.x );
 #ifdef RICO
 	if ( fuzzK > 0.01 ) reflectedLight.indirectDiffuse += irr * fuzzK * telaK.x * pelusaC * IBLSheenBRDF( geometryNormal, geometryViewDir, max( telaK.y, 0.3 ) ) * 0.55;
@@ -91,7 +91,7 @@ LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( mat
 	{ float g = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); reflectedLight.indirectDiffuse += irr * ( fuzzK * telaK.x * 0.10 * g * g * g ) * pelusaC; }
 #endif
 	if ( eyeK > 0.5 ) { vec3 R = reflect( - geometryViewDir, geometryNormal ); reflectedLight.indirectSpecular += irradiance * ( 1.6 * smoothstep( 0.955, 0.985, dot( R, normalize( vec3( -0.38, 0.50, 0.78 ) ) ) ) ); }`);
-LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI * ambPiel( irradiance, vec3( 0.24, 0.14, 0.09 ) );
+LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `vec3 cosineWeightedIrradiance = suelo( irradiance ) * RECIPROCAL_PI * ambPiel( irradiance, vec3( 0.24, 0.14, 0.09 ) );
 	if ( hairK > 0.01 ) { vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.35 + geometryViewDir ); float ha = dot( normalize( hairT + smoothN * 0.12 ), up ), hb = dot( normalize( hairT - smoothN * 0.35 ), up ); reflectedLight.indirectSpecular += irradiance * hairK * HAIRSHINE * RECIPROCAL_PI * ( 0.25 + 1.5 * strand * strand ) * ( vec3( 0.08, 0.070, 0.062 ) * pow( max( 1.0 - ha * ha, 1e-4 ), 12.0 ) + material.diffuseColor * 2.6 * hairL * pow( max( 1.0 - hb * hb, 1e-4 ), 5.0 ) ); }
 `);
 // what all of that needs: before it in the shader
@@ -103,6 +103,7 @@ float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0, brilloK = 
 float abierto( vec3 L ) { float ca = sqrt( max( 1.0 - aoV, 0.0 ) ), c = dot( bentN, L ); return mix( 1.0, 0.16 + 0.84 * smoothstep( ca - 0.70, ca + 0.05, c ), smoothstep( 1.0, 0.86, aoV ) ); }
 // skin under blue light: the eye takes the colour of the place for white, a camera does not
 vec3 templa( vec3 c, float k ) { float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); return mix( c, l * vec3( 1.22, 0.97, 0.79 ), k * max( clamp( 0.20 + 0.95 * ( 1.0 - c.r / max( c.b, 1e-4 ) ), 0.0, 0.86 ), clamp( 0.60 * ( 1.0 - c.b / max( c.r, 1e-4 ) ), 0.0, 0.40 ) * smoothstep( 4.0, 9.0, c.r ) ) ); }   // neither blue under the moon nor orange in the sun; the warmth of a lamp stays
+float abajoK = 0.0; vec3 suelo( vec3 c ) { return mix( c, vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), abajoK ); }   // what the ground of a sunny street throws back is ochre: on skin that looks down (lids, under the brow and the jaw) it read as orange paint
 vec3 ambPiel( vec3 c, vec3 up ) { return mix( vec3( 1.0 ), mix( vec3( 0.72 ), 1.0 + up, smoothstep( 1.3, 0.4, max( c.r, max( c.g, c.b ) ) ) ), skinK ); }   // light from everywhere: in the dark it helps a face, by day it only flattens it
 vec3 tinte( float s ) { return skinK > 0.01 ? mix( vec3( s ), pow( vec3( max( s, 1e-4 ) ), vec3( 0.55, 0.95, 1.05 ) ), skinK ) : vec3( s ); }   // the edge of a shadow on skin is red
 #ifdef RICO
@@ -117,6 +118,7 @@ const LAMPS = () => { let s = THREE.ShaderChunk.lights_fragment_begin; s = s.rep
 const SUELO = `
 #if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0
 	irradiance += directionalLights[ 0 ].color * vec3( 0.15, 0.125, 0.095 ) * ( saturate( dot( directionalLights[ 0 ].direction, hemisphereLights[ 0 ].direction ) ) * ( 0.5 - 0.5 * dot( cieloN, hemisphereLights[ 0 ].direction ) ) );
+	abajoK = 0.6 * skinK * smoothstep( 0.15, 0.70, 0.5 - 0.5 * dot( cieloN, hemisphereLights[ 0 ].direction ) );
 #endif
 `;
 // after everything: what little light the place itself has does not get into the hollows; what does is coloured by what it bounced off
@@ -125,7 +127,7 @@ const OJO = `
 `, AFTER = `if ( skinK > 0.01 ) { vec3 sp = reflectedLight.directSpecular; reflectedLight.directSpecular = sp / ( 1.0 + 0.9 * skinK * max( sp.r, max( sp.g, sp.b ) ) ); vec3 dd = reflectedLight.directDiffuse; reflectedLight.directDiffuse = dd / ( 1.0 + 0.55 * skinK * max( max( dd.r, max( dd.g, dd.b ) ) - 0.35, 0.0 ) ); }   // a small lamp close by never burns a hole in a forehead, and a face in full sun keeps its shape
 { float av = 0.12 + 0.88 * aoV;
 #ifdef RICO
-	vec3 al = material.diffuseColor, a = 2.0404 * al - 0.3324, b = - 4.7951 * al + 0.6417, c = 2.7552 * al + 0.6903, ao3 = max( vec3( av ), ( ( av * a + b ) * av + c ) * av ); if ( skinK > 0.01 ) ao3 = mix( ao3, pow( max( ao3, vec3( 1e-4 ) ), vec3( 0.78, 1.0, 1.05 ) ), skinK ); float nvo = saturate( dot( normal, geometryViewDir ) ), so = saturate( pow( max( nvo + av, 1e-4 ), exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + av );
+	vec3 al = material.diffuseColor, a = 2.0404 * al - 0.3324, b = - 4.7951 * al + 0.6417, c = 2.7552 * al + 0.6903, ao3 = max( vec3( av ), ( ( av * a + b ) * av + c ) * av ); if ( skinK > 0.01 ) ao3 = mix( ao3, pow( max( ao3, vec3( 1e-4 ) ), vec3( 0.92, 1.0, 1.02 ) ), skinK ); float nvo = saturate( dot( normal, geometryViewDir ) ), so = saturate( pow( max( nvo + av, 1e-4 ), exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + av );
 #else
 	vec3 ao3 = av + ( av - av * av ) * 0.6 * material.diffuseColor; float so = av;
 #endif

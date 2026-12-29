@@ -26,3 +26,7 @@ Look at all of them at once: `bash piel_telas.sh <name>` in llavise-tools (night
 
 `vDobla` (vertex shader) says how much the joints bend at a point: two bones blended with weights a and b, turned by an angle t, give a matrix whose squared size is smaller by 4/3 a b (1 - cos t). It is 1/3 in the middle of a right angle, 0 where one bone rules, and needs nothing in the files. Knots of hanging cloth (bones from 80 on) do not count.
 `pliega( normal, k, faceDirection )` draws folds across the limb where that is above zero, on the inner side (in front for elbow, hip and waist, behind for the knee) and fading towards the outer one. k: how readily the cloth folds; sewn cloth takes it from `GESTO`. Phones get only the shade. To see the bend: `?ve=dobla` (red: outer side, yellow: inner side).
+
+## Skin that looks down, by day
+
+The ground colour of the sky light, the bounce of the sun (`SUELO`) and the picture of the surroundings are all ochre from below. On lids, under the brow and under the nose that read as orange paint. `suelo()` in js/piel.js takes up to 60 % of the colour (not the brightness) out of what comes from below, on skin only, and the red of deep hollows is milder (exponent 0.92, was 0.78) since js/rostro.js counts the baked shade more strongly.
