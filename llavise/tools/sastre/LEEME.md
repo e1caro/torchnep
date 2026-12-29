@@ -39,7 +39,7 @@ BASE=http://127.0.0.1:<your port> node ropa_foto.mjs out/<name>/falda.png "p=eje
 
 Drapes go to `C:\Users\javic\Apps\llavise-tools\jobs\<name of the copy>\sale` (`SALE=` for another place). Several garments in one picture: list them all.
 
-**One body per sex** serves everybody: garments are made in the unscaled space of the skeleton at rest and the game scales the person. The files are in `jobs\sastre\cuerpos` (`m` = Ortiz, `f` = Espe; only the head and shoes are theirs). Arms at rest hang about 45 degrees out, feet 24 cm apart. Drape there, but cut the width for arms down.
+**One body per sex** serves everybody: garments are made in the unscaled space of the skeleton at rest and the game scales the person. The files are in `jobs\sastre\cuerpos` (`m` = Ortiz, `f` = Espe; only the head and shoes are theirs). Arms at rest hang about 45 degrees out, feet 24 cm apart. Drape there, but cut the width for arms down. For another build give, instead of `m` or `f`, a name (`jobs\sastre\cuerpos\c_<name>.npz`) or the path of a body file.
 
 On the desktop: copy `tools\sastre` there with `pc_copy`, run with `pc_run` (shell `wsl`), and bring `sale` back. `drapea` and `hace` wait for their turn, so only one of them uses each card at a time.
 
@@ -76,11 +76,29 @@ Limits: 3 minutes per drape, and 6 GB of the desktop's card for all tailors toge
 | `quita` | limbs it must not catch on, such as `('Forearm', 'Hand', 'Finger')` for a cape that falls behind the arms |
 | `bultos` | extra things it rests on: functions of the body that give points and triangles (knot of a sash, `axila` in `ortiz.py`: what a cape rests on between arm and chest) |
 | `dens` | where the light mesh needs more triangles: `lambda piece: lambda P: factor` (.55 = half the spacing). Shoulders, elbows, collars |
-| `niveles` | spacing of the three levels, across and along: `[(.018, .042), (.038, .085), (.075, .17)]` |
+| `niveles` | spacing of the three levels, across and along: `[(.018, .042), (.038, .085), (.075, .17)]`. A level may be given per piece: `{'*': (.012, .012), 'banda': (.024, .0066)}` |
 | `rigor` | how much stiffer the cloth is in the first, coarse fall (25): folds form wide before they break up. 1 = off |
 | `propio0=True, tope0=.009, cae=200` | contact with itself from the first moment and a slower fall. For deep pleats and wide skirts; without it folds go through each other |
 | `sobre` | gap over the garment below, metres (.0025) |
+| `extras(G, F, i, M, X)`, `adornos(G, F, i)` | small meshes laid on the finished cloth at level i, see below. Either name works |
+| `encima` | `f(piece, places)`: how far a piece that lies on another of the same garment (pocket, lapel) is lifted, metres; the lighter levels lift it 1.8 and 3.5 times as much |
+| `alza` | lift of the three levels for each garment worn below: `(.0015, .0045, .014)` |
+| `vuelca` | `[(piece, [its sewn edges in order])]`: a wide collar or lapel that starts standing and is turned down over its seam during the drape. For a small collar use `solapa` instead |
+| `clava` | True: what is held goes to its place at once, not little by little |
 | `clase`, `orden`, `telas`, `suelto`, `pesos` | for the game, see `ROPA.md`. `suelto(B, C)`: 0 where it is held to 1 where it swings. `pesos_falda(y1, y0)` for skirts: body weights above y1, skirt weights below y0. Without `pesos` the garment follows the body |
+
+In `sujeto`, `C.puesto['ortiz_sotana']` is the drape of a garment worn below (by name) and `C.debajo` all their points together.
+
+**What is laid on top**, from `hace.py`, returned in a list by `extras`; `zona` is the place in `telas`:
+
+- `botones(F, piece, places, r=, alto=, zona=, lados=)`: domed buttons at places of the pattern.
+- `solapa(F, G, M, ['front_l.neck', 'back_l.neck', ...], ancho, niv=i)`: a small turned-down collar that follows the finished cloth. A narrow collar that is draped springs up again on one side or the other, whatever holds it.
+- `asoma(...)`: a strip of what is worn below, showing at a cuff or a collar. `fleco(F, G, 'piece.edge', threads)`: fringe.
+- Your own: a dictionary with `X, N, V, T, p, zona` (V: the place of the pattern that carries each point; p: its piece). It is pushed 3 mm outside the body and what is worn below; `fuera=False` turns that off.
+
+## What is held must be as long as the cloth
+
+The neck of a cape is held on a ring, its shoulder on a line. If the ring is longer than the pattern's edge the cloth is pulled there and creases run from it, and if the line zigzags the edge crumples. Both look like a fault of the cloth and are not. Compare the two lengths edge by edge: within 3 % is good. `cuello_de` and `hombros` in `ortiz.py` give a ring round the collar of the garment below and an even line over the shoulder. Look also at where the held points are: a nape held at a point inside the throat passed all the numbers.
 
 ## Cut that falls well
 
@@ -100,7 +118,8 @@ Weight kg/m2; bending in millionths of N m, across and along the thread: the low
 | `lana` | fine wool: skirts, frock coats | .27 | 18 / 24 |
 | `lino` | linen: habits, aprons, headcloths | .18 | 30 / 40 |
 | `camisa` | shirts | .13 | 16 / 22 |
-| `seda` | sashes, ribbons, linings | .11 | 4 / 6 |
+| `seda` | ribbons, linings | .11 | 4 / 6 |
+| `raso` | silk satin, double: sashes | .26 | 50 / 70 |
 | `terciopelo` | velvet | .36 | 40 / 50 |
 | `vaquero` | denim | .40 | 60 / 110 |
 | `sarga` | cotton twill: work trousers | .29 | 30 / 50 |
@@ -127,4 +146,7 @@ A piece may also be given its own values as a dictionary with the same keys. The
 | the leg comes through when the thigh bends (`&dobla=`) | skirt weights start too low | `pesos_falda` with both heights further up |
 | body showing in small spots where it is tight | up to 1 mm of body between points at 7 mm | nothing: `hace.py` lifts it 3 mm |
 
-Sleeves with the arm bent, trousers, hoods and buttoned openings have not been made yet with this shop. The first to need something the tools lack: say so, and it goes in here.
+| the garment below comes through when an arm moves | the two follow the arm by different amounts | the same weights where they overlap (`pesos_capa` serves short and long capes) |
+| one side of a sleeve is torn off | a function made in a loop took the last value of the loop | bind it: `lambda P, fin=fin: ...` |
+
+Trousers and hoods have not been made yet with this shop. The first to need something the tools lack: say so, and it goes in here.

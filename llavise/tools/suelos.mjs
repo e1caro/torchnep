@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'; const { chromium } = await i
 const base = process.env.BASE ?? 'http://127.0.0.1:8801', out = process.env.OUT ?? 'out/suelos', q = process.env.Q ?? 'med'; mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--mute-audio', '--js-flags=--max-old-space-size=6000'] });
 for (const s of process.argv.slice(2)) { const [ch, beat] = s.split(':'), p = await b.newPage({ viewport: { width: 960, height: 600 } }); p.on('pageerror', e => console.log(ch, 'ERR', String(e).slice(0, 200)));
-  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=${q}&rays=1`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 70000 }); await p.waitForTimeout(1200);
+  try { await p.goto(`${base}/?ch=${ch}${beat ? '&beat=' + beat : ''}&fast=1&q=${q}&rays=1&lote=0`); await p.waitForFunction(() => window.__llavise?.world?.done && window.__llavise.game?.state?.beat, null, { timeout: 70000 }); await p.waitForTimeout(1200);
     const r = await p.evaluate(async () => { const RC = await import('@recast-navigation/core'), e = window.__llavise, w = e.world, C = 0.25, key = (i, k) => i * 100003 + k, T0 = performance.now();
       // 1. the floor of the paths, cell by cell, and 2 m round it
       const [P, I] = RC.getNavMeshPositionsAndIndices(w.nav.mesh), lev = new Map(), put = (i, k, y, t) => { const K = key(i, k), L = lev.get(K); if (!L) { lev.set(K, [[y, t, i, k]]); return true; } for (const a of L) if (Math.abs(a[0] - y) < 1.1) return false; L.push([y, t, i, k]); return true; };

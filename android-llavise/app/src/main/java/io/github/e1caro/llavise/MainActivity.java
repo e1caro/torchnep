@@ -6,7 +6,9 @@ import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.util.Log;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -32,6 +34,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** One full-screen page, always lying down: the game, read from the app's own files (Juego). Nothing else is ever loaded. */
@@ -47,6 +50,15 @@ public class MainActivity extends Activity {
     private long asked;
     private int falls; // how many times the page has died for lack of memory
 
+    /** The way of working of the screen that shows sixty pictures a second at the size it has now; 0 (no wish) when it has none. */
+    private int sixty() {
+        Display d = getWindowManager().getDefaultDisplay();
+        Display.Mode now = d.getMode();
+        for (Display.Mode m : d.getSupportedModes())
+            if (Math.abs(m.getRefreshRate() - 60) < 1.5f && m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()) return m.getModeId();
+        return 0;
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -57,6 +69,7 @@ public class MainActivity extends Activity {
         WindowManager.LayoutParams p = getWindow().getAttributes();
         if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         p.preferredRefreshRate = 60; // more would only heat the phone
+        p.preferredDisplayModeId = sixty(); // some phones pass over the wish above. On a screen of 90 the game would have to run at 45 (js/ritmo.js)
         getWindow().setAttributes(p);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -267,6 +280,16 @@ public class MainActivity extends Activity {
                     tell("falla", "true");
                 }
             }).start();
+        }
+
+        /** How hot the phone will be in ten seconds (1: it starts to slow itself down; -1: it does not say), how it is now (0 well, 6 about to turn itself off) and whether it is saving battery. js/calor.js asks every ten seconds. */
+        @JavascriptInterface
+        public String calor() {
+            PowerManager p = getSystemService(PowerManager.class);
+            if (p == null) return "-1,0,0";
+            float h = Build.VERSION.SDK_INT >= 30 ? p.getThermalHeadroom(10) : Float.NaN;
+            int now = Build.VERSION.SDK_INT >= 29 ? p.getCurrentThermalStatus() : 0;
+            return (Float.isNaN(h) || Float.isInfinite(h) ? "-1" : String.format(Locale.ROOT, "%.3f", h)) + "," + now + "," + (p.isPowerSaveMode() ? 1 : 0);
         }
 
         @JavascriptInterface
