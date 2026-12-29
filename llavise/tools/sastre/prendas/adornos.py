@@ -114,7 +114,7 @@ def junta_partes(L):
 def cuelga(P, S, T, N, n, largo_, fijo=(0, -1), pasos_=260, g=.0011, roce=.35, aire=.0):
     """a chain of n points of that whole length laid along P over the surface S, T, N: it falls, and rests where it touches"""
     from cuerpo import cerca
-    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; P = np.stack([np.interp(np.linspace(0, l[-1], n), l, np.asarray(P)[:, k]) for k in range(3)], 1); fijo = [f % n for f in fijo]; A = P[fijo].copy(); d0 = largo_ / (n - 1); Q = P.copy()
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; P = np.stack([np.interp(np.linspace(0, l[-1], n), l, np.asarray(P)[:, k]) for k in range(3)], 1); fijo = [f % n for f in fijo]; h, w, _ = cerca(P[fijo], S, T); P[fijo] = (S[T[h]] * w[..., None]).sum(1); A = P[fijo].copy(); d0 = largo_ / (n - 1); Q = P.copy()
     for r in range(pasos_):
         v = (P - Q) * .92; Q = P.copy(); P = P + v + [0, -g, 0]
         for z in range(12):
