@@ -4,6 +4,7 @@ from scipy.spatial import cKDTree
 from acaba import Persona, dist, unit
 from amolda import body, nearest, ring
 from comun import *
+from gente import GENTE
 from gestos import ALL, FIRST, delta
 from malla import EC, profile
 from piel_foto import lay, lin
@@ -140,7 +141,6 @@ def change(p, old, new, n=90):
 def person(I, name):
     p = Persona(name, I); z = p.z; X = lay(I, name)[1] if False else None; hoy = Hoy(GENTE[name]['hoy'] or name); from ajusta import fit, place; from amolda import bend; f = fit(I, hoy, 1.5, say=False); X = bend(I, bend(I, place(I, f), hoy, soft=60, reach=14., most=9.), hoy, soft=22, reach=14., most=14.); t = z['ft'][:, None]; old = X[z['fa']] * (1 - t) + X[z['fb']] * t; pu, pt, pf = pestana(I); o = p.o; P = p.P / 1000 + o; Q = pf(p.V, np.array([c for c, k in p.ojos])) / 1000 + o; QN = normals(Q, pt); cur = np.r_[np.clip(curvature(p)[p.use] * 2, 0, 1), np.full(2 * p.nb, .13)]
     col = lin(np.asarray(Image.open(f'{TALLER}/piel/{name}/c.png')) / 255.); ck = [(int(u * 2048), int(v * 2048)) for u, v in ((.255, .335), (.465, .335), (.36, .20))]; mean = np.mean([col[v - 20:v + 20, u - 20:u + 20].mean((0, 1)) for u, v in ck], 0)
-    from gente import GENTE
     g = GENTE[name]; j = dict(pieza=g['piel'].get('pelo') is None or g['solo_pintado'], fem=bool(p.fem), files=save(name, p=P.astype(F32), n=p.N.astype(F32), q=Q.astype(F32), qn=QN.astype(F32), cur=cur.astype(F32)), eyes=[(c / 1000 + o).tolist() for c, k in p.ojos], ball=[k for c, k in p.ojos], s=p.s, cierre=p.cierre.tolist(), iris=list(g['piel']['iris']), edad=g.get('edad', .3), pest=list(g.get('pest', (1., 0., 1.) if p.fem else (.72, .55, .62))), barba=[*g['piel']['barba']['color'], g['piel']['barba']['k']] if g['piel'].get('barba') else None, skin=mean.tolist(), cambio=np.round(change(p, old, p.fP), 5).tolist(), mouth=((p.V[I.lm[62]] + p.V[I.lm[66]]) / 2000 + o).tolist(), lobes=[(p.fP[int(np.argmin(np.linalg.norm(p.fP[:, :] - q, axis=1)))] / 1000 + o).tolist() for q in lobes(p)]); json.dump(j, open(f'{OUT}/{name}.json', 'w')); print(name, 'dumped; skin', np.round(mean, 3), 'closes', np.round(p.cierre, 2))
 
 
