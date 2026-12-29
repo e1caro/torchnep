@@ -87,7 +87,7 @@ class Velos {
 class Huellas {
   constructor(scene) {
     const n = 64, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('pie', this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
-    const m = this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'huellas', transparent: true, depthWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    const m = this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'huellas', transparent: true, depthWrite: false, fog: false, toneMapped: false,   // two centimetres over the floor and no more: pulled towards the camera it was painted over their ankles
       vertexShader: 'attribute vec4 pie; varying vec3 vQ; void main() { vec4 v = viewMatrix * vec4( pie.xyz + position * pie.w + vec3( 0.0, 0.02, 0.0 ), 1.0 ); vQ = vec3( position.xz, 0.62 * ( 1.0 - smoothstep( 18.0, 28.0, - v.z ) ) ); gl_Position = projectionMatrix * v; }',
       fragmentShader: 'varying vec3 vQ; void main() { float d = max( 0.0, 1.0 - dot( vQ.xy, vQ.xy ) ); gl_FragColor = vec4( 0.0, 0.0, 0.0, vQ.z * d * d ); }' })); m.frustumCulled = false; m.renderOrder = 1; m.raycast = () => {}; scene.add(m);
   }
