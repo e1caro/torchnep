@@ -224,8 +224,9 @@ export class World {
     if (p.kind === 'orange') m = P.orange?.({});
     else if (p.kind === 'tile') m = P.azulejoPerdido?.({ n: p.opts.n ?? 0 });
     else if (p.kind === 'key') m = P.llaveGrande?.({ kind: p.opts.metal ?? 'hierro' });
+    else m = this.eng.tiendas?.monton(p);   // money on the ground: js/tiendas/perras.js
     if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(p.kind === 'duende' ? 0.11 : 0.14, 0), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: p.kind === 'duende' ? 0xffb45e : 0x3fd6c2, emissiveIntensity: 3, roughness: 0.3 })); m.material.userData.own = true; }
-    const g = new THREE.Group(); g.add(aligera(m, 6)); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : 0.9; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
+    const g = new THREE.Group(); g.add(aligera(m, 6)); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : m.quieto ? 0 : 0.9; g.quieto = m.quieto; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
     if (p.kind !== 'orange') this.lamps.length < 400 && p.kind === 'tile' && this.lamps.push({ pos: g.position.clone(), color: 0x3fd6c2, intensity: 0.35, range: 4, ground: p.pos.y });
   }
 
@@ -248,7 +249,7 @@ export class World {
     for (const id in this.doors) { const d = this.doors[id]; if (d.open !== d.target) { d.open = Math.abs(d.target - d.open) < 0.004 ? d.target : damp(d.open, d.target, d.opts.speed ?? 3.2, dt); this.poseDoor(d, dt); } }
     for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); if (s.o.userData.by) { if (!s.o.visible) continue; s.full ??= s.amp; const e = s.o.parent.matrixWorld.elements, c = this.gfx.camera.position, f = this.fineAt; s.amp = s.full * clamp(2 - 2 * Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) / f, 0, 1); }   // it hangs still where the block takes its place
        s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
-    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange') { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
+    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange' && !p.mesh.quieto) { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
     for (let i = this.phys.bodies.length - 1; i >= 0; i--) { const h = this.phys.bodies[i]; if (h.fell) { this.root.remove(h.mesh); this.phys.remove(h); } }
   }
 
