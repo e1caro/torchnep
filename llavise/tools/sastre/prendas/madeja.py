@@ -93,7 +93,7 @@ def zaraguelles(C):
     for n in pz: G.cose(f'{n}_i.tiro', f'{n}_d.tiro')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[y > .982, 0] = .74; o[y < .160, 0] = .46; return o
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .6
-    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_aljuba(.13); G.meta.update(capa=1, mueve=enjuta(C, .112, .42, .60), oculta=lambda k, X: f(X)); return G
+    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_aljuba(.17); G.meta.update(capa=1, mueve=enjuta(C, .108, .42, .60), oculta=lambda k, X: f(X) if k[:3] == 'tra' else np.full(len(X), -.1)); return G     # the front stays whole: the open coat shows it at every step
 
 
 def manto(C):

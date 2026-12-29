@@ -107,7 +107,7 @@ def recorta(T, oc, D, *mas):
         A, B, w = np.array([x[0] for x in W]), np.array([x[1] for x in W]), np.array([x[2] for x in W])[:, None]
         for k in ('pos', 'nor', 'uv0', 'uv1', 'col'):
             v = D[k][A] * (1 - w) + D[k][B] * w
-            if k == 'nor': v /= np.linalg.norm(v, axis=1, keepdims=True)
+            if k == 'nor': v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-6)
             if k == 'col': v = np.round(v); v[:, 2] = D[k][A][:, 2]
             D[k] = np.vstack([D[k], v.astype(D[k].dtype)])
         jo, we = np.zeros((len(W), 4), D['jo'].dtype), np.zeros((len(W), 4), D['we'].dtype)
@@ -130,9 +130,9 @@ def ajusta(D, T, pz, q, i, debajo=False):
         if not len(tk) or not len(f): continue
         vuelto[tk] = donde(q['V'].astype(float), f, U[T[tk]].mean(1))[1].min(1) < -.02; t = T[tk[~vuelto[tk]]]     # the strip turned in at the hems lies outside the pattern
         if not len(t): continue
-        v, j = np.unique(f, return_index=True); P, X3 = q['V'][v].astype(float), q['X'][F3.ravel()[j]].astype(float); jj, w = donde(U, t, P); bien = w.min(1) > -.02; c, w = t[jj[bien]], np.clip(w[bien], 0, 1); w /= w.sum(1, keepdims=True); m = (N[c] * w[..., None]).sum(1); m /= np.linalg.norm(m, axis=1, keepdims=True); e = ((X3[bien] - (X[c] * w[..., None]).sum(1)) * m).sum(1); ok = np.abs(e) < .04; I.append(c[ok]); W.append(w[ok]); E.append(e[ok]); M.append(m[ok])
+        v, j = np.unique(f, return_index=True); P, X3 = q['V'][v].astype(float), q['X'][F3.ravel()[j]].astype(float); jj, w = donde(U, t, P); bien = w.min(1) > -.02; c, w = t[jj[bien]], np.clip(w[bien], 0, 1); w /= w.sum(1, keepdims=True); m = (N[c] * w[..., None]).sum(1); m /= np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-6); e = ((X3[bien] - (X[c] * w[..., None]).sum(1)) * m).sum(1); ok = np.abs(e) < .04; I.append(c[ok]); W.append(w[ok]); E.append(e[ok]); M.append(m[ok])
     if not I: return T, 0., 0.
-    de = np.unique(T[~vuelto]); n = np.stack([np.bincount(g[de], N[de, k], len(pr)) for k in range(3)], 1); l = np.linalg.norm(n, axis=1); flojo = l < .3; n[flojo] = N[pr[flojo]]; n /= np.linalg.norm(n, axis=1, keepdims=True)
+    de = np.unique(T[~vuelto]); n = np.stack([np.bincount(g[de], N[de, k], len(pr)) for k in range(3)], 1); l = np.linalg.norm(n, axis=1); flojo = l < .3; n[flojo] = N[pr[flojo]]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
     I, W, E, M = map(np.concatenate, (I, W, E, M)); W = W * np.clip((n[g[I]] * M[:, None]).sum(2), .3, 1); A = coo_matrix((W.ravel(), (np.repeat(np.arange(len(I)), 3), g[I].ravel())), (len(I), len(n))).tocsr(); s = np.zeros(len(n))
     for _ in range(12): r = E - A @ s; p = np.where(r > 0, (8., 4. if debajo else 12., 2. if debajo else 60.)[i], 1.); s = spsolve((A.T @ diags(p) @ A + diags(np.full(len(n), .15))).tocsc(), A.T @ (p * E))     # being inside the cloth counts far more than standing out of it; far away, what is worn under a coat keeps to the middle, not to come through it
     s = np.clip(s, -.012, (.010, .020, .034)[i]); mov = n * s[:, None]; tiene = np.zeros(len(n), bool); tiene[g[de]] = True; no = np.flatnonzero(~tiene)
