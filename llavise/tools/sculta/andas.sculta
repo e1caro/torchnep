@@ -1,0 +1,16 @@
+# The bier the four heralds carry, 3.5 long, its deck (2.2 x 0.86) at 0.65: two poles turned at the hand, a deck of boards with a raised edge, four turned legs with stretchers and iron straps
+def wood(m) = m | mat("madera",color=(0.42,0.27,0.16),roughness=0.8)
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+G = LOD==0
+N = 24 if G else (10 if LOD==1 else 6)
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+_pp = [(0,-1.75),(0.03,-1.748),(0.04,-1.735),(0.036,-1.715),(0.025,-1.7),(0.029,-1.62),(0.032,-1.5),(0.029,-1.36),(0.026,-1.31),(0.04,-1.295),(0.045,-1.28)]
+def pole(y) = revolve(_pp + [(r,-z) for (r,z) in _pp[::-1]],segs=N) | rot(0,90,0) | move(0,y,0.565) if False else union([revolve(_pp + [(0.045,-1.2),(0,-1.2)],segs=N) | rot(0,s*90,0) | move(0,y,0.565) for s in [-1,1]] + [bv(box(2.42,0.084,0.084,at=(0,y,0.565)),0.006)])
+_lp = [(0,0),(0.026,0),(0.034,0.012),(0.034,0.03),(0.022,0.045),(0.027,0.1),(0.038,0.17),(0.03,0.25),(0.022,0.28),(0.034,0.295),(0.034,0.31),(0.024,0.325),(0.03,0.36),(0.036,0.372),(0.036,0.522),(0,0.522)]
+_lg = [revolve(_lp,segs=N) | move(x,y,0) for x in [-0.95,0.95] for y in [-0.36,0.36]]
+_st = [bv(box(0.04,0.647,0.05,at=(x,0,0.445)),0.004) for x in [-0.95,0.95]]
+_dk = [bv(box(2.2,0.1405,0.026,at=(0,(i-2.5)*0.1425,0.622)),0.003) for i in range(6)]
+_eg = [bv(box(2.2,0.02,0.04,at=(0,s*0.4395,0.63)),0.004) for s in [-1,1]] + [bv(box(0.02,0.857,0.04,at=(s*1.1115,0,0.63)),0.004) for s in [-1,1]]
+madera_ = wood(union([pole(0.36),pole(-0.36)] + _lg + _st + _dk + _eg))
+_ir = [box(0.045,0.0925,0.0925,at=(x,y,0.565)) for x in [-1.19,1.19,-0.95,0.95] for y in [-0.36,0.36]]
+herrajes = iron(union(_ir)) if LOD<2 else iron(union(_ir[:2]))

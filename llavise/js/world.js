@@ -13,15 +13,18 @@ import { plainOf, moved } from './fino.js';
 import { aligera, gastada } from './objetos.js';
 import { gasta } from './cantos.js';
 import { colours, oneSided } from './juntos.js';
+import { cierra, remata } from './districts/bordes.js';
 const LIVE = typeof location !== 'undefined' && /[?&]solid=live/.test(location.search);   // tools/solid.mjs asks for the boxes to be worked out again
 const CELL = 36, NEAR = /[?&]near=(\d+)/.exec(location.search)?.[1], DARK = /[?&]dark=(\d+)/.exec(location.search)?.[1];   // near=0: only the plain shapes, near=999: only the fine ones (tests)
 const RAYS = /[?&]rays=1/.test(location.search);   // the merged meshes stay in memory, for a test that casts rays on them
+/** With rays=1 the checks can say which line of a district laid a thing down. */
+const whence = () => { if (!RAYS) return undefined; Error.stackTraceLimit = 40; return (new Error().stack.match(/(?:districts|chapters)\/[\w.]+:\d+/g) ?? []).find(l => !/lib\.js|real\.js/.test(l)) ?? ''; };
 
 export class World {
   constructor(eng) {
     Object.assign(this, { eng, gfx: eng.gfx, phys: eng.phys, nav: eng.nav, fx: eng.fx, M: eng.M, K: eng.K, U: eng.U, P: eng.P });
-    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
-    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
+    this.buckets = new Map(); this.cut = []; this.boxes = []; this.navBoxes = []; this.tacto = LIVE ? new Tacto() : null; this.nParts = 0; this.who = []; this.lamps = []; this.shafts = []; this.points = {}; this.zones = {}; this.doors = {}; this.loose = []; this.pickups = []; this.interactables = [];
+    this.steps = []; this.swingers = []; this.spinners = []; this.folkAreas = []; this.waters = []; this.bordes = []; this.rand = rng(11); this.t = 0; this.bounds = new THREE.Box3(); this.done = false; this.pendingY = [];
     this.root = new THREE.Group(); this.gfx.world.add(this.root);
   }
 
@@ -59,21 +62,21 @@ export class World {
       g.morphAttributes = {}; g.clearGroups();
       if (!q) { if (touch && step < 2) this.tacto.mesh(touch, g, mat, W); g.applyMatrix4(_m.multiplyMatrices(M4, W)); }
       const key = mat.uuid + '|' + cell; let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat, geos: [[], [], []], shadow: o.userData.noShadow !== true });
-      g.mid = mid; b.geos[step].push(g); return g;
+      g.mid = mid; b.geos[step].push(g); if (RAYS && step < 2) this.who.push({ n: this.nParts, name: part.name || '?', mat: mat.name, g, glass: mat.transparent, line: whence() }); return g;
     };
     const twice = []; part.traverse(o => { const t = plainOf.get(o); if (t && !isUnder(o) && !twice.some(x => x.t.made.has(o))) twice.push({ o, t, mid: middle(o, M4) }); });   // parts with a fine and a plain version (js/fino.js, twofold)
     part.traverse(o => { if (o.isMesh && !isUnder(o)) { const w = twice.find(x => x.t.made.has(o)); lay(o, o.matrixWorld, w ? 1 : 0, w?.mid); } });
     const hangs = part.name === 'farol' && dynRoots.length === 1 && dynRoots[0].name === 'lantern' ? dynRoots[0] : null;   // a street lantern swings by itself only where one stands; from far it is one more thing of the block, and that is three draws less for each
     for (const { o, t, mid } of twice) { const q = t.make(); if (!q) continue; q.position.set(0, 0, 0); q.quaternion.identity(); q.scale.setScalar(1); q.updateMatrixWorld(true); const go = n => { if (n !== q && !(hangs && n.isMesh && n.parent.name === 'lantern') && !(hangs && n.name === 'lantern') && (n.userData.dynamic || n.isInstancedMesh || n.isPoints || n.isLine || n.isSprite || n.isLight || Array.isArray(n.material))) return; if (n.isMesh) { const g = lay(n, _m2.multiplyMatrices(o.matrixWorld, n.matrixWorld), 2, mid); if (g && hangs && n.parent.name === 'lantern') g.twin = hangs; } n.children.forEach(go); }; go(q); }
-    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
+    for (const o of dynRoots) { const mw = o.matrixWorld.clone(); if (touch && !o.userData.moves && !/leaf|door|panel|lantern|bell|wheel|hoja|agua/i.test(o.name)) o.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.geometry?.attributes?.position && !Array.isArray(n.material)) this.tacto.mesh(touch, n.geometry, n.material, n.matrixWorld); }); o.removeFromParent();
       if (o.userData.collider && /^tape/.test(o.name)) { const c = o.userData.collider; this.addBox(c.size, _v.set(...c.pos).applyMatrix4(mw).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), undefined, true); }   // police tape does stop you
       mw.decompose(o.position, o.quaternion, o.scale); holder.add(o); if (o.name) live[o.name] = o; o.traverse(n => { if (n.isMesh) { n.castShadow = !n.material?.transparent && !n.material?.emissiveIntensity; n.receiveShadow = true; } }); }
     if (hangs && (Q.detail ?? 1) <= 3) hangs.traverse(n => { n.castShadow = false; });   // its shape in the block throws the shadow
     if (holder.children.length) this.root.add(holder);
     const ud = part.userData || {};
-    for (const c of ud.colliders || []) this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false);
+    for (const c of ud.colliders || []) { const b = this.addBox(c.size, _v.set(...c.pos).applyMatrix4(M4).toArray(), rot + (c.rotY || 0), c.rot, c.nav !== false); b.name = part.name || '?'; b.line = whence(); if (c.only === 'nav') this.boxes.pop(); }   // only 'nav': people walk round it, though one can climb it
     const lights = [];
-    for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; this.lamps.push(lamp); lights.push(lamp); }
+    for (const l of ud.lights || []) { const lamp = { pos: new THREE.Vector3(...l.pos).applyMatrix4(M4), color: l.color ?? 0xffb45e, intensity: l.intensity ?? 1, range: l.range ?? 9 }; if (l.glow) lamp.glow = new THREE.Vector3(...l.glow).applyMatrix4(M4); this.lamps.push(lamp); lights.push(lamp); }
     const anchors = {}; for (const k in ud.anchors || {}) anchors[k] = new THREE.Vector3(...ud.anchors[k]).applyMatrix4(M4);
     if (ud.pool) { const c = anchors.pool ?? new THREE.Vector3(x, y + (ud.pool.y ?? 0), z), swap = Math.abs(Math.sin(rot)) > 0.7, w = swap ? ud.pool.d : ud.pool.w, d = swap ? ud.pool.w : ud.pool.d; const wy = y + (ud.pool.y ?? c.y - y); this.water(c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, wy, { reflect: w * d > 60, round: !!ud.pool.round }); }
     for (const k in anchors) if (/^(shaft|grate)\d*$/.test(k) && part.name !== 'furgon') this.shaft([anchors[k].x, anchors[k].y, anchors[k].z]);
@@ -86,7 +89,7 @@ export class World {
     const b = { size: [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])], pos: [...pos], quat }; this.boxes.push(b); if (nav) this.navBoxes.push(b); return b;
   }
   /** An invisible wall or floor. */
-  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { return this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); }
+  blocker(size, pos, rotDeg = 0, { nav = true } = {}) { const b = this.addBox(size, pos, rotDeg * Math.PI / 180, null, nav); b.name = 'blocker'; b.line = whence(); b.ciego = true; return b; }
 
   /** A textured box with UVs in metres: quick massing for anything the kits do not have. mat is a name in M. */
   box(mat, size, pos, rotDeg = 0, { collide = true, tilt = null, nav = true, shadow = true, edge = true, rota = 0 } = {}) {
@@ -94,9 +97,9 @@ export class World {
     g.applyMatrix4(_m.compose(new THREE.Vector3(...pos), q, _s));
     const m = typeof mat === 'string' ? this.M[mat] : mat, key = m.uuid + '|' + Math.floor(pos[0] / CELL) + ':' + Math.floor(pos[2] / CELL);
     if (!collide && this.tacto) this.tacto.mesh(this.tacto.part('box:' + m.name, new THREE.Matrix4()), g, m, null);
-    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
+    let b = this.buckets.get(key); if (!b) this.buckets.set(key, b = { mat: m, geos: [[], [], []], shadow }); if (RAYS) this.who.push({ n: ++this.nParts, name: 'box:' + m.name, mat: m.name, g, glass: m.transparent, line: whence() }); const near = edge && gastada(m.name, size, pos); if (near) { near.applyMatrix4(_m); near.mid = g.mid = [pos[0], pos[2]]; b.geos[1].push(near); b.geos[2].push(g); } else b.geos[0].push(g);   // from near its edges are worn
     if (edge && !m.transparent) this.cut.push({ g, near, b, size: size.map(Math.abs), pos: [...pos], quat: q, name: m.name, rota });   // and in finalize() those within reach are cut better (js/cantos.js)
-    if (collide) { const bx = { size: [...size], pos: [...pos], quat: q }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
+    if (collide) { const bx = { size: [...size], pos: [...pos], quat: q, name: 'box:' + m.name, line: whence() }; this.boxes.push(bx); if (nav) this.navBoxes.push(bx); }
     this.bounds.expandByPoint(_v.set(...pos));
   }
   /** Paving between two corners, top at y. */
@@ -138,9 +141,10 @@ export class World {
   // ---------- finishing ----------
   /** The boxes that the parts did not bring (js/solido.js), worked out beforehand by tools/solid.mjs: assets/solid/<district>_<variant>.json, and .fino.json for the finer models of high and ultra. */
   async solids(id, variant) {
-    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; } catch (e) { console.warn('solids', e); }
+    if (LIVE || /[?&]solid=0/.test(location.search)) return; try { const r = await fetch(`assets/solid/${id}${variant ? '_' + variant : ''}${(Q.detail ?? 1) > 1 ? '.fino' : ''}.json`); if (!r.ok) return; const J = await r.json(); this.touch = J.boxes.map(([w, h, d, x, y, z, yaw, nav]) => ({ size: [w, h, d], pos: [x, y, z], quat: new THREE.Quaternion().setFromAxisAngle(UP, yaw), nav: !!nav })); this.touchFor = J.parts; this.cerrado = J.bordes ?? []; } catch (e) { console.warn('solids', e); }
   }
   finalize() {
+    if (LIVE) { this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts }); cierra(this); } else remata(this);   // the edges of the paving with no front (js/districts/bordes.js): looked for by tools/solid.mjs, which needs the paths, and kept in the same file
     // merged static meshes. A cell's corners go into one pool on the graphics card, and each material draws its own stretch of it;
     // the solid, one-sided materials of a cell then cast their shadow in ONE draw (a stand-in that owns no memory of its own).
     const pools = new Map(); this.worn = gasta(this.cut); this.cut = [];   // js/cantos.js
@@ -159,14 +163,19 @@ export class World {
     for (const l of this.loose) this.spawnLoose(l);
     // lamps, pools of light, shafts
     // The pool lies on the floor, not on the table or the pillar that holds the lamp, and stops where that floor stops: a flat disc of light in the air is seen from the side.
-    const ring = (l, gy, d) => { const out = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.4, gy - 14); if (y === null || y < gy - 0.3) out.push(y); } return out; };
+    const ring = (l, gy, d, drop = 0.1) => { const out = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.4, gy - 14); if (y === null || y < gy - drop) out.push(y); } return out; }, step = (low, gy) => low.every(y => y !== null && y > gy - 0.3);      // step: the floor only goes down as a kerb or a doorstep does
+    const reach = (l, gy) => { l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { const low = ring(l, gy, d); if (low.length > 1 || !step(low, gy)) break; l.reach = d; } if (l.reach === 5.8) l.reach = null; };
     for (const l of this.lamps) {
-      let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; continue; }
-      for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
-      l.ground = gy; l.reach = 0.001; for (const d of [0.9, 1.5, 2.3, 3.2, 4.4, 5.8]) { if (ring(l, gy, d).length) break; l.reach = d; } if (l.reach === 5.8) l.reach = null;
+      let gy = this.phys.groundY(l.pos.x, l.pos.z, l.pos.y - 0.2, l.pos.y - 14); if (gy === null) { l.ground = l.pos.y - 3; l.reach = 0.001; continue; }
+      for (let k = 0; k < 3; k++) { const low = ring(l, gy, 0.9, 0.3); if (low.length < 5) break; const y = low.filter(v => v !== null).sort((a, b) => b - a)[0]; if (y === undefined) break; gy = y; }
+      // on a doorstep or a base the pool goes down to the floor round it; on stairs, where that never ends, it stays on its own step
+      let y = gy, k = 0; for (; k < 3; k++) { const low = ring(l, y, 0.9); if (low.length < 2 || !step(low, y)) break; y = Math.max(...low); }
+      l.ground = gy = k < 3 ? y : gy; reach(l, gy); if (k === 3) { l.reach = 0.001; for (const d of [0.9, 1.5]) { if (ring(l, gy, d, 0.3).length) break; l.reach = d; } }
+      // over a strip of paving a little higher than the ground under the lamp, and no higher than that: whatever lies below the pool, soles too, is painted with its light
+      l.over = 0; for (const d of [0, 0.5, 0.9, 1.5, 2.3, 3.2]) { if (l.reach !== null && d > l.reach) break; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, y = this.phys.groundY(l.pos.x + d * Math.sin(a), l.pos.z + d * Math.cos(a), gy + 0.05, gy - 0.05); if (y !== null && y - gy < 0.048) l.over = Math.max(l.over, y - gy); } }
     }
     this.gfx.setLamps(this.lamps);
-    for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); this.lamps.push({ pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }); }
+    for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); const l = { pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }; reach(l, gy); this.lamps.push(l); }
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
     this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
@@ -222,8 +231,9 @@ export class World {
     if (p.kind === 'orange') m = P.orange?.({});
     else if (p.kind === 'tile') m = P.azulejoPerdido?.({ n: p.opts.n ?? 0 });
     else if (p.kind === 'key') m = P.llaveGrande?.({ kind: p.opts.metal ?? 'hierro' });
+    else m = this.eng.tiendas?.monton(p);   // money on the ground: js/tiendas/perras.js
     if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(p.kind === 'duende' ? 0.11 : 0.14, 0), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: p.kind === 'duende' ? 0xffb45e : 0x3fd6c2, emissiveIntensity: 3, roughness: 0.3 })); m.material.userData.own = true; }
-    const g = new THREE.Group(); g.add(aligera(m, 6)); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : 0.9; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
+    const g = new THREE.Group(); g.add(aligera(m, 6)); g.position.copy(p.pos); g.position.y += p.kind === 'orange' ? 0.08 : m.quieto ? 0 : 0.9; g.quieto = m.quieto; this.root.add(g); p.mesh = g; p.baseY = g.position.y;
     if (p.kind !== 'orange') this.lamps.length < 400 && p.kind === 'tile' && this.lamps.push({ pos: g.position.clone(), color: 0x3fd6c2, intensity: 0.35, range: 4, ground: p.pos.y });
   }
 
@@ -246,7 +256,7 @@ export class World {
     for (const id in this.doors) { const d = this.doors[id]; if (d.open !== d.target) { d.open = Math.abs(d.target - d.open) < 0.004 ? d.target : damp(d.open, d.target, d.opts.speed ?? 3.2, dt); this.poseDoor(d, dt); } }
     for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); if (s.o.userData.by) { if (!s.o.visible) continue; s.full ??= s.amp; const e = s.o.parent.matrixWorld.elements, c = this.gfx.camera.position, f = this.fineAt; s.amp = s.full * clamp(2 - 2 * Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) / f, 0, 1); }   // it hangs still where the block takes its place
        s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
-    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange') { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
+    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange' && !p.mesh.quieto) { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
     for (let i = this.phys.bodies.length - 1; i >= 0; i--) { const h = this.phys.bodies[i]; if (h.fell) { this.root.remove(h.mesh); this.phys.remove(h); } }
   }
 

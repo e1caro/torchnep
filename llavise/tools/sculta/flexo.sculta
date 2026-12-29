@@ -1,0 +1,22 @@
+# A desk lamp of about 1955, standing on 0: a heavy round foot, two arms with their joints and springs, a bell of enamel over a bulb. The foot at 0, the bell over (0.27, 0, 0.38)
+def paint(m) = m | mat("almagra_liso",color=(0.45,0.12,0.09),roughness=0.4)
+def dark(m) = m | mat("negro",color=(0.05,0.05,0.05),roughness=0.5)
+def silver(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.35)
+def glow(m) = m | mat("vidrio_liso",color=(1,0.9,0.6),roughness=0.4)
+G = LOD==0
+N = 48 if G else (20 if LOD==1 else 10)
+pie = dark(revolve([(0,0),(0.078,0),(0.082,0.004),(0.082,0.012),(0.074,0.022),(0.03,0.03),(0.018,0.036),(0.014,0.05),(0,0.05)],segs=N))
+_a = (0,0,0.05)
+_b = (-0.07,0,0.29)
+_c = (0.2,0,0.455)
+def arm(p,q,y,r) = tube([(p[0],y,p[2]),(q[0],y,q[2])],r=r,segs=10 if G else 4)
+_j = [cyl(0.013,0.03,segs=20 if G else 8,axis=y,at=(x,0,z)) for (x,z) in [(0,0.054),(-0.07,0.29),(0.2,0.455)]]
+_w = [cyl(0.0085,0.042,segs=6,axis=y,at=(x,0,z)) for (x,z) in [(0,0.054),(-0.07,0.29),(0.2,0.455)]] if G else []
+def sprg(p,q,nx,nz) = tube([(p[0]+(q[0]-p[0])*(0.12+0.4*t/140)+0.0056*cos(0.7*t)*nx,0.0056*sin(0.7*t),p[2]+(q[2]-p[2])*(0.12+0.4*t/140)+0.0056*cos(0.7*t)*nz) for t in range(141)],r=0.0009,segs=6)
+brazo = silver(union([arm(_a,_b,s*0.0105,0.0034) for s in [-1,1]] + [arm(_b,_c,s*0.0105,0.0034) for s in [-1,1]] + _j + _w + ([sprg(_a,_b,0.96,0.28),sprg(_b,_c,-0.52,0.85)] if G else [])))
+_be = revolve([(0,0.085),(0.02,0.085),(0.024,0.078),(0.026,0.045),(0.04,0.03),(0.07,0.004),(0.086,-0.038),(0.0885,-0.04),(0.0885,-0.0425),(0.084,-0.0415),(0.067,-0.001),(0.038,0.024),(0.02,0.036),(0,0.036)],segs=N)
+_sw = [cyl(0.004,0.012,segs=10,z0=0.085)] if G else []
+campana = paint(union([_be] + _sw) | rot(0,12,0) | move(0.255,0,0.385))
+_nk = tube([(0.2,0,0.455),(0.232,0,0.468),(0.262,0,0.462)],r=0.005,segs=8 if G else 4)
+cuello = dark(_nk)
+bombilla = glow(revolve([(0,-0.03),(0.014,-0.026),(0.022,-0.012),(0.022,0.0),(0.012,0.02),(0.01,0.034),(0,0.034)],segs=20 if G else 8) | rot(0,12,0) | move(0.255,0,0.385))

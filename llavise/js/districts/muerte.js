@@ -9,8 +9,9 @@
 // On no plan: the dark lane, her room, the corral, the gate and what is behind it.
 // Stealth reads off the lamps, so every lamp here is placed by hand: houses and arches come without their own.
 import * as THREE from 'three';
-import { houseRow, wallRun, vault, stall, clutter } from './lib.js';
+import { houseRow, wallRun, vault, stall, clutter, cancela } from './lib.js';
 import { loadMap, buildReal, framed, closeStreet, firme } from './real.js';
+import { rng } from '../core.js';
 
 const COLD = 0xeaf0ff, WARM = 0xffb45e, RAD = Math.PI / 180, TURN = -37.16, AT = [101.27, -5.8];
 let coldGlass = null;
@@ -46,7 +47,7 @@ export default {
     const arquillo = (x, z, rot, span, o = {}) => F.add(dark(K.arquillo({ span, h: 3.7, depth: 1.3, seed: ++seed, lit: false, trim: 'albero', ...o })), x, z, rot);
     const tapia = (cx, cz, rot, len, h = 3.3) => F.add(K.tapia({ w: len, h, seed: ++seed }), cx, cz, rot);
     /** Things to crouch behind that nobody can knock away: solid to feet and to eyes. */
-    const pile = (x, z, rot = 0, n = 3) => { const R = [[0, 0, 0], [0.62, 0, 8], [0.28, 0.42, -12], [0.1, 0.84, 20], [0.7, 0.42, 14]]; for (let i = 0; i < Math.min(5, n + 1); i++) { const a = rot * Math.PI / 180, [ox, oy, r] = R[i]; F.add(P.caja({ seed: seed + i }), x + Math.cos(a) * (ox - 0.3), z - Math.sin(a) * (ox - 0.3), rot + r, oy); } F.blocker([1.35, n > 2 ? 1.65 : 1.0, 0.75], [x, n > 2 ? 0.82 : 0.5, z], rot); };
+    const pile = (x, z, rot = 0, n = 3) => { const a = rot * Math.PI / 180, R = rng(97 + seed), k = n > 2 ? [4, 3] : [2, 3]; for (const [j, o] of [[0, -0.31], [1, 0.31]]) { let y = 0; for (let i = 0; i < k[j]; i++) { const c = P.caja({ seed: seed + i * 2 + j }), h = c.userData.body.size[1], q = o + R.range(-0.03, 0.03); F.add(c, x + Math.cos(a) * q, z - Math.sin(a) * q, rot + R.range(-7, 7), y); y += h; } F.blocker([0.6, y, 0.45], [x + Math.cos(a) * o, y / 2, z - Math.sin(a) * o], rot); } };
     const flags = (x0, z0, x1, z1) => F.box('losa', [Math.abs(x1 - x0), 0.03, Math.abs(z1 - z0)], [(x0 + x1) / 2, 0.008, (z0 + z1) / 2], 0, { collide: false });
     const gutter = (x0, z0, x1, z1) => F.box('piedraHumeda', [Math.abs(x1 - x0), 0.03, Math.abs(z1 - z0)], [(x0 + x1) / 2, 0.01, (z0 + z1) / 2], 0, { collide: false });
     const put = (mat, size, pos, rot = 0, o = {}) => F.box(mat, size, pos, rot, { collide: false, ...o });   // something to look at, not to bump into
@@ -167,7 +168,13 @@ export default {
     for (let i = 0; i < 6; i++) put('madera', [6.8, 0.18, 0.18], [57.7, 3.14, 11.8 + i * 1.7]);
     F.box('yeso', [6.8, 3.3, 0.3], [57.7, 1.65, 11.1]); F.box('yeso', [6.8, 3.3, 0.3], [57.7, 1.65, 20.9]); F.box('yeso', [0.4, 3.3, 10], [61.2, 1.65, 16]); put('almagra', [0.04, 1, 9.6], [60.98, 0.5, 16]);
     F.add(P.mesa({ r: 0.55 }), 59.2, 14, 0); F.blocker([1, 0.75, 1], [59.2, 0.37, 14]); F.add(P.silla({ seed: 11 }), 58.3, 13.6, 70); F.add(P.silla({ seed: 12 }), 59.6, 15.1, 190); F.add(tune(P.vela({ n: 2, seed: 11 }), { k: 0.8, range: 7 }), 59.2, 14, 0, 0.75);
-    F.box('madera', [0.7, 0.6, 1.5], [60.6, 0.3, 18.4]); put('hierro', [0.73, 0.06, 1.53], [60.6, 0.45, 18.4]); F.add(P.cantaro({ kind: 'cantaro', seed: 5 }), 60.5, 12, 0); F.sign('1481', 60.97, 1.9, 16.4, -90, { w: 0.5, h: 0.26 });
+    F.add(P.arca({ w: 1.4, d: 0.62, h: 0.66, seed: 3 }), 60.62, 18.4, -90); F.add(P.cantaro({ kind: 'cantaro', seed: 5 }), 60.5, 12, 0); F.sign('1481', 60.97, 1.9, 16.4, -90, { w: 0.5, h: 0.26 });
+    // what was left in it: a rug, a shelf with the crockery nobody came back for, a broom, a basin on the chest
+    F.add(P.manta({ kind: 'lana', seed: 6 }), 58.3, 17.1, 82, 0.03); { const Y = 1.46, Z = 20.6; put('madera', [2.1, 0.04, 0.26], [58.2, Y, Z]); for (const x of [57.4, 59]) { put('hierro', [0.03, 0.2, 0.012], [x, Y - 0.12, 20.742]); put('hierro', [0.03, 0.012, 0.22], [x, Y - 0.026, 20.63]); put('hierro', [0.024, 0.012, 0.25], [x, Y - 0.115, 20.65], 0, { tilt: [0.75, 0] }); }
+      for (const [k, x, s, r] of [['botijo', 57.42, 3, 40], ['cantaro', 57.86, 7, 200], ['lebrillo', 58.98, 4, 0]]) F.add(P.cantaro({ kind: k, seed: s }), x, Z, r, Y + 0.02); }
+    F.add(P.cesta({ fruit: false, seed: 5 }), 60.45, 19.75, 30, 0.03); { const e = new THREE.Group(), q = P.escoba({ seed: 7 }); q.rotation.set(-0.16, 0.4, 0.04); e.add(q); e.name = 'escoba'; F.add(e, 55.1, 20.4, 180, 0.03); }
+    // and what a house of merchants had in 1481: a bed made, books, a spinning wheel by the window, the brazier gone cold, the lamp of eight lights on the shelf
+    F.add(P.cama({ seed: 9 }), 56.05, 11.95, 90, 0.03); F.add(P.estante({ w: 1.25, h: 1.9, d: 0.32, rows: 4, bays: 1, que: 'biblioteca', mat: 'madera', seed: 14 }), 58.35, 11.42, 0, 0.03); F.add(P.forma('rueca', { solid: [1.0, 0.8, 0.3] }), 56.25, 19.95, 186, 0.03); F.add(P.forma('brasero', { solid: [0.72, 0.18, 0.72] }), 57.5, 13.75, 20, 0.03); F.add(P.forma('januquia'), 58.43, 20.66, 180, 1.48); F.add(P.banca({ w: 1.35, h: 0.46, d: 0.34, seed: 6 }), 60.72, 16.35, 90, 0.03);
     // the tile beside the door, in its little shrine; the skull itself is a character ('susona')
     const nz = 14.35; put('azulejoA', [0.06, 1.0, 0.86], [53.97, 1.78, nz]); for (const s of [-1, 1]) put('ladrillo', [0.16, 1.1, 0.1], [53.93, 1.8, nz + s * 0.46]);
     put('piedra', [0.34, 0.08, 1.16], [53.86, 1.26, nz]); put('teja', [0.42, 0.07, 1.24], [53.84, 2.42, nz], 0, { tilt: [0, 0.3] });
@@ -195,7 +202,7 @@ export default {
     F.box('ladrillo', [2.6, 3, 0.3], [22.3, 1.5, -14.7]); F.box('ladrillo', [2.6, 3, 0.3], [22.3, 1.5, -12.1]); F.box('ladrillo', [0.3, 3, 2.9], [20.9, 1.5, -13.4]); F.box('ladrillo', [2.9, 0.3, 2.9], [22.3, 3, -13.4]);
     put('madera', [0.5, 0.06, 2.2], [21.3, 1.1, -13.4]); put('madera', [0.5, 0.06, 2.2], [21.3, 1.7, -13.4]); F.add(P.cantaro({ kind: 'botijo', seed: 4 }), 21.3, -14, 0, 1.13); F.add(tune(P.vela({ n: 2, seed: 14 }), { k: 0.5, range: 5 }), 21.3, -12.8, 0, 1.13);
     F.add(P.naranjo({ seed: 85, h: 5.4 }), 30.5, -11.6, 0); F.add(P.tendedero({ len: 6, seed: 12 }), 33.6, -16.5, 0, 3.4); F.add(P.cantaro({ kind: 'tinaja', seed: 3 }), 25, -5.2, 0); F.add(P.cantaro({ kind: 'tinaja', seed: 5 }), 26.1, -5, 0); F.add(P.silla({ seed: 21 }), 32.6, -9.6, 200); F.add(P.maceta({ kind: 'floor', seed: 9 }), 36.3, -10.4, 0); F.add(P.maceta({ kind: 'floor', seed: 12 }), 35.4, -19.2, 0); clutter(F, 26, -17.6, { n: 3, kinds: ['caja', 'cesta', 'barril'], seed: 13 });
-    wallLamp(31.9, -19.98, 0, { k: 0.8, range: 7 }); put('albero', [12.6, 0.03, 15.8], [30.5, 0.01, -12]);
+    wallLamp(31.9, -19.98, 0, { k: 0.8, range: 7 }); put('tierra', [1.9, 0.05, 1.9], [30.5, 0.012, -11.6]); for (const [x, z, a, c] of [[0, 1, 2.12, 0.11], [0, -1, 2.12, 0.11], [1, 0, 0.11, 1.9], [-1, 0, 0.11, 1.9]]) put('ladrillo', [a, 0.09, c], [30.5 + x * 1.005, 0.03, -11.6 + z * 1.005]);   // a yard of cobbles; earth only round the orange tree
     F = w; w.point('corral', 52.3, 61.6, 0, -90);
     // the way round behind it, into the passage of the Apeadero
     way(33.8, 45, 50.2, 48.9); wallRun(w, 34.9, 44.9, 50.4, 44.9, { h: 5 }); wallRun(w, 34.9, 48.95, 41.6, 48.95, { h: 5 }); wallRun(w, 50.3, 44.8, 50.3, 49, { h: 5 }); gutter(35, 46.6, 48.4, 47); w.add(tune(P.vela({ n: 2, seed: 18 }), { k: 0.5, range: 5 }), 42, 45.5, 0);
@@ -204,7 +211,7 @@ export default {
     // ---------- the Patio de Banderas and the Puerta de Carmona ----------
     w.add(U.cityWall({ len: 15.6, h: 8, towers: 0 }), 32.4, -53.1, 0); w.add(U.cityWall({ len: 15.8, h: 8, towers: 0 }), 61.7, -53.1, 0);
     const gate = F.door('carmona', tune(U.gate({ kind: 'real' }), { cold: true, k: 1.7, range: 11 }), 47, -53.8, 0, { script: true, locked: true, inward: true, swing: 1.25, open: true });
-    for (const s of [-1, 1]) wallRun(F, 47 + s * 3.4, -63.6, 47 + s * 3.4, -55.4, { h: 7, mat: S }); F.box(S, [7.4, 0.4, 8.4], [47, 6.4, -59.6], 0, { nav: false }); F.box('negro', [6.6, 6.4, 0.3], [47, 3.2, -62.6]); F.blocker([6.6, 6, 0.4], [47, 3, -56.2]);
+    for (const s of [-1, 1]) wallRun(F, 47 + s * 3.4, -63.6, 47 + s * 3.4, -55.4, { h: 7, mat: S }); F.box(S, [7.4, 0.4, 8.4], [47, 6.4, -59.6], 0, { nav: false }); F.box('negro', [6.6, 6.4, 0.3], [47, 3.2, -62.6]); cancela(F, 47, -56.6, 6.5, 3.2, 0, { tall: 6 });
     F.sign('Puerta de Carmona', 47, 7.75, -51.72, 0, { w: 2.2, h: 0.6 });
     const key = P.llaveGrande({ kind: 'plata' }); key.name = 'llave'; key.scale.setScalar(1.9); key.position.set(2.02, 1.72, 0.16); key.rotation.set(Math.PI / 2, 0.5, 0); gate.h.dyn('leafL')?.add(key);
     for (const x of [38.6, 55.4]) for (const z of [-36.5, -45]) { F.add(U.column({ h: 4.4, kind: 'pier' }), x, z, 0); F.box('piedra', [1.5, 0.5, 1.5], [x, 0.25, z]); F.box('piedra', [1.3, 0.3, 1.3], [x, 4.5, z], 0, { nav: false }); }

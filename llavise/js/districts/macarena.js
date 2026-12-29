@@ -7,6 +7,7 @@
 //   walk by the Puerta de Córdoba → stair → street under the wall → customs under the arch → stair → walk: t7, t6, Torre Blanca, t5 → barbican → arch
 // There is no basilica here and there must not be one: a living devotion has its house next to this arch.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { houseRow, stall, vault } from './lib.js';
 import { closeStreet } from './real.js';
 import { obra, Barro, marco, lienzo, torre, torreBlanca, valla, puerta, HATCH, PUERTAS, lucecitas, tendidos, boveda, globo, letrero, ALTO } from '../muralla.js';
@@ -32,7 +33,7 @@ export default {
     boveda(w);
 
     // ===== the ground =====
-    w.box('tierra', [330, 0.4, 330], [40, -1.1, 20], 0, { collide: false, nav: false, shadow: false });
+    w.box('tierra', [330, 0.4, 430], [40, -1.1, 70], 0, { collide: false, nav: false, shadow: false });
     ORDEN.slice(0, -1).forEach((k, i) => { const a = C[k], b = C[ORDEN[i + 1]], [ux, uz, l] = dir(a, b), f = marco(a[0], a[1], ux, uz), e = i * 0.004; w.box('adoquin', [l + 4, 0.4, 8.4], f.p(l / 2, -0.2 - e, 4.4), f.deg); if (i < 4) w.box('tierra', [l + 3, 0.4, 7.6], f.p(l / 2, -0.2 - e, -4.6), f.deg); });
     w.ground('adoquin', -13, -1, 15, 19, 0.006); w.ground('losa', -2.75, -2.7, 2.75, 3.4, 0.016); w.ground('adoquin', -3, 19, 3, 30, 0.002); w.ground('tierra', -9, -8.4, 2, -1, 0.004);
 
@@ -84,7 +85,7 @@ export default {
       pt('mesa' + (i + 1), [x, z - 0.72], 0, i === 1 ? 180 : side * 90); pt('frente' + (i + 1), [x, z + 0.95], 0, 180); return { x, z, sello, gl, mira: i === 1 ? PI : side * PI / 2, lamp: globo(w, x, z - 1.9, { h: 3.0, k: 0.85, range: 7, post: i !== 1 }) };
     });
     // the barrier across the arch, and past it the way out: planks to the turnstile
-    { const G = new THREE.Group(), b = new THREE.Group(); b.name = 'barrera'; b.userData.dynamic = true; for (let i = 0; i < 9; i++) b.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.53, 10).rotateZ(PI / 2).translate(0.265 + i * 0.53, 0, 0), i % 2 ? M.verdeCruz : M.negro)); b.position.set(-2.35, 1.0, 0); G.add(b); G.userData = { colliders: [{ type: 'box', size: [5.5, 1.1, 0.2], pos: [0, 0.55, 0], rotY: 0, nav: false }], lights: [], anchors: {} }; H.barrera = w.add(G, 0, 2.0).dyn('barrera'); for (const x of [-2.45, 2.45]) { w.box('hierro', [0.16, 1.12, 0.16], [x, 0.56, 2.0]); } w.blocker([5.5, 3, 0.2], [0, 1.5, 1.6], 0, { nav: false }); }
+    { const G = new THREE.Group(), b = new THREE.Group(); b.name = 'barrera'; b.userData.dynamic = true; for (const k of [0, 1]) b.add(new THREE.Mesh(mergeGeometries(Array.from({ length: 9 }, (_, i) => i).filter(i => i % 2 === k).map(i => new THREE.CylinderGeometry(0.05, 0.05, 0.53, 28, 1, i > 0 && i < 8).rotateZ(PI / 2).translate(0.265 + i * 0.53, 0, 0))), k ? M.verdeCruz : M.negro)); b.position.set(-2.35, 1.0, 0); G.add(b); G.userData = { colliders: [{ type: 'box', size: [5.5, 1.1, 0.2], pos: [0, 0.55, 0], rotY: 0, nav: false }], lights: [], anchors: {} }; H.barrera = w.add(G, 0, 2.0).dyn('barrera'); for (const x of [-2.45, 2.45]) w.add(P.forma('horquilla', { solid: [0.16, 1.12, 0.16] }), x, 2.0); w.blocker([5.5, 3, 0.2], [0, 1.5, 1.6], 0, { nav: false }); }
     { const g = new THREE.Group(); g.name = 'panel_tablas'; g.userData.dynamic = true; const r = rng(5), gs = []; const tabla = (x, z, rot, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, h, 0.03), M.madera), u = m.geometry.attributes.uv, k = r() * 3; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.2 + k, u.getY(i) * h); m.position.set(x, h / 2, z); m.rotation.y = rot; m.rotation.z = r.range(-0.012, 0.012); g.add(m); gs.push(m); };
       for (let z = -2.6; z > -7.3; z -= 0.215) for (const s of [-1, 1]) tabla(s * (1.0 + 0.25 * (z + 7.3) / 4.7), z, PI / 2, 2.75 + r.range(-0.1, 0.12)); for (let x = 1.35; x < 2.75; x += 0.215) for (const s of [-1, 1]) tabla(s * x, -2.55, 0, 2.9 + r.range(-0.1, 0.1)); for (let x = -0.95; x < 1; x += 0.215) tabla(x, -7.32, 0, 0.01); const G = new THREE.Group(); G.add(g); G.userData = { colliders: [], lights: [], anchors: {} }; H.tablas = w.add(G, 0, 0).dyn('panel_tablas'); }
     H.bajas = []; for (const s of [-1, 1]) { const h = w.add(U2.cordon({ len: 3.6, seed: 3 + s }), s * 1.5, -4.6, 90); H.bajas.push(...Object.values(h.live)); }

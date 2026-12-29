@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { houseRow, vault, clutter } from './lib.js';
 import { loadMap, buildReal, framed } from './real.js';
+import { muro } from './bordes.js';
 import { rng } from '../core.js';
 import { loadStatue } from '../estatuas.js';
 import { farolOficio, brasero as hierros } from '../forja.js';
@@ -36,7 +37,8 @@ function brasero(w) {
 function pipe(tin, dark, gilt, r, h) {
   const g = new THREE.Group(), foot = Math.min(1.1, 0.25 + r * 2.4), add = (geo, m, y, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(0, y, z); g.add(o); };
   add(new THREE.LatheGeometry([[r * 0.25, 0], [r, foot], [r, h], [r * 0.88, h], [r * 0.86, h - 0.5]].map(p => new THREE.Vector2(...p)), 11), tin, 0); add(new THREE.CircleGeometry(r * 0.88, 11).rotateX(-Math.PI / 2), dark, h - 0.45);
-  add(new THREE.PlaneGeometry(r * 1.1, r * 0.5), dark, foot + r * 0.25, r * 1.01); add(new THREE.CircleGeometry(r * 0.56, 8, 0, Math.PI), gilt, foot + r * 0.5, r * 1.02); return g;
+  const wrap = (q, k) => { const P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.sqrt(k * k - P.getX(i) ** 2)); q.computeVertexNormals(); return q; };      // laid round the pipe
+  add(wrap(new THREE.PlaneGeometry(r * 1.1, r * 0.5, 2, 1), r * 1.04), dark, foot + r * 0.25); add(wrap(new THREE.CircleGeometry(r * 0.56, 8, 0, Math.PI), r * 1.05), gilt, foot + r * 0.5); return g;
 }
 /** The clock in the niche over the gate: Seville's hour, stopped. minuteHand is a moving child. */
 function reloj(w) {
@@ -67,7 +69,7 @@ export default {
 
     // ---------- the real streets, on two levels: the way below, the square, Goles and Antonio Salado above ----------
     const map = await loadMap('puertareal'), high = (x, z) => z < -24.8 || (x > 12 && z < -15), F = map.floor, K0 = Object.create(K); K0.house = o => K.house({ ...o, lit: 0, lantern: false });
-    const low = Object.create(w), top = raised(w, UP); low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
+    const low = Object.create(w), top = raised(w, UP); top.alto = UP; low.K = top.K = K0; const o = { lit: 0, styles: ['santacruz', 'santacruz', 'triana'], detail: 700, hero: [[1, 24, 16], [8, -36, 15]], trees: false };
     const rects = (x0, z0, x1, z1) => map.cells.map(c => [Math.max(c[0], x0), Math.max(c[1], z0), Math.min(c[2], x1), Math.min(c[3], z1)]).filter(c => c[2] > c[0] && c[3] > c[1]);
     const real = map.fronts.filter(([k, x, z]) => k !== 'wall' && !(x < -1 && z < -23.2) && x > -37.8), part = { ...map, buildings: [], streets: [] };
     buildReal(low, { ...part, floor: [clip(F[0], p => p[1] + 24.8), ...F.slice(1)], cells: [...rects(-99, -24.8, 12, 99), ...rects(12, -15, 99, 99)], fronts: real.filter(f => !high(f[1], f[2])), signs: map.signs.filter(q => !high(q[1], q[2])) }, o);
@@ -94,7 +96,7 @@ export default {
     H.gateLamps = g.h.lights; for (const l of g.h.lights) l.intensity = 0;
     w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), -24.6, -48.6, 0); w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), 24.4, -51.7, 6);   // the east length runs along Calle Goles
     const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); H.relojAt = new THREE.Vector3(n.x, n.y + 1.12, n.z + 0.3); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
-    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]);   // the rock over and behind it, with the way through
+    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]); w.box('piedraHumeda', [7.4, 12, 1.9], [7.25, UP + 5.5, -50.6]); muro(w, 5.6, -54.8, 6.4, 193, 6, UP, 1.3);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 12 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2 - (x0 === x1 ? 5 : 0)], 0, { nav: false });
     vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);
 
@@ -120,7 +122,7 @@ export default {
       w.add(pipe(T, M.negro, G, rad, h), x, z, 90 + (r() - 0.5) * 14, TERR + (row > 1 ? 0.3 : 0));
     }
     for (let i = 0; i < 16; i++) { const z = -13 - i * 2.35, h = 1.2 + r() * 2.2; w.box('piedraHumeda', [2.2 + r() * 1.6, h, 2.7], [-36.4 + r() * 0.6, TERR + h / 2 - 0.2, z], r() * 50, { tilt: [r() * 0.3 - 0.15, r() * 0.3 - 0.15], collide: false }); }   // the rock it grows out of
-    w.blocker([5.2, 6, 15.5], [-35.4, TERR + 3, -42.2]); w.blocker([5.2, 6, 9.6], [-35.4, TERR + 3, -17]);
+    w.blocker([4.2, 6, 15.5], [-35.95, TERR + 3, -42.2]); w.blocker([4.2, 6, 9.6], [-35.95, TERR + 3, -17]);
     H.organLamps = [w.lamp([-28.6, TERR + 2.6, -23.4], { intensity: 0, range: 12 }), w.lamp([-28.6, TERR + 2.6, -30.6], { intensity: 0, range: 12 }), w.lamp([-32.5, TERR + 9, -19], { intensity: 0, range: 14 }), w.lamp([-32.5, TERR + 9, -36], { intensity: 0, range: 14 })];
     for (const z of [-22.6, -31.4]) w.add(P.vela({ n: 9, seed: z | 0 }), -29.6, z, 90, TERR);
     // the three lamps the Office puts on it
@@ -147,14 +149,14 @@ export default {
     { const s = H.hercules = await loadStatue('hercules'); w.point('hercules', 6.9, 28.75, 0, -100); w.point('golesEspe', 4.75, 29.3, 0, 78); w.blocker([1.3, 2.6, 1.15], [6.9, 1.3, 28.75], -100); w.lamp([5.0, 2.7, 30.5], { intensity: 0.7, range: 6.5 });
       if (s) { s.group.position.set(6.9, 0.02, 28.75); s.group.rotation.y = -100 * Math.PI / 180; s.group.scale.setScalar(1.18); s.light(0.18); w.root.add(s.group); } }
     { const x = 17.3, z = 30.35, limon = new THREE.MeshStandardMaterial({ color: 0xf0cf32, roughness: 0.55 }); limon.userData.own = true;      // a stone that fell off something, a candle, and lemons nobody has asked about
-      w.box('piedra', [1.95, 0.46, 0.62], [x + 0.15, 0.22, z], 2); w.box('piedra', [0.7, 0.3, 0.5], [x + 1.6, 0.13, z - 0.05], -14); w.add(P.vela({ n: 2, seed: 4 }), x + 1.55, z - 0.05, 0, 0.28);
+      w.add(P.sillar({ w: 1.95, h: 0.46, d: 0.62, seed: 5 }), x + 0.15, z, 2); w.add(P.sillar({ w: 0.7, h: 0.29, d: 0.5, seed: 8 }), x + 1.6, z - 0.05, -14); w.add(P.vela({ n: 2, seed: 4 }), x + 1.55, z - 0.05, 0, 0.28);
       for (const [a, b, c, r2] of [[x + 0.06, 0.49, z - 0.02, 0.3], [x + 0.14, 0.485, z + 0.1, 1.9], [x + 0.3, 0.04, z - 0.72, 2.5]]) { const m = new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.048], [0.009, -0.043], [0.026, -0.03], [0.034, 0], [0.026, 0.03], [0.009, 0.043], [0.001, 0.05]].map(p => new THREE.Vector2(...p)), 12).rotateZ(Math.PI / 2), limon); m.position.set(a, b, c); m.rotation.y = r2; m.castShadow = true; w.root.add(m); }
       w.point('senor', x - 0.42, z - 0.06, 0, 172); w.point('senorAsiento', x + 0.68, z - 0.06, 0, 190); w.point('senorEspe', x + 0.6, z - 0.85, 0, -140); w.point('senorCam', x - 2.3, z - 1.5, 1.3); w.point('senorMira', x + 0.05, z - 0.1, 0.85); w.point('senorMadeja', x - 4.4, z - 1.1, 0, 80); }
 
     // ---------- behind the gate: tonight ----------
     w.ground('losa', -3.6, -53, 3.6, -46, UP);
     { const far = Object.create(w); far.add = (p, x = 0, z = 0, r2 = 0, y = 0) => lejos.add(p, x, z + 50, r2, y); far.ground = (m, a, b, c, d, y) => lejos.ground(m, a, b + 50, c, d + 50, y); far.blocker = (q, p, r2, o2) => lejos.blocker(q, [p[0], p[1], p[2] + 50], r2, o2);
-      far.ground('adoquin', -9.5, -98, 9.5, -51.4, UP - 0.004); for (const s of [-1, 1]) far.blocker([6.2, 8, 1.4], [s * 6.6, UP + 4, -52.9]);
+      far.ground('adoquin', -9.5, -98, 9.5, -51.4, UP - 0.004); for (const s of [-1, 1]) lejos.box('albero', [6.2, 8, 1.4], [s * 6.6, UP + 4, -52.9 + 50]);
       const up = Object.create(far); up.add = (p, x, z, r2) => far.add(p, x, z, r2, UP); houseRow(up, -8, -53.4, -8, -95, 90, { seed: 21, lit: 0.45, floors: 3, style: 'santacruz' }); houseRow(up, 8, -95, 8, -53.4, -90, { seed: 25, lit: 0.45, floors: 3, style: 'santacruz' }); houseRow(up, -9, -95, 9, -95, 0, { seed: 29, lit: 0.5, floors: 2 });
       H.arriba = []; for (const [x, z] of [[-5.6, -59], [5.6, -66], [-5.6, -75], [5.6, -86]]) for (const l of far.add(P.farol({ kind: 'post2' }), x, z, 0, UP).lights) { l.k = l.intensity; H.arriba.push(l); }
       far.add(U.giralda({ h: 58 }), 5, -118, 0); far.add(P.moto({}), -5.9, -64, 80, UP); far.add(P.tapaNo8do({}), 1.4, -62, 0, UP + 0.014); far.add(P.naranjo({ seed: 71, h: 4.4 }), 5.4, -76, 0, UP); far.add(P.naranjo({ seed: 72, h: 4.8 }), -5.4, -84, 0, UP); }

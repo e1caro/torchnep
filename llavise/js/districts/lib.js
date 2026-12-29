@@ -1,6 +1,7 @@
 // Helpers for laying out districts. All positions are world metres: x east, z south, y up.
 // A part placed with rotDeg 0 faces +Z (south); 90 faces +X (east); 180 faces -Z (north); -90 faces -X (west).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core.js';
 
 const RAD = Math.PI / 180;
@@ -79,7 +80,7 @@ export function alleyFrom(w, p, side, c, len, o = {}) { const [x, z] = mouthAt(p
 export function vault(w, x0, z0, x1, z1, { y = 22, seed = 7, grates = 5, walls = true } = {}) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sx = Math.abs(x1 - x0), sz = Math.abs(z1 - z0);
   const h = w.add(w.U.rootsCeiling({ w: sx + 8, d: sz + 8, y, seed, grates }), cx, cz, 0);
-  if (walls) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L + 2, y + 4, 1.5], [(ax + bx) / 2, (y + 4) / 2 - 1, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false }); }
+  if (walls) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) { const L = Math.hypot(bx - ax, bz - az); w.box('piedraHumeda', [L + 2, y + 6.6, 1.5], [(ax + bx) / 2, (y + 6.6) / 2 - 3.6, (az + bz) / 2], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false }); }
   return h;
 }
 
@@ -104,3 +105,33 @@ export function alacena(w, x, z, rotDeg, { kind = 'cubos', wide = 1.1, h = 2.2, 
   g.userData.colliders = []; return w.add(g, x, z, rotDeg, y);
 }
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/**
+ * Where nobody may pass, something is drawn that says so: posts with two lines between them along `pts`, and the solid that goes with it. The solid is higher than the
+ * posts (`tall`), so that nobody jumps over into the water. kind 'estaca': wooden stakes and rope; 'cadena': iron posts and hanging chain; 'hierro': iron posts and rails.
+ * `seen` (a Set, kept by the caller) spares the second post where two stretches meet.
+ */
+const LINDE = { estaca: { post: 'madera', line: 'cuerda', h: 0.92, r: 0.045, q: 0.016, at: [0.8, 0.42], sag: 0.09, each: 2.6 }, cadena: { post: 'hierro', line: 'hierro', h: 0.88, r: 0.055, q: 0.018, at: [0.76], sag: 0.2, each: 2.3 }, hierro: { post: 'hierro', line: 'hierro', h: 0.95, r: 0.035, q: 0.02, at: [0.9, 0.5], sag: 0, each: 2.2 } };
+export function linde(w, pts, { kind = 'estaca', y = 0, tall = 1.3, seen = new Set(), solid = true, seed = 1 } = {}) {
+  const S = LINDE[kind], r = rng(seed + Math.round(Math.abs(pts[0][0] * 7 + pts[0][1] * 13)));
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], D = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(D / S.each)), mx = (ax + bx) / 2, mz = (az + bz) / 2, wood = [], line = [];
+    for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n, id = Math.round(x * 4) + ',' + Math.round(z * 4);
+      if (!seen.has(id)) { seen.add(id); const g = new THREE.CylinderGeometry(S.r * (kind === 'estaca' ? 0.8 : 1), S.r * 1.15, S.h + 0.3, 7); if (kind === 'estaca') g.rotateX((r() - 0.5) * 0.1).rotateZ((r() - 0.5) * 0.1); wood.push(g.translate(x - mx, S.h / 2 - 0.15, z - mz)); if (kind !== 'estaca') wood.push(new THREE.SphereGeometry(S.r * 1.5, 8, 6).translate(x - mx, S.h + 0.02, z - mz)); }
+      if (k < n) for (const h of S.at) { const p = t => new THREE.Vector3(x + (bx - ax) * t / n - mx, h - S.sag * 4 * t * (1 - t) * (0.8 + r() * 0.3), z + (bz - az) * t / n - mz); line.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p(0), ...(S.sag ? [p(0.3), p(0.7)] : []), p(1)]), S.sag ? 5 : 1, S.q, 5)); } }
+    const g = new THREE.Group(); g.name = 'linde'; for (const [m, l] of [[S.post, wood], [S.line, line]]) if (l.length) g.add(new THREE.Mesh(mergeGeometries(l, false), w.M[m])); w.add(g, mx, mz, 0, y);
+    if (solid) w.blocker([D + 0.1, tall, 0.2], [mx, y + tall / 2 - 0.05, mz], Math.atan2(-(bz - az), bx - ax) / RAD, { nav: false });
+  }
+}
+
+/** A way that goes on in the dark and is not for anybody: an iron grille across it, W wide and H high, its foot at y, and solid as far up as `tall`. */
+export function cancela(w, x, z, W, H, rotDeg = 0, { y = 0, tall = 0, nav = true } = {}) {
+  const l = [], bar = (sx, sy, sz, a, b, c) => l.push(new THREE.BoxGeometry(sx, sy, sz).translate(a, b, c)), n = Math.round(W / 0.15);
+  for (let i = 0; i <= n; i++) l.push(new THREE.CylinderGeometry(0.012, 0.012, H, 5, 1, true).translate(-W / 2 + W * i / n, H / 2, 0)); for (const h of [0.1, H * 0.36, H * 0.7, H - 0.12]) bar(W, 0.05, 0.022, 0, h, 0); const m = Math.max(1, Math.round(W / 1.7)); for (let i = 0; i <= m; i++) bar(0.055, H + 0.02, 0.05, -W / 2 + W * i / m, H / 2, 0);
+  const g = new THREE.Group(); g.name = 'cancela'; g.add(new THREE.Mesh(mergeGeometries(l.map(q => q.index ? q.toNonIndexed() : q), false), w.M.hierro)); w.add(g, x, z, rotDeg, y); w.blocker([W, tall || H, 0.12], [x, y + (tall || H) / 2, z], rotDeg, { nav });
+}
+
+/** A painted board: w wide, h high, its painted face on z 0 and d of wood behind it. The sides and the back take the colour of the edge of the painting, so it stays one shape of one material. */
+export function tabla(w, h, d = 0.05) {
+  const g = new THREE.BoxGeometry(w, h, d).translate(0, 0, -d / 2), u = g.attributes.uv; g.clearGroups(); for (let i = 0; i < u.count; i++) if (i < 16 || i > 19) u.setXY(i, 0.004 + 0.006 * u.getX(i), 0.02 + 0.02 * u.getY(i)); return g;
+}

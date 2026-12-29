@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Q, clamp } from '../core.js';
 import { COSAS } from './catalogo.js';
 import { foto, carga, plato } from './modelos.js';
+import { cuantas } from './perras.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
 let PUFF; const puff = () => PUFF ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 30 * Math.sqrt(i / 26), X = 64 + Math.cos(a) * r, Y = 64 + Math.sin(a) * r, R = 20 + (i * 7) % 13, g = x.createRadialGradient(X, Y, 1, X, Y, R); g.addColorStop(0, 'rgba(255,252,246,.13)'); g.addColorStop(1, 'rgba(255,252,246,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return new THREE.CanvasTexture(c); })();
@@ -24,7 +25,7 @@ export class Talega {
       for (const k of ks) {   // a line of the shop panel, so that it looks and moves as they do; what cannot be used is only looked at
         const D = COSAS[k], wait = Math.ceil(this.frio[k] ?? 0), act = D.hace && this.eng.game.chapter, b = ui._btn('item' + (act ? wait > 0 ? ' poor' : '' : ' owned'), null, () => { if (!act) return ui._sfx('ui_ok'); if ((this.frio[k] ?? 0) > 0) return ui._sfx('lock_slip'); close(); afuera?.(); this.usa(k); }, { sfx: null }), im = el('img', 'foto'), nm = el('span', 'nm', D.n);
         im.src = foto(k); im.alt = ''; if (this.bag[k] > 1) nm.append(el('i', 'td-n', '×' + this.bag[k])); b.append(im, nm, el('span', 'cost', act ? wait > 0 ? wait + ' s' : D.hace : TIPO[D.tipo]), el('span', 'ds', D.d)); list.append(b); } };
-    pinta(); foot.append(ui._btn('btn', 'Volver', close, { sfx: 'ui_back', def: !Object.keys(this.bag).length })); p.append(list, foot); const s = ui._push(p, { pause: true, back: close }); return s;
+    pinta(); { const q = el('div', 'shop-purse'); q.append(el('span', 'ic az perra'), el('span', '', cuantas(this.T.perras))); p.append(q); } foot.append(ui._btn('btn', 'Volver', close, { sfx: 'ui_back', def: !Object.keys(this.bag).length })); p.append(list, foot); const s = ui._push(p, { pause: true, back: close }); return s;
   }
 
   // ---------- using ----------

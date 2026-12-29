@@ -1,0 +1,26 @@
+# A steel filing cabinet of four drawers, 0.5 x 0.6, 1.35 high, on 0, its drawers to -Y; the third one has been left a hand open with its folders showing
+def paint(m) = m | mat("hierro_liso",color=(0.35,0.38,0.36),roughness=0.55)
+def silver(m) = m | mat("plata_liso",color=(0.7,0.7,0.72),metallic=1,roughness=0.35)
+def paper(m) = m | mat("cal_liso",color=(0.85,0.82,0.72),roughness=0.9)
+G = LOD==0
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+_sh = [bv(box(0.018,0.578,1.3,at=(s*0.241,0.011,0.695)),0.003) for s in [-1,1]] + [bv(box(0.5,0.6,0.022,at=(0,0,1.3585)),0.006), box(0.46,0.012,1.29,at=(0,0.292,0.695)), bv(box(0.496,0.575,0.044,at=(0,0.012,0.022)),0.003)]
+_rl = [box(0.46,0.02,0.012,at=(0,-0.262,0.05+0.3245*i)) for i in range(5)]
+_op = [0,0,0.13,0]
+def front(i) = bv(box(0.456,0.02,0.308,at=(0,-0.287-_op[i],0.2145+0.3245*i)),0.005)
+_in = [box(0.3,0.03,0.2,at=(0,-0.302-_op[i],0.2145+0.3245*i)) for i in range(4)]
+_fr = [front(i) for i in range(4)]
+_dr = [box(0.43,0.4,0.2,at=(0,-0.2,0.8)) | cut(box(0.415,0.385,0.22,at=(0,-0.2,0.815)))] if LOD<2 else []
+cuerpo = paint(union(_sh + _rl + _fr + _dr))
+# cup pulls, label holders, thumb latches, the lock
+_pl = extrude2d(fillet2d([(0,0,0.001),(-0.026,0.004,0.008),(-0.03,0.022,0.008),(-0.008,0.034,0.006),(0,0.034,0.001)],segs=4 if G else 1),-0.065,0.065,plane="yz")
+_ph = _pl | cut(extrude2d([(0.002,-0.01),(-0.022,-0.01),(-0.026,0.02),(-0.008,0.029),(0.002,0.029)],-0.061,0.061,plane="yz")) if G else _pl
+_hs = [_ph | move(0,-0.2975-_op[i],0.17+0.3245*i) for i in range(4)]
+_lh = [box(0.095,0.004,0.056,at=(0,-0.299-_op[i],0.27+0.3245*i)) | cut(box(0.081,0.01,0.042,at=(0,-0.301-_op[i],0.272+0.3245*i))) for i in range(4)] if LOD<2 else []
+_th = [box(0.022,0.01,0.012,at=(0.09,-0.302-_op[i],0.187+0.3245*i)) for i in range(4)] if G else []
+_lk = [cyl(0.011,0.008,segs=18,axis=y,at=(0.195,-0.2985,1.27))] if G else []
+metal = silver(union(_hs + _lh + _th + _lk))
+_tg = [box(0.079,0.002,0.04,at=(0,-0.2985-_op[i],0.272+0.3245*i)) for i in range(4)]
+_fo = [box(0.38,0.0035,0.2+0.012*(j%3),at=(0.004*(j%2),-0.385+0.0125*j,0.815)) | rot(0,0,0) for j in range(9 if G else 4)] if LOD<2 else []
+_tb = [box(0.06,0.003,0.02,at=(-0.13+0.075*(j%4),-0.385+0.0125*j,0.925+0.012*(j%3))) for j in range(9)] if G else []
+papel = paper(union(_tg + _fo + _tb))

@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { rng } from '../core.js';
 import { both } from '../fino.js';
 import { loadMap, toReal, fromReal } from '../mapa.js';
+import { apunta, muro } from './bordes.js';
 
 const RAD = Math.PI / 180, STOREY = 3.2;
 
@@ -56,6 +57,7 @@ function sides(ring, y0, y1, mat, ox, oz) {
   return mesh(pos, nor, uv, mat);
 }
 
+const SOMBRA = typeof location === 'undefined' || !/[?&](suelo=0|solid=live)/.test(location.search);
 /** Solid ground that is also drawn. The paving of a plan is one drawing and its solid ground is another, made of rectangles that reach a little further:
  *  in the corners between two houses one stood on nothing, a black hole. This lies 4 cm under the paving and is seen only there.
  *  hole: four corners of a pit in the paving, which is not to be covered. */
@@ -103,7 +105,7 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
     if (kerb && kind !== 'end') if (K.bordillo) { const g = K.bordillo({ len: W, width: 0.44, mat: kerb, seed }); g.traverse(o => { o.userData.noShadow = true; }); w.add(g, x, z, yaw); } else w.box(kerb, [W, 0.05, 0.45], [x + fx * 0.22, -0.003, z + fz * 0.22], yaw, { collide: false, shadow: false });
     if (kind === 'wall') { const [bx, bz] = back(1.18); w.add(U.cityWall({ len: W + 0.05, h: wallH, towers: 0 }), bx, bz, yaw); }
     else if (kind === 'yard' || (kind === 'end' && W < 1.9)) {
-      const [bx, bz] = back(0.18); f.h = 3; if (W > 1.9) w.add(K.tapia({ w: W, h: 3, seed }), bx, bz, yaw); else w.box('cal', [W + 0.1, 3.3, 0.36], [bx, 1.65, bz], yaw);
+      const [bx, bz] = back(0.18); f.h = 3; if (W > 1.9) w.add(K.tapia({ w: W, h: 3, seed }), bx, bz, yaw); else muro(w, ...back(0.05), W + 1, yaw, kind === 'end' ? 5 : 3.3, 0, 0.36);      // a corner beside a gate: it goes on behind the gate and into the house, or a slit stays open between them
       w.blocker([W, 7, 0.4], [bx, 3.5, bz], yaw, { nav: false }); if (trees && W > 4) { const [tx, tz] = back(2.6); w.add(P.naranjo({ seed, h: 5.2, alcorque: false }), tx, tz, seed); }
     } else if (kind === 'end') { if (ends) closeStreet(w, x, z, W, yaw, seed, lit); }
     else if (W < 1.7) { const dd = 0.4, [bx, bz] = back(dd / 2), o = { shadow: true }; if (d > 0.6) { const [qx, qz] = back(d / 2); w.blocker([W, f.h, d], [qx, f.h / 2, qz], yaw); } w.box('cal', [W, f.h, dd], [bx, f.h / 2, bz], yaw, o); w.box('albero', [W, 1, 0.05], [x + fx * 0.025, 0.5, z + fz * 0.025], yaw, { collide: false }); w.box('albero', [W + 0.04, 0.16, dd + 0.1], [bx, f.h - 0.05, bz], yaw, { collide: false }); }
@@ -118,18 +120,27 @@ export function buildReal(w, map, { lit = 0.3, hero = [], detail = 620, full = 1
       for (const e of [-1, 1]) { const q = corner(map.fronts, x, z, W, yaw, e); if (q) both(h, (p, again) => tuckSide(p, e, W, dd, q[6] * STOREY - 0.2, again)); }
       w.add(h, bx, bz, yaw);
     }
+    // under the front and what is behind it, 30 cm down, dark earth: a crack that has escaped shows shadow, not the void (?suelo=0 takes it away, for tools/vacios.mjs)
+    if (SOMBRA) { const q = kind === 'house' ? Math.min(4.5, Math.max(1.6, d + 0.5)) : 2, [bx, bz] = back(q / 2 - 0.25); w.box('tierra', [W + 0.9, 0.02, q], [bx, -0.3, bz], yaw, { collide: false, edge: false, shadow: false }); }
     out.push(f);
   }
   // --- the houses behind, closed on top, so that a block is a block from a tower or down a street
-  for (const b of map.buildings) {
+  for (const { p, ...rest } of map.buildings) {
+    const b = { ...rest, p: blunt(p) }; if (b.p.length < 3) continue;
     let cx = 0, cz = 0; for (const p of b.p) { cx += p[0] / b.p.length; cz += p[1] / b.p.length; }
     const h = b.f * STOREY - 0.3 + ((b.p.length * 7 + Math.round(Math.abs(cx * 3))) % 5) * 0.06, q = part(), tint = (Math.round(Math.abs(cx + cz * 3)) % 7) === 0 ? 'albero' : 'cal';
     q.add(sides(b.p, 0, h + 0.5, M[tint], cx, cz), flat([b.p], h, M.barro, cx, cz)); w.add(q, cx, cz);
   }
   if (signs) for (const [n, x, z, yaw] of map.signs) w.sign(n, x, 2.75, z, yaw);
+  apunta(w, map, out.filter(f => f.kind !== 'end' || ends || f.w < 1.9).map(f => [f.kind, f.x, f.z, f.w, f.yaw]), { styles, lit, detail });      // what is left without a front is closed when all the parts are in (js/districts/bordes.js)
   return { map, fronts: out };
 }
 
+/** An outline without its needles: where a yard was cut out of a block the plan kept a sliver with no width, and that stood as a wall across the yard's gate. */
+function blunt(p) {
+  const P = [...p]; for (let i = 0; i < P.length && P.length > 2; i++) { const a = P[(i + P.length - 1) % P.length], v = P[i], c = P[(i + 1) % P.length], ux = a[0] - v[0], uz = a[1] - v[1], wx = c[0] - v[0], wz = c[1] - v[1], l = Math.hypot(ux, uz), m = Math.hypot(wx, wz); if (l > 1 && m > 1 && (ux * wx + uz * wz) / l / m > 0.99) { P.splice(i, 1); i = -1; } }
+  return P;
+}
 /** The front that turns the corner with this one at its end e (-1 or 1, along the front's own x), or null. */
 function corner(all, x, z, W, yaw, e) {
   const c = Math.cos(yaw * RAD), s = Math.sin(yaw * RAD), ex = x + e * c * W / 2, ez = z - e * s * W / 2;
@@ -140,7 +151,8 @@ function tuckSide(house, e, W, d, h, again) {
   house.traverse(o => {
     if (!o.isMesh || o.material?.name && !/^cal/.test(o.material.name)) return; let g = o.geometry; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, uv = g.attributes.uv; let hit = false;
     for (let i = 0; i < p.count; i += 3) { const I = [i, i + 1, i + 2]; if (!I.every(k => Math.abs(p.getX(k) - e * W / 2) < 0.002)) continue; const ys = I.map(k => p.getY(k)), zs = I.map(k => p.getZ(k)); if (Math.min(...ys) > 0.01 || Math.max(...ys) < h || Math.max(...zs) - Math.min(...zs) < d * 0.9) continue; hit = true; for (const k of I) if (p.getY(k) < 0.01) { p.setY(k, h); uv?.setY(k, h); } }
-    if (!hit) return; o.geometry = g; if (again) return; const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
+    if (!hit) return; o.geometry = g; if (again) return; const in_ = Math.min(0.5, W / 3); for (const c of house.userData.colliders ?? []) if (Math.abs(c.pos[0] + e * c.size[0] / 2 - e * W / 2) < 0.05 && c.size[0] > 1.2 && c.size[2] > d * 0.8) { c.size[0] -= in_; c.pos[0] -= e * in_ / 2; }      // what is solid goes back with the wall
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(d, h), o.material), u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); q.position.set(e * (W / 2 - Math.min(0.5, W / 3)), h / 2, 0); q.rotation.y = e * Math.PI / 2; house.add(q);
   });
 }
 
@@ -153,7 +165,9 @@ export function closeStreet(w, x, z, W, yaw, seed = 1, lit = 0.3) {
   const f = framed(w, x, z, yaw), K = w.K, arch = Math.min(W, W > 5 ? 3.4 : W), g = arch - 0.5 > 1.7 ? 1.6 : Math.max(1, arch - 0.6), side = (W - arch) / 2;
   f.add(K.arquillo({ span: arch + 0.04, h: 3.3, depth: 1.1, seed, lit: lit > 0 }), 0, -0.75, 0);
   f.add(K.wall({ w: arch, h: 3.4, t: 0.3, mat: 'cal', zocalo: 'almagra', coping: 'flat', openings: [{ x: 0, w: g, y0: 0, h: 2.45, kind: 'gap' }] }), 0, -1.15, 0); f.add(K.door({ w: g, h: 2.45, kind: 'studded', t: 0.3 }), 0, -1.15, 0);
+  f.box('losa', [W + 0.5, 0.02, 1.5], [0, -0.004, -0.7], 0, { collide: false, edge: false, shadow: false });      // the paving goes on under the arch up to the leaves
+  for (const s of [-1, 1]) f.box('cal', [0.6, 5, 0.4], [s * (W / 2 + 0.28), 2.5, -0.75], 0, { nav: false });      // and the wall reaches into the houses at both sides: they are not always square to the street
   if (side > 0.1) for (const s of [-1, 1]) { f.box('cal', [side + 0.05, 5, 0.5], [s * (arch + side) / 2, 2.5, -0.45]); f.box('almagra', [side + 0.05, 1, 0.56], [s * (arch + side) / 2, 0.5, -0.45], 0, { collide: false }); f.box('albero', [side + 0.1, 0.16, 0.66], [s * (arch + side) / 2, 5.05, -0.45], 0, { collide: false }); }
-  f.blocker([W + 0.4, 8, 0.5], [0, 4, -1.1], 0);
+  f.blocker([arch + 0.1, 3.6, 0.3], [0, 1.8, -1.15], 0); f.blocker([W + 0.4, 4.6, 0.5], [0, 5.7, -0.6], 0);      // the gate itself, and what stands over it: from behind there is no air before the wall
 }
 function inside(ring, x, z) { let r = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; }
