@@ -290,14 +290,14 @@ export default {
         const h = H(g), or = g.actor('ortiz'), pl = g.player, co = g.actor('cortadillo'), pi = g.actor('pipota'); g.music('sigilo'); if (!h.pide) banco(g);
         await g.cine(async () => {
           const cara = () => plano(g, V(24.05, 1.42, 22.2), V(22.9, 1.5, 23.15), { fov: 40, move: [-0.01, 0.01, 0], luz: or }); carril(g, co).teleport(P(23.55, 22.45, -90)); co.teleport(P(23.55, 22.45, -90), -PI / 2); co.faceTo = -PI / 2; co.setPose('ground'); const Zs = h.zapatos ??= zapatos(); Zs.position.set(13.15, 0.02, 23.58); Zs.rotation.y = -1.1; Zs.visible = false; g.world.root.add(Zs);
-          const sombrero = teja(); or.teleport(P(9.2, Z, 90), PI / 2); or.walkTo(P(12.75, 24.05, 90), { speed: 1.7, near: 0.2 }); plano(g, V(13.98, 0.34, 22.95), V(12.85, 0.42, 23.92), { fov: 50, move: [0, 0.01, 0], luz: or }); await g.wait(2.3); Zs.visible = true; g.sfx('step_wood', Zs.position); await g.wait(0.5); or.teleport(P(17.4, 19.75, 90), PI / 2); or.walkTo(P(22.95, 20.6, 0), { speed: 1.35, near: 0.3, wait: false });
+          const sombrero = teja(); or.teleport(P(9.2, Z, 90), PI / 2); or.walkTo(P(12.75, 24.05, 90), { speed: 1.7, near: 0.2 }); plano(g, V(14.05, 0.62, 22.75), V(12.98, 0.22, 23.75), { fov: 50, move: [0, 0.01, 0], luz: or }); await g.wait(2.3); Zs.visible = true; g.sfx('step_wood', Zs.position); await g.wait(0.5); or.teleport(P(17.4, 19.75, 90), PI / 2); or.walkTo(P(22.95, 20.6, 0), { speed: 1.35, near: 0.3, wait: false });
           await tell(g, 'ortiz_dentro', {
             'Buenas noches. Vengo': () => { or.stop(); or.teleport(P(22.85, 23.1, 60), PI / 3); or.faceTo = PI / 3; cara(); },
             '¿Con sal o sin sal?': () => plano(g, V(22.3, 1.55, 24.35), V(23.72, 1.0, 23.62), { fov: 34, move: [0.01, 0, 0], luz: pi }),
             'Con. Que hoy': () => cara(),
             'La Pipota le llena de pipas': () => { sombrero.position.set(0.12, 1.02, 0.42); or.char.root.add(sombrero); sombrero.pipas.visible = true; manos(or, R => { mano(R, 'L', [0.2, 0.98, 0.36], [0.8, -0.8, -0.2], 0.4); mano(R, 'R', [-0.06, 0.96 + 0.05 * abs(sin(g.time * 2.2)), 0.5], [-0.8, -0.6, -0.2], 0.4); }); plano(g, V(22.3, 1.72, 24.3), V(23.45, 0.98, 23.45), { fov: 44, move: [0.01, 0, 0.05] }); (async () => { await g.wait(1.5); for (let i = 0; i < 3; i++) { g.sfx('coin', V(23.2, 0.9, 23.4 + i * 0.4), { vol: 0.8 }); await g.wait(0.75); if (i === 1) { or.stop(); or.walkTo(P(22.72, 24.28, 90), { speed: 0.9, near: 0.15, wait: false }); } } })().catch(() => {}); },
             'Tenga, buena mujer': () => { or.stop(); or.teleport(P(22.72, 24.22, 88), 1.53); or.faceTo = 1.53; g.sfx('coin', V(23.2, 0.9, 24.3)); plano(g, V(22.98, 1.5, 25.5), V(23.2, 1.12, 24.25), { fov: 46, move: [0.01, 0, -0.02], luz: or }); },
-            'Es que acabo de empezar': () => plano(g, V(22.8, 1.12, 25.12), V(23.58, 0.98, 24.3), { fov: 46, move: [0.01, 0, -0.01], luz: pl }),
+            'Es que acabo de empezar': () => plano(g, V(23.0, 1.36, 25.42), V(23.22, 1.0, 24.2), { fov: 38, move: [0.01, -0.01, -0.03], luz: or }),
           });
           manos(or, R => mano(R, 'L', [0.2, 0.98, 0.36], [0.8, -0.8, -0.2], 0.4));
         });
@@ -314,7 +314,7 @@ export default {
               tick(g, 'slip', dt => { if (g.actor('benitez') !== be || fase === 2) return true; const t = g.time - t0; if (t < 1.75) { K.go(lerp(4.2, 14.1, t / 1.75), Z, PI / 2, dt); return; } const u = clamp((t - 1.75) / 1.5), e = 1 - (1 - u) ** 2.2, x = lerp(14.1, 16.1, e); if (be.pose !== 'hurt' && u < 0.32) { be.setPose('hurt'); g.sfx('splash', be.pos, { vol: 0.6 }); g.bark('benitez', '¡Uy!', 1.2); } if (u > 0.3 && be.pose !== 'ground') { be.setPose('ground'); g.sfx('crate', be.pos); g.shake(0.35); } K.go(x, Z + 0.35 * sin(u * 2.6), PI / 2 + 0.7 * e, 0); if (Math.floor(e * 9) !== K.n) { K.n = Math.floor(e * 9); h.suelo.step(x - 0.6, Z + 0.35 * sin(u * 2.6), PI / 2); } if (u >= 1) return true; }); },
             '¡POR LA ORILLA! ¡QUE': () => { mo.face(be.pos); mo.char.act?.('chop'); plano(g, V(17.95, 1.25, 26.35), () => V(mo.vis.x, 1.62, mo.vis.z), { fov: 40, move: [0.01, 0, 0.03], luz: mo }); },
             '¿Por dónde?': () => { be.setPose('ground'); },
-            'Ven pa acá': () => { fase = 2; g.despawn('benitez'); va(g, 'benitez', P(17.75, 20.15, 200), { ya: true }); },
+            'Ven pa acá': () => { fase = 2; g.despawn('benitez'); const b = va(g, 'benitez', P(17.75, 20.0, 215), { ya: true }); plano(g, V(18.85, 1.5, 21.75), V(17.3, 1.42, 19.75), { fov: 42, move: [-0.01, 0, -0.02], luz: g.actor('pipota') }); void b; },
             'Primer misterio': () => { const b = g.actor('benitez'); b.stop(); b.teleport(P(17.6, 19.85, 180), PI); b.faceTo = PI; b.setPose('kneel'); const p = g.actor('pipota'); p.faceTo = 1.4; p.pide = 1; plano(g, V(18.75, 1.3, 21.35), V(17.35, 0.98, 19.6), { fov: 40, move: [-0.02, 0, -0.01], luz: p }); },
             'Espe. Ahora. La escalera': () => plano(g, V(22.35, 1.42, 24.72), V(23.72, 1.12, 24.62), { fov: 44, move: [0.02, 0, 0], luz: g.actor('madeja') }),
           });
@@ -367,7 +367,7 @@ export default {
           espe(g, P(23.5, 19.55, 190)); quieta(g, P(24.0, 19.5, 200)); pon(g, 'monipodio', P(22.95, 20.45, 150)); pon(g, 'cortadillo', P(23.95, 20.75, 190)); pon(g, 'rinconete', P(22.9, 21.7, 160)); g.actor('monipodio').fregona.modo = 'planta'; let sale = null;
           await tell(g, 'postigo_m', {
             'Monipodio las acompaña': () => { g.door('postigo').open(); plano(g, V(23.05, 1.62, 22.9), V(23.7, 1.15, 18.4), { fov: 48, move: [0.02, 0, -0.06] }); },
-            'Madeja se pone como la grana': () => { const m = g.actor('madeja'); plano(g, V(23.5, 1.52, 18.45), () => V(m.vis.x, m.head.y - 0.04, m.vis.z), { fov: 34, move: [0.01, 0, 0.02], luz: m }); m.char.act?.('bow'); },
+            'Madeja se pone como la grana': () => { const m = g.actor('madeja'); plano(g, V(23.5, 1.52, 18.45), () => V(m.vis.x, m.head.y - 0.16, m.vis.z), { fov: 46, move: [0.01, 0, 0.02], luz: m }); m.char.act?.('bow'); },
             'Y antes de que se cierre': () => { espe(g, P(23.5, 15.6, 180)); quieta(g, P(23.9, 16.2, 185)); pl.faceTo = PI; sale = g.walk(P(23.55, 12.4), { r: 0.4 }).catch(() => {}); g.actor('madeja').walkTo(P(23.9, 13.2, 180), { speed: 1.5, wait: false }); pon(g, 'monipodio', P(23.45, 20.3, 180)); pon(g, 'rinconete', P(23.0, 20.9, 60)); plano(g, V(23.5, 1.5, 9.6), V(23.55, 1.2, 18.6), { fov: 34, move: [0, 0, -0.05] }); g.wait(2.6).then(() => g.door('postigo').close()).catch(() => {}); },
           });
           await sale; await g.wait(0.6);

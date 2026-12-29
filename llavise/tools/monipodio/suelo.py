@@ -59,7 +59,7 @@ C = col * brick[..., None] + mc * (1 - brick[..., None]); C *= (.35 + .65 * ao)[
 C = np.clip(C, 0, 1)
 im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 im(C).save(f'{out}/suelo_c.webp', quality=82, method=6)
-im(np.dstack([nx * .5 + .5, ny * .5 + .5, H01])).save(f'{out}/suelo_h.webp', quality=88, method=6)
+im(np.dstack([nx * .5 + .5, ny * .5 + .5, H01])).save(f'{out}/suelo_h.webp', quality=79, method=6)
 
 # ---- the floor as a whole, 8.4 x 7.6 m: 1024 x 928
 w, hh = 1024, 928; yy, xx = np.mgrid[0:hh, 0:w]; X, Y = xx / w * 8.4, yy / hh * 7.6; pad = lambda s, b, lo=1, hi=1e9: noise(1024, b, s, lo, hi)[:hh, :w]
