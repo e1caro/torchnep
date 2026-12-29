@@ -14,9 +14,12 @@ const OFF = /[?&]llano=0/.test(location.search), SIDE = 3.4, HALF = 4, WAYS = 12
 const ours = m => !m.transparent && m.visible !== false;
 /** The squares round the camera, numbered from near to far: what is drawn first hides the rest, and a point that is hidden costs nothing. */
 const SQUARE = new Uint8Array(4 * HALF * HALF); Array.from(SQUARE, (_, i) => i).sort((a, b) => far(a) - far(b)).forEach((q, n) => { SQUARE[q] = n; }); function far(i) { return Math.hypot((i / (2 * HALF) | 0) - HALF + 0.5, i % (2 * HALF) - HALF + 0.5); }
-/** The pieces of the place in the order in which they were made. */
+/** The pieces of the place. */
 function pieces(w) { const L = []; for (const b of w.buckets.values()) if (ours(b.mat)) b.geos.forEach((G, step) => { for (const g of G) L.push({ g, step, mat: b.mat }); }); return L; }
-const sum = L => { let h = 2166136261; for (const { g, step } of L) for (const x of [step, g.attributes.position.count, g.index ? g.index.count : 0]) h = Math.imul(h ^ x, 16777619); return h >>> 0; };
+/** What a piece is known by, whatever was made before it: its material, how fine it is, how many corners, and where the first, the middle and the last of them lie, to 2 cm. The same in tools/llano/guarda.py, mark(). */
+const named = new Map(), cm = v => Math.floor(v * 50 + 0.5), mark = ({ g, step, mat }) => {
+  let h = named.get(mat); if (h === undefined) { h = 2166136261; for (const c of mat.name || mat.type) h = Math.imul(h ^ c.codePointAt(0), 16777619); named.set(mat, h); }
+  const n = g.attributes.position.count, a = g.attributes.position.array; for (const x of [step, n, g.index ? g.index.count : 0]) h = Math.imul(h ^ x, 16777619); for (const i of [0, n >> 1, n - 1]) for (let k = 0; k < 3; k++) h = Math.imul(h ^ cm(a[i * 3 + k]), 16777619); return h >>> 0; };
 const ring = d => { let r = 0; while (r < RINGS.length && d > RINGS[r] ** 2) r++; return r; };
 class Stretches { constructor(n) { this.at = new Int32Array(n); this.count = new Int32Array(n); this.n = this.sum = 0; } put(i, n) { const k = this.n; if (k && this.at[k - 1] + this.count[k - 1] * 4 === i * 4) this.count[k - 1] += n; else { this.at[k] = i * 4; this.count[k] = n; this.n++; } this.sum += n; } clear() { this.n = this.sum = 0; } }
 
@@ -29,9 +32,12 @@ export class Llano {
   }
   constructor(place, H, part) { this.place = place; this.H = H; this.part = part; this.spot = -1; this.teams = []; this.lost = new Map(); }
 
-  /** Takes the pieces it knows out of the hands of js/world.js. False when they are not the ones the file was made from. */
+  /** Takes the pieces it knows out of the hands of js/world.js, and leaves there those it does not (a shutter that came out with two corners more). False when too many are not the ones the file was made from. */
   take(w) {
-    const L = pieces(w), H = this.H; if (sum(L) !== H.key) { console.warn(`llano: assets/llano/${this.place}.bin was made from other pieces (${H.units} then, ${L.length} now): node tools/llano.mjs`); return false; }
+    const L = pieces(w), H = this.H, N = H.pieces, at = new Int32Array(N), known = new Map(); named.clear(); L.forEach((x, i) => { const k = mark(x), q = known.get(k); if (q) q.push(i); else known.set(k, [i]); });
+    const marks = new Uint32Array(this.part.marks.slice().buffer); let gone = 0; for (let i = 0; i < N; i++) { at[i] = known.get(marks[i])?.shift() ?? -1; if (at[i] < 0) gone++; }
+    const fresh = new Set(), rm = this.part.rest; let hid = 0; for (let i = 0; i < rm.length;) { let d = 0, s = 1, c; do { c = rm[i++]; d += (c & 127) * s; s *= 128; } while (c > 127); known.get(hid += d)?.shift(); } for (const q of known.values()) for (const i of q) fresh.add(L[i].g);
+    this.odd = [fresh.size, gone]; if (fresh.size + gone) { const bad = fresh.size + gone > H.units / 20; console[bad ? 'warn' : 'info'](`llano: assets/llano/${this.place}.bin was made from other pieces (${gone} are gone and ${fresh.size} are new, of ${H.units}): node tools/llano.mjs`); if (bad) return false; }
     const read = k => { const b = this.part[k]; let i = 0; return () => { let v = 0, s = 1, c; do { c = b[i++]; v += (c & 127) * s; s *= 128; } while (c > 127); return v; }; }, sig = v => v & 1 ? -(v + 1) / 2 : v / 2, K = H.kinds, M = H.measures;
     // the kinds: their corners, their bunches at each measure, their lists of triangles
     const nc = new Uint32Array(K + 1), kinds = read('kinds'); for (let k = 0; k < K; k++) nc[k + 1] = nc[k] + kinds(); const pick = new Uint32Array(nc[K]), pk = read('pick'); for (let k = 0; k < K; k++) { let v = 0; for (let i = nc[k]; i < nc[k + 1]; i++) pick[i] = v += sig(pk()); }
@@ -39,9 +45,10 @@ export class Llano {
     const index = this.index = new Uint16Array(nt), src = this.part.index; let from = 0, to = 0; const piece = new Uint32Array(180000), all = new Uint32Array(nt); H.lists.forEach(n => { const c = Math.min(180000, nt - to); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(piece.buffer, 0, c * 4), c, 4, src.subarray(from, from + n)); all.set(piece.subarray(0, c), to); from += n; to += c; });
     for (let k = 0; k < K; k++) { for (let i = this.start[first[k * M]], e = this.start[first[(k + 1) * M]]; i < e; i++) index[i] = all[i] - nc[k]; }
     // the pieces: their corners
-    const N = H.pieces, rp = read('pieces'), at = new Uint32Array(N); let v = 0; for (let i = 0; i < N; i++) at[i] = v += rp(); const kind = this.kind = new Uint16Array(N); for (let i = 0; i < N; i++) kind[i] = rp(); const V = H.corners, P = this.P = new Float32Array(V * 3), Nn = new Int8Array(V * 4), U = new Float32Array(V * 2), C = new Uint8ClampedArray(V * 4).fill(255);   // clamped: some whites are whiter than white
+    const rp = read('pieces'); let v = 0; const kind = this.kind = new Uint16Array(N); for (let i = 0; i < N; i++) kind[i] = rp(); const V = H.corners, P = this.P = new Float32Array(V * 3), Nn = new Int8Array(V * 4), U = new Float32Array(V * 2), C = new Uint8ClampedArray(V * 4).fill(255);   // clamped: some whites are whiter than white
     const own = this.own = new Uint32Array(N + 1), bun = this.bun = new Uint32Array(N + 1), box = this.box = new Float32Array(N * 6), mats = this.mats = new Map(); this.mat = new Uint16Array(N); this.twins = []; v = 0;
     for (let i = 0; i < N; i++) {
+      if (at[i] < 0) { v += nc[kind[i] + 1] - nc[kind[i]]; bun[i + 1] = bun[i] + first[(kind[i] + 1) * M] - first[kind[i] * M]; box.fill(1e6, i * 6, i * 6 + 6); this.mat[i] = 0; continue; }   // nothing: all its corners in one place
       const { g, mat } = L[at[i]], k = kind[i], A = g.attributes, p = A.position.array, n = A.normal.array, u = A.uv.array, c = A.color?.array; own[i] = v; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
       for (let j = nc[k]; j < nc[k + 1]; j++, v++) { const s = pick[j] * 3, x = p[s], y = p[s + 1], z = p[s + 2], t = v * 3, q = v * 4; P[t] = x; P[t + 1] = y; P[t + 2] = z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; Nn[q] = Math.round(n[s] * 127); Nn[q + 1] = Math.round(n[s + 1] * 127); Nn[q + 2] = Math.round(n[s + 2] * 127); U[v * 2] = u[pick[j] * 2]; U[v * 2 + 1] = u[pick[j] * 2 + 1]; if (c) { C[q] = c[s] * 255; C[q + 1] = c[s + 1] * 255; C[q + 2] = c[s + 2] * 255; } }
       box.set([x0, y0, z0, x1, y1, z1], i * 6); bun[i + 1] = bun[i] + first[(k + 1) * M] - first[k * M]; let m = mats.get(mat); if (m === undefined) mats.set(mat, m = mats.size); this.mat[i] = m; if (g.twin) this.twins.push({ o: g.twin, i });
@@ -56,7 +63,7 @@ export class Llano {
     // the boxes of air seen from each spot: what changes from one to the next, as lengths of what is alike and what is not
     if (H.air) { const [nx, ny, nz] = H.air.n, nb = Math.ceil(nx * ny * nz / 8) * 8, rd = read('air'); let left = rd(), bit = 0; const B = new Uint8Array(nb / 8); this.airs = []; for (let s = 0; s < R; s++) { let i = 0; while (i < nb) { while (left === 0) { left = rd(); bit ^= 1; } const m = Math.min(left, nb - i); if (bit) for (let k = i; k < i + m; k++) B[k >> 3] ^= 1 << (k & 7); i += m; left -= m; } this.airs.push(B.slice()); } }
     this.seen = bytes.slice(0, e); this.data = { P, N: Nn, U, C }; this.part = null;
-    for (const [key, b] of w.buckets) if (ours(b.mat)) { for (const G of b.geos) { for (const g of G) g.dispose(); G.length = 0; } w.buckets.delete(key); }
+    for (const [key, b] of w.buckets) if (ours(b.mat)) { b.geos = b.geos.map(G => G.filter(g => fresh.has(g) || g.dispose())); if (!b.geos.some(G => G.length)) w.buckets.delete(key); }
     return true;
   }
 
