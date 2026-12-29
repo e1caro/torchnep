@@ -51,7 +51,7 @@ async function start(saved) {
     ui.boot(0.74, 'Afinando el órgano'); await tick();
     try { audio = eng.audio = (await import('./audio.js')).audio; } catch (e) { console.warn('no audio', e); }
     if (audio) { // names the scripts use for sounds the composer filed under another name
-      const AKA = { alert_q: 'lost', orange_hit: 'splat', pickup: 'pick_orange', duende: 'coin', tile: 'tile_get', key: 'key_jingle', candil_on: 'spark', candil_off: 'ui_back', door_open: 'door_creak', door_close: 'door_slam', lock_slip: 'pin_fail', lock_set: 'pin_set', page: 'ui_move', phone: 'bell_small', flute: 'chiflo' };
+      const AKA = { alert_q: 'lost', orange_hit: 'splat', pickup: 'pick_orange', duende: 'coin', tile: 'tile_get', key: 'key_jingle', candil_on: 'spark', candil_off: 'ui_back', door_open: 'door_creak', door_close: 'door_slam', gate_creak: 'door_creak', lock_slip: 'pin_fail', lock_set: 'pin_set', page: 'ui_move', phone: 'bell_small', flute: 'chiflo' };
       const sfx0 = audio.sfx.bind(audio); audio.sfx = (n, o) => sfx0(audio.sounds?.includes(n) ? n : (AKA[n] ?? n), o); }
     const [{ Actors }, { StoryBook }, { Game }, { makeCharacter }] = await Promise.all([import('./actors.js'), import('./story.js'), import('./game.js'), import('./chars.js')]);
     eng.actors = new Actors(eng); eng.story = new StoryBook(eng);
