@@ -50,7 +50,7 @@ def aljuba(C):
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - 1.035) < .022), 0] = .93; return o   # where the sash goes
     from hace import pesos_falda
     G.meta = dict(capas=['madeja_sudadera', 'madeja_zaraguelles'], color=(.09, .11, .35), dobladillo=['bajo', 'puno', 'filo'], propio0=True, tope0=.008, cae=240, goma=goma, sobre=.0035, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=2, pesos=siglo17.pesos_abierto(1.00, .86, 1.00, .84, **{'del': .88}), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, 0, suave(1.00, .78, B['X'][:, 1])),
-        telas=[tj(('lana', ANIL)), tj(('saten', ORO))], niveles=[(.018, .026), (.045, .065), (.090, .120)]); return G
+        telas=[tj(('lana', ANIL)), tj(('saten', ORO))], niveles=[(.018, .026), (.045, .065), (.090, .120)], mueve=lambda k, X: X + np.c_[(1 if k.endswith('_i') else -1) * .026 * suave(.62, .36, X[:, 1]) * suave(.17, .02, np.abs(X[:, 0])), np.zeros((len(X), 2))] if k[:3] == 'del' else X); return G     # the fronts do not lie one on the other: the game would take their hems for sewn together
 
 
 def sudadera(C):
@@ -93,7 +93,7 @@ def zaraguelles(C):
     for n in pz: G.cose(f'{n}_i.tiro', f'{n}_d.tiro')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[y > .982, 0] = .74; o[y < .160, 0] = .46; return o
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .6
-    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_aljuba(.17); G.meta.update(capa=1, mueve=enjuta(C, .108, .42, .60), oculta=lambda k, X: f(X) if k[:3] == 'tra' else np.full(len(X), -.1)); return G     # the front stays whole: the open coat shows it at every step
+    G.vista = pz; G.meta = dict(capas=[], color=(.62, .57, .44), dobladillo=['bajo'], cae=220, goma=goma, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(('lino', 'b7ab8c'))]); from remata import enjuta; f = bajo_aljuba(0); G.meta.update(capa=1, mueve=enjuta(C, .108, .42, .60), cortada=True, oculta=lambda k, X: f(X) - (.17 if k[:3] == 'tra' else np.interp(X[:, 1], [.72, .80, .92], [.60, .19, .080]))); return G     # the front stays whole from the hip down: the open coat shows it at every step
 
 
 def manto(C):

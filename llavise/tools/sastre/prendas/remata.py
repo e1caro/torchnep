@@ -60,7 +60,7 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None, con=()):   # m
         os.makedirs(f'{sale}/{nombre}', exist_ok=True); oc = np.full(len(p), -1, np.float32); cp = np.zeros(len(p), np.float32)   # for the second half: what is hidden, and how far out each point lies
         for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = (lambda a: np.where(a, 1, -1) if a.dtype == bool else a)(np.asarray(g.meta['oculta'](k0, B['X'][m]))) if 'oculta' in g.meta else -1; ca = g.meta.get('capa', 0); cp[m] = ca if not callable(ca) else ca(k0, B['X'][m]) if ca.__code__.co_argcount > 1 else ca(k0)
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); np.array([noms.index(k) for k in p], np.uint8).tofile(f'{sale}/{nombre}/{zona.i}_pieza.bin'); open(f'{sale}/{nombre}/piezas.txt', 'w').write(' '.join(noms)); zona.i += 1; return o
-    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, cosido=[[chr(97 + i) + '_', chr(97 + j) + '_'] for i, g in enumerate(Gs) for j, h in enumerate(Gs) if g.meta.get('cosido') == h.n], pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
+    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, cosido=[[chr(97 + i) + '_', chr(97 + j) + '_'] for i, g in enumerate(Gs) for j, h in enumerate(Gs) if g.meta.get('cosido') == h.n], pies=tl_(media) if media else None, cortada=any(g.meta.get('cortada') for g in Gs)), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
     if any('dens' in g.meta for g in Gs): G.meta['dens'] = lambda k: de[k][0].meta['dens'](de[k][1]) if 'dens' in de[k][0].meta else (lambda P: np.ones(len(P)))   # finer where a garment asks for it
     if manda is None and len(Gs) == 1: manda = 0
@@ -142,7 +142,7 @@ def ajusta(D, T, pz, q, i, debajo=False):
 
 def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
-    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, fle, pie, cos = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'), bot.get('cosido', []); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); cortada = bot.get('cortada'); bot, par, fle, pie, cos = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'), bot.get('cosido', []); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
     fina = dict(np.load(d.rstrip('/\\') + '.npz'))
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp, pz = r('oculta', np.float32, 1), r('capa', np.float32 if os.path.getsize(f'{d}/{i}_capa.bin') == os.path.getsize(f'{d}/{i}_oculta.bin') else np.uint8, 1).astype(np.float32), r('pieza', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
@@ -178,6 +178,7 @@ def remata(d):
         if pie is not None: import zapatos; T = zapatos.pies(D, T, i, meta['huesos'], liso, R, pie)
         for k, v in D.items(): v.tofile(f'{d}/{i}_{k}.bin')
         T.astype(np.uint32).tofile(f'{d}/{i}_idx.bin'); nv.update(puntos=len(D['pos']), triangulos=len(T)); print(f"   level {i}: {len(D['pos'])} points {len(T)} triangles, with {len(bot) if i < 2 else 0} buttons; inside the fine cloth at most (99 %) {aj[0] * 1000:.1f} mm, now {aj[1] * 1000:.1f}")
+    if cortada: meta['cortada'] = True     # what is hidden was cut here: the game cuts no more of it (mete.mjs must hand the mark on)
     json.dump(meta, open(d + '/meta.json', 'w'))
 
 
