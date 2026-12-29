@@ -144,7 +144,7 @@ function decks(w, list, dry) {
     if (d.rope === false) continue; const n = max(1, Math.round(L / 2.6));
     for (const o of [-1, 1]) {
       const ok = t => { const [x, z] = P(t, o * (W / 2 + 0.1)); return !on(x, z, d, 0.3) && !dry(x, z) && !broken(t); };
-      for (let i = 0; i <= n; i++) { const t = L * i / n, [x, z] = P(t, o * (W / 2 + 0.05)); if (!left(t) && !on(x, z, d, 0.12) && !(i === n && q.s + L < d.p.length)) w.box('madera', [0.13, 0.95 - BED + R.range(-0.05, 0.08), 0.13], [x, (0.95 + BED) / 2, z], rot + R.range(-8, 8), { collide: false }); if (i < n && ok(t + L / n / 2) && ok(t + 0.3) && ok(t + L / n - 0.3)) for (const [u, sag] of [[0.25, 0.05], [0.75, 0.05]]) { const [rx, rz] = P(t + L / n * u, o * (W / 2 + 0.05)); w.box('cuerda', [0.035, 0.035, L / n / 2 + 0.02], [rx, 0.86 - sag, rz], rot, { collide: false, tilt: [(u < 0.5 ? 1 : -1) * 0.075, 0], shadow: false }); } }
+      for (let i = 0; i <= n; i++) { const t = L * i / n, [x, z] = P(t, o * (W / 2 + 0.05)); const post = !left(t) && !on(x, z, d, 0.12) && !(i === n && q.s + L < d.p.length), up = post ? R.range(-0.05, 0.08) : 0, l = L / n, tie = i < n && ok(t + l / 2) && ok(t + 0.3) && ok(t + l - 0.3), k = (i * 5 + (o > 0 ? 2 : 0) + Math.round(L)) % 7, fall = 0.07 + 0.012 * k; if (post) R.range(-8, 8); if (post || tie) w.add(w.P.tramo({ h: 0.95 + up, pie: BED, seed: k, post, rope: tie ? [[0, 0.86, 0], [0, 0.86 - fall * 0.75, l * 0.25], [0, 0.86 - fall, l * 0.5], [0, 0.86 - fall * 0.75, l * 0.75], [0, 0.86, l]] : null }), x, z, rot); }
       let f = null; for (let t = 0; t <= L + 0.01; t += 0.4) { const g = t < L - 0.1 && ok(t + 0.2); if (g && f == null) f = t; if (!g && f != null) { const [x, z] = P((f + t) / 2, o * (W / 2 + 0.08)); w.blocker([0.16, 1.3, t - f + 0.1], [x, 0.7, z], rot, { nav: false }); f = null; } }
     }
     for (const g of d.gap ?? []) for (const e of g) { const t = e - q.s; if (t > 0 && t < L) { const [x, z] = P(t + (e === g[0] ? 0.12 : -0.12), 0); w.blocker([W, 1.3, 0.16], [x, 0.7, z], rot, { nav: false }); w.box('madera', [W, 0.12, 0.08], [x, 0.75, z], rot, { collide: false }); } }
@@ -159,12 +159,13 @@ function hump(w, x, z, rot, half, rise, W) {
     const a = -half + 2 * half * i / n, b = a + 2 * half / n, y0 = Y(a), y1 = Y(b), L = hypot(b - a, y1 - y0), k = atan2(y1 - y0, b - a), m = (a + b) / 2, y = (y0 + y1) / 2, [mx, mz] = at(m, 0);
     w.addBox([W, 0.14, L + 0.05], [mx, y - 0.07 * cos(k), mz], r, [-k, 0, 0]);      // what holds you
     for (const o of [-1, 1]) {
-      const [ex, ez] = at(m, o * (W / 2 - 0.12)), [rx, rz] = at(m, o * (W / 2 + 0.05)), [bx, bz] = at(m, o * (W / 2 + 0.08)); w.box('madera', [0.12, 0.2, L + 0.03], [ex, y - 0.15, ez], rot, { collide: false, tilt: [-k, 0] });
-      w.box('cuerda', [0.035, 0.035, L], [rx, y + 0.8 - 0.05 * (i % 2), rz], rot, { collide: false, shadow: false, tilt: [-k, 0] }); w.blocker([0.16, 1.4, L + 0.1], [bx, y + 0.65, bz], rot, { nav: false });
+      const [ex, ez] = at(m, o * (W / 2 - 0.12)), [bx, bz] = at(m, o * (W / 2 + 0.08)); w.box('madera', [0.12, 0.2, L + 0.03], [ex, y - 0.15, ez], rot, { collide: false, tilt: [-k, 0] });
+      w.blocker([0.16, 1.4, L + 0.1], [bx, y + 0.65, bz], rot, { nav: false });
     }
   }
   for (let t = -half + 0.14, i = 0; t < half; t += 0.3, i++) { const k = atan2(Y(t + 0.1) - Y(t - 0.1), 0.2), [px, pz] = at(t, 0); w.box(i % 4 ? 'madera' : 'maderaClara', [W + 0.1, 0.05, 0.26], [px, Y(t) - 0.02, pz], rot, { collide: false, shadow: false, tilt: [-k, 0] }); }
-  for (const t of [-half, -half * 0.62, half * 0.62, half]) for (const o of [-1, 1]) { const [px, pz] = at(t, o * (W / 2 + 0.05)), y = Y(t) + 0.95; w.box('madera', [0.15, y - BED, 0.15], [px, (y + BED) / 2, pz], rot, { collide: false }); }
+  // the stakes and their rope; the two in the middle stand on the boards, so that the boat has room below
+  [-1, -0.62, -0.21, 0.21, 0.62, 1].forEach((f, i, F) => { const t = f * half, e = i < 5 ? (F[i + 1] - f) * half : 0, y = Y(t); for (const o of [-1, 1]) { const [px, pz] = at(t, o * (W / 2 + 0.05)); w.add(w.P.tramo({ h: y + 0.95, pie: abs(f) < 0.5 ? y - 0.16 : BED, seed: i + (o > 0 ? 3 : 0), lash: y + 0.86, rope: e ? [0, 0.25, 0.5, 0.75, 1].map(u => [0, Y(t + e * u) + 0.86 - 0.28 * u * (1 - u), e * u]) : null }), px, pz, rot); } });
   for (const t of [-half * 0.62, half * 0.62]) { const [px, pz] = at(t, 0); w.box('madera', [W, 0.14, 0.14], [px, Y(t) - 0.32, pz], rot, { collide: false }); }
 }
 
@@ -353,7 +354,7 @@ export default {
     for (const [x, z] of [[28.6, -98.6], [28.4, -109.4], [16.8, -29.5], [-35, -49.5], [-37.6, -59.5], [-36, -20], [-36, 6], [14.6, 12], [-15.8, 18.5], [4, 16], [-34, -96], [33, -72], [-38, -130], [34, -135], [-39, -167], [36, -168], [-40, -205], [33, -205], [-41, -245], [36, -262], [-41, -290], [34, -300], [-41, -330], [-41, -365], [24, -352], [-24, -390], [-3, -388]]) if (!onDeck(x, z, null, 0.6)) post(x, z, 0);
     post(5.6, -86.2); post(-13.6, -155.2); post(5, -295);
     // on the avenue, a lantern on every other tree: low, warm, two by two towards the columns
-    for (let z = -27; z > -148; z -= 22) for (const s of [-1, 1]) { const x = AX + s * 1.42; put('madera', [0.12, 2.5, 0.12], [x, 1.15, z], 0); put('hierro', [0.5, 0.05, 0.05], [x - s * 0.2, 2.35, z]); w.add(P.farol({ kind: 'hanging' }), x - s * 0.02, z, 0, 0.0); }
+    for (let z = -27; z > -148; z -= 22) for (const s of [-1, 1]) { const x = AX + s * 1.42; w.add(P.posteBrazo({ h: 3, pie: BED }), x, z, s > 0 ? 0 : 180); w.add(P.farol({ kind: 'hanging' }), x + s * 0.46, z, 0, 2.85); }
 
     // ---------- the eve of the feast, on the west bank and before the columns ----------
     const kinds = ['fruta', 'ceramica', 'telas', 'perdidos', 'llaves', 'antiguedades'];
@@ -371,9 +372,9 @@ export default {
     w.add(U.fountain({ kind: 'patio' }), 9.5, -291, 0); w.point('fuente', 6.9, -291.4, null, 90);
 
     // ---------- the sereno's hut ----------
-    { const x = -5.6, z = -160.4, Y = 0; w.box('maderaClara', [3.4, 2.2, 0.14], [x, 1.1, z - 1.3]); w.box('maderaClara', [0.14, 2.2, 2.6], [x + 1.63, 1.1, z]); for (const o of [-1.2, 1.2]) w.box('maderaClara', [1.0, 2.2, 0.14], [x + o, 1.1, z + 1.3]); w.box('maderaClara', [0.14, 2.2, 1.0], [x - 1.63, 1.1, z - 0.8]); w.box('maderaClara', [0.14, 2.2, 0.7], [x - 1.63, 1.1, z + 0.95]); put('maderaClara', [0.14, 0.9, 1.0], [x - 1.63, 0.45, z + 0.1]); w.blocker([0.14, 2, 1], [x - 1.63, 1, z + 0.1]); w.blocker([1.4, 2.2, 0.14], [x, 1.1, z + 1.3]);
-      put('madera', [1.34, 2.05, 0.08], [x, 1.02, z + 1.27]); put('hierro', [0.05, 0.16, 0.05], [x + 0.5, 1.05, z + 1.34]); const g = new THREE.Group(), n = 26, p = [], u = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, r = 2.75 + (i % 3) * 0.07, r2 = 2.75 + ((i + 1) % 3) * 0.07; quad(p, u, [0.12 * cos(a), 1.9, 0.12 * sin(a)], [0.12 * cos(b), 1.9, 0.12 * sin(b)], [r2 * cos(b), -0.25 - (i % 2) * 0.05, r2 * sin(b)], [r * cos(a), -0.2 - (i % 2) * 0.05, r * sin(a)], [i / 6, 2], [(i + 1) / 6, 2], [(i + 1) / 6, 0], [i / 6, 0]); } const th = new THREE.Mesh(geo(p, u), M.cuerda); g.add(th); w.add(g, x, z, 0, 2.25);
-      put('madera', [1.7, 0.08, 0.42], [x - 0.2, 0.46, z + 1.95]); for (const o of [-0.7, 0.7]) put('madera', [0.1, 0.44, 0.36], [x - 0.2 + o, 0.22, z + 1.95]); w.blocker([1.7, 0.5, 0.4], [x - 0.2, 0.25, z + 1.95]); put('madera', [0.045, 2.3, 0.045], [x + 1.35, 1.12, z + 1.52], 0, { tilt: [0.12, 0] }); put('hierro', [0.09, 0.34, 0.02], [x + 1.35, 2.38, z + 1.37], 0); w.add(P.farol({ kind: 'wall' }), x - 1.0, z + 1.4, 0, 0); if (P.llavero) w.add(P.llavero({ n: 13 }), x + 0.95, z + 1.4, 0, 1.5); w.add(P.barril({}), x + 2.3, z + 0.8, 0); w.add(P.cantaro({ kind: 'botijo', seed: 4 }), x + 2.3, z + 0.8, 40, 0.92);
+    { const x = -5.6, z = -160.4, Y = 0; for (const [s, p] of [[[3.4, 2.2, 0.14], [x, 1.1, z - 1.3]], [[0.14, 2.2, 2.6], [x + 1.63, 1.1, z]], [[1, 2.2, 0.14], [x - 1.2, 1.1, z + 1.3]], [[1, 2.2, 0.14], [x + 1.2, 1.1, z + 1.3]], [[0.14, 2.2, 1], [x - 1.63, 1.1, z - 0.8]], [[0.14, 2.2, 0.7], [x - 1.63, 1.1, z + 0.95]]]) w.blocker(s, p); w.blocker([0.14, 2, 1], [x - 1.63, 1, z + 0.1]); w.blocker([1.4, 2.2, 0.14], [x, 1.1, z + 1.3]);
+      w.add(P.garita(), x, z);
+      w.add(P.tablero({ L: 1.7, d: 0.42, h: 0.5 }), x - 0.2, z + 1.95); w.blocker([1.7, 0.5, 0.4], [x - 0.2, 0.25, z + 1.95]); { const q = new THREE.Group(), c = P.chuzo(); c.rotation.x = -0.26; q.add(c); w.add(q, x + 1.3, z + 2.52); } w.add(P.farol({ kind: 'wall' }), x - 1.42, z + 1.375, 0, 1.15); if (P.llavero) w.add(P.llavero({ n: 13 }), x + 0.95, z + 1.4, 0, 1.5); w.add(P.barril({}), x + 2.3, z + 0.8, 0); w.add(P.cantaro({ kind: 'botijo', seed: 4 }), x + 2.3, z + 0.8, 40, 0.92);
       w.point('sereno', x - 1.6, z + 3.2, null, 20); w.point('garita', x, z + 3.4, null, 180); }
 
     // ---------- boats ----------
@@ -415,7 +416,7 @@ export default {
 
     // ---------- the cordon of the Office across the east bank ----------
     // The dry way round to the columns is shut, so whoever comes by Niño Perdido needs the sereno's boat.
-    { const z = -64, x0 = xe(z) - 1.2, x1 = 39.5, n = Math.round((x1 - x0) / 2.3), d = (x1 - x0) / n; for (let i = 0; i <= n; i++) { const x = x0 + i * d; put('madera', [0.13, 1.25, 0.13], [x, 0.62, z]); put('bronce', [0.17, 0.09, 0.17], [x, 1.28, z]); put('madera', [0.5, 0.09, 0.5], [x, 0.045, z]); if (i < n) for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9; put('hierro', [d / 9 * 1.12, 0.05, k % 2 ? 0.03 : 0.07], [x + t * d, 1.05 - 1.3 * t * (1 - t), z], 0, { tilt: [0, 0], shadow: false }); } }
+    { const z = -64, x0 = xe(z) - 1.2, x1 = 39.5, n = Math.round((x1 - x0) / 2.3), d = (x1 - x0) / n; for (let i = 0; i <= n; i++) { const x = x0 + i * d; w.add(P.mojon({ seed: i }), x, z); if (i < n) w.add(P.cadena({ L: d - 0.19, sag: 0.31 }), x + 0.095, z, 0, 1.05); }
       w.blocker([x1 - x0 + 1, 3, 0.3], [(x0 + x1) / 2, 1.5, z]); const m = (x0 + x1) / 2 + d / 2; w.box('madera', [2.0, 0.9, 0.06], [m, 1.25, z + 0.1], 0, { collide: false }); w.sign('Cerrado por el Santo Oficio', m, 1.25, z + 0.06, 180, { w: 1.86, h: 0.72, style: 'madera' }); }
 
     // ---------- people, places ----------
