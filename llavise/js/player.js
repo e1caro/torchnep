@@ -217,6 +217,12 @@ export class CameraRig {
   }
   show() { if (this.hid) { this.hid = false; this.eng.player.char.root.visible = true; } }
 
+  /** The last word on a picture while somebody talks, set by hand or chosen by js/encuadre.js: when the edge would cut the head of somebody in it, the camera looks up a little, as much as it takes. */
+  crowns(c, dt) {
+    const S = this.eng.story, P = S?.pair; let need = 0; if (P && this.eng.gfx.subject) { const cam = this.cam; cam.updateMatrixWorld(); for (const a of [this.eng.player, ...this.eng.actors.list]) { if (a.hidden || !a.vis || (a !== P.who && a !== P.other && (a.isFolk || a.vis.distanceTo(P.who.vis) > 4))) continue; const h = a.head.clone(); if (h.distanceTo(cam.position) > 9) continue; const f = h.clone(); f.y -= 0.42; f.project(cam); h.y += 0.16; h.project(cam); if (h.z < 1 && Math.abs(h.x) < 0.95 && f.y < 0.8 && h.y > 0.9 && h.y < 1.45) need = Math.max(need, h.y - 0.9); } }
+    c.up = c.t < 0.05 ? need : damp(c.up ?? 0, need, 8, dt); if (c.up > 0.002) this.cam.rotateX(Math.atan(c.up * Math.tan(this.cam.fov * Math.PI / 360)));
+  }
+
   update(dt, player, input) {
     const cam = this.cam, eng = this.eng;
     if (this.mode === 'cine' && this.cine) {
@@ -225,7 +231,7 @@ export class CameraRig {
       if (c.move) from.addScaledVector(c.move, c.dur ? Math.min(c.t, c.dur) : c.t);
       if (this.fresh) { this.pos.copy(from); this.tgt.copy(to); this.fresh = false; } else { this.pos.lerp(from, 1 - Math.exp(-6 * dt)); this.tgt.lerp(to, 1 - Math.exp(-8 * dt)); }
       cam.position.copy(this.pos); cam.lookAt(this.tgt); this.fov = damp(this.fov, c.fov, 8, dt);
-      if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); this.lift(dt); return;
+      if (cam.fov !== this.fov) { cam.fov = this.fov; cam.updateProjectionMatrix(); } this.crowns(c, dt); eng.gfx.setFocus?.(this.pos.distanceTo(this.tgt)); this.lift(dt); return;
     }
     eng.gfx.setFocus?.(null);
     const aim = this.aim = damp(this.aim, player.aiming ? 1 : 0, 10, dt), want = lerp(this.dist, 2.3, aim) * (1 + Math.max(0, this.pitch) * 0.25);
