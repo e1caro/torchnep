@@ -1,9 +1,9 @@
 # Meshes, and what a phone draws of the world (stream `mallas`): where it stands
 
-**On high and ultra.** Buildings, mouldings, arches, railings and stones are rounder (js/kit.js, fino.js, monu*.js, cantos.js, forja.js). Views measured on high gain 5 to 35 % of triangles with about the same draws. A part has a fine and a plain version (`twofold`, js/fino.js); the densest step is for ultra only.
+**On high and ultra.** Buildings, mouldings, arches, railings and stones are rounder (js/kit.js, fino.js, monu*.js, cantos.js, forja.js). Views measured on high gain 3 to 38 % of triangles with about the same draws. A part has a fine and a plain version (`twofold`, js/fino.js); the densest step is for ultra only.
 
 **On the lowest setting.** The still world is drawn from a list worked out beforehand (`assets/llano/<place>.bin`, js/llano.js; how it is made: `tools/llano.mjs`, llavise/ENGINE.md; a new place: handoff/rendimiento/LISTAS.md). All the places have one but puertareal (ch12), where rays are cast on what is drawn.
-Never more than 45 draws of the still world. The 80 thousand triangles that were the goal are passed in the worst corners of ch03, ch03b, ch06, ch07, ch10 and ch11 (up to 105 thousand); the middle of all places is 9 to 44 thousand.
+Never more than 34 draws of the still world (the goal was 45). The 80 thousand triangles that were the goal are passed in the worst corners of ch03, ch03b, ch06, ch07, ch10 and ch11 (up to 105 thousand); the middle of all places is 9 to 44 thousand.
 
 **Memory.** Pictures and the relief that a canvas paints are squeezed in the card (js/prensa.js), pictures from files are ASTC (js/astc.js), and pieces that nobody can reach are not built (js/alcance.js).
 
