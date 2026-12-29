@@ -6,9 +6,9 @@ the thirteen existing scripts, the Alameda (`ch03b`), then the other new chapter
 
 **Chapters 8 to 12, the epilogue, and the new 8b, 10b and 10c are written** (branch `llavise-historia-b`): ink, compiled
 json, codex and the strings of their chapter scripts. **ch08b is built and plays** (29 December, branch
-`llavise-caridad`, see the end of 6.3). What is still to be built, as far as that branch knows: the levels and scripts of ch10b and
-ch10c (`CH10B.md`, `CH10C.md` in this folder) and the hooks of the encounters (`HOOKS_B.md`).
-`js/codex.js` does not import `ch10b.js` and `ch10c.js` there yet. New since section 6: the flag `albaran` (ch10
+`llavise-caridad`, see the end of 6.3). **ch10c is built and plays** (29 December, branch `llavise-estacion`, see the end of 6.5).
+What is still to be built, as far as that branch knows: the level and script of ch10b (`CH10B.md` in this folder) and the hooks of the
+encounters (`HOOKS_B.md`). `js/codex.js` does not import `ch10b.js` there yet. New since section 6: the flag `albaran` (ch10
 `carcel`, read in ch10b) and a third value of `tren`, `"carmen"`. Section 1 describes the files as they were before this.
 
 
@@ -790,6 +790,24 @@ frame. 8. `correo` the choice: sets `tren` ("carta" | "aviso" | ""). 9. `archivo
 
 **New flag:** `tren`. "carta": the Lagarto, freed of 766 years of putting it off, weeps differently in
 ch12. "aviso": in the shut ending Madeja's mother is among the first through the gate.
+
+**Built (29 December 2026).** Level `js/districts/estacion.js` (with `estacion_piezas.js`, the trains and the props), script
+`js/chapters/ch10c.js` (with `ch10c_gente.js`, who wears what), ten beats: `anden0 tablon ventanillas cerrado cantina vapor
+enclavamiento correo archivo medianoche`. What makes the pieces is in `tools/estacion/`. Emblem place 17 (16 is left empty for
+ch10b), plates `assets/placas/ch10c.webp` and `ch10c_v.webp`, the place `estacion` on the map. No ink line changed.
+- Optional: Paqui's stall, Fígaro (`figaro1`), Borrow (`jorgito`), the trunk of the left luggage (a lock, three duendes).
+- Whoever is caught in the steam comes back to the last platform won (flag `c10c_paso`: 1, 2; 3 when it is over).
+- Checked: the test player goes through it on low touch and on high at speed 8, no warps, no errors; every beat starts by itself; a
+  picture of every line of every beat has been seen on high, and of four beats on low; the three choices of the mail; caught in
+  the steam after the first and the second platform; `recorre_story` clean.
+- `suelos.mjs` still names the trestle of the way up (behind its chain), edges of the sand and tops of things nobody can reach;
+  `vacios.mjs` names two places at the water's edge of the canal (-12.5, 32.5 and 27.5, 32.5) where the picture shows water.
+- Not tried: a real phone, a person at the controls, failing a lock by hand, the joints with ch10 and ch11. The music `estacion` is
+  asked for and does not exist in this branch.
+- An unlit material (`MeshBasicMaterial`) on something that moves stays behind in the batches of `js/lote.js`; `renderOrder = 1` takes
+  it out of them (the lit windows of the mail do that).
+- Bodies wanted, first the one that matters most: Carmen, Bécquer, Larra, Fígaro, Borrow, Mérimée, the clerk, the stationmaster, the
+  traveller.
 
 ### 6.6 A sixth, if the player wants still more
 
