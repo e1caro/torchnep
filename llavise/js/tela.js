@@ -3,6 +3,9 @@
 // cut(): once per garment, shared by all who wear it: where the knots are, what joins them, which knots move each point. Cloth: one per person: where the knots are now.
 // Lengths are those of the figure in its rest pose, before it is scaled; what moves is worked out in the world, in metres and seconds.
 import * as THREE from 'three';
+import { Q } from './core.js';
+/** On the lowest setting nothing hangs loose: no knots are made, and each garment goes with the bones as the body holds it. ?telas=1: as on the others. */
+export const quieta = () => Q.level === 'low' && !/[?&]telas=1/.test(globalThis.location?.search ?? '');
 const { min, max, abs, sqrt, hypot, floor, ceil, round, sin, cos, exp } = Math, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** knots: how many a whole person may have. near: how many people are worked out in full; the others get a cheap swing. reach: past this many metres, always the cheap one. beat: worked out every so many frames, and what is drawn goes half way each frame. sub: seconds of one small step. part: how much of the time all the cloth together may take (0.09: 1.5 ms of a frame at 60 a second; 1: no limit). */
 export const TELA = { on: true, knots: 150, near: 6, reach: 22, beat: 1, sub: 1 / 120, part: 1, ms: 0, runs: 0,
@@ -17,6 +20,7 @@ export const DUMMY = new THREE.Bone(), ONE = new THREE.Matrix4();
 /** s: { P: places (rest pose), C: the same as cut, if the rest pose pulls the cloth out of shape (else P), J, W: four body bones and shares of each point, L: how loose each point is, 0 held to 1 free, ix: triangles, on: which of them are cloth that holds itself (the rest, linings and facings, only follow), inn: which points have the legs inside (a skirt), for what is worn over; a body's own skirt always has, lay: which of the pieces lies over which, from the inside out, thick: how much closer together (in area) the knots of a point are than elsewhere, for narrow things }.
  * n: knots. bones: names of the body bones that J counts. Gives back the cut; share(v) says which knots move point v. */
 export function cut(s, n, o = {}) {
+  if (quieta()) return null;
   const { P, J, W, L, ix } = s, C = s.C ?? P, N = P.length / 3, U = new Int32Array(N).fill(-1), at = [], seen = new Map(), T = [];
   const weld = v => { if (U[v] >= 0) return U[v]; const k = round(P[v * 3] * 4000) + ',' + round(P[v * 3 + 1] * 4000) + ',' + round(P[v * 3 + 2] * 4000); let q = seen.get(k); if (q === undefined) { q = at.length; at.push(v); seen.set(k, q); } return U[v] = q; };   // points in one place are one
   for (let t = 0; t < ix.length; t += 3) { if (s.on && !s.on[t / 3]) continue; const a = ix[t], b = ix[t + 1], c = ix[t + 2]; if (L[a] > 0 || L[b] > 0 || L[c] > 0) { const i = weld(a), j = weld(b), k = weld(c); if (i !== j && j !== k && i !== k) T.push(i, j, k); } }
@@ -144,7 +148,7 @@ export class Cloth {
 
   run() {
     const now = performance.now(); this.drawn = now; const R = this.root.matrixWorld, r = R.elements, q = this.old.elements, w = this.seen.elements; if (!this.lag && !this.fresh && r[12] === w[12] && r[13] === w[13] && r[14] === w[14] && r[0] === w[0] && r[2] === w[2]) return;
-    this.turns++; rank(now); const lag = this.lag + this.wait, dt = min(lag, TELA.beat > 1 ? 0.07 : 0.05); this.lag = 0; this.seen.copy(R); this.body(); const { x, s1, s0, v, K, y, lay } = this, full = this.full && TELA.on, j = hypot(r[12] - q[12], r[13] - q[13], r[14] - q[14]), turn = r[0] * q[0] + r[2] * q[2], warp = !this.fresh && (j > max(0.6, 13 * dt) || turn < 0.55 || !dt && (j > 0 || turn < 1 - 1e-9));
+    this.turns++; rank(now); const lag = this.lag + this.wait, dt = min(lag, TELA.beat > 1 ? 0.07 : 0.05); this.lag = 0; this.seen.copy(R); this.body(); const { x, s1, s0, v, K, y, lay } = this, full = this.full && TELA.on && !quieta(), j = hypot(r[12] - q[12], r[13] - q[13], r[14] - q[14]), turn = r[0] * q[0] + r[2] * q[2], warp = !this.fresh && (j > max(0.6, 13 * dt) || turn < 0.55 || !dt && (j > 0 || turn < 1 - 1e-9));
     // on a phone the cloth is worked out in one frame and only goes on to where it was going in the next
     if (TELA.beat > 1 && this.was === true && full && this.f >= 1 && !this.fresh && !warp && (this.odd = !this.odd)) { this.wait = lag; for (let k = 0; k < K * 3; k++) y[k] = s1[k] + lay[k]; this.write(y); this.paid(now); return; }
     this.wait = 0; let jump = warp || this.fresh || this.was !== true;
