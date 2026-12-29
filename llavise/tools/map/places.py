@@ -39,4 +39,9 @@ PLACES = {
   # the lions, at about z = -400. The map does not have the columns themselves: the district puts them on the axis.
   'alameda': dict(name='Alameda de Hércules', anchor=(37.39705, -5.99400), rot=7.5, r=230, win=(-110, -470, 110, 75), main='Alameda de Hércules', street=19,
     play=[(-52, -418, 50, 30)]),
+  # Calle Troya laid along z, the corner with Calle Betis (where the tile of the book is) at 0, 0, the river at -z. The map has a building
+  # called «Corral La Casa de Monipodio» at x 14..29, z 8..38, with a courtyard in it: ours stands on that one, and reaches the street.
+  'monipodio': dict(name='Calle Troya', anchor=(37.381858, -5.998454), rot=58, at=(0, 0), r=75, main='Calle Troya',
+    play=[(-3, 4, 4, 58), (-13, 33, 0, 47), (0, 46, 12, 56), (-16, -9, 34, 12)],      # Troya; the mouths of Pureza and Fortaleza; Betis
+    void=[(2.0, 9.5, 29.5, 47.2)]),       # the house, its roofs and the yard of the well
 }
