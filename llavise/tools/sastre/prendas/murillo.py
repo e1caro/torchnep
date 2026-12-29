@@ -19,8 +19,8 @@ def mancha(rg, r):
 def blusa(C):
     G = Prenda('murillo_blusa'); R = saco(C, lambda y: .012 + .036 * suave(1.47, 1.22, y), bajo=.50, abre=.08, H=Horma(C, llena=cae_recto(C, 1.22)), axila=1.285, hombro=.205); M = R.manga([(0, .086), (.2, .098), (.5, .094), (.8, .082), (.94, .074), (1, .070)], fin=.925); R.hojas(M, 1.10); R.monta(G, 'blusa', 'blusa')
     def goma(G, M): # the cord at the waist and the band at the wrist draw the cloth in
-        y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); v = M['V'][M['TV']].mean(1)[:, 1]; o = np.ones((len(y), 2)); o[~m & (np.abs(y - 1.03) < .016), 0] = .80
-        for k in set(n[m]): q = n == k; v0 = M['V'][M['TV'][q]][..., 1].min(); o[np.flatnonzero(q)[v[q] < v0 + .024], 0] = .62
+        y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); o = np.ones((len(y), 2)); o[~m & (np.abs(y - 1.03) < .016), 0] = .80
+        o[siglo17.banda(G, M, .026), 0] = .52
         return o
     from hace import pesos_falda
     rg = np.random.default_rng(7); G.parches = []

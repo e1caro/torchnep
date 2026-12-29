@@ -94,7 +94,7 @@ def medias(C, E):
     l_ = np.ptp(p.Y[:, 1]); p.deforma(lambda u, v, x, y: (x * .955, y * .955 - .004 * suave(.30, .0, v))); G.vista = dict(media=p)
     for s, m in (('i', 1), ('d', -1)): p.pieza(G, f'media_{s}', 'media', m); G.cose(f'media_{s}.cos_a', f'media_{s}.cos_b')
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'media_{s}', e]] for s in 'id' for e in ('alto', 'pie')])); return i, X[i], 1.
-    G.meta = dict(capas=[], color=(.05, .008, .015), dobladillo=[], sujeto=[sujeto], etapas=[dict(h=.014), dict(h=.008), dict(h=.0055)], telas=[tj(E['media'])], oculta=lambda k, X: X[:, 1] > .448); return G
+    G.meta = dict(capas=[], color=(.05, .008, .015), dobladillo=[], sujeto=[sujeto], etapas=[dict(h=.014), dict(h=.008), dict(h=.0055)], telas=[tj(E['media'])], oculta=lambda k, X: X[:, 1] - .448); return G
 
 
 def manga_(C, L, k=1.): return Manga(C, L['sisa_d'], L['sisa_e'], [(0, .078), (.2, .082 * k), (.35, .077 * k), (.5, .069 * k), (.7, .057 * k), (.88, .045 * (1 + (k - 1) * .6)), (1, .040)], H=Horma(C, sin=()), d=.007)
@@ -179,6 +179,16 @@ def ropilla(C, E):
         telas=[tj(E['pano']), tj(E['manga']), tj(E['boton'])], zona=lambda B: np.char.startswith(B['p'].astype(str), 'manga').astype(int)); G.puestos, G.tela_boton = [('del_i', b, E['r_boton']) for i, b in enumerate(G.botones) if i not in E['faltan']], 2
     if E['cruz']: y = G.botones[3][1]; x = np.interp(y, *(np.asarray(ce)[np.argsort(np.asarray(ce)[:, 1])].T[::-1])); G.parches = [('del_i', calatrava(.040) + [x + .075, y], len(G.meta['telas']))]; G.meta['telas'].append(tj(E['cruz']))
     return G
+
+
+def banda(G, M, ancho, borde='puno'):
+    """triangles that lie within ancho of that edge, on every piece that has it: where a sleeve is gathered into its band. The edge is a curve on the flat pattern, so its height does not serve"""
+    from scipy.spatial import cKDTree
+    o = np.zeros(len(M['pz']), bool); v = M['V'][M['TV']].mean(1)
+    for i, p in enumerate(G.p.values()):
+        q = dict(p.b).get(borde)
+        if q is not None: m = np.flatnonzero(M['pz'] == i); o[m] = cKDTree(pasos(np.asarray(q, float), 400)).query(v[m])[0] < ancho
+    return o
 
 
 def contorno(L, alto_=0.):
