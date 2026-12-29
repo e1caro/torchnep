@@ -330,7 +330,15 @@ export class UI {
 
   // ------------------------------------------------------------------ HUD
   hud(on) { this.hudOn = !!on; this.hudEl.classList.toggle('on', this.hudOn); this.root.classList.toggle('hudon', this.hudOn); this._sync(); }
+  /** The hints are written for the keyboard. On a phone, or with a gamepad in the hands, they name what is there. */
+  mandos(text) {
+    const d = this.touch ? 'touch' : this.eng.input?.lastDevice; if (!text || d !== 'touch' && d !== 'pad') return text; const T = d === 'touch', tira = T ? 'el botón de la naranja' : 'el gatillo derecho', candil = T ? 'el botón del candil' : 'el botón de arriba', cap = s => s[0].toUpperCase() + s.slice(1);
+    if (T) for (const [re, act] of [[/\bF\b/, 'throw'], [/\(Q\)|\bQ: /, 'lamp']]) if (re.test(text)) { const b = document.querySelector(`[data-act=${act}]`); b?.classList.add('llama'); setTimeout(() => b?.classList.remove('llama'), 7000); }   // and the button itself beats for a while
+    return text.replace(/con F o con el botón derecho/g, `con ${tira}`).replace(/Mantén F o el botón derecho/g, `Mantén ${tira}`).replace(/F o botón derecho: apuntar y tirar/g, `${cap(tira)}: mantén pa apuntar, suelta pa tirar`).replace(/\bF: tirar una naranja/g, `${cap(tira)}: una naranja`).replace(/ \(F\)/g, ` (${tira})`)
+      .replace(/candil \(Q\)/g, T ? 'candil' : `candil (${candil})`).replace(/ \(Q\)/g, ` (${candil})`).replace(/\bQ: el candil/g, `${cap(candil)}: el candil`).replace(/\bC: (andar )?despacito/g, 'La palanca a medias: despacito').replace(/ \(C\)/g, ' (la palanca a medias)').replace(/Mantén Mayús pa correr/g, 'Mantén el gatillo izquierdo pa correr');
+  }
   objective(text) {
+    text = this.mandos(text);
     this._objective = text || null; if (!text) { this.objEl.classList.remove('on'); return; }
     if (this.objT.textContent !== text) { this.objT.textContent = text; this.objEl.classList.remove('new'); void this.objEl.offsetWidth; this.objEl.classList.add('new'); }
     this.objEl.classList.add('on');
@@ -346,7 +354,7 @@ export class UI {
     if (d === 'touch') k.replaceChildren(icon('hand')); else k.textContent = d === 'pad' ? 'X' : 'E';
   }
   toast(text, { sec = 3.2, sfx = null } = {}) {
-    const t = el('div', 'toast', text); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
+    const t = el('div', 'toast', this.mandos(text)); this.toastEl.append(t); if (sfx) this._sfx(sfx); while (this.toastEl.children.length > 4) this.toastEl.firstChild.remove();
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, (this.eng.fast ? 0.3 : sec) * 1000);
   }
   /** A title over the picture. id: a chapter's id makes it that chapter's plate (tile, act, number); sub is 'place · time'. */
