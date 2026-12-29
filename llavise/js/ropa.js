@@ -12,7 +12,7 @@ const wants = (kind, def, g = def?.ropa) => g === null ? [] : ((g ? LISTA?.[kind
 // ------------------------------------------------------------------ loading
 /** h: what js/people.js lends: { flat, stock, armsDown, KB, small }. defs: [kind, its def] of all who may come. */
 export async function load(gl, defs, h) {
-  H = h; SMALL = h.small; try { LISTA ??= await get('lista.json'); } catch (e) { LISTA = {}; console.warn('ropa:', e.message); } const names = new Set(defs.flatMap(([k, d]) => ['', '+'].flatMap(g => wants(k, d, g).map(x => x[0]))));
+  H = h; SMALL = h.small; try { LISTA ??= await get('lista.json'); } catch (e) { LISTA = {}; console.warn('ropa:', e.message); } const names = new Set(defs.flatMap(([k, d]) => ['', '+', ...(k === 'folk' ? ['fraile'] : [])].flatMap(g => wants(k, d, g).map(x => x[0]))));
   await Promise.all([...names].filter(n => !ALL.has(n)).map(async n => { for (let t = 0; t < 3; t++) try { const p = made(await gl.loadAsync(new URL((SMALL ? 'movil/' : '') + n + '.glb', BASE).href), n); await Promise.all([...p.telas.map(z => z.tela), 'arruga'].map(weave)); ALL.set(n, p); return; } catch (e) { if (t > 1) console.warn('ropa: left out', n, e?.message ?? e); else await new Promise(k => setTimeout(k, 600 * (t + 1) ** 2)); } }));
 }
 // one garment: its levels one after another in a single geometry, as js/people.js keeps those of a body
