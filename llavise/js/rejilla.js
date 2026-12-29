@@ -14,6 +14,12 @@ const U = new Float32Array(13 * 4); U.set([1, 1, 1, TOP]);
 export const LUZ = { llRejilla: { value: tex }, llU: { value: U } };
 const hot = l => (l.intensity ?? 1) > 0.021, C = new THREE.Color(), V = new THREE.Vector3(), key = (x, y, z) => `${round(x * 10)},${round(y * 10)},${round(z * 10)}`;
 
+/** In a shader: the lights that change, for a point whose normal, in the world, is n. */
+export const VIVAS = `vec3 llVivas( highp vec3 n ) {
+	vec3 e = vec3( 0.0 ); highp vec3 o = vLl.xyz / llU[ 5 ].xyz + llU[ 4 ].xyz - n * 0.42;
+	for ( int i = 0; i < ${LIVE}; i ++ ) { if ( float( i ) >= llU[ 1 ].w ) break; highp vec4 a = llU[ 7 + i ], b = llU[ 10 + i ]; highp vec3 l = a.xyz - o; highp float d = max( dot( l, l ), 0.01 ), k = 1.0 - d * d * a.w * a.w; if ( k > 0.0 ) e += b.rgb * ( max( 0.0, dot( n, l ) ) * inversesqrt( d ) * exp2( - 0.5 * b.w * log2( d ) ) * k * k ); }
+	return e;
+}`;
 /** The shaders: whatever is drawn in a scene without lights of its own takes it from the grid. The locks bring their lamps and stay as they are. */
 export function alumbra() {
   const S = THREE.ShaderChunk, none = '#if NUM_DIR_LIGHTS + NUM_POINT_LIGHTS + NUM_SPOT_LIGHTS + NUM_HEMI_LIGHTS == 0'; for (const k of ['standard', 'physical', 'lambert', 'phong', 'toon']) Object.assign(THREE.ShaderLib[k].uniforms, LUZ);
@@ -31,11 +37,11 @@ export function alumbra() {
 	vLl = vec4( ( p + n * 0.42 - llU[ 4 ].xyz ) * llU[ 5 ].xyz, 0.62 + ( n.y > 0.0 ? 0.95 : 0.3 ) * n.y ); vLuz = vec4( mix( llU[ 1 ].rgb, llU[ 0 ].rgb, 0.58 + n.y * LL_CARA ), max( 0.0, dot( n, llU[ 3 ].xyz ) ) ); }
 #endif`;
   S.lights_pars_begin += `\n${none}\n#define LLANO\nuniform mediump sampler3D llRejilla; uniform highp vec4 llU[ 13 ]; varying highp vec4 vLl; varying vec4 vLuz;
-vec3 llS;
+${VIVAS}
 vec3 llLuz( vec3 n, vec3 v ) {
-	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ); llS = e * ( 0.2 * max( 0.0, vLl.w - 1.1 ) ); e += vLuz.rgb + llU[ 2 ].rgb * ( vLuz.w * g.a );
+	vec4 g = texture( llRejilla, vLl.xyz ); vec3 e = g.rgb * g.rgb * ( llU[ 0 ].w * vLl.w ); e += vLuz.rgb + llU[ 2 ].rgb * ( vLuz.w * g.a );
 	float q = dot( v, v ), w = max( 0.0, 1.0 - q * 0.0123 ); e += llU[ 6 ].rgb * ( max( 0.0, dot( n, v ) ) * inversesqrt( q ) * w * w / ( 1.0 + 0.47 * q ) );
-	for ( int i = 0; i < ${LIVE}; i ++ ) { if ( float( i ) >= llU[ 1 ].w ) break; vec4 a = llU[ 7 + i ], b = llU[ 10 + i ]; vec3 l = a.xyz + v; float d = max( dot( l, l ), 0.01 ), k = 1.0 - d * d * a.w * a.w; if ( k > 0.0 ) e += b.rgb * ( max( 0.0, dot( n, l ) ) * inversesqrt( d ) * exp2( - 0.5 * b.w * log2( d ) ) * k * k ); }
+	if ( llU[ 1 ].w > 0.5 ) e += llVivas( n * mat3( viewMatrix ) );
 	return e;
 }\n#endif`;
   const at = 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );'; if (!S.lights_fragment_begin.includes(at)) console.warn('rejilla: another three.js');
@@ -44,7 +50,7 @@ vec3 llLuz( vec3 n, vec3 v ) {
 		vec3 llE = llLuz( nonPerturbedNormal, vViewPosition ); irradiance += PI * llE;
 	#endif`);
   S.lights_fragment_end = `#ifdef LLANO\nRE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-reflectedLight.indirectSpecular += llE * ( 0.01 + clamp( 0.6 * ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ), 0.0, 0.03 ) ) + llS;   // what any surface shines, leaves more, and a floor under a lamp, whatever its colour: dark setts are not black there\n#else\n${S.lights_fragment_end}\n#endif`;
+reflectedLight.indirectSpecular += llE * ( 0.01 + clamp( 0.6 * ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ), 0.0, 0.03 ) );   // what any surface shines, leaves more\n#else\n${S.lights_fragment_end}\n#endif`;
   S.lights_physical_fragment += `\n#ifdef LLANO\nmaterial.diffuseColor = diffuseColor.rgb * ( 1.0 - 0.5 * metalnessFactor );\n#endif`;   // there is nothing for a metal to shine with: it keeps half of its own colour
 }
 
@@ -131,9 +137,9 @@ export class Rejilla {
   }
 
   /** Before each drawing of the scene: the numbers of the shaders. */
-  pose(cam) {
+  pose() {
     const g = this.gfx, m = g.mood, k = m.lampI ?? 1; U[3] = TOP * k; U[7] = this.live.length; const put = (i, c, f) => { U[i] = c.r * f / PI; U[i + 1] = c.g * f / PI; U[i + 2] = c.b * f / PI; }, h = g.hemi, e = g.envLuz;
     put(0, h.color, h.intensity); put(4, h.groundColor, h.intensity); if (e) for (let i = 0; i < 3; i++) { U[i] += e.up.toArray()[i] * e.k; U[4 + i] += e.down.toArray()[i] * e.k; } put(8, g.key.color, g.key.intensity); U[12] = g.keyDir.x; U[13] = g.keyDir.y; U[14] = g.keyDir.z; put(24, g.hero.color, g.hero.intensity * 1.09);
-    this.live.forEach(([, e, I, r], i) => { V.copy(e ? e.position : r.l.pos).applyMatrix4(cam.matrixWorldInverse); const R = e ? e.distance : r.R; U.set([V.x, V.y, V.z, 1 / (R * R)], 28 + i * 4); put(40 + i * 4, e ? e.color : C.set(r.l.color ?? 0xffb45e), I * (e ? 1 : k)); U[43 + i * 4] = e ? e.decay : GO; });
+    this.live.forEach(([, e, I, r], i) => { V.copy(e ? e.position : r.l.pos); const R = e ? e.distance : r.R; U.set([V.x, V.y, V.z, 1 / (R * R)], 28 + i * 4); put(40 + i * 4, e ? e.color : C.set(r.l.color ?? 0xffb45e), I * (e ? 1 : k)); U[43 + i * 4] = e ? e.decay : GO; });
   }
 }

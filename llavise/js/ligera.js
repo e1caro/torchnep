@@ -97,7 +97,7 @@ export class Ligera {
     this.composer = { passes: [], inputBuffer: size, outputBuffer: size, render: () => this.with(() => gfx.renderer.render(gfx.scene, gfx.camera)), setSize() {}, dispose() {} };
   }
   /** The lights that anybody puts in the scene stay out of it: they are worked out point by point while they burn (js/rejilla.js). */
-  takes(scene) { const add = scene.add, me = this; scene.add = function (...L) { for (const o of L) if (o.isPointLight) me.extra.push(o); else if (!o.isLight) add.call(this, o); return this; }; this.huellas = new Huellas(scene); scene.onBeforeRender = (r, s, cam) => this.luz.pose(cam); }
+  takes(scene) { const add = scene.add, me = this; scene.add = function (...L) { for (const o of L) if (o.isPointLight) me.extra.push(o); else if (!o.isLight) add.call(this, o); return this; }; this.huellas = new Huellas(scene); scene.onBeforeRender = () => this.luz.pose(); }
   /** Before the shaders of a place are made. */
   ready(scene) { todos(scene); }
   /** Runs fn with the renderer as it is for the picture; the locks and whoever paints a picture of their own find it as they expect it. */

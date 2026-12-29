@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { colours } from './juntos.js';
 import { Fichas } from './fichas.js';
+import { Llanas } from './llanas.js';
+import { Q } from './core.js';
 import * as MUEVE from './mueve.js';
 import { Lumbres } from './lumbres.js';
 import { Cuadrilla, Ficha } from './cuadrilla.js';
@@ -27,7 +29,7 @@ const take = L => () => { next = L; }, done = () => { next = null; };
 export const lista = L => { next = L; };
 
 export class Lote {
-  constructor(world, renderer) { this.world = world; this.r = renderer; this.cells = []; this.pools = [[], []]; this.mats = new Map(); this.done = false; this.seen = []; this.hides = null; this.both = /[?&]lote=2/.test(location.search); this.twins = []; this.guests = new Map(); this.sun = [[], []]; this.room = []; this.free = []; this.bufs = []; this.casts = new Map(); this.riders = new Set(); this.ver = 0; this.cards = /[?&]fichas=0/.test(location.search) ? null : new Fichas(renderer); }
+  constructor(world, renderer) { this.world = world; this.r = renderer; this.cells = []; this.pools = [[], []]; this.mats = new Map(); this.done = false; this.seen = []; this.hides = null; this.both = /[?&]lote=2/.test(location.search); this.twins = []; this.guests = new Map(); this.sun = [[], []]; this.room = []; this.free = []; this.bufs = []; this.casts = new Map(); this.riders = new Set(); this.ver = 0; this.cards = /[?&]fichas=0/.test(location.search) ? null : Q.ligera && !/[?&]llanas=0/.test(location.search) ? new Llanas(renderer) : new Fichas(renderer); }
 
   /** One cell of js/world.js (buildPool), merged: its corners and lists r, and per material where its pieces begin. step: near and far shapes. */
   take(list, r, { casts, solid, step, pieces }) {
