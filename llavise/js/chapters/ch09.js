@@ -32,7 +32,7 @@ function carryLanterns(g) {
   const w = g.world, L = w.handles.carried, ix = L.map(l => w.lamps.indexOf(l));
   tick(g, 'lanterns', () => {
     const men = g.actors.list.filter(a => a.kind === 'familiar' && !a.hidden);
-    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.enemy && a.state === 'stunned' ? 0.06 : 0.8) : 0; if (!a && !was) return; if (a) { l.pos.set(a.vis.x + Math.sin(a.yaw) * 0.55, a.vis.y + 1.3, a.vis.z + Math.cos(a.yaw) * 0.55); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; } relight(g, l, ix[n]); });
+    L.forEach((l, n) => { const a = men[n], was = l.intensity; l.intensity = a ? (a.enemy && a.state === 'stunned' ? 0.06 : 0.8) : 0; if (!a && !was) return; if (a) { a.farol(l.pos, 0.3, 0.38, 2.0); l.ground = a.floor(l.pos.x, l.pos.z, a.vis.y - 0.3) ?? a.vis.y; } relight(g, l, ix[n]); });
   });
 }
 /** A bell rings and every flame round the belfry cowers. */

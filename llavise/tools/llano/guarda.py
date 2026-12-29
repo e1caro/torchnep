@@ -7,7 +7,7 @@ The file holds no corners: the game makes the pieces as always, and here is whic
 import json, os, sys, zlib
 from pathlib import Path
 import numpy as np
-from mengua import FROM, M, ptr, u32p
+from mengua import FROM, M, ptr, u32p, units
 from junta import SPOT
 
 BUNCH, LEAST = int(os.environ.get("BUNCH", 28)), int(os.environ.get("LEAST", 6))   # triangles of a bunch; points of the picture (512 to a right angle) that a bunch must take up from somewhere in the spot
@@ -70,15 +70,16 @@ def main(w, out):
             base[u, k] = nb; c = R[u, k, 1]
             if not c: continue
             o, cut = order[U[u, 1], k], cuts[U[u, 1], k]; g = np.repeat(np.arange(len(cut) - 1), np.diff(cut)); of[R[u, k, 0] + o] = nb + g; size.append(np.diff(cut)); small.append(np.full(len(cut) - 1, little[u])); nb += len(cut) - 1
-    size = np.concatenate(size); small = np.concatenate(small); v = np.fromfile(w + ".vis", np.uint32); o = 0; seen = []; exact = []
-    for i in range(len(keys)):
-        c = int(v[o]); tri, px = v[o + 1:o + 1 + c], v[o + 1 + c:o + 1 + 2 * c]; o += 1 + 2 * c; s = np.bincount(of[tri], px, nb); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
+    size = np.concatenate(size); small = np.concatenate(small); seen = []; exact = []; test = []; v, v2 = (np.fromfile(w + e, np.uint32) for e in (".vis", ".otros.vis")); o = o2 = 0
+    def look(v, o): c = int(v[o]); return o + 1 + 2 * c, np.bincount(of[v[o + 1:o + 1 + c]], v[o + 1 + c:o + 1 + 2 * c], nb), c
+    for i in range(len(keys)):   # test: without the eye that prueba.py looks from; the file has that one too
+        o, s, c = look(v, o); o2, s2, _ = look(v2, o2); test.append(np.flatnonzero(s >= LEAST)); s = np.maximum(s, s2); L = np.flatnonzero(s >= LEAST); over = size[L].sum() - ENOUGH; exact.append(c)
         if over > 0: q = L[small[L] & (s[L] < MOST)]; q = q[np.argsort(s[q], kind="stable")]; L = np.setdiff1d(L, q[:np.searchsorted(np.cumsum(size[q]), over) + 1])
         seen.append(L)
-    assert o == len(v); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
+    assert o == len(v) and o2 == len(v2); each = np.array([size[s].sum() for s in seen]); ever = np.zeros(nb, bool)
     for s in seen: ever[s] = True
     print(f"{H['place']}: {nb} bunches, {ever.sum()} ever seen with {size[ever].sum() / 1e3:.0f}k triangles; from a spot {each.mean() / 1e3:.1f}k in the mean, {np.median(each) / 1e3:.1f}k, {each.max() / 1e3:.1f}k at most ({np.mean(exact) / 1e3:.1f}k triangles really seen), {np.mean([len(s) for s in seen]):.0f} bunches; {keys[each.argmax()].tolist()}")
-    np.savez(w + ".visto.npz", of=of, seen=np.concatenate(seen), at=np.cumsum([0] + [len(s) for s in seen]))
+    np.savez(w + ".visto.npz", of=of, seen=np.concatenate(test), at=np.cumsum([0] + [len(s) for s in test]))
     # a kind: the bunches that some piece of it shows somewhere
     use = {}
     for u in range(len(U)):
@@ -107,6 +108,7 @@ def main(w, out):
         for k in range(nk):
             if (t, k) in use: m = use[t, k]; b = base[u, k]; name[b:b + len(m)][m] = c + np.arange(m.sum()); c += int(m.sum())
     corners = sum(pick_[kinds[int(U[u, 1])]][0] for u in here)
+    marks = mark(w, mats); print(f"    {len(marks) - len(np.unique(marks))} pieces look like another")
     # a spot is written as what is new and what is gone since the spot before it, a neighbour whenever there is one
     path, left = [0], set(range(1, len(keys)))
     while left: L = np.array(sorted(left)); d = np.abs(keys[L] - keys[path[-1]]) @ np.array([1, 2, 1]); path.append(int(L[d.argmin()])); left.discard(path[-1])
@@ -114,18 +116,25 @@ def main(w, out):
     for i in path: s = np.sort(name[seen[i]]); x = np.setxor1d(was, s); turns.append(np.diff(x, prepend=-1) - 1); sizes.append(len(x)); was = s
     # the boxes of air, each spot as what changes since the spot before: how many alike, how many not, and so on
     Y = json.loads(Path(w + ".aire.json").read_text()); nb = (int(np.prod(Y["n"])) + 7) // 8; A = np.fromfile(w + ".aire", np.uint8).reshape(len(keys), nb)[path]; B = np.unpackbits(A, axis=1, bitorder="little"); X = B.copy(); X[1:] ^= B[:-1]; runs = np.diff(np.concatenate([[0], np.flatnonzero(np.diff(X.reshape(-1), prepend=0)), [X.size]])); print(f"    air: {Y['n']} boxes, {B.mean() * 100:.0f} % seen from a spot")
-    lists = index(np.concatenate(idx_)); head = {"v": 1, "lists": [len(b) for b in lists], "spot": SPOT, "near": FROM[1], "air": Y, "measures": nk, "units": len(H["units"]), "key": key(H), "kinds": len(kinds), "pieces": len(here), "bunches": c, "spots": len(keys), "corners": int(corners), "triangles": int(nt)}
-    parts = {"kinds": pack([p[0] for p in pick_]), "pick": pack(np.concatenate([p[1] for p in pick_])), "measure": Z["measure"][list(kinds)].astype(np.uint8).tobytes(), "sizes": pack([v for L in len_ for l in L for v in [len(l), *l]]), "index": b"".join(lists), "pieces": pack(np.concatenate([np.diff([U[u, 0] for u in here], prepend=0), [kinds[int(U[u, 1])] for u in here]])), "keys": pack(zig(np.diff(keys[path], axis=0, prepend=0))), "air": pack(runs), "eyes": S["eyes"][path].tobytes(), "turns": pack(sizes), "seen": pack(np.concatenate(turns))}
+    lists = index(np.concatenate(idx_)); head = {"v": 1, "lists": [len(b) for b in lists], "spot": SPOT, "near": FROM[1], "air": Y, "measures": nk, "units": len(H["units"]), "kinds": len(kinds), "pieces": len(here), "bunches": c, "spots": len(keys), "corners": int(corners), "triangles": int(nt)}
+    parts = {"kinds": pack([p[0] for p in pick_]), "pick": pack(np.concatenate([p[1] for p in pick_])), "measure": Z["measure"][list(kinds)].astype(np.uint8).tobytes(), "sizes": pack([v for L in len_ for l in L for v in [len(l), *l]]), "index": b"".join(lists), "marks": marks[U[here, 0]].tobytes(), "rest": pack(np.diff(np.sort(np.delete(marks, U[here, 0])).astype(np.int64), prepend=0)), "pieces": pack([kinds[int(U[u, 1])] for u in here]), "keys": pack(zig(np.diff(keys[path], axis=0, prepend=0))), "air": pack(runs), "eyes": S["eyes"][path].tobytes(), "turns": pack(sizes), "seen": pack(np.concatenate(turns))}
     head["parts"] = {k: len(b) for k, b in parts.items()}; h = json.dumps(head, separators=(",", ":"), ensure_ascii=False).encode(); z = lambda b: (lambda c: c.compress(b) + c.flush())(zlib.compressobj(9, zlib.DEFLATED, 31)); body = z(len(h).to_bytes(4, "little") + h + b"".join(parts.values())); Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_bytes(body)
     print(f"    {len(kinds)} kinds, {len(here)} pieces, {corners / 1e3:.0f}k corners on the card, {nt / 1e3:.0f}k triangles in the file; {len(body) / 1e6:.2f} MB: " + ", ".join(f"{k} {len(z(b)) / 1e3:.0f}" for k, b in parts.items()) + " kB")
 
 
-def key(H):
-    """The same sum as in js/llano.js: how many corners and numbers each piece has, one after another."""
-    h = 2166136261
-    for _, step, nv, ni, *_r in H["units"]:
-        for x in (step, nv, ni): h = ((h ^ x) * 16777619) & 0xFFFFFFFF
-    return h
+def mark(w, mats):
+    """What the game knows each piece by (js/llano.js, mark): the name of its material, step, corners, numbers, and where the first, the middle and the last corner lie, to 2 cm."""
+    out = []; names = []
+    for m in mats:
+        h = 2166136261
+        for c in m["name"]: h = ((h ^ ord(c)) * 16777619) & 0xFFFFFFFF
+        names.append(h)
+    ni = [u[3] for u in json.loads(Path(w + ".json").read_text(encoding="utf8"))["units"]]
+    for i, (mat, step, _, p, *_r) in enumerate(units(w)):
+        h = names[mat]
+        for x in (step, len(p), ni[i], *np.floor(p[[0, len(p) >> 1, len(p) - 1]].astype(float) * 50 + 0.5).astype(np.int64).reshape(-1).tolist()): h = ((h ^ (x & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
+        out.append(h)
+    return np.array(out, np.uint32)
 
 
 if __name__ == "__main__": main(*sys.argv[1:3])

@@ -190,7 +190,7 @@ export default {
         const m = g.actor('madeja'); g.door('voz').close(); g.music('hilo'); await g.cine(async () => { g.shot('sCam1', 'sSello', { fov: 52, move: [-0.05, 0, -0.05] }); await g.say('voz', { cam: 'keep' }); });
         for (;;) { g.objective('Abre el lacre de la voz humana, de oído', 'sSello'); await g.use('lacreV', { at: g.pt('sTask').clone().setY(1.2), label: 'Escuchar el lacre', r: 2.2 }); g.player.setPose('hold'); const ok = await g.lockpick({ pins: 5, kind: 'abajo', title: 'La voz humana', notes: true, id: 'ch06/voz_humana' }); g.player.setPose(null); if (ok) break; }
         await g.cine(async () => {
-          lacre(g, 4); put(g, 'madeja', 'sMad'); m.face(g.pt('sSello')); g.shot('sCam2', '@madeja', { fov: 34, move: [0.02, 0, 0.02] }); await g.say('voces', { cam: 'keep' }); await g.wait(2); g.codex('vozhumana');
+          g.shot('sCam1', 'sSello', { fov: 52 }); lacre(g, 4); await g.wait(1.1);   /* first the seal that breaks, from where it can be seen: its sparks filled the next picture */ put(g, 'madeja', 'sMad'); m.face(g.pt('sSello')); g.shot('sCam2', '@madeja', { fov: 34, move: [0.02, 0, 0.02] }); await g.say('voces', { cam: 'keep' }); await g.wait(2); g.codex('vozhumana');
           g.door('voz').open(false); const o = g.spawn('ortiz', 'familiar', 'sOrt', { name: 'Alguacil Ortiz', seed: 3 }); g.player.faceTo = 0; m.face(o.pos); o.face(g.player.pos); g.release(); await g.say('ortiz'); await g.fadeOut(0.5); g.despawn('ortiz'); await g.fadeIn(0.6);
         }); m.follow(g.player, FOLLOW);
       } },

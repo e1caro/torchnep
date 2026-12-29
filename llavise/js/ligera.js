@@ -69,8 +69,8 @@ const todos = o => o.traverse(x => { const m = x.material; if (m) for (const q o
 
 // The halo of a lamp. There is no other glow here than this one, so it is wide, it dies out slowly, it keeps the colour of the lamp, and it stands half a metre before it: the light falls over the irons of its lantern too.
 export const HALO_VS = `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px; void main() { vec4 mv = modelViewMatrix * vec4( position, 1.0 ); float d = - mv.z; vC = mix( color, color * color, 0.6 ) * ( 0.5 + 0.5 * smoothstep( 1.0, 5.0, d ) ) * ( 1.0 - 0.8 * smoothstep( 50.0, 130.0, d ) );
-	mv.xyz *= 1.0 - min( 0.5, 0.4 * d ) / max( length( mv.xyz ), 0.5 ); gl_Position = projectionMatrix * mv; gl_PointSize = clamp( size * px * 4.8 / max( d, 0.5 ), 2.0, min( 420.0, px * 1.1 ) ); }`;
-export const HALO_FS = `uniform sampler2D map; uniform float k; varying vec3 vC; void main() { float a = texture2D( map, gl_PointCoord ).a; gl_FragColor = vec4( vC * a * sqrt( a ) * k * 2.3, 1.0 ); }`;
+	mv.xyz *= 1.0 - min( 0.5, 0.4 * d ) / max( length( mv.xyz ), 0.5 ); gl_Position = projectionMatrix * mv; gl_PointSize = clamp( size * px * 3.4 / max( d, 0.5 ), 2.0, min( 420.0, px * 1.1 ) ); }`;
+export const HALO_FS = `uniform sampler2D map; uniform float k; varying vec3 vC; void main() { float a = texture2D( map, gl_PointCoord ).a; gl_FragColor = vec4( vC * a * sqrt( a ) * k * 2.0, 1.0 ); }`;
 
 /** Sheets of the page between the picture and what is written over it. */
 class Velos {

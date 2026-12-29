@@ -98,7 +98,7 @@ async function cerradura(g, id, knot, o) {
 
 // ---------- the three stamps ----------
 function papel(g) {      // the form, on the table of the screen: three boxes, and what falls on them
-  const r = document.createElement('div'); r.className = 'aduana-papel'; r.style.cssText = 'position:absolute;right:max(18px,env(safe-area-inset-right));top:74px;width:min(190px,28vw);box-shadow:0 6px 22px #0009;transform:rotate(1.6deg);pointer-events:none;z-index:4;transition:opacity .4s'; const AZ = '#23304f', RO = '#a51f1c';
+  const r = document.createElement('div'); r.className = 'aduana-papel'; r.style.cssText = 'position:absolute;' + (g.ui.touch ? 'left:max(14px,env(safe-area-inset-left));top:132px;width:min(150px,17vw);' /* on the right it lay over the buttons */ : 'right:max(18px,env(safe-area-inset-right));top:74px;width:min(190px,28vw);') + 'box-shadow:0 6px 22px #0009;transform:rotate(1.6deg);pointer-events:none;z-index:4;transition:opacity .4s'; const AZ = '#23304f', RO = '#a51f1c';
   const hoja = lienzo(380, 372, (x, W, H) => {
     x.fillStyle = '#ece5d2'; x.fillRect(0, 0, W, H); const G = x.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, 290); G.addColorStop(0, 'rgba(181,155,96,0)'); G.addColorStop(1, 'rgba(160,130,74,.42)'); x.fillStyle = G; x.fillRect(0, 0, W, H);
     escribe(x, 'PASE DE ADARVE', W / 2, 46, 24, { mano: 'romana', col: AZ, max: W - 40 }); escribe(x, 'Para subir. Bajar es otro papel.', W / 2, 78, 14, { mano: 'bastarda', col: AZ, max: W - 40 });
