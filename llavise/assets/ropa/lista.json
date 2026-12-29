@@ -26,7 +26,5 @@
  "tejedor+": ["siglo17_zapatos", "tejedor", ["tejedor_saya", ["8a7440"]]],
  "tejedora": ["tejedora", "tejedora_falda", "tejedora_panuelo"],
  "madeja": ["madeja_pantalon", "madeja_camisa", "madeja_tunica", "madeja_lazo"],
- "vieja": ["vieja", "vieja_lana"],
- "folkfraila": ["fraila", "fraila_capa"],
  "murillo": ["siglo17_zapatos", "murillo", "murillo_bata"]
 }
