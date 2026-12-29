@@ -250,6 +250,15 @@ def cuello_encima(G, h=.0025):
     return lambda k, P: h * np.clip((np.hypot(P[:, 0], P[:, 1]) - G.med['r0']) / .012, 0, 1) if k == 'cuello' else np.zeros(len(P))
 
 
+def axila(W, X, C, m, k=.7, baja=40):
+    """for G.meta['pesos'], wide sleeves (m: their points): how much of a point goes with the arm, so that the cloth under it keeps its order when the arm comes down. A point far below the shoulder moves inwards by much; taken along whole it passes the points next to the ribs, and the sleeve shows its lining at the armpit. So none may go further than k of its own distance to the side of the chest"""
+    W = W.copy(); a = np.radians(baja); x = np.abs(X[:, 0])
+    for s in 'LR':
+        h = C.J[f'{s}_UpperArm']; L = [i for i, q in enumerate(C.nombres) if f'_{s}_' in q and any(z in q for z in ('UpperArm', 'Fore', 'Hand', 'Finger'))]; c = next(i for i, q in enumerate(C.nombres) if q.endswith(f'{s}_Clavicle')); z = m & (X[:, 0] * h[0] > 0)
+        D = np.sin(a) * (h[1] - X[:, 1]) + (1 - np.cos(a)) * (x - abs(h[0])); w = W[:, L].sum(1); n = np.where(z & (D > .004), np.minimum(w, k * np.maximum(x - abs(h[0]) + .03, 0) / np.maximum(D, .004)), w); W[:, L] *= (n / np.maximum(w, 1e-9))[:, None]; W[:, c] += w - n
+    return W
+
+
 def dobla_en(G, piezas):
     """for G.meta['pliegue']: the seams that join these pieces to the rest are folds, not flat cloth (a collar turned down, a lapel)"""
     def f(S, X, T, U, pz): m = np.array([n.startswith(piezas) for n in G.p])[pz]; a, b = S.par; k = S.kb.numpy(); k[m[a] != m[b]] = 0; S.kb.assign(k); return np.zeros(len(a))
