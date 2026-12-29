@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lit doorway with its keyhole, as in the program for Windows -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M36.05,84.87V54.95A22.05,22.05 0 1,1 72.27,54.95V84.87Z" android:strokeColor="#F2C46C" android:strokeWidth="1.6">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="60" android:gradientRadius="34" android:startColor="#E08A3A" android:centerColor="#B4571C" android:endColor="#3A1408" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M49.91,52.74A7.88,7.88 0 1,1 58.09,52.74L61.56,73.53H46.44Z" android:fillColor="#070B24" />
+</vector>

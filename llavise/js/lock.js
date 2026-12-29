@@ -26,6 +26,7 @@ export const BOOK = {
   'jueves/trastero': { family: 'candao', d: 1 },
   'jueves/corral': { family: 'candao', d: 2 },
   'ch03/arco': { family: 'guardas', d: 1, timeK: 1.8 },
+  'ch03b/arca': { family: 'palancas', d: 1 },
   'jueves/muerte': { family: 'guardas', d: 1 },
   'muerte/atajoA': { family: 'guardas', d: 2 },
   'muerte/atajoB': { family: 'guardas', d: 2 },
@@ -496,7 +497,7 @@ export function openLock(ui, o = {}) {
   return new Promise(res => {
     const id = o.id ?? o.title ?? 'x', sfx = (n, vol = 1, pitch = 1) => ui._sfx(n, { vol, pitch }), M = METAL[o.kind] ?? METAL.hierro, touch = !!ui.touch; let hush = 1, loud = 0, shook = 0;
     const env = { sfx, note: (st, vol) => sfx('organ_note', vol, PITCH(st)), buzz: ms => { try { navigator.vibrate?.(ms); } catch (e) { /* not allowed */ } }, shake: () => { shook = 1; }, noise: m => { m *= hush; loud = Math.max(loud, m); o.onNoise?.(m); } };
-    const sim = makeLock({ ...o, id }, env, fails.get(id) ?? 0), F = sim.constructor, cv = el('canvas', 'lk-cv'), ctx = cv.getContext('2d'), K = new Set(); hush = 1 - 0.13 * Math.min(4, sim.skill);
+    const sim = makeLock({ ...o, id }, env, fails.get(id) ?? 0), F = sim.constructor, cv = el('canvas', 'lk-cv'), ctx = cv.getContext('2d', { willReadFrequently: false }), K = new Set(); hush = 1 - 0.13 * Math.min(4, sim.skill);
     const p = el('div', 'panel nogal lk lk-' + sim.family + (sim.o.lesson ? ' lesson' : '')), head = el('div', 'lk-head'), name = o.title ?? (o.reverse ? 'Echa la llave' : 'Abre la cerradura'), title = el('div', 'lk-title'), kind = el('div', 'lk-kind', NAMES[sim.family]), watch = el('div', 'lk-watch'), picks = el('div', 'lk-picks'), bar = el('div', 'lk-time'), fill = el('i'), hint = el('div', 'lk-hint'), ear = el('div', 'lk-ear'), earB = el('b'), earI = el('i'), foot = el('div', 'lk-foot');
     const lev = el('div', 'lk-lev'), track = el('div', 'lk-track'), knob = el('div', 'lk-knob'), lname = el('div', 'lk-lname', LEVER[sim.family]), pad = el('div', 'lk-pad', touch ? { guardas: 'Mueve la llave por aquí', candao: 'Mantén y suelta', trece: 'Toca los pasadores' }[sim.family] ?? 'Arrastra pa arriba' : '');
     lev.setAttribute('role', 'slider'); lev.setAttribute('aria-label', LEVER[sim.family]); lev.setAttribute('aria-valuemin', '0'); lev.setAttribute('aria-valuemax', '100'); hint.setAttribute('aria-live', 'polite'); picks.setAttribute('aria-label', 'Ganzúas');

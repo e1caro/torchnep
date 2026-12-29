@@ -80,13 +80,13 @@ export default {
 const bg = p => { p?.catch?.(() => {}); };
 
 const CREDITS = ['Llavisé', '# Una historia de la Sevilla de Abajo', '',
-  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Rinconete y Cortadillo»', 'Miguel de Cervantes, 1613'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], ['El cuélebre', 'de Asturias, y perdón por la calor'], ['Neil Gaiman', 'por las ganas de mirar debajo'], '',
+  '# De dónde sale', ['«Maese Pérez el organista»', 'Gustavo Adolfo Bécquer, 1861'], ['«Rinconete y Cortadillo»', 'Miguel de Cervantes, 1613'], ['«Cartas de España»', 'José María Blanco White, 1822'], ['Las leyendas', 'de Sevilla, que son de to el mundo'], ['El cuélebre', 'de Asturias, y perdón por la calor'], ['Neil Gaiman', 'por las ganas de mirar debajo'], '',
   '# El plano', ['Las calles y las casas de Sevilla', '© OpenStreetMap contributors, Overture Maps Foundation · ODbL'], '',
-  '# Las personas', ['Microsoft Rocketbox', 'avatares y movimientos · © 2020 Microsoft · licencia MIT'], '',
-  '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], '',
+  '# Las personas', ['Microsoft Rocketbox', 'avatares y movimientos · © 2020 Microsoft · licencia MIT'], ['MHR, Momentum Human Rig', 'la hechura de las manos, retallada · © Meta Platforms, Inc. · Apache 2.0'], ['ICT-FaceKit', 'las medidas de las caras · © USC Institute for Creative Technologies · MIT'], ['NVIDIA Warp', 'el taller de costura · © NVIDIA · Apache 2.0'], ['Poly Haven y ambientCG', 'los tejidos · CC0'], '',
+  '# El mundo', ['three.js', '© los autores de three.js · MIT'], ['postprocessing', '© Raoul van Rüschen · zlib'], ['N8AO', 'N8programs · CC0'], ['Effekseer', '© Effekseer Project · MIT'], ['meshoptimizer', '© Arseny Kapoulkine · MIT'], ['tween.js', '© sus autores · MIT'], ['FidelityFX Super Resolution 1', '© 2021 Advanced Micro Devices · MIT'], '',
   '# Lo que pesa y lo que anda', ['Jolt Physics (JoltPhysics.js)', '© Jorrit Rouwe y colaboradores · MIT'], ['recast-navigation-js', '© Isaac Mason · MIT'], ['Yuka', '© sus autores · MIT'], '',
   '# Lo que se dice y lo que suena', ['inkjs / ink', '© sus autores e inkle Ltd. · MIT'], ['Tone.js', '© Yotam Mann · MIT'], ['nipplejs', '© Yoann Moinet · MIT'], '',
   '# La música', ['Instrumentos grabaos, de dominio público (CC0)', 'FreePats Spanish Classical Guitar · VCSL, Versilian Studios · VSCO 2 Community Edition'], '',
-  '# El andar', ['Gait Motion', 'na-bey · MIT'], '',
+  '# El andar y la cámara', ['Gait Motion', 'na-bey · MIT'], ['Motion-Matching', '© Daniel Holden · MIT'], ['Pasos capturaos', 'Microsoft Rocketbox · © 2020 Microsoft · MIT'], ['The 100STYLE Dataset - Ian Mason', 'CC BY 4.0 · recortao y pasao a otro esqueleto'], ['De mirar cómo lo hacen', 'ecctrl, de pmndrs · camera-controls, de Yomotsu'], '',
   '# Las letras', ['Ibarra Real Nova', 'José María Ribagorda · SIL OFL'], ['Vidaloka, en los azulejos', 'Cyreal · SIL OFL'], '',
   '# Gracias a', 'to el que alguna vez contó una leyenda de Sevilla como si fuera verdá', 'y a quien le da los buenos días al de la puerta', '', '', 'Ya avisé.'];

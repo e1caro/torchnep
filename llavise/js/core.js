@@ -34,15 +34,26 @@ export const store = {
   load(obj) { for (const k in obj || {}) { mem[k] = obj[k]; try { localStorage.setItem('llavise.' + k, JSON.stringify(obj[k])); } catch (e) { /* memory only */ } } },
 };
 
+/** A spring that never overshoots, exact for any length of frame: v = [value, speed]; half: seconds to get half way. After Daniel Holden's spring.h (orangeduck/Motion-Matching, MIT). */
+/** Half lives in seconds with which the player gets to the pace asked for, stops, and turns to where she goes. The walking engine (js/marcha.js) looks ahead with the same numbers. */
+export const PASO = { go: 0.13, stop: 0.11, turn: 0.1 };
+export function spring(v, goal, half, dt) { const y = 1.3862944 / (half + 1e-5), a = v[0] - goal, b = v[1] + a * y, e = Math.exp(-y * dt); v[0] = e * (a + b * dt) + goal; v[1] = e * (v[1] - b * y * dt); return v[0]; }
+
 export const params = new URLSearchParams(location.search);
 export const isTouch = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
 
-// Quality levels. 'auto' picks one for the device and then lets the frame time move the render scale.
+// Signs, labels and sheets are painted on 2D canvases and then handed to WebGL. Left alone the browser paints them on the graphics card, starts a second renderer there for it, and stops everything to bring
+// back each picture that is read. In memory all of that is saved (in the Android emulator every shader made afterwards was thirty times slower as well). What is redrawn at every frame asks for the card itself: { willReadFrequently: false }.
+if (params.get('lienzo') ? params.get('lienzo') === '1' : isTouch) for (const C of [globalThis.HTMLCanvasElement, globalThis.OffscreenCanvas]) if (C) {
+  const own = C.prototype.getContext; C.prototype.getContext = function (kind, o) { return own.call(this, kind, kind === '2d' ? { willReadFrequently: true, ...o } : o); };
+}
+
+// Quality levels. detail: how finely the world is modelled by js/fino.js (2: phones, fine only at hand height; 3 and 5: fine all the way up; 1: the few-sided shapes it all began with). 'auto' picks one for the device and then lets the frame time move the render scale.
 const LEVELS = {
-  ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra' },
-  high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high' },
-  med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med' },
-  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low' },
+  ultra: { scale: 1, maxDpr: 2, shadow: 4096, msaa: 4, ao: true, aoHalf: false, lights: 8, crowd: 1, reflect: 1024, dof: true, far: 220, tex: 'ultra', detail: 5 },
+  high: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 4, ao: true, aoHalf: false, lights: 6, crowd: 1, reflect: 1024, dof: true, far: 180, tex: 'high', detail: 3 },
+  med: { scale: 1, maxDpr: 1.5, shadow: 2048, msaa: 2, ao: true, aoHalf: true, lights: 4, crowd: 0.65, reflect: 512, dof: false, far: 150, tex: 'med', detail: 3 },
+  low: { scale: 1, maxDpr: 1.25, shadow: 1024, msaa: 0, ao: false, aoHalf: true, lights: 3, crowd: 0.4, reflect: 0, dof: false, far: 120, tex: 'low', detail: 2 },
 };
 export const Q = { level: 'med', ...LEVELS.med };
 /** The name the graphics card gives itself, or '' when the browser will not say. */
@@ -55,14 +66,17 @@ export function setQuality(level) {
     const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4, gpu = Q.gpu ??= gpuName();
     // a phone or tablet: low, unless it says it has 8 cores, 8 GB (deviceMemory only ever says 4 or 8 up there: a 6 GB phone says 4) and a graphics chip of the upper range.
     // The usual mid-range ones (Adreno 610 to 720, Mali-G52/G57/G68, PowerVR) have the cores and sometimes the memory, but not the chip for ambient occlusion and 2048 shadows.
-    if (isTouch) l = cores >= 8 && mem >= 6 && /Adreno \(TM\) (6[5-9]\d|72[5-9]|7[3-9]\d|8\d\d)|Mali-G(7[1-9]|7\d\d|61\d|[89]\d\d)|Immortalis|Xclipse 9\d\d|Apple/i.test(gpu) ? 'med' : 'low';
+    if (isTouch) l = !store.get('lento', 0) && cores >= 8 && mem >= 6 && /Adreno \(TM\) (6[5-9]\d|72[5-9]|7[3-9]\d|8\d\d)|Mali-G(7[1-9]|7\d\d|61\d|[89]\d\d)|Immortalis|Xclipse 9\d\d|Apple/i.test(gpu) ? 'med' : 'low';
     else if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu)) l = 'low';                                   // drawn by the processor
     else if (/RTX|GTX 1[0-9]{3}|GTX (97|98)0|Radeon (RX|Pro)|Arc\(TM\) [AB]\d|Apple M\d/i.test(gpu)) l = 'ultra';   // a graphics card of its own
     else l = cores >= 6 ? 'high' : 'med';
   }
-  Object.assign(Q, LEVELS[l], { level: l, chosen: level });
+  Object.assign(Q, LEVELS[l], { level: l, chosen: level, screen: 0 });
+  if (isTouch && l === 'low') Q.msaa = 2;   // the sharp step follows the edges: they must not be saw teeth
+  if (isTouch && l === 'med') { Q.detail = 2; Q.maxDpr = 1.75; }   // a phone has the memory of a phone
+  if (params.has('screen') ? +params.get('screen') : isTouch && (l === 'low' || l === 'med')) Q.screen = +params.get('screen') || (l === 'low' ? 2 : 3);   // screen: how many points of the real screen the picture is shown at (js/nitido.js), however few it is drawn with
   return Q;
 }
 
-export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
+export const opts = Object.assign({ quality: 'auto', master: 0.9, music: 0.7, sfx: 0.9, sens: 1, invertY: false, textSize: 1, fps: 60, shake: true, walk: false, bright: 1 }, store.get('opts', {}));
 export function saveOpts() { store.set('opts', opts); ev.emit('opts', opts); }

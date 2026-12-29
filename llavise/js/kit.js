@@ -1,10 +1,14 @@
 // Llavisé — the architecture kit: Sevillian houses, walls, doors, windows, balconies, roofs, paving, alleys.
 // Conventions in DESIGN.md: metres, Y up, facing +Z, UVs in metres, shared materials from M (never cloned).
 import * as THREE from 'three';
+import { colours } from './juntos.js';
 import { Q } from './core.js';
+import { numerosDeCasa } from './rotulo.js';
+import { fine, finer, stamp, band as fineBand, reveal as fineReveal, tiles as fineTiles, ridge as fineRidge, sprig as fineSprig, relief, stud, corner as roundCorner, lip, rim, wear, tube, flow, dice, tread, kerb, baluster, geranium as fineGeranium, plain, half, level, twofold } from './fino.js';
 
 let SHEET = false; // the modelled leaf sheet (M.hojas) is there; if not, plants are made of single cards
 const CELL = { bright: 0, mid: 1, dense: 2, bugan: 4, geraR: 5, geraP: 8, geraL: 10, buganL: 11, colgante: 13, aspidistra: 14, helecho: 15 }; // as LEAF in props.js
+let LEAVES = null; // the same leaves in relief (M.relieve), on high and ultra
 let PIECES = null; // the sculpted lantern and its bracket (M.piezas, material M.enseres)
 let WOOD = false, LOUVRE = 4; // the joiner's sheet (M.puertas): 0 studs, 1 panels, 2 green panels, 3 squares; 4, 5 louvres, 6 panels, 7 old boards. LOUVRE: the colour of the shutters of the house being built
 const CLAY = 0.1; // M.barro is a tiled floor: turned clay (pots, pipes) samples inside one plain tile of it
@@ -132,7 +136,7 @@ class Builder {
     for (const [mat, b] of this.buf) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
-      if (M[mat].vertexColors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.p.length).fill(1), 3));
+      if (colours(M[mat])) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.p.length).fill(1), 3));
       geo.setIndex(b.i);
       const m = new THREE.Mesh(geo, M[mat]); m.name = `${name}_${mat}`; m.castShadow = m.receiveShadow = true; g.add(m);
     }
@@ -141,6 +145,10 @@ class Builder {
   }
 }
 
+// On high and ultra (Q.detail over 1) every part is drawn by the finer builder of fino.js; below, by the one above.
+const Fine = finer(Builder), builder = () => fine() ? new Fine() : new Builder(), SEG = n => fine() ? Math.round(n * (Q.detail >= 5 ? 4 : half() ? 1.5 : 2.6)) : n;
+/** Is this to be drawn fine? On a phone only what a hand could reach. */
+const rich = (b, y) => b.fino && (!half() || b.near(y) > 0);
 // ---------------------------------------------------------------------------------------------------------------
 // 2D helpers for openings
 // ---------------------------------------------------------------------------------------------------------------
@@ -156,18 +164,20 @@ function offsetPath(p, w, closed) { // to the left of the direction of travel, m
 }
 // Outline of an opening, from its lower left corner up, over the head and down to the lower right corner.
 function openPath({ x = 0, w, y0 = 0, h, kind = 'gap', seg = 9 }) {
-  const a = w / 2, t = y0 + h;
+  const a = w / 2, t = y0 + h; seg = SEG(seg);
   if (kind === 'arch' || kind === 'round') { const c = t - a, p = [[x - a, y0]]; for (let i = 0; i <= seg; i++) { const g = Math.PI * (1 - i / seg); p.push([x + a * Math.cos(g), c + a * Math.sin(g)]); } p.push([x + a, y0]); return p; }
   if (kind === 'horseshoe') { const R = a * 1.16, c = t - R, k = Math.acos(a / R), p = [[x - a, y0]]; for (let i = 0; i <= seg + 3; i++) { const g = Math.PI + k - (Math.PI + 2 * k) * i / (seg + 3); p.push([x + R * Math.cos(g), c + R * Math.sin(g)]); } p.push([x + a, y0]); return p; }
-  if (kind === 'seg') { const rise = w * 0.14, p = [[x - a, y0]]; for (let i = 0; i <= 5; i++) { const f = i / 5; p.push([x - a + w * f, t - rise * (2 * f - 1) ** 2]); } p.push([x + a, y0]); return p; }
+  if (kind === 'seg') { const rise = w * 0.14, p = [[x - a, y0]]; for (let i = 0, k = SEG(5); i <= k; i++) { const f = i / k; p.push([x - a + w * f, t - rise * (2 * f - 1) ** 2]); } p.push([x + a, y0]); return p; }
   return [[x - a, y0], [x - a, t], [x + a, t], [x + a, y0]];
 }
 // Wall face in the plane z, holes cut out of it. top: [[x, y], ...] left to right.
-function face(b, mat, x0, x1, top, opens, z, back = false) {
-  const lows = opens.filter(o => (o.y0 ?? 0) <= 0.001).sort((p, q) => p.x - q.x), holes = opens.filter(o => (o.y0 ?? 0) > 0.001).map(openPath);
-  const contour = [[x0, 0]]; for (const o of lows) contour.push(...openPath(o)); contour.push([x1, 0]); for (let i = top.length - 1; i >= 0; i--) contour.push(top[i]);
+function face(b, mat, x0, x1, top, opens, z, back = false, worn = null) { // worn: { r, y0, y1 } leaves room at both ends for a round corner of radius r
+  const hole = o => o.path ?? openPath(o), lows = opens.filter(o => (o.y0 ?? 0) <= 0.001).sort((p, q) => p.x - q.x), holes = opens.filter(o => (o.y0 ?? 0) > 0.001).map(hole);
+  const contour = [[x0, 0]]; for (const o of lows) contour.push(...hole(o)); contour.push([x1, 0]); if (worn) contour.push([x1, worn.y0], [x1 - worn.r, worn.y0], [x1 - worn.r, worn.y1], [x1, worn.y1]); for (let i = top.length - 1; i >= 0; i--) contour.push(top[i]); if (worn) contour.push([x0, worn.y1], [x0 + worn.r, worn.y1], [x0 + worn.r, worn.y0], [x0, worn.y0]);
   const V = a => a.map(p => new THREE.Vector2(p[0], p[1])), all = [contour, ...holes].flat();
-  const tri = THREE.ShapeUtils.triangulateShape(V(contour), holes.map(V)), bf = b._b(mat), base = bf.p.length / 3, s = back ? -1 : 1;
+  const tri = THREE.ShapeUtils.triangulateShape(V(contour), holes.map(V)), bf = b._b(mat), s = back ? -1 : 1, up = (A, B, C) => (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0;
+  if (b.fino) { const k = bf.room(all.length, tri.length * 3).nv; for (const [x, y] of all) bf.v(x, y, z, 0, 0, s, x * s, y); for (const [i, j, l] of tri) if (up(all[i], all[j], all[l]) === !back) bf.t(k + i, k + j, k + l); else bf.t(k + i, k + l, k + j); b.tris += tri.length; return; }
+  const base = bf.p.length / 3;
   _nm.setFromMatrix4(b.m); const n = new THREE.Vector3(0, 0, s).applyMatrix3(_nm).normalize();
   for (const [x, y] of all) { _p.set(x, y, z).applyMatrix4(b.m); bf.p.push(_p.x, _p.y, _p.z); bf.n.push(n.x, n.y, n.z); bf.u.push(x * s, y); }
   for (const [i, j, k] of tri) { const A = all[i], B = all[j], C = all[k], ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0; if (ccw === !back) bf.i.push(base + i, base + j, base + k); else bf.i.push(base + i, base + k, base + j); }
@@ -175,12 +185,14 @@ function face(b, mat, x0, x1, top, opens, z, back = false) {
 }
 // The inside faces of an opening, from z0 (deep) to z1, with a running u so a pattern does not break on the curve.
 function reveal(b, mat, path, z0, z1, closed = false) {
+  if (b.fino) return fineReveal(b, mat, path, z0, z1, closed);
   let u = 0; const n = path.length;
   for (let i = 1; i < n + (closed ? 1 : 0); i++) { const a = path[i - 1], c = path[i % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l < 1e-5) continue;
     b.poly(mat, [[a[0], a[1], z1], [a[0], a[1], z0], [c[0], c[1], z0], [c[0], c[1], z1]], null, [[z1, u], [z0, u], [z0, u + l], [z1, u + l]]); u += l; }
 }
 // Raised band round an opening. Front face at z + proud, outer edge chamfered when bev > 0.
 function band(b, mat, path, width, z, proud, { bev = 0, closed = false, back = z, thin = false } = {}) {
+  if (rich(b, path[0][1])) return fineBand(b, mat, path, width, z, proud, { closed, back, thin });
   if (thin) proud = 0.014;
   const O = offsetPath(path, width, closed), I = bev ? offsetPath(path, width - bev, closed) : O, zf = z + proud, zo = bev ? z + proud * 0.35 : zf, n = path.length;
   for (let i = 1; i < n + (closed ? 1 : 0); i++) { const j = i - 1, k = i % n; if (Math.hypot(path[k][0] - path[j][0], path[k][1] - path[j][1]) < 1e-5) continue;
@@ -209,13 +221,16 @@ function card(b, mat, x, y, z, nx, ny, nz, s, r) { // one folded leaf or petal, 
 }
 // A sprig from the leaf sheet: a square of side s that faces (nx, ny, nz), lit as if it were part of a round crown.
 function sprig(b, cell, x, y, z, nx, ny, nz, s, r, roll = r() * 6.28, lean = 0.7, up = 0.35) {
+  if (b.fino && !half()) { const q = [nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean], l = Math.hypot(...q) || 1; b.tris += fineSprig(b._b('hojas'), cell, x, y, z, nx, ny, nz, s, q.map(v => v / l), roll, up); return; }
   const n = new THREE.Vector3(nx + (r() - 0.5) * lean, ny + (r() - 0.5) * lean, nz + (r() - 0.5) * lean).normalize(), a = new THREE.Vector3(0, 1, 0).cross(n); if (a.lengthSq() < 1e-3) a.set(1, 0, 0); a.normalize(); const c = new THREE.Vector3().crossVectors(n, a), C = Math.cos(roll) * s / 2, S = Math.sin(roll) * s / 2;
   const N = [nx, ny + up, nz], P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * C - j * S, v = i * S + j * C; return [x + a.x * u + c.x * v, y + a.y * u + c.y * v, z + a.z * u + c.z * v]; }), X = cell % 4, Y = 3 - (cell >> 2), e = 0.004;
   b.poly('hojas', P, [N, N, N, N], [[X + e, Y + e], [X + 1 - e, Y + e], [X + 1 - e, Y + 1 - e], [X + e, Y + 1 - e]].map(q => [q[0] / 4, q[1] / 4]));
 }
 // A clump of foliage: a dark lumpy core with leaves and flowers scattered over it.
-function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5) {
-  if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * 0.5)), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * 0.6, y + ny * ry * 0.6, z + nz * rz * 0.6, nx, ny, nz, (rx + ry + rz) / 3 * (1.75 + r() * 0.5), r); } return; }
+function clump(b, x, y, z, rx, ry, rz, leaves, flowers, r, s = 0.07, core = 5, trail = null) {
+  if (SHEET && b.fino && PIECES && rich(b, y)) { const red = r() < 0.6, F = rng(Math.round(x * 977 + y * 331 + z * 557 + r() * 1e6)); for (let i = Math.max(6, Math.round((leaves + flowers) * 0.5)) * 5; i > 0; i--) r();   // as many throws of the house's dice as the plain clump below, so that both houses are the same house
+    const g = b._b('hojas'), t0 = g.ni, n = b.near(y) - b.far; fineGeranium(g, F, x, y, z, (rx + rz) / 2 * 1.12, Math.round((leaves + flowers) * (n > 1 ? 1.1 : n > 0 ? 0.8 : 0.55)), red, CELL, true, { lod: half() ? 0.5 : n, droop: trail ? 0.5 : 0.2, trail: trail ? trail[2] * (n > 0 ? 1 : 0.8) : 0, rim: rx * 0.68, from: ry * 0.72, way: trail && [trail[0], trail[1]] }); b.tris += half() ? leaves + flowers : (g.ni - t0) / 3; return; }   // a phone's house pays for it what the plain clump costs, and keeps the rest of its dress
+  if (SHEET) { const n = Math.max(6, Math.round((leaves + flowers) * (b.fino && !half() ? 1.5 : 0.5))), f = r() < 0.6 ? CELL.geraR : CELL.geraP, q = r() * 6.28; for (let i = 0; i < n; i++) { const e = 1.25 - 1.5 * i / n, a = q + i * 2.4, c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c; const k = b.fino && !half() ? 0.5 + 0.4 * r() : 0.6; sprig(b, i % 3 === 2 ? CELL.geraL : f, x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx, ny, nz, (rx + ry + rz) / 3 * (b.fino && !half() ? 1.2 + r() * 0.5 : 1.75 + r() * 0.5), r); } return; }
   if (core) b.lathe('hoja', x, y, z, [[0, -ry * 0.85], [0.8, -ry * 0.15], [0.62, ry * 0.5], [0, ry * 0.85]].map(([q, h], i) => [q * Math.min(rx, rz) * (0.9 + r() * 0.2), h]), core, true, r() * 6);
   for (let i = 0; i < leaves + flowers; i++) {
     const a = r() * Math.PI * 2, e = Math.asin(r() * 1.7 - 0.7), c = Math.cos(e), nx = Math.cos(a) * c, ny = Math.sin(e), nz = Math.sin(a) * c, k = 0.8 + r() * 0.35;
@@ -234,7 +249,7 @@ function vine(b, x0, x1, h, t, r) {
     for (const t of T) { const k = t.map(j => q[j]), cu = (k[0][0] + k[1][0] + k[2][0]) / 3, cv = (k[0][1] + k[1][1] + k[2][1]) / 3; const P = k.map(([a, c]) => G[a][c]), Q = k.map(([a, c]) => N[a][c]); if (SHEET) b.poly('hojas', P, Q, [[2.1, 3.1], [2.9, 3.1], [2.5, 3.9]].map(e => [e[0] / 4, e[1] / 4])); else b.poly(drift(cu, cv) + (r() - 0.5) * 1.1 > 0.45 ? 'flor' : 'hoja', P, Q); } }
   const at = (u, v) => { const i = Math.min(n - 1, Math.floor(u)), m = Math.min(4, Math.floor(v)), fu = u - i, fv = v - m, L = A => [0, 1, 2].map(k => (A[i][m][k] * (1 - fu) + A[i + 1][m][k] * fu) * (1 - fv) + (A[i][m + 1][k] * (1 - fu) + A[i + 1][m + 1][k] * fu) * fv); return [L(G), L(N)]; };
   if (SHEET) {
-    for (let i = 0, q = n * 9; i < q; i++) { const u = ((i * 0.618034) % 1) * n, v = 0.9 + r() * 4.05, [p, m] = at(u, v), o = r() * 0.07; sprig(b, drift(u, v) + (r() - 0.5) * 1.4 > -0.35 ? CELL.bugan : CELL.buganL, p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, 0.36 + r() * 0.2, r, undefined, 1.0); }
+    for (let i = 0, q = n * (b.fino && !half() ? 26 : 9); i < q; i++) { const u = ((i * 0.618034) % 1) * n, v = 0.9 + r() * 4.05, [p, m] = at(u, v), o = r() * 0.07; sprig(b, drift(u, v) + (r() - 0.5) * 1.4 > -0.35 ? CELL.bugan : CELL.buganL, p[0] + m[0] * o, p[1] + m[1] * o, p[2] + m[2] * o, ...m, b.fino && !half() ? 0.24 + r() * 0.18 : 0.36 + r() * 0.2, r, undefined, 1.0); }
     for (let i = 1; i < n; i++) { const g = G[i][5], l = 1 + Math.floor(r() ** 2 * 4); for (let q = 0; q < l; q++) sprig(b, (i + q) % 3 ? CELL.bugan : CELL.buganL, g[0] + (r() - 0.5) * 0.12, g[1] - 0.04 - q * 0.17, g[2] + 0.03, 0, 0.1, 1, 0.36 - q * 0.05, r); }
     return;
   }
@@ -243,9 +258,21 @@ function vine(b, x0, x1, h, t, r) {
   }
   for (let i = 1; i < n; i++) { const g = G[i][5], l = 2 + Math.floor(r() ** 2 * 7); for (let q = 0; q < l; q++) card(b, q % 3 === 1 ? 'hoja' : 'flor', g[0] + (r() - 0.5) * 0.1, g[1] - 0.02 - q * 0.075, g[2] + 0.02, 0, 0.1, 1, 0.1 - q * 0.007, r); } // trailing ends
 }
-function pot(b, x, y, z, s, r, rich = true) {
-  b.lathe('barro', x, y, z, [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
-  clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0);
+/** A rain pipe on the wall plane z: lengths of clay set one in the mouth of the next (or of painted zinc, soldered in rings), held by iron hoops, its foot of cast iron with a shoe that throws the water on the street. */
+function downpipe(b, m, x, z, H) {
+  const zc = z + 0.085, n = b.fino ? b.near(0.5) - b.far : 0; b.box(m, x - 0.09, H - 0.36, z + 0.02, x + 0.09, H - 0.2, z + 0.17, 'b');
+  if (n < 1) { b.lathe(m, x, 0.95, zc, [[0.045, 0], [0.045, H - 1.3]], 5); b.lathe('hierro', x, 0.12, zc, [[0.052, 0], [0.052, 0.85]], 5); return; }
+  const paid = b.tris, k = n > 1 ? 14 : 9, clay = m === 'barro', L = clay ? 0.62 : 1.15, top = H - 0.3, near = Math.min(top, n > 1 ? 4.6 : 3.4);
+  let y = 0.93; for (; y < near - 0.2; y += L) { const e = Math.min(L, top - y), w = clay ? 0.0565 : 0.0495; b.lathe(m, x, y, zc, clay ? [[0.043, 0], [0.043, e - 0.085], [0.047, e - 0.075], [w, e - 0.062], [w, e - 0.012], [w - 0.003, e - 0.003], [0.043, e]] : [[0.044, 0], [0.044, e - 0.03], [w, e - 0.024], [w, e - 0.008], [0.044, e]], k); }
+  if (y < top) b.lathe(m, x, y, zc, [[0.044, 0], [0.044, top - y]], 7);
+  for (let h = clay ? 1.42 : 1.5; h < near; h += clay ? 1.24 : 1.15) { b.lathe('hierro', x, h, zc, [[0.045, 0], [0.051, 0.002], [0.051, 0.028], [0.045, 0.03]], k); for (const s of [-1, 1]) b.box('hierro', x + (s < 0 ? -0.085 : 0.044), h, z, x + (s < 0 ? -0.044 : 0.085), h + 0.03, z + 0.012, 'b'); }
+  b.lathe('hierro', x, 0.2, zc, [[0.049, 0], [0.049, 0.62], [0.052, 0.63], [0.063, 0.645], [0.064, 0.72], [0.066, 0.735], [0.066, 0.76], [0.058, 0.765], [0.046, 0.75]], k); b.lathe('hierro', x, 0.36, zc, [[0.049, 0], [0.055, 0.006], [0.055, 0.02], [0.049, 0.026]], k);
+  const g = b._b('hierro'); if (g.v) tube(g, [[x, 0.215, zc], [x, 0.15, zc + 0.006], [x, 0.1, zc + 0.035], [x, 0.075, zc + 0.08], [x, 0.066, zc + 0.125], [x, 0.0655, zc + 0.127], [x, 0.0665, zc + 0.09]], 0.049, 0.049, k, { up: [1, 0, 0], caps: false, taper: t => t > 0.8 ? 0.86 : 1 });
+  b.tris = paid + 40;
+}
+function pot(b, x, y, z, s, r, rich = true, trail = null) {
+  if (PIECES?.tiesto && b.fino && b.near(y) - b.far > (s > 1.5 ? 0 : 1)) { b.mesh('enseres', PIECES.tiesto_l ?? PIECES.tiesto, x, y, z, s * 0.4167, r() * 6.28); } else b.lathe('barro', x, y, z, b.fino && b.near(y) - b.far > 0 ? [[0, 0], [0.066 * s, 0], [0.072 * s, 0.01 * s], [0.098 * s, 0.14 * s], [0.12 * s, 0.146 * s], [0.128 * s, 0.158 * s], [0.13 * s, 0.186 * s], [0.124 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s], [0, 0.168 * s]] : [[0.066 * s, 0], [0.1 * s, 0.145 * s], [0.123 * s, 0.15 * s], [0.128 * s, 0.2 * s], [0.108 * s, 0.2 * s], [0.1 * s, 0.17 * s]], 9, true, r());
+  clump(b, x, y + 0.27 * s, z, 0.16 * s, 0.13 * s, 0.16 * s, (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), (rich ? 8 : 6) + (s > 1.5 ? 6 : 0), r, Math.min(0.09, 0.067 * s), s > 1.5 ? 5 : 0, trail);
 }
 function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from the wall plane z, farol hung from its tip
   if (PIECES?.farol_l) { // the sculpted one, in the same space: on a wall it stands on its bracket, else it hangs
@@ -270,6 +297,7 @@ function lantern(b, x, y, z, reach = 0.42, wall = true) { // iron bracket from t
 }
 // Row of round tiles running down a slope from A = [y, z] to B = [y, z] (B is the eave), whitewashed mortar at the ends.
 function tiles(b, x0, x1, A, B, per = 0.29, cap = 'cal') {
+  if (b.fino && !half()) return fineTiles(b, x0, x1, A, B, per, cap);
   const n = Math.max(1, Math.round((x1 - x0) / per)), p = (x1 - x0) / n, dy = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dy, dz), s = Math.sign(dz) || 1, ny = Math.abs(dz) / l, nz = -dy * s / l * 1, h = p * 0.34;
   const prof = [[0.06, 0, -0.85, 0.45], [0.27, h, -0.45, 0.9], [0.73, h, 0.45, 0.9], [0.94, 0, 0.85, 0.45]];
   for (let i = 0; i < n; i++) {
@@ -284,7 +312,7 @@ function tiles(b, x0, x1, A, B, per = 0.29, cap = 'cal') {
 // ---------------------------------------------------------------------------------------------------------------
 function shutter(b, x, y0, y1, z, w, ang, side, slats = 5) { // hinged at x; side -1 = left leaf. ang 0 = closed, opens outwards
   b.push(x, 0, z, side < 0 ? -ang : ang); const s = -side, t = 0.035, xa = Math.min(0, s * w), xb = Math.max(0, s * w);
-  if (WOOD) { const f = slats && ang > 1.6 ? -1 : 1; joinery(b, slats ? LOUVRE : 6, xa, xb, y0, y1, f * t / 2, f); b.box('madera', xa, y0, -t / 2, xb, y1, t / 2, (f > 0 ? 'f' : 'b') + (slats ? '' : 'tub' + (side < 0 ? 'l' : 'r'))); b.pop(); return; }
+  if (WOOD) { const f = slats && ang > 1.6 ? -1 : 1; joinery(b, slats ? LOUVRE : 6, xa, xb, y0, y1, f * t / 2, f); if (b.fino) b.box('madera', xa, y0, -t / 2 + (f < 0 ? 0.012 : 0), xb, y1, t / 2 - (f > 0 ? 0.012 : 0), f > 0 ? 'f' : 'b'); else b.box('madera', xa, y0, -t / 2, xb, y1, t / 2, (f > 0 ? 'f' : 'b') + (slats ? '' : 'tub' + (side < 0 ? 'l' : 'r'))); b.pop(); return; }
   b.box('madera', xa, y0, -t / 2, xb, y1, t / 2, slats ? '' : 'tub' + (side < 0 ? 'l' : 'r'));
   if (!slats) { b.pop(); return; }
   const m = 0.07, st = (y1 - y0 - m * 2) / slats; // louvres on the face that shows: tilted blades catch the light one by one
@@ -298,6 +326,7 @@ function rejaBox(b, x, y0, y1, z, w, proud, crown = true, maxBars = 9) { // the 
   for (let i = 1; i <= ns; i++) { const zz = z + proud * i / (ns + 1); b.bar('hierro', x - h, y0, y1, zz, 0.02, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.02, '+x'); }
   for (const y of rails) { b.box('hierro', x - h - 0.012, y - 0.013, zf - 0.016, x + h + 0.012, y + 0.013, zf + 0.017, 'blr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - 0.012, y - 0.013, z, x + s * h + 0.012, y + 0.013, zf + 0.012, s < 0 ? 'bfur' : 'bful'); }
   if (maxBars > 6) for (let i = 0; i <= n; i++) b.knot('hierro', x - h + w * i / n, rails[1], zf + 0.002, 0.027, 0.052); // cast knots where the bars cross
+  if (b.fino && crown && maxBars > 6 && b.near(y0) - b.far > 1 && (b.smith ?? 1) < 0.5) { const Y = rails[1], a = Math.min(0.05, w / n * 0.33), H = Math.min(0.17, (y1 - y0) * 0.1); for (let i = 0; i < n; i++) { const X = x - h + w * (i + 0.5) / n, s = i % 2 ? 1 : -1, P = scroll(0, 0, a, 0.9, Math.PI / 2, -s, 5, 0.35); b.ribbon('hierro', [...P.map(([p, q]) => [X + p * 0.8, Y + H + q]).reverse(), ...P.map(([p, q]) => [X - p * 0.8, Y - H - q + 0.0])], zf, 0.015, false); } } // a band of S scrolls over the middle rail
   if (crown) { // two scrolls and a spear, the copete
     const r = Math.min(0.13, w * 0.12), y = y1 - 0.02;
     for (const s of [-1, 1]) { const p = scroll(0, 0, r, 0.95, Math.PI, -1, 6, 0.35).map(([px, py]) => [x + s * (px * 1.25 + r * 1.65), y + py * 0.9 + r * 0.35]); b.ribbon('hierro', [[x + s * 0.02, y - 0.02], ...p], zf, 0.022, false); b.ribbon('hierro', [[x + s * h * 0.98, y1 - 0.05], [x + s * h * 0.8, y1 + 0.05], [x + s * h * 0.58, y1 + 0.045]], zf, 0.02, false); }
@@ -306,10 +335,12 @@ function rejaBox(b, x, y0, y1, z, w, proud, crown = true, maxBars = 9) { // the 
 }
 function windowDress(b, { x = 0, y0, w, h, z, depth = 0.2, kind = 'gap', trim = 'albero', tw = 0.13, wall = 'cal', reja = null, shutters = null, lit = false, sill = true, slats = 5, r, crown = true, back = z, bars = 9, door = false, muntins = true, hood = false, bev = true, thin = false, seg = 7 }) {
   const path = openPath({ x, w, y0, h, kind, seg }), zp = z - depth, y1 = y0 + h, a = w / 2;
-  reveal(b, wall, path, zp, z + (trim ? thin ? 0.014 : 0.05 : 0), true);
+  reveal(b, wall, path, zp, z + (trim ? thin ? 0.014 : 0.05 : 0) - (b.fino && trim ? wear(trim) * 0.75 : 0), true);
   pane(b, lit ? 'vidrio' : 'negro', path, zp + 0.005);
   // glazing bars: warm light cut into panes
-  if (muntins) { const zz = zp + 0.03, q = (xa, ya, xb, yb) => b.poly('madera', [[xa, ya, zz], [xb, ya, zz], [xb, yb, zz], [xa, yb, zz]]), top = kind === 'gap' ? y1 : y1 - (kind === 'arch' ? a * 0.05 : 0); q(x - 0.035, y0, x + 0.035, top); if (kind === 'gap' && crown === 'full') { q(x - a, y0, x - a + 0.05, y1); q(x + a - 0.05, y0, x + a, y1); q(x - a, y1 - 0.05, x + a, y1); } for (const f of door ? [0.3, 0.66] : [0.5]) q(x - a, y0 + h * f - 0.02, x + a, y0 + h * f + 0.02); if (door) q(x - a, y0, x + a, y0 + h * 0.18); }
+  if (muntins && rich(b, y0)) { const f = 0.045, z0 = zp + 0.006, z1 = zp + 0.034, ar = kind === 'gap', top = ar ? y1 - f : y1 - (kind === 'arch' ? a * 0.05 : 0); if (ar) { b.box('madera', x - a, y0, z0, x - a + f, y1, z1, 'bl'); b.box('madera', x + a - f, y0, z0, x + a, y1, z1, 'br'); b.box('madera', x - a + f, y1 - f, z0, x + a - f, y1, z1, 'blrt'); b.box('madera', x - a + f, y0, z0, x + a - f, y0 + f * (door ? 5 : 1.5), z1, 'blru'); }
+    b.box('madera', x - 0.034, y0 + (ar ? f : 0), z0, x + 0.034, top, z1 + 0.002, 'btu'); b.box('madera', x - 0.012, y0 + (ar ? f : 0), z1, x + 0.012, top, z1 + 0.014, 'btu'); for (const g of door ? [0.3, 0.52, 0.74] : [0.36, 0.68]) for (const s of [-1, 1]) b.box('madera', s < 0 ? x - a + (ar ? f : 0) : x + 0.034, y0 + h * g - 0.013, z0, s < 0 ? x - 0.034 : x + a - (ar ? f : 0), y0 + h * g + 0.013, z1 - 0.006, 'blr'); }
+  else if (muntins) { const zz = zp + 0.03, q = (xa, ya, xb, yb) => b.poly('madera', [[xa, ya, zz], [xb, ya, zz], [xb, yb, zz], [xa, yb, zz]]), top = kind === 'gap' ? y1 : y1 - (kind === 'arch' ? a * 0.05 : 0); q(x - 0.035, y0, x + 0.035, top); if (kind === 'gap' && crown === 'full') { q(x - a, y0, x - a + 0.05, y1); q(x + a - 0.05, y0, x + a, y1); q(x - a, y1 - 0.05, x + a, y1); } for (const f of door ? [0.3, 0.66] : [0.5]) q(x - a, y0 + h * f - 0.02, x + a, y0 + h * f + 0.02); if (door) q(x - a, y0, x + a, y0 + h * 0.18); }
   if (trim) band(b, trim, sill || door ? path : [...path, path[0]], tw, z, 0.05, { bev: kind === 'gap' && bev ? 0.035 : 0, back, thin });
   if (hood && trim) b.mould(trim, x - a - tw - 0.05, x + a + tw + 0.05, [[back, y1 + tw - 0.01], [z + 0.06, y1 + tw - 0.01], [z + 0.13, y1 + tw + 0.06], [z + 0.13, y1 + tw + 0.09], [back, y1 + tw + 0.1]]);
   if (sill) { const p = reja === 'box' ? 0.27 : 0.1, e = reja === 'box' ? 0.1 : tw + 0.02; // moulded sill, deep enough to carry the projecting reja
@@ -327,23 +358,31 @@ function balcony(b, { x = 0, y, w = 2.2, depth = 0.8, z, pots = 3, r, tile = 'az
   b.poly('piedra', [[x - h - 0.05, y, zf + 0.05], [x + h + 0.05, y, zf + 0.05], [x + h + 0.05, y, z], [x - h - 0.05, y, z]]);
   for (const s of [-1, 1]) { const X = x + s * (h + 0.05), q = [[X, y - 0.13, z], [X, y - 0.13, zf - 0.06], [X, y - 0.05, zf + 0.03], [X, y, zf + 0.05], [X, y, z]]; b.poly('piedra', s < 0 ? q : q.reverse()); }
   b.poly(tile, [[x - h - 0.05, y - 0.13, z], [x + h + 0.05, y - 0.13, z], [x + h + 0.05, y - 0.13, zf - 0.06], [x - h - 0.05, y - 0.13, zf - 0.06]]); // tiled underside, the thing you see from the street
-  if (brackets) for (const s of [-1, 1]) { const X = x + s * (h - 0.16); b.push(X, y - 0.13, z, -Math.PI / 2);
+  if (brackets && b.fino && !half()) for (const s of [-1, 1]) { b.push(x + s * (h - 0.16), y - 0.13, z, -Math.PI / 2); const D = depth, n = b.near(-0.3) - b.far, g = b._b('hierro'), i0 = g.ni; // forged brackets: a strap that swells out to carry the slab, and two scrolls in its elbow
+    b.box('hierro', 0, -0.52, -0.02, 0.018, 0, 0.02, 'l'); b.box('hierro', 0.018, -0.02, -0.02, D - 0.05, 0, 0.02, 't'); tube(g, flow([[0.012, -0.47], [D * 0.2, -0.41], [D * 0.44, -0.27], [D * 0.62, -0.12], [D - 0.07, -0.03]], n > 0 ? 3 : 2).map(p => [p[0], p[1], 0]), 0.011, 0.02, n > 0 ? 6 : 4); b.tris += (g.ni - i0) / 3;
+    b.ribbon('hierro', scroll(0.135, -0.135, 0.105, 1.15, -Math.PI / 2, 1, 9, 0.3), 0, 0.022); if (n > 0) b.ribbon('hierro', scroll(D * 0.5, -0.085, 0.06, 1.0, -Math.PI * 0.9, 1, 7, 0.35), 0, 0.018); b.pop(); }
+  else if (brackets) for (const s of [-1, 1]) { const X = x + s * (h - 0.16); b.push(X, y - 0.13, z, -Math.PI / 2);
     const o = slim ? [[0, -0.44], [depth * 0.3, -0.36], [depth * 0.62, -0.1], [depth - 0.08, -0.03]] : [[0, -0.44], [depth * 0.22, -0.39], [depth * 0.45, -0.25], [depth * 0.62, -0.1], [depth - 0.08, -0.03]], O = offsetPath(o, 0.045, false); b.box('hierro', 0, -0.5, -0.025, 0.02, 0, 0.025, 'ltu');
     for (const zz of [0.018, -0.018]) for (let i = 1; i < o.length; i++) { const q = [[...o[i - 1], zz], [...o[i], zz], [...O[i], zz], [...O[i - 1], zz]]; b.poly('hierro', zz > 0 ? q : q.reverse()); }
     if (full) b.ribbon('hierro', scroll(0.13, -0.13, 0.1, 0.9, -Math.PI / 2, 1, 6, 0.4), 0, 0.024);
     b.pop(); }
   const n = Math.min(16, Math.max(4, Math.round(w / gap))), ns = slim ? 2 : Math.max(2, Math.round(depth / 0.22)), y0 = y + 0.03, y1 = y + rh;
-  for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
-  for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
-  for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), [y1, 0.02]]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
+  // on the fine levels every house has its smith: bars that belly out over the street, turned balusters, or scrolls between straight bars
+  const smith = b.fino && !half() && full && !slim ? b.smith ?? dice(x, y, w) : 1, belly = smith < 0.4 ? 0.13 : 0, lathe = smith >= 0.4 && smith < 0.75, out = yy => { const t = (yy - y - 0.1) / 0.66; return t <= 0 || t >= 1 ? 0 : belly * Math.sin(Math.PI * t ** 0.72) ** 1.25; };
+  if (belly || lathe) { const g = b._b('hierro'), i0 = g.ni, lod = b.near(y + 0.5) - b.far, s = lod > 1 ? 8 : lod > 0 ? 5 : 4, T = lod > 0 ? [0.1, 0.16, 0.24, 0.33, 0.43, 0.54, 0.65, 0.76] : [0.1, 0.2, 0.34, 0.52, 0.76], rod = (X, Z, dx, dz) => { if (lathe) return lod > 0 ? g.put(baluster(lod), X, y0, Z, 1, y1 - y0, 1) : tube(g, [[X, y0, Z], [X, y1, Z]], 0.009, 0.009, 4, { caps: false }); tube(g, [[X, y0, Z], ...T.map(t => { const o = out(y + t); return [X + dx * o, y + t, Z + dz * o]; }), [X, y1, Z]], 0.0085, 0.0085, s, { caps: false }); };
+    for (let i = 1; i < n; i++) rod(x - h + w * i / n, zf - 0.02, 0, 1); for (let i = 1; i < ns; i++) for (const q of [-1, 1]) rod(x + q * h, zf - 0.02 - (depth - 0.02) * i / ns, q, 0); if (belly) { for (const q of [-1, 1]) rod(x + q * h, zf - 0.02, q * 0.8, 0.8); const Y = y + 0.36, o = out(Y) + 0.012, X = h + o, Z = zf - 0.02 + o; tube(g, [[x - X, Y, z], [x - X, Y, Z - o], [x - h - o * 0.8, Y, Z - o * 0.2], [x - h, Y, Z], [x + h, Y, Z], [x + h + o * 0.8, Y, Z - o * 0.2], [x + X, Y, Z - o], [x + X, Y, z]], 0.006, 0.011, lod > 1 ? 8 : 5, { up: [0, 1, 0], caps: false }); } else for (const q of [-1, 1]) b.bar('hierro', x + q * h, y, y1, zf - 0.02, 0.03); b.tris += (g.ni - i0) / 3; }
+  else for (let i = 0; i <= n; i++) b.bar('hierro', x - h + w * i / n, i % n ? y0 : y, y1, zf - 0.02, i % n ? 0.016 : 0.032);
+  if (!belly && !lathe) for (let i = 1; i < ns; i++) { const zz = zf - 0.02 - (depth - 0.02) * i / ns; b.bar('hierro', x - h, y0, y1, zz, 0.016, '-x'); b.bar('hierro', x + h, y0, y1, zz, 0.016, '+x'); }
+  if (b.fino && !half()) { const g = b._b('hierro'), i0 = g.ni, zr = zf - 0.02, n = b.near(y1) - b.far, q = 0.02, P = [[x - h, y1, z], [x - h, y1, zr - q], [x - h + q * 0.3, y1, zr - q * 0.3], [x - h + q, y1, zr], [x + h - q, y1, zr], [x + h - q * 0.3, y1, zr - q * 0.3], [x + h, y1, zr - q], [x + h, y1, z]]; tube(g, P, 0.026, 0.015, n > 1 ? 12 : 8, { up: [0, 1, 0], caps: false }); tube(g, P.map(p => [p[0], p[1] - 0.02, p[2]]), 0.014, 0.012, 4, { up: [0, 1, 0], caps: false }); b.tris += (g.ni - i0) / 3; } // the hand rail, round on top, goes round the corners in one piece
+  for (const [yy, t] of [[y + 0.08, 0.012], ...(slim ? [] : [[y + rh - 0.14, 0.01]]), ...(b.fino && !half() ? [] : [[y1, 0.02]])]) { b.box('hierro', x - h - t, yy - t, zf - 0.02 - t * 1.3, x + h + t, yy + t, zf - 0.02 + t * 1.3, yy < y1 ? 'lru' : 'lr'); for (const s of [-1, 1]) b.box('hierro', x + s * h - t, yy - t, z, x + s * h + t, yy + t, zf - 0.03, yy < y1 ? (s < 0 ? 'bfur' : 'bful') : 'bfu'); }
   if (!slim) { // cast knots half way up, and a frieze of rings under the hand rail
-    for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016, 0.026, 0.062);
-    if (full) for (let i = 0; i < n; i++) { const X = x - h + w * (i + 0.5) / n, R = Math.min(0.043, w / n / 2 - 0.008); b.ribbon('hierro', Array.from({ length: 9 }, (_, k) => [X + Math.cos(k * Math.PI / 4) * R, y + rh - 0.075 - Math.sin(k * Math.PI / 4) * R]), zf - 0.012, 0.012, false); }
+    if (!lathe) for (let i = 1; i < n; i++) if (i % 2) b.knot('hierro', x - h + w * i / n, y + 0.5, zf - 0.016 + out(y + 0.5), 0.026, 0.062);
+    if (smith >= 0.75 && smith < 1) for (let i = 0; i < n; i += 2) { const X = x - h + w * (i + 0.5) / n, a = Math.min(0.036, w / n * 0.27); for (const s of [-1, 1]) { const P = scroll(0, 0, a, 0.95, Math.PI / 2, -1, 6, 0.35); b.ribbon('hierro', [...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.62 + q]).reverse(), ...P.map(([p, q]) => [X + s * (p * 0.5 + a * 0.62), y + 0.38 - q])], zf - 0.02, 0.014, false); } }
+    if (full) for (let i = 0; i < n; i += 1 + (b.far ?? 0)) { const X = x - h + w * (i + 0.5) / n, R = Math.min(0.043, w / n / 2 - 0.008); b.ribbon('hierro', Array.from({ length: 9 }, (_, k) => [X + Math.cos(k * Math.PI / 4) * R, y + rh - 0.075 - Math.sin(k * Math.PI / 4) * R]), zf - 0.012, 0.012, false); }
   }
   if (full) for (const s of [-1, 1]) b.lathe('ceramica', x + s * h, y1 + 0.01, zf - 0.02, [[0.012, 0], [0.045, 0.05], [0, 0.11]], 4);
   for (let i = 0; i < pots; i++) { // half stand on the floor behind the bars, half hang outside from iron rings
-    const f = pots === 1 ? 0.3 : (i + 0.5) / pots, X = x - h + 0.2 + (w - 0.4) * f + (r() - 0.5) * 0.1; if (i % 2 === 0) pot(b, X, y + 0.42 + r() * 0.1, zf + 0.13, 1, r); else pot(b, X, y, zf - 0.2, 1.35, r);
-    
+    const f = pots === 1 ? 0.3 : (i + 0.5) / pots, X = x - h + 0.2 + (w - 0.4) * f + (r() - 0.5) * 0.1; if (i % 2 === 0) pot(b, X, y + 0.42 + r() * 0.1 + (belly ? 0.26 : 0), zf + 0.13, 1, r, true, [0, 1, dice(X, y, w) < 0.65 ? 0.2 + 0.4 * dice(y, X, w) : 0.08]); else pot(b, X, y, zf - 0.2, 1.35, r);
   }
 }
 function blind(b, x, y, w, z, zRail, yRail, drop) { // esparto blind, hung from the lintel and thrown over the rail
@@ -367,14 +406,16 @@ function cierro(b, { x, y, w, h, z, depth = 0.62, lit, trim, tile, slim = false 
 }
 // A leaf of the joiner's sheet laid over an outline (or the box x0..x1, y0..y1) in the plane z; s: which way it looks; flip: mirrored.
 function joinery(b, cell, x0, x1, y0, y1, z, s = 1, flip = false, path = null) {
+  if (LEAVES?.[cell] && rich(b, y0)) return relief(b, LEAVES[cell], cell, x0, x1, y0, y1, z, s, flip, !!path, b.close ? 3 : b.near(y0) - b.far, b.lock);
+  if (rich(b, y0)) { const p = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; rim(b, 'madera', p, z, 0.005, s); path = offsetPath(p, 0.005, true); }
   const q = path ?? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], P = s > 0 ? q : q.slice().reverse(), e = 0.003;
   b.poly('puertas', P.map(p => [p[0], p[1], z]), null, P.map(p => { const f = (p[0] - x0) / (x1 - x0), u = (s > 0) !== flip ? f : 1 - f; return [(cell % 4 + e + u * (1 - 2 * e)) / 4, ((cell >> 2) + e / 2 + (p[1] - y0) / (y1 - y0) * (1 - e)) / 2]; }));
 }
-function leafBody(b, { x0, x1, y0, y1, z, t = 0.07, kind = 'studded', head = null, studs = [3, 5], both = false, backStuds = true, cell = null, flip = false }) { // a door leaf between x0 and x1
+function leafBody(b, { x0, x1, y0, y1, z, t = 0.07, kind = 'studded', head = null, studs = [3, 5], both = false, backStuds = true, cell = null, flip = false, lock = null }) { // a door leaf between x0 and x1
   if (WOOD && kind !== 'iron') {
     const zf = z + t / 2, zb = z - t / 2, c = cell ?? (kind === 'plank' ? 7 : kind === 'postigo' ? 3 : 0), p = head?.slice().reverse(), top = head ? Math.max(...head.map(q => q[1])) : y1;
-    joinery(b, c, x0, x1, y0, top, zf, 1, flip, p); if (both) joinery(b, c, x0, x1, y0, top, zb, -1, flip, p);
-    if (head) reveal(b, 'madera', p, zb, zf, true); else b.box('madera', x0, y0, zb, x1, y1, zf, both ? 'fb' : 'fbu'); return;
+    b.lock = lock; joinery(b, c, x0, x1, y0, top, zf, 1, flip, p); b.lock = null; if (both) joinery(b, c, x0, x1, y0, top, zb, -1, flip, p);
+    const e = b.fino ? LEAVES ? 0.012 : 0.005 : 0; if (head) reveal(b, 'madera', p, zb + (both ? e : 0), zf - e, true); else b.box('madera', x0, y0, zb + (both ? e : 0), x1, y1, zf - e, both ? 'fb' : 'fbu'); return;
   }
   const w = x1 - x0, m = kind === 'iron' ? 'hierro' : 'madera', zf = z + t / 2, zb = z - t / 2, sides = both ? [1, -1] : [1];
   if (head) { const p = head; b.poly(m, p.slice().reverse().map(q => [q[0], q[1], zf])); if (both) b.poly(m, p.map(q => [q[0], q[1], zb])); reveal(b, m, p.slice().reverse(), zb, zf, true); }
@@ -385,7 +426,7 @@ function leafBody(b, { x0, x1, y0, y1, z, t = 0.07, kind = 'studded', head = nul
     if (kind === 'plank') { for (const f of head ? [0.12, 0.42, 0.68] : [0.14, 0.5, 0.84]) slab(s, 'madera', x0 + 0.04, y0 + H * f - 0.06, x1 - 0.04, y0 + H * f + 0.06, 0.03); }
     else if (kind === 'iron') { for (const f of [0.03, 0.5, 0.95]) slab(s, 'hierro', x0 + 0.02, y0 + H * f - 0.04, x1 - 0.02, y0 + H * f + 0.04, 0.025); for (const X of [x0 + 0.05, x1 - 0.05]) slab(s, 'hierro', X - 0.04, y0, X + 0.04, y1 - (head ? w * 0.4 : 0), 0.02); }
     if (s > 0 || (kind === 'studded' && backStuds)) { const [nx, ny] = kind === 'plank' ? [2, 3] : studs, q = kind === 'iron' ? 0.028 : 0.032; // pyramid nail heads
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const X = x0 + w * (i + 0.5) / nx, Y = kind === 'plank' ? y0 + H * (head ? [0.12, 0.42, 0.68] : [0.14, 0.5, 0.84])[j] : y0 + (H - (head ? w * 0.35 : 0)) * (j + 0.5) / ny, zz = s > 0 ? zf + (kind === 'plank' ? 0.031 : kind === 'iron' ? 0.026 : 0.001) : zb - (kind === 'iron' ? 0.026 : 0.001), c = [[X - q, Y - q, zz], [X + q, Y - q, zz], [X + q, Y + q, zz], [X - q, Y + q, zz]], ap = [X, Y, zz + s * q * 1.1]; for (let k = 0; k < 4; k++) { const A = c[k], B = c[(k + 1) % 4]; b.poly(kind === 'iron' ? 'hierro' : 'bronce', s > 0 ? [A, B, ap] : [B, A, ap]); } } }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const X = x0 + w * (i + 0.5) / nx, Y = kind === 'plank' ? y0 + H * (head ? [0.12, 0.42, 0.68] : [0.14, 0.5, 0.84])[j] : y0 + (H - (head ? w * 0.35 : 0)) * (j + 0.5) / ny, zz = s > 0 ? zf + (kind === 'plank' ? 0.031 : kind === 'iron' ? 0.026 : 0.001) : zb - (kind === 'iron' ? 0.026 : 0.001), c = [[X - q, Y - q, zz], [X + q, Y - q, zz], [X + q, Y + q, zz], [X - q, Y + q, zz]], ap = [X, Y, zz + s * q * 1.1]; if (b.fino) { stud(b, kind === 'iron' ? 'hierro' : 'bronce', X, Y, zz, s, q * 0.9); continue; } for (let k = 0; k < 4; k++) { const A = c[k], B = c[(k + 1) % 4]; b.poly(kind === 'iron' ? 'hierro' : 'bronce', s > 0 ? [A, B, ap] : [B, A, ap]); } } }
   }
 }
 function ring(b, x, y, z, R = 0.07) { const p = []; for (let i = 0; i <= 7; i++) { const a = Math.PI / 2 + i / 7 * Math.PI * 2; p.push([x + Math.cos(a) * R, y - R + Math.sin(a) * R]); } b.ribbon('bronce', p, z + 0.02, 0.018, false); b.lathe('bronce', x, y - 0.03, z, [[0.035, 0.0], [0.03, 0.05], [0, 0.06]], 4, false, Math.PI / 4); }
@@ -399,7 +440,7 @@ function crest(kind, w, y, h) {
   const a = w / 2; if (kind === 'flat') return [[-a, y], [a, y]];
   const c = Math.min(w * 0.24, 1.5), p = [[-a, y]];
   if (kind === 'step') p.push([-c - 0.25, y], [-c - 0.25, y + h * 0.5], [-c + 0.15, y + h * 0.5], [-c + 0.15, y + h], [c - 0.15, y + h], [c - 0.15, y + h * 0.5], [c + 0.25, y + h * 0.5], [c + 0.25, y]);
-  else { p.push([-c - 0.4, y]); for (let i = 0; i <= 2; i++) { const g = i / 2 * Math.PI / 2; p.push([-c - 0.4 + 0.4 * Math.sin(g), y + h * 0.35 * (1 - Math.cos(g))]); } for (let i = 0; i <= 6; i++) { const g = Math.PI * (1 - i / 6); p.push([c * 0.92 * Math.cos(g), y + h * 0.42 + h * 0.62 * Math.sin(g)]); } for (let i = 2; i >= 0; i--) { const g = i / 2 * Math.PI / 2; p.push([c + 0.4 - 0.4 * Math.sin(g), y + h * 0.35 * (1 - Math.cos(g))]); } p.push([c + 0.4, y]); }
+  else { const k2 = SEG(2), k6 = SEG(6); p.push([-c - 0.4, y]); for (let i = 0; i <= k2; i++) { const g = i / k2 * Math.PI / 2; p.push([-c - 0.4 + 0.4 * Math.sin(g), y + h * 0.35 * (1 - Math.cos(g))]); } for (let i = 0; i <= k6; i++) { const g = Math.PI * (1 - i / k6); p.push([c * 0.92 * Math.cos(g), y + h * 0.42 + h * 0.62 * Math.sin(g)]); } for (let i = k2; i >= 0; i--) { const g = i / k2 * Math.PI / 2; p.push([c + 0.4 - 0.4 * Math.sin(g), y + h * 0.35 * (1 - Math.cos(g))]); } p.push([c + 0.4, y]); }
   p.push([a, y]); return p.filter((q, i) => !i || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > 1e-4);
 }
 function coping(b, mat, top, z0, z1, over = 0.05, th = 0.07, slim = false) { // slab following a top edge
@@ -409,9 +450,9 @@ function coping(b, mat, top, z0, z1, over = 0.05, th = 0.07, slim = false) { // 
   }
   for (const [k, s] of [[0, 1], [top.length - 1, -1]]) { const q = [[...top[k], z0 - over], [...top[k], z1 + over], [...O[k], z1 + over], [...O[k], z0 - over]]; b.poly(mat, s > 0 ? q : q.reverse()); }
 }
-function digits(b, n, x, y, z, s) { // seven-segment, brush-thick, dark on white
-  const S = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' }, G = { a: [0, 1, 1, 1], g: [0, 0.5, 1, 0.5], d: [0, 0, 1, 0], f: [0, 0.5, 0, 1], e: [0, 0, 0, 0.5], b: [1, 0.5, 1, 1], c: [1, 0, 1, 0.5] }, str = String(n), w = s * 0.5, t = s * 0.055;
-  [...str].forEach((ch, i) => { const X = x + (i - (str.length - 1) / 2) * s * 0.78 - w / 2; for (const k of S[ch]) { const [a, c, d, e] = G[k]; b.poly('negro', [[X + a * w - t, y + c * s - t, z], [X + d * w + t, y + c * s - t, z], [X + d * w + t, y + e * s + t, z], [X + a * w - t, y + e * s + t, z]]); } });
+/** The number of a house on its plate, half a side s, from the sheet of numbers (js/rotulo.js). */
+function numero(b, n, x, y, z, s) {
+  const i = (n - 1) % 8, j = Math.floor((n - 1) / 8), e = 0.03, u0 = (i + e) / 8, u1 = (i + 1 - e) / 8, v0 = 1 - (j + 1 - e) / 6, v1 = 1 - (j + e) / 6; b.poly('numeros', [[x - s, y - s, z], [x + s, y - s, z], [x + s, y + s, z], [x - s, y + s, z]], null, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -422,20 +463,21 @@ const STYLES = {
   triana: { wall: ['cal', 'cal', 'cal', 'almagra', 'albero'], trim: ['almagra', 'albero', 'almagra', 'albero', 'cal'], base: ['azulejoC', 'azulejoB', 'azulejoC', 'azulejoA', 'azulejoB'], teja: 0.3, crest: ['curve', 'step', 'flat'], cierro: 0.4, arch: 0.2, fin: 'azulejoB', soberado: 0.15 },
   feria: { wall: ['cal', 'cal', 'albero', 'cal', 'cal'], trim: ['almagra', 'ladrillo', 'albero', 'ladrillo', 'albero'], base: ['almagra', 'azulejoB', 'piedra', 'albero', 'almagra'], teja: 0.5, crest: ['step', 'flat', 'flat'], cierro: 0.25, arch: 0.3, fin: 'azulejoB', soberado: 0.5 },
 };
-function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1 } = {}) {
+function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz', door = true, lit = 0.3, lantern: lamp = true, budget = 1480, detail = 1, seen = null, again = null, probe = false } = {}) {
   const S = STYLES[style] ?? STYLES.santacruz, r = rng(seed * 7 + style.length * 101), z = d / 2, a = w / 2, H = floors * STOREY + Math.max(0, r.range(-0.15, 0.6)), info = { anchors: {} };
-  LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
+  if (b.fino) b.smith = dice(seed, w, 4.4); LOUVRE = Math.abs(Math.sin(seed * 12.9 + w * 4.1) * 43758.5) % 1 < 0.6 ? 4 : 5;
   const wall = r.pick(S.wall); let trim = r.pick(S.trim), base = r.pick(S.base);
   if (trim === wall) trim = wall === 'cal' ? 'albero' : 'cal'; if (base === wall) base = wall === 'albero' ? 'almagra' : S.base.find(m => m !== wall && m.startsWith('azulejo')) ?? 'albero';
   if (wall === 'almagra' || wall === 'albero') trim = 'cal';
   const tile = base.startsWith('azulejo') ? base : style === 'triana' ? 'azulejoC' : 'azulejoA', lampTris = lamp ? 75 : 0;
   const teja = r.chance(S.teja), ph = teja ? 0 : r.range(0.75, 1.05), slope = r.range(0.28, 0.4);
-  const start = b.tris, left = () => (budget - b.tris + start) * detail;
+  let asked = 0; const start = b.tris, left = () => { const n = again ? again[asked++] : (budget - b.tris + start) * detail; seen?.push(n); return n; };   // again: the answers of another drawing of this house, so that both hang out the same pots
 
   // --- bays ---
   const nb = Math.max(1, Math.min(w > 9 && floors < 3 ? 4 : 3, Math.round(w / r.range(1.95, 2.6)))), edge = 0.22, bw = (w - edge * 2) / nb, bx = i => -a + edge + bw * (i + 0.5);
   const di = !door ? -1 : nb === 3 && r.chance(0.55) ? 1 : Math.floor(r() * nb), dArch = r.chance(S.arch), dw = Math.min(r.range(1.2, 1.6), bw - 0.42), dh = dArch ? 2.8 : r.range(2.35, 2.6);
   const ww = Math.max(0.7, Math.min(r.range(0.95, 1.2), bw - 0.62)), opens = [], jobs = [];
+  if (probe) { if (di >= 0) info.anchors.door = b.world(bx(di), 0.03, z); return info; }   // only asked where its door would be
   const L = () => r.chance(lit);
   // ground floor
   const gy = 1.12, gh = r.range(1.5, 1.7);
@@ -464,8 +506,10 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
 
   // --- the body: facade with real holes, plain sides and back ---
   const top = teja ? [[-a, H], [a, H]] : crest(w < 3.6 ? 'flat' : r.pick(S.crest), w, H + ph, r.range(0.5, 0.8)), yt = teja ? H : H + ph;
-  face(b, wall, -a, a, top, opens, z);
-  b.poly('cal', [[a, 0, z], [a, 0, -z], [a, yt, -z], [a, yt, z]]); b.poly('cal', [[-a, 0, -z], [-a, 0, z], [-a, yt, z], [-a, yt, -z]]); b.poly('cal', [[a, 0, -z], [-a, 0, -z], [-a, yt, -z], [a, yt, -z]]);
+  const cr = b.fino ? 0.022 : 0, c0 = 1.0, c1 = H - 0.3; face(b, wall, -a, a, top, opens, z, false, b.fino ? { r: cr, y0: c0, y1: c1 } : null);
+  if (b.fino) for (const s of [-1, 1]) { const X = s * a, q = (y0, y1, za, zb) => { const p = [[X, y0, zb], [X, y0, za], [X, y1, za], [X, y1, zb]]; b.poly('cal', s > 0 ? p : p.reverse()); }; q(0, yt, -z, z - cr); q(0, c0, z - cr, z); q(c1, yt, z - cr, z); roundCorner(b, wall, X, z, c0, c1, s, cr); } // the plaster turns the corner round, knocked here and there
+  else { b.poly('cal', [[a, 0, z], [a, 0, -z], [a, yt, -z], [a, yt, z]]); b.poly('cal', [[-a, 0, -z], [-a, 0, z], [-a, yt, z], [-a, yt, -z]]); }
+  b.poly('cal', [[a, 0, -z], [-a, 0, -z], [-a, yt, -z], [a, yt, -z]]);
   b.collide(w, yt, d, 0, yt / 2, 0);
 
   // --- base course ---
@@ -476,7 +520,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   }
   // --- painted corners and string courses ---
   const y0c = bh + 0.05, corner = r.chance(0.7), cw = r.range(0.16, 0.24);
-  if (corner) for (const s of [-1, 1]) { const xa = s < 0 ? -a : a - cw; b.box(trim, xa, y0c, z, xa + cw, H - 0.12, z + 0.025, s < 0 ? 'butl' : 'butr'); }
+  if (corner) for (const s of [-1, 1]) { const xa = s < 0 ? -a : a - cw; if (b.fino) { b.box(trim, s < 0 ? xa + 0.02 : xa, y0c, z, s < 0 ? xa + cw : xa + cw - 0.02, H - 0.12, z + 0.025, s < 0 ? 'butl' : 'butr'); roundCorner(b, trim, s * a, z + 0.025, y0c, H - 0.12, s, 0.02); continue; } b.box(trim, xa, y0c, z, xa + cw, H - 0.12, z + 0.025, s < 0 ? 'butl' : 'butr'); }
   for (let f = 1; f < floors; f++) if (r.chance(0.75) && detail > 0) { const y = f * STOREY - 0.12; b.mould(trim, -a, a, [[z, y], [z + 0.05, y + 0.02], [z + 0.07, y + 0.1], [z + 0.07, y + 0.13], [z, y + 0.15]]); }
   // --- cornice ---
   const cp = teja ? 0.24 : r.range(0.16, 0.26), cm = r.chance(0.6) ? trim : 'cal';
@@ -485,20 +529,21 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   // --- door ---
   if (di >= 0) {
     const x = bx(di), path = openPath(opens.find(o => o.y0 === 0)), leafH = dArch ? dh - dw / 2 : dh, fm = trim === 'cal' && wall === 'cal' ? 'piedra' : r.chance(0.35) ? 'piedra' : trim === 'cal' && wall !== 'cal' ? 'cal' : trim;
-    reveal(b, fm, path, z - 0.24, z + 0.07); band(b, fm, path, 0.17, z, 0.07, { bev: dArch ? 0 : 0.045 });
+    reveal(b, fm, path, z - 0.24, z + 0.07 - (b.fino ? wear(fm) * 0.75 : 0)); band(b, fm, path, 0.17, z, 0.07, { bev: dArch ? 0 : 0.045 });
     if (dArch) { // fanlight with iron rays
-      const c = [x, leafH], R = dw / 2, fan = [[x - R, leafH]]; for (let i = 0; i <= 8; i++) { const g = Math.PI * (1 - i / 8); fan.push([x + R * Math.cos(g), leafH + R * Math.sin(g)]); } pane(b, r.chance(lit + 0.3) ? 'vidrio' : 'negro', fan.slice(1), z - 0.2);
+      const c = [x, leafH], R = dw / 2, fan = [[x - R, leafH]], k = SEG(8); for (let i = 0; i <= k; i++) { const g = Math.PI * (1 - i / k); fan.push([x + R * Math.cos(g), leafH + R * Math.sin(g)]); } pane(b, r.chance(lit + 0.3) ? 'vidrio' : 'negro', fan.slice(1), z - 0.2);
       for (let i = 1; i < 6; i++) { const g = Math.PI * i / 6; b.ribbon('hierro', [[c[0] + Math.cos(g) * 0.12, c[1] + Math.sin(g) * 0.12], [c[0] + Math.cos(g) * R, c[1] + Math.sin(g) * R]], z - 0.17, 0.02, false); } b.ribbon('hierro', scroll(x, leafH, 0.13, 0.5, Math.PI, -1, 5, 1), z - 0.168, 0.025, false); b.ribbon('hierro', scroll(x, leafH, R * 0.66, 0.5, Math.PI, -1, 7, 1), z - 0.168, 0.02, false);
       b.box(fm === 'piedra' ? 'piedra' : 'madera', x - R, leafH - 0.05, z - 0.24, x + R, leafH + 0.04, z - 0.12, 'blr');
     } else if (r.chance(0.7)) b.mould(fm, x - dw / 2 - 0.27, x + dw / 2 + 0.27, [[z, dh + 0.16], [z + 0.08, dh + 0.17], [z + 0.17, dh + 0.27], [z + 0.17, dh + 0.31], [z, dh + 0.36]]);
     const kind = r.pick(['studded', 'studded', 'plank', 'two']), zl = z - 0.18, cell = kind === 'plank' ? 3 : kind === 'two' ? 2 : Math.floor(Math.abs(Math.sin(w * 31.7 + H * 7.3 + x * 3.1)) * 1.999);
     if (kind === 'plank' || dw < 1.15) leafBody(b, { x0: x - dw / 2, x1: x + dw / 2, y0: 0.02, y1: leafH, z: zl, kind: kind === 'two' ? 'studded' : kind, cell, studs: [4, detail < 0.7 ? (detail ? 4 : 3) : 5] });
-    else for (const s of [-1, 1]) leafBody(b, { x0: s < 0 ? x - dw / 2 : x + 0.008, x1: s < 0 ? x - 0.008 : x + dw / 2, y0: 0.02, y1: leafH, z: zl + (s > 0 && r.chance(0.0) ? 0.05 : 0), cell, flip: s > 0, studs: [2, kind === 'two' || detail < 0.7 ? (detail ? 4 : 3) : 5] });
+    else if (b.fino) b.box('madera', x - 0.03, 0.02, zl - 0.03, x + 0.03, leafH, zl + 0.012, 'bulrt'); // the rebate behind the joint of the two leaves
+    if (kind !== 'plank' && dw >= 1.15) for (const s of [-1, 1]) leafBody(b, { x0: s < 0 ? x - dw / 2 : x + 0.008, x1: s < 0 ? x - 0.008 : x + dw / 2, y0: 0.02, y1: leafH, z: zl + (s > 0 && r.chance(0.0) ? 0.05 : 0), cell, flip: s > 0, studs: [2, kind === 'two' || detail < 0.7 ? (detail ? 4 : 3) : 5] });
     if (detail > 0 && !WOOD) ring(b, x + (dw > 1.15 ? 0.16 : dw * 0.32), 1.35, zl + 0.036, 0.065);
-    b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
+    b.box(fm === 'cal' ? 'piedra' : 'marmol', x - dw / 2 - 0.2, 0, z - 0.24, x + dw / 2 + 0.2, 0.03, z + 0.06, 'bu'); if (b.fino && !b.far) tread(b, 'piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, true, 0.02); else b.box('piedra', x - dw / 2 - 0.12, 0, z + 0.05, x + dw / 2 + 0.12, 0.12, z + 0.36, 'bu'); // worn step
     info.anchors.door = b.world(x, 0.03, z);
     // number tile beside the door
-    const roomR = nb === 1 || di === nb - 1 ? a - (x + dw / 2) : bw, sN = roomR > 0.75 ? 1 : -1, nx = x + sN * (dw / 2 + 0.36), ny = 1.75; if (Math.abs(nx) < a - 0.14 && detail > 0) { b.box('marmol', nx - 0.1, ny - 0.1, z, nx + 0.1, ny + 0.1, z + 0.018, 'b'); digits(b, 1 + Math.floor(r() * 48), nx, ny - 0.055, z + 0.022, 0.11); }
+    const roomR = nb === 1 || di === nb - 1 ? a - (x + dw / 2) : bw, sN = roomR > 0.75 ? 1 : -1, nx = x + sN * (dw / 2 + 0.36), ny = 1.75; if (Math.abs(nx) < a - 0.14 && detail > 0) { b.box('marmol', nx - 0.1, ny - 0.1, z, nx + 0.1, ny + 0.1, z + 0.018, 'bf'); numero(b, 1 + Math.floor(r() * 48), nx, ny, z + 0.018, 0.1); }
   }
   // --- lantern: on the pier beside the door ---
   if (lamp) { const piers = []; for (let i = 0; i <= nb; i++) piers.push(i === 0 ? -a + 0.24 : i === nb ? a - 0.34 : (bx(i - 1) + bx(i)) / 2); const dx = di >= 0 ? bx(di) : 0, c = piers.filter(p => Math.abs(p) < a - 0.15 || nb < 3).sort((p, q) => Math.abs(p - dx) - Math.abs(q - dx)), p = c.length > 1 && r.chance(0.5) ? c[1] : c[0]; lantern(b, p, 2.98, z, 0.42); }
@@ -519,7 +564,7 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
     }
   }
   // --- rain pipe down one party wall ---
-  if (r.chance(0.8) && detail > 0.1) { const x = a - 0.09, m = r.pick(['cal', 'barro', 'barro']); b.lathe(m, x, 0.95, z + 0.085, [[0.045, 0], [0.045, H - 1.3]], 5); b.lathe('hierro', x, 0.12, z + 0.085, [[0.052, 0], [0.052, 0.85]], 5); b.box(m, x - 0.09, H - 0.36, z + 0.02, x + 0.09, H - 0.2, z + 0.17, 'b'); }
+  const wet = r.chance(0.8), phone = Q.level === 'low'; if (wet && detail > 0.1) { const x = a - 0.09, m = r.pick(['cal', 'barro', 'barro']); downpipe(b, m, x, z, H); } else if (wet && phone) { const t = b.tris; downpipe(b, 'cal', a - 0.09, z, H); b.tris = t; }   // on a phone the bare houses keep their pipe and the pot at their door, outside their budget
 
   // --- windows, then balconies, garnish as the budget allows ---
   let big = jobs.filter(j => !j.sillrun).length; jobs.sort((p, q) => p.pri - (p.bal ? 0.5 : 0) - q.pri + (q.bal ? 0.5 : 0));
@@ -533,14 +578,30 @@ function houseOnce(b, { w = 8, d = 7, floors = 2, seed = 1, style = 'santacruz',
   // --- a tile picture with its own little roof, on a blank stretch of wall ---
   if (left() > 90 && style !== 'feria' && nb > 1) for (let i = 1; i < nb; i++) { const x = (bx(i - 1) + bx(i)) / 2, gap = bw - ww - 0.3; if (gap < 0.85 || !r.chance(0.6)) continue; const s = Math.min(0.3, gap / 2 - 0.12), y = STOREY + 1.35; if (jobs.some(j => j.bal && Math.abs(j.x - x) < j.w / 2 + 0.25)) continue; b.box(tile, x - s, y - s * 1.25, z, x + s, y + s * 1.25, z + 0.03, 'b'); band(b, 'ladrillo', [[x - s, y - s * 1.25], [x - s, y + s * 1.25], [x + s, y + s * 1.25], [x + s, y - s * 1.25]], 0.06, z, 0.045, { closed: true }); tiles(b, x - s - 0.1, x + s + 0.1, [y + s * 1.25 + 0.24, z], [y + s * 1.25 + 0.13, z + 0.24], 0.2); break; }
   // --- pots along the foot of the wall ---
-  if (left() > 110 && r.chance(0.5)) { const x = di >= 0 ? bx(di) + (bx(di) > 0 ? -1 : 1) * (dw / 2 + 0.45) : -a + 0.5; if (Math.abs(x) < a - 0.25) pot(b, x, 0, z + 0.3, 1.7, r); }
+  const rest = left() > 110; if ((rest || phone) && r.chance(0.5)) { const x = di >= 0 ? bx(di) + (bx(di) > 0 ? -1 : 1) * (dw / 2 + 0.45) : -a + 0.5, t = b.tris; if (Math.abs(x) < a - 0.25) pot(b, x, 0, z + 0.3, 1.7, r); if (!rest) b.tris = t; }
   info.height = yt; return info;
 }
 // Garnish is thinned out until the house fits its budget; the composition does not change.
-const PLENTY = { low: 1, med: 1.5 }; // times the triangles the districts allow a house
+const PLENTY = { low: 1, med: 1.5 }, WHOLE = new Map(); // times the triangles the districts allow a house
+/** A house within its budget, drawn plain. Gives it back with how much of it there was room for. */
+function within(b, o) {
+  const q = Q.detail; Q.detail = 1; try { return fits(b, o); } finally { Q.detail = q; }   // measured with the few-sided shapes, whatever is drawn afterwards
+}
+const STEPS = [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0];
+function fits(b, o) {   // the richest of STEPS that keeps to the budget. The less garnish the fewer triangles, so the bare house is asked first (most of a phone's are) and the rest by halves
+  const key = JSON.stringify([o, Q.level]), known = WHOLE.get(key), drawn = new Map(); o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) };
+  const draw = k => { let h = drawn.get(k); if (h) return h; const t = new Builder(), seen = [], d = STEPS[k]; t.m.copy(b.m); t.thrifty = d < 0.5; const i = houseOnce(t, { ...o, detail: d, seen }); drawn.set(k, h = { t, i, d, o, seen }); return h; }, ok = k => draw(k).t.tris <= o.budget;
+  let k = known; if (k === undefined) { let a = 0; k = 7; if (ok(7)) while (a < k) { const m = (a + k) >> 1; if (ok(m)) k = m; else a = m + 1; } WHOLE.set(key, k); }
+  return draw(k);
+}
+const KEPT = new Map();   // the last houses measured: on a phone that drawing is also the one seen from far away, asked for a moment later
+const keep = (k, t) => { KEPT.set(k, t); if (KEPT.size > 24) KEPT.delete(KEPT.keys().next().value); }, kept = k => { const t = KEPT.get(k); KEPT.delete(k); return t; };
 function house(b, o = {}) {
-  o = { ...o, budget: (o.budget ?? 1480) * (PLENTY[Q.level] ?? 2.4) }; let t, i; for (const detail of [1, 0.8, 0.62, 0.45, 0.3, 0.15, 0.05, 0]) { t = new Builder(); t.m.copy(b.m); t.thrifty = detail < 0.5; i = houseOnce(t, { ...o, detail }); if (t.tris <= o.budget) break; }
-  b.absorb(t); return i;
+  if (o.probe && fine()) return houseOnce(b, o);
+  if (half() && !o.probe) { const h = within(b, o), t = builder(); keep(JSON.stringify([o, Q.level]), h); t.m.copy(b.m); t.thrifty = h.t.thrifty; const i = houseOnce(t, { ...h.o, detail: h.d, again: h.seen }); b.absorb(t); return i; }   // a phone: the house it always had, fine as high as a hand reaches
+  if (fine() && !half() && !o.probe) { const t = builder(); t.m.copy(b.m); t.far = (o.budget ?? 1480) < 900 ? 1 : 0; const i = houseOnce(t, { ...o, budget: 1e9, detail: 1 }); b.absorb(t); return i; } // rich and whole: what can be seen from close is fine, what is high up is plain
+  if (plain() && level() > 2 && !o.probe) { const t = new Builder(); t.m.copy(b.m); const i = houseOnce(t, { ...o, budget: 1e9, detail: 0.7 }); b.absorb(t); return i; } // the same house in plain shapes, for far away
+  const h = plain() && kept(JSON.stringify([o, Q.level])), { t, i } = h && h.t.m.equals(b.m) ? h : within(b, o); b.absorb(t); return i;
 }
 function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // ridge along X, slopes to front and back
   const a = w / 2, z = d / 2, R = y + 0.05 + z * pitch, e = [y + 0.05 - over * pitch, z + over], th = 0.05;
@@ -548,6 +609,7 @@ function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // 
   b.poly('ladrillo', [[-a, e[0] - th, e[1]], [a, e[0] - th, e[1]], [a, e[0], e[1]], [-a, e[0], e[1]]]); b.poly('cal', [[-a, y + 0.05 - th, z], [a, y + 0.05 - th, z], [a, e[0] - th, e[1]], [-a, e[0] - th, e[1]]]);
   for (const s of [-1, 1]) { const q = [[s * a, y, z], [s * a, y, -z], [s * a, y + 0.05, -z], [s * a, R, 0], [s * a, y + 0.05, z]]; b.poly('cal', s > 0 ? q : q.reverse()); const v = [[s * a, e[0] - th, e[1]], [s * a, y + 0.05 - th, z], [s * a, y + 0.05, z], [s * a, e[0], e[1]]]; b.poly('cal', s > 0 ? v : v.reverse()); }
   tiles(b, -a, a, [e[0] + 0.62 * pitch + 0.0, e[1] - 0.62], [e[0] + 0.0, e[1] + 0.04], per);
+  if (b.fino && !half()) return fineRidge(b, -a, a, R - 0.05, 0.13);
   const c = [[-0.15, -0.08], [-0.085, 0.075], [0.085, 0.075], [0.15, -0.08]]; for (let i = 1; i < 4; i++) { const [za, ya] = c[4 - i], [zb, yb] = c[3 - i]; b.poly('teja', [[-a, R + ya, za], [a, R + ya, za], [a, R + yb, zb], [-a, R + yb, zb]]); }
 }
 
@@ -555,7 +617,7 @@ function roofTeja(b, { w, d, pitch = 0.35, y = 0, over = 0.3, per = 0.3 }) { // 
 function arquillo(b, { span = 3, h = 3.2, depth = 1.2, room = true, trim = 'albero', seed = 3, lit = true }) {
   const a = span / 2, z = depth / 2, p = 0.22, o = { x: 0, w: span - p * 2, y0: 0, h, kind: 'arch', seg: 12 }, r = rng(seed), top = room ? h + 2.75 : h + 0.55;
   // a flatter arch than a half circle keeps the headroom at the sides
-  const R = o.w / 2, rise = Math.min(R, 0.95), sp = h - rise, path = [[-R, 0]]; for (let i = 0; i <= 12; i++) { const g = Math.PI * (1 - i / 12); path.push([R * Math.cos(g), sp + rise * Math.sin(g)]); } path.push([R, 0]);
+  const R = o.w / 2, rise = Math.min(R, 0.95), sp = h - rise, path = [[-R, 0]], k = SEG(12); for (let i = 0; i <= k; i++) { const g = Math.PI * (1 - i / k); path.push([R * Math.cos(g), sp + rise * Math.sin(g)]); } path.push([R, 0]);
   const win = room ? { x: 0, w: 0.8, y0: h + 0.75, h: 1.3, kind: 'gap' } : null;
   for (const s of [1, -1]) {
     b.push(0, 0, 0, s > 0 ? 0 : Math.PI);
@@ -600,42 +662,44 @@ function wall(b, { w = 6, h = 3.5, t = 0.4, mat = 'cal', zocalo = null, zocaloH 
 function ridgeTiles(b, x0, x1, h, z, per = 0.31) {
   const e = z + 0.12, r = h + 0.03 + e * 0.6; for (const s of [1, -1]) { tiles(b, x0, x1, [r, 0], [h + 0.03, s * e], per); const q = [[x0, h + 0.03, s * e], [x1, h + 0.03, s * e], [x1, r, 0], [x0, r, 0]]; b.poly('teja', s > 0 ? q : q.reverse()); }
   b.poly('cal', [[x0, h + 0.025, -e], [x1, h + 0.025, -e], [x1, h + 0.025, e], [x0, h + 0.025, e]]); for (const s of [-1, 1]) { const X = s < 0 ? x0 : x1, q = [[X, h, e], [X, h, -e], [X, r, 0]]; b.poly('cal', s > 0 ? q : q.reverse()); }
+  if (b.fino && !half()) return fineRidge(b, x0, x1, r + 0.01, 0.1);
   const c = [[0.1, 0.03], [0.06, 0.12], [-0.06, 0.12], [-0.1, 0.03]]; for (let i = 1; i < 4; i++) b.poly('teja', [[x0, r + c[i - 1][1], c[i - 1][0]], [x1, r + c[i - 1][1], c[i - 1][0]], [x1, r + c[i][1], c[i][0]], [x0, r + c[i][1], c[i][0]]]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 export function makeKit(M) {
-  SHEET = !!M.hojas; WOOD = !!M.puertas; PIECES = M.enseres ? M.piezas : null;
+  if (!M.numeros && typeof document !== 'undefined') { const t = new THREE.CanvasTexture(numerosDeCasa()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; M.numeros = new THREE.MeshStandardMaterial({ name: 'numeros', map: t, roughness: 0.32 }); }
+  SHEET = !!M.hojas; WOOD = !!M.puertas; LEAVES = fine() && M.relieve || null; PIECES = M.enseres ? M.piezas : null;
   const done = (b, name, anchors) => { const g = b.build(M, name); Object.assign(g.userData.anchors, anchors); g.userData.tris = b.tris; return g; };
-  const K = {};
-  K.house = (o = {}) => { const b = new Builder(), i = house(b, o), g = done(b, 'house', i.anchors); g.userData.height = i.height; return g; };
-  K.wall = (o = {}) => { const b = new Builder(); wall(b, o); return done(b, 'wall'); };
+  const K = { fine: fine() };
+  K.house = (o = {}) => { const b = o.probe ? new Builder() : builder(), i = house(b, o), g = done(b, 'house', i.anchors); g.userData.height = i.height; return g; };
+  K.wall = (o = {}) => { const b = builder(); wall(b, o); return done(b, 'wall'); };
   K.tapia = ({ w = 6, h = 2.8, seed = 1 } = {}) => {
-    const b = new Builder(), r = rng(seed * 13), base = r.pick(['albero', 'almagra', 'albero']); wall(b, { w, h, t: 0.36, zocalo: base, zocaloH: 0.7, trim: base, coping: 'teja' });
+    const b = builder(), r = rng(seed * 13), base = r.pick(['albero', 'almagra', 'albero']); wall(b, { w, h, t: 0.36, zocalo: base, zocaloH: 0.7, trim: base, coping: 'teja' });
     // bougainvillea: it grows behind, lies on the coping and hangs down the street side in tongues
     const c = r.range(-0.18, 0.18) * w, sp = w * r.range(0.62, 0.86); vine(b, Math.max(-w / 2 + 0.1, c - sp / 2), Math.min(w / 2 - 0.1, c + sp / 2), h, 0.18, r);
     return done(b, 'tapia', { vine: [c, h, 0.3] });
   };
   K.window = ({ w = 1.1, h = 1.9, reja = true, shutters = true, balcony: bal = false, pots = true, lit = false, trim = 'albero', seed = 1 } = {}) => { // base of the opening at y = 0, wall plane at z = 0
-    const b = new Builder(), r = rng(seed * 17 + 3), z = 0.14;
+    const b = builder(), r = rng(seed * 17 + 3), z = 0.14;
     windowDress(b, { y0: bal ? 0.02 : 0, w, h, z, depth: 0.13, back: 0, trim, tw: 0.14, r, reja: bal ? null : reja ? 'box' : null, shutters: shutters ? (reja && !bal ? 'in' : 'out') : null, lit, sill: !bal, door: bal, bars: bal ? 8 : 8, slats: bal ? 3 : reja ? 0 : 6, crown: 'full' });
     if (bal) balcony(b, { y: 0, w: w + 0.8, depth: 0.7, z: 0, r, pots: pots ? 1 : 0, gap: 0.22, full: false, slim: true });
     else if (pots && !reja) { pot(b, -w * 0.22, 0, z + 0.02, 0.9, r); pot(b, w * 0.2, 0, z + 0.02, 0.9, r); } else if (pots) pot(b, r.pick([-1, 1]) * w * 0.2, 0, z + 0.1, 0.8, r);
     return done(b, 'window');
   };
-  K.balcony = ({ w = 2.2, depth = 0.8, pots = true, seed = 1, tile = 'azulejoA' } = {}) => { const b = new Builder(); balcony(b, { y: 0, w, depth, z: 0, r: rng(seed * 19), pots: pots ? 2 : 0, tile, gap: Math.max(0.15, w / (pots ? 11 : 12)), full: !pots, slim: !!pots }); b.collide(w + 0.1, 1.15, depth, 0, 0.45, depth / 2); return done(b, 'balcony'); };
+  K.balcony = ({ w = 2.2, depth = 0.8, pots = true, seed = 1, tile = 'azulejoA' } = {}) => { const b = builder(); balcony(b, { y: 0, w, depth, z: 0, r: rng(seed * 19), pots: pots ? 2 : 0, tile, gap: Math.max(0.15, w / (pots ? 11 : 12)), full: !pots, slim: !!pots }); b.collide(w + 0.1, 1.15, depth, 0, 0.45, depth / 2); return done(b, 'balcony'); };
   K.roof = ({ w = 8, d = 7, kind = 'teja', pitch = 0.35 } = {}) => {
-    const b = new Builder();
+    const b = builder();
     if (kind === 'teja') { roofTeja(b, { w, d, pitch }); b.collide(w, d / 2 * pitch * 0.6, d * 0.8, 0, d / 2 * pitch * 0.3, 0); }
     else { const a = w / 2, z = d / 2, h = 0.95, t = 0.2; b.poly('barro', [[-a, 0.02, z], [a, 0.02, z], [a, 0.02, -z], [-a, 0.02, -z]]);
       for (const [W, D, ry] of [[w, z, 0], [w, z, Math.PI], [d, a, Math.PI / 2], [d, a, -Math.PI / 2]]) { b.push(0, 0, 0, ry); const e = W / 2, k = ry % Math.PI ? t : 0; b.box('cal', -e + k, 0, D - t, e - k, h, D, k ? 'utlr' : 'ut'); coping(b, 'ladrillo', [[-e + k * 1.3, h], [e - k * 1.3, h]], D - t, D, 0.05, 0.07); if (!k) for (const s of [-1, 1]) finial(b, s * (e - t / 2), h + 0.07, D - t / 2, 1, 'pina', 'azulejoB'); b.collide(W, h, t, 0, h / 2, D - t / 2); b.pop(); }
       b.collide(w, 0.2, d, 0, -0.08, 0); }
     return done(b, 'roof', { top: [0, kind === 'teja' ? d / 2 * pitch : 0.02, 0] });
   };
-  K.floor = (o = {}) => { const b = new Builder(); floor(b, o); return done(b, 'floor'); };
+  K.floor = (o = {}) => { const b = builder(); floor(b, o); return done(b, 'floor'); };
   K.stairs = ({ w = 2, steps = 8, rise = 0.18, run = 0.3, mat = 'piedra', sides = true } = {}) => { // climbs towards -Z
-    const b = new Builder(), D = steps * run, z0 = D / 2, a = w / 2;
-    for (let i = 0; i < steps; i++) { const y = i * rise, z = z0 - i * run; b.poly(mat, [[-a, y, z], [a, y, z], [a, y + rise - 0.045, z], [-a, y + rise - 0.045, z]]); b.box(mat, -a, y + rise - 0.045, z - run, a, y + rise, z + 0.03, sides ? 'blr' : 'b'); b.collide(w, y + rise, run, 0, (y + rise) / 2, z - run / 2); }
+    const b = builder(), D = steps * run, z0 = D / 2, a = w / 2;
+    for (let i = 0; i < steps; i++) { const y = i * rise, z = z0 - i * run; b.poly(mat, [[-a, y, z], [a, y, z], [a, y + rise - 0.045, z], [-a, y + rise - 0.045, z]]); if (b.fino) tread(b, mat, -a, y + rise - 0.06, z - run, a, y + rise, z + 0.03, !sides, w > 1.2 ? 0.022 : 0.014); else b.box(mat, -a, y + rise - 0.045, z - run, a, y + rise, z + 0.03, sides ? 'blr' : 'b'); b.collide(w, y + rise, run, 0, (y + rise) / 2, z - run / 2); }
     const H = steps * rise; b.poly(mat, [[a, 0, -z0], [-a, 0, -z0], [-a, H, -z0], [a, H, -z0]]);
     if (sides) for (const s of [-1, 1]) { const xa = s < 0 ? -a - 0.22 : a, xb = xa + 0.22, k = 0.42; // whitewashed cheek walls with a stone cap
       b.poly('cal', [[xb, 0, z0 + 0.2], [xb, 0, -z0], [xb, H + k, -z0], [xb, k + rise * 0.3, z0], [xb, k, z0 + 0.2]]); b.poly('cal', [[xa, 0, -z0], [xa, 0, z0 + 0.2], [xa, k, z0 + 0.2], [xa, k + rise * 0.3, z0], [xa, H + k, -z0]]); b.poly('cal', [[xa, 0, z0 + 0.2], [xb, 0, z0 + 0.2], [xb, k, z0 + 0.2], [xa, k, z0 + 0.2]]); b.poly('cal', [[xb, 0, -z0], [xa, 0, -z0], [xa, H + k, -z0], [xb, H + k, -z0]]);
@@ -643,26 +707,29 @@ export function makeKit(M) {
       const n = 3; for (let i = 0; i < n; i++) { const zc = z0 - D * (i + 0.5) / n, y = H * (i + 1) / n + k; b.collide(0.22, y, D / n, (xa + xb) / 2, y / 2, zc); } }
     return done(b, 'stairs', { bottom: [0, 0, z0], top: [0, H, -z0] });
   };
-  K.arquillo = (o = {}) => { const b = new Builder(); arquillo(b, o); return done(b, 'arquillo'); };
+  /** Kerb stones, `len` along X, looking to +Z from the wall at z = 0. High and ultra only: null elsewhere (the caller lays its flat strip). */
+  K.bordillo = fine() ? ({ len = 6, width = 0.45, top = 0.03, mat = 'losa', seed = 1 } = {}) => { const b = builder(); kerb(b, mat, -len / 2, len / 2, 0, width, top, seed); const g = done(b, 'bordillo'); g.userData.noShadow = true; return g; } : null;
+  K.arquillo = (o = {}) => { const b = builder(); arquillo(b, o); return done(b, 'arquillo'); };
   K.door = ({ w = 1.3, h = 2.5, kind = 'studded', frame = 'albero', arch = 'flat', t = 0.4 } = {}) => { // clear opening w x h, for a K.wall gap of the same size and thickness t
-    const b = new Builder(), z = t / 2, path = openPath({ w, h, kind: arch === 'round' ? 'arch' : 'gap', seg: 8 }), lz = 0.02;
+    const b = builder(), z = t / 2, path = openPath({ w, h, kind: arch === 'round' ? 'arch' : 'gap', seg: 8 }), lz = 0.02;
     reveal(b, frame, offsetPath(path, -0.03, false), -z - 0.06, z + 0.06);
     for (const s of [1, -1]) { b.push(0, 0, 0, s > 0 ? 0 : Math.PI); band(b, frame, offsetPath(path, -0.03, false), 0.23, z, 0.06, { bev: arch === 'round' ? 0 : 0.05, back: 0 }); if (arch !== 'round') b.mould(frame, -w / 2 - 0.29, w / 2 + 0.29, [[0, h + 0.19], [z + 0.07, h + 0.2], [z + 0.15, h + 0.28], [z + 0.15, h + 0.32], [0, h + 0.36]]); b.pop(); }
     b.box('piedra', -w / 2 - 0.1, 0, -z - 0.12, w / 2 + 0.1, 0.025, z + 0.12, 'u');
     for (const s of [-1, 1]) b.collide(0.06, h, t, s * (w / 2), h / 2, 0);
-    const L = new Builder(), c = w / 2 - 0.035, W = c * 2, y0 = 0.035, k = kind === 'postigo' ? 'studded' : kind, top = h - 0.04; // leaf space: hinge at x = 0
+    const L = builder(); L.close = true; const c = w / 2 - 0.035, W = c * 2, y0 = 0.035, k = kind === 'postigo' ? 'studded' : kind, top = h - 0.04; // leaf space: hinge at x = 0
     const head = arch === 'round' ? openPath({ x: W / 2, w: W, y0, h: top - y0, kind: 'arch', seg: 8 }) : null;
-    leafBody(L, { x0: 0, x1: W, y0, y1: top, z: 0, t: 0.08, kind: k, head, studs: kind === 'postigo' ? [4, 2] : kind === 'iron' ? [2, 3] : [3, 5], both: true, backStuds: kind !== 'postigo' });
+    leafBody(L, { x0: 0, x1: W, y0, y1: top, z: 0, t: 0.08, kind: k, head, studs: kind === 'postigo' ? [4, 2] : kind === 'iron' ? [2, 3] : [3, 5], both: true, backStuds: kind !== 'postigo', lock: [W * (kind === 'postigo' ? 0.7 : 0.86), 1.08] });
     if (kind === 'postigo') { const x0 = W * 0.22, x1 = W * 0.8, y1 = Math.min(1.75, h * 0.72), q = 0.035; { const f = 'b', zz = 0.04; L.box('hierro', x0 - q, 0.12, zz, x0, y1 + q, zz + 0.025, f); L.box('hierro', x1, 0.12, zz, x1 + q, y1 + q, zz + 0.025, f); L.box('hierro', x0, y1, zz, x1, y1 + q, zz + 0.025, f + 'lr'); } for (const y of [0.45, 1.4]) L.box('hierro', x0 - 0.06, y - 0.025, 0.066, x0 + 0.24, y + 0.025, 0.078, 'b'); }
     for (const y of [h * 0.2, h * 0.7]) L.box('hierro', 0, y - 0.03, kind === 'plank' ? 0.07 : 0.042, W * (kind === 'postigo' ? 0.17 : 0.55), y + 0.03, kind === 'plank' ? 0.082 : 0.055, 'b'); // strap hinges
+    if (L.fino) for (const y of [h * 0.2, h * 0.7]) { const e = W * (kind === 'postigo' ? 0.17 : 0.55), q = kind === 'plank' ? 0.07 : 0.042, f = q + 0.006; for (const s of [-1, 1]) L.ribbon('hierro', [[e - 0.02, y + s * 0.012], [e + 0.045, y + s * 0.03], [e + 0.07, y + s * 0.062], [e + 0.045, y + s * 0.078], [e + 0.024, y + s * 0.062]], f, 0.017); L.ribbon('hierro', [[e - 0.02, y], [e + 0.06, y], [e + 0.115, y]], f, 0.024); for (let i = 0; i < 4; i++) stud(L, 'hierro', e * (0.12 + i * 0.25), y, q + 0.013, 1, 0.012); L.lathe('hierro', 0, y - 0.05, q - 0.006, [[0, 0], [0.013, 0.004], [0.013, 0.096], [0, 0.1]], 8); } // forged ends, nails and the pin they turn on
     const kx = W * (kind === 'postigo' ? 0.7 : 0.86), ky = 1.08, zz = kind === 'iron' ? 0.066 : kind === 'plank' ? 0.04 : 0.04; // lock plate with a keyhole a hand could fill
     L.box('bronce', kx - 0.075, ky - 0.12, zz, kx + 0.075, ky + 0.12, zz + 0.014, 'b'); L.poly('negro', [0, 1, 2, 3, 4, 5].map(i => [kx + 0.024 * Math.cos(i * Math.PI / 3), ky + 0.025 + 0.024 * Math.sin(i * Math.PI / 3), zz + 0.016])); L.poly('negro', [[kx - 0.022, ky - 0.06, zz + 0.016], [kx + 0.022, ky - 0.06, zz + 0.016], [kx + 0.01, ky + 0.02, zz + 0.016], [kx - 0.01, ky + 0.02, zz + 0.016]]);
-    ring(L, kx, 1.45, 0.041, 0.075);
+    if (!(L.fino && LEAVES && /studded|postigo/.test(kind))) ring(L, kx, 1.45, 0.041, 0.075); // the relief of the studded leaf has its own knocker
     const g = done(b, 'door', { lock: [-c + kx, ky, lz + zz + 0.016], hinge: [-c, 0, lz], threshold: [0, 0.025, z] }), leaf = L.build(M, 'leaf');
     leaf.userData = { dynamic: true, collider: { type: 'box', size: [W, h, 0.09], pos: [W / 2, h / 2, 0], rotY: 0 } }; leaf.children.forEach(m => { m.userData.dynamic = true; }); leaf.position.set(-c, 0, lz); g.add(leaf); g.userData.tris += L.tris; return g;
   };
   K.alley = ({ len = 24, width = 2.6, seed = 1, lit = 0.3, styles = null, arch = true, budget = 1240 } = {}) => { // starts at z = 0 and runs to z = -len
-    const b = new Builder(), r = rng(seed * 31 + 5), gap = 1.35, archZ = arch && len > 9 ? len * r.range(0.36, 0.62) : null, runs = archZ === null ? [[0, len]] : [[0, archZ - gap / 2], [archZ + gap / 2, len]], doors = {}; let nh = 0;
+    const b = builder(), r = rng(seed * 31 + 5), gap = 1.35, archZ = arch && len > 9 ? len * r.range(0.36, 0.62) : null, runs = archZ === null ? [[0, len]] : [[0, archZ - gap / 2], [archZ + gap / 2, len]], doors = {}; let nh = 0;
     const st = styles ?? r.pick([['santacruz', 'santacruz', 'triana'], ['triana', 'triana', 'feria'], ['santacruz', 'feria', 'santacruz'], ['santacruz', 'triana', 'feria']]);
     const D = 5.5;
     for (const side of [-1, 1]) for (const [z0, z1] of runs) {
@@ -675,7 +742,7 @@ export function makeKit(M) {
     const F = (m, x0, x1, y = 0) => b.poly(m, [[x0, y, 0], [x1, y, 0], [x1, y, -len], [x0, y, -len]]), a = width / 2 + 0.26; F('losa', -a, -width / 2 + 0.42, 0.012); F('losa', width / 2 - 0.42, a, 0.012); F('losa', -0.16, 0.16, 0.012); F('adoquin', -width / 2 + 0.42, -0.16, 0.012); F('adoquin', 0.16, width / 2 - 0.42, 0.012); b.collide(width + 0.6, 0.2, len, 0, -0.088, -len / 2);
     return done(b, 'alley', { start: [0, 0, 0], end: [0, 0, -len], ...(archZ !== null ? { arch: [0, 0, -archZ] } : {}), ...doors });
   };
-  return K;
+  return twofold(K);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

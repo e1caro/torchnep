@@ -52,7 +52,7 @@ MARKS = {'La Catedral': (37.3857, -5.9932), 'La Giralda': (37.38617, -5.99248), 
          'El Salvador': (37.38975, -5.9926), 'Las Setas': (37.3932, -5.9918), 'Casa de Pilatos': (37.3899, -5.9870), 'El Museo': (37.3925, -5.9999), 'La Alameda': (37.3990, -5.9939), 'La Macarena': (37.4026, -5.9893), 'Santa Ana': (37.38287, -6.00058), 'San Telmo': (37.3805, -5.9937)}
 STORY = {'santacruz': ('Plaza de Doña Elvira', (37.38483, -5.99052)), 'patio': ('El patio', (37.38405, -5.98975)), 'muerte': ('Calle Susona', (37.38455, -5.99035)), 'jueves': ('Calle Feria', (37.3990, -5.9907)), 'banos': ('Calle Baños', (37.3946, -5.9992)),
          'santaines': ('Santa Inés', (37.3935, -5.9897)), 'triana': ('Calle Betis', (37.3848, -6.0024)), 'castillo': ('Castillo de San Jorge', (37.3857, -6.0035)), 'giralda': ('Patio de los Naranjos', (37.38655, -5.9929)),
-         'sierpes': ('Calle Sierpes', (37.3906, -5.9946)), 'alameda': ('Alameda de Hércules', (37.39705, -5.99400)), 'arenal': ('Torre del Oro', (37.3824, -5.9964)), 'puertareal': ('Puerta Real', (37.3937, -6.0019))}
+         'sierpes': ('Calle Sierpes', (37.3906, -5.9946)), 'alameda': ('Alameda de Hércules', (37.39705, -5.99400)), 'macarena': ('Muralla de la Macarena', (37.40232, -5.98852)), 'arenal': ('Torre del Oro', (37.3824, -5.9964)), 'puertareal': ('Puerta Real', (37.3937, -6.0019))}
 
 def load(kind):
     out = []

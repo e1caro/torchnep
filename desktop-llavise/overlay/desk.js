@@ -58,20 +58,26 @@
   }
   window.__deskFlush = flush;
 
-  function fullscreen() {
-    var rt = window.runtime;
+  // full: whether the window takes the whole screen, kept here so that the switch in the options can be read at once.
+  var full = false;
+  function look() { var rt = window.runtime; if (rt && rt.WindowIsFullscreen) Promise.resolve(rt.WindowIsFullscreen()).then(function (on) { full = !!on; }, function () {}); }
+  function fullscreen(want) {
+    var rt = window.runtime, on = typeof want === 'boolean' ? want : null;
     if (rt && rt.WindowIsFullscreen) {
-      Promise.resolve(rt.WindowIsFullscreen()).then(function (on) { if (on) rt.WindowUnfullscreen(); else rt.WindowFullscreen(); });
+      if (on !== null) full = on;
+      Promise.resolve(rt.WindowIsFullscreen()).then(function (now) { if (on === null) on = !now; full = on; if (on === !!now) return; if (on) rt.WindowFullscreen(); else rt.WindowUnfullscreen(); });
     } else if (document.fullscreenElement) { document.exitFullscreen(); } else {
       try { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* not allowed here */ }
     }
   }
+  look(); window.addEventListener('load', look); window.addEventListener('resize', look);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'F11' || (e.key === 'Enter' && e.altKey)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) fullscreen(); }
   }, true);
 
   window.__desktop = {
     fullscreen: fullscreen,
+    isFull: function () { return full || !!document.fullscreenElement; },
     quit: function () { flush().then(function () { var d = window.go && window.go.main && window.go.main.Desk; if (d && d.Quit) d.Quit(); }); },
   };
 })();

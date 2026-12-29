@@ -4,6 +4,12 @@
 recommendation of 10.1 stands, and `llavise/STORY.md` is now the new bible. Phase 2 is under way, in this order:
 the thirteen existing scripts, the Alameda (`ch03b`), then the other new chapters and the encounters.
 
+**Chapters 8 to 12, the epilogue, and the new 8b, 10b and 10c are written** (branch `llavise-historia-b`): ink, compiled
+json, codex and the strings of their chapter scripts. What is still to be built: the levels and scripts of ch08b, ch10b and
+ch10c (`CH08B.md`, `CH10B.md`, `CH10C.md` in this folder) and the hooks of their twelve encounters (`HOOKS_B.md`).
+`js/codex.js` does not import `ch08b.js`, `ch10b.js` and `ch10c.js` yet. New since section 6: the flag `albaran` (ch10
+`carcel`, read in ch10b) and a third value of `tren`, `"carmen"`. Section 1 describes the files as they were before this.
+
 
 Written by the script helper on 2026-12-28, just before the project moved from the cloud container to the
 player's own PCs. Everything a new writer needs is in this file; nothing else of mine exists outside the
@@ -524,6 +530,23 @@ the patrol lantern on a pole at the prow, two familiares.
 **New flag:** `columnas`. Pays off in the encounter `marmoles` (ch04) and in `goles` at the Puerta Real.
 
 ### 6.2 ch05b — Extramuros (La Macarena)
+
+**Built (28 December 2026), branch `llavise-macarena`.** Place `js/districts/macarena.js` with `js/muralla.js`
+(wall, towers, fence of doors, field of lights, lantern beams), script `js/chapters/ch05b.js`, pictures and
+shapes in `assets/macarena/` (made by `tools/macarena/`). Nine beats and the optional `tomasa`, both endings.
+
+- Flags: writes `extramuros` = `"torno"` or `"blanco"`; uses `candil`; reads `trust_lucero`. It gives no key.
+- The plan follows the real order of the wall (Puerta de Córdoba, seven square towers, Torre Blanca, arch) but
+  the lengths along it are about a third of the real ones, and the hospital stands nearer. No map data was fetched.
+- Tested on the desktop PC on top of `8386720d`: test player on low, medium and high, and on low following the
+  arrows, always 0 warps and 0 errors; every scripted shot looked at on medium and high; resumed from the title
+  menu in each of the nine beats; ch05, ch05b and ch06 in one go. Before the last merges it was also played with
+  real keys to both endings (the locks were opened by the test, not solved by hand).
+- Not tested: ultra, a real phone, and a person playing it.
+- Wanted from the people stream, in this order: Blanco White (wears Irving's body and now his face too),
+  Tía Tomasa, the man with the canary, the neighbour, the Físico.
+- A lesson for districts: a cloned material that shares its picture with `M.x` must not be marked
+  `userData.own`; `clearWorld` throws the picture away with it and later chapters lose it.
 
 **Place.** The longest stretch of wall still standing: from the Arco de la Macarena to the Puerta de
 Córdoba, with its barbican, seven square towers and the octagonal Torre Blanca. Outside, facing the arch,

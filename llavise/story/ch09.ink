@@ -9,7 +9,7 @@ VAR maravedis = false
 
 === llegada ===
 # sfx:splash
-{ fe_vida: Espe: Secas. De la Caridad salimos secas. «Por la cañería llegan ustedes antes». Por una fuente, Madeja. Como las ranas. | Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas. }
+{ fe_vida: Espe: Secas. De la Caridá salimos secas. «Por la cañería llegan ustedes antes». Por una fuente, Madeja. Como las ranas. | Espe: Tres horas de río negro pa salir por una fuente. Una fuente, Madeja. Como las ranas. }
 Madeja: Es el Patio de los Naranjos. Aquí se lavaban los pies antes de rezar. Mi gente lo hizo. # sfx:key_jingle
 Espe: Po yo ya voy lavá hasta el año que viene. Agua, frío y evasión: esto no lo cubre ni el seguro.
 Madeja: Una, dos, tres... nueve. Siguen siendo nueve. La que hace diez está abajo del to. Se la tragó la Giganta en tiempos de mi bisabuela, pa que no la cogiera nadie.
@@ -65,9 +65,9 @@ Quinto: Yo no he visto na. Estaba contando nubes. No hay nubes. Cero. Mira, eso 
 -> END
 
 === galeria ===
-Un pozo cuadrao de ladrillo, setenta metros pa abajo. Y dando vueltas por la paré, una rampa y otra rampa y otra. En ca esquina, un farol blanco.
+Un pozo cuadrao de ladrillo, setenta metros pa abajo. Y dando vueltas por la paré, una rampa y otra rampa y otra. En cada esquina, un farol blanco.
 Espe: Madre mía. Es una lavadora. Una lavadora de ladrillo.
-Madeja: Han apagao los faroles de las rampas y han puesto uno de ellos en ca descansillo. Pa que nadie doble una esquina sin que lo vean.
+Madeja: Han apagao los faroles de las rampas y han puesto uno de ellos en cada descansillo. Pa que nadie doble una esquina sin que lo vean.
 Espe: Po entonces la cosa es fácil. En las rampas, a oscuras. En las esquinas, deprisa. Y cuando suba alguien, nos metemos donde quepamos.
 Madeja: Por fuera hay cuartos colgaos. Mi bisabuela decía que eran pa guardar los caballos cansaos.
 Espe: Y si hace falta que miren pa otro lao, una naranja por el hueco. Setenta metros de naranja. Eso tiene que sonar a gloria.
@@ -100,7 +100,7 @@ Benítez: ¡Ruido en el hueco! ¡Artículo cuarto: to ruido se persigue hacia ab
 -> END
 
 === hamete ===
-Un cuarto lleno de campanas envueltas en paño negro, ca una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta, y un megáfono en la mano. # face:hamete:espe
+Un cuarto lleno de campanas envueltas en paño negro, cada una con su etiqueta. PRECINTAO. Entre las campanas, un hombre con turbante y chándal de los ochenta, y un megáfono en la mano. # face:hamete:espe
 Hamete: (mu bajito, por el megáfono apagao) Buenas noches.
 Espe: ¿Por qué habla usté así?
 Hamete: Porque está prohibío lo otro. Hamete, almuédano, año mil ciento noventa y ocho. Yo estrené esta torre. Subía en burro. Ojú, el burro, qué esaborío.
@@ -311,24 +311,24 @@ Justa: ¡No mires pa abajo! ¡Y la muchacha, que toque, que toque! # auto:3.5
 
 === colon ===
 Un caballero sentao encima de una maleta, con cinco etiquetas de viaje colgás de la capa. A su lao, cuatro heraldos de bronce se frotan los hombros. # face:colon:espe
-Colón: Signora. Usted abre, se le ve en las manos. Ábrame questo y mire si estoy dentro.
+Colón: Signora. Usted abre, se le ve en las manos. Ábrame questo y mire si estoy dentro. # cam:auto
 Espe: ¿Y usté no lo sabe?
 Colón: Con tanta mudanza, uno pierde cosas. Valladolid, Sevilla, Santo Domingo, La Habana y otra vez Sevilla. He viajado más de muerto que de vivo. Y con mejor comida.
-Espe le da media vuelta a una caja de plomo. Se asoma. # sfx:lock_open
-Espe: Hay... una mijita. ¿Esto es to?
-Colón: Poco, pero estoy. Cierre, cierre, que me vuelo. # sfx:lock_shut # codex:sepulcro_colon
+Espe le da media vuelta a una caja de plomo. Se asoma. # sfx:lock_open # shot:caja:cajaMira:40 # flag:c9_caja:1
+Espe: Hay... una mijita. ¿Esto es to? # cam:auto
+Colón: Poco, pero estoy. Cierre, cierre, que me vuelo. # sfx:lock_shut # codex:sepulcro_colon # flag:c9_caja:0
 Espe: ¿Y usté de dónde es? Que no le pillo el acento.
 Colón: Del mar.
 Espe: ¿Y antes del mar?
 Colón: De la orilla.
 { maravedis: Espe: Hay un vigía en Triana que dice que la tierra la vio él. Y que los diez mil maravedís los cobró usté. | Espe: Vamos, que no lo va usté a decir. }
 { maravedis: Colón: ...¿Oye usted qué viento? Precioso, el viento. ¡Heraldos! ¡Arriba, que nos mudamos! | Colón: Signora, llevan cinco siglos preguntándolo en ocho idiomas. Si lo digo, ¿quién va a venir a verme? }
-Los cuatro heraldos se miran. Uno escupe en las manos.
+Los cuatro heraldos se miran. Uno escupe en las manos. # shot:hera:heraMira:48 # flag:c9_heraldos:1
 -> END
 
 === hernando ===
-Un señor con anteojos y una pluma en ca oreja le pasa el deo al lomo de una fila de libros que no se acaba. # face:hernando:espe
-Hernando: Quince mil trescientos sesenta y nueve. Falta uno. ¿Ha devuelto vuestra merced todo lo que le prestaron?
+Un señor con anteojos y una pluma en cada oreja le pasa el deo al lomo de una fila de libros que no se acaba. # face:hernando:espe
+Hernando: Quince mil trescientos sesenta y nueve. Falta uno. ¿Ha devuelto vuestra merced todo lo que le prestaron? # cam:auto # pose:hernando
 Espe: ¿A mí quién me ha prestao na?
 Hernando: Eso dicen todos. Hernando Colón, para servirla. Los quise tener todos: los buenos, los malos y las coplas de ciego. Y en cada uno apunté dónde lo compré, qué día y cuánto me costó. # codex:hernando_colon
 Espe: Eso es una factura.
@@ -344,16 +344,16 @@ Hernando: Entonces, devuelto. Quince mil trescientos setenta. # sfx:page
 
 === colgaos ===
 Del techo de la nave cuelgan un colmillo de elefante, un bocao y una vara. Entre el colmillo y el bocao hay un hueco de cuatro metros, con las cadenas puestas. # sfx:gate_creak
-Colmillo: Niña. ¿Tú has visto a un cocodrilo con turbante?
-Espe: En las Gradas. Me ha dao una carta.
-Los tres dejan de columpiarse.
-Bocado: ¿La ha soltao?
-Espe: Con acuse de recibo. Pa cuando haya camino.
-Vara: Setecientos sesenta y tantos años con ella en el bolsillo. Y se ponía a llorar cuando la tocaba, y decía que era de la humedá.
-Colmillo: Veníamos tos en el mismo barco, a pedir la mano de una infanta. Dijeron que no. A nosotros nos colgaron, y tan a gusto: se ve entrar a la gente.
-Espe: ¿Y el bocao de quién es? Porque caballo de ese tamaño no hay.
-Bocado: De la jirafa. No preguntes por la jirafa.
-Las cadenas vacías se mueven solas. En la nave no corre aire. # sfx:gate_creak
-Vara: Dile que aquí tiene el sitio. Que no lo ha cogío nadie.
-Colmillo: Y que el «no» no era suyo, hija. Que él na más que lo traía.
+Colmillo: Niña. ¿Tú has visto a un cocodrilo con turbante? # shot:colm:colmMira:44
+Espe: En las Gradas. Me ha dao una carta. # cam:auto
+Los tres dejan de columpiarse. # shot:hueco:huecoMira:62 # flag:c9_colg:1
+Bocado: ¿La ha soltao? # shot:boca:bocaMira:44
+Espe: Con acuse de recibo. Pa cuando haya camino. # cam:auto
+Vara: Setecientos sesenta y tantos años con ella en el bolsillo. Y se ponía a llorar cuando la tocaba, y decía que era de la humedá. # shot:vara:varaMira:44
+Colmillo: Veníamos tos en el mismo barco, a pedir la mano de una infanta. Dijeron que no. A nosotros nos colgaron, y tan a gusto: se ve entrar a la gente. # shot:colm:colmMira:44
+Espe: ¿Y el bocao de quién es? Porque caballo de ese tamaño no hay. # cam:auto
+Bocado: De la jirafa. No preguntes por la jirafa. # shot:boca:bocaMira:40
+Las cadenas vacías se mueven solas. En la nave no corre aire. # sfx:gate_creak # shot:hueco:huecoMira:62 # flag:c9_colg:2
+Vara: Dile que aquí tiene el sitio. Que no lo ha cogío nadie. # shot:vara:varaMira:44
+Colmillo: Y que el «no» no era suyo, hija. Que él na más que lo traía. # shot:colm:colmMira:40
 -> END

@@ -96,8 +96,8 @@ function fluteNote(f, dur) {   // pan flute: nearly pure, with breath and a chif
 // --------------------------------------------------------------------------------- one-shots, made on first use
 // Each recipe returns a Float32Array; V says how many variants to keep, G is the base gain.
 const G = { step_stone: 0.28, step_tile: 0.26, step_wood: 0.3, step_water: 0.32, step_sand: 0.24, jump: 0.2, land: 0.4, pin_set: 0.5, pin_fail: 0.45, pin_tick: 0.25, lock_open: 0.7, lock_shut: 0.6,
-  door_creak: 0.4, door_slam: 0.7, gate_slam: 0.9, key_jingle: 0.35, pick_orange: 0.4, throw: 0.35, splat: 0.5, pot_smash: 0.7, barrel: 0.6, crate: 0.5, coin: 0.4, tile_get: 0.5, ui_move: 0.25, ui_ok: 0.3, ui_back: 0.3,
-  bell: 0.6, bell_small: 0.4, chiflo: 0.45, grind: 0.4, alert: 0.55, lost: 0.4, caught: 0.6, hiss: 0.5, roar: 0.8, splash: 0.6, rush: 0.6, wind_gust: 0.4, heartbeat: 0.6, quest: 0.6, chapter: 0.7, stone_move: 0.4, spark: 0.22, lagarto: 0.5 };
+  door_creak: 0.4, door_slam: 0.7, gate_slam: 0.62, key_jingle: 0.35, pick_orange: 0.4, throw: 0.35, splat: 0.5, pot_smash: 0.48, barrel: 0.6, crate: 0.5, coin: 0.4, tile_get: 0.5, loseta_cae: 0.42, loseta_pone: 0.3, jadeo: 0.3, ui_move: 0.25, ui_ok: 0.3, ui_back: 0.3,
+  bell: 0.6, bell_small: 0.4, chiflo: 0.2, grind: 0.17, alert: 0.55, lost: 0.4, caught: 0.6, hiss: 0.3, roar: 0.6, splash: 0.6, rush: 0.45, wind_gust: 0.4, heartbeat: 0.6, quest: 0.6, chapter: 0.7, stone_move: 0.4, spark: 0.22, lagarto: 0.5 };
 const V = { step_stone: 3, step_tile: 3, step_wood: 3, step_water: 3, step_sand: 3, pot_smash: 2, key_jingle: 2, spark: 3, splat: 2, crate: 2 };
 const plk = (o, n, t0, amp, dur = 1.6) => mix(o, pluck(hz(n), dur, 0.5), t0, amp);
 const strumInto = (o, ch, t0, amp, dur, spread = 0.012) => ch.forEach((n, i) => plk(o, n, t0 + i * spread, amp * (1 - i * 0.04), dur));
@@ -122,6 +122,9 @@ const R = {
   pick_orange() { const o = buf(0.22); tone(o, { f: 500, f1: 820, dur: 0.06, amp: 1, dec: 0.03, att: 0.004 }); nz(o, { t0: 0.01, dur: 0.18, amp: 0.4, dec: 0.05, type: 'hp', f: 3000 }); return o; },
   throw() { const o = buf(0.32); nz(o, { dur: 0.3, amp: 1, dec: 0.1, att: 0.04, type: 'bp', f: 600, f1: 2400, q: 1.6 }); return o; },
   splat() { const o = buf(0.36); nz(o, { dur: 0.2, amp: 1, dec: 0.05, type: 'lp', f: 900 }); nz(o, { t0: 0.01, dur: 0.3, amp: 0.7, dec: 0.08, type: 'bp', f: 1500, f1: 500, q: 1.5 }); tone(o, { f: 200, f1: 90, dur: 0.15, amp: 0.6, dec: 0.04 }); return o; },
+  loseta_cae() { const o = buf(0.7); nz(o, { dur: 0.03, amp: 0.5, dec: 0.006, type: 'hp', f: 2600 }); tone(o, { f: 1900, f1: 1700, dur: 0.08, amp: 0.35, dec: 0.018 }); for (let i = 0; i < 7; i++) { const t0 = 0.2 + rr(0, 0.24), f = rr(1700, 4300), a = rr(0.35, 1); tone(o, { f, t0, dur: 0.12, amp: a * 0.5, dec: rr(0.012, 0.03) }); nz(o, { t0, dur: 0.03, amp: a * 0.6, dec: 0.006, type: 'bp', f: f * 1.3, q: 1.5 }); } nz(o, { t0: 0.2, dur: 0.14, amp: 0.6, dec: 0.03, type: 'lp', f: 900 }); return o; },
+  loseta_pone() { const o = buf(0.26); nz(o, { dur: 0.05, amp: 0.7, dec: 0.012, type: 'lp', f: 1100 }); tone(o, { f: 1450, dur: 0.16, amp: 0.5, dec: 0.03 }); tone(o, { f: 3480, dur: 0.12, amp: 0.16, dec: 0.022 }); tone(o, { f: 210, f1: 150, dur: 0.08, amp: 0.5, dec: 0.02 }); return o; },
+  jadeo() { const o = buf(0.8); nz(o, { dur: 0.34, amp: 0.55, dec: 0.14, att: 0.12, type: 'bp', f: 1500, f1: 2300, q: 1.1 }); nz(o, { t0: 0.4, dur: 0.38, amp: 1, dec: 0.13, att: 0.05, type: 'bp', f: 1150, f1: 640, q: 1.3 }); return o; },
   pot_smash() { const o = buf(0.85); nz(o, { dur: 0.1, amp: 1, dec: 0.022, type: 'hp', f: 1500 }); tone(o, { f: 160, f1: 90, dur: 0.2, amp: 0.5, dec: 0.05 }); for (let i = 0; i < 10; i++) { const f = rr(1800, 5000), t0 = i < 3 ? rr(0, 0.03) : rr(0.03, 0.38); tone(o, { f, t0, dur: 0.4, amp: rr(0.2, 0.6), dec: rr(0.03, 0.13) }); tone(o, { f: f * 2.4, t0, dur: 0.2, amp: 0.1, dec: 0.03 }); } return o; },
   barrel() { const o = buf(0.55); tone(o, { f: 140, f1: 95, dur: 0.5, amp: 1, dec: 0.15 }); nz(o, { dur: 0.4, amp: 0.8, dec: 0.11, type: 'bp', f: 420, q: 5 }); nz(o, { dur: 0.02, amp: 0.3, dec: 0.004, type: 'hp', f: 1500 }); return o; },
   crate() { const o = buf(0.38); for (const [t0, a] of [[0, 1], [rr(0.06, 0.09), 0.5]]) { tone(o, { f: rr(240, 280), f1: 200, t0, dur: 0.15, amp: a, dec: 0.045 }); nz(o, { t0, dur: 0.2, amp: a * 0.8, dec: 0.055, type: 'bp', f: 900, q: 3 }); } return o; },
@@ -157,20 +160,26 @@ function shot(name) {
 }
 
 // ------------------------------------------------------------------------------------- loops, made on first use
-const LG = { water: 0.18, fountain: 0.3, crowd: 0.3, wind: 0.25, grind: 0.28, cicadas: 0.12, drips: 0.5, river: 0.35 };
+const LG = { water: 0.16, fountain: 0.2, crowd: 0.2, wind: 0.2, grind: 0.11, cicadas: 0.045, grillos: 0.03, drips: 0.4, river: 0.2 };   // tools/sonido.mjs measures them: a steady sound stays well under the music and never buzzes
 const LR = {
   water() { const n = 6 * SR, xf = (0.3 * SR) | 0, a = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) a[i] = rand() * 2 - 1; svf(a, 'lp', 900, 900, 0.7); const b = new Float32Array(n + xf); for (let i = 0; i < b.length; i++) b[i] = rand() * 2 - 1; svf(b, 'bp', 400, 400, 1);
     for (let i = 0; i < a.length; i++) { const t = i / SR, l = 0.5 + 0.5 * Math.sin(TAU * t / 3 + 1.3 * Math.sin(TAU * t / 6)); a[i] = (a[i] * 0.6 + b[i]) * (0.35 + 0.65 * l * l); }
     const o = seam(a, n, xf); for (let k = 0; k < 7; k++) tone(o, { f: rr(220, 420), f1: rr(120, 200), t0: rr(0.2, 5.6), dur: 0.12, amp: 0.25, dec: 0.03, att: 0.01 }); return o; },
-  fountain() { const n = 4 * SR, xf = (0.25 * SR) | 0, a = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) a[i] = rand() * 2 - 1; svf(a, 'bp', 3200, 3200, 0.7); svf(a, 'hp', 1500, 1500, 0.7); const fl = smoothNoise(a.length, 18), b = new Float32Array(n + xf); for (let i = 0; i < b.length; i++) b[i] = rand() * 2 - 1; svf(b, 'lp', 500, 500, 0.7);
-    for (let i = 0; i < a.length; i++) a[i] = a[i] * (0.5 + 0.5 * fl[i]) + b[i] * 0.25; return seam(a, n, xf); },
+  // a thin fall of water: a soft low bed and, on it, many small drops, each a bubble that rises in pitch. It was a band of hiss at 4 kHz, as loud as the music.
+  fountain() { const n = 5 * SR, xf = (0.4 * SR) | 0, a = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) a[i] = rand() * 2 - 1; svf(a, 'bp', 620, 620, 0.5); svf(a, 'lp', 1500, 1500, 0.7); const fl = smoothNoise(a.length, 7); for (let i = 0; i < a.length; i++) a[i] *= 0.4 + 0.3 * fl[i];
+    const o = seam(a, n, xf); for (let k = 0; k < 260; k++) { const f = 380 * Math.pow(4.2, rand()), d = rr(0.025, 0.07); tone(o, { f, f1: f * rr(1.1, 1.5), t0: rr(0, 4.9), dur: d, amp: 0.05 + 0.3 * rand() ** 3, dec: d * 0.4, att: 0.004 }); }
+    for (let k = 0; k < 60; k++) nz(o, { t0: rr(0, 4.9), dur: 0.05, amp: rr(0.04, 0.14), dec: 0.015, att: 0.004, type: 'bp', f: rr(1200, 2200), q: 0.8 }); return o; },
   crowd() { const n = 6 * SR, xf = (0.4 * SR) | 0, a = new Float32Array(n + xf); for (let v = 0; v < 6; v++) { const x = new Float32Array(n + xf); for (let i = 0; i < x.length; i++) x[i] = rand() * 2 - 1; svf(x, 'bp', rr(280, 520), rr(500, 950), 3); const am = smoothNoise(x.length, rr(3.5, 6)); for (let i = 0; i < x.length; i++) a[i] += x[i] * am[i] * am[i]; }
     svf(a, 'lp', 2400, 2400, 0.7); return seam(a, n, xf); },
   wind() { const L = 6, n = L * SR, xf = (0.4 * SR) | 0, a = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) a[i] = rand() * 2 - 1;
     let s1 = 0, s2 = 0; const k = 1 / 1.5; for (let i = 0; i < a.length; i++) { const t = i / SR, fc = 400 * Math.pow(2, 0.8 * Math.sin(TAU * t / L)), g = Math.tan(Math.PI * fc / SR), a1 = 1 / (1 + g * (g + k)), a2 = g * a1, a3 = g * a2, v3 = a[i] - s2, v1 = a1 * s1 + a2 * v3, v2 = s2 + a2 * s1 + a3 * v3; s1 = 2 * v1 - s1; s2 = 2 * v2 - s2; a[i] = v1 * k * (0.6 + 0.4 * Math.sin(TAU * 2 * t / L + 1)); }
     return seam(a, n, xf); },
-  grind() { const n = 2 * SR, xf = (0.1 * SR) | 0, a = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) a[i] = rand() * 2 - 1; svf(a, 'bp', 3400, 3400, 2.5); for (let i = 0; i < a.length; i++) { const t = i / SR; a[i] = a[i] * (0.75 + 0.25 * Math.sin(TAU * 31 * t)) + 0.1 * Math.sin(TAU * 2600 * t + 1.3 * Math.sin(TAU * 31 * t)); } return seam(a, n, xf); },
-  cicadas() { const L = 5, n = L * SR, xf = (0.3 * SR) | 0, o = new Float32Array(n + xf); for (const [f, pr, ph] of [[4800, 78, 0], [5600, 91, 2.1]]) { const x = new Float32Array(n + xf); for (let i = 0; i < x.length; i++) x[i] = rand() * 2 - 1; svf(x, 'bp', f, f, 9); for (let i = 0; i < x.length; i++) { const t = i / SR, pulse = 0.5 + 0.5 * Math.sin(TAU * pr * t), sw = 0.55 + 0.45 * Math.sin(TAU * t / L + ph); o[i] += x[i] * pulse * pulse * sw; } } return seam(o, n, xf); },
+  // the grindstone: a dry scrape that breathes with the turning wheel (three times a second). It had a whistle at 2600 Hz and shook 31 times a second, which is a buzz.
+  grind() { const n = 4 * SR, xf = (0.2 * SR) | 0, a = new Float32Array(n + xf), b = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) { a[i] = rand() * 2 - 1; b[i] = rand() * 2 - 1; } svf(a, 'bp', 1900, 1900, 0.9); svf(b, 'lp', 260, 260, 0.7); const fl = smoothNoise(a.length, 9); for (let i = 0; i < a.length; i++) { const w = 0.5 + 0.5 * Math.sin(TAU * 3 * i / SR); a[i] = a[i] * (0.35 + 0.45 * w * w + 0.2 * fl[i]) + b[i] * 0.5; } return seam(a, n, xf); },
+  // Cicadas far off in the trees: nine of them, each a soft rasp four to six times a second, none in step. It was one band beating 78 and 91 times a second: an electric buzz.
+  cicadas() { const L = 8, n = L * SR, xf = (0.6 * SR) | 0, o = new Float32Array(n + xf); for (let k = 0; k < 9; k++) { const x = new Float32Array(n + xf), rate = rr(4, 6), ph = rand() * TAU, far = rr(0.35, 1), sw = smoothNoise(x.length, 0.6), jit = smoothNoise(x.length, 3); for (let i = 0; i < x.length; i++) x[i] = rand() * 2 - 1; const f = rr(3600, 4700); svf(x, 'bp', f, f, 2.2); for (let i = 0; i < x.length; i++) { const e = 0.5 + 0.5 * Math.sin(TAU * rate * i / SR + ph + 2.4 * jit[i]); o[i] += x[i] * far * (0.25 + 0.75 * e * e) * (0.2 + 0.8 * sw[i]); } } svf(o, 'lp', 5200, 5200, 0.6); return seam(o, n, xf); },
+  // Crickets of a hot night: two near, three far, each with its own chirp of three or four notes and its silences.
+  grillos() { const L = 9, o = buf(L); for (const [amp, f, gap] of [[1, 4350, 0.62], [0.7, 4720, 0.81], [0.3, 4100, 0.55], [0.26, 4510, 0.7], [0.2, 4880, 0.93]]) { let t = rand() * gap, on = rr(1.5, 4); while (t < L - 0.25) { const m = rand() < 0.5 ? 3 : 4; for (let j = 0; j < m; j++) tone(o, { f: f * rr(0.997, 1.003), t0: t + j * 0.036, dur: 0.026, amp: amp * (0.6 + 0.13 * j), dec: 0.05, att: 0.009 }); t += gap * rr(0.92, 1.12); if ((on -= gap) < 0) { t += rr(0.8, 2.6); on = rr(1.5, 4); } } } return o; },
   drips() { const n = 6 * SR, o = new Float32Array(n); const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = rand() * 2 - 1; svf(x, 'lp', 300, 300, 0.7); const xf = (0.3 * SR) | 0; for (let i = 0; i < n; i++) o[i] = x[i] * 0.04 * Math.min(1, i / xf, (n - i) / xf); for (const t0 of [0.4, 1.9, 2.65, 4.3]) mix(o, dripBuf(), t0, rr(0.5, 1)); return o; },
   river() { const L = 6, n = L * SR, xf = (0.4 * SR) | 0, a = new Float32Array(n + xf), b = new Float32Array(n + xf); for (let i = 0; i < a.length; i++) { a[i] = rand() * 2 - 1; b[i] = rand() * 2 - 1; } svf(a, 'lp', 500, 500, 0.7); svf(b, 'bp', 1300, 1300, 0.6); for (let i = 0; i < a.length; i++) { const t = i / SR; a[i] = (a[i] + b[i] * 0.5) * (0.75 + 0.25 * Math.sin(TAU * 3 * t / L)); } return seam(a, n, xf); },
 };
@@ -282,7 +291,7 @@ Object.assign(R, {
 });
 
 // The Holy Office on the street: the whistle, the wooden rattle of Holy Week that is their siren, a rapier leaving its scabbard.
-Object.assign(G, { whistle: 0.42, matraca: 0.5, radio: 0.28, steel: 0.5 });
+Object.assign(G, { whistle: 0.18, matraca: 0.5, radio: 0.28, steel: 0.36 });
 Object.assign(R, {
   whistle() { const o = buf(1); let ph = 0;   // a pea whistle: two blasts, the pea rolling at 27 a second
     for (let i = 0; i < o.length; i++) { const t = i / SR, on = t < 0.26 ? Math.min(1, t / 0.012) * Math.min(1, (0.26 - t) / 0.03) : t > 0.36 && t < 0.92 ? Math.min(1, (t - 0.36) / 0.012) * Math.min(1, (0.92 - t) / 0.06) : 0;
@@ -297,7 +306,18 @@ Object.assign(R, {
     for (const [f, a, d] of [[2140, 0.5, 0.28], [3370, 0.32, 0.2], [5120, 0.22, 0.14], [7450, 0.12, 0.09]]) tone(o, { f, f1: f * 1.004, t0: 0.33, dur: 0.75, amp: a, dec: d, att: 0.002 });
     nz(o, { t0: 0.33, dur: 0.02, amp: 0.6, dec: 0.005, type: 'hp', f: 4000 }); return fades(o, 0.004, 0.05); },
   radio() { const o = buf(0.62);   // the key goes down, static, the key comes up
-    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 }); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
+    nz(o, { dur: 0.025, amp: 0.7, dec: 0.006, type: 'hp', f: 2600 });
+
+// Outside the wall (chapter 5b): a canary, somebody's cough, cards on a sheet, the lid of a pot, a turnstile that goes one way.
+Object.assign(G, { canario: 0.3, canario_aviso: 0.34, tos: 0.32, naipes: 0.4, tapadera: 0.26, trinquete: 0.5 });
+Object.assign(R, {
+  canario() { const o = buf(2.6); let t = 0.02; for (const [n, f, d, g, up] of [[3, 3600, 0.09, 0.05, 1.12], [16, 4300, 0.032, 0.012, 0.9], [5, 3150, 0.085, 0.035, 1.25], [20, 4900, 0.026, 0.011, 1.06], [2, 3900, 0.17, 0.06, 0.8]]) for (let i = 0; i < n; i++) { tone(o, { f: f * (1 + 0.006 * i), f1: f * up, t0: t, dur: d, amp: 0.5 * (0.7 + 0.3 * Math.sin(i / n * Math.PI)), dec: 99, att: d * 0.3 }); t += d + g; } return fades(o, 0.004, 0.05); },
+  canario_aviso() { const o = buf(0.42); for (const t of [0, 0.15]) tone(o, { f: 5200, f1: 3500, t0: 0.01 + t, dur: 0.1, amp: 0.8, dec: 99, att: 0.012 }); return fades(o, 0.002, 0.03); },
+  tos() { const o = buf(0.8); for (const [t, a] of [[0.01, 1], [0.27, 0.72], [0.46, 0.4]]) { nz(o, { t0: t, dur: 0.17, amp: a, dec: 0.05, att: 0.006, type: 'bp', f: rr(620, 820), f1: 420, q: 1.3 }); nz(o, { t0: t, dur: 0.05, amp: 0.5 * a, dec: 0.012, type: 'bp', f: 1900, q: 1 }); tone(o, { f: 175, f1: 105, t0: t + 0.02, dur: 0.14, amp: 0.32 * a, dec: 0.05, att: 0.01 }); } return fades(o, 0.002, 0.06); },
+  naipes() { const o = buf(0.5); for (const t of [0.01, 0.19]) { nz(o, { t0: t, dur: 0.05, amp: 0.8, dec: 0.012, type: 'bp', f: 2300, q: 1.1 }); nz(o, { t0: t + 0.004, dur: 0.09, amp: 0.6, dec: 0.03, type: 'lp', f: 420 }); } return o; },
+  tapadera() { const o = buf(1.1); for (const [f, a, d] of [[1130, 0.5, 0.16], [2040, 0.34, 0.12], [3320, 0.2, 0.07]]) for (const [t, k] of [[0.01, 1], [0.13, 0.5], [0.2, 0.3], [0.25, 0.2]]) tone(o, { f: f * (1 + 0.004 * k), t0: t, dur: 0.6, amp: a * k, dec: d * k, att: 0.001 }); return fades(o, 0.001, 0.05); },
+  trinquete() { const o = buf(0.34); for (const [t, a] of [[0.005, 0.6], [0.09, 1]]) { nz(o, { t0: t, dur: 0.03, amp: a, dec: 0.006, type: 'bp', f: 2600, q: 2 }); tone(o, { f: 820, t0: t, dur: 0.16, amp: 0.5 * a, dec: 0.04 }); tone(o, { f: 2210, t0: t, dur: 0.12, amp: 0.3 * a, dec: 0.025 }); tone(o, { f: 130, f1: 80, t0: t, dur: 0.1, amp: 0.7 * a, dec: 0.03 }); } return o; },
+}); nz(o, { t0: 0.03, dur: 0.42, amp: 0.4, dec: 99, att: 0.01, type: 'bp', f: 1900, q: 1.1 });
     for (let i = 0; i < 5; i++) tone(o, { f: rr(500, 1400), t0: 0.06 + i * 0.07, dur: 0.05, amp: 0.12, dec: 0.02 });
     nz(o, { t0: 0.46, dur: 0.03, amp: 0.8, dec: 0.007, type: 'hp', f: 2200 }); tone(o, { f: 1250, t0: 0.5, dur: 0.07, amp: 0.25, dec: 0.03 }); return o; },
 });
