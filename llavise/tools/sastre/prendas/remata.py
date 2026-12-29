@@ -6,7 +6,35 @@ import sys, os, json, copy
 import numpy as np
 
 
-def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: which of them swings and gives its class, weights and looseness to the file; the rest go with the body
+def bajo(n, margen, lejos=.08, cuello=None, junta=0):
+    """for `oculta`: how far each point lies inside the edges of the drape n that covers it, less margen (metres). cuello: (height, margin) for the edges above that height, that do not swing; junta: front edges this near the middle are buttoned up and do not count"""
+    from cuerpo import cerca; from scipy.spatial import cKDTree
+    z = np.load(f"{sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']}/{n}.npz"); X, T = z['X'], z['T']; _, w = np.unique(np.round(X, 5), axis=0, return_inverse=True); e = np.sort(np.vstack([w.ravel()[T[:, [i, (i + 1) % 3]]] for i in range(3)]), axis=1); raw = np.vstack([T[:, [i, (i + 1) % 3]] for i in range(3)]); _, k, c = np.unique(e, axis=0, return_inverse=True, return_counts=True); b = raw[c[k.ravel()] == 1]
+    O = np.vstack([X[b[:, 0]] * (1 - t) + X[b[:, 1]] * t for t in (0, .33, .67)]); O = O[~((np.abs(O[:, 0]) < junta) & (O[:, 2] > 0) & (O[:, 1] < (cuello[0] if cuello else 9)))]; al = O[:, 1] > (cuello[0] if cuello else 9); A = [(cKDTree(O[m]), g) for m, g in ((~al, margen), (al, cuello[1] if cuello else 0)) if m.any()]
+    def f(P): t, u, d = cerca(P, X, T, 12); q = (X[T[t]] * u[..., None]).sum(1); return np.where(d < lejos, np.min([a.query(q)[0] - g for a, g in A], 0), -margen)
+    return f
+
+
+def enjuta(C, radio, y0, y1):
+    """for `mueve`: trousers and breeches no wider than radio round the bone of the thigh from y1 up, as they were from y0 down: under a skirt or a coat nobody sees it, and they do not come through at a raised knee"""
+    ej = [(C.J[f'{l}_Thigh'], C.J[f'{l}_Calf']) for l in 'LR']; ej.sort(key=lambda e: -e[0][0])
+    def f(k, X):
+        Y = X.copy(); s = np.clip((X[:, 1] - y0) / (y1 - y0), 0, 1); s = s * s * (3 - 2 * s)
+        for (a, b), m in zip(ej, (X[:, 0] > 0, X[:, 0] <= 0)): t = ((X[m, 1] - a[1]) / (b[1] - a[1]))[:, None]; e = a + (b - a) * t; d = X[m] - e; r = np.maximum(np.linalg.norm(d, axis=1), 1e-6); Y[m] = e + d * ((r - .85 * np.maximum(r - radio, 0) * s[m]) / r)[:, None]
+        return Y
+    return f
+
+
+def recoge(C, hasta, radio, sube=.05):
+    """for `mueve`: the sleeves (pieces manga*) no wider than radio round the upper arm down to `hasta` metres from the shoulder, where something short lies over them; free again `sube` further down"""
+    ej = [(C.J[f'{l}_UpperArm'], C.J[f'{l}_Forearm']) for l in 'LR']; ej.sort(key=lambda e: -e[0][0])
+    def f(k, X):
+        if not k.startswith('manga'): return X
+        a, b = ej[0 if X[:, 0].mean() > 0 else 1]; u = (b - a) / np.linalg.norm(b - a); t = (X - a) @ u; d = X - a - t[:, None] * u; r = np.maximum(np.linalg.norm(d, axis=1), 1e-6); s = np.clip((hasta + sube - t) / sube, 0, 1); s = s * s * (3 - 2 * s) * np.clip((t + .02) / .05, 0, 1); return a + t[:, None] * u + d * ((r - .85 * np.maximum(r - radio, 0) * s) / r)[:, None]
+    return f
+
+
+def une(nombre, Gs, sale=None, media=None, primero=0, manda=None, con=()):   # manda: which of them swings and gives its class, weights and looseness to the file; con: which others lie on it and swing with it, on the same knots; the rest go with the body
     from patron import Prenda, donde
     assert nombre not in [g.n for g in Gs], f'{nombre}: the joined file would overwrite the drape of that name'
     sale = sale or (sys.argv[3] if sys.argv[0].endswith('hace.py') else os.environ['SALE']); G = Prenda(nombre); de = {}; telas = []; q = {k: [] for k in ('X', 'T', 'TV', 'V', 'W', 'pz')}; noms = []; nx = nv = 0; bot = []; par = []; fle = []; base = []
@@ -14,11 +42,12 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: wh
     tl_(Gs[primero].meta['telas'][0])
     for i, g in enumerate(Gs):
         mp = np.array([tl_(t) for t in g.meta['telas']]); base.append(mp); z = np.load(f'{sale}/{g.n}.npz'); f = chr(97 + i); T = z['T']; X = z['X']
+        if 'mueve' in g.meta: X = X.copy(); n_ = [str(n) for n in z['piezas']]; [X.__setitem__(j, g.meta['mueve'](k, X[j])) for i_, k in enumerate(n_) for j in [np.unique(T[z['pz'] == i_])]]   # mueve(piece, X) -> X: a last small touch of the drape, the same for points that are sewn together
         for k, p in g.p.items(): p = copy.copy(p); p.n = f'{f}_{k}'; G.p[p.n] = p; de[p.n] = (g, k)
         for a, b, inv in g.c: G.c.append(([f'{f}_{a[0]}', a[1]], [f'{f}_{b[0]}', b[1]], inv))
         q['X'].append(X); q['T'].append(T + nx); q['TV'].append(z['TV'] + nv); q['V'].append(z['V']); q['W'].append(z['W'] + nx); q['pz'].append(z['pz'] + len(noms)); ns = [str(n) for n in z['piezas']]
-        for k, P, r in getattr(g, 'puestos', []):
-            t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=int(mp[g.tela_boton])))
+        for k, P, r in getattr(g, 'puestos', []):     # a button on cloth that is left out is left out with it
+            t = np.flatnonzero(z['pz'] == ns.index(k)); j, w = donde(z['V'], z['TV'][t], np.array([P], float)); t = t[j[0]]; c = X[T[t]]; n = np.cross(c[1] - c[0], c[2] - c[0]); n /= np.linalg.norm(n); p_ = (c * w[0][:, None]).sum(0); nada = 'oculta' in g.meta and float(np.asarray(g.meta['oculta'](k, p_[None]), float)[0]) > 0; nada or bot.append(dict(p=(c * w[0][:, None]).sum(0).tolist(), n=n.tolist(), r=r, tela=int(mp[g.tela_boton])))
         for k, P, tl in getattr(g, 'parches', []):   # something flat sewn on: an outline on the pattern
             par.append(dict(pieza=f'{f}_{k}', P=np.asarray(P, float).tolist(), tela=int(mp[tl])))
         for k, P, la, tl in getattr(g, 'flecos', []): fle.append(dict(pieza=f'{f}_{k}', P=np.asarray(P, float).tolist(), largo=la, tela=int(mp[tl])))   # fringe along a line of the pattern
@@ -31,14 +60,14 @@ def une(nombre, Gs, sale=None, media=None, primero=0, manda=None):   # manda: wh
         os.makedirs(f'{sale}/{nombre}', exist_ok=True); oc = np.full(len(p), -1, np.float32); cp = np.zeros(len(p), np.float32)   # for the second half: what is hidden, and how far out each point lies
         for k in set(p): g, k0 = de[k]; m = p == k; oc[m] = (lambda a: np.where(a, 1, -1) if a.dtype == bool else a)(np.asarray(g.meta['oculta'](k0, B['X'][m]))) if 'oculta' in g.meta else -1; ca = g.meta.get('capa', 0); cp[m] = ca if not callable(ca) else ca(k0, B['X'][m]) if ca.__code__.co_argcount > 1 else ca(k0)
         oc.tofile(f'{sale}/{nombre}/{zona.i}_oculta.bin'); cp.tofile(f'{sale}/{nombre}/{zona.i}_capa.bin'); np.array([noms.index(k) for k in p], np.uint8).tofile(f'{sale}/{nombre}/{zona.i}_pieza.bin'); open(f'{sale}/{nombre}/piezas.txt', 'w').write(' '.join(noms)); zona.i += 1; return o
-    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
+    zona.i = 0; os.makedirs(f'{sale}/{nombre}', exist_ok=True); json.dump(dict(botones=bot, parches=par, flecos=fle, cosido=[[chr(97 + i) + '_', chr(97 + j) + '_'] for i, g in enumerate(Gs) for j, h in enumerate(Gs) if g.meta.get('cosido') == h.n], pies=tl_(media) if media else None), open(f'{sale}/{nombre}/botones.json', 'w'))
     G.meta = dict(dobladillo=sorted({e for g in Gs for e in g.meta.get('dobladillo', [])}), relieve=relieve, zona=zona, telas=telas, niveles=[(.014, .026), (.034, .066), (.075, .15)]); G.meta.update({k: Gs[0].meta[k] for k in ('niveles', 'clase', 'orden', 'pesos', 'choques') if len(Gs) == 1 and k in Gs[0].meta} if len(Gs) == 1 else dict(clase='fija', orden=1))
     if any('dens' in g.meta for g in Gs): G.meta['dens'] = lambda k: de[k][0].meta['dens'](de[k][1]) if 'dens' in de[k][0].meta else (lambda P: np.ones(len(P)))   # finer where a garment asks for it
     if manda is None and len(Gs) == 1: manda = 0
     if manda is not None:
-        g0 = Gs[manda]; G.meta.update({k: g0.meta[k] for k in ('niveles', 'clase', 'orden', 'choques') if k in g0.meta}); de_g0 = lambda p: np.array([de[k][0] is g0 for k in p]) if len(p) else np.zeros(0, bool)
+        g0 = Gs[manda]; G.meta.update({k: g0.meta[k] for k in ('niveles', 'clase', 'orden', 'choques') if k in g0.meta}); gs = [g0] + [Gs[i] for i in con]; de_g0 = lambda p: np.array([any(de[k][0] is g for g in gs) for k in p]) if len(p) else np.zeros(0, bool)
         if 'pesos' in g0.meta: # sleeves and collars keep the weights of the body: the functions know them by their name in their own garment
-            def pesos(G_, F, C): q = copy.copy(G_); q.p = {k: v for k, v in G_.p.items() if de[k][0] is g0 and not de[k][1].startswith(('manga', 'cuello'))}; return g0.meta['pesos'](q, F, C)
+            def pesos(G_, F, C): q = copy.copy(G_); q.p = {k: v for k, v in G_.p.items() if any(de[k][0] is g for g in gs) and not de[k][1].startswith(('manga', 'cuello'))}; return g0.meta['pesos'](q, F, C)
             G.meta['pesos'] = pesos
         if 'suelto' in g0.meta:
             def suelto(B, C): p = B['p'].astype(str); m = de_g0(p); o = np.zeros(len(p)); o[m] = np.asarray(g0.meta['suelto'](dict(p=np.array([de[k][1] for k in p[m]]), V=B['V'][m], X=B['X'][m]), C)); return o
@@ -113,11 +142,16 @@ def ajusta(D, T, pz, q, i, debajo=False):
 
 def remata(d):
     from PIL import Image; from scipy.spatial import cKDTree
-    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, fle, pie = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
+    meta = json.load(open(d + '/meta.json')); bot = json.load(open(d + '/botones.json')); bot, par, fle, pie, cos = bot['botones'], bot['parches'], bot.get('flecos', []), bot.get('pies'), bot.get('cosido', []); im = np.asarray(Image.open(d + '/n.png')).astype(int); ao = np.asarray(Image.open(d + '/ao.png')); ll = (np.abs(im - [128, 128, 255]).max(2) <= 1) & (ao >= 254); R = len(im); s = 24; L = ll[:R // s * s, :R // s * s].reshape(R // s, s, R // s, s).all((1, 3)); y, x = np.argwhere(L)[len(np.argwhere(L)) // 2]; liso = (np.array([x, y]) + .5) * s / R   # a flat corner of the picture, for the buttons
     fina = dict(np.load(d.rstrip('/\\') + '.npz'))
     for i, nv in enumerate(meta['niveles']):
         r = lambda k, t, n: np.fromfile(f'{d}/{i}_{k}.bin', t).reshape(-1, n) if n > 1 else np.fromfile(f'{d}/{i}_{k}.bin', t); D = dict(pos=r('pos', np.float32, 3), nor=r('nor', np.float32, 3), uv0=r('uv0', np.float32, 2), uv1=r('uv1', np.float32, 2), col=r('col', np.uint8, 4), jo=r('jo', np.uint8, 4), we=r('we', np.uint8, 4)); T = r('idx', np.uint32, 3).astype(int); oc, cp, pz = r('oculta', np.float32, 1), r('capa', np.float32 if os.path.getsize(f'{d}/{i}_capa.bin') == os.path.getsize(f'{d}/{i}_oculta.bin') else np.uint8, 1).astype(np.float32), r('pieza', np.uint8, 1); assert len(oc) == len(D['pos']), 'finished already: run hace again'
-        T, oc, cp, pz = recorta(T, oc, D, cp, pz); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; T, *aj = ajusta(D, T, pz[u], fina, i, meta.get('orden', 1) <= 1); D['pos'] = D['pos'] + D['nor'] * (cp[u] * (.0014, .0034, .010)[i])[:, None].astype(np.float32); u2, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u2] for k, v in D.items()}; u = u[u2]; arbol = cKDTree(D['pos']); n0 = len(T)
+        T, oc, cp, pz = recorta(T, oc, D, cp, pz); u, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u] for k, v in D.items()}; T, *aj = ajusta(D, T, pz[u], fina, i, meta.get('orden', 1) <= 1); D['pos'] = D['pos'] + D['nor'] * (cp[u] * (.0014, .0034, .010)[i])[:, None].astype(np.float32); u2, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); D = {k: v[u2] for k, v in D.items()}; u = u[u2]
+        for a, b in cos: # cosido: the edge where a garment was cut away under another is sewn to that one, point on point, so that the two hang and swing as one cloth
+            no = np.array(open(f'{d}/piezas.txt').read().split())[pz[u]]; ea, eb = (np.char.startswith(no, x) for x in (a, b)); ed_ = np.flatnonzero(ea & (np.abs(oc[u]) < 1e-5)); eb = np.flatnonzero(eb); q, j = cKDTree(D['pos'][eb]).query(D['pos'][ed_]); m = q < .11; ed_, j = ed_[m], eb[j[m]]
+            for k in ('pos', 'nor', 'jo', 'we'): D[k][ed_] = D[k][j]
+            D['col'][ed_, 0] = D['col'][j, 0]; p_ = np.round(D['pos'][T] * 4000).astype(int); T = T[~((p_[:, 0] == p_[:, 1]).all(1) | (p_[:, 1] == p_[:, 2]).all(1) | (p_[:, 2] == p_[:, 0]).all(1))]; print(f'   level {i}: {len(ed_)} points of the cut edge sewn, moved {q[m].mean() * 1000 if m.any() else 0:.0f} mm on average, {int((~m).sum())} left')
+        arbol = cKDTree(D['pos']); n0 = len(T)
         if i < 2:
             for b in bot:
                 p, n = np.array(b['p']), np.array(b['n']); X, N, t, q = boton(p, n, b['r'], (9, 5)[i], i > 0); k = arbol.query(p)[1]; m = len(X); T = np.vstack([T, t + len(D['pos'])]); c = np.tile(np.array([[0, 255, b['tela'] * 16 + 8, 255]], np.uint8), (m, 1))
@@ -129,8 +163,9 @@ def remata(d):
                 t = T0[(pi[T0] == noms.index(k)).all(1)]
                 if not len(t): continue
                 for b in [b for b in par if b['pieza'] == k and not (i == 2 and np.ptp(np.array(b['P']), 0).max() < .05)]:
-                    V, tr = relleno(b['P'], min((.012, .05, .12)[i], max(np.ptp(np.array(b['P']), 0).max() / (4, 2, 1)[i], .003))); jj, w = donde(U, t, V); w = np.clip(w, 0, 1); w /= w.sum(1, keepdims=True); c = t[jj]; g = lambda a: (D[a][c].astype(float) * w[..., None]).sum(1); N = g('nor'); N /= np.linalg.norm(N, axis=1, keepdims=True); m = c[np.arange(len(c)), w.argmax(1)]; col = np.round(g('col')); col[:, 2] = b['tela'] * 16 + 8; TT.append(tr + nn); nn += len(V)
-                    for a, v in dict(pos=g('pos') + N * (.0016, .003, .006)[i], nor=N, uv0=g('uv0'), uv1=V, col=col, jo=D['jo'][m], we=D['we'][m]).items(): acc[a].append(v.astype(D[a].dtype))
+                    V, tr = relleno(b['P'], min((.012, .024, .12)[i], max(np.ptp(np.array(b['P']), 0).max() / (4, 2, 1)[i], .003))); jj, w = donde(U, t, V); w = np.clip(w, 0, 1); w /= w.sum(1, keepdims=True); c = t[jj]; g = lambda a: (D[a][c].astype(float) * w[..., None]).sum(1); N = g('nor'); N /= np.linalg.norm(N, axis=1, keepdims=True); S = np.zeros((len(c), int(D['jo'].max()) + 1)); [np.add.at(S, (np.arange(len(c)), D['jo'][c[:, a_]][:, b_]), D['we'][c[:, a_]][:, b_] * w[:, a_]) for a_ in range(3) for b_ in range(4)]; jo_ = np.argsort(-S, 1)[:, :4]; we_ = np.take_along_axis(S, jo_, 1); we_ = np.round(we_ / we_.sum(1, keepdims=True) * 255); we_[:, 0] += 255 - we_.sum(1); jo_[we_ == 0] = 0     # held as the cloth under it, by all its three corners
+                    col = np.round(g('col')); col[:, 2] = b['tela'] * 16 + 8; TT.append(tr + nn); nn += len(V)
+                    for a, v in dict(pos=g('pos') + N * (.0016, .0036, .006)[i], nor=N, uv0=g('uv0'), uv1=V, col=col, jo=jo_, we=we_).items(): acc[a].append(v.astype(D[a].dtype))
             if TT: T = np.vstack([T] + TT); D = {a: np.vstack([D[a]] + v) for a, v in acc.items()}
         for b in fle: # strands that leave the edge the way the cloth goes and are pulled down by their weight; the coarser the level, the fewer and wider
             from patron import donde, largo

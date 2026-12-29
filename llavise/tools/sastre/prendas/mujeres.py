@@ -13,6 +13,14 @@ TELAS['cinta'] = dict(peso=.5, ku=1800, kv=2000, ks=300, b=(9e-5, 1.2e-4), mu=.4
 partes = lambda B, k: np.char.find(B['p'].astype(str), k) >= 0
 
 
+def tapado(E, X, que='tapa', margen=.035, lejos=.08):
+    """how far these points are under the drape that E names (tapa: the shawl; encima: the apron over the skirt), so that what never shows is left out and cannot come through it"""
+    if que not in E: return np.full(len(X), -1.)
+    k = f'_{que}{margen}'
+    if k not in E: from remata import bajo; E[k] = bajo(E[que], margen, lejos)
+    return E[k](X)
+
+
 def puntadas(*bordes):
     """a line of stitches along these edges"""
     def f(G, k, P): b = dict(G.p[k].b); return sum((siglo17.pespunte(*siglo17.cerca(np.asarray(b[e]), P)) for e in bordes if e in b), np.zeros(len(P)))
@@ -27,8 +35,7 @@ def camisa(C, E):
         n = np.array(list(G.p))[M['pz']]; m = np.char.startswith(n, 'manga'); v = M['V'][M['TV']].mean(1)[:, 1]; y = M['X'][M['T']].mean(1)[:, 1]; o = np.ones((len(v), 2)); o[~m & (np.abs(y - 1.06) < .03), 0] = .86
         o[siglo17.banda(G, M, .024), 0] = .54
         return o
-    A, B = C.J['L_UpperArm'], C.J['L_Forearm']; brazo = lambda k, X: (X * [1 if k.endswith('_i') else -1, 1, 1] - A) @ ((B - A) / np.linalg.norm(B - A)); hasta = E.get('manga_bajo', -1.)     # so far down the arm the sleeve is under a shawl
-    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: hasta - brazo(k, X) if k.startswith('manga') else 1.215 - X[:, 1], etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
+    G.meta = dict(capas=[], color=(.70, .65, .52), dobladillo=['puno', 'cuello'], propio0=True, tope0=.007, cae=200, goma=goma, relieve=puntadas('cuello'), oculta=lambda k, X: np.maximum(-1. if k.startswith('manga') else 1.215 - X[:, 1], tapado(E, X, margen=.014 if k.startswith('manga') else .035)), **(dict(mueve=__import__('remata').recoge(C, *E['recoge'])) if 'recoge' in E else {}), etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], telas=[tj(E['lino'])]); return G
 
 
 def corpino(C, E):
@@ -44,7 +51,7 @@ def corpino(C, E):
             r = np.hypot(u - .010, P[:, 1] - y); h = h + .0009 * np.exp(-((r - .0032) / .0010) ** 2)
             if j + 1 < len(ys): t = np.clip((P[:, 1] - y) / (ys[j + 1] - y), 0, 1); q = (.010 * (1 - 2 * t) if (j % 2 == 0) == (m > 0) else .010 * (2 * t - 1)); h = h + .0016 * np.exp(-((u - q) / .0014) ** 2) * ((P[:, 1] >= y) & (P[:, 1] <= ys[j + 1]))
         return h
-    G.meta = dict(capas=[E['n'] + '_camisa'], color=(.36, .15, .11), dobladillo=['cuello', 'sisa_a', 'sisa_b'], propio0=True, tope0=.006, cae=120, sobre=.003, relieve=relieve, capa=1, etapas=[dict(h=.015), dict(h=.010), dict(h=.0072)], telas=[tj(E['saya'])]); return G
+    G.meta = dict(capas=[E['n'] + '_camisa'], color=(.36, .15, .11), dobladillo=['cuello', 'sisa_a', 'sisa_b'], propio0=True, tope0=.006, cae=120, sobre=.003, relieve=relieve, capa=1, oculta=lambda k, X: tapado(E, X), etapas=[dict(h=.015), dict(h=.010), dict(h=.0072)], telas=[tj(E['saya'])]); return G
 
 
 def saya(C, E):
@@ -54,7 +61,7 @@ def saya(C, E):
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'pretina{k}', 'alto0']] for k in range(4)])); return i, X[i], .6
     from hace import pesos_falda; r = puntadas('ruedo')
     def relieve(G, k, P): d = P[:, 1] - min(p[1] for e in G.p[k].b for p in e[1]); return .0011 * suave(.034, .031, d) * (k[0] == 'f') - .0009 * np.exp(-((d - .033) / .0014) ** 2) * (k[0] == 'f')      # a tuck above the hem, let down when she was younger
-    G.meta = dict(capas=[E['n'] + '_camisa'], color=(.36, .15, .11), dobladillo=['ruedo'], sujeto=[sujeto], propio0=True, tope0=.009, cae=240, sobre=.003, relieve=relieve, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=1, pesos=pesos_falda(y - .03, y - .17), suelto=lambda B, C: np.where(partes(B, 'pretina'), 0, suave(y - .03, y - .24, B['X'][:, 1])), telas=[tj(E['saya'])], niveles=[(.018, .030), (.044, .070), (.085, .130)]); return G
+    G.meta = dict(capas=[E['n'] + '_camisa'], color=(.36, .15, .11), dobladillo=['ruedo'], sujeto=[sujeto], propio0=True, tope0=.009, cae=240, sobre=.003, relieve=relieve, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)], clase='falda', orden=1, oculta=lambda k, X: tapado(E, X, 'encima', .045, .18), cosido=E.get('encima'), pesos=pesos_falda(y - .03, y - .17), suelto=lambda B, C: np.where(partes(B, 'pretina'), 0, suave(y - .03, y - .24, B['X'][:, 1])), telas=[tj(E['saya'])], niveles=[(.018, .030), (.044, .070), (.085, .130)]); return G
 
 
 def delantal(C, E):
@@ -79,7 +86,7 @@ def manton(C, E, que='manton', capas=(), fuera=(.44, .36, .33, .40), alza=.034, 
     ce = lambda U: np.hypot(U[..., 0], U[..., 1]) - a; orla = np.vstack([np.array(G.p['manton'].borde('orilla_d')), np.array(G.p['manton'].borde('orilla_i'))[1:]]); G.flecos = [('manton', orla, .075, 0)] if flecos else []
     def relieve(G, k, P): d, t = siglo17.cerca(orla, P); return .0009 * suave(.020, .017, d) - .0007 * np.exp(-((d - .019) / .0014) ** 2)
     G.meta = dict(capas=list(capas), color=E.get('_' + que, (.05, .045, .05)), dobladillo=['dentro', 'frente_d', 'frente_i'] + ([] if flecos else ['orilla_d', 'orilla_i']), sobre=.004, muelles=broche, sujeto=[nuca], quita=('Forearm', 'Hand', 'Finger'), propio0=True, tope0=.010, cae=240, relieve=relieve, etapas=[dict(h=.018), dict(h=.012), dict(h=.008)],
-        goma=lambda G, M: np.repeat(np.interp(ce(M['U'].mean(1)) - dentro(np.arctan2(M['U'].mean(1)[:, 0], -M['U'].mean(1)[:, 1]) / f), [0, .012, .035], [.92, .94, 1.])[:, None], 2, 1), clase='esclavina', orden=orden, telas=[tj(E[que])], pesos=siglo17.pesos_capa, niveles=[(.018, .026), (.046, .062), (.090, .125)], suelto=lambda B, C: suave(.10, .30, ce(B['V']))); return G
+        goma=lambda G, M: np.repeat(np.interp(ce(M['U'].mean(1)) - dentro(np.arctan2(M['U'].mean(1)[:, 0], -M['U'].mean(1)[:, 1]) / f), [0, .012, .035], [.92, .94, 1.])[:, None], 2, 1), clase='esclavina', orden=orden, telas=[tj(E[que])], pesos=siglo17.pesos_capa, niveles=[(.018, .026), (.046, .062), (.090, .125)], suelto=lambda B, C: E.get('juego', 1.) * suave(.10, .30, ce(B['V']))); return G
 
 
 def brial(C, E):

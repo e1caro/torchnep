@@ -9,7 +9,7 @@ siglo17.TELAS['camisa'] = dict(peso=.20, ku=900, kv=1000, ks=90, b=(1.4e-5, 1.8e
 
 
 def medias(C): return siglo17.medias(C, E)
-def calzon(C): G = siglo17.calzon(C, {**E, 'vuelo': .30}); G.meta['oculta'] = lambda k, X: X[:, 1] - .635; return G     # narrow for its day, or it would come through the skirt of the sayo at every step; what never shows is left out
+def calzon(C): G = siglo17.calzon(C, {**E, 'vuelo': .30}); G.meta['oculta'] = lambda k, X: X[:, 1] - .635; from remata import enjuta; G.meta['mueve'] = enjuta(C, .098, .565, .625); return G     # narrow for its day, or it would come through the skirt of the sayo at every step; what never shows is left out
 
 
 def sayo(C):
@@ -28,8 +28,11 @@ def sayo(C):
     from hace import pesos_falda; from scipy.spatial import cKDTree
     eje = np.asarray(M.e, float); lar = np.r_[0, np.cumsum(np.linalg.norm(np.diff(eje, axis=0), axis=1))]; u = np.linspace(0, lar[-1], 400); arbol = cKDTree(np.stack([np.interp(u, lar, eje[:, j]) for j in range(3)], 1)); en = lambda X: u[arbol.query(X)[1]]     # how far along the arm
     fin = float(en(np.asarray(M2.e, float)[-1:])[0])
-    def oculta(k, X): return fin - .150 - en(X * [1 if k.endswith('_i') else -1, 1, 1]) if k.startswith('manga') else np.full(len(X), -1.)     # the shirt sleeve inside the half sleeve
-    G.meta = dict(capas=['tejedor_calzon'], color=(.20, .24, .33), dobladillo=['bajo', 'puno'], propio0=True, tope0=.007, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, oculta=oculta, capa=lambda k, X: suave(fin - .18, fin - .11, en(X * [1 if k.endswith('_i') else -1, 1, 1])) if k.startswith('media') else np.zeros(len(X)), pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'm') >= 0, 0, suave(.97, .76, B['X'][:, 1])),
+    def oculta(k, X): return fin - .120 - en(X * [1 if k.endswith('_i') else -1, 1, 1]) if k.startswith('manga') else np.full(len(X), -1.)     # the shirt sleeve inside the half sleeve
+    def mueve(k, X):     # and as far as the half sleeve reaches it lies closer to the arm, or it looks out behind when the arm goes back
+        if not k.startswith('manga'): return X
+        m = np.array([1 if k.endswith('_i') else -1, 1, 1]); Y = X * m; t = en(Y); e = np.stack([np.interp(t, lar, eje[:, j]) for j in range(3)], 1); d = Y - e; r = np.linalg.norm(d, axis=1); s = r - .8 * np.maximum(r - .056, 0) * suave(fin + .045, fin - .015, t); return (e + d * (s / np.maximum(r, 1e-6))[:, None]) * m
+    G.meta = dict(mueve=mueve, capas=['tejedor_calzon'], color=(.20, .24, .33), dobladillo=['bajo', 'puno'], propio0=True, tope0=.007, cae=200, goma=goma, etapas=[dict(h=.016), dict(h=.011), dict(h=.0075)], clase='falda', orden=2, oculta=oculta, capa=lambda k, X: suave(fin - .18, fin - .11, en(X * [1 if k.endswith('_i') else -1, 1, 1])) if k.startswith('media') else np.zeros(len(X)), pesos=pesos_falda(.98, .84), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'm') >= 0, 0, suave(.97, .76, B['X'][:, 1])),
         telas=[siglo17.tj(('lana', '4a5a7a')), siglo17.tj(E['lino'])], zona=lambda B: np.char.startswith(B['p'].astype(str), 'manga').astype(int), niveles=[(.017, .026), (.042, .060), (.085, .110)]); return G
 
 

@@ -53,7 +53,7 @@ def pantalon(C, E):
     G = Prenda(E['n'] + '_pantalon'); w = E.get('pierna', .024); pz = piernas(C, 1.025, .078, .742, lambda y: .008 + (w - .008) * suave(1.0, .86, y) + .010 * suave(.62, .12, y), recto=E.get('recto', .66)); cose_piernas(G, pz, 'pantalon'); G.vista = pz
     for n, p in pz.items(): print('  ', p.informe(n))
     def sujeto(G, M, X, C): i = np.unique(np.concatenate([M['W'][M['I'][f'{n}_{s}', 'cintura']] for s in 'id' for n in pz])); return i, X[i], .8
-    G.meta = dict(capas=[], color=(.03, .035, .06), dobladillo=['bajo'], cae=200, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(E['pant'])], oculta=lambda k, X: X[:, 1] - E.get('tapado', 1.05), relieve=siglo17.bordes_con(lambda d, t: pespunte(d, t) if 0 else -.0005 * np.exp(-(d / .0016) ** 2), del_=['fuera'], tra_=['fuera'])); return G
+    G.meta = dict(capas=[], color=(.03, .035, .06), dobladillo=['bajo'], cae=200, sujeto=[sujeto], propio0=True, tope0=.007, etapas=[dict(h=.017), dict(h=.012), dict(h=.008)], telas=[tj(E['pant'])], **(dict(mueve=__import__('remata').enjuta(C, *E['muslo'])) if 'muslo' in E else {}), oculta=lambda k, X: X[:, 1] - E.get('tapado', 1.05), relieve=siglo17.bordes_con(lambda d, t: pespunte(d, t) if 0 else -.0005 * np.exp(-(d / .0016) ** 2), del_=['fuera'], tra_=['fuera'])); return G
 
 
 def tirilla(G, C, L, alto, tela, inclina=.006, nv=5):
