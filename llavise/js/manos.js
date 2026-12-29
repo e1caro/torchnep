@@ -65,7 +65,8 @@ function splice(geo, K, rig, glove, bare) {
   // the levels of the body, each with the hands that go with it
   const ix = geo.index, full = geo.userData.lods, L = full ?? [[0, ix.count, 0], [0, ix.count, 0.0045]], F = M.L, start = !full && F.length > 2 ? 1 : 0, I = [], lods = L.map(([f, c, e, ...r], i) => { const b = I.length; let q = start; if (i) while (q < F.length - 1 && F[q + 1].err <= max(e, 0.0005) * 1.6) q++; for (let t = f; t < f + c; t += 3) { const x = ix.getX(t), y = ix.getX(t + 1), z = ix.getX(t + 2); if (!(gone[x] && gone[y] && gone[z])) I.push(x, y, z); }
     const h = F[q].ix; for (let k = 0; k < 2; k++) for (let t = 0; t < h.length; t += 3) I.push(n + k * m + h[t], n + k * m + h[t + 1 + k], n + k * m + h[t + 2 - k]); return [b, I.length - b, i ? max(e, F[q].err) : 0, ...r]; });
-  out.setIndex(new THREE.BufferAttribute(N > 65535 ? Uint32Array.from(I) : Uint16Array.from(I), 1)); out.name = geo.name; out.userData = { ...geo.userData, lods, manos: n }; out.boundingBox = geo.boundingBox; out.boundingSphere = geo.boundingSphere; return out;
+  out.setIndex(new THREE.BufferAttribute(N > 65535 ? Uint32Array.from(I) : Uint16Array.from(I), 1)); out.name = geo.name; out.userData = { ...geo.userData, lods, manos: n, antes: geo };   // antes: how far it reaches was worked out beforehand for that one (js/alcance.js)
+  out.boundingBox = geo.boundingBox; out.boundingSphere = geo.boundingSphere; return out;
 }
 
 // ------------------------------------------------------------------ how they answer light: the skin of js/piel.js, with the colour of the face of whoever wears them

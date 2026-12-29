@@ -141,5 +141,16 @@
   "mapa_r": false,
   "de": "floral_jacquard",
   "i": 12
+ },
+ "tricot": {
+  "mide": [
+   0.0868,
+   0.0864
+  ],
+  "rugosa": 0.802,
+  "varia": 0.029,
+  "mapa_r": false,
+  "de": "calculado",
+  "i": 13
  }
 }

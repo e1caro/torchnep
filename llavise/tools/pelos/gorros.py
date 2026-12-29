@@ -7,7 +7,7 @@ from scipy.spatial import Delaunay
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 from horno import *
-src, out, names = sys.argv[1:4]; NA = 720; WOMEN = 'h_espe h_madeja h_remedios h_paqui h_encarna h_seno h_vieja h_tejedora'.split()
+src, out, names = sys.argv[1:4]; ROSTROS = os.environ.get('ROSTROS', 'C:/Users/javic/Apps/llavise-taller/caras') + '/sal'; NA = 720; WOMEN = 'h_espe h_madeja h_remedios h_paqui h_encarna h_seno h_vieja h_tejedora'.split()
 KIND = dict(cuero=0., cinta=.25, felpa=.5, fieltro=.75, tela=1.); A = np.linspace(-np.pi, np.pi, NA + 1); DUST = lin(0x9a8b76)
 
 
@@ -23,7 +23,10 @@ class Hat:
             P = s.skin('densa', h)[0]; Q = (P - s.o) @ s.R; k = (Q[:, 1] > slab[0]) & (Q[:, 1] < slab[1]); X = Q[k][:, [0, 2]]; S = np.stack([np.sin(A), np.cos(A)], 1); sup = (X @ S.T).max(0); best = np.maximum(best, sup)                       # how far the head reaches in each direction: what a string pulled round it would follow
         da = A[1] - A[0]; h = gaussian_filter1d(best[:-1], 14, mode='wrap'); dh = (np.roll(h, -1) - np.roll(h, 1)) / (2 * da); a = A[:-1]; px, pz = h * np.sin(a) + dh * np.cos(a), h * np.cos(a) - dh * np.sin(a); t = np.arctan2(px, pz); o = np.argsort(t); s.rb = np.interp(A, np.r_[t[o] - 2 * np.pi, t[o], t[o] + 2 * np.pi], np.tile(np.hypot(px, pz)[o], 3)) * scale + 1.2 - press; s.mean = s.rb.mean()
     def skin(s, lv, head=None):
-        d = f'{src}/{lv}/{head or s.head}'; rd = lambda k, t=F32: np.fromfile(f'{d}/head_{k}.bin', t); P = (rd('pos').reshape(-1, 3).astype(float) - s.c) * 1000; U = rd('uv').reshape(-1, 2).astype(float); u, v = U.T; ok = ~((u < .36) & (v > .60 + .75 * np.maximum(0, u - .13)) | (u > .20) & (u < .352) & (v > .843)); I = rd('idx', np.uint32).reshape(-1, 3).astype(int); return P, unit(rd('nrm').reshape(-1, 3).astype(float)), U, I[ok[I].all(1)], ok
+        h = head or s.head; new = h[:2] == 'n_'      # a head on the common mesh (tools/rostros), read from its numbers
+        if new:
+            rd = lambda f, t=F32: np.fromfile(f'{ROSTROS}/{f}.bin', t); P = (rd(h[2:] + '.p').reshape(-1, 3).astype(float) - s.c) * 1000; U = rd('comun.uv').reshape(-1, 2).astype(float); u, v = U.T; ok = (u < .72) & (v < .72) | (u > .725) & (v < .275); I = rd('comun.lod3' if lv == 'luz' else 'comun.lod0', np.uint32).reshape(-1, 3).astype(int); return P, unit(rd(h[2:] + '.n').reshape(-1, 3).astype(float)), U, I[ok[I].all(1)], ok
+        d = f'{src}/{lv}/{h}'; rd = lambda k, t=F32: np.fromfile(f'{d}/head_{k}.bin', t); P = (rd('pos').reshape(-1, 3).astype(float) - s.c) * 1000; U = rd('uv').reshape(-1, 2).astype(float); u, v = U.T; ok = ~((u < .36) & (v > .60 + .75 * np.maximum(0, u - .13)) | (u > .20) & (u < .352) & (v > .843)); I = rd('idx', np.uint32).reshape(-1, 3).astype(int); return P, unit(rd('nrm').reshape(-1, 3).astype(float)), U, I[ok[I].all(1)], ok
     def turn(s, pts, col, step=.8):
         """A profile: (k, d, y, fillet, stuff) with the radius k times the band's plus d. col: colour of each stuff by name; `stuff` is that of the stretch that starts there, 'colour:kind'. Gives the grid in the hat's frame and what each row is."""
         V = np.array([p[:3] for p in pts], float); M = V * [s.mean, 1, 1]; L, tag, cor = [V[0]], [], [0]
@@ -46,13 +49,14 @@ class Hat:
         for t in W:
             i = np.unique(np.linspace(0, len(t.P) - 1, 70).astype(int)); j = np.unique(np.linspace(0, t.P.shape[1] - 1, 73).astype(int)); shape.append((i, j))
         pts = np.concatenate([t.P[i][:, j].reshape(-1, 3) for t, (i, j) in zip(W, shape)]); nn = np.concatenate([t.normals()[i][:, j].reshape(-1, 3) for t, (i, j) in zip(W, shape)])
-        nu, nv = 112, 72; box = (0, 0, 1, .60); u, v = (np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv * box[3]; Q = np.stack(np.meshgrid(u, v), -1).reshape(-1, 2); SP = LinearNDInterpolator(HU[ok], HP[ok])(Q); SN = LinearNDInterpolator(HU[ok], HN[ok])(Q); fine = np.isfinite(SP[:, 0]); SP, SN = np.nan_to_num(SP), unit(np.nan_to_num(SN) + [0, 0, 1e-6])
+        new = s.head[:2] == 'n_'; nu, nv, box = (128, 128, (0, 0, 1, 1)) if new else (112, 72, (0, 0, 1, .60)); u, v = (np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv * box[3]; Q = np.stack(np.meshgrid(u, v), -1).reshape(-1, 2); SP = LinearNDInterpolator(HU[ok], HP[ok])(Q); SN = LinearNDInterpolator(HU[ok], HN[ok])(Q); fine = np.isfinite(SP[:, 0]) & (np.full(len(Q), not new) | (Q[:, 0] < .72) & (Q[:, 1] < .72) | (Q[:, 0] > .725) & (Q[:, 1] < .275)); SP, SN = np.nan_to_num(SP), unit(np.nan_to_num(SN) + [0, 0, 1e-6])
         R = blender(h_V=allv[0], h_F=allv[1], h_P=pts, h_N=nn, h_reach=reach, h_rays=72, s_V=hat[0], s_F=hat[1], s_P=SP, s_N=SN, s_reach=110, s_rays=56); L, k = [], 0
         for t, (i, j) in zip(W, shape):
             n = len(i) * len(j); O = np.maximum(s.floor, 1 - R['h_O'][k:k + n].reshape(len(i), len(j))); k += n
             if t.closed: O[:, 0] = O[:, -1] = (O[:, 0] + O[:, -1]) / 2
             O = gaussian_filter(O, .7, mode='nearest'); a, b = np.arange(len(t.P)), np.arange(t.P.shape[1]); O = np.stack([np.interp(a, i, O[:, q]) for q in range(len(j))], 1); O = np.stack([np.interp(b, j, O[q]) for q in range(len(a))]); L.append(np.clip(mix(O, 1, .06) * np.clip(1 + .10 * np.minimum(0, t.bulge if hasattr(t, 'bulge') else bulge(t)), .5, 1), 0, 1))
-        sk = np.where(fine, R['s_O'], 0).reshape(nv, nu); s.shade = 1 - shade * gaussian_filter(sk, .8, mode=('nearest', 'wrap')) ** .9; meta = dict(spots=s.spots, swing=s.swing, hood=s.hood)
+        sk = (NearestNDInterpolator(Q[fine], R['s_O'][fine])(Q) if new else np.where(fine, R['s_O'], 0)).reshape(nv, nu);      # past the seam of a new head: as at the seam
+        s.shade = 1 - shade * gaussian_filter(sk, .8, mode='nearest' if new else ('nearest', 'wrap')) ** (.55 if new else .9); meta = dict(rostro=int(new), spots=s.spots, swing=s.swing, hood=s.hood)
         if clip: meta['clip'] = s.clip(crown)
         for lv, spec, sz in (('luz', light, size[0]), ('densa', dense, size[1])):
             M = join([t.mesh(n, c, lambda r, q=q: half(q, r)) for q, (t, (n, c)) in enumerate(zip(W, spec))]); pic = cook(W, M, sz, L); s.save(lv, M, pic, meta, box)
@@ -63,6 +67,7 @@ class Hat:
         for q in range(1, len(H)): T[q] = np.where(T[q] == 0, T[q - 1] * .9, T[q])
         c = np.hypot(up[..., 0], up[..., 2]) < 58; low = up[..., 1][c & (up[..., 1] > 25)].min() - 6 if (c & (up[..., 1] > 25)).any() else 999; tall = 0
         for w in (s.head, *s.also):
+            if w[:2] == 'n_': Q = (s.skin('densa', w)[0] - s.o) @ s.R; tall = max(tall, Q[np.hypot(Q[:, 0], Q[:, 2]) < 95, 1].max()); continue
             for lv in ('luz', 'densa'):
                 for q in ('head', 'hair'):
                     f = f'{src}/{lv}/{w}/{q}_pos.bin'
@@ -77,7 +82,7 @@ class Hat:
         if s.bones: json.dump(dict(morphs=[], tris=len(M['idx']), points=len(M['pos']), **{k: v for k, v in meta.items() if v}), open(d + '/meta.json', 'w')); print(f'{lv} {s.person}: {len(M["idx"])} triangles, {len(M["pos"])} points'); return
         n = 512; up = np.asarray(Image.fromarray(s.shade.astype(F32)).resize((n, n), Image.BICUBIC)); S = np.stack([0 * up, up, 0 * up], -1); beard = f'{out}/{lv}/{s.person}.pelo'; js = dict(col=[.05, .04, .03], bare=[.35, .2, .13])
         if os.path.exists(beard + '/piel.bin'):      # one picture for all that this person wears
-            b = json.load(open(beard + '/piel.json')); B = np.fromfile(beard + '/piel.bin', np.uint8).reshape(b['size'], b['size'], 3); x0, y0, x1, y1 = b['box']; g = (np.arange(n) + .5) / n; U, V = (g * (box[2] - box[0]) + box[0] - x0) / (x1 - x0), (g * (box[3] - box[1]) + box[1] - y0) / (y1 - y0); i, j = np.nonzero((V > 0) & (V < 1))[0], np.nonzero((U > 0) & (U < 1))[0]; q = np.stack([map_coordinates(B[..., k] / 255, np.meshgrid(V[i] * b['size'] - .5, U[j] * b['size'] - .5, indexing='ij'), order=1, mode='nearest') for k in range(3)], -1); X = np.ix_(i, j); S[X] = np.stack([q[..., 0], S[X][..., 1] * q[..., 1], q[..., 2]], -1); js = dict(col=b['col'], bare=b.get('bare', js['bare']))
+            b = json.load(open(beard + '/piel.json')); B = np.fromfile(beard + '/piel.bin', np.uint8).reshape(b['size'], b['size'], 3); x0, y0, x1, y1 = b['box']; g = (np.arange(n) + .5) / n; U, V = (g * (box[2] - box[0]) + box[0] - x0) / (x1 - x0), (g * (box[3] - box[1]) + box[1] - y0) / (y1 - y0); i, j = np.nonzero((V > 0) & (V < 1))[0], np.nonzero((U > 0) & (U < 1))[0]; q = np.stack([map_coordinates(B[..., k] / 255, np.meshgrid(V[i] * b['size'] - .5, U[j] * b['size'] - .5, indexing='ij'), order=1, mode='nearest') for k in range(3)], -1); X = np.ix_(i, j); S[X] = np.stack([q[..., 0], S[X][..., 1] * q[..., 1], q[..., 2]], -1); js = dict(col=b['col'], bare=b.get('bare', js['bare'])) | ({'full': b['full']} if 'full' in b else {})
         (np.clip(S, 0, 1) * 255 + .5).astype(np.uint8).tofile(d + '/piel.bin'); json.dump(dict(box=box, size=n, **js), open(d + '/piel.json', 'w')); json.dump(dict(morphs=[], tris=len(M['idx']), points=len(M['pos']), **{k: v for k, v in meta.items() if v}), open(d + '/meta.json', 'w')); print(f'{lv} {s.person}: {len(M["idx"])} triangles, {len(M["pos"])} points')
 
 
@@ -185,16 +190,20 @@ def amolao():
     t = cloth_of(H, P, col, kind, tag, seen=np.where(H.L[:, 1] > 3, np.where(np.arange(len(P)) > np.argmax(H.L[:, 1]), .3, .5), 1.)); age(t, .34, .5, 61); H.finish([(16, 40)], [(48, 124)], half=halves(tag), reach=90)
 
 
-def teja(name, head, y, tilt, z, scarlet, dust, wear, seed, also=(), wave=.05):
+def teja(name, head, y, tilt, z, scarlet, dust, wear, seed, also=(), wave=.05, out=1):
     """The red hat of the officers: low round crown, stiff brim curled at both sides, black band, and a black tassel each side."""
     H = Hat(name, head, y, tilt, z=z, press=2.5, also=also); C = dict(fieltro=scarlet, cinta=lin(0x1d1b20), cuero=lin(0x3f2418), forro=lin(0x5a1014), ribete=scarlet * .55)
     P, col, kind, tag = H.turn([(0, 0, 80, 0, 'fieltro:fieltro'), (.62, 0, 80, 20, 'fieltro:fieltro'), (.94, 0, 64, 24, 'fieltro:fieltro'), (1, 0, 27, 4, 'fieltro:fieltro'), (1, 1.8, 26.2, .7, 'cinta:cinta'), (1, 2, 6, .7, 'cinta:cinta'), (1, .7, 5, .5, 'fieltro:fieltro'), (1, 3, 1, 5, 'fieltro:fieltro'), (1, 80, 1.6, 26, 'fieltro:fieltro'), (1, 124, 6, .8, 'fieltro:fieltro'), (1, 124.2, 6.7, .3, 'ribete:cinta'), (1, 130, 8, 1.3, 'ribete:cinta'), (1, 130.4, 3.6, 1.3, 'ribete:cinta'), (1, 124.2, 2, .3, 'ribete:cinta'), (1, 124, 2.7, .8, 'fieltro:fieltro'), (1, 80, -1.8, 26, 'fieltro:fieltro'), (1, 1, -2.4, 3, 'fieltro:fieltro'), (1, -1.6, -1.6, 1.2, 'cuero:cuero'), (1, -5, 26, 0, 'cuero:cuero')], C); tag_brim(H); up = (np.arange(len(P)) < H.brim)[:, None]; k = ramp(26, 46, P[..., 1]) * up; N = norm(P)
     P = push(P, N, k * (dent(P, (30 - seed * 9 % 60, 80, 20), (50, 50, 56), 3 + seed % 4, .1) + 1.6 * noise(P, 46, seed, 3)) + .4 * noise(P, 13, 4)); bend(P, H.L, 20, .34 * np.sin(A) ** 4 - .07 * np.cos(A) ** 2 + wave * np.sin(3 * A + seed) + wave * .5 * np.sin(5 * A), 80); t = cloth_of(H, P, col, kind, tag, seen=np.where(H.L[:, 1] > 3, .62, 1.)); age(t, dust, wear, 71 + seed)
-    for s, n in ((1, 'izq'), (-1, 'der')): p, q = near(H, P, s * 1.75, 9); H.spot('borla_' + n, p + q * 1, q)
+    for s, n in ((1, 'izq'), (-1, 'der')): 
+        p, q = near(H, P, s * 1.75, 9)
+        if out > 1:      # out on the brim, clear of the ears: from its lower side
+            X = P.reshape(-1, 3); r = np.hypot(p[0], p[2]) + out; w = np.array([p[0], 0, p[2]]) / np.hypot(p[0], p[2]) * r; c = X[np.hypot(X[:, 0] - w[0], X[:, 2] - w[2]) < 6]; p, q = c[c[:, 1].argmin()] + [0, .5, 0], np.array([0, -1., 0])
+        H.spot('borla_' + n, p + q * min(out, 1), q)
     return H, t, tag
 
 @who
-def ortiz(): H, t, tag = teja('ortiz', 'h_ortiz', 66, (-.42, 0, .08), -30, lin(0x96393a), .40, .6, 3, wave=.09); H.finish([(16, 38)], [(46, 116)], half=halves(tag))
+def ortiz(): H, t, tag = teja('ortiz', 'n_ortiz', 66, (-.42, 0, .08), -30, lin(0x96393a), .40, .6, 3, wave=.09, out=54); H.finish([(16, 38)], [(46, 116)], half=halves(tag))
 @who
 def oficial(): H, t, tag = teja('oficial', 'h_of1', 58, (-.08, 0, .03), -12, SCARLET, .12, .3, 1, also=('h_of2', 'h_of3')); H.finish([(16, 38)], [(46, 116)], half=halves(tag))
 

@@ -338,5 +338,21 @@ so the player can spend duende in every chapter.
 ## Breath (js/aliento.js)
 Running spends five tiles, one each 1.7 s (half as fast while someone hunts her), and they come back while she walks. With none left she goes at 2.6 m/s for 4 s. `player.breath.k` makes them last longer in a scene (chapter 10 uses 0.32), `player.breath.full()` gives them all back. Scripted walks and the test player do not spend it; `?bot=..&aliento=1` makes the test player pay too. A chase must slow down while `breath.tired > 0`, or nobody gets away.
 
+## What comes ready made (`tools/hornea.sh`)
+Some things that the game can work out by itself at every start come ready in files, because a phone needs seconds for them:
+
+| File | What it is | Made from |
+|---|---|---|
+| `assets/astc/*.astc`, `js/astc_lista.js` | textures as a phone's card reads them, a quarter to a ninth of the memory (`js/astc.js`, `tools/astc/LEEME.md`) | the pictures of `assets/mat` and `assets/props`, and what `js/mats.js`, `piel.js`, `people.js` and `props.js` paint |
+| `assets/alcance.bin` | how far each body and head reaches, which clothes are laid on (`js/alcance.js`) | the meshes of `assets/people` |
+
+The three go together: `assets/astc`, `assets/alcance.bin` and `js/astc_lista.js`. Each piece carries a number made from what it came from. If that has changed, the game works the piece out on the spot, as before, and says so in the console with a line that begins with `astc:` or `alcance:`.
+Nothing breaks, but it is slower: after changing a body, a head, a picture or a painter, run
+
+    bash tools/hornea.sh
+
+and commit what it leaves. It makes again only what has changed. A picture (WebP) is the exception: the game cannot see that it has changed, so do not forget it.
+`?astc=0` in the address makes a phone read the WebP pictures. A computer always does: its card has no ASTC.
+
 ## What each quality draws
 low, and med on a phone: the light shapes (`Q.detail` 1). med on a computer: the fine shapes of js/fino.js near the camera and the plain ones beyond 16 m, dense people, dense street pieces. high and ultra: the same with bigger pictures and more sides.
