@@ -1,0 +1,12 @@
+# python tono.py h_encarna [k=0.85] [old=1] x0 y0 x1 y1 [more boxes]    inside those ovals (of 2048) a dark patch takes the tone of the skin around; pores and wrinkles stay. old=1: our own old skin comes back there, in the tone of the new one around. With no box: only draws v_tono.jpg with a grid, to find the place
+import sys, glb, shutil, subprocess, tempfile, numpy as np; from pathlib import Path; from PIL import Image, ImageDraw; from scipy.ndimage import gaussian_filter as G
+n = sys.argv[1]; K = next((float(a[2:]) for a in sys.argv[2:] if a.startswith('k=')), 0.85); B = [int(v) for v in sys.argv[2:] if '=' not in v]; F = Path(f'sale/listo/hi/{n}.glb'); b0 = Path(f'sale/{n}_antes.glb'); b0.exists() or shutil.copyfile(F, b0); P = glb.pictures(F); im = P[[k for k in P if k.endswith('_m')][0]].convert('RGB'); A = np.asarray(im, float); s = im.size[0] / 2048
+M = np.zeros(A.shape[:2]); yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]]
+for i in range(0, len(B), 4): x0, y0, x1, y1 = [v * s for v in B[i:i + 4]]; M = np.maximum(M, (((xx - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2 + ((yy - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2 < 1).astype(float))
+f = lambda a, w, q: np.stack([G(a[..., i] * w, q * s) for i in range(3)], -1) / (G(w, q * s) + 1e-4)[..., None]; C = A
+OLD = any(a == 'old=1' for a in sys.argv)
+if OLD: o = glb.pictures(Path(__import__('os').environ['LLAVISE']) / 'assets/people/hi' / f'{n}.glb'); o = np.asarray(o[[k for k in o if k.endswith('_color')][0]].convert('RGB').resize(im.size, Image.LANCZOS), float)
+if B: W = np.clip(G(M, 12 * s) * 1.2, 0, 1)[..., None] * K; C = (A * (1 - W) + (np.clip(o * f(A, 1 - M * 0.999, 50) / np.maximum(f(o, 1 - M * 0.999, 50), 4), 0, 255) if OLD else np.clip(A * f(A, 1 - M * 0.999, 50) / np.maximum(f(A, np.ones_like(M), 9), 4), 0, 255)) * W).clip(0, 255); t = Path(tempfile.mkdtemp()) / 'c.png'; Image.fromarray((C + 0.5).astype(np.uint8)).save(t); q = t.with_suffix('.glb'); subprocess.run([sys.executable, 'mete.py', str(F), str(q), f'map={t}', 'q=90'], check=True, capture_output=True); shutil.copyfile(q, F)
+S = Image.fromarray(np.concatenate([A[:, :int(1480 * s)], C[:, :int(1480 * s)]], 1)[:int(1480 * s)].astype(np.uint8)).resize((1600, 800)); D = ImageDraw.Draw(S)
+if not B: [(D.line((x * 800 / 1480, 0, x * 800 / 1480, 800), fill=(0, 90, 200)), D.text((x * 800 / 1480 + 2, 2), str(x), fill=(255, 255, 0)), D.line((0, x * 800 / 1480, 800, x * 800 / 1480), fill=(0, 90, 200)), D.text((2, x * 800 / 1480 + 2), str(x), fill=(255, 255, 0))) for x in range(0, 1480, 100)]
+S.save('v_tono.jpg', quality=88)

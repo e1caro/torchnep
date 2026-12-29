@@ -25,3 +25,9 @@ Made with: ComfyUI (GPL-3), Pixal3D (MIT, Built with DINOv3), NAF (Apache 2.0), 
 - Relief from the made shape is used only where it covers more than a third of what is seen; on satin and silk never. The fine relief (stitches, seams, small folds) comes from the picture itself (`foto` in `relieve.py`).
 - A head can be done alone, `"solo": true`: that is how the street heads are made (`calle.mjs` names them, `quien.mjs` finds which seed wears which head, `gente3.json` is the list).
 - The new colour and relief go into the garment already sewn (`mete.py`): bones, mesh, uv and zones are not touched.
+
+## Small repairs by hand
+
+`hojas.py` puts all new skins on one sheet: faults show at once. `sombra.py` takes shade out, `lava.py` washes a garment, `limpia.py` and `tono.py` cure a spot in a box (coordinates of 2048; `tono.py h_x` alone draws a grid), `espejo.py` copies the good cheek onto the bad one. `cuello.py` (`LLAVISE` = folder of the game with the old heads): the throat always keeps our own skin, because from the front only the shade of the chin falls there, and a goatee that was painted twice. `cara.py` does so by itself now.
+
+`aplica.py` writes only what is new: heads for the phone are packed again only if the head changed.
