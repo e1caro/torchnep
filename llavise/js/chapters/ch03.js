@@ -1,5 +1,7 @@
 // Chapter 3 — El Jueves. The market of Below: its rules, its lost property, a debt, a paper she does not have, and the raid.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cortinon } from '../aperos.js';
 import { BLOWN_OUT } from '../districts/jueves.js';
 import { escribe, lienzo } from '../rotulo.js';
 
@@ -57,7 +59,7 @@ function police(g) {
   }), x, y, z, rot);
   const chair = put(U2.patrolChair?.(), 2.7, 0, 30, 180);
   // the cloths the stallholders drop over their stalls
-  const st = w.handles.stalls.filter(s => !/afilador/.test(s.part?.name ?? '')), cloth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.3, 1, 0.025).translate(0, -0.5, 0), w.M.tela ?? w.M.toldo, st.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; w.root.add(cloth);
+  const st = w.handles.stalls.filter(s => !/afilador/.test(s.part?.name ?? '')), cloth = new THREE.InstancedMesh(mergeGeometries(cortinon(2.3, 1.95)), w.M.tela ?? w.M.toldo, st.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; w.root.add(cloth);
   const drop = k => { st.forEach((s, i) => { const d = Math.max(0.001, Math.min(1, k * 2.2 - i / st.length * 1.2)); M4.compose(new THREE.Vector3(s.x + Math.sin(s.rot) * 0.86, 2.02, s.z + Math.cos(s.rot) * 0.86), Q.setFromAxisAngle(Y, s.rot), new THREE.Vector3(1, 1.95 * d, 1)); cloth.setMatrixAt(i, M4); }); cloth.instanceMatrix.needsUpdate = true; };
   const tapes = [tape(9, 2.62, 30.6, 0), tape(5, 3.6, -46.6, 0), tape(6, 20.6, -12.4, 90)], posters = [poster(23.92, 1.65, 8.12, 90), poster(-3.2, 1.7, 7.4, 91.7)];
   const all = [chair, ...tapes, ...posters, cloth].filter(Boolean); all.forEach(o => { o.visible = false; });

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { half, plain, cuboid, flow, dice } from './fino.js';
 import { skin, lathe, cord, orb, paper, dress } from './menudos.js';
+import { escribe, lienzo } from './rotulo.js';
 
 const { PI, sin, cos, abs, min, max, pow, sqrt, floor, round } = Math, TAU = PI * 2, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 const pick = (a, c, e) => plain() ? a : half() ? c : e;
@@ -37,6 +38,16 @@ export const capucha = () => skin(half() ? 7 : 18, half() ? 22 : 64, (u, v) => {
 
 /** A work lamp on its rod: the enamelled shade (y 0 at its mouth) with the rod up to 3 m, and the thick glass that shines. */
 export const campana = () => { const k = half() ? 14 : 40; return [[lathe([[0.0005, 0.46], [0.035, 0.46], [0.04, 0.44], [0.055, 0.43], [0.06, 0.3], [0.078, 0.285], [0.12, 0.2], [0.165, 0.09], [0.19, 0.015], [0.198, 0.006], [0.196, -0.004], [0.186, -0.002], [0.158, 0.085], [0.11, 0.19], [0.0005, 0.21]], k, { sub: half() ? 1 : 2 }), cord([[0, 0.45, 0], [0, 3, 0]], 0.0095, half() ? 5 : 10), ...[0, 1, 2].map(i => cord(flow([[0.17, 0.02, 0], [0.12, -0.045, 0], [0, -0.07, 0]], half() ? 1 : 4), 0.0035, half() ? 3 : 6, { up: [0, 0, 1] }).rotateY(i * TAU / 3))], lathe([[0.0005, -0.052], [0.05, -0.046], [0.092, -0.022], [0.108, 0.02], [0.112, 0.06], [0.104, 0.075], [0.09, 0.19], [0.0005, 0.2]], k, { sub: half() ? 1 : 2 })]; };
+/** A cloth let down over the front of a stall: w wide, y from 0 down to -1 (whoever hangs it stretches it to H metres), in soft folds that open towards its hem. */
+export const cortinon = (w = 2.3, H = 1.95) => {
+  const n = half() ? 34 : 120, m = half() ? 6 : 22, F = (u, v, s) => { const a = u * TAU, k = 0.3 + 0.7 * pow(v, 0.8), z = k * (0.024 * sin(a * 5.2 + 0.9 * sin(a * 1.3)) + 0.012 * sin(a * 11.4 + 2 + v * 0.8) + 0.007 * sin(a * 19 + v * 2)) + 0.012 * sin(v * 2.6 + a), hem = v > 0.955 ? 0.0055 : 0; return [(u - 0.5) * w + 0.012 * k * cos(a * 5.2), -v * (1 + 0.006 * sin(a * 2.7 + 1) + 0.004 * sin(a * 5.2)), z + s * (0.0045 + hem), u * w, v * H]; };
+  const front = skin(m, n, (u, v) => F(u, v, 1), true), back = skin(half() ? m : 11, half() ? n : 60, (u, v) => F(u, v, -1)), roll = cord(Array.from({ length: half() ? 8 : 24 }, (_, i, k = half() ? 7 : 23) => { const p = F(i / k, 0, 0); return [p[0], 0.004, p[2]]; }), 0.017, half() ? 5 : 10, { up: [0, 1, 0] }); return [front, back, roll];
+};
+/** The face of a tower clock, painted: aged enamel, a ring of minutes, the twelve in Roman. */
+const esfera = () => { const c = lienzo(768, 768, x => { let k = 9; const r = () => dice(++k, 4.1, 2.2), R = 384; x.fillStyle = '#efe6cc'; x.fillRect(0, 0, 768, 768); x.translate(R, R); const g = x.createRadialGradient(0, 0, 60, 0, 0, R); g.addColorStop(0, 'rgba(255,252,240,.5)'); g.addColorStop(0.75, 'rgba(210,186,140,.12)'); g.addColorStop(1, 'rgba(120,84,40,.55)'); x.fillStyle = g; x.fillRect(-R, -R, 768, 768); for (let i = 0; i < 90; i++) { const a = r() * TAU, q = R * (0.5 + 0.5 * r()), l = 10 + r() * 60; x.fillStyle = `rgba(110,72,34,${0.03 + r() * 0.09})`; x.beginPath(); x.ellipse(cos(a) * q, sin(a) * q + l / 2, 2 + r() * 5, l / 2, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#1d1712'; for (const [q, l] of [[0.965, 6], [0.89, 3], [0.6, 3]]) { x.lineWidth = l; x.beginPath(); x.arc(0, 0, R * q, 0, 7); x.stroke(); } for (let i = 0; i < 60; i++) { x.save(); x.rotate(i / 60 * TAU); x.fillStyle = '#1d1712'; const b = i % 5 ? 2 : 6; x.fillRect(-b, -R * 0.965, b * 2, R * 0.075); x.restore(); } ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, i) => { x.save(); x.rotate(i / 12 * TAU); escribe(x, t, 0, -R * 0.645, 88, { mano: 'romana', col: '#1d1712', max: 128 }); x.restore(); });
+  for (let i = 0; i < 12; i++) { x.save(); x.rotate((i + 0.5) / 12 * TAU); x.fillStyle = '#8f2a1c'; x.beginPath(); x.moveTo(0, -R * 0.83); x.lineTo(9, -R * 0.75); x.lineTo(0, -R * 0.67); x.lineTo(-9, -R * 0.75); x.fill(); x.restore(); } x.strokeStyle = '#8f2a1c'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, q = R * (0.17 + 0.05 * cos(a * 8)); x.lineTo(cos(a) * q, sin(a) * q); } x.stroke();
+  x.strokeStyle = 'rgba(60,44,26,.4)'; x.lineWidth = 1.2; for (let i = 0; i < 7; i++) { let a = r() * TAU, q = R; x.beginPath(); x.moveTo(cos(a) * q, sin(a) * q); for (let j = 0; j < 7; j++) { a += (r() - 0.5) * 0.12; q -= 12 + r() * 24; x.lineTo(cos(a) * q, sin(a) * q); } x.stroke(); } }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 /** A doormat of coir, 0.72 x 0.42: thick, its edge worn round, its uv the whole picture. */
 export const felpa = (w = 0.72, d = 0.42) => skin(half() ? 8 : 26, half() ? 12 : 44, (u, v) => { const e = min(u, 1 - u) * w, f = min(v, 1 - v) * d, q = min(e, f), y = 0.022 * min(1, sqrt(max(0, q) / 0.014)) + (q > 0.02 ? 0.0016 * (dice(round(u * 300), round(v * 300), 4) - 0.5) + 0.002 * sin(u * 9 + v * 5) : 0); return [(u - 0.5) * w, y, (v - 0.5) * d, u, 1 - v]; }, true);
 /** A zinc watering can in one shape: body with its hoops, foot, half lid, spout with its brace and its rose, the two handles. Held by the top handle, whose middle is at (0, 0.005, 0.05). */
@@ -46,8 +57,15 @@ export const regadera = () => { const k = half() ? 14 : 34, L = [], add = (g, x 
 
 /** M: the materials; Build: the builder of js/props.js. */
 export function aperos(M, Build) {
-  const P = {}, tint = (b, g, hex, cell, ...at) => b.add(paper(false), dress(g, hex, cell), ...at), gloss = (b, g, hex, ...at) => b.add(paper(true), dress(g, hex, 'liso'), ...at);
+  let cara = null; const P = {}, tint = (b, g, hex, cell, ...at) => b.add(paper(false), dress(g, hex, cell), ...at), gloss = (b, g, hex, ...at) => b.add(paper(true), dress(g, hex, 'liso'), ...at);
 
+  /** A tower clock, 0.98 of radius, facing +Z: moulded bronze, painted face, two hands (children 'horaria' and 'minutera', turned by whoever has them). */
+  P.relojTorre = () => {
+    const b = new Build(), k = pick(20, 36, 96); b.add(M.bronce, lathe([[0.9, -0.08], [0.98, -0.08], [0.99, -0.06], [0.99, 0.02], [0.975, 0.035], [0.98, 0.05], [0.985, 0.075], [0.965, 0.1], [0.935, 0.108], [0.915, 0.096], [0.905, 0.1], [0.89, 0.09], [0.875, 0.066]], k, { sub: pick(1, 1, 3) }).rotateX(PI / 2)); if (!plain()) for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * TAU; b.add(M.bronce, clavo(0.016, 0.012), sin(a) * 0.948, cos(a) * 0.948, 0.103); }
+    if (!cara) { const map = esfera(); cara = new THREE.MeshStandardMaterial({ map, emissive: 0xffe2a8, emissiveMap: map, emissiveIntensity: 0.6, roughness: 0.45, name: 'esfera' }); } b.add(cara, new THREE.CircleGeometry(0.885, k), 0, 0, 0.07); const G = b.group('relojTorre');
+    for (const [name, z, pts] of [['horaria', 0.092, [[-0.018, -0.16], [0.018, -0.16], [0.02, 0], [0.018, 0.22], [0.05, 0.245], [0.074, 0.29], [0.064, 0.335], [0.02, 0.38], [0, 0.47], [-0.02, 0.38], [-0.064, 0.335], [-0.074, 0.29], [-0.05, 0.245], [-0.018, 0.22], [-0.02, 0]]], ['minutera', 0.112, [[-0.032, -0.23], [0, -0.25], [0.032, -0.23], [0.016, -0.12], [0.017, 0], [0.013, 0.52], [0.034, 0.56], [0.01, 0.62], [0, 0.72], [-0.01, 0.62], [-0.034, 0.56], [-0.013, 0.52], [-0.017, 0], [-0.016, -0.12]]]]) { const h = new Build(), n = pick(8, 12, 28); h.add(M.negro, chapa(pts, 0.012, 0.003)); h.add(M.negro, lathe([[0.045, 0], [0.045, 0.012], [0.03, 0.02], [0.0005, 0.024]], n, { sub: 1 }).rotateX(PI / 2)); const c = h.group(name); c.position.z = z; c.traverse(o => { o.userData.dynamic = true; }); G.add(c); }
+    return G;
+  };
   /** A pole that hands have polished, L long, upright, y 0 at its middle. bichero: it ends below in a boathook. */
   P.pertiga = ({ L = 4.2, r = 0.021, seed = 1, bichero = true } = {}) => {
     const b = new Build(), n = pick(3, 6, 18), a = dice(seed, 1, 4) * 6, at = t => [0.011 * sin(t * 6 + a), (t - 0.5) * L, 0.009 * sin(t * 8.3 + a * 2)], k = pick(5, 7, 14);

@@ -41,10 +41,7 @@ function pipe(tin, dark, gilt, r, h) {
 }
 /** The clock in the niche over the gate: Seville's hour, stopped. minuteHand is a moving child. */
 function reloj(w) {
-  const g = new THREE.Group(), add = (geo, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.98, 0.98, 0.16, 32).rotateX(Math.PI / 2), w.M.bronce, 0, 0, 0); const face = new THREE.MeshStandardMaterial({ color: 0xefe6cc, emissive: 0xffe2a8, emissiveIntensity: 0.55, roughness: 0.6 }); face.userData.own = true; add(new THREE.CircleGeometry(0.88, 32), face, 0, 0, 0.085);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; add(new THREE.BoxGeometry(i % 3 ? 0.035 : 0.06, i % 3 ? 0.12 : 0.19, 0.012), w.M.negro, Math.sin(a) * 0.74, Math.cos(a) * 0.74, 0.092, -a); }
-  for (const [name, len, th] of [['horaria', 0.46, 0.075], ['minutera', 0.7, 0.05]]) { const c = new THREE.Group(); c.name = name; c.userData.dynamic = true; const m = new THREE.Mesh(new THREE.BoxGeometry(th, len, 0.015).translate(0, len * 0.42, 0), w.M.negro); m.userData.dynamic = true; c.add(m); c.position.set(0, 0, name === 'horaria' ? 0.104 : 0.122); c.rotation.z = name === 'horaria' ? 0.01 : Math.PI / 30; g.add(c); }
+  const g = w.P.relojTorre(); g.getObjectByName('horaria').rotation.z = 0.01; g.getObjectByName('minutera').rotation.z = Math.PI / 30;
   return g;
 }
 /** The crack: a ragged strip under the vault, painted with a real night. */
