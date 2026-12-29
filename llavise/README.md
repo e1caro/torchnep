@@ -67,6 +67,7 @@ con su licencia.
 | Ideas para andar y para la cámara, sin copiar código | [ecctrl](https://github.com/pmndrs/ecctrl), [camera-controls](https://github.com/yomotsu/camera-controls), los ejemplos de [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | MIT |
 | Letra de los textos | [Ibarra Real Nova](https://github.com/googlefonts/ibarrareal), de José María Ribagorda (`fonts/OFL-IbarraRealNova.txt`) | SIL OFL 1.1 |
 | Las letras de los azulejos, redibujadas (`js/letras.js`) | [Vidaloka](https://fonts.google.com/specimen/Vidaloka), de Cyreal (`fonts/OFL-Vidaloka.txt`) | SIL OFL 1.1 |
+| Piel y telas de las personas: relieve y color, a partir de retratos de los propios personajes (solo en el taller, el juego no los lleva) | [Pixal3D](https://github.com/TencentARC/Pixal3D) («Built with DINOv3»), [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), [BiRefNet](https://github.com/ZhengPeng7/BiRefNet), [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | MIT · Apache 2.0 · MIT · GPL-3.0 |
 | Descompresión de modelos | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 | Menos triángulos en el móvil (nivel bajo) | [meshoptimizer](https://github.com/zeux/meshoptimizer), simplificador 1.3 | MIT |
 

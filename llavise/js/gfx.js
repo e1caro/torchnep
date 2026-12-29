@@ -31,10 +31,10 @@ export const MOODS = {
   night: { sky: 'night', top: 0x070b24, horizon: 0x2a2140, ground: 0x0a0806, fog: 0x1a1830, fogDensity: 0.012, hemiSky: 0x3a4a8a, hemiGround: 0x241608, hemi: 0.5, key: 0xa9c0ff, keyI: 0.8, keyDir: [-0.5, 1, 0.35],
     exposure: 1.2, bloom: 0.95, bloomThreshold: 0.9, tint: 0xffffff, sat: 1.05, contrast: 1.05, shadowTint: 0xbcc8ff, highTint: 0xffeed6, vignette: 0.4, env: [0x1c2450, 0x2a1c12, 0xffb45e], envI: 0.5, lampI: 1 },
   dawn: { sky: 'day', top: 0x6f93c8, horizon: 0xf2c9a0, ground: 0x7a6a55, fog: 0xe6c8a8, fogDensity: 0.006, hemiSky: 0xb9cdf0, hemiGround: 0x9a7a4a, hemi: 0.9, key: 0xffd9a8, keyI: 2.4, keyDir: [0.8, 0.45, 0.3],
-    exposure: 0.95, bloom: 0.5, bloomThreshold: 1.0, tint: 0xfff4e6, sat: 0.92, contrast: 1.0, shadowTint: 0xcfd8ff, highTint: 0xfff2dc, vignette: 0.3, env: [0xa9c4ee, 0xc9a060, 0xffffff], envI: 0.8, lampI: 0.15 },
+    exposure: 0.95, bloom: 0.5, bloomThreshold: 1.0, tint: 0xfff4e6, sat: 0.92, contrast: 1.0, shadowTint: 0xcfd8ff, highTint: 0xfff2dc, vignette: 0.3, env: [0xa9c4ee, 0xc9a060, 0xffffff], envI: 0.8, lampI: 0.15, lift: 0.85 },   // lift: under 1 it opens the shade; without it dark cloth was one black hole
   // ten in the morning in August: a white sun that burns the lime, shade that is still full of light, warm where the walls throw it back
   day: { sky: 'day', top: 0x0f4cb4, horizon: 0xa9cbea, ground: 0xb89a6a, fog: 0xf0e8da, fogDensity: 0.0032, hemiSky: 0xe2e6ee, hemiGround: 0xf0b468, hemi: 1.6, key: 0xffeacb, keyI: 16, keyDir: [0.55, 1, 0.38],
-    exposure: 1.25, bloom: 0.5, bloomThreshold: 1.05, tint: 0xffffff, sat: 1.18, contrast: 1.12, shadowTint: 0xf2eefc, highTint: 0xfff8ea, vignette: 0.16, env: [0xd2dcea, 0xeab060, 0xffffff], envI: 0.85, lampI: 0 },
+    exposure: 1.25, bloom: 0.5, bloomThreshold: 1.05, tint: 0xffffff, sat: 1.18, contrast: 1.12, shadowTint: 0xf2eefc, highTint: 0xfff8ea, vignette: 0.16, env: [0xd2dcea, 0xeab060, 0xffffff], envI: 0.85, lampI: 0, lift: 0.88 },
   cistern: { sky: 'none', top: 0x020308, horizon: 0x04060c, ground: 0x020308, fog: 0x061018, fogDensity: 0.03, hemiSky: 0x1c3040, hemiGround: 0x0a0c08, hemi: 0.4, key: 0x8fc8d8, keyI: 0.35, keyDir: [-0.2, 1, 0.1],
     exposure: 1.35, bloom: 1.1, bloomThreshold: 0.85, tint: 0xf2fbff, sat: 1.0, contrast: 1.08, shadowTint: 0xa8d0e0, highTint: 0xfff0d8, vignette: 0.5, env: [0x0c1820, 0x0a0c08, 0xffb45e], envI: 0.35, lampI: 1 },
 };
@@ -233,7 +233,7 @@ export class Gfx {
 
   setMood(name, over = {}) { this.moodName = name; this.mood = { ...(MOODS[name] ?? MOODS.below), ...over }; this.applyMood(); }
   /** The player's brightness setting changed: only the exposure and the shadow lift follow it. */
-  applyBright() { const m = this.mood, dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2); this.grade.uniforms.get('exposure').value = m.exposure * (dark ? 1.4 : 1) * Math.pow(B, 1.2); this.finish.uniforms.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); this.lightTone(); }
+  applyBright() { const m = this.mood, dark = m.keyI < 1.5, B = clamp(+opts.bright || 1, 0.5, 2); this.grade.uniforms.get('exposure').value = m.exposure * (dark ? 1.4 : 1) * Math.pow(B, 1.2); this.finish.uniforms.get('lift').value = (m.lift ?? (dark ? 0.8 : 1)) / Math.pow(B, 0.5); this.lightTone(); }
   /** The light way: the sums of the finish go into its cube of colours. */
   lightTone() { if (!this.light) return; const g = k => this.grade.uniforms.get(k).value, f = k => this.finish.uniforms.get(k).value; this.light.tone({ exposure: g('exposure'), tint: { ...g('tint') }, dark: { ...g('shadowTint') }, high: { ...g('highTint') }, lift: f('lift'), sat: f('sat'), contrast: f('contrast'), vignette: f('vignette') }); this.scene.background = this.light.seen(this.scene.fog.color); }
   applyMood() {
@@ -249,7 +249,7 @@ export class Gfx {
     this.scene.fog.color.set(m.fog); this.scene.fog.density = m.fogDensity; this.scene.background = C(m.fog);
     const g = this.grade.uniforms, f = this.finish.uniforms;
     g.get('exposure').value = m.exposure * (1 + 0.4 * up) * Math.pow(B, 1.2); g.get('tint').value.set(m.tint); g.get('shadowTint').value.set(m.shadowTint); g.get('highTint').value.set(m.highTint);
-    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (dark ? 0.8 : 1) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
+    f.get('sat').value = m.sat; f.get('contrast').value = dark ? Math.min(m.contrast, 1) : m.contrast; f.get('vignette').value = m.vignette * (dark ? 0.55 : 1); f.get('lift').value = (m.lift ?? (dark ? 0.8 : 1)) / Math.pow(B, 0.5); f.get('grain').value = this.up ? 0 : dark ? 0.02 : 0.03;
     if (this.bloom) { this.bloom.intensity = m.bloom; this.bloom.luminanceMaterial.threshold = m.bloomThreshold; } this.lightTone();
     if (this.light) { this.envLuz = { up: C(m.env[0]), down: C(m.env[1]), k: m.envI * (1 + up) }; this.light.luz.sun(); for (const w of this.waters) w.material.uniforms.skyCol.value.set(m.horizon).lerp(C(m.top), 0.4); return; }
     // image-based light from a tiny painted room, so metals and glazes have something to reflect
