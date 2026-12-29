@@ -1,7 +1,7 @@
 {
   "mangas": { "remedios_rebecas": 0.5 },
   "manda": { "remedios_rebecas": 1 },
-  "tapa": { "irving": ["Thigh", "Calf"], "tieso": ["Thigh", "Calf"], "amolao": ["Thigh", "Calf"], "fraile": ["Thigh"], "sereno_abrigo": ["Spine", "Pelvis", "Thigh", "Calf", "UpperArm", "Clavicle", "Forearm"], "donjuan": ["Forearm"], "maese": ["Forearm"], "manara": ["Forearm"], "valdes": ["Forearm"], "murillo_bata": ["Forearm"], "irving_abrigo": ["Forearm"], "tieso_abrigo": ["Forearm"], "amolao_abrigo": ["Forearm"] },
+  "tapa": { "irving": ["Thigh", "Calf"], "tieso": ["Thigh", "Calf"], "amolao": ["Thigh", "Calf"], "fraile": ["Thigh"], "sereno_abrigo": ["Spine", "Pelvis", "Thigh", "Calf", "UpperArm", "Clavicle", "Forearm"], "donjuan": ["Forearm"], "maese": ["Forearm"], "manara": ["Forearm"], "valdes": ["Forearm"], "murillo_bata": ["Forearm"], "irving_abrigo": ["Forearm"], "tieso_abrigo": ["Forearm"], "amolao_abrigo": ["Forearm"], "tejedor": ["Thigh", "Calf"], "tejedor_saya": ["Forearm"], "tejedora": ["Forearm", "UpperArm", "Clavicle", "Spine", "Neck"], "tejedora_falda": ["Thigh", "Calf"] },
  "ortiz": ["ortiz_sotana", "ortiz_faja", "ortiz_manteo", ["ortiz_muceta", ["7f1c20"]]],
  "familiar": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
  "familiar+": ["oficialg_sotana", "oficialg_faja", "oficialg_muceta"],
@@ -19,5 +19,8 @@
  "tieso": ["tieso", "tieso_abrigo"],
  "amolao": ["amolao", "amolao_abrigo"],
  "tiodelcandao": ["candao_pantalon", "candao_ropilla", "candao_ropon"],
+ "tejedor": ["siglo17_zapatos", "tejedor", "tejedor_saya"],
+ "tejedor+": ["siglo17_zapatos", "tejedor", ["tejedor_saya", ["8a7440"]]],
+ "tejedora": ["tejedora", "tejedora_falda", "tejedora_panuelo"],
  "murillo": ["siglo17_zapatos", "murillo", "murillo_bata"]
 }

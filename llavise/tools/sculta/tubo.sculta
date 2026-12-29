@@ -1,0 +1,17 @@
+# A pipe of the organ come up through the ground: its foot at 0.85, the mouth at 1.5, open top at 3.49; radius 0.29. Its front to -Y
+def tin(m) = m | mat("plata",color=(0.7,0.7,0.72),metallic=1,roughness=0.4)
+def brass(m) = m | mat("bronce",color=(0.5,0.35,0.2),metallic=0.9,roughness=0.5)
+def dark(m) = m | mat("negro",color=(0.05,0.05,0.06),roughness=0.6)
+S = 52 if LOD==0 else (22 if LOD==1 else 12)
+G = LOD==0
+_bd = revolve([(0,0.85),(0.1,0.85),(0.115,0.87),(0.112,0.9),(0.285,1.33),(0.296,1.338),(0.296,1.352),(0.29,1.36),(0.29,2.38),(0.296,2.386),(0.296,2.4),(0.29,2.406),(0.29,3.44),(0.303,3.45),(0.309,3.468),(0.303,3.486),(0.29,3.49),(0.274,3.486),(0.272,3.44),(0.272,1.4),(0,1.4)] if G else [(0,0.85),(0.1,0.85),(0.29,1.34),(0.29,3.45),(0.305,3.47),(0.29,3.49),(0.272,3.48),(0.272,2.9),(0,2.9)],segs=S)
+# the mouth: cut out, its lower lip pressed flat, the upper one leaning in, an ear at each side
+_mc = box(0.37,0.2,0.125,at=(0,-0.25,1.475))
+_ul = extrude2d([(-0.19,0),(0.19,0),(0.165,0.215),(0.10,0.365),(0,0.415),(-0.10,0.365),(-0.165,0.215)],-0.006,0.006,plane="xz") | rot(7,0,0) | move(0,-0.247,1.535)
+_ll = extrude2d([(-0.17,1.05),(0.17,1.05),(0.19,1.415),(-0.19,1.415)],-0.006,0.006,plane="xz") | rot(0,0,0)
+_er = [box(0.012,0.12,0.26,at=(s*0.198,-0.265,1.475)) | bevel(sharp,0.004) if G else box(0.012,0.12,0.26,at=(s*0.198,-0.265,1.475)) for s in [-1,1]]
+_sm = box(0.012,0.008,1.45,at=(0,0.292,2.4))
+cana = tin(union([_bd | cut(_mc) if LOD<2 else _bd, _ul] + _er + ([_sm] if G else [])))
+boca = dark(box(0.36,0.02,0.13,at=(0,-0.215 if LOD<2 else -0.292,1.472)))
+_ri = [revolve([(0.29,z-0.02),(0.302,z-0.016),(0.306,z),(0.302,z+0.016),(0.29,z+0.02),(0.28,z),(0.29,z-0.02)],segs=S) for z in [3.2,1.98 if False else 3.05]]
+aros = brass(union(_ri))

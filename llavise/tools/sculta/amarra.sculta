@@ -1,0 +1,17 @@
+# An iron mooring post, 0.24 at its foot, 1.2 high, on 0: a flange with four bolts, a shaft with a collar, a mushroom head, a cross pin; a rope is made fast round it at 0.95 and its end hangs to 0.3
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+def cord(m) = m | mat("cuerda",color=(0.7,0.62,0.48),roughness=0.95)
+G = LOD==0
+N = 36 if G else (14 if LOD==1 else 8)
+_s = revolve([(0,0),(0.12,0),(0.122,0.004),(0.122,0.02),(0.117,0.026),(0.075,0.03),(0.062,0.05),(0.055,0.09),(0.052,0.16),(0.049,0.7),(0.058,0.712),(0.062,0.73),(0.058,0.748),(0.048,0.76),(0.047,1.08),(0.052,1.1),(0.07,1.115),(0.08,1.135),(0.08,1.155),(0.068,1.18),(0.04,1.196),(0,1.2)],segs=N)
+_p = [revolve([(0,-0.13),(0.012,-0.13),(0.017,-0.124),(0.017,-0.114),(0.011,-0.108),(0.011,0.108),(0.017,0.114),(0.017,0.124),(0.012,0.13),(0,0.13)],segs=12 if G else 6) | rot(0,90,0) | move(0,0,1.04)] if LOD<2 else []
+_b = [cyl(0.013,0.014,segs=6,at=(0.095*cos(pi/4+i*pi/2),0.095*sin(pi/4+i*pi/2),0.033)) for i in range(4)] if G else []
+hierro_ = iron(union([_s] + _p + _b))
+M = 12 if G else 6
+K = 14 if G else 8
+def coil(z,n,r) = tube([((r+0.003*sin(1.7*i))*cos(2*pi*i/K),(r+0.003*sin(1.7*i))*sin(2*pi*i/K),z+0.042*i/K) for i in range(n*K+1)],r=0.0198,segs=M)
+_c = [coil(0.79,5,0.068)] if LOD<2 else [cyl(0.088,0.21,segs=8,at=(0,0,0.89))]
+_e = [tube([(0.066,-0.02,0.985),(0.05,-0.075,0.99),(0.012,-0.108,0.97),(-0.005,-0.113,0.9),(0.0,-0.112,0.78),(0.012,-0.1,0.6),(0.006,-0.094,0.45),(0.014,-0.1,0.32)],r=0.0195,segs=M)] if LOD<2 else [box(0.035,0.035,0.66,at=(0.005,-0.1,0.64))]
+_k = [revolve([(0,0.29),(0.012,0.292),(0.026,0.3),(0.029,0.32),(0.026,0.345),(0.019,0.355),(0,0.356)],segs=M) | move(0.014,-0.1,0)] if LOD<2 else []
+cuerda_ = cord(union(_c)) if LOD==2 else cord(union(_c))
+cabo = cord(union(_e + _k))

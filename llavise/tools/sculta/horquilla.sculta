@@ -1,0 +1,15 @@
+# The iron post that carries the barrier of a closed street, 0.3 wide at its foot, 1.12 high, on 0: a base plate with four bolts and two gussets, a square tube, a fork at the top for a pole 0.1 thick whose middle is at 1.0 and runs along X
+def iron(m) = m | mat("hierro",color=(0.10,0.10,0.11),metallic=0.8,roughness=0.55)
+G = LOD==0
+S = 5 if G else 2
+def rr(w,d,r) = fillet2d([(-w/2,-d/2,r),(w/2,-d/2,r),(w/2,d/2,r),(-w/2,d/2,r)],segs=S)
+_b = extrude2d(rr(0.3,0.26,0.02),0,0.014)
+_b = _b | bevel(top_rim,0.003,segs=2) if G else _b
+_p = extrude2d(rr(0.1,0.1,0.012),0.01,0.93) if LOD<2 else box(0.1,0.1,0.92,at=(0,0,0.47))
+_g = [extrude2d([(s*0.045,0.01),(s*0.125,0.01),(s*0.125,0.03),(s*0.045,0.17)],-0.005,0.005,plane="xz") for s in [-1,1]] if LOD<2 else []
+_f = [extrude2d([(-0.06,0.0),(0.06,0.0),(0.06,0.17),(0.045,0.21),(-0.045,0.21),(-0.06,0.17)],s*0.066-0.007,s*0.066+0.007,plane="xz") | move(0,0,0.91) for s in [-1,1]]
+_f = [q | bevel(all,0.002,segs=1) for q in _f] if G else _f
+_c = [box(0.12,0.14,0.02,at=(0,0,0.925))]
+_n = [cyl(0.013,0.012,segs=6,at=(sx*0.115,sy*0.095,0.02)) for sx in [-1,1] for sy in [-1,1]] + [cyl(0.0075,0.022,segs=8,at=(sx*0.115,sy*0.095,0.022)) for sx in [-1,1] for sy in [-1,1]] if G else []
+_t = [cyl(0.007,0.19,segs=10,axis=y,at=(0,0,1.075)), cyl(0.012,0.01,segs=6,axis=y,at=(0,-0.078,1.075)), cyl(0.012,0.01,segs=6,axis=y,at=(0,0.078,1.075))] if G else []
+hierro_ = iron(union([_b,_p] + _g + _f + _c + _n + _t))

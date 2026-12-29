@@ -1,0 +1,35 @@
+# Two water pipes of lead along a wall, 7 long, their middle at x 0, the wall behind them at y 0: the main at height 1.52, a thin one at 1.12, joints wiped by hand, holdfasts of iron leaded into the wall, a stopcock of bronze with its flanges, bolts and wheel at x -0.25
+def lead(m) = m | mat("plata",color=(0.6,0.62,0.64),metallic=0.3,roughness=0.6)
+def iron(m) = m | mat("hierro",color=(0.2,0.2,0.21),metallic=0.8,roughness=0.6)
+def brass(m) = m | mat("bronce",color=(0.6,0.45,0.2),metallic=1,roughness=0.4)
+G = LOD==0
+N = 40 if G else (20 if LOD==1 else 10)
+M = 24 if G else (12 if LOD==1 else 7)
+def j(c,r,k) = [(r,c-0.1*k),(r*1.03,c-0.085*k),(r*1.13,c-0.045*k),(r*1.17,c-0.01*k),(r*1.15,c+0.02*k),(r*1.06,c+0.07*k),(r,c+0.09*k)]
+_p1 = [(0,-3.5),(0.12,-3.5)] + j(-2.05,0.12,1) + [(0.12,-0.45),(0.12,-0.05)] + j(0.62,0.12,1) + j(2.3,0.12,1) + [(0.12,3.5),(0,3.5)]
+_p2 = [(0,-3.5),(0.068,-3.5)] + j(-1.75,0.068,0.7) + j(0.35,0.068,0.7) + j(2.05,0.068,0.7) + [(0.068,3.5),(0,3.5)]
+_a = [revolve(_p1,segs=N) | rot(0,90,0) | move(0,-0.2,1.52)]
+_b = [revolve(_p2,segs=M) | rot(0,90,0) | move(0,-0.12,1.12)]
+_c = [tube([(1.75,-0.12,1.12),(1.75,-0.125,1.3),(1.75,-0.17,1.43)],r=0.03,segs=M)]
+plomo = lead(union(_a + _b + _c))
+_xs = [-2.9,-1.2,1.1,2.8]
+_hp = [box(0.05,0.03,0.66,at=(x,-0.016,1.33)) for x in _xs]
+_hr = [revolve([(0.1215,-0.025),(0.129,-0.025),(0.131,-0.02),(0.131,0.02),(0.129,0.025),(0.1215,0.025),(0.1215,-0.025)],segs=N) | rot(0,90,0) | move(x,-0.2,1.52) for x in _xs]
+_hs = [revolve([(0.0695,-0.02),(0.076,-0.02),(0.0775,-0.015),(0.0775,0.015),(0.076,0.02),(0.0695,0.02),(0.0695,-0.02)],segs=M) | rot(0,90,0) | move(x,-0.12,1.12) for x in _xs]
+_hb = [box(0.05,0.075,0.014,at=(x,-0.04,1.52)) for x in _xs] + [box(0.04,0.04,0.012,at=(x,-0.025,1.12)) for x in _xs]
+_hn = [sphere(0.014,segs=8) | move(x,-0.033,z) for x in _xs for z in [1.03,1.23,1.63]] if G else []
+hierros = iron(union(_hp + _hr + _hs + _hb + _hn))
+_cx = -0.25
+_fl = [cyl(0.178,0.026,segs=N,axis=x,at=(_cx+s*0.12,-0.2,1.52)) for s in [-1,1]] + [cyl(0.178,0.026,segs=N,axis=x,at=(_cx+s*0.15,-0.2,1.52)) for s in [-1,1]]
+_fl = [f | bevel(sharp,0.004,segs=2) for f in _fl] if G else _fl
+_bd = [revolve([(0,-0.115),(0.125,-0.115),(0.128,-0.08),(0.148,-0.03),(0.148,0.03),(0.128,0.08),(0.125,0.115),(0,0.115)],segs=N) | rot(0,90,0) | move(_cx,-0.2,1.52)]
+_bn = [revolve([(0,0.1),(0.085,0.1),(0.085,0.165),(0.105,0.17),(0.105,0.19),(0.075,0.2),(0.045,0.235),(0.034,0.245),(0.034,0.27),(0.02,0.275),(0,0.275)],segs=M) | rot(90,0,0) | move(_cx,-0.2,1.52)]
+_bt = [union([cyl(0.0125,0.1,segs=6,axis=x,at=(_cx+s*0.135,-0.2+0.153*cos(pi*(i+0.5)/4),1.52+0.153*sin(pi*(i+0.5)/4)))]) for s in [-1,1] for i in range(8)] if G else []
+_b2 = [cyl(0.009,0.045,segs=6,axis=y,at=(_cx+0.09*cos(pi*(i+0.5)/3),-0.385,1.52+0.09*sin(pi*(i+0.5)/3))) for i in range(6)] if G else []
+_cl = [revolve([(0.121,-0.03),(0.132,-0.03),(0.136,-0.022),(0.133,0),(0.136,0.022),(0.132,0.03),(0.121,0.03),(0.121,-0.03)],segs=N) | rot(0,90,0) | move(x,-0.2,1.52) for x in [-2.35,1.65,3.2]]
+bronces = brass(union(_fl + _bd + _bn + _bt + _b2 + _cl))
+_wy = -0.53
+_wh = [revolve([(0.098,0),(0.101,-0.009),(0.11,-0.013),(0.119,-0.009),(0.122,0),(0.119,0.009),(0.11,0.013),(0.101,0.009),(0.098,0)],segs=N) | rot(90,0,0) | move(_cx,_wy,1.52)]
+_ws = [tube([(_cx+0.015*cos(2*pi*i/5+0.3),_wy+0.012,1.52+0.015*sin(2*pi*i/5+0.3)),(_cx+0.06*cos(2*pi*i/5+0.3),_wy+0.01,1.52+0.06*sin(2*pi*i/5+0.3)),(_cx+0.104*cos(2*pi*i/5+0.3),_wy,1.52+0.104*sin(2*pi*i/5+0.3))],r=0.0075,segs=8 if G else 6) for i in range(5)]
+_wx = [cyl(0.022,0.04,segs=M,axis=y,at=(_cx,_wy+0.01,1.52)), cyl(0.012,0.12,segs=12,axis=y,at=(_cx,_wy+0.05,1.52)), cyl(0.013,0.016,segs=6,axis=y,at=(_cx,_wy-0.016,1.52))]
+rueda = iron(union(_wh + _ws + _wx))

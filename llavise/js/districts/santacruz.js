@@ -35,7 +35,7 @@ export default {
     const pat = w.add(U.patio({ gateGap: 4.9, darkSide: -1 }), -45, -73.2, 0); const gp = pat.anchor('gate');
     w.door('carne', U.gate({ kind: 'real' }), gp.x, gp.z, 0, { locked: true, script: true, inward: true, swing: 1.4 });
     for (let i = 0; i < 8; i++) { const t = pat.anchor('tree' + i); if (t) w.add(P.naranjo({ seed: 30 + i, h: 4.4 }), t.x, t.z, i * 47, t.y); }
-    wallRun(w, -58, -91.5, -32, -91.5, { h: 14, mat: 'albero' });
+    wallRun(w, -58, -91.5, -32, -91.5, { h: 14, mat: 'albero' }); w.ground('piedra', -49.5, -91.4, -40.5, -89.4, -0.015);      // and paving behind the leaves
 
     // the cathedral's side of Plaza de la Alianza
     if (U2?.churchDoor) { E.door('perdon', U2.churchDoor({ kind: 'perdon' }), 43, -54.8, 0, { locked: true, script: true, inward: true }); E.add(U.cityWall({ len: 15.4, h: 8.6, towers: 0 }), 30.4, -55.3, 0); E.add(U.cityWall({ len: 12.8, h: 8.6, towers: 0 }), 54.3, -55.3, 0); }

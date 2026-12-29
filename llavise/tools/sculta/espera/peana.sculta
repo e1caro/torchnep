@@ -1,0 +1,17 @@
+# The marble stand of the treasures, 0.7 square, 0.9 high, on 0: a plinth, a moulded foot, a shaft with a sunk panel on each side, a moulded top; two corners chipped
+def marble(m) = m | mat("marmol",color=(0.85,0.83,0.8),roughness=0.4)
+G = LOD==0
+def q(h) = [(-h,-h),(h,-h),(h,h),(-h,h)]
+def bv(m,r) = m | bevel(all,r,segs=2) if G else m
+_p = bv(box(0.7,0.7,0.1,at=(0,0,0.05)),0.006)
+_f = loft([(0.1,q(0.33)),(0.112,q(0.33)),(0.118,q(0.318)),(0.135,q(0.3)),(0.155,q(0.288)),(0.165,q(0.286)),(0.17,q(0.275))]) if LOD<2 else loft([(0.1,q(0.33)),(0.17,q(0.275))])
+_s = bv(box(0.55,0.55,0.61,at=(0,0,0.475)),0.005)
+_pn = union([box(0.4,0.024,0.46,at=(0,s*0.275,0.475)) for s in [-1,1]] + [box(0.024,0.4,0.46,at=(s*0.275,0,0.475)) for s in [-1,1]])
+_s = _s | cut(_pn) if LOD<2 else _s
+_fr = [box(0.33,0.012,0.39,at=(0,s*0.264,0.475)) | bevel(outer_rim,0.004,segs=1) for s in [-1,1]] + [box(0.012,0.33,0.39,at=(s*0.264,0,0.475)) | bevel(outer_rim,0.004,segs=1) for s in [-1,1]] if G else []
+_k = loft([(0.78,q(0.275)),(0.786,q(0.288)),(0.796,q(0.288)),(0.802,q(0.296)),(0.818,q(0.322)),(0.826,q(0.332)),(0.84,q(0.334))]) if LOD<2 else loft([(0.78,q(0.275)),(0.84,q(0.334))])
+_t = bv(box(0.7,0.7,0.06,at=(0,0,0.87)),0.008)
+_ch = [box(0.08,0.05,0.07) | rot(25,15,45) | move(0.352,-0.352,0.9), box(0.07,0.05,0.09) | rot(-15,30,-45) | move(-0.355,-0.352,0.1), box(0.06,0.04,0.05) | rot(30,10,-45) | move(0.354,0.352,0.03)]
+_p = _p | cut(union(_ch)) if G else _p
+_t = _t | cut(union(_ch)) if G else _t
+marmol_ = marble(union([_p,_f,_s,_k,_t] + _fr))

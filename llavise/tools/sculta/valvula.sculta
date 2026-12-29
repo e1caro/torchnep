@@ -1,0 +1,12 @@
+# What feeds a pipe: a stone block set in the wall (0.95 x 0.7), the wind pipe that comes up through it, a flanged plate with its bolts on the front. The wheel (volante) goes at 0, 0.72, 0.42. Stands on 0, front to -Y
+def stone(m) = m | mat("piedra",color=(0.6,0.55,0.45),roughness=0.9)
+def brass(m) = m | mat("bronce",color=(0.5,0.35,0.2),metallic=0.9,roughness=0.5)
+S = 40 if LOD==0 else (16 if LOD==1 else 9)
+G = LOD==0
+_bk = box(0.95,0.7,0.24,at=(0,0,0.72)) | cut(box(0.75,0.03,0.12,at=(0,-0.36,0.72))) if G else box(0.95,0.7,0.24,at=(0,0,0.72))
+bloque = stone(_bk | bevel(sharp,0.012,segs=2) if G else _bk)
+_wp = revolve([(0,0),(0.15,0),(0.155,0.012),(0.155,0.03),(0.15,0.04),(0.1,0.045),(0.1,0.3),(0.118,0.305),(0.122,0.315),(0.122,0.345),(0.118,0.355),(0.1,0.36),(0.1,0.56),(0.14,0.565),(0.145,0.575),(0.145,0.599),(0,0.599)],segs=S) | move(0,-0.12,0)
+_pl = revolve([(0,0),(0.3,0),(0.305,0.006),(0.305,0.03),(0.298,0.037),(0.24,0.037),(0.234,0.046),(0.16,0.05),(0.15,0.06),(0.06,0.066),(0.05,0.1),(0,0.1)],segs=S+8) | rot(90,0,0) | move(0,-0.345,0.72)
+_bo = [cyl(0.014,0.018,segs=6,axis=y,at=(0.268*cos(2*pi*(i+0.5)/10),-0.39,0.72+0.268*sin(2*pi*(i+0.5)/10))) for i in range(10)] + [cyl(0.011,0.016,segs=6,at=(0.13*cos(2*pi*i/6),-0.12+0.13*sin(2*pi*i/6),0.049)) for i in range(6)]
+_cn = revolve([(0,0.841),(0.15,0.841),(0.155,0.85),(0.15,0.862),(0,0.862)],segs=S)
+paso = brass(union([_wp,_pl,_cn] + (_bo if G else [])))
