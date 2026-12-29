@@ -23,6 +23,7 @@ const LUGARES = {
   caridad: { ch: ['ch08b'], name: 'La Caridad', note: 'El hospital de los que no tienen quien los entierre' },
   giralda: { ch: ['ch09'], name: 'La Giralda', note: 'El Patio de los Naranjos de Abajo' },
   sierpes: { ch: ['ch10'], name: 'Sierpes', note: 'La calle que muerde, y donde mejor se come' },
+  estacion: { ch: ['ch10c'], name: 'Plaza de Armas', note: 'La estación de Córdoba. Todos los trenes salen mañana' },
   arenal: { ch: ['ch11'], name: 'La Cadena', note: 'De la Torre del Oro a la otra orilla' },
   puertareal: { ch: ['ch12'], name: 'La Puerta Real', note: 'La última puerta' },
 };

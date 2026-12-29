@@ -3,7 +3,7 @@
 // --check only says which files are out of date. Chapters that share a place share a file: give all of them, or none.
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'luz'), args = process.argv.slice(2), check = args.includes('--check'), chs = args.filter(a => a[0] !== '-'), base = process.env.BASE ?? 'http://127.0.0.1:8801'; fs.mkdirSync(dir, { recursive: true });
-const all = chs.length ? chs : ['ch01', 'ch02', 'ch03', 'ch03b', 'ch04', 'ch05', 'ch05b', 'ch06', 'ch07', 'ch08', 'ch08b', 'ch09', 'ch10', 'ch11', 'ch12', 'ch12b'], b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }), places = new Map();
+const all = chs.length ? chs : ['ch01', 'ch02', 'ch03', 'ch03b', 'ch04', 'ch05', 'ch05b', 'ch06', 'ch07', 'ch08', 'ch08b', 'ch09', 'ch10', 'ch10c', 'ch11', 'ch12', 'ch12b'], b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }), places = new Map();
 
 /** In the page. known: what earlier chapters already found in this place. */
 const work = known => {

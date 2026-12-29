@@ -58,6 +58,8 @@ export const BOOK = {
   'giralda/reja': { family: 'pines', d: 3, types: 'nsrs', timeK: 1.7 },
   'giralda/alacena': { family: 'palancas', d: 4 },
   'sierpes/armario': { family: 'pines', d: 4, types: 'rsrs' },
+  'ch10c/ventanilla': { family: 'pines', d: 3, types: 'rsns', timeK: 1.4 },
+  'ch10c/baul': { family: 'guardas', d: 3 },
   'arenal/aduana': { family: 'palancas', d: 4 },
   'ch11/1': { family: 'pines', d: 4, types: 'srr', timeK: 1.5 },
   'ch11/2': { family: 'candao', d: 4, timeK: 1.6 },

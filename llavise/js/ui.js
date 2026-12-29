@@ -22,7 +22,7 @@ const icon = (name) => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox
 const art = (cls, svg) => { const e = el('div', cls); e.innerHTML = svg; return e; };   // only drawings from emblems.js, never data
 const TESELA = { orange: 0, duende: 1, tile: 2, key: 3 }, tesela = (name) => { const s = el('span', 'ic az' + (name === 'perra' ? ' perra' : '')); s.style.setProperty('--k', TESELA[name] ?? 0); return s; };   // the same four as fired tiles, and the coin, which came later
 /** The photograph of a chapter's tile; raw: as it stands before its glaze, for a chapter not reached. */
-const SITIO = { ch12b: 12, ch03b: 13, ch05b: 14, ch08b: 15, ch10b: 16 };   // the place of the later ones in assets/ui/emblemas.webp (five across, four down)
+const SITIO = { ch12b: 12, ch03b: 13, ch05b: 14, ch08b: 15, ch10b: 16, ch10c: 17 };   // the place of the later ones in assets/ui/emblemas.webp (five across, four down)
 export function emblema(id, raw = false) { const i = hasTile(id) ? SITIO[id] ?? +id.slice(2) - 1 : -1; if (!(i >= 0)) return null; const e = el('span', 'emb' + (raw ? ' biz' : '')); e.style.setProperty('--x', i % 5); e.style.setProperty('--y', Math.floor(i / 5)); return e; }
 /** The wall behind the title, one photograph for each shape of screen (index.html shows the same one while the game loads): its size, then the middle and
  *  the width of the street sign in parts of it, and the part of what does not fit that is cut off on the left and above (object-position in ui.css). */
