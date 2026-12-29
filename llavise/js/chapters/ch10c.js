@@ -45,6 +45,8 @@ function lanterns(g) {
 const aqui = (g, id) => !g.resuming || g.eng.game.chapter.beats[g.eng.game.beatIx]?.id === id;
 const gone = (g, ...ids) => { for (const id of ids) if (g.actor(id)) g.despawn(id); };
 const mad = (g, at) => { const a = g.spawn('madeja', 'madeja', at, { name: 'Madeja' }); if (g.resuming) a.teleport(g.pt(at), g.pt(at).yaw ?? null); a.follow(g.player, FOLLOW); return a; };
+/** Madeja finds herself a place from where she sees both of those who talk, and stays there. */
+const aparte = (g, x, z, who) => { const M = g.actor('madeja'), a = g.actor(who); if (!M) return; M.stop(); M.walkTo(V(x, 0, z), { speed: 2.2, near: 0.25 }).then(() => { M.faceTo = Math.atan2(a.pos.x - M.pos.x, a.pos.z - M.pos.z); }).catch(() => {}); };
 /** She sits, and nothing moves her until what this returns is called. */
 function sienta(g, at) { const p = g.pt(at), pl = g.player; let on = true; pl.faceTo = null; pl.frozen = true; g.place(at); pl.setPose('sit'); tick(g, 'seat', () => { if (!on) return true; pl.teleport(p, p.yaw); }); return () => { on = false; pl.frozen = false; pl.setPose(null); }; }
 /** Several things to use, all of them, in any order. things: { key: { at, label, run } }. The test player takes them as they come. */
@@ -160,10 +162,10 @@ export default {
         g.objective('Entra en la cantina'); await g.reach('cantina', { r: 3.4 }); g.objective(null);
         await todos(g, {
           becquer1: { at: 'becquer', stand: 'becquerE', label: 'Pedir una servilleta', name: 'El de la mesa del fondo', r: 2.3, run: () => g.cine(async () => {
-            await g.walk('becquerE', { r: 0.35 }); await g.say('becquer1'); const v = g.actor('viajante');
+            aparte(g, -20.3, -53.7, 'becquer'); await g.walk('becquerE', { r: 0.35 }); await g.say('becquer1'); const v = g.actor('viajante');
             await dice(g, 'golondrinas', { 'Un viajante se levanta': () => { v.setPose(null); v.teleport(g.pt('viajante'), g.pt('viajante').yaw); } });}) },
-          carmen1: { at: 'carmenE', label: 'Sentarse', name: 'La del mantón', r: 2.2, run: () => g.cine(async () => { await g.walk(V(-19.2, 0, -46), { r: 0.4 }); const up = sienta(g, 'carmenE'); try { await g.say('carmen1'); } finally { up(); g.place(V(-19.4, 0, -46), PI / 2); } }) },
-        }, 'cantina');
+          carmen1: { at: 'carmenE', label: 'Sentarse', name: 'La del mantón', r: 2.2, run: () => g.cine(async () => { aparte(g, -16.55, -46.1, 'carmen'); await g.walk(V(-19.2, 0, -46), { r: 0.4 }); const up = sienta(g, 'carmenE'); try { await g.say('carmen1'); } finally { up(); g.place(V(-19.4, 0, -46), PI / 2); } }) },
+        }, 'cantina'); g.actor('madeja')?.follow(g.player, FOLLOW);
       } },
 
     { id: 'vapor', at: 'vaporIni',
@@ -194,14 +196,14 @@ export default {
           pl.faceTo = null; busy = false; }, { r: 0.75 })), it = n => its[H.lev.findIndex(l => l.n === n)];
         tick(g, 'frame', dt => { if (k >= ORDER.length) return true; const near = flat(pl.pos, g.pt('palancas')) < 2.1 && Math.abs(pl.pos.y - 5.2) < 1; if (near !== view && !G.inCine && !G.talks) { view = near; if (near) g.shot([12, 7.35, -108.55], [12, 6.5, -112.6], { fov: 66 }); else g.release(); } blink += dt; if (mal > 1 && ORDER[k]) { const on = blink % 1 < 0.4; if (on !== H.lit) { H.lit = on; H.diagram[ORDER[k]](on); } } });
         await g.reach('palancas', { r: 1.5 }); g.eng.cam.snap(PI);
-        await g.until(() => k >= ORDER.length && !busy, { label: 'levers', timeout: g.bot ? 240 : 0, bot: () => { const q = it(ORDER[k]); if (q && G.hint?.it !== q) G.hint = { type: 'use', pos: q.pos, it: q }; } }); G.hint = null; for (const q of its) q.enabled = false; g.objective(null); for (const n of ORDER) H.diagram[n](true);
+        await g.until(() => k >= ORDER.length && !busy, { label: 'levers', timeout: g.bot ? 240 : 0, help: () => it(ORDER[Math.min(k, ORDER.length - 1)])?.pos, after: 50, bot: () => { const q = it(ORDER[k]); if (q && G.hint?.it !== q) G.hint = { type: 'use', pos: q.pos, it: q }; } }); G.hint = null; for (const q of its) q.enabled = false; g.objective(null); for (const n of ORDER) H.diagram[n](true);
         await g.cine(async () => { await g.wait(0.3); const verde = tween(g, 1.5, () => {}).then(() => tween(g, 1.1, q => { H.signal.set(sst(q)); if (q > 0.5) relight(g, H.signal.lamp); })).catch(() => {}); await dice(g, 'encl_bien', { 'dame la bandera': () => { J.bandera ??= porta(g, J, bandera(), [0, 0, 0], BAJA); } }); await verde; H.signal.set(1); relight(g, H.signal.lamp); }); M.faceTo = null; M.follow(pl, FOLLOW);
       } },
 
     { id: 'correo', at: 'finA4',
       setup(g) {
         const H = g.world.handles; if (g.resuming) { for (const n of ORDER) { H.diagram[n](true); const l = H.lev.find(x => x.n === n); l.a = l.to = -0.32; if (H.points[n]) { H.points[n].set(true); if (aqui(g, 'correo')) relight(g, H.points[n].lamp, false); } } H.poseLevers(); H.signal.set(1); if (aqui(g, 'correo')) relight(g, H.signal.lamp); }
-        gone(g, 'f1', 'f2', 'f3'); if (!aqui(g, 'correo')) return; mad(g, 'finA4'); if (g.resuming) subeAlAnden(g);
+        gone(g, 'f1', 'f2', 'f3'); H.vanOpen(1); if (!aqui(g, 'correo')) return; mad(g, 'finA4'); if (g.resuming) subeAlAnden(g);
       },
       async run(g) {
         const w = g.world, H = w.handles, pl = g.player, F = g.eng.game.state.flags; g.objective('Pon verde el correo', 'correo');
@@ -211,6 +213,7 @@ export default {
           await g.walk('correo', { r: 0.4 }); g.actor('jefe').faceTo = Math.atan2(pl.pos.x - g.actor('jefe').pos.x, pl.pos.z - g.actor('jefe').pos.z);
           const papel = hoja(), C = () => g.actor('carmen'), enVan = V(9.0, 0, H.van.z), dentro = () => { papel.position.set(H.van.x - w.points.correo.x + pl.pos.x - 0.9, 1.35, H.van.z + 0.2); papel.rotation.set(-1.2, 0.3, 0); w.root.add(papel); };
           await dice(g, 'correo', {
+            'El correo tiembla': () => g.shot([H.van.x + 5.2, 1.95, H.van.z + 3.1], [H.van.x + 0.6, 1.6, H.van.z - 0.3], { fov: 48, move: [-0.12, 0, -0.07] }),
             'Es una hoja doblá': () => inHand(g, 'jefe', papel, 0.06), 'esta vez ya está dentro': dentro, 'El jefe levanta el lápiz': () => inHand(g, 'jefe', papel, 0.06),
             'Carmen está en el andén': () => { const c = C().head; g.shot([c.x - 1.5, 1.6, c.z - 1.3], [c.x, c.y - 0.1, c.z], { fov: 36, move: [0.03, 0, 0.02] }); },
             '¡Madame!': () => { C()?.walkTo(enVan, { speed: 1.35, near: 0.3 }); }, 'Mérimée se sienta': () => { C()?.hide(true); const m = pon(g, 'merimee', 'bancoMer', { fixed: true }); m.setPose('sit'); m.teleport(g.pt('bancoMer'), g.pt('bancoMer').yaw); const p = m.head; g.shot([p.x - 1.7, 1.35, p.z - 1.2], [p.x, p.y - 0.25, p.z], { fov: 40 }); },
@@ -218,7 +221,8 @@ export default {
           // the first train in a hundred years
           let go = null; const sale = () => go ??= tween(g, 17, q => { const t = q * 17, d = 0.46 * t * t; H.mailTo(Math.min(150, d)); if (t > 1 && !H.exhaust.on) H.exhaust.on = 1; }).then(() => { H.mailTo(150); H.exhaust.on = 0; }), chuf = () => { let n = 0; tick(g, 'chuffs', dt => { if (H.mail.at >= 140) return true; n -= dt; if (n <= 0) { n = clamp(1.25 - H.mail.at * 0.012, 0.24, 1.25); g.sfx('rush', V(6.7, 3, ENGINES[2][1] - H.mail.at), { vol: 0.7, pitch: 0.55 }); } }); };
           await dice(g, 'sale', {
-            'Esta vez no es pa no olvidar': () => { const j = g.actor('jefe'); j.faceTo = PI; j.setPose('point'); j.bandera?.userData.giro.set(...ALTA); g.sfx('bell', 'correo', { vol: 0.6 }); H.vanDoor.visible = false; relight(g, H.mailLight, false); sale(); chuf(); g.shot([11.6, 2.0, -76.2], () => V(6.9, 2.4, Math.max(-100, ENGINES[2][1] + 3 - H.mail.at)), { fov: 58 }); },
+            '¡Viajeros al tren!': () => { tween(g, 0.9, q => H.vanOpen(1 - sst(q))).then(() => g.sfx('door_slam', V(H.van.x, 1.5, H.van.z), { vol: 0.8 })).catch(() => {}); },
+            'Esta vez no es pa no olvidar': () => { const j = g.actor('jefe'); j.faceTo = PI; j.setPose('point'); j.bandera?.userData.giro.set(...ALTA); g.sfx('bell', 'correo', { vol: 0.6 }); relight(g, H.mailLight, false); sale(); chuf(); g.shot([11.6, 2.0, -76.2], () => V(6.9, 2.4, Math.max(-100, ENGINES[2][1] + 3 - H.mail.at)), { fov: 58 }); },
             'Los que esperaban en las maletas': () => { dePie(g); g.shake(0.12); },
           });
           relight(g, H.mailLight, false); relight(g, H.vanLight, false); g.shot([10.4, 2.1, -92], [6.0, 3.2, -150], { fov: 52, move: [0.05, 0.05, 0] }); await go; await g.wait(1.2);
@@ -228,7 +232,7 @@ export default {
 
     { id: 'archivo', at: 'finA4',
       setup(g) {
-        const H = g.world.handles; if (g.resuming) { H.mailTo(150); H.vanDoor.visible = false; } if (!aqui(g, 'archivo')) return; if (g.resuming) { relight(g, H.mailLight, false); relight(g, H.vanLight, false); subeAlAnden(g, true); } mad(g, 'finA4');
+        const H = g.world.handles; if (g.resuming) { H.mailTo(150); H.vanOpen(0); } if (!aqui(g, 'archivo')) return; if (g.resuming) { relight(g, H.mailLight, false); relight(g, H.vanLight, false); subeAlAnden(g, true); } mad(g, 'finA4');
         const o = g.spawn('ortiz', 'familiar', 'letraB', { seed: 11, name: 'Alguacil Ortiz', char: { rank: 'alguacil' }, fixed: true, pose: 'sit' }); o.teleport(g.pt('letraB'), g.pt('letraB').yaw); o.solid = false; o.hide(true);
         if (!o.zapato) { const z = o.zapato = g.eng.P?.zapato?.({}) ?? zapato(); z.position.set(19.55, 0.0, -151.35); z.rotation.y = 0.8; z.visible = false; g.world.root.add(z); }
         for (const [id, x, z, x2, z2, seed] of [['f4', 21.3, -139, 21.5, -146.4, 6], ['f5', 18.6, -157.6, 21.2, -156.2, 8]]) g.enemy(id, 'familiar', V(x, 0, z), { ...FOE, sight: 8, speed: 1.1, wait: 5, seed, name: 'Familiar', route: [V(x, 0, z), V(x2, 0, z2)] });

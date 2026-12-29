@@ -59,6 +59,8 @@ function bigote(C, { w = 0.027, drop = 0.007, mosca = 0.008 } = {}) { if (!C.pie
 function capa() { const M = mats(), g = lathe([[0.335, -0.46], [0.328, -0.3], [0.318, -0.16], [0.296, -0.06], [0.232, 0.012], [0.13, 0.04], [0.098, 0.066]], 40, PI * 0.13, PI * 1.74), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), k = Math.min(1, Math.max(0, -y / 0.4)), r = 1 + 0.045 * k * Math.sin(a * 9); P.setXYZ(i, x * r * 0.98, y, z * r * (0.74 + 0.12 * k)); } g.computeVertexNormals(); return group(mesh(g, M.capa), mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 24).rotateX(PI / 2), M.capa, 0, 0.055)); }
 function toalla() { const M = mats(), g = new THREE.PlaneGeometry(0.17, 0.62, 5, 16), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i), a = v / 0.1; P.setXYZ(i, P.getX(i) + 0.006 * Math.sin(v * 30), Math.abs(v) < 0.1 ? 0.052 * Math.cos(a * PI / 2) : -(Math.abs(v) - 0.1), Math.abs(v) < 0.1 ? 0.075 * Math.sin(a * PI / 2) : 0.075 * Math.sign(v)); } g.computeVertexNormals(); return mesh(g, M.lienzo); }
 const trapo = () => { const g = new THREE.PlaneGeometry(0.14, 0.24, 6, 6), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, 0.012 * Math.sin(P.getX(i) * 60 + P.getY(i) * 12)); g.computeVertexNormals(); return mesh(g, mats().lienzo); };
+/** The notebook of somebody who came for a story: cloth boards, and the pages between. */
+const cuaderno = () => { const M = mats(); return group(mesh(new THREE.BoxGeometry(0.018, 0.17, 0.115), M.vino), mesh(new THREE.BoxGeometry(0.013, 0.162, 0.112), M.papel, 0, 0, 0.004)); };
 export const hoja = () => mesh(new THREE.PlaneGeometry(0.1, 0.15), mats().papel);
 
 // ---------- dressing ----------
@@ -89,7 +91,7 @@ export const GENTE = {
   figaro: { kind: 'folk', o: { seed: 153730, sex: 'm', name: 'Fígaro' }, viste(g, a) { tinte(a, c => { if (c.r > c.b * 1.3) c.multiplyScalar(1.7); }); const n = navaja(); inHand(g, a.id, n, 0.02); a.puesto.push(n); en(a, toalla(), [0.175, 0.19, 0.0], 'Spine2'); lleva(a, false); } },
   borrow: { kind: 'folk', o: { seed: 72350, sex: 'm', name: 'Borrow' }, viste(g, a) { if (!a.grande) { a.grande = true; a.char.root.children[0].scale.setScalar(1.1); a.height *= 1.1; } lleva(a, false); porta(g, a, maletin(), [0, 0, 0], [0, PI / 2, 0]); } },
   carmen: { kind: 'folk', o: { seed: 4282, sex: 'f', name: 'Carmen' }, viste(g, a) { tinte(a, c => { if (c.r > c.g * 1.5 && c.b > c.g * 1.2) { const k = (c.r + c.g + c.b) / 3 * 0.42; c.setRGB(k * 1.15, k * 0.9, k); } }); lleva(a, false); } },
-  merimee: { kind: 'folk', o: { seed: 172274, sex: 'm', name: 'Mérimée' }, viste(g, a) { tinte(a, c => { const l = (c.r + c.g + c.b) / 3; if (l < 0.09 && l > 0.004) { const k = l * 3.4; c.setRGB(k * 0.96, k, k * 1.08); } }); } },
+  merimee: { kind: 'folk', o: { seed: 172274, sex: 'm', name: 'Mérimée' }, viste(g, a) { tinte(a, c => { const l = (c.r + c.g + c.b) / 3; if (l < 0.09 && l > 0.004) { const k = l * 3.4; c.setRGB(k * 0.96, k, k * 1.08); } }); lleva(a, false); const q = cuaderno(); inHand(g, a.id, q, 0.05); a.puesto.push(q); } },
   jefe: { kind: 'folk', o: { seed: 109, sex: 'm', name: 'Jefe', char: { above: true } }, viste(g, a) { a.gorra = en(a, gorra(cabeza(a))); en(a, trapo(), [-0.1, 0.02, -0.15], 'Pelvis'); } },
 };
 /** Puts one of them there, dressed. A new body each time: whoever sat fixed on a chair walks in the next scene. */
