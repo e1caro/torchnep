@@ -95,7 +95,7 @@ export default {
     H.gateLamps = g.h.lights; for (const l of g.h.lights) l.intensity = 0;
     w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), -24.6, -48.6, 0); w.add(U.cityWall({ len: 27.4, h: 15, towers: 2 }), 24.4, -51.7, 6);   // the east length runs along Calle Goles
     const n = g.h.anchor('niche'); H.reloj = w.add(reloj(w), n.x, n.z + 0.25, 0, n.y + 1.12); H.relojAt = new THREE.Vector3(n.x, n.y + 1.12, n.z + 0.3); w.lamp([n.x, n.y + 1.1, n.z + 1.6], { intensity: 0.35, range: 5, color: 0xffe2a8 });
-    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]); w.box('piedraHumeda', [7.4, 12, 1.9], [7.25, UP + 5.5, -50.6]); muro(w, 5.3, -54, 5.6, 193, 6, UP, 1.3);   // the rock over and behind it, with the way through
+    w.box('piedraHumeda', [34, 34, 1.6], [-21.2, 15, -51]); w.box('piedraHumeda', [36, 34, 1.6], [22, 15, -54], 6); w.box('piedraHumeda', [8.6, 23, 1.6], [0, 20.5, -51]); w.box('piedraHumeda', [7.4, 12, 1.9], [7.25, UP + 5.5, -50.6]); muro(w, 5.6, -54.8, 6.4, 193, 6, UP, 1.3);   // the rock over and behind it, with the way through
     for (const [x0, z0, x1, z1] of [[VX1, VZ0, VX1, VZ1], [VX0, VZ1, VX1, VZ1], [VX0, VZ0, VX0, VZ1]]) w.box('piedraHumeda', [x0 === x1 ? 1.5 : 78, VY + 5, x0 === x1 ? VZ1 - VZ0 + 12 : 1.5], [(x0 + x1) / 2, VY / 2, (z0 + z1) / 2 - (x0 === x1 ? 5 : 0)], 0, { nav: false });
     vault(w, VX0, VZ0, VX1, VZ1, { y: VY, grates: 2, seed: 12, walls: false }); grieta(w);
 
