@@ -2,7 +2,7 @@
 import siglo17, fraile
 from madeja import a_mujer
 
-E = {**fraile.E, 'n': 'fraila', 'a': a_mujer, 'cuerda': 1.04, 'largo_capa': .235}
+E = {**fraile.E, 'n': 'fraila', 'pliegues': True, 'a': a_mujer, 'cuerda': 1.04, 'largo_capa': .235}
 
 
 def habito(C): return fraile.habito(C, E)

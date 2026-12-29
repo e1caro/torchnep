@@ -80,10 +80,15 @@ export class Actor {
     if (dt > 0) { const w = Math.abs(Math.atan2(Math.sin(this.yaw - y0), Math.cos(this.yaw - y0))) / dt; this.turning = damp(this.turning ?? 0, w > 0.5 ? w : 0, 12, dt); }   // whoever turns on the spot moves the feet to do it
     const wx = this.agent ? this.was.x + (this.pos.x - this.was.x) * k : this.pos.x, wz = this.agent ? this.was.z + (this.pos.z - this.was.z) * k : this.pos.z; this.vis.x = damp(this.vis.x, wx, 20, dt); this.vis.z = damp(this.vis.z, wz, 20, dt); this.vis.y = damp(this.vis.y, this.pos.y + (this.o.lift ?? 0), 10, dt);
     this.place(); if (this.pose) this.poseT += dt;
-    const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85;
+    const far = cam ? cam.distanceToSquared(this.vis) : 0; this.char.root.visible = far < 85 * 85 && !this.lens(far, cam);
     const near = far < SHADE[Q.level] || !SHADE[Q.level];   // on the lighter settings only the people close to the lens cast a shadow: in a market they are most of the triangles
     if (near !== this.shady) { this.shady = near; for (const m of (this.casters ??= casters(this.char.root))) m.castShadow = near; }
     this.lag += dt; this.far = far; if (this.char.root.visible && this.sys.turns.due(this, far)) this.move();   // near people at every picture, far ones now and then, those nobody sees not at all (js/turnos.js)
+  }
+  /** Whoever stands right before the lens while she walks fills the picture and hides her: not drawn for that moment. The closer the camera is to her, the less it reaches, so that nobody beside her goes; and those who hunt her, only when the lens is inside them. */
+  lens(far, cam) {
+    const R = this.eng.cam; if (!cam || far > 14 || R?.mode !== 'follow' || this.eng.game?.inShot || cam.y < this.vis.y - 0.3 || cam.y > this.vis.y + 3) return this.onLens = false;
+    const r = this.fsm ? 0.5 : Math.min(1.9, R.cur * 0.42); return this.onLens = Math.hypot(cam.x - this.vis.x, cam.z - this.vis.z) < r + (this.onLens ? 0.25 : 0);
   }
   /** Two people who reach a narrow door at once each wait for the other, for ever. Whoever has wanted to walk and stood still for a moment goes through first, minding nobody; the others wait their turn. */
   squeeze(dt) {
