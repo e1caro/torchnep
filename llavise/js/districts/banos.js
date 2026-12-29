@@ -109,8 +109,7 @@ function flight(w, x, z, rotDeg, o, y = 0) {
 
 /** Fallen stones: a heap nobody climbs. */
 function rubble(w, x, z, rx, rz, seed = 1, h = 1.5) {
-  w.add(w.P.escombros({ rx, rz, h, seed }), x, z, 0);
-  w.blocker([rx * 2, 2.4, rz * 2], [x, 1.2, z]);
+  w.add(w.P.escombros({ rx, rz, h, seed, solid: true }), x, z, 0);
 }
 
 // ---------- what only the candil shows ----------
@@ -293,7 +292,7 @@ export default {
     w.add(P.vela({ n: 7, seed: 4 }), -11.9, -34.0, 0, F); w.add(P.vela({ n: 5, seed: 8 }), -5.2, -33.5, 0, F); w.add(P.maceta({ kind: 'floor', seed: 9 }), -11.9, -36.0, 0, F); w.lamp([-8.6, F + 2.6, -38.4], { intensity: 0.8, range: 8, halo: false }); w.lamp([-11.6, F + 2.3, -38.9], { intensity: 1.3, range: 7, halo: false }); w.add(P.manta({ kind: 'lana', seed: 4 }), -8.7, -38.2, 84, F + 0.012); w.add(P.manta({ kind: 'tela', seed: 2 }), -7.0, -39.5, 12, F + 0.012); w.add(P.arca({ w: 1.15, d: 0.5, h: 0.56, seed: 5 }), -11.0, -33.45 + 0.02, 180, F);
     // the door that is not shown: behind a skin of whitewash
     w.door('oculta', K.door({ w: 1.3, h: 2.35, kind: 'plank', frame: 'piedra', t: 0.6 }), -4.2, -38, -90, { y: F, locked: true, script: true, inward: true, swing: 1.6 });
-    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 3.0), M.cal); skin.position.set(-4.56, F + 1.6, -38); skin.receiveShadow = true; w.root.add(skin);
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 3.0), M.cal); skin.position.set(-4.56, F + 1.6, -38); skin.receiveShadow = true; w.root.add(skin); skin.userData.solid = w.phys?.addKinematic?.([0.34, 3.2, 1.7], skin.position.clone(), new THREE.Quaternion());      // solid while it is there
     secret(w, 'puerta', 'puerta', -4.76, F + 1.4, -38, -90, { sx: 2.3, sy: 2.8, r: 6 }); secret(w, 'rey', 'rey', -9.6, F + 2.2, -33.03, 180, { sx: 1.3, r: 6 }); secret(w, 'flechaCasa', 'flecha', -4.52, F + 1.75, -41.4, -90, { r: 6 });
 
     // ===== Las covachas: low dark cells. The marks say which way. Rows z: N -50..-42.6, middle -42..-34, S -33.4..-26

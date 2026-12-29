@@ -44,7 +44,7 @@ function voice(g, b) {
 }
 /** Fold a shop front out across the street, like a drawer. */
 function foldFront(g, f) {
-  if (f.state) return; f.state = 1; g.sfx('stone_move', [f.x, 2, f.z]); g.shake(0.25); const t0 = g.time;
+  if (f.state) return; f.state = 1; f.stand?.(false); g.sfx('stone_move', [f.x, 2, f.z]); g.shake(0.25); const t0 = g.time;
   const quat = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), f.rot * Math.PI / 180);
   g.until(() => { const k = Math.min(1, (g.time - t0) / 1.15); f.k = k; f.o.rotation.y = f.base + f.to * ease(k); if (k < 1) return false;
     const p = g.player.pos; if (Math.hypot(p.x - f.cx, p.z - f.cz) < 3.6) return false;
@@ -63,7 +63,7 @@ function settle(g) {
   pts.push([C.x + 7.0, 1.7, C.z - 2.9], [C.x + 8.2, 2.5, C.z - 0.8], [C.x + 9.9, 2.9, C.z]); thread(b, pts); b.dir.set(1, 0, 0); b.pos.set(C.x + 9.9, 2.9, C.z);
 }
 const lendCandil = (g, on) => { g.flag('candil', on); if (!on) g.eng.game.candilOn = false; g.eng.game.hudCounts(); };
-const clearFolds = g => { for (const f of g.world.handles.folds) { if (f.kin) { g.eng.phys.removeKinematic(f.kin); f.kin = null; } f.state = 0; f.o.rotation.y = f.base; f.o.visible = true; } };
+const clearFolds = g => { for (const f of g.world.handles.folds) { if (f.kin) { g.eng.phys.removeKinematic(f.kin); f.kin = null; } f.state = 0; f.o.rotation.y = f.base; f.o.visible = true; f.stand?.(true); } };
 
 // ---------- the optional encounters ----------
 /** The prisoner of the Royal Prison: he stands in a cellar under the street, and all anybody sees of him is a right hand. */

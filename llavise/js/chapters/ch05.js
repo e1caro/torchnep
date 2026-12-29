@@ -42,7 +42,7 @@ function flooding(g) {
   });
 }
 const flood = (g, k, y, rate) => { const l = g.world.flood[k]; if (g.resuming || l.y < -20) l.y = y; l.rate = rate; };
-const unveil = g => { const w = g.world; w.handles.skin.visible = false; const s = w.secrets.find(x => x.id === 'puerta'); s.gone = true; };
+const unveil = g => { const w = g.world; const k = w.handles.skin; k.visible = false; if (k.userData.solid) { w.phys.removeKinematic(k.userData.solid); k.userData.solid = null; } const s = w.secrets.find(x => x.id === 'puerta'); s.gone = true; };
 const gone = (g, ...ids) => g.despawn(...ids);
 
 // ---------- who else is down here ----------
