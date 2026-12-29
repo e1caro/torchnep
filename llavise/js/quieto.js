@@ -11,10 +11,10 @@ export function quieto(group) {
   group.updateMatrixWorld = function (force) {
     if (this.matrixAutoUpdate) this.updateMatrix(); if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; if (Q.stale) make(); const L = Q.list, up = Q.up, since = Q.since;
     for (let i = 0, k = 0, n = L.length; i < n; i++, k += 10) {
-      const o = L[i], a = up[i]; if (o.updateMatrixWorld !== own) { o.updateMatrixWorld(force || a >= 0 && moved[a] === 1); since[i] = 1; continue; } let m = a >= 0 && moved[a] === 1 || o.matrixWorldNeedsUpdate;
+      const o = L[i], a = up[i]; if (o.updateMatrixWorld !== own) { o.updateMatrixWorld(force || a >= 0 && moved[a] === 1); since[i] = 1; continue; } let m = a >= 0 && moved[a] === 1 || !o.matrixAutoUpdate && o.matrixWorldNeedsUpdate;   // whoever asks where a thing is (getWorldPosition) leaves that mark on all it hangs from, though nothing has moved
       if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, s = o.scale; if (was[k] !== p.x || was[k + 1] !== p.y || was[k + 2] !== p.z || was[k + 3] !== q._x || was[k + 4] !== q._y || was[k + 5] !== q._z || was[k + 6] !== q._w || was[k + 7] !== s.x || was[k + 8] !== s.y || was[k + 9] !== s.z) {
         was[k] = p.x; was[k + 1] = p.y; was[k + 2] = p.z; was[k + 3] = q._x; was[k + 4] = q._y; was[k + 5] = q._z; was[k + 6] = q._w; was[k + 7] = s.x; was[k + 8] = s.y; was[k + 9] = s.z; o.matrix.compose(p, q, s); m = true; } }
       else if (was[k] !== was[k]) { was[k] = 0; m = true; }
-      if (m || force === true) { if (o.matrixWorldAutoUpdate) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; } moved[i] = m ? 1 : 0; if (m) since[i] = 1; }
+      if (m || force === true) { if (o.matrixWorldAutoUpdate) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); } o.matrixWorldNeedsUpdate = false; moved[i] = m ? 1 : 0; if (m) since[i] = 1; }
   };
 }

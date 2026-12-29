@@ -3,6 +3,7 @@
 // Somebody is "in view" if the picture holds any of their body, of the shadow they throw or of their image in the water.
 import * as THREE from 'three';
 import { isTouch } from './core.js';
+import { reune, suelta } from './gentio.js';
 const P = new Float64Array(20), _m = new THREE.Matrix4();   // left, right, bottom, top and far: a, b, c, d
 // height in the picture (1: from edge to edge) under which one moves every so many seconds. The picture of a phone is small.
 const PACE = isTouch ? [[0.11, 0], [0.066, 1 / 30], [0.044, 1 / 15], [0, 1 / 10]] : [[0.08, 0], [0.048, 1 / 30], [0.032, 1 / 15], [0, 1 / 10]];
@@ -33,6 +34,7 @@ export class Turnos {
   /** Before the picture: the camera has moved since, so whoever has just come into view takes their pose now, and those who are not in it are put aside while it is drawn. */
   before(list) {
     this.look(); this.off.length = 0; for (const a of list) { if (a.hidden || !a.move) continue; const r = a.char.root; if (!r.visible) continue; const now = !this.on || this.sees(a), was = a.inView; a.inView = now; if (now && !was) a.move(); if (!now) { r.visible = false; this.off.push(r); } }
+    reune(list, this);   // those far away, all in one order
   }
-  after() { for (const r of this.off) r.visible = true; this.off.length = 0; }
+  after() { suelta(); for (const r of this.off) r.visible = true; this.off.length = 0; }
 }
