@@ -532,7 +532,7 @@ const DRESS = {
     if (!sewn) for (let i = 0; i < 3; i++) { const P = K.zAt(-0.1 + i * 0.03, y(1.17 - i * 0.05), false, 0.055), w = K.swing('Spine1', P.at, 0.05, { out: [0, 0, 1], lim: 0.6 }); K.add(card(0.05, 0.05), { t: 'label', r: 0.95, b: w, at: [P.at[0], P.at[1] - 0.025, P.at[2] + 0.004] }); } },
 
   amolao(K) { const h = K.hc, y = v => K.y(v); // celluloid collar and cravat
-    W.stiff(K, [0, 1.535, 0.006], 0.0715, 0.056, 0xf2efe6); K.add(lathe([[0.052, -0.09], [0.056, -0.02], [0.062, 0.012], [0.0001, 0.014]], 28), { c: 0xe2ded2, r: 0.7, t: 'plain', b: P => [['Spine2', 0.7], ['Neck', 0.3]], at: [0, 1.5, -0.03] }); W.bow(K, [0, 1.512, 0.092], { c: 0x14131a, r: 0.5, t: 'wool', b: 'Neck' });
+    W.stiff(K, [0, 1.535, 0.006], 0.0715, 0.056, 0xf2efe6); if (!K.ropa.has('amolao')) K.add(lathe([[0.052, -0.09], [0.056, -0.02], [0.062, 0.012], [0.0001, 0.014]], 28), { c: 0xe2ded2, r: 0.7, t: 'plain', b: P => [['Spine2', 0.7], ['Neck', 0.3]], at: [0, 1.5, -0.03] }); W.bow(K, [0, 1.512, 0.092], { c: 0x14131a, r: 0.5, t: 'wool', b: 'Neck' });
     // a hat a metre wide
     if (!K.wears('amolao.gorro')) { W.hat(K, [[0.0001, 0.122], [0.075, 0.12], [0.09, 0.11], [0.099, 0.012], [0.115, 0.002], [0.24, -0.012], [0.38, -0.02], [0.5, -0.012], [0.502, -0.02], [0.38, -0.03], [0.24, -0.022], [0.1, -0.008]], { ...BLACK, c: 0x121114, y: 0.06, n: 44, sx: 0.92, sz: 1.0, tilt: [-0.05, 0, 0.05], fx: (P) => { const x = P.x - h.x, z = P.z - h.z, r = hypot(x, z); if (r > 0.12) P.y += (r - 0.12) * 0.09 * cos(atan2(x, z) * 2 + 0.4) + 0.006 * sin(atan2(x, z) * 7); } }); W.hat(K, [[0.103, 0.006], [0.1, 0.034]], { c: 0x2a262c, r: 0.35, y: 0.06, sx: 0.92, sz: 1.02 }); }
     K.sits('amolao.pelo');
