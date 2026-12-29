@@ -640,15 +640,15 @@ export function makeProps(M) {
     return b.group('farol');
   };
   const candil = b => {
-    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.46, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]); return; }
+    if (OB.put(b, 'candil')) { flame(b, 0, 0.138, 0.0895, 1.05); b.light(0, 0.8, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]); return; }
     b.add(M.oro, lathe([[0.062, 0], [0.066, 0.01], [0.03, 0.02], [0.013, 0.035], [0.01, 0.07], [0.02, 0.08], [0.012, 0.09], [0.02, 0.105]], 9));
     b.add(M.oro, deform(lathe([[0, 0.1], [0.04, 0.105], [0.058, 0.128], [0.052, 0.142], [0.018, 0.15], [0.012, 0.168], [0, 0.172]], 10), v => { if (v.z > 0.015) { v.x *= max(0.25, 1 - (v.z - 0.015) * 14); v.z *= 1 + 0.75 * min(1, v.z * 18); } }));
-    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.46, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]);
+    b.add(M.oro, tube(smooth([[0, 0.125, -0.05], [0, 0.155, -0.085], [0, 0.13, -0.115], [0, 0.1, -0.085], [0, 0.112, -0.052]], 8), 0.0055, 4)); flame(b, 0, 0.133, 0.088, 1.05); b.light(0, 0.8, 0.09, 0.55, 6, WARM, [0, 0.17, 0.09]);
   };
   P.candil = () => { const b = new Build(); candil(b); b.ud.anchors.grip = [0, 0.13, -0.1]; b.ud.anchors.flame = [0, 0.155, 0.088]; return b.group('candil'); };
   P.vela = ({ n = 5, seed = 1 } = {}) => {
     const b = new Build(), R = rng(seed + n), put = []; for (let i = 0; i < n; i++) { let x, z, k = 0; do { x = R.r(-0.06, 0.06) * sqrt(n); z = R.r(-0.035, 0.035) * sqrt(n); } while (k++ < 30 && put.some(q => hypot(q[0] - x, q[1] - z) < 0.062)); put.push([x, z]); const r = R.r(0.019, 0.028), h = R.r(0.05, 0.2); if (OB.has('vela0')) { const H = [0.062, 0.105, 0.142, 0.172, 0.2], v = H.reduce((a, q, k) => abs(q - h) < abs(H[a] - h) ? k : a, 0), W = [0.0275, 0.0225, 0.026, 0.0205, 0.0235][v]; OB.put(b, 'vela' + v, x, i * 0.0003, z, 0, (i * 2.4 + seed) % TAU, 0, [r / W, h / H[v], r / W], { step: n > 3 ? 1 : 0, tone: tono(i + seed * 7, 0.1), mat: M.cera }); flame(b, x, h - 0.001, z, R.r(0.8, 1.05)); continue; } b.add(M.ceramica, lathe([[r * 1.9, 0], [r * 1.15, 0.009], [r, h * 0.72], [r * 1.12, h * 0.9], [r * 0.95, h], [0, h - 0.006]], 6, { phase: R() * 3 }), x, 0, z); b.add(M.negro, rod([x, h - 0.006, z], [x, h + 0.012, z], 0.0018, 3)); flame(b, x, h + 0.006, z, R.r(0.8, 1.05)); }
-    b.light(0, 0.5, 0, 0.35 + 0.08 * n, 6, WARM, [0, 0.22, 0]); return b.group('vela');   // the light hangs a little over the flames: a lamp in the flame itself burns the table white
+    b.light(0, 0.95, 0, 0.35 + 0.08 * n, 6, WARM, [0, 0.22, 0]); return b.group('vela');   // the light hangs a little over the flames: a lamp in the flame itself burns the table white
   };
 
   // ---------------- crates, pottery, bar furniture
