@@ -215,7 +215,7 @@ Espe: Santiago, Santisteban... No está. # flag:cari_pag:3 # sfx:page # shot:cam
 Mañara: Vinieron en 1834, con sus velas y sus archivadores. Les puse la sopa. Me dijeron que gracias, que ellos estaban de paso. # cam:auto
 Espe: ¿Y la sopa?
 Mañara: Ahí sigue. Se la caliento los domingos. Es el único vecino de Sevilla de Abajo que no me ha firmao la entrada.
-Espe se queda mirando el hueco. # shot:camHueco:hueco:26 # sfx:st_reveal # wait:1.2
+Espe se queda mirando el hueco. # shot:camHueco:hueco:26 # music:st_reveal # wait:1.2
 Espe: Por eso quiere la puerta. No es que quiera volver. Es que se cree que no ha venío. # cam:auto
 Madeja ha pasao dos hojas. Tiene el deo puesto en la L.
 Madeja: Aquí tampoco hay ninguna. De mi casa. Siete, y ninguna.
