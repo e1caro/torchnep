@@ -4,7 +4,7 @@ Branch llavise-ligero.
 
 ## Ready to merge: b786624a (llavise-junta 5de974e0 is in it)
 - The fault of the batches that missed a frame is mended; js/cuadrilla.js, js/gentio.js, js/asoma.js (begun by "mallas"), js/mueve.js, js/soplo.js, js/pases.js, js/zancada.js are in.
-- The test player: low, all 15 chapters done, 0 errors, 0 warps. High: 14 of 15 the same; ch12b was cut short by the pause (it passed on high at 87b02104). Medium: not run on this commit.
+- The test player: all 15 chapters done on low and on high, 0 errors, 0 warps. Medium: not run on this commit.
 - Pictures with the batches and without: ch03, ch04, ch10, ch12b on low, medium and high at 87b02104: scattered points at edges, no holes (worst ch12b gateLock, 603 points of 2 million). js/cuadrilla.js: 0 of 72 views differ.
   What came after (materials that differ only in their warmth in one order; corners of the far people only in the card) was compared in ch10 (low, medium) and with the far people in ch12 and ch03 (low), not in the rest.
 - Giants, big heads and the Lagarto were drawn in wrong colours from far away: they are no longer cooked (js/gentio.js). This repair has NOT been seen in a picture yet: the laptop had no memory for it.
