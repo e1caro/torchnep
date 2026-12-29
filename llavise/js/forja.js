@@ -78,3 +78,23 @@ export function encapuchado() {
     L.push(tube([0, 0.2, 0.4, 0.6, 0.8, 0.97, 1, 1.001], nu >> 2, (a, v) => { c.getPoint(Math.min(1, v), p); const r = v > 1 ? 0.002 : 0.062 + 0.03 * v, d = Math.cos(a) < 0 ? 1 + 0.45 * v * v : 1; return [p.x + Math.sin(a) * r * 0.8, p.y + Math.cos(a) * r * d, p.z + Math.sin(a) * r * 0.5 * s]; })); L.push(new THREE.SphereGeometry(0.034, seg(10), seg(8)).translate(C.x, C.y, C.z + 0.005)); }
   return join(L);
 }
+
+const ESPADA = [];
+/** A sword of the Indies fleet standing on its point, 1.2 m: [iron, bronze]. Blade of diamond section with its edge, guard with curled quillons, a ring for the knuckles, wired grip and pommel. */
+function espadaGeo(few) {
+  if (ESPADA[+few]) return ESPADA[+few]; const p = [], n = [], u = [], rows = [[0, 0.001], [0.05, 0.009], [0.16, 0.014], [0.55, 0.018], [0.92, 0.021]], A = new THREE.Vector3(), B = new THREE.Vector3();
+  for (let i = 0; i < rows.length - 1; i++) { const [y0, w0] = rows[i], [y1, w1] = rows[i + 1], q = (y, w) => [[w, y, 0], [0, y, 0.0042 * Math.min(1, w / 0.014)], [-w, y, 0], [0, y, -0.0042 * Math.min(1, w / 0.014)]], a = q(y0, w0), b = q(y1, w1);
+    for (let k = 0; k < 4; k++) { const l = (k + 1) % 4, t = [a[k], b[l], a[l], a[k], b[k], b[l]]; A.set(...b[l]).sub(B.set(...a[k])); const N = A.clone().cross(new THREE.Vector3(...a[l]).sub(B)).normalize(); if (N.x * (a[k][0] + a[l][0]) + N.z * (a[k][2] + a[l][2]) < 0) { N.negate(); [t[1], t[2], t[4], t[5]] = [t[2], t[1], t[5], t[4]]; } for (const v of t) { p.push(...v); n.push(N.x, N.y, N.z); u.push(v[0] * 4 + k * 0.3, v[1]); } } }
+  const blade = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2]]) blade.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
+  const wire = (P, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(q => new THREE.Vector3(...q))), few ? 6 : 12, r, few ? 3 : 5), L = [lathe([[0.001, 0.905], [0.017, 0.91], [0.021, 0.925], [0.013, 0.94], [0.0125, 0.98], [0.0155, 1.02], [0.011, 1.075], [0.012, 1.085], [0.022, 1.1], [0.026, 1.12], [0.019, 1.142], [0.007, 1.15], [0.001, 1.156]], few ? 6 : 12),
+    wire([[-0.115, 0.9, 0.012], [-0.1, 0.918, 0.004], [-0.05, 0.925, 0], [0, 0.926, 0], [0.05, 0.925, 0], [0.1, 0.932, -0.004], [0.115, 0.95, -0.012]], 0.0058), wire([[0.03, 0.926, 0], [0.066, 0.96, 0.002], [0.066, 1.04, 0.002], [0.022, 1.105, 0]], 0.0042)];
+  if (!few) { for (const s of [-1, 1]) L.push(new THREE.SphereGeometry(0.0095, 7, 5).translate(s * 0.115, s < 0 ? 0.9 : 0.95, s * -0.012), wire([[-0.03, 0.924, 0], [-0.022, 0.9, s * 0.032], [0.022, 0.9, s * 0.032], [0.03, 0.924, 0]], 0.0038)); for (let i = 0; i < 7; i++) L.push(new THREE.TorusGeometry(0.0143, 0.0016, 3, 8).rotateX(PI / 2).translate(0, 0.955 + i * 0.017, 0)); }
+  return ESPADA[+few] = [blade, join(L)];
+}
+/** Swords put away badly: `n` of them in two rows, w long, leaning towards -Z (on rails at z 0.03 and 0.35, 0.78 high, that the district puts down), and a heap of `m` thrown at [x, z]. r: a random generator. */
+export function espadas(M, w, n, m, [hx, hz], r) {
+  const L = [], put = (x, y, z, e, few) => L.push([new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(e), new THREE.Vector3(1, 1, 1)), few]), all = far => { const g = new THREE.Group(); for (const i of [0, 1]) { const o = new THREE.Mesh(mergeGeometries(L.map(([a, few]) => espadaGeo(far || few)[i].clone().applyMatrix4(a))), i ? M.bronce : M.plata); o.castShadow = o.receiveShadow = true; g.add(o); } g.name = 'espadas'; return g; };
+  for (let i = 0; i < n; i++) { const k = i % 2, a = 0.2 + (r() - 0.5) * 0.03; put(-w / 2 + 0.15 + (i + 0.5) / n * (w - 0.3), 0.012, (k ? 0.555 : 0.235) + r() * 0.012, new THREE.Euler(-a, (r() - 0.5) * 0.7, (r() - 0.5) * 0.06, 'XZY'), half() || !fine()); }
+  for (let i = 0; i < m; i++) { const q = i / m, y = 0.02 + 0.27 * q, d = 0.5 * (1 - q) * r(), a = r() * 2 * PI, yaw = r() * 2 * PI, pitch = Math.asin(Math.min(0.9, y / 0.62)) * (r() < 0.75 ? 1 : -1), c = Math.cos(pitch) * 0.6; put(hx + Math.cos(a) * d - Math.sin(yaw) * c, y - Math.sin(pitch) * 0.6, hz + Math.sin(a) * d - Math.cos(yaw) * c, new THREE.Euler(PI / 2 - pitch, yaw, r() * 0.5, 'YXZ'), true); }
+  const part = all(false); if (fine()) plainOf.set(part, { made: new Set([part, ...part.children]), make: () => all(true) }); return part;
+}

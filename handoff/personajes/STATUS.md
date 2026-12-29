@@ -3,7 +3,8 @@
 State on the branch `llavise-cuerpos`, all handed over for merging. How to work the tools: `llavise/tools/esculpir/README.md` (heads) and `llavise/tools/cuerpos/README.md` (dense set).
 
 ## What there is
-- **24 heads sculpted one by one**: the fifteen below and nine of those met on the way (Irving, Don Juan, Murillo, Valdés Leal, the water-seller, Mañara, the three weavers).
+- **New heads** (branch `llavise-caras`, 29 December): one common mesh for everybody, fitted from ICT-FaceKit (MIT) and worked by hand; replaces the 24 below one by one under the same file names. How they are made: `llavise/tools/rostros/README.md`; what the shader finds where: `CABEZAS.md`. Baked and in the game: all the named cast except Murillo and Irving, who wait for new hair (their old curls float off the new skull). Next: the thirty of the street (`tools/rostros/calle.py`).
+- **24 heads sculpted one by one** (before): the fifteen below and nine of those met on the way (Irving, Don Juan, Murillo, Valdés Leal, the water-seller, Mañara, the three weavers).
 - **A dense set** (`assets/people/hi`): real added shape, three levels of detail, finer relief. All on a computer; on a phone the lists of `tools/cuerpos/README.md`.
 - **Hands** with knuckles, tendons, creases and nails, and the skin and age of their owner. **Eyes** with a smaller iris and a glint. **Necks and collars** that rest on the shoulders.
 - **Clothes** are cut in code (`Kit` in `js/people.js`), denser when the dense set is on.

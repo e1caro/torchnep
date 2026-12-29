@@ -16,7 +16,7 @@ import { loadMap, buildReal, framed, closeStreet } from './real.js';
 import { rng } from '../core.js';
 import { fine, half } from '../fino.js';
 import { cajon } from '../cantos.js';
-import { farolGeo, encapuchado } from '../forja.js';
+import { farolGeo, encapuchado, espadas } from '../forja.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, COLD = 0xeaf0ff, WARM = 0xffb45e;
 const YW = -1.25, BED = -3.2, WALK = 4.4, WEST = -101;
@@ -125,7 +125,7 @@ export default {
     N.door('almacen', K.door({ w: 1.9, h: 2.8, t: 0.7, kind: 'studded', frame: 'piedra' }), -6, 32.2, 180, { script: true, open: true, swing: 1.5, inward: true });
     N.ground('barro', -11, 32, -1, 40, 0.01); wallRun(N, -11.2, 40.2, -0.8, 40.2, { h: 4.4, mat: 'ladrillo' }); wallRun(N, -11.2, 32.4, -11.2, 40.2, { h: 4.4, mat: 'ladrillo' }); wallRun(N, -0.8, 32.4, -0.8, 40.2, { h: 4.4, mat: 'ladrillo' }); N.box('madera', [11, 0.2, 8.4], [-6, 4.5, 36.3], 0, { nav: false });
     // ten thousand swords of the Indies fleet, none of them fit to cut butter
-    { const r = rng(9), blade = (x, z, lean, yaw) => { nput('hierro', [0.05, 1.15, 0.012], [x, 0.62, z], yaw, { tilt: [lean, 0] }); nput('bronce', [0.2, 0.03, 0.04], [x, 1.05, z + lean * 0.42], yaw); }; for (let i = 0; i < 46; i++) blade(-10.7 + (i % 23) * 0.42, i < 23 ? 39.5 : 39.2, -0.22 - r() * 0.1, r() * 20 - 10); for (let i = 0; i < 26; i++) nput('hierro', [0.05, 0.03, 1.1], [-9.6 + r() * 1.6, 0.1 + i * 0.03, 35.4 + r() * 1.4], r() * 180); N.blocker([1.8, 1.2, 1.8], [-8.9, 0.6, 36]); N.blocker([10, 1.4, 0.8], [-6, 0.7, 39.5]); }
+    N.add(espadas(M, 9.9, 46, 38, [2.9, 3.9], rng(9)), -6, 39.95, 180); { for (const z of [39.92, 39.6]) { nput('madera', [9.9, 0.075, 0.045], [-6, 0.78, z]); for (const x of [-10.9, -6, -1.1]) nput('madera', [0.07, 0.745, 0.06], [x, 0.37, z]); } for (const x of [-10.9, -6, -1.1]) nput('madera', [0.05, 0.06, 0.3], [x, 0.16, 39.76]); N.blocker([1.8, 1.2, 1.8], [-8.9, 0.6, 36]); N.blocker([10, 1.4, 0.8], [-6, 0.7, 39.5]); }
     N.add(P.candil(), -2, 36.4, 0, 0.75); N.add(P.mesa({}), -2, 36.6, 0); N.add(P.barril({}), -1.8, 38, 0);
     // roof: planks on the arches, tiles on the planks
     N.box('madera', [44.6, 0.18, 13.6], [-4, 7.75, 25.9], 0, { nav: false }); for (let i = 0; i < 4; i++) nput('teja', [44.8, 0.14, 1.9], [-4, 7.98 + i * 0.42, 20 + i * 1.75], 0, { tilt: [0.24, 0] }); for (let i = 0; i < 4; i++) nput('teja', [44.8, 0.14, 1.9], [-4, 7.98 + i * 0.42, 31.8 - i * 1.75], 0, { tilt: [-0.24, 0] });

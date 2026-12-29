@@ -46,7 +46,7 @@ const SKIN = `#ifdef PIEL
 `;
 /** Under a full head of hair the skull goes in 4 mm: the straight pieces of a ribbon cut through a round head, the more so from afar, where they are longer. */
 const SUNK = `#include <begin_vertex>
- if ( uHondo > 0.0 ) transformed -= normalize( normal ) * uHondo * smoothstep( 0.8, 0.97, textureLod( uPiel, ( uv - uCaja.xy ) / ( uCaja.zw - uCaja.xy ), 3.0 ).r );`;
+ if ( uHondo > 0.0 ) transformed -= normalize( normal ) * uHondo * smoothstep( 0.8, 0.97, textureLod( uPiel, ( uv - uCaja.xy ) / ( uCaja.zw - uCaja.xy ), 1.5 ).r );`;
 let VELLO; function vello() { // shaven hairs, a tile of some 25 mm: r where one is and how soon it shows, g its tone
   if (VELLO) return VELLO; const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); let a = 7; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.lineCap = 'round';
   for (let i = 0; i < 2600; i++) { const x = r() * n, y = r() * n, l = 7 + 13 * r(), t = (r() - 0.5) * 1.1, k = Math.floor(60 + 195 * i / 2600), q = Math.floor(255 * r()); g.strokeStyle = `rgb(${k},${q},0)`; g.lineWidth = 0.7 + 0.8 * r(); for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { if (x + dx < -30 || x + dx > n + 30 || y + dy < -30 || y + dy > n + 30) continue; g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx + t * l * 0.3, y + dy + l * 0.5, x + dx + t * l, y + dy + l); g.stroke(); } }
