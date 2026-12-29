@@ -13,7 +13,7 @@ export const REPARTO = {
   ch08b: ['acomodador', 'benitez', 'bernardo', 'eusebio', 'facundo', 'familiar', 'madeja', 'manara', 'murillo', 'ortiz', 'paqui', 'purificacion', 'valdesleal'],
   ch09: ['benitez', 'familiar', 'madeja', 'ortiz', 'paqui'],
   ch10: ['familiar', 'madeja', 'paqui', 'tiodelcandao', 'vieja'],
-  ch10b: ['benitez', 'familiar', 'madeja', 'mendigo', 'monipodio', 'nino', 'ortiz', 'paqui', 'remedios', 'seno', 'tieso', 'tiodelcandao'],
+  ch10b: ['benitez', 'cervantes', 'chiquiznaque', 'cortadillo', 'familiar', 'madeja', 'maniferro', 'mendigo', 'monipodio', 'nino', 'ortiz', 'paqui', 'pipota', 'remedios', 'rinconete', 'seno', 'tagarete', 'tieso', 'tiodelcandao'],
   ch10c: ['familiar', 'madeja', 'ortiz', 'paqui', 'vieja'],
   ch11: ['amolao', 'benitez', 'chiflo', 'familiar', 'madeja', 'maese', 'mendigo', 'nino', 'ortiz', 'paqui', 'remedios', 'seno', 'tieso', 'vieja'],
   ch12: ['abuela', 'benitez', 'blancowhite', 'encarna', 'familiar', 'inquisidor', 'madeja', 'maese', 'mendigo', 'nino', 'ortiz', 'paqui', 'remedios', 'seno', 'tieso', 'tiodelcandao'],
