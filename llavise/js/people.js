@@ -1145,6 +1145,7 @@ export function makePerson(kind, opts = {}) {
     act: act1,
     setGlow(k) { if (!glowMat) { if (!k) return; const h = meshes.find(m => m.name === 'head'); if (!h) return; if (h.material.userData.uni) { h.material.userData.uni.uGlow.value = max(0, k); return; } glowMat = h.material.clone(); glowMat.name = 'head'; glowMat.userData.glow = { value: 0 }; surface(glowMat, 'head'); h.material = glowMat; } glowMat.userData.glow.value = max(0, k); },
     dispose() { if (gone) return; gone = true; SOMBRA.suelta(shade); for (const S of SS) fire(S); mixer.stopAllAction(); mixer.uncacheRoot(body); skel.dispose(); tela?.dispose(); glowMat?.dispose(); own.forEach(m => m.dispose()); gear?.sk.dispose(); if (props) undress(props); outer.removeFromParent(); } };
+  if (gear?.lamp) C.lampAt = v => v.setFromMatrixPosition(gear.lamp.l.matrixWorld);   // where the lantern hangs now
   if (gear && /^(familiar|ortiz|benitez)$/.test(kind)) C.setAlarm = n => { S.draw = +n >= 2; if (gear.lamp) gear.lamp.level = +n || 0; };
   update(1 / 60, {}); return C;
 }
