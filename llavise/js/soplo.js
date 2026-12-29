@@ -19,13 +19,14 @@ function part(n, mat) {
 export class Soplo extends THREE.Group {
   /** n puffs of one picture and colour (p: what a SpriteMaterial takes). this.l: one thing for each, with position, scale, rotation and opacity, to be moved as a sprite is; then pon(), once a picture. */
   constructor(n, p) { super(); this.name = 'nube'; this.mat = puffs(p); this.l = Array.from({ length: n }, () => ({ position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), rotation: 0, opacity: 0, z: 0, x: 0, y: 0, w: 0, r: 0 })); this.order = [...this.l]; this.parts = []; }
-  /** Where they are now, in order for the camera of the game, and cut at whoever is among them. */
-  pon(eng) {
+  /** Where they are now, in order for the camera of the game, and cut at whoever is among them, and at each [place, radius] of cuts. */
+  pon(eng, cuts = null) {
     const cam = eng.gfx.camera; this.updateWorldMatrix(true, false); const M = this.matrixWorld, C = _v.setFromMatrixPosition(cam.matrixWorld), cx = C.x, cy = C.y, cz = C.z, big = M.getMaxScaleOnAxis(); cam.getWorldDirection(_d); let n = 0;
     // each as the camera sees it: how deep (z), where on the glass (x, y, w: its direction at one metre) and how large there (r)
     for (const s of this.l) { if (!(s.opacity > 0.0005)) { s.z = -Infinity; continue; } _v.copy(s.position).applyMatrix4(M); _v.x -= cx; _v.y -= cy; _v.z -= cz; s.z = _v.dot(_d); const k = 1 / Math.max(0.05, s.z); s.x = _v.x * k; s.y = _v.y * k; s.w = _v.z * k; s.r = 0.71 * big * Math.max(s.scale.x, s.scale.y) * k; n++; }
     this.order.sort((a, b) => b.z - a.z); HEADS.length = 0; const L = this.order, who = p => { const x = p.x - cx, y = p.y + 1 - cy, z = p.z - cz, d = x * _d.x + y * _d.y + z * _d.z; if (d < 0.2 || !n || d < L[n - 1].z || d > L[0].z) return; const k = 1 / d; for (let i = 0; i < n; i++) { const s = L[i]; if (Math.hypot(s.x - x * k, s.y - y * k, s.w - z * k) < s.r + 1.1 * k) { HEADS.push(d); return; } } };
-    if (n) { who(eng.player.vis ?? eng.player.pos); for (const a of eng.actors.list) if (!a.hidden) who(a.pos); HEADS.sort((a, b) => b - a); }
+    const veil = (p, r) => { const x = p.x - cx, y = p.y - cy, z = p.z - cz, d = x * _d.x + y * _d.y + z * _d.z; if (d < L[n - 1].z || d > L[0].z) return; const k = 1 / Math.max(0.05, d); for (let i = 0; i < n; i++) { const s = L[i]; if (d < r * 1.5 || Math.hypot(s.x - x * k, s.y - y * k, s.w - z * k) < s.r + 1.2 * r * k) { HEADS.push(d); return; } } };
+    if (n) { who(eng.player.vis ?? eng.player.pos); for (const a of eng.actors.list) if (!a.hidden) who(a.pos); if (cuts) for (const c of cuts) veil(c[0], c[1]); HEADS.sort((a, b) => b - a); }
     let i = 0, j = 0, h = 0; while (i < n) { while (h < HEADS.length && L[i].z <= HEADS[h]) h++; const to = h < HEADS.length ? HEADS[h] : -Infinity; let e = i; while (e < n && L[e].z > to) e++; this.lay(j++, i, e); i = e; } for (; j < this.parts.length; j++) this.parts[j].visible = false;
   }
   lay(j, a, b) {
