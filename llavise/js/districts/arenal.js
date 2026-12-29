@@ -162,10 +162,7 @@ export default {
     clutter(w, -21, 4.9, { n: 3, kinds: ['cesta', 'barril'], seed: 21 }); clutter(w, 1, 6.4, { n: 4, kinds: ['caja', 'cesta', 'orange'], seed: 23 }); clutter(w, 12.6, 10.4, { n: 3, kinds: ['barril', 'caja'], seed: 27 });
 
     // ---------- a ship of the Indies run, in the still water behind the mole ----------
-    { const L = 17, g = new THREE.BoxGeometry(5.4, 3.6, L, 6, 5, 16), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) / (L / 2), y = p.getY(i) / 1.8, k = (1 - Math.pow(Math.abs(t), 2.6) * (t < 0 ? 0.92 : 0.45)) * (0.72 + 0.28 * Math.min(1, y + 1)); p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) + t * t * 1.1 * Math.max(0, y)); uv.setXY(i, p.getZ(i), p.getY(i) * 1.4); } g.computeVertexNormals();
-      const s = new THREE.Group(); s.add(mesh(g, M.madera, 0, 0.6, 0), mesh(new THREE.BoxGeometry(4.2, 2.2, 3.8), M.madera, 0, 3.4, 6), mesh(new THREE.BoxGeometry(4.4, 0.2, 4.1), M.maderaClara, 0, 4.5, 6), mesh(new THREE.CylinderGeometry(0.2, 0.28, 15, 10), M.madera, 0, 8.6, -0.6), mesh(new THREE.CylinderGeometry(0.14, 0.2, 10, 8), M.madera, 0, 6.6, -5.6), mesh(new THREE.CylinderGeometry(0.1, 0.1, 9.5, 8).rotateZ(Math.PI / 2), M.madera, 0, 11.6, -0.4), mesh(new THREE.CylinderGeometry(0.34, 0.34, 9, 8).rotateZ(Math.PI / 2), M.tela, 0, 11.2, -0.4), mesh(new THREE.CylinderGeometry(0.08, 0.08, 6.4, 8).rotateZ(Math.PI / 2), M.madera, 0, 8.6, -5.4), mesh(new THREE.CylinderGeometry(0.24, 0.24, 6, 8).rotateZ(Math.PI / 2), M.tela, 0, 8.3, -5.4), mesh(new THREE.CylinderGeometry(0.1, 0.16, 6, 8).rotateX(-1.1), M.madera, 0, 3.4, -10.4));
-      for (const q of [-1, 1]) for (let i = 0; i < 4; i++) { const r = mesh(new THREE.CylinderGeometry(0.02, 0.02, 11, 4), M.cuerda, q * 1.3, 6.6, -1.6 + i * 0.7); r.rotation.z = q * 0.24; s.add(r); }
-      w.add(s, 41, -13, 6, -0.6); w.lamp([41, 5.6, -6], { intensity: 0.8, range: 8 }); }
+    w.add(P.nao(), 41, -13, 6, -0.6); for (const [p, q] of [[[38.42, 0.62, -15.42], [38.42, 1.7, -17.9]], [[38.42, 0.62, -12.58], [39.0, 1.55, -9.2]]]) w.add(P.cabo({ a: p, b: q, t: 0.028, sag: 0.16 }), 0, 0, 0, 0);   // moored to the last posts of the jetty
 
     // ---------- the little square of the Postigo del Aceite ----------
     w.ground('adoquin', 22, 8, 46, 40.6, 0.014); w.ground('adoquin', 18.6, 32, 22, 46, 0.012); 

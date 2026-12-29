@@ -8,6 +8,7 @@ import { escribe, mide, marco, gasta, nitidez } from './rotulo.js';
 import { marca } from './pegatinas.js';
 import { huella, toma, apunta } from './astc.js';
 import { llena, papeles, fardos, pila } from './libros.js';
+import { nao } from './nao.js';
 import { objetos, tono, panel, cara, esmalta, alfombra, doblada, rollo, sillarRoto, colcha, formas, cabo } from './objetos.js';
 
 const { PI, sin, cos, sqrt, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
@@ -434,6 +435,8 @@ export function makeProps(M) {
     const b = new Build(); FM.put(b, name, 0, 0, 0, 0, 0, 0, s, { step, as: Object.fromEntries(Object.entries(as).map(([k, m]) => [k, M[m] ?? m])) });
     if (solid) { if (Array.isArray(solid)) b.col(...solid, 0, solid[1] / 2, 0); else { const B = FM.size(name); if (!B.isEmpty()) b.col((B.max.x - B.min.x) * s, (B.max.y - B.min.y) * s, (B.max.z - B.min.z) * s, (B.max.x + B.min.x) / 2 * s, (B.max.y + B.min.y) / 2 * s, (B.max.z + B.min.z) / 2 * s); } } return b.group(name);
   };
+  /** The ship of the Indies run (js/nao.js), 17 m long, bow to -Z, its water at y -0.65. Not solid. */
+  P.nao = () => nao(new Build(), M, FM);
   /** One board, a x c x e, about its middle, with its edges eased (low: plain): its grain runs along it and never shows a seam. i picks its plank. */
   const tabla = (a, c, e, i = 0, r = 0.004, pw = 0.14) => {
     const g = half() || plain() ? box(a, c, e) : cuboid(a, c, e, r), U = g.attributes.uv; let m = 0.001; for (let k = 0; k < U.count; k++) m = max(m, abs(U.getX(k))); const q = min(1, 0.42 * pw / m), o = ((i * 5) % 8 + 0.5) * pw; for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * q + o, U.getY(k) + i * 0.37); return g;
