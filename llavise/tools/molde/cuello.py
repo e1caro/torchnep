@@ -1,0 +1,9 @@
+# python cuello.py [names]     under the chin the picture from the front paints shade, and beards that are not there: our own old skin comes back on the throat, in the tone of the new cheeks. Every head once (cuello.txt)
+import sys, glb, shutil, subprocess, tempfile, numpy as np; from pathlib import Path; from PIL import Image; from scipy.ndimage import gaussian_filter as G
+T = Path('cuello.txt'); did = set(T.read_text().split()) if T.exists() else set(); L = sys.argv[1:] or [f.stem for f in sorted(Path('sale/listo/hi').glob('h_*.glb')) if f.stem not in did]; OURS = Path(__import__('os').environ['LLAVISE']) / 'assets/people/hi'
+for n in L:
+    F = Path(f'sale/listo/hi/{n}.glb'); P = glb.pictures(F); im = P[[k for k in P if k.endswith('_m')][0]].convert('RGB'); o = glb.pictures(OURS / f'{n}.glb'); k = [k for k in o if k.endswith('_color')]
+    if not k: print(n, 'has no old skin'); continue
+    A = np.asarray(im, float); O = np.asarray(o[k[0]].convert('RGB').resize(im.size, Image.LANCZOS), float); s = im.size[0] / 2048; yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]] / s; W = np.clip((yy - 1050) / 80, 0, 1) * np.clip((1390 - yy) / 40, 0, 1) * np.clip((xx - 350) / 90, 0, 1) * np.clip((1135 - xx) / 90, 0, 1)
+    c = (yy > 950) & (yy < 1040) & (xx > 330) & (xx < 1150) | (yy > 1100) & (yy < 1300) & ((xx > 270) & (xx < 350) | (xx > 1135) & (xx < 1215)); g = np.median(A[c], 0) / np.maximum(np.median(O[c], 0), 1); W = (W * W * (3 - 2 * W))[..., None]; C = (A * (1 - W) + O * g * W).clip(0, 255); t = Path(tempfile.mkdtemp()) / 'c.png'; Image.fromarray((C + 0.5).astype(np.uint8)).save(t); q = t.with_suffix('.glb')
+    b = Path(f'sale/{n}_antes.glb'); b.exists() or shutil.copyfile(F, b); subprocess.run([sys.executable, 'mete.py', str(F), str(q), f'map={t}', 'q=90'], check=True, capture_output=True); shutil.copyfile(q, F); did.add(n); T.write_text(' '.join(sorted(did))); print(n, g.round(2))

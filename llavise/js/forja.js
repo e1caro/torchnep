@@ -33,12 +33,12 @@ export function farolOficio(M, sg, h, s) {
   const g = new THREE.Group(), A = farolGeo(h, s); g.name = 'farolOficio'; A.forEach((q, i) => { const m = new THREE.Mesh(q, i ? sg : M.hierro); m.castShadow = !i; if (i) m.userData.noShadow = true; g.add(m); }); return g;
 }
 
-const VS = /* glsl */`uniform vec2 dim; varying vec2 p; void main() { p = position.xy; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, d = cameraPosition - c; d.y = 0.0; d = normalize(d);
+const VS = /* glsl */`attribute vec3 pie, dim; varying vec2 p; varying float d0; void main() { p = position.xy; d0 = dim.z; vec3 c = (modelMatrix * vec4(pie, 1.0)).xyz, d = cameraPosition - c; d.y = 0.0; d = normalize(d);
   gl_Position = projectionMatrix * viewMatrix * vec4(c + vec3(d.z, 0.0, -d.x) * position.x * dim.x + vec3(0.0, position.y * dim.y, 0.0), 1.0); }`;
-const FS = /* glsl */`uniform float t; varying vec2 p;
+const FS = /* glsl */`uniform float t; varying vec2 p; varying float d0;
 float h(vec2 q) { q = fract(q * vec2(0.1031, 0.1130)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }
 float n(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
-void main() { float x = p.x * 2.0, y = p.y; vec2 q = vec2(x * 1.9, y * 1.25 - t * 1.25);
+void main() { float x = p.x * 2.0, y = p.y; vec2 q = vec2(x * 1.9, y * 1.25 - (t + d0) * 1.25);
   float w = n(q * 1.3 + 40.0) - 0.5; x += w * 0.75 * y; q.x += w * 0.8;                                      // the whole of it leans one way and the other
   float f = n(q * 2.0) * 0.55 + n(q * 4.3 + 7.0) * 0.3 + n(q * 9.1 + 3.0) * 0.15;
   float body = 1.0 - x * x * (1.5 + 3.4 * y) - y * 1.05 + (f - 0.5) * (0.5 + 2.3 * y);                        // wide at the bed, torn into tongues above
@@ -47,9 +47,15 @@ void main() { float x = p.x * 2.0, y = p.y; vec2 q = vec2(x * 1.9, y * 1.25 - t 
   gl_FragColor = vec4(c * e, e * 0.55); }`;
 /** A fire w wide and h high that always looks at whoever looks at it; its foot is at y 0. */
 export function fuego(w, h) {
-  const g = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), t0 = dice(w * 9, h * 7, 1) * 50; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h / 2, 0), Math.max(w, h));
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'fuego', transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { t: { value: 0 }, dim: { value: new THREE.Vector2(w, h) } }, vertexShader: VS, fragmentShader: FS }));
-  m.material.userData.own = true; m.userData.dynamic = true; m.userData.noShadow = true; m.castShadow = false; m.onBeforeRender = () => { m.material.uniforms.t.value = t0 + performance.now() / 1000 % 3600; m.material.uniformsNeedUpdate = true; }; return m;
+  const g = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), t0 = dice(w * 9, h * 7, 1) * 50; g.setAttribute('pie', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('dim', new THREE.BufferAttribute(new Float32Array([w, h, t0, w, h, t0, w, h, t0, w, h, t0]), 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h / 2, 0), Math.max(w, h));
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'fuego', transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { t: { value: 0 } }, vertexShader: VS, fragmentShader: FS }));
+  m.material.userData.own = true; m.userData.dynamic = true; m.userData.noShadow = true; m.castShadow = false; m.onBeforeRender = () => { m.material.uniforms.t.value = performance.now() / 1000 % 3600; m.material.uniformsNeedUpdate = true; }; return m;
+}
+/** Fires that stay where they are and that nobody puts out, as one: one order for all of them. They leave the place where they hung; the one that comes back goes into root. */
+export function hoguera(fires, root) {
+  const at = fires.map(f => { f.updateWorldMatrix(true, false); return root.worldToLocal(f.getWorldPosition(new THREE.Vector3())); }), mid = at.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(at.length), m = fires[0], n = fires.length, P = [], N = [], U = [], F = [], D = [], I = []; let r = 0;
+  fires.forEach((f, i) => { const A = f.geometry.attributes, k = f.getWorldScale(new THREE.Vector3()).x, c = at[i].clone().sub(mid); r = Math.max(r, c.length() + 1.5 * k * Math.max(A.dim.getX(0), A.dim.getY(0))); P.push(...A.position.array); N.push(...A.normal.array); U.push(...A.uv.array); for (let j = 0; j < 4; j++) { F.push(c.x, c.y, c.z); D.push(A.dim.getX(j), A.dim.getY(j), A.dim.getZ(j) + i * 7.3); } I.push(...[...f.geometry.index.array].map(v => v + i * 4)); f.removeFromParent(); });
+  const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['pie', F, 3], ['dim', D, 3]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), s)); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); m.geometry = g; m.position.copy(mid); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.name = 'llamas'; root.add(m); return m;
 }
 
 /** The iron of a brazier: a bowl with a rolled rim, a ring that ties the three legs, and curled feet. */

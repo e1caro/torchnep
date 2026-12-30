@@ -1,0 +1,4 @@
+// node gris.mjs fotos out name,name [size]   the four views of each, on grey, one file each
+import { chromium } from '../../node_modules/playwright/index.mjs'; import fs from 'fs'; const [a, o, names, n = '1536'] = process.argv.slice(2), br = await chromium.launch(), p = await br.newPage(); fs.mkdirSync(o, { recursive: true });
+for (const w of names.split(',')) for (const k of ['front', 'left', 'back', 'right']) { const r = await p.evaluate(async ([u, n]) => { const i = new Image(); i.src = u; await i.decode(); const v = document.createElement('canvas'); v.width = v.height = n; const x = v.getContext('2d'); x.fillStyle = '#b4b4b4'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, n, n); return v.toDataURL('image/png'); }, ['data:image/png;base64,' + fs.readFileSync(`${a}/${w}_${k}.png`).toString('base64'), +n]); fs.writeFileSync(`${o}/${w}_${k}.png`, Buffer.from(r.split(',')[1], 'base64')); }
+await br.close();

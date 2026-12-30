@@ -376,13 +376,13 @@ and commit what it leaves. It makes again only what has changed. A picture (WebP
 On the lowest setting the still world is not drawn as on the others (`js/lote.js`), but from a list worked out beforehand: `assets/llano/<place>.bin`, read by `js/llano.js`. For each spot of 4 m where the camera can be, it says which bunches of some 30 triangles are seen from there,
 in one of four measures (within 4 m, 12 m, 28 m, and beyond: strayed at most 8, 18, 45 and 80 mm from the shape). A street of 1.3 million triangles is then 15 to 60 thousand in the picture, in as many orders as there are teams of materials (`js/llanas.js`).
 It also says which boxes of air (3 m) are seen from each spot: `world.llano.sees(x, y, z, r)` is false when walls hide a point from the camera. Loose things that nobody can see are not drawn (`shows`, used in `js/lote.js`).
-The file holds no shapes, only which corners and triangles of the pieces are used: the game builds the place as always. It carries a number made from the counts of all the pieces. If something that stands still was built, moved to another cell or taken away, the number does not fit, the console says so,
-and that place is drawn in the old way: right, but five to ten times heavier. Something only moved a little is not noticed by the number, and may be hidden from where it should be seen. So after touching a place:
+The file holds no shapes, only which corners and triangles of the pieces are used: the game builds the place as always. It knows each piece by a mark, made from its material, its counts and where three of its corners lie (to 2 cm). A piece that is new or was moved is drawn in the old way beside the list, and the console says so;
+when more than one in twenty do not fit, the whole list is refused and the place is drawn in the old way: right, but five to ten times heavier. What was taken away may leave a hole where it hid something. So after touching a place (a new one: `handoff/rendimiento/LISTAS.md`):
 
-    node tools/llano.mjs ch01 ch03      # the chapters that play there; BASE=address of the served game; three to five minutes each on a good card. --check says which files are out of date
+    node tools/llano.mjs ch01 ch03      # the chapters that play there; BASE=address of the served game; 3 to 25 minutes each on a good card. --check says which files are out of date
 
 It needs Python with numpy and the meshoptimizer library that comes in Blender (`BLENDER=` its folder). It plays nothing: cameras of the story that stand where nobody can walk are listed in `tools/llano/ojos/<place>.json` (`world.llano.lost` has those that a run found; `prueba.py` says how much of the picture is missing from places that were not looked from).
-A bar or a slat never strays by so much that it is gone; in a very full spot (over 85 thousand triangles all round) the least seen of the small things are left out.
+A bar or a slat never strays by so much that it is gone; in a very full spot (over 85 thousand triangles all round) the least seen of the small things are left out. What glows (a paper lantern, a flame) is kept however small it is.
 Loose things (doors, lanterns, pots) have a plain shape too, from 8 m on: `js/aleja.js` makes it at the start. And on this setting no wall loads its relief or its shine (`flat` in `js/mats.js`), since `js/llanas.js` shows neither.
 `?llano=0` puts it off. A place where rays are cast on what is drawn (`w.keepShapes`, ch12) does without it.
 

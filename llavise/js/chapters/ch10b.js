@@ -121,7 +121,7 @@ function linterna(g) {
 const CH = (dx, dz, yaw = null) => P(WX + dx, WZ + dz, yaw, DEEP);
 /** Every beggar of the city that fits, on folding chairs. */
 function cabildo(g) {
-  const L = H(g).sillas, n = low() ? 12 : 21, Y = DEEP; let k = 0; const at = i => { const s = L[i]; return P(s.x, s.z, s.yaw, Y); }, sit = (id, kind, i, o) => { const a = g.actor(id) ?? g.spawn(id, kind, at(i), { fixed: true, pose: 'sit', ...o }); carril(g, a).teleport(at(i)); a.teleport(at(i), at(i).yaw); a.faceTo = at(i).yaw; a.setPose('sit'); return a; };
+  const L = H(g).sillas, n = low() ? 12 : 21, Y = DEEP; let k = 0; const at = i => { const s = L[i]; return P(s.x, s.z, s.yaw, Y); }, sit = (id, kind, i, o) => { const a = g.actor(id) ?? g.spawn(id, kind, at(i), { fixed: true, pose: 'sit', ...o }); a.o.silla = true; a.solid = false; carril(g, a).teleport(at(i)); a.teleport(at(i), at(i).yaw); a.faceTo = at(i).yaw; a.setPose('sit'); return a; };
   sit('nino', 'nino', 2, { name: 'El Niño' }); sit('remedios', 'remedios', 14, { name: 'La Remedios' }); sit('seno', 'seno', 13, { name: 'La Seño' }); k = 3;
   const SEM = [103, 5, 16, 27, 60, 71, 125, 37, 49, 82, 93, 115, 136, 148, 159, 170, 181, 193, 204, 214, 226], order = [0, 1, 12, 3, 15, 4, 16, 5, 17, 6, 18, 7, 19, 8, 20, 9, 21, 10, 22, 11, 23];
   for (let i = 0; i < order.length && k < n; i++, k++) { const m = i % 3 === 2, id = 'pobre' + i; sit(id, m ? 'mendigo' : 'folk', order[i], m ? { seed: i, name: 'Uno que pide' } : { seed: SEM[i], name: 'Uno que pide' }); }

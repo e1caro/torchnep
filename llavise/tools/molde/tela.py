@@ -1,0 +1,27 @@
+# python tela.py pin_dir/piece garment.glb out.png [keep=0.85]    the colour of a garment from the improved pictures: the light taken out, our own hue (keep: how much of it), what is no cloth of that zone (a hand, a patch sewn over it) left out, and what no picture sees made from the seen cloth of the same zone
+import sys, json, numpy as np, cv2; sys.path.insert(0, '.'); import glb
+from PIL import Image
+from scipy import ndimage as nd
+pin, src, out = sys.argv[1:4]; o = dict(x.split('=') for x in sys.argv[4:]); keep, N = float(o.get('keep', 0.85)), 2048; u = lambda f: np.fromfile(f, np.uint16).reshape(N, N, 4).astype(np.float32) / 65535
+srgb = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, None) ** (1 / 2.4) - 0.055); lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4); G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s); Y = np.float32([0.2126, 0.7152, 0.0722])
+n, r, l, p = (u(f'{pin}_{k}.u16') for k in ('new', 'raw', 'luz', 'pos')); J, _ = glb.read(src); telas = J['meshes'][0]['extras']['telas']; g = json.load(open(pin + '_geo.json'))
+uv, zo, ix = np.float32(g['uv'][1]).reshape(-1, 2), (np.float32(g['prenda'][1]).reshape(-1, g['prenda'][0])[:, 2] * 15.9375).astype(int), np.int64(g['index']).reshape(-1, 3)
+Z = np.full((N, N), -1, np.int16); pts = np.round((uv[ix] * N - 0.5) * 16).astype(np.int32); zt = np.median(zo[ix], 1).astype(int)
+for t, z in zip(pts, zt): cv2.fillConvexPoly(Z, t, int(z), 8, 4)
+V = np.float32(g['position'][1]).reshape(-1, 3)[ix]; area = np.bincount(zt, np.linalg.norm(np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), axis=1) / 2, 16)      # m2 of each cloth
+rel, flat, own = 'rel' in o, [], glb.pictures(src) if 'baseColorTexture' in J['materials'][0].get('pbrMetallicRoughness', {}) else None; AIM = np.zeros((N, N, 3), np.float32); BAD = np.zeros((N, N), bool)
+ins = p[..., 3] > 0.5; far = nd.distance_transform_edt(Z < 0, return_distances=False, return_indices=True); Z = Z[far[0], far[1]]
+w0 = np.clip(n[..., 3] * 4 / 0.05, 0, 1) * ins; n, r, l = n[..., :3], r[..., :3], l[..., :3]; m = w0 > 0.5; sh = np.maximum(l @ Y, 0.02) / 0.5; sh /= np.median(sh[m]); A, O = n / sh[..., None], r / sh[..., None]; C, W = np.zeros_like(A), np.zeros((N, N), np.float32); rng = np.random.default_rng(1)
+for z in np.unique(Z):
+    t, on = telas[z] if z < len(telas) else telas[0], Z == z; aim = lin(np.float32([int(t['color'][i:i + 2], 16) / 255 for i in (0, 2, 4)])); AIM[on] = np.maximum(aim, 0.004); q = on & (w0 > 0.6)
+    if q.sum() < 400 or (w0 > 0.6)[on & ins].mean() < (0.05 if rel else 0.3) or str(z) in o.get('no', '').split(',') or t.get('metal') or (rel and area[z] < 0.012): C[on] = aim; flat.append(int(z)); print(z, t['tela'], t['color'], f'{area[z]:.3f} m2', 'left as it was'); continue
+    c, co = np.median(A[q], 0), np.median(O[q], 0); lum, h = A @ Y, A / (A.sum(-1, keepdims=True) + 1e-5); d = np.abs(h - c / c.sum()).sum(-1); lr = lum / (c @ Y); bad = on & (w0 > 0.3) & ((d > (0.2 if t['tela'] != 'saten' else 0.12)) | (lr < 0.3) | (lr > 2.6)); bad = nd.binary_dilation(nd.binary_opening(bad, iterations=1), iterations=7); BAD |= bad & on & (w0 > 0.5)
+    w = w0 * on * ~bad; w = np.minimum(w, np.clip(nd.distance_transform_edt(w > 0.02) / 8, 0, 1)); k = lambda a, s: cv2.GaussianBlur(a * (w[..., None] if a.ndim == 3 else w), (0, 0), s) / ((G(w, s) + 1e-4)[..., None] if a.ndim == 3 else G(w, s) + 1e-4)
+    big = k(A, 70); a = A * (np.clip(c / np.maximum(big, 1e-3), 0.4, 2.5) ** 0.75) * (aim / np.maximum(c, 1e-3)) ** keep; a *= (aim @ Y) ** 0.9 * (c @ Y) ** 0.1 / max(np.median((a @ Y)[q & (w > 0.5)]), 1e-3)      # evenly lit, and our own colour as its middle
+    mid = np.median(a[w > 0.5], 0) if (w > 0.5).any() else aim; C += np.where(on[..., None], a * w[..., None] + mid * (1 - w[..., None]), 0); W += w; print(z, t['tela'], t['color'], 'seen', round(float((w > 0.5)[on & ins].mean()), 3), 'left out', round(float(bad[on & ins].mean()), 3), 'colour', mid.round(3), 'ours', aim.round(3))
+if rel:      # not the colour itself but how much lighter, darker, warmer or colder than the cloth's own: for garments that others wear in other colours. The middle is 0.35
+    R = np.clip(C / AIM, 0.25, 2.8); L = (R @ Y)[..., None]; H = R / np.maximum(L, 1e-3); R = L ** 0.9 * np.clip(H, 0.75, 1.33) ** 0.6; C = R * 0.35
+if own and not rel:      # its dye is drawn: that stays, with the wear of the picture over it
+    d = [v for k, v in own.items() if k.endswith('_c') or k.endswith('_m') or k.endswith('tinte')] or [own[k] for k in own if not k.endswith(('_n', '_ao'))]; D = np.asarray(d[0].convert('RGBA').resize((N, N), Image.LANCZOS), np.float32) / 255
+    g2 = lambda v, s: G(v * w0, s) / (G(w0, s) + 1e-4); la, lo = A @ Y, O @ Y; q = (la / np.maximum(g2(la, 14), 1e-3)) / np.maximum(lo / np.maximum(g2(lo, 14), 1e-3), 0.3); q = np.clip(q, 0.6, 1.5) ** 0.85; q = 1 + (G(q, 0.8) - 1) * np.clip(G(cv2.erode((w0 > 0.6).astype(np.float32), np.ones((5, 5))), 4), 0, 1); C = lin(D[..., :3]) * q[..., None]
+a = (srgb(C).clip(0, 1) * 255 + 0.5).astype(np.uint8); a = np.dstack([a, (D[..., 3] * 255 + 0.5).astype(np.uint8)]) if own and not rel else a; Image.fromarray(a).save(out); cv2.imwrite(pin + '_malo.png', BAD.astype(np.uint8) * 255); json.dump({'flat': flat, 'area': [0 if i < len(telas) and telas[i]['tela'] in ('saten', 'seda', 'raso') else round(float(x), 4) for i, x in enumerate(area)]}, open(pin + '_z.json', 'w')); cv2.imwrite(pin + '_zonas.png', (Z * 40 + 20).astype(np.uint8)); np.save(pin + '_W.npy', (W * 255).astype(np.uint8))
