@@ -40,6 +40,7 @@ Four pictures leave a good part of a cloak or a skirt unseen, and a flat patch b
 
 - `ligera.py in.glb out.glb [m=78] [n=70]` packs the big pictures of a garment again (colour `m`, relief `n`) and leaves the rest. Use it after `rellena.py`: with weave everywhere the file weighs three times more, and this brings it nearly back. The phone copies are not filled.
 - `dif.py` tells which garments of `sale/listo` are no longer the picture that came out of the chain (washed by hand), so that nobody writes over them.
+- `remienda.py <garment> <old .glb> <clean box> <box> …` takes away what the photograph invented on a cloth (a belt, stitches, a ripple): those boxes get the weave of the clean box and the relief the garment had before.
 - A new head in `assets/people/hi/` is not drawn until it is in `lista.json`: `node tools/cuerpos/lista.mjs assets/people/hi`.
 
 ## Lids and foreheads

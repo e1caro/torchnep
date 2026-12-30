@@ -8,7 +8,7 @@ import json, os, shutil, subprocess, sys, time, urllib.request, urllib.error, uu
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SHOP = Path(r"C:\Users\javic\Apps\llavise-taller\pixal")
+SHOP = Path.home() / "Apps/llavise-taller/pixal"
 COMFY = SHOP / "comfy" / "ComfyUI_windows_portable"
 PORT = 8192
 URL = f"http://127.0.0.1:{PORT}"

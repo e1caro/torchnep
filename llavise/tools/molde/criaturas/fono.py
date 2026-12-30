@@ -2,7 +2,7 @@
 import sys, os, json, struct, io, subprocess as sp, numpy as np, cv2, telas
 from PIL import Image; from scipy.spatial import cKDTree; import pule
 ZOOM = {'cabeza': 1.7, 'mano': 1.15, 'joya': 0.75, 'cuello': 0.8, 'escudo': 0.8}      # what is looked at most gets more triangles and more of the picture. Every part also stands 10 m beside the one before while it is worked on, so that none takes the colour of another
-BLENDER = 'C:/Users/javic/Apps/Blender-5.3.1/blender.exe'; name, want, T = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 14000, int(sys.argv[3]) if len(sys.argv) > 3 else 1024
+BLENDER = str(Path.home() / 'Apps/Blender-5.3.1/blender.exe'); name, want, T = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 14000, int(sys.argv[3]) if len(sys.argv) > 3 else 1024
 b = open(f'hecho/{name}.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J, B = json.loads(b[20:20 + n]), b[20 + n + 8:]; TY = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 def acc(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); c = NC[a['type']]; return np.frombuffer(B, TY[a['componentType']], a['count'] * c, o).reshape(-1, c)
 def img(i): v = J['bufferViews'][J['images'][J['textures'][i]['source']]['bufferView']]; o = v.get('byteOffset', 0); return np.array(Image.open(io.BytesIO(B[o:o + v['byteLength']])).convert('RGB')).astype(np.float32)
