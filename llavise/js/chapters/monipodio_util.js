@@ -34,6 +34,17 @@ function miembro(root, S, N, at, codo, puno = 0) {
   if (puno) for (const D of B[S + 'd'] ??= [1, 2, 3, 4].flatMap(f => ['', '1', '2'].map(j => root.getObjectByName(`Bip01_${S}_Finger${f}${j}`))).filter(Boolean)) D.quaternion.multiply(_dq.setFromAxisAngle(_k.set(0, 0, 1), puno));
 }
 export const mano = (root, S, at, codo = [S === 'L' ? 0.8 : -0.8, -0.6, -0.4], puno = 0.5) => miembro(root, S, ['UpperArm', 'Forearm', 'Hand'], at, codo, puno);
+const _x = V(), _y = V(), _z = V(), _p = V(), _w = V(), _m4 = new THREE.Matrix4(), _hq = new THREE.Quaternion();
+/** A fist closed round a stick that goes through `at` in the direction `eje` (both of the figure): the wrist stays beside the stick, the stick passes along the palm under the fingers, thumb upwards. */
+export function empuna(root, S, at, eje, codo, puno = 0.95) {
+  const B = root.huesos ??= {}, [H, A, D] = B[S + 'e'] ??= ['Hand', 'Finger1', 'Finger4'].map(n => root.getObjectByName(`Bip01_${S}_${n}`)); if (!H) return; mano(root, S, at, codo, 0);
+  _z.set(...eje).transformDirection(root.matrixWorld).multiplyScalar(Math.sign(A.position.z - D.position.z) || 1); root.localToWorld(_p.set(...at));
+  for (let i = 0; i < 3; i++) {      // where the wrist goes depends on how the forearm comes, and the other way round
+    H.updateWorldMatrix(true, false); _x.setFromMatrixPosition(H.matrixWorld).sub(_w.setFromMatrixPosition(H.parent.matrixWorld)); _x.addScaledVector(_z, -_x.dot(_z)).normalize(); _y.crossVectors(_z, _x);
+    const k = H.matrixWorld.getMaxScaleOnAxis(); _w.copy(_p).addScaledVector(_x, -0.088 * k).addScaledVector(_y, -0.027 * k); root.worldToLocal(_w); mano(root, S, [_w.x, _w.y, _w.z], codo, 0);
+  }
+  H.parent.getWorldQuaternion(_pq); H.quaternion.copy(_pq.invert()).multiply(_hq.setFromRotationMatrix(_m4.makeBasis(_x, _y, _z))); mano(root, S, [_w.x, _w.y, _w.z], codo, puno);
+}
 export const pie = (root, S, at, rodilla = [0, 0.2, 1]) => miembro(root, S, ['Thigh', 'Calf', 'Foot'], at, rodilla);
 /** From now on, after every step of the figure: fn(root, dt). null: its own ways again. Works for her too. */
 export const manos = (a, fn) => { if (!a) return; const C = a.char; if (!C.manos) { const own = C.update; C.update = (dt, s) => { own.call(C, dt, s); C.manos.fn?.(C.root, dt); }; C.manos = {}; } C.manos.fn = fn; };
@@ -126,10 +137,10 @@ export function fregona(g, a) {
   if (a.fregona) return a.fregona; const m = g.world.handles.cosas.free('fregona'), F = V(-0.4, 0.02, 0.32), T = V(-0.36, 1.2, 0.28), f = V(), t = V(), ax = V(), S = a.fregona = { m, modo: null, friega: true, u: Math.random() * 6 }; a.char.root.add(m); let was = 0;
   S.fn = (R, dt) => {
     if (S.modo === 'suelta') return; const st = g.eng.story.live, talk = a.talk || (st && !st.free), go = a.speed > 0.25, modo = S.modo ?? (go ? 'lleva' : S.friega && !talk ? 'friega' : 'planta'); let two = false;
-    if (modo === 'friega') { S.u += dt * 2.0; const s = sin(S.u); f.set(s * 0.5, 0.03, 0.8 + 0.1 * cos(S.u * 2)); t.set(0.05 + s * 0.12, 1.06, 0.36); two = true; if (s > 0.9 && was <= 0.9 && g.player.pos.distanceTo(a.pos) < 11) g.sfx('step_water', a.pos, { vol: 0.28 }); was = s; }
-    else if (modo === 'lleva') { f.set(-0.36, 0.3, 0.62); t.set(-0.31, 1.18, 0.12); } else if (modo === 'alto') { f.set(-0.52, 1.02, 0.62); t.set(-0.2, 1.86, 0.2); } else { f.set(-0.44, 0.02, 0.34); t.set(-0.38, 1.2, 0.26); }
+    if (modo === 'friega') { S.u += dt * 2.0; const s = sin(S.u); f.set(s * 0.5, 0.03, 0.8 + 0.1 * cos(S.u * 2)); t.set(0.05 + s * 0.12, 1.06, 0.42); two = true; if (s > 0.9 && was <= 0.9 && g.player.pos.distanceTo(a.pos) < 11) g.sfx('step_water', a.pos, { vol: 0.28 }); was = s; }
+    else if (modo === 'lleva') { f.set(-0.38, 0.22, 0.58); t.set(-0.36, 1.2, 0.27); } else if (modo === 'alto') { f.set(-0.60, 1.05, 0.62); t.set(-0.46, 1.86, 0.2); } else { f.set(-0.44, 0.02, 0.34); t.set(-0.38, 1.2, 0.26); }
     const k = dt > 0 ? 1 - Math.exp(-dt * (modo === 'friega' ? 14 : 7)) : 1; F.lerp(f, k); T.lerp(t, k); ax.subVectors(T, F).normalize(); m.position.copy(F).addScaledVector(ax, 1.165); m.quaternion.setFromUnitVectors(UP, ax); const h = q => [F.x + ax.x * q, F.y + ax.y * q, F.z + ax.z * q];
-    mano(R, 'R', h(two ? 1.24 : 1.1), [-0.9, -0.5, -0.5], 0.75); if (two) mano(R, 'L', h(0.84), [0.9, -0.5, -0.3], 0.75);
+    const e = [ax.x, ax.y, ax.z]; empuna(R, 'R', h(two ? 1.42 : modo === 'alto' ? 0.98 : 1.16), e, [-0.9, -0.5, -0.5]); if (two) empuna(R, 'L', h(1.15), e, [0.9, -0.5, -0.3]);
   }; manos(a, S.fn);
   return S;
 }
