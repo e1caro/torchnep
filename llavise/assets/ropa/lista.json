@@ -10,7 +10,7 @@
   "brazo": ["hermano_capa"],
   "tapa": {"acomodador_pantalon": ["Thigh", "Calf", "Pelvis"], "acomodador_chaqueta": ["Pelvis", "Spine", "UpperArm", "Clavicle", "Forearm"], "gentem_chandal": ["Spine", "UpperArm", "Clavicle", "Forearm", "Pelvis>0.950", "Thigh>0.950"], "gentem_saya": ["Thigh", "Calf>0.15", "Pelvis", "Spine", "UpperArm", "Forearm"], "gentef_chandal": ["Spine", "UpperArm", "Clavicle", "Forearm", "Pelvis>0.925", "Thigh>0.925"], "gentef_florida": ["Thigh>0.52"], "gentef_saya": ["Thigh", "Calf>0.15", "Pelvis", "Spine", "UpperArm", "Forearm"], "gentem_frac": ["UpperArm", "Forearm"], "gentef_cuadros": ["Thigh", "Calf>0.20"], "gentem_casaca": ["UpperArm", "Forearm"], "gentem_guardapolvo": ["UpperArm", "Forearm"], "gentef_casaca": ["UpperArm", "Forearm"], "gentef_guardapolvo": ["UpperArm", "Forearm"], "canario_pantalon": ["Thigh", "Calf", "Pelvis"], "canario_jersey": ["Pelvis", "Spine", "UpperArm", "Clavicle", "Forearm", "Neck"], "portero_pantalon": ["Thigh", "Calf", "Pelvis"], "portero_sudadera": ["Pelvis", "Spine", "UpperArm", "Clavicle", "Forearm", "Neck", "Head"], "penas": ["Thigh", "Calf", "Foot", "Pelvis"], "penas_ropilla": ["Pelvis", "Spine", "UpperArm", "Clavicle", "Forearm"], "irving": ["Thigh", "Calf"], "tieso": ["Thigh", "Calf"], "amolao": ["Thigh", "Calf"], "fraile": ["Thigh", "Pelvis", "Spine", "UpperArm", "Forearm"], "gentem_listas": ["Thigh", "Calf>0.15", "Pelvis", "Spine", "UpperArm"], "gentef_listas": ["Thigh", "Calf>0.15", "Pelvis", "Spine", "UpperArm"], "gentem_sayo": ["Thigh>0.54", "Calf>0.54", "Pelvis", "Spine", "UpperArm", "Forearm"], "gentef_sayo": ["Thigh>0.52", "Calf>0.52", "Pelvis", "Spine", "UpperArm", "Forearm"], "sereno_abrigo": ["Spine", "Pelvis", "Thigh", "Calf", "UpperArm", "Clavicle", "Forearm"], "donjuan": ["Forearm"], "maese": ["Forearm"], "manara": ["Forearm"], "valdes": ["Forearm"], "murillo_bata": ["Forearm"], "irving_abrigo": ["Forearm"], "tieso_abrigo": ["Forearm"], "amolao_abrigo": ["Forearm"], "tejedor": ["Thigh", "Calf"], "tejedor_saya": ["Forearm"], "tejedora": ["Forearm", "UpperArm", "Clavicle", "Spine+", "Spine1", "Spine2", "Neck"], "tejedora_falda": ["Pelvis+", "Thigh", "Calf"], "madeja_pantalon": ["Pelvis", "Thigh", "Calf", "Foot"], "madeja_camisa": ["Spine", "Neck"], "madeja_tunica": ["Clavicle", "UpperArm", "Forearm"], "vieja": ["Pelvis", "Thigh", "Calf", "Spine", "Clavicle", "UpperArm", "Forearm", "Neck"], "fraila": ["Pelvis", "Thigh", "Calf", "Spine", "Clavicle", "UpperArm", "Neck"], "espe_ropa": ["Thigh"], "espe_chaqueta": ["Forearm", "UpperArm", "Clavicle", "Spine"], "seno_blusa": ["Forearm", "UpperArm", "Clavicle", "Spine", "Neck", "Head"], "seno_falda": ["Pelvis", "Thigh", "Calf"], "chiflo_pantalon": ["Pelvis", "Thigh", "Calf", "Foot"], "chiflo_camiseta": ["Forearm", "UpperArm", "Clavicle", "Spine", "Neck", "Head"], "nino_pantalon": ["Pelvis", "Thigh", "Calf", "Foot"], "nino_blusa": ["Forearm", "UpperArm", "Clavicle", "Spine", "Neck", "Head"], "encarna_pijama": ["Thigh", "Calf"], "encarna_bata": ["Forearm", "UpperArm", "Clavicle", "Spine", "Neck", "Head", "Pelvis"]},
   "colgada": ["gentem_sago", "gentef_sago", "gentef_manton", "gentem_picos", "gentef_picos", "gentem_toquilla", "gentef_toquilla", "gentem_capa", "gentef_capa"],
-  "cerca": {"gentem_toquilla": [-0.08, 1.7], "gentem_chandal": [-0.03, 1.25], "gentem_sago": [-0.09, 1.7], "gentem_picos": [-0.06, 1.7], "gentem_saya": [-0.03, 1.7], "gentef_chandal": [-0.03, 1.25], "gentef_toquilla": [-0.08, 1.7], "gentef_florida": [-0.02, 1.7], "gentef_sago": [-0.09, 1.7], "gentef_picos": [-0.06, 1.7], "gentef_saya": [-0.03, 1.7], "gentem_frac": [-0.03, 1.7], "gentef_cuadros": [-0.02, 1.7], "gentef_manton": [-0.07, 1.7], "gentem_casaca": [-0.03, 1.7], "gentem_guardapolvo": [-0.03, 1.7], "gentef_casaca": [-0.03, 1.7], "gentef_guardapolvo": [-0.03, 1.7], "gentem_listas": [-0.03, 1.7], "gentef_listas": [-0.03, 1.7], "gentem_sayo": [-0.04, 1.7], "gentef_sayo": [-0.04, 1.7], "gentem_capa": [-0.09, 1.7], "gentef_capa": [-0.09, 1.7], "gentem_faldeta": [-0.02, 1.7], "gentef_faldeta": [-0.02, 1.7]},
+  "cerca": {"gentem_toquilla": [-0.08, 1.7], "gentem_chandal": [-0.03, 1.25], "gentem_sago": [-0.075, 1.7], "gentem_picos": [-0.045, 1.7], "gentem_saya": [-0.01, 1.7], "gentef_chandal": [-0.03, 1.25], "gentef_toquilla": [-0.08, 1.7], "gentef_florida": [-0.02, 1.7], "gentef_sago": [-0.065, 1.7], "gentef_picos": [-0.045, 1.7], "gentef_saya": [-0.01, 1.7], "gentem_frac": [-0.03, 1.7], "gentef_cuadros": [-0.02, 1.7], "gentef_manton": [-0.07, 1.7], "gentem_casaca": [-0.03, 1.7], "gentem_guardapolvo": [-0.03, 1.7], "gentef_casaca": [-0.05, 1.7], "gentef_guardapolvo": [-0.07, 1.7], "gentem_listas": [-0.03, 1.7], "gentef_listas": [-0.03, 1.7], "gentem_sayo": [-0.03, 1.7], "gentef_sayo": [-0.02, 1.7], "gentem_capa": [-0.09, 1.7], "gentef_capa": [-0.09, 1.7], "gentem_faldeta": [-0.02, 1.7], "gentef_faldeta": [-0.02, 1.7]},
   "espe": ["espe_ropa", "espe_chaqueta"],
  "ortiz": ["ortiz_sotana", "ortiz_faja", "ortiz_manteo", ["ortiz_muceta", ["7f1c20"]]],
  "familiar": [["ortiz_sotana", ["7d1216"]], "ortiz_faja", "oficial_muceta"],
@@ -33,7 +33,7 @@
  "sereno": ["sereno", "sereno_abrigo", "sereno_capa"],
  "irving": ["irving", "irving_abrigo"],
  "folkfraile": ["fraile", "fraile_capa"],
- "folk5m": ["gentem_casaca"], "folk7m": ["gentem_guardapolvo"], "folk1m": ["gentem_sayo", "gentem_capa"], "folk4m": ["gentem_faldeta", "gentem_capa"], "folk2m": ["gentem_listas"], "folk2f": ["gentef_listas"], "folk1f": ["gentef_sayo", "gentef_capa"], "folk4f": ["gentef_faldeta", "gentef_capa"],
+ "folk6f": ["gentef_cuadros", "gentef_manton"], "folk6m": ["gentem_frac"], "folk3f": ["gentef_saya", "gentef_picos"], "folk0f": ["gentef_sayo", "gentef_sago"], "folk10f": ["gentef_florida", "gentef_toquilla"], "folk9f": ["gentef_chandal"], "folk3m": ["gentem_saya", "gentem_picos"], "folk0m": ["gentem_sayo", "gentem_sago"], "folk9m": ["gentem_chandal"], "folk10m": ["gentem_toquilla"], "folk5m": ["gentem_casaca"], "folk5f": ["gentef_casaca"], "folk7m": ["gentem_guardapolvo"], "folk1m": ["gentem_sayo", "gentem_capa"], "folk4m": ["gentem_faldeta", "gentem_capa"], "folk2m": ["gentem_listas"], "folk2f": ["gentef_listas"], "folk1f": ["gentef_sayo", "gentef_capa"], "folk4f": ["gentef_faldeta", "gentef_capa"],
  "tieso": ["tieso", "tieso_abrigo"],
  "amolao": ["amolao", "amolao_abrigo"],
  "seno": ["seno_piernas", "seno_blusa", "seno_falda", "seno_rebeca", "seno_cuello"],
@@ -47,11 +47,11 @@
  "tejedora": ["tejedora", "tejedora_falda", "tejedora_panuelo"],
  "madeja": ["madeja_pantalon", "madeja_camisa", "madeja_tunica", "madeja_lazo"],
  "murillo": ["siglo17_zapatos", "murillo", "murillo_bata"],
-  "folk6f": ["gentef_cuadros", "gentef_manton"],
-  "folk10f": ["gentef_florida", "gentef_toquilla"],
-  "folk9f": ["gentef_chandal"],
-  "folk9m": ["gentem_chandal"],
-  "folk10m": ["gentem_toquilla"],
-  "folk5f": ["gentef_casaca"],
+  
+  
+  
+  
+  
+  
   "folk7f": ["gentef_guardapolvo"]
 }
