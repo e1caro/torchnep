@@ -255,7 +255,7 @@ Espe: A la de la boda le pillaba aquí al lao.
 Madeja: Arenal, a La Habana y a Lima, y hay que echarse comida. Triana, a Lisboa. San Juan, a Londres, que es mu húmeda. Y la Barqueta, río arriba, hasta que se acabe el río.
 Espe: Doce. Y esta, que la raya no va pa ningún lao.
 Madeja: Esa se sale del papel.
-La raya número trece empieza en su puerta y a los dos dedos se para. El que la dibujaba levantó la pluma. Más arriba, sola, hay una gota de tinta. # shot:cam_plano:plano:26
+La raya número trece empieza en su puerta y a los dos deos se para. El que la dibujaba levantó la pluma. Más arriba, sola, hay una gota de tinta. # shot:cam_plano:plano:26
 César: César hizo las puertas para entrar. Doce dan a la tierra. Esa ya estaba. # cam:auto
 Madeja: Y tos los del mercao siguen ahí por culpa de doce nudos.
 César: Hay quien usa la muralla de César para que no salga nadie. Es coger la cuchara por el lado de la sopa.

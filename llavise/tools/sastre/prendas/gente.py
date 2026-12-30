@@ -319,7 +319,8 @@ def abrigo_de(C, E, nombre, bajo, borde, mangas, telas, aparta, abre=.10, cadera
         if puno: o += [cuello_(F, G, M, [f'manga_{l}.puno', f'mangab_{l}.puno'], puno, .0085, .0, niv=i, zona=1) for l in 'id']
         return o
     from hace import pesos_falda
-    G.meta = dict(capas=[], color=(.5, .5, .45), dobladillo=['bajo', 'puno', 'centro'], propio0=True, tope0=.008, cae=240, relieve=relieve, gasto=gasto, sobre=.003, etapas=[dict(h=.019), dict(h=.012), dict(h=.0085)], clase='falda', orden=2, pesos=pesos_abrigo(.98, .80, 1.00, .80), suelto=lambda B, C: np.where(trozo(B, 'manga'), 0, suave(1.02, .76, B['X'][:, 1])), telas=telas, niveles=[(.029, .044), (.050, .074), (.095, .135)], adornos=adornos, extras=extras, dens=lambda n: lambda P: np.full(len(P), .95 if n[:5] == 'manga' else 1.)); return G
+    # a woman's hand hangs by her hip and pressed the loose cloth into it: hers is loose from the thigh down only
+    G.meta = dict(capas=[], color=(.5, .5, .45), dobladillo=['bajo', 'puno', 'centro'], propio0=True, tope0=.008, cae=240, relieve=relieve, gasto=gasto, sobre=.003, etapas=[dict(h=.019), dict(h=.012), dict(h=.0085)], clase='falda', orden=2, pesos=pesos_abrigo(.98, .80, 1.00, .80), suelto=lambda B, C: np.where(trozo(B, 'manga'), 0, suave(*((1.02, .76) if E['a'] is None else (.86, .46)), B['X'][:, 1])), telas=telas, niveles=[(.029, .044), (.050, .074), (.095, .135)], adornos=adornos, extras=extras, dens=lambda n: lambda P: np.full(len(P), .95 if n[:5] == 'manga' else 1.)); return G
 
 
 def guardapolvo(C, E):

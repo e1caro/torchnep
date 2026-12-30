@@ -140,8 +140,8 @@ export default {
           g.player.setPose(null); await g.fadeOut(0.3); g.place('frente'); together(g); g.shot([3.4, UP + 1.6, -31.6], [0, UP + 2.4, -41], { fov: 48, move: [-0.12, 0, -0.15] }); await g.fadeIn(0.4); await g.wait(1.2);
           g.music('juicio'); await g.say('lucero'); g.release(); bg(g.until(() => { if (!g.flag('fin_snuff')) return false; brasa(g, 1, false); return true; }, { timeout: 1e9, label: 'snuff' })); await g.say('razones'); brasa(g, 1, false); g.codex('dios_abrira'); g.codex('abolicion');
         });
-        bg(l.walkTo(g.pt('luceroB'))); g.objective('Mira la cerradura', 'candado'); g.actor('madeja')?.follow(g.player);
-        await g.use('trece', { at: 'candadoU', label: 'Mirar la cerradura', r: 2.2 }); g.objective(null); g.player.setPose('kneel'); await g.wait(0.8); await g.say('primera'); g.player.setPose(null);
+        bg(l.walkTo(g.pt('luceroB'))); g.objective('Pon la mano en la puerta', 'candado'); g.actor('madeja')?.follow(g.player);
+        await g.use('trece', { at: 'candadoU', label: 'Poner la mano', r: 2.2 }); g.objective(null); g.player.setPose('kneel'); await g.wait(0.8); await g.say('primera'); g.player.setPose(null);
       } },
 
     { id: 'faroles', at: 'orgPie',
@@ -299,7 +299,7 @@ function familia(g) {
   const silla = new THREE.Group(), s = g.eng.P.silla({ seed: 3 }); s.position.y = -0.02; s.traverse(o => { if (o.isMesh) o.castShadow = true; }); silla.add(s); for (const k of [-1, 1]) { const b = g.eng.P.pertiga({ L: 2.7, r: 0.023, seed: 5 + k, bichero: false }); b.rotation.x = PI / 2; b.position.set(k * 0.27, 0.36, 0); b.traverse(o => { o.castShadow = true; }); silla.add(b); } silla.visible = false; w.root.add(silla);
   for (const a of gente) a?.hide(true);
   // Madeja's mother, the gentleman, and the one with the bag
-  const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'abuela', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') === 'blanco' ? g.spawn('blancowhite', 'blancowhite', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 4, name: 'Blanco White' }) : null;
+  const ma = g.flag('tren') === 'aviso' && g.spawn('madre', 'folk', Object.assign(V(5.4, UP, -37.4), { yaw: -PI * 0.75 }), { seed: 3685, sex: 'f', name: 'La madre de Madeja' }) || null, ab = g.spawn('abuela', 'abuela', Object.assign(V(-0.03, UP, -41.93), { yaw: 0.5 + PI }), { seed: 205, name: 'La abuela', fixed: true }), bl = g.flag('extramuros') ? g.spawn('blancowhite', 'blancowhite', Object.assign(V(-5.6, UP, -36.6), { yaw: PI * 0.8 }), { seed: 4, name: 'Blanco White' }) : null;
   for (const a of [ma, ab, bl]) a?.hide(true);
   if (ab) {      // the paper bag of the convent; her scarf, her glasses and her coat come with her (js/nuevos.js)
     const b = new THREE.Group(); b.add(g.eng.P.bolsaPapel()); inHand(g, 'abuela', b, 0.03); }
@@ -308,7 +308,7 @@ function familia(g) {
     if (step(1) && !D[0]) { D[0] = true; for (const a of gente) a?.hide(false); silla.visible = true; gente.forEach((a, i) => { if (a && i) bg(a.walkTo(V(calle[i][3], 0, calle[i][4] - 4.6), { speed: 0.8, wait: false })); }); gente[0]?.setTalk?.(true); }
     if (D[0] && silla.visible) { const a = A('mozo1'), b = A('mozo2'), q = A('bisa'); if (a && b && q) { mz = (a.pos.z + b.pos.z) / 2; const x = (a.pos.x + b.pos.x) / 2, y = 0.44 + 0.012 * sin(g.time * 6); silla.position.set(x, y, mz); silla.rotation.y = PI; q.pos.set(x, y + 0.02, mz); q.vis.copy(q.pos); q.yaw = PI; q.char.root.position.copy(q.pos); q.char.root.rotation.y = PI; g.eng.gfx.subject = q; } }
     if (step(2) && !D[1]) { D[1] = true; for (const a of gente) a?.hide(true); silla.visible = false; g.eng.gfx.subject = ma; if (ma) { ma.hide(false); bg(ma.walkTo(V(1.75, UP, -41.75), { speed: 1.25, wait: false })); } }
-    if (step(3) && !D[2]) { D[2] = true; for (const a of gente) a?.hide(true); silla.visible = false; if (bl) { bl.hide(false); bg((async () => { for (let i = 0; i < 3 && !g.flag('fin_blanco'); i++) { await bl.walkTo(V(-3.1, UP, -40.2), { speed: 1.9 }); if (i < 2 && !g.flag('fin_blanco')) await bl.walkTo(V(-4.4, UP, -37.8), { speed: 1.9 }); } })()); } }
+    if (step(3) && !D[2]) { D[2] = true; for (const a of gente) a?.hide(true); silla.visible = false; if (bl) { bl.hide(false); bg((async () => { const veces = g.flag('extramuros') === 'blanco' ? 3 : 1; for (let i = 0; i < veces && !g.flag('fin_blanco'); i++) { await bl.walkTo(V(-3.1, UP, -40.2), { speed: 1.9 }); if (i < veces - 1 && !g.flag('fin_blanco')) await bl.walkTo(V(-4.4, UP, -37.8), { speed: 1.9 }); } })()); } }
     if (g.flag('fin_blanco') === 1 && bl) { g.flag('fin_blanco', 2); bl.stop(); bl.face(g.player.pos); }
     if (step(4) && !D[3]) { D[3] = true; for (const a of gente) a?.hide(true); silla.visible = false; ab?.hide(false); if (bl) bl.hide(true); return true; }
     return false; }, { timeout: 1e9, label: 'family' }));

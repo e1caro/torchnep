@@ -102,7 +102,7 @@ Monipodio: Esto último no va por tiempo. Tos los que estamos aquí nos hemos qu
 + [Al que me lo pide por favor]
     ~ examen = "favor"
     Espe: Al que me lo pide por favor.
-    Madeja: Es verdá. Yo se lo pedí por favor. Y no sabía ni cómo se decía lo otro.
+    Madeja: Yo no se lo pedí, y me lo hizo. No sabía ni cómo se decía.
     Monipodio: ¿Y al que no se lo pide, porque le da vergüenza?
     Espe: A ese se le nota. Se queda al lao de la puerta, haciendo como que espera a alguien.
 + [Al que se ha quedao fuera de lo suyo]

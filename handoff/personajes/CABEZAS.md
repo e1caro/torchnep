@@ -5,6 +5,8 @@ js/rostro.js puts a head together and hands its materials to `surface(m, 'rostro
 
 **What is common travels once.** Uv, triangles, bones, `_rasgo` and expressions are in `assets/people/hi/cara.bin` (computers) or `cara.bin` (phones). `h_<name>.glb` brings only form, normals, curvature and pictures. js/rostro.js joins them on arrival, so whoever reads a GLB by hand does not find uv or index in it.
 
+**Upper teeth**: they hang too high in the common mesh, so on arrival `asoman` (js/rostro.js) adds to `jaw`, `aa`, `ee` and `oh` that the upper row comes down some millimetres. The files are as they were.
+
 ## Mesh `head` (one draw, opaque)
 Attributes: position, normal, uv, skinIndex, skinWeight, and **`_rasgo`** (vec4, 0..1, by vertex):
 | | |
@@ -13,6 +15,7 @@ Attributes: position, normal, uv, skinIndex, skinWeight, and **`_rasgo`** (vec4,
 | g | curvature: `g * 0.5` per mm (a ball of radius 2 mm = 1; tip of the nose about .2). Of the broad shape, without wrinkles |
 | b | lips: 1 on the red, 0 on the skin, soft at the border |
 | a | wet rim: 1 on the edge of the lids and the inner line of the lips |
+| a, on brow and temples | how near the head of hair is: 1 touching, 0 at 25 mm (not in the file: `raices` in js/rostro.js fills it on arrival; those places have v < .19 or lie outside .2 < u < .525). The shader grows short hairs there in the colour of the painted crown, so a wig does not begin at a torn edge |
 
 Places on the picture (`vMapUv`, v grows down, square of 1):
 | what | where |

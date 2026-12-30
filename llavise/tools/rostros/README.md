@@ -12,6 +12,8 @@ Every head is a mixture of the 100 identities of ICT-FaceKit (MIT), fitted to th
 | 4 numbers | `vuelca.py` | points, lashes, eyes, change from the old skull, mean skin |
 | hair | `pelucas.py` | who has `peluca=True`: the haircut of an old head (`hoy`) on the new skull |
 | 5 pack | `empaca.mjs` | puts the head in `h_<name>.glb` and `hi/h_<name>.glb`, and the eyes in `rigs.json`. `empaca.mjs comun` makes `cara.bin` |
+| list | `../cuerpos/lista.mjs assets/people/hi`, `../reparto.mjs` | from the llavise folder, after every new head: without the first computers draw the phone's file, without the second it is in no chapter's download |
+| photograph | `parpados.py photographed.png painted.png out.png` | only when a skin made from pictures goes over the painted map: takes the open eye off the lids, the grey off the sides of the nose and the dark patches off the brow. The painted map is `piel/<name>/color.png`. Then `../molde/mete.py in.glb out.glb map=out.png q=90` |
 
 `haz.sh name,... [pinta | relieve | vuelca | empaca]` does 2 to 5 from the step named. `TURNO=<script>` makes each program wait for free memory, `A=1` one head at a time.
 

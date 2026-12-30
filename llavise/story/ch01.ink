@@ -10,7 +10,7 @@ Espe: Contesta una, sí, señor. ¿Qué le pasa a la puerta?
 Voz: Que no abre. Callejón del Agua, pegao a la muralla. Se paga en mano.
 Espe: Cuarenta la apertura, veinte la nocturnidá y el desplazamiento aparte. ¿Qué número?
 Voz: Número no le veo, hija. Usté vaya, que ella está sonando.
-Espe: «Está sonando». Ojú. Treinta y un grados a las cuatro de la mañana y me toca un poeta. Recargo por poesía: diez euros.
+Espe: «Está sonando». Ojú. Treinta y un graos a las cuatro de la mañana y me toca un poeta. Recargo por poesía: diez euros.
 -> END
 
 === moto ===
@@ -70,7 +70,7 @@ Una chiquilla descalza, tirá en el suelo, con un ojo pegao al pie de la muralla
 Espe: Buenas noches. ¿Tú eres la de la puerta que no abre?
 Madeja: Yo soy la que la ha cerrao. Salí un momento, porque la muralla estaba hablando sola. Y cerré. Se cierra siempre.
 Espe: Con las llaves dentro.
-Madeja: Con las llaves aquí. Doscientas. Cierran toas.
+Madeja: Con las llaves aquí. Cuatrocientas once. Cierran toas.
 Espe: ...¿Y qué puerta, miarma? Si esto es to muro.
 Espe: Uy. Eso es una cerradura. Hay una cerradura en la muralla del Alcázar y no hay puerta alrededor. No ni na. Cosas que no existen: una.
 Madeja: La ves. No la tenías que ver.
@@ -117,7 +117,7 @@ Madeja: Se le dice siempre. Cerrar sin despedirse es de mala crianza.
 Madeja: Yo cierro. Es lo único que hacemos en mi casa. Mi madre cerraba, y la suya, y así hasta dos treces y media de madres. Las trece puertas de la muralla. Cuando viene el río, las cerramos y damos el aviso. Llave. Aviso. La Llavisé.
 Espe: Las puertas las tiraron en mil ochocientos sesenta y tantos. Que yo hice un cursillo.
 Madeja: Arriba. Lo que se tira tiene que ir a alguna parte.
-Madeja: Yo soy Madeja. Soy la que queda. Y tú le has hecho lo otro a una puerta, que eso allí de donde yo vengo no lo hace nadie. Las puertas se abren solas, por la mañana. Cuando había mañana.
+Madeja: Yo soy Madeja. Soy la que queda. Y tú le has hecho lo otro a una puerta, que eso allí de donde yo vengo no lo hace nadie. Lo hacen ellas solas, por la mañana. Cuando había mañana.
 Espe: Abrir. Se dice abrir. Yo soy Espe, y abro cosas por cuarenta euros más el desplazamiento. No es ningún milagro, es un oficio.
 Espe: Y hablando de oficio. Sesenta y dos con cincuenta. ¿Lo pagas tú o el señor que me llamó?
 Madeja: ¿Qué señor?
