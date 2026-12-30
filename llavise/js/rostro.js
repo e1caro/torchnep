@@ -40,8 +40,11 @@ export async function arrive(L, base) {
 function raices(g, h, I) {
   const p = g.attributes.position, uv = g.attributes.uv, a = g.attributes._rasgo, q = h.attributes.position, ix = h.index, n = Math.min(ix.count, h.userData.lods?.[0]?.[1] ?? ix.count), y0 = (I.ojos[0][1] + I.ojos[1][1]) / 2 - 0.02, z0 = I.ojos[0][2] - 0.1, P = [];
   const keep = (x, y, z) => { if (y > y0 - 0.02 && z > z0 - 0.02) P.push(x, y, z); }; for (let i = 0; i < q.count; i++) keep(q.getX(i), q.getY(i), q.getZ(i)); for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map(k => ix.getX(i + k)), m = f => (f.call(q, v[0]) + f.call(q, v[1]) + f.call(q, v[2])) / 3; keep(m(q.getX), m(q.getY), m(q.getZ)); }
-  for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = uv.getY(i), x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (u > 0.725 || v > 0.3 || y < y0 || z < z0 || (v > 0.17 && u > 0.19 && u < 0.535)) continue; let d = 6.25e-4; for (let k = 0; k < P.length; k += 3) d = min(d, (P[k] - x) ** 2 + (P[k + 1] - y) ** 2 + (P[k + 2] - z) ** 2); a.setW(i, 1 - Math.sqrt(d) / 0.025); }
+  for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = uv.getY(i), x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (u > 0.725 || v > 0.3 || y < y0 || z < z0 || (v > 0.17 && u > 0.19 && u < 0.535)) continue; let d = 6.25e-4; for (let k = 0; k < P.length; k += 3) d = min(d, (P[k] - x) ** 2 + (P[k + 1] - y) ** 2 + (P[k + 2] - z) ** 2); a.setW(i, 1 - Math.sqrt(d) / 0.025); (g.userData.raiz ??= []).push(i); }
 }
+
+/** The same head without them, for who hides the hair under a wig, a hood or a turban. */
+export function sinRaices(g, S) { const L = g.userData.raiz; if (!L) return g; if (g.userData.pelado) return g.userData.pelado; const c = new THREE.BufferGeometry(), a = g.attributes._rasgo.clone(); for (const i of L) a.setW(i, 0); c.index = g.index; for (const [k, v] of Object.entries(g.attributes)) c.setAttribute(k, k === '_rasgo' ? a : v); c.morphAttributes = g.morphAttributes; c.morphTargetsRelative = g.morphTargetsRelative; c.userData = { ...g.userData, raiz: null }; c.name = g.name; c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere; for (const q of g.groups) c.addGroup(q.start, q.count, q.materialIndex); S?.geos.push(c); return g.userData.pelado = c; }
 
 /** The old hair of some brings the lashes of the old head: loose pieces close round the eye. They go, the new head has its own. */
 function sinPestanas(g, I) {
