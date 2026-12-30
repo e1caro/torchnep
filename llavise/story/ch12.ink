@@ -18,11 +18,14 @@ VAR tren = ""
 VAR extramuros = ""
 VAR columnas = ""
 VAR fe_vida = false
+VAR encarna_hombro = false
+VAR king_nose = false
+VAR grinders = ""
 
 === vispera ===
-Las doce menos uno. Llevan siendo las doce menos uno desde que hay quien se acuerde.
+Aquí son las doce menos uno. En el resto de Sevilla siguen siendo las doce menos cuarto. De tanto mirar pa arriba, esta puerta ha arañao catorce minutos.
 Espe: Ojú. Eso no es una puerta. Eso es un presupuesto.
-Madeja: La Puerta Real. La trece. En la lista de mi madre, las otras doce tenían su explicación. Esta tenía un punto.
+Madeja: La Puerta Real. La trece. En la canción de mi madre, las otras doce tenían su camino. En esta se callaba.
 Espe: Y eso de arriba son estrellas, Madeja. De las que no llevan el NO8DO. Esas las tacho de la lista: existen. # shot:camRaja:rajaL:46
 Madeja: ...Son mu chicas.
 -> END
@@ -30,6 +33,7 @@ Madeja: ...Son mu chicas.
 === espera ===
 Madeja: Han apagao los faroles pa que no los cuenten. Y han venío. Está Sevilla entera, Espe. Toas las veces.
 Espe: Hay un romano al lao de una con hombreras. Po que no me miren, que yo vengo a un aviso.
+{ encarna_hombro: Un señor en babuchas: ¿Usté es la cerrajera de mi calle? Antonio, el de la Encarna. Dígale que el perejil, con menos agua. }
 -> END
 
 === v_tieso ===
@@ -65,7 +69,7 @@ Lagarto: El Lagarto está aquí en calidá de observador. Si sale mal, no vino. 
 -> END
 
 === v_giganta ===
-Giganta: No sopla. Sin viento no tengo opinión. Es la primera vez en cuatro siglos.
+Giganta: No sopla. Sin viento no tengo opinión. Esta noche me la voy a tener que hacer yo.
 { fin_forgiven: Giganta: Tú me perdonaste el viento que te debía. Eso pesa más que deberlo. | { fin_debt: Giganta: Te debo un viento. No hay, y te lo sigo debiendo. Eso es nuevo. | Una paloma se le posa en el casco. La Giganta no dice na. Se le nota. } }
 -> END
 
@@ -89,6 +93,7 @@ Espe: Esto me pasó a mí una vez en una comunión. Me había equivocao de saló
 Lucero: Gracias por venir, hija mía. Y gracias por su colaboración, que ha sido mucha.
 Cabeza: Condenamos esa escalera. Por empinada. Y que alguien nos rasque la nariz. # shot:camRey:reyL:30
 Cuatro familiares miran pal suelo. Seiscientos años lleva pidiéndolo.
+{ king_nose: Cabeza: Vos, moza. Nos debéis una caña. }
 Madeja: Fray Lucero. La noche de mi casa, cuando salió mi madre, ¿quién cerró la puerta? # shot:camTres:@madeja:34
 Lucero: Nosotros. # cam:auto
 Lucero: Entre catorce. No encajaba. Estuvo dando golpes hasta que se cansó.
@@ -144,7 +149,8 @@ Lucero: A las manos no se les habla de usté.
 
 === primera ===
 Espe pone la mano en el hierro. Está frío, y le late.
-Espe: Enga, bonita. Que no te hago na. Uno, dos, tres... No se están quietos, Madeja. Los pasadores están cantando.
+Espe: Enga, bonita. Que no te hago na. Ojo no tienes. Pero pasadores por dentro, sí. Uno, dos, tres... No se están quietos, Madeja. Están cantando.
+Madeja: La llave trece no hay quien la saque. La lleva ella dentro.
 { fin_ear: Espe: Esto es lo de Maese Pérez. Una cerradura es un acorde. Y a esta le falta la música. | Madeja: Maese Pérez se lo decía a mi madre: una cerradura es un acorde. Y a esta le falta la música. }
 Lucero: Hijos míos. Hay un organista, en esa terraza, sin licencia. Alúmbrenlo. # sfx:whistle
 Madeja: Con esa luz encima no puede tocar. Son tres faroles. # shot:camOrgano:teclas:46
@@ -271,7 +277,7 @@ Espe: Cuarenta euros más el desplazamiento... Ojú. ¿Y esto quién lo paga? # 
 === abrir ===
 Espe: ¿Usté quería subir, padre? Po suba.
 Madeja: ¡Espe!
-Espe: Fíate. Que yo he estao en mi velatorio y no me miró ni el gato. Y él no lo sabe.
+Espe: Fíate. Que yo he estao en mi velatorio, y no me miró más que el gato. Y él no lo sabe.
 -> END
 
 === abre_ya ===
@@ -324,14 +330,14 @@ Abajo, mu lejos, una madera que cede. Y otra. Y otra. Hasta doce. No las ha toca
 Espe: ¿Quién está abriendo eso?
 Madeja: La mañana. ...Mi madre estará ya en el camino, Espe. Y alguien tiene que estar en la puerta. La otra vez estaba yo debajo de la mesa.
 Espe: Y la mía está de luto en agosto, con cuarenta graos. Eso hay que quitárselo ya.
-Madeja: Po pasa. Arriba todavía es de noche, así que esta la cierro yo. Cuando les amanezca, se abre sola.
+Madeja: Po pasa. Arriba todavía es de noche, así que esta la cierro yo. Cuando les amanezca, ella sabrá.
 Espe: ¿Toas las mañanas?
 Madeja: Pa eso se cierra una puerta, Espe. Pa que mañana haya algo que abrir.
 Lo ha dicho. Se tapa la boca con la mano. No pasa na. # wait:0.6
 { fin_wish:
 - "home": Madeja: Pediste tu casa y te la dieron entera. Ve a ver si cabes.
 - "madeja": Madeja: Tú pediste que no me pasara na malo. Así que esto no es malo. Está concedío.
-- "truth": Madeja: Te llamó un ciego, y lo cogiste. Te lo pedí yo por favor, y lo hiciste. No sé qué más se le puede pedir a nadie.
+- "truth": Madeja: Te llamó un ciego, y lo cogiste. Yo te dije que te fueras, y te quedaste. No sé qué más se le puede pedir a nadie.
 - else: Espe: No pedí na, y ahora pediría que no llores. Eso no lo concede ni el Cuélebre.
 }
 A Madeja le entra la risa. Sola, sin avisar.
@@ -398,11 +404,15 @@ Custodio: ¡Las siete! ¡Las siete de la mañana! ¡Y no las he dicho yo! # sfx:
 Lejos cede una madera. Y otra. Y otra. Hasta doce. # sfx:gate_creak
 Espe: ¿Quién está abriendo eso? # shot:camEspe2:@espe:32
 Madeja: Nadie. Es por la mañana. # shot:camEspe2:@madeja:34
+Sereno: ¡Las siete... y serenooo!
+Espe: A ese le debo yo una puerta. Y en San Gil hay una olla puesta. # shot:camEspe2:@espe:32
+{ grinders == "almacen": Por la parte de las Atarazanas se oye una rueda. Todavía van por la primera pila. }
+{ grinders == "rio": Río abajo, mu lejos, un chiflo. Es la de siempre, pero alegre. # sfx:chiflo }
 Viene gente por toas las calles. Con maletas, con mulos, con el abrigo puesto. A una señora mu vieja la traen en una silla, y viene dando órdenes. # flag:fin_llega:1 # shot:camVienen:vienenL:50
 Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Todavía no se hablan. # shot:camSilla:@bisa:42
 { tren == "aviso":
     Y una que anda mu derecha, mirando pa tos laos, como quien se dejó algo en la lumbre. Se para. # flag:fin_llega:2 # shot:camMadre:madreL:44
-    Madeja: No me he movío, mamá. # face:madeja:madre # shot:camHija:@madeja:38
+    Madeja: Me he movío, mamá. Pero poco. # face:madeja:madre # shot:camHija:@madeja:38
     Madre: ...Estás más alta. # cam:auto
     Madeja: Hacía falta. # wait:1
 - else:
@@ -435,8 +445,13 @@ Espe: Has tardao to la noche, hija. # wait:0.5
 === goles ===
 Un señor de piedra, grande como un ropero, con una piel de león por los hombros. Se ha bajao de su columna, y trae una paloma que no se ha enterao.
 Hércules: Esta puerta era mía. # cam:auto
-Espe: ¿Esta no es la Real?
-Hércules: Después. Primero fue de Hércules. Luego, de Ércules. Luego, de Goles. La gente tiene prisa.
+{ columnas != "":
+    Espe: Ya me lo dijo usté. Hércules, Ércoles, Goles.
+    Hércules: La gente tiene prisa.
+- else:
+    Espe: ¿Esta no es la Real?
+    Hércules: Después. Primero fue de Hércules. Luego, de Ércoles. Luego, de Goles. La gente tiene prisa.
+}
 { columnas:
 - "paz": Hércules: César me guarda el sitio. Se lo he pedido por favor. Se ha tenido que sentar.
 - "guerra": Hércules: César dice que el muro es suyo, y la puerta también. Ya le contestaré. Dentro de un siglo.

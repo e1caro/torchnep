@@ -52,7 +52,7 @@ Espe: ...Me va a atropellar. Me va a atropellar y va a decir que era un bache.
 === g_cajon ===
 Espe: El destornillador bueno me lo llevo, por lo menos. Doce euros en la ferretería de la Alfalfa.
 Gruista: Y ahora se abre el cajón solo. Si lleva hasta la fiambrera, la pobre. Una vida entera, Paco, y mira en lo que queda: una fiambrera. # sfx:door_slam
-Espe: ¡Casi me coge los dedos! Y es de anteayer, la fiambrera. Que la tire, por favor.
+Espe: ¡Casi me coge los deos! Y es de anteayer, la fiambrera. Que la tire, por favor.
 -> END
 
 === g_arranca ===
@@ -100,9 +100,9 @@ Espe: De memoria me sé tres números. Qué vergüenza de siglo.
 + {not b} [Llamar a la pizzería]
     ~ b = true
     # sfx:phone
-    Voz: Pizzería, dígame. ...¿Diga? Ay, qué repelús. Paqui, corre, que sale el número de la Espe. La que en gloria esté.
-    Espe: Loli, que soy yo. La de la cuatro quesos sin el azul. La de tres quesos.
-    Voz: Ea. Pues le ponemos el nombre a la pizza. «La Espe»: tres quesos. A doce euros, que es un homenaje. # sfx:crate
+    Voz: Pizzería, dígame. ...¿Diga? Ay, qué repelús. Vane, corre, que sale el número de la Espe. La que en gloria esté.
+    Espe: Toñi, que soy yo. La de la cuatro quesos sin el azul. La de tres quesos.
+    Voz: Ea. Po le ponemos el nombre a la pizza. «La Espe»: tres quesos. A doce euros, que es un homenaje. # sfx:crate
 + {not c} [Llamar a tu madre]
     ~ c = true
     # sfx:phone
@@ -154,7 +154,7 @@ Espe: Hola, guapa. Tú eres nueva. Enga, que no te hago na. Que esto entre tú y
 === cerradura_no ===
 Espe: Uno, dos... No. No, no, no. Yo he abierto esta marca con guantes, con sueño y con una señora llorándome en el cogote.
 Espe: Los pasadores no están duros. Se me apartan. Con respeto. Como la gente cuando pasa la familia.
-Espe: Que me dé el pésame el gruista, bueno. Que me lo dé Loli. Pero una cerradura...
+Espe: Que me dé el pésame el gruista, bueno. Que me lo dé la Toñi. Pero una cerradura...
 Espe: A mí. Que no he dejao a ninguna en la calle en la vida.
 Espe: ...La Encarna. La Encarna me vio anoche. Le abrí la puerta y me debe una tortilla. Y esa, si le ha dao por llorarme, se la voy a quitar yo del susto.
 -> END
@@ -181,7 +181,7 @@ Espe: ...Me ha visto. Me ha visto y le he caído mal. Es lo mejor que me ha pasa
 Encarna suelta la regadera en el suelo. La Encarna, que no suelta la regadera ni pa coger el teléfono.
 Encarna: Mírala. Con su cebolla y to. Se la dejé en el poyete, como le dije. Y no ha venío.
 Espe: Sí ha venío. Encarna, que sí ha venío.
-Encarna: Cuarenta veranos me echó treinta segundos con la puerta. Que no hay nadie que abriera una puerta como esa niña. Y no me cobró.
+Encarna: Cuarenta veranos llevo en esta puerta, y me la abrió en treinta segundos. Que no ha habío nadie que abriera una puerta como esa niña. Y no me cobró.
 + [Ponerle la mano en el hombro]
     ~ encarna_hombro = true
     Encarna se toca el hombro. Se queda quieta, como cuando una oye la llave en la cerradura.
@@ -200,7 +200,7 @@ Remedios: Po claro que va por ti. A la pared no se lo voy a decir, que no fuma. 
 Espe: Usté me ve.
 Remedios: Te veo, te oigo y te huelo, hija. Pa eso estoy. Los demás también te ven, no te creas. Pero a un muerto no se le mira a la cara, que da fatiga.
 La Remedios se echa pa alante. Siete rebecas, una encima de otra, y doscientas medallas que suenan como un chaparrón. # sfx:key_jingle
-Remedios: Uy, qué ojeras. Eso, vinagre. Vinagre y una patata en la frente. Tu abuela, que en gloria esté, se la ponía hasta pa ir a la cola del pan.
+Remedios: Uy, qué ojeras. Eso, vinagre. Vinagre y una papa en la frente. Tu abuela, que en gloria esté, se la ponía hasta pa ir a la cola del pan.
 Espe: Señora, que tengo una esquela en mi portal. ¿A mí qué me ha pasao?
 Remedios: Que la abriste. Y yo avisé.
 + [¿Estoy muerta?]

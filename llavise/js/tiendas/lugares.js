@@ -78,7 +78,7 @@ export const SITIOS = {
   aguaducho: {
     dist: 'alameda', at: [6.4, 11.4], yaw: -62, w: 2.7, libre: true, nombre: 'El aguaducho de Salud', sub: 'Agua de la fuente. Lo demás, con más graduación', carta: ['altramuces', 'manzanilla'], vende: ['bucaro', 'farolillo'], codex: 'aguaducho', build: aguaducho, charla: cascos, come: true, pedir: 'Pedir en el aguaducho',
     suelto: [CASCO([-24.1, 22.4], 0.7), CASCO([-15.9, 5.4]), CASCO([12.0, 15.9], 2.2)],
-    dueno: { id: 'salud', kind: 'folk', name: 'Salud', seed: 22, sex: 'f' }, gente: [[37, 'm'], [46, 'f']],
+    dueno: { id: 'salud', kind: 'folk', name: 'Salud', seed: 22, sex: 'f' }, gente: [[46, 'f'], [37, 'm']],
     hola: ['¡Agua! Del grifo no, de la fuente. Aquí no ha llegao el grifo.', '¿Tienes sed o tienes conversación? De las dos despacho.', 'Siéntate en el agua, digo, en la silla. Es que esto se confunde.'], otra: ['¿Otra? El río invita, que pa eso se ha quedao con to.', '¿Te pongo más?'], sin: 'Con eso te doy agua. Que es gratis, pero la doy con cariño.', adios: ['Con Dios. Y no bebas de la laguna, que ahí se ha bañao el Oficio.', 'Hala. Si ves a alguien con sed, mándamelo.'], toma: ['Llévalo derechito, y no lo friegues con jabón: se ofende.', 'Eso te dura. A mi madre le duró dos riás.'],
   },
   carrillo: {

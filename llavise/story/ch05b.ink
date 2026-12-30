@@ -106,7 +106,7 @@ Tía Tomasa: Ea, pasar por mi escalera. Pero callás, no. Aquí se paga contando
     Espe: De trabajar.
     Tía Tomasa: Esa no te la va a creer nadie, hija.
 * [Que el Inquisidor da trabajo]
-    { trust_lucero == 2: Espe: Que el Inquisidor me ha ofrecío catorce pagas. Llevo el papel encima. | Espe: Que el Inquisidor me ha ofrecío catorce pagas. }
+    { trust_lucero == 2: Espe: Que el Inquisidor me ha ofrecío catorce pagas. Me está pasando el papel a limpio. | Espe: Que el Inquisidor me ha ofrecío catorce pagas. }
     Tía Tomasa: ¿A ti también? A mí me ofreció una torre.
     Espe: ¿Cuál?
     Tía Tomasa: Esta.
