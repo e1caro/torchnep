@@ -6,14 +6,18 @@ Para quien siga este trabajo, sea quien sea. Lo de siempre está en `HANDOFF.md`
 
 | Dónde | Commit | Versión |
 | --- | --- | --- |
-| Los dos ordenadores (`Apps\Llavise\Llavise.exe`) | `866b7833` | la 1.7 más los dos capítulos nuevos, y en el sobremesa también la anterior |
+| Los dos ordenadores (`Apps\Llavise\Llavise.exe`) | `6d02bb1e` | la 1.7 más los dos capítulos nuevos, la historia repasada y todas las caras con nombre; en el sobremesa también la anterior |
 | Móvil (la app la ofrece) | la 1.7 | número 8; la siguiente será la 1.8, número 9 |
 | Artefacto para el móvil | uno viejo | cinco capítulos |
 
 Una versión nueva llega al móvil solo cuando el jugador lo dice.
 
-**Probado (`866b7833`):** los 18 capítulos con el jugador de prueba, en baja con toque y en alta, sin errores ni saltos. Con la regla
-nueva de cámara: la sigue siempre, siete tomas de 2.400 con algo cerca del objetivo (dos, a propósito), y quien habla está en el plano.
+**Probado (`6d02bb1e`):** los 18 capítulos con el jugador de prueba, en baja con toque, y los dos finales de ch12, sin errores ni
+saltos. En alta, los 18 con el árbol de una hora antes (las mismas escenas, sin las últimas 32 cabezas). La historia se leyó entera y se
+retocaron unas ochenta frases para que un capítulo no contradiga a otro; compila y se recorren sus 579 nudos.
+
+**Ojo con las fotos de gente en baja:** `tests/people.html?q=low` NO usa la simplificación del móvil (`js/pocos.js`, que se llama desde
+`js/turnos.js`). Solo el juego enseña a la gente como la dibuja un teléfono. La capa corta de Ortiz tenía un hueco que esas fotos no enseñaban.
 
 **Sin probar:** un móvil de verdad, la calidad ultra, el programa de Windows a mano, y los dos capítulos nuevos con las manos. La
 música está medida; de oído, solo el jugador.
@@ -36,11 +40,13 @@ se vea el vacío. Lo miran, en `llavise/tools`: `suelos.mjs`, `vacios.mjs`, `agu
 
 | Rama | Qué | Falta |
 | --- | --- | --- |
-| `llavise-molde` | piel y telas nuevas con Pixal3D (`llavise/tools/molde/LEEME.md`) | las 61 personas pasan de noche por el sobremesa; `aplica.py` las mete; luego objetos |
-| `llavise-mallas` | lo que se ve en el móvil, mirado desde muchas más cámaras | hornear los sitios; no juntar hasta que lo diga |
-| `llavise-modista` | hábitos, Purificación, el Acomodador, Eusebio, Blanco White; luego Monipodio, Carmen, el taquillero y el jefe de estación | en ello |
-| `llavise-costura` | diez vestidos cosidos para la gente de la calle | los dos primeros |
-| `llavise-caras` | Murillo e Irving, y caras propias para ch10b y ch10c | en ello |
+| `llavise-molde` | rama donde se junta todo; las telas y caras de Pixal3D (`llavise/tools/molde/LEEME.md`) | últimas 16 cabezas, seis trajes de vecinos y Blanco White en la cadena |
+| `llavise-mallas` | el Jueves de 5,1 a 1,7 millones de triángulos (racimos de 3 m, `js/world.js`) y los complementos de la gente en lotes | medir y pasar los bots; no juntar hasta que lo diga |
+| `llavise-modista` | Monipodio, Carmen, el taquillero y el jefe de estación | en ello |
+| `llavise-costura` | la ropa roja del Oficio en el móvil (hueco de la capa de Ortiz); luego doña María Coronel | en ello |
+| `llavise-caras` | cabezas: 48 nuevas y párpados y frentes limpios, ya dentro | pelo bajo los sombreros |
+| `llavise-criaturas` | Lagarto, Giganta, Mateo, Cabeza del Rey, Cuélebre y Susona con Pixal3D | en ello |
+| `llavise-piezas` | objetos toscos con Pixal3D (paloma, tortilla, megáfono, carreta…) | en ello |
 | `llavise-objetos` | segunda tanda de objetos con Sculta | `f27496fb` a medias: no juntar |
 | `llavise-sastre` | la capa del Inquisidor | `922521a2`: no juntar todavía |
 
@@ -48,8 +54,9 @@ El programa de coser de ZOZO se probó para las capas largas y no mejora a `cose
 
 ## Después
 
-1. Los cuerpos que faltan: los de `HOOKS_B.md` y los personajes de ch10b y ch10c que aún llevan cuerpo de la calle.
-2. Leer todos los capítulos seguidos; que `maese` deje el banco cuando `cae` en ch12; que `extramuros == "torno"` tenga pago.
+1. Trajes a medida para quien tiene cara propia y va con traje de vecino elegido para su época (`HOOKS_B.md`, ch10b y ch10c).
+2. Que `maese` deje el banco cuando `cae` en ch12. Los que duermen en el campo de ch05b (`js/muralla.js`, `tendidos`) son figuras sin
+   cara: bien de lejos, mal si la cámara baja a la arena.
 3. Números de las casas y puerta 12 frente a «la del cinco».
 4. **Lo último: el bar Pecata Mundi** (`llavise/tools/pecata/modelos.py` son las primeras esculturas).
 
