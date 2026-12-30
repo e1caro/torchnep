@@ -2,7 +2,7 @@
 // choose; and four bells that change the wind.
 import * as THREE from 'three';
 import { ROT } from '../districts/giralda.js';
-import { encuentro, onBody, frente, gafas } from './encuentro.js';
+import { encuentro, onBody, frente, lentes } from './encuentro.js';
 import { lienzo, letrerillo } from '../rotulo.js';
 
 const EYES = { sight: 14, run: 5.2, speed: 1.4 }, FOLLOW = { dist: 1.5, speed: 5.4 }, COLD = 0xeaf0ff, HALF = Math.PI;
@@ -80,8 +80,13 @@ function colon(g) {
 /** His son Hernando, who stayed at home and bought every book there was: one is missing. */
 function hernando(g) {
   const M = g.eng.M; g.spawn('hernando', 'folk', 'hernando', { seed: 17893, sex: 'm', name: 'El de los libros', fixed: true, pose: 'point' });
-  onBody(g, 'hernando', gafas(M), [0, 0.086, 0.118], 'Head', { own: true });
-  const plumon = new THREE.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9, side: THREE.DoubleSide }); for (const s of [-1, 1]) { const f = new THREE.Group(), G = new THREE.BufferGeometry(), V = [], n = 10; for (let i = 0; i <= n; i++) { const y = i / n, w = 0.017 * Math.sin(Math.PI * Math.min(1, y * 0.92 + 0.04)), b = -0.035 * y * y; V.push(-w, y * 0.17 + 0.05, b, w, y * 0.17 + 0.05, b); } const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setIndex(I); G.computeVertexNormals(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0012, 0.12, 5), plumon); f.add(new THREE.Mesh(G, plumon), c); f.rotation.set(-0.95, s * 0.35, -s * 0.3); onBody(g, 'hernando', f, [s * 0.082, 0.075, 0.0], 'Head', { own: true }); }
+  lentes(g, 'hernando');
+  const plumon = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), canon = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 0.5 });      // a goose quill behind each ear: the bare barrel forward, the vane behind, longer on one side and split here and there
+  for (const s of [-1, 1]) {
+    const f = new THREE.Group(), G = new THREE.BufferGeometry(), V = [], C = [], I = [], n = 44, L = 0.2, arc = y => -0.03 * y * y; for (let i = 0; i <= n; i++) { const y = i / n, full = Math.min(1, y / 0.12) ** 0.6 * Math.min(1, (1 - y) / 0.22) ** 0.75, cut = k => (Math.sin(i * k + s) > 0.93 ? 0.55 : 1) * (0.94 + 0.06 * Math.sin(i * 2.7 + k)), up = y * L + 0.035, z = arc(y); V.push(-0.0062 * full * cut(1.7), up + 0.008 * full, z - 0.0016, 0, up, z, 0.0105 * full * cut(2.3), up + 0.012 * full, z - 0.0022); const g = 0.8 - 0.22 * y; C.push(g, g * 0.97, g * 0.9, g * 0.72, g * 0.68, g * 0.6, g, g * 0.97, g * 0.9); }
+    for (let i = 0; i < n; i++) for (const q of [0, 1]) { const a = i * 3 + q; I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setIndex(I); G.computeVertexNormals();
+    const c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -0.06, 0], [0, 0.035, 0], [0, 0.035 + L * 0.5, arc(0.5)], [0, 0.03 + L, arc(1)]].map(q => new THREE.Vector3(...q))), 14, 0.0013, 5), canon); f.add(new THREE.Mesh(G, plumon), c); f.rotation.set(-1.02, s * 0.3, -s * 0.2); onBody(g, 'hernando', f, [s * 0.082, 0.078, 0.0], 'Head', { own: true });
+  }
   encuentro(g, 'hernando', '@hernando', 'Hablar con el de los libros', { stand: 'herEspe', from: 'herCam', to: 'herMira', fov: 44, r: 2.6, visit: 18, after() { g.actor('hernando').setPose('point').face(Math.PI); } });
 }
 /** The three things that hang from the nave's ceiling, and the place their friend left. They swing; they stop when they hear of him. */

@@ -38,6 +38,14 @@ export function frente(g, id, x, y, z = 0.2) {
     try { if (o.isSkinnedMesh) o.boundingSphere = null; const h = new THREE.Raycaster(from, dir, 0, 1).intersectObject(o, false)[0]; if (h && (best === null || h.distance < best)) best = h.distance; } catch (e) { /* a mesh that cannot be asked */ } if (o.isSkinnedMesh) o.boundingSphere = B; }); return best === null ? z : 1 - best;
 }
 
+/** Round spectacles on somebody's nose: before their own eyes, as wide as these are apart, and in front of brow and cheeks all the way round. */
+export function lentes(g, id, metal) {
+  const o = gafas(g.eng.M, metal), root = g.actor(id)?.char?.root, eye = ['L', 'R'].map(k => root?.getObjectByName(`Bip01_${k}Eye`)); if (!eye[0] || !eye[1]) return onBody(g, id, o, [0, 0.086, 0.118], 'Head', { own: true });
+  root.updateWorldMatrix(true, true); const [A, B] = eye.map(b => root.worldToLocal(b.getWorldPosition(new THREE.Vector3()))), x = (A.x + B.x) / 2, y = (A.y + B.y) / 2 - 0.002, ze = (A.z + B.z) / 2, k = Math.abs(A.x - B.x) / 0.064; o.scale.setScalar(k);
+  let z = ze + 0.02; for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, f = frente(g, id, x + (s * 0.032 + Math.cos(a) * 0.0215) * k, y + Math.sin(a) * 0.0215 * k, z); if (f < ze + 0.045) z = Math.max(z, f); }
+  return onBody(g, id, o, [x, y, z + 0.004], 'Head');
+}
+
 /** A pair of round spectacles, to be hung on a head: onBody(g, id, gafas(M), [0, 0.086, 0.118], 'Head', { own: true }). */
 export function gafas(M, metal = M.oro) {
   const o = new THREE.Group(), cr = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, roughness: 0.05 });

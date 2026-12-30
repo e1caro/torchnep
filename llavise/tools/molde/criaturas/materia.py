@@ -1,4 +1,6 @@
-# python bronce.py giganta_cabeza [escudo|palma]       paints a made model as old bronze, from its own shape: green where rain runs and stays, black in the hollows, brown metal between, bare metal on what is rubbed (edges, nose, brow, rims).  sale/m_NAME.glb -> sale/p_NAME.png (colour), sale/o_NAME.png (roughness, metal), sale/n_NAME.png (relief), taken by ata.py
+# python materia.py giganta_cabeza bronce|escudo|palma|piedra       paints a made model from its own shape.
+# bronce: green where rain runs and stays, black in the hollows, brown metal between, bare metal on what is rubbed (edges, nose, brow, rims); escudo and palma: the same with an engraving, with the veins of a leaf.
+# piedra: pale limestone, soot in the hollows and under what juts out, moss where water stays, lichen, dark runs of rain, paler worn edges; what was red glass in the model stays so.  sale/m_NAME.glb -> sale/p_NAME.png (colour), sale/o_NAME.png (roughness, metal), sale/n_NAME.png (relief), taken by ata.py
 # The pictures the model was made from had the light of the studio in them and one side was green, another grey and the back gold: from them only which parts are gilt is believed.
 import sys, json, numpy as np, cv2, io, struct
 from PIL import Image; from scipy.spatial import cKDTree; from scipy.ndimage import map_coordinates; import pule
@@ -13,19 +15,28 @@ def hollow(r):
 c1, c2, c3 = hollow(0.005), hollow(0.016), hollow(0.055); print('hollows', [np.percentile(c, [2, 50, 98]).round(3).tolist() for c in (c1, c2, c3)])
 rgb = np.array(pics['color'].convert('RGB').resize((T, T), Image.LANCZOS)).astype(np.float32); rgb = cv2.GaussianBlur(rgb, (0, 0), 1.5)[y, x]; gilt = sm(1.35, 1.9, rgb[:, 0] / (rgb[:, 2] + 8)) * sm(60, 100, rgb[:, 0]); L = rgb @ [0.3, 0.59, 0.11]
 big, mid_, fine = noise(P + 3, 7), noise(P + 9, 32), noise(P + 5, 260, 3); run = noise(np.c_[P[:, 0] * 1.0, P[:, 1] * 0.09, P[:, 2] * 1.0] + 2, 62, 3); up = n[:, 1]
-high = np.zeros(len(x))
-if len(sys.argv) > 2 and sys.argv[2] == 'escudo':
+high = np.zeros(len(x)); how = sys.argv[2] if len(sys.argv) > 2 else 'bronce'
+if how == 'escudo':
     c = np.array(box['centre']); q = P - c; r = np.hypot(q[:, 1], q[:, 2]); a = np.arctan2(q[:, 1], q[:, 2]); out = sm(0.2, 0.5, n[:, 0]); band = lambda r0, r1: sm(r0, r0 + 0.004, r) * sm(r1, r1 - 0.004, r)
     k = (a / (2 * np.pi) * 36) % 1; w = (r - 0.165) / 0.06; key = ((np.abs(w - 0.12) < 0.07) | (np.abs(w - 0.88) < 0.07) | ((np.abs(k - 0.1) < 0.06) & (w < 0.95)) | ((np.abs(w - 0.68) < 0.07) & (k > 0.1) & (k < 0.72)) | ((np.abs(k - 0.72) < 0.06) & (w > 0.3) & (w < 0.68)) | ((np.abs(w - 0.36) < 0.07) & (k > 0.4) & (k < 0.72))).astype(float) * band(0.165, 0.225)      # a Greek key
     k2 = (a / (2 * np.pi) * 24) % 1 - 0.5; w2 = (r - 0.256) / 0.092; leaf = 0.40 * np.sin(np.pi * np.clip(w2, 0, 1)) ** 0.8; ray = np.clip((leaf - np.abs(k2)) * 14, 0, 1) * band(0.256, 0.348); vein = np.exp(-(k2 / 0.018) ** 2) * band(0.265, 0.33); star = np.clip((0.5 - np.abs((a / (2 * np.pi) * 16) % 1 - 0.5) - 0.35 * (r - 0.03) / 0.03) * 6, 0, 1) * band(0.03, 0.058)
     high += out * (key * 1.5 + ray * 1.6 - vein * 1.2 + star * 1.3); gilt = np.maximum(gilt * 0.6, out * np.clip(key * 0.7 + ray * 0.45, 0, 1)); dents = noise(P, 55, 2); high += 0.5 * dents
-if len(sys.argv) > 2 and sys.argv[2] == 'palma': high += 0.6 * np.sin(noise(P, 30, 2) * 6 + P[:, 2] * 700) * 0.4; gilt = gilt * 0.4
-hb = high / 3
-g = np.clip(0.50 + 0.55 * big + 0.22 * mid_ + 1.5 * np.clip(c3, -0.1, 0.2) + 0.16 * up + 0.42 * sm(0.0, 0.5, run) * sm(0.8, 0.3, np.abs(up)) - 0.25 * hb, 0, 1)
-col = mix(np.array([[84, 62, 40]]) * (1 + 0.18 * fine[:, None]), np.array([[58, 92, 80]]) * (1 + 0.14 * fine[:, None] + 0.12 * mid_[:, None]), sm(0.26, 0.60, g)); pale = sm(0.70, 1.0, g + 0.28 * mid_ + 0.12 * fine); col = mix(col, np.array([[120, 160, 140]]) * (1 + 0.10 * fine[:, None]), 0.75 * pale)
-deep = np.clip(sm(0.02, 0.16, c2) * 0.75 + sm(0.04, 0.22, c1) * 0.45 + sm(0.10, 0.3, c3) * 0.35, 0, 0.92); col = mix(col, [22, 26, 23], deep)
-rub = np.clip(sm(0.03, 0.14, -c1) * 0.55 + sm(0.02, 0.12, -c2) * 0.6 + 0.12 * hb, 0, 1) * sm(-0.55, 0.35, mid_ + 0.6 * fine + 0.2); rub = np.clip(np.maximum(rub, gilt * (0.62 + 0.38 * sm(-0.5, 0.4, mid_ + fine * 0.5)) * (1 - 0.8 * deep)), 0, 1); col = mix(col, np.array([[178, 128, 66]]) * (1 + 0.10 * fine[:, None]), 0.86 * rub)
-green = sm(0.26, 0.60, g) * (1 - rub); metal = np.clip(0.75 * (1 - green) + 0.2 * rub, 0.05, 0.95) * (1 - 0.7 * deep); rough = np.clip(0.50 * (1 - rub) + 0.34 * rub + 0.24 * green + 0.10 * pale + 0.06 * fine, 0.28, 0.92)
-im, orm, hi = np.zeros((T, T, 3), np.float32), np.zeros((T, T, 3), np.float32), np.zeros((T, T, 1), np.float32); im[y, x] = col; orm[y, x] = np.c_[255 * (1 - 0.6 * deep), rough * 255, metal * 255]; hi[y, x, 0] = high + 0.22 * fine - 0.5 * sm(0.35, 0.6, noise(P + 1, 190, 2)); im, orm, hi = pule.edges(im, x, y), pule.edges(orm, x, y), pule.edges(hi, x, y)[..., 0]
+if how == 'palma': high += 0.6 * np.sin(noise(P, 30, 2) * 6 + P[:, 2] * 700) * 0.4; gilt = gilt * 0.4
+if how != 'piedra':
+    hb = high / 3
+    g = np.clip(0.50 + 0.55 * big + 0.22 * mid_ + 1.5 * np.clip(c3, -0.1, 0.2) + 0.16 * up + 0.42 * sm(0.0, 0.5, run) * sm(0.8, 0.3, np.abs(up)) - 0.25 * hb, 0, 1)
+    col = mix(np.array([[84, 62, 40]]) * (1 + 0.18 * fine[:, None]), np.array([[58, 92, 80]]) * (1 + 0.14 * fine[:, None] + 0.12 * mid_[:, None]), sm(0.26, 0.60, g)); pale = sm(0.70, 1.0, g + 0.28 * mid_ + 0.12 * fine); col = mix(col, np.array([[120, 160, 140]]) * (1 + 0.10 * fine[:, None]), 0.75 * pale)
+    deep = np.clip(sm(0.02, 0.16, c2) * 0.75 + sm(0.04, 0.22, c1) * 0.45 + sm(0.10, 0.3, c3) * 0.35, 0, 0.92); col = mix(col, [22, 26, 23], deep)
+    rub = np.clip(sm(0.03, 0.14, -c1) * 0.55 + sm(0.02, 0.12, -c2) * 0.6 + 0.12 * hb, 0, 1) * sm(-0.55, 0.35, mid_ + 0.6 * fine + 0.2); rub = np.clip(np.maximum(rub, gilt * (0.62 + 0.38 * sm(-0.5, 0.4, mid_ + fine * 0.5)) * (1 - 0.8 * deep)), 0, 1); col = mix(col, np.array([[178, 128, 66]]) * (1 + 0.10 * fine[:, None]), 0.86 * rub)
+    green = sm(0.26, 0.60, g) * (1 - rub); metal = np.clip(0.75 * (1 - green) + 0.2 * rub, 0.05, 0.95) * (1 - 0.7 * deep); rough = np.clip(0.50 * (1 - rub) + 0.34 * rub + 0.24 * green + 0.10 * pale + 0.06 * fine, 0.28, 0.92)
+    high += 0.22 * fine - 0.5 * sm(0.35, 0.6, noise(P + 1, 190, 2))
+else:
+    layers = noise(np.c_[P[:, 0] * 0.35, P[:, 1] * 2.2, P[:, 2] * 0.35] + 4, 26, 3); pores = sm(0.30, 0.52, noise(P + 1, 210, 2)); pits = sm(0.46, 0.60, noise(P + 6, 75, 2)); col = np.array([[186, 177, 160]]) * (1 + 0.10 * big[:, None] + 0.07 * mid_[:, None] + 0.06 * fine[:, None] + 0.05 * layers[:, None]); col = mix(col, [176, 158, 128], 0.35 * sm(0.0, 0.5, noise(P + 8, 13)))
+    under = sm(0.15, 0.8, -up); wash = sm(0.02, 0.5, run) * sm(0.85, 0.3, np.abs(up)); soot = np.clip(sm(0.03, 0.17, c2) * 0.45 + sm(0.02, 0.18, c3) * 0.50 + 0.45 * under * sm(-0.2, 0.4, mid_ + big) + 0.42 * wash * sm(-0.2, 0.4, big), 0, 0.86); col = mix(col, np.array([[66, 63, 57]]) * (1 + 0.15 * fine[:, None]), soot)
+    edge = np.clip(sm(0.03, 0.15, -c1) * 0.4 + sm(0.03, 0.14, -c2) * 0.45, 0, 1); col = mix(col, [214, 207, 192], edge * (1 - 0.5 * soot))
+    wet = sm(0.10, 0.62, 0.55 * noise(P + 13, 9) + 0.9 * np.clip(c3, -0.1, 0.25) + 0.35 * np.clip(up, 0, 1) - 0.12 + 0.22 * mid_) * sm(-0.6, 0.1, up + 0.5); moss = wet * sm(-0.35, 0.25, fine + mid_); col = mix(col, np.array([[84, 92, 50]]) * (1 + 0.28 * fine[:, None]), 0.72 * moss); lich = sm(0.34, 0.42, noise(P + 21, 44, 2)) * sm(-0.1, 0.3, noise(P + 30, 8)) * (1 - soot); col = mix(col, np.array([[196, 178, 104]]) * (1 + 0.1 * fine[:, None]), 0.55 * lich)
+    red = sm(1.7, 2.3, rgb[:, 0] / (rgb[:, 1] + 6)) * sm(70, 110, rgb[:, 0]); col = mix(col, [120, 14, 18], red); col = mix(col, [74, 69, 60], 0.5 * pits * (1 - red)); rough = 0.88 + 0.06 * fine - 0.62 * red; metal = np.zeros(len(x)); deep = np.clip(soot * 0.8, 0, 0.9)
+    high += (0.35 * fine - 0.9 * pores - 2.2 * pits + 0.8 * moss * (1 + fine) + 0.3 * lich + 0.35 * layers) * (1 - red)
+im, orm, hi = np.zeros((T, T, 3), np.float32), np.zeros((T, T, 3), np.float32), np.zeros((T, T, 1), np.float32); im[y, x] = col; orm[y, x] = np.c_[255 * (1 - 0.6 * deep), rough * 255, metal * 255]; hi[y, x, 0] = high; im, orm, hi = pule.edges(im, x, y), pule.edges(orm, x, y), pule.edges(hi, x, y)[..., 0]
 px = np.sqrt(np.median(np.abs(np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1)) / (np.abs((lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0])(U[F[:, 1]] - U[F[:, 0]], U[F[:, 2]] - U[F[:, 0]])) + 1e-12))) / T; hi = cv2.GaussianBlur(hi, (0, 0), 0.8); k = 0.0011 / px; print(f'{px * 1000:.2f} mm a point'); gx, gy = cv2.Sobel(hi, cv2.CV_32F, 1, 0) / 8 * k, cv2.Sobel(hi, cv2.CV_32F, 0, 1) / 8 * k; nn = np.array(pics['normal'].convert('RGB').resize((T, T), Image.LANCZOS)).astype(np.float32) / 127.5 - 1; nn[..., 0] -= gx; nn[..., 1] += gy; nn /= np.linalg.norm(nn, axis=2, keepdims=True); g8 = lambda a: Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 g8(im).save(f'sale/p_{name}.png'); g8(orm).save(f'sale/o_{name}.png'); g8((nn * 0.5 + 0.5) * 255).save(f'sale/n_{name}.png')

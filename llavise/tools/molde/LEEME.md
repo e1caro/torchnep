@@ -26,6 +26,21 @@ Made with: ComfyUI (GPL-3), Pixal3D (MIT, Built with DINOv3), NAF (Apache 2.0), 
 - A head can be done alone, `"solo": true`: that is how the street heads are made (`calle.mjs` names them, `quien.mjs` finds which seed wears which head, `gente3.json` is the list).
 - The new colour and relief go into the garment already sewn (`mete.py`): bones, mesh, uv and zones are not touched.
 
+## Creatures
+
+Those who are not people (`js/chars.js`: the Lizard, the Giantess, the Roman, the King's head, the serpent, the tile with the skull) had meshes built by code. They get a whole new mesh, not only new pictures, on the bones they had. The steps are in `criaturas/`, run from a work folder with `fotos/`, `gris/`, `sale/`, `claras/`, `hecho/`.
+
+1. In `js/chars.js`, `R.own(tag, fn)` says what the made mesh does not replace: `tag` stays ours and is not photographed (what is held, birds), `+tag` stays ours and is photographed (eyes that shine), `-tag` is photographed and does not stay (hands and feet done apart). A made part with the name of a tag takes its place.
+2. `fotos.mjs` (with `poses.mjs`): four sides, arms away from the body, jaw a little open. `PART`, `CUBE`, `CAPA`, `HIDE`: a head or a hand alone. It also keeps our mesh in that pose and every bone.
+3. `tanda.py` (prompts in `tareas.py`): the four pictures, one by one; `alinea.py` lays them on ours. `FLUJO=0` moves each as a whole, for bronze and stone: moved bit by bit, straight folds become waves. `tanda.py` stops at the pictures; the model is Pixal3D's `model` over them.
+4. Colour. `pule.py`: the drawing and colour of the pictures on the model, with repairs for each creature. `materia.py`: bronze or stone painted from the shape itself (hollows, edges, where rain runs); better than the pictures when all is one stuff, because the four pictures never agree. `nuestras.py` (with `desplega.py`): a small part that is better as we made it (fingers, shoes, shield), rounder and painted.
+5. `ata.py`: bones for every corner, from the nearest places of our own mesh in the same pose, and back to the pose of birth. Trousers that came out as one are cut and closed. Case by case in `CASES`.
+6. `fono.py`: the phone's copy, made lighter first and laid out flat again, with one picture for all. `telas.py` keeps a sleeve from being tied to the coat it lay on.
+7. `empaca.mjs`: packs both into `assets/criaturas/`. Then the name goes into `CRIATURAS` in `js/criaturas.js`, and `node tools/reparto.mjs` writes which chapters bring it.
+8. Look: `mueve.mjs` (alone, walking, running, talking; `1`, `fono` or `0`), `escena.mjs` (in its chapter, from all round), `hoja.py`. `?criaturas=0` draws the old ones.
+
+Head and body come from two models: they meet under a collar. Few triangles over the maker's own layout scramble the picture, which is cut in a thousand pieces: hence `fono.py`, and hence `whole` in `js/pocos.js`.
+
 ## Small repairs by hand
 
 `hojas.py` puts all new skins on one sheet: faults show at once. `sombra.py` takes shade out, `lava.py` washes a garment, `limpia.py` and `tono.py` cure a spot in a box (coordinates of 2048; `tono.py h_x` alone draws a grid), `espejo.py` copies the good cheek onto the bad one. `cuello.py` (`LLAVISE` = folder of the game with the old heads): the throat always keeps our own skin, because from the front only the shade of the chin falls there, and a goatee that was painted twice. `cara.py` does so by itself now.

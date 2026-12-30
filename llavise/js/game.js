@@ -69,7 +69,8 @@ export class Game {
       ui.loading?.(true, ch.title, ch.id, ch.sub);
       if (!eng.fast) { await ui.plateReady; if (tok !== this.token) return; }
       if (eng.cast) { eng.actors.clear(); try { await eng.cast(ch.id); } catch (e) { console.warn('people: cast of', ch.id, e?.message ?? e); } if (tok !== this.token) return; }   // phones: who this chapter needs
-      await this.build(dist, ch); if (tok !== this.token) return;
+      try { await eng.fieras?.trae(ch.id); } catch (e) { console.warn('creatures of', ch.id, e?.message ?? e); } if (tok !== this.token) return;
+      await this.build(dist, ch); if (tok !== this.token) return; eng.fieras?.deja(ch.id);
       try { await eng.story.load(ch.ink ?? ch.id); } catch (e) { console.warn('story', e.message); }
       const g = this.api(tok); this.g = g;
       let ix = Math.max(0, ch.beats.findIndex(b => b.id === beatId)); this.beatIx = ix; const first = ix;
