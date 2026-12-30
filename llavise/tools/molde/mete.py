@@ -6,8 +6,8 @@ for m in J['meshes'] if matiz else []: m.setdefault('extras', {})['matiz'] = mat
 for slot, f in kv.items():
     im = Image.open(f); im = im.convert('RGBA' if im.mode == 'RGBA' else 'RGB'); im = im.resize((lado, lado), Image.LANCZOS) if lado else im; s = io.BytesIO(); im.save(s, 'WEBP', quality=q, method=5); d = s.getvalue(); B += b'\0' * (-len(B) % 4); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(B), 'byteLength': len(d)}); B += d
     name = src.replace('\\', '/').rsplit('/', 1)[-1][:-4] + '_' + slot[0]; J.setdefault('images', []).append({'bufferView': len(J['bufferViews']) - 1, 'mimeType': 'image/webp', 'name': name}); J['textures'].append({'sampler': 0, 'name': name, 'extensions': {'EXT_texture_webp': {'source': len(J['images']) - 1}}} if J.get('samplers') else {'name': name, 'extensions': {'EXT_texture_webp': {'source': len(J['images']) - 1}}}); i = len(J['textures']) - 1
-    has = [m for m in J['materials'] if ('baseColorTexture' in m.get('pbrMetallicRoughness', {}) if slot == 'map' else 'normalTexture' in m)]
-    for m in has or J['materials']:
+    has = [m for m in J['materials'] if m.get('name') != 'hair' and ('baseColorTexture' in m.get('pbrMetallicRoughness', {}) if slot == 'map' else 'normalTexture' in m)]      # the hair has a picture of its own, cut out by its alpha: it stays
+    for m in has or [m for m in J['materials'] if m.get('name') != 'hair']:
         if slot == 'map': m.setdefault('pbrMetallicRoughness', {})['baseColorTexture'] = {'index': i}
         else: m['normalTexture'] = {**m.get('normalTexture', {}), 'index': i}
 # what nobody points at any more goes

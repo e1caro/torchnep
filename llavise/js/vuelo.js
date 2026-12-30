@@ -19,9 +19,9 @@ export function corta(L, body, names, wp, base) {
     M.sort((a, b) => b[1] - a[1]); M.length = min(4, M.length); const s = M.reduce((t, m) => t + m[1], 0) || 1; let left = 255; for (let d = 3; d >= 0; d--) { const w = d ? round((M[d]?.[1] ?? 0) / s * 255) : left; J[o + d] = w ? M[d][0] : 0; W[o + d] = w; left -= w; } } });
   return { rest, Y, legs: LEGS.map(id), at: LEGS.map(n => at(n).toArray()), cz, thick: legs(L, names, wp) };
 }
-/** How thick a leg is with its trousers on, at the thigh, the knee and the ankle. */
+/** How thick a leg is with its trousers on, at the thigh, the knee and the ankle. Those of the body (jeans, boots) are not measured, only sewn ones: so it starts from wide jeans. */
 function legs(L, names, wp) {
-  const T = [0.085, 0.062, 0.05], at = n => wp[names.indexOf(n)], C = ['L Thigh', 'L Calf', 'L Foot'].map(at); for (const p of L) { if (!/pantalon|calzon/.test(p.name)) continue; const D = [[], [], []]; for (let i = 0; i < p.n; i++) { const x = p.P[i * 3], y = p.P[i * 3 + 1], z = p.P[i * 3 + 2]; if (x * C[1].x < 0) continue; const s = y > C[1].y ? 0 : 1, t = (C[s].y - y) / (C[s].y - C[s + 1].y); if (t < 0 || t > 1) continue; const d = hypot(x - C[s].x - (C[s + 1].x - C[s].x) * t, z - C[s].z - (C[s + 1].z - C[s].z) * t); if (s ? t > 0.6 : t > 0.35 && t < 0.7) D[s ? 2 : 0].push(d); else if (s ? t < 0.2 : t > 0.8) D[1].push(d); }
+  const T = [0.105, 0.095, 0.085], at = n => wp[names.indexOf(n)], C = ['L Thigh', 'L Calf', 'L Foot'].map(at); for (const p of L) { if (!/pantalon|calzon/.test(p.name)) continue; const D = [[], [], []]; for (let i = 0; i < p.n; i++) { const x = p.P[i * 3], y = p.P[i * 3 + 1], z = p.P[i * 3 + 2]; if (x * C[1].x < 0) continue; const s = y > C[1].y ? 0 : 1, t = (C[s].y - y) / (C[s].y - C[s + 1].y); if (t < 0 || t > 1) continue; const d = hypot(x - C[s].x - (C[s + 1].x - C[s].x) * t, z - C[s].z - (C[s + 1].z - C[s].z) * t); if (s ? t > 0.6 : t > 0.35 && t < 0.7) D[s ? 2 : 0].push(d); else if (s ? t < 0.2 : t > 0.8) D[1].push(d); }
     D.forEach((d, r) => { if (d.length > 8) { d.sort((a, b) => a - b); T[r] = max(T[r], min(0.15, d[floor(d.length * 0.85)] + 0.008)); } }); }
   return T;
 }
