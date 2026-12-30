@@ -188,7 +188,7 @@ const PESTANA = `float clase = floor( vPu.x ), raiz = 0.0;
 		al = mix( al, 2.0 * fat * max( 1.0 - v / ( 0.8 * top ), 0.0 ), smoothstep( 2.0, 4.0, aa ) );   // more hairs in a pixel than are counted: their mean
 		diffuseColor = vec4( mix( vec3( 0.011, 0.0072, 0.0055 ), vec3( 0.070, 0.040, 0.025 ), smoothstep( 0.0, 0.8, v ) * mix( 0.22, 1.0, low ) ), min( al * ( 1.0 + mix( 1.1, 0.6, low ) * ( 1.0 - v ) ), 1.0 ) * smoothstep( 0.0, 0.10, vPu.x ) * smoothstep( 1.0, 0.93, vPu.x ) * mix( 1.0, mix( 0.45, 0.20, uPest.y ), low ) ); }
 	else if ( clase < 1.5 ) { float m = ( vPu.y - 0.5 ) / 0.26; diffuseColor = vec4( vec3( 0.30, 0.17, 0.14 ), 0.07 * exp( - m * m ) ); raiz = exp( - m * m ); }
-	else { float v = clamp( vPu.y, 0.0, 1.0 ); diffuseColor = vec4( 0.030, 0.012, 0.010, 0.50 * smoothstep( 0.55, 0.0, v ) + 0.08 + 0.18 * smoothstep( 0.75, 1.0, v ) ); }
+	else { float v = clamp( vPu.y, 0.0, 1.0 ), u = 3.0 - vPu.x, lagr = smoothstep( 0.26, 0.13, u ), fuera = smoothstep( 0.90, 1.0, u ); diffuseColor = vec4( 0.034, 0.013, 0.010, 0.06 + 0.42 * exp( - v * v * 60.0 ) + 0.34 * smoothstep( 0.62, 0.0, v ) + 0.24 * smoothstep( 0.78, 1.0, v ) + 0.40 * fuera ); diffuseColor = mix( diffuseColor, vec4( 0.250, 0.085, 0.066, 0.86 ), lagr * ( 1.0 - 0.5 * diffuseColor.a ) ); }      // under the upper lid the ball lies in shade; in the inner corner it goes over into flesh, not along a cut
 	if ( diffuseColor.a < 0.004 ) discard;`;
 function pestana(m) {
   Object.assign(m, { transparent: true, depthWrite: false, metalness: 0, roughness: 0.08, envMapIntensity: 1 }); m.onBeforeCompile = s => { s.uniforms.uPest ??= { value: new THREE.Vector3(1, 0, 1) };
