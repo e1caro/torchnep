@@ -7,7 +7,7 @@ from PIL import Image
 
 TALLER = os.environ.get('ROSTROS', 'C:/Users/javic/Apps/llavise-taller/caras')
 GENTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/people'))
-FEM = set('espe madeja remedios paqui encarna seno vieja tejedora abuela purificacion pipota carmen'.split())
+FEM = set('espe madeja remedios paqui encarna seno vieja tejedora abuela purificacion pipota carmen zahra rocio padilla tiatomasa justa rufina itimad demandadera rosario'.split())
 MORPHS = 'blinkL blinkR jaw aa ee oh uu pp smileL smileR frownL frownR browL browR browUp'.split()
 fem = lambda n: n in FEM or (n[0] == 'f' and n[1:].isdigit())
 F32 = np.float32
