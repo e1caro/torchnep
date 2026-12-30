@@ -26,13 +26,14 @@ function legs(L, names, wp) {
   return T;
 }
 
-const F = new Float64Array(7 * 12), H = new Float64Array(3), A = new Float64Array(3), B = new Float64Array(3), G = new Float64Array(18), flat = [0, 0];
+const F = new Float64Array(7 * 12), H = new Float64Array(3), A = new Float64Array(3), B = new Float64Array(3), G = new Float64Array(18), flat = [0, 0], FEET = new Float64Array(18);
 /** The bones for one person: make(place) gives a bone that stands there and the inverse of that. Gives them back, and what works them out. */
 export function cuelga(c, make) {
   const bones = [], inv = []; for (let k = 0; k < COLS; k++) for (let r = 1; r < 3; r++) { const [b, i] = make(c.rest[r][k]); bones.push(b); inv.push(i); }
   // where a place of the cloth is when it lies on a leg: no farther from the middle of it than the leg is thick
   const { rest, legs, at, thick } = c, seg = [], lay = (P, b) => { const s = P[1] > at[b + 1][1] - 0.02 ? 0 : 1, U = at[b + s], V = at[b + s + 1], t = min(1, max(0, (U[1] - P[1]) / (U[1] - V[1]))), x = U[0] + (V[0] - U[0]) * t, z = U[2] + (V[2] - U[2]) * t, d = hypot(P[0] - x, P[2] - z) || 1, q = min(1, (thick[s] + (thick[s + 1] - thick[s]) * t + 0.03) / d); return [x + (P[0] - x) * q, P[1], z + (P[2] - z) * q, t, (P[0] - x) * q, (P[2] - z) * q]; }; for (let k = 0; k < COLS; k++) { const a = k / COLS * 2 * PI, s = sin(a), z = cos(a); for (let r = 1; r < 3; r++) { const P = rest[r][k], Q = rest[r - 1][k], dh = (P[0] - Q[0]) * s + (P[2] - Q[2]) * z, dy = Q[1] - P[1], l = hypot(dh, dy); seg.push({ s, z, dh, l, ang: atan2(dh, dy), left: step(-0.09, 0.09, P[0]), calf: r === 1 ? 0.45 : 0.85, P, Q, on: [1, 4].map(b => lay(P, b)), w: [0, 0] }); } }
   /** L: every bone in the space of the figure, twelve numbers each (js/huesos.js); row: the place in it of each body bone; I: the inverses of their rest; first: the place of the first of ours. */
+  const soles = [3, 6].flatMap(b => [[at[b][0], 0.03, at[b][2] - 0.07], at[b], [at[b][0], 0.03, at[b][2] + 0.15]]);
   const PAST = 1.13;          // over the knee and a little past it
   const hang = (L, row, I, first) => {
     // the seven bones that count, as they move what is at rest: turned and put
@@ -42,12 +43,16 @@ export function cuelga(c, make) {
     let fx = F[6], fz = F[8], n = hypot(fx, fz); const up = F[4], lie = step(0.75, 0.45, up); if (n < 1e-4) { fx = 0; fz = 1; n = 1; } fx /= n; fz /= n; const cx = (J(1, 0) + J(4, 0)) / 2, czz = (J(1, 2) + J(4, 2)) / 2;
     // each thigh: whether it is level; its own way along, across and up. Not as its bone is turned: who sits cross-legged has the front of it to the side
     for (let i = 0; i < 2; i++) { const a = 1 + i * 3, x = J(a + 1, 0) - J(a, 0), y = J(a + 1, 1) - J(a, 1), z = J(a + 1, 2) - J(a, 2), l = hypot(x, y, z) || 1, h = hypot(x, z) || 1, o = i * 9; flat[i] = step(0.3, 0.72, 1 + y / l); G[o] = x * PAST; G[o + 1] = y * PAST; G[o + 2] = z * PAST; G[o + 3] = z / h; G[o + 4] = 0; G[o + 5] = -x / h; G[o + 6] = -x / h * y / l; G[o + 7] = h / l; G[o + 8] = -z / h * y / l; }
+    // the heel, the ankle and the toes of each foot, wherever it is: one thrown up behind, running, is higher than the hem, and no column asked for it
+    for (let i = 0; i < 2; i++) for (let q = 0; q < 3; q++) { go(3 + i * 3, soles[i * 3 + q], H); FEET.set(H, (i * 3 + q) * 3); }
     for (let k = 0; k < COLS; k++) {
       for (let r = 0; r < 2; r++) { const g = seg[k * 2 + r], ux = g.s * fz + g.z * fx, uz = g.z * fz - g.s * fx; if (!r) go(0, g.Q, A); else { A[0] = B[0]; A[1] = B[1]; A[2] = B[2]; }
         // straight down, as wide as it was cut
         let h = g.dh, y = A[1] - sqrt(max(0, g.l * g.l - h * h)), a = (A[0] - cx) * ux + (A[2] - czz) * uz, far = a + h;
         // a leg in the way: how far it reaches in this direction at that height
         for (let e = 0; e < 2; e++) for (let s = 0; s < 2; s++) { const p = 1 + e * 3 + s, y0 = J(p, 1), y2 = J(p + 1, 1); let t = (y0 - y) / (y0 - y2 || 1e-6); if (y0 <= y2 + 0.02 || t < -0.05 || t > (s ? 1.2 : 1.05)) continue; t = min(1, max(0, t)); const x = J(p, 0) + (J(p + 1, 0) - J(p, 0)) * t - cx, z = J(p, 2) + (J(p + 1, 2) - J(p, 2)) * t - czz, wide = thick[s] + (thick[s + 1] - thick[s]) * t, reach = x * ux + z * uz + wide - flat[e] * min(0.03, 0.3 * wide); /* of who sits, the cloth hangs from the knee, not from the width of the trousers */ if (reach > far) far = reach; }
+        // and a foot between the two ends of this piece: the cloth passes outside it, so the hem goes as much farther out as it is farther down. Over the knee it is drawn tight from the seat to the heel
+        if (lie < 0.5) for (let q = 0; q < 6; q++) { const yf = FEET[q * 3 + 1], sat = 1 - flat[q < 3 ? 0 : 1], w = (r ? step(-0.02, 0.07, yf - y) : 1) * sat; if (w <= 0) continue; const out = ((FEET[q * 3] - cx) * ux + (FEET[q * 3 + 2] - czz) * uz) * 1.08 + (q % 3 === 1 ? 0.075 : 0.05) - a; if (out <= 0) continue; const u = max(0.05, A[1] - yf), h2 = !r && yf < y ? 0.85 * out * (A[1] - y) / u : g.l * out / hypot(out, u); if (h2 > far - a) far += (h2 - far + a) * w; }
         h = min(far - a, g.l * 0.985); y = A[1] - sqrt(max(0, g.l * g.l - h * h)); B[0] = A[0] + ux * h; B[1] = y; B[2] = A[2] + uz * h;
         // who sits: the thigh is under the cloth, which lies on it down to the knee and falls from there; of who lies, all of it
         if (!r) for (let i = 0; i < 2; i++) { const w = (i ? 1 - g.left : g.left) * flat[i]; g.w[i] = w; } const w0 = r ? 0 : g.w[0] + g.w[1]; if (w0 > 0.001) { let x = 0, yy = 0, z = 0; for (let i = 0; i < 2; i++) { const q = g.w[i] / w0, p = g.on[i], a = 1 + i * 3, o = i * 9; if (!q) continue; x += q * (J(a, 0) + G[o] * p[3] + G[o + 3] * p[4] + G[o + 6] * p[5]); yy += q * (J(a, 1) + G[o + 1] * p[3] + G[o + 7] * p[5]); z += q * (J(a, 2) + G[o + 2] * p[3] + G[o + 5] * p[4] + G[o + 8] * p[5]); } B[0] += (x - B[0]) * w0; B[1] += (yy - B[1]) * w0; B[2] += (z - B[2]) * w0; }
