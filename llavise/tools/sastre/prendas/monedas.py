@@ -13,13 +13,14 @@ TIPOS = [(.20, (.0118, .0132), 'laton', (0, 1)), (.15, (.0120, .0138), 'niquel',
 _F = {}
 
 
-def caras(n=176):
+def caras(n=176, letras=True):
     """height (0 to 1) of every face, n points a side, the coin as wide as .93 of it"""
-    if n in _F: return _F[n]
+    if (n, letras) in _F: return _F[n, letras]
     from PIL import Image, ImageDraw, ImageFont; from scipy.ndimage import gaussian_filter as gf, zoom
     Z = 4; m = 640; c = m / 2; R = .465 * m; y, x = np.mgrid[0:m, 0:m]; r = np.hypot(x - c, y - c) / R; O = []; P = lambda q: [(c + a * R, c - b * R) for a, b in q]; ell = lambda d, a, b, u, v, f=255: d.ellipse([c + (a - u) * R, c - (b + v) * R, c + (a + u) * R, c - (b - v) * R], fill=f)
     def letrero(im, t, ra, tam, a0=np.pi * 1.22, a1=-np.pi * .22):      # the legend round the edge
         f = ImageFont.load_default(int(tam * R))
+        if not letras: return
         for a, q in zip(np.linspace(a0, a1, len(t)), t):
             if q == ' ': continue
             g = Image.new('L', (int(tam * R * 1.6),) * 2, 0); ImageDraw.Draw(g).text((g.width / 2, g.height / 2), q, 255, font=f, anchor='mm', stroke_width=1); g = g.rotate(np.degrees(a) - 90, resample=Image.BICUBIC); im.paste(255, (int(c + np.cos(a) * ra * R - g.width / 2), int(c - np.sin(a) * ra * R - g.height / 2)), g)
@@ -54,13 +55,13 @@ def caras(n=176):
         h = np.maximum(np.asarray(im, float) / 255 * (r < .93), borde * .9); h = gf(h, 640 / n * .55); g = np.zeros_like(h)
         if n_ == 'agujero': h = h * (r > .27) + .8 * np.clip((r - .19) / .02, 0, 1) * np.clip((.29 - r) / .02, 0, 1) - 1.2 * np.clip((.19 - r) / .02, 0, 1)
         O.append(zoom(gf(h, 1.2), n / m, order=1)[::-1])      # first row below, as the pattern
-    _F[n] = np.stack(O); return _F[n]
+    _F[n, letras] = np.stack(O); return _F[n, letras]
 
 
 def _suave():
-    """the faces as painted on the cloth, without their smallest strokes: nobody sees those there, and they make the pictures heavy"""
+    """the faces as painted on the cloth: no legends, no small strokes, nobody sees those there, and they make the pictures heavy"""
     from scipy.ndimage import gaussian_filter as gf
-    if 's' not in _F: _F['s'] = np.stack([gf(h, 4.5) for h in caras()])
+    if 's' not in _F: _F['s'] = np.stack([np.clip(gf(h, 3.6) * 1.35, 0, 1) for h in caras(letras=False)])
     return _F['s']
 
 
@@ -88,23 +89,27 @@ class Escamas:
         if m.any(): r = np.hypot(*q[m].T); h[m] = (.0009 - .0009 * q[m, 1]) * suave(1.0, .93, r) + .00030 * s.cara_en(i[m], q[m]) + .0004
         return h
     def color(s, P, c, seda):
-        """painted over the colour c of the cloth"""
-        i, q, d = s.cae(P); m = i >= 0; f = c * (1 - .38 * np.exp(-np.maximum(d, 0) / .0035) * ~m)[:, None] * np.array([1., 1.0, .97]); T = np.array([rgb(METALES[k][1]) for k in ORDEN])
-        if m.any():      # no metal here, only paint: each coin has the bright sky and the dark street on it, as its own tilt would show them, and its relief moves the line between both
-            j = i[m]; u = q[m]; z = s.cara_en(j, u); g = nubes(P[m], (.02, .02), 77); az = np.random.default_rng(9).random((len(s.c), 2)); a = np.pi / 2 + (az[j, 0] - .5) * 2.2; t = u[:, 0] * np.cos(a) + u[:, 1] * np.sin(a); corte = (az[j, 1] - .45) * 2.3; r = np.hypot(*u.T); luz = suave(-.30, .30, t + corte + .9 * (z - .35)); aro = np.exp(-((r - .93) / .05) ** 2)
-            f[m] = T[s.metal[j]] * (.40 + .41 * luz + .18 * z + .08 * g + .26 * aro * suave(-.2, .7, t))[:, None] * (1 - .55 * suave(.93, 1.0, r))[:, None] * (1 - .30 * suave(.35, .95, u[:, 1]))[:, None]; f[m] += ((.20 * suave(.75, 1, luz) * suave(.55, .9, az[j, 1])))[:, None] * np.array([1., .97, .88])
+        """painted over the colour c of the cloth: flat discs with a bright rim, a groove inside it and the figure standing on a darker field, for the coin must be known at ten points across"""
+        i, q, d = s.cae(P); m = i >= 0; f = c * (1 - .42 * np.exp(-np.maximum(d, 0) / .0035) * ~m)[:, None] * np.array([1., 1.0, .97]); T = np.array([rgb(METALES[k][1]) for k in ORDEN])
+        if m.any():      # no metal here, only paint
+            j = i[m]; u = q[m]; z = s.cara_en(j, u); g = nubes(P[m], (.02, .02), 77); az = np.random.default_rng(9).random((len(s.c), 3)); r = np.hypot(*u.T); a = np.pi / 2 + (az[j, 0] - .5) * 1.6; t = u[:, 0] * np.cos(a) + u[:, 1] * np.sin(a)
+            dd, n = s.t.query(P[m], k=min(12, len(s.c)), distance_upper_bound=.048, workers=-1); no = ~np.isfinite(dd); n = np.where(no, 0, n); al = s.fila - s.c[:, 0] * .5; so = np.where((al[n] > al[j][:, None]) & ~no, dd - s.r[n], 9.).min(1)      # how far from the edge of a coin that lies over this one
+            e = .0022; k = u + np.stack([np.cos(a), np.sin(a)], 1) * .10; bisel = z - s.cara_en(j, k)      # the light side of the figure and the dark one
+            campo = suave(.84, .78, r); aro = suave(.80, .86, r) * suave(1.0, .95, r); surco = np.exp(-((r - .80) / .045) ** 2)
+            luz = .80 + .16 * t + .16 * (az[j, 1] - .5) + .06 * g; luz = luz * (1 - .24 * campo) + campo * (.42 * z + .34 * bisel) + .24 * aro * (.75 + .5 * suave(-.6, .8, t)) - .26 * surco; luz *= (1 - .62 * suave(.93, 1.0, r)) * (1 - .50 * np.exp(-np.maximum(so, 0) / e))
+            f[m] = T[s.metal[j]] * np.clip(luz, .12, 1.25)[:, None]; f[m] += (.16 * suave(.95, 1.2, luz))[:, None] * np.array([1., .97, .88])
         return np.clip(f, 0, 1), np.where(m, .10, seda)
 
 
-def reparte_en(G, k, entra, y0, y1, paso=(.0230, .0168), semilla=1, especial=None, prob=1.):
-    """rows of coins on the piece k from y0 up to y1. entra(P, r) -> which places are good; especial(P) -> (share, radius, metal, face) of a kind of its own there, or None"""
-    g = np.random.default_rng(semilla); m = -1 if G.p[k].poly[:, 0].mean() < -.02 else 1 if G.p[k].poly[:, 0].mean() > .02 else 0; L = []
+def reparte_en(G, k, entra, y0, y1, paso=(.0230, .0168), semilla=1, especial=None, prob=1., crece=1.):
+    """rows of coins on the piece k from y0 up to y1. entra(P, r) -> which places are good; especial(P) -> (share, radius, metal, face) of a kind of its own there, or None. crece: all of them so much larger"""
+    g = np.random.default_rng(semilla); paso = [p * crece for p in paso]; m = -1 if G.p[k].poly[:, 0].mean() < -.02 else 1 if G.p[k].poly[:, 0].mean() > .02 else 0; L = []
     for f, y in enumerate(np.arange(y0, y1, paso[1])):
         x = np.arange(-40, 41) * paso[0] + (paso[0] / 2 if f % 2 else 0); x = x[x > -1e-6] if m > 0 else x[x < -1e-6] if m < 0 else x; L.append(np.c_[x, np.full(len(x), y), np.full(len(x), f)])
     L = np.vstack(L); n = len(L); c = L[:, :2] + g.normal(size=(n, 2)) * [.0011, .0009]; c[:, 0] = np.where(np.abs(L[:, 0]) < 1e-6, m * .0009 if m else c[:, 0], c[:, 0]); w = np.array([t[0] for t in TIPOS]); t = g.choice(len(TIPOS), n, p=w / w.sum()); u = g.random(n); r = np.array([TIPOS[a][1][0] + (TIPOS[a][1][1] - TIPOS[a][1][0]) * b for a, b in zip(t, u)]); me = np.array([ORDEN.index(TIPOS[a][2]) for a in t]); ca = np.array([g.choice(TIPOS[a][3]) for a in t]); gi = g.normal(size=n) * .5 + (g.random(n) < .25) * g.uniform(-3.1, 3.1, n)
     if especial is not None:
         for q in especial: z = q['donde'](c) & (g.random(n) < q['parte']); r[z] = q['r'] * g.uniform(.95, 1.03, z.sum()); me[z] = ORDEN.index(q['metal']); ca[z] = g.choice(q['cara'], z.sum())
-    z = entra(c, r) & (g.random(n) < prob); return Escamas(c[z], r[z], ca[z], me[z], gi[z], L[z, 2])
+    r = r * crece; z = entra(c, r) & (g.random(n) < prob); return Escamas(c[z], r[z], ca[z], me[z], gi[z], L[z, 2])
 
 
 def _apila(E, X, N, u, w, tx, ty):

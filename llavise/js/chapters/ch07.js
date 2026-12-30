@@ -228,7 +228,7 @@ export default {
       } },
 
     { id: 'nino', at: 'castilla',
-      setup(g) { g.despawn('benitez', 'fam2', 'fam3', 'lanas'); g.world.handles.wind = 1; g.eng.game.hudCounts(); madeja(g, 'castilla'); g.spawn('nino', 'mendigo', 'nino', { seed: 9, name: 'El Niño de las Monedas', fixed: true }); hermanas(g); },
+      setup(g) { g.despawn('benitez', 'fam2', 'fam3', 'lanas'); g.world.handles.wind = 1; g.eng.game.hudCounts(); madeja(g, 'castilla'); g.spawn('nino', 'mendigo', 'nino', { seed: 9, name: 'El Niño de las Monedas', fixed: true }); hermanas(g); giganta(g, 'gigantaP', { fixed: true });   /* there from now on: at the next scene she came out of the air before one's eyes */ },
       async run(g) {
         const N = g.actor('nino'), m = g.actor('madeja'); g.music('mendigos'); g.objective('Sigue la calle Castilla', 'ninoIn'); await g.reach('ninoIn', { r: 1.8 }); g.codex('justa_rufina');
         await g.cine(async () => { m.stop(); m.walkTo(g.pt('ninoM'), { wait: false }); N.face(g.player.pos); await g.say('nino'); }); g.codex('nino'); m.follow(g.player, FOLLOW);

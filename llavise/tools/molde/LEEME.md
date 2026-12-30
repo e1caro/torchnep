@@ -31,3 +31,13 @@ Made with: ComfyUI (GPL-3), Pixal3D (MIT, Built with DINOv3), NAF (Apache 2.0), 
 `hojas.py` puts all new skins on one sheet: faults show at once. `sombra.py` takes shade out, `lava.py` washes a garment, `limpia.py` and `tono.py` cure a spot in a box (coordinates of 2048; `tono.py h_x` alone draws a grid), `espejo.py` copies the good cheek onto the bad one. `cuello.py` (`LLAVISE` = folder of the game with the old heads): the throat always keeps our own skin, because from the front only the shade of the chin falls there, and a goatee that was painted twice. `cara.py` does so by itself now.
 
 `aplica.py` writes only what is new: heads for the phone are packed again only if the head changed.
+
+## What no picture saw
+
+Four pictures leave a good part of a cloak or a skirt unseen, and a flat patch beside real weave looks like a stain. `rellena.py pinta/<who> <garment>` goes on with the cloth that was seen: weave and fine relief are laid from pieces of itself (only where all is seen and nothing folded), the painted folds are halved (`pliegue=0.5`) and there is no edge between both. Where too little is seen to copy from it stays plain, with the tone of what lies nearest. Garments with a dye of their own (stripes, prints) are left alone. `cadena.py` calls it by itself; `rellena_todas.py` does those made before into `sale/relleno`, to be looked at first with `compara.py out.jpg [garments]` (the pictures) and `viste.mjs <kind>+<kind> <out> sale/relleno/ropa 0,180` (people of the game wearing them, before and after, without touching the tree).
+
+`suave.py <game> h_x [k=0.6]`: a new face that came out too old or too marked: k of the new skin over the one the game has now. Once, and before `aplica.py`.
+
+- `ligera.py in.glb out.glb [m=78] [n=70]` packs the big pictures of a garment again (colour `m`, relief `n`) and leaves the rest. Use it after `rellena.py`: with weave everywhere the file weighs three times more, and this brings it nearly back. The phone copies are not filled.
+- `dif.py` tells which garments of `sale/listo` are no longer the picture that came out of the chain (washed by hand), so that nobody writes over them.
+- A new head in `assets/people/hi/` is not drawn until it is in `lista.json`: `node tools/cuerpos/lista.mjs assets/people/hi`.
