@@ -48,6 +48,7 @@ El loro lo repite. «Por obras.»
 Grumete: ¡Ay, que se mueve! ¡Que esto es la mar!
 Espe: Que es una barca, miarma. Y viene sola.
 Grumete: Tenga usté, mi licencia de pasajero. Al final del puente hay un control, y sin papeles no se existe. Yo hasta mañana no la gasto.
+Espe: La mía se me mojó en los Baños. Del sello queda un churrete.
 -> END
 
 === control ===
@@ -60,7 +61,7 @@ Guardia: ¿Nombre y oficio?
 * [Esperanza Bravo, cerrajera]
     Guardia: Cerrajera no lo diga usté ni en broma, que ahí detrás hay un cartel. Aquí pone otra cosa.
     -> nombre
-* [Encarnación Vega, costurera]
+* {ortiz_lied} [Encarnación Vega, costurera]
     Guardia: Esa ya la tenemos. Aquí pone otra cosa.
     -> nombre
 * [Diego Ruiz, grumete]
@@ -86,7 +87,7 @@ Guardia: Po conste. «Con este viento.» # sfx:edict
 -> END
 
 === cartel ===
-SE BUSCA CERRAJERA. Han acertao con la chaqueta, con el moño y con la cara de sueño. La nariz es de otra. Debajo ponen el sueldo.
+SE BUSCA CERRAJERA. Han acertao con la chaqueta, con los aros y con la cara de sueño. La nariz es de otra. Debajo ponen el sueldo.
 Espe: Me están cogiendo el aire. Y lo han subío. # auto:3.4
 -> END
 
@@ -120,13 +121,13 @@ Zahra: Quinientos años de vecinos llevamos con ellos, y ni una vez han traío u
 -> END
 
 === zahra ===
-Zahra: ¡Cuidao! Que pisas a Antonio. # face:zahra:espe
+Zahra: ¡Cuidao! Que pisas a Manolo. # face:zahra:espe
 Espe: ¿A quién?
 Zahra: Al lebrillo. Pídele perdón, que es mu sentío.
 Una aljuba almohade, de cuando se hizo la torre, y una gorra del Mundial del ochenta y dos. En los bolsillos, estrellas de barro.
 Zahra: ¡Uy, tú eres del doce, como yo! Aquí son tos del dieciocho, del veinte... Gente nueva. # face:zahra:madeja
 Espe: Señora, buscamos un cántaro con una llave dentro. No sé cómo se llama. # face:zahra:espe
-Zahra le tapa las orejas a Antonio con las dos manos.
+Zahra le tapa las orejas a Manolo con las dos manos.
 Zahra: El de Rufino el Sordo. En Triana se guardan cosas en los cántaros desde siempre, es un oficio. Pero Rufino la metió en el barro antes de cocerlo. Treinta años le preguntó la Suprema dónde estaba, y él: «¿Qué?».
 Espe: Ese hombre es mi ídolo.
 Zahra: ¿Tú tienes oído? Po a verlo. Esos son cinco hermanos, y suben como una escalera. Falta la chica, que se me ha escapao. Dale a los sueltos y tráemela.
@@ -142,7 +143,7 @@ Zahra: ¡Esa es mi suegra! Se ha saltao tres escalones, como hacía siempre. # a
 
 === familia ===
 Zahra: ¡Mi Lucía! ¿Dónde te habías metío, sinvergüenza?
-Zahra: Mira, te lo digo porque le has pedío perdón a Antonio. Rufino hizo dos cántaros del mismo pellizco de barro. Mellizas.
+Zahra: Mira, te lo digo porque le has pedío perdón a Manolo. Rufino hizo dos cántaros del mismo pellizco de barro. Mellizas.
 Zahra: Le das a una y contesta la otra, esté donde esté. La de la llave no se sabe. La otra la tiene Lucio, en las ánforas.
 Espe: ¿Y cómo la conozco?
 Zahra: Rufino firmaba con una oreja. La melliza lleva dos. Y eso solo lo enseña un candil de los buenos.

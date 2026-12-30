@@ -150,14 +150,14 @@ Lucero: En la Puerta de Carmona le ofrecimos trabajo. Sigue en pie. Aquí no se 
 Espe: ¿Qué hicieron ustedes con la niña?
 Lucero: ¿Qué niña?
 Espe: La que no estaba en su cama.
-Lucero: Ah. La buscamos. En el arca, debajo de la mesa, detrás de las cortinas. Llamándola por su nombre y sin levantar la voz.
+Lucero: Ah. La buscamos. En el arca, en el pozo, detrás de las cortinas. Debajo de la mesa no: estaba puesta. Llamándola por su nombre y sin levantar la voz.
 Espe: ¿Cuánto rato?
 Lucero: Hasta la hora de apagar. Luego se nos pasó.
 Lo dice igual que lo de las velas. # wait:0.8
 Espe: Se les pasó. Una chiquilla sola, de noche. En una noche que no se acaba.
 Lucero: No se acaba, no. Y desde entonces no ha entrado nadie en casa de nadie. Cuesta mucho una noche así, hija mía. No la hemos pagado nosotros solos.
 Apunta algo con un lápiz del tamaño de una cerilla. Mira la hora en un reloj que no anda. # sfx:page
-Espe: Y a mí me has dejao andar. Los Baños, el organista, Triana. Me has dejao andar mirándome las manos.
+Espe: Y a mí me ha dejao usté andar. Los Baños, el organista, Triana. Andar, y mirarme las manos.
 Lucero: Con admiración. Había cáscaras de pipa en el suelo y las mandamos barrer, para que no resbalara.
 -> END
 
@@ -172,13 +172,13 @@ Lucero: No conteste deprisa. Aquí nunca es tarde. ¿Qué dice?
     Espe: Que no.
     Lucero: ¿No quiere saber para qué subimos?
     Lucero: Allí llevan dos siglos sin una sola ronda. Todo abierto. Y nadie se acuerda ya de tenernos respeto. Subimos por su seguridá.
-    Espe: Arriba está mi madre. Y tú con quince velas detrás, camino de su mesilla. No. Son cuarenta euros por decírtelo, más el desplazamiento.
+    Espe: Arriba está mi madre. Y usté con quince velas detrás, camino de su mesilla. No. Son cuarenta euros por decírtelo, más el desplazamiento.
     Lucero: Gracias. De verdá. Hay quien tarda años en dar una respuesta tan limpia.
 * [Me lo tengo que pensar]
     ~ lucero_offer = "stalled"
     Espe: Me lo tengo que pensar.
     Lucero: Claro que sí. ¿Lo piensa por ella, o para ganar tiempo?
-    Espe: ¿Tú qué crees?
+    Espe: ¿Usté qué cree?
     Lucero: Las dos cosas. Lo apuntamos así. Y se lo contaremos a Madeja tal cual, que tiene derecho a saberlo.
 - Lucero: Entonces descanse. Cuando se le acabe la cera a esta noche, volveremos a preguntar. No le haremos daño. No hace falta: aquí la gente se cansa sola.
 Lucero: Alguacil, una habitación sin bisagras. Por su seguridá. # sfx:edict

@@ -122,7 +122,7 @@ Mañara: Y cuando encienda, rece. Que aquí el que reza no llama la atención.
 
 === ictu_ronda ===
 { shuffle:
-- Benítez: Ave María purísima. Detrás del púlpito, nadie. Sin pecado concebida. Debajo del banco, tampoco. # auto:5
+- Benítez: Ave María purísima. Detrás del púlpito, nadie. Sin pecao concebía. Debajo del banco, tampoco. # auto:5
 - Familiar: Líbranos del mal. ...¿Tú has mirao en el confesionario? # auto:3.6
 - Benítez: Ruega por nosotros. Farol siete, a la capilla. Ruega por nosotros. Farol nueve, conmigo. # auto:4.6
 }
@@ -177,7 +177,7 @@ Valdés Leal: Lo voy a tener que pintar otra vez entero. Con una zapatilla.
 === arca ===
 Un arca de hierro, con tres cerraduras. Ca una de su padre y de su madre. # shot:camArca:arcaF:44
 Espe: Tres hermanos, tres llaves, y si no están los tres no se abre. Eso es una comunidá de vecinos. # cam:auto
-Madeja: ¿Y la de tu casa se abre?
+Madeja: ¿Y la de tu casa?
 Espe: La de mi casa no se ha reunío nunca. Enga, guapas. De una en una, que hay pa toas.
 -> END
 

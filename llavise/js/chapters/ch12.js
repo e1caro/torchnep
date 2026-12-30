@@ -140,8 +140,8 @@ export default {
           g.player.setPose(null); await g.fadeOut(0.3); g.place('frente'); together(g); g.shot([3.4, UP + 1.6, -31.6], [0, UP + 2.4, -41], { fov: 48, move: [-0.12, 0, -0.15] }); await g.fadeIn(0.4); await g.wait(1.2);
           g.music('juicio'); await g.say('lucero'); g.release(); bg(g.until(() => { if (!g.flag('fin_snuff')) return false; brasa(g, 1, false); return true; }, { timeout: 1e9, label: 'snuff' })); await g.say('razones'); brasa(g, 1, false); g.codex('dios_abrira'); g.codex('abolicion');
         });
-        bg(l.walkTo(g.pt('luceroB'))); g.objective('Mira la cerradura', 'candado'); g.actor('madeja')?.follow(g.player);
-        await g.use('trece', { at: 'candadoU', label: 'Mirar la cerradura', r: 2.2 }); g.objective(null); g.player.setPose('kneel'); await g.wait(0.8); await g.say('primera'); g.player.setPose(null);
+        bg(l.walkTo(g.pt('luceroB'))); g.objective('Pon la mano en la puerta', 'candado'); g.actor('madeja')?.follow(g.player);
+        await g.use('trece', { at: 'candadoU', label: 'Poner la mano', r: 2.2 }); g.objective(null); g.player.setPose('kneel'); await g.wait(0.8); await g.say('primera'); g.player.setPose(null);
       } },
 
     { id: 'faroles', at: 'orgPie',

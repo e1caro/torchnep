@@ -1,5 +1,6 @@
 // Capítulo 9 — La Giralda. Una torre que baja. Treinta y cinco rampas, según a quién se le pregunte, y una veleta al fondo.
 VAR freed_mateo = false
+VAR trato_con_medida = false
 VAR mercy_ortiz = false
 VAR by_ear = false
 VAR giganta_forgiven = false
@@ -164,7 +165,7 @@ Espe: Hola, guapa. Cuatro pasadores y mal genio. ¿Quién te ha puesto aquí a t
 Madeja: Calla. Arriba. Vienen bajando.
 { mercy_ortiz: Ortiz: Más despacio, Benítez, que yo tengo los pies de mil ochocientos ocho. | Ortiz: Dese prisa, Benítez, que hay que cerrar la vuelta y mañana cobro la pensión. } # auto:4
 Benítez: ¡Rampa diecisiete, y sin novedá! ¡Rampa dieciocho, y sin novedá! # auto:4
-Espe: {by_ear: Vale. Cierro los ojos y escucho, como dice el maestro. Do, mi... y pasos. | Vale. Manos quietas, Espe. Que esto lo has hecho con una suegra detrás.}
+Espe: {by_ear: Vale. Cierro los ojos y escucho, como dice el maestro. Do, mi... y pasos. | Vale. Manos quietas, Espe. Que esto lo has hecho con un perro detrás.}
 -> END
 
 === ortiz_paga ===
@@ -348,7 +349,7 @@ Colmillo: Niña. ¿Tú has visto a un cocodrilo con turbante? # shot:colm:colmMi
 Espe: En las Gradas. Me ha dao una carta. # cam:auto
 Los tres dejan de columpiarse. # shot:hueco:huecoMira:62 # flag:c9_colg:1
 Bocado: ¿La ha soltao? # shot:boca:bocaMira:44
-Espe: Con acuse de recibo. Pa cuando haya camino. # cam:auto
+Espe: {trato_con_medida:Con acuse de recibo. Pa|Pa} cuando haya camino. # cam:auto
 Vara: Setecientos sesenta y tantos años con ella en el bolsillo. Y se ponía a llorar cuando la tocaba, y decía que era de la humedá. # shot:vara:varaMira:44
 Colmillo: Veníamos tos en el mismo barco, a pedir la mano de una infanta. Dijeron que no. A nosotros nos colgaron, y tan a gusto: se ve entrar a la gente. # shot:colm:colmMira:44
 Espe: ¿Y el bocao de quién es? Porque caballo de ese tamaño no hay. # cam:auto

@@ -91,3 +91,14 @@ La abuela (ch12), Facundo, Bernardo, Purificación, Eusebio and the Acomodador (
 - **New in the shared files**: cells `lunares`, `turno`, `vello` and `gafas` in the atlas (`CELLS` in `js/piel.js`, painters in `js/people.js`); dye mode 1.25 (the shoes too take the second colour); spectacles are a card on low.
 - **On low**, lips and rims of the lids keep their corners near by (`rim` in `js/pocos.js`). `assets/pocos.bin` has to be made again for the new heads that were already in it.
 - **Not seen yet**: a real phone.
+
+# Thirty-two people of the other chapters with a head of their own, 30 December
+They wore the face of the crowd. Entries in `tools/rostros/gente.py` (after "people of the other chapters who speak"), kinds in `CAST` of `js/people.js` (`vecino(...)`): the actor's id picks the kind, seed and clothes stay as they were. Invented faces from what the chapters say of them, none from a portrait.
+- ch03 Rocío, Quinto, Custodio; ch05 María de Padilla, Itimad; ch05b Tía Tomasa, the neighbour of San Gil; ch06 the demandadera, the novice; ch07 Zahra, the Lañas, the cabin boy, Rodrigo de Triana, Lucio, Justa and Rufina; ch08 Olavide (under the chapter's wig), Gaspar, Rosario; ch09 Cide Hamete, Colón, Hernando Colón; ch10 Conde, Cosme; ch10c Fígaro, Borrow; ch11 Colás, Publio, the Yoni, Elcano, Bonifaz, Al-Mutamid.
+- `rufina` with seed 15 and `rosario` with seed 17 are shopkeepers of js/tiendas with the same id: they keep the face of the crowd.
+- **Still with a face of the crowd**: Doña María Coronel (a black veil down to the chin), the marquis (no line), Vibio, Ildefonso, Josele, Baltasar, the traveller who recites, Anselmo; el del canario wears the beggar's own head.
+- **Hair**: dark hair no longer turns grey under blue lamps (`moreno` in `js/piel.js`); short hairs grow in the skin where a wig begins (`raices` in `js/rostro.js`). `mechas` in a kind: the colour of the long locks of the band of the seventies.
+- **Moustaches**: `corte` in a kind trims the borrowed piece (`poda` in `js/rostro.js`): height, width, tips, with or without the tuft under the lip.
+- **Mouth**: the upper teeth come down as it opens (`asoman`); before, only the two at the corners were seen.
+- **Photographed skins**: `tools/rostros/parpados.py <photographed> <painted> <out>` before packing, or the open eye of the picture stays printed on the lid.
+- `node tools/cuerpos/lista.mjs assets/people/hi` after every new head, or computers draw the phone's file.
