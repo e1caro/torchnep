@@ -65,11 +65,15 @@ function manta(g, id, color) {
 }
 /** Optional, in the corner of the cloister once the patrol has gone: doña María Coronel, veiled to the chin, by the door she had made. */
 function coronel(g) {
-  if (g.actor('coronel')) return; g.spawn('coronel', 'folk', 'coronel', { seed: 3178, sex: 'f', name: 'Doña María Coronel', fixed: true, pose: 'sit' });
-  // the veil: black wool over the head and the face, down to the chin, in folds that open downwards
-  const P = [[0.001, 0.175], [0.05, 0.172], [0.095, 0.15], [0.125, 0.105], [0.137, 0.05], [0.142, -0.01], [0.15, -0.07], [0.165, -0.125], [0.185, -0.17]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(P, 48), v = geo.attributes.position;
-  for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = Math.max(0, 0.12 - y) / 0.29, q = Math.atan2(x, z), r = 1 + k * (0.07 * Math.sin(q * 9) + 0.05 * Math.sin(q * 5 + 1.3)); v.setXYZ(i, x * r, y - (z > 0 ? 0 : k * 0.05), z * r * 1.14); } geo.computeVertexNormals();
-  const veil = new THREE.Group(), o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x17141a, roughness: 1, metalness: 0, envMapIntensity: 0.3, side: THREE.DoubleSide })); o.castShadow = true; veil.add(o); onBody(g, 'coronel', veil, [0, 0.07, 0.02], 'Head', { own: true }); manta(g, 'coronel', 0x2b211c);
+  if (g.actor('coronel')) return; g.spawn('coronel', 'coronel', 'coronel', { name: 'Doña María Coronel', fixed: true, pose: 'sit' });
+  // her clothes are sewn; if the file of the veil is missing, a rug on her knees and a plain veil: black wool over the head and the face, down to the chin, in folds that open downwards
+  let sewn = false; g.actor('coronel').char?.root?.traverse(m => { if (m.userData.prenda === 'coronel_velo') sewn = true; });
+  if (!sewn) {
+    const P = [[0.001, 0.175], [0.05, 0.172], [0.095, 0.15], [0.125, 0.105], [0.137, 0.05], [0.142, -0.01], [0.15, -0.07], [0.165, -0.125], [0.185, -0.17]].map(p => new THREE.Vector2(...p)), geo = new THREE.LatheGeometry(P, 48), v = geo.attributes.position;
+    for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = Math.max(0, 0.12 - y) / 0.29, q = Math.atan2(x, z), r = 1 + k * (0.07 * Math.sin(q * 9) + 0.05 * Math.sin(q * 5 + 1.3)); v.setXYZ(i, x * r, y - (z > 0 ? 0 : k * 0.05), z * r * 1.14); } geo.computeVertexNormals();
+    const veil = new THREE.Group(), o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x17141a, roughness: 1, metalness: 0, envMapIntensity: 0.3, side: THREE.DoubleSide })); o.castShadow = true; veil.add(o); onBody(g, 'coronel', veil, [0, 0.07, 0.02], 'Head', { own: true });
+    manta(g, 'coronel', 0x2b211c);
+  }
   encuentro(g, 'coronel', '@coronel', 'Acercarse', { stand: 'coroEspe', from: 'coroCam', to: 'coroMira', fov: 42, visit: 24, before() { g.music('silence', { sec: 60 }); }, after() { g.music('organo'); } });
 }
 
