@@ -62,7 +62,7 @@ def garment(p, g):
     for f, t in ((L / f'ropa/{g}.glb', src), (L / f'ropa/movil/{g}.glb', oldm.with_suffix('.glb'))):
         if f.exists(): t.write_bytes(f.read_bytes())
 def table(p):
-    w = p['w']; v = p.get('v', w); G = [x if isinstance(x, str) else x[0] for x in LISTA.get(p.get('lista', w), [])]; G = [g for g in G if g not in ('siglo17_zapatos',) and not (L / f'ropa/{g}.glb').exists() and g not in p.get('deja', [])]; pin = Path(f'pinta/{w}'); pin.mkdir(parents=True, exist_ok=True); q = ['az=30', 'az=205'] + (['face&az=20'] if p.get('cara') else []); n0 = 2 if p.get('solo') else 0; big = lambda x: (1000, 1000) if 'face' in x else (1200, 1650)
+    w = p['w']; v = p.get('v', w); G = [] if p.get('solo') else [x if isinstance(x, str) else x[0] for x in LISTA.get(p.get('lista', w), [])]; G = [g for g in G if g not in ('siglo17_zapatos',) and not (L / f'ropa/{g}.glb').exists() and g not in p.get('deja', [])]; pin = Path(f'pinta/{w}'); pin.mkdir(parents=True, exist_ok=True); q = ['az=30', 'az=205'] + (['face&az=20'] if p.get('cara') else []); n0 = 2 if p.get('solo') else 0; big = lambda x: (1000, 1000) if 'face' in x else (1200, 1650)
     T = [threading.Thread(target=call, args=('node', 'retrato.mjs', v, f'{pin}/a{i}', x, '', *big(x))) for i, x in enumerate(q) if i >= n0 and not (pin / f'a{i}_a.png').exists()]; [t.start() for t in T]; [t.join() for t in T]
     plan = {g: [box(f'{w}_{s}') for s in sets(p)] for g in G}; cab = p.get('cab', w); head = GAME / f'assets/people/hi/h_{cab}.glb'
     if p.get('cara') and head.exists(): plan['head'] = [box(f'{w}_cabeza')]
