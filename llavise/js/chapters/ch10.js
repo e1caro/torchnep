@@ -1,7 +1,7 @@
 // Chapter 10 — Sierpes. The street is a serpent. It is never a fight: run, hide, shut water behind it, lend it a light.
 // Then it can be spoken to, and that is worse: it grants one wish, exactly as worded.
 import * as THREE from 'three';
-import { encuentro, onBody, frente, gafas, enBrazo } from './encuentro.js';
+import { encuentro, onBody, frente, lentes, enBrazo } from './encuentro.js';
 import { lienzo, letrerillo } from '../rotulo.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), Y = -3;
@@ -89,7 +89,7 @@ function tertulia(g) {
   for (const [id, n, seed, name] of [['senordelpuro', 'puro', 5369, 'El señor del puro'], ['senordelbaston', 'baston', 1937, 'El señor del bastón'], ['senordeloslentes', 'lentes', 78, 'El señor de los lentes'], ['senorquecalla', 'cuarto', 1794, 'El que calla']]) {
     g.spawn(id, 'folk', 't_' + n, { seed, sex: 'm', name, fixed: true, pose: 'sit' }); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.078, 0.085, 18, 1, true).rotateX(Math.PI / 2), luto); enBrazo(g, id, b, 'L', 0.62); }
   const puro = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0065, 0.1, 10).rotateX(Math.PI / 2), M.madera), e = new THREE.Mesh(new THREE.SphereGeometry(0.0084, 8, 6), new THREE.MeshStandardMaterial({ color: 0x4a4644, emissive: 0xff4a10, emissiveIntensity: 1.3 })); c.position.z = 0.05; e.position.z = 0.101; puro.add(c, e); puro.rotation.set(0.12, 0.5, 0); onBody(g, 'senordelpuro', puro, [0.018, 0.02, 0.112], 'Head', { own: true });
-  onBody(g, 'senordeloslentes', gafas(M), [0, 0.086, 0.118], 'Head', { own: true });
+  lentes(g, 'senordeloslentes');
   encuentro(g, 'tertulia', 'tertulia', 'Preguntar quién es el muerto', { stand: 'tertEspe', from: 'tertCam', to: 'tertMira', face: 'tertulia', fov: 48, r: 3.4, visit: 18 });
 }
 /** The guild of locksmiths, who make them and will not have them opened: leather over the padlocks while she is about. */
