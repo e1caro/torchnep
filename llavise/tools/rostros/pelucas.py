@@ -14,7 +14,7 @@ from piel_foto import lin, srgb
 from vuelca import before, dressed
 
 FLEQUILLO = {'f4', 'f6', 'f12'}      # hair down to the brows
-RIZO = {'f11', 'm0', 'm1', 'm4', 'murillo', 'irving', 'carmen', 'rocio'}      # curls: no even shine
+RIZO = {'f11', 'm0', 'm1', 'm4', 'murillo', 'irving', 'carmen', 'rocio', 'rodrigo', 'grumete'}      # curls: no even shine
 CALVOS = {'m6', 'm9', 'm10', 'm14'}      # what they have left is painted
 OUT = TALLER + '/sal'
 
