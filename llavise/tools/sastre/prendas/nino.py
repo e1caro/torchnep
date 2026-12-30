@@ -1,7 +1,7 @@
 """El Niño de las Monedas, seventy: the sailor suit of his first communion of 1961, which he never took off and which grew too small on him, sewn with coins of every reign like the scales of a fish.
 Long white trousers with the buttoned flap of the navy, short of the ankle; over them the blouse, short of the waist and of the wrists, with a striped front, navy cuffs and the wide collar that hangs square on the back, a navy scarf tied where it closes, and the white satin bow of the day on his left arm.
 Order of the drape: pantalon, blusa."""
-import numpy as np, siglo19, monedas as mo, adornos as ad; from patron import *; from bloques import *; from hace import suave
+import os, numpy as np, siglo19, monedas as mo, adornos as ad; from patron import *; from bloques import *; from hace import suave
 from chiflo import fijos, altura
 from tinte import nubes, rgb, mascara
 from scipy.spatial import cKDTree
@@ -92,6 +92,9 @@ def sube_cola(L, i):
     for e in L[2:4]: n = u_(np.asarray(e['N'], float).mean(0)); e['X'] = e['X'] + n * np.interp(np.arange(len(e['X'])) / len(e['X']), [0, .25, 1], [0, .0055, .0075])[:, None]
 
 
+GRANDE = dict(paso=(.0245, .0195), crece=1.3) if os.environ.get('MONEDAS') == 'movil' else {}      # baked twice: the phone, that has no discs, gets its file with MONEDAS=movil (through WSL: WSLENV=MONEDAS), the painted coins larger so that they are known as coins at its size
+
+
 def flecos(L, i, zona):
     """gold fringe on the ends of a bow: strands from the last row of each tail"""
     if i: return []
@@ -130,7 +133,7 @@ def blusa(C):
         yb = G.p[k].borde('boca')[:, 1].max(); codo = np.array([(.052 if k[-1] == 'i' else -.052), yb * .50]); dan[k] = (yb + .008, H), dict(semilla=31 + j, especial=[dict(donde=lambda c, q=codo: np.linalg.norm(c - q, axis=1) < .0125, parte=1., r=.0195, metal='laton', cara=(6,))]); E[k] = mo.reparte_en(G, k, en_manga(k), *dan[k][0], **dan[k][1])      # a sestertius on each elbow
     for k in ('del_i', 'del_d', 'esp_i', 'esp_d'): E[k].tope = np.where(cu.d(k, E[k].c) > -.0165, 0, .0030)      # those next to the collar go under it
     borde = {k: cKDTree(reparte(np.vstack([G.p[k].poly, G.p[k].poly[:1]]), 900)) for k in E}; cerca_ = lambda k, P: dentro(P, G.p[k].poly) | (borde[k].query(P)[0] < .013); tira = lambda k, P, r: (k[-1] == 'd') | (P[:, 1] > BR[1] + .016 + .5 * r) | (P[:, 1] < BR[1] - .009 - .9 * r)
-    PT = {k: mo.reparte_en(G, k, (lambda P, r, k=k: cerca_(k, P) & (tira(k, P, r) if k[:5] == 'manga' else (cu.d(k, P) < -.003) & ((k[:3] == 'esp') | (np.abs(P[:, 0]) > G.med['xn'] + .012) | (P[:, 1] < float(G.med['yc']) - .05)))), *dan[k][0], **dan[k][1]) for k in E}      # painted they go up to the seams, where a real one would catch on its neighbours
+    PT = {k: mo.reparte_en(G, k, (lambda P, r, k=k: cerca_(k, P) & (tira(k, P, r) if k[:5] == 'manga' else (cu.d(k, P) < -.003) & ((k[:3] == 'esp') | (np.abs(P[:, 0]) > G.med['xn'] + .012) | (P[:, 1] < float(G.med['yc']) - .05)))), *dan[k][0], **dan[k][1], **GRANDE) for k in E}      # they go up to the seams, where a real one would catch on its neighbours
     pinta = {k: PT[k].junta(PT[k[:-1] + ('d' if k[-1] == 'i' else 'i')]) if k[:5] != 'manga' else PT[k] for k in E}      # and over the seam of the middle
     print('   coins', {k: len(e.c) for k, e in E.items()}, 'in all', sum(len(e.c) for e in E.values()))
     yh = {k: G.p[k].borde('bajo') if k[:3] in ('del', 'esp') else None for k in E}
