@@ -118,15 +118,16 @@ def cordel(F, i, P, r=.0024, zona=0, lados=(6, 4, 3), ancla=None, **k):
     c = (np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]) * N[T[:, 0]]).sum(1) < 0; T[c] = T[c][:, ::-1]; e = ad.pon(F, X, N, T, zona, X[:, :2], junto=None if ancla is None else np.repeat(np.reshape(ancla, (1, 3)), len(X), 0), **k); e['fuera'] = 0; return e
 
 
-def manto_de(C, E, nombre, la, A, telas, rc=.10, corre=.20, prende=((.100, .046),), cierre='broches', bultos=(), nb=33, orden=2, clase='capa', niveles=((.031, .042), (.060, .080), (.11, .14)), suelta=(.14, .36), aire=.015, tela='pañete', dibuja=None, gira=0., cerrada=False, cuello_baja=.040, hilo=True, baja=36., sigue=(.22, .62), cruza=0.):
-    """what hangs from the shoulders: part of a ring of cloth (A radians of it), draped with the arms down. la: how long it is, a number or f(u), u from one front edge (0) to the other (1); rc: how round its lower corners are; corre: how far the fronts are cut back; prende: (how far below the neck, how far from the middle) the front edges are held; cierre: what holds them; gira: where the opening is, as an angle from the front (a cloak pinned on the shoulder); cerrada: sewn down the front instead; baja: how far the arms are lowered while it is draped; sigue: from where to where, below the shoulder, it stops going with the arm; cruza: how much one front lies over the other, in thickness"""
-    G = Prenda(E['n'] + '_' + nombre); g = baja; H = Horma(C); L = talle(C, H, a=E['a']); B = siglo17.contorno(L); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); a0, a1 = (.012, 2 * np.pi - .012) if cerrada else (.50 + gira, 2 * np.pi - .50 + gira); LA = la if callable(la) else (lambda u: np.full(np.shape(u), float(la))); la = float(LA(np.array(0.)))
+def manto_de(C, E, nombre, la, A, telas, rc=.10, corre=.20, prende=((.100, .046),), cierre='broches', bultos=(), nb=33, orden=2, clase='capa', niveles=((.031, .042), (.060, .080), (.11, .14)), suelta=(.14, .36), aire=.015, tela='pañete', dibuja=None, gira=0., cerrada=False, cuello_baja=.040, hilo=True, baja=36., sigue=(.22, .62), cruza=0., hueco=.50, duras=(1, 2, 3)):
+    """what hangs from the shoulders: part of a ring of cloth (A radians of it), draped with the arms down. la: how long it is, a number or f(u), u from one front edge (0) to the other (1); rc: how round its lower corners are; corre: how far the fronts are cut back; prende: (how far below the neck, how far from the middle) the front edges are held; cierre: what holds them; gira: where the opening is, as an angle from the front (a cloak pinned on the shoulder); cerrada: sewn down the front instead; baja: how far the arms are lowered while it is draped; sigue: from where to where, below the shoulder, it stops going with the arm; cruza: how much one front lies over the other, in thickness; hueco: from the middle of the opening to each edge at the neck, as an angle; duras: the fabrics that do not move of themselves (clasps); a band or a patch sewn on loose cloth is as loose as the cloth"""
+    G = Prenda(E['n'] + '_' + nombre); g = baja; H = Horma(C); L = talle(C, H, a=E['a']); B = siglo17.contorno(L); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); a0, a1 = (.012, 2 * np.pi - .012) if cerrada else (hueco + gira, 2 * np.pi - hueco + gira); LA = la if callable(la) else (lambda u: np.full(np.shape(u), float(la))); la = float(LA(np.array(0.)))
     th = np.linspace(a0, a1, 121); q = np.stack([np.interp(th, ang, B[:, k], period=2 * np.pi) if gira else np.interp(th, ang, B[:, k]) for k in range(3)], 1); s = suave(a0 + .50, a0, th) + suave(a1 - .50, a1, th); N = q + np.c_[np.sin(th), 0 * th, np.cos(th)] * aire + [0, -.003, 0] - np.array([0, cuello_baja, 0]) * s[:, None]
     for j in np.flatnonzero(s > .02) if not gira else (): c = C.X[(np.abs(C.X[:, 0] - N[j, 0]) < .02) & (np.abs(C.X[:, 1] - N[j, 1]) < .02) & (C.X[:, 2] > 0)]; N[j, 2] = max(N[j, 2], c[:, 2].max() + .018 * s[j]) if len(c) else N[j, 2]
     for _ in range(6): N[1:-1] = .5 * N[1:-1] + .25 * (N[2:] + N[:-2])
     ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(N, axis=0), axis=1))]; r0 = ln[-1] / A; ra = r0 + la; P_ = lambda R, t: np.c_[np.asarray(R) * np.sin(np.asarray(t) - A / 2), -np.asarray(R) * np.cos(np.asarray(t) - A / 2)]
     filo = lambda R: corre * np.clip((R - r0) / la, 0, 1) ** .8      # the front runs back so much, as an angle
     Rf = np.linspace(r0, ra - rc, 14); f1 = np.c_[P_(Rf, filo(Rf))]; w = np.linspace(0, np.pi / 2, 9)[1:]; Re = ra - rc + rc * np.sin(w); esq = P_(Re, filo(Re) + rc * (1 - np.cos(w)) / Re); tb = np.linspace(filo(ra) + rc / ra, A - filo(ra) - rc / ra, nb); ab = P_(r0 + LA((tb - tb[0]) / (tb[-1] - tb[0])), tb); esp = lambda q: q[::-1] * [-1, 1]
+    G.corte = dict(r0=r0, A=A, bajo=np.vstack([esq, ab[1:-1], esp(esq)]))
     bajo = np.vstack([f1[-1:], esq[:-1], ab, esp(esq[:-1]), esp(f1)[:1]]); G.pieza('capa', [('bajo', [tuple(x) for x in bajo]), ('fin', [tuple(x) for x in esp(f1)]), ('cuello', [tuple(x) for x in P_(np.full(25, r0), np.linspace(A, 0, 25))]), ('frente', [tuple(x) for x in f1])],
         (pon := lambda P: (lambda R, t: np.stack([np.interp(np.clip(t / A, 0, 1) * ln[-1], ln, N[:, k]) for k in range(3)], 1) + np.c_[np.sin(a0 + (a1 - a0) * t / A), 0 * t, np.cos(a0 + (a1 - a0) * t / A)] * ((R - r0) * .95)[:, None] - np.array([0, 1., 0]) * ((R - r0) * .31)[:, None])(np.hypot(P[:, 0], P[:, 1]), np.arctan2(P[:, 0], -P[:, 1]) + A / 2)), tela)
     if cerrada: G.cose('capa.frente', 'capa.fin')
@@ -150,7 +151,7 @@ def manto_de(C, E, nombre, la, A, telas, rc=.10, corre=.20, prende=((.100, .046)
         for h, z in ((.012, .006), (.026, .008))[:2 if i < 2 else 1]: o.append(cordel(F, i, x[:1] * (1 - t) + x[1:] * t - [0, 1, 0] * (4 * t * (1 - t) * h) + [0, 0, 1] * (.004 + 4 * t * (1 - t) * z), zona=3, ancla=x[0], piezas=['capa']))
         return o
     G.meta = dict(capas=[], color=(.05, .08, .25), dobladillo=['bajo', 'cuello'] + ([] if cerrada else ['fin', 'frente']), sujeto=[sujeto], sobre=.008, propio0=True, tope0=.012, cae=320, etapas=[dict(h=.020), dict(h=.012), dict(h=.0085)], clase=clase, orden=orden, telas=telas, niveles=list(niveles),
-        suelto=lambda B, C: np.where(B['zona'] > 0, 0, suave(*suelta, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0)), relieve=relieve, gasto=gasto, adornos=adornos, bultos=[puesta(E['n'] + n, g) for n in bultos], quita=('Hand', 'Finger'))
+        suelto=lambda B, C: np.where(np.isin(B['zona'], duras), 0, suave(*suelta, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0)), relieve=relieve, gasto=gasto, adornos=adornos, bultos=[puesta(E['n'] + n, g) for n in bultos], quita=('Hand', 'Finger'))
     desviste(C, G, g, lambda G, F, C: pesos_manto(G, F, C, sigue))
     if 'hace' in sys.argv[0]: sin_manos(C)
     else: baja_brazos(C, g)
@@ -199,27 +200,37 @@ def florida(C, E):
     return falda_de(C, E, 'florida', 1.035, .41 * E['k'], 1.45, 1.85, [dict(tela='sarga', color='f0e8e0', dibujo=dict(img='flores.webp', paso=[.34, .34]))], [enaguas(1.0 * E['k'], .42, .150, .235)], cae=220)
 
 
+def galon(F, i, G, k, curva, d0, d1, zona, alto=.0030):
+    """a woven band sewn on along the edge `curva` of the flat pattern, from d0 to d1 metres inside it"""
+    c = np.asarray(curva, float); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; n = max(4, int(l[-1] / (.030, .055, .11)[i])); q = np.linspace(0, l[-1], 400); c = np.stack([np.interp(q, l, c[:, j]) for j in (0, 1)], 1); t = np.gradient(c, axis=0)
+    for _ in range(12): t[1:-1] = .5 * t[1:-1] + .25 * (t[2:] + t[:-2])
+    t /= np.linalg.norm(t, axis=1, keepdims=True); d = np.c_[-t[:, 1], t[:, 0]]; d *= -np.sign((d * c).sum(1).mean()); w = np.linspace(0, l[-1], n + 1); c, d = [np.stack([np.interp(w, q, a[:, j]) for j in (0, 1)], 1) for a in (c, d)]
+    filas = [(d0, -.002), (d0 + .001, alto), (d1 - .001, alto), (d1, -.002)] if i == 0 else [(d0, .0045 * i), (d1, .0045 * i)]; V = np.stack([c + d * a for a, _ in filas]); x, nn = F(k, V.reshape(-1, 2), F.X, F.N); nn /= np.linalg.norm(nn, axis=1, keepdims=True); X = x + nn * np.repeat([h for _, h in filas], n + 1)[:, None]
+    T = ad.malla_de(X.reshape(V.shape[:2] + (3,))); g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); T = np.where(((g * nn[T[:, 0]]).sum(1) < 0)[:, None], T[:, ::-1], T); e = ad.pon(F, X, nn, T, zona, V.reshape(-1, 2), piezas=[k]); e['fuera'] = 0; return e
+
+
 def sago(C, E):
-    """cloak of Hispalis: a blanket of rough wool thrown over the left side and pinned on the right shoulder, which leaves the right arm free"""
-    return manto_de(C, E, 'sago', lambda u: E['k'] * (.60 + .22 * np.sin(np.pi * np.asarray(u)) ** .8), 3.6, [dict(tela='lana', color='cfc2a4')] + HERRAJE[:2], rc=.06, corre=.10, prende=((.070, .010), (.025, .014)), cierre='alfiler', bultos=('_sayo',), gira=-1.42, cuello_baja=.0, tela='pañete')
+    """cloak of Hispalis: a blanket of rough wool with a red band along its edge, thrown over the left side and pinned on the right shoulder, which leaves the right arm free"""
+    G = manto_de(C, E, 'sago', lambda u: E['k'] * (.60 + .22 * np.sin(np.pi * np.asarray(u)) ** .8), 4.1, [dict(tela='lana', color='cfc2a4')] + HERRAJE[:2] + [dict(tela='lana', color='7a2636')], rc=.06, corre=.10, prende=((.075, .010), (.030, .012)), cierre='alfiler', bultos=('_sayo',), gira=-1.50, hueco=.16, cuello_baja=.0, tela='pañete', duras=(1, 2)); base = G.meta['adornos']
+    G.meta['adornos'] = lambda G, F, i: base(G, F, i) + [galon(F, i, G, 'capa', G.corte['bajo'], .018, .058, 3)]; return G
 
 
 def picos(C, E):
     """shoulder cape of the Castilian city, closed in front, its hem cut in tongues"""
     n = 14; diente = lambda u: np.abs(np.sin(np.pi * n * np.asarray(u))) ** .55
-    return manto_de(C, E, 'picos', lambda u: .252 + .046 * diente(u), 4.5, [dict(tela='pano', color='4a2030')], rc=.004, corre=0., prende=(), cierre=None, bultos=('_saya',), nb=n * 10 + 1, clase='esclavina', orden=3, cerrada=True, niveles=((.018, .024), (.032, .046), (.07, .09)), suelta=(.12, .30), tela='pañete', aire=.012, cuello_baja=.012)
+    return manto_de(C, E, 'picos', lambda u: .252 + .046 * diente(u), 4.5, [dict(tela='pano', color='4a2030')], rc=.004, corre=0., prende=(), cierre=None, bultos=('_saya',), nb=n * 10 + 1, clase='esclavina', orden=3, cerrada=True, niveles=((.018, .024), (.032, .046), (.07, .09)), suelta=(.12, .30), tela='chal', aire=.012, cuello_baja=.012, baja=54., sigue=(.50, .90))
 
 
 def toquilla(C, E):
     """knitted wrap of the hungry years: over the shoulders and the arms like a jacket nobody has, a ribbed edge, a patch from an older skirt behind"""
     canal = lambda P, r0, A: .0010 * np.tanh(2.2 * np.cos(2 * np.pi * np.arctan2(P[:, 0], -P[:, 1]) * .55 / .0085)) * suave(r0 + .600 * E['k'] - .030, r0 + .600 * E['k'] - .026, np.hypot(P[:, 0], P[:, 1]))
-    G = manto_de(C, E, 'toquilla', .600 * E['k'], 3.7, [dict(tela='tricot', color='4a4440'), dict(tela='lana', color='7a3a34', rayas=dict(paso=.034, alto=.034, c=[['7a2f2a', .45], ['2f4a45', .80], ['d8c89a', .88], ['2f4a45', 1.]]))], rc=.09, corre=.10, prende=((.110, .085), (.040, .062)), cierre=None, dibuja=canal, hilo=False, tela='basta', suelta=(.16, .40)); base = G.meta['adornos']
+    G = manto_de(C, E, 'toquilla', .600 * E['k'], 3.7, [dict(tela='tricot', color='4a4440'), dict(tela='lana', color='7a3a34', rayas=dict(paso=.034, alto=.034, c=[['a8443a', .45], ['3f6a5e', .80], ['e8d8a8', .90], ['3f6a5e', 1.]]))], rc=.09, corre=.10, prende=((.110, .085), (.040, .062)), cierre=None, dibuja=canal, hilo=False, tela='basta', suelta=(.16, .40), bultos=() if E['a'] is None else ('_florida',), duras=()); base = G.meta['adornos']
     G.meta['adornos'] = lambda G, F, i: base(G, F, i) + [remiendo(F, i, G, 'capa', .11, .13, 1)]; return G
 
 
 def remiendo(F, i, G, k, w, h, zona, giro=.12, donde=(.28, .33)):
     """a patch sewn on by hand, not quite straight: donde: how far round from the middle of the back (angle on the flat) and down from the neck"""
-    c = np.asarray(dict(G.p[k].b)['cuello'], float); r0 = np.hypot(*c[len(c) // 2]); R = r0 + donde[1]; o = np.array([R * np.sin(donde[0] * .5), -R * np.cos(donde[0] * .5)]); e = np.array([np.cos(giro), np.sin(giro)]); f = np.array([-e[1], e[0]]); n = (9, 5, 3)[i]; u = np.r_[-.5, np.linspace(-.5, .5, n), .5]; al = np.r_[-.002, np.full(n, (.0035, .0050, .0080)[i]), -.002]
+    c = np.asarray(dict(G.p[k].b)['cuello'], float); r0 = np.hypot(*c[len(c) // 2]); R = r0 + donde[1]; o = np.array([R * np.sin(donde[0] * .5), -R * np.cos(donde[0] * .5)]); e = np.array([np.cos(giro), np.sin(giro)]); f = np.array([-e[1], e[0]]); n = (9, 5, 3)[i]; u = np.r_[-.5, np.linspace(-.5, .5, n), .5]; al = np.r_[-.003, np.full(n, (.0070, .0095, .0130)[i]), -.003]
     V = o + e * (u * w)[None, :, None] + f * (u * h)[:, None, None]; z = np.minimum(al[None], al[:, None]); x, nn = F(k, V.reshape(-1, 2), F.X, F.N); nn /= np.linalg.norm(nn, axis=1, keepdims=True); X = x + nn * z.reshape(-1, 1); T = ad.malla_de(X.reshape(V.shape[:2] + (3,))); g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); T = np.where(((g * nn[T[:, 0]]).sum(1) < 0)[:, None], T[:, ::-1], T); q = ad.pon(F, X, nn, T, zona, V.reshape(-1, 2), piezas=[k]); q['fuera'] = 0; return q
 
 
@@ -229,19 +240,28 @@ def saya(C, E):
     M = R.manga([(0, .086), (.22, .078), (.5, .071), (.8, .061), (1, .053)], fin=.97, d=.010); R.hojas(M, 1.03); R.monta(G, 'basta', 'basta')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - yc) < .020), 0] = .76; return o
     from hace import pesos_falda
-    G.meta = dict(capas=[], color=(.35, .2, .2), dobladillo=['bajo', 'puno', 'cuello'], propio0=True, tope0=.009, cae=260, rigor=8., goma=goma, relieve=mujeres.puntadas('bajo', 'puno', 'cuello'), etapas=[dict(h=.020), dict(h=.0125), dict(h=.0090)], clase='falda', orden=1, pesos=pesos_falda(1.00 * E['k'], .86 * E['k']), suelto=lambda B, C: np.where(trozo(B, 'manga'), 0, suave(.98, .72, B['X'][:, 1])),
+    G.meta = dict(capas=[], color=(.35, .2, .2), dobladillo=['bajo', 'puno', 'cuello'], propio0=True, tope0=.009, cae=260, bultos=[enaguas(.97 * E['k'], .10, .135, .205)], rigor=8., goma=goma, relieve=mujeres.puntadas('bajo', 'puno', 'cuello'), etapas=[dict(h=.020), dict(h=.0125), dict(h=.0090)], clase='falda', orden=1, pesos=pesos_falda(1.00 * E['k'], .86 * E['k']), suelto=lambda B, C: np.where(trozo(B, 'manga'), 0, suave(.98, .72, B['X'][:, 1])),
         telas=[dict(tela='lana', color='7a3a34'), dict(tela='cuero', color='3a2416'), dict(tela='metal', color='b08a3c')], niveles=[(.026, .040), (.050, .076), (.10, .14)], adornos=lambda G, F, i: [cinturon(F, i, G, yc, .024)] + hebilla(F, i, G, yc, w=.028, h=.032, r=.0026), dens=lambda n: lambda P: np.interp(P[:, 1], [1.60, 1.72], [1., .8]) if n[:5] != 'manga' else np.full(len(P), .95)); return G
+
+
+def faldones(cuanto=.80, en=.26, abre=.10):
+    """for `cae`: below the hips the front edge runs round the body until so much of each front is gone, within `en` metres: what is left behind are the tails"""
+    def f(ring, n, q):
+        u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))]; u /= u[-1]; us = u[(len(u) - 1) // 2]; o = []
+        for z in q: c = cuanto * us * suave(-.03, en, z); v = np.where(u < us, c + (us - c) * u / us, u); en_ = lambda A: np.stack([np.interp(v, u, A[:, k]) for k in range(3)], 1); N = en_(n); N /= np.linalg.norm(N, axis=1, keepdims=True); o.append(en_(ring) + N * (np.sin(abre) * z) - [0, np.cos(abre) * z, 0])
+        return np.stack(o)
+    return f
 
 
 def frac(C, E):
     """tail coat of 1830: close to the chest with wide lapels, the fronts cut away from the waist, two tails to the back of the knee"""
-    k = E['k']; return abrigo_de(C, E, 'frac', .54 * k, lambda y: .034 + .020 * suave(1.30, 1.05, y) + .185 * suave(1.02 * k, .86 * k, y), [(0, .086), (.2, .083), (.5, .072), (.8, .062), (1, .058)], [dict(tela='pano', color='3a2f28'), dict(tela='terciopelo', color='2a221e'), dict(tela='metal', color='b08a3c')], lambda y: .013 + .008 * suave(1.36, 1.22, y) - .003 * suave(1.16, 1.04, y), abre=.09, cadera=.985, cuello=.060, solapa=(1.14 * k, .085), botones_=[z * k for z in (1.12, 1.04)], r_boton=.0100, alto_boton=.006, hebra='dos')
+    k = E['k']; return abrigo_de(C, E, 'frac', .54 * k, lambda y: .034 + .022 * suave(1.30, 1.05, y), [(0, .086), (.2, .083), (.5, .072), (.8, .062), (1, .058)], [dict(tela='pano', color='3a2f28'), dict(tela='terciopelo', color='2a221e'), dict(tela='metal', color='b08a3c')], lambda y: .013 + .008 * suave(1.36, 1.22, y) - .003 * suave(1.16, 1.04, y), abre=.09, cadera=.985, cuello=.060, solapa=(1.14 * k, .085), botones_=[z * k for z in (1.12, 1.04)], r_boton=.0100, alto_boton=.006, hebra='dos', cae=lambda H, borde: faldones())
 
 
 def chandal(C, E):
     """jacket of a shell suit of 1992: crackling two-colour nylon, blown up between a tight waistband and tight cuffs, a standing collar, a white line where the colours meet, a zip to the chin"""
-    import calle; k = E['k']; F2 = dict(paso=2., tumbada=1, c=[[1., .098], ['f0ece0', .106], ['@1', .6 * k + .002 * (k < 1)], ['f0ece0', .6 * k + .012], [1., 1.]])
-    G = calle.jersey(C, dict(n=E['n'], debajo=[], holgura=.20, bajo=.925 * k, franja=.045, puno_alto=.045, cuello=.052, canal=.0095, aprieta=.80, cierra=.97, tela=dict(tela='saten', color='1f6a8a', rayas=F2), puno=dict(tela='canale', color='e84a7a'))); G.n = E['n'] + '_chandal'; G.meta['telas'] += [dict(tela='metal', color='b9bcc0')]; al = .052
+    import calle; k = E['k']; P = 2.4; ys = (-.020 if E['a'] is None else -.165) / P + 1; yb = 1.2 * k / P; w = .013 / P; F2 = dict(paso=P, tumbada=1, c=[[1., .20], ['@1', yb], ['f0ece0', yb + w], [1., .72], ['@1', ys - w], ['f0ece0', ys], [1., 1.]])      # by the height on the pattern: the body from .9 to 1.6, the sleeves from below 0 to .2
+    G = calle.jersey(C, dict(n=E['n'], debajo=[], holgura=.20, bajo=.925 * k, franja=.045, puno_alto=.045, cuello=.052, canal=.0095, aprieta=.86, cierra=.97, tela=dict(tela='saten', color='1f6a8a', rayas=F2, arruga=1.3), puno=dict(tela='canale', color='e84a7a'))); G.n = E['n'] + '_chandal'; G.meta['telas'] += [dict(tela='metal', color='b9bcc0')]; al = .052
     def cremallera(G, F, i):
         b = np.asarray(dict(G.p['del_i'].b)['centro'], float); b = b[np.argsort(b[:, 1])]; m = (40, 14, 5)[i]; y = np.linspace(b[0, 1] + .004, b[-1, 1] - .002, m); V = np.c_[np.interp(y, b[:, 1], b[:, 0]), y]; x, n = F('del_i', V, F.X, F.N); n[:, 0] = 0; n /= np.linalg.norm(n, axis=1, keepdims=True); x[:, 0] = 0
         l = np.array([-.0075, -.0070, 0, .0070, .0075]) if i == 0 else np.array([-.0075, 0, .0075]); h = np.array([-.002, .0030, .0042, .0030, -.002]) if i == 0 else np.array([-.001, .0050, -.001]); X = x[:, None] + np.array([1., 0, 0]) * l[None, :, None] + n[:, None] * h[None, :, None]; N = np.repeat(n[:, None], len(l), 1); T = ad.malla_de(X); X, N = X.reshape(-1, 3), N.reshape(-1, 3); g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); T = np.where(((g * N[T[:, 0]]).sum(1) < 0)[:, None], T[:, ::-1], T); e = ad.pon(F, X, N, T, 2, np.stack(np.broadcast_arrays(l[None], y[:, None]), -1).reshape(-1, 2), junto=np.repeat(x, len(l), 0), piezas=['del_i', 'del_d']); e['fuera'] = 0; return [e]
