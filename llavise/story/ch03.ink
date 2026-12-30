@@ -220,7 +220,7 @@ Madeja: Ni tú ni nadie. Mírala, a la Rocío. ¿Tú la ves muerta? Arriba nos d
 Espe: ¿A otra qué?
 Madeja: A otra ciudá. Toas tienen la suya debajo. Cádiz. Lisboa. Londres, que dicen que es mu húmeda. Por eso hay tanta gente en el mercao. Iban de paso.
 Espe: ¿Y por qué no se van?
-Madeja: Porque las puertas están cerrás. Doce puertas, doce caminos. Las cerró mi familia una noche de riá, como siempre, y a la mañana se tenían que abrir solas. Pero no hubo mañana.
+Madeja: Porque las puertas están cerrás. Doce puertas, doce caminos. Las cerró mi familia una noche de riá, como siempre. Lo otro lo hacían ellas solas, por la mañana. Pero no hubo mañana.
 Espe se sienta en el escalón. En su oficio, a eso se le llama un aviso gordo.
 Espe: Tienes a una ciudá entera en la calle. Con las llaves dentro.
 Madeja: Nunca lo había oído decir así.
@@ -317,7 +317,7 @@ Ortiz: Está mojao. ...Está llorao. Mu bonito, señora. Pero esto lo que certif
 * [Decirle la verdá]
     ~ ortiz_lied = false
     Espe: No tengo. Es que no estoy muerta. Es un error.
-    Ortiz: ...Pues se lo agradezco. No sabe usté el papeleo que da una mentira. Y lo del error lo dicen tos, pero usté lo dice con otra cara.
+    Ortiz: ...Po se lo agradezco. No sabe usté el papeleo que da una mentira. Y lo del error lo dicen tos, pero usté lo dice con otra cara.
 * [Decirle que está en la caja de la Paqui]
     ~ ortiz_lied = false
     Espe: Está donde la Paqui, en una caja de zapatos. Me falta el resguardo.
@@ -421,7 +421,7 @@ Giganta: Por arriba. Con catorce palomas.
 Espe: Aquí huele a agua. A agua pará.
 Madeja: Es la laguna. Arriba la secaron, hace mucho, y pusieron árboles y bares.
 Espe: ...La Alameda. Yo he vomitao en la Alameda.
-A Madeja le entra la risa, sola, tapándose la boca con los dedos azules.
+A Madeja le entra la risa, sola, tapándose la boca con los deos azules.
 Madeja: «Con las llaves dentro». Ahora lo he cogío.
 Al fondo se acaba la calle, y donde tenía que haber otra calle hay un brillo negro que se mueve. Encima del brillo, mu altos, dos señores de piedra que no se hablan.
 -> END

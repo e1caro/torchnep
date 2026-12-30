@@ -26,7 +26,7 @@ Espe: Doce llaves, una serpiente con gafas y arena en los calcetines. ¿Esto qu�
 Madeja: El Arenal. En mi siglo era arena y barcas. Luego trajeron las Indias y ya no se veía la arena.
 { wish:
 - "home": Espe: Y yo con el billete de vuelta pagao. Pero al bicho ese se lo debo: que alguien le abra el río.
-- "madeja": Espe: A ti ya no te toca nadie, que lo tengo yo por escrito y con escamas. Ahora le toca al bicho: que alguien le abra el río.
+- "madeja": Espe: No me preguntes qué pedí. Está concedío, y con escamas. Ahora le toca al bicho: que alguien le abra el río.
 - "truth": Espe: Ya sé quién me llamó aquella noche. Eso, luego, que ahora está tocando. Primero, el bicho: que alguien le abra el río.
 - else: Espe: Le digo que no quiero na y encima me quedo debiéndole yo. Que alguien le abra el río, dice. Como el que pide un café.
 }
@@ -51,7 +51,7 @@ Cabeza: Condenamos este río, por parado. Y a este mosquito. ¿Nadie va a rascar
 Espe: La cabeza esa. La llevan en paso y to. # shot:camLejos:mirLejos:42
 Madeja: Rey ya tienen. Llaves tengo yo doce, y la que falta está en la puerta. Les faltas tú.
 Espe: Po que esperen sentaos. ¿Y nosotras a quién tenemos?
-Madeja: ...No lo sé. Nunca lo he preguntao.
+{ cabildo != "": Madeja: A los Porteros. A los demás no les he preguntao nunca. | Madeja: ...No lo sé. Nunca lo he preguntao. }
 Espe: Po se pregunta. Mira: allí los que piden, ahí los que venden, y ese muro está roncando en sol.
 Madeja: Nadie le ha dicho nunca que no al Oficio, Espe. No tos a la vez.
 Espe: Eso arriba se llama una huelga, hija. Y siempre empieza uno que tiene mala leche.
@@ -60,8 +60,8 @@ Espe: Eso arriba se llama una huelga, hija. Y siempre empieza uno que tiene mala
 === porteros ===
 Cuatro sillas plegables en medio de la plaza. Cuatro personas en fila, como el que espera el autobús. Delante, una cinta blanca del Oficio, cortá con los dientes.
 Tieso: Con la venia. No me levanto porque pa levantarme hacen falta dos, y pa sentarme ya he gastao la tarde.
-Espe: Don Tieso. ¿Ha bajao usté en persona?
-Remedios: En persona y con lo que le queda de chistera, hija. ¿Tienes fuego? Yo a tu abuela la conocí. Tampoco tenía.
+Espe: Don Tieso. ¿Y se ha traío usté la silla y to?
+Remedios: La silla, y lo que le queda de chistera, hija. ¿Tienes fuego? Yo a tu abuela la conocí. Tampoco tenía.
 Niño: Yo he venío porque salió cara. Y le he dicho a la cara que era una cobarde, y ha salío cara otra vez. # sfx:coin
 Seño: «He venío». Un nueve. Un punto menos por la postura. Derecho, Niño, que tienes setenta años.
 { cabildo:
@@ -188,6 +188,7 @@ El muro respira. Cinco tubos de órgano salen de la piedra, y del más gordo sal
 Maese: ¿Hija? La conozco por el paso. Anda usté en tres por cuatro y con arena en los calcetines.
 Espe: Maese Pérez. ¿Dónde está usté?
 Maese: En mi banqueta, en Santa Inés. No puedo levantarme: es un constipao que se me ha alargao. Pero el órgano llega hasta ahí. Llega hasta donde haya quien escuche.
+{ tren != "": Maese: Y ha entrao uno con una maleta. No dice na. Llora afinao. }
 { wish == "truth":
     Espe: Y hasta un teléfono, llega. A las cuatro menos veinte.
     Los cinco tubos se callan a la vez. # wait:1
@@ -199,7 +200,7 @@ Maese: En mi banqueta, en Santa Inés. No puedo levantarme: es un constipao que 
 Madeja: Maese, van a la Puerta Real.
 Maese: Los oigo, niña. Van sin hacer ruido, y ese es un ruido feísimo. ¿Qué quieren ustedes de este viejo?
 Espe: Que cuando yo le meta mano a la cadena toque usté tan fuerte que no se me oiga.
-Maese: Tos los registros, entonces. Desde el terremoto no los he sacao tos. Pero esos cinco grifos están duros. Yo le canto el orden, y usté me los da igual. Con cariño, que el quinto está mayor.
+Maese: Tos los registros, entonces. Los cuatro que usté me quitó del lacre. Pero esos cinco grifos están duros. Yo le canto el orden, y usté me los da igual. Con cariño, que el quinto está mayor.
 -> END
 
 === maese_otra ===
@@ -230,7 +231,6 @@ Madeja: Un nudo por cada uno que viene. Pa contarlos a la vuelta. # auto:3.4
 
 === uno_mas ===
 Espe: Con estos va media Sevilla. La otra media estará diciendo que ella venía ya. # auto:4
-Madeja: ...Ah. Porque dicen que venían y no venían. # auto:3
 -> END
 
 === gente ===
@@ -331,7 +331,7 @@ Familiar: Eso es Triana. Precinta. # auto:2.4
 -> END
 
 === espeque_cogido ===
-Espe: Ya te tengo. Pesas más que mi suegra, y no la tengo. # auto:3
+Espe: Ya te tengo. Pesas más que una mudanza. # auto:3
 Remedios: ¡Chiquilla! ¡Una calá! ¡Uno se ha dao la vuelta! ¡Vinagre, y pa lante! # auto:3.6
 -> END
 
@@ -464,7 +464,8 @@ Espe: Yo también tengo un oficio, don Amolao. Yo suelto. # sfx:rush
 Amolao: ¡Señora! ¡Que nos movemos! ¡Que este hombre no sabe nadar y yo estreno botines!
 Madeja: ¿Adónde los lleva?
 Espe: Al mar. Detrás del bicho. Anclas, arpones, barcos enteros. To romo. Tienen faena pa cuatro siglos.
-{ tren == "carmen": Espe: Y son los segundos que salen de Sevilla desde aquella noche. La primera fue una señora, y con billete. | Espe: Y son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte. }
+{ tren == "carmen": Espe: Y quitando al bicho, son los segundos que salen de Sevilla desde aquella noche. La primera fue una señora, y con billete. | Espe: Y quitando al bicho, son los primeros que salen de Sevilla desde aquella noche. Que lo pongan en el parte. }
+{ cabildo != "": Espe: ¡Chiflo! ¡De parte de Monipodio! ¡Que tu plaza sigue sin cubrir! ¡La de tu tío, no! }
 Ca vez más chico, cada vez más lejos, llega un chiflo. Es la de siempre, pero alegre. # sfx:chiflo
 Madeja: Así era. Así me la tocaba a mí, los jueves.
 Amolao: ¡Dice que gracias! ...¡Dice que esto nos lo van a pagar! ¡Dice las dos cosas! # auto:4
@@ -487,6 +488,7 @@ Amolao: No nos esperen ustedes levantás.
 Madeja: ¡Ya avisé! # sfx:door_slam
 Madeja se queda con la mano en la puerta. No le dice con Dios.
 { c11_rage: Madeja: Mi madre se llama Maryam. Mi hermana, Luna. Mis tías, Amparo y las dos Aixas. Cuando entren por la puerta, se quitan ustedes el sombrero otra vez. | Madeja: Ahí tienen techo y tienen trabajo. Es más de lo que nos dejaron a nosotras. Me parece que está bien. }
+{ cabildo != "": Espe: ¡Chiflo! ¡De parte de Monipodio! ¡Que tu plaza sigue sin cubrir! ¡La de tu tío, no! }
 Espe: ¿Y si acaban?
 Madeja: Cuando lleguen a la última, la primera ya se ha oxidao. Lo tengo contao.
 Del otro lao se oye la piedra, y un chiflo que le lleva el compás. Es la de siempre, pero alegre. # sfx:chiflo
@@ -497,7 +499,7 @@ Madeja: Así era. Así me la tocaba a mí, los jueves.
 La lluvia afloja. El río, no. El río pasa cantando bajito, como el que se va a su casa. # shot:camGente:mirGente:54
 Remedios: Ven pa acá, que estás chorreando. Siete rebecas, coge la que quieras. La de debajo es de tu abuela. Me la dejó pa un ratito. # cam:auto
 { c11_mateo: Mateo: El nío está bien. Lo digo por si alguien iba a preguntar. }
-{ c11_giganta: Giganta: No sopla. Es la primera vez. No sé qué pienso. Se descansa. }
+{ c11_giganta: Giganta: No sopla, y no me vuelvo pa ningún lao. No sé qué pienso. Se descansa. }
 Lagarto: El Lagarto lleva un siglo con este puro. ¿Nadie tiene fuego? Con estas uñas...
 La Remedios le arrima la colilla. El puro se enciende, por fin. El Lagarto tose tres veces, mu digno. # sfx:lagarto
 Espe: ¿Y los faroles?
@@ -515,7 +517,7 @@ Madeja: Entonces te están esperando a ti.
 { arenal_toll:
 - "cafe": Espe: ¿Sabes qué? Iba a decir que me tomaba un café. Y no sé a qué huele.
 - "primera": Espe: No me acuerdo del primer candao que abrí. A ver si me va a hacer falta pa la última puerta.
-- else: Espe: Es raro. Se me ha quitao el mosqueo. Lo que había debajo era peor. Era pena.
+- else: Espe: Es raro. Se me ha quitao el mosqueo. Y ahora no sé qué hacer con las manos.
 }
 Maese: Hija. Han parao de andar. ¿Lo oye usté? Es la hora de afinar. # sfx:organ_note
 + [Vamos pa la puerta]
@@ -563,8 +565,8 @@ Espe: Desde hace un ratito.
 Mutamid: Salí de aquí preso, en un barco, y la gente lloraba en las dos orillas. Escribí que aquello no se me olvidaría. Fue lo único que me dejaron llevarme. # shot:gril:gril:36
 Espe: ¿Y ha vuelto usté remando? # cam:auto
 Mutamid: Un rey no rema. Un rey se deja llevar, y procura que sea hacia casa. # codex:mutamid
-{ barro: Espe: Me dieron un recao pa usté. Una señora en los Baños, con los brazos llenos de barro hasta el codo. | Mutamid: ¿No habrá visto usted a una mujer con los pies llenos de barro? Una vez se le antojó pisarlo, como las de la orilla. }
+{ barro: Espe: Me dieron un recao pa usté. Una señora en los Baños, descalza y con barro hasta las rodillas. | Mutamid: ¿No habrá visto usted a una mujer con los pies llenos de barro? Una vez se le antojó pisarlo, como las de la orilla. }
 { barro: Mutamid: ¿Está enfadada? | Espe: Lo siento. No la he visto. }
-{ barro: Espe: Dice que ya está blando. Que no tarde usté. | Mutamid: Le hice uno de almizcle y agua de rosas. Y luego, un día, me dijo que no había sido feliz nunca. «¿Ni el día del barro?», le dije yo. Y se puso colorada. }
+{ barro: Espe: Dice: «Ese sí». Y que no lo haga yo más largo. | Mutamid: Le hice uno de almizcle y agua de rosas. Y luego, un día, me dijo que no había sido feliz nunca. «¿Ni el día del barro?», le dije yo. Y se puso colorada. }
 Mutamid: Entonces no me entretenga usted, que llego novecientos años tarde.
 -> END

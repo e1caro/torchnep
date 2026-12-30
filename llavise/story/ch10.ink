@@ -6,6 +6,7 @@ VAR nino_toll = ""
 VAR c10_sidra = false
 VAR c10_leido = ""
 VAR albaran = false
+VAR tieso_pago = ""
 
 === llegada ===
 Espe: Sierpes. Hombre, por fin una calle que conozco. De punta a punta, zapaterías.
@@ -66,7 +67,7 @@ Cosme: Usté, joven, que viene de fuera. ¿Existe o no existe?
 
 === patrulla ===
 # sfx:staff
-Rivero: ¡Las once, y dos dentro! ¡Entra la pareja!
+Rivero: ¡Las doce menos cuarto, y dos dentro! ¡Entra la pareja!
 Cárdenas: Compañero, que esta calle tiene cinta.
 Rivero: La cinta es pa el público. Hemos visto pasar una chaqueta amarilla. Cédula, espá, farol, y pa dentro. Por el libro.
 Madeja: Ponte aquí, Espe. Detrás de los libros.
@@ -231,7 +232,7 @@ Madeja: No la toques todavía. Si se te cae, se pierde. Y si se pierde aquí, no
 -> END
 
 === llaves_casa ===
-{ tieso_toll == "keys": Un llavero con cuatro llaves, contando la chica del buzón. Las tuyas. Las que se quedó el Tieso. | Un llavero con cuatro llaves. No sabes por qué, pero te caben en la mano como si fueran tuyas. }
+{ tieso_toll == "keys": {tieso_pago == "anilla":Cuatro llaves sueltas, amarrás con un hilo|Un llavero con cuatro llaves}, contando la chica del buzón. Las tuyas. Las que se quedó el Tieso. | Un llavero con cuatro llaves. No sabes por qué, pero te caben en la mano como si fueran tuyas. }
 Espe: Hola, bonitas. ...Mira, la que nunca supe de qué era.
 Cuélebre: Un peaje pagáu ye un peaje: son del Tieso. Tráemelas de cuando en cuando, pa que les quite el óxidu. Nun las toques, guaja.
 -> END
@@ -389,7 +390,7 @@ Cuélebre: Doscientos seis. Mil doscientos cuarenta y ocho. Toma, Llavisé. La g
 Madeja: Once. Doce. ...Nadie me había dao una llave. Siempre las he tenío que recoger del suelo.
 Madeja le amarra un hilo colorao al Cuélebre en la punta de la barba. No le pregunta. Tiene que hacerlo de puntillas. # pose:madeja:pick
 Cuélebre: ¿Y esto, ho?
-Espe: Que se fía de ti. No tiene devolución.
+Espe: Que se fía de usté. No tiene devolución.
 -> END
 
 === favor ===

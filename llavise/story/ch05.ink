@@ -28,7 +28,7 @@ Paqui: ¡Esas no son! Y tú quédate quieta, que te etiqueto. Una cosita te digo
 -> END
 
 === cartel ===
-SE BUSCA. Por apertura sin licencia. La del dibujo lleva una chaqueta amarilla y cara de pan.
+SE BUSCA. Por apertura sin licencia. La del dibujo lleva una chaqueta amarilla, dos aros y mu mala cara.
 Espe: Esta no soy yo. Esta es mi prima la de Dos Hermanas.
 Madeja: En el Jueves te sacaron peor. Van aprendiendo.
 -> END
@@ -204,7 +204,7 @@ Vieja: Ahí es donde el escribiente cierra la carpeta. «Seis mujeres», y a mer
 Vieja: Tu madre fue la última. Por la Macarena, que es la que pilla más lejos. Y to el camino mirando pa atrás, como quien se ha dejao algo en la lumbre.
 Madeja: A mí.
 Vieja: En la puerta se volvió. Le gritó algo a la ciudá. Le vi la boca. # wait:0.6
-Vieja: Lo que dijo, no lo sé. El agua trae lo que se ve. Lo que se oye se lo queda.
+Vieja: Lo que dijo, no lo sé. De tan lejos, el agua trae lo que se ve. Lo que se oye, na más que lo de esta casa.
 -> END
 
 === mitades ===

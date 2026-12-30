@@ -104,7 +104,7 @@ Toñi: Lleva así desde que me senté.
 
 === cosme ===
 Un hombre con peluca empolvá y pantalones de chándal le pasa la gamuza a un candelero apagao.
-Eulogio: Eulogio Cano, sacristán, pa servirle. Desde el terremoto. Se cayó la araña, dije «ahora lo recojo», y aquí estoy.
+Eulogio: Eulogio Baena, sacristán, pa servirle. Desde el terremoto. Se cayó la araña, dije «ahora lo recojo», y aquí estoy.
 Espe: ¿Y los papeles esos de las puertas?
 Eulogio: Precintos. Mil perdones, pero no se pueden tocar. Yo lo digo porque tengo que decirlo. Ahora, que si usté los toca, yo ahora mismo me voy a poner a limpiar este candelero por la otra cara.
 -> END
@@ -119,7 +119,7 @@ Maese Pérez: Ay, qué mujer. Póngalos ahí, que ahora no tengo gana. Llevo un 
 Espe: ¿Cuánto se le ha alargao?
 Maese Pérez: Desde una Nochebuena.
 Espe: ¿Desde cuál?
-Maese Pérez: No ponga usté el dedo en esa tecla, hija mía, que esa no suena.
+Maese Pérez: No ponga usté el deo en esa tecla, hija mía, que esa no suena.
 # pose:maese:listen
 Madeja: La Vieja del Candil vio cómo sacaban a mi gente. Vio que les leían un papel. Lo que ponía, dice que lo habrá oío alguien.
 Espe: Y que le debe usté un aguinaldo.
@@ -130,9 +130,9 @@ Maese Pérez: Eso está en la voz humana. Es un registro: cuatro filas de tubos,
 Maese Pérez: Cuatro precintos. El flautao, la trompetería, los nasardos y la voz humana. Vino la pareja, mu educaos. «Reunión no autorizada con agravante de belleza», me leyeron. Eso último me gustó.
 Espe: O sea, cuatro puertas cerrás y cuatro lacres. Eso son ciento sesenta euros más el desplazamiento.
 Maese Pérez: Más el desplazamiento, sí. Viene usté de mu lejos. Eso también se le oye.
-Maese Pérez: ¿Usté cómo abre, hija? ¿Con los dedos?
-Espe: Con los dedos y con paciencia.
-Maese Pérez: Con los dedos abre cualquiera. Venga aquí. Ese arcón de aire se llama el secreto. No es broma, se llama así. Ábramelo, pero de oído.
+Maese Pérez: ¿Usté cómo abre, hija? ¿Con los deos?
+Espe: Con los deos y con paciencia.
+Maese Pérez: Con los deos abre cualquiera. Venga aquí. Ese arcón de aire se llama el secreto. No es broma, se llama así. Ábramelo, pero de oído.
 -> END
 
 === leccion ===
@@ -206,7 +206,7 @@ Maese Pérez: Hija, por ese tubo la oigo. Se cierran a compás. Tres tiempos de 
 Maese Pérez: Los nasardos. Esos se ríen, ¿los oye? Suenan a niño con mocos. Llevaban cien años sin reírse. # auto:5.0
 Madeja: Ja. # auto:2.2
 Espe: ¿Qué? # auto:2.2
-Madeja: «Si estuviera abierto sería un bar». # auto:2.6
+Madeja: «Si estuviera... lo otro, sería un bar». # auto:2.6
 Espe: Eso ha sío hace media hora, Madeja. # auto:2.4
 Madeja: Es mu bueno. # auto:2.2
 -> END
@@ -259,7 +259,7 @@ Ortiz: No he dicho na. Eso conste en acta: que no he dicho na. Mañana me jubilo
 -> END
 
 === vuelta ===
-Maese Pérez: Cuatro. Tengo los cuatro. Déjenme que me limpie los dedos.
+Maese Pérez: Cuatro. Tengo los cuatro. Déjenme que me limpie los deos.
 Espe: ¿Se encuentra usté bien?
 Maese Pérez: Un poco de fatiga. Será el constipao. La última vez que tuve los cuatro era Nochebuena, y me quedé a medias. Estaba yo alzando el... y me quedé a medias. Me dio como un sueño.
 Maese Pérez: Desde entonces no la he tocao entera. Me da apuro. No vaya a ser que termine.
@@ -267,7 +267,7 @@ Maese Pérez: Hija. Antes de ponerme, una cosita. Usté el teléfono... ¿lo cog
 Espe: Veinticuatro horas, lo pone en la moto. ¿Y usté cómo sabe lo que es un teléfono?
 Maese Pérez: ...De oídas.
 Madeja: ¿Qué es un teléfono?
-Maese Pérez: Na, hija. Una boca de tubo, con mu mal genio. Ya se lo digo luego, que ahora se me enfrían los dedos.
+Maese Pérez: Na, hija. Una boca de tubo, con mu mal genio. Ya se lo digo luego, que ahora se me enfrían los deos.
 * [Tóquela. Nosotras no nos movemos de aquí.]
   Espe: Tóquela, maestro. Que nosotras no nos movemos de aquí.
   Maese Pérez: Eso me dijo mi hija. Y no se movió. Mu buena niña. Ande, siéntese, que esto es largo y empieza bajito.
@@ -370,7 +370,7 @@ Maese Pérez: Ahora se llora, hija mía. Cuatro compases. Yo la acompaño. Y no 
 
 === llaves ===
 # pose:maese:listen
-Maese Pérez: Chsss. Las dos. Que son las diez. # wait:0.8
+Maese Pérez: Chsss. Las dos. Que ya es su hora. # wait:0.8
 Mu lejos, por dentro de los tubos, una mano plana da en una madera. Una vez. # sfx:land # wait:0.8
 Una voz de mujer: Con Dios. # face:madeja:tubos
 Madeja: Eso no es de aquella noche.

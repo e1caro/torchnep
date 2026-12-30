@@ -227,7 +227,7 @@ Lucero: Por la que nos va a tener. Descansen, hijos míos. Circulen. Díganle al
 === lucero2 ===
 Mira la hora en un reloj de pulsera. El reloj está parao. A él le vale.
 Lucero: Perdónenlos. Es por su seguridá, y a veces la seguridá es muy mal educada. Somos fray Lucero, al cuidado del Santo Oficio de esta ciudá. Vinimos de Córdoba de Abajo, cuando todavía se venía de los sitios. # walk:lucero:lucVela
-Mientras habla, coge la llama de una vela entre dos dedos, como quien quita una pelusa. Se apaga.
+Mientras habla, coge la llama de una vela entre dos deos, como quien quita una pelusa. Se apaga.
 Espe: Oiga. Que esa vela se la habrá puesto alguien a alguien.
 Lucero: A doña Amparo, sí. Los vecinos se la encienden cada noche, por si vuelve. Nosotros se la apagamos por lo mismo.
 Lucero: Usté es Madeja. La niña que no estaba en su cama. Buenas noches, hija mía. Tiene usté un renglón sin sellar desde entonces. # face:madeja:lucero

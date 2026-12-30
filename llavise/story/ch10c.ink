@@ -5,10 +5,11 @@ VAR tren = ""
 VAR mercy_ortiz = false
 VAR wish = ""
 VAR lucero_offer = ""
+VAR trato_con_medida = false
 
 === llegada ===
 Una nave de hierro y ladrillo, grande como media catedral. Huele a carbón, a naranjas y a gente que lleva mucho rato sentá en su maleta. # sfx:gate_slam
-Espe: ¡La estación de Córdoba! Mi abuela me traía a ver los trenes. La cerraron en el noventa.
+Espe: ¡La estación de Córdoba! Mi abuela me contaba los trenes. La cerraron en el noventa, antes de nacer yo.
 Madeja: Y nos llegó aquí esa misma noche. Con los relojes puestos. # codex:estacion
 Espe: Yo aquí me compré unas zapatillas. La hicieron centro comercial.
 Madeja: ¿Y adónde iban las zapatillas?
@@ -18,8 +19,8 @@ Espe: ...A ningún lao, hija. Por eso lo digo.
 === tablon ===
 Un tablón de letras negras, de las que dan la vuelta. Están toas quietas. # shot:camTablon:tablon:40
 «Córdoba. Mañana. CANCELADO. Madrid. Mañana. CANCELADO. Londres. Mañana. CANCELADO».
-Espe: ¿Londres también tiene un Abajo?
-Madeja: Toas. Toas las ciudades han perdío a alguien. Antes venían los de unas a ver a los de otras. Mi abuelo tuvo un huésped de Venecia, que no se secaba nunca.
+Espe: Londres. La que es mu húmeda.
+Madeja: Esa. Toas las ciudades han perdío a alguien. Antes venían los de unas a ver a los de otras. Mi abuelo tuvo un huésped de Venecia, que no se secaba nunca.
 La última letra de la última fila da media vuelta. Y luego, las demás. # sfx:pin_tick
 «ARRIBA. Vía única. Medianoche. SERVICIO OFICIAL». # wait:0.8
 Espe: Ese no pone «mañana».
@@ -199,7 +200,7 @@ Espe: En Madrí a mí no me ha llorao nadie. Me bajo, y viva. Viva en Madrí y m
 Jefe: Señora, que se me pasa el verde. ¿Quién sube?
 * [La carta del Lagarto]
     ~ tren = "carta"
-    Espe: Esto. Pa el Sultán de Egipto. Con acuse de recibo.
+    Espe: Esto. Pa el Sultán de Egipto.{trato_con_medida: Con acuse de recibo.}
     El jefe la pesa en la mano. Es una hoja doblá, con una lágrima seca. # sfx:page
     Jefe: ¿Qué lleva?
     Espe: Una palabra. «No».
@@ -283,7 +284,7 @@ Jefe: Los raíles acaban en el muelle, señora. Cuando huela a arena, ya no hay 
 -> END
 
 === via ===
-Madeja: «A ningún lao, hija». ...Las zapatillas. Porque no había trenes. # auto:3.6
+Madeja: «A ningún lao, hija». ...Ah. Las zapatillas. # auto:3.6
 Espe: Ese ni era un chiste, Madeja. # auto:2.4
 Madeja: Po es de los buenos. # auto:2.2
 -> END
