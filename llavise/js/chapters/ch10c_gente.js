@@ -9,7 +9,7 @@ const mesh = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m)
 const lathe = (pts, n = 18, a = 0, b = PI * 2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n, a, b);
 let MAT = null; const mats = () => MAT ??= {
   celuloide: mat(0x1f7a4a, 0.25, 0, { transparent: true, opacity: 0.82, side: THREE.DoubleSide }), negro: mat(0x17151a, 0.75), sarga: mat(0x1b1a22, 0.95), rojo: mat(0xa81c22, 0.7), charol: mat(0x0e0d10, 0.22), oro: mat(0xc89b3c, 0.35, 0.8), madera: mat(0x6b4326, 0.6), goma: mat(0x3a1412, 0.9), acero: mat(0xb9bec4, 0.25, 0.9), hueso: mat(0xe8dcc0, 0.5),
-  lienzo: mat(0xe9e4d6, 0.95, 0, { side: THREE.DoubleSide }), verde: mat(0x1d7a3e, 0.85, 0, { side: THREE.DoubleSide }), capa: mat(0x1f2230, 0.95, 0, { side: THREE.DoubleSide }), vidrio: mat(0xe8f0f0, 0.05, 0, { transparent: true, opacity: 0.35 }), vino: mat(0x6e1420, 0.2), papel: mat(0xe8dfc6, 0.9, 0, { side: THREE.DoubleSide }), cuero: mat(0x5a3620, 0.6), amarillo: 0xe0b83a };
+  lienzo: mat(0xe9e4d6, 0.95, 0, { side: THREE.DoubleSide }), trapo: mat(0xffffff, 0.95, 0, { side: THREE.DoubleSide, vertexColors: true }), verde: mat(0x1d7a3e, 0.85, 0, { side: THREE.DoubleSide }), capa: mat(0x1f2230, 0.95, 0, { side: THREE.DoubleSide }), vidrio: mat(0xe8f0f0, 0.05, 0, { transparent: true, opacity: 0.35 }), vino: mat(0x6e1420, 0.2), papel: mat(0xe8dfc6, 0.9, 0, { side: THREE.DoubleSide }), cuero: mat(0x5a3620, 0.6), amarillo: 0xe0b83a };
 
 // ---------- the things they cannot do without ----------
 /** The head as it stands, in metres from its own bone (x to a side, y up, z forward), whatever it is doing now: the skin and the hair that move with it. */
@@ -44,7 +44,13 @@ export function maletin() { const M = mats(), o = group(), b = mesh(new THREE.Bo
 /** The short cape of a poet, over the shoulders and open in front. */
 function capa() { const M = mats(), g = lathe([[0.335, -0.46], [0.328, -0.3], [0.318, -0.16], [0.296, -0.06], [0.232, 0.012], [0.13, 0.04], [0.098, 0.066]], 40, PI * 0.13, PI * 1.74), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), k = Math.min(1, Math.max(0, -y / 0.4)), r = 1 + 0.045 * k * Math.sin(a * 9); P.setXYZ(i, x * r * 0.98, y, z * r * (0.74 + 0.12 * k)); } g.computeVertexNormals(); return group(mesh(g, M.capa), mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 24).rotateX(PI / 2), M.capa, 0, 0.055)); }
 function toalla() { const M = mats(), g = new THREE.PlaneGeometry(0.17, 0.62, 5, 16), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i), a = v / 0.1; P.setXYZ(i, P.getX(i) + 0.006 * Math.sin(v * 30), Math.abs(v) < 0.1 ? 0.052 * Math.cos(a * PI / 2) : -(Math.abs(v) - 0.1), Math.abs(v) < 0.1 ? 0.075 * Math.sin(a * PI / 2) : 0.075 * Math.sign(v)); } g.computeVertexNormals(); return mesh(g, M.lienzo); }
-const trapo = () => { const g = new THREE.PlaneGeometry(0.14, 0.24, 6, 6), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, 0.012 * Math.sin(P.getX(i) * 60 + P.getY(i) * 12)); g.computeVertexNormals(); return mesh(g, mats().lienzo); };
+// a wiping cloth stuck in the pocket behind: gathered where it goes in, open in pleats below, one corner longer than the other, a blue stripe along the edge and grease where the hands go
+const trapo = () => {
+  const nu = 22, nv = 16, g = new THREE.PlaneGeometry(1, 1, nu, nv), P = g.attributes.position, C = new Float32Array(P.count * 3), blot = [[0.3, 0.7, 0.16], [0.62, 0.86, 0.2], [0.78, 0.55, 0.1], [0.15, 0.93, 0.12]];
+  for (let i = 0; i < P.count; i++) { const u = P.getX(i) + 0.5, v = 0.5 - P.getY(i), o = Math.sqrt(v), w = 0.05 + 0.085 * o, L = 0.17 + 0.075 * Math.sin(u * 2.5 + 0.4) + 0.012 * Math.sin(u * 9), f = Math.sin(u * 25.5 + 0.7) * (0.35 + 0.65 * v) + 0.5 * Math.sin(u * 11 + v * 2.2);
+    P.setXYZ(i, (u - 0.5) * w + 0.008 * Math.sin(v * 5 + u * 3) * v, 0.055 - v * L, -0.010 - 0.0085 * f - 0.006 * v); let k = 1; for (const [a, b, r] of blot) k *= 1 - 0.55 * Math.max(0, 1 - Math.hypot((u - a) * 0.8, v - b) / r) ** 0.7; const raya = Math.abs(v - 0.88) < 0.032 || Math.abs(v - 0.77) < 0.012, d = k * (0.93 + 0.07 * Math.sin(i * 7.3)); C.set(raya ? [0.12 * d, 0.2 * d, 0.42 * d] : [0.5 * d, 0.46 * d, 0.37 * d], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); return mesh(g, mats().trapo);
+};
 /** The notebook of somebody who came for a story: cloth boards, and the pages between. */
 const cuaderno = () => { const M = mats(); return group(mesh(new THREE.BoxGeometry(0.018, 0.17, 0.115), M.vino), mesh(new THREE.BoxGeometry(0.013, 0.162, 0.112), M.papel, 0, 0, 0.004)); };
 export const hoja = () => mesh(new THREE.PlaneGeometry(0.1, 0.15), mats().papel);
@@ -70,7 +76,7 @@ export function porta(g, a, thing, [x, y, z] = [0, 0, 0], giro = [0, 0, 0], mano
   g.until(() => { if (g.actor(a.id) !== a || !thing.parent) { thing.removeFromParent(); return true; } thing.visible = !a.hidden; now.lerp(t, 1 - Math.exp(-(g.time - last) * 7)); last = g.time; h.getWorldPosition(p); k.getWorldPosition(q); p.lerp(q, 0.8); e.set(0, a.char.root.rotation.y || a.yaw, 0); thing.position.copy(p).add(q.set(x, y, z).applyEuler(e)); thing.rotation.set(now.x, now.y + e.y, now.z); return g.time > 1e8; }, { timeout: 1e9, label: 'porta_' + a.id }).catch(() => {}); return thing;
 }
 export const GENTE = {
-  taquillero: { kind: 'folk', o: { seed: 133, sex: 'm', name: 'Taquillero', char: { above: true } }, viste(g, a) { a.visera = en(a, visera(cabeza(a))); for (const s of ['L', 'R']) antebrazo(a, manguito(), s); a.sellos = [sello(), sello()]; inHand(g, a.id, a.sellos[0], 0.03); izquierda(a, a.sellos[1]); a.puesto.push(...a.sellos); } },
+  taquillero: { kind: 'folk', o: { seed: 133, sex: 'm', name: 'Taquillero', char: { above: true } }, viste(g, a) { a.visera = en(a, visera(cabeza(a))); a.sellos = [sello(), sello()]; inHand(g, a.id, a.sellos[0], 0.03); izquierda(a, a.sellos[1]); a.puesto.push(...a.sellos); } },
   larra: { kind: 'folk', o: { seed: 39570, sex: 'm', name: 'Larra' }, viste(g, a) { guantes(a, mats().amarillo); } },
   becquer: { kind: 'folk', o: { seed: 332038, sex: 'm', name: 'Bécquer' }, viste(g, a) { en(a, capa(), [0, 0.2, -0.01], 'Spine2'); } },
   viajante: { kind: 'folk', o: { seed: 49270, sex: 'm', name: 'Viajante' }, viste(g, a) { porta(g, a, copa(), [0, 0.0, 0.015]); lleva(a, false); } },
@@ -78,7 +84,7 @@ export const GENTE = {
   borrow: { kind: 'folk', o: { seed: 72350, sex: 'm', name: 'Borrow' }, viste(g, a) { if (!a.grande) { a.grande = true; a.char.root.children[0].scale.setScalar(1.1); a.height *= 1.1; } lleva(a, false); porta(g, a, maletin(), [0, 0, 0], [0, PI / 2, 0]); } },
   carmen: { kind: 'folk', o: { seed: 4282, sex: 'f', name: 'Carmen' }, viste(g, a) { tinte(a, c => { if (c.r > c.g * 1.5 && c.b > c.g * 1.2) { const k = (c.r + c.g + c.b) / 3 * 0.42; c.setRGB(k * 1.15, k * 0.9, k); } }); lleva(a, false); } },
   merimee: { kind: 'folk', o: { seed: 172274, sex: 'm', name: 'Mérimée' }, viste(g, a) { tinte(a, c => { const l = (c.r + c.g + c.b) / 3; if (l < 0.09 && l > 0.004) { const k = l * 3.4; c.setRGB(k * 0.96, k, k * 1.08); } }); lleva(a, false); const q = cuaderno(); inHand(g, a.id, q, 0.05); a.puesto.push(q); } },
-  jefe: { kind: 'folk', o: { seed: 109, sex: 'm', name: 'Jefe', char: { above: true } }, viste(g, a) { a.gorra = en(a, gorra(cabeza(a))); en(a, trapo(), [-0.1, 0.02, -0.15], 'Pelvis'); } },
+  jefe: { kind: 'folk', o: { seed: 109, sex: 'm', name: 'Jefe', char: { above: true } }, viste(g, a) { a.gorra = en(a, gorra(cabeza(a))); en(a, trapo(), [-0.1, 0.0, -0.186], 'Pelvis'); } },
 };
 /** Puts one of them there, dressed. A new body each time: whoever sat fixed on a chair walks in the next scene. */
 export function pon(g, id, at, o = {}) {

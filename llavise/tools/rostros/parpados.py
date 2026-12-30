@@ -22,7 +22,23 @@ def forehead(A, Q, brow, y0, k):
     return A * (1 - W[..., None]) + tone * np.exp(.65 * pore) * W[..., None]
 
 
-def clean(photo, painted, nose=.9, brow_from=0):
+def flat(photo, painted, k=.75):
+    """The light of the photograph taken out: its broad tones (over 2 mm) go to those of the painted map, which knows no light, pores and lines stay. Bright brow and nose ridge, grey sides of the nose with an outline, pale cheeks cut off along an edge: the game lights those itself, twice looked like paint."""
+    N = photo.width; e = N / 2048; b = (0, 0, round(.72 * N), round(.72 * N)); lin = lambda im: (np.asarray(im.convert('RGB'), np.float32) / 255) ** 2.2; P, Q = lin(photo.crop(b)), lin(painted.convert('RGB').resize((N, N), Image.LANCZOS).crop(b)); lum = lambda a: a @ np.float32([.3, .6, .1]); g = gaussian_filter
+    one = np.ones(P.shape[:2], np.float32); skin = lambda A: (lum(A) > .5 * lum(soft(A, one, 50 * e))) & (lum(A) > .25 * np.median(lum(Q))); red = Q[..., 0] / (Q[..., 1] + 1e-4); w = (g((skin(P) & skin(Q) & (red < 1.35 * np.median(red))).astype(np.float32), 2 * e) > .85).astype(np.float32)      # no brows, no lips
+    p0, q0 = (np.median(x[w > .5], 0) for x in (P, Q)); a, c = soft(P, w, 16 * e) / p0, soft(Q, w, 16 * e) / q0; r = c / np.maximum(a, 1e-3); l = (lum(c) / np.maximum(lum(a), 1e-3))[..., None]; f = np.clip(l * (r / np.maximum(l, 1e-3)) ** .5, .6, 2.5) ** k
+    m = g(w, 5 * e) * np.clip(g(w, 16 * e) / .35, 0, 1); A = P * (1 + (f - 1) * m[..., None]); side = np.asarray(Image.open(Path(__file__).with_name('parpados.png')).resize((N, N), Image.BICUBIC).crop(b), np.float32)[..., 1] / 255; side = g(np.clip(side * 1.4, 0, 1), 4 * e) * m
+    h = np.clip(lum(soft(Q, w, 7 * e)) / np.maximum(lum(soft(A, w, 7 * e)), 1e-3) / np.median(lum(Q)[w > .5]) * np.median(lum(A)[w > .5]), .7, 2) ** .75; A = A * (1 + (h - 1) * side)[..., None]      # finer on the sides of the nose, against the outline
+    o = photo.convert('RGB').copy(); o.paste(Image.fromarray((np.clip(A, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)), b[:2]); return o
+
+
+def remade(photo, painted, y0):
+    """forehead() on a whole picture. y0: row, 0..1 of the height."""
+    N = photo.width; b = tuple(round(x * N) for x in BOX); lin = lambda im: (np.asarray(im.convert('RGB').resize((N, N), Image.LANCZOS).crop(b), np.float32) / 255) ** 2.2; M = np.asarray(Image.open(Path(__file__).with_name('parpados.png')).resize((N, N), Image.BICUBIC).crop(b), np.float32) / 255
+    A = forehead(lin(photo), lin(painted), M[..., 2], y0 * N - b[1], N / 2048); o = photo.convert('RGB').copy(); o.paste(Image.fromarray((np.clip(A, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)), b[:2]); return o
+
+
+def clean(photo, painted, nose=.9, brow_from=0, light=.75):
     N = photo.width; b = tuple(round(x * N) for x in BOX); lin = lambda im: (np.asarray(im.convert('RGB'), np.float32) / 255) ** 2.2
     M = np.asarray(Image.open(Path(__file__).with_name('parpados.png')).resize((N, N), Image.BICUBIC).crop(b), np.float32) / 255; lid, side, brow = M[..., 0], M[..., 1], M[..., 2]
     P, Q = lin(photo.crop(b)), lin(painted.convert('RGB').resize((N, N), Image.LANCZOS).crop(b)); k = N / 2048
@@ -35,8 +51,7 @@ def clean(photo, painted, nose=.9, brow_from=0):
         q = lum(A) / np.maximum(lum(Q), 1e-3); t = brow * bald * (gaussian_filter((np.abs(q - 1) < .06).astype(np.float32), 5 * k) < .3) * (q > .6)      # where the picture did reach the skin
         if t.mean() < 2e-3: break
         T = soft(Q, t, 45 * k); f = np.where(T > .02, near5(Q) * soft(A, t, 45 * k) / np.maximum(T, .02) / np.maximum(near5(A), 1e-3), 1); A = A * (1 + (np.clip(f, 1, 3) - 1) * (brow * bald * np.clip((lum(f) - 1.03) / .06, 0, 1))[..., None])
-    if brow_from: A = forehead(A, Q, brow, brow_from * N - b[1], k)
-    o = photo.convert('RGB').copy(); o.paste(Image.fromarray((np.clip(A, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)), b[:2]); return o
+    o = photo.convert('RGB').copy(); o.paste(Image.fromarray((np.clip(A, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)), b[:2]); o = flat(o, painted, light) if light else o; return remade(o, painted, brow_from) if brow_from else o
 
 
 if __name__ == '__main__': clean(Image.open(sys.argv[1]), Image.open(sys.argv[2]), brow_from=float(sys.argv[4]) if len(sys.argv) > 4 else 0).save(sys.argv[3])
