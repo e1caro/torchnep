@@ -7,7 +7,7 @@ from amolda import bend, nearest
 from comun import *
 from lienzo import *
 
-ORIG = os.environ.get('ORIG', 'C:/Users/javic/Apps/llavise-tools/esculpir/orig'); S = 2048
+ORIG = os.environ.get('ORIG', os.path.expanduser('~/Apps/llavise-tools/esculpir/orig')); S = 2048
 lin = lambda x: np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
 
