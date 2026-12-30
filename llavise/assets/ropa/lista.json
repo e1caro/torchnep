@@ -32,7 +32,7 @@
  "sereno": ["sereno", "sereno_abrigo", "sereno_capa"],
  "irving": ["irving", "irving_abrigo"],
  "folkfraile": ["fraile", "fraile_capa"],
- "folk6f": ["gentef_cuadros", "gentef_manton"], "folk9f": ["gentef_chandal"], "folk9m": ["gentem_chandal"], "folk10m": ["gentem_toquilla"], "folk5m": ["gentem_casaca"], "folk5f": ["gentef_casaca"], "folk7m": ["gentem_guardapolvo"], "folk7f": ["gentef_guardapolvo"], "folk1m": ["gentem_sayo", "gentem_capa"], "folk4m": ["gentem_faldeta", "gentem_capa"], "folk2m": ["gentem_listas"], "folk2f": ["gentef_listas"], "folk1f": ["gentef_sayo", "gentef_capa"], "folk4f": ["gentef_faldeta", "gentef_capa"],
+ "folk6f": ["gentef_cuadros", "gentef_manton"], "folk10f": ["gentef_florida", "gentef_toquilla"], "folk9f": ["gentef_chandal"], "folk9m": ["gentem_chandal"], "folk10m": ["gentem_toquilla"], "folk5m": ["gentem_casaca"], "folk5f": ["gentef_casaca"], "folk7m": ["gentem_guardapolvo"], "folk7f": ["gentef_guardapolvo"], "folk1m": ["gentem_sayo", "gentem_capa"], "folk4m": ["gentem_faldeta", "gentem_capa"], "folk2m": ["gentem_listas"], "folk2f": ["gentef_listas"], "folk1f": ["gentef_sayo", "gentef_capa"], "folk4f": ["gentef_faldeta", "gentef_capa"],
  "tieso": ["tieso", "tieso_abrigo"],
  "amolao": ["amolao", "amolao_abrigo"],
  "seno": ["seno_piernas", "seno_blusa", "seno_falda", "seno_rebeca", "seno_cuello"],
