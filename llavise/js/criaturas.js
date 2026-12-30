@@ -20,8 +20,8 @@ export async function loadCriaturas({ small = false, only = CRIATURAS } = {}) {
   await Promise.all(only.filter(k => !HECHOS.has(k)).map(async kind => { try {
     const { scene } = await gl.loadAsync(new URL((small ? 'fono/' : '') + kind + '.glb', BASE).href), parts = []; scene.updateMatrixWorld(true);
     scene.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes, g = new THREE.BufferGeometry(); g.setAttribute('position', wide(a.position, o.matrixWorld)); g.setAttribute('normal', wide(a.normal, o.matrixWorld, true)); g.setAttribute('uv', loose(a.uv)); g.setAttribute('skinIndex', loose(a.skinIndex)); g.setAttribute('skinWeight', loose(a.skinWeight)); g.setIndex(o.geometry.index); g.computeBoundingSphere(); g.computeBoundingBox();
-      const m = o.material; m.name = `criatura:${kind}`; m.side = THREE.FrontSide; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = small ? 2 : 8; parts.push({ name: o.name || 'cuerpo', g, m, bones: o.userData.bones ?? o.geometry.userData.bones }); });
-    if (!parts.length || parts.some(p => !p.bones)) throw new Error('no bones in it'); HECHOS.set(kind, { parts, dress: R => dress(R, kind, parts) });
+      const m = o.material; m.name = `criatura:${kind}`; m.side = THREE.FrontSide; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = small ? 2 : 8; parts.push({ name: o.name || 'cuerpo', g, m, bones: o.userData.bones ?? o.geometry.userData.bones, of: o.userData.parts ?? o.geometry.userData.parts }); });
+    if (!parts.length || parts.some(p => !p.bones)) throw new Error('no bones in it'); HECHOS.set(kind, { parts, has: new Set(parts.flatMap(p => p.of ?? [p.name])), dress: R => dress(R, kind, parts) });
   } catch (e) { console.warn('creature', kind, e?.message ?? e); } }));
 }
 

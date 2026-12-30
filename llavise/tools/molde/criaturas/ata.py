@@ -20,6 +20,8 @@ CASES = {
   'lagarto': {'parts': {'cabeza': lambda v: np.maximum(Y(v) - 1.667, Z(v) - 0.15), 'entero': lambda v: np.minimum.reduce([1.672 - Y(v), np.maximum(0.156 - Z(v), 1.5 - Y(v)), 1.642 + np.clip((0.06 - Z(v)) / 0.09, 0, 1) * 0.03 - Y(v), np.maximum(0.095 - Z(v), 1.615 - Y(v)), -along(v, 'hand', 0.0), np.maximum(Y(v) - 0.138, -0.2 - Z(v))]), 'cuello': None, 'mano': lambda v: Y(v) * 0 + 1, 'pie': lambda v: Y(v) * 0 + 1},
     'born': {'mano', 'pie'}, 'mirror': {'mano', 'pie'}, 'legs': {'entero': 0.86}, 'ban': {'entero': both(HANDS + ['foot'])}, 'drop': {'entero': lambda c, n: (c[1] > 1.55) & (c[2] < -0.1)}, 'smooth': 10, 'joya': 'entero', 'small': ('mano', 'pie', 'cuello'), 'press': {'entero': [(0.055, 0.16, 1.585, -0.2, -0.045, 0.05)]},
     'surface': {'cabeza': (0, 0.42, 0.8), 'entero': (1, 0.45, 0.82), 'mano': (1, 0.05, 0.05), 'pie': (0, 0.25, 0.3)}},
+  # the neck ends in a gilt collar: there head and body meet. Shield and palm are ours, rounder and painted, each hanging from its bone
+  'giganta': {'parts': {'cabeza': lambda v: Y(v) - 1.925, 'entero': lambda v: 1.93 - Y(v), 'escudo': lambda v: Y(v) * 0 + 1, 'palma': lambda v: Y(v) * 0 + 1}, 'rigid': {'escudo': 'foreL', 'palma': 'handR'}, 'smooth': 10, 'small': ('palma',)},
 }
 def glb(f):
     b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[20 + n + 8:]; T = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; C = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -77,6 +79,8 @@ for part, f in case['parts'].items():
     if part == 'cuello': V, N, U, F, pics = sleeve_of_hide(name + '_cabeza'); f = lambda v: Y(v) * 0 + 1
     else: box = json.load(open(P('fotos', f'{name}_{part}.json'))); V, N, U, F, pics = glb(P('sale', f'm_{name}_{part}.glb')); V = V * box['size'] + np.array(box['centre'])
     if os.path.exists(P('sale', f'p_{name}_{part}.png')): pics['color'] = Image.open(P('sale', f'p_{name}_{part}.png')).convert('RGB')      # with the fine drawing of the photographs: pule.py
+    for k_, a_ in (('o', 'orm'), ('n', 'normal')):
+        if os.path.exists(P('sale', f'{k_}_{name}_{part}.png')): pics[a_] = Image.open(P('sale', f'{k_}_{name}_{part}.png')).convert('RGB')      # painted from its shape: bronce.py
     if part in case.get('surface', {}):
         q, r0, r1 = case['surface'][part]; o_ = np.array(pics['orm'].convert('RGB')).astype(np.float32); c_ = np.array(pics['color'].resize(pics['orm'].size)).astype(np.float32); light = np.clip((c_.min(2) - 105) / 40, 0, 1); r_ = np.maximum(o_[..., 1], r0 * 255); o_[..., 1] = r_ * (1 - light) + np.maximum(r_, r1 * 255) * light; gold = (c_[..., 0] > 1.35 * c_[..., 2]) & (light < 0.5); o_[..., 2] *= q * np.where(gold, 1, 0); pics['orm'] = Image.fromarray(o_.astype(np.uint8))
     V, N, U, F = clip(V, N, U, F, f); born = part in case.get('born', ()); flip = False

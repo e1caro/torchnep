@@ -1,7 +1,7 @@
 # python nuestras.py lagarto_mano        a small part that we keep as we made it (its bones, fingers and rings are right), made rounder, laid out flat and painted with the stuffs of the models that Pixal3D made.  fotos/NAME_malla.json -> sale/m_NAME.glb, as if it had been made too
 import sys, os, json, subprocess as sp, numpy as np, cv2, trimesh, struct, io
 from PIL import Image; from scipy.spatial import cKDTree; import pule
-BLENDER = 'C:/Users/javic/Apps/Blender-5.3.1/blender.exe'; name = sys.argv[1]; M = json.load(open(f'fotos/{name}_malla.json')); box = json.load(open(f'fotos/{name}.json')); V, F, C = (np.array(M[k]).reshape(-1, 3) for k in 'PIC'); k = V[:, 0] > 0.005; F = F[k[F].all(1)]
+BLENDER = 'C:/Users/javic/Apps/Blender-5.3.1/blender.exe'; name = sys.argv[1]; M = json.load(open(f'fotos/{name}_malla.json')); box = json.load(open(f'fotos/{name}.json')); V, F, C = (np.array(M[k]).reshape(-1, 3) for k in 'PIC'); BRONZE = name.split('_')[1] in ('escudo', 'palma'); k = (V[:, 0] > 0.005) | BRONZE; F = F[k[F].all(1)]        # hands and feet: only the left one, ata.py turns it over
 def write(f, V, N, U, F, pics):
     J = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}], 'accessors': [], 'bufferViews': [], 'images': [], 'textures': [], 'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 1}}, 'normalTexture': {'index': 2}}]}; B = bytearray()
     def view(b): B.extend(b'\0' * (-len(B) % 4)); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(B), 'byteLength': len(b)}); B.extend(b); return len(J['bufferViews']) - 1
@@ -15,13 +15,14 @@ def stuff(c):
 S = stuff(C); FOOT = name.endswith('pie')
 if FOOT:
     r_, g_, b_ = C.T; S[:] = 'leather'; S[r_ < 0.012] = 'sole'; S[r_ > 0.3] = 'linen'; S[r_ > 0.6] = 'ivory'; print(np.unique(C.round(3), axis=0)); an = np.array([0.0805, -0.012]); w = np.clip((V[:, 1] - 0.05) / 0.025, 0, 1) * (S == 'leather') * (np.abs(V[:, 0] - an[0]) < 0.049); q = V[:, [0, 2]] - an; V[:, [0, 2]] -= q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9) * (w * 0.026)[:, None]        # the shaft of the shoe came out through the spat
+if BRONZE: S[:] = 'bronze'      # painted afterwards by bronce.py
 print({k: int((S == k).sum()) for k in np.unique(S)}); Vs, Fs, Ks, Cs, at = [], [], [], [], 0
 for k in np.unique(S):
-    for c_ in ([None] if k in ('hide', 'horn', 'gold', 'bone', 'leather', 'sole', 'linen', 'ivory') else np.unique(C[S == k].round(2), axis=0)):
+    for c_ in ([None] if k in ('hide', 'horn', 'gold', 'bone', 'leather', 'sole', 'linen', 'ivory', 'bronze') else np.unique(C[S == k].round(2), axis=0)):
         g = F[(S[F] == k).all(1)] if c_ is None else F[(np.abs(C[F].round(2) - c_) < 1e-6).all((1, 2))]
         if not len(g): continue
         v, t = np.unique(np.round(V[g.ravel()] * 2e4).astype(np.int64), axis=0, return_inverse=True); v = v / 2e4; t = t.reshape(-1, 3); t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]; c = np.array([[*np.sort(q)] for q in t]); t = t[np.unique(c, axis=0, return_index=True)[1]]
-        if k in ('hide', 'horn', 'leather', 'linen', 'ivory'): v, t = trimesh.remesh.subdivide_loop(v, t, iterations=1)
+        if k in ('hide', 'horn', 'leather', 'linen', 'ivory', 'bronze'): v, t = trimesh.remesh.subdivide_loop(v, t, iterations=1)
         Vs.append(v); Fs.append(t + at); at += len(v); Ks += [k] * len(t); Cs.append(np.tile(C[g[:, 0]].mean(0), (len(t), 1)))
 V, F, K, C = np.vstack(Vs), np.vstack(Fs), np.array(Ks, object), np.vstack(Cs); np.savez('v0.npz', V=V, F=F); print(len(F), 'triangles'); r = sp.run([BLENDER, '-b', '--factory-startup', '-P', 'desplega.py', '--', 'v0.npz', 'v1.npz', '70', '0.008'], capture_output=True, text=True); print([l for l in r.stdout.splitlines() if 'unfolded' in l or 'rror' in l])
 d = np.load('v1.npz'); V, N, U, F = d['V'], d['N'], d['U'], d['F']; T = 2048; x, y, t, B = pule.texels(V, U, F, T); P, n = np.einsum('nk,nkc->nc', B, V[F[t]]), np.einsum('nk,nkc->nc', B, N[F[t]]); n /= np.linalg.norm(n, axis=1, keepdims=True); k = K[t]; col, rough, metal, high = np.zeros((len(x), 3)), np.full(len(x), 0.5), np.zeros(len(x)), np.zeros(len(x))
@@ -39,6 +40,6 @@ if FOOT:
 m = k == 'horn'
 if m.any():
     tips = P[m]; q = V[np.unique(F[K == 'horn'])]; lab = cKDTree(q).query_pairs(0.006, output_type='ndarray'); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc; l = cc(coo_matrix((np.ones(len(lab)), (lab[:, 0], lab[:, 1])), (len(q), len(q))), directed=False)[1]; i = l[cKDTree(q).query(tips, workers=-1)[1]]; lo, hi = np.array([q[l == c, 1].min() for c in range(l.max() + 1)]), np.array([q[l == c, 1].max() for c in range(l.max() + 1)]); e = (hi[i] - tips[:, 1]) / (hi[i] - lo[i]); st = np.sin(tips[:, 0] * 5200 + 3 * np.sin(tips[:, 2] * 2100)) * 0.5 + np.sin(tips[:, 2] * 3900) * 0.5; col[m] = np.array([44, 38, 30]) * (1 + 0.16 * st[:, None]) + np.array([112, 96, 66]) * sm(0.62, 1.0, e)[:, None] + np.array([46, 42, 28]) * sm(0.22, 0.0, e)[:, None]; rough[m] = 0.34; high[m] = st * 0.12
-for a, c, r_, me in (('bone', None, 0.45, 0), ('gold', (214, 158, 74), 0.28, 1), ('gem', None, 0.07, 0)): m = k == a; col[m] = lin(C[t[m]]) * (0.92 if a == 'bone' else 1.0) if c is None else c; rough[m] = r_; metal[m] = me
+for a, c, r_, me in (('bronze', (90, 80, 60), 0.5, 0.5), ('bone', None, 0.45, 0), ('gold', (214, 158, 74), 0.28, 1), ('gem', None, 0.07, 0)): m = k == a; col[m] = lin(C[t[m]]) * (0.92 if a == 'bone' else 1.0) if c is None else c; rough[m] = r_; metal[m] = me
 im, orm, hi_ = np.zeros((T, T, 3), np.float32), np.zeros((T, T, 3), np.float32), np.zeros((T, T), np.float32); im[y, x] = col; orm[y, x] = np.c_[np.full(len(x), 255), rough * 255, metal * 255]; hi_[y, x] = high; im, orm = pule.edges(im, x, y), pule.edges(orm, x, y); hi_ = cv2.GaussianBlur(pule.edges(hi_[..., None], x, y)[..., 0], (0, 0), 1.0); gx, gy = cv2.Sobel(hi_, cv2.CV_32F, 1, 0) * 0.55, cv2.Sobel(hi_, cv2.CV_32F, 0, 1) * 0.55; nn = np.dstack([-gx, gy, np.ones_like(gx)]); nn /= np.linalg.norm(nn, axis=2, keepdims=True); g8 = lambda a: Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 write(f'sale/m_{name}.glb', (V - np.array(box['centre'])) / box['size'], N, U, F, {'color': g8(im), 'orm': g8(orm), 'normal': g8((nn * 0.5 + 0.5) * 255)}); g8(im).save('v1.png')
