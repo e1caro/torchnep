@@ -36,20 +36,20 @@ def talle_de(F, y, alto, n=180):
     return .55 * R[2] + .45 * R, t, c
 
 
-def cinturon(F, i, G, y, alto, zona=1, vueltas=0):
-    """a belt pulled tight on the finished cloth at the height y; vueltas: a sash, wound so many times, whose turns show"""
+def cinturon(F, i, G, y, alto, zona=1, vueltas=0, pre=''):
+    """a belt pulled tight on the finished cloth at the height y; vueltas: a sash, wound so many times, whose turns show; pre: what the names of the pieces begin with in a joined garment (remata.une)"""
     R, t, c = talle_de(F, y, alto); m = (60, 30, 14)[i]; h = np.r_[-.5, np.linspace(-.5, .5, (7 if vueltas else 3, 2, 2)[i]), .5]; n = len(h); g = np.linspace(0, 2 * np.pi, m + 1); aire = (.0040, .0060, .0100)[i]; canto = np.r_[-.012, (.0030, .0025, .0015)[i] + (vueltas > 0) * (i == 0) * .0022 * np.abs(np.cos(np.pi * h[1:-1] * vueltas)), -.012]      # the first and the last row go straight into the cloth: what shows is a clean edge
-    A = np.array([[np.interp(a, t, [np.interp(k, np.linspace(-.5, .5, 5), R[:, w]) for w in range(len(t))], period=2 * np.pi) for a in g] for k in h]) + (aire + canto)[:, None]; P = np.stack([np.sin(g)[None] * A, np.repeat((y + h * alto)[:, None], m + 1, 1) + (vueltas > 0) * .004 * np.sin(g * 2 + 1)[None], c[1] + np.cos(g)[None] * A], -1); N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N *= np.sign((N * (P - [0, 0, c[1]]) * [1, 0, 1]).sum(-1, keepdims=True)); N /= np.linalg.norm(N, axis=-1, keepdims=True); N[:, 0] = N[:, -1] = (N[:, 0] + N[:, -1]) / np.linalg.norm(N[:, 0] + N[:, -1], axis=-1, keepdims=True)
-    T = ad.malla_de(P); Q, M = P.reshape(-1, 3), N.reshape(-1, 3); k = (np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]) * M[T[:, 0]]).sum(1) < 0; T[k] = T[k][:, ::-1]; e = ad.pon(F, Q, M, T, zona, np.stack(np.broadcast_arrays(g[None] * .16, (h * alto)[:, None]), -1).reshape(-1, 2), junto=np.repeat(P[n // 2][None], n, 0).reshape(-1, 3), piezas=['del_i', 'esp_i', 'esp_d', 'del_d']); e['fuera'] = 0; return e
+    A = np.array([[np.interp(a, t, [np.interp(k, np.linspace(-.5, .5, 5), R[:, w]) for w in range(len(t))], period=2 * np.pi) for a in g] for k in h]) + (aire + canto)[:, None]; P = np.stack([np.sin(g)[None] * A, np.repeat((y + h * alto)[:, None], m + 1, 1) + (vueltas > 0) * .004 * np.sin(g * 2 + 1)[None], c[1] + np.cos(g)[None] * A], -1); N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); s_ = np.sign((N * (P - [0, 0, c[1]]) * [1, 0, 1]).sum(-1, keepdims=True)); N *= np.where(s_ == 0, 1, s_); N /= np.linalg.norm(N, axis=-1, keepdims=True); N[:, 0] = N[:, -1] = (N[:, 0] + N[:, -1]) / np.linalg.norm(N[:, 0] + N[:, -1], axis=-1, keepdims=True)
+    T = ad.malla_de(P); Q, M = P.reshape(-1, 3), N.reshape(-1, 3); k = (np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]) * M[T[:, 0]]).sum(1) < 0; T[k] = T[k][:, ::-1]; e = ad.pon(F, Q, M, T, zona, np.stack(np.broadcast_arrays(g[None] * .16, (h * alto)[:, None]), -1).reshape(-1, 2), junto=np.repeat(P[n // 2][None], n, 0).reshape(-1, 3), piezas=[pre + k for k in ('del_i', 'esp_i', 'esp_d', 'del_d')]); e['fuera'] = 0; return e
 
 
-def hebilla(F, i, G, y, w=.050, h=.056, r=.0036, zona=2):
+def hebilla(F, i, G, y, w=.050, h=.056, r=.0036, zona=2, pre=''):
     """its iron buckle, in the middle of the front, at the height y: a square frame and the tongue"""
     if i > 1: return []
     R, t, c = talle_de(F, y, .044); X0 = np.array([0, y, c[1] + R[2, 0] + (.0070, .0100)[i]]); q = lambda x, z: X0 + np.array([x, z, 0]); L = []
     for a, b in (((-w, -h), (w, -h)), ((w, -h), (w, h)), ((w, h), (-w, h)), ((-w, h), (-w, -h)), ((-w * .9, 0), (w * 1.1, 0)))[:5 if i == 0 else 4]:
         A, B = q(a[0] / 2, a[1] / 2), q(b[0] / 2, b[1] / 2); d = (B - A) / np.linalg.norm(B - A); s = np.cross(d, [0, 0, 1.]); n = np.array([0, 0, 1.]); A, B = A - d * r * .7, B + d * r * .7; P = np.array([[A + s * r - n * r, B + s * r - n * r], [A + s * r * .8 + n * r * .5, B + s * r * .8 + n * r * .5], [A - s * r * .8 + n * r * .5, B - s * r * .8 + n * r * .5], [A - s * r - n * r, B - s * r - n * r]]); N = np.array([[s, s], [s * .5 + n, s * .5 + n], [-s * .5 + n, -s * .5 + n], [-s, -s]]); N /= np.linalg.norm(N, axis=-1, keepdims=True); L.append((P.reshape(-1, 3), N.reshape(-1, 3), ad.malla_de(P)))
-    P, N, T = ad.junta_partes(L); g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = np.where(((g * N[T[:, 0]]).sum(1) < 0)[:, None], T[:, ::-1], T); e = ad.pon(F, P, N, T, zona, P[:, :2], junto=np.repeat(X0[None], len(P), 0), piezas=['del_i', 'del_d']); e['fuera'] = 0; return [e]
+    P, N, T = ad.junta_partes(L); g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = np.where(((g * N[T[:, 0]]).sum(1) < 0)[:, None], T[:, ::-1], T); e = ad.pon(F, P, N, T, zona, P[:, :2], junto=np.repeat(X0[None], len(P), 0), piezas=[pre + 'del_i', pre + 'del_d']); e['fuera'] = 0; return [e]
 
 
 def sayo(C, E):
