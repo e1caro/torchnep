@@ -2,6 +2,23 @@
 
 The player, translated: "I also want you to find out how modern games get good rendering for mobile games and computer without spending much processor, and apply it".
 
+## Read this before any figure measured on the laptop (30 December 2026, night)
+**The laptop's card was running at half clock.** nvidia-smi during the tests: 1545 MHz of 3105, `sw_thermal_slowdown` active, 74 to 82 C, only 10 to 35 W. What else ran: the player's own calculation on the processor (`percolation.py`, 10 workers: it comes first, never stop it), pages and Blender of other agents. Free commit memory swung between 13 GB and 0.4 GB: that is what "Target crashed" means in most tests.
+So the milliseconds below are for comparing one thing with another, not for saying whether the game reaches 60 frames. **Nobody has measured it with the laptop cool and idle.** Write clock, temperature and neighbours beside every time: `nvidia-smi --query-gpu=temperature.gpu,clocks.sm,power.draw,clocks_throttle_reasons.active --format=csv`.
+Method: one page, a switch inside it, by turns; lowest tenth and median (`mallas_llaves.mjs`, `mallas_reloj.mjs` in llavise-tools). Two pages side by side gave 1 to 3 ms of noise.
+
+Busy street of ch03 on high, 1920x1080, camera 4.6,1.9,22.2 to 2,1.2,19, ms of the card at that half clock (rough, +-2):
+| What | ms | |
+|---|---|---|
+| the place | ~10 | about 3 its 1.35 M triangles, 7 its points |
+| people | ~4 | 100 to 180 orders |
+| ambient shade, full size | 2.8 | half size: 1.1 (now so on high; ultra full) |
+| focus | 1.5 | only in shots |
+| glow, tones, finish | 0.3 | |
+| giving the orders (page and graphics process) | ~12 | the same at 640x360: the next limit |
+No cost that could be told from the noise: lamps worked out per point, see-through layers, shade map, relief of the setts, 16x anisotropy, 4 samples against 2, sending only the bones that moved (all of them move).
+Depth first (walls laid in the depth before anything is coloured), median before to after: street 23.9 to 25.6, emptier views 1.2 to 2 ms better. Left out.
+
 ## Measured today (desktop PC, `perfil.mjs` in llavise-tools: ch, beat, quality; CPU=5 slows the processor five times, about a middling phone)
 | Where | draws | triangles | our JavaScript per frame |
 |---|---|---|---|
