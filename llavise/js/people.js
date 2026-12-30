@@ -64,7 +64,7 @@ const CAST = {
   facundo: () => ({ s: 'm', head: 'facundo', body: 'ropilla', h: 1.67, w: 1.17, stoop: 0.05, dress: 'hermano' }),
   bernardo: () => ({ s: 'm', head: 'bernardo', body: 'ropilla', h: 1.83, w: 0.94, stern: 0.15, dress: 'hermano' }),
   hermano: o => { const n = abs(floor(o?.seed ?? 1)) % 2; return { s: 'm', head: ['m13', 'm10'][n], body: 'ropilla', h: [1.70, 1.78][n], stern: 0.1, dress: 'hermano' }; },          // the other two Brothers of the house (ch08b)
-  purificacion: () => ({ s: 'f', head: 'purificacion', body: 'f3', h: 1.5, w: 0.92, stoop: 0.11, slow: 0.75, dress: 'purificacion' }),
+  purificacion: () => ({ s: 'f', head: 'purificacion', body: 'guatine', h: 1.5, w: 0.92, stoop: 0.11, slow: 0.75, dress: 'purificacion' }),
   acomodador: () => ({ s: 'm', head: 'acomodador', body: 'm12', h: 1.74, w: 0.95, dress: 'acomodador' }),
   eusebio: () => ({ s: 'm', head: 'eusebio', body: 'm6', h: 1.66, stoop: 0.12, slow: 0.8, dress: 'eusebio' }),
   blancowhite: () => ({ s: 'm', head: 'blancowhite', body: 'frock', h: 1.77, w: 0.93, stoop: 0.05, stern: 0.12, dress: 'blancowhite' }),

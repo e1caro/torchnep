@@ -1,6 +1,6 @@
 {
   "mangas": { "remedios_rebecas": 0.5 },
-  "muneca": { "encarna_bata": 0.015, "portero_sudadera": 0.015, "canario_jersey": 0.015, "inquisidor_sotana": 0.02, "ortiz_sotana": 0.02, "oficialg_sotana": 0.02 },
+  "muneca": { "camison": 0.012, "encarna_bata": 0.015, "portero_sudadera": 0.015, "canario_jersey": 0.015, "inquisidor_sotana": 0.02, "ortiz_sotana": 0.02, "oficialg_sotana": 0.02 },
   "fino": { "sereno_capa": 3.6, "tejedora_falda": 2.4, "sereno_abrigo": 1.5, "ortiz_faja": 1.5, "inquisidor_faja": 1.5, "oficialg_faja": 1.5 },
   "espalda": {"inquisidor_muceta": 0.09, "ortiz_muceta": 0.09, "tieso_abrigo": 0.05, "murillo_bata": 0.03}, "encima": ["paqui_perdidos", "remedios_medallas"], "sobre": { "espe_chaqueta": [1, 2], "manara_capa": [1], "manara": [4] }, "bajo": { "espe_ropa": [0.80, 3, 4] },
   "manda": { "remedios_rebecas": 1 }, "brazo": ["hermano_capa"],
@@ -17,7 +17,7 @@
  "monipodio": ["siglo17_zapatos", ["tejedor", ["c4b896", "4a4236", "3a322a"]], ["tejedor_saya", ["c4b896", "c4b896"]]],
  "facundo": ["siglo17_zapatos", "hermano", "hermano_capa"], "hermano": ["siglo17_zapatos", "hermano", "hermano_capa"],
  "bernardo": ["siglo17_zapatos", "hermano", "hermano_capa"],
- "purificacion": [["tejedora", ["cbc2b5", "cbc2b5"]], ["tejedora_falda", ["cbc2b5", "cbc2b5"]], ["tejedora_panuelo", ["7d6b84"]]],
+ "purificacion": ["camison"],
  "donjuan": ["donjuan_zapatos", "donjuan", "donjuan_capa"],
  "inquisidor": ["inquisidor_sotana", "inquisidor_faja", "inquisidor_manteo", ["inquisidor_muceta", ["640d11"]]],
  "paqui": ["paqui_piernas", "paqui_blusa", "paqui_falda", "paqui_chaqueta", "paqui_perdidos"],
