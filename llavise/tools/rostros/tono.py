@@ -3,7 +3,7 @@
 #   raiz: how far each place of brow and temples lies from the edge of the cap that one SEES (the mesh goes on, transparent, and stands off the skin): a grid GW x GH over the picture of the head (u 0-.725, v 0-.3), 255 at the hair, 0 at 25 mm
 # env ROSTROS: workshop
 import sys, glob, os, json, base64, numpy as np; from pathlib import Path; from scipy.spatial import cKDTree; from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator; from scipy.ndimage import gaussian_filter; sys.path.insert(0, str(Path(__file__).parents[1] / 'molde')); import glb
-S = Path(os.environ.get('ROSTROS', 'C:/Users/javic/Apps/llavise-taller/caras')) / 'sal'; GW, GH = 72, 36; NP = dict(float32=np.float32, uint32=np.uint32, int16=np.int16, int8=np.int8, uint8=np.uint8, uint16=np.uint16)
+S = Path(os.environ.get('ROSTROS', Path.home() / 'Apps/llavise-taller/caras')) / 'sal'; GW, GH = 72, 36; NP = dict(float32=np.float32, uint32=np.uint32, int16=np.int16, int8=np.int8, uint8=np.uint8, uint16=np.uint16)
 C = json.load(open(S / 'comun.json')); raw = lambda who, k, m: np.fromfile(S / f'{who}.{k}.bin', NP[m[0]])
 
 
