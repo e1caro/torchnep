@@ -103,7 +103,7 @@ const CAST = {
   hamete: o => vecino(o, 'm', { head: 'hamete', body: 'm0', h: 1.791, cheer: 0.08 }),
   gaspar: o => vecino(o, 'm', { head: 'gaspar', body: 'm7', h: 1.760, cheer: 0.03, pelo: 'murillo.pelo', mechas: 0x8d8474 }),
   rosario: o => o?.seed === 17 ? CAST.folk(o) : vecino(o, 'f', { head: 'rosario', body: 'f9', h: 1.640, cheer: 0.09 }),          // 17 keeps another shop
-  conde: o => vecino(o, 'm', { head: 'conde', body: 'm11', h: 1.710, cheer: 0.02, pelo: 'manara.pelo', mechas: 0x8d8474 }),
+  conde: o => vecino(o, 'm', { head: 'conde', body: 'm11', h: 1.710, cheer: 0.02, pelo: 'manara.pelo', corte: { alto: 1.1, ancho: 0.88, puntas: -7 }, mechas: 0x8d8474 }),
   custodio: o => vecino(o, 'm', { head: 'custodio', body: 'm9', h: 1.782, cheer: 0.1 }),
   vecina: o => vecino(o, 'f', { head: 'vecina', body: 'f9', h: 1.586, cheer: 0.11 }),
   rodrigo: o => vecino(o, 'm', { head: 'rodrigo', body: 'm10', h: 1.701, cheer: 0.04 }),
@@ -113,7 +113,7 @@ const CAST = {
   novicia: o => vecino(o, 'f', { head: 'novicia', body: 'f11', h: 1.575, cheer: 0.08 }),
   grumete: o => vecino(o, 'm', { head: 'grumete', body: 'm12', h: 1.640, cheer: 0.06 }),
   lucio: o => vecino(o, 'm', { head: 'lucio', body: 'm0', h: 1.703, cheer: 0.03 }),
-  bonifaz: o => vecino(o, 'm', { head: 'bonifaz', body: 'm2', h: 1.807, cheer: 0.12, pelo: 'manara.pelo', mechas: 0x6d6456 }),
+  bonifaz: o => vecino(o, 'm', { head: 'bonifaz', body: 'm2', h: 1.807, cheer: 0.12, pelo: 'manara.pelo', corte: { alto: 1.35, ancho: 1, puntas: -3 }, mechas: 0x6d6456 }),
   mutamid: o => vecino(o, 'm', { head: 'mutamid', body: 'm2', h: 1.776, cheer: 0.05 }),
   borrow: o => vecino(o, 'm', { head: 'borrow', body: 'm12', h: 1.870, cheer: 0.14, mechas: 0xd8d4c8 }),
   yoni: o => vecino(o, 'm', { head: 'yoni', body: 'm7', h: 1.721, cheer: 0.15 }),
