@@ -7,6 +7,8 @@ import { under } from './pelos.js';
 
 const asked = params.get('juntos');
 export const juntos = () => asked != null ? asked !== '0' : Q.level === 'low' || Q.level === 'med';
+/** The people share theirs at any level: forty-six bodies had twenty-five shaders that differed in seven numbers, and each of those is all the lamps told again in every picture (js/cuadrilla.js) and a shader more to make while the place loads. ?gente=0 turns it off. */
+const folk = () => juntos() || asked == null && params.get('gente') !== '0';
 
 // three writes the light of a lamp once for each lamp, seven times over, and works all of them out in every point. As a loop the shader is a fraction of the length,
 // and a lamp too far to reach a point costs next to nothing there. No lamp of ours casts a shadow (the sun or the moon does), so that part is left out. ?bucle=0: as three has it.
@@ -50,12 +52,12 @@ const SAME = {
   'llavise-body': { key: 'llavise-body', fits: f => HANDS.test(f) && SHOES.test(f), quad: ['HAND_L', 'HAND_R', 'SHOE_L', 'SHOE_R', 'SHOE_W', 'SHOE_T'], always: ['DENSE'], sides: true, lacks: D => ({ HANDS: +('HAND_L' in D), SHOES: +('SHOE_L' in D) }),
     text: s => s.fragmentShader.replace(HANDS, 'float hand = HANDS_ > 0.5 ? $1 : $2;').replace(SHOES, 'float sole = $1, shoe = SHOES_ > 0.5 ? $2 : $3;') },
   'llavise-head': { key: 'llavise-head-piel', fits: f => FOREHEAD.test(f), quad: [], always: ['PIEL'], drop: 'DENSE', lacks: D => ({ DENSE: +('DENSE' in D) }), text: (s, k) => { if (k === 'llavise-head') under(s); return s.fragmentShader.replace(FOREHEAD, 'if ( DENSE_ < 0.5 && $1 ) normal = $2;'); } } };
-SAME['llavise-head-piel'] = SAME['llavise-head'];
+SAME['llavise-head-piel'] = SAME['llavise-head']; SAME['llavise-body-manos'] = { ...SAME['llavise-body'], key: 'llavise-body-manos' };   // the bodies that wear hands of their own (js/manos.js)
 /** How a material of the people becomes the same as the others of its kind; nothing if js/people.js no longer writes it as this file expects: then each has its own shader, as before. */
 function same(m, own, key) {
   const k = SAME[key]; if (!k) return null; if (k.ok === undefined) { const s = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader }; own.call(m, s); if (!(k.ok = k.fits(s.fragmentShader))) console.warn('juntos: ' + key + ' is written in another way, its shaders are not shared'); } return k.ok ? k : null;
 }
-function people(m) {   // m may be a copy of one that is done already: then its numbers have names, and only its sides are missing
+export function people(m) {   // m may be a copy of one that is done already: then its numbers have names, and only its sides are missing
   const D = m.defines, U = {}, dec = [], put = (name, v) => { const n = v.length; U['j' + name] = { value: n === 1 ? v[0] : new THREE['Vector' + n](...v) }; dec.push(`uniform ${KIND[n]} j${name};`); return 'j' + name; };
   for (const k in SIZE) if (k in D && literal(D[k])) { let v = numbers(D[k]); if (v.length === 1 && SIZE[k] > 1) v = Array(SIZE[k]).fill(v[0]); if (v.length === SIZE[k]) D[k] = put(k, v); }
   if (literal(D.FAB)) { const v = numbers(D.FAB); if (v.length === 6) D.FAB = `${put('FABC', v.slice(0, 4))}, ${put('FABS', v.slice(4))}.x, jFABS.y`; }
@@ -66,7 +68,7 @@ function people(m) {   // m may be a copy of one that is done already: then its 
 
 /** Makes a material ready to share its program. Once for each. */
 export function junta(m) {
-  if (m._junto) return; m._junto = true; if (!juntos() || (m.type !== 'MeshStandardMaterial' && m.type !== 'MeshBasicMaterial')) return;
+  if (m._junto) return; m._junto = true; if (!juntos()) { if (m.type === 'MeshStandardMaterial' && m.defines?.FAB && m.onBeforeCompile !== NONE && folk()) { people(m); m.needsUpdate = true; } return; } if (m.type !== 'MeshStandardMaterial' && m.type !== 'MeshBasicMaterial') return;
   if (m.type === 'MeshBasicMaterial') { if (!m.map) { m.map = white(); m.needsUpdate = true; } return; }   // for its shadow: those with a map and those without are two shaders more
   const own = m.onBeforeCompile !== NONE && m.onBeforeCompile !== comun && !m.name.startsWith('comun'); if (own && m.defines?.FAB) people(m);
   else if (m.userData.propio) { if (m.emissiveMap && m.emissiveMap === m.map) m.emissiveMap = null; }   // js/mats.js: its shader lights with its own colour
@@ -81,7 +83,7 @@ export function comun(s) { s.uniforms.jGlow = { value: this?._glow ?? 1 }; s.fra
 	totalEmissiveRadiance *= mix( vec3( 1.0 ), vColor.rgb, jGlow );
 	#endif`); }
 /** All the materials under an object. */
-export function juntaTodo(o) { if (!juntos()) return; o.traverse(x => { const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) if (!q._junto) junta(q); }); }
+export function juntaTodo(o) { if (!folk()) return; o.traverse(x => { const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) if (!q._junto) junta(q); }); }
 // whatever comes on stage later passes through here before it is drawn for the first time
 const P = THREE.MeshStandardMaterial.prototype, copy = P.copy; P.copy = function (s) { copy.call(this, s); if (s._plain) this.vertexColors = false; if (s._cull) { this.side = THREE.FrontSide; this.shadowSide = null; } if (s._solid) this.blending = THREE.NormalBlending; return this; };
 P.onBeforeRender = function (r) { if (!this._junto) junta(this); if (!hooked.has(r.state)) hook(r.state); };
