@@ -102,6 +102,22 @@ const CAST = {
   elcano: o => vecino(o, 'm', { head: 'elcano', body: 'm7', h: 1.759, cheer: 0.04 }),
   hamete: o => vecino(o, 'm', { head: 'hamete', body: 'm0', h: 1.791, cheer: 0.08 }),
   gaspar: o => vecino(o, 'm', { head: 'gaspar', body: 'm7', h: 1.760, cheer: 0.03, pelo: 'murillo.pelo', mechas: 0x8d8474 }),
+  rosario: o => o?.seed === 17 ? CAST.folk(o) : vecino(o, 'f', { head: 'rosario', body: 'f9', h: 1.640, cheer: 0.09 }),          // 17 keeps another shop
+  conde: o => vecino(o, 'm', { head: 'conde', body: 'm11', h: 1.710, cheer: 0.02, pelo: 'manara.pelo', mechas: 0x8d8474 }),
+  custodio: o => vecino(o, 'm', { head: 'custodio', body: 'm9', h: 1.782, cheer: 0.1 }),
+  vecina: o => vecino(o, 'f', { head: 'vecina', body: 'f9', h: 1.586, cheer: 0.11 }),
+  rodrigo: o => vecino(o, 'm', { head: 'rodrigo', body: 'm10', h: 1.701, cheer: 0.04 }),
+  hernando: o => vecino(o, 'm', { head: 'hernando', body: 'm6', h: 1.807, cheer: 0.08 }),
+  colon: o => vecino(o, 'm', { head: 'colon', body: 'm3', h: 1.781, cheer: 0.05, mechas: 0xb8b0a0 }),
+  figaro: o => vecino(o, 'm', { head: 'figaro', body: 'm15', h: 1.760, cheer: 0.16 }),
+  novicia: o => vecino(o, 'f', { head: 'novicia', body: 'f11', h: 1.575, cheer: 0.08 }),
+  grumete: o => vecino(o, 'm', { head: 'grumete', body: 'm12', h: 1.640, cheer: 0.06 }),
+  lucio: o => vecino(o, 'm', { head: 'lucio', body: 'm0', h: 1.703, cheer: 0.03 }),
+  bonifaz: o => vecino(o, 'm', { head: 'bonifaz', body: 'm2', h: 1.807, cheer: 0.12, pelo: 'manara.pelo', mechas: 0x6d6456 }),
+  mutamid: o => vecino(o, 'm', { head: 'mutamid', body: 'm2', h: 1.776, cheer: 0.05 }),
+  borrow: o => vecino(o, 'm', { head: 'borrow', body: 'm12', h: 1.870, cheer: 0.14, mechas: 0xd8d4c8 }),
+  yoni: o => vecino(o, 'm', { head: 'yoni', body: 'm7', h: 1.721, cheer: 0.15 }),
+  cosme: o => vecino(o, 'm', { head: 'cosme', body: 'm6', h: 1.763, cheer: 0.06, pelo: 'murillo.pelo', corte: { alto: 1.25, ancho: 0.95, puntas: 3, mosca: false }, mechas: 0xb8b0a0 }),
   folk: o => { const r = rngOf((o.seed ?? 1) + 44), s = o.sex ?? (r() < 0.5 ? 'f' : 'm'), fair = o.above && r() < 0.12, L = here(fair ? FAIR[s] : DARK[s], s), a = L[floor(r() * L.length)]; let b = L[floor(r() * L.length)]; if (s === 'm' && b === 13) b = D.parts.has('b_m7') ? 7 : a; if (s === 'm' && (a === 4 || b === 4)) b = a; return { s, head: s + a, body: s + b, h: (s === 'f' ? 1.57 : 1.69) + r() * 0.13, cheer: r() * 0.2, crowd: true, dress: fair ? 'tourist' : o.above ? null : 'below', ...(!o.above && !fair ? cosido(o.seed ?? 1, s) : {}) }; },          // the dresses of Below are sewn (COLORES); the eighth is a friar's habit
 };
 /** The kind that dresses a named actor, or null: lookFor('remedios') is 'remedios', lookFor('lucero') is 'inquisidor'. */
@@ -226,7 +242,7 @@ export function memory() { let n = 0, b = 0, g = 0; const by = {}; for (const S 
 
 // ------------------------------------------------------------------ how surfaces answer light: js/piel.js. Here only what each part is made of
 // Hands go with the face: multiplied by the difference between both skins (rigs.json, tools/cuerpos/piel.py), and with the years of whom they belong to
-const YEARS = { olavide: 0.5, demandadera: 0.65, elcano: 0.3, hamete: 0.7, gaspar: 0.6, itimad: 0.2, zahra: 0.6, rocio: 0.35, quinto: 0.45, colas: 0.8, lanas: 0.85, publio: 0.55, tiatomasa: 1, cervantes: 0.5, jefe: 0.6, taquillero: 0.45, pipota: 1, maniferro: 0.45, chiquiznaque: 0.2, blancowhite: 0.65, monipodio: 0.45, abuela: 0.85, facundo: 0.4, bernardo: 0.6, purificacion: 1, eusebio: 0.85, maese: 1, remedios: 1, vieja: 1, nino: 0.9, manara: 0.8, grey: 0.8, aguador: 0.6, inq: 0.7, tieso: 0.6, encarna: 0.55, candao: 0.55, wood: 0.6, beanie: 0.5, tejedor1: 0.5, valdesleal: 0.45, tejedora: 0.4, amolao: 0.35, ortiz: 0.35, seno: 0.3, m14: 0.9, m6: 0.8, f9: 0.75, m13: 0.65, m10: 0.55, f13: 0.55, m9: 0.4, f3: 0.4, f7: 0.3, f2: 0.25, m15: 0.25, m2: 0.2 };
+const YEARS = { rosario: 0.45, conde: 0.75, custodio: 0.5, vecina: 0.9, rodrigo: 0.25, hernando: 0.4, colon: 0.6, lucio: 0.5, bonifaz: 0.65, mutamid: 0.5, cosme: 0.75, olavide: 0.5, demandadera: 0.65, elcano: 0.3, hamete: 0.7, gaspar: 0.6, itimad: 0.2, zahra: 0.6, rocio: 0.35, quinto: 0.45, colas: 0.8, lanas: 0.85, publio: 0.55, tiatomasa: 1, cervantes: 0.5, jefe: 0.6, taquillero: 0.45, pipota: 1, maniferro: 0.45, chiquiznaque: 0.2, blancowhite: 0.65, monipodio: 0.45, abuela: 0.85, facundo: 0.4, bernardo: 0.6, purificacion: 1, eusebio: 0.85, maese: 1, remedios: 1, vieja: 1, nino: 0.9, manara: 0.8, grey: 0.8, aguador: 0.6, inq: 0.7, tieso: 0.6, encarna: 0.55, candao: 0.55, wood: 0.6, beanie: 0.5, tejedor1: 0.5, valdesleal: 0.45, tejedora: 0.4, amolao: 0.35, ortiz: 0.35, seno: 0.3, m14: 0.9, m6: 0.8, f9: 0.75, m13: 0.65, m10: 0.55, f13: 0.55, m9: 0.4, f3: 0.4, f7: 0.3, f2: 0.25, m15: 0.25, m2: 0.2 };
 function handed(p, head) {
   const f = D.skin['h_' + head], b = D.skin[p.part]; if (p.name !== 'body' || !f || !b) return p.mat; const had = (p.hands ??= new Map()).get(head); if (had) return had;
   const m = p.mat.clone(), c = new THREE.Vector4(...[0, 1, 2].map(i => min(1.5, max(0.2, (f[i] / b[i]) ** 0.92))), YEARS[head] ?? 0.08), bare = { value: b[3] || 0 }; m.defines = { ...p.mat.defines }; m.userData = p.mat.userData; m.customProgramCacheKey = p.mat.customProgramCacheKey;
