@@ -24,7 +24,7 @@ TIPOS = {
 }
 
 
-HOMBRERAS = {'paqui_h': ('paqui', .034, .030)}   # the same person with shoulder pads on, only to cut and drape a jacket: (type, metres up, metres outwards)
+HOMBRERAS = {'paqui_h': ('paqui', .034, .030), 'm_medio_h': ('m_medio', .020, .014)}   # the same person with shoulder pads on, only to cut and drape a jacket: (type, metres up, metres outwards)
 
 
 def hombrera(X, C, sube, sale):

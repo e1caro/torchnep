@@ -6,7 +6,7 @@ gente.json: [{"w": "paqui", "who": "a woman of ...", "what": "colours and cloths
 import json, os, re, subprocess as sp, sys, threading, time, traceback
 from pathlib import Path
 import glb, pix
-HERE = Path(__file__).parent; os.chdir(HERE); BASE = os.environ.get('BASE', 'http://127.0.0.1:8846'); GAME = Path(os.environ.get('GAME', 'C:/Users/javic/github/llv-prueba/molde')); PY = sys.executable; K = ['front', 'left', 'back', 'right']
+HERE = Path(__file__).parent; os.chdir(HERE); BASE = os.environ.get('BASE', 'http://127.0.0.1:8846'); GAME = Path(os.environ['GAME']); PY = sys.executable; K = ['front', 'left', 'back', 'right']
 SIDE = {'front': 'seen from the front', 'left': 'seen from one side, in profile', 'back': 'seen from behind, no face visible', 'right': 'seen from the other side, in profile'}; PART = {'torso': 'the upper body of ', 'entero': 'the whole figure of '}
 SAME = 'Keep exactly the same view, position, size, pose, arms, hands, outline, framing and cut edges, every seam, fold, button and object where it is and no new ones, and the same colours. Plain light grey background, flat even studio light without shadows.'
 LISTA = json.load(open(GAME / 'assets/ropa/lista.json', encoding='utf-8')); lock = threading.Lock(); t0 = time.time(); L = HERE / 'sale' / 'listo'; (L / 'ropa/movil').mkdir(parents=True, exist_ok=True); (L / 'hi').mkdir(exist_ok=True)
@@ -59,6 +59,7 @@ def garment(p, g):
     a = json.load(open(o + '_z.json'))['area']; z = [str(i) for i, x in enumerate(a) if x > 0.03 and str(i) not in p.get('no', {}).get(g, '').split(',')]
     if not z or not call(PY, 'relieve.py', o, f'{o}_m.npz', f'{o}_n0.png', f'{o}_nn.png', 'malo=1', 'zonas=' + ','.join(z), *(['dibujo=1'] if dyed else [])): (HERE / f'{o}_nn.png').write_bytes((HERE / f'{o}_n0.png').read_bytes())
     mt = [] if dyed else ['matiz=0.35']; call(PY, 'mete.py', old, L / f'ropa/{g}.glb', f'map={o}_c.png', f'normalMap={o}_nn.png', 'q=88', *mt); call(PY, 'mete.py', oldm, f'{o}_1.glb', f'normalMap={o}_nn.png', 'q=80', 'lado=1024', *mt) and call(PY, 'mete.py', f'{o}_1.glb', L / f'ropa/movil/{g}.glb', f'map={o}_c.png', 'q=78', 'lado=512')
+    dyed or call(PY, 'rellena.py', f"pinta/{p['w']}", g)      # what no picture saw goes on with the cloth that was seen
     for f, t in ((L / f'ropa/{g}.glb', src), (L / f'ropa/movil/{g}.glb', oldm.with_suffix('.glb'))):
         if f.exists(): t.write_bytes(f.read_bytes())
 def table(p):
