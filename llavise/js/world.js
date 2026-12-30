@@ -161,7 +161,7 @@ export class World {
     if (this.llano && (this.keepShapes || !this.llano.take(this))) this.llano = null;
     for (const [key, b] of this.buckets) { const pk = key.slice(key.indexOf('|') + 1) + (colours(b.mat) ? '|c' : ''); (pools.get(pk) ?? pools.set(pk, []).get(pk)).push(b); }
     for (const [k, list] of pools) if (!k.endsWith('|c')) halve([...list, ...(pools.get(k + '|c') ?? [])]); else if (!pools.has(k.slice(0, -2))) halve(list);
-    this.lote = /[?&]lote=0/.test(location.search) ? null : new Lote(this.root, this.gfx.renderer); for (const list of pools.values()) this.buildPool(list);
+    this.lote = /[?&]lote=0/.test(location.search) ? null : new Lote(this.root, this.gfx.renderer); const cells = new Map(); for (const [k, list] of pools) { const c = k.replace('|c', ''); this.buildPool(list, cells.get(c) ?? cells.set(c, new Map()).get(c)); }
     this.buckets.clear();
     this.phys.addStatic(this.boxes); if (this.touch?.length) { this.phys.addStatic(this.touch); for (const b of this.touch) if (b.nav) this.navBoxes.push(b); }
     this.nav.build(this.navBoxes, { maxAgents: 140, ...this.navOpts });
@@ -193,11 +193,11 @@ export class World {
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
 
-  buildPool(list) {
+  buildPool(list, all) {
     const casts = b => b.shadow && !b.mat.transparent && !(b.mat.emissiveIntensity > 1.5);
     const solid = b => casts(b) && oneSided(b.mat) && !b.mat.alphaTest && !b.mat.displacementMap && !b.mat.alphaMap && b.mat.visible !== false;
     list.sort((a, b) => solid(b) - solid(a));
-    const col = !!colours(list[0].mat), r = mergePool(list.flatMap(b => [b.geos[1], b.geos[0], b.geos[2]]), col, list.map(solid));   // each material: what is seen only from near, always, only from far
+    const col = !!colours(list[0].mat), ronda = this.lote && !this.lote.both && (Q.detail ?? 1) > 2 && !/[?&]corros=0/.test(location.search); if (ronda) junta(list); const r = mergePool(list.flatMap(b => [b.geos[1], b.geos[0], b.geos[2]]), col, list.map(solid));   // each material: what is seen only from near, always, only from far
     if (!r) {   // a part with odd attributes: as it always was, one mesh to a material, corners not shared
       for (const b of list) { b.geos = b.geos[0].concat(b.geos[1]); let g; try { g = mergeGeometries(b.geos.map(x => x.index ? x.toNonIndexed() : x), false); } catch (e) { g = null; }
         if (!g) { console.warn('could not merge', b.mat.name, b.geos.length); continue; }
@@ -208,7 +208,7 @@ export class World {
     const A = { position: new THREE.BufferAttribute(r.P, 3), normal: new THREE.BufferAttribute(r.N, 3), uv: new THREE.BufferAttribute(r.U, 2) }, I = new THREE.BufferAttribute(r.I, 1); if (r.C) A.color = new THREE.BufferAttribute(r.C, 3);
     const step = list.some(b => b.geos[2].length) ? { near: 3, cast: true, box: r.boxes, meshes: [], loose: new Map(list.flatMap(b => b.geos[2].filter(g => g.twin).map(g => [g.twin, g.half ?? 0]))) } : null;   // near: bit 0 one half of the cell, bit 1 the other; loose: what stands in for its own far shape
     /** Where the pieces of material k lie: for every state of near, where they begin and how many corners. */
-    const piece = k => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; if (i1 === i0) return null; const [n0, f0b, x0, xn] = r.halves[k]; return { v0, v1, i0, b1, at: step ? [[f0, i1 - f0], xn === -1 ? [i0, b1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, b1 + f0b - i0 - n0], [i0, b1 - i0]] : [[i0, b1 - i0]] }; }, pieces = list.map((_, k) => piece(k));
+    const piece = k => { const [v0, , i0, n1] = r.ranges[k * 3], [, , f0, b1] = r.ranges[k * 3 + 1], [, v1, , i1] = r.ranges[k * 3 + 2]; if (i1 === i0) return null; const [n0, f0b, x0, xn] = r.halves[k]; return { v0, v1, i0, b1, o: b1 - f0, at: step ? [[f0, i1 - f0], xn === -1 ? [i0, b1 - i0] : xn === -2 ? [f0, i1 - f0] : [x0, xn], [i0 + n0, b1 + f0b - i0 - n0], [i0, b1 - i0]] : [[i0, b1 - i0]] }; }, pieces = list.map((_, k) => piece(k)); if (ronda && step) corros(list, r, all).forEach((g, k) => { if (pieces[k]) pieces[k].corros = g; });
     const free = b => { for (const s of b.geos) { for (const x of s) x.dispose(); s.length = 0; } }, keep = RAYS || this.keepShapes; if (this.lote) { this.lote.take(list, r, { casts, solid, step, pieces }); if (step) this.steps.push(step); if (!keep && !this.lote.both) { list.forEach(free); return; } }
     for (const k in A) if (!keep || k !== 'position') A[k].onUpload(dropArray); if (!keep) I.onUpload(dropArray);   // once the graphics card holds them the copies in memory go. A district where a ray is cast on what is drawn says keepShapes
     const geo = (i0, i1, v0, v1) => { const g = new THREE.BufferGeometry(); g.setIndex(I); g.setDrawRange(i0, i1 - i0); bound(g, r.P, v0, v1); return g; }, meshes = [];
@@ -252,7 +252,7 @@ export class World {
   stepDetail(all = false) {
     const c = this.gfx.camera, zoom = Math.tan(c.fov * Math.PI / 360) / 0.52, lod = Q.detail ?? 1, top = lod > 3;
     const far = this.nearAt ?? NEAR ?? (top ? 36 : lod > 2 ? 16 : Q.level === 'low' ? 8 : 12), dark = Math.min(far, DARK ?? (top ? 4 : 0));   // metres to a cell: fine shapes nearer than far; nearer than dark they throw the shadow too (seen side by side, the eye does not tell)
-    this.fineAt = far; for (const s of this.steps) { let near = 0, d = 1e9; for (let h = 0; h < 2; h++) { if (s.box[h].isEmpty()) continue; const e = s.box[h].distanceToPoint(c.position) * zoom; d = Math.min(d, e); if (e < far + (s.near >> h & 1 && far ? 3 : 0)) near |= 1 << h; } const cast = near > 0 && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
+    this.fineAt = far; for (const s of this.steps) { let near = 0, d = 1e9; for (let h = 0; h < 2; h++) { if (s.box[h].isEmpty()) continue; const e = s.box[h].distanceToPoint(c.position) * zoom; d = Math.min(d, e); if (e < far + (s.near >> h & 1 && far ? 3 : 0)) near |= 1 << h; } const cast = near > 0 && d < dark + (s.cast && dark ? 2 : 0); if (near === s.near && cast === s.cast && !all) continue; s.near = near; s.cast = cast; s.far = far; s.set = (this.nearAt ?? NEAR) != null; this.drawStep(s, near); if (s.solids) for (const m of s.solids) m.castShadow = cast; }
   }
   drawStep(s, near) { for (const m of s.meshes) m.g.setDrawRange(...m.at[near]); for (const [o, h] of s.loose) { const by = o.userData.by ??= new Map(); by.set(s, near >> h & 1); o.visible = [...by.values()].some(Boolean); } }
   poseDoor(d, dt) {
@@ -326,6 +326,20 @@ function halve(list) {
   const all = L.reduce((s, q) => s + q[1], 0), wide = i => { const m = L.reduce((s, q) => s + q[0][i] * q[1], 0) / all; return L.reduce((s, q) => s + (q[0][i] - m) ** 2 * q[1], 0) / all; }, i = wide(0) > wide(1) ? 0 : 1; if (wide(i) < 9) return;
   L.sort((p, q) => p[0][i] - q[0][i]); let t = 0, cut = L[0][0][i]; for (const q of L) { if (t > all / 2) break; t += q[1]; cut = q[0][i]; } if (cut >= L[L.length - 1][0][i]) cut = (L[0][0][i] + cut) / 2;
   for (const b of list) for (const s of [1, 2]) { for (const g of b.geos[s]) g.half = g.mid && g.mid[i] > cut ? 1 : 0; b.geos[s].sort((p, q) => p.half - q.half); }
+}
+/** With the batches of js/lote.js a piece more costs no order, so on a computer the parts of a cell that have two shapes are kept in bunches of three metres, and each bunch
+ *  has its own distance: before, one stall within reach brought the fine shapes of all that lay in half a cell, three million triangles in a street of ch03. */
+const BUNCH = 3, bunch = g => g.twin ? 1e9 : (Math.floor(g.mid[0] / BUNCH) + 2000) * 4000 + Math.floor(g.mid[1] / BUNCH) + 2000;
+function junta(list) { for (const b of list) for (const s of [1, 2]) { for (const g of b.geos[s]) g.corro = g.mid || g.twin ? bunch(g) : 0; b.geos[s].sort((p, q) => (p.half ?? 0) - (q.half ?? 0) || p.corro - q.corro); } }
+/** The bunches of a cell (ALL: those of its other pool too, with colours and without), for each material: their box and where their fine and their plain shapes lie. What a thing is made of from near and from far may be of two materials, so the distance (q.de) is one for all that is in a bunch:
+ *  as far as a side of a fine triangle is some two or three points of the screen, and never nearer than a few metres. */
+function corros(list, r, ALL) {
+  const top = (Q.detail ?? 1) > 3, v3 = b => [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z], out = list.map((b, k) => { const M = new Map(); for (const s of [1, 2]) { let [v, , i] = r.ranges[k * 3 + (s === 1 ? 0 : 2)]; for (const g of b.geos[s]) { const n = g.attributes.position.count, c = g.index ? g.index.count : n, h = g.half ?? 0, key = h + '|' + g.corro; let q = M.get(key), a = ALL.get(key); if (!a) ALL.set(key, a = { box: new THREE.Box3(), half: g.twin ? h : -1, t: 0, m: 0, D: 0, on: false, beat: 0 }); if (!q) M.set(key, q = { box: new THREE.Box3(), n: [0, 0], f: [0, 0], de: a, out: false });
+      const w = s === 1 ? q.n : q.f; if (!w[1]) w[0] = i; w[1] += c; spread(q.box, r.P, v, v + n);
+      if (s === 1) for (let j = i, step = c > 4800 ? 48 : c > 600 ? 12 : 3; j < i + c; j += step) { const P = r.P, a0 = r.I[j] * 3, d = r.I[j + 1] * 3, e = r.I[j + 2] * 3, x = P[d] - P[a0], y = P[d + 1] - P[a0 + 1], z = P[d + 2] - P[a0 + 2], X = P[e] - P[a0], Y = P[e + 1] - P[a0 + 1], Z = P[e + 2] - P[a0 + 2]; a.t += Math.sqrt(Math.hypot(y * Z - z * Y, z * X - x * Z, x * Y - y * X)) * step; a.m += step; }
+      v += n; i += c; } }
+    for (const q of M.values()) { q.de.box.union(q.box); q.x = v3(q.box); q.box = null; } return [...M.values()]; });
+  for (const a of ALL.values()) { a.x = v3(a.box); a.D = Math.max(top ? 12 : 6, a.m ? a.t / a.m * (top ? 900 : 450) : 0); } return out;
 }
 function dropArray() { this.array = null; }
 const _meshRay = THREE.Mesh.prototype.raycast, SHADOW_ONLY = new THREE.MeshBasicMaterial({ name: 'shadowOnly', colorWrite: false, depthWrite: false, fog: false });
