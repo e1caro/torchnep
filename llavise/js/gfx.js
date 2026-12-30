@@ -14,7 +14,7 @@ import * as PLIEGO from './pliego.js';
 import { gentio, mando } from './gentio.js';
 import { stride } from './zancada.js';
 import { ahorra } from './pases.js';
-import { cuece } from './sombra.js';
+import { cuece, prepara } from './sombra.js';
 import { habla } from './habla.js';
 import { Ligera, HALO_VS, HALO_FS } from './ligera.js';
 
@@ -166,7 +166,7 @@ export class Gfx {
     this.scene = new THREE.Scene(); if (this.light) this.light.takes(this.scene);
     this.camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, Q.far);
     this.world = new THREE.Group(); this.world.name = 'world'; this.actors = new THREE.Group(); this.actors.name = 'actors';
-    this.scene.add(this.world, this.actors, this.camera); quieto(this.world);
+    this.scene.add(this.world, this.actors, this.camera); quieto(this.world); prepara(r);
     if (this.light) mando.solo = false; gentio(r, this.scene);   // those down the street, all in one order
     this.time = 0; this.scale = 1; this.mood = { ...MOODS.below }; this.fade = 0; this.fadeTo = 0; this.fadeSpeed = 2; this.bars = 0; this.barsTo = 0; this.hurt = 0; this.shake = 0;
     this.lamps = []; this.waters = []; this.reflect = null; this.onAfterScene = null; this.hold = performance.now();   // no picture until the first place is ready (warm)
