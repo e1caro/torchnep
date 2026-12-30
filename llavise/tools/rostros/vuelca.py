@@ -76,7 +76,7 @@ def weights(sex):
 
 @lru_cache(None)
 def body_w(sex):
-    g = glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{'espe' if sex else 'ortiz'}.glb")['cuerpo_debajo']; J = rigs()['f']['joints']; m = np.array([J.index(x) if x in J else 0 for x in g['joints']]); W = np.zeros((len(g['POSITION']), 80)); np.add.at(W, (np.arange(len(W))[:, None], m[g['JOINTS_0'].astype(int)]), g['WEIGHTS_0']); return W
+    g = glb(f"{os.environ.get('CUERPOS', os.path.expanduser('~/Apps/llavise-tools/out/cuerpos/base'))}/{'espe' if sex else 'ortiz'}.glb")['cuerpo_debajo']; J = rigs()['f']['joints']; m = np.array([J.index(x) if x in J else 0 for x in g['joints']]); W = np.zeros((len(g['POSITION']), 80)); np.add.at(W, (np.arange(len(W))[:, None], m[g['JOINTS_0'].astype(int)]), g['WEIGHTS_0']); return W
 
 
 def pack4(W):

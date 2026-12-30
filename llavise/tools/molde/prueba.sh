@@ -1,5 +1,6 @@
 # bash prueba.sh who garment    one garment on this laptop, to try the tools
-PY=/c/Users/javic/Apps/llavise-taller/pixal/py/Scripts/python.exe; G=C:/Users/javic/github/torchnep-llv-molde/llavise/assets/ropa; w=$1; g=$2; o=pinta/pr/$g
+U=$(cygpath -m ~)
+PY=$U/Apps/llavise-taller/pixal/py/Scripts/python.exe; G=$U/github/torchnep-llv-molde/llavise/assets/ropa; w=$1; g=$2; o=pinta/pr/$g
 B=$($PY -c "import json;d=json.load(open('fotos/${w}_entero.json'));print(json.dumps({'$g':[['claras/${w}_entero',d.get('centre',d.get('center',d.get('c'))),d.get('size',d.get('s'))]]}))")
 [ -f ${o}_new.u16 ] || BASE=http://127.0.0.1:8807 node pinta.mjs $w "$B" pinta/pr 2048
 $PY -c "import glb;[v.convert('RGB').save('${o}_n0.png') for k,v in glb.pictures('$G/$g.glb').items() if k.endswith('_n')]"

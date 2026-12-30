@@ -12,6 +12,8 @@ Every head is a mixture of the 100 identities of ICT-FaceKit (MIT), fitted to th
 | 4 numbers | `vuelca.py` | points, lashes, eyes, change from the old skull, mean skin |
 | hair | `pelucas.py` | who has `peluca=True`: the haircut of an old head (`hoy`) on the new skull |
 | 5 pack | `empaca.mjs` | puts the head in `h_<name>.glb` and `hi/h_<name>.glb`, and the eyes in `rigs.json`. `empaca.mjs comun` makes `cara.bin` |
+| hairline | `raya.py map.png out.png` | painted hair without a cap of its own begins hair by hair, not at a coast |
+| hair and skin | `tono.py assets/people [name,...]` | after every new haircut or hair picture (`haz.sh` runs it at its end): the tone of the hair and how far brow and temples lie from the edge one sees, kept in the hair material (`tono`, `raiz`). `js/rostro.js` grows the roots from it |
 | list | `../cuerpos/lista.mjs assets/people/hi`, `../reparto.mjs` | from the llavise folder, after every new head: without the first computers draw the phone's file, without the second it is in no chapter's download |
 | photograph | `parpados.py photographed.png painted.png out.png` | only when a skin made from pictures goes over the painted map: takes the open eye off the lids, the grey off the sides of the nose and the dark patches off the brow. The painted map is `piel/<name>/color.png`. Then `../molde/mete.py in.glb out.glb map=out.png q=90` |
 
@@ -25,3 +27,10 @@ Every head is a mixture of the 100 identities of ICT-FaceKit (MIT), fitted to th
 - `sexo.npz`: the way from the middle man to the middle woman, measured on the street heads of before.
 
 What the shader finds where: `handoff/personajes/CABEZAS.md`.
+
+In the game:
+
+- Roots: heads with a cap get them from `raiz`, painted hair from the edge of the painted scalp (both `CABELLOS` in `js/rostro.js`), those with a piece of `js/pelos.js` from its mask (`RAICES` there; Espe's stay as they are). Under a wig, a hood or a turban there are none (`sinRaices`).
+- The number that tells the roots how near the hair is stands in `_rasgo.w`, which round mouth and eyes tells the wet rims. Whoever reads it must know which is which (`userData.raiz` lists the points of the roots): `js/pocos.js` keeps the rims whole.
+- Phones draw fewer triangles of a head (`js/pocos.js`). They are chosen looking at the face at rest and at two pulled as far as they go (`MUECAS` in `js/rostro.js`). After a change there, or in `cara.bin`, `assets/pocos.bin` has to be made again.
+- A change in a shader that heads share: look at one of each kind (cap, painted hair, bald, hood, hat, piece of `pelos.js`), on high and on low. A uniform that was missing once turned every head without a cap black.

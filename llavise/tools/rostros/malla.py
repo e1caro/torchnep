@@ -5,7 +5,7 @@ import subprocess, sys
 from scipy.spatial import cKDTree
 from comun import *
 
-NODO = os.environ.get('NODO', 'C:/Users/javic/Apps/llavise-tools')
+NODO = os.environ.get('NODO', os.path.expanduser('~/Apps/llavise-tools'))
 TILE = dict(face=lambda u, v: (u * .72, (1 - v) * .72), head=lambda u, v: (.7275 + (u - 1) * .27, (1 - v) * .272), gums=lambda u, v: (.7275 + (u - 2) * .27, .4725 + (1 - v) * .27), teeth=lambda u, v: (.7275 + (u - 3) * .27, .7525 + (1 - v) * .245))
 RINGS = [0, 1.6, 3.4, 5.0, 6.0, 7.2, 9.6, 13., 18., 26.]; SEG = 32; R0, EC = 14.98, (.8125, .3725, .0875)      # arcs of the eye in mm
 

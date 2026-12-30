@@ -52,7 +52,7 @@ def dist(P, Q):
 
 
 @lru_cache(None)
-def body_tris(sex): return glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{'espe' if sex else 'ortiz'}.glb")['cuerpo_debajo']['indices']
+def body_tris(sex): return glb(f"{os.environ.get('CUERPOS', os.path.expanduser('~/Apps/llavise-tools/out/cuerpos/base'))}/{'espe' if sex else 'ortiz'}.glb")['cuerpo_debajo']['indices']
 
 
 if __name__ == '__main__':

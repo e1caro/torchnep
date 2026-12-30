@@ -5,7 +5,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image
 
-TALLER = os.environ.get('ROSTROS', 'C:/Users/javic/Apps/llavise-taller/caras')
+TALLER = os.environ.get('ROSTROS', os.path.expanduser('~/Apps/llavise-taller/caras'))
 GENTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/people'))
 FEM = set('espe madeja remedios paqui encarna seno vieja tejedora abuela purificacion pipota carmen zahra rocio padilla tiatomasa justa rufina itimad demandadera rosario vecina novicia'.split())
 MORPHS = 'blinkL blinkR jaw aa ee oh uu pp smileL smileR frownL frownR browL browR browUp'.split()

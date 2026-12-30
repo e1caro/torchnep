@@ -45,7 +45,7 @@ def follow(I, X, d):
 @__import__('functools').lru_cache(None)
 def body(sex):
     """The body under the clothes (cuerpos): points in metres and normals. The same for all of one sex."""
-    n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{n}.glb")['cuerpo_debajo']; P = g['POSITION'].astype(float); return P, normals(P, g['indices'])
+    n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', os.path.expanduser('~/Apps/llavise-tools/out/cuerpos/base'))}/{n}.glb")['cuerpo_debajo']; P = g['POSITION'].astype(float); return P, normals(P, g['indices'])
 
 
 @__import__('functools').lru_cache(None)
@@ -53,7 +53,7 @@ def ring(sex):
     """The edge where head and body meet, the same for all of one sex: points of the common mesh (their numbers in malla.npz), where each lies on the body (metres), its normal, and the weights of the body there (in the order of rigs.json)."""
     z = np.load(TALLER + '/malla.npz'); i = np.flatnonzero(z['t'] > 0); a, b, t = z['a'][i], z['b'][i], z['t'][i][:, None]; I = Ict(); o = Hoy('espe' if sex else 'ortiz').o; p = ((I.mean[a] * (1 - t) + I.mean[b] * t) - [0, 36.0158, 79.823]) * (1. if sex else 1.02)
     B, N = body(sex); q = p / 1000 + o
-    n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', 'C:/Users/javic/Apps/llavise-tools/out/cuerpos/base')}/{n}.glb")['cuerpo_debajo']; T = g['indices']; J = rigs()['f']['joints']; W = np.zeros((len(B), 80)); m = np.array([J.index(x) if x in J else 0 for x in g['joints']]); np.add.at(W, (np.arange(len(B))[:, None], m[g['JOINTS_0'].astype(int)]), g['WEIGHTS_0'])
+    n = 'espe' if sex else 'ortiz'; g = glb(f"{os.environ.get('CUERPOS', os.path.expanduser('~/Apps/llavise-tools/out/cuerpos/base'))}/{n}.glb")['cuerpo_debajo']; T = g['indices']; J = rigs()['f']['joints']; W = np.zeros((len(B), 80)); m = np.array([J.index(x) if x in J else 0 for x in g['joints']]); np.add.at(W, (np.arange(len(B))[:, None], m[g['JOINTS_0'].astype(int)]), g['WEIGHTS_0'])
     c, f, w = nearest(B, T, q); return i, c, unit((N[T[f]] * w[..., None]).sum(1)), (W[T[f]] * w[..., None]).sum(1)
 
 
