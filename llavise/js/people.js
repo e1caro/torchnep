@@ -69,7 +69,7 @@ const CAST = {
   eusebio: () => ({ s: 'm', head: 'eusebio', body: 'm6', h: 1.66, stoop: 0.12, slow: 0.8, dress: 'eusebio' }),
   blancowhite: () => ({ s: 'm', head: 'blancowhite', body: 'frock', h: 1.77, w: 0.93, stoop: 0.05, stern: 0.12, dress: 'blancowhite' }),
   monipodio: () => ({ s: 'm', head: 'monipodio', body: 'ropilla', h: 1.93, w: 1.12, stoop: 0.03, stern: 0.1, dress: 'monipodio' }),
-  // people of the two chapters of books with a face of their own over the clothes of the street, which go by the seed the chapter gives. pelo: a moustache or a beard of js/pelos.js; tocado: which HEAD they wear, 12 none
+  // people of the two chapters of books with a face of their own over the clothes of the street, which go by the seed the chapter gives. pelo: a moustache or a beard of js/pelos.js; tocado: which HEAD they wear, 12 none, 13 a carnation
   cervantes: () => ({ ...VECINO, head: 'cervantes', body: 'm9', h: 1.788, pelo: 'manara.pelo' }),
   rinconete: () => ({ ...VECINO, head: 'rinconete', body: 'm12', h: 1.692, cheer: 0.15, tocado: 12 }),
   cortadillo: () => ({ ...VECINO, head: 'cortadillo', body: 'm9', h: 1.785, cheer: 0.05, tocado: 12 }),
@@ -77,6 +77,12 @@ const CAST = {
   pipota: () => ({ ...VECINO, s: 'f', head: 'pipota', body: 'f1', h: 1.621, cheer: 0.05 }),
   chiquiznaque: () => ({ ...VECINO, head: 'chiquiznaque', body: 'm7', h: 1.803, stern: 0.1, pelo: 'amolao.pelo' }),
   maniferro: () => ({ ...VECINO, head: 'maniferro', body: 'm6', h: 1.691, stern: 0.12, pelo: 'valdesleal.pelo' }),
+  carmen: () => ({ ...VECINO, s: 'f', head: 'carmen', body: 'f8', h: 1.637, cheer: 0.11, tocado: 13 }),
+  becquer: () => ({ ...VECINO, head: 'becquer', body: 'm15', h: 1.786, cheer: 0.06, pelo: 'murillo.pelo' }),
+  larra: () => ({ ...VECINO, head: 'larra', body: 'm12', h: 1.746, cheer: 0.02, pelo: 'murillo.pelo' }),
+  merimee: () => ({ ...VECINO, head: 'merimee', body: 'm15', h: 1.731, cheer: 0.11 }),
+  taquillero: () => ({ ...VECINO, head: 'taquillero', body: 'm11', h: 1.712, cheer: 0.1, dress: null }),          // these two in the clothes they have on
+  jefe: () => ({ ...VECINO, head: 'jefe', body: 'm12', h: 1.715, dress: null, pelo: 'sereno.pelo' }),
   folk: o => { const r = rngOf((o.seed ?? 1) + 44), s = o.sex ?? (r() < 0.5 ? 'f' : 'm'), fair = o.above && r() < 0.12, L = here(fair ? FAIR[s] : DARK[s], s), a = L[floor(r() * L.length)]; let b = L[floor(r() * L.length)]; if (s === 'm' && b === 13) b = D.parts.has('b_m7') ? 7 : a; if (s === 'm' && (a === 4 || b === 4)) b = a; return { s, head: s + a, body: s + b, h: (s === 'f' ? 1.57 : 1.69) + r() * 0.13, cheer: r() * 0.2, crowd: true, dress: fair ? 'tourist' : o.above ? null : 'below', ...(!o.above && !fair && (abs(floor(o.seed ?? 1)) * 5 + 2) % 11 === 8 ? { ropa: s === 'm' ? 'fraile' : 'fraila' } : {}) }; },          // the eighth dress of Below is a friar's habit, and that one is sewn
 };
 /** The kind that dresses a named actor, or null: lookFor('remedios') is 'remedios', lookFor('lucero') is 'inquisidor'. */
@@ -198,7 +204,7 @@ export function memory() { let n = 0, b = 0, g = 0; const by = {}; for (const S 
 
 // ------------------------------------------------------------------ how surfaces answer light: js/piel.js. Here only what each part is made of
 // Hands go with the face: multiplied by the difference between both skins (rigs.json, tools/cuerpos/piel.py), and with the years of whom they belong to
-const YEARS = { cervantes: 0.5, pipota: 1, maniferro: 0.45, chiquiznaque: 0.2, blancowhite: 0.65, monipodio: 0.45, abuela: 0.85, facundo: 0.4, bernardo: 0.6, purificacion: 1, eusebio: 0.85, maese: 1, remedios: 1, vieja: 1, nino: 0.9, manara: 0.8, grey: 0.8, aguador: 0.6, inq: 0.7, tieso: 0.6, encarna: 0.55, candao: 0.55, wood: 0.6, beanie: 0.5, tejedor1: 0.5, valdesleal: 0.45, tejedora: 0.4, amolao: 0.35, ortiz: 0.35, seno: 0.3, m14: 0.9, m6: 0.8, f9: 0.75, m13: 0.65, m10: 0.55, f13: 0.55, m9: 0.4, f3: 0.4, f7: 0.3, f2: 0.25, m15: 0.25, m2: 0.2 };
+const YEARS = { cervantes: 0.5, jefe: 0.6, taquillero: 0.45, pipota: 1, maniferro: 0.45, chiquiznaque: 0.2, blancowhite: 0.65, monipodio: 0.45, abuela: 0.85, facundo: 0.4, bernardo: 0.6, purificacion: 1, eusebio: 0.85, maese: 1, remedios: 1, vieja: 1, nino: 0.9, manara: 0.8, grey: 0.8, aguador: 0.6, inq: 0.7, tieso: 0.6, encarna: 0.55, candao: 0.55, wood: 0.6, beanie: 0.5, tejedor1: 0.5, valdesleal: 0.45, tejedora: 0.4, amolao: 0.35, ortiz: 0.35, seno: 0.3, m14: 0.9, m6: 0.8, f9: 0.75, m13: 0.65, m10: 0.55, f13: 0.55, m9: 0.4, f3: 0.4, f7: 0.3, f2: 0.25, m15: 0.25, m2: 0.2 };
 function handed(p, head) {
   const f = D.skin['h_' + head], b = D.skin[p.part]; if (p.name !== 'body' || !f || !b) return p.mat; const had = (p.hands ??= new Map()).get(head); if (had) return had;
   const m = p.mat.clone(), c = new THREE.Vector4(...[0, 1, 2].map(i => min(1.5, max(0.2, (f[i] / b[i]) ** 0.92))), YEARS[head] ?? 0.08), bare = { value: b[3] || 0 }; m.defines = { ...p.mat.defines }; m.userData = p.mat.userData; m.customProgramCacheKey = p.mat.customProgramCacheKey;
@@ -868,6 +874,8 @@ const HEAD = [
   (K, h) => { K.bald = true; const c = 0xb4b8b2, m = { c, r: 0.4, m: 0.8, t: 'metal', b: 'Head' }; K.add(sph(0.112, 14, 7, PI / 2), { ...m, at: up3(h, 0, 0.034, -0.014), s: [0.94, 1.1, 1.1] }); K.add(lathe([[0.108, 0.02], [0.15, 0.002], [0.151, -0.004], [0.106, 0.012]], 18), { ...m, at: up3(h, 0, 0.026, -0.014), s: [0.92, 1, 1.25], fx: P => { const z = P.z - h.z; if (hypot(P.x - h.x, z) > 0.12) P.y += z * z * 1.6; } }); K.add(sph(0.12, 10, 4, PI), { ...m, at: up3(h, 0, 0.1, -0.014), s: [0.06, 0.62, 0.95] }); }, // morrión
   (K, h) => { for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, k = i >> 1; K.add(card(0.026, 0.05), { c: K.pick([0x4a6a34, 0x64803c, 0x3a5a30]), t: 'plain', r: 0.6, b: 'Head', at: up3(h, s * mix(0.02, 0.09, min(1, k / 4)), 0.078, mix(0.1, -0.09, k / 7)), rot: [0.3, s * (0.5 + k * 0.3), s * 0.9] }); } }, // laurel
   () => { },
+  // for those who ask for it only (tocado): a red carnation over the ear
+  (K, h) => { const L = K.lobe(1), C = [max(L[0], 0.066) - 0.004, L[1] + 0.06, L[2] + 0.004]; for (let i = 0; i < 4; i++) { const r = 0.027 - i * 0.0052, u = 0.003 + i * 0.0042; K.add(lathe([[0.002, u], [r * 0.6, u + 0.004], [r, u + 0.011], [r, u + 0.0102], [r * 0.6, u + 0.0028], [0.002, u - 0.001]], 22), { c: [0x8e1414, 0xa81818, 0xb81c1c, 0x9a1616][i], t: 'plain', r: 0.85, b: 'Head', at: C, rot: [0.15, 0.25, -1.2], fx: P => { const y = P.y - C[1], z = P.z - C[2], q = hypot(y, z) / r; P.x += 0.003 * q * q * sin(atan2(y, z) * (11 - i) + i * 1.7); } }); } K.add(cyl(0.004, 0.0025, 0.012, 7), { c: 0x3f5a2c, t: 'plain', r: 0.8, b: 'Head', at: [C[0] - 0.003, C[1], C[2]], rot: [0.15, 0.25, -1.2] }); },
 ];
 const BRING = [
   K => W.scarf(K, 'scarfG', { over: true }), K => W.scarf(K, 'scarfR', { side: -1, over: true }),
@@ -943,7 +951,7 @@ export function makePerson(kind, opts = {}) {
   // bones: the shared rest pose, with the face bones of this very head
   const face = D.heads[def.head] || {}, bones = rig.joints.map((n, i) => { const b = new THREE.Bone(); b.name = san(n); b.position.fromArray(face[n] ?? rig.t[i]); b.quaternion.fromArray(rig.q[i]); return b; }); rig.parent.forEach((p, i) => (p >= 0 ? bones[p] : body).add(bones[i])); for (const b of bones) b.quaternion._onChange(QUIET);   /* three.js keeps the three angles of every bone up to date at each touch of its turn: a third of all the work here, and nobody reads them */
   const key = 'inv_' + def.head; let inv = D.mats.get(key); if (!inv) { const t = new THREE.Group(), save = body.parent; root.remove(body); body.scale.set(1, 1, 1); t.add(body); t.updateMatrixWorld(true); inv = bones.map(b => b.matrixWorld.clone().invert()); save.add(body); body.scale.set(ws, hs, ws); D.mats.set(key, inv); }
-  const HC = def.s === 'f' ? V(0, 1.615, 0.012) : V(0, 1.685, 0.035), props = def.dress ? dressed(def, opts, rig, parts, HC, kind) : null, worn = (props?.onHead ?? []).map(([n, sway, dy]) => ({ p: D.pelos?.P.get(n), sway, dy })).filter(x => x.p);
+  const HC = def.s === 'f' ? V(0, 1.615, 0.012) : V(0, 1.685, 0.035), props = def.dress ? dressed(def, opts, rig, parts, HC, kind) : null, worn = (props ? props.onHead ?? [] : def.pelo ? [[def.pelo, []]] : []).map(([n, sway, dy]) => ({ p: D.pelos?.P.get(n), sway, dy })).filter(x => x.p);
   if (props?.ropa && def.extra) def.extra = def.extra.flatMap(x => !props.ropa.parts.has(x[0]) ? [x] : hood() ? [['capucha', x[1]]] : []);          // a sewn cloak takes the place of the old one, but for its hood
   // cloth that hangs: the knots of the body's own skirt, of what is worn over it and of what Kit cut
   const cutsB = [props?.ropa ? props.ropa.cut : D.cuts?.get('b_' + def.body), ...(def.extra || []).map(([e]) => D.cuts?.get('a_' + e))].filter(Boolean), cuts = [...cutsB, props?.cut].filter(Boolean), tela = cuts.length ? new TELA.Cloth(cuts, { rest: n => rig.wp[id[n]], bones, inv, idx: n => id[n], root, ws, hs, seed: seed % 97 }) : null, knot = (c, i) => tela.from[cuts.indexOf(c)] + i, slots = bones.map(() => -1); for (const c of cutsB) for (let i = 0; i < c.K; i++) { while (slots.length <= c.base + i) slots.push(-2); slots[c.base + i] = knot(c, i); } const extra = slots.slice(bones.length);

@@ -14,7 +14,7 @@ from piel_foto import lin, srgb
 from vuelca import before, dressed
 
 FLEQUILLO = {'f4', 'f6', 'f12'}      # hair down to the brows
-RIZO = {'f11', 'm0', 'm1', 'm4', 'murillo', 'irving'}      # curls: no even shine
+RIZO = {'f11', 'm0', 'm1', 'm4', 'murillo', 'irving', 'carmen'}      # curls: no even shine
 CALVOS = {'m6', 'm9', 'm10', 'm14'}      # what they have left is painted
 OUT = TALLER + '/sal'
 
@@ -111,7 +111,7 @@ def make(I, name):
     if white:      # there was nothing to see in the black: the strands are drawn anew, along the way they lie
         up = up * (.42 + 1.16 * nd.gaussian_filter(comb, .6))[..., None]; low_[..., :3] = low_[..., :3] * (.42 + 1.16 * nd.gaussian_filter(hebras[0], .6))[..., None] if hebras else low_[..., :3]
     pic = np.concatenate([np.concatenate([up, a[..., None]], -1), np.concatenate([tone(low_[..., :3] * f2), low_[..., 3:]], -1)]); pic[..., :3] = srgb(np.clip(pic[..., :3], 0, 1)); os.makedirs(f'{TALLER}/piel/{name}', exist_ok=True); Image.fromarray((np.clip(pic, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{TALLER}/piel/{name}/pelo.png')
-    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(seco=src in RIZO or None, brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
+    V, NV, UV, TT, HD = (np.concatenate(x) for x in (V, NV, UV, TT, HD)); V = V / 1000 + p.o; Wt = np.round(Wt / Wt.sum(1, keepdims=True) * 255).astype(int); Wt[:, 0] += 255 - Wt.sum(1); o = dict(p=V.astype(F32), n=NV.astype(F32), uv=UV.astype(F32), i=TT.astype(np.uint32), j=J.astype(np.uint8), d=np.c_[HD, np.zeros(len(HD))].astype(F32), w=Wt.astype(np.uint8)); [np.ascontiguousarray(v).tofile(f'{OUT}/{name}.pelo.{k}.bin') for k, v in o.items()]; json.dump(dict(seco=bool({src, name} & RIZO) or None, brillo=round(float((mean * f).mean() * 2.4), 4), shell=len(T), strips=strips, points=len(V)), open(f'{OUT}/{name}.pelo.json', 'w'))
     print(name, 'shell', len(T), 'strips', strips, 'colours apart', round(float(sep), 1), 'thick', np.round(thick0, 1), 'moved', round(float(np.linalg.norm(d, axis=1).max()), 1), 'dye', np.round(f, 2), 'edge down', round(float(down), 1), 'rough', np.round(np.percentile(np.linalg.norm(L @ d, axis=1), [50, 95, 100]), 2), np.round(np.percentile(np.linalg.norm(L @ (Q - first_), axis=1), [50, 95, 100]), 2)); return V, TT, len(T)
 
 

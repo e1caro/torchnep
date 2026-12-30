@@ -476,12 +476,12 @@ who('maniferro', hoy='m13', barba_de='valdesleal', vello=(.050, .037, .028), cue
 
 # ---------------------------------------------------------------- the station (ch10c): people of books and of paper. Invented faces, with what everybody knows of each.
 # Carmen, about twenty-eight. She made cigars for a living and somebody else made a story of it. Tired, straight, plain; she looks at you until you have finished. No flower, no fan.
-who('carmen', hoy='f10', cuello='calle', peluca=True, calma=.6, azar=(1, .8), most=0, solo_pintado=True, sex=1.7, lean={0: (-.2, 7), 1: (-.1, 8), 2: (-.3, 9)}, lam=11, neck=.84, eye=1.03, lids=(2.5, .2), crook=1.5,
-    push=[((0, 13, 27), (46, 8, 14), (0, .4, -1.4)), ((0, -14, 33), (7, 10, 14), (0, 0, .6)), ((0, -40, 47), (10, 9, 13), (0, -.2, -.4)), ((47, -19, 11), (14, 9, 17), (2.2, .2, 2.4)), ((44, -48, 12), (15, 16, 17), (-1.2, 0, -.6)), ((50, -82, -2), (18, 17, 28), (.2, .4, 0)), ((14, -106, 20), (9, 10, 14), (-.8, .4, 0)), ((0, -57.3, 31), (18, 4.6, 9), (0, .4, 1.4)), ((0, -69.3, 29), (15, 5, 9), (0, -.7, 1.7)), ((31, -16, 16), (14, 5, 9), (0, -.4, 1.0)), ((38, 1, 14), (9, 6, 10), (.6, .8, 0))],
+who('carmen', hoy='f0', cuello='calle', peluca=True, calma=.6, azar=(1, .8), most=0, solo_pintado=True, sex=1.7, lean={0: (-.2, 7), 1: (-.1, 8), 2: (-.3, 9)}, lam=11, neck=.84, eye=1.07, lids=(2.5, .2), crook=1.5,
+    push=[((0, 13, 27), (46, 8, 14), (0, .4, -1.4)), ((0, -14, 33), (7, 10, 14), (0, 0, .6)), ((0, -40, 47), (10, 9, 13), (0, -.2, -.4)), ((47, -19, 11), (14, 9, 17), (2.2, .2, 2.4)), ((44, -48, 12), (15, 16, 17), (-2.4, 0, -1.4)), ((50, -82, -2), (18, 17, 28), (-3.4, 1.2, 0)), ((14, -106, 20), (9, 10, 14), (-1.8, .8, 0)), ((14, -41, 30), (7, 7, 11), (-1.3, 0, 0)), ((31, 13, 24), (20, 6.5, 11), (0, .6, -1.2)), ((0, -57.3, 31), (18, 4.6, 9), (0, .7, 2.2)), ((0, -69.3, 29), (15, 5, 9), (0, -1.1, 2.6)), ((31, -16, 16), (14, 5, 9), (0, -.4, 1.0)), ((38, 1, 14), (9, 6, 10), (.6, .8, 0))],
     mix=dict(browDown_L=.05, browDown_R=.07, mouthFrown_L=.03, mouthFrown_R=.02),
-    arrugas=dict(frente=.06, entrecejo=.12, patas=.08, ojera=.34, ojera_w=1.5, naso=.18, boca=.08, labio=.03, cuello=.12),
-    piel=dict(marcas=[(26, -50, 1.2, .5)], foto=('f10', 'f1'), grano=1.0, tono=(.258, .148, .094), rojo=.8, ojeras=1.35, manchado=1.2, lunares=6, sol=.1, labios=(.232, .082, .068), labio_k=.74, venas=.05, seco=.05, basto=.5, iris=(.028, .013, .006), ojo_rojo=.9, poros=.05, poro=.15, dientes=(.62, .53, .39),
-        cejas=dict(linea=[(9.5, 12.5), (18, 16), (30, 20), (42, 20.5), (52, 15.5), (59, 9)], alto=7.8, n=820, largo=8.0, color=(.012, .009, .008), sombra=.55, dentro=.5, grueso=.88, fuerza=1.),
+    arrugas=dict(frente=.06, entrecejo=.05, patas=.08, ojera=.18, ojera_w=1.5, naso=.08, boca=.08, labio=.03, cuello=.12),
+    piel=dict(marcas=[(26, -50, 1.2, .5)], foto=('f10', 'f1'), grano=1.0, tono=(.258, .148, .094), rojo=.8, ojeras=1.05, manchado=1.2, lunares=6, sol=.1, labios=(.262, .078, .066), labio_k=.86, venas=.05, seco=.05, basto=.5, iris=(.028, .013, .006), ojo_rojo=.9, poros=.05, poro=.15, dientes=(.62, .53, .39),
+        cejas=dict(linea=[(9.5, 13), (18, 16.5), (30, 21), (42, 22), (52, 17), (60, 9.5)], alto=6.2, n=760, largo=7.4, fino=.5, color=(.012, .009, .008), sombra=.55, dentro=.5, grueso=.88, fuerza=1.),
         pelo=dict(color=(.011, .009, .009), linea=([0, 20, 40, 52, 60, 66], [69, 67, 58, 45, 28, 9]), k=.97)))
 
 # Gustavo Adolfo Bécquer, of Seville, thirty-three: soft black hair that nobody has cut, moustache and tuft, thin, dark, a cough; big eyes that are listening for something else.
@@ -495,12 +495,12 @@ who('becquer', hoy='m1', barba_de='murillo', vello=(.022, .016, .013), cuello='c
         pelo=dict(color=(.015, .012, .011), linea=([0, 14, 30, 44, 55, 63], [74, 73, 67, 54, 39, 16]), patilla=(-34, 11), nuca=-98, k=.96)))
 
 # Mariano José de Larra, twenty-four in 1833. Small, exact, upright; a dark forelock, a thin dark beard along the jaw, moustache, and the look of somebody who has just read what you wrote.
-who('larra', hoy='m0', barba_de='chiflo', vello=(.024, .017, .013), cuello='calle', peluca=True, calma=1, azar=(6, .75), most=0, solo_pintado=True, sex=-.3, lean={0: (-.7, 7), 1: (-1.0, 8), 2: (-1.0, 9)}, lam=11, neck=.88, eye=1.05, lids=(2.0, .4), crook=1.0,
+who('larra', hoy='m0', barba_de='murillo', vello=(.024, .017, .013), cuello='calle', peluca=True, calma=1, azar=(6, .75), most=0, solo_pintado=True, sex=-.3, lean={0: (-.7, 7), 1: (-1.0, 8), 2: (-1.0, 9)}, lam=11, neck=.88, eye=1.05, lids=(2.0, .4), crook=1.0,
     push=[((0, -40, 47), (9, 8, 12), (0, -.2, .8)), ((0, -15, 34), (7, 10, 15), (0, 0, 1.0)), ((44, -48, 12), (15, 17, 18), (-1.8, 0, -1.0)), ((47, -19, 11), (13, 8, 17), (.8, .4, 1.2)), ((50, -80, 0), (17, 17, 26), (-2.6, .6, 0)), ((0, -106, 21), (12, 11, 16), (0, .2, 1.4)), ((0, -57, 31), (15, 4.8, 9), (0, .2, .6)), ((0, -69, 29), (13, 5, 9), (0, -.4, 1.4)), ((25, -65, 22), (8, 7, 12), (-1.0, 0, 0)), ((31, 13, 24), (20, 6.5, 11), (0, .2, .8)), ((0, 48, 16), (42, 20, 20), (0, 0, 2.0))],
     mix=dict(browOuterUp_L=.16, browOuterUp_R=.04, mouthSmile_L=.01, mouthSmile_R=.06),
     arrugas=dict(frente=.06, entrecejo=.20, patas=.06, ojera=.22, ojera_w=1.4, naso=.16, boca=.12, labio=.02, cuello=.10),
     piel=dict(foto=('m0', 'm15'), grano=.9, tono=(.365, .245, .174), rojo=.75, ojeras=1.1, manchado=1.0, lunares=4, sol=.02, labios=(.275, .100, .084), labio_k=.74, venas=.1, seco=.02, basto=.35, iris=(.034, .017, .008), ojo_rojo=.6, poros=.05, poro=.14, dientes=(.66, .57, .43),
-        barba=dict(color=(.018, .013, .011), fondo=(.150, .108, .088), k=.85, largo=1.6, n=16000, grueso=.72, canas=(.08, .07, .06), bigote=(3.2, 20, .9)),
+        barba=dict(color=(.018, .013, .011), filo=11, fondo=(.075, .053, .042), k=1.9, largo=3.6, n=30000, grueso=.85, canas=(.08, .07, .06), bigote=(3.2, 20, .9)),
         cejas=dict(linea=[(8.5, 12.5), (18, 16.5), (30, 21), (42, 21.5), (52, 16.5), (59, 9.5)], alto=8.0, n=900, largo=8.4, color=(.018, .013, .011), sombra=.55, dentro=.6, grueso=.88, fuerza=1.),
         pelo=dict(color=(.018, .013, .011), linea=([0, 14, 30, 44, 55, 63], [73, 72, 67, 54, 39, 16]), patilla=(-54, 14), nuca=-97, k=.96)))
 
@@ -520,7 +520,7 @@ who('taquillero', hoy='m9', cuello='calle', calma=1, azar=(9, .8), most=0, solo_
     mix=dict(browInnerUp_L=.34, browInnerUp_R=.30, mouthFrown_L=.02),
     arrugas=dict(frente=.50, entrecejo=.12, patas=.30, ojera=.44, ojera_w=1.5, naso=.36, boca=.22, labio=.08, mejilla=.12, cuello=.60),
     piel=dict(marcas=[(-26, 44, 1.5, .5)], foto=('m9', 'm6'), grano=1.0, tono=(.415, .272, .200), rojo=1.8, ojeras=1.0, manchado=1.4, lunares=7, sol=.1, labios=(.320, .125, .105), labio_k=.66, venas=1.1, seco=-.06, basto=.7, iris=(.060, .062, .034), ojo_rojo=1.0, poros=.07, poro=.18, dientes=(.58, .48, .33),
-        barba=dict(color=(.050, .038, .030), fondo=(.215, .152, .122), k=.45, largo=.5, n=9000, grueso=.7, canas=(.34, .31, .28), bigote=(4.4, 14, 1.)),
+        barba=dict(color=(.050, .038, .030), fondo=(.215, .152, .122), k=.45, largo=.5, n=9000, grueso=.7, canas=(.34, .31, .28), bigote=(7.0, 18, 1.)),
         cejas=dict(linea=[(10.5, 13.5), (19, 18), (30, 21.5), (42, 20), (51, 14), (57, 8)], alto=6.4, n=520, largo=7.6, color=(.048, .035, .027), sombra=.38, dentro=.5, grueso=.85, fuerza=.9, canas=(.15, (.30, .27, .24))),
         pelo=dict(color=(.044, .033, .026), linea=([0, 14, 30, 44, 55, 63], [98, 96, 88, 60, 42, 16]), calva=1.0, patilla=(-34, 11), nuca=-97, k=.82, ralo=20, canas=.35)))
 
