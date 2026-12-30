@@ -302,14 +302,17 @@ function bowR(k, a) { // outline of a key's bow in polar form, about 1
   return [1, 1 / max(abs(cos(a)), abs(sin(a))) * 0.82, 0.78 + 0.28 * abs(sin(1.5 * (a + PI / 2))), 0.8 + 0.24 * abs(cos(2 * a)), 1 / (abs(cos(a)) + abs(sin(a))) * 1.15, 0.86 + 0.2 * -sin(a) * -1 * 0.6 + 0.12 * cos(2 * a), 0.92 + 0.13 * cos(6 * a), 1.05 - 0.22 * abs(sin(a))][k % 8];
 }
 function keyMaterial() {
-  const [c, x] = canvas(1024, 512), R = rng(3), cols = [['#4a4a52', '#c9c9d2'], ['#8a6428', '#f0cd84'], ['#5a5550', '#cfc6ba'], ['#6d4524', '#dba066'], ['#8f9098', '#ffffff'], ['#3a3a40', '#a4a4b0'], ['#9a7a30', '#ffe39a'], ['#5e4a38', '#c8a37e']];
-  for (let i = 0; i < 8; i++) for (let pass = 0; pass < 3; pass++) {
-    x.save(); x.translate(i * 128 + 64, 0); x.lineWidth = [19, 13, 4][pass]; x.strokeStyle = x.fillStyle = ['#15120f', cols[i][0], cols[i][1]][pass]; const o = pass === 2 ? -3 : 0; x.translate(o, o);
-    x.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * TAU, r = 41 * bowR(i, a); x.lineTo(cos(a) * r, 64 - sin(a) * r); } x.stroke();
-    x.beginPath(); x.moveTo(0, 108); x.lineTo(0, 470); x.stroke(); if (pass < 2) { x.fillRect(-15 - 3 * (1 - pass), 118, 30 + 6 * (1 - pass), 11); x.fillRect(-13 - 3 * (1 - pass), 142, 26 + 6 * (1 - pass), 7); }
-    const g = 3 * (1 - pass); if (pass < 2) for (let k = 0; k < 4; k++) { const l = [[48, 30, 48, 20], [40, 48, 20, 48], [50, 50, 24, 50], [30, 48, 48, 30], [48, 14, 48, 48], [36, 44, 28, 52], [50, 22, 36, 50], [44, 48, 48, 16]][i][k]; x.fillRect(0, 384 + k * 19 - g, l + g, 14 + 2 * g); } x.restore();
-  }
-  const t = tex(c); return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide, metalness: 0.55, roughness: 0.42, name: 'llavesPlanas' });
+  const cols = [['#4a4a52', '#c9c9d2'], ['#8a6428', '#f0cd84'], ['#5a5550', '#cfc6ba'], ['#6d4524', '#dba066'], ['#8f9098', '#ffffff'], ['#3a3a40', '#a4a4b0'], ['#9a7a30', '#ffe39a'], ['#5e4a38', '#c8a37e']];
+  /** The eight of them at a scale. The smaller copies are not the large one averaged (whatever is thin fell under the cut, and from eight metres a key was a few crumbs): they are painted again, no stroke under a point and a half. */
+  const paint = s => { const [c, x] = canvas(Math.max(1, 1024 * s), Math.max(1, 512 * s)), thin = 1.6 / s; x.scale(s, s);
+    for (let i = 0; i < 8; i++) for (let pass = 0; pass < (s < 0.3 ? 2 : 3); pass++) {
+      x.save(); x.translate(i * 128 + 64, 0); x.lineWidth = Math.max([19, 13, 4][pass], thin * [1, 0.6, 0][pass]); x.strokeStyle = x.fillStyle = ['#15120f', cols[i][0], cols[i][1]][pass]; const o = pass === 2 ? -3 : 0; x.translate(o, o);
+      x.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * TAU, r = 41 * bowR(i, a); x.lineTo(cos(a) * r, 64 - sin(a) * r); } x.stroke();
+      x.beginPath(); x.moveTo(0, 108); x.lineTo(0, 470); x.stroke(); if (pass < 2) { x.fillRect(-15 - 3 * (1 - pass), 118, 30 + 6 * (1 - pass), 11); x.fillRect(-13 - 3 * (1 - pass), 142, 26 + 6 * (1 - pass), 7); }
+      const g = 3 * (1 - pass); if (pass < 2) for (let k = 0; k < 4; k++) { const l = [[48, 30, 48, 20], [40, 48, 20, 48], [50, 50, 24, 50], [30, 48, 48, 30], [48, 14, 48, 48], [36, 44, 28, 52], [50, 22, 36, 50], [44, 48, 48, 16]][i][k]; x.fillRect(0, 384 + k * 19 - g, l + g, 14 + 2 * g); } x.restore();
+    } return c; };
+  const c = paint(1), t = tex(c), let_go = t.onUpdate; t.mipmaps = [c]; for (let s = 0.5; s >= 1 / 1024; s /= 2) t.mipmaps.push(paint(s)); t.generateMipmaps = false; t.onUpdate = () => { let_go(); t.mipmaps = []; };
+  return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide, metalness: 0.55, roughness: 0.42, name: 'llavesPlanas' });
 }
 function keyCard(k, L) { const w = L / 4, g = sheet(1, 1, (u, v) => [(u - 0.5) * w, (v - 0.87) * L, 0]), U = g.attributes.uv; for (let i = 0; i < 4; i++) U.setX(i, (k % 8 + 0.02 + U.getX(i) * 0.96) / 8); return g; }
 // A solid old key: hangs from the origin along -Y. L long
