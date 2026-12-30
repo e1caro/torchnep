@@ -74,8 +74,8 @@ const ERRANDS = {
     const o = g.enemy('ortiz', 'familiar', [-30, 0, 30.8], { ...E, name: 'Alguacil Ortiz', seed: 11, char: { rank: 'alguacil' } }), b = g.enemy('benitez', 'familiar', [-31.6, 0, 32.2], { ...E, name: 'Familiar Benítez', seed: 4 });
     const talk = aside(g, 'jueves_ronda'); if (g.bot) await g.reach('escuro', { marker: false });
     await g.until(() => o.pos.x > 17 && b.pos.x > 15 && !o.fsm.in('chase') && !b.fsm.in('chase'), { label: 'patrol passes', timeout: 90 }); gone(g, 'ortiz', 'benitez'); await talk;
-    lag?.hide(false); stand(g, 'rocio', 'folk', [-20.6, 32.2, -90], { seed: 34, sex: 'f', name: 'Rocío' }); g.objective(null);
-    await g.cine(async () => { await g.fadeOut(0.3); g.place([-25.4, 0, 31], Math.PI / 2); await g.fadeIn(0.4); const s = g.say('jueves_fin'); g.wait(1.4).then(() => { for (const k of ['y0', 'y1', 'y2', 'y3']) g.wait(0.5 * (+k[1])).then(() => { H.lamps[k].set(false); g.sfx('candil_off'); }); }).catch(() => {}); await s; }); g.codex('atarazanas');
+    g.objective(null);
+    await g.cine(async () => { await g.fadeOut(0.3); lag?.hide(false); stand(g, 'rocio', 'folk', [-20.6, 32.2, -90], { seed: 34, sex: 'f', name: 'Rocío' }); g.place([-25.4, 0, 31], Math.PI / 2); await g.fadeIn(0.4); const s = g.say('jueves_fin'); g.wait(1.4).then(() => { for (const k of ['y0', 'y1', 'y2', 'y3']) g.wait(0.5 * (+k[1])).then(() => { H.lamps[k].set(false); g.sfx('candil_off'); }); }).catch(() => {}); await s; }); g.codex('atarazanas');
   } },
   maese: { at: 'maese', label: 'El muro que suena', async run(g) {
     const H = g.world.handles, G = g.eng.game; await g.cine(async () => { await g.say('maese'); });

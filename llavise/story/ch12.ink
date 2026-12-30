@@ -410,9 +410,15 @@ Madeja: Mi bisabuela. Y aquellas dos, cada una por una acera, son mis tías. Tod
     Espe: Po la esperamos.
     Madeja: Sí. Yo no me muevo. # wait:0.8
 }
-{ extramuros == "blanco":
+{ extramuros:
+- "blanco":
     Un señor de levita entra, sale, y vuelve a entrar. Tres veces. No lo para nadie. # flag:fin_llega:3 # shot:camBlanco:blancoL:48
     Blanco White: I beg your pardon. Es que no me lo acabo de creer. Con permiso. Otra vez. # flag:fin_blanco:1 # wait:0.35 # cam:auto
+- "torno":
+    Un señor de levita llega hasta la raya con el paraguas cerrao, y se para a buscar la mesa. # flag:fin_llega:3 # shot:camBlanco:blancoL:48
+    Blanco White: ¿Y los papeles? # flag:fin_blanco:1 # wait:0.35
+    Espe: No hay papeles. Es entrar. # cam:auto
+    Blanco White: Good heavens. Con la práctica que yo tenía. # wait:0.6
 }
 Delante de Espe se ha parao una señora chica, con una bolsa de papel del convento. La mira de arriba abajo. # flag:fin_llega:4 # shot:camAbuela:abuelaL:40
 Abuela: Niña. ¿Tú has comío? # cam:auto
