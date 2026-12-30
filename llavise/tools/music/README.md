@@ -1,15 +1,17 @@
 # The music
 
 **Since 29 December the pieces are played by a band** (`banda.py`), as the player asked: livelier, with more instruments, a guitar that strums all the
-time underneath, and a theme for each character inside the pieces of the story. `make_music.py` and `scores.py` are the first version: they still make the
-hymn `organo`, the stingers `st_*` and the layers `tension1`, `tension2`, `pulse`, and lend `banda.py` their loader, their rooms and their loudness meter.
+time underneath, and a theme for each character inside the pieces of the story. The hymn of the organ (`organo.py`), the stingers `st_*` and the
+layers `tension1`, `tension2`, `pulse` (`golpes.py`) are played by it too since the 30th. `make_music.py` and `scores.py` are the first version: none of its
+pieces is in the game any more, but it lends `banda.py` its loader, its rooms and its loudness meter.
 
 | File | What is in it |
 | --- | --- |
 | `temas.py` | who is who: the tune and the chords of each character and place |
 | `banda.py` | the band: strummed guitars string by string, palmas, cajón, castanets, basses, strings, brass, organ, choir; the desk and the rooms |
 | `palos.py` | the compases (soleá, bulería, seguiriya, fandango, tangos, march) at five levels, from one guitar to everybody |
-| `piezas.py`, `ciudad.py` | the pieces |
+| `piezas.py`, `ciudad.py`, `organo.py` | the pieces |
+| `golpes.py` | the short ones over whatever is playing, and the strings and drums of being looked for |
 | `afina.py`, `largo.py`, `mira.py` | checks: is every instrument in tune, how long is each piece and is any note missing, loudness and bands |
 | `instala.py` | WAV to MP3 (104 kbit/s) and the breaths of each piece into `js/marks.js` |
 
