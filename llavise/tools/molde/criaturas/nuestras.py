@@ -15,7 +15,7 @@ def stuff(c):
 S = stuff(C); FOOT = name.endswith('pie')
 if FOOT:
     r_, g_, b_ = C.T; S[:] = 'leather'; S[r_ < 0.012] = 'sole'; S[r_ > 0.3] = 'linen'; S[r_ > 0.6] = 'ivory'; print(np.unique(C.round(3), axis=0)); an = np.array([0.0805, -0.012]); w = np.clip((V[:, 1] - 0.05) / 0.025, 0, 1) * (S == 'leather') * (np.abs(V[:, 0] - an[0]) < 0.049); q = V[:, [0, 2]] - an; V[:, [0, 2]] -= q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9) * (w * 0.026)[:, None]        # the shaft of the shoe came out through the spat
-if BRONZE: S[:] = 'bronze'      # painted afterwards by bronce.py
+if BRONZE: S[:] = 'bronze'      # painted afterwards by materia.py
 print({k: int((S == k).sum()) for k in np.unique(S)}); Vs, Fs, Ks, Cs, at = [], [], [], [], 0
 for k in np.unique(S):
     for c_ in ([None] if k in ('hide', 'horn', 'gold', 'bone', 'leather', 'sole', 'linen', 'ivory', 'bronze') else np.unique(C[S == k].round(2), axis=0)):
