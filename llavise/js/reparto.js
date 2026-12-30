@@ -10,7 +10,7 @@ export const REPARTO = {
   ch06: ['benitez', 'familiar', 'madeja', 'maese', 'ortiz', 'paqui'],
   ch07: ['benitez', 'familiar', 'madeja', 'mendigo', 'nino', 'ortiz', 'paqui', 'vieja'],
   ch08: ['amolao', 'benitez', 'chiflo', 'familiar', 'inquisidor', 'madeja', 'ortiz', 'vieja'],
-  ch08b: ['acomodador', 'benitez', 'bernardo', 'eusebio', 'facundo', 'familiar', 'madeja', 'manara', 'murillo', 'ortiz', 'paqui', 'purificacion', 'valdesleal'],
+  ch08b: ['acomodador', 'benitez', 'bernardo', 'eusebio', 'facundo', 'familiar', 'hermano', 'madeja', 'manara', 'murillo', 'ortiz', 'paqui', 'purificacion', 'valdesleal'],
   ch09: ['benitez', 'familiar', 'madeja', 'ortiz', 'paqui'],
   ch10: ['familiar', 'madeja', 'paqui', 'tiodelcandao', 'vieja'],
   ch10b: ['benitez', 'familiar', 'madeja', 'mendigo', 'monipodio', 'nino', 'ortiz', 'paqui', 'remedios', 'seno', 'tieso', 'tiodelcandao'],
