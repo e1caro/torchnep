@@ -16,7 +16,7 @@ export const SUMS = { ella: 8000, junto: 5000, cerca: 3000, lejos: 1200, fondo: 
 const MORE = { 'giganta:body': 1.6 };   // she is 2.6 m tall, with a palm, a shield and a crest: as much as the protagonist
 const BY = 3.5, NEAR = 8, FAR = 20, MOST = { ella: 0.007, junto: 0.013, cerca: 0.018, lejos: 0.034, fondo: 0.034 };   // and however much they wear, no farther down than this
 /** A face is looked at more than a hem, and a buckle less; far away they are all alike. A short cape (fino, js/ropa.js) lies so close on the sleeves that they would cross. */
-const CARE = { head: { ella: 6, junto: 5, cerca: 5.3, lejos: 3, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8, bigote: { ella: 6, junto: 5, cerca: 4, lejos: 2, fondo: 1 } }, care = (m, g) => { const c = CARE[m.name === 'hair' && m.morphTargetDictionary ? 'bigote' : m.name] ?? m.userData.fino ?? 1; return c[g] ?? c; };   // a moustache moves with the mouth; as coarse as a head of hair it was left out whole
+const CARE = { head: { ella: 6, junto: 5, cerca: 5.3, lejos: 3, fondo: 1.6 }, hair: 0.8, beard: 1.2, props: 0.8, bigote: { ella: 6, junto: 5, cerca: 4, lejos: 2, fondo: 1 }, gorro: { ella: 2.5, junto: 2.5, cerca: 2.2, lejos: 1, fondo: 1 } }, care = (m, g) => { const c = CARE[m.name === 'hair' && m.morphTargetDictionary ? 'bigote' : m.name] ?? m.userData.fino ?? 1; return c[g] ?? c; };   // a moustache moves with the mouth; as coarse as a head of hair it was left out whole. A brim is two sheets a few millimetres apart: coarser than that, one came through the other
 /** How far this piece may stray, on this person as they stand now. */
 export const trazo = (h, m) => (h.mas?.has(m) ? STEPS[STEPS.indexOf(h.trazo) - 1] : h.trazo) / care(m, h.grado);
 
