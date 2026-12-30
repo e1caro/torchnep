@@ -23,4 +23,5 @@ have = have * np.clip(nd.distance_transform_edt(isle) / 24, 0, 1)[..., None]; cu
 g2 = np.median((fresh / np.maximum(old, 1e-3))[core], 0); t2 = ((g2 @ Y) / g2) ** 0.75; fresh = fresh * t2; g2 = g2 * t2; base = old * (1 + (g2 - 1) * nd.binary_dilation(isle, iterations=8)[..., None] * 0.9); c = base * (1 - have) + fresh * have;
 # painted lips, eyelids and cheeks: our own colour, with the light and dark of the picture on it
 ho = np.median(hue(old)[core], 0); paint = np.clip((np.abs(G(hue(old), 2) - ho).sum(-1) - 0.10) / 0.10, 0, 1) * isle; paint = G(paint, 3)[..., None]; lc = c @ Y; det = np.clip(lc / np.maximum(G(lc, 14), 1e-3), 0.72, 1.25)[..., None]; c = c * (1 - paint) + old * det * paint; print('covered', round(float(have[isle].mean()), 3), 'gain', g2.round(3))
-im = Image.fromarray((srgb(c).clip(0, 1) * 255 + 0.5).astype(np.uint8)); im.save(out, quality=92); im.resize((1200, 1200), Image.LANCZOS).save('cara.jpg', quality=90)
+im = Image.fromarray((srgb(c).clip(0, 1) * 255 + 0.5).astype(np.uint8)); import parpados; im = parpados.clean(im, old0)      # the lids without the open eye of the picture, the nose and the brow without its shade
+im.save(out, quality=92); im.resize((1200, 1200), Image.LANCZOS).save('cara.jpg', quality=90)

@@ -41,3 +41,15 @@ Four pictures leave a good part of a cloak or a skirt unseen, and a flat patch b
 - `ligera.py in.glb out.glb [m=78] [n=70]` packs the big pictures of a garment again (colour `m`, relief `n`) and leaves the rest. Use it after `rellena.py`: with weave everywhere the file weighs three times more, and this brings it nearly back. The phone copies are not filled.
 - `dif.py` tells which garments of `sale/listo` are no longer the picture that came out of the chain (washed by hand), so that nobody writes over them.
 - A new head in `assets/people/hi/` is not drawn until it is in `lista.json`: `node tools/cuerpos/lista.mjs assets/people/hi`.
+
+## Lids and foreheads
+
+The photograph of a head has the eyes open, so the open eye was printed on the lids and showed at each blink; and where the hair hid the forehead the picture left holes with an outline.
+
+- `cara.py` cleans the lids of every new head by itself (`tools/rostros/parpados.py`, with its map `parpados.png`; copy both beside `cara.py`).
+- `parpa.py <painted folder> name …` does the same for heads made before that.
+- Foreheads are done head by head, by eye: `parpados.py photo painted out ROW` makes the brow above ROW (0..1 of the height) anew from the photographed skin below it. 0.088 does for most, 0.098 where the outline comes lower.
+
+## Looking at people as a phone draws them
+
+`tests/people.html?q=low` does not use the phone's simplifying (`js/pocos.js`, called from `js/turnos.js`). Judge clothes for the phone in the game itself, on `q=low`.
