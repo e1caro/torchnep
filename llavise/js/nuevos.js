@@ -89,5 +89,5 @@ export const vestidos = H => ({
     { const F = { c: 0x2b211b, t: 'wool', r: 0.95, y: 0.062, z: -0.016, tilt: [-0.05, 0.1, 0.05], n: 64, sx: 0.94, sz: 1.16, fx: p => { const x = p.x - K.hc.x, z = p.z - K.hc.z, r = hypot(x, z); if (r > 0.125) p.y += (r - 0.125) * (0.16 * cos(atan2(x, z) * 2 + 0.5) + 0.05 * sin(atan2(x, z) * 5)) - 0.12 * (r - 0.125) ** 1.0; } };
       W.hat(K, [[0.0001, 0.138], [0.040, 0.137], [0.066, 0.129], [0.079, 0.110], [0.084, 0.080], [0.090, 0.045], [0.101, 0.012], [0.112, 0.002], [0.150, -0.002], [0.200, -0.002], [0.232, 0.002], [0.233, -0.004], [0.200, -0.009], [0.150, -0.009], [0.103, -0.008]], F); W.hat(K, [[0.1005, 0.010], [0.0935, 0.034]], { ...F, c: 0x14100e, t: 'satin', r: 0.6 }); } },
   // Eusebio: the good jacket over the pyjamas, and the number they gave him, folded once, standing out of the breast pocket
-  eusebio(K) { const { card } = H, q = K.zAt(0.088, K.y(1.315), false, 0.007); K.add(card(0.044, 0.055), { c: 0xffffff, t: 'turno', r: 0.9, b: 'Spine2', at: q.at, n: [q.n[0], q.n[1] + 0.12, q.n[2]] }); },
+  eusebio(K) { const { card } = H, q = K.ropa?.has('chaqueta') ? K.zAt(0.120, K.y(1.297), false, 0.025) : K.zAt(0.088, K.y(1.315), false, 0.007); K.add(card(0.044, 0.055), { c: 0xffffff, t: 'turno', r: 0.9, b: 'Spine2', at: q.at, n: [q.n[0], q.n[1] + 0.12, q.n[2]] }); },
 });
