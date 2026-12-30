@@ -227,7 +227,11 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       #else
       float st = vn( vec3( ( vBp.x + vBp.y * 0.12 ) * 1500.0, vBp.y * 22.0, vBp.z * 1500.0 ) ), lk = vn( vBp * vec3( 70.0, 8.0, 70.0 ) ); strand = st * 0.6 + lk * 0.4; diffuseColor.rgb = diffuseColor.rgb * ( 0.45 + 0.8 * st + 0.35 * lk ) + vec3( 0.0065, 0.0045, 0.0035 ) * st; normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0004, -0.0006, 0.0006 ), faceDirection );
       #endif
-      diffuseColor.rgb = moreno( diffuseColor.rgb );
+      { vec3 c0 = diffuseColor.rgb; diffuseColor.rgb = moreno( c0 );
+      #ifdef LOCKS
+      float claro = smoothstep( 0.16, 0.42, LOCKS ); diffuseColor.rgb = mix( diffuseColor.rgb, c0, claro ); castaK *= 1.0 - claro; peloK *= 1.0 - claro;      // the shade between the locks of a white head is no black hair: it came out as bald patches
+      #endif
+      }
 `,
     body: `
       #ifdef DENSE
