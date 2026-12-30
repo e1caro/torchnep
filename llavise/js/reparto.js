@@ -19,3 +19,24 @@ export const REPARTO = {
   ch12: ['abuela', 'benitez', 'blancowhite', 'custodio', 'encarna', 'familiar', 'inquisidor', 'madeja', 'maese', 'mendigo', 'nino', 'ortiz', 'paqui', 'remedios', 'rocio', 'seno', 'tieso', 'tiodelcandao'],
   ch12b: ['abuela', 'benitez', 'blancowhite', 'custodio', 'encarna', 'familiar', 'inquisidor', 'madeja', 'maese', 'mendigo', 'nino', 'ortiz', 'paqui', 'remedios', 'rocio', 'seno', 'tieso', 'tiodelcandao', 'vecina'],
 };
+/** And those who are not people (js/criaturas.js). */
+export const FIERAS = {
+  ch01: [],
+  ch02: [],
+  ch03: ['giganta', 'lagarto'],
+  ch03b: ['giganta'],
+  ch04: ['giganta', 'susona'],
+  ch05: ['giganta'],
+  ch05b: [],
+  ch06: ['giganta'],
+  ch07: ['giganta'],
+  ch08: ['cabeza', 'mateo'],
+  ch08b: [],
+  ch09: ['giganta', 'mateo'],
+  ch10: ['cuelebre'],
+  ch10b: [],
+  ch10c: [],
+  ch11: ['cabeza', 'cuelebre', 'giganta', 'lagarto', 'mateo'],
+  ch12: ['cabeza', 'giganta', 'lagarto', 'mateo'],
+  ch12b: ['cabeza', 'giganta', 'lagarto', 'mateo'],
+};
