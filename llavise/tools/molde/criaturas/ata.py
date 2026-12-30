@@ -16,12 +16,24 @@ def along(v, bone, past):
     for s in 'LR': a, h = B['fore' + s], B[bone + s]; d = (h - a) / np.linalg.norm(h - a); k = (v[:, 0] * h[0] > 0) & (np.abs(v[:, 0]) > 0.8 * abs(a[0])) & (np.linalg.norm(v - h, axis=1) < 0.3); o[k] = ((v - h) @ d)[k] - past
     return o
 HANDS = ['hand', 'fa', 'ga', 'fb', 'gb', 'th']; both = lambda L: [b + s for b in L for s in 'LR']
+def plate(v, n):
+    """Less than 0 where pechera.py has put a whole surface in place of the made one."""
+    q = json.load(open(P('fotos', n + '.json'))); return np.maximum.reduce([np.abs(v[:, 0]) - np.interp(v[:, 1], *q['edge']), q['from'][0] - Y(v), Y(v) - q['from'][1], 0.02 - Z(v)])
+round_ = lambda v: np.hypot(v[:, 0], v[:, 2]); CREST = lambda v: np.minimum(Y(v) - 1.815, -0.2 - Z(v))
+# moves: bones of what stays ours that stand elsewhere in the made one (the embers of the King lie deeper in his eyes)
+# eyes: the made face has its eyes in one skin with the rest. line: the edge of the lids of the eye at x > 0 (millimetres, seen from in front). Outside it the skin is set down on our own eyeball and the upper lid takes the bone of the lid; inside it goes behind the ball. back: how far our eyes move to meet those of the made face (js/criaturas.js moves the bones, 'moves' in the extras)
+# twin: in a box (x0, x1, y0, y1, z from) the skin is that of the other side of the face, turned over.
 CASES = {
+  'cabeza': {'parts': {'entero': lambda v: Y(v) * 0 + 1}, 'smooth': 10, 'moves': {'ascuas': [0, 0, -0.022]}},
+  'susona': {'parts': {'entero': lambda v: 0.5012 - Y(v)}, 'smooth': 4, 'moves': {'ascuas': [0, 0.004, -0.0235]}},
+  'cuelebre': {'parts': {'entero': lambda v: Y(v) * 0 + 1}, 'smooth': 10},
+  'mateo': {'parts': {'cabeza': lambda v: np.maximum(np.minimum(Y(v) - 1.393, 0.113 - round_(v)), np.minimum(Y(v) - 1.43, Z(v) - 0.07)), 'cuerpo': lambda v: np.maximum(1.4 - Y(v), np.minimum.reduce([round_(v) - 0.107, 1.47 - Y(v), np.maximum(1.428 - Y(v), 0.05 - Z(v))])), 'rollo': lambda v: Y(v) * 0 + 1}, 'smooth': 6, 'rigid': {'rollo': 'chest'}, 'twin': {'cabeza': [(-0.050, -0.027, 1.463, 1.488, 0.08)]},
+    'eyes': {'cabeza': {'line': [(20.4, 1562.3), (21.5, 1565.0), (24, 1566.8), (28, 1568.9), (30.5, 1570.4), (32, 1571.2), (35, 1571.7), (38, 1571.2), (41, 1569.8), (43.5, 1568), (44.6, 1566.6), (43.2, 1565.2), (41, 1564.0), (37, 1562.2), (33, 1561.2), (29, 1560.6), (25, 1560.4), (22, 1560.6)], 'corners': (0, 10), 'ball': 0.0132, 'back': -0.0055, 'rest': 0.1}}},
   'lagarto': {'parts': {'cabeza': lambda v: np.maximum(Y(v) - 1.667, Z(v) - 0.15), 'entero': lambda v: np.minimum.reduce([1.672 - Y(v), np.maximum(0.156 - Z(v), 1.5 - Y(v)), 1.642 + np.clip((0.06 - Z(v)) / 0.09, 0, 1) * 0.03 - Y(v), np.maximum(0.095 - Z(v), 1.615 - Y(v)), -along(v, 'hand', 0.0), np.maximum(Y(v) - 0.138, -0.2 - Z(v))]), 'cuello': None, 'mano': lambda v: Y(v) * 0 + 1, 'pie': lambda v: Y(v) * 0 + 1},
     'born': {'mano', 'pie'}, 'mirror': {'mano', 'pie'}, 'legs': {'entero': 0.86}, 'ban': {'entero': both(HANDS + ['foot'])}, 'drop': {'entero': lambda c, n: (c[1] > 1.55) & (c[2] < -0.1)}, 'smooth': 10, 'joya': 'entero', 'small': ('mano', 'pie', 'cuello'), 'press': {'entero': [(0.055, 0.16, 1.585, -0.2, -0.045, 0.05)]},
     'surface': {'cabeza': (0, 0.42, 0.8), 'entero': (1, 0.45, 0.82), 'mano': (1, 0.05, 0.05), 'pie': (0, 0.25, 0.3)}},
   # the neck ends in a gilt collar: there head and body meet, and the crest farther down. Shield and palm are ours, rounder and painted, each hanging from its bone
-  'giganta': {'parts': {'cabeza': lambda v: np.maximum(Y(v) - 1.925, np.minimum(Y(v) - 1.815, -0.2 - Z(v))), 'entero': lambda v: 0.004 - np.maximum(Y(v) - 1.925, np.minimum(Y(v) - 1.815, -0.2 - Z(v))), 'escudo': lambda v: Y(v) * 0 + 1, 'palma': lambda v: Y(v) * 0 + 1}, 'rigid': {'escudo': 'foreL', 'palma': 'handR'}, 'smooth': 10, 'small': ('palma',)},
+  'giganta': {'parts': {'cabeza': lambda v: np.maximum.reduce([Y(v) - 1.958, np.minimum(Y(v) - 1.915, 0.052 - round_(v)), CREST(v)]), 'entero': lambda v: np.minimum.reduce([1.974 - Y(v), np.maximum(round_(v) - 0.056, 1.956 - Y(v)), 0.004 - CREST(v), plate(v, 'giganta_pecho')]), 'pecho': lambda v: Y(v) * 0 + 1, 'forro': lambda v: Y(v) * 0 + 1, 'escudo': lambda v: Y(v) * 0 + 1, 'palma': lambda v: Y(v) * 0 + 1}, 'rigid': {'escudo': 'foreL', 'palma': 'handR'}, 'smooth': 10, 'small': ('palma',), 'covers': ('cal',)},
 }
 def glb(f):
     b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[20 + n + 8:]; T = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; C = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -42,13 +54,34 @@ def clip(V, N, U, F, f):
         ex += [[a, ab, ac]] if d[a] > 0 else [[ab, b, c], [ab, c, ac]]
     if ex: out.append(np.array(ex)); A = np.vstack([A, np.array(new)])
     F = np.vstack(out); used, inv = np.unique(F, return_inverse=True); A = A[used]; return A[:, :3], A[:, 3:6] / (np.linalg.norm(A[:, 3:6], axis=1, keepdims=True) + 1e-12), A[:, 6:], inv.reshape(-1, 3)
+class Eyes:
+    """See 'eyes' over CASES."""
+    def __init__(o, q):
+        o.q = q; o.L = np.array(q['line'], float) / 1000; o.move = {}
+        for s, k in ((1, 'L'), (-1, 'R')): b = mat0[M['bones'].index('lid' + k)][:3, 3]; o.move[k] = b + [0, 0, q['back']]
+        a = q['rest']; Rx = np.eye(4); Rx[1:3, 1:3] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
+        for k in 'LR': i = M['bones'].index('lid' + k); T1, T0_ = np.eye(4), np.eye(4); T1[:3, 3] = o.move[k]; T0_[:3, 3] = -mat0[i][:3, 3]; mat[i] = T1 @ Rx @ T0_
+    def away(o, v):
+        """Metres outside the line, less than 0 inside."""
+        p = np.c_[np.abs(v[:, 0]), v[:, 1]]; near = (np.abs(p - o.L.mean(0)) < 0.03).all(1) & (v[:, 2] > 0.085); d = np.full(len(v), 0.05); p = p[near]; A, B = o.L, np.roll(o.L, -1, 0); e = B - A; w = p[:, None] - A; t = np.clip((w * e).sum(2) / (e * e).sum(1), 0, 1); m = np.linalg.norm(w - t[..., None] * e, axis=2).min(1)
+        ins = (((A[:, 1] > p[:, 1:2]) != (B[:, 1] > p[:, 1:2])) & (p[:, :1] < e[:, 0] * (p[:, 1:2] - A[:, 1]) / np.where(e[:, 1] == 0, 1e-12, e[:, 1]) + A[:, 0])).sum(1) % 2 == 1; d[near] = np.where(ins, -m, m); return d
+    def part(o, V, N, U, F):
+        a, b = clip(V, N, U, F, o.away), clip(V, N, U, F, lambda v: -o.away(v)); n = len(a[0]); V, N, U, F = np.vstack([a[0], b[0]]), np.vstack([a[1], b[1]]), np.vstack([a[2], b[2]]), np.vstack([a[3], b[3] + n]); d = o.away(V); o.inner = (np.arange(len(V)) >= n) & (d < -1e-6); R = o.q['ball']; sm = lambda a, b, v: (lambda q: q * q * (3 - 2 * q))(np.clip((v - a) / (b - a), 0, 1)); o.lid = np.zeros(len(V)); o.side = np.where(V[:, 0] > 0, 0, 1)
+        for k, s in (('L', 1), ('R', -1)):
+            c = o.move[k]; m = (V[:, 0] * s > 0) & (d < 0.012); q = V - c; r = np.linalg.norm(q, axis=1); i = m & ~o.inner & (r < R + 0.0008); print('   eye', k, 'lifted', int(i.sum()), 'by up to %.1f mm' % (1000 * (R + 0.0008 - r[i]).max() if i.any() else 0)); V[i] = c + q[i] * ((R + 0.0008) / r[i])[:, None]
+            i = m & o.inner; ro = np.hypot(q[i, 0], q[i, 1]); back = c[2] + np.sqrt(np.clip(R ** 2 - ro ** 2, 0, None)) - 0.0016; z = V[i, 2] - 0.0003; V[i, 2] = np.minimum(z, back + (z - back) * sm(0.0098, 0.0118, ro))
+            A, B = o.L[o.q['corners'][0]], o.L[o.q['corners'][1]]; e = (B - A) / np.linalg.norm(B - A); p = np.c_[V[:, 0] * s, V[:, 1]] - A; h = p @ np.array([-e[1], e[0]]); o.lid[m] = (sm(0.0, 0.003, h) * (1 - sm(0.0028, 0.0105, np.clip(d, 0, None))))[m]
+        o.lid[o.inner] = 0; tn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); _, same = np.unique(np.round(V * 2e5).astype(np.int64), axis=0, return_inverse=True); same = same.ravel(); vn = np.zeros((same.max() + 1, 3)); [np.add.at(vn, same[F[:, k]], tn) for k in range(3)]; vn = vn[same]; vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-12; near = d < 0.004; N[near] = vn[near]; return V, N, U, F
+    def bones(o, W, near):
+        """The upper lid goes with its own bone, the rest of the skin round the eye with the head."""
+        ids = [M['bones'].index(b) for b in ('lidL', 'lidR', 'eyeL', 'eyeR')]; h = M['bones'].index('head'); W[:, h] += W[:, ids].sum(1); W[:, ids] = 0; W[near, :] = 0; W[near, h] = 1; i = np.where(o.lid > 0)[0]; W[i] *= (1 - o.lid[i])[:, None]; W[i, np.array(ids)[o.side[i]]] += o.lid[i]; return W
 M = json.load(open(P('fotos', name + '_malla.json'))); mP, mJ, mW, mF = np.array(M['P']).reshape(-1, 3), np.array(M['J']).reshape(-1, 4), np.array(M['W']).reshape(-1, 4), np.array(M['I']).reshape(-1, 3); nb = len(M['bones'])
 D = np.zeros((len(mP), nb)); [np.add.at(D, (np.arange(len(mP)), np.clip(mJ[:, k], 0, None)), mW[:, k]) for k in range(4)]; D /= D.sum(1, keepdims=True) + 1e-12
 tri = mP[mF]; cr = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); area = np.linalg.norm(cr, axis=1) / 2; rng = np.random.default_rng(1); many = rng.poisson(area / 0.003 ** 2) + 1; many[area < 1e-9] = 0; ti = np.repeat(np.arange(len(mF)), many); r = rng.random((len(ti), 2)); q = np.sqrt(r[:, 0]); bar = np.stack([1 - q, q * (1 - r[:, 1]), q * r[:, 1]], 1)
 sP, sN, sD = np.einsum('nk,nkc->nc', bar, tri[ti]), cr[ti] / (2 * area[ti, None]), np.einsum('nk,nkb->nb', bar, D[mF[ti]]); T = cKDTree(sP); print(len(sP), 'places on ours')
 mat0 = np.array([np.array(m).reshape(4, 4).T for m in M['M']]); mat = np.array([np.array(m).reshape(4, 4).T for m in M['M']]) @ np.array([np.linalg.inv(np.array(m).reshape(4, 4).T) if m else np.eye(4) for m in M['M0']])
 S_ = np.einsum('nb,bij->nij', D, mat); I_ = np.linalg.inv(S_); mP0 = np.einsum('nij,nj->ni', I_[:, :3, :3], mP) + I_[:, :3, 3]; t0 = mP0[mF]; c0 = np.cross(t0[:, 1] - t0[:, 0], t0[:, 2] - t0[:, 0]); sP0, sN0 = np.einsum('nk,nkc->nc', bar, t0[ti]), c0[ti] / (np.linalg.norm(c0[ti], axis=1, keepdims=True) + 1e-12); T0 = cKDTree(sP0)
-case, parts = CASES[name], []
+case, parts = CASES[name], []; moves = dict(case.get('moves', {}))
 def pieces(V, F):
     from scipy.sparse.csgraph import connected_components as cc
     _, same = np.unique(np.round(V * 2e4).astype(np.int64), axis=0, return_inverse=True); g = same.ravel()[F]; n = g.max() + 1; return cc(coo_matrix((np.ones(len(g) * 2), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 2]])), (n, n)), directed=False)[1][same.ravel()]
@@ -83,6 +116,8 @@ for part, f in case['parts'].items():
         if os.path.exists(P('sale', f'{k_}_{name}_{part}.png')): pics[a_] = Image.open(P('sale', f'{k_}_{name}_{part}.png')).convert('RGB')      # painted from its shape: materia.py
     if part in case.get('surface', {}):
         q, r0, r1 = case['surface'][part]; o_ = np.array(pics['orm'].convert('RGB')).astype(np.float32); c_ = np.array(pics['color'].resize(pics['orm'].size)).astype(np.float32); light = np.clip((c_.min(2) - 105) / 40, 0, 1); r_ = np.maximum(o_[..., 1], r0 * 255); o_[..., 1] = r_ * (1 - light) + np.maximum(r_, r1 * 255) * light; gold = (c_[..., 0] > 1.35 * c_[..., 2]) & (light < 0.5); o_[..., 2] *= q * np.where(gold, 1, 0); pics['orm'] = Image.fromarray(o_.astype(np.uint8))
+    for x0, x1, y0, y1, z0 in case.get('twin', {}).get(part, ()):
+        box_ = lambda v: np.minimum.reduce([v[:, 0] - x0, x1 - v[:, 0], v[:, 1] - y0, y1 - v[:, 1], v[:, 2] - z0]); a_ = clip(V, N, U, F, lambda v: -box_(v)); b_ = clip(V * [-1, 1, 1], N * [-1, 1, 1], U, F[:, ::-1], box_); V, N, U, F = np.vstack([a_[0], b_[0]]), np.vstack([a_[1], b_[1]]), np.vstack([a_[2], b_[2]]), np.vstack([a_[3], b_[3] + len(a_[0])]); print('   twin:', len(b_[3]), 'triangles from the other side')
     V, N, U, F = clip(V, N, U, F, f); born = part in case.get('born', ()); flip = False
     if part in case.get('drop', {}):
         c = pieces(V, F); gone = np.zeros(c.max() + 1, bool)
@@ -96,6 +131,8 @@ for part, f in case['parts'].items():
         from scipy.interpolate import RBFInterpolator; l_ = np.array(Image.open(P('sale', f'l_{name}_{part}.png'))); S_ = len(l_); q = (np.clip(U, 0, 1) * (S_ - 1)).round().astype(int); lump = l_[q[:, 1], q[:, 0]] > 0; _, sm = np.unique(np.round(V * 2e4).astype(np.int64), axis=0, return_inverse=True); sm = sm.ravel(); any_ = np.zeros(sm.max() + 1, bool); any_[sm[lump]] = True; lump = any_[sm] & (V[:, 2] > 0.0) & (V[:, 1] > 0.98) & (np.abs(V[:, 0]) < 0.22); ring = ~lump & (V[:, 2] > 0.02) & (N[:, 2] > 0.25)
         d_, j = cKDTree(V[ring][:, :2]).query(V[lump][:, :2], k=1); near = np.unique(cKDTree(V[ring][:, :2]).query_ball_point(V[lump][:, :2], 0.035, return_sorted=False).sum() if len(V[lump]) else []).astype(int); A = V[ring][near]; A = A[np.unique(np.round(A[:, :2] / 0.004), axis=0, return_index=True)[1]]; fit = RBFInterpolator(A[:, :2], A[:, 2], neighbors=60, smoothing=2e-3, kernel='thin_plate_spline'); z = fit(V[lump][:, :2]); V[lump, 2] = z; tn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); vn = np.zeros((sm.max() + 1, 3)); [np.add.at(vn, sm[F[:, k]], tn) for k in range(3)]; vn = vn[sm]; vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-12; N[lump] = vn[lump]; no = np.array(pics['normal'].convert('RGB')); l2 = np.array(Image.fromarray(l_).resize(pics['normal'].size)) > 0; no[l2] = (128, 128, 255); pics['normal'] = Image.fromarray(no); print('   lumps pressed:', int(lump.sum()))
     use = np.unique(F); to_ = np.zeros(len(V), int); to_[use] = np.arange(len(use)); V, N, U, F = V[use], N[use], U[use], to_[F]
+    eye = None
+    if part in case.get('eyes', {}): eye = Eyes(case['eyes'][part]); V, N, U, F = eye.part(V, N, U, F); moves.update({b + k: [0, 0, eye.q['back']] for b in ('lid', 'eye') for k in 'LR'})
     if part in case.get('mirror', ()): m = len(V); V, N, U, F = np.vstack([V, V * [-1, 1, 1]]), np.vstack([N, N * [-1, 1, 1]]), np.vstack([U, U]), np.vstack([F, F[:, ::-1] + m])
     if part in case.get('rigid', {}):
         o = np.zeros((len(V), 4), int); o[:, 0] = M['bones'].index(case['rigid'][part]); w4 = np.zeros((len(V), 4)); w4[:, 0] = 1; parts.append((part, V, N, U, F, o, w4, pics)); parts[-1] += (V,); print(part, len(F), 'triangles, all on', case['rigid'][part]); continue
@@ -105,7 +142,9 @@ for part, f in case['parts'].items():
     _, same = np.unique(np.round(V * 2e4).astype(np.int64), axis=0, return_inverse=True); same = same.ravel(); n = same.max() + 1; g = same[F]; e = np.vstack([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]); G = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr(); G = ((G + G.T) > 0).astype(np.float64); G = diags(1 / np.maximum(np.asarray(G.sum(1)).ravel(), 1)) @ G
     X = np.zeros((n, nb)); np.add.at(X, same, W); X /= X.sum(1, keepdims=True)
     for _ in range(case['smooth']): X = 0.5 * X + 0.5 * (G @ X)
-    W = X[same]; o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4[w4 < 0.012] = 0; w4 /= w4.sum(1, keepdims=True); S = np.einsum('nk,nkij->nij', w4, mat[o]) if not born else np.tile(np.eye(4), (len(V), 1, 1)); I = np.linalg.inv(S)
+    W = X[same]
+    if eye: W = eye.bones(W, eye.away(V) < 0.012)
+    o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); more_ = max(0, 4 - o.shape[1]); o, w4 = np.pad(o, ((0, 0), (0, more_))), np.pad(w4, ((0, 0), (0, more_))); w4[w4 < 0.012] = 0; w4 /= w4.sum(1, keepdims=True); S = np.einsum('nk,nkij->nij', w4, mat[o]) if not born else np.tile(np.eye(4), (len(V), 1, 1)); I = np.linalg.inv(S)
     V0 = np.einsum('nij,nj->ni', I[:, :3, :3], V) + I[:, :3, 3]; N0 = np.einsum('nji,nj->ni', S[:, :3, :3], N); N0 /= np.linalg.norm(N0, axis=1, keepdims=True) + 1e-12; parts.append((part, V0, N0, U, F, o, w4, pics, V))
     e = np.linalg.norm(V0[F[:, [0, 1, 2]]] - V0[F[:, [1, 2, 0]]], axis=2) / (np.linalg.norm(V[F[:, [0, 1, 2]]] - V[F[:, [1, 2, 0]]], axis=2) + 1e-6); print('   edges stretched over 1.8 when the arms go down:', int((e > 1.8).any(1).sum()))
 if 'joya' in case and os.path.exists(P('fotos', f'{name}_joya_malla.json')):
@@ -136,7 +175,7 @@ def save(f, L, size, q=95):
         w8 = np.floor(w * 255 + 0.5).astype(int); w8[:, 0] += 255 - w8.sum(1); t = {k: tex(v.resize(size(v), Image.LANCZOS)) for k, v in pics.items()}
         J['materials'].append({'name': part, 'pbrMetallicRoughness': {'baseColorTexture': t['color'], 'metallicRoughnessTexture': t['orm']}, 'normalTexture': t['normal']})
         A = {'POSITION': acc(V.astype(np.float32), 5126, 'VEC3', 34962, mm=1), 'NORMAL': acc(N.astype(np.float32), 5126, 'VEC3', 34962), 'TEXCOORD_0': acc(U.astype(np.float32), 5126, 'VEC2', 34962), 'JOINTS_0': acc(np.where(w > 0, to[o], 0).astype(np.uint8), 5121, 'VEC4', 34962), 'WEIGHTS_0': acc(w8.astype(np.uint8), 5121, 'VEC4', 34962, normalized=True)}
-        J['meshes'].append({'name': part, 'extras': {'bones': bones}, 'primitives': [{'attributes': A, 'indices': acc(F.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), 'material': len(J['materials']) - 1}]}); J['nodes'].append({'mesh': len(J['meshes']) - 1, 'name': part})
+        J['meshes'].append({'name': part, 'extras': {'bones': bones, **({'moves': moves} if moves else {}), 'parts': [part] + (list(case.get('covers', ())) if not J['meshes'] else [])}, 'primitives': [{'attributes': A, 'indices': acc(F.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), 'material': len(J['materials']) - 1}]}); J['nodes'].append({'mesh': len(J['meshes']) - 1, 'name': part})
     J['buffers'] = [{'byteLength': len(B) + (-len(B) % 4)}]; B.extend(b'\0' * (-len(B) % 4)); j = json.dumps(J).encode(); j += b' ' * (-len(j) % 4); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(B)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(B), b'BIN\0') + bytes(B)); print(f, len(B) >> 20, 'MB')
 SMALL = case.get('small', ())
 save(P('hecho', name + '.glb'), [(*p[:7], {k: v.resize((v.size[0] // 2, v.size[1] // 2), Image.LANCZOS) if p[0] in SMALL and v.size[0] > 1024 else v for k, v in p[7].items()}) for p in parts], lambda im: im.size)

@@ -1,0 +1,3 @@
+# bash arco.sh low|high new|old      the Giantess in the last shot of ch03
+QS=$([ "$2" = old ] && echo "&criaturas=0")$MAS; export QS W=960 H=540 HACE="const g=e.game.api(e.game.token); g.despawn('giganta'); g.door('muerte')?.open(); g.place('dentro',0); g.spawn('giganta','giganta','dentroG',{fixed:true}); const b=g.actor('giganta'); await new Promise(f=>setTimeout(f,1200)); b.face(0); b.hide?.(false); window.__a=b; await new Promise(f=>setTimeout(f,800)); return b.char.root.visible;"
+timeout 260 bash ../../turno.sh $([ "$1" = high ] && echo 7 || echo 3) node escena.mjs ch03:arco madeja v_a$2_$1 $1 "@-36.2;1.9;-58.3>-36.2;2.75;-66.9;38,@-36.2;1.9;-57.3>-36.2;2.2;-60.9;38,20:4:2.2:2.05:30,0:4:5:1.3:32" 2>&1 | tail -5
