@@ -128,7 +128,7 @@ export default {
       } },
 
     { id: 'calle1', at: 'bocaA',
-      setup(g) { madeja(g, 'bocaMad'); menA(g); },
+      setup(g) { madeja(g, 'bocaMad'); menA(g); sefardi(g); },
       async run(g) {
         g.music('sigilo'); g.objective('Cruza la calle sin que te vean', 'finA');
         g.toast('C: andar despacito, que no se oye. F: tirar una naranja.', { sec: 7 });
