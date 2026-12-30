@@ -35,7 +35,7 @@ export class Lote {
   take(list, r, { casts, solid, step, pieces }) {
     const col = r.C ? 1 : 0, c = { id: this.cells.length, col, box: new THREE.Box3(), step, sun: null, d: 0, nv: r.P.length / 3, ni: r.I.length, v: 0, i: 0, fine: [] }; this.cells.push(c); this.pools[col].push({ c, r }); let n = 0;
     list.forEach((b, k) => { if (solid(b)) n++; const q = pieces[k]; if (!q) return; const key = b.mat.uuid + (col ? '|c' : ''); let m = this.mats.get(key); if (!m) this.mats.set(key, m = { mat: b.mat, col, blocks: [], casts: false });
-      box(_b, r.P, q.v0, q.v1); const B = { c, mat: b.mat, v0: q.v0, v1: q.v1, at: q.at, x: [_b.min.x, _b.min.y, _b.min.z, _b.max.x, _b.max.y, _b.max.z], s: ball(_b, r.P, q.v0, q.v1), dark: casts(b) && !solid(b), id: this.blocks = (this.blocks ?? 0) + 1 }; if (B.dark) m.casts = true; m.blocks.push(B); c.box.union(_b); if (solid(b)) c.fine.push(B); });
+      box(_b, r.P, q.v0, q.v1); const B = { c, mat: b.mat, v0: q.v0, v1: q.v1, at: q.at, g: q.corros, o: q.o, x: [_b.min.x, _b.min.y, _b.min.z, _b.max.x, _b.max.y, _b.max.z], s: ball(_b, r.P, q.v0, q.v1), dark: casts(b) && !solid(b), id: this.blocks = (this.blocks ?? 0) + 1 }; if (B.dark) m.casts = true; m.blocks.push(B); c.box.union(_b); if (solid(b)) c.fine.push(B); });
     if (n && r.shadow[1]) c.sun = r.shadow;
   }
 
@@ -78,13 +78,18 @@ export class Lote {
 
   /** The pieces that this camera sees. plain: only the simple shapes; keep(x, y, z, radius): who is worth drawing; thin: names of materials to leave out (mirrors, js/gfx.js). */
   cull(cam, { plain = false, keep = null, thin = null } = {}) {
-    if (!this.done || this.off) return; planes(cam); const S = this.seen, { x, y, z } = _v.setFromMatrixPosition(cam.matrixWorld), H = this.hides, W = plain ? null : this.llano, lens = (cam.fov ?? 55) / 55; if (!plain) this.eye = [x, y, z, lens]; S.length = 0;
+    if (!this.done || this.off) return; planes(cam); this.turn = (this.turn ?? 0) + 1; const S = this.seen, { x, y, z } = _v.setFromMatrixPosition(cam.matrixWorld), H = this.hides, W = plain ? null : this.llano, lens = (cam.fov ?? 55) / 55, zoom = Math.tan((cam.fov ?? 55) * Math.PI / 360) / 0.52; if (!plain) this.eye = [x, y, z, lens]; S.length = 0;
     for (const c of this.cells) { const a = c.box.min, b = c.box.max; if (!inside(a.x, a.y, a.z, b.x, b.y, b.z)) continue; const dx = Math.max(a.x - x, 0, x - b.x), dy = Math.max(a.y - y, 0, y - b.y), dz = Math.max(a.z - z, 0, z - b.z); c.d = dx * dx + dy * dy + dz * dz; let i = S.length; while (i > 0 && S[i - 1].d > c.d) { S[i] = S[i - 1]; i--; } S[i] = c; }
     for (const m of this.mats.values()) { const L = m.list, n = S.length, back = m.mat.transparent; L.clear(); for (let i = 0; i < n; i++) { const c = S[back ? n - 1 - i : i], T = m.by.get(c.id); if (T) for (const b of T) {   // what is seen through goes from far to near
-       if (H && !H(b.id) || thin?.has(b.mat.name)) continue; const q = b.x, s = b.s; if (keep && !keep(s[0], s[1], s[2], s[3]) || !inside(q[0], q[1], q[2], q[3], q[4], q[5]) || W && !W.shows(q, x, y, z)) continue; const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); } }
+       if (H && !H(b.id) || thin?.has(b.mat.name)) continue; const q = b.x, s = b.s; if (keep && !keep(s[0], s[1], s[2], s[3]) || !inside(q[0], q[1], q[2], q[3], q[4], q[5]) || W && !W.shows(q, x, y, z)) continue; if (b.g && !plain && c.step.near) { this.bunches(L, c, b, x, y, z, zoom); continue; } const a = b.at[plain || !c.step ? 0 : c.step.near]; L.put(c.i + a[0], a[1]); } }
       if (m.guests) for (const g of m.guests) { const q = g.x; if (!this.on[g.k] || thin?.has(g.mat.name) || !inside(q[0], q[1], q[2], q[3], q[4], q[5]) || W && !W.shows(q, x, y, z)) continue; if (keep) { const s = round(g); if (!keep(s[0], s[1], s[2], s[3])) continue; } const w = g.o.doble, i = g.slot.i; if (!w) { L.put(i, g.ni); continue; } const e = g.o.matrixWorld.elements, dx = e[12] - x, dy = e[13] - y, dz = e[14] - z; if (Math.sqrt(dx * dx + dy * dy + dz * dz) * lens < w.D) L.put(i, w.a); else L.put(i + w.a, w.b); }   // near and far shapes: as aligera (js/objetos.js)
       m.mesh.visible = L.n > 0; }
     const R = this.row ??= [...this.mats.values()].filter(m => !m.mat.transparent).sort((a, b) => a.mat.id - b.mat.id), O = this.opaque ??= []; O.length = 0; for (const m of R) if (m.list.n) O.push(m); this.crew.arrange(O);
+  }
+  /** A piece kept in bunches (js/world.js, corros): the fine shape of those near by, the plain one of the others, and of those out of sight nothing. In the list of corners the fine ones come first, then what has one shape only, then the plain ones. */
+  bunches(L, c, b, x, y, z, zoom) {
+    const s = c.step, G = b.g; for (const g of G) { const q = g.x; if (g.out = !inside(q[0], q[1], q[2], q[3], q[4], q[5])) continue; const e = g.de; if (e.beat !== this.turn) { e.beat = this.turn; if (e.half >= 0) e.on = !!(s.near >> e.half & 1); else { const p = e.x, dx = Math.max(p[0] - x, 0, x - p[3]), dy = Math.max(p[1] - y, 0, y - p[4]), dz = Math.max(p[2] - z, 0, z - p[5]); e.on = Math.sqrt(dx * dx + dy * dy + dz * dz) * zoom < (s.set ? s.far : Math.min(e.D, s.far)) + (e.on ? 0.7 : 0); } } if (e.on) L.put(c.i + g.n[0], g.n[1]); }
+    L.put(c.i + b.at[0][0], b.o); for (const g of G) if (!g.out && !g.de.on) L.put(c.i + g.f[0], g.f[1]);
   }
   /** The pieces whose shadow can fall in the map of this light. */
   shade(light) {
