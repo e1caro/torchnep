@@ -133,7 +133,7 @@ const D = { ready: false, parts: new Map(), clips: {}, moves: {}, rig: {}, mats:
 const BASE = new URL('../assets/people/', import.meta.url);
 /** Of these passers-by, the ones already loaded: all of them on a computer, a few on a phone (o.folk). */
 const here = (L, s) => { const H = L.filter(i => D.parts.has(`b_${s}${i}`) && D.parts.has(`h_${s}${i}`)); return H.length || L === DARK[s] ? (H.length ? H : L) : here(DARK[s], s); };
-const OTRO = { rocio: [34] };          // seeds beyond the first four for which somebody of a name has another body
+const OTRO = { rocio: [34], vecina: [75] };          // seeds beyond the first four for which somebody of a name has another body
 function partsOf(kinds, few = 0, turn = 0) {
   const P = new Set(), add = d => { if (d.head !== 'nadie') P.add('h_' + d.head); P.add('b_' + d.body); for (const [e] of d.extra || []) P.add('a_' + e); };
   for (const k of kinds) if (k === 'folk') for (const s of ['f', 'm']) for (const i of few ? Array.from({ length: few }, (_, j) => DARK[s][(turn * 3 + j * 2) % DARK[s].length]) : [...DARK[s], ...FAIR[s]]) P.add(`h_${s}${i}`).add(`b_${s}${i}`); else for (const s of [...Array(k === 'familiar' ? 42 : 4).keys(), ...(OTRO[k] ?? [])]) add(CAST[k]({ seed: s }));
