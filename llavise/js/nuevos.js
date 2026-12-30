@@ -76,6 +76,7 @@ export const vestidos = H => ({
   blancowhite(K, o) { H.spectacles(K, 0x8c8f92, null, { s: 0.92 }); if ((o?.seed ?? 1) % 2) K.carry = 'mango'; },      // an odd seed has the umbrella in the hand (ch05b), an even one nothing
   // Carmen at the station: all she wears is sewn, and she has neither fan nor flower
   carmen() {},
+  taquillero() {},
   // Monipodio, as the book has him: the shirt open and a wood of hair in the opening, a cloak of baize nearly to the feet, a hat of the underworld, wide in the brim and like a bell above, and across him a baldric with a sword short and broad
   monipodio(K) { const { W, sph, cyl, tor, rbox, HIDE, D } = H, y = v => K.y(v), sewn = !!K.ropa?.has('camisa'), LIN = { c: 0xc4b896, t: 'burlap', r: 0.95 }, IRON = { c: 0x9a958a, r: 0.40, m: 0.8 }, top = y(1.60), end = y(1.19), half = v => 0.066 * (1 - v ** 1.7) + 0.003;
     const reach = (a, h) => mix(max(K.R(a, h), K.atop(a, h)), 0.048, smooth(y(1.53), y(1.60), h)), front = (x, h, off) => { let a = 0; for (let i = 0; i < 6; i++) a = Math.asin(max(-0.9, min(0.9, x / (reach(a, h) + off)))); return K.on(a, h, off + reach(a, h) - K.R(a, h)); };       // over the shirt, and at the top into the neck
