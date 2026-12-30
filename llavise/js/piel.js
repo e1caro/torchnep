@@ -60,7 +60,7 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	if ( hairK > 0.01 ) {
 		float tl = dot( hairT, Ld ), sl = sqrt( max( 1.0 - tl * tl, 0.0 ) ), a = dot( normalize( hairT + smoothN * ( 0.07 + 0.10 * ( strand - 0.5 ) ) ), hv ), b = dot( normalize( hairT - smoothN * ( 0.17 - 0.12 * ( strand - 0.5 ) ) ), hv ), lit = smoothstep( -0.25, 0.35, sNL ) * oc, sp = 0.18 + 1.25 * strand * strand;
 		reflectedLight.directSpecular += Lc * hairK * HAIRSHINE * lit * sp * ( 0.075 * pow( max( 1.0 - a * a, 1e-4 ), 95.0 ) + ( material.diffuseColor * 1.35 + 0.006 ) * hairL * pow( max( 1.0 - b * b, 1e-4 ), 20.0 ) );
-		float back = saturate( dot( - geometryViewDir, Ld ) ); reflectedLight.directDiffuse += Lc * hairK * sqrt( max( material.diffuseColor, vec3( 1e-5 ) ) ) * hairL * pow( back, 7.0 ) * 0.16 * sl * smoothstep( 0.25, 0.9, aoV ) * strand;
+		float back = saturate( dot( - geometryViewDir, Ld ) ); reflectedLight.directDiffuse += Lc * hairK * mix( sqrt( max( material.diffuseColor, vec3( 1e-5 ) ) ), material.diffuseColor * 2.0, castaK ) * hairL * pow( back, 7.0 ) * 0.16 * sl * smoothstep( 0.25, 0.9, aoV ) * strand;
 		dif = mix( dif, vec3( mix( sl * smoothstep( -0.35, 0.5, sNL ), saturate( ( sNL + 0.3 ) / 1.3 ), 0.6 ) * oc ), 0.85 * hairK ); esp *= 1.0 - 0.85 * hairK;
 	}
 	if ( fuzzK > 0.01 ) {
@@ -77,7 +77,9 @@ const TRES = THREE.ShaderChunk.lights_physical_pars_fragment, OWN = `
 	if ( fuzzK > 0.01 ) { float g = 1.0 - nv; float wr = saturate( ( nl + telaK.w ) / ( 1.0 + telaK.w ) ); dif = mix( dif, vec3( wr * ( 0.62 + 0.38 * wr ) * oc ), fuzzK ); reflectedLight.directDiffuse += Lc * fuzzK * telaK.x * pelusaC * ( g * g * g * 0.24 * saturate( nl * 0.7 + 0.3 ) * oc ); esp *= brilloK < 0.0 ? 1.0 - 0.7 * fuzzK : brilloK; }
 	if ( bandaK > 0.01 ) reflectedLight.directSpecular += bandaK * Lc * dotNL * 0.8 * pow4( saturate( dot( geometryViewDir, Ld ) ) );
 #endif
+	esp *= 1.0 - 0.9 * castaK;   // the plain film of shine, seen from the side, was the grey patch on dark hair
 	reflectedLight.directSpecular += dotNL * oc * esp * Lc * BRDF_GGX( Ld, geometryViewDir, geometryNormal, material );
+	if ( peloK > 0.01 ) dif /= 1.0 + 0.35 * peloK * dif * max( Lc.r, max( Lc.g, Lc.b ) );   // a lamp just over it does not bleach dark hair
 	reflectedLight.directDiffuse += dif * Lc * BRDF_Lambert( material.diffuseColor );
 `, put = (s, a, b) => { if (!s.includes(a)) console.warn('piel: this three.js has other lighting code:', a.slice(0, 60)); return s.replace(a, () => b); };
 let LIT = TRES.replace(/\tfloat dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s*vec3 irradiance = dotNL \* directLight\.color;[\s\S]*?reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/, () => OWN);
@@ -93,17 +95,18 @@ LIT = put(LIT, 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( mat
 #endif
 	if ( eyeK > 0.5 ) { vec3 R = reflect( - geometryViewDir, geometryNormal ); reflectedLight.indirectSpecular += irradiance * ( 1.6 * smoothstep( 0.955, 0.985, dot( R, normalize( vec3( -0.38, 0.50, 0.78 ) ) ) ) ); }`);
 LIT = put(LIT, 'vec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;', `vec3 cosineWeightedIrradiance = suelo( irradiance ) * RECIPROCAL_PI * ambPiel( irradiance, vec3( 0.24, 0.14, 0.09 ) );
-	if ( hairK > 0.01 ) { vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.35 + geometryViewDir ); float ha = dot( normalize( hairT + smoothN * 0.12 ), up ), hb = dot( normalize( hairT - smoothN * 0.35 ), up ); reflectedLight.indirectSpecular += irradiance * hairK * HAIRSHINE * RECIPROCAL_PI * ( 0.25 + 1.5 * strand * strand ) * ( vec3( 0.08, 0.070, 0.062 ) * pow( max( 1.0 - ha * ha, 1e-4 ), 12.0 ) + material.diffuseColor * 2.6 * hairL * pow( max( 1.0 - hb * hb, 1e-4 ), 5.0 ) ); }
+	if ( hairK > 0.01 ) { vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.35 + geometryViewDir ); float ha = dot( normalize( hairT + smoothN * 0.12 ), up ), hb = dot( normalize( hairT - smoothN * 0.35 ), up ); reflectedLight.indirectSpecular += irradiance * hairK * HAIRSHINE * RECIPROCAL_PI * ( 0.25 + 1.5 * strand * strand ) * ( mix( vec3( 0.08, 0.070, 0.062 ), material.diffuseColor * 2.0 + 0.012, castaK ) * pow( max( 1.0 - ha * ha, 1e-4 ), 12.0 ) + material.diffuseColor * 2.6 * hairL * pow( max( 1.0 - hb * hb, 1e-4 ), 5.0 ) ); }
 `);
 // what all of that needs: before it in the shader
 const LUZ = `
 varying vec4 vSo; varying float vDobla; uniform vec4 uTela; uniform float uBanda;
-float castaK = 0.0 /* painted hair and the haircuts of the street: brown and black stay so under a blue sky */, skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
+float castaK = 0.0 /* painted hair and the haircuts of the street: brown and black stay so under a blue sky */, skinK = 0.0, fuzzK = 0.0, eyeK = 0.0, hairK = 0.0, peloK = 0.0, oilK = 0.0, thinK = 0.0, inK = 0.0, strand = 0.5; vec3 smoothN = vec3( 0.0, 0.0, 1.0 ), hairT = vec3( 0.0, 1.0, 0.0 ), hairL = vec3( 1.0 );
 float aoV = 1.0, curvK = 1.0, poroK = 1.0, bandaK = 0.0, irisK = 0.0, brilloK = -1.0; vec3 bentN = vec3( 0.0, 0.0, 1.0 ), pelusaC = vec3( 0.0 ), irisN = vec3( 0.0, 0.0, 1.0 ); vec4 telaK = vec4( 0.6, 0.55, 0.0, 0.15 );
 // how much of a lamp in direction L gets here: the open part of the sky seen from this point is taken for a cone around bentN
 float abierto( vec3 L ) { float ca = sqrt( max( 1.0 - aoV, 0.0 ) ), c = dot( bentN, L ); return mix( 1.0, 0.16 + 0.84 * smoothstep( ca - 0.70, ca + 0.05, c ), smoothstep( 1.0, 0.86, aoV ) ); }
 // skin under blue light: the eye takes the colour of the place for white, a camera does not
 vec3 templa( vec3 c, float k ) { float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); return mix( c, l * vec3( 1.22, 0.97, 0.79 ), k * max( clamp( 0.20 + 0.95 * ( 1.0 - c.r / max( c.b, 1e-4 ) ), 0.0, 0.86 ), clamp( 0.60 * ( 1.0 - c.b / max( c.r, 1e-4 ) ), 0.0, 0.40 ) * smoothstep( 4.0, 9.0, c.r ) ) ); }   // neither blue under the moon nor orange in the sun; the warmth of a lamp stays
+vec3 moreno( vec3 c ) { float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ), d = smoothstep( 0.20, 0.05, l ); castaK = peloK = d; return mix( c, 0.45 * c * c / max( l, 1e-4 ), d ); }   // dark hair swallows light: what does come back is deeper and browner than the picture, and no blue lamp or sky turns it grey. White hair takes the colour of the night
 float abajoK = 0.0; vec3 suelo( vec3 c ) { return mix( c, vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), abajoK ); }   // what the ground of a sunny street throws back is ochre: on skin that looks down (lids, under the brow and the jaw) it read as orange paint
 vec3 ambPiel( vec3 c, vec3 up ) { return mix( vec3( 1.0 ), mix( vec3( 0.72 ), 1.0 + up, smoothstep( 1.3, 0.4, max( c.r, max( c.g, c.b ) ) ) ), skinK ); }   // light from everywhere: in the dark it helps a face, by day it only flattens it
 vec3 tinte( float s ) { return skinK > 0.01 ? mix( vec3( s ), pow( vec3( max( s, 1e-4 ) ), vec3( 0.55, 0.95, 1.05 ) ), skinK ) : vec3( s ); }   // the edge of a shadow on skin is red
@@ -133,9 +136,7 @@ const OJO = `
 	vec3 ao3 = av + ( av - av * av ) * 0.6 * material.diffuseColor; float so = av;
 #endif
 	reflectedLight.indirectDiffuse *= ao3; totalEmissiveRadiance *= mix( vec3( 1.0 ), ao3, apagaK ); reflectedLight.indirectSpecular *= poroK * so;
-#ifdef SECO
-	reflectedLight.indirectSpecular = 0.4 * templa( reflectedLight.indirectSpecular, 1.0 );   // the sky on a head of dark hair made it grey
-#endif
+	if ( castaK > 0.01 ) reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, 0.4 * templa( reflectedLight.indirectSpecular, 1.0 ), castaK );   // the sky on a head of dark hair made it grey
 }
 `;
 
@@ -212,7 +213,7 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
       #ifdef USE_ROUGHNESSMAP
       hairK = texelRoughness.r * ( 1.0 - eyeK ) * ( 1.0 - mouthK );
       #endif
-      skinK = ( 1.0 - eyeK ) * ( 1.0 - mouthK ) * ( 1.0 - hairK ); roughnessFactor = mix( roughnessFactor, 0.75, hairK ); if ( hairK > 0.05 ) { float st = vn( vec3( fu.x * 520.0, fu.y * 26.0, 4.0 ) ) , lk = vn( vec3( fu.x * 90.0, fu.y * 7.0, 8.0 ) ); strand = st * 0.55 + lk * 0.45; diffuseColor.rgb *= mix( 1.0, 0.62 + 0.75 * strand, hairK ); normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0003, -0.0005, 0.0005 ) * hairK, faceDirection ); }
+      skinK = ( 1.0 - eyeK ) * ( 1.0 - mouthK ) * ( 1.0 - hairK ); roughnessFactor = mix( roughnessFactor, 0.75, hairK ); if ( hairK > 0.05 ) { float st = vn( vec3( fu.x * 520.0, fu.y * 26.0, 4.0 ) ) , lk = vn( vec3( fu.x * 90.0, fu.y * 7.0, 8.0 ) ); strand = st * 0.55 + lk * 0.45; diffuseColor.rgb *= mix( 1.0, 0.62 + 0.75 * strand, hairK ); castaK = hairK * smoothstep( 0.20, 0.05, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ); normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0003, -0.0005, 0.0005 ) * hairK, faceDirection ); }
       if ( skinK > 0.0 ) { vec2 g = vec2( ( fu.x - 0.49 ) / 0.05, 0.0 ); float mid = exp( - g.x * g.x ), cheek = exp( - pow( ( abs( fu.x - 0.49 ) - 0.085 ) / 0.04, 2.0 ) - pow( ( fu.y - 0.325 ) / 0.03, 2.0 ) ); oilK = max( mid * smoothstep( 0.13, 0.19, fu.y ) * smoothstep( 0.375, 0.35, fu.y ), 0.08 * cheek ); float under = exp( - pow( ( abs( fu.x - 0.49 ) - 0.085 ) / 0.05, 2.0 ) - pow( ( fu.y - 0.305 ) / 0.022, 2.0 ) ); roughnessFactor = mix( roughnessFactor, max( roughnessFactor, 0.72 ), under ); float lip = smoothstep( 1.0, 0.75, length( ( fu - vec2( 0.49, 0.405 ) ) / vec2( 0.045, 0.021 ) ) );
         roughnessFactor = clamp( roughnessFactor, 0.36, 0.62 ) * ( 1.0 - 0.2 * oilK ) * ( 1.0 - 0.3 * lip ) + 0.05; thinK = smoothstep( 0.068, 0.082, abs( vBp.x ) ) * smoothstep( 0.02, 0.0, abs( vBp.z ) - 0.05 ) * step( 1.5, vBp.y ) + 0.35 * smoothstep( 0.022, 0.012, length( fu - vec2( 0.49, 0.345 ) ) ); curvK += 3.6 * min( thinK * 1.6, 1.0 ) + 1.6 * lip;
         poroK = mix( 0.52 + 0.56 * texture2D( uDet, fu * 30.0 ).g, 1.0, 0.8 * lip ); normal = bumpN( normal, detH( fu * 30.0, vec4( 0.0, 1.0, 0.0, 0.0 ) ) * 0.00013 * ( 1.0 - lip ), faceDirection ); float bl = vn( vBp * 60.0 ) - 0.5, br = vn( vBp * 21.0 ) - 0.5; float sl = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( sl ) * vec3( 1.06, 0.99, 0.95 ), 0.10 ); diffuseColor.gb = mix( diffuseColor.gb, max( diffuseColor.gb, diffuseColor.r * vec2( 0.47, 0.28 ) ), 0.8 * ( 1.0 - lip ) ); diffuseColor.rgb *= 1.0 + vec3( 0.03, 0.06, 0.07 ) * bl + vec3( 0.02, 0.05, 0.06 ) * br; }
@@ -221,14 +222,12 @@ export function surface(m, kind, extra) { // kind: head | rostro (js/rostro.js) 
         roughnessFactor = 0.045; diffuseColor.rgb *= 1.0 + 1.1 * smoothstep( 1.0, 0.8, r ) * smoothstep( 0.30, 0.45, r ) * smoothstep( -0.5, 0.9, e.y ); diffuseColor.rgb *= mix( vec3( 1.12 ), vec3( 0.88, 0.82, 0.79 ) * mix( 1.0, 0.3, smoothstep( 1.7, 4.0, r ) ), smoothstep( 0.92, 1.08, r ) ) * ( 1.0 - 0.5 * exp( - pow( ( r - 1.0 ) / 0.17, 2.0 ) ) ) * mix( 0.55, 1.0, smoothstep( -2.2, -0.35, e.y ) ); float h = 0.0017 * exp( -0.55 * r * r ); normal = bumpN( smoothN, clamp( vec2( dFdx( h ), dFdy( h ) ), -0.0006, 0.0006 ), faceDirection ); { float il = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, il * vec3( 1.62, 0.90, 0.42 ), IRIS * smoothstep( 1.05, 0.9, r ) ); } totalEmissiveRadiance += uGlow * vec3( 1.0, 0.42, 0.08 ) * 3.0 * smoothstep( 1.4, 0.3, r ); }
       if ( mouthK > 0.5 ) { inK = 1.0; roughnessFactor = 0.42; diffuseColor.rgb *= vec3( 2.1, 1.7, 1.5 ); }`,
     hair: `hairK = 1.0; roughnessFactor = 0.7;
-      #ifdef SECO
-      castaK = 1.0;
-      #endif
       #ifdef LOCKS
       { float tl = length( vHd ); if ( tl > 1e-6 ) hairT = vHd / tl; } strand = clamp( dot( diffuseColor.rgb, vec3( 0.333 ) ) / LOCKS, 0.0, 1.0 ); diffuseColor.rgb *= vec3( 0.62, 0.55, 0.50 ); normal = normalize( mix( smoothN, normal, 0.25 ) );
       #else
       float st = vn( vec3( ( vBp.x + vBp.y * 0.12 ) * 1500.0, vBp.y * 22.0, vBp.z * 1500.0 ) ), lk = vn( vBp * vec3( 70.0, 8.0, 70.0 ) ); strand = st * 0.6 + lk * 0.4; diffuseColor.rgb = diffuseColor.rgb * ( 0.45 + 0.8 * st + 0.35 * lk ) + vec3( 0.0065, 0.0045, 0.0035 ) * st; normal = bumpN( normal, clamp( vec2( dFdx( st ), dFdy( st ) ) * 0.0004, -0.0006, 0.0006 ), faceDirection );
       #endif
+      diffuseColor.rgb = moreno( diffuseColor.rgb );
 `,
     body: `
       #ifdef DENSE
