@@ -55,8 +55,10 @@ export const regadera = () => { const k = half() ? 14 : 34, L = [], add = (g, x 
   add(skin(3, half() ? 8 : 20, (u, v) => { const a = lerp(-PI / 2, PI / 2, u), r = 0.083 * v; return [sin(a) * r, 0.0045 * (1 - v * v), cos(a) * r, u * 0.2, v * 0.1]; }, true), 0, -0.058, 0.06); add(cord(flow([[0, -0.225, 0.14], [0, -0.19, 0.185], [0, -0.1, 0.262], [0, -0.022, 0.348]], half() ? 2 : 6), 0.0165, half() ? 7 : 16, { up: [1, 0, 0], taper: t => 1.35 - 0.6 * t })); add(lathe([[0.012, -0.012], [0.0135, 0], [0.026, 0.02], [0.044, 0.038], [0.0465, 0.042], [0.045, 0.046], [0.03, 0.05], [0.0005, 0.052]], k, { sub: half() ? 1 : 2 }), 0, -0.024, 0.346, 0.8); add(cord([[0, -0.075, 0.138], [0, -0.07, 0.29]], 0.0042, half() ? 4 : 7, { up: [1, 0, 0] }));
   add(cord(flow([[0, -0.062, -0.022], [0, -0.02, -0.018], [0, 0.004, 0.02], [0, 0.008, 0.06], [0, 0.002, 0.1], [0, -0.03, 0.134], [0, -0.062, 0.142]], half() ? 2 : 5), 0.0095, half() ? 5 : 10, { up: [1, 0, 0] })); add(cord(flow([[0, -0.08, -0.024], [0, -0.075, -0.07], [0, -0.12, -0.096], [0, -0.18, -0.08], [0, -0.215, -0.034]], half() ? 2 : 5), 0.0085, half() ? 5 : 10, { up: [1, 0, 0] })); return L; };
 
-/** M: the materials; Build: the builder of js/props.js. */
-export function aperos(M, Build) {
+/** Where the made pigeon's head turns, in the middle of its neck (tools/materiales/enseres5). */
+const CUELLO = [-0.0015, 0.159, 0.0644];
+/** M: the materials; Build: the builder of js/props.js; OB: the ready shapes. */
+export function aperos(M, Build, OB) {
   let cara = null; const P = {}, tint = (b, g, hex, cell, ...at) => b.add(paper(false), dress(g, hex, cell), ...at), gloss = (b, g, hex, ...at) => b.add(paper(true), dress(g, hex, 'liso'), ...at);
 
   /** A tower clock, 0.98 of radius, facing +Z: moulded bronze, painted face, two hands (children 'horaria' and 'minutera', turned by whoever has them). */
@@ -133,6 +135,7 @@ export function aperos(M, Build) {
   };
   /** A town pigeon, settled. Its head is a child (userData.cabeza) that whoever has it turns in jerks. */
   P.paloma = () => {
+    if (OB.has('palomaCuerpo')) { const G = new THREE.Group(), b = new Build(), h = new Build(), [x, y, z] = CUELLO; OB.put(b, 'palomaCuerpo'); OB.put(h, 'palomaCabeza', -x, -y, -z); const cuerpo = b.group('cuerpo'), cab = h.group('cabeza'); cab.position.set(x, y, z); G.name = 'paloma'; G.add(cuerpo, cab); G.traverse(o => { if (o.isMesh) o.castShadow = true; }); G.userData = { ...cuerpo.userData, cabeza: cab }; return G; }   // from the sheet enseres5: the neck of the head goes down over that of the body
     const G = new THREE.Group(), n = pick(8, 14, 34), col = (g, f) => { dress(g, 0xffffff, 'fibra'); const p = g.attributes.position, C = g.attributes.color, c = new THREE.Color(); for (let i = 0; i < p.count; i++) { c.set(f(p.getX(i), p.getY(i), p.getZ(i))); C.setXYZ(i, c.r, c.g, c.b); } return g; };
     const S = [[-0.128, 0.064, 0.017, 0.009], [-0.1, 0.069, 0.03, 0.022], [-0.055, 0.075, 0.049, 0.043], [-0.005, 0.078, 0.057, 0.054], [0.035, 0.086, 0.053, 0.055], [0.062, 0.104, 0.041, 0.043], [0.076, 0.128, 0.028, 0.029], [0.082, 0.15, 0.0215, 0.022], [0.084, 0.166, 0.019, 0.019]], c = [0, 1, 2, 3].map(q => new THREE.CatmullRomCurve3(S.map((s, i) => new THREE.Vector3(s[q], i, 0)))), at = (q, t) => c[q].getPoint(clamp(t)).x, dir = t => { const e = 0.01, z = at(0, t + e) - at(0, t - e), y = at(1, t + e) - at(1, t - e), l = Math.hypot(z, y) || 1; return [z / l, y / l]; };
     const b = new Build(), mat = paper(false), body = skin(pick(8, 12, 34), n, (u, v) => { const a = u * TAU, [dz, dy] = dir(v), rx = at(2, v), ry = at(3, v); return [sin(a) * rx, at(1, v) + cos(a) * ry * dz, at(0, v) - cos(a) * ry * dy, u * 0.3, v * 0.3]; }, true); b.add(mat, col(body, (x, y, z) => z > 0.03 && y > 0.098 ? (sin(x * 160 + y * 90) > 0.1 ? 0x3f6b5c : 0x6a5478) : z < -0.06 ? 0xb9bec3 : 0x858c96));
