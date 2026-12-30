@@ -17,10 +17,10 @@ export const cuenta = { looks: 0, ms: 0, points: 0 };
 
 function taller(renderer) {
   if (R) return R; const gl = renderer.getContext(), ok = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'), small = renderer.capabilities.maxTextureSize < 8192 || matchMedia?.('(pointer: coarse)').matches;
-  R = { ok: !!ok, side: 4, turns: small ? 3 : 6, px: small ? 1024 : 2048 }; if (!ok) return R; const n = R.side * R.side * R.turns, U = () => ({ centro: { value: new THREE.Vector3() }, radio: { value: 1 }, primera: { value: 0 }, cuantas: { value: n }, lado: { value: R.side } });
+  R = { ok: !!ok, side: 4, turns: small ? 3 : 6, px: small ? 1024 : 2048, cap: small ? 4e5 : 14e5 /* triangles into the depth map in one picture */ }; if (!ok) return R; const n = R.side * R.side * R.turns, U = () => ({ centro: { value: new THREE.Vector3() }, radio: { value: 1 }, primera: { value: 0 }, cuantas: { value: n }, lado: { value: R.side } });
   const depth = new THREE.DepthTexture(R.px, R.px, THREE.UnsignedIntType); depth.minFilter = depth.magFilter = THREE.NearestFilter; R.depthRT = null; R.mkDepth = () => R.depthRT ??= new THREE.WebGLRenderTarget(R.px, R.px, { depthTexture: depth, generateMipmaps: false });
-  R.hondo = new THREE.ShaderMaterial({ name: 'sombra-hondo', side: THREE.DoubleSide, colorWrite: false, uniforms: { ...U(), ralo: { value: 0 }, brazos: { value: new THREE.Vector4(-1, -1, -1, -1) }, fuera: { value: new Float32Array(8).fill(-1) } }, vertexShader: DIR + `attribute vec4 skinIndex; uniform float ralo, fuera[ 8 ]; uniform vec4 brazos; varying vec2 vQ;
-    void main() { int i = gl_InstanceID; vec3 d = dir( saltada( i ) ), t, b; marco( d, t, b ); vec3 p = ( position - centro ) / radio; vQ = vec2( dot( p, t ), dot( p, b ) ); vec2 c = vec2( float( i % ${R.side} ), float( i / ${R.side} ) ); gl_Position = vec4( ( c + 0.5 + ${HALF} * vQ ) / lado * 2.0 - 1.0, - dot( p, d ) * 0.98, 1.0 );
+  R.hondo = new THREE.ShaderMaterial({ name: 'sombra-hondo', side: THREE.DoubleSide, colorWrite: false, uniforms: { ...U(), salto: { value: 0 }, ralo: { value: 0 }, brazos: { value: new THREE.Vector4(-1, -1, -1, -1) }, fuera: { value: new Float32Array(8).fill(-1) } }, vertexShader: DIR + `attribute vec4 skinIndex; uniform int salto; uniform float ralo, fuera[ 8 ]; uniform vec4 brazos; varying vec2 vQ;
+    void main() { int i = gl_InstanceID + salto; vec3 d = dir( saltada( i ) ), t, b; marco( d, t, b ); vec3 p = ( position - centro ) / radio; vQ = vec2( dot( p, t ), dot( p, b ) ); vec2 c = vec2( float( i % ${R.side} ), float( i / ${R.side} ) ); gl_Position = vec4( ( c + 0.5 + ${HALF} * vQ ) / lado * 2.0 - 1.0, - dot( p, d ) * 0.98, 1.0 );
       bool no = ralo > 0.5 && ( i & 1 ) == 1; for ( int k = 0; k < 8; k ++ ) if ( abs( fuera[ k ] - skinIndex.x ) < 0.5 ) no = true; if ( ( skinIndex.x > brazos.x && skinIndex.x < brazos.y ) || ( skinIndex.x > brazos.z && skinIndex.x < brazos.w ) ) no = true; if ( no ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); }`, fragmentShader: 'varying vec2 vQ; void main() { if ( max( abs( vQ.x ), abs( vQ.y ) ) > 1.02 ) discard; gl_FragColor = vec4( 1.0 ); }' });
   R.suma = new THREE.ShaderMaterial({ name: 'sombra-suma', depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     uniforms: { ...U(), fuera: { value: new Float32Array(8).fill(-1) }, hondo: { value: depth }, desde: { value: 0 }, talla: { value: new THREE.Vector2(1, 1) }, vueltas: { value: R.turns } }, vertexShader: DIR + `precision highp sampler2D; uniform sampler2D hondo; uniform vec2 talla; uniform float desde, vueltas, fuera[ 8 ]; attribute vec4 skinIndex; varying vec4 vO;
@@ -54,7 +54,7 @@ function guarda(L, src, data) {
   const had = g.attributes.sombra; if (had && had.array.length === data.length) { had.array.set(data); had.needsUpdate = true; } else g.setAttribute('sombra', new THREE.BufferAttribute(data.slice(), 4, true)); L.geos.set(src, g);
 }
 
-// One person, a turn (sixteen directions) for each next().
+// One person. A turn is sixteen directions, seen twice (with the arms, without them): two and a half million triangles for the densest, so it goes in steps, and each next() does as many as fit under the cap, and never more than one turn.
 function* una(r, L) {
   const T = taller(r), src = [...new Set(L.src)], names = src.map(g => L.names[L.src.indexOf(g)]), c = new THREE.Vector3(0, 0.98, 0), rad = 1.14; let n = 0; const count = src.map(g => g.attributes.position.count), at = count.map(k => { const a = n; n += k; return a; }), W = 512, H = Math.max(1, Math.ceil(n / W)), near = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
   const A = new THREE.WebGLRenderTarget(W, H, { ...near, type: THREE.HalfFloatType }), B = new THREE.WebGLRenderTarget(W, H, near), S = T.S, draws = [], points = [], per = T.side * T.side; let arms = true;
@@ -65,8 +65,12 @@ function* una(r, L) {
     const p = new THREE.Points(prestada(g, THREE.BufferGeometry, false), T.suma); p.frustumCulled = false; p.name = names[i]; p.onBeforeRender = () => { T.suma.uniforms.desde.value = at[i]; const F = T.suma.uniforms.fuera.value; F.fill(-1); if (names[i] === 'props') L.without.slice(0, 8).forEach((b, k) => { F[k] = b; }); T.suma.uniformsNeedUpdate = true; }; points.push(p); });
   const hang = points.filter(p => p.name === 'props'), rest = points.filter(p => p.name !== 'props');
   try {
-    for (let k = 0; k < T.turns; k++) { if (L.gone) { A.dispose(); B.dispose(); return null; } on(() => { const D = T.mkDepth(); for (const m of [T.hondo, T.suma]) { m.uniforms.centro.value.copy(c); m.uniforms.radio.value = rad; m.uniforms.primera.value = k * per * 7; } T.suma.uniforms.talla.value.set(W, H); if (!k) { r.setRenderTarget(A); r.clear(true, false, false); }
-        for (const who of [rest, hang]) if (who.length) { arms = who === rest; r.setRenderTarget(D); r.clear(false, true, false); draw(draws, D); draw(who, A); } }); yield; }
+    const corners = draws.reduce((n, m) => { const g = m.geometry; return n + Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count); }, 0) / 3; let spent = 0, seen = 0, k = 0; const pieces = Math.min(8, 2 ** Math.max(0, Math.ceil(Math.log2(corners * per / T.cap))));
+    const ready = () => { for (const m of [T.hondo, T.suma]) { m.uniforms.centro.value.copy(c); m.uniforms.radio.value = rad; m.uniforms.primera.value = k * per * 7; } T.suma.uniforms.talla.value.set(W, H); };
+    on(() => { r.setRenderTarget(A); r.clear(true, false, false); });
+    for (; k < T.turns; k++) for (const who of [rest, hang]) { if (!who.length) continue;
+      for (let q = 0; q < pieces; q++) { const cost = corners * per / pieces; if (spent && (spent + cost > T.cap || seen >= 2)) { spent = seen = 0; yield; if (L.gone) { A.dispose(); B.dispose(); return null; } } spent += cost;
+        on(() => { const D = T.mkDepth(); ready(); arms = who === rest; T.hondo.uniforms.salto.value = q * per / pieces; for (const m of draws) m.geometry.instanceCount = per / pieces; if (!q) { r.setRenderTarget(D); r.clear(false, true, false); } draw(draws, D); if (q === pieces - 1) { draw(who, A); seen++; } }); } }
     on(() => { T.cierra.uniforms.t.value = A.texture; draw([T.quad], B); });
   } finally { for (const m of [...draws, ...points]) devuelve(m.geometry); }
   const px = new Uint8Array(W * H * 4); cuenta.looks++; cuenta.points += n;
@@ -74,6 +78,12 @@ function* una(r, L) {
   return back.then(() => { const D = src.map((g, i) => { const m = count[i], o = new Int8Array(m * 4); for (let j = 0, k = at[i] * 4; j < m * 4; j += 4, k += 4) { o[j] = px[k] - 128; o[j + 1] = px[k + 1] - 128; o[j + 2] = px[k + 2] - 128; o[j + 3] = px[k + 3] >> 1; } return o; }); HECHO.set(L.key.replace(/\++$/, ''), D); while (HECHO.size > (T.turns > 3 ? 40 : 12)) HECHO.delete(HECHO.keys().next().value); if (!L.gone) reparte(L, D); }, e => console.warn('sombra:', e?.message)).finally(() => { A.dispose(); B.dispose(); });
 }
 let NOW = null;
+/** Asks for its three shaders before anybody is dressed. The one that adds up is long, and made when the first person came it stopped the loading for a good while; asked for early, the driver makes it on the side. */
+export function prepara(renderer) {
+  const T = taller(renderer); if (!T.ok || T.asked || /[?&]sombra=0/.test(globalThis.location?.search ?? '')) return; T.asked = true; const was = renderer.getRenderTarget(), near = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }, A = new THREE.WebGLRenderTarget(4, 4, { ...near, type: THREE.HalfFloatType }), B = new THREE.WebGLRenderTarget(4, 4, near), S = new THREE.Scene(), P = [['position', 3], ['normal', 3], ['skinIndex', 4]];
+  const fill = g => { for (const [k, n] of P) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(3 * n), n)); return g; }, one = (o, to) => { S.children.length = 0; S.children.push(o); renderer.setRenderTarget(to); renderer.compile(S, T.C); };
+  const a = new THREE.Mesh(fill(new THREE.InstancedBufferGeometry()), T.hondo), b = new THREE.Points(fill(new THREE.BufferGeometry()), T.suma); try { one(a, A); one(b, A); one(T.quad, B); } catch (e) { console.warn('sombra:', e?.message); } finally { S.children.length = 0; renderer.setRenderTarget(was); a.geometry.dispose(); b.geometry.dispose(); A.dispose(); B.dispose(); }
+}
 /** Works off what was asked: a turn of one person each picture, or as much as goes into `ms` behind a loading screen (the rest follows by turns). The numbers come back a picture or two later; returns a promise for them. */
 export function cuece(renderer, ms = 0) {
   const end = performance.now() + ms;
