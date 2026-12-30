@@ -56,20 +56,20 @@ def pesos(G, F, C, baja=.576, junto=.40):
     return W
 
 
-def capa(C):
+def capa(C, E=E, tinte=None):
     """the pattern of siglo17.ferreruelo, even on both sides, with the front corners cut round: each radius a little shorter towards the front edges"""
-    G = Prenda('hermano_capa'); H = Horma(C); B = siglo17.contorno(siglo17.talle(C, H)); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); w = np.linspace(E['capa_de'], E['capa_a'], 81); q = np.stack([np.interp(w, ang, B[:, k]) for k in range(3)], 1); r = np.c_[np.sin(w), 0 * w, np.cos(w)]; N = q + r * .015 + [0, -.003, 0]; N = .5 * (N + N[::-1] * [-1, 1, 1]); ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(N, axis=0), axis=1))]; A = E['capa_corte']; r0 = ln[-1] / A; la = E['capa_l']
+    G = Prenda(E['n'] + '_capa'); H = Horma(C); B = siglo17.contorno(siglo17.talle(C, H)); ang = np.unwrap(np.arctan2(B[:, 0], B[:, 2] + .012)); w = np.linspace(E['capa_de'], E['capa_a'], 81); q = np.stack([np.interp(w, ang, B[:, k]) for k in range(3)], 1); r = np.c_[np.sin(w), 0 * w, np.cos(w)]; N = q + r * .015 + [0, -.003, 0]; N = .5 * (N + N[::-1] * [-1, 1, 1]); ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(N, axis=0), axis=1))]; A = E['capa_corte']; r0 = ln[-1] / A; la = E['capa_l']
     corto = lambda t: 1 - .030 * suave(.9, .1, np.minimum(t, A - t)) - .045 * np.clip(1 - np.minimum(t, A - t) / .075, 0, 1) ** 2; ra = r0 + la; P_ = lambda R, t: (R * np.sin(t - A / 2), -R * np.cos(t - A / 2)); t = np.r_[np.linspace(0, .14, 12), np.linspace(.2, A - .2, 31), np.linspace(A - .14, A, 12)]; k = np.sqrt(2.56 * A / 2 * (ra ** 2 - r0 ** 2) / .00036 / 10000)
     e = [('bajo', [P_(r0 + la * corto(x), x) for x in t]), ('fin', [P_(r0 + la * corto(A), A), P_(r0, A)]), ('cuello', [P_(r0, x) for x in np.linspace(A, 0, 17)]), ('frente', [P_(r0, 0), P_(r0 + la * corto(0), 0)])]
     def pon(P): R = np.hypot(*P.T); t = np.arctan2(P[:, 0], -P[:, 1]) + A / 2; n = np.stack([np.interp(np.clip(t / A, 0, 1) * ln[-1], ln, N[:, j]) for j in range(3)], 1); a = np.pi + t - A / 2; s = R - r0; return n + np.c_[np.sin(a), 0 * a, np.cos(a)] * (s * .95)[:, None] - np.array([0, 1., 0]) * (s * .31)[:, None]
     G.pieza('capa', e, pon, E['tela_capa'])
     def sujeto(G, M, X, C): i = M['W'][M['I']['capa', 'cuello']]; return i, pon(M['V'][M['I']['capa', 'cuello']]), 1.
     def encima(k_, P): R = np.hypot(*P.T) - r0; t = np.abs(np.arctan2(P[:, 0], -P[:, 1])); return .022 * np.exp(-((R - .52) / .12) ** 2) * suave(1.5, .7, t) + .006 * suave(.05, .12, R) * suave(.52, .36, R)      # over the cord at his back, over the sleeves
-    G.meta = dict(capas=['hermano_habito'], color=(.04, .035, .03), dobladillo=['bajo', 'fin', 'frente'], sujeto=[sujeto], sobre=.008, propio0=True, tope0=.012, cae=260, etapas=[dict(h=.020), dict(h=.011), dict(h=.0075)], clase='capa', orden=2, telas=[siglo17.tj(E['capa'])], pesos=pesos, niveles=[(.018 * k, .020 * k), (.045 * k, .050 * k), (.090 * k ** .5, .100 * k ** .5)], suelto=lambda B, C: suave(.13, .42, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0), encima=encima,
-        tinta=lambda k, P, X, N: (np.clip(paño(P, X, N, 1.15, .13), 0, 1), np.zeros(len(P))))
+    G.meta = dict(capas=E.get('capa_sobre', ['hermano_habito']), color=(.04, .035, .03), dobladillo=['bajo', 'fin', 'frente'], sujeto=[sujeto], sobre=.008, propio0=True, tope0=.012, cae=260, etapas=[dict(h=.020), dict(h=.011), dict(h=.0075)], clase='capa', orden=2, telas=[siglo17.tj(E['capa'])], pesos=pesos, niveles=[(.018 * k, .020 * k), (.045 * k, .050 * k), (.090 * k ** .5, .100 * k ** .5)], suelto=lambda B, C: suave(.13, .42, np.hypot(B['V'][:, 0], B['V'][:, 1]) - r0), encima=encima,
+        tinta=lambda k, P, X, N: (np.clip((tinte or (lambda *a: paño(*a, 1.15, .13)))(P, X, N), 0, 1), np.zeros(len(P))))
     b = {e: cKDTree(reparte(G.p['capa'].borde(e), 900)) for e in ('bajo', 'fin', 'frente')}
     def relieve(G, k, P): d = np.min([t.query(P)[0] for t in b.values()], 0); return .0007 * pas(d - .020) - .0006 * raya(d - .0185) - .0005 * raya(d - .0215, .0012)
-    G.meta.update(relieve=relieve, tapada=['hermano_valona'], margen=.014, cortada=True, dens=lambda k: lambda P: .62 + .38 * suave(r0 + .05, r0 + .20, np.hypot(*P.T))); return G
+    G.meta.update(relieve=relieve, tapada=[E['n'] + '_valona'], margen=.014, cortada=True, dens=lambda k: lambda P: .62 + .38 * suave(r0 + .05, r0 + .20, np.hypot(*P.T))); return G
 
 
 def valona(C):

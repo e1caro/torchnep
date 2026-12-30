@@ -2,15 +2,15 @@
 import numpy as np, siglo17, siglo19, mujeres
 from saco import *
 
-E = dict(n='fraile', pano=('lana', '6a4c30'), debajo='habito', lisa=True, vuelo_capa=4.3, largo_capa=.255)
+E = dict(n='fraile', abre=.215, pano=('lana', '6a4c30'), debajo='habito', lisa=True, vuelo_capa=4.3, largo_capa=.255)
 siglo17.TELAS['sayal2'] = dict(peso=.52, ku=1500, kv=1700, ks=230, b=(1.1e-4, 1.4e-4), mu=.55, g=.0026)     # coarse fulled wool, softer than the weaver's
 
 
 def habito(C, E=E):
-    G = Prenda(E['n'] + '_habito'); yc = E.get('cuerda', 1.03); H = Horma(C); R = saco(C, lambda y: .018 + .026 * suave(1.44, 1.20, y), bajo=.085, **(dict(cadera=yc - .02, nu=40, H=H, cae=pliegues(H, ondas=8.5, hondo=.032, abre=.105, delante=(.30, .85), medio=.30)) if E.get('pliegues') else dict(abre=.105, cadera=.95, nu=34, H=Horma(C, llena=cae_recto(C, 1.18)))), axila=1.265, hombro=.214, a=E.get('a')); M = R.manga([(0, .092), (.2, .098), (.5, .100), (.8, .104), (1, .110)], fin=.945, d=.012); R.hojas(M, 1.03); R.monta(G, 'sayal2', 'sayal2')
+    G = Prenda(E['n'] + '_habito'); yc = E.get('cuerda', 1.03); H = Horma(C); R = saco(C, lambda y: .018 + .026 * suave(1.44, 1.20, y), bajo=.085, **(dict(cadera=yc - .02, nu=40, H=H, cae=pliegues(H, ondas=8.5, hondo=.032, abre=.105, delante=(.30, .85), medio=.30)) if E.get('pliegues') else dict(abre=E.get('abre', .105), cadera=.95, nu=34, H=Horma(C, llena=cae_recto(C, 1.18)))), axila=1.265, hombro=.214, a=E.get('a')); M = R.manga([(0, .092), (.2, .098), (.5, .100), (.8, .104), (1, .110)], fin=.945, d=.012); R.hojas(M, 1.03); R.monta(G, 'sayal2', 'sayal2')
     def goma(G, M): y = M['X'][M['T']].mean(1)[:, 1]; n = np.array(list(G.p))[M['pz']]; o = np.ones((len(y), 2)); o[~np.char.startswith(n, 'manga') & (np.abs(y - yc) < .018), 0] = .78; return o   # the rope
     from hace import pesos_falda
-    G.meta = dict(capas=[], color=(.32, .22, .13), dobladillo=['bajo', 'puno', 'cuello'], propio0=True, tope0=.009, cae=240, **({'rigor': 8.} if E.get('pliegues') else {}), goma=goma, relieve=mujeres.puntadas('bajo', 'puno'), etapas=[dict(h=.019), dict(h=.012), dict(h=.0085)], clase='falda', orden=1, pesos=pesos_falda(1.00, .86), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, suave(1.16, 1.02, B['X'][:, 1]) * 0, suave(1.00, .78, B['X'][:, 1])), telas=[siglo17.tj(E['pano'])], niveles=[(.019, .028), (.048, .068), (.095, .130)]); return G
+    G.meta = dict(capas=[], color=(.32, .22, .13), dobladillo=['bajo', 'puno', 'cuello'], propio0=True, tope0=.009, cae=240, **({'rigor': 8.} if E.get('pliegues') else {}), goma=goma, relieve=mujeres.puntadas('bajo', 'puno'), etapas=[dict(h=.019), dict(h=.012), dict(h=.0085)], clase='falda', orden=1, pesos=pesos_falda(1.00, .86), suelto=lambda B, C: np.where(np.char.find(B['p'].astype(str), 'manga') >= 0, suave(1.16, 1.02, B['X'][:, 1]) * 0, suave(1.00, .78, B['X'][:, 1])), telas=[siglo17.tj(E['pano'])], niveles=[(.0235, .034), (.048, .068), (.095, .130)]); return G
 
 
 def esclavina(C, E=E): return siglo19.esclavina(C, E)

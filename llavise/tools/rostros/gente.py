@@ -822,7 +822,7 @@ who('borrow', hoy='m5', cuello='calle', peluca=True, calma=.7, azar=(35, .85), m
     piel=dict(marcas=[(-26, -47, 1.5, .8)], foto=('m12', 'm8'), grano=.9, tono=(.490, .335, .255), rojo=2.4, ojeras=.7, manchado=1.1, lunares=5, pecas=(220, .35), sol=.3, labios=(.360, .150, .128), labio_k=.66, venas=.6, seco=.0, basto=.5, iris=(.040, .024, .011), ojo_rojo=.5, poros=.05, poro=.16, dientes=(.68, .60, .47),
         barba=dict(color=(.090, .064, .046), fondo=(.330, .232, .182), k=.3, largo=.5, n=6000, grueso=.65),
         cejas=dict(linea=[(8.5, 12.5), (18, 15.5), (30, 18.5), (42, 18.5), (53, 14), (61, 7.5)], alto=9.4, n=880, largo=9.2, color=(.046, .034, .026), sombra=.48, dentro=.65, grueso=.92, fuerza=1.),
-        pelo=dict(color=(.560, .540, .500), linea=([0, 14, 30, 44, 55, 63], [74, 73, 67, 54, 39, 16]), patilla=(-44, 13), nuca=-97, k=.86)))
+        pelo=dict(color=(.560, .470, .340), linea=([0, 14, 30, 44, 55, 63], [74, 73, 67, 54, 39, 16]), patilla=(-44, 13), nuca=-97, k=.86)))
 
 # El Yoni, of eighty-four, with the loro on his shoulder, twenty: thin as a cat, a broken eyebrow, the first moustache he ever had and will not shave, a tooth of his own grin.
 who('yoni', hoy='m0', cuello='calle', peluca=True, calma=.5, azar=(45, .8), most=0, solo_pintado=True, sex=-.25, lean={0: (-.7, 7), 1: (-.9, 8), 2: (-1.6, 9)}, lam=11, neck=.86, eye=1.03, lids=(2.2, .2), crook=2.0,
