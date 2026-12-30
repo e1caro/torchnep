@@ -114,7 +114,13 @@ Al Tieso se le mueve algo en la cara. En otro sería una sonrisa. En él es una 
 Tieso: Buenos días, doña Esperanza. No lo diga usté mu alto, que se gasta.
 { fin_tieso: Tieso: Sus llaves. Con la venia, se las enseño, pa que vea que las tengo limpias. # sfx:key_jingle | Tieso: Le guardo el recibo. Por el otro lao, sirve. }
 { fin_tieso: Espe: Quédeselas. Me dijo usté algo que no fuera a recuperar, y yo cumplo. | Espe: Y yo le guardo a usté el sitio. }
-{ extramuros == "blanco": Tieso: Esta mañana subió uno de levita, preguntando en inglés por la calle Jamerdana. Nació en ella. Le he dejao el felpudo un rato. }
+{ extramuros:
+- "blanco":
+    Tieso: Esta mañana subió uno de levita, preguntando en inglés por la calle Jamerdana. Nació en ella. Le he dejao el felpudo un rato.
+    Tieso: Y detrás, otro con una jaula. Que usté le debía una puerta. Le he dicho que la tiene abierta.
+- "torno":
+    Tieso: Esta mañana subió uno con una jaula, silbando. El pájaro no. El pájaro venía callao, de señor. Me ha dejao recuerdos pa usté.
+}
 Tieso: Tenga. Cinco céntimos. Por las molestias. # sfx:coin
 Espe: ...No le doy las gracias.
 Tieso: Se lo agradezco.
