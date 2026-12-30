@@ -19,6 +19,12 @@ import { habla } from './habla.js';
 import { Ligera, HALO_VS, HALO_FS } from './ligera.js';
 
 // Where a triangle is a sliver, a sum over nothing can give a value that is not a number, and on the graphics of a phone the glow spread each such point into a black square. Nothing that is not a number leaves a material now.
+/** Between two hairs, or on one alone, there is a single point whose neighbours lie at another depth: n8ao finds no surface there and calls it a hole, wholly dark. Those were the black specks on white and fair hair. A point far darker than both its neighbours, left and right or above and below, takes the darker of the two; a real crease is wider and stays. */
+function sinMotas(ao) {
+  const was = ao.configureEffectCompositer, A = 'float finalAo = pow(texel.r, intensity);', fix = m => { if (!m || m.userData.motas) return; m.userData.motas = true; if (!m.fragmentShader.includes(A)) return void console.warn('gfx: another n8ao: specks in the hair');
+    m.fragmentShader = m.fragmentShader.replace(A, `{ vec2 px = 2.0 / resolution; float mo = max( min( texture2D( tDiffuse, vUv - vec2( px.x, 0.0 ) ).r, texture2D( tDiffuse, vUv + vec2( px.x, 0.0 ) ).r ), min( texture2D( tDiffuse, vUv - vec2( 0.0, px.y ) ).r, texture2D( tDiffuse, vUv + vec2( 0.0, px.y ) ).r ) ); texel.r = mix( texel.r, max( texel.r, mo ), smoothstep( 0.12, 0.30, mo - texel.r ) ); }\n` + A); m.needsUpdate = true; };
+  ao.configureEffectCompositer = function (...a) { was.apply(this, a); fix(this.standardCompositerMaterial); fix(this.neuralCompositerMaterial); }; fix(ao.standardCompositerMaterial); fix(ao.neuralCompositerMaterial);
+}
 THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( min( diffuseColor.rgb, vec3( 1.0 ) ) * 0.1, 1.0 );\n';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -210,6 +216,7 @@ export class Gfx {
       try {
         const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 4, 4); ao.autoDetectTransparency = false;   // left on, it turns transparencyAware on by itself at the first glass or glow, and draws the whole scene and its shadows twice more every frame
         Object.assign(ao.configuration, { aoRadius: 1.4, distanceFalloff: 1.0, intensity: 2.6, halfRes: Q.aoHalf, transparencyAware: false, color: new THREE.Color(0x05060f) });
+        sinMotas(ao);
         ao.setQualityMode(Q.level === 'high' ? 'Medium' : 'Low');
         composer.addPass(ao);
       } catch (e) { console.warn('ambient occlusion off:', e.message); this.ao = null; }

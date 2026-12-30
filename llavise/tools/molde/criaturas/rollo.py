@@ -1,0 +1,16 @@
+# python rollo.py mateo        the rolled edge of a tunic, in stone, that lies over the join of head and body: it follows the cut of the body (ata.py, CASES) round the neck. Writes sale/m_NAME_rollo.glb; then materia.py NAME_rollo piedra
+import sys, json, struct, io, numpy as np, escribe; from PIL import Image; from scipy.ndimage import gaussian_filter1d
+name = sys.argv[1]; src = open('ata.py', encoding='utf-8').read(); exec(src[src.index('X, Y, Z ='):src.index('def glb')]); exec(src[src.index('def glb'):src.index('def clip')]); f = CASES[name]['parts']['cuerpo']
+b = json.load(open(f'fotos/{name}_cuerpo.json')); V, N, U, F, _ = glb(f'sale/m_{name}_cuerpo.glb'); V = V * b['size'] + np.array(b['centre']); d = f(V); T = F[(d[F].min(1) < 0) & (d[F].max(1) > 0)]; P, n = V[T].mean(1), N[T].mean(1); ok = (np.hypot(P[:, 0], P[:, 2]) < 0.14) & (P[:, 1] < 1.45) & (P[:, 1] > 1.36); P, n = P[ok], n[ok]
+K = 180; a = np.degrees(np.arctan2(P[:, 0], P[:, 2])) % 360; at, up = np.full((K, 3), np.nan), np.zeros((K, 3))
+for k in range(K):
+    q = np.abs((a - k * 360 / K + 180) % 360 - 180) < 5; o = n[q] @ [0, 1, 0] + (n[q] * P[q] * [1, 0, 1]).sum(1) / 0.1 > 0.2
+    if o.sum() > 3: at[k] = np.median(P[q][o], 0); up[k] = n[q][o].mean(0)
+bad = np.isnan(at[:, 0]); print('no edge at', int(bad.sum()), 'of', K); i = np.arange(K)
+for c in range(3): at[bad, c] = np.interp(i[bad], i[~bad], at[~bad, c], period=K); up[bad, c] = np.interp(i[bad], i[~bad], up[~bad, c], period=K)
+at, up = gaussian_filter1d(at, 4, axis=0, mode='wrap'), gaussian_filter1d(up, 6, axis=0, mode='wrap'); along = np.roll(at, -1, 0) - np.roll(at, 1, 0); along /= np.linalg.norm(along, axis=1, keepdims=True); up -= along * (up * along).sum(1, keepdims=True); up /= np.linalg.norm(up, axis=1, keepdims=True); side = np.cross(along, up)
+print('radius', np.hypot(at[:, 0], at[:, 2])[::30].round(3), 'height', at[::30, 1].round(3)); at = np.vstack([at, at[:1]]); up = np.vstack([up, up[:1]]); side = np.vstack([side, side[:1]]); A, H = np.meshgrid(np.linspace(0, 2 * np.pi, K + 1), np.linspace(0, 2 * np.pi, 29), indexing='ij')
+fold = lambda x: 1 - np.abs(np.sin(x)) ** 0.7; r = 0.0135 * (1 + 0.10 * np.sin(2 * A + 1) + 0.07 * np.sin(5 * A)) * (1.06 - 0.34 * fold(1.5 * H + 3.5 * A + 0.5 * np.sin(3 * A)) - 0.12 * fold(2.5 * H - 4.5 * A)); Q = at[:, None] + up[:, None] * (0.003 + r * np.cos(H))[..., None] * 0.9 + side[:, None] * (r * np.sin(H))[..., None] * 1.25
+g = np.arange(Q.shape[0] * Q.shape[1]).reshape(Q.shape[:2]); T = np.vstack([np.c_[g[:-1, :-1].ravel(), g[1:, :-1].ravel(), g[1:, 1:].ravel()], np.c_[g[:-1, :-1].ravel(), g[1:, 1:].ravel(), g[:-1, 1:].ravel()]]); W = Q.reshape(-1, 3); _, s = np.unique(np.round(W * 1e5).astype(np.int64), axis=0, return_inverse=True); s = s.ravel(); c = np.cross(W[T[:, 1]] - W[T[:, 0]], W[T[:, 2]] - W[T[:, 0]]); m = np.zeros((s.max() + 1, 3)); [np.add.at(m, s[T[:, k]], c) for k in range(3)]; m = m[s]; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-12
+if ((W - np.repeat(at, Q.shape[1], 0)) * m).sum(1).mean() < 0: T, m = T[:, ::-1], -m
+escribe.save(name + '_rollo', W, m, np.c_[A.ravel() / (2 * np.pi) * 0.98 + 0.01, H.ravel() / (2 * np.pi) * 0.96 + 0.02], T, (166, 161, 150), 1024)

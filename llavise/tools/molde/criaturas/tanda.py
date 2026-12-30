@@ -17,7 +17,7 @@ def like(n, k, f, cutout):
     lab = cv2.cvtColor(b, cv2.COLOR_BGR2LAB).astype(np.float32); bg = np.median(np.concatenate([lab[:8].reshape(-1, 3), lab[-8:].reshape(-1, 3)]), 0); s = np.linalg.norm(lab - bg, axis=2) > 16; ring = cv2.dilate(m.astype(np.uint8), np.ones((17, 17))) > 0; out = float((s & ~ring).sum() / m.sum()); return c - 1.5 * out, c, out
 info = pix.get('/object_info')
 for a in sys.argv[1:]:
-    n, _, only = a.partition(':'); like_ = None      # NAME:front,back  only those
+    n, _, only = a.partition(':'); like_ = os.environ.get('LIKE') and f'sale/z_{n}_{os.environ["LIKE"]}.png'      # NAME:front,back  only those; LIKE=left: with that side, already made, as a second picture to follow
     for k in (only.split(',') if only else VIEW):
         o = f'sale/x_{n}_{k}.png'
         if Path(o).exists() and not only: continue            # those asked for by name are made again

@@ -9,6 +9,7 @@ const q = new URLSearchParams(location.search), kind = q.get('v') || 'lagarto', 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 100); cam.position.set(2, 2, 5); cam.lookAt(0, 1, 0);
 if (q.has('hecho')) await (await import('../js/criaturas.js')).loadCriaturas({ small: q.get('hecho') === 'fono', only: [kind === 'anillo' ? 'cuelebre' : kind] });      // ?hecho=1: with its made body; =fono: the phone's
+globalThis.LLV_FINO = q.has('fino');      // more corners, plain stone
 const f = !capa ? null : capa === 'cuerpo' ? t => !t.o || '+-'.includes(t.o[0]) : capa === 'propio' ? t => t.o && t.o[0] !== '-' : t => t.o === capa;
 let C; if (kind === 'cuelebre') { const S = CH.makeSierpe({ wings: false, ...(f ? { capa: f } : {}) }); C = { root: S.head, S }; } else if (kind === 'anillo') C = { root: CH.makeSierpe({ anillo: 1 }).root }; else C = CH.makeCharacter(kind, { seed: 1, ...(f ? { capa: f } : {}) });
 scene.add(C.root); scene.add(new THREE.HemisphereLight(0xffffff, 0xc8c0b8, 2)); renderer.render(scene, cam); window.__c = { C, scene, renderer, THREE, CH };
