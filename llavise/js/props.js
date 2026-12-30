@@ -552,6 +552,7 @@ export function makeProps(M) {
   };
   /** A narrow bed: turned posts, boards, a straw mattress, sheet, pillow and a striped blanket. Its head to -Z, standing on y 0. Solid. tela: the cell of the stalls' sheet the blanket is cut from. */
   P.cama = ({ w = 0.95, l = 1.95, seed = 1, tela = G_.stripe + 4 } = {}) => {
+    if (OB.has('cama')) { const b = new Build(); b.add(M.enseres5, OB.geo('cama').scale((w + 0.13) / 1.08, 1, (l + 0.13) / 2.08)); b.col(w + 0.1, 0.55, l + 0.1, 0, 0.275, 0); return b.group('cama'); }
     const b = new Build(), W = M.madera, H = 0.36, low = plain() || half(), post = (x, z, h) => b.add(W, low ? box(0.06, h, 0.06) : lathe([[0.024, 0], [0.032, 0.012], [0.026, 0.05], [0.034, 0.09], [0.034, 0.12], [0.03, 0.13], [0.03, H + 0.03], [0.034, H + 0.04], [0.026, H + 0.07], [0.032, (H + h) / 2], [0.024, h - 0.09], [0.034, h - 0.075], [0.02, h - 0.06], [0.034, h - 0.03], [0.026, h - 0.006], [0, h]], 24), x, low ? h / 2 : 0, z), X = w / 2 + 0.03, Z = l / 2 + 0.03, B = (a, c, e, x, y, z) => { const g = low ? box(a, c, e) : cuboid(a, c, e, 0.006), U = g.attributes.uv, o = dice(x, y, z) * 3; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) + o, U.getY(i) + o * 1.3); b.add(W, g, x, y, z); };
     for (const s of [-1, 1]) { post(s * X, -Z, 1.02); post(s * X, Z, 0.62); B(0.028, 0.13, l, s * X, H - 0.05, 0); } B(w, 0.13, 0.028, 0, H - 0.05, Z); B(w, 0.2, 0.024, 0, H + 0.02, -Z); B(w, 0.11, 0.024, 0, 0.84, -Z); if (!low) for (let i = 1; i < 6; i++) b.add(W, lathe([[0.009, H + 0.1], [0.014, H + 0.2], [0.009, 0.62], [0.013, 0.7], [0.009, 0.8]], 14), (i / 6 - 0.5) * w, 0, -Z); B(w, 0.02, l, 0, H - 0.02, 0);
     const pad = (a, c, e, k, r0) => { const g = new Malla(1024), n = low ? 4 : 14, m = low ? 3 : 10; for (const s of [1, -1]) { const i0 = g.nv; g.room((n + 1) * (m + 1), n * m * 6); for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / m * 2 - 1, U = Math.sign(u) * (1 - (1 - abs(u)) ** 1.5), V = Math.sign(v) * (1 - (1 - abs(v)) ** 1.5), q = (max(0, 1 - abs(U) ** r0) * max(0, 1 - abs(V) ** r0)) ** 0.36, y = c / 2 * q * s * (1 + 0.05 * sin(U * 6 + k) * sin(V * 5 + k * 2)); g.v(U * a / 2 * (1 - 0.03 * V * V), y, V * e / 2 * (1 - 0.03 * U * U), U ** 9 * 1.5 + U * 0.25, s * (0.3 + q), V ** 9 * 1.5 + V * 0.25, (U + 1) / 2, (V + 1) / 2); } g.grid(i0, m + 1, n + 1, s > 0); } return inCell(g.geometry(), G_.linen); };
@@ -957,7 +958,7 @@ export function makeProps(M) {
     b.ud.colliders.push({ type: 'box', size: [w, h, 0.14], pos: [0, h / 2, 0], rotY: 0, name: 'panel' }); const G = b.group('compuerta'); moving(G, D, 'panel'); Object.assign(G.userData.anchors, { lock: [0, h * 0.5, 0.12], wheel: [0, wy, 0.45], front: [0, 0, 1.2] }); return G;
   };
   Object.assign(P, menudos(M, Build, FM, OB));      // the small things of the story
-  Object.assign(P, aperos(M, Build));      // tackle and joinery
+  Object.assign(P, aperos(M, Build, OB));      // tackle and joinery
   return twofold(P);
 }
 
