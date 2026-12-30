@@ -1,0 +1,8 @@
+# python limpia.py h_chiflo x0 y0 x1 y1 [more boxes]    inside those boxes of the new skin, what is darker and greener than its surroundings (the edge of a side photograph) takes the tone of the skin around it; the pores stay
+import sys, glb, subprocess, shutil, tempfile, numpy as np; from pathlib import Path; from PIL import Image; from scipy.ndimage import gaussian_filter as G
+n, B = sys.argv[1], [int(v) for v in sys.argv[2:]]; F = Path(f'sale/listo/hi/{n}.glb'); P = glb.pictures(F); k = [k for k in P if k.endswith('_m')][0]; im = P[k].convert('RGB'); A = np.asarray(im, float); s = im.size[0] / 2048
+f = lambda q: np.stack([G(A[..., i], q * s) for i in range(3)], -1); lo, wide = f(7), f(55); M = np.zeros(A.shape[:2])
+for i in range(0, len(B), 4): x0, y0, x1, y1 = [int(v * s) for v in B[i:i + 4]]; M[y0:y1, x0:x1] = 1
+M = G(M, 14 * s); d = lo - wide; g = np.clip(((d[..., 1] - d[..., 0]) - 1) / 5, 0, 1); M = (M * G(g, 5 * s))[..., None]; O = np.clip(A - d * M, 0, 255).astype(np.uint8); D = Path(tempfile.mkdtemp()); Image.fromarray(O).save(D / 'c.png'); shutil.copyfile(F, D / F.name)
+r = subprocess.run([sys.executable, 'mete.py', str(D / F.name), str(D / 'o.glb'), f"map={D / 'c.png'}", 'q=90', f'lado={im.size[0]}'], capture_output=True, text=True); assert r.returncode == 0, r.stderr; print(F.stat().st_size // 1000, '->', (D / 'o.glb').stat().st_size // 1000, 'KB'); shutil.copyfile(D / 'o.glb', F)
+S = Image.new('RGB', (1000, 1000)); b = [int(v * s) for v in (300, 650, 700, 1200)]; S.paste(im.crop(b).resize((500, 690)), (0, 0)); S.paste(Image.fromarray(O).crop(b).resize((500, 690)), (500, 0)); S.save('v_limpia.jpg')

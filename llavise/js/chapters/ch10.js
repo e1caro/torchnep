@@ -114,7 +114,7 @@ export default {
     // people of the street, each from a different century and none of them only from that one
     g.spawn('paqui', 'folk', 'paqui', { seed: 7, name: 'Paqui' });
     let met = false; g.thing('shop', '@paqui', 'Comprar', async () => { if (!met) { met = true; await g.say('paqui'); } await g.shop(); }, { r: 2.9 });
-    for (const [id, name, seed] of [['vibio', 'Vibio', 41], ['baltasar', 'Baltasar', 23], ['cosme', 'Don Cosme', 31], ['ildefonso', 'Don Ildefonso', 35], ['josele', 'Josele', 52]]) g.spawn(id, 'folk', id, { seed, name, fixed: true, pose: id === 'cosme' || id === 'ildefonso' ? 'sit' : null });
+    for (const [id, name, seed] of [['vibio', 'Vibio', 41], ['baltasar', 'Baltasar', 56], ['cosme', 'Don Cosme', 116], ['ildefonso', 'Don Ildefonso', 18], ['josele', 'Josele', 52]]) g.spawn(id, 'folk', id, { seed, sex: 'm', name, fixed: true, pose: id === 'cosme' || id === 'ildefonso' ? 'sit' : null });
     g.thing('vibio', '@vibio', 'Hablar', () => g.say('vibio'), { r: 3 });
     g.thing('baltasar', '@baltasar', 'Hablar', () => g.say('baltasar'), { r: 3.2 });
     g.thing('cafe', 'cafeF', 'Meterse en la discusión', () => g.say('cafe'), { r: 2.2, once: true });
