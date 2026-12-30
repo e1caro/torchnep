@@ -40,13 +40,13 @@ se vea el vacío. Lo miran, en `llavise/tools`: `suelos.mjs`, `vacios.mjs`, `agu
 
 | Rama | Qué | Falta |
 | --- | --- | --- |
-| `llavise-molde` | rama donde se junta todo; las telas y caras de Pixal3D (`llavise/tools/molde/LEEME.md`) | últimas 16 cabezas, seis trajes de vecinos y Blanco White en la cadena |
-| `llavise-mallas` | el Jueves de 5,1 a 1,7 millones de triángulos (racimos de 3 m, `js/world.js`) y los complementos de la gente en lotes | medir y pasar los bots; no juntar hasta que lo diga |
-| `llavise-modista` | Monipodio, Carmen, el taquillero y el jefe de estación | en ello |
-| `llavise-costura` | la ropa roja del Oficio en el móvil (hueco de la capa de Ortiz); luego doña María Coronel | en ello |
-| `llavise-caras` | cabezas: 48 nuevas y párpados y frentes limpios, ya dentro | pelo bajo los sombreros |
-| `llavise-criaturas` | Lagarto, Giganta, Mateo, Cabeza del Rey, Cuélebre y Susona con Pixal3D | en ello |
-| `llavise-piezas` | objetos toscos con Pixal3D (paloma, tortilla, megáfono, carreta…) | en ello |
+| `llavise-molde` | rama donde se junta todo; las telas y caras de Pixal3D (`llavise/tools/molde/LEEME.md`) | la gente que cosan modista y costura |
+| `llavise-mallas` | la memoria en alta: las imágenes comprimidas también en el ordenador (BC7, `de03a769`): el Jueves de 6,8 a 4,8 GB | comparar fotos y pasar los bots; no juntar hasta que lo diga |
+| `llavise-modista` | la calle de hoy (ch01, ch02, ch12, ch12b): vaqueros, chinos, camisa, jersey, chaqueta | en ello |
+| `llavise-costura` | la camisa de lino (doña María de Padilla, los cinco de Elcano, Rodrigo), delantales, abrigo del viajero y capa de hule | patrones hechos, sin coser |
+| `llavise-caras` | sienes de Murillo, el marqués y don Juan; las caras que hablan, de cerca | en ello |
+| `llavise-criaturas` | Lagarto y Giganta, dentro; Mateo, Cabeza del Rey, Susona y Cuélebre con Pixal3D; la paloma nueva en la Giganta (`d67e2f6e`) | bots |
+| `llavise-piezas` | quinta hoja de objetos (carreta, hamaca, hato, maleta, bolsa, cojín, vela, carrete, tambor: `bc6bda10`, `05d91fb1`) | radio, paloma y patas de cama; bots de ch09, ch11 y ch12 |
 | `llavise-objetos` | segunda tanda de objetos con Sculta | `f27496fb` a medias: no juntar |
 | `llavise-sastre` | la capa del Inquisidor | `922521a2`: no juntar todavía |
 
