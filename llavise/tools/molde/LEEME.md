@@ -38,6 +38,6 @@ Four pictures leave a good part of a cloak or a skirt unseen, and a flat patch b
 
 `suave.py <game> h_x [k=0.6]`: a new face that came out too old or too marked: k of the new skin over the one the game has now. Once, and before `aplica.py`.
 
-- `ligera.py in.glb out.glb [m=78] [n=70]`: vuelve a comprimir las imágenes grandes de una prenda (color `m`, relieve `n`) sin tocar lo demás. Después de `rellena.py`: con tela en todas partes el fichero triplica su peso, y así vuelve casi al de antes. Las copias del móvil no se rellenan.
-- `dif.py`: dice qué prendas de `sale/listo` ya no son la imagen que salió de la cadena (lavadas a mano), para no pisarlas.
-- Una cabeza nueva en `assets/people/hi/` no se dibuja hasta que está en `lista.json`: `node tools/cuerpos/lista.mjs assets/people/hi`.
+- `ligera.py in.glb out.glb [m=78] [n=70]` packs the big pictures of a garment again (colour `m`, relief `n`) and leaves the rest. Use it after `rellena.py`: with weave everywhere the file weighs three times more, and this brings it nearly back. The phone copies are not filled.
+- `dif.py` tells which garments of `sale/listo` are no longer the picture that came out of the chain (washed by hand), so that nobody writes over them.
+- A new head in `assets/people/hi/` is not drawn until it is in `lista.json`: `node tools/cuerpos/lista.mjs assets/people/hi`.
