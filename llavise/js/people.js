@@ -834,7 +834,7 @@ DRESS.familiar = (K, o) => officer(K, o); DRESS.ortiz = (K, o) => officer(K, o, 
 const TINTS = [0x7a3b2e, 0x3f5a4a, 0x8a7440, 0x39466e, 0x6a4a6a, 0x9a8a6a, 0x4a4038, 0x8a5a3a, 0x2f4a55, 0x6e6a5c];
 // what each dress is dyed with, by the part of the wardrobe that the tailors sewed for it (tools/sastre/prendas/gente.py; in assets/ropa/lista.json under 'folk' + number + sex). Whoever wears it picks the same colours, sewn or not: K is the Kit, or no more than its luck
 /** How much farther out hangs what is worn over a sewn shoulder garment that is closed in front. */
-const FUERA = { picos: 0.034, sago: 0.07, manton: 0.034, toquilla: 0.014 }, fuera = K => { let d = 0; for (const n in FUERA) if (K.ropa.has(n)) d = max(d, FUERA[n]); return d; };
+const FUERA = { picos: 0.05, sago: 0.06, manton: 0.034, toquilla: 0.014 }, fuera = K => { let d = 0; for (const n in FUERA) if (K.ropa.has(n)) d = max(d, FUERA[n]); return d; };
 const tono = (c, k) => [16, 8, 0].reduce((o, b) => o | floor((c >> b & 255) * k) << b, 0), COLORES = {
   1: K => ({ sayo: [K.pick([0x6a5236, 0x54452f])], capa: [K.pick([0x7a2a22, 0x2f4a3a, 0x39466e])] }),
   2: K => { const c = [K.pick([0xc8b894, 0x7a94a0, 0xb07a4a, 0x2a3a78])]; return { listas: [c[0], c[0], K.pick([0x7a2230, 0xb08a3a])] }; },
