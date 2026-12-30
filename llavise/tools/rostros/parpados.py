@@ -15,7 +15,9 @@ def forehead(A, Q, brow, y0, k):
     """Above row y0 the brow made anew, up to the painted hair: the tone runs on from the photographed skin below, with its pores turned over."""
     g = gaussian_filter; lum = lambda a: a @ np.float32([.3, .6, .1]); Y = np.arange(len(A), dtype=np.float32)[:, None]; q = g(Q, (3 * k, 3 * k, 0)); rb = q[..., 0] / (q[..., 2] + 1e-3); low = (brow > .5) & (Y > y0 + 4 * k) & (Y < y0 + 90 * k)
     m, v = np.median(lum(q)[low]), np.median(rb[low]); skin = np.clip((lum(q) / m - .5) / .25, 0, 1) * np.clip(((rb - 1) / (v - 1) - .45) / .3, 0, 1); skin = g(skin, 2 * k); W = skin * np.clip(brow * 1.6, 0, 1) * np.clip((y0 + 8 * k - Y) / (16 * k), 0, 1)
-    good = (low & (lum(A) > .6 * np.median(lum(A)[low]))).astype(np.float32); wide = soft(A, good, 60 * k); o = 1 / (g(good, 60 * k) + 2e-3) * g(good, 60 * k); mean = (A * good[..., None]).sum((0, 1)) / good.sum(); tone = wide * o[..., None] + mean * (1 - o[..., None])
+    r = lum(soft(A, skin, 9 * k)) / np.maximum(lum(soft(Q, skin, 30 * k)), 1e-3); f = np.clip(np.median(r[low]) / np.maximum(r, 1e-3), .6, 1) ** .85; A = A * (1 + (f - 1) * skin * np.clip(brow * 1.6, 0, 1))[..., None]      # the band of light the photograph has under the hair
+    good = (low & (lum(A) > .6 * np.median(lum(A)[low]))).astype(np.float32); n = good.sum(0); h = np.flatnonzero(n > 20 * k); X = np.arange(A.shape[1]); row = np.stack([gaussian_filter(np.interp(X, h, (A[..., c] * good).sum(0)[h] / n[h]), 45 * k, mode='nearest') for c in range(3)], -1)
+    own = soft(Q, skin, 10 * k); u = .6 * np.clip((y0 - Y) / (110 * k), 0, 1)[..., None]; side = np.clip((np.abs(X - X[h].mean()) / (.5 * np.ptp(h)) - .7) / .4, 0, .75)[None, :, None]; u = u + (1 - u) * side; tone = row[None] * (1 - u) + own * u      # higher up and at the temples the painted skin has more and more to say
     l = np.log(A + 1e-3); d = (l - np.log(soft(A, good, 10 * k) + 1e-3)) * good[..., None]; n = int(84 * k); r = np.abs((Y[:, 0] - y0 - 4 * k) % (2 * n) - n); m = np.clip(y0 + 4 * k + n - r, 0, len(A) - 1).astype(int); pore = np.clip(d[m], -.35, .3)
     return A * (1 - W[..., None]) + tone * np.exp(.65 * pore) * W[..., None]
 
