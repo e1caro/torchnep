@@ -188,7 +188,7 @@ export class World {
     for (const s of this.shafts) { const gy = this.phys.groundY(s.pos.x, s.pos.z, s.pos.y - 0.5, s.pos.y - 60) ?? 0; s.h = s.h ?? (s.pos.y - gy); const l = { pos: new THREE.Vector3(s.pos.x, gy + 2.2, s.pos.z), color: s.color, intensity: 0.7, range: 7, ground: gy, shaft: true }; reach(l, gy); this.lamps.push(l); }
     if (this.shafts.length) { this.gfx.setShafts(this.shafts); this.gfx.setLamps(this.lamps); }
     for (const p of this.pickups) this.makePickup(p);
-    this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
+    this.root.traverse(o => { if (o.userData.dynamic && /lantern|bell/.test(o.name)) o.userData.rigido = true, this.swingers.push({ o, ph: this.rand() * 6, amp: 0.05 + this.rand() * 0.05, kick: 0 }); if (o.userData.dynamic && /wheel/.test(o.name)) this.spinners.push(o); });
     this.lejos?.aleja(this.gfx.world); if (this.llano && this.lote.cards) this.llano.plan(this.lote.cards); this.lote?.close(this.gfx.world); this.llano?.close(this); this.gfx.lote = this.lote;   // now that everything is in its place
     this.daylight(); this.stepDetail(true); this.gfx.inMirror = on => { for (const s of this.steps) if (s.near) this.drawStep(s, on ? 0 : s.near); }; this.done = true;
   }
@@ -266,7 +266,7 @@ export class World {
     for (const id in this.doors) { const d = this.doors[id]; if (d.open !== d.target) { d.open = Math.abs(d.target - d.open) < 0.004 ? d.target : damp(d.open, d.target, d.opts.speed ?? 3.2, dt); this.poseDoor(d, dt); } }
     for (const s of this.swingers) { s.kick = damp(s.kick, 0, 0.8, dt); if (s.o.userData.by) { if (!s.o.visible) continue; s.full ??= s.amp; const e = s.o.parent.matrixWorld.elements, c = this.gfx.camera.position, f = this.fineAt; s.amp = s.full * clamp(2 - 2 * Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) / f, 0, 1); }   // it hangs still where the block takes its place
        s.o.rotation.z = Math.sin(this.t * 1.3 + s.ph) * (s.amp + s.kick); s.o.rotation.x = Math.cos(this.t * 1.1 + s.ph * 1.7) * (s.amp + s.kick) * 0.6; }
-    for (const p of this.pickups) { if (p.taken || !p.mesh) continue; if (p.kind !== 'orange' && !p.mesh.quieto) { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
+    const cam = this.gfx.camera.position, away = Q.level === 'low' ? 60 : 120; for (const p of this.pickups) { if (p.taken || !p.mesh) continue; const far = Math.hypot(p.mesh.position.x - cam.x, p.mesh.position.z - cam.z) > away; if (!!p.far !== far) { p.far = far; p.mesh.visible = !far; } if (far) continue; if (p.kind !== 'orange' && !p.mesh.quieto) { p.mesh.rotation.y += dt * 1.6; p.mesh.position.y = p.baseY + Math.sin(this.t * 2 + p.pos.x) * 0.08; } }
     for (let i = this.phys.bodies.length - 1; i >= 0; i--) { const h = this.phys.bodies[i]; if (h.fell) { this.root.remove(h.mesh); this.phys.remove(h); } }
   }
 

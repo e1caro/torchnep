@@ -20,7 +20,7 @@ const note = [12, 9, 7, 4, 0].map(s => Math.pow(2, s / 12));
 // ---------- who stands where ----------
 const NAMES = { tieso: 'El Tieso', remedios: 'La Remedios', nino: 'El Niño de las Monedas', seno: 'La Seño' };
 const PICKET = { chairs: { remedios: [31.6, 32.3, 170], nino: [33.4, 32.9, 180], tieso: [35.4, 33.1, 180], seno: [37.6, 32.7, 190] }, posts: { remedios: [31.6, 32.3, 170], nino: [29.4, 18.7, 0, 0.05], tieso: [36, 39.6, 180], seno: [34.4, 1.2, 0] }, quay: { remedios: [13.6, 5.2, 90], nino: [12.6, 7.0, 90], tieso: [14.6, 7.4, 100], seno: [17.4, 7.6, 150] } };
-const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'tieso' ? 'tieso' : 'mendigo', PICKET[where][id], { name: NAMES[id], pose: where === 'chairs' ? 'sit' : null }); };
+const picket = (g, where) => { for (const id in NAMES) stand(g, id, id === 'tieso' ? 'tieso' : 'mendigo', PICKET[where][id], { name: NAMES[id], pose: where === 'chairs' ? 'sit' : null, silla: where === 'chairs' }); };
 /** The crowd of every century, at the root of the mole. The two old debts come only if they are owed. */
 function crowd(g) {
   stand(g, 'publio', 'folk', [15.4, 3.9, 60], { seed: 21, sex: 'm', name: 'Publio' }); stand(g, 'yoni', 'folk', [16.8, 3.2, 40], { seed: 88, sex: 'm', name: 'El Yoni' }); stand(g, 'colas', 'folk', [18.4, 2.4, 20], { seed: 47, sex: 'm', name: 'Colás' }); stand(g, 'anselmo', 'folk', [13.4, 3.0, 70], { seed: 64, sex: 'm', name: 'Don Anselmo' });
@@ -33,7 +33,7 @@ function hang(g) {
   a.o.lift = up; a.vis.y = up; a.solid = false; Object.defineProperty(a, 'head', { configurable: true, get() { return V(this.vis.x, up - this.height * 0.88, this.vis.z); } });
   tick(g, 'hang', () => { if (g.actor('lagarto') === a) a.char.root.rotation.z = Math.PI + Math.sin(g.time * 0.9) * 0.05; });
 }
-const benched = g => { stand(g, 'ortiz', 'familiar', [35.2, -14.7, 0, 0.0], { name: 'Alguacil Ortiz', seed: 11, char: { rank: 'alguacil' }, pose: 'sit' }); stand(g, 'benitez', 'familiar', [31, -13.6, -90], { name: 'Familiar Benítez', seed: 4 }); g.door('pantalan').close(); };
+const benched = g => { stand(g, 'ortiz', 'familiar', [35.2, -15.02, 0, 0.0], { name: 'Alguacil Ortiz', seed: 11, char: { rank: 'alguacil' }, pose: 'sit' }); stand(g, 'benitez', 'familiar', [31, -13.6, -90], { name: 'Familiar Benítez', seed: 4 }); g.door('pantalan').close(); };
 const dimJueves = g => g.world.handles.dark(/^n/);
 const FOE = { sight: 10, fov: 95, run: 4.9, speed: 1.5, wait: 2, leash: 30 };
 

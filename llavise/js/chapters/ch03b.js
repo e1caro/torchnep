@@ -237,7 +237,7 @@ export default {
         await g.fadeOut(0.25); g.despawn('madeja'); g.spawn('madeja', 'madeja', [-4, 0, -12], { fixed: true }); along(H, f, C, 0, L); R.put('sereno', f, -2.3, SIDE); R.put('madeja', f, 0.75, 0, { pose: 'sit' }); R.side = -0.2; R.board(f, -0.5, 7.4); g.eng.cam.pitch = R.high = 0.4; await g.fadeIn(0.25);
         g.objective('¡Esquiva los álamos ahogaos!'); g.toast('A un lao y a otro. Que no os cojan.', { sec: 4 });
         // K: how the grinders come up behind, from the east side, until they are on the same way
-        const J = 11, K = new THREE.CatmullRomCurve3([[16, -8], [12, -14], [7, -18.4], [C.getPointAt(J / L).x, C.getPointAt(J / L).z]].map(([x, z]) => V(x, 0, z)), false, 'centripetal'), KL = K.getLength(), HUMPS = [45.3, 76.5, 94.8], MOUTH = L - 13;
+        const J = 11, K = new THREE.CatmullRomCurve3([[8.5, -16], [7.6, -19.2], [5.4, -21.6], [C.getPointAt(J / L).x, C.getPointAt(J / L).z]].map(([x, z]) => V(x, 0, z)), false, 'centripetal'), KL = K.getLength(), HUMPS = [45.3, 76.5, 94.8], MOUTH = L - 13;
         const way = C.getPoints(120); for (const B of H.patrolBoats.slice(0, 2)) { let best = -1; for (let i = 0; i < 60; i++) { const p = B.track.getPointAt(i / 60), d = Math.min(...way.map(q => flat(p, q))); if (d > best) { best = d; B.d = i / 60 * B.L; } } B.held = true; ring(B, B.d); }
         let s = 0, o = 0, vo = 0, v = 0, cs = J - KL, co = 0, vc = 0, hit = 0, last = g.time, t = 0, low = false, talk = null, roll = 0, near = 0; const snags = H.snags.map(q => ({ ...q })), cues = [[0.3, 'huida'], [37.5, 'huida.puente'], [70, 'huida.rema'], [119, 'huida.oscuro']];
         const end = await g.until(() => {
@@ -279,7 +279,7 @@ export default {
 };
 
 /** The grinders' boat lies off the east side of the mole until it is time. */
-function chasersWait(g) { const H = g.world.handles; H.put(H.chasers, 16, -8, atan2(-4, -6)); }
+function chasersWait(g) { const H = g.world.handles; H.put(H.chasers, 8.5, -16, atan2(-0.9, -4)); }      // in the channel by the shore: farther east it is dry land
 /** Four hundred metres to the north and back, for whoever has the time: the two lions nobody visits. */
 function lions(g) {
   if (g.flag('c03b_leones')) return; const H = g.world.handles, pl = g.player, s = g.actor('sereno');

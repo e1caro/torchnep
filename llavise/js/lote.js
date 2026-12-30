@@ -98,12 +98,12 @@ export class Lote {
   }
   /** Everything visible, for the shaders to be asked for and the first sending. */
   all(on) { for (const m of this.meshes ?? []) m.visible = on; for (const m of this.mats.values()) m.tail = null; }
-  dispose() { this.dead = true; const gl = this.r.getContext(); for (const b of this.bufs) gl.deleteBuffer(b); this.bufs.length = 0; this.guests.clear(); this.halos?.all(); this.still?.dispose(); for (const g of this.riders) MUEVE.back(g.lane); this.riders.clear(); this.cards?.dispose(); }
+  dispose() { this.dead = true; const gl = this.r.getContext(); for (const b of this.bufs) gl.deleteBuffer(b); this.bufs.length = 0; this.guests.clear(); this.halos?.all(); this.still?.dispose(); for (const g of this.riders) this.unlane(g); this.riders.clear(); this.cards?.dispose(); }
 
   // ---------- the guests ----------
   /** Once a picture, after the places of things are known (js/quieto.js): who has moved goes out, who has been still for a third of a second comes in, a few at a time. */
   rest() {
-    if (!this.done || this.off) return; const lost = this.cards?.look(); if (lost) for (const r of lost) this.expel(r); const Q = this.group.quieto; if (Q.mark !== this.mark || Q.stale) this.enlist(Q); this.look(Q); this.halos.pon(this.on); const S = Q.since; let left = 3000;
+    if (!this.done || this.off) return; this.beat = (this.beat ?? 0) + 1; const lost = this.cards?.look(); if (lost) for (const r of lost) this.expel(r); const Q = this.group.quieto; if (Q.mark !== this.mark || Q.stale) this.enlist(Q); this.look(Q); this.halos.pon(this.on); const S = Q.since; let left = 3000;
     for (const g of this.guests.values()) { const o = g.o; if (g.in && (o.material !== g.mat || o.geometry !== g.geo || g.ver !== o.geometry.attributes.position.version)) { g.still = 0; this.out(g); } else if (S[g.k]) { g.still = 0; if (g.in ? !this.ride(g) : g.late && left > 0 && this.on[g.k]) { if (g.in) this.out(g); else { g.late = false; left -= g.nv; this.enter(g); } } } else if (g.in) { if (g.lane && ++g.still > 20 && left > 0) { left -= g.nv; this.out(g); this.enter(g); } } else if (++g.still > 20 && left > 0 && this.on[g.k]) { left -= g.nv; this.enter(g); } }
     S.fill(0);
   }
@@ -119,9 +119,15 @@ export class Lote {
   look(Q) { const L = Q.list, up = Q.up, n = L.length; if (!this.on || this.on.length < n) this.on = new Uint8Array(n + 64); const V = this.on; for (let i = 0; i < n; i++) V[i] = L[i].visible && (up[i] < 0 || V[up[i]]) ? 1 : 0; }
   /** It moves: it stays in its order, with a lane that says where it has gone since it was laid. False: no lane left. */
   ride(g) {
-    if (MUEVE.OFF || !g.m || !this.room[g.slot.col].b.F) return false; if (!g.lane) { if (!(g.lane = MUEVE.lane())) return false; this.flag(g, g.row + g.lane * MUEVE.LANE); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); this.riders.add(g); g.c = [(g.x[0] + g.x[3]) / 2, (g.x[1] + g.x[4]) / 2, (g.x[2] + g.x[5]) / 2, Math.hypot(g.x[3] - g.x[0], g.x[4] - g.x[1], g.x[5] - g.x[2]) / 2]; }
-    const D = MUEVE.put(g.lane, g.o.matrixWorld, g.inv), [x, y, z, q] = g.c, X = g.x; _v.set(x, y, z).applyMatrix4(D); const w = q * D.getMaxScaleOnAxis(); X[0] = _v.x - w; X[1] = _v.y - w; X[2] = _v.z - w; X[3] = _v.x + w; X[4] = _v.y + w; X[5] = _v.z + w; g.s = null; return true;
+    if (MUEVE.OFF || !g.m || !this.room[g.slot.col].b.F) return false; if (!g.lane) { if (!this.board(g)) return false; this.flag(g, g.row + g.lane * MUEVE.LANE); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); this.riders.add(g); g.c = [(g.x[0] + g.x[3]) / 2, (g.x[1] + g.x[4]) / 2, (g.x[2] + g.x[5]) / 2, Math.hypot(g.x[3] - g.x[0], g.x[4] - g.x[1], g.x[5] - g.x[2]) / 2]; }
+    const R = g.rig; if (R && R.beat !== this.beat) { R.beat = this.beat; R.D.copy(MUEVE.put(g.lane, R.o.matrixWorld, R.K)); } const D = R ? R.D : MUEVE.put(g.lane, g.o.matrixWorld, g.inv), [x, y, z, q] = g.c, X = g.x; _v.set(x, y, z).applyMatrix4(D); const w = q * D.getMaxScaleOnAxis(); X[0] = _v.x - w; X[1] = _v.y - w; X[2] = _v.z - w; X[3] = _v.x + w; X[4] = _v.y + w; X[5] = _v.z + w; g.s = null; return true;
   }
+  /** A lane for it. What moves as one piece (a boat: userData.rigido on what carries it all) has one for all its parts, as long as they were laid where the others were. */
+  board(g) {
+    let p = g.o; while (p && !p.userData.rigido) p = p.parent; g.rig = null; if (p) { const D = _d.multiplyMatrices(g.o.matrixWorld, g.inv), R = p._carril; if (R?.of === this && R.n) { const a = _e.multiplyMatrices(p.matrixWorld, R.K).elements; if (D.elements.every((v, i) => Math.abs(v - a[i]) < 1e-4)) { g.rig = R; R.n++; return g.lane = R.lane; } } else { const k = MUEVE.lane(); if (!k) return 0; g.rig = p._carril = { of: this, o: p, lane: k, n: 1, K: p.matrixWorld.clone().invert().multiply(D), D: new THREE.Matrix4(), beat: 0 }; return g.lane = k; } }
+    return g.lane = MUEVE.lane();
+  }
+  unlane(g) { if (g.lane && (!g.rig || !--g.rig.n)) MUEVE.back(g.lane); g.lane = 0; g.rig = null; }
   /** Writes the number that all its corners carry. */
   flag(g, n) { const gl = this.r.getContext(), T = scratch(g.nv, 0); T.F.fill(n, 0, g.nv); gl.bindBuffer(gl.ARRAY_BUFFER, this.room[g.slot.col].b.F); gl.bufferSubData(gl.ARRAY_BUFFER, g.slot.v * 2, T.F, 0, g.nv); gl.bindBuffer(gl.ARRAY_BUFFER, null); }
   leave(g) { if (g.slot) this.free.push(g.slot); g.slot = null; }
@@ -139,7 +145,7 @@ export class Lote {
     if (simple(o.material)) g.sun = this.sun[col]; else g.sun = this.cast(o.material, col).guests; g.sun.push(g);
   }
   /** It is drawn by itself again. */
-  out(g) { if (!g.in) return; g.in = false; if (g.lane) { MUEVE.back(g.lane); g.lane = 0; this.riders.delete(g); } g.o.layers.mask = g.mask; g.m.guests.delete(g); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); }
+  out(g) { if (!g.in) return; g.in = false; if (g.lane) { this.unlane(g); this.riders.delete(g); } g.o.layers.mask = g.mask; g.m.guests.delete(g); const k = g.sun.indexOf(g); if (k >= 0) g.sun.splice(k, 1); }
   /** The one order that a material goes in, its own or that of its team (js/fichas.js), and its line in the table of the team; made now if nobody had it. */
   of(mat, col, light) { const r = this.cards?.of(mat, col, light), M = r ? r.team.mat : mat, key = r ? r.team.kin ? r.team.key : M.uuid : mat.uuid + (col ? '|c' : '') + (light ? '' : '|n'); let m = this.mats.get(key); if (!m) { this.mats.set(key, m = { mat: M, col, blocks: [], list: new List(8), by: new Map() }); m.mesh = this.geo[col].mesh(this.geo[col].all, M, m.list, 'lote'); if (haze({ renderOrder: 2 }, M)) m.mesh.renderOrder = 2; m.mesh.receiveShadow = !!r && !r.team.kin || light; M._cuad ??= new Ficha(M, true); m.mesh.onAfterRender = (r, scene, cam, g, mat) => { next = null; if (!M.transparent) this.crew.after(m, scene, cam, mat); }; this.meshes.push(m.mesh); this.row = null; } return [m, r?.row ?? 0]; }
   /** A piece of stone takes its place in an order. */
@@ -149,10 +155,10 @@ export class Lote {
   /** A material that has changed so much that its team cannot draw it: from now on it goes alone. */
   expel(r) { const t = this.mats.get(r.team.kin ? r.team.key : r.team.mat.uuid); this.cards.leave(r); if (!t) return; for (const g of [...t.guests ?? []]) if (g.mat === r.m) this.out(g); const L = t.blocks.filter(b => b.mat === r.m); if (!L.length || !r.sun) return; t.blocks = t.blocks.filter(b => b.mat !== r.m); t.by.clear(); for (const b of t.blocks.splice(0)) this.seat(t, b); const [m] = this.of(r.m, t.col, true); for (const b of L) this.seat(m, b); }
 }
-const ALL = new THREE.Layers(), AWAY = 1 << 30, _n = new THREE.Matrix3(), OWN = THREE.Object3D.prototype;   // AWAY: a layer that no camera looks at. The game goes on using visible as it likes
+const ALL = new THREE.Layers(), AWAY = 1 << 30, _n = new THREE.Matrix3(), _d = new THREE.Matrix4(), _e = new THREE.Matrix4(), OWN = THREE.Object3D.prototype;   // AWAY: a layer that no camera looks at. The game goes on using visible as it likes
 let T_; const scratch = (nv, ni) => { if (!T_ || T_.nv < nv) T_ = { ...T_, nv: nv + 2000, F: new Uint16Array(nv + 2000), P: new Float32Array(nv * 3 + 6000), N: new Float32Array(nv * 3 + 6000), U: new Float32Array(nv * 2 + 4000), C: new Float32Array(nv * 3 + 6000) }; if (!T_.I || T_.I.length < ni) T_.I = new Uint32Array(ni + 6000); return T_; };
 /** What can be a guest: one plain mesh with one opaque material, whole, that nobody meddles with when it is drawn. */
-const haze = (o, m) => o.renderOrder === 2 && m?.transparent && m.blending === THREE.AdditiveBlending && !m.depthWrite;   // a pool of light on the floor: it only adds, so it is the same in whatever order they come
+const haze = (o, m) => o.renderOrder === 2 && m?.transparent && (m._suma || m.blending === THREE.AdditiveBlending) && !m.depthWrite;   // a pool of light on the floor: it only adds, so it is the same in whatever order they come
 function fits(o) {
   if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.renderOrder && !haze(o, o.material) || o.customDepthMaterial || !o.matrixAutoUpdate) return false; const m = o.material, q = o.geometry, a = q?.attributes; if (!m || Array.isArray(m) || m.transparent && !haze(o, m) || m.visible === false || m.wireframe || m.isShaderMaterial || local(m) || !a?.position || !a.normal || !a.position.array?.length) return false;
   if (!o.doble && (o.onBeforeRender !== OWN.onBeforeRender || o.onBeforeShadow !== OWN.onBeforeShadow || q.drawRange.start !== 0 || q.drawRange.count < (q.index?.count ?? a.position.count))) return false; if (Object.keys(q.morphAttributes).length) return false; for (const k in a) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'color') return false; return !a.color || a.color.itemSize === 3;
