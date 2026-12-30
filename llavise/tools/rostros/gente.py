@@ -698,7 +698,7 @@ who('rosario', hoy='f8', cuello='calle', peluca=True, calma=.8, azar=(36, .8), m
         pelo=dict(color=(.034, .022, .016), linea=([0, 20, 40, 52, 60, 66], [69, 67, 58, 45, 28, 9]), k=.96)))
 
 # Master Conde of calle Cerrajería, sixty-three, forty years making locks nobody has told him about: a grave square head, a grey beard cut like a tool, and a frown worn in by looking into keyholes.
-who('conde', hoy='m13', barba_de='manara', vello=(.230, .212, .186), cuello='calle', calma=1, azar=(39, .85), most=0, solo_pintado=True, sex=-1.0, lean={0: (.6, 7), 1: (-1.2, 8), 2: (1.4, 9)}, lam=11, neck=1.06, eye=.95, lids=(2.5, -.4), crook=1.7,
+who('conde', hoy='m13', barba_de='manara', vello=(.470, .450, .410), cuello='calle', calma=1, azar=(39, .85), most=0, solo_pintado=True, sex=-1.0, lean={0: (.6, 7), 1: (-1.2, 8), 2: (1.4, 9)}, lam=11, neck=1.06, eye=.95, lids=(2.5, -.4), crook=1.7,
     push=[((0, -40, 46), (12, 10, 13), (0, -1.0, 1.8)), ((17, -39, 30), (8, 8, 13), (1.8, 0, .5)), ((0, -14, 34), (9, 11, 15), (0, 0, 2.0)), ((44, -46, 12), (15, 17, 18), (-1.4, 0, -.8)), ((47, -19, 11), (14, 9, 17), (2.4, 0, 2.6)), ((52, -82, -2), (18, 17, 28), (3.4, -1.0, .6)), ((0, -106, 22), (16, 12, 16), (0, -.6, 2.4)), ((31, 13, 24), (20, 6.5, 11), (0, -1.4, 3.0)), ((31, 3, 9), (17, 12, 14), (0, 0, -2.2)), ((31, -16, 16), (15, 6, 10), (0, -1.0, 2.2)), ((0, -57, 31), (18, 5, 9), (0, -.4, -.6)), ((80, -28, -78), (18, 34, 34), (2.4, -1.6, 1.2))],
     mix=dict(browDown_L=.10, browDown_R=.14, mouthFrown_L=.05, mouthFrown_R=.03),
     arrugas=dict(frente=.40, entrecejo=.52, patas=.46, ojera=.44, ojera_w=1.4, naso=.52, boca=.30, labio=.10, mejilla=.26, cuello=.75),
@@ -718,7 +718,7 @@ who('custodio', hoy='m9', cuello='calle', calma=.9, azar=(32, .85), most=0, solo
         pelo=dict(color=(.070, .058, .048), linea=([0, 14, 30, 44, 55, 63], [95, 93, 82, 59, 42, 16]), calva=.8, patilla=(-34, 12), nuca=-98, k=.85, ralo=16, canas=.4)))
 
 # The neighbour of the gate of San Gil, seventy-two, who took a woman with keys in and asked her nothing: small, clean, worn thin like a good sheet; the kindest eyes of the chapter.
-who('vecina', hoy='f6', cuello='calle', calma=1, azar=(33, .8), most=0, solo_pintado=True, sex=1.8, lean={0: (-.6, 7), 1: (-.9, 8), 2: (2.2, 9)}, lam=11, neck=.82, eye=1.0, lids=(2.5, -.9), crook=1.6,
+who('vecina', hoy='f9', cuello='calle', peluca=True, calma=1, azar=(33, .8), most=0, solo_pintado=True, sex=1.8, lean={0: (-.6, 7), 1: (-.9, 8), 2: (2.2, 9)}, lam=11, neck=.82, eye=1.0, lids=(2.5, -.9), crook=1.6,
     push=[((0, -40, 46), (10, 9, 13), (0, -1.0, 1.4)), ((0, -14, 33), (7, 10, 14), (0, 0, .8)), ((47, -21, 11), (14, 9, 17), (2.2, .2, 2.8)), ((44, -48, 12), (15, 16, 17), (-1.8, 0, -1.2)), ((48, -80, 4), (15, 14, 22), (.4, -2.8, 1.0)), ((0, -63, 30), (24, 10, 11), (0, 0, -2.0)), ((0, -57, 31), (18, 5, 9), (0, -.4, -.4)), ((0, -104, 24), (11, 9, 14), (0, 1.8, 2.6)), ((31, 11, 22), (19, 6, 11), (0, -.8, .2)), ((31, 3, 9), (17, 12, 14), (0, 0, -1.4)), ((31, -16, 16), (14, 6, 10), (0, -.9, 1.8)), ((80, -28, -78), (18, 34, 34), (1.4, -2.0, .6))],
     mix=dict(browInnerUp_L=.24, browInnerUp_R=.20, mouthSmile_L=.12, mouthSmile_R=.10),
     arrugas=dict(frente=.44, entrecejo=.16, patas=.66, ojera=.50, ojera_w=1.3, naso=.54, boca=.44, labio=.62, mejilla=.44, cuello=.90),
@@ -795,7 +795,7 @@ who('lucio', hoy='m15', cuello='calle', calma=1, azar=(16, .85), most=0, solo_pi
         pelo=dict(color=(.066, .052, .042), linea=([0, 14, 30, 44, 55, 63], [63, 62, 59, 50, 38, 16]), patilla=(-36, 13), nuca=-97, k=.92, canas=.45)))
 
 # Don Ramón Bonifaz, admiral, of Burgos, where there is no sea, fifty-eight: a wide weathered head with a short iron beard, cheekbones like a prow, and the voice already in the open mouth.
-who('bonifaz', hoy='m13', barba_de='manara', vello=(.170, .152, .130), cuello='calle', calma=1, azar=(21, .85), most=0, solo_pintado=True, sex=-1.1, lean={0: (.9, 7), 1: (-1.4, 8), 2: (1.0, 9)}, lam=11, neck=1.12, eye=.97, lids=(2.0, 0), crook=1.7,
+who('bonifaz', hoy='m13', barba_de='manara', vello=(.360, .330, .290), cuello='calle', calma=1, azar=(21, .85), most=0, solo_pintado=True, sex=-1.1, lean={0: (.9, 7), 1: (-1.4, 8), 2: (1.0, 9)}, lam=11, neck=1.12, eye=.97, lids=(2.0, 0), crook=1.7,
     push=[((0, -40, 46), (12, 10, 13), (0, .2, 2.6)), ((17, -39, 30), (8, 8, 13), (2.0, 0, .6)), ((0, -14, 34), (9, 11, 15), (0, 0, 1.4)), ((47, -19, 11), (14, 9, 17), (3.8, 0, 3.6)), ((44, -46, 12), (15, 17, 18), (-.8, 0, -.4)), ((52, -82, -2), (18, 17, 28), (4.0, -1.0, .8)), ((0, -106, 22), (16, 12, 16), (0, -1.0, 3.0)), ((31, 13, 24), (20, 6.5, 11), (0, -.4, 2.6)), ((31, 3, 9), (17, 12, 14), (0, 0, -1.8)), ((31, -16, 16), (15, 6, 10), (0, -.8, 1.8)), ((0, -69, 29), (17, 5, 9), (0, -.4, 1.6))],
     mix=dict(browOuterUp_L=.10, browDown_R=.06, mouthSmile_L=.04, mouthSmile_R=.06),
     arrugas=dict(frente=.40, entrecejo=.30, patas=.58, ojera=.38, ojera_w=1.4, naso=.44, boca=.22, labio=.06, mejilla=.40, cuello=.60),
@@ -815,7 +815,7 @@ who('mutamid', hoy='m7', cuello='calle', calma=1, azar=(34, .85), most=0, solo_p
         pelo=dict(color=(.044, .034, .027), linea=([0, 14, 30, 44, 55, 63], [74, 73, 66, 54, 40, 16]), patilla=(-60, 16), nuca=-98, k=.94, canas=.35)))
 
 # George Borrow, thirty-two, who came from Norfolk to sell Testaments without notes. What people wrote of him: very tall, a handsome young face with no beard, dark eyes and brows, and hair that had gone white before he was thirty.
-who('borrow', hoy='m12', cuello='calle', peluca=True, calma=.7, azar=(35, .85), most=0, solo_pintado=True, sex=-.6, lean={0: (.5, 7), 1: (-2.0, 8), 2: (-.6, 9)}, lam=11, neck=1.04, eye=.99, lids=(1.7, .2), crook=1.2,
+who('borrow', hoy='m5', cuello='calle', peluca=True, calma=.7, azar=(35, .85), most=0, solo_pintado=True, sex=-.6, lean={0: (.5, 7), 1: (-2.0, 8), 2: (-.6, 9)}, lam=11, neck=1.04, eye=.99, lids=(1.7, .2), crook=1.2,
     push=[((0, -40, 46), (10, 9, 13), (0, 0, 1.4)), ((0, -14, 34), (8, 11, 15), (0, 0, 2.6)), ((47, -19, 11), (14, 9, 17), (1.8, 0, 2.2)), ((44, -48, 12), (15, 16, 17), (-1.2, 0, -.6)), ((51, -82, -2), (18, 17, 28), (2.6, -.6, .4)), ((0, -106, 22), (14, 11, 16), (0, -1.6, 2.6)), ((0, -57.3, 31), (17, 5, 9), (0, .2, .6)), ((0, -69.3, 29), (15, 5, 9), (0, -.4, 1.8)), ((31, 13, 24), (20, 6.5, 11), (0, -.4, 1.6)), ((0, 48, 16), (42, 22, 20), (0, 0, 1.6))],
     mix=dict(browOuterUp_L=.12, browOuterUp_R=.16, mouthSmile_L=.10, mouthSmile_R=.12),
     arrugas=dict(frente=.12, entrecejo=.08, patas=.16, ojera=.16, ojera_w=1.4, naso=.18, boca=.06, labio=.0, mejilla=.06, cuello=.18),
