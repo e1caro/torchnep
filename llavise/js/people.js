@@ -84,7 +84,7 @@ const CAST = {
   larra: o => vecino(o, 'm', { head: 'larra', body: 'm12', h: 1.746, cheer: 0.02, pelo: 'murillo.pelo', corte: { alto: 0.7, ancho: 0.86, puntas: -2, mosca: false } }),
   merimee: o => vecino(o, 'm', { head: 'merimee', body: 'm15', h: 1.731, cheer: 0.11 }),
   taquillero: o => vecino(o, 'm', { head: 'taquillero', body: 'm11', h: 1.712, cheer: 0.1, pelo: 'murillo.pelo', corte: { alto: 0.5, ancho: 0.74, puntas: -7, mosca: false, color: [0.052, 0.040, 0.032] }, dress: 'taquillero', guarda: undefined, ropa: undefined, tintes: undefined }),          // these two in the clothes they have on
-  jefe: o => vecino(o, 'm', { head: 'jefe', body: 'm12', h: 1.715, dress: null, guarda: undefined, ropa: undefined, pelo: 'sereno.pelo' }),
+  jefe: o => vecino(o, 'm', { head: 'jefe', body: 'm12', h: 1.715, dress: 'jefe', guarda: undefined, ropa: undefined, tintes: undefined, pelo: 'sereno.pelo' }),
   // and those of the other chapters who have something to say. Some come twice, with another seed: other clothes, the same person. mechas: the long hair of the band of the seventies in their own colour
   zahra: o => vecino(o, 'f', { head: 'zahra', body: 'f11', h: 1.659, cheer: 0.13 }),
   rocio: o => vecino(o, 'f', { head: 'rocio', body: o?.seed === 34 ? 'f12' : 'f6', h: 1.605, cheer: 0.12 }),
